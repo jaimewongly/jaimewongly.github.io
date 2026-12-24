@@ -1,0 +1,336 @@
+{
+  "puzzles": [
+    {
+      "title": "Step right up",
+      "by": "Jaime",
+      "date": "2026-12-18",
+      "groups": [
+        { "name": "___ Cat", "words": ["ALLEY", "TOM", "COOL", "FAT"] },
+        { "name": "Circus performers", "words": ["FIRE BREATHING", "SWORD SWALLOWING", "STILTWALKING", "CLOWN"] },
+        { "name": "___ Dog", "words": ["CORN", "HOT", "PUPPY", "SAUSAGE"] },
+        { "name": "Fair foods", "words": ["MINI DONUTS", "POPCORN", "NACHOS", "HOT DOG"] }
+      ]
+    },
+    {
+      "title": "Bikini Bottom Clean-Up",
+      "by": "Jaime",
+      "date": "2026-12-19",
+      "groups": [
+        { "name": "Cleaning supplies", "words": ["SOAP", "RUBBER GLOVES", "PAPER TOWEL", "SPRAY BOTTLE"] },
+        { "name": "Cat owner stuff", "words": ["TUNA", "LASER POINTER", "LINT ROLLER", "CRATE"] },
+        { "name": "Stuffed mushroom ingredients", "words": ["PARMESAN", "GARLIC", "BREADCRUMBS", "MUSHROOMS"] },
+        { "name": "SpongeBob characters", "words": ["SPONGE", "SQUID", "CRAB", "STARFISH"] }
+      ]
+    },
+    {
+      "title": "Fishy Business",
+      "date": "2026-12-19",
+      "groups": [
+        { "name": "Sushi rolls", "words": ["CALIFORNIA", "DRAGON", "RAINBOW", "SPIDER"] },
+        { "name": "___ Fish", "words": ["JELLY", "STAR", "SWORD", "CAT"] },
+        { "name": "Things with scales", "words": ["PIANO", "MAP", "KITCHEN", "SNAKE"] },
+        { "name": "___ Cake", "words": ["CUP", "PAN", "CHEESE", "CRAB"] }
+      ]
+    },
+    {
+      "title": "Dip and Twirl",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Kitchen utensils", "words": ["WHISK", "LADLE", "SPATULA", "TONGS"] },
+        { "name": "Things you dip chips in", "words": ["SALSA", "HUMMUS", "QUESO", "GUACAMOLE"] },
+        { "name": "Dances", "words": ["TANGO", "WALTZ", "TWIST", "LIMBO"] },
+        { "name": "Hidden numbers", "words": ["OFTEN", "CANINE", "WEIGHT", "PHONE"] }
+      ]
+    },
+    {
+      "title": "Rainy Day",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Board games", "words": ["CHESS", "MONOPOLY", "SCRABBLE", "BACKGAMMON"] },
+        { "name": "Kinds of rain", "words": ["DRIZZLE", "DOWNPOUR", "SPRINKLE", "DELUGE"] },
+        { "name": "Clouds", "words": ["CIRRUS", "CUMULUS", "STRATUS", "NIMBUS"] },
+        { "name": "Sun___", "words": ["FLOWER", "DIAL", "BURN", "SHOWER"] }
+      ]
+    },
+    {
+      "title": "Shell Game",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Dog breeds", "words": ["BEAGLE", "POODLE", "PUG", "CORGI"] },
+        { "name": "Things with shells", "words": ["EGG", "TURTLE", "SNAIL", "PEANUT"] },
+        { "name": "Kinds of shorts", "words": ["BOXER", "CARGO", "BIKE", "BOARD"] },
+        { "name": "Hidden body parts", "words": ["SHIP", "WHEEL", "FARMER", "CHINA"] }
+      ]
+    },
+    {
+      "title": "Sunny Side Up",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Breakfast", "words": ["BACON", "TOAST", "CEREAL", "PANCAKE"] },
+        { "name": "Ways to cook an egg", "words": ["POACHED", "SCRAMBLED", "FRIED", "BOILED"] },
+        { "name": "Talk on and on", "words": ["WAFFLE", "RAMBLE", "BABBLE", "PRATTLE"] },
+        { "name": "Anagrams of fruits", "words": ["MILE", "CHEAP", "LUMP", "REAP"] }
+      ]
+    },
+    {
+      "title": "Garden Party",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Flowers", "words": ["ROSE", "TULIP", "DAISY", "ORCHID"] },
+        { "name": "Garden tools", "words": ["RAKE", "HOE", "TROWEL", "SHEARS"] },
+        { "name": "Card suits", "words": ["HEART", "CLUB", "DIAMOND", "SPADE"] },
+        { "name": "___ pad", "words": ["LILY", "LAUNCH", "MOUSE", "NOTE"] }
+      ]
+    },
+    {
+      "title": "What a Day",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Planets", "words": ["MARS", "VENUS", "JUPITER", "NEPTUNE"] },
+        { "name": "___light", "words": ["FLASH", "SPOT", "CANDLE", "LIME"] },
+        { "name": "Things with tails", "words": ["COMET", "KITE", "COIN", "TADPOLE"] },
+        { "name": "Gave their names to days of the week", "words": ["SATURN", "SUN", "MOON", "THOR"] }
+      ]
+    },
+    {
+      "title": "Bridge the Gap",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Instruments", "words": ["TRUMPET", "DRUM", "VIOLIN", "HARP"] },
+        { "name": "Sound like letters", "words": ["SEA", "TEA", "PEA", "EYE"] },
+        { "name": "Things with keys", "words": ["MAP", "PIANO", "TYPEWRITER", "LAPTOP"] },
+        { "name": "Things with a bridge", "words": ["NOSE", "GLASSES", "SHIP", "TEETH"] }
+      ]
+    },
+    {
+      "title": "Dig In",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Gems", "words": ["RUBY", "PEARL", "EMERALD", "SAPPHIRE"] },
+        { "name": "Pirate gear", "words": ["PARROT", "EYEPATCH", "CUTLASS", "PEG LEG"] },
+        { "name": "Shades of green", "words": ["OLIVE", "MINT", "SAGE", "FOREST"] },
+        { "name": "Things that get buried", "words": ["TREASURE", "HATCHET", "BONE", "TIME CAPSULE"] }
+      ]
+    },
+    {
+      "title": "Just Desserts",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Ice cream flavours", "words": ["CHOCOLATE", "STRAWBERRY", "COOKIE DOUGH", "ROCKY ROAD"] },
+        { "name": "Baking verbs", "words": ["KNEAD", "FOLD", "BEAT", "CREAM"] },
+        { "name": "Poker moves", "words": ["CALL", "RAISE", "CHECK", "BLUFF"] },
+        { "name": "Words meaning plain", "words": ["VANILLA", "BLAND", "BEIGE", "HUMDRUM"] }
+      ]
+    },
+    {
+      "title": "Down on the Farm",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Baby animals", "words": ["LAMB", "FOAL", "PIGLET", "GOSLING"] },
+        { "name": "Body parts", "words": ["CALF", "SHIN", "ELBOW", "KNEE"] },
+        { "name": "Ways to tease", "words": ["RIB", "JOSH", "NEEDLE", "TAUNT"] },
+        { "name": "Hidden farm animals", "words": ["COWARD", "HENNA", "RAMEN", "PIGMENT"] }
+      ]
+    },
+    {
+      "title": "Movie Night",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "At the cinema", "words": ["SCREEN", "SEAT", "PROJECTOR", "TICKET"] },
+        { "name": "Film genres", "words": ["HORROR", "COMEDY", "WESTERN", "ROMANCE"] },
+        { "name": "___ show", "words": ["TALK", "GAME", "ROAD", "SLIDE"] },
+        { "name": "___ chair", "words": ["MUSICAL", "ARM", "DECK", "HIGH"] }
+      ]
+    },
+    {
+      "title": "Paint the Town",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Art supplies", "words": ["EASEL", "CANVAS", "PALETTE", "BRUSH"] },
+        { "name": "Hair tools", "words": ["COMB", "CURLER", "DRYER", "STRAIGHTENER"] },
+        { "name": "Colours for feelings", "words": ["BLUE", "GREEN", "RED", "YELLOW"] },
+        { "name": "___ paint", "words": ["FACE", "OIL", "WAR", "SPRAY"] }
+      ]
+    },
+    {
+      "title": "Make Yourself at Home",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Rooms", "words": ["KITCHEN", "ATTIC", "CELLAR", "HALLWAY"] },
+        { "name": "Things with legs", "words": ["TABLE", "CHAIR", "SPIDER", "TRIPOD"] },
+        { "name": "Have a face", "words": ["CLOCK", "COIN", "CLIFF", "CUBE"] },
+        { "name": "___ room (meaning space)", "words": ["ELBOW", "LEG", "HEAD", "WIGGLE"] }
+      ]
+    },
+    {
+      "title": "Small Talk",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Greetings", "words": ["HELLO", "HOWDY", "HEY", "HI"] },
+        { "name": "___ talk", "words": ["PEP", "PILLOW", "BABY", "SHOP"] },
+        { "name": "Sound like numbers", "words": ["WON", "TOO", "FOR", "ATE"] },
+        { "name": "Sound like body parts", "words": ["KNOWS", "HARE", "HEAL", "TOW"] }
+      ]
+    },
+    {
+      "title": "In the Bag",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "In your bag", "words": ["WALLET", "KEYS", "LIPSTICK", "SUNGLASSES"] },
+        { "name": "Bags", "words": ["TOTE", "SATCHEL", "BACKPACK", "POUCH"] },
+        { "name": "Car parts", "words": ["CLUTCH", "BRAKE", "BUMPER", "HORN"] },
+        { "name": "Come in a pack", "words": ["CARDS", "GUM", "WOLVES", "BATTERIES"] }
+      ]
+    },
+    {
+      "title": "Spellbound",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Magic words", "words": ["ABRACADABRA", "HOCUS POCUS", "ALAKAZAM", "SHAZAM"] },
+        { "name": "A witch's kit", "words": ["BROOM", "CAULDRON", "POTION", "WAND"] },
+        { "name": "Spelling ___", "words": ["BEE", "TEST", "LIST", "ERROR"] },
+        { "name": "Silent W", "words": ["WRIST", "ANSWER", "SWORD", "TWO"] }
+      ]
+    },
+    {
+      "title": "Fruit Salad",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Citrus", "words": ["LEMON", "LIME", "ORANGE", "GRAPEFRUIT"] },
+        { "name": "Yellow things", "words": ["BANANA", "CANARY", "BUTTER", "SUNFLOWER"] },
+        { "name": "___bread", "words": ["GINGER", "SHORT", "SODA", "FLAT"] },
+        { "name": "Start with a fruit", "words": ["PEARL", "PLUMBER", "FIGURE", "DATELINE"] }
+      ]
+    },
+    {
+      "title": "Fore!",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Ball sports", "words": ["TENNIS", "GOLF", "BASEBALL", "VOLLEYBALL"] },
+        { "name": "Birds", "words": ["ROBIN", "SPARROW", "HAWK", "OWL"] },
+        { "name": "Golf scores", "words": ["BIRDIE", "EAGLE", "PAR", "BOGEY"] },
+        { "name": "Night ___", "words": ["SHIFT", "MARE", "CAP", "LIGHT"] }
+      ]
+    },
+    {
+      "title": "Back to School",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Stationery", "words": ["RULER", "ERASER", "STAPLER", "GLUE"] },
+        { "name": "School subjects", "words": ["MUSIC", "HISTORY", "SCIENCE", "ART"] },
+        { "name": "Words for a leader", "words": ["CHIEF", "BOSS", "CAPTAIN", "HEAD"] },
+        { "name": "___book", "words": ["TEXT", "NOTE", "FACE", "COOK"] }
+      ]
+    },
+    {
+      "title": "Pocket Change",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Currencies", "words": ["DOLLAR", "EURO", "POUND", "YEN"] },
+        { "name": "Weights", "words": ["OUNCE", "GRAM", "TON", "KILO"] },
+        { "name": "Rhymes with money", "words": ["HONEY", "FUNNY", "BUNNY", "SUNNY"] },
+        { "name": "Things you can save", "words": ["TIME", "ENERGY", "LIFE", "SPACE"] }
+      ]
+    },
+    {
+      "title": "Rise and Shine",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Bedding", "words": ["PILLOW", "SHEET", "QUILT", "BLANKET"] },
+        { "name": "___ fight", "words": ["FOOD", "FIST", "SNOWBALL", "DOG"] },
+        { "name": "Alarm sounds", "words": ["BEEP", "RING", "BUZZ", "CHIME"] },
+        { "name": "___bell", "words": ["DOOR", "DUMB", "BLUE", "COW"] }
+      ]
+    },
+    {
+      "title": "Small Wonders",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Insects", "words": ["ANT", "WASP", "BEETLE", "CRICKET"] },
+        { "name": "Words for tiny", "words": ["WEE", "MINI", "TEENY", "PETITE"] },
+        { "name": "___ bee", "words": ["QUEEN", "WORKER", "BUMBLE", "HONEY"] },
+        { "name": "Hidden insects", "words": ["MOTHER", "SIGNATURE", "PANTRY", "BLOUSE"] }
+      ]
+    },
+    {
+      "title": "Happy Camper",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Camping gear", "words": ["LANTERN", "SLEEPING BAG", "COMPASS", "FLASHLIGHT"] },
+        { "name": "Around the campfire", "words": ["MARSHMALLOW", "GHOST STORY", "GUITAR", "LOG"] },
+        { "name": "Things with needles", "words": ["PINE", "CACTUS", "SYRINGE", "RECORD PLAYER"] },
+        { "name": "Pitch a ___", "words": ["TENT", "IDEA", "BALL", "FIT"] }
+      ]
+    },
+    {
+      "title": "House of Cards",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Chess pieces", "words": ["KING", "QUEEN", "BISHOP", "KNIGHT"] },
+        { "name": "Card games", "words": ["SNAP", "SOLITAIRE", "GO FISH", "BRIDGE"] },
+        { "name": "___pot", "words": ["JACK", "TEA", "CROCK", "FLOWER"] },
+        { "name": "By the fireplace", "words": ["POKER", "TONGS", "BELLOWS", "GRATE"] }
+      ]
+    },
+    {
+      "title": "Batter Up",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Hats", "words": ["BERET", "BEANIE", "FEDORA", "BOWLER"] },
+        { "name": "Shoes", "words": ["SANDAL", "SNEAKER", "LOAFER", "BOOT"] },
+        { "name": "Words for a lazy person", "words": ["SLACKER", "COUCH POTATO", "SLOTH", "IDLER"] },
+        { "name": "Baseball words, also in the kitchen", "words": ["BATTER", "PITCHER", "PLATE", "MITT"] }
+      ]
+    },
+    {
+      "title": "Up in the Air",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Aircraft", "words": ["HELICOPTER", "BLIMP", "GLIDER", "ROCKET"] },
+        { "name": "Birds that can't fly", "words": ["PENGUIN", "OSTRICH", "EMU", "DODO"] },
+        { "name": "Tropical fruits", "words": ["KIWI", "MANGO", "PAPAYA", "GUAVA"] },
+        { "name": "Have wings, but not the flying kind", "words": ["ANGEL", "STAGE", "HOSPITAL", "PALACE"] }
+      ]
+    },
+    {
+      "title": "Cozy Night In",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Hot drinks", "words": ["COCOA", "TEA", "COFFEE", "CIDER"] },
+        { "name": "Knitted things", "words": ["SCARF", "SWEATER", "MITTENS", "SOCKS"] },
+        { "name": "Old stories", "words": ["FABLE", "SAGA", "LEGEND", "MYTH"] },
+        { "name": "Things that get spun", "words": ["WEB", "TOP", "YARN", "RECORD"] }
+      ]
+    },
+    {
+      "title": "Slice of Life",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Pizza toppings", "words": ["PEPPERONI", "MUSHROOM", "PINEAPPLE", "ANCHOVY"] },
+        { "name": "Italian cities", "words": ["ROME", "VENICE", "MILAN", "NAPLES"] },
+        { "name": "___ oil", "words": ["SNAKE", "COCONUT", "MOTOR", "OLIVE"] },
+        { "name": "Things with a crust", "words": ["EARTH", "PIE", "BREAD", "QUICHE"] }
+      ]
+    },
+    {
+      "title": "Bookworm",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Parts of a book", "words": ["COVER", "SPINE", "CHAPTER", "INDEX"] },
+        { "name": "Book genres", "words": ["MYSTERY", "FANTASY", "THRILLER", "POETRY"] },
+        { "name": "___worm", "words": ["EARTH", "SILK", "INCH", "GLOW"] },
+        { "name": "Turn the ___", "words": ["TABLES", "CORNER", "TIDE", "PAGE"] }
+      ]
+    },
+    {
+      "title": "Snow Day",
+      "date": "2026-12-20",
+      "groups": [
+        { "name": "Winter sports", "words": ["SKIING", "SLEDDING", "SNOWBOARDING", "SKATING"] },
+        { "name": "Made of snow", "words": ["SNOWMAN", "IGLOO", "FORT", "SNOW ANGEL"] },
+        { "name": "Things that melt", "words": ["ICE", "BUTTER", "CHEESE", "HEART"] },
+        { "name": "Add an S for something wintry", "words": ["NOW", "LED", "HOVEL", "LUSH"] }
+      ]
+    }
+  ]
+}
