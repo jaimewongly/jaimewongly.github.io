@@ -11,6 +11,11 @@ window.ART = (() => {
   const GLASS_TINTS = ["#eef8f6", "#f7f2fb", "#fdf5e8", "#f0f6e9", "#eaf3fb"];
   const GRID = "#d6e6e3";         // thin lines inside a tank
   const AIR = "#c6a58c";
+  const SAND = "#f6dba2";         // the strip of sand along every tank's floor
+  const SAND_LINE = "#e0bd7c";
+  const WEED = "#7fd0a4", WEED_2 = "#5fbb8c";
+  const WOOD = "#dba873", WOOD_DARK = "#c48d58";   // the shelf frame round all the tanks
+  const BUBBLE = "#c9f1f5";
   const RIM = "#fbfefe";          // glass rim inside the walls          // the little "air" cross
 
   const FISH = {
@@ -93,6 +98,8 @@ window.ART = (() => {
     const ox = pad, oy = pad;
     const tank = (r, c) => (r < 0 || c < 0 || r >= R || c >= C) ? -1 : regions[r][c];
     const isW = (r, c) => r >= 0 && c >= 0 && r < R && c < C && water[r][c] === 1;
+    // a steady pick for each square's decoration: the same puzzle always gets the same plants and pebbles
+    const pick = (r, c, k) => { let h = Math.imul(r + 11, 73856093) ^ Math.imul(c + 7, 19349663) ^ Math.imul(k + 3, 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
     let s = "";
 
     // tank colouring (greedy, so neighbouring tanks get different tints)
@@ -131,6 +138,9 @@ window.ART = (() => {
         s += surface(x, y, S);
       } else {
         s += `<rect x="${x}" y="${y}" width="${S + .5}" height="${S + .5}" fill="${WATER}"/>`;
+        // a couple of still bubbles in some of the deep squares
+        if (pick(r, c, 7) % 3 === 0)
+          s += `<circle cx="${x + S * 0.7}" cy="${y + S * 0.32}" r="${S * 0.055}" fill="${BUBBLE}"/><circle cx="${x + S * 0.58}" cy="${y + S * 0.52}" r="${S * 0.035}" fill="${BUBBLE}"/>`;
       }
       s += `</g>`;
     }
@@ -153,6 +163,37 @@ window.ART = (() => {
       }
     }
     s += `<g stroke-width="${S * 0.03}" stroke-linecap="round" stroke-dasharray="${S * 0.08} ${S * 0.08}">${thin}</g>`;
+
+    // tank floors: sand along the bottom of every tank, with a plant, pebbles or a shell here and there.
+    // They sit low and to the side, clear of the air marks, and show through water and air alike.
+    if (opts.floor !== false) {
+      let sand = "", weedO = "", weedF = "", bits = "";
+      const dw = S * 0.03;
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+        if (tank(r + 1, c) === regions[r][c]) continue;
+        const x = ox + c * S, yb = oy + r * S + S, yt = yb - S * 0.17, a = S * 0.035;
+        const top = `Q${x + S * 0.25} ${yt - a * 2} ${x + S * 0.5} ${yt} T${x + S} ${yt}`;
+        sand += `<path d="M${x} ${yb + .5} V${yt} ${top} V${yb + .5} Z" fill="${SAND}"/><path d="M${x} ${yt} ${top}" fill="none" stroke="${SAND_LINE}" stroke-width="${dw}"/>`;
+        const k = pick(r, c, 1) % 8, left = pick(r, c, 2) % 2 === 0;
+        if (k === 0 || k === 4) {            // a little water plant: two blades
+          const wx = x + S * (left ? 0.24 : 0.76), by = yt + S * 0.03, sd = left ? 1 : -1;
+          const blade = (dx, h, lean) => `M${wx + dx} ${by} C${wx + dx - lean} ${by - h * 0.35} ${wx + dx + lean} ${by - h * 0.65} ${wx + dx + lean * 0.3} ${by - h} `;
+          const d1 = blade(0, S * 0.36, S * 0.09 * sd), d2 = blade(S * 0.1 * sd, S * 0.22, -S * 0.07 * sd);
+          weedO += d1 + d2;
+          weedF += `<path d="${d1}" stroke="${WEED}"/><path d="${d2}" stroke="${WEED_2}"/>`;
+        } else if (k === 1) {                // two pebbles
+          const px = x + S * (left ? 0.3 : 0.62), py = yt + S * 0.03;
+          bits += `<ellipse cx="${px}" cy="${py}" rx="${S * 0.085}" ry="${S * 0.055}" fill="#d8c8b4" stroke="${O}" stroke-width="${dw}"/>` +
+            `<ellipse cx="${px + S * 0.13}" cy="${py + S * 0.015}" rx="${S * 0.055}" ry="${S * 0.04}" fill="#f3e9da" stroke="${O}" stroke-width="${dw}"/>`;
+        } else if (k === 2) {                // a fan shell
+          const cx = x + S * (left ? 0.3 : 0.7), cy = yt + S * 0.05, q = S * 0.085;
+          bits += `<path d="M${cx - q} ${cy} A${q} ${q} 0 0 1 ${cx + q} ${cy} Z" fill="#ffc9b8" stroke="${O}" stroke-width="${dw}" stroke-linejoin="round"/>` +
+            `<path d="M${cx} ${cy} V${cy - q * 0.8} M${cx} ${cy} L${cx - q * 0.55} ${cy - q * 0.6} M${cx} ${cy} L${cx + q * 0.55} ${cy - q * 0.6}" stroke="${O}" stroke-width="${dw * 0.7}" stroke-linecap="round"/>`;
+        }
+      }
+      s += `<g class="floor">${sand}<path d="${weedO}" fill="none" stroke="${O}" stroke-width="${S * 0.12}" stroke-linecap="round"/>` +
+        `<g fill="none" stroke-width="${S * 0.066}" stroke-linecap="round">${weedF}</g>${bits}</g>`;
+    }
 
     // air marks
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (water[r][c] === -1) {
@@ -193,7 +234,16 @@ window.ART = (() => {
     s += `<path d="${walls}" stroke="${RIM}" stroke-width="${rim}" stroke-linecap="round" fill="none"/>`;
     s += `<rect x="${ox}" y="${oy}" width="${C * S}" height="${R * S}" rx="${S * 0.14}" fill="none" stroke="${RIM}" stroke-width="${rim}"/>`;
     s += `<path d="${walls}" stroke="${O}" stroke-width="${bw}" stroke-linecap="round" fill="none"/>`;
-    s += `<rect x="${ox}" y="${oy}" width="${C * S}" height="${R * S}" rx="${S * 0.14}" fill="none" stroke="${O}" stroke-width="${bw * 1.25}"/>`;
+    // the wooden shelf frame round all the tanks: a flat band of wood, outlined on both edges
+    const fw = S * 0.16, fo = S * 0.055;
+    const rr = (x, y, w, h, q) => `M${x + q} ${y} H${x + w - q} Q${x + w} ${y} ${x + w} ${y + q} V${y + h - q} Q${x + w} ${y + h} ${x + w - q} ${y + h} H${x + q} Q${x} ${y + h} ${x} ${y + h - q} V${y + q} Q${x} ${y} ${x + q} ${y} Z`;
+    const outer = rr(ox - fw, oy - fw, C * S + fw * 2, R * S + fw * 2, S * 0.2), inner = rr(ox, oy, C * S, R * S, S * 0.1);
+    s += `<path d="${outer} ${inner}" fill="${WOOD}" fill-rule="evenodd" stroke="${O}" stroke-width="${fo}" stroke-linejoin="round"/>`;
+    // a few short grain lines in the wood
+    let grain = "";
+    for (let c = 0; c < C; c++) if (pick(-1, c, 5) % 2 === 0) grain += `M${ox + c * S + S * 0.25} ${oy - fw / 2} h${S * 0.3} M${ox + c * S + S * 0.5} ${oy + R * S + fw / 2} h${S * 0.28} `;
+    for (let r = 0; r < R; r++) if (pick(r, -1, 5) % 2 === 0) grain += `M${ox - fw / 2} ${oy + r * S + S * 0.3} v${S * 0.3} M${ox + C * S + fw / 2} ${oy + r * S + S * 0.45} v${S * 0.28} `;
+    s += `<path d="${grain}" fill="none" stroke="${WOOD_DARK}" stroke-width="${S * 0.028}" stroke-linecap="round"/>`;
 
     // clues
     if (showClues && opts.clues) {
@@ -201,17 +251,18 @@ window.ART = (() => {
       const pill = (cx, cy, n, st, key) => {
         const fill = st === "ok" ? "#dff3d4" : st === "over" ? "#ffe1e1" : "#fff6e6";
         const ink = st === "ok" ? "#3f8f3d" : st === "over" ? "#d9605e" : O;
-        const ring = st === "ok" ? "#8fcf7d" : st === "over" ? "#f2a3a1" : "#ecd8bd";
-        const r = S * (big ? 0.45 : 0.33);
-        return `<g class="clue${pop.has(key) ? " pop" : ""}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${ring}" stroke-width="${S * 0.04}"/>` +
-          `<text x="${cx}" y="${cy + S * (big ? 0.18 : 0.13)}" text-anchor="middle" font-family="Fredoka, Trebuchet MS, sans-serif" font-weight="600" font-size="${S * (big ? 0.54 : 0.38)}" fill="${ink}">${n}</text></g>`;
+        const r = S * (big ? 0.4 : 0.3);
+        // a round number tag with the house outline (2 px on screen at any board size)
+        return `<g class="clue${pop.has(key) ? " pop" : ""}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${O}" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+          `<text x="${cx}" y="${cy + S * (big ? 0.17 : 0.125)}" text-anchor="middle" font-family="Fredoka, Trebuchet MS, sans-serif" font-weight="600" font-size="${S * (big ? 0.5 : 0.36)}" fill="${ink}">${n}</text></g>`;
       };
-      opts.clues.cols.forEach((n, c) => s += pill(ox + c * S + S / 2, pad * 0.48, n, (opts.colState || [])[c], "c" + c));
-      opts.clues.rows.forEach((n, r) => s += pill(pad * 0.48, oy + r * S + S / 2, n, (opts.rowState || [])[r], "r" + r));
+      const cp = pad - fw - S * (big ? 0.46 : 0.36);
+      opts.clues.cols.forEach((n, c) => s += pill(ox + c * S + S / 2, cp, n, (opts.colState || [])[c], "c" + c));
+      opts.clues.rows.forEach((n, r) => s += pill(cp, oy + r * S + S / 2, n, (opts.rowState || [])[r], "r" + r));
     }
 
     s += `<g class="fishlayer"></g>`;
-    return `<svg viewBox="${-S * 0.12} ${-S * 0.12} ${W + S * 0.24} ${H + S * 0.24}" class="board-svg" data-ox="${ox}" data-oy="${oy}" data-s="${S}">${s}</svg>`;
+    return `<svg viewBox="${-S * 0.12} ${-S * 0.12} ${W + S * 0.34} ${H + S * 0.34}" class="board-svg" data-ox="${ox}" data-oy="${oy}" data-s="${S}">${s}</svg>`;
   }
 
   const inner = svg => svg.replace(/<\/?svg[^>]*>/g, "");

@@ -297,3 +297,24 @@ button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
   #menu > .panel > * { flex: none; }
   #menu > .panel > .list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 }
+
+/* ---------- art pass (2026-12-24): the house outline on every button, tab and tile, like the title plate ---------- */
+.icon-btn { border: 2.5px solid var(--O); background: var(--cream); color: var(--O); box-shadow: 0 3px 0 #bfe3e9; }
+.tab { border: 2px solid var(--O); background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #bfe3e9; }
+.tab.active { border-color: var(--O); }
+.pm-card { border-color: var(--O); background: var(--cream); box-shadow: 0 3px 0 #bfe3e9; }
+.pm-card.on { border-color: var(--O); }
+.panel { border-color: var(--O); background: rgba(255,250,243,.7); }
+.stat { border: 2px solid var(--O); background: var(--cream); box-shadow: 0 3px 0 #bfe3e9; }
+.carry { border-color: var(--O); background: var(--cream); }
+.big-play { border: 2.5px solid var(--O); }
+.pz { border: 2.5px solid var(--O); background: var(--cream); box-shadow: 0 3px 0 #bfe3e9; }
+.pz.done { background: #dff5f8; }
+.pz.next { outline: 0; background: #fff3c9; }
+.tool, .mode { border: 2.5px solid var(--O); background: var(--cream); box-shadow: 0 3px 0 #bfe3e9; }
+.mode button { border: 0; }
+.btn { border: 2.5px solid var(--O); background: var(--cream); box-shadow: 0 3px 0 #e3d3bf; }
+.btn.main { border-color: var(--O); }
+.dots i { border: 2px solid var(--O); background: var(--cream); }
+.switch-row i { border: 2px solid var(--O); }
+.switch-row i::after { top: 1px; left: 1px; border: 2px solid var(--O); box-sizing: border-box; }
