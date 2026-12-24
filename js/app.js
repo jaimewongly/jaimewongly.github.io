@@ -275,13 +275,13 @@
     if (path.length >= 2 && path[path.length - 2] === b && s.drawn.length && s.drawn[s.drawn.length - 1][0] === e) {
       const [, prev] = s.drawn.pop(); G.edges[e] = prev; path.pop();
       s.steps = Math.max(0, s.steps - 1);
-      SND.tick(); changed(); return;
+      SND.tick(); SND.buzz("select"); changed(); return;
     }
     if (s.mode === null) s.mode = G.edges[e] === 1 ? "erase" : "draw";
     if (s.mode === "draw" && G.edges[e] !== 1) {
-      s.drawn.push([e, G.edges[e]]); G.edges[e] = 1; SND.step(s.steps++); changed();
+      s.drawn.push([e, G.edges[e]]); G.edges[e] = 1; SND.step(s.steps++); SND.buzz("select"); changed();
     } else if (s.mode === "erase" && G.edges[e] === 1) {
-      s.drawn.push([e, 1]); G.edges[e] = 0; SND.tick(); changed();
+      s.drawn.push([e, 1]); G.edges[e] = 0; SND.tick(); SND.buzz("select"); changed();
     } else s.drawn.push([e, G.edges[e]]);
     path.push(b);
   }
@@ -304,6 +304,7 @@
     const v = G.edges[best];
     G.edges[best] = v === 0 ? 1 : v === 1 ? 2 : 0;
     if (G.edges[best] === 1) SND.step(0); else if (G.edges[best] === 2) SND.mark(); else SND.tick();
+    SND.buzz("select");
     if (!G.started) { G.started = true; startClock(); }
     refresh(); defaultHint(); commit(before);
   }
@@ -318,13 +319,13 @@
   // ---------- buttons ----------
   $("undo-btn").addEventListener("click", () => {
     if (!G || G.done || !undo.length) return;
-    G.edges = undo.pop(); SND.tick(); refresh(true); defaultHint(); persist();
+    G.edges = undo.pop(); SND.tick(); SND.buzz("light"); refresh(true); defaultHint(); persist();
     $("undo-btn").disabled = !undo.length;
   });
   $("restart-btn").addEventListener("click", () => {
     if (!G || G.done || !G.edges.some((v) => v)) return;
     undo.push(G.edges.slice()); G.edges = G.edges.map(() => 0);
-    SND.tick(); refresh(true); persist(); $("undo-btn").disabled = false;
+    SND.tick(); SND.buzz("light"); refresh(true); persist(); $("undo-btn").disabled = false;
     say("Fresh start! Undo brings your lines back.");
   });
   $("new-btn").addEventListener("click", () => openGame(true));
@@ -352,7 +353,7 @@
     const before = G.edges.slice();
     G.edges[pick] = 1;
     if (!G.started) { G.started = true; startClock(); }
-    SND.step(2); refresh(); flash(pick);
+    SND.step(2); SND.buzz("select"); refresh(); flash(pick);
     say("Here's one more piece of the loop.");
     commit(before);
   }
@@ -366,6 +367,7 @@
 
   // ---------- winning ----------
   function win() {
+    SND.buzz("medium", 0.04);   // the solve (40 ms after the last move's tick, past the throttle)
     stopClock();
     G.done = true;
     const t = G.time, bk = bestKey();

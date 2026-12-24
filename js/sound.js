@@ -148,6 +148,14 @@ window.SND = (() => {
 
   // the win sound's loudness match: its peak sits level with the old win's (measured, see the commit)
   const WIN_GAIN = 0.33;
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  const OFFSET = 0.01;   // the sounds' own lead-in (currentTime + 0.01)
+  function buzz(kind, at = 0) {   // at = seconds from now, same as the note's start offset
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
   let winH = null, winT = 0;
   function stopWin() { clearTimeout(winT); winT = 0; if (winH) { winH.stop(); winH = null; } }
 
@@ -180,11 +188,14 @@ window.SND = (() => {
     // the win: "Victory Loop", Jaime's Sound Lab pick (js/winsound.js), into the master volume like every
     // other sound; t = a little delay in seconds. stopWin() fades it out (a new puzzle, sound turned off).
     win(t = 0) {
+      // the fanfare's strong beats: the big timpani hit, the second phrase, the top note (the very end)
+      [["medium", 0.85], ["light", 1.39], ["success", 2.13]].forEach(([k, at]) => buzz(k, t + at));
       stopWin();
       const go = () => { winT = 0; const c = ensure(); if (c && master && window.WinSound) winH = WinSound.play(c, master, WIN_GAIN); };
       if (!on) return;
       if (t > 0) winT = setTimeout(go, t * 1000); else go();
     },
     stopWin,
+    buzz,
   };
 })();
