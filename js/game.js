@@ -352,7 +352,11 @@
   function fit() {
     if (!L) return;
     const wrap = $("wrap"), aw = wrap.clientWidth - 8;
-    const used = [".hf", ".bar", "#msg", ".controls"].reduce((a, q) => { const e = document.querySelector(q), cs = getComputedStyle(e); return a + e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
+    const used = [".hf", ".bar", "#msg", ".controls"].reduce((a, q) => { const e = document.querySelector(q), cs = getComputedStyle(e);
+      // the message bubble grows to three lines once a plushie is picked up: keep that room from the start, so the page never
+      // ends up taller than the screen (it scrolled a little on iPhones and iPads)
+      const h = q === "#msg" ? Math.max(e.offsetHeight, Math.ceil(3 * (parseFloat(cs.lineHeight) || 20) + 21)) : e.offsetHeight;
+      return a + h + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
     const app = getComputedStyle($("app")), pads = parseFloat(app.paddingTop) + parseFloat(app.paddingBottom);
     const ah = Math.max(260, window.innerHeight - used - pads - 6);
     const tablet = window.innerWidth >= 700 && window.innerHeight >= 700;   // iPad: the bookcase may grow past 1.7x to fill the screen

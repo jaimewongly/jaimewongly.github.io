@@ -252,3 +252,13 @@ body.bg-felt .pick, body.bg-felt #msg, body.bg-blocks .pick, body.bg-blocks #msg
   #num { min-width: 48px; font-size: 13px; gap: 2px; }
   #num .hi { width: 13px; height: 13px; }
 }
+
+/* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
+   edge, so each is about 40px to tap */
+.tab, .nav { position: relative; }
+.tab::after { content: ""; position: absolute; inset: -3px -2px; }
+.nav::after { content: ""; position: absolute; inset: -3px; }
+
+/* the bookcase can never slide up inside its own frame (2026-12-24): on small phones, tapping a plushie made the
+   browser scroll the hidden part of the frame, cutting the top shelf off; a clipped frame has nothing to scroll */
+#wrap { overflow: clip; }
