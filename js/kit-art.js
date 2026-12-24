@@ -36,12 +36,37 @@ window.KIT_ART = (() => {
   const SETS = window.KIT_PIECES || {};   // js/kit-pieces.js, made from the manifest by tools/pieces.py
   // (the caddie poses are drawn in a 300-unit box whose viewBox starts at -50, so the feet anchor 100,236 becomes 150,286)
   const SP = {}; let onReady = null;
-  const ready = Promise.all(Object.entries(SETS).flatMap(([w, set]) => Object.entries(set).map(([k, [src, ax, ay]]) => new Promise((res) => {
-    const im = new Image();
-    im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
-    im.onerror = () => res();
-    im.src = 'img/' + src + '?v=tg13';
-  })))).then(() => { if (onReady) onReady(); });
+  // each world's pieces load when that world is first wanted (the rest follow a moment later); until they land,
+  // or 1.5 s pass, the board waits rather than flash stand-ins
+  const LEFT = {}, WANT = {}, GRACE = 1500, sets = {};
+  Object.entries(SETS).forEach(([w, set]) => { LEFT[w] = Object.keys(set).length; });
+  const landed = (w) => { if (--LEFT[w] === 0 && onReady) onReady(); };
+  // a small queue, a few pieces at a time, so the world you open jumps ahead of the background loading
+  const Q = [], queued = {}; let busy = 0;
+  function pump() {
+    while (busy < 6 && Q.length) {
+      const [w, k, src, ax, ay] = Q.shift(); busy++;
+      const im = new Image(), done = () => { busy--; landed(w); pump(); };
+      im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; done(); };
+      im.onerror = done;
+      im.src = 'img/' + src + '?v=tg14';
+    }
+  }
+  function loadSet(w, first) {
+    if (queued[w]) { if (first) { const mine = Q.filter((q) => q[0] === w); for (const q of mine) Q.splice(Q.indexOf(q), 1); Q.unshift(...mine); } return; }
+    queued[w] = true;
+    const items = Object.entries(SETS[w] || {}).map(([k, [src, ax, ay]]) => [w, k, src, ax, ay]);
+    if (first) Q.unshift(...items); else Q.push(...items);
+    pump();
+  }
+  function want(w) {
+    if (!SETS[w]) return;
+    if (WANT[w] == null) { WANT[w] = performance.now(); setTimeout(() => { if (LEFT[w] > 0 && onReady) onReady(); }, GRACE + 50); }
+    loadSet(w, true);
+  }
+  const waiting = (T) => LEFT[T.id] > 0 && (WANT[T.id] == null || performance.now() - WANT[T.id] < GRACE);
+  let ready = null;   // kept for older callers
+  setTimeout(() => Object.keys(SETS).forEach((w) => loadSet(w)), 2500);   // the other worlds, in the background
   const has = (T, k) => !!(SP[T.id] && SP[T.id][k]);
   function sp(ctx, T, k, x, y, s = 1, rot = 0, sy) {
     const p = SP[T.id] && SP[T.id][k]; if (!p) return false;
@@ -202,6 +227,7 @@ window.KIT_ART = (() => {
 
   // ---------------- the still layer ----------------
   function drawStatic(ctx, h, px, T) {
+    if (waiting(T)) return;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const d = h.decor || {};
     for (const pr of d.back || []) sp(ctx, T, pr.k, pr.x, pr.y, pr.s || 1, pr.rot || 0);   // behind the course (battlements, windows)
@@ -367,6 +393,7 @@ window.KIT_ART = (() => {
   // ---------------- the live layer ----------------
   let cadSd = 1;   // which side of the cup the caddie stands (the rocket waits on the other)
   function drawLive(ctx, S, px, reduced, T) {
+    if (waiting(T)) return;
     const h = S.h, t = S.t; S0 = S; S0T = T;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const s of h.slopes) {
@@ -685,5 +712,5 @@ window.KIT_ART = (() => {
     return true;
   }
 
-  return { THEMES, SP, ready, set onReady(f) { onReady = f; }, sp: (ctx, wid, k, x, y, s, rot) => sp(ctx, THEMES[wid] || {}, k, x, y, s, rot), drawStatic, drawLive, token, poly, circ, OUT };
+  return { THEMES, SP, get ready() { return ready; }, want, waiting: (wid) => waiting(THEMES[wid] || {}), set onReady(f) { onReady = f; }, sp: (ctx, wid, k, x, y, s, rot) => sp(ctx, THEMES[wid] || {}, k, x, y, s, rot), drawStatic, drawLive, token, poly, circ, OUT };
 })();

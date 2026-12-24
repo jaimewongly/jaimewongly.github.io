@@ -90,6 +90,15 @@
     el.innerHTML = svg;
   }
   const soloCapy = () => !!S.world && (S.world.caddie || 'mabel') === 'capy';
+  // the artists' baked faces show at once (and stay if the Closet can't load), so a face circle is never empty
+  function bakedFaces() {
+    const solo = soloCapy(), cad = S.world.caddie || 'mabel', P = (window.KIT_PIECES || {})[S.wid];
+    const capySrc = solo ? 'img/space/capy-space-face.svg' : 'img/cast/capy-face.svg';
+    const cadSrc = P && P['cad-face'] ? 'img/' + P['cad-face'][0] : 'img/cast/' + cad + '-face.svg';
+    const img = (src) => `<img src="${src}?v=tg14" alt="" style="width:100%;height:100%;display:block">`;
+    if (!$('capyFace').firstChild) $('capyFace').innerHTML = img(capySrc);
+    if (!solo && !$('caddieFace').firstChild) $('caddieFace').innerHTML = img(cadSrc);
+  }
   function faces() {
     face($('capyFace'), 'capy', soloCapy() ? (S.world.caddieHat || 'planet') : 'golf');
     if (!soloCapy()) face($('caddieFace'), S.world.caddie || 'mabel', S.world.caddieHat || false);
@@ -101,14 +110,14 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg13" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg14" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg13" alt="">` : ORN_HOME;
-    document.querySelector('.card-house').src = (src || 'img/clock/header-cuckoo-house.svg') + '?v=tg13';
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg14" alt="">` : ORN_HOME;
+    document.querySelector('.card-house').src = (src || 'img/clock/header-cuckoo-house.svg') + '?v=tg14';
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -117,8 +126,17 @@
   const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
   let scale = 1, dpr = 1, VIEW = [0, 0, 360, 600];
   // the part of the 360 x 600 board to show: the course with room for its rails and the caddie's flag
+  const SHORT = () => (innerHeight >= innerWidth ? innerHeight <= 700 : innerHeight <= 540);
+  // decor that belongs in the picture even when cropped (the castle windows, the harbour lighthouse and its beam)
+  const KEEP = { window: [30, 160], lighthouse: [30, 100], 'lighthouse-top': [20, 20] };
   function viewOf(h) {
-    const xs = h.course.map((p) => p[0]), ys = h.course.map((p) => p[1]), M = 16;
+    if (!SHORT()) return [0, 0, CW, CH];   // normal phones and iPad: the whole board with all its decor
+    const xs = h.course.map((p) => p[0]), ys = h.course.map((p) => p[1]), M = 16, d = h.decor || {};
+    for (const pr of [...(d.props || []), ...(d.back || [])]) {
+      const k = KEEP[pr.k]; if (!k) continue; const sc = pr.s || 1;
+      xs.push(pr.x - k[0] * sc, pr.x + k[0] * sc); ys.push(pr.y - k[1] * sc, pr.y);
+    }
+    if (d.beam) { xs.push(d.beam.x - 22, d.beam.x + 22); ys.push(d.beam.y - 22, d.beam.y + 22); }
     const x0 = Math.max(0, Math.min(...xs) - M), x1 = Math.min(CW, Math.max(...xs) + M);
     const y0 = Math.max(0, Math.min(...ys, h.cup[1] - 52) - M), y1 = Math.min(CH, Math.max(...ys) + M);
     return [x0, y0, x1 - x0, y1 - y0];
@@ -144,6 +162,7 @@
     if (!S.h) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
+    if (S.wid !== 'clock' && window.KIT_ART && KIT_ART.waiting(S.wid)) return;   // art still arriving: a moment of plain wall
     ctx.drawImage(layer, 0, 0);
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, -VIEW[0] * scale * dpr, -VIEW[1] * scale * dpr);
     ART.drawLive(ctx, S, px, REDUCED);
@@ -197,7 +216,7 @@
       b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg13" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg14" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
@@ -226,6 +245,7 @@
     document.body.className = 'w-' + id;
     $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
     $('caddieFace').hidden = soloCapy();
+    bakedFaces();
     if (VISIT) faces();
     const w = wsave(id);
     if (w.at >= S.world.holes.length) { w.at = 0; w.scores = []; w.cur = null; persist(); }

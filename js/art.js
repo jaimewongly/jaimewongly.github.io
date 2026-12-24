@@ -53,7 +53,7 @@ window.ART = (() => {
     const im = new Image();
     im.onload = () => { SPR[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
     im.onerror = () => res();
-    im.src = 'img/' + src + '?v=tg13';
+    im.src = 'img/' + src + '?v=tg14';
   }))).then(() => { if (onReady) onReady(); });
   // draw a piece with its anchor at (x, y), scaled by s (and sy), turned by rot
   function spr(ctx, k, x, y, s, rot, sy) {
@@ -315,7 +315,7 @@ window.ART = (() => {
 
   const K = () => window.KIT_ART;   // every world but the Cuckoo Workshop draws with the kit (js/kit-art.js)
   return { ready, set onReady(f) { onReady = f; }, SPR, spr, THEMES,
-    use(id) { T = THEMES[id] || (K() && K().THEMES[id]) || THEMES.clock; return T; }, get T() { return T; },
+    use(id) { if (K() && K().want) K().want(id); T = THEMES[id] || (K() && K().THEMES[id]) || THEMES.clock; return T; }, get T() { return T; },
     drawStatic: (c, h, p) => (T.kit && K() ? K().drawStatic(c, h, p, T) : drawStatic(c, h, p)),
     drawLive: (c, S, p, r) => (T.kit && K() ? K().drawLive(c, S, p, r, T) : drawLive(c, S, p, r)),
     token: (c, wid, i, r) => (K() ? K().token(c, wid, i, r) : false),
