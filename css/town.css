@@ -185,7 +185,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .hdr { display: flex; align-items: center; gap: 14px; padding: 0 22px; border-bottom: 2.5px solid var(--ink); }
   .r1, .r2 { display: contents; }
   .title { order: 0; font-size: 27px; margin-right: 0; padding: 1px 14px 2px; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); }
-  .search { order: 1; flex: none; width: 250px; height: 46px; }
+  .search { order: 1; flex: 0 1 250px; min-width: 160px; height: 46px; }   /* gives a little when the row is tight (an iPad at 1180), so Edit town stays on screen */
   .segw { order: 2; margin-right: auto; }
   .seg { height: 46px; font-size: 15px; }
   .hb { order: 3; width: auto; height: 46px; flex-direction: row; gap: 7px; padding: 0 14px; font-size: 14px; border-width: 2.5px; border-radius: 999px; box-shadow: 0 3px 0 var(--ink); }
