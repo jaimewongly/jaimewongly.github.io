@@ -201,7 +201,7 @@ const KIT = {
       <ellipse ${S("#d9d2c6", 4.6)} cx="104" cy="16" rx="28" ry="12"/><path d="M88 11 q8 -5 18 -5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
       <ellipse ${S("#cfc8bd", 4.6)} cx="98" cy="-5" rx="17" ry="9"/>` },
   // Breezy Blimp: Pepper without the chef's hat, aviator goggles up on her forehead
-  goggles: { src: "cozy-kitchen/js/mascots.js", who: "pepper", pose: "tada", patch: { belly: "#fff3e3",  hat: "" },
+  goggles: { src: "cozy-kitchen/js/mascots.js", who: "pepper", pose: "tada", patch: { belly: "#fff3e3",  hat: "", neck: "" },   /* neck: "" = no neckerchief on Pepper anywhere (Jaime, 2026-12-24) */
     after: `<path d="M34 80 Q100 58 166 80" stroke="${O}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M34 80 Q100 58 166 80" stroke="#8a5a3a" stroke-width="5" fill="none" stroke-linecap="round"/>
       <circle ${S("#cfe8f7", 5)} cx="78" cy="70" r="17"/><circle ${S("#cfe8f7", 5)} cx="122" cy="70" r="17"/>
       <path d="M70 64 q5 -5 11 -4 M114 64 q5 -5 11 -4" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round"/>` },
@@ -242,7 +242,7 @@ const KIT = {
   skunky: { skunky: true },
   hazelspool: { skunky: true, hazel: true },
   // Double Bubble: Pepper holds the game's own cherry cupcake (its 32 tile), the cupcake style on the cover (Jaime)
-  cupcakeK: { src: "cozy-kitchen/js/mascots.js", who: "pepper", pose: "tada", noItem: true, patch: { belly: "#fff3e3" }, ffcake: 4,
+  cupcakeK: { src: "cozy-kitchen/js/mascots.js", who: "pepper", pose: "tada", noItem: true, patch: { belly: "#fff3e3", neck: "" }, ffcake: 4,
     after: `FFCAKE` },
   cakeK: { src: "little-lagoons/js/mascots.js", who: "capy", pose: "idle", noItem: true, hamster: true, chef: true, fix: withWhiskers,
     after: `<g transform="translate(166 196) scale(1.8)">
