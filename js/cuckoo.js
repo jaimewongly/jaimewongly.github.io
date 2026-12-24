@@ -20,6 +20,8 @@
  *   const c = Cuckoo.run({ board, chimeAt })   // chimeAt: ms from now when the win sound starts
  *     c.hourAt   ms from now of the hour bell (the bird pops out)
  *     c.end      ms from now when the clock has gone (the win card can open)
+ *     c.landAt, c.cuckAt, c.ooAt, c.shutAt   ms from now when the clock lands on the board with a squash, the bird
+ *                bows "cuck" and "oo", and the doors snap shut (the game's haptic taps)
  *     c.door()   where the bird's door is on the screen now, [x, y] (the win burst is thrown out of it)
  *   Cuckoo.stop()   takes it off the screen at once (tap-to-skip, a new puzzle)
  */
@@ -207,7 +209,8 @@
     };
     raf = requestAnimationFrame(tick);
     const door = () => { const b = board.getBoundingClientRect(), sc = Math.min(1.5, b.width / 351); return [b.left + b.width / 2 + DX * sc, b.top + (TOP + DY) * sc]; };
-    return { hourAt: (chimeAt + HOUR) * 1000, end: (chimeAt + END) * 1000, door, stop };
+    const ms = (t) => (chimeAt + t) * 1000;
+    return { hourAt: ms(HOUR), end: ms(END), landAt: ms(-LEAD + 0.33), cuckAt: ms(CUCK), ooAt: ms(OO), shutAt: ms(SHUT), door, stop };
   }
   window.Cuckoo = { run, stop };
 })();

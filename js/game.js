@@ -483,6 +483,10 @@
     const clock = window.Cuckoo.run({ board, chimeAt: 1500 });
     winLater(1500, chime);
     winLater(clock.hourAt, () => burst(clock.door()));
+    // haptics along the clock's own moments (the chime's beats and the heavy hour bell are in Sound.play("win")):
+    // it lands on the board, the bird bows "cuck" and "oo", the doors snap shut
+    winLater(clock.landAt, () => Sound.buzz("medium"));
+    [clock.cuckAt, clock.ooAt, clock.shutAt].forEach((at) => winLater(at, () => Sound.buzz("light")));
     winLater(clock.end, openCard);
     winSkip = () => {
       chime();
