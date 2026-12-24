@@ -245,7 +245,16 @@
     if (!d) return; e.preventDefault();
     choose(CAST[(i + d + n * 4) % n].id, true);
   });
-  $("playBtn").addEventListener("click", () => newGame(S.pal));
+  // a game already under way isn't thrown away without asking (one still at "hide your toys" has nothing to lose)
+  $("playBtn").addEventListener("click", () => {
+    const g = S.game;
+    if (g && g.phase === "play") {
+      $("replaceText").textContent = `Your game with ${nameOf(g.pal)} is still going. A new game takes its place.`;
+      $("replace").returnValue = ""; $("replace").showModal(); return;
+    }
+    newGame(S.pal);
+  });
+  $("replace").addEventListener("close", () => { if ($("replace").returnValue === "new") newGame(S.pal); });
   $("contBtn").addEventListener("click", () => { if (S.game) resume(S.game); });
 
   // ---------------- a game ----------------
@@ -271,7 +280,7 @@
   function enter() {
     busy = false; ending = null; aim = -1; closeEnd(); $("cardBtn").hidden = true;
     // nothing left over from the game before: a hint's target, a lit-up harbour or a thinking friend (left mid-turn), a toy in the air
-    clearAim(); turnN++; drag = null; $("mine").classList.remove("their-go"); $("who").classList.remove("thinking");
+    clearAim(); turnN++; drag = null; turnMemo = null; $("mine").classList.remove("their-go"); $("who").classList.remove("thinking");
     show("game"); $("who").innerHTML = headSvg(G.pal);
     render();
     fit();
@@ -365,6 +374,7 @@
 
   // ---------------- hiding your toys: drag to move, tap to turn ----------------
   let drag = null;
+  let turnMemo = null;   // where the toy being turned sat each way round, so turning it again puts it back exactly
   const cellSize = (el) => el.querySelector(".cell").getBoundingClientRect().width;
   function squareAt(board, x, y, offR, offC) {
     const rc = board.querySelector(".water").getBoundingClientRect(), s = rc.width / N;
@@ -404,14 +414,20 @@
     showDrop(null);
     if (!d.moved) { if (!cancel) turnToy(d.t); return; }
     d.el.classList.remove("lifted"); d.el.style.transform = "";
-    if (cancel || !d.to) { nudge(d.el); SND.boop(); hintLine(d.out ? "Toys stay inside the harbour. Try another spot." : "That spot is taken by another toy. Try another one."); render(); return; }
-    Object.assign(d.t, { r: d.to.r, c: d.to.c }); SND.place(); SND.buzz("select"); save(); render();
+    if (cancel) { render(); return; }   // the phone took the touch away (a system gesture): the toy goes home, nothing was "taken"
+    if (!d.to) { nudge(d.el); SND.boop(); hintLine(d.out ? "Toys stay inside the harbour. Try another spot." : "That spot is taken by another toy. Try another one."); render(); return; }
+    turnMemo = null; Object.assign(d.t, { r: d.to.r, c: d.to.c }); SND.place(); SND.buzz("select"); save(); render();
     hintLine("Lovely. Drag or tap more, or press Ready! when your harbour looks good.");
   }
   $("big").addEventListener("pointerup", (e) => endDrag(e, false));
   $("big").addEventListener("pointercancel", (e) => endDrag(e, true));
   function turnToy(t) {
     if (R.isDuck(t)) { SND.squeak(); wiggle(t.id); hintLine("Rubber duckies look the same any way round. Drag one to move it."); return; }
+    // turned before with nothing moved since: back to exactly where it sat that way round (four turns end where they began)
+    if (!turnMemo || turnMemo.id !== t.id) turnMemo = { id: t.id };
+    turnMemo[t.v ? "v" : "h"] = { r: t.r, c: t.c };
+    const back = turnMemo[t.v ? "h" : "v"];
+    if (back && R.fits({ ...t, v: !t.v, r: back.r, c: back.c }, G.mine)) { Object.assign(t, { v: !t.v, r: back.r, c: back.c }); SND.turn(); SND.buzz("select"); save(); render(); return; }
     // turn about the square that was tapped first, then slide it back inside or round its neighbours if it must
     const tries = [];
     for (let k = 0; k < t.len; k++) tries.push(t.v ? { r: t.r + k, c: t.c - k } : { r: t.r - k, c: t.c + k });
@@ -435,7 +451,7 @@
   }
   function wiggle(id) { const el = $("big").querySelector(`.toy[data-id="${id}"]`); if (!el || reduced()) return; el.classList.remove("wig"); void el.offsetWidth; el.classList.add("wig"); }
   function nudge(el) { if (!el || reduced()) return; el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); }
-  $("shuffleBtn").addEventListener("click", () => { if (G.phase !== "hide") return; G.mine = R.randomFleet(); SND.shuffle(); SND.buzz("light"); save(); render(); });
+  $("shuffleBtn").addEventListener("click", () => { if (G.phase !== "hide") return; turnMemo = null; G.mine = R.randomFleet(); SND.shuffle(); SND.buzz("light"); save(); render(); });
   $("readyBtn").addEventListener("click", () => {
     if (G.phase !== "hide") return;
     G.phase = "play"; G.turn = "me"; save(); SND.chime(); SND.buzz("light", 0.05);
