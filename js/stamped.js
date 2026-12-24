@@ -2,7 +2,8 @@
  * stamp drops onto it, swings up over the card and thumps down on the win sound's own thump. The card
  * squashes and springs back, and is left with a crooked red "WELL SPELLED!" mark beside Sunny.
  * Flat house style, drawn in code. It floats over the card and never catches a tap.
- *   WinStamp.start(dialog, { calm, onThump })   // dialog: the open win card; onThump: called as the stamp lands
+ *   WinStamp.start(dialog, { calm, onDab, onThump })   // dialog: the open win card; onDab: called as the stamp
+ *                                                      // drops onto the ink pad; onThump: as it lands on the card
  *   WinStamp.stop()                             // the card closed: everything goes, the mark too
  * WinStamp.T0 is how long after start the stamp lands, in seconds. */
 window.WinStamp = (() => {
@@ -117,7 +118,7 @@ window.WinStamp = (() => {
     try { if (layer.showPopover) { layer.setAttribute("popover", "manual"); document.body.appendChild(layer); layer.showPopover(); top = true; } } catch (e) { layer.remove(); layer.removeAttribute("popover"); }
     if (!top) dialog.appendChild(layer);
     const t0 = performance.now();
-    let g = null, thumped = false;
+    let g = null, dabbed = false, thumped = false;
     const measure = () => {
       const r = dialog.getBoundingClientRect(), k = scaleOf(r.width), H = innerHeight;
       const mx = r.right - MARK.right * k, my = r.top + MARK.top * k;
@@ -132,6 +133,7 @@ window.WinStamp = (() => {
       if (t >= 0.33) {
         // where the card is: read while it is at rest (before the thump and after it has settled)
         if (!g || t < T0 || t > T0 + 1.2) measure();
+        if (!dabbed && t >= T_DAB) { dabbed = true; if (o.onDab && t < T0) o.onDab(); }
         if (!thumped && t >= T0) { thumped = true; putMark(); if (o.onThump) o.onThump(); }
         if (top && t >= T0) {
           // the card takes the thump: squashed down, springs back
