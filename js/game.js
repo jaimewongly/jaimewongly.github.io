@@ -122,7 +122,7 @@
     const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 2;
     const chrome = 2 * (parseFloat(cs.paddingLeft) + 3) + (n - 1) * gap;
     const w = wrap.clientWidth - 6, h = wrap.clientHeight - 18;
-    const cell = Math.floor(Math.max(20, Math.min(80, (Math.min(w, h) - chrome) / n)));   // 20: a 9×9 still fits a small phone without covering the buttons
+    const cell = Math.floor(Math.max(20, Math.min(matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 150 : 80, (Math.min(w, h) - chrome) / n)));   // 20: a 9×9 still fits a small phone without covering the buttons
     document.documentElement.style.setProperty("--cell", cell + "px");
     // turned mid-show: the running paths were drawn for the old size, so seat everyone now
     if (cell !== px) { px = cell; if (puz) { renderAll(true); if (done && celebrating) settleShow(); else if (done) settleHamsters(); } }
@@ -609,6 +609,7 @@
   $("rule-3").innerHTML = mini(2 | 4) + mini(4 | 8) + mini(1 | 2) + mini(1 | 8);
   $("rule-3").insertAdjacentHTML("beforeend", `<span class="no-loop" aria-hidden="true">${HI.svg("no")}</span>`);
   $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
+  $("help").addEventListener("click", () => $("help").close());   // How to play closes on a tap anywhere, like every house game
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.opts.sound; $("opt-left").checked = S.opts.left; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.squeak(); });
   $("opt-left").addEventListener("change", e => { S.opts.left = e.target.checked; save(); });

@@ -40,7 +40,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #app {
   position: relative; z-index: 1;
   height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(4px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
+  /* house top spacing (2026-12-23): under a notch the hamster on the plate starts at least 6px below the safe area and the
+     plate 34px or more below it (#app pad + the header's 30-34px); with no notch nothing moves */
+  padding: max(4px, calc(env(safe-area-inset-top) + min(4px, env(safe-area-inset-top) * 100))) 6px max(8px, env(safe-area-inset-bottom));
 }
 
 /* room above the title plate for the hamster sitting on it */
@@ -232,3 +234,42 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 .no-loop { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%);
   background: var(--cream); border: 2px solid var(--outline); border-radius: 50%; display: grid; place-items: center; }
 .no-loop svg { width: 20px; height: 20px; }
+
+/* ---------- iPad (2026-12-23): the pen grows to fill the screen (game.js lets tiles reach 150px), and the buttons grow with it ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pm-modes, .optrow { width: min(100%, 600px); }
+  .pm-modes { gap: 8px; }
+  .pm-card { padding: 7px 12px; min-height: 54px; }
+  .pm-card .nm { font-size: 18px; }
+  .pm-card .nm svg { width: 20px; height: 20px; }
+  .pm-card .ds { font-size: 14px; }
+  .optrow .lb { flex-basis: 84px; font-size: 16px; }
+  .tab { min-height: 42px; padding: 0 14px; font-size: 18px; }
+  .pill { font-size: 19px; min-height: 38px; padding: 1px 13px; }
+  .pill .lbl { font-size: 16px; }
+  .btn { min-height: 52px; padding: 0 18px; font-size: 19px; gap: 7px; }
+  .btn svg { width: 23px; height: 23px; }
+  .controls { gap: 10px; margin-top: 10px; }
+  .hint { font-size: 17px; max-width: 480px; margin-top: 10px; }
+  .ribbon { width: min(540px, calc(100% - 24px)); padding: 14px 16px; bottom: max(16px, env(safe-area-inset-bottom)); }
+  .r-art { width: 90px; height: 68px; }
+  .r-title { font-size: 29px; }
+  .r-sub { font-size: 17px; }
+  .sheet { font-size: 17px; }
+}
+/* iPad on its side: the pen on the left, everything you press in a column on the right */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) 480px; column-gap: 28px; padding-left: 24px; padding-right: 24px;
+    grid-template-rows: auto 1fr repeat(5, auto) 1fr; }
+  #app > .hf { grid-column: 1 / -1; grid-row: 1; }
+  #app > .board-wrap { grid-column: 1; grid-row: 2 / -1; }
+  #app > .pm-modes { grid-column: 2; grid-row: 3; }
+  #app > .optrow { grid-column: 2; grid-row: 4; }
+  #app > .status { grid-column: 2; grid-row: 5; margin-top: 14px; }
+  #app > .controls { grid-column: 2; grid-row: 6; margin-top: 14px; }
+  #app > .hint { grid-column: 2; grid-row: 7; margin-top: 14px; }
+  .pm-modes, .optrow { width: 100%; }
+  /* the win card sits under the right-hand column, so the whole pen of munching hamsters stays in view */
+  .ribbon { left: auto; right: max(24px, calc((100vw - 1400px) / 2 + 24px)); width: 480px; transform: translateY(30px); }
+  .ribbon.show { transform: none; }
+}
