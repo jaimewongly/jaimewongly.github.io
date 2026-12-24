@@ -306,7 +306,7 @@
       const run = P.runs[d === "a" ? cl.a : cl.d];
       dir = d;
       sel = run.cells.find((c) => !vals[c]) ?? run.cells[0];
-      Sound.play("tap");
+      Sound.play("tap"); Sound.buzz("select");
     }
     hinted = -1;
     render();
@@ -325,7 +325,7 @@
       notes[i] ^= 1 << d;
       Sound.play("note");
     } else if (vals[i] === d) {
-      pushUndo(); vals[i] = 0; Sound.play("erase");
+      pushUndo(); vals[i] = 0; Sound.play("erase"); Sound.buzz("select");
     } else {
       pushUndo();
       const { a, d: dn } = runsOf(i);
@@ -348,18 +348,19 @@
     if (won || sel < 0 || (!vals[sel] && !notes[sel])) return;
     pushUndo();
     if (vals[sel]) vals[sel] = 0; else notes[sel] = 0;
-    Sound.play("erase"); render(); save();
+    Sound.play("erase"); Sound.buzz("select"); render(); save();
   }
   function doUndo() {
     if (won || !undo.length) return;
     const u = undo.pop();
     vals = u.v; notes = u.nt; sel = u.s;
-    Sound.play("erase"); render(); save();
+    Sound.play("erase"); Sound.buzz("light"); render(); save();
   }
   function restart() {
     if (won || !confirm("Start this puzzle over? Your numbers and notes will be cleared.")) return;
     pushUndo();
     vals.fill(0); notes.fill(0); flags.clear();
+    Sound.buzz("light");
     render(); save();
     setTip("A fresh start. Undo brings your numbers back.");
   }
@@ -526,7 +527,7 @@
     $("winText").textContent = A.winText(fmt(seconds)) + (hints ? ` ${hints} hint${hints === 1 ? "" : "s"} used.` : "") + extra;
     renderHelper();
     setTimeout(() => { if (won) { Sound.play("win"); rain(); } }, 900);
-    setTimeout(() => { if (won && !$("play").classList.contains("hidden")) { $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); } }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1700 : 2600);
+    setTimeout(() => { if (won && !$("play").classList.contains("hidden")) { $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); Sound.buzz("success"); } }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1700 : 2600);
   }
   // the win rain, extra big: steamers pop up along the bottom and fire dim sum up in bursts,
   // while more dim sum tumble down from the top (about 3.3 s; skipped for reduced motion)

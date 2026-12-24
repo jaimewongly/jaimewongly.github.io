@@ -244,7 +244,24 @@ window.Sound = (function () {
   }
 
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {            // at = seconds from now, same as the note's start offset
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+  // the sounds that only ever mean one moment buzz here (before the mute check, so a muted game still buzzes);
+  // erase and tap are shared, so game.js buzzes those at the call site
+  const BUZZ = {
+    place: [["select", 0]], note: [["select", 0]],
+    cage: [["light", 0]],                       // a run adds up: the glock "ding-ding"
+    stitch: [["medium", 0.04]],                 // the solve: the board stitches together (0.04: after the last move's own buzz)
+    // Firecracker Gong: the gong's low boom, the bells ringing up, the last big bell
+    win: [["heavy", 0], ["light", 0.5], ["medium", 1.35]],
+  };
   function play(name) {
+    (BUZZ[name] || []).forEach(([k, at]) => buzz(k, at));
     if (!on) return;
     try {
       if (name === "place") {
@@ -292,7 +309,7 @@ window.Sound = (function () {
   }
 
   return {
-    play,
+    play, buzz,
     get on() { return on; },
     toggle() { on = !on; localStorage.setItem("kakuro.sound", on ? "on" : "off"); if (on) play("place"); return on; },
   };
