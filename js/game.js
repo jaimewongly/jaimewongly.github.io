@@ -443,7 +443,10 @@
   $("how-flavours").innerHTML = T.KINDS.map((k) => `<span>${T.svg(k, { face: true })}${T.NAMES[k]}</span>`).join("");
   const openHow = () => { if (how.showModal) how.showModal(); else how.setAttribute("open", ""); how.scrollTop = 0; };
   $("help").addEventListener("click", openHow);
-  $("how-ok").addEventListener("click", () => { how.close ? how.close() : how.removeAttribute("open"); save.seenHow = true; persist(); });
+  const closeHow = () => { how.close ? how.close() : how.removeAttribute("open"); save.seenHow = true; persist(); };
+  $("how-ok").addEventListener("click", closeHow);
+  how.addEventListener("click", (e) => { if (!e.target.closest("a")) closeHow(); });   // a tap anywhere closes it, the card or around it (Jaime, 2026-12-23); the sounds link still opens
+  how.addEventListener("cancel", () => { save.seenHow = true; persist(); });   // Escape
 
   // the little legend under the board, and the cherry ornament on the title plate
   $("legend").innerHTML = `<span><svg viewBox="2 2 16 16">${star(10, 10, GOLD, 7)}</svg>right spot</span><span><svg viewBox="2 2 16 16">${star(10, 10, CHOC, 7)}</svg>wrong spot</span><span class="any">stars in any order</span>`;

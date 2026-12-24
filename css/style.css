@@ -22,8 +22,9 @@ body {
   -webkit-tap-highlight-color: transparent; overflow: hidden;
 }
 button { font-family: inherit; color: inherit; cursor: pointer; }
-#app { max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-.hf { padding-bottom: 4px; flex: none; }
+#app { max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+  padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }   /* title plate 26px below the notch (house rule, 2026-12-23) */
+.hf { padding-top: 0; padding-bottom: 4px; flex: none; }
 .hf-btn svg { width: 22px; height: 22px; }
 
 /* box size tabs + the repeats toggle */
@@ -139,9 +140,55 @@ dialog#how .btn { width: 100%; }
   .bubble { font-size: 12.5px; }
   .secret svg { width: 96px; height: 48px; }
 }
-@media (min-width: 700px) { #app { padding-top: 8px; } }
 @media (prefers-reduced-motion: reduce) {
   .host img, .host.hop img, .slot .tr.pop svg, .clues.fresh .s, .card-in { animation: none !important; }
+}
+
+/* iPad (2026-12-23): the shop grows to use the screen; everything about 1.4x */
+@media (min-width: 700px) and (min-height: 700px) {
+  #app { max-width: 720px; }
+  .hf .hf-btn svg { width: 26px; height: 26px; }
+  .tabs { gap: 10px; padding: 6px 14px 10px; }
+  .tab { height: 48px; font-size: 18.5px; border-radius: 16px; }
+  .tab.rep { font-size: 17.5px; }
+  .counter { height: 112px; padding: 0 14px; gap: 10px; }
+  .host { height: 108px; width: 104px; }
+  .host img { max-height: 108px; max-width: 110px; }
+  .bubble { font-size: 17.5px; padding: 8px 14px; min-height: 52px; max-height: 100px; border-radius: 16px; }
+  .secret svg { width: 136px; height: 68px; }
+  .board { margin: 10px 14px 0; padding: 6px 10px; border-radius: 20px; }
+  .row { flex-basis: 68px; max-height: 68px; gap: 6px; }
+  .row .n { width: 20px; font-size: 15px; }
+  .slots { gap: 4px; }
+  .slot { max-width: 86px; }
+  .clues { width: 112px; }
+  .clues.five { width: 132px; }
+  .legend { font-size: 16px; height: 32px; gap: 20px; }
+  .legend svg { width: 20px; height: 20px; }
+  .tray { margin: 8px 14px 0; min-height: 84px; border-radius: 18px; }
+  .pick { width: 64px; height: 74px; }
+  .pick svg { width: 60px; height: 60px; }
+  .tray.wide .pick { width: 52px; }
+  .tray.wide .pick svg { width: 52px; height: 52px; }
+  .acts { gap: 14px; padding: 12px 14px 0; }
+  .btn { height: 60px; font-size: 21px; border-radius: 16px; }
+  .btn .hi { width: 25px; height: 25px; }
+  .card { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+  .card-in { max-width: 540px; padding: 16px 24px 22px; }
+  .c-art { height: 124px; margin-top: -80px; }
+  .c-art img { height: 136px; }
+  .card h2 { font-size: 30px; }
+  .card p { font-size: 18.5px; }
+  .c-box svg { width: 58px; height: 58px; }
+  dialog#how { max-width: 470px; font-size: 17px; }
+  dialog#how h2 { font-size: 26px; }
+  .how-small, .how-eg-cap { font-size: 15.5px; }
+}
+/* iPad lying down: less height, so the counter and rows stay a little smaller */
+@media (min-width: 700px) and (min-height: 700px) and (max-height: 900px) {
+  .counter { height: 92px; }
+  .host { height: 88px; width: 86px; }
+  .host img { max-height: 88px; max-width: 92px; }
 }
 
 /* our regulars (js/visitors.js): spare height only, it gives way before the board does */
