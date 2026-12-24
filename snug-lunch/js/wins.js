@@ -24,6 +24,11 @@ window.WINS = (() => {
   const inOut = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
   const outBack = (p) => 1 + 2.4 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2);
   const bump = (t, start, dur) => { const p = (t - start) / dur; return p <= 0 || p >= 1 ? 0 : Math.sin(p * Math.PI); };
+  // Every show lasts the same whatever the size of the box (Jaime, 2026-12-24): the part that goes food by food takes
+  // one fixed time, about what a four-food Easy box always took, so bigger boxes simply go through their foods faster.
+  const EAT = 1.7, HOPS = 1.7, FLOAT_UP = 0.9, FLOAT_DOWN = 0.95;
+  // sounds for those quick steps: the same sound is never cued twice within 70 ms, so a big box doesn't rattle
+  const spaced = (S, min = 0.07) => { const last = {}; return (t, name) => { if (last[name] !== undefined && t - last[name] < min) return; last[name] = t; S.cue(t, name); }; };
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 
   function el(parent, tag, attrs) { const n = document.createElementNS(NS, tag); if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
@@ -198,8 +203,8 @@ window.WINS = (() => {
     const fr = friendSprite(top, S.opts.friend, tall);
     const hb = headBubble(top, S.opts.line || "Thank you!", Math.min(260, VW * 0.62), VW, fx, fy - tall * HEAD), bub = hb.g;
     const pol = null;   // (no photo drop: new friends go into the Lunch photos album quietly)
-    const n = B.foods.length, T0 = 0.6, step = Math.min(0.42, 3.2 / Math.max(1, n));
-    B.foods.forEach((f, i) => { f.t = T0 + i * step; S.cue(f.t, "place"); });
+    const n = B.foods.length, T0 = 0.6, step = HOPS / Math.max(1, n), cue = spaced(S);
+    B.foods.forEach((f, i) => { f.t = T0 + i * step; cue(f.t, "place"); });
     const tLid = T0 + n * step + 0.5, tBow = tLid + 1.2, tFriend = tLid + 0.2, tParty = tBow + 0.5;
     S.cue(tLid + 0.55, "plop"); S.cue(tBow, "turn"); S.cue(tBow + 0.35, "chime"); S.cue(tParty, "win");
     if (pol) S.cue(tParty + 2.3, "pick");
@@ -275,17 +280,18 @@ window.WINS = (() => {
     put(B.n, bx, by);
     // where each food floats to: a ring above the box
     const n = B.foods.length, R = Math.min(VW * 0.29, 150), ringCy = cy - bh / 2 - 46;
+    const cue = spaced(S);
     B.foods.forEach((f, i) => {
       const a = Math.PI * (1.12 + (0.76 * i) / Math.max(1, n - 1));
       f.tx = (VW / 2 + Math.cos(a) * R - bx) / scale; f.ty = (ringCy + Math.sin(a) * R * 0.62 - by) / scale;
-      f.up = 0.8 + i * 0.22; f.down = 5.6 + i * 0.24; f.ph = i * 0.8;
-      S.cue(f.up, "pick"); S.cue(f.down + 0.55, "place");
+      f.up = 0.8 + i * FLOAT_UP / n; f.down = 5.6 + i * FLOAT_DOWN / n; f.ph = i * 0.8;
+      cue(f.up, "pick"); cue(f.down + 0.55, "place");
     });
     const tall = clamp(VH * 0.19, 110, 160), fx = Math.max(62, Math.min(VW * 0.17, cx - bw / 2 - 30)), fy = cy + bh * 0.45;
     const fr = friendSprite(top, S.opts.friend, tall);
     const hb = headBubble(top, S.opts.line || "Thank you!", Math.min(260, VW * 0.62), VW, fx, fy - tall * HEAD), bub = hb.g;
     const pol = null;   // (no photo drop: new friends go into the Lunch photos album quietly)
-    const tHome = 5.6 + n * 0.24 + 0.6, tParty = tHome + 0.1;
+    const tHome = 5.6 + FLOAT_DOWN + 0.6, tParty = tHome + 0.1;
     S.cue(0.2, "chime"); S.cue(tParty, "win");
     if (pol) S.cue(tParty + 2.2, "pick");
     const sp = [];
@@ -348,7 +354,7 @@ window.WINS = (() => {
     // from the side nearest the friend, then on across the box
     const order = B.foods.slice().sort((p, q) => (p.cx - q.cx) || (p.cy - q.cy));
     const nb = (f) => clamp(f.cells.length, 2, 4);
-    const total = order.reduce((a, f) => a + nb(f), 0), gap = clamp(3.6 / Math.max(1, total + n * 0.6), 0.065, 0.12);
+    const total = order.reduce((a, f) => a + nb(f), 0), gap = EAT / Math.max(1, total + n * 0.6), cue = spaced(S);
     // the bites themselves (Cookie Box style): a big round bite with two little tooth scallops beside it, cut out of the
     // food with an SVG mask, starting from the food's left and working right; the food is gone after its last bite
     const BITE_AT = [Math.PI * 0.95, Math.PI * 1.35, Math.PI * 0.6, Math.PI * 1.1];
@@ -371,7 +377,7 @@ window.WINS = (() => {
         el(g, "circle", { cx: x2.toFixed(1), cy: y2.toFixed(1), r: 21 });
         el(g, "circle", { cx: x3.toFixed(1), cy: y3.toFixed(1), r: 21 });
         const b = { f, g, t: at, x: bx + (f.cx + x1) * scale, y: by + (f.cy + y1) * scale, food: i };
-        f.bites.push(b); bites.push(b); S.cue(at, "chomp");
+        f.bites.push(b); bites.push(b); cue(at, "chomp");
         at += gap;
       }
       f.t = f.bites[0].t; f.gone = at; at += gap * 0.6;
@@ -430,7 +436,9 @@ window.WINS = (() => {
         if (t > T0 - 0.2 && t < tEnd) {
           // leaning right in over the box, wiggling happily; a squash and a puff on every bite
           x += 8 * outCubic(prog(t, T0 - 0.2, 0.3)); rot += 9 + Math.sin(t * 9) * 3;
-          for (const b of bites) { const c = bump(t, b.t - 0.03, 0.2); sy -= c * 0.045; sx += c * 0.04; y -= bump(t, b.t + 0.08, 0.22) * 5; }
+          // (quick bites overlap on a big box: the squash and the hop stay as big as one or two bites make them)
+          let sq = 0, hp = 0; for (const b of bites) { sq += bump(t, b.t - 0.03, 0.2); hp += bump(t, b.t + 0.08, 0.22); }
+          sq = Math.min(sq, 1.5); hp = Math.min(hp, 1.5); sy -= sq * 0.045; sx += sq * 0.04; y -= hp * 5;
         }
         // the happy sigh: a slow lean back, puffed out and round, and a gentle sway
         const sigh = bump(t, tSigh, 1.4);
@@ -443,7 +451,7 @@ window.WINS = (() => {
           f.bites.forEach((b) => fade(b.g, t >= b.t ? 1 : 0));
           if (t >= f.gone + 0.12) { fade(f.n, 0); return; }
           fade(f.n, 1);
-          let wob = 0; for (const b of f.bites) wob += bump(t, b.t, 0.16);
+          let wob = 0; for (const b of f.bites) wob += bump(t, b.t, 0.16); wob = Math.min(wob, 1.5);
           const pop = prog(t, f.gone, 0.12), k = 1 - pop;
           put(f.n, f.cx, f.cy - wob * 4, Math.sin(t * 40) * 4 * wob, Math.max(0.02, k * (1 + wob * 0.04)), Math.max(0.02, k * (1 - wob * 0.05)));
         });
