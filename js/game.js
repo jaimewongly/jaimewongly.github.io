@@ -488,6 +488,9 @@
     return null;
   }
   document.addEventListener("pointerdown", (e) => {
+    // something we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if (drag && (e.pointerId === drag.id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
     suppressClick = false;
     if (e.button > 0 || done || celebrating) return;
     const src = srcOf(e.target); if (!src || !hasCookie(src)) return;
@@ -527,6 +530,14 @@
   }
   document.addEventListener("pointerup", (e) => endDrag(e, false));
   document.addEventListener("pointercancel", (e) => endDrag(e, true));
+  function dropStale() { if (drag) endDrag(null, true); }   // the cookie goes back where it came from
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the cookie stayed floating in the air.
+  // With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
   document.addEventListener("click", (e) => {
     if (suppressClick) { e.preventDefault(); return; }
     const src = srcOf(e.target);
