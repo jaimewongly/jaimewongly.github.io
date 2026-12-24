@@ -5,7 +5,7 @@ window.PB_DRAW = (() => {
   const P = window.PB_PHYS, PH = P.PH;
   const INK = '#7a4e32', PAPER = '#fffaf3';
   // what the canvas shows, in table units: the table plus the backglass on top of it
-  const VIEW = { x: -6, y: -124, w: 372, h: 774 };
+  const VIEW = { x: -6, y: -124, w: 372, h: 780 };   // down to y 656: the whole bottom rail, below the drain
   const BG = { x: 8, y: -118 };                 // the backglass picture's top left corner
   const K = 3;                                  // pictures are made three times table size, so they stay sharp
   const ART = {};

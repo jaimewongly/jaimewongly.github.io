@@ -51,6 +51,12 @@
     if (ready) D.buildStill(T, scale * dpr);
   }
   window.addEventListener('resize', fit); window.addEventListener('orientationchange', fit);
+  // The space for the table can change with no resize event (an iPhone reports its home-bar inset a moment after
+  // the page loads, fonts arrive, the header wraps), so watch the stage itself and fit again whenever it changes.
+  let fitW = 0, fitH = 0;
+  function refit() { const r = stage.getBoundingClientRect(); if (Math.abs(r.width - fitW) > 0.5 || Math.abs(r.height - fitH) > 0.5) { fitW = r.width; fitH = r.height; fit(); } }
+  if (window.ResizeObserver) new ResizeObserver(refit).observe(stage);
+  window.addEventListener('pageshow', refit); setTimeout(refit, 300); setTimeout(refit, 1200);
 
   // ---- little helpers ----
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
