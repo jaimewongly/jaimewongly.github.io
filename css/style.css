@@ -33,7 +33,7 @@ body {
 button { font-family: inherit; color: var(--text); }
 
 /* the house frame, themed: lavender title with Lacey hanging off the plate's corner */
-.hf { --hf-title: var(--title); --hf-shadow: var(--shadow); padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 6px; }
+.hf { --hf-title: var(--title); --hf-shadow: var(--shadow); padding-top: 0; padding-bottom: 6px; }
 .hf-orn { left: auto; right: -14px; top: 2px; width: 40px; height: 64px; transform-origin: 50% 0; animation: hf-sway 5s ease-in-out infinite; }
 .hf-orn svg.lacey { position: absolute; left: 4px; top: 30px; width: 34px; height: 34px; }
 .hf-orn .thread { position: absolute; left: 20.25px; top: -2px; width: 1.5px; height: 40px;   /* runs into the top of her head (it ended short once the bow went) */
@@ -41,7 +41,7 @@ button { font-family: inherit; color: var(--text); }
 @keyframes hf-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 
 .page { height: 100%; height: 100dvh; display: flex; flex-direction: column; align-items: center;
-  padding: 0 max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
 
 /* buttons: the house look */
 .tools button, .row button, .seg button, .pm-card, .choices button {
@@ -167,6 +167,24 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
   .pm-modes { flex: 1.1; }
   .optrow { flex: 1; }
   .optrow .lb { flex-basis: auto; }
+}
+/* iPad (2026-12-23): the table already fills the screen; the buttons and words grow to match it */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pickers { max-width: 980px; gap: 14px; margin-bottom: 8px; }
+  .pm-card { padding: 7px 14px; }
+  .pm-card .nm { font-size: 18.5px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .optrow .lb { font-size: 15.5px; }
+  .seg button { font-size: 16.5px; min-height: 46px; }
+  .seg button small { font-size: 13px; }
+  .status { font-size: 18.5px; padding: 4px 8px 6px; }
+  .status b { font-size: 26px; }
+  .foot { padding-top: 12px; gap: 12px; }
+  .tools { gap: 12px; }
+  .tools button { font-size: 18.5px; min-height: 52px; padding: 10px 20px; }
+  .pile { --pw: min(var(--cw), 72px); }
+  .tip { font-size: 19px; max-width: 760px; margin-top: 8px; }
+  .dialog { width: min(100%, 500px); }
 }
 @media (max-width: 420px) {
   .foot { gap: 5px; padding-left: 0; padding-right: 0; }

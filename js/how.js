@@ -63,11 +63,16 @@ window.HowTo = (() => {
     if (reduced) { frames.forEach((f, k) => k && f()); return; }
     timer = setInterval(() => { fk = (fk + 1) % frames.length; frames[fk](); }, 1300);
   }
-  function open(d, cb) { deck = d; onClose = cb; $('how').hidden = false; show(0); $('howNext').focus(); }
+  function open(d, cb) {
+    deck = d; onClose = cb; $('how').hidden = false; show(0);
+    $('howNext').focus({ preventScroll: true });
+    $('how').querySelector('.dialog').scrollTop = 0;   // opens at the top, title first
+  }
   function close() { clearInterval(timer); timer = null; $('how').hidden = true; if (onClose) onClose(); }
   $('howNext').addEventListener('click', () => (step === PAGES.length - 1 ? close() : show(step + 1)));
   $('howBack').addEventListener('click', () => step > 0 && show(step - 1));
-  $('how').addEventListener('click', (e) => { if (e.target.id === 'how') close(); });
+  // a tap anywhere closes it (Jaime, 2026-12-23): the backdrop or the sheet itself; only Back and Next do their own thing
+  $('how').addEventListener('click', (e) => { if (!e.target.closest('button')) close(); });
   document.addEventListener('keydown', (e) => {
     if ($('how').hidden) return;
     if (e.key === 'Escape') close();
