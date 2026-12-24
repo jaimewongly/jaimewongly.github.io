@@ -52,7 +52,7 @@ window.KIT_ART = (() => {
       const im = new Image(), done = () => { busy--; landed(w); pump(); };
       im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; done(); };
       im.onerror = done;
-      im.src = 'img/' + src + '?v=tg19';
+      im.src = 'img/' + src + '?v=tg20';
     }
   }
   function loadSet(w, first) {
@@ -548,6 +548,7 @@ window.KIT_ART = (() => {
   function lookBumper(ctx, c, t, T, px, L) {
     const st = { down: !!(c.period && !P().bumperUp(c, t)), lit: !!c.lit, hit: c.hit || 0, t };
     const k = keyOf(L, c, st), sq = st.hit > 0.25 && !st.down && has(T, k + '-squash');
+    if (L.art && L.art(ctx, c, t, T, st, sp, has)) return;   // layered art that moves (the jack's head springing out)
     if (k && has(T, k)) { sp(ctx, T, sq ? k + '-squash' : k, c.x, c.y, (c.r * 2) / (L.d || 28), c.rot || 0); return; }
     ctx.save(); ctx.translate(c.x, c.y); if (!st.down) ctx.scale(1 + 0.14 * st.hit, 1 - 0.12 * st.hit);
     if (L.draw) L.draw(ctx, c, c.r, T, px, st, LOOK); else LOOK.disc(ctx, 0, 0, c.r, L.fill || T.brass, px, L.inner);

@@ -11,7 +11,7 @@ body {
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   overscroll-behavior: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
   /* the artist's carved walnut wall, with its sparse leaf sprigs (flat, no stripes) */
-  background-image: url("../img/clock/wall.svg?v=tg19"); background-size: 100% auto; background-repeat: repeat-y; background-position: center top;
+  background-image: url("../img/clock/wall.svg?v=tg20"); background-size: 100% auto; background-repeat: repeat-y; background-position: center top;
 }
 .page {
   height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; align-items: center;
@@ -63,7 +63,7 @@ body {
 .host-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .host-btns .btn { min-height: 40px; padding: 6px 14px; font-size: 15px; }
 .map-wrap { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; padding-bottom: 6px; overflow: hidden; }
-.map-box { position: relative; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; background: #fbf0dc url("../img/ui/world-map.svg?v=tg19") 0 0 / 100% 100% no-repeat; box-shadow: 0 4px 0 #5e3b26; flex: none; }
+.map-box { position: relative; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; background: #fbf0dc url("../img/ui/world-map.svg?v=tg20") 0 0 / 100% 100% no-repeat; box-shadow: 0 4px 0 #5e3b26; flex: none; }
 /* a long map scrolls inside its frame; the map art scrolls with it */
 .map-box.scrolls { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; background-attachment: local; -webkit-overflow-scrolling: touch; }
 .map-sizer { width: 1px; pointer-events: none; }
@@ -137,6 +137,12 @@ canvas#cv { display: block; touch-action: none; position: absolute; left: 50%; t
 .win-friend.duo { width: 300px; margin-left: -150px; display: flex; }
 .win-friend.duo svg { width: 50%; }
 @keyframes tada { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-8px) rotate(3deg); } }
+/* two friends: each has its own gentle bounce and a slight lean, a little out of step with the other */
+.win-friend.duo.on { animation: none; }
+.win-friend.duo.on svg { transform-origin: 50% 88%; animation: duo-hop-a 1.1s infinite; }
+.win-friend.duo.on svg + svg { animation: duo-hop-b 1.26s -.42s infinite; }
+@keyframes duo-hop-a { 0%, 100% { transform: translateY(0) rotate(-2.5deg); animation-timing-function: ease-out; } 50% { transform: translateY(-10px) rotate(2deg); animation-timing-function: ease-in; } }
+@keyframes duo-hop-b { 0%, 100% { transform: translateY(0) rotate(2.5deg); animation-timing-function: ease-out; } 50% { transform: translateY(-8px) rotate(-2deg); animation-timing-function: ease-in; } }
 .win-skip { position: absolute; left: 0; right: 0; top: max(14px, calc(env(safe-area-inset-top) + 8px)); text-align: center; color: var(--wall-ink); }
 .world-card { position: relative; z-index: 2; }
 .world-card[hidden] { display: none; }
@@ -180,7 +186,7 @@ dialog.sheet form { display: flex; justify-content: center; margin: 0; }
 .orn-sway { transform-box: fill-box; transform-origin: 50% 0; animation: hf-sway 3.2s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .say.pop, .win-friend.on, .orn-sway, .capy-face, .caddie-face, .how-card img, .sign.here img { animation: none !important; }
+  .card, .say.pop, .win-friend.on, .win-friend.on svg, .orn-sway, .capy-face, .caddie-face, .how-card img, .sign.here img { animation: none !important; }
 }
 @media (max-width: 359px) {
   .host-face { width: 62px; height: 62px; }
@@ -201,16 +207,16 @@ dialog.sheet form { display: flex; justify-content: center; margin: 0; }
 }
 
 /* each world's own wall behind the course (the artists' backdrops) */
-body.w-train { --wall: #a8cf86; --wall-deep: #8dba6c; background-image: url("../img/train/train-wall.svg?v=tg19"); }
-body.w-choc { --wall: #a04a55; --wall-deep: #873a45; background-image: url("../img/chocolate/chocolate-wall.svg?v=tg19"); }
-body.w-tree { --wall: #63b257; --wall-deep: #4f9c48; background-image: url("../img/treetop/treetop-wall.svg?v=tg19"); }
-body.w-castle { --wall: #8d98a2; --wall-deep: #76818b; background-image: url("../img/castle/castle-wall.svg?v=tg19"); }
-body.w-space { --wall: #2a3566; --wall-deep: #1f2850; background-image: url("../img/space/space-wall.svg?v=tg19"); }
-body.w-tea { --wall: #f4c6a2; --wall-deep: #e6b08a; background-image: url("../img/tea/tea-wall.svg?v=tg19"); }
-body.w-harbour { --wall: #7cc6e2; --wall-deep: #62b0cf; background-image: url("../img/harbour/harbour-wall.svg?v=tg19"); }
-body.w-dimsum { --wall: #6f9a7c; --wall-deep: #5a8467; background-image: url("../img/dimsum/dimsum-wall.svg?v=tg19"); }
-body.w-bakery { --wall: #c98a5a; --wall-deep: #b07446; background-image: url("../img/bakery/bakery-wall.svg?v=tg19"); }
-body.w-fair { --wall: #62bcb1; --wall-deep: #4ea69b; background-image: url("../img/carousel/carousel-wall.svg?v=tg19"); }
+body.w-train { --wall: #a8cf86; --wall-deep: #8dba6c; background-image: url("../img/train/train-wall.svg?v=tg20"); }
+body.w-choc { --wall: #a04a55; --wall-deep: #873a45; background-image: url("../img/chocolate/chocolate-wall.svg?v=tg20"); }
+body.w-tree { --wall: #63b257; --wall-deep: #4f9c48; background-image: url("../img/treetop/treetop-wall.svg?v=tg20"); }
+body.w-castle { --wall: #8d98a2; --wall-deep: #76818b; background-image: url("../img/castle/castle-wall.svg?v=tg20"); }
+body.w-space { --wall: #2a3566; --wall-deep: #1f2850; background-image: url("../img/space/space-wall.svg?v=tg20"); }
+body.w-tea { --wall: #f4c6a2; --wall-deep: #e6b08a; background-image: url("../img/tea/tea-wall.svg?v=tg20"); }
+body.w-harbour { --wall: #7cc6e2; --wall-deep: #62b0cf; background-image: url("../img/harbour/harbour-wall.svg?v=tg20"); }
+body.w-dimsum { --wall: #6f9a7c; --wall-deep: #5a8467; background-image: url("../img/dimsum/dimsum-wall.svg?v=tg20"); }
+body.w-bakery { --wall: #c98a5a; --wall-deep: #b07446; background-image: url("../img/bakery/bakery-wall.svg?v=tg20"); }
+body.w-fair { --wall: #62bcb1; --wall-deep: #4ea69b; background-image: url("../img/carousel/carousel-wall.svg?v=tg20"); }
 
 /* small phones: trim the chrome so the hole gets the room (QA: at 320 x 568 it was drawn about 148 x 247) */
 @media (orientation: portrait) and (max-height: 700px) {

@@ -13,6 +13,8 @@
   let pn = 0;
   // a plushie: very bouncy, three looks taking turns
   const plush = (x, y, v) => ({ x, y, r: 16, kind: 'plush', feel: 'bouncy', v: v || PL[(pn++) % 3] });
+  // a spring let go: 0 shut, 1 at rest, shooting a little past 1 and wobbling as it settles
+  const boing = (tau, damp, freq) => (tau <= 0 ? 0 : 1 - Math.exp(-damp * tau) * Math.cos(freq * tau));
   // a jack-in-the-box: up (a bouncy bumper) for the first `up` share of its period, then shut and flat
   const jack = (x, y, period = 3.6, phase = 0, up = 0.5) => ({ x, y, r: 20, kind: 'jack', feel: 'bouncy', period, phase, up });
   // a wind-up duckling toddling across the lane between ax and bx
@@ -39,7 +41,17 @@
     slow: 'ball-pit',
     bumpers: {
       plush: { k: (c) => 'plush-' + (c.v || 'a'), d: 24, draw(ctx, c, r, T, px, st, L) { plushStand(ctx, r, c.v, px, L); } },
-      jack: { k: (c, st) => (st.down ? 'jack' : 'jack-up'), d: 40, draw(ctx, c, r, T, px, st, L) {
+      jack: { k: (c, st) => (st.down ? 'jack' : 'jack-up'), d: 40,
+        // popped up: the head springs out of the open box (a boing with a little overshoot and wobble), and boings again when the ball bonks it
+        art(ctx, c, t, T, st, sp, has) {
+          if (st.down || !has(T, 'jack-open') || !has(T, 'jack-up-head')) return false;
+          const k = (c.r * 2) / 40, tau = ((((t / c.period + (c.phase || 0)) % 1) + 1) % 1) * c.period;   // seconds since it popped
+          const g = boing(tau, 9, 17) + 0.16 * st.hit, rot = 0.3 * Math.exp(-5 * tau) * Math.sin(15 * tau) + 0.14 * st.hit * Math.sin(st.hit * 9);
+          sp(ctx, T, 'jack-open', c.x, c.y, k);
+          sp(ctx, T, 'jack-up-head', c.x, c.y + (0.4 + 5 * (1 - Math.min(1, g))) * k, (44 / 172) * k * (0.45 + 0.55 * g), rot);
+          return true;
+        },
+        draw(ctx, c, r, T, px, st, L) {
         L.rrect(ctx, -r, -r, r * 2, r * 2, 6, st.down ? '#e8694f' : '#6fb1e6', px);
         if (!st.down) { circ(ctx, 0, 0, r * 0.7); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); ctx.fillStyle = OUT; for (const s of [-1, 1]) { circ(ctx, s * r * 0.25, -r * 0.1, r * 0.08); ctx.fill(); } }
         else { ctx.beginPath(); ctx.moveTo(-r * 0.6, 0); ctx.lineTo(r * 0.6, 0); ctx.moveTo(0, -r * 0.6); ctx.lineTo(0, r * 0.6); ctx.strokeStyle = '#f6c26b'; ctx.lineWidth = px(3); ctx.stroke(); }
@@ -115,12 +127,26 @@
             if (p > 0.8) { if (!spr('bow', x, y - 58 * ps, 0.8 * ps)) { ctx.fillStyle = '#e8694f'; circ(ctx, x, y - 58 * ps, 5 * ps); ctx.fill(); } st.token(x, y + 26 * s, i, 11 * s, Math.min(1, (p - 0.8) * 3)); }
           }
         }
-        // the big jack-in-the-box pops up at the bottom, bobbing on its spring
+        // the big jack-in-the-box: the shut box hops in, then the lid flips back and the head SPRINGS out on its coil,
+        // shooting a little too high and wobbling as it settles
         if (t > JACK - 0.3) {
-          const u = ease((t - JACK + 0.3) / 0.35), bob = st.reduced ? 0 : Math.sin((t - JACK) * 8) * 6 * Math.max(0, 1 - (t - JACK) / 2), js = 0.9 * s;
-          const jy = H * 0.8;   // above the friends, springing up out of its box
-          ctx.save(); ctx.translate(Wd / 2, jy); ctx.scale(0.75, 0.2 + 0.8 * u); ctx.translate(-Wd / 2, -jy);
-          if (!spr('jack-big', Wd / 2, jy - bob, js)) { L.rrect(ctx, Wd / 2 - 40 * js, jy - 60 * js, 80 * js, 60 * js, 8, '#e8694f', px); ctx.translate(Wd / 2, jy - 100 * js * u); plushStand(ctx, 28 * js, 'c', px, L); }
+          const u = ease((t - JACK + 0.3) / 0.25), js = 0.9 * s, jy = H * 0.8, tau = t - JACK;   // above the friends
+          const up = boing(tau, 5.5, 13), tilt = tau > 0 ? 0.24 * Math.exp(-3.2 * tau) * Math.sin(11 * tau) : 0;
+          ctx.save(); ctx.translate(Wd / 2, jy); ctx.scale(0.75 * js, js * (0.2 + 0.8 * u));   // from here on: the art's own units, feet at 0,0
+          const got = (K() && K().SP.toys) || {};
+          if (got['jack-big-box'] && got['jack-big-head'] && got['jack-big-lid']) {
+            if (tau > 0) {
+              const neck = 7 - 89.6 * up;   // the head's neck: tucked down inside the box, at rest 82.6 above the feet
+              ctx.save(); ctx.translate(-36, -56); ctx.rotate((1 - boing(tau, 7, 16)) * 1.1); ctx.translate(36, 56); spr('jack-big-lid', 0, 0, 1); ctx.restore();   // the lid flips back on its hinge
+              ctx.save(); ctx.beginPath(); ctx.rect(-70, -260, 140, 203); ctx.clip();   // nothing shows below the box's rim
+              ctx.beginPath(); ctx.moveTo(0, -50);
+              for (let i = 1; i <= 5; i++) ctx.lineTo(i === 5 ? -6 : (i % 2 ? -12 : 12), -50 + (neck - 3.4 + 50) * (i / 5));   // the coil, stretching with the head
+              ctx.lineWidth = 8; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 3.6; ctx.strokeStyle = '#c9ced6'; ctx.stroke();
+              spr('jack-big-head', 0, neck, 76 / 172, tilt);
+              ctx.restore();
+            } else { ctx.beginPath(); ctx.roundRect(-39, -67, 78, 11, 4); ctx.fillStyle = '#b5d6f4'; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = OUT; ctx.stroke(); }   // the lid, still shut
+            spr('jack-big-box', 0, 0, 1);
+          } else if (!spr('jack-big', 0, 0, 1)) { L.rrect(ctx, -40, -60, 80, 60, 8, '#e8694f', px); ctx.translate(0, -100 * up); plushStand(ctx, 28, 'c', px, L); }
           ctx.restore();
         }
         // felt stars float down

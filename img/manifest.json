@@ -7975,16 +7975,16 @@
    "name": "Snowman face, scarf and twig arms (the win)",
    "svg": "ski/ski-snowman-face.svg",
    "viewBox": [
+    -12,
     0,
-    0,
-    60,
-    40
+    84,
+    70
    ],
    "anchor": [
     30,
     20
    ],
-   "note": "Snowfall Stars' snowman face and scarf; put the anchor on the middle of the head ball (made for a head about 34 across)"
+   "note": "Snowfall Stars' snowman face and scarf; put the anchor on the middle of the head ball (drawn for the win's head, 52 across): the scarf wraps the neck where the head meets the middle snowball, and the twig arms grow from the middle snowball"
   },
   {
    "id": "ski-flake",
@@ -9804,6 +9804,91 @@
     150
    ],
    "note": "the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
+  },
+  {
+   "id": "toys-jack-big-lid",
+   "group": "toys",
+   "name": "Big jack-in-the-box: the open lid (the win)",
+   "svg": "toys/toys-jack-big-lid.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    150
+   ],
+   "anchor": [
+    50,
+    150
+   ],
+   "note": "a layer of toys-jack-big in the same 100 x 150 space; it hinges at about 14,94"
+  },
+  {
+   "id": "toys-jack-big-box",
+   "group": "toys",
+   "name": "Big jack-in-the-box: the box and crank (the win)",
+   "svg": "toys/toys-jack-big-box.svg",
+   "viewBox": [
+    0,
+    0,
+    100,
+    150
+   ],
+   "anchor": [
+    50,
+    150
+   ],
+   "note": "a layer of toys-jack-big in the same 100 x 150 space; drawn in front so the head springs up out of it (box top at y 92)"
+  },
+  {
+   "id": "toys-jack-big-head",
+   "group": "toys",
+   "name": "Big jack-in-the-box: the head (the win)",
+   "svg": "toys/toys-jack-big-head.svg",
+   "viewBox": [
+    14,
+    16,
+    172,
+    148
+   ],
+   "anchor": [
+    100,
+    164
+   ],
+   "note": "draw it at 76/172 of its size; the anchor is the neck, where the spring meets it; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
+  },
+  {
+   "id": "toys-jack-open",
+   "group": "toys",
+   "name": "Jack-in-the-box, lid open, no head",
+   "svg": "toys/toys-jack-open.svg",
+   "viewBox": [
+    0,
+    0,
+    56,
+    56
+   ],
+   "anchor": [
+    28.0,
+    28.0
+   ],
+   "note": "toys-jack-up without its head, so the head can spring out"
+  },
+  {
+   "id": "toys-jack-up-head",
+   "group": "toys",
+   "name": "Jack-in-the-box head, from above",
+   "svg": "toys/toys-jack-up-head.svg",
+   "viewBox": [
+    14,
+    16,
+    172,
+    148
+   ],
+   "anchor": [
+    100,
+    90
+   ],
+   "note": "draw it at 44/172 of its size; it sits at 28,28.4 of toys-jack-open; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
   },
   {
    "id": "toys-star",

@@ -118,15 +118,16 @@
         const s = Math.min(Wd / 360, 1.5), px = (v) => v;
         st.sign(Wd / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, Wd * 0.28));
         const rows = [[H * 0.56, 5], [H * 0.84, 4]], bw = Math.min(Wd * 0.94, 300 * s * 1.05);
+        const up = 36 * (bw / 300) - 24 * s;   // the bed's soil line is 36 of its units above its feet: the flowers stand in the dirt, not on the planks
         // the watering can sweeps along each bed, a little ahead of the flowers
         const canP = (t - 0.6) / (9 * GAP + 0.6);   // past 1 the can has gone
         rows.forEach(([by, n], row) => {
           if (!spr('bed-big', Wd / 2, by, bw / 300)) { ctx.beginPath(); ctx.roundRect(Wd / 2 - bw / 2, by - 30 * s, bw, 30 * s, 8); ctx.fillStyle = '#8b5a3a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke(); ctx.fillStyle = '#c97a52'; ctx.fillRect(Wd / 2 - bw / 2, by - 10 * s, bw, 10 * s); ctx.strokeRect(Wd / 2 - bw / 2, by - 10 * s, bw, 10 * s); }
           for (let j = 0; j < n; j++) {
             const i = row ? 5 + j : j, x = Wd / 2 + (j - (n - 1) / 2) * (bw / 5.4), p = (t - (B0 + i * GAP)) / 0.6, g = ease(p);
-            if (p <= 0) { ctx.beginPath(); ctx.moveTo(x, by - 26 * s); ctx.lineTo(x, by - 32 * s); ctx.strokeStyle = '#6fae55'; ctx.lineWidth = 3; ctx.stroke(); continue; }   // a sprout waiting
+            if (p <= 0) { ctx.beginPath(); ctx.moveTo(x, by - 26 * s - up); ctx.lineTo(x, by - 32 * s - up); ctx.strokeStyle = '#6fae55'; ctx.lineWidth = 3; ctx.stroke(); continue; }   // a sprout waiting
             const fs = s * 1.25, sway = st.reduced ? 0 : Math.sin(t * 1.6 + i) * 0.05;
-            ctx.save(); ctx.translate(x, by - 24 * s); ctx.rotate(sway); ctx.scale(fs, fs * Math.max(0.05, g));
+            ctx.save(); ctx.translate(x, by - 24 * s - up); ctx.rotate(sway); ctx.scale(fs, fs * Math.max(0.05, g));
             if (!spr('flower-' + FL[i], 0, 0, 1)) {
               ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -48); ctx.strokeStyle = '#6fae55'; ctx.lineWidth = 4; ctx.stroke();
               const col = { a: '#f6d36b', b: '#fffaf3', c: '#e8694f' }[FL[i]];
@@ -135,10 +136,10 @@
             }
             ctx.restore();
             // the score on a leaf at the stem
-            if (p > 0.5) { const lx = x + 15 * s, ly = by - 40 * s; if (!spr('leaf', lx, ly, 0.75 * s)) { ctx.beginPath(); ctx.ellipse(lx, ly, 13 * s, 9 * s, -0.4, 0, TAU); ctx.fillStyle = '#9bd583'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke(); } st.token(lx, ly, i, 9 * s); }
+            if (p > 0.5) { const lx = x + 15 * s, ly = by - 40 * s - up; if (!spr('leaf', lx, ly, 0.75 * s)) { ctx.beginPath(); ctx.ellipse(lx, ly, 13 * s, 9 * s, -0.4, 0, TAU); ctx.fillStyle = '#9bd583'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke(); } st.token(lx, ly, i, 9 * s); }
             // a beetle climbs up onto the flower
             const q = (t - (B0 + i * GAP + 0.32)) / 0.5;
-            if (q > 0) { const u = ease(q), bx = x - 10 * s, byy = by - 6 * s - u * 44 * s * fs; if (!spr('beetle-front-' + BT[i], bx, byy, 0.7 * s)) { ctx.save(); ctx.translate(bx, byy - 9 * s); beetleStand(ctx, 9 * s, BT[i], false, px); ctx.restore(); } }
+            if (q > 0) { const u = ease(q), bx = x - 10 * s, byy = by - 6 * s - up - u * 44 * s * fs; if (!spr('beetle-front-' + BT[i], bx, byy, 0.7 * s)) { ctx.save(); ctx.translate(bx, byy - 9 * s); beetleStand(ctx, 9 * s, BT[i], false, px); ctx.restore(); } }
           }
           // the can for this row
           const rp = row ? (canP - 5 / 9) / (4 / 9) : canP / (5 / 9);
