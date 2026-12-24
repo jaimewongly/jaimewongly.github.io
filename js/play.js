@@ -636,7 +636,7 @@ class PlayScene extends Phaser.Scene {
         pixel(cx + dx * sqPx, cy + dy * sqPx, mainSize * (k ? 0.7 : 1), col, Math.cos(a) * d, Math.sin(a) * d, 90, 1300 + Math.random() * 400, main + Math.random() * 60);
       }
     });
-    this.time.delayedCall(main, () => Sfx.pop(4));
+    this.time.delayedCall(main, () => { Sfx.pop(4); Sfx.buzz('medium'); });   // the picture lands on its card and bursts
     // 2) rockets climb from the bottom and pop into a picture made of pixels that grows outward
     //    They pop in the open sky around the picture's card (below it on a phone, beside it on a wide screen).
     const top = HUD.topBottom(), half = S / 2 + 24;
@@ -667,7 +667,7 @@ class PlayScene extends Phaser.Scene {
         onUpdate: () => { if (Math.random() < 0.5) pixel(rocket.x, rocket.y, shellSize * 0.6, hex(THEME.sun), 0, 6, 10, 350, 0); },
         onComplete: () => {
           rocket.destroy();
-          Sfx.pop(n * 2);
+          Sfx.pop(n * 2); Sfx.buzz('light');   // a rocket pops
           for (const [dx, dy, col] of some(90)) {
             for (const k of rings) {
               const f = (2 * reach * k) / big, j = shellSize * 0.6;
