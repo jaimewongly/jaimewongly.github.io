@@ -393,6 +393,12 @@
 
   // ---- buttons, How to play, settings ----
   $('againBtn').addEventListener('click', () => { SND.unlock(); SND.tap(); newGame(); });
+  // a tap on the dim area around a sheet closes it, like the other games
+  for (const d of [$('help'), $('settings')]) d.addEventListener('click', (e) => {
+    if (e.target !== d) return;
+    const r = d.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
   $('helpBtn').addEventListener('click', () => { SND.tap(); $('help').showModal(); });
   $('help').addEventListener('close', () => { if (!save.help) { save.help = true; keep(); } });
   $('setBtn').addEventListener('click', () => {
@@ -429,7 +435,8 @@
     if (n >= 240) acc = 0;
   }
   function frame(ts) {
-    if (!manual && ready) { const dt = Math.min(0.05, (ts - last) / 1000 || 0); advance(dt); }
+    // the table waits while How to play or Settings is open, so a ball in play is never lost behind a sheet
+    if (!manual && ready && !anyDialog()) { const dt = Math.min(0.05, (ts - last) / 1000 || 0); advance(dt); }
     last = ts;
     draw();
     requestAnimationFrame(frame);
