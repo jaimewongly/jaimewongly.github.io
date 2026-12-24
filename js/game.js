@@ -425,15 +425,15 @@
   }
   function stepTo(x) {
     const P = drag.path, c = drag.c;
-    if (P.length >= 2 && x === P[P.length - 2]) { P.pop(); drag.moved = true; sound(() => SND.back(P.length)); return true; }
+    if (P.length >= 2 && x === P[P.length - 2]) { P.pop(); drag.moved = true; SND.buzz('select'); sound(() => SND.back(P.length)); return true; }
     const k = P.indexOf(x);
-    if (k >= 0) { P.length = k + 1; drag.moved = true; sound(() => SND.back(P.length)); return true; }
+    if (k >= 0) { P.length = k + 1; drag.moved = true; SND.buzz('select'); sound(() => SND.back(P.length)); return true; }
     if (isDone(P, c)) return false;
     const e = p.endAt[x];
     if (e >= 0 && e !== c) return false;     // another kitten or ball is in the way
     P.push(x); drag.moved = true;
-    if (e === c) { sound(() => SND.mew(c)); board.pop(c); board.hearts(p.kit[c], 3); }
-    else sound(() => SND.step(P.length));
+    if (e === c) { SND.buzz('light'); sound(() => SND.mew(c)); board.pop(c); board.hearts(p.kit[c], 3); }   // a kitten gets her yarn
+    else { SND.buzz('select'); sound(() => SND.step(P.length)); }   // the yarn moves into a new square
     return true;
   }
   function dragToward(t) {
@@ -459,10 +459,10 @@
       board.paths = copyPaths(d.snap);
       if (d.snap[d.c].length > 1) {
         board.paths[d.c] = [];
-        sound(() => SND.snip());
+        SND.buzz('light'); sound(() => SND.snip());
         commit(d.snap);
       } else if (p.endAt[d.start] === d.c) {
-        board.pop(d.c); sound(() => SND.hello());
+        board.pop(d.c); SND.buzz('select'); sound(() => SND.hello());
         board.draw();
       }
       return;
@@ -517,7 +517,7 @@
     } else if (e.key === 'Escape' && drag) { endDraw(true); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && !drag && !locked) {
       const c = occupancy()[board.cursor];
-      if (c >= 0 && board.paths[c].length > 1) { const before = copyPaths(board.paths); board.paths[c] = []; sound(() => SND.snip()); commit(before); }
+      if (c >= 0 && board.paths[c].length > 1) { const before = copyPaths(board.paths); board.paths[c] = []; SND.buzz('light'); sound(() => SND.snip()); commit(before); }
     }
   });
   document.addEventListener('keydown', (e) => {
@@ -529,7 +529,7 @@
   $('undoBtn').addEventListener('click', () => {
     if (locked || !undo.length || drag) return;
     board.paths = undo.pop();
-    sound(() => SND.back(3));
+    SND.buzz('light'); sound(() => SND.back(3));
     persist(); check(false); refresh();
   });
   $('restartBtn').addEventListener('click', () => {
@@ -537,7 +537,7 @@
     const before = copyPaths(board.paths);
     if (before.every((P) => P.length < 2)) return;
     board.paths = before.map(() => []);
-    sound(() => SND.snip());
+    SND.buzz('light'); sound(() => SND.snip());
     commit(before);
   });
   $('newBtn').addEventListener('click', () => {
@@ -573,7 +573,7 @@
       board.paths[c] = Q.slice(0, ++k);
       board.draw();
       if (k < Q.length) setTimeout(grow, Math.max(28, 260 / Q.length));
-      else { locked = false; board.pop(c); board.hearts(p.kit[c], 3, true); sound(() => SND.mew(c)); undo.push(before); persist(); check(); refresh(); }
+      else { locked = false; board.pop(c); board.hearts(p.kit[c], 3, true); SND.buzz('light'); sound(() => SND.mew(c)); undo.push(before); persist(); check(); refresh(); }
     };
     grow();
   });
@@ -599,12 +599,17 @@
     // every kitten cheers in turn along the board and hearts float up, to the win sound
     const order = [...Array(p.K).keys()].sort((a, b) => p.kit[a] - p.kit[b]);
     const card = () => showWin(ms, isBest, prevBest);
+    SND.buzz('medium', 0.04);   // solved! (40 ms after the last square's tick, so it isn't swallowed)
     if (YarnBoard.reduced) { sound(() => SND.win()); later(400, () => { card(); YarnWin.start({ calm: true }); }); return; }
     board.cheer = { t0: performance.now() + 150, order };
     board.animate();
     // the win sound (Unrolling Yarn) starts with the wave: its tumbling run plays as the kittens cheer
     // and with it the surprise: a ball rolls by, Mochi pounces and ends up a purring yarn burrito (js/burrito.js)
-    later(150, () => { sound(() => SND.win()); YarnWin.start(); });
+    later(150, () => {
+      sound(() => SND.win()); YarnWin.start();
+      // the win tune's strong beats: a yarn-ball bump in the run, the collar bells, the harp chord
+      [['light', 0.385], ['medium', 1.005], ['medium', 1.355]].forEach(([k, at]) => SND.buzz(k, at));
+    });
     order.forEach((c, k) => later(150 + k * 130, () => board.hearts(p.kit[c], 2)));
     const end = 150 + order.length * 130;
     later(end + 1500, card);
@@ -618,6 +623,7 @@
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time on this one!') : 'Best ' + fmt(prevBest);
     $('winNext').textContent = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Next level' : 'Play again') : mode() === 'daily' ? 'Try Endless' : 'Next puzzle';
     $('win').hidden = false;
+    SND.buzz('success');   // the end of the win: the card settles
     $('winNext').focus();
   }
   function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; YarnWin.stop(); $('win').hidden = true; if (board) board.cheer = null; }
