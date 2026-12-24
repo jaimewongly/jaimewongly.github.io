@@ -47,7 +47,14 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .hf-orn { animation: none; } }
 
 /* ---------------- menu ---------------- */
-#menu { max-width: 760px; margin: 0 auto; padding: 22px 14px 40px; }
+#menu { max-width: 760px; margin: 0 auto; padding: 22px 14px calc(40px + env(safe-area-inset-bottom)); }
+/* house top spacing (2026-12-23): under a notch or status bar the header clears the safe area (the menu's tall
+   steamer ornament pokes 40px above the plate, so its plate sits a little lower, like the app does); with no inset
+   (desktop, a phone browser tab) nothing moves */
+#menu { padding-top: max(22px, calc(env(safe-area-inset-top) + min(28px, env(safe-area-inset-top) * 100))); }
+@media (min-width: 700px) {
+  #menu { padding-top: max(22px, calc(env(safe-area-inset-top) + min(24px, env(safe-area-inset-top) * 100))); }
+}
 .ask { margin: 14px 4px 6px; font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
 .pm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 9px 10px 8px; text-align: left;
@@ -112,6 +119,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 /* ---------------- play ---------------- */
 #play { max-width: 1040px; margin: 0 auto; padding: 2px 12px 18px; }
+#play { padding-top: max(2px, calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top) * 100))); padding-bottom: calc(18px + env(safe-area-inset-bottom)); }   /* house top spacing, as for #menu */
 .play-area { display: flex; gap: 22px; justify-content: center; align-items: flex-start; }
 .boardcol { display: flex; flex-direction: column; align-items: center; }
 .board-wrap { --size: min(600px, calc(100vh - 150px), 58vw); padding: 3px; background: var(--line); border-radius: 14px; box-shadow: 0 5px 0 #dcbd86; }
@@ -198,10 +206,11 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .tools.small .tool { font-weight: 500; padding: 5px 4px; }
 
 /* ---------------- phones and narrow screens ---------------- */
-@media (max-width: 820px) {
-  #play { padding: 0 8px 14px; }
+@media (max-width: 820px), (orientation: portrait) and (max-width: 1100px) {   /* phones, and iPads held upright: board above, keypad below */
+  #play { padding-left: 8px; padding-right: 8px; padding-bottom: max(14px, env(safe-area-inset-bottom));
+    padding-top: calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top) * 100)); }
   .play-area { flex-direction: column; align-items: center; gap: 8px; }
-  .board-wrap { --size: min(calc(100vw - 22px), 600px, max(300px, calc(100vh - 360px))); padding: 2.5px; border-radius: 12px; }
+  .board-wrap { --size: min(calc(100vw - 22px), 600px, max(300px, calc(100vh - 360px)), max(300px, calc(100vh - 404px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))); padding: 2.5px; border-radius: 12px; }
   .board { border-radius: 9px; gap: 1px; }
   .tip { margin-top: 6px; min-height: 2.5em; font-size: 0.86rem; }
   .side { width: min(100%, 600px); gap: 8px; }
@@ -216,6 +225,54 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   .pm-card .nm { font-size: 0.98rem; padding-right: 18px; }
   .pm-card.on::after { width: 18px; height: 18px; top: 5px; right: 5px; }
   .pm-card .ds { font-size: 0.74rem; }
+}
+
+/* ---------------- iPad and other tablets (2026-12-23) ---------------- */
+/* upright: a big board with the keypad under it, both the same width */
+@media (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
+  /* the keypad grows with the board, so the height left for the board is what's left after the header, tip and panel */
+  .play-area { --tab: min(calc(100vw - 40px), 880px, calc((100dvh - 470px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.1)); gap: 12px; }
+  .board-wrap { --size: var(--tab); padding: 3px; border-radius: 14px; }
+  .board { border-radius: 11px; gap: 1.5px; }
+  .tip { max-width: var(--tab); font-size: 1.05rem; }
+  .side { width: var(--tab); gap: 12px; }
+  .helper { font-size: 1.08rem; min-height: 86px; padding: 8px 12px; border-radius: 16px; }
+  .rtab { font-size: 1rem; min-height: 36px; }
+  .pad { gap: 8px; }
+  .pad button { font-size: 1.9rem; aspect-ratio: 1.2; border-width: 3px; border-radius: 14px; }
+  .tools { gap: 10px; }
+  .tool { min-height: 58px; font-size: 1rem; border-radius: 14px; }
+}
+/* on its side, on a big iPad: a bigger board beside a wider panel */
+@media (min-width: 821px) and (min-height: 900px) and (orientation: landscape) {
+  #play { max-width: 1200px; }
+  .board-wrap { --size: min(720px, calc(100dvh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), calc(100vw - 420px)); }
+  .side { width: 340px; }
+  .helper { font-size: 1.05rem; }
+  .tool { min-height: 54px; font-size: 0.92rem; }
+  .tip { font-size: 1rem; }
+}
+/* the menu on a tablet: bigger cards and level buttons */
+@media (min-width: 700px) and (min-height: 700px) {
+  .ask { font-size: 1.05rem; }
+  .pm-modes { gap: 12px; }
+  .pm-card { padding: 12px 14px 11px; }
+  .pm-card .nm { font-size: 1.3rem; }
+  .pm-card .ds { font-size: 0.95rem; }
+  .pm-card .st { font-size: 0.92rem; }
+  .panel { padding: 16px 16px 18px; }
+  .panel-h { font-size: 1.35rem; }
+  .lvgroup { font-size: 1.15rem; }
+  .picker { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; }
+  .pk { min-height: 80px; }
+  .pk .num { font-size: 1.65rem; }
+  .pk .sz, .pk .tm { font-size: 0.82rem; }
+  .seg button { min-height: 46px; font-size: 1.05rem; padding: 4px 16px; }
+  .optlabel { font-size: 1.02rem; }
+  .bigbtn > span:first-child { font-size: 1.4rem; }
+  .bigbtn .sub { font-size: 1rem; }
+  .panel-note, .daydate { font-size: 1rem; }
+  .ghost, .primary { min-height: 50px; font-size: 1.12rem; }
 }
 
 /* ---------------- overlays ---------------- */

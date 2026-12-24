@@ -621,6 +621,7 @@
       buildBoard(mini, K.parse(4, "######13#241#79#"), true);
     }
     $("howOverlay").classList.remove("hidden");
+    $("howOverlay").querySelector(".card").scrollTop = 0;
   }
   function closeHow() { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); }
 
@@ -662,7 +663,7 @@
     $("howBtn").onclick = openHow;
     $("helpBtn2").onclick = openHow;
     $("howClose").onclick = closeHow;
-    $("howOverlay").addEventListener("click", (e) => { if (e.target.id === "howOverlay") closeHow(); });
+    $("howOverlay").addEventListener("click", closeHow);   // a tap anywhere, on the card or around it, closes How to play
     $("soundBtn").onclick = toggleSound;
     $("soundBtnMenu").onclick = toggleSound;
     addEventListener("pagehide", save);
