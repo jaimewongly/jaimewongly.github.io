@@ -37,6 +37,8 @@
   let seconds = 0;
   let timerId = null;
   let won = false;
+  let flags = new Set(), flagTimer = 0;   // squares Check or Hint has circled for a moment
+  let hinted = -1, hints = 0, tip = "";    // the square a hint just filled, hints used on this puzzle, the bear's message
 
   const cellEls = [];
 
@@ -186,41 +188,60 @@
     return colour;
   }
 
-  // Every line of the board is drawn once, on the grid line itself (cell = 100 units): a thin line between two
-  // squares of the same cage, a dashed one where two cages meet, and the heavier 3x3 box lines on top of the dashes, so a box line is always
-  // one solid unbroken line (the selected cage's outline is drawn later still, above the box lines).
-  const DASH_GAP = 6;   // a dashed side stops this far short of each corner, so every side shows whole dashes
-  function gridLines(cageOf) {
-    let thin = "", dash = "";
-    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
-      const i = r * 9 + c, x = c * 100, y = r * 100;
-      if (c < 8) {   // the line on this square's right
-        if (cageOf[i] !== cageOf[i + 1]) dash += `M${x + 100} ${y + DASH_GAP}V${y + 100 - DASH_GAP}`;
-        else if ((c + 1) % 3) thin += `M${x + 100} ${y}V${y + 100}`;
-      }
-      if (r < 8) {   // the line under this square
-        if (cageOf[i] !== cageOf[i + 9]) dash += `M${x + DASH_GAP} ${y + 100}H${x + 100 - DASH_GAP}`;
-        else if ((r + 1) % 3) thin += `M${x} ${y + 100}H${x + 100}`;
-      }
-    }
+  // The board's own lines are all solid: a thin line between squares and the heavier 3x3 box lines on top.
+  // The cages are drawn the classic way instead, as dashed outlines a little way INSIDE their own squares
+  // (cell = 100 units), so two neighbouring cages show two dashed lines and no dash ever sits on a grid line.
+  function gridLines() {
+    let thin = "";
+    for (const k of [100, 200, 400, 500, 700, 800]) thin += `M${k} 0V900M0 ${k}H900`;
     const box = [300, 600].map((k) => `M${k} 0V900M0 ${k}H900`).join("");
-    return `<path class="ln-thin" d="${thin}"/><path class="ln-cage" d="${dash}"/><path class="ln-box" d="${box}"/>`;
+    return `<path class="ln-thin" d="${thin}"/><path class="ln-box" d="${box}"/>`;
   }
-  // a cage's own outline, along the same grid lines (shown solid when the cage is selected);
-  // at the board's edge it sits just inside, so the whole line shows
-  function cagePath(cells) {
-    const inCage = new Set(cells), E = 4;
+  const INSET = 9;          // how far inside its squares a cage's outline runs (about 3.5px on a phone)
+  const NIB = 1.2;          // a side reaches this much past each corner, so the two sides meet with no notch
+  const SUM_W = [48, 31, 48], SUM_H = 40;   // room kept clear for the corner sum (1 or 2 digits): the outline starts after it
+  const DASH = 0.107, GAP = 0.0863;        // a dash and a gap, as parts of a square's side
+  // a cage's outline as straight runs [x0, y0, x1, y1], each one side of the cage from corner to corner
+  function cageRuns(cells, sum) {
+    const inCage = new Set(cells), d = INSET, first = Math.min(...cells);
     const has = (r, c) => r >= 0 && r < 9 && c >= 0 && c < 9 && inCage.has(r * 9 + c);
-    let p = "";
+    const lines = {};   // "h" + y or "v" + x  ->  the pieces lying on that line
+    // one end of a side, at one square: where it stops depends on how the outline turns there.
+    // (sr, sc) steps to the next square along the side, (br, bc) to the square across the side.
+    const end = (r, c, sr, sc, br, bc, at, dir) => {
+      if (!has(r + sr, c + sc)) return at - dir * (d - NIB);          // an outside corner: turn just inside this square
+      if (has(r + sr + br, c + sc + bc)) return at + dir * (d + NIB); // an inside corner: run on into the next square
+      return at;                                                     // straight on
+    };
+    const put = (key, a, b) => (lines[key] = lines[key] || []).push([a, b]);
     for (const i of cells) {
-      const r = rowOf(i), c = colOf(i);
-      const x0 = c * 100, y0 = r * 100, x1 = x0 + 100, y1 = y0 + 100;
-      if (!has(r - 1, c)) p += `M${x0} ${r === 0 ? E : y0}H${x1}`;
-      if (!has(r + 1, c)) p += `M${x0} ${r === 8 ? 900 - E : y1}H${x1}`;
-      if (!has(r, c - 1)) p += `M${c === 0 ? E : x0} ${y0}V${y1}`;
-      if (!has(r, c + 1)) p += `M${c === 8 ? 900 - E : x1} ${y0}V${y1}`;
+      const r = rowOf(i), c = colOf(i), x0 = c * 100, y0 = r * 100, x1 = x0 + 100, y1 = y0 + 100;
+      const tag = i === first;   // the sum sits in this square's top left corner
+      if (!has(r - 1, c)) put("h" + (y0 + d), tag ? x0 + (SUM_W[String(sum).length] || SUM_W[0]) : end(r, c, 0, -1, -1, 0, x0, -1), end(r, c, 0, 1, -1, 0, x1, 1));
+      if (!has(r + 1, c)) put("h" + (y1 - d), end(r, c, 0, -1, 1, 0, x0, -1), end(r, c, 0, 1, 1, 0, x1, 1));
+      if (!has(r, c - 1)) put("v" + (x0 + d), tag ? y0 + SUM_H : end(r, c, -1, 0, 0, -1, y0, -1), end(r, c, 1, 0, 0, -1, y1, 1));
+      if (!has(r, c + 1)) put("v" + (x1 - d), end(r, c, -1, 0, 0, 1, y0, -1), end(r, c, 1, 0, 0, 1, y1, 1));
     }
-    return p;
+    const runs = [];
+    for (const key in lines) {
+      const at = +key.slice(1), ps = lines[key].sort((p, q) => p[0] - q[0]);
+      let [a, b] = ps[0];
+      const out = () => runs.push(key[0] === "h" ? [a, at, b, at] : [at, a, at, b]);
+      for (const [p, q] of ps.slice(1)) { if (p <= b + 0.01) b = Math.max(b, q); else { out(); a = p; b = q; } }
+      out();
+    }
+    return runs;
+  }
+  const runD = (u) => `M${u[0]} ${u[1]}L${u[2]} ${u[3]}`;
+  // the dashed outline: every run gets whole dashes, starting and ending on one, so corners look closed
+  function cageDashes(runs) {
+    return runs.map((u) => {
+      const len = (Math.abs(u[2] - u[0]) + Math.abs(u[3] - u[1])) / 100;
+      const n = Math.max(1, Math.round((len + GAP) / (DASH + GAP)));
+      const k = (len / (n * DASH + (n - 1) * GAP)) * 1.004;   // a hair long, so no stray speck shows after the last dash
+      const css = n === 1 ? "none" : `calc(var(--cell) * ${(DASH * k).toFixed(4)}) calc(var(--cell) * ${(GAP * k).toFixed(4)})`;
+      return `<path class="ln-cage" style="stroke-dasharray:${css}" d="${runD(u)}"/>`;
+    }).join("");
   }
 
   function buildBoard() {
@@ -250,7 +271,9 @@
       cellEls[first].classList.add("has-sum"); // its notes sit below the tag
     });
     const svg = $("cageSvg");
-    svg.innerHTML = gridLines(cur.cageOf) + cur.cages.map((cg, k) => `<path class="ln-act" id="cp${k}" d="${cagePath(cg.cells)}"/>`).join("");
+    // the selected cage's solid outline follows the very same inset runs as its dashes, drawn above everything
+    const runs = cur.cages.map((cg) => cageRuns(cg.cells, cg.sum));
+    svg.innerHTML = gridLines() + runs.map(cageDashes).join("") + runs.map((rs, k) => `<path class="ln-act" id="cp${k}" d="${rs.map(runD).join("")}"/>`).join("");
     $("board").classList.remove("stitched", "skipped");
   }
 
@@ -271,6 +294,8 @@
     seconds = saved ? saved.t : 0;
     undo = [];
     won = false;
+    hints = saved ? saved.h || 0 : 0;
+    clearTimeout(flagTimer); flags.clear(); hinted = -1; tip = "";
     Sound.stopWin();
     sel = saved && saved.s != null ? saved.s : 40;
     const L = LEVELS.find((x) => x.key === lv);
@@ -287,7 +312,7 @@
 
   function save() {
     if (!cur || won) return;
-    store.set("save-" + sk(), { v: vals, n: notes, t: seconds, s: sel, id: cur.solution.join("").slice(0, 27) });
+    store.set("save-" + sk(), { v: vals, n: notes, t: seconds, s: sel, h: hints, id: cur.solution.join("").slice(0, 27) });
   }
 
   function startTimer() {
@@ -318,7 +343,10 @@
     if (undo.length > 500) undo.shift();
   }
 
+  // any move puts the bear's Check or Hint message away
+  const quiet = () => { tip = ""; hinted = -1; };
   function select(i) {
+    quiet();
     sel = i;
     render();
   }
@@ -333,6 +361,7 @@
   function enter(d, asNote) {
     if (won || sel == null) return;
     const i = sel;
+    quiet(); flags.delete(i);
     if (asNote) {
       if (vals[i]) return;
       pushUndo();
@@ -368,6 +397,7 @@
   function erase() {
     if (won || sel == null) return;
     if (!vals[sel] && !notes[sel]) return;
+    quiet(); flags.delete(sel);
     pushUndo();
     if (vals[sel]) vals[sel] = 0; else notes[sel] = 0;
     Sound.play("erase"); Sound.buzz("select");
@@ -378,6 +408,7 @@
   function doUndo() {
     if (won || !undo.length) return;
     const u = undo.pop();
+    quiet(); flags.clear();
     vals = u.v; notes = u.n; sel = u.s;
     Sound.play("erase"); Sound.buzz("light");
     render();
@@ -388,6 +419,7 @@
     if (won) return;   // a solved puzzle stays solved (undo and erase skip it too)
     if (!confirm("Start this puzzle over? Your numbers and notes will be cleared.")) return;
     pushUndo();
+    quiet(); flags.clear();
     vals.fill(0); notes.fill(0);
     seconds = 0;
     Sound.buzz("light");
@@ -438,6 +470,7 @@
     if (vals.some((v, i) => v !== cur.solution[i])) return;
     won = true;
     clearInterval(timerId);
+    clearTimeout(flagTimer); flags.clear(); tip = "";
     let firstBest = false;
     if (cur.endless) {
       const e = E(cur.level);
@@ -597,8 +630,178 @@
     return out;
   }
 
+  // What a cage can still be. A way is "left" only if its numbers can really go in the cage's empty squares: each
+  // number needs a square whose row, column and 3x3 box don't already show it (numbers on the board count,
+  // pencil notes don't). opts[k] = the numbers that can still go in empty[k], as bits.
+  function cageWays(cg) {
+    const placed = cg.cells.map((c) => vals[c]).filter(Boolean);
+    const all = combos(cg.cells.length, cg.sum);
+    const empty = cg.cells.filter((c) => !vals[c]);
+    const seen = empty.map((c) => PEERS[c].reduce((m, p) => m | (vals[p] ? 1 << vals[p] : 0), 0));
+    // can the numbers in rest fill the empty squares from k on (skipping the one held for a trial)?
+    const fits = (rest, k, hold) => k === empty.length || (k === hold ? fits(rest, k + 1, hold)
+      : rest.some((d, j) => !(seen[k] & (1 << d)) && fits(rest.filter((_, x) => x !== j), k + 1, hold)));
+    const clean = new Set(placed).size === placed.length;
+    const restOf = (cb) => cb.filter((d) => !placed.includes(d));
+    const memo = new Map();
+    const ok = (cb) => {
+      if (!memo.has(cb)) memo.set(cb, clean && placed.every((v) => cb.includes(v)) && fits(restOf(cb), 0, -1));
+      return memo.get(cb);
+    };
+    const live = all.filter(ok);
+    const opts = empty.map((_, k) => {
+      let m = 0;
+      for (const cb of live) { const rest = restOf(cb); rest.forEach((d, j) => { if (!(m & (1 << d)) && !(seen[k] & (1 << d)) && fits(rest.filter((_, x) => x !== j), 0, k)) m |= 1 << d; }); }
+      return m;
+    });
+    return { placed, all, ok, live, empty, seen, opts, restOf };
+  }
+
+  // ---------- Check and Hint (the same two helpers as Number Nook's sum puzzle) ----------
+  const flagFor = (cells) => {
+    flags = new Set(cells);
+    clearTimeout(flagTimer);
+    if (cells.length) flagTimer = setTimeout(() => { flags.clear(); if (cur && !won) render(); }, 4500);
+  };
+  const wrongOnes = () => vals.map((v, i) => (v && v !== cur.solution[i] ? i : -1)).filter((i) => i >= 0);
+  function check() {
+    if (won || !cur) return;
+    const wrong = wrongOnes(), filled = vals.filter(Boolean).length;
+    hinted = -1;
+    flagFor(wrong);
+    if (wrong.length) {
+      tip = `${wrong.length} square${wrong.length === 1 ? " needs" : "s need"} another look. ${wrong.length === 1 ? "It's" : "They're"} circled for a moment.`;
+      Sound.play("bad"); Sound.buzz("light");
+    } else {
+      tip = filled ? "Everything you've filled in so far is right." : "Nothing to check yet. Pop in a number first.";
+      if (filled) { Sound.play("cage"); Sound.buzz("light"); }
+    }
+    render();
+  }
+  function hint() {
+    if (won || !cur) return;
+    const wrong = wrongOnes();
+    if (wrong.length) {   // first things first: one square that is off
+      sel = wrong[0]; hinted = -1;
+      flagFor([sel]);
+      tip = "This square doesn't match the answer yet. Try a different number here first.";
+      Sound.play("bad"); Sound.buzz("light");
+      render();
+      return;
+    }
+    const h = findHint();
+    if (!h) return;
+    pushUndo();
+    const k = cur.cageOf[h.cell];
+    vals[h.cell] = h.digit;
+    for (const p of PEERS[h.cell]) notes[p] &= ~(1 << h.digit);
+    for (const p of cur.cages[k].cells) notes[p] &= ~(1 << h.digit);
+    flagFor([]);
+    sel = h.cell; hinted = h.cell; hints++; tip = h.text;   // hints are counted in the save; nothing is ever taken off for them
+    Sound.play("cage"); Sound.buzz("light");
+    if (cageDone(k)) { const s = $("sum" + k); s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop"); }
+    render(); save(); checkWin();
+  }
+
+  // One square the numbers on the board settle, easiest reason first, said in plain words.
+  // Only called when every number on the board is right. Returns { cell, digit, text }.
+  const listAnd = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+  const one = (m) => m && !(m & (m - 1));
+  const low = (m) => 31 - Math.clz32(m);
+  const HOUSE_WORDS = [["row", rowOf], ["column", colOf], ["3x3 box", boxOf]];
+  function findHint() {
+    const empties = vals.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+    if (!empties.length) return null;
+    // 1. a cage with one square left: take the others away from its sum
+    for (const cg of cur.cages) {
+      const open = cg.cells.filter((c) => !vals[c]);
+      if (open.length !== 1) continue;
+      const have = cg.cells.filter((c) => vals[c]).map((c) => vals[c]), got = have.reduce((a, b) => a + b, 0), d = cg.sum - got;
+      const text = !have.length ? `This cage is one square on its own, so it is simply its sum: ${d}.`
+        : `This cage adds to ${cg.sum} and already has ${have.length > 1 ? have.join(" + ") + " = " : ""}${got}, so its last square is ${cg.sum} − ${got} = ${d}.`;
+      return { cell: open[0], digit: d, text };
+    }
+    // 2. a row, column or box with one square left
+    for (const [word, of] of HOUSE_WORDS) for (const i of empties) {
+      const mates = PEERS[i].filter((p) => of(p) === of(i));
+      if (mates.every((p) => vals[p])) return { cell: i, digit: cur.solution[i], text: `This ${word} has every number but ${cur.solution[i]}, so it goes here.` };
+    }
+    // what each empty square can still be, from its cage's ways left and its row, column and box
+    const cand = new Array(81).fill(0), info = cur.cages.map((cg) => cageWays(cg));
+    info.forEach((w) => w.empty.forEach((c, k) => { cand[c] = w.opts[k]; }));
+    const where = (c, d) => { for (const [word, of] of HOUSE_WORDS) if (PEERS[c].some((p) => vals[p] === d && of(p) === of(c))) return word; return ""; };
+    const sized = (cg) => `This cage of ${cg.cells.length} adding to ${cg.sum}`;
+    const multi = [];
+    // 3. a cage with one way left, where the other numbers can't go in this square
+    for (let q = 0; q < info.length; q++) {
+      const w = info[q], cg = cur.cages[q];
+      for (let k = 0; k < w.empty.length; k++) {
+        if (!one(w.opts[k])) continue;
+        const c = w.empty[k], d = low(w.opts[k]);
+        if (w.live.length !== 1) { multi.push({ cell: c, digit: d, w, cg }); continue; }
+        const others = w.restOf(w.live[0]).filter((x) => x !== d);
+        const why = others.map((x) => [x, where(c, x)]);
+        let text;
+        if (why.every((y) => y[1])) {
+          // group the numbers by where they already are: "1 is already in this row"
+          const by = {};
+          why.forEach(([x, word]) => (by[word] = by[word] || []).push(x));
+          const parts = Object.keys(by).map((word) => `${listAnd(by[word])} ${by[word].length > 1 ? "are" : "is"} already in this ${word}`);
+          text = `${sized(cg)} can only be ${w.live[0].join("+")}, and ${listAnd(parts)}, so this square is ${d}.`;
+        } else if (w.empty.every((_, x) => x === k || w.seen[x] & (1 << d))) {
+          text = `${sized(cg)} can only be ${w.live[0].join("+")}. Its other empty ${w.empty.length > 2 ? "squares have" : "square has"} ${d} in ${w.empty.length > 2 ? "their rows, columns or boxes" : "its row, column or box"} already, so ${d} goes here.`;
+        } else text = `${sized(cg)} can only be ${w.live[0].join("+")}. Trying those numbers in its empty squares, with what is already in their rows, columns and boxes, only ${d} fits here.`;
+        return { cell: c, digit: d, text };
+      }
+    }
+    // 4. a number with one place left in a row, column or box
+    for (const [word, of] of HOUSE_WORDS) for (let h = 0; h < 9; h++) {
+      const cells = [...Array(81).keys()].filter((i) => of(i) === h);
+      for (let d = 1; d <= 9; d++) {
+        if (cells.some((i) => vals[i] === d)) continue;
+        const spots = cells.filter((i) => !vals[i] && cand[i] & (1 << d));
+        if (spots.length === 1) return { cell: spots[0], digit: d, text: `In this ${word}, ${d} has only one place left to go: this square. The other empty squares there can't take ${d}.` };
+      }
+    }
+    // 5. a cage with a few ways left, where only one number fits this square
+    if (multi.length) {
+      multi.sort((a, b) => a.w.live.length - b.w.live.length);
+      const { cell, digit, w, cg } = multi[0];
+      const ways = w.live.length <= 4 ? listAnd(w.live.map((cb) => cb.join("+"))) : `${w.live.length} sets of numbers`;
+      return { cell, digit, text: `${sized(cg)} can still be ${ways}. With the numbers already in this row, column and box, only ${digit} fits this square.` };
+    }
+    // 6. follow the puzzle maker's own logic a little further, gentlest step first
+    const near = (i) => PEERS[i].filter((p) => vals[p]).length;
+    const WHY = [
+      "",
+      "Crossing off what is already in this row, column and box, and what the cages here can add up to, leaves only {d} for this square.",
+      "This one takes a few steps of crossing off around its cage, row, column and box. Only {d} is left for this square.",
+      "A tricky one: every row, column and box adds up to 45. Following that across a few of them leaves only {d} here.",
+    ];
+    try {
+      const S = new KillerGen.LogicSolver(cur.cages.map((cg) => ({ sum: cg.sum, cells: cg.cells })));
+      for (let i = 0; i < 81; i++) if (vals[i]) S.cand[i] = 1 << vals[i];
+      let tier = 1;
+      for (let step = 0; step < 600; step++) {
+        const got = empties.filter((i) => one(S.cand[i]) && low(S.cand[i]) === cur.solution[i]);
+        if (got.length) {
+          got.sort((a, b) => near(b) - near(a));
+          return { cell: got[0], digit: cur.solution[got[0]], text: WHY[tier].replace("{d}", cur.solution[got[0]]) };
+        }
+        if (S.t1Pass()) continue;
+        if (S.t2Step()) { tier = Math.max(tier, 2); continue; }
+        if (S.t3Step()) { tier = 3; continue; }
+        break;
+      }
+    } catch (e) { /* fall through to the plain answer below */ }
+    const i = empties.slice().sort((a, b) => near(b) - near(a))[0];
+    return { cell: i, digit: cur.solution[i], text: `This one needs a long chain of logic, so here is a square to keep you going: it's ${cur.solution[i]}.` };
+  }
+
   function renderHelper() {
     const head = $("helperHead"), box = $("combos");
+    head.classList.toggle("tip", !!tip && !won);
+    if (tip && !won) { head.textContent = tip; box.innerHTML = ""; return; }   // the bear's Check or Hint message
     if (sel == null) {
       head.textContent = won ? T.allDone : "Tap a square to see its cage's sums";
       box.innerHTML = won ? `<button class="primary next-inline" id="nextInline">${$("nextBtn").textContent}</button>` : "";
@@ -606,19 +809,22 @@
       return;
     }
     const cg = cur.cages[cur.cageOf[sel]];
-    const placed = cg.cells.map((c) => vals[c]).filter(Boolean);
-    const all = combos(cg.cells.length, cg.sum);
-    const ok = (cb) => placed.every((v) => cb.includes(v)) && new Set(placed).size === placed.length;
-    const live = all.filter(ok);
-    head.innerHTML = `Cage of <b>${cg.cells.length}</b> adding to <b>${cg.sum}</b> <span class="hint">· ${live.length} way${live.length === 1 ? "" : "s"} left</span>`;
+    const { placed, all, ok, live } = cageWays(cg);
+    // "only one way left" is said in the head line itself, so the bubble never grows a line for it
+    const waysText = !live.length ? "no ways fit just now" : live.length === 1 ? (placed.length < cg.cells.length ? "only 1 way left" : "1 way left") : `${live.length} ways left`;
+    head.innerHTML = `Cage of <b>${cg.cells.length}</b> adding to <b>${cg.sum}</b> <span class="hint">· ${waysText}</span>`;
     const max = 14;
     const sorted = live.concat(all.filter((c) => !ok(c)));
-    let html = sorted.slice(0, max).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}">${cb.join(cg.cells.length > 4 ? "" : "+")}</span>`).join("");
+    // in a set that still fits, the numbers already in the cage are marked as placed (as in Dim Sum Sums)
+    const digitsHtml = (cb) => cb.map((d) => ok(cb) && placed.includes(d) ? `<i class="got" title="already placed">${d}</i>` : d).join(cg.cells.length > 4 ? "" : "+");
+    let html = sorted.slice(0, max).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}">${digitsHtml(cb)}</span>`).join("");
     if (sorted.length > max) html += `<span class="combo more">+${sorted.length - max} more</span>`;
     if (live.length > 1) {
       const must = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => live.every((cb) => cb.includes(d)) && !placed.includes(d));
       if (must.length) html += `<div class="must">Every way left uses: <b>${must.join(", ")}</b></div>`;
     }
+    // nothing fits: a number somewhere nearby must be off. Said softly, with no buzz.
+    if (!live.length) html += `<div class="must">Hmm, nothing fits here yet. A number nearby may need another look.</div>`;
     box.innerHTML = html;
   }
 
@@ -637,6 +843,8 @@
       el.classList.toggle("inbox", inBox); // same 3x3 box only
       el.classList.toggle("same", !!sv && i !== sel && vals[i] === sv);
       el.classList.toggle("bad", bad.has(i));
+      el.classList.toggle("flag", flags.has(i));
+      el.classList.toggle("hinted", i === hinted);
       el.querySelector(".v").textContent = vals[i] || "";
       const ns = el.querySelector(".notes");
       ns.style.display = vals[i] ? "none" : "";
@@ -737,6 +945,8 @@
     const openHow = () => { $("howOverlay").classList.remove("hidden"); $("howOverlay").querySelector(".card").scrollTop = 0; };
     $("howBtn").onclick = openHow;
     $("helpBtn2").onclick = openHow;
+    $("hintBtn").onclick = hint;
+    $("checkBtn").onclick = check;
     // How to play closes on a tap anywhere: the card itself, its button, or the dimmed page around it (Escape too)
     $("howOverlay").addEventListener("click", () => { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); });
     $("soundBtn").onclick = toggleSound;

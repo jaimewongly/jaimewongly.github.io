@@ -524,7 +524,7 @@
     setTip("");
     const nextLabel = cur.kind === "level" ? (cur.idx + 1 < LEVELS.length ? "Next level" : "Back to the menu") : cur.kind === "endless" ? "Next puzzle" : "Back to the menu";
     $("nextBtn").textContent = nextLabel;
-    $("winText").textContent = A.winText(fmt(seconds)) + (hints ? ` ${hints} hint${hints === 1 ? "" : "s"} used.` : "") + extra;
+    $("winText").textContent = A.winText(fmt(seconds)) + extra;
     renderHelper();
     setTimeout(() => { if (won) { Sound.play("win"); rain(); } }, 900);
     setTimeout(() => { if (won && !$("play").classList.contains("hidden")) { $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); Sound.buzz("success"); } }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1700 : 2600);
