@@ -155,7 +155,11 @@
   // ---------- drag by the grip: pointer events (touch, pen and mouse), with auto-scroll near the screen edges ----------
   let drag = null;
   list.addEventListener("pointerdown", (e) => {
-    const h = e.target.closest(".handle"); if (!h || drag) return;
+    const h = e.target.closest(".handle");
+    // a row we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so put that row down first
+    if (h && drag && (e.pointerId === drag.id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
+    if (!h || drag) return;
     const row = h.closest(".row"), r = row.getBoundingClientRect();
     e.preventDefault();
     try { h.setPointerCapture(e.pointerId); } catch (err) {}
@@ -200,6 +204,14 @@
     readBack(); numberRows();
   };
   addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  function dropStale() { if (drag) end({ pointerId: drag.id }); }   // the row lands where its gap is, as on a normal lift
+  // safety net: some phones now and then never say the finger lifted, and the row stayed "held", so no row could be
+  // moved any more. With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
   // stop the page scrolling under a finger that's dragging
   list.addEventListener("touchmove", (e) => { if (drag) e.preventDefault(); }, { passive: false });
 
