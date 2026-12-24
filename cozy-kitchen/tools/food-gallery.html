@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Cozy Kitchen food gallery</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>body{background:#fff6ea;margin:0;padding:16px;font-family:Fredoka,sans-serif}.row{display:flex;flex-wrap:wrap;gap:14px}.c{background:#fffdf8;border:3px solid #7a4e32;border-radius:14px;padding:6px;text-align:center;font-size:14px}.c svg{display:block}</style></head>
+<body><div class="row" id="g"></div>
+<script src="../js/mascots.js"></script><script src="../js/art.js"></script><script src="../js/audio.js"></script><script src="../js/steps.js"></script><script src="../js/recipes.js"></script>
+<script>
+// ?z=4 for 4x, ?only=dishes|icons
+const q = new URLSearchParams(location.search), z = +(q.get("z") || 1), only = q.get("only") || "";
+const add = (label, vb, w, h, svg) => { document.getElementById("g").insertAdjacentHTML("beforeend", `<div class="c"><svg viewBox="${vb}" width="${w * z}" height="${h * z}">${svg}</svg>${label}</div>`); };
+if (only !== "icons") {
+  RECIPES.forEach(r => add(r.name, "0 30 300 240", 300, 240, r.preview()));
+  const veg = ["potato", "peas", "mushroom", "celery"], sauce = ["tomato", "garlic", "basil", "salt"];
+  const oldPot = (items, c) => ART.potFront(120, 314, 150, 74, c) + items.map((nm, k) => ART.icon(nm, 140 + k * (110 / 3), 296, 36)).join("");
+  const newPot = (items, c) => ART.potWith ? ART.potWith(120, 314, 150, 74, c, items, 4) : oldPot(items, c);
+  add("Soup pot (add the veggies)", "100 266 190 130", 190, 130, (q.get("old") ? oldPot : newPot)(veg, "#f6a25a"));
+  add("Sauce pot (make the sauce)", "100 266 190 130", 190, 130, (q.get("old") ? oldPot : newPot)(sauce, ART.P.sauce));
+}
+if (only !== "dishes") Object.keys(ART.ICONS).forEach(n => add(n, "0 0 100 100", 70, 70, ART.icon(n, 50, 50, 92)));
+</script></body></html>
