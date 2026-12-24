@@ -225,6 +225,7 @@ window.SND = (() => {
           case 'squish': v.tone({ f: 180, to: 120, glide: 0.1, dur: 0.12, vol: 0.1 * k, type: 'sine', lp: 700 }); v.noise({ filter: 'lowpass', f: 600, dur: 0.08, vol: 0.04 * k }); break;
           case 'boing': v.tone({ f: 330, to: 520, glide: 0.12, dur: 0.16, vol: 0.07 * k, type: 'sine', lp: 1800 }); break;
           case 'bonk': v.bell({ f: LN.D5, vol: 0.08 * k, parts: LINST.chime, len: 0.4, wet: 0.25 }); break;
+          case 'stamp': v.tone({ f: 170, to: 92, glide: 0.07, dur: 0.12, vol: 0.13, type: 'triangle', lp: 700 }); v.noise({ filter: 'lowpass', f: 1200, dur: 0.05, vol: 0.05 }); break;   // a rubber stamp on card
           case 'knock': v.tone({ f: 340, to: 220, dur: 0.08, vol: 0.08 * k, type: 'triangle', lp: 1400 }); break;
           case 'ting': v.bell({ f: LN.E6, vol: 0.06 * k, parts: LINST.celesta, len: 0.5, wet: 0.3 }); break;
           case 'toot': v.tone({ f: LN.G4, dur: 0.16, vol: 0.06 * k, type: 'triangle', lp: 1600, attack: 0.02 }); v.tone({ at: 0.02, f: LN.B4, dur: 0.14, vol: 0.04 * k, type: 'triangle', lp: 1600, attack: 0.02 }); break;
