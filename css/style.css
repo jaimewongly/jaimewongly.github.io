@@ -31,6 +31,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 /* box size tabs + the repeats toggle */
 .tabs { display: flex; gap: 6px; padding: 4px 10px 6px; flex: none; }
 .tab { flex: 1; height: 36px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge); font-size: 14px; font-weight: 600; padding: 0 4px; white-space: nowrap; }
+/* a bigger place to tap round each tab, same look */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; inset: -4px -3px -5px; }
 .tab.on { background: var(--green); box-shadow: 0 3px 0 var(--green-ledge); color: var(--green-ink); }
 .tab.rep { flex: 0.85; font-size: 13px; }
 .tab.rep[aria-pressed="true"] { background: #f4c443; box-shadow: 0 3px 0 #d9a52c; color: #6b4410; }
@@ -117,6 +120,8 @@ button.slot .tr { pointer-events: auto; }
 
 /* how to play */
 dialog#how { max-width: 380px; width: calc(100% - 24px); border: 3px solid var(--ink); border-radius: 20px; background: var(--paper); color: var(--ink); padding: 14px 18px 18px; font-size: 15px; line-height: 1.35; }
+/* How to play keeps clear of the iPhone notch and home bar, and scrolls if it must */
+dialog#how { max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); box-sizing: border-box; }
 dialog#how::backdrop { background: rgba(122, 78, 50, 0.25); }
 dialog#how h2 { margin: 0 0 6px; color: #b5523f; font-size: 22px; }
 dialog#how p { margin: 0 0 8px; }
