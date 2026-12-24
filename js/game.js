@@ -184,7 +184,7 @@
     const START = { p: 8, n: 2, b: 2, r: 2, q: 1 };
     // what each side has taken (counted from the other side's missing pieces; promotions can push a count below zero)
     const taken = (c) => { const o = c ^ 1; let list = [], v = 0; for (const t of ['q', 'r', 'b', 'n', 'p']) { const n = Math.max(0, START[t] - (have[o][t] || 0)); for (let i = 0; i < n; i++) list.push(t); } for (const t in have[o]) v -= VALUE[t] * have[o][t]; for (const t in have[c]) v += VALUE[t] * have[c][t]; return { list, v }; };
-    const cap = (c) => { const { list, v } = taken(c); return list.map((t) => Art.piece(t, c ? 'w' : 'b', look())).join('') + (v > 0 ? `<span class="plus">+${v}</span>` : ''); };
+    const cap = (c) => { const { list, v } = taken(c); return list.map((t) => '<i>' + Art.piece(t, c ? 'w' : 'b', look()) + '</i>').join('') + (v > 0 ? `<span class="plus">+${v}</span>` : ''); };
     $('youCaps').innerHTML = cap(G.you);
     $('themCaps').innerHTML = cap(G.you ^ 1);
     $('turnDot').textContent = G.over ? '' : yourTurn() ? 'Your move' : '';
@@ -619,13 +619,23 @@
     const w = window.innerWidth, h = window.innerHeight;
     let side;
     const tablet = w >= 700 && h >= 700;   // iPad: the board grows to fill the screen
-    if (w >= 860 && w > h) side = Math.min(h - 210, w - 380, tablet ? 760 : 640);   // on its side: board beside the side panel
+    if (w >= 860 && w > h) {   // on its side: board beside the side panel
+      // what sits above and below the board is measured, not guessed: the header (taller under a notch), the two name
+      // bars and the room kept clear of the home bar. A fixed 210 let the "You" bar slide off the bottom of a tablet.
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:max(24px, calc(env(safe-area-inset-bottom) + 12px))';
+      document.body.appendChild(probe);
+      const foot = probe.offsetHeight || 24; probe.remove();
+      const head = document.querySelector('.hf').offsetHeight || 96;
+      side = Math.min(h - Math.max(210, head + foot + 106), w - 380, tablet ? 760 : 640);
+    }
     else if (tablet) side = Math.min(w - 48, h - 500, 820);
     else side = Math.min(w - 28, h - 330, 520);
     side = Math.max(256, side);
     document.documentElement.style.setProperty('--sq', Math.floor(side / 8) + 'px');
   }
   window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);   // the header's height settles once its font is in
   fit(); applyBoard(); SND.set(S.settings.sound);
   $('orn').innerHTML = Art.ornament();
   // the tab icon: the little knight
