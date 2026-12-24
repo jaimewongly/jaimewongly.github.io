@@ -35,7 +35,19 @@
       display: flex; align-items: center; justify-content: center; background: #fffaf3; border: 3px solid #7a4e32; border-radius: 50%; box-shadow: 0 4px 0 #dfd2b6; touch-action: manipulation; }
     #rotate .rot-arcade:active { transform: translateY(3px); box-shadow: 0 1px 0 #dfd2b6; }
     #rotate .rot-arcade svg, #rotate .rot-arcade img { width: 30px; height: 30px; display: block; }
-    @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; } }
+    @media (orientation: portrait) and (max-width: 1100px) { #rotate { display: flex; } }
+    /* an iPad held upright: the same screen, a bit bigger, and it says iPad */
+    #rotate .on-pad { display: none; }
+    @media (min-width: 700px) and (min-height: 700px) {
+      #rotate { font-size: 34px; gap: 22px; }
+      #rotate .phone { width: 92px; height: 124px; border-width: 4px; border-radius: 16px; }
+      #rotate .phone::after { bottom: 8px; width: 22px; margin-left: -11px; }
+      #rotate .phone svg { left: 18px; top: 26px; width: 48px; height: 48px; }
+      #rotate .rot-arcade { left: max(24px, env(safe-area-inset-left)); top: max(24px, calc(env(safe-area-inset-top) + 10px)); width: 58px; height: 58px; }
+      #rotate .rot-arcade svg, #rotate .rot-arcade img { width: 36px; height: 36px; }
+      #rotate .on-phone { display: none; }
+      #rotate .on-pad { display: inline; }
+    }
     #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
       font: 600 22px "Fredoka", "Trebuchet MS", sans-serif; color: #7a4e32; }
   </style>
@@ -43,18 +55,18 @@
 <body>
   <div id="loading">Warming up the oven…</div>
   <div id="game"></div>
-  <div id="rotate"><a class="rot-arcade" data-arcade href="https://jaimewongly.github.io/arcade/" aria-label="Back to the arcade"></a><div class="phone" id="rotatePhone"></div>Turn your phone sideways<br>to run the kitchen!</div>
+  <div id="rotate"><a class="rot-arcade" data-arcade href="https://jaimewongly.github.io/arcade/" aria-label="Back to the arcade"></a><div class="phone" id="rotatePhone"></div><span>Turn your <span class="on-phone">phone</span><span class="on-pad">iPad</span> sideways<br>to run the kitchen!</span></div>
   <script src="js/house-kit.js?v=2"></script>
   <script src="js/house-icons.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <script src="js/core.js?v=20261224c"></script>
-  <script src="js/data.js?v=20261224c"></script>
-  <script src="js/pizza-art.js?v=20261224c"></script>
-  <script src="js/pizza-cast.js?v=20261224c"></script>
-  <script src="js/title.js?v=20261224c"></script>
-  <script src="js/shop.js?v=20261224c"></script>
-  <script src="js/rush.js?v=20261224c"></script>
-  <script src="js/main.js?v=20261224c"></script>
+  <script src="js/core.js?v=20261224ipad"></script>
+  <script src="js/data.js?v=20261224ipad"></script>
+  <script src="js/pizza-art.js?v=20261224ipad"></script>
+  <script src="js/pizza-cast.js?v=20261224ipad"></script>
+  <script src="js/title.js?v=20261224ipad"></script>
+  <script src="js/shop.js?v=20261224ipad"></script>
+  <script src="js/rush.js?v=20261224ipad"></script>
+  <script src="js/main.js?v=20261224ipad"></script>
 <script>document.getElementById('rotatePhone').innerHTML = PIZZA_ART.sunny();</script>
 <script>if (/[?&]shot=/.test(location.search)) document.write('<script src="tools/shots.js"><\/script>');</script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

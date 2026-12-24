@@ -37,7 +37,7 @@ const CHEF_SCALE = 0.7, CUST_SCALE = 0.6;   // stage pixels per drawing unit: th
 const CHEF_TALL = 178;             // the chef's feet to the top of his hat, on the stage
 const CUST_MOODS = ['wait', 'meh', 'grumpy', 'happy', 'wow'];
 
-const UPRIGHT = window.matchMedia('(orientation: portrait) and (max-width: 900px)');
+const UPRIGHT = window.matchMedia('(orientation: portrait) and (max-width: 1100px)');   // phones and iPads held upright (the turn-sideways screen shows)
 
 function rand(a, b) { return a + Math.random() * (b - a); }
 
@@ -138,7 +138,9 @@ class RushScene extends Phaser.Scene {
     this.frameNo = 0;
 
     this.buildRoom();
+    const n0 = this.children.list.length;
     this.buildTopBar();
+    this.pinTop(this.children.list.slice(n0));
     this.buildChef();
 
     this.dynBack = this.add.graphics().setDepth(2);
@@ -155,6 +157,7 @@ class RushScene extends Phaser.Scene {
     this.clearBtn = addButton(this, 196, 35, 176, 58, 'Clear list', { size: 22, onClick: () => this.clearQueue() }).setDepth(11).setVisible(false);
     this.clearBtn.add(addGlyph(this, -62, 0, 'cross', 24)); this.clearBtn.label.setX(14);
     this.clearBtn.input.hitArea.height += 14;   // its tap area hangs down below the bar, like the pause button's
+    this.pinTop([this.clearBtn]);
 
     this.input.on('pointerdown', p => this.tap(p.worldX, p.worldY));
     // P, Esc or the space bar pause and unpause
@@ -167,13 +170,24 @@ class RushScene extends Phaser.Scene {
 
   onResize() { this.fitRoom(); }
 
-  // Fit the kitchen to the screen: centred on what's drawn, with the top bar at the very top
-  // (on a tall screen the spare height goes to the floor).
+  // Fit the kitchen to the screen's safe area (clear of the notch and the home bar): centred on what's drawn.
+  // The top bar always sits at the top of the screen. On a taller screen than a phone's (an iPad), the
+  // kitchen sits in the middle of the height under it, so the spare room is shared above and below
+  // instead of all going to the floor.
   fitRoom() {
-    const v = fitCamera(this, ROOM_W, STAGE_H);
-    v.x += ROOM_MID - ROOM_W / 2; v.y = 0;
+    const v = fitCamera(this, ROOM_W, STAGE_H), sf = this.safe;
+    v.x += ROOM_MID - ROOM_W / 2;
+    const spare = v.h - sf.t - sf.b - STAGE_H;   // phones have little or none: their kitchen stays at the top as before
+    v.y = -sf.t - (spare > 150 ? spare / 2 : 0);
     this.cameras.main.setScroll(v.x, v.y);
+    this.hudY = v.y + sf.t;   // where the top bar goes: the top of the safe area
+    if (this.hud) this.hud.forEach(o => { if (o.scene) o.y = o.hudBase + this.hudY; });
     return v;
+  }
+  // the top bar's pieces follow the top of the screen (see fitRoom)
+  pinTop(list) {
+    this.hud = (this.hud || []).concat(list);
+    list.forEach(o => { o.hudBase = o.y; o.y += this.hudY || 0; });
   }
 
   // ---------- building the room ----------
@@ -520,7 +534,7 @@ class RushScene extends Phaser.Scene {
   buildTopBar() {
     const g = this.add.graphics().setDepth(8);
     const v = this.view;
-    g.fillStyle(hex(THEME.card)).fillRect(v.x - 10, v.y - 10, v.w + 20, 82 - v.y);
+    g.fillStyle(hex(THEME.card)).fillRect(v.x - 10, v.y - 10 - 400, v.w + 20, 82 - v.y + 400);   // (reaches well up, for the notch above it)
     g.lineStyle(LINE, OLN).lineBetween(v.x - 10, 72, v.x + v.w + 10, 72);
     const up = this.mode === 'upgrade', dayName = 'Day ' + this.dayN;
     let lx = 132;
@@ -1454,12 +1468,13 @@ class RushScene extends Phaser.Scene {
     if (this.mode === 'upgrade') { this.coinText.setText(String(Save.coins)); this.goalText.setText(''); this.streakIcon.setVisible(false); }
     else {
       const d = this.day, k = Phaser.Math.Clamp(this.clock / d.dur, 0, 1);
-      dial(u, 714, 36, 25, k, this.doorClosed ? RED : 0xffd166);
-      u.fillStyle(OLN).fillCircle(714, 36, 3);
+      const hy = this.hudY || 0;   // the top bar follows the top of the screen
+      dial(u, 714, 36 + hy, 25, k, this.doorClosed ? RED : 0xffd166);
+      u.fillStyle(OLN).fillCircle(714, 36 + hy, 3);
       const gx = 758, gw = 252, gk = Phaser.Math.Clamp(this.earned / d.goal, 0, 1);
-      u.fillStyle(CR).fillRoundedRect(gx, 20, gw, 32, 16);
-      if (gk > 0) u.fillStyle(gk >= 1 ? 0x9bd583 : 0xffd166).fillRoundedRect(gx, 20, Math.max(32, gw * gk), 32, 16);
-      u.lineStyle(3.5, OLN).strokeRoundedRect(gx, 20, gw, 32, 16);
+      u.fillStyle(CR).fillRoundedRect(gx, 20 + hy, gw, 32, 16);
+      if (gk > 0) u.fillStyle(gk >= 1 ? 0x9bd583 : 0xffd166).fillRoundedRect(gx, 20 + hy, Math.max(32, gw * gk), 32, 16);
+      u.lineStyle(3.5, OLN).strokeRoundedRect(gx, 20 + hy, gw, 32, 16);
       this.goalText.setText('Goal ' + this.earned + ' / ' + d.goal);
       this.coinText.setText(String(this.earned));
       // the streak flame grows (and wiggles) as the streak climbs

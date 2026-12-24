@@ -54,19 +54,36 @@ function isPortrait(scene) {
   return scene.scale.width < scene.scale.height;
 }
 
-// Fit the design stage (dw x dh) into the window and centre it.
-// Returns the visible world rectangle, which can be larger than the stage.
+// The screen's safe area in CSS px: what the notch, rounded corners and home bar leave clear
+// (on a phone held sideways the notch is on the left or right). All zero on a plain computer.
+function safeInsets() {
+  let p = document.getElementById('safe-probe');
+  if (!p) {
+    p = document.createElement('div'); p.id = 'safe-probe';
+    p.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+      'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+    document.body.appendChild(p);
+  }
+  const cs = getComputedStyle(p), n = (v) => parseFloat(v) || 0;
+  return { t: n(cs.paddingTop), r: n(cs.paddingRight), b: n(cs.paddingBottom), l: n(cs.paddingLeft) };
+}
+
+// Fit the design stage (dw x dh) into the window's safe area and centre it there.
+// Returns the visible world rectangle (the whole screen), which can be larger than the stage;
+// scene.safe is the safe part of it, in stage units.
 function fitCamera(scene, dw, dh) {
-  const w = scene.scale.width / DPR, h = scene.scale.height / DPR;
-  const s = Math.min(w / dw, h / dh);
+  const w = scene.scale.width / DPR, h = scene.scale.height / DPR, S = safeInsets();
+  const sw = Math.max(1, w - S.l - S.r), sh = Math.max(1, h - S.t - S.b);
+  const s = Math.min(sw / dw, sh / dh);
   const cam = scene.cameras.main;
   cam.setSize(scene.scale.width, scene.scale.height);
   cam.setOrigin(0, 0);
   cam.setZoom(DPR * s);
-  const offX = (w - dw * s) / 2, offY = (h - dh * s) / 2;
+  const offX = S.l + (sw - dw * s) / 2, offY = S.t + (sh - dh * s) / 2;
   cam.setScroll(-offX / s, -offY / s);
   scene.stageScale = s;
   scene.view = { x: -offX / s, y: -offY / s, w: w / s, h: h / s };
+  scene.safe = { t: S.t / s, r: S.r / s, b: S.b / s, l: S.l / s };
   return scene.view;
 }
 
