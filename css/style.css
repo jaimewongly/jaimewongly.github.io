@@ -250,3 +250,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .r-sub { font-size: 17.5px; }
   .r-btns .btn { min-width: 190px; }
 }
+/* short screens (a 320x568 phone, or any phone held sideways): the carousel keeps its smallest size, so the page
+   scrolls down to the buttons instead of hiding them under the carousel or below the screen */
+@media (max-height: 620px) {
+  body { overflow-y: auto; }
+  #app { height: auto; min-height: 100dvh; }
+  .board-wrap { flex: 1 0 156px; }
+}
+@media (max-height: 500px) and (orientation: landscape) { .board-wrap { flex-basis: 300px; } }
+/* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
+.pm-card::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
