@@ -352,6 +352,9 @@
     persist(); render(-1, to);
   }
   function startDrag(e) {
+    // something we think is still held, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so let it go first
+    if (drag && (e.pointerId === drag.id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
     if (st.done || e.button > 0) return;
     const pickEl = e.target.closest(".pick"), slotEl = e.target.closest(".row.cur button.slot");
     let k, from;
@@ -396,6 +399,14 @@
   $("board").addEventListener("pointerdown", startDrag);
   addEventListener("pointerup", (e) => endDrag(e, false));
   addEventListener("pointercancel", (e) => endDrag(e, true));
+  function dropStale() { if (drag) endDrag({ pointerId: drag.id }, true); }   // the chocolate goes back where it came from
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the chocolate stayed floating in the air.
+  // With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
   $("undo").addEventListener("click", undo);
   $("serve").addEventListener("click", serve);
   $("again").addEventListener("click", () => { hideCard(); stopRain(); newGame(); });
