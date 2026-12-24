@@ -204,6 +204,42 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 @media (max-height: 700px) { .hint { display: none; } }
 
+/* ---------- iPads: a bigger board (fitBoard in game.js), and the cards, tabs and buttons a little bigger beside it ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pm-modes, .optrow { width: min(100%, 580px); }
+  .pm-card { padding: 8px 12px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14px; }
+  .optrow .lb { flex-basis: 84px; font-size: 16px; }
+  .tab { font-size: 18px; min-height: 44px; padding: 0 16px; }
+  .pill { font-size: 19px; min-height: 40px; }
+  .pill .lbl { font-size: 16px; }
+  .btn { font-size: 19px; min-height: 50px; padding: 0 18px; }
+  .btn.ghost { font-size: 17px; }
+  .hint { font-size: 17px; max-width: 520px; }
+  .ribbon { width: 360px; }
+  .r-title { font-size: 27px; }
+  .r-sub { font-size: 16.5px; }
+  .r-art svg { width: 72px; height: 72px; }
+}
+/* iPads held sideways: everything else in a column on the left, the board fills the right */
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) and (pointer: coarse) {
+  #app {
+    display: grid; grid-template-columns: 460px minmax(0, 1fr); column-gap: 24px; max-width: 1400px;
+    grid-template-rows: 1fr auto auto auto auto auto auto 1fr; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
+  }
+  #app > .hf { grid-column: 1; grid-row: 2; margin-top: 0; }
+  #app > .hf { grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr); padding-left: 0; padding-right: 0; }
+  #app > .hf .hf-btn { flex: none; }
+  #app > .hf .hf-name { font-size: 25px; }
+  #app > .pm-modes { grid-column: 1; grid-row: 3; }
+  #app > .opts { grid-column: 1; grid-row: 4; }
+  #app > .status { grid-column: 1; grid-row: 5; margin-top: 16px; }
+  #app > .controls { grid-column: 1; grid-row: 6; margin-top: 14px; }
+  #app > .hint { grid-column: 1; grid-row: 7; }
+  #app > .board-wrap { grid-column: 2; grid-row: 1 / -1; min-height: 0; padding: 8px 0 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .ribbon, .ribbon.show { transition: opacity .3s, visibility 0s !important; transform: translate(-50%, -50%); }

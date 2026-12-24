@@ -146,7 +146,8 @@
     if (!n) return;
     const wrap = $("board-wrap");
     const w = wrap.clientWidth - 10, h = wrap.clientHeight - 16;
-    const bw = Math.floor(Math.max(200, Math.min(w, h, Math.max(n * 70 + 80, 420))));   // a 4×4 still gets a good-sized board
+    const tab = innerWidth >= 700 && innerHeight >= 700;                                // iPads: the board grows to fill the room
+    const bw = Math.floor(Math.max(200, Math.min(w, h, tab ? 760 : Math.max(n * 70 + 80, 420))));   // a 4×4 still gets a good-sized board
     document.documentElement.style.setProperty("--bw", bw + "px");
     layTrack(bw);
     if (typeof paintScenery === "function") paintScenery();
@@ -881,6 +882,8 @@
   function stopDemo() { cancelAnimationFrame(demoRAF); demoRAF = 0; }
   const openHelp = () => { $("help").showModal(); $("help").scrollTop = 0; startDemo(); };
   $("help-btn").addEventListener("click", () => { SND.tap(); openHelp(); });
+  // How to play closes on a tap anywhere: the card or the dim around it
+  $("help").addEventListener("click", () => $("help").close());
   $("help").addEventListener("close", () => { stopDemo(); if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("settings-btn").addEventListener("click", () => {
     SND.tap();
