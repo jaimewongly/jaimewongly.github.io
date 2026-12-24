@@ -121,9 +121,13 @@
 
   // ---------- layout ----------
   function measure() {
-    const W = Math.min(window.innerWidth, 760) - 18;
-    const H = window.innerHeight;
-    let cs = 56;
+    // iPad (2026-12-23): a bigger board, with room for the bigger buttons; held sideways the board has the
+    // left of the screen to itself and the buttons sit in a column on the right (style.css)
+    const big = matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
+    const side = big && matchMedia("(min-width: 1000px) and (orientation: landscape)").matches;
+    const W = side ? Math.min(window.innerWidth, 1400) - 48 - 28 - 440 - 10 : big ? Math.min(window.innerWidth - 64, 1000) : Math.min(window.innerWidth, 760) - 18;
+    const H = window.innerHeight - (side ? 240 - 290 : big ? 480 - 290 : 0);
+    let cs = big ? 100 : 56;
     for (; cs > 18; cs--) {
       const small = cs < 30, gap = small ? 2 : 3, pad = Math.round(gap * 2.3), bw = small ? 2.5 : 3;
       const clue = small ? 21 : Math.round(cs * 0.8);
@@ -756,7 +760,8 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   document.querySelectorAll(".modal").forEach(m => {
-    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) closeModal(m); });
+    // How to play closes on a tap anywhere (2026-12-23, like every house game); the others on their backdrop or button
+    m.addEventListener("click", e => { if (m.id === "help" || e.target === m || e.target.closest("[data-close]")) closeModal(m); });
   });
 
   function mini(rowsArt, badge) {

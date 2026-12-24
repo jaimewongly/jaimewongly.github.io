@@ -20,6 +20,11 @@ button { font: inherit; color: inherit; }
 
 /* ---------- circus framing ---------- */
 .top { position: relative; }
+/* house top spacing (2026-12-23): under a notch the title plate starts 28px below the safe area (the header's own
+   14-18px plus this), so the pennant on its corner stays 6px clear; with no notch nothing moves. The bunting stays
+   pinned to the very top, behind the clock. */
+.top { padding-top: calc(env(safe-area-inset-top) + min(14px, env(safe-area-inset-top) * 100)); }
+@media (min-width: 700px) { .top { padding-top: calc(env(safe-area-inset-top) + min(10px, env(safe-area-inset-top) * 100)); } }
 .bunting svg { display: block; }
 .titlebox {
   position: absolute; left: 50%; top: 10px; transform: translateX(-50%); margin: 0;
@@ -169,11 +174,13 @@ button { font: inherit; color: inherit; }
 .hint { margin: 0 0 10px; font-size: 14px; color: var(--soft); }
 
 /* ---------- modals ---------- */
-.modal { position: fixed; inset: 0; background: rgba(90, 60, 40, .28); display: grid; place-items: center; z-index: 20; padding: 14px; }
+.modal { position: fixed; inset: 0; background: rgba(90, 60, 40, .28); display: grid; place-items: center; z-index: 20; padding: 14px;
+  /* cards stay inside the safe area, clear of the notch and the home bar (B3, 2026-12-23) */
+  padding-top: max(14px, calc(env(safe-area-inset-top) + 8px)); padding-bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px)); }
 .modal[hidden] { display: none; }
 #help, #settings { z-index: 40; } /* above Pip (26) and the parked train (25), which only need to sit above the win card */
 .sheet { background: var(--cream); border: 3px solid var(--o); border-radius: 22px; padding: 16px 18px; max-width: 720px; width: 100%;
-  max-height: calc(100dvh - 28px); overflow: auto; box-shadow: 0 5px 0 #e3cdb4; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+  max-height: calc(100dvh - max(14px, calc(env(safe-area-inset-top) + 8px)) - max(14px, calc(env(safe-area-inset-bottom) + 8px))); overflow: auto; overscroll-behavior: contain; box-shadow: 0 5px 0 #e3cdb4; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .sheet h2 { margin: 0; color: var(--title); font-weight: 600; font-size: 26px; text-align: center; }
 .sheet > .btn { align-self: center; }
 .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -235,4 +242,46 @@ button { font: inherit; color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- iPad (2026-12-23): the board grows to fill the screen (game.js lets squares reach 100px), and the buttons grow with it ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  #app { max-width: 1000px; gap: 10px; }
+  .pm-modes, .optrow { width: min(100%, 540px); }
+  .pm-card { padding: 7px 12px; }
+  .pm-card .nm { font-size: 19px; }
+  .pm-card .ds { font-size: 14.5px; }
+  .optrow .lb { flex-basis: 84px; font-size: 16px; }
+  .tab { font-size: 19px; padding: 5px 15px; }
+  .tabs.small .tab { font-size: 17px; padding: 4px 13px; }
+  .status { font-size: 18px; }
+  .btn { font-size: 19px; padding: 8px 16px; border-radius: 16px; }
+  .btn.round { width: 50px; padding: 8px 0; }
+  .btn.round svg { width: 25px; height: 25px; }
+  .controls { gap: 10px; }
+  .hint { font-size: 17px; }
+  .pip { width: 66px; height: 76px; }
+  .wincard { width: 350px; padding: 18px 20px; }
+  .win-bear { width: 104px; height: 132px; }
+  .wincard .big { font-size: 43px; }
+  .wincard .sub { font-size: 17px; }
+  .wtime { font-size: 29px; }
+  .wbest { font-size: 16px; }
+  .sheet { padding: 20px 24px; }
+  .rule .rt { font-size: 17px; }
+  .small-print { font-size: 15.5px; }
+  .toggle { font-size: 17px; }
+}
+/* iPad on its side: the board on the left, everything you press in a column on the right */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) 440px; column-gap: 28px; row-gap: 12px;
+    grid-template-rows: 1fr repeat(6, auto) 1fr auto; padding: 0 24px 12px; }
+  #app > .board-wrap { grid-column: 1; grid-row: 1 / 9; align-self: end; justify-self: center; }   /* its bottom meets the lane, where the train runs */
+  #app > .lane { grid-column: 1 / -1; grid-row: 9; }
+  #app > .pm-modes { grid-column: 2; grid-row: 2; width: 100%; }
+  #app > .optrow { grid-column: 2; grid-row: 3; width: 100%; }
+  #app > .optrow ~ .optrow { grid-row: 4; }
+  #app > .status { grid-column: 2; grid-row: 5; margin-top: 8px; }
+  #app > .controls { grid-column: 2; grid-row: 6; margin-top: 8px; }
+  #app > .foot { grid-column: 2; grid-row: 7; }
 }
