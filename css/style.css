@@ -321,3 +321,6 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   .pm-card.on::after { right: 2px; }
   #menu .hf:has(#menuBtn) .hf-tag { white-space: normal; }
 }
+/* the "across / down" tabs look the same, but an unseen margin makes each at least 40px tall to tap */
+.rtab { position: relative; }
+.rtab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
