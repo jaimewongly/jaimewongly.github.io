@@ -303,6 +303,7 @@
   function sound(v) {
     const now = performance.now(); if (now - lastSound < 55) return; lastSound = now;
     if (v === 1) SND.sun(); else if (v === 2) SND.moon(); else SND.tick();
+    SND.buzz("select");   // a tiny tick under the finger for every piece laid, crossed or picked up
   }
   function apply(e, v) { P[e] = v; if (v === 1 && !reduced()) bounce(e); }
   // a freshly laid piece: its slats pop in
@@ -325,12 +326,12 @@
     if (done || !hist.length) return;
     const move = hist.pop();
     for (let i = move.length - 1; i >= 0; i--) P[move[i][0]] = move[i][1];
-    SND.tick(); renderAll(); persist();
+    SND.tick(); SND.buzz("light"); renderAll(); persist();
   }
   function restart() {
     if (done || !P.some(v => v)) return;
     const move = []; for (let e = 0; e < T.E; e++) if (P[e]) { move.push([e, P[e], 0]); P[e] = 0; }
-    hist.push(move); SND.tick(); renderAll(); persist();
+    hist.push(move); SND.tick(); SND.buzz("light"); renderAll(); persist();
     say("All clear. Undo brings it back if you like.");
   }
 
@@ -470,7 +471,7 @@
     if (S.mode === "daily") S.daily[today()] = true;
     persist();
     renderAll();
-    SND.win();
+    SND.win();   // its first beat buzzes "medium": the loop is closed
     showWonBoard(false, newBest && prevBest);
   }
 
@@ -513,7 +514,7 @@
       if (gen !== myGen) return;
       $("ribbon").classList.add("show");
       // reduced motion: no drive-off, the big engine is simply parked on the card (and the small one gone)
-      if (reduced()) { stopRunner(); bigTrain(myGen, true); }
+      if (reduced()) { stopRunner(); bigTrain(myGen, true); SND.buzz("success"); }
     }, cardAt);
   }
   function hideRibbon() { $("ribbon").classList.remove("show"); removeBig(); }
@@ -697,7 +698,7 @@
     // chimney over about 1.7 s, fanned wide, each rising right up and off the top of the screen
     const puffAt = Array.from({ length: 190 }, (_, i) => 1220 + i * 9 + rnd(0, 12));
     const sparkAt = [880, 1000, 1120];                 // three quick bursts off the wheels while it brakes
-    let nextPuff = 0, nextSpark = 0;
+    let nextPuff = 0, nextSpark = 0, parked = false;
     const r = rib.getBoundingClientRect(), dx0 = -(r.left + r.width / 2 + W / 2 + 10);
     const DUR = 1300, ROCK = 420, t0 = performance.now(), easeOut = u => 1 - Math.pow(1 - u, 3);
     const step = now => {
@@ -705,7 +706,8 @@
       const s = now - t0, u = Math.min(1, s / DUR), k = (s - DUR) / ROCK;
       let by = 0, rock = 0;
       if (u < 1) by = -Math.abs(Math.sin(s / 170 * Math.PI)) * 1.6 * Math.min(1, 3 * (1 - u) * (1 - u) + 0.2);   // chugging along
-      else if (k < 1) { rock = Math.sin(k * Math.PI * 2) * (1 - k) * 2.2; by = -Math.abs(Math.sin(k * Math.PI)) * 2 * (1 - k); }
+      if (u >= 1 && !parked) { parked = true; SND.buzz("success"); }   // the very end: the big engine stops
+      if (u >= 1 && k < 1) { rock = Math.sin(k * Math.PI * 2) * (1 - k) * 2.2; by = -Math.abs(Math.sin(k * Math.PI)) * 2 * (1 - k); }
       big.style.transform = `translateX(calc(-50% + ${(dx0 * (1 - easeOut(u))).toFixed(1)}px))`;
       bob.setAttribute("transform", `translate(0 ${(by * px).toFixed(2)}) rotate(${rock.toFixed(2)})`);
       while (nextSpark < sparkAt.length && s >= sparkAt[nextSpark]) {

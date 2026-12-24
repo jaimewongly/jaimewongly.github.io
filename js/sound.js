@@ -144,6 +144,16 @@ window.SND = (() => {
     draw(v);
   }
 
+  // Haptics (the iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts: lab() starts notes 10 ms after the call, plus their "at".
+  // Buzzes follow their own switch (the app's), not the sound switch, so they don't check "on".
+  let tootAt = -1e9;   // the chug buzzes keep out of the way of the whistle's CHOO-choo
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((0.01 + at) * 1000);
+    setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   // loudness of each Sound Lab sound, matched to the sound it replaced
   const LAB_LEVEL = { sun: 1.02, moon: 1.23, win: 0.708, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
 
@@ -151,6 +161,7 @@ window.SND = (() => {
     get on() { return on; },
     set(v) { on = !!v; },
     unlock() { ensure(); },
+    buzz,
 
     // a sun: "Sunbeam" from the Sound Lab, a bright little glockenspiel note
     sun() { lab(LAB_LEVEL.sun, (v) => v.bell({ f: LN.A5, vol: 0.12, parts: LINST.glock, len: 0.4, wet: 0.25 })); },
@@ -171,16 +182,21 @@ window.SND = (() => {
     },
     // the engine sets off on its lap: a soft little toy whistle, toot-toot
     toot() {
+      buzz("heavy", 0); buzz("medium", 0.26); tootAt = performance.now();   // CHOO-choo
       lab(0.9, (v) => [0, 0.26].forEach((at, i) => [LN.A5, LN.Db6].forEach((f) =>
         v.tone({ at, f, dur: i ? 0.3 : 0.16, vol: 0.045, type: "triangle", lp: 2200, attack: 0.03, vib: [5.5, 5], wet: 0.2 }))));
     },
     // one soft puff of the engine's chugga-chugga; strong puffs are a touch louder and lower
     chug(strong) {
+      if (strong && performance.now() - tootAt > 450) buzz("light");   // strong puffs only, after the whistle
       lab(0.9, (v) => v.noise({ filter: "bandpass", f: strong ? 520 : 680, to: strong ? 260 : 340, q: 0.8, dur: 0.11, vol: strong ? 0.11 : 0.075, attack: 0.012 }));
     },
     // the win: "Music-Box Sky" from the Sound Lab, a sweet little music-box melody while night
     // sweeps the board and the morning comes back
     win(t = 0) {
+      // the strong beats of the tune: E6 (the solve), C6, C6 (second phrase), the last G6. The first
+      // one is 40 ms late so the 40 ms buzz limit doesn't swallow it after the "select" of the last piece
+      [["medium", 0.04], ["light", 0.3], ["medium", 0.65], ["medium", 1.0]].forEach(([k, at]) => buzz(k, t + at));
       lab(LAB_LEVEL.win, (v) => [[LN.E6, 0], [LN.D6, 0.15], [LN.C6, 0.3], [LN.G5, 0.45], [LN.C6, 0.65], [LN.E6, 0.8], [LN.G6, 1.0]]
         .forEach(([f, at]) => v.bell({ at, f, vol: 0.1, parts: LINST.musicBox, wet: 0.35 })), t);
     },
