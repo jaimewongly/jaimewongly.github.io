@@ -228,6 +228,9 @@ function icon(id, px, extra = "") {
 
 // Round 2: fixed art and alternate building styles. Loaded after art.js.
 const puff = (x, y, s = 1) => g(x, y, s, `<path d="M0,0 q-5,-4 -1,-8 q-2,-6 5,-6 q7,0 5,6 q5,3 0,8Z" fill="${CREAM}" ${S15}/>`);
+// mv(cls, x, y, inner): a part that moves in the town (town.css: mv-sway, mv-swing, mv-drip, mv-spin, mv-ferris), turning
+// round its own point (x, y). The class does nothing outside the town map, so sheets and tiles stay still.
+const mv = (cls, x, y, inner, delay) => `<g class="${cls}" style="transform-origin:${x}px ${y}px${delay ? `;animation-delay:${delay}` : ""}">${inner}</g>`;
 const puffs = (x, y) => puff(x, y, 1) + puff(x + 5, y - 17, .7);
 
 function castleV(v = 0, noflag) {
@@ -920,7 +923,7 @@ const SWAPS_A = (() => {
       + ln("M-28,-36 H30 M-13.5,-7 V-49 M15.5,-7 V-49 M1,-62 V-36", INK, 1.6)
       + r(-6, -24, 14, 24, CREAM, 1) + r(-3, -21, 8, 9, SEA, 1, S15) + knob(5, -8)
       + c(1, -65, 3, YEL)
-      + p("M37,0 l-1.5,-9 h14 l-1.5,9Z", TERRA, S15) + p("M43,-9 q-8,-7 -4.5,-16 q4.5,5 4.5,16 q0,-12 5.5,-15 q3.5,8 -5.5,15Z", GRN, S15);
+      + mv("mv-sway", 43, -9, p("M43,-9 q-8,-7 -4.5,-16 q4.5,5 4.5,16 q0,-12 5.5,-15 q3.5,8 -5.5,15Z", GRN, S15)) + p("M37,0 l-1.5,-9 h14 l-1.5,9Z", TERRA, S15);
   }
   function waterMill() { // thatched cottage
     return stream()
@@ -947,7 +950,7 @@ const SWAPS_A = (() => {
       + wheel(36, -18, 17);
   }
   function lanternPavilion() {
-    const lant = (x) => ln(`M${x},-34 v4`, INK, 1.5) + e(x, -24.5, 4.2, 5.6, CORAL, S15) + ln(`M${x - 2.4},-30 h4.8 M${x - 2.4},-19 h4.8`, YEL, 2);
+    const lant = (x) => mv("mv-swing", x, -34, ln(`M${x},-34 v4`, INK, 1.5) + e(x, -24.5, 4.2, 5.6, CORAL, S15) + ln(`M${x - 2.4},-30 h4.8 M${x - 2.4},-19 h4.8`, YEL, 2), x > 0 ? "-1.8s" : "");
     const roof = (y, hw, f) => p(`M${-hw - 10},${y + 2} Q${-hw},${y - 2} ${-hw + 6},${y - 16} H${hw - 6} Q${hw},${y - 2} ${hw + 10},${y + 2} L${hw + 4},${y + 6} H${-hw - 4}Z`, f);
     return `<g transform="translate(4 0)">` + r(-26, -5, 52, 5, STONE, 2)
       + ln("M-17,-15 H17 M-9,-15 V-5 M9,-15 V-5", INK, 1.5)
@@ -958,7 +961,7 @@ const SWAPS_A = (() => {
       + lant(-28) + lant(28) + `</g>`;
   }
   function carrotHouse() {
-    return p("M0,-55 Q-18,-70 -13,-92 Q-2,-78 0,-55Z", "#7fc79a") + p("M0,-55 Q18,-70 13,-92 Q2,-78 0,-55Z", "#7fc79a") + p("M0,-55 Q-7,-80 0,-98 Q7,-80 0,-55Z", GRN)
+    return mv("mv-sway", 0, -55, p("M0,-55 Q-18,-70 -13,-92 Q-2,-78 0,-55Z", "#7fc79a") + p("M0,-55 Q18,-70 13,-92 Q2,-78 0,-55Z", "#7fc79a") + p("M0,-55 Q-7,-80 0,-98 Q7,-80 0,-55Z", GRN))
       + p("M-22,0 Q-27,-42 -16,-54 Q0,-64 16,-54 Q27,-42 22,0Z", ORG)
       + ln("M-22,-38 h9 M12,-28 h10 M-21,-14 h7 M10,-48 h8", "#d9813f", 1.8)
       + door(0, 13, 18, WOOD) + knob(3.5, -8) + rwin(0, -35, 5.5)
@@ -967,7 +970,7 @@ const SWAPS_A = (() => {
   function moonGate() {
     const stalk = (x, h) => ln(`M${x},0 V${-h}`, INK, 5.5) + ln(`M${x},0 V${-h}`, GRN, 2.8) + ln(`M${x - 2.6},${-h * .33} h5.2 M${x - 2.6},${-h * .66} h5.2`, INK, 1.1);
     const tile = (x) => r(x - 4, -31, 8, 11, CREAM, 2, S15) + dot(x, -27.5, 1.8, CORAL) + ln(`M${x - 1.8},-23.5 h3.6`, LEAF, 1.8);
-    return `<g transform="translate(2 0)">` + stalk(38, 58) + stalk(45, 44) + p("M38,-58 q7,-7 12,-1 q-6,3 -12,1Z", GRN, S15) + p("M45,-44 q4,-7 5,-11 q-7,3 -5,11Z", GRN, S15)
+    return `<g transform="translate(2 0)">` + mv("mv-sway", 41, 0, stalk(38, 58) + stalk(45, 44) + p("M38,-58 q7,-7 12,-1 q-6,3 -12,1Z", GRN, S15) + p("M45,-44 q4,-7 5,-11 q-7,3 -5,11Z", GRN, S15))
       + r(-28, -42, 56, 42, CREAM)
       + p("M-35,-41 Q-30,-44 -28,-53 H28 Q30,-44 35,-41 L32,-37 H-32Z", TEAL)
       + c(0, -18, 15, "#dff0fb", S) + p("M-13.9,-12.5 A15,15 0 0 0 13.9,-12.5 Q0,-17 -13.9,-12.5Z", GRASS2, S15)
@@ -980,28 +983,28 @@ const SWAPS_A = (() => {
     return fl(-8, -60, CREAM) + fl(3, -70, YEL) + fl(13, -58, CORAL)
       + ln("M-18,-34 Q-38,-34 -36,-18 Q-34,-6 -18,-8", INK, 7) + ln("M-18,-34 Q-38,-34 -36,-18 Q-34,-6 -18,-8", TEAL, 3.4)
       + p("M21,-16 L41,-39 L47,-33 L21,-3Z", TEAL) + at(44.5, -36.5, 45, e(0, 0, 8.5, 3.4, YEL, S15))
-      + drop(50, -27) + drop(51, -15)
+      + mv("mv-drip", 50, -27, drop(50, -27)) + mv("mv-drip", 51, -15, drop(51, -15), "-1.3s")
       + r(-18, -42, 40, 42, TEAL, 5) + r(-20, -45, 44, 6, MINT, 3, S15)
       + door(2, 13, 18, WOOD) + knob(5.5, -8) + c(2, -29, 5, CREAM);
   }
   function flowerPot() {
     let pet = ""; for (let i = 0; i < 10; i++) pet += `<ellipse cx="0" cy="-12" rx="4" ry="6" transform="translate(0 -76) rotate(${i * 36})" fill="${YEL}" ${S15}/>`;
-    return ln("M0,-38 V-66", INK, 5.5) + ln("M0,-38 V-66", LEAF, 2.8)
+    return mv("mv-sway", 0, -38, ln("M0,-38 V-66", INK, 5.5) + ln("M0,-38 V-66", LEAF, 2.8)
       + p("M0,-46 q-12,-9 -17,1 q9,5 17,-1Z", GRN, S15) + p("M0,-52 q12,-9 17,1 q-9,5 -17,-1Z", GRN, S15)
-      + pet + c(0, -76, 7.5, DK)
+      + pet + c(0, -76, 7.5, DK))
       + ln("M-19,-39 q-1,-6 -5,-8 M-19,-39 q1,-6 5,-8 M19,-39 q-1,-6 -5,-8 M19,-39 q1,-6 5,-8", LEAF, 2)
       + p("M-22,0 L-26,-30 H26 L22,0Z", TERRA) + r(-29, -39, 58, 10, TERRA, 3)
       + door(0, 13, 18, TEAL) + knob(3.5, -8) + c(-14, -17, 4, SEA) + c(14, -17, 4, SEA);
   }
   function pumpkinCottage() {
     return p("M-1,-45 Q-2,-56 6,-59 L10,-54 Q5,-52 7,-45Z", "#7fc79a")
-      + ln("M7,-56 q11,-5 14,3 q1,6 -5,4", LEAF, 2) + p("M17,-50 q9,-8 15,0 q-7,6 -15,0Z", GRN, S15)
+      + mv("mv-sway", 7, -56, ln("M7,-56 q11,-5 14,3 q1,6 -5,4", LEAF, 2) + p("M17,-50 q9,-8 15,0 q-7,6 -15,0Z", GRN, S15))
       + e(3, -24, 31, 24, ORG)
       + ln("M-8,-46 Q-21,-24 -8,-2 M14,-46 Q27,-24 14,-2", "#d9813f", 1.8)
       + door(3, 14, 19, WOOD) + knob(7, -8) + rwin(-14, -25, 5, YEL) + rwin(20, -25, 5, YEL);
   }
   function hillsideHollow() {
-    const fl = (x, h, f) => ln(`M${x},-3 V${-h}`, LEAF, 2) + c(x, -h - 2, 4, f) + dot(x, -h - 2, 1.6, f === YEL ? DK : YEL);
+    const fl = (x, h, f) => mv("mv-sway", x, -3, ln(`M${x},-3 V${-h}`, LEAF, 2) + c(x, -h - 2, 4, f) + dot(x, -h - 2, 1.6, f === YEL ? DK : YEL), x > 44 ? "-2s" : "");
     return r(15, -52, 8, 16, STONE) + puff(16, -56, .7)
       + p("M-29,0 Q-30,-41 3,-41 Q36,-41 35,0Z", GRN)
       + ln("M-18,-26 q3,-3 6,0 M20,-28 q3,-3 6,0", "#6fb86c", 1.6) + dot(-22, -7, 2, CREAM) + dot(27, -12, 2, YEL) + dot(-9, -34, 1.8, YEL)
@@ -1564,8 +1567,8 @@ const B_balloons = (a = TEAL, b = CORAL) => `<path d="M-2,0 Q-6,-20 -6,-34 M2,0 
 function B_ferris() {
   let cabs = ""; const cols = [CORAL, YEL, TEAL, PINK, MINT, B_ORANGE];
   for (let i = 0; i < 6; i++) { const a = (i * 60 + 30) * Math.PI / 180; cabs += `<circle cx="${(14.5 * Math.cos(a)).toFixed(1)}" cy="${(-22 + 14.5 * Math.sin(a)).toFixed(1)}" r="3.4" fill="${cols[i]}" ${S15}/>`; }
-  return `<path d="M-10,0 L0,-22 L10,0" fill="none" ${S}/><circle cx="0" cy="-22" r="14.5" fill="none" ${S}/>
-    <path d="M-12.6,-29.2 L12.6,-14.8 M12.6,-29.2 L-12.6,-14.8 M0,-36.5 V-7.5" stroke="${INK}" stroke-width="1.2"/>${cabs}<circle cx="0" cy="-22" r="3.2" fill="${CREAM}" ${S15}/>`;
+  return `<path d="M-10,0 L0,-22 L10,0" fill="none" ${S}/>${mv("mv-ferris", 0, -22, `<circle cx="0" cy="-22" r="14.5" fill="none" ${S}/>
+    <path d="M-12.6,-29.2 L12.6,-14.8 M12.6,-29.2 L-12.6,-14.8 M0,-36.5 V-7.5" stroke="${INK}" stroke-width="1.2"/>${cabs}`)}<circle cx="0" cy="-22" r="3.2" fill="${CREAM}" ${S15}/>`;
 }
 const B_cartBase = (c = CREAM) => `<path d="M9,-14 h6 M7,-6 V0" ${S}/><rect x="-12" y="-18" width="21" height="12" rx="2" fill="${c}" ${S}/><circle cx="-5" cy="-5" r="5" fill="${WOODL}" ${S15}/><circle cx="-5" cy="-5" r="1.3" fill="${INK}"/>`;
 const B_iceCart = () => `<path d="M-9,-38 H7 L-1,-17Z" fill="#e8ad74" ${S}/><path d="M-10,-37 Q-11,-50 -1,-50 Q9,-50 8,-37 Q4,-34 -1,-37 Q-6,-34 -10,-37Z" fill="${MINT}" ${S}/><circle cx="-1" cy="-52" r="2.8" fill="${CORAL}" ${S15}/>${B_cartBase(CREAM)}<path d="M-9,-12 h15" stroke="${CORAL}" stroke-width="2.2" stroke-linecap="round"/>`;
@@ -1579,7 +1582,7 @@ const B_gramophone = () => `<path d="M2,-12 Q0,-24 -14,-34 L8,-41 Q5,-25 8,-12Z"
 const B_gear = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r + .8}" fill="none" stroke="${INK}" stroke-width="4.6" stroke-dasharray="${((r + .8) * Math.PI / 8).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S15}/><circle cx="${x}" cy="${y}" r="${r * .32}" fill="${CREAM}" stroke="${INK}" stroke-width="1.2"/>`;
 const B_gears = () => `<path d="M-2,0 V-14" ${S}/><rect x="-9" y="-3" width="14" height="3" rx="1.5" fill="${STONE}" ${S15}/>${B_gear(-2, -17, 9.5, YEL)}${B_gear(8.5, -33, 6, TEAL)}`;
 const B_pinwheel = () => { let b = ""; for (let i = 0; i < 4; i++) b += `<path transform="rotate(${i * 90})" d="M0,0 L0,-12 Q8,-10 6.5,-3Z" fill="${i % 2 ? YEL : TEAL}" ${S15}/>`;
-  return `<path d="M0,0 V-30" ${S}/><g transform="translate(0 -32)">${b}<circle r="2" fill="${CORAL}" ${S15}/></g>`; };
+  return `<path d="M0,0 V-30" ${S}/><g transform="translate(0 -32)">${mv("mv-spin", 0, 0, b)}<circle r="2" fill="${CORAL}" ${S15}/></g>`; };
 const B_lolly = () => `<path d="M0,0 V-24" ${S}/><circle cx="0" cy="-33" r="10" fill="${CREAM}" ${S}/><path d="M0,-33 q3,-3 0,-5 q-6,-1 -6,5 q1,7 8,6 q6,-2 4,-9" fill="none" stroke="${CORAL}" stroke-width="2.4" stroke-linecap="round"/>`;
 const B_starBalloons = () => `<path d="M-2,0 Q-6,-18 -6,-33 M2,0 Q5,-14 4.5,-23" fill="none" stroke="${INK}" stroke-width="1.2"/>${star(-6, -41, 8, YEL)}${star(4.5, -29.5, 6.5, CREAM)}`;
 const B_bearBalloon = () => `<path d="M-2,0 Q-6,-18 -5,-32 M2,0 Q8,-12 8,-22" fill="none" stroke="${INK}" stroke-width="1.2"/><circle cx="-10.5" cy="-47" r="3" fill="${B_LOG}" ${S15}/><circle cx="0" cy="-47" r="3" fill="${B_LOG}" ${S15}/><circle cx="-5.2" cy="-41" r="7.8" fill="${B_LOG}" ${S15}/>

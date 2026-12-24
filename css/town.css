@@ -235,6 +235,14 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .town-map .mv-wheel { animation: tw-spin 12s linear infinite; }
 .town-map .mv-puff { animation: tw-puff 6s ease-in-out infinite; }
 .town-map .mv-float { animation: tw-float 7s ease-in-out infinite; }
+/* parts the drawings mark themselves (town-art.js mv()): plants sway, lanterns swing, drips fall, the Ferris wheel turns */
+.town-map .mv-sway { animation: tw-sway 5s ease-in-out infinite alternate; }
+.town-map .mv-swing { animation: tw-swing 3.6s ease-in-out infinite alternate; }
+.town-map .mv-drip { animation: tw-drip 2.6s ease-in infinite; }
+.town-map .mv-ferris { animation: tw-spin 20s linear infinite; }
+@keyframes tw-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes tw-swing { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes tw-drip { 0% { transform: translate(0, -2px); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(0, 7px); opacity: 0; } }
 @keyframes tw-spin { to { transform: rotate(360deg); } }
 @keyframes tw-puff {
   0% { transform: translate(0, 0) scale(1); opacity: 1; }
@@ -243,7 +251,9 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   100% { transform: translate(0, 0) scale(1); opacity: 1; }
 }
 @keyframes tw-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(6px, -4px); } }
-.still .town-map .mv-spin, .still .town-map .mv-wheel, .still .town-map .mv-puff, .still .town-map .mv-float, .still .town-map .mv-train { animation-play-state: paused !important; }
+.still .town-map .mv-spin, .still .town-map .mv-wheel, .still .town-map .mv-puff, .still .town-map .mv-float, .still .town-map .mv-train,
+.still .town-map .mv-sway, .still .town-map .mv-swing, .still .town-map .mv-drip, .still .town-map .mv-ferris { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
-  .town-map .mv-spin, .town-map .mv-wheel, .town-map .mv-puff, .town-map .mv-float, .town-map .mv-train { animation: none !important; }
+  .town-map .mv-spin, .town-map .mv-wheel, .town-map .mv-puff, .town-map .mv-float, .town-map .mv-train,
+  .town-map .mv-sway, .town-map .mv-swing, .town-map .mv-drip, .town-map .mv-ferris { animation: none !important; }
 }
