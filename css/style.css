@@ -277,3 +277,6 @@ html body {
   .seg { gap: 2px; }
   .seg button { padding: 5px 5px; font-size: 12.5px; }
 }
+/* small buttons look the same, but an unseen margin makes each one at least 40px to tap */
+.levelbar button, .tools button { position: relative; }
+.levelbar button::after, .tools button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }

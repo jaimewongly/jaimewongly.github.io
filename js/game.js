@@ -166,10 +166,17 @@
     const big = tablet();
     const vw = Math.min(document.documentElement.clientWidth, big ? 880 : 640) - 16 - pad;
     const top = $('wrap').getBoundingClientRect().top + window.scrollY;
-    const room = window.innerHeight - top - (big ? 128 : 104) - pad - EXTRA();   // leave room for the buttons below, and the friends above the squares
+    let room = window.innerHeight - top - (big ? 128 : 104) - pad - EXTRA();   // leave room for the buttons below, and the friends above the squares
+    // the room really left: what sits under the board (buttons, tip, the home bar's gap) and the frame round the squares,
+    // measured, so the first screen doesn't scroll by a few pixels on a phone with a home bar
+    const wrapEl = $('wrap'), appEl = document.querySelector('.app');
+    const curBw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bw')) || (narrow ? 340 : 560);
+    const wr = wrapEl.getBoundingClientRect(), under = appEl ? appEl.getBoundingClientRect().bottom - wr.bottom : 0;
+    if (under > 0 && wr.height > curBw) room = Math.min(room, window.innerHeight - top - under - (wr.height - curBw));
     const n = p ? p.n : 7;
-    // big enough to drag comfortably, but never giant squares on a small board
-    const bw = Math.floor(Math.max(240, Math.min(big ? 820 : 580, n * (big ? 124 : 76), vw, Math.max(room, Math.min(vw, 330)))));
+    // big enough to drag comfortably, but never giant squares on a small board (a board within 12px of that size may shrink to fit)
+    const floor = Math.min(vw, 330), least = room >= floor - 12 ? Math.min(room, floor) : floor;
+    const bw = Math.floor(Math.max(240, Math.min(big ? 820 : 580, n * (big ? 124 : 76), vw, Math.max(room, least))));
     document.documentElement.style.setProperty('--bw', bw + 'px');
     if (p) { board.setPx(bw); drawCrew(); }
   }
