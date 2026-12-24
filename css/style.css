@@ -283,3 +283,10 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
    edge, so each is about 40px to tap */
 .tab { position: relative; }
 .tab::after { content: ""; position: absolute; inset: -3px -1px; }
+
+/* the win card is out of reach until it shows (2026-12-24): a screen reader no longer finds "Snack time!", "Admire it"
+   and "Next puzzle" before a win, and the keyboard cannot tab to them. Hidden only once the card has slid away. */
+.ribbon:not(.show) { visibility: hidden; transition: transform .35s cubic-bezier(.2,1.3,.4,1), opacity .2s, visibility 0s .35s; }
+@media (prefers-reduced-motion: reduce) {
+  .ribbon:not(.show) { transition: opacity .3s, visibility 0s .3s !important; }
+}
