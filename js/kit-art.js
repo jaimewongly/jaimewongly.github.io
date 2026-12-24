@@ -33,18 +33,14 @@ window.KIT_ART = (() => {
   };
 
   // ---- the artists' pieces for each world (img/<world>/, from manifest.json); a drawn stand-in until each loads ----
-  const SETS = {
-    train: { 'floor': ['train/train-floor.svg', 0, 0], 'track': ['train/train-track.svg', 0, 22], 'engine': ['train/train-engine.svg', 40, 20], 'carriage-blue': ['train/train-carriage-blue.svg', 32, 20], 'carriage-yellow': ['train/train-carriage-yellow.svg', 32, 20], 'signal-stop': ['train/train-signal-stop.svg', 15, 56], 'signal-go': ['train/train-signal-go.svg', 15, 56], 'turntable': ['train/train-turntable.svg', 50, 50], 'tunnel': ['train/train-tunnel.svg', 36, 50], 'platform': ['train/train-platform.svg', 66, 20], 'suitcase': ['train/train-suitcase.svg', 20, 16], 'suitcase-squash': ['train/train-suitcase-squash.svg', 23, 16], 'barrel': ['train/train-barrel.svg', 17, 17], 'barrel-squash': ['train/train-barrel-squash.svg', 19.5, 17], 'cad-flag': ['train/baba-flag.svg', 150, 286], 'cad-cheer': ['train/baba-cheer.svg', 150, 286], 'cad-roll': ['train/baba-roll.svg', 150, 286] },
-    choc: { 'floor': ['chocolate/chocolate-floor.svg', 0, 0], 'paper-cup': ['chocolate/chocolate-paper-cup.svg', 30, 30], 'truffle-dark': ['chocolate/chocolate-truffle-dark.svg', 17, 17], 'truffle-dark-squash': ['chocolate/chocolate-truffle-dark-squash.svg', 19.5, 17], 'truffle-milk': ['chocolate/chocolate-truffle-milk.svg', 17, 17], 'truffle-milk-squash': ['chocolate/chocolate-truffle-milk-squash.svg', 19.5, 17], 'truffle-white': ['chocolate/chocolate-truffle-white.svg', 17, 17], 'truffle-white-squash': ['chocolate/chocolate-truffle-white-squash.svg', 19.5, 17], 'caramel': ['chocolate/chocolate-caramel.svg', 48, 32], 'caramel-small': ['chocolate/chocolate-caramel-small.svg', 28, 22], 'ribbon': ['chocolate/chocolate-ribbon.svg', 0, 14], 'bow': ['chocolate/chocolate-bow.svg', 32, 24], 'lid': ['chocolate/chocolate-lid.svg', 110, 80], 'sprinkles': ['chocolate/chocolate-sprinkles.svg', 32, 32], 'cad-flag': ['chocolate/skunky-flag.svg', 150, 286], 'cad-cheer': ['chocolate/skunky-cheer.svg', 150, 286], 'cad-roll': ['chocolate/skunky-roll.svg', 150, 286] },
-    tree: { 'floor': ['treetop/treetop-floor.svg', 0, 0], 'leaf-bridge': ['treetop/treetop-leaf-bridge.svg', 60, 32], 'leaf-bridge-dip': ['treetop/treetop-leaf-bridge-dip.svg', 60, 32], 'knothole': ['treetop/treetop-knothole.svg', 30, 30], 'acorn': ['treetop/treetop-acorn.svg', 18, 22], 'acorn-squash': ['treetop/treetop-acorn-squash.svg', 21, 22], 'acorn-big': ['treetop/treetop-acorn-big.svg', 24, 29], 'acorn-big-squash': ['treetop/treetop-acorn-big-squash.svg', 28, 29], 'caterpillar': ['treetop/treetop-caterpillar.svg', 36, 17], 'caterpillar-bunch': ['treetop/treetop-caterpillar-bunch.svg', 31, 17], 'leaf-cluster': ['treetop/treetop-leaf-cluster.svg', 35, 50], 'blossom': ['treetop/treetop-blossom.svg', 11, 11], 'leaf-fall-a': ['treetop/treetop-leaf-fall-a.svg', 18, 15], 'leaf-fall-b': ['treetop/treetop-leaf-fall-b.svg', 18, 15], 'cad-flag': ['treetop/hazel-flag.svg', 150, 286], 'cad-cheer': ['treetop/hazel-cheer.svg', 150, 286], 'cad-roll': ['treetop/hazel-roll.svg', 150, 286] },
-  };
+  const SETS = window.KIT_PIECES || {};   // js/kit-pieces.js, made from the manifest by tools/pieces.py
   // (the caddie poses are drawn in a 300-unit box whose viewBox starts at -50, so the feet anchor 100,236 becomes 150,286)
   const SP = {}; let onReady = null;
   const ready = Promise.all(Object.entries(SETS).flatMap(([w, set]) => Object.entries(set).map(([k, [src, ax, ay]]) => new Promise((res) => {
     const im = new Image();
     im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
     im.onerror = () => res();
-    im.src = 'img/' + src + '?v=tg4';
+    im.src = 'img/' + src + '?v=tg5';
   })))).then(() => { if (onReady) onReady(); });
   const has = (T, k) => !!(SP[T.id] && SP[T.id][k]);
   function sp(ctx, T, k, x, y, s = 1, rot = 0, sy) {
@@ -290,8 +286,15 @@ window.KIT_ART = (() => {
     if (exit) { circ(ctx, x, y, r * 0.5); ctx.fillStyle = 'rgba(255,244,220,.28)'; ctx.fill(); }
   }
   function block(ctx, b, T, px) {
-    poly(ctx, b); ctx.fillStyle = T.block; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
     const bb = bbox(b);
+    if (T.id === 'choc' && Math.min(bb.x1 - bb.x0, bb.y1 - bb.y0) <= 14) {   // a gold divider with round knobs on the ends
+      const hz = bb.x1 - bb.x0 > bb.y1 - bb.y0, r = Math.min(bb.x1 - bb.x0, bb.y1 - bb.y0) / 2;
+      ctx.beginPath(); ctx.roundRect(bb.x0, bb.y0, bb.x1 - bb.x0, bb.y1 - bb.y0, r); ctx.fillStyle = T.railHi; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+      for (const [x, y] of hz ? [[bb.x0 + r, (bb.y0 + bb.y1) / 2], [bb.x1 - r, (bb.y0 + bb.y1) / 2]] : [[(bb.x0 + bb.x1) / 2, bb.y0 + r], [(bb.x0 + bb.x1) / 2, bb.y1 - r]]) { circ(ctx, x, y, r + 3); ctx.fillStyle = T.rail; ctx.fill(); ctx.stroke(); }
+      return;
+    }
+    if (T.id === 'choc') return;   // the lid is drawn over its block
+    poly(ctx, b); ctx.fillStyle = T.block; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
     if (T.id === 'tea') { ctx.fillStyle = '#e6dccb'; for (let x = bb.x0 + 6; x < bb.x1 - 3; x += 9) for (let y = bb.y0 + 6; y < bb.y1 - 3; y += 9) { circ(ctx, x, y, 1); ctx.fill(); } }
     else if (T.id === 'castle') { ctx.strokeStyle = T.blockTop; ctx.lineWidth = px(1.5); for (let y = bb.y0 + 12; y < bb.y1 - 2; y += 12) { ctx.beginPath(); ctx.moveTo(bb.x0 + 2, y); ctx.lineTo(bb.x1 - 2, y); ctx.stroke(); } }
     else if (T.id === 'choc' && bb.x1 - bb.x0 > 6 && bb.y1 - bb.y0 > 6) { ctx.strokeStyle = T.railHi; ctx.lineWidth = px(2); ctx.beginPath(); ctx.roundRect(bb.x0 + 2.5, bb.y0 + 2.5, bb.x1 - bb.x0 - 5, bb.y1 - bb.y0 - 5, 2); ctx.stroke(); }
@@ -332,7 +335,10 @@ window.KIT_ART = (() => {
     ctx.fillStyle = T.flag; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
     } else {
       const bob = cheer && !reduced ? Math.abs(Math.sin(t * 7)) * 3 : 0;
-      sp(ctx, T, cheer ? 'cad-cheer' : 'cad-flag', h.cup[0] + side * 30, h.cup[1] + 13 - bob - hop, 0.22);
+      // stand on the roomier side of the cup (mirrored if it has to swap sides)
+      const xs = h.course.map((p) => p[0]), room = (sd) => Math.min(...xs.filter(() => true).map(() => 1e9), sd > 0 ? Math.max(...xs) - h.cup[0] : h.cup[0] - Math.min(...xs));
+      const sd = room(side) < 52 ? -side : side;
+      sp(ctx, T, cheer ? 'cad-cheer' : 'cad-flag', h.cup[0] + sd * 30, h.cup[1] + 13 - bob - hop, 0.22 * (sd === side ? 1 : -1), 0, 0.22);
     }
     ctx.globalAlpha = 1;
     // signals: green while the train is in front of them, so you know when to putt

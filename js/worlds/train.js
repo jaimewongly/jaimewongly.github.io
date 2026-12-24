@@ -14,7 +14,7 @@
     period: o.period || 8, hold: o.hold != null ? o.hold : 0.18, phase: o.phase || 0, cars: o.cars != null ? o.cars : 1 });
 
   W.train = {
-    id: 'train', name: 'Train station', tag: 'hop on the little trains', caddie: 'baba', header: 'img/train/train-header.svg',
+    id: 'train', name: 'Train station', tag: 'hop on the little trains', caddie: 'baba', sign: 'train', header: 'img/train/train-header.svg',
     hello: 'All aboard the train station! Baba will hold the flag for you.',
     ace: 'A hole in one! Toot toot!', finish: 'Finish the station', sinkVoice: 'whistle', rail: 'metal',
     cheers: ['Hooray!', 'Right on time!', 'Into the cup!', 'Toot toot! Lovely putt.', 'What a putt!'],

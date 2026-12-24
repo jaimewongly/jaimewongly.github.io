@@ -8,7 +8,7 @@ window.WINS_KIT = (() => {
   const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 0.4 + (0.75 * Math.sin(p * Math.PI * 0.6)) / Math.sin(Math.PI * 0.6));
   const K = () => window.KIT_ART, SND = () => window.SND;
   const signs = {};
-  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg4`; } return signs[name]; };
+  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg5`; } return signs[name]; };
 
   // The shared stage: sizing, the schedule of cues, confetti, tap to skip, the card at the end.
   function stage(o, spec) {
@@ -155,6 +155,11 @@ window.WINS_KIT = (() => {
   // ---------------- the chocolate box: nine truffles, then the bow ----------------
   // The lid lifts away, the nine paper cups wait in rows, a truffle drops into each one with its score,
   // the lid comes back down, the ribbon bow ties itself on top, and sprinkles fall.
+  function lidDraw(ctx, x, y, a, k, w, h) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    if (!(K() && K().sp(ctx, 'choc', 'lid', 0, 0, w / 212, 0, h / 152))) { ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 16); ctx.fillStyle = '#c4574a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke(); }
+    ctx.restore();
+  }
   function choc(o) {
     const LIFT = 0.4, LIFTED = 1.6, DROP0 = 1.9, GAP = 0.34, LIDBACK = DROP0 + 9 * GAP + 0.3, BOW = LIDBACK + 0.9, FAN = BOW + 0.25, END = FAN + 3.0;
     const sprinkles = [];
@@ -168,8 +173,12 @@ window.WINS_KIT = (() => {
       ],
       tick(dt, st, W, H) { for (const s of sprinkles) { s.y += s.vy * dt; s.a += dt * 2; } },
       draw(ctx, W, H, t, st) {
-        const T = st.T, bw = Math.min(W - 30, 400), bh = bw * 0.86, bx = W / 2 - bw / 2, by = H * 0.3;
-        st.sign(W / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(130, W * 0.32));
+        const T = st.T, bw = Math.min(W - 30, 400), bh = bw * 0.86, bx = W / 2 - bw / 2, by = H * 0.36;
+        st.sign(W / 2, H * 0.02 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, W * 0.28));
+        if (t >= LIDBACK) {   // propped open behind the box
+          const q = ease((t - LIDBACK) / 0.6);
+          lidDraw(ctx, W / 2 + (1 - q) * W * 0.62, by - bh * 0.26 - (1 - q) * bh * 0.3, (1 - q) * 0.5, 1, bw * 0.92, bh * 0.6);
+        }
         // the box
         ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 18); ctx.fillStyle = '#dba330'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
         ctx.beginPath(); ctx.roundRect(bx + 12, by + 12, bw - 24, bh - 24, 12); ctx.fillStyle = '#fbeed6'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
@@ -183,22 +192,20 @@ window.WINS_KIT = (() => {
           const fl = ['dark', 'milk', 'white'][i % 3];
           if (!(K() && K().sp(ctx, 'choc', 'truffle-' + fl, 0, 0, (r * 2) / 28))) { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = '#6b3f2a'; ctx.fill(); ctx.stroke(); }
           ctx.restore();
-          ctx.fillStyle = i % 3 === 2 ? OUT : '#fff4dc'; ctx.font = `600 ${Math.round(r * 0.95)}px Fredoka, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          if (p >= 1) ctx.fillText(String(st.scores[i] || ''), cx, cy + 1);
+          if (p >= 1) {   // a little cream badge with the hole's score
+            const bxr = r * 0.5; ctx.beginPath(); ctx.arc(cx + r * 0.72, cy - r * 0.72, bxr, 0, TAU); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke();
+            ctx.fillStyle = OUT; ctx.font = `600 ${Math.round(bxr * 1.3)}px Fredoka, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(st.scores[i] || ''), cx + r * 0.72, cy - r * 0.7);
+          }
         }
-        // the lid: lifts up and away, then comes back down half way (so the truffles still show) with the bow
-        let lx = W / 2, ly = by + bh / 2, la = 0, lk = 1;
-        if (t < LIFT) { /* closed */ }
-        else if (t < LIDBACK) { const q = ease((t - LIFT) / (LIFTED - LIFT)); lx += q * W * 0.62; ly -= q * bh * 0.55; la = q * 0.5; }
-        else { const q = ease((t - LIDBACK) / 0.6); lx = W / 2 + (1 - q) * W * 0.62; ly = by + bh * 0.05 - (1 - q) * bh * 0.5 + q * bh * 0.0 - bh * 0.02; la = (1 - q) * 0.5 - q * 0.06; lk = 0.62; }
-        if (!(t >= LIFT && t < LIDBACK && lx > W + bw / 2)) {
-          ctx.save(); ctx.translate(lx, ly); ctx.rotate(la);
-          if (!(K() && K().sp(ctx, 'choc', 'lid', 0, 0, bw / 212, 0))) { ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 16); ctx.fillStyle = '#c4574a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke(); }
-          ctx.restore();
+        // the lid: lifts up and away while the truffles drop in, then comes back to lean open behind the box, with the bow
+        if (t >= LIFT && t < LIDBACK) {
+          const q = ease((t - LIFT) / (LIFTED - LIFT));
+          lidDraw(ctx, W / 2 + q * W * 0.62, by + bh / 2 - q * bh * 0.55, q * 0.5, 1, bw, bh);
         }
-        // the bow pops on the corner of the lid
         const bp = (t - BOW) / 0.35;
-        if (bp > 0) K() && K().sp(ctx, 'choc', 'bow', lx - bw * 0.36, ly - bh * 0.24, pop(bp) * Math.min(2.2, bw / 150), -0.2);
+        if (bp > 0) K() && K().sp(ctx, 'choc', 'bow', W / 2, by - bh * 0.02, pop(bp) * Math.min(2.2, bw / 150), 0);
+        if (t < LIFT) lidDraw(ctx, W / 2, by + bh / 2, 0, 1, bw, bh);   // closed at the start
         // sprinkles
         for (const s of sprinkles) { if (s.y > H + 10) continue; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.beginPath(); ctx.roundRect(-4, -1.6, 8, 3.2, 1.6); ctx.fillStyle = s.c; ctx.fill(); ctx.restore(); }
       },
