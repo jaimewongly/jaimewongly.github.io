@@ -152,22 +152,34 @@ window.SND = (() => {
     v.noise({ at, filter: "lowpass", f: 700, dur: 0.05, vol: vol * 0.45, attack: 0.001 });
   }
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (the notes start 0.01 s after they're asked for).
+  // Buzzes follow their own switch, not the sound switch, so they come before any sound-off check.
+  const OFFSET = 0.01;
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((OFFSET + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   return {
+    buzz,
     get on() { return on; },
     set(v) { on = !!v; },
     unlock() { ensure(); },
 
     // picking a block up: a light fingertip tap on the tiki drum (softer, shorter and higher than the slide thump)
-    pick() { lab(LAB_LEVEL.drum, (v) => drum(v, 0, 330 * (0.98 + Math.random() * 0.04), 0.05, 0.08)); },
+    pick() { buzz("select"); lab(LAB_LEVEL.drum, (v) => drum(v, 0, 330 * (0.98 + Math.random() * 0.04), 0.05, 0.08)); },
     // a block settling into place: a soft, short tiki-drum thump, the same drum as the win.
     // Longer blocks sound a little lower, the mask a little higher, longer slides a touch lower,
     // with a tiny random wobble so it never gets repetitive.
     knock(cells = 1, len = 2, hero = false) {
       const f = (hero ? 250 : len >= 3 ? 175 : 210) - Math.min(cells, 4) * 6;
+      buzz("select");
       lab(LAB_LEVEL.drum, (v) => drum(v, 0, f * (0.97 + Math.random() * 0.06), 0.12, 0.2));
     },
     // undo, restart: "Puff" from the Sound Lab's house sounds
-    tick() { lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },
+    tick() { buzz("light"); lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },
     // a button with no sound of its own: the house Soft Tick
     tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
     // a hint: "Glock Pair"
@@ -179,11 +191,14 @@ window.SND = (() => {
     },
     // the mask getting away through the gap: a little tiki drum roll that swells
     out() {
+      buzz("medium", 0.05); buzz("light", 0.52);   // the solve (just after the last block's tick), then the roll's last, loudest beat
       lab(LAB_LEVEL.drum, (v) => { for (let i = 0; i < 9; i++) drum(v, i * 0.065, i % 2 ? 300 : 280, 0.05 + i * 0.012, 0.12); });
     },
     // the win: a tiki drum pattern, BOOM boom-boom BOOM, with a bright little bongo on top.
     // Jaime loves this one exactly as it is: keep it unchanged.
     win(t = 0) {
+      // the strong beats: BOOM, boom, BOOM, then the card settles
+      [["heavy", 0], ["light", 0.3], ["medium", 0.6], ["success", 0.95]].forEach(([k, at]) => buzz(k, t + at));
       lab(LAB_LEVEL.drum, (v) => {
         [[0, 150, 0.2], [0.3, 170, 0.13], [0.45, 170, 0.13], [0.6, 140, 0.22]].forEach(([at, f, vol]) => drum(v, at, f, vol, 0.32));
         [[0.15, 360], [0.52, 400], [0.9, 330]].forEach(([at, f]) => drum(v, at, f, 0.07, 0.12));
