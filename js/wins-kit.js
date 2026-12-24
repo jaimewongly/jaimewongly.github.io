@@ -8,7 +8,7 @@ window.WINS_KIT = (() => {
   const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 0.4 + (0.75 * Math.sin(p * Math.PI * 0.6)) / Math.sin(Math.PI * 0.6));
   const K = () => window.KIT_ART, SND = () => window.SND;
   const signs = {};
-  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg9`; } return signs[name]; };
+  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg10`; } return signs[name]; };
 
   // The shared stage: sizing, the schedule of cues, confetti, tap to skip, the card at the end.
   function stage(o, spec) {
@@ -404,5 +404,102 @@ window.WINS_KIT = (() => {
     return stage(o, spec);
   }
 
-  return { stage, train, choc, tree, harbour, castle, tea };
+  // ---------------- the carousel: everyone rides ----------------
+  // The Ferris wheel turns behind; the carousel spins up and nine horses join the ride one by one, each carrying
+  // its score, with a note of the tune for each; then a bunch of balloons floats up into the sky.
+  function fair(o) {
+    const H0 = 1.0, GAP = 0.36, LET = H0 + 9 * GAP + 0.4, FAN = LET + 0.3, END = FAN + 3.4;
+    const spec = {
+      END, FAN,
+      cues: [
+        ...Array.from({ length: 9 }, (_, i) => ['h' + i, H0 + i * GAP, () => { SND().hit('boing', 260); SND().note(i); SND().buzz(i === 8 ? 'medium' : 'light'); }]),
+        ['let', LET, () => { SND().hit('whoosh', 300); SND().buzz('medium'); }],
+      ],
+      draw(ctx, W, H, t, st) {
+        const s = Math.min(W / 360, 1.5), cx = W / 2, cy = H * 0.5;
+        st.sign(W / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, W * 0.28));
+        // the Ferris wheel, turning slowly in the background
+        const fx = W * 0.2, fy = H * 0.3, fs = 1.1 * s, fa = st.reduced ? 0 : t * 0.25;
+        K() && K().sp(ctx, 'fair', 'ferris-stand', fx, fy, fs);
+        K() && K().sp(ctx, 'fair', 'ferris-wheel', fx, fy, fs, fa);
+        // the carousel canopy, spinning up
+        const spin = st.reduced ? 0 : (t < 1 ? t * t * 0.5 : 0.5 + (t - 1) * 0.9), R = Math.min(W * 0.36, 130 * s);
+        ctx.save(); ctx.globalAlpha = 0.95; K() && K().sp(ctx, 'fair', 'canopy', cx, cy, (R * 1.35) / 75, spin); ctx.restore();
+        // horses riding round it, upright, each with its score
+        for (let i = 0; i < 9; i++) {
+          const p = (t - (H0 + i * GAP)) / 0.4; if (p <= 0) continue;
+          const a = spin + (i * TAU) / 9, e = ease(Math.min(1, p)), rr = R * (0.6 + 0.4 * e);
+          const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr * 0.62, bob = st.reduced ? 0 : Math.sin(t * 4 + i) * 3 * s;
+          ctx.save(); ctx.translate(x, y + bob); if (-Math.sin(a) < 0) ctx.scale(-1, 1);
+          K() && K().sp(ctx, 'fair', 'horse-' + (i % 2 ? 'caramel' : 'cream'), 0, 0, 1.15 * s * e); ctx.restore();
+          if (p > 0.8) st.token(x, y + bob - 26 * s, i, 11 * s);
+          // a note drifts up from each new rider
+          if (p < 2) { ctx.save(); ctx.globalAlpha = 1 - p / 2; K() && K().sp(ctx, 'fair', 'music-note', x + 12 * s, y - 30 * s - p * 30 * s, 0.9 * s); ctx.restore(); }
+        }
+        // balloons float away
+        if (t > LET) ['red', 'yellow', 'teal', 'red', 'teal', 'yellow', 'red'].forEach((c, j) => {
+          const u = t - LET - j * 0.12; if (u <= 0) return;
+          const x = W * (0.12 + j * 0.13) + Math.sin(u * 2 + j) * 10 * s, y = H * 0.92 - u * u * 70 * s - u * 60 * s;
+          if (y > -60) K() && K().sp(ctx, 'fair', 'balloon-' + c, x, y, 1.1 * s, Math.sin(u * 1.6 + j) * 0.12);
+        });
+      },
+    };
+    return stage(o, spec);
+  }
+
+  // ---------------- space: blast off ----------------
+  // The rocket lifts off its pad with a soft flame and climbs out of sight; nine stars pop into a constellation, each
+  // with its score, a line joining them; then a shooting star streaks across and the twinkles come out.
+  function space(o) {
+    const LIFT = 0.8, S0 = 2.0, GAP = 0.32, STAR = S0 + 9 * GAP + 0.3, FAN = STAR + 0.6, END = FAN + 3.2;
+    const spec = {
+      END, FAN,
+      cues: [
+        ['lift', LIFT, () => { SND().hit('whoosh', 500); SND().buzz('medium'); }],
+        ...Array.from({ length: 9 }, (_, i) => ['s' + i, S0 + i * GAP, () => { SND().hit('ting', 260); SND().note(i); SND().buzz(i === 8 ? 'medium' : 'light'); }]),
+        ['star', STAR, () => { SND().hit('whoosh', 260); }],
+      ],
+      draw(ctx, W, H, t, st) {
+        const s = Math.min(W / 360, 1.5);
+        st.sign(W / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, W * 0.28));
+        // planets drifting gently in the sky
+        const dr = st.reduced ? 0 : Math.sin(t * 0.6) * 4 * s;
+        K() && K().sp(ctx, 'space', 'planet-ringed', W * 0.16, H * 0.8 + dr, 1.6 * s);
+        K() && K().sp(ctx, 'space', 'planet-teal', W * 0.5, H * 0.66 - dr, 1.2 * s);
+        K() && K().sp(ctx, 'space', 'planet-red', W * 0.86, H * 0.2 + dr, 1.0 * s);
+        // the pad and the rocket lifting off
+        const px0 = W * 0.82, py0 = H * 0.9;
+        K() && K().sp(ctx, 'space', 'rocket-pad', px0, py0, 1.4 * s);
+        const u = Math.max(0, t - LIFT), ry = py0 - 10 * s - u * u * 180 * s;
+        if (ry > -120) {
+          if (u > 0) { const f = 1 - 0.2 * (0.5 + 0.5 * Math.sin(t * 9)); ctx.save(); ctx.translate(px0, ry); ctx.scale(f * s, f * s); K() && K().sp(ctx, 'space', 'rocket-flame', 0, 0, 1); ctx.restore(); }
+          K() && K().sp(ctx, 'space', 'rocket', px0, ry, 1.1 * s);
+        }
+        // the constellation: an arc of nine stars
+        const pts = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (1.08 - i * 0.145); return [W / 2 + Math.cos(a) * W * 0.4, H * 0.5 - Math.sin(a) * H * 0.22 + (i % 2) * 14 * s]; });
+        ctx.save(); ctx.setLineDash([3, 7]); ctx.strokeStyle = 'rgba(255,250,243,.55)'; ctx.lineWidth = 2;
+        for (let i = 1; i < 9; i++) { const p = Math.min(1, (t - (S0 + i * GAP)) / 0.3); if (p <= 0) break; const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + (bx - ax) * p, ay + (by - ay) * p); ctx.stroke(); }
+        ctx.restore();
+        pts.forEach(([x, y], i) => {
+          const p = (t - (S0 + i * GAP)) / 0.3; if (p <= 0) return;
+          const e = ease(Math.min(1, p)) * (p < 1 ? 1 + Math.sin(p * Math.PI) * 0.25 : 1);
+          K() && K().sp(ctx, 'space', 'twinkle', x, y, 2.0 * s * e, st.reduced ? 0 : t * 0.4);
+          if (p > 0.7) st.token(x, y + 26 * s, i, 11 * s);
+        });
+        // a shooting star streaks across, then twinkles appear
+        if (t > STAR) {
+          const q = (t - STAR) / 1.2;
+          if (q < 1) K() && K().sp(ctx, 'space', 'shooting-star', -60 + q * (W + 120), H * 0.16 + q * H * 0.12, 1.3 * s, 0.25);
+          [[0.1, 0.62], [0.9, 0.3], [0.3, 0.72], [0.7, 0.66], [0.52, 0.78], [0.15, 0.24]].forEach(([fx, fy], j) => {
+            const v = (t - STAR - 0.2 - j * 0.15) / 0.4; if (v <= 0) return;
+            K() && K().sp(ctx, 'space', 'twinkle', W * fx, H * fy, (0.8 + 0.2 * Math.sin(t * 2 + j)) * s * Math.min(1, v));
+          });
+        }
+      },
+    };
+    return stage(o, spec);
+  }
+
+  return { stage, train, choc, tree, harbour, castle, tea, fair, space };
 })();

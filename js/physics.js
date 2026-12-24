@@ -126,6 +126,11 @@ window.TG_PHYS = (() => {
       const dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy);
       if (d < w.r && d > 0.5) { const f = (w.g * (1 - d / w.r) + (w.g0 || 0)) * dt / d; b.vx += dx * f; b.vy += dy * f; }
     }
+    // a helter-skelter: the slide winds out from the middle, pushing the ball round and outward
+    for (const w of h.swirls) {
+      const dx = b.x - w.x, dy = b.y - w.y, d = Math.hypot(dx, dy);
+      if (d < w.r && d > 0.5 && (b.vx || b.vy)) { const k = (w.k || 260) * dt / d, o = (w.out || 90) * dt / d; b.vx += -dy * k * (w.dir || 1) + dx * o; b.vy += dx * k * (w.dir || 1) + dy * o; }
+    }
     // platforms carry the ball, rolling or resting (turning discs, boats)
     b.ride = null;
     for (const m of h.movers) {
@@ -246,7 +251,7 @@ window.TG_PHYS = (() => {
   // prepare a hole's derived data once
   function prep(h) {
     h.blocks = h.blocks || []; h.bumpers = h.bumpers || []; h.slopes = h.slopes || []; h.slow = h.slow || []; h.movers = h.movers || [];
-    h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || [];
+    h.swirls = h.swirls || []; h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || [];
     h.edges = edgesOf(h.course);
     (h.open || []).forEach((i) => { if (h.edges[i]) h.edges[i].open = true; });   // course sides with no rail (branches, docks)
     (h.sugar || []).forEach((q) => h.blocks.push([[q.x - q.w / 2, q.y - q.h / 2], [q.x + q.w / 2, q.y - q.h / 2], [q.x + q.w / 2, q.y + q.h / 2], [q.x - q.w / 2, q.y + q.h / 2]]));   // sugar cubes are solid

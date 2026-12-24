@@ -40,7 +40,7 @@ window.KIT_ART = (() => {
     const im = new Image();
     im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
     im.onerror = () => res();
-    im.src = 'img/' + src + '?v=tg9';
+    im.src = 'img/' + src + '?v=tg10';
   })))).then(() => { if (onReady) onReady(); });
   const has = (T, k) => !!(SP[T.id] && SP[T.id][k]);
   function sp(ctx, T, k, x, y, s = 1, rot = 0, sy) {
@@ -249,6 +249,8 @@ window.KIT_ART = (() => {
     if (d.ring) { circ(ctx, d.ring[0], d.ring[1], d.ring[2]); ctx.strokeStyle = T.ring || T.railHi; ctx.lineWidth = 6; ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1; }
     for (const w of h.wells) {
       if (T.id === 'tea' && sp(ctx, T, 'saucer', w.x, w.y, w.r / 46)) { /* the artist's saucer */ }
+      else if (T.id === 'space' && w.crater && sp(ctx, T, w.r < 30 ? 'crater-small' : 'crater', w.x, w.y, w.r / (w.r < 30 ? 30 : 48))) { /* a crater */ }
+      else if (T.id === 'space' && has(T, 'gravity-ring')) { /* the gravity ring turns in the live layer */ }
       else if (T.id === 'tea') {        // a saucer
         circ(ctx, w.x, w.y, w.r); ctx.fillStyle = T.saucer; ctx.fill(); ctx.lineWidth = px(2.2); ctx.strokeStyle = OUT; ctx.stroke();
         circ(ctx, w.x, w.y, w.r * 0.62); ctx.strokeStyle = T.rail; ctx.lineWidth = px(3); ctx.stroke();
@@ -262,6 +264,13 @@ window.KIT_ART = (() => {
         circ(ctx, w.x, w.y, w.r); ctx.fillStyle = T.floor2; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = T.plank; ctx.stroke();
         circ(ctx, w.x, w.y, w.r * 0.55); ctx.fillStyle = T.plank; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
       }
+    }
+    for (const w of h.swirls || []) if (!sp(ctx, T, 'helter-skelter', w.x, w.y, w.r / 55, w.dir < 0 ? Math.PI : 0)) {
+      circ(ctx, w.x, w.y, w.r); ctx.fillStyle = T.slope || T.floor2; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+    }
+    if (T.id === 'space' && has(T, 'rocket-pad')) sp(ctx, T, 'rocket-pad', h.cup[0], h.cup[1], (P().PH.CUP + 12) / 30);
+    for (const bt of (h.decor && h.decor.bunting) || []) {   // bunting strung along the top
+      ctx.save(); ctx.translate(bt[0], bt[1]); for (let x = 0; x < bt[2] - 1; x += 96) sp(ctx, T, 'bunting', x, 0, Math.min(1, (bt[2] - x) / 96)); ctx.restore();
     }
     for (const tl of h.tiles) {    // stained-glass tiles
       if (tl.cell) continue;   // a cell of a glass floor: drawn with the floor
@@ -356,6 +365,7 @@ window.KIT_ART = (() => {
   }
 
   // ---------------- the live layer ----------------
+  let cadSd = 1;   // which side of the cup the caddie stands (the rocket waits on the other)
   function drawLive(ctx, S, px, reduced, T) {
     const h = S.h, t = S.t; S0 = S; S0T = T;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -411,7 +421,7 @@ window.KIT_ART = (() => {
       const bob = cheer && !reduced ? Math.abs(Math.sin(t * 7)) * 3 : 0;
       // stand on the roomier side of the cup (mirrored if it has to swap sides)
       const xs = h.course.map((p) => p[0]), room = (sd) => Math.min(...xs.filter(() => true).map(() => 1e9), sd > 0 ? Math.max(...xs) - h.cup[0] : h.cup[0] - Math.min(...xs));
-      const sd = room(side) < 52 ? -side : side;
+      const sd = room(side) < 52 ? -side : side; cadSd = sd;
       sp(ctx, T, cheer ? 'cad-cheer' : 'cad-flag', h.cup[0] + sd * 30, h.cup[1] + 13 - bob - hop, 0.22 * (sd === side ? 1 : -1), 0, 0.22);
     }
     ctx.globalAlpha = 1;
@@ -420,9 +430,18 @@ window.KIT_ART = (() => {
       const m = h.movers[sg.m], p = m && P().platAt(m, t), go = p && Math.abs(p.x - sg.at) < m.w / 2 - 14;
       if (!sp(ctx, T, go ? 'signal-go' : 'signal-stop', sg.x, sg.y, 0.8)) { circ(ctx, sg.x, sg.y - 30, 6); ctx.fillStyle = go ? '#9bd583' : '#e8694f'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }
     }
+    if (T.id === 'space') for (const w of h.wells) if (!w.crater && w.g > 0) {   // gravity rings turn slowly round each planet
+      ctx.save(); ctx.globalAlpha = 0.8; sp(ctx, T, 'gravity-ring', w.x, w.y, w.r / 78, reduced ? 0 : t * 0.12); ctx.restore();
+    }
     for (const c of h.bumpers) bumper(ctx, c, t, T, px, reduced);
     for (const m of h.movers) if (m.type !== 'platform') mover(ctx, m, t, T, px, reduced);
     if (h.decor && h.decor.beam) beam(ctx, h.decor.beam, t, reduced);
+    if (T.id === 'space' && has(T, 'rocket')) {   // the rocket on its pad; it lifts off when the ball drops in
+      const up = (S.phase === 'sinking' || S.phase === 'card') ? Math.max(0, (S.sinkT || 0) - 0.25) : 0, lift = up * up * 260;
+      const rx = h.cup[0] - cadSd * 34, ry = h.cup[1] + 14 - lift;
+      if (up > 0) { const f = 1 - 0.2 * (0.5 + 0.5 * Math.sin(t * 9)); ctx.save(); ctx.translate(rx, ry); ctx.scale(f * 0.5, f * 0.5); sp(ctx, T, 'rocket-flame', 0, 0, 1); ctx.restore(); }
+      if (ry > -80) sp(ctx, T, 'rocket', rx, ry, 0.5);
+    }
     const tp = h.decor && (h.decor.props || []).find((p) => p.k === 'teapot');
     if (tp && (S.phase === 'sinking' || S.phase === 'card') && has(T, 'steam')) {   // the teapot steams when the ball drops in
       const k = Math.min(1, (S.sinkT || 0) / 1.2);
@@ -430,12 +449,18 @@ window.KIT_ART = (() => {
     }
   }
 
-  const BSPR = { suitcase: 'suitcase', barrel: 'barrel', acorn: 'acorn', acornBig: 'acorn-big', lifering: 'lifering', bollard: 'bollard', crate: 'crate', turret: 'turret', helmet: 'helmet', teacup: 'teacup', cakeStand: 'cake-stand' };
+  const BSPR = { ringPost: 'ring-post', drum: 'drum', suitcase: 'suitcase', barrel: 'barrel', acorn: 'acorn', acornBig: 'acorn-big', lifering: 'lifering', bollard: 'bollard', crate: 'crate', turret: 'turret', helmet: 'helmet', teacup: 'teacup', cakeStand: 'cake-stand' };
   function bumper(ctx, c, t, T, px, reduced) {
+    if (c.hidden) return;   // drawn by its mover (the carousel hub)
     const hit = c.hit || 0, r = c.r;
+    if (c.kind === 'planet' && has(T, 'planet-' + (c.color || 'teal'))) {
+      const k = 'planet-' + (c.color || 'teal'), base = SP[T.id][k];
+      sp(ctx, T, hit > 0.25 && has(T, k + '-squash') ? k + '-squash' : k, c.x, c.y, (c.r * 2) / (c.color === 'ringed' ? 60 : base.h - 4));
+      return;
+    }
     const key = c.kind === 'truffle' ? 'truffle-' + (c.flavor || 'dark') : c.kind === 'buoy' && T.id === 'harbour' ? 'buoy-' + (c.color || 'red') : c.kind === 'shield' && T.id === 'castle' ? 'shield-' + (c.color || 'blue') : c.kind === 'macaron' && T.id === 'tea' ? 'macaron-' + (c.flavor || 'mint') : BSPR[c.kind];
     if (key && has(T, key)) {   // the artist's piece, with its squash frame on a hit
-      const base = SP[T.id][key], sz = c.kind === 'suitcase' ? (r * 2.6) / base.w : c.kind === 'lifering' ? r / 18 : c.kind === 'bollard' ? r / 12 : c.kind === 'crate' ? r / 15 : c.kind === 'turret' ? r / 20 : c.kind === 'helmet' ? r / 13 : c.kind === 'shield' ? r / 15 : c.kind === 'teacup' ? r / 15 : c.kind === 'cakeStand' ? r / 28 : c.kind === 'acorn' ? r / 13 : c.kind === 'acornBig' ? r / 17 : (r * 2) / 28;
+      const base = SP[T.id][key], sz = c.kind === 'suitcase' ? (r * 2.6) / base.w : c.kind === 'lifering' ? r / 18 : c.kind === 'bollard' ? r / 12 : c.kind === 'crate' ? r / 15 : c.kind === 'turret' ? r / 20 : c.kind === 'helmet' ? r / 13 : c.kind === 'shield' ? r / 15 : c.kind === 'teacup' ? r / 15 : c.kind === 'ringPost' || c.kind === 'drum' ? r / 14 : c.kind === 'cakeStand' ? r / 28 : c.kind === 'acorn' ? r / 13 : c.kind === 'acornBig' ? r / 17 : (r * 2) / 28;
       sp(ctx, T, hit > 0.25 && has(T, key + '-squash') ? key + '-squash' : key, c.x, c.y, sz, c.rot || 0);
       return;
     }
@@ -526,6 +551,17 @@ window.KIT_ART = (() => {
       ctx.restore();
     } else if (m.type === 'orbit') {
       if (m.path !== false) { circ(ctx, m.x, m.y, m.R); ctx.setLineDash([2, 9]); ctx.strokeStyle = T.id === 'space' ? 'rgba(205,214,255,.45)' : 'rgba(122,78,50,.3)'; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); }
+      if (m.kind === 'horse' && has(T, 'horse-cream')) {   // carousel horses stay upright, facing the way they go
+        PHY.orbitAt(m, t).forEach((o, i) => {
+          const k = 'horse-' + (i % 2 ? 'caramel' : 'cream') + (m.hitT != null && t - m.hitT < 0.25 ? '-squash' : ''), bob = reduced ? 0 : Math.sin(t * 3 + i * 2) * 2;
+          ctx.save(); ctx.translate(o.x, o.y + bob); if (o.vx < 0) ctx.scale(-1, 1); sp(ctx, T, k, 0, 0, m.r / 13); ctx.restore();
+        });
+        return;
+      }
+      if (m.kind === 'moonlet' && has(T, 'moonlet')) {
+        for (const o of PHY.orbitAt(m, t)) sp(ctx, T, m.hitT != null && t - m.hitT < 0.25 ? 'moonlet-squash' : 'moonlet', o.x, o.y, m.r / 12);
+        return;
+      }
       for (const o of PHY.orbitAt(m, t)) {
         ctx.save(); ctx.translate(o.x, o.y);
         if (m.kind === 'horse') horse(ctx, m.r, o.a + (Math.PI / 2) * (Math.sign(m.speed) || 1), px);
@@ -551,6 +587,7 @@ window.KIT_ART = (() => {
     }
   }
   function platform(ctx, m, p, T, px) {
+    if (m.r && T.id === 'fair' && has(T, 'platform')) { sp(ctx, T, 'platform', p.x, p.y, m.r / 94, p.a); return; }
     if (m.r && has(T, 'turntable')) { sp(ctx, T, 'turntable', p.x, p.y, m.r / 46, p.a); return; }
     if (m.r && has(T, 'lazy-susan')) { sp(ctx, T, 'lazy-susan', p.x, p.y, m.r / 56, p.a); return; }
     if (m.kind === 'train') { trainRaft(ctx, m, p, T, px); return; }
