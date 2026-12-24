@@ -250,7 +250,7 @@
 
   // ---------------- a game ----------------
   // G: { pal, mine, theirs, my (my looks in their water), their (their looks in mine), phase, turn, n (turns) }
-  let G = null, busy = false, ending = null, aim = -1;
+  let G = null, busy = false, ending = null, aim = -1, turnN = 0;
   function newGame(pal) {
     const mine = R.randomFleet(), theirs = R.randomFleet();
     // a play style for this game: chosen quietly, never the same as the last game's
@@ -270,6 +270,8 @@
   }
   function enter() {
     busy = false; ending = null; aim = -1; closeEnd(); $("cardBtn").hidden = true;
+    // nothing left over from the game before: a hint's target, a lit-up harbour or a thinking friend (left mid-turn), a toy in the air
+    clearAim(); turnN++; drag = null; $("mine").classList.remove("their-go"); $("who").classList.remove("thinking");
     show("game"); $("who").innerHTML = headSvg(G.pal);
     render();
     fit();
@@ -372,20 +374,22 @@
     if (!G || G.phase !== "hide" || e.button > 0) return;
     const el = e.target.closest(".toy"); if (!el) return;
     const t = G.mine.find((x) => x.id === el.dataset.id); if (!t) return;
+    // a toy still in the air (a second finger, or a lift the phone never reported) goes back home first, so none is left hanging
+    if (drag) { const d = drag; drag = null; showDrop(null); d.el.classList.remove("lifted"); d.el.style.transform = ""; }
     const rc = $("big").querySelector(".water").getBoundingClientRect(), s = rc.width / N;
     const gr = Math.floor((e.clientY - rc.top) / s), gc = Math.floor((e.clientX - rc.left) / s);
     drag = { t, el, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, offR: Math.max(0, Math.min(t.v ? t.len - 1 : 0, gr - t.r)), offC: Math.max(0, Math.min(t.v ? 0 : t.len - 1, gc - t.c)), to: null };
     el.setPointerCapture && el.setPointerCapture(e.pointerId);
   });
   $("big").addEventListener("pointermove", (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag || e.pointerId !== drag.id || !G || G.phase !== "hide") return;
     if (!drag.moved) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return; drag.moved = true; drag.el.classList.add("lifted"); SND.pick(); SND.buzz("select"); }
     const s = cellSize($("big"));
     drag.el.style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px)${drag.t.v ? " rotate(90deg)" : ""}`;
     const sq = squareAt($("big"), e.clientX, e.clientY, drag.offR, drag.offC);
     const cand = { ...drag.t, r: sq.r, c: sq.c };
     const ok = R.fits(cand, G.mine);
-    drag.to = ok ? cand : null;
+    drag.to = ok ? cand : null; drag.out = !R.inside(cand);
     showDrop(ok ? cand : null);
     void s;
   });
@@ -395,10 +399,12 @@
   }
   function endDrag(e, cancel) {
     if (!drag || (e && e.pointerId !== drag.id)) return;
-    const d = drag; drag = null; showDrop(null);
+    const d = drag; drag = null;
+    if (!G || G.phase !== "hide") return;   // Ready! was pressed with a toy still in the air: it stays where it was
+    showDrop(null);
     if (!d.moved) { if (!cancel) turnToy(d.t); return; }
     d.el.classList.remove("lifted"); d.el.style.transform = "";
-    if (cancel || !d.to) { nudge(d.el); SND.boop(); hintLine("That spot is taken by another toy. Try another one."); render(); return; }
+    if (cancel || !d.to) { nudge(d.el); SND.boop(); hintLine(d.out ? "Toys stay inside the harbour. Try another spot." : "That spot is taken by another toy. Try another one."); render(); return; }
     Object.assign(d.t, { r: d.to.r, c: d.to.c }); SND.place(); SND.buzz("select"); save(); render();
     hintLine("Lovely. Drag or tap more, or press Ready! when your harbour looks good.");
   }
@@ -485,21 +491,22 @@
   }
   async function theirTurn() {
     busy = true; rush = false; stage = "aim"; queued = -1; render();
-    const game = G, name = nameOf(G.pal), mine = $("mine");
+    const game = G, name = nameOf(G.pal), mine = $("mine"), myN = ++turnN;
     $("turn").textContent = `${name}'s turn`;
     // 1. a visible hand-over: your harbour lights up, and the friend thinks
     mine.classList.add("their-go"); $("who").classList.add("thinking");
     say(pick(L("think"))); SND.think();
     const i = BOTS.pick(L("bot"), G.their);
     await pause(300);
-    if (G !== game || G.phase !== "play") return;
+    if (G !== game || G.phase !== "play" || myN !== turnN) return;
     // 2. their aim: a little target on the square they chose
     const aimEl = document.createElement("div");
     aimEl.className = "mk mk-their-aim"; aimEl.style.setProperty("--r", Math.floor(i / N)); aimEl.style.setProperty("--c", i % N);
     mine.appendChild(aimEl);
     await pause(350);
-    aimEl.remove(); $("who").classList.remove("thinking");
-    if (G !== game || G.phase !== "play") return;
+    aimEl.remove();
+    if (G !== game || G.phase !== "play" || myN !== turnN) return;
+    $("who").classList.remove("thinking");
     // 3. the splash (or the plop on a toy), and a short line
     const found = !!R.toyAt(G.mine, i);
     G.their[i] = found; G.last = i;
@@ -511,6 +518,7 @@
     if (R.allFound(G.their)) { mine.classList.remove("their-go"); G.phase = "over"; G.winner = "them"; save(); end(); return; }
     save(); stage = "back";
     await pause(350);
+    if (myN !== turnN) return;
     stage = "";
     if (G !== game) return;
     // 4. back to you: the result stays marked on your harbour
@@ -617,7 +625,7 @@
     $("endArt").innerHTML = won ? ART.duck() : headSvg(G.pal);
     $("endTitle").textContent = won ? "You found them all!" : `${P.name} found them all!`;
     const looks = Object.keys(G.my).length;
-    $("endSub").textContent = (won ? `All ${R.TOTAL} toy squares in ${looks} looks. ` : `You found ${R.foundCount(G.my)} of ${R.TOTAL}. So close! `) + `You and ${P.name}: ${r.w} won · ${r.l} lost.`;
+    $("endSub").textContent = (won ? `All ${R.TOTAL} toy squares in ${looks} looks. ` : `You found ${R.foundCount(G.my)} of ${R.TOTAL}. ${R.foundCount(G.my) >= R.TOTAL - 4 ? "So close! " : ""}`) + `You and ${P.name}: ${r.w} won · ${r.l} lost.`;
     $("endCard").hidden = false; $("cardBtn").hidden = true; busy = false;
     if (won && fresh) SND.buzz("success");
     hintLine(won ? "Every one of their toys is up out of the water." : `Here's where ${P.name}'s toys were hiding.`);
