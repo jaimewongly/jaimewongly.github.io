@@ -234,3 +234,9 @@ html body {
     repeating-linear-gradient(90deg, rgba(255, 214, 107, .22) 0 22px, transparent 22px 44px),
     #fffbec;
 }
+
+/* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
+   edge, so each is about 40px to tap */
+.seg button, .levelbar button, .tools button { position: relative; }
+.seg button::after { content: ""; position: absolute; inset: -7px -1px; }
+.levelbar button::after, .tools button::after { content: ""; position: absolute; inset: -3px; }
