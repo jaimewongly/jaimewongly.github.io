@@ -465,6 +465,7 @@
   }
   const winOverBoard = () => cardOverBoard($("winOverlay").querySelector(".card"), $("board"));
   addEventListener("resize", winOverBoard);
+  addEventListener("resize", () => { if (cur && !$("play").classList.contains("hidden")) renderHelper(); });   // the helper folds its sets to fit the screen
 
   function checkWin() {
     if (vals.some((v, i) => v !== cur.solution[i])) return;
@@ -817,15 +818,27 @@
     const sorted = live.concat(all.filter((c) => !ok(c)));
     // in a set that still fits, the numbers already in the cage are marked as placed (as in Dim Sum Sums)
     const digitsHtml = (cb) => cb.map((d) => ok(cb) && placed.includes(d) ? `<i class="got" title="already placed">${d}</i>` : d).join(cg.cells.length > 4 ? "" : "+");
-    let html = sorted.slice(0, max).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}">${digitsHtml(cb)}</span>`).join("");
-    if (sorted.length > max) html += `<span class="combo more">+${sorted.length - max} more</span>`;
+    let tail = "";
     if (live.length > 1) {
       const must = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => live.every((cb) => cb.includes(d)) && !placed.includes(d));
-      if (must.length) html += `<div class="must">Every way left uses: <b>${must.join(", ")}</b></div>`;
+      if (must.length) tail = `<div class="must">Every way left uses: <b>${must.join(", ")}</b></div>`;
     }
     // nothing fits: a number somewhere nearby must be off. Said softly, with no buzz.
-    if (!live.length) html += `<div class="must">Hmm, nothing fits here yet. A number nearby may need another look.</div>`;
-    box.innerHTML = html;
+    if (!live.length) tail = `<div class="must">Hmm, nothing fits here yet. A number nearby may need another look.</div>`;
+    const draw = (n) => {
+      let html = sorted.slice(0, n).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}">${digitsHtml(cb)}</span>`).join("");
+      if (sorted.length > n && (n || live.length)) html += `<span class="combo more">+${sorted.length - n} more</span>`;
+      box.innerHTML = html + tail;
+    };
+    let n = Math.min(max, sorted.length);
+    draw(n);
+    // on a phone the number pad must stay on screen: fold sets into "+N more", the struck-through ones first
+    // (they come last), until the bubble is short enough. Bigger screens have the room and never fold.
+    if (innerWidth <= 480) {
+      const pad = $("pad"), off = () => pad.getBoundingClientRect().bottom + scrollY > innerHeight + 0.5;
+      // at least one set that fits always shows; when nothing fits, the bear's words alone will do
+      while (n > (live.length ? 1 : 0) && pad.offsetHeight && off()) draw(--n);
+    }
   }
 
   // ---------- drawing ----------

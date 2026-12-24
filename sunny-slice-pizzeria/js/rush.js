@@ -9,9 +9,9 @@ const STAGE_W = 1280, STAGE_H = 720;
 // size, so things to tap are made as big as the room allows).
 // The kitchen is laid out wider than the other screens (1388 x 720): a phone held sideways has room
 // to spare at the sides, and the things to tap need it.
-// It's drawn from the mat's left edge (x 4) to the dough boards' right edge (x 1398); the camera fits
+// It's drawn from the mat's left edge (x 4) to the dough boards' right edge (x 1404); the camera fits
 // that span with a margin either side, and pins the top bar to the top of the screen.
-const ROOM_W = 1424, ROOM_MID = 701;
+const ROOM_W = 1424, ROOM_MID = 704;
 const WALL_Y = 258;                                                    // where the wall meets the floor
 // where each customer in the line stands (their feet): a little to the left, then a little to the right
 // (the friends are Lion's size, so the four places use the whole height of the mat, a step apart)
@@ -22,7 +22,11 @@ const COUNTER_X = 356, SIDE_X = 1132;                                  // the co
 const LANE_Y = 420;                                                    // the lane the chef walks along
 const OVENS = [540, 776, 1012].map(x => ({ x, y: 181, w: 232, h: 150 }));
 // dough stations, one under the other down the side counter
-const MAKERS = [344, 468, 592].map(y => ({ x: 1266, y, w: 264, h: 108 }));
+// (each board is as wide as the counter allows and its three balls of dough sit BALL_GAP apart, so each
+// one is a full-size thing to tap on a phone: 100 stage units is about 50 px)
+const MAKERS = [344, 468, 592].map(y => ({ x: 1268, y, w: 272, h: 108 }));
+const BALL_GAP = 100, MAKER_ROW = 124;                                 // ...and the boards are MAKER_ROW apart: a board's taps reach halfway to the next
+const HELD_SEEN = 38, HELD_HIT = 52;                                   // a pizza in Lion's paws: how big it's drawn (its radius), and how far out a tap on it counts
 const TABLES = [360, 612, 864].map(x => ({ x, y: 426, w: 250, h: 264 }));
 const TRASH = { x: 1082, y: 330, w: 64, h: 92 };
 
@@ -282,13 +286,14 @@ class RushScene extends Phaser.Scene {
         }
         return;
       }
-      this.add.image(m.x, m.y, 'maker').setOrigin(0.5, 52 / 114).setDisplaySize(264, 114).setDepth(1);
+      this.add.image(m.x, m.y, 'maker-wide').setOrigin(0.5, 52 / 114).setDisplaySize(m.w, 114).setDepth(1);
     });
     this.makers.forEach(m => {
-      m.cells = [1, 2, 4].map((size, k) => ({ size, x: m.x - 88 + k * 88, y: m.y }));
+      m.cells = [1, 2, 4].map((size, k) => ({ size, x: m.x + (k - 1) * BALL_GAP, y: m.y }));
       m.cells.forEach((c) => {
         const s = PIZZA_ART.BALLS[c.size];
         c.ball = this.add.image(c.x, c.y - 12, 'ball-' + c.size).setDisplaySize(Math.round(64 * s), Math.round(54 * s)).setDepth(1.2);
+        c.sx = c.ball.scaleX; c.sy = c.ball.scaleY;
         // a little picture of what it makes, under each ball (the same drawings as the menu board)
         const ps = c.size === 1 ? 46 : c.size === 2 ? 34 : 29;
         c.pip = this.add.image(c.x + (c.size === 1 ? 5 : 0), c.y + 32 + (c.size === 2 ? -5 : c.size === 1 ? -5 : 0), 'pizza-' + c.size + '-baked').setDisplaySize(ps, ps).setDepth(1.2);
@@ -493,7 +498,9 @@ class RushScene extends Phaser.Scene {
     v.baked.setAlpha(L.burnt ? 1 : L.golden);
     const tint = L.burnt ? 0x6b4a3a : L.smoke > 0 ? lerpColor(0xffffff, 0xb59a88, L.smoke) : 0xffffff;
     [v.raw, v.baked, ...v.tops].forEach(im => im.setTint(tint));
-    v.c.setPosition(x, y).setScale(r / 72).setDepth(depth).setVisible(true);
+    // a pizza that was just tapped, picked up or put down gives a little hop, so you see which one it was
+    const age = p.popT == null ? 9 : this.clock - p.popT, pop = !CALM && age >= 0 && age < 0.26 ? Math.sin(Math.PI * age / 0.26) : 0;
+    v.c.setPosition(x, y - 8 * pop).setScale(r / 72 * (1 + 0.18 * pop)).setDepth(depth).setVisible(true);
     v.stamp = this.frameNo;
     return v;
   }
@@ -661,9 +668,28 @@ class RushScene extends Phaser.Scene {
     }
     const job = this.jobAt(x, y);
     if (!job) return;
+    // (a soft "nope": the pizza in his paws has nowhere to go back to)
+    if (job.type === 'nope') { Sfx.nope(); Sfx.buzz('light'); this.chefSays(job.say); return; }
     if (list.length >= 9) { Sfx.nope(); this.chefSays('Slow down, I\'ve only got two paws!'); return; }
     this.queue.push(job);
     Sfx.click(); Sfx.buzz('select');   // a job asked for: the tap is felt, and each job buzzes once more when Lion does it
+    this.cue(job);
+  }
+
+  // The thing that was tapped answers at once, so a tap that landed on the wrong one is seen straight away:
+  // a ball of dough squashes and hops, and a pizza (on a board, a table or in Lion's paws) gives a little hop.
+  cue(job) {
+    if (job.type === 'dough') {
+      const c = job.m.cells.find(q => q.size === job.size), b = c.ball;
+      if (CALM) { b.setTint(0xffdf9a); this.time.delayedCall(280, () => { if (b.scene) b.clearTint(); }); return; }
+      if (c.tw) c.tw.stop();
+      b.setPosition(c.x, c.y - 12).setScale(c.sx * 1.2, c.sy * 0.8);
+      c.tw = this.tweens.add({ targets: b, y: c.y - 26, scaleX: c.sx * 0.96, scaleY: c.sy * 1.12, duration: 110, ease: 'Sine.Out',
+        onComplete: () => { c.tw = this.tweens.add({ targets: b, y: c.y - 12, scaleX: c.sx, scaleY: c.sy, duration: 150, ease: 'Bounce.Out' }); } });
+      return;
+    }
+    const p = job.type === 'pickDough' ? job.m.ready : job.type === 'table' ? job.t.pizza : job.type === 'putBack' ? job.p : null;
+    if (p) p.popT = this.clock;
   }
 
   jobAt(x, y) {
@@ -674,34 +700,81 @@ class RushScene extends Phaser.Scene {
       const S = SPOTS[c.spot];
       if (x > -60 && x < BUBBLE.x + BUBBLE.w + 4 && y > S.y - 104 && y <= S.y) return this.job('serve', { c }, BUBBLE.x + BUBBLE.w - 8, S.y - 93);
     }
+    // Everything else. Things to tap have no gaps between them and may overlap a little, so a tap goes to
+    // the NEAREST one it reaches (measured to the edge of what's drawn), not to the first one found.
+    const found = [];
+    const add = (r, prio, make) => found.push({ d: Math.hypot(Math.max(0, Math.abs(x - r.x) - r.w / 2), Math.max(0, Math.abs(y - r.y) - r.h / 2)), prio, c: Math.hypot(x - r.x, y - r.y), make });
+    // a pizza in Lion's paws: tapping it puts it back where it came from
+    for (const p of this.hands) {
+      if (!p.held || Math.hypot(x - p.held.x, y - p.held.y) > HELD_HIT) continue;
+      found.push({ d: Math.max(0, Math.hypot(x - p.held.x, y - p.held.y) - HELD_SEEN), prio: 1, c: Math.hypot(x - p.held.x, y - p.held.y), make: () => this.backJob(p) });
+    }
     // ovens: a pizza inside, or the oven itself (which takes out whichever is most done)
     for (const o of this.ovens) {
-      for (const p of o.pizzas) if (p.hit && inR(p.hit, 0)) return this.job('takeOut', { o, p }, p.hit.x - p.hit.w / 2 + 17, o.y - 4);
-      if (inR(o, 8)) return this.job('oven', { o }, o.x - 46, o.y - 90);
+      if (!inR(o, 8)) continue;
+      const p = o.pizzas.find(q => q.hit && inR(q.hit, 0));
+      add(o, 2, () => p ? this.job('takeOut', { o, p }, p.hit.x - p.hit.w / 2 + 17, o.y - 4) : this.job('oven', { o }, o.x - 46, o.y - 90));
     }
-    if (inR(TRASH, 14)) return this.job('trash', {}, TRASH.x, TRASH.y - 26);
-    // Dough stations: the whole board is three buttons. A tap starts the size of dough under it; once
-    // dough is on the way there (or asked for), the next tap anywhere on that board picks it up.
-    for (const m of this.makers) {
-      if (!inR(m, 3)) continue;
-      const list = this.jobList();
-      const pending = (m.ready || m.making ? 1 : 0) + list.filter(a => a.m === m && a.type === 'dough').length - list.filter(a => a.m === m && a.type === 'pickDough').length;
-      const cell = m.cells[Phaser.Math.Clamp(Math.floor((x - (m.x - 132)) / 88), 0, 2)];
-      if (pending > 0) return this.job('pickDough', { m }, m.x - 114, m.y - 34);
-      return this.job('dough', { m, size: cell.size }, cell.x + 27, m.y - 34);
-    }
+    if (inR(TRASH, 14)) add(TRASH, 2, () => this.job('trash', {}, TRASH.x, TRASH.y - 26));
+    // Dough stations: the whole board is three buttons, and its taps reach out past its edges: a little way
+    // into the floor on the left, to the edge of the screen on the right, and halfway to the next board above
+    // and below. A tap starts the size of dough nearest to it; once dough is on the way there (or asked for),
+    // the next tap anywhere on that board picks it up.
+    this.makers.forEach((m, i) => {
+      const L = m.x - m.w / 2, R = m.x + m.w / 2, last = i === this.makers.length - 1;
+      if (x < L - 22 || y < m.y - MAKER_ROW / 2 - (i ? 0 : 8) || y >= m.y + MAKER_ROW / 2 + (last ? 10 : 0)) return;
+      const cell = m.cells.reduce((a, c) => Math.abs(x - c.x) < Math.abs(x - a.x) ? c : a), k = m.cells.indexOf(cell);
+      const x0 = k === 0 ? L : cell.x - BALL_GAP / 2, x1 = k === 2 ? R : cell.x + BALL_GAP / 2;
+      add({ x: (x0 + x1) / 2, y: m.y, w: x1 - x0, h: m.h }, 0, () => {
+        const list = this.jobList();
+        const pending = (m.ready || m.making ? 1 : 0) + list.filter(a => a.m === m && (a.type === 'dough' || a.type === 'putBack')).length - list.filter(a => a.m === m && a.type === 'pickDough').length;
+        if (pending > 0) return this.job('pickDough', { m }, m.x - 114, m.y - 34);
+        return this.job('dough', { m, size: cell.size }, cell.x + (k === 2 ? 20 : 27), m.y - 34);
+      });
+    });
     // tables: a topping tub (its whole cell), or the pizza board at the top
     for (const t of this.tables) {
-      if (x < t.x || x > t.x + t.w || y < t.y - 10 || y > t.y + t.h + 19) continue;
+      if (x < t.x - 8 || x > t.x + t.w + 8 || y < t.y - 10 || y > t.y + t.h + 19) continue;
       if (y >= t.y + 96) {
         // the nearest tub in the row and column tapped, so the gaps and the table's edges count too
         let best = null;
         for (const b of t.bins) if (!best || Math.abs(x - b.x) / b.w + Math.abs(y - b.y) / b.h < Math.abs(x - best.x) / best.w + Math.abs(y - best.y) / best.h) best = b;
-        if (best) return this.job('topping', { t, id: best.id }, best.x - best.w / 2 + 20, best.y - best.h / 2 + 18);
+        if (best) { add(best, 2, () => this.job('topping', { t, id: best.id }, best.x - best.w / 2 + 20, best.y - best.h / 2 + 18)); continue; }
       }
-      return this.job('table', { t }, t.x + 44, t.y + 22);
+      add({ x: t.x + t.w / 2, y: t.y + 43, w: t.w, h: 106 }, 2, () => this.job('table', { t }, t.x + 44, t.y + 22));
     }
-    return null;
+    if (!found.length) return null;
+    found.sort((a, b) => a.d - b.d || a.prio - b.prio || a.c - b.c);
+    return found[0].make();
+  }
+
+  // Where a pizza in Lion's paws goes back to: the place it was picked up from if that's free, or any other free
+  // place of the same kind. Plain dough goes back on a dough board (or a table, if that's where it was);
+  // dough with toppings goes back on a table. A baked pizza has nowhere to go back to.
+  backSpot(p) {
+    if (p.cooked > 0) return null;
+    const boards = this.makers.filter(m => !m.making && !m.ready), tables = this.tables.filter(t => !t.pizza);
+    const f = p.from || {};
+    if (f.t && tables.includes(f.t)) return { t: f.t };
+    if (!p.tops.length) {
+      if (f.m && boards.includes(f.m)) return { m: f.m };
+      if (boards.length) return { m: boards[0] };
+    }
+    return tables.length ? { t: tables[0] } : null;
+  }
+
+  // The job of putting it back (or, with nowhere free, a soft "nope").
+  backJob(p) {
+    if (this.jobList().some(a => a.type === 'putBack' && a.p === p)) return null;
+    const s = this.backSpot(p);
+    if (!s) return { type: 'nope', say: p.cooked > 0 ? 'It\'s baked: serve it up!' : 'No free spot to put it back!' };
+    return this.aimBack(this.job('putBack', { p }, 0, 0), s);
+  }
+  aimBack(a, s) {
+    a.m = s.m || null; a.t = s.t || null;
+    if (a.m) { a.bx = a.m.cells.find(c => c.size === a.p.size).x + (a.p.size === 4 ? 20 : 27); a.by = a.m.y - 34; }
+    else { a.bx = a.t.x + 44; a.by = a.t.y + 22; }
+    return a;
   }
 
   job(type, data, bx, by) { return Object.assign({ type, bx, by, phase: 'walk' }, data); }
@@ -713,6 +786,7 @@ class RushScene extends Phaser.Scene {
       case 'oven': case 'takeOut': return { x: a.o.x, y: LANE_Y };
       case 'trash': return { x: TRASH.x - 84, y: LANE_Y };
       case 'dough': case 'pickDough': return { x: 1010, y: LANE_Y };
+      case 'putBack': return a.m ? { x: 1010, y: LANE_Y } : { x: OVENS[Math.max(0, this.tables.indexOf(a.t))].x, y: LANE_Y };
       // (he stands at a table in line with the oven behind it, so the walks stay as short as they were)
       case 'table': case 'topping': return { x: OVENS[Math.max(0, this.tables.indexOf(a.t))].x, y: LANE_Y };
     }
@@ -746,6 +820,7 @@ class RushScene extends Phaser.Scene {
       case 'pickDough': {
         if (!a.m.ready) return a.m.making ? 'wait' : 'Pick a size first!';
         if (full) return 'My paws are full!';
+        a.m.ready.from = { m: a.m }; a.m.ready.popT = this.clock;
         H.push(a.m.ready); a.m.ready = null;
         Sfx.plop(); Sfx.buzz('light');   // dough picked up
         return 'done';
@@ -757,7 +832,7 @@ class RushScene extends Phaser.Scene {
           Sfx.plop(2); Sfx.buzz('light');   // dough set on the table
           return 'done';
         }
-        if (a.t.pizza && !full) { H.push(a.t.pizza); a.t.pizza = null; Sfx.plop(4); Sfx.buzz('light'); return 'done'; }
+        if (a.t.pizza && !full) { a.t.pizza.from = { t: a.t }; a.t.pizza.popT = this.clock; H.push(a.t.pizza); a.t.pizza = null; Sfx.plop(4); Sfx.buzz('light'); return 'done'; }
         if (a.t.pizza) return 'My paws are full!';
         return 'Bring some dough first!';
       }
@@ -796,6 +871,18 @@ class RushScene extends Phaser.Scene {
         this.takeOut(a.o, a.p);
         return 'done';
       }
+      case 'putBack': {
+        // back where it came from (or the nearest thing to it that's free by the time he gets there)
+        if (!H.includes(a.p)) return 'done';
+        const s = this.backSpot(a.p);
+        if (!s) { Sfx.buzz('light'); return 'No free spot to put it back!'; }
+        if ((s.m || null) !== a.m || (s.t || null) !== a.t) { this.aimBack(a, s); return 'walk'; }
+        H.splice(H.indexOf(a.p), 1);
+        if (a.m) a.m.ready = a.p; else a.t.pizza = a.p;
+        a.p.popT = this.clock;
+        Sfx.plop(1); Sfx.buzz('light');   // set back down: a soft plop and a light tap
+        return 'done';
+      }
       case 'trash': {
         if (!H.length) return 'Nothing to throw away!';
         const burnt = H.find(p => bakeLook(p, this.bakeTime).burnt);
@@ -827,6 +914,7 @@ class RushScene extends Phaser.Scene {
     o.pizzas.splice(o.pizzas.indexOf(p), 1);
     p.inOven = false;
     this.hands.push(p);
+    p.popT = this.clock;
     Sfx.plop(3); Sfx.buzz('light');   // a pizza comes out of the oven
   }
 
@@ -1262,6 +1350,7 @@ class RushScene extends Phaser.Scene {
       if (a.phase === 'do') {
         const r = this.attempt(a);
         if (r === 'wait') { a.waiting = true; }
+        else if (r === 'walk') { a.phase = 'walk'; }   // (its place was taken on the way: off to the next free one)
         else {
           if (r !== 'done' && r !== 'refused') { this.chefSays(r); Sfx.nope(); }
           a.phase = 'pause'; a.pt = 0.22; a.waiting = false;
@@ -1402,7 +1491,7 @@ class RushScene extends Phaser.Scene {
           g.fillStyle(CR, 1 - q);
           [[-1, -0.5], [1, -0.4], [-0.7, 0.8], [0.8, 0.7], [0, -1]].forEach(([dx, dy]) => g.fillCircle(at.x + dx * (26 + q * 22), at.y + dy * (20 + q * 16), 8 - q * 3));
         }
-        dial(g, at.x + 27, at.y - 30, 14, k, GREEN);
+        dial(g, at.x + (at.size === 4 ? 20 : 27), at.y - 30, 14, k, GREEN);
       }
       if (m.ready) this.pizzaView(m.ready, m.ready, at.x + (m.ready.size === 1 ? -2 : 0), at.y - 4 + (m.ready.size === 2 ? -6 : 0), 34, bakeLook(m.ready, bt), 2.5);
     }
@@ -1423,6 +1512,7 @@ class RushScene extends Phaser.Scene {
       this.fx('peel' + i, 'peel', gx, py, dep + 0.4).setDisplaySize(128, 96).setFlipX(s > 0).setOrigin(s > 0 ? 9 / 128 : 119 / 128, 0.5).setRotation(-s * tilt);
       const bx = gx + s * reach * Math.cos(tilt), by = py - reach * Math.sin(tilt);
       this.pizzaView(p, p, bx + (p.size === 1 ? -3 : 0), by - (p.size === 2 ? 5 : 0), 35, bakeLook(p, bt), dep + 0.41);
+      p.held = { x: bx, y: by };   // (where to tap it, to put it back)
     });
 
     // customers' order bubbles, with their patience hearts inside

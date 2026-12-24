@@ -164,14 +164,17 @@ const PIZZA_ART = {};
   // Dough station: 264 x 114. A floury wooden board with a little sack of flour and a rolling pin
   // along the top. Three balls of dough wait on it (small, medium, large: the game sets them out and
   // each is a button), over three dustings of flour at x 44, 132, 220.
-  PIZZA_ART.maker = function () {
-    const s = `<rect x="2" y="12" width="260" height="100" rx="16" fill="${C.woodDark}" ${st()}/>`
-      + R(2, 2, 260, 100, 16, '#e8c591')
-      + [44, 132, 220].map((x, i) => `<ellipse cx="${x}" cy="52" rx="${33 + i * 3}" ry="${31 + i * 2}" fill="#fdf2dc"/>`).join('')
-      + [[86, 30], [176, 34], [90, 80], [178, 84]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${C.cream}"/>`).join('')
+  // (The kitchen's own boards are the wide one, maker(272, 100): 272 across with the dustings 100 apart, so
+  // each ball of dough is a full-size thing to tap.)
+  PIZZA_ART.maker = function (w = 264, gap = 88) {
+    const d = w - 264, m = w / 2, rx = gap > 88 ? [31, 36, 32] : [33, 36, 39];
+    const s = `<rect x="2" y="12" width="${w - 4}" height="100" rx="16" fill="${C.woodDark}" ${st()}/>`
+      + R(2, 2, w - 4, 100, 16, '#e8c591')
+      + [m - gap, m, m + gap].map((x, i) => `<ellipse cx="${x}" cy="52" rx="${rx[i]}" ry="${31 + i * 2}" fill="#fdf2dc"/>`).join('')
+      + [[m - gap / 2 - 2, 30], [m + gap / 2, 34], [m - gap / 2 + 2, 80], [m + gap / 2 + 2, 84]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${C.cream}"/>`).join('')
       // the rolling pin, lying along the top edge
-      + R(150, 10, 12, 8, 4, C.woodDark, 3) + R(238, 10, 12, 8, 4, C.woodDark, 3) + R(160, 7, 80, 14, 7, C.wood, 3.2);
-    return svg(264, 114, '0 0 264 114', s);
+      + R(150 + d, 10, 12, 8, 4, C.woodDark, 3) + R(238 + d, 10, 12, 8, 4, C.woodDark, 3) + R(160 + d, 7, 80, 14, 7, C.wood, 3.2);
+    return svg(w, 114, `0 0 ${w} 114`, s);
   };
   // A ball of dough: 64 x 54 (the game draws it at three sizes)
   PIZZA_ART.ball = (k = 1) => svg(Math.round(64 * k), Math.round(54 * k), `0 0 ${Math.round(64 * k)} ${Math.round(54 * k)}`,
@@ -486,7 +489,7 @@ const PIZZA_ART = {};
     [1, 2, 4].forEach(n => add('ball-' + n, A.ball(A.BALLS[n]), Math.round(64 * A.BALLS[n]), Math.round(54 * A.BALLS[n])));
     add('bowl', A.bowl(), 150, 104); add('crate', A.crate(), 150, 104); add('sack', A.sack(), 84, 104);
     add('flame-0', A.flame(0), 20, 28); add('flame-1', A.flame(1), 20, 28);
-    add('maker', A.maker(), 264, 114); add('ball', A.ball(), 64, 54); add('table', A.table(), 250, 276); add('trash', A.trash(), 64, 92);
+    add('maker', A.maker(), 264, 114); add('maker-wide', A.maker(272, 100), 272, 114); add('ball', A.ball(), 64, 54); add('table', A.table(), 250, 276); add('trash', A.trash(), 64, 92);
     A.BINS.forEach(([w, h]) => add('bin-' + w + 'x' + h, A.bin(w, h), w, h + 4));
     add('ghost-radio', A.ghost(A.radio(), 160, 140, 22), 160, 140); add('tag', A.tag(true), 150, 104); add('tag-off', A.tag(false), 150, 104);
     add('pantry', A.pantry(false), 236, 150); add('towel', A.towel(), 44, 46); add('cutter', A.cutter(), 34, 50);
