@@ -1103,6 +1103,15 @@
     }, { passive: false });
     window.addEventListener("pointerup", (e) => { if (d && e.pointerId === d.pid) end(true, e.clientX, e.clientY); });
     window.addEventListener("pointercancel", (e) => { if (d && e.pointerId === d.pid) end(false); });
+    // the photo goes back where it was, the same as a touch the phone took away
+    const dropStale = () => end(false);
+    // safety net: some phones (in the app) now and then never say the finger lifted, and the photo stayed in the air until
+    // the wall was touched again. With no finger on the glass nothing is held, and nothing stays held in the background.
+    window.addEventListener("touchend", (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+    window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) dropStale(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+    window.addEventListener("pagehide", () => dropStale());
+    window.addEventListener("blur", () => dropStale());
     // while a touch drag is on, the page must not scroll (iPhone Safari needs this on touchmove itself)
     window.addEventListener("touchmove", (e) => { if (d && d.on) e.preventDefault(); }, { passive: false });
     wall.addEventListener("contextmenu", (e) => { if (e.target.closest(".cf, .pol")) e.preventDefault(); });
