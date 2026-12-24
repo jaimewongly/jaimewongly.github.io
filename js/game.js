@@ -1,4 +1,4 @@
-/* Cozy Bowling prototype: the game. Ten frames, proper scoring, solo or taking turns with a friend.
+/* Roly Poly Lanes: the game. Ten frames, proper scoring, solo or taking turns with a friend.
    The lane and pins are in physics.js, the drawing in alley.js, sounds in sound.js, friends from the
    Dress-Up Closet (../dress-up/js/visit.js; friends.js stands in when it is not there). */
 (() => {
@@ -23,12 +23,11 @@
   const GRACE = 1.2;   // seconds before a tap may skip a show
 
   // ---------------- saves ----------------
-  const KEY = 'cozy-bowling-proto.v1';
+  const KEY = 'roly-poly-lanes.v1', LOOK = 'retro';
   let SAVE = {};
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s && typeof s === 'object' && !Array.isArray(s)) SAVE = s; } catch (e) { SAVE = {}; }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { /* private mode: play on */ } };
   if (typeof SAVE.sound !== 'boolean') SAVE.sound = true;
-  if (!A.LOOKS[SAVE.look]) SAVE.look = 'retro';
   SND.set(SAVE.sound);
   window.HOUSE_KIT && HOUSE_KIT.tapSound(() => SND.tap());
 
@@ -140,7 +139,7 @@
 
   function menu() {
     phase = 'menu'; G = null; S = L.world(L.ALL, null, 7); camTo = CAM_START; show = null; sweep = null; timers = []; hurry = false;
-    aim.x = 0; $('endCard').hidden = true; $('startCard').hidden = false; $('skip').classList.remove('on');
+    aim.x = 0; unAdmire(); $('endCard').hidden = true; $('startCard').hidden = false; $('skip').classList.remove('on');
     $('contBtn').hidden = !SAVE.game;
     if (SAVE.game) $('contBtn').textContent = SAVE.game.duo ? `Carry on with ${nameOf(SAVE.game.friend)}` : 'Carry on';
     drawFriend();
@@ -151,7 +150,7 @@
     strikesRun = [0, 0]; begin(true);
   }
   function begin(fresh) {
-    $('startCard').hidden = true; $('endCard').hidden = true; show = null; sweep = null; timers = []; hurry = false;
+    unAdmire(); $('startCard').hidden = true; $('endCard').hidden = true; show = null; sweep = null; timers = []; hurry = false;
     SAVE.game = G; persist(); drawFriend();
     const n = nameOf(G.friend);
     if (fresh) say(G.duo ? `${n}: "You go first! Swipe up to roll."` : `${n}: "I'll cheer you on! Swipe up to roll."`);
@@ -214,8 +213,8 @@
     const nm = nameOf(G.friend), me = p === 0;
     phase = 'react';
     if (strike) {
-      say(me ? `${nm}: "${pick(['A strike! All ten!', 'Wow, every single pin!', 'STRIKE! Did you see them fly?'])}"` : `${nm}: "${pick(['A strike! I did it!', 'All ten! Yippee!'])}"`);
-      startShow(strikesRun[p] === 3 ? 'turkey' : 'strike');
+      say(me ? `${nm}: "${strikesRun[p] >= 3 ? pick(['Another one! You are on a roll!', 'Strike after strike! Roly poly magic!']) : pick(['A strike! All ten!', 'Wow, every single pin!', 'STRIKE! Did you see them fly?'])}"` : `${nm}: "${pick(['A strike! I did it!', 'All ten! Yippee!'])}"`);
+      startShow('strike');
     } else if (spare) {
       say(me ? `${nm}: "${pick(['A spare! Nicely tidied up.', 'Got them all! A spare!'])}"` : `${nm}: "A spare! Phew!"`);
       startShow('spare');
@@ -242,8 +241,7 @@
   // ---------------- shows: strike, spare, and the end of the game ----------------
   const SHOWS = {
     strike: { word: 'STRIKE!', dur: 4.4, board: '#f0745c', pins: true, bursts: [0.3, 1.5, 2.7] },
-    turkey: { word: 'TURKEY!', dur: 5.2, board: '#f0745c', pins: true, bursts: [0.3, 1.3, 2.3, 3.3] },
-    spare: { word: 'SPARE!', dur: 2.2, board: '#58b5a8', pins: false, bursts: [0.3] },
+    spare: { word: 'SPARE!', dur: 2.2, board: '#ffc94a', pins: false, bursts: [0.3] },
     end: { word: 'WHAT A GAME!', dur: 7.2, board: '#f0745c', pins: true, bursts: [0.3, 1.6, 3.0, 4.4, 5.6], count: true },
   };
   function startShow(kind) {
@@ -284,6 +282,10 @@
   }
   $('againBtn').addEventListener('click', () => { const duo = G ? G.duo : false; newGame(duo); });
   $('homeBtn').addEventListener('click', menu);
+  // Admire the lane: the card steps aside; a tap brings it back
+  let admiring = false;
+  $('admireBtn').addEventListener('click', () => { $('endCard').hidden = true; admiring = true; $('skip').textContent = 'Tap to come back'; $('skip').classList.add('on'); });
+  const unAdmire = () => { if (!admiring) return false; admiring = false; $('skip').textContent = 'Tap to skip'; $('skip').classList.remove('on'); if (phase === 'end') $('endCard').hidden = false; return true; };
   $('soloBtn').addEventListener('click', () => newGame(false));
   $('duoBtn').addEventListener('click', () => newGame(true));
   $('contBtn').addEventListener('click', () => { if (!SAVE.game) return; G = SAVE.game; strikesRun = [0, 0]; begin(false); });
@@ -298,7 +300,7 @@
   }
   new ResizeObserver(size).observe($('stage')); size();
   const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
-  const laneX = (px) => { A.frame(ctx, W, H, CAM_START, SAVE.look); const s = A.P(0, L.START_Y).s; return clamp((px - W / 2) / s, -SWIPE.reach, SWIPE.reach); };
+  const laneX = (px) => { A.frame(ctx, W, H, CAM_START, LOOK); const s = A.P(0, L.START_Y).s; return clamp((px - W / 2) / s, -SWIPE.reach, SWIPE.reach); };
   // what the swipe so far would do: null until it is a real swipe
   function shotFrom(d, needSpeed) {
     if (!d || !d.go) return null;
@@ -339,12 +341,17 @@
   // a tap skips a show (after its grace), or hurries the friend along
   function tapAnywhere(e) {
     if (e.target.closest && e.target.closest('button, a, dialog, .card')) return;
+    if (unAdmire()) return;
     if (show) { if (performance.now() - show.at >= GRACE * 1000) endShow(); return; }
     if (G && G.turn === 1 && (phase === 'pal' || phase === 'roll' || phase === 'react' || phase === 'tidy')) { if (!hurry) { hurry = true; timers.forEach((t) => { t.t = clock + (t.t - clock) / 2.6; }); } }
   }
   document.addEventListener('pointerdown', tapAnywhere);
   document.addEventListener('keydown', (e) => {
-    if (show && ['Enter', ' ', 'Escape'].includes(e.key) && performance.now() - show.at >= GRACE * 1000) { e.preventDefault(); endShow(); }
+    if (show && ['Enter', ' ', 'Escape'].includes(e.key) && performance.now() - show.at >= GRACE * 1000) { e.preventDefault(); endShow(); return; }
+    // keyboard bowling: arrows slide the ball, up or space rolls it straight (hold shift for a faster roll)
+    if (phase !== 'aim' || aim.slide > 0.05 || document.querySelector('dialog[open]') || (e.target.closest && e.target.closest('button, a, input'))) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); aim.x = clamp(aim.x + (e.key === 'ArrowLeft' ? -0.03 : 0.03), -SWIPE.reach, SWIPE.reach); }
+    else if (e.key === 'ArrowUp' || e.key === ' ') { e.preventDefault(); roll({ x: aim.x, ang: 0, speed: e.shiftKey ? 7.8 : 6.2, spin: 0 }); }
   });
 
   // ---------------- the loop ----------------
@@ -420,7 +427,7 @@
       for (let i = 0; i < n; i++) {
         const hop = Math.max(0, Math.sin(t * 6 - i * 0.6)) * ph * 0.42, tilt = Math.sin(t * 6 - i * 0.6) * 0.12;
         ctx.save(); ctx.translate(W / 2 + (i - (n - 1) / 2) * gap, yb - hop + (1 - inT) * (H - yb + ph) + (1 - out) * H * 0.6); ctx.rotate(tilt);
-        A.pinArt(ctx, ph, i % 2 ? '#58b5a8' : '#f0745c'); ctx.restore();
+        A.pinArt(ctx, ph, i % 2 ? '#ffc94a' : '#f0745c'); ctx.restore();
       }
     }
     // the totals count up at the end of the game
@@ -454,7 +461,7 @@
     });
   }
   function drawGuide() {
-    A.frame(ctx, W, H, camY, SAVE.look);
+    A.frame(ctx, W, H, camY, LOOK);
     const shot = shotFrom(drag, false);
     if (shot) {
       // a short line of dots: where this swipe would send the ball (and how it would curve)
@@ -472,9 +479,11 @@
   }
   function render() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const design = G && G.turn === 1 ? (G.friend in { capy: 1, pip: 1, gator: 1 } ? G.friend : 'friend') : 'you';
+    const design = G && G.turn === 1 && phase !== 'end' ? (A.BALLS[G.friend] ? G.friend : 'friend') : 'you';
     const ball = phase === 'roll' ? S.ball : (phase === 'aim' || phase === 'pal' || phase === 'menu') ? aim : null;
-    A.draw(ctx, W, H, { camY, look: SAVE.look, pins: S ? S.pins : [], ball, design, sweep });
+    let monitor = { top: 'Roly Poly', big: 'Lanes' };
+    if (G) { const p = phase === 'end' ? 0 : G.turn, fr = Math.min(10, doneFrames(G.rolls[p]) + 1); monitor = { top: phase === 'end' ? 'All done!' : `${p === 0 ? 'You' : nameOf(G.friend)} · frame ${fr}`, big: String(score(G.rolls[p])) }; }
+    A.draw(ctx, W, H, { camY, look: LOOK, pins: S ? S.pins : [], ball, design, sweep, t: reduced() ? undefined : clock, monitor });
     if (phase === 'aim') drawGuide();
     if (phase !== 'menu') pinPlate();
     if (show) drawShow();
@@ -493,18 +502,14 @@
     $('optSound').checked = SND.on;
     $('optHapRow').hidden = !window.cozyHaptic;
     try { $('optHap').checked = localStorage.getItem('cozy.haptics') !== 'off'; } catch (e) { /* ignore */ }
-    $('looks').innerHTML = Object.entries(A.LOOKS).map(([k, v]) => `<button type="button" class="btn quiet" data-k="${k}" aria-pressed="${k === SAVE.look}">${v.name}</button>`).join('');
     $('newBtn').hidden = !G;
     $('settings').showModal();
   });
   $('optSound').addEventListener('change', (e) => { SND.set(e.target.checked); SAVE.sound = e.target.checked; persist(); if (e.target.checked) SND.tap(); });
   $('optHap').addEventListener('change', (e) => { try { localStorage.setItem('cozy.haptics', e.target.checked ? 'on' : 'off'); } catch (err) { /* ignore */ } if (e.target.checked) SND.buzz('medium'); });
-  const setLook = (k) => { SAVE.look = k; persist(); document.documentElement.style.setProperty('--page', A.LOOKS[k].page); $('stage').style.background = A.LOOKS[k].carpet; };
-  $('looks').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; setLook(b.dataset.k); $('looks').querySelectorAll('.btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
   $('newBtn').addEventListener('click', () => { $('settings').close(); SAVE.game = null; persist(); SND.rumble(0); menu(); });
-  setLook(SAVE.look);
 
-  // for the tuning runs and the capture script (prototype only)
+  // for the tuning runs and the capture script
   window.__bowl = {
     get G() { return G; }, get phase() { return phase; }, get S() { return S; }, get show() { return show; }, frames, score, palShot, STYLES, SWIPE,
     roll(shot) { if (phase === 'aim') { aim.x = shot.x; roll(shot); } },
@@ -512,6 +517,6 @@
   };
 
   menu();
-  if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); }
+  if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); $('help').showModal(); }
   requestAnimationFrame(loop);
 })();

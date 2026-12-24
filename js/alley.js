@@ -1,4 +1,4 @@
-// Bowling prototype: draws the alley. House style: flat fills, one #7a4e32 outline, no gradients, no glows.
+// Roly Poly Lanes: draws the alley. House style: flat fills, one #7a4e32 outline, no gradients, no glows.
 // A lane-view camera sits behind the ball and follows it down the lane; everything is drawn far to near.
 // The carpet print has no outline on purpose (it is a print, and it stays quiet beside the outlined things).
 window.ALLEY = (() => {
@@ -8,17 +8,12 @@ window.ALLEY = (() => {
   const WALL_Y = L.DECK_END + 0.55, MASK_Y = L.DECK_END - 0.05;
   const BRIGHT = { coral: '#f0745c', butter: '#ffd166', mint: '#9fe0b8', sky: '#8fd0f2', pink: '#f9aebd', cream: '#fff4dc' };
 
+  // Retro Rollers: the royal blue carpet with party shapes, a cream wall with a painted mural, walnut panelling
   const LOOKS = {
     retro: { name: 'Retro Rollers', carpet: '#2c3d96', motifs: ['squiggle', 'zigzag', 'triangle', 'dot', 'star', 'bits', 'ring', 'dot', 'squiggle', 'triangle'],
-      ink: ['coral', 'butter', 'mint', 'sky', 'butter', 'mint', 'coral', 'sky', 'pink'], wall: '#58b5a8', band: '#fff4dc', mask: '#fff4dc', lip: '#f0745c',
-      maskArt: ['coral', 'butter', 'sky', 'mint', 'coral'], page: '#24327c' },
-    starry: { name: 'Starry Seats', carpet: '#262e6e', motifs: ['star', 'planet', 'moon', 'dot', 'sparkle', 'star', 'dot', 'planet', 'bits'],
-      ink: ['butter', 'sky', 'mint', 'coral', 'butter', 'sky', 'pink', 'mint'], wall: '#f3d9a4', band: '#f0745c', mask: '#34449e', lip: '#ffd166',
-      maskArt: ['butter', 'sky', 'butter', 'mint', 'butter'], page: '#1f2660' },
-    maple: { name: 'Classic Maple', carpet: '#2f7f7b', motifs: ['boomerang', 'dot', 'diamond', 'boomerang', 'ring', 'dot', 'star'],
-      ink: ['cream', 'coral', 'butter', 'cream', 'mint', 'butter'], wall: '#8b5a3a', band: '#f6c84c', mask: '#fff4dc', lip: '#58b5a8',
-      maskArt: ['coral', 'butter', 'coral', 'butter', 'coral'], page: '#74482d' },
+      ink: ['coral', 'butter', 'mint', 'sky', 'butter', 'mint', 'coral', 'sky', 'pink'], wall: '#fff1d2', mask: '#fff4dc', lip: '#f0745c', navy: '#2c3d96', page: '#24327c' },
   };
+  const WALL = { panel: '#8b5a3a', panelIn: '#9c6843', rail: '#74482d', wave: '#ffd166', wave2: '#f9aebd', lampOn: '#ffd166', lampOff: '#fff4dc' };
   const WOOD = { lane: '#f3d39c', approach: '#ecc68c', seam: '#e2bb7e', gutter: '#96694a', gutterLow: '#7d5539', cap: '#74482d', arrow: '#c98a52', pit: '#4a2f24', pitBack: '#3b2620' };
 
   let ctx, W, H, cam, look = LOOKS.retro;
@@ -86,21 +81,48 @@ window.ALLEY = (() => {
     }
   }
 
-  function backdrop() {
-    const top = P(0, WALL_Y, 0);
+  // The back wall, far to near: a cream wall with a painted mural (ribbons and big shapes), a lamp rail,
+  // walnut panelling with a cream cap, then the carpet. The pin-setter hood and the hanging score screen sit
+  // nearer the camera, so they slide against the wall as the ball rolls down.
+  function backdrop(t) {
+    const top = P(0, WALL_Y, 0), s = top.s, wy = (z) => top.y - z * s, wx = (x) => W / 2 + x * s;
     ctx.fillStyle = look.wall; ctx.fillRect(0, 0, W, Math.max(0, top.y) + 1);
-    // a band along the wall, and a board of three stars over the lane
-    const b0 = P(0, WALL_Y, 2.05), b1 = P(0, WALL_Y, 1.85);
-    ctx.fillStyle = look.band; ctx.fillRect(0, b0.y, W, Math.max(1.5, b1.y - b0.y));
-    // big flat shapes painted along the wall
-    [[-2.6, 2.9, 0], [-1.75, 3.5, 3], [1.7, 3.0, 5], [2.65, 3.6, 1], [-3.6, 3.7, 6], [3.7, 2.8, 4], [0, 4.3, 5], [-0.95, 4.9, 1], [1.05, 5.0, 0]].forEach(([x, z, k], i) => {
-      const q = P(x, WALL_Y, z); if (q.y < -60 || q.x < -60 || q.x > W + 60) return;
-      const kind = ['squiggle', 'zigzag', 'triangle', 'dot', 'star', 'ring', 'sparkle'][k];
-      ctx.save(); ctx.translate(q.x, q.y); ctx.scale(q.s * 2.6, q.s * 2.6); ctx.rotate((i * 1.7) % 1.2 - 0.6);
-      MOTIF[kind](ctx, look.band, look.band); ctx.restore();
+    // the mural: ribbons that wander along the wall
+    const x0 = -W / 2 / s - 0.5, x1 = -x0;
+    [[4.05, 0.34, WALL.wave, 0.5, 0], [3.35, 0.2, WALL.wave2, 0.36, 1.9], [4.75, 0.12, BRIGHT.sky, 0.3, 3.4]].forEach(([z, thick, col, amp, ph]) => {
+      ctx.beginPath();
+      for (let x = x0; x <= x1 + 0.2; x += 0.2) ctx.lineTo(wx(x), wy(z + Math.sin(x * 1.15 + ph) * amp));
+      ctx.lineWidth = Math.max(1.5, thick * s); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = col; ctx.stroke();
     });
+    // big painted shapes, each with the house outline so they sit on top of the ribbons
+    const o = Math.max(1, Math.min(2.4, s * 0.03));
+    [[-2.9, 3.1, 'star', 'coral', 0.2], [-1.5, 4.9, 'dot', 'sky', 0], [1.45, 3.0, 'triangle', 'sky', 0.4], [2.9, 4.7, 'star', 'butter', -0.3], [-4.3, 4.4, 'dot', 'coral', 0],
+      [4.4, 3.3, 'dot', 'coral', 0], [0.15, 5.4, 'sparkle', 'coral', 0.3], [-0.2, 3.25, 'sparkle', 'butter', 0], [-5.6, 3.2, 'triangle', 'butter', -0.5], [5.7, 4.9, 'star', 'sky', 0.1]].forEach(([x, z, kind, col, rot]) => {
+      const X = wx(x), Y = wy(z); if (Y < -80 || X < -80 || X > W + 80) return;
+      ctx.save(); ctx.translate(X, Y); ctx.scale(s * 2.7, s * 2.7); ctx.rotate(rot);
+      if (kind === 'star') star(ctx, 0.14); else if (kind === 'sparkle') star(ctx, 0.15, 4, 0.34);
+      else if (kind === 'triangle') { ctx.beginPath(); ctx.moveTo(0, -0.13); ctx.lineTo(0.14, 0.11); ctx.lineTo(-0.14, 0.11); ctx.closePath(); }
+      else { ctx.beginPath(); ctx.arc(0, 0, 0.1, 0, 7); }
+      ctx.lineJoin = 'round'; ctx.lineWidth = o / (s * 2.7); ctx.strokeStyle = INK; ctx.fillStyle = BRIGHT[col]; ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+    const bar = (z0, z1, fill) => { ctx.fillStyle = fill; ctx.fillRect(0, wy(z1), W, (z1 - z0) * s); ctx.fillStyle = INK; ctx.fillRect(0, wy(z1) - o / 2, W, o); };
+    // walnut panelling up to the hood's height, with inset panels, a cream cap and a skirting board
+    bar(0, 1.75, WALL.panel);
+    for (let i = Math.floor(x0 / 0.95); i <= Math.ceil(x1 / 0.95); i++) {
+      const X = wx(i * 0.95 + 0.14), w = 0.67 * s, Y = wy(1.48), h = 1.12 * s;
+      if (h > 7) { rrect(X, Y, w, h, 0.07 * s); ctx.fillStyle = WALL.panelIn; ctx.fill(); ctx.lineWidth = o * 0.8; ctx.strokeStyle = WALL.rail; ctx.stroke(); }
+    }
+    bar(0, 0.2, WALL.rail); bar(1.75, 1.93, look.mask);
+    // the lamp rail: round lamps that take slow turns being lit (a gentle bit of life; still for reduced motion)
+    bar(2.5, 2.6, WALL.rail);
+    const turn = t === undefined ? 0 : Math.floor(t / 1.6) % 2, lr = Math.max(1.6, 0.085 * s);
+    for (let i = Math.floor(x0 / 0.62); i <= Math.ceil(x1 / 0.62); i++) {
+      ctx.beginPath(); ctx.arc(wx(i * 0.62 + 0.31), wy(2.5) + lr * 0.9, lr, 0, 7);
+      ctx.fillStyle = (((i % 2) + 2) % 2) === turn ? WALL.lampOn : WALL.lampOff; ctx.fill(); ctx.lineWidth = o * 0.8; ctx.strokeStyle = INK; ctx.stroke();
+    }
     ctx.fillStyle = look.carpet; ctx.fillRect(0, top.y, W, H - top.y);
-    ctx.fillStyle = INK; ctx.fillRect(0, top.y - 1, W, 2);
+    ctx.fillStyle = INK; ctx.fillRect(0, top.y - o / 2, W, o);
     carpet();
   }
   function rrect(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -128,10 +150,10 @@ window.ALLEY = (() => {
     // aiming dots and arrows
     for (let i = -3; i <= 3; i++) {
       const y = 4.2 - Math.abs(i) * 0.32, x = i * 0.135;
-      ctx.globalAlpha = Math.max(0, Math.min(1, (y - cam.y - 2.1) / 0.6));      // they fade as they pass under the camera
-      if (y - cam.y > 2.1) { const t = P(x, y + 0.3), l = P(x - 0.048, y - 0.25), r = P(x + 0.048, y - 0.25); ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(l.x, l.y); ctx.lineTo(r.x, r.y); ctx.closePath(); ctx.fillStyle = WOOD.arrow; ctx.fill(); }
+      ctx.globalAlpha = Math.max(0, Math.min(1, (y - cam.y - 2.9) / 0.7));      // they fade as they pass under the camera
+      if (y - cam.y > 2.9) { const t = P(x, y + 0.3), l = P(x - 0.048, y - 0.25), r = P(x + 0.048, y - 0.25); ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(l.x, l.y); ctx.lineTo(r.x, r.y); ctx.closePath(); ctx.fillStyle = WOOD.arrow; ctx.fill(); }
       ctx.globalAlpha = 1;
-      if (1.9 - cam.y > 1.6 && i !== 0) { const d = P(i * 0.1, 1.9); ctx.beginPath(); ctx.ellipse(d.x, d.y, d.s * 0.018, d.s * 0.018 * CAM_H / d.d, 0, 0, 7); ctx.fillStyle = WOOD.arrow; ctx.fill(); }
+      if (1.9 - cam.y > 2.3 && i !== 0) { const d = P(i * 0.1, 1.9); ctx.beginPath(); ctx.ellipse(d.x, d.y, d.s * 0.018, d.s * 0.018 * CAM_H / d.d, 0, 0, 7); ctx.fillStyle = WOOD.arrow; ctx.fill(); }
     }
     // outlines: lane edges, gutter edges, foul line, deck end
     const s0 = P(0, Math.max(0, near())).s;
@@ -148,22 +170,50 @@ window.ALLEY = (() => {
       ctx.fillStyle = WOOD.cap; ctx.fill(); ctx.stroke();
     }
   }
-  // the pin-setter's front: a board over the pins with a row of shapes
+  // the pin-setter's hood: walnut posts, a cream board with a navy picture panel, a coral cornice on top
+  // and a scalloped coral trim along the bottom
   function mask() {
-    const E = L.HALF + L.GUT + 0.09, a = P(-E, MASK_Y, 1.75), b = P(E, MASK_Y, 0.64), w = b.x - a.x, h = b.y - a.y;
-    rrect(a.x, a.y, w, h, h * 0.12); ctx.fillStyle = look.mask; ctx.fill();
-    ctx.save(); ctx.clip(); ctx.fillStyle = look.lip; ctx.fillRect(a.x, a.y + h * 0.82, w, h); ctx.restore();
-    rrect(a.x, a.y, w, h, h * 0.12); ctx.lineWidth = lw(a.s, 1.3); ctx.strokeStyle = INK; ctx.stroke();
-    const kinds = ['star', 'dot', 'triangle', 'dot', 'star'];
-    kinds.forEach((k, i) => {
-      ctx.save(); ctx.translate(a.x + w * (0.14 + i * 0.18), a.y + h * 0.42); ctx.scale(a.s * 1.25, a.s * 1.25);
-      const col = BRIGHT[look.maskArt[i]];
-      if (k === 'star') { star(ctx, 0.15); ctx.fillStyle = col; ctx.fill(); }
-      else if (k === 'dot') { ctx.beginPath(); ctx.arc(0, 0, 0.09, 0, 7); ctx.fillStyle = col; ctx.fill(); }
-      else { ctx.beginPath(); ctx.moveTo(0, -0.13); ctx.lineTo(0.14, 0.11); ctx.lineTo(-0.14, 0.11); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); }
-      ctx.lineWidth = lw(a.s) / (a.s * 1.25); ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+    const E = L.HALF + L.GUT + 0.09, a = P(-E, MASK_Y, 1.75), b = P(E, MASK_Y, 0.64), w = b.x - a.x, h = b.y - a.y, o = lw(a.s, 1.3);
+    ctx.lineWidth = o; ctx.strokeStyle = INK; ctx.lineJoin = 'round';
+    for (const sx of [-1, 1]) {       // posts, down to the floor
+      const p0 = P(sx * (E + 0.2), MASK_Y, 1.84), p1 = P(sx * (E + 0.02), MASK_Y, 0);
+      rrect(Math.min(p0.x, p1.x), p0.y, Math.abs(p1.x - p0.x), p1.y - p0.y, 3); ctx.fillStyle = WALL.rail; ctx.fill(); ctx.stroke();
+    }
+    rrect(a.x, a.y, w, h, h * 0.08); ctx.fillStyle = look.mask; ctx.fill(); ctx.stroke();
+    // scalloped trim
+    const n = 9, r = w / n / 2;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y + h - r * 0.2);
+    for (let i = 0; i < n; i++) ctx.arc(a.x + r + i * 2 * r, a.y + h - r * 0.2, r, Math.PI, 0, true);
+    ctx.lineTo(a.x + w, a.y + h - r * 1.5); ctx.lineTo(a.x, a.y + h - r * 1.5); ctx.closePath(); ctx.fillStyle = look.lip; ctx.fill(); ctx.stroke();
+    // the picture panel
+    const px = a.x + w * 0.07, py = a.y + h * 0.13, pw = w * 0.86, ph = h * 0.5;
+    rrect(px, py, pw, ph, ph * 0.22); ctx.fillStyle = look.navy; ctx.fill(); ctx.stroke();
+    const cols = ['coral', 'butter', 'sky', 'butter', 'coral'];
+    ['star', 'dot', 'pin', 'dot', 'star'].forEach((k, i) => {
+      ctx.save(); ctx.translate(px + pw * (0.12 + i * 0.19), py + ph * 0.5); const sc = ph * 2.4;
+      if (k === 'pin') { ctx.translate(0, ph * 0.41); pinArt(ctx, ph * 0.82); ctx.restore(); return; }
+      ctx.scale(sc, sc);
+      if (k === 'star') star(ctx, 0.15); else { ctx.beginPath(); ctx.arc(0, 0, 0.085, 0, 7); }
+      ctx.fillStyle = BRIGHT[cols[i]]; ctx.fill(); ctx.lineWidth = o * 0.8 / sc; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
       ctx.restore();
     });
+    // cornice
+    const c0 = P(-E - 0.26, MASK_Y, 1.93), c1 = P(E + 0.26, MASK_Y, 1.75);
+    ctx.lineWidth = o; rrect(c0.x, c0.y, c1.x - c0.x, c1.y - c0.y, (c1.y - c0.y) / 2); ctx.fillStyle = look.lip; ctx.fill(); ctx.stroke();
+  }
+  // the score screen hanging over the lane: it shows the frame and the bowler's total
+  function monitor(m) {
+    const y = L.LEN - 1.6, a = P(-0.72, y, 2.95), b = P(0.72, y, 2.3), w = b.x - a.x, h = b.y - a.y, o = lw(a.s, 1.3);
+    if (b.y < -4) return;
+    ctx.lineWidth = o; ctx.strokeStyle = INK;
+    for (const sx of [-0.5, 0.5]) { const q = P(sx, y, 2.95); ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x, -2); ctx.stroke(); }
+    rrect(a.x, a.y, w, h, h * 0.2); ctx.fillStyle = look.navy; ctx.fill(); ctx.stroke();
+    rrect(a.x + w * 0.06, a.y + h * 0.13, w * 0.88, h * 0.74, h * 0.14); ctx.fillStyle = look.mask; ctx.fill(); ctx.lineWidth = o * 0.8; ctx.stroke();
+    if (m && h > 15) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `600 ${h * 0.2}px Fredoka, "Trebuchet MS", system-ui, sans-serif`; ctx.fillStyle = '#8a6a55'; ctx.fillText(m.top, a.x + w / 2, a.y + h * 0.31);
+      ctx.font = `600 ${h * 0.4}px Fredoka, "Trebuchet MS", system-ui, sans-serif`; ctx.fillStyle = '#e0574b'; ctx.fillText(m.big, a.x + w / 2, a.y + h * 0.63);
+    }
   }
 
   // ---- a pin: drawn standing in a 1-tall box with its foot at 0,0 ----
@@ -196,10 +246,26 @@ window.ALLEY = (() => {
   // ---- a ball: flat colour, a soft crescent, three finger holes and its own mark, all rolling with it ----
   const BALLS = {
     you: { base: '#f0745c', shade: '#d95a46', mark: '#ffd166', kind: 'star' },
-    capy: { base: '#ffd166', shade: '#e9b440', mark: '#7cc46a', kind: 'leaf' },      // a yuzu
+    capy: { base: '#ffd166', shade: '#e9b440', mark: '#7cc46a', kind: 'leaf' },        // a yuzu
     pip: { base: '#8fd0f2', shade: '#6fb5dc', mark: '#fff4dc', kind: 'dots' },
-    gator: { base: '#8fce7e', shade: '#6fb463', mark: '#fff4dc', kind: 'zig' },      // Pickle
-    friend: { base: '#9fe0b8', shade: '#7cc79b', mark: '#f0745c', kind: 'dots' },
+    gator: { base: '#8fce7e', shade: '#6fb463', mark: '#fff4dc', kind: 'zig' },        // Pickle
+    cheese: { base: '#ffc94a', shade: '#eaa92c', mark: '#e58a2a', kind: 'dots' },      // a cheese wheel
+    tumble: { base: '#f9aebd', shade: '#e88fa2', mark: '#fff4dc', kind: 'band' },      // a sock cuff
+    baba: { base: '#5b6fc4', shade: '#475aa8', mark: '#ffd166', kind: 'ring' },        // a train wheel
+    skunky: { base: '#d9a066', shade: '#c08650', mark: '#74482d', kind: 'dots' },      // a cookie
+    leelee: { base: '#fff4dc', shade: '#ecdcc0', mark: '#f0745c', kind: 'flower' },    // a dumpling
+    jingles: { base: '#f0745c', shade: '#d95a46', mark: '#fff4dc', kind: 'band' },     // a juggling ball
+    daisy: { base: '#a9d98a', shade: '#8fc470', mark: '#fff4dc', kind: 'flower' },
+    mabel: { base: '#c9a0dc', shade: '#b085c7', mark: '#fff4dc', kind: 'heart' },
+    snowball: { base: '#eef6fb', shade: '#d3e4ef', mark: '#8fd0f2', kind: 'sparkle' },
+    hazel: { base: '#c98a52', shade: '#b0733f', mark: '#f9aebd', kind: 'flower' },
+    lion: { base: '#f6b93b', shade: '#de9f25', mark: '#fff4dc', kind: 'star' },
+    pepper: { base: '#e8694f', shade: '#cf523b', mark: '#7cc46a', kind: 'leaf' },      // a tomato
+    mochi: { base: '#b9a7e8', shade: '#a08dd3', mark: '#fff4dc', kind: 'zig' },        // a ball of yarn
+    luigi: { base: '#6cc4a1', shade: '#55ad8a', mark: '#fff4dc', kind: 'heart' },
+    rosie: { base: '#fbd3dc', shade: '#f2b6c4', mark: '#e0574b', kind: 'flower' },
+    camel: { base: '#e3c08a', shade: '#cfa86f', mark: '#e0574b', kind: 'ring' },       // a postmark
+    friend: { base: '#b9a7e8', shade: '#a08dd3', mark: '#ffd166', kind: 'dots' },
   };
   function ball(b, design) {
     const D = BALLS[design] || BALLS.friend, low = b.st === 1 ? -0.06 : 0;
@@ -219,6 +285,11 @@ window.ALLEY = (() => {
       ctx.fillStyle = D.mark; ctx.strokeStyle = D.mark;
       if (D.kind === 'star') { star(ctx, 0.42); ctx.fill(); }
       else if (D.kind === 'dots') [[-0.3, -0.1], [0.28, -0.2], [0, 0.25], [-0.05, -0.38]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 0.12, 0, 7); ctx.fill(); });
+      else if (D.kind === 'sparkle') { star(ctx, 0.46, 4, 0.32); ctx.fill(); }
+      else if (D.kind === 'ring') { ctx.beginPath(); ctx.arc(0, 0, 0.3, 0, 7); ctx.lineWidth = 0.13; ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 0.08, 0, 7); ctx.fill(); }
+      else if (D.kind === 'band') ctx.fillRect(-1.2, -0.16, 2.4, 0.32);
+      else if (D.kind === 'flower') { for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(Math.cos(i * 1.257) * 0.22, Math.sin(i * 1.257) * 0.22, 0.14, 0, 7); ctx.fill(); } ctx.beginPath(); ctx.arc(0, 0, 0.1, 0, 7); ctx.fillStyle = '#ffd166'; ctx.fill(); }
+      else if (D.kind === 'heart') { ctx.beginPath(); ctx.moveTo(0, 0.3); ctx.bezierCurveTo(-0.5, -0.05, -0.3, -0.4, 0, -0.15); ctx.bezierCurveTo(0.3, -0.4, 0.5, -0.05, 0, 0.3); ctx.fill(); }
       else if (D.kind === 'leaf') { ctx.beginPath(); ctx.moveTo(-0.3, 0.1); ctx.quadraticCurveTo(0, -0.5, 0.34, -0.12); ctx.quadraticCurveTo(0, 0.2, -0.3, 0.1); ctx.fill(); }
       else { ctx.beginPath(); ctx.moveTo(-0.45, 0.1); ctx.lineTo(-0.22, -0.15); ctx.lineTo(0, 0.1); ctx.lineTo(0.22, -0.15); ctx.lineTo(0.45, 0.1); ctx.lineWidth = 0.14; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); }
     });
@@ -233,29 +304,32 @@ window.ALLEY = (() => {
   }
   // the ball return beside the approach: a round hood and a little rack of spare balls
   function ballReturn() {
-    const x = L.HALF + L.GUT + 0.62, y0 = -0.9, y1 = 0.25;
-    if (y1 < near() + 0.2) return;
+    const x = L.HALF + L.GUT + 0.62, y0 = -0.75, y1 = 0.25;
+    if (y0 < near() + 0.25) return;
     const a = P(x - 0.2, y1, 0.5), b = P(x + 0.2, y1, 0), top = P(x, y1, 0.62);
     if (a.x > W + 60) return;
-    quad(x - 0.2, x + 0.2, y0, y1, '#fff4dc', 0.3);
-    const n0 = P(x - 0.2, Math.max(y0, near()), 0.3), n1 = P(x + 0.2, Math.max(y0, near()), 0.3);
-    ctx.beginPath(); ctx.moveTo(n0.x, n0.y); ctx.lineTo(P(x - 0.2, y1, 0.3).x, P(x - 0.2, y1, 0.3).y); ctx.moveTo(n1.x, n1.y); ctx.lineTo(P(x + 0.2, y1, 0.3).x, P(x + 0.2, y1, 0.3).y); ctx.lineWidth = lw(a.s, 1.2); ctx.strokeStyle = INK; ctx.stroke();
+    const o = lw(a.s, 1.3); ctx.lineWidth = o; ctx.strokeStyle = INK; ctx.lineJoin = 'round';
+    // the rack: a low walnut box with a cream top
+    const f = [P(x - 0.2, y0, 0), P(x + 0.2, y0, 0), P(x + 0.2, y0, 0.3), P(x - 0.2, y0, 0.3)], t = [P(x - 0.2, y1, 0.3), P(x + 0.2, y1, 0.3)];
+    ctx.beginPath(); ctx.moveTo(f[3].x, f[3].y); ctx.lineTo(f[2].x, f[2].y); ctx.lineTo(t[1].x, t[1].y); ctx.lineTo(t[0].x, t[0].y); ctx.closePath(); ctx.fillStyle = look.mask; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(f[0].x, f[0].y); f.slice(1).forEach((q) => ctx.lineTo(q.x, q.y)); ctx.closePath(); ctx.fillStyle = WALL.panel; ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(a.x, b.y); ctx.lineTo(a.x, a.y); ctx.quadraticCurveTo(a.x, top.y, top.x, top.y); ctx.quadraticCurveTo(b.x, top.y, b.x, a.y); ctx.lineTo(b.x, b.y); ctx.closePath();
-    ctx.fillStyle = look.lip; ctx.fill(); ctx.lineWidth = lw(a.s, 1.3); ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.fillStyle = look.lip; ctx.fill(); ctx.stroke();
     const m = P(x, y1, 0.3); ctx.beginPath(); ctx.arc(m.x, m.y, a.s * 0.1, 0, 7); ctx.fillStyle = WOOD.pitBack; ctx.fill(); ctx.stroke();
-    [['pip', -0.25], ['friend', -0.55]].forEach(([d, y]) => { if (y > near() + 0.1) ball({ x, y, st: 0, roll: 2.2 + y * 3, turn: 0, z: 0.3 }, d); });
+    [['pip', -0.02], ['cheese', -0.3], ['friend', -0.56]].forEach(([d, y]) => ball({ x, y, st: 0, roll: 2.2 + y * 3, turn: 0, z: 0.3 }, d));
   }
 
-  // scene: { camY, look, pins, ball, design, sweep }
+  // scene: { camY, look, pins, ball, design, sweep, t (seconds, for the lamps), monitor: { top, big } }
   function draw(c, w, h, sc) {
     frame(c, w, h, sc.camY, sc.look);
-    backdrop(); lane(); mask();
+    backdrop(sc.t); lane(); mask();
     const things = [];
     for (const p of sc.pins || []) if (p.st !== 2 && (p.fade === undefined || p.fade > 0)) things.push({ y: p.y, f: () => { if (p.fade !== undefined) ctx.globalAlpha = p.fade; pin(p); ctx.globalAlpha = 1; } });
     if (sc.ball && sc.ball.st !== 2 && sc.ball.y > near() - 0.2) things.push({ y: sc.ball.y, f: () => ball(sc.ball, sc.design) });
     if (sc.sweep) things.push({ y: sc.sweep.y, f: () => sweep(sc.sweep) });
+    things.push({ y: L.LEN - 1.6, f: () => monitor(sc.monitor) });
     things.sort((a, b) => b.y - a.y).forEach((t) => t.f());
     ballReturn();
   }
-  return { LOOKS, BRIGHT, CAM_BACK, CAM_H, INK, draw, P, frame, pinArt, star, rrect, get cam() { return cam; } };
+  return { LOOKS, BRIGHT, BALLS, CAM_BACK, CAM_H, INK, draw, P, frame, pinArt, star, rrect, get cam() { return cam; } };
 })();

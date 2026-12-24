@@ -1,4 +1,4 @@
-// Bowling prototype: soft, cozy sounds made with the Web Audio API (no sound files). The voice is Teeny Golf's.
+// Roly Poly Lanes: soft, cozy sounds made with the Web Audio API (no sound files). The voice is Teeny Golf's.
 // Everything runs through one quiet master gain, a gentle low-pass filter, then the house compressor and limiter.
 window.SND = (() => {
   let ctx = null, master = null, on = true;

@@ -1,9 +1,9 @@
-/* Cozy Bowling (prototype) offline helper: keeps a copy of this game on the device so it plays with no internet.
+/* Roly Poly Lanes offline helper: keeps a copy of this game on the device so it plays with no internet.
  * It only looks after this game's own folder, its font, and the Dress-Up Closet's friend drawings
  * (../dress-up/js/visit.js), so every friend can still be invited offline. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
-const PREFIX = "cozy-bowling-v";
-const CACHE = PREFIX + "1";
+const PREFIX = "roly-poly-lanes-v";
+const CACHE = PREFIX + "2";
 const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/alley.js", "js/friends.js", "js/game.js", "js/house-icons.js", "js/house-kit.js", "js/physics.js", "js/sound.js", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

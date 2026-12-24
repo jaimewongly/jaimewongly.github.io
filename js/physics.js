@@ -1,4 +1,4 @@
-// Bowling prototype: the lane and the pins. A flat (top-down) world in metres and seconds: x across the lane,
+// Roly Poly Lanes: the lane and the pins. A flat (top-down) world in metres and seconds: x across the lane,
 // y down the lane from the foul line. The ball and the pins are discs; a pin that is hit hard enough topples,
 // grows a little (a lying pin is longer than a standing one) and slides, knocking its neighbours.
 // The same code runs the game, the friend's turn and the tuning runs, in fixed 1/240 s steps.
