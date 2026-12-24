@@ -1,68 +1,100 @@
-// Pinball prototype: the game loop, touch controls, the gentle three-ball game and placeholder drawing.
+// Little Pinball: the game loop, touch controls, the three goals, the big show and the gentle three-ball game.
 (() => {
   'use strict';
-  const P = window.PB_PHYS, PH = P.PH, SND = window.SND;
+  const P = window.PB_PHYS, PH = P.PH, SND = window.SND, D = window.PB_DRAW;
   const $ = (id) => document.getElementById(id);
-  const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
-  const INK = '#7a4e32';
-  const COL = { rail: '#c08a5c', field: '#fff6e4', lane: '#f6e6c8', apron: '#d9a877', bumper: '#9fd9c0', bumperHit: '#c7ecdc', cap: '#fffaf3',
-    sling: '#f08a72', slingHit: '#f7b3a2', flip: '#f7cf6b', star: '#f7cf6b', starOff: '#efe2c8', ball: '#8ecbe6', ballShade: '#eaf6fb',
-    plunger: '#f08a72', sky: '#a9d3ea' };
+  const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage'), table = $('table');
 
   // ---- rules (all in one place) ----
   const RULES = {
     BALLS: 3,              // balls per game
-    BUMPER: 100, SLING: 50, STAR: 250, ALL_STARS: 1000,
+    BUMPER: 50, SLING: 10, LANE: 100, TARGET: 100, ORBIT: 100, SPIN: 10, DISH: 250, STAR: 50, BOTH_STARS: 250,
+    GOAL: 500, SHOW: 2500,
     NEXT_BALL: 1.0,        // seconds between a drain and the next ball
     END_BEAT: 1.1,         // seconds between the last drain and the end card
     PULL_PX: 90,           // drag length for a full plunger pull (grows a little on iPad)
+    DISH_HOLD: 0.9, SHOW_LEN: 7.4, SKIP_AFTER: 1.2, HINT_FLIPS: 4,
   };
-  const BEST_KEY = 'pinball-proto.best';
+  const SAVE_KEY = 'little-pinball.v1';
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GOALS = ['lanes', 'targets', 'arrows'];
+  const GOAL_TEXT = { lanes: 'Top lanes all lit!', targets: 'All three targets!', arrows: 'Four trips up the side!' };
+
+  let save = { best: 0, flips: 0, help: false, sound: true, music: true };
+  try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { /* private mode */ }
+  const keep = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* fine */ } };
+  SND.set(save.sound); SND.music.set(save.music);
 
   const T = P.makeTable();
-  let ball = null, score = 0, shown = 0, ballsLeft = RULES.BALLS, best = 0;
-  let phase = 'ready';              // ready (ball on the plunger) | play | wait (between balls) | over
+  let ball = null, score = 0, shown = 0, ballsLeft = RULES.BALLS;
+  let phase = 'ready';              // ready (ball on the plunger) | play | wait (between balls) | show | over
   let tNow = 0, wait = 0, pull = 0, pullTick = 0, plungerPtr = null, keyPull = false;
-  let popups = [], confetti = [], party = 0, starsReset = 0, still = null;
+  let popups = [], confetti = [], party = 0, still = null, banner = null, bannerEnd = 0;
+  let goals = {}, arrows = [0, 0], starsReset = 0, spins = 0, spinT = 0, dishT = 0, show = null;
   const lastSnd = {};
-  try { best = +localStorage.getItem(BEST_KEY) || 0; } catch (e) { /* private mode */ }
+  let touched = false;
 
-  // ---- layout: the table fills the stage, drawn at the device's pixel ratio ----
-  let scale = 1, dpr = 1;
+  // ---- layout: the table and its backglass fill the stage, drawn at the device's pixel ratio ----
+  let scale = 1, dpr = 1, ready = false;
   function fit() {
     const r = stage.getBoundingClientRect();
-    scale = Math.max(0.3, Math.min(r.width / T.W, r.height / T.H));
+    scale = Math.max(0.3, Math.min(r.width / D.VIEW.w, r.height / D.VIEW.h));
     dpr = Math.min(3, window.devicePixelRatio || 1);
-    cv.style.width = Math.round(T.W * scale) + 'px'; cv.style.height = Math.round(T.H * scale) + 'px';
-    cv.width = Math.round(T.W * scale * dpr); cv.height = Math.round(T.H * scale * dpr);
+    const w = Math.round(D.VIEW.w * scale), h = Math.round(D.VIEW.h * scale);
+    table.style.width = w + 'px'; table.style.height = h + 'px';
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    cv.width = Math.round(D.VIEW.w * scale * dpr); cv.height = Math.round(D.VIEW.h * scale * dpr);
+    $('say').style.fontSize = Math.max(9.5, 13 * scale).toFixed(1) + 'px';   // the helper line grows and shrinks with the table
+    if (ready) D.buildStill(T, scale * dpr);
   }
   window.addEventListener('resize', fit); window.addEventListener('orientationchange', fit);
 
   // ---- little helpers ----
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
-  function say(t) { $('say').textContent = t; }
+  function say(t) { const el = $('say'); el.textContent = t; el.hidden = !t; }
   function sound(name, gap, ...a) {   // never the same sound twice inside `gap` seconds (a ball can rattle)
-    if (tNow - (lastSnd[name] || -9) < gap) return;
+    if (!touched || tNow - (lastSnd[name] || -9) < gap) return;   // (and nothing before the first tap: sound may only start from one)
     lastSnd[name] = tNow; SND[name](...a);
   }
+  let chipKey = '';
   function chips() {
-    $('scoreChip').textContent = 'Score ' + fmt(shown);
-    $('bestChip').textContent = 'Best ' + fmt(Math.max(best, 0));
-    const dots = $('ballChip').querySelectorAll('.dot');
-    dots.forEach((d, i) => d.classList.toggle('on', i < ballsLeft));
+    const k = [ballsLeft, save.best, GOALS.map((g) => (goals[g] ? 1 : 0)).join('')].join('|');
+    if (k === chipKey) return;
+    chipKey = k;
+    $('ballChip').querySelectorAll('img').forEach((d, i) => { d.src = 'img/lights/ball-dot-' + (i < ballsLeft ? 'on' : 'off') + '.svg'; });
     $('ballChip').setAttribute('aria-label', 'Balls left: ' + ballsLeft);
+    $('goalChip').querySelectorAll('img').forEach((d, i) => { d.src = 'img/lights/goal-' + GOALS[i] + (goals[GOALS[i]] ? '-on' : '-off') + '.svg'; });
+    $('goalChip').setAttribute('aria-label', 'Goals done: ' + GOALS.filter((g) => goals[g]).length + ' of 3');
+    $('bestChip').textContent = 'Best ' + fmt(save.best);
   }
-  function add(points, x, y) {
+  function add(points, x, y, col = 'butter', big = false) {
     score += points;
-    popups.push({ x, y, t: 0, text: '+' + points });
+    popups.push({ x, y, t: 0, text: '+' + points, col, big });
     if (popups.length > 8) popups.shift();
   }
+  function flag(text, sub, secs = 1.8) { banner = { text, sub }; bannerEnd = tNow + secs; }
+
+  // ---- lights ----
+  function resetLights() {
+    goals = {}; arrows = [0, 0]; starsReset = 0;
+    T.lanes.forEach((s) => { s.lit = false; }); T.targets.forEach((s) => { s.lit = false; }); T.stars.forEach((s) => { s.lit = false; });
+  }
+  // In the big show the lights switch on one after another, from the flippers up to the top, and stay on.
+  const showOn = (y) => show && show.t > 0.5 + ((T.H - y) / T.H) * 2.6;
+  function lit(kind, id) {
+    if (kind === 'lane') return T.lanes[id].lit || showOn(94);
+    if (kind === 'arrow') return arrows[id >> 2] > (id & 3) || showOn(T.arrowY[id & 3]);
+    if (kind === 'big') return GOALS.filter((g) => goals[g]).length > id || showOn(T.bigArrows[id][1]);
+    if (kind === 'star') return T.stars[id].lit || showOn(392);
+    if (kind === 'target') return T.targets[id].lit;
+    return false;
+  }
+  const nextArrow = (side) => (goals.arrows || show || arrows[side] >= 4 ? -1 : arrows[side]);
 
   // ---- the game ----
   function newGame() {
-    score = 0; shown = 0; ballsLeft = RULES.BALLS; party = 0; confetti = []; popups = [];
-    T.stars.forEach((s) => { s.lit = false; });
+    score = 0; shown = 0; ballsLeft = RULES.BALLS; party = 0; confetti = []; popups = []; banner = null; show = null; spins = 0;
+    resetLights();
     $('endCard').hidden = true;
     serve('Pull down and let go to launch');
   }
@@ -70,7 +102,7 @@
     ball = P.newBall(T); ball.y -= 46;          // it drops onto the plunger
     phase = 'ready'; still = null; pull = 0; plungerPtr = null;
     say(text); chips();
-    if (SND.ctx) SND.ready();   // not before the first touch: sound may only start from a tap
+    if (touched) SND.ready();   // not before the first touch: sound may only start from a tap
   }
   function launch() {
     if (!ball || !P.atRest(T, ball)) return;
@@ -92,26 +124,54 @@
   function endGame() {
     phase = 'over'; shown = score;
     T.flippers.forEach((f) => { f.held = false; }); ptrs.clear();
-    const isBest = score > best, old = best;
-    if (isBest) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* fine */ } }
+    const isBest = score > save.best, old = save.best;
+    if (isBest) { save.best = score; keep(); }
     chips();
+    $('endArt').className = 'card ' + (isBest ? 'high' : 'close');
     $('endTitle').textContent = isBest ? 'New high score!' : 'So close!';
     $('endScore').textContent = 'Score ' + fmt(score);
-    $('endBest').textContent = 'Best ' + fmt(best);
+    $('endBest').textContent = 'Best ' + fmt(save.best);
     $('endSub').textContent = isBest ? (old > 0 ? 'You beat your old best of ' + fmt(old) + '. Hooray!' : 'Your very first best. Hooray!')
-      : 'Just ' + fmt(best - score + 1) + ' more for a new best. Nice playing!';
+      : 'Just ' + fmt(save.best - score + 1) + ' more for a new best. Nice playing!';
     $('endCard').hidden = false;
     say('');
-    if (isBest) { SND.fanfare(); SND.card(2.1); startParty(); } else { SND.close(); }
+    if (isBest) { SND.fanfare(); SND.card(2.1); startParty(8); } else { SND.close(); }
   }
-  // the high-score party: flat stars and dots drifting down for a good long while (no flashing, no glow)
-  function startParty() {
-    party = 8;
+  // a party: the artist's flat stars and dots drifting down for a good long while (no flashing, no glow)
+  function startParty(secs) {
+    party = secs;
     if (reduced) return;
-    const cols = ['#f7cf6b', '#9fd9c0', '#f08a72', '#a9d3ea', '#fffaf3'];
-    for (let i = 0; i < 70; i++) confetti.push({ x: Math.random() * T.W, y: -20 - Math.random() * 520, vy: 70 + Math.random() * 70, sway: Math.random() * 6.28,
-      r: 4 + Math.random() * 4, c: cols[i % cols.length], star: i % 3 === 0, rot: Math.random() * 6.28 });
+    const cols = ['coral', 'butter', 'mint', 'sky'];
+    for (let i = 0; i < 70; i++) confetti.push({ id: 'confetti-' + (i % 3 === 0 ? 'star-' : 'dot-') + cols[i % 4], x: Math.random() * T.W, y: -140 - Math.random() * 560,
+      vy: 70 + Math.random() * 70, sway: Math.random() * 6.28, s: 0.9 + Math.random() * 0.7, rot: Math.random() * 6.28 });
   }
+
+  // one of the three goals is done; the third starts the big show
+  function goal(name) {
+    if (goals[name]) return;
+    goals[name] = true; add(RULES.GOAL, 166, 330, 'coral', true); chips();
+    const n = GOALS.filter((g) => goals[g]).length;
+    if (n === 3) { startShow(); return; }
+    SND.goal(); flag(GOAL_TEXT[name], n === 2 ? 'One more goal for the big show' : 'Two more goals for the big show', 2.2);
+  }
+  // The big show: a celebration only (no extra ball). The ball waits in the dish, every light comes on in turn,
+  // the title lights letter by letter and the reels count up. Taps are ignored for 1.2 s, then a tap skips.
+  function startShow() {
+    show = { t: 0, from: ball ? { x: ball.x, y: ball.y } : null, base: score };
+    phase = 'show'; if (ball) { ball.held = true; ball.vx = ball.vy = 0; }
+    score += RULES.SHOW; say('');
+    SND.music.rest(true); SND.show();
+    banner = { text: 'The big show!', sub: '+' + fmt(RULES.SHOW) + ' points' }; bannerEnd = 1e9;
+    confetti = []; startParty(RULES.SHOW_LEN - 0.4);
+  }
+  function endShow() {
+    show = null; banner = null; phase = 'play'; confetti = []; party = 0;
+    resetLights(); chips(); SND.music.rest(false);
+    if (ball) { ball.x = T.dish.x; ball.y = T.dish.y; dishT = tNow + 0.35; }
+    say('All the lights are ready again');
+    sayEnd = tNow + 2.5;
+  }
+  let sayEnd = 0;
 
   const ev = [];
   function tick(dt) {
@@ -120,44 +180,78 @@
     const res = P.step(T, phase === 'over' ? null : ball, dt, ev);
     for (const e of ev) {
       const k = e[0];
-      if (k === 'bumper') { const b = T.bumpers[e[2]]; b.hitT = tNow; add(RULES.BUMPER, b.x, b.y - 26); sound('bumper', 0.06, e[2]); }
-      else if (k === 'sling') { T.tri[e[2]].hitT = tNow; add(RULES.SLING, e[2] ? 262 : 74, 450); sound('sling', 0.09); }
+      if (k === 'bumper') { const b = T.bumpers[e[2]]; b.hitT = tNow; add(RULES.BUMPER, b.x, b.y - 30, ['coral', 'mint', 'butter'][e[2]]); sound('bumper', 0.06, e[2]); }
+      else if (k === 'sling') { T.tri[e[2]].hitT = tNow; add(RULES.SLING, e[2] ? 262 : 70, 452, 'coral'); sound('sling', 0.09); }
       else if (k === 'wall') { if (e[1] > 150) sound('wall', 0.07, e[1]); if (e[1] > 520 && tNow - (lastSnd.wallBuzz || -9) > 0.12) { lastSnd.wallBuzz = tNow; SND.buzz('light'); } }
-      else if (k === 'star') {
+      else if (k === 'lane') {
+        const s = T.lanes[e[2]];
+        if (!s.lit) { s.lit = true; add(RULES.LANE, s.x, s.y + 30, 'mint'); SND.star(e[2]); if (T.lanes.every((q) => q.lit)) goal('lanes'); }
+      } else if (k === 'target') {
+        const s = T.targets[e[2]];
+        if (!s.lit) { s.lit = true; add(RULES.TARGET, s.x - 26, s.y, 'coral'); SND.target(e[2]); if (T.targets.every((q) => q.lit)) goal('targets'); }
+        else if (e[1] > 150) sound('wall', 0.07, e[1]);
+      } else if (k === 'orbit') {
+        const o = T.orbits[e[2]];
+        add(RULES.ORBIT, o.x, o.y - 24, 'butter');
+        if (!goals.arrows && arrows[o.id] < 4) { arrows[o.id]++; SND.orbit(arrows[o.id]); if (arrows[o.id] === 4) goal('arrows'); } else sound('orbit', 0.2, 2);
+      } else if (k === 'spin') { spins = Math.min(14, spins + Math.max(1, Math.round(e[1] / 110))); }
+      else if (k === 'dish') {
+        ball.held = true; ball.x = T.dish.x; ball.y = T.dish.y; ball.vx = ball.vy = 0; dishT = tNow + RULES.DISH_HOLD;
+        add(RULES.DISH, T.dish.x - 4, T.dish.y - 34, 'mint', true); SND.dish();
+      } else if (k === 'star') {
         const s = T.stars[e[2]];
         if (!s.lit && !starsReset) {
-          s.lit = true; add(RULES.STAR, s.x, s.y - 22);
-          if (T.stars.every((q) => q.lit)) { add(RULES.ALL_STARS, 168, 330); SND.stars(); starsReset = tNow + 1.4; say('All three stars! Lovely.'); }
+          s.lit = true; add(RULES.STAR, s.x, s.y - 26, 'butter');
+          if (T.stars.every((q) => q.lit)) { add(RULES.BOTH_STARS, 166, 392, 'butter', true); SND.stars(); starsReset = tNow + 1.4; }
           else SND.star(e[2]);
         }
       } else if (k === 'out') { phase = 'play'; }
     }
     if (starsReset && tNow > starsReset) { starsReset = 0; T.stars.forEach((s) => { s.lit = false; }); }
+    // the spinner pays a little for every turn
+    if (spins > 0 && tNow > spinT) { spins--; spinT = tNow + 0.085; score += RULES.SPIN; SND.spin(); }
+    // the dish holds the ball for a moment, then pops it back up the lane and over the top
+    if (ball && ball.held && !show && tNow > dishT) { ball.held = false; ball.cool = 0.9; ball.vx = -40; ball.vy = -840; ball.inLane = false; SND.eject(); }
+    if (show) {
+      show.t += dt;
+      if (ball && show.from) { const k = reduced ? 1 : Math.min(1, show.t / 0.5); ball.x = show.from.x + (T.dish.x - show.from.x) * k; ball.y = show.from.y + (T.dish.y - show.from.y) * k; }
+      if (show.t > RULES.SKIP_AFTER && banner && !banner.skip) { banner = { text: 'The big show!', sub: '+' + fmt(RULES.SHOW) + ' points  ·  tap to skip', skip: true }; }
+      if (show.t > RULES.SHOW_LEN) endShow();
+    }
+    if (banner && tNow > bannerEnd) banner = null;
+    if (sayEnd && tNow > sayEnd) { sayEnd = 0; if (phase === 'play') say(''); }
     if (res === 'drain') onDrain();
     if (phase === 'wait') { wait -= dt; if (wait <= 0) afterWait(); }
     // the keyboard plunger fills while the key is held
     if (keyPull && ball && P.atRest(T, ball)) setPull(Math.min(1, pull + dt / 0.9));
     // Backstop: a ball that has barely moved for 3 s out on the table gets a small bump (a held flipper may cradle it).
-    if (ball && !ball.inLane && !T.flippers.some((f) => f.held)) {
+    if (ball && !ball.inLane && !ball.held && !T.flippers.some((f) => f.held)) {
       if (!still || Math.hypot(ball.x - still.x, ball.y - still.y) > 10) still = { x: ball.x, y: ball.y, t: tNow };
-      else if (tNow - still.t > 3) { ball.vx += (ball.x < 168 ? 1 : -1) * 150; ball.vy -= 260; still = null; SND.buzz('light'); }
+      else if (tNow - still.t > 3) { ball.vx += (ball.x < 166 ? 1 : -1) * 150; ball.vy -= 260; still = null; SND.buzz('light'); }
     } else still = null;
     for (const p of popups) p.t += dt;
     if (popups.length && popups[0].t > 0.9) popups.shift();
     if (party > 0) {
       party -= dt;
-      for (const c of confetti) { c.y += c.vy * dt; c.sway += dt * 2; c.rot += dt * 1.2; if (c.y > T.H + 20 && party > 2) c.y = -20; }
+      for (const c of confetti) { c.y += c.vy * dt; c.sway += dt * 2; c.rot += dt * 1.2; if (c.y > T.H + 20 && party > 2) c.y = -140; }
+      if (party <= 0) confetti = [];
     }
-    if (shown < score) shown = Math.min(score, shown + Math.max(10, (score - shown) * 6) * dt);
+    if (shown < score) shown = Math.min(score, shown + Math.max(10, (score - shown) * (show ? 1.2 : 6)) * dt);
   }
 
   // ---- controls: tap the left or right half for a flipper; drag down to pull the plunger ----
   const ptrs = new Map();
-  function setFlippers(fromKeys) {
+  const keys = [false, false];
+  function setFlippers() {
     T.flippers.forEach((f, i) => {
       let held = !!keys[i];
       for (const p of ptrs.values()) if (p.side === i) held = true;
-      if (held && !f.held) { SND.flip(f.side); SND.buzz('select'); }
+      if (held && !f.held) {
+        SND.flip(f.side); SND.buzz('select');
+        // a flip also moves the lit top-lane stars along, so you can steer them under the ball
+        if (!goals.lanes && !show) { const l = T.lanes.map((s) => s.lit); T.lanes.forEach((s, j) => { s.lit = l[(j + (i ? 2 : 1)) % 3]; }); }
+        if (phase === 'play' && save.flips < RULES.HINT_FLIPS) { save.flips++; keep(); }
+      }
       f.held = held;
     });
   }
@@ -166,10 +260,12 @@
     if (q > pullTick && v > pull) SND.tick(q);
     pullTick = q; pull = v;
   }
-  const blocked = (e) => phase === 'over' || (e.target.closest && e.target.closest('button, a, dialog, .card, header'));
+  const anyDialog = () => $('help').open || $('settings').open;
+  const blocked = (e) => phase === 'over' || (e.target.closest && e.target.closest('button, a, dialog, .card, header, label'));
   window.addEventListener('pointerdown', (e) => {
-    if (blocked(e) || $('help').open) return;
-    SND.unlock();
+    if (blocked(e) || anyDialog()) return;
+    touched = true; SND.unlock(); SND.music.start();
+    if (show) { if (show.t > RULES.SKIP_AFTER) endShow(); return; }
     ptrs.set(e.pointerId, { side: e.clientX < window.innerWidth / 2 ? 0 : 1, y0: e.clientY });
     setFlippers();
     if (plungerPtr === null && ball && P.atRest(T, ball)) { plungerPtr = e.pointerId; pull = 0; pullTick = 0; }
@@ -192,11 +288,12 @@
   stage.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  const keys = [false, false];
   const keySide = (e) => (e.code === 'ArrowLeft' || e.code === 'KeyZ' ? 0 : e.code === 'ArrowRight' || e.code === 'KeyM' || e.code === 'Slash' ? 1 : -1);
   const isPullKey = (e) => e.code === 'Space' || e.code === 'ArrowDown';
   window.addEventListener('keydown', (e) => {
-    if (phase === 'over' || $('help').open || e.repeat) return;
+    if (phase === 'over' || anyDialog() || e.repeat) return;
+    touched = true; SND.music.start();
+    if (show) { if (show.t > RULES.SKIP_AFTER && (keySide(e) >= 0 || isPullKey(e) || e.code === 'Enter')) endShow(); return; }
     const s = keySide(e);
     if (s >= 0) { keys[s] = true; setFlippers(); e.preventDefault(); }
     else if (isPullKey(e)) { if (!keyPull) { keyPull = true; pull = 0; pullTick = 0; } e.preventDefault(); }
@@ -207,135 +304,64 @@
     else if (isPullKey(e) && keyPull) { keyPull = false; if (pull > 0.06) launch(); pull = 0; pullTick = 0; }
   });
 
-  $('againBtn').addEventListener('click', () => { SND.tap(); newGame(); });
-  $('helpBtn').addEventListener('click', () => $('help').showModal());
-  $('soundBtn').addEventListener('click', () => { SND.set(!SND.on); $('soundBtn').setAttribute('aria-pressed', String(SND.on)); if (SND.on) SND.tap(); });
-  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
+  // ---- buttons, How to play, settings ----
+  $('againBtn').addEventListener('click', () => { SND.unlock(); SND.tap(); newGame(); });
+  $('helpBtn').addEventListener('click', () => { SND.tap(); $('help').showModal(); });
+  $('help').addEventListener('close', () => { if (!save.help) { save.help = true; keep(); } });
+  $('setBtn').addEventListener('click', () => {
+    SND.tap();
+    $('optSound').checked = SND.on; $('optMusic').checked = SND.music.on;
+    $('optHapRow').hidden = !window.cozyHaptic;
+    try { $('optHap').checked = localStorage.getItem('cozy.haptics') !== 'off'; } catch (e) { /* ignore */ }
+    $('settings').showModal();
+  });
+  $('optSound').addEventListener('change', (e) => { save.sound = e.target.checked; SND.set(save.sound); keep(); if (save.sound) { SND.unlock(); SND.tap(); } });
+  $('optMusic').addEventListener('change', (e) => { save.music = e.target.checked; SND.music.set(save.music); keep(); });
+  $('optHap').addEventListener('change', (e) => { try { localStorage.setItem('cozy.haptics', e.target.checked ? 'on' : 'off'); } catch (err) { /* ignore */ } if (e.target.checked) SND.buzz('medium'); });
 
-  // ---- drawing (placeholders in the house style: flat fills, one brown outline, no glows) ----
-  function path(pts, close) { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); if (close) ctx.closePath(); }
-  function blob(x, y, r, fill, lw = 2) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fillStyle = fill; ctx.fill(); if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.stroke(); } }
-  function starPath(x, y, r, rot = -Math.PI / 2) {
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) { const a = rot + (i * Math.PI) / 5, q = i % 2 ? r * 0.5 : r; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); }
-    ctx.closePath();
-  }
-  function draw() {
-    const k = scale * dpr;
-    ctx.setTransform(k, 0, 0, k, 0, 0);
-    ctx.clearRect(0, 0, T.W, T.H);
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-
-    // the cabinet: rail, then the playfield
-    path(T.outer, true);
-    ctx.strokeStyle = INK; ctx.lineWidth = 16; ctx.stroke();
-    ctx.strokeStyle = COL.rail; ctx.lineWidth = 12; ctx.stroke();
-    ctx.fillStyle = COL.field; ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
-    // the launch lane
-    ctx.fillStyle = COL.lane; ctx.fillRect(PH.LANE_X, 170, 352 - PH.LANE_X - 1, 470);
-    // the drain: a soft dark gap between the aprons
-    ctx.fillStyle = '#e9d6b6'; ctx.fillRect(104, 600, 128, 40);
-    // aprons under the guides
-    for (const pts of [[[11, 505], [104, 556], [104, 640], [11, 640]], [[PH.LANE_X, 505], [232, 556], [232, 640], [PH.LANE_X, 640]]]) {
-      path(pts, true); ctx.fillStyle = COL.apron; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
-    }
-    // lane wall
-    ctx.beginPath(); ctx.moveTo(PH.LANE_X, 640); ctx.lineTo(PH.LANE_X, 170);
-    ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = COL.rail; ctx.lineWidth = 3.4; ctx.stroke();
-    // the little gate at the top of the lane
-    ctx.beginPath(); ctx.moveTo(PH.LANE_X, 168); ctx.lineTo(PH.LANE_X - 5, 150); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
-
-    // stars to roll over
-    for (const s of T.stars) {
-      blob(s.x, s.y, s.r, COL.field, 0);
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.setLineDash([3, 5]); ctx.strokeStyle = '#d8bf97'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
-      starPath(s.x, s.y, 10); ctx.fillStyle = s.lit ? COL.star : COL.starOff; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.stroke();
-    }
-    // kickers
-    T.tri.forEach((pts) => {
-      const hit = pts.hitT != null && tNow - pts.hitT < 0.12;
-      path(pts, true); ctx.fillStyle = hit ? COL.slingHit : COL.sling; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
-    });
-    // the peg under the arch
-    for (const c of T.pegs) blob(c.x, c.y, c.r, COL.star);
-    // pop bumpers (a small squash when hit: a flat colour swap and a slightly bigger ring)
-    for (const b of T.bumpers) {
-      const hit = b.hitT != null && tNow - b.hitT < 0.12, g = hit && !reduced ? 2.5 : 0;
-      blob(b.x, b.y, b.r + g, hit ? COL.bumperHit : COL.bumper);
-      blob(b.x, b.y, b.r * 0.55, COL.cap, 1.8);
-      starPath(b.x, b.y, 5.5); ctx.fillStyle = COL.star; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke();
-    }
-    // the plunger: a knob on a spring that squashes as you pull
-    const py = 600 + pull * 18;
-    ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); for (let i = 0; i <= 6; i++) { const y = py + 8 + ((640 - py - 8) * i) / 6; ctx[i ? 'lineTo' : 'moveTo'](339 + (i % 2 ? 6 : -6), y); } ctx.stroke();
-    ctx.beginPath(); ctx.roundRect(339 - 10, py, 20, 9, 3); ctx.fillStyle = COL.plunger; ctx.fill(); ctx.stroke();
-    // a flat pull meter beside the lane while you pull
-    if (pull > 0.02) {
-      ctx.fillStyle = COL.field; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(300, 520, 14, 84, 7); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = pull > 0.75 ? '#f08a72' : pull > 0.4 ? '#f7cf6b' : '#9fd9c0';
-      const h = 78 * pull; ctx.beginPath(); ctx.roundRect(303, 601 - h, 8, h, 4); ctx.fill();
-    }
-    // flippers
-    for (const f of T.flippers) {
-      const [tx, ty] = P.flipTip(f), a = Math.atan2(ty - f.py, tx - f.px), nx = -Math.sin(a), ny = Math.cos(a), r0 = 9, r1 = 5.5;
-      ctx.beginPath();
-      ctx.arc(f.px, f.py, r0, a + Math.PI / 2, a - Math.PI / 2);
-      ctx.lineTo(tx - nx * r1, ty - ny * r1);
-      ctx.arc(tx, ty, r1, a - Math.PI / 2, a + Math.PI / 2);
-      ctx.closePath();
-      ctx.fillStyle = COL.flip; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
-      blob(f.px, f.py, 3, COL.cap, 1.5);
-    }
-    // the ball (it squashes a touch onto the plunger as you pull)
-    if (ball) {
-      const by = P.atRest(T, ball) ? ball.y + pull * 18 : ball.y;
-      blob(ball.x, by, PH.R, COL.ball);
-      ctx.beginPath(); ctx.arc(ball.x + Math.cos(ball.spin) * 3, by + Math.sin(ball.spin) * 3, 2.2, 0, 6.2832); ctx.fillStyle = COL.ballShade; ctx.fill();
-    }
-    // score pops
-    ctx.textAlign = 'center'; ctx.font = '600 13px Fredoka, system-ui, sans-serif';
-    for (const p of popups) {
-      const y = p.y - (reduced ? 0 : p.t * 26);
-      ctx.lineWidth = 3.5; ctx.strokeStyle = COL.cap; ctx.strokeText(p.text, p.x, y);
-      ctx.fillStyle = INK; ctx.fillText(p.text, p.x, y);
-    }
-    // the party
-    for (const c of confetti) {
-      const x = c.x + Math.sin(c.sway) * 12;
-      if (c.star) { starPath(x, c.y, c.r + 2, c.rot); ctx.fillStyle = c.c; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.stroke(); }
-      else blob(x, c.y, c.r * 0.7, c.c, 1.4);
-    }
-  }
+  // ---- drawing ----
+  const view = {
+    T, lit, next: nextArrow, reduced,
+    get ball() { return ball; }, get pull() { return pull; }, get t() { return tNow; }, get popups() { return popups; }, get confetti() { return confetti; },
+    get banner() { return banner; }, get shown() { return shown; },
+    get letters() { return show ? Math.max(0, Math.floor((show.t - 0.6) / 0.3)) : null; },
+    get gateOpen() { return !!(ball && ball.inLane && ball.y < 250); },
+    get dishOn() { return !!(ball && ball.held && (!show || show.t > 0.5)); },
+    get meter() { return !!(ball && phase === 'ready' && P.atRest(T, ball)); },
+    get hint() { return phase === 'play' && !show && save.flips < RULES.HINT_FLIPS ? 1 - (save.flips / RULES.HINT_FLIPS) * 0.7 : 0; },
+  };
+  const draw = () => { if (ready) D.draw(ctx, scale * dpr, view); };
 
   // ---- the loop: real time, in small fixed steps ----
-  let last = 0, acc = 0, manual = false, lastChip = -1;
+  let last = 0, acc = 0, manual = false;
   function advance(dt) {
     acc += dt;
     let n = 0;
     while (acc >= PH.DT && n++ < 240) { acc -= PH.DT; tick(PH.DT); }
     if (n >= 240) acc = 0;
-    if (Math.round(shown) !== lastChip) { lastChip = Math.round(shown); chips(); }
   }
   function frame(ts) {
-    if (!manual) { const dt = Math.min(0.05, (ts - last) / 1000 || 0); advance(dt); }
+    if (!manual && ready) { const dt = Math.min(0.05, (ts - last) / 1000 || 0); advance(dt); }
     last = ts;
     draw();
     requestAnimationFrame(frame);
   }
 
   fit(); chips(); newGame();
+  D.load().then(() => { ready = true; fit(); });
   requestAnimationFrame(frame);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  // first visit: show How to play once
+  if (!save.help && !/[?&]nohelp/.test(location.search)) { try { $('help').showModal(); } catch (e) { /* older browsers: the ? button still works */ } }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // test hooks (used by the headless checks and the GIF capture)
   window.__pb = {
     T, PH, RULES,
-    get state() { return { phase, score, ballsLeft, best, pull, t: tNow, ball: ball && { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy, inLane: ball.inLane }, flips: T.flippers.map((f) => f.a) }; },
-    set manual(v) { manual = !!v; }, advance, draw, fit,
-    place(x, y, vx = 0, vy = 0) { if (!ball) ball = P.newBall(T); Object.assign(ball, { x, y, vx, vy, inLane: false }); phase = 'play'; },
+    get state() { return { ready, phase, score, shown, ballsLeft, best: save.best, pull, t: tNow, goals: { ...goals }, arrows: [...arrows], show: show && show.t, flips: T.flippers.map((f) => f.a), save: { ...save },
+      ball: ball && { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy, inLane: ball.inLane, held: ball.held } }; },
+    set manual(v) { manual = !!v; }, advance, draw, fit, goal,
+    place(x, y, vx = 0, vy = 0) { if (!ball) ball = P.newBall(T); Object.assign(ball, { x, y, vx, vy, inLane: false, held: false, cool: 0 }); phase = 'play'; },
     launch(v) { pull = v; launch(); pull = 0; }, setScore(n) { score = n; },
   };
 })();

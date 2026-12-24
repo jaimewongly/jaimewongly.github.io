@@ -230,6 +230,70 @@ window.SND = (() => {
         [LN.C6, LN.G6].forEach((f) => v.bell({ at: 1.86, f, vol: 0.06, parts: LINST.chime, len: 1.6, wet: 0.4 }));
       }, at);
     },
+    // a stand-up target drops: a woody knock and a note
+    target(id = 0) { buzz('medium'); lab(LV.star, (v) => { v.tone({ f: 260, to: 180, dur: 0.06, vol: 0.08, type: 'triangle', lp: 1600 }); v.bell({ f: [LN.E5, LN.G5, LN.B5][id % 3], vol: 0.06, parts: LINST.celesta, len: 0.7, wet: 0.3 }); }); },
+    // an arrow lights after a trip up a side lane: a quick rising pair
+    orbit(n = 0) { buzz('light'); lab(LV.star, (v) => [0, 1].forEach((i) => v.bell({ at: i * 0.08, f: [LN.C5, LN.D5, LN.E5, LN.G5, LN.A5][Math.min(4, n + i)], vol: 0.065, parts: LINST.glock, len: 0.5, wet: 0.3 }))); },
+    // the spinner ticks round (no buzz: it would chatter)
+    spin() { lab(LV.tap, (v) => v.tone({ f: 1500, dur: 0.022, vol: 0.035, type: 'triangle', lp: 3600, attack: 0.002 })); },
+    // the ball drops into the dish, and pops back out
+    dish() { buzz('medium'); lab(LV.star, (v) => { v.tone({ f: 240, to: 150, glide: 0.08, dur: 0.12, vol: 0.08, type: 'sine', lp: 1200 }); v.bell({ at: 0.1, f: LN.A5, vol: 0.06, parts: LINST.chime, len: 0.8, wet: 0.4 }); }); },
+    eject() { buzz('light'); lab(LV.launch, (v) => v.tone({ f: 260, to: 700, glide: 0.1, dur: 0.14, vol: 0.06, type: 'triangle', lp: 2400 })); },
+    // one of the three goals is done: a short happy run
+    goal() {
+      [['medium', 0.02], ['light', 0.26], ['medium', 0.5]].forEach(([k, t]) => buzz(k, t));
+      lab(LV.win, (v) => [[LN.C5, 0], [LN.E5, 0.12], [LN.G5, 0.24], [LN.C6, 0.36], [LN.E6, 0.5]].forEach(([f, t]) => v.bell({ at: t, f, vol: 0.07, parts: LINST.musicBox, wet: 0.3 })));
+    },
+    // the big show: a long music-box tune, with a buzz on its strong beats only
+    show() {
+      const tune = [[LN.G5, 0], [LN.C6, 0.25], [LN.E6, 0.5], [LN.G6, 0.75], [LN.E6, 1.0], [LN.C6, 1.25], [LN.D6, 1.5], [LN.B5, 1.75],
+        [LN.A5, 2.0], [LN.C6, 2.25], [LN.F6, 2.5], [LN.A6, 2.75], [LN.G6, 3.0], [LN.E6, 3.25], [LN.D6, 3.5], [LN.G6, 3.75],
+        [LN.E6, 4.0], [LN.G6, 4.25], [LN.C7, 4.5], [LN.G6, 4.75], [LN.A6, 5.0], [LN.F6, 5.25], [LN.D6, 5.5], [LN.B5, 5.75], [LN.C6, 6.0]];
+      for (let t = 0; t <= 6; t += 1) buzz(t % 2 ? 'light' : 'medium', t + 0.02);
+      buzz('success', 6.3);
+      lab(LV.win, (v) => {
+        tune.forEach(([f, t]) => v.bell({ at: t, f, vol: 0.07, parts: LINST.musicBox, wet: 0.3 }));
+        [[0, [LN.C4, LN.G4]], [1, [LN.C4, LN.E4]], [1.5, [LN.G3, LN.D4]], [2, [LN.F3, LN.C4]], [3, [LN.C4, LN.G4]], [3.5, [LN.G3, LN.D4]], [4, [LN.C4, LN.E4]], [5, [LN.F3, LN.A3]], [5.5, [LN.G3, LN.D4]], [6, [LN.C4, LN.G4]]]
+          .forEach(([t, ch]) => ch.forEach((f) => v.tone({ at: t, f, dur: 0.6, vol: 0.035, type: 'triangle', lp: 900, attack: 0.03 })));
+        [LN.C6, LN.E6, LN.G6].forEach((f) => v.bell({ at: 6.0, f, vol: 0.055, parts: LINST.chime, len: 1.8, wet: 0.4 }));
+      });
+    },
+    music: null,
   };
+
+  // ---- the quiet tune: an eight-bar chiptune loop that sits well under the ball sounds ----
+  api.music = (() => {
+    const BEAT = 0.625, BAR = BEAT * 4;
+    const bars = [
+      [LN.C3, [[LN.E5, 0], [LN.G5, 1], [LN.C6, 2], [LN.G5, 3]]],
+      [LN.A2, [[LN.E5, 0], [LN.A5, 1], [LN.C6, 2], [LN.A5, 3]]],
+      [LN.F2, [[LN.F5, 0], [LN.A5, 1], [LN.C6, 2], [LN.A5, 3]]],
+      [LN.G2, [[LN.D5, 0], [LN.G5, 1], [LN.B5, 2], [LN.D6, 3]]],
+      [LN.C3, [[LN.E5, 0], [LN.C6, 1.5], [LN.G5, 2], [LN.E5, 3]]],
+      [LN.E3, [[LN.G5, 0], [LN.B5, 1], [LN.E6, 2], [LN.B5, 3]]],
+      [LN.F2, [[LN.A5, 0], [LN.C6, 1], [LN.F5, 2], [LN.A5, 3]]],
+      [LN.G2, [[LN.B5, 0], [LN.G5, 1], [LN.D5, 2]]],
+    ];
+    let want = true, rest = false, next = 0, bar = 0, timer = null;
+    function pump() {
+      if (!want || rest || !on || !ctx || ctx.state !== 'running' || document.hidden) { next = 0; return; }
+      const now = ctx.currentTime;
+      if (!next || next < now - 0.5) next = now + 0.15;
+      while (next < now + 0.6) {
+        const [bass, mel] = bars[bar % bars.length], at = next - now;
+        lab(1, (v) => {
+          [0, 2].forEach((b) => v.tone({ at: at + b * BEAT, f: bass * 2, dur: BEAT * 1.6, vol: 0.02, type: 'triangle', lp: 700, attack: 0.02 }));
+          mel.forEach(([f, b]) => v.tone({ at: at + b * BEAT, f, dur: 0.26, vol: 0.011, type: 'square', lp: 1900, attack: 0.008, wet: 0.25 }));
+        });
+        bar++; next += BAR;
+      }
+    }
+    return {
+      get on() { return want; },
+      set(v) { want = !!v; if (want && !timer) timer = setInterval(pump, 200); },
+      rest(v) { rest = !!v; },
+      start() { if (!timer) timer = setInterval(pump, 200); },
+    };
+  })();
   return api;
 })();

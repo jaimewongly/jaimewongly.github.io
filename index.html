@@ -4,60 +4,80 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#f3e2c6">
-  <title>Little Pinball · prototype</title>
-  <meta name="description" content="A physics prototype for a cozy pinball game: two flippers, a plunger, three bumpers and a gentle three-ball game.">
+  <title>Little Pinball</title>
+  <meta name="description" content="A cozy little pinball table: pull the plunger, flip the flippers, light all the lights for the big show. Three balls a game.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=pb3">
-  <link rel="stylesheet" href="css/style.css?v=pb3">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%239fd9c0' stroke='%237a4e32' stroke-width='2'/%3E%3Ccircle cx='16' cy='14' r='6' fill='%23fffaf3' stroke='%237a4e32' stroke-width='2'/%3E%3Cpath d='M6 24l8 3M26 24l-8 3' stroke='%237a4e32' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/house-frame.css?v=pb4">
+  <link rel="stylesheet" href="css/style.css?v=pb4">
+  <link rel="icon" href="img/ui/favicon.svg" type="image/svg+xml">
 </head>
 <body>
   <div class="page">
     <header class="hf">
       <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
-      <h1 class="hf-plate"><span class="hf-name">Little Pinball</span><span class="hf-tag">practice table (prototype)</span></h1>
-      <div class="hf-side hf-r"><button class="hf-btn" id="soundBtn" aria-label="Sound on or off" title="Sound on or off" aria-pressed="true"><i data-hi="sound"></i></button></div>
+      <h1 class="hf-plate"><span class="hf-name">Little Pinball</span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
     </header>
 
     <div class="chips">
-      <div class="chip" id="scoreChip">Score 0</div>
-      <div class="chip balls" id="ballChip" aria-label="Balls left: 3"><span>Balls</span><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div>
+      <div class="chip pics" id="ballChip" aria-label="Balls left: 3"><span>Balls</span><img alt="" src="img/lights/ball-dot-on.svg"><img alt="" src="img/lights/ball-dot-on.svg"><img alt="" src="img/lights/ball-dot-on.svg"></div>
+      <div class="chip pics goals" id="goalChip" aria-label="Goals done: 0 of 3"><img alt="" src="img/lights/goal-lanes-off.svg"><img alt="" src="img/lights/goal-targets-off.svg"><img alt="" src="img/lights/goal-arrows-off.svg"></div>
       <div class="chip" id="bestChip">Best 0</div>
     </div>
-    <div class="say" id="say" aria-live="polite">Pull down and let go to launch</div>
 
-    <main class="stage" id="stage"><canvas id="cv" aria-label="The pinball table"></canvas></main>
+    <main class="stage" id="stage">
+      <div class="table" id="table">
+        <canvas id="cv" aria-label="The pinball table"></canvas>
+        <div class="say" id="say" aria-live="polite">Pull down and let go to launch</div>
+      </div>
+    </main>
   </div>
 
   <!-- the end of a game: always kind, and a party for a new best -->
   <div class="card-host" id="endCard" hidden>
-    <div class="card" role="dialog" aria-labelledby="endTitle">
-      <div class="card-title" id="endTitle">New high score!</div>
-      <div class="card-rule"></div>
-      <div class="pills"><span class="pill" id="endScore">Score 0</span><span class="pill" id="endBest">Best 0</span></div>
-      <div class="card-sub" id="endSub"></div>
+    <div class="card-wrap">
+      <div class="card high" id="endArt" role="dialog" aria-labelledby="endTitle">
+        <div class="card-title" id="endTitle">New high score!</div>
+        <div class="pills"><span class="pill" id="endScore">Score 0</span><span class="pill" id="endBest">Best 0</span></div>
+        <div class="card-sub" id="endSub"></div>
+      </div>
       <div class="card-btns"><button class="btn gold" id="againBtn">Play again</button></div>
     </div>
   </div>
 
   <dialog id="help" class="sheet" aria-labelledby="helpTitle">
     <h2 id="helpTitle">How to play</h2>
+    <div class="howto">
+      <figure><img alt="" src="img/howto/howto-1-pull.svg"><figcaption>Pull down and let go to launch</figcaption></figure>
+      <figure><img alt="" src="img/howto/howto-2-left.svg"><figcaption>Tap the left side for the left flipper</figcaption></figure>
+      <figure><img alt="" src="img/howto/howto-3-right.svg"><figcaption>Tap the right side for the right flipper</figcaption></figure>
+    </div>
     <ul class="rules">
-      <li><b>Launch:</b> drag down anywhere and let go. A longer pull is a harder shot.</li>
-      <li><b>Flippers:</b> tap the left half of the screen for the left flipper and the right half for the right one. Hold to keep one up.</li>
-      <li><b>Score:</b> bounce off the round bumpers and roll over the three stars.</li>
+      <li>You can tap <b>anywhere</b> on the left or right half of the screen. Hold to keep a flipper up.</li>
+      <li><b>Three goals:</b> light the three stars at the top, knock down the three targets, and send the ball up a side lane four times.</li>
+      <li>Do all three for <b>the big show</b>. Then the lights start again.</li>
       <li><b>Three balls a game.</b> Beat your best score for a party.</li>
     </ul>
-    <p class="small-print">On a keyboard: the left and right arrows flip, and holding the down arrow or space pulls the plunger.</p>
+    <p class="small-print">Each flip also moves the lit top stars along. On a keyboard: the left and right arrows flip, and holding the down arrow or space pulls the plunger.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
   </dialog>
 
-  <script src="js/house-kit.js?v=pb3"></script>
-  <script src="js/house-icons.js?v=pb3"></script>
-  <script src="js/sound.js?v=pb3"></script>
-  <script src="js/physics.js?v=pb3"></script>
-  <script src="js/game.js?v=pb3"></script>
+  <dialog id="settings" class="sheet" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <label class="opt"><input type="checkbox" id="optSound"> Sound</label>
+    <label class="opt"><input type="checkbox" id="optMusic"> Music</label>
+    <label class="opt" id="optHapRow" hidden><input type="checkbox" id="optHap"> Little buzzes</label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script>window.PB_VER = "pb4";</script>
+  <script src="js/house-kit.js?v=pb4"></script>
+  <script src="js/house-icons.js?v=pb4"></script>
+  <script src="js/sound.js?v=pb4"></script>
+  <script src="js/physics.js?v=pb4"></script>
+  <script src="js/draw.js?v=pb4"></script>
+  <script src="js/game.js?v=pb4"></script>
 </body>
 </html>
