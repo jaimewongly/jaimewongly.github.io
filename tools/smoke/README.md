@@ -69,5 +69,5 @@ To change any of that, copy `smoke.config.example.json` to `smoke.config.json` (
 
 ## The baseline
 
-`baseline/` holds half-size JPEG copies of a full run's screenshots plus that run's report. Games that are
+`baseline/` holds small JPEG copies (half size or less) of a full run's screenshots plus that run's report. Games that are
 always moving will differ a little between runs; `compare.md` is a list of screens to look at, not a verdict.

@@ -241,8 +241,13 @@ class Checker:
         b.cmd("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)
         b.cmd("Storage.clearDataForOrigin", origin=self.base.rstrip("/"), storageTypes="all")
         # belt and braces: an empty page on the same site, wiped by hand (a game may save as it is closed)
-        b.cmd("Page.navigate", url=f"{self.base}/__smoke_blank__"); time.sleep(0.25)
-        b.js("(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} return 1; })()")
+        b.cmd("Page.navigate", url=f"{self.base}/__smoke_blank__")
+        for _ in range(100):   # only wipe once the empty page is really the one showing
+            if b.js("(() => { try { if (location.pathname !== '/__smoke_blank__') return 0; localStorage.clear(); sessionStorage.clear(); return localStorage.length === 0 ? 1 : 0; } catch (e) { return 0; } })()"):
+                break
+            time.sleep(0.05)
+        else:
+            res["why"].append("the robot could not wipe saved data before this page")
         b.pump(); b.take_events()
         url = f"{self.base}/{path}/" + ((hook or {}).get("query") or "")
         save = (hook or {}).get("save")
@@ -364,6 +369,8 @@ def write_report(outdir, meta, results, games, hooks, found):
     if fails:
         L += ["| Game | Size | Screen | Why |", "|---|---|---|---|"]
         L += [f"| {r['path']} | {r['size']} | {r['hook'] or 'start'} | {'; '.join(r['why']).replace('|', '/')} |" for r in fails]
+        if any("slow frames" in w for r in fails for w in r["why"]):
+            L += ["", "About slow frames: the robot's browser draws without a graphics card, so a game that paints one big canvas can be slow at the iPad size here and fine on a real iPad. Check on a device before calling it a bug."]
     else:
         L += ["None."]
     L += ["", "## Every page", "", "| Game | Size | Screen | Result | Why | Elements | Frame ms (avg / worst) | Version |", "|---|---|---|---|---|---|---|---|"]
@@ -396,7 +403,7 @@ def write_report(outdir, meta, results, games, hooks, found):
 
 
 # ---------------------------------------------------------------- baseline and compare
-def save_baseline(outdir, scale=0.5, quality=60):
+def save_baseline(outdir, scale=0.5, quality=55, longest=900):
     from PIL import Image
     base = os.path.join(HERE, "baseline")
     os.makedirs(base, exist_ok=True)
@@ -407,7 +414,8 @@ def save_baseline(outdir, scale=0.5, quality=60):
     for fn in sorted(os.listdir(outdir)):
         if fn.endswith(".jpg"):
             im = Image.open(os.path.join(outdir, fn)).convert("RGB")
-            im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+            k = min(scale, longest / max(im.size))   # half size, and never taller than `longest`, to keep the repo small
+            im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
             im.save(os.path.join(base, fn), "JPEG", quality=quality, optimize=True); n += 1
     for fn in ("report.md", "keys.json"):
         shutil.copyfile(os.path.join(outdir, fn), os.path.join(base, fn))
