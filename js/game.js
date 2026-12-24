@@ -7,12 +7,11 @@
   const INK = '#7a4e32';
   const COL = { rail: '#c08a5c', field: '#fff6e4', lane: '#f6e6c8', apron: '#d9a877', bumper: '#9fd9c0', bumperHit: '#c7ecdc', cap: '#fffaf3',
     sling: '#f08a72', slingHit: '#f7b3a2', flip: '#f7cf6b', star: '#f7cf6b', starOff: '#efe2c8', ball: '#8ecbe6', ballShade: '#eaf6fb',
-    plunger: '#f08a72', net: '#9fd9c0', sky: '#a9d3ea' };
+    plunger: '#f08a72', sky: '#a9d3ea' };
 
   // ---- rules (all in one place) ----
   const RULES = {
     BALLS: 3,              // balls per game
-    SAVER: 10,             // seconds after a ball leaves the lane when a drain is free
     BUMPER: 100, SLING: 50, STAR: 250, ALL_STARS: 1000,
     NEXT_BALL: 1.0,        // seconds between a drain and the next ball
     END_BEAT: 1.1,         // seconds between the last drain and the end card
@@ -24,7 +23,7 @@
   const T = P.makeTable();
   let ball = null, score = 0, shown = 0, ballsLeft = RULES.BALLS, best = 0;
   let phase = 'ready';              // ready (ball on the plunger) | play | wait (between balls) | over
-  let tNow = 0, saverUntil = 0, wait = 0, stillT = 0, pull = 0, pullTick = 0, plungerPtr = null, keyPull = false;
+  let tNow = 0, wait = 0, stillT = 0, pull = 0, pullTick = 0, plungerPtr = null, keyPull = false;
   let popups = [], confetti = [], party = 0, starsReset = 0;
   const lastSnd = {};
   try { best = +localStorage.getItem(BEST_KEY) || 0; } catch (e) { /* private mode */ }
@@ -69,7 +68,7 @@
   }
   function serve(text) {
     ball = P.newBall(T); ball.y -= 46;          // it drops onto the plunger
-    phase = 'ready'; saverUntil = 0; stillT = 0; pull = 0; plungerPtr = null;
+    phase = 'ready'; stillT = 0; pull = 0; plungerPtr = null;
     say(text); chips();
     if (SND.ctx) SND.ready();   // not before the first touch: sound may only start from a tap
   }
@@ -80,19 +79,14 @@
     say('');
   }
   function onDrain() {
-    const saved = tNow < saverUntil;
     ball = null; phase = 'wait';
-    if (saved) {                                  // an early slip is free: the ball comes straight back
-      SND.saved(); wait = 0.7; say('Whoops! That one is free. Here it comes again.');
-      return;
-    }
     SND.drain();
     ballsLeft = Math.max(0, ballsLeft - 1); chips();
     if (ballsLeft > 0) { wait = RULES.NEXT_BALL; say(ballsLeft === 1 ? 'Last ball! You can do it.' : 'Next ball coming up.'); }
     else { wait = RULES.END_BEAT; say('Oh no! That was the last ball.'); }
   }
   function afterWait() {
-    if (ballsLeft > 0) { serve(ballsLeft === 1 && tNow >= saverUntil ? 'Last ball! Pull down and let go.' : 'Pull down and let go to launch'); return; }
+    if (ballsLeft > 0) { serve(ballsLeft === 1 ? 'Last ball! Pull down and let go.' : 'Pull down and let go to launch'); return; }
     endGame();
   }
   function endGame() {
@@ -136,7 +130,7 @@
           if (T.stars.every((q) => q.lit)) { add(RULES.ALL_STARS, 168, 330); SND.stars(); starsReset = tNow + 1.4; say('All three stars! Lovely.'); }
           else SND.star(e[2]);
         }
-      } else if (k === 'out') { phase = 'play'; saverUntil = tNow + RULES.SAVER; }
+      } else if (k === 'out') { phase = 'play'; }
     }
     if (starsReset && tNow > starsReset) { starsReset = 0; T.stars.forEach((s) => { s.lit = false; }); }
     if (res === 'drain') onDrain();
@@ -252,17 +246,6 @@
     // the little gate at the top of the lane
     ctx.beginPath(); ctx.moveTo(PH.LANE_X, 168); ctx.lineTo(PH.LANE_X - 5, 150); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
 
-    // the safety net: a flat mint cushion across the drain while an early slip is still free
-    if (phase === 'play' && tNow < saverUntil) {
-      const left = saverUntil - tNow;
-      ctx.beginPath(); ctx.moveTo(112, 626); ctx.lineTo(224, 626);
-      ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.stroke();
-      ctx.strokeStyle = COL.net; ctx.lineWidth = 6; ctx.stroke();
-      ctx.strokeStyle = COL.field; ctx.lineWidth = 6;      // it shortens as its time runs out
-      const w = 112 * (1 - Math.min(1, left / RULES.SAVER));
-      if (w > 1) { ctx.beginPath(); ctx.moveTo(224 - w, 626); ctx.lineTo(224, 626); ctx.stroke(); }
-    }
-
     // stars to roll over
     for (const s of T.stars) {
       blob(s.x, s.y, s.r, COL.field, 0);
@@ -350,9 +333,9 @@
   // test hooks (used by the headless checks and the GIF capture)
   window.__pb = {
     T, PH, RULES,
-    get state() { return { phase, score, ballsLeft, best, pull, saver: Math.max(0, saverUntil - tNow), t: tNow, ball: ball && { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy, inLane: ball.inLane }, flips: T.flippers.map((f) => f.a) }; },
+    get state() { return { phase, score, ballsLeft, best, pull, t: tNow, ball: ball && { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy, inLane: ball.inLane }, flips: T.flippers.map((f) => f.a) }; },
     set manual(v) { manual = !!v; }, advance, draw, fit,
     place(x, y, vx = 0, vy = 0) { if (!ball) ball = P.newBall(T); Object.assign(ball, { x, y, vx, vy, inLane: false }); phase = 'play'; },
-    endSaver() { saverUntil = 0; }, launch(v) { pull = v; launch(); pull = 0; }, setScore(n) { score = n; },
+    launch(v) { pull = v; launch(); pull = 0; }, setScore(n) { score = n; },
   };
 })();

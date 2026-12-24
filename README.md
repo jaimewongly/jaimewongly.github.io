@@ -1,11 +1,11 @@
-# Pinball prototype
+# Little Pinball prototype
 
 A physics prototype for a cozy pinball game (planned for a later release of the Cozy Arcade). Placeholder art only.
 
 - Two flippers: tap the left or right half of the screen (or the left and right arrow keys). Hold to keep one up.
 - A plunger: drag down anywhere and let go (or hold the down arrow or space). A longer pull is a harder shot.
 - Three pop bumpers, two kickers, three stars to roll over.
-- Three balls a game. A ball that drains in its first 10 seconds comes straight back, free.
+- Three balls a game, classic rules: a ball that slips between the flippers is done.
 - The end is kind: "New high score!" with a party when you beat your best, "So close!" otherwise.
 
 Plain HTML, CSS and JS; no build step. Serve the folder with any static web server and open `index.html`.

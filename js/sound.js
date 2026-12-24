@@ -212,8 +212,6 @@ window.SND = (() => {
     },
     // the ball rolls away down the middle: a soft falling "ooh", never a buzzer (and no buzz: nothing punishes)
     drain() { lab(LV.drain, (v) => { v.tone({ f: LN.E5, to: LN.C5, glide: 0.22, dur: 0.3, vol: 0.06, type: 'sine', lp: 1800, attack: 0.02, wet: 0.3 }); v.tone({ at: 0.3, f: LN.G4, dur: 0.3, vol: 0.05, type: 'sine', lp: 1500, attack: 0.02, wet: 0.3 }); }); },
-    // the safety net caught it: a happy little hop back up
-    saved() { buzz('light'); lab(LV.ready, (v) => [LN.G5, LN.C6, LN.E6].forEach((f, i) => v.bell({ at: i * 0.08, f, vol: 0.06, parts: LINST.celesta, len: 0.6, wet: 0.3 }))); },
     // a new ball arrives on the plunger
     ready() { buzz('select'); lab(LV.ready, (v) => v.bell({ f: LN.E6, vol: 0.05, parts: LINST.glock, len: 0.4, wet: 0.25 })); },
     // the end card arrives
