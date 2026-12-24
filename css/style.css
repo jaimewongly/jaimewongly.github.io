@@ -24,6 +24,9 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+/* the win flowers drift sideways past the screen edge: never let them make the page wider or taller than the phone
+   (an iPhone would shrink and jiggle the whole game to fit) */
+html { overflow: hidden; overscroll-behavior: none; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
@@ -306,4 +309,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .play-title { padding: 4px 10px 6px; font-size: 19px; }
   .optrow .tabs { gap: 4px; }
   .optrow .tab { padding: 6px 10px; }   /* Easy, Medium, Hard fit beside their label (Hard ran off the screen) */
+}
+
+/* a phone held sideways: too short for everything on one screen (the level list was a sliver and the board ran under
+   the header and Capy's tip), so the page scrolls and the board gets a screen's height of its own, like Hamster Tubes */
+@media (orientation: landscape) and (max-height: 500px) {
+  html { overflow-x: hidden; overflow-y: auto; }
+  body { overflow: clip; height: auto; min-height: 100%; }
+  #app, .screen { height: auto; min-height: 100dvh; }
+  .panel { flex: none; }
+  .levels, .endless-panel { overflow: visible; }
+  #board-wrap { flex: none; height: calc(100dvh - 24px); }
 }

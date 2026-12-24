@@ -164,6 +164,7 @@
 
   function show(id) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+    window.scrollTo(0, 0);   // a phone held sideways scrolls the page: each screen opens at its top
   }
 
   // ---------- playing ----------
