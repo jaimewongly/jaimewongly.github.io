@@ -463,6 +463,9 @@
 
   let pid = null;
   cv.addEventListener('pointerdown', (e) => {
+    // a trace we think a finger is still drawing, but this is the same pointer pressing again or the only finger on
+    // the glass: the phone never told us the last finger lifted, so let that trace go first
+    if (drag && pid !== null && (e.pointerId === pid || (e.pointerType !== 'mouse' && e.isPrimary))) dropStale();
     if (e.button !== 0 || !e.isPrimary || drag) return;
     const i = board.cellAt(e.clientX, e.clientY);
     if (!beginDraw(i)) return;
@@ -479,6 +482,15 @@
   });
   cv.addEventListener('pointerup', (e) => { if (e.pointerId === pid) { pid = null; endDraw(false); } });
   cv.addEventListener('pointercancel', (e) => { if (e.pointerId === pid) { pid = null; endDraw(true); } });
+  // what was drawn so far stays, as on a normal lift; a press that never moved is just forgotten
+  function dropStale() { if (drag && pid !== null) { pid = null; endDraw(!drag.moved); } }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the trace stayed "held", so the
+  // board stopped answering. With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener('touchend', (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener('touchcancel', (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) dropStale(); });
+  window.addEventListener('pagehide', () => dropStale());
+  window.addEventListener('blur', () => dropStale());
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
 
   /* ---------- keyboard ---------- */
