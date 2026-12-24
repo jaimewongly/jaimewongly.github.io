@@ -19,6 +19,9 @@ const OUT = { friends: {} };
 // (Jaime, 2026-12-23: they're his now, not Mabel's)
 const POSTAL = {};
 const SHARED = {}, NECKS = {}, OUTFITS = {}; let BABA_NECK = "", FLOWER = "";
+// a friend whose head is its own outline, not the house kit's (Lenteja's tufted one): so the leaf hat still knows which
+// path is the head and which are the ears
+const OWN_HEAD = {};
 // ---------------- the chef's hat (Jaime, batch 5): Cozy Kitchen's, redrawn so the band sits square under the puff ----------------
 // In house-kit head coordinates. The puff is symmetric about x 100 and ends exactly at the band's top corners; very faint
 // pleat lines on the puff; variants: a little flower print (two colours), a row of flowers on the band, a ribbon round the band.
@@ -339,6 +342,22 @@ async function newFriends() {
         `<path d="M181,180 C181,175 186,170 194,170" fill="none" stroke="${GREY}" stroke-width="15" stroke-linecap="round"/>` };
     OUT.friends.luigi = { svg: M.build(spec, "idle", { vb: VB }), frags: { NECK: { own: rec(K.neck, { "#ff8fb8": "@bt@" }) } } };
   }
+  // Lenteja (Bonk-a-Clown), the grey Persian cat (Jaime, 2026-12-24): she takes the place Mochi left. Her spec is the
+  // house-kit block in tools/lenteja-spec.js (a copy of the one her style sheet was drawn from; the game's own code is
+  // to carry the same block): the house body untouched, her own tufted head outline, small ears, pale paws and a plume
+  // tail. Built in the house kit (Yarn Paws' copy), bare: her party hat and ball belong to her game.
+  {
+    const src = await (await fetch(CODE + "yarn-paws/js/mascots.js")).text(), block = await (await fetch("lenteja-spec.js")).text();
+    const END = "  window.MASCOTS = { build, A };";
+    need(count(src, END) === 1 && block.includes("A.lenteja = "), "lenteja kit");
+    const keep = window.MASCOTS; delete window.MASCOTS; (0, eval)(src.split(END).join(block + "\n" + END));
+    const M = window.MASCOTS, K = M.A.lenteja; window.MASCOTS = keep;
+    need(K && K.head && K.ears.length === 2 && !K.neck, "lenteja spec");
+    const svg = M.build({ ...K, hat: "@HAT@", neck: "@NECK@", fullChin: true, body: "@OUTFIT@" }, "idle", { vb: VB, noItem: true });
+    need(count(svg, "@OUTFIT@") === 1 && count(svg, "@NECK@") >= 1, "lenteja markers");
+    OWN_HEAD.lenteja = K.head;
+    OUT.friends.lenteja = { svg, frags: {} };
+  }
   // Cheese (Hamster Tubes, Cake Stacks), as the arcade draws Cheese on the house body: golden fur, cream cheeks, a brown
   // patch over one eye, whiskers and cookie crumbs on the cheeks; a sunflower seed from the Hamster Tubes cover
   {
@@ -514,7 +533,7 @@ async function heads() {
   for (const [id, f] of Object.entries(OUT.friends)) {
     const ears = [], heads = [];
     for (const g of f.svg.match(/<g stroke="#7a4e32" stroke-width="10"[^>]*>[\s\S]*?<\/g>/g) || [])
-      for (const m of g.matchAll(/<path d="([^"]+)" transform="translate\(0,-6\)[^"]*"\/>/g)) (/^M100,5\d/.test(m[1]) ? heads : ears).push(m[1]);
+      for (const m of g.matchAll(/<path d="([^"]+)" transform="translate\(0,-6\)[^"]*"\/>/g)) (/^M100,5\d/.test(m[1]) || m[1] === OWN_HEAD[id] ? heads : ears).push(m[1]);
     f.ears = ears.join(" "); f.headD = heads[0] || "";
   }
 
