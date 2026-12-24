@@ -34,19 +34,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- menu: pick a friend (the house picker pattern) ---------- */
 .pick-label { display: table; font-weight: 600; font-size: 16px; margin: 8px 2px 10px; color: var(--ink); background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 2px 12px; }
-.pals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.pal-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 10px; text-align: center;
+.pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-top: 8px; }
+.pal-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 3px 8px; text-align: center;
   background: var(--paper); border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 4px 0 var(--ledge); }
 .pal-card[aria-checked="true"] { background: var(--accent-l); }
 .pal-card[aria-checked="true"]::after { content: ""; position: absolute; top: -10px; right: -8px; width: 26px; height: 26px; border-radius: 50%;
   background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5 L10.5 16.3 L17.5 8.3' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
   border: 3px solid var(--outline); }
-.pal-card .head { width: 74px; height: 74px; border-radius: 50%; overflow: hidden; background: var(--cream); }
+.pal-card .head { width: 62px; height: 62px; border-radius: 50%; overflow: hidden; background: var(--cream); }
 .pal-card .head svg { width: 100%; height: 100%; display: block; }
-.pal-card .nm { font-weight: 600; font-size: 18px; }
-.pal-card .lv { font-size: 13.5px; color: var(--ink-soft); font-weight: 500; }
-.pal-card .rec { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
-.panel { margin-top: 14px; background: var(--paper); border: 3px solid var(--outline); border-radius: 20px; box-shadow: 0 4px 0 var(--ledge); padding: 10px 14px 14px; }
+.pal-card .nm { font-weight: 600; font-size: 16px; }
+.pal-card .rec { font-size: 11.5px; color: var(--ink-soft); line-height: 1.1; }
+.panel { margin: 0 0 16px; background: var(--paper); border: 3px solid var(--outline); border-radius: 20px; box-shadow: 0 4px 0 var(--ledge); padding: 10px 14px 14px; }
 .panel h2 { margin: 0 0 4px; font-size: 19px; font-weight: 600; }
 .panel-body { display: flex; align-items: center; gap: 10px; }
 .panel-pal { width: 124px; flex: none; }
@@ -56,7 +55,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .panel-side .bubble::before { content: ""; position: absolute; left: -10px; top: 16px; width: 13px; height: 13px; background: var(--paper);
   border-left: 2.5px solid var(--outline); border-bottom: 2.5px solid var(--outline); transform: rotate(45deg); }
 .panel-style { font-size: 15px; font-weight: 500; line-height: 1.25; }
-.panel-style::before { content: "How I play: "; font-weight: 600; }
 .panel-stats { font-size: 14px; color: var(--ink-soft); }
 
 /* ---------- the game: the strip with the friend, their words and your little harbour ---------- */
@@ -206,6 +204,7 @@ body.wide .board.side .cell { pointer-events: none; }
 }
 
 @media (min-width: 600px) {
-  .pal-card .head { width: 92px; height: 92px; }
+  .pal-card .head { width: 68px; height: 68px; }
+  .pals { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .panel-pal { width: 156px; }
 }

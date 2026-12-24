@@ -16,19 +16,19 @@
 </head>
 <body>
 <h1>Clipping check</h1>
-<p>Draws every friend the way Ducks Ahoy! frames them and looks for anything cut off. Covered: Capy, Pip and Pickle in their usual look and in every closet option, one at a time, plus the whole cast in their usual look, in case the cast changes.</p>
+<p>Draws every friend the way Ducks Ahoy! frames them and looks for anything cut off. Covered: every friend in the closet (anyone can be invited), in their usual look and in every closet option, one at a time.</p>
 <ul>
-  <li><b>Face circles</b> at every size the game uses: the picker (74 and 92px), the strip (58px) and the end card (72px). A circle fails if the drawing touches the rim anywhere above a band just below the face, which is where hats, ears and tails are. The body is meant to run out of the bottom, as in the closet.</li>
+  <li><b>Face circles</b> at every size the game uses: the picker (62 and 68px), the strip (58px) and the end card (72px). A circle fails if the drawing touches the rim anywhere above a band just below the face, which is where hats, ears and tails are. The body is meant to run out of the bottom, as in the closet.</li>
   <li><b>Full drawings</b> (the picker panel): a drawing fails if it touches any edge of its frame.</li>
 </ul>
-<p>Serve the folder that holds both bath-time and dress-up, then open this page. The result also lands in <code>window.__result</code>, for automated runs. Add <code>?quick</code> to check the usual looks only, and <code>?control</code> to check the closet's plain framing instead: that one should find problems, which shows the check works.</p>
+<p>Serve the folder that holds both bath-time and dress-up, then open this page. The result also lands in <code>window.__result</code>, for automated runs. Add <code>?quick</code> to check the usual looks only, <code>?friend=gator</code> for one friend, and <code>?control</code> to check the closet's plain framing instead: that one should find problems, which shows the check works.</p>
 <div id="sum">Loading the game and the closet...</div>
 <ul id="out"></ul>
 <iframe id="game" src="../index.html" title="the game, for measuring"></iframe>
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id), sum = $("sum"), out = $("out");
-  const GAME = ["capy", "pip", "gator"], CIRCLES = [["picker", 74], ["picker, wide screens", 92], ["strip", 53], ["end card", 67]];   // inner sizes (the strip and card have a 2.5px ring)
+  const CIRCLES = [["picker", 62], ["picker, wide screens", 68], ["strip", 53], ["end card", 67]];   // inner sizes (the strip and card have a 2.5px ring)
   const DPR = 2;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const frame = $("game"); await new Promise((r) => frame.addEventListener("load", r, { once: true }));
@@ -43,8 +43,8 @@
   const V = W.COZY_VISIT, D = W.__da, saved = W.localStorage.getItem("cozy.wardrobe");
   const quick = location.search.includes("quick");
   const cases = [];
-  for (const id of GAME) { cases.push([id, null, null]); if (!quick) for (const p of FR.find((f) => f.id === id).pieces) for (const o of p.options || []) cases.push([id, p.id, o.id]); }
-  for (const f of FR) if (!GAME.includes(f.id)) cases.push([f.id, null, null]);
+  const only = (location.search.match(/friend=([a-z]+)/) || [])[1];
+  for (const f of FR) { if (only && f.id !== only) continue; cases.push([f.id, null, null]); if (!quick) for (const p of f.pieces) for (const o of p.options || []) cases.push([f.id, p.id, o.id]); }
 
   const paint = (svg, w, h) => new Promise((ok) => {
     const big = svg.replace(/<svg\b[^>]*>/, (t) => t.replace(/\s(width|height)="[^"]*"/g, "").replace(/<svg\b/, `<svg width="${w * DPR}" height="${h * DPR}"`));
@@ -57,7 +57,8 @@
   for (let i = 0; i < cases.length; i++) {
     const [id, piece, o] = cases[i];
     W.localStorage.setItem("cozy.wardrobe", JSON.stringify(piece ? { v: 2, [id]: { [piece]: o } } : { v: 2 }));
-    const svg = V.drawFriend(id); const name = `${id}${piece ? ` (${piece}: ${o})` : ""}`;
+    // as the game draws them: empty paws unless the player chose something to hold
+    const svg = piece === "hand" ? V.drawFriend(id) : D.drawWith(V, id, { hand: "none" }); const name = `${id}${piece ? ` (${piece}: ${o})` : ""}`;
     if (!svg) { problems.push(`${name}: no drawing`); continue; }
     D.art[id] = svg; const hs = D.headArt[id] = D.withoutHeld(V, id) || svg;
     D.headSvg(id); D.fullSvg(id);

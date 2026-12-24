@@ -1,9 +1,10 @@
 /* Ducks Ahoy! offline helper: keeps a copy of this game on the device so it plays with no internet.
- * It only looks after this game's own folder (plus its font). When online it
+ * It only looks after this game's own folder, its font, and the Dress-Up Closet's friend drawings
+ * (../dress-up/js/visit.js), so every friend can still be invited offline. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "bath-time-v";
-const CACHE = PREFIX + "6";
-const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js", "js/winfx.js", "js/art.js", "js/friends.js", "js/rules.js", "js/bots.js", "js/wins.js", "js/game.js", "og-image.jpg" ];
+const CACHE = PREFIX + "7";
+const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/house-kit.js", "js/house-icons.js", "js/sound.js", "js/winfx.js", "js/art.js", "js/friends.js", "js/rules.js", "js/bots.js", "js/wins.js", "js/game.js", "og-image.jpg", "tools/win-sounds.html", "tools/clip-check.html", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
@@ -46,7 +47,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope)) return;
+  if (!url.startsWith(self.registration.scope) && key(url) !== key("../dress-up/js/visit.js")) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }

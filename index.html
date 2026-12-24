@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dff3f5">
   <title>Ducks Ahoy! · hide your toys, find theirs</title>
-  <meta name="description" content="Ducks Ahoy!: a cozy hide-and-seek board game in the Harbour. Hide your boats and rubber duckies, then take turns with Capy, Pip or Pickle to find each other's. A find only says something's there, never what.">
+  <meta name="description" content="Ducks Ahoy!: a cozy hide-and-seek board game in the Harbour. Hide your boats and rubber duckies, then invite any friend to take turns finding each other's. A find only says something's there, never what.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ducks Ahoy! · hide your toys, find theirs">
   <meta property="og:description" content="Hide your boats and rubber duckies, then take turns with a friend to find theirs. A cozy back-and-forth board game in the Harbour.">
@@ -20,8 +20,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=20261223clip">
-  <link rel="stylesheet" href="css/style.css?v=20261223clip">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223invite">
+  <link rel="stylesheet" href="css/style.css?v=20261223invite">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -34,8 +34,6 @@
 
   <!-- ===== menu: pick a friend ===== -->
   <main id="menu" class="screen">
-    <div class="pick-label" id="pickLabel">Who do you want to play?</div>
-    <div class="pals" id="pals" role="radiogroup" aria-labelledby="pickLabel"></div>
     <section class="panel" id="palPanel" aria-labelledby="panelHead">
       <h2 id="panelHead"></h2>
       <div class="panel-body">
@@ -49,6 +47,8 @@
         </div>
       </div>
     </section>
+    <div class="pick-label" id="pickLabel">Invite a friend</div>
+    <div class="pals" id="pals" role="radiogroup" aria-labelledby="pickLabel"></div>
   </main>
 
   <!-- ===== the game: hide your toys, then take turns ===== -->
@@ -102,7 +102,7 @@
       <li><b>Take turns</b> with your friend. Tap a square of their water: a ripple means nothing's there, a float means you found <i>something</i>. It never says what!</li>
       <li><b>Find all 14 toy squares first</b> and you win. Then every toy rises out of the water.</li>
     </ol>
-    <p class="small-print">Little dots mark squares that can't hold a toy (they'd be touching one you found). <b>Hint</b> suggests a good square. Capy is gentle, Pip is sharp, and Pickle reads the water like a pro.</p>
+    <p class="small-print">Little dots mark squares that can't hold a toy (they'd be touching one you found). <b>Hint</b> suggests a good square. Invite any friend from the Dress-Up Closet: each game they play a little differently, and what they say gives it away.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
   </dialog>
 
@@ -119,16 +119,16 @@
     <form method="dialog" class="row-btns"><button class="btn" value="stay">Keep playing</button><button class="btn primary" value="go">Pick a friend</button></form>
   </dialog>
 
-  <script src="js/house-kit.js?v=20261223clip"></script>
-  <script src="js/house-icons.js?v=20261223clip"></script>
-  <script src="js/sound.js?v=20261223clip"></script>
-  <script src="js/winfx.js?v=20261223clip"></script>
-  <script src="js/art.js?v=20261223clip"></script>
-  <script src="js/friends.js?v=20261223clip"></script>
-  <script src="js/rules.js?v=20261223clip"></script>
-  <script src="js/bots.js?v=20261223clip"></script>
-  <script src="js/wins.js?v=20261223clip"></script>
-  <script src="js/game.js?v=20261223howtop"></script>
+  <script src="js/house-kit.js?v=20261223invite"></script>
+  <script src="js/house-icons.js?v=20261223invite"></script>
+  <script src="js/sound.js?v=20261223invite"></script>
+  <script src="js/winfx.js?v=20261223invite"></script>
+  <script src="js/art.js?v=20261223invite"></script>
+  <script src="js/friends.js?v=20261223invite"></script>
+  <script src="js/rules.js?v=20261223invite"></script>
+  <script src="js/bots.js?v=20261223invite"></script>
+  <script src="js/wins.js?v=20261223invite"></script>
+  <script src="js/game.js?v=20261223invite"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

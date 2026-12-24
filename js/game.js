@@ -7,52 +7,63 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-  // ---------------- the friends: who they are and what they say. How they look for toys is in bots.js ----------------
-  const PALS = {
-    capy: {
-      name: "Capy", full: "Capy the Capybara", level: "Easy", bot: "easy",
-      style: "Mmm... I look wherever my nose points. Sometimes I forget where I already looked.",
-      hello: ["Oh, hello. Shall we float a while and play?", "Hi... I'm Capy. I'll go slowly.", "A game in the sun? Lovely."],
+  // ---------------- the friends ----------------
+  // Any friend from the Dress-Up Closet can be invited (Jaime): the list is the closet's own cast (COZY_VISIT.friends(),
+  // from ../dress-up/js/visit.js), so nobody goes missing. Until it's here, or offline without it, the three friends
+  // baked into friends.js stand in.
+  const BAKED = [{ id: "capy", name: "Capy" }, { id: "pip", name: "Pip" }, { id: "gator", name: "Pickle" }];
+  let CAST = BAKED.slice();
+  const ID = /^[a-z][a-z0-9-]{0,23}$/;
+  const nameOf = (id) => (CAST.find((f) => f.id === id) || BAKED.find((f) => f.id === id) || { name: "Your friend" }).name;
+
+  // ---------------- play styles: each game, the friend quietly plays one of these (never a difficulty, Jaime) ----------------
+  // What they say hints at how they're looking. How each style looks for toys is in bots.js. Nobody ever looks in the
+  // same square twice (bots.js only picks squares not yet looked at).
+  const STYLES = {
+    dreamy: {
+      bot: "easy",
+      hello: ["Shall we float a while and play?", "A game in the sun? Lovely.", "Let's take it nice and slow."],
       hide: ["I'm hiding mine somewhere comfy. No peeking!", "Mmm, my ducks like the warm corner...", "Take your time. I'll wait."],
-      think: ["Hmm...", "Let me float on it...", "Is it this one?", "Sleepy thinking...", "Mmm, somewhere here..."],
-      youMiss: ["Just water. Lovely water.", "Nothing there. Try again?", "Splish!"],
+      think: ["Hmm...", "Let me float on it...", "Wherever the breeze takes me...", "Dreamy thinking...", "Mmm, somewhere over here..."],
+      youMiss: ["Just water. Lovely water.", "Nothing there. Try another square?", "Splish!"],
       youHit: ["Oh! You found something.", "Mmm, you're good at this.", "Ooh, a find!"],
-      meMiss: ["Splash! Only water.", "Oops, nothing.", "Hm, just bubbles."],
-      meHit: ["Oh! I found something!", "Ooh, a find! Was that a duck?", "I got one? How nice."],
+      meMiss: ["Splash! Only water.", "Hm, just bubbles.", "Oh, nothing there. That's fine."],
+      meHit: ["Oh! I found something!", "Ooh, a find! Was that a duck?", "Something's there? How nice."],
       win: ["I found them all? Oh my. Good game!", "Wheee... I did it! Thank you for playing."],
       lose: ["You found them all! Well done, friend.", "All of them! You're a natural."],
       hint: ["Ooh, maybe there?", "I'd look there, if I were you..."],
     },
-    pip: {
-      name: "Pip", full: "Pip the Seal", level: "Medium", bot: "medium",
-      style: "Arf! Once I find something, I splash all around it until it's found.",
-      hello: ["Arf arf! Ready to splash about?", "Hi! I'm Pip. I love a good game!", "Pip here! Let's play in the harbour!"],
-      hide: ["Arf! Hiding my toys... no peeking!", "I know just the spot for my boats!", "Ready when you are!"],
-      think: ["Arf... arf...", "Splash here? Or there?", "Ooh, let me see!", "Whiskers twitching...", "Hmm, hmm!"],
-      youMiss: ["Splash! Missed me!", "Arf! Just water!", "Nope, nothing there!"],
-      youHit: ["Arf! You found something!", "Whoa, nice find!", "Ooh, close one!"],
-      meMiss: ["Splash! Just water.", "Arf, nothing.", "Missed! Next time!"],
-      meHit: ["Arf arf! Found something!", "Ooh! Now I'll splash all around it!", "A find! Hee hee!"],
-      win: ["Arf arf! I found them all! Good game!", "Splash! That was so much fun!"],
-      lose: ["Arf! You found every one! Amazing!", "You got them all! Again, again?"],
-      hint: ["Arf, I'd try there!", "Ooh, that one looks splashy!"],
+    splashy: {
+      bot: "medium",
+      hello: ["Ready to splash about?", "I love a good game! Let's play!", "Into the harbour we go!"],
+      hide: ["Hiding my toys... no peeking!", "I know just the spot for my boats!", "Ready when you are!"],
+      think: ["Splash here? Or there?", "Hop, skip, every other square!", "Ooh, let me see!", "Splishy splashy...", "Hmm, hmm!"],
+      youMiss: ["Splash! Just water!", "Nothing there! Keep going!", "Only bubbles!"],
+      youHit: ["You found something!", "Whoa, nice find!", "Ooh, good one!"],
+      meMiss: ["Splash! Just water.", "Nothing there. Next square!", "Only bubbles. Hop on!"],
+      meHit: ["Found something!", "Ooh! Now I'll splash all around it!", "A find! Hee hee!"],
+      win: ["I found them all! Good game!", "Splash! That was so much fun!"],
+      lose: ["You found every one! Amazing!", "You got them all! Again, again?"],
+      hint: ["I'd try there!", "Ooh, that one looks splashy!"],
     },
-    gator: {
-      name: "Pickle", full: "Pickle the Alligator", level: "Hard", bot: "hard",
-      style: "Snap! I read the water. Every ripple tells me where your toys can't be.",
-      hello: ["Pickle here. I'm sneakier than I look.", "Ready? I lurk, then I find.", "Let's play. I'll try not to snap."],
-      hide: ["Hiding mine where you'd never look...", "Snap. Done hiding. Take your time.", "No peeking, now."],
-      think: ["Snap, snap... let me see.", "Lurking...", "The ripples say...", "Patience, patience...", "Hmm. Sneaky options."],
+    sneaky: {
+      bot: "hard",
+      hello: ["I'm sneakier than I look.", "Ready? I watch the ripples, then I find.", "Let's play. I'll be very quiet."],
+      hide: ["Hiding mine where you'd never look...", "Done hiding. Take your time.", "No peeking, now."],
+      think: ["Let me read the water...", "Quiet, quiet...", "The ripples say...", "Patience, patience...", "Hmm. Sneaky options."],
       youMiss: ["Just water. Keep looking.", "Splash. Not there.", "Hmph, nothing."],
-      youHit: ["Hmph. Lucky snap.", "Okay, okay, you found something.", "Hey! Good eye."],
+      youHit: ["Hmph. Lucky look.", "Okay, okay, you found something.", "Hey! Good eye."],
       meMiss: ["Splash. Hm.", "Not there. Noted.", "Water. Interesting."],
-      meHit: ["Snap! Found one.", "Chomp! Something's here.", "Got something. Now, around it..."],
-      win: ["Snap! Found them all. Good game, though.", "Chomp! Got you this time. Rematch?"],
-      lose: ["You out-snapped me. Nice!", "Well, I didn't see that coming. Well played!"],
-      hint: ["Psst... there, maybe.", "Lurk there, if I were you."],
+      meHit: ["Aha! Found one.", "Something's here. Just as the ripples said.", "Got something. Now, around it..."],
+      win: ["Found them all. Good game, though.", "Got you this time. Rematch?"],
+      lose: ["You out-sneaked me. Nice!", "Well, I didn't see that coming. Well played!"],
+      hint: ["Psst... there, maybe.", "I'd look there, if I were you."],
     },
   };
-  const ORDER = ["capy", "pip", "gator"];
+  const STYLE_IDS = Object.keys(STYLES);
+  // games saved before play styles: each of the first three friends kept the way they used to play
+  const OLD_STYLE = { capy: "dreamy", pip: "splashy", gator: "sneaky" };
+  const L = (k) => STYLES[(G && STYLES[G.style]) ? G.style : "splashy"][k];
 
   // ---------------- saved things (a damaged save never stops the game) ----------------
   const KEY = "ducksahoy.v1";
@@ -60,11 +71,11 @@
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     if (!isObj(s)) s = {};
-    const out = { pal: PALS[s.pal] ? s.pal : "capy", opts: { sound: true, dots: true }, rec: {}, winIdx: 0, seenHelp: !!s.seenHelp, game: null };
+    const out = { pal: typeof s.pal === "string" && ID.test(s.pal) ? s.pal : "capy", lastStyle: STYLES[s.lastStyle] ? s.lastStyle : null, opts: { sound: true, dots: true }, rec: {}, winIdx: 0, seenHelp: !!s.seenHelp, game: null };
     if (isObj(s.opts)) { if (typeof s.opts.sound === "boolean") out.opts.sound = s.opts.sound; if (typeof s.opts.dots === "boolean") out.opts.dots = s.opts.dots; }
-    if (isObj(s.rec)) for (const k of ORDER) if (isObj(s.rec[k])) out.rec[k] = { w: +s.rec[k].w || 0, l: +s.rec[k].l || 0 };
+    if (isObj(s.rec)) for (const k of Object.keys(s.rec)) if (ID.test(k) && isObj(s.rec[k])) out.rec[k] = { w: +s.rec[k].w || 0, l: +s.rec[k].l || 0 };
     out.winIdx = Number.isInteger(s.winIdx) ? s.winIdx : 0;
-    if (goodGame(s.game)) out.game = s.game;
+    if (goodGame(s.game)) { out.game = s.game; if (!STYLES[out.game.style]) out.game.style = OLD_STYLE[out.game.pal] || "splashy"; }
     return out;
   }
   function goodFleet(f) {
@@ -73,7 +84,7 @@
   }
   const goodShots = (s) => isObj(s) && Object.keys(s).every((k) => /^\d+$/.test(k) && +k < N * N && typeof s[k] === "boolean");
   function goodGame(g) {
-    return isObj(g) && PALS[g.pal] && goodFleet(g.mine) && goodFleet(g.theirs) && goodShots(g.my) && goodShots(g.their) &&
+    return isObj(g) && typeof g.pal === "string" && ID.test(g.pal) && goodFleet(g.mine) && goodFleet(g.theirs) && goodShots(g.my) && goodShots(g.their) &&
       ["hide", "play", "over"].includes(g.phase) && ["me", "them"].includes(g.turn);
   }
   let S = load();
@@ -138,25 +149,40 @@
     return framed(svg, f ? f.head : headBox(id)); };
   const fullSvg = (id) => { const svg = friendSvg(id), f = fits.get(svg); if (f === undefined) measure(svg, id);
     return framed(svg, f ? f.full : null); };
-  (function outfits() {
-    let w = null; try { w = JSON.parse(localStorage.getItem("cozy.wardrobe") || "null"); } catch (e) { w = null; }
-    if (!isObj(w) || !ORDER.some((k) => isObj(w[k]) && Object.keys(w[k]).length)) return;   // nobody dressed up: no need to load the closet
+  // the closet's whole cast, in their closet outfits (the house rule: closet outfit when visiting). What a paw holds
+  // comes from the player's own closet choice only: a friend's usual look can still carry their home game's prop
+  // (Pickle's chess piece, from Chess Pals), and that doesn't belong in the harbour (Jaime).
+  (function closet() {
     const s = document.createElement("script"); s.async = true; s.src = "../dress-up/js/visit.js";
     s.onload = () => {
       const V = window.COZY_VISIT; if (!V || !V.ready) return;
       V.ready.then(() => {
-        for (const k of ORDER) if (V.hasOutfit(k)) { const svg = V.drawFriend(k); if (svg) art[k] = svg; headArt[k] = withoutHeld(V, k) || svg; }
-        window.WINS_ART = art; redrawFriends();
+        const list = (V.friends() || []).filter((f) => f && ID.test(f.id) && f.name);
+        if (!list.length) return;
+        for (const f of list) {
+          const chose = savedHand(f.id), svg = chose ? V.drawFriend(f.id) : drawWith(V, f.id, { hand: "none" }) || V.drawFriend(f.id);
+          if (!svg) continue;
+          art[f.id] = svg; headArt[f.id] = (chose && drawWith(V, f.id, { hand: "none" })) || svg;
+        }
+        CAST = list.filter((f) => art[f.id]);
+        if (!CAST.some((f) => f.id === S.pal)) S.pal = CAST[0].id;
+        window.WINS_ART = art;
+        if (!$("menu").hidden) drawMenu(); else redrawFriends();
       }).catch(() => {});
     };
     document.head.appendChild(s);
   })();
-  // the closet always reads the saved outfit, so draw once with the held item set to nothing, then put the save back
-  function withoutHeld(V, k) {
-    let raw = null; try { raw = localStorage.getItem("cozy.wardrobe"); const w = JSON.parse(raw); if (!w || !w[k] || !w[k].hand || w[k].hand === "none") return null;
-      w[k] = Object.assign({}, w[k], { hand: "none" }); localStorage.setItem("cozy.wardrobe", JSON.stringify(w)); return V.drawFriend(k);
-    } catch (e) { return null; } finally { try { if (raw !== null) localStorage.setItem("cozy.wardrobe", raw); } catch (e) { /* private mode */ } }
+  function savedHand(k) {
+    try { const w = JSON.parse(localStorage.getItem("cozy.wardrobe") || "null"); return !!(isObj(w) && isObj(w[k]) && w[k].hand && w[k].hand !== "none"); } catch (e) { return false; }
   }
+  // the closet always reads the saved outfit, so draw once with a few pieces changed, then put the save back
+  function drawWith(V, k, patch) {
+    let raw = null; try { raw = localStorage.getItem("cozy.wardrobe"); let w = null; try { w = JSON.parse(raw); } catch (e) { w = null; }
+      if (!isObj(w)) w = { v: 2 };
+      w[k] = Object.assign({}, isObj(w[k]) ? w[k] : {}, patch); localStorage.setItem("cozy.wardrobe", JSON.stringify(w)); return V.drawFriend(k);
+    } catch (e) { return null; } finally { try { if (raw !== null) localStorage.setItem("cozy.wardrobe", raw); else localStorage.removeItem("cozy.wardrobe"); } catch (e) { /* private mode */ } }
+  }
+  const withoutHeld = (V, k) => drawWith(V, k, { hand: "none" });
   // just the pictures, wherever a friend is showing (their words stay as they are)
   function redrawFriends() {
     document.querySelectorAll(".pal-card").forEach((b) => { b.querySelector(".head").innerHTML = headSvg(b.dataset.k); });
@@ -176,31 +202,40 @@
   // ---------------- the menu (the Chess Pals picker pattern) ----------------
   function show(id) { $("menu").hidden = id !== "menu"; $("game").hidden = id !== "game"; window.scrollTo(0, 0); }
   function drawMenu() {
-    $("pals").innerHTML = ORDER.map((k) => {
-      const P = PALS[k], r = rec(k);
-      return `<button class="pal-card" role="radio" aria-label="${P.full}, ${P.level}" aria-checked="${S.pal === k}" data-k="${k}">
-        <span class="head">${headSvg(k)}</span><span class="nm">${P.name}</span><span class="lv">${P.level}</span>
-        <span class="rec">${r.w + r.l ? `${r.w} won · ${r.l} lost` : "new friend"}</span></button>`;
+    $("pals").innerHTML = CAST.map((f) => {
+      const k = f.id, r = rec(k);
+      return `<button class="pal-card" role="radio" aria-label="${f.name}${r.w + r.l ? `, ${r.w} won, ${r.l} lost` : ""}" aria-checked="${S.pal === k}" tabindex="${S.pal === k ? 0 : -1}" data-k="${k}">
+        <span class="head">${headSvg(k)}</span><span class="nm">${f.name}</span>
+        ${r.w + r.l ? `<span class="rec">${r.w} won · ${r.l} lost</span>` : ""}</button>`;
     }).join("");
-    const P = PALS[S.pal], r = rec(S.pal);
-    $("panelHead").textContent = `${P.full} · ${P.level}`;
+    const name = nameOf(S.pal), r = rec(S.pal);
+    $("panelHead").textContent = name;
     $("panelPal").innerHTML = fullSvg(S.pal);
-    $("panelSay").textContent = pick(P.hello);
-    $("panelStyle").textContent = P.style;
-    $("panelStats").textContent = r.w + r.l ? `Your games with ${P.name}: ${r.w} won · ${r.l} lost` : `You haven't played ${P.name} yet.`;
+    $("panelSay").textContent = pick(["Shall we play in the harbour?", "Hello! Ready to hide some toys?", "Ducks ahoy! Let's play!", "Oh, hi! Want to play?"]);
+    $("panelStyle").textContent = `${name} plays a little differently every game. Listen to what they say: it's a clue.`;
+    $("panelStats").textContent = r.w + r.l ? `Your games with ${name}: ${r.w} won · ${r.l} lost` : `You haven't played ${name} yet.`;
+    $("playBtn").textContent = `Play with ${name}`;
     const g = S.game;
     $("contBtn").hidden = !(g && g.phase !== "over");
-    if (g && g.phase !== "over") $("contBtn").textContent = `Carry on your game with ${PALS[g.pal].name}`;
+    if (g && g.phase !== "over") $("contBtn").textContent = `Carry on your game with ${nameOf(g.pal)}`;
+  }
+  function choose(k, focus) {
+    S.pal = k; save(); drawMenu();
+    if (focus) $("pals").querySelector(`[data-k="${k}"]`).focus({ preventScroll: true });
   }
   $("pals").addEventListener("click", (e) => {
     const b = e.target.closest(".pal-card"); if (!b) return;
-    S.pal = b.dataset.k; save(); SND.pick(); drawMenu();
-    $("pals").querySelector(`[data-k="${S.pal}"]`).focus();
+    SND.pick(); choose(b.dataset.k, true);
+    // on a phone the friend's card is above the list: bring it into view so the change shows
+    const top = $("palPanel").getBoundingClientRect().top;
+    if (top < 0) $("palPanel").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
   });
   $("pals").addEventListener("keydown", (e) => {
-    const i = ORDER.indexOf(S.pal), d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    const n = CAST.length, i = Math.max(0, CAST.findIndex((f) => f.id === S.pal));
+    const cols = Math.max(1, Math.round($("pals").clientWidth / ($("pals").firstElementChild || { offsetWidth: 1 }).offsetWidth));
+    const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key] || 0;
     if (!d) return; e.preventDefault();
-    S.pal = ORDER[(i + d + 3) % 3]; save(); drawMenu(); $("pals").querySelector(`[data-k="${S.pal}"]`).focus();
+    choose(CAST[(i + d + n * 4) % n].id, true);
   });
   $("playBtn").addEventListener("click", () => newGame(S.pal));
   $("contBtn").addEventListener("click", () => { if (S.game) resume(S.game); });
@@ -210,16 +245,19 @@
   let G = null, busy = false, ending = null, aim = -1;
   function newGame(pal) {
     const mine = R.randomFleet(), theirs = R.randomFleet();
-    G = { pal, mine, theirs, my: {}, their: {}, phase: "hide", turn: "me", n: 0 };
+    // a play style for this game: chosen quietly, never the same as the last game's
+    const style = pick(STYLE_IDS.filter((k) => k !== S.lastStyle));
+    G = { pal, style, mine, theirs, my: {}, their: {}, phase: "hide", turn: "me", n: 0 };
+    S.lastStyle = style;
     S.game = G; save();
     enter();
-    say(pick(PALS[pal].hide));
+    say(pick(L("hide")));
     hintLine("Drag a toy to move it, or tap it to turn it. Shuffle mixes them all up. Toys never touch, not even at a corner.");
   }
   function resume(g) {
     G = g; enter();
-    if (G.phase === "hide") { say(pick(PALS[G.pal].hide)); hintLine("Drag a toy to move it, or tap it to turn it."); }
-    else if (G.phase === "play") { say(pick(PALS[G.pal].hello)); if (G.turn === "them") theirTurn(); else yourTurnLine(); }
+    if (G.phase === "hide") { say(pick(L("hide"))); hintLine("Drag a toy to move it, or tap it to turn it."); }
+    else if (G.phase === "play") { say(pick(L("hello"))); if (G.turn === "them") theirTurn(); else yourTurnLine(); }
     else { finishNow(); }
   }
   function enter() {
@@ -230,7 +268,7 @@
   }
   function say(t) { const b = $("say"); b.textContent = t; if (!reduced()) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); } }
   function hintLine(t) { $("hint").textContent = t; }
-  function yourTurnLine() { $("turn").textContent = G.phase === "play" ? `Your turn: tap a square of ${PALS[G.pal].name}'s water` : ""; }
+  function yourTurnLine() { $("turn").textContent = G.phase === "play" ? `Your turn: tap a square of ${nameOf(G.pal)}'s water` : ""; }
 
   // ---------------- drawing the boards ----------------
   // a board element holds: .cells (64 squares), .toys (the pieces, laid over the squares), .marks (ripples, floats)
@@ -265,8 +303,8 @@
     big.classList.toggle("hiding", hiding); big.classList.toggle("theirs", !hiding); big.classList.toggle("over", over);
     $("game").classList.toggle("is-hiding", hiding);
     boardSkeleton(big, hiding ? "Your harbour" : "Their water"); boardSkeleton(mine, "Your harbour");
-    big.setAttribute("aria-label", hiding ? "Your harbour: hide your toys" : `${PALS[G.pal].name}'s water`);
-    $("bigLbl").textContent = hiding ? "Hide your toys" : `${PALS[G.pal].name}'s water`;
+    big.setAttribute("aria-label", hiding ? "Your harbour: hide your toys" : `${nameOf(G.pal)}'s water`);
+    $("bigLbl").textContent = hiding ? "Hide your toys" : `${nameOf(G.pal)}'s water`;
     if (hiding) {
       big.querySelector(".toys").innerHTML = G.mine.map((t) => toyHtml(t, " movable")).join("");
       big.querySelector(".marks").innerHTML = "";
@@ -282,7 +320,7 @@
     $("hintBtn").hidden = hiding || over;
     $("hintBtn").disabled = busy || G.turn !== "me";
     tally(); yourTurnLine();
-    if (over) $("turn").textContent = G.winner === "me" ? "You found them all!" : `${PALS[G.pal].name} found them all!`;
+    if (over) $("turn").textContent = G.winner === "me" ? "You found them all!" : `${nameOf(G.pal)} found them all!`;
     if (hiding) $("turn").textContent = "Hide your toys in your harbour";
     big.querySelectorAll(".cell").forEach((b) => { b.disabled = over; });
   }
@@ -290,7 +328,7 @@
     if (G.phase === "hide") { $("tally").innerHTML = ""; return; }
     const a = R.foundCount(G.my), b = R.foundCount(G.their);
     $("tally").innerHTML = `<span class="tl"><span class="dot dot-me"></span>You found <b>${a}</b> of ${R.TOTAL}</span>` +
-      `<span class="tl"><span class="dot dot-them"></span>${PALS[G.pal].name} found <b>${b}</b> of ${R.TOTAL}</span>`;
+      `<span class="tl"><span class="dot dot-them"></span>${nameOf(G.pal)} found <b>${b}</b> of ${R.TOTAL}</span>`;
   }
   // board sizes: the big board fills the width (up to 8 x 52px squares); the mini sits in the strip
   function fit() {
@@ -385,7 +423,7 @@
     if (G.phase !== "hide") return;
     G.phase = "play"; G.turn = "me"; save(); SND.chime();
     render(); fit();
-    say(pick(PALS[G.pal].hello));
+    say(pick(L("hello")));
     hintLine("Tap a square of their water. A ripple means nothing's there; a float means you found something, but never what!");
   });
 
@@ -405,13 +443,13 @@
   function focusCell(i) { const cells = $("big").querySelectorAll(".cell"); cells.forEach((x, j) => { x.tabIndex = j === i ? 0 : -1; }); cells[i].focus({ preventScroll: true }); }
 
   function yourLook(i) {
-    if (busy || G.turn !== "me" || G.phase !== "play") { if (G.turn === "them") hintLine(`Wait for ${PALS[G.pal].name} to look first.`); return; }
+    if (busy || G.turn !== "me" || G.phase !== "play") { if (G.turn === "them") hintLine(`Wait for ${nameOf(G.pal)} to look first.`); return; }
     if (i in G.my) { SND.boop(); hintLine("You've looked there already. Try a square with no ripple or float."); return; }
     busy = true; aim = -1; clearAim();
     const found = !!R.toyAt(G.theirs, i);
     G.my[i] = found; G.n++;
     ripple($("big"), i, found);
-    if (found) { SND.plink(); say(pick(PALS[G.pal].youHit)); } else { SND.splash(); say(pick(PALS[G.pal].youMiss)); }
+    if (found) { SND.plink(); say(pick(L("youHit"))); } else { SND.splash(); say(pick(L("youMiss"))); }
     $("big").querySelector(".marks").innerHTML = calm(marksHtml(G.my, false, G.theirs));
     pop($("big"), i);
     tally();
@@ -422,27 +460,27 @@
   }
   async function theirTurn() {
     busy = true; render();
-    $("turn").textContent = `${PALS[G.pal].name}'s turn`;
+    $("turn").textContent = `${nameOf(G.pal)}'s turn`;
     const game = G;
     await wait(reduced() ? 350 : 650);
     if (G !== game || G.phase !== "play") return;
-    say(pick(PALS[G.pal].think)); SND.think();
+    say(pick(L("think"))); SND.think();
     $("who").classList.add("thinking");
     await wait(reduced() ? 400 : 700 + Math.random() * 500);
     $("who").classList.remove("thinking");
     if (G !== game || G.phase !== "play") return;
-    const i = BOTS.pick(PALS[G.pal].bot, G.their);
+    const i = BOTS.pick(L("bot"), G.their);
     const found = !!R.toyAt(G.mine, i);
     G.their[i] = found;
     $("mine").querySelector(".marks").innerHTML = calm(marksHtml(G.their, true, G.mine));
     ripple($("mine"), i, found); pop($("mine"), i);
-    if (found) { SND.plink(true); say(pick(PALS[G.pal].meHit)); hop(); } else { SND.splash(true); say(pick(PALS[G.pal].meMiss)); }
+    if (found) { SND.plink(true); say(pick(L("meHit"))); hop(); } else { SND.splash(true); say(pick(L("meMiss"))); }
     tally();
     if (R.allFound(G.their)) { G.phase = "over"; G.winner = "them"; save(); end(); return; }
     await wait(reduced() ? 200 : 450);
     if (G !== game) return;
     G.turn = "me"; busy = false; save(); render();
-    hintLine(found ? `${PALS[G.pal].name} found something in your harbour. Your turn!` : "Your turn!");
+    hintLine(found ? `${nameOf(G.pal)} found something in your harbour. Your turn!` : "Your turn!");
   }
   function ripple(board, i, found) {
     if (reduced() || !ART.splashRing) return;
@@ -465,7 +503,7 @@
     $("big").appendChild(el);
     const open = Object.keys(G.my).some((k) => G.my[k] === true && !R.deduce(G.my).runs.flat().includes(+k));
     hintLine(open ? "Toys are straight lines, so look right beside a find: this square is a good bet." : "This square could hold the most toys, counting every way they could still be hiding.");
-    say(pick(PALS[G.pal].hint));
+    say(pick(L("hint")));
     focusCell(aim);
   });
   const clearAim = () => $("big").querySelectorAll(".mk-aim").forEach((x) => x.remove());
@@ -473,7 +511,7 @@
   // ---------------- the end: everything rises out of the water ----------------
   async function end() {
     busy = true; render();
-    const won = G.winner === "me", P = PALS[G.pal];
+    const won = G.winner === "me", P = { name: nameOf(G.pal), win: L("win"), lose: L("lose") };
     const r = rec(G.pal); if (won) r.w++; else r.l++; S.rec[G.pal] = r; save();
     say(pick(won ? P.lose : P.win));
     const token = ending = {};
@@ -523,7 +561,7 @@
   }
   function finishNow() { render(); $("big").querySelectorAll(".toy").forEach((t) => t.classList.add("up")); openEnd(); }
   function openEnd() {
-    const won = G.winner === "me", P = PALS[G.pal], r = rec(G.pal);
+    const won = G.winner === "me", P = { name: nameOf(G.pal) }, r = rec(G.pal);
     $("endArt").innerHTML = won ? ART.duck() : headSvg(G.pal);
     $("endTitle").textContent = won ? "You found them all!" : `${P.name} found them all!`;
     const looks = Object.keys(G.my).length;
@@ -566,5 +604,5 @@
   // ---------------- start ----------------
   show("menu"); drawMenu(); fit();
   if (!S.seenHelp) { drawHow(); $("help").showModal(); $("help").scrollTop = 0; }
-  window.__da = { get G() { return G; }, S, newGame, PALS, yourLook, get busy() { return busy; }, headSvg, friendSvg, fullSvg, fits, art, headArt, withoutHeld, drawMenu };   // for testing
+  window.__da = { get G() { return G; }, S, newGame, STYLES, get CAST() { return CAST; }, yourLook, get busy() { return busy; }, headSvg, friendSvg, fullSvg, fits, art, headArt, withoutHeld, drawWith, drawMenu };   // for testing
 })();

@@ -67,6 +67,9 @@ window.WINS = (() => {
   }
   // the friend, placed by the house anchor: origin = between the feet (x = 100, y = 240 in the 200-wide drawing)
   let friendN = 0;
+  // where a friend stands on the pier: far enough in that their whole drawing frame (240 wide, 112 tall in the show)
+  // stays on screen, so a wide friend's tail (Skunky, Hazel) or a teapot spout (Rosie) is never cut off (Jaime)
+  const PIER_X = 120 * 1.16 * 112 / 196 + 4;   // 1.16: Skunky and Hazel are drawn that much bigger (see the style guide)
   function friendSprite(parent, key, tall) {
     const outer = el(parent, "g"), k = tall / 196, inner = el(outer, "g", { transform: `scale(${k.toFixed(4)})` });
     const all = window.FRIEND_ART || {};
@@ -243,7 +246,7 @@ window.WINS = (() => {
         put(pr, -(1 - sl) * 190, y0 - 22);
         let hop = hopY(t, 9.2, 1.7, 13) * (1 - prog(t, 11.9, 0.5));
         hops.forEach((h) => { hop -= bump(t, h, 0.42) * 14; });
-        put(fr, 60 - (1 - sl) * 190, y0 - 22 + Math.min(0, hop) + Math.sin(t * 2.3) * 1.2, Math.sin(t * 2.1) * 1.6);
+        put(fr, PIER_X - (1 - sl) * 190, y0 - 22 + Math.min(0, hop) + Math.sin(t * 2.3) * 1.2, Math.sin(t * 2.1) * 1.6);
         const head = lerp(-30, VW + total + 30, prog(t, T0, T1 - T0));
         far.forEach((f) => {
           const x = head - f.off;
@@ -322,7 +325,7 @@ window.WINS = (() => {
         const sl = outCubic(prog(t, 0.15, 0.9));
         put(pr, -(1 - sl) * 190, y0 - 22);
         const hop = hopY(t, 1.2, 1.1, 7) * (t < 8.6 ? 1 : 0) + hopY(t, 8.6, 1.7, 14) * (1 - prog(t, 11.5, 0.5));
-        put(fr, 58 - (1 - sl) * 190, y0 - 22 + hop, Math.sin(t * 2.1) * 1.8);
+        put(fr, PIER_X - (1 - sl) * 190, y0 - 22 + hop, Math.sin(t * 2.1) * 1.8);
         const e = outCubic(prog(t, TR + 0.1, 1.0));
         ducks.forEach((d) => {
           if (t < d.t0) { fade(d.n, 0); return; }
@@ -544,7 +547,7 @@ window.WINS = (() => {
         const sl = outCubic(prog(t, 0.5, 0.9));
         put(pr, -(1 - sl) * 190, y0 - 26);
         const hop = hopY(t, 2.2, 1.25, 8) * (1 - anyToot(t)) - anyToot(t) * 15;
-        put(fr, 56 - (1 - sl) * 190, y0 - 26 + hop * (1 - prog(t, 11.4, 0.5)), Math.sin(t * 2.1) * 2);
+        put(fr, PIER_X - (1 - sl) * 190, y0 - 26 + hop * (1 - prog(t, 11.4, 0.5)), Math.sin(t * 2.1) * 2);
         boats.forEach((b, i) => {
           const p = outCubic(prog(t, b.t, 1.7)), tt = tootOf(i, t);
           const x = lerp(b.from > 0 ? VW + 110 : -110, b.x, p);
