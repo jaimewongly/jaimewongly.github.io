@@ -303,6 +303,7 @@
     fresh = parcels.length - 1;
     const { ok } = check(p);
     SND.wrap(ok);
+    if (ok) SND.buzz("light", 0.04);   // the right size: the 'ding-ding'
     if (!ok && hints()) SND.boop();
     commit(before);
     react("place", p);
@@ -328,7 +329,7 @@
   function undo() {
     if (!hist.length || done) return;
     parcels = JSON.parse(hist.pop());
-    SND.tap();
+    SND.tap(); SND.buzz("light");
     afterChange();
     react("undo");
   }
@@ -336,7 +337,7 @@
     if (done || !parcels.length) return;
     hist.push(snap());
     parcels = [];
-    SND.unwrap();
+    SND.unwrap(); SND.buzz("light");
     afterChange();
     react("restart");
   }
@@ -446,7 +447,7 @@
     const a = cellAt(e, false);
     drag = { a, b: a, moved: false, touch: e.pointerType !== "mouse", id: e.pointerId, box: null, area: 1 };
     if (S.opts.sound && SND.asleep() && !soundHinted) { soundHinted = true; toast(HOUSE_ICONS.svg("sound") + " Tap anywhere for sound", 2600); }
-    SND.tick(1);
+    SND.tick(1); SND.buzz("select");   // the first square (a tap to unwrap gets just this one)
   });
   board.addEventListener("pointermove", e => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -456,7 +457,7 @@
     if (b.r !== drag.a.r || b.c !== drag.a.c) drag.moved = true;
     drag.box = drag.moved ? boxOf(drag.a, b) : null;
     const area = drag.box ? drag.box.h * drag.box.w : 1;
-    if (area !== drag.area) { drag.area = area; SND.tick(area); }
+    if (area !== drag.area) { drag.area = area; SND.tick(area); SND.buzz("select"); }   // one tick per new size
     renderAll();
     showTag(drag.box, b);
   });
@@ -516,7 +517,7 @@
     m.innerHTML = ART.camel("think");
     clearTimeout(hintT); clearTimeout(poseT);
     hintT = setTimeout(() => { m.innerHTML = ART.camel("idle"); hintShow = null; if (puz) renderAll(); }, 3200);
-    SND.hint();
+    SND.hint(); SND.buzz("select");
     const A2 = analyze();
     const solOf = i => { const [r, c, h, w] = puz.sol[i]; return { r, c, h, w }; };
     const same = (p, q) => p.r === q.r && p.c === q.c && p.h === q.h && p.w === q.w;
@@ -587,6 +588,7 @@
   }
   function bowsAll() { bowSet = new Set(parcels.map((_, i) => i)); renderAll(); }
   function win() {
+    SND.buzz("medium", 0.1);   // the solve (after the last parcel's ding, past the 40 ms throttle)
     done = true;
     const t = Math.round(now());
     setRunning(false);
@@ -609,7 +611,7 @@
     m.innerHTML = ART.camel("cheer", { happy: true }); m.classList.add("cheer");
     // bows pop on in a ripple from the top-left corner
     const order = parcels.map((p, i) => [p.r + p.h / 2 + p.c + p.w / 2, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    const card = () => { showEnd = null; showCard(t, isBest && !!prev, !prev); };
+    const card = () => { showEnd = null; SND.buzz("success"); showCard(t, isBest && !!prev, !prev); };   // the very end
     showEnd = () => {
       winTimers.forEach(clearTimeout); winTimers = [];
       $("sky").innerHTML = "";
@@ -622,6 +624,7 @@
       bowsAll();
       $("postmark").innerHTML = ART.postmark(); $("postmark").classList.add("on");
       SND.twinkle(0.05);
+      SND.buzz("heavy", 0.3);   // the postmark
       later(card, 700);
       return;
     }
@@ -642,12 +645,13 @@
         g.classList.remove("hop", "wave"); void g.getBBox; g.classList.add("wave");
       }
       SND.bow(0, k);
+      if (k === 0 || k === order.length - 1) SND.buzz("light");   // the first and the last bow, not every one
     }, at(i)));
     const tPost = 250 + SPAN + 450;
     later(() => {
       $("postmark").innerHTML = ART.postmark(); $("postmark").classList.add("on");
       const w = $("board-wrap"); w.classList.remove("thud"); void w.offsetWidth; w.classList.add("thud");
-      SND.thump();
+      SND.thump(); SND.buzz("heavy");   // the postmark lands
       burst();
       SND.twinkle(0.25);
     }, tPost);
