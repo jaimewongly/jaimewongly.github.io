@@ -135,11 +135,15 @@
   // ---------- layout ----------
   function layout() {
     // wide screens: the picker and Camel sit to the left, and the sheet takes most of the height
-    const wide = window.matchMedia("(min-width: 900px) and (min-height: 620px)").matches;
-    const W = wide ? Math.min(document.documentElement.clientWidth - 320 - 40 - 60, 760) : Math.min(document.documentElement.clientWidth - 20, 620);
-    const H = wide ? window.innerHeight - 190 : window.innerHeight - 310; // room for the title, buttons (and on phones, the tabs and Camel)
+    // (css/style.css has the same two media queries)
+    const wide = window.matchMedia("(min-width: 900px) and (min-height: 620px) and (orientation: landscape)").matches;
+    // a tall tablet held upright (iPad): the phone layout, with the sheet grown into the screen
+    const tall = !wide && window.matchMedia("(min-width: 700px) and (min-height: 1000px)").matches;
+    const cw = document.documentElement.clientWidth;
+    const W = wide ? Math.min(cw - 320 - 40 - 60, 860) : tall ? Math.min(cw - 64, 780) : Math.min(cw - 20, 620);
+    const H = wide ? window.innerHeight - 200 : tall ? window.innerHeight - 500 : window.innerHeight - 310; // room for the title, buttons (and on phones, the tabs and Camel)
     const fit = Math.floor((Math.min(W, Math.max(H, 280)) - 2 * 8) / n);
-    cs = Math.max(24, Math.min(wide ? 112 : document.documentElement.clientWidth >= 600 ? 96 : 64, fit));
+    cs = Math.max(24, Math.min(wide || tall ? 150 : cw >= 600 ? 96 : 64, fit));
     pad = cs < 34 ? 6 : 8;
   }
 
@@ -723,7 +727,8 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   document.querySelectorAll(".modal:not(.win)").forEach(m => {
-    m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) closeModal(m); });
+    // How to play closes on a tap anywhere (the sheet itself too); Settings only from outside it or its button
+    m.addEventListener("click", e => { if (m.id === "help" || e.target === m || e.target.closest("[data-close]")) closeModal(m); });
   });
 
   // ---------- the animated how-to: a little 4x4 sheet that plays itself ----------

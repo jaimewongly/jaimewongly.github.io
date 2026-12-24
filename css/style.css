@@ -227,7 +227,7 @@ button { font: inherit; color: inherit; }
 .hint::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -7px; width: 12px; height: 12px; background: var(--cream); border-left: 2.5px solid var(--o); border-bottom: 2.5px solid var(--o); transform: rotate(45deg); }
 .hint.oops { background: #ffeef0; } .hint.oops::before { background: #ffeef0; }
 .hint.yay { background: #e3f5ea; } .hint.yay::before { background: #e3f5ea; }
-@media (min-width: 900px) and (min-height: 620px) {
+@media (min-width: 900px) and (min-height: 620px) and (orientation: landscape) {   /* js/game.js layout() matches this */
   .top { max-width: 1120px; }
   #app { max-width: 1120px; display: grid; grid-template-columns: 320px auto; grid-template-areas: "side board" "foot board" ". ctrl"; grid-template-rows: auto 1fr auto; column-gap: 40px; row-gap: 10px; justify-content: center; align-items: start; padding-top: 10px; }
   .side { grid-area: side; align-items: stretch; gap: 12px; background: rgba(255,250,243,.82); border: 2.5px solid var(--line); border-radius: 20px; padding: 14px; }
@@ -251,3 +251,35 @@ button { font: inherit; color: inherit; }
   .controls { gap: 8px; }
   .hint { font-size: 13.5px; padding: 6px 10px; }
 }
+
+/* ---------- iPad (2026-12-23) ---------- */
+/* top: the airmail stripe starts below the notch and the house header plate 26px below it (the stripe, then 17px) */
+body { padding-top: env(safe-area-inset-top); }
+body > .hf { padding-top: 17px; }
+#app { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+/* a tall tablet held upright: the phone layout with the sheet grown (layout() in js/game.js), the rest a size up */
+@media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
+  .pm-modes, .optrow { width: min(100%, 540px); }
+  .pm-card { padding: 7px 12px; }
+  .pm-card .nm { font-size: 18.5px; }
+  .pm-card .ds { font-size: 14px; }
+  .optrow .lb { flex-basis: 84px; font-size: 15.5px; }
+  .tab { font-size: 19px; padding: 5px 15px; }
+  .tabs.small .tab { font-size: 17.5px; padding: 4px 13px; }
+  .status { font-size: 18px; }
+  .controls .btn { min-height: 52px; font-size: 19px; padding: 6px 20px; }
+  .controls { gap: 12px; }
+  .mabel-btn { width: 84px; height: 105px; }
+  .hint { font-size: 17px; max-width: 520px; }
+}
+/* any tablet: the win card a size up */
+@media (min-width: 700px) and (min-height: 700px) {
+  .wincard { width: 330px; padding: 16px 20px 18px; }
+  .win-mabel { width: 100px; height: 125px; }
+  .wincard .big { font-size: 36px; }
+  .wincard .sub { font-size: 17px; }
+  .wtime { font-size: 28px; }
+  .wbest { font-size: 16px; }
+  .wbtns .btn { font-size: 18px; padding: 8px 16px; }
+}
+
