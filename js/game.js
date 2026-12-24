@@ -299,10 +299,10 @@
     if (i != null) elAt(i).classList.add("sel");
   }
   function tapCell(i) {
-    if (sel == null) { select(i); SND.tap(); return; }
+    if (sel == null) { select(i); SND.tap(); SND.buzz("select"); return; }
     if (sel === i) { select(null); return; }
     if (E.adjacent(sel, i)) { const a = sel; select(null); doSwap(a, i); return; }
-    select(i); SND.tap();
+    select(i); SND.tap(); SND.buzz("select");
   }
 
   async function doSwap(a, b) {
@@ -314,7 +314,7 @@
     if (S.opts.sound && SND.asleep()) soundNag();
     busy = true; rush = false; clearHint();
     const ea = elAt(a), eb = elAt(b);
-    SND.swap();
+    SND.swap(); SND.buzz("select");
     place(ea, b); place(eb, a);
     await Promise.all([anim(ea, [{ transform: tr(a) }, { transform: tr(b) }], 150, "ease-in-out"), anim(eb, [{ transform: tr(b) }, { transform: tr(a) }], 150, "ease-in-out")]);
     const steps = game.swap(a, b);
@@ -345,7 +345,11 @@
     const biggest = step.runs.reduce((s, r) => Math.max(s, r.len), 0);
     if (step.runs.length) SND.clear(step.chain, biggest);
     // a row and a column sharing a gem (an L, T or + shape): a special little fanfare
-    if (step.runs.some((r, i) => step.runs.some((q, j) => j > i && r.cells.some((c) => q.cells.includes(c))))) SND.cross();
+    const crossed = step.runs.some((r, i) => step.runs.some((q, j) => j > i && r.cells.some((c) => q.cells.includes(c))));
+    if (crossed) SND.cross();
+    // haptics: one light tap per match (each step of a cascade is its own), medium for a big one: an L or T,
+    // a special gem going off, or the third link of a chain
+    if (step.runs.length) SND.buzz(crossed || step.rainbow.length || step.blasts.length || step.chain >= 3 ? "medium" : "light");
     // special gems going off: each has its own sound and a flat light effect on the board
     if (step.rainbow.length || step.blasts.length) {
       for (const rb of step.rainbow) { SND.rainbow(); rainbowFx(rb); }
@@ -420,7 +424,7 @@
     say("No moves were left, so the gems had a little shuffle.");
     toast(GEMS.icon("sparkle") + " No moves left: shuffling!");
     await wait(450);
-    SND.shuffle();
+    SND.shuffle(); SND.buzz("light");
     const before = new Map(game.grid.map((g, i) => [g.id, i]));
     game.shuffle();
     const moves = [];
@@ -440,7 +444,7 @@
     const m = M();
     if (S.mode === "zen") {
       if (m.score > m.best) m.best = m.score;
-      if (m.score >= m.next) { SND.section(); toast(`${GEMS.icon("sparkle")} ${fmt(m.next)} points. Lovely!`); while (m.next <= m.score) m.next += MILESTONE; }
+      if (m.score >= m.next) { SND.section(); SND.buzz("light", 0.08); toast(`${GEMS.icon("sparkle")} ${fmt(m.next)} points. Lovely!`); while (m.next <= m.score) m.next += MILESTONE; }
       save(); renderStats();
       if (!chains) return;
       if (chains >= 3) say(`A chain of <b>${chains}</b>! The more gems fall, the more they can line up.`);
@@ -521,7 +525,9 @@
     if (rainEl) rainEl.innerHTML = "";
   }
   function celebrate() {
-    SND.win();
+    // haptics: medium as the music-box run starts, light on its top note and on the sparkle after it
+    // (success comes when the card opens, in showResult)
+    SND.win(); [["medium", 0.04], ["light", 0.32], ["light", 0.5]].forEach(([k, at]) => SND.buzz(k, at));
     if (reduced.matches) return wait(250);
     const timers = [];
     let done;
@@ -743,6 +749,7 @@
   addEventListener("resize", winOverBoard);
 
   function showResult(title, msg, btns, happy) {
+    if (happy) SND.buzz("success", 0.3);   // the very end of a level or daily win
     $("res-h").textContent = title;
     $("res-msg").innerHTML = msg;
     $("res-gems").innerHTML = happy ? GEMS.KINDS.slice(0, 5).map((k) => `<img alt="" src="${GEMS.url(S.opts.set, k)}">`).join("") : "";

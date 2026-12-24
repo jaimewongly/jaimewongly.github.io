@@ -140,7 +140,16 @@ window.SND = (() => {
   // the clear chime climbs a major scale as a cascade goes on, so chains sound like a little tune
   const CHAIN = [N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6];
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts: notes start at currentTime + 0.005 + at. Buzzes follow their own
+  // switch, not the sound switch, so a muted game still buzzes.
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round((0.005 + at) * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
   const S = {
+    buzz,
     get on() { return on; },
     set(v) { on = !!v; if (on) ensure(); },
     unlock() { ensure(); },
