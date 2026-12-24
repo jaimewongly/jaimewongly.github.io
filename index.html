@@ -20,8 +20,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=20261223k">
-  <link rel="stylesheet" href="css/style.css?v=20261223k">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223l">
+  <link rel="stylesheet" href="css/style.css?v=20261223l">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -63,10 +63,15 @@
       <button class="who" id="who" aria-label="Choose who you're packing for"></button>
       <div class="bubble say" id="say" aria-live="polite"></div>
     </div>
+    <!-- on an iPad held sideways the box sits on the left and the tray, buttons and hint beside it on the right;
+         everywhere else these two wrappers do nothing (display: contents) -->
+    <div class="boxcol" id="boxcol">
     <div class="boxline" id="boxline"></div>
     <div class="stage" id="stage">
       <div class="board" id="board" role="grid" aria-label="The box"></div>
     </div>
+    </div>
+    <div class="side">
     <div class="tray" id="tray" aria-label="Foods to pack"></div>
     <div class="controls">
       <button class="btn" id="undoBtn"><i data-hi="undo"></i> Undo</button>
@@ -75,6 +80,7 @@
       <button class="btn" id="menuBtn">Lunches</button>
     </div>
     <p class="hint" id="hint" aria-live="polite"></p>
+    </div>
   </main>
 
   <!-- the win card, over the middle of the box -->
@@ -125,16 +131,16 @@
     <form method="dialog"><button class="btn primary">Close</button></form>
   </dialog>
 
-  <script src="js/house-kit.js?v=20261223k"></script>
-  <script src="js/house-icons.js?v=20261223k"></script>
-  <script src="js/sound.js?v=20261223k"></script>
-  <script src="js/puzzle.js?v=20261223k"></script>
-  <script src="js/levels.js?v=20261223k"></script>
-  <script src="js/pool.js?v=20261223k"></script>
-  <script src="js/art.js?v=20261223k"></script>
-  <script src="js/friends.js?v=20261223k"></script>
-  <script src="js/wins.js?v=20261223k"></script>
-  <script src="js/game.js?v=20261223k"></script>
+  <script src="js/house-kit.js?v=20261223l"></script>
+  <script src="js/house-icons.js?v=20261223l"></script>
+  <script src="js/sound.js?v=20261223l"></script>
+  <script src="js/puzzle.js?v=20261223l"></script>
+  <script src="js/levels.js?v=20261223l"></script>
+  <script src="js/pool.js?v=20261223l"></script>
+  <script src="js/art.js?v=20261223l"></script>
+  <script src="js/friends.js?v=20261223l"></script>
+  <script src="js/wins.js?v=20261223l"></script>
+  <script src="js/game.js?v=20261223l"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

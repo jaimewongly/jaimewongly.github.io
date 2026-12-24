@@ -59,7 +59,7 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 
 /* iPad (2026-12-23): a wider page with four treats to a row */
 @media (min-width: 700px) and (min-height: 700px) {
-  .menu-wrap { max-width: min(860px, calc(100vw - 48px)); }
-  .menu-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .menu-wrap { max-width: min(1180px, calc(100vw - 48px)); }
+  .menu-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px; }
   .menu-intro { font-size: 17px; }
 }

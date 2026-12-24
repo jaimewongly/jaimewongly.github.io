@@ -315,10 +315,15 @@
   function layout() {
     // phones: up to 68 px a square; tablets (700 px and wider) let the box grow into the space, up to 112 px a square
     const big = window.innerWidth >= 700, b = G.lv.box, geo = ART.boxGeom(G.lv), vw = Math.min(window.innerWidth, big ? 980 : 560), vh = window.innerHeight;
-    const byW = (vw - 24) / (geo.w / 100);
+    let byW = (vw - 24) / (geo.w / 100);
     // leave room for the header, photo string, friend, tray and buttons
     const tc = big ? 44 : 30, perRow = Math.max(3, Math.floor((vw - 24) / (tc * 2.8))), trayRows = Math.ceil(G.pieces.length / perRow);
-    const byH = (vh - (big ? 380 : 330) - trayRows * (tc * 2.1)) / (geo.h / 100);
+    let byH = (vh - (big ? 380 : 330) - trayRows * (tc * 2.1)) / (geo.h / 100);
+    if (WIDE.matches) {
+      // sideways iPad: the box has its own column, as tall as the screen below the friend's line allows
+      const col = $("boxcol").getBoundingClientRect(), top = $("stage").getBoundingClientRect().top + window.scrollY;
+      byW = (col.width - 8) / (geo.w / 100); byH = (vh - top - 26 - (geo.utensil || 0)) / (geo.h / 100);
+    }
     cell = Math.floor(Math.max(34, Math.min(big ? 112 : 68, fitCap, byW, Math.max(byH + fitGrow, 40))));
     tcell = Math.max(18, Math.min(tc, Math.round(cell * 0.6)));   // tray foods big enough to catch with a thumb
     ox = -geo.x / 100 * cell; oy = -geo.y / 100 * cell;
@@ -332,8 +337,9 @@
   // the biggest squares that still keep the buttons and hint on the screen (bigger squares are easier to aim at):
   // a few tries, halving the gap each time, never below 34 px a square
   let fitCap = 999, fitGrow = 0;
+  const WIDE = window.matchMedia("(min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4)");
   function fit() {
-    const ok = () => $("hint").getBoundingClientRect().bottom + window.scrollY <= window.innerHeight - 6;
+    const ok = () => Math.max($("hint").getBoundingClientRect().bottom, $("stage").getBoundingClientRect().bottom) + window.scrollY <= window.innerHeight - 6;
     fitGrow = 9999; fitCap = 999; layout(); render();
     if (!ok()) {
       let lo = 34, hi = cell;
@@ -682,7 +688,7 @@
 
   // ---------------- how to play: a little box where one food slides in, the other turns and drops in ----------------
   function drawHow() {
-    const lv = { pack: "bento", box: PZ.makeBox(["...", "..."]), tray: [], seed: 1 }, geo = ART.boxGeom(lv), W = 170, k = W / geo.w;
+    const lv = { pack: "bento", box: PZ.makeBox(["...", "..."]), tray: [], seed: 1 }, geo = ART.boxGeom(lv), W = window.matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 240 : 170, k = W / geo.w;
     const L = (ART.FOODS.bento.find((f) => f.footprint === "4L") || { id: "ph:bento:1" }).id, D = (ART.FOODS.bento.find((f) => f.footprint === "2") || { id: "ph:bento:2" }).id;
     const at = (x, y, w, h) => `left:${((x * 100 - geo.x) * k).toFixed(1)}px;top:${((y * 100 - geo.y) * k).toFixed(1)}px;width:${(w * 100 * k).toFixed(1)}px;height:${(h * 100 * k).toFixed(1)}px`;
     $("how").innerHTML = `<div class="how-box" style="width:${W}px;height:${(geo.h * k).toFixed(1)}px">${ART.box(lv)}` +

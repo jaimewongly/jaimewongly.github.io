@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/house-frame.css?v=20261223k">
-  <link rel="stylesheet" href="css/menu.css?v=20261223k">
+  <link rel="stylesheet" href="css/house-frame.css?v=20261223l">
+  <link rel="stylesheet" href="css/menu.css?v=20261223l">
   <style>
     .hf { --hf-title: #d2604c; --hf-tag: #a07a62; --hf-shadow: #ebd3b3; }
     .hf .hf-orn { left: -15px; top: -13px; }
@@ -50,7 +50,7 @@
     .menu-art .menu-treat { position: absolute; inset: 0; width: auto; height: auto; margin: 0; }
     .menu-art .menu-treat svg { overflow: visible; }
     @media (max-width: 370px) { .menu-art { width: min(122px, 100%); } }
-    @media (min-width: 700px) and (min-height: 700px) { .menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .menu-art { width: min(142px, 100%); } }
+    @media (min-width: 700px) and (min-height: 700px) { .menu-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); } .menu-art { width: min(142px, 100%); } }
     @media (min-width: 700px) and (min-height: 700px) {
       .menu-lunch { grid-template-columns: 30% 1fr; padding: 12px 18px; }
       .menu-lunch .ml-name { font-size: 24px; }
@@ -73,12 +73,12 @@
     </main>
     <a class="menu-back" href="./">Back to the kitchen</a>
   </div>
-  <script src="js/house-icons.js?v=20261223k"></script>
-  <script src="js/puzzle.js?v=20261223k"></script>
-  <script src="js/pool.js?v=20261223k"></script>
-  <script src="js/art.js?v=20261223k"></script>
-  <script src="js/menu.js?v=20261223k"></script>
-  <script src="js/menu-foods.js?v=20261223k"></script>
+  <script src="js/house-icons.js?v=20261223l"></script>
+  <script src="js/puzzle.js?v=20261223l"></script>
+  <script src="js/pool.js?v=20261223l"></script>
+  <script src="js/art.js?v=20261223l"></script>
+  <script src="js/menu.js?v=20261223l"></script>
+  <script src="js/menu-foods.js?v=20261223l"></script>
   <script>
     (() => {
       const T = ART.THEMES, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
