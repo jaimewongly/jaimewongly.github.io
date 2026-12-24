@@ -47,7 +47,7 @@
     if (Array.isArray(s.fresh)) out.fresh = s.fresh.filter((b) => out.found.includes(b));
     if (STYLES.some((x) => x.id === s.style)) out.style = s.style;
     if (Number.isInteger(s.coverN) && s.coverN >= 0) out.coverN = s.coverN % 1000;
-    if (goodGame(s.game)) out.game = s.game;
+    if (goodGame(s.game) && !untouched(s.game)) out.game = s.game;
     return out;
   }
   function goodGame(g) {
@@ -58,6 +58,8 @@
     if (!Array.isArray(g.slots) || g.slots.length !== n || new Set(g.slots).size !== n || !g.slots.every((k) => Number.isInteger(k) && k >= 0 && k < n)) return false;
     return ["moves", "misses"].every((k) => Number.isInteger(g[k]) && g[k] >= 0) && Array.isArray(g.mem);
   }
+  // a game nobody has peeked in yet isn't worth a Carry on
+  const untouched = (g) => g.moves === 0 && !g.cards.some((c) => c.by || c.seen);
   // the friend's ways of playing: a sharp memory, an ordinary one, a dreamy one. Never named in the game.
   const STYLES = [{ id: "sharp", keep: 0.8 }, { id: "steady", keep: 0.5 }, { id: "dreamy", keep: 0.25 }];
   let S = load();
@@ -168,6 +170,7 @@
   function chips(el, list, cur) { el.innerHTML = list.map(([v, label]) => `<button class="chip" role="radio" data-v="${v}" aria-checked="${cur === v}">${label}</button>`).join(""); }
   function drawMenu() {
     drawPanel();
+    if (S.game && untouched(S.game)) { S.game = null; save(); }
     $("contBtn").hidden = !S.game;
     if (S.game) $("contBtn").textContent = `Carry on: ${SIZES[S.game.size].name}${S.game.play === "duo" ? " with " + nameOf(S.game.friend) : ""}`;
     chips($("playChips"), [["solo", "Just me"], ["duo", "With a friend"]], S.play);
@@ -238,23 +241,29 @@
     G = { size: g.size, mode: g.mode, play: g.play, friend: g.friend, style: STYLES.find((x) => x.id === g.style) ? g.style : "steady",
       cards: g.cards.map((c) => ({ b: c.b, cv: cvs.includes(c.cv) ? c.cv : fix, by: c.by, seen: c.seen })), slots: g.slots.slice(),
       moves: g.moves, misses: g.misses, mem: g.mem.filter((k) => Number.isInteger(k) && k >= 0 && k < g.cards.length && !g.cards[k].by),
-      turn: "me", open: [], won: false };
+      fresh: Array.isArray(g.fresh) ? g.fresh.filter((b) => typeof b === "string" && BID.test(b)) : [],
+      turn: g.play === "duo" && g.turn === "pal" ? "pal" : "me", open: [], won: false };
     token++; busy = false;
     clearTimeout(missT); $("who").classList.remove("thinking");   // nothing left over from the game before (a miss still settling, a friend mid-think)
     $("menu").hidden = true; $("case").hidden = true; $("game").hidden = false;
     closeEnd();
-    drawStrip(); fit(); hintLine();
+    drawStrip(); hintLine(); fit();   // the hint line first: its height is part of what the board must leave room for
     window.scrollTo(0, 0);
     if (!S.seenHelp) openHelp();
+    if (G.turn === "pal") palTurn();   // left during the friend's turn: it's still theirs
   }
   function persist() {
     if (!G) return;
-    S.game = G.won ? null : { size: G.size, mode: G.mode, play: G.play, friend: G.friend, style: G.style, moves: G.moves, misses: G.misses, mem: G.mem.slice(),
+    S.game = G.won ? null : { size: G.size, mode: G.mode, play: G.play, friend: G.friend, style: G.style, moves: G.moves, misses: G.misses, mem: G.mem.slice(), fresh: G.fresh.slice(), turn: G.turn,
       slots: G.slots.slice(), cards: G.cards.map((c) => ({ b: c.b, cv: c.cv, by: c.by, seen: c.seen })) };
     save();
   }
   function toMenu() {
-    if (G && !G.won) { flipDownAll(true); persist(); }
+    if (G && !G.won) {
+      // two that didn't match are still showing: that turn is over, so the other player is next when you carry on
+      if (G.play === "duo" && G.open.length === 2 && G.cards[G.open[0]].b !== G.cards[G.open[1]].b) G.turn = G.turn === "me" ? "pal" : "me";
+      flipDownAll(true); persist();
+    }
     if (show) show.skip();
     token++; busy = false; clearTimeout(missT);
     closeEnd(); G = null;
@@ -313,7 +322,8 @@
     const stage = $("stage"); stage.style.minHeight = "0";
     $("board").style.width = "0px"; $("board").style.height = "0px";
     const top = stage.getBoundingClientRect().top + window.scrollY, below = $("below").offsetHeight;
-    const vh = viewH() - top - below - 22 - PAD * 2;
+    const homeBar = Math.max(0, (parseFloat(getComputedStyle($("game")).paddingBottom) || 16) - 16);   // env(safe-area-inset-bottom), from the page's own padding
+    const vh = viewH() - top - below - 22 - PAD * 2 - homeBar;
     // the width is a hard limit; the height may make the page scroll a little on a tiny phone, but cards stay at least 44 px
     const tryIt = (c, r, g0 = 6) => Math.min((vw - g0 * (c - 1)) / c, Math.max(44, (vh - g0 * (r - 1)) / r));
     const portrait = tryIt(z.b, z.a), land = tryIt(z.a, z.b);
@@ -396,7 +406,7 @@
       G.cards[a].by = G.cards[b].by = me ? 1 : 2; G.open = [];
       G.mem = G.mem.filter((k) => k !== a && k !== b);
       const id = G.cards[a].b, inf = ART.info(id), last = pairsLeft() === 0;
-      if (!S.found.includes(id)) { S.found.push(id); S.fresh.push(id); }
+      if (!S.found.includes(id)) { S.found.push(id); S.fresh.push(id); G.fresh.push(id); }
       [a, b].forEach((k) => { const el = cardEl(k); if (el) { el.classList.add("done", me ? "by1" : "by2"); el.classList.remove("up"); el.setAttribute("aria-label", cardLabel(k, G.slots.indexOf(k))); } });
       setTimeout(() => render(), reduced() ? 0 : 520);
       SND.match(last); SND.buzz(last ? "medium" : "light", 0.05);
@@ -426,7 +436,7 @@
   function afterMiss() {
     if (!G || G.won) return;
     const t = token;
-    const next = () => { if (t !== token || !G) return; if (G.play === "duo") { G.turn = G.turn === "me" ? "pal" : "me"; drawScore(); hintLine(); if (G.turn === "pal") palTurn(); else say(`${nameOf(G.friend)}: "${pick(["Your turn!", "Your go! I'll watch.", "Over to you!"])}"`); } else hintLine(); };
+    const next = () => { if (t !== token || !G) return; if (G.play === "duo") { G.turn = G.turn === "me" ? "pal" : "me"; persist(); drawScore(); hintLine(); if (G.turn === "pal") palTurn(); else say(`${nameOf(G.friend)}: "${pick(["Your turn!", "Your go! I'll watch.", "Over to you!"])}"`); } else hintLine(); };
     if (scuttleDue()) {
       // never move a card mid-flip: the missed pair finishes tucking back in first, then the scuttle starts right away
       G.misses = 0; persist(); busy = true;
@@ -541,7 +551,7 @@
   async function win() {
     G.won = true; busy = true;
     const g = G, n = nameOf(G.friend), mine = G.cards.filter((c) => c.by === 1).length / 2, theirs = G.cards.filter((c) => c.by === 2).length / 2;
-    const fresh = S.fresh.filter((id) => G.cards.some((c) => c.b === id)).length;
+    const fresh = G.fresh.length;   // only the beetles first found in this game
     S.game = null; save(); drawScore(); hintLine("");
     const line = G.play === "duo" ? (mine > theirs ? pick(["You're a beetle-finding star!", "Wow, you remembered so many!"]) : mine === theirs ? "A tie! Best beetle buddies." : pick(["That was so much fun! Again?", "We found them all together!"]))
       : pick(["Every beetle found! Look at them go!", "You found them all! They want to say thank you."]);
@@ -602,6 +612,7 @@
     $("caseSub").textContent = got ? "Every beetle you've found, safe and snug. They come out to play whenever you visit." : "Find a pair of beetles and they'll come and live here.";
     S.fresh = []; save();
     $("caseFrom").value = G && !G.won ? "game" : "menu";
+    $("caseBack2").textContent = $("caseFrom").value === "game" ? "Back to the game" : "Back to the menu";
     $("menu").hidden = true; $("game").hidden = true; $("case").hidden = false; window.scrollTo(0, 0);
   }
   $("caseBtn").addEventListener("click", openCase);
@@ -630,6 +641,8 @@
     window.BEETLE_READY = true;
   });
   if (!S.seenHelp) setTimeout(() => { if (!S.seenHelp && !$("help").open) openHelp(); }, 400);
+  // the font arriving can re-wrap the speech bubble and nudge the board down: fit once more when it's here
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit).catch(() => {});
   // for the screenshot and GIF tools
   window.BEETLE = { get G() { return G; }, get S() { return S; }, startGame, toMenu, openCase, scuttle, fit,
     flipAt(slot) { const k = G.slots[slot]; const el = cardEl(k); if (el) el.click(); },
