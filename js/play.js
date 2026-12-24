@@ -194,7 +194,7 @@ class PlayScene extends Phaser.Scene {
     g.lineStyle(2, hex(THEME.grid5), 1);
     for (let c = 5; c < C; c += 5) g.lineBetween(gx + c * cell, gy, gx + c * cell, gy + R * cell);
     for (let r = 5; r < R; r += 5) g.lineBetween(gx, gy + r * cell, gx + C * cell, gy + r * cell);
-    g.lineStyle(2, hex(THEME.cardEdge), 1).strokeRect(gx, gy, C * cell, R * cell);
+    g.lineStyle(2.5, hex(THEME.cardEdge), 1).strokeRoundedRect(gx - 1, gy - 1, C * cell + 2, R * cell + 2, 4);
   }
 
   drawBoard() {
@@ -220,11 +220,14 @@ class PlayScene extends Phaser.Scene {
         const s = this.cells[r][c];
         const x = gx + c * cell, y = gy + r * cell;
         if (s === FILLED) {
-          g.fillStyle(hex(THEME.fill)).fillRoundedRect(x + inset, y + inset, cell - inset * 2, cell - inset * 2, Math.min(4, cell * 0.15));
+          // art: a chunky cocoa tile. The house outline all round, a flat face, and a darker ledge along the bottom
+          const w = cell - inset * 2, rad = Math.min(5, cell * 0.2), ow = Math.max(1.5, Math.min(2, cell * 0.08)), ledge = Math.max(1.5, cell * 0.11);
+          g.fillStyle(hex(THEME.tileEdge)).fillRoundedRect(x + inset, y + inset, w, w, rad);
+          g.fillStyle(hex(THEME.tile)).fillRoundedRect(x + inset + ow, y + inset + ow, w - ow * 2, w - ow * 2 - ledge, Math.max(1, rad - ow));
         } else if (s === MARKED || s === WRONG) {
           if (s === WRONG) g.fillStyle(hex(THEME.wrongBg)).fillRect(x + 1, y + 1, cell - 2, cell - 2);
-          const q = cell * 0.3;
-          g.lineStyle(Math.max(1.5, cell * 0.08), hex(s === WRONG ? THEME.wrong : THEME.xmark), 1);
+          const q = cell * 0.32;
+          g.lineStyle(Math.max(2, cell * 0.1), hex(s === WRONG ? THEME.wrong : THEME.xmark), 1);
           g.lineBetween(x + q, y + q, x + cell - q, y + cell - q);
           g.lineBetween(x + cell - q, y + q, x + q, y + cell - q);
         }

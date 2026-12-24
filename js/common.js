@@ -21,12 +21,14 @@ const THEME = {
   mintDark: '#3f9e8c',
   sun: '#ffd45e',
   fill: '#5a4636',
-  board: '#fffdf9',
+  tile: '#9a6a48',         // a filled square: a cocoa tile's face
+  tileEdge: '#5a3823',     // its outline and bottom ledge
+  board: '#fffaf0',
   band: '#f7ecde',
   hover: '#fff1c9',
   grid: '#eadccb',
   grid5: '#c7ab8f',
-  xmark: '#c4ab96',
+  xmark: '#d2b79f',
   wrong: '#e2475f',
   wrongBg: '#ffe0e6',
 };

@@ -161,3 +161,6 @@ button.pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shado
    edge, so each is about 40px to tap */
 .bgs button { position: relative; }
 .bgs button::after { content: ""; position: absolute; inset: -2px; }
+
+/* art pass (2026-12-24): the Fill button's swatch is the board's cocoa tile (outline, flat face, darker ledge) */
+.tools .sw { background: #9a6a48; border: 2px solid #5a3823; border-bottom-width: 4px; border-radius: 4px; outline: 0; width: 16px; height: 16px; }

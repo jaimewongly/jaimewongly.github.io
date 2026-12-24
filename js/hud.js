@@ -57,8 +57,10 @@ const HUD = (() => {
     s += `<rect x="0" y="${th + 2 * cell}" width="${W}" height="${cell}" fill="#fff1c9"/>`;
     rows.forEach((cl, r) => cl.slice().reverse().forEach((v, i) => s += `<text class="clue${r === 2 ? ' mid' : ''}" x="${lw - 7 - i * 11}" y="${th + r * cell + 14.5}" text-anchor="end" font-size="13" font-weight="600" fill="#5a4636">${v}</text>`));
     cols.forEach((cl, c) => s += `<text class="clue" x="${lw + c * cell + cell / 2}" y="${th - 8}" text-anchor="middle" font-size="13" font-weight="600" fill="#5a4636">${cl.join(' ')}</text>`);
-    s += `<rect x="${lw}" y="${th}" width="${C * cell}" height="${R * cell}" fill="#fffdf9"/>`;
-    for (let c = 0; c < C; c++) s += `<rect class="dc" data-c="${c}" x="${lw + c * cell + 1.5}" y="${th + 2 * cell + 1.5}" width="${cell - 3}" height="${cell - 3}" rx="3" fill="#5a4636"/>`;
+    s += `<rect x="${lw}" y="${th}" width="${C * cell}" height="${R * cell}" fill="#fffaf0"/>`;
+    // art: the same chunky cocoa tile as the board (outline, flat face, darker ledge), one group per square
+    for (let c = 0; c < C; c++) { const x = lw + c * cell + 1.5, y = th + 2 * cell + 1.5, w = cell - 3;
+      s += `<g class="dc" data-c="${c}" x="${x}"><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="4" fill="#5a3823"/><rect x="${x + 1.6}" y="${y + 1.6}" width="${w - 3.2}" height="${w - 5.4}" rx="2.6" fill="#9a6a48"/></g>`; }
     for (let i = 1; i < C; i++) s += `<line x1="${lw + i * cell}" y1="${th}" x2="${lw + i * cell}" y2="${H}" stroke="#eadccb"/>`;
     for (let i = 1; i < R; i++) s += `<line x1="${lw}" y1="${th + i * cell}" x2="${W}" y2="${th + i * cell}" stroke="#eadccb"/>`;
     s += `<rect x="${lw}" y="${th}" width="${C * cell}" height="${R * cell}" fill="none" stroke="#7a4e32" stroke-width="2" rx="2"/>`;
