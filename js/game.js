@@ -237,7 +237,8 @@
     play.classList.remove("snug"); wrap.style.height = "";
     svg.style.width = svg.style.height = "10px";
     const w = wrap.clientWidth, h = wrap.clientHeight;
-    const s = Math.max(200, Math.min(w, h > 120 ? h : w, 760));
+    const tab = innerWidth >= 700 && innerHeight >= 700;   // iPads: keep the wrap's own padding clear, so the page never scrolls
+    const s = Math.max(200, Math.min(w, h > 120 ? h - (tab ? 6 : 0) : w, 760));
     svg.style.width = svg.style.height = s + "px";
     // phone column: Tumble's tip sits right under the board, and the spare height is shared
     // above the board and above the toolbar instead of leaving two big gaps
@@ -729,14 +730,22 @@
     clearInterval(howTimer); howTimer = null;
     // reduced motion: each little board shows its finished picture and stays still
     if (calmHow()) howStep = HOW[howI].steps.length - 1;
-    $("howOv").hidden = false; howDraw();
+    $("howOv").hidden = false; $("howOv").scrollTop = 0; howDraw();
     if (!calmHow()) howTimer = setInterval(() => { howStep++; howDraw(); }, 900);
   }
   const calmHow = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  $("howNext").onclick = () => {
-    if (howI < HOW.length - 1) { howI++; howStep = calmHow() ? HOW[howI].steps.length - 1 : 0; howDraw(); AU.play("tap"); return; }
+  function closeHow() {
+    if ($("howOv").hidden) return;
     $("howOv").hidden = true; clearInterval(howTimer); save.seenHow = true; store(); resumeClock();
+  }
+  $("howNext").onclick = (e) => {
+    e.stopPropagation();
+    if (howI < HOW.length - 1) { howI++; howStep = calmHow() ? HOW[howI].steps.length - 1 : 0; howDraw(); AU.play("tap"); return; }
+    closeHow();
   };
+  // a tap anywhere closes it, the card included (Next still steps through), and so does Escape
+  $("howOv").addEventListener("click", closeHow);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHow(); });
   $("howBtn").onclick = openHow; $("howBtnM").onclick = openHow;
 
   // ---------- start ----------

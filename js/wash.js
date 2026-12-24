@@ -128,13 +128,13 @@ window.SD_WASH = (() => {
     const stage = document.createElementNS(NS, "g"), mach = document.createElementNS(NS, "g"), air = document.createElementNS(NS, "g");
     stage.append(mach, air); svg.appendChild(stage);
     overlay.appendChild(svg);
-    // fit the stage: no wider than the screen, the machine's top just under the card (or lower, when
+    // fit the stage: no wider than the screen (a little bigger on iPads), the machine's top just under the card (or lower, when
     // there is more room than it needs), centred under the card
     let floor = 900;
     const place = () => {
       const W = innerWidth, H = innerHeight, c = card.getBoundingClientRect();
       if (!c.width) return;
-      const k = Math.min(1, W / 375), top = Math.max(c.bottom + 32 * k, H - 260 * k);
+      const k = Math.min(W >= 700 && H >= 700 ? 1.3 : 1, W / 375), top = Math.max(c.bottom + 32 * k, H - 260 * k);
       const tx = c.left + c.width / 2 - CX * k, ty = top - TOP * k;
       stage.setAttribute("transform", `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(4)})`);
       floor = (H - ty) / k + 60;
