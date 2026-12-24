@@ -585,7 +585,9 @@
     save.progress = {}; save.best = {}; save.done = {}; store();
     $("settings").hidden = true; showMenu();
   };
-  ["howto", "settings"].forEach(id => $(id).addEventListener("click", e => { if (e.target.id === id) { $(id).hidden = true; stopHowto(); } }));
+  $("settings").addEventListener("click", e => { if (e.target.id === "settings") $("settings").hidden = true; });
+  // How to play closes on a tap anywhere, on the sheet or around it (its Back and Next buttons still turn the pages)
+  $("howto").addEventListener("click", e => { if (e.target.closest("button")) return; $("howto").hidden = true; stopHowto(); save.seenHow = true; store(); });
 
   // ---------- how to play (animated) ----------
   const HR = [["a", "a", "b"], ["a", "b", "b"], ["a", "a", "b"]];
@@ -643,7 +645,7 @@
     if (reduced()) { const last = s.frames[s.frames.length - 1]; howDraw(last[0], last[1]); }
     else play();
   }
-  function openHowto() { $("howto").hidden = false; howShow(0); $("howNext").focus(); }
+  function openHowto() { $("howto").hidden = false; $("howto").querySelector(".sheet").scrollTop = 0; howShow(0); $("howNext").focus(); }
   function stopHowto() { clearTimeout(howTimer); }
   $("helpBtn").onclick = openHowto;
   $("howPrev").onclick = () => howShow(Math.max(0, howStep - 1));
