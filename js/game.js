@@ -105,6 +105,9 @@
       const oldGivens = saved && saved.puz && Object.keys(saved.puz.givens || {}).length > 0;
       if (!fresh && saved && saved.puz && Array.isArray(saved.puz.cookies) && Array.isArray(saved.pos) && !oldGivens && (!saved.done || daily)) { puz = saved.puz; pos = saved.pos.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done; friend = ordAt(saved); }
       else {
+        // an order that was packed and then left before Next order (the page closed, or another tab picked): the next
+        // order is waiting, not the same one over again (packing it twice counted twice)
+        if (!daily && !fresh && saved && saved.done) S.order[S.diff]++;
         const seedKey = daily ? `daily-${today()}-${S.diff}` : `order-${S.diff}-${S.order[S.diff]}`;
         puz = READY[seedKey] || E.generate(S.diff, E.hash(seedKey)); delete READY[seedKey];
         pos = puz.cookies.map((_, i) => (puz.givens[i] !== undefined ? puz.givens[i] : -1));
@@ -829,6 +832,7 @@
       const sz = 22 + Math.random() * 10, x = fr.left + fr.width * (0.25 + Math.random() * 0.5), y = fr.top + fr.height * 0.35;
       h.style.cssText = `left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px`;
       layer.appendChild(h);
+      if (y + sz + 10 <= 0) { h.remove(); return; }   // the friend has scrolled off the top: nowhere to rise to
       const up = y + sz + 10, sway = 9 + Math.random() * 9, dir = Math.random() < 0.5 ? -1 : 1, drift = (Math.random() - 0.5) * 40;
       const frames = [];
       for (let k = 0; k <= 8; k++) {
