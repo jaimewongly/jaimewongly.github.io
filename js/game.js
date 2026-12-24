@@ -147,6 +147,7 @@
     fitBoard();
   }
 
+  const TABLET = matchMedia("(min-width: 700px) and (min-height: 700px)");
   function fitBoard() {
     if (!cells.length) return;
     const wrap = $("board-wrap");
@@ -154,7 +155,8 @@
     const w = wrap.clientWidth - 8, h = wrap.clientHeight - 10;
     const CL = 0.74;                                   // a customer's bubble is 3/4 of a square
     const chrome = (n + 1) * gap + 8;
-    const cell = Math.floor(Math.max(20, Math.min(76, (Math.min(w, h) - chrome) / (n + 2 * CL))));
+    const cap = TABLET.matches ? 132 : 76;             // iPad: the counter grows to fill the screen
+    const cell = Math.floor(Math.max(20, Math.min(cap, (Math.min(w, 820, h) - chrome) / (n + 2 * CL))));
     document.documentElement.style.setProperty("--cell", cell + "px");
     document.documentElement.style.setProperty("--clue", Math.round(cell * CL) + "px");
   }
@@ -612,6 +614,8 @@
   $("rule-2").innerHTML = `<span class="bub">${ART.clue(2, 3, "happy")}</span>` +
     [2, 4, 1, 3].map((h, j) => `<span class="mini${j >= 2 ? " hid" : ""}">${ART.cake(h, 4)}</span>`).join("");
   $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
+  // How to play closes on a tap anywhere: on the card or around it (house rule, 2026-12-23)
+  $("help").addEventListener("click", () => $("help").close());
   $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.happy(); });
   $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); clueCache.length = 0; if (puz) renderAll(); });

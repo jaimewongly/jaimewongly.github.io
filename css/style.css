@@ -45,14 +45,16 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           mask-image: linear-gradient(180deg, transparent 0, transparent 90px, #000 220px); }
 button { font: inherit; color: inherit; cursor: pointer; }
 /* the café's butter awning along the top */
-.awning { position: fixed; left: 0; right: 0; top: 0; height: 40px; z-index: 0; pointer-events: none;
+.awning { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); height: 40px; z-index: 0; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='40'%3E%3Cpath d='M1.25 -2 V22 a14.75 14.75 0 0 0 29.5 0 V-2z' fill='%23ffe08a' stroke='%237a4e32' stroke-width='2.5'/%3E%3Cpath d='M33.25 -2 V22 a14.75 14.75 0 0 0 29.5 0 V-2z' fill='%23fffaf3' stroke='%237a4e32' stroke-width='2.5'/%3E%3C/svg%3E") -6px 0 / 64px 40px repeat-x; }
 
 #app {
   position: relative; z-index: 1;
   height: 100dvh; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: max(4px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
+  padding: env(safe-area-inset-top) 6px max(8px, env(safe-area-inset-bottom));
 }
+/* house top spacing (2026-12-23): the title plate starts 26px below the notch, the same in every game */
+#app > .hf { padding-top: 26px; }
 
 /* ---------- mode cards (compact picker pattern) + labelled options ---------- */
 .pm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(100%, 460px); margin: 6px auto 0; }
@@ -198,7 +200,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- dialogs ---------- */
 .sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
-  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 16px 20px 18px; box-shadow: 0 6px 0 #e3c4a8; }
+  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 16px 20px 18px; box-shadow: 0 6px 0 #e3c4a8; }
 .sheet::backdrop { background: rgba(122, 78, 50, .28); }
 .sheet h2 { margin: 0 0 6px; color: var(--accent-deep); font-weight: 600; }
 .sheet p { margin: 8px 0; line-height: 1.4; }
@@ -217,7 +219,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
-  .hf { padding-top: 8px; padding-bottom: 4px; }
+  .hf { padding-bottom: 4px; }
   .pm-card { padding: 4px 8px; }
   .pm-card .nm { font-size: 14.5px; }
   .pm-card .ds { font-size: 11px; }
@@ -262,4 +264,57 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   body { overflow-y: auto; }
   #app { height: auto; min-height: 100dvh; }
   .board-wrap { flex: none; height: calc(100dvh - 118px); min-height: 190px; }
+}
+
+/* ---------- iPad (2026-12-23): the counter grows to fill the screen (game.js lets the squares grow past the
+   phone cap here) and the pickers, tray and buttons grow with it, so nothing looks tiny beside a big board ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  .pm-modes, .optrow { width: min(100%, 560px); }
+  .pm-card { min-height: 52px; padding: 6px 12px; }
+  .pm-card .nm { font-size: 18px; }
+  .pm-card .nm svg { width: 20px; height: 20px; }
+  .pm-card .ds { font-size: 14px; }
+  .optrow .lb { flex-basis: 84px; font-size: 16px; }
+  .tab { min-height: 42px; padding: 0 15px; font-size: 18px; }
+  .pill { font-size: 18.5px; min-height: 38px; padding: 1px 13px; }
+  .pill .lbl { font-size: 16px; }
+  .pill svg { width: 20px; height: 20px; }
+  .pad { width: min(100%, 640px); gap: 8px; }
+  .key { max-width: 84px; min-height: 70px; border-radius: 16px; }
+  .key svg.pc { width: 40px; height: 40px; }
+  .key .k { font-size: 22px; }
+  .key.tool svg { width: 29px; height: 29px; }
+  .key.tool .k { font-size: 15px; }
+  .btn { min-height: 52px; padding: 0 18px; font-size: 19px; }
+  .btn svg { width: 24px; height: 24px; }
+  .controls { gap: 10px; }
+  .hint { font-size: 17px; max-width: 520px; }
+  .ribbon { width: min(500px, calc(100% - 48px)); padding: 14px 16px; }
+  .r-art svg { width: 58px; height: 58px; }
+  .r-title { font-size: 28px; }
+  .r-sub { font-size: 17px; }
+  .drag-ghost { width: 72px; height: 72px; margin: -82px 0 0 -36px; }
+}
+/* the two side groups only matter on an iPad on its side; everywhere else they don't change the layout */
+.side { display: contents; }
+/* iPad on its side: the counter takes the full height in the middle, the choices sit on its left and the
+   cake tray and buttons on its right */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) {
+  #app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) min(calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 56vw) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr); column-gap: 22px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  #app > .hf { grid-column: 1 / -1; }
+  .side { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; padding-bottom: 40px; }
+  .side-l { align-items: flex-end; }
+  .side-r { align-items: flex-start; }
+  .side-l > *, .side-r > * { width: min(100%, 340px); margin: 0; }
+  .side-l .pm-modes { grid-template-columns: 1fr; gap: 8px; }
+  .side-l .optrow { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .side-l .optrow .lb { flex: none; }
+  .side-l .status { justify-content: flex-start; }
+  .board-wrap { grid-column: 2; grid-row: 2; }
+  .side-r .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .side-r .key { max-width: none; }
+  .side-r .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .side-r .controls .btn { justify-content: center; }
+  .side-r .hint { text-align: left; }
 }
