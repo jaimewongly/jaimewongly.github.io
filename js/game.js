@@ -221,7 +221,8 @@
     const gap = 3, pad = 16;
     const cw = (wrap.clientWidth - pad - gap * (P.w - 1)) / P.w;
     const ch = (wrap.clientHeight - pad - gap * (P.h - 1)) / P.h;
-    const size = Math.max(22, Math.min(84, Math.floor(Math.min(cw, ch))));
+    const max = parseFloat(getComputedStyle(wrap).getPropertyValue("--cell-max")) || 84;   // bigger on tablets (css)
+    const size = Math.max(22, Math.min(max, Math.floor(Math.min(cw, ch))));
     // a solved board has no gaps, so its squares grow to keep the same outer size (as reveal() does)
     board.style.setProperty("--cell", (won ? Math.round(size + gap * (P.w - 1) / P.w) : size) + "px");
   }
@@ -999,7 +1000,7 @@
     $("#how-demo").appendChild(g);
   }
   demo();
-  const howOpen = () => { $("#settings").hidden = true; $("#how").hidden = false; };
+  const howOpen = () => { $("#settings").hidden = true; $("#how").hidden = false; $("#how .how-card").scrollTop = 0; };
   ["#hf-help", "#play-help", "#set-how"].forEach((s) => $(s).addEventListener("click", howOpen));
 
   // ---------- settings: sound on/off, volume, rule checks ----------
@@ -1030,9 +1031,8 @@
   $("#opt-checks").addEventListener("change", (e) => {
     if ((save.checks !== false) !== e.target.checked) $("#check-btn").click();
   });
-  $("#how-btn").addEventListener("click", howOpen);
-  $("#how-close").addEventListener("click", () => { $("#how").hidden = true; save.seenHow = true; persist(); });
-  $("#how").addEventListener("click", (e) => { if (e.target.id === "how") $("#how").hidden = true; });
+  // How to play closes on a tap anywhere: its Let's go! button, the card or around it
+  $("#how").addEventListener("click", () => { $("#how").hidden = true; save.seenHow = true; persist(); });
   $("#win").addEventListener("click", (e) => { if (e.target.id === "win") $("#win").hidden = true; });
   document.addEventListener("visibilitychange", saveProgress);
 

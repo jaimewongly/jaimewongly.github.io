@@ -118,3 +118,6 @@
   .hf .hf-name, .hf .hf-tag { white-space: normal; text-wrap: balance; }
   .hf .hf-name { line-height: 1.05; }
 }
+
+/* iPad and other tablets (2026-12-23): the header widens to sit over the bigger boards */
+@media (min-width: 700px) { .hf { max-width: 820px; --hf-size: 30px; } }
