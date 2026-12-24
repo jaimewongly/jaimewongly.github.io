@@ -8,7 +8,7 @@ window.HowTo = (() => {
     'Drag from a <b>kitten</b> to the <b>yarn ball</b> of the same colour.',
     'Yarns <b>can\'t cross</b>, and <b>every square</b> needs yarn. Fill the board to win!',
     'Went the wrong way? <b>Drag back</b> to rewind, or <b>tap</b> a yarn to roll it up.',
-    'Stuck? Tap <b>Hint</b> and Mochi puts one yarn in the right place. Have fun!',
+    'Stuck? Tap <b>Hint</b> and Luigi puts one yarn in the right place. Have fun!',
   ];
   let step = 0, run = 0, board = null, p = null, onClose = null;
 

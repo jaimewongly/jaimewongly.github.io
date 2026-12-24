@@ -1,11 +1,11 @@
 /* Yarn Paws: all the art, drawn in code on a canvas, in Jaime's house style (flat fills, one
-   warm-brown outline, dot eyes, pink cheeks). Pieces draw in a 40 x 40 box; Mochi in a 250 box. */
+   warm-brown outline, dot eyes, pink cheeks). Pieces draw in a 40 x 40 box; the old mascot in a 250 box. */
 window.Art = (() => {
   const OUT = '#7a4e32', BLUSH = '#ffb0c0', NOSE = '#ff8fa8', INNER = '#ffc2d0';
 
   // one colour per yarn; Ink and Cocoa are kept light enough that the brown outline still reads.
   // Puzzles use them in this order, so Sky comes second: every puzzle has a Sky yarn for the tuxedo kitten
-  // (Rose stays first, as Mochi's and the logo's colour)
+  // (Rose stays first, as the logo's colour and the win's yarn)
   const YARN = [
     ['Rose', '#ff8fb8'], ['Sky', '#6aa8f5'], ['Cherry', '#f26b6b'], ['Tangerine', '#ffa552'],
     ['Butter', '#ffd84d'], ['Pear', '#b9d84a'], ['Clover', '#5fc26a'], ['Lagoon', '#3fc1c9'],
@@ -191,7 +191,7 @@ window.Art = (() => {
     }
   }
 
-  // ---------- Mochi, the mascot (250-unit box) ----------
+  // ---------- Mochi, the first mascot (250-unit box). Not shown in the game now: Luigi is the host (js/mascots.js) ----------
   // Built like Mabel in Parcel Post: a rounded body with two foot bumps and short arms that swing
   // up at the shoulder for "ta-da". Body, shoulder joints and arms are one silhouette (stroked
   // together, then filled together), so only the outer edge has an outline. Drawn in Mabel's

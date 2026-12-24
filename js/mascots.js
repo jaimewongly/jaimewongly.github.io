@@ -131,7 +131,9 @@
   // ---------- the animals ----------
   const A = {};
 
-  // Mochi, ginger kitten (Yarn Paws): rebuilt on the house body (Jaime, 2026-12-21): house eyes and face lines,
+  // Mochi, ginger kitten: the house cat. She isn't shown in Yarn Paws any more (Luigi is its host: Jaime, 2026-12-24),
+  // but Luigi is drawn on her, and the Dress-Up Closet builds both cats from this spec, so it stays.
+  // Rebuilt on the house body (Jaime, 2026-12-21): house eyes and face lines,
   // forehead stripes, pink-lined ears, cream tummy, the kittens' pink bow tie at her neck, a striped tail
   A.mochi = (() => {
     const FUR = "#ffc994", MARK = "#f2a468", PINK = "#ff8fb8";
@@ -149,6 +151,24 @@
         `<path d="M45,127 L23,122 M44,133 L20,133 M155,127 L177,122 M156,133 L180,133" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
         `<path d="M95,124 L105,124 L100,129 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` + wMouth(133, o.open),
     };
+  })();
+
+  // Luigi, the tuxedo kitten, Yarn Paws' host (Jaime, 2026-12-24). The Dress-Up Closet's Luigi exactly (its
+  // tools/gen.html, batches 9 to 13): the house cat in grey with a narrow white blaze into a small muzzle, white
+  // brows and no lash, a cream body with a pale grey belly, a cream tail with a grey tip, and his sky-blue bow tie
+  // (his look in his own game). Keep the two in step.
+  A.luigi = (() => {
+    const K = A.mochi, GREY = "#7d7a8f", WHITE = "#fffaf2";
+    const tail = "M128,218 C158,226 182,212 180,188 C179,176 186,168 194,170";
+    return { ...K, fur: GREY, belly: WHITE, paws: WHITE, feet: WHITE,
+      neck: K.neck.split("#ff8fb8").join("#7fb6e8"),
+      earIn: K.earIn.replace(/#ffc2d0/g, "#ffb6c6"),
+      headPatch: `<path d="M99.3,50 H100.7 L103.5,118 H96.5 Z" fill="${WHITE}"/>` +
+        `<path d="M100,115 C114,115 124,121 127,130 C131,143 118,153 100,153 C82,153 69,143 73,130 C76,121 86,115 100,115 Z" fill="${WHITE}"/>`,
+      body: `<rect x="0" y="140" width="200" height="120" fill="${WHITE}"/><ellipse cx="100" cy="204" rx="24" ry="24" fill="#e6e2ec"/>`,
+      face: (o) => K.face(o).replaceAll('fill="#fff1e8"', `fill="${WHITE}"`).replace(/<path d="M[^"]*" stroke="#7a4e32" stroke-width="2\.6" stroke-linecap="round"\/>/, ""),
+      tail: `<path d="${tail}" fill="none" stroke="${O}" stroke-width="25" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${WHITE}" stroke-width="15" stroke-linecap="round"/>` +
+        `<path d="M181,180 C181,175 186,170 194,170" fill="none" stroke="${GREY}" stroke-width="15" stroke-linecap="round"/>` };
   })();
 
   window.MASCOTS = { build, A };

@@ -1,6 +1,6 @@
-// Yarn Paws' win surprise: Mochi the yarn burrito. On the win sound's tumbling run a big ball of yarn
-// rolls across the bottom of the screen. Mochi trots in after it and pounces on the collar bells, there
-// is a quick whirl, and she ends up wound round and round with only her face and ears out, purring,
+// Yarn Paws' win surprise: Luigi the yarn burrito. On the win sound's tumbling run a big ball of yarn
+// rolls across the bottom of the screen. Luigi trots in after it and pounces on the collar bells, there
+// is a quick whirl, and he ends up wound round and round with only his face and ears out, purring,
 // while little balls roll off to the edges. Flat house style, drawn with the game's own yarn (js/art.js)
 // and mascot (js/mascots.js). It sits over the page and never catches a tap.
 //   YarnWin.start({ calm })   // call it as the win sound starts; calm: reduced motion, no movement
@@ -17,10 +17,10 @@ window.YarnWin = (() => {
   const squash = (t, t0, amt, freq, damp) => { const r = ring(t, t0, freq, damp) * amt; return [1 + r, 1 - r]; };
 
   // Times are seconds from the start of the win sound (Unrolling Yarn, js/winsound.js): the ball tumbles
-  // away (0 to 0.75), the collar bells are the pounce, and the purr is on by the time she is wrapped.
+  // away (0 to 0.75), the collar bells are the pounce, and the purr is on by the time he is wrapped.
   const T_LEAP = 1.0, T_LAND = 1.24, T_WRAP = 1.75, T_STILL = 6.4, T_END = 7.4;
   // The stage is 812 tall with its floor at the bottom of the screen, and as wide as the screen (W).
-  const FLOOR = 802, S = 0.66, R = 40;   // S: Mochi's size (about 150 from feet to ear tips); R: the big ball
+  const FLOOR = 802, S = 0.66, R = 40;   // S: Luigi's size (about 150 from feet to ear tips); R: the big ball
   let W = 375, CX = 187.5, PINK, Y;
 
   // ---- the game's own yarn ball, painted once per colour and size, used as a picture ----
@@ -37,25 +37,25 @@ window.YarnWin = (() => {
   const floorLine = (xa, xb) => { let d = ""; for (let x = xa; x <= xb; x += 6) d += (d ? "L" : "M") + x.toFixed(1) + " " + (797 + 4.5 * Math.sin(x / 21)).toFixed(1); return d; };
   const floorStrand = (xa, xb) => xb - xa < 6 ? "" : strand(floorLine(xa, xb), PINK, 8);
 
-  // ---- Mochi, from the game's mascot sheet. Placed by the body's centre line and the feet ----
-  let mochiRun, mochiSpin, BURRITO;
+  // ---- Luigi, from the game's mascot sheet. Placed by the body's centre line and the feet ----
+  let luigiRun, luigiSpin, BURRITO;
   function makeArt() {
     if (BURRITO) return;
     PINK = A.YARN[0][1]; Y = (i) => A.YARN[i][1];
-    // every id in the mascot's drawing gets its own name here, so it can never clash with the card's Mochi
+    // every id in the mascot's drawing gets its own name here, so it can never clash with the card's Luigi
     const strip = (svg, tag) => svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace('<ellipse cx="100" cy="238" rx="52" ry="7" fill="#000" opacity=".08"/>', "")
       .replace(/id="([^"]+)"/g, `id="yw${tag}-$1"`).replace(/url\(#([^)]+)\)/g, `url(#yw${tag}-$1)`).replace(/href="#([^"]+)"/g, `href="#yw${tag}-$1"`);
     const VB = "0 -40 200 290";
-    mochiRun = strip(M.build(M.A.mochi, "tada", { mood: "happy", vb: VB }), "r");
-    mochiSpin = strip(M.build(M.A.mochi, "idle", { mood: "worried", vb: VB }), "s");
-    const purrSpec = { ...M.A.mochi, tail: "", face: (o) => M.A.mochi.face({ ...o, happy: true, open: false }) };
-    const mochiPurr = strip(M.build(purrSpec, "idle", { mood: "idle", vb: VB }), "p");
+    luigiRun = strip(M.build(M.A.luigi, "tada", { mood: "happy", vb: VB }), "r");
+    luigiSpin = strip(M.build(M.A.luigi, "idle", { mood: "worried", vb: VB }), "s");
+    const purrSpec = { ...M.A.luigi, tail: "", face: (o) => M.A.luigi.face({ ...o, happy: true, open: false }) };
+    const luigiPurr = strip(M.build(purrSpec, "idle", { mood: "idle", vb: VB }), "p");
     // the burrito: a plump bundle wound round and round, taller and wider than the body inside it; the head sits on top
     const HW = [45, 57, 65, 70, 72, 71, 67, 59, 46], LIFT = 34;
     let s = `<clipPath id="ywHead"><rect x="-20" y="-60" width="240" height="208"/><path transform="translate(100 104) scale(1.05) translate(-100 -110)" d="M100,52 C146,52 172,74 172,112 C172,150 142,168 100,168 C58,168 28,150 28,112 C28,74 54,52 100,52 Z"/></clipPath>` +
       `<g transform="translate(100 0) scale(1.2 1) translate(-100 0)"><path d="M52,116 C26,150 26,214 50,234 C70,247 130,247 150,234 C174,214 174,150 148,116 Z" fill="${PINK}" stroke="${O}" stroke-width="5"/>`;
     for (let i = HW.length - 1; i >= 0; i--) { const y = 124 + i * 13.6, tl = i % 2 ? 4 : -4, d = `M${100 - HW[i]},${y + tl} Q100,${y + 9 - tl * 0.3} ${100 + HW[i]},${y - tl}`; s += `<path d="${d}" fill="none" stroke="${O}" stroke-width="17.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${PINK}" stroke-width="12.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${A.tint(PINK)}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="2 12"/>`; }
-    BURRITO = s + `</g><g transform="translate(0 ${-LIFT})"><g clip-path="url(#ywHead)">${mochiPurr}</g></g>`;
+    BURRITO = s + `</g><g transform="translate(0 ${-LIFT})"><g clip-path="url(#ywHead)">${luigiPurr}</g></g>`;
   }
   // x, y = where the feet stand (body centre line); s = pixels per mascot unit
   const place = (inner, x, y, s, rot = 0, sx = 1, sy = 1, pivotY = 236) =>
@@ -75,22 +75,22 @@ window.YarnWin = (() => {
     // the unrolled strand on the floor; the whirl reels it in
     if (whirl < 1) { const b = ballPath(Math.min(t, 0.75)); s += floorStrand(lerp(-12, CX, easeIn(whirl)), lerp(Math.min(b.x, W - 70), CX, easeIn(whirl))); }
     if (t < T_LAND) { const b = ballPath(t); s += ball(b.x, b.y, R, PINK, b.rot); }
-    // Mochi trots in after it, crouches, pounces
+    // Luigi trots in after it, crouches, pounces
     if (t >= 0.5 && t < T_LAND) {
       const x0 = CX - 135.5;
       if (t < T_LEAP) {
         const k = seg(t, 0.5, T_LEAP - 0.14), c = Math.sin(seg(t, T_LEAP - 0.16, T_LEAP) * Math.PI / 2);
         const x = lerp(-70, x0, easeOut(k)), bob = Math.abs(Math.sin(k * Math.PI * 3)) * 9 * (1 - c);
-        s += place(mochiRun, x, FLOOR - bob, S, 10 - 14 * c, 1 + 0.12 * c, 1 - 0.16 * c);
+        s += place(luigiRun, x, FLOOR - bob, S, 10 - 14 * c, 1 + 0.12 * c, 1 - 0.16 * c);
       } else {
         const k = seg(t, T_LEAP, T_LAND), x = lerp(x0, CX + 17.5, k), y = FLOOR - 150 * 4 * k * (1 - k) * 0.62 - 36 * k;
-        s += place(mochiRun, x, y, S, lerp(-18, 52, k), 0.94, 1.1);
+        s += place(luigiRun, x, y, S, lerp(-18, 52, k), 0.94, 1.1);
       }
     }
-    // the whirl: Mochi going round inside a spin of yarn loops
+    // the whirl: Luigi going round inside a spin of yarn loops
     if (whirl > 0 && whirl < 1) {
       const cx = lerp(CX + 26.5, CX, easeOut(whirl)), cy = 736, grow = Math.sin(whirl * Math.PI) * 0.5 + 0.5 * easeOut(whirl);
-      s += place(mochiSpin, cx, cy, S * 0.9, whirl * 540, 1, 1, 150);
+      s += place(luigiSpin, cx, cy, S * 0.9, whirl * 540, 1, 1, 150);
       for (let i = 0; i < 6; i++) { const a = whirl * 620 + i * 61, rx = 44 + 34 * grow + (i % 3) * 7, ry = 16 + 12 * grow + (i % 2) * 8; const d = `M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0`; s += `<g transform="rotate(${a.toFixed(1)} ${cx.toFixed(1)} ${cy})">${strand(d, PINK, 8)}</g>`; }
     }
     if (t >= T_WRAP) {

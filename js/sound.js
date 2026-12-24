@@ -224,7 +224,7 @@ window.SND = (() => {
     boop() { lab(LEVEL.boop, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: 'triangle', lp: 1800, attack: 0.01 })); },
     // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
     tap() { lab(LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },
-    // Mochi's hint: the house Bright Idea, two twinkles going up, 'ding-ding!'
+    // Luigi's hint: the house Bright Idea, two twinkles going up, 'ding-ding!'
     hint() { lab(LEVEL.hint, (v) => { v.bell({ f: 1318.51, vol: 0.05, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.1, f: 1760, vol: 0.05, parts: INST.glock, wet: 0.3 }); }); },
     // the win: Unrolling Yarn, Jaime's Sound Lab pick (js/winsound.js), into the master volume
     win() {

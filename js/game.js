@@ -286,7 +286,7 @@
     'Tip: start with the kittens sitting closest to their yarn balls.',
     'Tip: drag back along a yarn to rewind it a little.',
     'Tip: tap a yarn to roll it all the way up.',
-    'Tip: stuck? Hint asks Mochi to lay one yarn for you.',
+    'Tip: stuck? Hint asks Luigi to lay one yarn for you.',
     'Tip: a long yarn usually goes around the outside.',
     'Tip: you can play with the keyboard too: arrows and Space.',
   ];
@@ -557,7 +557,7 @@
     else start(true);
   });
 
-  // Mochi's hint: one whole yarn put in the right place
+  // Luigi's hint: one whole yarn put in the right place
   $('hintBtn').addEventListener('click', () => {
     if (locked || drag || !p) return;
     const right = (c) => { const P = board.paths[c], Q = p.sol[c]; return P.length === Q.length && (P.every((x, k) => x === Q[k]) || P.every((x, k) => x === Q[Q.length - 1 - k])); };
@@ -577,7 +577,7 @@
     hints++;
     locked = true;
     sound(() => SND.hint());
-    toast(`Mochi found where the <b>${Art.YARN[c][0]}</b> yarn goes.`);
+    toast(`Luigi found where the <b>${Art.YARN[c][0]}</b> yarn goes.`);
     // the yarn unrolls itself, a square at a time
     let k = 1;
     const grow = () => {
@@ -616,11 +616,11 @@
     board.cheer = { t0: performance.now() + 150, order };
     board.animate();
     // the win sound (Unrolling Yarn) starts with the wave: its tumbling run plays as the kittens cheer
-    // and with it the surprise: a ball rolls by, Mochi pounces and ends up a purring yarn burrito (js/burrito.js)
+    // and with it the surprise: a ball rolls by, Luigi pounces and ends up a purring yarn burrito (js/burrito.js)
     later(150, () => {
       sound(() => SND.win()); YarnWin.start();
-      // the win's beats: a yarn-ball bump in the run, the collar bells as Mochi leaps, then the two the eye
-      // sees (js/burrito.js keeps the times): she lands on the ball, and the burrito pops out of the whirl.
+      // the win's beats: a yarn-ball bump in the run, the collar bells as Luigi leaps, then the two the eye
+      // sees (js/burrito.js keeps the times): he lands on the ball, and the burrito pops out of the whirl.
       // The pop only when the card (and its own buzz) is still a clear quarter of a second away.
       [['light', 0.385], ['light', 1.005], ['medium', YarnWin.T_LAND]].forEach(([k, at]) => SND.buzz(k, at));
       later(YarnWin.T_WRAP * 1000, () => { if ($('win').hidden && cardDue - performance.now() >= 250) SND.buzz('medium'); });
@@ -631,7 +631,7 @@
   function showWin(ms, isBest, prevBest) {
     // How to play, Settings or the levels list opened during the cheer: the card waits for it to close
     if (!$('how').hidden || !$('settings').hidden || !$('levels').hidden) { later(300, () => showWin(ms, isBest, prevBest)); return; }
-    $('winMochi').innerHTML = MASCOTS.build(MASCOTS.A.mochi, 'tada', { mood: 'happy', vb: '-12 -4 224 256' });
+    $('winLuigi').innerHTML = MASCOTS.build(MASCOTS.A.luigi, 'tada', { mood: 'happy', vb: '-12 -4 224 256' });
     const where = mode() === 'levels' ? `Level ${S.settings.level + 1} · ` : mode() === 'daily' ? 'Daily puzzle · ' : '';
     $('winInfo').textContent = `${where}${p.n}×${p.n}${mode() === 'endless' ? ' · ' + DIFF_NAME[S.settings.diff] + ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}${hints ? ' · ' + hints + (hints === 1 ? ' hint' : ' hints') : ''}`;
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time on this one!') : 'Best ' + fmt(prevBest);

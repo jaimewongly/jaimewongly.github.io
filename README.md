@@ -4,7 +4,7 @@ A cozy yarn path puzzle. Every kitten has lost her ball of yarn: drag a yarn
 from each kitten to the ball of the same colour. Yarns can't cross, and every
 square on the board needs yarn, so the whole board fills up when it's solved.
 
-Mochi the ginger cat is your guide and gives friendly hints.
+Luigi the tuxedo cat is your guide and gives friendly hints.
 
 ## How to play
 
@@ -40,7 +40,8 @@ Endless runs this in a Web Worker (`js/worker.js`), so the page never freezes.
 ## Files
 
 - `index.html`, `css/style.css`: the page.
-- `js/art.js`: kittens, yarn balls, Mochi (all drawn in code).
+- `js/art.js`: kittens and yarn balls (all drawn in code).
+- `js/mascots.js`: Luigi, the host, on the house body.
 - `js/board.js`: the board canvas and animations.
 - `js/game.js`: modes, saving, drag controls, hints, win.
 - `js/how.js`: the animated how-to-play.
