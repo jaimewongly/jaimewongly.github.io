@@ -141,7 +141,8 @@ async function run() {
   // ---------------- Mochi (Yarn Paws) ----------------
   {
     const M = await kit("yarn-paws/js/mascots.js"), K = M.A.mochi;
-    OUT.friends.mochi = { svg: M.build({ ...K, hat: "@HAT@", neck: "@NECK@" }, "idle", { vb: VB }), frags: { NECK: { own: rec(K.neck, { "#ff8fb8": "@bt@" }) } } };
+    // Mochi retired from the cast on 2026-12-24 (Jaime), so she is no longer exported as a friend. Her kit spec stays the
+    // house cat that Luigi is drawn on, and her bow tie is still everyone's bow tie (below).
     // Mochi's bow tie (Yarn Paws) is everyone's bow tie
     NECKS.bowtie = rec(K.neck, { "#ff8fb8": "@n1@" });
   }

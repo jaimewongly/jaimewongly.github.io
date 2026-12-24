@@ -149,12 +149,8 @@
         { id: "mint", label: "Mint", c: { nk: "#8fd3bd", nkd: "#72bea5" } }, { id: "mustard", label: "Mustard", c: { nk: "#ebb54a", nkd: "#d29a35" } },
       ] },
     ] },
-    { id: "mochi", name: "Mochi", game: "Pixel Pals", pieces: [   // her home since 2026-12-24 (Jaime); Yarn Paws is Luigi's
-      { id: "bowtie", label: "Bow tie", crop: "64 144 72 56", options: [
-        { id: "pink", label: "Pink", c: { bt: "#ff8fb8" } }, { id: "sky", label: "Sky", c: { bt: "#7fb6e8" } },
-        { id: "mint", label: "Mint", c: { bt: "#7fd1b4" } }, { id: "butter", label: "Butter", c: { bt: "#f5c95a" } }, { id: "coral", label: "Coral", c: { bt: "#ff8466" } },
-      ] },
-    ] },
+    // (2026-12-24) Mochi, the orange cat, retired from the cast (Jaime): Luigi and Lenteja take her places. A saved
+    // Mochi outfit or favourite from before is simply not read any more (see readFavs and chosen)
     { id: "pip", name: "Pip", game: "Big Top Meadow", pieces: [
       { id: "ball", label: "Ball", crop: "62 -8 76 64", options: [
         { id: "coral", label: "Coral", c: { ball: "#ff8070", band: "#fff4dc" } }, { id: "sky", label: "Sky", c: { ball: "#7fb6e8", band: "#fff4dc" } },
@@ -236,7 +232,7 @@
   const CHEF_OPTS = [["pink", "Chef's hat, pink flowers"], ["blue", "Chef's hat, blue flowers"], ["band", "Chef's hat, flower band"], ["ribbon", "Chef's hat, ribbon"]];
   const HEAD = {
     tumble: { ear: [148, 60, 20] }, capy: { ear: [144, 66, 20] }, baba: { own: "Conductor's cap", ear: [150, 64, 20], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"] },
-    daisy: { ear: [128, 60, 10] }, pepper: { own: "Chef's hat", ear: [148, 60, 20] }, mochi: { ear: [148, 60, 20] },
+    daisy: { ear: [128, 60, 10] }, pepper: { own: "Chef's hat", ear: [148, 60, 20] },
     jingles: { own: "Jester hat", ear: [150, 64, 20] }, pip: { own: "Ball", T: "translate(0,-6)", ear: [148, 64, 20] },
     leelee: { ear: [150, 64, 20] }, mabel: { ear: [148, 66, 20] }, snowball: { ear: [150, 64, 20] },
     lion: { T: "translate(0,-2)", ear: [150, 64, 20] }, hazel: { own: "Sun hat", T: "translate(0,-6)", ear: [151, 80, 20] },
@@ -282,8 +278,8 @@
   }
   // ---------------- one thing per slot (Jaime, batch 8): Head, Glasses, Neck and In paw each hold one piece ----------------
   // Neck: every friend's own neck piece (in its colours), then the shared ones: Baba's knotted neckerchief, Daisy's gingham
-  // one, Mochi's bow tie and a classic long tie. Picking one takes the other off, so two neck pieces never stack.
-  // (batch 14) a soft fold line on each wing of the bows and bow ties (Jaime): the shared ones and Mochi's, Luigi's and
+  // one, the cats' bow tie and a classic long tie. Picking one takes the other off, so two neck pieces never stack.
+  // (batch 14) a soft fold line on each wing of the bows and bow ties (Jaime): the shared ones and Luigi's and
   // Leelee's own, which are drawn the same way
   {
     const O = "#7a4e32";
@@ -293,7 +289,7 @@
       .replace(/(d="M-2 0 C-12 -12 -30 -10 -28 0[^"]*"\/>(?:<path[^>]*d="M-4 3 L-12 20[^"]*"\/>)?)/, `$1${bowFold}`)
       .replace(/(<path d="M100,170 L78,157 L78,183 Z M100,170 L122,157 L122,183 Z"[^>]*\/>)/, `$1${tieFold}`);
     if (window.NECKS) for (const k of ["bow", "bowtie"]) if (NECKS[k] && !NECKS[k].includes("M-9,-1 C") && !NECKS[k].includes("M92,170 H83")) NECKS[k] = fold(NECKS[k]);
-    for (const id of ["mochi", "luigi", "leelee"]) { const fr = window.CAST && CAST[id] && CAST[id].frags && CAST[id].frags.NECK; if (fr && fr.own) fr.own = fold(fr.own); }
+    for (const id of ["luigi", "leelee"]) { const fr = window.CAST && CAST[id] && CAST[id].frags && CAST[id].frags.NECK; if (fr && fr.own) fr.own = fold(fr.own); }
   }
   // (batch 14) Daisy's triangle neckerchief in little flowers (@n1@ ground, @n2@ petals) and dots
   if (window.NECKS && NECKS.gingham) {
@@ -335,7 +331,7 @@
   ];
   // the friend's own neck piece and its noun; shared pieces they already own in some form are left out
   const NECK_OWN = { capy: ["lei", "", ["gingham"]], baba: ["neck", "neckerchief", ["knot"]], daisy: ["neck", "", ["gingham"]], pepper: ["neck", "neckerchief", ["knot"]],
-    mochi: ["bowtie", "bow tie", ["bowtie"]], jingles: ["ruff", "ruff", []], leelee: ["bow", "bow", ["bow"]], snowball: ["scarf", "scarf", []],
+    jingles: ["ruff", "ruff", []], leelee: ["bow", "bow", ["bow"]], snowball: ["scarf", "scarf", []],
     luigi: ["bowtie", "bow tie", ["bowtie"]] };
   // where each friend's neck sits, when it isn't where the house kit puts it
   const NECK_T = {};
@@ -382,10 +378,10 @@
     const K = 1.15, UP = { round: 3, square: 3, heart: 4 }, BROWN = "#7a4e32";
     // (Jaime, 2026-12-23) each face picked from a sheet: [round, square, heart] moved down by this much. Measured from where
     // each friend's pupils sat: "C" round = pupils 4 below the lens's middle, "E" square = 8 below, "A" = centred, hearts
-    // all "A" (pupils 2 below the heart's middle); Mochi's square halfway. Capy, Jingles and Rosie as if their eyes were Tumble's.
+    // all "A" (pupils 2 below the heart's middle). Capy, Jingles and Rosie as if their eyes were Tumble's.
     const DY = { tumble: [0, -3.9, 5.1], capy: [0, -4, 5], baba: [1, -3, 6], skunky: [3.2, -0.8, 2.2], leelee: [1.1, -2.9, 6.1], jingles: [0, -4, 5],
       daisy: [1.1, -2.9, 6.1], mabel: [1.1, -2.9, 6.1], snowball: [4.1, 0.1, 9.1], hazel: [7.4, 7.4, 8.4], lion: [2.1, 6.1, 3.1], pepper: [5.1, 5.1, 6.1],
-      mochi: [2.1, 2.1, 7.1], pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
+      pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
     const [x, y0, dx0] = EYES[f.id] || [100, 112, 24], y = y0 - UP[kind] + ((NUDGE[f.id] || {})[kind] || 0) + (DY[f.id] || [0, 0, 0])[{ round: 0, square: 1, heart: 2 }[kind]] + ((window.__GLASSES_DY || {})[f.id + "/" + kind] || 0);   // (mockups can shift them)
     // (Jaime, 2026-12-23) Pickle's eyes are set wide: his lenses sit right over each eye and are bigger
     const FIT = { gator: [1.2, 1] }, [SZ, ON] = FIT[f.id] || [1, 0];
@@ -748,7 +744,6 @@
     hazel: { head: "none", hand: "none" },
     lion: { style: "none", hand: "none" },
     pepper: { head: "none", neck: "none" },
-    mochi: { bowtie: "none" },
     pip: { head: "none" },
     luigi: { bowtie: "none" },
     cheese: { hand: "none" },
