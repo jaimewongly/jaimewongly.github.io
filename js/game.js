@@ -314,6 +314,10 @@
   function isRoadAt(x, y, pad) {
     return openRoads().some((r) => Math.abs((r.axis === "v" ? x : y) - roadPos(r)) < hw(r) + FOOTPATH + pad);
   }
+  // The town is laid out around the roads a round starts with, and spare trees are planned around every road the
+  // layout will ever open, so nothing moves when a later road opens.
+  const roadsAt = (roads, x, y, pad) => roads.some((r) => Math.abs((r.axis === "v" ? x : y) - roadPos(r)) < hw(r) + FOOTPATH + pad);
+  const isStartRoadAt = (x, y, pad) => roadsAt(L.roads.filter((r, i) => L.stages.some((g) => g.road === i && g.lane === 0 && g.score === 0)), x, y, pad);
   function drawGround() {
     const g = document.createElement("canvas");
     g.width = canvas.width; g.height = canvas.height;
@@ -321,7 +325,7 @@
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = T.PAL.grass; c.fillRect(0, 0, g.width, g.height);
     c.translate(view.ox, view.oy); c.scale(view.s, view.s);
-    T.scenery(c, W, H, isRoadAt);
+    T.scenery(c, W, H, isRoadAt, isStartRoadAt, (x, y, pad) => roadsAt(L.roads, x, y, pad));
     ground = g;
   }
   function drawRoads(c) {

@@ -378,9 +378,12 @@ window.THEME = (() => {
   const TOWN_SIZE = { tree: [15, 44], cottage: [29, 52], shop: [31, 46], pond: [33, 38], garden: [33, 42], bench: [17, 18], bush: [11, 15] };
 
   // ground details: grass tufts, little flowers, and the town. isRoad is true on the open roads and their footpaths.
-  // In Busy town the ground is drawn again each time a road opens, so anything standing in a new road's way makes room for it.
-  function scenery(ctx, W, H, isRoad) {
-    const clear = isRoad;
+  // The town is always laid out around the roads a round starts with (isStartRoad), so it is the same every time the
+  // ground is drawn. When Busy town opens a new road, whatever stands in its way makes room and everything else stays put.
+  // Trees and bushes are also planned for the strips left once every road is open (isAnyRoad); each one shows as soon
+  // as the lot it would overlap has gone, and never moves either.
+  function scenery(ctx, W, H, isRoad, isStartRoad, isAnyRoad) {
+    const clear = isStartRoad || isRoad;
     ctx.fillStyle = PAL.grass; ctx.fillRect(0, 0, W, H);
     let s = 7;
     const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -397,7 +400,9 @@ window.THEME = (() => {
     s = 23;
     const fits = (kind, x, y) => { const hw = TOWN_SIZE[kind][0] * K, h = TOWN_SIZE[kind][1] * K;
       if (x - hw < 3 || x + hw > W - 3 || y - h < 3 || y > H - 3) return false;
-      for (const dx of [-hw, 0, hw]) for (const dy of [-h, -h / 2, 0]) if (clear(x + dx, y + dy + 2, kind === "bush" ? 2 : 5)) return false;
+      return offRoad(kind, x, y, clear); };
+    const offRoad = (kind, x, y, road, pad = kind === "bush" ? 2 : 5) => { const hw = TOWN_SIZE[kind][0] * K, h = TOWN_SIZE[kind][1] * K;
+      for (const dx of [-hw, 0, hw]) for (const dy of [-h, -h / 2, 0]) if (road(x + dx, y + dy + 2, pad)) return false;
       return true; };
     // kinds are dealt in turn (from a seeded start) so every corner gets a mix, with the odd empty lot for breathing room
     const DEAL = ["cottage", "tree", "garden", "tree", "cottage", "pond", "tree", "shop", null, "cottage", "tree", "bench", "tree", "pond", "cottage", "garden", null, "tree"];
@@ -416,8 +421,23 @@ window.THEME = (() => {
       for (const k of crowded ? ["garden", "tree", "bush"] : [kind, "tree", "bush"]) { if (k === "bush" && r < 0.55) break;   // only some of the leftover gaps get a bush
         for (const dx of [0, -12, 12, -24, 24, -36, 36]) if (free(k, x0 + dx, y)) { lots.push([k, x0 + dx, y, k === "cottage" ? (homes++ % 4) / 4 + 0.01 + (r > 0.5 ? 0.12 : 0) : r]); done = true; break; } if (done) break; }
     }
-    lots.sort((p, q) => p[2] - q[2]);
-    for (const [kind, x, y, r] of lots) { ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(K, K); ctx.lineJoin = "round"; TOWN_ART[kind](ctx, r); ctx.restore(); }
+    const apart = (kind, x, y, [k2, x2, y2]) => Math.abs(x - x2) >= (TOWN_SIZE[kind][0] + TOWN_SIZE[k2][0]) * K + 4 || Math.abs(y - y2) >= Math.max(TOWN_SIZE[kind][1], TOWN_SIZE[k2][1], 24) * K * 0.86;
+    const standing = lots.filter(([kind, x, y]) => offRoad(kind, x, y, isRoad));   // the rest have made room for a road opened since the round began
+    const shown = standing.slice();
+    if (isAnyRoad) {
+      s = 41;
+      const extras = [], inside = (kind, x, y) => { const hw = TOWN_SIZE[kind][0] * K, h = TOWN_SIZE[kind][1] * K; return x - hw >= 3 && x + hw <= W - 3 && y - h >= 3 && y <= H - 3; };
+      for (let gy = 0; gy < Math.ceil(H / 44); gy++) for (let gx = 0; gx < Math.ceil(W / 22); gx++) {
+        const x = (gx + 0.5) * 22 + (rnd() - 0.5) * 8, y = (gy + 0.95) * 44 + (rnd() - 0.5) * 12, r = rnd();
+        if (r < 0.12) continue;
+        let put = false;
+        for (const k of r > 0.4 ? ["tree", "bush"] : ["bush"]) { for (const dx of [0, -6, 6]) if (inside(k, x + dx, y) && offRoad(k, x + dx, y, isAnyRoad, 1) && extras.every((e) => apart(k, x + dx, y, e))) { extras.push([k, x + dx, y, r]); put = true; break; } if (put) break; }
+      }
+      for (const e of extras) if (standing.every((l) => apart(e[0], e[1], e[2], l))) shown.push(e);
+    }
+    shown.sort((p, q) => p[2] - q[2]);
+    for (const [kind, x, y, r] of shown) {
+      ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(K, K); ctx.lineJoin = "round"; TOWN_ART[kind](ctx, r); ctx.restore(); }
   }
 
   // lighten a hex colour a little (roof tops are a shade lighter than the sides)
