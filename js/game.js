@@ -404,6 +404,9 @@
     return pt.matrixTransform(svg.getScreenCTM().inverse());
   }
   svg.addEventListener("pointerdown", (e) => {
+    // a swipe we think is still going, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never told us the last finger lifted, so finish that swipe first
+    if (drag && (e.pointerId === drag.id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
     if (!G0 || G0.done || busy || drag) return;
     const p = toBoard(e), at = B.locate(p.x, p.y);
     if (!at) return;
@@ -455,6 +458,17 @@
   }
   svg.addEventListener("pointerup", endDrag);
   svg.addEventListener("pointercancel", endDrag);
+  function dropStale() {
+    if (!drag) return;
+    if (!drag.kind) drag = null; else endDrag({ pointerId: drag.id });   // a swipe under way settles to the nearest step, as on a normal lift
+  }
+  // safety net: some phones (in the app) now and then never say the finger lifted, and the swipe stayed "held", so the
+  // carousel stopped answering. With no finger on the glass nothing is held, and nothing stays held in the background.
+  window.addEventListener("touchend", (e) => { if (e.touches.length === 0) setTimeout(dropStale, 0); });
+  window.addEventListener("touchcancel", (e) => { if (e.touches.length === 0) dropStale(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
+  window.addEventListener("pagehide", () => dropStale());
+  window.addEventListener("blur", () => dropStale());
 
   // ---------- or tap a horse, then the arrow buttons (or the arrow keys) ----------
   function pick(id) {
