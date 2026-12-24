@@ -15,12 +15,12 @@ version = hashlib.sha1((cast + closet + pathlib.Path(__file__).read_text(encodin
 
 # each friend's home game, as the arcade names it. Big Top Meadow is home to two (Jingles and Pip): asked for by
 # its arcade id, it gives Jingles; ask for "pip" by name for Pip. Yarn Paws is Luigi's home. Mochi retired on
-# 2026-12-24 (Jaime), so Pixel Pals has no home friend until Lenteja joins the closet.
+# 2026-12-24 (Jaime); Lenteja, the grey Persian cat, joined the same day, and her home is Bonk-a-Clown.
 ARCADE = {
     "tumble": "sock-drawer", "capy": "little-lagoons", "baba": "slitherlink", "skunky": "cookie-box", "leelee": "kakuro",
     "jingles": "big-top-meadow", "pip": "big-top-meadow", "daisy": "carrot-patch",
     "snowball": "snowfall-stars", "hazel": "tile-garden", "lion": "chess-pals", "gator": "chess-pals", "camel": "parcel-post", "pepper": "cozy-kitchen",
-    "luigi": "yarn-paws", "cheese": "hamster-tubes", "rosie": "teacup-cryptics",
+    "luigi": "yarn-paws", "lenteja": "bonk-a-clown", "cheese": "hamster-tubes", "rosie": "teacup-cryptics",
 }
 arcade_js = "{" + ", ".join(f'"{k}": "{v}"' for k, v in ARCADE.items()) + "}"
 

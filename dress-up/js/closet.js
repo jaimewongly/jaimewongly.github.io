@@ -151,6 +151,9 @@
     ] },
     // (2026-12-24) Mochi, the orange cat, retired from the cast (Jaime): Luigi and Lenteja take her places. A saved
     // Mochi outfit or favourite from before is simply not read any more (see readFavs and chosen)
+    // Lenteja, the grey Persian cat (Jaime, 2026-12-24), in the place Mochi left: Bonk-a-Clown's friend. The house body
+    // with her own fluffy head, so every shared piece fits her as it fits the rest. Her party hat and ball stay in her game.
+    { id: "lenteja", name: "Lenteja", game: "Bonk-a-Clown", pieces: [] },
     { id: "pip", name: "Pip", game: "Big Top Meadow", pieces: [
       { id: "ball", label: "Ball", crop: "62 -8 76 64", options: [
         { id: "coral", label: "Coral", c: { ball: "#ff8070", band: "#fff4dc" } }, { id: "sky", label: "Sky", c: { ball: "#7fb6e8", band: "#fff4dc" } },
@@ -238,6 +241,8 @@
     lion: { T: "translate(0,-2)", ear: [150, 64, 20] }, hazel: { own: "Sun hat", T: "translate(0,-6)", ear: [151, 80, 20] },
     skunky: { T: "translate(0,-6)", ear: [151, 80, 20] },
     luigi: { ear: [148, 60, 20] }, cheese: { ear: [146, 68, 20] },
+    // Lenteja's ears are small and set wide on her fluffy head: a flower tucks in just under the right one, so the ear still shows
+    lenteja: { ear: [166, 84, 30] },
     // Pickle's eyes sit up on two bumps, so his hats sit higher, between them, and a flower tucks on the right bump;
     // (Jaime, 2026-12-23) a full-size ball cap was goofy: it's small, on his middle bump; the leaf hat would hide his eyes
     // the camel (Jaime, 2026-12-23): hats smaller, sitting on his woolly head puff (as Pickle's do on his middle bump);
@@ -334,7 +339,8 @@
     jingles: ["ruff", "ruff", []], leelee: ["bow", "bow", ["bow"]], snowball: ["scarf", "scarf", []],
     luigi: ["bowtie", "bow tie", ["bowtie"]] };
   // where each friend's neck sits, when it isn't where the house kit puts it
-  const NECK_T = {};
+  // Lenteja's chin fluff hangs lower than a house chin: her neck pieces sit 8 lower, so a bow tie or a tie's knot shows whole
+  const NECK_T = { lenteja: "translate(0,8)" };
   const NO_NECK = ["rosie"];
   // (2026-12-23) a friend's own neck pieces named like the shared ones: "Pink bow tie" -> "Bow tie, pink",
   // "Red gingham" -> "Gingham neckerchief, red", "Polka dot neckerchief" -> "Neckerchief, polka dots"
@@ -381,7 +387,7 @@
     // all "A" (pupils 2 below the heart's middle). Capy, Jingles and Rosie as if their eyes were Tumble's.
     const DY = { tumble: [0, -3.9, 5.1], capy: [0, -4, 5], baba: [1, -3, 6], skunky: [3.2, -0.8, 2.2], leelee: [1.1, -2.9, 6.1], jingles: [0, -4, 5],
       daisy: [1.1, -2.9, 6.1], mabel: [1.1, -2.9, 6.1], snowball: [4.1, 0.1, 9.1], hazel: [7.4, 7.4, 8.4], lion: [2.1, 6.1, 3.1], pepper: [5.1, 5.1, 6.1],
-      pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
+      pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], lenteja: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
     const [x, y0, dx0] = EYES[f.id] || [100, 112, 24], y = y0 - UP[kind] + ((NUDGE[f.id] || {})[kind] || 0) + (DY[f.id] || [0, 0, 0])[{ round: 0, square: 1, heart: 2 }[kind]] + ((window.__GLASSES_DY || {})[f.id + "/" + kind] || 0);   // (mockups can shift them)
     // (Jaime, 2026-12-23) Pickle's eyes are set wide: his lenses sit right over each eye and are bigger
     const FIT = { gator: [1.2, 1] }, [SZ, ON] = FIT[f.id] || [1, 0];
