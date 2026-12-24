@@ -212,7 +212,7 @@
     if (opt.sound) opt.sound();
     if (S.settings.marks && !opt.undoing) {
       if (after.conf > before.conf || after.over > before.over) setTimeout(() => SND.boop(), 90);
-      else if (after.ok > before.ok) SND.chime(0.12);
+      else if (after.ok > before.ok) { SND.chime(0.12); SND.buzz('light', 0.13); }   // a number has just enough lanterns
     }
     persist(); refresh();
     if (r.done) win();
@@ -222,24 +222,27 @@
     if (locked || p.cells[i] !== Akari.WHITE) return;
     const b = stateOf(i), a = b === 1 ? 0 : 1;
     if (a === 1) lastPlaced = i;
+    SND.buzz('select');
     commit([[i, b, a]], { sound: () => (a === 1 ? SND.pomf() : SND.unpomf()) });
   }
   function toggleDot(i) {
     if (locked || p.cells[i] !== Akari.WHITE) return;
     const b = stateOf(i), a = b === 2 ? 0 : 2;
+    SND.buzz('select');
     commit([[i, b, a]], { sound: () => SND.tick() });
   }
 
   $('undoBtn').addEventListener('click', () => {
     if (locked || !undo.length) return;
     const ch = undo.pop();
+    SND.buzz('light');
     commit(ch.map(([i, b, a]) => [i, a, b]).reverse(), { undoing: true, sound: () => SND.tick() });
   });
   $('restartBtn').addEventListener('click', () => {
     if (locked) return;
     const ch = [];
     for (let i = 0; i < N(); i++) if (stateOf(i)) ch.push([i, stateOf(i), 0]);
-    if (ch.length) commit(ch, { origin: null, sound: () => SND.unpomf() });
+    if (ch.length) { SND.buzz('light'); commit(ch, { origin: null, sound: () => SND.unpomf() }); }
   });
   $('newBtn').addEventListener('click', () => { closeWin(); start(true); });
 
@@ -305,6 +308,7 @@
     if (a === 1) lastPlaced = i;
     pulse(i);
     tip(msg);
+    SND.buzz('select');
     commit([[i, stateOf(i), a]], { sound: () => SND.hint() });
   }
   $('hintBtn').addEventListener('click', hint);
@@ -336,7 +340,7 @@
     const b = stateOf(i);
     if (b === 1 || b === press.mode) return;
     setState(i, press.mode); press.batch.push([i, b, press.mode]);
-    board.update(i); SND.tick();
+    board.update(i); SND.tick(); SND.buzz('select');
   }
   svg.addEventListener('pointermove', (e) => {
     if (!press || e.pointerId !== press.id) return;
@@ -403,7 +407,8 @@
     const n = p.n, last = lastPlaced ?? p.whites.find((i) => board.lamps[i]);
     const lr = (last / n) | 0, lc = last % n;
     const dist = (i) => Math.hypot(((i / n) | 0) - lr, (i % n) - lc);
-    const card = () => showWin(ms, isBest, prevBest);
+    const card = () => { showWin(ms, isBest, prevBest); SND.buzz('success'); };   // the very end of the win show
+    SND.buzz('medium', 0.05);   // solved (just after the last lantern's tick)
     board.marks = true;
     const lampSq = p.whites.filter((i) => board.lamps[i]);
     lampSq.forEach((i) => board.sq[i].classList.add('ember'));
@@ -413,7 +418,9 @@
     // Sky Full of Fireworks, Jaime's Sound Lab pick, starts with the finale (below) so its booms land
     // with the bursts; started once (a skip before then starts it with the card)
     let sounded = false;
-    const fireSound = () => { if (!sounded) { sounded = true; SND.win(); } };
+    // the fireworks' booms (Sky Full of Fireworks starts 10 ms in), the last and biggest one heavy
+    const fireSound = () => { if (!sounded) { sounded = true; SND.win();
+      [['light', 0.49], ['light', 0.89], ['medium', 1.54], ['heavy', 2.04]].forEach(([k, at]) => SND.buzz(k, at)); } };
     // tap or key during the show: straight to the lit board and the card
     armSkip(() => {
       winTimers.forEach(clearTimeout); winTimers = [];

@@ -189,7 +189,17 @@ window.SND = (() => {
     winH = window.WinSound.play(c, master, WIN_GAIN); winAt = performance.now();
   }
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts (tones start at currentTime + at; Sound Lab sounds and the win
+  // 10 ms later). Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   return {
+    buzz,
     get on() { return on; },
     set(v) { on = !!v; },
     unlock() { ensure(); },
