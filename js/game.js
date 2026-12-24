@@ -501,7 +501,7 @@
       fx = Math.max(0.1, Math.min(0.9, (e.clientX - r.left) / r.width)); fy = Math.max(0.1, Math.min(0.9, (e.clientY - r.top) / r.height));
     }
     if (from === "board") { fx = Math.max(0, Math.min(1, fx)); fy = Math.max(0, Math.min(1, fy)); }
-    drag = { k, from, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, fx, fy, lifted: false, touch: e.pointerType !== "mouse", at: null };
+    drag = { k, from, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, fx, fy, lifted: false, touch: e.pointerType !== "mouse", at: null, t: performance.now() };
   }
   function lift() {
     drag.lifted = true;
@@ -543,7 +543,10 @@
   }
   document.addEventListener("pointerdown", (e) => {
     if (!G || $("game").hidden) return;
-    if (drag && e.pointerId !== drag.id) {   // a second finger while carrying: turn it
+    // a food we think is still held, but this new touch is the only finger on the glass (isPrimary) or the same
+    // pointer pressing again: the phone never told us the last finger lifted, so let that food go and start fresh
+    if (drag && (e.pointerId === drag.id || (e.pointerType !== "mouse" && e.isPrimary))) endDrag(true);
+    if (drag && e.pointerId !== drag.id) {   // a real second finger while carrying: turn it
       if (drag.lifted) { rotateHeld(); e.preventDefault(); }
       return;
     }
@@ -563,6 +566,17 @@
   }, { passive: false });
   document.addEventListener("pointerup", (e) => { if (drag && e.pointerId === drag.id) endDrag(false); });
   document.addEventListener("pointercancel", (e) => { if (drag && e.pointerId === drag.id) endDrag(true); });
+  // safety net (Hannah's phone, in the app): if the phone never tells us the finger lifted, the game thought a food
+  // was still held, so every new tap counted as "a second finger" and turned it again and again. With no finger on
+  // the glass nothing can be held, and nothing stays held when the app goes to the background.
+  document.addEventListener("touchend", (e) => { if (drag && drag.touch && e.touches.length === 0) setTimeout(() => { if (drag && drag.touch) endDrag(false); }, 0); });
+  document.addEventListener("touchcancel", (e) => { if (drag && drag.touch && e.touches.length === 0) endDrag(true); });
+  document.addEventListener("touchstart", (e) => {   // a fresh first finger while we think one is already down: the old hold is stale
+    if (drag && drag.touch && e.touches.length === 1 && e.changedTouches.length === 1 && performance.now() - drag.t > 250) endDrag(true);
+  }, { capture: true });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && drag) endDrag(true); });
+  window.addEventListener("pagehide", () => { if (drag) endDrag(true); });
+  window.addEventListener("blur", () => { if (drag) endDrag(true); });
   // no page scroll or long-press menu while carrying a food
   document.addEventListener("touchmove", (e) => { if (drag) e.preventDefault(); }, { passive: false });
   document.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".pc, #board")) e.preventDefault(); });
