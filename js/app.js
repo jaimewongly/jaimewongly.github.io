@@ -272,6 +272,7 @@
     if (ends.some((i) => after[i] > isl[i].n && before[i] <= isl[i].n)) Sfx.boop();
     else {
       if (next === 0) Sfx.remove(); else if (next === 1) Sfx.line(); else Sfx.double();
+      Sfx.buzz('select');
       if (ends.some((i) => after[i] === isl[i].n && before[i] !== isl[i].n)) Sfx.starDone();
     }
   }
@@ -293,6 +294,7 @@
   function undo() {
     if (!game.undo.length || game.solved) return;
     game.counts = game.undo.pop();
+    Sfx.buzz('light');
     afterMove();
   }
 
@@ -300,6 +302,7 @@
     if (game.solved || !game.counts.some(Boolean)) return;
     game.undo.push(game.counts.slice());
     game.counts = game.counts.map(() => 0);
+    Sfx.buzz('light');
     afterMove();
   }
 
@@ -511,7 +514,7 @@
     fillWinCard(entry, isBest
       ? (prev ? 'A new best time!' : `Your first ${game.puzzle.w}×${game.puzzle.h} ${DIFF_NAME[store.diff]} solve!`)
       : `Best: ${fmt(prev)}`);
-    const toCard = () => { stopShow(); if (game.chartId === entry.id) { showWinCard(); Sfx.chime(); } };
+    const toCard = () => { stopShow(); if (game.chartId === entry.id) { showWinCard(); Sfx.chime(); Sfx.buzz('success'); } };   // success: the very end of the win show
     if (!anim) {   // reduced motion: no shower, lines lit at once, the card soon after
       setTimeout(toCard, 900);
       return;

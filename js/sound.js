@@ -178,7 +178,16 @@
   // master volume, so the sound switch and the limiter apply. WIN_GAIN matches it to the old win's loudness.
   const WIN_GAIN = 1.2;
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.
+  function buzz(kind, at = 0) {            // at = seconds from now, same as the note's start offset
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   const Sfx = {
+    buzz,
     setEnabled(on) { enabled = !!on; if (on) ensure(); else if (ctx && ctx.state === 'running') ctx.suspend(); },
     get enabled() { return enabled; },
 
@@ -190,6 +199,7 @@
     remove() { lab(LAB_LEVEL.remove, (v) => v.tone({ f: 900, to: 650, glide: 0.04, dur: 0.06, vol: 0.2, type: 'triangle', lp: 2500, attack: 0.004 })); },
     // "Sparkle" from the Sound Lab: a quick little two-note sparkle
     starDone() {
+      buzz('light', 0.08);   // the sparkle's first bell
       lab(LAB_LEVEL.starDone, (v) => [[LN.B6, 0.07, 0.12], [LN.E7, 0.13, 0.1]].forEach(([f, at, vol]) => v.bell({ at, f, vol, parts: LINST.celesta, len: 0.6, wet: 0.45 })));
     },
     // "Hmm-mm" from the Sound Lab: two soft low notes, a gentle 'nope'
@@ -197,6 +207,8 @@
 
     // the win sound; a skip or a new puzzle stops it (a quick fade)
     win() {
+      // "Supernova": the solve, the burst (a deep boom), the sparkles tumbling out
+      [['medium', 0.04], ['heavy', 0.76], ['light', 1.3]].forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !master || !window.WinSound) return;
       Sfx.stopWin();
       winH = window.WinSound.play(c, master, WIN_GAIN);
