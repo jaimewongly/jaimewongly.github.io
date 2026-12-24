@@ -144,7 +144,8 @@
       }
       return px;
     };
-    const FLOOR = 0.28, top = Math.min(0.5, (many ? 40 : 48) / Math.max(...dims.map(d => d[1])));
+    const pad = matchMedia("(min-width: 700px) and (min-height: 1000px)").matches;   // a tall iPad: bigger pieces in a taller tray
+    const FLOOR = 0.28, top = Math.min(pad ? 0.7 : 0.5, (many ? 40 : 48) * (pad ? 1.4 : 1) / Math.max(...dims.map(d => d[1])));
     let px = fitTo(avail, top), wrap = false;
     if (px < FLOOR) { px = Math.max(FLOOR, Math.min(top, fitTo(2 * avail - 80, top))); wrap = true; }   // too small in one row: use two rows instead
     t.classList.toggle("wrap", wrap);
@@ -808,6 +809,7 @@
   $("back-btn").addEventListener("click", onward);
   $("admire-btn").addEventListener("click", () => { if (phase === "won") admire(); $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
   $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
+  $("help").addEventListener("click", () => $("help").close());   // a tap anywhere, on the sheet or around it, closes it
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => { S.sound = e.target.checked; save(); SND.set(S.sound); if (S.sound) SND.knock(); });
 
