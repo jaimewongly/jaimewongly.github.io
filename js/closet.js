@@ -552,7 +552,19 @@
     p.options = ALL_COOKIES.map((o) => Object.assign({}, o)).concat([{ id: "none", label: "No cookie", f: "none" }]);
     p.home = p.options.find((o) => o.id === "none");   // (Jaime, 2026-12-23) no cookie of her own: same In paw as everyone
   }
-  const HELD_OPTS = [["blimp", "Breezy's blimp"], ["letter", "Parcel Post letter"], ["wand", "Star wand"], ["yarn", "Ball of yarn"], ["lantern", "Paper lantern"]];
+  // (Jaime, 2026-12-24) a teacup to hold: a cup on its saucer with a wisp of steam, in three colours. It isn't from a
+  // game, so it's drawn here in house style (not by tools/gen.html), with the paw at 0,0 like the rest of window.HELD.
+  const TEACUPS = [["cream", "Cream teacup", "#fff4dc", "#ff9f8a"], ["mint", "Mint teacup", "#a9dfcb", "#fff4dc"], ["sky", "Sky teacup", "#a9d0f0", "#fff4dc"]];
+  const teacup = (cup, band) => { const O = "#7a4e32";
+    return `<g transform="translate(4 -5)"><path d="M-2,-17 C-7,-21 3,-25 -2,-30" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<ellipse cx="0" cy="13" rx="21" ry="5.5" fill="${cup}" stroke="${O}" stroke-width="3.2"/>` +
+      `<path d="M13,-3 C25,-5 24,9 10,7" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M13,-3 C25,-5 24,9 10,7" fill="none" stroke="${cup}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M-15,-8 H15 C15,5 9,13 0,13 C-9,13 -15,5 -15,-8 Z" fill="${cup}" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>` +
+      `<path d="M-12.5,1 C-6,5 6,5 12.5,1" fill="none" stroke="${band}" stroke-width="3" stroke-linecap="round"/>` +
+      `<ellipse cx="0" cy="-8" rx="15" ry="4.2" fill="#d9995a" stroke="${O}" stroke-width="3.2"/></g>`; };
+  if (window.HELD) for (const [k, , cup, band] of TEACUPS) window.HELD["teacup-" + k] = teacup(cup, band);
+  const HELD_OPTS = [["blimp", "Breezy's blimp"], ["letter", "Parcel Post letter"], ["wand", "Star wand"], ["yarn", "Ball of yarn"], ["lantern", "Paper lantern"],
+    ...TEACUPS.map(([k, label]) => ["teacup-" + k, label])];
   const PAW = { hazel: [168, 206], skunky: [168, 206], lion: [166, 202], gator: [166, 202], tumble: [168, 204], rosie: null };
   for (const f of FRIENDS) {
     if (PAW[f.id] === null) continue;
@@ -660,7 +672,7 @@
       // round-collar dresses
       "cd-cherry", "cd-coral", "cd-rose", "cd-butter", "cd-mint", "cd-sage", "cd-sky", "cd-navy"],
     WRIST: ["charmbeads", "shapes", "goldstar", "pearls"],
-    ITEM: ["held-blimp", "held-letter", "held-wand", "held-yarn", "held-lantern", ...ALL_COOKIES.map((o) => o.id)],
+    ITEM: ["held-blimp", "held-letter", "held-wand", "held-yarn", "held-lantern", "held-teacup-cream", "held-teacup-mint", "held-teacup-sky", ...ALL_COOKIES.map((o) => o.id)],
   };
   const COLOURS = ["red", "tomato", "ruby", "cherry", "coral", "rose", "rosebud", "pink", "peach", "butter", "yellow", "lemon", "mustard",
     "gold", "mint", "sage", "green", "meadow", "leaf", "forest", "teal", "sky", "blue", "denim", "navy", "white", "cream", "silver", "brown",
