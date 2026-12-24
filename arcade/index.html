@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cozy Arcade</title>
+  <meta name="description" content="Cozy Arcade: Jaime's little puzzle and cooking games.">
+  <meta name="theme-color" content="#e2f2fb">
+  <!-- link previews (messages, LinkedIn, Slack) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cozy Arcade">
+  <meta property="og:description" content="Cozy puzzle and cooking games, made by Jaime.">
+  <meta property="og:url" content="https://jaimewongly.github.io/arcade/">
+  <meta property="og:image" content="https://jaimewongly.github.io/arcade/img/og-arcade.jpg?v=20261224town6">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cozy Arcade: the title sign, search, filters and the newest game tiles, each with a cast friend">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://jaimewongly.github.io/arcade/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cozy Arcade">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="css/arcade.css?v=20261224move1">
+  <!-- Opened from the iPhone home screen (older iOS has no display-mode query): mark it before the first paint. -->
+  <script>if (navigator.standalone) document.documentElement.classList.add("installed");</script>
+  <!-- Town preview: someone who chose Town comes back to Town, from any "back to the arcade" link (the games all link
+       to /arcade/). TOWN_FOR_ALL is the one switch (Jaime made Town the default, 2026-12-23): true sends everyone
+       who hasn't chosen List to the town, and shows the List/Town toggle (with a New badge) to everyone.
+       Set it back to false and only visitors who have opened town.html go to the town; everyone else gets the List. -->
+  <script>window.TOWN_FOR_ALL = true;
+    try { var v = localStorage.getItem("arcade.view");
+      if ((v === "town" && localStorage.getItem("arcade.townseen") || (window.TOWN_FOR_ALL && v !== "list")) && !/[?&]list\b/.test(location.search)) location.replace("town.html" + location.hash);
+    } catch (e) { /* private mode: stay on the List */ }</script>
+</head>
+<body>
+  <header class="top">
+    <div class="pills">
+      <!-- the closet's photo wall: favourite friends on a clothesline of Polaroids (Jaime, 2026-12-23: "Photo wall") -->
+      <a class="closet photos" href="/dress-up/photo-wall.html" aria-label="Open the Photo wall in the Dress-Up Closet"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-8 20 20)"><rect x="8" y="5" width="24" height="29" rx="2.5" fill="#fffdf8" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><rect x="11.5" y="8.5" width="17" height="16" rx="1" fill="#bfe7e4" stroke="#7a4e32" stroke-width="1.6"/><g transform="translate(20,18) scale(0.8)"><circle cx="-5" cy="-5" r="3.2" fill="#e8ad74" stroke="#7a4e32" stroke-width="1.6"/><circle cx="5" cy="-5" r="3.2" fill="#e8ad74" stroke="#7a4e32" stroke-width="1.6"/><circle cx="0" cy="1" r="7" fill="#e8ad74" stroke="#7a4e32" stroke-width="1.8"/><circle cx="-2.4" cy="0" r=".9" fill="#7a4e32"/><circle cx="2.4" cy="0" r=".9" fill="#7a4e32"/></g><path d="M14 29 H26" stroke="#ffb8c8" stroke-width="2.2" stroke-linecap="round"/></g></svg>Photo wall</a>
+      <!-- the Dress-Up Closet (Jaime, 2026-12-22: design A, "pill with a label") -->
+      <a class="closet" href="/dress-up/" aria-label="Open the Dress-Up Closet"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 9.5 V6.2 a2.1 2.1 0 1 1 2.1-2.1" fill="none" stroke="#7a4e32" stroke-width="2" stroke-linecap="round"/><path d="M8 13 Q8 9.5 11.5 9.5 H28.5 Q32 9.5 32 13 V34 H8 Z" fill="#f9dfb0" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 12 V34" stroke="#7a4e32" stroke-width="2"/><circle cx="17.2" cy="23" r="1.5" fill="#7a4e32"/><circle cx="22.8" cy="23" r="1.5" fill="#7a4e32"/><path d="M10 34 V37 M30 34 V37" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/></svg>Closet</a>
+    </div>
+    <a class="back" href="https://jaimewongly.github.io/portfolio/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 L8 12 L14.5 18.5" fill="none" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Portfolio</a>
+    <div class="sign">
+      <div id="mascot" class="mascot"></div>
+      <div class="sign-text">
+        <h1>Cozy Arcade</h1>
+        <p id="hello" class="hello">Pick a game!</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="search" role="search">
+      <label class="search-box">
+        <span class="search-ic" id="search-ic"></span>
+        <span class="sr-only">Search games</span>
+        <input id="q" type="search" placeholder="Find a game…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" id="q-clear" class="search-clear" aria-label="Clear search" hidden></button>
+      </label>
+      <!-- List/Town toggle: shown to visitors who have opened the town preview, or to everyone once TOWN_FOR_ALL is on.
+           Town carries a New badge until the town has been opened once. -->
+      <nav class="viewseg" id="viewseg" aria-label="How to show the games" hidden>
+        <span class="on" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5,7 H19 M5,12 H19 M5,17 H19" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/></svg>List</span>
+        <a href="town.html" id="to-town"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3,21 V11 L8,6 L13,11 V21Z M13,21 V13 H21 V21Z" fill="#ffe08a" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>Town</a>
+      </nav>
+      <script>try { var seen = localStorage.getItem("arcade.townseen"); if (seen || window.TOWN_FOR_ALL) { var vs = document.getElementById("viewseg"); vs.hidden = false; vs.parentNode.classList.add("has-seg");
+        if (!seen) { var nb = document.createElement("b"); nb.className = "vnew"; nb.textContent = "New"; document.getElementById("to-town").appendChild(nb); }
+        document.getElementById("to-town").addEventListener("click", function () { try { localStorage.setItem("arcade.view", "town"); } catch (e) {} }); } } catch (e) { /* private mode */ }</script>
+      <p id="q-count" class="sr-only" aria-live="polite"></p>
+    </div>
+    <nav id="filters" class="filters" aria-label="Filter games"></nav>
+    <section id="favrow" class="favrow" aria-label="Your favourites" hidden></section>
+    <ul id="shelf" class="shelf"></ul>
+    <section id="soonrow" class="soonrow" aria-label="Coming soon" hidden>
+      <h2 class="soonrow-h">Coming soon</h2>
+      <ul id="soon-shelf" class="shelf"></ul>
+    </section>
+    <aside id="hometip" class="hometip" aria-label="Keep the arcade on your home screen" hidden>
+      <img class="ht-friend" src="img/friends/slitherlink.png" alt="" width="64" height="80" decoding="async">
+      <h2 class="ht-h">Keep the arcade on your home screen</h2>
+      <p class="ht-sub">It opens like an app, and the games work offline.</p>
+      <ol class="ht-steps" data-for="ios">
+        <li><span class="ht-n">1</span><span>Tap <b class="ht-key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9.5H6.5v10.5h11V9.5H16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 14.5V3.5M8.3 7 12 3.3 15.7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share</b><br><span class="ht-soft">On newer iPhones it's in the <b class="ht-key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg></b> menu.</span></span></li>
+        <li><span class="ht-n">2</span><span>Choose <b class="ht-key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to Home Screen</b></span></li>
+      </ol>
+      <div class="ht-btns">
+        <button type="button" class="chip ht-go" id="ht-add" data-for="android"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add to home screen</button>
+        <button type="button" class="chip ht-go" id="ht-done" data-for="ios">I've added it</button>
+        <button type="button" class="chip" id="ht-no">No thanks</button>
+      </div>
+    </aside>
+  </main>
+  <div class="friends-bank"><div class="fb-row" aria-hidden="true"><img class="fb" src="img/friends/bank-cookie-box.png" alt="" width="67" height="78" decoding="async" style="left:2.000%;width:19.020%"><img class="fb" src="img/friends/bank-sock-drawer.png" alt="" width="56" height="69" decoding="async" style="left:18.094%;width:15.780%"><img class="fb" src="img/friends/bank-little-lagoons.png" alt="" width="50" height="70" decoding="async" style="left:30.947%;width:14.230%"><img class="fb" src="img/friends/bank-kakuro.png" alt="" width="52" height="68" decoding="async" style="left:42.251%;width:14.793%"><img class="fb" src="img/friends/bank-big-top-meadow.png" alt="" width="58" height="91" decoding="async" style="left:54.118%;width:16.343%"><img class="fb" src="img/friends/bank-slitherlink.png" alt="" width="53" height="66" decoding="async" style="left:67.535%;width:14.934%"><img class="fb" src="img/friends/bank-teacup-cryptics.png" alt="" width="65" height="65" decoding="async" style="left:79.544%;width:18.456%"></div>
+    <footer class="foot">
+      <!-- the website keeps this line; the installed app and the App Store app hide it (arcade.css, Jaime 2026-12-23) -->
+      <p class="made">Made by Jaime · <a href="https://jaimewongly.github.io/portfolio/">portfolio</a></p>
+      <p class="move-link"><a href="move.html">Move my progress</a> to the app or another device</p>
+      <p id="offline" class="offline-note" aria-live="polite"></p>
+    </footer>
+  </div>
+
+  <script src="js/art.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/arcade.js"></script>
+  <script src="js/side-peek.js"></script>
+  <script src="js/outfits.js"></script>
+  <script src="js/hometip.js"></script>
+</body>
+</html>

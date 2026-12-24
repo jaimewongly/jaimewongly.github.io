@@ -1,0 +1,39 @@
+/* Jaime's Arcade service worker: caches the arcade page itself so it opens instantly
+ * and works offline. It only handles /arcade/ (its own folder); the games load as normal. */
+const CACHE = "arcade-v254";
+const SHELL = [
+  "./", "index.html", "css/arcade.css", "js/art.js", "js/games.js", "js/icons.js", "js/arcade.js", "js/peek.js", "js/side-peek.js", "js/outfits.js", "js/hometip.js", "town.html", "css/town.css", "js/town-art.js", "js/town.js", "move.html", "css/move.css", "js/move.js", "support.html",
+  "manifest.webmanifest", "icons/favicon.svg", "icons/icon-192.png", "img/friends/party-baba.png", "img/friends/party-camel.png", "img/friends/party-capy.png", "img/friends/party-cheese.png", "img/friends/party-gator.png", "img/friends/party-jingles.png", "img/friends/party-leelee.png", "img/friends/party-lion.png", "img/friends/party-luigi.png", "img/friends/party-rosie.png", "img/friends/party-skunky.png", "img/friends/party-tumble.png", "img/friends/bank-cookie-box.png", "img/friends/bank-kakuro.png", "img/friends/bank-sock-drawer.png", "img/friends/bank-little-lagoons.png", "img/friends/bank-big-top-meadow.png", "img/friends/bank-slitherlink.png", "img/friends/bank-teacup-cryptics.png",
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys()
+    // Only the arcade's own old versions: every game on this site keeps its own "<game>-vN" cache here too.
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith("arcade-") && k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+// Network first (so new games show up right away), cached copy when offline or slow.
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(req)
+      .then((res) => {
+        // keep a copy, but never a page saved under a picture's name (that shows as a broken-picture "?")
+        const type = res.headers.get("content-type") || "";
+        if (res.ok && !(req.destination === "image" && !type.startsWith("image/"))) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => {
+        if (hit) return hit;
+        // Only a page visit falls back to the arcade page. A picture or script that can't be fetched must never get
+        // the page instead: iPhones then show a broken-picture "?" (the friends picture, 2026-12-21). Try it once more.
+        if (req.mode === "navigate") return caches.open(CACHE).then((c) => c.match("./"));
+        return fetch(req);
+      }))
+  );
+});

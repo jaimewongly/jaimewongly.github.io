@@ -1,0 +1,612 @@
+/* Jaime's Arcade: the game list.
+ *
+ * SHELF ORDER: the list just below decides the order of the tiles (best first).
+ * To move a game, move its id. Games not in the list go after the listed ones,
+ * and coming-soon games always sit at the end, in the order they're written further down.
+ *
+ * Then one entry per game:
+ *   tags:  any of "puzzle", "action", "cozy" (these drive the filter buttons)
+ *   soon:  true = greyed "coming soon" tile that can't be tapped; "open" = a "coming soon" tile that still opens
+ *          the game (live but unfinished). Both sit in the "Coming soon" row under the shelf. Delete the line to
+ *          move the game onto the shelf (add its id to ARCADE_ORDER and a read() for its progress).
+ *   read:  looks at the game's own saved progress (READ ONLY) and returns
+ *          { stats: ["short", "chips"], cont: true if a puzzle is in progress }.
+ *          `s` is a small safe helper from arcade.js: s.json(key), s.num(key), s.keys(prefix),
+ *          s.time(seconds), s.vals(obj), s.size(obj). Every key may be missing; the helpers return null/0/[].
+ */
+// HIDDEN: games taken off the arcade (Jaime's pick, 2026-12-20). They keep their entries, tiles and card-kit
+// lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
+// result and no offline pre-load.
+window.ARCADE_HIDDEN = ["flying-pig-racers", "lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
+
+
+// ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
+// The board pops up when a game was added since this device last saw it. Games from before the board all read
+// 2026-12-21; a new game gets the day it launches. A game without a date is never on the board.
+window.ARCADE_ADDED = {
+  "chess-pals": "2026-12-21", "sunny-stacks": "2026-12-21", "carrot-patch": "2026-12-21",
+  "double-bubble": "2026-12-21", "sunny-slice": "2026-12-21", "spider-solitaire": "2026-12-21",
+  "sparkle-swap": "2026-12-21", "teacup-cryptics": "2026-12-21", "tile-garden": "2026-12-21",
+  "fours-company": "2026-12-21", "patchwork-sums": "2026-12-21", "little-lagoons": "2026-12-21",
+  "picross": "2026-12-21", "fish-tanks": "2026-12-21", "noon-and-moon": "2026-12-21",
+  "little-constellations": "2026-12-21", "lantern-festival": "2026-12-21", "parcel-post": "2026-12-21",
+  "big-top-meadow": "2026-12-21", "yarn-paws": "2026-12-21", "snowfall-stars": "2026-12-21",
+  "sock-drawer": "2026-12-21", "cookie-box": "2026-12-21", "circuit-trace": "2026-12-21",
+  "hamster-tubes": "2026-12-21", "carousel": "2026-12-21", "stuffy-sort": "2026-12-21", "sweet-sleuth": "2026-12-21",
+  "dress-up": "2026-12-21", "kakuro": "2026-12-21", "plain-crossword": "2026-12-21", "balloon-heights": "2026-12-21",
+  "bath-time": "2026-12-23", "snug-lunch": "2026-12-23", "beetle-match": "2026-12-23", "roly-poly-lanes": "2026-12-24",
+  "teeny-golf": "2026-12-24", "little-pinball": "2026-12-24", "bonk-a-clown": "2026-12-24", "cake-stacks": "2026-12-21", "masyu": "2026-12-21",
+  "slitherlink": "2026-12-21", "crossroads": "2026-12-21", "galaxies": "2026-12-21", "balance": "2026-12-21",
+  "toy-box": "2026-12-21",
+};
+
+
+// KIND: the classic puzzle type, shown small under each tile's name (Jaime, 2026-12-21: "it would be enticing").
+// Mostly the portfolio's labels, kept short. Also searchable. A game with no entry just shows no line.
+window.ARCADE_KIND = {
+  "chess-pals": "Chess", "sunny-stacks": "Word game", "carrot-patch": "Minesweeper", "double-bubble": "2048",
+  "spider-solitaire": "Card solitaire", "sparkle-swap": "Match-3", "teacup-cryptics": "Cryptic crossword",
+  "tile-garden": "Mahjong solitaire", "fours-company": "Word groups", "patchwork-sums": "Killer Sudoku",
+  "little-lagoons": "Nurikabe", "picross": "Nonogram", "fish-tanks": "Aquarium", "noon-and-moon": "Sun-and-moon grid",
+  "little-constellations": "Hashi", "lantern-festival": "Light Up", "parcel-post": "Shikaku", "big-top-meadow": "Tents",
+  "yarn-paws": "Numberlink", "snowfall-stars": "Star Battle", "sock-drawer": "Norinori", "cookie-box": "Logic grid",
+  "circuit-trace": "Numberlink", "hamster-tubes": "Net puzzle", "cake-stacks": "Skyscrapers", "masyu": "Masyu",
+  "slitherlink": "Slitherlink", "crossroads": "Busy crossing", "galaxies": "Galaxies", "balance": "Physics stacking",
+  "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
+  "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
+  "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
+  "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "roly-poly-lanes": "Bowling", "teeny-golf": "Mini golf", "little-pinball": "Pinball", "bonk-a-clown": "Knockdown booth",
+};
+
+// PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
+// needs one: a game left out still shows in the town, in the Town Square sheet under "New", with a console warning.
+// Places: castle, observatory, windmill, booknook, bakery, cottage, fair, station, harbour.
+window.ARCADE_PLACE = {
+  "chess-pals": "castle", "spider-solitaire": "castle", "sparkle-swap": "castle", "galaxies": "castle",
+  "little-constellations": "observatory", "snowfall-stars": "observatory", "noon-and-moon": "observatory",
+  "carrot-patch": "windmill", "tile-garden": "windmill", "lantern-festival": "windmill",
+  "beetle-match": "windmill",   // Jaime's "windmill section" idea for beetles
+  "teeny-golf": "windmill",   // a windmill is the classic mini golf hole
+  "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
+  "patchwork-sums": "booknook", "kakuro": "booknook",
+  "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
+  "snug-lunch": "bakery",
+  "hamster-tubes": "cottage", "sock-drawer": "cottage", "yarn-paws": "cottage", "stuffy-sort": "cottage", "picross": "cottage",
+  "dress-up": "cottage",
+  "big-top-meadow": "fair", "carousel": "fair", "balloon-heights": "fair",
+  "roly-poly-lanes": "fair",   // a bowling alley at the fair, with the carousel and the big top
+  "little-pinball": "fair",   // a classic pinball table at the fair
+  "bonk-a-clown": "fair",   // a knockdown booth is a fairground stall
+  "slitherlink": "station", "masyu": "station", "crossroads": "station", "parcel-post": "station", "circuit-trace": "station",
+  "little-lagoons": "harbour", "double-bubble": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
+  "bath-time": "harbour",   // Ducks Ahoy!
+};
+
+// TOWN_TWINS: a game that lives in two town places, one per theme (Jaime, 2026-12-23): Two by Two's sea friends in
+// the Harbour (the game's own entry above), its cupcakes in the Bakery (the twin, with its own cover). The List keeps one
+// card per game, so the game count stays true; only town.js reads this. "main" overrides the game's own entry in the town.
+window.ARCADE_TOWN_TWINS = [
+  // q: added after the game's own url in the town (the url itself stays a bare /folder/, so the app build's rewrites
+  // still match it); Two by Two's ?theme= picks the tiles for that visit only, keeping the player's saved pick (71762c2)
+  { of: "double-bubble", id: "double-bubble-frosting", img: "img/double-bubble-frosting.jpg", q: "?theme=cupcake", color: "#ffd6e2",
+    blurb: "Slide matching cupcakes together, two by two, into fancy ones.",
+    theme: "Cupcakes", main: { theme: "Sea Friends", q: "?theme=fish", blurb: "Slide matching sea friends together, two by two, into fancy ones." } },
+];
+
+window.ARCADE_ORDER = [
+  "hamster-tubes",
+  "little-lagoons",
+  "double-bubble",
+  "cookie-box",
+  "circuit-trace",
+  "toy-box",
+  "teacup-cryptics",
+  "sweet-sleuth",
+  "little-constellations",
+  "sparkle-swap",
+  "yarn-paws",
+  "plain-crossword",
+  "snowfall-stars",
+  "noon-and-moon",
+  "lantern-festival",
+  "big-top-meadow",
+  "sock-drawer",
+  "fish-tanks",
+  "patchwork-sums",
+  "tile-garden",
+  "fours-company",
+  "galaxies",
+  "sunny-stacks",
+  "balloon-heights",
+  "parcel-post",
+  "cake-stacks",
+  "masyu",
+  "kakuro",
+  "stuffy-sort",
+  "balance",
+  "carrot-patch",
+  "picross",
+  "crossroads",
+  "sunny-slice",
+  "slitherlink",
+  "carousel",
+  "spider-solitaire",
+  "chess-pals",
+  "dress-up",
+  "bath-time",
+  "snug-lunch",
+  "beetle-match",
+  "roly-poly-lanes",
+  "teeny-golf",
+  "little-pinball",
+  "bonk-a-clown",
+  "flying-pig-racers",
+  "lets-go-fishing",
+  "moss-and-pip",
+  "snack-snake",
+  "cookie-rush",
+  "cozy-kitchen",
+];
+
+window.ARCADE_GAMES = [
+  {
+    id: "flying-pig-racers", name: "Flying Pig Racers", url: "/flying-pig-racers-remake/", img: "img/flying-pig-racers.jpg",
+    blurb: "Race rainbow trails through the sky with Rosie the pig.", color: "#ffd6e4", tags: ["action"],
+    read(s) {
+      const v = s.json("flyingpigs.save") || {};
+      const best = +v.best || 0, round = +v.bestRound || 0;
+      return { stats: [best && `Best ${best.toLocaleString()}`, round > 1 && `Round ${round}`] };
+    },
+  },
+  {
+    id: "cookie-rush", name: "Cookie Rush", url: "/cookie-rush/", img: "img/cookie-rush.jpg",
+    blurb: "Mix, bake, ice and pack orders before closing.", color: "#ffc7a3", tags: ["action"],
+    read(s) {
+      const d = s.json("cookierush.save");
+      if (!d) return;
+      const stars = s.vals(d.stars).reduce((a, b) => a + b, 0);
+      const best = Math.max(0, ...s.vals(d.best));
+      return { stats: [stars && `★ ${stars}/15`, best && `Best ${best.toLocaleString()}`] };
+    },
+  },
+  {
+    id: "chess-pals", name: "Chess Pals", url: "/chess-pals/", img: "img/chess-pals.jpg",
+    blurb: "Take on a bunny, Pickle the alligator or a lion at chess.", color: "#d6ebc4", tags: ["puzzle", "cozy"],
+    read(s) {
+      const st = (s.json("chesspals.v1") || {}).stats || {};
+      const wins = s.vals(st).reduce((n, r) => n + ((r && r.w) || 0), 0);
+      const inGame = !!(s.json("chesspals.v1") || {}).game;
+      return { stats: [wins && `${wins} win${wins === 1 ? "" : "s"}`], cont: inGame };
+    },
+  },
+  {
+    id: "sunny-stacks", name: "Sunny Stacks", url: "/sunny-stacks/", img: "img/sunny-stacks.jpg",
+    blurb: "Swipe across wooden letter tiles to find words in quick, sunny rounds, or relax with no clock.", color: "#bfe5cb", tags: ["puzzle", "action"],
+    read(s) {
+      const best = Math.max(0, ...s.vals(s.json("wordgrid.best.v1")));
+      return { stats: [best && `Best ${best.toLocaleString()} points`] };
+    },
+  },
+  {
+    id: "carrot-patch", name: "Carrot Patch", url: "/carrot-patch/", img: "img/carrot-patch.jpg",
+    blurb: "Dig up carrots, don't wake the moles.", color: "#b6e29c", tags: ["puzzle"],
+    read(s) {
+      const b = (s.json("carrot-patch-v1") || {}).best || {};
+      const lab = { easy: "Easy", medium: "Med", hard: "Hard" };
+      return { stats: ["easy", "medium", "hard"].map((k) => b[k] && `${lab[k]} ${s.time(b[k] / 1000)}`) };
+    },
+  },
+  {
+    id: "moss-and-pip", name: "Moss & Pip", url: "/moss-and-pip/", img: "img/moss-and-pip.jpg",
+    blurb: "A pixel puzzle adventure for two friends.", color: "#c5e3a5", tags: ["puzzle", "cozy"],
+    read(s) {
+      const n = s.num("mossandpip.done");
+      if (!n) return;
+      return { stats: [n >= 4 ? "All lanterns lit ✓" : `🏮 ${n}/4 lanterns`], cont: n < 4 };
+    },
+  },
+  {
+    id: "double-bubble", name: "Two by Two", url: "/double-bubble/", img: "img/double-bubble.jpg",
+    blurb: "Slide matching sea friends or cupcakes together, two by two, into fancy ones.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("fins-frosting-v1");
+      if (!d) return;
+      const best = (d.settings && d.settings.best) || 0;
+      const st = d.state || {};
+      // a game left on "No more moves" (a full board with no two neighbours alike) is over, not in progress
+      const tiles = Array.isArray(st.tiles) ? st.tiles : [], at = {};
+      tiles.forEach((x) => { at[x.r * 4 + x.c] = x.level; });
+      const stuck = tiles.length >= 16 && [...Array(16).keys()].every((i) => (i % 4 === 3 || at[i] !== at[i + 1]) && (i > 11 || at[i] !== at[i + 4]));
+      return { stats: [best && `Best ${best.toLocaleString()}`], cont: !!(tiles.length && st.score > 0 && !stuck) };
+    },
+  },
+  {
+    id: "sunny-slice", name: "Sunny Slice Pizzeria", url: "/sunny-slice-pizzeria/", img: "img/sunny-slice.jpg",
+    blurb: "Help Chef Lion bake every order in time.", color: "#ffb39a", tags: ["action"],
+    read(s) {
+      const d = s.json("sunnyslice.rush");
+      if (!d) return;
+      const stars = s.vals(d.dayStars).reduce((a, b) => a + b, 0);
+      return { stats: [stars && `★ ${stars}`, d.served && `${d.served} served`] };
+    },
+  },
+  {
+    id: "spider-solitaire", name: "Spider Solitaire", url: "/spider-solitaire/", img: "img/spider-solitaire.jpg",
+    blurb: "Build pretty card runs from King to Ace.", color: "#cde3c0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("spider-solitaire.v1") || {};
+      const n = +d.wins || 0;
+      return {
+        stats: [n && `${n} game${n === 1 ? "" : "s"} won`],
+        // in progress = a saved deal with at least one move and runs still to finish
+        cont: s.vals(d.games).some((x) => x && x.g && x.g.moves > 0 && (x.g.done || []).length < 8),
+      };
+    },
+  },
+  {
+    id: "sparkle-swap", name: "Sparkle Swap", url: "/sparkle-swap/", img: "img/sparkle-swap.jpg",
+    blurb: "Swap classic cut gems into rows of three. No timers.", color: "#d3d6f3", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("sparkle-swap-v1") || {};
+      const best = +(d.zen && d.zen.best) || 0, lv = +(d.levels && d.levels.unlocked) || 0;
+      return {
+        stats: [best && `Best ${best.toLocaleString()}`, lv > 1 && `Level ${lv}`],
+        // Relax never ends and always saves, so it never counts as "in progress"; only an unfinished level or today's daily board
+        cont: (() => {
+          const L = d.levels || {}, D = d.daily || {}, n = +L.level || 1;
+          const level = !!(L.save && +L.score > 0 && +L.score < 500 + 150 * (n - 1) && +L.movesLeft > 0);
+          const t = new Date(), today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+          return level || !!(D.save && D.day === today && !D.done && +D.score > 0);
+        })(),
+      };
+    },
+  },
+  {
+    id: "teacup-cryptics", name: "Teacup Cryptics", url: "/cryptic-crosswords/", img: "img/teacup-cryptics.jpg",
+    blurb: "Cozy cryptic crosswords. Every clue explains itself.", color: "#ffe6c4", tags: ["puzzle", "cozy"],
+    read(s) {
+      const all = s.vals(s.json("teacup-cryptics-progress-v1"));
+      const done = all.filter((p) => p && p.done).length;
+      const going = all.some((p) => p && !p.done && p.L && Object.keys(p.L).length);
+      return { stats: [done && `${done} solved`], cont: going };
+    },
+  },
+  {
+    id: "tile-garden", name: "Tile Garden", url: "/tile-garden/", img: "img/tile-garden.jpg",
+    blurb: "Match free tiles and clear the whole garden.", color: "#cfe8b8", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("tile-garden-v1") || {};
+      // gardens bloomed: each layout cleared, each daily garden, and every Endless garden
+      const n = s.vals(d.cleared).filter(Boolean).length + s.size(d.daily) + ((d.endless && Number(d.endless.n)) || 0);
+      const times = s.vals(d.best).filter((t) => typeof t === "number" && t > 0);
+      const g = d.game;
+      return {
+        stats: [n && `${n} garden${n === 1 ? "" : "s"} bloomed`, times.length && `Fastest ${s.time(Math.min(...times))}`],
+        cont: !!(g && !g.won && Array.isArray(g.hist) && g.hist.length),
+      };
+    },
+  },
+  {
+    id: "fours-company", name: "Four's Company", url: "/fours-company/", img: "img/fours-company.jpg",
+    blurb: "Find four groups of four.", color: "#d9c4f0", tags: ["puzzle"],
+    read(s) {
+      const all = s.vals(s.json("fours-company-progress-v1"));
+      const won = all.filter((g) => g && g.result === "won").length;
+      const going = all.some((g) => g && !g.result && ((g.guesses || []).length || (g.solved || []).length));
+      return { stats: [won && `${won} solved`], cont: going };
+    },
+  },
+  // Teatime Sums: was Patchwork Sums (renamed with the Teatime reskin, Jaime 2026-12-23); id and address unchanged
+  {
+    id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg",
+    blurb: "Killer Sudoku at a cozy tea table.", color: "#bfe6dd", tags: ["puzzle"],
+    read(s) {
+      const done = s.vals(s.json("bento.done"));
+      const n = done.length + s.vals(s.json("bento.endless")).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0); // Endless solves count too
+      return {
+        stats: [n && `${n} solved`, done.length && `Fastest ${s.time(Math.min(...done))}`],
+        cont: s.keys("bento.save-").length > 0,
+      };
+    },
+  },
+  {
+    id: "little-lagoons", name: "Little Lagoons", url: "/little-lagoons/", img: "img/little-lagoons.jpg",
+    blurb: "Islands-and-pools logic puzzles.", color: "#9fdad0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("little-lagoons-v1") || {};
+      const n = s.size(d.solved) + s.vals(d.endless).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0); // Endless lagoons count too
+      return { stats: [n && `${n} solved`], cont: s.size(d.prog) > 0 };
+    },
+  },
+  {
+    id: "picross", name: "Pixel Pals", url: "/pixel-pals-picross/", img: "img/picross.jpg",
+    blurb: "Fill the grid to reveal a cute picture.", color: "#ffe3a8", tags: ["puzzle", "cozy"],
+    read(s) {
+      const n = s.size(s.json("pixelpals.solved"));
+      return { stats: [n && `${n} picture${n === 1 ? "" : "s"}`], cont: s.keys("pixelpals.board.").length > 0 };
+    },
+  },
+  {
+    id: "snack-snake", name: "Snack Snake", url: "/snack-snake/", img: "img/snack-snake.jpg",
+    blurb: "Gobble snacks, grow long, don't bonk.", color: "#c8e89a", tags: ["action"],
+    read(s) {
+      const best = Math.max(0, s.num("highScore"), ...s.vals(s.json("snackSnake.best")));
+      return { stats: [best && `Best ${best}`] };
+    },
+  },
+  {
+    id: "fish-tanks", name: "Fish Tanks", url: "/fish-tanks/", img: "img/fish-tanks.jpg",
+    blurb: "Fill the tanks to just the right level.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("fishtanks.v1") || {};
+      const n = s.size(d.done) + s.vals(d.endless).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0), times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times))}`],
+        cont: s.size(d.progress) > 0,
+      };
+    },
+  },
+  {
+    id: "noon-and-moon", name: "Noon & Moon", url: "/noon-and-moon/", img: "img/noon-and-moon.jpg",
+    blurb: "Balance suns and moons on the grid.", color: "#ffe08a", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("sunmoon:v1") || {};
+      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0)
+        + s.vals(d.endless).reduce((a, c) => a + (Number(c) > 0 ? Number(c) : 0), 0); // Endless solves count too
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        cont: s.vals(d.games).some((g) => g && !g.done && (g.time > 0 || (g.hist || []).length > 0)),
+      };
+    },
+  },
+
+  {
+    id: "little-constellations", name: "Little Constellations", url: "/little-constellations/", img: "img/little-constellations.jpg",
+    blurb: "Join the stars into glowing constellations.", color: "#c8c4f0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("hashi-bridges.v1") || {};
+      const n = Array.isArray(d.chart) ? d.chart.length : 0;
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `✨ ${n} constellation${n === 1 ? "" : "s"}`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unsolved board with at least one bridge drawn
+        cont: s.vals(d.games).some((g) => g && g.solved === false && (!Array.isArray(g.counts) || g.counts.some((c) => c > 0))),
+      };
+    },
+  },
+
+  {
+    id: "lantern-festival", name: "Lantern Festival", url: "/lantern-festival/", img: "img/lantern-festival.jpg",
+    blurb: "Hang sleepy lanterns until every square glows.", color: "#ffc4b0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("lantern-festival.v1") || {};
+      const n = +d.wins || 0;
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `🏮 ${n} festival${n === 1 ? "" : "s"} lit`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unsolved board with at least one lantern or dot
+        cont: s.vals(d.games).some((g) => g && g.solved === false && typeof g.m === "string" && /[12]/.test(g.m)),
+      };
+    },
+  },
+
+  {
+    id: "parcel-post", name: "Parcel Post", url: "/parcel-post/", img: "img/parcel-post.jpg",
+    blurb: "Wrap the sheet into parcels, one stamp each.", color: "#b8d8f8", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("parcel-post.v1") || {};
+      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : Number(l) > 0 ? Number(l) : 0), 0) // sheets + Endless
+        + s.size(d.daily);
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `📦 ${n} sheet${n === 1 ? "" : "s"} wrapped`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unfinished sheet with at least one parcel wrapped
+        cont: s.vals(d.games).some((g) => g && g.done === false && Array.isArray(g.parcels) && g.parcels.length > 0),
+      };
+    },
+  },
+
+  {
+    id: "big-top-meadow", name: "Big Top Meadow", url: "/big-top-meadow/", img: "img/big-top-meadow.jpg",
+    blurb: "Pitch a striped little big-top next to every tree.", color: "#ffb8b0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("circus-tents.v1") || {};
+      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0)
+        + s.vals(d.endless).reduce((a, c) => a + (Number(c) > 0 ? Number(c) : 0), 0); // Endless solves count too
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `🎪 ${n} show${n === 1 ? "" : "s"} pitched`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unfinished board with at least one tent or grass mark
+        cont: s.vals(d.games).some((g) => g && g.done === false && typeof g.grid === "string" && /[12]/.test(g.grid)),
+      };
+    },
+  },
+
+  {
+    id: "yarn-paws", name: "Yarn Paws", url: "/yarn-paws/", img: "img/yarn-paws.jpg",
+    blurb: "Lead every kitten's yarn home and fill the board.", color: "#f6c8e0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("yarn-paws.v1") || {};
+      const n = +d.wins || 0;
+      const lv = s.size(d.levels);
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `🧶 ${n} board${n === 1 ? "" : "s"} filled`, lv && `Levels ${lv}/60`, !lv && times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unsolved board with at least one yarn drawn
+        cont: s.vals(d.games).some((g) => g && g.solved === false && Array.isArray(g.paths) && g.paths.some((a) => Array.isArray(a) && a.length > 1)),
+      };
+    },
+  },
+
+  {
+    id: "lets-go-fishing", name: "Let's Go Fishing!", url: "/lets-go-fishing-remake/", img: "img/lets-go-fishing.jpg",
+    blurb: "Cast, hook and reel with a puppy in your boat.", color: "#9fd8dc", tags: ["action", "cozy"],
+    read(s) {
+      const d = s.json("lets-go-fishing-v1");
+      if (!d) return;
+      const n = s.size(d.caught);
+      return { stats: [n && (n >= 12 ? "All 12 fish ✓" : `🐟 ${n}/12 fish`), d.total && `${d.total} catches`] };
+    },
+  },
+
+
+  {
+    id: "cozy-kitchen", name: "Cozy Kitchen", url: "/cozy-kitchen/", img: "img/cozy-kitchen.jpg",
+    blurb: "Crack, mix, bake and decorate with Pepper and Gordon.", color: "#bfe3d2", tags: ["cozy", "action"],
+    read(s) {
+      const d = s.json("cozyKitchen.v1");
+      if (!d || !d.best || typeof d.best !== "object") return;
+      let stars = 0, dishes = 0;
+      for (const arr of Object.values(d.best)) {
+        if (!Array.isArray(arr)) continue;
+        const got = arr.reduce((a, n) => a + (Number(n) || 0), 0);
+        stars += got;
+        if (got > 0) dishes++;
+      }
+      if (!stars) return;
+      return { stats: [`⭐ ${stars}/36 stars`, `${dishes}/4 dishes`] };
+    },
+  },
+
+  {
+    id: "snowfall-stars", name: "Snowfall Stars", url: "/snowfall-stars/", img: "img/snowfall-stars.jpg",
+    blurb: "Tuck little ice stars into a frosty cabin window.", color: "#cfe4f7", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("snowfall-stars.v1") || {};
+      const n = +d.wins || 0;
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `❄️ ${n} window${n === 1 ? "" : "s"} aglow`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unsolved board with at least one star or dot
+        cont: s.vals(d.games).some((g) => g && g.solved === false && typeof g.m === "string" && /[12]/.test(g.m)),
+      };
+    },
+  },
+
+  {
+    id: "sock-drawer", name: "Sock Drawer", url: "/sock-drawer/", img: "img/sock-drawer.jpg",
+    blurb: "Pair up the socks with Tumble the raccoon.", color: "#e6d2f3", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("sockdrawer.v1") || {};
+      const n = s.size(d.done) + s.size(d.daily) // Laundry days + daily puzzles
+        + s.vals(d.ends).reduce((t, e) => t + (Array.isArray(e) && Number(e[0]) > 0 ? Number(e[0]) : 0), 0); // Endless solves count too
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return {
+        stats: [n && `🧦 ${n} drawer${n === 1 ? "" : "s"} sorted`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        // in progress = an unfinished puzzle with at least one sock or dot
+        cont: s.vals(d.slots).some((g) => g && g.won === false && typeof g.st === "string" && /[12]/.test(g.st)),
+      };
+    },
+  },
+
+  // ---------- new games (2026-12-21): one line each; tile pictures from tools/cards ----------
+  { id: "cookie-box", name: "Cookie Box", url: "/cookie-box/", img: "img/cookie-box.jpg", blurb: "Crack the clues, pack each friend's cookie box just right, and watch them munch!", color: "#f9cdd6", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("cookiebox:v1"), n = d && d.served ? s.vals(d.served).reduce((a, v) => a + (typeof v === "number" ? v : 0), 0) + (d.freeServed || 0) : 0; return { stats: [n && `${n} box${n === 1 ? "" : "es"} packed`] }; } },
+  { id: "circuit-trace", name: "Circuit Trace", url: "/circuit-trace/", img: "img/circuit-trace.jpg", blurb: "Draw a copper trace between each pair of matching pads, filling every square.", color: "#b9dcc4", tags: ["puzzle"],
+    read: (s) => { const d = s.json("circuit-trace.v1"), n = d && d.levels ? s.vals(d.levels).filter(Boolean).length : 0; return { stats: [n && `${n} level${n === 1 ? "" : "s"} done`] }; } },
+  { id: "hamster-tubes", name: "Hamster Tubes", url: "/hamster-tubes/", img: "img/hamster-tubes.jpg", blurb: "Turn the play tubes until every hamster house joins the snack bowl.", color: "#f3dca6", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("hamstertubes:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
+
+  // ---------- launched by the hub (2026-12-22) ----------
+  { id: "carousel", name: "Merry Rounds", url: "/carousel/", img: "img/carousel.jpg", blurb: "Slide the bands and rays of a rainbow carousel until every band is one colour.", color: "#e3f1fb", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("merry-rounds:v2"), n = d && d.stars ? s.vals(d.stars).filter((v) => v > 0).length : 0;
+      const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.hist && g.hist.length));
+      return { stats: [n && `${n} solved`], cont: going };
+    } },
+  // Stuffy Sort (2026-12-23): plushies onto a honey oak bookcase by the rules carved in each shelf; progress: puzzles solved
+  { id: "stuffy-sort", name: "Stuffy Sort", url: "/stuffy-sort/", img: "img/stuffy-sort.jpg", blurb: "Tuck every plushie onto the right shelf, following the rules carved into each plank.", color: "#e8e6f4", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("stuffy-sort-v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
+      return { stats: [n && `${n} solved`] };
+    } },
+  // Sweet Sleuth (2026-12-23): a chocolate code-breaker at Snowball's shop; progress: boxes guessed, a game in progress
+  { id: "sweet-sleuth", name: "Sweet Sleuth", url: "/sweet-sleuth/", img: "img/sweet-sleuth.jpg", blurb: "Work out which chocolates the customer picked, and in what order, from the stars on each box.", color: "#f7e8d8", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("sweet-sleuth.v1"), n = d && d.wins ? s.vals(d.wins).reduce((a, v) => a + (+v || 0), 0) : 0;
+      const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.guesses && g.guesses.length));
+      return { stats: [n && `${n} solved`], cont: going };
+    } },
+  // the Dress-Up Closet (Jaime, 2026-12-23: cream card, Tumble beside his own hat tiles); progress: friends with a saved outfit
+  { id: "dress-up", name: "Dress-Up Closet", url: "/dress-up/", img: "img/dress-up.jpg", blurb: "Dress the whole cast in hats, scarves and little extras.", color: "#f8efdc", tags: ["cozy"],
+    read(s) {
+      const w = s.json("cozy.wardrobe"), n = w ? Object.keys(w).filter((k) => k !== "v" && w[k] && Object.keys(w[k]).length).length : 0;
+      return { stats: [n && `${n} dressed`] };
+    } },
+  { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#e6efcf", tags: ["puzzle", "cozy"],
+    read(s) {
+      const n = s.size(s.json("kakuro.done"));
+      const going = s.keys("kakuro.save-").length > 0;
+      return { stats: [n && `${n} solved`], cont: going };
+    } },
+  { id: "plain-crossword", name: "Comfy Clues", url: "/plain-crossword/", img: "img/plain-crossword.jpg", blurb: "Cozy crosswords with everyday words. No trivia, ever.", color: "#f6e6d0", tags: ["puzzle", "cozy"],
+    read(s) {
+      const all = s.vals(s.json("plain-crossword-progress-v1"));
+      const done = all.filter((p) => p && p.done).length;
+      const going = all.some((p) => p && !p.done && p.L && Object.keys(p.L).length);
+      return { stats: [done && `${done} solved`], cont: going };
+    } },
+  { id: "balloon-heights", name: "Lofty", url: "/balloon-heights/", img: "img/balloon-heights.jpg", blurb: "Fly every balloon at its own height, so each wind gust blows toward the higher one.", color: "#dcf1e4", tags: ["puzzle", "cozy"],
+    read(s) {
+      const d = s.json("balloonheights:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
+      const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.grid && g.puz && g.grid.some((v, i) => v && !g.puz.givens[i])));
+      return { stats: [n && `${n} flown`], cont: going };
+    } },
+
+  // ---------- graduated from Coming soon (Jaime, 2026-12-21): one line each; tile pictures from tools/cards ----------
+  // Ducks Ahoy! (was Bath Time, reworked and back on the shelf 2026-12-23; the address stays /bath-time/). Cover buddy: Pip.
+  { id: "bath-time", name: "Ducks Ahoy!", url: "/bath-time/", img: "img/bath-time.jpg", blurb: "Hide your toy boats and rubber duckies, then invite any friend to take turns finding each other's.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("ducksahoy.v1"), r = d && d.rec && typeof d.rec === "object" ? s.vals(d.rec) : [], w = r.reduce((a, v) => a + (v && +v.w || 0), 0);
+      return { stats: [w && `${w} win${w === 1 ? "" : "s"}`], cont: !!(d && d.game && d.game.phase && d.game.phase !== "over") }; } },
+  // Snug Lunch (launched 2026-12-23; the repo is bento-box locally, the address is /snug-lunch/). Cover buddy: Leelee with an onigiri.
+  { id: "snug-lunch", name: "Snug Lunch", url: "/snug-lunch/", img: "img/snug-lunch.jpg", blurb: "Fit every food into a friend's lunch box, with no gaps and nothing left over.", color: "#ffe0c2", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("bentobox.v1"), n = d && d.done && typeof d.done === "object" ? s.vals(d.done).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
+      return { stats: [n && `${n} lunch${n === 1 ? "" : "es"} packed`], cont: !!(d && d.game && Array.isArray(d.game.pieces)) }; } },
+  // Beetle Match (launched 2026-12-23). Cover buddy: Mabel with a magnifying glass. Saves in beetlematch.v1: found = beetle ids, game = the patch in progress.
+  { id: "beetle-match", name: "Beetle Match", url: "/beetle-match/", img: "img/beetle-match.jpg", blurb: "Peek under the leaves and rocks to find matching beetles, on your own or with a friend.", color: "#cfe8b8", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("beetlematch.v1"), n = d && Array.isArray(d.found) ? d.found.length : 0;
+      return { stats: [n && `${n} beetle${n === 1 ? "" : "s"} found`], cont: !!(d && d.game && Array.isArray(d.game.cards)) }; } },
+  // Roly Poly Lanes (launched 2026-12-24). Cover buddy: Cheese in a coral bow tie. Saves in roly-poly-lanes.v1: best = top score, games = games finished, game = the one in progress.
+  { id: "roly-poly-lanes", name: "Roly Poly Lanes", url: "/roly-poly-lanes/", img: "img/roly-poly-lanes.jpg", blurb: "Pull back, swing forward and roll to knock down the pins, ten cozy frames on your own or taking turns with a friend.", color: "#c9d2f5", tags: ["cozy", "action"],
+    read: (s) => { const d = s.json("roly-poly-lanes.v1"), b = d && typeof d.best === "number" ? d.best : null;
+      return { stats: [b !== null && `Best ${b}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
+  // Teeny Golf (launched 2026-12-24). Cover buddy: Capy in his golf-ball hat with a putter. Saves in teeny-golf.v1: worlds[id] = { at: next hole, best: lowest total, cur: the ball mid-hole }, nine holes a world.
+  { id: "teeny-golf", name: "Teeny Golf", url: "/teeny-golf/", img: "img/teeny-golf.jpg", blurb: "Pull back to aim and let go to putt, round eighteen cozy worlds with a friend to hold the flag.", color: "#cfe8c0", tags: ["cozy", "action"],
+    read: (s) => { const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? s.vals(d.worlds).filter((w) => w && typeof w === "object") : [];
+      const n = ws.filter((w) => typeof w.best === "number").length;
+      return { stats: [n && `${n} world${n === 1 ? "" : "s"} done`], cont: ws.some((w) => (w.at > 0 && w.at < 9) || !!w.cur) }; } },
+  // Little Pinball (launched 2026-12-24). Cover buddy: Luigi with a pinball and a star (the cover only; there's no host in the game). Saves in little-pinball.v1: best = top score.
+  { id: "little-pinball", name: "Little Pinball", url: "/little-pinball/", img: "img/little-pinball.jpg", blurb: "A cozy classic pinball table: flip the ball round the lanes, light every goal and win the big show.", color: "#fbe6c8", tags: ["cozy", "action"],
+    read: (s) => { const d = s.json("little-pinball.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
+      return { stats: [b && `Best ${b.toLocaleString("en")}`] }; } },
+  // Bonk-a-Clown (launched 2026-12-24). Home of Lenteja, the grey Persian cat: she is on the cover and on the game's cards in a party hat, holding a booth ball. Saves in bonk-a-clown.v1: best = top score, game = the one in progress.
+  { id: "bonk-a-clown", name: "Bonk-a-Clown", url: "/bonk-a-clown/", img: "img/bonk-a-clown.jpg", blurb: "Step up to Lenteja's booth: pull back, swing forward and bonk the clowns off their shelves before the clock runs out.", color: "#cfeeea", tags: ["cozy", "action"],
+    read: (s) => { const d = s.json("bonk-a-clown.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
+      return { stats: [b && `Best ${b.toLocaleString("en")}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
+  { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
+    read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
+  { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],
+    read: (s) => (s.json("masyu-v1"), { stats: [] }) },
+  { id: "slitherlink", name: "Choo-Choo Circuit", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Lay one loop of track around the numbers.", color: "#b5e3d3", tags: ["puzzle"],
+    read: (s) => { const d = s.json("slitherlink:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
+  { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#b8e3a0", tags: ["action"],
+    read: (s) => { const d = s.json("crossroads:v1"), b = d && d.bests ? Math.max(0, ...s.vals(d.bests).filter((x) => typeof x === "number")) : 0; return { stats: [b && `Best ${b}`] }; } },
+  { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into one-eyed monsters that match when spun round.", color: "#d9cdf0", tags: ["puzzle"],
+    read: (s) => { const d = s.json("galaxies:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
+  { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", blurb: "Stack the stones on the stone heads in the sea and hold steady.", color: "#a9dedb", tags: ["action"],
+    read: (s) => (s.json("balance:v1"), { stats: [] }) },
+  { id: "toy-box", name: "Tiki Getaway", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the carved blocks so the fierce little tiki mask can make its getaway.", color: "#8fa883", tags: ["puzzle"],
+    read: (s) => (s.json("toy-box-v1"), { stats: [] }) },
+  // ---------- coming soon ----------
+];
+
+// Sort the shelf by ARCADE_ORDER (coming-soon games last). Array sort is stable, so ties keep written order.
+(function () {
+  const rank = (g) => {
+    if (g.soon) return 2000;
+    const i = window.ARCADE_ORDER.indexOf(g.id);
+    return i < 0 ? 1000 : i;
+  };
+  window.ARCADE_GAMES.sort((a, b) => rank(a) - rank(b));
+})();

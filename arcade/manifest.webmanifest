@@ -1,0 +1,16 @@
+{
+  "name": "Cozy Arcade",
+  "short_name": "Cozy Arcade",
+  "description": "Cozy Arcade: Jaime's little puzzle and cooking games.",
+  "id": "/arcade/",
+  "start_url": "/arcade/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e2f2fb",
+  "theme_color": "#e2f2fb",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

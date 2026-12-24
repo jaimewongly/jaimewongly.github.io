@@ -1,0 +1,568 @@
+/* Cozy Arcade town (Jaime approved building it for real, 2026-12-23; spec: the hub notes' arcade-world-build-spec.md).
+ * Town is the default view for everyone since 2026-12-23 (index.html TOWN_FOR_ALL sends visitors here unless they
+ * chose List); the List stays one tap away on the List/Town toggle.
+ *
+ * Keys: reads arcade.played / arcade.favs (the List's own, so hearts and New! match), cozy.favourites (the closet's
+ * favourite friends) and cozy.town (building versions, shared with the closet). Writes cozy.town, arcade.favs,
+ * arcade.played, arcade.view ("town" on opening, "list" from the toggle), arcade.towntip (the tip was dismissed) and
+ * arcade.townseen (Town was opened, so the List's future "New!" badge on the toggle can go). */
+(function () {
+  "use strict";
+  // The first-open tip is a bubble under the List button with a ring round it (Jaime picked tip A, 2026-12-23).
+
+  const T = window.TOWN_ART, IC = window.ARCADE_ICON || {};
+  const HIDDEN = window.ARCADE_HIDDEN || [], KIND = { ...(window.ARCADE_KIND || {}) }, PLACE = window.ARCADE_PLACE || {};
+  // a game can sit in two places, one per theme (games.js ARCADE_TOWN_TWINS): the twin is its own tile here, with its own
+  // cover, link, heart and New!, and shares the game's save (read), so playing either theme counts for both
+  const TWINS = window.ARCADE_TOWN_TWINS || [], GAMES = [];
+  (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon).forEach((g) => {
+    const tw = TWINS.filter((t) => t.of === g.id);
+    GAMES.push(tw.length && tw[0].main ? { ...g, ...tw[0].main } : g);
+    tw.forEach((t) => { const { main, ...own } = t; GAMES.push({ ...g, ...own }); KIND[t.id] = KIND[t.id] || KIND[g.id]; });
+  });
+  const BY = new Map(GAMES.map((g) => [g.id, g]));
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  // ---------- storage (every read and write survives private mode) ----------
+  const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const raw = (k) => { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
+  const put = (k, v) => { try { ls && ls.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) { /* private mode */ } };
+  const json = (k) => { try { const v = raw(k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } };
+  const obj = (k) => { const v = json(k); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
+
+  // ---------- games: places, played, favourites ----------
+  const places = {};
+  T.ORDER.forEach((id) => { places[id] = []; });
+  const homeless = [];
+  GAMES.forEach((g) => { const p = PLACE[g.id]; if (p && places[p] && p !== "clock") places[p].push(g); else homeless.push(g); });
+  if (homeless.length) console.warn("town: games with no place (shown in the Town Square under New):", homeless.map((g) => g.id).join(", "));
+  // inside a place, games keep the shelf order (games.js lists them best first already)
+
+  const tapped = obj("arcade.played"), favs = obj("arcade.favs");
+  const S = {
+    json, num(k) { const n = parseFloat(raw(k)); return isFinite(n) ? n : 0; },
+    keys(p) { try { return ls ? Object.keys(ls).filter((k) => k.startsWith(p)) : []; } catch (e) { return []; } },
+    vals(o) { return o && typeof o === "object" ? Object.values(o).filter((v) => v != null && v !== false) : []; },
+    size(o) { return o && typeof o === "object" ? Object.keys(o).length : 0; },
+    time() { return ""; },
+  };
+  function hasSave(g) {   // the List's rule: any save key the game's read() asks for exists
+    if (!g.read) return false;
+    let found = false;
+    const t = { ...S, json(k) { if (raw(k) != null) found = true; return S.json(k); }, num(k) { if (raw(k) != null) found = true; return S.num(k); },
+      keys(p) { const r = S.keys(p); if (r.length) found = true; return r; } };
+    try { g.read(t); } catch (e) { /* a changed save format still means it was played */ }
+    return found;
+  }
+  const played = (g) => !!tapped[g.id] || hasSave(g);
+  const isFav = (g) => !!favs[g.id];
+  function toggleFav(id) {
+    if (favs[id]) delete favs[id]; else favs[id] = Date.now();
+    put("arcade.favs", favs);
+    return !!favs[id];
+  }
+  const favGames = () => GAMES.filter(isFav).sort((a, b) => favs[b.id] - favs[a.id]);
+  const lastPlayed = () => GAMES.filter((g) => tapped[g.id]).sort((a, b) => tapped[b.id] - tapped[a.id])[0] || null;
+
+  // ---------- building versions (cozy.town, shared with the closet's Town tab) ----------
+  function loadPick() {
+    const v = obj("cozy.town"), pick = {};
+    T.ORDER.forEach((id) => { if (typeof v[id] === "string") pick[id] = T.version(id, v[id]).id; });
+    return pick;
+  }
+  let pick = loadPick();
+  function savePick(place, id) {
+    const v = obj("cozy.town"); v.v = 1; v[place] = id; put("cozy.town", v);
+    pick[place] = id;
+  }
+  const swappable = () => T.ORDER.filter((id) => (T.BUILDINGS[id] || []).length > 1);
+
+  // ---------- friends: up to 5 favourites from the closet, then today's fill-ins ----------
+  // Party pictures are 220 tall, all at the same scale, each body centred with any tail off to the side (dress-up
+  // aac015b, ec01154); width here.
+  const PARTY = { luigi: 168, capy: 132, skunky: 207, baba: 139, jingles: 147, tumble: 165, rosie: 175, lion: 150, cheese: 134, leelee: 144, gator: 167, camel: 123 };
+  const partyOf = (id) => PARTY[id] ? { id, img: `img/friends/party-${id}.png`, ar: PARTY[id] / 220, k: 1 } : null;
+  let closetFavs = [];
+  try { const f = json("cozy.favourites"); if (Array.isArray(f)) closetFavs = f.filter((x) => typeof x === "string").slice(0, 5); } catch (e) { /* none */ }
+  function rng(seed) {   // a small seeded PRNG: the same fill-ins all day, a new draw tomorrow
+    let h = 2166136261; for (const c of seed) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+  let dressed = {};   // favourites drawn in their closet outfits, once the closet's module has loaded
+  function friends() {
+    const mine = closetFavs.map((id) => dressed[id] || partyOf(id)).filter(Boolean);
+    const r = rng(today()), cast = Object.keys(PARTY).filter((id) => !closetFavs.includes(id));
+    for (let i = cast.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cast[i], cast[j]] = [cast[j], cast[i]]; }
+    const list = mine.slice(0, 5);
+    for (const id of cast) { if (list.length >= 5) break; list.push(partyOf(id)); }
+    return list;
+  }
+  // the closet's own drawings, so favourites wear their outfits (as on the List's hill); a failure keeps the pictures
+  const DK = 0.195;   // closet drawing units -> map units (matched by eye to the party pictures)
+  function dressFavourites() {
+    if (!closetFavs.length) return;
+    const SRC = "../dress-up/js/visit.js";
+    const s = document.createElement("script"); s.src = SRC; s.async = true;
+    const fail = setTimeout(() => { s.onload = null; }, 10000);
+    s.onload = () => {
+      clearTimeout(fail);
+      const V = window.COZY_VISIT;
+      if (!V || typeof V.drawFriend !== "function") return;
+      Promise.resolve(V.ready).then(() => {
+        const box = document.createElement("div");
+        box.style.cssText = "position:absolute;left:-9999px;top:0;width:240px;height:290px;visibility:hidden";
+        document.body.appendChild(box);
+        closetFavs.forEach((id) => {
+          try {
+            const svg = V.drawFriend(id);
+            if (typeof svg !== "string" || !/^\s*<svg[\s>]/.test(svg)) return;
+            box.innerHTML = svg;
+            const el = box.querySelector("svg"); if (!el) return;
+            el.setAttribute("width", "240"); el.setAttribute("height", "290");
+            const b = el.getBBox(); if (!(b.width > 20 && b.height > 20)) return;
+            // crop the same distance either side of x 100, the body line in the closet, so a tail never shifts a body
+            const pad = 3, half = Math.max(100 - b.x, b.x + b.width - 100) + pad, w = 2 * half, h = b.height + 2 * pad;
+            el.setAttribute("viewBox", `${100 - half} ${b.y - pad} ${w} ${h}`);
+            el.removeAttribute("width"); el.removeAttribute("height"); el.removeAttribute("class"); el.removeAttribute("style");
+            el.setAttribute("overflow", "visible");
+            el.querySelectorAll('[vector-effect="non-scaling-stroke"]').forEach((e) => { e.removeAttribute("vector-effect"); e.setAttribute("stroke-width", "4"); });
+            // ids inside the drawing must not clash with the map's or another friend's
+            let out = el.outerHTML;
+            const ids = [...out.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+            ids.forEach((x) => { out = out.split(`"${x}"`).join(`"tw-${id}-${x}"`).split(`#${x})`).join(`#tw-${id}-${x})`).split(`"#${x}"`).join(`"#tw-${id}-${x}"`); });
+            dressed[id] = { id, svg: out, ar: w / h, k: (h * DK) / 55 };
+          } catch (e) { /* this friend keeps the picture */ }
+        });
+        box.remove();
+        if (Object.keys(dressed).length) render();
+      }).catch(() => {});
+    };
+    document.head.appendChild(s);
+  }
+
+  // ---------- the map ----------
+  // Every position comes from a layout table in town-art.js (TOWN_ART.LAYOUTS): "wide" (desktop B, round 6) from 900px
+  // wide held landscape; else "phone" (tablets, and an iPad held upright, get it centred with scenery either side, so a
+  // 1024 x 1366 iPad isn't letterboxed). One draw() serves both. Keep WIDE in step with town.css's media queries.
+  const WIDE = "(min-width: 900px) and (orientation: landscape)";
+  const wide = () => matchMedia(WIDE).matches;
+  // Haptics (the iPhone app only: its app-bridge.js defines window.cozyHaptic; on the website nothing happens):
+  // select on tapping a building or a game, light on a heart and on swapping a building (Jaime, 2026-12-23)
+  const buzz = (k) => { try { if (window.cozyHaptic) window.cozyHaptic(k); } catch (x) { /* fine */ } };
+  const verb = () => (matchMedia("(hover: hover) and (pointer: fine)").matches ? "click" : "tap");   // a touch iPad taps
+  let open = null;   // the place picked on desktop: its sign goes pink and it sits lit in a pale spotlight
+  let view = null;   // what the map was last drawn with: { layout, viewBox, aspect }
+  function counts() { const c = {}; T.ORDER.forEach((id) => { c[id] = places[id].length; }); return c; }
+  function tapLayer(layout) {
+    const r = T.taps(layout, pick, counts());
+    return `<g class="taps">${T.ORDER.map((id) => {
+      const p = T.PLACES[id], [x, y, w, h] = r[id], n = id === "clock" ? "" : `, ${places[id].length} games`;
+      return `<rect class="tap" data-place="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="16" role="button" tabindex="0" aria-label="${esc(p.name)}: ${esc(p.sub)}${n}"/>`;
+    }).join("")}</g>`;
+  }
+  // the phone town's scale: full width if the Harbour's sign (y 612) fits above the bar, else smaller down to SMIN.
+  // Uses the height at load (and at each width change), not every Safari toolbar wobble while scrolling.
+  const SMIN = 0.66, HARBOUR_Y = 624;   // the Harbour sign plus a small gap; at 0.66 the smallest phones (320 x 568) see most of it
+  let phoneH = innerHeight, phoneW = innerWidth;
+  function phoneScale() {
+    const hdr = document.querySelector(".hdr"), bar = $("bar");
+    const room = phoneH - (hdr ? hdr.offsetHeight : 116) - (bar ? bar.offsetHeight : 62);
+    return Math.min(innerWidth / 390, Math.max(SMIN, room / HARBOUR_Y));
+  }
+  // ---------- gentle motion (Jaime, 2026-12-23): windmill sails turn, chimney puffs drift up and fade, the toy
+  // train drives round, the blimp floats. CSS transforms only (town.css), paused while the tab is hidden, and all
+  // still for prefers-reduced-motion. Found in the drawings themselves, so every swap version joins in.
+  function motion(svg) {
+    if (!svg) return;
+    const wrap = (el, cls, delay) => { const w = document.createElementNS("http://www.w3.org/2000/svg", "g"); w.setAttribute("class", cls);
+      if (delay) w.style.animationDelay = delay; while (el.firstChild) w.appendChild(el.firstChild); el.appendChild(w); };
+    // sails: a group placed at the hub (translate + rotate) holding three or more rotated sails
+    svg.querySelectorAll("g[transform]").forEach((el) => {
+      if (!/^translate\([^)]*\)\s*rotate\(/.test(el.getAttribute("transform"))) return;
+      const sails = [...el.children].filter((c) => c.tagName === "g" && /^rotate\(/.test(c.getAttribute("transform") || ""));
+      if (sails.length >= 3 && !el.closest(".mv-spin")) wrap(el, "mv-spin");
+    });
+    // water wheels (water, stone and timber mills): a dashed rim, rotated spokes and rings, all round one centre
+    svg.querySelectorAll('circle[stroke-dasharray][fill="none"]').forEach((rim) => {
+      const cx = rim.getAttribute("cx"), cy = rim.getAttribute("cy"), parts = [rim];
+      let n = rim.nextElementSibling;
+      while (n && ((n.tagName === "g" && new RegExp(`^rotate\\(\\S+ ${cx} ${cy}\\)$`).test(n.getAttribute("transform") || "")) || (n.tagName === "circle" && n.getAttribute("cx") === cx && n.getAttribute("cy") === cy))) { parts.push(n); n = n.nextElementSibling; }
+      if (parts.filter((q) => q.tagName === "g").length < 3) return;
+      const w = document.createElementNS("http://www.w3.org/2000/svg", "g"); w.setAttribute("class", "mv-wheel"); w.style.transformOrigin = `${cx}px ${cy}px`;
+      rim.parentNode.insertBefore(w, rim); parts.forEach((q) => w.appendChild(q));
+    });
+    // chimney puffs: the house puff shape, drifting one after another
+    let n = 0;
+    svg.querySelectorAll('path[d^="M0,0 q-5,-4 -1,-8"]').forEach((p) => { const host = p.parentNode; if (host && host.tagName === "g" && !host.closest(".mv-puff,.mv-train")) wrap(host, "mv-puff", `${-(n++ * 1.3) % 6}s`); });
+  }
+  function render() {
+    const isWide = wide(), mid = !isWide && innerWidth > 500;
+    const layout = isWide ? "wide" : "phone", L = T.LAYOUTS[layout];
+    const lit = isWide ? open : spotPlace;
+    // phones: if the Harbour would sit under the Keep playing bar on first load, draw the town a little smaller (never
+    // below SMIN, so the signs stay readable) with scenery either side, so at least part of the Harbour shows
+    const phone = !isWide && !mid, s = phone ? phoneScale() : 1, shrink = phone && s < innerWidth / 390 - 0.005;
+    // the train runs from just off the left of what's shown to just off the right
+    let trainRange = null;
+    if (isWide) { const sx = Math.min(innerWidth / 1100, ($("map").clientHeight || innerHeight - 76) / 622), vw = innerWidth / sx; trainRange = [550 - vw / 2 - 40, 550 + vw / 2 + 110]; }
+    else if (mid || shrink) { const m = $("map"), vw = mid ? Math.min(1150, 652 * (m.clientWidth || innerWidth) / (m.clientHeight || 652)) : innerWidth / s; trainRange = [195 - vw / 2 - 40, 195 + vw / 2 + 110]; }
+    else trainRange = [-40, 500];
+    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange });
+    let vb = L.viewBox, aspect = L.aspect || "xMinYMin slice";
+    if (shrink) {
+      const vw = innerWidth / s;
+      vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} 652`; aspect = "xMidYMin meet";
+      svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace(/preserveAspectRatio="[^"]*"/, `preserveAspectRatio="${aspect}"`);
+    }
+    if (mid) {   // tablets: the phone town centred, as much scenery either side as the window shows
+      const m = $("map"), W = m.clientWidth || innerWidth, H = m.clientHeight || 652, vw = Math.min(1150, 652 * W / H);
+      vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} 652`; aspect = "xMidYMid meet";
+      svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace(/preserveAspectRatio="[^"]*"/, `preserveAspectRatio="${aspect}"`);
+    }
+    view = { layout, vb, aspect };
+    $("map").innerHTML = svg.replace(/<\/svg>\s*$/, tapLayer(layout) + "</svg>");
+    motion($("map").querySelector("svg"));
+    drawSpot();
+  }
+
+  // ---------- tiles and sheets ----------
+  const heart = (g) => `<button type="button" class="h" data-fav="${g.id}" aria-pressed="${isFav(g)}" aria-label="Favourite ${esc(g.name)}">${isFav(g) ? IC.heartOn || "" : IC.heartOff || ""}</button>`;
+  const tile = (g) => `<li class="t"><a href="${g.url}${g.q || ""}" data-id="${g.id}" aria-label="Play ${esc(g.name)}${g.theme ? `, ${esc(g.theme)}` : ""}"><img src="${g.img}" alt="" loading="lazy" decoding="async" width="480" height="480">
+    ${played(g) ? "" : `<span class="new">New!</span>`}<b>${esc(g.name)}</b><i>${esc(KIND[g.id] || "")}</i></a>${heart(g)}</li>`;
+  const X = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6,6 L18,18 M18,6 L6,18" stroke="#7a4e32" stroke-width="3" stroke-linecap="round"/></svg>`;
+  const CHECK = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5,12 L10,17 L19,7" fill="none" stroke="#7a4e32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const BRUSH = (px) => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><path d="M14,4 L20,10 L11,19 L5,13Z" fill="#bfe7e4" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><path d="M5,13 L3,21 L11,19" fill="#ffe08a" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  const nextStop = (id) => { const i = T.ORDER.indexOf(id); for (let k = 1; k <= T.ORDER.length; k++) { const n = T.ORDER[(i + k) % T.ORDER.length]; if (n !== "clock" && places[n].length) return n; } return null; };
+
+  function placeBody(id) {
+    if (id === "clock") return favBody();
+    const p = T.PLACES[id], list = places[id];
+    const hop = nextStop(id);
+    return `<div class="sh">${T.icon(id, pick[id], 52, 52)}<div><h2 id="sheet-h">${esc(p.name)}</h2><p>${list.length} games · ${esc(p.sub)}</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
+      <ul class="grid">${list.map(tile).join("")}${wide() && hop ? `<li class="t hop"><button type="button" data-place="${hop}">${T.icon(hop, pick[hop], 44, 40)}<b>Next stop: ${esc(T.PLACES[hop].name)}</b><small>or ${verb()} any place on the map</small></button></li>` : ""}</ul>`;
+  }
+  function favBody() {
+    const list = favGames();
+    const extra = homeless.length ? `<h3 class="sub">New</h3><ul class="grid">${homeless.map(tile).join("")}</ul>` : "";
+    return `<div class="sh"><div><h2 id="sheet-h">Your favourites</h2><p>${list.length ? `${list.length} game${list.length === 1 ? "" : "s"}` : "Heart a game to keep it here"}</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
+      ${list.length ? `<ul class="grid big">${list.map(tile).join("")}</ul>` : `<p class="empty">Tap the heart on any game, in a place on the map or in the List, and it waits for you here in the Town Square.</p>`}${extra}`;
+  }
+  // Edit town's place tabs, in Jaime's order (2026-12-23), and the short names they show
+  const TABS = [["castle", "Castle"], ["observatory", "Observatory"], ["windmill", "Windmill"], ["booknook", "Book Nook"], ["bakery", "Bakery"],
+    ["cottage", "Cottage"], ["fair", "Fair"], ["station", "Station"], ["harbour", "Harbour"], ["clock", "Square"]];
+  function editBody(only) {
+    const can = swappable(), order = TABS.map((t) => t[0]).filter((id) => can.includes(id)).concat(can.filter((id) => !TABS.some((t) => t[0] === id)));
+    const tabs = only ? "" : `<nav class="etabs" aria-label="Jump to a place">${order.map((id, i) => `<button type="button" class="chip et${i ? "" : " on"}" data-jump="${id}">${esc((TABS.find((t) => t[0] === id) || [0, T.PLACES[id].name])[1])}</button>`).join("")}</nav>`;
+    const rows = (only ? [only] : order).map((id) => {
+      const list = T.BUILDINGS[id], cur = T.version(id, pick[id]).id, four = list.length >= 4;
+      return `<section class="row" id="er-${id}" data-row="${id}"><h3>${esc(T.PLACES[id].name)}<small>now: ${esc(T.version(id, cur).name)}</small></h3>
+        <div class="opts${four ? " c4" : ""}" role="radiogroup" aria-label="${esc(T.PLACES[id].name)}">${list.map((e) => `<button type="button" class="o${e.id === cur ? " on" : ""}" role="radio" aria-checked="${e.id === cur}" data-swap="${id}" data-v="${e.id}">${e.id === cur ? `<span class="ck">${CHECK}</span>` : ""}${T.icon(id, e.id, four ? 64 : 80, four ? 64 : 74)}<b>${esc(e.name)}</b></button>`).join("")}</div></section>`;
+    }).join("");
+    const title = only ? `Swap the ${T.PLACES[only].name}` : "Edit town";
+    return `<div class="sh">${BRUSH(24)}<div><h2 id="sheet-h">${esc(title)}</h2><p>The games inside stay the same.</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
+      ${tabs}${rows}<p class="saved">Saved on this phone, like your outfits.</p>${only ? "" : `<p class="saved move"><a href="move.html">Move my progress</a> to the app or another device</p>`}${only ? "" : `<button type="button" class="chip reset" data-reset>Back to the first town</button>`}<button type="button" class="chip done" data-close>Done</button>`;
+  }
+
+  let sheetKind = null, sheetArg = null, spotPlace = null, lastFocus = null, jumpLock = 0;
+  function openSheet(kind, arg) {
+    dismissTip();
+    sheetKind = kind; sheetArg = arg;
+    if (wide() && (kind === "place")) { open = arg; showPanel(); render(); const p = $("panel"); p.tabIndex = -1; p.focus({ preventScroll: true }); return; }
+    if (wide() && open) { open = null; showPanel(); }   // the games panel never sits under the Edit sheet
+    lastFocus = document.activeElement;
+    const s = $("sheet");
+    s.className = "sheet " + kind + (kind === "edit" && arg ? " only" : "");
+    s.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="sheet-in">${kind === "place" ? placeBody(arg) : kind === "favs" ? favBody() : editBody(arg)}</div>`;
+    s.hidden = false; $("dim").hidden = false;
+    document.body.classList.add("sheet-open");
+    spotPlace = kind === "edit" && arg ? arg : null;
+    render();
+    s.tabIndex = -1; s.focus({ preventScroll: true });
+    const inner = s.querySelector(".sheet-in"); if (inner && kind === "edit" && !arg) inner.addEventListener("scroll", () => { if (!jumpLock) followTabs(); }, { passive: true });
+  }
+  function closeSheet() {
+    if ($("sheet").hidden) return;
+    $("sheet").hidden = true; $("dim").hidden = true; $("sheet").innerHTML = "";
+    document.body.classList.remove("sheet-open");
+    sheetKind = null; sheetArg = null;
+    if (spotPlace) { spotPlace = null; render(); }
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  function refreshSheet() {
+    if (!$("sheet").hidden && sheetKind) {
+      const st = $("sheet").querySelector(".sheet-in").scrollTop;
+      $("sheet").querySelector(".sheet-in").innerHTML = sheetKind === "place" ? placeBody(sheetArg) : sheetKind === "favs" ? favBody() : editBody(sheetArg);
+      $("sheet").querySelector(".sheet-in").scrollTop = st;
+      if (sheetKind === "edit" && !sheetArg) followTabs();
+    }
+    if (wide()) showPanel();
+  }
+  // Edit town: light the tab of the place being looked at, and keep that tab in view in its sideways row
+  function markTab(id) {
+    const tabs = $("sheet").querySelector(".etabs"); if (!tabs) return;
+    tabs.querySelectorAll(".et").forEach((b) => {
+      const on = b.dataset.jump === id; b.classList.toggle("on", on);
+      if (on) { const l = b.offsetLeft - 12, r = b.offsetLeft + b.offsetWidth + 12; if (l < tabs.scrollLeft || r > tabs.scrollLeft + tabs.clientWidth) tabs.scrollTo({ left: l, behavior: "smooth" }); }
+    });
+  }
+  function followTabs() {
+    const box = $("sheet").querySelector(".sheet-in"), tabs = box && box.querySelector(".etabs"); if (!tabs) return;
+    const rows = box.querySelectorAll("[data-row]"); if (!rows.length) return;
+    let cur = rows[0].dataset.row; const top = box.scrollTop + tabs.offsetHeight + 24;
+    rows.forEach((r) => { if (r.offsetTop <= top) cur = r.dataset.row; });
+    if (box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 4) cur = rows[rows.length - 1].dataset.row;
+    markTab(cur);
+  }
+  // the building being swapped, lit up above the dimmed town
+  // on desktop, the picked place, lit above a lightly dimmed town
+  function drawSpot() {
+    const o = $("spot"), isWide = wide(), id = isWide ? open : spotPlace;
+    if (!id || !view) { o.hidden = true; o.innerHTML = ""; return; }
+    o.hidden = false;
+    const dim = isWide ? `<rect x="-3000" y="-3000" width="8000" height="8000" fill="${T.INK}" opacity=".2"/>` : "";
+    o.innerHTML = `<svg viewBox="${view.vb}" preserveAspectRatio="${view.aspect}" font-family='${T.FONT}' aria-hidden="true">${dim}${T.spotlight(view.layout, id, pick[id], id === "clock" ? null : places[id].length)}</svg>`;
+  }
+
+  // ---------- desktop games panel ----------
+  // Only while a place is picked; nothing picked shows the whole town. WHERE it opens is still to be decided (Jaime wants
+  // somewhere central; three options are being mocked), so for now it is a stub on the right, styled in town.css .panel.
+  function showPanel() {
+    const el = $("panel");
+    if (!wide() || !open) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    el.innerHTML = open === "clock" ? favBody() : placeBody(open);
+  }
+
+  // ---------- header, bottom bar, search ----------
+  function header() {
+    const n = favGames().length;
+    $("favn").textContent = n; $("favn").hidden = !n;
+  }
+  function bar() {
+    const last = lastPlayed();
+    if (last) {
+      $("bar").innerHTML = `<a class="chip keep" href="${last.url}" data-id="${last.id}"><img src="${last.img}" alt=""><span><small>Keep playing</small><b>${esc(last.name)}</b></span><svg class="go-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
+    } else {
+      $("bar").innerHTML = `<div class="chip keep hello"><span><b>Tap a place to see its games</b><small>Every game in the arcade lives somewhere in town</small></span></div>`;
+    }
+  }
+  const norm = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const HAY = new Map(GAMES.map((g) => [g.id, " " + norm([g.name, KIND[g.id] || "", g.blurb, ...(g.tags || []), T.PLACES[PLACE[g.id]] ? T.PLACES[PLACE[g.id]].name : ""].join(" "))]));
+  function search() {
+    const words = norm($("q").value).split(" ").filter(Boolean), out = $("results");
+    $("q-clear").hidden = !$("q").value;
+    if (!words.length) { out.hidden = true; out.innerHTML = ""; return; }
+    dismissTip();
+    const hits = GAMES.filter((g) => words.every((w) => HAY.get(g.id).includes(" " + w) || HAY.get(g.id).includes(w)));
+    out.hidden = false;
+    out.innerHTML = hits.length ? `<p class="rh">${hits.length} game${hits.length === 1 ? "" : "s"}</p><ul class="grid">${hits.map((g) => tile(g).replace("</a>", `<small class="where">${esc((T.PLACES[PLACE[g.id]] || T.PLACES.clock).name)}</small></a>`)).join("")}</ul>`
+      : `<p class="rh">No games match “${esc($("q").value.trim())}”</p>`;
+  }
+
+  // ---------- the first-open tip ----------
+  let tipShown = null;
+  function setupTip() {
+    if (q.get("tip") === "a" || (!raw("arcade.towntip") && !lastPlayed())) tipShown = "A";
+    if (tipShown === "A") $("tipA").hidden = false;
+    document.body.classList.toggle("tip-a", tipShown === "A");
+  }
+  function dismissTip() {
+    if (!tipShown) return;
+    tipShown = null; put("arcade.towntip", String(Date.now()));
+    $("tipA").hidden = true; document.body.classList.remove("tip-a");
+  }
+
+  // ---------- events ----------
+  function go(e, a) { const id = a.dataset.id; if (id) { tapped[id] = Date.now(); put("arcade.played", tapped); bar(); } }
+  // a long-press opens Edit for that place; the click the browser sends when the finger lifts must not then pick
+  // whatever the sheet put under it (a version tile, the dim). Swallowed in capture, wherever it lands, but only
+  // just after the lift, so a phone that sends no click (iOS may not) can't eat the next deliberate tap.
+  let press = 0, pressed = false, swallowUntil = 0;
+  document.addEventListener("click", (e) => {
+    if (!pressed) return;
+    if (Date.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); }
+    pressed = false; swallowUntil = 0;
+  }, true);
+  document.addEventListener("pointerdown", (e) => {
+    const t = e.target.closest && e.target.closest(".tap");
+    pressed = false; swallowUntil = 0; clearTimeout(press);
+    if (!t || !swappable().includes(t.dataset.place)) return;
+    press = setTimeout(() => { pressed = true; buzz("select"); if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) { /* fine */ } openSheet("edit", t.dataset.place); }, 550);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((n) => document.addEventListener(n, () => { clearTimeout(press); if (pressed && n === "pointerup") swallowUntil = Date.now() + 600; }));
+  document.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".tap")) e.preventDefault(); });
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest ? e.target : e.target.parentElement;
+    if (tipShown === "A" && !el.closest("[data-view]")) { dismissTip(); if (el.closest(".tap")) return; }
+    const fav = el.closest("[data-fav]");
+    if (fav) {
+      e.preventDefault(); buzz("light");
+      const on = toggleFav(fav.dataset.fav);
+      fav.setAttribute("aria-pressed", on); fav.innerHTML = on ? IC.heartOn || "" : IC.heartOff || "";
+      header(); if (sheetKind === "favs" || (wide() && open === "clock")) refreshSheet();
+      return;
+    }
+    const tap = el.closest(".tap, [data-place]");
+    if (tap) { e.preventDefault(); buzz("select"); const id = tap.dataset.place; openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
+    const jump = el.closest("[data-jump]");
+    if (jump) { const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
+      if (box && row) { clearTimeout(jumpLock); jumpLock = setTimeout(() => { jumpLock = 0; }, 700); box.scrollTo({ top: row.offsetTop - (tabs ? tabs.offsetHeight + 6 : 0), behavior: "smooth" }); } markTab(jump.dataset.jump); return; }
+    if (el.closest("[data-reset]")) { put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); refreshSheet(); render(); return; }
+    const sw = el.closest("[data-swap]");
+    if (sw) { buzz("light"); savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
+    if (el.closest("[data-close]")) { if (wide() && $("sheet").hidden) { open = null; showPanel(); render(); } else closeSheet(); return; }
+    if (el.closest("#dim")) { closeSheet(); return; }
+    const view = el.closest("[data-view]");
+    if (view) { put("arcade.view", view.dataset.view); put("arcade.towntip", String(Date.now())); return; }
+    const a = el.closest("a[data-id]"); if (a) { buzz("select"); go(e, a); return; }
+    if (wide() && open && el.closest("#map") && $("sheet").hidden) { open = null; showPanel(); render(); }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeSheet(); if (wide() && open) { open = null; showPanel(); render(); } return; }
+    const t = e.target.closest && e.target.closest(".tap");
+    if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+  });
+  $("fav-btn").addEventListener("click", () => openSheet(wide() ? "place" : "favs", "clock"));
+  $("edit-btn").addEventListener("click", () => openSheet("edit", null));
+  $("q").addEventListener("input", search);
+  $("q-clear").addEventListener("click", () => { $("q").value = ""; search(); $("q").focus(); });
+  let wasWide = wide();
+  let rT = 0;
+  addEventListener("resize", () => {
+    const w = wide();
+    if (w !== wasWide) { wasWide = w; closeSheet(); open = null; render(); showPanel(); return; }
+    if (!w && innerWidth > 500) { clearTimeout(rT); rT = setTimeout(render, 120); }
+    else if (!w && innerWidth !== phoneW) { phoneW = innerWidth; phoneH = innerHeight; clearTimeout(rT); rT = setTimeout(render, 120); }
+  });
+  document.addEventListener("visibilitychange", () => document.body.classList.toggle("still", document.hidden));
+  // a game opened from here and then Back: the page may come from the back-forward cache
+  addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(tapped, obj("arcade.played")); bar(); } });
+
+  // ---------- the "New games!" notice board (Jaime, 2026-12-24) ----------
+  // A town-hall cork board pops up over the town when games were added since this device last saw the board: one pinned
+  // paper per new game (cover, name, where it lives). Tap a paper to play; tap the town or the X to close; the cork
+  // and frame do nothing, so a near-miss never closes it. Closing counts the whole board as seen (pages not turned
+  // too); those games keep "New!" on their tiles. It comes back only when a newer game is added.
+  // First visit: nothing (everything is new then, and every tile says New!). A returning visitor from before the
+  // board sees the last 3 weeks' games they haven't opened. Up to 4 fit as big papers; past that, pages of six: five
+  // papers and a "...and N more new games!" paper that turns the page; at most the newest 12, then "and lots more!".
+  // Keys: arcade.board (the newest added date this device has been shown), arcade.lastVisit (today, every visit).
+  const ADDED = window.ARCADE_ADDED || {};
+  const BOARD_FROM = "2026-12-21";   // games.js dates every game from before the board to this day
+  const dayStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const BASE = (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon && ADDED[g.id]).map((g) => BY.get(g.id) || g);
+  const newest = BASE.reduce((m, g) => (ADDED[g.id] > m ? ADDED[g.id] : m), "");
+  const where = (g) => { const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
+  const PAPER = ["#fffaf3", "#fff1c4", "#ffe1e6", "#dff1fb"], PIN = ["#f0745c", "#8fd0f2", "#ffd166", "#9fe0b8", "#f9aebd"], TILT = [-3, 2.5, 2, -2.5, -2, 3];
+  let board = null, bPages = [], bAt = 0;
+  function boardList() {
+    if (q.get("board") === "demo") return BASE.slice().sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0)).slice(0, +(q.get("n") || 4));
+    const seen = raw("arcade.board"), last = raw("arcade.lastVisit");
+    const back = seen || last || raw("arcade.towntip") || raw("arcade.townseen") || Object.keys(tapped).length;
+    if (!back || !newest) { if (newest) put("arcade.board", newest); return []; }   // a first visit: nothing
+    let cut = seen || (last && /^\d{4}-\d\d-\d\d$/.test(last) ? last : "");
+    if (!cut) { const d = new Date(); d.setDate(d.getDate() - 21); cut = dayStr(d); }   // from before the board: the last 3 weeks
+    if (cut < BOARD_FROM) cut = BOARD_FROM;   // the games that were here before the board never go on it
+    if (q.get("board") === "show") cut = "";
+    return BASE.filter((g) => ADDED[g.id] > cut && !played(g)).sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0));
+  }
+  function boardPages(list) {
+    const shown = list.slice(0, 12), extra = list.length > 12;
+    if (shown.length <= 4 && !extra) return [shown.map((g) => ({ g }))];
+    const pages = []; let i = 0;
+    for (;;) {
+      const rem = shown.length - i;
+      if (rem + (extra ? 1 : 0) <= 6) { const pg = shown.slice(i).map((g) => ({ g })); if (extra) pg.push({ lots: true }); pages.push(pg); break; }
+      const pg = shown.slice(i, i + 5).map((g) => ({ g })); pg.push({ more: list.length - (i + 5) }); pages.push(pg); i += 5;
+    }
+    return pages;
+  }
+  function paper(n, k) {
+    const st = `--tilt:${TILT[k % TILT.length]}deg;--paper:${PAPER[k % PAPER.length]};--pin:${PIN[k % PIN.length]};--k:${k}`;
+    if (n.more != null) return `<button type="button" class="bn bn-more" data-bpage="next" style="${st}"><i class="pin"></i><b>...and ${n.more} more new game${n.more === 1 ? "" : "s"}!</b>
+      <svg viewBox="0 0 46 22" width="46" height="22" aria-hidden="true"><path d="M3 11 H35 M27 3 L37 11 L27 19" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><small>tap to turn the page</small></button>`;
+    if (n.lots) return `<div class="bn bn-more bn-lots" style="${st}"><i class="pin"></i><b>and lots more!</b><small>Search the town to find them all</small></div>`;
+    const g = n.g;
+    return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}"><i class="pin"></i><img src="${g.img}" alt="" width="480" height="480" decoding="async"><b>${esc(g.name)}</b><small>${esc(where(g))}</small></a>`;
+  }
+  function drawBoard() {
+    const pg = bPages[bAt], big = bPages.length === 1 && pg.length <= 4, many = bPages.length > 1;
+    const cork = board.querySelector(".nb-cork");
+    cork.className = `nb-cork ${big ? "big" : "small"} n${pg.length}`;
+    board.querySelector(".nb-notes").innerHTML = pg.map(paper).join("");
+    board.querySelector(".nb-foot").innerHTML = many
+      ? `<button type="button" class="nb-arrow" data-bpage="prev" aria-label="Page before"${bAt ? "" : " disabled"}>&#9664;</button><span>Page ${bAt + 1} of ${bPages.length}</span><button type="button" class="nb-arrow" data-bpage="next" aria-label="Next page"${bAt < bPages.length - 1 ? "" : " disabled"}>&#9654;</button>`
+      : `<div class="nb-letter"><i class="pin"></i><svg viewBox="0 0 30 22" width="30" height="22" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="19" rx="3" fill="#ffd9a0" stroke="#7a4e32" stroke-width="2.5"/><path d="M2.5 3 L15 12.5 L27.5 3" fill="none" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="12.5" r="3" fill="#f0745c" stroke="#7a4e32" stroke-width="1.8"/></svg><span>Welcome back! Find them in town, or search for them up top.</span></div>`;
+    board.classList.remove("turn"); void board.offsetWidth; board.classList.add("turn");
+  }
+  function boardSeen() { if (newest) put("arcade.board", newest); }
+  function closeBoard() {
+    if (!board) return;
+    boardSeen(); const b = board; board = null; document.body.classList.remove("board-open");
+    b.classList.add("out"); setTimeout(() => b.remove(), 220);
+  }
+  function openBoard() {
+    const list = boardList(); if (!list.length) return false;
+    bPages = boardPages(list); bAt = 0;
+    board = document.createElement("div");
+    // the dialog is the whole dimmed overlay, not the board: the app (cozy-arcade-app's app-bridge.js) pads a dialog
+    // clear of the notch and lets it scroll, and a board that scrolled would clip its own sign and X
+    board.className = "nb-dim"; board.id = "board";
+    board.setAttribute("role", "dialog"); board.setAttribute("aria-modal", "true"); board.setAttribute("aria-labelledby", "nb-h");
+    board.innerHTML = `<div class="nb" tabindex="-1">
+      <h2 class="nb-sign" id="nb-h"><b>New games!</b><small>posted by the Town Hall</small></h2>
+      <button type="button" class="nb-x" data-bclose aria-label="Close the notice board">${X}</button>
+      <div class="nb-cork"><div class="nb-notes"></div><div class="nb-foot"></div></div></div>
+      <p class="nb-hint">Tap the town or the X to close</p>`;
+    document.body.appendChild(board); document.body.classList.add("board-open");
+    drawBoard();
+    board.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const t = e.target;
+      if (t.closest("[data-bclose]") || !t.closest(".nb")) { e.preventDefault(); buzz("light"); closeBoard(); return; }
+      const pgb = t.closest("[data-bpage]");
+      if (pgb) { e.preventDefault(); buzz("light"); const n = bAt + (pgb.dataset.bpage === "prev" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } return; }
+      const a = t.closest("a[data-bid]");
+      if (a) { buzz("select"); tapped[a.dataset.bid] = Date.now(); put("arcade.played", tapped); boardSeen(); return; }   // the link goes on to the game
+      // the cork, the frame, the sign: nothing
+    });
+    setTimeout(() => { const nb = board && board.querySelector(".nb"); if (nb) nb.focus({ preventScroll: true }); }, 60);   // the board itself, so no ring shows on a tap
+    return true;
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!board) return;
+    if (e.key === "Escape") { e.stopImmediatePropagation(); closeBoard(); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = bAt + (e.key === "ArrowLeft" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } }
+    else if (e.key === "Tab") {   // keep the keys inside the board while it's up
+      const f = [...board.querySelectorAll("a, button:not([disabled])")]; if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  }, true);
+  addEventListener("pagehide", () => { if (board) boardSeen(); });
+
+  // ---------- start ----------
+  // being here is choosing Town: every "back to the arcade" link (index.html) now brings this visitor back here
+  put("arcade.view", "town");
+  const boardUp = !q.get("open") && !q.get("swap") && openBoard();
+  put("arcade.lastVisit", dayStr(new Date()));
+  if (boardUp) put("arcade.towntip", raw("arcade.towntip") || String(Date.now()));   // the board stands in for the first tip
+  put("arcade.townseen", raw("arcade.townseen") || String(Date.now()));
+  setupTip(); header(); bar(); render(); showPanel(); dressFavourites();
+  if (q.get("open")) { const id = q.get("open"); if (id === "edit") openSheet("edit", null); else if (id === "favs") openSheet(wide() ? "place" : "favs", "clock"); else if (T.PLACES[id]) openSheet("place", id); }
+  if (q.get("swap") && T.PLACES[q.get("swap")]) openSheet("edit", q.get("swap"));
+
+  // ---------- the offline copy ----------
+  // The town is the front door now, so it switches the arcade's offline helper on itself (it used to be only the List
+  // that did, and a visitor who never opened the List had no offline copy of the arcade). Same call as js/arcade.js.
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+      }).catch(() => {});
+    });
+  }
+})();
