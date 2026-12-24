@@ -249,7 +249,17 @@
   // the front-desk bell
   const deskBell = (v, at, f, vol) => v.bell({ at, f: f || N.E6, vol: vol || 0.1, parts: INST.triangle, len: 0.8, wet: 0.3 });
 
+  // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
+  // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch,
+  // so every buzz below comes before the ready() check (a muted game still buzzes).
+  function buzz(kind, at = 0) {   // at = seconds from now, the same as the note's start (these sounds start right away)
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
+  }
+
   const Sound = {
+    buzz,
     get enabled() { return enabled; },
 
     setEnabled(on) {
@@ -289,6 +299,7 @@
 
     // the win card opens after a round: Stamp and Twinkle (the card's own button or a new game fades it out)
     win() {
+      buzz("heavy", 0.01); buzz("light", 0.31); buzz("success", 0.81);   // the stamp lands, the pages riffle, the twinkle
       if (!ready() || !window.WinSound) return;
       if (audioStale) hintTap();
       Sound.stopWin();
@@ -297,6 +308,7 @@
     stopWin() { if (winH) { winH.stop(); winH = null; } },
     // the big stamp lands on the win card after a personal best: just the thump of Stamp and Twinkle
     thump() {
+      buzz("heavy", 0.01); buzz("success", 0.5);   // the stamp lands on a best, then the card settles
       if (!ready() || !window.WinSound) return;
       Sound.stopWin();
       winH = window.WinSound.thump(ctx, master, WIN_GAIN);
@@ -304,6 +316,7 @@
 
     // you beat your own best on this board: a little music-box "ta-da", gentle, not a fanfare
     best() {
+      buzz("light", 0.04); buzz("medium", 0.34);   // ta-DA
       if (!ready()) return;
       lab((v) => [N.C6, N.E6, N.G6, N.E6, N.C7].forEach((f, i) =>
         v.bell({ at: [0, 0.1, 0.2, 0.34, 0.34][i], f, vol: i === 3 ? 0.03 : 0.06, parts: INST.musicBox, wet: 0.4 })), LEVEL.best);
@@ -334,6 +347,7 @@
     // a soft stamp on the library card (timed to the stamp animation), then a cheerful desk bell
     // (Sound Lab pick: Stamp and Ding)
     stamp(at = 0.42) {
+      buzz("light", at);   // the stamp touches the library card
       if (!ready()) return;
       lab((v) => {
         v.tone({ f: 480, to: 260, glide: 0.08, dur: 0.12, vol: 0.14, attack: 0.002 });

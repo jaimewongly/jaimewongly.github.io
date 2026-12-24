@@ -176,7 +176,7 @@
   function drawPath() {
     const p = state.path;
     const backedUp = p.length <= soundedPath.length && p.every((t, k) => soundedPath[k] === t);
-    if (p.length && !backedUp && state.running) Sound.tok(p.length);
+    if (p.length && !backedUp && state.running) { Sound.tok(p.length); Sound.buzz("select"); }   // one tick per new tile
     soundedPath = p.slice();
     for (let i = 0; i < tileEls.length; i++) {
       tileEls[i].classList.toggle("selected", state.path.includes(i));
@@ -258,6 +258,7 @@
     celebrate(path, word.length);
     flyUp(path, pts, word.length, state.combo);
     Sound.found(word.length, rare, state.combo);
+    Sound.buzz(word.length >= 6 ? "medium" : "light", 0.04);   // a word found; a long one (with its music-box run) a little stronger
     if (state.prevBest > 0 && !state.beatBest && state.score > state.prevBest) newBestMoment();
     const praise = PRAISE[Math.min(word.length, 8)] || "";
     note(rare ? "good rare" : "good", `${rare ? "rare " : praise}+${pts}`, word);
@@ -554,7 +555,7 @@
   ui.board.addEventListener("pointercancel", (e) => endDrag(e, true));
   ui.board.addEventListener("contextmenu", (e) => e.preventDefault());
 
-  ui.clear.addEventListener("click", () => { state.path = []; state.typed = ""; drawPath(); });
+  ui.clear.addEventListener("click", () => { if (state.path.length) Sound.buzz("light"); state.path = []; state.typed = ""; drawPath(); });
   ui.enter.addEventListener("click", submit);
 
   // ---------- Keyboard ----------
