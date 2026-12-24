@@ -102,7 +102,7 @@
     const solo = soloCapy(), cad = S.world.caddie || 'mabel', P = (window.KIT_PIECES || {})[S.wid];
     const capySrc = solo ? 'img/space/capy-space-face.svg' : 'img/cast/capy-face.svg';
     const cadSrc = P && P['cad-face'] ? 'img/' + P['cad-face'][0] : 'img/cast/' + cad + '-face.svg';
-    const img = (src) => `<img src="${src}?v=tg23" alt="" style="width:100%;height:100%;display:block">`;
+    const img = (src) => `<img src="${src}?v=tg24" alt="" style="width:100%;height:100%;display:block">`;
     if (!$('capyFace').firstChild) $('capyFace').innerHTML = img(capySrc);
     if (!solo && !$('caddieFace').firstChild) $('caddieFace').innerHTML = img(cadSrc);
   }
@@ -117,18 +117,18 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg23" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg24" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg23" alt="">` : ORN_HOME;
-    const home = 'img/clock/header-cuckoo-house.svg?v=tg23', card = document.querySelector('.card-house');
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg24" alt="">` : ORN_HOME;
+    const home = 'img/clock/header-cuckoo-house.svg?v=tg24', card = document.querySelector('.card-house');
     const im = $('orn').querySelector('img');   // a world whose ornament isn't drawn yet keeps the cuckoo house
     if (im) im.onerror = () => { im.onerror = null; im.src = home; };
     card.onerror = () => { card.onerror = null; card.src = home; };
-    card.src = src ? src + '?v=tg23' : home;
+    card.src = src ? src + '?v=tg24' : home;
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -248,7 +248,7 @@
       b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg23" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg24" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
@@ -280,13 +280,13 @@
   function startWorld(id) {
     S.wid = id; S.world = window.TG_WORLDS[id]; ART.use(id); setOrn(S.world);
     // a caddie the Closet doesn't have yet (Lenteja) brings her own standing picture for the ta-da: fetched now, ready by the win
-    if (S.world.caddieArt && !CAD_ART[id]) fetch(S.world.caddieArt + '?v=tg23').then((r) => (r.ok ? r.text() : '')).then((t) => { if (/^\s*<svg/.test(t)) CAD_ART[id] = t; }).catch(() => {});
+    if (S.world.caddieArt && !CAD_ART[id]) fetch(S.world.caddieArt + '?v=tg24').then((r) => (r.ok ? r.text() : '')).then((t) => { if (/^\s*<svg/.test(t)) CAD_ART[id] = t; }).catch(() => {});
     SAVE.last = id; SAVE.recent = [id, ...(Array.isArray(SAVE.recent) ? SAVE.recent : []).filter((x) => x !== id && typeof x === 'string')].slice(0, 18); persist();
     document.body.className = 'w-' + id;
     // worlds 11 onward carry their own wall: { color, deep, img }
     const wl = S.world.wall, bs = document.body.style;
     bs.removeProperty('--wall'); bs.removeProperty('--wall-deep'); bs.backgroundImage = '';
-    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg23")`; }
+    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg24")`; }
     $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
     $('caddieFace').hidden = soloCapy();
     bakedFaces();
