@@ -520,7 +520,8 @@ class PlayScene extends Phaser.Scene {
           cell + 0.8, cell + 0.8, hex(p.palette[ch])).setScale(calm ? 1 : 0);
         pic.add(tile);
         if (calm) continue;
-        const delay = 250 + (r + c) * (C > 10 ? 32 : 45);
+        // the wave crosses every size in the same time (as on 5x5): bigger pictures flip a little quicker
+        const delay = 250 + (r + c) * (360 / Math.max(1, R + C - 2));
         maxDelay = Math.max(maxDelay, delay);
         const n = i++;
         this.tweens.add({
