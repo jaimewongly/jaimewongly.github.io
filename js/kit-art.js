@@ -12,22 +12,22 @@ window.KIT_ART = (() => {
     choc: { ...base, id: 'choc', floor: '#fbeed6', floor2: '#fff6e6', plank: '#f3e0bc', rail: '#dba330', railHi: '#f2c25a', railLo: '#b9832a', bolt: '#ffe29a', flag: '#e0607e', block: '#7a4a32', blockTop: '#96603f',
       slope: '#f0d6b8', chevron: '#d9a87c', slow: '#c98a3f', brass: '#efc15a', brassIn: '#fff1c9', paper: '#fdf6ea', truffle: '#6b3f2a', truffle2: '#8a5638',
       confetti: ['#efc15a', '#8a5638', '#ffb0c0', '#fff4dc', '#e8694f'], floorStyle: 'paper' },
-    castle: { ...base, id: 'castle', floor: '#ddd6c8', floor2: '#e9e3d6', plank: '#c8bfae', rail: '#8f8a83', railHi: '#b2ada4', block: '#7d776f', blockTop: '#9a948b',
+    castle: { ...base, id: 'castle', sprRail: true, moat: true, flag: '#3fa66e', floor: '#e6e7ea', floor2: '#f1f2f4', plank: '#cdd0d8', rail: '#aeb5c2', railHi: '#c6ccd8', block: '#8f97a6', blockTop: '#aeb5c2',
       slope: '#d3cbbb', chevron: '#ada391', slow: '#b9c9a0', brass: '#e7bd55', brassIn: '#fff1c9', carpet: '#c4574a', glass: ['#8fc8ee', '#f6d36b', '#9bd583', '#e8694f', '#b9a3e3'],
       flag: '#5b7fc4', confetti: ['#5b7fc4', '#e7bd55', '#c4574a', '#9bd583', '#fffaf3'], floorStyle: 'stone' },
     tree: { ...base, id: 'tree', bridge: 'leaf-bridge', floor: '#dcae78', floor2: '#e6bd8b', plank: '#c69462', rail: '#9a6846', railHi: '#b98560', railLo: '#7f5236', flag: '#f7c948', gap: true, block: '#7a4e32', blockTop: '#96603f',
       slope: '#9bd583', chevron: '#6fae55', slow: '#b9d98a', brass: '#e2b24f', brassIn: '#fff1c9',
       confetti: ['#9bd583', '#7cc46a', '#e2b24f', '#e8694f', '#fffaf3'], floorStyle: 'bark' },
-    space: { ...base, id: 'space', floor: '#3e4c86', floor2: '#4a5a98', plank: '#5566a6', rail: '#6c5ca6', railHi: '#8b7cc4', block: '#2f3a6a', blockTop: '#45528a',
+    space: { ...base, id: 'space', sprRail: true, flag: '#f2a03d', floor: '#ece5d6', floor2: '#f4efe4', plank: '#dbd1bd', rail: '#6f8fc4', railHi: '#8fb0e0', block: '#5b77a8', blockTop: '#6f8fc4',
       slope: '#4a5a98', chevron: '#7f8fd0', slow: '#5d6aa0', brass: '#f6d36b', brassIn: '#fff6d6', cup: '#1f2747', mark: '#fff4dc',
       flag: '#f6d36b', confetti: ['#f6d36b', '#8fc8ee', '#fffaf3', '#ffb0c0', '#9bd583'], floorStyle: 'space' },
-    tea: { ...base, id: 'tea', floor: '#fffaf3', floor2: '#f6efe2', plank: '#efe4d2', rail: '#9cc7e4', railHi: '#c3def0', block: '#fffefb', blockTop: '#f1ece3',
+    tea: { ...base, id: 'tea', sprRail: true, flag: '#3fb4b8', floor: '#fff8ea', floor2: '#fffdf6', plank: '#c5e6e4', rail: '#8fd0d6', railHi: '#c5e6e4', block: '#fffefb', blockTop: '#f1ece3',
       slope: '#f3eadb', chevron: '#d8c7ab', slow: '#f2dfa9', brass: '#efc15a', brassIn: '#fff1c9', saucer: '#e8f2f9', susan: '#c99560',
       confetti: ['#9cc7e4', '#efc15a', '#ffb0c0', '#9bd583', '#fffaf3'], floorStyle: 'cloth' },
     harbour: { ...base, id: 'harbour', gap: true, bridge: 'dock-bridge', flag: '#f2903d', floor: '#d9b98c', floor2: '#e6c99f', plank: '#c4a175', rail: '#8b6a4a', railHi: '#a88563', bolt: '#e6c99f', block: '#7a5a3e', blockTop: '#957255',
       slope: '#a9d6f1', chevron: '#e3f2fb', slow: '#c8b48e', brass: '#efc15a', brassIn: '#fff1c9', water: '#8fc8ee', water2: '#b5dcf3', boat: '#e8694f',
       confetti: ['#8fc8ee', '#e8694f', '#fffaf3', '#efc15a', '#9bd583'], floorStyle: 'dock' },
-    fair: { ...base, id: 'fair', floor: '#f3e2c0', floor2: '#f9edd5', plank: '#e4cda3', rail: '#c95b4c', railHi: '#e6826f', block: '#8b5a3a', blockTop: '#a26f4a',
+    fair: { ...base, id: 'fair', sprRail: true, flag: '#35b0a6', floor: '#fff3d9', floor2: '#fffaf0', plank: '#f6e3bd', rail: '#e8554a', railHi: '#f58b7d', block: '#e8554a', blockTop: '#f58b7d',
       slope: '#efd7ad', chevron: '#d6b07a', slow: '#e9cf9a', brass: '#efc15a', brassIn: '#fff1c9', ring: '#e8b04a',
       confetti: ['#e8694f', '#efc15a', '#8fc8ee', '#9bd583', '#fffaf3'], floorStyle: 'boards' },
   };
@@ -40,7 +40,7 @@ window.KIT_ART = (() => {
     const im = new Image();
     im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
     im.onerror = () => res();
-    im.src = 'img/' + src + '?v=tg7';
+    im.src = 'img/' + src + '?v=tg8';
   })))).then(() => { if (onReady) onReady(); });
   const has = (T, k) => !!(SP[T.id] && SP[T.id][k]);
   function sp(ctx, T, k, x, y, s = 1, rot = 0, sy) {
@@ -67,7 +67,7 @@ window.KIT_ART = (() => {
     const tile = SP[T.id] && SP[T.id].floor;
     if (tile) {
       for (let y = 0; y < 600; y += 96) for (let x = 0; x < 360; x += 120) ctx.drawImage(tile.im, x, y, 120, 96);
-      return slowAndSlopes(ctx, h, T, px);
+      slowAndSlopes(ctx, h, T, px, true); return;
     }
     const r = rng(7 + (h.tee[0] | 0) * 31 + (h.cup[1] | 0));
     ctx.lineWidth = px(1.6); ctx.strokeStyle = T.plank;
@@ -152,6 +152,24 @@ window.KIT_ART = (() => {
     }
     bolts(ctx, h, T, px);
   }
+  // the artist's rail pieces laid along each railed side, just outside the course edge, with a round cap at each corner
+  function sprRails(ctx, h, T, px) {
+    const n = h.course.length, E = h.edges.slice(0, n), st = SP[T.id]['rail-straight'], cap = SP[T.id]['rail-end'];
+    const outN = (e) => { const a = Math.atan2(e[3] - e[1], e[2] - e[0]); let nx = Math.sin(a), ny = -Math.cos(a); if (P().inPoly(h.course, (e[0] + e[2]) / 2 + nx * 4, (e[1] + e[3]) / 2 + ny * 4)) { nx = -nx; ny = -ny; } return [nx, ny]; };
+    E.forEach((e) => {
+      if (e.open) return;
+      const L = Math.hypot(e[2] - e[0], e[3] - e[1]), [nx, ny] = outN(e);
+      ctx.save(); ctx.translate(e[0] + nx * 9, e[1] + ny * 9); ctx.rotate(Math.atan2(e[3] - e[1], e[2] - e[0]));
+      for (let x = 0; x < L - 0.5; x += 96) { const w = Math.min(96, L - x); ctx.drawImage(st.im, 0, 0, w * (st.w / 96), st.h, x, -9, w, 18); }
+      ctx.restore();
+    });
+    if (cap) E.forEach((e, i) => {
+      const prev = E[(i + n - 1) % n]; if (e.open && prev.open) return;
+      const [ax, ay] = outN(e), [bx, by] = outN(prev); let mx = ax + bx, my = ay + by; const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
+      ctx.drawImage(cap.im, e[0] + mx * 9 - 11, e[1] + my * 9 - 11, 22, 22);
+    });
+    poly(ctx, h.course); ctx.strokeStyle = OUT; ctx.lineWidth = px(2); ctx.stroke();
+  }
   // little cream bolts along the outer half of each railed side (the train station's look; gold dots on the box)
   function bolts(ctx, h, T, px) {
     if (!T.bolt) return;
@@ -186,11 +204,21 @@ window.KIT_ART = (() => {
   function drawStatic(ctx, h, px, T) {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const d = h.decor || {};
-    rails(ctx, h, T, px);
-    floor(ctx, h, T, px);
+    for (const pr of d.back || []) sp(ctx, T, pr.k, pr.x, pr.y, pr.s || 1, pr.rot || 0);   // behind the course (battlements, windows)
+    if (T.sprRail && has(T, 'rail-straight')) { floor(ctx, h, T, px); sprRails(ctx, h, T, px); }
+    else { rails(ctx, h, T, px); floor(ctx, h, T, px); }
     for (const dr of h.drops) {   // water, a track bed, or a gap inside the course
       if (T.gap) {   // the treetop: cut the branch away so the leaves below show through
         ctx.save(); ctx.globalCompositeOperation = 'destination-out'; poly(ctx, dr); ctx.fill(); ctx.restore();
+        continue;
+      }
+      if (T.moat) {   // the castle moat: the artist's water, tiled along it
+        const b = bbox(dr), P0 = SP[T.id] && SP[T.id].moat;
+        poly(ctx, dr); ctx.fillStyle = '#8fc8ee'; ctx.fill();
+        if (P0) { ctx.save(); poly(ctx, dr); ctx.clip(); const hz = b.x1 - b.x0 >= b.y1 - b.y0, L = hz ? b.x1 - b.x0 : b.y1 - b.y0, th = hz ? b.y1 - b.y0 : b.x1 - b.x0;
+          ctx.translate(hz ? b.x0 : b.x1, hz ? (b.y0 + b.y1) / 2 : b.y0); if (!hz) ctx.rotate(Math.PI / 2);
+          for (let x = 0; x < L; x += 48) ctx.drawImage(P0.im, x, -th / 2, 48, th); ctx.restore(); }
+        poly(ctx, dr); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
         continue;
       }
       if (T.bed) {
@@ -235,6 +263,9 @@ window.KIT_ART = (() => {
       }
     }
     for (const tl of h.tiles) {    // stained-glass tiles
+      if (tl.cell) continue;   // a cell of a glass floor: drawn with the floor
+      const gk = glassKey(tl);
+      if (gk && sp(ctx, T, gk, tl.x + tl.w / 2, tl.y + tl.h / 2, tl.s || 1)) continue;
       ctx.beginPath(); ctx.roundRect(tl.x, tl.y, tl.w, tl.h, 5); ctx.fillStyle = (T.glass || ['#8fc8ee'])[(tl.note || 0) % 5]; ctx.globalAlpha = 0.8; ctx.fill(); ctx.globalAlpha = 1;
       ctx.lineWidth = px(2.2); ctx.strokeStyle = OUT; ctx.stroke();
       ctx.beginPath(); ctx.moveTo(tl.x + 3, tl.y + 3); ctx.lineTo(tl.x + tl.w - 3, tl.y + tl.h - 3); ctx.moveTo(tl.x + tl.w - 3, tl.y + 3); ctx.lineTo(tl.x + 3, tl.y + tl.h - 3); ctx.lineWidth = px(1.4); ctx.stroke();
@@ -247,11 +278,18 @@ window.KIT_ART = (() => {
       } else { arch(ctx, tn.ax, tn.ay, tn.r, T, px, false); arch(ctx, tn.bx, tn.by, tn.r, T, px, true); }
     }
     for (const br of h.bridges || []) {   // a leaf laid across a gap
+      if (br.period) continue;   // drawbridges move: drawn live
       if (!sp(ctx, T, T.bridge || 'leaf-bridge', br.x + br.w / 2, br.y + br.h / 2, Math.max(br.w, br.h) / 112, br.h > br.w ? Math.PI / 2 : 0, Math.min(br.w, br.h) / 52)) {
         ctx.beginPath(); ctx.roundRect(br.x, br.y, br.w, br.h, 12); ctx.fillStyle = '#7cc46a'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
       }
     }
     for (const pr of d.props || []) sp(ctx, T, pr.k, pr.x, pr.y, pr.s || 1, pr.rot || 0);
+    for (const gl of d.glass || []) {   // a diamond-lattice glass floor, clipped to its shape, with a 2-unit outline
+      const P0 = SP[T.id] && SP[T.id].lattice; if (!P0) continue;
+      ctx.save(); poly(ctx, gl); ctx.clip(); const b = bbox(gl);
+      for (let y = b.y0; y < b.y1; y += 120) for (let x = b.x0; x < b.x1; x += 80) ctx.drawImage(P0.im, x, y, 80, 120);
+      ctx.restore(); poly(ctx, gl); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+    }
     poly(ctx, h.course); ctx.strokeStyle = OUT; ctx.lineWidth = px(2); ctx.stroke();
     for (const b of h.blocks) block(ctx, b, T, px);
     if (d.lid) { const l = d.lid; if (!sp(ctx, T, 'lid', l[0] + l[2] / 2, l[1] + l[3] / 2, l[2] / 212, l[4] || 0, l[3] / 152)) lid(ctx, l, T, px); }
@@ -266,6 +304,8 @@ window.KIT_ART = (() => {
     }
     if (!A().spr(ctx, 'cup', h.cup[0], h.cup[1], C / 15)) { circ(ctx, h.cup[0], h.cup[1], C); ctx.fillStyle = T.cup; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }
   }
+  const GLASS = ['ruby', 'amber', 'emerald', 'sapphire', 'cream'];
+  const glassKey = (tl) => tl.panel ? 'lattice-panel' : tl.pane ? 'pane-' + GLASS[(tl.note || 0) % 5] : tl.glass ? 'glass-' + GLASS[(tl.note || 0) % 4] : null;
   function track(ctx, tr, T, px, h) {
     if (has(T, 'track')) {
       const P0 = SP[T.id].track; ctx.save(); if (h) { poly(ctx, h.course); ctx.clip(); }
@@ -335,6 +375,20 @@ window.KIT_ART = (() => {
       }
       ctx.restore();
     }
+    for (const tl of h.tiles) if (tl.glow && T.id === 'castle') {   // the lit frame while it rings (a flat colour change)
+      const gk = glassKey(tl);
+      if (tl.cell && has(T, 'lattice-lit')) { ctx.save(); ctx.globalAlpha = Math.min(1, tl.glow * 1.4); ctx.beginPath(); ctx.rect(tl.x, tl.y, tl.w, tl.h); ctx.clip(); const L = SP[T.id]['lattice-lit']; for (let y = tl.oy; y < tl.y + tl.h; y += 120) for (let x = tl.ox; x < tl.x + tl.w; x += 80) ctx.drawImage(L.im, x, y, 80, 120); ctx.restore(); }
+      else if (gk && has(T, gk + '-lit')) { ctx.save(); ctx.globalAlpha = Math.min(1, tl.glow * 1.4); sp(ctx, T, gk + '-lit', tl.x + tl.w / 2, tl.y + tl.h / 2, tl.s || 1); ctx.restore(); }
+      tl.glow = Math.max(0, tl.glow - 0.025);
+    }
+    for (const br of h.bridges || []) if (br.period) {   // drawbridges: down, half way, up
+      const p = ((((t / br.period + (br.phase || 0)) % 1) + 1) % 1), dn = br.down || 0.5;
+      const k = p < dn ? 'drawbridge-down' : (p < dn + 0.06 || p > 0.96) ? 'drawbridge-half' : 'drawbridge-up';
+      const fromN = br.hinge !== 's', hx = br.x + br.w / 2, hy = fromN ? br.y : br.y + br.h;
+      const P0 = SP[T.id] && SP[T.id][k];
+      if (P0) sp(ctx, T, k, hx, hy, br.w / 64, fromN ? Math.PI : 0, (br.h + 4) / 96);
+      else if (p < dn) { ctx.beginPath(); ctx.roundRect(br.x, br.y, br.w, br.h, 4); ctx.fillStyle = '#b98560'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }
+    }
     for (const tl of h.tiles) if (tl.glow) { ctx.beginPath(); ctx.roundRect(tl.x, tl.y, tl.w, tl.h, 5); ctx.fillStyle = 'rgba(255,250,220,' + (0.55 * tl.glow) + ')'; ctx.fill(); tl.glow = Math.max(0, tl.glow - 0.025); }
     for (const m of h.movers) if (m.type === 'platform') platform(ctx, m, P().platAt(m, t), T, px);
     const near = Math.hypot(S.ball.x - h.cup[0], S.ball.y - h.cup[1]) < 70 && S.phase === 'roll';
@@ -367,12 +421,12 @@ window.KIT_ART = (() => {
     if (h.decor && h.decor.beam) beam(ctx, h.decor.beam, t, reduced);
   }
 
-  const BSPR = { suitcase: 'suitcase', barrel: 'barrel', acorn: 'acorn', acornBig: 'acorn-big', lifering: 'lifering', bollard: 'bollard', crate: 'crate' };
+  const BSPR = { suitcase: 'suitcase', barrel: 'barrel', acorn: 'acorn', acornBig: 'acorn-big', lifering: 'lifering', bollard: 'bollard', crate: 'crate', turret: 'turret', helmet: 'helmet' };
   function bumper(ctx, c, t, T, px, reduced) {
     const hit = c.hit || 0, r = c.r;
-    const key = c.kind === 'truffle' ? 'truffle-' + (c.flavor || 'dark') : c.kind === 'buoy' && T.id === 'harbour' ? 'buoy-' + (c.color || 'red') : BSPR[c.kind];
+    const key = c.kind === 'truffle' ? 'truffle-' + (c.flavor || 'dark') : c.kind === 'buoy' && T.id === 'harbour' ? 'buoy-' + (c.color || 'red') : c.kind === 'shield' && T.id === 'castle' ? 'shield-' + (c.color || 'blue') : BSPR[c.kind];
     if (key && has(T, key)) {   // the artist's piece, with its squash frame on a hit
-      const base = SP[T.id][key], sz = c.kind === 'suitcase' ? (r * 2.6) / base.w : c.kind === 'lifering' ? r / 18 : c.kind === 'bollard' ? r / 12 : c.kind === 'crate' ? r / 15 : c.kind === 'acorn' ? r / 13 : c.kind === 'acornBig' ? r / 17 : (r * 2) / 28;
+      const base = SP[T.id][key], sz = c.kind === 'suitcase' ? (r * 2.6) / base.w : c.kind === 'lifering' ? r / 18 : c.kind === 'bollard' ? r / 12 : c.kind === 'crate' ? r / 15 : c.kind === 'turret' ? r / 20 : c.kind === 'helmet' ? r / 13 : c.kind === 'shield' ? r / 15 : c.kind === 'acorn' ? r / 13 : c.kind === 'acornBig' ? r / 17 : (r * 2) / 28;
       sp(ctx, T, hit > 0.25 && has(T, key + '-squash') ? key + '-squash' : key, c.x, c.y, sz, c.rot || 0);
       return;
     }
@@ -453,6 +507,10 @@ window.KIT_ART = (() => {
         ctx.scale(dir, 1); sp(ctx, T, bunch ? 'caterpillar-bunch' : 'caterpillar', 0, 0, (L + 2 * r) / 66);
       }
       else if (m.kind === 'caterpillar') caterpillar(ctx, L, r, px, t, reduced, Math.sign(p.vx * Math.cos(p.a) + p.vy * Math.sin(p.a)) || 1);
+      else if (m.kind === 'banner' && has(T, 'banner-red')) {
+        ctx.rotate(-p.a); const k = 'banner-' + (m.color || 'red') + ((m.hitT != null && t - m.hitT < 0.6) || (!reduced && Math.floor(t * 0.8 + (m.phase || 0) * 7) % 2) ? '-sway' : '');
+        sp(ctx, T, k, 0, -(L / 2 + r) + 4, (L + 2 * r) / 62);
+      }
       else if (m.kind === 'banner') { ctx.beginPath(); ctx.roundRect(-L / 2 - r, -r, L + 2 * r, 2 * r, r); ctx.fillStyle = '#5b7fc4'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); ctx.fillStyle = T.brass; for (let x = -L / 2; x <= L / 2 + 0.1; x += Math.max(10, L / 4)) { circ(ctx, x, 0, 2.6); ctx.fill(); } }
       else if (m.kind === 'cloud') [[-L / 2, 0, r], [0, -r * 0.15, r * 1.2], [L / 2, 0, r]].forEach(([x, y, rr]) => { circ(ctx, x, y, rr); ctx.fillStyle = '#e9eefc'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); });
       else { ctx.beginPath(); ctx.roundRect(-L / 2 - r, -r, L + 2 * r, 2 * r, r); ctx.fillStyle = m.color || T.railHi; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }

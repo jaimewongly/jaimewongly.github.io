@@ -65,6 +65,8 @@ window.TG_PHYS = (() => {
   // platform: { type:'platform', x, y, r, spin }  a turning disc that carries the ball, resting or not
   //           { type:'platform', w, h, ax, ay, bx, by, period, hold, phase }  a raft that glides and carries (boats)
   // hand with back: a two-sided bar turning about its middle (turnstiles)
+  // a drawbridge is down (and passable) for the first `down` share of its period
+  const bridgeDown = (s, t) => ((((t / s.period + (s.phase || 0)) % 1) + 1) % 1) < (s.down || 0.5);
   function glide(m, t) {   // 0..1 along A to B with eased travel and a wait at each end
     const p = (((t / m.period + (m.phase || 0)) % 1) + 1) % 1, hold = m.hold || 0, run = 0.5 - hold;
     let k, dk = 0;
@@ -118,7 +120,7 @@ window.TG_PHYS = (() => {
     for (const s of h.slow) if (s.r ? Math.hypot(b.x - s.x, b.y - s.y) < s.r : inRect(s, b.x, b.y)) { fric = s.fric || PH.SLOW_FRIC; drag = s.drag || PH.SLOW_DRAG; }
     // bridges (a leaf over a gap): safe to cross, and a little slow
     let bridged = false;
-    for (const s of h.bridges) if (inRect(s, b.x, b.y)) { bridged = true; fric = Math.max(fric, PH.FRIC * 1.6); }
+    for (const s of h.bridges) if (inRect(s, b.x, b.y) && (!s.period || bridgeDown(s, t))) { bridged = true; if (!s.period) fric = Math.max(fric, PH.FRIC * 1.6); }
     // wells pull toward their middle (planets, saucers, craters); a negative pull is a little hill
     for (const w of h.wells) {
       const dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy);
@@ -274,5 +276,5 @@ window.TG_PHYS = (() => {
     return { sink: false, t: maxT, walls, bumps, b };
   }
 
-  return { PH, step, prep, simulate, launch, handAt, pendAt, doorAt, doorShut, shuttleAt, orbitAt, platAt, glide, feelOf, inPoly, segClosest, clamp };
+  return { PH, bridgeDown, step, prep, simulate, launch, handAt, pendAt, doorAt, doorShut, shuttleAt, orbitAt, platAt, glide, feelOf, inPoly, segClosest, clamp };
 })();

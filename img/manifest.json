@@ -3981,6 +3981,278 @@
    "note": "show for a moment while it rings (a flat colour change, no glow)"
   },
   {
+   "id": "castle-window",
+   "group": "castle",
+   "name": "Stained-glass window, leaded diamond panes (decor)",
+   "svg": "castle/castle-window.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    156
+   ],
+   "anchor": [
+    48,
+    153
+   ],
+   "note": "a tall arched window for the castle wall beside or behind the course; ruby, amber, emerald, sapphire and cream panes with lead lines"
+  },
+  {
+   "id": "castle-window-lit",
+   "group": "castle",
+   "name": "Stained-glass window, lit",
+   "svg": "castle/castle-window-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    156
+   ],
+   "anchor": [
+    48,
+    153
+   ],
+   "note": "a flat colour change (no glow): show it for the bells on a sink"
+  },
+  {
+   "id": "castle-lattice",
+   "group": "castle",
+   "name": "Diamond-lattice glass floor (tile)",
+   "svg": "castle/castle-lattice.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    120
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways without a seam (panes 20 x 30); clip it to any shape for a glass floor the ball rolls over, and give that shape a 2-unit outline"
+  },
+  {
+   "id": "castle-lattice-lit",
+   "group": "castle",
+   "name": "Diamond-lattice glass floor (tile), lit",
+   "svg": "castle/castle-lattice-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    80,
+    120
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "the same tile in its lit colours"
+  },
+  {
+   "id": "castle-lattice-panel",
+   "group": "castle",
+   "name": "Diamond-lattice floor inlay",
+   "svg": "castle/castle-lattice-panel.svg",
+   "viewBox": [
+    0,
+    0,
+    172,
+    72
+   ],
+   "anchor": [
+    86.0,
+    36.0
+   ],
+   "note": "lies flat in the floor in a gold frame; the ball rolls over it and it rings"
+  },
+  {
+   "id": "castle-lattice-panel-lit",
+   "group": "castle",
+   "name": "Diamond-lattice floor inlay, lit",
+   "svg": "castle/castle-lattice-panel-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    172,
+    72
+   ],
+   "anchor": [
+    86.0,
+    36.0
+   ],
+   "note": "show for a moment while the ball is on it"
+  },
+  {
+   "id": "castle-pane-ruby",
+   "group": "castle",
+   "name": "Diamond glass pane, ruby",
+   "svg": "castle/castle-pane-ruby.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "one leaded pane (38 x 54) flat in the floor; rings a note when crossed. Panes fit point to point into a lattice (step 19 across, 27 down)"
+  },
+  {
+   "id": "castle-pane-ruby-lit",
+   "group": "castle",
+   "name": "Diamond glass pane, ruby, lit",
+   "svg": "castle/castle-pane-ruby-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "flat colour change while it rings"
+  },
+  {
+   "id": "castle-pane-amber",
+   "group": "castle",
+   "name": "Diamond glass pane, amber",
+   "svg": "castle/castle-pane-amber.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "one leaded pane (38 x 54) flat in the floor; rings a note when crossed. Panes fit point to point into a lattice (step 19 across, 27 down)"
+  },
+  {
+   "id": "castle-pane-amber-lit",
+   "group": "castle",
+   "name": "Diamond glass pane, amber, lit",
+   "svg": "castle/castle-pane-amber-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "flat colour change while it rings"
+  },
+  {
+   "id": "castle-pane-emerald",
+   "group": "castle",
+   "name": "Diamond glass pane, emerald",
+   "svg": "castle/castle-pane-emerald.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "one leaded pane (38 x 54) flat in the floor; rings a note when crossed. Panes fit point to point into a lattice (step 19 across, 27 down)"
+  },
+  {
+   "id": "castle-pane-emerald-lit",
+   "group": "castle",
+   "name": "Diamond glass pane, emerald, lit",
+   "svg": "castle/castle-pane-emerald-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "flat colour change while it rings"
+  },
+  {
+   "id": "castle-pane-sapphire",
+   "group": "castle",
+   "name": "Diamond glass pane, sapphire",
+   "svg": "castle/castle-pane-sapphire.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "one leaded pane (38 x 54) flat in the floor; rings a note when crossed. Panes fit point to point into a lattice (step 19 across, 27 down)"
+  },
+  {
+   "id": "castle-pane-sapphire-lit",
+   "group": "castle",
+   "name": "Diamond glass pane, sapphire, lit",
+   "svg": "castle/castle-pane-sapphire-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "flat colour change while it rings"
+  },
+  {
+   "id": "castle-pane-cream",
+   "group": "castle",
+   "name": "Diamond glass pane, cream",
+   "svg": "castle/castle-pane-cream.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "one leaded pane (38 x 54) flat in the floor; rings a note when crossed. Panes fit point to point into a lattice (step 19 across, 27 down)"
+  },
+  {
+   "id": "castle-pane-cream-lit",
+   "group": "castle",
+   "name": "Diamond glass pane, cream, lit",
+   "svg": "castle/castle-pane-cream-lit.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    60
+   ],
+   "anchor": [
+    22.0,
+    30.0
+   ],
+   "note": "flat colour change while it rings"
+  },
+  {
    "id": "castle-shield-blue",
    "group": "castle",
    "name": "Shield bumper, blue with a star",

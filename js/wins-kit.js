@@ -8,7 +8,7 @@ window.WINS_KIT = (() => {
   const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 0.4 + (0.75 * Math.sin(p * Math.PI * 0.6)) / Math.sin(Math.PI * 0.6));
   const K = () => window.KIT_ART, SND = () => window.SND;
   const signs = {};
-  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg7`; } return signs[name]; };
+  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg8`; } return signs[name]; };
 
   // The shared stage: sizing, the schedule of cues, confetti, tap to skip, the card at the end.
   function stage(o, spec) {
@@ -313,5 +313,46 @@ window.WINS_KIT = (() => {
     return stage(o, spec);
   }
 
-  return { stage, train, choc, tree, harbour };
+  // ---------------- the castle: banners and bells ----------------
+  // Nine banners unfurl along the battlements one by one, each showing its score; then the three bells swing and peal
+  // and the great stained-glass window lights up (a flat colour change, no glow), as Lion and Capy cheer.
+  function castle(o) {
+    const B0 = 0.9, GAP = 0.4, BELL = B0 + 9 * GAP + 0.2, LIT = BELL + 0.5, FAN = LIT + 0.4, END = FAN + 3.2;
+    const spec = {
+      END, FAN,
+      cues: [
+        ...Array.from({ length: 9 }, (_, i) => ['k' + i, B0 + i * GAP, () => { SND().hit('paper', 300); SND().note(i); SND().buzz(i === 8 ? 'medium' : 'light'); }]),
+        ...[0, 1, 2].map((i) => ['bell' + i, BELL + i * 0.25, () => { SND().bong(0, i === 2); }]),
+      ],
+      draw(ctx, W, H, t, st) {
+        const s = Math.min(W / 360, 1.5);
+        st.sign(W / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, W * 0.28));
+        // the great window, lighting up
+        const wy = H * 0.86, lit = t > LIT;
+        K() && K().sp(ctx, 'castle', 'window', W / 2, wy, 1.7 * s);
+        if (lit) { ctx.save(); ctx.globalAlpha = Math.min(1, (t - LIT) / 0.5); K() && K().sp(ctx, 'castle', 'window-lit', W / 2, wy, 1.7 * s); ctx.restore(); }
+        // three bells swinging above it
+        [-1, 0, 1].forEach((k, i) => {
+          const sw = t > BELL + i * 0.25 ? Math.sin((t - BELL - i * 0.25) * 6) * 0.45 * Math.exp(-(t - BELL - i * 0.25) * 0.4) : 0;
+          K() && K().sp(ctx, 'castle', 'bell', W / 2 + k * 70 * s, H * 0.43 - (k ? 0 : 14) * s, 1.3 * s, sw);
+        });
+        // the battlement and the banners hanging from it
+        const by = H * 0.2;
+        K() && K().sp(ctx, 'castle', 'battlement', W / 2, by + 40 * s, Math.max(W / 360, 1), 0);
+        ctx.beginPath(); ctx.moveTo(10, by + 44 * s); ctx.lineTo(W - 10, by + 44 * s); ctx.lineWidth = 5; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#f5c84c'; ctx.stroke();
+        const gap = (W - 30) / 9;
+        for (let i = 0; i < 9; i++) {
+          const p = (t - (B0 + i * GAP)) / 0.45; if (p <= 0) continue;
+          const x = 15 + gap * (i + 0.5), u = ease(Math.min(1, p)), sway = Math.floor(t * 0.9 + i) % 2 && !st.reduced;
+          ctx.save(); ctx.translate(x, by + 44 * s); ctx.scale(1, Math.max(0.05, u));
+          K() && K().sp(ctx, 'castle', 'banner-' + (i % 2 ? 'blue' : 'red') + (sway ? '-sway' : ''), 0, 0, Math.min(gap / 34, 1.3 * s));
+          ctx.restore();
+          if (p >= 1) st.token(x, by + 44 * s + 52 * Math.min(gap / 34, 1.3 * s), i, Math.min(gap * 0.4, 15 * s));
+        }
+      },
+    };
+    return stage(o, spec);
+  }
+
+  return { stage, train, choc, tree, harbour, castle };
 })();
