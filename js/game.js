@@ -717,9 +717,10 @@
   const modalOpen = () => modals.some((m) => !m.hidden);
   let lastFocus = null;
   function openModal(m) { lastFocus = document.activeElement; m.hidden = false; const f = m.querySelector("button, input"); if (f) f.focus({ preventScroll: true }); clearHint(); }
-  function closeModal(m) { m.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); resetIdle(); }
+  function closeModal(m) { if (m.id === "help") { S.seenHelp = true; save(); } m.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); resetIdle(); }
   for (const m of modals) {
-    m.addEventListener("click", (e) => { if (e.target === m && m.id !== "result") closeModal(m); if (e.target.closest("[data-close]")) closeModal(m); });
+    // How to play closes on a tap anywhere, the card included; the others on a tap outside the card or their button
+    m.addEventListener("click", (e) => { if (m.id === "help" || (e.target === m && m.id !== "result") || e.target.closest("[data-close]")) closeModal(m); });
   }
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
@@ -765,8 +766,8 @@
     ["cross", "<b>Make an L or T</b> to make a <b>cross gem</b>. It clears its whole row and column."],
     ["rainbow", "<b>Line up 5</b> to make a <b>rainbow gem</b>. Swap it with any gem to clear every gem of that colour."],
   ].map(([sp, t]) => `<li>${spPic(sp)}<span>${t}</span></li>`).join("");
-  $("help-btn").onclick = () => { SND.tap(); openModal($("help")); };
-  $("help").addEventListener("click", (e) => { if (e.target.closest("[data-close]")) { S.seenHelp = true; save(); } });
+  const openHelp = () => { openModal($("help")); $("help").querySelector(".card").scrollTop = 0; };
+  $("help-btn").onclick = () => { SND.tap(); openHelp(); };
 
   // settings
   const optSound = $("opt-sound"), optHints = $("opt-hints"), optSp = $("opt-sparkles");
@@ -838,7 +839,7 @@
   window.addEventListener("orientationchange", () => setTimeout(fit, 250));
   openMode(S.mode);
   fit();
-  if (!S.seenHelp) openModal($("help"));
+  if (!S.seenHelp) openHelp();
   // for checks: window.__ss
   window.__ss = { mock(look, fx) { if (look) SP_LOOK.rainbow = look; if (fx) RB_FX = fx; renderAll(); }, S, get game() { return game; }, get busy() { return busy; }, openMode, showHint, fit, swap: doSwap, els, idx };
 })();

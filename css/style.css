@@ -26,6 +26,8 @@ body {
   display: flex; flex-direction: column;
   touch-action: manipulation; /* no double-tap zoom on iPad / iPhone */
   -webkit-text-size-adjust: 100%;
+  /* the house top gap: the title plate starts 26px below the notch */
+  padding-top: max(26px, calc(env(safe-area-inset-top) + 26px));
 }
 button { font-family: inherit; color: inherit; }
 /* soft background flourish: slow twinkles in the sky and a scalloped lining along the bottom */
@@ -285,6 +287,22 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
   .layout { flex: none; grid-template-rows: auto auto; }
   .side { align-self: start; }
   .stage { height: calc(100dvh - 128px); }
+}
+
+/* iPads: the side panel and hint a little bigger beside the big board */
+@media (min-width: 700px) and (min-height: 700px) {
+  .mode b { font-size: 19px; }
+  .mode small { font-size: 14px; }
+  .mode .mi { font-size: 23px; }
+  .stat .l { font-size: 14.5px; }
+  .stat .v { font-size: 26px; }
+  .stat .v.small { font-size: 20px; }
+  .pill { font-size: 18px; min-height: 50px; padding: 0 20px; }
+  .hintline { font-size: 18px; }
+  .card { width: min(480px, 100%); }
+}
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 700px) {
+  .layout { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
 }
 
 /* iPads and phones have no real hover: don't leave a tapped button "lifted" */
