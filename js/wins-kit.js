@@ -8,7 +8,7 @@ window.WINS_KIT = (() => {
   const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 0.4 + (0.75 * Math.sin(p * Math.PI * 0.6)) / Math.sin(Math.PI * 0.6));
   const K = () => window.KIT_ART, SND = () => window.SND;
   const signs = {};
-  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg17`; } return signs[name]; };
+  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg18`; } return signs[name]; };
 
   // The shared stage: sizing, the schedule of cues, confetti, tap to skip, the card at the end.
   function stage(o, spec) {
@@ -33,7 +33,15 @@ window.WINS_KIT = (() => {
       ctx.fillText(String(st.scores[i] || ''), 0, 1);
       ctx.restore();
     };
+    // the world's sign at the top: kept clear below the "Tap to skip" line, so the words never sit on the sign
+    let clear = 0, clearAt = -1;
+    const skipClear = () => {
+      if (clearAt !== H) { const sk = o.skip && o.skip.getBoundingClientRect(), hb = o.host.getBoundingClientRect();
+        if (sk && sk.height) { clear = sk.bottom - hb.top + 6; clearAt = H; } }
+      return clear;
+    };
     st.sign = (cx, y, w) => {
+      y += Math.max(0, skipClear() - H * 0.03);
       const im = signImg(Wd.sign || o.wid);
       if (im.complete && im.naturalWidth) ctx.drawImage(im, cx - w / 2, y, w, w * (88 / 72));
     };
