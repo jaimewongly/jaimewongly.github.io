@@ -11,22 +11,22 @@
 
   // ---------------- the feel: every number lives here ----------------
   // Tuned for a fingertip, which is much quicker than a mallet: short windows, moles that duck early, Daisy to leave alone,
-  // and a speed ramp over the round that stays gentle in the first half and climbs harder in the second (Jaime found the first
+  // and a speed ramp over the round: gentle for the first 15 s, then climbing to full chaos by about 37 s (Jaime: the chaos should come sooner) (Jaime found the first
   // tuning too easy: 3005 on her first go, no mole got away). p below is how far through the round we are (0 to 1).
   // A ramp written as [[p, value], ...] runs straight between its points.
   const TUNE = {
     round: 50,                 // seconds a round lasts
-    gap: [[0, 0.85], [0.5, 0.6], [1, 0.27]],   // seconds between pop-ups (each one varies by a quarter); first half as before
-    up: [[0, 0.95], [0.5, 0.75], [1, 0.5]],    // seconds a mole stays fully up; first half as before, a little shorter late
-    maxUp: [[0, 2], [0.18, 3], [0.45, 4], [0.68, 5]],   // how many can be up at once, from p onwards
+    gap: [[0, 0.85], [0.3, 0.62], [0.75, 0.28], [1, 0.26]],   // seconds between pop-ups (each one varies by a quarter); first half as before
+    up: [[0, 0.95], [0.3, 0.78], [0.75, 0.52], [1, 0.5]],    // seconds a mole stays fully up; first half as before, a little shorter late
+    maxUp: [[0, 2], [0.12, 3], [0.3, 4], [0.5, 5]],   // how many can be up at once, from p onwards
     rise: 0.12, fall: 0.15,    // seconds to come up and to duck
     hitFrom: 0.28,             // a tap counts once a critter is this far up (and all the way down again)
     quick: { from: 0.1, chance: [0.15, 0.38], k: 0.5 },   // moles that duck early: this share of their window
     gold: { from: 0.1, chance: 0.06, up: [0.66, 0.48], pts: 50 },
     pot: { from: 0.18, chance: 0.13, k: 1.5, pts: 25, more: 0.45 },   // two taps: the flowerpot hat, then the mole (more: extra time after the hat)
-    daisy: { from: 0.08, chance: [[0, 0.1], [0.5, 0.14], [1, 0.23]], up: [1.3, 0.95], thanks: 5, cost: 25,
-      two: 0.6,                // from here on two Daisies may be up at once
-      swap: { from: 0.5, chance: [0.1, 0.25], after: 0.06 } },   // late on, Daisy sometimes pops up right where a mole just ducked
+    daisy: { from: 0.08, chance: [[0, 0.1], [0.3, 0.14], [0.75, 0.22], [1, 0.23]], up: [1.3, 0.95], thanks: 5, cost: 25,
+      two: 0.4,                // from here on two Daisies may be up at once
+      swap: { from: 0.3, chance: [0.1, 0.25], after: 0.06 } },   // late on, Daisy sometimes pops up right where a mole just ducked
     hurry: 10, hurryK: 0.78,   // the last 10 seconds come faster
     combo: [6, 15],            // pops in a row for x2 and for x3
     pts: 10,
