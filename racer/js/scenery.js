@@ -509,6 +509,7 @@ window.SCENE = (() => {
     penAt(g, frames, f, x, y, s) {   // a pennant frame with its pole's foot at (x, y); s = size per baked px
       if (s * 200 < 3) return; g.drawImage(A.pick(frames[mod(f, 3)], s * 300), x - 24 * s, y - 256 * s, 200 * s, 260 * s);
     },
+    bellArt() { return bake(120, 130, (g) => { g.beginPath(); g.moveTo(60, 10); g.quadraticCurveTo(22, 18, 22, 80); g.lineTo(10, 104); g.lineTo(110, 104); g.lineTo(98, 80); g.quadraticCurveTo(98, 18, 60, 10); g.closePath(); fs(g, "#f2c14e", 6); circ(g, 60, 112, 12); fs(g, "#c98a2e", 5); ell(g, 44, 50, 7, 22, 0.2); g.fillStyle = "rgba(255,255,255,.55)"; g.fill(); }); },
     puffArt: null,
     smoke(g, x, y, s, t, ph) {   // a lazy curl of chimney smoke: three puffs rising, growing and fading
       if (!KIT.puffArt) KIT.puffArt = bake(60, 60, (c) => { circ(c, 30, 30, 24); c.fillStyle = "rgba(255,253,248,.92)"; c.fill(); c.strokeStyle = "rgba(122,78,50,.35)"; c.lineWidth = 3; c.stroke(); });
@@ -630,7 +631,6 @@ window.SCENE = (() => {
       for (const y of [940, 1180]) for (let k = 0; k < 3; k++) blossom(g, 232 + k * 28, y - 4, 9, [PINK, YEL, CORAL][k]);
     }, 1);
   }
-  function bellArt() { return bake(120, 130, (g) => { g.beginPath(); g.moveTo(60, 10); g.quadraticCurveTo(22, 18, 22, 80); g.lineTo(10, 104); g.lineTo(110, 104); g.lineTo(98, 80); g.quadraticCurveTo(98, 18, 60, 10); g.closePath(); fs(g, "#f2c14e", 6); circ(g, 60, 112, 12); fs(g, "#c98a2e", 5); ell(g, 44, 50, 7, 22, 0.2); g.fillStyle = "rgba(255,255,255,.55)"; g.fill(); }); }
   // ---------- spiral topiary: a clipped cone of hedge with a spiral groove, in a terracotta pot, a gold ball on top ----------
   function topiary(v) {
     const leaf = ["#6fbf6a", "#7cc874"][v];
@@ -687,9 +687,23 @@ window.SCENE = (() => {
   }
 
   // ---------- moving things by the road (garden): the grand mill's sails, the clock and bell, smoke, swaying flowers ----------
+  // the garden's big pieces are baked only while the garden is raced (one world at a time, so a phone keeps its
+  // memory): on first use, and let go again a few seconds after the garden stops being drawn
+  let GH = null, ghUsed = 0;
+  function heroes() {
+    ghUsed = performance.now();
+    if (GH) return GH;
+    GH = { grandmill: A.mips(grandMill()), gsails: A.mips(grandSails()), clk: A.mips(KIT.clockFace(120)),
+      clocktower: A.mips(clockTower()), bell: A.mips(KIT.bellArt()), palmhouse: A.mips(palmHouse()) };
+    for (let f = 0; f < 3; f++) GH["pen" + f] = A.mips(KIT.pennant(CORAL, f));
+    if (!new URLSearchParams(location.search).has("soft")) vividAll(GH);
+    GH.pen = [GH.pen0, GH.pen1, GH.pen2];
+    const iv = setInterval(() => { if (performance.now() - ghUsed > 4000) { GH = null; clearInterval(iv); } }, 2000);
+    return GH;
+  }
   const SWAY = { sunflowers: 0.06, tulips: 0.08, flowers0: 0.035, flowers1: 0.035, flowers2: 0.035, topi0: 0.015, topi1: 0.015 };
-  function special(g, sp, sx, sy, ww, clip, t, draw, SP) {
-    const k = sp.kind;
+  function special(g, sp, sx, sy, ww, clip, t, draw, SP0) {
+    const k = sp.kind, SP = (k === "grandmill" || k === "clocktower" || k === "palmhouse") ? heroes() : SP0;
     if (k === "grandmill") {
       const a = KIT.fade(sp); if (a <= 0) return true;
       const h = ww * GM.h / GM.w, top = sy - h, u = ww / GM.w;
@@ -734,24 +748,19 @@ window.SCENE = (() => {
       return true;
     }
     if (k === "cottage0" || k === "cottage1") {   // a curl of smoke from the chimney
-      draw(SP[k], sx, sy, ww, clip);
+      draw(SP0[k], sx, sy, ww, clip);
       const h = ww * 340 / 400, cx = sx + ww * 0.1525, cy = sy - h * (1 - 46 / 340);
       if (ww > 20 && cy < clip) KIT.smoke(g, cx, cy, ww * 0.05, t, sp.x);
       return true;
     }
     const amt = SWAY[k];
-    if (amt) { if (sp.ph == null) sp.ph = (sp.x * 7.3) % 6.28 + Math.random() * 3; KIT.sway(g, SP[k], sx, sy, ww, clip, t, sp.ph, amt, draw); return true; }
+    if (amt) { if (sp.ph == null) sp.ph = (sp.x * 7.3) % 6.28 + Math.random() * 3; KIT.sway(g, SP0[k], sx, sy, ww, clip, t, sp.ph, amt, draw); return true; }
     return false;
   }
 
   // ---------- bake everything (called once, from the game's own bake) ----------
   function bakeAll(SP, WORLD_W, T) {
-    SP.grandmill = A.mips(grandMill()); SP.gsails = A.mips(grandSails()); SP.clk = A.mips(KIT.clockFace(120));
-    SP.clocktower = A.mips(clockTower()); SP.bell = A.mips(bellArt());
-    SP.palmhouse = A.mips(palmHouse());
     SP.topi0 = A.mips(topiary(0)); SP.topi1 = A.mips(topiary(1));
-    for (let f = 0; f < 3; f++) SP["pen" + f] = A.mips(KIT.pennant(CORAL, f));
-    SP.pen = [SP.pen0, SP.pen1, SP.pen2];
     Object.assign(WORLD_W, { grandmill: 7200, palmhouse: 5600, clocktower: 2100, topi0: 520, topi1: 520 });
     const M = A.mips;
     SP.hedge = M(blossomHedge(0)); SP.hedgeB = M(blossomHedge(1));
