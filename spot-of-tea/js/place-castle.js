@@ -36,7 +36,7 @@
     } };
 
   // a hanging banner on a little rod with gold knobs: a pointed hem, a gold border, an emblem and a tassel
-  P.cbanner = { name: "banner", box: [-17, 0, 17, 66], cols: ["coral", "sky", "sage"], gone: true,
+  P.cbanner = { name: "banner", box: [-17, 0, 17, 66], cols: ["coral", "sky", "sage", "cream"], gone: true,
     details: [{ key: "m", vals: ["crown", "flower", "heart"], kind: "swap", say: embSay("banner") },
       { key: "nt", vals: [false, true], kind: "detail", say: "The banner has its gold tassel back." }],
     draw(v) {
@@ -71,7 +71,7 @@
     } };
 
   // the gold crest on top of the throne: a little crown over a scalloped plate with a gem
-  P.ccrest = { name: "crest on the throne", box: [-19, -30, 19, 0], cols: ["coral", "sky", "sage"], colSubtle: true, noun: "gem on the throne's crest",
+  P.ccrest = { name: "crest on the throne", box: [-19, -30, 19, 0], cols: ["coral", "sky", "cream"], colSubtle: true, noun: "gem on the throne's crest",
     details: [{ key: "nb", vals: [false, true], kind: "detail", say: "The throne's crest has both its gold balls again." }],
     draw(v) {
       return (v.nb ? "" : `<circle cx="-15.4" cy="-6" r="3.2" fill="${GOLD}" ${S(1.4)}/><circle cx="15.4" cy="-6" r="3.2" fill="${GOLD}" ${S(1.4)}/>`) +
@@ -80,7 +80,7 @@
     } };
 
   // a heater shield hung on a nail: a coloured field, a gold border and chevron, an emblem
-  P.cshield = { name: "shield", box: [-17, 0, 17, 41], cols: ["sky", "coral", "sage"], gone: true, turn: 8,
+  P.cshield = { name: "shield", box: [-17, 0, 17, 41], cols: ["sky", "coral", "sage", "cream"], gone: true, turn: 8,
     details: [{ key: "m", vals: ["crown", "heart", "flower"], kind: "swap", say: embSay("shield") }],
     draw(v) {
       const sh = "M-15,4 H15 V18 C15,30 7,36.6 0,40 C-7,36.6 -15,30 -15,18 Z";
@@ -105,7 +105,7 @@
     } };
 
   // two gold goblets on the little wall shelf, each with a gem
-  P.cgoblet = { name: "pair of goblets", box: [-17, -22, 17, 0], cols: ["coral", "sky", "sage"], colSubtle: true, gone: true, noun: "gems on the goblets",
+  P.cgoblet = { name: "pair of goblets", box: [-17, -22, 17, 0], cols: ["coral", "sky", "cream"], colSubtle: true, gone: true, noun: "gems on the goblets",
     details: [{ key: "one", vals: [false, true], kind: "count", say: "Both goblets are back on the shelf." }],
     draw(v) {
       const gob = (x) => `<path d="M${x - 5},0 H${x + 5} L${x + 3.6},-2.6 H${x - 3.6} Z" fill="${GOLD}" ${S(1.5)}/><path d="M${x},-2.6 V-9" ${S(3.6)}/><path d="M${x},-2.6 V-9" stroke="${GOLD}" stroke-width="1.6"/>` +
@@ -114,7 +114,7 @@
     } };
 
   // an iron key ring on a hook, three big keys and a little ribbon
-  P.ckeys = { name: "keys", box: [-14, 0, 14, 34], cols: ["coral", "sky", "sage"], colSubtle: true, turn: 10, noun: "ribbon on the keys",
+  P.ckeys = { name: "keys", box: [-14, 0, 14, 34], cols: ["coral", "sky", "cream"], colSubtle: true, turn: 10, noun: "ribbon on the keys",
     details: [{ key: "n", vals: [3, 2], kind: "count", say: "All three keys are back on the ring." }],
     draw(v) {
       const key = (rot, len) => `<g transform="translate(0 11) rotate(${rot})"><path d="M0,4 V${len}" ${S(4.6)}/><path d="M0,4 V${len}" stroke="${GOLD}" stroke-width="2"/>` +
@@ -152,7 +152,7 @@
     } };
 
   // the crown on its velvet cushion, on a stone pedestal: the hall's treasure
-  P.ccrown = { name: "crown cushion", box: [-19, -76, 19, 2], cols: ["coral", "sky", "sage"], noun: "crown's cushion",
+  P.ccrown = { name: "crown cushion", box: [-19, -76, 19, 2], cols: ["coral", "sky", "butter"], noun: "crown's cushion",
     details: [{ key: "g", vals: ["sky", "cream"], kind: "colour", say: "The crown's big jewel is its own colour again." },
       { key: "pts", vals: [5, 3], kind: "count", say: "The crown has all five points again." }],
     draw(v) {
@@ -273,7 +273,7 @@
     const gl = R.shuffle(["coral", "sky", "sage", "butter"]), em = R.shuffle(["flower", "star", "heart"]);
     add({ id: "winL", part: "cwin", x: 40, y: 124, region: "left", v: { c: gl[0], m: em[0] } });
     add({ id: "winR", part: "cwin", x: 326, y: 124, region: "right", v: { c: gl[1], m: em[1], rows: R.next() < 0.5 ? "gold" : "rose" } });
-    const bc = R.shuffle(["coral", "sky", "sage"]), be = R.shuffle(["crown", "flower", "heart"]);
+    const bc = R.shuffle(["coral", "sky", "sage", "cream"]), be = R.shuffle(["crown", "flower", "heart"]);
     add({ id: "banL", part: "cbanner", x: 88, y: 5, region: "top", group: "banners", v: { c: bc[0], m: be[0] } });
     add({ id: "banR", part: "cbanner", x: 278, y: 5, region: "top", group: "banners", v: { c: bc[1], m: be[1] } });
     add({ id: "chand", part: "cchand", x: 183, y: 5, region: "top", v: { n: 5 } });
