@@ -4,7 +4,7 @@
 // each, and a zone, so js/scenery-dessert.js knows what to draw there.
 // The lap: out of the Cupcake Village (cupcake houses, the clock tower), over the gumdrop hills past the lollipop
 // windmill, along the chocolate river (marshmallows bobbing) towards THE CHOCOLATE WATERFALL pouring off the wafer
-// cliffs, an S through the wafer-cookie canyon, over the caramel gorge on the biscuit suspension bridge, round to the
+// cliffs, an S through the Cake Canyon (the Cake Stacks cakes), over the caramel gorge on the biscuit suspension bridge, round to the
 // foot of the giant layer cake... and THE SPIRAL: round and round the cake mountain, climbing all the way, the cake's
 // layers going by on your left (chocolate, then strawberry, then vanilla), the world sinking away on your right. At the
 // top, THE GIANT CHERRY on its cream swirl and the birthday candles. Then off the meringue ramp (an airborne jump, js/
@@ -117,8 +117,14 @@
     // marshmallow fences along the village and the hills
     if (i % 6 === 0 && (z === "village" || z === "gumdrop")) for (const sd of [-1, 1]) if (!near(sd)) S(i, "mfence", sd * 2.25);
   }
-  // the wafer-cookie canyon: wafer walls both sides
-  for (let i = at.wafer; i < at.bridge; i += 2) { S(i, "wafer" + ((i / 2) % 2 | 0), -2.5); S(i + 1, "wafer" + ((i / 2 + 1) % 2 | 0), 2.5); }
+  // THE CAKE CANYON (was the wafer-cookie canyon): Cake Stacks' five win cakes, big, on their stands, taking turns either
+  // side of the S, with wafer stacks between and further back, and sky between them all (scenery-dessert.js draws them)
+  S(at.wafer - 8, "ksign", -1.8);
+  for (let k = 0, i = at.wafer + 6; i < at.bridge - 6; k++, i += 10) {
+    const sd = k % 2 ? 1 : -1, v = [0, 2, 3, 4, 1][k % 5], sc = [1.5, 1.3, 1.7, 1.4, 1.6][(k * 3) % 5];
+    S(i, "dcake", sd * (2.6 + sc * 0.55 + (k % 3) * 0.25), { v, sc, seg: i, ph: k });
+    if (k % 2 === 0) S(i + 5, "wafer" + ((k / 2) % 2), -sd * (4.2 + (k % 3) * 0.4));   // a wafer stack further back, across the road
+  }
   // THE SPIRAL: the cake's layers on your left (a panel every 2 pieces, the right tier for the height), the frosting
   // railing on your right with a candy-cane post now and then, the candles and signs at each new layer
   range(at.spiral, at.summit, (s, i) => {
@@ -131,7 +137,12 @@
   range(at.spiral, at.summit, (s, i) => { if (s.tier !== lastTier) { lastTier = s.tier; S(i - 30, "tsign" + s.tier, 1.6); } });
   S(at.spiral - 20, "csign", 1.8); S(at.spiral - 20, "csign", -1.8);
   // the top: the giant cherry on its cream swirl (on your left), birthday candles round the edge, a flag
-  S(at.summit + 62, "cherry", -3.7, { seg: at.summit + 62 });
+  S(at.summit + 62, "cherry", -3.7, { seg: at.summit + 62 });   // drawn only if the Black Forest cake couldn't be read
+  // the summit's showpieces: Cake Stacks' Black Forest cake (the big cherry on top), huge, on your left at the end of the top
+  // (you see it all the way along), the Strawberry and the Honey Cake on your right
+  S(at.summit + 98, "dcake", -4.3, { v: 1, sc: 2.3, seg: at.summit + 98, ph: 0 });
+  S(at.summit + 24, "dcake", 4.8, { v: 0, sc: 1.5, seg: at.summit + 24, ph: 1 });
+  S(at.summit + 62, "dcake", 4.7, { v: 4, sc: 1.6, seg: at.summit + 62, ph: 2 });
   for (const [k, x] of [[6, 2.1], [18, -2.2], [30, 2.3], [56, 2.2], [70, -2.3], [84, 2.2], [96, -2.1]]) S(at.summit + k, "candle", x, { ph: k * 0.37 });
   S(at.summit + 10, "topflag", 2.4);
   // the meringue ramp and the frosting slope
