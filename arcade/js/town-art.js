@@ -2487,7 +2487,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     ${L.rays ? `<g>${Array.from({ length: 10 }, (_, i) => { const a = Math.PI + (i + .5) * Math.PI / 10; return `<path d="M${(9.5 * Math.cos(a)).toFixed(1)},${(-72 + 9.5 * Math.sin(a)).toFixed(1)} L${(15 * Math.cos(a)).toFixed(1)},${(-72 + 15 * Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="M${(9.5 * Math.cos(a)).toFixed(1)},${(-72 + 9.5 * Math.sin(a)).toFixed(1)} L${(15 * Math.cos(a)).toFixed(1)},${(-72 + 15 * Math.sin(a)).toFixed(1)}" stroke="${L.rays}" stroke-width="2.2" stroke-linecap="round"/>`; }).join("")}</g>` : ""}
     <path d="M-13,-66 V-72 Q0,-86 13,-72 V-66Z" fill="${L.gable || R}" ${S}/>
     ${clockFace(0, -72.5, 7.2, L.clockRim || CREAM, CREAM)}
-    ${L.top ? L.top(0, -84.5) : trophy(0, -84.6, .92)}
+    ${L.top ? L.top(0, -84.5) : trophy(0, -80.6, .92)}
     ${checker(-40, -67, 16)}
     <ellipse cx="0" cy="-15" rx="64" ry="18" fill="${L.verge || GRASS2}" ${S}/>
     <ellipse cx="0" cy="-16" rx="61" ry="15.5" fill="#c3b6ad" stroke="none"/>
@@ -2516,14 +2516,14 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       extra: { behind: `<circle cx="-50" cy="-40" r="5.4" fill="none" stroke="${INK}" stroke-width="5.6"/><circle cx="-50" cy="-40" r="5.4" fill="none" stroke="${CREAM}" stroke-width="3.4"/><circle cx="-50" cy="-40" r="5.4" fill="none" stroke="#f0745c" stroke-width="3.4" stroke-dasharray="4.24 4.24"/><path d="M-50,-46 V-52" stroke="${INK}" stroke-width="1.2"/>`,
         roof: `<path d="M-40,-62 q3,-2.4 6,0 q3,2.4 6,0 M28,-62 q3,-2.4 6,0 q3,2.4 6,0" fill="none" stroke="${CREAM}" stroke-width="1.5" stroke-linecap="round"/>`,
         infield: `<path d="M-24,-17 q3,-2 6,0 q3,2 6,0 M12,-15.5 q3,-2 6,0 q3,2 6,0" fill="none" stroke="#5aa9e0" stroke-width="1.3" stroke-linecap="round"/>` },
-      infield: "#a8dcf0", top: (x, y) => g(x, y + 1.6, 1, `<path d="M0,-9 V0" ${S15}/><path d="M0,-9 L6,-2 H0Z" fill="${CREAM}" ${S15}/><path d="M-5,0 H5 L3,2.6 H-3Z" fill="#f0745c" ${S15}/>`) },
+      infield: "#a8dcf0", top: (x, y) => g(x, y + 3.2, 1, `<path d="M0,-9 V0" ${S15}/><path d="M0,-9 L6,-2 H0Z" fill="${CREAM}" ${S15}/><path d="M-5,0 H5 L3,2.6 H-3Z" fill="#f0745c" ${S15}/>`) },
     { id: "garden", name: "Garden mint", roof: TEAL, gable: "#5fb8ad", scallop: [CREAM, PINK], seats: ["#9fe0b8", PINK, "#9fe0b8"], banner: "#3fae9f", flags: [PINK, YEL, MINT], pen: "round", pole: "#9fe0b8", kart: PINK, helm: "#3fae9f",
       extra: { roof: `${flowers(-30, -61)}${flowers(26, -61, PINK)}`, behind: `${planter(-49, -24)}${planter(49, -24)}`,
         posts: `<path d="M-33,-4 q-3,-3 0,-6 q3,-3 0,-6 q-3,-3 0,-6 M33,-4 q3,-3 0,-6 q-3,-3 0,-6 q3,-3 0,-6" fill="none" stroke="#5fae6c" stroke-width="1.8" stroke-linecap="round"/><circle cx="-35.5" cy="-11" r="1.6" fill="${PINK}"/><circle cx="35.5" cy="-17" r="1.6" fill="${YEL}"/>`,
         infield: `${flowers(-20, -18)}${flowers(14, -16, PINK)}` },
-      top: (x, y) => g(x, y + 2, 1, `<path d="M0,0 V-6" stroke="#5fae6c" stroke-width="1.8" stroke-linecap="round"/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(3 * Math.sin(a * Math.PI / 180)).toFixed(2)}" cy="${(-8 - 3 * Math.cos(a * Math.PI / 180)).toFixed(2)}" r="2.3" fill="${PINK}" stroke="${INK}" stroke-width="1"/>`).join("")}<circle cx="0" cy="-8" r="1.8" fill="${YEL}" stroke="${INK}" stroke-width="1"/>`) },
+      top: (x, y) => g(x, y + 5.4, 1, `<path d="M0,0 V-6" stroke="#5fae6c" stroke-width="1.8" stroke-linecap="round"/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(3 * Math.sin(a * Math.PI / 180)).toFixed(2)}" cy="${(-8 - 3 * Math.cos(a * Math.PI / 180)).toFixed(2)}" r="2.3" fill="${PINK}" stroke="${INK}" stroke-width="1"/>`).join("")}<circle cx="0" cy="-8" r="1.8" fill="${YEL}" stroke="${INK}" stroke-width="1"/>`) },
     { id: "sunny", name: "Sunny gold", roof: "#ffd166", gable: "#f2b544", scallop: ["#fff1c4", "#ffb35c"], seats: ["#ffb35c", "#fff1c4", "#ffd166"], banner: "#e8984a", flags: ["#ffb35c", YEL, "#f0745c"], rays: "#ffd166", clockRim: "#ffe9a8",
-      kart: "#f0745c", helm: YEL, top: (x, y) => trophy(x, y, 1.25),
+      kart: "#f0745c", helm: YEL, top: (x, y) => trophy(x, y + 3.4, 1.25),
       archTop: () => `${star(-38, -38, 4.2)}${star(38, -38, 4.2)}`, extra: { roof: `${star(-28, -61.5, 2.6, CREAM)}${star(28, -61.5, 2.6, CREAM)}` } },
     { id: "berry", name: "Berry hearts", roof: "#ff8fb0", gable: "#f2739a", scallop: [CREAM, PINK], seats: [PINK, CREAM, "#ff8fb0"], banner: "#e0607e", flags: ["#ff7f9c", CREAM, "#c7a6ef"], pen: "heart", kart: "#c7a6ef", helm: "#ff7f9c",
       archTop: () => `${heart(-38, -38, 1, "#ff7f9c")}${heart(38, -38, 1, "#ff7f9c")}`, top: (x, y) => heart(x, y + 1, 1.25, "#ff7f9c"),
