@@ -9,18 +9,18 @@
 .mode-list.cups3 { grid-template-columns: 1fr 1fr 1fr; }
 .mode:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--o); }
 .mode .mpic { width: 74px; height: 74px; display: grid; place-items: center; background: var(--cream); border: 2.5px solid var(--o); border-radius: 50%; }
-.mode .mpic svg { width: 52px; height: 56px; }
+.mode .mpic svg { width: 58px; height: 72px; margin-top: -4px; overflow: visible; }
 .mode .mt { font-weight: 600; font-size: 24px; margin-top: 2px; }
 .mode .mb { font-size: 13.5px; font-weight: 500; line-height: 1.25; }
 .mode .mw { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 12px; margin-top: 3px; min-height: 26px; }
 .mode .tw { display: inline-flex; gap: 12px; }
-.mode .tr { position: relative; display: inline-block; width: 22px; height: 25px; }
+.mode .tr { position: relative; display: inline-block; width: 22px; height: 28px; }
 .mode .tr svg { width: 100%; height: 100%; display: block; }
 .mode .tr i { position: absolute; right: -8px; bottom: -3px; font-style: normal; font-size: 10px; background: var(--cream); border: 1.5px solid var(--o); border-radius: 8px; padding: 0 3px; }
 
 /* a little trophy on a racer who has won a cup */
 .pal { position: relative; }
-.cup-badge { position: absolute; top: -6px; right: -4px; width: 22px; height: 25px; filter: drop-shadow(0 1px 0 #7a4e32); }
+.cup-badge { position: absolute; top: -8px; right: -5px; width: 24px; height: 30px; filter: drop-shadow(0 1px 0 #7a4e32); }
 .cup-badge svg { width: 100%; height: 100%; display: block; }
 
 /* ---------- the standings between races ---------- */
@@ -46,35 +46,56 @@
 /* ---------- the cup podium show ---------- */
 #cupShow { background: linear-gradient(#6cc8f5 0%, #a9e4ff 55%, #ffe9a8 100%); padding: 0; overflow: hidden; }
 #cupFx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.cs-wrap { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding: max(8px, env(safe-area-inset-top)) var(--r) max(8px, env(safe-area-inset-bottom)) var(--l); box-sizing: border-box; min-height: 100%; }
+.cs-wrap { position: relative; flex: 1; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; padding: max(8px, env(safe-area-inset-top)) var(--r) max(8px, env(safe-area-inset-bottom)) var(--l); box-sizing: border-box; min-height: 100%; }
 .cs-title { margin: 0; font-size: 34px; font-weight: 600; color: #fffaf3; -webkit-text-stroke: 2.5px #7a4e32; paint-order: stroke; letter-spacing: .5px;
   background: #ff5f9e; border: 3px solid var(--o); border-radius: 999px; padding: 0 26px; box-shadow: 0 4px 0 var(--o); animation: csDrop .6s cubic-bezier(.3, 1.5, .5, 1) both; }
 .cs-body { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 18px; width: min(860px, 100%); min-height: 0; padding-top: 6px; }
-.cs-stage { position: relative; flex: 0 0 300px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; align-self: stretch; }
+.cs-stage { position: relative; flex: 0 0 384px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; align-self: stretch; }
 .cs-podium { position: relative; display: flex; align-items: flex-end; gap: 4px; padding: 0 12px; margin-bottom: 9px; }
 .cs-podium::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 9px; background: #c98a52; border: 3px solid var(--o); border-radius: 6px; box-shadow: 0 3px 0 var(--o); z-index: 1; }
-.cs-step { width: 96px; display: flex; flex-direction: column; align-items: center; }
-.cs-face { width: 70px; height: 70px; opacity: 0; transform: translateY(-120px); position: relative; z-index: 1; }
-.cs-face svg { width: 100%; height: 100%; display: block; }
-.cs-medal { width: 26px; height: 30px; margin-top: -10px; position: relative; z-index: 2; opacity: 0; transform: scale(0); }
-.cs-medal svg { width: 100%; height: 100%; display: block; }
-.cs-step.p1 .cs-medal { visibility: hidden; }
-.cs-blk { width: 100%; box-sizing: border-box; border: 3px solid var(--o); border-bottom: 0; border-radius: 12px 12px 0 0; display: flex; flex-direction: column; align-items: center; padding-top: 4px; line-height: 1.1;
+/* a step: the friend's height (--fh) on the block's (--bh); the trophy floats above their head, outside the layout, so
+   the winner's big trophy can rise beside the title */
+.cs-step { --fh: 130px; --bh: 96px; position: relative; width: 120px; display: flex; flex-direction: column; align-items: center; }
+.cs-step.p2 { --bh: 74px; } .cs-step.p3 { --bh: 58px; }
+.cs-top { position: absolute; left: -20px; right: -20px; bottom: calc(var(--fh) + var(--bh) + 2px); display: flex; align-items: flex-end; justify-content: center; z-index: 3; }
+.cs-medal { width: 38px; height: 47px; opacity: 0; transform: scale(0); }
+.cs-medal svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* the friend, whole, feet on the block (the drawing may spill over its frame: ears, hats and tails are never cut) */
+.cs-fig { width: 120px; height: var(--fh); margin-bottom: -2px; opacity: 0; transform: translateY(-120px); position: relative; z-index: 2; transform-origin: 50% 100%; }
+.cs-fig svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cs-blk { width: 100%; box-sizing: border-box; border: 3px solid var(--o); border-bottom: 0; border-radius: 12px 12px 0 0; display: flex; flex-direction: column; align-items: center; padding-top: 4px; line-height: 1.1; position: relative; z-index: 1;
   transform: scaleY(0); transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.3, 1.4, .5, 1); }   /* it grows up out of the floor */
 .cs-blk b { font-size: 22px; }
 .cs-blk em { font-style: normal; font-size: 13px; font-weight: 600; max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cs-step.p1 .cs-blk { height: 96px; background: #ffd45e; }
-.cs-step.p2 .cs-blk { height: 74px; background: #eef2f7; }
-.cs-step.p3 .cs-blk { height: 58px; background: #f6ad73; }
-.cs-step.me .cs-face { filter: drop-shadow(0 0 6px #ff5f9e); }
+.cs-blk { height: var(--bh); }
+.cs-step.p1 .cs-blk { background: #ffd45e; }
+.cs-step.p2 .cs-blk { background: #eef2f7; }
+.cs-step.p3 .cs-blk { background: #f6ad73; }
+.cs-step.me .cs-fig { filter: drop-shadow(0 0 6px #ff5f9e); }
 #cupShow.s3 .p3 .cs-blk, #cupShow.s2 .p2 .cs-blk, #cupShow.s1 .p1 .cs-blk { transform: none; }
-#cupShow.s3 .p3 .cs-face, #cupShow.s2 .p2 .cs-face, #cupShow.s1 .p1 .cs-face { animation: csHop .7s .3s cubic-bezier(.3, 1.4, .5, 1) both; }
+#cupShow.s3 .p3 .cs-fig, #cupShow.s2 .p2 .cs-fig, #cupShow.s1 .p1 .cs-fig { animation: csHop .7s .3s cubic-bezier(.3, 1.4, .5, 1) both; }
 #cupShow.s3 .p3 .cs-medal, #cupShow.s2 .p2 .cs-medal { animation: csPop .4s .8s both; }
-#cupShow.s1 .p1 .cs-face { animation: csHop .7s .3s cubic-bezier(.3, 1.4, .5, 1) both, csBounce 1.1s 1.6s ease-in-out infinite; }
-.cs-trophy { position: absolute; left: 50%; bottom: calc(96px + 70px + 2px); width: 64px; height: 72px; margin-left: -32px; opacity: 0; transform: translateY(-260px); z-index: 3; }
-.cs-trophy svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 10px #fff3a0); }
+#cupShow.s1 .p1 .cs-fig { animation: csHop .7s .3s cubic-bezier(.3, 1.4, .5, 1) both, csBounce 1.1s 1.6s ease-in-out infinite; }
+/* the cup's own trophy: it drops onto the winner's slot, then glows and bobs, its glint sweeping across */
+.cs-trophy { width: 136px; height: 170px; opacity: 0; transform: translateY(-260px); }
+.cs-trophy svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 8px #fff3a0); }
 #cupShow.trophy .cs-trophy { animation: csTrophy .8s cubic-bezier(.3, 1.4, .5, 1) both, csGlow 1.6s .9s ease-in-out infinite; }
-.cs-list { flex: 1; max-width: 470px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; align-self: center; }
+
+/* the trophies' moving parts: only on the big ones (the podium and the cup cards), never on the small badges */
+.trophy .tb-glint { transform: translateX(-30px); }
+.tbig .tb-glint, .tcard .tb-glint { animation: tbGlint 3.2s 1s ease-in-out infinite; }
+.tbig .tb-spin, .tcard .tb-spin { transform-origin: 60px 58px; animation: tbSpin 9s linear infinite; }
+.tbig .tb-back .tb-spin { animation-duration: 24s; }
+.tbig .tb-swing, .tcard .tb-swing { animation: tbSwing 2.4s ease-in-out infinite alternate; }
+.tbig .tb-blink, .tcard .tb-blink { animation: tbBlink .9s steps(1) infinite; }
+.tb-twinkle { transform-box: fill-box; transform-origin: center; animation: tbTwinkle 1.8s ease-in-out infinite; }
+@keyframes tbGlint { 0% { transform: translateX(-30px); } 40%, 100% { transform: translateX(150px); } }
+@keyframes tbSpin { to { transform: rotate(360deg); } }
+@keyframes tbSwing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes tbBlink { 50% { opacity: .62; } }
+@keyframes tbTwinkle { 0%, 100% { transform: scale(.4); opacity: .4; } 50% { transform: scale(1.1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .trophy * { animation: none !important; } }
+.cs-list { flex: 1; min-width: 0; max-width: 470px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; align-self: center; }
 .cs-list li { display: flex; align-items: center; gap: 6px; background: var(--cream); border: 2px solid var(--o); border-radius: 12px; padding: 1px 8px; font-size: 14px; height: 30px; box-sizing: border-box;
   opacity: 0; transform: translateX(30px); transition: opacity .3s, transform .4s cubic-bezier(.3, 1.4, .5, 1); }
 .cs-list li.on { opacity: 1; transform: none; }
@@ -104,21 +125,23 @@ body[data-device="desk"] .cs-skip::after { content: " (Space)"; font-weight: 500
 @media (max-height: 430px) {
   .mode-list { gap: 10px; margin-top: 6px; }
   .mode { padding: 8px 8px; }
-  .mode .mpic { width: 58px; height: 58px; } .mode .mpic svg { width: 40px; height: 44px; }
+  .mode .mpic { width: 58px; height: 58px; } .mode .mpic svg { width: 46px; height: 57px; margin-top: -3px; }
   .mode .mt { font-size: 20px; }
   .st-list { --rh: 33px; margin-bottom: 8px; }
   .st-row { font-size: 14px; }
   .st-row .mini { width: 24px; height: 24px; }
   .st-sub { font-size: 14px; margin-bottom: 6px; }
   .cs-title { font-size: 26px; padding: 0 20px; -webkit-text-stroke-width: 2px; }
-  .cs-stage { flex-basis: 250px; }
+  .cs-stage { flex-basis: 328px; }
   .cs-body { gap: 12px; }
   .cs-podium { padding: 0 8px; }
-  .cs-step { width: 84px; }
-  .cs-face { width: 54px; height: 54px; }
-  .cs-step.p1 .cs-blk { height: 74px; } .cs-step.p2 .cs-blk { height: 58px; } .cs-step.p3 .cs-blk { height: 46px; }
-  .cs-blk b { font-size: 18px; }
-  .cs-trophy { bottom: calc(74px + 54px + 2px); width: 50px; height: 56px; margin-left: -25px; }
+  .cs-step { --fh: 104px; --bh: 60px; width: 100px; }
+  .cs-step.p2 { --bh: 49px; } .cs-step.p3 { --bh: 41px; }
+  .cs-fig { width: 96px; }
+  .cs-medal { width: 32px; height: 40px; }
+  .cs-blk { padding-top: 2px; line-height: 1.05; }
+  .cs-blk b { font-size: 16px; } .cs-blk em { font-size: 11.5px; }
+  .cs-trophy { width: 93px; height: 116px; }
   .cs-list { gap: 2px; }
   .cs-list li { height: 26px; font-size: 13px; }
   .cs-list .mini { width: 20px; height: 20px; }
@@ -127,6 +150,7 @@ body[data-device="desk"] .cs-skip::after { content: " (Space)"; font-weight: 500
 @media (max-width: 560px) {
   .mode-list, .mode-list.cups3 { grid-template-columns: 1fr; }
   .cs-body { flex-direction: column; align-items: center; }
-  .cs-stage { flex-basis: auto; min-height: 210px; }
+  .cs-stage { flex-basis: auto; min-height: 210px; padding-top: 124px; }
+  .cs-trophy { width: 93px; height: 116px; }
   .cs-list { width: 100%; }
 }
