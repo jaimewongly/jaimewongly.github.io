@@ -2,7 +2,7 @@
 // this one file (and the colour variables at the top of css/style.css).
 // Look: "Mint Meadow" (Jaime's pick, 2026-12-21). Sash balloons drawn in the Blue Sky style, with the height
 // on the cream sash, recoloured in the Mint Meadow palette. The basket hangs from the balloon's mouth on two
-// ropes. Wind-gust signs point to the higher balloon. Daisy the bunny is the host, riding a balloon just like the board's.
+// ropes. Wind-gust signs point to the higher balloon. Snowball the white pig is the host, riding a balloon just like the board's.
 window.ART = (() => {
   "use strict";
   const NAME = "Lofty";                           // the game's display name, used everywhere (working name)
@@ -13,7 +13,7 @@ window.ART = (() => {
   const ENV  = ["", "#ffb98a", "#ffe07a", "#b6e3a0", "#8fd6cb", "#9fc8f2", "#ff9f8a", "#f2c992"];
   const ENV2 = ["", "#f39a66", "#f4c94e", "#91cf78", "#66c0b3", "#76aee6", "#ef7f69", "#dca866"];
   const BASKET = "#d9a46a", RIM = "#b98a52";
-  const HOST = { h: 2 };    // the colour of Daisy's balloon: sunny yellow (Jaime, 2026-12-22; it was teal)
+  const HOST = { h: 2 };    // the colour of the host's balloon: sunny yellow (Jaime, 2026-12-22; it was teal)
   let uid = 0;
 
   // One balloon's envelope, centred on cx, top at ty, radius R. Everything scales with R, so the host's big
@@ -66,31 +66,37 @@ window.ART = (() => {
     </g></svg>`;
   }
 
-  // DAISY, Lofty's buddy (Jaime's pick, 2026-12-21, replacing Luigi): the house bunny exactly as Chess Pals draws her
-  // (200-unit cast box: tall rounded ears with pink insides, pink triangle nose, three whiskers a side, peachy cream),
-  // here only her head and ears poke up out of the basket. Ears and head are one outlined silhouette (outline drawn
-  // first at double width, then the fill). Her happy eyes show when the host cheers (CSS swaps .d-eyes / .d-happy).
-  const DAISY = { fur: "#f8e5d8", inner: "#ffc2d0", cheek: "#ffb0c0" };
-  function daisy() {
+  // SNOWBALL, Lofty's host (Jaime, 2026-12-24, taking over from Daisy, who keeps Carrot Patch): the white pig exactly
+  // as the Dress-Up Closet draws him (200-unit cast box: his own round head, ears with the tips tilted forward and
+  // peach insides, a peach snout, no lashes). Here only his head and ears poke up out of the basket. Ears and head
+  // are one outlined silhouette (outline drawn first at double width, then the fill). His happy eyes show when the
+  // host cheers (CSS swaps .d-eyes / .d-happy).
+  const PIG = { fur: "#fcf5e9", peach: "#f5c9b1", brow: "#e9dcc8", cheek: "#ffb0c0" };
+  function snowpig() {
     const mirror = d => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${+(200 - x).toFixed(1)},${y}`);
-    const EAR = "M66,66 C58,40 56,6 62,-16 C66,-30 82,-30 86,-16 C90,6 90,40 86,62 Z";
-    const HEAD = "M100,52 C146,52 172,74 172,112 C172,150 142,168 100,168 C58,168 28,150 28,112 C28,74 54,52 100,52 Z";
-    const parts = [EAR, mirror(EAR), HEAD].map(d => `<path d="${d}"/>`).join("");
-    const eye = x => `<ellipse cx="${x}" cy="115" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${x}" cy="115" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${x + 1.82}" cy="110.3" r="1.71" fill="#fff"/>`;
-    return `<g stroke="${O}" stroke-width="10" stroke-linejoin="round" fill="${O}">${parts}</g><g fill="${DAISY.fur}">${parts}</g>
-      <path d="M70,56 C66,34 64,10 68,-8 C70,-16 78,-16 79,-8 C82,10 82,34 80,54 Z" fill="${DAISY.inner}"/>
-      <path d="M130,56 C134,34 136,10 132,-8 C130,-16 122,-16 121,-8 C118,10 118,34 120,54 Z" fill="${DAISY.inner}"/>
-      <ellipse cx="78" cy="89" rx="6.5" ry="3.6" fill="#fffaf2"/><ellipse cx="122" cy="89" rx="6.5" ry="3.6" fill="#fffaf2"/>
-      <g class="d-eyes"><path d="M74.02,109.19 L66.09,106.14 M125.98,109.19 L133.91,106.14" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>${eye(78)}${eye(122)}</g>
-      <path class="d-happy" d="M70,117 Q78,107 86,117 M114,117 Q122,107 130,117" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
-      <ellipse cx="60" cy="134" rx="11" ry="6.5" fill="${DAISY.cheek}"/><ellipse cx="140" cy="134" rx="11" ry="6.5" fill="${DAISY.cheek}"/>
-      <path d="M45,127 L23,122 M44,133 L20,133 M45,139 L23,144 M155,127 L177,122 M156,133 L180,133 M155,139 L177,144" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M95,124 L105,124 L100,129 Z" fill="#ff8fb0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M91,133 Q95.5,138 100,133 Q104.5,138 109,133" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const EAR = "M35,90 C17,76 11,56 22,41 C29,32 42,27 54,30 C51,35 51,40 55,44 C66,51 76,61 78,72 Z";
+    const HEAD = "M100,52 C150,52 177,78 177,115 C177,153 147,171 100,171 C53,171 23,153 23,115 C23,78 50,52 100,52 Z";
+    const ears = [EAR, mirror(EAR)].map(d => `<path d="${d}"/>`).join(""), head = `<path d="${HEAD}"/>`;
+    const eye = x => `<ellipse cx="${x}" cy="107" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${x}" cy="107" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${x + 1.82}" cy="102.3" r="1.71" fill="#fff"/>`;
+    return `<g stroke="${O}" stroke-width="10" stroke-linejoin="round" fill="${O}">${ears}${head}</g><g fill="${PIG.fur}">${ears}</g>
+      <g fill="${PIG.peach}"><path d="${EAR}" transform="translate(45 64) scale(.56) translate(-45 -64)"/><path d="${mirror(EAR)}" transform="translate(155 64) scale(.56) translate(-155 -64)"/></g>
+      <g fill="${PIG.fur}">${head}</g>
+      <ellipse cx="75" cy="84" rx="6.5" ry="3.6" fill="${PIG.brow}"/><ellipse cx="125" cy="84" rx="6.5" ry="3.6" fill="${PIG.brow}"/>
+      <g class="d-eyes">${eye(75)}${eye(125)}</g>
+      <path class="d-happy" d="M67,109 Q75,99 83,109 M117,109 Q125,99 133,109" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="53" cy="135" rx="11" ry="6.5" fill="${PIG.cheek}"/><ellipse cx="147" cy="135" rx="11" ry="6.5" fill="${PIG.cheek}"/>
+      <path d="M100,119 C113,119 121,125 121,133 C121,142 112,147 100,147 C88,147 79,142 79,133 C79,125 87,119 100,119 Z" fill="${PIG.peach}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="92.5" cy="132" rx="2.9" ry="4.4" fill="${O}"/><ellipse cx="107.5" cy="132" rx="2.9" ry="4.4" fill="${O}"/>
+      <path d="M92,153 Q100,159 108,153" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/>`;
   }
+  // his paper pinwheel, standing in the basket's corner (the hub at 0,0; the stick runs down into the basket)
+  const pinwheel = () => `<path d="M0,0 L9,25" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/><path d="M0,0 L9,25" stroke="#c99a66" stroke-width="1.2" stroke-linecap="round"/>` +
+    `<g transform="rotate(12)" stroke="${O}" stroke-width="1.5" stroke-linejoin="round">` +
+    [["#ebb54a", 0], ["#8fd3bd", 90], ["#7fb6e8", 180], ["#ff7a6b", 270]].map(([c, a]) => `<path d="M0,0 L0,-10.5 C5,-10.5 8.3,-7.2 6.6,-2.8 Z" fill="${c}" transform="rotate(${a})"/>`).join("") +
+    `<circle r="1.8" fill="#fffaf2" stroke-width="1.3"/></g>`;
 
-  // The host: Daisy in a balloon drawn by the same envelope() as the board's (same sash, same seams), just bigger.
-  // Her ears reach up between the ropes; her chin hides behind the basket's rim. The balloon is about three times
+  // The host: Snowball in a balloon drawn by the same envelope() as the board's (same sash, same seams), just bigger.
+  // His ears reach up between the ropes; his chin hides behind the basket's rim. The balloon is about three times
   // taller than it used to be (Jaime, 2026-12-22: it was far too small for the basket); it rises above the
   // basket's old box, so the viewBox reaches up and out to fit it.
   function host() {
@@ -99,7 +105,8 @@ window.ART = (() => {
       <g class="h-bal">${e.svg}
         <rect x="${50 - e.mx - 2}" y="${e.my - 2}" width="${2 * e.mx + 4}" height="6" rx="2.5" fill="${ENV2[HOST.h]}" stroke="${O}" stroke-width="2.6"/></g>
       <path d="M${50 - e.mx + 2} ${e.my + 4} L21 132 M${50 + e.mx - 2} ${e.my + 4} L79 132" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
-      <g class="daisy" transform="translate(${50 - 100 * k} 84) scale(${k})">${daisy()}</g>
+      <g transform="translate(9 112)">${pinwheel()}</g>
+      <g class="pig" transform="translate(${50 - 100 * k} 84) scale(${k})">${snowpig()}</g>
       <rect x="23" y="136" width="54" height="30" rx="6" fill="${BASKET}" stroke="${O}" stroke-width="3"/>
       <path d="M23 146 H77 M23 156 H77" stroke="${O}" stroke-width="1.5" opacity=".3"/>
       <rect x="20" y="132" width="60" height="8" rx="4" fill="${RIM}" stroke="${O}" stroke-width="3"/>
@@ -127,10 +134,10 @@ window.ART = (() => {
       <rect x="${cx - 3.2}" y="${my + 3}" width="6.4" height="4.6" rx="1.3" fill="${BASKET}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
   }
 
-  // The little balloon on the title plate (it bobs), in Daisy's colour (Jaime, 2026-12-22: tidier when they match).
+  // The little balloon on the title plate (it bobs), in the host's colour (Jaime, 2026-12-22: tidier when they match).
   function mascot() { return `<svg viewBox="6 0 28 38" aria-hidden="true"><g class="m-bal">${balloonShape(1, HOST.h, "", 2.2)}</g></svg>`; }
 
-  // the win card: Daisy in her balloon
+  // the win card: Snowball in his balloon
   function win() { return host(); }
 
   // a flat cloud for the sky behind

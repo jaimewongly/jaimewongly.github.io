@@ -1,4 +1,4 @@
-// Blimp Skyport (world 13): Pepper's skyport, in her red neckerchief. Nine holes on wooden landing decks high in the
+// Blimp Skyport (world 13): Luigi's skyport, in his flying goggles (Pepper's until 2026-12-24, Jaime). Nine holes on wooden landing decks high in the
 // sky: open sky between the decks (fall off and the ball floats back), little Breezy Blimps that ferry the ball
 // across, wind fans that gust now and then, flat cloud cushions that slow it, plank bridges, windsocks and balloons.
 // Clouds are always flat layered shapes, never stacked circles.
@@ -157,9 +157,9 @@
   }
 
   W.sky = {
-    id: 'sky', order: 13, name: 'Blimp Skyport', mapName: 'Blimp Skyport', tag: 'decks in the sky', caddie: 'pepper', caddieLook: 'goggles', sign: 'sky', header: 'img/sky/sky-header.svg',
+    id: 'sky', order: 13, name: 'Blimp Skyport', mapName: 'Blimp Skyport', tag: 'decks in the sky', caddie: 'luigi', caddieLook: 'goggles', sign: 'sky', header: 'img/sky/sky-header.svg',
     wall: { color: '#9fd3ef', deep: '#86c2e4', img: 'img/sky/sky-wall.svg' },
-    hello: 'Welcome to the skyport! Pepper will hold the flag for you.',
+    hello: 'Welcome to the skyport! Luigi will hold the flag for you.',
     ace: 'A hole in one! Sky high!', finish: 'Finish the skyport', sinkVoice: 'bell', rail: 'wood',
     cheers: ['Hooray!', 'Sky high!', 'Into the cup!', 'Lovely putt!', 'What a flight!'],
     dropLines: ['Whoosh! It floated back to you.', 'Off the deck! Here it is again, no extra stroke.', 'Up, up and back! Wait for the blimp next time.'],

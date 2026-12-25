@@ -358,6 +358,22 @@ async function newFriends() {
     OWN_HEAD.lenteja = K.head;
     OUT.friends.lenteja = { svg, frags: {} };
   }
+  // Snowball (Lofty, Breezy Blimp), the white pig (Jaime, 2026-12-24). His id is "snowpig": "snowball" is the polar bear's
+  // (shown as Pudding). His spec is the house-kit block in tools/snowpig-spec.js: the house body untouched, his own round
+  // head, ears with the tips tilted forward, a curly tail. Built in the house kit (Yarn Paws' copy). His brass bell on a
+  // ribbon is his own neck piece (@rb@ is the ribbon's colour); his paper pinwheel and toy windmill are his things to hold.
+  {
+    const src = await (await fetch(CODE + "yarn-paws/js/mascots.js")).text(), block = await (await fetch("snowpig-spec.js")).text();
+    const END = "  window.MASCOTS = { build, A };";
+    need(count(src, END) === 1 && block.includes("A.snowpig = "), "snowpig kit");
+    const keep = window.MASCOTS; delete window.MASCOTS; (0, eval)(src.split(END).join(block + "\n" + END));
+    const M = window.MASCOTS, K = M.A.snowpig; window.MASCOTS = keep;
+    need(K && K.head && K.ears.length === 2 && K.props.pinwheel && K.props.windmill, "snowpig spec");
+    const svg = M.build({ ...K, hat: "@HAT@", neck: "@NECK@", fullChin: true, body: "@OUTFIT@", item: "@ITEM@" }, "idle", { vb: VB });
+    need(count(svg, "@OUTFIT@") === 1 && count(svg, "@NECK@") >= 1 && count(svg, "@ITEM@") === 1, "snowpig markers");
+    OWN_HEAD.snowpig = K.head;
+    OUT.friends.snowpig = { svg, frags: { NECK: { own: K.ribbon("@rb@") }, ITEM: { pinwheel: K.props.pinwheel, windmill: K.props.windmill } } };
+  }
   // Cheese (Hamster Tubes, Cake Stacks), as the arcade draws Cheese on the house body: golden fur, cream cheeks, a brown
   // patch over one eye, whiskers and cookie crumbs on the cheeks; a sunflower seed from the Hamster Tubes cover
   {

@@ -170,6 +170,16 @@
       ] },
     ] },
     { id: "cheese", name: "Cheese", game: "Hamster Tubes", pieces: [] },
+    // (2026-12-24) Snowball, the white pig, joins the cast (Jaime): Lofty's host and Breezy Blimp's friend. His id is
+    // "snowpig": "snowball" is the polar bear's (shown as Pudding). The house body with his own round head, so every
+    // shared piece fits him. His own things: a brass bell on a ribbon, a paper pinwheel and a toy windmill on a stick.
+    { id: "snowpig", name: "Snowball", game: "Lofty", pieces: [
+      { id: "ribbon", label: "Bell ribbon", crop: "52 140 96 64", options: [
+        { id: "mustard", label: "Bell ribbon, mustard", c: { rb: "#ebb54a" } }, { id: "red", label: "Bell ribbon, red", c: { rb: "#d9534f" } },
+        { id: "coral", label: "Bell ribbon, coral", c: { rb: "#ff7a6b" } }, { id: "mint", label: "Bell ribbon, mint", c: { rb: "#8fd3bd" } },
+        { id: "sky", label: "Bell ribbon, sky", c: { rb: "#7fb6e8" } }, { id: "navy", label: "Bell ribbon, navy", c: { rb: "#3f5175" } },
+      ] },
+    ] },
     // (2026-12-23) Pickle, the Chess Pals alligator, joins the cast (Jaime named him after her own alligator plush)
     { id: "gator", name: "Pickle", game: "Chess Pals", pieces: [] },
     // (2026-12-23) Camel joins the cast (Jaime picked the "pear head"): Parcel Post's delivery camel, in its postal cap and satchel
@@ -211,6 +221,7 @@
     gator: [["b", "Bishop"], ["k", "King"], ["q", "Queen"], ["r", "Rook"], ["n", "Knight"], ["p", "Pawn"]],
     hazel: [["acorn", "Acorn"]],
     cheese: [["seed", "Sunflower seed"]],
+    snowpig: [["pinwheel", "Paper pinwheel"], ["windmill", "Toy windmill"]],
   };
   for (const f of FRIENDS) if (HAND[f.id]) f.pieces.push({ id: "hand", label: "In paw", marker: "ITEM", crop: `${(f.dx || 0) + 112} 146 104 104`,
     options: HAND[f.id].map(([k, label]) => ({ id: k, label, f: k })).concat([{ id: "none", label: "Nothing in hand", f: "none" }]) });
@@ -244,6 +255,8 @@
     luigi: { ear: [148, 60, 20] }, cheese: { ear: [146, 68, 20] },
     // Lenteja's ears are small and set wide on her fluffy head: a flower tucks in just under the right one, so the ear still shows
     lenteja: { ear: [166, 84, 30] },
+    // Snowball's ears lean forward over his round head: a flower tucks in at the foot of the right one
+    snowpig: { ear: [152, 66, 20] },
     // Pickle's eyes sit up on two bumps, so his hats sit higher, between them, and a flower tucks on the right bump;
     // (Jaime, 2026-12-23) a full-size ball cap was goofy: it's small, on his middle bump; the leaf hat would hide his eyes
     // the camel (Jaime, 2026-12-23): hats smaller, sitting on his woolly head puff (as Pickle's do on his middle bump);
@@ -338,7 +351,7 @@
   // the friend's own neck piece and its noun; shared pieces they already own in some form are left out
   const NECK_OWN = { capy: ["lei", "", ["gingham"]], baba: ["neck", "neckerchief", ["knot"]], daisy: ["neck", "", ["gingham"]], pepper: ["neck", "neckerchief", ["knot"]],
     jingles: ["ruff", "ruff", []], leelee: ["bow", "bow", ["bow"]], snowball: ["scarf", "scarf", []],
-    luigi: ["bowtie", "bow tie", ["bowtie"]] };
+    luigi: ["bowtie", "bow tie", ["bowtie"]], snowpig: ["ribbon", "bell ribbon", []] };
   // where each friend's neck sits, when it isn't where the house kit puts it
   // Lenteja's chin fluff hangs lower than a house chin: her neck pieces sit 8 lower, so a bow tie or a tie's knot shows whole
   const NECK_T = { lenteja: "translate(0,8)" };
@@ -371,7 +384,8 @@
   const EYES = { rosie: [100, 139, 24],   // Jaime, batch 13: higher on her face
     capy: [100, 106, 24], pip: [100, 107, 24],   // Jaime, 2026-12-23: Capy's and Pip's sat too low
     camel: [100, 100, 24],   // Camel: up by about his blush's height (Jaime, 2026-12-23)
-    gator: [100, 87, 36] };   // Pickle's eyes are up on his two bumps, set wide (Jaime, 2026-12-23: lowered by most of an eye's height)
+    gator: [100, 87, 36],
+    snowpig: [100, 106, 25] };   // Snowball's eyes sit a little higher and wider on his round head   // Pickle's eyes are up on his two bumps, set wide (Jaime, 2026-12-23: lowered by most of an eye's height)
   for (const f of FRIENDS) f.pieces.splice(Math.min(1, f.pieces.length), 0, { id: "face", label: "Glasses", marker: "FACE", crop: `${f.dx + 36} 50 128 100`,
     options: [{ id: "none", label: "No glasses", f: "none" }, { id: "round", label: "Round glasses", face: "round" },
       { id: "square", label: "Square glasses", face: "square" }, { id: "heart", label: "Heart glasses", face: "heart" }] });
@@ -388,7 +402,7 @@
     // all "A" (pupils 2 below the heart's middle). Capy, Jingles and Rosie as if their eyes were Tumble's.
     const DY = { tumble: [0, -3.9, 5.1], capy: [0, -4, 5], baba: [1, -3, 6], skunky: [3.2, -0.8, 2.2], leelee: [1.1, -2.9, 6.1], jingles: [0, -4, 5],
       daisy: [1.1, -2.9, 6.1], mabel: [1.1, -2.9, 6.1], snowball: [4.1, 0.1, 9.1], hazel: [7.4, 7.4, 8.4], lion: [2.1, 6.1, 3.1], pepper: [5.1, 5.1, 6.1],
-      pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], lenteja: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
+      pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], lenteja: [2.1, 6.1, 7.1], snowpig: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
     const [x, y0, dx0] = EYES[f.id] || [100, 112, 24], y = y0 - UP[kind] + ((NUDGE[f.id] || {})[kind] || 0) + (DY[f.id] || [0, 0, 0])[{ round: 0, square: 1, heart: 2 }[kind]] + ((window.__GLASSES_DY || {})[f.id + "/" + kind] || 0);   // (mockups can shift them)
     // (Jaime, 2026-12-23) Pickle's eyes are set wide: his lenses sit right over each eye and are bigger
     const FIT = { gator: [1.2, 1] }, [SZ, ON] = FIT[f.id] || [1, 0];
@@ -753,6 +767,7 @@
     pepper: { head: "none", neck: "none" },
     pip: { head: "none" },
     luigi: { bowtie: "none" },
+    snowpig: { ribbon: "none", hand: "none" },
     cheese: { hand: "none" },
   };
   // colour choices for a friend's own hat: choosing one puts the hat back on

@@ -626,19 +626,18 @@
     const end = () => { if (!box.isConnected) return; box.classList.add("go"); setTimeout(() => box.remove(), 320); };
     box.addEventListener("pointerdown", end);
     document.body.appendChild(box);
-    daisyRide(box);
+    hostRide(box);
     setTimeout(end, 4300);
   }
-  // Daisy rides up through the storm in her own balloon basket, big and clearly the star (in front of the storm's
-  // balloons, behind the card): she rises from below the screen, sways, waves a paw over the rim and floats off the top.
-  function daisyRide(box) {
+  // Snowball rides up through the storm in his own balloon basket, big and clearly the star (in front of the storm's
+  // balloons, behind the card): he rises from below the screen, sways, waves a paw over the rim and floats off the top.
+  function hostRide(box) {
     const O = "#7a4e32", W = Math.min(innerWidth >= 700 && innerHeight >= 700 ? 330 : 230, innerWidth * 0.6), H = W * 270 / 156;
     const d = document.createElement("div");
     d.className = "host cheer";
     d.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;z-index:500;pointer-events:none`;
     // a paw that waves over the basket's rim (in the host's own units: rim at y 132, basket x 20 to 80)
-    const paw = `<g transform="translate(66 128)"><g class="wv"><path d="M0 4 C-1 -4 2 -12 7 -13 C12 -14 14 -8 12 -1 Z" fill="#f8e5d8" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
-      `<path d="M5 -12 V-8 M9 -12 V-8" stroke="${O}" stroke-width="1.4" stroke-linecap="round"/></g></g>`;
+    const paw = `<g transform="translate(66 128)"><g class="wv"><path d="M0 4 C-1 -4 2 -12 7 -13 C12 -14 14 -8 12 -1 Z" fill="#fcf5e9" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/></g></g>`;   // Snowball's paw: plain cream, no toe lines
     d.innerHTML = ART.host().replace('<rect x="20" y="132"', paw + '<rect x="20" y="132"');
     const svg = d.querySelector("svg"), wv = d.querySelector(".wv");
     if (!svg || !wv) return;

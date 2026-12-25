@@ -26,6 +26,10 @@
     { id: "gator", name: "Pickle", animal: "alligator", fam: null, whisk: false, tail: true, ears: "none" },
     // Camel (2026-12-23), Parcel Post's delivery camel: the only camel, so no family of his own either
     { id: "camel", name: "Camel", animal: "camel", fam: null, whisk: false, tail: false, ears: "round" },
+    // Snowball the white pig (2026-12-24; id "snowpig", never "snowball", who is Pudding): the only pig, so no family; his
+    // curly tail shows; his folded ears could be read as round or pointy, so no ear rules while he is in a puzzle.
+    // His puzzles were added at the END of each pack, so every earlier puzzle and solved mark stays where it was.
+    { id: "snowpig", name: "Snowball", animal: "pig", fam: null, whisk: false, tail: true, ears: "pointy", unclear: ["ears"] },
     // Jaime, 2026-12-22: the cats are in
     // Lenteja the grey Persian took Mochi's place when Mochi retired (Jaime, 2026-12-24): the same traits, so every
     // puzzle in the packs is unchanged

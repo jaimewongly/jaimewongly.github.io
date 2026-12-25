@@ -107,5 +107,48 @@
         <g transform="translate(41 17)">${blimp(1.1, ART.colors.blimp)}</g></svg>`;
     },
   };
+
+  // SNOWBALL, Breezy Blimp's friend (Jaime, 2026-12-24): the white pig exactly as the Dress-Up Closet draws him, on the
+  // house body (200-unit cast box): his own round head, ears with the tips tilted forward, a curly tail, a brass bell
+  // on a mustard ribbon, and his paper pinwheel in his paw (the stick tucks behind the paw). He stands by the hint
+  // line. His happy eyes show while the win card is up (CSS swaps .d-eyes / .d-happy).
+  ART.host = function () {
+    const FUR = "#fcf5e9", PEACH = "#f5c9b1", BROW = "#e9dcc8", CHEEK = "#ffb0c0";
+    const mirror = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${+(200 - x).toFixed(1)},${y}`);
+    const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
+    const ARML = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z";
+    const HEAD = "M100,52 C150,52 177,78 177,115 C177,153 147,171 100,171 C53,171 23,153 23,115 C23,78 50,52 100,52 Z";
+    const EAR = "M35,90 C17,76 11,56 22,41 C29,32 42,27 54,30 C51,35 51,40 55,44 C66,51 76,61 78,72 Z";
+    const TAIL = "M136,225 C149,216 172,215 176,226 C179,236 165,240 162,231.5 C160.5,225.5 167,223 170.5,227";
+    const T = ` transform="translate(0,-6)"`;
+    const ears = `<path d="${EAR}"${T}/><path d="${mirror(EAR)}"${T}/>`;
+    const rest = `<path d="${BODY}"/><path d="${ARML}"/><path d="${mirror(ARML)}"/><path d="${HEAD}"${T}/>`;
+    const eye = (x) => `<ellipse cx="${x}" cy="107" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${x}" cy="107" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${x + 1.82}" cy="102.3" r="1.71" fill="#fff"/>`;
+    const sails = [["#ebb54a", 0], ["#8fd3bd", 90], ["#7fb6e8", 180], ["#ff7a6b", 270]].map(([c, a]) => `<path d="M0,0 L0,-19 C9,-19 15,-13 12,-5 Z" fill="${c}" transform="rotate(${a})"/>`).join("");
+    return `<svg class="host-svg" viewBox="-14 28 204 218" aria-hidden="true">
+      <defs><clipPath id="bbh-b"><path d="${BODY}"/></clipPath><clipPath id="bbh-o"><path d="M-60,-60 H260 V320 H-60 Z ${HEAD}" clip-rule="evenodd"${T}/></clipPath>
+        <clipPath id="bbh-l"><rect x="-60" y="120" width="320" height="200"/></clipPath></defs>
+      <ellipse cx="100" cy="238" rx="52" ry="7" fill="#000" opacity=".08"/>
+      <path d="${TAIL}" fill="none" stroke="${O}" stroke-width="14.5" stroke-linecap="round"/><path d="${TAIL}" fill="none" stroke="${PEACH}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M9,166 L37,208" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M9,166 L37,208" stroke="#c99a66" stroke-width="2.6" stroke-linecap="round"/>
+      <g transform="translate(9 166)"><g class="pw" transform="rotate(12)" stroke="${O}" stroke-width="4.6" stroke-linejoin="round">${sails}<circle r="3.4" fill="#fffaf2" stroke-width="3.6"/></g></g>
+      <g stroke="${O}" stroke-width="14" stroke-linejoin="round" fill="${O}">${ears}${rest}</g><g fill="${FUR}">${ears}</g>
+      <g fill="${PEACH}"><path d="${EAR}" transform="translate(0,-6) translate(45 64) scale(.56) translate(-45 -64)"/><path d="${mirror(EAR)}" transform="translate(0,-6) translate(155 64) scale(.56) translate(-155 -64)"/></g>
+      <g fill="${FUR}">${rest}</g>
+      <g clip-path="url(#bbh-b)"><circle cx="100" cy="204" r="24" fill="#fffdf8"/></g>
+      <path d="M61,159 Q100,183 139,159 L140,167 Q100,193 60,167 Z" fill="#ebb54a" stroke="${O}" stroke-width="6" stroke-linejoin="round"/>
+      <path d="${HEAD}" fill="${FUR}"${T}/>
+      <g clip-path="url(#bbh-o)"><g clip-path="url(#bbh-l)"><path d="${HEAD}" fill="none" stroke="${O}" stroke-width="14" stroke-linejoin="round"${T}/></g></g>
+      <g${T}><ellipse cx="75" cy="84" rx="6.5" ry="3.6" fill="${BROW}"/><ellipse cx="125" cy="84" rx="6.5" ry="3.6" fill="${BROW}"/>
+        <g class="d-eyes">${eye(75)}${eye(125)}</g>
+        <path class="d-happy" d="M67,109 Q75,99 83,109 M117,109 Q125,99 133,109" fill="none" stroke="${O}" stroke-width="6.5" stroke-linecap="round"/>
+        <ellipse cx="53" cy="135" rx="11" ry="6.5" fill="${CHEEK}"/><ellipse cx="147" cy="135" rx="11" ry="6.5" fill="${CHEEK}"/>
+        <path d="M100,119 C113,119 121,125 121,133 C121,142 112,147 100,147 C88,147 79,142 79,133 C79,125 87,119 100,119 Z" fill="${PEACH}" stroke="${O}" stroke-width="5.5" stroke-linejoin="round"/>
+        <ellipse cx="92.5" cy="132" rx="2.9" ry="4.4" fill="${O}"/><ellipse cx="107.5" cy="132" rx="2.9" ry="4.4" fill="${O}"/>
+        <path d="M92,153 Q100,159 108,153" fill="none" stroke="${O}" stroke-width="5.5" stroke-linecap="round"/></g>
+      <circle cx="100" cy="184" r="9.5" fill="#d99a2e" stroke="${O}" stroke-width="5.6"/><path d="M91.5,182 H108.5" stroke="${O}" stroke-width="3"/>
+      <circle cx="100" cy="186.5" r="1.9" fill="${O}"/><path d="M100,187 V192.5" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+  };
   window.ART = ART;
 })();

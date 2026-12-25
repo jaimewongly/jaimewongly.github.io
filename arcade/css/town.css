@@ -293,6 +293,18 @@ body.board-open { overflow: hidden; }
 .bn-more b { color: #f0745c; font-size: 13px; }
 .bn-more svg { margin-top: 8px; }
 .bn-lots { cursor: default; }
+/* "New friend in town!": one wide paper across the board, the friend on the left, the hello and two little links beside them */
+.bn-pal { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 10px; padding: 12px 10px 10px; text-align: left; cursor: default; }
+.bn.bn-pal img { flex: none; width: 34%; max-width: 120px; aspect-ratio: 157 / 220; object-fit: contain; border: 0; border-radius: 0; background: none; }
+.bn-pal b { margin-top: 0; font-size: 16px; color: #d95a46; }
+.bn-pal small, .nb-cork.small .bn-pal small { margin-top: 4px; font-size: 12.5px; line-height: 1.3; color: var(--ink); }
+.bn-go { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.bn-go a { min-height: 36px; padding: 0 11px; display: inline-flex; align-items: center; border: 2.5px solid var(--ink); border-radius: 999px; background: #ffe08a; box-shadow: 0 2px 0 var(--ink);
+  color: var(--ink); font-size: 12.5px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.bn-go a + a { background: var(--cream); }
+.bn-go a:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 2px; }
+.nb-sign.long b { font-size: 20px; white-space: nowrap; }
+.nb-foot[hidden] { display: none; }
 .pin { position: absolute; top: -8px; left: 50%; margin-left: -8px; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--ink); box-sizing: border-box; background: var(--pin, #f0745c); }
 .pin::after { content: ""; position: absolute; left: 3px; top: 2.5px; width: 4px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .75); }
 @media (hover: hover) and (pointer: fine) { .bn:hover { transform: rotate(var(--tilt, 0deg)) translateY(-2px); } }
