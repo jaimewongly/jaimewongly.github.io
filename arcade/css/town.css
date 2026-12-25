@@ -92,10 +92,12 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 /* ---------- bottom bar: Keep playing (or tip B) ---------- */
 .bar { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--bar) + env(safe-area-inset-bottom)); background: var(--cream); border-top: 2.5px solid var(--ink); display: flex; padding: 7px 12px env(safe-area-inset-bottom); z-index: 5; }
 .bar .chip { height: 42px; }
-.bar .chip.keep img { width: 30px; height: 30px; }
+.bar .chip.keep img, .bar .chip.keep .kimg { width: 30px; height: 30px; }
 .chip { height: 46px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--cream); box-shadow: 0 3px 0 var(--ink); display: flex; align-items: center; gap: 8px; padding: 0 13px; font-size: 14px; font-weight: 900; white-space: nowrap; cursor: pointer; }
 .chip.keep { flex: 1; min-width: 0; padding-left: 5px; background: #fff3d1; }
 .chip.keep img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); object-fit: cover; flex: none; }
+.chip.keep .kimg { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); background: #fff7e8; overflow: hidden; flex: none; display: grid; place-items: center; }
+.chip.keep .kimg svg { width: 120%; height: 120%; display: block; }
 .chip.keep span { min-width: 0; overflow: hidden; }
 .chip.keep small { display: block; font-size: 10.5px; font-weight: 800; color: var(--soft); line-height: 1; }
 .chip.keep b { display: block; font-size: 14px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
@@ -185,7 +187,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   :root { --bar: 56px; }
   .bar { padding-top: 6px; }
   .bar .chip { height: 38px; }
-  .bar .chip.keep img { width: 26px; height: 26px; }
+  .bar .chip.keep img, .bar .chip.keep .kimg { width: 26px; height: 26px; }
   .chip.keep b { font-size: 13px; }
   .chip.sqgo { padding: 0 9px 0 6px; gap: 3px; font-size: 12.5px; }
   .bar { gap: 6px; padding-left: 8px; padding-right: 8px; }

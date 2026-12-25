@@ -69,7 +69,8 @@
     return !!favs[id];
   }
   const favGames = () => GAMES.filter(isFav).sort((a, b) => favs[b.id] - favs[a.id]);
-  const lastPlayed = () => GAMES.filter((g) => tapped[g.id]).sort((a, b) => tapped[b.id] - tapped[a.id])[0] || null;
+  // the racer counts too, on the website (it is not on the games list yet: Jaime, 2026-12-25)
+  const lastPlayed = () => GAMES.concat(T.speedwayOn && T.speedwayOn() ? [SPEED] : []).filter((g) => tapped[g.id]).sort((a, b) => tapped[b.id] - tapped[a.id])[0] || null;
 
   // ---------- building versions (cozy.town, shared with the closet's Town tab) ----------
   function loadPick() {
@@ -377,7 +378,7 @@
   function bar() {
     const last = lastPlayed();
     if (last) {
-      $("bar").innerHTML = `<a class="chip keep" href="${last.url}" data-id="${last.id}"><img src="${last.img}" alt=""><span><small>Keep playing</small><b>${esc(last.name)}</b></span><svg class="go-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` + BOARD_PILL;
+      $("bar").innerHTML = `<a class="chip keep" href="${last.url}" data-id="${last.id}">${last.speedway ? `<span class="kimg" aria-hidden="true">${T.icon("speedway", pick.speedway, 34, 34)}</span>` : `<img src="${last.img}" alt="">`}<span><small>Keep playing</small><b>${esc(last.name)}</b></span><svg class="go-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` + BOARD_PILL;
     } else {
       $("bar").innerHTML = `<div class="chip keep hello"><span><b>Tap a place to see its games</b><small>Every game in the arcade lives somewhere in town</small></span></div>` + BOARD_PILL;
     }
