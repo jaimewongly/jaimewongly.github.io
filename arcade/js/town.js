@@ -470,14 +470,14 @@
   const newest = BASE.reduce((m, g) => (ADDED[g.id] > m ? ADDED[g.id] : m), "");
   const where = (g) => { const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
   const PAPER = ["#fffaf3", "#fff1c4", "#ffe1e6", "#dff1fb"], PIN = ["#f0745c", "#8fd0f2", "#ffd166", "#9fe0b8", "#f9aebd"], TILT = [-3, 2.5, 2, -2.5, -2, 3];
-  let board = null, bPages = [], bAt = 0;
+  let board = null, bPages = [], bAt = 0, bRe = null, bBack = null;   // bRe: the posting dates when re-reading (the town square board)
   // "New friend in town!" (Jaime, 2026-12-24): when a friend moves in, the same board carries one more kind of paper, with
   // their face, a hello and where to find them. It is all in this list; a friend is on the board until their last day,
   // on the board's own rules: never on a first visit, and once it has been closed it is seen (arcade.pals: the ids seen).
   // With two new games or fewer the friend shares their page; with more, the friend has the last page.
   // (Snowball the white pig's id is "snowpig": "snowball" is the polar bear, shown as Pudding.)
   const NEW_PALS = [
-    { id: "snowpig", name: "Snowball", until: "2027-01-31", img: "img/friends/party-snowpig.png",
+    { id: "snowpig", name: "Snowball", date: "2026-12-24", until: "2027-01-31", img: "img/friends/party-snowpig.png",
       hello: "He rides the balloon in Lofty, and he loves anything that spins.",
       links: [["Play Lofty", "/balloon-heights/"], ["Dress him up", "/dress-up/"]] },
   ];
@@ -546,11 +546,12 @@
     return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}"><i class="pin"></i><img src="${g.img}" alt="" width="480" height="480" decoding="async"><b>${esc(g.name)}</b><small>${esc(where(g))}</small></a>`;
   }
   function drawBoard() {
-    const pg = bPages[bAt], big = (bPages.length === 1 && pg.length <= 4) || pg.every((n) => n.pal || n.upd), many = bPages.length > 1;
+    const pg = bPages[bAt], big = (bRe ? pg.length <= 4 : bPages.length === 1 && pg.length <= 4) || pg.every((n) => n.pal || n.upd), many = bPages.length > 1;
     const pals = pg.filter((n) => n.pal).length, wide = pg.filter((n) => n.pal || n.upd).length;   // friends and updates: the long papers
     board.querySelector(".nb-sign").classList.toggle("long", wide === pg.length);
     board.querySelector(".nb-foot").hidden = !many && wide === pg.length;   // the letter is about the games
     board.querySelector(".nb-sign b").textContent = !wide ? "New games!" : pals === pg.length ? (pals > 1 ? "New friends in town!" : "New friend in town!") : "New in town!";
+    board.querySelector(".nb-sign small").textContent = bRe && bRe[bAt] ? `posted ${longDay(bRe[bAt])}` : "posted by the Town Hall";
     const cork = board.querySelector(".nb-cork");
     cork.className = `nb-cork ${big ? "big" : "small"} n${pg.length}`;
     board.querySelector(".nb-notes").innerHTML = pg.map(paper).join("");
@@ -562,12 +563,19 @@
   function boardSeen() { if (newest) put("arcade.board", newest); palsSeen(); updsSeen(); }
   function closeBoard() {
     if (!board) return;
-    boardSeen(); const b = board; board = null; document.body.classList.remove("board-open");
+    if (!bRe) boardSeen();   // re-reading never counts as seeing: a pop-up still to come still pops up
+    const b = board; board = null; bRe = null; document.body.classList.remove("board-open");
     b.classList.add("out"); setTimeout(() => b.remove(), 220);
+    if (bBack && document.contains(bBack)) bBack.focus({ preventScroll: true }); bBack = null;
   }
-  function openBoard() {
+  function openBoard(re) {
+    if (board) return false;
+    bRe = null; bBack = null;
+    if (re) { if (!re.length) return false; bPages = re.map((n) => n.pg); bRe = re.map((n) => n.date); bAt = 0; bBack = document.activeElement; }
+    else {
     const pals = palList().map((pal) => ({ pal })).concat(updList().map((upd) => ({ upd }))), list = boardList(); if (!list.length && !pals.length) return false;
     bPages = !list.length ? [pals] : pals.length && list.length <= 2 ? [pals.concat(list.map((g) => ({ g })))] : boardPages(list).concat(pals.length ? [pals] : []); bAt = 0;
+    }
     board = document.createElement("div");
     // the dialog is the whole dimmed overlay, not the board: the app (cozy-arcade-app's app-bridge.js) pads a dialog
     // clear of the notch and lets it scroll, and a board that scrolled would clip its own sign and X
@@ -586,11 +594,11 @@
       if (t.closest("[data-bclose]") || !t.closest(".nb")) { e.preventDefault(); buzz("light"); closeBoard(); return; }
       const pgb = t.closest("[data-bpage]");
       if (pgb) { e.preventDefault(); buzz("light"); const n = bAt + (pgb.dataset.bpage === "prev" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } return; }
-      if (t.closest("a[data-pal]")) { buzz("select"); boardSeen(); return; }   // the link goes on
+      if (t.closest("a[data-pal]")) { buzz("select"); if (!bRe) boardSeen(); return; }   // the link goes on
       const ua = t.closest("a[data-upd]");
-      if (ua) { buzz("select"); tapped[ua.dataset.upd] = Date.now(); put("arcade.played", tapped); if (window.arcadeUpdateSeen) window.arcadeUpdateSeen(ua.dataset.upd); boardSeen(); return; }   // on to the game
+      if (ua) { buzz("select"); tapped[ua.dataset.upd] = Date.now(); put("arcade.played", tapped); if (window.arcadeUpdateSeen) window.arcadeUpdateSeen(ua.dataset.upd); if (!bRe) boardSeen(); return; }   // on to the game
       const a = t.closest("a[data-bid]");
-      if (a) { buzz("select"); tapped[a.dataset.bid] = Date.now(); put("arcade.played", tapped); boardSeen(); return; }   // the link goes on to the game
+      if (a) { buzz("select"); tapped[a.dataset.bid] = Date.now(); put("arcade.played", tapped); if (!bRe) boardSeen(); return; }   // the link goes on to the game
       // the cork, the frame, the sign: nothing
     });
     setTimeout(() => { const nb = board && board.querySelector(".nb"); if (nb) nb.focus({ preventScroll: true }); }, 60);   // the board itself, so no ring shows on a tap
@@ -606,7 +614,24 @@
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
     }
   }, true);
-  addEventListener("pagehide", () => { if (board) boardSeen(); });
+  addEventListener("pagehide", () => { if (board && !bRe) boardSeen(); });
+  // "Re-read the notices" (Jaime, 2026-12-25), from the town square board (town-board.js): the board's own pages again,
+  // whether or not they were seen and whatever their last day: each day's "New games!", each new friend and each big
+  // update, newest first, at most the latest 6. It is all from the same lists, so a future notice lands here by itself.
+  // Re-reading changes no seen key (arcade.board, arcade.pals, arcade.updBoard).
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function longDay(d) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ""); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]}` : ""; }
+  function rereadNotes() {
+    const notes = [];
+    NEW_PALS.forEach((p) => notes.push({ date: p.date || "", pg: [{ pal: p }] }));
+    Object.keys(UPD).forEach((id) => { const g = BY.get(id); if (g && !HIDDEN.includes(id)) notes.push({ date: UPD[id].date, pg: [{ upd: g }] }); });
+    const days = {};
+    BASE.forEach((g) => { const d = ADDED[g.id]; if (d > BOARD_FROM) (days[d] = days[d] || []).push(g); });
+    Object.keys(days).forEach((d) => boardPages(days[d]).forEach((pg) => notes.push({ date: d, pg })));
+    notes.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));   // a stable sort: on one day, the friend, then the update, then the games
+    return notes.slice(0, 6);
+  }
+  window.townReread = () => { buzz("select"); return openBoard(rereadNotes()); };
 
   // ---------- start ----------
   // being here is choosing Town: every "back to the arcade" link (index.html) now brings this visitor back here
