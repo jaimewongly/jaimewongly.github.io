@@ -39,6 +39,9 @@ window.ARCADE_ADDED = {
   "slitherlink": "2026-12-21", "crossroads": "2026-12-21", "galaxies": "2026-12-21", "balance": "2026-12-21",
   "toy-box": "2026-12-21",
   "spot-of-tea": "2026-12-25", "the-usual": "2026-12-25", "mole-pop": "2026-12-25",
+  // Toot Toot Rally: not in ARCADE_GAMES yet (website town only, at the Speedway; the app gets it in its first update).
+  // The town's notice board announces it from this date (town.js SPEED).
+  "racer": "2026-12-25",
 };
 
 // UPDATED: a big update to a game players already know (Jaime, 2026-12-25: "almost as big as a new game").
