@@ -50,7 +50,6 @@ SUBJECT = {
     "lantern-festival":      (424, 322, 776, 674),    # 7x7 Easy with lanterns lit after four hints (refreshed 2026-12-21)
     "big-top-meadow":        (428, 192, 772, 524),
     "lets-go-fishing-remake": (24, 150, 744, 490),    # Sheba in the boat, rod up, fish shadows (house eyes, 2026-12-20)
-    "flying-pig-racers":     (232, 54, 968, 592),    # 760x720 capture of ?shot&round=5&steps=40, centred: mid-race, rainbow trail
     "snowfall-stars":        (420, 356, 796, 714),    # 8x8 Medium with three stars placed (refreshed 2026-12-21)
     "yarn-paws":             (522, 128, 1120, 720),    # 6x6 Medium Endless, fresh: kittens with the house eyes (2026-12-20)
     "teacup-cryptics":       (102, 118, 674, 610),   # puzzle 3 just started: clue bar + grid, three scattered letters, no whole answer (Rosie era)
@@ -58,7 +57,6 @@ SUBJECT = {
     "chess-pals":            (176, 140, 702, 664),    # warm-wood board, classic pieces (fbe135c), mid-game vs Daisy: the board only (Daisy peeks beside it)
     "parcel-post":           (517, 88, 1043, 613),    # 7x7 Medium mid-sheet, 7 of 12 parcels wrapped
     "tile-garden":           (538, 110, 1006, 650),   # values from the Tile Garden session (d5f7fdc); rebuilds the live tile (2026-12-20)
-    "flying-pig-racers":     (96, 60, 1104, 636),     # ?shot&round=3&steps=40: mid-race, rainbow trails, the sky obstacles (2026-12-20)
     "sparkle-swap":          (430, 96, 1112, 716),     # Midnight sky look: board, bombs, a cross gem and rainbow gem D (8ab6ebd), the sky and stitched lining around it (2026-12-20)
     # coming-soon placeholders (2026-12-21): fresh boards, the art will change, so re-capture when it does
     "bath-time":             (446, 334, 753, 640),
@@ -81,8 +79,8 @@ COLOR = {  # each game's tile colour in arcade/js/games.js
     "sunny-stacks": "#bfe5cb", "sunny-slice": "#ffb39a", "snack-snake": "#c8e89a", "cookie-rush": "#ffc7a3",
     "fours-company": "#d9c4f0", "moss-and-pip": "#c5e3a5", "music-shrine": "#f3b9a0",
     "lantern-festival": "#ffc4b0", "big-top-meadow": "#ffb8b0", "lets-go-fishing-remake": "#9fd8dc",
-    "flying-pig-racers": "#ffc9d5", "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
-    "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#cde3c0", "chess-pals": "#d6ebc4", "tile-garden": "#cfe8b8", "parcel-post": "#b8d8f8", "sparkle-swap": "#d3d6f3", "flying-pig-racers": "#ffd6e4",
+    "yarn-paws": "#f6c8e0", "snowfall-stars": "#cfe4f7",
+    "teacup-cryptics": "#ffe6c4", "spider-solitaire": "#cde3c0", "chess-pals": "#d6ebc4", "tile-garden": "#cfe8b8", "parcel-post": "#b8d8f8", "sparkle-swap": "#d3d6f3",
     "bath-time": "#a8dcf0", "cake-stacks": "#ffcfb8", "masyu": "#b9daf3", "slitherlink": "#b5e3d3", "crossroads": "#b8e3a0", "balance": "#a9dedb", "toy-box": "#8fa883", "galaxies": "#d9cdf0",
     "cookie-box": "#f9cdd6", "circuit-trace": "#b9dcc4", "hamster-tubes": "#f3dca6",
 }
@@ -107,7 +105,6 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "lantern-festival": ("lantern-festival", "lanternfestival"),
     "big-top-meadow": ("big-top-meadow", "bigtopmeadow"),
     "lets-go-fishing-remake": ("lets-go-fishing", "letsgofishingremake"),
-    "flying-pig-racers": ("flying-pig-racers", "flyingpigracersremake"),
     "yarn-paws": ("yarn-paws", "yarnpaws"),
     "snowfall-stars": ("snowfall-stars", "snowfallstars"),
     "spider-solitaire": ("spider-solitaire", "spidersolitaire"),
@@ -121,7 +118,6 @@ NAMES = {  # id: (arcade img name, portfolio images name)
     "crossroads": ("crossroads", "crossroads"), "balance": ("balance", "balance"), "toy-box": ("toy-box", "toybox"),
     "galaxies": ("galaxies", "galaxies"),
     "cookie-box": ("cookie-box", "cookiebox"), "circuit-trace": ("circuit-trace", "circuittrace"), "hamster-tubes": ("hamster-tubes", "hamstertubes"),
-    "flying-pig-racers": ("flying-pig-racers", "flyingpigracersremake"),
 }
 
 # Portfolio-only cards (no arcade tile): the card's old picture, framed whole.
@@ -133,7 +129,6 @@ PORTFOLIO_ONLY = {
     "elmo-portfolio":       ("elmo.jpg",                "#f4a39b", "elmo.jpg"),                # Elmo red
     "elmo-future":          ("elmo2.png",               "#f4a39b", "elmo2.jpg"),               # old file was AVIF named .jpg
     "music-shrine-classic": ("musicshrine-classic.jpg", "#e8c48a", "musicshrine-classic.jpg"), # candle glow
-    "flying-pig-racers":    ("flyingpigracers.png",     "#f7bfd0", "flyingpigracers.png"),     # the pig
     "rocket-pilot":         ("rocketpilot.png",         "#f3b27a", "rocketpilot.png"),         # orange blocks
     "laser-defender":       ("laserdefender.png",       "#b9a6ec", "laserdefender.png"),       # purple ships
     "lets-go-fishing":      ("letsgofishing.jpg",       "#8fd0d8", "letsgofishing.jpg"),       # the lake
@@ -142,17 +137,16 @@ MASCOT = {"carrot-patch": "carrot-patch-bunny.png", "big-top-meadow": "big-top-m
           "sock-drawer": "sock-drawer-tumble.png", "teacup-cryptics": "teacup-cryptics-rosie.png",
           "parcel-post": "parcel-post-mabel.png", "snowfall-stars": "snowfall-stars-snowball.png", "yarn-paws": "yarn-paws-mochi.png",
           "cookie-rush": "cookie-rush-cubby.png", "cozy-kitchen": "cozy-kitchen-pepper.png", "chess-pals": "chess-pals-daisy.png",
-          "tile-garden": "tile-garden-hazel.png", "spider-solitaire": "spider-solitaire-lacey.png", "flying-pig-racers": "flying-pig-racers-rosie.png"}
+          "tile-garden": "tile-garden-hazel.png", "spider-solitaire": "spider-solitaire-lacey.png"}
 # mascot art is rendered from each game's own drawing code (transparent PNG, cropped to the character)
 # each mascot's head: (top of the skull, under any hat or ears; the chin) as shares of the art's height, and the face's centre across;
-# round all-in-one characters (Lacey, the teapot, Rosie the pig) count their whole round body-head.
+# round all-in-one characters (Lacey, the teapot) count their whole round body-head.
 # Every mascot is sized so its head is the same height on every tile, its head top at the same spot (Jaime, 2026-12-21)
 HEAD = {"big-top-meadow-bear.png": (0.260, 0.661, 0.450),
         "carrot-patch-bunny.png": (0.296, 0.706, 0.529),
         "chess-pals-daisy.png": (0.300, 0.701, 0.480),
         "cookie-rush-cubby.png": (0.180, 0.638, 0.420),
         "cozy-kitchen-pepper.png": (0.180, 0.619, 0.420),
-        "flying-pig-racers-rosie.png": (0.100, 0.596, 0.560),
         "parcel-post-mabel.png": (0.140, 0.636, 0.460),
         "snowfall-stars-snowball.png": (0.020, 0.564, 0.500),
         "sock-drawer-tumble.png": (0.100, 0.624, 0.433),

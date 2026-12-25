@@ -17,7 +17,7 @@
 // HIDDEN: games taken off the arcade (Jaime's pick, 2026-12-20). They keep their entries, tiles and card-kit
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
-window.ARCADE_HIDDEN = ["flying-pig-racers", "lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
+window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
 
 
 // ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
@@ -140,7 +140,6 @@ window.ARCADE_ORDER = [
   "teeny-golf",
   "little-pinball",
   "bonk-a-clown",
-  "flying-pig-racers",
   "lets-go-fishing",
   "moss-and-pip",
   "snack-snake",
@@ -149,15 +148,6 @@ window.ARCADE_ORDER = [
 ];
 
 window.ARCADE_GAMES = [
-  {
-    id: "flying-pig-racers", name: "Flying Pig Racers", url: "/flying-pig-racers-remake/", img: "img/flying-pig-racers.jpg",
-    blurb: "Race rainbow trails through the sky with Rosie the pig.", color: "#ffd6e4", tags: ["action"],
-    read(s) {
-      const v = s.json("flyingpigs.save") || {};
-      const best = +v.best || 0, round = +v.bestRound || 0;
-      return { stats: [best && `Best ${best.toLocaleString()}`, round > 1 && `Round ${round}`] };
-    },
-  },
   {
     id: "cookie-rush", name: "Cookie Rush", url: "/cookie-rush/", img: "img/cookie-rush.jpg",
     blurb: "Mix, bake, ice and pack orders before closing.", color: "#ffc7a3", tags: ["action"],
