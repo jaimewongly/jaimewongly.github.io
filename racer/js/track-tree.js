@@ -160,7 +160,7 @@
   S(at.plat2 + 20, "trunk", 5.6); S(at.pool + 50, "trunk", 6.8); S(at.nest + 40, "trunk", -6.2);
   S(at.reveal + 70, "trunk", 6.0); S(at.land + 30, "trunk", 6.4); S(at.home + 70, "trunk", 6.6);
   // the Town Hall (a grand treehouse with a clock), the welcome sign
-  S(at.start + 70, "hall", 3.2);
+  S(at.start + 70, "hall", 4.9);
   S(at.walk1 - 14, "tsign", -2.3);
   // the canopy pool: a wooden-rimmed pool on the platform's edge, its waterfall spilling off into the mist
   S(at.pool + 46, "falls", 2.9, { ph: 0 });

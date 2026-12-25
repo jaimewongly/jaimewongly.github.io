@@ -56,6 +56,8 @@
   // the switchbacks: the mountain on the inside of each hairpin, the drop on the outside
   range(at.sw1, at.ridge, (s) => { s.zone = "cliff"; s.hill = s.curve < -0.5 ? -1 : s.curve > 0.5 ? 1 : -1; });
   range(at.ridge, at.tunnel, (s) => { s.zone = "ridge"; s.hill = -1; });
+  // the mountain road is narrow: the rock wall on one side, the guard rail over the drop on the other
+  range(at.sw1, at.tunnel, (s) => { s.wall = 1.6; });
   range(at.tunnel, at.vista, (s) => { s.zone = "tunnel"; s.wall = 1.5; });
   range(at.vista, at.falls, (s) => { s.zone = "lake"; });
   // the glacier lake on the left, closest at the bottom of the descent
@@ -81,14 +83,16 @@
     for (const side of [-1, 1]) {
       const r = rnd();
       if (s.zone === "cliff" || s.zone === "ridge") {
-        if (side === s.hill) {   // the mountain side: a rock wall close by, pines clinging on
-          if (i % 6 === (side < 0 ? 0 : 3)) S(i, "crag" + Math.floor(rnd() * 3), side * (2.7 + rnd() * 0.3));
-          else if (r < 0.2) S(i, rnd() < 0.5 ? "boulder" : PINES[Math.floor(rnd() * 3)], side * (2.15 + rnd() * 0.2));
-        } else {   // the drop: a wooden guard rail, the odd pine poking up from below, the view
-          if (i % 6 === 0) S(i, "guard", side * 1.55);
-          if (r < 0.12 && !s.rail) S(i, PINES[Math.floor(rnd() * 3)], side * (2.6 + rnd() * 2));
+        if (side === s.hill) {   // the mountain side: a towering rock wall right beside the road (an overhang now and then)
+          const wallHere = true;
+          if (wallHere) S(i, (i % 39 === 0 && s.zone === "cliff") ? "cwall3" : "cwall" + Math.floor(rnd() * 3), side * (1.86 + rnd() * 0.06));
+          if (wallHere && rnd() < 0.25) S(i + 1, "cwall" + Math.floor(rnd() * 3), side * (1.9 + rnd() * 0.08));
+          if (r < 0.1) S(i, "aflowers", side * 1.36);
+        } else {   // the drop: a wooden guard rail all along, pine tops poking up from far below, the valley beyond
+          S(i, "guard", side * 1.6);
+          if (!s.rail) for (let k = 0; k < 2; k++) if (rnd() < 0.45) S(i, "deep", side * (2.1 + rnd() * 3.6), { v: Math.floor(rnd() * 3), d: 1200 + rnd() * 2400 });
         }
-        if (s.zone === "ridge" && rnd() < 0.08 && side === s.hill) S(i, "snowbank", side * 1.9);
+        if (s.zone === "ridge" && rnd() < 0.08 && side === s.hill) S(i, "snowbank", side * 1.5);
         continue;
       }
       if (s.zone === "lake" && side < 0 && s.lake < 30) {   // the lake shore: a few pines and flowers, then water
@@ -141,6 +145,20 @@
   S(at.lakeside + 120, "dock", -(seg(at.lakeside + 120).lake + 0.4));
   S(at.lakeside + 60, "cabin1", 3.6);
   S(at.lakeside + 200, "cabin0", 3.5);
+  // the great peaks: towering mountains close by on the mountain side of the switchbacks (they loom up out of the haze
+  // and swing past on every hairpin), more across the valley, and the biggest of all right over the tunnel
+  for (let i = at.sw1 - 40, k = 0; i < at.ridge + 60; i += 34, k++) {
+    const sd = seg(i + 30).hill || -1;
+    S(i, "mpeak" + (k % 3), sd * (13 + (k % 4) * 2.5));
+    if (k % 2) S(i + 17, "mpeak" + ((k + 1) % 3), -sd * (21 + (k % 3) * 3));
+  }
+  for (const [i, x] of [[at.meadow, 15], [at.creek + 40, -18], [at.home + 40, -17], [at.home + 150, 18]]) S(i, "mpeak" + (i % 3), x);
+  // across the glacier lake: the glacier pouring down to the water, and peaks all along the far shore
+  for (const [i, x] of [[at.vista + 70, -24], [at.lakeside + 150, -26], [at.lakeside + 260, -22]]) S(i, "glacier", x);
+  for (const [i, x] of [[at.vista + 60, 15], [at.lakeside + 30, 14], [at.lakeside + 160, 16], [at.falls + 20, 15]]) S(i, "mpeak" + (i % 3), x);
+  // the gondola lift up the mountain behind the village
+  S(at.start + 80, "gondola", 6.0);
+  S(at.home + 180, "gondola", -6.2);
   // the start arch
   S(START, "gantry", 0, { wide: true });
 
