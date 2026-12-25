@@ -238,9 +238,10 @@
   }
 
   // ---------- tiles and sheets ----------
+  const updOf = (g) => (window.arcadeUpdate ? window.arcadeUpdate(g.id, S) : null);   // a big update's ribbon (games.js ARCADE_UPDATED)
   const heart = (g) => `<button type="button" class="h" data-fav="${g.id}" aria-pressed="${isFav(g)}" aria-label="Favourite ${esc(g.name)}">${isFav(g) ? IC.heartOn || "" : IC.heartOff || ""}</button>`;
   const tile = (g) => `<li class="t"><a href="${g.url}${g.q || ""}" data-id="${g.id}" aria-label="Play ${esc(g.name)}${g.theme ? `, ${esc(g.theme)}` : ""}"><img src="${g.img}" alt="" loading="lazy" decoding="async" width="480" height="480">
-    ${played(g) ? "" : `<span class="new">New!</span>`}<b>${esc(g.name)}</b><i>${esc(KIND[g.id] || "")}</i></a>${heart(g)}</li>`;
+    ${!played(g) ? `<span class="new">New!</span>` : updOf(g) ? `<span class="new upd">${esc(updOf(g).label)}</span>` : ""}<b>${esc(g.name)}</b><i>${esc(KIND[g.id] || "")}</i></a>${heart(g)}</li>`;
   const X = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6,6 L18,18 M18,6 L6,18" stroke="#7a4e32" stroke-width="3" stroke-linecap="round"/></svg>`;
   const CHECK = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5,12 L10,17 L19,7" fill="none" stroke="#7a4e32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const BRUSH = (px) => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><path d="M14,4 L20,10 L11,19 L5,13Z" fill="#bfe7e4" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><path d="M5,13 L3,21 L11,19" fill="#ffe08a" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>`;
@@ -387,7 +388,7 @@
   }
 
   // ---------- events ----------
-  function go(e, a) { const id = a.dataset.id; if (id) { tapped[id] = Date.now(); put("arcade.played", tapped); bar(); } }
+  function go(e, a) { const id = a.dataset.id; if (id) { tapped[id] = Date.now(); put("arcade.played", tapped); if (window.arcadeUpdateSeen) window.arcadeUpdateSeen(id); bar(); } }
   // a long-press opens Edit for that place; the click the browser sends when the finger lifts must not then pick
   // whatever the sheet put under it (a version tile, the dim). Swallowed in capture, wherever it lands, but only
   // just after the lift, so a phone that sends no click (iOS may not) can't eat the next deliberate tap.
@@ -490,10 +491,30 @@
     return NEW_PALS.filter((p) => !seen.includes(p.id) && now <= p.until);
   }
   function palsSeen() { put("arcade.pals", NEW_PALS.map((p) => p.id)); }
+  // "New in town: 9 new worlds in Teeny Golf!" (Jaime, 2026-12-25): a big update to a game this player already knows
+  // (games.js ARCADE_UPDATED) pins one paper, on the friends' rules: never on a first visit, only to someone whose save
+  // shows they haven't tried the new part, until its last day, and once the board is closed it is seen
+  // (arcade.updBoard: the "id@date"s seen). Test: ?board=demo&upd=1.
+  const UPD = window.ARCADE_UPDATED || {};
+  const updKey = (id) => `${id}@${UPD[id].date}`;
+  function updList() {
+    const all = Object.keys(UPD).map((id) => BY.get(id)).filter((g) => g && !HIDDEN.includes(g.id));
+    if (q.get("board") === "demo") return q.get("upd") ? all : [];
+    if (q.get("board") === "show") return all;
+    const back = raw("arcade.board") || raw("arcade.lastVisit") || raw("arcade.towntip") || raw("arcade.townseen") || Object.keys(tapped).length;
+    if (!back) { updsSeen(); return []; }   // a first visit: nothing
+    let seen = []; try { const v = json("arcade.updBoard"); if (Array.isArray(v)) seen = v; } catch (e) { /* none */ }
+    const now = dayStr(new Date());
+    return all.filter((g) => { const u = UPD[g.id]; if (seen.includes(updKey(g.id)) || now > u.until) return false; try { return !!u.fresh(S); } catch (e) { return false; } });
+  }
+  function updsSeen() { put("arcade.updBoard", Object.keys(UPD).map(updKey)); }
+  const updPaper = (g, k) => { const u = UPD[g.id];
+    return `<div class="bn bn-pal bn-upd" style="--tilt:${k % 2 ? 1.5 : -1.5}deg;--paper:#fff1c4;--pin:#f0745c;--k:${k}"><i class="pin"></i><img src="${g.img}" alt="" width="480" height="480" decoding="async">
+      <div><b>${esc(u.head)}</b><small>${esc(u.note)}</small><span class="bn-go"><a href="${g.url}${g.q || ""}" data-upd="${g.id}">Play ${esc(g.name)}</a></span></div></div>`; };
   const palPaper = (p, k) => `<div class="bn bn-pal" style="--tilt:${k % 2 ? 1.5 : -1.5}deg;--paper:#fffaf3;--pin:#ffd166;--k:${k}"><i class="pin"></i><img src="${p.img}" alt="" width="157" height="220" decoding="async">
       <div><b>Say hello to ${esc(p.name)}!</b><small>${esc(p.hello)}</small><span class="bn-go">${p.links.map(([t, u]) => `<a href="${u}" data-pal="${p.id}">${esc(t)}</a>`).join("")}</span></div></div>`;
   function boardList() {
-    if (q.get("board") === "demo") return BASE.slice().sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0)).slice(0, +(q.get("n") || 4));
+    if (q.get("board") === "demo") return BASE.slice().sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0)).slice(0, +(q.get("n") || (q.get("upd") ? 0 : 4)));   // ?board=demo&upd=1: the update's page alone
     const seen = raw("arcade.board"), last = raw("arcade.lastVisit");
     const back = seen || last || raw("arcade.towntip") || raw("arcade.townseen") || Object.keys(tapped).length;
     if (!back || !newest) { if (newest) put("arcade.board", newest); return []; }   // a first visit: nothing
@@ -519,16 +540,17 @@
     if (n.more != null) return `<button type="button" class="bn bn-more" data-bpage="next" style="${st}"><i class="pin"></i><b>...and ${n.more} more new game${n.more === 1 ? "" : "s"}!</b>
       <svg viewBox="0 0 46 22" width="46" height="22" aria-hidden="true"><path d="M3 11 H35 M27 3 L37 11 L27 19" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><small>tap to turn the page</small></button>`;
     if (n.pal) return palPaper(n.pal, k);
+    if (n.upd) return updPaper(n.upd, k);
     if (n.lots) return `<div class="bn bn-more bn-lots" style="${st}"><i class="pin"></i><b>and lots more!</b><small>Search the town to find them all</small></div>`;
     const g = n.g;
     return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}"><i class="pin"></i><img src="${g.img}" alt="" width="480" height="480" decoding="async"><b>${esc(g.name)}</b><small>${esc(where(g))}</small></a>`;
   }
   function drawBoard() {
-    const pg = bPages[bAt], big = (bPages.length === 1 && pg.length <= 4) || pg.every((n) => n.pal), many = bPages.length > 1;
-    const pals = pg.filter((n) => n.pal).length;
-    board.querySelector(".nb-sign").classList.toggle("long", pals === pg.length);
-    board.querySelector(".nb-foot").hidden = !many && pals === pg.length;   // the letter is about the games
-    board.querySelector(".nb-sign b").textContent = !pals ? "New games!" : pals === pg.length ? (pals > 1 ? "New friends in town!" : "New friend in town!") : "New in town!";
+    const pg = bPages[bAt], big = (bPages.length === 1 && pg.length <= 4) || pg.every((n) => n.pal || n.upd), many = bPages.length > 1;
+    const pals = pg.filter((n) => n.pal).length, wide = pg.filter((n) => n.pal || n.upd).length;   // friends and updates: the long papers
+    board.querySelector(".nb-sign").classList.toggle("long", wide === pg.length);
+    board.querySelector(".nb-foot").hidden = !many && wide === pg.length;   // the letter is about the games
+    board.querySelector(".nb-sign b").textContent = !wide ? "New games!" : pals === pg.length ? (pals > 1 ? "New friends in town!" : "New friend in town!") : "New in town!";
     const cork = board.querySelector(".nb-cork");
     cork.className = `nb-cork ${big ? "big" : "small"} n${pg.length}`;
     board.querySelector(".nb-notes").innerHTML = pg.map(paper).join("");
@@ -537,14 +559,14 @@
       : `<div class="nb-letter"><i class="pin"></i><svg viewBox="0 0 30 22" width="30" height="22" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="19" rx="3" fill="#ffd9a0" stroke="#7a4e32" stroke-width="2.5"/><path d="M2.5 3 L15 12.5 L27.5 3" fill="none" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="12.5" r="3" fill="#f0745c" stroke="#7a4e32" stroke-width="1.8"/></svg><span>Welcome back! Find them in town, or search for them up top.</span></div>`;
     board.classList.remove("turn"); void board.offsetWidth; board.classList.add("turn");
   }
-  function boardSeen() { if (newest) put("arcade.board", newest); palsSeen(); }
+  function boardSeen() { if (newest) put("arcade.board", newest); palsSeen(); updsSeen(); }
   function closeBoard() {
     if (!board) return;
     boardSeen(); const b = board; board = null; document.body.classList.remove("board-open");
     b.classList.add("out"); setTimeout(() => b.remove(), 220);
   }
   function openBoard() {
-    const pals = palList().map((pal) => ({ pal })), list = boardList(); if (!list.length && !pals.length) return false;
+    const pals = palList().map((pal) => ({ pal })).concat(updList().map((upd) => ({ upd }))), list = boardList(); if (!list.length && !pals.length) return false;
     bPages = !list.length ? [pals] : pals.length && list.length <= 2 ? [pals.concat(list.map((g) => ({ g })))] : boardPages(list).concat(pals.length ? [pals] : []); bAt = 0;
     board = document.createElement("div");
     // the dialog is the whole dimmed overlay, not the board: the app (cozy-arcade-app's app-bridge.js) pads a dialog
@@ -565,6 +587,8 @@
       const pgb = t.closest("[data-bpage]");
       if (pgb) { e.preventDefault(); buzz("light"); const n = bAt + (pgb.dataset.bpage === "prev" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } return; }
       if (t.closest("a[data-pal]")) { buzz("select"); boardSeen(); return; }   // the link goes on
+      const ua = t.closest("a[data-upd]");
+      if (ua) { buzz("select"); tapped[ua.dataset.upd] = Date.now(); put("arcade.played", tapped); if (window.arcadeUpdateSeen) window.arcadeUpdateSeen(ua.dataset.upd); boardSeen(); return; }   // on to the game
       const a = t.closest("a[data-bid]");
       if (a) { buzz("select"); tapped[a.dataset.bid] = Date.now(); put("arcade.played", tapped); boardSeen(); return; }   // the link goes on to the game
       // the cork, the frame, the sign: nothing

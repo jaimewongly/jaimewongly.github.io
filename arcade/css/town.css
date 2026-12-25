@@ -139,6 +139,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .t .h[aria-pressed="true"] { background: var(--pink); }
 .t .h svg { width: 19px; height: 19px; }
 .t .new { position: absolute; left: 6px; top: 6px; background: var(--mint); border: 2px solid var(--ink); border-radius: 999px; font-size: 10px; font-weight: 900; padding: 0 7px; }
+.t .new.upd { background: var(--yel); white-space: nowrap; }   /* a big update to a played game (games.js ARCADE_UPDATED) */
 .t.hop > button { border-style: dashed; box-shadow: none; background: #fff6e2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 10px; cursor: pointer; min-height: 130px; text-align: center; }
 .t.hop b { padding: 0; font-size: 13px; } .t.hop small { font-size: 10.5px; font-weight: 800; color: var(--soft); }
 
@@ -296,6 +297,7 @@ body.board-open { overflow: hidden; }
 /* "New friend in town!": one wide paper across the board, the friend on the left, the hello and two little links beside them */
 .bn-pal { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 10px; padding: 12px 10px 10px; text-align: left; cursor: default; }
 .bn.bn-pal img { flex: none; width: 34%; max-width: 120px; aspect-ratio: 157 / 220; object-fit: contain; border: 0; border-radius: 0; background: none; }
+.bn.bn-upd img { width: 32%; max-width: 116px; aspect-ratio: 1; object-fit: cover; border: 2.5px solid var(--ink); border-radius: 8px; background: #fff; }   /* a big update: the game's cover */
 .bn-pal b { margin-top: 0; font-size: 16px; color: #d95a46; }
 .bn-pal small, .nb-cork.small .bn-pal small { margin-top: 4px; font-size: 12.5px; line-height: 1.3; color: var(--ink); }
 .bn-go { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
