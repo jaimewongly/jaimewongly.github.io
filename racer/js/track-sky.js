@@ -212,6 +212,9 @@
     if (Math.abs(v - DB.lift) > 1e-4) setLift(v);
   }
   const dodge = (k, target) => target;
+  // AIRBORNE JUMPS (js/jumps.js): fly off the top of the drawbridge while it's up (the higher it is, the bigger the
+  // jump), and a little hop off the crest of the stone hump bridge on the rainbow isle
+  const jumps = [{ seg: at.draw + HALF - 1, power: () => 250 + 650 * DB.lift, when: () => DB.lift > 0.35 }, { seg: at.hump + 9, power: 1000 }];
 
   // item parcels, sweets and rainbow boost pads (down the grand bridge's far side)
   const parcels = [];
@@ -243,7 +246,7 @@
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
   const T = { id: "sky", theme: "sky", song: "sky", cup: 2, name: "Castle in the Clouds", blurb: "Over the sky bridges",
-    SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: at, bridges: BR, strips: STRIPS, drawbridge: DB,
+    SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: at, bridges: BR, strips: STRIPS, drawbridge: DB, jumps,
     obstacles: { list, reset, step, dodge, get passes() { return passes; } },
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);

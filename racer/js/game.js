@@ -8,7 +8,8 @@
   const TRACKS = window.TRACKS && window.TRACKS.length ? window.TRACKS : [TRACK];
   let T = TRACKS[0];
   const A = ART, SEG = T.SEG;
-  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE };
+  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE, jungle: window.JUNGLE || window.SCENE };
+  const J = window.JUMPS || null;   // airborne jumps (js/jumps.js): only tracks with T.jumps use them
   const TH = () => THEMES[T.theme] || SCENE;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, p) => a + (b - a) * p;
@@ -65,7 +66,7 @@
 
   // ---------- canvas ----------
   const cv = $("road"), g = cv.getContext("2d");
-  let W = 0, H = 0, DPR = 1, horizon = 0, dprCap = 1.5;
+  let W = 0, H = 0, DPR = 1, horizon = 0, dprCap = 1.5, pitch = 0;   // pitch: the camera tips down a little in a jump (px)
   function fit() {
     W = innerWidth; H = innerHeight;
     DPR = Math.min(window.devicePixelRatio || 1, dprCap);
@@ -98,6 +99,7 @@
     if (window.SEASIDE) SEASIDE.bake(SP, WORLD_W);   // Seaside Harbour's own things (js/scenery-harbour.js)
     if (window.WEST) WEST.bake(SP, WORLD_W);   // Tumbleweed Gulch's own things (js/scenery-west.js)
     if (window.MOUNTAIN) MOUNTAIN.bake(SP, WORLD_W);   // Rocky Mountain Trek's own things, the tunnel too (js/scenery-mountain.js)
+    if (window.JUNGLE) JUNGLE.bake(SP, WORLD_W);   // Beetle Jungle Climb's own things, the great tree too (js/scenery-jungle.js)
     if (window.SKYWORLD) SKYWORLD.bake(SP, WORLD_W);   // Castle in the Clouds: the bridges, the castle, the sky isles (js/scenery-sky.js)
     if (window.SCENE && SCENE.vividAll && !Q.has("soft")) SCENE.vividAll(SP);   // the bolder, punchier colours (?soft: the old look)
     for (const tr of TRACKS) { const th = THEMES[tr.theme]; try { CARD[tr.id] = th && th.card ? th.card(200, 112, SP).toDataURL() : ""; } catch (e) { CARD[tr.id] = ""; } }
@@ -139,6 +141,7 @@
     T.sweets.forEach((s) => { (segSweets.get(s.seg) || segSweets.set(s.seg, []).get(s.seg)).push(s); });
     (T.pads || []).forEach((p) => { for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (segPads.get(i) || segPads.set(i, []).get(i)).push(p); } });
     if (TH().setTrack) TH().setTrack(T);
+    if (J) J.setTrack(T);
     TRZ = TREASURES.forTrack(T.id); TREASURES.hud(TRZ); TREASURES.road(TRZ.id);   // this world's treasure on the road and in the counter (js/treasures.js)
     drawMap.base = null;
   }
@@ -297,7 +300,7 @@
     const seg = T.at(k.z), base = K.max;
     let top = base * k.top * (1 + K.sweet * k.sweets) * k.rubber;
     if (k.hit) { const p = k.hit.t / k.hit.dur; top *= 0.35 + 0.65 * p * p; }
-    if (Math.abs(k.x) > 1.02) top *= K.offRoad;
+    if (Math.abs(k.x) > 1.02 && !k.air) top *= K.offRoad;
     if (k.boostT > 0) { k.boostT -= dt; top *= k.boostM; }
     let reversing = false;
     const dr = k.drift, slow = K.driftMin * base;
@@ -342,9 +345,9 @@
     if (reversing) k.speed = Math.max(k.speed - K.accel * 0.5 * dt, -K.rev * base);
     else if (k.speed < top) k.speed = Math.min(top, k.speed + K.accel * dt * (k.speed < 0 ? 3 : k.boostT > 0 ? 2.2 : 1) * (k.speed < 0.5 * base ? 1.25 : 1));
     else k.speed = top + (k.speed - top) * Math.exp(-dt * 1.6);
-    const pct = k.speed / base, auth = Math.min(1, Math.abs(pct) * 1.6);
+    const pct = k.speed / base, auth = Math.min(1, Math.abs(pct) * 1.6) * (J ? J.grip(k) : 1);   // in the air: a little air control
     k.x += eff * dt * K.steer * auth;
-    if (pct > 0) k.x -= dt * K.steer * pct * pct * seg.curve * K.centr;
+    if (pct > 0) k.x -= dt * K.steer * pct * pct * seg.curve * K.centr * (J ? J.grip(k) : 1);
     k.x += k.bx * dt; k.bx *= Math.exp(-dt * 5);
     const wall = seg.wall || K.wall;   // the boardwalk's rails are closer in than the hedges
     if (Math.abs(k.x) > wall) {   // the hedges are soft: a bounce back towards the road and a short slow-down
@@ -355,6 +358,7 @@
     k.lean += (eff - k.lean) * Math.min(1, dt * 8);
     if (k.bumpT > 0) k.bumpT -= dt;
     k.d += k.speed * dt; k.z = mod(T.START * SEG + k.d, T.LEN);
+    if (J) J.step(k, T, dt, base);   // take off, fly, land
   }
   function endDrift(k, boost) {
     const dr = k.drift;
@@ -470,7 +474,7 @@
       if (s.kind === "jelly") {
         if (s.pop != null) { s.pop -= dt; if (s.pop <= 0) shots.splice(i, 1); continue; }   // popping (the cap): no more hits
         for (const k of karts) {
-          if (k.hit || (k === s.owner && s.t < 1.5) || (k.isPlayer && blimp)) continue;
+          if (k.hit || (k === s.owner && s.t < 1.5) || (k.isPlayer && blimp) || (J && J.h(k) > 120)) continue;   // flying over it
           if (Math.abs(lapGap(k.d, s.d)) < 160 && Math.abs(k.x - s.x) < 0.27) { hitKart(k, "jelly", s.owner); shots.splice(i, 1); break; }
         }
         continue;
@@ -525,6 +529,7 @@
   function bumps() {   // friends nudge each other gently sideways, never a crash
     for (let a = 0; a < karts.length; a++) for (let b = a + 1; b < karts.length; b++) {
       const p = karts[a], q = karts[b], dd = q.d - p.d, dx = q.x - p.x;
+      if (J && (p.air || q.air) && J.apart(p, q)) continue;   // one is flying over the other
       if (Math.abs(dd) < 300 && Math.abs(dx) < KART_HALF * 1.8) {
         const s = dx >= 0 ? 1 : -1; p.bx = -s * 1.1; q.bx = s * 1.1;
         const back = dd > 0 ? p : q, front = dd > 0 ? q : p;
@@ -617,6 +622,12 @@
     const w = K.kartW / K.camH * W / 2;
     for (const s of [-1, 1]) parts.push({ img: SP.puff, x: W / 2 + playerScreenDX() + s * w * 0.22, y: H - w * 0.1, vx: s * (40 + Math.random() * 60), vy: 40 + Math.random() * 50, t: 0, life: 0.5 + Math.random() * 0.3, size: w * (0.18 + Math.random() * 0.12), rot: 0, vr: 0 });
   }
+  if (J) J.step.onLand = (k, hard) => {   // a happy landing: a dust puff out both sides of the kart
+    const d = api.drawn; if (!d) return;
+    for (let i = 0; i < 6 + Math.round(hard * 10); i++) { const s = i % 2 ? 1 : -1;
+      parts.push({ img: SP.puff, x: d.sx + s * d.w * (0.2 + Math.random() * 0.25), y: d.y - d.w * 0.06, vx: s * (60 + Math.random() * 140) * (0.6 + hard), vy: -(20 + Math.random() * 60), t: 0, life: 0.5 + Math.random() * 0.35, size: d.w * (0.2 + Math.random() * 0.16), rot: 0, vr: 0 }); }
+    shake = Math.max(shake, 0.1 + hard * 0.18); buzz(Math.round(15 + hard * 30));
+  };
   function padBurst() {   // twinkly stars fly up off the pad round your kart
     const w = K.kartW / K.camH * W / 2, imgs = [SP.star, SP.star2, SP.star3];
     for (let i = 0; i < 14; i++) {
@@ -663,7 +674,7 @@
     const c = p.camera, s = p.screen;
     c.x = -cx; c.y = p.world.y - cy; c.z = p.world.z - cz;
     s.scale = camDepth / c.z;
-    s.x = W / 2 + s.scale * c.x * W / 2; s.y = horizon - s.scale * c.y * (H - horizon); s.w = s.scale * K.roadW * W / 2;
+    s.x = W / 2 + s.scale * c.x * W / 2; s.y = horizon - pitch - s.scale * c.y * (H - horizon); s.w = s.scale * K.roadW * W / 2;
   }
   function poly(x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
   function drawSegment(s, p1, p2) { TH().segment(g, s, p1, p2, W, T.START); }   // grass, kerbs and road paint (js/scenery.js, the track's theme)
@@ -706,17 +717,20 @@
     }
     if (k.drift.hop > 0) lift += Math.sin((K.hop - k.drift.hop) / K.hop * Math.PI) * 0.11;
     if (k.bumpT > 0) rot += Math.sin(k.bumpT * 40) * 0.06;
+    const jp = J && (k.air || k.landT != null) ? J.pose(k) : null;   // a stretch in the air, a squash and bounce on landing
+    if (jp) { sx *= jp[0]; sy *= jp[1]; lift += jp[2]; }
     return { lift: lift * h, rot, sx, sy };
   }
-  function drawKart(k, sx, sy, w, clipY) {
+  function drawKart(k, sx, sy, w, clipY, air) {   // air: how high it's flying (pixels); sy stays on the road, for the shadow
     // which view: a kart off to one side shows its inner side; steering or drifting turns the nose
     const side = (W / 2 - sx) / (W * 0.22) - k.lean * 0.9 - (k.drift.on ? k.drift.dir * 0.8 : 0);
     const h = w * A.KH / A.KW, img = A.pick(k.views[side > 0.7 ? 2 : side < -0.7 ? 0 : 1], w * DPR), pose = hitPose(k, h);
+    air = air || 0; pose.lift += air;
     let rot = pose.rot + k.lean * 0.05 + (k.drift.on ? k.drift.dir * 0.13 : 0);
     const slide = k.drift.on ? -k.drift.dir * w * 0.05 : 0;
-    if (pose.lift > 2) { g.fillStyle = "rgba(60,40,30,.16)"; g.beginPath(); g.ellipse(sx, sy - h * 0.03, w * 0.42 * Math.max(0.4, 1 - pose.lift / h * 0.5), h * 0.035, 0, 0, Math.PI * 2); g.fill(); }
+    if (pose.lift > 2 && (clipY == null || sy <= clipY + 2) && sy < H + h) { g.fillStyle = air > 2 ? "rgba(60,40,30,.3)" : "rgba(60,40,30,.16)"; g.beginPath(); g.ellipse(sx, sy - h * 0.03, w * 0.42 * Math.max(0.4, 1 - pose.lift / h * 0.5), h * 0.035, 0, 0, Math.PI * 2); g.fill(); }
     g.save(); g.translate(sx + slide, sy - pose.lift - h * 0.45); g.rotate(rot); g.scale(pose.sx, pose.sy); g.translate(0, h * 0.45);
-    if (clipY != null && !k.isPlayer && sy > clipY + 2) { g.restore(); return; }
+    if (clipY != null && !k.isPlayer && sy - air > clipY + 2) { g.restore(); return; }
     g.drawImage(img, -w / 2, -h, w, h);
     const hit = k.hit;
     if (hit && hit.kind === "pie") {   // cream on top, and little stars going round
@@ -773,15 +787,21 @@
   function render() {
     frameNo++;
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const camZ = mod(player.z - playerZ, T.LEN), base = T.at(camZ), basePct = (camZ % SEG) / SEG;
+    const jv = J ? J.view(player) : null, flying = !!(jv && (jv.back > 0.5 || jv.h > 0.5 || jv.lift < -0.5));   // a jump: the camera swoops up and back
+    const camZ = mod(player.z - playerZ - (flying ? jv.back : 0), T.LEN), base = T.at(camZ), basePct = (camZ % SEG) / SEG;
     const pSeg = T.at(player.z), pPct = (player.z % SEG) / SEG;
     const playerY = lerp(pSeg.p1.world.y, pSeg.p2.world.y, pPct);
-    const camY = playerY + K.camH;
+    const camY = playerY + K.camH + (flying ? jv.lift : 0);
+    pitch = 0;
+    if (flying) {   // tip the camera down just enough to keep the road under you (and your shadow) in view
+      const ys = horizon + (K.camH + jv.lift) / (K.camH + jv.back / camDepth) * (H - horizon);
+      pitch = clamp(ys - H * 0.9, 0, H * 0.32);
+    }
     let shx = 0, shy = 0;
     if (shake > 0) { shx = (Math.random() - 0.5) * 10 * shake; shy = (Math.random() - 0.5) * 8 * shake; }
     g.translate(shx, shy);
     const th = TH();
-    th.sky(g, W, H, horizon, skyX, raceT, DPR);   // sky, sun, clouds, hills (js/scenery.js, the track's theme)
+    th.sky(g, W, H, horizon - pitch, skyX, raceT, DPR);   // sky, sun, clouds, hills (js/scenery.js, the track's theme)
     // the road, near to far
     for (const s of T.segs) s.cars.length = 0;
     for (const k of karts) T.at(k.z).cars.push(k);
@@ -799,7 +819,7 @@
       drawSegment(s, s.p1.screen, s.p2.screen);
       maxy = s.p2.screen.y;
     }
-    th.haze(g, W, H, horizon);
+    th.haze(g, W, H, horizon - pitch);
     // roadside things, parcels, sweets and karts, far to near
     const t = performance.now() / 1000;
     for (let n = vis.length - 1; n > 0; n--) {
@@ -845,13 +865,13 @@
         if (o.obst) { th.obstacle(g, o, ox, oy, scl * half, clip, DPR, SP); continue; }   // a tumbleweed or a hay bale
         if (o.kind) { drawShot(o, ox, oy, scl); continue; }
         if (o === player) continue;
-        drawKart(o, ox, oy, K.kartW * scl * half, clip);
+        drawKart(o, ox, oy, K.kartW * scl * half, clip, o.air && J ? J.h(o) * scl * (H - horizon) : 0);
       }
-      if (s === pSeg) drawPlayer(t);
+      if (s === pSeg) drawPlayer(t, flying ? jv : null);
     }
-    if (!vis.includes(pSeg)) drawPlayer(t);
+    if (!vis.includes(pSeg)) drawPlayer(t, flying ? jv : null);
     // speed lines while boosting
-    if (player.boostT > 0) {
+    if (player.boostT > 0 || (player.air && player.air.big)) {   // (and soaring off the big jump)
       g.strokeStyle = "rgba(255,250,243,.75)"; g.lineWidth = 3;
       for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + frameNo * 0.37, r0 = W * 0.42, r1 = W * 0.6;
         g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r0, horizon + Math.sin(a) * r0 * 0.5); g.lineTo(W / 2 + Math.cos(a) * r1, horizon + Math.sin(a) * r1 * 0.5); g.stroke(); }
@@ -880,12 +900,17 @@
     skyX += base.curve * Math.max(0, player.speed / K.max) * 2.2;
     hud.update();
   }
-  function drawPlayer(t) {
-    const w = K.kartW / K.camH * W / 2;
+  function drawPlayer(t, jv) {
+    let w = K.kartW / K.camH * W / 2, air = 0;
     let y = H - H * 0.015, sx = W / 2 + playerScreenDX();
+    if (jv) {   // flying (or the camera settling after): where the camera now sees the road under you, and you above it
+      const sc = 1 / (K.camH + jv.back / camDepth);
+      y = horizon - pitch + sc * (K.camH + jv.lift) * (H - horizon) - H * 0.015; air = sc * jv.h * (H - horizon);
+      w = K.kartW * sc * W / 2; sx = W / 2 + sc * (player.x * K.roadW - camX) * W / 2;
+    }
     if (blimp) { const p = blimp.t; const lift = p < 0.8 ? 0 : p < 1.4 ? (p - 0.8) / 0.6 : p < 1.7 ? 1 : p < 2.1 ? 1 - (p - 1.7) / 0.4 : 0; y -= lift * H * 0.32; }
-    drawKart(player, sx, y, w, null);
-    api.drawn = { sx, y, w, f: frameNo };
+    drawKart(player, sx, y, w, null, air);
+    api.drawn = { sx, y: y - air, w, f: frameNo };
   }
   // the drift-charge meter: three round pips in a small pill just above your kart. Each lights up with a pop as its charge
   // level arrives (a rising ding plays in sound.js); at three the pill turns pink and glows, and "MAX!" flashes over it
