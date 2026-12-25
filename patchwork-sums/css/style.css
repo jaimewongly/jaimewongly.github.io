@@ -425,8 +425,8 @@ body .hf { --hf-ink: var(--ink); --hf-title: var(--lacquer); --hf-tag: var(--ink
    does it, so the header adds none); with no notch the header keeps its old spacing. The bottom clears the home bar */
 #menu, #play { padding-top: max(18px, calc(env(safe-area-inset-top) + min(28px, env(safe-area-inset-top) * 100))); }
 @media (min-width: 700px) { #menu, #play { padding-top: max(22px, calc(env(safe-area-inset-top) + min(28px, env(safe-area-inset-top) * 100))); } }
-#play { padding-top: max(16px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); }   /* the play header has no mascot over its plate */
-@media (min-width: 700px) { #play { padding-top: max(20px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
+#play { padding-top: max(16px, var(--house-top, 0px)); }   /* the play header has no mascot over its plate */
+@media (min-width: 700px) { #play { padding-top: max(20px, var(--house-top, 0px)); } }
 #menu > .hf, #play > .hf { padding-top: 0; }
 #menu { padding-bottom: env(safe-area-inset-bottom); }
 #play { padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px)); }

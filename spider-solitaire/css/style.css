@@ -41,7 +41,7 @@ button { font-family: inherit; color: var(--text); }
 @keyframes hf-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 
 .page { height: 100%; height: 100dvh; display: flex; flex-direction: column; align-items: center;
-  padding: max(10px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  padding: max(10px, var(--house-top, 0px)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
 
 /* buttons: the house look */
 .tools button, .row button, .seg button, .pm-card, .choices button {

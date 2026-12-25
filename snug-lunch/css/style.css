@@ -7,8 +7,8 @@
 }
 .hf { --hf-title: #d2604c; --hf-tag: #a07a62; --hf-shadow: #ebd3b3; }
 .hf .hf-orn { left: -15px; top: -13px; }
-.hf, .hf { padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); }   /* room under the iPhone clock; no notch, the header's own spacing */
-@media (min-width: 700px) { .hf, .hf { padding-top: max(18px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
+.hf, .hf { padding-top: max(14px, var(--house-top, 0px)); }   /* room under the iPhone clock; no notch, the header's own spacing */
+@media (min-width: 700px) { .hf, .hf { padding-top: max(18px, var(--house-top, 0px)); } }
 .hf .orn-bob { animation: orn-bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes orn-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-4deg); } }
 * { box-sizing: border-box; }

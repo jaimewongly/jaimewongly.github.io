@@ -8,7 +8,12 @@
       <html data-house-scroll="own"> leaves this rule off, for a game that already manages the page's
       scrolling itself on its body (a page that never scrolls, or a body that is its own scroll box).
    2. Quick taps never double-tap zoom on iPhone. A game that handles touches itself (a canvas, a drag
-      board) sets touch-action: none on that element in its own CSS, as before. */
+      board) sets touch-action: none on that element in its own CSS, as before.
+   3. The notch rule, once: --house-top is how far down the title plate's header starts on a phone with a
+      notch (the safe area plus 26px), and 0 on a screen with none. A game writes
+      padding-top: max(14px, var(--house-top, 0px)) with its own no-notch number, and pins banners and toasts
+      with calc(var(--house-top) + ...). */
+:root { --house-top: calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100)); }
 :where(html:not([data-house-scroll="own"])) { overflow-x: hidden; overscroll-behavior: none; }
 :where(html:not([data-house-scroll="own"])) body { overflow-x: clip; }
 html, body, button, a, input, select, textarea, label { touch-action: manipulation; }

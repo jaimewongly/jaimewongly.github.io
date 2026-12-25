@@ -18,8 +18,8 @@ button { font-family: inherit; }
 .hf .hf-btn .hi { width: 23px; height: 23px; }
 
 /* the page parts sit over the canvas; only their own buttons take taps */
-#top { position: fixed; left: 0; right: 0; top: 0; padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); z-index: 10; pointer-events: none; }
-@media (min-width: 700px) { #top { padding-top: max(18px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }   /* no notch: the header's own spacing */
+#top { position: fixed; left: 0; right: 0; top: 0; padding-top: max(14px, var(--house-top, 0px)); z-index: 10; pointer-events: none; }
+@media (min-width: 700px) { #top { padding-top: max(18px, var(--house-top, 0px)); } }   /* no notch: the header's own spacing */
 #top > * { pointer-events: auto; }
 #top .hf { pointer-events: none; }
 #top .hf > * { pointer-events: auto; }
