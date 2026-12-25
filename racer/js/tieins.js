@@ -162,15 +162,20 @@ window.TIEINS = (() => {
   // here, as svg pictures (tiny); Dessert Mountain bakes them into its own canvases while it's the world being raced, so
   // they never cost anything in the other worlds. (candle.js only touches the page when its show runs; art() is pure.)
   const CAKES = { imgs: null, ready: null };
-  const CAKE_VB = 'viewBox="1.5 -5.5 37 49.5"';   // its menu box, with room on top for the crowns (the big cherry's stem)
+  // Dessert Mountain shows them without their cake stands (Jaime, 2026-12-25: "growing out of the landscape"), so the
+  // stand's pieces come off and the box is cut to the cake itself: the bottom tier's foot at y = 35, the crowns on top
+  const CAKE_VB = 'viewBox="4 -5.5 32 42"';
+  const noStand = (svg) => svg
+    .replace(/<path d="M16\.4 37[^>]*\/>/g, "").replace(/<rect x="11\.6" y="41\.5"[^>]*\/>/g, "")
+    .replace(/<circle cx="[\d.]+" cy="37\.3"[^>]*\/>/g, "").replace(/<rect x="2\.6" y="35"[^>]*\/>/g, "");
   async function cakes(CW) {
     if (!CW || typeof CW.art !== "function") return;
     const out = [];
     for (let i = 0; i < 5; i++) {
       let svg; try { svg = CW.art(i, i === 1 ? 5 : 4); } catch (e) { return; }
       if (!/<svg/.test(svg)) return;
-      svg = svg.replace(/viewBox="[^"]*"/, CAKE_VB).replace(/ style="[^"]*"| aria-hidden="true"/g, "");
-      const im = await A.svgImage(svg, 740, 990); if (!im) return;
+      svg = noStand(svg.replace(/viewBox="[^"]*"/, CAKE_VB).replace(/ style="[^"]*"| aria-hidden="true"/g, ""));
+      const im = await A.svgImage(svg, 640, 840); if (!im) return;
       out.push(im);
     }
     CAKES.imgs = out;
