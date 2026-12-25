@@ -3,8 +3,8 @@
  * (../dress-up/js/visit.js), so every friend can still be invited offline. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "bonk-a-clown-v", OLD_PREFIX = "tip-top-clowns-v";   // the working title's copies are cleared too
-const CACHE = PREFIX + "10";
-const SHELL = [ "./", "../house/css/house-base.css", "index.html", "css/house-frame.css", "css/style.css", "js/booth.js", "js/draw.js", "js/friends.js", "js/game.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "js/sound.js", "img/art.json", "img/howto/howto-1-pull.svg", "img/howto/howto-2-swing.svg", "img/howto/howto-3-power.svg", "img/lenteja/lenteja-cover.svg", "img/lenteja/lenteja-tada.svg", "img/show/end-card-close.svg", "img/show/end-card-high.svg", "img/ui/favicon.svg", "img/ui/header-orn.svg", "../dress-up/js/visit.js" ];
+const CACHE = PREFIX + "11";
+const SHELL = [ "./", "../house/css/house-base.css", "index.html", "../house/css/house-frame.css", "css/style.css", "js/booth.js", "js/draw.js", "js/friends.js", "js/game.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "js/sound.js", "img/art.json", "img/howto/howto-1-pull.svg", "img/howto/howto-2-swing.svg", "img/howto/howto-3-power.svg", "img/lenteja/lenteja-cover.svg", "img/lenteja/lenteja-tada.svg", "img/show/end-card-close.svg", "img/show/end-card-high.svg", "img/ui/favicon.svg", "img/ui/header-orn.svg", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
