@@ -5,6 +5,8 @@ twin on a shelf of look-alikes, the tin scoops itself, you tap the kettle to pou
 round, and the cup goes over. No timer, no lives, no score. Rosie keeps the counter in her Strawberry patch pattern.
 
 - **A day** is eight cups, then a long closing-time show (about 14 seconds, tap to skip after 1.2 s) and a card.
+  Each friend sips, waves and goes home, so the show has no customers in it: the lamps come on, Rosie pours her own
+  cup at last, the kettle whistles, the day's cups stack up, and the tins shimmy and pop their lids.
   Days get gently trickier up to day 7: more tins (6, 9, then 12), closer look-alikes, and now and then two tins in
   one bubble.
 - **Daily shop:** one fixed day per date, the same for everyone. Nothing is lost for skipping one.

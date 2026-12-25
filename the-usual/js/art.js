@@ -20,9 +20,9 @@ window.ART = (() => {
   };
   const scallop = (() => { const R = 14.6, r = 6.1, p = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; p.push([(R * Math.cos(a)).toFixed(2), (R * Math.sin(a)).toFixed(2)]); } return "M" + p[0].join(" ") + p.slice(1).concat([p[0]]).map((q) => `A${r} ${r} 0 0 1 ${q.join(" ")}`).join("") + "Z"; })();
   const LABELS = {
-    round: `<circle r="16.5" fill="${LABEL}" stroke="${O}" stroke-width="1.8"/>`,
-    square: `<rect x="-15.5" y="-15.5" width="31" height="31" rx="2.5" fill="${LABEL}" stroke="${O}" stroke-width="1.8"/>`,   // crisp corners, so it never reads as round
-    scallop: `<path d="${scallop}" fill="${LABEL}" stroke="${O}" stroke-width="1.8"/>`,
+    round: `<circle r="16.5" fill="${LABEL}" stroke="${O}" stroke-width="2"/>`,
+    square: `<rect x="-15.5" y="-15.5" width="31" height="31" rx="3.5" fill="${LABEL}" stroke="${O}" stroke-width="2"/>`,   // crisp corners, so it never reads as round
+    scallop: `<path d="${scallop}" fill="${LABEL}" stroke="${O}" stroke-width="2"/>`,
   };
   // one tin, standing on 0,0 (x from -30.5 to 30.5, the lid's top at -71). Each part has a class, for the hint wiggle
   // and the lid pop: t-lid, t-band, t-label, t-motif, t-bow.
@@ -31,9 +31,9 @@ window.ART = (() => {
     return `<g stroke-linejoin="round" stroke-linecap="round">` +
       `<rect x="-28" y="-58" width="56" height="58" rx="8" fill="${BODY}"/>` +
       `<g class="t-band"><rect x="-27" y="-13.5" width="54" height="7.5" fill="${band}"/></g>` +
-      `<rect x="-28" y="-58" width="56" height="58" rx="8" fill="none" stroke="${O}" stroke-width="2"/>` +
+      `<rect x="-28" y="-58" width="56" height="58" rx="8" fill="none" stroke="${O}" stroke-width="2.4"/>` +
       `<g transform="translate(0 -33)"><g class="t-label">${LABELS[t.shape] || LABELS.round}</g><g class="t-motif">${(MOTIF[t.motif] || MOTIF.leaf)()}</g></g>` +
-      `<g class="t-lid"><rect x="-30.5" y="-71" width="61" height="16" rx="6" fill="${lid}" stroke="${O}" stroke-width="2"/>` +
+      `<g class="t-lid"><rect x="-30.5" y="-71" width="61" height="16" rx="6" fill="${lid}" stroke="${O}" stroke-width="2.4"/>` +
       (t.bow ? `<g class="t-bow" stroke="${O}" stroke-width="1.5" fill="#fffaf3"><path d="M0,-57.6 L-8.2,-62.2 V-53Z"/><path d="M0,-57.6 L8.2,-62.2 V-53Z"/><circle cx="0" cy="-57.6" r="2.4"/></g>` : "") + `</g></g>`;
   }
   const TIN_BOX = "-34 -76 68 78";
@@ -61,10 +61,9 @@ window.ART = (() => {
     return `<svg class="kettle-art" viewBox="-56 -92 104 96" aria-hidden="true"><g stroke="${O}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">` +
       `<rect class="k-mat" x="-36" y="-5" width="70" height="8" rx="3" fill="#b98352" stroke-width="2"/>` +
       `<g class="k-body">` +
-      `<path d="M-29,-28 C-41,-32 -47,-42 -51,-51 L-42,-56 C-38,-47 -32,-42 -25,-40 Z" fill="#ffd97a"/>` +
+      `<path d="M-29,-28 C-41,-32 -47,-42 -51,-51 L-42,-56 C-38,-47 -32,-42 -25,-40 Z" fill="#f6c85a"/>` +
       `<path d="M-20,-54 C-22,-88 20,-88 18,-54" fill="none" stroke-width="10"/><path d="M-20,-54 C-22,-88 20,-88 18,-54" fill="none" stroke="#d79a5a" stroke-width="5"/>` +
       `<path d="M-33,-5 C-41,-38 -24,-60 -1,-60 C22,-60 39,-38 31,-5 Z" fill="#ffd97a"/>` +
-      `<path d="M-30,-14 C-22,-10 20,-10 28,-14" fill="none" stroke="#f4b94a" stroke-width="3"/>` +
       `<ellipse cx="-1" cy="-58" rx="17" ry="5.5" fill="#ffd97a"/><circle cx="-1" cy="-67" r="5.5" fill="#f39a8b"/>` +
       `<g fill="none" stroke-width="2.2"><path d="M-16,-33 q4,-5 8,0 M6,-33 q4,-5 8,0 M-5,-26 q4,4 8,0"/></g>` +
       `<g stroke="none" fill="#ffb0c0"><ellipse cx="-20" cy="-25" rx="6" ry="4"/><ellipse cx="18" cy="-25" rx="6" ry="4"/></g>` +

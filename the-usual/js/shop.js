@@ -14,7 +14,7 @@ window.SHOP = (() => {
   const REG = {
     capy: { name: "Capy", tea: "Yuzu green", cup: "#cfe08a", tin: T("blue", "leaf", "round"), says: "Best sipped very, very slowly." },
     tumble: { name: "Tumble", tea: "Campfire chai", cup: "#c98a52", tin: T("coral", "star", "square"), says: "Tastes like a story by the fire." },
-    baba: { name: "Baba", tea: "Smoky breakfast tea", cup: "#a8643c", tin: T("cocoa", "dot", "round"), says: "A proper cup to start the day." },
+    baba: { name: "Baba", tea: "Orange Pekoe", cup: "#e08a3c", tin: T("cocoa", "dot", "round"), says: "A proper cup to start the day." },
     skunky: { name: "Skunky", tea: "Vanilla rooibos", cup: "#e08a5a", tin: T("pink", "flower", "round"), says: "Sweet, and it smells wonderful." },
     leelee: { name: "Leelee", tea: "Jasmine pearl", cup: "#e9e2a0", tin: T("green", "flower", "round", 1), says: "The little pearls open like flowers." },
     jingles: { name: "Jingles", tea: "Candy-apple red tea", cup: "#e86a5e", tin: T("coral", "heart", "round", 1), says: "It tastes like the fair!" },
