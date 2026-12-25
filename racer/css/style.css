@@ -47,6 +47,13 @@ body[data-device="desk"] .drift .lbl .key { font-size: 11px; }
 .drift .ring svg { width: 52px; height: 40px; }
 .drift .ring b { color: #fffaf3; font-size: 16px; -webkit-text-stroke: 1px #7a4e32; paint-order: stroke; margin-top: -4px; }
 .drift.down .ring { transform: translateY(3px) scale(.96); box-shadow: 0 1px 0 var(--o); }
+/* generous hit areas: a thumb that lands near a button still counts (tilt mode also makes the whole right side Drift) */
+.big::before { content: ""; position: absolute; inset: -26px -22px -14px -22px; border-radius: 40px; }
+.drift-wrap .drift { position: relative; }
+.drift-wrap .drift::before { inset: -40px -30px -16px -40px; }
+body[data-steer="tilt"] .drift .ring { width: 116px; height: 116px; }
+body[data-steer="tilt"] .drift .ring svg { width: 62px; height: 48px; }
+body[data-steer="tilt"] .drift .ring b { font-size: 19px; }
 .meter { display: flex; gap: 3px; background: var(--cream); border: 2.5px solid var(--o); border-radius: 14px; padding: 3px 8px; box-shadow: 0 2px 0 var(--o); opacity: .55; transition: opacity .15s; }
 .meter.live { opacity: 1; }
 .meter i { width: 18px; height: 18px; display: block; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); background: #e4d6c4; }
@@ -143,6 +150,7 @@ body:not([data-steer="tilt"]) .tilt-only { display: none; }
   .res-list li { font-size: 13px; padding: 0 6px; }
   .big .ring { width: 72px; height: 72px; }
   .drift .ring { width: 84px; height: 84px; }
+  body[data-steer="tilt"] .drift .ring { width: 104px; height: 104px; }
   .mappill { width: 92px; height: 56px; }
 }
 @media (max-width: 560px) {

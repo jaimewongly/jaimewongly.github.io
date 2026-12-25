@@ -15,17 +15,21 @@
   const K = {
     roadW: 1300, camH: 1000, fov: 100, draw: 210,
     max: 11000,            // top speed (world units a second): about 55 road pieces a second
-    accel: 3600, brake: 9000, rev: 0.22, offRoad: 0.56,
+    accel: 3600, rev: 0.22, offRoad: 0.56,
     steer: 2.5,            // how fast full steering moves you across the road (road half-widths a second)
     centr: 0.2,            // how hard a bend pushes you outwards
     wall: 1.95,            // the soft hedges either side
     driftPull: 0.72, driftSteer: 0.5, driftMin: 0.45,
+    // drift direction: it locks the moment you press, from your steering then (past the dead zone). Steering neutral on the
+    // press? The first clear steer inside the grace window picks it. Later, only a firm steer can still start one.
+    // Once locked it never flips: steering only tightens or widens the slide.
+    driftDead: 0.22, driftGrace: 0.25, driftLate: 0.5, driftMinArc: 0.3, hop: 0.26,
     stars: [0.8, 1.6, 2.6],
     boost: [{ t: 0.7, m: 1.2 }, { t: 1.1, m: 1.28 }, { t: 1.7, m: 1.36 }],
     sweet: 0.01, sweetsMax: 10,
     kartW: 380, laps: 3,
     rubberAhead: 0.06, rubberBehind: 0.08,
-    tilt: { dead: 3, lock: { gentle: 34, normal: 24, twitchy: 15 } },
+    tilt: { dead: 3, lock: { gentle: 34, normal: 24, twitchy: 15 }, smooth: 0.06, follow: 16 },   // smooth: the sensor low-pass (s); follow: how fast the wheel follows
   };
   const camDepth = 1 / Math.tan((K.fov / 2) * Math.PI / 180);
   const playerZ = K.camH * camDepth;
@@ -148,7 +152,7 @@
 
   // ---------- race state ----------
   let karts = [], player = null, shots = [], parts = [], state = "loading", raceT = 0, stateT = 0, finishOrder = [];
-  let camX = 0, skyX = 0, shake = 0, creamT = 0, creamBlobs = [], blimp = null, stuckT = 0, revT = 0, wrongT = 0;
+  let camX = 0, skyX = 0, shake = 0, blimp = null, stuckT = 0, revT = 0, wrongT = 0;
   const segParcels = new Map(), segSweets = new Map();
   T.parcels.forEach((p) => { (segParcels.get(p.seg) || segParcels.set(p.seg, []).get(p.seg)).push(p); });
   T.sweets.forEach((s) => { (segSweets.get(s.seg) || segSweets.set(s.seg, []).get(s.seg)).push(s); });
@@ -176,14 +180,14 @@
     });
     player.ai.skill = 0.9; player.ai.release = 2.7;   // for the autopilot (after the finish, and ?auto)
     karts.forEach((k) => { k.z = mod(T.START * SEG + k.d, T.LEN); });
-    shots = []; parts = []; finishOrder = []; raceT = 0; stateT = 0; camX = player.x * K.roadW; blimp = null; stuckT = revT = wrongT = 0; creamT = 0;
+    shots = []; parts = []; finishOrder = []; raceT = 0; stateT = 0; camX = player.x * K.roadW; blimp = null; stuckT = revT = wrongT = 0;
     T.parcels.forEach((p) => { p.gone = 0; }); T.sweets.forEach((s) => { s.taken = false; });
     hud.reset();
   }
 
   // ---------- input ----------
-  const inp = { kl: false, kr: false, keyT: 0, kDrift: false, bDrift: false, tl: null, tr: null, touchT: 0, itemPress: false, steer: 0 };
-  const tilt = { have: false, raw: 0, zero: 0, val: 0, granted: false, lastEv: 0 };
+  const inp = { kl: false, kr: false, keyT: 0, kDrift: false, bDrift: false, zDrift: null, tl: null, tr: null, touchT: 0, itemPress: false, steer: 0 };
+  const tilt = { have: false, raw: 0, filt: 0, zero: 0, val: 0, granted: false, lastEv: 0, side: 0, reseed: true };
   const KEYS = { ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", Space: "drift", ShiftLeft: "drift", ShiftRight: "drift",
     ArrowUp: "item", KeyW: "item", KeyX: "item", Enter: "item", Escape: "pause", KeyP: "pause" };
   addEventListener("keydown", (e) => {
@@ -199,14 +203,20 @@
     const k = KEYS[e.code]; if (!k) return;
     if (k === "l") inp.kl = false; else if (k === "r") inp.kr = false; else if (k === "drift") inp.kDrift = false;
   });
-  const letGo = () => { inp.kl = inp.kr = inp.kDrift = inp.bDrift = false; inp.tl = inp.tr = null; $("driftBtn").classList.remove("down"); };
+  const letGo = () => { inp.kl = inp.kr = inp.kDrift = inp.bDrift = false; inp.tl = inp.tr = inp.zDrift = null; $("driftBtn").classList.remove("down"); };
   addEventListener("blur", letGo);
   document.addEventListener("visibilitychange", () => { if (document.hidden) { letGo(); if (state === "race" || state === "count") pause(true); } });
   // touch halves: hold the left or right side of the road to steer (the longer you hold, the harder you turn)
-  const touchLayer = $("touch");
+  const touchLayer = $("touch"), driftBtn = $("driftBtn");
   touchLayer.addEventListener("pointerdown", (e) => {
     if (state === "finish" && stateT > 1.2) { showResults(); return; }   // tap to skip the finish
-    if (opts.steer !== "touch" || (state !== "race" && state !== "count")) return;
+    if (state !== "race" && state !== "count") return;
+    if (opts.steer === "tilt") {   // tilt: the whole right side of the screen is the Drift button, so a clumsy thumb still drifts
+      if (e.clientX < W * 0.42 || inp.zDrift != null) return;
+      e.preventDefault(); try { touchLayer.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
+      inp.zDrift = e.pointerId; driftBtn.classList.add("down"); return;
+    }
+    if (opts.steer !== "touch") return;
     e.preventDefault(); try { touchLayer.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
     if (e.clientX < W / 2) inp.tl = e.pointerId; else inp.tr = e.pointerId; inp.touchT = 0;
   });
@@ -215,26 +225,42 @@
     if (e.clientX < W / 2 && inp.tr === e.pointerId) { inp.tr = null; inp.tl = e.pointerId; inp.touchT = 0; }
     else if (e.clientX >= W / 2 && inp.tl === e.pointerId) { inp.tl = null; inp.tr = e.pointerId; inp.touchT = 0; }
   });
-  const touchUp = (e) => { if (inp.tl === e.pointerId) inp.tl = null; if (inp.tr === e.pointerId) inp.tr = null; };
-  touchLayer.addEventListener("pointerup", touchUp); touchLayer.addEventListener("pointercancel", touchUp);
-  document.addEventListener("touchend", (e) => { if (e.touches.length === 0) { inp.tl = inp.tr = null; inp.bDrift = false; $("driftBtn").classList.remove("down"); } }, { passive: true });
-  const driftBtn = $("driftBtn");
+  const touchUp = (e) => { if (inp.tl === e.pointerId) inp.tl = null; if (inp.tr === e.pointerId) inp.tr = null;
+    if (inp.zDrift === e.pointerId) { inp.zDrift = null; if (!inp.bDrift) driftBtn.classList.remove("down"); } };
+  touchLayer.addEventListener("pointerup", touchUp); touchLayer.addEventListener("pointercancel", touchUp); touchLayer.addEventListener("lostpointercapture", touchUp);
+  document.addEventListener("touchend", (e) => { if (e.touches.length === 0) { inp.tl = inp.tr = inp.zDrift = null; inp.bDrift = false; $("driftBtn").classList.remove("down"); } }, { passive: true });
   driftBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); inp.bDrift = true; driftBtn.classList.add("down"); try { driftBtn.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } });
-  const driftUp = () => { inp.bDrift = false; driftBtn.classList.remove("down"); };
+  const driftUp = () => { inp.bDrift = false; if (inp.zDrift == null) driftBtn.classList.remove("down"); };
   driftBtn.addEventListener("pointerup", driftUp); driftBtn.addEventListener("pointercancel", driftUp); driftBtn.addEventListener("lostpointercapture", driftUp);
   $("itemBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); inp.itemPress = true; });
 
   // tilt: gravity from the motion sensor, turned into how far the screen is turned like a steering wheel
+  // which way the screen is turned. The orientation APIs first (window.orientation on older iPhones, screen.orientation
+  // elsewhere), then a check against gravity itself, so landscape-left and landscape-right both steer the right way round
+  // even if an API is late or missing. 90 = the phone's top to the left, -90 = top to the right.
+  function screenAngle(gx) {
+    let a = screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : typeof window.orientation === "number" ? window.orientation : null;
+    if (a != null) { a = mod(a + 180, 360) - 180; if (a === -180) a = 180; }
+    const land = innerWidth > innerHeight;
+    if (!land) { tilt.side = 0; return a == null ? 0 : a; }
+    // in landscape gravity runs along the phone's long side: -x for "top to the left", +x for "top to the right"
+    if (Math.abs(gx) > 0.5) tilt.side = gx < 0 ? 90 : -90;   // gravity is clear: trust it
+    else if (!tilt.side) tilt.side = a === 90 || a === -90 ? a : gx < 0 ? 90 : -90;
+    return tilt.side;
+  }
+  const reseed = () => { tilt.reseed = true; };
+  addEventListener("orientationchange", reseed);
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", reseed);
   addEventListener("deviceorientation", (e) => {
     if (e.beta == null || e.gamma == null) return;
     const B = e.beta * Math.PI / 180, G = e.gamma * Math.PI / 180;
     const gx = Math.sin(G) * Math.cos(B), gy = -Math.sin(B);   // gravity in the phone's own frame (x right, y up, portrait)
-    // how the screen is turned: iPhones have long reported window.orientation (90 / -90); others screen.orientation
-    const deg = typeof window.orientation === "number" ? window.orientation : (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : 0;
-    const ang = deg * Math.PI / 180;
+    const ang = screenAngle(gx) * Math.PI / 180;
     const sx = gx * Math.cos(ang) - gy * Math.sin(ang), sUp = gx * Math.sin(ang) + gy * Math.cos(ang);
     if (Math.hypot(sx, sUp) < 0.25) return;   // lying flat: no wheel to read
-    tilt.raw = Math.atan2(sx, -sUp) * 180 / Math.PI; tilt.have = true; tilt.lastEv = performance.now();
+    const now = performance.now(), raw = Math.atan2(sx, -sUp) * 180 / Math.PI;
+    if (tilt.reseed || !tilt.have) { tilt.filt = raw; tilt.reseed = false; }   // straight after a turn-round: no smoothing across the jump
+    tilt.raw = raw; tilt.have = true; tilt.lastEv = now;
     if (!tilt.zeroSet) calibrate();   // the first reading after a late "Allow": that is straight
   });
   function askTilt() {   // must run inside the tap itself (iPhone Safari asks "Allow motion?" once)
@@ -254,14 +280,17 @@
     opts.steer = "touch"; save(); syncSteerUI();
     banner(msg + " Hold the left or right side.", 3.2);
   }
-  const calibrate = () => { tilt.zero = tilt.raw; tilt.val = 0; tilt.zeroSet = tilt.have; };
+  const calibrate = () => { tilt.zero = tilt.raw; tilt.filt = tilt.raw; tilt.val = 0; tilt.zeroSet = tilt.have; };
+  const readSteerPeek = () => (opts.steer === "tilt" && tilt.have ? tilt.val : inp.steer);
   function readSteer(dt) {
     let target = 0;
     if (opts.steer === "tilt" && tilt.have) {
-      let a = tilt.raw - tilt.zero; a = mod(a + 180, 360) - 180;
+      // a low-pass filter on the wheel angle, so sensor fizz and the bump of a thumb press don't jiggle the kart
+      tilt.filt += (mod(tilt.raw - tilt.filt + 180, 360) - 180) * (1 - Math.exp(-dt / K.tilt.smooth));
+      let a = tilt.filt - tilt.zero; a = mod(a + 180, 360) - 180;
       const lock = K.tilt.lock[opts.sens] || 24, d = K.tilt.dead;
       target = Math.sign(a) * clamp((Math.abs(a) - d) / (lock - d), 0, 1);
-      tilt.val += (target - tilt.val) * Math.min(1, dt * 14);
+      tilt.val += (target - tilt.val) * Math.min(1, dt * K.tilt.follow);
       return tilt.val;
     }
     const l = inp.kl || inp.tl != null, r = inp.kr || inp.tr != null;
@@ -277,23 +306,31 @@
     if (k.hit) { const p = k.hit.t / k.hit.dur; top *= 0.35 + 0.65 * p * p; }
     if (Math.abs(k.x) > 1.02) top *= K.offRoad;
     if (k.boostT > 0) { k.boostT -= dt; top *= k.boostM; }
-    let braking = false, reversing = false;
-    const dr = k.drift;
+    let reversing = false;
+    const dr = k.drift, slow = K.driftMin * base;
     if (driftHeld && !k.hit) {
-      if (!dr.on) {
-        const dir = Math.abs(steer) > 0.2 ? Math.sign(steer) : (help && Math.abs(seg.curve) > 1 ? Math.sign(seg.curve) : 0);
-        if (k.speed > K.driftMin * base && dir && !k.latch) {
-          dr.on = true; dr.dir = dir; dr.t = 0; dr.stars = 0; dr.hop = 0.2;
-          if (k.isPlayer) SND.hop();
-        } else if (k.speed < 0.1 * base) reversing = true;
-        else { braking = true; k.latch = true; }   // a soft brake; let go and press again to drift
+      if (!k.held) {   // the press: a little hop, and the grace window opens
+        k.held = true; k.pressT = 0; k.latch = false;
+        if (k.speed > slow) { dr.hop = K.hop; if (k.isPlayer) SND.hop(); }
+      } else k.pressT += dt;
+      if (!dr.on && !k.latch) {
+        // the direction comes only from your own steering, past a dead zone: never from the bend, never from sensor fizz
+        let dir = Math.abs(steer) > K.driftDead ? Math.sign(steer) : 0;
+        if (!dir && help && Math.abs(seg.curve) > 1) dir = Math.sign(seg.curve);   // the friends' autopilot only
+        const late = k.pressT > K.driftGrace;
+        if (late && Math.abs(steer) < K.driftLate && !help) dir = 0;   // after the grace window it takes a firm steer
+        if (dir && k.speed > slow) {
+          dr.on = true; dr.dir = dir; dr.t = 0; dr.stars = 0;
+          if (late && dr.hop <= 0) { dr.hop = K.hop; if (k.isPlayer) SND.hop(); }
+        }
       }
+      if (!dr.on && k.speed < 0.1 * base) reversing = true;   // stopped: holding Drift backs you up
     } else {
-      k.latch = false;
+      k.held = false; k.latch = false;
       if (dr.on) endDrift(k, true);
     }
     if (dr.on) {
-      if (k.speed < 0.35 * base || k.hit) endDrift(k, false);
+      if (k.speed < 0.35 * base || k.hit) { endDrift(k, false); k.latch = true; }   // this press is used up: no flip-flop restarts
       else {
         dr.t += dt * ((Math.abs(seg.curve) > 0.8 || steer * dr.dir > 0.3) ? 1 : 0.4);
         const s = dr.t >= K.stars[2] ? 3 : dr.t >= K.stars[1] ? 2 : dr.t >= K.stars[0] ? 1 : 0;
@@ -301,9 +338,9 @@
       }
     }
     if (dr.hop > 0) dr.hop -= dt;
-    const eff = dr.on ? clamp(dr.dir * K.driftPull + steer * K.driftSteer, -1.4, 1.4) : steer;
+    // locked drift: steering into it tightens, steering out widens, but the slide can never turn the other way
+    const eff = dr.on ? dr.dir * clamp(K.driftPull + dr.dir * steer * K.driftSteer, K.driftMinArc, 1.4) : steer;
     if (reversing) k.speed = Math.max(k.speed - K.accel * 0.5 * dt, -K.rev * base);
-    else if (braking) k.speed = Math.max(0, k.speed - K.brake * dt);
     else if (k.speed < top) k.speed = Math.min(top, k.speed + K.accel * dt * (k.speed < 0 ? 3 : k.boostT > 0 ? 2.2 : 1) * (k.speed < 0.5 * base ? 1.25 : 1));
     else k.speed = top + (k.speed - top) * Math.exp(-dt * 1.6);
     const pct = k.speed / base, auth = Math.min(1, Math.abs(pct) * 1.6);
@@ -312,7 +349,7 @@
     k.x += k.bx * dt; k.bx *= Math.exp(-dt * 5);
     if (Math.abs(k.x) > K.wall) {   // the hedges are soft: a bounce back towards the road and a short slow-down
       const s = Math.sign(k.x); k.x = s * K.wall; k.bx = -s * 1.7; k.speed *= 0.62; k.bumpT = 0.35;
-      if (dr.on) endDrift(k, false);
+      if (dr.on) { endDrift(k, false); if (k.held) k.latch = true; }
       if (k.isPlayer) { SND.bump(); shake = 0.25; buzz(20); }
     }
     k.lean += (eff - k.lean) * Math.min(1, dt * 8);
@@ -391,21 +428,18 @@
   }
   function hitKart(k, kind, by) {
     if (k.finished && k.isPlayer) return;
-    if (k.drift.on) endDrift(k, false);
-    k.hit = { kind, t: 0, dur: kind === "pie" ? 2.6 : kind === "fizz" ? 2.3 : 2.1, seed: Math.random() * 6 };
+    if (k.drift.on) { endDrift(k, false); if (k.held) k.latch = true; }
+    // a hit on you is shorter and stays on your kart (no screen splat, no banner); friends get the full silly show
+    const dur = kind === "pie" ? 2.6 : kind === "fizz" ? 2.3 : 2.1;
+    k.hit = { kind, t: 0, dur: k.isPlayer ? dur * 0.6 : dur, seed: Math.random() * 6 };
     k.speed *= 0.4; k.boostT = 0;
     k.word = { text: ITEMS[kind].word, t: 0 };
     ({ pie: SND.splat, fizz: SND.pop, jelly: SND.boing })[kind]();
     if (by && by.isPlayer && !k.isPlayer) api.stats.got++;
     if (k.isPlayer) api.stats.ow++;
-    if (k.isPlayer) {
-      shake = 0.4; buzz(60);
-      if (kind === "pie") { creamT = 2.4; creamBlobs = Array.from({ length: 6 }, () => ({ x: Math.random(), y: Math.random() * 0.7, s: 0.5 + Math.random() * 0.6, r: Math.random() * 6 })); }
-      banner(by && by !== k ? `${ITEMS[kind].word} ${by.f.name} got you!` : `${ITEMS[kind].word} Oops!`, 1.8, "ow");
-    } else {
-      setTimeout(() => SND.giggle(), 380);
-      if (by && by.isPlayer) { banner(`${ITEMS[kind].word} You got ${k.f.name}!`, 2, "yay"); buzz(30); }
-    }
+    // no banners for hits either way (they cover the road): the word over the kart, the kart's own wobble and the sounds say it
+    if (k.isPlayer) { shake = 0.12; buzz(40); }
+    else { setTimeout(() => SND.giggle(), 380); if (by && by.isPlayer) buzz(30); }
   }
   function updateShots(dt) {
     for (let i = shots.length - 1; i >= 0; i--) {
@@ -497,7 +531,7 @@
       if (!k.isPlayer && k.sweets < 9 && raceT > (k.sweets + 1) * k.ai.sweetEvery) k.sweets++;
       if (k.isPlayer && blimp) continue;
       if (k.isPlayer && !k.finished && !auto) {
-        drive(k, steerIn, inp.kDrift || inp.bDrift, DT, opts.steer !== "keys");
+        drive(k, steerIn, inp.kDrift || inp.bDrift || inp.zDrift != null, DT, false);
         if (inp.itemPress) useItem(k);
       } else {
         const c = aiInput(k, DT); drive(k, c.steer, c.drift, DT, true);
@@ -564,7 +598,6 @@
     } else SND.driftOff();
     if (player && player.boostT > 0 && Math.random() < dt * 30) puffAt();
     if (shake > 0) shake -= dt;
-    if (creamT > 0) creamT -= dt;
     if (state === "finish" && stateT < 3 && Math.random() < dt * 40) confetti();
   }
   function confetti() {
@@ -620,8 +653,9 @@
       const t = hit.t, p = t / hit.dur;
       if (hit.kind === "pie") { rot = Math.sin(t * 13) * 0.32 * (1 - p); lift = Math.abs(Math.sin(t * 6.5)) * 0.08 * (1 - p); }
       else if (hit.kind === "fizz") {
-        if (t < 1.05) { const q = t / 1.05; lift = Math.sin(q * Math.PI) * 1.15; rot = q * Math.PI * 2 * (hit.seed > 3 ? 1 : -1); }
-        else { const q = (t - 1.05) / (hit.dur - 1.05); lift = Math.abs(Math.sin(q * Math.PI * 2)) * 0.22 * (1 - q); rot = Math.sin(q * 20) * 0.1 * (1 - q); }
+        const fl = k.isPlayer ? 0.7 : 1.05;   // your own pop is a short, low hop so it never blocks the road
+        if (t < fl) { const q = t / fl; lift = Math.sin(q * Math.PI) * (k.isPlayer ? 0.45 : 1.15); rot = q * Math.PI * 2 * (hit.seed > 3 ? 1 : -1); }
+        else { const q = (t - fl) / (hit.dur - fl); lift = Math.abs(Math.sin(q * Math.PI * 2)) * 0.22 * (1 - q); rot = Math.sin(q * 20) * 0.1 * (1 - q); }
       } else {
         const q = p * 3, b = Math.floor(q), f = q - b, amp = [0.75, 0.42, 0.18][Math.min(2, b)];
         lift = Math.sin(f * Math.PI) * amp; const land = f < 0.15 || f > 0.85;
@@ -629,7 +663,7 @@
         rot = Math.sin(t * 9) * 0.12;
       }
     }
-    if (k.drift.hop > 0) lift += Math.sin((0.2 - k.drift.hop) / 0.2 * Math.PI) * 0.07;
+    if (k.drift.hop > 0) lift += Math.sin((K.hop - k.drift.hop) / K.hop * Math.PI) * 0.11;
     if (k.bumpT > 0) rot += Math.sin(k.bumpT * 40) * 0.06;
     return { lift: lift * h, rot, sx, sy };
   }
@@ -668,7 +702,18 @@
     const m = SP[s.kind], ww = (s.kind === "jelly" ? 330 : s.kind === "pie" ? 300 : 170) * scale * W / 2;
     const lift = s.h * scale * (H - horizon);
     if (s.kind !== "jelly") { g.fillStyle = "rgba(60,40,30,.15)"; g.beginPath(); g.ellipse(sx, sy, ww * 0.4, ww * 0.08, 0, 0, Math.PI * 2); g.fill(); }
-    let sq = 1; if (s.kind === "jelly") sq = 1 + Math.sin(s.t * 9) * 0.06;
+    let sq = 1; if (s.kind === "jelly") {
+      sq = 1 + Math.sin(s.t * 9) * 0.09;
+      // a soft pulsing warning ring on the road and a little "!" bubble, so it reads as "go round me"
+      const pu = 0.5 + 0.5 * Math.sin(s.t * 6), lw = Math.max(1.5, ww * 0.03);
+      g.lineWidth = lw; g.strokeStyle = `rgba(255,90,110,${0.35 + 0.35 * pu})`; g.beginPath(); g.ellipse(sx, sy - ww * 0.02, ww * (0.55 + 0.06 * pu), ww * (0.11 + 0.012 * pu), 0, 0, Math.PI * 2); g.stroke();
+      if (ww > 18) {
+        const by = sy - ww * 0.95 - Math.abs(Math.sin(s.t * 4)) * ww * 0.06, br = ww * 0.13;
+        g.fillStyle = "#fffaf3"; g.strokeStyle = A.O; g.lineWidth = Math.max(1, br * 0.22); g.beginPath(); g.arc(sx, by, br, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = "#e9556b"; g.beginPath(); g.roundRect ? g.roundRect(sx - br * 0.16, by - br * 0.62, br * 0.32, br * 0.78, br * 0.16) : g.rect(sx - br * 0.16, by - br * 0.62, br * 0.32, br * 0.78); g.fill();
+        g.beginPath(); g.arc(sx, by + br * 0.45, br * 0.17, 0, Math.PI * 2); g.fill();
+      }
+    }
     const img = A.pick(m, ww * DPR), hh = ww * m[0].height / m[0].width;
     g.save(); g.translate(sx, sy - lift); if (s.kind === "pie") g.rotate(Math.sin(s.t * 8) * 0.25); g.scale(2 - sq, sq);
     g.drawImage(img, -ww / 2, -hh, ww, hh); g.restore();
@@ -757,13 +802,6 @@
       g.restore();
     }
     g.globalAlpha = 1;
-    // cream on the screen after a pie: big blobs that slide down and fade
-    if (creamT > 0) {
-      const a = Math.min(1, creamT / 0.8), slide = (2.4 - creamT) * H * 0.06;
-      g.globalAlpha = a;
-      for (const b of creamBlobs) { const sw = W * 0.28 * b.s; g.save(); g.translate(b.x * W, b.y * H + slide); g.rotate(b.r); g.drawImage(A.pick(SP.splat, sw * DPR), -sw / 2, -sw * 0.32, sw, sw * 0.65); g.restore(); }
-      g.globalAlpha = 1;
-    }
     if (blimp) drawBlimp();
     // the background slides sideways in bends
     skyX += base.curve * Math.max(0, player.speed / K.max) * 2.2;
@@ -901,7 +939,7 @@
     document.querySelectorAll("[data-sens]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sens === opts.sens)));
     document.querySelectorAll("[data-own]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.own === "1") === opts.own)));
     $("snd").checked = $("snd2").checked = opts.sound !== false;
-    $("steerHint").textContent = opts.steer === "tilt" ? "Tilt to steer" : opts.steer === "touch" ? "Hold a side to steer" : "Arrows steer, Space drifts";
+    $("steerHint").textContent = opts.steer === "tilt" ? "Tilt to steer, hold the right side to drift" : opts.steer === "touch" ? "Hold a side to steer" : "Arrows steer, Space drifts";
   }
   // the menu: pick a friend, their own kart or a town kart, and how to steer
   function openMenu() {
@@ -950,6 +988,10 @@
     steps(n) { for (let i = 0; i < n; i++) step(); render(); },
     start() { startRace(); },
     info() { return { state, raceT, place: player ? rank(player) + 1 : 0, lap: player ? Math.floor(player.d / T.LEN) + 1 : 0, speed: player ? player.speed / K.max : 0, item: player && player.item, sweets: player && player.sweets, karts: karts.map((k) => ({ id: k.f.id, d: Math.round(k.d), x: +k.x.toFixed(2), hit: k.hit && k.hit.kind })) }; },
+    drift() { return player ? { on: player.drift.on, dir: player.drift.dir, stars: player.drift.stars, hop: player.drift.hop, held: !!player.held, latch: !!player.latch, steer: readSteerPeek(), x: player.x, speed: player.speed / K.max } : null; },
+    tilt, inp, calibrate: () => calibrate(),
+    hitMe(kind) { if (player) hitKart(player, kind || "pie", karts.find((k) => !k.isPlayer)); },
+    jellyAhead(dd) { if (player) shots.push({ kind: "jelly", owner: karts[1], d: player.d + (dd || 2600), x: player.x, t: 2, h: 0 }); },
     give(it) { if (player) { player.item = it; hud.item(it); } },
     use() { if (player) useItem(player); },
     K, karts: () => karts, player: () => player,

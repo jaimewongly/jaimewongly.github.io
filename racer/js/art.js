@@ -244,11 +244,14 @@ window.ART = (() => {
     return bake(140, 120, (g) => {
       ell(g, 70, 108, 60, 9); g.fillStyle = "rgba(0,0,0,.12)"; g.fill();
       ell(g, 70, 106, 60, 10); fs(g, "#fffaf3", 5);
-      g.beginPath(); g.moveTo(18, 102); g.lineTo(28, 30); g.quadraticCurveTo(70, 8, 112, 30); g.lineTo(122, 102); g.quadraticCurveTo(70, 116, 18, 102); g.closePath(); fs(g, "#8fdc9a", 6);
-      g.beginPath(); g.moveTo(44, 26); g.lineTo(38, 100); g.moveTo(96, 26); g.lineTo(102, 100); g.strokeStyle = "#72c682"; g.lineWidth = 5; g.stroke();
+      g.beginPath(); g.moveTo(18, 102); g.lineTo(28, 30); g.quadraticCurveTo(70, 8, 112, 30); g.lineTo(122, 102); g.quadraticCurveTo(70, 116, 18, 102); g.closePath(); fs(g, "#ff8296", 6);   // strawberry red: it stands out from the grass and says "go round me"
+      g.beginPath(); g.moveTo(44, 26); g.lineTo(38, 100); g.moveTo(96, 26); g.lineTo(102, 100); g.strokeStyle = "#ec6178"; g.lineWidth = 5; g.stroke();
       ell(g, 52, 50, 7, 16, 0.15); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
-      circ(g, 56, 66, 4); g.fillStyle = O; g.fill(); circ(g, 84, 66, 4); g.fill();
-      g.beginPath(); g.arc(70, 74, 7, 0.2, Math.PI - 0.2); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+      // a cheeky "boing!" face: wide eyes, eyebrows up, a little round mouth
+      circ(g, 54, 64, 7); fs(g, "#fffaf3", 3); circ(g, 86, 64, 7); fs(g, "#fffaf3", 3);
+      circ(g, 55, 65, 3.6); g.fillStyle = O; g.fill(); circ(g, 87, 65, 3.6); g.fill();
+      g.beginPath(); g.moveTo(45, 50); g.lineTo(60, 47); g.moveTo(80, 47); g.lineTo(95, 50); g.strokeStyle = O; g.lineWidth = 3.4; g.lineCap = "round"; g.stroke();
+      ell(g, 70, 82, 5, 6); fs(g, "#c94a5e", 3);
     });
   }
   function fizz() {   // a fizzy-pop bottle rocket
