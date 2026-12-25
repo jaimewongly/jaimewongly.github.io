@@ -94,8 +94,8 @@
   L(at.bend1 + 70, "f_stilts", -2.1, 4, { ph: 1 });   // a clown on stilts, waving
   L(at.bend1 + 104, "f_rings", -2.45, 6);             // ring toss
   L(at.belt1 + 60, "f_striker", 2.25, 4);             // the high striker and its bell
-  L(at.belt1 + 132, "f_prizes", -2.45, 6);            // a prize stall with plushies
-  L(at.wheel + 8, "f_bigwheel", 5.4, 22);             // the big wheel, where the belt straight turns right (seen all the way down it)
+  L(at.belt1 + 118, "f_prizes", -2.45, 6);            // a prize stall with plushies
+  L(at.belt1 + 146, "f_gwheel", 0, 14);              // THE GIANT WHEEL over the road at the end of the belt straight: you drive under it
   L(at.wheel + 24, "f_bigtop", -8.6, 10);
   L(at.helter + 50, "f_helter", -3.4, 8);             // the helter-skelter
   L(at.helter + 104, "f_stilts", 2.1, 4, { ph: 2.5 });
@@ -110,13 +110,23 @@
   L(at.home + 70, "f_prizes", 2.45, 6);
   L(at.home + 140, "f_fortune", -2.2, 6);
   for (let k = 0; k < 6; k++) L(at.stalls + 8 + k * 24, k % 2 ? "f_apples" : "f_floss", (k % 2 ? -1 : 1) * 2.45, 5);   // the sweet-stall row
+  // ART ROUND 2, the midground: rows of game booths side by side (a busy midway, both sides), tall fair lamps, balloon
+  // carts and a second carousel near the start; bigger tents in the back rows
+  S(at.start + 20, "f_carousel", -4.6);
+  for (let i = 0; i < N; i += 11) for (const side of [-1, 1]) {
+    if (busy.has(i)) continue;
+    const r = rnd();
+    if (r < 0.62) S(i + (side > 0 ? 5 : 0), "f_row" + Math.floor(rnd() * 3), side * (3.5 + rnd() * 0.5));
+    else if (r < 0.8) S(i + (side > 0 ? 5 : 0), "f_bcart", side * (2.5 + rnd() * 0.3));
+  }
+  for (let i = 3; i < N; i += 12) if (!busy.has(i)) for (const side of [-1, 1]) S(i, "f_lamp", side * 1.95);
   // fairy lights on little posts along both sides; striped tents, trees and balloon sellers round the fair
   for (let i = 0; i < N; i += 3) {
     const s = seg(i);
     if (i % 6 === 0 && !busy.has(i)) { S(i, "f_lights" + ((i / 6) % 2), -1.62, { ph: i * 0.29 }); S(i, "f_lights" + ((i / 6 + 1) % 2), 1.62, { ph: i * 0.31 }); }
     for (const side of [-1, 1]) {
       const r = rnd(), far = busy.has(i);
-      if (i % 12 === 6 && r < 0.34) S(i, "f_tent" + Math.floor(rnd() * 3), side * (3.9 + rnd() * 1.6), { ph: rnd() * 6 });
+      if (i % 12 === 6 && r < 0.4) S(i, "f_tent" + Math.floor(rnd() * 3), side * (5.2 + rnd() * 1.4), { ph: rnd() * 6, big: 1 });
       else if (r < 0.2) S(i, rnd() < 0.7 ? "tree" + Math.floor(rnd() * 3) : "bush", side * ((far ? 4.4 : 3.3) + rnd() * 2.2));
       else if (r < 0.235 && !far) S(i, "f_balloons", side * (2.25 + rnd() * 0.4), { ph: rnd() * 6 });
       else if (r < 0.27 && !far && !s.path) S(i, "flowers" + Math.floor(rnd() * 3), side * (2.2 + rnd() * 0.4));
