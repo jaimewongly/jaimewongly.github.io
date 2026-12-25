@@ -56,7 +56,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hello { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 .hello .bubble { flex: 1; }
 /* the scene cards: where to tidy. One row, sliding sideways when the places don't all fit */
-.places { display: flex; gap: 8px; overflow-x: auto; margin: 0 -12px 12px; padding: 2px 12px 6px; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+.places { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 12px; padding: 2px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
 .places::-webkit-scrollbar { display: none; }
 .place { flex: none; width: 88px; display: grid; justify-items: center; gap: 3px; padding: 4px 4px 3px; border: 2.5px solid var(--outline); border-radius: 13px; background: var(--cream);
   box-shadow: 0 3px 0 var(--ledge); scroll-snap-align: start; }
