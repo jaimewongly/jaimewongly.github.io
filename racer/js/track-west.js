@@ -102,6 +102,10 @@
   town(at.start - 4);
   town(at.home + 128);
   S(at.town2 + 30, "tower", 3.6);
+  // the showstoppers (art pass): the town hall's clock tower at the end of main street (straight ahead as the road
+  // bends away right), and the great red rock arch over the canyon road
+  S(at.start + 128, "townhall", -3.1, { seg: at.start + 128 });
+  S(at.canyon + 52, "rockarch", 0, { wide: true, seg: at.canyon + 52 });
   S(at.town2 + 8, "townsign", -2.3);
   S(at.home + 100, "townsign", 2.3);
   // the flats: a covered wagon, wagon wheels, a dust devil or two
