@@ -1,4 +1,4 @@
-/* Tootle Rally: the music. Original tunes played live by the browser's synthesizer, made the same way as the
+/* Toot Toot Rally: the music. Original tunes played live by the browser's synthesizer, made the same way as the
  * museum's jazz band (arcade/js/museum-music.js): no audio files at all.
  *
  * Three tunes:

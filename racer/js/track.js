@@ -1,4 +1,4 @@
-// Tootle Rally: the Windmill Garden Loop (the first track of the Sunny Cup).
+// Toot Toot Rally: the Windmill Garden Loop (the first track of the Sunny Cup).
 // The track is a long list of short road pieces, each with a bend and a height. Roadside things, parcels and sweets
 // sit on pieces at an offset (-1 is the left road edge, +1 the right).
 window.TRACK = (() => {

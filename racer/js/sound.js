@@ -1,4 +1,4 @@
-// Tootle Rally: soft, cozy sounds made with the Web Audio API (no sound files).
+// Toot Toot Rally: soft, cozy sounds made with the Web Audio API (no sound files).
 // Everything runs through one quiet master gain, a gentle low-pass, then the house compressor and limiter
 // (the shared loudness standard, the same chain as Mole Pop).
 window.SND = (() => {

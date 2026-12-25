@@ -1,4 +1,4 @@
-// Tootle Rally: Seaside Harbour (the second track of the Sunny Cup): the town's sunny seafront.
+// Toot Toot Rally: Seaside Harbour (the second track of the Sunny Cup): the town's sunny seafront.
 // Built the same way as the Windmill Garden Loop (js/track.js): a long list of short road pieces with a bend and a
 // height each. On top, every piece knows how far the sea is on each side (seaL / seaR, in road half-widths: big means
 // no sea in sight), whether it is the wooden boardwalk (deck), and the track has boost pads painted on the road.

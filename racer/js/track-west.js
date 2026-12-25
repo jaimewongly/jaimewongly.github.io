@@ -1,4 +1,4 @@
-// Tootle Rally: Tumbleweed Gulch (the third track of the Sunny Cup): a little frontier town in a golden desert canyon.
+// Toot Toot Rally: Tumbleweed Gulch (the third track of the Sunny Cup): a little frontier town in a golden desert canyon.
 // Built the same way as the other tracks (js/track.js, js/track-harbour.js): a long list of short road pieces with a
 // bend and a height each. Every piece also knows its zone (town, desert, canyon or the gulch bridge), and the track
 // has OBSTACLES instead of boost pads: tumbleweeds that roll across the road (different spots and timing every lap, so
