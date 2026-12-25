@@ -148,8 +148,7 @@
         <path d="M56,52 C56,46 144,46 144,52 C144,58 56,58 56,52 Z" fill="${NAVY2}" stroke="${INK}" stroke-width="3.4"/>`, hatY: -10 },
     lion: { body: vest(NAVY, GOLD) + bowtie(GOLD, NAVY) },
     pepper: { body: vest(GOLD, null, CREAM) + sparkle([[60, 166], [72, 186], [64, 204], [136, 166], [128, 186], [138, 204], [84, 210], [118, 212]], "#fff6d8") + bowtie(NAVY, GOLD), sleeve: GOLD, sleeveDots: (l) => l ? [[62, 170], [52, 176]] : [[138, 170], [148, 176]] },
-    snowpig: { body: `<path d="M40,204 H160 V232 L150,232 C142,222 108,222 100,234 C92,222 58,222 50,232 H40 Z" fill="${NAVY}" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><path d="M100,214 V232" stroke="${INK}" stroke-width="2" opacity=".5"/>` + vest(NAVY2, GOLD) + bowtie(NAVY, GOLD),
-      hat: cap(`<path d="M62,50 C90,56 116,56 144,48" fill="none" stroke="${GOLD}" stroke-width="3"/>`), hatY: -6 },
+    snowpig: { body: `<path d="M40,204 H160 V232 L150,232 C142,222 108,222 100,234 C92,222 58,222 50,232 H40 Z" fill="${NAVY}" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><path d="M100,214 V232" stroke="${INK}" stroke-width="2" opacity=".5"/>` + vest(NAVY2, GOLD) + bowtie(NAVY, GOLD) },
     leelee: { body: `<path d="M40,170 C70,160 130,160 160,170 V240 H40 Z" fill="${NAVY}" stroke="${INK}" stroke-width="3.4"/>` + sparkle([[62, 184], [80, 196], [100, 184], [120, 196], [138, 184], [70, 214], [100, 208], [130, 214]], GOLD),
       neck: `<path d="M74,166 C86,178 114,178 126,166" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".4"/>` + [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const t = i / 8, x = 78 + 44 * t, y = 164 + 9 * Math.sin(Math.PI * t); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="#fffdf8" stroke="${INK}" stroke-width="1.6"/>`; }).join("") },
   };
