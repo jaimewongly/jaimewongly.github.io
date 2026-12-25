@@ -6,6 +6,8 @@
 //     posts, plus a tiny lagoon island (its palm, hut, flower and a sea star) out on the water.
 //   Tumbleweed Gulch: Choo-Choo Circuit's own toy engine (its cab left empty: no conductor bear in the racer, Jaime 2026-12-25) and two carriages in its
 //     colours: the train that crosses the road at the level crossing (js/track-west.js runs it, js/scenery-west.js draws it).
+//   Autumn Harvest Farm: the town's own Pumpkin house (with its scarecrow) and Pumpkin cottage (the arcade town's
+//     drawings, ../arcade/js/town-art.js), standing in the farmyard and by the pumpkin patch.
 // Rule (Jaime, 2026-12-25): no cast friends as roadside scenery (friends standing by the road look strange), and every
 // nod has to fit its course (no cookie stand in the Wild West).
 // The other games keep their drawings on window.ART too, so each file runs here against a stand-in window and only its
@@ -15,7 +17,7 @@ window.TIEINS = (() => {
   "use strict";
   const A = window.ART, O = A.O;
   const SP = {};   // the baked tie-in pictures (game.js's SP gets them too)
-  const WW = { ti_mole: 230, ti_pmole: 230, ti_gmole: 230, ti_tile: 400, ti_crab: 500, ti_star: 320, ti_isle: 2200 };   // moles: little critters, about a sweet's size;
+  const WW = { ti_phouse: 3000, ti_pcot: 2000, ti_mole: 230, ti_pmole: 230, ti_gmole: 230, ti_tile: 400, ti_crab: 500, ti_star: 320, ti_isle: 2200 };   // moles: little critters, about a sweet's size;
   const CAM_DEPTH = 1 / Math.tan((100 / 2) * Math.PI / 180);   // game.js K.fov 100
 
   // ---------- placing them by the road ----------
@@ -50,6 +52,11 @@ window.TIEINS = (() => {
       // a tiny Little Lagoons island out on the water
       put(H, at.start + 80, "ti_isle", -(sea(at.start + 80, -1) + 2.3));   // you can see this one from the start
       put(H, at.beach + 70, "ti_isle", -(sea(at.beach + 70, -1) + 2.6));
+    }
+    const F = TR("farm");
+    if (F && F.stretch) {   // the town's pumpkin houses on the farm: one in the farmyard on the way home, one by the patch
+      put(F, F.stretch.home + 96, "ti_phouse", 3.7);
+      put(F, F.stretch.patch + 116, "ti_pcot", -3.3);
     }
   })();
 
@@ -155,12 +162,25 @@ window.TIEINS = (() => {
     }
   }
 
+  // ---------- the arcade town: its Pumpkin house (scarecrow and all) and its Pumpkin cottage ----------
+  async function town(TA) {
+    if (!TA || !TA.icon) return;
+    for (const [key, place, id] of [["ti_phouse", "cottage", "pumpkin-house"], ["ti_pcot", "windmill", "pumpkin"]]) {
+      let svg = ""; try { svg = TA.icon(place, id, 300); } catch (e) { svg = ""; }
+      const vb = /viewBox="([-\d.\s]+)"/.exec(svg); if (!vb || !/pumpkin/i.test(id)) continue;
+      const [, , bw, bh] = vb[1].trim().split(/\s+/).map(Number);
+      const w = 300, h = Math.round(300 * bh / bw);
+      svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ style="[^"]*"/, "").replace(/width="[^"]*" height="[^"]*"/, `width="${w}" height="${h}"`);
+      const c = await img(svg, w, h, 3); if (c) SP[key] = A.mips(c);
+    }
+  }
+
   async function load(gameSP, WORLD_W) {
-    const [LL, MP, TG] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js"].map(borrow));
+    const [LL, MP, TG, TW] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../arcade/js/town-art.js"].map(borrow));
     const TH = await borrowTrain();
     await Promise.all([
       lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), tiles(TG && TG.ART).catch(() => {}),
-      train(TH).catch(() => {}),
+      train(TH).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}),
     ]);
     if (window.SCENE && SCENE.vividAll && !/[?&]soft\b/.test(location.search)) {   // the same bolder colours as the rest
       const flat = {}; let n = 0;
