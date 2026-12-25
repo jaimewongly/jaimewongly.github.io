@@ -142,6 +142,23 @@ window.SND = (() => {
       tone(1568, 0.12, { vol: 0.1, type: "sine", at: 0.08 }); tone(2093, 0.16, { vol: 0.08, type: "sine", at: 0.14 });
     },
     hop() { tone(420, 0.1, { to: 620, vol: 0.15 }); },
+    // a jump (js/jumps.js): a slide-whistle "wheee" up (longer for a big one, with a little twinkle), a soft thump to land
+    whee(big) {
+      const d = big ? 0.9 : 0.4;
+      tone(520, d * 0.45, { to: big ? 1560 : 1180, type: "sine", vol: 0.2, att: 0.03 });
+      tone(big ? 1560 : 1180, d * 0.55, { to: big ? 1250 : 980, type: "sine", vol: 0.16, at: d * 0.45 });
+      noise(d * 0.6, { f: 1400, fto: 3600, q: 1.2, vol: 0.08 });
+      if (big) [1760, 2093, 2637].forEach((f, i) => tone(f, 0.18, { vol: 0.08, type: "sine", at: 0.3 + i * 0.08 }));
+    },
+    // a beetle zooming up to say hello (Beetle Jungle Climb): a soft wing-whirr that swells, then a cheery "boop!"
+    beetle() {
+      for (let i = 0; i < 5; i++) tone(180 + i * 12, 0.07, { type: "triangle", vol: 0.05 + i * 0.012, at: i * 0.06 });
+      tone(660, 0.12, { to: 990, type: "sine", vol: 0.2, at: 0.32 }); tone(990, 0.16, { type: "sine", vol: 0.13, at: 0.42 });
+    },
+    land(hard) {
+      tone(150, 0.2, { to: 70, vol: 0.22 + hard * 0.2 }); noise(0.22, { f: 500, fto: 200, q: 0.7, vol: 0.12 + hard * 0.14, ft: "lowpass" });
+      tone(330, 0.22, { to: 520, type: "sine", vol: 0.1, at: 0.08 });   // and a happy little boing
+    },
     parcel() { tone(660, 0.1, { vol: 0.3 }); tone(990, 0.16, { vol: 0.3, at: 0.07 }); noise(0.12, { f: 3000, vol: 0.15 }); },
     parcelTaken() { tone(520, 0.08, { vol: 0.16, type: "sine" }); noise(0.16, { f: 1800, fto: 700, vol: 0.12 }); },   // a soft "taken" puff: you popped it, but you've already got an item
     sweet() { tone(1320, 0.09, { vol: 0.22, type: "sine" }); tone(1760, 0.14, { vol: 0.2, type: "sine", at: 0.05 }); },
