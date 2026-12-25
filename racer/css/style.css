@@ -54,10 +54,13 @@ body[data-device="desk"] .drift .lbl .key { font-size: 11px; }
 body[data-steer="tilt"] .drift .ring { width: 116px; height: 116px; }
 body[data-steer="tilt"] .drift .ring svg { width: 62px; height: 48px; }
 body[data-steer="tilt"] .drift .ring b { font-size: 19px; }
-.meter { display: flex; gap: 3px; background: var(--cream); border: 2.5px solid var(--o); border-radius: 14px; padding: 3px 8px; box-shadow: 0 2px 0 var(--o); opacity: .55; transition: opacity .15s; }
+.meter { display: flex; gap: 3px; background: var(--cream); border: 2.5px solid var(--o); border-radius: 14px; padding: 3px 8px; box-shadow: 0 2px 0 var(--o); opacity: 0; transition: opacity .15s, background .15s; }
 .meter.live { opacity: 1; }
 .meter i { width: 18px; height: 18px; display: block; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); background: #e4d6c4; }
-.meter i.on { background: #ffd45e; animation: pop .3s; }
+.meter i.on { background: #ffb020; animation: pop .3s; }
+/* full charge: the pill turns pink and glows (the same MAX as the pips over your kart) */
+.meter.max { background: #ffe3ee; box-shadow: 0 2px 0 var(--o), 0 0 12px 3px #ff5f9e; }
+.meter.max i.on { background: #ff5f9e; }
 .steer-hint { position: absolute; top: calc(var(--t) + 48px); left: 50%; transform: translateX(-50%); font-size: 14px; font-weight: 500; height: 30px; opacity: .92; transition: opacity .6s; }
 .steer-hint.fade { opacity: 0; }
 

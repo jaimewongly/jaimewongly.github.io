@@ -120,7 +120,12 @@ window.SND = (() => {
     set on(v) { on = !!v; if (!on) { engineOff(); driftOff(); if (ctx) ctx.suspend().catch(() => {}); } else if (ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
     engine: engineSet, engineOff: () => { engineOff(); deckSet(false, 0); }, driftOn, driftOff, deck: deckSet,
-    star(n) { const f = [880, 1175, 1568][Math.max(0, Math.min(2, n - 1))]; tone(f, 0.25, { vol: 0.32 }); tone(f * 1.5, 0.3, { vol: 0.18, at: 0.06 }); },
+    // a drift charge level: a little rising ding (each level higher); the third is a bright "MAX" sparkle run on top
+    star(n) {
+      const i = Math.max(0, Math.min(2, n - 1)), f = [880, 1175, 1568][i];
+      tone(f * 0.84, 0.16, { to: f, vol: 0.3, type: "sine" }); tone(f * 1.5, 0.3, { vol: 0.18, at: 0.06, type: "sine" });
+      if (n >= 3) [2093, 2637, 3136].forEach((h, j) => tone(h, 0.22, { vol: 0.13, type: "sine", at: 0.12 + j * 0.06 }));
+    },
     // the drift boost: a little race-car "vroom" (a quick engine rev up), a short bright whoosh and a tiny turbo chirp.
     // Kept level with the other effects (it used to be the loudest thing in the game)
     boost(n) {

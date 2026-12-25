@@ -322,7 +322,7 @@
       else {
         dr.t += dt * ((Math.abs(seg.curve) > 0.8 || steer * dr.dir > 0.3) ? 1 : 0.4);
         const s = dr.t >= K.stars[2] ? 3 : dr.t >= K.stars[1] ? 2 : dr.t >= K.stars[0] ? 1 : 0;
-        if (s > dr.stars) { dr.stars = s; if (k.isPlayer) { SND.star(s); buzz(12); } }
+        if (s > dr.stars) { dr.stars = s; if (k.isPlayer) { dr.at = raceT; SND.star(s); buzz(s >= 3 ? 30 : 12); } }
       }
     }
     if (dr.hop > 0) dr.hop -= dt;
@@ -369,8 +369,8 @@
       if (o === k) continue; const dd = o.d - k.d;
       if (dd > 0 && dd < 1100 && Math.abs(o.x - target) < 0.34) target = o.x + (k.x <= o.x ? -0.42 : 0.42);
     }
-    for (const s of shots) if (s.kind === "jelly") {   // a sharp-eyed friend steers round a jelly
-      const dd = s.d - k.d; if (dd > 0 && dd < 1500 && Math.abs(s.x - target) < 0.3 && ai.skill > 0.7) target = s.x + (k.x <= s.x ? -0.45 : 0.45);
+    for (const s of shots) if (s.kind === "jelly" && s.pop == null) {   // a sharp-eyed friend steers round a jelly
+      const dd = lapGap(s.d, k.d); if (dd > 0 && dd < 1500 && Math.abs(s.x - target) < 0.3 && ai.skill > 0.7) target = s.x + (k.x <= s.x ? -0.45 : 0.45);
     }
     // boost pads: a friend goes for the next pad some of the time (the sharper drivers more often)
     if (T.pads.length) {
@@ -422,8 +422,12 @@
   }
   function useItem(k) {
     const it = k.item; if (!it) return; k.item = null; k.itemT = 0;
-    if (it === "jelly") shots.push({ kind: "jelly", owner: k, d: k.d - 300, x: k.x, t: 0, h: 0 });
-    else {
+    if (it === "jelly") {
+      shots.push({ kind: "jelly", owner: k, d: k.d - 300, x: k.x, t: 0, h: 0 });
+      // jellies never melt away: they wait until a kart hits them. Only past JELLY_CAP on the track does the oldest pop
+      const live = shots.filter((s) => s.kind === "jelly" && s.pop == null);
+      if (live.length > JELLY_CAP) { let old = live[0]; for (const s of live) if (s.t > old.t) old = s; old.pop = JELLY_POP; }
+    } else {
       const tgt = targetAhead(k, it === "pie" ? 7000 : 12000);
       const gap = tgt ? tgt.d - k.d : 6000;
       // a pie is lobbed to land where its friend will be after a set flight time; a fizzy pop zooms and homes in
@@ -450,14 +454,17 @@
       if (kind === "pie") { creamT = 2.4; creamBlobs = Array.from({ length: 6 }, () => ({ x: Math.random(), y: Math.random() * 0.7, s: 0.5 + Math.random() * 0.6, r: Math.random() * 6 })); } }
     else { setTimeout(() => SND.giggle(), 380); if (by && by.isPlayer) buzz(30); }
   }
+  const JELLY_CAP = 12, JELLY_POP = 0.35;
+  // a jelly sits still for good, so it's hit on any lap: the gap between two race distances, wrapped to one lap (-LEN/2..LEN/2)
+  const lapGap = (a, b) => mod(a - b + T.LEN / 2, T.LEN) - T.LEN / 2;
   function updateShots(dt) {
     for (let i = shots.length - 1; i >= 0; i--) {
       const s = shots[i]; s.t += dt;
       if (s.kind === "jelly") {
-        if (s.t > 30) { shots.splice(i, 1); continue; }
+        if (s.pop != null) { s.pop -= dt; if (s.pop <= 0) shots.splice(i, 1); continue; }   // popping (the cap): no more hits
         for (const k of karts) {
           if (k.hit || (k === s.owner && s.t < 1.5) || (k.isPlayer && blimp)) continue;
-          if (Math.abs(k.d - s.d) < 160 && Math.abs(k.x - s.x) < 0.27) { hitKart(k, "jelly", s.owner); shots.splice(i, 1); break; }
+          if (Math.abs(lapGap(k.d, s.d)) < 160 && Math.abs(k.x - s.x) < 0.27) { hitKart(k, "jelly", s.owner); shots.splice(i, 1); break; }
         }
         continue;
       }
@@ -623,6 +630,11 @@
         parts.push({ img, x: W / 2 + playerScreenDX() + s * w * 0.4 - dr.dir * w * 0.05, y: H - w * 0.12, vx: s * (30 + Math.random() * 90) - dr.dir * 60, vy: -(60 + Math.random() * 110), g: 320,
           t: 0, life: 0.45 + Math.random() * 0.3, size: w * (0.07 + dr.stars * 0.025 + Math.random() * 0.04), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10 });
       }
+      if (dr.stars >= 3 && Math.random() < dt * 22) {   // at MAX the whole kart sparkles, so you know you can let go
+        const h = w * A.KH / A.KW, a = Math.random() * Math.PI * 2;
+        parts.push({ img: SP.star3, x: W / 2 + playerScreenDX() + Math.cos(a) * w * 0.48, y: H - h * 0.5 + Math.sin(a) * h * 0.45, vx: Math.cos(a) * 30, vy: -40 - Math.random() * 50, g: 0,
+          t: 0, life: 0.4 + Math.random() * 0.25, size: w * (0.09 + Math.random() * 0.05), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 8 });
+      }
       SND.driftOn(dr.stars);
     } else SND.driftOff();
     if (player && player.boostT > 0 && Math.random() < dt * 30) puffAt();
@@ -705,16 +717,23 @@
     g.restore();
     if (k.word) {   // "Splat!" over their head
       const t = k.word.t, sc = t < 0.15 ? t / 0.15 * 1.2 : t < 0.25 ? 1.2 - (t - 0.15) * 2 : 1, a = t > 1.1 ? 1 - (t - 1.1) / 0.3 : 1;
-      const fz = Math.max(10, w * 0.2) * sc;
+      const fz = Math.max(17, w * 0.2) * sc;   // a floor, so a friend's "Boing!" reads even far down the road
       g.globalAlpha = clamp(a, 0, 1); g.font = `600 ${fz}px Fredoka, Nunito, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-      g.lineWidth = fz * 0.22; g.strokeStyle = A.O; g.fillStyle = "#fffaf3"; const y = sy - pose.lift - h * 1.08 - t * w * 0.2;
+      g.lineWidth = fz * 0.22; g.strokeStyle = A.O; g.fillStyle = WORD_COL[hit ? hit.kind : ""] || "#fffaf3"; const y = sy - pose.lift - h * 1.08 - fz * 0.35 - t * Math.max(w, 60) * 0.2;
       g.strokeText(k.word.text, sx, y); g.fillText(k.word.text, sx, y); g.globalAlpha = 1;
     }
   }
+  const WORD_COL = { jelly: "#ffc2d1", pie: "#fffaf3", fizz: "#d9f1ff" };
   function drawShot(s, sx, sy, scale) {
     const m = SP[s.kind], ww = (s.kind === "jelly" ? 330 : s.kind === "pie" ? 300 : 170) * scale * W / 2;
     const lift = s.h * scale * (H - horizon);
     if (s.kind !== "jelly") { g.fillStyle = "rgba(60,40,30,.15)"; g.beginPath(); g.ellipse(sx, sy, ww * 0.4, ww * 0.08, 0, 0, Math.PI * 2); g.fill(); }
+    if (s.kind === "jelly" && s.pop != null) {   // the oldest jelly past the cap: it swells, fades and a puff bursts out
+      const f = 1 - s.pop / JELLY_POP, m0 = SP.jelly, pw = ww * (1.2 + f * 1.2), im = A.pick(m0, ww * (1 + f * 0.6) * DPR), hh0 = ww * m0[0].height / m0[0].width;
+      g.save(); g.globalAlpha = 1 - f; g.translate(sx, sy); g.scale(1 + f * 0.6, 1 + f * 0.3); g.drawImage(im, -ww / 2, -hh0, ww, hh0); g.restore();
+      g.save(); g.globalAlpha = (1 - f) * 0.9; g.drawImage(SP.puff, sx - pw / 2, sy - ww * 0.45 - pw / 2, pw, pw * SP.puff.height / SP.puff.width); g.restore();
+      return;
+    }
     let sq = 1; if (s.kind === "jelly") {
       sq = 1 + Math.sin(s.t * 9) * 0.09;
       // a soft pulsing warning ring on the road and a little "!" bubble, so it reads as "go round me"
@@ -820,6 +839,7 @@
     g.globalAlpha = 1;
     if (api.drawn) SCENE.fx(g, { W, H, x: api.drawn.sx, y: api.drawn.y, w: api.drawn.w, drift: player.drift, boost: player.boostT > 0, speed: Math.max(0, player.speed / K.max), curve: base.curve, live: !paused && state !== "results", petals: T.theme === "garden" });   // petals, drift dust, boost twinkles
     if (api.drawn && th !== SCENE && th.fx) th.fx(g, { W, H, horizon, speed: Math.max(0, player.speed / K.max), curve: base.curve, live: !paused && state !== "results", seaL: pSeg.seaL, seaR: pSeg.seaR });   // the track's own atmosphere
+    if (api.drawn && player.drift.on && !blimp && state === "race") drawCharge(api.drawn);
     // cream on the screen after a pie: big blobs that slide down and fade
     if (creamT > 0) {
       const a = Math.min(1, creamT / 0.8), slide = (2.4 - creamT) * H * 0.06;
@@ -838,6 +858,41 @@
     if (blimp) { const p = blimp.t; const lift = p < 0.8 ? 0 : p < 1.4 ? (p - 0.8) / 0.6 : p < 1.7 ? 1 : p < 2.1 ? 1 - (p - 1.7) / 0.4 : 0; y -= lift * H * 0.32; }
     drawKart(player, sx, y, w, null);
     api.drawn = { sx, y, w, f: frameNo };
+  }
+  // the drift-charge meter: three round pips in a small pill just above your kart. Each lights up with a pop as its charge
+  // level arrives (a rising ding plays in sound.js); at three the pill turns pink and glows, and "MAX!" flashes over it
+  const PIP_COL = ["#ffd45e", "#ff9a3c", "#ff5f9e"];
+  function drawCharge(d) {
+    const dr = player.drift, n = dr.stars, since = raceT - (dr.at || 0), h = d.w * A.KH / A.KW;
+    const r = 8, gap = 6, pw = r * 6 + gap * 2 + 14, ph = r * 2 + 10;
+    const cx = d.sx, cy = d.y - h * 0.72 - ph / 2;   // just over the driver's head (the kart picture has headroom)
+    const max = n >= 3, pulse = max ? 0.5 + 0.5 * Math.sin(raceT * 14) : 0;
+    g.save();
+    if (max) { g.shadowColor = "#ff5f9e"; g.shadowBlur = 12 + pulse * 10; }
+    g.fillStyle = max ? "#ffe3ee" : "rgba(255,250,243,.92)"; g.strokeStyle = A.O; g.lineWidth = 2.5;
+    g.beginPath(); g.roundRect ? g.roundRect(cx - pw / 2, cy - ph / 2, pw, ph, ph / 2) : g.rect(cx - pw / 2, cy - ph / 2, pw, ph); g.fill(); g.shadowBlur = 0; g.stroke();
+    for (let i = 0; i < 3; i++) {
+      const px = cx + (i - 1) * (r * 2 + gap), on = i < n;
+      const fresh = on && i === n - 1 && since < 0.3, sc = fresh ? 1 + Math.sin(since / 0.3 * Math.PI) * 0.6 : 1;
+      g.beginPath(); g.arc(px, cy, r * sc, 0, Math.PI * 2);
+      g.fillStyle = on ? (max ? PIP_COL[2] : PIP_COL[n - 1]) : "#e4d6c4"; g.fill(); g.lineWidth = 2; g.strokeStyle = A.O; g.stroke();
+      if (on) { g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.arc(px - r * 0.3 * sc, cy - r * 0.32 * sc, r * 0.3 * sc, 0, Math.PI * 2); g.fill(); }
+      if (fresh) { g.globalAlpha = 1 - since / 0.3; g.strokeStyle = on ? PIP_COL[Math.min(2, n - 1)] : "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(px, cy, r + since * 60, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+    }
+    if (max) {   // "MAX!": a big pop-in, then a gentle pulse while you hold it
+      const s0 = since < 0.25 ? 0.6 + since / 0.25 * 0.9 : since < 0.4 ? 1.5 - (since - 0.25) / 0.15 * 0.5 : 1 + pulse * 0.08;
+      const fz = 22 * s0, y = cy - ph / 2 - 4 - fz * 0.45;
+      g.font = `600 ${fz}px Fredoka, Nunito, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+      g.lineJoin = "round"; g.lineWidth = fz * 0.24; g.strokeStyle = A.O; g.shadowColor = "#ff5f9e"; g.shadowBlur = 10 + pulse * 8;
+      g.strokeText("MAX!", cx, y); g.shadowBlur = 0; g.fillStyle = "#fffaf3"; g.fillText("MAX!", cx, y);
+      if (since < 0.35) {   // a quick bright flash round the kart the moment it lands
+        const a = 1 - since / 0.35, rr = d.w * (0.6 + since * 2);
+        const gr = g.createRadialGradient(cx, d.y - h * 0.5, 0, cx, d.y - h * 0.5, rr);
+        gr.addColorStop(0, `rgba(255,255,255,${0.55 * a})`); gr.addColorStop(0.6, `rgba(255,140,190,${0.35 * a})`); gr.addColorStop(1, "rgba(255,140,190,0)");
+        g.fillStyle = gr; g.beginPath(); g.arc(cx, d.y - h * 0.5, rr, 0, Math.PI * 2); g.fill();
+      }
+    }
+    g.restore();
   }
   function drawBlimp() {
     const p = blimp.t, w = W * 0.34, kw = K.kartW / K.camH * W / 2;
@@ -866,7 +921,7 @@
       const tt = player.finished ? player.finishT : raceT;
       this.set("time", Math.floor(tt), (v) => { $("time").textContent = `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`; });
       const st = player.drift.on ? player.drift.stars : 0;
-      this.set("stars", st + (player.drift.on ? 10 : 0), () => { document.querySelectorAll("#meter i").forEach((el, i) => el.classList.toggle("on", i < st)); $("meter").classList.toggle("live", player.drift.on); });
+      this.set("stars", st + (player.drift.on ? 10 : 0), () => { document.querySelectorAll("#meter i").forEach((el, i) => el.classList.toggle("on", i < st)); $("meter").classList.toggle("live", player.drift.on); $("meter").classList.toggle("max", st >= 3); });
       drawMap();
     },
     item(it) {
@@ -890,7 +945,9 @@
     mg.lineJoin = "round"; mg.beginPath(); for (let i = 0; i < T.N; i += 6) { const p = P(i); i ? mg.lineTo(p[0], p[1]) : mg.moveTo(p[0], p[1]); } mg.closePath();
     mg.strokeStyle = A.O; mg.lineWidth = 6; mg.stroke(); mg.strokeStyle = "#fff3e4"; mg.lineWidth = 3; mg.stroke();
     const by = karts.slice().sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0));
-    for (const k of by) { const p = P(Math.floor(k.z / SEG)); mg.beginPath(); mg.arc(p[0], p[1], k.isPlayer ? 4.6 : 3.2, 0, Math.PI * 2); mg.fillStyle = k.isPlayer ? "#ff7a6b" : (k.f.body); mg.fill(); mg.lineWidth = 1.6; mg.strokeStyle = A.O; mg.stroke(); }
+    for (const k of by) { const p = P(Math.floor(k.z / SEG));
+      if (k.word && k.word.t < 1.4 && !k.isPlayer) { const q = (k.word.t * 2.5) % 1; mg.beginPath(); mg.arc(p[0], p[1], 4 + q * 7, 0, Math.PI * 2); mg.lineWidth = 2.2; mg.strokeStyle = `rgba(233,85,107,${1 - q})`; mg.stroke(); }
+      mg.beginPath(); mg.arc(p[0], p[1], k.isPlayer ? 4.6 : 3.2, 0, Math.PI * 2); mg.fillStyle = k.isPlayer ? "#ff7a6b" : (k.f.body); mg.fill(); mg.lineWidth = 1.6; mg.strokeStyle = A.O; mg.stroke(); }
   }
   let bannerT = 0;
   function banner(text, sec, kind) {
@@ -1027,6 +1084,7 @@
     hitMe(kind) { if (player) hitKart(player, kind || "pie", karts.find((k) => !k.isPlayer)); },
     jellyAhead(dd) { if (player) shots.push({ kind: "jelly", owner: karts[1], d: player.d + (dd || 2600), x: player.x, t: 2, h: 0 }); },
     give(it) { if (player) { player.item = it; hud.item(it); } },
+    shots: () => shots,
     use() { if (player) useItem(player); },
     K, karts: () => karts, player: () => player, parcels: () => T.parcels, SEG, TRACKS, best: () => best,
     track(id) { opts.track = id; setTrack(id); },
