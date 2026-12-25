@@ -200,9 +200,27 @@ window.SKYWORLD = (() => {
         circ(g, 450, 108, 16); fs(g, "#ffe7a8", 4);
         rr(g, 232, 60, 16, 84, 5); fs(g, LOGD, 4); puffs(g, [[240, 50, 44], [210, 70, 30], [272, 70, 30]], MINT, 3, "#7fcda4");
       } else {
-        for (const [x, s, c] of [[140, 1, BLOSSOM], [230, 0.8, MINT], [330, 0.9, BLOSSOM]]) { rr(g, x - 8, 150 - 80 * s, 16, 80 * s, 5); fs(g, LOGD, 4); puffs(g, [[x, 150 - 90 * s, 44 * s], [x - 30 * s, 150 - 70 * s, 30 * s], [x + 30 * s, 150 - 70 * s, 30 * s]], c, 3, c === MINT ? "#7fcda4" : BLOSSOMD); }
+        // a little windmill tower (its sails turn, drawn live at MILL)
+        g.beginPath(); g.moveTo(296, 152); g.lineTo(308, 70); g.lineTo(352, 70); g.lineTo(364, 152); g.closePath(); fs(g, CREAM, 5);
+        g.beginPath(); g.moveTo(300, 74); g.quadraticCurveTo(330, 34, 360, 74); g.closePath(); fs(g, ROYALL, 5);
+        rr(g, 320, 118, 20, 32, [10, 10, 0, 0]); fs(g, WOODB, 3.5); rr(g, 322, 86, 16, 18, 6); fs(g, LIT, 3);
+        for (const [x, s, c] of [[140, 1, BLOSSOM], [230, 0.8, MINT]]) { rr(g, x - 8, 150 - 80 * s, 16, 80 * s, 5); fs(g, LOGD, 4); puffs(g, [[x, 150 - 90 * s, 44 * s], [x - 30 * s, 150 - 70 * s, 30 * s], [x + 30 * s, 150 - 70 * s, 30 * s]], c, 3, c === MINT ? "#7fcda4" : BLOSSOMD); }
       }
     });
+  }
+  // the windmill's sails on the tree isle: 4 lattice blades turning round the hub (image units of the 600 x 780 isle)
+  const MILL = { x: 330, y: 62, r: 58 };
+  function sails(g, x, y, r, a) {
+    if (r < 2) return;
+    const lw = Math.max(0.8, r * 0.07);
+    g.save(); g.translate(x, y); g.rotate(a);
+    for (let k = 0; k < 4; k++) {
+      g.rotate(Math.PI / 2);
+      g.beginPath(); g.rect(-lw * 0.6, -r, lw * 1.2, r); g.fillStyle = WOODB; g.fill();
+      g.beginPath(); g.rect(lw * 0.6, -r * 0.96, r * 0.3, r * 0.7); g.fillStyle = CREAM; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    }
+    g.beginPath(); g.arc(0, 0, r * 0.12, 0, Math.PI * 2); g.fillStyle = BRASS; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    g.restore();
   }
   function balloon(v) {   // a hot-air balloon: colour panels, a band, ropes, a wicker basket
     const cols = [[CORAL, YEL], [TEAL, CREAM], [ROYALL, CREAM]][v];
@@ -486,6 +504,11 @@ window.SKYWORLD = (() => {
       const im = A.pick(fr, fw * k * 2 * DPRn), fh = (1500 - ft) * k + hgt * 0.1;
       g.drawImage(im, x0 + (fx0 - fw) * k, y0 + (ft - 22) * k, fw * 2 * k, fh);
       const cw = hgt * 0.2; g.drawImage(A.pick(SPR.cpuff, cw * DPRn), x0 + fx0 * k - cw / 2, y0 + 1500 * k + hgt * 0.1 - cw * 0.36, cw, cw * 190 / 360);
+      for (let j = 0; j < 2; j++) {   // spray glinting where the water lands
+        const tw = Math.sin(t * 5 + fx0 + j * 2.1), r = hgt * 0.022 * (0.6 + 0.4 * tw);
+        if (tw > -0.3) { g.globalAlpha = alpha * (0.4 + 0.5 * tw); g.drawImage(TWINK, x0 + (fx0 + (j ? 40 : -44)) * k - r, y0 + (1430 + j * 40) * k - r, r * 2, r * 2); }
+      }
+      g.globalAlpha = alpha;
     }
     g.globalAlpha = 1;
   }
@@ -538,9 +561,11 @@ window.SKYWORLD = (() => {
       const out = A.mk(c.width, (y1 - y0) * DPR); out.getContext("2d").drawImage(c, 0, -y0 * DPR); return { img: out, y: y0, h: y1 - y0 };
     };
     const layers = [crop(far, span(farTop, -1) - h * 0.5, h), crop(mid, span(midTop, -1), h), crop(near, span(nearTop, -1), h)];
-    const rbW = W * 0.9, rb = A.bake(Math.round(rbW * DPR), Math.round(rbW * 0.5 * DPR), (c) => {
-      c.scale(DPR, DPR); const R0 = rbW * 0.48, bw = rbW * 0.022, cols = ["#ff9a9a", "#ffc07a", "#ffe69a", "#9fe0a8", "#9fd0f4", "#c4b0f2"];
+    const rbW = W * 1.15, rb = A.bake(Math.round(rbW * DPR), Math.round(rbW * 0.5 * DPR), (c) => {
+      c.scale(DPR, DPR); const R0 = rbW * 0.48, bw = rbW * 0.026, cols = ["#ff8a8a", "#ffb766", "#ffe27a", "#8fdc98", "#8cc8f4", "#b9a8f2"];
       for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(rbW / 2, rbW * 0.5, R0 - k * bw, Math.PI, 0); c.arc(rbW / 2, rbW * 0.5, R0 - (k + 1) * bw, 0, Math.PI, true); c.closePath(); c.fillStyle = cols[k]; c.fill(); }
+      c.strokeStyle = "rgba(122,78,50,.45)"; c.lineWidth = 2;
+      for (const r of [R0, R0 - 6 * bw]) { c.beginPath(); c.arc(rbW / 2, rbW * 0.5, r, Math.PI, 0); c.stroke(); }
     }, 1);
     // soft god-rays fanning out from the sun (baked small: they're soft, they scale up fine)
     const rays = A.bake(512, 512, (c) => {
@@ -559,17 +584,34 @@ window.SKYWORLD = (() => {
     const rows = Math.min(horizon + 40, sky.skyRows + 20);
     g.drawImage(sky.grad, 0, 0, sky.grad.width, rows * DPR, -20, -20, W + 40, rows);
     const hy = horizon - sky.h + 2;
+    // two little flocks of birds far off, flapping as they glide (behind the sun, so they never give it a face)
+    g.strokeStyle = "rgba(90,70,90,.75)"; g.lineCap = "round"; g.lineJoin = "round";
+    for (let f = 0; f < 2; f++) {
+      const fx = mod(W * (0.15 + f * 0.8) + t * (14 + f * 6) - skyX * 0.08, W * 1.6) - W * 0.3, fy = horizon * (0.3 + f * 0.18) + Math.sin(t * 0.4 + f) * H * 0.02;
+      for (let b = 0; b < 4; b++) {
+        const s = H * (0.011 - b * 0.0012), bx = fx - b * H * 0.035 * (b % 2 ? 1 : 0.7), by = fy + (b % 2 ? -1 : 1) * b * H * 0.012, fl = Math.sin(t * 9 + b * 1.7 + f) * s * 0.6;
+        g.lineWidth = Math.max(1, s * 0.28); g.beginPath(); g.moveTo(bx - s, by - fl); g.quadraticCurveTo(bx - s * 0.4, by - s * 0.3, bx, by); g.quadraticCurveTo(bx + s * 0.4, by - s * 0.3, bx + s, by - fl); g.stroke();
+      }
+    }
     // the sun with its slowly turning rays, and the rainbow, far away
     const sr = H * 0.21, sunX = mod(W * 1.1 - skyX * 0.05, W * 1.6) - W * 0.3, sunY = horizon * 0.4, RS = H * 2.2;
     g.save(); g.translate(sunX, sunY); g.rotate(t * 0.025); g.globalAlpha = 0.55; g.drawImage(sky.rays, -RS / 2, -RS / 2, RS, RS); g.restore(); g.globalAlpha = 1;
     g.drawImage(sky.sun, px(sunX - sr, DPR), px(sunY - sr, DPR), sky.sun.width / DPR, sky.sun.height / DPR);
-    const rbX = mod(W * 0.05 - skyX * 0.06, W * 2.4) - W * 0.7;
-    g.globalAlpha = 0.5; g.drawImage(sky.rb, px(rbX, DPR), px(hy + sky.h * 0.6 - sky.rbW * 0.5, DPR), sky.rbW, sky.rbW * 0.5); g.globalAlpha = 1;
+    // the rainbow arches over the far castle (the same drift, so it's in view most of the race), its feet down behind
+    // the cloud tops; drawn at both ends of the drift so it never pops in
+    const rbC = mod(W * 0.3 - skyX * 0.05, W * 1.6) - W * 0.3, rbY = px(hy + sky.h * 0.9 - sky.rbW * 0.5, DPR);
+    g.globalAlpha = 0.78;
+    for (const o of [-1.6, 0, 1.6]) { const x = rbC + o * W - sky.rbW / 2; if (x < W && x + sky.rbW > 0) g.drawImage(sky.rb, px(x, DPR), rbY, sky.rbW, sky.rbW * 0.5); }
+    g.globalAlpha = 1;
     for (let i = 0; i < 3; i++) {   // high clouds
       const cl = sky.clouds[i % 2], cw = cl.w, x = mod(i * W * 0.61 + 40 - skyX * 0.05 + t * 3, W + cw * 2) - cw;
       g.globalAlpha = 0.9; g.drawImage(cl.img, px(x, DPR), px(horizon * (0.05 + i * 0.1), DPR), cl.img.width / DPR, cl.img.height / DPR);
     }
     g.globalAlpha = 1;
+    if (SPR) for (let b = 0; b < 2; b++) {   // and two balloons drifting by, way up
+      const m = SPR["balloon" + (b + 1)], bh = H * (0.075 - b * 0.02), bw = bh * 300 / 440, bx = mod(W * (0.55 + b * 0.7) + t * (5 + b * 3) - skyX * 0.1, W * 1.6) - W * 0.3, by = horizon * (0.12 + b * 0.3) + Math.sin(t * 0.8 + b * 2) * H * 0.012;
+      g.drawImage(A.pick(m, bw * DPR), px(bx - bw / 2, DPR), px(by, DPR), bw, bh);
+    }
     [0.08, 0.2, 0.4].forEach((sp, li) => {
       const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR);
       for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L.img, ox, hy + L.y, sky.w, L.h); }
@@ -577,6 +619,7 @@ window.SKYWORLD = (() => {
         const m = SPR["fisle" + i + "_" + mod(Math.floor(t * 8 + i), 3)], iw = H * (0.16 + i * 0.05), x = mod(W * (0.2 + i * 0.75) - skyX * 0.14, W * 1.6) - W * 0.3;
         const y = hy + sky.h * (0.1 - i * 0.18) + Math.sin(t * 0.7 + i * 2) * H * 0.006, im = A.pick(m, iw * DPR);
         g.drawImage(im, px(x - iw / 2, DPR), px(y - iw * 1.3, DPR), iw, iw * 1.3);
+        if (i === 0) sails(g, x - iw / 2 + MILL.x / 600 * iw, y - iw * 1.3 + MILL.y / 600 * iw, MILL.r / 600 * iw, t * 1.2);
       }
       if (li === 0) highCastle(g, W, H, horizon, t, skyX);
       if (li === 1) for (let i = 0; i < 3; i++) {   // clouds drifting low over the cloud ranges
@@ -832,6 +875,7 @@ window.SKYWORLD = (() => {
       const m = k === "fisle0" || k === "fisle1" ? SP[k + "_" + mod(Math.floor(t * 8 + sp.ph), 3)] : SP[k];
       if (ww < 1.5) return true;
       draw(m, sx, sy - up, ww, clip);
+      if (k === "fisle0") { const hy2 = sy - up - ww * 1.3 + MILL.y / 600 * ww; if (hy2 < clip) sails(g, sx + (MILL.x / 600 - 0.5) * ww, hy2, MILL.r / 600 * ww, t * 1.2 + sp.ph); }
       return true;
     }
     if (k === "ctower") { draw(SP["ctower_" + mod(Math.floor(t * 5 + sp.ph), 3)], sx, sy, ww, clip); return true; }
