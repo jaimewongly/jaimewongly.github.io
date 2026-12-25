@@ -152,7 +152,7 @@
 
   // ---------- race state ----------
   let karts = [], player = null, shots = [], parts = [], state = "loading", raceT = 0, stateT = 0, finishOrder = [];
-  let camX = 0, skyX = 0, shake = 0, blimp = null, stuckT = 0, revT = 0, wrongT = 0;
+  let camX = 0, skyX = 0, shake = 0, creamT = 0, creamBlobs = [], blimp = null, stuckT = 0, revT = 0, wrongT = 0;
   const segParcels = new Map(), segSweets = new Map();
   T.parcels.forEach((p) => { (segParcels.get(p.seg) || segParcels.set(p.seg, []).get(p.seg)).push(p); });
   T.sweets.forEach((s) => { (segSweets.get(s.seg) || segSweets.set(s.seg, []).get(s.seg)).push(s); });
@@ -180,7 +180,7 @@
     });
     player.ai.skill = 0.9; player.ai.release = 2.7;   // for the autopilot (after the finish, and ?auto)
     karts.forEach((k) => { k.z = mod(T.START * SEG + k.d, T.LEN); });
-    shots = []; parts = []; finishOrder = []; raceT = 0; stateT = 0; camX = player.x * K.roadW; blimp = null; stuckT = revT = wrongT = 0;
+    shots = []; parts = []; finishOrder = []; raceT = 0; stateT = 0; camX = player.x * K.roadW; blimp = null; stuckT = revT = wrongT = 0; creamT = 0;
     T.parcels.forEach((p) => { p.gone = 0; }); T.sweets.forEach((s) => { s.taken = false; });
     hud.reset();
   }
@@ -438,7 +438,9 @@
     if (by && by.isPlayer && !k.isPlayer) api.stats.got++;
     if (k.isPlayer) api.stats.ow++;
     // no banners for hits either way (they cover the road): the word over the kart, the kart's own wobble and the sounds say it
-    if (k.isPlayer) { shake = 0.12; buzz(40); }
+    if (k.isPlayer) { shake = 0.12; buzz(40);
+      // a Cream Pie is the one hit made to block your view (Jaime: "that's great"): cream on the screen that slides off
+      if (kind === "pie") { creamT = 2.4; creamBlobs = Array.from({ length: 6 }, () => ({ x: Math.random(), y: Math.random() * 0.7, s: 0.5 + Math.random() * 0.6, r: Math.random() * 6 })); } }
     else { setTimeout(() => SND.giggle(), 380); if (by && by.isPlayer) buzz(30); }
   }
   function updateShots(dt) {
@@ -598,6 +600,7 @@
     } else SND.driftOff();
     if (player && player.boostT > 0 && Math.random() < dt * 30) puffAt();
     if (shake > 0) shake -= dt;
+    if (creamT > 0) creamT -= dt;
     if (state === "finish" && stateT < 3 && Math.random() < dt * 40) confetti();
   }
   function confetti() {
@@ -802,6 +805,13 @@
       g.restore();
     }
     g.globalAlpha = 1;
+    // cream on the screen after a pie: big blobs that slide down and fade
+    if (creamT > 0) {
+      const a = Math.min(1, creamT / 0.8), slide = (2.4 - creamT) * H * 0.06;
+      g.globalAlpha = a;
+      for (const b of creamBlobs) { const sw = W * 0.28 * b.s; g.save(); g.translate(b.x * W, b.y * H + slide); g.rotate(b.r); g.drawImage(A.pick(SP.splat, sw * DPR), -sw / 2, -sw * 0.32, sw, sw * 0.65); g.restore(); }
+      g.globalAlpha = 1;
+    }
     if (blimp) drawBlimp();
     // the background slides sideways in bends
     skyX += base.curve * Math.max(0, player.speed / K.max) * 2.2;
