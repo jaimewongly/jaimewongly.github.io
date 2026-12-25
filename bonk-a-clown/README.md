@@ -23,7 +23,7 @@ Without the closet next door it still plays, with three stand-in friends.
 - `tools/pack_art.py`: rebuilds `img/art.json` and the page's own pictures from the artist's folder and its `manifest.json`.
 
 ## The buddy
-Lenteja, the grey Persian cat, stands on the start and end cards (`img/lenteja/`): her ta-da pose from the house kit, with two things that belong to this game only, a butter party hat (coral dots, teal pompom) and a booth ball in her paw.
+Snowball, the white pig, stands on the start and end cards (`img/snowball/`): the Dress-Up Closet's own drawing of him with one arm up in a ta-da, and two things that belong to this game only, a butter party hat (coral dots, teal pompom) and a booth ball in his trotter. On the end card his eyes are happy and he holds his paper pinwheel instead (he loves anything that spins). Lenteja, the grey Persian cat, was the buddy at launch; she still visits like every other friend.
 
 ## Not done yet
 A feel check on a real iPhone, and loudness matching against the other games.

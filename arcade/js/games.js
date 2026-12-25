@@ -570,8 +570,8 @@ window.ARCADE_GAMES = [
   { id: "little-pinball", name: "Little Pinball", url: "/little-pinball/", img: "img/little-pinball.jpg", blurb: "A cozy classic pinball table: flip the ball round the lanes, light every goal and win the big show.", color: "#fbe6c8", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("little-pinball.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
       return { stats: [b && `Best ${b.toLocaleString("en")}`] }; } },
-  // Bonk-a-Clown (launched 2026-12-24). Home of Lenteja, the grey Persian cat: she is on the cover and on the game's cards in a party hat, holding a booth ball. Saves in bonk-a-clown.v1: best = top score, game = the one in progress.
-  { id: "bonk-a-clown", name: "Bonk-a-Clown", url: "/bonk-a-clown/", img: "img/bonk-a-clown.jpg", blurb: "Step up to Lenteja's booth: pull back, swing forward and bonk the clowns off their shelves before the clock runs out.", color: "#cfeeea", tags: ["cozy", "action"],
+  // Bonk-a-Clown (launched 2026-12-24). Snowball the white pig's booth (he took over from Lenteja, Jaime, 2026-12-24; his home is still Lofty): he is on the cover and on the game's cards in a party hat, holding a booth ball. Saves in bonk-a-clown.v1: best = top score, game = the one in progress.
+  { id: "bonk-a-clown", name: "Bonk-a-Clown", url: "/bonk-a-clown/", img: "img/bonk-a-clown.jpg", blurb: "Step up to Snowball's booth: pull back, swing forward and bonk the clowns off their shelves before the clock runs out.", color: "#cfeeea", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("bonk-a-clown.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
       return { stats: [b && `Best ${b.toLocaleString("en")}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],

@@ -14,7 +14,7 @@ SKIP = {"marquee-off", "bulb-arch-off", "bulb-off", "bulb-on", "ball-shadow"}
 pieces, files = {}, []
 for p in m["items"]:
     pid, group = p["id"], p["group"]
-    if group == "jingles": continue                    # the buddy on the cards is Lenteja (img/lenteja), kept by hand
+    if group == "jingles": continue                    # the buddy on the cards is Snowball, the white pig (img/snowball), kept by hand
     path = os.path.join(src, p["svg"])
     if (group in AS_FILES and pid not in CANVAS_TOO) or pid in FILE_TOO:
         dst = os.path.join(img, p["svg"]); os.makedirs(os.path.dirname(dst), exist_ok=True)
