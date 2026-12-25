@@ -42,10 +42,10 @@
     // the marimba: the chord rippling up and down on the eighths (sixteenths in the middle part)
     if (s % 2 === 0 || (mid && s % 4 === 3)) {
       const tr = triad(ch, 62), n = tr[ARP[(s >> 1) % 8]] + (s % 4 === 3 ? 12 : 0);
-      B.glock(n, t, s % 4 === 0 ? 0.05 : 0.035);
+      B.glock(n, t, s % 4 === 0 ? 0.043 : 0.03);
     }
     // hand drums: a low drum on the downbeats, bongos chattering on the off-beats, the shaker, a rim click
-    if (s === 0 || s === 10 || (mid && s === 8)) B.drum.kick(t, 0.3);
+    if (s === 0 || s === 10 || (mid && s === 8)) B.drum.kick(t, 0.27);
     if (s === 3 || s === 6 || s === 11 || s === 14) B.drum.clop(t, 0.075, true);
     if (s === 4 || s === 12) B.drum.clop(t, 0.085, false);
     if (s % 2 === 1) B.drum.shaker(t, lift ? 0.026 : 0.02); else if (s % 4 === 2) B.drum.shaker(t, 0.03);
@@ -57,7 +57,7 @@
     if (s % 2 === 0) {
       const n = SONG.lead[b][s / 2]; if (!n) return;
       const m = n.m + k, dur = n.len * sx * 2 * 0.88;
-      B.whistle(m - 12, t, dur, mid ? 0.1 : 0.11);   // the flute: the whistle down an octave
+      B.whistle(m - 12, t, dur, mid ? 0.085 : 0.094);   // the flute: the whistle down an octave
       if (!mid && n.len === 1) B.glock(m, t, 0.02);   // a marimba tap on the quick notes, so it bounces
       if (lift) B.glock(m + 12, t, 0.03);
     }

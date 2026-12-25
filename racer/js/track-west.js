@@ -4,9 +4,15 @@
 // has OBSTACLES instead of boost pads: tumbleweeds that roll across the road (different spots and timing every lap, so
 // you change your line), and a hay-bale chicane on the ranch straight. A tumbleweed hit is a short goofy spin and a
 // "Boing!"; a hay bale is a soft bounce and a "Fwump!". The friends try to dodge them too (and sometimes don't).
+// And a level crossing out on the flats: once a lap, as you come down the long straight, the signals flash and ding and
+// Choo-Choo Circuit's toy train (the engine and two carriages) rolls in along the rails and right across the road. It's
+// never quite as long as the road is wide, so there's always a way by: in front of the engine, or round behind the last
+// carriage. Hitting it is the same goofy tumbleweed spin (and you wait behind it till it's by); friends brake for it.
 // The lap: main street (saloon, general store, the boot shop), out past the water tower, the open flats, an S through
 // the red canyon, up to the gulch and over the wooden bridge, down round the big mesa, the ranch straight with its hay
-// bales, the windmill-pump hairpin, under the railway trestle, and round home into town.
+// bales, the windmill-pump hairpin, under the railway trestle, and round home into town. The same toy train runs over
+// the trestle too, late in the lap (timed so it's up there as you drive under), and the level crossing is early in the
+// lap, so you see each one in its own spot and never both at once.
 (() => {
   "use strict";
   const SEG = 200;
@@ -29,7 +35,7 @@
   const mark = (name) => { at[name] = segs.length; };
   mark("start");   road(0, 120, 0, 0, 0);          // main street: the saloon, the general store, the boot shop
   mark("town2");   road(30, 60, 30, 2.2, 0);       // an easy right out of town, past the water tower
-  mark("flats");   road(20, 140, 20, 0, 4);        // the open flats: tumbleweed country
+  mark("flats");   road(20, 140, 20, 0, 4);        // the open flats: tumbleweed country, and the level crossing
   mark("canyon");  road(30, 46, 30, -3.4, 0);      // an S through the red canyon: left,
   road(30, 46, 30, 3.4, 0);                        //   and right
   mark("climb");   road(30, 80, 30, 0, 14);        // up to the rim of the gulch
@@ -110,19 +116,27 @@
   for (let k = 0; k < 6; k++) S(at.bales + 10 + k * 24, k % 2 ? "stack" : "wheel", (k % 2 ? -1 : 1) * (2.6 + (k % 3) * 0.3));
   S(at.ranch + 40, "pump", -3.4); S(at.ranch + 34, "hitch", -2.4);
   S(at.ranch + 90, "stack", 2.7);
-  // the railway trestle over the road (a little train chugs across now and then)
-  S(at.trestle + 50, "trestle", 0, { wide: true, ph: 0 });
+  // the railway trestle right across the valley over the road, with the toy train chugging across it as you come up
+  const TRESTLE = { seg: at.trestle + 50, z: (at.trestle + 50) * SEG + SEG / 2, on: false, armed: true, c: 0, dir: 1, tooted: false };
+  S(at.trestle + 50, "trestle", 0, { wide: true, ph: 0, tr: TRESTLE });
+  for (let i = TRESTLE.seg - 100; i < TRESTLE.seg; i++) { const ss = seg(i).sprites; for (let k = ss.length - 1; k >= 0; k--) if (/^mesa/.test(ss[k].kind)) ss.splice(k, 1); }   // no far mesa in front of its tunnel mesa or the station bluff
   // the gulch bridge's entrance posts
   S(at.bridge - 2, "bpost", -1.45); S(at.bridge - 2, "bpost", 1.45);
   S(at.down + 2, "bpost", -1.45); S(at.down + 2, "bpost", 1.45);
   // the start arch
   S(START, "gantry", 0, { wide: true });
+  // the level crossing on the flats straight: rails across the road, a crossbuck and flashing signal each side
+  const XSEG = at.flats + 125;
+  for (let i = XSEG - 5; i <= XSEG + 5; i++) seg(i).sprites.length = 0;   // a clear run for the rails out into the desert
+  seg(XSEG).xrail = true;
+  const XING = { seg: XSEG, z: XSEG * SEG + SEG / 2, on: false, armed: true, u: 0, dir: 1, flash: false, ding: 0, tooted: false, hits: new Set(), wait: new Map() };
+  S(XSEG - 2, "xsig", -1.5, { xing: XING }); S(XSEG - 2, "xsig", 1.5, { xing: XING });
 
   // ---------- obstacles: rolling tumbleweeds and the hay-bale chicane ----------
   const PADS = [];   // no boost pads on this track
   const BALES = [[at.bales + 26, -0.46], [at.bales + 56, 0.46], [at.bales + 86, -0.46], [at.bales + 116, 0.46]];
   // the places a tumbleweed can cross: each pass, every site rolls a fresh plan (on or off, where, which way, how fast)
-  const SITES = [[at.start + 50, 60], [at.flats + 5, 60], [at.flats + 80, 70], [at.climb + 20, 80], [at.mesa + 40, 90],
+  const SITES = [[at.start + 50, 60], [at.flats + 5, 60], [at.flats + 70, 40], [at.climb + 20, 80], [at.mesa + 40, 90],
     [at.mesa + 170, 90], [at.mesa + 290, 70], [at.trestle + 5, 90], [at.home + 20, 100]].map(([a, span]) => ({ a, span }));
   const wrapZ = (dz) => ((dz % LEN) + LEN * 1.5) % LEN - LEN / 2;   // nearest signed distance round the loop
   const X0 = 3.7;   // where a tumbleweed rolls in from (road half-widths from the middle)
@@ -145,6 +159,8 @@
   }
   function reset() {
     list.length = 0; passes = 0;
+    TRESTLE.on = false; TRESTLE.armed = true;
+    XING.on = false; XING.armed = true; XING.flash = false; XING.hits.clear(); XING.wait.clear();
     for (const [i, x] of BALES) list.push({ obst: true, kind: "bale", seg: i, z: i * SEG + SEG / 2, x, wob: 0, hits: new Set(), cool: new Map(), dodge: new Map() });
     for (const s of SITES) { s.pass = 0; s.near = false; plan(s); }
   }
@@ -156,6 +172,8 @@
   function step(dt, ctx) {
     const karts = ctx.karts, me = ctx.player;
     if (!me) return;
+    crossing(dt, ctx);
+    overhead(dt, me);
     for (const s of SITES) {
       const dz = ((s.z - me.z) % LEN + LEN) % LEN;
       if (s.state === "armed") {
@@ -179,6 +197,7 @@
     }
     for (let i = list.length - 1; i >= 0; i--) {
       const o = list[i];
+      if (o.kind === "xtrain") continue;   // the crossing train runs itself (crossing(), below)
       if (o.kind === "weed") {
         o.life += dt; o.x += o.v * dt; o.rot += o.v * dt * 4.2; o.ph += dt * (3 + Math.abs(o.v) * 2);
         if (o.hop > 0) o.hop = Math.max(0, o.hop - dt * 1.6);
@@ -209,9 +228,88 @@
       }
     }
   }
+  // ---------- the level crossing: the train, its signals, and who stops for it ----------
+  // Positions across the road are in road half-widths, measured along the way the train is going (u; x = dir * u). The
+  // train's front is at u, its tail at u - TRAIN; it's a touch shorter than the road is wide (hedge to hedge, 3.9).
+  const PIECES = [1.4, 1.108, 1.108], GAP = 0.05, TRAIN = PIECES.reduce((a, b) => a + b) + GAP * (PIECES.length - 1);
+  const XV = 2.3;          // its speed across (half-widths a second)
+  const X_TRIG = 56000;    // the signals start when you're this far off (about five seconds at full speed)
+  const XHIT = 250;        // how near the rails (along the road) counts as at the train
+  function crossing(dt, ctx) {
+    const X = XING, me = ctx.player, karts = ctx.karts, dz = ((X.z - me.z) % LEN + LEN) % LEN;
+    if (X.armed && !X.on && dz < X_TRIG && dz > 3000) {
+      // where the train's front will be when you get there (at today's speed): still out in the desert, its tail just
+      // leaving your side of the road, or most of the way over (a squeeze round its tail by the verge). Never on the road
+      // before the lights have flashed a good two seconds.
+      X.armed = false; X.on = true; X.dir = Math.random() < 0.5 ? 1 : -1; X.tooted = false; X.hits.clear(); X.wait.clear();
+      const r = Math.random(), fa = r < 0.35 ? -1.8 : r < 0.8 ? TRAIN + 0.4 : TRAIN - 0.9;
+      X.u = Math.min(fa - XV * dz / Math.max(7000, me.speed), -1.3 - XV * 2.2);
+      list.push(...PIECES.map((len, part) => ({ obst: true, kind: "xtrain", part, len, z: X.z, x: 0, dir: X.dir, off: PIECES.slice(0, part).reduce((a, b) => a + b + GAP, 0) + len / 2 })));
+    }
+    if (!X.armed && !X.on && dz > LEN / 2) X.armed = true;   // you're past it: it'll come again next lap
+    if (!X.on) { X.flash = false; return; }
+    X.u += XV * dt;
+    for (const o of list) if (o.kind === "xtrain") o.x = X.dir * (X.u - o.off);
+    X.flash = X.u - TRAIN < 1.4;   // the lights flash until its tail is off the road
+    // ding-ding while the lights flash (louder as you get near), and a toot as it reaches the road
+    const near = dz < LEN / 2 ? dz : dz - LEN;
+    if (X.flash && near < 32000 && near > -6000) {
+      X.ding -= dt;
+      if (X.ding <= 0) { X.ding = 0.46; if (window.SND && SND.ding) SND.ding(Math.max(0.2, 1 - Math.abs(near) / 32000)); }
+    }
+    if (!X.tooted && X.u > -3.2 && Math.abs(near) < 30000) { X.tooted = true; if (window.SND && SND.horn) SND.horn(); }
+    if (X.u - TRAIN > 5.5) {   // all the way over and out into the desert
+      X.on = false; X.flash = false;
+      for (let i = list.length - 1; i >= 0; i--) if (list[i].kind === "xtrain") list.splice(i, 1);
+      return;
+    }
+    for (const k of karts) {
+      const dk = wrapZ(X.z - k.z), ku = k.x * X.dir;
+      // friends see it coming and brake to wait (most of the time, the sharper drivers more often)
+      if (!k.isPlayer && dk > 200 && dk < 6500) {
+        const uA = X.u + XV * (dk - XHIT) / Math.max(2500, k.speed);
+        if (ku < uA + 0.4 && ku > uA - TRAIN - 0.4) {
+          let ok = X.wait.get(k);
+          if (ok == null) { ok = Math.random() < 0.6 + 0.4 * k.ai.skill; X.wait.set(k, ok); }
+          if (ok) k.speed = Math.min(k.speed, Math.max(0, (dk - XHIT - 60) * 2.6));
+        }
+      }
+      // at the rails and the train's there: a goofy spin the first time, and you wait behind it either way
+      if (Math.abs(dk) > XHIT || ku > X.u + 0.12 || ku < X.u - TRAIN - 0.12 || (k.isPlayer && ctx.rescued())) continue;
+      if (!X.hits.has(k) && !k.hit) {
+        X.hits.add(k); ctx.hit(k, "weed");
+        if (k.word) k.word.text = "Choo choo!";
+      }
+      const to = dk >= 0 ? XHIT + 10 : -(XHIT + 10), move = dk - to;   // back off the rails (or on past them)
+      k.d += move; k.z = ((k.z + move) % LEN + LEN) % LEN;
+      if (dk >= 0) k.speed = Math.min(k.speed, 0);
+    }
+  }
+  // ---------- the trestle train (scenery only: it's up on the deck, never in your way) ----------
+  // c: the middle of the train, in world units across from the road's centre line, along the way it's going. The line
+  // runs right across the valley: the station bluff 12000 one side, the mesa's tunnel mouth 16000 the other
+  // (js/scenery-west.js STATION_END, TRESTLE_END). The train sets off from inside the tunnel (or far along the bluff) before the trestle is in sight,
+  // and its pace is trimmed as you come so its middle is over the road just before you drive under; then it rolls on
+  // at its own pace, off the far side.
+  const TV = 3000;          // its speed along the deck once it's over the road (world units a second)
+  const T_FROM = 21000;     // where it sets off: past the tunnel mouth (16000 + 2300, plus its own half length)
+  function overhead(dt, me) {
+    const R = TRESTLE, dz = ((R.z - me.z) % LEN + LEN) % LEN;
+    if (R.armed && !R.on && dz < 60000 && dz > 20000) {
+      R.armed = false; R.on = true; R.tooted = false; R.dir = Math.random() < 0.5 ? 1 : -1; R.c = -T_FROM;
+    }
+    if (!R.armed && !R.on && dz > LEN / 2) R.armed = true;   // you're under and past it: next lap
+    if (!R.on) return;
+    if (!R.tooted && dz < 36000) { R.tooted = true; if (window.SND && SND.horn) SND.horn(); }   // the toot, as before
+    // on its way to the road: as fast as it needs to be there when you are (within reason)
+    const v = R.c < 0 && dz < LEN / 2 && dz > 6000 ? Math.max(1800, Math.min(5600, -R.c * Math.max(5000, me.speed) / (dz - 6000))) : TV;
+    R.c += v * dt;
+    if (R.c > 45000 || (dz > LEN / 2 && R.c > 0)) R.on = false;   // into the tunnel, or off along the bluff, and you're past
+  }
   // a friend sees what's coming and steers round it (most of the time): returns their new target line
   function dodge(k, target) {
     for (const o of list) {
+      if (o.kind === "xtrain") continue;   // friends brake for the train instead (crossing(), below)
       const dz = wrapZ(o.z - k.z);
       if (dz < -1000 && dz > -4000) o.dodge.delete(k);   // gone by: next lap they roll the dice again
       if (dz < 150 || dz > 5200) continue;
@@ -236,7 +334,7 @@
   const line = (i0, n, x0, x1) => { for (let k = 0; k < n; k++) sweets.push({ seg: i0 + k * 5, x: x0 + (x1 - x0) * (k / Math.max(1, n - 1)), col: k % 4, taken: false }); };
   line(at.start + 70, 5, 0.45, 0.45);
   line(at.town2 + 40, 5, -0.5, 0.5);
-  line(at.flats + 110, 6, -0.55, -0.55);
+  line(at.flats + 92, 6, -0.55, -0.55);
   line(at.canyon + 90, 5, 0, 0);
   line(at.bridge + 50, 6, 0.4, -0.4);
   line(at.mesa + 60, 5, 0.65, 0.65);
@@ -258,7 +356,7 @@
 
   const T = { id: "west", theme: "west", song: "west", name: "Tumbleweed Gulch", blurb: "Dodge the tumbleweeds",
     SEG, segs, N, LEN, START, parcels, sweets, pads: PADS, map, mapAspect, stretch: at,
-    obstacles: { list, reset, step, dodge, get passes() { return passes; } },
+    obstacles: { list, reset, step, dodge, get passes() { return passes; } }, crossing: XING, trestle: TRESTLE,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);
 })();

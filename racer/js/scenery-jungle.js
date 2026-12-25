@@ -481,7 +481,7 @@ window.JUNGLE = (() => {
   function obstacle(g, o, sx, sy, s, clip, DPR, SP) {
     if (o.kind !== "beetle" || o.flew) return;
     const m = beetleArt(o.art); if (!m) return;
-    const w = 820 * s * o.size; if (w < 2) return;
+    const w = 640 * s * o.size; if (w < 2) return;
     const cw = g.canvas.width / DPR, chh = g.canvas.height / DPR, vk = s * (chh - Math.round(chh * 0.42)) / (cw / 2);   // world -> px, up
     const flyH = o.fly > 0 ? Math.pow(o.fly, 1.6) * 2600 * vk : 0;
     const bon = o.bonk > 0 ? Math.sin((1 - o.bonk) * Math.PI) * w * 0.35 : 0;
@@ -553,7 +553,7 @@ window.JUNGLE = (() => {
       if (m) {
         const inn = clamp(t / 0.35, 0, 1), out = clamp((t - 1.05) / 0.45, 0, 1), e = 1 - Math.pow(1 - inn, 3);
         const w = H * (0.08 + 0.42 * e) * (1 - out * 0.4);
-        const x = W * (0.5 + hello.sd * (0.12 * (1 - e) + out * 0.5)) + Math.sin(t * 14) * w * 0.04, y = H * (0.95 - 0.47 * e - out * 0.75);
+        const x = W * (0.5 + hello.sd * (0.12 * (1 - e) + out * 0.5)) + Math.sin(t * 14) * w * 0.04, y = H * (0.95 - 0.55 * e - out * 0.75);
         drawBeetle(g, m, x, y, w, Math.sin(t * 7) * 0.18 + hello.sd * out * 0.6, 1, t * 60, 0);
         if (t > 0.3 && t < 1.15) {   // a little "Boo!" bubble
           const a = clamp((t - 0.3) / 0.1, 0, 1) * clamp((1.15 - t) / 0.12, 0, 1), fz = H * 0.075 * (0.8 + 0.2 * Math.sin(Math.min(1, (t - 0.3) / 0.2) * Math.PI / 2));
@@ -606,5 +606,5 @@ window.JUNGLE = (() => {
     PUFF = A.puff();
   }
 
-  return { bake: bakeAll, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card, flutter, beetles: () => BEETLES.length };
+  return { bake: bakeAll, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card, flutter, beetles: () => BEETLES.length, calm() { flutters.length = 0; hello = null; } };
 })();

@@ -148,7 +148,7 @@
   // ---------- the beetles: walking across the forest floor road (a different spot every lap) ----------
   const list = [];
   const wrapZ = (dz) => ((dz % LEN) + LEN * 1.5) % LEN - LEN / 2;
-  const BR = 0.33, EDGE = 1.45, WORDS = ["Bonk!", "Boop!", "Oopsie!"];
+  const BR = 0.3, EDGE = 1.45, WORDS = ["Bonk!", "Boop!", "Oopsie!"];
   // each site is a stretch of floor; every lap its beetle starts somewhere new along it, at a new place across the road
   const SITES = [[at.start + 70, 40], [at.ferns + 20, 80], [at.falls + 30, 70], [at.roots - 30, 30], [at.bugs + 10, 90], [at.bugs + 120, 90], [at.glade + 10, 70],
     [at.floor2 + 30, 70], [at.floor2 + 110, 60], [at.home + 20, 80]].map(([a, span], k) => ({ a, span, k, near: false }));

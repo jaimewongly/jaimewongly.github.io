@@ -1,6 +1,7 @@
 // Toot Toot Rally: AIRBORNE JUMPS, a game feature any track can use (Jaime: "fly off a ledge, you're airborne for some
-// time, you come back down"). A track lists its launch spots in T.jumps = [{ seg, power, big }]: drive over that road
-// piece and the kart flies up (power: world units a second, upwards). Gravity pulls it back down until it meets the road
+// time, you come back down"). A track lists its launch spots in T.jumps = [{ seg, power, big, when }]: drive over that road
+// piece and the kart flies up (power: world units a second, upwards; when: an optional test, e.g. only while a drawbridge is up,
+// and power may be a function too). Gravity pulls it back down until it meets the road
 // again, wherever the road is by then (a ledge, a ramp, a gap or a big drop), so nobody ever falls off the world: the
 // road is always under you. A track can also mark road pieces s.gap = true (a gap between two branches): a kart that
 // somehow rolls onto a gap on the ground is popped straight back up, so it always sails over.
@@ -36,7 +37,7 @@ window.JUMPS = (() => {
   const grip = (k) => (k && k.air ? K.air : 1);
   function launch(k, j, max, tr) {
     const f = clamp(Math.abs(k.speed) / max, K.minV, 1.15);
-    k.air = { wy: roadY(tr, k.z), vy: j.power * (0.55 + 0.45 * f), t: 0, big: !!j.big };
+    k.air = { wy: roadY(tr, k.z), vy: (typeof j.power === "function" ? j.power() : j.power) * (0.55 + 0.45 * f), t: 0, big: !!j.big };
     k.landT = null;
     if (k.isPlayer && window.SND && SND.whee) SND.whee(!!j.big);
   }
@@ -49,7 +50,7 @@ window.JUMPS = (() => {
     if (!k.air) {
       if (k.jSeg != null && k.speed > 0) {   // every road piece crossed since the last step
         let i = k.jSeg, n = 0;
-        while (i !== cur && n++ < 10) { i = (i + 1) % tr.N; const j = bySeg.get(i); if (j) { launch(k, j, max, tr); break; } }
+        while (i !== cur && n++ < 10) { i = (i + 1) % tr.N; const j = bySeg.get(i); if (j && (!j.when || j.when())) { launch(k, j, max, tr); break; } }
       }
       if (!k.air && tr.segs[cur].gap) launch(k, { power: 900 }, max, tr);   // rolled onto a gap: hop on over
     } else {
