@@ -519,7 +519,7 @@ const Art = (() => {
   // a special for the menu (Jaime's photo): a round shortbread pressed in a swirl, with a sugared jam centre
   DESIGNS.jamSwirl = { name: 'Jam swirl', finish: 'jam', shape: 'scallop', deco: (s, d) => ({ body: finishBody('jam', s, d) }) };
   // the specials in the game: findable by "special-shape" too, like the iced cookies' "finish-shape"
-  for (const [k, sh] of [['jamSwirl', 'scallop'], ['cocoaTeddy', 'teddy'], ['chocChip', 'round'], ['pbCross', 'round'], ['pinwheel', 'round'], ['macadamia', 'round']]) DESIGNS[`${k}-${sh}`] = DESIGNS[k];
+  for (const [k, sh] of [['jamSwirl', 'scallop'], ['cocoaTeddy', 'teddy'], ['chocChip', 'round'], ['pbCross', 'round'], ['pinwheel', 'round'], ['macadamia', 'round'], ['twinkleStar', 'star'], ['mintFlower', 'flower']]) DESIGNS[`${k}-${sh}`] = DESIGNS[k];
 
   function design(key, size) {
     const D = DESIGNS[key];

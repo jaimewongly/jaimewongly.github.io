@@ -4,15 +4,15 @@
 (function (root) {
   "use strict";
 
-  // Five shapes. The four iced shapes come in every icing; "round" is only ever a plain special.
-  const SHAPES = ["scallop", "heart", "teddy", "flower", "round"];
+  // Six shapes. The four iced shapes come in every icing; "round" and "star" are only ever specials.
+  const SHAPES = ["scallop", "heart", "teddy", "flower", "round", "star"];
   const ICED_SHAPES = ["scallop", "heart", "teddy", "flower"];
   const FINISHES = ["sprinkle", "chocDip", "chocStripe", "pinkLace"];
-  const SHAPE_WORD = { scallop: ["scallop", "scallops"], heart: ["heart", "hearts"], teddy: ["teddy", "teddies"], flower: ["flower", "flowers"], round: ["round cookie", "round cookies"] };
+  const SHAPE_WORD = { scallop: ["scallop", "scallops"], heart: ["heart", "hearts"], teddy: ["teddy", "teddies"], flower: ["flower", "flowers"], round: ["round cookie", "round cookies"], star: ["star", "stars"] };
   // icing words say "iced" (or "dipped"), so a chocolate chip cookie never reads as sprinkly (Jaime)
   const FIN_ADJ = { sprinkle: "sprinkly iced", chocDip: "chocolate-dipped", chocStripe: "stripy iced", pinkLace: "pink iced" };
   const FIN_NOUN = { sprinkle: "sprinkly icing", chocDip: "chocolate dip", chocStripe: "stripy icing", pinkLace: "pink icing" };
-  // The bakery's specials: plain (no icing), each counts as its shape. A special's f is its own key, which
+  // The bakery's specials: none of the four icings, each counts as its shape. A special's f is its own key, which
   // is never an icing, so icing clues never include it. It is named by its own name (or its shape).
   const SPECIALS = {
     jamSwirl: { s: "scallop", name: "jam swirl" },
@@ -21,6 +21,10 @@
     pbCross: { s: "round", name: "peanut butter cookie" },
     pinwheel: { s: "round", name: "pinwheel" },
     macadamia: { s: "round", name: "macadamia cookie" },
+    // two of the bakery's first drawings, back by request (Jaime): they have their own icing, which is not one of
+    // the four icing words, so like every special they go by their own name (or their shape)
+    twinkleStar: { s: "star", name: "twinkle star" },
+    mintFlower: { s: "flower", name: "mint daisy" },
   };
   const isIced = (k) => FINISHES.includes(k.f);
   // every cookie in the bakery: the sixteen iced ones, then the specials

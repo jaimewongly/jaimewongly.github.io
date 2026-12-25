@@ -80,7 +80,7 @@
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
   const READY = {}, asked = new Set();
   let maker = null;
-  try { maker = new Worker("js/maker.js?v=20261221u"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
+  try { maker = new Worker("js/maker.js?v=20261224star"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
   function prepare(diff, key) { if (!maker || asked.has(key) || READY[key]) return; asked.add(key); maker.postMessage({ diff, key }); }
   function prepareAhead() {
     for (const d of DIFFS) {
@@ -324,7 +324,7 @@
 
   // ---------- the shelf ----------
   // puzzle: one slot per loose cookie, always in the same place (an empty crumb spot once it's in the box)
-  // free: all twenty-two cookies (sixteen iced, then the six specials), as many of each as you like
+  // free: all twenty-four cookies (sixteen iced, then the eight specials), as many of each as you like
   let slotKeys = [];
   function buildShelf() {
     const items = $("shelf-items");
