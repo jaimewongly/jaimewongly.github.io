@@ -5,11 +5,13 @@
 // THE SHOWSTOPPER: the giant layer-cake mountain with a cherry on top, seen far off from the start of the lap and
 // growing as you come; then you climb it, round and round (its layers going by on your left: chocolate, strawberry,
 // vanilla), and the world sinks away on your right as you rise, till you're up among the cotton-candy clouds. At the top:
-// THE GIANT CHERRY on its cream swirl, glossy and gleaming, and birthday candles flickering round the edge.
+// Cake Stacks' BLACK FOREST CAKE, huge on its stand with the big cherry on top (the Strawberry and Honey Cake across
+// the road), and birthday candles flickering round the edge. THE CAKE CANYON: all five Cake Stacks win cakes lining the S
+// (borrowed by js/tieins.js; the giant cherry on its cream swirl stands in if they can't be read).
 // By the road: cupcake houses (smoke from their candle chimneys), the village clock tower (real time, a swinging bell),
 // candy-cane lamps, candy flags flapping and bunting swaying over the road, the lollipop windmill turning, gumdrops,
 // lollipop trees swaying, ice-cream cone trees, marshmallow fences, the chocolate river with marshmallows bobbing,
-// THE CHOCOLATE WATERFALL pouring off the wafer cliffs, steaming mugs of hot cocoa, the wafer-cookie canyon, and the
+// THE CHOCOLATE WATERFALL pouring off the wafer cliffs, steaming mugs of hot cocoa, wafer stacks in the Cake Canyon, and the
 // biscuit suspension bridge over the caramel gorge (rolled-wafer towers, red liquorice cables, drawn live far to near).
 // In the air all race long: a sprinkle-snow of little coloured sprinkles. On the road: rolling gumballs and chocolate
 // puddles (js/track-dessert.js).
@@ -308,13 +310,17 @@ window.DESSERT = (() => {
   // into a frothy pool; live: light streaks running down the fall, cream splash puffs at its foot, a marshmallow
   // tumbling over now and then (FALLS.x0..x1 is the falling sheet, FALLS.top / FALLS.foot its ends)
   const FALLS = { w: 1500, h: 1300, x0: 600, x1: 900, top: 250, foot: 1150 };
-  function waferBlock(g, x, y, w, h, lw) {   // a wafer slab: layers of wafer with cream between, the waffle grid on its face
+  function waferBlock(g, x, y, w, h, lw) {   // a wafer slab: wafer layers with cream between (all running across), a row of waffle dimples on each layer
     rr(g, x, y, w, h, 18); g.fillStyle = WAFER; g.fill();
     g.save(); rr(g, x, y, w, h, 18); g.clip();
-    for (let yy = y + 60; yy < y + h; yy += 110) { g.fillStyle = CREAM; g.fillRect(x, yy, w, 18); g.fillStyle = "#e9c98f"; g.fillRect(x, yy + 18, w, 6); }
-    g.strokeStyle = WAFERD; g.lineWidth = 4;
-    for (let xx = x + 20; xx < x + w; xx += 34) { g.beginPath(); g.moveTo(xx, y); g.lineTo(xx, y + h); g.stroke(); }
-    g.fillStyle = "rgba(120,70,30,.13)"; g.fillRect(x + w * 0.7, y, w, h);
+    const step = 110;
+    for (let yy = y, k = 0; yy < y + h; yy += step, k++) {
+      const lh = Math.min(step - 24, y + h - yy);   // the wafer layer, then its cream
+      if (k % 2) { g.fillStyle = "#f9d79f"; g.fillRect(x, yy, w, lh); }
+      for (let xx = x + 22 + (k % 2) * 20; xx < x + w - 20; xx += 40) { rr(g, xx, yy + lh * 0.3, 22, lh * 0.4, 6); g.fillStyle = WAFERD; g.fill(); }
+      g.fillStyle = CREAM; g.fillRect(x, yy + step - 24, w, 18); g.fillStyle = "#e9c98f"; g.fillRect(x, yy + step - 6, w, 6);
+    }
+    g.fillStyle = "rgba(120,70,30,.13)"; g.fillRect(x + w * 0.74, y, w, h);
     g.restore();
     rr(g, x, y, w, h, 18); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
   }
@@ -346,17 +352,49 @@ window.DESSERT = (() => {
       rr(g, 1000, 980, 300, 90, 20); fs(g, CREAM, 6); words(g, "Chocolate Falls", 1150, 1025, 270, 40, CHOC);
     }, 1);
   }
-  function waferWall(v) {   // a wafer-cookie cliff (the canyon): stacked wafer slabs, frosting snow on top, drips
+  // a wafer stack (the Cake Canyon, between the big cakes): three or four wafer slabs piled up a little askew, narrower
+  // to the top, frosting dripping off the top one and a topping; free-standing, so the sky shows round it (Jaime,
+  // 2026-12-25: the old wall of wafer panels read as "overly vertically striped")
+  function waferWall(v) {
     return bake(600, 760, (g) => {
-      const top = v ? 110 : 70;
-      waferBlock(g, 30, top + 20, 540, 740 - top, 8);
-      if (v) waferBlock(g, 80, top - 40, 300, 100, 7);
-      g.beginPath(); g.moveTo(30, top + 34); g.quadraticCurveTo(300, top - 30, 570, top + 24);
-      for (const [x, d] of [[520, 50], [430, 26], [340, 70], [250, 34], [160, 60], [80, 30]]) { g.lineTo(x + 24, top + 30); g.quadraticCurveTo(x, top + 30 + d * 1.6, x - 24, top + 34); }
+      shadow(g, 300, 748, 250, 10);
+      const sl = v ? [[60, 610, 480, 140], [110, 470, 400, 140], [90, 330, 360, 140]] : [[50, 620, 500, 130], [96, 490, 420, 130], [140, 360, 330, 130], [118, 230, 300, 130]];
+      for (const [x, y, w, h] of sl) waferBlock(g, x, y, w, h, 8);
+      const [tx, ty, tw] = sl[sl.length - 1];
+      g.beginPath(); g.moveTo(tx - 8, ty + 14); g.quadraticCurveTo(tx + tw / 2, ty - 40, tx + tw + 8, ty + 14);
+      for (let x = tx + tw, k = 0; x > tx; x -= tw / 6, k++) g.quadraticCurveTo(x - tw / 12, ty + 30 + [40, 14, 56, 22, 46, 18][k % 6], x - tw / 6, ty + 18);
       g.closePath(); fs(g, v ? PINKL : CREAM, 7);
-      g.save(); g.beginPath(); g.moveTo(30, top + 34); g.quadraticCurveTo(300, top - 30, 570, top + 24); g.closePath(); g.clip(); sprinkles(g, 40, top - 30, 520, 60, 10, 20, 50 + v); g.restore();
-      if (v) cherry(g, 420, top - 20, 30, 5);
+      g.save(); g.beginPath(); g.moveTo(tx, ty + 14); g.quadraticCurveTo(tx + tw / 2, ty - 40, tx + tw, ty + 14); g.closePath(); g.clip(); sprinkles(g, tx, ty - 40, tw, 56, 9, 20, 50 + v); g.restore();
+      cherry(g, tx + tw * 0.5, ty - 26, 30, 5);
     }, 1.5);
+  }
+  // ---------- the Cake Stacks cakes (js/tieins.js borrows them from Cake Stacks' win show) ----------
+  // Its five win cakes, each on its cake stand with its own topper: 0 Strawberry, 1 Black Forest (the big cherry on top),
+  // 2 Blueberry, 3 Lemon, 4 Honey Cake. The summit's showpiece is the Black Forest, the Cake Canyon is lined with all
+  // five. Baked here (740 x 990, at 1x) only while Dessert Mountain is raced. If its drawings come later than this
+  // world's bake (the very first start), the canvases are filled in when they arrive; if they never come (offline before
+  // they were kept), the canyon has its wafer stacks and the summit keeps its giant cherry.
+  const DC = { w: 740, h: 990, vb: [1.5, -5.5, 37, 49.5] };
+  DC.at = (x, y) => [(x - DC.vb[0]) / DC.vb[2] * DC.w, (y - DC.vb[1]) / DC.vb[3] * DC.h];   // a point in the cake's own units, in the canvas
+  let cakeOK = false, cakeWait = null;
+  function fillMips(m, img) {
+    const c = m[0], g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    for (let k = 1; k < m.length; k++) { const n = m[k], q = n.getContext("2d"); q.imageSmoothingQuality = "high"; q.clearRect(0, 0, n.width, n.height); q.drawImage(m[k - 1], 0, 0, n.width, n.height); }
+  }
+  function bakeCakes(SP) {
+    const C = window.TIEINS && TIEINS.CAKES, imgs = C && C.imgs;
+    cakeOK = !!imgs; cakeWait = null;
+    for (let v = 0; v < 5; v++) { const m = A.mips(A.bake(DC.w, DC.h, () => {}, 1)); if (imgs) fillMips(m, imgs[v]); SP["dcake" + v] = m; }
+    if (imgs || !C) return;
+    const mine = [0, 1, 2, 3, 4].map((v) => SP["dcake" + v]);
+    cakeWait = (list) => {   // they came after the bake: fill in this world's canvases (unless it's been let go since)
+      cakeWait = null;
+      if (!SPR || SPR.dcake0 !== mine[0]) return;
+      mine.forEach((m, v) => fillMips(m, list[v]));
+      if (window.SCENE && SCENE.vividAll && !/[?&]soft\b/.test(location.search)) { const o = {}; mine.forEach((m, v) => { o["c" + v] = m; }); SCENE.vividAll(o); }
+      cakeOK = true;
+    };
+    C.ready = (list) => { if (cakeWait) cakeWait(list); };
   }
 
   // ---------- the biscuit bridge ----------
@@ -533,6 +571,7 @@ window.DESSERT = (() => {
   }
 
   // ---------- the far view: a pastel sky, frosting peaks, gumdrop hills, the cake mountain ----------
+  const CLOUD_H = 0.6, CLOUD_Y = 0.05;   // a cloud's canvas: its height and where the puffs sit, in cloud widths
   let sky = null, now = 0, TR = null, WW = {}, SPR = null, DPRn = 1, alt = 0;
   function bakeSky(W, H, horizon, DPR) {
     const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.3);
@@ -596,8 +635,9 @@ window.DESSERT = (() => {
     };
     const layers = [crop(far, span(farTop, -1), h), crop(mid, span(midTop, -1), h), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
     // cotton-candy clouds: round puffy pink and lilac clouds (up high you're among them)
-    const puffy = (cw, col) => A.bake(Math.ceil(cw * DPR), Math.ceil(cw * 0.5 * DPR), (c) => {
-      c.scale(DPR, DPR); c.lineJoin = "round";
+    // (baked CLOUD_H tall, the puffs moved down CLOUD_Y: the top puff used to poke out of the canvas and was cut flat)
+    const puffy = (cw, col) => A.bake(Math.ceil(cw * DPR), Math.ceil(cw * CLOUD_H * DPR), (c) => {
+      c.scale(DPR, DPR); c.lineJoin = "round"; c.translate(0, cw * CLOUD_Y);
       const blobs = [[0.25, 0.62, 0.2], [0.45, 0.45, 0.26], [0.68, 0.55, 0.22], [0.82, 0.7, 0.14], [0.14, 0.75, 0.12]];
       c.beginPath(); for (const [x, y, r] of blobs) { c.moveTo(cw * x + cw * r, cw * 0.5 * y); c.arc(cw * x, cw * 0.5 * y, cw * r, 0, TAU); }
       c.fillStyle = col; c.fill();
@@ -636,7 +676,7 @@ window.DESSERT = (() => {
     });
     g.fillStyle = groundFar(); g.fillRect(-20, horizon, W + 40, H - horizon + 20);
     // up high: a soft mist of cotton candy far below, round the foot of the view
-    if (alt > 0.05) { g.globalAlpha = alt * 0.85; g.drawImage(sky.clouds[3].img, px(mod(-skyX * 0.3, W * 1.4) - W * 0.4, DPR), horizon - sky.clouds[3].w * 0.22, sky.clouds[3].w * 2.2, sky.clouds[3].w * 0.55); g.drawImage(sky.clouds[2].img, px(mod(-skyX * 0.3 + W * 0.7, W * 1.4) - W * 0.4, DPR), horizon - sky.clouds[2].w * 0.2, sky.clouds[2].w * 2.4, sky.clouds[2].w * 0.6); g.globalAlpha = 1; }
+    if (alt > 0.05) { g.globalAlpha = alt * 0.85; g.drawImage(sky.clouds[3].img, px(mod(-skyX * 0.3, W * 1.4) - W * 0.4, DPR), horizon - sky.clouds[3].w * (0.22 + 0.55 * 2 * CLOUD_Y), sky.clouds[3].w * 2.2, sky.clouds[3].w * 0.55 * 2 * CLOUD_H); g.drawImage(sky.clouds[2].img, px(mod(-skyX * 0.3 + W * 0.7, W * 1.4) - W * 0.4, DPR), horizon - sky.clouds[2].w * (0.2 + 0.6 * 2 * CLOUD_Y), sky.clouds[2].w * 2.4, sky.clouds[2].w * 0.6 * 2 * CLOUD_H); g.globalAlpha = 1; }
   }
   const groundFar = () => (alt > 0.15 ? "#ffd9e8" : "#ffc9da");
   function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); }
@@ -918,6 +958,24 @@ window.DESSERT = (() => {
       g.globalAlpha = 1;
       return true;
     }
+    if (k === "cherry" && cakeOK) return true;   // the summit has the Black Forest cake instead (the giant cherry is its stand-in)
+    if (k === "dcake") {   // a Cake Stacks cake: easing in out of the haze, its topper twinkling
+      const a = KIT().fade(sp); if (a <= 0 || !cakeOK) return true;
+      const v = sp.v || 0, w = ww * (sp.sc || 1), u = w / DC.w, top = sy - w * DC.h / DC.w;
+      g.globalAlpha = a; draw(SP["dcake" + v], sx, sy, w, clip);
+      const tw = SP.dtw;
+      if (tw && w > 40 && top < clip) {
+        const cl = KIT().clipTo(g, clip), [cx, cy] = DC.at(20, v === 1 ? 1.1 : 2);
+        for (let j = 0; j < 3; j++) {
+          const q = Math.sin(t * 1.8 + j * 2.1 + (sp.ph || 0)); if (q < 0.55) continue;
+          const r = w * (0.035 + 0.05 * (q - 0.55)), ox = [-0.07, 0.08, 0.0][j] * w, oy = [-0.02, 0.03, -0.07][j] * w;
+          g.drawImage(tw, sx - w / 2 + cx * u + ox - r, top + cy * u + oy - r, r * 2, r * 2);
+        }
+        if (cl) g.restore();
+      }
+      g.globalAlpha = 1;
+      return true;
+    }
     if (k === "cherry") {   // the giant cherry: a gleam sweeping round it, twinkles
       const a = KIT().fade(sp); if (a <= 0) return true;
       const h = ww * CH.h / CH.w, top = sy - h, u = ww / CH.w;
@@ -973,7 +1031,7 @@ window.DESSERT = (() => {
       if (!sky) return true;
       const cl = sky.clouds[2 + ((sp.ph * 10) | 0) % 2], cw = ww, hgt = cw * 0.5, dx = Math.sin(t * 0.2 + sp.ph) * ww * 0.08;
       if (sy - hgt * 3 > clip) return true;
-      g.globalAlpha = 0.95; g.drawImage(cl.img, sx - cw / 2 + dx, sy - hgt * 2.6, cw, hgt); g.globalAlpha = 1;
+      g.globalAlpha = 0.95; g.drawImage(cl.img, sx - cw / 2 + dx, sy - hgt * 2.6 - cw * CLOUD_Y, cw, cw * CLOUD_H); g.globalAlpha = 1;
       return true;
     }
     return false;
@@ -1071,9 +1129,12 @@ window.DESSERT = (() => {
     SP.dpen = [SP.dflag0_0, SP.dflag0_1, SP.dflag0_2];
     SP.ctower = M(clockTower()); SP.dclk = M(K.clockFace(110)); SP.dbell = M(K.bellArt());
     SP.lwtower = M(lwTower()); SP.lwsails = M(lwSails());
-    SP.falls = M(falls()); SP.gcherry = M(giantCherry()); SP.cakefar = M(cakeFar());
+    bakeCakes(SP);
+    SP.falls = M(falls()); SP.cakefar = M(cakeFar());
+    if (!cakeOK) SP.gcherry = M(giantCherry());   // only needed while the Black Forest cake isn't here
     SP.dtower = M(dtower()); SP.danchor = M(danchor());
     for (let v = 0; v < 2; v++) SP["wafer" + v] = M(waferWall(v));
+    SP.ksign = M(signBoard("Cake Canyon", "the Cake Stacks cakes!", 420, 320, (g) => { cherry(g, 52, 54, 24, 4); cherry(g, 368, 54, 24, 4); }));
     SP.clamp = M(caneLamp()); SP.cane = M(cane()); SP.mfence = M(mfence()); SP.frail = M(frail()); SP.mering = M(meringue()); SP.cocoa = M(cocoa()); SP.macs0 = M(macs(0)); SP.macs1 = M(macs(2));
     SP.tsign1 = M(tsign(1)); SP.tsign2 = M(tsign(2));
     SP.dsign = M(signBoard("Dessert Mountain", "this way!", 420, 320, (g) => { cherry(g, 52, 54, 26, 4); cherry(g, 368, 54, 26, 4); }));
@@ -1087,7 +1148,7 @@ window.DESSERT = (() => {
       gum0: 900, gum1: 900, gum2: 900, lolly0: 900, lolly1: 840, lolly2: 880, cane: 420, cone0: 1000, cone1: 960, cone2: 1020, mfence: 900,
       lwmill: 2400, mallow: 520, cocoa: 1400, falls: 11000, rsign: 900, wafer0: 2300, wafer1: 2300,
       dtower: 4940, danchor: 1300, dhang: 1300, cake0: 2300, cake1: 2300, cake2: 2300, frail: 900, cloudp: 3600, tsign1: 1100, tsign2: 1100, csign: 850,
-      cherry: 6400, candle: 300, macs0: 700, macs1: 700, mering: 700, jsign: 850, gsign: 800 });
+      cherry: 6400, dcake: 3000, ksign: 1100, candle: 300, macs0: 700, macs1: 700, mering: 700, jsign: 850, gsign: 800 });
     WW = WORLD_W; SPR = SP;
     FLAKES = SPR_COLS.map((c) => A.bake(20, 8, (g) => { rr(g, 1, 1, 18, 6, 3); g.fillStyle = c; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 1; g.stroke(); }, 1));
   }
