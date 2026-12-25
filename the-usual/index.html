@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224e">
-  <link rel="stylesheet" href="css/style.css?v=20261225g">
+  <link rel="stylesheet" href="css/style.css?v=20261225h">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -65,24 +65,20 @@
     <div class="wrap" id="wrap">
       <div class="stage" id="stage">
         <div class="bg bg-floor"></div>
-        <div class="shelf" id="shelf"><div class="shelf-in"><i class="plank p1"></i><i class="plank p2"></i><div class="slots" id="slots" role="group" aria-label="The shelf of tins"></div></div><i class="foot f1"></i><i class="foot f2"></i><i class="dragon" id="dragon" aria-hidden="true"></i></div>
+        <div class="shelf" id="shelf"><div class="shelf-in"><i class="plank p1"></i><i class="plank p2"></i><div class="slots" id="slots" role="group" aria-label="The shelf of tins"></div></div><i class="foot f1"></i><i class="foot f2"></i><i class="dragon" id="dragon" aria-hidden="true"></i><div class="frames" id="frames" aria-hidden="true"></div></div>
         <div class="counter" id="counter">
           <div class="rosie" id="rosie" aria-hidden="true"></div>
           <i class="tstand" id="tstand" aria-hidden="true"></i>
           <div class="bg bg-slab"></div>
           <div class="tray" id="tray"><i class="board"></i>
             <div class="spot s0" id="spot0"></div><div class="spot s1" id="spot1"></div>
-            <button class="cupbtn" id="cupBtn" aria-label="Hand over the tea"><span class="cupslot c1" id="cup1"></span><span class="cupslot c0" id="cup0"></span><svg class="ring" id="ring" viewBox="-30 -30 60 60" aria-hidden="true"><circle class="ring-track" r="25"/><circle class="ring-go" r="25" transform="rotate(-90)" pathLength="100"/></svg></button>
+            <div class="cupbtn" id="cupBtn" aria-hidden="true"><span class="cupslot c1" id="cup1"></span><span class="cupslot c0" id="cup0"></span><svg class="ring" id="ring" viewBox="-30 -30 60 60" aria-hidden="true"><circle class="ring-track" r="25"/><circle class="ring-go" r="25" transform="rotate(-90)" pathLength="100"/></svg></div>
             <div class="fx" id="trayFx" aria-hidden="true"></div>
           </div>
-          <button class="kettle" id="kettle" aria-label="Pour the kettle"></button>
+          <div class="kettle" id="kettle" aria-hidden="true"></div>
         </div>
         <div class="bg bg-front"></div>
-        <div class="front" id="front"><div class="lights" id="lights" aria-hidden="true"></div><ol class="steps" id="steps" aria-label="Brewing steps">
-          <li data-step="scoop"><span class="st-ic"></span><span class="st-tx">scoop</span></li>
-          <li data-step="pour"><span class="st-ic"></span><span class="st-tx">pour</span></li>
-          <li data-step="steep"><span class="st-ic"></span><span class="st-tx">steep</span></li>
-        </ol><div class="plaque" aria-hidden="true">ROSIE'S</div></div>
+        <div class="front" id="front"><div class="lights" id="lights" aria-hidden="true"></div><div class="steps" id="steps" aria-hidden="true"><span class="st" data-step="pour">Pour</span><i class="st-dot"></i><span class="st" data-step="steep">Steep</span><i class="st-dot"></i><span class="st" data-step="serve">Serve</span></div><div class="plaque" aria-hidden="true">ROSIE'S</div></div>
         <div class="floor" id="floor">
           <i class="rug" id="rug"></i>
           <button class="pal" id="pal" aria-label="The friend at the counter"></button>
@@ -113,8 +109,8 @@
     <div class="how" id="how" aria-hidden="true"></div>
     <ol class="rules">
       <li>A friend's bubble shows <b>a picture of the tin</b> they'd like. Find its twin on the shelf and tap it.</li>
-      <li>The tin hops to the tray and scoops itself. Tap the <b>kettle</b> to pour.</li>
-      <li>The tea steeps while the ring goes round, then the cup goes to your friend.</li>
+      <li>The tin hops to the tray, and Rosie does the rest: she <b>pours</b>, the tea <b>steeps</b> while the ring goes round, and the cup goes over to your friend.</li>
+      <li>There's nothing more to tap. Just watch, or tap the shop to hurry it along.</li>
     </ol>
     <p class="small-print">Not the right tin? It just hops back: there are no lives and no timer. The <b>Hint</b> bulb tells you which detail to look at. Later on a friend may ask for two tins at once. A day is eight cups, then closing time.</p>
     <form method="dialog"><button class="btn primary">Kettle's on</button></form>
@@ -137,14 +133,14 @@
 
   <script src="../house/js/house-kit.js?v=20261224b"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/name.js?v=20261225g"></script>
-  <script src="js/sound.js?v=20261225g"></script>
-  <script src="js/shop.js?v=20261225g"></script>
-  <script src="js/truffles.js?v=20261225g"></script>
-  <script src="js/art.js?v=20261225g"></script>
-  <script src="js/baked.js?v=20261225g"></script>
-  <script src="js/friends.js?v=20261225g"></script>
-  <script src="js/game.js?v=20261225g"></script>
+  <script src="js/name.js?v=20261225h"></script>
+  <script src="js/sound.js?v=20261225h"></script>
+  <script src="js/shop.js?v=20261225h"></script>
+  <script src="js/truffles.js?v=20261225h"></script>
+  <script src="js/art.js?v=20261225h"></script>
+  <script src="js/baked.js?v=20261225h"></script>
+  <script src="js/friends.js?v=20261225h"></script>
+  <script src="js/game.js?v=20261225h"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
