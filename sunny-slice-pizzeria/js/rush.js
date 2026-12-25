@@ -234,12 +234,12 @@ class RushScene extends Phaser.Scene {
     g.lineStyle(3, hex(A.woodDark)).lineBetween(SIDE_X, WALL_Y + 53, SIDE_X, bottom);
 
     // the shop front: the menu, the sign, the door the customers come through, and the mat they queue on
-    // (when favourite friends are pinned on the closet's Photo wall, their Polaroids hang above the menu board,
-    // which moves down a little to make room)
+    // (when favourite friends are pinned on the closet's Photo wall, their Polaroids hang on a string across the
+    // top of the wall, over the menu board and the door; the board and the sign move down a little to make room)
     const res = Math.min(2.5, PIZZA_ART.RES);
-    try { this.favShots = PIZZA_CAST.favourites(Math.round(64 * res)); } catch (e) { this.favShots = []; }
-    const pics = this.favShots.length > 0, sx = 212, sy = pics ? 172 : 132;
-    if (pics) this.add.image(100, 196, 'board').setDisplaySize(140, 103).setDepth(1);
+    try { this.favShots = PIZZA_CAST.favourites(Math.round(72 * res)); } catch (e) { this.favShots = []; }
+    const pics = this.favShots.length > 0, sx = 212, sy = pics ? 198 : 132;
+    if (pics) this.add.image(100, 207, 'board').setDisplaySize(132, 97).setDepth(1);
     else this.add.image(100, 174, 'board').setDisplaySize(160, 118).setDepth(1);
     this.add.image(DOOR.x, WALL_Y, 'door').setOrigin(0.5, 1).setDisplaySize(112, 163).setDepth(1);
     this.signImg = this.add.image(sx, sy, 'sign-open').setDisplaySize(64, 39).setDepth(1).setVisible(!up);
@@ -329,31 +329,36 @@ class RushScene extends Phaser.Scene {
     });
   }
 
-  // The favourite friends from the closet's Photo wall, on a little string of Polaroids above the menu
-  // board (nothing pinned there: no string). They're only pictures; nothing here can be tapped.
+  // The favourite friends from the closet's Photo wall, as Polaroids pegged to a string that runs across the
+  // top of the wall, from the left edge over the menu board and the door to the first oven (nothing pinned
+  // there: no string). Up to four hang at full size; a fifth makes them all a little smaller. They hang to
+  // the left of the door and in the gap between the door and the oven, so the door's window, the sign, the
+  // tip jar and the oven stay clear. They're only pictures; nothing here can be tapped.
   drawPhotoString() {
     const res = Math.min(2.5, PIZZA_ART.RES), shots = this.favShots || [];
     if (!shots.length) return;
-    const n = shots.length, x0 = 2, x1 = 238, y0 = 84, sag = 4, size = n > 4 ? 40 : 44;
+    const n = shots.length, x0 = 2, x1 = 416, y0 = 82, sag = 5, size = n > 4 ? 60 : 66;
+    const at = n === 1 ? [110] : n === 2 ? [62, 160] : n === 3 ? [37, 110, 183] : n === 4 ? [37, 110, 183, 386] : [32, 90, 148, 206, 387];
+    const line = (x) => { const t = (x - x0) / (x1 - x0); return y0 + sag * 4 * t * (1 - t); };
     const g = this.add.graphics().setDepth(1.4);
     const pts = [];
-    for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push({ x: x0 + (x1 - x0) * t, y: y0 + sag * 4 * t * (1 - t) }); }
+    for (let i = 0; i <= 20; i++) { const x = x0 + (x1 - x0) * i / 20; pts.push({ x, y: line(x) }); }
     g.lineStyle(3, 0x9a6f4c).strokePoints(pts);
     [x0, x1].forEach(x => { g.fillStyle(0xb9855a).fillCircle(x, y0, 4.5); g.lineStyle(2.5, OLN).strokeCircle(x, y0, 4.5); });
-    const tilt = [-4, 3, -2, 4, -3];
+    const tilt = [-3, 2.5, -2, 2, -2.5];
     shots.forEach((s, i) => {
-      const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, y = y0 + sag * 4 * t * (1 - t);
+      const x = at[i], y = line(x);
       const c = this.add.container(x, y).setDepth(1.45).setAngle(tilt[i]);
-      const f = this.add.graphics(), w = size, h = size + 9;
-      f.fillStyle(0xfffaf3).fillRoundedRect(-w / 2, 4, w, h, 4);
-      f.fillStyle(0xe6eef5).fillRect(-w / 2 + 4, 8, w - 8, w - 8);
+      const f = this.add.graphics(), w = size, h = size + 11, m = 5, top = 5;
+      f.fillStyle(0xfffaf3).fillRoundedRect(-w / 2, top, w, h, 5);
+      f.fillStyle(0xe6eef5).fillRect(-w / 2 + m, top + m, w - m * 2, w - m * 2);
       const key = 'fav-' + s.id + '-' + size;
-      const im = this.add.image(0, 8 + (w - 8) / 2, '__WHITE').setVisible(false);
-      PIZZA_CAST.texture(this, key, s.svg, Math.round((w - 8) * res), Math.round((w - 8) * res), () => { if (im.scene) im.setTexture(key).setDisplaySize(w - 8, w - 8).setVisible(true); });
+      const im = this.add.image(0, top + m + (w - m * 2) / 2, '__WHITE').setVisible(false);
+      PIZZA_CAST.texture(this, key, s.svg, Math.round((w - m * 2) * res), Math.round((w - m * 2) * res), () => { if (im.scene) im.setTexture(key).setDisplaySize(w - m * 2, w - m * 2).setVisible(true); });
       const o = this.add.graphics();
-      o.lineStyle(2.5, OLN).strokeRect(-w / 2 + 4, 8, w - 8, w - 8).strokeRoundedRect(-w / 2, 4, w, h, 4);
+      o.lineStyle(2.5, OLN).strokeRect(-w / 2 + m, top + m, w - m * 2, w - m * 2).strokeRoundedRect(-w / 2, top, w, h, 5);
       // the peg it hangs by
-      o.fillStyle(0xe9b97a).fillRoundedRect(-4, -5, 8, 15, 2.5); o.lineStyle(2.2, OLN).strokeRoundedRect(-4, -5, 8, 15, 2.5);
+      o.fillStyle(0xe9b97a).fillRoundedRect(-5.5, -7, 11, 21, 3.5); o.lineStyle(2.5, OLN).strokeRoundedRect(-5.5, -7, 11, 21, 3.5);
       c.add([f, im, o]);
     });
   }
@@ -435,7 +440,7 @@ class RushScene extends Phaser.Scene {
       tag('chairs', 1312, 186, 0.86);
     }
     // the fairy lights: the unlit string is up along the wall, and its tag hangs from it in front of the door
-    if (!Save.has('lights')) { this.drawFairyLights(true); tag('lights', DOOR.x, 86); }
+    if (!Save.has('lights')) { this.drawFairyLights(true); tag('lights', DOOR.x, 86, (this.favShots || []).length ? 0.82 : 1); }   // (a little smaller when photos hang either side of the door)
     // Lion waits on the mat, with the serving tray and the running shoes set out beside him
     if (tag('tray', 262, 270)) this.add.image(262, 404, 'icon-tray').setDisplaySize(84, 84).setDepth(3);
     if (tag('shoes', 262, 448)) this.add.image(262, 582, 'icon-shoes').setDisplaySize(84, 84).setDepth(3);
