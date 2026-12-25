@@ -22,6 +22,8 @@ body:not([data-screen="race"]) .hud > :not(.banner) { visibility: hidden; }
 .place small { font-size: 11px; font-weight: 500; opacity: .8; }
 .jar svg, .jar img.treasure { width: 24px; height: 24px; }
 .jar.pop { animation: pop .35s; }
+.jar.shake { animation: jarShake .5s; }   /* treasures knocked loose: the counter gives a little shake */
+@keyframes jarShake { 0%, 100% { transform: none; } 15% { transform: translateX(-5px) rotate(-7deg); } 35% { transform: translateX(5px) rotate(6deg); } 55% { transform: translateX(-4px) rotate(-4deg); } 75% { transform: translateX(3px) rotate(2deg); } }
 .laps { gap: 12px; margin-left: auto; margin-right: auto; }
 .laps .tm { font-weight: 500; opacity: .85; font-variant-numeric: tabular-nums; }
 .mappill { width: 104px; height: 66px; padding: 0; border-radius: 16px; }

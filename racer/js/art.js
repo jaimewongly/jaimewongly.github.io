@@ -264,6 +264,30 @@ window.ART = (() => {
       for (const s of [-1, 1]) { g.beginPath(); g.moveTo(45 + s * 23, 120); g.lineTo(45 + s * 38, 156); g.lineTo(45 + s * 22, 150); g.closePath(); fs(g, "#8fc6f0", 5); }
     });
   }
+  function whistle() {   // the Toot Toot Whistle: a little brass train whistle with a red pull lever and a puff of steam
+    return bake(140, 180, (g) => {
+      const BR = "#ffcf4d", BRD = "#e9a93a", BRL = "#fff0a8";
+      // the steam puff, out of the top
+      g.beginPath(); g.arc(34, 34, 15, 0, Math.PI * 2); g.moveTo(66, 22); g.arc(52, 22, 14, 0, Math.PI * 2); g.moveTo(34, 14); g.arc(22, 14, 11, 0, Math.PI * 2);
+      g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.fillStyle = "#fffaf3"; g.fill();
+      ell(g, 30, 30, 5, 3.5, -0.5); g.fillStyle = "#fff"; g.fill();
+      // the lever: a brass arm with a red ball, pulled down a little
+      g.beginPath(); g.moveTo(92, 78); g.lineTo(124, 62); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = BRD; g.lineWidth = 5.5; g.stroke();
+      circ(g, 126, 61, 9); fs(g, "#ff6b7a", 5); circ(g, 123, 58, 2.6); g.fillStyle = "#fff"; g.fill();
+      // the domed bell top and its knob
+      circ(g, 70, 44, 8); fs(g, BRD, 5);
+      g.beginPath(); g.moveTo(42, 70); g.quadraticCurveTo(44, 46, 70, 46); g.quadraticCurveTo(96, 46, 98, 70); g.closePath(); fs(g, BR, 6);
+      // the body: a brass tube with two darker bands and the sound slot
+      rr(g, 44, 66, 52, 80, 10); fs(g, BR, 6);
+      rr(g, 38, 76, 64, 12, 5); fs(g, BRD, 5);
+      rr(g, 38, 124, 64, 12, 5); fs(g, BRD, 5);
+      rr(g, 54, 98, 32, 10, 5); fs(g, O);
+      rr(g, 50, 70, 7, 52, 3.5); g.fillStyle = BRL; g.fill();   // the shine
+      // the mouth pipe underneath
+      rr(g, 60, 144, 20, 26, 6); fs(g, BRD, 5);
+      rr(g, 54, 164, 32, 10, 5); fs(g, BR, 5);
+    });
+  }
   function splat() {   // cream on a friend's head after a pie
     return bake(200, 130, (g) => {
       g.beginPath(); g.moveTo(14, 70);
@@ -663,5 +687,5 @@ window.ART = (() => {
     '<path d="M-3 19 Q-3 23 0 23 Q3 23 3 19" fill="none" stroke="#7a4e32" stroke-width="1.4" stroke-linecap="round"/></svg>';
 
   return { O, mk, bake, mips, pick, shade, star, rr, fs, circ, ell, tree, bush, flowerBed, tulips, beetleStatue, chevron, hedge, windmillTower, windmillSails,
-    gantry, cupcakeStall, cloud, postBox, sweet, greenhouse, pie, jelly, fizz, splat, sparkStar, puff, flag, kart, KW, KH, svgImage, toCanvas, BLIMP, EMBLEMS, CAST, backView };
+    gantry, cupcakeStall, cloud, postBox, sweet, greenhouse, pie, jelly, fizz, whistle, splat, sparkStar, puff, flag, kart, KW, KH, svgImage, toCanvas, BLIMP, EMBLEMS, CAST, backView };
 })();

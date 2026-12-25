@@ -21,7 +21,7 @@ window.SND = (() => {
       master = ctx.createGain(); master.gain.value = VOLUME; master.connect(lp); outChain(ctx, lp);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      engine = null; hiss = null; deck = null;
+      engine = null; hiss = null; deck = null; pinkBuf = null;
     }
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
     return ctx;
@@ -83,19 +83,39 @@ window.SND = (() => {
   }
   function engineOff() { if (engine && ctx) { engine.g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); } }
 
-  // the drift fizz: a soft hiss while you slide
-  let hiss = null;
+  // the drift swish: a soft tyre swish under the music while you slide (Jaime: the old bright hiss was "a little abrasive").
+  // Pink noise (warmer than white), a gentle low-pass at about 1.4 kHz and a high-pass to keep out rumble, kept low and
+  // eased in, with a slow lazy sway so it breathes instead of scraping. The charge dings and the boost stay as they were.
+  let hiss = null, pinkBuf = null;
+  function pink(c) {   // two seconds of pink noise (Paul Kellet's filter), looped
+    if (pinkBuf && pinkBuf.sampleRate === c.sampleRate) return pinkBuf;
+    const n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+      b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+      d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+    }
+    const f = Math.floor(c.sampleRate * 0.02);   // a short cross-fade at the loop point, so the loop never clicks
+    for (let i = 0; i < f; i++) { const a = i / f; d[n - f + i] = d[n - f + i] * (1 - a) + d[i] * a; }
+    return (pinkBuf = b);
+  }
   function driftOn(level) {
     const c = ensure(); if (!c) return;
     if (!hiss) {
-      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-      s.buffer = noiseBuf; s.loop = true; f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 2; g.gain.value = 0;
-      s.connect(f).connect(g).connect(master); s.start(); hiss = { s, f, g };
+      const s = c.createBufferSource(), hp = c.createBiquadFilter(), f = c.createBiquadFilter(), g = c.createGain(), sway = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+      s.buffer = pink(c); s.loop = true;
+      hp.type = "highpass"; hp.frequency.value = 220; hp.Q.value = 0.5;
+      f.type = "lowpass"; f.frequency.value = 1400; f.Q.value = 0.4;
+      lfo.frequency.value = 3.2; lg.gain.value = 0.18; sway.gain.value = 0.82; lfo.connect(lg).connect(sway.gain);
+      g.gain.value = 0;
+      s.connect(hp).connect(f).connect(sway).connect(g).connect(master); s.start(); lfo.start(); hiss = { s, f, g };
     }
-    hiss.g.gain.setTargetAtTime(0.12 + level * 0.04, c.currentTime, 0.05);
-    hiss.f.frequency.setTargetAtTime(2200 + level * 700, c.currentTime, 0.1);
+    hiss.g.gain.setTargetAtTime(0.11 + level * 0.025, c.currentTime, 0.16);   // a soft swell in, never a sudden scrape
+    hiss.f.frequency.setTargetAtTime(1300 + level * 150, c.currentTime, 0.2);
   }
-  function driftOff() { if (hiss && ctx) hiss.g.gain.setTargetAtTime(0, ctx.currentTime, 0.04); }
+  function driftOff() { if (hiss && ctx) hiss.g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); }
 
   // the boardwalk: a soft wooden clatter under the wheels (low filtered noise, pulsed plank by plank with the speed)
   let deck = null;
@@ -141,6 +161,17 @@ window.SND = (() => {
       noise(0.22, { f: 2400, fto: 6000, q: 1.2, vol: 0.1, at: 0.02 });
       tone(1568, 0.12, { vol: 0.1, type: "sine", at: 0.08 }); tone(2093, 0.16, { vol: 0.08, type: "sine", at: 0.14 });
     },
+    // the Toot Toot Whistle: a cheerful two-toot train-whistle chord (soft sines with a breathy puff), then a steamy whoosh
+    whistle() {
+      [0, 0.24].forEach((at, n) => {
+        const d = n ? 0.34 : 0.18;
+        [587, 740, 880].forEach((f, i) => tone(f, d, { type: i ? "sine" : "triangle", vol: [0.12, 0.09, 0.07][i], att: 0.03, at }));
+        noise(d, { f: 1500, q: 2.2, vol: 0.05, att: 0.03, at });
+      });
+      noise(0.5, { f: 700, fto: 2600, q: 0.9, vol: 0.1, at: 0.5, ft: "bandpass" });
+    },
+    // treasures popping out of your kart after a hit: soft little falling "plinks", one per treasure
+    plink(n, p) { p = p || 1; for (let i = 0; i < n; i++) tone((1568 - i * 180) * p, 0.12, { type: "sine", vol: 0.11, at: i * 0.08 }); },
     hop() { tone(420, 0.1, { to: 620, vol: 0.15 }); },
     // a jump (js/jumps.js): a slide-whistle "wheee" up (longer for a big one, with a little twinkle), a soft thump to land
     whee(big) {

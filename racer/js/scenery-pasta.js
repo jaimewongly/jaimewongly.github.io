@@ -1,10 +1,10 @@
 // Toot Toot Rally: the beauty layer for Pasta Picnic (js/track-pasta.js), a sunny food world where it rains meatballs.
 // A bright blue noon sky with fat clouds; the far view is the depth ladder: soft pale cheese hills far off, bold golden
-// cheese hills with holes nearer, then a basil-green meadow rise with little fusilli trees. Far away, meatballs patter
+// cheese hills with holes nearer, then a toasted polenta rise with little fusilli trees. Far away, meatballs patter
 // down out of the sky behind the hills all race long.
 // By the road: checked picnic blankets with baskets, a giant pasta pot bubbling and steaming, breadstick lamps, picnic
 // bunting over the road (fluttering), penne fences, basil bushes and bow-tie (farfalle) flowers swaying, fusilli trees
-// in three pasta colours (their spirals slowly turning), tomato vines, cheese wheels and wedges lying in the grass,
+// in three pasta colours (their spirals slowly turning), tomato vines, cheese wheels and wedges lying in the parmesan meadow,
 // Meatball Mountain with a parmesan snowcap, picnic umbrellas, meatballs bouncing by the road, the lasagna cliffs.
 // THE CHEESE-WHEEL WATERMILL: a big cream mill house with a terracotta roof and a clock tower (its clock tells the real
 // time), a chute pouring tomato sauce onto a giant wheel of cheese that turns in the sauce river, steam from the chimney.
@@ -325,7 +325,7 @@ window.PASTA = (() => {
       if (deco) deco(g);
     });
   }
-  function cwheel() {   // a giant cheese wheel lying in the grass, one slice cut out to show the holes
+  function cwheel() {   // a giant cheese wheel lying in the meadow, one slice cut out to show the holes
     return bake(520, 320, (g) => {
       shadow(g, 260, 300, 240, 16);
       g.beginPath(); g.ellipse(260, 210, 230, 90, 0, 0, Math.PI); g.lineTo(30, 130); g.ellipse(260, 130, 230, 90, 0, Math.PI, 0, true); g.closePath(); fs(g, CHEESED, 8);
@@ -484,7 +484,7 @@ window.PASTA = (() => {
       c.beginPath(); for (let x = 0; x <= w; x += 4) c.lineTo(x, midTop(x) + h * 0.02); for (let x = w; x >= 0; x -= 4) c.lineTo(x, midTop(x) + h * 0.05); c.closePath(); c.fillStyle = "rgba(255,246,190,.7)"; c.fill();
     });
     const nearTop = (x) => h * 0.86 + Math.sin(x / w * TAU * 5 + 2) * h * 0.04 + Math.sin(x / w * TAU * 13) * h * 0.012;
-    const near = layer(nearTop, "#7fcb5a", O, null);
+    const near = layer(nearTop, "#eeb560", O, null);   // a toasted polenta rise (warmer than the meadow, so its edge reads)
     const nc = near.getContext("2d"); nc.setTransform(DPR, 0, 0, DPR, 0, 0); nc.lineJoin = "round"; nc.lineCap = "round";
     let nearMin = h;
     for (let x = 30; x < w - 30; x += 60 + rnd() * 90) {   // little fusilli trees and basil along the near rise
@@ -564,8 +564,10 @@ window.PASTA = (() => {
   }
 
   // ---------- the road ----------
-  const GRASS = ["#98d96a", "#8ecf5f"], CHEESEG = ["#ffe07a", "#f8d468"], ROAD = ["#d9cfc8", "#d0c5bd"], KERB = ["#f0574a", "#fffaf3"],
-    VERGE = "#6fbf4e", PAINT = "#fffaf3", PLANK = ["#e2b077", "#d6a46a"], BEAM = "#a9784e", RIV = ["#e8503c", "#dd4733"], BANK = "#c99a62";
+  // the ground is food too (Jaime: green grass looked odd in a food world): a creamy parmesan-and-polenta meadow with
+  // crumbs, little pesto patches, breadstick verges; the cheese hills keep their brighter lemon yellow
+  const GRASS = ["#f8d27c", "#f2ca70"], CRUMB = ["#dfa64e", "#fff1c6", "#ffe39a"], PESTO = "#98c95c", CHEESEG = ["#ffe56a", "#fbdc5a"], ROAD = ["#d9cfc8", "#d0c5bd"], KERB = ["#f0574a", "#fffaf3"],
+    VERGE = "#e7a85a", PAINT = "#fffaf3", PLANK = ["#e2b077", "#d6a46a"], BEAM = "#a9784e", RIV = ["#e8503c", "#dd4733"], BANK = "#c99a62";
   function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
   function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
     g.fillStyle = col; g.beginPath();
@@ -586,6 +588,19 @@ window.PASTA = (() => {
     band(g, x1, y1, w1, x2, y2, w2, side, r[0] + o * 2, r[1], flow(i));
     if (mod(i, 7) === 0) band(g, x1, y1, w1, x2, y2, w2, side, r[0] + 0.5 + mod(i * 0.37, 1.5), r[0] + 0.9 + mod(i * 0.37, 1.5), "rgba(255,160,130,.55)");
   }
+  // parmesan crumbs and the odd pesto patch on the meadow (cheap: a few tiny flat rects a piece, none far off)
+  const hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  function crumbs(g, x1, y1, w1, x2, y2, w2, i, W) {
+    const pb = Math.floor(i / 9), u = hsh(pb * 5.3);
+    if (u < 0.2 && mod(i, 9) > 0 && mod(i, 9) < 7) { const side = hsh(pb * 2.1) < 0.5 ? -1 : 1, o0 = 1.5 + hsh(pb * 9.7) * 2.6; band(g, x1, y1, w1, x2, y2, w2, side, o0, o0 + 0.6, PESTO); }
+    const dy = y1 - y2; if (dy < 0.7) return;
+    for (let k = 0; k < 6; k++) {
+      const a = hsh(i * 5 + k), side = a < 0.5 ? -1 : 1, q = hsh(i * 7 + k + 1), off = 1.24 + q * q * 4.5, x = x1 + side * w1 * off;
+      if (x < -4 || x > W + 4) continue;
+      const rw = Math.max(1.2, w1 * (0.025 + a * 0.03)), rh = Math.max(1, Math.min(dy * 0.85, rw * 0.4));
+      g.fillStyle = CRUMB[k % 3]; g.fillRect(x - rw / 2, y2 + dy * 0.1, rw, rh);
+    }
+  }
   let padAt = new Map();
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone;
@@ -604,6 +619,7 @@ window.PASTA = (() => {
       return;
     }
     g.fillStyle = (z === "cheese" ? CHEESEG : GRASS)[Math.floor(i / 5) % 2]; g.fillRect(0, y2, W, y1 - y2);
+    if (z !== "cheese") crumbs(g, x1, y1, w1, x2, y2, w2, i, W);
     if (s.rivR) river(g, x1, y1, w1, x2, y2, w2, 1, s.rivR, i);
     if (s.rivL) river(g, x1, y1, w1, x2, y2, w2, -1, s.rivL, i);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, z === "cheese" ? "#e8c050" : VERGE);
