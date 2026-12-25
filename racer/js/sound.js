@@ -1,0 +1,125 @@
+// Tootle Rally: soft, cozy sounds made with the Web Audio API (no sound files).
+// Everything runs through one quiet master gain, a gentle low-pass, then the house compressor and limiter
+// (the shared loudness standard, the same chain as Mole Pop).
+window.SND = (() => {
+  "use strict";
+  let ctx = null, master = null, on = true, noiseBuf = null;
+  const VOLUME = 0.0988;
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+  function ensure() {
+    if (!on) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      ctx = new AC();
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5200;
+      master = ctx.createGain(); master.gain.value = VOLUME; master.connect(lp); outChain(ctx, lp);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      engine = null;
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+  // phones pause audio when you leave; the next real tap builds a fresh context (the house pattern)
+  let stale = false;
+  document.addEventListener("visibilitychange", () => { stale = true; if (document.hidden) engineOff(); });
+  window.addEventListener("pageshow", () => { stale = true; });
+  function revive() {
+    if (ctx && !(stale || ctx.state !== "running") ) return;
+    if (ctx && performance.now() - (ctx.__born || 0) < 1000) return;
+    if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
+    ctx = null; master = null; stale = false;
+    const c = ensure(); if (!c) return;
+    c.__born = performance.now();
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0);
+  }
+  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
+
+  function tone(freq, dur, o) {
+    o = o || {}; const c = ensure(); if (!c) return;
+    const t = c.currentTime + (o.at || 0), osc = c.createOscillator(), g = c.createGain();
+    osc.type = o.type || "triangle"; osc.frequency.setValueAtTime(freq, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    const v = o.vol == null ? 0.5 : o.vol;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.att || 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g).connect(master); osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  function noise(dur, o) {
+    o = o || {}; const c = ensure(); if (!c) return;
+    const t = c.currentTime + (o.at || 0), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = noiseBuf; f.type = o.ft || "bandpass"; f.frequency.setValueAtTime(o.f || 1200, t); f.Q.value = o.q || 1;
+    if (o.fto) f.frequency.exponentialRampToValueAtTime(o.fto, t + dur);
+    const v = o.vol == null ? 0.4 : o.vol;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.att || 0.02)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  }
+
+  // the engine: a soft putt-putt whose pitch follows the speed, kept quiet so it never drones
+  let engine = null;
+  function engineSet(pct, boost) {
+    const c = ensure(); if (!c) return;
+    if (!engine) {
+      const o1 = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+      o1.type = "triangle"; o2.type = "square"; lp.type = "lowpass"; lp.frequency.value = 520; g.gain.value = 0;
+      lfo.frequency.value = 18; lg.gain.value = 0.35; lfo.connect(lg);
+      const amp = c.createGain(); amp.gain.value = 0.65; lg.connect(amp.gain);
+      const o2g = c.createGain(); o2g.gain.value = 0.18;
+      o1.connect(amp); o2.connect(o2g).connect(amp); amp.connect(lp).connect(g).connect(master);
+      o1.start(); o2.start(); lfo.start();
+      engine = { o1, o2, lfo, g, lp };
+    }
+    const t = c.currentTime, p = Math.max(0, Math.min(1.5, pct));
+    engine.o1.frequency.setTargetAtTime(62 + p * 70 + (boost ? 18 : 0), t, 0.08);
+    engine.o2.frequency.setTargetAtTime(31 + p * 35, t, 0.08);
+    engine.lfo.frequency.setTargetAtTime(9 + p * 22, t, 0.1);
+    engine.lp.frequency.setTargetAtTime(380 + p * 520, t, 0.1);
+    engine.g.gain.setTargetAtTime(0.16 + p * 0.1, t, 0.1);
+  }
+  function engineOff() { if (engine && ctx) { engine.g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); } }
+
+  // the drift fizz: a soft hiss while you slide
+  let hiss = null;
+  function driftOn(level) {
+    const c = ensure(); if (!c) return;
+    if (!hiss) {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = noiseBuf; s.loop = true; f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 2; g.gain.value = 0;
+      s.connect(f).connect(g).connect(master); s.start(); hiss = { s, f, g };
+    }
+    hiss.g.gain.setTargetAtTime(0.12 + level * 0.04, c.currentTime, 0.05);
+    hiss.f.frequency.setTargetAtTime(2200 + level * 700, c.currentTime, 0.1);
+  }
+  function driftOff() { if (hiss && ctx) hiss.g.gain.setTargetAtTime(0, ctx.currentTime, 0.04); }
+
+  const api = {
+    get on() { return on; },
+    set on(v) { on = !!v; if (!on) { engineOff(); driftOff(); if (ctx) ctx.suspend().catch(() => {}); } else if (ctx) ctx.resume().catch(() => {}); },
+    unlock() { ensure(); },
+    engine: engineSet, engineOff, driftOn, driftOff,
+    star(n) { const f = [880, 1175, 1568][Math.max(0, Math.min(2, n - 1))]; tone(f, 0.25, { vol: 0.32 }); tone(f * 1.5, 0.3, { vol: 0.18, at: 0.06 }); },
+    boost(n) { noise(0.35 + n * 0.15, { f: 600, fto: 3200, q: 0.8, vol: 0.4 + n * 0.08 }); tone(300, 0.3 + n * 0.1, { to: 900, type: "sawtooth", vol: 0.08 }); },
+    hop() { tone(420, 0.1, { to: 620, vol: 0.15 }); },
+    parcel() { tone(660, 0.1, { vol: 0.3 }); tone(990, 0.16, { vol: 0.3, at: 0.07 }); noise(0.12, { f: 3000, vol: 0.15 }); },
+    sweet() { tone(1320, 0.09, { vol: 0.22, type: "sine" }); tone(1760, 0.14, { vol: 0.2, type: "sine", at: 0.05 }); },
+    throwIt() { noise(0.25, { f: 900, fto: 2400, vol: 0.25 }); },
+    splat() { noise(0.3, { f: 500, fto: 180, q: 0.7, vol: 0.55, ft: "lowpass" }); tone(240, 0.22, { to: 110, vol: 0.25 }); },
+    boing() { tone(200, 0.45, { to: 520, vol: 0.32, type: "sine" }); tone(260, 0.35, { to: 600, vol: 0.2, type: "sine", at: 0.18 }); },
+    fizzLaunch() { noise(0.5, { f: 1500, fto: 5000, q: 1.4, vol: 0.32 }); },
+    pop() { tone(700, 0.08, { vol: 0.4, type: "square" }); noise(0.2, { f: 2500, vol: 0.3 }); tone(500, 0.4, { to: 1200, vol: 0.18, at: 0.05 }); },
+    giggle() { [0, 0.09, 0.18].forEach((a, i) => tone(820 - i * 60, 0.08, { vol: 0.16, type: "sine", at: a })); },
+    bump() { tone(160, 0.18, { to: 90, vol: 0.4 }); noise(0.12, { f: 400, vol: 0.2 }); },
+    beep() { tone(1000, 0.08, { vol: 0.18, type: "square" }); tone(1000, 0.08, { vol: 0.18, type: "square", at: 0.16 }); },
+    count(n) { tone(n ? 660 : 990, n ? 0.18 : 0.5, { vol: 0.3, type: "square" }); },
+    horn() { tone(392, 0.35, { vol: 0.22, type: "square" }); tone(523, 0.5, { vol: 0.22, type: "square", at: 0.3 }); },
+    lap() { [784, 988, 1175].forEach((f, i) => tone(f, 0.18, { vol: 0.22, at: i * 0.09 })); },
+    fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? 0.6 : 0.2, { vol: 0.24, at: i * 0.13 })); },
+    tick() { tone(1200, 0.04, { vol: 0.12, type: "sine" }); },
+  };
+  return api;
+})();

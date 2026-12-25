@@ -1,0 +1,100 @@
+// Tootle Rally: the Windmill Garden Loop (the first track of the Sunny Cup).
+// The track is a long list of short road pieces, each with a bend and a height. Roadside things, parcels and sweets
+// sit on pieces at an offset (-1 is the left road edge, +1 the right).
+window.TRACK = (() => {
+  "use strict";
+  const SEG = 200;            // length of one road piece, in world units
+  const segs = [];
+  const lastY = () => (segs.length ? segs[segs.length - 1].p2.world.y : 0);
+  const ease = { in: (a, b, p) => a + (b - a) * p * p, out: (a, b, p) => a + (b - a) * (1 - (1 - p) * (1 - p)), inOut: (a, b, p) => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5) };
+  function add(curve, y) {
+    const n = segs.length;
+    segs.push({ i: n, curve, sprites: [], cars: [],
+      p1: { world: { y: lastY(), z: n * SEG }, camera: {}, screen: {} },
+      p2: { world: { y, z: (n + 1) * SEG }, camera: {}, screen: {} } });
+  }
+  function road(enter, hold, leave, curve, hill) {
+    const y0 = lastY(), y1 = y0 + (hill || 0) * SEG, tot = enter + hold + leave;
+    for (let n = 0; n < enter; n++) add(ease.in(0, curve, n / enter), ease.inOut(y0, y1, n / tot));
+    for (let n = 0; n < hold; n++) add(curve, ease.inOut(y0, y1, (enter + n) / tot));
+    for (let n = 0; n < leave; n++) add(ease.inOut(curve, 0, n / leave), ease.inOut(y0, y1, (enter + hold + n) / tot));
+  }
+  // the loop: a gentle start, the windmill straight, an S, a hill, the long left sweeper, the greenhouse hairpin, a chicane, home
+  road(0, 70, 0, 0, 0);                 // the start straight
+  road(40, 60, 40, 2, 0);               // an easy right
+  road(30, 90, 30, 0, 14);              // the windmill straight, up a little
+  road(30, 40, 30, -3, 0);              // S: left
+  road(30, 40, 30, 3, -14);             //    and right, down again
+  road(40, 50, 40, 0, 26);              // over the hill
+  road(40, 50, 40, 0, -26);
+  road(50, 120, 50, -3.4, 0);           // the long left sweeper (a lovely drift)
+  road(30, 50, 30, 0, 0);               // sweets straight
+  road(30, 40, 30, 2.6, 0);             // the flower-bed wiggle: right,
+  road(30, 40, 30, -2.6, 10);           //   left and up,
+  road(30, 40, 30, 2.2, -10);           //   right and down
+  road(40, 80, 40, 5.6, 0);             // the greenhouse hairpin
+  road(40, 60, 40, 3, 12);              // a right sweeper, up
+  road(20, 24, 20, -4, 0);              // chicane
+  road(20, 24, 20, 4, 0);
+  road(40, 60, 40, 3.6, -12);           // round to home, down
+  const fixY = lastY();                 // close the loop: settle the last stretch back to height 0
+  road(0, 40, 0, 0, -fixY / SEG);
+  road(0, 30, 0, 0, 0);
+  const N = segs.length, LEN = N * SEG;
+  const START = 14;                     // the start and finish line
+
+  // ---------- what's by the road ----------
+  const S = (i, kind, x, o) => { const s = segs[((i % N) + N) % N]; s.sprites.push(Object.assign({ kind, x }, o || {})); return s; };
+  let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  // hedges and trees all round, a little random so it never looks tiled
+  for (let i = 0; i < N; i += 3) {
+    if (i % 6 === 0) { S(i, "hedge", -2.25); S(i, "hedge", 2.25); }
+    if (rnd() < 0.55) S(i, rnd() < 0.7 ? "tree" + Math.floor(rnd() * 3) : "bush", -(2.9 + rnd() * 2.4));
+    if (rnd() < 0.55) S(i, rnd() < 0.7 ? "tree" + Math.floor(rnd() * 3) : "bush", 2.9 + rnd() * 2.4);
+    if (rnd() < 0.18) S(i, "flowers" + Math.floor(rnd() * 3), (rnd() < 0.5 ? -1 : 1) * (1.6 + rnd() * 0.25));
+    if (rnd() < 0.10) S(i, "tulips", (rnd() < 0.5 ? -1 : 1) * (1.55 + rnd() * 0.2));
+  }
+  // bend signs on the outside of every proper bend
+  for (let i = 0; i < N; i++) {
+    const c = segs[i].curve, p = segs[(i + N - 1) % N].curve;
+    if (Math.abs(c) >= 2.5 && Math.abs(p) < 2.5) for (let k = 0; k < 4; k++) S(i + 6 + k * 8, c > 0 ? "chevR" : "chevL", c > 0 ? -1.5 : 1.5);
+  }
+  // landmarks
+  S(START, "gantry", 0, { wide: true });
+  S(START + 1, "baba", -1.42);
+  S(START + 30, "stall", 2.6);
+  S(260, "windmill", -2.7);
+  S(290, "beetle0", 1.55); S(330, "beetle1", -1.55); S(370, "beetle2", 1.55);
+  S(1525, "greenhouse", 2.9);
+  S(1570, "beetle1", 1.6); S(1200, "beetle0", -1.6); S(1300, "beetle2", 1.6);
+  for (let k = 0; k < 6; k++) S(820 + k * 30, "flowers" + (k % 3), -1.62);
+  // item parcels: a row across the road, three times a lap
+  const parcels = [];
+  for (const i of [150, 700, 1330]) for (const x of [-0.6, -0.2, 0.2, 0.6]) parcels.push({ seg: i, x, gone: 0 });
+  // sweets: little lines on the racing line and on tricky bits
+  const sweets = [];
+  const line = (i0, n, x0, x1) => { for (let k = 0; k < n; k++) sweets.push({ seg: i0 + k * 5, x: x0 + (x1 - x0) * (k / Math.max(1, n - 1)), col: k % 4, taken: false }); };
+  line(95, 5, 0.5, 0.5);
+  line(420, 6, -0.6, 0.6);
+  line(560, 5, 0, 0);
+  line(980, 6, -0.4, -0.4);
+  line(1110, 5, 0.75, 0.75);
+  line(1420, 5, -0.55, 0.55);
+  line(1500, 5, 0.7, 0.7);
+  line(1700, 5, 0.3, -0.3);
+  line(1940, 5, 0.5, 0.5);
+
+  // ---------- the little map: walk the bends, then bend the walk shut ----------
+  let total = 0; for (const s of segs) total += s.curve;
+  const k = (Math.PI * 2) / total; let a = 0, x = 0, y = 0; const pts = [];
+  for (const s of segs) { pts.push([x, y]); a += s.curve * k; x += Math.sin(a); y -= Math.cos(a); }
+  const ex = x, ey = y;
+  for (let i = 0; i < pts.length; i++) { pts[i][0] -= ex * i / pts.length; pts[i][1] -= ey * i / pts.length; }
+  let mnx = Infinity, mny = Infinity, mxx = -Infinity, mxy = -Infinity;
+  for (const p of pts) { mnx = Math.min(mnx, p[0]); mny = Math.min(mny, p[1]); mxx = Math.max(mxx, p[0]); mxy = Math.max(mxy, p[1]); }
+  const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
+  const mapAspect = (mxx - mnx) / (mxy - mny);
+
+  return { SEG, segs, N, LEN, START, parcels, sweets, map, mapAspect, name: "Windmill Garden Loop",
+    at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
+})();
