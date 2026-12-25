@@ -206,7 +206,7 @@ async function run() {
     POSTAL.cap = tok(cap); POSTAL.bag = bagG; POSTAL.strap = strapG.replace(/^<g clip-path="url\(#mbl\d+\)">/, "<g>");
     OUT.friends.mabel = { svg: s.replace("@BAGSTRAP@", "").replace("@BAG@", ""), frags: {} };
   }
-  // ---------------- Snowball (Snowfall Stars) ----------------
+  // ---------------- Pudding (Snowfall Stars) ----------------
   {
     window.Art = {};
     const src = await (await fetch(CODE + "snowfall-stars/js/pom.js")).text();
@@ -572,7 +572,7 @@ async function held() {
   Object.assign(OUT.held, Object.fromEntries(Object.entries(window.__COOKIES || {}).map(([k, v]) => [k, at(v)])));
   need(Object.keys(window.__COOKIES || {}).length === 22, "cookies to hold");
 }
-// ---------------- one house bear nose (Jaime, 2026-12-22): Snowball's soft triangle on every bear ----------------
+// ---------------- one house bear nose (Jaime, 2026-12-22): Pudding's soft triangle on every bear ----------------
 // Placed by the mouth: with the mouth's centre at (100, m), the nose is
 //   M92,m-15 Q100,m-19 108,m-15 Q105,m-8 100,m-7 Q95,m-8 92,m-15 Z  fill #4a3a44, outline #7a4e32 2.4 (round joins).
 // Baba's round nose and Jingles' red clown nose (Big Top Meadow) give way to it; Leelee's takes its exact size and colour.

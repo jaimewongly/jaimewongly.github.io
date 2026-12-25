@@ -79,9 +79,12 @@ window.VISITORS = (() => {
     try { const L = V && V.friends(); return Array.isArray(L) && L.length ? L.map((f) => ({ cid: f.id, name: f.name })) : null; } catch (e) { return null; }
   });
 
+  // a friend's closet id is their name in small letters, except the polar bear, shown as Pudding (he was Snowball until 2026-12-24; the id stays snowball so saved outfits and progress are kept)
+  const RENAMED = { pudding: "snowball" };
+  const cidOf = (name, cid) => { const k = String(name || "").toLowerCase(); return cid || RENAMED[k] || k; };
   const cache = {};
   function look(id, name) {
-    const cid = String(name || "").toLowerCase();
+    const cid = cidOf(name);
     if (!V || !saved[cid] || !FRAME[id]) return null;
     if (cid + id in cache) return cache[cid + id];
     let out = null, box = null;
@@ -136,7 +139,7 @@ window.VISITORS = (() => {
       `left:${((x - box[0]) * k).toFixed(1)}px;top:${((y - box[1]) * k).toFixed(1)}px">`;
   }
   function face(F, size) {
-    const cid = F.cid || String(F.name || "").toLowerCase(), [cx, cy, S] = faceOf(cid);
+    const cid = cidOf(F.name, F.cid), [cx, cy, S] = faceOf(cid);
     // a friend with no picture here (or one in an outfit): the closet's own drawing, framed the same way
     if (V && (!FRAME[F.id] || saved[cid])) {
       try {
@@ -202,7 +205,7 @@ window.VISITORS = (() => {
         const people = V ? V.friends() : [];
         const shots = [];
         for (const cid of ids) {
-          const shop = (FR || []).find((f) => String(f.name).toLowerCase() === cid);
+          const shop = (FR || []).find((f) => cidOf(f.name, f.cid) === cid);
           const name = (people.find((p) => p.id === cid) || shop || {}).name;
           let ph = null;
           if (V) {
@@ -233,5 +236,5 @@ window.VISITORS = (() => {
       } catch (e) { el.hidden = true; }
     });
   }
-  return { ready, look, fit, face, regulars, cast, whole };
+  return { ready, look, fit, face, regulars, cast, whole, cidOf };
 })();

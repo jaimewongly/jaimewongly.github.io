@@ -1,6 +1,6 @@
 /* Snowfall Stars (snowfall-stars): win screen. "Now" copies js/sound.js:hop(), glow() and cheer() in the
  * order js/game.js:win() plays them: a rising glassy bell as each star hops (eight stars here, 75 ms
- * apart, as on an 8x8 window), the window glowing warm, then Snowball's two cheerful squeaks.
+ * apart, as on an 8x8 window), the window glowing warm, then Pudding's two cheerful squeaks.
  * The game has no master low-pass; its key is C major (the glow chord) with the hops in G.
  */
 (function () {
@@ -28,7 +28,7 @@
     for (let i = 0; i < 9; i++) gNoise(v, { t: t + 0.1 + i * 0.11, dur: 0.07, from: 8500, to: 7000, vol: 0.1, q: 3 });
     [1046.5, 1318.5, 1568, 2093].forEach((f, i) => gBell(v, f, t + 0.35 + i * 0.16, 0.16, 0.9));
   };
-  // Snowball's cheer (the lab's "Pom's Squeak"), at the game's level for it (1.95)
+  // Pudding's cheer (the lab's "Pom's Squeak"), at the game's level for it (1.95)
   const cheer = (v, t, k) => [0, 0.16].forEach((at, i) => v.tone({ at: t + at, f: 900 + i * 200, to: 1300 + i * 250, glide: 0.08, dur: 0.12, vol: 0.16 * 1.95 * G * (k || 1), attack: 0.008, vib: [20, 30], lp: 3000 }));
 
   // ---- new instruments ----
@@ -68,7 +68,7 @@
 
   window.SL_WINS.push({
     id: "snowfall-stars", name: "Snowfall Stars", emoji: "❄️",
-    note: "Each star hops with a glassy ding, the cabin window glows warm while snow falls, and Snowball the polar bear pops up to cheer. The new ones are winter all over: sleigh bells, a village bell peal in the snow, and a crackling fireside.",
+    note: "Each star hops with a glassy ding, the cabin window glows warm while snow falls, and Pudding the polar bear pops up to cheer. The new ones are winter all over: sleigh bells, a village bell peal in the snow, and a crackling fireside.",
     candidates: [
       { id: "now", now: true, name: "Today's win", desc: "A rising glassy ding for each star, a warm swell with a sleigh-bell shimmer and a soft music-box run, then two happy squeaks", play: (v) => {
         for (let k = 0; k < 8; k++) hop(v, 0.08 + k * 0.075, k);
@@ -91,7 +91,7 @@
         [N.C7, N.G6, N.E7, N.C7, N.G6].forEach((f, i) => celesta(v, 1.6 + i * 0.11, f, 0.02));
         swell(v, 1.45, [N.C4, N.G4], 0.022, 2.0);
       } },
-      { id: "fireside", name: "Fireside Glow", desc: "The stove crackles, a warm chord swells up, a music box plays a little winter tune, and Snowball cheers", play: (v) => {
+      { id: "fireside", name: "Fireside Glow", desc: "The stove crackles, a warm chord swells up, a music box plays a little winter tune, and Pudding cheers", play: (v) => {
         fire(v, 0, 30, 2.8, 0.03);
         swell(v, 0.1, [N.C4, N.E4, N.G4, N.C5], 0.03, 2.8);
         [[0.4, N.E6], [0.58, N.G6], [0.76, N.E6], [0.94, N.D6], [1.12, N.C6], [1.3, N.D6], [1.48, N.E6], [1.66, N.G6], [1.9, N.C7]].forEach(([at, f]) => mbox(v, at, f, 0.06));

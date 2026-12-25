@@ -521,7 +521,7 @@ window.ARCADE_GAMES = [
       const d = s.json("stuffy-sort-v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
       return { stats: [n && `${n} solved`] };
     } },
-  // Sweet Sleuth (2026-12-23): a chocolate code-breaker at Snowball's shop; progress: boxes guessed, a game in progress
+  // Sweet Sleuth (2026-12-23): a chocolate code-breaker at Pudding's shop; progress: boxes guessed, a game in progress
   { id: "sweet-sleuth", name: "Sweet Sleuth", url: "/sweet-sleuth/", img: "img/sweet-sleuth.jpg", blurb: "Work out which chocolates the customer picked, and in what order, from the stars on each box.", color: "#f7e8d8", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("sweet-sleuth.v1"), n = d && d.wins ? s.vals(d.wins).reduce((a, v) => a + (+v || 0), 0) : 0;

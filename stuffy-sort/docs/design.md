@@ -50,7 +50,7 @@ Every plushie is one friend from the cast, and each friend appears at most once 
 ### The cast (no cats, owls or spiders)
 | Family | Friends |
 |---|---|
-| **Bears** | Baba (bear), Jingles (bear), Snowball (polar bear), Leelee (panda) |
+| **Bears** | Baba (bear), Jingles (bear), Pudding (polar bear), Leelee (panda) |
 | **Rodents** | Capy (capybara), Mabel (mouse), Hazel (squirrel), Cheese (hamster) |
 | **Stripy tails** | Tumble (raccoon), Skunky (skunk), Pepper (red panda) |
 | **No family** | Daisy (bunny), Lion, Pip (seal) |
@@ -184,7 +184,7 @@ Every shelf shows **four ghost seats**, so the screen no longer tells you how ma
 - Lion: yellow bow tie, blue tag, heart.
 - Tumble: red bow tie, blue tag.
 - Leelee: yellow bow tie, red tag, heart.
-- Snowball: green bow tie, green tag.
+- Pudding: green bow tie, green tag.
 - Jingles: yellow bow tie, yellow tag, heart.
 - Daisy: yellow bow tie, green tag.
 - Hazel: red bow tie, yellow tag.
@@ -196,8 +196,8 @@ Every shelf shows **four ghost seats**, so the screen no longer tells you how ma
 
 **Solution path:**
 1. Tumble has a blue tag (not shelf 2) and a red bow tie (not shelf 3), so he goes to **shelf 1**.
-2. Snowball has a green tag and a green bow tie, so he goes to **shelf 1** by the same reason.
-3. *(counting)* Shelf 2 has 2 spots and needs at least 2 bears. Snowball is taken, so Leelee and Jingles go to **shelf 2** (now full).
+2. Pudding has a green tag and a green bow tie, so he goes to **shelf 1** by the same reason.
+3. *(counting)* Shelf 2 has 2 spots and needs at least 2 bears. Pudding is taken, so Leelee and Jingles go to **shelf 2** (now full).
 4. Capy is a rodent, so not shelf 3. Capy goes to **shelf 1**.
 5. Hazel is a rodent too, so she goes to **shelf 1** (now full).
 6. Lion goes to **shelf 3**.
@@ -210,7 +210,7 @@ Every shelf shows **four ghost seats**, so the screen no longer tells you how ma
 - Skunky: yellow bow tie, yellow tag.
 - Pip: blue bow tie, yellow tag, heart.
 - Pepper: blue bow tie, red tag, heart.
-- Snowball: green bow tie, red tag, heart.
+- Pudding: green bow tie, red tag, heart.
 - Daisy: red bow tie, red tag.
 - Hazel: green bow tie, green tag.
 - Lion: blue bow tie, red tag, heart.
@@ -223,7 +223,7 @@ Every shelf shows **four ghost seats**, so the screen no longer tells you how ma
 
 **Solution path:**
 1. Pip has a yellow tag (not shelf 1) and a heart (not shelf 3), so he goes to **shelf 2**.
-2. Snowball has a green bow tie (not shelf 2) and a heart (not shelf 3), so he goes to **shelf 1**.
+2. Pudding has a green bow tie (not shelf 2) and a heart (not shelf 3), so he goes to **shelf 1**.
 3. Hazel has a green bow tie (not shelf 2) and is a rodent (not shelf 3), so she goes to **shelf 1**.
 4. *(shelf fill)* Shelf 3 has 3 spots, and only Skunky, Daisy and Jingles are neither rodents nor wearing a heart. All three go to **shelf 3**.
 5. *(counting)* Shelf 1 has 2 spots left and still needs 2 blue bow ties, so Baba (yellow bow tie) can't go there.

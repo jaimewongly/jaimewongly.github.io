@@ -208,7 +208,7 @@ window.SND = (() => {
     win() { const c = ensure(); if (!c) return; this.hush(); winH = WinSound.play(c, out, WIN_GAIN); },
     // stop a win still sounding (a new window, or sound turned off)
     hush() { if (winH) { winH.stop(); winH = null; } },
-    // the mascot cheers (Snowball; this was Pom's Squeak): two cheerful little squeaks
+    // the mascot cheers (Pudding; this was Pom's Squeak): two cheerful little squeaks
     cheer() { lab(LEVEL.cheer, (v) => [0, 0.16].forEach((at, i) => v.tone({ at, f: 900 + i * 200, to: 1300 + i * 250, glide: 0.08, dur: 0.12, vol: 0.16, attack: 0.008, vib: [20, 30], lp: 3000 }))); },
   };
 })();

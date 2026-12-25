@@ -1,4 +1,4 @@
-// Snowy Ski Lodge (world 14): Snowball's ski lodge, in his own scarf. Nine holes on packed snow: glassy ice patches
+// Snowy Ski Lodge (world 14): Pudding's ski lodge, in his own scarf. Nine holes on packed snow: glassy ice patches
 // where the ball slides far, soft snowbanks that soak up the bounce, a ski lift whose chair carries the ball over
 // the icy stream, wooden sleds sliding to and fro, snowy pines and snowball bumpers (from Snowfall Stars).
 // This world brings its own look (KIT_ART.addWorld), sounds and win, so it lives in this one file.
@@ -148,7 +148,7 @@
   W.ski = {
     id: 'ski', order: 14, name: 'Snowy Ski Lodge', mapName: 'Ski Lodge', tag: 'ice, snow and a ski lift', caddie: 'snowball', sign: 'ski', header: 'img/ski/ski-header.svg',
     wall: { color: '#9cc3de', deep: '#86b0cd', img: 'img/ski/ski-wall.svg' },
-    hello: 'Welcome to the ski lodge! Snowball will hold the flag for you.',
+    hello: 'Welcome to the ski lodge! Pudding will hold the flag for you.',
     ace: 'A hole in one! Snow-tastic!', finish: 'Finish the ski lodge', sinkVoice: 'bell', rail: 'wood',
     cheers: ['Hooray!', 'Snow-tastic!', 'Into the cup!', 'Lovely putt!', 'Cool as ice!'],
     dropLines: ['Splash! It floated back to you.', 'Into the icy stream! Here it is again, no extra stroke.', 'Brr! Wait for the ski lift next time.'],

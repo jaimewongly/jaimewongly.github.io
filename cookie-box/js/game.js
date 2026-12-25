@@ -65,7 +65,7 @@
   // Orders and Daily: every friend places orders too (Jaime). The friends with pictures come first, in their old
   // places (so saves keep their friend), then the rest of the closet's cast once its list is here; those peek over the
   // order card in the closet's own drawing. A saved order remembers its friend by name as well.
-  const cidOf = (F) => String(F.name).toLowerCase();
+  const cidOf = (F) => VISITORS.cidOf(F.name, F.cid);   // the closet id: the name in small letters, but Pudding's is still "snowball"
   let FL = FR.map((F) => Object.assign({}, F, { cid: cidOf(F) })), castIn = false, castAsked = false, waitingFor = null;
   let OL = FL.slice(), ordWait = null;
   const cur = () => (S.mode === "free" ? FL : OL)[friend] || OL[0];

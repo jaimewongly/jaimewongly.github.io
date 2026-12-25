@@ -19,7 +19,8 @@ version = hashlib.sha1((cast + closet + pathlib.Path(__file__).read_text(encodin
 ARCADE = {
     "tumble": "sock-drawer", "capy": "little-lagoons", "baba": "slitherlink", "skunky": "cookie-box", "leelee": "kakuro",
     "jingles": "big-top-meadow", "pip": "big-top-meadow", "daisy": "carrot-patch",
-    "snowball": "snowfall-stars", "hazel": "tile-garden", "lion": "chess-pals", "gator": "chess-pals", "camel": "parcel-post", "pepper": "cozy-kitchen",
+    "snowball": "snowfall-stars",   # the polar bear, shown as Pudding (he was Snowball until 2026-12-24; the id stays snowball so saved outfits and progress are kept)
+    "hazel": "tile-garden", "lion": "chess-pals", "gator": "chess-pals", "camel": "parcel-post", "pepper": "cozy-kitchen",
     "luigi": "yarn-paws", "lenteja": "bonk-a-clown", "cheese": "hamster-tubes", "rosie": "teacup-cryptics",
 }
 arcade_js = "{" + ", ".join(f'"{k}": "{v}"' for k, v in ARCADE.items()) + "}"

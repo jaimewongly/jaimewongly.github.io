@@ -10,7 +10,7 @@
   const FRIENDS = [
     { id: "baba", name: "Baba", animal: "bear", fam: "bear", whisk: false, tail: false, ears: "round" },
     { id: "jingles", name: "Jingles", animal: "bear", fam: "bear", whisk: false, tail: false, ears: "round" },
-    { id: "snowball", name: "Snowball", animal: "polar bear", fam: "bear", whisk: false, tail: false, ears: "round" },
+    { id: "snowball", name: "Pudding", animal: "polar bear", fam: "bear", whisk: false, tail: false, ears: "round" },
     { id: "leelee", name: "Leelee", animal: "panda", fam: "bear", whisk: false, tail: false, ears: "round" },
     { id: "capy", name: "Capy", animal: "capybara", fam: "rodent", whisk: false, tail: false, ears: "round" },
     { id: "mabel", name: "Mabel", animal: "mouse", fam: "rodent", whisk: true, tail: true, ears: "round" },
