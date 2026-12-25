@@ -1,0 +1,252 @@
+// Toot Toot Rally: one treasure per world, in place of the sweets. Flat house style: flat fills, the house brown
+// outline (#7a4e32), no gradients, plump shapes, a twinkle. Gold-forward: the gold ones get a cream twinkle; the
+// non-gold ones (strawberry, pearl, mango) get gold bits (seeds, a gold shell rim, gold freckles) and a gold twinkle,
+// so the set reads as one family. Same job as the sweets: each one nudges your top speed up a little, up to 10 a race.
+//
+//   TREASURES.KINDS                 the list (id, name, one, world, tracks, pitch)
+//   TREASURES.forTrack(trackId)     the kind for a track (falls back to the strawberry for any other track)
+//   TREASURES.draw(g, id, s, o)     draw into a 2d context at size s (o: { shadow, twinkle, lw })
+//   TREASURES.bake(id, px, o)       a canvas px x px (baked at 2x)
+//   TREASURES.road(id)              the road sprite as mips (baked once per kind, then cached): no shadow, the game
+//                                   draws TREASURES.shadow() on the road under the bob
+//   TREASURES.icon(id, px)          a data URL for the HUD counter (thicker outline, no shadow, no twinkle)
+//   TREASURES.hud(kind)             swap the counter's picture and title to this kind
+//   TREASURES.count(n, kind)        "3 gold nuggets", "1 pearl"
+window.TREASURES = (() => {
+  "use strict";
+  const O = "#7a4e32", CREAM = "#fffaf3";
+  const GOLD = "#ffd45e", GOLD_M = "#f6b93f", GOLD_D = "#e39a2e", GOLD_L = "#fff0b8";
+
+  // pitch: the pick-up chime per treasure (1 = the old sweet chime)
+  const KINDS = [
+    { id: "strawberry", name: "Strawberries", one: "strawberry", world: "Windmill Garden", tracks: ["garden"], pitch: 1 },
+    { id: "pearl", name: "Pearls", one: "pearl", world: "Seaside Harbour", tracks: ["harbour"], pitch: 1.12 },
+    { id: "nugget", name: "Gold Nuggets", one: "gold nugget", world: "Tumbleweed Gulch", tracks: ["west"], pitch: 0.89 },
+    { id: "ticket", name: "Golden Tickets", one: "golden ticket", world: "Fairground", tracks: ["fair", "fairground"], pitch: 1.06 },
+    { id: "leaf", name: "Gold Maple Leaves", one: "gold maple leaf", world: "Rocky Mountain Trek", tracks: ["mountain"], pitch: 0.94 },
+    { id: "mango", name: "Mangos", one: "mango", world: "Jungle", tracks: ["jungle"], pitch: 0.84 },
+    { id: "star", name: "Gold Stars", one: "gold star", world: "Cloud Castle", tracks: ["sky", "clouds", "castle"], pitch: 1.19 },
+  ];
+  const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
+
+  // ---------- path helpers ----------
+  function circ(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); }
+  function ell(g, x, y, rx, ry, rot) { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
+  function poly(g, pts) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); }
+  // a polygon with every corner rounded (plump, never spiky)
+  function roundPoly(g, pts, r) {
+    const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    g.beginPath(); const m0 = mid(pts[n - 1], pts[0]); g.moveTo(m0[0], m0[1]);
+    for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], m = mid(p, q); g.arcTo(p[0], p[1], m[0], m[1], Array.isArray(r) ? r[i] : r); }
+    g.closePath();
+  }
+  function starPts(cx, cy, r, ri, n) {
+    const out = []; n = n || 5;
+    for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? ri : r; out.push([cx + q * Math.cos(a), cy + q * Math.sin(a)]); }
+    return out;
+  }
+  // fill a shape, then shade a crescent of it (flat: two flat colours, no gradient)
+  function shadeIn(g, pathFn, col, dx, dy, ox, oy, rx, ry) {
+    g.save(); pathFn(); g.clip();
+    ell(g, ox + dx, oy + dy, rx, ry); g.fillStyle = col; g.fill();
+    g.restore();
+  }
+  function outline(g, lw) { g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
+  // a four-point twinkle
+  function twinkle(g, x, y, r, fill, lw) {
+    const k = r * 0.2; g.beginPath(); g.moveTo(x, y - r);
+    g.quadraticCurveTo(x + k, y - k, x + r, y); g.quadraticCurveTo(x + k, y + k, x, y + r);
+    g.quadraticCurveTo(x - k, y + k, x - r, y); g.quadraticCurveTo(x - k, y - k, x, y - r); g.closePath();
+    g.fillStyle = fill; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  function shine(g, x, y, rx, ry, rot) { ell(g, x, y, rx, ry, rot); g.fillStyle = "rgba(255,255,255,.9)"; g.fill(); }
+
+  // ---------- the seven treasures, each in a 100 x 100 box, standing on y ~ 88 ----------
+  const ART = {
+    strawberry(g, L) {
+      const body = () => { g.beginPath(); g.moveTo(50, 90); g.bezierCurveTo(26, 82, 12, 58, 17, 41); g.bezierCurveTo(21, 27, 37, 24, 50, 29);
+        g.bezierCurveTo(63, 24, 79, 27, 83, 41); g.bezierCurveTo(88, 58, 74, 82, 50, 90); g.closePath(); };
+      body(); g.fillStyle = "#ff5f73"; g.fill();
+      shadeIn(g, body, "#e8465d", 0, 0, 66, 70, 26, 24);
+      shadeIn(g, body, "#ff5f73", 0, 0, 56, 56, 28, 27);
+      body(); outline(g, L);
+      // gold seeds
+      for (const [x, y, a] of [[33, 44, -0.4], [50, 42, 0], [67, 44, 0.4], [27, 58, -0.5], [42, 56, -0.2], [58, 56, 0.2], [73, 58, 0.5], [36, 70, -0.3], [50, 70, 0], [64, 70, 0.3], [50, 82, 0]]) {
+        ell(g, x, y, 2.4, 3.6, a); g.fillStyle = GOLD; g.fill(); g.strokeStyle = "#c9733a"; g.lineWidth = 1.2; g.stroke();
+      }
+      shine(g, 30, 42, 4.5, 8, 0.5);
+      // leafy cap and stem
+      g.fillStyle = "#86d07e";
+      for (const [x, y, rx, ry, a] of [[36, 28, 13, 5.5, -0.35], [64, 28, 13, 5.5, 0.35], [44, 24, 5.5, 10, -0.5], [56, 24, 5.5, 10, 0.5]]) { ell(g, x, y, rx, ry, a); g.fill(); outline(g, L * 0.8); }
+      ell(g, 50, 27, 9, 5); g.fillStyle = "#86d07e"; g.fill();
+      g.beginPath(); g.moveTo(50, 24); g.quadraticCurveTo(50, 14, 55, 9); g.strokeStyle = O; g.lineWidth = L * 1.9; g.stroke(); g.strokeStyle = "#5faa58"; g.lineWidth = L * 0.8; g.stroke();
+    },
+    pearl(g, L) {
+      const lidEdge = (move) => {   // the scalloped top edge of the lid (behind the pearl)
+        const cx = 50, cy = 66, R = 40, n = 6, a0 = Math.PI * 1.1, a1 = Math.PI * 1.9;
+        for (let i = 0; i <= n; i++) {
+          const a = a0 + (a1 - a0) * (i / n), x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+          if (i === 0) { move ? g.moveTo(x, y) : g.lineTo(x, y); continue; }
+          const am = a0 + (a1 - a0) * ((i - 0.5) / n); g.quadraticCurveTo(cx + (R + 7) * Math.cos(am), cy + (R + 7) * Math.sin(am), x, y);
+        }
+      };
+      // the lid
+      const lid = () => { g.beginPath(); g.moveTo(50, 80); g.lineTo(50 + 40 * Math.cos(Math.PI * 1.1), 66 + 40 * Math.sin(Math.PI * 1.1)); lidEdge(false); g.closePath(); };
+      lid(); g.fillStyle = "#ffd3dc"; g.fill(); outline(g, L);
+      g.strokeStyle = "#f2aebd"; g.lineWidth = 2.4;
+      for (let i = 1; i < 6; i++) { const a = Math.PI * 1.1 + Math.PI * 0.8 * (i / 6); g.beginPath(); g.moveTo(50, 74); g.lineTo(50 + 34 * Math.cos(a), 66 + 34 * Math.sin(a)); g.stroke(); }
+      // gold rim on the lid
+      g.beginPath(); lidEdge(true); g.strokeStyle = O; g.lineWidth = L + 4; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 3.6; g.stroke();
+      // the pearl
+      const pearl = () => circ(g, 50, 52, 19);
+      pearl(); g.fillStyle = "#f7f1fb"; g.fill();
+      shadeIn(g, pearl, "#e3d5ef", 0, 0, 58, 60, 18, 18);
+      shadeIn(g, pearl, "#f7f1fb", 0, 0, 52, 54, 19, 18);
+      pearl(); outline(g, L);
+      shine(g, 43, 45, 6, 4, -0.6); circ(g, 56, 60, 1.8); g.fillStyle = "rgba(255,255,255,.9)"; g.fill();
+      // the front of the shell, with a gold rim
+      const front = () => { g.beginPath(); g.moveTo(9, 61); g.bezierCurveTo(30, 73, 70, 73, 91, 61); g.bezierCurveTo(89, 80, 68, 92, 50, 92); g.bezierCurveTo(32, 92, 11, 80, 9, 61); g.closePath(); };
+      front(); g.fillStyle = "#ffc0cd"; g.fill();
+      shadeIn(g, front, "#f5a3b5", 0, 0, 50, 98, 40, 12);
+      g.save(); front(); g.clip(); g.strokeStyle = "#ef9fb1"; g.lineWidth = 2.4;
+      for (let i = -3; i <= 3; i++) { if (!i) continue; g.beginPath(); g.moveTo(50, 92); g.lineTo(50 + i * 13, 66); g.stroke(); }
+      g.beginPath(); g.moveTo(50, 92); g.lineTo(50, 70); g.stroke(); g.restore();
+      front(); outline(g, L);
+      g.beginPath(); g.moveTo(9, 61); g.bezierCurveTo(30, 73, 70, 73, 91, 61); g.strokeStyle = O; g.lineWidth = L + 4; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 3.6; g.stroke();
+      circ(g, 50, 90, 4); g.fillStyle = GOLD; g.fill(); outline(g, L * 0.6);
+    },
+    nugget(g, L) {
+      const P = [[18, 56], [26, 34], [46, 20], [68, 24], [84, 42], [82, 64], [62, 80], [34, 78]];
+      const body = () => roundPoly(g, P, 9);
+      body(); g.fillStyle = GOLD; g.fill();
+      g.save(); body(); g.clip();
+      poly(g, [[52, 50], [90, 38], [90, 90], [30, 90], [38, 70]]); g.fillStyle = GOLD_M; g.fill();
+      poly(g, [[60, 66], [92, 52], [92, 92], [44, 92]]); g.fillStyle = GOLD_D; g.fill();
+      poly(g, [[22, 40], [44, 18], [56, 30], [50, 46], [30, 50]]); g.fillStyle = GOLD_L; g.fill();
+      g.restore();
+      // facet lines
+      g.strokeStyle = "#c9842a"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(30, 50); g.lineTo(50, 46); g.lineTo(52, 50); g.lineTo(60, 66); g.moveTo(52, 50); g.lineTo(80, 40); g.stroke();
+      body(); outline(g, L);
+      // a little nugget buddy
+      const bud = () => roundPoly(g, [[70, 78], [76, 68], [88, 68], [92, 80], [84, 88], [72, 88]], 4);
+      bud(); g.fillStyle = GOLD; g.fill();
+      g.save(); bud(); g.clip(); poly(g, [[82, 76], [96, 72], [96, 94], [72, 94]]); g.fillStyle = GOLD_D; g.fill(); g.restore();
+      bud(); outline(g, L * 0.85);
+      shine(g, 36, 38, 7, 4.2, -0.7); shine(g, 76, 72, 2.5, 1.6, -0.6);
+    },
+    ticket(g, L) {
+      g.save(); g.translate(50, 54); g.rotate(-0.22); g.translate(-50, -54);
+      const x0 = 10, x1 = 90, y0 = 32, y1 = 76, b = 7;
+      const t = () => {
+        g.beginPath(); g.moveTo(x0 + b, y0); g.lineTo(x1 - b, y0); g.arc(x1, y0, b, Math.PI, Math.PI / 2, true);
+        g.lineTo(x1, y1 - b); g.arc(x1, y1, b, Math.PI * 1.5, Math.PI, true);
+        g.lineTo(x0 + b, y1); g.arc(x0, y1, b, 0, Math.PI * 1.5, true);
+        g.lineTo(x0, y0 + b); g.arc(x0, y0, b, Math.PI / 2, 0, true); g.closePath();
+      };
+      t(); g.fillStyle = GOLD; g.fill();
+      g.save(); t(); g.clip(); g.fillStyle = GOLD_M; g.fillRect(0, y1 - 8, 100, 20); g.restore();
+      t(); outline(g, L);
+      // inner border and the tear-off line
+      g.strokeStyle = GOLD_D; g.lineWidth = 2.4; g.setLineDash([]);
+      g.beginPath(); g.roundRect ? g.roundRect(x0 + 8, y0 + 7, 52, y1 - y0 - 14, 4) : g.rect(x0 + 8, y0 + 7, 52, y1 - y0 - 14); g.stroke();
+      g.setLineDash([3.2, 3.6]); g.strokeStyle = O; g.lineWidth = 2.2; g.beginPath(); g.moveTo(68, y0 + 4); g.lineTo(68, y1 - 4); g.stroke(); g.setLineDash([]);
+      // a star in the middle, a dot on the stub
+      roundPoly(g, starPts(36, 54, 13, 6.2), 2); g.fillStyle = CREAM; g.fill(); outline(g, L * 0.7);
+      circ(g, 79, 54, 4.6); g.fillStyle = CREAM; g.fill(); outline(g, L * 0.6);
+      shine(g, 22, 38, 5, 2.4, 0);
+      g.restore();
+    },
+    leaf(g, L) {
+      const R = [[50, 6], [58, 22], [66, 17], [64, 37], [79, 26], [76, 40], [93, 41], [81, 52], [86, 58], [64, 63], [67, 72], [52, 66]];
+      // right side down to the stem, then the left side (mirrored) back up
+      const pts = R.concat([[48, 66]]).concat(R.slice(1, -1).reverse().map(([x, y]) => [100 - x, y]));
+      const body = () => roundPoly(g, pts, 2.6);
+      // stem first (behind)
+      g.beginPath(); g.moveTo(50, 60); g.quadraticCurveTo(51, 78, 56, 90); g.strokeStyle = O; g.lineWidth = L * 2.1; g.stroke(); g.strokeStyle = GOLD_D; g.lineWidth = L * 0.9; g.stroke();
+      body(); g.fillStyle = GOLD; g.fill();
+      g.save(); body(); g.clip(); g.fillStyle = GOLD_M; g.fillRect(50, 0, 60, 100); g.restore();
+      // veins
+      g.strokeStyle = GOLD_D; g.lineWidth = 2.4;
+      for (const [x, y] of [[50, 14], [84, 43], [16, 43], [72, 30], [28, 30]]) { g.beginPath(); g.moveTo(50, 62); g.lineTo(50 + (x - 50) * 0.82, 62 + (y - 62) * 0.82); g.stroke(); }
+      body(); outline(g, L);
+      shine(g, 33, 40, 5, 2.6, -0.6);
+    },
+    mango(g, L) {
+      // a plump kidney bean, lying on a slant: round shoulder up top right, a gentle dip along the bottom left
+      g.save(); g.translate(50, 58); g.rotate(-0.62);
+      const body = () => { g.beginPath(); g.moveTo(-40, 2); g.bezierCurveTo(-42, -24, 2, -34, 30, -22); g.bezierCurveTo(48, -14, 48, 12, 32, 22);
+        g.bezierCurveTo(18, 30, 4, 18, -8, 22); g.bezierCurveTo(-24, 28, -39, 20, -40, 2); g.closePath(); };
+      body(); g.fillStyle = "#ffc23f"; g.fill();
+      shadeIn(g, body, "#ff8c5a", 0, 0, 30, -18, 26, 20);       // a rosy blush on the shoulder
+      shadeIn(g, body, "#ef9e2f", 0, 0, -2, 40, 46, 18);        // a darker underside
+      body(); outline(g, L);
+      for (const [x, y] of [[22, -16], [32, -8], [36, -20], [24, -4]]) { circ(g, x, y, 1.8); g.fillStyle = GOLD_L; g.fill(); }   // gold freckles
+      shine(g, -24, -6, 4.2, 8.5, 1.2);
+      g.restore();
+      // stem and leaf at the shoulder
+      g.beginPath(); g.moveTo(68, 25); g.quadraticCurveTo(69, 17, 75, 12); g.strokeStyle = O; g.lineWidth = L * 1.9; g.stroke(); g.strokeStyle = "#a9713f"; g.lineWidth = L * 0.8; g.stroke();
+      const leaf = () => { g.beginPath(); g.moveTo(72, 15); g.quadraticCurveTo(70, 1, 50, 4); g.quadraticCurveTo(55, 18, 72, 15); g.closePath(); };
+      leaf(); g.fillStyle = "#86d07e"; g.fill(); outline(g, L * 0.8);
+      g.beginPath(); g.moveTo(69, 13); g.quadraticCurveTo(62, 7, 54, 6); g.strokeStyle = "#5faa58"; g.lineWidth = 2; g.stroke();
+      ell(g, 68, 25, 5.5, 3, -0.5); g.fillStyle = GOLD; g.fill(); outline(g, L * 0.6);   // a gold cap where the stem meets the fruit
+    },
+    star(g, L) {
+      const pts = starPts(50, 53, 43, 21);
+      const body = () => roundPoly(g, pts, 6);
+      body(); g.fillStyle = GOLD; g.fill();
+      g.save(); body(); g.clip();
+      for (let i = 0; i < 5; i++) { const tip = pts[i * 2], inner = pts[i * 2 + 1]; poly(g, [[50, 53], tip, inner]); g.fillStyle = GOLD_M; g.fill(); }
+      g.restore();
+      body(); outline(g, L);
+      shine(g, 36, 40, 5, 3, -0.6); circ(g, 50, 21, 2.4); g.fillStyle = "rgba(255,255,255,.9)"; g.fill();
+    },
+  };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1 };
+  // where the twinkle sits, per treasure (kept clear of the outline)
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16] };
+
+  function draw(g, id, s, o) {
+    o = o || {};
+    const L = o.lw || 4.6;
+    g.save(); g.scale(s / 100, s / 100); g.lineJoin = "round"; g.lineCap = "round";
+    if (o.shadow !== false) { ell(g, 50, 94, 30, 4.6); g.fillStyle = "rgba(90,60,40,.16)"; g.fill(); }
+    ART[id](g, L);
+    if (o.twinkle !== false) { const [x, y] = TW[id]; twinkle(g, x, y, 8.5, GOLDEN[id] ? CREAM : GOLD, 2.2); twinkle(g, x - 9, y + 13, 4, GOLDEN[id] ? CREAM : GOLD, 1.6); }
+    g.restore();
+  }
+  const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+  function bake(id, px, o) { const c = mk(px * 2, px * 2), g = c.getContext("2d"); g.scale(2, 2); draw(g, id, px, o); return c; }
+  // the road sprite: just the treasure (its shadow is drawn on the road by the game, so it stays put while it bobs)
+  const ROAD = {};
+  function road(id) {
+    if (!ROAD[id]) {
+      const c = bake(id, 130, { shadow: false });
+      ROAD[id] = window.ART && ART.mips ? ART.mips(c) : [c];
+    }
+    return ROAD[id];
+  }
+  let SHADOW = null;
+  function shadow() {
+    if (!SHADOW) {
+      const c = mk(120, 24), g = c.getContext("2d");
+      ell(g, 60, 12, 58, 10); g.fillStyle = "rgba(90,60,40,.26)"; g.fill();
+      SHADOW = window.ART && ART.mips ? ART.mips(c) : [c];
+    }
+    return SHADOW;
+  }
+  const ICON = {};
+  function icon(id, px) { const k = id + (px || 48); return ICON[k] || (ICON[k] = bake(id, px || 48, { shadow: false, twinkle: false, lw: 6.5 }).toDataURL()); }
+  // the counter pill (top left) shows the world's treasure
+  function hud(kind) {
+    const pill = document.getElementById("jarPill"); if (!pill) return;
+    const old = pill.querySelector("svg"); if (old) old.remove();
+    let img = pill.querySelector("img.treasure");
+    if (!img) { img = document.createElement("img"); img.className = "treasure"; img.alt = ""; img.setAttribute("aria-hidden", "true"); pill.insertBefore(img, pill.firstChild); }
+    img.src = icon(kind.id, 48);
+    pill.title = kind.name + ": each one nudges your top speed up a little";
+  }
+  const count = (n, kind) => n + " " + (n === 1 ? kind.one : kind.name.toLowerCase());
+
+  return { KINDS, forTrack, draw, bake, road, shadow, icon, hud, count };
+})();
