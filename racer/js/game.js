@@ -153,9 +153,10 @@
     setTrack(opts.track);
     const me = FRIENDS.find((f) => f.id === opts.pick) || FRIENDS[0];
     // seven rivals picked from the rest of the cast, different every race
-    const rivals = FRIENDS.filter((f) => f !== me);
+    let rivals = FRIENDS.filter((f) => f !== me);
     for (let i = rivals.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rivals[i], rivals[j]] = [rivals[j], rivals[i]]; }
     rivals.length = 7;
+    rivals = cupRivals(me) || rivals;   // Grand Prix: the same seven friends all cup long (js/cup.js)
     // the player starts sixth: there is work to do, and room to shine
     const order = rivals.slice(0, 5).concat([me], rivals.slice(5));
     karts = order.map((f, i) => newKart(f, i, f === me, f === me ? opts.own : true));
@@ -974,7 +975,7 @@
 
   // ---------- screens ----------
   let paused = false, auto = Q.has("auto") || Q.has("demo");
-  function show(id) { ["menu", "tracks", "pauseCard", "results", "loading"].forEach((s) => { $(s).hidden = s !== id; }); document.body.dataset.screen = id || "race"; }
+  function show(id) { document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.id !== id; }); document.body.dataset.screen = id || "race"; }
   function startRace() {
     SND.unlock();
     if (opts.steer === "tilt") askTilt();
@@ -1001,6 +1002,7 @@
     const est = (k) => k.finished ? k.finishT : raceT + (K.laps * T.LEN - k.d) / Math.max(K.max * 0.8, k.speed);
     const order = karts.slice().sort((a, b) => est(a) - est(b)), me = order.indexOf(player);
     const fmt = fmtTime;
+    if (cupRaceDone(order)) return;   // Grand Prix: the cup's standings card instead (js/cup.js)
     $("resLine").textContent = KIND[me];
     $("podium").innerHTML = [1, 0, 2].map((i) => { const k = order[i]; return `<div class="step s${i + 1}${k.isPlayer ? " me" : ""}"><div class="face">${FACE[k.f.id] || ""}</div><div class="blk">${ORD[i]}</div></div>`; }).join("");
     $("resList").innerHTML = order.map((k, i) => `<li class="${k.isPlayer ? "me" : ""}"><b>${ORD[i]}</b><span class="mini">${FACE[k.f.id] || ""}</span><span class="nm">${k.f.name}${k.isPlayer ? " (you)" : ""}</span><span class="tm">${fmt(est(k))}</span></li>`).join("");
@@ -1020,7 +1022,7 @@
   $("goOn").addEventListener("click", () => pause(false));
   $("straight").addEventListener("click", () => { calibrate(); pause(false); banner("Straightened up!", 1.2); });
   $("again").addEventListener("click", () => startRace());
-  $("toMenu").addEventListener("click", () => { state = "menu"; paused = false; SND.engineOff(); openMenu(); });
+  $("toMenu").addEventListener("click", () => { if (cupOn()) { window.CUP.askQuit("pauseCard"); return; } state = "menu"; paused = false; SND.engineOff(); openMenu(); });
   $("resAgain").addEventListener("click", () => startRace());
   $("resMenu").addEventListener("click", () => { state = "menu"; openMenu(); });
   $("results").addEventListener("click", (e) => { if (e.target === $("results")) { /* tapping outside the card does nothing */ } });
@@ -1045,6 +1047,7 @@
     grid.querySelectorAll(".pal").forEach((b) => b.addEventListener("click", () => { opts.pick = b.dataset.id; save(); grid.querySelectorAll(".pal").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); preview(); }));
     const on = grid.querySelector('[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest" });
     syncSteerUI(); preview();
+    if (window.CUP) CUP.menu();   // the Grand Prix trophies on the racers (js/cup.js)
   }
   function preview() {
     const f = FRIENDS.find((x) => x.id === opts.pick) || FRIENDS[0], c = $("preview"), pg = c.getContext("2d");
@@ -1055,7 +1058,7 @@
   document.querySelectorAll("#menu [data-own]").forEach((b) => b.addEventListener("click", () => { opts.own = b.dataset.own === "1"; save(); syncSteerUI(); preview(); }));
   document.querySelectorAll("#menu [data-steer]").forEach((b) => b.addEventListener("click", () => { opts.steer = b.dataset.steer; save(); syncSteerUI(); }));
   document.querySelectorAll("[data-sens]").forEach((b) => b.addEventListener("click", () => { opts.sens = b.dataset.sens; save(); syncSteerUI(); }));
-  $("goBtn").addEventListener("click", openTracks);
+  $("goBtn").addEventListener("click", () => (window.CUP ? CUP.modes() : openTracks()));   // Grand Prix or Single Race (js/cup.js)
   // the track picker (Single Race): a card for each track with its little picture, its name and your best time
   function openTracks() {
     show("tracks");
@@ -1065,7 +1068,24 @@
     $("trackList").querySelectorAll(".trk").forEach((b) => b.addEventListener("click", () => { opts.track = b.dataset.id; save(); startRace(); }));
     const cur = $("trackList").querySelector('[aria-pressed="true"]'); if (cur && !coarse) cur.focus();
   }
-  $("trBack").addEventListener("click", () => openMenu());
+  $("trBack").addEventListener("click", () => (window.CUP ? CUP.modes() : openMenu()));
+
+  // ---------- Grand Prix hooks: js/cup.js runs the cup (menu, standings, podium); these are all it needs from here ----------
+  const cupOn = () => !!(window.CUP && CUP.active());
+  const cupRivals = (me) => (cupOn() ? CUP.rivals(me, FRIENDS) : null);
+  const cupRaceDone = (order) => {
+    if (!cupOn()) return false;
+    SND.engineOff(); SND.driftOff();
+    CUP.raceDone(order.map((k) => ({ id: k.f.id, name: k.f.name, me: k.isPlayer })), T);
+    return true;
+  };
+  const cupApi = {
+    face: (id) => FACE[id] || "", friends: () => FRIENDS, pick: () => opts.pick, tracks: () => TRACKS, ORD,
+    card: (id) => CARD[id] || "", show, openMenu, openTracks,
+    race(id) { opts.track = id; startRace(); },   // a cup race: the track is the cup's, not saved as your Single Race pick
+    toMenu() { state = "menu"; paused = false; SND.engineOff(); SND.driftOff(); openMenu(); },
+    idle() { state = "menu"; },   // the podium covers the whole screen: no need to keep drawing the road under it
+  };
 
   // ---------- the loop: fixed 1/60 s steps, drawn every frame ----------
   let last = 0, acc = 0, perfN = 0, perfSum = 0;
@@ -1105,6 +1125,7 @@
     use() { if (player) useItem(player); },
     K, karts: () => karts, player: () => player, parcels: () => T.parcels, SEG, TRACKS, best: () => best,
     track(id) { opts.track = id; setTrack(id); },
+    cup: cupApi,
   });
   Object.defineProperty(api, "T", { get: () => T });
   window.__racer = api;
