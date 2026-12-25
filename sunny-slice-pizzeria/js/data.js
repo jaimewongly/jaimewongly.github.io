@@ -65,7 +65,7 @@ function dayPlan(level, n) {
 // tab: 'kitchen' (equipment), 'decor' (cozy things for customers) or 'menu' (toppings).
 const UPGRADES = [
   { id: 'oven', tab: 'kitchen', name: 'More Ovens', icon: 'ovenplus', prices: [150, 400], desc: ['A second oven: bake more at once.', 'A third oven!'] },
-  { id: 'ovenSpeed', tab: 'kitchen', name: 'Hotter Ovens', icon: 'ovenspeed', prices: [120, 300], desc: ['Quick ovens: bake in 5.5 seconds.', 'Super ovens: bake in 4 seconds.'] },
+  { id: 'ovenSpeed', tab: 'kitchen', name: 'Hotter Ovens', icon: 'ovenspeed', prices: [120, 300], desc: ['Quick ovens: bake in 4.5 seconds.', 'Super ovens: bake in 2.5 seconds.'] },
   { id: 'dough', tab: 'kitchen', name: 'More Dough Makers', icon: 'doughplus', prices: [120, 300], desc: ['A second dough maker.', 'A third dough maker!'] },
   { id: 'doughSpeed', tab: 'kitchen', name: 'Speedy Dough', icon: 'doughspeed', prices: [100, 250], desc: ['Dough comes out 30% faster.', 'Dough comes out twice as fast.'] },
   { id: 'table', tab: 'kitchen', name: 'More Tables', icon: 'table', prices: [100, 250], desc: ['A second topping table.', 'A third topping table!'] },

@@ -36,7 +36,7 @@ const TRASH = { x: 1082, y: 330, w: 64, h: 92 };
 // Nothing changes on the rack: dough stays dough, and a baked pizza is out of the oven, so it never burns.
 const PASS = { x: 1268, y: 235, w: 256, h: 96, slots: [1210, 1326], foot: 289 };
 
-const BAKE_TIMES = [7, 5.5, 4];        // by Hotter Ovens level
+const BAKE_TIMES = [7, 4.5, 2.5];      // by Hotter Ovens level
 const SMOKE_AFTER = 5;               // seconds after done: starts smoking
 const BURN_AFTER = 9;                // seconds after done: burnt
 const DOUGH_SPEED = [1, 0.7, 0.5];   // by Speedy Dough level
