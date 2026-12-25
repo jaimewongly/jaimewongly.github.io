@@ -537,7 +537,10 @@
     for (const t of state.tiles) t.anim = "new";
     sync();
     setScore();
-    if (!canMove(state.tiles)) showLose();
+    // won, but the page was left before Keep going or New game was picked (often mid-show): the win comes again
+    const top = state.tiles.reduce((a, t) => Math.max(a, t.level), 0);
+    if (state.won && !state.keepGoing && top >= WIN_LEVEL) setTimeout(() => showWin(top), 400);
+    else if (!canMove(state.tiles)) showLose();
   } else newGame(true);
 
   // tiny hook for testing in the console
