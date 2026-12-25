@@ -1,8 +1,8 @@
 // Spot of Tea: the win show. About ten seconds, the same length at every size, and a tap skips it after 1.2 s.
 //   1 the two pictures merge into one tidy shop        2 a sparkle sweep: every item hops, the hanging cups swing
-//   3 Rosie's ta-da with steam hearts                  4 tea for the friend: a long arc from her spout into their cup, and a sip
-//   5 a parade of twelve cups, the whole way along the counter (the same at every size)
-//   6 the kettle whistles three notes, the cake dome lifts, sugar cubes and tea leaves fall
+//   3 Rosie's ta-da with steam hearts                  4 a cup for you: a long arc from her spout into a cup on the little table
+//   5 the grandfather clock chimes                     6 a parade of twelve cups along the counter (the same at every size)
+//   7 the kettle whistles three notes, the truffles hop, the dragon kettle puffs, sugar cubes and tea leaves fall
 // Everything the show leaves behind is put in place by final(), so a skip, reduced motion and "Admire it" all end the same.
 //   TEA_WIN.play({ pics, wrapA, wrapB, pic, n, side, host, chip, done })   TEA_WIN.reset()   TEA_WIN.skip()
 (function () {
@@ -17,12 +17,14 @@
   const at = (ms, fn) => timers.push(setTimeout(() => { try { fn(); } catch (e) { console.warn("win show", e); } }, ms));
   const box = (n) => { n.style.transformBox = "fill-box"; return n; };
 
-  const CUPS = 12, CUPS_Y = 148, cupX = (i) => 16 + (i * 334) / (CUPS - 1);   // from one end of the counter to the other
-  // the parade stands on the counter, behind the friend at the table
-  const paradeHost = (svg) => { let p = svg.querySelector(".parade"); if (!p) { p = document.createElementNS(NS, "g"); p.setAttribute("class", "parade"); const f = svg.querySelector(".friend"); f.parentNode.insertBefore(p, f); } return p; };
+  const CUPS = 12, CUPS_Y = 148, cupX = (i) => 50 + (i * 302) / (CUPS - 1);   // along the whole counter, from beside the clock to the far end
+  // the parade stands on the counter, behind everything on the floor (so the grandfather clock stays in front)
+  const paradeHost = (svg) => { let p = svg.querySelector(".parade"); if (!p) { p = document.createElementNS(NS, "g"); p.setAttribute("class", "parade"); const f = svg.querySelector(".mark-floor"); f.parentNode.insertBefore(p, f); } return p; };
+  // the cup Rosie pours for you, on the little table
+  const yourCup = (svg) => { let c = svg.querySelector(".your-cup"); if (!c) { c = document.createElementNS(NS, "g"); c.setAttribute("class", "your-cup"); const f = svg.querySelector(".fx"); f.parentNode.insertBefore(c, f); } return c; };
   const paradeCup = (x, full) => `<g transform="translate(${x.toFixed(1)} ${CUPS_Y}) scale(.4)">${R.cupInner({ steam: full, tea: full })}</g>`;
   const rosieSvg = (pose) => R.pot(pose).replace("<svg ", `<svg x="${T.ROSIE.x}" y="${T.ROSIE.y}" width="${T.ROSIE.w}" height="${T.ROSIE.h}" overflow="visible" `);
-  const fullCup = () => `<g transform="translate(220 213)"><g transform="scale(.7)">${R.cupInner({ steam: true, tea: true })}</g></g>`;
+  const fullCup = () => `<g transform="translate(${T.YOUR_CUP.x} ${T.YOUR_CUP.y}) scale(.7)">${R.cupInner({ steam: true, tea: true })}</g>`;
 
   // how far the top (or left) picture travels to land on the other one
   function shift(o) {
@@ -41,7 +43,7 @@
     const svg = o.pic.querySelector("svg.scene"), fx = svg.querySelector(".fx");
     svg.querySelectorAll(".ring").forEach((n) => n.remove());   // the tidy shop is shown clean
     svg.querySelector(".rosie").innerHTML = rosieSvg("tada");
-    const cup = svg.querySelector('.it[data-id="teacup"]'); if (cup) cup.innerHTML = fullCup();
+    yourCup(svg).innerHTML = fullCup();
     paradeHost(svg).innerHTML = Array.from({ length: CUPS }, (_, i) => paradeCup(cupX(i), true)).join("");
   }
   function finish(skipped) {
@@ -64,7 +66,7 @@
     const lf = (c) => `<svg viewBox="-9 -9 18 18">${leaf(0, 0, 1.15, 0, c)}</svg>`;
     for (let i = 0; i < 30; i++) {
       const b = document.createElement("div"); b.className = "bit";
-      b.innerHTML = i % 3 === 0 ? cube : lf(i % 3 === 1 ? "#a9d18c" : "#7cc46a");
+      b.innerHTML = i % 3 === 0 ? cube : lf(i % 3 === 1 ? "#8db47a" : "#5f9a58");
       const x = ((i * 37 + 11) % 100) / 100 * (w - 20) + 2, drift = ((i * 53) % 60) - 30, dur = 1500 + ((i * 71) % 700), delay = t0 + ((i * 97) % 700);
       b.style.left = x + "px"; host.appendChild(b);
       A(b, [{ transform: "translate(0,0) rotate(0deg)" }, { transform: `translate(${drift}px, ${h + 60}px) rotate(${(i % 2 ? 1 : -1) * (200 + (i * 31) % 240)}deg)` }], { duration: dur, delay, easing: "ease-in" });
@@ -98,7 +100,7 @@
     const SW0 = 1750, SWD = 1250;
     at(SW0, () => {
       S.sweep(0, SWD / 1000);
-      const sw = tmp(fx, sparkle(0, 44, 9) + sparkle(-10, 110, 7, "#fff0b8") + sparkle(4, 172, 10) + sparkle(-8, 232, 7, "#ffb0c0"));
+      const sw = tmp(fx, sparkle(0, 44, 9) + sparkle(-10, 110, 7, "#fff0b8") + sparkle(4, 172, 10) + sparkle(-8, 232, 7, "#fff0b8"));
       A(sw, [{ transform: "translateX(-20px)" }, { transform: `translateX(${T.W + 24}px)` }], { duration: SWD, easing: "linear" });
     });
     svg.querySelectorAll(".it").forEach((g) => {
@@ -110,38 +112,50 @@
     });
 
     // 3. Rosie's ta-da, with steam hearts
-    const rosie = svg.querySelector(".rosie"), friend = svg.querySelector(".friend");
-    box(rosie).style.transformOrigin = "50% 100%"; box(friend).style.transformOrigin = "50% 100%";
+    const rosie = svg.querySelector(".rosie");
+    box(rosie).style.transformOrigin = "50% 100%";
     at(3150, () => {
       S.tada(0); rosie.innerHTML = rosieSvg("tada");
       A(rosie, [{ transform: "translateY(0)" }, { transform: "translateY(-9px)" }, { transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 800 });
-      [[150, 84, 0], [190, 44, 160], [232, 80, 320]].forEach(([x, y, dl]) => {
+      [[172, 86, 0], [209, 46, 160], [246, 84, 320]].forEach(([x, y, dl]) => {
         const h = tmp(fx, icon("heart", x, y, 15));
         A(h, [{ transform: "translateY(6px) scale(.5)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "translateY(-28px) scale(1)", opacity: 0 }], { duration: 1000, delay: dl, easing: "ease-out" });
         box(h).style.transformOrigin = "50% 50%";
       });
     });
 
-    // 4. tea for the friend: Rosie tips, a long arc of tea lands in their cup, they wiggle and take a sip
+    // 4. a cup for you: Rosie tips, a long arc of tea sails over the shop and a full cup pops up on the little table
     at(4300, () => {
       rosie.innerHTML = rosieSvg("idle");
       A(rosie, [{ transform: "rotate(0deg)" }, { transform: "rotate(-17deg)", offset: 0.16 }, { transform: "rotate(-17deg)", offset: 0.8 }, { transform: "rotate(0deg)" }], { duration: 1900 });
     });
     at(4600, () => {
       S.pour(0, 1.25);
-      const dpath = "M122,104 C96,-20 228,-6 220,202", L = 420;
+      const dpath = `M151,107 C128,-34 ${T.YOUR_CUP.x + 8},-22 ${T.YOUR_CUP.x},${T.YOUR_CUP.y - 12}`, L = 520;
       const arc = tmp(fx, `<path d="${dpath}" fill="none" stroke="#7a4e32" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${L} ${L}"/><path d="${dpath}" fill="none" stroke="#c98a4b" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${L} ${L}"/>`);
       arc.querySelectorAll("path").forEach((p) => A(p, [{ strokeDashoffset: L }, { strokeDashoffset: 0, offset: 0.36 }, { strokeDashoffset: 0, offset: 0.68 }, { strokeDashoffset: -L }], { duration: 1500, easing: "linear" }));
     });
-    const cup = svg.querySelector('.it[data-id="teacup"]');
-    at(5250, () => { if (cup) cup.innerHTML = fullCup(); });
-    at(6250, () => {
-      S.sip(0.25);
-      A(friend, [{ transform: "rotate(0deg)" }, { transform: "rotate(-5deg)" }, { transform: "rotate(5deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(0deg)" }], { duration: 850 });
-      A(cup, [{ transform: "translate(0,0) rotate(0deg)" }, { transform: "translate(52px,-20px) rotate(24deg)", offset: 0.45 }, { transform: "translate(52px,-20px) rotate(24deg)", offset: 0.62 }, { transform: "translate(0,0) rotate(0deg)" }], { duration: 950 });
+    at(5250, () => {
+      const cup = yourCup(svg); cup.innerHTML = fullCup(); box(cup).style.transformOrigin = "50% 100%";
+      A(cup, [{ transform: "scale(.3)" }, { transform: "scale(1.2)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" });
+      [[-15, -26], [15, -30]].forEach(([dx, dy], i) => { const sp = tmp(fx, sparkle(T.YOUR_CUP.x + dx, T.YOUR_CUP.y + dy, 5)); box(sp).style.transformOrigin = "50% 50%"; A(sp, [{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: 0.4 }, { transform: "scale(.6)", opacity: 0 }], { duration: 620, delay: 120 + i * 140 }); });
     });
 
-    // 5. the parade: twelve cups slide in along the whole counter and fill, always in the same 1.7 s
+    // 5. the grandfather clock chimes: it gives a little shake and the pendulum swings wide
+    const clock = svg.querySelector('.it[data-id="clock"]');
+    at(6250, () => {
+      S.clock(0); S.sip(0.5);
+      if (clock) {
+        box(clock).style.transformOrigin = "50% 100%";
+        A(clock, [{ transform: "rotate(0deg)" }, { transform: "rotate(-2.2deg)" }, { transform: "rotate(2.2deg)" }, { transform: "rotate(-1.4deg)" }, { transform: "rotate(1.4deg)" }, { transform: "rotate(0deg)" }], { duration: 800 });
+        const b = clock.getBBox(), cx = b.x + b.width / 2;
+        [[-1, 0], [1, 380]].forEach(([sd, dl]) => { const n = tmp(fx, `<path d="M${cx + sd * 24},${b.y + 30} q${sd * 6},7 0,14 M${cx + sd * 31},${b.y + 26} q${sd * 9},11 0,22" fill="none" stroke="#7a4e32" stroke-width="2" stroke-linecap="round"/>`); A(n, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: 460, delay: dl }); });
+      }
+      const cup = svg.querySelector(".your-cup");
+      if (cup) A(cup, [{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 300, delay: 500 });
+    });
+
+    // 6. the parade: twelve cups slide in along the counter and fill, always in the same 1.7 s
     at(7150, () => {
       const par = paradeHost(svg); par.innerHTML = ""; temps.push(par);
       for (let i = 0; i < CUPS; i++) {
@@ -152,8 +166,8 @@
       }
     });
 
-    // 6. the finale: the kettle whistles three notes, the cake dome lifts, sugar cubes and tea leaves fall
-    const kettle = svg.querySelector('.it[data-id="kettle"]'), glass = svg.querySelector('.it[data-id="dome"] .glass'), cake = svg.querySelector('.it[data-id="dome"] .cake');
+    // 7. the finale: the kettle whistles three notes, the truffles hop, the dragon kettle puffs, sugar cubes and tea leaves fall
+    const kettle = svg.querySelector('.it[data-id="kettle"]'), trufs = svg.querySelectorAll('.it[data-id="stand"] .tr'), dragon = svg.querySelector(".dragon");
     at(8750, () => {
       S.whistle(0);
       if (kettle) {
@@ -161,8 +175,11 @@
         A(kettle, [{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }, { transform: "translateY(-8px)" }, { transform: "translateY(0)" }], { duration: 1000 });
         [0, 280, 560].forEach((dl, i) => { const p = tmp(fx, cloud(kx, b.y - 4, 0.42 + i * 0.1, 1.5)); box(p).style.transformOrigin = "50% 50%"; A(p, [{ transform: "translateY(4px) scale(.4)", opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: "translateY(-22px) scale(1)", opacity: 0 }], { duration: 620, delay: dl, easing: "ease-out" }); });
       }
-      if (glass) A(glass, [{ transform: "translateY(0)" }, { transform: "translateY(-17px)", offset: 0.3 }, { transform: "translateY(-17px)", offset: 0.75 }, { transform: "translateY(0)" }], { duration: 1150 });
-      if (cake) A(cake, [{ transform: "translateY(0)" }, { transform: "translateY(-6px)", offset: 0.35 }, { transform: "translateY(0)", offset: 0.5 }, { transform: "translateY(-6px)", offset: 0.65 }, { transform: "translateY(0)", offset: 0.8 }, { transform: "translateY(0)" }], { duration: 1150 });
+      trufs.forEach((t, i) => A(t, [{ transform: "translateY(0)" }, { transform: "translateY(-7px)" }, { transform: "translateY(0)" }, { transform: "translateY(-4px)" }, { transform: "translateY(0)" }], { duration: 520, delay: i * 280 }));
+      if (dragon) {   // the brass dragon joins in on the last note with one small puff
+        const p = tmp(fx, cloud(266, 80, 0.4, 1.5)); box(p).style.transformOrigin = "100% 50%";
+        A(p, [{ transform: "translateX(6px) scale(.3)", opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: "translateX(-14px) scale(1)", opacity: 0 }], { duration: 640, delay: 560, easing: "ease-out" });
+      }
       svg.querySelectorAll('.it[data-id^="rail"], .it[data-id^="bloom"]').forEach((g, i) => { box(g).style.transformOrigin = "50% 0%"; A(g, [{ transform: "rotate(0deg)" }, { transform: "rotate(-11deg)" }, { transform: "rotate(9deg)" }, { transform: "rotate(0deg)" }], { duration: 900, delay: i * 70 }); });
     });
     confetti(o.host, 8300);

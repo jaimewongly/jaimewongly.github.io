@@ -223,6 +223,11 @@ window.SND = (() => {
     cup(i = 0, at = 0) {
       lab(LAB_LEVEL.plink * 0.8, (v) => v.bell({ f: STEPS[i % STEPS.length] / 2, vol: 0.09, parts: LINST.glock, len: 0.4, wet: 0.25 }), at);
     },
+    // the grandfather clock: two soft, low, slow bells (ding, dong)
+    clock(at = 0) {
+      buzz("light", at);
+      lab(LAB_LEVEL.chime, (v) => [[LN.E4, 0], [LN.C4, 0.42]].forEach(([f, t]) => v.bell({ at: t, f, vol: 0.085, parts: LINST.chime, len: 1.8, wet: 0.45 })), at);
+    },
     // a happy sip
     sip(at = 0) { lab(LAB_LEVEL.squeak, (v) => v.tone({ f: 700, to: 1050, glide: 0.09, dur: 0.14, vol: 0.05, type: "triangle", lp: 2600 }), at); },
     // the kettle whistles a three-note tune

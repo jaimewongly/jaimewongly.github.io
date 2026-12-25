@@ -36,9 +36,9 @@
       `<path d="M${100 - dx - 7},${y - 1} L${100 - dx - 12},${y - 4} M${100 + dx + 7},${y - 1} L${100 + dx + 12},${y - 4}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`;
     else {
       const cy = y - 1, l = 100 - dx, r = 100 + dx;
-      s = `<ellipse cx="${l}" cy="${cy}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${l}" cy="${cy}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${r}" cy="${cy}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${r}" cy="${cy}" rx="5.33" ry="10.4" fill="${O}"/>` +
+      s = `<g class="r-eyes"><ellipse cx="${l}" cy="${cy}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${l}" cy="${cy}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${r}" cy="${cy}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${r}" cy="${cy}" rx="5.33" ry="10.4" fill="${O}"/>` +
         `<circle cx="${l + 1.82}" cy="${cy - 4.68}" r="1.71" fill="#fff"/><circle cx="${r + 1.82}" cy="${cy - 4.68}" r="1.71" fill="#fff"/>` +
-        `<path d="M${l - 4.52},${cy - 5.51} L${l - 9.28},${cy - 7.04} M${r + 4.52},${cy - 5.51} L${r + 9.28},${cy - 7.04}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`;
+        `<path d="M${l - 4.52},${cy - 5.51} L${l - 9.28},${cy - 7.04} M${r + 4.52},${cy - 5.51} L${r + 9.28},${cy - 7.04}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/></g>`;
     }
     s += `<ellipse cx="58" cy="${y + 16}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="142" cy="${y + 16}" rx="11" ry="6.5" fill="${CH}"/>`;
     const my = y + 16;
@@ -80,7 +80,7 @@
       `<path d="${HAND}" fill="none" stroke="${O}" stroke-width="7.6" stroke-linecap="round"/><path d="${HAND}" fill="none" stroke="${C.pot}" stroke-width="2.6" stroke-linecap="round"/>` +
       `<defs><clipPath id="${c}"><path d="${CUP}"/></clipPath></defs><path d="${CUP}" fill="${C.pot}"/>` +
       `<g clip-path="url(#${c})"><path d="M-17,3 Q-12.75,-1 -8.5,3 Q-4.25,-1 0,3 Q4.25,-1 8.5,3 Q12.75,-1 17,3 V12 H-17 Z" fill="${C.band}"/>${berry(0, -7, 0.52)}</g>` +
-      `<path d="M-17,-14 L17,-14" stroke="${rim}" stroke-width="5"/>` +
+      `<path d="M-17,-11.4 L17,-11.4" stroke="${rim}" stroke-width="3.6" clip-path="url(#${c})"/>` +
       (o.tea ? `<path d="M-15,-14 L15,-14" stroke="#c98a4b" stroke-width="2.4" stroke-linecap="round"/>` : "") +
       `<path d="${CUP}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
       `<path d="M-23,10 C-12,16 12,16 23,10 C19,6 -19,6 -23,10 Z" fill="${rim}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;

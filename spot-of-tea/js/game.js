@@ -1,8 +1,7 @@
-/* Spot of Tea: a cozy spot-the-difference in Rosie's tea shop. No timer to beat, no lives, no hint counts.
+/* Spot of Tea: a cozy spot-the-difference in Rosie's tea shop, after closing time. No timer to beat, no lives, no hint counts.
    The shop and the puzzles are made in scene.js, Rosie in rosie.js, the win show in win.js, sounds in sound.js.
-   The visiting friend comes from the Dress-Up Closet (../dress-up/js/visit.js) in their saved outfit; friends.js holds
-   baked stand-ins for a first visit with no internet. Lenteja is the game's home friend: she visits the very first
-   shop and every Daily in her tea-shop best (a strawberry hat and a flower neckerchief), and like anyone else after that. */
+   The truffles are Sweet Sleuth's (truffles.js, a copy); the friends in the photo frame and Lenteja on the menu are baked
+   from the Dress-Up Closet (friends.js), so the game loads nothing from another game. */
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -25,8 +24,7 @@
     if (typeof s.last === "string" && ID.test(s.last)) out.last = s.last;
     const c = s.cur;
     if (isObj(c) && (c.mode === "daily" || c.mode === "endless") && DIFFS.includes(c.diff) && typeof c.seed === "string" && c.seed.length < 60 && Array.isArray(c.found))
-      out.cur = { mode: c.mode, diff: c.diff, seed: c.seed, found: c.found.filter((x) => typeof x === "string" && ID.test(x)).slice(0, 12), ms: num(c.ms),
-        friend: typeof c.friend === "string" && ID.test(c.friend) ? c.friend : "lenteja", home: !!c.home };
+      out.cur = { mode: c.mode, diff: c.diff, seed: c.seed, found: c.found.filter((x) => typeof x === "string" && ID.test(x)).slice(0, 12), ms: num(c.ms) };
     return out;
   }
   const S = load();
@@ -37,43 +35,9 @@
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const fmt = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
-  // ---------- friends from the closet ----------
-  const HOME = { id: "lenteja", wear: { head: "strawberry", neck: "flower-red", hand: "none" } };
-  const NAMES = { lenteja: "Lenteja", capy: "Capy", hazel: "Hazel", leelee: "Leelee" };
-  let V = null, cast = Object.keys(NAMES);
-  // the closet always draws the saved outfit, so draw with ours swapped in for a moment, then put the save back as it was
-  function drawWith(id, entry) {
-    let raw = null;
-    try {
-      raw = localStorage.getItem("cozy.wardrobe"); let w = null; try { w = JSON.parse(raw); } catch (e) { w = null; }
-      if (!isObj(w)) w = { v: 2 };
-      w[id] = entry(isObj(w[id]) ? w[id] : {}); localStorage.setItem("cozy.wardrobe", JSON.stringify(w));
-      return V.drawFriend(id);
-    } catch (e) { return null; }
-    finally { try { if (raw !== null) localStorage.setItem("cozy.wardrobe", raw); else localStorage.removeItem("cozy.wardrobe"); } catch (e) { /* private mode */ } }
-  }
-  // a visitor keeps their closet outfit but comes with empty paws, so nothing they carry can hide part of the shop
-  function friendSvg(id, home) {
-    const baked = window.FRIEND_ART || {};
-    if (V) { const s = home ? drawWith(HOME.id, () => HOME.wear) : drawWith(id, (mine) => Object.assign({}, mine, { hand: "none" })); if (s) return s; }
-    return baked[home ? "home" : id] || baked.home || "";
-  }
-  const nameOf = (id) => NAMES[id] || "A friend";
-  const closet = new Promise((res) => {
-    const s = document.createElement("script"); s.async = true; s.src = "../dress-up/js/visit.js";
-    s.onload = () => {
-      const v = window.COZY_VISIT; if (!v || !v.ready) return res(false);
-      v.ready.then(() => {
-        const list = (v.friends() || []).filter((f) => f && ID.test(f.id) && f.name && f.id !== "rosie");
-        if (!list.length) return res(false);
-        V = v; cast = list.map((f) => f.id); for (const f of list) NAMES[f.id] = f.name;
-        res(true);
-      }, () => res(false));
-    };
-    s.onerror = () => res(false);
-    document.head.appendChild(s);
-  });
-  const closetSoon = () => Promise.race([closet, new Promise((r) => setTimeout(() => r(false), 2500))]);
+  // Nobody visits after hours, so the shop pictures have no friend in them. Lenteja, the game's home friend, sits at
+  // the table in the menu's picture only, in her tea-shop best (baked in js/friends.js, like the photo-frame portraits).
+  const HOME_ART = (window.TEA_FRIENDS || {}).home || "";
 
   // ---------- small drawings ----------
   const cupSvg = (o) => `<svg viewBox="-30 -36 60 60" aria-hidden="true">${R.cupInner(o)}</svg>`;
@@ -82,21 +46,19 @@
   $("face").innerHTML = R.face(); $("helloFace").innerHTML = R.face();
   // the wallpaper: calm matcha with sparse tea-leaf sprigs (a flat pattern, drawn once)
   (function wall() {
-    let w = `<svg xmlns="http://www.w3.org/2000/svg" width="336" height="232" viewBox="0 0 336 232"><rect width="336" height="232" fill="#dcebc6"/>`;
+    let w = `<svg xmlns="http://www.w3.org/2000/svg" width="336" height="232" viewBox="0 0 336 232"><rect width="336" height="232" fill="#cdd7b1"/>`;
     for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) {
       const x = 28 + k * 84 + (r % 2 ? 42 : 0), y = 20 + r * 58, a = ((r * 37 + k * 53) % 40) - 20;
-      w += `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0,0 C-9,-3 -13,-11 -11,-17 C-4,-15 0,-8 0,0 Z M0,0 C9,-3 13,-11 11,-17 C4,-15 0,-8 0,0 Z" fill="#cfe2b5"/></g>`;
+      w += `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0,0 C-9,-3 -13,-11 -11,-17 C-4,-15 0,-8 0,0 Z M0,0 C9,-3 13,-11 11,-17 C4,-15 0,-8 0,0 Z" fill="#bfcb9f"/></g>`;
     }
     document.body.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(w + "</svg>")}")`;
   })();
 
   // ---------- the menu ----------
-  let G = null;   // the puzzle on screen: { puz, mode, diff, seed, friend, home, found:Set, hits, ms, t0, won }
+  let G = null;   // the puzzle on screen: { puz, mode, diff, seed, found:Set, hits, ms, t0, won }
   function drawHero() {
     const p = T.make("welcome-in", "easy");
-    $("heroPic").innerHTML = T.svg(p, "was", { friend: friendSvg(HOME.id, true) });
-    const cup = $("heroPic").querySelector('.it[data-id="teacup"]');
-    if (cup) cup.innerHTML = `<g transform="translate(220 213)"><g transform="scale(.7)">${R.cupInner({ steam: true, tea: true })}</g></g>`;
+    $("heroPic").innerHTML = T.svg(p, "was", { friend: HOME_ART });
   }
   function drawMenu() {
     const t = today(), d = new Date();
@@ -106,11 +68,11 @@
     $("dailyDone").hidden = !doneToday;
     if (doneToday) $("dailyDone").textContent = "Tidied in " + fmt(S.daily.ms);
     $("sizes").innerHTML = DIFFS.map((k) => `<button class="size" data-diff="${k}"><b>${LABEL[k]}</b><small>${T.SIZES[k]} things</small><span class="best">${S.best[k] ? "Best " + fmt(S.best[k]) : ""}</span></button>`).join("");
-    $("helloSay").textContent = S.cur ? "Welcome back! The shop's still in a bit of a muddle." : S.count ? "Hello again! Lenteja's having a cup. Fancy tidying a shop?" : "Welcome in! Somebody's muddled my tea shop. Will you help me tidy up?";
+    $("helloSay").textContent = S.cur ? "Welcome back! The shop's still in a bit of a muddle." : S.count ? "Hello again! Lenteja stayed for a cup. Fancy tidying a shop?" : "Welcome in! Somebody's muddled my tea shop. Will you help me tidy up?";
   }
   function showMenu() {
     pause(); TEA_WIN.reset(); hideCard();
-    document.body.classList.remove("playing");
+    document.body.classList.remove("playing", "rowhead");
     $("game").hidden = true; $("menu").hidden = false; G = null;
     drawMenu(); window.scrollTo(0, 0);
   }
@@ -118,43 +80,34 @@
   // ---------- a puzzle ----------
   // Rosie's line. A short phone has room for two short rows, so every line has a short form too
   const say = (t, short) => { $("say").textContent = short && window.innerHeight < 700 ? short : t; };
-  function pickFriend(puz, mode) {
-    if (mode === "daily" || S.count === 0) return { friend: HOME.id, home: true };
-    let i = Math.floor(puz.friendRoll * cast.length) % cast.length;
-    if (cast[i] === S.last && cast.length > 1) i = (i + 1) % cast.length;
-    return { friend: cast[i], home: false };
-  }
   async function start(mode, diff, seed, resume) {
-    await closetSoon();
     const puz = T.make(seed, diff);
-    const who = resume ? { friend: resume.friend, home: resume.home } : pickFriend(puz, mode);
-    if (!V && !(window.FRIEND_ART || {})[who.friend]) { who.friend = HOME.id; who.home = true; }
     const known = new Set(puz.changes.map((c) => c.id));
-    G = { puz, mode, diff, seed, friend: who.friend, home: who.home, found: new Set(resume ? resume.found.filter((id) => known.has(id)) : []), hits: {}, ms: resume ? resume.ms : 0, t0: 0, won: false, hintId: null, wrongs: 0 };
+    G = { puz, mode, diff, seed, found: new Set(resume ? resume.found.filter((id) => known.has(id)) : []), hits: {}, ms: resume ? resume.ms : 0, t0: 0, won: false, hintId: null, wrongs: 0 };
     for (const c of puz.changes) G.hits[c.id] = T.hit(puz, c);
-    S.cur = { mode, diff, seed, found: [...G.found], ms: G.ms, friend: G.friend, home: G.home }; save();
+    S.cur = { mode, diff, seed, found: [...G.found], ms: G.ms }; save();
     TEA_WIN.reset(); hideCard();
     $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing");
     render(); fit(); resumeClock(); idle();
     const left = puz.n - G.found.size;
-    say(resume ? `Welcome back! ${cap(WORDS[left])} more to tidy.` : `${nameOf(G.friend)} popped in for tea, and now my shop's in a muddle! Tap what changed.`, resume ? "" : "My shop's in a muddle! Tap what changed.");
+    say(resume ? `Welcome back! ${cap(WORDS[left])} more to tidy.` : "Closing time, and my shop's in a muddle! Tap anything that changed.", resume ? "" : "My shop's in a muddle! Tap what changed.");
     if (!resume) SND.chime();
     window.scrollTo(0, 0);
   }
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   function render() {
-    const fr = friendSvg(G.friend, G.home);
-    $("picA").innerHTML = T.svg(G.puz, "was", { friend: fr });
-    $("picB").innerHTML = T.svg(G.puz, "now", { friend: fr, found: G.found });
+    $("picA").innerHTML = T.svg(G.puz, "was");
+    $("picB").innerHTML = T.svg(G.puz, "now", { found: G.found });
     $("picA").classList.add("play"); $("picB").classList.add("play"); $("hintBtn").disabled = false;
     for (const id of G.found) ring(id, false);
     $("tabB").classList.remove("done"); $("tabB").innerHTML = `<b>Now</b><span>tap what changed</span>`;
     $("kind").textContent = G.mode === "daily" ? "Daily" : LABEL[G.diff];
     pips();
   }
-  function pips() {
+  // the cups along the top: one fills for every find, and the newest pops as it fills
+  function pips(pop) {
     const n = G.puz.n, f = G.found.size;
-    $("pips").innerHTML = Array.from({ length: n }, (_, i) => `<svg viewBox="-30 -36 60 60">${i < f ? R.cupInner({ steam: true }) : R.cupGhost()}</svg>`).join("");
+    $("pips").innerHTML = Array.from({ length: n }, (_, i) => `<svg viewBox="-30 -36 60 60"${pop && i === f - 1 ? ' class="pop"' : ""}>${i < f ? R.cupInner({ steam: true }) : R.cupGhost()}</svg>`).join("");
     $("pips").setAttribute("aria-label", `${f} of ${n} tidy`);
   }
   const fxOf = (pic) => pic.querySelector("svg.scene .fx");
@@ -163,7 +116,7 @@
   function ring(id, pop) {
     const h = G.hits[id], rx = (h.x1 - h.x0) / 2 + 4, ry = (h.y1 - h.y0) / 2 + 4;
     const html = `<rect x="${h.cx - rx}" y="${h.cy - ry}" width="${rx * 2}" height="${ry * 2}" rx="${Math.min(rx, ry, 13)}" fill="none" stroke="#7a4e32" stroke-width="5"/>` +
-      `<rect x="${h.cx - rx}" y="${h.cy - ry}" width="${rx * 2}" height="${ry * 2}" rx="${Math.min(rx, ry, 13)}" fill="none" stroke="#9bd583" stroke-width="2.2"/>` +
+      `<rect x="${h.cx - rx}" y="${h.cy - ry}" width="${rx * 2}" height="${ry * 2}" rx="${Math.min(rx, ry, 13)}" fill="none" stroke="#b9d79b" stroke-width="2.2"/>` +
       `<g transform="translate(${Math.min(T.W - 9, h.cx + rx - 2)} ${Math.min(T.H - 9, h.cy + ry - 2)})"><circle r="7.5" fill="#fffaf3" stroke="#7a4e32" stroke-width="2"/><path d="M-3.6,.4 l2.6,2.8 l4.8,-5.6" fill="none" stroke="#5aa84f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     for (const pic of [$("picA"), $("picB")]) addG(fxOf(pic), html, "ring" + (pop ? "" : " still")).dataset.ring = id;
   }
@@ -199,7 +152,7 @@
     if (g) { g.innerHTML = T.itemSvg(T.state(G.puz, ch.id, "was")); g.classList.remove("pop"); void g.getBBox(); g.classList.add("pop"); }
     ring(ch.id, true); poof($("picB"), G.hits[ch.id]);
     SND.found(G.found.size - 1);
-    pips();
+    pips(true);
     const left = G.puz.n - G.found.size;
     S.cur.found = [...G.found]; S.cur.ms = elapsed(); save();
     if (left === 0) return win();
@@ -208,7 +161,10 @@
   const OOPS = ["Hmm, that looks the same to me. Have another look!", "Not that one. No rush at all.", "That one's just as it was."], OOPS_S = ["Hmm, that looks the same to me."];
   function wrong(pic) {
     SND.tok();   // no buzz: a wrong tap costs nothing
-    if (!reduced()) { pic.classList.remove("shake"); void pic.offsetWidth; pic.classList.add("shake"); }
+    if (!reduced()) {
+      pic.classList.remove("shake"); void pic.offsetWidth; pic.classList.add("shake");
+      document.querySelectorAll("#pics .scene .rosie").forEach((r) => { r.classList.remove("tilt"); void r.getBBox(); r.classList.add("tilt"); });   // Rosie tips her head: "hmm?"
+    }
     G.wrongs++;
     if (G.wrongs % 3 === 1) { const i = Math.floor(G.wrongs / 3) % OOPS.length; say(OOPS[i], OOPS_S[i] || OOPS[i]); }
   }
@@ -225,13 +181,11 @@
     const un = G.puz.changes.filter((c) => !G.found.has(c.id)); if (!un.length) return;
     const ch = un.find((c) => c.id === G.hintId) || un[Math.floor(Math.random() * un.length)];
     G.hintId = ch.id; clearHint(); idle();
-    const h = G.hits[ch.id], { cloud, sparkle } = T.art, sx = 141, sy = 88;   // her spout tip
-    const tx = h.cx, ty = Math.max(12, h.y0 - 7);
-    let s = "";
-    [[0.3, 0.3], [0.55, 0.4], [0.78, 0.5]].forEach(([t, k]) => { s += cloud(sx + (tx - sx) * t, sy + (ty - sy) * t - 10 * Math.sin(Math.PI * t), k, 1.4); });
-    s += `<g class="puff">${cloud(tx, ty, 0.95, 1.8)}${sparkle(Math.min(T.W - 8, tx + 17), Math.max(7, ty - 9), 4.5)}</g>`;
-    const g = addG(fxOf($("picB")), s, "hintfx"); g.style.pointerEvents = "none";
-    $("picB").querySelector(".rosie").classList.add(tx < 190 ? "lean-l" : "lean-r");
+    // one puff of steam on the changed thing itself, and nothing in between: a trail could hide another change
+    const h = G.hits[ch.id], { cloud, sparkle } = T.art;
+    const tx = Math.max(16, Math.min(T.W - 16, h.cx)), ty = Math.max(13, Math.min(h.cy, h.y0 + 12));
+    const g = addG(fxOf($("picB")), `<g class="puff">${cloud(tx, ty, 0.95, 1.8)}${sparkle(Math.min(T.W - 8, tx + 17), Math.max(7, ty - 9), 4.5)}</g>`, "hintfx"); g.style.pointerEvents = "none";
+    $("picB").querySelector(".rosie").classList.add(tx < 209 ? "lean-l" : "lean-r");
     SND.hint();
     say(`Psst! Something's different ${ch.region}. See my little puff of steam?`, `Psst! Look ${ch.region}.`);
     hintT = setTimeout(clearHint, 5200);
@@ -259,12 +213,12 @@
     const ms = elapsed(); G.t0 = 0; G.ms = ms; G.won = true; clearHint(); clearTimeout(idleT);
     const key = G.mode === "daily" ? "daily" : G.diff, old = S.best[key] || 0;
     G.newBest = !old || ms < old; if (G.newBest) S.best[key] = Math.round(ms);
-    S.count++; S.last = G.friend; S.cur = null;   // saved as solved straight away: coming back always offers a fresh puzzle
+    S.count++; S.cur = null;   // saved as solved straight away: coming back always offers a fresh puzzle
     if (G.mode === "daily") S.daily = { date: G.seed, ms: Math.round(ms) };
     save();
     $("tabB").classList.add("done"); $("tabB").innerHTML = "<b>All tidy!</b>";
     $("picA").classList.remove("play"); $("picB").classList.remove("play"); $("hintBtn").disabled = true;
-    say(`All tidy! Thank you. Tea for ${nameOf(G.friend)}, and a cup for you.`, `All tidy! Tea for ${nameOf(G.friend)}.`);
+    say("All tidy! Thank you. Time for a cup of tea, and one for you.", "All tidy! A cup of tea for you.");
     TEA_WIN.play({ pics: $("pics"), wrapA: $("wrapA"), wrapB: $("wrapB"), pic: $("picB"), n: G.puz.n, side: $("pics").classList.contains("side"), host: $("winHost"), chip: $("skipChip"), done: showCard });
   }
   function showCard() {
@@ -274,16 +228,51 @@
     const best = S.best[G.mode === "daily" ? "daily" : G.diff];
     $("endSub").textContent = (G.mode === "daily" ? "Today's shop, tidied in " : "Tidied in ") + fmt(G.ms) + (G.newBest || !best ? "." : ". Your best is " + fmt(best) + ".");
     $("miniNext").hidden = true; $("endCard").hidden = false;
+    dock();
     $("nextBtn").focus({ preventScroll: true });
   }
-  function hideCard() { $("endCard").hidden = true; $("miniNext").hidden = true; }
+  // The card sits under the tidy shop (beside it on a phone held sideways) and the shop slides up to make room, so the
+  // reward stays in view. If there is no room for both, the card goes back to the middle of the screen.
+  function dock() {
+    const pics = $("pics"), card = $("endCard"), wrap = $("wrapB");
+    pics.classList.remove("carded", "carded-side"); wrap.style.transform = ""; card.classList.remove("docked"); card.style.left = card.style.top = "";
+    if (card.hidden || !pics.classList.contains("merged")) return;
+    const A = pics.getBoundingClientRect(), w0 = wrap.getBoundingClientRect(), c0 = card.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, gap = 12;
+    let dx = 0, dy = 0, left, top;
+    if (W > H && W >= 560) {   // sideways: shop on the left, card on the right
+      const total = w0.width + gap + c0.width; if (total > W - 16) return;
+      const x0 = Math.max(8, (W - total) / 2); dx = x0 - w0.left; left = x0 + w0.width + gap; top = Math.max(8, Math.min(H - c0.height - 8, w0.top + (w0.height - c0.height) / 2));
+    } else {
+      const room = H - A.top - 10; if (w0.height + gap + c0.height > room) return;
+      const y0 = A.top + Math.max(0, (room - w0.height - gap - c0.height) / 2); dy = y0 - w0.top; left = (W - c0.width) / 2; top = y0 + w0.height + gap;
+    }
+    wrap.style.transform = `translate(${dx}px, ${dy}px)`;
+    if (!reduced()) wrap.animate([{ transform: "translate(0,0)" }, { transform: `translate(${dx}px, ${dy}px)` }], { duration: 320, easing: "ease-out" });
+    card.classList.add("docked"); card.style.left = left + "px"; card.style.top = top + "px";
+  }
+  function undock() { const wrap = $("wrapB"); wrap.style.transform = ""; $("endCard").classList.remove("docked"); $("endCard").style.left = $("endCard").style.top = ""; }
+  function hideCard() { $("endCard").hidden = true; $("miniNext").hidden = true; undock(); }
   const freshSeed = () => Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36);
   function next() { const d = G && G.mode === "endless" ? G.diff : "medium"; SND.pick(); start("endless", d, freshSeed()); }
 
   // ---------- fitting the two pictures to the screen ----------
   // stacked on a phone; side by side when that makes them bigger (a phone held sideways, an iPad)
+  // A phone held sideways has no height to spare: the Shops button and the cups sit in the header row, either side of the
+  // name plate, and the row they had goes to the pictures.
+  function headRow(g) {
+    const on = !g.hidden && window.innerHeight <= 480 && window.innerWidth > window.innerHeight;
+    document.body.classList.toggle("rowhead", on);
+    const btn = $("menuBtn"), pp = $("pips");
+    if (!on) { btn.style.left = btn.style.top = pp.style.left = pp.style.top = pp.style.width = ""; return; }
+    const r = (sel) => document.querySelector(sel).getBoundingClientRect(), L = r("#helpBtn"), P = r(".hf .hf-plate"), Rr = r("#setBtn");
+    const mid = P.top + P.height / 2;
+    btn.style.left = Math.round(Math.min(L.right + 10, P.left - btn.offsetWidth - 10)) + "px"; btn.style.top = Math.round(mid - btn.offsetHeight / 2) + "px";
+    const x0 = P.right + 12, room = Rr.left - 10 - x0, n = (G && G.puz.n) || 7, size = Math.max(11, Math.min(22, Math.floor((room - (n - 1) * 3) / n)));
+    pp.style.left = Math.round(x0) + "px"; pp.style.top = Math.round(mid - size / 2) + "px"; pp.style.width = Math.round(room) + "px";
+    pp.style.setProperty("--pip", size + "px");
+  }
   function fit() {
-    const g = $("game"); if (g.hidden) return;
+    const g = $("game"); headRow(g); if (g.hidden) return;
     const pics = $("pics"), tab = pics.querySelector(".tab"), th = (tab ? tab.offsetHeight : 24) - 3;
     const w = pics.clientWidth, h = pics.clientHeight, ar = T.W / T.H, gapV = parseFloat(getComputedStyle(pics).rowGap) || 8;
     const stacked = Math.min(w, ((h - gapV - 2 * th - 10) / 2) * ar), side = Math.min((w - 14) / 2, (h - th - 8) * ar);
@@ -297,7 +286,7 @@
     const turned = Math.abs(window.innerWidth - lastW) > 40; lastW = window.innerWidth;
     if (turned && TEA_WIN.playing) TEA_WIN.skip();
     if (!TEA_WIN.playing) fit();
-    clearTimeout(fitT); fitT = setTimeout(() => { if (!TEA_WIN.playing) fit(); }, 120);
+    clearTimeout(fitT); fitT = setTimeout(() => { if (!TEA_WIN.playing) { fit(); if (!$("endCard").hidden) dock(); } }, 120);
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
@@ -313,7 +302,7 @@
   $("sizes").addEventListener("click", (e) => { const b = e.target.closest(".size"); if (b) { SND.pick(); start("endless", b.dataset.diff, freshSeed()); } });
   $("nextBtn").addEventListener("click", next);
   $("miniNext").addEventListener("click", next);
-  $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; $("miniNext").hidden = false; say("All tidy!"); });
+  $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; undock(); $("miniNext").hidden = false; say("All tidy!"); });
   $("arcadeBtn").href = (window.HOUSE_KIT && HOUSE_KIT.ARCADE) || "../arcade/";
 
   // how to play: two tiny shelves; one tin changed colour, a tap puts it right. Reduced motion shows the last step.
@@ -334,14 +323,26 @@
   $("settings").addEventListener("click", (e) => { if (e.target === $("settings")) $("settings").close(); });
   $("optSound").addEventListener("change", () => { S.sound = $("optSound").checked; SND.set(S.sound); save(); if (S.sound) SND.tap(); });
 
+  // the menu's shop is tappable, just for fun: Rosie hops with a plink, Lenteja takes a sip, the clock chimes
+  let heroN = 0;
+  $("heroPic").addEventListener("click", (e) => {
+    const hop = (el, frames, ms) => { if (el && !reduced()) { el.style.transformBox = "fill-box"; el.style.transformOrigin = "50% 100%"; el.animate(frames, { duration: ms, easing: "ease-in-out" }); } };
+    const pic = $("heroPic"), at = (sel) => e.target.closest && e.target.closest(sel);
+    if (at(".rosie")) { SND.found(heroN++ % 8); hop(pic.querySelector(".rosie"), [{ transform: "translateY(0)" }, { transform: "translateY(-9px)" }, { transform: "translateY(0)" }], 340); }
+    else if (at(".friend") || at(".your-cup")) {
+      SND.sip(0.12); hop(pic.querySelector(".friend"), [{ transform: "rotate(0deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(3deg)" }, { transform: "rotate(0deg)" }], 620);
+      hop(pic.querySelector(".your-cup"), [{ transform: "translate(0,0) rotate(0deg)" }, { transform: "translate(-22px,-17px) rotate(-22deg)", offset: 0.4 }, { transform: "translate(-22px,-17px) rotate(-22deg)", offset: 0.6 }, { transform: "translate(0,0) rotate(0deg)" }], 760);
+    } else if (at('.it[data-id="clock"]')) { SND.clock(0); hop(pic.querySelector('.it[data-id="clock"]'), [{ transform: "rotate(0deg)" }, { transform: "rotate(-2deg)" }, { transform: "rotate(2deg)" }, { transform: "rotate(0deg)" }], 420); }
+    else if (at('.it[data-id="kettle"]')) { SND.whistle(0); hop(pic.querySelector('.it[data-id="kettle"]'), [{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], 700); }
+  });
+
   // ---------- go ----------
   drawHero(); drawMenu();
-  closet.then((ok) => { if (ok) { drawHero(); if (G && !G.won) render(); } });
   if (!S.seenHelp) setTimeout(() => { if (!S.seenHelp && !$("help").open) openHelp(); }, 400);
 
   // test hooks (the smoke robot's forced win, and the click-through scripts)
   window.__tea = {
-    get state() { return G ? { mode: G.mode, diff: G.diff, seed: G.seed, n: G.puz.n, found: [...G.found], won: G.won, friend: G.friend, home: G.home, ceiling: G.puz.ceiling, changes: G.puz.changes.map((c) => ({ id: c.id, kind: c.kind })) } : null; },
+    get state() { return G ? { mode: G.mode, diff: G.diff, seed: G.seed, n: G.puz.n, found: [...G.found], won: G.won, ceiling: G.puz.ceiling, changes: G.puz.changes.map((c) => ({ id: c.id, kind: c.kind })) } : null; },
     save: S, start, hint, showMenu,
     // where to tap for each change still to find, in page pixels, in the given picture ("A" or "B")
     spots(which = "B") { const r = $("pic" + which).querySelector("svg.scene").getBoundingClientRect(), k = r.width / T.W; return G.puz.changes.filter((c) => !G.found.has(c.id)).map((c) => { const h = G.hits[c.id]; return { id: c.id, x: r.left + h.cx * k, y: r.top + h.cy * k, w: (h.x1 - h.x0) * k, h: (h.y1 - h.y0) * k }; }); },

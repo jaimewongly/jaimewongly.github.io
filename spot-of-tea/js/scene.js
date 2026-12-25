@@ -1,197 +1,290 @@
-// Spot of Tea: Rosie's tea shop, built from parts, and the seeded puzzle maker.
+// Spot of Tea: Rosie's tea shop after closing time, built from parts, and the seeded puzzle maker.
 // A shop is a list of items (a part, a place, its colours). A puzzle is a shop plus N changes; the same seed always
 // makes the same puzzle, so the Daily is just the date. Drawing space: 366 x 260 (about 1px per unit on a 390 phone).
+// The look is the "tea merchant" palette (2026-12-24): navy, soft burgundy, antique gold and bottle green on walnut.
 //
-// Fairness rules (design note + Mr. Picky's critique, 2026-12-24), all checked by tools/check.html:
-//   - anything that can change is at least 30 units on its longer side; the changed area is at least 24 across
+// Fairness rules (design note + Mr. Picky's critiques), all checked by tools/check.html:
+//   - anything that can change is at least 30 units on its longer side; the changed area is about 24 across
 //   - colour changes only between pairs that stay clearly different for colour-blind players (PAIRS)
 //   - moves are at least 20 units; flips only on lopsided parts
-//   - one change per item and per group (the cup rail, the garland, each shelf), and changes sit at least 44 apart
-//   - a changed item never overlaps another item, Rosie or the visiting friend, in either picture
-//   - Rosie and the visiting friend never change
-//   TEA_SCENE.make(seed, diff) -> puzzle { seed, diff, n, items, changes, ceiling, friendRoll }
-//   TEA_SCENE.svg(puzzle, "was" | "now", { found, friend, rosie }) -> an <svg> string
+//   - one change per item and per group (the cup rail, the garland, the tin shelf), and changes sit at least 44 apart
+//   - a changed item never overlaps another item or Rosie, in either picture
+//   - Rosie, the brass dragon kettle and the table never change; nobody visits after hours
+//   TEA_SCENE.make(seed, diff) -> puzzle { seed, diff, n, items, changes, ceiling }
+//   TEA_SCENE.svg(puzzle, "was" | "now", { found, rosie, friend }) -> an <svg> string (friend: the menu's picture only)
 //   TEA_SCENE.itemSvg(item), .state(puzzle, id, which), .hit(change), .box(item)
 (function () {
   "use strict";
   const W = 366, H = 260;
-  const INK = "#7a4e32", CREAM = "#fffaf3", TIN = "#fff9ec", WOOD = "#e0a86a", WOOD2 = "#f3cf9a", RAIL = "#c99560", GOLD = "#f2c14e",
-    GRN = "#a9d18c", GRN2 = "#7cc46a", CH = "#ffb0c0", GLASS = "#eef8fb", KETTLE = "#ffd97a";
-  const COL = { coral: "#f39a8b", butter: "#f7d774", sage: "#a9d18c", sky: "#8fb8ea", cream: "#fff9ec", red: "#ee6a6a" };
-  const COLNAME = { coral: "coral", butter: "yellow", sage: "green", sky: "blue", cream: "cream", red: "red" };
-  // colour steps that stay far apart with and without red-green colour blindness (measured: tools/check.html lists them)
-  const PAIRS = [["coral", "butter"], ["coral", "sky"], ["butter", "sky"], ["sage", "sky"], ["cream", "coral"], ["red", "sky"]];
+  const INK = "#7a4e32", CREAM = "#fffaf3", TIN = "#f9efd9", WOOD = "#b9794a", WOOD2 = "#dba673", RAIL = "#a86c42", WOOD_D = "#8f5a36",
+    GOLD = "#e0b040", GOLD2 = "#b98528", GRN = "#8db47a", GRN2 = "#5f9a58", GRN3 = "#79a569", CH = "#ffb0c0", GLASS = "#f1ecd8",
+    KETTLE = "#f5cf60", KETTLE2 = "#e2b445", SLAB = "#fbf1dc", SHADOW = "#cdab7c", BURLAP = "#d9bf8d", BURLAP2 = "#c4a570", SIGN = "#2f5a45";
+  const COL = { coral: "#ae4650", butter: "#ebc452", sage: "#3f7758", sky: "#2f4479", cream: "#f7ecd2", terra: "#c9764f" };
+  const COLNAME = { coral: "burgundy", butter: "gold", sage: "green", sky: "navy", cream: "cream", terra: "terracotta" };
+  // colour steps that stay far apart with and without colour blindness (OKLab distance x 100 of 17 or more for normal,
+  // red-weak, green-weak and blue-weak sight). Burgundy/navy, burgundy/green and green/navy are left out on purpose.
+  const PAIRS = [["coral", "butter"], ["butter", "sage"], ["butter", "sky"], ["coral", "cream"], ["sage", "cream"], ["sky", "cream"], ["terra", "butter"], ["terra", "cream"], ["terra", "sky"]];
   const partners = (c, allowed) => PAIRS.filter((p) => p.includes(c)).map((p) => (p[0] === c ? p[1] : p[0])).filter((x) => allowed.includes(x));
   const S = (w = 2) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   let uid = 0;
   const nid = (p) => "sot-" + p + (++uid);
 
   // ---------- small shared shapes ----------
-  // star, flower, heart, sparkle and sun come from the shared icon set (house-icons.js); the leaf is Tile Garden's
+  // star, flower, heart, sparkle and sun come from the shared icon set (house-icons.js), toned to the palette here
   const icon = (name, cx, cy, size) => (window.HOUSE_ICONS ? window.HOUSE_ICONS.svg(name) : "")
+    .replace(/#ffd45e/g, COL.butter).replace(/#ff9fb2/g, "#c8505c")
     .replace(/class="[^"]*"/, `x="${(cx - size / 2).toFixed(1)}" y="${(cy - size / 2).toFixed(1)}" width="${size}" height="${size}" overflow="visible"`);
   const leaf = (x, y, k = 1, rot = 0, fill = GRN2) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><path d="M-6,4.5 C-7,-4 0,-7.5 6.5,-6.5 C7.5,1 3,6.5 -6,4.5 Z" fill="${fill}" ${S(1.3 / k)}/><path d="M-4,3 L4,-4" stroke="${INK}" stroke-width="${1 / k}" stroke-linecap="round" opacity=".55"/></g>`;
-  const sparkle = (x, y, r, c = "#ffd45e", w = 1.6) => `<path d="M${x},${y - r} Q${x + r * 0.2},${y - r * 0.2} ${x + r},${y} Q${x + r * 0.2},${y + r * 0.2} ${x},${y + r} Q${x - r * 0.2},${y + r * 0.2} ${x - r},${y} Q${x - r * 0.2},${y - r * 0.2} ${x},${y - r} Z" fill="${c}" ${S(w)}/>`;
+  const sparkle = (x, y, r, c = COL.butter, w = 1.6) => `<path d="M${x},${y - r} Q${x + r * 0.2},${y - r * 0.2} ${x + r},${y} Q${x + r * 0.2},${y + r * 0.2} ${x},${y + r} Q${x - r * 0.2},${y + r * 0.2} ${x - r},${y} Q${x - r * 0.2},${y - r * 0.2} ${x},${y - r} Z" fill="${c}" ${S(w)}/>`;
   // one smooth bumpy cloud with a flat bottom and a brown line (Wobble Rock's)
   const cloud = (x, y, k, w = 1.8) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-14,6 C-20,6 -21,-2 -15,-4 C-16,-11 -7,-14 -3,-9 C1,-15 11,-13 11,-6 C17,-7 20,1 15,5 C14,6 13,6 12,6 Z" fill="${CREAM}" stroke="${INK}" stroke-width="${(w / k).toFixed(2)}" stroke-linejoin="round"/></g>`;
-  const tube = (d, col, core = 2.6, out = 6.5) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${out}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${core}" stroke-linecap="round"/>`;
+  const tube = (d, col, core = 2.6, out = 6.5) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${out}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${core}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // the same flat floor shadow under everything that stands on the floor
+  const shadow = (w) => `<ellipse cx="0" cy="1" rx="${(w * 0.45).toFixed(1)}" ry="2.6" fill="${SHADOW}"/>`;
 
   // ---------- the parts ----------
   // Each part: name, box [x0,y0,x1,y1] about its anchor (before any flip), draw(v), and what may change.
   //   cols: colours v.c may take; lop: has a clear left and right, so it may flip; kinds: values v.k may swap between
-  //   gone: may go missing; slide: may move sideways
+  //   gone: may go missing; slide: may move sideways; more(it): any other changes of its own
   const P = {};
 
-  // -- the shop kit shared with the sister game (tins, kettle): keep in step with tea-shop-art-ref.js --
-  // a tea tin, 34 wide: cream body, a coloured lid and band, a round or square label with a small picture
-  P.tin = { name: "tea tin", box: [-17, -37, 17, 0], cols: ["coral", "butter", "sage", "sky"], gone: true,
+  // ===== the shop kit shared with the sister game: keep in step with the art reference (tea-shop-art-ref-v2.js) =====
+  // a tea tin, 30 wide: cream body, a coloured lid and band, a gold line on the lid, a gold-rimmed label with a picture
+  P.tin = { name: "tea tin", box: [-15, -37, 15, 0], cols: ["coral", "butter", "sage", "sky"], gone: true,
     draw(v) {
-      const c = COL[v.c], lab = v.sq ? `<rect x="-8" y="-24" width="16" height="16" rx="3" fill="${CREAM}" ${S(1.5)}/>` : `<circle cx="0" cy="-16" r="8.5" fill="${CREAM}" ${S(1.5)}/>`;
-      const pic = v.m === "leaf" ? leaf(0, -16, 0.9) : v.m === "dot" ? `<circle cx="0" cy="-16" r="4" fill="${COL.coral}" ${S(1.3)}/>` : icon(v.m, 0, -16, 12.5);
-      const body = "M-15,-28 H15 V-5 C15,-2 13,0 10,0 H-10 C-13,0 -15,-2 -15,-5 Z";
-      return `<path d="${body}" fill="${TIN}"/><path d="M-15,-8 H15 V-3.5 H-15 Z" fill="${c}"/><path d="${body}" fill="none" ${S(2)}/>` +
-        `<rect x="-17" y="-37" width="34" height="10" rx="4" fill="${c}" ${S(2)}/>${lab}${pic}`;
+      const c = COL[v.c], body = "M-13,-28 H13 V-5 C13,-2 11,0 8,0 H-8 C-11,0 -13,-2 -13,-5 Z";
+      const lab = v.sq ? `<rect x="-7.6" y="-23.8" width="15.2" height="15.2" rx="3" fill="${GOLD}" ${S(1.4)}/><rect x="-5.6" y="-21.8" width="11.2" height="11.2" rx="1.8" fill="${CREAM}"/>`
+        : `<circle cx="0" cy="-16.2" r="8" fill="${GOLD}" ${S(1.4)}/><circle cx="0" cy="-16.2" r="6" fill="${CREAM}"/>`;
+      const pic = v.m === "leaf" ? leaf(0, -16.2, 0.78, 0, GRN2) : v.m === "sparkle" ? sparkle(0, -16.2, 4.6, COL.butter, 1.2) : icon(v.m, 0, -16.2, 10.5);
+      return `<path d="${body}" fill="${TIN}"/><path d="M-13,-8 H13 V-3.5 H-13 Z" fill="${c}"/><path d="${body}" fill="none" ${S(2)}/>` +
+        `<rect x="-15" y="-37" width="30" height="10" rx="4" fill="${c}" ${S(2)}/><path d="M-11,-30.2 H11" stroke="${v.c === "butter" ? CREAM : GOLD}" stroke-width="1.5" stroke-linecap="round"/>${lab}${pic}`;
     } };
-  // the butter kettle with the sleepy happy face, on its little trivet; spout to the left
-  P.kettle = { name: "kettle", box: [-30, -41, 22, 0], lop: true, cols: ["butter", "sky", "coral"],
+  // the yellow kettle with the sleepy happy face, on its little trivet; spout to the left. It rests yellow.
+  P.kettle = { name: "kettle", box: [-30, -39, 22, 0], lop: true, cols: ["butter", "sky", "coral"], colName: { butter: "yellow" },
     draw(v) {
-      const c = v.c === "butter" ? KETTLE : COL[v.c], c2 = v.c === "butter" ? "#f6c85a" : COL[v.c];
+      const c = v.c === "butter" ? KETTLE : COL[v.c], c2 = v.c === "butter" ? KETTLE2 : COL[v.c];
       const body = "M-19,-4 C-23,-19 -13,-31 0,-31 C13,-31 23,-19 19,-4 Z";
-      return `<rect x="-17" y="-4.5" width="34" height="4.5" rx="2" fill="#b98352" ${S(1.8)}/>` +
-        tube("M-10,-30 C-10,-43 10,-43 10,-30", "#d79a5a", 2.6, 6.4) +
+      return `<rect x="-17" y="-4.5" width="34" height="4.5" rx="2" fill="${RAIL}" ${S(1.8)}/>` +
+        tube("M-10,-30 C-10,-40.5 10,-40.5 10,-30", WOOD, 2.6, 6.4) +
         `<path d="M-16,-13 C-23,-14 -24,-21 -29,-25 L-25,-29.5 C-20,-25 -19,-21 -14,-21 Z" fill="${c2}" ${S(2)}/>` +
         `<path d="${body}" fill="${c}" ${S(2.2)}/>` +
-        `<ellipse cx="0" cy="-31" rx="9" ry="3" fill="${c}" ${S(1.7)}/><circle cx="0" cy="-35" r="3" fill="${COL.coral}" ${S(1.5)}/>` +
+        `<ellipse cx="0" cy="-31" rx="9" ry="3" fill="${c}" ${S(1.7)}/><circle cx="0" cy="-34.6" r="2.8" fill="${v.c === "coral" ? GOLD : COL.coral}" ${S(1.5)}/>` +
         `<ellipse cx="-11" cy="-13" rx="3.4" ry="2.1" fill="${CH}"/><ellipse cx="11" cy="-13" rx="3.4" ry="2.1" fill="${CH}"/>` +
         `<path d="M-9,-17.5 q2.6,-3.4 5.2,0 M3.8,-17.5 q2.6,-3.4 5.2,0" fill="none" ${S(1.7)}/><path d="M-2.4,-13.4 q2.4,2.4 4.8,0" fill="none" ${S(1.5)}/>`;
     } };
+  // Jaime's antique brass dragon kettle (drawn from her photo): stands on 0,0, x from -45 to 27, the handle's top at -48.
+  // A slim bail handle with little curled shoulders, an S-curve neck with two scale arcs, and a friendly dragon head.
+  const dragonPot = (b = GOLD, d = GOLD2, O = INK) => {
+    const st = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+    const tb = (p, w, c = b, o = 3.6) => `<path d="${p}" fill="none" stroke="${O}" stroke-width="${w + o}" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return tb("M-12.4,-38.6 q-3.4,-.4 -3.8,-3.4 M24.4,-38.6 q3.4,-.4 3.8,-3.4", 1, b, 2.2) +                      // the two little curls on the handle's shoulders
+      tb("M-7.5,-25 C-8,-30 -13,-32 -12,-38 C-10.6,-45 -2,-47 6,-47 C14,-47 22.6,-45 24,-38 C25,-32 20,-30 19.5,-25", 1.5, b, 2.7) +   // the slim arched bail handle
+      tb("M-8,-7 C-19,-6 -19,-17 -27,-21", 5) +                                                              // the S-curve neck
+      `<path d="M-16.5,-12.6 Q-16.7,-9.7 -19.3,-9.8 M-20,-17.4 Q-20.2,-14.4 -22.9,-14.6" fill="none" stroke="${d}" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<rect x="-5" y="-3.6" width="22" height="3.6" rx="1.5" fill="${d}" ${st(1.8)}/>` +                     // the ring foot
+      `<path d="M-6,-3 C-15,-10 -12,-27 6,-27 C24,-27 27,-10 18,-3 Z" fill="${b}" ${st(2.2)}/>` +             // the squat ball
+      `<path d="M-10.8,-10.6 C-1,-7.4 13,-7.4 22.8,-10.6" fill="none" stroke="${d}" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<path d="M-6.5,-15.6 q2.5,3 5,.6 q2.5,2.6 5,.4 q2.5,2.4 5,0 q2.5,2.2 5,-.4 q2.5,2.4 5,-.6" fill="none" stroke="${d}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<rect x="-4.5" y="-29.4" width="21" height="3.8" rx="1.8" fill="${d}" ${st(1.7)}/>` +                  // the flat lid, its acorn knob and the two lugs
+      `<path d="M6,-29.8 V-31" ${st(3.4)}/><circle cx="6" cy="-33" r="2.5" fill="${b}" ${st(1.6)}/>` +
+      `<circle cx="-7.5" cy="-25" r="2.3" fill="${d}" ${st(1.5)}/><circle cx="19.5" cy="-25" r="2.3" fill="${d}" ${st(1.5)}/>` +
+      `<g transform="translate(-1 2.4)">` +
+      `<path d="M-25,-27.4 q4,-.6 3.6,2.6 q2.4,1.2 .2,3.4 q-1.2,1.6 -4.2,.4 Z" fill="${d}" ${st(1.3)}/>` +    // the frill behind the head
+      `<path d="M-30.6,-18.6 q-.4,3.4 -3.4,3.8 q1.6,-1.4 .8,-3.6 Z" fill="${d}" ${st(1.2)}/>` +               // the beard tuft
+      `<path d="M-30.5,-28 C-28.5,-32.6 -23.6,-34.4 -19.6,-32.6 C-22.4,-32 -24.6,-30.4 -25.6,-27.4 Z" fill="${b}" ${st(1.4)}/>` +   // the swept-back horn
+      `<path d="M-39.6,-23.6 L-33,-22.6 L-38.2,-20.6 Z" fill="#c9715a"/>` +                                    // inside the open mouth
+      `<path d="M-24,-22.4 C-24,-27.4 -27.5,-29.4 -31.5,-28.2 C-34.5,-27.3 -37,-27.6 -41,-27.4 C-42.9,-26.2 -42.1,-24.2 -40.5,-23.8 L-33,-22.8 L-38.4,-20.8 C-39.4,-19.8 -38.4,-18.5 -36.9,-18.7 L-28,-19 C-25.5,-19.1 -24,-20.3 -24,-22.4 Z" fill="${b}" ${st(1.9)}/>` +
+      `<ellipse cx="-27.6" cy="-21.8" rx="1.9" ry="1.2" fill="${CH}"/>` +
+      `<path d="M-41.4,-25.4 c-2.4,.6 -3.6,-1 -2.6,-2.8 M-40,-27.4 c-1.2,-2 .2,-3.6 2,-3" fill="none" ${st(1.1)}/>` +   // two little curly whiskers
+      `<circle cx="-30.6" cy="-24.8" r="1.6" fill="${O}"/><circle cx="-31.1" cy="-25.3" r=".55" fill="${CREAM}"/><circle cx="-39.6" cy="-25.9" r=".6" fill="${O}"/></g>`;
+  };
+
+  // the two-tier truffle stand: an antique-gold foot, stem and ring, two cream plates with a gold rim line, and three
+  // real Sweet Sleuth truffles (js/truffles.js). Stands on 0,0, 58 wide, 80 tall. v.a and v.b sit below, v.c on top.
+  const SHELL = { rose: "w", coconut: "w", vanilla: "w", caramel: "m", hazelnut: "m", pbcup: "m", cherry: "d", mint: "d", pistachio: "d", orange: "d" };
+  const TRUFS = Object.keys(SHELL);
+  const TRUF_NAME = { rose: "rose water heart", coconut: "coconut snowball", vanilla: "vanilla bean", caramel: "salted caramel", hazelnut: "hazelnut praline", pbcup: "peanut butter cup", cherry: "cherry cordial", mint: "mint leaf", pistachio: "pistachio", orange: "candied orange" };
+  const truf = (kind, cx, base, k) => (kind && kind !== "none" && window.TEA_TRUF ? `<g transform="translate(${(cx - 30 * k).toFixed(1)} ${(base - 47 * k).toFixed(1)}) scale(${k})">${window.TEA_TRUF.inner(kind, false)}</g>` : "");
+  const plate = (w, y) => `<rect x="${-w / 2}" y="${y}" width="${w}" height="5.5" rx="2.7" fill="${SLAB}" ${S(2)}/><path d="M${-w / 2 + 4},${y + 3.6} H${w / 2 - 4}" stroke="${GOLD}" stroke-width="1.5" stroke-linecap="round"/>`;
+  P.stand = { name: "truffle stand", box: [-29, -80, 29, 0],
+    draw(v) {
+      return `<rect x="-12" y="-4" width="24" height="4" rx="2" fill="${GOLD}" ${S(1.8)}/><path d="M-3.5,-4 C-3.5,-7 -6,-8 -6,-10 H6 C6,-8 3.5,-7 3.5,-4 Z" fill="${GOLD}" ${S(1.8)}/>` +
+        tube("M0,-12 V-70", GOLD, 2, 5) + `<circle cx="0" cy="-74.4" r="3.6" fill="none" ${S(4.6)}/><circle cx="0" cy="-74.4" r="3.6" fill="none" stroke="${GOLD}" stroke-width="1.8"/>` +
+        `<g class="tr tr-a">${truf(v.a, -14, -13.5, 0.6)}</g><g class="tr tr-b">${truf(v.b, 14, -13.5, 0.6)}</g>${plate(58, -15)}` +
+        `<g class="tr tr-c">${truf(v.c, 0, -45, 0.56)}</g>${plate(36, -46.5)}`;
+    },
+    // one truffle swaps flavour (always to a different kind of chocolate, so the shape and the colour both change) or is gone
+    more(it) {
+      const out = [];
+      for (const k of ["a", "b", "c"]) {
+        const now = it.v[k]; if (!now || now === "none") continue;
+        out.push({ kind: "missing", to: { v: { [k]: "none" } }, say: `The ${TRUF_NAME[now]} is back!` });
+        for (const t of TRUFS) if (SHELL[t] !== SHELL[now] && !["a", "b", "c"].some((j) => it.v[j] === t)) out.push({ kind: "swap", to: { v: { [k]: t } }, say: `There's the ${TRUF_NAME[now]} I remember!` });
+      }
+      return out;
+    } };
+
+  // a grandfather clock, the shop's showpiece: five designs, one per shop (v.d). Stands on 0,0, 40 wide, up to 165 tall.
+  // The hands (v.k) are what may change; the pendulum swings gently in both pictures alike.
+  const CLOCKS = [
+    { name: "walnut moon-dial", c: WOOD, t: WOOD2, in: "#f3ead0", top: "moon" },
+    { name: "green lacquer", c: COL.sage, t: GOLD, in: "#f3ead0", top: "cornice" },
+    { name: "burgundy with brass finials", c: COL.coral, t: GOLD, in: "#f3ead0", top: "finials" },
+    { name: "slim cream and gold", c: COL.cream, t: GOLD, in: "#fffaf3", top: "point", slim: true },
+    { name: "scroll-top sun and moon", c: WOOD_D, t: WOOD2, in: "#f3ead0", top: "scroll" },
+  ];
+  const HANDS = { four: [[0, -10.6], [6.4, 3.7]], half8: [[0, 10.6], [-7.3, 1.9]] };   // [the long hand, the short hand]
+  function clockArt(d, k) {
+    const D = CLOCKS[d] || CLOCKS[0], c = D.c, t = D.t, hw = D.slim ? 11 : 13, bw = D.slim ? 15 : 17, hd = D.slim ? 16.5 : 18;
+    const R = (x, y, w, h, f, rx = 2, sw = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${S(sw)}/>`;
+    const hands = HANDS[k] || HANDS.four;
+    let top = "";
+    if (D.top === "moon") top = `<path d="M-17,-153 C-17,-166 17,-166 17,-153 Z" fill="${c}" ${S(2)}/><circle cx="0" cy="-157.4" r="3.6" fill="${GOLD}" ${S(1.2)}/><circle cx="1.8" cy="-158.4" r="2.9" fill="${c}"/>`;
+    else if (D.top === "cornice") top = R(-20, -160, 40, 7, t, 2.5) + `<path d="M-15,-156.5 H15" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`;
+    else if (D.top === "finials") top = `<path d="M-19,-153 L-4,-162 V-153 Z M19,-153 L4,-162 V-153 Z" fill="${c}" ${S(2)}/>` + [[-15, -158], [15, -158], [0, -161]].map(([x, y]) => `<path d="M${x},${y + 5.5} V${y + 2}" ${S(2.6)}/><circle cx="${x}" cy="${y}" r="2.8" fill="${GOLD}" ${S(1.4)}/>`).join("");
+    else if (D.top === "point") top = `<path d="M-18,-153 L0,-165 L18,-153 Z" fill="${c}" ${S(2)}/><path d="M-10,-155 L0,-161.4 L10,-155" fill="none" stroke="${GOLD}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    else top = tube("M-18,-153 C-18,-162 -8,-164 -5.4,-158.6", c, 2.6, 5.8) + tube("M18,-153 C18,-162 8,-164 5.4,-158.6", c, 2.6, 5.8) +
+      `<circle cx="-5.2" cy="-157.6" r="2.3" fill="${GOLD}" ${S(1.3)}/><circle cx="5.2" cy="-157.6" r="2.3" fill="${GOLD}" ${S(1.3)}/><path d="M0,-153.5 V-159" ${S(2.6)}/><circle cx="0" cy="-161.6" r="2.6" fill="${GOLD}" ${S(1.4)}/>`;
+    // the painted sun and moon over the dial (the scroll-top clock only): a navy lunette, a gold sun, a cream moon
+    const lun = D.top === "scroll" ? `<path d="M-11,-141.5 C-11,-152 11,-152 11,-141.5 Z" fill="${COL.sky}" ${S(1.3)}/><circle cx="-4.6" cy="-144.6" r="2.3" fill="${GOLD}"/><circle cx="4.8" cy="-144.8" r="2.2" fill="${CREAM}"/><circle cx="5.9" cy="-145.5" r="1.8" fill="${COL.sky}"/>` : "";
+    const fy = D.top === "scroll" ? -124.5 : -127, fr = D.top === "scroll" ? 12.4 : 13.6;
+    return shadow(44) +
+      R(-bw - 2, -5, bw * 2 + 4, 5, t, 2, 1.8) + R(-bw, -26, bw * 2, 22, c) + R(-bw + 5, -21, bw * 2 - 10, 12, "none", 1.5, 1.4) +   // the plinth
+      R(-hw, -104, hw * 2, 79, c) +                                                                                                 // the trunk
+      `<rect x="${-hw + 4}" y="-98" width="${hw * 2 - 8}" height="66" rx="${D.top === "moon" || D.top === "scroll" ? hw - 4 : 2}" fill="${D.in}" ${S(1.7)}/>` +   // the glass door
+      `<g transform="translate(0 -96)"><g class="pend"><path d="M0,0 V40" stroke="${GOLD2}" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="43" r="4.8" fill="${GOLD}" ${S(1.5)}/></g></g>` +
+      R(-hw - 3, -108, hw * 2 + 6, 5.5, t, 2, 1.8) +                                                                                // the waist
+      top + R(-hd, -154, hd * 2, 47, c) + lun +                                                                                     // the hood
+      `<g class="dial"><circle cx="0" cy="${fy}" r="${fr}" fill="${GOLD}" ${S(1.9)}/><circle cx="0" cy="${fy}" r="${fr - 2.4}" fill="${CREAM}" ${S(1.1)}/>` +
+      [0, 90, 180, 270].map((a) => `<path d="M0,${-fr + 3.6} v1.8" transform="translate(0 ${fy}) rotate(${a})" ${S(1.2)}/>`).join("") +
+      `<g transform="translate(0 ${fy}) scale(${(fr / 13.6).toFixed(3)})"><path d="M0,0 L${hands[0][0]},${hands[0][1] * 0.84}" ${S(1.6)}/><path d="M0,0 L${hands[1][0]},${hands[1][1]}" ${S(2.2)}/><circle r="1.6" fill="${INK}"/></g></g>`;
+  }
+  P.gclock = { name: "grandfather clock", box: [-20, -166, 20, 2], kinds: ["four", "half8"], kindSay: "The clock tells the right time again.",
+    draw(v) { return clockArt(v.d, v.k); } };
+
+  // a brass easel frame with a friend's photo in it (the house head-and-shoulders portrait, baked in js/friends.js)
+  P.photo = { name: "photo", box: [-17, -36, 17, 0],
+    draw(v) {
+      const F = (window.TEA_FRIENDS || {}).art || {}, f = F[v.who], c = nid("ph");
+      const pic = f ? `<svg x="-13" y="-32" width="26" height="27" viewBox="${f.vb}" preserveAspectRatio="xMidYMid slice" overflow="hidden">${f.svg}</svg>` : icon("heart", 0, -18, 16);
+      return `<path d="M-11,-3 L-15,0 M11,-3 L15,0" ${S(2.4)}/><rect x="-16.5" y="-35.5" width="33" height="34" rx="4" fill="${GOLD}" ${S(2)}/>` +
+        `<clipPath id="${c}"><rect x="-13" y="-32" width="26" height="27" rx="2"/></clipPath><rect x="-13" y="-32" width="26" height="27" rx="2" fill="#f3ead0"/><g clip-path="url(#${c})">${pic}</g>` +
+        `<rect x="-13" y="-32" width="26" height="27" rx="2" fill="none" ${S(1.5)}/><circle cx="-14.6" cy="-33.6" r="1" fill="${GOLD2}"/><circle cx="14.6" cy="-33.6" r="1" fill="${GOLD2}"/>`;
+    },
+    // the photo shows a different friend: only ever one whose colours are far from this one's (measured when baked)
+    more(it) {
+      const T = window.TEA_FRIENDS || {}, far = (T.far || {})[it.v.who] || [], name = ((T.art || {})[it.v.who] || {}).name || "my friend";
+      return far.map((who) => ({ kind: "swap", to: { v: { who } }, say: `That's ${name}'s photo, just as it was!` }));
+    } };
+
+  // a Persian-style rug, flat and seen from the front: a border band, a gold line, a middle medallion with two
+  // pendants, a fan in each corner and a cream fringe at both ends. Anchor: the middle of its bottom edge.
+  P.rug = { name: "rug", box: [-77, -27, 77, 1], cols: ["coral", "sky", "cream"],
+    draw(v) {
+      const f = COL[v.c], bd = v.c === "sky" ? COL.coral : COL.sky, m = v.c === "cream" ? COL.coral : COL.cream;
+      const loz = (x, w, h, fill, sw = 1.3) => `<path d="M${x - w},-13 L${x},${-13 - h} L${x + w},-13 L${x},${-13 + h} Z" fill="${fill}" ${S(sw)}/>`;
+      let fr = ""; for (let y = -23.5; y < -1; y += 3.6) fr += `M-76.4,${y} H-72 M72,${y} H76.4 `;
+      const fan = (x, y, sx, sy) => `<path d="M${x},${y} h${7 * sx} a7,6 0 0 ${sx * sy > 0 ? 1 : 0} ${-7 * sx},${6 * sy} Z" fill="${COL.butter}" ${S(1.1)}/>`;
+      return `<path d="${fr}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="${fr}" stroke="${CREAM}" stroke-width="1.1" stroke-linecap="round"/>` +
+        `<rect x="-72" y="-26" width="144" height="26" rx="2.5" fill="${bd}" ${S(2.2)}/>` +
+        `<rect x="-67.6" y="-21.8" width="135.2" height="17.6" rx="1.5" fill="${f}" stroke="${COL.butter}" stroke-width="1.6"/>` +
+        fan(-66.6, -20.8, 1, 1) + fan(66.6, -20.8, -1, 1) + fan(-66.6, -5.2, 1, -1) + fan(66.6, -5.2, -1, -1) +
+        loz(-33, 5, 3.4, m, 1.1) + loz(33, 5, 3.4, m, 1.1) + `<path d="M-27,-13 H-21 M21,-13 H27" stroke="${COL.butter}" stroke-width="1.5" stroke-linecap="round"/>` +
+        loz(0, 19, 7.4, COL.butter, 1.4) + loz(0, 11.5, 4.4, bd, 1.1) + `<circle cx="0" cy="-13" r="1.7" fill="${COL.cream}"/>`;
+    } };
+  // ===== the end of the shared shop kit =====
 
   // -- the wall --
-  P.window = { name: "window", box: [-9, -11, 75, 49], cols: ["coral", "sky", "butter"], noun: "awning", sun: true,
+  P.window = { name: "window", box: [-6, -11, 50, 49], cols: ["coral", "sky", "butter", "sage"], noun: "awning", sun: true,
     draw(v) {
-      const c = nid("w"), sx = v.sun === "l" ? 17 : 49, cx = v.sun === "l" ? 49 : 17;
-      let aw = "M-9,-11 H75 V1"; for (let i = 0; i < 5; i++) aw += " q-8.4,9 -16.8,0";
-      return `<rect x="-5" y="-5" width="76" height="48" rx="6" fill="${WOOD2}" ${S(2.2)}/>` +
-        `<clipPath id="${c}"><rect width="66" height="38" rx="2"/></clipPath><g clip-path="url(#${c})"><rect width="66" height="38" fill="#d6eefa"/>` +
-        icon("sun", sx, 13, 19) + cloud(cx, 13, 0.52, 1.3) +
-        `<path d="M-6,42 C10,18 30,20 46,42 Z" fill="${GRN}"/><path d="M26,42 C40,24 60,24 76,42 Z" fill="#bfe0a2"/></g>` +
-        `<rect width="66" height="38" rx="2" fill="none" ${S(2)}/><path d="M33,0 V38 M0,19 H66" ${S(2.2)}/>` +
-        `<path d="${aw} Z" fill="${COL[v.c]}" ${S(2.2)}/><rect x="-9" y="42" width="84" height="7" rx="3" fill="${WOOD2}" ${S(2.2)}/>`;
-    } };
-  const PICS = {
-    cup: () => `<path d="M7,-2 c6,-1 6,7 0,6" fill="none" ${S(1.8)}/><path d="M-9,-5 h17 v5 c0,6 -3,8 -8.5,8 s-8.5,-2 -8.5,-8 Z" fill="${COL.coral}" ${S(1.8)}/><path d="M-11,11 h21" ${S(1.8)}/><path d="M-3,-9 c-2,-3 2,-4 0,-7 M3,-9 c-2,-3 2,-4 0,-7" fill="none" stroke="#d9b8a6" stroke-width="1.6" stroke-linecap="round"/>`,
-    heart: () => icon("heart", 0, 0, 24), flower: () => icon("flower", 0, 0, 24), star: () => icon("star", 0, 0, 24),
-    leaf: () => leaf(0, 0, 1.7),
-  };
-  P.frame = { name: "picture", box: [-20, -27, 20, 22], kinds: ["cup", "heart", "flower", "star", "leaf"], gone: true,
-    draw(v) {
-      return `<path d="M0,-27 L-9,-21 M0,-27 L9,-21" ${S(1.6)}/><circle cx="0" cy="-27" r="1.8" fill="${INK}"/><rect x="-20" y="-22" width="40" height="44" rx="4" fill="${GOLD}" ${S(2.2)}/>` +
-        `<rect x="-15" y="-17" width="30" height="34" rx="2" fill="#eaf4dc" ${S(1.6)}/>${PICS[v.k]()}`;
-    } };
-  P.clock = { name: "clock", box: [-20, -21, 20, 21], cols: ["coral", "sky", "butter"], gone: true,
-    draw(v) {
-      return `<circle r="19.5" fill="${COL[v.c]}" ${S(2.2)}/><circle r="14" fill="${CREAM}" ${S(1.6)}/>` +
-        [0, 90, 180, 270].map((a) => `<path d="M0,-11.5 v2.5" transform="rotate(${a})" ${S(1.5)}/>`).join("") + `<path d="M0,0 V-8.5 M0,0 L6,3" ${S(2)}/><circle r="1.8" fill="${INK}"/>`;
+      const c = nid("w"), sx = v.sun === "l" ? 11 : 33, cx = v.sun === "l" ? 33 : 11;
+      let aw = "M-6,-11 H50 V1"; for (let i = 0; i < 4; i++) aw += " q-7,8 -14,0";
+      return `<rect x="-4" y="-5" width="52" height="48" rx="6" fill="${WOOD2}" ${S(2.2)}/>` +
+        `<clipPath id="${c}"><rect width="44" height="38" rx="2"/></clipPath><g clip-path="url(#${c})"><rect width="44" height="38" fill="#d9ecf2"/>` +
+        icon("sun", sx, 9.5, 15) + cloud(cx, 11, 0.42, 1.2) +
+        `<path d="M-6,42 C6,20 20,22 32,42 Z" fill="${GRN}"/><path d="M16,42 C28,26 42,26 52,42 Z" fill="#a9c990"/></g>` +
+        `<rect width="44" height="38" rx="2" fill="none" ${S(2)}/><path d="M22,0 V38 M0,19 H44" ${S(2.2)}/>` +
+        `<path d="${aw} Z" fill="${COL[v.c]}" ${S(2.2)}/><rect x="-6" y="42" width="56" height="7" rx="3" fill="${WOOD2}" ${S(2.2)}/>`;
     } };
 
   // -- the ceiling: a rail of hanging cups, or a tea-leaf garland --
-  P.railcup = { name: "hanging cup", box: [-12, 0, 18.5, 27], lop: true, cols: ["coral", "butter", "sage", "sky"], gone: true,
+  // a cream cup with a brass rim and a coloured band, hung from a little hook; one D-loop handle
+  P.railcup = { name: "hanging cup", box: [-12, 0, 18.5, 27.5], lop: true, cols: ["coral", "butter", "sage"], gone: true,
     draw(v) {
-      const body = "M-11,6 H11 V14 C11,22 7,26 0,26 C-7,26 -11,22 -11,14 Z";
-      return `<path d="M0,0 V6" ${S(1.8)}/>` + tube("M11,9.5 c6.5,-1 6.5,10 -1,9", TIN, 1.9, 5.5) +
-        `<path d="${body}" fill="${TIN}"/><path d="M-11,10.5 H11 V17.5 H-11 Z" fill="${COL[v.c]}"/><path d="${body}" fill="none" ${S(2)}/>`;
+      const body = "M-11,7 H11 V15 C11,23 7,27 0,27 C-7,27 -11,23 -11,15 Z";
+      return `<path d="M0,0 V2.2 a2.5,2.5 0 1 0 2.5,2.5" fill="none" ${S(1.7)}/>` + tube("M11,10 C17.4,9.4 17.4,19.6 9.6,19", TIN, 1.9, 5.5) +
+        `<path d="${body}" fill="${TIN}"/><path d="M-11,13 H11 V19 H-11 Z" fill="${COL[v.c]}"/><path d="M-10,9.3 H10" stroke="${GOLD}" stroke-width="1.6" stroke-linecap="round"/><path d="${body}" fill="none" ${S(2)}/>`;
     } };
   P.bloom = { name: "blossom", box: [-17, -11, 17, 15], cols: ["cream", "coral"], gone: true,
     draw(v) {
-      return leaf(-11, 2, 1, -20, GRN) + leaf(11, 2, 1, 110, "#8fc27a") +
-        [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-5.8" rx="4.8" ry="6" fill="${COL[v.c]}" transform="translate(0 2) rotate(${a})" ${S(1.4)}/>`).join("") + `<circle cx="0" cy="2" r="4" fill="#ffd45e" ${S(1.4)}/>`;
-    } };
-
-  // -- the shelves --
-  P.pot = { name: "little teapot", box: [-25, -29, 21, 0], lop: true, cols: ["butter", "coral", "sky"], gone: true,
-    draw(v) {
-      const c = COL[v.c], body = "M-13,-16 C-13,-25 13,-25 13,-16 V-5 C13,-2 10,0 7,0 H-7 C-10,0 -13,-2 -13,-5 Z";
-      return `<path d="M11,-13 c9,-2 9,9 0,8" fill="none" ${S(2)}/><path d="M-11,-6 C-19,-7 -18,-15 -24,-20 L-20,-24 C-15,-19 -15,-14 -11,-13 Z" fill="${CREAM}" ${S(1.8)}/>` +
-        `<path d="${body}" fill="${CREAM}"/><path d="M-13,-12 H13 V-6.5 H-13 Z" fill="${c}"/><path d="${body}" fill="none" ${S(2)}/>` +
-        `<ellipse cx="0" cy="-22" rx="8.5" ry="3" fill="${c}" ${S(1.6)}/><circle cx="0" cy="-26" r="2.4" fill="${c}" ${S(1.4)}/>`;
-    } };
-  P.plant = { name: "little plant", box: [-13, -31, 13, 0], cols: ["coral", "sky", "butter"], gone: true, noun: "little plant pot",
-    draw(v) {
-      return `<path d="M0,-12 C-11,-15 -13,-27 -5,-31 C-2,-25 0,-20 0,-12 C0,-21 4,-28 11,-29 C13,-21 8,-14 0,-12" fill="${GRN}" ${S(1.8)}/>` +
-        `<path d="M-9,0 l-1.5,-9 h21 l-1.5,9 Z" fill="${COL[v.c]}" ${S(1.8)}/><rect x="-11.5" y="-13" width="23" height="5" rx="2" fill="${COL[v.c]}" ${S(1.8)}/>`;
-    } };
-  P.leafjar = { name: "jar of tea leaves", box: [-12, -30, 12, 0], cols: ["coral", "sky", "butter"], gone: true, noun: "tea jar lid",
-    draw(v) {
-      return `<rect x="-11" y="-23" width="22" height="23" rx="5" fill="${GLASS}" ${S(1.9)}/><path d="M-9.5,-12 q5,-4 9.5,0 q5,3 9.5,-1 V-5 C9.5,-2.5 8,-1.5 6,-1.5 H-6 C-8,-1.5 -9.5,-2.5 -9.5,-5 Z" fill="${GRN2}"/>` +
-        `<rect x="-11" y="-23" width="22" height="23" rx="5" fill="none" ${S(1.9)}/><rect x="-9.5" y="-29" width="19" height="7" rx="2.5" fill="${COL[v.c]}" ${S(1.8)}/>`;
+      return leaf(-11, 2, 1, -20, GRN) + leaf(11, 2, 1, 110, GRN3) +
+        [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-5.8" rx="4.8" ry="6" fill="${COL[v.c]}" transform="translate(0 2) rotate(${a})" ${S(1.4)}/>`).join("") + `<circle cx="0" cy="2" r="4" fill="${COL.butter}" ${S(1.4)}/>`;
     } };
 
   // -- the counter --
-  const CAKES = { strawberry: ["#f9e3c4", "#ffd6e0", "#ef6f6f"], chocolate: ["#d9a877", "#9a6a45", "#fff9ec"] };
-  P.dome = { name: "cake dome", box: [-26, -49, 26, 0], kinds: ["strawberry", "chocolate", "none"], kindNoun: "cake",
+  P.sugar = { name: "sugar jar", box: [-15, -27, 15, 0], cols: ["coral", "sky", "butter", "sage"], gone: true, noun: "sugar jar lid",
     draw(v) {
-      const k = CAKES[v.k];
-      const cake = k ? `<path d="M-16,-8 V-21 C-16,-27 16,-27 16,-21 V-8 Z" fill="${k[0]}" ${S(2)}/><path d="M-16,-20 C-16,-27 16,-27 16,-20 C11,-15 7,-20 2,-16 C-3,-20 -8,-15 -16,-20 Z" fill="${k[1]}" ${S(1.6)}/><circle cx="0" cy="-28" r="3.4" fill="${k[2]}" ${S(1.4)}/>` : "";
-      return `<path d="M-4,0 V-6 H4 V0 Z" fill="${CREAM}" ${S(2)}/><ellipse cx="0" cy="-6" rx="25" ry="4.4" fill="${CREAM}" ${S(2.2)}/><g class="cake">${cake}</g>` +
-        `<g class="glass"><path d="M-22,-8 C-22,-50 22,-50 22,-8" fill="${GLASS}" fill-opacity=".45" ${S(2.2)}/><circle cx="0" cy="-42" r="3" fill="${GOLD}" ${S(1.8)}/>` +
-        `<path d="M-15.5,-20 C-14.5,-27 -11,-33 -6,-36" fill="none" stroke="${CREAM}" stroke-width="2.2" stroke-linecap="round"/></g>`;
+      const cube = (x, y, r) => `<rect x="${x - 3.8}" y="${y - 3.8}" width="7.6" height="7.6" rx="1.5" fill="#fff" ${S(1.2)} transform="rotate(${r} ${x} ${y})"/>`;
+      return `<rect x="-13.5" y="-19.5" width="27" height="19.5" rx="5.5" fill="${GLASS}" ${S(2)}/>${cube(-5.2, -5.6, 8)}${cube(5, -6, -10)}${cube(0, -12.6, 18)}` +
+        `<rect x="-13.5" y="-19.5" width="27" height="19.5" rx="5.5" fill="none" ${S(2)}/><rect x="-4.5" y="-26.4" width="9" height="3.4" rx="1.4" fill="${COL[v.c]}" ${S(1.5)}/><rect x="-12" y="-24.2" width="24" height="6" rx="2.5" fill="${COL[v.c]}" ${S(1.8)}/>`;
     } };
-  P.sugar = { name: "sugar jar", box: [-16, -30, 16, 0], cols: ["coral", "sky", "butter"], gone: true, noun: "sugar jar lid",
+  // two cream or yellow cups with a brass band, on a brass-edged saucer
+  P.cups = { name: "stack of cups", box: [-16, -26, 19, 2], cols: ["cream", "butter"], gone: true,
     draw(v) {
-      const cube = (x, y, r) => `<rect x="${x - 4}" y="${y - 4}" width="8" height="8" rx="1.6" fill="#fff" ${S(1.2)} transform="rotate(${r} ${x} ${y})"/>`;
-      return `<rect x="-14" y="-23" width="28" height="23" rx="6" fill="${GLASS}" ${S(2)}/>${cube(-5.5, -6, 8)}${cube(5, -6.5, -10)}${cube(0, -14, 18)}` +
-        `<rect x="-14" y="-23" width="28" height="23" rx="6" fill="none" ${S(2)}/><rect x="-12" y="-28" width="24" height="6.5" rx="2.5" fill="${COL[v.c]}" ${S(1.8)}/><circle cx="0" cy="-29.5" r="2.3" fill="${COL[v.c]}" ${S(1.4)}/>`;
+      const col = v.c === "cream" ? "#fff8e8" : COL.butter, band = v.c === "cream" ? GOLD : GOLD2;
+      const c = (y) => tube(`M9.4,${y - 9.6} C15.6,${y - 10} 15.6,${y - 3} 8.4,${y - 3.4}`, col, 1.7, 5) +
+        `<path d="M-10,${y - 12.4} h20 v5.6 c0,5 -4,6.8 -10,6.8 s-10,-1.8 -10,-6.8 Z" fill="${col}" ${S(1.9)}/><path d="M-9,${y - 9.2} h18" stroke="${band}" stroke-width="1.5" stroke-linecap="round"/>`;
+      return `<ellipse cx="0" cy="-1.5" rx="15" ry="3" fill="${col}" ${S(1.8)}/><path d="M-10.5,-.6 C-4,.9 4,.9 10.5,-.6" fill="none" stroke="${band}" stroke-width="1.3" stroke-linecap="round"/>${c(-2)}${c(-12.6)}`;
     } };
-  P.cups = { name: "stack of cups", box: [-16, -27, 19, 2], cols: ["sage", "sky", "butter", "coral"], gone: true,
-    draw(v) {
-      const c = (y, col) => `<path d="M9,${y - 10} c7,-1 7,8 -1,7" fill="none" ${S(1.8)}/><path d="M-10,${y - 13} h20 v6 c0,5 -4,7 -10,7 s-10,-2 -10,-7 Z" fill="${col}" ${S(1.9)}/>`;
-      return `<ellipse cx="0" cy="-1.5" rx="15" ry="3" fill="${CREAM}" ${S(1.8)}/>${c(-2, COL[v.c])}${c(-13, COL[v.c])}`;
-    } };
-  P.towel = { name: "tea towel", box: [-14, -2, 14, 35], cols: ["sky", "coral", "butter"], gone: true,
+  P.towel = { name: "tea towel", box: [-14, -2, 14, 35], cols: ["sky", "coral", "butter", "sage"], gone: true,
     draw(v) {
       const d = "M-12,0 H12 V30 q-3,4 -6,0 q-3,4 -6,0 q-3,4 -6,0 q-3,4 -6,0 Z";
       return `<path d="${d}" fill="${TIN}"/><path d="M-12,17 H12 V25 H-12 Z" fill="${COL[v.c]}"/><path d="M-12,8 H12" stroke="${COL[v.c]}" stroke-width="3"/>` +
-        `<path d="${d}" fill="none" ${S(2)}/><rect x="-14" y="-2" width="28" height="4.5" rx="2" fill="${WOOD2}" ${S(1.7)}/>`;
+        `<path d="${d}" fill="none" ${S(2)}/><rect x="-14" y="-2" width="28" height="4.5" rx="2" fill="${GOLD}" ${S(1.7)}/>`;
     } };
 
   // -- the floor --
-  P.bigplant = { name: "big plant", box: [-31, -77, 31, 2], cols: ["coral", "sky", "butter"], kinds: ["leafy", "flower"], kindNoun: "big plant", noun: "big plant pot",
+  P.bigplant = { name: "big plant", box: [-31, -77, 31, 2], cols: ["terra", "butter", "cream"], kinds: ["leafy", "flower"], kindNoun: "big plant", noun: "big plant pot",
     draw(v) {
       const c = COL[v.c];
-      return `<ellipse cx="0" cy="1" rx="24" ry="4" fill="#000" opacity=".08"/>` +
+      return shadow(50) +
         `<path d="M0,-30 C-6,-46 -22,-52 -30,-46 C-26,-36 -14,-30 0,-30 Z M0,-30 C6,-48 22,-56 31,-50 C28,-38 14,-30 0,-30 Z M0,-30 C-10,-52 -8,-70 0,-76 C8,-70 10,-52 0,-30 Z" fill="${GRN}" ${S(2)}/>` +
         `<path d="M0,-30 C-4,-44 -16,-58 -24,-62 C-26,-50 -14,-36 0,-30 Z M0,-30 C4,-44 16,-60 24,-64 C27,-52 14,-36 0,-30 Z" fill="${GRN2}" ${S(2)}/>` +
         (v.k === "flower" ? icon("flower", -19, -52, 15) + icon("flower", 20, -55, 15) + icon("flower", 1, -66, 15) : "") +
         `<path d="M-15,0 l-3,-28 h36 l-3,28 Z" fill="${c}" ${S(2.2)}/><rect x="-20" y="-33" width="40" height="8" rx="3" fill="${c}" ${S(2.2)}/>`;
     } };
-  P.basket = { name: "yarn basket", box: [-18, -37, 18, 1], cols: ["coral", "sky", "butter"], gone: true, slide: true, noun: "yarn",
-    draw(v) {
-      const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="7.5" fill="${COL[v.c]}" ${S(1.7)}/><path d="M${x - 5},${y - 2} q5,-4 10,1 M${x - 4},${y + 3} q4,-3 9,0" fill="none" ${S(1.1)}/>`;
-      return tube("M-13,-18 C-13,-40 13,-40 13,-18", WOOD2, 2.4, 6) + ball(-7, -21) + ball(7, -22) + ball(0, -27) +
-        `<path d="M-17,-19 H17 L14,-3 C13.5,-1 12,0 10,0 H-10 C-12,0 -13.5,-1 -14,-3 Z" fill="${WOOD}" ${S(2.2)}/><path d="M-15.5,-12 H15.5 M-14.5,-6 H14.5" stroke="${RAIL}" stroke-width="1.8" stroke-linecap="round"/>`;
+  // a burlap sack of tea leaves, its top rolled open (swap this part for another floor piece if the sack goes)
+  P.sack = { name: "sack of tea leaves", box: [-18, -37, 18, 2], gone: true, slide: true,
+    draw() {
+      return shadow(34) + leaf(-6, -30, 1.15, 20, GRN2) + leaf(6, -31, 1.15, 80, GRN) + leaf(0, -34, 1.1, 50, GRN3) +
+        `<path d="M-13,-25 C-19,-17 -18,-6 -15,-1 C-14,.4 -12,1 -10,1 H10 C12,1 14,.4 15,-1 C18,-6 19,-17 13,-25 Z" fill="${BURLAP}" ${S(2.2)}/>` +
+        `<path d="M-9,-8 q2,2 4,0 M3,-5 q2,2 4,0 M-12,-15 q1.6,1.6 3.2,0 M9,-16 q1.6,1.6 3.2,0" fill="none" stroke="${BURLAP2}" stroke-width="1.3" stroke-linecap="round"/>` +
+        `<rect x="-15" y="-29" width="30" height="7" rx="3.5" fill="${BURLAP2}" ${S(2)}/>` +
+        `<rect x="-6.5" y="-19" width="13" height="12" rx="2" fill="${CREAM}" ${S(1.3)}/>` + leaf(0, -13, 0.72, 0, GRN2);
     } };
-  P.stool = { name: "stool", box: [-18, -33, 18, 1], cols: ["coral", "sky", "butter"], gone: true, slide: true, noun: "stool cushion",
+  P.stool = { name: "stool", box: [-18, -33, 18, 2], cols: ["coral", "sky", "butter", "sage"], gone: true, slide: true, noun: "stool cushion",
     draw(v) {
       const legs = "M-11,-20 L-14,0 M11,-20 L14,0 M0,-20 V-1";
-      return `<path d="${legs}" ${S(4.6)}/><path d="${legs}" stroke="${WOOD}" stroke-width="1.6" stroke-linecap="round"/>` +
+      return shadow(34) + `<path d="${legs}" ${S(4.6)}/><path d="${legs}" stroke="${WOOD}" stroke-width="1.6" stroke-linecap="round"/>` +
         `<rect x="-17" y="-24" width="34" height="6" rx="3" fill="${WOOD2}" ${S(2)}/><path d="M-15,-24 C-15,-34 15,-34 15,-24 Z" fill="${COL[v.c]}" ${S(2)}/>`;
     } };
-  P.can = { name: "watering can", box: [-26, -31, 22, 1], lop: true, cols: ["sky", "coral", "butter"], gone: true, slide: true,
+  // a watering can with a proper rose on its spout
+  P.can = { name: "watering can", box: [-27, -31, 22, 2], lop: true, cols: ["butter", "coral", "sky", "sage"], gone: true, slide: true,
     draw(v) {
       const c = COL[v.c], body = "M-12,-22 H12 V-4 C12,-1.5 10,0 8,0 H-8 C-10,0 -12,-1.5 -12,-4 Z";
-      return `<path d="M11,-18 C24,-20 24,-3 11,-5" fill="none" ${S(2.2)}/><path d="M-11,-8 L-22,-24 L-26,-21 L-24,-28 L-17,-29 L-19,-25 L-11,-15 Z" fill="${c}" ${S(2)}/>` +
-        `<path d="${body}" fill="${c}"/><path d="M-12,-15 H12" stroke="${CREAM}" stroke-width="2.6"/><path d="${body}" fill="none" ${S(2.2)}/>` +
+      return shadow(32) + `<path d="M11,-18 C24,-20 24,-3 11,-5" fill="none" ${S(2.2)}/>` + tube("M-11,-9 L-20.5,-22.5", c, 3.4, 7.2) +
+        `<g transform="translate(-21.6 -24) rotate(-35)"><rect x="-5" y="-5.2" width="10" height="5.6" rx="2.2" fill="${c}" ${S(1.7)}/><circle cx="-2.4" cy="-2.6" r=".7" fill="${INK}"/><circle cx="0" cy="-2.6" r=".7" fill="${INK}"/><circle cx="2.4" cy="-2.6" r=".7" fill="${INK}"/></g>` +
+        `<path d="${body}" fill="${c}"/><path d="M-12,-15 H12" stroke="${v.c === "butter" ? CREAM : GOLD}" stroke-width="2.2"/><path d="${body}" fill="none" ${S(2.2)}/>` +
         `<path d="M-8,-22 C-8,-31 8,-31 8,-22" fill="none" ${S(2)}/>`;
     } };
 
   // -- the table --
-  P.teacup = { name: "teacup", box: [-17, -11, 19, 11], cols: ["red", "sky"], gone: true,
-    draw(v) { return `<g transform="scale(.7)">${window.TEA_ROSIE.cupInner({ rim: COL[v.c] })}</g>`; } };
-  P.treat = { name: "slice of cake", box: [-17, -22, 17, 4], kinds: ["strawberry", "chocolate"], gone: true,
+  P.pot = { name: "little teapot", box: [-25, -29, 21, 0], lop: true, cols: ["butter", "coral", "sky", "sage"], gone: true,
     draw(v) {
-      const k = CAKES[v.k], d = "M-12,-1 L-9.5,-17 L12,-9.5 L12,-1 Z";
-      return `<ellipse cx="0" cy="0" rx="16" ry="3.8" fill="${CREAM}" ${S(1.8)}/><path d="${d}" fill="${k[0]}"/><path d="M-9.5,-17 L12,-9.5 L12,-5.5 L-10.2,-13 Z" fill="${k[1]}"/>` +
-        `<path d="${d}" fill="none" ${S(1.8)}/><circle cx="-4" cy="-18.5" r="3" fill="${k[2]}" ${S(1.3)}/>`;
+      const c = COL[v.c], body = "M-13,-16 C-13,-25 13,-25 13,-16 V-5 C13,-2 10,0 7,0 H-7 C-10,0 -13,-2 -13,-5 Z";
+      return `<path d="M11,-13 c9,-2 9,9 0,8" fill="none" ${S(2)}/><path d="M-11,-6 C-19,-7 -18,-15 -24,-20 L-20,-24 C-15,-19 -15,-14 -11,-13 Z" fill="#fff8e8" ${S(1.8)}/>` +
+        `<path d="${body}" fill="#fff8e8"/><path d="M-13,-12 H13 V-6.5 H-13 Z" fill="${c}"/><path d="${body}" fill="none" ${S(2)}/>` +
+        `<ellipse cx="0" cy="-22" rx="8.5" ry="3" fill="${c}" ${S(1.6)}/><circle cx="0" cy="-26" r="2.4" fill="${GOLD}" ${S(1.4)}/>`;
     } };
 
   // ---------- item geometry ----------
@@ -213,10 +306,13 @@
     return { x0: b[0], y0: b[1], x1: b[2], y1: b[3], cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2 };
   }
 
-  // things that never change but must never be hidden or hide a change: Rosie, and the visiting friend
-  const ROSIE = { x: 132, y: 29, w: 116, h: 129 }, ROSIE_BOX = [139, 50, 250, 138];
-  const FRIEND = { cx: 318, feet: 258, k: 0.39 }, FRIEND_BOX = [276, 145, 366, 260];
-  const TABLE = { x: 246, y: 226, rx: 50 };
+  // things that never change but must never be hidden or hide a change: Rosie (drawn at nine tenths), the dragon
+  // kettle on its shelf, and the table. FRIEND is where Lenteja stands in the menu's picture only.
+  const ROSIE = { x: 156.8, y: 35.9, w: 104.4, h: 116.1 }, ROSIE_BOX = [159, 50, 260, 138];
+  const DRAGON = { x: 303, y: 98, k: 0.8 }, DRAGON_BOX = [266, 58, 326, 98];
+  const TABLE = { x: 322, y: 226, rx: 40 }, TABLE_BOX = [301, 230, 343, 260];
+  const FRIEND = { cx: 268, feet: 256, k: 0.38 }, YOUR_CUP = { x: 292, y: 213 };
+  const FIXED = [ROSIE_BOX, DRAGON_BOX];
 
   // ---------- the puzzle maker ----------
   function rng(seed) {
@@ -230,59 +326,55 @@
   }
   const SIZES = { easy: 5, medium: 7, hard: 10 };
   // how often each kind of change turns up; Hard leans on the gentler ones (flips, moves, colours)
-  const WEIGHT = { easy: { missing: 4, swap: 3, colour: 2, flip: 1, move: 0.6 }, medium: { missing: 2.4, swap: 2, colour: 2.4, flip: 2, move: 1.6 }, hard: { missing: 1, swap: 1.2, colour: 2.6, flip: 3, move: 3 } };
-  const REGION = { ceil: "up along the ceiling", wall: "on the wall", shelf: "on the shelves", counter: "along the counter", floor: "down on the floor", table: "at the little table" };
+  const WEIGHT = { easy: { missing: 4, swap: 3, colour: 2, flip: 1, move: 0.6 }, medium: { missing: 2.4, swap: 2, colour: 2.4, flip: 2, move: 1.6 }, hard: { missing: 1, swap: 1.4, colour: 2.6, flip: 3, move: 3 } };
+  const REGION = { ceil: "up along the ceiling", wall: "on the wall", shelf: "on the shelves", counter: "along the counter", floor: "down on the floor", table: "at the little table", clock: "at the grandfather clock" };
 
   function shop(R) {
     const items = [], add = (o) => { items.push(Object.assign({ v: {} }, o)); };
     const cols = (part) => R.pick(P[part].cols);
     // wall
-    add({ id: "window", part: "window", x: 11, y: 47, region: "wall", v: { c: cols("window"), sun: R.pick(["l", "r"]) } });
-    if (R.next() < 0.72) add({ id: "frame", part: "frame", x: 114, y: 66, region: "wall", v: { k: R.pick(P.frame.kinds) } });
-    else add({ id: "frame", part: "clock", x: 114, y: 66, region: "wall", v: { c: cols("clock") } });
+    add({ id: "window", part: "window", x: 47, y: 46, region: "wall", v: { c: cols("window"), sun: R.pick(["l", "r"]) } });
     // ceiling
     const ceiling = R.next() < 0.6 ? "rail" : "garland";
     if (ceiling === "rail") {
-      const cs = R.shuffle(["coral", "butter", "sage", "sky"]); cs.push(cs[0]);
-      [92, 129, 166, 203, 240].forEach((x, i) => add({ id: "rail" + i, part: "railcup", x, y: 7, region: "ceil", group: "rail", v: { c: cs[i] }, flip: R.next() < 0.5 }));
+      const cs = R.shuffle(P.railcup.cols);
+      [92, 129, 166, 203, 240].forEach((x, i) => add({ id: "rail" + i, part: "railcup", x, y: 7, region: "ceil", group: "rail", v: { c: cs[i % 3] }, flip: R.next() < 0.5 }));
     } else {
       [[112, 14.5], [166, 19], [220, 14.5]].forEach(([x, y], i) => add({ id: "bloom" + i, part: "bloom", x, y: y + 2, region: "ceil", group: "garland", v: { c: "cream" } }));
     }
-    // shelves
-    const tc = R.shuffle(P.tin.cols), tm = R.shuffle(["leaf", "flower", "star", "dot", "heart"]);
-    [280, 314, 348].forEach((x, i) => add({ id: "tin" + i, part: "tin", x, y: 58, region: "shelf", group: "shelf1", v: { c: tc[i], m: tm[i], sq: R.next() < 0.4 } }));
-    add({ id: "pot", part: "pot", x: 287, y: 98, region: "shelf", group: "shelf2", v: { c: cols("pot") }, flip: false });
-    const small = R.shuffle(["plant", "leafjar"]);
-    [325, 351].forEach((x, i) => add({ id: "sh" + i, part: small[i], x, y: 98, region: "shelf", group: "shelf2", v: { c: cols(small[i]) } }));
+    // shelves: three tins above; the dragon kettle (never changes) and a friend's photo below
+    const tc = R.shuffle(P.tin.cols), tm = R.shuffle(["leaf", "flower", "star", "sparkle", "heart"]);
+    [281, 314, 347].forEach((x, i) => add({ id: "tin" + i, part: "tin", x, y: 50, region: "shelf", group: "shelf1", v: { c: tc[i], m: tm[i], sq: R.next() < 0.4 } }));
+    const cast = (window.TEA_FRIENDS || {}).order || [];
+    add({ id: "photo", part: "photo", x: 345, y: 98, region: "shelf", v: { who: cast.length ? R.pick(cast) : "" } });
     // counter
-    add({ id: "kettle", part: "kettle", x: 42, y: 138, region: "counter", v: { c: "butter" }, flip: R.next() < 0.3 });
-    add({ id: "dome", part: "dome", x: 113, y: 138, region: "counter", v: { k: R.pick(["strawberry", "chocolate"]) } });
-    add({ id: "sugar", part: "sugar", x: 286, y: 138, region: "counter", v: { c: cols("sugar") } });
-    add({ id: "cups", part: "cups", x: 335, y: 137, region: "counter", v: { c: cols("cups") } });
-    add({ id: "towel", part: "towel", x: 96, y: 150, region: "counter", v: { c: cols("towel") } });
+    add({ id: "kettle", part: "kettle", x: 71, y: 138, region: "counter", v: { c: "butter" }, flip: R.next() < 0.3 });
+    const tr = R.shuffle(TRUFS), three = [tr[0]]; for (const t of tr) if (three.length < 3 && three.every((u) => SHELL[u] !== SHELL[t])) three.push(t);
+    add({ id: "stand", part: "stand", x: 130, y: 138, region: "counter", v: { a: three[0], b: three[1], c: three[2] } });
+    add({ id: "sugar", part: "sugar", x: 283, y: 138, region: "counter", v: { c: cols("sugar") } });
+    add({ id: "cups", part: "cups", x: 332, y: 137, region: "counter", v: { c: cols("cups") } });
+    add({ id: "towel", part: "towel", x: 314, y: 150, region: "counter", v: { c: cols("towel") } });
     // floor
-    add({ id: "bigplant", part: "bigplant", x: 40, y: 250, region: "floor", v: { c: cols("bigplant"), k: R.pick(P.bigplant.kinds) } });
-    const fl = R.shuffle(["basket", "stool", "can"]);
-    [112, 168].forEach((x, i) => add({ id: "floor" + i, part: fl[i], x, y: 250, region: "floor", v: { c: cols(fl[i]) }, flip: fl[i] === "can" && R.next() < 0.5 }));
-    // table (drawn in front of the friend)
-    add({ id: "teacup", part: "teacup", x: 220, y: 213, region: "table", front: true, v: { c: "red" } });
-    add({ id: "treat", part: "treat", x: 268, y: 223, region: "table", front: true, v: { k: R.pick(P.treat.kinds) } });
+    add({ id: "rug", part: "rug", x: 284, y: 257, region: "rug", v: { c: R.pick(["coral", "sky"]) } });
+    add({ id: "clock", part: "gclock", x: 21, y: 252, region: "clock", v: { d: R.int(CLOCKS.length), k: R.pick(P.gclock.kinds) } });
+    add({ id: "bigplant", part: "bigplant", x: 72, y: 250, region: "floor", v: { c: R.pick(["terra", "terra", "cream"]), k: R.pick(P.bigplant.kinds) } });
+    const fl = R.shuffle(["sack", "stool", "can"]);
+    [131, 180].forEach((x, i) => add({ id: "floor" + i, part: fl[i], x, y: 250, region: "floor", v: P[fl[i]].cols ? { c: cols(fl[i]) } : {}, flip: fl[i] === "can" && R.next() < 0.5 }));
+    // the little table: a teapot left out
+    add({ id: "tpot", part: "pot", x: 330, y: 226, region: "table", v: { c: cols("pot") }, flip: R.next() < 0.5 });
     return { items, ceiling };
   }
 
   // every change an item allows
   function options(it) {
     const p = P[it.part], out = [];
-    if (p.cols && p.cols.length > 1 && it.v.c) for (const c of partners(it.v.c, p.cols)) out.push({ kind: "colour", to: { v: { c } }, noun: p.noun || p.name, col: COLNAME[it.v.c] });
+    if (p.cols && p.cols.length > 1 && it.v.c) for (const c of partners(it.v.c, p.cols)) out.push({ kind: "colour", to: { v: { c } }, noun: p.noun || p.name, col: (p.colName || {})[it.v.c] || COLNAME[it.v.c] });
     if (p.lop) out.push({ kind: "flip", to: { flip: !it.flip }, noun: p.name });
     if (p.gone) out.push({ kind: "missing", to: { gone: true }, noun: p.name });
     if (p.slide) for (const d of [-20, 20]) out.push({ kind: "move", to: { dx: d }, noun: p.name });
     if (p.sun) out.push({ kind: "move", to: { v: { sun: it.v.sun === "l" ? "r" : "l" } }, noun: "sun in the window" });
-    if (p.kinds) for (const k of p.kinds) if (k !== it.v.k) {
-      if (k === "none") out.push({ kind: "missing", to: { v: { k } }, noun: p.kindNoun });
-      else out.push({ kind: "swap", to: { v: { k } }, noun: p.kindNoun || p.name });
-    }
-    if (it.id === "frame") out.push(it.part === "frame" ? { kind: "swap", to: { part: "clock", v: { c: "sky" } }, noun: "picture" } : { kind: "swap", to: { part: "frame", v: { k: "cup" } }, noun: "clock" });
+    if (p.kinds) for (const k of p.kinds) if (k !== it.v.k) out.push({ kind: "swap", to: { v: { k } }, noun: p.kindNoun || p.name, say: p.kindSay });
+    if (p.more) out.push(...p.more(it));
     return out;
   }
   const SAY = {
@@ -294,12 +386,11 @@
     const n = SIZES[diff] || SIZES.medium, wt = WEIGHT[diff] || WEIGHT.medium;
     const R = rng(String(seed) + "/" + diff);
     const { items, ceiling } = shop(R);
-    const friendRoll = R.next();
     const boxes = new Map(items.map((i) => [i.id, box(i)]));
     const fits = (it, ch, chosen) => {
       const now = apply(it, ch.to), nb = box(now), hb = union(boxes.get(it.id), nb);
-      if (nb && (nb[0] < 1 || nb[2] > W - 1 || nb[1] < 0 || nb[3] > H - 2)) return false;
-      if (overlap(hb, ROSIE_BOX) || (!it.front && overlap(hb, FRIEND_BOX))) return false;
+      if (nb && (nb[0] < 0 || nb[2] > W || nb[1] < 0 || nb[3] > H)) return false;
+      if (FIXED.some((b) => overlap(hb, b)) || (it.region === "floor" && overlap(hb, TABLE_BOX))) return false;
       for (const o of items) if (o.id !== it.id && overlap(hb, boxes.get(o.id))) return false;   // never over a neighbour, in either picture
       const c = [(hb[0] + hb[2]) / 2, (hb[1] + hb[3]) / 2];
       for (const q of chosen) {
@@ -320,12 +411,12 @@
         let r = R.next() * total, ch = opts[opts.length - 1];
         for (const o of opts) { r -= o.w; if (r <= 0) { ch = o; break; } }
         const f = fits(it, ch, chosen); if (!f) continue;
-        chosen.push({ id: it.id, kind: ch.kind, to: ch.to, say: SAY[ch.kind](ch), region: it.region, group: it.group, hb: f.hb, c: f.c });
+        chosen.push({ id: it.id, kind: ch.kind, to: ch.to, say: ch.say || SAY[ch.kind](ch), region: it.region, group: it.group, hb: f.hb, c: f.c });
       }
       if (chosen.length > best.length) best = chosen;
     }
-    const changes = best.map((c) => ({ id: c.id, kind: c.kind, to: c.to, say: c.say, region: REGION[c.region] }));
-    return { seed: String(seed), diff, n: changes.length, items, changes, ceiling, friendRoll };
+    const changes = best.map((c) => ({ id: c.id, kind: c.kind, to: c.to, say: c.say, region: REGION[c.region] || REGION.floor }));
+    return { seed: String(seed), diff, n: changes.length, items, changes, ceiling };
   }
   // an item as it is in one picture: "was" is the shop as it should be; "now" has every unfound change in it
   function state(puz, id, which, found) {
@@ -337,26 +428,30 @@
 
   // ---------- the room ----------
   function room() {
-    let s = `<rect width="${W}" height="200" fill="#fdf0d5"/>`;
-    [[100, 104], [150, 96], [232, 48], [250, 118], [8, 118], [352, 128], [246, 70], [62, 112], [150, 60], [20, 14], [48, 26]].forEach(([x, y]) => s += `<path d="M${x},${y - 3.5} l3.5,3.5 l-3.5,3.5 l-3.5,-3.5 Z" fill="#f6dfb4"/>`);
+    let s = `<rect width="${W}" height="200" fill="#f8ecd0"/>`;
+    [[108, 112], [150, 44], [246, 52], [258, 120], [50, 126], [352, 128], [20, 60], [112, 40], [28, 20], [356, 8]].forEach(([x, y]) => s += `<path d="M${x},${y - 3.5} l3.5,3.5 l-3.5,3.5 l-3.5,-3.5 Z" fill="#ecd9ac"/>`);
     // the plank floor
-    s += `<rect x="0" y="196" width="${W}" height="${H - 196}" fill="#efd2a6"/>`;
-    [212, 230, 248].forEach((y) => s += `<path d="M0,${y} H${W}" stroke="#e2bf8c" stroke-width="1.6"/>`);
-    [[60, 196], [200, 196], [320, 196], [130, 212], [250, 212], [40, 230], [180, 230], [110, 248], [230, 248], [340, 230]].forEach(([x, y]) => s += `<path d="M${x},${y} v${y === 248 ? 12 : y === 196 ? 16 : 18}" stroke="#e2bf8c" stroke-width="1.6"/>`);
+    s += `<rect x="0" y="196" width="${W}" height="${H - 196}" fill="#dfc197"/>`;
+    [212, 230, 248].forEach((y) => s += `<path d="M0,${y} H${W}" stroke="#caa878" stroke-width="1.6"/>`);
+    [[60, 196], [200, 196], [320, 196], [130, 212], [250, 212], [40, 230], [180, 230], [110, 248], [230, 248], [340, 230]].forEach(([x, y]) => s += `<path d="M${x},${y} v${y === 248 ? 12 : y === 196 ? 16 : 18}" stroke="#caa878" stroke-width="1.6"/>`);
     return s + `<path d="M0,196 H${W}" ${S(2)}/>`;
   }
   function shelves() {
-    const x0 = 261, x1 = 365;
+    const x0 = 262, x1 = 365;
     const board = (y) => `<path d="M${x0 + 3},${y + 7} v5 l6,-5 M${x1 - 3},${y + 7} v5 l-6,-5" fill="${WOOD}" ${S(1.8)}/><rect x="${x0}" y="${y}" width="${x1 - x0}" height="7" rx="3" fill="${WOOD2}" ${S(2)}/>`;
-    return board(58) + board(98);
+    return board(50) + board(98) + `<g class="dragon" transform="translate(${DRAGON.x} ${DRAGON.y}) scale(${DRAGON.k})">${dragonPot()}</g>`;
   }
-  // the honey counter: a pale top, three door fronts, the shop sign on the middle one
+  // the framed shop sign: an antique-gold frame, a bottle-green plate, gold lettering, a rivet at each end
+  const sign = (cx, y) => `<rect x="${cx - 49}" y="${y}" width="98" height="26" rx="7" fill="${GOLD}" ${S(2)}/><rect x="${cx - 43.5}" y="${y + 4}" width="87" height="18" rx="3.5" fill="${SIGN}" ${S(1.3)}/>` +
+    `<text x="${cx}" y="${y + 17.8}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="12.5" letter-spacing="1.5" fill="${COL.butter}">ROSIE'S</text>` +
+    `<circle cx="${cx - 46.3}" cy="${y + 13}" r="1.2" fill="${GOLD2}"/><circle cx="${cx + 46.3}" cy="${y + 13}" r="1.2" fill="${GOLD2}"/>`;
+  // the walnut counter: a pale top, three door fronts with brass knobs, the shop sign on the middle one
   function counter() {
-    const CY = 138;
+    const CY = 138, knob = (x) => `<circle cx="${x}" cy="${CY + 26}" r="2.6" fill="${GOLD}" ${S(1.4)}/>`;
     return `<rect x="-4" y="${CY + 10}" width="${W + 8}" height="50" fill="${WOOD}" ${S(2.2)}/>` +
-      [[8, 110], [128, 110], [248, 110]].map(([x, w]) => `<rect x="${x}" y="${CY + 18}" width="${w}" height="32" rx="5" fill="${WOOD2}" ${S(2)}/>`).join("") +
-      `<rect x="139" y="${CY + 23}" width="88" height="22" rx="6" fill="${CREAM}" ${S(2)}/><text x="183" y="${CY + 39.2}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="13" letter-spacing="1.3" fill="#d9604f">ROSIE'S</text>` +
-      `<rect x="-6" y="${CY}" width="${W + 12}" height="12" rx="4" fill="#fff6ea" ${S(2.4)}/><path d="M22,${CY + 6} l12,2 M160,${CY + 4.5} l10,3 M236,${CY + 7.5} l14,-3 M300,${CY + 5} l10,2.5" stroke="#e6d2bd" stroke-width="1.5" stroke-linecap="round"/>`;
+      [[44, 104], [156, 106], [270, 90]].map(([x, w]) => `<rect x="${x}" y="${CY + 18}" width="${w}" height="32" rx="5" fill="${WOOD2}" ${S(2)}/>`).join("") +
+      knob(90) + knob(102) + knob(282) + knob(348) + sign(209, CY + 21) +
+      `<rect x="-6" y="${CY}" width="${W + 12}" height="12" rx="4" fill="${SLAB}" ${S(2.4)}/><path d="M48,${CY + 6} l12,2 M176,${CY + 4.5} l10,3 M246,${CY + 7.5} l14,-3 M300,${CY + 5} l10,2.5" stroke="#e3d0b0" stroke-width="1.5" stroke-linecap="round"/>`;
   }
   function rail() {
     return `<path d="M76,0 V5 M256,0 V5" ${S(2)}/><rect x="70" y="3.5" width="192" height="5" rx="2.5" fill="${RAIL}" ${S(1.8)}/>`;
@@ -364,14 +459,14 @@
   const swagY = (x) => { const t = (x - 70) / 192; return 3 + 64 * t * (1 - t); };
   function garland() {
     let s = `<path d="M70,3 Q166,35 262,3" fill="none" ${S(2)}/><circle cx="70" cy="3" r="2.6" fill="${INK}"/><circle cx="262" cy="3" r="2.6" fill="${INK}"/>`;
-    [84, 139, 193, 248].forEach((x, i) => { const y = swagY(x); s += leaf(x - 5, y + 5, 0.95, -30 + (i % 2) * 12, GRN) + leaf(x + 6, y + 5.5, 0.95, 105 - (i % 2) * 10, "#8fc27a"); });
+    [84, 139, 193, 248].forEach((x, i) => { const y = swagY(x); s += leaf(x - 5, y + 5, 0.95, -30 + (i % 2) * 12, GRN) + leaf(x + 6, y + 5.5, 0.95, 105 - (i % 2) * 10, GRN3); });
     return s;
   }
   function table() {
     const { x, y, rx } = TABLE;
     return `<path d="M${x - 5},${y + 6} V${y + 24} M${x + 5},${y + 6} V${y + 24}" ${S(2.2)}/><rect x="${x - 5}" y="${y + 5}" width="10" height="20" fill="${WOOD}"/><path d="M${x - 5},${y + 6} V${y + 25} M${x + 5},${y + 6} V${y + 25}" ${S(2.2)}/>` +
       `<path d="M${x - 19},${y + 31} C${x - 19},${y + 22} ${x + 19},${y + 22} ${x + 19},${y + 31} Z" fill="${WOOD}" ${S(2.2)}/>` +
-      `<ellipse cx="${x}" cy="${y + 3}" rx="${rx}" ry="7.5" fill="${INK}"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="7.5" fill="${CREAM}" ${S(2.4)}/>`;
+      `<ellipse cx="${x}" cy="${y + 3}" rx="${rx}" ry="7.5" fill="${INK}"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="7.5" fill="${SLAB}" ${S(2.4)}/>`;
   }
 
   function svg(puz, which, o = {}) {
@@ -382,14 +477,17 @@
     s += `<g class="ceil">${puz.ceiling === "rail" ? rail() : garland()}${by("ceil").map(g).join("")}</g>`;
     s += shelves() + by("shelf").map(g).join("");
     const rosie = (o.rosie || window.TEA_ROSIE.pot("idle")).replace("<svg ", `<svg x="${ROSIE.x}" y="${ROSIE.y}" width="${ROSIE.w}" height="${ROSIE.h}" overflow="visible" `);
-    s += `<g class="rosie">${rosie}</g>` + counter() + by("counter").map(g).join("") + by("floor").map(g).join("");
-    s += `<ellipse cx="282" cy="252" rx="78" ry="7.5" fill="#cfe3b8"/>`;
-    const fw = 240 * FRIEND.k, fh = 290 * FRIEND.k;
-    const fr = (o.friend || "").replace("<svg ", `<svg x="${(FRIEND.cx - fw / 2).toFixed(1)}" y="${(FRIEND.feet - fh).toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}" overflow="visible" `);
-    s += `<g class="friend">${fr}</g><g class="table">${table()}</g>` + by("table").map(g).join("");
+    s += `<g class="rosie">${rosie}</g>` + counter() + by("counter").map(g).join("");
+    s += `<g class="mark-floor"></g>` + by("rug").map(g).join("") + by("clock").map(g).join("") + by("floor").map(g).join("");
+    if (o.friend) {   // the menu's picture: Lenteja at the table with her cup
+      const fw = 240 * FRIEND.k, fh = 290 * FRIEND.k;
+      s += `<g class="friend">${o.friend.replace("<svg ", `<svg x="${(FRIEND.cx - fw / 2).toFixed(1)}" y="${(FRIEND.feet - fh).toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}" overflow="visible" `)}</g>` +
+        `<g class="table">${table()}</g>` + by("table").map(g).join("") +
+        `<g class="your-cup"><g transform="translate(${YOUR_CUP.x} ${YOUR_CUP.y}) scale(.7)">${window.TEA_ROSIE.cupInner({ steam: true, tea: true })}</g></g>`;
+    } else s += `<g class="table">${table()}</g>` + by("table").map(g).join("");
     return s + `<g class="fx"></g></g></svg>`;
   }
 
-  window.TEA_SCENE = { W, H, make, svg, itemSvg, state, hit, box, apply, options, rng, P, COL, PAIRS, SIZES, REGION, ROSIE, FRIEND, TABLE, ROSIE_BOX, FRIEND_BOX,
-    art: { cloud, sparkle, leaf, icon, tube, S, INK, CREAM } };
+  window.TEA_SCENE = { W, H, make, svg, itemSvg, state, hit, box, apply, options, rng, P, COL, PAIRS, SIZES, REGION, ROSIE, FRIEND, TABLE, YOUR_CUP, ROSIE_BOX, DRAGON_BOX, TABLE_BOX, FIXED, CLOCKS, TRUFS,
+    art: { cloud, sparkle, leaf, icon, tube, S, INK, CREAM, GOLD, GOLD2, dragonPot, clockArt, sign } };
 })();

@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Spot of Tea: shop and fairness check</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>body{font:15px Fredoka,system-ui,sans-serif;background:#dcebc6;color:#5a4636;margin:12px}.row{display:flex;flex-wrap:wrap;gap:10px}.c{width:366px}.c svg{display:block;border:3px solid #7a4e32;border-radius:14px;background:#fdf0d5}pre{white-space:pre-wrap;background:#fffaf3;padding:8px;border-radius:8px}</style></head>
+<style>body{font:15px Fredoka,system-ui,sans-serif;background:#cdd7b1;color:#5a4636;margin:12px}.row{display:flex;flex-wrap:wrap;gap:10px}.c{width:366px}.c svg{display:block;border:3px solid #7a4e32;border-radius:14px;background:#f8ecd0}pre{white-space:pre-wrap;background:#fffaf3;padding:8px;border-radius:8px}</style></head>
 <body>
 <h1>Spot of Tea: shop and fairness check</h1>
 <p>Makes many puzzles and checks the fairness rules by measuring. <code>?n=300</code> sets how many; <code>?show=12</code> how many to draw; <code>?boxes</code> draws every item's box.</p>
 <pre id="out">working...</pre><div class="row" id="row"></div>
 <script src="../../house/js/house-icons.js"></script>
-<script src="../../dress-up/js/visit.js"></script>
+<script src="../js/truffles.js"></script>
+<script src="../js/friends.js"></script>
 <script src="../js/rosie.js"></script>
 <script src="../js/scene.js"></script>
 <script>
 (async () => {
   const q = new URLSearchParams(location.search), N = +q.get("n") || 300, SHOW = +q.get("show") || 12;
   const T = TEA_SCENE, out = [], bad = [];
-  try { await COZY_VISIT.ready; } catch (e) {}
   const ov = (a, b) => a && b && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
   const kinds = {}, short = { easy: 0, medium: 0, hard: 0 }, ceil = {};
   // parts: size rules
@@ -24,11 +24,10 @@
     if (JSON.stringify(p) !== JSON.stringify(q2)) bad.push(`seed ${i} ${d}: not the same twice`);
     if (p.n !== T.SIZES[d]) { short[d]++; bad.push(`seed ${i} ${d}: only ${p.n} changes`); }
     ceil[p.ceiling] = (ceil[p.ceiling] || 0) + 1;
-    // base shop: no two items overlap, none over Rosie or the friend
+    // base shop: no two items overlap, none over Rosie or the dragon kettle
     const boxes = p.items.map((it) => [it, T.box(it)]);
     for (const [a, ba] of boxes) {
-      if (ov(ba, T.ROSIE_BOX)) bad.push(`seed ${i}: ${a.id} overlaps Rosie`);
-      if (!a.front && ov(ba, T.FRIEND_BOX)) bad.push(`seed ${i}: ${a.id} overlaps the friend`);
+      if (T.FIXED.some((f) => ov(ba, f))) bad.push(`seed ${i}: ${a.id} overlaps Rosie or the dragon kettle`);
       if (ba[0] < 0 || ba[2] > T.W || ba[1] < 0 || ba[3] > T.H) bad.push(`seed ${i}: ${a.id} leaves the picture ${ba}`);
       for (const [b, bb] of boxes) if (a.id < b.id && ov(ba, bb)) bad.push(`seed ${i}: ${a.id} overlaps ${b.id}`);
     }
@@ -46,18 +45,23 @@
   out.push(`${N} seeds x 3 sizes. Problems: ${bad.length}`, ...[...new Set(bad)].slice(0, 40), "kinds: " + JSON.stringify(kinds), "ceilings: " + JSON.stringify(ceil), "colour pairs: " + T.PAIRS.map((p) => p.join("/")).join(", "));
   document.getElementById("out").textContent = out.join("\n");
   window.__check = { bad: [...new Set(bad)], kinds, ceil };
-  const fr = (id) => COZY_VISIT.drawFriend(id) || "";
-  const cast = COZY_VISIT.friends().filter((f) => f.id !== "rosie");
   for (let i = 0; i < SHOW; i++) {
-    const d = ["easy", "medium", "hard"][i % 3], p = T.make("show-" + i, d), f = fr(cast[i % cast.length].id);
+    const d = ["easy", "medium", "hard"][i % 3], p = T.make("show-" + i, d);
     for (const w of ["was", "now"]) {
-      const div = document.createElement("div"); div.className = "c"; div.innerHTML = `<div>${i} ${d} ${w} (${p.n})</div>` + T.svg(p, w, { friend: f });
+      const div = document.createElement("div"); div.className = "c"; div.innerHTML = `<div>${i} ${d} ${w} (${p.n})</div>` + T.svg(p, w);
       if (q.has("boxes")) { let s = ""; for (const it of p.items) { const b = T.box(T.state(p, it.id, w)); if (b) s += `<rect x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}" fill="none" stroke="#e33" stroke-width=".6"/>`; }
-        s += [T.ROSIE_BOX, T.FRIEND_BOX].map((b) => `<rect x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}" fill="none" stroke="#33e" stroke-width=".6"/>`).join("");
+        s += T.FIXED.concat([T.TABLE_BOX]).map((b) => `<rect x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}" fill="none" stroke="#33e" stroke-width=".6"/>`).join("");
         div.querySelector(".fx").innerHTML = s; }
       if (w === "now") { let s = ""; for (const c of p.changes) { const h = T.hit(p, c); s += `<rect x="${h.x0 - 3}" y="${h.y0 - 3}" width="${h.x1 - h.x0 + 6}" height="${h.y1 - h.y0 + 6}" rx="6" fill="none" stroke="#2a8" stroke-width="1.4" stroke-dasharray="3 2"/>`; } div.querySelector(".fx").innerHTML += s; }
       document.getElementById("row").appendChild(div);
     }
+  }
+  // the showpieces: every grandfather clock design, and the shared kit pieces, for the art reference
+  if (q.has("kit")) {
+    const kit = document.createElement("div"); kit.id = "kit"; kit.style.cssText = "background:#f8ecd0;padding:10px;border:3px solid #7a4e32;border-radius:14px;margin-top:10px;width:max-content";
+    kit.innerHTML = `<svg width="760" height="230" viewBox="0 0 380 115">` + T.CLOCKS.map((c, i) => `<g transform="translate(${30 + i * 50} 108) scale(.62)">${T.P.gclock.draw({ d: i, k: i % 2 ? "half8" : "four" })}</g>`).join("") +
+      `<g transform="translate(300 108) scale(.9)">${T.P.stand.draw({ a: "rose", b: "cherry", c: "hazelnut" })}</g><g transform="translate(352 108)">${T.P.photo.draw({ who: "luigi" })}</g></svg>`;
+    document.body.appendChild(kit);
   }
   window.__done = true;
 })();

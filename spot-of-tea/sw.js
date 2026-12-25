@@ -1,11 +1,11 @@
 /* Spot of Tea offline helper: keeps a copy of this game on the device so it plays with no internet.
- * It looks after this game's own folder (the shop is drawn in code, so there are no picture files), its font, the shared
- * house files and the Dress-Up Closet's friend drawings (../dress-up/js/visit.js), so every friend can visit offline.
+ * It looks after this game's own folder (the shop is drawn in code, so there are no picture files), its font and the
+ * shared house files. The friends and the truffles are baked into this folder, so nothing comes from another game.
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "spot-of-tea-v";
-const CACHE = PREFIX + "2";
+const CACHE = PREFIX + "3";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js",
-  "js/sound.js", "js/rosie.js", "js/scene.js", "js/friends.js", "js/win.js", "js/game.js", "../dress-up/js/visit.js" ];
+  "js/sound.js", "js/rosie.js", "js/truffles.js", "js/friends.js", "js/scene.js", "js/win.js", "js/game.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
@@ -47,7 +47,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE) && url !== new URL("../dress-up/js/visit.js", self.registration.scope).href) return;
+  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE)) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }
