@@ -333,21 +333,70 @@ window.WEST = (() => {
       circ(g, 0, 0, 22); fs(g, YEL, 5);
     });
   }
-  function trestle() {   // the railway trestle over the road: a deck on criss-crossed legs, open over the road
-    return bake(1600, 560, (g) => {
-      const leg = (x0, x1) => {
-        for (const x of [x0, x1]) { rr(g, x - 14, 150, 28, 410, 6); fs(g, WOOD, 7); }
-        for (let k = 0; k < 3; k++) { const y = 170 + k * 130; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y + 130); g.moveTo(x1, y); g.lineTo(x0, y + 130); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 6; g.stroke(); }
-      };
-      leg(40, 220); leg(1380, 1560);
-      rr(g, 220, 156, 1160, 70, 6); fs(g, WOODL, 7);
-      g.save(); rr(g, 220, 156, 1160, 70, 6); g.clip();
-      for (let x = 220; x < 1400; x += 70) { g.beginPath(); g.moveTo(x, 156); g.lineTo(x + 70, 226); g.moveTo(x + 70, 156); g.lineTo(x, 226); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 4; g.stroke(); }
-      g.restore(); rr(g, 220, 156, 1160, 70, 6); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-      rr(g, 10, 100, 1580, 60, 8); fs(g, WOOD, 8);
-      for (let x = 20; x < 1590; x += 36) { rr(g, x, 82, 22, 20, 3); fs(g, WOODD, 3); }
-      rr(g, 10, 74, 1580, 10, 4); fs(g, "#8d97a0", 4);
-      words(g, "CHOO-CHOO CIRCUIT LINE", 800, 131, 900, 34, CREAM);   // Baba's railway, from Choo-Choo Circuit
+  // the railway trestle (drawn piece by piece in special(), world-anchored): a long deck on criss-crossed bents, right
+  // across the valley from the station bluff (its water tower and little depot) to the mesa's tunnel mouth. Sizes are in
+  // the old one-sprite trestle's pixels (1600 px = 4600 world units, ground at 560, the rail top at 76).
+  function trestleDeck() {   // one seamless length of deck: rail, sleepers, the beam, the X-braced girder (840 px = 12 braces)
+    return bake(840, 160, (g) => {
+      g.translate(0, -70);
+      g.fillStyle = WOODL; g.fillRect(0, 156, 840, 70);
+      for (let x = 0; x < 840; x += 70) { g.beginPath(); g.moveTo(x, 156); g.lineTo(x + 70, 226); g.moveTo(x + 70, 156); g.lineTo(x, 226); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 4; g.stroke(); }
+      g.fillStyle = WOOD; g.fillRect(0, 100, 840, 60);
+      g.strokeStyle = O; g.lineWidth = 7; for (const y of [100, 157, 226]) { g.beginPath(); g.moveTo(0, y); g.lineTo(840, y); g.stroke(); }
+      g.strokeStyle = WOODD; g.lineWidth = 3; for (let x = 35; x < 840; x += 140) { g.beginPath(); g.moveTo(x, 104); g.lineTo(x, 154); g.stroke(); }   // the beam's plank joins
+      railTop(g, 840);
+    });
+  }
+  function railTop(g, w) {   // sleepers and the rail (y 74 to 102 of the trestle's pixels)
+    for (let x = 6; x < w; x += 35) { rr(g, x, 82, 22, 20, 3); fs(g, WOODD, 3); }
+    g.fillStyle = O; g.fillRect(0, 72, w, 14); g.fillStyle = "#8d97a0"; g.fillRect(0, 75, w, 8);
+  }
+  function trackTop() { return bake(840, 34, (g) => { g.translate(0, -70); railTop(g, 840); }); }   // the line on the bluff
+  function trestleBent() {   // one leg: two posts and three X braces, on a little footing
+    return bake(240, 430, (g) => {
+      shadow(g, 120, 418, 112, 9);
+      const x0 = 30, x1 = 210;
+      for (const x of [x0, x1]) { rr(g, x - 14, 6, 28, 410, 6); fs(g, WOOD, 7); }
+      for (let k = 0; k < 3; k++) { const y = 26 + k * 130; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y + 130); g.moveTo(x1, y); g.lineTo(x0, y + 130); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 6; g.stroke(); }
+      for (const x of [x0, x1]) { rr(g, x - 22, 398, 44, 22, 5); fs(g, "#d9c3a0", 5); }
+    });
+  }
+  function trestleSign() { return bake(940, 60, (g) => words(g, "CHOO-CHOO CIRCUIT LINE", 470, 30, 900, 34, CREAM)); }   // Baba's railway, from Choo-Choo Circuit
+  // the mesa the line tunnels into: its left face is a cliff with the tunnel's dark mouth (1 px = 10 world units, ground at 440)
+  function tunnelMesa() {
+    return bake(1300, 450, (g) => {
+      const shape = () => { g.beginPath(); g.moveTo(4, 446); g.lineTo(4, 70); g.quadraticCurveTo(4, 50, 24, 50); g.lineTo(380, 50); g.quadraticCurveTo(420, 50, 440, 20);
+        g.quadraticCurveTo(450, 6, 470, 6); g.lineTo(760, 6); g.quadraticCurveTo(790, 6, 800, 30); g.lineTo(860, 120); g.lineTo(1040, 120); g.quadraticCurveTo(1070, 120, 1090, 160);
+        g.quadraticCurveTo(1180, 380, 1296, 446); g.closePath(); };
+      shape(); g.fillStyle = RED; g.fill(); g.save(); g.clip();
+      for (const [y, c] of [[110, REDL], [190, "#f6c49a"], [270, REDL], [350, "#de7a55"]]) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 1300; x += 30) g.lineTo(x, y + Math.sin(x * 0.02 + y) * 6); g.lineTo(1300, y + 34); for (let x = 1300; x >= 0; x -= 30) g.lineTo(x, y + 34 + Math.sin(x * 0.015 + y) * 5); g.closePath(); g.fillStyle = c; g.fill(); }
+      g.fillStyle = "rgba(122,78,50,.12)"; g.fillRect(0, 0, 30, 450);   // the cliff face, in a touch of shade
+      g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // the tunnel mouth (x 60 to 230), its floor at the deck's rail
+      g.beginPath(); g.moveTo(60, 301); g.lineTo(60, 230); g.arc(145, 230, 85, Math.PI, 0); g.lineTo(230, 301); g.closePath(); fs(g, "#5b3b30", 6);
+      for (const x of [520, 640]) { g.beginPath(); g.moveTo(x, 6); g.lineTo(x, -24); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = CACT; g.lineWidth = 8; g.stroke(); }
+    });
+  }
+  function portal() {   // the stone arch round the tunnel mouth: 1 px = 10 world units
+    return bake(230, 160, (g) => {
+      g.translate(-30, -150);
+      g.beginPath(); g.moveTo(40, 304); g.lineTo(40, 230); g.arc(145, 230, 105, Math.PI, 0); g.lineTo(250, 304); g.lineTo(230, 304); g.lineTo(230, 230); g.arc(145, 230, 85, 0, Math.PI, true); g.lineTo(60, 304); g.closePath();
+      fs(g, "#e8d2b0", 6);
+      for (let i = 0; i <= 6; i++) { const a = Math.PI + i * Math.PI / 6; g.beginPath(); g.moveTo(145 + Math.cos(a) * 85, 230 + Math.sin(a) * 85); g.lineTo(145 + Math.cos(a) * 105, 230 + Math.sin(a) * 105); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
+      for (const y of [260, 285]) for (const x of [40, 230]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 20, y); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
+      rr(g, 125, 116, 40, 26, 5); fs(g, YEL, 4);   // the keystone
+    });
+  }
+  function depot() {   // the little station on the bluff
+    return bake(520, 330, (g) => {
+      shadow(g, 260, 322, 250, 8);
+      rr(g, 10, 290, 500, 30, 5); fs(g, WOOD, 6);   // the platform
+      rr(g, 90, 120, 340, 172, 6); fs(g, "#a8d8cf", 7);
+      g.strokeStyle = "rgba(122,78,50,.18)"; g.lineWidth = 3; for (let y = 146; y < 290; y += 24) { g.beginPath(); g.moveTo(96, y); g.lineTo(424, y); g.stroke(); }
+      rr(g, 230, 196, 60, 96, 6); fs(g, WOODD, 6);
+      windowBox(g, 128, 190, 66, 56, CORAL); windowBox(g, 326, 190, 66, 56, CORAL);
+      g.beginPath(); g.moveTo(40, 132); g.lineTo(110, 70); g.lineTo(410, 70); g.lineTo(480, 132); g.closePath(); fs(g, CORAL, 7);
+      rr(g, 150, 22, 220, 50, 10); fs(g, CREAM, 6); words(g, "GULCH STOP", 260, 47, 190, 32, BOOT);
     });
   }
   function train() {   // a stand-in for the crossing train if Choo-Choo Circuit's own file can't be read: Baba's toy engine in its red, teal and yellow
@@ -589,6 +638,7 @@ window.WEST = (() => {
 
   // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
   let PUFF = null;
+  const TRESTLE_END = 16000, STATION_END = 12000, RAIL_H = 1391.5;   // the railway: the mesa face this far right of the road, the station bluff's edge this far left, and its rail height
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
     if (k === "wbunt0" || k === "wbunt1") { draw(SP[k + "_" + mod(Math.floor(t * 6 + sp.ph), 3)], sx, sy, ww, clip); return true; }
@@ -607,6 +657,75 @@ window.WEST = (() => {
       const h = ww * SP.pump[0].height / SP.pump[0].width, u = ww / 300, cy = sy - h + 150 * u, r = 128 * u;
       if (cy - r > clip) return true;
       g.save(); g.translate(sx - 6 * u, cy); g.rotate(t * 1.6); g.drawImage(A.pick(SP.vane, r * 2 * DPR), -r * 1.1, -r * 1.1, r * 2.2, r * 2.2); g.restore();
+      return true;
+    }
+    if (k === "trestle") {   // the railway right across the valley, the toy train on it (js/track-west.js times it)
+      const R = sp.tr, u = ww / 4600, W = g.canvas.width / DPR, X = (x) => sx + x * u, Y = (h) => sy - h * u;   // u: pixels per world unit
+      const E = TRESTLE_END, EL = STATION_END, top = Y(RAIL_H), lw = Math.max(1, 22 * u), mL = X(E), mW = 13000 * u;
+      if (Y(4600) > clip) return true;
+      g.save(); g.beginPath(); g.rect(0, 0, W, clip); g.clip();
+      // the mesa it tunnels into (the road goes on round behind it)
+      if (mL < W && mL + mW > 0) draw(SP.wtmesa, mL + mW / 2, sy + 100 * u, mW, clip);
+      // the station bluff on the other side: off past the edge of the screen, the line running along its top
+      const bx = X(-EL);
+      if (X(-EL + 1300) > 0) {
+        const bt = Y(RAIL_H - 40), foot = X(-EL + 1300);
+        g.beginPath(); g.moveTo(-lw, sy + lw); g.lineTo(-lw, bt); g.lineTo(bx - 200 * u, bt); g.quadraticCurveTo(bx, bt, bx + 120 * u, Y(RAIL_H - 400));
+        g.quadraticCurveTo(foot - 300 * u, sy - 120 * u, foot, sy + lw); g.closePath(); fs(g, "#ebb06e");   // sandstone, paler than the red mesas behind
+        g.save(); g.clip(); g.fillStyle = "#f6cc8a"; g.fillRect(-lw, Y(RAIL_H * 0.66), bx + 600 * u + lw, 170 * u); g.fillStyle = "#dc9a5c"; g.fillRect(-lw, Y(RAIL_H * 0.32), bx + 900 * u + lw, 130 * u); g.restore();
+        g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+        const dw = 2000 * u, tw = 1250 * u;
+        if (X(-EL - 1900) - tw / 2 < W) draw(SP.tower, X(-EL - 1900), bt + 20 * u, tw, clip);
+        if (X(-EL - 5200) + dw / 2 > 0) draw(SP.wdepot, X(-EL - 5200), bt + 30 * u, dw, clip);
+      }
+      // the bents, one every deck length, clear of the road
+      const bw = 690 * u;
+      if (bw > 0.6) for (let s = -1; s <= 1; s += 2) for (let x = 1926; x < (s < 0 ? EL : E) - 200; x += 2415) {
+        const lx = X(s * x); if (lx + bw / 2 < 0 || lx - bw / 2 > W) continue;
+        draw(SP.wtbent, lx, sy + 30 * u, bw, clip);
+      }
+      // the tunnel mouth's stone arch; the train goes in (or comes out) past its far side
+      const pw = 2300 * u; if (mL + 300 * u < W && mL + 300 * u + pw > 0) g.drawImage(A.pick(SP.wtportal, pw * DPR), mL + 300 * u, Y(2900), pw, 1600 * u);
+      // the train: out of the tunnel (or in from the station), the whole way across
+      const hole = Math.min(W, X(E + 2300));
+      if (R && R.on && hole > 0) {
+        g.save(); g.beginPath(); g.rect(0, top - ww, hole, ww + 10 * u); g.clip();
+        const real = !!(SP.xeng && SP.xcar), sc = 0.6, t2 = performance.now() / 1000;
+        if (real) {
+          const L = [1.4, 1.108, 1.108];
+          let off = 0;
+          L.forEach((len, part) => {
+            const c = R.c + (1.86 - (off + len / 2)) * 1300 * sc, im = part ? SP.xcar[part - 1] : SP.xeng;   // the middle of each piece
+            off += len + 0.05;
+            const w = len * 1300 * sc * u, hh = w * im[0].height / im[0].width, x = sx + R.dir * c * u;
+            if (x + w / 2 < 0 || x - w / 2 > hole) return;
+            g.save(); g.translate(x, top + 4 * u - Math.abs(Math.sin(t2 * 13 + part)) * hh * 0.012); if (R.dir < 0) g.scale(-1, 1);
+            g.drawImage(A.pick(im, w * DPR), -w / 2, -hh, w, hh);
+            if (!part && w > 24) for (let i = 0; i < 4; i++) {   // puffs from the chimney
+              const a = mod(t2 * 1.5 + i * 0.25, 1), r = w * (0.035 + a * 0.06);
+              g.globalAlpha = 0.85 * (1 - a); g.drawImage(PUFF, 0.28 * w - a * 0.4 * w - r, -0.88 * hh - a * 0.55 * hh - r, r * 2, r * 1.75); g.globalAlpha = 1;
+            }
+            g.restore();
+          });
+        } else {   // the stand-in engine (Choo-Choo Circuit's file couldn't be read)
+          const w = 3.66 * 1300 * sc * u, hh = w * 260 / 900;
+          g.save(); g.translate(sx + R.dir * R.c * u, top + 4 * u); if (R.dir < 0) g.scale(-1, 1);
+          g.drawImage(A.pick(SP.train, w * DPR), -w / 2, -hh, w, hh); g.restore();
+        }
+        g.restore();
+      }
+      // the deck, length by length, from the bluff's edge into the tunnel mouth; the line on along the bluff's top
+      const tw = 2415 * u, dy = Y(1409), x0 = X(-EL), x1 = Math.min(W, X(E + 800));
+      if (tw > 0.5) {
+        const im = A.pick(SP.wtdeck, tw * DPR), rim = A.pick(SP.wttrack, tw * DPR), dh = 460 * u, rh = 97.75 * u;
+        let k = Math.max(0, Math.floor(-x0 / tw));
+        g.save(); g.beginPath(); g.rect(x0, 0, x1 - x0, clip); g.clip();
+        for (let x = x0 + k * tw; x < x1; x += tw) g.drawImage(im, x, dy, tw + 0.5, dh);
+        g.restore();
+        if (x0 > 0) { k = Math.ceil(x0 / tw); for (let x = x0 - k * tw; x < x0; x += tw) g.drawImage(rim, x, dy, tw + 0.5, rh); }
+        const sw = 2702 * u; if (sw > 8) g.drawImage(A.pick(SP.wtsign, sw * DPR), sx - sw / 2, Y(1233) - 86 * u, sw, 172.5 * u);
+      }
+      g.restore();
       return true;
     }
     if (k === "xsig") {   // the crossing signal: its two red lamps take turns while a train's coming
@@ -732,7 +851,7 @@ window.WEST = (() => {
     SP.barrel = M(barrelCactus()); SP.prickly = M(prickly()); SP.sage = M(sage()); SP.dflowers = M(flowers()); SP.rocks = M(rocks());
     SP.mesa0 = M(mesa(0)); SP.mesa1 = M(mesa(1)); SP.rail = M(rail()); SP.wheel = M(wheel()); SP.wagon = M(wagon());
     SP.stack = M(stack()); SP.obale = M(bale()); SP.pump = M(pumpTower()); SP.vane = M(vane());
-    SP.trestle = M(trestle()); SP.train = M(train()); SP.xsig = M(xsig()); SP.bpost = M(bridgePost()); SP.brail = M(bRail()); SP.weed = M(weed());
+    SP.wtdeck = M(trestleDeck()); SP.wttrack = M(trackTop()); SP.wtbent = M(trestleBent()); SP.wtsign = M(trestleSign()); SP.wtmesa = M(tunnelMesa()); SP.wtportal = M(portal()); SP.wdepot = M(depot()); SP.train = M(train()); SP.xsig = M(xsig()); SP.bpost = M(bridgePost()); SP.brail = M(bRail()); SP.weed = M(weed());
     Object.assign(WORLD_W, { saloon: 1900, store: 1800, bootshop: 1800, front0: 1750, front1: 1750, front2: 1750, front3: 1750,
       hitch: 520, barrels: 460, townsign: 900, tower: 1250, wbunt0: 3300, wbunt1: 3300,
       saguaro0: 620, saguaro1: 620, saguaro2: 620, cliff0: 1850, cliff1: 1850, cliff2: 1850, devil: 600,
