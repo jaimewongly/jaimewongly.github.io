@@ -2306,7 +2306,8 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     });
   }
   const unalias = (place, id) => ((ALIAS[place] || {})[id]) || id;
-  const version = (place, id) => { const l = BUILDINGS[place] || [], k = unalias(place, id); return l.find((e) => e.id === k) || l[0]; };
+  // "museum" is not one of the places (it has no games, and the closet never lists it): its looks live in MUSEUM_LOOKS
+  const version = (place, id) => { const l = place === "museum" ? MUSEUM_LOOKS : BUILDINGS[place] || [], k = unalias(place, id); return l.find((e) => e.id === k) || l[0]; };
 
   // option tile picture for one version
   function icon(place, id, px, maxH) {
@@ -2315,6 +2316,107 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     if (maxH && h > maxH) { h = maxH; w = maxH * b[2] / b[3]; }
     return `<svg viewBox="${b.join(" ")}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" aria-hidden="true" focusable="false" style="display:block;overflow:visible">${(e.icon || e.draw)({})}</svg>`;
   }
+
+  // ---------- the museum (APP ONLY: a surprise for the App Store app, Jaime 2026-12-24) ----------
+  // Not a place with games: a building of its own on the seafront that opens museum.html. It is drawn only when
+  // museumOn() says so: inside the app (the app build's app-bridge.js puts class "app" on <html>), or for private
+  // testing with ?museum=1 on localhost / 127.0.0.1. On the website it never shows, and the town is as it always was.
+  // The same rule is written out in museum-gate.js (for museum.html): keep them in step.
+  function museumOn() {
+    try {
+      if (document.documentElement.classList.contains("app")) return true;
+      return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]museum=1(&|$)/.test(location.search);
+    } catch (e) { return false; }
+  }
+  // "?museum=1" when the test switch is what turned it on, so the link to museum.html can carry it along
+  const museumQ = () => { try { return museumOn() && !document.documentElement.classList.contains("app") ? "?museum=1" : ""; } catch (e) { return ""; } };
+  const MUSEUM = { name: "Museum", sub: "your collections", get looks() { return MUSEUM_LOOKS; } };
+  // a little stone museum: steps, four columns, an ochre beam, a pediment with a star, a flag. Its door is at 0,0.
+  // Six looks, picked in Edit town like any other building (app only, as the museum is): v is the place in MUSEUM_LOOKS.
+  function museumArt(v = 0) {
+    const steps = (w = 38) => `<path d="M${-w},-8 H${w} V-4 H${-w}Z" fill="${STONE}" ${S}/><path d="M${-w - 4},-4 H${w + 4} V1 H${-w - 4}Z" fill="${STONE}" ${S}/>`;
+    const door = (x = 0, w = 7, top = -22, fill = "#8a5c40") => `<path d="M${x - w},-8 V${top} C${x - w},${top - w - 2} ${x + w},${top - w - 2} ${x + w},${top} V-8Z" fill="${fill}" ${S}/><circle cx="${x + w * .5}" cy="-17" r="1.2" fill="${YEL}"/>`;
+    const archWin = (x, y = -12, w = 4, h = 9) => `<path d="M${x - w},${y} V${y - h} a${w},${w} 0 0 1 ${w * 2},0 V${y}Z" fill="${SEA}" ${S15}/>`;
+    const col = (x, top = -37, bot = -8) => `<rect x="${x - 3.5}" y="${top}" width="7" height="${bot - top}" fill="${CREAM}" ${S15}/><path d="M${x - 5},${top} h10 M${x - 5},${bot} h10" ${S}/>`;
+    if (v === 1) {   // the glass dome: a conservatory museum
+      return `
+      <path d="M-30,-33 C-30,-74 30,-74 30,-33 Z" fill="${MINT}" ${S}/>
+      <path d="M0,-63 V-33 M-15,-33 C-15,-52 -9,-60 0,-63 M15,-33 C15,-52 9,-60 0,-63 M-27,-46 Q0,-53 27,-46" fill="none" ${S15}/>
+      <path d="M-36,-30 H36 V-8 H-36Z" fill="${WALL}" ${S}/>
+      ${archWin(-26)}${archWin(-15)}${archWin(15)}${archWin(26)}${door(0, 6, -19)}
+      <path d="M-39,-35 H39 V-29 H-39Z" fill="#e0b04a" ${S}/>
+      <circle cx="0" cy="-65" r="3.4" fill="${YEL}" ${S15}/>
+      ${steps()}${flag(0, -68, CORAL, 5)}`;
+    }
+    if (v === 2) {   // the clock gallery: brick, with a clock tower
+      const BR = "#e89a7c", BR2 = "#d07e60";
+      return `
+      <path d="M-20,-36 H38 V-8 H-20Z" fill="${BR}" ${S}/>
+      <path d="M-12,-29 h6 M0,-14 h6 M26,-30 h6 M30,-13 h5 M-14,-13 h5 M14,-31 h5" stroke="${BR2}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M-24,-36 L9,-54 L42,-36Z" fill="${TEAL}" ${S}/>${star(9, -43.5, 4)}
+      <path d="M-23,-39 H41 V-35 H-23Z" fill="#e0b04a" ${S}/>
+      ${door(9, 6.5, -20)}
+      <rect x="-13" y="-27" width="10" height="11" rx="1.5" fill="${SEA}" ${S15}/><rect x="22" y="-27" width="10" height="11" rx="1.5" fill="${SEA}" ${S15}/>
+      <path d="M-40,-55 H-20 V-8 H-40Z" fill="${BR}" ${S}/><path d="M-36,-30 h5 M-29,-24 h5 M-36,-16 h5" stroke="${BR2}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M-43,-55 L-30,-70 L-17,-55Z" fill="${TEAL}" ${S}/><path d="M-42,-57 H-18 V-53 H-42Z" fill="${STONE}" ${S15}/><circle cx="-30" cy="-71" r="2.2" fill="${YEL}" ${S15}/>
+      <circle cx="-30" cy="-42" r="7.5" fill="${CREAM}" ${S}/><path d="M-30,-42 V-47 M-30,-42 l3.5,2" fill="none" ${S15}/><circle cx="-30" cy="-42" r="1" fill="${INK}"/>
+      ${archWin(-30, -12, 3.5, 7)}
+      ${steps(38)}`;
+    }
+    if (v === 3) {   // the boathouse: seaside timber, on its own little pier
+      return `
+      <path d="M60,1 V9 M74,1 V9" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M40,-4 H78 V2 H40Z" fill="${WOOD}" ${S}/><path d="M50,-4 V2 M59,-4 V2 M68,-4 V2" ${S15}/>
+      <path d="M-32,-38 H32 V-4 H-32Z" fill="${WOODL}" ${S}/>
+      <path d="M-31,-30 H31 M-31,-22 H31 M-31,-14 H31" stroke="#e3c48c" stroke-width="1.6"/>
+      <path d="M-39,-36 L-25,-60 H25 L39,-36Z" fill="${BLUE}" ${S}/><path d="M-32,-48 H32" ${S15}/>
+      <path d="M-12,-4 V-22 C-12,-33 12,-33 12,-22 V-4Z" fill="${CORAL}" ${S}/><path d="M0,-30.5 V-4" ${S15}/><circle cx="-3" cy="-15" r="1.1" fill="${YEL}"/><circle cx="3" cy="-15" r="1.1" fill="${YEL}"/>
+      <circle cx="-22" cy="-21" r="5" fill="${SEA}" ${S15}/><circle cx="22" cy="-21" r="5" fill="${SEA}" ${S15}/>
+      <circle cx="0" cy="-42" r="6.5" fill="${CREAM}" ${S}/><circle cx="0" cy="-42" r="2.6" fill="${BLUE}" ${S15}/><path d="M0,-48.5 v3.9 M0,-39.4 v3.9 M-6.5,-42 h3.9 M2.600,-42 h3.9" stroke="${CORAL}" stroke-width="2.4"/>
+      <path d="M-44,-4 H44 V1 H-44Z" fill="${WOOD}" ${S}/><path d="M-22,-4 V1 M0,-4 V1 M22,-4 V1" ${S15}/>
+      <path d="M-34,-39 H34 V-35 H-34Z" fill="#e0b04a" ${S15}/>
+      ${flag(0, -60, YEL, 8)}`;
+    }
+    if (v === 4) {   // the rotunda: a round hall under a dome, with a tiny garden
+      return `
+      <circle cx="-34" cy="-9" r="8" fill="${GRASS2}" ${S}/><circle cx="34" cy="-9" r="8" fill="${GRASS2}" ${S}/>
+      <circle cx="-37" cy="-12" r="1.8" fill="${CORAL}"/><circle cx="-31" cy="-8" r="1.8" fill="${YEL}"/><circle cx="32" cy="-12" r="1.8" fill="${YEL}"/><circle cx="37" cy="-7" r="1.8" fill="${CORAL}"/>
+      <path d="M-24,-44 C-24,-70 24,-70 24,-44 Z" fill="#e0b04a" ${S}/><path d="M-12,-45 C-12,-58 -6,-63 0,-64 M12,-45 C12,-58 6,-63 0,-64" fill="none" ${S15}/>
+      <rect x="-5" y="-69" width="10" height="7" fill="${CREAM}" ${S15}/><path d="M-7,-69 C-7,-76 7,-76 7,-69Z" fill="${TEAL}" ${S15}/>
+      <path d="M-25,-40 H25 V-8 H-25Z" fill="${WALL}" ${S}/>
+      ${door(0, 6, -20)}${col(-19, -39)}${col(-10, -39)}${col(10, -39)}${col(19, -39)}
+      <path d="M-28,-45 H28 V-39 H-28Z" fill="${STONE}" ${S}/>
+      ${steps(30)}`;
+    }
+    if (v === 5) {   // the whale hall: a great blue whale rests on the roof
+      return `
+      <path d="M-34,-36 H34 V-8 H-34Z" fill="#dcebf7" ${S}/>
+      ${door(0, 7, -21)}
+      <circle cx="-21" cy="-21" r="6" fill="${SEA}" ${S15}/><circle cx="21" cy="-21" r="6" fill="${SEA}" ${S15}/><path d="M-25,-20 q2,-2 4,0 t4,0 M17,-20 q2,-2 4,0 t4,0" fill="none" stroke="${CREAM}" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M-38,-42 H38 V-35 H-38Z" fill="#e0b04a" ${S}/><path d="M-36,-35 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0 q6,7 12,0" fill="${TEAL}" ${S15}/>
+      <g transform="translate(-1 10.500) scale(1.22)">
+      <path d="M-24,-46 C-24,-62 2,-66 14,-54 C18,-51 21,-55 23,-61 C29,-58 30,-50 24,-45 C12,-41 -16,-41 -24,-46 Z" fill="${BLUE}" ${S}/>
+      <path d="M-22,-47 C-12,-43 8,-43 20,-46 C10,-41 -14,-41 -22,-47 Z" fill="${CREAM}"/><ellipse cx="-15" cy="-52" rx="1.3" ry="1.9" fill="${INK}"/><ellipse cx="-11.500" cy="-48.500" rx="2.2" ry="1.3" fill="${PINK}"/>
+      <path d="M-4,-63 c-2,-7 -8,-7 -9,-2 M-2,-63 c2,-7 8,-7 9,-2" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M-4,-63 c-2,-7 -8,-7 -9,-2 M-2,-63 c2,-7 8,-7 9,-2" fill="none" stroke="${CREAM}" stroke-width="1.6" stroke-linecap="round"/></g>
+      ${steps()}`.replace(/(\d\.\d)00/g, "$1");
+    }
+    return `
+    <path d="M-34,-40 H34 V-6 H-34Z" fill="${WALL}" ${S}/>
+    <path d="M-7,-8 V-22 C-7,-31 7,-31 7,-22 V-8Z" fill="#8a5c40" ${S}/><circle cx="3.5" cy="-17" r="1.2" fill="${YEL}"/>
+    ${col(-26)}${col(-14)}${col(14)}${col(26)}
+    <path d="M-36,-44 H36 V-37 H-36Z" fill="#e0b04a" ${S}/>
+    <path d="M-39,-44 L0,-66 L39,-44Z" fill="${STONE}" ${S}/>${star(0, -52.5, 5)}
+    ${steps()}
+    ${flag(0, -66, CORAL, 6)}`;
+  }
+  const MUSEUM_BOX = [-48, -90, 96, 100];
+  const MUSEUM_LOOKS = [["museum-hall", "Stone hall"], ["glass-dome", "Glass dome"], ["clock-gallery", "Clock gallery"], ["boathouse", "Boathouse"], ["rotunda", "Rotunda garden"], ["whale-hall", "Whale hall"]]
+    .map(([id, name], i) => ({ id, name, draw: () => museumArt(i), box: id === "boathouse" ? [-50, -100, 132, 114] : MUSEUM_BOX }));
+  // the sand it stands on: a little headland that flows out of the beach behind it. t is where the shore's edge is
+  // (in the museum's own units); the fill runs up over that edge so the two join with no line between them.
+  const museumSand = (t = -35) => { const d = `M-92,${t - 4} C-72,${t - 4} -62,${t + 6} -58,${t + 22} C-56,${t + 36} -52,6 -40,9 Q0,16 40,9 C52,6 56,${t + 36} 58,${t + 22} C62,${t + 8} 70,${t} 90,${t}`;
+    return `<path d="${d} V${t - 10} H-92Z" fill="#f6e3b4"/><path d="${d}" fill="none" ${S}/>
+    <path d="M-40,8 q4,-3 8,0 M24,9 q4,-3 8,0 M-66,${t + 9} q4,-3 8,0 M60,${t + 10} q4,-3 8,0" fill="none" stroke="#dcc79c" stroke-width="2" stroke-linecap="round"/>`; };
 
   // ---------- the places: names and the order things are listed and tabbed in ----------
   const PLACES = {
@@ -2354,6 +2456,9 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       taps: { observatory: [4, 38, 112, 122], castle: [130, 4, 126, 176], windmill: [250, 22, 136, 140], booknook: [12, 176, 104, 122], bakery: [276, 176, 104, 122],
         clock: [146, 192, 98, 158], cottage: [10, 312, 136, 150], fair: [150, 348, 116, 124], station: [286, 346, 96, 116], harbour: [10, 498, 256, 132] },
       friends: { clock: [154, 308], island: [344, 582], windmill: [286, 124], cottage: [26, 354] },   // cottage friend: up between the Book Nook and the Cozy Cottage (round 3)
+      // app only (museumOn): the museum takes the palm island's corner of the sea, right of the dock; the island and
+      // its friend move into the harbour bay, between the lighthouse and the dock, and the boat sails a little out
+      museum: { pos: [320, 566, .86], shore: -35, sign: [320, 574], tap: [264, 498, 122, 114], island: [122, 568], friend: [140, 572], boat: [88, 632] },
       back(o) {
         const sp = !!o.spread, X0 = sp ? -400 : -4, X1 = sp ? 790 : 394;
         const hills = `M${X0},118 ${sp ? "Q-300,66 -200,104 Q-150,84 -90,104 Q-50,84 -4,118" : ""} Q60,62 128,112 Q195,58 262,112 Q330,64 394,118 ${sp ? "Q450,78 520,110 Q640,60 790,112" : ""} V150 H${X0}Z`;
@@ -2377,7 +2482,8 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   <g>${extras}${tree(14, 196, 1)}${tree(376, 200, .95)}${pine(134, 236, .9)}${pine(256, 240, .85)}${tree(124, 362, .9)}${tree(268, 372, .9)}${pine(374, 368, .9)}</g>`;
       },
       track: (o) => o.spread ? "M-400,497 Q-100,499 -6,493 Q195,481 396,493 Q700,503 790,497" : "M-6,493 Q195,481 396,493", train: [132, 488, .68],
-      front: (B, Boat, Train) => `${Train()}${dock(195, 508)}${B("harbour")}${Boat(108, 626, .95)}${g(326, 578, 1, island2())}`,
+      front: (B, Boat, Train, M) => M ? `${Train()}${M.art}${dock(195, 508)}${B("harbour")}${Boat(M.boat[0], M.boat[1], .95)}${g(M.island[0], M.island[1], 1, island2())}`
+        : `${Train()}${dock(195, 508)}${B("harbour")}${Boat(108, 626, .95)}${g(326, 578, 1, island2())}`,
     },
   };
 
@@ -2407,6 +2513,8 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     LAYOUTS.wide = {
       viewBox: "0 0 1100 622", aspect: "xMidYMid meet", K, pos, sign, taps: {},
       friends: { clock: at("clock", -41, 6), island: [island[0] + 18 * K, island[1] + 4 * K], windmill: at("windmill", -46, 14), cottage: at("cottage", -48, -62) },
+      // app only (museumOn): the museum stands on the shore of the lower street; the palm island keeps its place here
+      museum: { pos: [566, 570, .78], shore: -45, sign: [566, 578] },
       back: () => `<rect x="${X0}" y="-400" width="${X1 - X0}" height="540" fill="#dff0fb"/>
   ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}<g class="mv-float">${g(310, 62, .7, blimp())}</g>
   <path d="${hill}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="480" fill="${GRASS}"/>${scallop(X0, X1, 132)}
@@ -2419,7 +2527,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${rails(track)}
   ${trees.map((t) => t[3] ? pine(t[0], t[1], t[2] * K) : tree(t[0], t[1], t[2] * K)).join("")}`,
       track: () => track, train: [330, 487, .68 * K],
-      front: (B, Boat, Train) => `${Train()}${dock(880, 500)}${B("harbour")}${Boat(798, 608, .95 * K)}${g(island[0], island[1], K, island2())}${g(560, 600, .8, boat(YEL))}`,
+      front: (B, Boat, Train, M) => `${Train()}${M ? M.art : ""}${dock(880, 500)}${B("harbour")}${Boat(798, 608, .95 * K)}${g(island[0], island[1], K, island2())}${M ? g(410, 604, .8, boat(YEL)) : g(560, 600, .8, boat(YEL))}`,
     };
   })();
 
@@ -2429,12 +2537,12 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   const textW = (t, f) => { try { mctx = mctx || document.createElement("canvas").getContext("2d"); mctx.font = f + " " + FONT; return mctx.measureText(t).width; } catch (e) { return t.length * 6.5; } };
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   function signSize(id, count) {
-    const p = PLACES[id], nw = textW(p.name, "900 11.5px"), sw = textW(p.sub, "800 10.5px");
+    const p = PLACES[id] || id, nw = textW(p.name, "900 11.5px"), sw = textW(p.sub, "800 10.5px");
     return { nw, w: Math.max(nw + (count != null ? 20 : id === "clock" ? 14 : 0), sw) + 16, h: 32 };
   }
   // one sign, its top-centre at 0,0
   function sign(id, count, on) {
-    const p = PLACES[id], fs = 11.5, ss = 10.5, clock = id === "clock", { nw, w, h } = signSize(id, count);
+    const p = PLACES[id] || id, fs = 11.5, ss = 10.5, clock = id === "clock", { nw, w, h } = signSize(id, count);
     const tx = count != null ? -10 : clock ? -7 : 0;
     return `<rect x="${(-w / 2).toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${h}" rx="11" fill="${on ? PINK : CREAM}" stroke="${INK}" stroke-width="2"/>
     <text x="${tx}" y="${fs + 2}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${INK}">${esc(p.name)}</text>
@@ -2503,27 +2611,40 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   // o.pick: { place: version id }. o.counts: { place: n }. o.friends: up to 5, in the order clock, island, castle,
   //   windmill, cottage; each { id, img, ar, k } (a picture) or { id, svg, ar, k } (a dressed closet drawing); null = nobody.
   // o.on: the place whose sign is pink. o.hide: a place left out (drawn again on top by spotlight()). o.spread: tablets.
+  // The friends are small pictures, so their outlines come out about half as heavy as the buildings' (1 px against
+  // 2 px on a phone). In the town only, this filter lays a rounded outline-brown rim just outside each friend's shape
+  // (its solid part, not the soft shadow at the feet), so the line round them is as heavy as the buildings'. Faces
+  // and the art itself are untouched. INK_GROW: how far the rim reaches out, in map units.
+  const INK_GROW = .65;
+  const INKY = (K, grow = INK_GROW) => `<defs><filter id="twInk" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .478  0 0 0 0 .306  0 0 0 0 .196  0 0 0 8 -6"/><feGaussianBlur stdDeviation="${(grow * K).toFixed(2)}"/>
+    <feComponentTransfer><feFuncA type="linear" slope="12" intercept="-1.4"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="over" result="rim"/>
+    <feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   function draw(layout, o = {}) {
     const L = layoutOf(layout), pick = o.pick || {}, counts = o.counts || {}, fr = o.friends || [], K = L.K;
-    const feet = [L.friends.clock, L.friends.island, perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
+    // o.museum: true / false to force it (tests); left out, museumOn() decides (the app, or the localhost test switch)
+    const mus = (o.museum != null ? o.museum : museumOn()) && L.museum ? L.museum : null;
+    const M = mus ? { ...mus, art: g(mus.pos[0], mus.pos[1], mus.pos[2] * K, museumSand(mus.shore) + version("museum", pick.museum).draw()) } : null;
+    const feet = [L.friends.clock, mus && mus.friend ? mus.friend : L.friends.island, perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
     const friend = (i) => {
       const f = fr[i]; if (!f) return "";
       const [x, y] = feet[i], hgt = 55 * K * (f.k || 1), w = hgt * (f.ar || .7);
       const box = `x="${(x - w / 2).toFixed(1)}" y="${(y - hgt).toFixed(1)}" width="${w.toFixed(1)}" height="${hgt.toFixed(1)}"`;
       const inner = f.svg ? f.svg.replace(/^\s*<svg/, `<svg ${box} preserveAspectRatio="xMidYMax meet"`) : `<image href="${esc(f.img)}" ${box} preserveAspectRatio="xMidYMax meet"/>`;
-      return `<g class="friend" data-friend="${esc(f.id)}">${inner}</g>`;
+      return `<g class="friend" data-friend="${esc(f.id)}" filter="url(#twInk)">${inner}</g>`;
     };
     const B = (id) => { if (o.hide === id) return ""; const b = placed(L, id, pick[id]); return g(b.x, b.y, b.k, b.v.draw({ perched: id === "castle" && !!fr[2] })); };
     const signs = ORDER.map((id) => o.hide === id ? "" : signAt(L, id, id === "clock" ? null : (counts[id] || 0), o.on === id)).join("");
     let vb = L.viewBox;
     return `<svg class="town-map" viewBox="${vb}" preserveAspectRatio="${L.aspect || "xMinYMin slice"}" font-family='${FONT}' role="img" aria-label="The arcade town">
+  ${INKY(K, o.ink)}
   ${L.back(o)}
   ${B("observatory")}${friend(2)}${B("castle")}${B("windmill")}
   ${B("booknook")}${B("bakery")}${B("clock")}
   ${B("cottage")}${B("fair")}${B("station")}
-  ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => "")}
+  ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => "", M)}
   ${[0, 1, 3, 4].map(friend).join("")}
-  ${signs}
+  ${signs}${M ? `<g class="lb" transform="translate(${M.sign[0]} ${M.sign[1]}) scale(${K})">${sign(MUSEUM, null, false)}</g>` : ""}
   ${trainOn(L, o)}
   </svg>`;
   }
@@ -2537,5 +2658,15 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * 1.03).toFixed(1)}" fill="#fff3d1" stroke="${INK}" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/>${g(b.x, b.y, b.k, b.v.draw({}))}${signAt(L, id, id === "clock" ? null : count, true)}`;
   }
 
-  window.TOWN_ART = { BUILDINGS, PLACES, ORDER, LAYOUTS, add, version, icon, draw, taps, spotlight, FONT, INK };
+  // where the museum can be tapped in a layout ([x, y, w, h], as taps() gives for the places), or null when it is not on show
+  function museumTap(layout, on) {
+    const L = layoutOf(layout), m = L.museum;
+    if (!m || !(on != null ? on : museumOn())) return null;
+    if (m.tap) return m.tap;
+    const k = m.pos[2] * L.K, s = signSize(MUSEUM, null), pad = 6;
+    const x0 = Math.min(m.pos[0] - 44 * k, m.sign[0] - s.w * L.K / 2), x1 = Math.max(m.pos[0] + 44 * k, m.sign[0] + s.w * L.K / 2), y0 = m.pos[1] - 80 * k, y1 = m.sign[1] + s.h * L.K;
+    return [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((n) => +n.toFixed(1));
+  }
+
+  window.TOWN_ART = { BUILDINGS, PLACES, ORDER, LAYOUTS, add, version, icon, draw, taps, spotlight, FONT, INK, museumOn, museumQ, museumTap, MUSEUM };
 })();

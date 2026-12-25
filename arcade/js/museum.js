@@ -1,0 +1,749 @@
+/* Cozy Arcade Museum: the page (museum.html). App only: js/museum-gate.js has already sent everyone else to the town.
+ *
+ * Views, by the address's #: "" the entrance hall; #aquarium, #cafe, #bugzoo a room; #aquarium/all (and so on) that
+ * room's collection menu, a scrolling grid. Tapping anything on show opens its plaque card; tapping a portrait
+ * opens that person's credits card. Arrows on a card step through the set; swiping is never needed.
+ *
+ * Reads (never writes) fins-frosting-v1 and beetlematch.v1 through museum-data.js, which also holds the
+ * secret-tier rule. Of its own it stores only which playthings have been tried (cozy.museum.found) and which rooms
+ * have shown their one-time tip (cozy.museum.tips). The café's guest, the friend serving, the drink and the treat are a
+ * new draw on every visit. In the aquarium one small loop swims the sea friends; tapping the water feeds them. */
+(function () {
+  "use strict";
+  const G = window.COZY_MUSEUM || { on: false, q: "" };
+  if (!G.on) return;   // the gate is already sending this visitor to the town
+  const D = window.MUSEUM_DATA, A = window.MUSEUM_ART, F = window.MUSEUM_FISH;
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  const buzz = (k) => { try { if (window.cozyHaptic) window.cozyHaptic(k); } catch (x) { /* fine */ } };
+
+  // ---------- the three rooms ----------
+  const ROOMS = {
+    aquarium: { kind: "fish", name: "Aquarium", things: "sea friends", plaque: "Sea friends", game: "Two by Two", hint: "Tap a sea friend for its plaque. Tap or hold the water, and try the chest too." },
+    cafe: { kind: "cupcake", name: "Café", things: "cupcakes", plaque: "The cupcake menu", game: "Two by Two", hint: "Tap a cupcake for its plaque. Try the bell, the jar, the cup, the plate and the window." },
+    bugzoo: { kind: "beetle", name: "Bug Zoo", things: "beetles", plaque: "The beetle book", game: "Beetle Match", hint: "Tap a beetle for its plaque. Tap or hold anywhere else and see what happens." },
+  };
+  const ORDER = ["aquarium", "cafe", "bugzoo"];
+
+  // Two by Two's own cupcake drawings (its stickers.js). If that file is missing, the cupcakes simply have no picture.
+  const CAKE_URL = [];
+  const cakeUrl = (i) => {
+    if (CAKE_URL[i] === undefined) { try { CAKE_URL[i] = window.FF_STICKERS.cupcake[i]() || ""; } catch (e) { CAKE_URL[i] = ""; } }
+    return CAKE_URL[i];
+  };
+  const artOf = (kind, it) => kind === "fish" ? F.draw(it.id)
+    : kind === "cupcake" ? (cakeUrl(it.tier - 1) ? `<img src="${cakeUrl(it.tier - 1)}" alt="">` : "<svg viewBox=\"0 0 10 10\"></svg>")
+    : `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">`;
+  const countLine = (room) => { const c = D.count(ROOMS[room].kind); return `${c.got} of ${c.of} ${ROOMS[room].things}`; };
+
+  // a thing not found yet, in a scene: its shape in one flat colour (no "?" here; the book and the card keep theirs)
+  const urlOf = (kind, it) => kind === "fish" ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(F.draw(it.id).replace(/^<svg(?![^>]*xmlns)/, '<svg xmlns="http://www.w3.org/2000/svg"'))
+    : kind === "cupcake" ? cakeUrl(it.tier - 1) : it.img;
+  const shape = (kind, it, colour) => { const u = String(urlOf(kind, it) || "").replace(/'/g, "%27").replace(/\(/g, "%28").replace(/\)/g, "%29");
+    return `<span class="mu-sil" style="background-color:${colour};-webkit-mask-image:url('${esc(u)}');mask-image:url('${esc(u)}')"><img src="${esc(u)}" alt=""></span>`; };
+  const SHADE = { fish: "#7fb4cf", cupcake: "#e2c9a4", leaf: "#3f8558", bark: "#7a5038" };
+
+  // ---------- the café's people (a new draw every visit): a guest at the table and a second friend serving, both
+  // dressed in their closet outfits by the closet's own code ----------
+  const drink = A.DRINKS[(/[?&]drink=(\d)/.exec(location.search) || [])[1]] || pick(A.DRINKS), treat = pick(A.TREATS);   // ?drink=0..3 picks the drink, for checking
+  let guest = null, server = null;   // { id, name } once the closet's drawings have loaded
+  function friendSvg(who, box) {
+    const V = window.COZY_VISIT; if (!who || !V) return "";
+    let s = null; try { s = V.drawFriend(who.id, { viewBox: "-50 -40 300 290" }); } catch (e) { s = null; }
+    if (typeof s !== "string" || !/^\s*<svg[\s>]/.test(s)) return "";
+    return s.replace(/^\s*<svg/, `<svg x="${box.x.toFixed(1)}" y="${box.y.toFixed(1)}" width="${box.w.toFixed(1)}" height="${box.h.toFixed(1)}"`);
+  }
+  // where a friend's mouth is in the scene. MOUTH: the middle of each friend's drawn mouth, [x, y] in their own
+  // drawing's units (read off each drawing in the Dress-Up Closet's cast; they all smile on the centre line). A friend
+  // not listed falls back to a little under the middle of the closet's head circle.
+  const MOUTH = { tumble: [100, 129], capy: [100, 132], baba: [100, 132], skunky: [100, 129], leelee: [100, 135], jingles: [100, 132], daisy: [100, 128], mabel: [100, 128], snowball: [100, 133],
+    hazel: [100, 129], lion: [100, 133], pepper: [100, 130], lenteja: [100, 127], pip: [100, 128], luigi: [100, 128], cheese: [100, 131], gator: [100, 133], camel: [100, 133] };
+  function mouthOf(id, box) {
+    let m = MOUTH[id];
+    if (!m) { const V = window.COZY_VISIT; let h = null; try { h = V && V.faceBox(id); } catch (e) { h = null; }
+      const v = typeof h === "string" ? h.trim().split(/[\s,]+/).map(Number) : null; if (!v || v.length < 4 || v.some(isNaN)) return null; m = [v[0] + v[2] / 2, v[1] + v[3] * .66]; }
+    const k = box.w / 300;
+    return [box.x + (m[0] + 50) * k, box.y + (m[1] + 40) * k];
+  }
+  function seatGuest() {
+    const c = $("muCafeGuest"); if (c) c.innerHTML = friendSvg(guest, A.stand(...A.CAFE.guest));
+    const b = $("muCafeServer"); if (b) b.innerHTML = friendSvg(server, A.stand(...A.CAFE.server));
+    const d = $("muCafeDrink"); if (d) { d.classList.toggle("mu-sip", !!guest); const m = guest && mouthOf(guest.id, A.stand(...A.CAFE.guest));
+      // the drink's sip point (its straw tip, or the rim on the guest's side) is carried to the guest's mouth, and the
+      // drink tips towards them about that point. Units: the table's own (the drink sits at 21,-4 on it, at .7 size).
+      if (m && drink && drink.sip) { const [tx, ty, k] = A.CAFE.table, ax = 21 + .7 * drink.sip[0], ay = -4 + .7 * drink.sip[1];
+        d.style.transformBox = "view-box"; d.style.transformOrigin = `${ax.toFixed(1)}px ${ay.toFixed(1)}px`;
+        d.style.setProperty("--sx", ((m[0] - tx) / k - ax).toFixed(1) + "px"); d.style.setProperty("--sy", ((m[1] - ty) / k - ay).toFixed(1) + "px"); d.style.setProperty("--sr", drink.sip[2] + "deg"); } }
+    const sc = $("mu-scene"); if (sc && route.room === "cafe" && guest) sc.setAttribute("aria-label", `The café. ${guest.name} is in today, with ${drink.name} and ${treat.name}.${server ? ` ${server.name} is behind the counter.` : ""}`);
+    if (sc && route.room === "cafe" && guest && !meal) startMeal(sc);   // the guest may arrive after the room is drawn
+  }
+  const addScript = (src, then) => { const s = document.createElement("script"); s.src = src; s.async = true; s.onload = then; document.head.appendChild(s); };
+  function loadGuest() {
+    addScript("../dress-up/js/visit.js", () => {
+      const V = window.COZY_VISIT; if (!V || typeof V.drawFriend !== "function") return;
+      Promise.resolve(V.ready).then(() => {
+        const cast = (V.friends() || []).filter((f) => f && typeof f.id === "string");
+        if (!cast.length) return;
+        server = cast.find((f) => f.id === "rosie") || null;   // Rosie the teapot keeps the café: always her behind the counter
+        const want = (/[?&]guest=([\w-]+)/.exec(location.search) || [])[1];   // ?guest=<id> seats one friend, for checking sizes
+        const others = cast.filter((f) => !server || f.id !== server.id); guest = others.find((f) => f.id === want) || pick(others) || null; seatGuest();
+      }).catch(() => { /* the table stays set, with nobody at it */ });
+    });
+  }
+  // real cookies from Cookie Box for the jar and a Cake Stacks cake for under the dome: those games' own drawings,
+  // shrunk (outlines kept bold enough to read). If either file is missing, the plain drawn ones stay.
+  // every cookie is drawn by Cookie Box's own cookies.js (Art.design): its menu cookies, plus the yellow star and the
+  // blue flower, which Jaime is bringing back into the game
+  const JAR = [["chocChip", -11, -9], ["pinkLace-heart", 9, -10], ["mintFlower", -1, -20], ["chocDip-teddy", -12, -31], ["twinkleStar", 10, -32], ["jamSwirl", -1, -38]];
+  const SHOWER = ["jamSwirl", "twinkleStar", "mintFlower", "pinkLace-heart", "chocChip", "chocDip-teddy", "pinwheel", "sprinkle-scallop", "chocStripe-flower", "cocoaTeddy"];
+  let treats = { jar: "", cake: "" };
+  function fillTreats() {
+    const j = $("muJar"); if (j && treats.jar) j.innerHTML = treats.jar;
+    const c = $("muDomeCake"); if (c && treats.cake) c.innerHTML = treats.cake;
+  }
+  function loadTreats() {
+    addScript("../cookie-box/js/cookies.js", () => { try {
+      /* global Art */ const CB = typeof Art !== "undefined" ? Art : null; if (!CB || typeof CB.design !== "function") return;
+      treats.jar = JAR.map(([key, x, y]) => { const s = CB.design(key, 17); if (typeof s !== "string" || !/^<svg/.test(s)) throw new Error("no cookie");
+        return s.replace(/ width="[^"]*" height="[^"]*"/, "").replace(/^<svg/, `<svg x="${x - 8.5}" y="${y - 8.5}" width="17" height="17"`).replace('stroke-width="3.4"', 'stroke-width="12.5"'); }).join("");   // the outline thickened for this small size; the shapes are untouched
+      treats.shower = SHOWER.map((key) => CB.design(key, 40)).filter((x) => typeof x === "string" && /^<svg/.test(x)).map((x) => x.replace('stroke-width="3.4"', 'stroke-width="8"'));
+      fillTreats(); } catch (e) { treats.jar = ""; } });
+    addScript("../cake-stacks/js/art.js", () => { try {
+      const s = window.ART && typeof window.ART.cake === "function" ? window.ART.cake(3, 4) : ""; if (typeof s !== "string" || !/^<svg/.test(s)) return;
+      treats.cake = s.replace(/^<svg/, `<svg x="-28" y="-60.4" width="56" height="56"`); fillTreats(); } catch (e) { treats.cake = ""; } });
+  }
+
+  // every cupcake stands by its paper cup: all the cups one width, every cup's foot on the shelf, toppings free to
+  // rise. Each drawing is measured once (the lowest painted row is the cup's foot; the cup's width is read just above it).
+  const CUP = [], CUP_W = .57, CUP0 = { w: 1.36, drop: .13 };
+  const cupStyle = (i) => { const c = CUP[i] || CUP0; return `width:${(100 * c.w).toFixed(1)}%;transform:translate(-50%,${(100 * c.drop).toFixed(1)}%)`; };
+  function measureCups(n) {
+    for (let t = 0; t < n; t++) { const url = cakeUrl(t); if (!url || CUP[t] !== undefined) continue; CUP[t] = null;
+      const im = new Image();
+      im.onload = () => { try {
+        const N = 228, cv = document.createElement("canvas"); cv.width = cv.height = N; const cx = cv.getContext("2d"); cx.drawImage(im, 0, 0, N, N);
+        const d = cx.getImageData(0, 0, N, N).data, on = (x, y) => d[(y * N + x) * 4 + 3] > 128;
+        let foot = -1; for (let y = N - 1; y >= 0 && foot < 0; y--) for (let x = 0; x < N; x++) if (on(x, y)) { foot = y; break; }
+        if (foot < 20) return;
+        let a = N, b = -1; for (let x = 0; x < N; x++) if (on(x, foot - 8)) { if (x < a) a = x; b = x; }
+        if (b <= a) return;
+        CUP[t] = { w: CUP_W / (((b - a + 1) / N) * 25 / 18), drop: (N - 1 - foot) / N };
+        document.querySelectorAll(`.mu-case .mv[data-tier="${t}"]`).forEach((m) => { m.style.cssText = cupStyle(t); });
+      } catch (e) { /* the usual size stays */ } };
+      im.src = url; }
+  }
+
+  // ---------- soft sounds (the aquarium's feeding), each with its light buzz ----------
+  let ac = null;
+  function blip(kind, quiet) {
+    if (!quiet) buzz("light");
+    try {
+      if (navigator.userActivation && !navigator.userActivation.isActive) return;   // sound only ever follows a real tap
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "sine";
+      const [f0, f1, vol, len] = { ding: [1760, 1740, .06, .7], swish: [760, 240, .035, .3], scurry: [320, 560, .03, .14], gull: [1250, 820, .03, .22], creak: [150, 240, .05, .4], pop: [520, 980, .05, .09], tap: [420, 330, .05, .07], sip: [520, 700, .035, .2], drop: [640, 300, .07, .24], nib: [900, 1350, .04, .11], munch: [260, 170, .045, .1], puff: [230, 140, .06, .45], shake: [320, 190, .05, .26], rain: [1500, 1000, .028, .6] }[kind] || [640, 300, .05, .2];
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * .7); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .7);
+    } catch (e) { /* no sound, no matter */ }
+  }
+
+  // ---------- routing ----------
+  let route = { room: null, all: false };
+  function parse() {
+    const [r, sub] = location.hash.replace(/^#/, "").split("/");
+    return ROOMS[r] ? { room: r, all: sub === "all" } : { room: null, all: false };
+  }
+  const go = (hash) => { if (location.hash.replace(/^#/, "") === hash) show(); else location.hash = hash; };
+
+  function header() {
+    const r = route.room ? ROOMS[route.room] : null, back = $("mu-back");
+    $("mu-back-ic").innerHTML = A.ICON.back + (r ? "" : A.ICON.town);
+    $("mu-back-t").textContent = !r ? "Town" : route.all ? r.name : "Museum";
+    back.setAttribute("href", !r ? "town.html" + G.q : "#" + (route.all ? route.room : ""));
+    back.setAttribute("aria-label", !r ? "Back to the town" : route.all ? `Back to the ${r.name}` : "Back to the museum's hall");
+    $("mu-h").textContent = !r ? "Museum" : route.all ? r.plaque : r.name;
+    $("mu-sub").textContent = !r ? "your collections, on show" : countLine(route.room);
+    const mk = $("mu-mark"); mk.innerHTML = A.ICON.museum;   // inside a room, the little museum is a way back to the hall
+    if (r) { mk.removeAttribute("aria-hidden"); mk.setAttribute("role", "link"); mk.setAttribute("tabindex", "0"); mk.setAttribute("aria-label", "Back to the museum's hall"); mk.classList.add("mu-tap"); }
+    else { mk.setAttribute("aria-hidden", "true"); mk.removeAttribute("role"); mk.removeAttribute("tabindex"); mk.removeAttribute("aria-label"); mk.classList.remove("mu-tap"); }
+    document.title = r ? `${r.name}: Cozy Arcade Museum` : "Cozy Arcade Museum";
+  }
+
+  // ---------- the entrance hall ----------
+  function drawHall() {
+    const done = {}; ORDER.forEach((id) => { const c = D.count(ROOMS[id].kind); done[id] = c.of > 0 && c.got >= c.of; });
+    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done });
+    const thumb = { aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` };
+    const fill = { aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" };
+    $("mu-cards").innerHTML = ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
+      <span class="pic" style="background:${fill[id]}">${thumb[id]}</span><b>${ROOMS[id].name}</b><small>${countLine(id).replace(/ of (\d+) .*/, " of $1")}<i> ${ROOMS[id].things}</i></small><span class="go">Go in${A.ICON.next}</span></button>`).join("");
+    seatGuest();
+  }
+
+  // ---------- the rooms ----------
+  // one thing on show, as a button over the scene: x, y, w in scene units (W wide, H tall)
+  function item(it, i, x, y, w, W, H, o = {}) {
+    return `<button type="button" class="mu-it${it.found ? "" : " locked"}${o.cls ? " " + o.cls : ""}" data-i="${i}" aria-label="${esc(it.found ? it.name : "Not found yet")}" style="left:${(100 * x / W).toFixed(2)}%;top:${(100 * y / H).toFixed(2)}%;width:${(100 * w / W).toFixed(2)}%">
+      <span class="rot"${o.rot ? ` style="transform:rotate(${o.rot}deg)"` : ""}><span class="mv"${o.mv ? ` style="${o.mv}"` : ""}>${o.art}</span></span></button>`;
+  }
+  let list = [];   // what the open room shows, in the order the cards step through
+  function drawRoom() {
+    const id = route.room, R = ROOMS[id], sc = $("mu-scene");
+    list = D.shown(R.kind);
+    const c = D.count(R.kind), full = c.of > 0 && c.got >= c.of;
+    $("mu-room").className = "mu-view mu-room-" + id;
+    $("mu-all").innerHTML = `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${c.got} of ${c.of} found<i> in ${esc(R.game)}</i></small></span><span class="go">See all${A.ICON.next}</span>`;
+    $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : R.hint;
+    sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
+    if (id === "aquarium") {
+      const T = A.TANK; sc.style.setProperty("--ar", T.w / T.h);
+      sc.innerHTML = A.tankRoom({ raft: list.some((it) => it.id === "betta" && it.found) }) + list.map((it, i) => { const d = T.fish[it.id]; if (!d) return "";
+        return item(it, i, 0, 0, d[0] * [.8, 1, 1.1][d[2]], T.w, T.h, { art: it.found ? F.draw(it.id) : shape("fish", it, SHADE.fish), cls: "sim " + d[1] }); }).join("") + `<div class="mu-fx" aria-hidden="true"></div>` + A.tankFront({ done: full });
+      fillGems(); startTank(sc);
+    } else if (id === "cafe") {
+      const C = A.CAFE, box = C.caseFor(list.length), [x, y, w, h, cols, rows] = box; sc.style.setProperty("--ar", C.w / C.h);
+      const cells = list.map((it, i) => `<button type="button" class="mu-it${it.found ? "" : " locked"}" data-i="${i}" aria-label="${esc(it.found ? it.name : "Not found yet")}"><span class="mv" data-tier="${it.tier - 1}" style="${cupStyle(it.tier - 1)}">${it.found ? artOf("cupcake", it) : shape("cupcake", it, SHADE.cupcake)}</span></button>`).join("");
+      sc.innerHTML = A.cafeRoom({ box, drink, treat, got: c.got, of: c.of }) + `<div class="mu-case" style="left:${100 * x / C.w}%;top:${100 * y / C.h}%;width:${100 * w / C.w}%;height:${100 * h / C.h}%;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}</div>`;
+      measureCups(15); seatGuest(); fillTreats(); startMeal(sc);
+    } else {
+      const Z = A.ZOO; sc.style.removeProperty("--ar");
+      const bugs = list.map((it, i) => { const p = Z.spots[i % Z.spots.length], walk = p[3] === 2, dur = walk ? 24 + (i % 5) * 2 : 5 + (i % 4);
+        return item(it, i, p[0], p[1], 38, Z.w, Z.h, { art: it.found ? artOf("beetle", it) : shape("beetle", it, Z.onLeaf(p[0], p[1]) ? SHADE.leaf : SHADE.bark), rot: p[2], cls: walk ? "walk" : "sit",
+          mv: `animation-duration:${dur}s;animation-delay:${(-((i * 37) % 100) / 100 * dur).toFixed(1)}s` }); }).join("");
+      // the sacred scarab (or the dung beetle), once found, rolls its ball across the ground now and then
+      const roller = list.find((it) => it.found && it.id === "scarab") || list.find((it) => it.found && it.id === "dung");
+      sc.innerHTML = A.zooRoom({ shade: new URLSearchParams(location.search).get("zoo") }) + bugs
+        + (roller ? `<span class="mu-roller" aria-hidden="true"><img src="${esc(roller.img)}" alt=""><i></i></span>` : "")
+        + (list.length ? "" : `<p class="mu-empty">${beetlesFailed ? "The beetles are hiding just now. Come back in a moment." : "The beetles are on their way."}</p>`);
+    }
+    startHints(id, sc);
+  }
+
+  // The friend at the counter answers the bell: "wah-wah-wah-wah", a small sweet voice in our own Sound Lab voice
+  // style (as Wobble Rock's heads: a soft vocal-fold pulse through three mouth resonances that move through the
+  // vowel, each word scooping up into its note), pitched high and quick for somebody little.
+  let pulse = null;
+  function babble() {
+    try {
+      if (!ac || ac.state !== "running") return;
+      if (!pulse) { const N = 512, H = 40, re = new Float32Array(H + 1), im = new Float32Array(H + 1), g = (t) => t < .42 ? .5 * (1 - Math.cos(Math.PI * t / .42)) : t < .64 ? Math.cos(Math.PI * (t - .42) / .44) : 0;
+        for (let k = 1; k <= H; k++) { let a = 0, b = 0; for (let i = 0; i < N; i++) { const d = g(((i + 1) % N) / N) - g(i / N), w = 2 * Math.PI * k * i / N; a += d * Math.cos(w); b += d * Math.sin(w); } re[k] = a; im[k] = b; }
+        pulse = ac.createPeriodicWave(re, im); }
+      const U = [420, 950, 2900], AH = [1000, 1500, 3300], BW = [110, 140, 220];
+      [[0, 392, .17], [.21, 440, .17], [.42, 392, .17], [.63, 523, .3]].forEach(([at, hz, dur]) => {
+        const t = ac.currentTime + .5 + at, o = ac.createOscillator(), v = ac.createGain(), out = ac.createGain(); o.setPeriodicWave(pulse);
+        o.frequency.setValueAtTime(hz * .9, t); o.frequency.exponentialRampToValueAtTime(hz, t + .05); o.frequency.exponentialRampToValueAtTime(hz * (dur > .2 ? .86 : 1.02), t + dur);
+        let node = o.connect(v);
+        [0, 1, 2].forEach((k) => { const r = ac.createBiquadFilter(); r.type = "lowpass"; r.Q.value = 20 * Math.log10(U[k] / BW[k]); r.frequency.setValueAtTime(U[k], t); r.frequency.linearRampToValueAtTime(AH[k], t + dur * .45); r.frequency.linearRampToValueAtTime(AH[k] * .9, t + dur); node = node.connect(r); });
+        v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(1, t + .04); v.gain.setValueAtTime(1, t + dur * .55); v.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        out.gain.value = .05; node.connect(out); out.connect(ac.destination); o.start(t); o.stop(t + dur + .05);
+      });
+    } catch (e) { /* no voice, no matter */ }
+  }
+
+  // ---------- finding the playthings: gentle hints that fade as each thing is tried ----------
+  // 1 an idle nudge: every HINT.wiggle ms ONE untried thing gives a tiny wiggle. 2 a twinkle: every HINT.twinkle ms a
+  // small flat sparkle beside ONE untried thing (it starts HINT.offset ms after the wiggles, so the two never land
+  // together). 3 once a thing has been tapped it never hints again (saved in cozy.museum.found); a room with
+  // everything tried is quiet. 4 the first time in each room, ever, somebody there says HINT.say for HINT.tip ms.
+  // With reduced motion: no wiggle, and the sparkle simply shows and goes.
+  const HINT = { wiggle: 8000, twinkle: 11000, offset: 4500, tip: 6000, tipAfter: 1400, say: "Psst... try tapping around!" };
+  // every plaything: [name, x, y of its sparkle in scene units, has a wiggle of its own]
+  const TOYS = {
+    aquarium: [["feed", 196, 96, 0], ["hold", 120, 300, 0], ["chest", 316, 540, 1], ["crab", 190, 578, 1], ["stone", 286, 566, 1]],
+    cafe: [["menus", 146, 64, 1], ["bell", 196, 384, 1], ["cup", 300, 606, 1], ["food", 238, 612, 1], ["jar", 252, 352, 1], ["window", 300, 176, 0]],
+    bugzoo: [["fruit", 300, 962, 0], ["rock", 196, 818, 1], ["log", 300, 838, 1], ["hold", 300, 470, 0], ["flower", 128, 786, 1], ["trunk", 196, 620, 0], ["canopy", 250, 112, 0]],
+  };
+  // who gives the tip, and where the bubble sits (scene units: its foot, or in the bug zoo its top): Rosie behind the
+  // café counter, the aquarium's hermit crab, and in the bug zoo the tree itself (the tail points up into its crown)
+  const TIP_AT = { aquarium: [196, 566], cafe: [326, 318], bugzoo: [196, 392] };
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: hints just repeat */ } return null; };
+  const found = (() => { const v = store("cozy.museum.found"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; })();
+  const isTried = (room, toy) => Array.isArray(found[room]) && found[room].indexOf(toy) >= 0;
+  function tried(room, toy) { if (isTried(room, toy)) return; found[room] = (Array.isArray(found[room]) ? found[room] : []).concat(toy); store("cozy.museum.found", found); }
+  let hints = null;
+  function stopHints() { if (hints) { hints.t.forEach(clearTimeout); hints.i.forEach(clearInterval); hints = null; } }
+  function startHints(room, sc) {
+    stopHints();
+    const toys = TOYS[room], W = { aquarium: A.TANK, cafe: A.CAFE, bugzoo: A.ZOO }[room], still = calm(); let n = 0;
+    const left = (own) => toys.filter((t) => !isTried(room, t[0]) && (!own || t[3]));
+    const quiet = () => card || document.hidden || !document.contains(sc);
+    const wiggle = () => { if (quiet() || still) return; const l = left(true); if (!l.length) return; flash(sc, "hint-" + l[n++ % l.length][0], 1300); };
+    const twinkle = () => { if (quiet()) return; const l = left(false); if (!l.length) return; const t = l[n++ % l.length], el = document.createElement("i");
+      el.className = "mu-twk"; el.setAttribute("aria-hidden", "true"); el.style.left = (100 * t[1] / W.w).toFixed(2) + "%"; el.style.top = (100 * t[2] / W.h).toFixed(2) + "%";
+      el.innerHTML = `<svg viewBox="-6 -6 12 12"><path d="M0,-5.500 Q1.300,-1.300 5.500,0 Q1.300,1.300 0,5.500 Q-1.300,1.300 -5.500,0 Q-1.300,-1.300 0,-5.500Z" fill="#fffaf0" stroke="#7a4e32" stroke-width=".9" stroke-linejoin="round"/></svg>`.replace(/(\d\.\d)00/g, "$1");
+      sc.appendChild(el); hints.t.push(setTimeout(() => el.remove(), 1700)); };
+    hints = { t: [], i: [setInterval(wiggle, HINT.wiggle)] };
+    hints.t.push(setTimeout(() => { if (hints) hints.i.push(setInterval(twinkle, HINT.twinkle)); twinkle(); }, HINT.offset));
+    const seen = store("cozy.museum.tips"), tips = Array.isArray(seen) ? seen : [];
+    if (tips.indexOf(room) < 0) hints.t.push(setTimeout(() => { if (quiet()) return; const [x, y] = TIP_AT[room], b = document.createElement("p");
+      b.className = "mu-tip"; b.textContent = HINT.say; b.style.left = (100 * x / W.w).toFixed(2) + "%"; b.style.top = (100 * y / W.h).toFixed(2) + "%"; sc.appendChild(b);
+      store("cozy.museum.tips", tips.concat(room)); hints.t.push(setTimeout(() => b.classList.add("bye"), HINT.tip), setTimeout(() => b.remove(), HINT.tip + 500)); }, HINT.tipAfter));
+  }
+
+  // ---------- the café's play: the bell, the guest's cup, the cookie jar, the window ----------
+  const rest = {};
+  const ready = (k, ms) => { const now = Date.now(); if ((rest[k] || 0) > now) return false; rest[k] = now + ms; return true; };
+  const flash = (sc, c, ms) => { sc.classList.remove(c); void sc.offsetWidth; sc.classList.add(c); setTimeout(() => sc.classList.remove(c), ms); };
+  function cafePlay(sc, what) {
+    tried("cafe", what);
+    if (what === "menus") { blip("tap"); openCard({ type: "menus" }); return; }
+    if (what === "bell") { if (!ready("bell", 3500)) return; blip("ding"); flash(sc, "ding", 800); if (server) { setTimeout(() => { if (document.contains(sc)) flash(sc, "hello", 2100); }, 450); babble(); setTimeout(() => buzz("light"), 500); } }
+    else if (what === "food") gobble(sc);
+    else if (what === "cup") { if (!guest || (meal && meal.busy) || !ready("cup", 3500)) return; blip("sip"); flash(sc, "sip", 3400); }
+    else if (what === "jar") { if (!ready("jar", 3600)) return; blip("pop"); flash(sc, "jar", 3100); cookieShower(sc); }
+    else if (what === "window") { if (!ready("window", 5500)) return; blip("gull"); setTimeout(() => blip("gull"), 320); flash(sc, "gull", 5000); }
+  }
+  // The guest's plate: they eat it by themselves, a bite every few seconds between sips (quietly: no sound, no buzz).
+  // A tap on the food and they gobble up whatever is left, with soft munches. When the plate is empty, after a short
+  // pause a little cloud poofs and the food is back, whole. The bites are Cookie Box's: one big round bite with two
+  // little tooth scallops, cut out of the food through a mask, with a few crumbs.
+  // With reduced motion nothing happens by itself; a tap takes a single bite and the food gently fades back.
+  const MEAL = { bites: 4, first: 3500, every: 4600, quick: 250, pause: 1300 };
+  let meal = null;
+  function stopMeal() { if (meal) { clearInterval(meal.i); meal.t.forEach(clearTimeout); meal = null; } }
+  function startMeal(sc) {
+    stopMeal(); if (!guest || !$("muCafeFood") || !$("muBites")) return;
+    meal = { n: 0, busy: false, next: Date.now() + MEAL.first, t: [], i: setInterval(() => {
+      if (!meal || meal.busy || card || document.hidden || calm() || !document.contains(sc) || Date.now() < meal.next || sipping(sc)) return;
+      meal.next = Date.now() + MEAL.every; bite(sc); if (meal.n >= MEAL.bites) refill(sc, false); }, 400) };
+  }
+  // is the cup up, or about to be? (the idle sip is a 12 s stylesheet loop that lifts the cup from 76% on)
+  function sipping(sc) {
+    if (sc.classList.contains("sip")) return true;
+    try { const d = $("muCafeDrink"), a = d && d.getAnimations().find((x) => x.animationName === "mu-sip"); if (!a) return false;
+      const ph = ((a.currentTime || 0) % 12000) / 12000; return ph > .7 || ph < .02; } catch (e) { return false; }
+  }
+  function bite(sc) {
+    const g = $("muBites"), f = $("muCafeFood"), j = meal.n++, cx = 26.5 - j * 10, cy = j % 2 ? -7 : -9, c = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+    g.insertAdjacentHTML("beforeend", c(cx, cy, 16.5) + c(cx - 15, cy - 8, 5) + c(cx - 15, cy + 8, 5));
+    if (meal.n >= MEAL.bites) f.classList.add("gone");
+    if (calm()) return;
+    const who = $("muCafeGuest"); [f, who].forEach((el) => { if (el) { el.classList.remove("chomp"); void el.getBoundingClientRect(); el.classList.add("chomp"); } });
+    const [tx, ty, k] = A.CAFE.table, cr = document.createElement("i"); cr.className = "mu-crumb"; cr.setAttribute("aria-hidden", "true");
+    cr.style.left = (100 * (tx + k * (-22 + .7 * (cx - 15))) / A.CAFE.w).toFixed(2) + "%"; cr.style.top = (100 * (ty + k * (-2 + .7 * cy)) / A.CAFE.h).toFixed(2) + "%";
+    sc.appendChild(cr); setTimeout(() => cr.remove(), 600);
+  }
+  // the empty plate, a short pause, then the cloud, and the food is whole again
+  function refill(sc, loud) {
+    const m = meal; m.busy = true;
+    m.t.push(setTimeout(() => { if (meal !== m) return; if (loud) blip("puff", true); flash(sc, "poof", 1000); }, MEAL.pause),
+      setTimeout(() => { if (meal !== m) return; const g = $("muBites"), f = $("muCafeFood"); if (g) g.innerHTML = "";
+        if (f) { f.classList.remove("gone", "chomp"); void f.getBoundingClientRect(); f.classList.add("back"); } m.n = 0; }, MEAL.pause + 330),
+      setTimeout(() => { if (meal !== m) return; const f = $("muCafeFood"); if (f) f.classList.remove("back"); m.busy = false; m.next = Date.now() + MEAL.every; }, MEAL.pause + 1000));
+  }
+  function gobble(sc) {
+    const m = meal; if (!guest || !m || m.busy) return;
+    if (calm()) {   // one bite, then a gentle fade back
+      m.busy = true; blip("munch"); if (!m.n) bite(sc); const f = $("muCafeFood");
+      m.t.push(setTimeout(() => { if (meal === m && f) f.classList.add("gone"); }, 1500),
+        setTimeout(() => { if (meal !== m) return; const g = $("muBites"); if (g) g.innerHTML = ""; if (f) f.classList.remove("gone"); m.n = 0; m.busy = false; }, 2000));
+      return; }
+    m.busy = true; buzz("light"); const left = MEAL.bites - m.n;
+    for (let i = 0; i < left; i++) m.t.push(setTimeout(() => { if (meal !== m) return; blip("munch", true); bite(sc); if (m.n >= MEAL.bites) refill(sc, true); }, i * MEAL.quick));
+  }
+  // the cookie jar's surprise: its lid pops off (stylesheet) and a shower of real Cookie Box cookies arcs up and tumbles
+  // down onto the counter with little bounces, then fades as the lid drops back on with a clink.
+  // With reduced motion the lid just lifts and the cookies in the jar peek up (stylesheet).
+  const POOF = `<svg viewBox="-20 -20 40 40">${[[-8, 2, 8], [8, 3, 8.5], [0, -6, 10]].map(([x, y, r], n) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf0" stroke="#7a4e32" stroke-width="2.6" style="animation-delay:${n * .03}s"/>`).join("")}</svg>`;
+  function cookieShower(sc) {
+    if (calm()) { setTimeout(() => blip("ding"), 1100); return; }
+    const C = A.CAFE, K = sc.getBoundingClientRect().width / C.w, N = 16, x0 = 228, y0 = 352, pics = treats.shower || [];
+    for (let i = 0; i < N; i++) {
+      const el = document.createElement("i"); el.className = "mu-ck"; el.setAttribute("aria-hidden", "true"); el.innerHTML = pics.length ? pics[i % pics.length] : "";
+      // they fan out wide and high over the café, and every one comes down onto the counter top (never the floor);
+      // every point of the path is kept inside the scene, which also clips, so the page never grows
+      const side = i % 2 ? 1 : -1, dx = side * (14 + ((i * 53) % 190)), top = Math.min(y0 - 26, 120 + ((i * 67) % 190)), land = 396 + ((i * 13) % 4), spin = side * (200 + (i * 47) % 260);
+      const X = Math.max(14, Math.min(C.w - 14, x0 + dx)) - x0, at = (fx, y, r, o = 1) => ({ transform: `translate(${(fx * X * K).toFixed(1)}px, ${((y - y0) * K).toFixed(1)}px) translate(-50%, -50%) rotate(${r.toFixed(0)}deg)`, opacity: o });
+      el.style.left = (100 * x0 / C.w).toFixed(2) + "%"; el.style.top = (100 * y0 / C.h).toFixed(2) + "%"; sc.appendChild(el);
+      // up and out, down, a clear bounce and a little one, then a good rest on the counter before it fades
+      // each one rests on the counter, then pops away in its own little cloud, one after another like popcorn
+      const gone = 2150 + ((i * 7) % N) * 35, D = gone + 120, k = (o, ms, e) => Object.assign(o, { offset: ms / D }, e ? { easing: e } : {}), end = at(1, land, spin, 0); end.transform += " scale(.3)";
+      const a = el.animate([k(at(0, y0, 0, 0), 0), k(at(.12, y0 - 20, spin * .1), 140), k(at(.55, y0 - top, spin * .45), 616, "ease-in"), k(at(.9, land, spin * .9), 1288, "ease-out"),
+        k(at(.96, land - 20, spin * .96), 1484, "ease-in"), k(at(1, land, spin), 1680, "ease-out"), k(at(1, land - 6, spin), 1806, "ease-in"), k(at(1, land, spin), 1932),
+        k(at(1, land, spin), gone), k(end, D)], { duration: D, easing: "linear", fill: "both" });
+      a.onfinish = () => el.remove(); setTimeout(() => el.remove(), D + 400);
+      setTimeout(() => { if (!document.contains(sc)) return; const c = document.createElement("i"); c.className = "mu-ckpoof"; c.setAttribute("aria-hidden", "true"); c.innerHTML = POOF;
+        c.style.left = (100 * (x0 + X) / C.w).toFixed(2) + "%"; c.style.top = (100 * land / C.h).toFixed(2) + "%"; sc.appendChild(c); setTimeout(() => c.remove(), 460); if (i % 4 === 0) blip("pop", true); }, gone + 30);
+      if (i % 2 === 0) setTimeout(() => { if (!document.contains(sc)) return; const c = document.createElement("i"); c.className = "mu-crumb"; c.setAttribute("aria-hidden", "true");   // a tiny puff of crumbs where it lands
+        c.style.left = (100 * (x0 + .9 * X) / C.w).toFixed(2) + "%"; c.style.top = (100 * (land + 6) / C.h).toFixed(2) + "%"; sc.appendChild(c); setTimeout(() => c.remove(), 520); }, 1288);
+    }
+    [1290, 1340, 1400, 1470, 1680, 1760, 1930].forEach((ms, i) => setTimeout(() => { if (document.contains(sc)) blip(i % 2 ? "tap" : "nib"); }, ms));
+    setTimeout(() => { if (document.contains(sc)) blip("ding"); }, 2800);
+  }
+  // Sparkle Swap's own gems for the aquarium's treasure chest (shrunk, not simplified)
+  let gems = "";
+  function fillGems() { const g = $("muChestGems"); if (g && gems) g.innerHTML = gems; }
+  function loadGems() {
+    addScript("../sparkle-swap/js/gems.js", () => { try {
+      const G = window.GEMS; if (!G || typeof G.url !== "function") return;
+      gems = [["red", -13, -34, 13], ["blue", -2, -37, 14], ["green", 9, -34, 13], ["purple", -7, -29, 11], ["yellow", 4, -29, 11]].map(([k, x, y, w]) => { const u = G.url(G.DEFAULT_SET, k); if (typeof u !== "string" || !u) throw new Error("no gem"); return `<image href="${esc(u)}" x="${x}" y="${y}" width="${w}" height="${w}"/>`; }).join("");
+      fillGems(); } catch (e) { gems = ""; } });
+  }
+
+  // ---------- the bug zoo's play (its answer to feeding the fish). A tap that is not on a beetle does one of four
+  // things, by where it lands: the giant flower puffs its pong, the trunk shakes the tree, the leaves bring a
+  // little shower, and anywhere else a slice of fruit drops for the nearest found beetles to walk over and nibble.
+  // Each has its soft sound and buzz and a short rest before it can go again. With reduced motion nothing walks.
+  const zoo = { rest: {}, fruit: null };
+  function zooPlay(sc, x, y) {   // x, y in scene units
+    const Z = A.ZOO, still = calm(), now = Date.now(), box = sc.getBoundingClientRect(), K = box.width / Z.w;
+    const ready = (k, ms) => { if ((zoo.rest[k] || 0) > now) return false; zoo.rest[k] = now + ms; return true; };
+    const later = (ms, fn) => setTimeout(() => { if (document.contains(sc) && route.room === "bugzoo" && !route.all) fn(); }, ms);
+    const add = (html) => { const t = document.createElement("div"); t.innerHTML = html; const el = t.firstElementChild; sc.appendChild(el); return el; };
+    const bugs = [...sc.querySelectorAll(".mu-it")].map((el) => { const i = +el.dataset.i, p = Z.spots[i % Z.spots.length]; return { el, x: p[0], y: p[1], turn: p[2], found: !el.classList.contains("locked") }; });
+    const cls = (list, c, ms) => { list.forEach((b) => b.el.classList.add(c)); later(ms, () => list.forEach((b) => b.el.classList.remove(c))); };
+    // a beetle walks (dx, dy) from its spot, facing the way it goes; home() brings it back
+    const walk = (b, dx, dy) => { const a = Math.atan2(dx, -dy) * 180 / Math.PI, turn = b.turn + ((a - b.turn + 540) % 360 - 180);
+      b.el.classList.add("go", "busy"); b.el.querySelector(".rot").style.transform = `rotate(${turn.toFixed(0)}deg)`; b.el.style.transform = `translate(calc(-50% + ${(dx * K).toFixed(1)}px), calc(-50% + ${(dy * K).toFixed(1)}px))`; };
+    const home = (b) => { b.el.style.transform = ""; b.el.querySelector(".rot").style.transform = b.turn ? `rotate(${b.turn}deg)` : ""; later(2600, () => b.el.classList.remove("go", "busy")); };
+    const near = (cx, cy, r) => bugs.filter((b) => b.found && Math.hypot(b.x - cx, b.y - cy) < r).sort((p, q) => Math.hypot(p.x - cx, p.y - cy) - Math.hypot(q.x - cx, q.y - cy));
+    const at = (px, py) => `left:${(100 * px / Z.w).toFixed(2)}%;top:${(100 * py / Z.h).toFixed(2)}%`;
+    const onLog = x > 226 && x < 372 && y > 842 && y < 894, onRock = !onLog && Math.pow((x - 218) / 40, 2) + Math.pow((y - 832) / 28, 2) < 1;
+    if (onLog || onRock) {   // the rock or the log sprouts little legs and scuttles about, as the hiding spots do in Beetle Match, then settles just where it was
+      const w = onLog ? "log" : "rock"; tried("bugzoo", w);
+      if (!ready(w, 3600)) return;
+      blip("scurry"); if (!still) [300, 620, 950, 1300, 1650].forEach((ms) => later(ms, () => blip("scurry")));
+      const c = "scut-" + w, on = onLog ? (b) => b.x > 222 && b.x < 372 && b.y > 836 && b.y < 896 : (b) => Math.hypot(b.x - 220, b.y - 838) < 34;
+      const riders = bugs.filter((b) => on(b) && !b.el.classList.contains("busy"));   // whoever is sitting on it rides along
+      sc.style.setProperty("--u", K.toFixed(4) + "px"); sc.classList.add(c); riders.forEach((b) => b.el.classList.add("ride-" + w));
+      later(still ? 1300 : 2500, () => { sc.classList.remove(c); riders.forEach((b) => b.el.classList.remove("ride-" + w)); });
+    } else if (Math.hypot(x - 86, y - 826) < 60) {   // the stinky flower puffs
+      tried("bugzoo", "flower");
+      if (!ready("puff", 5000)) return;
+      const c = add(`<span class="mu-stink" style="${at(86, 780)}" aria-hidden="true"><svg viewBox="0 0 60 44"><path d="M12,40 c-9,-10 9,-16 0,-28 M30,42 c-9,-11 9,-18 0,-32 M48,40 c-9,-10 9,-16 0,-28" fill="none" stroke="#b9c4a0" stroke-width="5.5" stroke-linecap="round"/></svg></span>`);
+      later(3000, () => c.remove()); blip("puff");
+      if (still) return;
+      const list = near(86, 826, 170).filter((b) => !b.el.classList.contains("busy")).slice(0, 6); cls(list, "wig", 2200);
+      list.forEach((b) => { const d = Math.hypot(86 - b.x, 826 - b.y) || 1, s = Math.min(16, Math.max(0, d - 44)); if (s > 2) { walk(b, (86 - b.x) / d * s, (826 - b.y) / d * s); later(2800, () => home(b)); } });
+    } else if (x > 160 && x < 232 && y > 372 && y < 800) {   // shake the tree
+      tried("bugzoo", "trunk");
+      if (!ready("shake", 4000)) return;
+      blip("shake");
+      for (let j = 0; j < 7; j++) { const lf = add(`<i class="mu-leaf" style="${at(50 + (j * 53 + 17) % 300, 300 + (j * 37) % 70)};--dx:${(j % 2 ? 1 : -1) * (10 + j * 4)}px;animation-delay:${(j * .13).toFixed(2)}s;background:${["#68b676", "#93cf8a", "#4c9462"][j % 3]}" aria-hidden="true"></i>`); later(3800, () => lf.remove()); }
+      if (still) return;
+      sc.classList.add("shake"); later(1400, () => sc.classList.remove("shake"));
+      cls(bugs.filter((b) => b.y < 770), "hop", 1500);
+    } else if ((Math.pow((x - 196) / 190, 2) + Math.pow((y - 226) / 150, 2) < 1) || y < 60) {   // a jungle shower
+      tried("bugzoo", "canopy");
+      if (!ready("rain", 6500)) return;
+      blip("rain"); later(260, () => blip("rain"));
+      let d = ""; for (let j = 0; j < 30; j++) d += `<i class="mu-drop" style="${at((j * 131 + 20) % 380 + 5, (j * 197) % 520 + 30)};animation-delay:${((j * 7) % 16 / 10).toFixed(1)}s"></i>`;
+      const rain = add(`<div class="mu-rain" aria-hidden="true">${d}</div>`); later(3600, () => rain.remove());
+      sc.classList.add("wet"); later(3600, () => sc.classList.remove("wet"));
+    } else {   // a fruit snack
+      tried("bugzoo", "fruit");
+      if (zoo.fruit && document.contains(zoo.fruit)) return;
+      if (!ready("fruit", 1500)) return;
+      const mango = Math.random() < .5;
+      const f = zoo.fruit = add(`<span class="mu-fruit" style="${at(x, y)}" aria-hidden="true"><svg viewBox="-16 -14 32 28">${mango
+        ? `<path d="M-13,-4 C-10,-13 10,-13 13,-4 C10,10 -10,10 -13,-4 Z" fill="#f6a93a" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M-8,-4 C-5,-9 5,-9 8,-4" fill="none" stroke="#ffd27a" stroke-width="2.4" stroke-linecap="round"/><path d="M-12,-5 C-9,-13 9,-13 12,-5" fill="none" stroke="#e8604e" stroke-width="2" stroke-linecap="round"/>`
+        : `<ellipse rx="12" ry="10" fill="#ffe08a" stroke="#7a4e32" stroke-width="2.4"/><ellipse rx="8" ry="6.4" fill="#fff6d6"/><circle cx="-2.5" cy="-1" r="1.1" fill="#b98a4a"/><circle cx="2.5" cy="-1" r="1.1" fill="#b98a4a"/><circle cx="0" cy="2.6" r="1.1" fill="#b98a4a"/>`}</svg></span>`);
+      blip("drop");
+      if (still) { later(6000, () => f.remove()); return; }
+      const list = near(x, y, 190).filter((b) => !b.el.classList.contains("busy")).slice(0, 3);
+      list.forEach((b, k) => { const d = Math.hypot(x - b.x, y - b.y) || 1, s = Math.max(0, d - 24); walk(b, (x - b.x) / d * s + (k - 1) * 5, (y - b.y) / d * s); });
+      later(list.length ? 2500 : 600, () => { f.classList.add("gone"); list.forEach((b) => b.el.classList.add("nib")); if (list.length) { blip("nib"); later(1500, () => blip("nib")); later(3200, () => blip("nib")); } });
+      later((list.length ? 2500 : 600) + 6000, () => { f.remove(); list.forEach((b) => { b.el.classList.remove("nib"); home(b); }); });
+    }
+  }
+
+  // ---------- the aquarium's life: one small loop swims every friend (found or still a silhouette) ----------
+  // Lane swimmers cross the tank and back: a pause at the glass, a quick turn, big fish slow and small fish quicker,
+  // rising and falling a little. The koi circle each other once a minute; the whale blows bubbles; the clownfish
+  // pops out of its anemone; the jellyfish drifts up and down. Tapping the water drops flakes and the nearest swim up.
+  const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  let tank = null;
+  function stopTank() { if (tank) { cancelAnimationFrame(tank.raf); removeEventListener("resize", tank.draw); tank = null; } }
+  function startTank(sc) {
+    stopTank();
+    const T = A.TANK, fx = sc.querySelector(".mu-fx"), still = calm();
+    const lanes = T.lanes.filter((id) => list.some((it) => it.id === id));
+    const fish = [], by = {}, bits = [];
+    list.forEach((it, i) => {
+      const d = T.fish[it.id], el = sc.querySelector(`.mu-it[data-i="${i}"]`); if (!d || !el) return;
+      const w = d[0] * [.8, 1, 1.1][d[2]], f = { id: it.id, el, mv: el.querySelector(".mv"), w, kind: d[1], found: it.found, dir: i % 2 ? 1 : -1, face: 0, t: i * 3.7, wait: 0, turned: true, mode: "swim" };
+      if (f.kind === "lane" || f.kind === "low") {
+        const k = lanes.indexOf(it.id), n = Math.max(1, lanes.length);
+        f.hy = f.kind === "low" ? T.home[it.id][1] : T.top + (k + .5) * (T.bottom - T.top) / n;
+        f.x0 = T.left + w * .42; f.x1 = T.right - w * .42; f.speed = (f.x1 - f.x0) / (w >= 120 ? 85 : w < 80 ? 34 : 52);
+        f.x = f.x0 + (f.x1 - f.x0) * ((i * .37 + .21) % 1); f.y = f.hy;
+      } else { f.x = f.hx = T.home[it.id][0]; f.y = f.hy = T.home[it.id][1]; if (f.kind === "surface") f.dir = 1; }
+      el.style.zIndex = d[1] === "glass" ? 4 : d[2] + 1; fish.push(f); by[it.id] = f;
+    });
+    const sign = (v) => v < 0 ? -1 : 1, lim = (v, m) => Math.max(-m, Math.min(m, v));
+    // swim towards a point at speed v; turns to face the way it is going. Returns how far is left.
+    const seek = (f, tx, ty, v, dt) => { const dx = tx - f.x, dy = ty - f.y, far = Math.hypot(dx, dy); if (far > .01) { const s = Math.min(1, v * dt / far); f.x += dx * s; f.y += dy * s; } if (Math.abs(dx) > 5) f.dir = sign(dx); return far; };
+    const bit = (cls, x, y, vx, vy, life, wait = 0) => { const el = document.createElement("i"); el.className = cls; el.style.opacity = "0"; fx.appendChild(el); bits.push({ el, x, y, vx, vy, life, age: -wait, food: cls.indexOf("mu-flake") === 0, ph: Math.random() * 6 }); };
+    const food = () => bits.filter((b) => b.food && !b.gone);
+    let clock = 0, nextDance = 18, nextSpout = 7;
+    function step(dt) {
+      clock += dt;
+      const flakes = food();
+      if (grab) swimmers().forEach((f) => { if (Math.hypot(f.x - grab.x, f.y - grab.y) > 240) return;   // those near enough come over, and more join as the finger moves
+        const n = grab.n++, a = n * 2.4, r = 26 + 13 * Math.sqrt(n) + f.w * .22; f.mode = "gather"; f.gx = Math.cos(a) * r; f.gy = Math.sin(a) * r * .75; f.hungry = 0; f.wait = 0; f.turned = true; });
+      // the koi's circling dance, once a minute
+      const k1 = by.koi, k2 = by.goldenkoi;
+      if (k1 && k2 && clock > nextDance) { nextDance = clock + 60; if (k1.mode === "swim" && k2.mode === "swim") { k1.mode = k2.mode = "dance"; k1.dt = k2.dt = 0; k1.ph = 0; k2.ph = Math.PI; } }
+      // the whale's bubble spout
+      const wh = by.whale;
+      if (wh && wh.found && clock > nextSpout) { nextSpout = clock + 20; for (let j = 0; j < 5; j++) bit("mu-pbub", wh.x + wh.dir * wh.w * .13 + (j % 2 ? 3 : -3), wh.y - wh.w * .2, (j - 2) * 1.6, -20 - j * 2, 2.6, j * .22); }
+      fish.forEach((f) => {
+        f.t += dt;
+        if (f.hungry && clock > f.hungry) { f.hungry = 0; if (f.mode === "swim" && flakes.length) { f.mode = "feed"; f.dt = 0; f.eat = 0; f.nap = 0; f.wait = 0; f.turned = true; } }
+        if (f.mode === "feed") {
+          // its own flake (never one another feeder is after), two bites at most, and never longer than a few seconds
+          f.dt += dt; let best = null, bd = 1e9; flakes.forEach((b) => { if (b.gone || (b.by && b.by !== f && b.by.mode === "feed")) return; const d = Math.hypot(b.x - f.x, b.y - f.y); if (d < bd) { bd = d; best = b; } });
+          if (f.nap > 0) { f.nap -= dt; return; }   // a moment to munch
+          if (!best || f.dt > 9 || f.eat >= 2) { f.mode = "swim"; return; }
+          best.by = f;
+          let side = Math.abs(best.x - f.x) > 5 ? sign(best.x - f.x) : f.dir; if (best.x - side * f.w * .36 < T.left + f.w * .3) side = -1; else if (best.x - side * f.w * .36 > T.right - f.w * .3) side = 1;
+          const far = seek(f, best.x - side * f.w * .36, best.y, f.w >= 120 ? 34 : 52, dt); if (far < 12) f.dir = side;
+          if (far < 4) { f.eat++; f.nap = .8; best.gone = true; best.life = Math.min(best.life, best.age + .15); const a = f.mv.firstElementChild; if (a) { a.classList.remove("nib"); void a.offsetWidth; a.classList.add("nib"); } blip("nib"); }
+        } else if (f.mode === "dart") {   // away from the tap, quick; then back for a curious look; then on with the day
+          f.dt += dt;
+          if (f.dt < 1.1) seek(f, f.ax, f.ay, f.flee ? 130 : 95, dt); else if (f.flee) { f.flee = false; f.mode = "swim"; } else if (f.dt < 4) { const far = seek(f, f.px, f.py, 26, dt); if (far < 2 && f.dt < 3) f.dt = 3; } else f.mode = "swim";
+        } else if (f.mode === "gather") {   // round the held finger, each at its own place in the ring
+          if (!grab) { f.mode = "swim"; return; }
+          seek(f, Math.max(T.left + f.w * .4, Math.min(T.right - f.w * .4, grab.x + f.gx)), Math.max(T.surface + 16, Math.min(T.sand - 10, grab.y + f.gy)), 84, dt);
+          if (Math.abs(grab.x - f.x) > 8) f.dir = sign(grab.x - f.x);
+        } else if (f.mode === "chase") {
+          if (!f.big || bits.indexOf(f.big) < 0) { f.mode = "swim"; return; }
+          seek(f, f.big.x + f.off, f.big.y + 30 + Math.abs(f.off) * .5, 40, dt);
+        } else if (f.mode === "dance") {
+          f.dt += dt; const a = f.dt * 2 * Math.PI / 6.5 + f.ph, r = Math.min(1, f.dt / 2), cy = (k1.hy + k2.hy) / 2;
+          seek(f, 195 + 52 * r * Math.cos(a), cy + 26 * r * Math.sin(a), 44, dt);
+          if (f.dt > 13) f.mode = "swim";
+        } else if (f.kind === "lane" || f.kind === "low") {
+          if (f.x < f.x0 - 1) f.dir = 1; else if (f.x > f.x1 + 1) f.dir = -1;
+          if (f.wait > 0) { f.wait -= dt; if (f.wait <= .2 && !f.turned) { f.dir = -f.dir; f.turned = true; } }
+          else { f.x += f.dir * f.speed * dt; if ((f.dir < 0 && f.x <= f.x0) || (f.dir > 0 && f.x >= f.x1)) { f.wait = .7; f.turned = false; } }   // at the glass: a half-second pause, then the turn
+          { const gy = f.hy + 8 * Math.sin(f.t * .42) - f.y; f.y += lim(gy, Math.max(14, Math.min(90, Math.abs(gy) * 1.1)) * dt); }
+        } else if (f.kind === "surface") { { const tx = f.hx + 9 * Math.sin(f.t * .21), ty = f.hy + 4 * Math.sin(f.t * .7); seek(f, tx, ty, Math.max(16, Math.min(90, Math.hypot(tx - f.x, ty - f.y) * 1.1)), dt); } if (Math.abs(f.x - f.hx) < 12) f.dir = 1; }
+        else if (f.kind === "drift") { f.x = f.hx + 6 * Math.sin(f.t * .2); f.y = f.hy + 60 * Math.sin(f.t * .11); }
+        else if (f.kind === "nest") { const out = f.t % 11 > 6.5 && f.t % 11 < 9.6; const far = seek(f, f.hx + (out ? 30 : 0), f.hy - (out ? 44 : 0), 24, dt); if (!out && far < 1) f.dir = 1; }
+      });
+      for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.age += dt; if (b.age < 0) continue;
+        b.x += (b.vx + (b.food ? 5 * Math.sin(b.age * 2.2 + b.ph) : 0)) * dt; b.y += b.vy * dt;
+        if (b.big) { b.x += 9 * Math.sin(b.age * 2.4) * dt; if (b.y < T.surface + 8) { b.life = b.age; blip("pop"); } }
+        if (b.food && b.y > T.sand && !b.gone) { b.gone = true; b.life = Math.min(b.life, b.age + .6); b.vy = 0; }
+        if (b.age >= b.life) { b.el.remove(); bits.splice(i, 1); } }
+    }
+    function draw() {
+      const K = sc.clientWidth / T.w; if (!K) return;
+      fish.forEach((f) => { f.el.style.transform = `translate(${(f.x * K).toFixed(1)}px,${(f.y * K).toFixed(1)}px) translate(-50%,-50%)`; if (f.face !== f.dir) { f.face = f.dir; f.mv.style.transform = f.dir > 0 ? "scaleX(-1)" : ""; } });
+      bits.forEach((b) => { if (b.age < 0) return; b.el.style.transform = `translate(${(b.x * K).toFixed(1)}px,${(b.y * K).toFixed(1)}px)`; b.el.style.opacity = Math.max(0, Math.min(1, (b.life - b.age) / .5, b.age / .2 + .2)).toFixed(2); });
+    }
+    // other things to tap: the treasure chest, the hermit
+    // crab, and the bubble stone (one big wobbly bubble that a few fish chase up)
+    const swimmers = () => fish.filter((f) => (f.kind === "lane" || f.kind === "surface") && f.mode === "swim");
+    function play(x, y, e) {
+      const cr = sc.querySelector(".mu-crab"), cb = cr && cr.getBoundingClientRect();
+      if (cb && e.clientX > cb.left - 10 && e.clientX < cb.right + 10 && e.clientY > cb.top - 12 && e.clientY < cb.bottom + 8) { tried("aquarium", "crab"); if (ready("crab", 2600)) { blip("tap"); flash(sc, "duck", 1800); } return true; }
+      const [cx, cy, crr] = T.play.chest, [sx, sy, sr] = T.play.stone;
+      if (Math.hypot(x - cx, y - cy) < crr) { tried("aquarium", "chest"); if (ready("chest", 5200)) { blip("creak"); flash(sc, "chest", 4200); if (!still) for (let j = 0; j < 7; j++) bit("mu-pbub", cx + (j - 3) * 5, cy - 22, (j - 3) * 2.2, -24 - (j % 3) * 5, 2.4, .25 + j * .08); } return true; }
+      if (Math.hypot(x - sx, y - sy) < sr) { tried("aquarium", "stone"); if (ready("stone", 6000)) { blip("pop");
+        if (!still) { bit("mu-bigbub", sx, sy - 14, 0, -52, 60); const big = bits[bits.length - 1]; big.big = true; swimmers().map((f) => [Math.hypot(f.x - sx, f.y - sy), f]).sort((a, b) => a[0] - b[0]).slice(0, 3).forEach(([, f], k) => { f.mode = "chase"; f.big = big; f.off = (k - 1) * 44; f.wait = 0; f.turned = true; }); } } return true; }
+      return false;
+    }
+    // press and hold in the water: the near fish gather round the finger and follow it; let go and they scatter with a
+    // quick dart, then swim home to their own lanes. With reduced motion they only turn to face the finger.
+    let grab = null;
+    function hold(x, y) {
+      if (x < T.left + 6 || x > T.right - 6 || y < T.surface - 6 || y > T.sand + 30) return !!grab;
+      if (still) { fish.forEach((f) => { if ((f.kind === "lane" || f.kind === "surface") && Math.hypot(f.x - x, f.y - y) < 240 && Math.abs(f.x - x) > 8) f.dir = sign(x - f.x); }); draw(); tried("aquarium", "hold"); return true; }
+      if (!grab) { grab = { x, y, n: 0 }; tried("aquarium", "hold"); buzz("light"); } else { grab.x = x; grab.y = y; }
+      return true;
+    }
+    function drop() {
+      if (!grab) return; const g = grab; grab = null; let any = false;
+      fish.forEach((f, k) => { if (f.mode !== "gather") return; any = true; let dx = f.x - g.x, dy = f.y - g.y; const d = Math.hypot(dx, dy); if (d < 4) { dx = Math.cos(k * 2.4); dy = Math.sin(k * 2.4); } else { dx /= d; dy /= d; }
+        f.mode = "dart"; f.flee = true; f.dt = 0; f.ax = Math.max(T.left + 40, Math.min(T.right - 40, f.x + dx * 130)); f.ay = Math.max(T.top - 30, Math.min(T.bottom + 30, f.y + dy * 80)); });
+      if (any) blip("swish");
+    }
+    // flakes at the tap; the nearest few swimmers come up for them
+    function feed(x, y) {
+      if (still || x < 6 || x > T.w - 6 || y < 14 || y > 600 || food().length > 14) return false;   // any quick tap in the window feeds, its edges too
+      // a little shaker tips over the water above the tap, and six flakes drift down from it, spread well apart
+      const sx = Math.max(T.left + 30, Math.min(T.right - 30, x)); bit("mu-shaker", sx, T.surface - 20, 0, 0, 1.5);
+      for (let j = 0; j < 6; j++) bit("mu-flake f" + (j % 3), Math.max(T.left + 12, Math.min(T.right - 12, sx + (j - 2.5) * 15 + (Math.random() - .5) * 8)), T.surface + 2 + Math.random() * 8, 0, 13 + Math.random() * 6, 22, .35 + j * .09);
+      fish.filter((f) => (f.kind === "lane" || f.kind === "surface") && f.mode === "swim").map((f) => [Math.hypot(f.x - x, (f.y - T.surface) * .6), f]).sort((a, b) => a[0] - b[0]).slice(0, 4).forEach(([, f], k) => { f.hungry = clock + 1.3 + k * .7; });   // they notice one after another, once the flakes are drifting down
+      tried("aquarium", "feed"); blip("drop"); return true;
+    }
+    let last = 0;
+    const frame = (now) => { if (!tank) return; tank.raf = requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (card || document.hidden) return; step(dt); draw(); };
+    tank = { raf: 0, draw, feed, play, hold, drop, puff: (i) => { const f = fish.find((q) => q.el.dataset.i === String(i)); return !!(f && f.id === "pufferfish" && f.found && !still && f.el.classList.add("puff") === undefined); } };
+    if (still) { fish.forEach((f) => { if (f.kind === "lane" || f.kind === "low") f.x = f.dir > 0 ? f.x0 + (f.x1 - f.x0) * .3 : f.x0 + (f.x1 - f.x0) * .7; }); addEventListener("resize", draw); draw(); }
+    else { draw(); tank.raf = requestAnimationFrame(frame); }
+  }
+  function drawList() {
+    const R = ROOMS[route.room], c = D.count(R.kind);
+    list = D.shown(R.kind);
+    let order = list.map((it, i) => i), head = () => "";
+    if (R.kind === "beetle") {   // found first, then the ones still to find, each under its heading
+      const got = order.filter((i) => list[i].found), not = order.filter((i) => !list[i].found);
+      order = got.concat(not);
+      head = (k) => k === 0 && got.length ? `<h2 class="mu-section">Found</h2>` : k === got.length && not.length ? `<h2 class="mu-section">Not found yet</h2>` : "";
+      list = order.map((i) => list[i]); order = list.map((it, i) => i);
+    }
+    $("mu-intro").textContent = c.of ? `${c.got} of ${c.of} ${R.things} found in ${R.game}. Tap one to read its plaque.` : "Nothing here just yet.";
+    $("mu-grid").innerHTML = order.map((i, k) => { const it = list[i];
+      return `${head(k)}<button type="button" class="mu-cell${it.found ? "" : " locked"}" data-i="${i}"><span class="art">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</span><b>${it.found ? esc(it.name) : "Not found yet"}</b></button>`; }).join("");
+  }
+
+  function show() {
+    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal();
+    route = parse();
+    header();
+    $("mu-hall").hidden = !!route.room; $("mu-room").hidden = !route.room || route.all; $("mu-list").hidden = !route.room || !route.all;
+    if (!route.room) drawHall(); else if (route.all) drawList(); else drawRoom();
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- the plaque card and the credits card ----------
+  let card = null, lastFocus = null;   // card: { type: "item", i } or { type: "person", name }
+  const NAMES = Object.keys(A.PEOPLE);
+  // the other games' own menu pages, opened from the café's MENUS button: [game folder, game name, what is on it].
+  // Each page has a back button that comes back to the café when it is opened with ?from=museum.
+  const MENUS = [["cake-stacks", "Cake Stacks", "every cake in the caf\u00e9"], ["sweet-sleuth", "Sweet Sleuth", "every chocolate in the shop"], ["snug-lunch", "Snug Lunch", "every food in the kitchen"],
+    ["cookie-box", "Cookie Box", "every cookie in the bakery"], ["kakuro", "Dim Sums", "every dish on the cart"]];
+  function cardHtml() {
+    const nav = (n, of, what) => `<div class="nav"><button type="button" data-step="-1" aria-label="Previous ${what}">${A.ICON.back}</button><span>${n} of ${of}</span><button type="button" data-step="1" aria-label="Next ${what}">${A.ICON.next}</button></div>`;
+    const close = `<button type="button" class="close" data-close>Close</button>`;
+    if (card.type === "menus") return `<p class="eyebrow">From the other games</p><h2 id="mu-card-h">Menus</h2><span class="flo">${A.ICON.flourish}</span>
+      <p class="fact">Every treat you have met in each game. Tap a menu to open it.</p>
+      <div class="mu-menu-list">${MENUS.map(([id, name, what]) => `<a class="mu-menu-row" href="../${id}/menu.html?from=museum${G.q ? "&museum=1" : ""}"><img src="img/${id}.jpg" alt="" loading="lazy"><span><b>${esc(name)}</b><small>${esc(what)}</small></span>${A.ICON.next}</a>`).join("")}</div>${close}`;
+    if (card.type === "person") {
+      const p = A.PEOPLE[card.name];
+      return `<div class="art person"><svg viewBox="-16 -26 132 164" aria-hidden="true">${A.framed(card.name)}</svg></div>
+        <p class="eyebrow">Very special thanks</p><h2 id="mu-card-h">${esc(card.name)}</h2><span class="flo">${A.ICON.flourish}</span><p class="fact">${esc(p.line)}</p>${nav(NAMES.indexOf(card.name) + 1, NAMES.length, "portrait")}${close}`;
+    }
+    const R = ROOMS[route.room], it = list[card.i], bg = { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf" }[R.kind];
+    return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
+      <h2 id="mu-card-h">${it.found ? esc(it.name) : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
+      <p class="fact">${esc(it.found ? it.fact : it.how)}</p>${list.length > 1 ? nav(card.i + 1, list.length, "plaque") : ""}${close}`;
+  }
+  function openCard(c) {
+    if (!card) lastFocus = document.activeElement;
+    card = c;
+    $("mu-card").innerHTML = ["tl", "tr", "bl", "br"].map((c) => `<i class="rz ${c}">${A.ICON.rosette}</i>`).join("") + cardHtml();
+    $("mu-modal").hidden = false; document.body.classList.add("mu-open");
+    $("mu-card").scrollTop = 0; $("mu-card").focus({ preventScroll: true });
+  }
+  function closeCard(quiet) {
+    if (!card) return;
+    card = null; $("mu-modal").hidden = true; $("mu-card").innerHTML = ""; document.body.classList.remove("mu-open");
+    if (!quiet && lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    lastFocus = null;
+  }
+  function step(d) {
+    if (!card) return;
+    if (card.type === "person") { const n = NAMES.length; openCard({ type: "person", name: NAMES[(NAMES.indexOf(card.name) + d + n) % n] }); }
+    else { const n = list.length; openCard({ type: "item", i: (card.i + d + n) % n }); }
+  }
+
+  // ---------- taps and keys ----------
+  // ---------- press and hold. In the aquarium the fish gather round the finger (startTank: hold, drop); in the bug
+  // zoo the near beetles scuttle away from it and walk back to their own perches when it lifts. A hold is a press of
+  // HOLD_MS that has not moved (a moving finger is a scroll); once it is a hold the finger can drag and the page
+  // stays put. The tap that would follow a hold is swallowed.
+  const HOLD_MS = 300, zooHeld = new Map();
+  function zooGrab(sc, x, y) {
+    const Z = A.ZOO, K = sc.getBoundingClientRect().width / Z.w, still = calm();
+    sc.querySelectorAll(".mu-it").forEach((el) => {
+      const p = Z.spots[+el.dataset.i % Z.spots.length]; if (!p || (el.classList.contains("busy") && !zooHeld.has(el))) return;
+      const dx = p[0] - x, dy = p[1] - y, d = Math.hypot(dx, dy), rot = el.querySelector(".rot");
+      if (d < 88) {
+        let ux = d > 1 ? dx / d : 0, uy = d > 1 ? dy / d : -1; const far = Math.min(42, 104 - d);
+        if (p[0] > 158 && p[0] < 234 && p[1] > 372 && p[1] < 800) { ux = 0; uy = uy >= 0 ? 1 : -1; }   // on the trunk: up or down it
+        else if (p[1] > 800) { uy = 0; ux = ux >= 0 ? 1 : -1; }                                            // on the ground: along it
+        const a = Math.atan2(ux, -uy) * 180 / Math.PI, turn = p[2] + ((a - p[2] + 540) % 360 - 180);
+        el.classList.add("scut"); zooHeld.set(el, p);
+        if (rot) rot.style.transform = `rotate(${(still ? p[2] + Math.max(-22, Math.min(22, turn - p[2])) : turn).toFixed(0)}deg)`;
+        if (!still) el.style.transform = `translate(calc(-50% + ${(ux * far * K).toFixed(1)}px), calc(-50% + ${(uy * far * K).toFixed(1)}px))`;
+      } else if (zooHeld.has(el)) zooHome(el);
+    });
+  }
+  function zooHome(el) { const p = zooHeld.get(el); zooHeld.delete(el); el.style.transform = ""; const rot = el.querySelector(".rot"); if (rot) rot.style.transform = p && p[2] ? `rotate(${p[2]}deg)` : ""; setTimeout(() => { if (!zooHeld.has(el)) el.classList.remove("scut"); }, 900); }
+  let press = null, swallow = 0;
+  const pressAt = (cx, cy) => { const sc = $("mu-scene"), b = sc.getBoundingClientRect(), W = route.room === "aquarium" ? A.TANK : A.ZOO, k = W.w / b.width; return [sc, (cx - b.left) * k, (cy - b.top) * k]; };
+  function pressGo() {   // start, or carry on, the hold at the finger
+    const [sc, x, y] = pressAt(press.x, press.y);
+    if (route.room === "aquarium") return !!(tank && tank.hold(x, y));
+    if (!press.on) { tried("bugzoo", "hold"); blip("scurry"); }
+    zooGrab(sc, x, y); return true;
+  }
+  function pressEnd() {
+    if (!press) return; clearTimeout(press.t);
+    if (press.on) { swallow = Date.now() + 500; if (tank) tank.drop(); [...zooHeld.keys()].forEach(zooHome); }
+    press = null;
+  }
+  document.addEventListener("pointerdown", (e) => {
+    pressEnd();
+    if (card || route.all || (route.room !== "aquarium" && route.room !== "bugzoo") || !e.target.closest || !e.target.closest("#mu-scene")) return;
+    if (route.room === "bugzoo" && e.target.closest(".mu-it")) return;   // a beetle is for its plaque
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, t: setTimeout(() => { if (!press) return; if (pressGo()) press.on = true; else press = null; }, HOLD_MS) };
+  });
+  const pressMove = (cx, cy) => { if (!press) return; if (!press.on) { if (Math.hypot(cx - press.x, cy - press.y) > 10) pressEnd(); return; } press.x = cx; press.y = cy; pressGo(); };
+  document.addEventListener("pointermove", (e) => { if (press && e.pointerId === press.id) pressMove(e.clientX, e.clientY); });
+  document.addEventListener("pointerup", (e) => { if (press && e.pointerId === press.id) pressEnd(); });
+  document.addEventListener("pointercancel", (e) => { if (press && e.pointerId === press.id && !press.on) pressEnd(); });
+  document.addEventListener("touchmove", (e) => { if (press && press.on) { e.preventDefault(); const t = e.touches[0]; if (t) pressMove(t.clientX, t.clientY); } }, { passive: false });
+  document.addEventListener("touchend", () => { if (press && press.on) pressEnd(); });
+  document.addEventListener("touchcancel", () => pressEnd());
+  document.addEventListener("contextmenu", (e) => { if (press) e.preventDefault(); });
+  addEventListener("blur", pressEnd);
+  document.addEventListener("click", (e) => {
+    if (Date.now() < swallow) { swallow = 0; return; }
+    const el = e.target.closest ? e.target : e.target.parentElement; if (!el) return;
+    const st = el.closest("[data-step]"); if (st) { buzz("light"); step(+st.dataset.step); return; }
+    if (el.closest("[data-close]") || el === $("mu-modal")) { closeCard(); return; }
+    if (card) return;
+    const person = el.closest("[data-person]"); if (person) { buzz("select"); openCard({ type: "person", name: person.dataset.person }); return; }
+    const room = el.closest("[data-room]"); if (room) { buzz("select"); go(room.dataset.room); return; }
+    if (el.closest("#mu-all")) { buzz("select"); go(route.room + "/all"); return; }
+    const toy = route.room === "cafe" && !route.all ? el.closest("[data-play]") : null; if (toy) { cafePlay($("mu-scene"), toy.getAttribute("data-play")); return; }
+    if (el.closest("#mu-mark") && route.room) { buzz("select"); go(""); return; }
+    let it = el.closest("[data-i]");
+    const sc = !it && route.room && !route.all ? el.closest("#mu-scene") : null;
+    if (sc && route.room === "aquarium" && tank) { const b = sc.getBoundingClientRect(), k = A.TANK.w / b.width; const x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k; if (!tank.play(x, y, e)) tank.feed(x, y); return; }
+    if (sc && route.room === "bugzoo") {   // a near miss still finds its beetle: the nearest one within 26px
+      let bd = 26; sc.querySelectorAll(".mu-it").forEach((b) => { const q = b.getBoundingClientRect(), d = Math.hypot(q.left + q.width / 2 - e.clientX, q.top + q.height / 2 - e.clientY); if (d < bd) { bd = d; it = b; } });
+    }
+    if (sc && route.room === "bugzoo" && !it) { const b = sc.getBoundingClientRect(), k = A.ZOO.w / b.width; zooPlay(sc, (e.clientX - b.left) * k, (e.clientY - b.top) * k); return; }
+    if (it && route.room) {
+      const i = +it.dataset.i; buzz("select");
+      if (route.room === "aquarium" && !route.all && tank && tank.puff(i)) { setTimeout(() => { it.classList.remove("puff"); if (!card && route.room === "aquarium") openCard({ type: "item", i }); }, 420); return; }   // the pufferfish puffs up first
+      openCard({ type: "item", i });
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (card) {
+      if (e.key === "Escape") { closeCard(); return; }
+      if (e.key === "ArrowLeft") { step(-1); return; }
+      if (e.key === "ArrowRight") { step(1); return; }
+      if (e.key === "Tab") {   // keep the keyboard inside the card
+        const f = [...$("mu-card").querySelectorAll("button, a[href]")]; if (!f.length) return;
+        const first = f[0], last = f[f.length - 1], at = document.activeElement;
+        if (e.shiftKey && (at === first || at === $("mu-card"))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+      }
+      return;
+    }
+    const t = e.target.closest && e.target.closest(".mu-tap");   // the hall's doors and portraits (and the little museum) are drawn, not buttons
+    if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+  });
+  addEventListener("hashchange", show);
+  document.addEventListener("visibilitychange", () => document.body.classList.toggle("mu-still", document.hidden));
+
+  // ---------- go ----------
+  let beetlesFailed = false;
+  if (/[?&]cards=big\b/.test(location.search)) document.body.classList.add("mu-cards-big");   // the hall's earlier, taller room cards (for comparing)
+  show();
+  loadGuest(); loadTreats(); loadGems();
+  fetch("../beetle-match/img/beetles.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then((b) => { D.setBeetles(b); })
+    .catch(() => { beetlesFailed = true; })
+    .then(() => { if (!card) { const y = window.scrollY; show(); window.scrollTo(0, y); } });
+})();

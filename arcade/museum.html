@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cozy Arcade Museum</title>
+  <!-- APP ONLY (Jaime, 2026-12-24): a surprise for the App Store app. Nothing on the website links here, and
+       js/museum-gate.js sends anyone who is not in the app back to the town. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbf1dd">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <script src="js/museum-gate.js?v=20261224museum15"></script>
+  <link rel="stylesheet" href="css/museum.css?v=20261224museum15">
+</head>
+<body>
+  <svg class="mu-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <filter id="muSil" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.14  0 0 0 0 0.11  0 0 0 1 0"/></filter>
+  </defs></svg>
+  <header class="mu-top">
+    <a class="mu-back" id="mu-back" href="town.html"><span id="mu-back-ic"></span><b id="mu-back-t">Town</b></a>
+    <div class="mu-title"><h1 id="mu-h">Museum</h1><p id="mu-sub">your collections, on show</p></div>
+    <span class="mu-mark" id="mu-mark" aria-hidden="true"></span>
+  </header>
+  <main id="mu-main">
+    <section id="mu-hall" class="mu-view">
+      <div id="mu-hall-art" class="mu-hall-art"></div>
+      <nav id="mu-cards" class="mu-cards" aria-label="The rooms"></nav>
+    </section>
+    <section id="mu-room" class="mu-view" hidden>
+      <button type="button" class="mu-brass" id="mu-all"></button>
+      <div id="mu-scene" class="mu-scene"></div>
+      <p class="mu-hint" id="mu-hint"></p>
+    </section>
+    <section id="mu-list" class="mu-view" hidden>
+      <div class="mu-frame">
+        <p class="mu-intro" id="mu-intro"></p>
+        <div class="mu-grid" id="mu-grid"></div>
+      </div>
+    </section>
+  </main>
+  <div id="mu-modal" class="mu-modal" role="dialog" aria-modal="true" aria-labelledby="mu-card-h" hidden><div class="mu-card" id="mu-card" tabindex="-1"></div></div>
+
+  <script src="../double-bubble/js/stickers.js"></script>
+  <script src="js/museum-data.js?v=20261224museum15"></script>
+  <script src="js/museum-fish.js?v=20261224museum15"></script>
+  <script src="js/museum-art.js?v=20261224museum15"></script>
+  <script src="js/museum.js?v=20261224museum15"></script>
+</body>
+</html>

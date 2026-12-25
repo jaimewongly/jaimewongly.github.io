@@ -70,6 +70,7 @@
   function loadPick() {
     const v = obj("cozy.town"), pick = {};
     T.ORDER.forEach((id) => { if (typeof v[id] === "string") pick[id] = T.version(id, v[id]).id; });
+    if (typeof v.museum === "string") pick.museum = T.version("museum", v.museum).id;   // only drawn, and only offered, in the app
     return pick;
   }
   let pick = loadPick();
@@ -97,6 +98,7 @@
   }
   function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
   let dressed = {};   // favourites drawn in their closet outfits, once the closet's module has loaded
+  const INK_TEST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]ink=([\d.]+)/.test(location.search) ? +RegExp.$1 : undefined;   // ?ink=0.. : the outline rim, for checking (local only)
   function friends() {
     const mine = closetFavs.map((id) => dressed[id] || partyOf(id)).filter(Boolean);
     const r = rng(today()), cast = Object.keys(PARTY).filter((id) => !closetFavs.includes(id));
@@ -163,10 +165,12 @@
   function counts() { const c = {}; T.ORDER.forEach((id) => { c[id] = places[id].length; }); return c; }
   function tapLayer(layout) {
     const r = T.taps(layout, pick, counts());
+    // the museum (app only: town-art.js museumOn) is not a place with games; its tap opens museum.html
+    const m = T.museumTap ? T.museumTap(layout) : null;
     return `<g class="taps">${T.ORDER.map((id) => {
       const p = T.PLACES[id], [x, y, w, h] = r[id], n = id === "clock" ? "" : `, ${places[id].length} games`;
       return `<rect class="tap" data-place="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="16" role="button" tabindex="0" aria-label="${esc(p.name)}: ${esc(p.sub)}${n}"/>`;
-    }).join("")}</g>`;
+    }).join("")}${m ? `<rect class="tap" data-museum x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.MUSEUM.name)}: ${esc(T.MUSEUM.sub)}"/>` : ""}</g>`;
   }
   // the phone town's scale: full width if the Harbour's sign (y 612) fits above the bar, else smaller down to SMIN.
   // Uses the height at load (and at each width change), not every Safari toolbar wobble while scrolling.
@@ -215,7 +219,7 @@
     if (isWide) { const sx = Math.min(innerWidth / 1100, ($("map").clientHeight || innerHeight - 76) / 622), vw = innerWidth / sx; trainRange = [550 - vw / 2 - 40, 550 + vw / 2 + 110]; }
     else if (mid || shrink) { const m = $("map"), vw = mid ? Math.min(1150, 652 * (m.clientWidth || innerWidth) / (m.clientHeight || 652)) : innerWidth / s; trainRange = [195 - vw / 2 - 40, 195 + vw / 2 + 110]; }
     else trainRange = [-40, 500];
-    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange });
+    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), ink: INK_TEST, on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange });
     let vb = L.viewBox, aspect = L.aspect || "xMinYMin slice";
     if (shrink) {
       const vw = innerWidth / s;
@@ -260,11 +264,13 @@
     ["cottage", "Cottage"], ["fair", "Fair"], ["station", "Station"], ["harbour", "Harbour"], ["clock", "Square"]];
   function editBody(only) {
     const can = swappable(), order = TABS.map((t) => t[0]).filter((id) => can.includes(id)).concat(can.filter((id) => !TABS.some((t) => t[0] === id)));
-    const tabs = only ? "" : `<nav class="etabs" aria-label="Jump to a place">${order.map((id, i) => `<button type="button" class="chip et${i ? "" : " on"}" data-jump="${id}">${esc((TABS.find((t) => t[0] === id) || [0, T.PLACES[id].name])[1])}</button>`).join("")}</nav>`;
+    if (T.museumOn() && !only) order.push("museum");   // app only: the museum's looks, last in the list
+    const placeName = (id) => (id === "museum" ? T.MUSEUM.name : T.PLACES[id].name), listOf = (id) => (id === "museum" ? T.MUSEUM.looks : T.BUILDINGS[id]);
+    const tabs = only ? "" : `<nav class="etabs" aria-label="Jump to a place">${order.map((id, i) => `<button type="button" class="chip et${i ? "" : " on"}" data-jump="${id}">${esc((TABS.find((t) => t[0] === id) || [0, placeName(id)])[1])}</button>`).join("")}</nav>`;
     const rows = (only ? [only] : order).map((id) => {
-      const list = T.BUILDINGS[id], cur = T.version(id, pick[id]).id, four = list.length >= 4;
-      return `<section class="row" id="er-${id}" data-row="${id}"><h3>${esc(T.PLACES[id].name)}<small>now: ${esc(T.version(id, cur).name)}</small></h3>
-        <div class="opts${four ? " c4" : ""}" role="radiogroup" aria-label="${esc(T.PLACES[id].name)}">${list.map((e) => `<button type="button" class="o${e.id === cur ? " on" : ""}" role="radio" aria-checked="${e.id === cur}" data-swap="${id}" data-v="${e.id}">${e.id === cur ? `<span class="ck">${CHECK}</span>` : ""}${T.icon(id, e.id, four ? 64 : 80, four ? 64 : 74)}<b>${esc(e.name)}</b></button>`).join("")}</div></section>`;
+      const list = listOf(id), cur = T.version(id, pick[id]).id, four = list.length >= 4;
+      return `<section class="row" id="er-${id}" data-row="${id}"><h3>${esc(placeName(id))}<small>now: ${esc(T.version(id, cur).name)}</small></h3>
+        <div class="opts${four ? " c4" : ""}" role="radiogroup" aria-label="${esc(placeName(id))}">${list.map((e) => `<button type="button" class="o${e.id === cur ? " on" : ""}" role="radio" aria-checked="${e.id === cur}" data-swap="${id}" data-v="${e.id}">${e.id === cur ? `<span class="ck">${CHECK}</span>` : ""}${T.icon(id, e.id, four ? 64 : 80, four ? 64 : 74)}<b>${esc(e.name)}</b></button>`).join("")}</div></section>`;
     }).join("");
     const title = only ? `Swap the ${T.PLACES[only].name}` : "Edit town";
     return `<div class="sh">${BRUSH(24)}<div><h2 id="sheet-h">${esc(title)}</h2><p>The games inside stay the same.</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
@@ -410,12 +416,13 @@
       header(); if (sheetKind === "favs" || (wide() && open === "clock")) refreshSheet();
       return;
     }
+    if (el.closest("[data-museum]")) { e.preventDefault(); if (!T.museumOn()) return; buzz("select"); location.href = "museum.html" + T.museumQ(); return; }
     const tap = el.closest(".tap, [data-place]");
     if (tap) { e.preventDefault(); buzz("select"); const id = tap.dataset.place; openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
     const jump = el.closest("[data-jump]");
     if (jump) { const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
       if (box && row) { clearTimeout(jumpLock); jumpLock = setTimeout(() => { jumpLock = 0; }, 700); box.scrollTo({ top: row.offsetTop - (tabs ? tabs.offsetHeight + 6 : 0), behavior: "smooth" }); } markTab(jump.dataset.jump); return; }
-    if (el.closest("[data-reset]")) { put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); refreshSheet(); render(); return; }
+    if (el.closest("[data-reset]")) { put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); delete pick.museum; refreshSheet(); render(); return; }
     const sw = el.closest("[data-swap]");
     if (sw) { buzz("light"); savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
     if (el.closest("[data-close]")) { if (wide() && $("sheet").hidden) { open = null; showPanel(); render(); } else closeSheet(); return; }

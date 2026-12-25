@@ -161,5 +161,12 @@
       let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(seat); });
     })();
   </script>
+  <script>
+    // opened from the app's museum cafe (?from=museum): both back buttons lead back there. Otherwise nothing changes.
+    if (/[?&]from=museum(&|$)/.test(location.search)) document.querySelectorAll("#back, .menu-back").forEach(function (a) {
+      a.href = "../arcade/museum.html" + (/[?&]museum=1(&|$)/.test(location.search) ? "?museum=1" : "") + "#cafe";
+      if (a.id === "back") a.setAttribute("aria-label", "Back to the caf\u00e9"); else a.textContent = "Back to the caf\u00e9";
+    });
+  </script>
 </body>
 </html>
