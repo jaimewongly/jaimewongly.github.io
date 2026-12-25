@@ -95,7 +95,7 @@ window.TREETOP = (() => {
         g.beginPath(); g.moveTo(x - 60, 284); g.lineTo(x - 46, 246); g.lineTo(x - 22, 276); g.lineTo(x, 236); g.lineTo(x + 22, 276); g.lineTo(x + 46, 246); g.lineTo(x + 60, 284); g.closePath(); fs(g, GOLD, 5);
         for (const dx of [-46, 0, 46]) { circ(g, x + dx, dx ? 244 : 234, 7); fs(g, "#fff0b8", 3); }
       }
-    });
+    }, 1.4);
   }
   // a rope bridge's tower: two log posts with little shingle caps and brass tips, a cross log
   // (640 x 560 for 4030 world: saddles at x 52 and 588, y 84, where the rope is 3000 up)
@@ -141,21 +141,51 @@ window.TREETOP = (() => {
       g.beginPath(); g.moveTo(380, 214); g.lineTo(380, 236); g.strokeStyle = O; g.lineWidth = 3; g.stroke(); lanternBaked(g, 380, 262, 54, v * 2 + 1);
     });
   }
-  function hall() {   // the Town Hall: a grand treehouse round a trunk, a clock, a brass bell, flags of every lantern colour
-    return bake(800, 900, (g) => {
-      shadow(g, 400, 888, 380, 12);
-      rr(g, 330, 0, 140, 900, 20); fs(g, BARK, 7); g.save(); rr(g, 330, 0, 140, 900, 20); g.clip(); bark(g, 330, 0, 140, 900, 3); g.restore();
-      rr(g, 60, 420, 680, 470, 24); fs(g, "#f6d3a0", 8);
-      g.beginPath(); g.moveTo(20, 450); g.quadraticCurveTo(400, 130, 780, 450); g.closePath(); fs(g, ROOF[1], 8);
-      g.beginPath(); g.moveTo(90, 410); g.quadraticCurveTo(220, 260, 380, 222); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 10; g.stroke();
-      circ(g, 400, 330, 70); fs(g, CREAM, 7); circ(g, 400, 330, 56); g.strokeStyle = GOLDD; g.lineWidth = 5; g.stroke();
-      g.beginPath(); g.moveTo(400, 330); g.lineTo(400, 288); g.moveTo(400, 330); g.lineTo(432, 340); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); circ(g, 400, 330, 8); fs(g, GOLD, 3);
-      for (const x of [150, 270, 530, 650]) { rr(g, x - 34, 520, 68, 100, 34); fs(g, WIN, 6); }
-      g.beginPath(); g.moveTo(340, 888); g.lineTo(340, 720); g.arc(400, 720, 60, Math.PI, 0); g.lineTo(460, 888); g.closePath(); fs(g, ROOF[2], 6);
-      rr(g, 220, 640, 360, 50, 14); fs(g, CREAM, 5); words(g, "Town Hall", 400, 666, 320, 34, O);
-      for (let k = 0; k < 7; k++) { const x = 80 + k * 106; g.beginPath(); g.moveTo(x, 440); g.lineTo(x + 30, 470); g.lineTo(x + 60, 440); g.closePath(); fs(g, LCOL[k][0], 4); }
-      for (const x of [110, 690]) { g.beginPath(); g.moveTo(x, 450); g.lineTo(x, 478); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); lanternBaked(g, x, 512, 80, x < 400 ? 1 : 5); }
-    });
+  // the Town Hall, the city's showpiece: a grand treehouse hall round a giant trunk, crowned by a clock tower with a
+  // brass bell, a gold dome and gold spiral curls; flags of every lantern colour. The clock's hands (the real time), the
+  // bell, the flags on the roof and the lanterns under the eaves move per frame. 1000 x 1500, baked at 1.3.
+  const HALL = { clock: [500, 520, 96], bell: [500, 290], flags: [[140, 760], [860, 760]], lants: [[190, 1010], [810, 1010], [400, 1010], [600, 1010]] };
+  function hall() {
+    return bake(1000, 1500, (g) => {
+      shadow(g, 500, 1488, 480, 14);
+      rr(g, 420, 600, 160, 900, 24); fs(g, BARK, 8); g.save(); rr(g, 420, 600, 160, 900, 24); g.clip(); bark(g, 420, 600, 160, 900, 3); g.restore();
+      // the hall
+      rr(g, 70, 900, 860, 590, 30); fs(g, "#f6d3a0", 9);
+      for (let y = 960; y < 1480; y += 44) { g.beginPath(); g.moveTo(80, y); g.lineTo(920, y); g.strokeStyle = "rgba(170,110,60,.18)"; g.lineWidth = 4; g.stroke(); }
+      for (const x of [170, 320, 680, 830]) { rr(g, x - 44, 1060, 88, 130, 44); fs(g, WIN, 7); g.beginPath(); g.moveTo(x, 1064); g.lineTo(x, 1186); g.moveTo(x - 42, 1124); g.lineTo(x + 42, 1124); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
+      g.beginPath(); g.moveTo(420, 1488); g.lineTo(420, 1290); g.arc(500, 1290, 80, Math.PI, 0); g.lineTo(580, 1488); g.closePath(); fs(g, ROOF[2], 7);
+      circ(g, 545, 1390, 9); fs(g, GOLD, 3);
+      rr(g, 290, 1206, 420, 62, 18); fs(g, CREAM, 6); words(g, "Town Hall", 500, 1238, 380, 42, O);
+      // a balcony along the front with gold posts
+      rr(g, 60, 880, 880, 34, 12); fs(g, WOODD, 6);
+      for (let x = 90; x < 930; x += 60) { rr(g, x - 6, 846, 12, 40, 4); fs(g, GOLD, 3); }
+      rr(g, 60, 836, 880, 18, 8); fs(g, BRASS, 5);
+      // the roof, with gold spiral curls at its ends
+      g.beginPath(); g.moveTo(20, 860); g.quadraticCurveTo(500, 520, 980, 860); g.closePath(); fs(g, ROOF[1], 9);
+      g.beginPath(); g.moveTo(100, 820); g.quadraticCurveTo(260, 680, 430, 640); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 12; g.stroke();
+      for (let k = 0; k < 9; k++) { const x = 80 + k * 105; g.beginPath(); g.moveTo(x, 868); g.lineTo(x + 32, 902); g.lineTo(x + 64, 868); g.closePath(); fs(g, LCOL[k % 7][0], 4); }
+      for (const [x, d] of [[60, 1], [940, -1]]) {
+        g.beginPath(); for (let a = 0; a < Math.PI * 4.2; a += 0.2) { const r = 6 + a * 7; g.lineTo(x + d * Math.cos(a) * r, 800 - Math.sin(a) * r); }
+        g.strokeStyle = O; g.lineWidth = 11; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke();
+      }
+      // the clock tower
+      rr(g, 370, 360, 260, 400, 18); fs(g, WOODL, 8);
+      rr(g, 360, 650, 280, 26, 10); fs(g, BRASS, 5); rr(g, 360, 350, 280, 26, 10); fs(g, BRASS, 5);
+      circ(g, 500, 520, 112); fs(g, GOLD, 8); circ(g, 500, 520, 96); fs(g, CREAM, 6);
+      for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, r0 = k % 3 ? 78 : 66; g.beginPath(); g.moveTo(500 + Math.cos(a) * r0, 520 + Math.sin(a) * r0); g.lineTo(500 + Math.cos(a) * 88, 520 + Math.sin(a) * 88); g.strokeStyle = O; g.lineWidth = k % 3 ? 4 : 7; g.stroke(); }
+      for (const [x, d] of [[388, 1], [612, -1]]) {   // gold spirals either side of the clock
+        g.beginPath(); for (let a = 0; a < Math.PI * 3.4; a += 0.2) { const r = 4 + a * 4.2; g.lineTo(x + d * Math.cos(a) * r, 700 - Math.sin(a) * r); }
+        g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke();
+      }
+      // the belfry (its bell swings per frame) and the gold dome
+      rr(g, 400, 210, 200, 150, [80, 80, 0, 0]); fs(g, WOOD, 7);
+      g.beginPath(); g.moveTo(430, 360); g.lineTo(430, 270); g.arc(500, 270, 70, Math.PI, 0); g.lineTo(570, 360); g.closePath(); fs(g, "#7a4e3a", 5);
+      g.beginPath(); g.moveTo(370, 220); g.quadraticCurveTo(380, 90, 500, 60); g.quadraticCurveTo(620, 90, 630, 220); g.closePath(); fs(g, GOLD, 8);
+      g.beginPath(); g.moveTo(410, 200); g.quadraticCurveTo(420, 110, 490, 82); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 9; g.stroke();
+      rr(g, 362, 206, 276, 24, 10); fs(g, BRASS, 5);
+      g.beginPath(); g.moveTo(500, 62); g.lineTo(500, 30); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      A.star(g, 500, 24, 22, 10); fs(g, GOLD, 5);
+    }, 1.3);
   }
   function trunk() {   // a giant trunk the platforms wrap round: bark, a round door, lit windows, a leafy crown up top
     return bake(420, 1700, (g) => {
@@ -170,7 +200,7 @@ window.TREETOP = (() => {
       g.beginPath(); g.moveTo(90, 1460); g.quadraticCurveTo(210, 1500, 330, 1460); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
       for (let k = 0; k < 4; k++) lanternBaked(g, 120 + k * 60, 1494 + (k % 3 ? 10 : 0), 46, k + 2);
       ell(g, 140, 1200, 26, 14); g.fillStyle = MOSS; g.fill();
-    });
+    }, 1.4);
   }
   function barkWall(v) {   // the redwood's trunk beside the spiral ramp (it's huge: you only see a slab of it)
     return bake(300, 1000, (g) => {
@@ -179,7 +209,7 @@ window.TREETOP = (() => {
       g.beginPath(); g.moveTo(296, 0); g.lineTo(296, 1000); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
       if (v) { circ(g, 150, 820, 34); fs(g, WIN, 6); g.beginPath(); g.moveTo(116, 820); g.lineTo(184, 820); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
       else { ell(g, 110, 900, 40, 16); g.fillStyle = MOSS; g.fill(); ell(g, 200, 600, 26, 12); g.fillStyle = MOSS; g.fill(); }
-    });
+    }, 1.4);
   }
   function slamp() {   // a lantern on an iron bracket, fixed to the redwood
     return bake(200, 300, (g) => {
@@ -267,7 +297,7 @@ window.TREETOP = (() => {
       rr(g, 10, 60, 220, 70, 30); fs(g, WOOD, 7);   // the trough up on its branch
       ell(g, 120, 66, 100, 18); fs(g, WATER, 4);
       for (const [x, y, r] of [[70, 1060, 40], [120, 1046, 52], [170, 1060, 40]]) { circ(g, x, y, r); g.fillStyle = "rgba(255,255,255,.8)"; g.fill(); }
-    });
+    }, 1.4);
   }
   function liftFrame() {   // the lift: two tall rails up the trunk, a pulley wheel at the top
     return bake(300, 1400, (g) => {
@@ -275,7 +305,7 @@ window.TREETOP = (() => {
       for (let y = 200; y < 1400; y += 220) { rr(g, 28, y, 244, 14, 6); fs(g, WOOD, 4); }
       circ(g, 150, 60, 50); fs(g, BRASS, 6); circ(g, 150, 60, 16); fs(g, GOLD, 4);
       rr(g, 20, 1340, 260, 60, 10); fs(g, WOOD, 6);
-    });
+    }, 1.4);
   }
   function liftBasket() {   // the lift basket: wicker, a little roof, a lantern
     return bake(260, 300, (g) => {
@@ -306,7 +336,7 @@ window.TREETOP = (() => {
       g.beginPath(); g.moveTo(20, 90); g.quadraticCurveTo(450, 52, 880, 90); g.strokeStyle = BARKL; g.lineWidth = 10; g.stroke();
       for (const [x, y] of [[200, 56], [470, 44], [700, 56]]) puffs(g, [[x, y, 40], [x - 40, y + 10, 28], [x + 40, y + 10, 28]], LEAF, 3, LEAFD);
       for (const x of [150, 330, 570, 750]) { g.beginPath(); g.moveTo(x, 110); g.lineTo(x, 140); g.strokeStyle = O; g.lineWidth = 3; g.stroke(); lanternBaked(g, x, 166, 50, (x / 90) | 0); }
-    });
+    }, 1.4);
   }
   function door(out) {   // the hollow trunk's doorway (880 x 1000 for 5720 world: the opening is x 180 to 700)
     return bake(880, 1000, (g) => {
@@ -319,7 +349,7 @@ window.TREETOP = (() => {
       rr(g, 300, 380, 280, 70, 20); fs(g, CREAM, 6); words(g, out ? "Mind the step!" : "Hollow Oak", 440, 415, 240, 38, O);
       for (const x of [120, 760]) lanternBaked(g, x, 520, 90, x < 400 ? 0 : 2);
       ell(g, 120, 900, 60, 20); g.fillStyle = MOSS; g.fill(); ell(g, 780, 940, 50, 16); g.fill();
-    });
+    }, 1.4);
   }
   function ring() {   // inside the hollow trunk: a ring of bark with two lanterns
     return bake(880, 1000, (g) => {
@@ -327,7 +357,7 @@ window.TREETOP = (() => {
       g.beginPath(); g.rect(0, 0, 880, 1000); hole(); g.fillStyle = "#6f4630"; g.fill("evenodd");
       g.beginPath(); hole(); g.strokeStyle = "#5a3826"; g.lineWidth = 10; g.stroke();
       for (const x of [110, 770]) lanternBaked(g, x, 620, 80, x < 400 ? 5 : 3);
-    });
+    }, 1.4);
   }
   function signBoard(top, bottom, w, h, icon) {
     return bake(w, h, (g) => {
@@ -623,6 +653,33 @@ window.TREETOP = (() => {
     if (k === "falls") { draw(SP["falls_" + mod(Math.floor(t * 8 + sp.ph), 3)], sx, sy, ww, clip); return true; }
     if (k === "lpost") { draw(SP["lpost" + (Math.floor(sp.ph * 7) % 7)], sx, sy, ww, clip); return true; }
     if (sp.lift != null) { const up = sp.lift * VK * ww * 1300 / WW[k]; draw(SP[k], sx, sy - up, ww, clip); return true; }
+    if (k === "hall") {   // the Town Hall: its clock keeps the real time, the bell swings, the flags fly, the lanterns sway
+      draw(SP.hall, sx, sy, ww, clip);
+      const u = ww / 1000, X = (bx) => sx + (bx - 500) * u, Y = (by) => sy - (1500 - by) * u;
+      if (ww < 30 || Y(80) > clip) return true;
+      const [cx, cy, cr] = HALL.clock, R = cr * u, lw = Math.max(0.8, 7 * u), d = new Date(), mi = d.getMinutes() + d.getSeconds() / 60, hr = (d.getHours() % 12) + mi / 60;
+      if (Y(cy) < clip) {
+        g.strokeStyle = O; g.lineCap = "round";
+        for (const [a, l, w] of [[hr / 12, 0.5, 1.6], [mi / 60, 0.78, 1]]) { const an = a * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.moveTo(X(cx), Y(cy)); g.lineTo(X(cx) + Math.cos(an) * R * l, Y(cy) + Math.sin(an) * R * l); g.lineWidth = lw * w; g.stroke(); }
+        circ(g, X(cx), Y(cy), 12 * u); g.fillStyle = GOLD; g.fill(); g.lineWidth = lw * 0.5; g.stroke();
+      }
+      const ring = mod(t, 6) < 1.6 ? Math.sin(t * 7) * 0.4 * (1 - mod(t, 6) / 1.6) : 0;   // now and then it rings
+      g.save(); g.translate(X(HALL.bell[0]), Y(HALL.bell[1] - 40)); g.rotate(ring);
+      g.beginPath(); g.moveTo(-36 * u, 70 * u); g.quadraticCurveTo(-34 * u, 0, 0, -4 * u); g.quadraticCurveTo(34 * u, 0, 36 * u, 70 * u); g.closePath(); g.fillStyle = GOLD; g.fill(); g.strokeStyle = O; g.lineWidth = lw * 0.7; g.stroke();
+      circ(g, 0, 76 * u, 9 * u); g.fillStyle = GOLDD; g.fill(); g.stroke(); g.restore();
+      for (let j = 0; j < 2; j++) {   // flags on the roof ends
+        const [fx, fy] = HALL.flags[j], top = Y(fy - 170), w1 = Math.sin(t * 6 + j) * 10 * u, c = LCOL[j ? 2 : 0][0];
+        g.beginPath(); g.moveTo(X(fx), Y(fy)); g.lineTo(X(fx), top); g.strokeStyle = O; g.lineWidth = lw * 0.8; g.stroke();
+        g.beginPath(); g.moveTo(X(fx), top); g.quadraticCurveTo(X(fx + 50), top + w1, X(fx + 110), top + 22 * u + w1 * 0.5); g.quadraticCurveTo(X(fx + 50), top + 50 * u + w1, X(fx), top + 56 * u); g.closePath();
+        g.fillStyle = c; g.fill(); g.lineWidth = lw * 0.6; g.stroke();
+      }
+      for (let j = 0; j < HALL.lants.length; j++) {   // paper lanterns swaying under the eaves
+        const [lx, ly] = HALL.lants[j], sw = Math.sin(t * 1.6 + j * 1.3) * 0.18, l = 60 * u;
+        g.save(); g.translate(X(lx), Y(ly)); g.rotate(sw); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, l); g.strokeStyle = O; g.lineWidth = lw * 0.5; g.stroke();
+        lant(g, 0, l + 30 * u, 60 * u, j + 1); g.restore();
+      }
+      return true;
+    }
     if (k === "trunk") { draw(SP.trunk, sx, sy + ww * 1700 / 420 * 0.2, ww, clip); return true; }   // it rises from far below the planks
     if (k === "lift") {   // the lift frame, the ropes and the basket riding up and down
       const rw = ww * 1300 / WW.lift; draw(SP.liftframe, sx, sy, ww, clip);
@@ -726,7 +783,7 @@ window.TREETOP = (() => {
     SP.jsign = M(signBoard("Hop", "the gap!", 300, 300, null));
     SP.lsign = M(signBoard("Lift", "station", 300, 300, null));
     Object.assign(WORLD_W, { tower: 4940, rtower: 4030, anchor: 1300, hang: 1300, rail: 1300, lstring: 1300, thouse0: 1500, thouse1: 1500, thouse2: 1500,
-      stall0: 1250, stall1: 1250, stall2: 1250, falls: 900, bark: 1400, bark0: 1400, bark1: 1400, tub0: 420, tub1: 420, lpost: 600, hall: 3000, trunk: 2600, slamp: 500,
+      stall0: 1250, stall1: 1250, stall2: 1250, falls: 900, bark: 1400, bark0: 1400, bark1: 1400, tub0: 420, tub1: 420, lpost: 600, hall: 6000, trunk: 2600, slamp: 500,
       fence: 900, nest: 800, bignest: 1700, tpool: 1900, lift: 1300, branch: 5000, door: 5720, ring: 5720, tsign: 1000, bsign: 700, jsign: 700, lsign: 700 });
     WW = WORLD_W; SPR = SP;
     LANT = LCOL.map((_, c) => M(bake(64, 64, (g) => { glowRings(g, 32, 32, 30, c); paperLantern(g, 32, 34, 34, c, 2.2); })));
