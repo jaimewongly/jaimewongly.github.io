@@ -87,6 +87,9 @@
 
   function start(fresh) {
     closeWin(); SND.hush();
+    // each start decides for itself whether it waits for a puzzle: one asked for by an earlier pick (a mode or
+    // size left while it was being made) mustn't restart the game when it arrives, or stop it being saved
+    waiting = null;
     let g, n;
     if (mode() === 'levels') {
       waiting = null; loading(false);
