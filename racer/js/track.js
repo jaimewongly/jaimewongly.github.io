@@ -47,10 +47,15 @@ window.TRACK = (() => {
   const S = (i, kind, x, o) => { const s = segs[((i % N) + N) % N]; s.sprites.push(Object.assign({ kind, x }, o || {})); return s; };
   let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
   // hedges and trees all round, a little random so it never looks tiled
+  // stretches with their own look, so the lap has a rhythm: [from, to, what lines the road]
+  const FENCE = [[30, 210], [380, 560], [1050, 1180], [1740, 1900]];   // cream picket fences instead of hedges
+  const inR = (i, R) => R.some(([a, b]) => i >= a && i < b);
+  const treeKind = () => { const r = rnd(); return r < 0.18 ? "tree3" : r < 0.3 ? "tree4" : "tree" + Math.floor(rnd() * 3); };
   for (let i = 0; i < N; i += 3) {
-    if (i % 6 === 0) { S(i, "hedge", -2.25); S(i, "hedge", 2.25); }
-    if (rnd() < 0.55) S(i, rnd() < 0.7 ? "tree" + Math.floor(rnd() * 3) : "bush", -(2.9 + rnd() * 2.4));
-    if (rnd() < 0.55) S(i, rnd() < 0.7 ? "tree" + Math.floor(rnd() * 3) : "bush", 2.9 + rnd() * 2.4);
+    if (i % 6 === 0) { const k = inR(i, FENCE) ? "fence" : (i / 6) % 4 < 2 ? "hedge" : "hedgeB"; S(i, k, -2.25); S(i, k, 2.25); }
+    if (rnd() < 0.55) S(i, rnd() < 0.7 ? treeKind() : "bush", -(2.9 + rnd() * 2.4));
+    if (rnd() < 0.55) S(i, rnd() < 0.7 ? treeKind() : "bush", 2.9 + rnd() * 2.4);
+    if (rnd() < 0.07) S(i, "mushrooms", (rnd() < 0.5 ? -1 : 1) * (2.6 + rnd() * 0.3));
     if (rnd() < 0.18) S(i, "flowers" + Math.floor(rnd() * 3), (rnd() < 0.5 ? -1 : 1) * (1.6 + rnd() * 0.25));
     if (rnd() < 0.10) S(i, "tulips", (rnd() < 0.5 ? -1 : 1) * (1.55 + rnd() * 0.2));
   }
@@ -59,6 +64,15 @@ window.TRACK = (() => {
     const c = segs[i].curve, p = segs[(i + N - 1) % N].curve;
     if (Math.abs(c) >= 2.5 && Math.abs(p) < 2.5) for (let k = 0; k < 4; k++) S(i + 6 + k * 8, c > 0 ? "chevR" : "chevL", c > 0 ? -1.5 : 1.5);
   }
+  // lanterns in pairs along the start straight, the sweeper and the run home; bunting over the road now and then
+  for (let i = 0; i < N; i += 12) if (i < 120 || (i >= 820 && i < 1040) || i > 1960) { S(i, "lantern" + ((i / 12) % 2), -1.5); S(i + 6, "lantern" + ((i / 12 + 1) % 2), 1.5); }
+  [40, 250, 480, 860, 960, 1250, 1640, 2000].forEach((i, k) => S(i, "bunting" + (k % 2), 0, { wide: true }));
+  // cottages, sunflowers and hay out in the fields
+  for (const [i, x, k] of [[60, -3.6, "cottage0"], [230, 3.7, "cottage1"], [470, -3.8, "cottage1"], [640, 3.6, "cottage0"], [1000, 3.9, "cottage0"],
+    [1160, -3.7, "cottage1"], [1460, -3.6, "cottage0"], [1820, 3.8, "cottage1"], [2030, -3.9, "cottage1"]]) S(i, k, x);
+  for (let k = 0; k < 7; k++) S(225 + k * 18, "sunflowers", 2.65 + (k % 2) * 0.25);
+  for (let k = 0; k < 5; k++) S(640 + k * 22, "sunflowers", -(2.65 + (k % 2) * 0.25));
+  for (const [i, x] of [[300, -2.9], [320, -3.3], [1080, 2.9], [1100, 3.4], [1880, -3.0]]) S(i, "hay", x);
   // landmarks
   S(START, "gantry", 0, { wide: true });
   S(START + 1, "baba", -1.42);

@@ -65,7 +65,6 @@
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     cv.style.width = W + "px"; cv.style.height = H + "px";
     horizon = Math.round(H * 0.42);
-    hills = null;
   }
   addEventListener("resize", fit);
 
@@ -90,27 +89,7 @@
     SP.pie = A.mips(A.pie()); SP.jelly = A.mips(A.jelly()); SP.fizz = A.mips(A.fizz());
     SP.splat = A.mips(A.splat()); SP.star = A.sparkStar("#ffd45e"); SP.star2 = A.sparkStar("#ffad5c"); SP.star3 = A.sparkStar("#ff9fb2");
     SP.puff = A.puff(); SP.flag = A.flag();
-  }
-  let hills = null;
-  function bakeHills() {   // two rows of soft hills with little round trees, tiled sideways
-    const w = Math.max(900, Math.round(W * 1.2)), h = Math.round(H * 0.2);
-    const far = A.bake(w * DPR, h * DPR, (c) => {
-      c.scale(DPR, DPR); c.beginPath(); c.moveTo(0, h);
-      for (let x = 0; x <= w; x += 8) c.lineTo(x, h * 0.42 + Math.sin(x / w * Math.PI * 6) * h * 0.13 + Math.sin(x / w * Math.PI * 14) * h * 0.05);
-      c.lineTo(w, h); c.closePath(); c.fillStyle = "#cfeab8"; c.fill(); c.strokeStyle = A.O; c.lineWidth = 2; c.stroke();
-    }, 1);
-    const near = A.bake(w * DPR, h * DPR, (c) => {
-      c.scale(DPR, DPR); c.beginPath(); c.moveTo(0, h);
-      const y = (x) => h * 0.66 + Math.sin(x / w * Math.PI * 4 + 1) * h * 0.12;
-      for (let x = 0; x <= w; x += 8) c.lineTo(x, y(x));
-      c.lineTo(w, h); c.closePath(); c.fillStyle = "#b2dc96"; c.fill(); c.strokeStyle = A.O; c.lineWidth = 2; c.stroke();
-      for (let x = 30; x < w - 20; x += 70 + (x * 7) % 60) {
-        const yy = y(x), r = h * 0.07;
-        c.fillStyle = "#c98a52"; c.fillRect(x - 1.5, yy - r * 0.8, 3, r * 0.9);
-        c.beginPath(); c.arc(x, yy - r * 1.2, r, 0, Math.PI * 2); c.fillStyle = "#8fd18a"; c.fill(); c.lineWidth = 2; c.stroke();
-      }
-    }, 1);
-    hills = { far, near, w, h };
+    if (window.SCENE) SCENE.bake(SP, WORLD_W, T);   // the beauty layer: more scenery, the start arch, the sky (js/scenery.js)
   }
 
   // the friends' drawings: a face for menus, and the back of the head for the kart
@@ -620,26 +599,7 @@
     s.x = W / 2 + s.scale * c.x * W / 2; s.y = horizon - s.scale * c.y * (H - horizon); s.w = s.scale * K.roadW * W / 2;
   }
   function poly(x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
-  const COL = { road: ["#dccdb6", "#d6c6ad"], grass: ["#b4dc94", "#a8d389"], kerb: ["#ef7464", "#fffaf3"], lane: "#fffaf3", edge: "#9ccb7e" };
-  function drawSegment(s, p1, p2) {
-    const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i;   // a hair of overlap: no seams
-    g.fillStyle = COL.grass[Math.floor(i / 4) % 2]; g.fillRect(0, y2, W, y1 - y2);
-    const r1 = w1 * 0.11, r2 = w2 * 0.11, e1 = w1 * 0.05, e2 = w2 * 0.05;
-    poly(x1 - w1 - r1 - e1, y1, x1 - w1 - r1, y1, x2 - w2 - r2, y2, x2 - w2 - r2 - e2, y2, COL.edge);
-    poly(x1 + w1 + r1 + e1, y1, x1 + w1 + r1, y1, x2 + w2 + r2, y2, x2 + w2 + r2 + e2, y2, COL.edge);
-    const kc = COL.kerb[Math.floor(i / 2) % 2];
-    poly(x1 - w1 - r1, y1, x1 - w1, y1, x2 - w2, y2, x2 - w2 - r2, y2, kc);
-    poly(x1 + w1 + r1, y1, x1 + w1, y1, x2 + w2, y2, x2 + w2 + r2, y2, kc);
-    poly(x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, i === T.START || i === T.START + 1 ? "#fffaf3" : COL.road[Math.floor(i / 3) % 2]);
-    if (i === T.START || i === T.START + 1) {   // the start line: a cream band dotted with little gold stars
-      if (i === T.START) for (let k = -4; k <= 4; k++) { const x = x1 + w1 * k / 4.6, sz = w1 * 0.04; g.fillStyle = "#ffd45e"; A.star(g, x, (y1 + y2) / 2, sz, sz * 0.45); g.fill(); }
-      return;
-    }
-    if (Math.floor(i / 3) % 2 === 0) {
-      const l1 = w1 * 0.025, l2 = w2 * 0.025;
-      for (const f of [-1 / 3, 1 / 3]) poly(x1 + w1 * f * 2 - l1, y1, x1 + w1 * f * 2 + l1, y1, x2 + w2 * f * 2 + l2, y2, x2 + w2 * f * 2 - l2, y2, COL.lane);
-    }
-  }
+  function drawSegment(s, p1, p2) { SCENE.segment(g, s, p1, p2, W, T.START); }   // grass, kerbs and road paint (js/scenery.js)
   function sprite(m, sx, sy, worldW, clipY, anchor) {
     const w = worldW, h = w * m[0].height / m[0].width;
     let dx = sx - w / 2, dy = sy - h * (anchor == null ? 1 : anchor);
@@ -727,7 +687,6 @@
   function render() {
     frameNo++;
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (!hills) bakeHills();
     const camZ = mod(player.z - playerZ, T.LEN), base = T.at(camZ), basePct = (camZ % SEG) / SEG;
     const pSeg = T.at(player.z), pPct = (player.z % SEG) / SEG;
     const playerY = lerp(pSeg.p1.world.y, pSeg.p2.world.y, pPct);
@@ -735,15 +694,7 @@
     let shx = 0, shy = 0;
     if (shake > 0) { shx = (Math.random() - 0.5) * 10 * shake; shy = (Math.random() - 0.5) * 8 * shake; }
     g.translate(shx, shy);
-    // sky, sun, clouds, hills
-    const sky = g.createLinearGradient(0, 0, 0, horizon); sky.addColorStop(0, "#a9dcf2"); sky.addColorStop(1, "#e3f4fa");
-    g.fillStyle = sky; g.fillRect(-20, -20, W + 40, horizon + 40);
-    g.fillStyle = "#ffd45e"; g.strokeStyle = A.O; g.lineWidth = 2.5;
-    const sunX = mod(W * 0.62 - skyX * 0.05, W * 1.6) - W * 0.3; g.beginPath(); g.arc(sunX, horizon * 0.38, H * 0.07, 0, Math.PI * 2); g.fill(); g.stroke();
-    for (let i = 0; i < 4; i++) { const cw = W * (0.16 + (i % 2) * 0.06), x = mod(i * W * 0.37 - skyX * 0.1 + raceT * 6, W + cw * 2) - cw; g.drawImage(SP.cloud, x, horizon * (0.12 + (i % 3) * 0.14), cw, cw * 0.4); }
-    const hy = horizon - hills.h + 2;
-    for (const [im, sp] of [[hills.far, 0.25], [hills.near, 0.45]]) { const off = mod(-skyX * sp, hills.w); g.drawImage(im, off - hills.w, hy, hills.w, hills.h); g.drawImage(im, off, hy, hills.w, hills.h); if (off + hills.w < W) g.drawImage(im, off + hills.w, hy, hills.w, hills.h); }
-    g.fillStyle = COL.grass[0]; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
+    SCENE.sky(g, W, H, horizon, skyX, raceT, DPR);   // sky, sun, clouds, hills (js/scenery.js)
     // the road, near to far
     for (const s of T.segs) s.cars.length = 0;
     for (const k of karts) T.at(k.z).cars.push(k);
@@ -760,6 +711,7 @@
       drawSegment(s, s.p1.screen, s.p2.screen);
       maxy = s.p2.screen.y;
     }
+    SCENE.haze(g, W, H, horizon);
     // roadside things, parcels, sweets and karts, far to near
     const t = performance.now() / 1000;
     for (let n = vis.length - 1; n > 0; n--) {
@@ -778,7 +730,7 @@
       const ps = segParcels.get(s.i);
       if (ps) for (const p of ps) if (p.gone <= 0) { const ww = 300 * sc * half; sprite(SP.parcel, p1.x + sc * p.x * K.roadW * half, p1.y - Math.abs(Math.sin(t * 3 + p.x * 4)) * ww * 0.15, ww, clip); }
       const ss = segSweets.get(s.i);
-      if (ss) for (const w of ss) if (!w.taken) { const ww = 280 * sc * half; sprite(SP.sweets[w.col], p1.x + sc * w.x * K.roadW * half, p1.y - ww * (0.35 + Math.sin(t * 4 + w.seg) * 0.06), ww, clip); }
+      if (ss) for (const w of ss) if (!w.taken) { const ww = 280 * sc * half, wx = p1.x + sc * w.x * K.roadW * half, wy = p1.y - ww * (0.35 + Math.sin(t * 4 + w.seg) * 0.06); sprite(SP.sweets[w.col], wx, wy, ww, clip); if (wy < clip) SCENE.glint(g, wx, wy, ww, t + w.seg * 0.7); }
       if (s.cars.length > 1) s.cars.sort((a, b) => a.z - b.z);
       for (let c = s.cars.length - 1; c >= 0; c--) {
         const o = s.cars[c], pc = (o.z % SEG) / SEG;
@@ -806,6 +758,7 @@
       g.restore();
     }
     g.globalAlpha = 1;
+    if (api.drawn) SCENE.fx(g, { W, H, x: api.drawn.sx, y: api.drawn.y, w: api.drawn.w, drift: player.drift, boost: player.boostT > 0, speed: Math.max(0, player.speed / K.max), curve: base.curve, live: !paused && state !== "results" });   // petals, drift dust, boost twinkles
     // cream on the screen after a pie: big blobs that slide down and fade
     if (creamT > 0) {
       const a = Math.min(1, creamT / 0.8), slide = (2.4 - creamT) * H * 0.06;
