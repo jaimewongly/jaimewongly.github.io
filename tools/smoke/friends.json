@@ -9,9 +9,9 @@
     "snug-lunch/js/game.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 20 show); this file only names stand-ins and face frames.",
     "cookie-box/js/friends.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 20 show); this file only names stand-ins and face frames.",
     "sweet-sleuth/js/game.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 20 show); this file only names stand-ins and face frames.",
-    "stuffy-sort/js/engine.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice). No Snowball plushie yet either (2026-12-24): a new plushie means rebuilding the puzzle packs, which starts everyone's solved marks over, so that waits for Jaime's say.",
-    "stuffy-sort/js/packs.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice). No Snowball plushie yet either (2026-12-24): a new plushie means rebuilding the puzzle packs, which starts everyone's solved marks over, so that waits for Jaime's say.",
-    "stuffy-sort/js/plushies.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice). No Snowball plushie yet either (2026-12-24): a new plushie means rebuilding the puzzle packs, which starts everyone's solved marks over, so that waits for Jaime's say.",
+    "stuffy-sort/js/engine.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
+    "stuffy-sort/js/packs.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
+    "stuffy-sort/js/plushies.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
     "teeny-golf/sw.js": "The caddies: one friend per golf world, a game-chosen cast.",
     "teeny-golf/js/kit-pieces.js": "The caddies: one friend per golf world, a game-chosen cast.",
     "sound-lab/js/levels.js": "Sound names only, for the games whose sounds name a friend; not a cast list."

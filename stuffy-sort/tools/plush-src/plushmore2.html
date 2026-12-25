@@ -1,5 +1,6 @@
 <!DOCTYPE html><html><head><style>.pic svg{width:124px!important;height:134px!important;display:block}</style></head><body style="margin:0;background:#f3e6d8;font:600 12px sans-serif;color:#7a4e32;width:390px"><script>localStorage.clear();window.__CLOSET_HEADLESS=true</script>
-<script src="file:///C:/Users/justi/code/dress-up/js/house-icons.js"></script><script src="file:///C:/Users/justi/code/dress-up/js/cast.js"></script><script src="file:///C:/Users/justi/code/dress-up/js/closet.js"></script>
+<!-- the closet, from the one repo (serve the repo root over http and open this page there) -->
+<script src="../../../house/js/house-icons.js"></script><script src="../../../dress-up/js/cast.js"></script><script src="../../../dress-up/js/closet.js"></script>
 <script>
 const O = "#7a4e32", PAD = "#ffb0c0", NS = "http://www.w3.org/2000/svg", DA = 5.5, GA = 3.4;
 const SOLE = { lion: "#fff0d0", skunky: "#fffaf2", leelee: "#fbe7cf", gator: "#eaf6c9" };
@@ -48,7 +49,9 @@ let h = "<div style='padding:8px 4px'><div style='font:700 18px sans-serif;text-
 const host = document.createElement("div"); document.body.appendChild(host); let dbg = "";
 let cells = ""; for (const id of (new URLSearchParams(location.search).get("w") || "lion,skunky,leelee,tumble,baba,jingles,snowball,hazel,pepper,pip,luigi").split(",")) { try { window.__GATOR = id === 'gator'; window.__CAMEL = id === 'camel'; const f = CLOSET.FRIENDS.find((x) => x.id === id), base = CLOSET.drawFriend(f, CLOSET.selOf(f), VB, 90);
   let row = '';
-  for (const [, ears, muzzle, extra] of COLS) { const BOW = { lion: "bow-coral", skunky: "bow-coral", leelee: "bow-sky" }; const sel = { ...CLOSET.selOf(f) }; if (id === 'gator' || id === 'camel') sel.hand = 'none'; if (id === 'camel') { sel.bag = 'none'; sel.cap = 'none'; }   // Pickle's closet default holds a chess piece if (extra.includes("bow")) { const nk = f.pieces.find((q) => q.marker === "NECK"); const o = nk && (nk.options.find((x) => x.id === (BOW[id] || "bow-coral")) || nk.options.find((x) => /bow/i.test(x.label))); if (o) sel[nk.id] = o.id; }
+  for (const [, ears, muzzle, extra] of COLS) { const BOW = { lion: "bow-coral", skunky: "bow-coral", leelee: "bow-sky" }; const sel = { ...CLOSET.selOf(f) }; if (id === 'gator' || id === 'camel' || id === 'snowpig') sel.hand = 'none'; if (id === 'snowpig') sel.ribbon = 'none';   // Snowball: no pinwheel, and the bow tie in place of his bell ribbon
+    if (id === 'camel') { sel.bag = 'none'; sel.cap = 'none'; }   // Pickle's closet default holds a chess piece
+    if (extra.includes("bow")) { const nk = f.pieces.find((q) => q.marker === "NECK"); const o = nk && (nk.options.find((x) => x.id === (BOW[id] || "bow-coral")) || nk.options.find((x) => /bow/i.test(x.label))); if (o) sel[nk.id] = o.id; }
     host.innerHTML = extra.includes("bow") ? CLOSET.drawFriend(f, sel, VB, 90) : base;
     if (extra.includes("line")) host.innerHTML = host.innerHTML.replace(/stroke="#7a4e32"/gi, 'stroke="#a8785a"'); const svg = host.querySelector("svg"), p = parts(svg);
     window.__SOLE = getComputedStyle(p.belly).fill; const M = rootBox(svg, p.belly).M, add = (inner, tf) => { const g = document.createElementNS(NS, "g"); if (tf) g.setAttribute("transform", tf); g.innerHTML = inner; svg.appendChild(g); };
