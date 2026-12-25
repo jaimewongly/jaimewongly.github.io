@@ -376,7 +376,7 @@ body.board-open { overflow: hidden; }
    scroll. Kept in one block: nothing above changes. No scrollbar is drawn, so the town keeps its full width. */
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
-.town-foot { text-align: center; padding: 16px 20px 20px; font-size: 14px; font-weight: 600; color: var(--soft); }
+.town-foot { text-align: center; padding: 0 20px 14px; font-size: 14px; font-weight: 600; color: var(--soft); }
 .town-foot p { margin: 4px 0; }
 .town-foot a { color: var(--ink); font-weight: 800; text-decoration: underline; }
 .town-foot .app-row { margin-bottom: 10px; }
@@ -388,4 +388,128 @@ html::-webkit-scrollbar { display: none; }
 @media (min-width: 900px) and (orientation: landscape) {
   body:not(.board-open) { overflow-x: hidden; overflow-y: visible; }
   .town-foot { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- the town square notice board (Jaime, 2026-12-25): at the bottom of the town, the pop-up board's cork and
+   wood with a home of its own. Polaroids of the three "very special thanks" portraits, Move my progress, What's new,
+   Re-read the notices, and the closet's yellow songbird on top. Flat fills, one outline; motion only without reduced motion. */
+.sq { padding: 58px 12px 22px; display: flex; justify-content: center; }
+.sq-nb { position: relative; width: min(380px, 100%); background: #8b5a3a; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 #5e3a24; padding: 12px; }
+.sq-sign { position: absolute; left: 50%; top: -28px; transform: translateX(-50%); z-index: 3; margin: 0; width: max-content; max-width: calc(100% - 120px); padding: 4px 16px 5px;
+  background: #f0745c; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 #b9533f; text-align: center; color: #fff8e8; }
+.sq-sign b { display: block; font-size: 20px; line-height: 1.15; font-weight: 800; white-space: nowrap; }
+.sq-sign small { display: block; font-size: 11px; font-weight: 700; color: #ffe3d6; margin-top: -1px; }
+.sq-bird { position: absolute; right: 0; top: -43px; z-index: 4; width: 54px; height: 43px; overflow: visible; }
+.sq-bird .sq-hop { animation: sq-hop 7s ease-in-out infinite; }
+.sq-bird .sq-eye { transform-box: fill-box; transform-origin: center; animation: sq-blink 5.3s linear infinite; }
+@keyframes sq-hop { 0%, 80%, 100% { transform: translateY(0); } 84% { transform: translateY(-5px); } 88% { transform: translateY(0); } 91% { transform: translateY(-3px); } 94% { transform: translateY(0); } }
+@keyframes sq-blink { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.12); } }
+.still .sq-bird .sq-hop, .still .sq-bird .sq-eye { animation-play-state: paused; }
+.sq-cork { border: 3px solid var(--ink); border-radius: 9px; background-color: #e2b27a; padding: 30px 10px 12px;
+  background-image: radial-gradient(#c8925a 1.6px, transparent 2px), radial-gradient(#efc795 1.4px, transparent 1.8px); background-size: 23px 19px, 17px 23px; background-position: 0 0, 9px 7px; }
+.sq-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 4px; }
+.sq-thanks { grid-column: 1 / -1; justify-self: center; margin: 0 0 4px; padding: 3px 12px 4px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px;
+  transform: rotate(-1.5deg); font-size: 12px; font-weight: 800; color: #d95a46; box-shadow: 0 2px 0 rgba(122, 78, 50, .35); }
+.sq-pol { position: relative; display: flex; flex-direction: column; align-items: stretch; padding: 7px 7px 5px; margin: 0; background: #fffdf8; border: 2.5px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 3px 0 rgba(122, 78, 50, .35); transform: rotate(var(--tilt, 0deg)); font: inherit; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sq-pol svg { display: block; width: 100%; height: auto; aspect-ratio: 100 / 116; border: 2px solid var(--ink); border-radius: 2px; }
+.sq-pol b { display: block; margin-top: 4px; font-size: 14px; font-weight: 800; text-align: center; }
+.sq-pol:active { transform: rotate(var(--tilt, 0deg)) translateY(2px); box-shadow: 0 1px 0 rgba(122, 78, 50, .35); }
+.sq-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin-top: 20px; padding: 0 2px; }
+.sq-card { position: relative; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 10px 9px 8px; margin: 0; background: var(--paper, #fffaf3); border: 2.5px solid var(--ink); border-radius: 4px;
+  box-shadow: 0 3px 0 rgba(122, 78, 50, .35); transform: rotate(var(--tilt, 0deg)); font: inherit; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sq-card[hidden] { display: none; }
+.sq-card svg { flex: none; width: 34px; height: 29px; }
+.sq-card b { display: block; font-size: 14px; line-height: 1.15; font-weight: 800; }
+.sq-card small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.2; font-weight: 700; color: #9a6a48; }
+.sq-card:active { transform: rotate(var(--tilt, 0deg)) translateY(2px); box-shadow: 0 1px 0 rgba(122, 78, 50, .35); }
+.sq-move { grid-column: 1 / -1; background: #ffe08a; padding: 11px 14px 10px; }
+.sq-move svg { width: 40px; height: 34px; }
+.sq-move b { font-size: 17px; }
+.sq-move small { font-size: 12.5px; color: var(--ink); }
+.sq-pol:focus-visible, .sq-card:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .sq-pol:hover, .sq-card:hover { transform: rotate(var(--tilt, 0deg)) translateY(-2px); } }
+@media (max-width: 350px) {
+  .sq { padding-left: 8px; padding-right: 8px; }
+  .sq-nb { padding: 9px; }
+  .sq-sign b { font-size: 16.5px; }
+  .sq-sign { max-width: calc(100% - 100px); padding: 4px 11px 5px; }
+  .sq-bird { right: -4px; }
+  .sq-cork { padding: 28px 7px 10px; }
+  .sq-photos { gap: 7px; padding: 0; }
+  .sq-pol { padding: 5px 5px 4px; }
+  .sq-pol b { font-size: 12.5px; }
+  .sq-cards { gap: 14px 8px; }
+  .sq-card { gap: 6px; padding: 9px 6px 7px; }
+  .sq-card svg { width: 28px; height: 24px; }
+  .sq-card b { font-size: 12.5px; }
+  .sq-card small { font-size: 10px; }
+}
+@media (min-width: 600px) {
+  .sq-nb { width: min(560px, 100%); padding: 14px; }
+  .sq-sign b { font-size: 25px; }
+  .sq-cork { padding: 34px 18px 16px; }
+  .sq-photos { gap: 18px; padding: 0 30px; }
+  .sq-pol b { font-size: 16px; }
+  .sq-card b { font-size: 16px; } .sq-card small { font-size: 12.5px; }
+  .sq-move b { font-size: 19px; } .sq-move small { font-size: 14px; }
+}
+
+/* What's new: the long paper over the dimmed town, the same sign and X as the boards; the list scrolls inside */
+.sq-dim { position: fixed; inset: 0; z-index: 60; background: rgba(70, 45, 30, .42); display: flex; align-items: center; justify-content: center;
+  padding: calc(26px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  overscroll-behavior: contain; animation: nb-fade .2s ease-out both; }
+body.sq-open { overflow: hidden; }
+.wn { position: relative; width: min(420px, 100%); max-height: 100%; display: flex; flex-direction: column; margin-top: 24px; background: #8b5a3a; border: 3px solid var(--ink); border-radius: 18px;
+  box-shadow: 0 6px 0 #5e3a24; padding: 12px; outline: none; }
+.wn-sign { top: -28px; }
+.wn-paper { flex: 1 1 auto; min-height: 0; display: flex; border: 3px solid var(--ink); border-radius: 9px; background: #e2b27a; padding: 30px 10px 10px; }
+.wn-list { flex: 1 1 auto; min-height: 0; max-height: calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
+  background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px; padding: 4px 14px 12px; -webkit-overflow-scrolling: touch; }
+.wn-list h3 { margin: 12px 0 4px; font-size: 15px; font-weight: 900; color: #d95a46; }
+.wn-list ul { margin: 0; padding: 0; list-style: none; }
+.wn-list li { position: relative; padding: 0 0 0 18px; margin: 6px 0; font-size: 14.5px; line-height: 1.35; font-weight: 700; color: var(--ink); }
+.wn-list li::before { content: ""; position: absolute; left: 2px; top: .42em; width: 8px; height: 8px; border-radius: 50%; background: #ffd166; border: 2px solid var(--ink); box-sizing: content-box; }
+.wn-list section + section { border-top: 2px dashed #e3c9a6; margin-top: 10px; }
+.wn-done { flex: none; margin-top: 12px; height: 44px; border-radius: 14px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 #5e3a24; font: inherit; font-size: 16px; font-weight: 900; color: var(--ink); cursor: pointer; }
+.wn-done:active { transform: translateY(3px); box-shadow: none; }
+.wn .nb-x:focus-visible, .wn-done:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 2px; }
+@media (max-height: 560px) and (orientation: landscape) {
+  .wn { width: min(620px, 100%); margin-top: 18px; padding: 9px; }
+  .wn-paper { padding-top: 26px; }
+  .wn-list { max-height: calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .wn-done { height: 38px; margin-top: 8px; }
+}
+@media (min-width: 600px) and (min-height: 700px) { .wn { width: min(520px, 100%); } .wn-list li { font-size: 16px; } .wn-list h3 { font-size: 17px; } }
+
+/* the "Very special thanks" card: the museum's own card (css/museum.css, its plaque card), copied for the town board */
+.mu-modal { --gold: #e0b04a; --gold2: #b98a2c; --brass: #e8c069; --brass2: #cf9f45;
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: calc(26px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); background: rgba(122, 78, 50, .45); overflow-y: auto; }
+.mu-card {
+  width: 100%; max-width: 340px; max-height: calc(100dvh - 42px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center;
+  background: var(--brass); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 5px 0 var(--ink); padding: 14px 14px 12px; position: relative; outline: none; color: var(--ink);
+}
+.mu-card::before { content: ""; position: absolute; inset: 4px; border: 1.5px solid var(--brass2); border-radius: 15px; pointer-events: none; }
+.mu-card .art.person { width: 196px; height: auto; aspect-ratio: 132 / 164; flex: none; margin: 8px 0 2px; overflow: visible; }
+.mu-card .art.person > svg { display: block; width: 100%; height: 100%; }
+.mu-card .rz { position: absolute; width: 22px; height: 22px; pointer-events: none; }
+.mu-card .rz svg { display: block; width: 100%; height: 100%; }
+.mu-card .rz.tl { left: 3px; top: 3px; } .mu-card .rz.tr { right: 3px; top: 3px; transform: rotate(90deg); }
+.mu-card .rz.br { right: 3px; bottom: 3px; transform: rotate(180deg); } .mu-card .rz.bl { left: 3px; bottom: 3px; transform: rotate(270deg); }
+.mu-card .flo { display: block; margin: 7px 0 -1px; line-height: 0; }
+.mu-card .eyebrow { margin: 10px 0 0; font-size: 11.5px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase; color: #6b4a2a; }
+.mu-card h2 { margin: 1px 0 0; font-size: 22px; font-weight: 900; line-height: 1.15; }
+.mu-card .fact { margin: 8px 4px 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.mu-card .nav { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; font-size: 12.5px; font-weight: 900; color: #6b4a2a; }
+.mu-card .nav button { width: 46px; height: 44px; border-radius: 14px; background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.mu-card .nav button:active { transform: translateY(3px); box-shadow: none; }
+.mu-card .close { width: 100%; margin-top: 10px; flex: none; height: 44px; border-radius: 14px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font: inherit; font-size: 16px; font-weight: 900; color: var(--ink); cursor: pointer; }
+.mu-card .close:active { transform: translateY(3px); box-shadow: none; }
+.mu-card button:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+@media (max-height: 600px) { .mu-card .art.person { width: 150px; } }
+@media (min-width: 560px) { .mu-card { max-width: 400px; } .mu-card .fact { font-size: 17px; } .mu-card h2 { font-size: 26px; }
+  .mu-card .nav { font-size: 15px; } .mu-card .nav button { width: 52px; height: 48px; } .mu-card .close { height: 50px; font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .sq-bird .sq-hop, .sq-bird .sq-eye { animation: none; }
+  .sq-dim { animation: none; }
 }
