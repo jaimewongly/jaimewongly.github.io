@@ -158,6 +158,7 @@
       pk.appendChild(b);
     });
     $("soundBtnMenu").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
+    document.querySelectorAll(".scene-menu").forEach((el) => { el.innerHTML = T.scene(level); });   // the chosen blend's tin on the counter
     const L = LEVELS.find((x) => x.key === level), list = window.PUZZLES[level] || [];
     $("panelTitle").innerHTML = `${endless ? HOUSE_ICONS.svg("endless") + " Endless" : "Levels"} · ${L ? L.name : ""}`;
     $("panelCnt").textContent = endless ? "never runs out" : `${list.filter((_, i) => done[key(level, i)]).length} of ${list.length} ${T.progressWord}`;
@@ -166,31 +167,62 @@
   }
 
   // ---------- board building ----------
+  // Every cage is a patch in one of FOUR tints. Two cages that share a side never get the same tint (a map can
+  // always be coloured with four); where there is a choice, cages that only touch at a corner differ too, and the
+  // four tints are used about equally. The tints mean nothing in the puzzle.
   function colourCages(cages, cageOf) {
-    // greedy colouring so touching cages get different pastel tints
-    const colour = new Array(cages.length).fill(-1);
-    const order = cages.map((_, k) => k).sort((a, b) => cages[b].cells.length - cages[a].cells.length);
-    for (const k of order) {
-      const used = new Set();
-      for (const c of cages[k].cells) {
-        const r = rowOf(c), q = colOf(c);
-        for (const [dr, dq] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-          const rr = r + dr, qq = q + dq;
-          if (rr < 0 || rr > 8 || qq < 0 || qq > 8) continue;
-          const o = cageOf[rr * 9 + qq];
-          if (o !== k && colour[o] >= 0) used.add(colour[o]);
-        }
+    const n = cages.length, side = cages.map(() => new Set()), corner = cages.map(() => new Set());
+    cages.forEach((cg, k) => cg.cells.forEach((c) => {
+      const r = rowOf(c), q = colOf(c);
+      for (const [dr, dq] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const rr = r + dr, qq = q + dq;
+        if (rr < 0 || rr > 8 || qq < 0 || qq > 8) continue;
+        const o = cageOf[rr * 9 + qq];
+        if (o !== k) (dr && dq ? corner : side)[k].add(o);
       }
-      let c = 0;
-      while (used.has(c)) c++;
-      colour[k] = c % 5;
+    }));
+    const colour = new Array(n).fill(-1), used = [0, 0, 0, 0];
+    const free = (k) => [0, 1, 2, 3].filter((c) => ![...side[k]].some((o) => colour[o] === c));
+    let steps = 0;
+    const go = (left) => {
+      if (!left) return true;
+      if (++steps > 20000) return false;
+      // the cage with the fewest tints still open goes next (then the one with the most neighbours)
+      let k = -1, opts = null;
+      for (let j = 0; j < n; j++) {
+        if (colour[j] >= 0) continue;
+        const f = free(j);
+        if (k < 0 || f.length < opts.length || (f.length === opts.length && side[j].size > side[k].size)) { k = j; opts = f; }
+      }
+      const clash = (c) => [...corner[k]].filter((o) => colour[o] === c).length;
+      opts.sort((x, y) => clash(x) - clash(y) || used[x] - used[y] || x - y);
+      for (const c of opts) {
+        colour[k] = c; used[c]++;
+        if (go(left - 1)) return true;
+        colour[k] = -1; used[c]--;
+      }
+      return false;
+    };
+    if (!go(n)) {   // never expected: fall back to a plain pass, still never the same tint across a side where it can be helped
+      colour.fill(-1);
+      for (let k = 0; k < n; k++) { const f = free(k); colour[k] = f.length ? f[0] : k % 4; }
     }
     return colour;
   }
+  // a deeper shade of a tint, for the row, column and box highlight: the same hue, a little darker and richer
+  function deeper(hex, dl, ds) {
+    const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(...v), mn = Math.min(...v), d = mx - mn;
+    let h = 0; const l = (mx + mn) / 2, sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    if (d) h = mx === v[0] ? ((v[1] - v[2]) / d + 6) % 6 : mx === v[1] ? (v[2] - v[0]) / d + 2 : (v[0] - v[1]) / d + 4;
+    // a nearly white patch has no hue of its own: it deepens to warm cream
+    return d < 0.06 ? `hsl(40 ${Math.round(55 + ds * 100)}% ${Math.round((l - dl) * 100)}%)`
+      : `hsl(${Math.round(h * 60)} ${Math.round(Math.min(1, sat + ds) * 100)}% ${Math.round((l - dl) * 100)}%)`;
+  }
 
   // The board's own lines are all solid: a thin line between squares and the heavier 3x3 box lines on top.
-  // The cages are drawn the classic way instead, as dashed outlines a little way INSIDE their own squares
-  // (cell = 100 units), so two neighbouring cages show two dashed lines and no dash ever sits on a grid line.
+  // The cages are patches: each square carries its cage's tint, and the cage's outline is a line of stitches a little
+  // way INSIDE its own squares (cell = 100 units), so two neighbouring cages show two stitched lines and no stitch
+  // ever sits on a grid line.
   function gridLines() {
     let thin = "";
     for (const k of [100, 200, 400, 500, 700, 800]) thin += `M${k} 0V900M0 ${k}H900`;
@@ -199,8 +231,8 @@
   }
   const INSET = 9;          // how far inside its squares a cage's outline runs (about 3.5px on a phone)
   const NIB = 1.2;          // a side reaches this much past each corner, so the two sides meet with no notch
-  const SUM_W = [48, 31, 48], SUM_H = 40;   // room kept clear for the corner sum (1 or 2 digits): the outline starts after it
-  const DASH = 0.107, GAP = 0.0863;        // a dash and a gap, as parts of a square's side
+  const SUM_W = [62, 42, 62], SUM_H = 46;   // room kept clear for the corner sum's tab (1 or 2 digits): the stitching starts after it
+  const DASH = 0.082, GAP = 0.1113;        // a stitch and a gap, as parts of a square's side (the round ends add a little to each stitch)
   // a cage's outline as straight runs [x0, y0, x1, y1], each one side of the cage from corner to corner
   function cageRuns(cells, sum) {
     const inCage = new Set(cells), d = INSET, first = Math.min(...cells);
@@ -233,7 +265,7 @@
     return runs;
   }
   const runD = (u) => `M${u[0]} ${u[1]}L${u[2]} ${u[3]}`;
-  // the dashed outline: every run gets whole dashes, starting and ending on one, so corners look closed
+  // the stitched outline: every run gets whole stitches, starting and ending on one, so corners look closed
   function cageDashes(runs) {
     return runs.map((u) => {
       const len = (Math.abs(u[2] - u[0]) + Math.abs(u[3] - u[1])) / 100;
@@ -251,6 +283,13 @@
     cellsBox.innerHTML = "";
     cellEls.length = 0;
     const tint = colourCages(cur.cages, cur.cageOf);
+    // the blend's four patch tints, and the deeper shade of each for the row/column and the box highlight
+    const board = $("board"), pal = (T.patches && T.patches[cur.level]) || T.patches.easy;
+    pal.forEach((c, j) => {
+      board.style.setProperty("--t" + j, c);
+      board.style.setProperty("--t" + j + "d", deeper(c, 0.06, 0.1));
+      board.style.setProperty("--t" + j + "b", deeper(c, 0.028, 0.05));
+    });
     for (let i = 0; i < 81; i++) {
       const el = document.createElement("div");
       el.className = "cell t" + tint[cur.cageOf[i]];
@@ -275,6 +314,7 @@
     const runs = cur.cages.map((cg) => cageRuns(cg.cells, cg.sum));
     svg.innerHTML = gridLines() + runs.map(cageDashes).join("") + runs.map((rs, k) => `<path class="ln-act" id="cp${k}" d="${rs.map(runD).join("")}"/>`).join("");
     $("board").classList.remove("stitched", "skipped");
+    document.querySelectorAll(".scene-play").forEach((el) => { el.innerHTML = T.scene(cur.level); });   // this blend's tin on the counter
   }
 
   // ---------- starting / saving ----------
@@ -351,6 +391,8 @@
     render();
   }
 
+  // the bear lifts her cup for a sip when a cage adds up (only a picture: the sound and buzz are the cage's own)
+  function sip() { const b = $("buddy"); b.classList.remove("sip"); void b.offsetWidth; b.classList.add("sip"); }
   function cageDone(k) {
     const cg = cur.cages[k];
     if (!cg.cells.every((c) => vals[c])) return false;
@@ -386,6 +428,7 @@
           Sound.play("cage"); Sound.buzz("light");   // a cage adds up
           const s = $("sum" + k);
           s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop");
+          sip();
         } else { Sound.play("place"); Sound.buzz("select"); }
       }
     }
@@ -700,7 +743,7 @@
     flagFor([]);
     sel = h.cell; hinted = h.cell; hints++; tip = h.text;   // hints are counted in the save; nothing is ever taken off for them
     Sound.play("cage"); Sound.buzz("light");
-    if (cageDone(k)) { const s = $("sum" + k); s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop"); }
+    if (cageDone(k)) { const s = $("sum" + k); s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop"); sip(); }
     render(); save(); checkWin();
   }
 
@@ -876,6 +919,10 @@
       el.classList.toggle("ok", filled.length === cg.cells.length && s === cg.sum && !cg.cells.some((c) => bad.has(c)));
       $("cp" + k).classList.toggle("active", k === selCage);
     });
+    // the cookie on the counter loses a bite for every three 3x3 boxes that are full (full, not right: it tells nothing)
+    const fullBox = new Array(9).fill(0);
+    vals.forEach((v, i) => { if (v) fullBox[boxOf(i)]++; });
+    document.querySelectorAll(".scene-play").forEach((el) => { el.dataset.bites = Math.floor(fullBox.filter((c) => c === 9).length / 3); });
     // number pad counts
     const count = new Array(10).fill(0);
     vals.forEach((v) => count[v]++);
@@ -930,7 +977,7 @@
     document.querySelector("#winOverlay h2").textContent = T.winHeading;
     $("winEmoji").innerHTML = T.mascot("w");
     $("buddy").innerHTML = T.mascot("h");                        // the helper: Jingles, beside her speech bubble
-    document.querySelectorAll(".scene").forEach((el) => { el.innerHTML = T.scene; });
+    document.querySelectorAll(".scene").forEach((el) => { el.innerHTML = T.scene(level); });
     $("howClose").textContent = T.howClose;
     const icon = document.querySelector("link[rel=icon]");
     if (icon) icon.href = "data:image/svg+xml," + encodeURIComponent(T.favicon);
