@@ -166,10 +166,6 @@ const Art = (() => {
       capsule(-11.5, 29, -12, 35, 11), capsule(11.5, 29, 12, 35, 11)];
     return (x, y) => parts.reduce((d, p) => smin(d, p(x, y), 3.5), 1e9);
   })();
-  const roundRectSdf = (w, h, r) => (x, y) => {
-    const qx = Math.abs(x) - (w - r), qy = Math.abs(y) - (h - r);
-    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
-  };
   const SHAPES = {
     scallop: rayShape(polarSdf((t) => 44 * (0.9 + 0.1 * Math.pow(Math.abs(Math.cos(t * 7)), 0.55)))),
     round: rayShape(polarSdf(() => 43)),
@@ -177,7 +173,6 @@ const Art = (() => {
     flower: rayShape(polarSdf((t) => 45 * (0.76 + 0.24 * Math.pow(Math.abs(Math.cos(t * 3)), 0.7)))),
     heart: rayShape(polySdf(HEART_POLY), 0, -3),
     teddy: rayShape(teddySdf, 0, -2),
-    biscuit: rayShape(roundRectSdf(47, 35, 11)),
   };
   const shapePath = (shape, inset = 0) => SHAPES[shape].loops(inset).map((l) => ptsToPath(resample(l, Math.max(24, Math.round(l.length / 2))))).join('');
 
@@ -222,26 +217,9 @@ const Art = (() => {
     }
     return s;
   }
-  function sprinkleField(shape, inset, seed, n, colors = SPRINKLES) {
-    const r = rng(seed), sdf = SHAPES[shape].sdf;
-    let s = '', tries = 0;
-    while (n > 0 && tries++ < 2000) {
-      const x = (r() - 0.5) * 96, y = (r() - 0.5) * 96;
-      if (sdf(x, y) >= -inset) continue;
-      s += `<rect x="${f(x - 3.6)}" y="${f(y - 1.3)}" width="7.2" height="2.6" rx="1.3" fill="${colors[Math.floor(r() * colors.length)]}" transform="rotate(${Math.round(r() * 180)} ${f(x)} ${f(y)})"/>`;
-      n--;
-    }
-    return s;
-  }
   function piped(d, color = PIPE, w = 3.4, edge = PIPE_EDGE) {
     return `<path d="${d}" fill="none" stroke="${edge}" stroke-width="${w + 1.8}" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  }
-  function pipedDots(shape, inset, n, r = 2.6, color = PIPE, edge = PIPE_EDGE, phase = 0.5) {
-    const pts = SHAPES[shape].pts(inset, 240);
-    let s = '';
-    for (let i = 0; i < n; i++) { const p = pts[Math.floor(((i + phase) / n) * 240) % 240]; s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${r + 0.8}" fill="${edge}"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${r}" fill="${color}"/>`; }
-    return s;
   }
   const icing = (shape, inset, key) => `<path d="${shapePath(shape, inset)}" fill="${ICING[key][0]}" stroke="${ICING[key][1]}" stroke-width="2" stroke-linejoin="round"/>`;
   function clipTo(shape, inset, inner) {
@@ -270,11 +248,6 @@ const Art = (() => {
         for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; s += dot(Math.sin(a) * 28, -Math.cos(a) * 28, 2.6, c); }
         return s;
       }
-      case 'biscuit': {
-        let s = '';
-        for (const y of [-11, 11]) for (const x of [-27, -9, 9, 27]) s += dot(x, y, 2.5, c);
-        return s;
-      }
     }
     return '';
   }
@@ -296,49 +269,6 @@ const Art = (() => {
 
   // ---------------------------------------------------------------- designs
   const DESIGNS = {
-    pinkScallop: {
-      name: 'Pink lace', shape: 'scallop',
-      deco: (s, d) => {
-        let wavy = '';
-        for (let i = 0; i <= 160; i++) {
-          const t = (i / 160) * TAU, r = 25.5 + 3.4 * Math.pow(Math.abs(Math.cos(t * 7)), 0.5);
-          wavy += (i ? 'L' : 'M') + `${f(Math.sin(t) * r)} ${f(-Math.cos(t) * r)}`;
-        }
-        return { body: ringDots('scallop', 8, 14, 2, d.dot, 0.5) + `<circle r="28" fill="${ICING.pink[0]}" stroke="${ICING.pink[1]}" stroke-width="2"/>` +
-          piped(wavy + 'Z', PIPE, 3) + ringDots('round', 33, 6, 2.6, PIPE) + dot(0, 0, 3.4, PIPE) };
-      },
-    },
-    sprinkleRound: {
-      name: 'Sprinkle party', shape: 'scallop',
-      deco: (s) => ({ body: icing(s, 7, 'white') + sprinkleField(s, 11, 11, 26) }),
-    },
-    lemonDots: {
-      name: 'Lemon drop', shape: 'round',
-      deco: (s) => ({ body: icing(s, 6, 'lemon') + gridDots(s, 11, 13, 2.7, ['#ff7eb0', '#7fbcf5', '#6fd0a8', '#b896f5', '#ff9a6b']) }),
-    },
-    chocStripe: {
-      name: 'Chocolate stripe', shape: 'round',
-      deco: (s) => {
-        let lines = '';
-        for (let x = -30; x <= 30; x += 10) lines += piped(`M${x} -40 V40`, '#ffd3e0', 2.8, '#5a3020');
-        return { body: icing(s, 5, 'cocoa') + clipTo(s, 9, lines) };
-      },
-    },
-    sweetheart: {
-      name: 'Sweetheart', shape: 'heart',
-      deco: (s) => ({ body: icing(s, 6, 'cherry') + pipedDots(s, 11, 18, 2.4) +
-        `<path d="M0 12 C-12 4 -12 -8 -5.5 -8 C-2 -8 0 -5.5 0 -3.5 C0 -5.5 2 -8 5.5 -8 C12 -8 12 4 0 12Z" fill="${PIPE}" stroke="${PIPE_EDGE}" stroke-width="1.6" stroke-linejoin="round"/>` }),
-    },
-    sprinkleHeart: {
-      name: 'Confetti heart', shape: 'heart',
-      deco: (s) => ({ body: icing(s, 6, 'pink') + piped(shapePath(s, 9), PIPE, 2.6) + sprinkleField(s, 13, 5, 20, ['#ffffff', '#ffc94d', '#7fbcf5', '#b896f5', '#6fd0a8']) }),
-    },
-    honeyTeddy: {
-      name: 'Snow teddy', shape: 'teddy',
-      deco: (s) => ({ body: icing(s, 3.5, 'white') + gridDots(s, 7, 10, 2.3, ['#ff7eb0', '#7fbcf5', '#ffc94d', '#6fd0a8', '#b896f5'], (x, y) => y > 3) +
-        teddyFace('#6a3a24', '#6a3a24') + `<ellipse cx="-13" cy="-11" rx="3.4" ry="2.2" fill="#ffadc9"/><ellipse cx="13" cy="-11" rx="3.4" ry="2.2" fill="#ffadc9"/>` +
-        dot(-20.5, -34, 3.8, '#ffadc9') + dot(20.5, -34, 3.8, '#ffadc9') }),
-    },
     cocoaTeddy: {
       name: 'Cocoa teddy', shape: 'teddy', dough: 'cocoa',
       deco: () => ({ body: teddyFace(PIPE, PIPE) + piped('M-8 8 L8 16 M8 8 L-8 16', '#ffadc9', 3) + dot(0, 12, 2.4, '#ffadc9') +
@@ -358,29 +288,6 @@ const Art = (() => {
         let petals = '';
         for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; petals += dot(Math.sin(a) * 27, -Math.cos(a) * 27, 3, PIPE) + dot(Math.sin(a) * 18, -Math.cos(a) * 18, 1.8, PIPE); }
         return { body: icing(s, 6, 'mint') + petals + `<circle r="10" fill="${ICING.lemon[0]}" stroke="${ICING.lemon[1]}" stroke-width="2"/>` + dot(0, 0, 2.4, '#ff9a6b') };
-      },
-    },
-    lavenderSwirl: {
-      name: 'Lavender swirl', shape: 'round',
-      deco: (s) => {
-        let d = '';
-        for (let i = 0; i <= 120; i++) {
-          const t = (i / 120) * 3.2 * TAU, r = 2 + (i / 120) * 27;
-          d += (i ? 'L' : 'M') + `${f(Math.cos(t) * r)} ${f(Math.sin(t) * r)}`;
-        }
-        return { body: icing(s, 6, 'lavender') + piped(d, PIPE, 2.6) };
-      },
-    },
-    chocoBiscuit: {
-      name: 'Chocolate dip biscuit', shape: 'biscuit',
-      deco: (s, d) => {
-        let b = '';
-        for (const y of [-11, 11]) for (const x of [-27, -9]) b += dot(x, y, 2.5, d.dot);
-        const clip = nid('cl');
-        b += `<clipPath id="${clip}"><path d="M6 -60 C12 -20 0 20 12 60 L70 60 L70 -60Z"/></clipPath><g clip-path="url(#${clip})">` +
-          `<path d="${shapePath(s)}" fill="${ICING.cocoa[0]}" stroke="${OUT}" stroke-width="3.4"/>` + sprinkleField(s, 5, 3, 12, ['#ff7eb0', '#ffffff', '#ffc94d', '#7fbcf5']) + `</g>` +
-          `<path d="M6 -35 C12 -20 0 20 10 35" fill="none" stroke="${ICING.cocoa[1]}" stroke-width="2.2"/>`;
-        return { body: b };
       },
     },
   };
@@ -728,7 +635,7 @@ const Art = (() => {
   function tray(x, y) {
     let s = `<path d="M${x - 40} ${y - 2} L${x + 40} ${y - 2} L${x + 36} ${y + 8} L${x - 36} ${y + 8} Z" fill="#c9d3df" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"/>` +
       `<path d="M${x - 36} ${y + 1} L${x + 36} ${y + 1}" stroke="#eef3f8" stroke-width="2" stroke-linecap="round"/>`;
-    const cs = [['heart', 'sweetheart', -24], ['scallop', 'pinkScallop', 0], ['star', 'twinkleStar', 24]];
+    const cs = [['heart', 'pinkLace-heart', -24], ['scallop', 'jamSwirl', 0], ['star', 'twinkleStar', 24]];
     for (const [, key, dx] of cs) {
       const D = DESIGNS[key];
       s += `<g transform="translate(${x + dx} ${y - 10}) scale(.27)">${innerCookie(D.shape, D.dough, D.deco)}</g>`;
