@@ -20,6 +20,10 @@
 window.DESSERT = (() => {
   "use strict";
   const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  // (art round 3, clip audit) bake with a margin, pt on top and pl each side, so a puff, cherry or glow that bulges past
+  // the old edge isn't cut flat; the art keeps its size and place (WORLD_W grows with pl, see bakeAll)
+  const PADS = {};
+  function padBake(key, pl, pt, w, h, fn, res) { if (key) PADS[key] = [pl, w]; return bake(w + 2 * pl, h + pt, (g) => { g.translate(pl, pt); fn(g, w, h); }, res); }
   const CREAM = "#fffaf3", FROST = "#fff1e8", PINK = "#ff9fc4", PINKD = "#f27aa8", PINKL = "#ffd1e3", CHOC = "#8f5638",
     CHOCD = "#6e3f2a", CHOCL = "#b8805a", CARA = "#f4a845", CARAD = "#d98a2a", CARAL = "#ffd48a", LEMON = "#ffe17a",
     LILAC = "#c9a9f2", LILACD = "#a98ad9", SKY = "#8fd0f0", CHERRY = "#ec3a4e", CHERRYD = "#c22a3d", CHERRYL = "#ff7d8c",
@@ -188,7 +192,7 @@ window.DESSERT = (() => {
     }, 1);
   }
   function signBoard(a, b, w, h, deco) {
-    return bake(w, h, (g) => {
+    return padBake(null, 0, 40, w, h, (g) => {
       shadow(g, w / 2, h - 6, w * 0.42, 6);
       for (const x of [w * 0.22, w * 0.78]) { rr(g, x - 9, h * 0.4, 18, h * 0.6 - 4, 8); fs(g, WAFER, 5); }
       rr(g, 12, 18, w - 24, h * 0.52, 22); fs(g, CREAM, 7);
@@ -296,7 +300,7 @@ window.DESSERT = (() => {
   function cocoa() {   // a giant mug of hot cocoa with marshmallows on top (the steam drawn live)
     return bake(420, 400, (g) => {
       shadow(g, 200, 392, 180, 10);
-      g.beginPath(); g.arc(352, 240, 64, -Math.PI / 2, Math.PI / 2); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = TEAL; g.lineWidth = 20; g.stroke();
+      g.beginPath(); g.arc(344, 240, 56, -Math.PI / 2, Math.PI / 2); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = TEAL; g.lineWidth = 20; g.stroke();
       g.beginPath(); g.moveTo(50, 110); g.lineTo(350, 110); g.lineTo(334, 370); g.quadraticCurveTo(200, 400, 66, 370); g.closePath(); fs(g, TEAL, 8);
       g.save(); g.beginPath(); g.moveTo(50, 110); g.lineTo(350, 110); g.lineTo(334, 370); g.quadraticCurveTo(200, 400, 66, 370); g.closePath(); g.clip();
       g.fillStyle = "#56b2cc"; g.fillRect(270, 100, 100, 300);
@@ -439,7 +443,7 @@ window.DESSERT = (() => {
   ];
   function cakePanel(v) {
     const T = TIERS[v];
-    return bake(600, 800, (g) => {
+    return padBake(null, 0, 14, 600, 800, (g) => {
       g.fillStyle = T.s[0]; g.fillRect(20, 40, 560, 760);
       for (let y = 150, k = 0; y < 800; y += 200, k++) { g.fillStyle = T.c; g.fillRect(20, y, 560, 40); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(20, y, 560, 8); g.fillStyle = T.s[1]; g.fillRect(20, y + 40, 560, 14); }
       seed = 77 + v; for (let k = 0; k < 36; k++) { const x = 40 + rnd() * 520, y = 60 + rnd() * 720; circ(g, x, y, 4 + rnd() * 4); g.fillStyle = T.s[1]; g.fill(); }   // the sponge's crumb
@@ -520,7 +524,7 @@ window.DESSERT = (() => {
   }
   function macs(v) {   // a little tower of pastel macarons, the top one with a cherry
     const cols = [[PINK, PINKD], [SKY, "#62b4e0"], [LEMON, "#f0c040"], [LILAC, LILACD]];
-    return bake(240, 400, (g) => {
+    return padBake(null, 0, 44, 240, 400, (g) => {
       shadow(g, 120, 392, 100, 8);
       for (let k = 0; k < 4; k++) {
         const [c, d] = cols[(k + v) % 4], y = 380 - k * 84, w = 190 - k * 18;
@@ -855,6 +859,7 @@ window.DESSERT = (() => {
   const LIQ = "#e0405a", HANG = "#ff8aa6";
   let cT = -1; const prev = [];
   function cable(g, sp, sx, sy, ww, clip, t, draw, SP) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     if (t !== cT) { cT = t; prev.length = 0; }
     const B = TR.bridges[sp.b], rw = ww * 1300 / WW[sp.kind], vk = ww / WW[sp.kind], P = prev[sp.b];
     if (!sp.tower && !sp.anchor && rw < 4 && sp.n % 6 !== 1) return;
@@ -866,31 +871,31 @@ window.DESSERT = (() => {
     const off = B.cx * rw, yT = sy - (sp.h + wob) * vk, yR = sy - B.rail * vk, xl = sx - off, xr = sx + off;
     const clipIt = clip < sy - 1;
     if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
-    g.lineCap = "round";
+    g.lineCap = "round"; const fadeA = Math.max(0, Math.min(1, (Wv * 2.4 - rw) / (Wv * 1.1))); if (fadeA <= 0) { if (clipIt) g.restore(); return; } g.globalAlpha = fadeA;   // fades out over the last few road pieces
     if (!sp.tower && !sp.anchor && rw > 2.5) {   // the hangers: thin liquorice laces
       g.beginPath(); g.moveTo(xl, sy); g.lineTo(xl, yT); g.moveTo(xr, sy); g.lineTo(xr, yT);
-      g.strokeStyle = HANG; g.lineWidth = Math.max(0.7, rw * 0.022); g.stroke();
+      g.strokeStyle = HANG; g.lineWidth = Math.min(Math.max(0.7, rw * 0.022), LWX); g.stroke();
     }
     if (P) {   // the main cables: fat red liquorice with a brown outline
-      const lw = Math.max(1.2, (rw + P.rw) / 2 * 0.07);
+      const lw = Math.min(Wv * 0.0062, Math.max(1.2, (rw + P.rw) / 2 * 0.07));
       g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
-      g.strokeStyle = O; g.lineWidth = lw + Math.max(1, lw * 0.6); g.stroke();
-      g.strokeStyle = LIQ; g.lineWidth = lw; g.stroke();
+      g.strokeStyle = O; g.lineWidth = Math.min(lw + Math.max(1, lw * 0.6), LWX); g.stroke();
+      g.strokeStyle = LIQ; g.lineWidth = Math.min(lw, LWX); g.stroke();
       if (!sp.tower && !P.tower) {   // the hand rail: a rolled wafer
         g.beginPath(); g.moveTo(P.xl, P.yR); g.lineTo(xl, yR); g.moveTo(P.xr, P.yR); g.lineTo(xr, yR);
-        g.strokeStyle = O; g.lineWidth = Math.max(1.2, rw * 0.05); g.stroke(); g.strokeStyle = WAFER; g.lineWidth = Math.max(0.8, rw * 0.032); g.stroke();
+        g.strokeStyle = O; g.lineWidth = Math.min(Math.max(1.2, rw * 0.05), LWX); g.stroke(); g.strokeStyle = WAFER; g.lineWidth = Math.min(Math.max(0.8, rw * 0.032), LWX); g.stroke();
       }
     }
-    if (!sp.tower && !sp.anchor && rw > 2) for (const x of [xl, xr]) { g.beginPath(); g.moveTo(x, sy); g.lineTo(x, yR); g.strokeStyle = BISCD; g.lineWidth = Math.max(0.8, rw * 0.03); g.stroke(); }
+    if (!sp.tower && !sp.anchor && rw > 2) for (const x of [xl, xr]) { g.beginPath(); g.moveTo(x, sy); g.lineTo(x, yR); g.strokeStyle = BISCD; g.lineWidth = Math.min(Math.max(0.8, rw * 0.03), LWX); g.stroke(); }
     if (sp.anchor) for (const x of [xl, xr]) draw(SP.danchor, x, sy, rw * 520 / 1300, clip);
     if (!sp.tower && !sp.anchor && sp.n % 8 === 3 && rw > 3) {   // a gumdrop hanging off the cable here and there, swaying
       const s = Math.max(3, rw * 0.12), sw = Math.sin(t * 1.6 + sp.n) * s * 0.15;
       for (const x of [xl, xr]) {
-        g.beginPath(); g.moveTo(x, yT); g.lineTo(x + sw, yT + s * 0.6); g.strokeStyle = HANG; g.lineWidth = Math.max(0.8, s * 0.06); g.stroke();
+        g.beginPath(); g.moveTo(x, yT); g.lineTo(x + sw, yT + s * 0.6); g.strokeStyle = HANG; g.lineWidth = Math.min(Math.max(0.8, s * 0.06), LWX); g.stroke();
         g.drawImage(A.pick(SPR.gball, s * DPRn), x + sw - s / 2, yT + s * 0.5, s, s);
       }
     }
-    if (clipIt) g.restore();
+    g.globalAlpha = 1; if (clipIt) g.restore();
     prev[sp.b] = { xl, xr, yT, yR, rw, tower: !!sp.tower };
   }
 

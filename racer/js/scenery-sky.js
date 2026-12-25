@@ -19,6 +19,10 @@
 window.SKYWORLD = (() => {
   "use strict";
   const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  // (art round 3, clip audit) bake with a margin, pt on top and pl each side, so a puff, cherry or glow that bulges past
+  // the old edge isn't cut flat; the art keeps its size and place (WORLD_W grows with pl, see bakeAll)
+  const PADS = {};
+  function padBake(key, pl, pt, w, h, fn, res) { if (key) PADS[key] = [pl, w]; return bake(w + 2 * pl, h + pt, (g) => { g.translate(pl, pt); fn(g, w, h); }, res); }
   const SOFT = "#9a6e50", CREAM = "#fffdf8", CORAL = "#f08a7a", CORALD = "#e46f61", TEAL = "#7cc9c0", YEL = "#ffe08a",
     GOLD = "#ffcf4d", GOLDD = "#f0a92c", PINK = "#ffb8c8", RED = "#e9675a", LILAC = "#b9a2ef", LILACD = "#9b82e0",
     MINT = "#9fe0bf", LOG = "#c88752", LOGD = "#a96a3e", WOODL = "#ebc690", STONE = "#f6e9da", STONED = "#e6d0bc",
@@ -148,7 +152,7 @@ window.SKYWORLD = (() => {
     });
   }
   function cpuff() {   // a cloud puff resting on the island's edge
-    return bake(360, 190, (g) => { puffs(g, [[90, 120, 60], [170, 92, 80], [260, 116, 66], [320, 140, 38], [40, 148, 36]], CREAM, 3, CSH); });
+    return padBake("cpuff", 24, 0, 360, 190, (g) => { puffs(g, [[90, 120, 60], [170, 92, 80], [260, 116, 66], [320, 140, 38], [40, 148, 36]], CREAM, 3, CSH); });
   }
   function chouse(v) {   // a little round cloud house: pastel walls, a dome roof, round windows, sitting on a cloud
     const wall = v ? "#ffd2dc" : "#d8f3e6", roof = v ? ROYALL : CORAL;
@@ -164,7 +168,7 @@ window.SKYWORLD = (() => {
     });
   }
   function spire() {   // a tall sandstone rock spire with a grassy top and a little blossom tree
-    return bake(360, 1000, (g) => {
+    return padBake("spire", 40, 0, 360, 1000, (g) => {
       const shape = () => { g.beginPath(); g.moveTo(20, 1000); g.lineTo(60, 640); g.lineTo(40, 420); g.lineTo(90, 200); g.lineTo(120, 120); g.lineTo(250, 110); g.lineTo(290, 260); g.lineTo(320, 520); g.lineTo(300, 760); g.lineTo(344, 1000); g.closePath(); };
       shape(); g.fillStyle = ROCK; g.fill(); g.save(); g.clip();
       g.beginPath(); g.moveTo(230, 120); g.lineTo(290, 260); g.lineTo(320, 520); g.lineTo(300, 760); g.lineTo(344, 1000); g.lineTo(220, 1000); g.lineTo(240, 700); g.lineTo(220, 400); g.closePath(); g.fillStyle = ROCKD; g.fill();
@@ -237,7 +241,7 @@ window.SKYWORLD = (() => {
     });
   }
   function rainbow() {   // a rainbow arching over the road, its feet in two clouds
-    return bake(1000, 540, (g) => {
+    return padBake("rainbow", 44, 0, 1000, 540, (g) => {
       const cols = ["#ff8a8a", "#ffb36b", "#ffe08a", "#8fdc9a", SKYB, LILAC], R0 = 470, bw = 24;
       for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(500, 520, R0 - k * bw, Math.PI, 0); g.arc(500, 520, R0 - (k + 1) * bw, 0, Math.PI, true); g.closePath(); g.fillStyle = cols[k]; g.fill(); }
       g.beginPath(); g.arc(500, 520, R0, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
@@ -646,7 +650,7 @@ window.SKYWORLD = (() => {
     for (const [fx0, ft, fw] of FALLS) {
       const im = A.pick(fr, fw * k * 2 * DPRn), fh = (1500 - ft) * k + hgt * 0.1;
       g.drawImage(im, x0 + (fx0 - fw) * k, y0 + (ft - 22) * k, fw * 2 * k, fh);
-      const cw = hgt * 0.2; g.drawImage(A.pick(SPR.cpuff, cw * DPRn), x0 + fx0 * k - cw / 2, y0 + 1500 * k + hgt * 0.1 - cw * 0.36, cw, cw * 190 / 360);
+      const cw = hgt * 0.2 * 408 / 360; g.drawImage(A.pick(SPR.cpuff, cw * DPRn), x0 + fx0 * k - cw / 2, y0 + 1500 * k + hgt * 0.1 - cw * 0.36 * 360 / 408, cw, cw * 190 / 408);   // (408: the padded puff)
       for (let j = 0; j < 2; j++) {   // spray glinting where the water lands
         const tw = Math.sin(t * 5 + fx0 + j * 2.1), r = hgt * 0.022 * (0.6 + 0.4 * tw);
         if (tw > -0.3) { g.globalAlpha = alpha * (0.4 + 0.5 * tw); g.drawImage(TWINK, x0 + (fx0 + (j ? 40 : -44)) * k - r, y0 + (1430 + j * 40) * k - r, r * 2, r * 2); }
@@ -905,6 +909,7 @@ window.SKYWORLD = (() => {
     VK = (chh - hz) / (1300 * cw / 2);   // screen pixels up per world unit, per road half-width pixel
   }
   function cable(g, sp, sx, sy, ww, clip, t, draw, SP) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     const B = TR.bridges[sp.b], rw = ww * 1300 / WW[sp.kind], P = prev[sp.b];
     if (!sp.tower && !sp.anchor && rw < 4 && sp.n % 6 !== 1) return;   // far off: one hanger in three is plenty
     if (sp.tower) draw(SP[sp.kind], sx, sy, ww, clip);
@@ -912,33 +917,33 @@ window.SKYWORLD = (() => {
     const off = B.cx * rw, yT = sy - (sp.h + wob) * vk, yR = sy - B.rail * vk, xl = sx - off, xr = sx + off;
     const clipIt = clip < sy - 1;
     if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
-    g.lineCap = "round";
+    g.lineCap = "round"; const fadeA = Math.max(0, Math.min(1, (Wv * 2.4 - rw) / (Wv * 1.1))); if (fadeA <= 0) { if (clipIt) g.restore(); return; } g.globalAlpha = fadeA;   // fades out over the last few road pieces
     if (!sp.tower && !sp.anchor && rw > 2.5) {   // the hangers
       g.beginPath(); g.moveTo(xl, sy); g.lineTo(xl, yT); g.moveTo(xr, sy); g.lineTo(xr, yT);
-      g.strokeStyle = B.rope ? ROPEC : HANGC; g.lineWidth = Math.max(0.7, rw * (B.rope ? 0.018 : 0.02)); g.stroke();
+      g.strokeStyle = B.rope ? ROPEC : HANGC; g.lineWidth = Math.min(Math.max(0.7, rw * (B.rope ? 0.018 : 0.02)), LWX); g.stroke();
       if (!B.rope && rw > 4) {   // the grand bridge's ornate railing: wood posts with gold knobs, and brass bands on the cable
-        g.lineWidth = Math.max(1.2, rw * 0.034); g.strokeStyle = O;
+        g.lineWidth = Math.min(Math.max(1.2, rw * 0.034), LWX); g.strokeStyle = O;
         g.beginPath(); g.moveTo(xl, sy); g.lineTo(xl, yR); g.moveTo(xr, sy); g.lineTo(xr, yR); g.stroke();
-        g.lineWidth = Math.max(0.8, rw * 0.02); g.strokeStyle = WOODB; g.stroke();
+        g.lineWidth = Math.min(Math.max(0.8, rw * 0.02), LWX); g.strokeStyle = WOODB; g.stroke();
         const kr = Math.max(1.1, rw * 0.026), br = Math.max(1.2, rw * 0.03);
         for (const x of [xl, xr]) {
-          g.beginPath(); g.arc(x, yR, kr, 0, Math.PI * 2); g.fillStyle = BRASSL; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.7, kr * 0.45); g.stroke();
+          g.beginPath(); g.arc(x, yR, kr, 0, Math.PI * 2); g.fillStyle = BRASSL; g.fill(); g.strokeStyle = O; g.lineWidth = Math.min(Math.max(0.7, kr * 0.45), LWX); g.stroke();
           g.beginPath(); g.ellipse(x, yT, br * 0.8, br * 1.3, 0, 0, Math.PI * 2); g.fillStyle = BRASS; g.fill(); g.stroke();
         }
       }
     }
     if (P && rw < g.canvas.width / DPRn * 1.6) {   // (a cable end right under the camera would smear across the view)
-      const lw = Math.min(18, Math.max(1.1, (rw + P.rw) / 2 * (B.rope ? 0.04 : 0.065)));
+      const lw = Math.min(Wv * 0.0062, 18, Math.max(1.1, (rw + P.rw) / 2 * (B.rope ? 0.04 : 0.065)));
       g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
-      g.strokeStyle = O; g.lineWidth = lw + Math.max(1, lw * 0.6); g.stroke();
-      g.strokeStyle = B.rope ? ROPEC : CABLE; g.lineWidth = lw; g.stroke();
+      g.strokeStyle = O; g.lineWidth = Math.min(lw + Math.max(1, lw * 0.6), LWX); g.stroke();
+      g.strokeStyle = B.rope ? ROPEC : CABLE; g.lineWidth = Math.min(lw, LWX); g.stroke();
       if (!sp.tower && !P.tower) {   // the handrail (a gold rail over a wood one on the grand bridge)
         g.beginPath(); g.moveTo(P.xl, P.yR); g.lineTo(xl, yR); g.moveTo(P.xr, P.yR); g.lineTo(xr, yR);
-        if (B.rope) { g.strokeStyle = ROPEC; g.lineWidth = Math.max(0.8, rw * 0.025); g.stroke(); }
+        if (B.rope) { g.strokeStyle = ROPEC; g.lineWidth = Math.min(Math.max(0.8, rw * 0.025), LWX); g.stroke(); }
         else {
-          const hl = Math.max(1, rw * 0.032); g.strokeStyle = O; g.lineWidth = hl + Math.max(0.8, hl * 0.5); g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = hl; g.stroke();
+          const hl = Math.min(Wv * 0.0062, Math.max(1, rw * 0.032)); g.strokeStyle = O; g.lineWidth = Math.min(hl + Math.max(0.8, hl * 0.5), LWX); g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = Math.min(hl, LWX); g.stroke();
           g.beginPath(); g.moveTo(P.xl, (P.yR + P.sy) / 2); g.lineTo(xl, (yR + sy) / 2); g.moveTo(P.xr, (P.yR + P.sy) / 2); g.lineTo(xr, (yR + sy) / 2);
-          g.strokeStyle = WOODB; g.lineWidth = Math.max(0.7, rw * 0.018); g.stroke();
+          g.strokeStyle = WOODB; g.lineWidth = Math.min(Math.max(0.7, rw * 0.018), LWX); g.stroke();
         }
       }
     }
@@ -954,22 +959,23 @@ window.SKYWORLD = (() => {
       const im = SP[sp.kind][0], h = ww * im.height / im.width;
       for (const ix of B.rope ? [52, 588] : [96, 664]) pennant(g, sx + (ix / im.width - 0.5) * ww, sy - h * (1 - (B.rope ? 30 : 8) / im.height), rw * (B.rope ? 0.22 : 0.3), t, ix + sp.b, B.rope ? TEAL : ROYAL);
     }
-    if (clipIt) g.restore();
+    g.globalAlpha = 1; if (clipIt) g.restore();
     prev[sp.b] = { xl, xr, yT, yR, rw, sy, tower: !!sp.tower };
   }
   // the sky strips' low rails: a post either side every 2 road pieces, a brass top rail and a wood one joining them
   const sPrev = [];
   function skyRail(g, sp, sx, sy, ww, clip, draw, SP) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     const rw = ww * 1300 / WW.spost, P = sPrev[sp.st], pw = rw * 100 / 1300, yT = sy - 300 * VK * rw, yM = sy - 160 * VK * rw;
     const xl = sx - rw * 1.31, xr = sx + rw * 1.31;
     if (P && rw > 1.2) {
       const clipIt = clip < sy - 1;
       if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
-      const lw = Math.max(0.8, Math.min(rw, P.rw * 1.6) * 0.017);
+      const lw = Math.min(Wv * 0.0062, Math.max(0.8, Math.min(rw, P.rw * 1.6) * 0.017));
       g.lineCap = "round";
-      g.beginPath(); g.moveTo(P.xl, P.yM); g.lineTo(xl, yM); g.moveTo(P.xr, P.yM); g.lineTo(xr, yM); g.strokeStyle = WOODB; g.lineWidth = lw * 0.7; g.stroke();
+      g.beginPath(); g.moveTo(P.xl, P.yM); g.lineTo(xl, yM); g.moveTo(P.xr, P.yM); g.lineTo(xr, yM); g.strokeStyle = WOODB; g.lineWidth = Math.min(lw * 0.7, LWX); g.stroke();
       g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
-      g.strokeStyle = O; g.lineWidth = lw + Math.max(0.7, lw * 0.45); g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = lw; g.stroke();
+      g.strokeStyle = O; g.lineWidth = Math.min(lw + Math.max(0.7, lw * 0.45), LWX); g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = Math.min(lw, LWX); g.stroke();
       if (clipIt) g.restore();
     }
     if (rw > 2) for (const x of [xl, xr]) draw(SP.spost, x, sy, pw, clip);
@@ -1004,10 +1010,11 @@ window.SKYWORLD = (() => {
     if (sp.end === 1) dPrev = pts;
   }
   function chains(g, a, b) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     const lw = Math.max(1, Math.min(a.rw, b.rw) * 0.022);
     g.beginPath(); g.moveTo(a.xl, a.y); g.lineTo(b.xl, b.y); g.moveTo(a.xr, a.y); g.lineTo(b.xr, b.y);
-    g.strokeStyle = O; g.lineWidth = lw * 1.8; g.stroke();
-    g.setLineDash([lw * 1.6, lw * 1.1]); g.strokeStyle = CHAIN; g.lineWidth = lw; g.stroke(); g.setLineDash([]);
+    g.strokeStyle = O; g.lineWidth = Math.min(lw * 1.8, LWX); g.stroke();
+    g.setLineDash([lw * 1.6, lw * 1.1]); g.strokeStyle = CHAIN; g.lineWidth = Math.min(lw, LWX); g.stroke(); g.setLineDash([]);
   }
 
   // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
@@ -1113,6 +1120,7 @@ window.SKYWORLD = (() => {
       cpuff: 1400, chouse0: 1600, chouse1: 1600, spire: 1500, fisle0: 5000, fisle1: 5000, balloon0: 1400, balloon1: 1400, balloon2: 1400,
       rainbow: 8840, pwall: 9880, hpar: 1150, pennant: 520, ctower: 1300, cwall: 1800, keep: 7000, gate: 5720, dpost: 1300, dtip: 1300,
       ssign: 1000, dsign: 700 });
+    for (const k in PADS) if (PADS[k][0] && WORLD_W[k]) WORLD_W[k] *= (PADS[k][1] + 2 * PADS[k][0]) / PADS[k][1];   // padded sides: same size art
     WW = WORLD_W; SPR = SP;
     const radial = (size, stops) => A.bake(size, size, (g) => { const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); stops.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, size, size); }, 1);
     GLOW = radial(64, [[0, "rgba(255,226,150,.95)"], [0.4, "rgba(255,210,130,.35)"], [1, "rgba(255,200,120,0)"]]);

@@ -442,7 +442,7 @@ window.MOUNTAIN = (() => {
       rr(g, 40, 30, 160, 40, 10); fs(g, RED, 6);   // the cab roof behind
       rr(g, 50, 60, 140, 120, 12); fs(g, TEAL, 6);
       rr(g, 70, 76, 40, 40, 8); fs(g, "#a8dcf0", 5); rr(g, 130, 76, 40, 40, 8); fs(g, "#a8dcf0", 5);
-      rr(g, 100, 10, 40, 80, 6); fs(g, "#5b4b4f", 6); rr(g, 90, 0, 60, 20, 8); fs(g, RED, 5);   // the stack
+      rr(g, 100, 14, 40, 76, 6); fs(g, "#5b4b4f", 6); rr(g, 90, 5, 60, 18, 8); fs(g, RED, 5);   // the stack (clear of the top edge)
       circ(g, 120, 190, 78); fs(g, "#5b4b4f", 7);   // the boiler front
       circ(g, 120, 190, 50); fs(g, "#6d5c62", 4);
       A.star(g, 120, 192, 24, 11); fs(g, YEL, 4);
@@ -790,7 +790,7 @@ window.MOUNTAIN = (() => {
     if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, cw + 40, clip + 20); g.clip(); }
     g.lineCap = "round";
     if (P && P.n === sp.n + 1 && !P.gap) {   // the cables back to the farther post
-      const lw = Math.max(0.7, (ww + P.ww) / 2 * 0.012);
+      const lw = Math.min(cw * 0.005, Math.max(0.7, (ww + P.ww) / 2 * 0.012));   // (capped: no gigantic cables by the camera)
       for (const [a, b] of [[P.top, top], [P.mid, sy - hp * 0.5]]) {
         g.beginPath(); g.moveTo(P.x, a); g.quadraticCurveTo((P.x + sx) / 2, (a + b) / 2 + Math.abs(b - a) * 0.12 + hp * 0.06, sx, b);
         g.strokeStyle = O; g.lineWidth = lw * 2; g.stroke(); g.strokeStyle = "#dfe4ec"; g.lineWidth = lw; g.stroke();

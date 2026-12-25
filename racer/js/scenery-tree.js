@@ -19,6 +19,10 @@
 window.TREETOP = (() => {
   "use strict";
   const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  // (art round 3, clip audit) bake with a margin, pt on top and pl each side, so a puff, cherry or glow that bulges past
+  // the old edge isn't cut flat; the art keeps its size and place (WORLD_W grows with pl, see bakeAll)
+  const PADS = {};
+  function padBake(key, pl, pt, w, h, fn, res) { if (key) PADS[key] = [pl, w]; return bake(w + 2 * pl, h + pt, (g) => { g.translate(pl, pt); fn(g, w, h); }, res); }
   const CREAM = "#fffaf3", GOLD = "#ffcf4d", GOLDD = "#e8a53a", BRASS = "#e7b04a", BARK = "#a46c45", BARKD = "#875536", BARKL = "#c08558",
     WOOD = "#d79a5e", WOODD = "#b77a46", WOODL = "#f0c48a", ROOF = ["#5fae7c", "#e07a5f", "#5fb6c0"], LEAF = "#5fae6a", LEAFD = "#4a9658", LEAFL = "#8fd47a",
     WIN = "#ffe39a", WATER = "#6fd3e6", WATERL = "#c4f1f7", MOSS = "#8fcf6a", EGG = "#a8e0ea";
@@ -218,7 +222,7 @@ window.TREETOP = (() => {
     }, 1.4);
   }
   function slamp() {   // a lantern on an iron bracket, fixed to the redwood
-    return bake(200, 300, (g) => {
+    return padBake("slamp", 60, 0, 200, 300, (g) => {
       g.beginPath(); g.moveTo(10, 40); g.lineTo(150, 40); g.lineTo(150, 70); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = BRASS; g.lineWidth = 5; g.stroke();
       lanternBaked(g, 150, 120, 110, 1);
     });
@@ -240,7 +244,7 @@ window.TREETOP = (() => {
     });
   }
   function lpost(c) {   // a lantern post: a crook with a paper lantern hanging off it
-    return bake(200, 520, (g) => {
+    return padBake("lpost" + c, 30, 0, 200, 520, (g) => {
       shadow(g, 60, 512, 40, 5);
       rr(g, 50, 60, 20, 456, 7); fs(g, WOODD, 5);
       g.beginPath(); g.moveTo(60, 70); g.quadraticCurveTo(60, 30, 110, 30); g.lineTo(140, 30); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODD; g.lineWidth = 6; g.stroke();
@@ -366,7 +370,7 @@ window.TREETOP = (() => {
     }, 1.4);
   }
   function signBoard(top, bottom, w, h, icon) {
-    return bake(w, h, (g) => {
+    return padBake(null, 0, 36, w, h, (g) => {
       shadow(g, w / 2, h - 8, w * 0.42, 7);
       rr(g, w * 0.18 - 8, h * 0.45, 16, h * 0.55, 5); fs(g, WOODD, 5); rr(g, w * 0.82 - 8, h * 0.45, 16, h * 0.55, 5); fs(g, WOODD, 5);
       rr(g, 16, 40, w - 32, h * 0.46, 18); fs(g, CREAM, 7);
@@ -582,6 +586,7 @@ window.TREETOP = (() => {
   // a baked paper lantern with its glow, centred at x, y, s across (picked from mips)
   function lant(g, x, y, s, c) { if (s < 2) return; const m = LANT[c % LANT.length], im = A.pick(m, s * 2.7 * DPRn); g.drawImage(im, x - s * 1.35, y - s * 1.4, s * 2.7, s * 2.7); }
   function cable(g, sp, sx, sy, ww, clip, t, draw, SP) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     const B = TR.bridges[sp.b], rw = ww * 1300 / WW[sp.kind], P = prev[sp.b];
     if (!sp.tower && !sp.anchor && rw < 4 && sp.n % 6 !== 1) return;
     if (sp.tower) draw(SP[sp.kind], sx, sy, ww, clip);
@@ -589,66 +594,68 @@ window.TREETOP = (() => {
     const off = B.cx * rw, yT = sy - (sp.h + (sp.tower || sp.anchor ? 0 : wob)) * vk, yR = sy - B.rail * vk, xl = sx - off, xr = sx + off;
     const clipIt = clip < sy - 1;
     if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
-    g.lineCap = "round";
+    g.lineCap = "round"; const fadeA = Math.max(0, Math.min(1, (Wv * 2.4 - rw) / (Wv * 1.1))); if (fadeA <= 0) { if (clipIt) g.restore(); return; } g.globalAlpha = fadeA;   // fades out over the last few road pieces
     if (!sp.tower && !sp.anchor && rw > 2.5) {
       g.beginPath(); g.moveTo(xl, sy); g.lineTo(xl, yT); g.moveTo(xr, sy); g.lineTo(xr, yT);
-      g.strokeStyle = HANGC; g.lineWidth = Math.max(0.7, rw * 0.02); g.stroke();
+      g.strokeStyle = HANGC; g.lineWidth = Math.min(Math.max(0.7, rw * 0.02), LWX); g.stroke();
     }
     if (P) {
-      const lw = Math.max(1.1, (rw + P.rw) / 2 * (B.rope ? 0.04 : 0.06));
+      const lw = Math.min(Wv * 0.0062, Math.max(1.1, (rw + P.rw) / 2 * (B.rope ? 0.04 : 0.06)));
       g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
-      g.strokeStyle = O; g.lineWidth = lw + Math.max(1, lw * 0.6); g.stroke();
-      g.strokeStyle = ROPEC; g.lineWidth = lw; g.stroke();
+      g.strokeStyle = O; g.lineWidth = Math.min(lw + Math.max(1, lw * 0.6), LWX); g.stroke();
+      g.strokeStyle = ROPEC; g.lineWidth = Math.min(lw, LWX); g.stroke();
       if (!sp.tower && !P.tower) {
         g.beginPath(); g.moveTo(P.xl, P.yR); g.lineTo(xl, yR); g.moveTo(P.xr, P.yR); g.lineTo(xr, yR);
-        g.strokeStyle = B.rope ? ROPEC : BRASS; g.lineWidth = Math.max(0.8, rw * 0.028); g.stroke();
+        g.strokeStyle = B.rope ? ROPEC : BRASS; g.lineWidth = Math.min(Math.max(0.8, rw * 0.028), LWX); g.stroke();
       }
     }
     if (sp.anchor) for (const x of [xl, xr]) draw(SP.anchor, x, sy, rw * 520 / 1300, clip);
     if (!sp.tower && !sp.anchor && sp.n % 6 === 3 && rw > 3) {   // a paper lantern hanging off the main rope
       const s = Math.max(3, rw * 0.17), sw = Math.sin(t * 1.6 + sp.n) * s * 0.12;
       for (const [x, k] of [[xl, 0], [xr, 3]]) {
-        g.beginPath(); g.moveTo(x, yT); g.lineTo(x + sw, yT + s * 0.5); g.strokeStyle = O; g.lineWidth = Math.max(0.8, s * 0.05); g.stroke();
+        g.beginPath(); g.moveTo(x, yT); g.lineTo(x + sw, yT + s * 0.5); g.strokeStyle = O; g.lineWidth = Math.min(Math.max(0.8, s * 0.05), LWX); g.stroke();
         lant(g, x + sw, yT + s * 1.0, s, (sp.n >> 1) + k);
       }
     }
-    if (clipIt) g.restore();
+    g.globalAlpha = 1; if (clipIt) g.restore();
     prev[sp.b] = { xl, xr, yT, yR, rw, tower: !!sp.tower };
   }
   // the walkways' rope rails: posts, a rope between their tops, a lantern on every third post
   function rail(g, sp, sx, sy, ww, clip, t) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     const rw = ww, P = rprev[sp.r], vk = VK * rw, xs = sp.side ? [sx + 1.42 * rw] : [sx - 1.42 * rw, sx + 1.42 * rw], top = sy - 420 * vk;
-    const lw = Math.max(0.8, rw * 0.035), clipIt = clip < sy - 1;
+    const lw = Math.min(Wv * 0.0062, Math.max(0.8, rw * 0.035)), clipIt = clip < sy - 1;
     if (rw < 1.2) { rprev[sp.r] = { xs, top, rw }; return; }
     if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
-    g.lineCap = "round";
+    g.lineCap = "round"; const fadeA = Math.max(0, Math.min(1, (Wv * 2.4 - rw) / (Wv * 1.1))); if (fadeA <= 0) { if (clipIt) g.restore(); return; } g.globalAlpha = fadeA;   // fades out over the last few road pieces
     g.beginPath(); for (const x of xs) { g.moveTo(x, sy); g.lineTo(x, top); }
-    g.strokeStyle = O; g.lineWidth = lw * 2.2; g.stroke(); g.strokeStyle = BARK; g.lineWidth = lw * 1.3; g.stroke();
+    g.strokeStyle = O; g.lineWidth = Math.min(lw * 2.2, LWX); g.stroke(); g.strokeStyle = BARK; g.lineWidth = Math.min(lw * 1.3, LWX); g.stroke();
     if (P && P.xs.length === xs.length) {
       g.beginPath(); xs.forEach((x, k) => { const mx = (P.xs[k] + x) / 2, my = Math.max(P.top, top) + Math.abs(top - P.top) * 0.2 + 30 * vk; g.moveTo(P.xs[k], P.top); g.quadraticCurveTo(mx, my, x, top); });
-      g.strokeStyle = O; g.lineWidth = lw * 1.5; g.stroke(); g.strokeStyle = ROPEC; g.lineWidth = lw * 0.8; g.stroke();
+      g.strokeStyle = O; g.lineWidth = Math.min(lw * 1.5, LWX); g.stroke(); g.strokeStyle = ROPEC; g.lineWidth = Math.min(lw * 0.8, LWX); g.stroke();
     }
     if (sp.n % 3 === 0 && rw > 3) for (const x of xs) {
       const s = Math.max(3, rw * 0.17), swy = Math.sin(t * 2 + sp.n) * s * 0.1;
       lant(g, x + swy, top - s * 0.45, s, sp.n + (x > sx ? 2 : 0));
     }
-    if (clipIt) g.restore();
+    g.globalAlpha = 1; if (clipIt) g.restore();
     rprev[sp.r] = { xs, top, rw };
   }
   // a string of paper lanterns right across the road, from post to post, swaying a little
   function lstring(g, sp, sx, sy, ww, clip, t, draw, SP) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     const rw = ww * 1300 / WW.lstring, vk = VK * rw, xs = [sx - 1.75 * rw, sx + 1.75 * rw], top = sy - 2500 * vk;
     if (top > clip) return;
     for (const x of xs) draw(SP.lpole, x, sy, rw * 300 / 1300, clip);
     const sag = 360 * vk, lw = Math.max(0.8, rw * 0.018), sw = Math.sin(t * 1.3 + sp.ph) * 40 * vk;
     g.beginPath(); g.moveTo(xs[0], top); g.quadraticCurveTo(sx + sw, top + sag * 2, xs[1], top);
-    g.strokeStyle = O; g.lineWidth = lw * 1.8; g.stroke(); g.strokeStyle = "#fbe7c0"; g.lineWidth = lw * 0.8; g.stroke();
+    g.strokeStyle = O; g.lineWidth = Math.min(lw * 1.8, LWX); g.stroke(); g.strokeStyle = "#fbe7c0"; g.lineWidth = Math.min(lw * 0.8, LWX); g.stroke();
     const n = 9, s = Math.max(3, rw * 0.17), stepK = rw < 5 ? 2 : 1;   // far off, every other lantern is plenty
     if (rw < 2) return;
     for (let k = 1; k < n; k += stepK) {
       const u = k / n, x = (1 - u) * (1 - u) * xs[0] + 2 * u * (1 - u) * (sx + sw) + u * u * xs[1], y = top + 2 * u * (1 - u) * sag * 2;
       const dx = Math.sin(t * 2 + k + sp.ph) * s * 0.08;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx, y + s * 0.4); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx, y + s * 0.4); g.strokeStyle = O; g.lineWidth = Math.min(lw, LWX); g.stroke();
       lant(g, x + dx, y + s * 0.85, s, k + Math.round(sp.ph));
     }
   }
@@ -795,6 +802,7 @@ window.TREETOP = (() => {
     Object.assign(WORLD_W, { tower: 4940, rtower: 4030, anchor: 1300, hang: 1300, rail: 1300, lstring: 1300, thouse0: 1500, thouse1: 1500, thouse2: 1500,
       stall0: 1250, stall1: 1250, stall2: 1250, falls: 900, bark: 1400, bark0: 1400, bark1: 1400, tub0: 420, tub1: 420, lpost: 600, hall: 6000, trunk: 2600, slamp: 500,
       fence: 900, nest: 800, bignest: 1700, tpool: 1900, lift: 1300, branch: 5000, door: 5720, ring: 5720, tsign: 1000, bsign: 700, jsign: 700, lsign: 700 });
+    for (const k in PADS) if (PADS[k][0] && WORLD_W[k]) WORLD_W[k] *= (PADS[k][1] + 2 * PADS[k][0]) / PADS[k][1];   // padded sides: same size art
     WW = WORLD_W; SPR = SP;
     LANT = LCOL.map((_, c) => M(bake(96, 96, (g) => {   // the soft halo, the glow rings, the lantern
       const gr = g.createRadialGradient(48, 48, 6, 48, 48, 48); gr.addColorStop(0, "rgba(255,226,150,.55)"); gr.addColorStop(0.45, "rgba(255,200,140,.22)"); gr.addColorStop(1, "rgba(255,190,140,0)");

@@ -18,6 +18,10 @@
 window.FAIRGROUND = (() => {
   "use strict";
   const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  // (art round 3, clip audit) bake with a margin, pt on top and pl each side, so a puff, cherry or glow that bulges past
+  // the old edge isn't cut flat; the art keeps its size and place (WORLD_W grows with pl, see bakeAll)
+  const PADS = {};
+  function padBake(key, pl, pt, w, h, fn, res) { if (key) PADS[key] = [pl, w]; return bake(w + 2 * pl, h + pt, (g) => { g.translate(pl, pt); fn(g, w, h); }, res); }
   const SOFT = "#9a6e50", CREAM = "#fffdf8", WALL = "#fff1dc", CORAL = "#f08a7a", TEAL = "#5fc3bb", YEL = "#ffd45e", GOLD = "#ffc145",
     WOOD = "#c99560", WOODL = "#f9dfb0", PINK = "#ffb8c8", BLUE = "#8fc6f0", MINT = "#bfe7d4", PLUM = "#8d6fb0", APPLE = "#e9574b", TOFFEE = "#c7843f";
   const lerp = (a, b, p) => a + (b - a) * p;
@@ -178,7 +182,7 @@ window.FAIRGROUND = (() => {
   }
   function stall(kind) {   // the sweet stalls: candy floss or toffee apples, a scalloped canopy (no stripes), a big sign on top
     const floss = kind === "floss", canopy = floss ? PINK : CORAL;
-    return bake(300, 340, (g) => {
+    return padBake(null, 0, 40, 300, 340, (g) => {
       shadow(g, 150, 332, 140, 8);
       rr(g, 40, 150, 14, 120, 4); fs(g, WOODL, 4); rr(g, 246, 150, 14, 120, 4); fs(g, WOODL, 4);
       rr(g, 54, 160, 192, 80, 6); fs(g, WALL, 5);
