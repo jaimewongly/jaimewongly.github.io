@@ -19,6 +19,10 @@
 window.SKYWORLD = (() => {
   "use strict";
   const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  // (art round 3, clip audit) bake with a margin, pt on top and pl each side, so a puff, cherry or glow that bulges past
+  // the old edge isn't cut flat; the art keeps its size and place (WORLD_W grows with pl, see bakeAll)
+  const PADS = {};
+  function padBake(key, pl, pt, w, h, fn, res) { if (key) PADS[key] = [pl, w]; return bake(w + 2 * pl, h + pt, (g) => { g.translate(pl, pt); fn(g, w, h); }, res); }
   const SOFT = "#9a6e50", CREAM = "#fffdf8", CORAL = "#f08a7a", CORALD = "#e46f61", TEAL = "#7cc9c0", YEL = "#ffe08a",
     GOLD = "#ffcf4d", GOLDD = "#f0a92c", PINK = "#ffb8c8", RED = "#e9675a", LILAC = "#b9a2ef", LILACD = "#9b82e0",
     MINT = "#9fe0bf", LOG = "#c88752", LOGD = "#a96a3e", WOODL = "#ebc690", STONE = "#f6e9da", STONED = "#e6d0bc",
@@ -148,7 +152,7 @@ window.SKYWORLD = (() => {
     });
   }
   function cpuff() {   // a cloud puff resting on the island's edge
-    return bake(360, 190, (g) => { puffs(g, [[90, 120, 60], [170, 92, 80], [260, 116, 66], [320, 140, 38], [40, 148, 36]], CREAM, 3, CSH); });
+    return padBake("cpuff", 24, 0, 360, 190, (g) => { puffs(g, [[90, 120, 60], [170, 92, 80], [260, 116, 66], [320, 140, 38], [40, 148, 36]], CREAM, 3, CSH); });
   }
   function chouse(v) {   // a little round cloud house: pastel walls, a dome roof, round windows, sitting on a cloud
     const wall = v ? "#ffd2dc" : "#d8f3e6", roof = v ? ROYALL : CORAL;
@@ -164,7 +168,7 @@ window.SKYWORLD = (() => {
     });
   }
   function spire() {   // a tall sandstone rock spire with a grassy top and a little blossom tree
-    return bake(360, 1000, (g) => {
+    return padBake("spire", 40, 0, 360, 1000, (g) => {
       const shape = () => { g.beginPath(); g.moveTo(20, 1000); g.lineTo(60, 640); g.lineTo(40, 420); g.lineTo(90, 200); g.lineTo(120, 120); g.lineTo(250, 110); g.lineTo(290, 260); g.lineTo(320, 520); g.lineTo(300, 760); g.lineTo(344, 1000); g.closePath(); };
       shape(); g.fillStyle = ROCK; g.fill(); g.save(); g.clip();
       g.beginPath(); g.moveTo(230, 120); g.lineTo(290, 260); g.lineTo(320, 520); g.lineTo(300, 760); g.lineTo(344, 1000); g.lineTo(220, 1000); g.lineTo(240, 700); g.lineTo(220, 400); g.closePath(); g.fillStyle = ROCKD; g.fill();
@@ -237,7 +241,7 @@ window.SKYWORLD = (() => {
     });
   }
   function rainbow() {   // a rainbow arching over the road, its feet in two clouds
-    return bake(1000, 540, (g) => {
+    return padBake("rainbow", 44, 0, 1000, 540, (g) => {
       const cols = ["#ff8a8a", "#ffb36b", "#ffe08a", "#8fdc9a", SKYB, LILAC], R0 = 470, bw = 24;
       for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(500, 520, R0 - k * bw, Math.PI, 0); g.arc(500, 520, R0 - (k + 1) * bw, 0, Math.PI, true); g.closePath(); g.fillStyle = cols[k]; g.fill(); }
       g.beginPath(); g.arc(500, 520, R0, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
@@ -266,13 +270,82 @@ window.SKYWORLD = (() => {
   // ---------- the castle ----------
   // shared pieces: a flared conical roof in royal blue with tile rows, a gold eave band and a gold finial; a stone tower
   // body with lit arched windows and a shaded side; a hanging banner with a gold star
+  // ---------- carved stone (ART ROUND 2, Jaime: "bricks, gorgeous engravings or carvings") ----------
+  const MORTAR = "#d9bfa4", CARVE = "#b08664", CARVEL = "#fffaf1", SLIT = "#4f4663";
+  // offset courses of dressed stone blocks, drawn inside the current clip: a few darker and paler stones, a lit top
+  // edge and a soft shade under each block, mortar lines between
+  function bricks(g, x0, y0, x1, y1, ch, bw, sd) {
+    let s = sd || 7; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    for (let y = y0, row = 0; y < y1; y += ch, row++) {
+      const off = row % 2 ? bw / 2 : 0;
+      for (let x = x0 - off; x < x1; x += bw) {
+        const v = r(), w = bw * (0.85 + (row % 3) * 0.05);
+        if (v < 0.18) { g.fillStyle = v < 0.07 ? "#dcc2a8" : "#e9d3bd"; g.fillRect(x + 1, y + 1, bw - 2, ch - 2); }
+        else if (v > 0.9) { g.fillStyle = "#fcf3e8"; g.fillRect(x + 1, y + 1, bw - 2, ch - 2); }
+        g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(x + ch * 0.12, y + ch * 0.1, w - ch * 0.4, ch * 0.13);
+        g.fillStyle = "rgba(140,100,70,.12)"; g.fillRect(x + 2, y + ch * 0.74, bw - 4, ch * 0.24);
+      }
+      g.strokeStyle = MORTAR; g.lineWidth = Math.max(1.5, ch * 0.09); g.beginPath();
+      g.moveTo(x0 - 4, y); g.lineTo(x1 + 4, y);
+      for (let x = x0 - off; x < x1; x += bw) { g.moveTo(x, y); g.lineTo(x, y + ch); }
+      g.stroke();
+    }
+  }
+  // an engraved line: a dark cut with a pale lip just under it
+  function cut(g, pts, lw) {
+    for (const [col, dy, w] of [[CARVEL, lw * 0.7, lw * 0.8], [CARVE, 0, lw]]) {
+      g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y + dy) : g.moveTo(x, y + dy))); g.strokeStyle = col; g.lineWidth = w; g.stroke();
+    }
+  }
+  function rosette(g, cx, cy, r) {   // a carved six-petal rosette with a gold boss
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.save(); g.translate(cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.5); g.rotate(a); ell(g, 0, 0, r * 0.5, r * 0.28); g.fillStyle = CARVEL; g.fill(); g.strokeStyle = CARVE; g.lineWidth = Math.max(1.5, r * 0.12); g.stroke(); g.restore(); }
+    circ(g, cx, cy, r * 0.3); fs(g, BRASS, Math.max(1.5, r * 0.12));
+    circ(g, cx - r * 0.08, cy - r * 0.1, r * 0.1); g.fillStyle = BRASSL; g.fill();
+  }
+  // a carved frieze band: engraved edges, rosettes, gold-inlaid diamonds between them
+  function frieze(g, x0, x1, y, h, lw) {
+    rr(g, x0, y, x1 - x0, h, 4); fs(g, "#efdcc7", lw);
+    cut(g, [[x0 + 6, y + h * 0.17], [x1 - 6, y + h * 0.17]], Math.max(1.5, h * 0.06));
+    cut(g, [[x0 + 6, y + h * 0.8], [x1 - 6, y + h * 0.8]], Math.max(1.5, h * 0.06));
+    const n = Math.max(2, Math.round((x1 - x0) / (h * 1.7))), st = (x1 - x0) / n;
+    for (let k = 0; k < n; k++) {
+      const cx = x0 + st * (k + 0.5), cy = y + h / 2;
+      rosette(g, cx, cy, h * 0.3);
+      if (k < n - 1) { const dx = cx + st / 2, d = h * 0.17; g.beginPath(); g.moveTo(dx, cy - d); g.lineTo(dx + d * 0.8, cy); g.lineTo(dx, cy + d); g.lineTo(dx - d * 0.8, cy); g.closePath(); fs(g, BRASS, Math.max(1.2, h * 0.05)); }
+    }
+  }
+  // an arrow slit (a cross loop with round ends) in a carved stone frame
+  function slit(g, x, y, h, lw) {
+    const w = h * 0.42;
+    rr(g, x - w / 2 - lw * 1.4, y - lw * 1.8, w + lw * 2.8, h + lw * 3.4, [w * 0.6, w * 0.6, lw, lw]); fs(g, "#efdcc7", lw * 0.7);
+    rr(g, x - w / 2 - lw * 2, y + h + lw * 0.6, w + lw * 4, lw * 1.4, lw * 0.4); fs(g, STONED, lw * 0.55);
+    g.fillStyle = SLIT;
+    rr(g, x - h * 0.065, y, h * 0.13, h, h * 0.06); g.fill();
+    rr(g, x - w * 0.42, y + h * 0.36, w * 0.84, h * 0.1, h * 0.05); g.fill();
+    for (const [cx, cy] of [[x, y + h * 0.03], [x, y + h * 0.97], [x - w * 0.4, y + h * 0.41], [x + w * 0.4, y + h * 0.41]]) { circ(g, cx, cy, h * 0.075); g.fill(); }
+  }
+  // a hood mould over an arched window: a carved drip band with little gold end stops
+  function hood(g, x, y, w, lw) {
+    g.beginPath(); g.arc(x, y + w / 2, w / 2 + lw * 1.6, Math.PI, 0); g.strokeStyle = O; g.lineWidth = lw * 2.4; g.stroke();
+    g.strokeStyle = "#efdcc7"; g.lineWidth = lw * 1.3; g.stroke();
+    for (const s of [-1, 1]) { circ(g, x + s * (w / 2 + lw * 1.6), y + w / 2 + lw * 0.6, lw * 0.9); fs(g, BRASS, lw * 0.4); }
+    circ(g, x, y - lw * 1.6, lw * 0.9); fs(g, BRASSL, lw * 0.4);
+  }
   function roof(g, cx, by, hw, h, col, lw) {
     lw = lw || 7;
     const path = () => { g.beginPath(); g.moveTo(cx - hw, by); g.quadraticCurveTo(cx - hw * 0.3, by - h * 0.4, cx, by - h); g.quadraticCurveTo(cx + hw * 0.3, by - h * 0.4, cx + hw, by); g.closePath(); };
     path(); g.fillStyle = col || ROYAL; g.fill();
     g.save(); path(); g.clip();
-    g.strokeStyle = "rgba(30,40,110,.18)"; g.lineWidth = Math.max(2, lw * 0.5);
-    for (let k = 1; k < 4; k++) { const y = by - h * k * 0.22; g.beginPath(); g.moveTo(cx - hw, y + h * 0.05); g.quadraticCurveTo(cx, y + h * 0.1, cx + hw, y + h * 0.05); g.stroke(); }
+    // fish-scale slates: rows of little scallops, each with a pale rim, for depth
+    const sr = Math.max(5, hw * 0.13), rows = Math.ceil(h / (sr * 1.1));
+    g.lineWidth = Math.max(1.5, lw * 0.32);
+    for (let k = 0; k < rows; k++) {
+      const y = by - k * sr * 1.1, off = k % 2 ? sr : 0;
+      g.beginPath(); for (let x = cx - hw - sr * 2 + off; x < cx + hw + sr; x += sr * 2) { g.moveTo(x + sr, y - sr * 0.2); g.arc(x, y - sr * 0.2, sr, 0, Math.PI); }
+      g.strokeStyle = "rgba(20,30,100,.25)"; g.stroke();
+      g.beginPath(); for (let x = cx - hw - sr * 2 + off; x < cx + hw + sr; x += sr * 2) { g.moveTo(x + sr * 0.7, y - sr * 0.3); g.arc(x, y - sr * 0.45, sr * 0.72, 0.3, Math.PI - 0.3); }
+      g.strokeStyle = "rgba(255,255,255,.16)"; g.stroke();
+    }
     g.fillStyle = "rgba(20,30,90,.16)"; g.beginPath(); g.moveTo(cx + hw * 0.15, by + 2); g.lineTo(cx, by - h); g.lineTo(cx + hw + 4, by + 2); g.closePath(); g.fill();
     g.restore();
     path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
@@ -287,17 +360,37 @@ window.SKYWORLD = (() => {
     rr(g, x - w / 2 - lw * 0.6, y + h - lw * 0.4, w + lw * 1.2, lw * 1.4, lw * 0.5); fs(g, STONED, lw * 0.6);
   }
   function banner(g, x, y, w, h, col, lw) {   // a hanging banner: a pole, a swallowtail cloth, a gold star
-    g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); g.lineTo(x, y + h * 0.82); g.lineTo(x - w / 2, y + h); g.closePath(); fs(g, col || ROYAL, lw);
-    g.beginPath(); g.moveTo(x - w / 2 + lw, y + lw * 1.2); g.lineTo(x - w / 2 + lw, y + h - lw * 1.6); g.strokeStyle = BRASS; g.lineWidth = Math.max(2, lw * 0.6); g.stroke();
-    g.beginPath(); g.moveTo(x + w / 2 - lw, y + lw * 1.2); g.lineTo(x + w / 2 - lw, y + h - lw * 1.6); g.stroke();
-    A.star(g, x, y + h * 0.4, w * 0.26, w * 0.11); fs(g, BRASSL, lw * 0.6);
+    const cloth = (ins) => { g.beginPath(); g.moveTo(x - w / 2 + ins, y + ins * 0.4); g.lineTo(x + w / 2 - ins, y + ins * 0.4); g.lineTo(x + w / 2 - ins, y + h - ins * 1.3); g.lineTo(x, y + h * 0.82 - ins * 0.9); g.lineTo(x - w / 2 + ins, y + h - ins * 1.3); g.closePath(); };
+    cloth(0); fs(g, col || ROYAL, lw);
+    g.save(); cloth(0); g.clip(); g.fillStyle = "rgba(20,30,90,.16)"; g.fillRect(x + w * 0.22, y, w, h); g.restore();   // a fold in the cloth
+    // the embroidered edge: a gold braid with a running stitch inside it
+    cloth(lw * 1.1); g.strokeStyle = BRASS; g.lineWidth = Math.max(2, lw * 0.75); g.stroke();
+    g.setLineDash([Math.max(2, lw * 0.6), Math.max(2, lw * 0.6)]); cloth(lw * 2.3); g.strokeStyle = BRASSL; g.lineWidth = Math.max(1, lw * 0.32); g.stroke(); g.setLineDash([]);
+    // an embroidered star in a ring of gold dots, tiny scrolls under it
+    const sy = y + h * 0.4, R = w * 0.3;
+    for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; circ(g, x + Math.cos(a) * R, sy + Math.sin(a) * R, Math.max(1.2, w * 0.03)); g.fillStyle = BRASSL; g.fill(); }
+    A.star(g, x, sy, w * 0.22, w * 0.095); fs(g, BRASSL, lw * 0.55);
+    if (h > w * 1.6) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x, y + h * 0.64); g.quadraticCurveTo(x + s * w * 0.2, y + h * 0.58, x + s * w * 0.24, y + h * 0.66); g.strokeStyle = BRASSL; g.lineWidth = Math.max(1.5, lw * 0.4); g.stroke(); }
+    for (const [tx, ty] of [[x - w / 2 + lw * 0.6, y + h], [x, y + h * 0.82], [x + w / 2 - lw * 0.6, y + h]]) {   // gold tassels on the points
+      g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx, ty + lw * 1.6); g.strokeStyle = O; g.lineWidth = Math.max(1.5, lw * 0.4); g.stroke();
+      g.beginPath(); g.moveTo(tx - lw * 0.8, ty + lw * 3.4); g.quadraticCurveTo(tx, ty + lw * 0.8, tx + lw * 0.8, ty + lw * 3.4); g.closePath(); fs(g, BRASS, lw * 0.4);
+    }
     rr(g, x - w / 2 - lw * 1.4, y - lw, w + lw * 2.8, lw * 2, lw); fs(g, WOODB, lw * 0.6);
+    for (const s of [-1, 1]) { circ(g, x + s * (w / 2 + lw * 1.4), y, lw * 1.1); fs(g, BRASS, lw * 0.45); }
   }
-  function tbody(g, x, top, w, base, lw, rows) {   // a stone tower body with crenels, windows and a shaded side
-    rr(g, x - w / 2, top, w, base - top, Math.min(18, w * 0.08)); fs(g, STONE, lw);
+  function tbody(g, x, top, w, base, lw, rows) {   // a stone tower body in coursed blocks, crenels, framed windows and a shaded side
+    const body = () => rr(g, x - w / 2, top, w, base - top, Math.min(18, w * 0.08));
+    body(); g.fillStyle = STONE; g.fill();
+    g.save(); body(); g.clip(); bricks(g, x - w / 2, top + lw, x + w / 2, base, Math.max(13, w * 0.1), Math.max(26, w * 0.22), Math.round(x + top)); g.restore();
+    body(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
     rr(g, x + w * 0.22, top + lw, w * 0.24, base - top - lw * 2, w * 0.06); g.fillStyle = "rgba(90,110,170,.12)"; g.fill();
+    if (w >= 100) { frieze(g, x - w / 2 + lw * 0.3, x + w / 2 - lw * 0.3, top + lw, Math.max(14, w * 0.11), lw * 0.6); }
     const n = rows || 3, ww = Math.max(10, w * 0.16);
-    for (let k = 0; k < n; k++) { const y = top + (base - top) * (0.16 + k * 0.72 / n); win(g, x, y, ww, ww * 2, lw * 0.6); }
+    for (let k = 0; k < n; k++) {
+      const y = top + (base - top) * (0.16 + k * 0.72 / n);
+      if (k % 2 && w >= 100) slit(g, x, y, ww * 1.8, lw * 0.55);
+      else { win(g, x, y, ww, ww * 2, lw * 0.6); if (w >= 100) hood(g, x, y, ww, lw * 0.55); }
+    }
   }
   function ctower(f) {   // a round tower: a blue cone roof with gold trim, a hanging banner and a flapping pennant (three frames)
     return bake(300, 820, (g) => {
@@ -316,13 +409,13 @@ window.SKYWORLD = (() => {
   function cwall() {   // a run of crenellated castle wall with arrow slits, a gold-trimmed blue banner and lanterns
     return bake(520, 300, (g) => {
       shadow(g, 260, 294, 250, 6);
-      rr(g, 6, 90, 508, 206, 8); fs(g, STONE, 7);
-      for (let x = 6; x < 514; x += 64) { rr(g, x, 56, 40, 44, 5); fs(g, STONE, 6); }
-      g.strokeStyle = STONED; g.lineWidth = 4;
-      for (let y = 140; y < 290; y += 50) { g.beginPath(); g.moveTo(14, y); g.lineTo(506, y); g.stroke(); for (let x = (y / 50) % 2 ? 40 : 90; x < 506; x += 110) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 50 > 290 ? 290 : y + 50); g.stroke(); } }
-      rr(g, 6, 96, 508, 12, 4); fs(g, BRASS, 3.5);
-      for (const x of [90, 430]) { rr(g, x - 8, 150, 16, 60, 7); fs(g, "#8a7a8a", 4); }
-      banner(g, 260, 108, 90, 150, ROYAL, 5);
+      rr(g, 6, 90, 508, 206, 8); g.fillStyle = STONE; g.fill();
+      g.save(); rr(g, 6, 90, 508, 206, 8); g.clip(); bricks(g, 6, 128, 514, 296, 28, 64, 11); g.restore();
+      rr(g, 6, 90, 508, 206, 8); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      for (let x = 6; x < 514; x += 64) { rr(g, x, 56, 40, 44, 5); fs(g, STONE, 6); g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(x + 6, 62, 26, 5); }
+      frieze(g, 6, 514, 96, 32, 4);
+      for (const x of [90, 430]) slit(g, x, 152, 64, 4.5);
+      banner(g, 260, 128, 90, 150, ROYAL, 5);
       for (const x of [170, 350]) { rr(g, x - 12, 150, 24, 34, 8); fs(g, LIT, 4); rr(g, x - 16, 142, 32, 10, 4); fs(g, WOODB, 3); }
     });
   }
@@ -338,11 +431,13 @@ window.SKYWORLD = (() => {
         g.beginPath(); g.moveTo(x + 2, ty); g.lineTo(x + 56, ty + 12); g.lineTo(x + 2, ty + 26); g.closePath(); fs(g, flag, 4);
       };
       tw(110, 560, 110, BRASS); tw(890, 560, 110, BRASS);
-      rr(g, 150, 520, 700, 430, 10); fs(g, STONE, 7);
+      rr(g, 150, 520, 700, 430, 10); g.fillStyle = STONE; g.fill();
+      g.save(); rr(g, 150, 520, 700, 430, 10); g.clip(); bricks(g, 150, 560, 850, 950, 30, 66, 23); g.restore();
+      rr(g, 150, 520, 700, 430, 10); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
       for (let x = 150; x < 850; x += 56) { rr(g, x, 494, 34, 36, 4); fs(g, STONE, 5); }
-      rr(g, 150, 528, 700, 14, 5); fs(g, BRASS, 4);
-      for (const x of [220, 300, 700, 780]) win(g, x, 600, 30, 60, 4.5);
-      for (const x of [220, 300, 700, 780]) win(g, x, 740, 30, 60, 4.5);
+      frieze(g, 150, 850, 526, 34, 4);
+      for (const x of [220, 300, 700, 780]) { win(g, x, 600, 30, 60, 4.5); hood(g, x, 600, 30, 4); }
+      for (const x of [220, 300, 700, 780]) slit(g, x, 742, 56, 4);
       banner(g, 375, 560, 70, 190, ROYAL, 5); banner(g, 625, 560, 70, 190, ROYAL, 5);
       g.beginPath(); g.moveTo(430, 950); g.lineTo(430, 770); g.quadraticCurveTo(500, 690, 570, 770); g.lineTo(570, 950); g.closePath(); fs(g, WOODB, 6);
       g.beginPath(); g.moveTo(430, 772); g.quadraticCurveTo(500, 692, 570, 772); g.strokeStyle = BRASS; g.lineWidth = 7; g.stroke();
@@ -354,45 +449,97 @@ window.SKYWORLD = (() => {
       circ(g, 500, 300, 14); fs(g, BRASS, 4); circ(g, 500, 300, 50); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
     }, 1.4);
   }
-  // the gatehouse you drive through: two tall turrets with blue cones, a crenellated block over a big arch (gold trimmed),
-  // the portcullis up, banners either side, a royal crest and lanterns
+  // the gatehouse you drive through, the showstopper: coursed stone with a rusticated plinth, two tall turrets with
+  // fish-scale cones, carved friezes of rosettes with gold-inlaid diamonds, a grand arch of alternating voussoirs with a
+  // carved keystone, engraved scrollwork in the spandrels, gold-inlaid roundels, a royal crest with a crown, carved
+  // laurels and a ribbon, framed arrow slits, hooded windows, embroidered banners and lanterns, the portcullis up
   // (880 x 1180 for 5720 world: the arch's opening is x 180 to 700, 1.3 road half-widths either side)
   function gate() {
     return bake(880, 1180, (g) => {
       g.translate(0, 180);
-      g.beginPath(); g.rect(150, 240, 580, 760); g.moveTo(180, 1000); g.lineTo(180, 800); g.arc(440, 800, 260, Math.PI, 0); g.lineTo(700, 1000); g.closePath();
-      g.fillStyle = STONE; g.fill("evenodd"); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-      g.save(); g.beginPath(); g.moveTo(180, 1000); g.lineTo(180, 800); g.arc(440, 800, 260, Math.PI, 0); g.lineTo(700, 1000); g.closePath(); g.clip();
+      const hole = () => { g.moveTo(180, 1000); g.lineTo(180, 800); g.arc(440, 800, 260, Math.PI, 0); g.lineTo(700, 1000); g.closePath(); };
+      const block = () => { g.beginPath(); g.rect(150, 240, 580, 760); hole(); };
+      block(); g.fillStyle = STONE; g.fill("evenodd");
+      g.save(); block(); g.clip("evenodd");
+      bricks(g, 150, 308, 730, 930, 34, 76, 3);
+      bricks(g, 150, 930, 730, 1000, 70, 116, 9);   // the plinth: big rusticated blocks
+      g.fillStyle = "rgba(140,100,70,.12)"; g.fillRect(150, 930, 580, 70);
+      g.restore();
+      block(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      rr(g, 146, 922, 588, 14, 5); fs(g, STONED, 4.5);   // the plinth's carved string course
+      g.save(); g.beginPath(); hole(); g.clip();
+      g.fillStyle = "rgba(70,60,100,.16)"; g.fillRect(150, 520, 580, 110);   // the shadow under the arch's crown
       g.strokeStyle = "#7d6f86"; g.lineWidth = 12; g.beginPath();
       for (let x = 200; x < 700; x += 52) { g.moveTo(x, 520); g.lineTo(x, 612); } g.moveTo(180, 580); g.lineTo(700, 580); g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = 3; g.beginPath(); for (let x = 196; x < 700; x += 52) { g.moveTo(x, 520); g.lineTo(x, 606); } g.stroke();
       g.fillStyle = "#7d6f86"; for (let x = 200; x < 700; x += 52) { g.beginPath(); g.moveTo(x - 9, 610); g.lineTo(x, 634); g.lineTo(x + 9, 610); g.closePath(); g.fill(); }
       g.restore();
-      // the arch: stone voussoirs and a gold trim line, a keystone
-      g.beginPath(); g.arc(440, 800, 262, Math.PI, 0); g.arc(440, 800, 222, 0, Math.PI, true); g.closePath(); fs(g, STONED, 5);
-      for (let k = 1; k < 12; k++) { const a = Math.PI + k * Math.PI / 12; g.beginPath(); g.moveTo(440 + Math.cos(a) * 222, 800 + Math.sin(a) * 222); g.lineTo(440 + Math.cos(a) * 262, 800 + Math.sin(a) * 262); g.strokeStyle = O; g.lineWidth = 3; g.stroke(); }
-      g.beginPath(); g.arc(440, 800, 216, Math.PI, 0); g.strokeStyle = BRASS; g.lineWidth = 7; g.stroke();
-      rr(g, 414, 524, 52, 62, 8); fs(g, BRASS, 5);
-      // the machicolations and crenels along the top
+      // the spandrels: engraved scrollwork curling up from the arch, a gold-inlaid roundel each side
+      for (const s of [-1, 1]) {
+        const cx = 440 + s * 230;
+        cut(g, [[440 + s * 120, 516], [440 + s * 170, 474], [cx, 470], [cx + s * 26, 500]], 5);
+        g.beginPath(); g.arc(cx - s * 4, 492, 18, 0, Math.PI * 2); g.strokeStyle = CARVE; g.lineWidth = 5; g.stroke(); circ(g, cx - s * 4, 492, 7); fs(g, BRASS, 2.5);
+        for (let k = 0; k < 4; k++) { const lx = 440 + s * (138 + k * 26), ly = 500 - k * 9; g.save(); g.translate(lx, ly); g.rotate(s * (0.6 + k * 0.2)); ell(g, 0, 0, 12, 6); fs(g, BRASSL, 2.5); g.restore(); }
+        circ(g, cx + s * 22, 556, 26); fs(g, "#efdcc7", 5); circ(g, cx + s * 22, 556, 17); fs(g, BRASS, 3.5); A.star(g, cx + s * 22, 556, 11, 5); fs(g, BRASSL, 2.5);
+      }
+      // the arch: alternating pale and honey voussoirs, a carved dentil band inside, a gold inlay, a carved keystone
+      g.beginPath(); g.arc(440, 800, 266, Math.PI, 0); g.arc(440, 800, 220, 0, Math.PI, true); g.closePath(); fs(g, STONED, 5);
+      for (let k = 0; k < 13; k++) {
+        const a0 = Math.PI + k * Math.PI / 13, a1 = a0 + Math.PI / 13;
+        g.beginPath(); g.arc(440, 800, 264, a0, a1); g.arc(440, 800, 222, a1, a0, true); g.closePath();
+        g.fillStyle = k % 2 ? "#f3e2cf" : "#e8cfb4"; g.fill(); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+        const am = (a0 + a1) / 2; g.beginPath(); g.arc(440, 800, 258, a0 + 0.03, a1 - 0.03); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 3; g.stroke();
+        if (k % 2) { circ(g, 440 + Math.cos(am) * 243, 800 + Math.sin(am) * 243, 5); fs(g, BRASS, 2); }
+      }
+      for (let k = 0; k <= 30; k++) { const a = Math.PI + k * Math.PI / 30; rr(g, 440 + Math.cos(a) * 214 - 5, 800 + Math.sin(a) * 214 - 5, 10, 10, 2); fs(g, "#efdcc7", 2); }
+      g.beginPath(); g.arc(440, 800, 204, Math.PI, 0); g.strokeStyle = BRASS; g.lineWidth = 7; g.stroke();
+      g.beginPath(); g.arc(440, 800, 204, Math.PI, 0); g.strokeStyle = BRASSL; g.lineWidth = 2; g.stroke();
+      g.beginPath(); g.moveTo(406, 520); g.lineTo(474, 520); g.lineTo(464, 594); g.lineTo(416, 594); g.closePath(); fs(g, "#f3e2cf", 5);   // the keystone
+      rosette(g, 440, 552, 18); cut(g, [[418, 584], [462, 584]], 2.5);
+      // the machicolations: a corbelled gallery with arched cut-outs, crenels with lit tops
       rr(g, 140, 236, 600, 30, 6); fs(g, STONED, 5);
-      for (let x = 160; x < 720; x += 40) { rr(g, x, 262, 20, 18, [0, 0, 8, 8]); fs(g, "#d8c3ae", 3); }
-      for (let x = 150; x < 730; x += 58) { rr(g, x, 198, 36, 44, 5); fs(g, STONE, 6); }
-      rr(g, 150, 296, 580, 12, 5); fs(g, BRASS, 3.5);
-      // the crest: a royal blue shield with a gold crown, under a little gold rope
-      g.beginPath(); g.moveTo(370, 330); g.lineTo(510, 330); g.lineTo(510, 420); g.quadraticCurveTo(500, 470, 440, 490); g.quadraticCurveTo(380, 470, 370, 420); g.closePath(); fs(g, ROYAL, 6);
-      g.beginPath(); g.moveTo(384, 344); g.lineTo(496, 344); g.lineTo(496, 418); g.quadraticCurveTo(488, 456, 440, 474); g.quadraticCurveTo(392, 456, 384, 418); g.closePath(); g.strokeStyle = BRASSL; g.lineWidth = 4; g.stroke();
-      g.beginPath(); g.moveTo(400, 430); g.lineTo(404, 380); g.lineTo(422, 402); g.lineTo(440, 366); g.lineTo(458, 402); g.lineTo(476, 380); g.lineTo(480, 430); g.closePath(); fs(g, BRASSL, 4);
-      for (const x of [404, 440, 476]) { circ(g, x, x === 440 ? 362 : 376, 6); fs(g, BRASSL, 3); }
-      // two windows over the arch, lanterns either side
-      for (const x of [250, 630]) win(g, x, 340, 36, 76, 5);
-      for (const x of [214, 666]) { rr(g, x - 14, 620, 28, 40, 9); fs(g, LIT, 4.5); rr(g, x - 19, 610, 38, 12, 5); fs(g, WOODB, 3.5); }
-      // the turrets
+      for (let x = 160; x < 720; x += 40) { g.beginPath(); g.moveTo(x, 262); g.lineTo(x + 20, 262); g.lineTo(x + 16, 284); g.quadraticCurveTo(x + 10, 290, x + 4, 284); g.closePath(); fs(g, "#d8c3ae", 3); }
+      for (let x = 180; x < 710; x += 40) { g.beginPath(); g.arc(x, 270, 7, Math.PI, 0); g.lineTo(x + 7, 280); g.lineTo(x - 7, 280); g.closePath(); g.fillStyle = SLIT; g.fill(); }
+      for (let x = 150; x < 730; x += 58) { rr(g, x, 198, 36, 44, 5); fs(g, STONE, 6); g.fillStyle = "rgba(255,255,255,.45)"; g.fillRect(x + 6, 204, 24, 6); cut(g, [[x + 8, 228], [x + 28, 228]], 2); }
+      frieze(g, 146, 734, 296, 40, 5);   // the great frieze: rosettes and gold diamonds the whole width
+      // the crest: a royal blue shield quartered in gold, a carved crown on top, carved laurels and a ribbon
+      for (const s of [-1, 1]) for (let k = 0; k < 6; k++) {
+        const a = -0.3 + k * 0.42, lx = 440 + s * (84 + Math.sin(a) * 10 - k * 2), ly = 470 - k * 22;
+        g.save(); g.translate(lx, ly); g.rotate(s * (0.9 - k * 0.12)); ell(g, 0, 0, 15, 7); fs(g, k % 2 ? BRASS : BRASSL, 3); g.beginPath(); g.moveTo(-10, 0); g.lineTo(10, 0); g.strokeStyle = BRASSD; g.lineWidth = 2; g.stroke(); g.restore();
+      }
+      const shield = (i) => { g.beginPath(); g.moveTo(376 + i, 362 + i); g.lineTo(504 - i, 362 + i); g.lineTo(504 - i, 438); g.quadraticCurveTo(496 - i, 482 - i, 440, 500 - i * 1.3); g.quadraticCurveTo(384 + i, 482 - i, 376 + i, 438); g.closePath(); };
+      shield(0); fs(g, ROYAL, 6);
+      g.save(); shield(0); g.clip(); g.fillStyle = ROYALD; g.fillRect(440, 362, 70, 62); g.fillRect(370, 424, 70, 80); g.restore();
+      g.beginPath(); g.moveTo(440, 366); g.lineTo(440, 496); g.moveTo(380, 424); g.lineTo(500, 424); g.strokeStyle = BRASS; g.lineWidth = 6; g.stroke();
+      shield(10); g.strokeStyle = BRASSL; g.lineWidth = 3; g.stroke();
+      A.star(g, 410, 394, 13, 5.5); fs(g, BRASSL, 3); A.star(g, 470, 456, 13, 5.5); fs(g, BRASSL, 3);
+      rosette(g, 470, 394, 11); rosette(g, 410, 456, 11);
+      g.beginPath(); g.moveTo(404, 362); g.lineTo(400, 330); g.lineTo(420, 346); g.lineTo(440, 320); g.lineTo(460, 346); g.lineTo(480, 330); g.lineTo(476, 362); g.closePath(); fs(g, BRASSL, 4);   // the crown
+      for (const [x, y] of [[400, 328], [440, 318], [480, 328]]) { circ(g, x, y, 6); fs(g, BRASS, 2.5); }
+      for (const x of [418, 440, 462]) { circ(g, x, 354, 3.5); g.fillStyle = CORAL; g.fill(); }
+      g.beginPath(); g.moveTo(370, 506); g.quadraticCurveTo(440, 492, 510, 506); g.lineTo(518, 520); g.quadraticCurveTo(440, 506, 362, 520); g.closePath(); fs(g, CREAM, 4);   // the ribbon
+      cut(g, [[392, 508], [488, 508]], 2);
+      // two hooded windows over the arch, lanterns with brass caps either side of it
+      for (const x of [250, 630]) { win(g, x, 362, 36, 76, 5); hood(g, x, 362, 36, 5); }
+      for (const x of [214, 666]) {
+        rr(g, x - 14, 640, 28, 40, 9); fs(g, LIT, 4.5); rr(g, x - 19, 630, 38, 12, 5); fs(g, BRASS, 3.5);
+        g.beginPath(); g.moveTo(x, 630); g.lineTo(x, 612); g.lineTo(x + (x < 440 ? -22 : 22), 612); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        rr(g, x - 8, 680, 16, 8, 3); fs(g, BRASS, 3);
+      }
+      // the turrets: coursed stone, a carved string course, framed arrow slits, a hooded window, an embroidered banner
       for (const x of [90, 790]) {
-        rr(g, x - 86, 220, 172, 780, 16); fs(g, STONE, 7);
-        rr(g, x + 30, 230, 46, 760, 12); g.fillStyle = "rgba(90,110,170,.12)"; g.fill();
-        for (let xx = x - 86; xx < x + 80; xx += 43) { rr(g, xx, 196, 28, 30, 4); fs(g, STONE, 5); }
-        rr(g, x - 90, 224, 180, 14, 6); fs(g, BRASS, 4);
-        for (const y of [300, 640]) win(g, x, y, 30, 64, 4.5);
-        banner(g, x, 430, 84, 180, ROYAL, 5);
+        const tb = () => rr(g, x - 86, 220, 172, 780, 16);
+        tb(); g.fillStyle = STONE; g.fill();
+        g.save(); tb(); g.clip(); bricks(g, x - 86, 238, x + 86, 930, 30, 58, x); bricks(g, x - 86, 930, x + 86, 1000, 70, 86, x + 5); g.restore();
+        tb(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+        rr(g, x + 30, 230, 46, 760, 12); g.fillStyle = "rgba(90,110,170,.13)"; g.fill();
+        for (let xx = x - 86; xx < x + 80; xx += 43) { rr(g, xx, 196, 28, 30, 4); fs(g, STONE, 5); g.fillStyle = "rgba(255,255,255,.45)"; g.fillRect(xx + 5, 201, 18, 5); }
+        frieze(g, x - 90, x + 90, 222, 30, 4.5);
+        win(g, x, 290, 30, 64, 4.5); hood(g, x, 290, 30, 4.5);
+        frieze(g, x - 88, x + 88, 640, 26, 4);
+        slit(g, x, 690, 70, 4.5); slit(g, x, 806, 70, 4.5);
+        banner(g, x, 410, 84, 196, ROYAL, 5);
+        rr(g, x - 92, 922, 184, 14, 5); fs(g, STONED, 4.5);
         roof(g, x, 214, 112, 300, ROYAL, 8);
       }
     }, 1.4);
@@ -503,7 +650,7 @@ window.SKYWORLD = (() => {
     for (const [fx0, ft, fw] of FALLS) {
       const im = A.pick(fr, fw * k * 2 * DPRn), fh = (1500 - ft) * k + hgt * 0.1;
       g.drawImage(im, x0 + (fx0 - fw) * k, y0 + (ft - 22) * k, fw * 2 * k, fh);
-      const cw = hgt * 0.2; g.drawImage(A.pick(SPR.cpuff, cw * DPRn), x0 + fx0 * k - cw / 2, y0 + 1500 * k + hgt * 0.1 - cw * 0.36, cw, cw * 190 / 360);
+      const cw = hgt * 0.2 * 408 / 360; g.drawImage(A.pick(SPR.cpuff, cw * DPRn), x0 + fx0 * k - cw / 2, y0 + 1500 * k + hgt * 0.1 - cw * 0.36 * 360 / 408, cw, cw * 190 / 408);   // (408: the padded puff)
       for (let j = 0; j < 2; j++) {   // spray glinting where the water lands
         const tw = Math.sin(t * 5 + fx0 + j * 2.1), r = hgt * 0.022 * (0.6 + 0.4 * tw);
         if (tw > -0.3) { g.globalAlpha = alpha * (0.4 + 0.5 * tw); g.drawImage(TWINK, x0 + (fx0 + (j ? 40 : -44)) * k - r, y0 + (1430 + j * 40) * k - r, r * 2, r * 2); }
@@ -616,7 +763,7 @@ window.SKYWORLD = (() => {
       const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR);
       for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L.img, ox, hy + L.y, sky.w, L.h); }
       if (li === 0 && SPR) for (let i = 0; i < 2; i++) {   // two floating isles far off, their waterfalls running
-        const m = SPR["fisle" + i + "_" + mod(Math.floor(t * 8 + i), 3)], iw = H * (0.16 + i * 0.05), x = mod(W * (0.2 + i * 0.75) - skyX * 0.14, W * 1.6) - W * 0.3;
+        const m = SPR["fisle" + i + "_" + mod(Math.floor(t * 8 + i), 3)], iw = H * (0.16 + i * 0.05), x = mod(W * (0.2 + i * 0.75) - skyX * 0.06, W * 1.6) - W * 0.3;
         const y = hy + sky.h * (0.1 - i * 0.18) + Math.sin(t * 0.7 + i * 2) * H * 0.006, im = A.pick(m, iw * DPR);
         g.drawImage(im, px(x - iw / 2, DPR), px(y - iw * 1.3, DPR), iw, iw * 1.3);
         if (i === 0) sails(g, x - iw / 2 + MILL.x / 600 * iw, y - iw * 1.3 + MILL.y / 600 * iw, MILL.r / 600 * iw, t * 1.2);
@@ -638,13 +785,18 @@ window.SKYWORLD = (() => {
     if (!me || !SPR || !SPR.citadel || !TR) return;
     const i = TR.at(me.z).i, N = TR.N, gate = TR.stretch.court + 3, dA = mod(gate - i, N);
     const farX = mod(W * 0.3 - skyX * 0.05, W * 1.6) - W * 0.3;   // the sun is always 0.8 of a view away
-    const w = clamp((520 - dA) / 160, 0, 1);
+    // Jaime: it "zooms around" as you drive. Far off it now drifts with the sky like the sun (very far away), and only in
+    // the home straight does it glide, slowly and with a speed limit, over to where the road leads, so it never swings
+    const w = clamp((250 - dA) / 130, 0, 1);
     let tx = farX;
-    if (w > 0) { const s = TR.segs[(i + Math.min(dA, 190)) % N]; if (s.p1.camera.z > 1) tx = lerp(farX, clamp(s.p1.screen.x, -W * 0.6, W * 1.6), w); }
+    if (w > 0) { const s = TR.segs[(i + Math.min(dA, 190)) % N]; if (s.p1.camera.z > 1) tx = lerp(farX, clamp(s.p1.screen.x, -W * 0.3, W * 1.3), w); }
     const th = H * (0.27 + 0.33 * clamp((520 - dA) / 470, 0, 1));
     const dt = clamp(t - HC.t, 0, 0.2); HC.t = t;
-    if (HC.x == null || Math.abs(tx - HC.x) > W * 0.9 || dt === 0) { HC.x = tx; HC.h = th; }
-    else { const k = Math.min(1, dt * 5); HC.x += (tx - HC.x) * k; HC.h += (th - HC.h) * k; }
+    if (HC.x == null || dt === 0 || (w === 0 && Math.abs(tx - HC.x) > W * 0.9)) { HC.x = tx; HC.h = th; }   // (the far drift wraps off-screen)
+    else {
+      const lim = W * (w > 0 ? 0.16 : 0.5) * dt;
+      HC.x += clamp((tx - HC.x) * Math.min(1, dt * (w > 0 ? 1.6 : 6)), -lim, lim); HC.h += (th - HC.h) * Math.min(1, dt * 2);
+    }
     const a = clamp((dA - 14) / 26, 0, 1) * clamp((N - 260 - dA) / 60, 0, 1);
     if (a <= 0.01) return;
     const far = clamp((dA - 150) / 300, 0, 1), base = horizon - H * 0.03 - HC.h * (0.05 + 0.2 * far) + Math.sin(t * 0.6) * H * 0.006;
@@ -757,6 +909,7 @@ window.SKYWORLD = (() => {
     VK = (chh - hz) / (1300 * cw / 2);   // screen pixels up per world unit, per road half-width pixel
   }
   function cable(g, sp, sx, sy, ww, clip, t, draw, SP) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     const B = TR.bridges[sp.b], rw = ww * 1300 / WW[sp.kind], P = prev[sp.b];
     if (!sp.tower && !sp.anchor && rw < 4 && sp.n % 6 !== 1) return;   // far off: one hanger in three is plenty
     if (sp.tower) draw(SP[sp.kind], sx, sy, ww, clip);
@@ -764,33 +917,33 @@ window.SKYWORLD = (() => {
     const off = B.cx * rw, yT = sy - (sp.h + wob) * vk, yR = sy - B.rail * vk, xl = sx - off, xr = sx + off;
     const clipIt = clip < sy - 1;
     if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
-    g.lineCap = "round";
+    g.lineCap = "round"; const fadeA = Math.max(0, Math.min(1, (Wv * 2.4 - rw) / (Wv * 1.1))); if (fadeA <= 0) { if (clipIt) g.restore(); return; } g.globalAlpha = fadeA;   // fades out over the last few road pieces
     if (!sp.tower && !sp.anchor && rw > 2.5) {   // the hangers
       g.beginPath(); g.moveTo(xl, sy); g.lineTo(xl, yT); g.moveTo(xr, sy); g.lineTo(xr, yT);
-      g.strokeStyle = B.rope ? ROPEC : HANGC; g.lineWidth = Math.max(0.7, rw * (B.rope ? 0.018 : 0.02)); g.stroke();
+      g.strokeStyle = B.rope ? ROPEC : HANGC; g.lineWidth = Math.min(Math.max(0.7, rw * (B.rope ? 0.018 : 0.02)), LWX); g.stroke();
       if (!B.rope && rw > 4) {   // the grand bridge's ornate railing: wood posts with gold knobs, and brass bands on the cable
-        g.lineWidth = Math.max(1.2, rw * 0.034); g.strokeStyle = O;
+        g.lineWidth = Math.min(Math.max(1.2, rw * 0.034), LWX); g.strokeStyle = O;
         g.beginPath(); g.moveTo(xl, sy); g.lineTo(xl, yR); g.moveTo(xr, sy); g.lineTo(xr, yR); g.stroke();
-        g.lineWidth = Math.max(0.8, rw * 0.02); g.strokeStyle = WOODB; g.stroke();
+        g.lineWidth = Math.min(Math.max(0.8, rw * 0.02), LWX); g.strokeStyle = WOODB; g.stroke();
         const kr = Math.max(1.1, rw * 0.026), br = Math.max(1.2, rw * 0.03);
         for (const x of [xl, xr]) {
-          g.beginPath(); g.arc(x, yR, kr, 0, Math.PI * 2); g.fillStyle = BRASSL; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.7, kr * 0.45); g.stroke();
+          g.beginPath(); g.arc(x, yR, kr, 0, Math.PI * 2); g.fillStyle = BRASSL; g.fill(); g.strokeStyle = O; g.lineWidth = Math.min(Math.max(0.7, kr * 0.45), LWX); g.stroke();
           g.beginPath(); g.ellipse(x, yT, br * 0.8, br * 1.3, 0, 0, Math.PI * 2); g.fillStyle = BRASS; g.fill(); g.stroke();
         }
       }
     }
     if (P && rw < g.canvas.width / DPRn * 1.6) {   // (a cable end right under the camera would smear across the view)
-      const lw = Math.min(18, Math.max(1.1, (rw + P.rw) / 2 * (B.rope ? 0.04 : 0.065)));
+      const lw = Math.min(Wv * 0.0062, 18, Math.max(1.1, (rw + P.rw) / 2 * (B.rope ? 0.04 : 0.065)));
       g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
-      g.strokeStyle = O; g.lineWidth = lw + Math.max(1, lw * 0.6); g.stroke();
-      g.strokeStyle = B.rope ? ROPEC : CABLE; g.lineWidth = lw; g.stroke();
+      g.strokeStyle = O; g.lineWidth = Math.min(lw + Math.max(1, lw * 0.6), LWX); g.stroke();
+      g.strokeStyle = B.rope ? ROPEC : CABLE; g.lineWidth = Math.min(lw, LWX); g.stroke();
       if (!sp.tower && !P.tower) {   // the handrail (a gold rail over a wood one on the grand bridge)
         g.beginPath(); g.moveTo(P.xl, P.yR); g.lineTo(xl, yR); g.moveTo(P.xr, P.yR); g.lineTo(xr, yR);
-        if (B.rope) { g.strokeStyle = ROPEC; g.lineWidth = Math.max(0.8, rw * 0.025); g.stroke(); }
+        if (B.rope) { g.strokeStyle = ROPEC; g.lineWidth = Math.min(Math.max(0.8, rw * 0.025), LWX); g.stroke(); }
         else {
-          const hl = Math.max(1, rw * 0.032); g.strokeStyle = O; g.lineWidth = hl + Math.max(0.8, hl * 0.5); g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = hl; g.stroke();
+          const hl = Math.min(Wv * 0.0062, Math.max(1, rw * 0.032)); g.strokeStyle = O; g.lineWidth = Math.min(hl + Math.max(0.8, hl * 0.5), LWX); g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = Math.min(hl, LWX); g.stroke();
           g.beginPath(); g.moveTo(P.xl, (P.yR + P.sy) / 2); g.lineTo(xl, (yR + sy) / 2); g.moveTo(P.xr, (P.yR + P.sy) / 2); g.lineTo(xr, (yR + sy) / 2);
-          g.strokeStyle = WOODB; g.lineWidth = Math.max(0.7, rw * 0.018); g.stroke();
+          g.strokeStyle = WOODB; g.lineWidth = Math.min(Math.max(0.7, rw * 0.018), LWX); g.stroke();
         }
       }
     }
@@ -806,22 +959,23 @@ window.SKYWORLD = (() => {
       const im = SP[sp.kind][0], h = ww * im.height / im.width;
       for (const ix of B.rope ? [52, 588] : [96, 664]) pennant(g, sx + (ix / im.width - 0.5) * ww, sy - h * (1 - (B.rope ? 30 : 8) / im.height), rw * (B.rope ? 0.22 : 0.3), t, ix + sp.b, B.rope ? TEAL : ROYAL);
     }
-    if (clipIt) g.restore();
+    g.globalAlpha = 1; if (clipIt) g.restore();
     prev[sp.b] = { xl, xr, yT, yR, rw, sy, tower: !!sp.tower };
   }
   // the sky strips' low rails: a post either side every 2 road pieces, a brass top rail and a wood one joining them
   const sPrev = [];
   function skyRail(g, sp, sx, sy, ww, clip, draw, SP) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     const rw = ww * 1300 / WW.spost, P = sPrev[sp.st], pw = rw * 100 / 1300, yT = sy - 300 * VK * rw, yM = sy - 160 * VK * rw;
     const xl = sx - rw * 1.31, xr = sx + rw * 1.31;
     if (P && rw > 1.2) {
       const clipIt = clip < sy - 1;
       if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
-      const lw = Math.max(0.8, Math.min(rw, P.rw * 1.6) * 0.017);
+      const lw = Math.min(Wv * 0.0062, Math.max(0.8, Math.min(rw, P.rw * 1.6) * 0.017));
       g.lineCap = "round";
-      g.beginPath(); g.moveTo(P.xl, P.yM); g.lineTo(xl, yM); g.moveTo(P.xr, P.yM); g.lineTo(xr, yM); g.strokeStyle = WOODB; g.lineWidth = lw * 0.7; g.stroke();
+      g.beginPath(); g.moveTo(P.xl, P.yM); g.lineTo(xl, yM); g.moveTo(P.xr, P.yM); g.lineTo(xr, yM); g.strokeStyle = WOODB; g.lineWidth = Math.min(lw * 0.7, LWX); g.stroke();
       g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
-      g.strokeStyle = O; g.lineWidth = lw + Math.max(0.7, lw * 0.45); g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = lw; g.stroke();
+      g.strokeStyle = O; g.lineWidth = Math.min(lw + Math.max(0.7, lw * 0.45), LWX); g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = Math.min(lw, LWX); g.stroke();
       if (clipIt) g.restore();
     }
     if (rw > 2) for (const x of [xl, xr]) draw(SP.spost, x, sy, pw, clip);
@@ -856,10 +1010,11 @@ window.SKYWORLD = (() => {
     if (sp.end === 1) dPrev = pts;
   }
   function chains(g, a, b) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     const lw = Math.max(1, Math.min(a.rw, b.rw) * 0.022);
     g.beginPath(); g.moveTo(a.xl, a.y); g.lineTo(b.xl, b.y); g.moveTo(a.xr, a.y); g.lineTo(b.xr, b.y);
-    g.strokeStyle = O; g.lineWidth = lw * 1.8; g.stroke();
-    g.setLineDash([lw * 1.6, lw * 1.1]); g.strokeStyle = CHAIN; g.lineWidth = lw; g.stroke(); g.setLineDash([]);
+    g.strokeStyle = O; g.lineWidth = Math.min(lw * 1.8, LWX); g.stroke();
+    g.setLineDash([lw * 1.6, lw * 1.1]); g.strokeStyle = CHAIN; g.lineWidth = Math.min(lw, LWX); g.stroke(); g.setLineDash([]);
   }
 
   // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
@@ -965,6 +1120,7 @@ window.SKYWORLD = (() => {
       cpuff: 1400, chouse0: 1600, chouse1: 1600, spire: 1500, fisle0: 5000, fisle1: 5000, balloon0: 1400, balloon1: 1400, balloon2: 1400,
       rainbow: 8840, pwall: 9880, hpar: 1150, pennant: 520, ctower: 1300, cwall: 1800, keep: 7000, gate: 5720, dpost: 1300, dtip: 1300,
       ssign: 1000, dsign: 700 });
+    for (const k in PADS) if (PADS[k][0] && WORLD_W[k]) WORLD_W[k] *= (PADS[k][1] + 2 * PADS[k][0]) / PADS[k][1];   // padded sides: same size art
     WW = WORLD_W; SPR = SP;
     const radial = (size, stops) => A.bake(size, size, (g) => { const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); stops.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, size, size); }, 1);
     GLOW = radial(64, [[0, "rgba(255,226,150,.95)"], [0.4, "rgba(255,210,130,.35)"], [1, "rgba(255,200,120,0)"]]);
@@ -974,5 +1130,5 @@ window.SKYWORLD = (() => {
     SOFTB = radial(96, [[0, "rgba(255,255,255,.95)"], [0.5, "rgba(255,252,250,.6)"], [1, "rgba(255,250,248,0)"]]);
   }
 
-  return { bake: bakeAll, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card };
+  return { hc: HC, bake: bakeAll, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card };
 })();

@@ -10,6 +10,10 @@
 window.WEST = (() => {
   "use strict";
   const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  // (art round 3, clip audit) bake with a margin, pt on top and pl each side, so a puff, cherry or glow that bulges past
+  // the old edge isn't cut flat; the art keeps its size and place (WORLD_W grows with pl, see bakeAll)
+  const PADS = {};
+  function padBake(key, pl, pt, w, h, fn, res) { if (key) PADS[key] = [pl, w]; return bake(w + 2 * pl, h + pt, (g) => { g.translate(pl, pt); fn(g, w, h); }, res); }
   const SOFT = "#9a6e50", CREAM = "#fffdf8", CORAL = "#f08a7a", TEAL = "#7cc9c0", YEL = "#ffe08a", WOOD = "#c99560",
     WOODD = "#a9784e", WOODL = "#ebc690", PINK = "#ffb8c8", BLUE = "#9cc7ea", RED = "#e98a62",
     REDL = "#f4ad80", CACT = "#86c873", CACTL = "#b2e092", BOOT = "#c8714a", BOOTL = "#e89a66", DARK = "#7a5545";
@@ -502,8 +506,9 @@ window.WEST = (() => {
       A.star(g, 410, 179, 12, 5.5); fs(g, RED, 3.5);
     });
   }
+  const XSIG_PT = 44;   // (the crossbuck's top margin)
   function xsig() {   // the crossing signal: a crossbuck, a little bell, and two red lamps on a bar (lit in special())
-    return bake(240, 660, (g) => {
+    return padBake(null, 0, XSIG_PT, 240, 660, (g) => {
       shadow(g, 120, 652, 70, 8);
       rr(g, 84, 604, 72, 48, 8); fs(g, "#d9d2c4", 6);
       rr(g, 108, 110, 24, 500, 8); fs(g, CREAM, 6);
@@ -558,7 +563,7 @@ window.WEST = (() => {
   }
   // a dust devil: a sandy swirl, three frames
   function devil(f) {
-    return bake(200, 420, (g) => {
+    return padBake("devil" + f, 30, 0, 200, 420, (g) => {
       for (let i = 0; i < 7; i++) {
         const y = 400 - i * 56, w = 26 + i * 12 + Math.sin(i + f * 2.1) * 6, x = 100 + Math.sin(i * 0.9 + f * 2.1) * 14;
         ell(g, x, y, w, 15 + i * 2); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 4; g.fillStyle = i % 2 ? "rgba(246,210,150,.72)" : "rgba(255,230,190,.72)"; g.fill(); g.stroke();
@@ -830,7 +835,7 @@ window.WEST = (() => {
     if (k === "xsig") {   // the crossing signal: its two red lamps take turns while a train's coming
       draw(SP.xsig, sx, sy, ww, clip);
       const X = sp.xing; if (!X || !X.flash) return true;
-      const u = ww / 240, h = ww * SP.xsig[0].height / SP.xsig[0].width, top = sy - h, lit = mod(Math.floor(t * 2.6), 2);
+      const u = ww / 240, h = ww * SP.xsig[0].height / SP.xsig[0].width, top = sy - h + XSIG_PT * u, lit = mod(Math.floor(t * 2.6), 2);
       for (const [lx, n] of [[56, 0], [184, 1]]) {
         const x = sx + (lx - 120) * u, y = top + 300 * u;
         if (y > clip) continue;
@@ -959,6 +964,7 @@ window.WEST = (() => {
       saguaro0: 620, saguaro1: 620, saguaro2: 620, cliff0: 1850, cliff1: 1850, cliff2: 1850, devil: 600,
       barrel: 360, prickly: 440, sage: 440, dflowers: 330, rocks: 640, mesa0: 4200, mesa1: 5600, rail: 1150, wheel: 420, wagon: 1500,
       stack: 760, pump: 1050, trestle: 4600, xsig: 560, bpost: 330, brail: 1150, weedfar: 480 });
+    for (const k in PADS) if (PADS[k][0] && WORLD_W[k]) WORLD_W[k] *= (PADS[k][1] + 2 * PADS[k][0]) / PADS[k][1];   // padded sides: same size art
     HAWK = [0, 1].map((f) => A.bake(140, 84, (g) => { g.translate(70, 44); hawk(g, f); }));
     GRAIN = A.bake(20, 20, (g) => { circ(g, 10, 10, 7); g.fillStyle = "#e9b878"; g.fill(); g.strokeStyle = "rgba(122,78,50,.4)"; g.lineWidth = 2; g.stroke(); });
     PUFF = A.puff();

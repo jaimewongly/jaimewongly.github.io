@@ -96,8 +96,13 @@ window.JUNGLE = (() => {
     g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2, x1, y1);
     g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = col || LEAFD; g.lineWidth = 6; g.stroke();
   }
+  // (art round 3) a picture baked with a margin round it, so leaf clumps that bulge past the old edge aren't cut flat.
+  // The art keeps its size and place: only the top and side margins are added, and WORLD_W grows with the sides.
+  const PADS = {}, GLC = {};
+  function padBake(key, pl, pt, w, h, fn, res) { PADS[key] = [pl, pt, w]; return bake(w + 2 * pl, h + pt, (g) => { g.translate(pl, pt); fn(g); }, res); }
+  const GL = (k) => GLC[k] || (GLC[k] = PADS[k] ? GLOWS[k].map(([x, y, r]) => [x + PADS[k][0], y + PADS[k][1], r]) : GLOWS[k]);   // live glows, in the padded picture
   function bigLeaf(v) {   // 0: monstera, 1: banana leaves, 2: elephant ears
-    return bake(440, 380, (g) => {
+    return padBake("leaf" + v, 26, 20, 440, 380, (g) => {
       shadow(g, 220, 370, 190, 9);
       if (v === 0) {
         for (const [a, l, c] of [[-2.5, 210, LEAFD], [-0.6, 210, LEAF], [-1.9, 200, LEAF], [-1.2, 230, LEAFL]]) { const ex = 220 + Math.cos(a) * l * 0.55, ey = 360 + Math.sin(a) * l * 0.55; stem(g, 220, 370, ex, ey, 10); leafShape(g, ex, ey, l * 0.75, l * 0.32, a, c, 1); }
@@ -170,7 +175,7 @@ window.JUNGLE = (() => {
   }
   function jungleTree(v) {   // a tall jungle tree: flared buttress roots, a grooved bark trunk, a fluffy colour-blocked crown
     const tall = [900, 1000, 860][v];
-    return bake(420, tall, (g) => {
+    return padBake("jtree" + v, 26, 36, 420, tall, (g) => {
       shadow(g, 210, tall - 6, 190, 10);
       const tw = [56, 70, 48][v], top = 250, foot = tall - 6;
       const trunk = () => { g.beginPath(); g.moveTo(210 - tw, top); g.lineTo(210 - tw * 1.06, foot - 150); g.quadraticCurveTo(210 - tw - 30, foot - 30, 40, foot); g.lineTo(380, foot);
@@ -191,7 +196,7 @@ window.JUNGLE = (() => {
       const blobs = [[210, 150, 140], [100, 210, 96], [320, 210, 96], [150, 90, 96], [280, 90, 96], [210, 236, 104]];
       crown(g, blobs, v === 2 ? ["#2c8a80", TEAL, TEALL, "#c6f6ec"] : [LEAFD, LEAF, LEAFL, "#c8f0a8"], 8);
       if (v === 0) for (const [x, y] of [[130, 180], [260, 120], [300, 230]]) { circ(g, x, y, 12); fs(g, PINK, 4); circ(g, x, y, 4); g.fillStyle = YEL; g.fill(); }   // flowers in the crown
-    });
+    }, 1.9);   // (1.9x: padded, the tallest one stays under 2000 px)
   }
 
   // ---------- the great tree ----------
@@ -268,7 +273,7 @@ window.JUNGLE = (() => {
   // a great branch growing out of the trunk right over the road: you drive under it. Leaf clumps along it, vines and
   // lanterns hanging down (well above your head). Seen from the road, the trunk end is on the left.
   function treeBranch(k) {
-    return bake(1600, 900, (g) => {
+    return padBake("tbranch" + k, 0, 60, 1600, 900, (g) => {
       const path = () => { g.beginPath(); g.moveTo(-20, 150); g.bezierCurveTo(400, 170 + k * 30, 900, 250, 1560, 200 - k * 40); g.lineTo(1560, 236 - k * 40); g.bezierCurveTo(900, 330, 400, 290 + k * 30, -20, 330); g.closePath(); };
       path(); barkFill(g, -20, 1560, 140, 340, BARK, 9 + k); path(); fs(g, null, 9);
       g.beginPath(); g.moveTo(-20, 176); g.bezierCurveTo(400, 196 + k * 30, 900, 266, 1540, 212 - k * 40); g.strokeStyle = BARKL; g.lineWidth = 7; g.stroke();
@@ -302,7 +307,7 @@ window.JUNGLE = (() => {
     });
   }
   function lampPost() {   // the lookout's lantern posts at the top of the tree
-    return bake(160, 420, (g) => {
+    return padBake("lpost", 0, 16, 160, 420, (g) => {
       shadow(g, 80, 414, 50, 5);
       rr(g, 70, 100, 20, 316, 7); fs(g, WOODD, 5);
       g.beginPath(); g.moveTo(80, 104); g.quadraticCurveTo(60, 200, 84, 300); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = LEAFL; g.lineWidth = 3; g.stroke();
@@ -311,7 +316,7 @@ window.JUNGLE = (() => {
     });
   }
   function crownGate() {   // THE TOP: two great branches arch over the lookout, leaf clumps, lanterns and a sign
-    return bake(1800, 1200, (g) => {
+    return padBake("crowngate", 0, 60, 1800, 1200, (g) => {
       for (const sd of [-1, 1]) {
         const cx = 900 + sd * 640;
         const p = () => { g.beginPath(); g.moveTo(cx - 60 * sd, 1200); g.bezierCurveTo(cx - 40 * sd, 900, cx - 10 * sd, 560, 900 + sd * 260, 250); g.lineTo(900 + sd * 140, 240); g.bezierCurveTo(cx - 140 * sd, 560, cx - 150 * sd, 900, cx - 200 * sd, 1200); g.closePath(); };
@@ -336,14 +341,14 @@ window.JUNGLE = (() => {
     });
   }
   function canopy(v) {   // a cloud of leaves: the treetops around you up in the canopy
-    return bake(560, 320, (g) => {
+    return padBake("canopy" + v, 30, 16, 560, 320, (g) => {
       const blobs = v ? [[100, 230, 90], [220, 180, 120], [360, 200, 110], [470, 240, 80], [280, 260, 90]] : [[120, 220, 110], [260, 170, 130], [400, 220, 110], [200, 270, 80], [330, 270, 80]];
       crown(g, blobs, v ? [LEAFD, LEAF, LEAFL, "#c8f0a8"] : ["#2f8a50", "#4fae66", "#86d08a", "#c0ecb4"], 8);
       if (v) for (const [x, y] of [[180, 150], [400, 180]]) { circ(g, x, y, 11); fs(g, PINK, 4); }
     });
   }
   function twig() {
-    return bake(220, 200, (g) => {
+    return padBake("twig", 0, 24, 220, 200, (g) => {
       g.beginPath(); g.moveTo(110, 200); g.quadraticCurveTo(100, 120, 140, 60); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 7; g.stroke();
       for (const [x, y, a] of [[118, 130, -2.4], [128, 100, -0.7], [140, 62, -1.8], [138, 64, -0.5]]) leafShape(g, x, y, 70, 22, a, LEAF, 0);
     });
@@ -390,7 +395,7 @@ window.JUNGLE = (() => {
     }, 1);
   }
   function rootGate() {   // the root arch at the foot of the great tree, with its name board
-    return bake(1700, 1100, (g) => {
+    return padBake("rootgate", 0, 64, 1700, 1100, (g) => {
       for (const sd of [-1, 1]) {
         const cx = 850 + sd * 760;
         g.beginPath(); g.moveTo(cx - 120 * sd, 1096); g.bezierCurveTo(cx - 40 * sd, 800, cx, 500, 850 + sd * 300, 160); g.lineTo(850 + sd * 160, 150);
@@ -422,7 +427,7 @@ window.JUNGLE = (() => {
       rr(g, 20, 90, 360, 130, 22); fs(g, WOOD, 8); rr(g, 38, 106, 324, 98, 16); fs(g, "#f3d9a6", 0);
       g.beginPath(); g.moveTo(200, 120); g.lineTo(226, 146); g.lineTo(212, 146); g.lineTo(212, 164); g.lineTo(188, 164); g.lineTo(188, 146); g.lineTo(174, 146); g.closePath(); fs(g, CORAL, 4);
       words(g, v ? "Nearly at the top!" : "Halfway up!", 200, 188, 300, 34);
-      leafShape(g, 30, 100, 70, 22, -2.6, LEAF, 0); leafShape(g, 370, 100, 70, 22, -0.5, LEAFD, 0);
+      leafShape(g, 62, 100, 52, 18, -2.6, LEAF, 0); leafShape(g, 338, 100, 52, 18, -0.5, LEAFD, 0);
       lantern(g, 200, 260, 1.2, LAMPC[v ? 0 : 3]);
     });
   }
@@ -512,8 +517,8 @@ window.JUNGLE = (() => {
       // the crown: big clouds of leaves, with a few branches poking out
       for (const [x1, y1, x2, y2] of [[600, 640, 330, 470], [800, 640, 1080, 450], [700, 620, 700, 380]]) { g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + 40, x2, y2); g.strokeStyle = O; g.lineWidth = 46; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 32; g.stroke(); }
       for (const [x1, y1, x2, y2] of [[560, 660, 0, 560], [840, 660, 1400, 560]]) { g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2, y1 - 60, x2, y2); g.strokeStyle = O; g.lineWidth = 40; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 26; g.stroke(); }
-      const blobs = [[700, 300, 290], [380, 420, 230], [1020, 420, 230], [190, 560, 170], [1210, 560, 170], [520, 560, 200], [880, 560, 200], [700, 520, 200],
-        [-120, 520, 180], [1520, 520, 180], [-200, 620, 110], [1600, 620, 110], [40, 450, 150], [1360, 450, 150]];
+      const blobs = [[700, 330, 290], [380, 420, 230], [1020, 420, 230], [190, 560, 170], [1210, 560, 170], [520, 560, 200], [880, 560, 200], [700, 520, 200],
+        [-90, 520, 180], [1490, 520, 180], [-160, 620, 110], [1560, 620, 110], [40, 450, 150], [1360, 450, 150]];
       crown(g, blobs, ["#2f8f4e", "#4fc06a", "#8edc84", "#d0f4b0"], 12);
       // glowing flowers and gold beetle charms hanging in the crown
       for (const [x, y, c] of [[300, 520, "#ff9fc0"], [560, 380, LEAFY], [860, 330, "#ff9fc0"], [1120, 520, LEAFY], [700, 160, "#ffd86a"], [460, 620, "#ffd86a"], [960, 620, "#ff9fc0"]]) { circ(g, x, y, 26); g.fillStyle = "rgba(255,255,220,.45)"; g.fill(); circ(g, x, y, 15); fs(g, c, 5); }
@@ -568,8 +573,10 @@ window.JUNGLE = (() => {
     }, 1);
     // a row of jungle trees far off (they wrap, so the tiles join): bark trunks with a shaded side, fluffy colour-blocked
     // crowns (art round 2: no more flat green circles), and a scalloped understory along the bottom
-    const layer = (fill, line, trunk, crowns, base, dense, depth) => A.bake(w * DPR, h * DPR, (c) => {
-      c.scale(DPR, DPR); c.lineJoin = "round";
+    // (art round 3: LP of headroom over the tiles, so the tallest crowns' tops aren't cut flat when the rows sink)
+    const LP = Math.ceil(h * 0.34);
+    const layer = (fill, line, trunk, crowns, base, dense, depth) => A.bake(w * DPR, (h + LP) * DPR, (c) => {
+      c.scale(DPR, DPR); c.translate(0, LP); c.lineJoin = "round";
       seed = Math.round(base * 100);
       const pal = [tint(fill, -0.16 * depth), fill, tint(fill, 0.22 * depth), depth > 0.6 ? tint(fill, 0.4) : null];
       const trees = [];
@@ -605,7 +612,7 @@ window.JUNGLE = (() => {
         if (k < 2) { c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, river(x) - rw); for (let x = w; x >= 0; x -= 8) c.lineTo(x, river(x) + rw); c.closePath(); c.fillStyle = "#7fd0e6"; c.fill();
           c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, river(x) - rw * 0.3); c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = Math.max(1, rw * 0.3); c.stroke(); }
         let row = 0;
-        for (let y = r0 * 1.1; y < th + r0; row++) {
+        for (let y = r0 * 1.5; y < th + r0; row++) {   // (the first row starts low enough that its tops aren't cut)
           const f = y / th, r = r0 * (0.8 + f * 0.7);
           for (let x = -r + (row % 2) * r * 0.7; x < w + r; x += r * (1.2 + rnd() * 0.5)) {
             const yy = y + rnd() * r * 0.35, rr2 = r * (0.8 + rnd() * 0.45);
@@ -634,13 +641,13 @@ window.JUNGLE = (() => {
     // far misty hills on the horizon, only seen from up high (a soft treeline along their tops)
     const hlh = Math.round(H * 0.1), hills = A.bake(w * DPR, hlh * DPR, (c) => {
       c.scale(DPR, DPR); seed = 31;
-      const top = (x) => hlh * (0.45 + 0.25 * Math.sin(x / w * Math.PI * 6) + 0.12 * Math.sin(x / w * Math.PI * 14 + 1));
+      const top = (x) => hlh * (0.58 + 0.25 * Math.sin(x / w * Math.PI * 6) + 0.12 * Math.sin(x / w * Math.PI * 14 + 1));
       c.beginPath(); c.moveTo(0, hlh); for (let x = 0; x <= w; x += 6) c.lineTo(x, top(x)); c.lineTo(w, hlh); c.closePath(); c.fillStyle = "#bcdcd6"; c.fill();
       for (let x = 0; x <= w; x += 7) { circ(c, x, top(x) + 1, 4 + rnd() * 2); c.fillStyle = "#b0d4cc"; c.fill(); }
       c.beginPath(); c.moveTo(0, hlh); for (let x = 0; x <= w; x += 6) c.lineTo(x, hlh * 0.75 + 0.12 * hlh * Math.sin(x / w * Math.PI * 10 + 2)); c.lineTo(w, hlh); c.closePath(); c.fillStyle = "#a9d2c4"; c.fill();
     }, 1);
     const SC = window.SCENE.parts;
-    sky = { key: W + "x" + H + "x" + DPR, w, h, hh, haze, fringe, fh, down, hills, hlh,
+    sky = { key: W + "x" + H + "x" + DPR, w, h, LP, hh, haze, fringe, fh, down, hills, hlh,
       floor: grad("#d6f0b0", "#b7e4b4", "#e6f6d6"), high: grad("#4fb0ec", "#9fdcf2", "#e8f8ee"),
       layers: [layer("#bfe6c8", "rgba(80,130,90,.35)", "#a9d4b4", 0.18, 0.62, 70, 0.5), layer("#86c98e", "rgba(60,100,60,.5)", "#7ab486", 0.3, 0.76, 90, 0.8), layer("#57ad66", O, "#8e6a4a", 0.42, 0.88, 120, 1)],
       sun: SC.sunArt(H * 0.34 * DPR / 200), clouds: [0, 1].map((k) => { const cw = W * [0.14, 0.2][k]; return { img: SC.cloudArt(k, cw * DPR / 240), w: cw }; }) };
@@ -665,7 +672,7 @@ window.JUNGLE = (() => {
     [0.08, 0.18, 0.36].forEach((sp, li) => {
       const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR), dy = sk * (0.86 + li * 0.08);
       if (hy + dy >= horizon) return;   // sunk right out of sight
-      for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L, ox, hy + dy, sky.w, sky.h); }
+      for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L, ox, hy + dy - sky.LP, sky.w, sky.h + sky.LP); }
     });
     const ground = rgb(mix(hex("#6fb85a"), hex("#cbe8d2"), clamp(alt * 2.5, 0, 1)));
     g.fillStyle = ground; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
@@ -792,11 +799,11 @@ window.JUNGLE = (() => {
       g.globalAlpha = f;
       const m = k[0] === "v" ? SP[k + "_" + mod(Math.floor(t * 2.5 + sp.ph), 3)] : SP[k];
       draw(m, sx, sy, ww, clip);
-      if (GLOWS[k]) glows(g, GLOWS[k], sx, sy, ww, m[0].width, m[0].height, clip, t, sp.ph || 0);
+      if (GLOWS[k]) glows(g, GL(k), sx, sy, ww, m[0].width, m[0].height, clip, t, sp.ph || 0);
       g.globalAlpha = 1;
       return true;
     }
-    if (k === "lpost") { draw(SP.lpost, sx, sy, ww, clip); glows(g, GLOWS.lpost, sx, sy, ww, 160, 420, clip, t, sp.ph || 0); return true; }
+    if (k === "lpost") { draw(SP.lpost, sx, sy, ww, clip); glows(g, GL("lpost"), sx, sy, ww, 160, 420 + PADS.lpost[1], clip, t, sp.ph || 0); return true; }
     if (k === "jfalls") {
       draw(SP["jfalls_" + mod(Math.floor(t * 9 + sp.ph), 3)], sx, sy, ww, clip);
       const h = ww * 760 / 560, u = ww / 560;
@@ -941,6 +948,7 @@ window.JUNGLE = (() => {
     Object.assign(WORLD_W, { leaf0: 1150, leaf1: 1150, leaf2: 1100, jtree0: 1900, jtree1: 2000, jtree2: 1800, bark0: 2400, bark1: 2400, bark2: 2400, bark3: 2400, bark4: 2400, tbranch0: 3800, tbranch1: 3800, crowngate: 4400, lpost: 420, hsign0: 1500, hsign1: 1500,
       jfalls: 2600, canopy0: 2800, canopy1: 2800, vines0: 3300, vines1: 3300, fern: 640, mush0: 420, mush1: 420, glowmush: 440, gflower: 400, root: 1100,
       shelf: 520, jrail: 1150, rope: 1150, twig: 560, rootramp: 3000, rootgate: 4200, jsign: 950, jumpsign: 560 });
+    for (const k in PADS) { const [pl, , w] = PADS[k]; if (pl && WORLD_W[k]) WORLD_W[k] *= (w + 2 * pl) / w; }   // side margins: same size art
     STANDIN = standIn();
     WINGS = A.bake(100, 100, (g) => { g.beginPath(); g.moveTo(10, 90); g.bezierCurveTo(0, 40, 40, 4, 80, 10); g.bezierCurveTo(100, 30, 70, 80, 10, 90); g.closePath(); g.fillStyle = "rgba(238,243,255,.9)"; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
       g.beginPath(); g.moveTo(14, 84); g.quadraticCurveTo(40, 40, 74, 18); g.strokeStyle = "rgba(160,170,210,.6)"; g.lineWidth = 3; g.stroke(); });

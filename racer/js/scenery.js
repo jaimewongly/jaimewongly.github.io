@@ -6,6 +6,10 @@
 window.SCENE = (() => {
   "use strict";
   const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  // (art round 3, clip audit) bake with a margin, pt on top and pl each side, so a puff, cherry or glow that bulges past
+  // the old edge isn't cut flat; the art keeps its size and place (WORLD_W grows with pl, see bakeAll)
+  const PADS = {};
+  function padBake(key, pl, pt, w, h, fn, res) { if (key) PADS[key] = [pl, w]; return bake(w + 2 * pl, h + pt, (g) => { g.translate(pl, pt); fn(g, w, h); }, res); }
   const INK = O, SOFT = "#9a6e50", CREAM = "#fffdf8", WALL = "#fff1dc", CORAL = "#f08a7a", TEAL = "#7cc9c0",
     YEL = "#ffe08a", WOOD = "#c99560", PINK = "#ffb8c8", BLUE = "#9cc7ea", MINT = "#bfe7e4";
   const lerp = (a, b, p) => a + (b - a) * p;
@@ -113,7 +117,7 @@ window.SCENE = (() => {
     });
   }
   function sunflowers() {
-    return bake(200, 300, (g) => {
+    return padBake(null, 0, 20, 200, 300, (g) => {
       ell(g, 100, 292, 84, 7); g.fillStyle = "rgba(90,60,40,.13)"; g.fill();
       for (const [x, h, r] of [[52, 210, 30], [140, 250, 34], [100, 160, 26]]) {
         g.beginPath(); g.moveTo(x, 292); g.lineTo(x, 292 - h); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#6fb86a"; g.lineWidth = 5; g.stroke();
@@ -198,8 +202,8 @@ window.SCENE = (() => {
 
   // ---------- the far view: sky, sun, clouds, three rows of hills ----------
   function cloudArt(k, res) {   // the town cloud: one soft lozenge with a flat bottom
-    return bake(240, 90, (g) => {
-      g.translate(120, 50); g.scale(4, 4);
+    return bake(240, 98, (g) => {   // (98 tall, puffs 8 lower: the top puff used to touch the canvas top and was cut flat)
+      g.translate(120, 58); g.scale(4, 4);
       g.beginPath();
       if (k) { g.moveTo(-24, 6); g.quadraticCurveTo(-29, 6, -28, 0); g.quadraticCurveTo(-27, -5, -20, -4); g.quadraticCurveTo(-16, -11, -6, -9); g.quadraticCurveTo(2, -15, 12, -8); g.quadraticCurveTo(24, -9, 25, 0); g.quadraticCurveTo(26, 6, 20, 6); }
       else { g.moveTo(-22, 6); g.quadraticCurveTo(-28, 6, -27, 0); g.quadraticCurveTo(-26, -6, -17, -5); g.quadraticCurveTo(-12, -14, 0, -11); g.quadraticCurveTo(10, -16, 16, -6); g.quadraticCurveTo(27, -7, 27, 1); g.quadraticCurveTo(27, 6, 21, 6); }

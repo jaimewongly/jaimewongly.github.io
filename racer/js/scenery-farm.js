@@ -1,0 +1,1093 @@
+// Toot Toot Rally: the beauty layer for Autumn Harvest Farm (js/track-farm.js), a golden-hour farm in harvest colours.
+// The sky: a low golden-hour sun in a peach and honey sky, birds as specks; the far view is the depth ladder: lavender
+// hills far off, rolling golden fields with crop rows (a little red tractor putters along them, puffing; barns, silos and
+// wind pumps stand on them), then a scalloped autumn tree line in pumpkin, russet and gold.
+// The ground is golden stubble with fallen leaves (it's autumn), dirt between the corn in the maze, plank floors in the
+// barn and on the covered bridge, a blue creek under it.
+// By the road: the farmhouse (clapboard, a porch with pumpkins, a brick chimney smoking, a clock in the gable telling the
+// real time, a weathervane swinging on the roof), the hot cider stand (its kettle steaming), hay wagons, hay bales,
+// round bales and corn shocks, pumpkin patches (a caterpillar inching over the big pumpkin), apple trees (now and then an
+// apple drops and bounces), sunflowers (a ladybird walking a leaf) and cattails swaying, split-rail fences, wind pumps
+// turning, a silo, leaf piles.
+// THE CORN MAZE: two rows of tall corn each side, swaying, scarecrows pointing the way at the turns, side alleys that go
+// nowhere ("Dead end!"), fireflies in the shade, the wind pumps and the silo standing up over the corn.
+// THE BIG RED BARN: the hero piece, right across the road at the end of the long straight, doors slid wide open; inside,
+// timber frames with lanterns, sunlight through the windows, hay along the walls, the open back doors glowing.
+// THE COVERED BRIDGE over the creek: a red portal with a shingled roof, windows along its walls letting the light in.
+// Moving all the time: falling leaves swirling, corn and sunflowers swaying, the weathervane, smoke and steam, the wind
+// pumps, the tractor, birds, apples dropping, fireflies, the creek flowing, lanterns flickering.
+// Same house look as the other tracks: flat fills, the chunky brown outline, big pieces baked once, texture on every big
+// flat shape (boards, shingles, bricks, bark, scalloped crowns, shading bands).
+window.FARM = (() => {
+  "use strict";
+  const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  const CREAM = "#fffaf3", BARN = "#d9483b", BARND = "#b5382f", BARNL = "#ec6a55", TRIM = "#fff3e0", ROOFC = "#7d5248", ROOFD = "#653f37",
+    WOOD = "#c99560", WOODD = "#a87444", WOODL = "#e6bb84", HAY = "#f2cd62", HAYD = "#d9ad44", HAYL = "#ffe59a",
+    PUMP = "#ff8a2a", PUMPD = "#e2671c", PUMPL = "#ffad52", PALE = "#ffd79a", PALED = "#eebc72", STEM = "#7a8a3a",
+    LEAF = "#7fae4a", LEAFD = "#5f8f38", CORN = "#d8c25a", CORND = "#b59a3c", CORNL = "#efe08a", CORNG = "#a9b850", COB = "#ffd45e",
+    APPLE = "#e84a3a", ORANGE = "#f29a3a", RUSSET = "#d9603a", GOLDL = "#ffc84a", GOLD = "#ffcf4d",
+    BRICK = "#c8644a", BRICKD = "#a84f3a", STONE = "#d8c8b4", STONED = "#bfae98", TEAL = "#5f9a8c",
+    CLAP = "#fff1dc", CLAPD = "#ecd6b6", SUN = "#ffc93a", SEED = "#7a4a2a";
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const mod = (v, m) => ((v % m) + m) % m;
+  let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const KIT = () => window.SCENE.kit;
+  const shadow = (g, x, y, rx, ry) => { ell(g, x, y, rx, ry); g.fillStyle = "rgba(90,50,30,.16)"; g.fill(); };
+  function words(g, text, cx, cy, maxW, size, col) {
+    g.font = `600 ${size}px Fredoka, Nunito, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    const w = g.measureText(text).width; if (w > maxW) { size *= maxW / w; g.font = `600 ${size}px Fredoka, Nunito, system-ui, sans-serif`; }
+    g.fillStyle = col || O; g.fillText(text, cx, cy + size * 0.04);
+  }
+  const path = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+  // boards: vertical plank lines inside the current clip, knots, a shading band on the right, a light edge on the left
+  function boards(g, x, y, w, h, step, line, shade) {
+    g.strokeStyle = line; g.lineWidth = Math.max(2, step * 0.09);
+    for (let bx = x + step; bx < x + w; bx += step) { g.beginPath(); g.moveTo(bx, y); g.lineTo(bx, y + h); g.stroke(); }
+    seed = 7; g.fillStyle = line;
+    for (let k = 0; k < w / step * 1.2; k++) { const bx = x + Math.floor(rnd() * w / step) * step + step * 0.5, by = y + rnd() * h; ell(g, bx, by, step * 0.07, step * 0.12); g.fill(); }
+    if (shade) { g.fillStyle = "rgba(90,30,20,.16)"; g.fillRect(x + w * 0.78, y, w * 0.22, h); g.fillStyle = "rgba(255,255,255,.16)"; g.fillRect(x, y, w * 0.06, h); }
+  }
+  // scalloped shingle rows inside the current clip
+  function shingles(g, x0, y0, x1, y1, r, col) {
+    g.strokeStyle = col; g.lineWidth = Math.max(3, r * 0.22);
+    for (let y = y0 + r, row = 0; y < y1 + r; y += r * 1.4, row++) { g.beginPath(); for (let x = x0 - r * 2 + (row % 2) * r; x < x1 + r * 2; x += r * 2) { g.moveTo(x - r, y); g.arc(x, y, r, Math.PI, 0, true); } g.stroke(); }
+  }
+  // a scalloped crown of leaves: clusters drawn back to front, each with a darker crescent and a light dab (colour blocks)
+  function crown(g, cx, cy, rx, ry, cols, n, lw, sd) {
+    seed = sd || 31; const cl = [];
+    for (let k = 0; k < n; k++) { const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()); cl.push([cx + Math.cos(a) * rx * d * 0.78, cy + Math.sin(a) * ry * d * 0.74, (0.3 + rnd() * 0.22) * Math.min(rx, ry), (rnd() * cols.length) | 0]); }
+    cl.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, r, c] of cl) {
+      const [base, dk, lt] = cols[c];
+      circ(g, x, y, r); g.fillStyle = base; g.fill();
+      g.save(); circ(g, x, y, r); g.clip();
+      ell(g, x + r * 0.35, y + r * 0.45, r * 0.95, r * 0.7); g.fillStyle = dk; g.fill();
+      ell(g, x - r * 0.35, y - r * 0.38, r * 0.34, r * 0.22, -0.5); g.fillStyle = lt; g.fill();
+      g.restore();
+      circ(g, x, y, r); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    }
+  }
+  const CROWNS = [[[ORANGE, "#d97a26", "#ffc478"], [RUSSET, "#b84a2c", "#f28a62"], [GOLDL, "#e8a832", "#fff0a0"]],
+    [[GOLDL, "#e8a832", "#fff0a0"], [ORANGE, "#d97a26", "#ffc478"], ["#c9b048", "#a8902e", "#efe08a"]]];
+  // a bark trunk: brown, darker wavy grain lines, a knot, a light band on the left
+  function trunk(g, pts, lw) {
+    path(g, pts); g.fillStyle = "#9a6a44"; g.fill();
+    g.save(); path(g, pts); g.clip();
+    let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9; for (const [x, y] of pts) { mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); }
+    g.fillStyle = "#7d5236"; g.fillRect(mnx + (mxx - mnx) * 0.68, mny, (mxx - mnx), mxy - mny);
+    g.fillStyle = "rgba(255,230,190,.22)"; g.fillRect(mnx, mny, (mxx - mnx) * 0.16, mxy - mny);
+    g.strokeStyle = "#6f4630"; g.lineWidth = lw * 0.5;
+    for (let x = mnx + 8; x < mxx; x += 14) { g.beginPath(); g.moveTo(x, mxy); for (let y = mxy; y > mny; y -= 18) g.lineTo(x + Math.sin(y * 0.07 + x) * 3, y); g.stroke(); }
+    ell(g, (mnx + mxx) / 2, mny + (mxy - mny) * 0.6, 6, 10); g.fillStyle = "#6f4630"; g.fill();
+    g.restore();
+    path(g, pts); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  function pumpkin(g, x, y, r, cols, lw, leaf) {   // round, ribbed, a stem (and a leaf)
+    const [c, d, l] = cols || [PUMP, PUMPD, PUMPL];
+    ell(g, x, y, r * 1.18, r); g.fillStyle = c; g.fill();
+    g.save(); ell(g, x, y, r * 1.18, r); g.clip();
+    ell(g, x + r * 0.5, y + r * 0.4, r * 1.1, r * 0.9); g.fillStyle = d; g.fill();
+    g.strokeStyle = d; g.lineWidth = lw * 0.8;
+    for (const k of [-0.62, -0.25, 0.25, 0.62]) { g.beginPath(); g.moveTo(x + k * r * 0.5, y - r); g.quadraticCurveTo(x + k * r * 1.7, y, x + k * r * 0.5, y + r); g.stroke(); }
+    ell(g, x - r * 0.5, y - r * 0.45, r * 0.26, r * 0.14, -0.4); g.fillStyle = l; g.fill();
+    g.restore();
+    ell(g, x, y, r * 1.18, r); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    rr(g, x - r * 0.1, y - r * 1.28, r * 0.2, r * 0.42, r * 0.08); fs(g, STEM, lw * 0.8);
+    if (leaf) { g.beginPath(); g.moveTo(x + r * 0.1, y - r * 1.05); g.quadraticCurveTo(x + r * 0.7, y - r * 1.5, x + r * 0.8, y - r * 0.95); g.quadraticCurveTo(x + r * 0.4, y - r * 0.8, x + r * 0.1, y - r * 1.05); fs(g, LEAF, lw * 0.7); }
+  }
+  const PCOLS = [[PUMP, PUMPD, PUMPL], [PALE, PALED, "#fff0d0"], ["#ff9c3a", "#e8742a", "#ffc070"]];
+  function bale(g, x, y, w, h, lw) {   // a square hay bale: straw strokes, two twine bands, a lighter top
+    rr(g, x, y, w, h, h * 0.14); g.fillStyle = HAY; g.fill();
+    g.save(); rr(g, x, y, w, h, h * 0.14); g.clip();
+    g.fillStyle = HAYL; g.fillRect(x, y, w, h * 0.22); g.fillStyle = HAYD; g.fillRect(x, y + h * 0.78, w, h * 0.22);
+    seed = 3 + (x | 0); g.strokeStyle = HAYD; g.lineWidth = lw * 0.4;
+    for (let k = 0; k < w * h / 260; k++) { const sx = x + rnd() * w, sy = y + rnd() * h, a = (rnd() - 0.5) * 0.8; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a) * h * 0.16, sy + Math.sin(a) * h * 0.16); g.stroke(); }
+    g.fillStyle = "#b8743a"; for (const u of [0.28, 0.72]) g.fillRect(x + w * u - lw * 0.5, y, lw, h);
+    g.restore();
+    rr(g, x, y, w, h, h * 0.14); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  function leafShape(g, x, y, len, wid, ang, col, lw) {
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.45, -wid, len, 0); g.quadraticCurveTo(len * 0.45, wid, 0, 0); g.closePath();
+    fs(g, col, lw); g.beginPath(); g.moveTo(len * 0.1, 0); g.lineTo(len * 0.8, 0); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = Math.max(1.5, lw * 0.5); g.stroke();
+    g.restore();
+  }
+  function maple(g, x, y, r, col, rot, lw) {
+    const p = [[0, -1], [0.22, -0.55], [0.62, -0.72], [0.5, -0.3], [0.95, -0.12], [0.55, 0.12], [0.62, 0.45], [0.12, 0.3], [0.08, 0.85], [-0.08, 0.85], [-0.12, 0.3], [-0.62, 0.45], [-0.55, 0.12], [-0.95, -0.12], [-0.5, -0.3], [-0.62, -0.72], [-0.22, -0.55]];
+    g.save(); g.translate(x, y); g.rotate(rot || 0); path(g, p.map(([a, b]) => [a * r, b * r])); fs(g, col, lw); g.restore();
+  }
+  function lantern(g, x, y, s, lw) {   // a little barn lantern: a wire loop, a glowing glass, a cap
+    circ(g, x, y + s * 0.7, s * 1.3); g.fillStyle = "rgba(255,220,140,.35)"; g.fill();
+    g.beginPath(); g.arc(x, y - s * 0.1, s * 0.3, Math.PI, 0); g.strokeStyle = O; g.lineWidth = lw * 0.6; g.stroke();
+    rr(g, x - s * 0.36, y + s * 0.08, s * 0.72, s * 0.22, s * 0.08); fs(g, "#5b4b4f", lw * 0.6);
+    rr(g, x - s * 0.3, y + s * 0.28, s * 0.6, s * 0.72, s * 0.2); fs(g, "#ffe08a", lw * 0.6);
+    rr(g, x - s * 0.4, y + s * 0.98, s * 0.8, s * 0.2, s * 0.08); fs(g, "#5b4b4f", lw * 0.6);
+  }
+
+  // ---------- THE BIG RED BARN (the hero): 1800 x 1700 (1 px = 5 world), the road through the door ----------
+  // The door is a hole: through it you see the inside (the rings) and the open back doors.
+  const BN = { w: 1800, h: 1700, door: { hw: 338, top: 1260 } };
+  function barnFront() {
+    return bake(BN.w, BN.h, (g) => {
+      const C = 900, D = BN.door, G = 1700;
+      const body = () => { path(g, [[180, G], [180, 900], [330, 560], [C, 330], [1470, 560], [1620, 900], [1620, G], [C + D.hw, G], [C + D.hw, D.top], [C - D.hw, D.top], [C - D.hw, G]]); };
+      body(); g.fillStyle = BARN; g.fill();
+      g.save(); body(); g.clip();
+      boards(g, 180, 330, 1440, 1400, 44, BARND, false);
+      g.fillStyle = "rgba(90,20,15,.18)"; g.fillRect(1320, 300, 320, 1400);
+      g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(180, 300, 70, 1400);
+      g.fillStyle = "rgba(90,20,15,.22)"; g.fillRect(180, 900, 1440, 30);
+      g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 12; g.stroke();
+      // the stone footing
+      g.save(); g.beginPath(); g.rect(180, 1630, C - D.hw - 180, 70); g.rect(C + D.hw, 1630, 1620 - C - D.hw, 70); g.clip();
+      g.fillStyle = STONE; g.fillRect(0, 1630, 1800, 70);
+      seed = 5; for (let x = 180; x < 1620; x += 70 + rnd() * 30) { rr(g, x, 1638 + rnd() * 6, 60 + rnd() * 20, 52, 14); g.fillStyle = rnd() < 0.5 ? STONED : "#e6d8c6"; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
+      g.restore();
+      // the gambrel roof: shingles, a white trim along its edges
+      const roofL = () => path(g, [[150, 930], [310, 545], [C, 300], [C, 380], [355, 590], [215, 930]]);
+      const roofR = () => path(g, [[1650, 930], [1490, 545], [C, 300], [C, 380], [1445, 590], [1585, 930]]);
+      for (const rf of [roofL, roofR]) {
+        rf(); g.fillStyle = ROOFC; g.fill(); g.save(); rf(); g.clip(); shingles(g, 100, 280, 1700, 940, 18, ROOFD); g.restore(); rf(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      }
+      g.beginPath(); g.moveTo(215, 930); g.lineTo(355, 590); g.lineTo(C, 380); g.lineTo(1445, 590); g.lineTo(1585, 930);
+      g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = TRIM; g.lineWidth = 20; g.stroke();
+      // the cupola on the ridge, louvres, a little roof and a gold ball (its pennant flaps live)
+      rr(g, C - 80, 200, 160, 140, 10); fs(g, BARN, 9);
+      for (let y = 222; y < 330; y += 22) { g.beginPath(); g.moveTo(C - 56, y); g.lineTo(C + 56, y); g.strokeStyle = BARND; g.lineWidth = 8; g.stroke(); }
+      path(g, [[C - 110, 210], [C, 120], [C + 110, 210]]); fs(g, ROOFC, 9);
+      circ(g, C, 108, 18); fs(g, GOLD, 6);
+      // corner boards and a trim band at the eaves
+      for (const x of [180, 1620]) { rr(g, x - 22, 900, 44, 740, 8); fs(g, TRIM, 7); }
+      rr(g, 160, 880, 1480, 40, 10); fs(g, TRIM, 8);
+      // the hay-loft door: open, hay bales inside, a hoist beam over it with a rope and a bale
+      rr(g, C - 130, 640, 260, 300, 12); fs(g, "#5a3022", 9);
+      bale(g, C - 110, 840, 120, 80, 6); bale(g, C, 840, 110, 80, 6); bale(g, C - 60, 768, 120, 76, 6);
+      rr(g, C - 150, 620, 300, 340, 14); g.strokeStyle = O; g.lineWidth = 32; g.stroke(); g.strokeStyle = TRIM; g.lineWidth = 18; g.stroke();
+      rr(g, C - 60, 520, 260, 34, 10); fs(g, WOOD, 7);
+      g.beginPath(); g.moveTo(C + 170, 554); g.lineTo(C + 170, 660); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      bale(g, C + 130, 660, 80, 56, 5);
+      // the star medallion (a hex-sign-style star in a gold ring)
+      circ(g, C, 1030, 70); fs(g, TRIM, 9); circ(g, C, 1030, 52); fs(g, GOLD, 6);
+      A.star(g, C, 1030, 40, 18); fs(g, BARN, 5);
+      // the sign over the door
+      rr(g, C - 260, 1120, 520, 86, 20); fs(g, TRIM, 8); words(g, "Big Red Barn", C, 1163, 470, 58, BARND);
+      // the rail the doors slide on, the doors slid open (white frames and the X)
+      rr(g, C - D.hw - 400, 1222, 800 + D.hw * 2, 30, 10); fs(g, "#6b4a3a", 7);
+      for (const s of [-1, 1]) {
+        const x0 = s < 0 ? C - D.hw - 360 : C + D.hw + 20;
+        rr(g, x0, 1256, 340, 444, 8); fs(g, BARNL, 9);
+        g.save(); rr(g, x0, 1256, 340, 444, 8); g.clip(); boards(g, x0, 1256, 340, 444, 40, BARN, false); g.restore();
+        rr(g, x0 + 16, 1272, 308, 412, 6); g.strokeStyle = O; g.lineWidth = 30; g.stroke(); g.strokeStyle = TRIM; g.lineWidth = 16; g.stroke();
+        g.beginPath(); g.moveTo(x0 + 22, 1278); g.lineTo(x0 + 318, 1678); g.moveTo(x0 + 318, 1278); g.lineTo(x0 + 22, 1678); g.strokeStyle = O; g.lineWidth = 28; g.stroke(); g.strokeStyle = TRIM; g.lineWidth = 14; g.stroke();
+        for (const wx of [x0 + 60, x0 + 280]) { circ(g, wx, 1240, 16); fs(g, "#5b4b4f", 5); }
+      }
+      g.beginPath(); g.moveTo(C - D.hw - 8, G); g.lineTo(C - D.hw - 8, D.top - 8); g.lineTo(C + D.hw + 8, D.top - 8); g.lineTo(C + D.hw + 8, G);
+      g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = TRIM; g.lineWidth = 18; g.stroke();
+      // windows either side, white cross frames, a warm glow inside, flower boxes of mums
+      for (const x of [380, 1420]) {
+        rr(g, x - 70, 1000, 140, 150, 10); fs(g, "#ffd98a", 8);
+        g.beginPath(); g.moveTo(x, 1000); g.lineTo(x, 1150); g.moveTo(x - 70, 1075); g.lineTo(x + 70, 1075); g.strokeStyle = TRIM; g.lineWidth = 12; g.stroke();
+        rr(g, x - 80, 990, 160, 170, 12); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+        rr(g, x - 86, 1156, 172, 34, 8); fs(g, WOOD, 6);
+        for (let k = 0; k < 5; k++) { circ(g, x - 64 + k * 32, 1148, 17); fs(g, [ORANGE, GOLDL, RUSSET, GOLDL, ORANGE][k], 4); }
+      }
+      for (const x of [C - D.hw - 400, C + D.hw + 400]) lantern(g, x, 1150, 50, 8);
+      // hay bales, pumpkins at the foot
+      bale(g, 200, 1560, 160, 110, 7); bale(g, 250, 1470, 150, 100, 7); bale(g, 1440, 1560, 160, 110, 7);
+      pumpkin(g, 420, 1640, 50, PCOLS[0], 7, true); pumpkin(g, 500, 1660, 34, PCOLS[1], 6); pumpkin(g, 1380, 1636, 54, PCOLS[2], 7, true); pumpkin(g, 1300, 1664, 30, PCOLS[0], 6);
+      pumpkin(g, 330, 1440, 36, PCOLS[0], 6);
+    }, 1);
+  }
+
+  // ---------- the rings: the inside of the barn and the covered bridge, drawn far to near ----------
+  // Each road piece in a drive-through has a ring (track-farm.js): the band of wall and roof between this cross-section
+  // and the one beyond it. Heights are in the sprites' scale (ww / 1300 px per world unit), so they meet the front's door.
+  const RING = {
+    bring: { TW: 1.62, pts: [[-1, 0], [-1, 2600], [-0.6, 3500], [0, 4300], [0.6, 3500], [1, 2600], [1, 0]], tie: 2600,
+      near: [148, 72, 50], far: [72, 38, 32], day: [255, 214, 150], DW: 1.3, DH: 2200, wall: [170, 74, 52], win: [1500, 2100], winEvery: 10 },
+    cring: { TW: 1.42, pts: [[-1, 0], [-1, 2300], [0, 3300], [1, 2300], [1, 0]], tie: 2300,
+      near: [166, 84, 60], far: [80, 42, 34], day: [255, 220, 160], DW: 1.25, DH: 2000, wall: [176, 86, 62], win: [1100, 1700], winEvery: 3 },
+  };
+  const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+  const mixc = (a, b, p) => [lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)];
+  const RG = { t: -1, grp: null, have: false, prev: [], px: 0, py: 0, pw: 0, exit: null };
+  const buf = [];
+  function ring(g, sp, sx, sy, ww, clip, t, cfg) {
+    if (t !== RG.t) { RG.t = t; RG.grp = null; RG.exit = null; }
+    if (sp.seg !== RG.grp) { RG.grp = sp.seg; RG.have = false; }
+    if (!sp.lamp && !sp.exit && ww < 24 && sp.n % 3) return;   // far off, only every third ring: fewer, still seamless bands
+    const a = KIT().fade(sp); if (a <= 0) return;
+    const vk = ww / 1300, hw = cfg.TW * ww, P = cfg.pts;
+    buf.length = 0; for (const [xf, h] of P) buf.push(sx + xf * hw, sy - h * vk);
+    const clipIt = clip < sy - 1;
+    if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width + 40, clip + 20); g.clip(); }
+    g.globalAlpha = a;
+    const f = clamp((1300 / Math.max(1e-3, vk) - 1500) / 30000, 0, 1) * 0.8;   // darker into the distance
+    let c = mixc(cfg.near, cfg.far, f); if (sp.n % 2) c = mixc(c, [0, 0, 0], 0.035);
+    if (sp.toExit < 10) c = mixc(c, cfg.day, (1 - sp.toExit / 10) * 0.45);
+    if (sp.exit) {   // the back wall: the outline with the open doorway cut out, the doors slid aside, daylight beyond
+      const dw = cfg.DW * ww, dh = cfg.DH * vk;
+      g.beginPath(); for (let k = 0; k < P.length; k++) k ? g.lineTo(buf[k * 2], buf[k * 2 + 1]) : g.moveTo(buf[0], buf[1]); g.closePath();
+      g.rect(sx - dw, sy - dh, dw * 2, dh);
+      g.fillStyle = rgb(mixc(cfg.wall, cfg.far, f * 0.6)); g.fill("evenodd");
+      const lw = Math.max(1, ww * 0.03);
+      g.fillStyle = rgb(mixc(cfg.wall, [230, 120, 90], 0.3));
+      for (const s of [-1, 1]) g.fillRect(s < 0 ? sx - dw - ww * 0.3 : sx + dw + ww * 0.02, sy - dh, ww * 0.28, dh);
+      g.beginPath(); g.moveTo(sx - dw, sy); g.lineTo(sx - dw, sy - dh); g.lineTo(sx + dw, sy - dh); g.lineTo(sx + dw, sy);
+      g.strokeStyle = O; g.lineWidth = lw * 2.2; g.stroke(); g.strokeStyle = TRIM; g.lineWidth = lw * 1.2; g.stroke();
+      RG.exit = { x: sx, y: sy - dh * 0.5, r: dw };
+    } else if (RG.have) {
+      g.beginPath();
+      for (let k = 0; k < P.length; k++) k ? g.lineTo(buf[k * 2], buf[k * 2 + 1]) : g.moveTo(buf[0], buf[1]);
+      for (let k = P.length - 1; k >= 0; k--) g.lineTo(RG.prev[k * 2], RG.prev[k * 2 + 1]);
+      g.closePath(); g.fillStyle = rgb(c); g.fill();
+      if (sp.n % cfg.winEvery === 1 && ww > 3) {   // windows: sunlight on the walls between this ring and the next
+        const [h1, h2] = cfg.win, pv = RG.pw / 1300;
+        g.fillStyle = "rgba(255,226,160,.6)";
+        for (const s of [-1, 1]) {
+          const xn = sx + s * hw, xf = RG.px + s * cfg.TW * RG.pw;
+          g.beginPath(); g.moveTo(xn, sy - h1 * vk); g.lineTo(xn, sy - h2 * vk); g.lineTo(xf, RG.py - h2 * pv); g.lineTo(xf, RG.py - h1 * pv); g.closePath(); g.fill();
+        }
+      }
+    }
+    if (sp.lamp && ww > 1.5) {   // a timber frame: the posts and rafters, the tie beam, a pair of lanterns hanging from it
+      const lw = Math.max(1, ww * 0.07);
+      g.beginPath(); for (let k = 0; k < P.length; k++) k ? g.lineTo(buf[k * 2], buf[k * 2 + 1]) : g.moveTo(buf[0], buf[1]);
+      g.moveTo(sx - hw, sy - cfg.tie * vk); g.lineTo(sx + hw, sy - cfg.tie * vk);
+      g.strokeStyle = O; g.lineWidth = lw * 1.5; g.stroke(); g.strokeStyle = rgb(mixc([120, 70, 44], cfg.far, f)); g.lineWidth = lw; g.stroke();
+      if (ww > 6) for (const s of [-0.5, 0.5]) {
+        const lx = sx + s * hw, ly = sy - cfg.tie * vk, ls = ww * 0.16;
+        g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx, ly + ls * 0.9); g.strokeStyle = O; g.lineWidth = Math.max(0.8, lw * 0.25); g.stroke();
+        if (ls > 1.5) { g.globalAlpha = a * (0.75 + 0.25 * Math.sin(t * 7 + sp.n)); g.drawImage(GLOW, lx - ls * 2, ly + ls * 0.4 - ls * 2, ls * 4, ls * 4); g.globalAlpha = a; lantern(g, lx, ly + ls * 0.9, ls, Math.max(0.8, lw * 0.3)); }
+      }
+    }
+    g.globalAlpha = 1;
+    if (clipIt) g.restore();
+    RG.prev = buf.slice(); RG.px = sx; RG.py = sy; RG.pw = ww; RG.have = true;
+  }
+
+  // ---------- the covered bridge's portal: 1400 x 1100 (1 px = 4.29 world) ----------
+  const CB = { w: 1400, h: 1100, hw: 379, top: 634 };
+  function bridgePortal() {
+    return bake(CB.w, CB.h, (g) => {
+      const C = 700, G = 1100, arch = () => { g.lineTo(C - CB.hw, CB.top + 120); g.quadraticCurveTo(C - CB.hw, CB.top, C, CB.top); g.quadraticCurveTo(C + CB.hw, CB.top, C + CB.hw, CB.top + 120); g.lineTo(C + CB.hw, G); };
+      // stone abutments down into the water
+      for (const x of [C - 640, C + 460]) { rr(g, x, 980, 180, 120, 16); fs(g, STONE, 8); g.save(); rr(g, x, 980, 180, 120, 16); g.clip(); for (let k = 0; k < 6; k++) { rr(g, x + (k % 3) * 62 + (k > 2 ? 30 : 0) - 10, 990 + (k > 2 ? 56 : 0), 56, 48, 12); g.fillStyle = k % 2 ? STONED : "#e8dccb"; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); } g.restore(); }
+      // the front: red boards round an arched opening (a hole: the inside shows through)
+      const body = () => { g.beginPath(); g.moveTo(140, G); g.lineTo(140, 520); g.lineTo(C, 250); g.lineTo(1260, 520); g.lineTo(1260, G); g.lineTo(C + CB.hw, G); g.lineTo(C + CB.hw, CB.top + 120); g.quadraticCurveTo(C + CB.hw, CB.top, C, CB.top); g.quadraticCurveTo(C - CB.hw, CB.top, C - CB.hw, CB.top + 120); g.lineTo(C - CB.hw, G); g.closePath(); };
+      body(); g.fillStyle = BARN; g.fill();
+      g.save(); body(); g.clip(); boards(g, 140, 250, 1120, 900, 40, BARND, true); g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 11; g.stroke();
+      // the shingled roof overhanging the gable
+      for (const s of [-1, 1]) {
+        const rf = () => path(g, [[C, 180], [C + s * 640, 540], [C + s * 640, 590], [C, 250]]);
+        rf(); g.fillStyle = ROOFC; g.fill(); g.save(); rf(); g.clip(); shingles(g, 0, 160, 1400, 600, 16, ROOFD); g.restore(); rf(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      }
+      // trim round the arch, the name board, a round window in the gable
+      g.beginPath(); g.moveTo(C - CB.hw, G); arch(); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = TRIM; g.lineWidth = 18; g.stroke();
+      rr(g, C - 250, 420, 500, 96, 22); fs(g, TRIM, 8); words(g, "Maple Creek", C, 456, 440, 52, BARND); words(g, "Bridge", C, 496, 300, 28, "#8a5a44");
+      circ(g, C, 340, 36); fs(g, "#ffe39a", 7);
+      g.beginPath(); g.moveTo(C - 36, 340); g.lineTo(C + 36, 340); g.moveTo(C, 304); g.lineTo(C, 376); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      for (const x of [C - CB.hw - 150, C + CB.hw + 150]) lantern(g, x, 680, 46, 7);
+      seed = 9; for (let k = 0; k < 9; k++) maple(g, 300 + rnd() * 800, 300 + rnd() * 240, 16 + rnd() * 10, [ORANGE, RUSSET, GOLDL][k % 3], rnd() * 6, 4);
+    }, 1);
+  }
+
+  // ---------- the corn: a clump of tall stalks, leaves arching, cobs in their husks, tassels on top ----------
+  function cornClump(v) {
+    return bake(500, 900, (g) => {
+      seed = 40 + v * 13;
+      ell(g, 250, 890, 230, 14); g.fillStyle = "rgba(90,60,20,.25)"; g.fill();
+      for (let k = 0; k < 7; k++) {
+        const back = k % 2 === 0, x = 50 + k * 66 + (rnd() - 0.5) * 24, top = 60 + rnd() * 110 + (back ? 0 : 50), lean = (rnd() - 0.5) * 40;
+        const cS = back ? CORND : CORN, cL = back ? CORN : CORNL;
+        g.beginPath(); g.moveTo(x, 900); g.quadraticCurveTo(x + lean * 0.3, (top + 900) / 2, x + lean, top);
+        g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = cS; g.lineWidth = 13; g.stroke();
+        for (let y = 820; y > top + 60; y -= 110) { const xx = x + lean * (1 - (y - top) / (900 - top)); g.beginPath(); g.moveTo(xx - 8, y); g.lineTo(xx + 8, y); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
+        for (let j = 0; j < 5; j++) {   // the leaves: long arching ribbons, alternating sides
+          const y = 800 - j * 130 - rnd() * 30; if (y < top + 30) break;
+          const s = (j + k) % 2 ? 1 : -1, xx = x + lean * (1 - (y - top) / (900 - top)), L = 110 + rnd() * 70, col = rnd() < 0.25 ? CORNG : (j % 2 ? cS : cL);
+          g.beginPath(); g.moveTo(xx, y); g.quadraticCurveTo(xx + s * L * 0.6, y - L * 0.9, xx + s * L * 1.2, y - L * 0.2 + rnd() * 30);
+          g.quadraticCurveTo(xx + s * L * 0.55, y - L * 0.55, xx, y + 22); g.closePath(); fs(g, col, 4.5);
+          g.beginPath(); g.moveTo(xx + s * 8, y); g.quadraticCurveTo(xx + s * L * 0.55, y - L * 0.7, xx + s * L * 1.1, y - L * 0.22); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 3; g.stroke();
+        }
+        if (!back || rnd() < 0.4) {   // a cob in its husk
+          const y = 470 + rnd() * 200, xx = x + lean * (1 - (y - top) / (900 - top)), s = k % 2 ? -1 : 1;
+          g.save(); g.translate(xx + s * 14, y); g.rotate(s * 0.35);
+          ell(g, 0, -34, 18, 46); fs(g, COB, 5);
+          g.fillStyle = "#f2b630"; for (let r2 = -70; r2 < 0; r2 += 14) for (const dx of [-7, 3]) { circ(g, dx, r2, 3.5); g.fill(); }
+          g.beginPath(); g.moveTo(-20, 10); g.quadraticCurveTo(-26, -40, -4, -66); g.quadraticCurveTo(-8, -20, 0, 12); g.closePath(); fs(g, "#e8d79a", 4);
+          g.beginPath(); g.moveTo(20, 10); g.quadraticCurveTo(26, -40, 6, -62); g.quadraticCurveTo(10, -20, 0, 12); g.closePath(); fs(g, "#dcc98a", 4);
+          g.beginPath(); g.moveTo(0, -78); g.quadraticCurveTo(-6, -96, -14, -100); g.moveTo(0, -78); g.quadraticCurveTo(6, -98, 12, -102); g.strokeStyle = "#c98a52"; g.lineWidth = 4; g.stroke();
+          g.restore();
+        }
+        const tx = x + lean, ty = top;   // the tassel
+        for (let j = -2; j <= 2; j++) { g.beginPath(); g.moveTo(tx, ty + 10); g.quadraticCurveTo(tx + j * 10, ty - 30, tx + j * 22, ty - 40 + Math.abs(j) * 12); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#f2d07a"; g.lineWidth = 4; g.stroke(); }
+      }
+      g.fillStyle = "rgba(90,60,20,.16)"; g.fillRect(0, 720, 500, 180);   // the shade at the foot of the wall
+    }, 1.4);
+  }
+  // ---------- by the road ----------
+  function scarecrowBody(g, shirt, p1, p2, hat) {
+    rr(g, 220, 250, 22, 450, 8); fs(g, WOOD, 6);
+    rr(g, 70, 300, 320, 22, 8); fs(g, WOOD, 6);
+    for (const x of [70, 390]) for (let j = -2; j <= 2; j++) { g.beginPath(); g.moveTo(x, 311); g.lineTo(x + (x < 230 ? -1 : 1) * 26 + j * 3, 311 + j * 9); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = HAY; g.lineWidth = 3.5; g.stroke(); }
+    path(g, [[120, 296], [340, 296], [320, 470], [140, 470]]); fs(g, shirt, 7);
+    rr(g, 150, 330, 46, 40, 6); fs(g, p1, 4); rr(g, 270, 380, 40, 36, 6); fs(g, p2, 4);
+    rr(g, 160, 410, 140, 150, 16); fs(g, "#6f9ccf", 7); rr(g, 200, 430, 60, 40, 8); fs(g, "#8fb6e0", 4);
+    for (const x of [178, 282]) { g.beginPath(); g.moveTo(x, 410); g.lineTo(x - (x < 230 ? -8 : 8), 300); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = "#6f9ccf"; g.lineWidth = 6; g.stroke(); }
+    for (const x of [175, 255]) for (let j = 0; j < 4; j++) { g.beginPath(); g.moveTo(x + j * 8, 556); g.lineTo(x + j * 8 - 4 + j * 2, 600); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = HAY; g.lineWidth = 3.5; g.stroke(); }
+    circ(g, 231, 236, 66); fs(g, "#e8c890", 7);
+    for (const x of [206, 256]) { circ(g, x, 228, 8); g.fillStyle = O; g.fill(); }
+    for (const x of [192, 270]) { circ(g, x, 252, 9); g.fillStyle = "rgba(255,120,110,.45)"; g.fill(); }
+    g.beginPath(); g.moveTo(204, 258); g.quadraticCurveTo(231, 280, 258, 258); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+    for (let k = 0; k < 5; k++) { const x = 210 + k * 10.5, y = 262 + Math.sin(k / 4 * Math.PI) * 8; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x, y + 6); g.lineWidth = 3; g.stroke(); }
+    ell(g, 231, 182, 120, 26); fs(g, HAY, 7); path(g, [[170, 182], [184, 110], [278, 110], [292, 182]]); fs(g, HAY, 7);
+    rr(g, 176, 160, 110, 18, 6); fs(g, hat, 4);
+    for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; ell(g, 280 + Math.cos(a) * 16, 150 + Math.sin(a) * 16, 11, 6, a); fs(g, SUN, 3); } circ(g, 280, 150, 11); fs(g, SEED, 3);
+  }
+  function scarecrowSign(dir) {   // a scarecrow on a pole holding out an arrow sign the way to go
+    return bake(460, 700, (g) => {
+      shadow(g, 230, 692, 110, 8);
+      scarecrowBody(g, RUSSET, GOLDL, TEAL, RUSSET);
+      g.save(); g.translate(dir > 0 ? 345 : 115, 520);
+      path(g, dir > 0 ? [[-95, -36], [60, -36], [100, 0], [60, 36], [-95, 36]] : [[95, -36], [-60, -36], [-100, 0], [-60, 36], [95, 36]]); fs(g, TRIM, 7);
+      words(g, "This way!", dir > 0 ? -12 : 12, 2, 150, 34, BARND);
+      g.restore();
+    }, 1.5);
+  }
+  function scarecrow() { return bake(460, 700, (g) => { shadow(g, 230, 692, 100, 8); scarecrowBody(g, TEAL, ORANGE, GOLDL, BARN); }, 1.5); }
+  function appleTree(v) {
+    return bake(700, 820, (g) => {
+      shadow(g, 350, 806, 220, 14);
+      trunk(g, [[310, 810], [318, 560], [250, 430], [280, 420], [340, 520], [380, 410], [410, 424], [370, 560], [392, 810]], 7);
+      crown(g, 350, 330, 320, 270, CROWNS[v], 30, 6, 31 + v * 9);
+      seed = 70 + v; for (let k = 0; k < 16; k++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * 0.8; const x = 350 + Math.cos(a) * 280 * d, y = 340 + Math.sin(a) * 220 * d; circ(g, x, y, 17); fs(g, v ? "#f2c14e" : APPLE, 5); ell(g, x - 6, y - 6, 5, 3, -0.6); g.fillStyle = "rgba(255,255,255,.55)"; g.fill(); }
+      for (const [x, y] of [[220, 796], [470, 800], [520, 790]]) { circ(g, x, y - 12, 15); fs(g, APPLE, 4.5); }
+      seed = 90 + v; for (let k = 0; k < 8; k++) maple(g, 160 + rnd() * 380, 790 + rnd() * 18, 12, [ORANGE, RUSSET, GOLDL][k % 3], rnd() * 6, 3);
+    }, 1.4);
+  }
+  function patch(v) {   // a pumpkin patch: a soil mound, curly vines, big leaves, pumpkins big and small
+    return bake(600, 300, (g) => {
+      ell(g, 300, 270, 290, 30); fs(g, "#a8743e", 6);
+      seed = 50 + v;
+      g.strokeStyle = LEAFD; g.lineWidth = 6;
+      for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(30 + k * 120, 270); for (let j = 0; j < 4; j++) g.quadraticCurveTo(60 + k * 120 + j * 20, 240 - j * 6, 40 + k * 120 + j * 30, 262); g.stroke(); }
+      for (let k = 0; k < 7; k++) { const x = 30 + rnd() * 540, y = 230 + rnd() * 30; g.save(); g.translate(x, y); g.rotate((rnd() - 0.5) * 1.2); g.beginPath(); g.moveTo(0, 0); for (let j = 0; j < 5; j++) { const a = -Math.PI * (0.1 + j * 0.2); g.quadraticCurveTo(Math.cos(a - 0.2) * 50, Math.sin(a - 0.2) * 50, Math.cos(a) * 46, Math.sin(a) * 46); } g.closePath(); fs(g, k % 2 ? LEAF : "#9bbf5a", 4.5); g.restore(); }
+      const P = v ? [[140, 220, 66, 0], [330, 200, 92, 2], [490, 232, 48, 1], [240, 250, 34, 0]] : [[160, 200, 96, 0], [370, 226, 60, 1], [500, 240, 40, 2], [60, 250, 32, 0]];
+      for (const [x, y, r, c] of P) pumpkin(g, x, y, r, PCOLS[c], 6, r > 50);
+    }, 1.6);
+  }
+  function single(v) { return bake(300, 260, (g) => { shadow(g, 150, 250, 120, 10); pumpkin(g, 150, 160, 90, PCOLS[v], 7, true); }, 1.4); }
+  function sunflowers(v) {
+    return bake(360, 620, (g) => {
+      shadow(g, 180, 612, 130, 9);
+      const heads = v ? [[90, 150, 60], [250, 90, 70], [190, 260, 50]] : [[110, 110, 66], [260, 170, 58], [170, 300, 46]];
+      for (const [x, y] of heads) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 20, 450, 180, 620); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = "#7aa848"; g.lineWidth = 7; g.stroke(); }
+      leafShape(g, 150, 420, 80, 30, -2.6, LEAF, 5); leafShape(g, 205, 480, 80, 30, -0.4, LEAF, 5); leafShape(g, 160, 540, 80, 30, -2.8, "#9bbf5a", 5);
+      for (const [x, y, r] of heads) {
+        for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; ell(g, x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78, r * 0.36, r * 0.15, a); fs(g, k % 2 ? SUN : "#ffb02a", 4); }
+        circ(g, x, y, r * 0.5); fs(g, SEED, 5);
+        g.fillStyle = "#5a3420"; for (let k = 0; k < 14; k++) { const a = k * 2.4, d = Math.sqrt(k / 14) * r * 0.42; circ(g, x + Math.cos(a) * d, y + Math.sin(a) * d, r * 0.05); g.fill(); }
+        ell(g, x - r * 0.18, y - r * 0.2, r * 0.14, r * 0.08, -0.6); g.fillStyle = "rgba(255,255,255,.3)"; g.fill();
+      }
+    }, 1.5);
+  }
+  function bales() { return bake(420, 300, (g) => { shadow(g, 210, 292, 200, 10); bale(g, 20, 170, 190, 120, 6); bale(g, 210, 170, 190, 120, 6); bale(g, 110, 56, 200, 118, 6); pumpkin(g, 330, 140, 30, PCOLS[0], 5); }); }
+  function roll() {   // a round hay bale: the spiral on its end, straw texture
+    return bake(360, 300, (g) => {
+      shadow(g, 180, 292, 170, 10);
+      rr(g, 60, 40, 260, 250, 40); g.fillStyle = HAY; g.fill(); g.save(); rr(g, 60, 40, 260, 250, 40); g.clip(); g.fillStyle = HAYD; g.fillRect(250, 40, 80, 260); seed = 4; g.strokeStyle = HAYD; g.lineWidth = 3; for (let k = 0; k < 60; k++) { const x = 60 + rnd() * 260, y = 40 + rnd() * 250; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 16, y + (rnd() - 0.5) * 6); g.stroke(); } g.restore();
+      rr(g, 60, 40, 260, 250, 40); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      ell(g, 100, 165, 60, 125); fs(g, HAYL, 6);
+      g.beginPath(); for (let a = 0; a < 18; a += 0.2) { const r = a * 3.2; g.lineTo(100 + Math.cos(a) * r * 0.48, 165 + Math.sin(a) * r); } g.strokeStyle = HAYD; g.lineWidth = 4; g.stroke();
+    });
+  }
+  function shock() {   // a corn shock: stalks tied in a teepee, a pumpkin at its foot
+    return bake(320, 440, (g) => {
+      shadow(g, 160, 432, 140, 9);
+      seed = 8;
+      for (let k = 0; k < 13; k++) { const xb = 40 + k * 20, xt = 150 + (k - 6) * 3; g.beginPath(); g.moveTo(xb, 430); g.lineTo(xt, 40); g.lineTo(xt + 16, 40); g.lineTo(xb + 22, 430); g.closePath(); fs(g, k % 3 ? CORN : CORND, 4); }
+      for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(160, 60); g.quadraticCurveTo(160 + (k - 2.5) * 40, 0, 160 + (k - 2.5) * 60, 20 + rnd() * 30); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = CORNL; g.lineWidth = 4; g.stroke(); }
+      rr(g, 120, 180, 80, 20, 8); fs(g, "#b8743a", 4);
+      pumpkin(g, 230, 390, 44, PCOLS[0], 5, true); pumpkin(g, 92, 404, 28, PCOLS[1], 4.5);
+    });
+  }
+  function leafPile() { return bake(300, 120, (g) => { shadow(g, 150, 112, 140, 8); seed = 12; for (let k = 0; k < 40; k++) { const a = rnd() * Math.PI, r = rnd(); maple(g, 150 + Math.cos(a) * 130 * r, 110 - Math.sin(a) * 80 * r, 13 + rnd() * 8, [ORANGE, RUSSET, GOLDL, "#e8742a"][k % 4], rnd() * 6, 3); } }); }
+  function crate() {
+    return bake(260, 200, (g) => {
+      shadow(g, 130, 192, 120, 8);
+      for (const [x, y] of [[70, 74], [110, 64], [150, 70], [190, 76], [90, 50], [170, 52], [130, 40]]) { circ(g, x, y, 24); fs(g, APPLE, 5); ell(g, x - 8, y - 8, 6, 3.5, -0.6); g.fillStyle = "rgba(255,255,255,.5)"; g.fill(); }
+      rr(g, 30, 84, 200, 104, 10); fs(g, WOODL, 6); for (const y of [118, 152]) { g.beginPath(); g.moveTo(30, y); g.lineTo(230, y); g.strokeStyle = WOODD; g.lineWidth = 5; g.stroke(); }
+      rr(g, 80, 104, 100, 30, 6); fs(g, TRIM, 4); words(g, "Apples", 130, 120, 90, 22, BARND);
+    });
+  }
+  function reeds() { return bake(260, 320, (g) => { seed = 30; for (let k = 0; k < 7; k++) { const x = 40 + k * 30, top = 40 + rnd() * 90; g.beginPath(); g.moveTo(x, 320); g.quadraticCurveTo(x + 6, 200, x + (rnd() - 0.5) * 30, top); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#9cae4a"; g.lineWidth = 4.5; g.stroke(); if (k % 2 === 0) { rr(g, x - 10, top + 10, 20, 60, 10); fs(g, "#8a5a36", 4); } } for (const a of [-2.4, -0.7, -2.0]) leafShape(g, 130, 300, 110, 16, a, "#a8b850", 4); }); }
+  function fence() {   // a split-rail fence: two posts, two rough rails with grain, a few leaves at its foot
+    return bake(640, 200, (g) => {
+      shadow(g, 320, 194, 300, 6);
+      for (const y of [70, 128]) { rr(g, 10, y - 14, 620, 28, 10); fs(g, WOOD, 6); g.beginPath(); for (let x = 40; x < 600; x += 70) { g.moveTo(x, y - 4); g.lineTo(x + 40, y - 2); } g.strokeStyle = WOODD; g.lineWidth = 3; g.stroke(); }
+      for (const x of [40, 600]) { rr(g, x - 16, 30, 32, 166, 8); fs(g, "#b58350", 6); g.fillStyle = "rgba(90,50,30,.18)"; g.fillRect(x + 4, 34, 10, 158); }
+      seed = 2; for (let k = 0; k < 3; k++) maple(g, 120 + k * 170 + rnd() * 50, 186, 12, [ORANGE, RUSSET, GOLDL][k], rnd() * 6, 3);
+    });
+  }
+  function wagon() {   // a hay wagon: plank bed, big red spoked wheels, a heap of hay with pumpkins on it
+    return bake(760, 480, (g) => {
+      shadow(g, 380, 468, 330, 12);
+      const heap = () => { g.beginPath(); g.moveTo(90, 250); g.quadraticCurveTo(140, 70, 380, 60); g.quadraticCurveTo(620, 70, 680, 250); g.closePath(); };
+      heap(); g.fillStyle = HAY; g.fill();
+      g.save(); heap(); g.clip(); g.fillStyle = HAYD; g.fillRect(500, 40, 200, 220); seed = 6; g.strokeStyle = HAYD; g.lineWidth = 3.5; for (let k = 0; k < 120; k++) { const x = 100 + rnd() * 570, y = 60 + rnd() * 190, a = (rnd() - 0.5) * 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 24, y + Math.sin(a) * 24); g.stroke(); } g.fillStyle = HAYL; ell(g, 280, 110, 120, 30); g.fill(); g.restore();
+      heap(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      pumpkin(g, 260, 112, 44, PCOLS[0], 6, true); pumpkin(g, 470, 96, 36, PCOLS[2], 5.5); pumpkin(g, 380, 70, 26, PCOLS[1], 5);
+      rr(g, 70, 240, 620, 90, 10); fs(g, BARN, 7); g.save(); rr(g, 70, 240, 620, 90, 10); g.clip(); for (const y of [270, 300]) { g.beginPath(); g.moveTo(70, y); g.lineTo(690, y); g.strokeStyle = BARND; g.lineWidth = 5; g.stroke(); } g.restore();
+      rr(g, 280, 256, 200, 50, 10); fs(g, TRIM, 5); words(g, "Hay rides", 380, 282, 180, 30, BARND);
+      rr(g, 650, 290, 110, 16, 6); fs(g, WOODD, 5);
+      for (const x of [170, 590]) {
+        const r = 96, cy = 470 - r;
+        circ(g, x, cy, r); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = BARN; g.lineWidth = 14; g.stroke();
+        for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; g.beginPath(); g.moveTo(x, cy); g.lineTo(x + Math.cos(a) * r, cy + Math.sin(a) * r); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke(); }
+        circ(g, x, cy, 20); fs(g, "#5b4b4f", 5);
+      }
+    }, 1.6);
+  }
+  // the hot cider stand: a wooden booth, a scalloped awning, a copper kettle steaming (live), barrels and mugs
+  const CIDER = { w: 820, h: 760, steam: [610, 300] };
+  function cider() {
+    return bake(CIDER.w, CIDER.h, (g) => {
+      shadow(g, 410, 748, 380, 12);
+      rr(g, 90, 200, 640, 380, 10); fs(g, WOODL, 7); g.save(); rr(g, 90, 200, 640, 380, 10); g.clip(); boards(g, 90, 200, 640, 380, 40, "#d4a86e", true); g.restore();
+      for (const x of [90, 710]) { rr(g, x, 150, 26, 600, 8); fs(g, WOODD, 6); }
+      g.beginPath(); g.moveTo(50, 230); g.lineTo(110, 100); g.lineTo(710, 100); g.lineTo(770, 230);
+      for (let x = 770; x > 50; x -= 80) g.quadraticCurveTo(x - 40, 300, x - 80, 230);
+      g.closePath(); fs(g, RUSSET, 8);
+      g.beginPath(); g.moveTo(110, 100); g.lineTo(710, 100); g.strokeStyle = TRIM; g.lineWidth = 14; g.stroke();
+      rr(g, 220, 30, 380, 90, 20); fs(g, TRIM, 8); words(g, "Hot Apple Cider", 410, 76, 340, 46, BARND);
+      rr(g, 70, 470, 680, 280, 12); fs(g, WOOD, 8); g.save(); rr(g, 70, 470, 680, 280, 12); g.clip(); boards(g, 70, 470, 680, 280, 46, WOODD, true); g.restore();
+      rr(g, 54, 450, 712, 36, 12); fs(g, WOODD, 7);
+      rr(g, 540, 400, 140, 56, 8); fs(g, "#5b4b4f", 6);
+      ell(g, 610, 360, 76, 56); fs(g, "#d98a52", 7); g.save(); ell(g, 610, 360, 76, 56); g.clip(); g.fillStyle = "#b96a3a"; g.fillRect(630, 300, 80, 120); g.restore();
+      g.beginPath(); g.moveTo(670, 350); g.quadraticCurveTo(720, 330, 720, 300); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = "#d98a52"; g.lineWidth = 9; g.stroke();
+      rr(g, 590, 296, 40, 18, 6); fs(g, "#b96a3a", 5);
+      for (const [x, col] of [[180, CREAM], [260, GOLDL], [340, TRIM]]) { rr(g, x, 380, 56, 70, 10); fs(g, col, 5); g.beginPath(); g.arc(x + 62, 414, 16, -1.4, 1.4); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); ell(g, x + 28, 386, 22, 6); g.fillStyle = "#c97a3a"; g.fill(); }
+      for (const [x, y] of [[430, 420], [470, 410], [450, 390], [490, 426]]) { circ(g, x, y, 20); fs(g, APPLE, 4.5); }
+      for (const x of [60, 760]) { ell(g, x, 650, 56, 90); fs(g, "#b98455", 6); g.save(); ell(g, x, 650, 56, 90); g.clip(); for (const y of [600, 700]) { g.fillStyle = "#6b5a52"; g.fillRect(x - 60, y, 120, 12); } g.restore(); }
+      pumpkin(g, 200, 700, 40, PCOLS[0], 6, true); pumpkin(g, 620, 706, 34, PCOLS[1], 5);
+    }, 1.5);
+  }
+  // the farmhouse: clapboard walls, a porch, a brick chimney (smoke live), the clock in the gable (hands live),
+  // the weathervane on the ridge (its arrow swings live)
+  const FH = { w: 1400, h: 1300, clock: [700, 470, 66], chim: [1010, 236], vane: [700, 120] };
+  function house() {
+    return bake(FH.w, FH.h, (g) => {
+      const G = 1300;
+      shadow(g, 700, 1290, 620, 14);
+      rr(g, 960, 250, 100, 300, 6); fs(g, BRICK, 8); g.save(); rr(g, 960, 250, 100, 300, 6); g.clip(); g.strokeStyle = BRICKD; g.lineWidth = 4; for (let y = 270, r = 0; y < 560; y += 26, r++) { g.beginPath(); g.moveTo(960, y); g.lineTo(1060, y); g.stroke(); for (let x = 960 + (r % 2) * 25; x < 1060; x += 50) { g.beginPath(); g.moveTo(x, y - 26); g.lineTo(x, y); g.stroke(); } } g.restore();
+      rr(g, 950, 236, 120, 30, 8); fs(g, BRICKD, 6);
+      const walls = () => path(g, [[260, G], [260, 600], [700, 300], [1140, 600], [1140, G]]);
+      walls(); g.fillStyle = CLAP; g.fill(); g.save(); walls(); g.clip();
+      g.strokeStyle = CLAPD; g.lineWidth = 5; for (let y = 330; y < G; y += 30) { g.beginPath(); g.moveTo(260, y); g.lineTo(1140, y); g.stroke(); }
+      g.fillStyle = "rgba(150,100,60,.14)"; g.fillRect(960, 300, 200, 1000); g.restore();
+      walls(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      for (const s of [-1, 1]) {
+        const rf = () => path(g, [[700, 250], [700 + s * 520, 640], [700 + s * 480, 660], [700, 330]]);
+        rf(); g.fillStyle = "#b8553c"; g.fill(); g.save(); rf(); g.clip(); shingles(g, 100, 230, 1300, 680, 17, "#9a4430"); g.restore(); rf(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      }
+      circ(g, FH.clock[0], FH.clock[1], FH.clock[2] + 22); fs(g, GOLD, 8);
+      g.beginPath(); g.moveTo(700, 252); g.lineTo(700, 90); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      g.beginPath(); g.moveTo(660, 170); g.lineTo(740, 170); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      circ(g, 700, 236, 14); fs(g, GOLD, 5); circ(g, 700, 84, 10); fs(g, GOLD, 4);
+      for (const x of [420, 980]) {
+        const y = 650;
+        for (const s of [-1, 1]) { rr(g, x + s * 66 - (s < 0 ? 34 : 0), y, 34, 150, 6); fs(g, TEAL, 5); }
+        rr(g, x - 56, y, 112, 150, 8); fs(g, "#ffe39a", 7);
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 150); g.moveTo(x - 56, y + 75); g.lineTo(x + 56, y + 75); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        rr(g, x - 64, y + 148, 128, 26, 6); fs(g, WOOD, 5); for (let k = 0; k < 4; k++) { circ(g, x - 44 + k * 29, y + 142, 13); fs(g, [ORANGE, GOLDL, RUSSET, GOLDL][k], 4); }
+      }
+      rr(g, 640, 640, 120, 120, 60); fs(g, "#ffe39a", 7); g.beginPath(); g.moveTo(700, 640); g.lineTo(700, 760); g.moveTo(640, 700); g.lineTo(760, 700); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      path(g, [[200, 900], [1200, 900], [1160, 850], [240, 850]]); fs(g, "#b8553c", 8);
+      rr(g, 200, 896, 1000, 26, 6); fs(g, TRIM, 6);
+      for (const x of [240, 470, 930, 1160]) { rr(g, x - 14, 920, 28, 330, 6); fs(g, TRIM, 6); }
+      rr(g, 640, 1010, 120, 240, 10); fs(g, BARN, 7); circ(g, 740, 1140, 8); fs(g, GOLD, 3);
+      for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; maple(g, 700 + Math.cos(a) * 38, 1070 + Math.sin(a) * 38, 14, [ORANGE, RUSSET, GOLDL][k % 3], a, 3); }
+      for (const x of [380, 1020]) { rr(g, x - 70, 1000, 140, 150, 8); fs(g, "#ffe39a", 7); g.beginPath(); g.moveTo(x, 1000); g.lineTo(x, 1150); g.moveTo(x - 70, 1075); g.lineTo(x + 70, 1075); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); }
+      rr(g, 200, 1180, 1000, 22, 6); fs(g, TRIM, 6);
+      for (let x = 220; x < 1190; x += 34) if (x < 620 || x > 780) { g.beginPath(); g.moveTo(x, 1200); g.lineTo(x, 1250); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = TRIM; g.lineWidth = 4; g.stroke(); }
+      rr(g, 190, 1250, 1020, 30, 6); fs(g, WOOD, 6); for (let k = 0; k < 2; k++) { rr(g, 620 - k * 20, 1262 + k * 18, 160 + k * 40, 20, 4); fs(g, WOODL, 5); }
+      pumpkin(g, 580, 1250, 36, PCOLS[0], 6, true); pumpkin(g, 820, 1256, 30, PCOLS[1], 5); pumpkin(g, 860, 1236, 22, PCOLS[2], 5);
+      for (const x of [300, 1100]) { rr(g, x - 40, 1210, 80, 50, 10); fs(g, BRICK, 5); crown(g, x, 1190, 60, 34, [[GOLDL, "#e8a832", "#fff0a0"], [RUSSET, "#b84a2c", "#f28a62"]], 7, 4, x); }
+      crown(g, 230, 1230, 90, 70, CROWNS[0], 8, 5, 77); crown(g, 1170, 1230, 90, 70, CROWNS[1], 8, 5, 78);
+    }, 1);
+  }
+  // the wind pump: a lattice tower with a platform and a tail (baked); its fan of blades turns live at HUB
+  const WP = { w: 520, h: 1200, hub: [260, 150] };
+  function pumpTower() {
+    return bake(WP.w, WP.h, (g) => {
+      shadow(g, 260, 1192, 160, 10);
+      const legs = () => { g.beginPath(); g.moveTo(140, 1190); g.lineTo(232, 200); g.moveTo(380, 1190); g.lineTo(288, 200); };
+      legs(); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); legs(); g.strokeStyle = "#9aa4b4"; g.lineWidth = 8; g.stroke();
+      const xAt = (y, s) => lerp(s < 0 ? 140 : 380, s < 0 ? 232 : 288, (1190 - y) / 990);
+      g.beginPath(); for (let y = 1190; y > 260; y -= 150) { const y2 = y - 150; g.moveTo(xAt(y, -1), y); g.lineTo(xAt(y2, 1), y2); g.moveTo(xAt(y, 1), y); g.lineTo(xAt(y2, -1), y2); g.moveTo(xAt(y, -1), y); g.lineTo(xAt(y, 1), y); }
+      g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#b9c2cf"; g.lineWidth = 3.5; g.stroke();
+      rr(g, 200, 196, 120, 22, 6); fs(g, "#8a94a4", 6);
+      path(g, [[280, 140], [470, 110], [500, 180], [470, 200], [280, 162]]); fs(g, BARN, 7); words(g, "FARM", 410, 158, 120, 34, TRIM);
+      rr(g, 240, 130, 60, 44, 10); fs(g, "#8a94a4", 6);
+      rr(g, 330, 1060, 170, 130, 14); fs(g, WOOD, 6); for (const y of [1090, 1150]) { g.fillStyle = "#6b5a52"; g.fillRect(332, y, 166, 10); }
+    }, 1.3);
+  }
+  function pumpFan() {
+    return bake(340, 340, (g) => {
+      const c = 170;
+      for (let k = 0; k < 18; k++) { g.save(); g.translate(c, c); g.rotate(k * Math.PI / 9); path(g, [[-10, -40], [10, -40], [26, -158], [-10, -160]]); fs(g, k % 2 ? TRIM : "#e8dccb", 4); g.restore(); }
+      circ(g, c, c, 110); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); circ(g, c, c, 110); g.strokeStyle = "#9aa4b4"; g.lineWidth = 2.5; g.stroke();
+      circ(g, c, c, 28); fs(g, BARN, 6); circ(g, c, c, 10); fs(g, GOLD, 4);
+    }, 1.3);
+  }
+  function silo() {
+    return bake(400, 1200, (g) => {
+      shadow(g, 200, 1192, 180, 10);
+      rr(g, 60, 220, 280, 975, 14); fs(g, "#e8dccb", 9);
+      g.save(); rr(g, 60, 220, 280, 975, 14); g.clip();
+      for (let y = 280; y < 1200; y += 80) { g.fillStyle = "#cdbfae"; g.fillRect(60, y, 280, 14); }
+      g.fillStyle = "rgba(120,90,60,.2)"; g.fillRect(250, 220, 100, 980); g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(74, 220, 30, 980);
+      g.restore();
+      rr(g, 60, 220, 280, 975, 14); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      const dome = () => { g.beginPath(); g.moveTo(44, 236); g.quadraticCurveTo(60, 70, 200, 60); g.quadraticCurveTo(340, 70, 356, 236); g.closePath(); };
+      dome(); fs(g, BARN, 9);
+      g.save(); dome(); g.clip(); g.strokeStyle = BARND; g.lineWidth = 7; for (let k = -4; k <= 4; k++) { g.beginPath(); g.moveTo(200, 60); g.lineTo(200 + k * 60, 240); g.stroke(); } g.restore();
+      dome(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      circ(g, 200, 52, 16); fs(g, GOLD, 5);
+      g.strokeStyle = O; g.lineWidth = 5;
+      for (let y = 300; y < 1180; y += 40) { g.beginPath(); g.moveTo(290, y); g.lineTo(320, y); g.stroke(); }
+      g.beginPath(); g.moveTo(290, 280); g.lineTo(290, 1190); g.moveTo(320, 280); g.lineTo(320, 1190); g.stroke();
+    }, 1.2);
+  }
+  function mazeGate() {   // the way into the maze: towers of hay bales, a board across, pumpkins and corn on top
+    return bake(1600, 900, (g) => {
+      const C = 800;
+      for (const s of [-1, 1]) {
+        const x0 = C + s * 540 - 126;
+        shadow(g, x0 + 126, 890, 150, 8);
+        for (let r = 0; r < 4; r++) bale(g, x0 + (r % 2) * 14 - 6, 770 - r * 118, 252, 118, 7);
+        for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(x0 + 30 + k * 64, 316); g.quadraticCurveTo(x0 + k * 70, 180, x0 + 30 + k * 60 + s * 20, 120); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = CORN; g.lineWidth = 6; g.stroke(); }
+        pumpkin(g, x0 + 80, 290, 50, PCOLS[s < 0 ? 0 : 2], 7, true); pumpkin(g, x0 + 190, 302, 34, PCOLS[1], 6);
+      }
+      rr(g, C - 560, 150, 1120, 40, 12); fs(g, WOODD, 7);
+      rr(g, C - 330, 60, 660, 150, 30); fs(g, TRIM, 9);
+      words(g, "Corn Maze", C, 118, 540, 86, BARND); words(g, "find your way!", C, 180, 400, 36, "#8a5a44");
+      for (const x of [C - 290, C + 290]) { for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; ell(g, x + Math.cos(a) * 26, 136 + Math.sin(a) * 26, 18, 9, a); fs(g, SUN, 4); } circ(g, x, 136, 18); fs(g, SEED, 4); }
+    }, 1);
+  }
+  function nope() { return bake(360, 300, (g) => { shadow(g, 180, 292, 160, 8); rr(g, 172, 40, 16, 140, 6); fs(g, WOOD, 5); bale(g, 30, 170, 300, 120, 6); rr(g, 70, 30, 220, 76, 14); fs(g, TRIM, 6); words(g, "Dead end!", 180, 68, 190, 36, BARND); pumpkin(g, 300, 160, 26, PCOLS[0], 5); }); }
+  function signBoard(a, b, w, h, deco) {
+    return bake(w, h, (g) => {
+      shadow(g, w / 2, h - 6, w * 0.42, 6);
+      for (const x of [w * 0.22, w * 0.78]) { rr(g, x - 9, h * 0.4, 18, h * 0.6 - 4, 8); fs(g, WOODD, 5); }
+      rr(g, 12, 18, w - 24, h * 0.52, 22); fs(g, TRIM, 7);
+      g.save(); rr(g, 12, 18, w - 24, h * 0.52, 22); g.clip(); g.fillStyle = BARN; g.fillRect(12, 18, w, 16); g.restore();
+      rr(g, 12, 18, w - 24, h * 0.52, 22); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      words(g, a, w / 2, 18 + h * 0.2, w - 70, h * 0.14, O);
+      if (b) words(g, b, w / 2, 18 + h * 0.38, w - 80, h * 0.11, BARND);
+      if (deco) deco(g);
+    }, 1.5);
+  }
+  function hayPile() {
+    return bake(360, 200, (g) => {
+      shadow(g, 180, 192, 170, 8);
+      const heap = () => { g.beginPath(); g.moveTo(10, 192); g.quadraticCurveTo(60, 30, 180, 26); g.quadraticCurveTo(300, 30, 350, 192); g.closePath(); };
+      heap(); g.fillStyle = HAY; g.fill(); g.save(); heap(); g.clip(); g.fillStyle = HAYD; g.fillRect(250, 0, 120, 200); seed = 21; for (let k = 0; k < 110; k++) { const x = 20 + rnd() * 320, y = 40 + rnd() * 150, a = (rnd() - 0.5) * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 30, y + Math.sin(a) * 30); g.strokeStyle = k % 3 ? HAYD : HAYL; g.lineWidth = k % 3 ? 4.5 : 3.5; g.stroke(); } g.fillStyle = HAYL; ell(g, 140, 70, 70, 18, -0.2); g.fill(); g.fillStyle = "rgba(120,80,20,.18)"; g.fillRect(0, 150, 360, 50); g.restore();
+      heap(); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); pumpkin(g, 290, 168, 26, PCOLS[0], 5);
+    });
+  }
+  function pumpsPile() { return bake(300, 180, (g) => { shadow(g, 150, 172, 140, 8); pumpkin(g, 90, 130, 46, PCOLS[0], 6, true); pumpkin(g, 200, 136, 40, PCOLS[1], 6); pumpkin(g, 150, 80, 30, PCOLS[2], 5); }); }
+  // THE PUMPKIN REGATTA: a giant hollowed-out pumpkin boat (the waterline at the foot), facing right, a mast for its flag
+  const PB = { w: 420, h: 300, mast: [236, 20], num: [160, 222] };
+  function pumpBoat(c) {
+    return bake(PB.w, PB.h, (g) => {
+      const [col, dk, lt] = PCOLS[c], cx = 200, cy = 196, rx = 172, ry = 132, rim = 118, wl = 300;
+      const rimW = rx * Math.sqrt(1 - ((rim - cy) / ry) ** 2);
+      g.save(); g.beginPath(); g.rect(0, 0, PB.w, wl); g.clip();
+      // the hollow seen over the far rim (the flesh-coloured inside wall)
+      ell(g, cx, rim, rimW, 26); g.fillStyle = "#e8873a"; g.fill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      ell(g, cx, rim + 6, rimW * 0.9, 18); g.fillStyle = "#b8521c"; g.fill();
+      // the hull: a whole round giant pumpkin with its top cut off, ribbed, sitting low in the water
+      const hull = () => { g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, Math.PI + Math.asin((cy - rim) / ry) * -1 + Math.PI * 0, 0, true); };
+      const body = () => { g.beginPath(); g.moveTo(cx - rimW, rim); g.ellipse(cx, cy, rx, ry, 0, Math.PI + Math.asin((cy - rim) / ry), -Math.asin((cy - rim) / ry), true); g.ellipse(cx, rim, rimW, 26, 0, 0, Math.PI, false); g.closePath(); };
+      void hull;
+      body(); g.fillStyle = col; g.fill();
+      g.save(); body(); g.clip();
+      ell(g, cx + rx * 0.45, cy + 40, rx * 0.85, ry * 0.95); g.fillStyle = dk; g.fill();
+      g.strokeStyle = dk; g.lineWidth = 7;
+      for (const k of [-0.78, -0.48, -0.16, 0.16, 0.48, 0.78]) { g.beginPath(); g.moveTo(cx + k * rimW, rim + 20); g.quadraticCurveTo(cx + k * rx * 1.12, cy + 10, cx + k * rx * 0.75, cy + ry); g.stroke(); }
+      ell(g, cx - rx * 0.55, cy - 20, 30, 18, -0.4); g.fillStyle = lt; g.fill();
+      g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      ell(g, cx, rim, rimW, 26); g.save(); g.beginPath(); g.rect(0, rim, PB.w, 60); g.clip(); ell(g, cx, rim, rimW, 26); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = "#ffe2a8"; g.lineWidth = 8; g.stroke(); g.restore();   // the cut rim
+      // a curly vine trimming the side, a paddle resting over the rim
+      g.beginPath(); for (let x = cx - rimW * 0.8; x < cx + rimW * 0.6; x += 4) g.lineTo(x, rim + 38 + Math.sin(x * 0.08) * 6); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = LEAF; g.lineWidth = 3.5; g.stroke();
+      leafShape(g, cx - rimW * 0.4, rim + 40, 34, 13, 0.6, LEAF, 4); leafShape(g, cx + rimW * 0.3, rim + 38, 30, 12, -0.5, "#9bbf5a", 4);
+      g.save(); g.translate(cx - 120, rim - 6); g.rotate(-0.55); rr(g, -6, -70, 12, 160, 5); fs(g, WOOD, 5); ell(g, 0, 100, 18, 34); fs(g, WOODL, 5); g.restore();
+      circ(g, PB.num[0], PB.num[1], 32); fs(g, CREAM, 6);   // a number on a round white patch
+      g.restore();
+      // the mast standing in the hollow (its flag flaps live)
+      rr(g, PB.mast[0] - 6, PB.mast[1], 12, rim - PB.mast[1] + 6, 5); fs(g, WOODD, 5); circ(g, PB.mast[0], PB.mast[1] - 4, 10); fs(g, GOLD, 4);
+    }, 1.4);
+  }
+  // the finish line: two posts in the water, bunting strung between them, a chequered board, a little lantern each
+  function finishLine() {
+    return bake(1300, 700, (g) => {
+      for (const x of [80, 1220]) { rr(g, x - 20, 120, 40, 580, 10); fs(g, WOOD, 7); g.fillStyle = "rgba(90,50,30,.2)"; g.fillRect(x + 4, 124, 12, 570); lantern(g, x, 70, 40, 6); }
+      const sag = (u) => 170 + Math.sin(u * Math.PI) * 90;
+      g.beginPath(); for (let u = 0; u <= 1.001; u += 0.02) g.lineTo(80 + u * 1140, sag(u)); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      const cols = [PUMP, GOLDL, RUSSET, CREAM, TEAL];
+      for (let k = 0; k < 16; k++) { const u0 = (k + 0.1) / 16, u1 = (k + 0.9) / 16, um = (u0 + u1) / 2; path(g, [[80 + u0 * 1140, sag(u0)], [80 + u1 * 1140, sag(u1)], [80 + um * 1140, sag(um) + 74]]); fs(g, cols[k % 5], 5); }
+      rr(g, 420, 330, 460, 110, 22); fs(g, TRIM, 8);
+      g.save(); rr(g, 420, 330, 460, 110, 22); g.clip(); for (let k = 0; k < 18; k++) for (let j = 0; j < 2; j++) if ((k + j) % 2 === 0) { g.fillStyle = O; g.fillRect(420 + k * 26, 330 + j * 13, 26, 13); } g.restore();
+      words(g, "Finish!", 650, 398, 400, 58, BARND);
+      g.beginPath(); g.moveTo(560, 330); g.lineTo(560, sag(0.42) + 10); g.moveTo(740, 330); g.lineTo(740, sag(0.58) + 10); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+    }, 1.2);
+  }
+  // the obstacles: a pumpkin rolling across (three colours), a hay bale on the road
+  function rollPump(c) { return bake(220, 200, (g) => pumpkin(g, 110, 110, 82, PCOLS[c], 7, true)); }
+  function roadBale() { return bake(340, 240, (g) => { shadow(g, 170, 230, 160, 9); bale(g, 20, 70, 300, 160, 7); }); }
+  function tractor() {   // the little red tractor far off in the fields
+    return bake(160, 110, (g) => {
+      rr(g, 30, 40, 70, 40, 8); fs(g, BARN, 3); rr(g, 70, 14, 40, 44, 6); fs(g, BARN, 3); rr(g, 76, 20, 28, 22, 4); fs(g, "#bfe3f2", 2.5);
+      rr(g, 30, 22, 8, 24, 3); fs(g, "#5b4b4f", 2);
+      circ(g, 110, 82, 24); fs(g, "#5b4b4f", 3); circ(g, 110, 82, 10); fs(g, GOLD, 2.5); circ(g, 42, 90, 15); fs(g, "#5b4b4f", 3); circ(g, 42, 90, 6); fs(g, GOLD, 2);
+    }, 1);
+  }
+
+  // ---------- the far view: golden-hour sky, lavender hills, golden fields, the autumn tree line ----------
+  let sky = null, now = 0, TR = null, SPR = null, DPRn = 1, GLOW = null, LEAVES = null;
+  function bakeSky(W, H, horizon, DPR) {
+    const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.28);
+    const grad = A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
+      const gr = c.createLinearGradient(0, 0, 0, (horizon + 40) * DPR);
+      gr.addColorStop(0, "#7fb6e6"); gr.addColorStop(0.45, "#bcd6ea"); gr.addColorStop(0.75, "#ffd9a6"); gr.addColorStop(1, "#ffbf7e");
+      c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
+    }, 1);
+    const layer = (top, fill, line, extra, lw) => A.bake(w * DPR, h * DPR, (c) => {
+      c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
+      c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 4) c.lineTo(x, top(x)); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = fill; c.fill();
+      if (extra) { c.save(); c.clip(); extra(c); c.restore(); }
+      c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke();
+    }, 1);
+    const TAU = Math.PI * 2;
+    const farTop = (x) => h * 0.42 - (Math.sin(x / w * TAU * 2 + 0.4) * 0.5 + 0.5) * h * 0.24 - (Math.sin(x / w * TAU * 6) * 0.5 + 0.5) * h * 0.06;
+    seed = 3;
+    const far = layer(farTop, "#c8b0d2", "rgba(122,78,90,.35)", (c) => {   // far hills: a fringe of tiny tree bumps, a light band
+      for (let x = 0; x < w; x += 7) { const y = farTop(x) + 2, r = h * (0.012 + rnd() * 0.01); c.beginPath(); c.arc(x, y + r * 0.6, r, Math.PI, 0); c.fillStyle = "#b89cc4"; c.fill(); }
+      c.beginPath(); for (let x = 0; x <= w; x += 4) c.lineTo(x, farTop(x) + h * 0.06); for (let x = w; x >= 0; x -= 4) c.lineTo(x, farTop(x) + h * 0.1); c.closePath(); c.fillStyle = "rgba(255,226,200,.35)"; c.fill();
+    });
+    const midTop = (x) => h * 0.66 - Math.pow(Math.sin(x / w * TAU * 3 + 1) * 0.5 + 0.5, 1.4) * h * 0.22;
+    const mid = layer(midTop, "#f2c35a", "rgba(122,78,50,.7)", (c) => {   // the fields: a patchwork of crop rows, golden and russet
+      for (let k = 0; k < 9; k++) {
+        const x0 = k * w / 9, x1 = x0 + w / 9, col = ["#f2c35a", "#e5a548", "#f6d27a", "#d98a4a", "#ecc05a"][k % 5];
+        c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0 + 1, h); c.clip();
+        c.fillStyle = col; c.fillRect(x0, 0, x1 - x0 + 1, h);
+        c.strokeStyle = "rgba(160,90,40,.35)"; c.lineWidth = 1.2;
+        for (let r = 0; r < 14; r++) { c.beginPath(); for (let x = x0; x <= x1; x += 6) c.lineTo(x, midTop(x) + h * (0.03 + r * 0.028) + Math.sin(x * 0.02 + k) * 1.5); c.stroke(); }
+        c.restore();
+      }
+      c.strokeStyle = "rgba(122,78,50,.5)"; c.lineWidth = 1.4; for (let k = 1; k < 9; k++) { const x = k * w / 9; c.beginPath(); c.moveTo(x, midTop(x)); c.lineTo(x + 6, h); c.stroke(); }
+    });
+    // barns, silos, wind pumps and haystacks standing on the fields (drawn over the field edge, so they stand up off it)
+    const mc = mid.getContext("2d"); mc.setTransform(DPR, 0, 0, DPR, 0, 0); mc.lineJoin = "round"; mc.lineCap = "round";
+    let midMin = h;
+    for (const [u, kind] of [[0.12, 0], [0.37, 1], [0.6, 0], [0.82, 2], [0.95, 1], [0.24, 2]]) {
+      const x = u * w, y = midTop(x) + h * 0.06, s = h * 0.1;
+      mc.strokeStyle = O; mc.lineWidth = 1.4;
+      midMin = Math.min(midMin, y - s * 1.9);
+      if (kind === 0) {
+        mc.beginPath(); mc.moveTo(x - s, y); mc.lineTo(x - s, y - s * 0.7); mc.lineTo(x - s * 0.6, y - s * 1.1); mc.lineTo(x, y - s * 1.3); mc.lineTo(x + s * 0.6, y - s * 1.1); mc.lineTo(x + s, y - s * 0.7); mc.lineTo(x + s, y); mc.closePath(); mc.fillStyle = BARN; mc.fill(); mc.stroke();
+        mc.fillStyle = TRIM; mc.fillRect(x - s * 0.25, y - s * 0.5, s * 0.5, s * 0.5); mc.strokeRect(x - s * 0.25, y - s * 0.5, s * 0.5, s * 0.5);
+        mc.fillStyle = "#e8dccb"; mc.fillRect(x + s * 1.1, y - s * 1.6, s * 0.45, s * 1.6); mc.strokeRect(x + s * 1.1, y - s * 1.6, s * 0.45, s * 1.6);
+        mc.beginPath(); mc.arc(x + s * 1.325, y - s * 1.6, s * 0.225, Math.PI, 0); mc.fillStyle = BARN; mc.fill(); mc.stroke();
+      } else if (kind === 1) {
+        mc.beginPath(); mc.moveTo(x - s * 0.3, y); mc.lineTo(x, y - s * 1.7); mc.lineTo(x + s * 0.3, y); mc.strokeStyle = "rgba(90,80,100,.85)"; mc.lineWidth = 1.6; mc.stroke();
+        mc.beginPath(); mc.arc(x, y - s * 1.7, s * 0.36, 0, TAU); mc.fillStyle = "rgba(255,250,240,.6)"; mc.fill(); mc.strokeStyle = O; mc.lineWidth = 1.2; mc.stroke();
+      } else for (let j = 0; j < 4; j++) { mc.beginPath(); mc.arc(x + j * s * 0.62, y, s * 0.32, Math.PI, 0); mc.closePath(); mc.fillStyle = HAY; mc.fill(); mc.strokeStyle = O; mc.lineWidth = 1; mc.stroke(); }
+    }
+    const nearTop = (x) => h * 0.84 + Math.sin(x / w * TAU * 5 + 2) * h * 0.03 + Math.sin(x / w * TAU * 13) * h * 0.012;
+    const near = layer(nearTop, "#e8a850", O, null);
+    const nc = near.getContext("2d"); nc.setTransform(DPR, 0, 0, DPR, 0, 0); nc.lineJoin = "round"; nc.lineCap = "round";
+    let nearMin = h;
+    const TCOL = [[ORANGE, "#d97a26"], [RUSSET, "#b84a2c"], [GOLDL, "#e8a832"], ["#c9b048", "#a8902e"]];
+    for (let x = 10; x < w - 10; x += 22 + rnd() * 30) {   // the autumn tree line: scalloped crowns with a darker crescent
+      const y = nearTop(x) + 3, s = h * (0.06 + rnd() * 0.05), [c0, c1] = TCOL[(rnd() * 4) | 0];
+      nearMin = Math.min(nearMin, y - s * 1.9);
+      nc.beginPath(); nc.arc(x, y - s * 0.9, s, 0, TAU); nc.fillStyle = c0; nc.fill();
+      nc.save(); nc.beginPath(); nc.arc(x, y - s * 0.9, s, 0, TAU); nc.clip(); nc.beginPath(); nc.ellipse(x + s * 0.35, y - s * 0.4, s * 0.9, s * 0.7, 0, 0, TAU); nc.fillStyle = c1; nc.fill(); nc.restore();
+      nc.beginPath(); nc.arc(x, y - s * 0.9, s, 0, TAU); nc.strokeStyle = O; nc.lineWidth = 1.5; nc.stroke();
+    }
+    const hh = Math.round(H * 0.12), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
+      const gr = c.createLinearGradient(0, 0, 0, hh * DPR);
+      gr.addColorStop(0, "rgba(255,220,170,0)"); gr.addColorStop(0.4, "rgba(255,220,170,.45)"); gr.addColorStop(1, "rgba(255,220,170,0)");
+      c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hh * DPR);
+    }, 1);
+    const span = (f, k) => { let v = k > 0 ? -1e9 : 1e9; for (let x = 0; x <= w; x += 3) v = k > 0 ? Math.max(v, f(x)) : Math.min(v, f(x)); return v; };
+    const crop = (c, y0, y1) => {
+      y0 = Math.max(0, Math.floor(y0 - 3)); y1 = Math.min(h, Math.ceil(y1 + 3));
+      const out = A.mk(c.width, (y1 - y0) * DPR); out.getContext("2d").drawImage(c, 0, -y0 * DPR); return { img: out, y: y0, h: y1 - y0 };
+    };
+    const layers = [crop(far, span(farTop, -1), span(midTop, 1)), crop(mid, Math.min(midMin, span(midTop, -1)), span(nearTop, 1)), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
+    const ts = H * 0.04, trac = A.bake(Math.ceil(ts * 1.5 * DPR), Math.ceil(ts * DPR), (c) => { c.drawImage(SPR.tractor, 0, 0, SPR.tractor.width, SPR.tractor.height, 0, 0, ts * 1.5 * DPR, ts * DPR); }, 1);
+    sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, midTop, trac, ts,
+      sun: SC.sunArt(H * 0.5 * DPR / 200), clouds: [0, 1, 2, 3].map((k) => { const cw = W * [0.1, 0.13, 0.17, 0.22][k]; return { img: SC.cloudArt(k % 2, cw * DPR / 240), w: cw }; }) };
+  }
+  const px = (v, DPR) => Math.round(v * DPR) / DPR;
+  function drawSky(g, W, H, horizon, skyX, t, DPR) {
+    now = performance.now() / 1000; DPRn = DPR;
+    if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
+    g.drawImage(sky.grad, 0, 0, sky.grad.width, (horizon + 20) * DPR, -20, -20, W + 40, horizon + 20);
+    const sr = H * 0.25, sunX = mod(W * 0.7 - skyX * 0.05, W * 1.6) - W * 0.3;   // the golden-hour sun, low and big
+    g.drawImage(sky.sun, px(sunX - sr, DPR), px(horizon * 0.6 - sr, DPR), sky.sun.width / DPR, sky.sun.height / DPR);
+    for (let i = 0; i < 5; i++) {
+      const farC = i < 3, cl = sky.clouds[farC ? i % 2 : 2 + (i % 2)], cw = cl.w, sp = farC ? 0.05 : 0.12;
+      const x = mod(i * W * 0.53 + 60 - skyX * sp + t * (farC ? 3 : 6), W + cw * 2) - cw;
+      g.globalAlpha = farC ? 0.8 : 0.92; g.drawImage(cl.img, px(x, DPR), px(horizon * (farC ? 0.06 + (i % 3) * 0.1 : 0.03 + (i % 2) * 0.14), DPR), cl.img.width / DPR, cl.img.height / DPR);
+    }
+    g.globalAlpha = 1;
+    KIT().birds(g, W, H, horizon, t, skyX, 3, "rgba(110,70,80,.7)");
+    const hy = horizon - sky.h + 2;
+    [0.08, 0.2, 0.4].forEach((sp, li) => {
+      const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR);
+      for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L.img, ox, hy + L.y, sky.w, L.h); }
+      if (li === 1) {   // the little red tractor puttering along the fields, puffing
+        const lx = mod(t * 9, sky.w), y = hy + sky.midTop(lx) + sky.h * 0.12;
+        for (let k = -1; k <= 1; k++) {
+          const sx = off + lx + k * sky.w; if (sx < -60 || sx > W + 60) continue;
+          g.drawImage(sky.trac, sx - sky.ts * 0.75, y - sky.ts, sky.ts * 1.5, sky.ts);
+          KIT().smoke(g, sx - sky.ts * 0.45, y - sky.ts * 0.85, sky.ts * 0.2, t * 2, 0);
+        }
+      }
+    });
+    g.fillStyle = GROUND[0]; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
+  }
+  function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); }
+
+  // ---------- the road ----------
+  const GROUND = ["#e9bb5c", "#e2b254"], DIRT = ["#c99a58", "#c19152"], SOIL = ["#d49a52", "#cc914c"], ROAD = ["#d5cabf", "#cdc1b5"],
+    KERB = ["#e8513f", "#fffaf3"], VERGE = "#c98d4a", PAINT = "#fffaf3", PLANK = ["#c99560", "#bd8a56"], FLOOR = ["#b07a4a", "#a87245"],
+    BEAM = "#8a5a36", CREEK = ["#62b8de", "#58aed6"], LEAFC = ["#e0703a", "#c94f2e", "#f2a33a", "#d98a2a"];
+  function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
+  function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 - w1 * b, y1); g.lineTo(x1 - w1 * a, y1); g.lineTo(x2 - w2 * a, y2); g.lineTo(x2 - w2 * b, y2); g.closePath();
+    g.moveTo(x1 + w1 * b, y1); g.lineTo(x1 + w1 * a, y1); g.lineTo(x2 + w2 * a, y2); g.lineTo(x2 + w2 * b, y2); g.closePath();
+    g.fill();
+  }
+  // stubble and fallen leaves on the ground (cheap: a few tiny flat rects a piece, none far off)
+  const hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  function litter(g, x1, y1, w1, x2, y2, w2, i, W, z) {
+    const dy = y1 - y2; if (dy < 0.7) return;
+    for (let k = 0; k < 7; k++) {
+      const a = hsh(i * 5 + k), side = a < 0.5 ? -1 : 1, q = hsh(i * 7 + k + 1), off = 1.24 + q * q * 4.5, x = x1 + side * w1 * off;
+      if (x < -4 || x > W + 4) continue;
+      if (k < 3 && z !== "maze") { const rw = Math.max(1.2, w1 * (0.03 + a * 0.03)), rh = Math.max(1, Math.min(dy * 0.9, rw * 0.45)); g.fillStyle = LEAFC[k % 4]; g.fillRect(x - rw / 2, y2 + dy * 0.1, rw, rh); }
+      else { const rw = Math.max(0.8, w1 * 0.008), rh = Math.max(1, Math.min(dy * 2.2, w1 * 0.05)); g.fillStyle = z === "maze" ? "#a8803e" : "#c99a3e"; g.fillRect(x - rw / 2, y1 - rh, rw, rh); }
+    }
+  }
+  let padAt = new Map();
+  function segment(g, s, p1, p2, W, START) {
+    const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone;
+    const o = Math.max(0.6 / Math.max(1, w1), 0.014);
+    if (s.deck) {   // the covered bridge: the creek right across underneath, planks, a dark beam at the edge
+      g.fillStyle = CREEK[mod(Math.floor(i / 3 - now * 4), 2)]; g.fillRect(0, y2, W, y1 - y2);
+      if (mod(i, 5) === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 + mod(i * 0.41, 3), 2.4 + mod(i * 0.41, 3), "rgba(255,255,255,.5)");
+      if (mod(i, 7) === 3) pair(g, x1, y1, w1, x2, y2, w2, 3.2 + mod(i * 0.7, 2), 3.3 + mod(i * 0.7, 2), LEAFC[i % 4]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.7, PLANK[(i + 1) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.7, 1.7 + o * 2, O);
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PLANK[i % 2]);
+      if (i % 2 === 0) poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), "#a87444");
+      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.8)");
+      return;
+    }
+    if (z === "barn") {   // the barn floor: wide boards, straw strewn about
+      g.fillStyle = FLOOR[i % 2]; g.fillRect(0, y2, W, y1 - y2);
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PLANK[Math.floor(i / 2) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1, 1.03, BEAM);
+      if (i % 3 === 0) pair(g, x1, y1, w1, x2, y2, w2, 0.3 + hsh(i) * 0.4, 0.36 + hsh(i) * 0.4, HAYD);
+      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.6)");
+      pads(g, s, x1, y1, w1, x2, y2, w2);
+      return;
+    }
+    const k5 = Math.floor(i / 5) % 2;
+    g.fillStyle = (z === "maze" ? DIRT : z === "patch" ? SOIL : GROUND)[k5]; g.fillRect(0, y2, W, y1 - y2);
+    if (s.creek) {   // the banks down to the creek, the water off to both sides
+      const wx = 1.6 + s.creek * 6;
+      pair(g, x1, y1, w1, x2, y2, w2, 1.18, wx, "#c99a62");
+      pair(g, x1, y1, w1, x2, y2, w2, wx, wx + 30, CREEK[mod(Math.floor(i / 3 - now * 4), 2)]);
+      pair(g, x1, y1, w1, x2, y2, w2, wx, wx + o * 3, O);
+    } else if (z !== "maze") litter(g, x1, y1, w1, x2, y2, w2, i, W, z);
+    if (z === "maze") pair(g, x1, y1, w1, x2, y2, w2, 1.2, 1.55, "rgba(90,60,20,.22)");   // the corn's shade on the ground
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, VERGE);
+    pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
+    const startLine = i === START || i === START + 1;
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
+    if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
+    pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
+    if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
+    window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+    pads(g, s, x1, y1, w1, x2, y2, w2);
+  }
+  // boost pads: a russet pad, chevrons in harvest colours lighting up one after another
+  const PADC = [GOLD, PUMP, GOLDL, "#ff9c3a"];
+  function pads(g, s, x1, y1, w1, x2, y2, w2) {
+    const list = padAt.get(s.i); if (!list) return;
+    for (const { p, k } of list) {
+      const P = (pc, off) => [lerp(x1, x2, pc) + (p.x + off) * lerp(w1, w2, pc), lerp(y1, y2, pc)];
+      const q = (pa, pb, xa, xb, col) => { const a = P(pa, xa), b = P(pa, xb), c = P(pb, xb), d = P(pb, xa); poly(g, a[0], a[1], b[0], b[1], c[0], c[1], d[0], d[1], col); };
+      const hw = 0.26, e = Math.max(0.012, 0.9 / Math.max(1, w1));
+      q(0, 1, -hw - e, hw + e, O);
+      q(k === 0 ? 0.06 : 0, k === p.len - 1 ? 0.94 : 1, -hw, hw, "#a8402e");
+      const lit = Math.floor(now * 9) % p.len === k;
+      g.fillStyle = lit ? "#fffbe6" : PADC[k % 4]; g.beginPath();
+      [[-0.17, 0.12], [0, 0.55], [0.17, 0.12], [0.17, 0.42], [0, 0.88], [-0.17, 0.42]].forEach(([u, v], n) => { const pt = P(v, u); n ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1]); }); g.closePath(); g.fill();
+    }
+  }
+
+  // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
+  function sway(g, m, sx, sy, w, clip, k) {
+    const h = w * m[0].height / m[0].width;
+    if (sy - h > clip || w < 1.5 || sx + w < 0 || sx - w > g.canvas.width / DPRn) return;
+    if (w < 14) k = 0;
+    const clipIt = clip < sy; if (clipIt) { g.save(); g.beginPath(); g.rect(sx - w * 2, sy - h * 2, w * 4, clip - sy + h * 2); g.clip(); }
+    if (k) { g.save(); g.translate(sx, sy); g.transform(1, 0, k, 1, 0, 0); g.drawImage(A.pick(m, w * DPRn), -w / 2, -h, w, h); g.restore(); }
+    else g.drawImage(A.pick(m, w * DPRn), sx - w / 2, sy - h, w, h);
+    if (clipIt) g.restore();
+  }
+  let cornN = 0;
+  function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    const k = sp.kind;
+    DPRn = DPR;
+    if (k === "bring" || k === "cring") { ring(g, sp, sx, sy, ww, clip, t, RING[k]); return true; }
+    if (k === "corn0" || k === "corn1" || k === "corn2") {
+      if (sx + ww < 0 || sx - ww > g.canvas.width / DPR) return true;
+      if (sp.row && ww < 30 && !sp.end) return true;          // far off, the inner row is enough
+      if (ww < 10 && (cornN++ % 2)) return true;              // and further still, every third clump (they overlap anyway)
+      sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 1.3 + sp.ph + sx * 0.002) * 0.035);
+      return true;
+    }
+    if (k === "barn" || k === "cport" || k === "mgate") {
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip);
+      if (k === "barn") {   // the cupola's pennant flapping
+        const u = ww / BN.w, top = sy - ww * BN.h / BN.w, cl = KIT().clipTo(g, clip);
+        KIT().penAt(g, SP.fpen, Math.floor(t * 6), sx, top + 96 * u, u * 1.4);
+        if (cl) g.restore();
+      }
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "house") {
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      g.globalAlpha = a;
+      const u = ww / FH.w, top = sy - ww * FH.h / FH.w, x0 = sx - ww / 2;
+      if (top < clip) KIT().smoke(g, x0 + FH.chim[0] * u, top + FH.chim[1] * u, 50 * u, t, 0.3);
+      draw(SP.house, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      KIT().clock(g, SP.fclk, x0 + FH.clock[0] * u, top + FH.clock[1] * u, FH.clock[2] * u);
+      // the weathervane: a gold arrow with a pumpkin on its tail, swinging round in the breeze
+      const vx = x0 + FH.vane[0] * u, vy = top + FH.vane[1] * u, ang = Math.sin(t * 0.45) * 0.9 + Math.sin(t * 1.7) * 0.15, L = 110 * u, c = Math.cos(ang);
+      if (L > 2) {
+        g.lineCap = "round"; g.beginPath(); g.moveTo(vx - c * L, vy); g.lineTo(vx + c * L, vy); g.strokeStyle = O; g.lineWidth = Math.max(1.5, 14 * u); g.stroke(); g.strokeStyle = GOLD; g.lineWidth = Math.max(0.8, 7 * u); g.stroke();
+        g.beginPath(); g.moveTo(vx + c * L * 1.3, vy); g.lineTo(vx + c * L * 0.95, vy - 24 * u); g.lineTo(vx + c * L * 0.95, vy + 24 * u); g.closePath(); g.fillStyle = GOLD; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(1, 5 * u); g.stroke();
+        g.beginPath(); g.ellipse(vx - c * L * 1.1, vy, Math.max(1, Math.abs(c) * 26 * u), 22 * u, 0, 0, Math.PI * 2); g.fillStyle = PUMP; g.fill(); g.stroke();
+      }
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "wpump") {   // the wind pump: the fan turning, gusting a little
+      draw(SP.wpump, sx, sy, ww, clip);
+      const u = ww / WP.w, top = sy - ww * WP.h / WP.w;
+      if (top + WP.hub[1] * u > clip || ww < 4) return true;
+      const r = 170 * u, cl = KIT().clipTo(g, clip);
+      g.save(); g.translate(sx + (WP.hub[0] - WP.w / 2) * u, top + WP.hub[1] * u); g.rotate(t * (1.6 + Math.sin(t * 0.3 + sp.ph) * 0.6) + sp.ph); g.drawImage(A.pick(SP.wfan, r * 2 * DPR), -r, -r, r * 2, r * 2); g.restore();
+      if (cl) g.restore();
+      return true;
+    }
+    if (k === "cider") {   // steam curling off the kettle
+      draw(SP.cider, sx, sy, ww, clip);
+      const u = ww / CIDER.w, top = sy - ww * CIDER.h / CIDER.w;
+      if (top < clip && ww > 6) KIT().smoke(g, sx + (CIDER.steam[0] - CIDER.w / 2) * u, top + CIDER.steam[1] * u, 40 * u, t * 1.4, sp.ph);
+      return true;
+    }
+    if (k === "pboat") {   // a pumpkin boat racing downstream: bobbing, its flag flapping, a splash at the bow, a wake behind
+      const span = sp.hi - sp.lo, q = mod(t * sp.v + sp.ph, span), x = sp.lo + q, hwp = ww * 1300 / 1400;
+      let a = clamp(Math.min(q, span - q) / 1.5, 0, 1);
+      if (sp.lo < 0) a *= clamp((Math.abs(x) - 2.6) / 0.6, 0, 1);   // under the bridge: it passes behind the portal
+      if (a <= 0.01 || ww < 2) return true;
+      const bx = sx + x * hwp; if (bx + ww < 0 || bx - ww > g.canvas.width / DPR) return true;
+      const by = sy + Math.sin(t * 2.2 + sp.ph) * ww * 0.02, rot = Math.sin(t * 1.7 + sp.ph * 2) * 0.05, h = ww * PB.h / PB.w, u = ww / PB.w;
+      if (sy - h > clip) return true;
+      const cl = KIT().clipTo(g, clip);
+      g.globalAlpha = a;
+      if (ww > 8) {   // the wake: two white streaks trailing behind, the splash at the bow
+        g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = Math.max(1, ww * 0.025); g.lineCap = "round";
+        for (let j = 0; j < 3; j++) { const f = mod(t * 1.5 + j / 3 + sp.ph, 1), wx = bx - ww * (0.45 + f * 0.6); g.globalAlpha = a * (1 - f); g.beginPath(); g.moveTo(wx, by - ww * 0.01); g.lineTo(wx - ww * 0.2, by + ww * 0.02 * (1 + f)); g.stroke(); }
+        g.globalAlpha = a;
+        for (let j = 0; j < 3; j++) { const f = mod(t * 2.4 + j / 3, 1); circ(g, bx + ww * (0.42 + f * 0.1), by - ww * (0.04 + Math.sin(f * Math.PI) * 0.08) , ww * 0.025 * (1 - f * 0.5)); g.fillStyle = "rgba(255,255,255,.85)"; g.fill(); }
+      }
+      g.save(); g.translate(bx, by); g.rotate(rot);
+      g.drawImage(A.pick(SP["pboat" + sp.col], ww * DPR), -ww / 2, -h, ww, h);
+      if (ww > 24) {   // its flag on the mast, flapping, and its race number
+        const mx = (PB.mast[0] - PB.w / 2) * u, my = -h + PB.mast[1] * u, fw = 90 * u, fl = Math.sin(t * 9 + sp.ph) * 10 * u;
+        g.beginPath(); g.moveTo(mx, my + 4 * u); g.quadraticCurveTo(mx - fw * 0.5, my + fl, mx - fw, my + 20 * u + fl); g.lineTo(mx, my + 44 * u); g.closePath();
+        g.fillStyle = [TEAL, GOLDL, BARN, "#8fb6e0"][sp.flag]; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(1, 4 * u); g.stroke();
+        if (ww > 60) words(g, String(sp.num), (PB.num[0] - PB.w / 2) * u, -h + PB.num[1] * u, 44 * u, 46 * u, BARND);
+      }
+      g.restore();
+      ell(g, bx, by, ww * 0.46, ww * 0.035); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = Math.max(1, ww * 0.014); g.stroke();   // the ripple round the waterline
+      g.globalAlpha = 1;
+      if (cl) g.restore();
+      return true;
+    }
+    if (k === "sunf0" || k === "sunf1") {   // sunflowers nodding; a ladybird walking along a leaf on the near ones
+      sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 1.6 + sp.ph) * 0.07);
+      if (ww > 80 && sy < clip + 2) {
+        const u = ww / 360, q = mod(t * 0.25 + sp.ph, 1), bx = sx + (-30 - q * 60) * u, by = sy - (620 - 420 - q * 10) * u - 200 * u;
+        ell(g, bx, by, 9 * u, 7 * u); g.fillStyle = "#e8453a"; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.8, 2 * u); g.stroke();
+        g.beginPath(); g.moveTo(bx, by - 7 * u); g.lineTo(bx, by + 7 * u); g.stroke();
+        circ(g, bx - 9 * u, by, 3.5 * u); g.fillStyle = O; g.fill(); circ(g, bx + 3 * u, by - 3 * u, 1.6 * u); g.fill(); circ(g, bx + 4 * u, by + 3 * u, 1.6 * u); g.fill();
+      }
+      return true;
+    }
+    if (k === "reeds") { sway(g, SP.reeds, sx, sy, ww, clip, Math.sin(t * 2 + sp.ph) * 0.12); return true; }
+    if (k === "scareL" || k === "scareR" || k === "scarecrow") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 1.1 + sp.ph) * 0.03); return true; }
+    if (k === "apple0" || k === "apple1") {   // now and then an apple drops out of the tree and bounces
+      draw(SP[k], sx, sy, ww, clip);
+      if (ww < 30) return true;
+      const q = mod(t * 0.22 + sp.ph * 0.17, 1); if (q > 0.3) return true;
+      const p = q / 0.3, u = ww / 700, h = ww * 820 / 700, ax = sx + Math.sin(sp.ph * 3) * 180 * u;
+      const y0 = sy - h + 380 * u, ground = sy - 14 * u, y = p < 0.6 ? lerp(y0, ground, (p / 0.6) * (p / 0.6)) : ground - Math.abs(Math.sin((p - 0.6) / 0.4 * Math.PI * 2)) * 60 * u * (1 - (p - 0.6) / 0.4);
+      if (y < clip) { circ(g, ax + (p > 0.6 ? (p - 0.6) * 160 * u : 0), y, 17 * u); g.fillStyle = k === "apple1" ? "#f2c14e" : APPLE; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(1, 4 * u); g.stroke(); }
+      return true;
+    }
+    if (k === "patch0") {   // a caterpillar inching over the big pumpkin
+      draw(SP.patch0, sx, sy, ww, clip);
+      if (ww < 70) return true;
+      const u = ww / 600, top = sy - ww * 300 / 600; if (top + 100 * u > clip) return true;
+      const cx = sx + (-185 + mod(t * 12 + sp.ph * 20, 90)) * u, cy = top + 98 * u;
+      for (let j = 4; j >= 0; j--) { const bx = cx - j * 11 * u, by = cy - Math.abs(Math.sin(t * 5 - j * 0.8)) * 6 * u; circ(g, bx, by, (j ? 7 : 8.5) * u); g.fillStyle = j % 2 ? "#8fcf5a" : "#a8dc6a"; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.8, 2 * u); g.stroke(); }
+      circ(g, cx + 3 * u, cy - 2 * u, 1.6 * u); g.fillStyle = O; g.fill();
+      return true;
+    }
+    return false;
+  }
+  // the obstacles: a pumpkin rolling across (it hops when it bonks someone), a hay bale on the road (it wobbles)
+  function obstacle(g, o, ox, oy, sc, clip, DPR, SP) {
+    if (o.kind === "pumpkin") {
+      const d = 300 * o.size * sc, hop = Math.sin(o.hop * Math.PI) * d * 0.6;
+      if (d < 1 || oy - d * 1.5 > clip + 2) return;
+      const clipIt = clip < oy + 2;
+      if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPR + 40, clip + 20); g.clip(); }
+      g.fillStyle = "rgba(90,40,20,.2)"; g.beginPath(); g.ellipse(ox, oy, d * 0.45, d * 0.08, 0, 0, Math.PI * 2); g.fill();
+      const m = SP["rpump" + o.col], h = d * 200 / 220;
+      g.save(); g.translate(ox, oy - h * 0.5 - hop); g.rotate(o.rot); g.drawImage(A.pick(m, d * DPR), -d / 2, -h / 2, d, h); g.restore();
+      if (o.poof > 0) { const q = 1 - o.poof / 0.45; g.globalAlpha = 1 - q; for (let j = 0; j < 6; j++) { const a = j * 1.05; maple(g, ox + Math.cos(a) * d * (0.4 + q), oy - h * 0.5 + Math.sin(a) * d * 0.5 * (0.4 + q), d * 0.1, LEAFC[j % 4], a + q * 4, Math.max(0.6, d * 0.012)); } g.globalAlpha = 1; }
+      if (clipIt) g.restore();
+      return;
+    }
+    if (o.kind === "bale") {
+      const d = 520 * sc, m = SP.rbale, h = d * 240 / 340;
+      if (d < 1 || oy - h > clip) return;
+      const wob = Math.sin(o.wob * 18) * o.wob * 0.08, clipIt = clip < oy + 2;
+      if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPR + 40, clip + 20); g.clip(); }
+      g.save(); g.translate(ox, oy); g.rotate(wob); g.drawImage(A.pick(m, d * DPR), -d / 2, -h, d, h); g.restore();
+      if (clipIt) g.restore();
+    }
+  }
+
+  // ---------- atmosphere over the view: falling leaves swirling, fireflies in the maze, sunbeams in the barn ----------
+  let fxSeed = 17; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
+  const leaves = [], flies = [];
+  let last = 0, inBarn = 0, inMaze = 0;
+  function fx(g, o) {
+    const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
+    const W = o.W, H = o.H, R = window.__racer, me = R && R.player && R.player();
+    const zc = me && TR ? TR.at(me.z - 840).zone : "";
+    if (o.live) {
+      inBarn = clamp(inBarn + (zc === "barn" || zc === "cbridge" ? dt * 2.5 : -dt * 2.5), 0, 1);
+      inMaze = clamp(inMaze + (zc === "maze" ? dt : -dt), 0, 1);
+      const want = zc === "barn" || zc === "cbridge" ? 6 : 24;
+      while (leaves.length < want) leaves.push({ x: rand() * W, y: -rand() * H, v: 24 + rand() * 30, ph: rand() * 6, s: H * (0.018 + rand() * 0.014), r: rand() * 6, spin: (rand() - 0.5) * 4, c: (rand() * 4) | 0 });
+      if (leaves.length > want) leaves.length = want;
+      for (const p of leaves) {
+        p.ph += dt * 1.3; p.r += p.spin * dt;
+        p.y += p.v * dt * (1 + o.speed * 0.6); p.x += (Math.sin(p.ph) * 40 - o.curve * o.speed * 120) * dt;
+        if (p.y > H + 10 || p.x < -30 || p.x > W + 30) { p.y = -10; p.x = rand() * W * 1.2 - W * 0.1; }
+      }
+      while (flies.length < 12) flies.push({ x: rand() * W, y: H * (0.45 + rand() * 0.3), ph: rand() * 6, v: 10 + rand() * 14 });
+      for (const f of flies) { f.ph += dt; f.x += (Math.sin(f.ph * 0.7) * f.v - o.curve * o.speed * 90) * dt; f.y += Math.cos(f.ph * 0.9) * 8 * dt; if (f.x < -10) f.x += W + 20; if (f.x > W + 10) f.x -= W + 20; }
+    }
+    if (inBarn > 0.01) {   // inside: a warm hush, sunbeams slanting through the boards, dust motes in them
+      g.fillStyle = `rgba(60,25,10,${(0.2 * inBarn).toFixed(3)})`; g.fillRect(0, 0, W, H);
+      if (RG.exit) { const r = RG.exit.r * 2.2; g.globalAlpha = 0.45 * inBarn; g.drawImage(GLOW, RG.exit.x - r, RG.exit.y - r, r * 2, r * 2); g.globalAlpha = 1; }
+      g.fillStyle = `rgba(255,228,160,${(0.12 * inBarn).toFixed(3)})`;
+      for (let k = 0; k < 3; k++) { const x = W * (0.12 + k * 0.32) + Math.sin(now * 0.3 + k) * W * 0.02; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + W * 0.07, 0); g.lineTo(x + W * 0.2, H); g.lineTo(x + W * 0.1, H); g.closePath(); g.fill(); }
+      g.fillStyle = `rgba(255,240,200,${(0.6 * inBarn).toFixed(3)})`;
+      for (let k = 0; k < 14; k++) { const x = mod(k * 97 + now * 8 * (k % 3 + 1), W), y = mod(k * 53 + Math.sin(now + k) * 20, H * 0.8); g.fillRect(x, y, 2, 2); }
+    }
+    if (inMaze > 0.01) {   // fireflies blinking in the corn's shade
+      for (const f of flies) { const b = Math.max(0, Math.sin(now * 2.2 + f.ph * 3)); if (b < 0.2) continue; const r = H * 0.014 * b; g.globalAlpha = inMaze * b * 0.8; g.drawImage(GLOW, f.x - r * 3, f.y - r * 3, r * 6, r * 6); g.globalAlpha = inMaze * b; g.fillStyle = "#fff6b0"; g.fillRect(f.x - 1.5, f.y - 1.5, 3, 3); }
+      g.globalAlpha = 1;
+    }
+    for (const p of leaves) { if (p.y < -5) continue; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.drawImage(LEAVES[p.c], -p.s, -p.s, p.s * 2, p.s * 2); g.restore(); }
+  }
+
+  // ---------- the menu card's little picture ----------
+  function card(w, h, SP) {
+    return A.bake(w, h, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, h * 0.55); gr.addColorStop(0, "#7fb6e6"); gr.addColorStop(0.7, "#ffd9a6"); gr.addColorStop(1, "#ffbf7e"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      circ(g, w * 0.8, h * 0.36, h * 0.14); g.fillStyle = "#ffd86a"; g.fill();
+      g.fillStyle = "#c8b0d2"; g.beginPath(); g.moveTo(0, h * 0.5); g.quadraticCurveTo(w * 0.3, h * 0.32, w * 0.6, h * 0.44); g.quadraticCurveTo(w * 0.8, h * 0.36, w, h * 0.44); g.lineTo(w, h * 0.55); g.lineTo(0, h * 0.55); g.fill();
+      g.fillStyle = GROUND[0]; g.fillRect(0, h * 0.52, w, h * 0.48);
+      const b = SP.barn[0], bw = w * 0.5, bh = bw * b.height / b.width; g.drawImage(b, w * 0.5 - bw / 2, h * 0.64 - bh, bw, bh);
+      g.fillStyle = KERB[0]; g.beginPath(); g.moveTo(w * 0.45, h * 0.64); g.lineTo(w * 0.55, h * 0.64); g.lineTo(w * 0.95, h); g.lineTo(w * 0.05, h); g.fill();
+      g.fillStyle = ROAD[0]; g.beginPath(); g.moveTo(w * 0.46, h * 0.64); g.lineTo(w * 0.54, h * 0.64); g.lineTo(w * 0.9, h); g.lineTo(w * 0.1, h); g.fill();
+      for (const [k, x, s] of [["corn0", -0.02, 0.18], ["corn1", 0.1, 0.15], ["corn2", 0.84, 0.18]]) { const m = SP[k][0], cw = w * s; g.drawImage(m, w * x, h * 1.02 - cw * m.height / m.width, cw, cw * m.height / m.width); }
+      const pm = SP.patch1[0], pw = w * 0.22; g.drawImage(pm, w * 0.66, h * 0.95 - pw * pm.height / pm.width, pw, pw * pm.height / pm.width);
+      for (let k = 0; k < 6; k++) maple(g, w * (0.1 + k * 0.16), h * (0.12 + (k % 3) * 0.12), 4, LEAFC[k % 4], k, 1);
+    }, 2);
+  }
+
+  function setTrack(T) {
+    TR = T; leaves.length = 0; flies.length = 0;
+    padAt = new Map();
+    for (const p of T.pads || []) for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (padAt.get(i) || padAt.set(i, []).get(i)).push({ p, k }); }
+  }
+  function bakeAll(SP, WORLD_W) {
+    const M = A.mips;
+    SP.barn = M(barnFront()); SP.cport = M(bridgePortal()); SP.mgate = M(mazeGate()); SP.house = M(house());
+    for (let v = 0; v < 3; v++) { SP["corn" + v] = M(cornClump(v)); SP["pumpkin" + v] = M(single(v)); SP["rpump" + v] = M(rollPump(v)); SP["pboat" + v] = M(pumpBoat(v)); }
+    for (let v = 0; v < 2; v++) { SP["apple" + v] = M(appleTree(v)); SP["patch" + v] = M(patch(v)); SP["sunf" + v] = M(sunflowers(v)); }
+    SP.scareL = M(scarecrowSign(-1)); SP.scareR = M(scarecrowSign(1)); SP.scarecrow = M(scarecrow());
+    SP.bales = M(bales()); SP.roll = M(roll()); SP.shock = M(shock()); SP.leaves = M(leafPile()); SP.crate = M(crate()); SP.reeds = M(reeds());
+    SP.fence = M(fence()); SP.wagon = M(wagon()); SP.cider = M(cider()); SP.wpump = M(pumpTower()); SP.wfan = M(pumpFan()); SP.silo = M(silo());
+    SP.nope = M(nope()); SP.hay = M(hayPile()); SP.pumps = M(pumpsPile()); SP.rbale = M(roadBale()); SP.tractor = tractor();
+    SP.fsign = M(signBoard("Harvest Farm", "pumpkins and apples", 440, 320, (g) => { pumpkin(g, 50, 52, 30, PCOLS[0], 4, true); pumpkin(g, 390, 52, 30, PCOLS[2], 4, true); }));
+    SP.finish = M(finishLine());
+    SP.regatta = M(signBoard("Pumpkin Regatta", "the boats race to the bridge!", 460, 340, (g) => { pumpkin(g, 50, 56, 28, PCOLS[0], 4, true); pumpkin(g, 410, 56, 28, PCOLS[2], 4, true); }));
+    SP.msign = M(signBoard("Corn Maze", "this way!", 360, 300, null));
+    SP.bsign = M(signBoard("Big Red Barn", "drive right on in!", 420, 320, null));
+    SP.fclk = M(KIT().clockFace(120)); SP.fpen = [0, 1, 2].map((f) => M(KIT().pennant(ORANGE, f)));
+    GLOW = A.bake(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,226,150,.9)"); gr.addColorStop(1, "rgba(255,226,150,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }, 1);
+    LEAVES = LEAFC.map((col, k) => A.bake(32, 32, (c) => {
+      if (k % 2) maple(c, 16, 16, 13, col, 0, 1.6);
+      else { c.translate(16, 16); c.rotate(0.6); c.beginPath(); c.moveTo(-13, 0); c.quadraticCurveTo(0, -9, 13, 0); c.quadraticCurveTo(0, 9, -13, 0); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = "rgba(122,78,50,.8)"; c.lineWidth = 1.4; c.stroke(); }
+    }, 1));
+    Object.assign(WORLD_W, { barn: 9000, bring: 1300, cring: 1300, cport: 6000, mgate: 6400, house: 6200,
+      corn0: 1700, corn1: 1700, corn2: 1700, pumpkin0: 520, pumpkin1: 520, pumpkin2: 520,
+      apple0: 2300, apple1: 2300, patch0: 1500, patch1: 1500, sunf0: 760, sunf1: 760, scareL: 1250, scareR: 1250, scarecrow: 1100,
+      bales: 1100, roll: 900, shock: 900, leaves: 700, crate: 600, reeds: 600, fence: 1500, wagon: 2100, cider: 2300,
+      wpump: 1500, pboat: 1400, finish: 5200, regatta: 1200, silo: 1800, nope: 1000, hay: 950, pumps: 700, fsign: 1100, msign: 900, bsign: 1100 });
+    SPR = SP;
+  }
+
+  return { bake: bakeAll, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card };
+})();

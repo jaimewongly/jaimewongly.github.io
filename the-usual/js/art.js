@@ -165,3 +165,128 @@ window.ART = (() => {
 
   return { O, LID, dragon, ringPuff, rug, stand, tin, tinPair, tinParts, TIN_BOX, cup, kettle, steam, spoon, mote, pip, STEP, door, book, deco, favicon, mix };
 })();
+
+// ===== the four-step counter: the fine china, the toppings, the cup dresser, the spinning stand and the order photo =====
+// Every cup is the Spot of Tea fine china Jaime picked (white porcelain, a gold rim, a gold handle, a little print), in a
+// few soft body colours. A cup is a key from CHINA ("wr", "bd"...); a "+" on the end is its near-twin with a second gold
+// band. Toppings: lemon, honey, mint, milk (it turns the tea milky) and 0 to 3 sugar cubes on the saucer.
+(() => {
+  "use strict";
+  const A = window.ART, O = A.O, GOLD = "#e0b040", GOLD2 = "#b98528", CHINA = "#fffdf8", LEAFG = "#5f9a58";
+  const S = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const tube = (p, c, w, ow) => `<path d="${p}" fill="none" stroke="${O}" stroke-width="${ow}" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const rose = (x, y, r, col) => `<g stroke="none"><ellipse cx="${x - r * 1.25}" cy="${y + r * 0.2}" rx="${r * 0.62}" ry="${r * 0.36}" fill="${LEAFG}" transform="rotate(-24 ${x - r * 1.25} ${y + r * 0.2})"/><ellipse cx="${x + r * 1.25}" cy="${y + r * 0.2}" rx="${r * 0.62}" ry="${r * 0.36}" fill="${LEAFG}" transform="rotate(24 ${x + r * 1.25} ${y + r * 0.2})"/>` +
+    [0, 72, 144, 216, 288].map((a) => `<circle cx="${x}" cy="${y - r * 0.56}" r="${r * 0.5}" fill="${col}" transform="rotate(${a} ${x} ${y})"/>`).join("") + `<circle cx="${x}" cy="${y}" r="${r * 0.3}" fill="${col === "#ebc452" ? CHINA : GOLD}"/></g>`;
+  const heart = (x, y, s, col) => `<path transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})" d="M12 20.2C6 16.4 3.4 13.4 3.4 10a4.3 4.3 0 0 1 8.6-1.4A4.3 4.3 0 0 1 20.6 10c0 3.4-2.6 6.4-8.6 10.2Z" fill="${col}"/>`;
+  const BODY = { white: CHINA, blush: "#f8dcd8", duck: "#d8e8e4", sage: "#e1ead0", butter: "#f8ecc0" };
+  // body, print, print colour
+  const CHINA_CUPS = {
+    wr: ["white", "rose", "#ae4650"], wb: ["white", "dots", "#6f93c9"], ws: ["white", "dots", "#7fa567"],
+    pg: ["blush", "rose", "#ebc452"], ph: ["blush", "hearts", "#ae4650"],
+    br: ["duck", "rose", "#ae4650"], bd: ["duck", "dots", "#e0b040"],
+    sh: ["sage", "hearts", "#d9727c"], sr: ["sage", "rose", "#ae4650"],
+    yb: ["butter", "rose", "#6f93c9"],
+  };
+  const CUP_KEYS = Object.keys(CHINA_CUPS);
+  const cupBase = (key) => String(key || "wr").replace("+", "");
+  // one china cup on its saucer, standing on 0,0: the saucer is 80 wide, the rim at y -40, the handle on the right.
+  // o: ry (how much of the rim shows), tea (its colour, or none for an empty cup), tops, treat (a chocolate kind)
+  function china(key, o = {}) {
+    const c = CHINA_CUPS[cupBase(key)] || CHINA_CUPS.wr, band = String(key).endsWith("+"), ry = o.ry || 6, rimY = -40;
+    const body = `M-24,${rimY} C-24,-18 -16,-6 0,-6 C16,-6 24,-18 24,${rimY} Z`;
+    let print = "";
+    if (c[1] === "rose") print = rose(0, -21, 5.4, c[2]);
+    if (c[1] === "dots") print = [[-15, -30], [0, -28], [15, -30], [-9, -18], [9, -18], [-18, -21.5], [18, -21.5], [0, -11.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${c[2]}"/>`).join("");
+    if (c[1] === "hearts") print = heart(-10.5, -24, 0.42, c[2]) + heart(10.5, -24, 0.42, c[2]) + heart(0, -14.5, 0.42, c[2]);
+    const t = o.tops || {}, k = ry / 6;
+    let tea = o.tea ? (t.milk ? A.mix(o.tea, "#fff3e0", 0.5) : o.tea) : "#efe2c8";
+    let s = `<g class="ch-saucer"><ellipse cx="0" cy="-3" rx="40" ry="6.5" fill="${CHINA}" ${S(2)}/><path d="M-30,-1.6 Q0,4.4 30,-1.6" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-linecap="round"/></g>` +
+      `<g class="ch-cup">` + tube(`M21,${rimY + 7} C37,${rimY + 5} 38,-16 17,-13`, GOLD, 2.6, 6.6) +
+      `<path d="${body}" fill="${BODY[c[0]]}"/>${print}` +
+      `<path d="M-23.2,${rimY + ry * 0.5 + 3} Q0,${rimY + ry * 1.5 + 4.5} 23.2,${rimY + ry * 0.5 + 3}" fill="none" stroke="${GOLD}" stroke-width="2" stroke-linecap="round"/>` +
+      (band ? `<path d="M-19.4,-12.4 Q0,-6.2 19.4,-12.4" fill="none" stroke="${GOLD}" stroke-width="2" stroke-linecap="round"/>` : "") +
+      `<path d="${body}" fill="none" ${S(2)}/><ellipse cx="0" cy="${rimY}" rx="24" ry="${ry}" fill="${GOLD}" ${S(2)}/>` +
+      `<ellipse class="c-liq" cx="0" cy="${rimY + 0.4}" rx="21" ry="${ry - 1.7}" fill="${tea}" ${S(1.3)}/>` +
+      `<path class="c-leaf" d="M-8,${rimY + 1} C-7,${rimY - 6} 7,${rimY - 6} 8,${rimY + 1} Z" fill="#5f8a4e" ${S(1.4)}/>` +
+      `<g class="tp tp-lemon"${t.lemon ? "" : ' display="none"'} transform="translate(-6 ${rimY - 2.6})"><ellipse rx="8.6" ry="6.4" fill="#ebc452" ${S(1.6)}/><ellipse rx="6.4" ry="4.4" fill="#fff1a6"/>` +
+        [0, 60, 120].map((a) => { const r = a * Math.PI / 180, x = 6.2 * Math.cos(r), y = 4.2 * Math.sin(r); return `<path d="M${(-x).toFixed(2)},${(-y).toFixed(2)} L${x.toFixed(2)},${y.toFixed(2)}" stroke="#ebc452" stroke-width="1.2"/>`; }).join("") + `</g>` +
+      `<g class="tp tp-mint"${t.mint ? "" : ' display="none"'} transform="translate(-9 ${rimY - 1.2}) rotate(16)"><path d="M-8,1.5 C-7,-5 3,-7 8,-4 C6,2 -1,5 -8,1.5 Z" fill="#6fb26a" ${S(1.4)}/><path d="M-6,1 L6,-3.2" stroke="${O}" stroke-width="1" stroke-linecap="round" opacity=".6"/></g>` +
+      `<g class="tp tp-honey"${t.honey ? "" : ' display="none"'}><path d="M2,${rimY + 0.6 * k} q2.5,${-3.4 * k} 5,0 t5,0 t5,0" fill="none" stroke="${O}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2,${rimY + 0.6 * k} q2.5,${-3.4 * k} 5,0 t5,0 t5,0" fill="none" stroke="#e8a21c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<path d="M14.6,${rimY + ry - 0.4} c0,3 -1.6,4.6 0,6.4 c1.6,-1.8 0,-3.4 0,-6.4 Z" fill="#f2b632" ${S(1.2)}/></g></g>`;
+    s += [[28, -5], [37, -5], [32.5, -12.8]].map(([x, y], i) => `<g class="tp tp-sugar sg${i}"${(t.sugar || 0) > i ? "" : ' display="none"'}><rect x="${x - 4.2}" y="${y - 4.2}" width="8.4" height="8.4" rx="1.4" fill="#fffaf3" ${S(1.4)}/><path d="M${x - 2.4},${y - 2} h3.4" stroke="#e8dcc4" stroke-width="1.2" stroke-linecap="round"/></g>`).join("");
+    if (o.treat && window.TRUF) s += `<g class="c-treat" transform="${o.big ? "translate(-46.6 -26.4) scale(.52)" : "translate(-44.5 -21.5) scale(.4)"}">${TRUF.inner(o.treat, true)}</g>`;
+    return s;
+  }
+  const chinaSvg = (key, o = {}, cls = "") => `<svg class="china${cls ? " " + cls : ""}" viewBox="-48 -64 96 72" aria-hidden="true"><g>${china(key, o)}</g></svg>`;
+
+  // the toppings: a small dish of each, standing on 0,0, about 50 wide
+  const DISH = {
+    lemon: `<ellipse cx="0" cy="-5" rx="23" ry="6.5" fill="${CHINA}" ${S(2)}/><path d="M-17,-3.6 Q0,1.4 17,-3.6" fill="none" stroke="${GOLD}" stroke-width="1.4"/>` +
+      [[-10, -12, -16], [9, -12, 14], [0, -17, 0]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><circle r="9" fill="#ebc452" ${S(1.8)}/><circle r="6.6" fill="#fff1a6"/>` +
+        [0, 45, 90, 135].map((a) => { const q = a * Math.PI / 180, x2 = 6.4 * Math.cos(q), y2 = 6.4 * Math.sin(q); return `<path d="M${(-x2).toFixed(2)},${(-y2).toFixed(2)} L${x2.toFixed(2)},${y2.toFixed(2)}" stroke="#ebc452" stroke-width="1.3"/>`; }).join("") + `<circle r="1.4" fill="#ebc452"/></g>`).join(""),
+    honey: `<path d="M-15,-30 H15 C20,-24 20,-6 15,-2 C10,0 -10,0 -15,-2 C-20,-6 -20,-24 -15,-30 Z" fill="#f2b632" ${S(2)}/><path d="M-16,-21 H16" stroke="#d99a1e" stroke-width="2" stroke-linecap="round"/>` +
+      `<rect x="-8" y="-17" width="16" height="10" rx="3" fill="#fff8e8" ${S(1.4)}/><path d="M-3.4,-12 q3.4,-3 6.8,0 q-3.4,3 -6.8,0 Z" fill="#f2b632" stroke="${O}" stroke-width="1"/>` +
+      `<rect x="-17" y="-35" width="34" height="7" rx="3" fill="#ae4650" ${S(2)}/>` + tube("M5,-34 L14,-50", "#c99468", 2.6, 6) + `<ellipse cx="15.5" cy="-52" rx="4.4" ry="3.6" fill="#c99468" ${S(1.8)} transform="rotate(-30 15.5 -52)"/>`,
+    sugar: `<path d="M-19,-22 H19 C19,-8 11,-1 0,-1 C-11,-1 -19,-8 -19,-22 Z" fill="${CHINA}" ${S(2)}/>` +
+      [[-10, -25], [-2, -26], [6, -25], [13, -23.5], [-5, -31], [3, -31.5], [10, -29.8]].map(([x, y]) => `<rect x="${x - 3.8}" y="${y - 3.8}" width="7.6" height="7.6" rx="1.2" fill="#fffaf3" ${S(1.4)}/>`).join("") +
+      `<path d="M-19,-22 H19" stroke="${O}" stroke-width="2" stroke-linecap="round"/><path d="M-17.6,-17 Q0,-12 17.6,-17" fill="none" stroke="${GOLD}" stroke-width="1.8" stroke-linecap="round"/>` + rose(0, -9, 3.4, "#e6adb0"),
+    milk: tube("M11,-25 C21,-26 21,-11 9,-10", GOLD, 2.4, 6) +
+      `<path d="M-11,-29 C-14,-31.5 -18,-33 -21,-33.5 C-19,-29.5 -15,-26.5 -12,-24.5 Z" fill="${CHINA}" ${S(1.8)}/>` +
+      `<path d="M-12,-30 H12 C14,-16 10,-3 7,-1 H-7 C-10,-3 -14,-16 -12,-30 Z" fill="${CHINA}" ${S(2)}/><ellipse cx="0" cy="-30" rx="12" ry="3" fill="#fffaf3" ${S(1.6)}/>` +
+      `<path d="M-12.6,-24 Q0,-20 12.6,-24" fill="none" stroke="${GOLD}" stroke-width="1.8" stroke-linecap="round"/><path d="M-5,-12 c0,-3 10,-3 10,0" fill="none" stroke="#b7d3ef" stroke-width="2" stroke-linecap="round"/>`,
+    mint: `<ellipse cx="0" cy="-5" rx="23" ry="6.5" fill="${CHINA}" ${S(2)}/><path d="M-17,-3.6 Q0,1.4 17,-3.6" fill="none" stroke="${GOLD}" stroke-width="1.4"/>` +
+      tube("M0,-8 V-30", "#5f9a58", 2, 4.4) +
+      [[-1, -14, -130, 1], [1, -19, -50, 1], [-1, -24, -140, 0.9], [1, -28, -40, 0.85], [0, -32, -90, 0.8]].map(([x, y, r, q]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${q})"><path d="M0,0 C3,-5 12,-6 16,-2 C12,3 4,4 0,0 Z" fill="#6fb26a" ${S(1.6)}/><path d="M2,-0.6 L12,-2" stroke="${O}" stroke-width="1" opacity=".55" stroke-linecap="round"/></g>`).join(""),
+  };
+  const TOPS = ["lemon", "honey", "sugar", "milk", "mint"];
+  const dish = (name) => `<svg class="dish-art" viewBox="-30 -58 60 62" aria-hidden="true"><g>${DISH[name] || ""}</g></svg>`;
+  // a single topping on its way to the cup
+  const TOP_BIT = {
+    lemon: `<g><circle r="8" fill="#ebc452" ${S(1.6)}/><circle r="5.8" fill="#fff1a6"/></g>`,
+    honey: `<path d="M0,-8 c0,4 -5,7 -5,11 a5,5 0 0 0 10,0 c0,-4 -5,-7 -5,-11 Z" fill="#f2b632" ${S(1.6)}/>`,
+    sugar: `<rect x="-4.6" y="-4.6" width="9.2" height="9.2" rx="1.5" fill="#fffaf3" ${S(1.6)}/>`,
+    milk: `<path d="M0,-8 c0,4 -5,7 -5,11 a5,5 0 0 0 10,0 c0,-4 -5,-7 -5,-11 Z" fill="#fffaf3" ${S(1.6)}/>`,
+    mint: `<path d="M-8,1.5 C-7,-5 3,-7 8,-4 C6,2 -1,5 -8,1.5 Z" fill="#6fb26a" ${S(1.6)}/>`,
+  };
+  const topBit = (name) => `<svg viewBox="-12 -12 24 24" aria-hidden="true">${TOP_BIT[name] || ""}</svg>`;
+
+  // the cup dresser: an oak hutch with an arched crest and two shelves; 136 x 146, the shelves' tops at y 78 and 136
+  const dresser = () => `<svg class="dresser-art" viewBox="0 0 136 146" aria-hidden="true">` +
+    `<path d="M8,30 C8,12 30,6 68,6 C106,6 128,12 128,30 Z" fill="#a86c42" ${S(2.2)}/><path d="M22,26 C26,16 44,12 68,12 C92,12 110,16 114,26" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-linecap="round"/>` +
+    `<circle cx="68" cy="5" r="3.6" fill="${GOLD}" ${S(1.6)}/>` +
+    `<rect x="4" y="28" width="128" height="114" rx="5" fill="#a86c42" ${S(2.4)}/><rect x="10" y="33" width="116" height="104" rx="3" fill="#f3e2bf" ${S(1.6)}/>` +
+    `<rect x="2" y="78" width="132" height="8" rx="2.5" fill="#a86c42" ${S(2)}/><rect x="2" y="136" width="132" height="9" rx="2.5" fill="#a86c42" ${S(2)}/>` +
+    `<path d="M7,30.6 H129" stroke="${GOLD}" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+
+  // the tiered dessert stand: the gold foot and stem and three cream plates (the chocolates are placed by the game,
+  // so they can turn). TIERS: each plate's height, radius, the squash of its ellipse, and the chocolate size there.
+  const TIERS = [{ y: -18, R: 52, ry: 14.5, size: 27, n: 5 }, { y: -66, R: 38, ry: 10.5, size: 24, n: 4 }, { y: -108, R: 25, ry: 7, size: 20, n: 3 }];
+  const stem = (y0, y1) => tube(`M0,${y0} V${y1}`, GOLD, 3, 7);
+  const standFoot = () => `<ellipse cx="0" cy="-3" rx="20" ry="5" fill="${GOLD2}" ${S(2)}/><path d="M-14,-4 C-14,-9 -6,-10 -5,-14 H5 C6,-10 14,-9 14,-4 Z" fill="${GOLD}" ${S(2)}/>` + stem(-12, TIERS[0].y);
+  const plate = (T) => `<ellipse cx="0" cy="${T.y + 4}" rx="${T.R}" ry="${T.ry}" fill="#e6cfa4" ${S(2)}/><ellipse cx="0" cy="${T.y}" rx="${T.R}" ry="${T.ry}" fill="#fbf1dc" ${S(2)}/>` +
+    `<ellipse cx="0" cy="${T.y}" rx="${T.R - 5}" ry="${T.ry - 1.6}" fill="none" stroke="${GOLD}" stroke-width="1.5"/>`;
+  // the little gold studs round a plate's edge that turn with it, so even a gap between chocolates shows the spin
+  const studs = (T, theta) => { let s = ""; for (let d = 0; d < 360; d += 30) { const a = (d + theta) * Math.PI / 180, cz = Math.cos(a); if (cz > 0.05) s += `<circle cx="${(T.R * Math.sin(a)).toFixed(2)}" cy="${(T.y + 2.2 + T.ry * cz).toFixed(2)}" r="1.5" fill="${GOLD2}"/>`; } return s; };
+  const upper = (ti) => { const T = TIERS[ti]; return ti < TIERS.length - 1 ? stem(T.y, TIERS[ti + 1].y) : stem(T.y, T.y - 22) + `<circle cx="0" cy="${T.y - 27}" r="4.4" fill="none" ${S(5.4)}/><circle cx="0" cy="${T.y - 27}" r="4.4" fill="none" stroke="${GOLD}" stroke-width="2.2"/>`; };
+  // the turn arrows by the stand
+  const turn = (dir) => `<svg viewBox="-12 -12 24 24" aria-hidden="true"><g transform="scale(${dir < 0 ? -1 : 1} 1)">${tube("M-6,4 C-4,-5 4,-5 6,2", "#fffaf3", 2.4, 6)}<path d="M2.2,1.4 L9,0.6 L6.6,7 Z" fill="#fffaf3" ${S(1.6)}/></g></svg>`;
+
+  // a green tick for a step that is done
+  const tick = (x, y, r = 7) => `<g class="ph-tick"><circle cx="${x}" cy="${y}" r="${r}" fill="#a7c48c" ${S(1.8)}/><path d="M${x - r * 0.45},${y + r * 0.02} l${r * 0.3},${r * 0.32} l${r * 0.55},${-r * 0.62}" fill="none" stroke="#2f5a36" stroke-width="${(r * 0.3).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  // The friend's order, as a little photo: the tea tin (or two, for a blend), and their cup with its toppings and the
+  // chocolate on the saucer. done: { tea, cup, tops, treat } adds a tick by each part that is done.
+  function photo(o) {
+    const cx = 134, cy = 104, k = 1.36, P = (x, y) => [cx + x * k, cy + y * k], d = o.done || {};
+    const [tx, ty] = P(-31, -12), [hx, hy] = P(40, -34), [ox, oy] = P(-24, -52);
+    const tins = o.tins.length === 2
+      ? `<g class="ph-tin" transform="translate(24 104) scale(.5)">${A.tinParts(o.tins[0])}</g><g class="ph-tin" transform="translate(54 104) scale(.5)">${A.tinParts(o.tins[1])}</g>`
+      : `<g class="ph-tin" transform="translate(38 104) scale(.8)">${A.tinParts(o.tins[0])}</g>`;
+    return `<svg class="photo-art" viewBox="0 0 213 116" aria-hidden="true"><rect x="0" y="0" width="213" height="116" rx="8" fill="#f8ecd0"/>` +
+      `<path d="M0,94 H213 V108 C213,112.4 209.4,116 205,116 H8 C3.6,116 0,112.4 0,108 Z" fill="#e3c89a"/><path d="M0,94 H213" stroke="${O}" stroke-width="1.4" opacity=".5"/>` +
+      `<g class="ph-tins">${tins}</g><g class="ph-china" transform="translate(${cx} ${cy}) scale(${k})">${china(o.cup, { ry: 9, tea: o.tea, tops: o.tops, treat: o.treat, big: 1 })}</g>` +
+      (d.tea ? tick(o.tins.length === 2 ? 70 : 60, 36, 7.5) : "") + (d.tops ? tick(ox, oy, 7.5) : "") + (d.cup ? tick(hx + 6, hy - 6, 7.5) : "") +
+      (d.treat ? tick(tx - 10, ty - 18, 7.5) : (d.cup && d.tops ? `<circle class="ph-ring" cx="${tx}" cy="${ty}" r="20" fill="none" stroke="#d9a521" stroke-width="2.4" stroke-dasharray="4 3"/>` : "")) + `</svg>`;
+  }
+
+  Object.assign(A, { CHINA_CUPS, CUP_KEYS, cupBase, china, chinaSvg, dish, TOPS, topBit, dresser, TIERS, standFoot, plate, studs, upper, turn, photo });
+})();
