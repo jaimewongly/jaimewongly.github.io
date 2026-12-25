@@ -250,7 +250,14 @@
     bits: [`<circle r="5.4" fill="#dff1f4" stroke="${INK}" stroke-width="1.5"/>`, `<path d="M-7,1 C-7,-9 7,-9 7,1 Z" fill="#e7a0aa" stroke="${INK}" stroke-width="1.5"/>`, sparkle(0, 0, 7, COL.butter, 1.5)],
   };
 
-  T.addScene({ id: "aquarium", name: "the museum aquarium", short: "Aquarium", the: "the aquarium", word: "aquarium", layout, draw, win,
+  // Hard only: a few more small things to scan (2026-12-25)
+  const extra = (R) => [
+    { id: "fish2", part: "afish", x: 200, y: 138, region: "tankM", v: { c: R.pick(P.afish.cols) }, flip: R.next() < 0.5 },
+    { id: "clam2", part: "aclam", x: 300, y: 254, region: "floor", v: { c: R.pick(P.aclam.cols) } },
+    { id: "sconce2", part: "asconce", x: 276, y: 8, region: "top", v: { c: R.pick(P.asconce.cols) } },
+  ];
+
+  T.addScene({ id: "aquarium", extra, name: "the museum aquarium", short: "Aquarium", the: "the aquarium", word: "aquarium", layout, draw, win,
     fixed: [ROS.rosieBox], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { top: "up over the tank", wall: "on the wall by the tank", tankL: "in the tank, on the left", tankM: "in the middle of the tank", tankR: "in the tank, on the right", sand: "on the sand", sand2: "on the sand, on the right", floor: "on the floor by the rail" },
     host: HOST });

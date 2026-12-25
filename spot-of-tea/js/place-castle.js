@@ -343,7 +343,12 @@
     bits: [`<path d="M0,-7 L6,0 L0,7 L-6,0 Z" fill="${COL.coral}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`, sparkle(0, 0, 7, COL.butter, 1.5), `<path d="M0,-7 L6,0 L0,7 L-6,0 Z" fill="${COL.sky}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`],
   };
 
-  T.addScene({ id: "castle", name: "the castle hall", short: "Castle", the: "the castle hall", word: "castle hall", layout, draw, win,
+  // Hard only: one more small thing to scan (2026-12-25)
+  const extra = (R) => [
+    { id: "lant3", part: "clant", x: 74, y: 126, region: "left", v: { c: R.pick(P.clant.cols) } },
+  ];
+
+  T.addScene({ id: "castle", extra, name: "the castle hall", short: "Castle", the: "the castle hall", word: "castle hall", layout, draw, win,
     fixed: [ROS.rosieBox, THRONE_BOX, [288, 212, 352, 252]], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { top: "up by the chandelier", left: "by the left window", right: "by the right window", throne: "at the top of the throne", floorL: "down on the floor, on the left", wain: "low on the left wall", floorR: "down on the floor, on the right" },
     host: HOST });

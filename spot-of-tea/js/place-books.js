@@ -262,7 +262,15 @@
     bits: [`<text x="0" y="5" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="15" fill="${COL.coral}" stroke="${INK}" stroke-width="1" paint-order="stroke">A</text>`, sparkle(0, 0, 7, COL.butter, 1.5), `<text x="0" y="5" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="15" fill="${COL.sky}" stroke="${INK}" stroke-width="1" paint-order="stroke">B</text>`],
   };
 
-  T.addScene({ id: "books", name: "the book nook", short: "Book nook", the: "the book nook", word: "book nook", layout, draw, win,
+  // Hard only: a few more small things to scan (2026-12-25)
+  const extra = (R) => [
+    { id: "hour", part: "ohour", x: 26, y: 192, region: "case", v: { c: R.pick(P.ohour.cols) } },
+    { id: "frame3", part: "bframe", x: 172, y: 84, region: "wall", v: { m: R.pick(["heart", "flower", "star"]) } },
+    { id: "trail", part: "trail", x: 245, y: 4, region: "top", flip: R.next() < 0.5 },
+    { id: "sconce", part: "asconce", x: 294, y: 92, region: "right", v: { c: R.pick(P.asconce.cols) } },
+  ];
+
+  T.addScene({ id: "books", extra, name: "the book nook", short: "Book nook", the: "the book nook", word: "book nook", layout, draw, win,
     fixed: [ROS.rosieBox, CHAIR_BOX], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { case: "on the bookcase", window: "on the windowsill", top: "up by the ceiling", wall: "on the wall by the window", right: "on the wall over the chair", desk: "on the writing desk", chair: "at the reading chair", floor: "down on the floor", floor2: "down on the floor, by the bookcase" },
     host: HOST });

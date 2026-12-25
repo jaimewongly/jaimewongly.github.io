@@ -276,7 +276,13 @@
     bits: [star5(0, 0, 7, GOLD, 1.6), sparkle(0, 0, 7, COL.cream, 1.5), `<path d="M2,-7 C-4,-7 -7,-3 -7,1 C-7,5 -3,8 1.6,7.6 C4,7.4 6,6 7,4.4 C1,5 -2,0 -1,-3.6 C-0.4,-5.4 0.6,-6.4 2,-7 Z" fill="${MOON}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`],
   };
 
-  T.addScene({ id: "observatory", name: "the observatory", short: "Star dome", the: "the star dome", word: "observatory", layout, draw, win,
+  // Hard only: a few more small things to scan (2026-12-25)
+  const extra = (R) => [
+    { id: "const3", part: "oconst", x: 122, y: 16, region: "skyL", v: { k: R.pick(["dipper", "kite"]) }, flip: R.next() < 0.5 },
+    { id: "const4", part: "oconst", x: 268, y: 16, region: "skyR", v: { k: R.pick(["dipper", "kite"]) }, flip: R.next() < 0.5 },
+  ];
+
+  T.addScene({ id: "observatory", extra, name: "the observatory", short: "Star dome", the: "the star dome", word: "observatory", layout, draw, win,
     fixed: [ROS.rosieBox, TUBE_BOX, TRIPOD_BOX, TABLE_BOX], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { skyM: "up in the open sky", skyL: "up on the dome, on the left", skyR: "up on the dome, on the right", case: "on the bookcase", wall: "by the moon clock", mid: "on the wall above me", right: "on the right-hand wall", table: "at the little table", floor: "down on the floor" },
     host: HOST });

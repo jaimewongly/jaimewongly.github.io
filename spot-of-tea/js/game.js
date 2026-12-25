@@ -11,14 +11,14 @@
   const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
   const NS = "http://www.w3.org/2000/svg";
   const DIFFS = ["easy", "medium", "hard"], LABEL = { easy: "Easy", medium: "Medium", hard: "Hard", daily: "Daily" };
-  const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
   // ---------- the save (one key, prefix "spotoftea.") ----------
   // The tea shop keeps the save's first fields (best, cur), so a save from before the scenes plays on as it was. Each
   // other scene has its own best times and its own half-tidied puzzle in places[id]; pick is the scene on the menu.
   const KEY = "spotoftea.v1", ID = /^[a-z][a-z0-9-]{0,23}$/;
   const readCur = (c) => (isObj(c) && (c.mode === "daily" || c.mode === "endless") && DIFFS.includes(c.diff) && typeof c.seed === "string" && c.seed.length < 60 && Array.isArray(c.found)
-    ? { mode: c.mode, diff: c.diff, seed: c.seed, found: c.found.filter((x) => typeof x === "string" && ID.test(x)).slice(0, 12), ms: Math.max(0, +c.ms || 0) } : null);
+    ? { mode: c.mode, diff: c.diff, seed: c.seed, found: c.found.filter((x) => typeof x === "string" && ID.test(x)).slice(0, 16), ms: Math.max(0, +c.ms || 0), gen: typeof c.gen === "number" ? c.gen : 1 } : null);
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     if (!isObj(s)) s = {};
@@ -150,12 +150,13 @@
   }
   async function start(mode, diff, seed, resume, scene) {
     scene = T.SCENES[scene] ? scene : "shop";
+    if (resume && resume.gen !== T.GEN) resume = null;   // saved by an older puzzle maker: the same seed now makes a different muddle, so start it fresh
     const puz = T.make(seed, diff, { scene });
     const known = new Set(puz.changes.map((c) => c.id));
     G = { puz, scene, mode, diff, seed, found: new Set(resume ? resume.found.filter((id) => known.has(id)) : []), hits: {}, ms: resume ? resume.ms : 0, t0: 0, won: false, hintId: null, wrongs: 0 };
     for (const c of puz.changes) G.hits[c.id] = T.hit(puz, c);
     setTag(scene); setFace("game", scene);
-    slot(scene).cur = G.cur = { mode, diff, seed, found: [...G.found], ms: G.ms }; save();
+    slot(scene).cur = G.cur = { mode, diff, seed, found: [...G.found], ms: G.ms, gen: T.GEN }; save();
     TEA_WIN.reset(); hideCard();
     $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing");
     render(); fit(); resumeClock(); idle();

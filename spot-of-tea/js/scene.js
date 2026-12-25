@@ -15,6 +15,9 @@
 // What may change is data on each part (see "the parts" below): cols, lop, gone, slide, kinds, turn, and details,
 // a list of small changes of its own (a pattern, a count, a little piece missing). Each change is bold or subtle;
 // Easy mostly deals bold ones, Hard mostly subtle ones, spread over the whole picture (WEIGHT, TIER, SPREAD).
+// Every small thing may also be a little bigger or smaller (size), and one in a deep colour a step lighter (shade).
+// Hard deals small things rather than big ones (SMALLER), and a scene's extra(R, items) adds a few more small things
+// to its Hard picture.
 // A scene (SCENES) is a layout of parts plus its own fixed things and its own drawing; the puzzle maker is the same
 // for every scene. TEA_SCENE.make(seed, diff, { scene }) picks one; Rosie's tea shop is "shop", the default.
 //   TEA_SCENE.make(seed, diff) -> puzzle { seed, diff, n, items, changes, ceiling }
@@ -417,7 +420,8 @@
   function box(it) {
     if (!it || it.gone) return null;
     const b = P[it.part].box, x = it.x + (it.dx || 0);
-    const f = it.flip ? [-b[2], b[1], -b[0], b[3]] : b;
+    let f = it.flip ? [-b[2], b[1], -b[0], b[3]] : b;
+    if (it.sz) f = f.map((u) => u * it.sz);   // a little bigger or smaller, about its anchor
     if (!it.rot) return [x + f[0], it.y + f[1], x + f[2], it.y + f[3]];
     // tilted about its anchor: the box round the four turned corners
     const a = (it.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), xs = [], ys = [];
@@ -427,9 +431,16 @@
   const overlap = (a, b, pad = 0) => !!a && !!b && a[0] < b[2] + pad && b[0] < a[2] + pad && a[1] < b[3] + pad && b[1] < a[3] + pad;
   const union = (a, b) => (!a ? b : !b ? a : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
   const apply = (it, to) => Object.assign({}, it, to, { v: Object.assign({}, it.v, to.v || {}) });
+  // a shade change: the whole item a step lighter or darker (lightness only, so it reads the same for colour-blind players)
+  const SHADES = { dk: [0.7, 0], lt: [0.72, 0.28] };
+  function shaded(sh, inner) {
+    const f = SHADES[sh]; if (!f) return inner;
+    const id = nid("sh"), fn = (c) => `<feFunc${c} type="linear" slope="${f[0]}" intercept="${f[1]}"/>`;
+    return `<filter id="${id}" color-interpolation-filters="sRGB"><feComponentTransfer>${fn("R")}${fn("G")}${fn("B")}</feComponentTransfer></filter><g filter="url(#${id})">${inner}</g>`;
+  }
   function itemSvg(it) {
     if (!it || it.gone) return "";
-    return `<g transform="translate(${it.x + (it.dx || 0)} ${it.y})${it.rot ? ` rotate(${it.rot})` : ""}${it.flip ? " scale(-1 1)" : ""}">${P[it.part].draw(it.v)}</g>`;
+    return `<g transform="translate(${it.x + (it.dx || 0)} ${it.y})${it.rot ? ` rotate(${it.rot})` : ""}${it.sz ? ` scale(${it.sz})` : ""}${it.flip ? " scale(-1 1)" : ""}">${shaded(it.sh, P[it.part].draw(it.v))}</g>`;
   }
   // where a change is: the item's box in both pictures together
   function hit(puz, ch) {
@@ -455,16 +466,20 @@
     return { next, int: (n) => Math.floor(next() * n), pick: (a2) => a2[Math.floor(next() * a2.length)],
       shuffle: (a2) => { a2 = a2.slice(); for (let i = a2.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [a2[i], a2[j]] = [a2[j], a2[i]]; } return a2; } };
   }
-  const SIZES = { easy: 5, medium: 7, hard: 10 };
+  const SIZES = { easy: 5, medium: 8, hard: 12 };
+  // the puzzle maker's version: a saved half-tidied puzzle from an older one starts fresh (the same seed deals new changes)
+  const GEN = 2;
   // how often each kind of change turns up, then how much a subtle or a bold one counts (TIER): Easy keeps to the bold
   // ones, Hard mostly deals the subtle ones. SPREAD is the most changes one region of a picture may have.
   const WEIGHT = {
-    easy: { missing: 4, swap: 3, colour: 2.4, flip: 1, move: 0.6, detail: 1, count: 1, pattern: 1, turn: 0.6 },
-    medium: { missing: 2.2, swap: 2, colour: 2.2, flip: 1.6, move: 1.4, detail: 2, count: 2, pattern: 2, turn: 1.4 },
-    hard: { missing: 1, swap: 2, colour: 1.8, flip: 1.6, move: 1.6, detail: 2.6, count: 2.6, pattern: 2.4, turn: 2.2 },
+    easy: { missing: 4, swap: 3, colour: 2.4, flip: 1, move: 0.6, detail: 1, count: 1, pattern: 1, turn: 0.6, size: 0.3, shade: 0.3 },
+    medium: { missing: 2.2, swap: 2, colour: 2.2, flip: 1.6, move: 1.4, detail: 2, count: 2, pattern: 2, turn: 1.4, size: 1, shade: 0.9 },
+    hard: { missing: 0.6, swap: 1.8, colour: 1.4, flip: 1.6, move: 1.4, detail: 2.6, count: 2.6, pattern: 2.4, turn: 2, size: 1.2, shade: 1.4 },
   };
-  const TIER = { easy: { bold: 1, subtle: 0.15 }, medium: { bold: 1, subtle: 1 }, hard: { bold: 0.25, subtle: 3 } };
-  const SPREAD = { easy: 3, medium: 3, hard: 3 };
+  const TIER = { easy: { bold: 1, subtle: 0.15 }, medium: { bold: 1, subtle: 1.3 }, hard: { bold: 0.12, subtle: 3 } };
+  const SPREAD = { easy: 3, medium: 3, hard: 4 };
+  // Hard deals small things far more than big ones (the host's room-sized furniture is the easy look); by longest side
+  const SMALLER = { easy: () => 1, medium: (s) => (s > 90 ? 0.7 : 1), hard: (s) => (s <= 44 ? 1.5 : s <= 64 ? 1.1 : s <= 90 ? 0.6 : 0.2) };
   const REGION = { ceil: "up along the ceiling", wall: "on the wall", shelf: "on the shelves", counter: "along the counter", floor: "down on the floor", table: "at the little table", clock: "at the grandfather clock" };
 
   function shop(R, O = {}) {
@@ -514,6 +529,7 @@
   }
 
   // every change an item allows, each marked subtle or not
+  const SMALL = 64, SIZE_STEPS = [0.82, 1.2], DARK = ["coral", "sky", "sage", "terra", "heir"];
   function options(it) {
     const p = P[it.part], out = [];
     if (p.cols && p.cols.length > 1 && it.v.c) for (const c of partners(it.v.c, p.cols)) out.push({ kind: "colour", subtle: !!p.colSubtle, to: { v: { c } }, noun: p.noun || p.name, col: (p.colName || {})[it.v.c] || COLNAME[it.v.c] });
@@ -529,11 +545,17 @@
       for (const val of d.vals) if (val !== cur) out.push({ kind: d.kind, subtle: !d.bold, to: { v: { [d.key]: val } }, noun: p.name, say: typeof d.say === "function" ? d.say(cur, val) : d.say });
     }
     if (p.more) out.push(...p.more(it));
+    // two sneaky changes small items may have (2026-12-25): a little bigger or smaller, or a shade lighter or darker
+    const side = Math.max(p.box[2] - p.box[0], p.box[3] - p.box[1]);
+    if (!p.noSize && side <= SMALL) for (const k of SIZE_STEPS) out.push({ kind: "size", subtle: true, to: { sz: +((it.sz || 1) * k).toFixed(3) }, noun: p.name, say: `The ${p.name} is its own size again.` });
+    // (only on a thing in a deep colour, which goes a step lighter: darkening would turn its white and cream parts grubby)
+    if (!p.noShade && side <= SMALL && p.cols && DARK.includes(it.v.c)) out.push({ kind: "shade", subtle: true, to: { sh: "lt" }, noun: p.name, say: `The ${p.name} is its own colour again.` });
     return out;
   }
   const SAY = {
     missing: (c) => `The ${c.noun} is back!`, colour: (c) => `The ${c.noun} is ${c.col} again.`, flip: (c) => `The ${c.noun} faces the right way again.`,
     move: (c) => `The ${c.noun} is back in its spot.`, swap: (c) => `There's the ${c.noun} I remember!`, turn: (c) => `The ${c.noun} hangs straight again.`,
+    size: (c) => `The ${c.noun} is its own size again.`, shade: (c) => `The ${c.noun} is its own colour again.`,
     detail: (c) => `The ${c.noun} is just as it was.`, count: (c) => `The ${c.noun} is just as it was.`, pattern: (c) => `The ${c.noun} is just as it was.`,
   };
 
@@ -544,6 +566,9 @@
     const sc = SCENES[O.scene] || SCENES.shop, n = SIZES[diff] || SIZES.medium, wt = WEIGHT[diff] || WEIGHT.medium, tier = TIER[diff] || TIER.medium, cap = SPREAD[diff] || 3;
     const R = rng(String(seed) + "/" + diff + (sc.id === "shop" ? "" : "/" + sc.id));
     const { items, ...extra } = sc.layout(R, O);
+    // Hard has a few more small things in the picture, so the eye has more to scan (dealt after the rest, so the
+    // other things keep their looks)
+    if (diff === "hard" && sc.extra) for (const o of sc.extra(R, items)) items.push(Object.assign({ v: {} }, o));
     const boxes = new Map(items.map((i) => [i.id, box(i)]));
     const fits = (it, ch, chosen) => {
       const now = apply(it, ch.to), nb = box(now), hb = union(boxes.get(it.id), nb);
@@ -558,12 +583,13 @@
       }
       return { hb, c };
     };
-    const ow = (o) => wt[o.kind] * (o.subtle ? tier.subtle : tier.bold);
+    const ow = (o) => (wt[o.kind] || 1) * (o.subtle ? tier.subtle : tier.bold), small = SMALLER[diff] || SMALLER.medium;
     const all = items.map((it) => {
       const opts = options(it); const per = {};
       for (const o of opts) per[o.kind] = (per[o.kind] || 0) + 1;
       for (const o of opts) o.w = ow(o) / per[o.kind];   // one kind with many options (the truffles) does not crowd the rest
-      return { it, opts, best: opts.length ? Math.max(...opts.map(ow)) : 0 };
+      const pb = P[it.part].box;
+      return { it, opts, best: opts.length ? Math.max(...opts.map(ow)) : 0, small: small(Math.max(pb[2] - pb[0], pb[3] - pb[1])) };
     }).filter((e) => e.opts.length);
     // a spot with many neighbours is often crowded out, so it is dealt a little sooner: every spot gets a fair share
     for (const e of all) { const b = boxes.get(e.it.id), m = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; e.near = 0;
@@ -573,7 +599,7 @@
     for (let attempt = 0; attempt < 60 && best.length < n; attempt++) {
       const chosen = [], left = all.slice(), inRegion = {};
       while (chosen.length < n && left.length) {
-        const iw = left.map((e) => (inRegion[e.it.region] || 0) >= cap ? 0 : Math.sqrt(e.best / top) * Math.pow(1 + e.near, 0.8) / (1 + (inRegion[e.it.region] || 0)));
+        const iw = left.map((e) => (inRegion[e.it.region] || 0) >= cap ? 0 : e.small * Math.sqrt(e.best / top) * Math.pow(1 + e.near, 0.8) / (1 + (inRegion[e.it.region] || 0)));
         let tot = 0; for (const w of iw) tot += w;
         if (tot <= 0) break;
         let r = R.next() * tot, k = left.length - 1;
@@ -701,7 +727,7 @@
       body({ all, g, by, rosie }) + `<g class="fx"></g></g></svg>`;
   }
 
-  window.TEA_SCENE = { W, H, make, svg, SCENES, ORDER, addScene, rosieAt, scenePic, nid, PRINT, printSay, WEIGHT, TIER, SPREAD, overlap, union, itemSvg, state, hit, box, apply, options, rng, P, COL, PAIRS, SIZES, REGION, ROSIE, FRIEND, TABLE, YOUR_CUP, ROSIE_BOX, DRAGON_BOX, TABLE_BOX, FIXED, CLOCKS, TRUFS,
+  window.TEA_SCENE = { W, H, GEN, make, svg, SCENES, ORDER, addScene, rosieAt, scenePic, nid, PRINT, printSay, WEIGHT, TIER, SPREAD, overlap, union, itemSvg, state, hit, box, apply, options, rng, P, COL, PAIRS, SIZES, REGION, ROSIE, FRIEND, TABLE, YOUR_CUP, ROSIE_BOX, DRAGON_BOX, TABLE_BOX, FIXED, CLOCKS, TRUFS,
     RUGS,
     art: { cloud, sparkle, leaf, icon, tube, S, INK, CREAM, GOLD, GOLD2, dragonPot, clockArt, sign, rose, counter, shadow, dots, posies, ivyLeaf },
     PAL: { INK, CREAM, TIN, WOOD, WOOD2, RAIL, WOOD_D, GOLD, GOLD2, GRN, GRN2, GRN3, CH, GLASS, KETTLE, KETTLE2, SLAB, SHADOW, BURLAP, BURLAP2, SIGN, CHINA } };

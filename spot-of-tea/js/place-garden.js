@@ -225,7 +225,15 @@
     bits: [`<ellipse cx="0" cy="0" rx="4.6" ry="7" fill="#f3c7cf" stroke="${INK}" stroke-width="1.5"/>`, leaf(0, 0, 1.15, 0, K.GRN), `<ellipse cx="0" cy="0" rx="4.6" ry="7" fill="${COL.butter}" stroke="${INK}" stroke-width="1.5"/>`],
   };
 
-  T.addScene({ id: "garden", name: "the windmill garden", short: "Garden", tag: "the garden", the: "the windmill garden", word: "garden", layout, draw, win,
+  // Hard only: a few more small things to scan (2026-12-25)
+  const extra = (R, items) => [
+    { id: "kite2", part: "gkite", x: 334, y: 34, region: "sky", v: { c: R.pick(P.gkite.cols) }, flip: R.next() < 0.5 },
+    { id: "applesC", part: "gapples", x: 346, y: 118, region: "tree", group: "apples", v: { c: items.find((i) => i.id === "applesA").v.c } },
+    { id: "balloon2", part: "gballoon", x: 262, y: 52, sz: 0.7, region: "sky", v: { c: R.pick(P.gballoon.cols) } },   // a second one, further off
+    { id: "tulips2", part: "gtulips", x: 304, y: 196, region: "hedge", v: { c: R.pick(P.gtulips.cols) } },
+  ];
+
+  T.addScene({ id: "garden", extra, name: "the windmill garden", short: "Garden", tag: "the garden", the: "the windmill garden", word: "garden", layout, draw, win,
     fixed: [ROS.rosieBox, SAILS_BOX], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { sky: "up in the sky", tree: "in the apple tree", mill: "on the windmill", hedge: "along the hedge", left: "down on the grass, on the left", right: "down at the front, on the right", bed: "in the vegetable bed" },
     host: HOST });
