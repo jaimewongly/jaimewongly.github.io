@@ -8,7 +8,7 @@ cover's props drawn on top (most of them from newfriends.html, the approved frie
 <html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}#f svg{display:block;overflow:visible}</style></head>
 <body><div id="f"></div><script>
 const Q = new URLSearchParams(location.search), C = Q.get("c"), SC = +(Q.get("s") || 3);
-const CODE = "file:///C:/Users/justi/code/";
+const CODE = Q.get("code") || "file:///C:/Users/justi/code/";   // ?code=<url of the one repo>/ reads the closet from there
 const load = (s) => new Promise((ok, no) => { const e = document.createElement("script"); e.src = s; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
 (async () => {
   // the approved friends sheet's helpers and prop drawings
@@ -63,6 +63,7 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "fours-company": { who: "lenteja", bowtie: "#ff8fb8" },                       // Lenteja in a pink bow tie: she took over from Mochi, who retired (Jaime, 2026-12-24)
     "double-bubble": { who: "gator", ward: { hand: "none" } },                                       // Two by Two's Sea Friends: Pickle, bare, takes over from Pepper (Jaime, 2026-12-23)
     "beetle-match": { who: "mabel", ward: { head: "leaf2" }, after: magnifier },                                             // Beetle Match: Mabel with a magnifying glass (2026-12-23) and the closet's Leaf on her head (Jaime, 2026-12-24); her first cover since Camel took Parcel Post
+    "masyu": { who: "snowpig", ward: { ribbon: "mustard", hand: "pinwheel" } },   // Breezy Blimp: Snowball the white pig with his paper pinwheel and mustard bell ribbon (Jaime, 2026-12-24); Pepper had it before
     "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none", head: "leafhat" }, after: onigiri },   // and the closet's Leaf hat (Jaime, 2026-12-24)        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
   };
   const r = R[C];

@@ -140,7 +140,7 @@ if (C === "carrot-patch-v2") {
 <script>
 // Round 2 (Jaime, 2026-12-21): a cover shows the REAL game board, with the friend or the game's own hero overlaid as the charm.
 (async () => {
-const CODE = "file:///C:/Users/justi/code/";
+const CODE = Q.get("code") || "file:///C:/Users/justi/code/";   // ?code=<url of the one repo>/ reads the games from there (a worktree served on localhost)
 const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 const board = (id, x, y, w, rot = 0) => add(`<img class="board" src="boards/${id}.png" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg)">`);
 const art = (svgStr, x, y, w, h, extra = "") => add(`<div class="art" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}">${svgStr}</div>`);
@@ -275,7 +275,8 @@ if (C === "plain-crossword") {
   if (FRIENDS) add(`<img class="fr" src="boards/fr-plain-crossword.png" style="left:4px;top:${Q.get("fy") || 295}px;width:134px">`);
 }
 
-// Lofty (balloon-heights): a 6x6 sky with three balloons to go; Daisy rides her own balloon (the game's host art, Jaime 2026-12-22)
+// Lofty (balloon-heights): a 6x6 sky with three balloons to go; the host rides the balloon (the game's host art, Jaime 2026-12-22):
+// Snowball the white pig since 2026-12-24 (Daisy keeps Carrot Patch)
 if (C === "balloon-heights") {
   await load(CODE + "balloon-heights/js/art.js");
   wall("#dcf1e4");
@@ -298,7 +299,7 @@ if (C === "balloon-heights") {
       h = h.replace(/(<g clip-path="url\(#lf\d+\)">)/, `$1${g}`);
       h = h.replace(/(<g clip-path="url\(#lf\d+\)"><path[\s\S]*?<rect [^>]*?)fill="#f4c94e"/, '$1fill="none"');   // panels run the whole way down
     }
-    const L = (+Q.get("fx") || 10) - 28 * K, T = (Q.get("fy") ? +Q.get("fy") : -5) - 100 * K;   // basket on the shelf line
+    const L = (+Q.get("fx") || 24) - 28 * K, T = (Q.get("fy") ? +Q.get("fy") : -5) - 100 * K;   // basket on the shelf line
     const st = (z) => `left:${L}px;top:${T}px;transform:rotate(${Q.get("rot") || -12}deg);transform-origin:${78 * K}px ${250 * K}px;z-index:${z}`;
     add(`<div class="art" style="${st(3)}">${h.replace(/<path d="M[\d.]+ [\d.]+ L21 132[\s\S]*<\/svg>/, "</svg>")}</div>`);
     add(`<div class="art" style="${st(2)}">${h.replace(/<g class="h-bal">[\s\S]*?stroke-width="[\d.]+"\/><\/g>/, "")}</div>`);
@@ -401,7 +402,7 @@ const FR2 = {   // closet units [width, height] of boards/fr2-<id>.png
   "little-lagoons": [151.3, 223.7], "little-constellations": [184.5, 219.75], "toy-box": [156.0, 223.7], "fish-tanks": [151.3, 248.3],
   "noon-and-moon": [160.7, 244.0], "big-top-meadow": [166.0, 273.7], "sparkle-swap": [221.7, 266.7], "spider-solitaire": [184.3, 210.0],
   "cake-stacks": [182.7, 239.3], "patchwork-sums": [166.0, 210.0], "carousel": [189.3, 232.3], "dress-up": [182.3, 221.0], "fours-company": [183.7, 207.0], "sunny-slice": [189.3, 253.0],
-  "parcel-post": [151.0, 229.8], "double-bubble": [179.2, 216.0], "snug-lunch": [184.0, 243.0, -6.4], "beetle-match": [177.25, 241.75], "roly-poly-lanes": [241.0, 242.25], "teeny-golf": [173.5, 224.0], "little-pinball": [314.5, 226.0], "bonk-a-clown": [183.25, 249.0],   // Two by Two: Pickle, bare (Jaime, 2026-12-23), friends2.html   // Camel, the delivery camel, takes over from Mabel (Jaime, 2026-12-23): ART.camel("idle") from parcel-post/js/art.js, postal cap and satchel
+  "parcel-post": [151.0, 229.8], "double-bubble": [179.2, 216.0], "snug-lunch": [184.0, 243.0, -6.4], "beetle-match": [177.25, 241.75], "roly-poly-lanes": [241.0, 242.25], "teeny-golf": [173.5, 224.0], "little-pinball": [314.5, 226.0], "bonk-a-clown": [183.25, 249.0], "masyu": [192.0, 227.0],   // Two by Two: Pickle, bare (Jaime, 2026-12-23), friends2.html   // Camel, the delivery camel, takes over from Mabel (Jaime, 2026-12-23): ART.camel("idle") from parcel-post/js/art.js, postal cap and satchel
 };
 if (C === "stuffy-sort" || C === "snug-lunch") document.querySelectorAll("img.board").forEach((e) => e.classList.add("shaped"));
 if (C === "stuffy-sort") { document.body.style.backgroundImage = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M48.0,32.0 L53.1,43.0 L65.1,44.4 L56.2,52.7 L58.6,64.6 L48.0,58.6 L37.4,64.6 L39.8,52.7 L30.9,44.4 L42.9,43.0Z' stroke='%23f5d98a' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M143.4,127.4 L144.8,136.1 L153.0,139.3 L145.2,143.4 L144.7,152.1 L138.4,146.0 L129.9,148.2 L133.8,140.3 L129.1,132.9 L137.8,134.2Z' stroke='%23f5d98a' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M150.5,32.1 A18,18 0 1 0 150.5,63.9 A15.5,15.5 0 0 1 150.5,32.1Z' stroke='%23fff3d6' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M52.1,134.5 A13,13 0 1 0 52.1,157.5 A11.2,11.2 0 0 1 52.1,134.5Z' stroke='%23fff3d6' stroke-width='2.4' stroke-dasharray='4.5 3.2'/%3E%3Cpath d='M92,16 L100,24 M100,16 L92,24' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M96,96 L104,104 M104,96 L96,104' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M16,94 L24,102 M24,94 L16,102' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M172,94 L180,102 M180,94 L172,102' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M96,172 L104,180 M104,172 L96,180' stroke='%23c6cdea' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E")`; document.body.style.backgroundSize = "190px 190px"; }
@@ -426,7 +427,7 @@ if (Q.get("bp") !== "0") {
   // by the cheeks against covers.html?bare=<id>. [scale from the feet, then move down by dy px]
   const FIX = {
     "sweet-sleuth": [1, 10], "plain-crossword": [1.045, -15], "hamster-tubes": [1, -26], "cookie-box": [1, -26],
-    "yarn-paws": [1, -30], "masyu": [1, -25], "kakuro": [1.045, -15], "sock-drawer": [1.05, -26],
+    "yarn-paws": [1, -30], "kakuro": [1.045, -15], "sock-drawer": [1.05, -26],
     "lantern-festival": [1, -26], "galaxies": [1, -26], "snowfall-stars": [1, -25], "sunny-stacks": [1, -27],
     "circuit-trace": [1, -26], "double-bubble-frosting": [1, -26], "tile-garden": [0.95, -28], "balance": [1, -25],
     "carrot-patch": [1.2, -8], "picross": [1, -30], "crossroads": [1, -26], "chess-pals": [1, -24], "stuffy-sort": [1, -4],
