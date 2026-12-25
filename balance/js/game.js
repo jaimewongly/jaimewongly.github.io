@@ -75,7 +75,7 @@
   function loadLevel(set, i) {
     setName = "base"; li = i;
     level = LV.base[i];
-    S.cur = { id: level.id }; save();
+    S.cur = { id: level.id }; delete S.owed; save();
     Composite.clear(engine.world, false);
     engine.gravity.y = level.gravity;
     stones = level.platform.map(makeStone); stones.forEach(st => { st.home = { x: st.position.x, y: st.position.y }; }); waveT0 = clock(); waveDx = 0; waveSaid = false;
@@ -533,7 +533,7 @@
     cue.hidden = true;
     phase = "won"; stopCount();
     const id = levelId(setName, li), first = !S.done[id];
-    S.done[id] = true; save();
+    S.done[id] = true; S.owed = id; save();   // solved but not moved on from: coming back opens the next one
     SND.win();
     setHint("It balanced! Party time!"); trayNote("It balanced! Party time!");
     celebrate(clock());   // (the same clock the drawing uses)
@@ -846,10 +846,14 @@
 
   // ---------- go ----------
   $("mascot").innerHTML = ART.mascot();
-  const ci = LV.base.findIndex(l => l.id === (S.cur || {}).id);
+  let ci = LV.base.findIndex(l => l.id === (S.cur || {}).id);
+  // left after a win (often on the card): on to the next level, as the card's Next level would have; after the last, the list
+  let toList = false;
+  if (ci >= 0 && S.owed === LV.base[ci].id) { if (ci < LV.base.length - 1 && unlocked(ci + 1)) ci++; else toList = ci === LV.base.length - 1; }
   // pick up where they were; if that's gone, the first level not yet done that's open
   const first = LV.base.findIndex((l, i) => !S.done[l.id] && unlocked(i));
   loadLevel("base", ci >= 0 && unlocked(ci) ? ci : Math.max(0, first));
+  if (toList) openLevels();
   fit();
   if (document.fonts) document.fonts.ready.then(fit);
   window.addEventListener("load", fit);
