@@ -204,21 +204,23 @@
   }
   // the band only starts once the audio is really running (a context still waiting for a tap has its clock stopped,
   // so a fade begun then would be used up, or stretched, by the time it could be heard)
-  function start() {
-    if (timer || !ac || ac.state !== "running" || !isOn() || document.hidden) return;
+  // inside a real tap (force) the band is set going at once even while the phone is still waking its speaker: the
+  // clock is stopped until then, so the first chord and the fade wait with it and sound the moment audio runs
+  function start(force) {
+    if (timer || !ac || (ac.state !== "running" && !(force && ac.state === "suspended")) || !isOn() || document.hidden) return;
     if (!band) { gain = chain(ac); band = Band(ac, gain, roomId); }
     const t = ac.currentTime;
     gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(LEVEL, t + 0.25);
     next = t + 0.03; tick(); timer = setInterval(tick, 80);
   }
-  function play() {
+  function play(tap) {
     if (!isOn() || document.hidden) return;
     const c = ctx(); if (!c) return;
     if (!c.onstatechange) c.onstatechange = () => { if (c.state === "running" && wanted) start(); };
     if (c.state !== "running") {
       try { const p = c.resume(); if (p && p.then) p.then(() => { if (wanted) start(); }, () => {}); } catch (e) { /* the next tap tries again */ }
     }
-    start();
+    start(tap);
   }
   function hush() {
     if (!timer) return;
@@ -231,7 +233,7 @@
   // to sleep. Older iPhones also want a sound begun inside the tap itself, so a silent one is.
   let unlocked = false;
   const wake = () => {
-    if (!isOn()) return; wanted = true; play();
+    if (!isOn()) return; wanted = true; play(true);
     if (!unlocked && ac) { try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); unlocked = ac.state === "running"; } catch (e) { /* no matter */ } }
   };
   // (a touch only counts as a real tap for audio when the finger lifts, so the lift and the click wake it too)
