@@ -622,6 +622,7 @@
   $("game-name").textContent = A.NAME;
   $("game-tag").textContent = A.TAG;
   $("orn").innerHTML = A.ornament();
+  $("host").innerHTML = A.host();   // Snowball, by the hint line
   $("win-art").innerHTML = A.winArt();
   $("win-title").textContent = A.winTitle;
   SND.set(store.sound);
