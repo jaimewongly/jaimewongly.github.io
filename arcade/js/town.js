@@ -526,12 +526,15 @@
     if (q.get("board") === "demo") return BASE.slice().sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0)).slice(0, +(q.get("n") || (q.get("upd") ? 0 : 4)));   // ?board=demo&upd=1: the update's page alone
     const seen = raw("arcade.board"), last = raw("arcade.lastVisit");
     const back = seen || last || raw("arcade.towntip") || raw("arcade.townseen") || Object.keys(tapped).length;
-    if (!back || !newest) { if (newest) put("arcade.board", newest); return []; }   // a first visit: nothing
+    if (!back || !newest) { if (newest) boardDay(); return []; }   // a first visit: nothing
     let cut = seen || (last && /^\d{4}-\d\d-\d\d$/.test(last) ? last : "");
     if (!cut) { const d = new Date(); d.setDate(d.getDate() - 21); cut = dayStr(d); }   // from before the board: the last 3 weeks
     if (cut < BOARD_FROM) cut = BOARD_FROM;   // the games that were here before the board never go on it
     if (q.get("board") === "show") cut = "";
-    return BASE.filter((g) => ADDED[g.id] > cut && !played(g)).sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0));
+    // a game added later on the day this device last saw (Mole Pop after Spot of Tea, 2026-12-25) is still new:
+    // arcade.boardIds holds the ids that day's board had; without it (seen before this list), that day's unplayed games
+    let ids = []; try { const v = json("arcade.boardIds"); if (Array.isArray(v)) ids = v; } catch (e) { /* none */ }
+    return BASE.filter((g) => (ADDED[g.id] > cut || (seen && ADDED[g.id] === cut && !ids.includes(g.id))) && !played(g)).sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0));
   }
   function boardPages(list) {
     const shown = list.slice(0, 12), extra = list.length > 12;
@@ -569,7 +572,8 @@
       : `<div class="nb-letter"><i class="pin"></i><svg viewBox="0 0 30 22" width="30" height="22" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="19" rx="3" fill="#ffd9a0" stroke="#7a4e32" stroke-width="2.5"/><path d="M2.5 3 L15 12.5 L27.5 3" fill="none" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="12.5" r="3" fill="#f0745c" stroke="#7a4e32" stroke-width="1.8"/></svg><span>Welcome back! Find them in town, or search for them up top.</span></div>`;
     board.classList.remove("turn"); void board.offsetWidth; board.classList.add("turn");
   }
-  function boardSeen() { if (newest) put("arcade.board", newest); palsSeen(); updsSeen(); }
+  function boardDay() { put("arcade.board", newest); put("arcade.boardIds", BASE.filter((g) => ADDED[g.id] === newest).map((g) => g.id)); }
+  function boardSeen() { if (newest) boardDay(); palsSeen(); updsSeen(); }
   function closeBoard() {
     if (!board) return;
     if (!bRe) boardSeen();   // re-reading never counts as seeing: a pop-up still to come still pops up
