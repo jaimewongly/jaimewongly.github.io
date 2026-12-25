@@ -1,7 +1,7 @@
 // Spot of Tea: the win show. About ten seconds, the same length at every size, and a tap skips it after 1.2 s.
 //   1 the two pictures merge into one tidy shop        2 a sparkle sweep: every item hops, the hanging cups swing
 //   3 Rosie's ta-da with steam hearts                  4 tea for the friend: a long arc from her spout into their cup, and a sip
-//   5 a parade of cups along the counter, one for every change found (5, 7 or 10 in the same time)
+//   5 a parade of twelve cups, the whole way along the counter (the same at every size)
 //   6 the kettle whistles three notes, the cake dome lifts, sugar cubes and tea leaves fall
 // Everything the show leaves behind is put in place by final(), so a skip, reduced motion and "Admire it" all end the same.
 //   TEA_WIN.play({ pics, wrapA, wrapB, pic, n, side, host, chip, done })   TEA_WIN.reset()   TEA_WIN.skip()
@@ -17,7 +17,9 @@
   const at = (ms, fn) => timers.push(setTimeout(() => { try { fn(); } catch (e) { console.warn("win show", e); } }, ms));
   const box = (n) => { n.style.transformBox = "fill-box"; return n; };
 
-  const CUPS_Y = 148, cupX = (i, n) => 22 + (n < 2 ? 0 : (i * 226) / (n - 1));
+  const CUPS = 12, CUPS_Y = 148, cupX = (i) => 16 + (i * 334) / (CUPS - 1);   // from one end of the counter to the other
+  // the parade stands on the counter, behind the friend at the table
+  const paradeHost = (svg) => { let p = svg.querySelector(".parade"); if (!p) { p = document.createElementNS(NS, "g"); p.setAttribute("class", "parade"); const f = svg.querySelector(".friend"); f.parentNode.insertBefore(p, f); } return p; };
   const paradeCup = (x, full) => `<g transform="translate(${x.toFixed(1)} ${CUPS_Y}) scale(.4)">${R.cupInner({ steam: full, tea: full })}</g>`;
   const rosieSvg = (pose) => R.pot(pose).replace("<svg ", `<svg x="${T.ROSIE.x}" y="${T.ROSIE.y}" width="${T.ROSIE.w}" height="${T.ROSIE.h}" overflow="visible" `);
   const fullCup = () => `<g transform="translate(220 213)"><g transform="scale(.7)">${R.cupInner({ steam: true, tea: true })}</g></g>`;
@@ -40,8 +42,7 @@
     svg.querySelectorAll(".ring").forEach((n) => n.remove());   // the tidy shop is shown clean
     svg.querySelector(".rosie").innerHTML = rosieSvg("tada");
     const cup = svg.querySelector('.it[data-id="teacup"]'); if (cup) cup.innerHTML = fullCup();
-    let par = fx.querySelector(".parade"); if (!par) { par = el(fx, ""); par.setAttribute("class", "parade"); }
-    par.innerHTML = Array.from({ length: o.n }, (_, i) => paradeCup(cupX(i, o.n), true)).join("");
+    paradeHost(svg).innerHTML = Array.from({ length: CUPS }, (_, i) => paradeCup(cupX(i), true)).join("");
   }
   function finish(skipped) {
     const o = cur; if (!o || o.over) return;
@@ -80,7 +81,8 @@
     // tap to skip, after a 1.2 s grace so the last tap of the puzzle can never skip the show
     at(1200, () => {
       o.host.classList.add("catch"); o.chip.hidden = false;
-      o.host.addEventListener("pointerdown", (e) => { e.preventDefault(); S.hush(); finish(true); }, { once: true });
+      // on the click, not the press: the card lands under the finger, and the same tap must never press one of its buttons
+      o.host.addEventListener("click", (e) => { e.preventDefault(); S.hush(); finish(true); }, { once: true });
       onKey = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); S.hush(); finish(true); } };
       document.addEventListener("keydown", onKey, true);
     });
@@ -139,14 +141,14 @@
       A(cup, [{ transform: "translate(0,0) rotate(0deg)" }, { transform: "translate(52px,-20px) rotate(24deg)", offset: 0.45 }, { transform: "translate(52px,-20px) rotate(24deg)", offset: 0.62 }, { transform: "translate(0,0) rotate(0deg)" }], { duration: 950 });
     });
 
-    // 5. the parade of cups along the counter: one for every change found, always in the same 1.7 s
+    // 5. the parade: twelve cups slide in along the whole counter and fill, always in the same 1.7 s
     at(7150, () => {
-      const par = el(fx, ""); par.setAttribute("class", "parade"); temps.push(par);
-      for (let i = 0; i < o.n; i++) {
-        const x = cupX(i, o.n), step = 1100 / o.n, g = el(par, paradeCup(x, false));
+      const par = paradeHost(svg); par.innerHTML = ""; temps.push(par);
+      for (let i = 0; i < CUPS; i++) {
+        const x = cupX(i), step = 1100 / CUPS, g = el(par, paradeCup(x, false));
         A(g, [{ transform: `translateX(${-x - 30}px)` }, { transform: "translateX(0)" }], { duration: 520, delay: i * step, easing: "ease-out" });
         at(i * step + 560, () => { g.innerHTML = paradeCup(x, true); A(g, [{ transform: "translateY(0)" }, { transform: "translateY(-4px)" }, { transform: "translateY(0)" }], { duration: 220 }); });
-        if (o.n <= 5 || i % 2 === 0) S.cup(i, (i * step + 560) / 1000);
+        if (i % 2 === 0) S.cup(i / 2, (i * step + 560) / 1000);
       }
     });
 

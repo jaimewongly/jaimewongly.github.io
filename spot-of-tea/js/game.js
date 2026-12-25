@@ -2,7 +2,7 @@
    The shop and the puzzles are made in scene.js, Rosie in rosie.js, the win show in win.js, sounds in sound.js.
    The visiting friend comes from the Dress-Up Closet (../dress-up/js/visit.js) in their saved outfit; friends.js holds
    baked stand-ins for a first visit with no internet. Lenteja is the game's home friend: she visits the very first
-   shop and every Daily in her tea-shop best (pearls and a white flower), and like anyone else after that. */
+   shop and every Daily in her tea-shop best (a strawberry hat and a flower neckerchief), and like anyone else after that. */
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -38,7 +38,7 @@
   const fmt = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
   // ---------- friends from the closet ----------
-  const HOME = { id: "lenteja", wear: { head: "flower-white", neck: "pearls", hand: "none" } };
+  const HOME = { id: "lenteja", wear: { head: "strawberry", neck: "flower-red", hand: "none" } };
   const NAMES = { lenteja: "Lenteja", capy: "Capy", hazel: "Hazel", leelee: "Leelee" };
   let V = null, cast = Object.keys(NAMES);
   // the closet always draws the saved outfit, so draw with ours swapped in for a moment, then put the save back as it was

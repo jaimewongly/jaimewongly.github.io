@@ -3,7 +3,7 @@
  * house files and the Dress-Up Closet's friend drawings (../dress-up/js/visit.js), so every friend can visit offline.
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "spot-of-tea-v";
-const CACHE = PREFIX + "1";
+const CACHE = PREFIX + "2";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js",
   "js/sound.js", "js/rosie.js", "js/scene.js", "js/friends.js", "js/win.js", "js/game.js", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
