@@ -97,6 +97,7 @@
   }
   function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
   let dressed = {};   // favourites drawn in their closet outfits, once the closet's module has loaded
+  const INK_TEST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]ink=([\d.]+)/.test(location.search) ? +RegExp.$1 : undefined;   // ?ink=0.. : the outline rim, for checking (local only)
   function friends() {
     const mine = closetFavs.map((id) => dressed[id] || partyOf(id)).filter(Boolean);
     const r = rng(today()), cast = Object.keys(PARTY).filter((id) => !closetFavs.includes(id));
@@ -217,7 +218,7 @@
     if (isWide) { const sx = Math.min(innerWidth / 1100, ($("map").clientHeight || innerHeight - 76) / 622), vw = innerWidth / sx; trainRange = [550 - vw / 2 - 40, 550 + vw / 2 + 110]; }
     else if (mid || shrink) { const m = $("map"), vw = mid ? Math.min(1150, 652 * (m.clientWidth || innerWidth) / (m.clientHeight || 652)) : innerWidth / s; trainRange = [195 - vw / 2 - 40, 195 + vw / 2 + 110]; }
     else trainRange = [-40, 500];
-    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange });
+    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), ink: INK_TEST, on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange });
     let vb = L.viewBox, aspect = L.aspect || "xMinYMin slice";
     if (shrink) {
       const vw = innerWidth / s;

@@ -2611,6 +2611,15 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   // o.pick: { place: version id }. o.counts: { place: n }. o.friends: up to 5, in the order clock, island, castle,
   //   windmill, cottage; each { id, img, ar, k } (a picture) or { id, svg, ar, k } (a dressed closet drawing); null = nobody.
   // o.on: the place whose sign is pink. o.hide: a place left out (drawn again on top by spotlight()). o.spread: tablets.
+  // The friends are small pictures, so their outlines come out about half as heavy as the buildings' (1 px against
+  // 2 px on a phone). In the town only, this filter lays a rounded outline-brown rim just outside each friend's shape
+  // (its solid part, not the soft shadow at the feet), so the line round them is as heavy as the buildings'. Faces
+  // and the art itself are untouched. INK_GROW: how far the rim reaches out, in map units.
+  const INK_GROW = .65;
+  const INKY = (K, grow = INK_GROW) => `<defs><filter id="twInk" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .478  0 0 0 0 .306  0 0 0 0 .196  0 0 0 8 -6"/><feGaussianBlur stdDeviation="${(grow * K).toFixed(2)}"/>
+    <feComponentTransfer><feFuncA type="linear" slope="12" intercept="-1.4"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="over" result="rim"/>
+    <feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   function draw(layout, o = {}) {
     const L = layoutOf(layout), pick = o.pick || {}, counts = o.counts || {}, fr = o.friends || [], K = L.K;
     // o.museum: true / false to force it (tests); left out, museumOn() decides (the app, or the localhost test switch)
@@ -2622,12 +2631,13 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       const [x, y] = feet[i], hgt = 55 * K * (f.k || 1), w = hgt * (f.ar || .7);
       const box = `x="${(x - w / 2).toFixed(1)}" y="${(y - hgt).toFixed(1)}" width="${w.toFixed(1)}" height="${hgt.toFixed(1)}"`;
       const inner = f.svg ? f.svg.replace(/^\s*<svg/, `<svg ${box} preserveAspectRatio="xMidYMax meet"`) : `<image href="${esc(f.img)}" ${box} preserveAspectRatio="xMidYMax meet"/>`;
-      return `<g class="friend" data-friend="${esc(f.id)}">${inner}</g>`;
+      return `<g class="friend" data-friend="${esc(f.id)}" filter="url(#twInk)">${inner}</g>`;
     };
     const B = (id) => { if (o.hide === id) return ""; const b = placed(L, id, pick[id]); return g(b.x, b.y, b.k, b.v.draw({ perched: id === "castle" && !!fr[2] })); };
     const signs = ORDER.map((id) => o.hide === id ? "" : signAt(L, id, id === "clock" ? null : (counts[id] || 0), o.on === id)).join("");
     let vb = L.viewBox;
     return `<svg class="town-map" viewBox="${vb}" preserveAspectRatio="${L.aspect || "xMinYMin slice"}" font-family='${FONT}' role="img" aria-label="The arcade town">
+  ${INKY(K, o.ink)}
   ${L.back(o)}
   ${B("observatory")}${friend(2)}${B("castle")}${B("windmill")}
   ${B("booknook")}${B("bakery")}${B("clock")}
