@@ -315,6 +315,90 @@ window.JUNGLE = (() => {
 
   // ---------- the far view: canopy light over rows of jungle trees fading into the mist ----------
   let sky = null, now = 0, alt = 0, TR = null, zone = "floor";
+  // ---------- art pass (2026-12-25): THE GREAT TREE, seen from all over the forest floor ----------
+  // A giant: buttress roots, a huge trunk with the wooden road spiralling up round it, a knot-hole waterfall (runs
+  // live), gold lanterns, and a vast crown of leaf clouds. It stands far off above the jungle rows for the first part
+  // of the lap, drifting with the view; as you near the root gate it slides over to where the road leads and grows
+  // until it towers over the gate. 1400 x 1800 (its foot at the bottom).
+  const GT = { w: 2000, h: 1800, ox: 300, falls: [560, 980], lamps: [[520, 1360], [870, 1180], [560, 960], [860, 800]] };
+  function greatTree() {
+    return bake(GT.w, GT.h, (g) => {
+      g.translate(GT.ox, 0);
+      const tl = (y) => 560 - (y < 1500 ? 0 : (y - 1500) * 0.9), tr = (y) => 840 + (y < 1500 ? 0 : (y - 1500) * 0.9);
+      // the trunk, flaring into roots at the foot
+      const trunk = () => { g.beginPath(); g.moveTo(240, 1800); g.quadraticCurveTo(420, 1660, 470, 1400); g.lineTo(500, 600); g.lineTo(900, 600); g.lineTo(930, 1400); g.quadraticCurveTo(980, 1660, 1160, 1800); g.closePath(); };
+      trunk(); g.save(); g.clip();
+      g.fillStyle = BARK; g.fillRect(0, 500, 1400, 1300);
+      g.strokeStyle = BARKD; g.lineWidth = 14;
+      for (let x = 470; x < 960; x += 54) { g.beginPath(); g.moveTo(x, 600); g.quadraticCurveTo(x + 18, 1100, x - 10 + (x - 700) * 0.6, 1800); g.stroke(); }
+      g.strokeStyle = BARKL; g.lineWidth = 6;
+      for (let x = 496; x < 940; x += 108) { g.beginPath(); g.moveTo(x, 640); g.quadraticCurveTo(x + 14, 1100, x + (x - 700) * 0.55, 1780); g.stroke(); }
+      g.fillStyle = "rgba(60,30,10,.18)"; g.fillRect(830, 500, 140, 1300);
+      // the spiral road: plank bands wrapping round the trunk, rising left to right, railings on the outside
+      for (let k = 0; k < 6; k++) {
+        const y = 1440 - k * 150;
+        g.beginPath(); g.moveTo(440, y + 70); g.lineTo(960, y - 40); g.lineTo(960, y - 4); g.lineTo(440, y + 106); g.closePath(); g.fillStyle = "#dcaa70"; g.fill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        g.beginPath(); g.moveTo(440, y + 70); g.lineTo(960, y - 40); g.strokeStyle = "#a9784e"; g.lineWidth = 5; g.stroke();
+        for (let x = 470; x < 950; x += 46) { const yy = y + 70 - (x - 440) * 110 / 520; g.beginPath(); g.moveTo(x, yy); g.lineTo(x, yy - 26); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); }
+        g.beginPath(); g.moveTo(440, y + 44); g.lineTo(960, y - 66); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = "#c99560"; g.lineWidth = 3; g.stroke();
+      }
+      g.restore(); trunk(); fs(g, null, 12);
+      // moss on the roots, the knot hole the falls come out of, bracket fungi
+      for (const [x, y, r] of [[330, 1760, 70], [1070, 1760, 70], [480, 1610, 46], [920, 1620, 46]]) { ell(g, x, y, r, r * 0.4); fs(g, MOSS, 6); }
+      ell(g, GT.falls[0], GT.falls[1] - 30, 40, 54); fs(g, BARKD, 7); ell(g, GT.falls[0], GT.falls[1] - 24, 26, 38); g.fillStyle = "#5c3a26"; g.fill();
+      for (const [x, y] of [[900, 1300], [500, 1080], [910, 900]]) { g.beginPath(); g.moveTo(x - 50, y); g.quadraticCurveTo(x, y - 40, x + 50, y); g.closePath(); fs(g, "#f6c27a", 6); }
+      // the crown: big clouds of leaves, with a few branches poking out
+      for (const [x1, y1, x2, y2] of [[600, 640, 330, 470], [800, 640, 1080, 450], [700, 620, 700, 380]]) { g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + 40, x2, y2); g.strokeStyle = O; g.lineWidth = 46; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 32; g.stroke(); }
+      for (const [x1, y1, x2, y2] of [[560, 660, 0, 560], [840, 660, 1400, 560]]) { g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2, y1 - 60, x2, y2); g.strokeStyle = O; g.lineWidth = 40; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 26; g.stroke(); }
+      const blobs = [[700, 300, 290], [380, 420, 230], [1020, 420, 230], [190, 560, 170], [1210, 560, 170], [520, 560, 200], [880, 560, 200], [700, 520, 200],
+        [-120, 520, 180], [1520, 520, 180], [-200, 620, 110], [1600, 620, 110], [40, 450, 150], [1360, 450, 150]];
+      for (const [x, y, r] of blobs) { circ(g, x, y, r); fs(g, "#2f8f4e", 12); }
+      for (const [x, y, r] of blobs) { circ(g, x - r * 0.12, y - r * 0.14, r * 0.8); g.fillStyle = "#4fc06a"; g.fill(); }
+      for (const [x, y, r] of blobs) { ell(g, x - r * 0.35, y - r * 0.4, r * 0.32, r * 0.18, -0.5); g.fillStyle = LEAFL; g.fill(); }
+      // glowing flowers and gold beetle charms hanging in the crown
+      for (const [x, y, c] of [[300, 520, "#ff9fc0"], [560, 380, LEAFY], [860, 330, "#ff9fc0"], [1120, 520, LEAFY], [700, 160, "#ffd86a"], [460, 620, "#ffd86a"], [960, 620, "#ff9fc0"]]) { circ(g, x, y, 26); g.fillStyle = "rgba(255,255,220,.45)"; g.fill(); circ(g, x, y, 15); fs(g, c, 5); }
+    }, 1);
+  }
+  let SPR = null;
+  const GTS = { x: null, h: 0, t: 0, open: 0 };
+  function drawGreatTree(g, W, H, horizon, t, skyX) {
+    const R = window.__racer, me = R && R.player && R.player();
+    if (!me || !TR || !SPR || !SPR.greattree) return;
+    const st = TR.stretch, N = TR.N, i = TR.at(me.z).i, gate = st.gate + 40, dA = mod(gate - i, N);
+    // out of sight while you're up on it (the spiral, the branches, the bridge) and on the way down
+    const onTree = i >= st.spiral && i < st.spiral + 30;
+    // (behind you after the big jump; it eases back into view over the run home, ready for the next lap)
+    let a = i < st.spiral ? 1 : onTree ? clamp(1 - (i - st.spiral) / 24, 0, 1) : clamp((i - (N - 140)) / 120, 0, 1);
+    a = clamp(a, 0, 1);
+    GTS.open = i < st.spiral + 30 ? clamp((640 - dA) / 300, 0, 1) * (i < st.spiral ? 1 : a) : 0;
+    if (a <= 0.01) { GTS.x = null; return; }
+    const farX = mod(W * 0.42 - skyX * 0.05, W * 1.6) - W * 0.3;
+    const w = clamp((420 - dA) / 220, 0, 1);
+    let tx = farX;
+    if (w > 0 && dA < 205) { const s = TR.segs[(i + dA) % N]; if (s.p1.camera.z > 1) tx = lerp(farX, clamp(s.p1.screen.x, -W * 0.6, W * 1.6), w); }
+    else if (w > 0) tx = lerp(farX, W * 0.5, w * 0.5);
+    const th = horizon * (1.2 + 1.2 * clamp((560 - dA) / 560, 0, 1) ** 2);
+    const dt = clamp(t - GTS.t, 0, 0.2); GTS.t = t;
+    if (GTS.x == null || Math.abs(tx - GTS.x) > W * 0.9 || dt === 0) { GTS.x = tx; GTS.h = th; }
+    else { const k = Math.min(1, dt * 4); GTS.x += (tx - GTS.x) * k; GTS.h += (th - GTS.h) * k; }
+    const hgt = GTS.h, wid = hgt * GT.w / GT.h, base = horizon + hgt * 0.04, x0 = GTS.x - wid / 2, y0 = base - hgt, u = wid / GT.w;
+    g.globalAlpha = a;
+    g.drawImage(A.pick(SPR.greattree, wid * 1.5), px(x0, 1), px(y0, 1), wid, hgt);
+    // the knot-hole falls: a ribbon of water with light running down it, spray at its foot
+    const fx = x0 + (GT.falls[0] + GT.ox) * u, fy = y0 + GT.falls[1] * u, fw = 34 * u, fl = 560 * u;
+    g.fillStyle = "rgba(170,232,248,.9)"; g.fillRect(fx - fw / 2, fy, fw, fl);
+    g.fillStyle = "rgba(255,255,255,.85)";
+    for (let k = 0; k < 4; k++) { const q = mod(t * 1.4 + k / 4, 1); g.fillRect(fx - fw * 0.3, fy + q * fl * 0.9, fw * 0.25, fl * 0.08); g.fillRect(fx + fw * 0.08, fy + mod(q + 0.4, 1) * fl * 0.9, fw * 0.2, fl * 0.06); }
+    g.strokeStyle = O; g.lineWidth = Math.max(1, 4 * u); g.strokeRect(fx - fw / 2, fy, fw, fl);
+    for (let k = 0; k < 3; k++) { const q = mod(t * 0.8 + k / 3, 1), r = (20 + q * 40) * u; g.globalAlpha = a * (1 - q) * 0.8; g.beginPath(); g.arc(fx + (k - 1) * 30 * u, fy + fl - q * 30 * u, r, 0, Math.PI * 2); g.fillStyle = "#ffffff"; g.fill(); }
+    // lanterns along the spiral, twinkling
+    g.globalAlpha = a;
+    GT.lamps.forEach(([lx, ly], n) => { const q = 0.6 + 0.4 * Math.sin(t * 3 + n * 1.7), r = 22 * u * q; g.fillStyle = "rgba(255,236,150,.5)"; g.beginPath(); g.arc(x0 + (lx + GT.ox) * u, y0 + ly * u, r * 2, 0, Math.PI * 2); g.fill(); g.fillStyle = "#ffd86a"; g.beginPath(); g.arc(x0 + (lx + GT.ox) * u, y0 + ly * u, r, 0, Math.PI * 2); g.fill(); });
+    // little birds round the crown
+    g.save(); g.translate(x0 - wid * 0.2, y0); window.SCENE.kit.birds(g, wid * 1.4, hgt * 0.5, hgt * 0.5, t, 0, 2, "rgba(60,70,60,.7)"); g.restore();
+    g.globalAlpha = 1;
+  }
+
   function bakeSky(W, H, horizon, DPR) {
     const w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.42);
     const grad = (top, mid, low) => A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
@@ -377,8 +461,9 @@ window.JUNGLE = (() => {
     const ground = rgb(mix(hex("#6fb85a"), hex("#4f9e5e"), alt));
     g.fillStyle = ground; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
     // the canopy roof over the forest floor (it lifts away as you climb into the canopy)
-    const fa = clamp(1 - alt * 1.6, 0, 1);
+    const fa = clamp(1 - alt * 1.6, 0, 1) * (1 - 0.92 * GTS.open);
     if (fa > 0.02) { const off = px(mod(-skyX * 0.5, sky.w), DPR), fy = -sky.fh * (1 - fa) * 0.9; for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(sky.fringe, ox, fy, sky.w, sky.fh); } }
+    drawGreatTree(g, W, H, horizon, t, skyX);   // the great tree, towering over the jungle (the canopy opens up as you near it)
   }
   function drawHaze(g, W, H, horizon) { if (sky) { g.globalAlpha = 0.6 + (1 - alt) * 0.4; g.drawImage(sky.haze, -20, horizon - H * 0.07, W + 40, sky.hh); g.globalAlpha = 1; } }
 
@@ -585,6 +670,7 @@ window.JUNGLE = (() => {
 
   function setTrack(T) { TR = T && T.theme === "jungle" ? T : null; alt = 0; zone = "floor"; flutters.length = 0; hello = null; helloLap = -1; nextFlutter = 6; }
   function bakeAll(SP, WORLD_W) {
+    SPR = SP; SP.greattree = A.mips(greatTree());
     const M = A.mips;
     for (let v = 0; v < 3; v++) { SP["leaf" + v] = M(bigLeaf(v)); SP["jtree" + v] = M(jungleTree(v)); SP["bark" + v] = M(barkPanel(v)); SP["jfalls_" + v] = M(falls(v)); }
     for (let k = 0; k < 2; k++) { SP["canopy" + k] = M(canopy(k)); for (let f = 0; f < 3; f++) SP["vines" + k + "_" + f] = M(vines(k, f)); }

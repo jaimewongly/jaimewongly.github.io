@@ -121,7 +121,7 @@
     // the forest floor: big jungle trees, giant leaves, ferns, mushrooms, glowing flowers by the kerb
     for (const side of [-1, 1]) {
       const r = rnd();
-      if (r < 0.15) S(i, pick(BIG), side * (3.4 + rnd() * 4));
+      if (r < 0.15) { const kk = pick(BIG), xx = side * (3.4 + rnd() * 4); if (!(i >= at.glade - 70 && i < at.gate + 20)) S(i, kk, xx); }   // (a clearing before the great tree, so it towers up ahead)
       else if (r < 0.38) S(i, pick(LEAVES), side * (2.1 + rnd() * 2.2));
       else if (r < 0.52) S(i, pick(SMALL), side * (1.55 + rnd() * 0.5));
       if (rnd() < 0.05) S(i, "root", side * (2.3 + rnd() * 1.4));
