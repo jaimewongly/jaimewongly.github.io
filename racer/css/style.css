@@ -1,4 +1,4 @@
-/* Tootle Rally: a full-screen race with a cream-and-brown house HUD on top. */
+/* Toot Toot Rally: a full-screen race with a cream-and-brown house HUD on top. */
 :root { --o: #7a4e32; --cream: #fffaf3; --ink: #7a4e32; --l: max(12px, env(safe-area-inset-left)); --r: max(12px, env(safe-area-inset-right));
   --b: max(10px, env(safe-area-inset-bottom)); --t: max(8px, env(safe-area-inset-top)); }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #a9dcf2; }

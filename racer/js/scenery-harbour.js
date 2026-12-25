@@ -1,4 +1,4 @@
-// Tootle Rally: the beauty layer for Seaside Harbour (the town's harbour, js/track-harbour.js).
+// Toot Toot Rally: the beauty layer for Seaside Harbour (the town's harbour, js/track-harbour.js).
 // A bright summer sky over the open sea, far headlands with white cottages, boats sailing on the horizon; by the road a
 // sandy beach, the sea rolling in, beach huts, rope fences, piers, a lighthouse, lobster pots and sandcastles.
 // Moving all the time: the sea rolls and sparkles, foam laps the sand, boats and buoys bob, pennants flap, the

@@ -1,15 +1,16 @@
-/* Tootle Rally offline helper: keeps a copy of this game on the device so it plays with no internet.
+/* Toot Toot Rally offline helper: keeps a copy of this game on the device so it plays with no internet.
  * It only looks after this game's own folder, the shared house files and its font. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "tootle-rally-v";
-const CACHE = PREFIX + "15";
-const SHELL = [ "./", "index.html", "../house/css/house-base.css", "css/style.css", "css/cup.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js", "js/music.js", "js/music-fair.js", "js/art.js", "js/scenery.js", "js/scenery-harbour.js", "js/scenery-fair.js", "js/track.js", "js/track-harbour.js", "js/track-fair.js", "js/game.js", "js/cup.js", "../dress-up/js/visit.js", "../bonk-a-clown/img/art.json" ];
+const CACHE = PREFIX + "18";
+const SHELL = [ "./", "index.html", "../house/css/house-base.css", "css/style.css", "css/cup.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js", "js/music.js", "js/music-fair.js", "js/art.js", "js/scenery.js", "js/scenery-harbour.js", "js/scenery-west.js", "js/scenery-fair.js", "js/track.js", "js/track-harbour.js", "js/track-west.js", "js/track-fair.js", "js/tieins.js", "js/game.js", "js/cup.js", "../dress-up/js/visit.js",
+  "../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cookie-box/js/cookies.js", "../bonk-a-clown/img/art.json" ];   // the other games' drawings (js/tieins.js)
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
 const HOUSE = new URL("../house/", self.registration.scope).href;   // the shared house files: one copy for every game, kept here too
 const CLOSET = new URL("../dress-up/js/visit.js", self.registration.scope).href;   // the friends' drawings, from the Dress-Up Closet
-const CLOWNS = new URL("../bonk-a-clown/img/art.json", self.registration.scope).href;   // the clowns at the Fairground, from Bonk-a-Clown
+const BORROWED = ["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cookie-box/js/cookies.js", "../bonk-a-clown/img/art.json"].map((p) => new URL(p, self.registration.scope).href);
 
 async function keepOutside(c, url) {
   try {
@@ -49,7 +50,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE) && !url.startsWith(CLOSET) && !url.startsWith(CLOWNS)) return;
+  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE) && !url.startsWith(CLOSET) && !BORROWED.some((b) => url.startsWith(b))) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }

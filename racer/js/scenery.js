@@ -1,4 +1,4 @@
-// Tootle Rally: the beauty layer for the Windmill Garden Loop. A golden-afternoon sky, three rows of hills with far
+// Toot Toot Rally: the beauty layer for the Windmill Garden Loop. A golden-afternoon sky, three rows of hills with far
 // windmills turning, the road paint, the roadside friends (cottages, fences, lanterns, bunting, sunflowers...), the
 // start arch, and the little extras (petals on the breeze, drift dust, boost twinkles, sweet glints).
 // House look like the town: flat fills, the brown outline, soft warm colours. Everything is baked once into small
@@ -459,7 +459,7 @@ window.SCENE = (() => {
     SP.cottage0 = M(cottage(0)); SP.cottage1 = M(cottage(1));
     SP.mushrooms = M(mushrooms()); SP.sunflowers = M(sunflowers()); SP.hay = M(hayBale());
     SP.tree3 = M(fancyTree(0)); SP.tree4 = M(fancyTree(1));
-    SP.gantry = M(arch("Tootle Rally"));
+    SP.gantry = M(arch("Toot Toot Rally"));
     Object.assign(WORLD_W, { hedgeB: 1150, fence: 1150, lantern0: 330, lantern1: 330, bunting0: 3200, bunting1: 3200, cottage0: 1700, cottage1: 1700,
       mushrooms: 440, sunflowers: 620, hay: 640, tree3: 1000, tree4: 1000 });
     SKY.sails = smallSails();

@@ -1,4 +1,4 @@
-// Tootle Rally: the Grand Prix. Pick a racer, then Grand Prix or Single Race. A cup is every track in window.TRACKS in
+// Toot Toot Rally: the Grand Prix. Pick a racer, then Grand Prix or Single Race. A cup is every track in window.TRACKS in
 // order, raced with the same seven friends; every place earns points, a standings card comes between races, and after
 // the last one a long, showy cup podium (tap to skip after a moment, never stuck). Trophies are kept for each racer.
 // game.js hands over what it needs through window.__racer.cup (see "Grand Prix hooks" there).
@@ -7,7 +7,9 @@ window.CUP = (() => {
   const $ = (id) => document.getElementById(id);
   const R = () => window.__racer.cup;
   const POINTS = [15, 12, 10, 8, 6, 4, 2, 1];
-  const CUPS = [{ id: "sunny", name: "Sunny Cup" }];   // Cup 1: every track there is, so a new track joins it by itself
+  // the cups: a track says which it belongs to (track.cup; none means the Sunny Cup), so a new track joins its cup by itself
+  const CUPS = [{ id: "sunny", name: "Sunny Cup", n: 1 }, { id: "jolly", name: "Jolly Cup", n: 2, bg: "#ffc2cf" }];
+  const cupTracks = (def) => R().tracks().filter((t) => (t.cup || 1) === def.n);
   const MEDAL = ["gold", "silver", "bronze"];
   const MEDAL_NAME = { gold: "gold", silver: "silver", bronze: "bronze" };
   const KIND = ["Cup champion! Shiny gold.", "Silver, and sparkling!", "Bronze, and a big smile!", "So close to the podium!",
@@ -55,7 +57,7 @@ window.CUP = (() => {
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const ids = [me].concat(pool.slice(0, 7)), pts = {}, names = {};
     ids.forEach((id) => { pts[id] = 0; names[id] = (r.friends().find((f) => f.id === id) || {}).name || id; });
-    cup = { def, tracks: r.tracks().slice(), race: 0, rivals: pool.slice(0, 7), pts, last: {}, names, me, prev: null };
+    cup = { def, tracks: cupTracks(def), race: 0, rivals: pool.slice(0, 7), pts, last: {}, names, me, prev: null };
     r.race(cup.tracks[0].id);
   }
   // the order of the cup table: most points first; a tie goes to whoever did better in the last race
@@ -253,19 +255,27 @@ window.CUP = (() => {
 
   // ---------- the mode picker: Grand Prix or Single Race ----------
   function modes() {
-    const r = R(), tr = r.tracks(), def = CUPS[0], w = cupWon(r.pick(), def.id);
-    $("mdCupPic").innerHTML = trophy("gold");
+    const r = R(), name = (r.friends().find((f) => f.id === r.pick()) || {}).name || "";
     $("mdOnePic").innerHTML = FLAG;
-    $("mdCupBlurb").textContent = `${def.name}: ${tr.length} race${tr.length === 1 ? "" : "s"}, ${tr.map((x) => x.name).join(", ")}`;
-    const name = (r.friends().find((f) => f.id === r.pick()) || {}).name || "";
-    const got = MEDAL.filter((m) => w[m]);
-    $("mdCupWon").innerHTML = got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
-      : `<span>Win a trophy for ${name}</span>`;
+    // one Grand Prix card for each cup that has a track (the first card is the page's own #mdCup; the others are made here)
+    document.querySelectorAll(".mode.gp.extra").forEach((b) => b.remove());
+    const live = CUPS.filter((d) => cupTracks(d).length);
+    live.forEach((def, k) => {
+      let b = $("mdCup");
+      if (k) { b = $("mdCup").cloneNode(true); b.id = "mdCup" + (k + 1); b.classList.add("extra"); b.querySelectorAll("[id]").forEach((e) => { e.id = e.id + (k + 1); }); $("mdOne").before(b); b.addEventListener("click", () => { if (window.SND) SND.unlock(); start(def); }); }
+      b.dataset.cup = def.id; b.style.background = def.bg || "";
+      const tr = cupTracks(def), w = cupWon(r.pick(), def.id), got = MEDAL.filter((m) => w[m]), q = (sel) => b.querySelector(sel);
+      q(".mpic").innerHTML = trophy("gold"); q(".mt").textContent = def.name;
+      q(".mb").textContent = `Grand Prix: ${tr.length} race${tr.length === 1 ? "" : "s"}, ${tr.map((x) => x.name).join(", ")}${tr.length < 2 ? ". More tracks coming!" : ""}`;
+      q(".mw").innerHTML = got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
+        : `<span>Win a trophy for ${name}</span>`;
+    });
+    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1);
     r.show("modes");
     if (!matchMedia("(pointer: coarse)").matches) $("mdCup").focus();
   }
   $("mdBack").addEventListener("click", () => R().openMenu());
-  $("mdCup").addEventListener("click", () => { if (window.SND) SND.unlock(); start(CUPS[0]); });
+  $("mdCup").addEventListener("click", () => { if (window.SND) SND.unlock(); start(CUPS.find((c) => c.id === $("mdCup").dataset.cup) || CUPS[0]); });
   $("mdOne").addEventListener("click", () => R().openTracks());
 
   // the menu: a little trophy on each racer who has won one (their best: gold, then silver, then bronze)
@@ -278,7 +288,7 @@ window.CUP = (() => {
     });
   }
 
-  return { active, rivals, raceDone, askQuit, modes, menu, POINTS, CUPS,
+  return { active, rivals, raceDone, askQuit, modes, menu, POINTS, CUPS, cupTracks, start,
     // test hooks
     get state() { return cup ? { race: cup.race, of: cup.tracks.length, pts: Object.assign({}, cup.pts), table: table() } : null; },
     get show() { return show ? { stage: show.stage, done: show.done } : null; },

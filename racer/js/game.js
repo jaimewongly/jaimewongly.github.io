@@ -1,4 +1,4 @@
-// Tootle Rally (working title): a cozy kart race round the Windmill Garden. First playable draft.
+// Toot Toot Rally: a cozy kart race round the Windmill Garden. First playable draft.
 // A pseudo-3D road on a plain 2D canvas: the track is a list of short road pieces drawn far to near, and every
 // kart, tree and parcel is a flat house drawing scaled to fit. All the feel numbers live in K.
 (() => {
@@ -8,7 +8,7 @@
   const TRACKS = window.TRACKS && window.TRACKS.length ? window.TRACKS : [TRACK];
   let T = TRACKS[0];
   const A = ART, SEG = T.SEG;
-  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE };
+  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE };
   if (window.FAIRGROUND) THEMES.fair = window.FAIRGROUND;   // the Fairground (js/scenery-fair.js)
   const TH = () => THEMES[T.theme] || SCENE;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -51,7 +51,7 @@
   const FRIENDS = A.CAST;
 
   // ---------- saved choices ----------
-  const SAVE_KEY = "cozy.tootle-rally";
+  const SAVE_KEY = "cozy.tootle-rally";   // the old working title: kept, so nobody loses their settings
   let opts = { pick: "capy", own: true, steer: coarse ? "tilt" : "keys", sens: "normal", sound: true, track: "garden" };
   try { Object.assign(opts, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")); } catch (e) { /* private mode */ }
   if (!coarse) opts.steer = "keys";
@@ -90,7 +90,7 @@
     SP.chevL = A.mips(A.chevron(-1)); SP.chevR = A.mips(A.chevron(1));
     SP.hedge = A.mips(A.hedge());
     SP.windmill = A.mips(A.windmillTower()); SP.sails = A.windmillSails();
-    SP.gantry = A.mips(A.gantry("Tootle Rally"));
+    SP.gantry = A.mips(A.gantry("Toot Toot Rally"));
     SP.stall = A.mips(A.cupcakeStall()); SP.greenhouse = A.mips(A.greenhouse());
     SP.cloud = A.cloud(); SP.parcel = A.mips(A.postBox());
     SP.sweets = SWEET_COLS.map(([c, w]) => A.mips(A.sweet(c, w)));
@@ -99,6 +99,7 @@
     SP.puff = A.puff(); SP.flag = A.flag();
     if (window.SCENE) SCENE.bake(SP, WORLD_W, T);   // the beauty layer: more scenery, the start arch, the sky (js/scenery.js)
     if (window.SEASIDE) SEASIDE.bake(SP, WORLD_W);   // Seaside Harbour's own things (js/scenery-harbour.js)
+    if (window.WEST) WEST.bake(SP, WORLD_W);   // Tumbleweed Gulch's own things (js/scenery-west.js)
     if (window.FAIRGROUND) FAIRGROUND.bake(SP, WORLD_W);   // the Fairground's own things (js/scenery-fair.js)
     if (window.SCENE && SCENE.vividAll && !Q.has("soft")) SCENE.vividAll(SP);   // the bolder, punchier colours (?soft: the old look)
     for (const tr of TRACKS) { const th = THEMES[tr.theme]; try { CARD[tr.id] = th && th.card ? th.card(200, 112, SP).toDataURL() : ""; } catch (e) { CARD[tr.id] = ""; } }
@@ -161,6 +162,7 @@
     // the player starts sixth: there is work to do, and room to shine
     const order = rivals.slice(0, 5).concat([me], rivals.slice(5));
     karts = order.map((f, i) => newKart(f, i, f === me, f === me ? opts.own : true));
+    if (T.obstacles) T.obstacles.reset();   // Tumbleweed Gulch: fresh tumbleweed plans, the hay bales back in place
     player = karts.find((k) => k.isPlayer);
     karts.forEach((k, i) => {
       if (k.isPlayer) return;
@@ -383,6 +385,7 @@
       if (next && ai.padFor !== next) { ai.padFor = next; ai.padGo = Math.random() < 0.05 + 0.3 * ai.skill; }
       if (next && ai.padGo && nd < 26) target = lerp(target, next.x, 0.9);
     }
+    if (T.obstacles) target = T.obstacles.dodge(k, target);   // steer round tumbleweeds and hay bales (most of the time)
     target = clamp(target + Math.sin(raceT * 0.6 + ai.phase) * (ai.padGo && T.pads.length ? 0.04 : 0.12), -0.85, 0.85);
     const want = Math.max(0, pct) * seg.curve * K.centr * pct + (target - k.x) * 2.4;
     let drift = false;
@@ -412,6 +415,7 @@
     pie: { name: "Cream Pie", word: "Splat!" },
     fizz: { name: "Fizzy Pop", word: "Pop!" },
     jelly: { name: "Jelly Wobble", word: "Boing!" },
+    weed: { name: "Tumbleweed", word: "Boing!" },   // not an item: a tumbleweed on Tumbleweed Gulch (js/track-west.js)
   };
   function rollItem(k) {
     const r = rank(k), w = r <= 1 ? { pie: 4, jelly: 5, fizz: 1 } : r >= 6 ? { pie: 3, jelly: 1, fizz: 6 } : { pie: 4, jelly: 3, fizz: 3 };
@@ -445,11 +449,11 @@
     if (k.finished && k.isPlayer) return;
     if (k.drift.on) { endDrift(k, false); if (k.held) k.latch = true; }
     // a hit on you is shorter and stays on your kart (no screen splat, no banner); friends get the full silly show
-    const dur = kind === "pie" ? 2.6 : kind === "fizz" ? 2.3 : 2.1;
+    const dur = kind === "pie" ? 2.6 : kind === "fizz" ? 2.3 : kind === "weed" ? 1.4 : 2.1;
     k.hit = { kind, t: 0, dur: k.isPlayer ? dur * 0.6 : dur, seed: Math.random() * 6 };
-    k.speed *= 0.4; k.boostT = 0;
+    k.speed *= kind === "weed" ? 0.62 : 0.4; k.boostT = 0;
     k.word = { text: ITEMS[kind].word, t: 0 };
-    ({ pie: SND.splat, fizz: SND.pop, jelly: SND.boing })[kind]();
+    ({ pie: SND.splat, fizz: SND.pop, jelly: SND.boing, weed: SND.boing })[kind]();
     if (by && by.isPlayer && !k.isPlayer) api.stats.got++;
     if (k.isPlayer) api.stats.ow++;
     // no banners for hits either way (they cover the road): the word over the kart, the kart's own wobble and the sounds say it
@@ -576,6 +580,7 @@
     inp.itemPress = false;
     camX += (player.x * K.roadW - camX) * Math.min(1, DT * 6);   // the camera follows you sideways, a little behind
     bumps(); updateShots(DT);
+    if (T.obstacles) T.obstacles.step(DT, OBST);   // rolling tumbleweeds and the hay bales (js/track-west.js)
     T.parcels.forEach((p) => { if (p.gone > 0) p.gone -= DT; if (p.pop > 0) p.pop -= DT; });
     rescueCheck(DT);
     // lap chime
@@ -673,12 +678,22 @@
       g.drawImage(img, 0, 0, img.width, img.height * vis / h, dx, dy, w, vis);
     } else g.drawImage(img, dx, dy, w, h);
   }
+  // what the obstacles may do to a kart: a goofy tumbleweed spin, or a soft bounce off a hay bale
+  const OBST = {
+    get karts() { return karts; }, get player() { return player; }, rescued: () => !!blimp,
+    hit: (k, kind) => hitKart(k, kind, null),
+    bump: (k) => { if (k.drift.on) { endDrift(k, false); if (k.held) k.latch = true; } if (k.isPlayer) { SND.bump(); shake = 0.25; buzz(20); } },
+  };
   function hitPose(k, h) {   // lift, roll and squash for a friend who just got a pie, a fizz or a jelly
     let lift = 0, rot = 0, sx = 1, sy = 1;
     const hit = k.hit;
     if (hit) {
       const t = hit.t, p = t / hit.dur;
-      if (hit.kind === "pie") { rot = Math.sin(t * 13) * 0.32 * (1 - p); lift = Math.abs(Math.sin(t * 6.5)) * 0.08 * (1 - p); }
+      if (hit.kind === "weed") {   // a tumbleweed: one quick goofy spin round and a little hop, then a wobble
+        const sp = k.isPlayer ? 0.55 : 0.8, dir = hit.seed > 3 ? 1 : -1;
+        if (t < sp) { const q = t / sp; rot = (1 - Math.pow(1 - q, 2)) * Math.PI * 2 * dir; lift = Math.sin(q * Math.PI) * (k.isPlayer ? 0.05 : 0.3); }
+        else { const q = (t - sp) / Math.max(0.01, hit.dur - sp); rot = Math.sin(q * 16) * 0.12 * (1 - q); }
+      } else if (hit.kind === "pie") { rot = Math.sin(t * 13) * 0.32 * (1 - p); lift = Math.abs(Math.sin(t * 6.5)) * 0.08 * (1 - p); }
       else if (hit.kind === "fizz") {
         const fl = k.isPlayer ? 0.7 : 1.05;   // your own pop is a short, low hop so it never blocks the road
         if (t < fl) { const q = t / fl; lift = Math.sin(q * Math.PI) * (k.isPlayer ? 0.45 : 1.15); rot = q * Math.PI * 2 * (hit.seed > 3 ? 1 : -1); }
@@ -772,6 +787,7 @@
     for (const s of T.segs) s.cars.length = 0;
     for (const k of karts) T.at(k.z).cars.push(k);
     for (const s of shots) { s.z = mod(T.START * SEG + s.d, T.LEN); T.at(s.z).cars.push(s); }
+    if (T.obstacles) for (const o of T.obstacles.list) T.at(o.z).cars.push(o);
     let x = 0, dx = -(base.curve * basePct), maxy = H;
     const vis = [];
     for (let n = 0; n < K.draw; n++) {
@@ -798,6 +814,7 @@
           const th = ww * SP.windmill[0].height / SP.windmill[0].width, sw = ww * 1.75;
           if (p1.y - th * 0.82 < clip) { g.save(); g.translate(sx, p1.y - th * 0.8); g.rotate(t * 0.6); const im = A.pick([SP.sails], sw * DPR); g.drawImage(im, -sw / 2, -sw / 2, sw, sw); g.restore(); }
         } else if (sp.kind === "baba") { /* no race marshal any more (Jaime): Baba races with everyone */ }
+        else if (sp.tie && window.TIEINS) TIEINS.draw(g, sp, sx, p1.y, ww, clip, t, sprite, W);   // nods to the other games (js/tieins.js)
         else if (!(th.special && th.special(g, sp, sx, p1.y, ww, clip, t, sprite, SP, DPR))) sprite(SP[sp.kind], sx, p1.y, ww, clip);   // bobbing boats, flapping flags...
       }
       const ps = segParcels.get(s.i);
@@ -819,6 +836,7 @@
         const o = s.cars[c], pc = (o.z % SEG) / SEG;
         const scl = lerp(s.p1.screen.scale, s.p2.screen.scale, pc);
         const ox = lerp(p1.x, p2.x, pc) + scl * o.x * K.roadW * half, oy = lerp(p1.y, p2.y, pc);
+        if (o.obst) { th.obstacle(g, o, ox, oy, scl * half, clip, DPR, SP); continue; }   // a tumbleweed or a hay bale
         if (o.kind) { drawShot(o, ox, oy, scl); continue; }
         if (o === player) continue;
         drawKart(o, ox, oy, K.kartW * scl * half, clip);
@@ -1123,7 +1141,7 @@
     bakeScenery();
     ["pie", "fizz", "jelly"].forEach((k) => { itemIcons[k] = SP[k][0].toDataURL(); });
     await loadClose();
-    await Promise.all(FRIENDS.map(loadFriend).concat([loadBlimp()]));
+    await Promise.all(FRIENDS.map(loadFriend).concat([loadBlimp(), window.TIEINS ? TIEINS.load(SP, WORLD_W).catch(() => {}) : null]));
     $("snd").checked = opts.sound !== false;
     requestAnimationFrame(frame);
     if (Q.get("track")) opts.track = Q.get("track");
