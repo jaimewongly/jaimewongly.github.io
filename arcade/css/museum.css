@@ -1,4 +1,4 @@
-/* Cozy Arcade Museum (museum.html; app only, see js/museum-gate.js). The town's house look: one warm-brown outline,
+/* Cozy Arcade Museum (museum.html; on the website and in the app). The town's house look: one warm-brown outline,
    flat fills, cream buttons with a hard shadow, flat ochre gold for frames and plaques. No gradients, blur or glow.
    Phones first (320 to 430 wide); an iPad gets the same page, centred and a little larger. */
 html, body, button, a { touch-action: manipulation; }

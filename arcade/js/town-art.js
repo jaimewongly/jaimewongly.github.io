@@ -2317,22 +2317,16 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     return `<svg viewBox="${b.join(" ")}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" aria-hidden="true" focusable="false" style="display:block;overflow:visible">${(e.icon || e.draw)({})}</svg>`;
   }
 
-  // ---------- the museum (APP ONLY: a surprise for the App Store app, Jaime 2026-12-24) ----------
-  // Not a place with games: a building of its own on the seafront that opens museum.html. It is drawn only when
-  // museumOn() says so: inside the app (the app build's app-bridge.js puts class "app" on <html>), or for private
-  // testing with ?museum=1 on localhost / 127.0.0.1. On the website it never shows, and the town is as it always was.
+  // ---------- the museum (on the website and in the app alike since 2026-12-25; it was app only before) ----------
+  // Not a place with games: a building of its own on the seafront that opens museum.html. museumOn() is always true now
+  // (Jaime, 2026-12-25: released on the website too); it stays a function so callers and tests (o.museum) keep working.
   // The same rule is written out in museum-gate.js (for museum.html): keep them in step.
-  function museumOn() {
-    try {
-      if (document.documentElement.classList.contains("app")) return true;
-      return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]museum=1(&|$)/.test(location.search);
-    } catch (e) { return false; }
-  }
-  // "?museum=1" when the test switch is what turned it on, so the link to museum.html can carry it along
-  const museumQ = () => { try { return museumOn() && !document.documentElement.classList.contains("app") ? "?museum=1" : ""; } catch (e) { return ""; } };
+  function museumOn() { return true; }
+  // no test switch to carry along any more
+  const museumQ = () => "";
   const MUSEUM = { name: "Museum", sub: "your collections", get looks() { return MUSEUM_LOOKS; } };
   // a little stone museum: steps, four columns, an ochre beam, a pediment with a star, a flag. Its door is at 0,0.
-  // Six looks, picked in Edit town like any other building (app only, as the museum is): v is the place in MUSEUM_LOOKS.
+  // Six looks, picked in Edit town like any other building: v is the place in MUSEUM_LOOKS.
   function museumArt(v = 0) {
     const steps = (w = 38) => `<path d="M${-w},-8 H${w} V-4 H${-w}Z" fill="${STONE}" ${S}/><path d="M${-w - 4},-4 H${w + 4} V1 H${-w - 4}Z" fill="${STONE}" ${S}/>`;
     const door = (x = 0, w = 7, top = -22, fill = "#8a5c40") => `<path d="M${x - w},-8 V${top} C${x - w},${top - w - 2} ${x + w},${top - w - 2} ${x + w},${top} V-8Z" fill="${fill}" ${S}/><circle cx="${x + w * .5}" cy="-17" r="1.2" fill="${YEL}"/>`;
@@ -2456,7 +2450,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       taps: { observatory: [4, 38, 112, 122], castle: [130, 4, 126, 176], windmill: [250, 22, 136, 140], booknook: [12, 176, 104, 122], bakery: [276, 176, 104, 122],
         clock: [146, 192, 98, 158], cottage: [10, 312, 136, 150], fair: [150, 348, 116, 124], station: [286, 346, 96, 116], harbour: [10, 498, 256, 132] },
       friends: { clock: [154, 308], island: [344, 582], windmill: [286, 124], cottage: [26, 354] },   // cottage friend: up between the Book Nook and the Cozy Cottage (round 3)
-      // app only (museumOn): the museum takes the palm island's corner of the sea, right of the dock; the island and
+      // the museum takes the palm island's corner of the sea, right of the dock; the island and
       // its friend move into the harbour bay, between the lighthouse and the dock, and the boat sails a little out
       museum: { pos: [320, 566, .86], shore: -35, sign: [320, 574], tap: [264, 498, 122, 114], island: [122, 568], friend: [140, 572], boat: [88, 632] },
       back(o) {
@@ -2513,7 +2507,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     LAYOUTS.wide = {
       viewBox: "0 0 1100 622", aspect: "xMidYMid meet", K, pos, sign, taps: {},
       friends: { clock: at("clock", -41, 6), island: [island[0] + 18 * K, island[1] + 4 * K], windmill: at("windmill", -46, 14), cottage: at("cottage", -48, -62) },
-      // app only (museumOn): the museum stands on the shore of the lower street; the palm island keeps its place here
+      // the museum stands on the shore of the lower street; the palm island keeps its place here
       museum: { pos: [566, 570, .78], shore: -45, sign: [566, 578] },
       back: () => `<rect x="${X0}" y="-400" width="${X1 - X0}" height="540" fill="#dff0fb"/>
   ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}<g class="mv-float">${g(310, 62, .7, blimp())}</g>

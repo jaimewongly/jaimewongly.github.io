@@ -1,6 +1,6 @@
 /* What's new in the Cozy Arcade (Jaime, 2026-12-25): the list behind the town notice board's "What's new" button.
  * Newest day first. Each day is { date: "YYYY-MM-DD", items: [...] }; an item is a plain sentence, or
- * { t: "sentence", app: true } for something only the App Store app has (the museum), which the website never shows.
+ * { t: "sentence", app: true } for something only the App Store app has, which the website never shows.
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-25", items: [
@@ -16,7 +16,7 @@ window.ARCADE_WHATSNEW = [
     "The notice board pops up to tell you about new games, new friends and new worlds.",
     "Move my progress: take your progress to the app or another device with one code. No account, nothing sent anywhere.",
     "The polar bear has a new name: Pudding.",
-    { t: "A museum opened by the seafront, with an aquarium, a cafe and a bug zoo. Rosie tells jokes in the cafe.", app: true },
+    { t: "A museum opened by the seafront, with an aquarium, a cafe and a bug zoo. Rosie tells jokes in the cafe." },
     "Hints now point out a wrong mark first in Pixel Pals, Teacup Cryptics and Comfy Clues.",
     "Teatime Sums got Hint and Check buttons, and the sums helper fits on small phones.",
     "Win shows last the same on every board size, and every landing and pop has a soft sound.",

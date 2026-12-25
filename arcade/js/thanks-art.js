@@ -1,6 +1,6 @@
 /* The three "very special thanks" chibi portraits, for the town notice board (Jaime, 2026-12-25: pinned up as
  * polaroids, in the app and on the website). A COPY of the portrait, frame and card-ornament pieces of museum-art.js,
- * so the website's board never loads the museum (which is app only). KEEP IN STEP: a change to a portrait, its line or
+ * so the board never has to load the museum. KEEP IN STEP: a change to a portrait, its line or
  * its frame in museum-art.js is made here too. Ids: "tb" plus a number from each call, so a polaroid and the open card
  * never share one. Exposes window.THANKS_ART = { portrait, framed, PEOPLE, ICON }. */
 (function () {

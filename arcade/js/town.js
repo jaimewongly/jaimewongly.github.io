@@ -165,7 +165,7 @@
   function counts() { const c = {}; T.ORDER.forEach((id) => { c[id] = places[id].length; }); return c; }
   function tapLayer(layout) {
     const r = T.taps(layout, pick, counts());
-    // the museum (app only: town-art.js museumOn) is not a place with games; its tap opens museum.html
+    // the museum is not a place with games; its tap opens museum.html
     const m = T.museumTap ? T.museumTap(layout) : null;
     return `<g class="taps">${T.ORDER.map((id) => {
       const p = T.PLACES[id], [x, y, w, h] = r[id], n = id === "clock" ? "" : `, ${places[id].length} games`;
@@ -265,7 +265,7 @@
     ["cottage", "Cottage"], ["fair", "Fair"], ["station", "Station"], ["harbour", "Harbour"], ["clock", "Square"]];
   function editBody(only) {
     const can = swappable(), order = TABS.map((t) => t[0]).filter((id) => can.includes(id)).concat(can.filter((id) => !TABS.some((t) => t[0] === id)));
-    if (T.museumOn() && !only) order.push("museum");   // app only: the museum's looks, last in the list
+    if (T.museumOn() && !only) order.push("museum");   // the museum's looks, last in the list
     const placeName = (id) => (id === "museum" ? T.MUSEUM.name : T.PLACES[id].name), listOf = (id) => (id === "museum" ? T.MUSEUM.looks : T.BUILDINGS[id]);
     const tabs = only ? "" : `<nav class="etabs" aria-label="Jump to a place">${order.map((id, i) => `<button type="button" class="chip et${i ? "" : " on"}" data-jump="${id}">${esc((TABS.find((t) => t[0] === id) || [0, placeName(id)])[1])}</button>`).join("")}</nav>`;
     const rows = (only ? [only] : order).map((id) => {
@@ -353,12 +353,21 @@
     const n = favGames().length;
     $("favn").textContent = n; $("favn").hidden = !n;
   }
+  // the "Notice board" pill beside the bar's chip (Jaime, 2026-12-25): a drawn pin; a tap glides the town down to the
+  // town notice board (#square), instantly with reduced motion
+  const BOARD_PILL = `<button type="button" class="chip sqgo" id="bar-board" aria-label="Go to the town notice board"><svg viewBox="0 0 20 24" width="15" height="18" aria-hidden="true"><path d="M10,13 V22" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/><path d="M5,3 H15 L13.5,8 C16.5,9 17,11 17,13 H3 C3,11 3.5,9 6.5,8 Z" fill="#f0745c" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M8,6 L7.4,8.6" stroke="#ffb3a6" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sqgo-l">Notice board</span><span class="sqgo-s">Board</span></button>`;
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#bar-board")) return;
+    const sq = $("square"); if (!sq) return;
+    buzz("select");
+    sq.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
   function bar() {
     const last = lastPlayed();
     if (last) {
-      $("bar").innerHTML = `<a class="chip keep" href="${last.url}" data-id="${last.id}"><img src="${last.img}" alt=""><span><small>Keep playing</small><b>${esc(last.name)}</b></span><svg class="go-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
+      $("bar").innerHTML = `<a class="chip keep" href="${last.url}" data-id="${last.id}"><img src="${last.img}" alt=""><span><small>Keep playing</small><b>${esc(last.name)}</b></span><svg class="go-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` + BOARD_PILL;
     } else {
-      $("bar").innerHTML = `<div class="chip keep hello"><span><b>Tap a place to see its games</b><small>Every game in the arcade lives somewhere in town</small></span></div>`;
+      $("bar").innerHTML = `<div class="chip keep hello"><span><b>Tap a place to see its games</b><small>Every game in the arcade lives somewhere in town</small></span></div>` + BOARD_PILL;
     }
   }
   const norm = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -584,7 +593,7 @@
     board.innerHTML = `<div class="nb" tabindex="-1">
       <h2 class="nb-sign" id="nb-h"><b>New games!</b><small>posted by the Town Hall</small></h2>
       <button type="button" class="nb-x" data-bclose aria-label="Close the notice board">${X}</button>
-      <div class="nb-cork"><div class="nb-notes"></div><div class="nb-foot"></div></div></div>
+      <div class="nb-cork"><div class="nb-notes"></div><div class="nb-foot"></div></div>${bRe ? "" : `<p class="nb-again">You can re-read this any time on the town notice board, at the bottom of town.</p>`}</div>
       <p class="nb-hint">Tap the town or the X to close</p>`;
     document.body.appendChild(board); document.body.classList.add("board-open");
     drawBoard();

@@ -97,6 +97,13 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .chip.keep .go-ic { margin-left: auto; flex: none; }
 .chip.hello { padding-left: 16px; cursor: default; }
 .chip.hello small { margin-top: 2px; }
+/* the bar's "Notice board" pill (town.js BOARD_PILL): beside the chip, never squeezed; "Board" on small phones */
+.bar { gap: 8px; }
+.chip.sqgo { flex: none; padding: 0 12px 0 9px; gap: 5px; font-size: 13px; color: var(--ink); font-family: inherit; }
+.chip.sqgo svg { flex: none; }
+.chip.sqgo .sqgo-s { display: none; }
+.chip.sqgo:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.bar .chip.keep small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
 
 /* ---------- sheets ---------- */
 .sheet:focus { outline: none; }
@@ -169,6 +176,12 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .bar .chip { height: 38px; }
   .bar .chip.keep img { width: 26px; height: 26px; }
   .chip.keep b { font-size: 13px; }
+  .chip.sqgo { padding: 0 9px 0 6px; gap: 3px; font-size: 12.5px; }
+  .bar { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .chip.hello { padding-left: 11px; padding-right: 9px; }
+  .chip.hello b { font-size: 12.5px; }
+  .chip.sqgo .sqgo-l { display: none; }
+  .chip.sqgo .sqgo-s { display: inline; }
   .hdr { padding: 10px 8px 0; }
   .r1 { gap: 4px; }
   .hb { width: 49px; font-size: 8px; border-radius: 11px; }
@@ -307,6 +320,8 @@ body.board-open { overflow: hidden; }
 .bn-go a:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 2px; }
 .nb-sign.long b { font-size: 20px; white-space: nowrap; }
 .nb-foot[hidden] { display: none; }
+/* the pop-up's quiet last line (Jaime, 2026-12-25), left off when the notice is opened from Re-read the notices */
+.nb-again { margin: 10px 6px -2px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.3; color: #f6dcc4; }
 .pin { position: absolute; top: -8px; left: 50%; margin-left: -8px; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--ink); box-sizing: border-box; background: var(--pin, #f0745c); }
 .pin::after { content: ""; position: absolute; left: 3px; top: 2.5px; width: 4px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .75); }
 @media (hover: hover) and (pointer: fine) { .bn:hover { transform: rotate(var(--tilt, 0deg)) translateY(-2px); } }
