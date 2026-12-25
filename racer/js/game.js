@@ -19,11 +19,15 @@
     steer: 2.5,            // how fast full steering moves you across the road (road half-widths a second)
     centr: 0.2,            // how hard a bend pushes you outwards
     wall: 1.95,            // the soft hedges either side
-    driftPull: 0.72, driftSteer: 0.5, driftMin: 0.45,
+    driftPull: 0.72, driftMin: 0.45,
+    // drift arc (x normal steering): neutral = driftPull, full counter-steer = driftWide (nearly straight), full into the
+    // turn = driftTight. It follows your steering within about driftArcT seconds. driftSlide: a little free sideways
+    // nudge on top, either way, so you can still place the kart on the road mid-slide.
+    driftWide: 0.08, driftTight: 1.5, driftArcT: 0.08, driftSlide: 0.12,
     // drift direction: it locks the moment you press, from your steering then (past the dead zone). Steering neutral on the
     // press? The first clear steer inside the grace window picks it. Later, only a firm steer can still start one.
     // Once locked it never flips: steering only tightens or widens the slide.
-    driftDead: 0.22, driftGrace: 0.25, driftLate: 0.5, driftMinArc: 0.3, hop: 0.26,
+    driftDead: 0.22, driftGrace: 0.25, driftLate: 0.5, hop: 0.26,
     stars: [0.8, 1.6, 2.6],
     boost: [{ t: 0.7, m: 1.2 }, { t: 1.1, m: 1.28 }, { t: 1.7, m: 1.36 }],
     sweet: 0.01, sweetsMax: 10,
@@ -139,7 +143,7 @@
   function newKart(f, i, isPlayer, own) {
     const row = Math.floor(i / 2), col = i % 2;
     return { f, isPlayer, mips: kartArt(f, own), d: -(260 + row * 520 + col * 160), z: 0, x: col ? 0.42 : -0.42, speed: 0, bx: 0,
-      lean: 0, top: 1, rubber: 1, sweets: 0, boostT: 0, boostM: 1, drift: { on: false, dir: 0, t: 0, stars: 0, hop: 0 }, latch: false,
+      lean: 0, top: 1, rubber: 1, sweets: 0, boostT: 0, boostM: 1, drift: { on: false, dir: 0, t: 0, stars: 0, hop: 0, arc: 0 }, latch: false,
       hit: null, item: null, itemT: 0, word: null, finished: false, finishT: 0, lastSeg: -1, bumpT: 0,
       ai: { lane: (Math.random() - 0.5) * 0.7, skill: 0.6, drifting: false, release: 2, phase: Math.random() * 6, dodge: 0 } };
   }
@@ -299,7 +303,7 @@
         const late = k.pressT > K.driftGrace;
         if (late && Math.abs(steer) < K.driftLate && !help) dir = 0;   // after the grace window it takes a firm steer
         if (dir && k.speed > slow) {
-          dr.on = true; dr.dir = dir; dr.t = 0; dr.stars = 0;
+          dr.on = true; dr.dir = dir; dr.t = 0; dr.stars = 0; dr.arc = K.driftPull;
           if (late && dr.hop <= 0) { dr.hop = K.hop; if (k.isPlayer) SND.hop(); }
         }
       }
@@ -317,8 +321,14 @@
       }
     }
     if (dr.hop > 0) dr.hop -= dt;
-    // locked drift: steering into it tightens, steering out widens, but the slide can never turn the other way
-    const eff = dr.on ? dr.dir * clamp(K.driftPull + dr.dir * steer * K.driftSteer, K.driftMinArc, 1.4) : steer;
+    // locked drift: steering into it tightens (up to driftTight), steering out eases it right off (down to driftWide,
+    // nearly straight), but the slide itself never turns the other way
+    let eff = steer;
+    if (dr.on) {
+      const a = clamp(dr.dir * steer, -1, 1), want = a < 0 ? K.driftPull + a * (K.driftPull - K.driftWide) : K.driftPull + a * (K.driftTight - K.driftPull);
+      dr.arc += (want - dr.arc) * (1 - Math.exp(-dt / K.driftArcT));
+      eff = dr.dir * dr.arc + steer * K.driftSlide;
+    }
     if (reversing) k.speed = Math.max(k.speed - K.accel * 0.5 * dt, -K.rev * base);
     else if (k.speed < top) k.speed = Math.min(top, k.speed + K.accel * dt * (k.speed < 0 ? 3 : k.boostT > 0 ? 2.2 : 1) * (k.speed < 0.5 * base ? 1.25 : 1));
     else k.speed = top + (k.speed - top) * Math.exp(-dt * 1.6);
@@ -361,7 +371,12 @@
     let drift = false;
     if (k.drift.on) drift = Math.abs(seg.curve) > 0.9 && k.drift.t < ai.release;
     else drift = Math.abs(seg.curve) >= 2.4 && pct > 0.65 && Math.random() < dt * 3 * ai.skill;
-    const steer = clamp(k.drift.on ? (want - k.drift.dir * K.driftPull) / K.driftSteer : want, -1, 1);
+    let steer = want;
+    if (k.drift.on) {   // the drift map above, run backwards: which steer gives the arc the friend wants
+      const w = want * k.drift.dir - K.driftPull;
+      steer = k.drift.dir * w / (w < 0 ? K.driftPull - K.driftWide + K.driftSlide : K.driftTight - K.driftPull + K.driftSlide);
+    }
+    steer = clamp(steer, -1, 1);
     return { steer, drift };
   }
   function aiItems(k, dt) {
@@ -976,7 +991,7 @@
     jellyAhead(dd) { if (player) shots.push({ kind: "jelly", owner: karts[1], d: player.d + (dd || 2600), x: player.x, t: 2, h: 0 }); },
     give(it) { if (player) { player.item = it; hud.item(it); } },
     use() { if (player) useItem(player); },
-    K, karts: () => karts, player: () => player, parcels: () => T.parcels, SEG,
+    K, karts: () => karts, player: () => player, parcels: () => T.parcels, SEG, T,
   });
   window.__racer = api;
 

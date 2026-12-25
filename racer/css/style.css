@@ -141,7 +141,7 @@ body:not([data-steer="tilt"]) .tilt-only { display: none; }
   .menu-head h1 { font-size: 24px; }
   .pal .face { width: 46px; height: 46px; }
   .pick { gap: 6px; }
-  .kartcol { gap: 5px; flex-basis: 200px; }
+  .kartcol { gap: 3px; flex-basis: 200px; }
   #preview { width: 74px; height: 85px; }
   .menu-head .round { width: 36px; height: 36px; }
   .seg button { padding: 4px 8px; }

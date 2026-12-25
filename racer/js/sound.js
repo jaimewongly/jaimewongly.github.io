@@ -103,7 +103,15 @@ window.SND = (() => {
     unlock() { ensure(); },
     engine: engineSet, engineOff, driftOn, driftOff,
     star(n) { const f = [880, 1175, 1568][Math.max(0, Math.min(2, n - 1))]; tone(f, 0.25, { vol: 0.32 }); tone(f * 1.5, 0.3, { vol: 0.18, at: 0.06 }); },
-    boost(n) { noise(0.35 + n * 0.15, { f: 600, fto: 3200, q: 0.8, vol: 0.4 + n * 0.08 }); tone(300, 0.3 + n * 0.1, { to: 900, type: "sawtooth", vol: 0.08 }); },
+    // the drift boost: a little race-car "vroom" (a quick engine rev up), a short bright whoosh and a tiny turbo chirp.
+    // Kept level with the other effects (it used to be the loudest thing in the game)
+    boost(n) {
+      const top = 380 + n * 60, d = 0.26 + n * 0.04;
+      tone(120, d, { to: top, type: "square", vol: 0.07, att: 0.02 });
+      tone(240, d, { to: top * 2, type: "triangle", vol: 0.16, att: 0.02 });
+      noise(0.2 + n * 0.04, { f: 1800, fto: 5200, q: 1.1, vol: 0.14 + n * 0.02, at: 0.06 });
+      tone(1500, 0.14, { to: 2700, type: "sine", vol: 0.06, at: 0.12 });
+    },
     hop() { tone(420, 0.1, { to: 620, vol: 0.15 }); },
     parcel() { tone(660, 0.1, { vol: 0.3 }); tone(990, 0.16, { vol: 0.3, at: 0.07 }); noise(0.12, { f: 3000, vol: 0.15 }); },
     parcelTaken() { tone(520, 0.08, { vol: 0.16, type: "sine" }); noise(0.16, { f: 1800, fto: 700, vol: 0.12 }); },   // a soft "taken" puff: you popped it, but you've already got an item
