@@ -200,6 +200,26 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-tip::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 11px; height: 11px; margin-left: -6px; background: var(--cream); border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg); }
 .mu-tip.bye { opacity: 0; }
 .mu-room-cafe .mu-tip { white-space: normal; max-width: 29%; padding: 6px 8px 7px; font-size: 12.5px; }
+/* Rosie's joke (js/museum.js): her speech bubble hangs on the counter front just below her (its tail points up at
+   her), clear of the cupcake case, the window, the jar, the bell and the guest's table; a gold "Tell me!" pill that gives the museum's little nudge; the punchline takes the pill's place */
+.mu-joke { position: absolute; z-index: 8; right: 1.5%; top: 60.6%; width: 46%; margin: 0; padding: 7px 8px 8px; border-radius: 14px; background: var(--cream); border: 2.5px solid var(--ink);
+  color: var(--ink); font: inherit; font-size: 12px; font-weight: 900; line-height: 1.2; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  -webkit-tap-highlight-color: transparent; transform-origin: 70% 0; animation: mu-joke-in .3s ease-out both; transition: opacity .3s, transform .3s; }
+.mu-joke::after { content: ""; position: absolute; right: 29%; top: -8px; width: 11px; height: 11px; background: var(--cream); border-left: 2.5px solid var(--ink); border-top: 2.5px solid var(--ink); transform: rotate(45deg); }
+.mu-joke [hidden] { display: none; }
+.mu-joke-pill { display: inline-block; padding: 4px 12px 5px; border-radius: 999px; background: var(--brass); border: 2.5px solid var(--ink); box-shadow: 0 2px 0 var(--ink); font-size: 12px; line-height: 1; white-space: nowrap;
+  animation: mu-joke-nudge 5s ease-in-out 2s infinite; }
+.mu-joke.roll .mu-joke-pill { animation: mu-jig .14s ease-in-out 3; }
+.mu-joke.told .mu-joke-q { font-size: .88em; color: #9a6e50; }
+.mu-joke-a { font-size: 1.08em; animation: mu-joke-in .25s ease-out both; }
+.mu-joke.bye { opacity: 0; transform: scale(.6); pointer-events: none; }
+.mu-joke:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@keyframes mu-joke-in { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes mu-joke-nudge { 0%, 20%, 100% { transform: rotate(0deg); } 5% { transform: rotate(-7deg); } 11% { transform: rotate(6deg); } 16% { transform: rotate(-3deg); } }
+@keyframes mu-giggle { 0%, 100% { transform: translateY(0) rotate(0deg); } 12% { transform: translateY(-7px) rotate(-3deg); } 26% { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-6px) rotate(3deg); } 54% { transform: translateY(0) rotate(0deg); } 68% { transform: translateY(-4px) rotate(-2deg); } 84% { transform: translateY(0) rotate(0deg); } }
+.mu-scene.giggle #muCafeServer { animation: mu-giggle 1.2s ease-in-out; transform-box: fill-box; transform-origin: 50% 80%; }
+@media (max-width: 349px) { .mu-joke { width: 54%; font-size: 11px; padding: 6px 7px 7px; gap: 5px; } .mu-joke::after { right: 25%; } .mu-joke-pill { font-size: 11.5px; } }
+@media (min-width: 560px) { .mu-joke { font-size: 15.5px; padding: 10px 12px 11px; gap: 8px; } .mu-joke-pill { font-size: 15px; padding: 5px 16px 6px; } }
 .mu-room-bugzoo .mu-tip { transform: translate(-50%, 0); } .mu-room-bugzoo .mu-tip::after { bottom: auto; top: -8px; transform: rotate(225deg); }
 @media (min-width: 560px) { .mu-tip { font-size: 17px; padding: 9px 16px 10px; } }
 /* the scarab and its ball, across the ground every 40 seconds */
@@ -258,7 +278,7 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
   .mu-it .mv, .mu-it .mv > *, .mu-it .mf-tail, .mu-climb, .mu-pong, .mu-sway, .mu-bub, .mu-shaft, .mu-crab, .mu-sip, .mu-sail { animation: none !important; }
   .mu-roller { display: none; }
   .mu-leaf, .mu-drop, .mu-stink, .mu-fruit svg { animation: none !important; opacity: .85; }
-  .mu-bell, #muCafeServer, #muCafeGuest, .mu-food-in, .mu-poof circle, #muJarLid, #muJar > *, .mu-swirl, .mu-scene.sip .mu-bg .mu-sip { animation: none !important; }
+  .mu-joke, .mu-joke-pill, .mu-joke-a, .mu-bell, #muCafeServer, #muCafeGuest, .mu-food-in, .mu-poof circle, #muJarLid, #muJar > *, .mu-swirl, .mu-scene.sip .mu-bg .mu-sip { animation: none !important; }
   .mu-scene.gull .mu-gull { animation: none !important; opacity: 1; transform: translate(60px, -6px); }
   .mu-scene.sip .mu-swirl { opacity: .9; }
   .mu-twk { animation: none !important; transform: translate(-50%, -50%) scale(.9); }

@@ -142,7 +142,7 @@
       if (navigator.userActivation && !navigator.userActivation.isActive) return;   // sound only ever follows a real tap
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
       const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "sine";
-      const [f0, f1, vol, len] = { ding: [1760, 1740, .06, .7], swish: [760, 240, .035, .3], scurry: [320, 560, .03, .14], gull: [1250, 820, .03, .22], creak: [150, 240, .05, .4], pop: [520, 980, .05, .09], tap: [420, 330, .05, .07], sip: [520, 700, .035, .2], drop: [640, 300, .07, .24], nib: [900, 1350, .04, .11], munch: [260, 170, .045, .1], puff: [230, 140, .06, .45], shake: [320, 190, .05, .26], rain: [1500, 1000, .028, .6] }[kind] || [640, 300, .05, .2];
+      const [f0, f1, vol, len] = { ding: [1760, 1740, .06, .7], swish: [760, 240, .035, .3], scurry: [320, 560, .03, .14], gull: [1250, 820, .03, .22], creak: [150, 240, .05, .4], pop: [520, 980, .05, .09], tap: [420, 330, .05, .07], sip: [520, 700, .035, .2], drop: [640, 300, .07, .24], nib: [900, 1350, .04, .11], tick: [300, 260, .035, .05], gig: [820, 1180, .045, .1], munch: [260, 170, .045, .1], puff: [230, 140, .06, .45], shake: [320, 190, .05, .26], rain: [1500, 1000, .028, .6] }[kind] || [640, 300, .05, .2];
       o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * .7); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len);
       o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .7);
     } catch (e) { /* no sound, no matter */ }
@@ -217,7 +217,7 @@
         + (roller ? `<span class="mu-roller" aria-hidden="true"><img src="${esc(roller.img)}" alt=""><i></i></span>` : "")
         + (list.length ? "" : `<p class="mu-empty">${beetlesFailed ? "The beetles are hiding just now. Come back in a moment." : "The beetles are on their way."}</p>`);
     }
-    startHints(id, sc);
+    startHints(id, sc); if (id === "cafe") startJoke(sc);
   }
 
   // The friend at the counter answers the bell: "wah-wah-wah-wah", a small sweet voice in our own Sound Lab voice
@@ -287,13 +287,59 @@
   const ready = (k, ms) => { const now = Date.now(); if ((rest[k] || 0) > now) return false; rest[k] = now + ms; return true; };
   const flash = (sc, c, ms) => { sc.classList.remove(c); void sc.offsetWidth; sc.classList.add(c); setTimeout(() => sc.classList.remove(c), ms); };
   function cafePlay(sc, what) {
-    tried("cafe", what);
+    if (what !== "joke") tried("cafe", what);
+    if (what === "joke") { jokeTap(sc); return; }
     if (what === "menus") { blip("tap"); openCard({ type: "menus" }); return; }
     if (what === "bell") { if (!ready("bell", 3500)) return; blip("ding"); flash(sc, "ding", 800); if (server) { setTimeout(() => { if (document.contains(sc)) flash(sc, "hello", 2100); }, 450); babble(); setTimeout(() => buzz("light"), 500); } }
     else if (what === "food") gobble(sc);
     else if (what === "cup") { if (!guest || (meal && meal.busy) || !ready("cup", 3500)) return; blip("sip"); flash(sc, "sip", 3400); }
     else if (what === "jar") { if (!ready("jar", 3600)) return; blip("pop"); flash(sc, "jar", 3100); cookieShower(sc); }
     else if (what === "window") { if (!ready("window", 5500)) return; blip("gull"); setTimeout(() => blip("gull"), 320); flash(sc, "gull", 5000); }
+  }
+  // Rosie's jokes (js/museum-jokes.js, MUSEUM_JOKES: { q, a }): on each visit to the café her bubble has a new setup
+  // with a gold "Tell me!" pill. A tap: a tiny drumroll, the punchline, and Rosie giggles. Another tap tucks the bubble
+  // away. The jokes go round in a shuffled order kept in cozy.museum.jokes ({ n, order, i }), so they rarely repeat
+  // and Move my progress carries the place. Nothing is counted or shown.
+  let joke = null;
+  function stopJoke() { if (joke) { joke.t.forEach(clearTimeout); if (joke.el) joke.el.remove(); joke = null; } }
+  function nextJoke() {
+    const all = window.MUSEUM_JOKES; if (!Array.isArray(all) || !all.length) return null;
+    let st = store("cozy.museum.jokes"); // a saved order only counts if it still fits today's list exactly (the list can change between versions): the same
+    // length, every joke in it once, and a place inside it; anything else starts a fresh shuffle
+    const ok = st && typeof st === "object" && st.n === all.length && Array.isArray(st.order) && st.order.length === all.length && Number.isInteger(st.i) && st.i >= 0 && st.i < all.length
+      && new Set(st.order.filter((x) => Number.isInteger(x) && x >= 0 && x < all.length)).size === all.length;
+    if (!ok || st.i + 1 >= all.length) { const last = ok ? st.order[st.i] : -1, order = all.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      if (order.length > 1 && order[0] === last) [order[0], order[1]] = [order[1], order[0]];
+      st = { n: all.length, order, i: 0 }; } else st.i++;
+    store("cozy.museum.jokes", st); const good = (j) => j && typeof j.q === "string" && typeof j.a === "string" && j.q && j.a;
+    const j = all[st.order[st.i]]; return good(j) ? j : all.find(good) || null;
+  }
+  function startJoke(sc) {
+    stopJoke(); if (!window.MUSEUM_JOKES) return;
+    const seen = store("cozy.museum.tips"), first = !(Array.isArray(seen) && seen.indexOf("cafe") >= 0);   // the one-time tip speaks first
+    joke = { t: [], el: null, step: 0 };
+    joke.t.push(setTimeout(function show() {
+      if (!joke || !document.contains(sc)) return;
+      if (card || sc.querySelector(".mu-tip")) { joke.t.push(setTimeout(show, 700)); return; }   // never over a plaque or the tip
+      const j = nextJoke(); if (!j) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "mu-joke"; b.setAttribute("data-play", "joke");
+      b.innerHTML = `<span class="mu-joke-q">${esc(j.q)}</span><span class="mu-joke-pill">Tell me!</span><span class="mu-joke-a" hidden>${esc(j.a)}</span>`;
+      b.setAttribute("aria-label", `${server ? server.name : "The café"} has a joke: ${j.q} Tap for the answer.`);
+      sc.appendChild(b); joke.el = b;
+    }, first ? HINT.tipAfter + HINT.tip + 900 : 900));
+  }
+  function jokeTap(sc) {
+    const J = joke, b = J && J.el; if (!b || J.busy) return;
+    if (J.step === 0) {   // drumroll, then the punchline and a giggle
+      J.busy = true; b.classList.add("roll"); blip("tick"); [90, 180, 260].forEach((ms) => J.t.push(setTimeout(() => { if (joke === J) blip("tick", true); }, ms)));
+      J.t.push(setTimeout(() => { if (joke !== J) return; J.step = 1; J.busy = false; b.classList.remove("roll"); b.classList.add("told");
+        b.querySelector(".mu-joke-pill").hidden = true; const a = b.querySelector(".mu-joke-a"); a.hidden = false; b.setAttribute("aria-label", `${a.textContent} Tap to close.`);
+        blip("gig"); [110, 220].forEach((ms) => J.t.push(setTimeout(() => { if (joke === J) blip("gig", true); }, ms)));
+        if (server && !calm()) flash(sc, "giggle", 1300); }, 420));
+    } else {   // tucked away until the next visit
+      blip("tap"); J.busy = true; b.classList.add("bye"); J.t.push(setTimeout(() => { if (joke === J) { b.remove(); J.el = null; } }, 320));
+    }
   }
   // The guest's plate: they eat it by themselves, a bite every few seconds between sips (quietly: no sound, no buzz).
   // A tap on the food and they gobble up whatever is left, with soft munches. When the plate is empty, after a short
@@ -593,7 +639,7 @@
   }
 
   function show() {
-    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal();
+    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal(); stopJoke();
     route = parse();
     header();
     $("mu-hall").hidden = !!route.room; $("mu-room").hidden = !route.room || route.all; $("mu-list").hidden = !route.room || !route.all;
