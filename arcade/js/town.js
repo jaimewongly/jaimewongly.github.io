@@ -57,6 +57,11 @@
     return found;
   }
   const played = (g) => !!tapped[g.id] || hasSave(g);
+  // Toot Toot Rally, at the Speedway (Jaime, 2026-12-25): not on the games list yet (the website's town only; the app
+  // gets it in its first update), so it is a game of the town's own here: its New!, its notice-board paper (games.js
+  // ARCADE_ADDED.racer) and its save (the racer's best times, or its settings once changed)
+  const SPEED = { id: "racer", name: "Toot Toot Rally", url: "../racer/", speedway: true,
+    read: (t) => { t.json("cozy.racer.best"); t.json("cozy.tootle-rally"); } };
   const isFav = (g) => !!favs[g.id];
   function toggleFav(id) {
     if (favs[id]) delete favs[id]; else favs[id] = Date.now();
@@ -70,7 +75,8 @@
   function loadPick() {
     const v = obj("cozy.town"), pick = {};
     T.ORDER.forEach((id) => { if (typeof v[id] === "string") pick[id] = T.version(id, v[id]).id; });
-    if (typeof v.museum === "string") pick.museum = T.version("museum", v.museum).id;   // only drawn, and only offered, in the app
+    if (typeof v.museum === "string") pick.museum = T.version("museum", v.museum).id;
+    if (typeof v.speedway === "string") pick.speedway = T.version("speedway", v.speedway).id;   // the Speedway's look
     return pick;
   }
   let pick = loadPick();
@@ -168,15 +174,16 @@
   function tapLayer(layout) {
     const r = T.taps(layout, pick, counts());
     // the museum is not a place with games; its tap opens museum.html
-    const m = T.museumTap ? T.museumTap(layout) : null;
+    const m = T.museumTap ? T.museumTap(layout) : null, sp = T.speedwayTap ? T.speedwayTap(layout) : null;
     return `<g class="taps">${T.ORDER.map((id) => {
       const p = T.PLACES[id], [x, y, w, h] = r[id], n = id === "clock" ? "" : `, ${places[id].length} games`;
       return `<rect class="tap" data-place="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="16" role="button" tabindex="0" aria-label="${esc(p.name)}: ${esc(p.sub)}${n}"/>`;
-    }).join("")}${m ? `<rect class="tap" data-museum x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.MUSEUM.name)}: ${esc(T.MUSEUM.sub)}"/>` : ""}</g>`;
+    }).join("")}${m ? `<rect class="tap" data-museum x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.MUSEUM.name)}: ${esc(T.MUSEUM.sub)}"/>` : ""}${sp ? `<rect class="tap" data-speedway x="${sp[0]}" y="${sp[1]}" width="${sp[2]}" height="${sp[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.SPEEDWAY.name)}: play ${esc(T.SPEEDWAY.game)}, the kart racing game${played(SPEED) ? "" : ", new"}"/>` : ""}</g>`;
   }
   // the phone town's scale: full width if the Harbour's sign (y 612) fits above the bar, else smaller down to SMIN.
   // Uses the height at load (and at each width change), not every Safari toolbar wobble while scrolling.
-  const SMIN = 0.66, HARBOUR_Y = 624;   // the Harbour sign plus a small gap; at 0.66 the smallest phones (320 x 568) see most of it
+  // (the Speedway's band makes the phone town 100 taller on the website: TOWN_ART.LAYOUTS.phone.H and .harbourY)
+  const SMIN = 0.66, PH = T.LAYOUTS.phone.H || 652, HARBOUR_Y = T.LAYOUTS.phone.harbourY || 624;   // the Harbour sign plus a small gap
   let phoneH = innerHeight, phoneW = innerWidth;
   function phoneScale() {
     const hdr = document.querySelector(".hdr"), bar = $("bar");
@@ -219,18 +226,18 @@
     // the train runs from just off the left of what's shown to just off the right
     let trainRange = null;
     if (isWide) { const sx = Math.min(innerWidth / 1100, ($("map").clientHeight || innerHeight - 76) / 622), vw = innerWidth / sx; trainRange = [550 - vw / 2 - 40, 550 + vw / 2 + 110]; }
-    else if (mid || shrink) { const m = $("map"), vw = mid ? Math.min(1150, 652 * (m.clientWidth || innerWidth) / (m.clientHeight || 652)) : innerWidth / s; trainRange = [195 - vw / 2 - 40, 195 + vw / 2 + 110]; }
+    else if (mid || shrink) { const m = $("map"), vw = mid ? Math.min(1150, PH * (m.clientWidth || innerWidth) / (m.clientHeight || PH)) : innerWidth / s; trainRange = [195 - vw / 2 - 40, 195 + vw / 2 + 110]; }
     else trainRange = [-40, 500];
-    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), ink: INK_TEST, on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange });
+    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), ink: INK_TEST, on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange, speedNew: !played(SPEED) });
     let vb = L.viewBox, aspect = L.aspect || "xMinYMin slice";
     if (shrink) {
       const vw = innerWidth / s;
-      vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} 652`; aspect = "xMidYMin meet";
+      vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} ${PH}`; aspect = "xMidYMin meet";
       svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace(/preserveAspectRatio="[^"]*"/, `preserveAspectRatio="${aspect}"`);
     }
     if (mid) {   // tablets: the phone town centred, as much scenery either side as the window shows
-      const m = $("map"), W = m.clientWidth || innerWidth, H = m.clientHeight || 652, vw = Math.min(1150, 652 * W / H);
-      vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} 652`; aspect = "xMidYMid meet";
+      const m = $("map"), W = m.clientWidth || innerWidth, H = m.clientHeight || PH, vw = Math.min(1150, PH * W / H);
+      vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} ${PH}`; aspect = "xMidYMid meet";
       svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace(/preserveAspectRatio="[^"]*"/, `preserveAspectRatio="${aspect}"`);
     }
     view = { layout, vb, aspect };
@@ -264,11 +271,14 @@
   }
   // Edit town's place tabs, in Jaime's order (2026-12-23), and the short names they show
   const TABS = [["castle", "Castle"], ["observatory", "Observatory"], ["windmill", "Windmill"], ["booknook", "Book Nook"], ["bakery", "Bakery"],
-    ["cottage", "Cottage"], ["fair", "Fair"], ["station", "Station"], ["harbour", "Harbour"], ["clock", "Square"]];
+    ["cottage", "Cottage"], ["fair", "Fair"], ["station", "Station"], ["harbour", "Harbour"], ["clock", "Square"], ["speedway", "Speedway"]];
+  // the Speedway's looks and the museum's looks are not places with games
+  const EXTRA = { museum: () => ({ name: T.MUSEUM.name, list: T.MUSEUM.looks }), speedway: () => ({ name: "Speedway", list: T.SPEEDWAY.looks }) };
   function editBody(only) {
     const can = swappable(), order = TABS.map((t) => t[0]).filter((id) => can.includes(id)).concat(can.filter((id) => !TABS.some((t) => t[0] === id)));
+    if (T.speedwayOn && T.speedwayOn() && !only) order.push("speedway");   // the Speedway's looks
     if (T.museumOn() && !only) order.push("museum");   // the museum's looks, last in the list
-    const placeName = (id) => (id === "museum" ? T.MUSEUM.name : T.PLACES[id].name), listOf = (id) => (id === "museum" ? T.MUSEUM.looks : T.BUILDINGS[id]);
+    const placeName = (id) => (EXTRA[id] ? EXTRA[id]().name : T.PLACES[id].name), listOf = (id) => (EXTRA[id] ? EXTRA[id]().list : T.BUILDINGS[id]);
     const tabs = only ? "" : `<nav class="etabs" aria-label="Jump to a place">${order.map((id, i) => `<button type="button" class="chip et${i ? "" : " on"}" data-jump="${id}">${esc((TABS.find((t) => t[0] === id) || [0, placeName(id)])[1])}</button>`).join("")}</nav>`;
     const rows = (only ? [only] : order).map((id) => {
       const list = listOf(id), cur = T.version(id, pick[id]).id, four = list.length >= 4;
@@ -428,13 +438,14 @@
       header(); if (sheetKind === "favs" || (wide() && open === "clock")) refreshSheet();
       return;
     }
+    if (el.closest("[data-speedway]")) { e.preventDefault(); buzz("select"); snd("game"); tapped.racer = Date.now(); put("arcade.played", tapped); location.href = SPEED.url; return; }
     if (el.closest("[data-museum]")) { e.preventDefault(); if (!T.museumOn()) return; buzz("select"); snd("museum"); location.href = "museum.html" + T.museumQ(); return; }
     const tap = el.closest(".tap, [data-place]");
     if (tap) { e.preventDefault(); buzz("select"); const id = tap.dataset.place; snd(T.PLACES[id] ? id : "open"); openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
     const jump = el.closest("[data-jump]");
     if (jump) { snd("tick"); const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
       if (box && row) { clearTimeout(jumpLock); jumpLock = setTimeout(() => { jumpLock = 0; }, 700); box.scrollTo({ top: row.offsetTop - (tabs ? tabs.offsetHeight + 6 : 0), behavior: "smooth" }); } markTab(jump.dataset.jump); return; }
-    if (el.closest("[data-reset]")) { snd("reset"); put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); delete pick.museum; refreshSheet(); render(); return; }
+    if (el.closest("[data-reset]")) { snd("reset"); put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); delete pick.museum; delete pick.speedway; refreshSheet(); render(); return; }
     const sw = el.closest("[data-swap]");
     if (sw) { buzz("light"); snd("swap"); savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
     if (el.closest("[data-close]")) { snd("close"); if (wide() && $("sheet").hidden) { open = null; showPanel(); render(); } else closeSheet(); return; }
@@ -477,9 +488,10 @@
   const ADDED = window.ARCADE_ADDED || {};
   const BOARD_FROM = "2026-12-21";   // games.js dates every game from before the board to this day
   const dayStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const BASE = (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon && ADDED[g.id]).map((g) => BY.get(g.id) || g);
+  const BASE = (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon && ADDED[g.id]).map((g) => BY.get(g.id) || g)
+    .concat(T.speedwayOn && T.speedwayOn() && ADDED[SPEED.id] ? [SPEED] : []);   // the Speedway's racer, on the website
   const newest = BASE.reduce((m, g) => (ADDED[g.id] > m ? ADDED[g.id] : m), "");
-  const where = (g) => { const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
+  const where = (g) => { if (g.speedway) return "at the new Speedway"; const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
   const PAPER = ["#fffaf3", "#fff1c4", "#ffe1e6", "#dff1fb"], PIN = ["#f0745c", "#8fd0f2", "#ffd166", "#9fe0b8", "#f9aebd"], TILT = [-3, 2.5, 2, -2.5, -2, 3];
   let board = null, bPages = [], bAt = 0, bRe = null, bBack = null;   // bRe: the posting dates when re-reading (the town square board)
   // "New friend in town!" (Jaime, 2026-12-24): when a friend moves in, the same board carries one more kind of paper, with
@@ -557,7 +569,7 @@
     if (n.upd) return updPaper(n.upd, k);
     if (n.lots) return `<div class="bn bn-more bn-lots" style="${st}"><i class="pin"></i><b>and lots more!</b><small>Search the town to find them all</small></div>`;
     const g = n.g;
-    return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}"><i class="pin"></i><img src="${g.img}" alt="" width="480" height="480" decoding="async"><b>${esc(g.name)}</b><small>${esc(where(g))}</small></a>`;
+    return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}"><i class="pin"></i>${g.speedway ? `<span class="bn-art">${T.icon("speedway", pick.speedway, 150, 116)}</span>` : `<img src="${g.img}" alt="" width="480" height="480" decoding="async">`}<b>${esc(g.name)}</b><small>${esc(where(g))}</small></a>`;
   }
   function drawBoard() {
     const pg = bPages[bAt], big = (bRe ? pg.length <= 4 : bPages.length === 1 && pg.length <= 4) || pg.every((n) => n.pal || n.upd), many = bPages.length > 1;

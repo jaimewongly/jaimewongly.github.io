@@ -175,6 +175,12 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .o .ck { position: absolute; right: -7px; top: -8px; width: 24px; height: 24px; border-radius: 50%; background: #8fcf8a; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; }
 
 /* small phones: the map is a fixed picture scaled to the width; the page scrolls if it runs out of height */
+/* 375-389 wide (iPhone SE, mini): the four header buttons a touch narrower, so Edit town's right edge isn't cut off */
+@media (min-width: 375px) and (max-width: 389px) {
+  .r1 { gap: 5px; }
+  .hb { width: 55px; }
+  .title { font-size: 18px; }
+}
 @media (max-width: 374px) {
   :root { --bar: 56px; }
   .bar { padding-top: 6px; }
@@ -279,10 +285,10 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 }
 @keyframes tw-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(6px, -4px); } }
 .still .town-map .mv-spin, .still .town-map .mv-wheel, .still .town-map .mv-puff, .still .town-map .mv-float, .still .town-map .mv-train,
-.still .town-map .mv-sway, .still .town-map .mv-swing, .still .town-map .mv-drip, .still .town-map .mv-ferris { animation-play-state: paused !important; }
+.still .town-map .mv-sway, .still .town-map .mv-swing, .still .town-map .mv-drip, .still .town-map .mv-ferris, .still .town-map .mv-kart { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .town-map .mv-spin, .town-map .mv-wheel, .town-map .mv-puff, .town-map .mv-float, .town-map .mv-train,
-  .town-map .mv-sway, .town-map .mv-swing, .town-map .mv-drip, .town-map .mv-ferris { animation: none !important; }
+  .town-map .mv-sway, .town-map .mv-swing, .town-map .mv-drip, .town-map .mv-ferris, .town-map .mv-kart { animation: none !important; }
 }
 
 /* ---------- the "New games!" notice board (Jaime, 2026-12-24): a town-hall cork board over the dimmed town ----------
@@ -309,6 +315,10 @@ body.board-open { overflow: hidden; }
   box-shadow: 0 3px 0 rgba(122, 78, 50, .35); transform: rotate(var(--tilt, 0deg)); text-align: center; color: var(--ink); text-decoration: none; font: inherit; cursor: pointer;
   animation: nb-settle .34s ease-out both; animation-delay: calc(.16s + var(--k, 0) * .06s); -webkit-tap-highlight-color: transparent; }
 .bn img { display: block; width: 86%; height: auto; aspect-ratio: 1; object-fit: cover; border: 2.5px solid var(--ink); border-radius: 8px; background: #fff; }
+/* the Speedway's paper (Toot Toot Rally has no cover yet): the building itself, on a patch of sky and grass */
+.bn .bn-art { display: flex; align-items: center; justify-content: center; width: 86%; aspect-ratio: 1; box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 8px;
+  background: linear-gradient(#dff0fb 0 52%, #c5e6a6 52%); overflow: hidden; }
+.bn .bn-art svg { width: 84%; height: auto; }
 .bn b { display: block; margin-top: 6px; font-size: 14px; line-height: 1.1; font-weight: 800; }
 .bn small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.2; font-weight: 700; color: #9a6a48; }
 .nb-cork.small .bn b { font-size: 12px; }
@@ -362,7 +372,7 @@ body.board-open { overflow: hidden; }
   .nb-cork { padding: 36px 9px 9px; }
   .nb-notes { gap: 12px 10px; }
   .bn { padding: 10px 5px 6px; }
-  .bn img { width: 70%; }
+  .bn img, .bn .bn-art { width: 70%; }
   .bn b { font-size: 12.5px; margin-top: 4px; }
   .bn small { font-size: 10px; }
   .nb-cork.small .bn b { font-size: 11px; }
@@ -381,7 +391,7 @@ body.board-open { overflow: hidden; }
   .nb-cork .nb-notes, .nb-cork.small .nb-notes { grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 10px; }
   .nb-cork.n5 .nb-notes { --cols: 5; } .nb-cork.n6 .nb-notes { --cols: 6; } .nb-cork.n3 .nb-notes { --cols: 3; } .nb-cork.n2 .nb-notes { --cols: 2; } .nb-cork.n1 .nb-notes { --cols: 1; }
   .nb-cork.n1 .nb-notes, .nb-cork.n2 .nb-notes { max-width: 340px; margin: 0 auto; }
-  .bn img { width: 72%; }
+  .bn img, .bn .bn-art { width: 72%; }
   .bn b, .nb-cork.small .bn b { font-size: 12px; }
   .bn-more { min-height: 0; }
   .nb-foot { margin-top: 10px; }

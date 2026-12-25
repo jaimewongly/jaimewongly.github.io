@@ -2307,7 +2307,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   }
   const unalias = (place, id) => ((ALIAS[place] || {})[id]) || id;
   // "museum" is not one of the places (it has no games, and the closet never lists it): its looks live in MUSEUM_LOOKS
-  const version = (place, id) => { const l = place === "museum" ? MUSEUM_LOOKS : BUILDINGS[place] || [], k = unalias(place, id); return l.find((e) => e.id === k) || l[0]; };
+  const version = (place, id) => { const l = place === "museum" ? MUSEUM_LOOKS : place === "speedway" ? SPEED_LOOKS : BUILDINGS[place] || [], k = unalias(place, id); return l.find((e) => e.id === k) || l[0]; };
 
   // option tile picture for one version
   function icon(place, id, px, maxH) {
@@ -2412,6 +2412,134 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     return `<path d="${d} V${t - 10} H-92Z" fill="#f6e3b4"/><path d="${d}" fill="none" ${S}/>
     <path d="M-40,8 q4,-3 8,0 M24,9 q4,-3 8,0 M-66,${t + 9} q4,-3 8,0 M60,${t + 10} q4,-3 8,0" fill="none" stroke="#dcc79c" stroke-width="2" stroke-linecap="round"/>`; };
 
+  // ---------- the Speedway (Jaime, 2026-12-25): the town's home for Toot Toot Rally (../racer/) ----------
+  // Not a place with games, like the museum: a building of its own that opens the racer. A grandstand with a clock in
+  // its gable (Jaime loves clocks) and a little gold trophy on top, a checkered flag, pennants strung to two poles, a
+  // tiny looping track with red and white kerbs (purposeful stripes) and a kart lapping it, and a start arch saying
+  // "Toot Toot Rally". Six looks in Edit town, each with its own touches, not just new paint (round 2, Jaime: "I think
+  // we can do better"; no friend in a kart here: they'd be drawn far smaller than the town's other friends).
+  // Website only for now: the App Store app gets it in its first update, so speedwayOn() is false there (the app's
+  // build marks <html> with "app"; Capacitor says so too).
+  function speedwayOn() {
+    try { if (document.documentElement.classList.contains("app")) return false; } catch (e) { /* no page */ }
+    try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return false; } catch (e) { /* the website */ }
+    return true;
+  }
+  const SPEED_BAND = 100;   // how much taller the phone town is for the Speedway's band
+  const SPEEDWAY = { name: "Speedway", sub: "kart racing", game: "Toot Toot Rally", url: "../racer/", get looks() { return SPEED_LOOKS; } };
+  // the little kart that laps the oval, seen from above, pointing along +x
+  const zoomKart = (body = "#ffc800", helm = CORAL) => `<rect x="-5.5" y="-4.4" width="3" height="2" rx=".8" fill="${INK}"/><rect x="2.5" y="-4.4" width="3" height="2" rx=".8" fill="${INK}"/>
+    <rect x="-5.5" y="2.4" width="3" height="2" rx=".8" fill="${INK}"/><rect x="2.5" y="2.4" width="3" height="2" rx=".8" fill="${INK}"/>
+    <path d="M-6,-2.6 H3 Q7,-2.6 7,0 Q7,2.6 3,2.6 H-6Z" fill="${body}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/><circle cx="-1.5" cy="0" r="1.9" fill="${helm}" stroke="${INK}" stroke-width="1"/>`;
+  // its lap: round the middle of the track (centre 0,-16), left to right along the front
+  const LAP = { cx: 0, cy: -16, rx: 50, ry: 11.5 };
+  const lapAt = (t) => [LAP.cx + LAP.rx * Math.cos(t), LAP.cy + LAP.ry * Math.sin(t), Math.atan2(-LAP.ry * Math.cos(t), LAP.rx * Math.sin(t)) * 180 / Math.PI];
+  function lapFrames() {
+    const N = 48, f = [];
+    for (let i = 0; i <= N; i++) { const [x, y, a] = lapAt(Math.PI / 2 - (2 * Math.PI * i) / N); f.push(`${(100 * i / N).toFixed(2)}%{transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a.toFixed(1)}deg)}`); }
+    return `@keyframes tw-lap{${f.join("")}}`;
+  }
+  // a checkered flag on a pole, the pole's foot at x,y
+  function checker(x, y, h = 16, s = 3.2) {
+    let c = ""; for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) c += `<rect x="${x + k * s}" y="${y - h + r * s}" width="${s}" height="${s}" fill="${(r + k) % 2 ? INK : CREAM}"/>`;
+    return `<path d="M${x},${y} V${y - h}" ${S}/>${c}<rect x="${x}" y="${y - h}" width="${4 * s}" height="${3 * s}" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  }
+  // pennants on a soft string from (x0,y0) to (x1,y1): triangles, hearts, stars or round flags, in turn
+  function pennants(x0, y0, x1, y1, cols, shape = "tri", sag = 6, n = 4) {
+    const mx = (x0 + x1) / 2, my = Math.max(y0, y1) + sag; let t = "";
+    for (let i = 1; i <= n; i++) {
+      const u = i / (n + 1), x = (1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * mx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * my + u * u * y1, c = cols[(i - 1) % cols.length];
+      if (shape === "heart") t += heart(x, y + 3, .62, c, 1.1);
+      else if (shape === "star") t += star(x, y + 3.4, 3.4, c);
+      else if (shape === "round") t += `<path d="M${(x - 3).toFixed(1)},${y.toFixed(1)} h6 v2.6 a3,3 0 0 1 -6,0Z" fill="${c}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>`;
+      else t += `<path d="M${(x - 3).toFixed(1)},${y.toFixed(1)} L${(x + 3).toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y + 5.5).toFixed(1)}Z" fill="${c}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>`;
+    }
+    return `<path d="M${x0},${y0} Q${mx},${my} ${x1},${y1}" fill="none" stroke="${INK}" stroke-width="1.2"/>${t}`;
+  }
+  const bulb = (x, y, r = 1.7) => `<circle cx="${x}" cy="${y}" r="${r + 1.3}" fill="#fff3b0" opacity=".75"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ffe36b" stroke="${INK}" stroke-width=".9"/>`;
+  const trophy = (x, y, s = 1) => g(x, y, s, `<path d="M-3.6,-1 H3.6 V1.6 H-3.6Z" fill="#c99560" ${S15}/><path d="M-1.2,-1 V-3.6 H1.2 V-1Z" fill="#f2c14e" ${S15}/>
+    <path d="M-4.6,-9.6 H4.6 Q4.6,-3.6 0,-3.6 Q-4.6,-3.6 -4.6,-9.6Z" fill="#f2c14e" ${S15}/><path d="M-4.4,-8.4 q-3,0 -2.4,2.4 q.4,1.4 2.8,1.2 M4.4,-8.4 q3,0 2.4,2.4 q-.4,1.4 -2.8,1.2" fill="none" ${S15}/>
+    <path d="M-2,-8.4 q.4,2.4 1.6,3" fill="none" stroke="${CREAM}" stroke-width="1.1" stroke-linecap="round"/>`);
+  // a round clock face, the hands at ten past ten
+  const clockFace = (x, y, r, rim = CREAM, face = CREAM) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${rim}" ${S}/>${rim !== face ? `<circle cx="${x}" cy="${y}" r="${(r * .72).toFixed(2)}" fill="${face}" ${S15}/>` : ""}
+    <path d="M${x},${y} L${(x - r * .38).toFixed(2)},${(y - r * .28).toFixed(2)} M${x},${y} L${(x + r * .3).toFixed(2)},${(y - r * .52).toFixed(2)}" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r=".9" fill="${INK}"/>
+    <path d="M${x},${(y - r * .62).toFixed(2)} v1 M${x},${(y + r * .62).toFixed(2)} v-1 M${(x - r * .62).toFixed(2)},${y} h1 M${(x + r * .62).toFixed(2)},${y} h-1" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>`;
+
+  // The whole Speedway, its track's front edge on 0,0. L: a look (SPEED_LOOKS below). o.move: the kart laps (the map;
+  // pictures keep it still on the front straight)
+  function speedwayArt(L, o = {}) {
+    const R = L.roof, P = L.pole || CREAM;
+    let scal = ""; for (let i = 0; i < 8; i++) scal += `<path d="M${-44 + i * 11},-56 a5.5,4.6 0 0 0 11,0Z" fill="${L.scallop ? L.scallop[i % L.scallop.length] : CREAM}" ${S15}/>`;
+    let seats = ""; for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) seats += `<rect x="${-34.4 + i * 7.6}" y="${-50.5 + r * 6.2}" width="5" height="3.4" rx="1.2" fill="${L.seats[r % L.seats.length]}"/>`;
+    const t0 = Math.PI / 2 - .26, [sx, sy, sa] = lapAt(t0), still = `transform:translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) rotate(${sa.toFixed(1)}deg)`;
+    const kart = zoomKart(L.kart, L.helm), ex = L.extra || {};
+    return `
+    <path d="M-62,-24 V-62 M62,-24 V-62" ${S}/>${L.poleTop ? L.poleTop(-62, -64) + L.poleTop(62, -64) : `<circle cx="-62" cy="-64" r="2.3" fill="${L.flags[0]}" ${S15}/><circle cx="62" cy="-64" r="2.3" fill="${L.flags[0]}" ${S15}/>`}
+    ${pennants(-62, -61, -45, -59, L.flags, L.pen, 5, 3)}${pennants(45, -59, 62, -61, L.flags.slice().reverse(), L.pen, 5, 3)}
+    ${ex.behind || ""}
+    <path d="M-36,-30 V-58 M36,-30 V-58" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M-36,-31 V-57 M36,-31 V-57" stroke="${P}" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M-38,-30 H38 V-53 H-38Z" fill="${L.wall || WALL}" ${S}/>${seats}
+    <path d="M-38,-33.6 H38" stroke="${INK}" stroke-width="1.3"/>
+    ${ex.front || ""}
+    <path d="M-45,-56 L-38,-67 H38 L45,-56Z" fill="${R}" ${S}/>${scal}
+    ${L.stripes ? `<path d="M-30,-67 L-34,-56 M-15,-67 L-17,-56 M0,-67 V-56 M15,-67 L17,-56 M30,-67 L34,-56" stroke="${L.stripes}" stroke-width="3.4"/><path d="M-45,-56 L-38,-67 H38 L45,-56Z" fill="none" ${S}/>` : ""}
+    ${ex.roof || ""}
+    ${L.rays ? `<g>${Array.from({ length: 10 }, (_, i) => { const a = Math.PI + (i + .5) * Math.PI / 10; return `<path d="M${(9.5 * Math.cos(a)).toFixed(1)},${(-72 + 9.5 * Math.sin(a)).toFixed(1)} L${(15 * Math.cos(a)).toFixed(1)},${(-72 + 15 * Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="M${(9.5 * Math.cos(a)).toFixed(1)},${(-72 + 9.5 * Math.sin(a)).toFixed(1)} L${(15 * Math.cos(a)).toFixed(1)},${(-72 + 15 * Math.sin(a)).toFixed(1)}" stroke="${L.rays}" stroke-width="2.2" stroke-linecap="round"/>`; }).join("")}</g>` : ""}
+    <path d="M-13,-66 V-72 Q0,-86 13,-72 V-66Z" fill="${L.gable || R}" ${S}/>
+    ${clockFace(0, -72.5, 7.2, L.clockRim || CREAM, CREAM)}
+    ${L.top ? L.top(0, -84.5) : trophy(0, -80.6, .92)}
+    ${checker(-40, -67, 16)}
+    <ellipse cx="0" cy="-15" rx="64" ry="18" fill="${L.verge || GRASS2}" ${S}/>
+    <ellipse cx="0" cy="-16" rx="61" ry="15.5" fill="#c3b6ad" stroke="none"/>
+    <ellipse cx="0" cy="-16" rx="61" ry="15.5" fill="none" stroke="${CREAM}" stroke-width="3"/>
+    <ellipse cx="0" cy="-16" rx="61" ry="15.5" fill="none" stroke="#f0745c" stroke-width="3" stroke-dasharray="5.5 5.5"/>
+    <ellipse cx="0" cy="-16" rx="62.6" ry="17" fill="none" stroke="${INK}" stroke-width="1.4"/>
+    <ellipse cx="0" cy="-16" rx="40" ry="6.4" fill="${L.infield || GRASS2}" ${S}/>
+    ${ex.infield || `<path d="M-22,-17.5 q2,-2 4,0 M14,-15.5 q2,-2 4,0" fill="none" stroke="${CREAM}" stroke-width="1.3" stroke-linecap="round"/>`}
+    ${(() => { let c = ""; for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) c += `<rect x="${-2 + r * 2.4}" y="${-9.2 + k * 2.4}" width="2.4" height="2.4" fill="${(r + k) % 2 ? INK : CREAM}"/>`; return c; })()}
+    ${o.move ? `<style>${lapFrames()}</style><g class="mv-kart" style="${still};animation:tw-lap 7s linear infinite"><g transform="scale(1.3)">${kart}</g></g>` : `<g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${sa.toFixed(1)}) scale(1.3)">${kart}</g>`}
+    <path d="M-33,4 V-24 M33,4 V-24" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="M-33,3 V-24 M33,3 V-24" stroke="${P}" stroke-width="2.2" stroke-linecap="round"/>
+    ${ex.posts || ""}
+    <path d="M-38,-23 V-33 Q-38,-38 -33,-38 Q0,-44 33,-38 Q38,-38 38,-33 V-23 Q0,-28 -38,-23Z" fill="${L.banner}" ${S}/>
+    <text x="0" y="-27.4" text-anchor="middle" font-size="8.4" font-weight="900" fill="${CREAM}" stroke="${INK}" stroke-width="2.2" paint-order="stroke" letter-spacing=".1">Toot Toot Rally</text>
+    ${L.archTop ? L.archTop() : `<circle cx="-38" cy="-38" r="2.6" fill="${L.flags[1]}" ${S15}/><circle cx="38" cy="-38" r="2.6" fill="${L.flags[1]}" ${S15}/>`}`;
+  }
+  // a wooden flower planter
+  const planter = (x, y, s = 1) => g(x, y, s, `<path d="M-9,0 L-8,-7 H8 L9,0Z" fill="${WOOD}" ${S15}/><path d="M-8,-4 H8" stroke="${INK}" stroke-width="1"/>${flowers(-4, -9)}${flowers(4, -10, PINK)}`);
+  const SPEED_BOX = [-68, -92, 136, 108];
+  // the six looks (round 2): each its own touches, not only colours
+  const archBulbs = () => { let b = ""; for (let i = 0; i <= 6; i++) { const u = i / 6, x = -34 + 68 * u, y = -39.4 - 4 * Math.sin(Math.PI * u); b += bulb(x.toFixed(1), y.toFixed(1), 1.2); } return b; };
+  const SPEED_LOOKS = [
+    { id: "classic", name: "Classic red", roof: "#f0745c", stripes: CREAM, scallop: [CREAM, "#f0745c"], seats: ["#f0745c", CREAM, "#f0745c"], banner: "#e8574a", flags: ["#f0745c", CREAM, "#f0745c"], kart: "#ffc800", helm: "#f0745c" },
+    { id: "seaside", name: "Seaside blue", roof: "#7cbbe8", gable: "#5aa9e0", scallop: [CREAM], seats: ["#5aa9e0", CREAM, "#9cc7ea"], banner: "#4f97d6", flags: ["#5aa9e0", CREAM, YEL], pen: "round", clockRim: "#e0b04a", pole: "#ffd9d0",
+      kart: CREAM, helm: "#4f97d6", verge: "#f6e3b4",
+      extra: { behind: `<circle cx="-50" cy="-40" r="5.4" fill="none" stroke="${INK}" stroke-width="5.6"/><circle cx="-50" cy="-40" r="5.4" fill="none" stroke="${CREAM}" stroke-width="3.4"/><circle cx="-50" cy="-40" r="5.4" fill="none" stroke="#f0745c" stroke-width="3.4" stroke-dasharray="4.24 4.24"/><path d="M-50,-46 V-52" stroke="${INK}" stroke-width="1.2"/>`,
+        roof: `<path d="M-40,-62 q3,-2.4 6,0 q3,2.4 6,0 M28,-62 q3,-2.4 6,0 q3,2.4 6,0" fill="none" stroke="${CREAM}" stroke-width="1.5" stroke-linecap="round"/>`,
+        infield: `<path d="M-24,-17 q3,-2 6,0 q3,2 6,0 M12,-15.5 q3,-2 6,0 q3,2 6,0" fill="none" stroke="#5aa9e0" stroke-width="1.3" stroke-linecap="round"/>` },
+      infield: "#a8dcf0", top: (x, y) => g(x, y + 3.2, 1, `<path d="M0,-9 V0" ${S15}/><path d="M0,-9 L6,-2 H0Z" fill="${CREAM}" ${S15}/><path d="M-5,0 H5 L3,2.6 H-3Z" fill="#f0745c" ${S15}/>`) },
+    { id: "garden", name: "Garden mint", roof: TEAL, gable: "#5fb8ad", scallop: [CREAM, PINK], seats: ["#9fe0b8", PINK, "#9fe0b8"], banner: "#3fae9f", flags: [PINK, YEL, MINT], pen: "round", pole: "#9fe0b8", kart: PINK, helm: "#3fae9f",
+      extra: { roof: `${flowers(-30, -61)}${flowers(26, -61, PINK)}`, behind: `${planter(-49, -24)}${planter(49, -24)}`,
+        posts: `<path d="M-33,-4 q-3,-3 0,-6 q3,-3 0,-6 q-3,-3 0,-6 M33,-4 q3,-3 0,-6 q-3,-3 0,-6 q3,-3 0,-6" fill="none" stroke="#5fae6c" stroke-width="1.8" stroke-linecap="round"/><circle cx="-35.5" cy="-11" r="1.6" fill="${PINK}"/><circle cx="35.5" cy="-17" r="1.6" fill="${YEL}"/>`,
+        infield: `${flowers(-20, -18)}${flowers(14, -16, PINK)}` },
+      top: (x, y) => g(x, y + 5.4, 1, `<path d="M0,0 V-6" stroke="#5fae6c" stroke-width="1.8" stroke-linecap="round"/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(3 * Math.sin(a * Math.PI / 180)).toFixed(2)}" cy="${(-8 - 3 * Math.cos(a * Math.PI / 180)).toFixed(2)}" r="2.3" fill="${PINK}" stroke="${INK}" stroke-width="1"/>`).join("")}<circle cx="0" cy="-8" r="1.8" fill="${YEL}" stroke="${INK}" stroke-width="1"/>`) },
+    { id: "sunny", name: "Sunny gold", roof: "#ffd166", gable: "#f2b544", scallop: ["#fff1c4", "#ffb35c"], seats: ["#ffb35c", "#fff1c4", "#ffd166"], banner: "#e8984a", flags: ["#ffb35c", YEL, "#f0745c"], rays: "#ffd166", clockRim: "#ffe9a8",
+      kart: "#f0745c", helm: YEL, top: (x, y) => trophy(x, y + 3.4, 1.25),
+      archTop: () => `${star(-38, -38, 4.2)}${star(38, -38, 4.2)}`, extra: { roof: `${star(-28, -61.5, 2.6, CREAM)}${star(28, -61.5, 2.6, CREAM)}` } },
+    { id: "berry", name: "Berry hearts", roof: "#ff8fb0", gable: "#f2739a", scallop: [CREAM, PINK], seats: [PINK, CREAM, "#ff8fb0"], banner: "#e0607e", flags: ["#ff7f9c", CREAM, "#c7a6ef"], pen: "heart", kart: "#c7a6ef", helm: "#ff7f9c",
+      archTop: () => `${heart(-38, -38, 1, "#ff7f9c")}${heart(38, -38, 1, "#ff7f9c")}`, top: (x, y) => heart(x, y + 1, 1.25, "#ff7f9c"),
+      poleTop: (x, y) => heart(x, y, .7, "#ff7f9c"), extra: { roof: `${heart(-28, -62, .55, CREAM)}${heart(28, -62, .55, CREAM)}`, infield: `${heart(-16, -16.5, .5, "#ff7f9c")}${heart(18, -15.5, .5, "#ff7f9c")}` } },
+    { id: "midnight", name: "Midnight lights", roof: "#6c6a9e", gable: "#57558a", scallop: ["#8d8bc0"], seats: ["#c7a6ef", "#ffe36b", "#c7a6ef"], banner: "#4f4d84", flags: [YEL, "#c7a6ef", CREAM], pen: "star", wall: "#e9e4f4", kart: "#7cc9c0", helm: YEL,
+      clockRim: "#ffe36b", top: (x, y) => `<path transform="translate(${x} ${y - 1})" d="M1.5,-6.4 A6.4,6.4 0 1 0 6.6,3.4 A5,5 0 0 1 1.5,-6.4Z" fill="#ffe36b" ${S15}/>`,
+      archTop: archBulbs, poleTop: (x, y) => bulb(x, y, 2),
+      extra: { roof: `${[-38, -27, -16, 16, 27, 38].map((x) => bulb(x, -66.6, 1.4)).join("")}` } },
+  ].map((L) => ({ ...L, draw: (o = {}) => speedwayArt(L, o), box: SPEED_BOX }));
+  const speedDraw = (pick, o = {}) => speedwayArt(version("speedway", pick.speedway), o);
+  // the phone band's own scenery, right of the road down to the dock (the Speedway stands on the left)
+  const speedBand = () => `${patch(292, 562, 1.3)}${patch(70, 600, 1.1)}${tree(232, 556, .95)}${pine(262, 540, .85)}${tree(318, 548, 1)}${pine(352, 576, .9)}${tree(282, 590, .85, "#a5d99a")}${tree(374, 540, .8)}
+    ${flowers(248, 590)}${flowers(336, 592)}${bush(212, 596, .9)}${pennants(318, 532, 374, 524, ["#f0745c", YEL, BLUE], "tri", 7)}${planter(178, 596)}${bush(214, 552, .8)}${bush(222, 553, .7, "#8fcf8a")}`;
+  // the "New!" sticker on the Speedway's sign until the racer has been opened (town.js says when): a little tilted coral tag
+  const newTag = (x, y) => `<g transform="translate(${x} ${y}) rotate(9)"><rect x="-15" y="-8" width="30" height="16" rx="8" fill="#f0745c" ${S}/><text x="0" y="3.6" text-anchor="middle" font-size="9.5" font-weight="900" fill="${CREAM}">New!</text></g>`;
+
   // ---------- the places: names and the order things are listed and tabbed in ----------
   const PLACES = {
     observatory: { name: "Observatory", sub: "stars & sky" }, castle: { name: "Castle", sub: "chess, cards, gems" },
@@ -2431,28 +2559,33 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   const rails = (t) => `<path d="${t}" fill="none" stroke="${INK}" stroke-width="12"/><path d="${t}" fill="none" stroke="#e7d2a8" stroke-width="8.5"/>
     <path d="${t}" fill="none" stroke="#c9a27a" stroke-width="8.5" stroke-dasharray="2.5 5.5"/>
     <path d="${t}" fill="none" stroke="#9a6e50" stroke-width="1.6" transform="translate(0 -2.8)"/><path d="${t}" fill="none" stroke="#9a6e50" stroke-width="1.6" transform="translate(0 2.8)"/>`;
-  const dock = (dx, dy) => `<g><path d="M${dx - 12},${dy} V566 H${dx + 12} V${dy}Z" fill="${WOOD}" ${S}/><path d="M${dx - 12},520 h24 M${dx - 12},532 h24 M${dx - 12},544 h24 M${dx - 12},556 h24" stroke="${INK}" stroke-width="1.3"/>
-    <path d="M${dx - 14},566 v8 M${dx + 14},566 v8 M${dx - 14},540 v8 M${dx + 14},540 v8" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>`;
+  const dock = (dx, dy, b = 566) => `<g><path d="M${dx - 12},${dy} V${b} H${dx + 12} V${dy}Z" fill="${WOOD}" ${S}/><path d="M${dx - 12},${b - 46} h24 M${dx - 12},${b - 34} h24 M${dx - 12},${b - 22} h24 M${dx - 12},${b - 10} h24" stroke="${INK}" stroke-width="1.3"/>
+    <path d="M${dx - 14},${b} v8 M${dx + 14},${b} v8 M${dx - 14},${b - 26} v8 M${dx + 14},${b - 26} v8" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>`;
   const waves = (list) => `<path d="${list.map((w) => `M${w[0]},${w[1]} q6,-5 12,0 q6,5 12,0`).join(" ")}" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>`;
   const square = (x, y, k) => `<ellipse cx="${x}" cy="${y - 2 * k}" rx="${50 * k}" ry="${19 * k}" fill="#f6e7c6" ${S}/>
     <path d="M${x - 30},${y - 4} h8 m7,10 h8 m17,1 h8 m7,-11 h8 M${x - 23},${y - 12} h7 m33,-1 h7" stroke="#dcc79c" stroke-width="2" stroke-linecap="round" fill="none"/>`;
 
-  const PHONE_ROADS = ["M195,156 V300", "M60,112 Q64,186 195,200", "M330,114 Q326,186 195,200", "M64,262 Q64,300 110,300 H280 Q326,300 326,262",
-    "M195,300 V430", "M195,434 V512", "M195,462 Q120,466 74,424", "M195,462 Q280,466 330,426"];
-  const LAYOUTS = {
+  const phoneRoads = (D) => ["M195,156 V300", "M60,112 Q64,186 195,200", "M330,114 Q326,186 195,200", "M64,262 Q64,300 110,300 H280 Q326,300 326,262",
+    "M195,300 V430", `M195,434 V${512 + D}`, "M195,462 Q120,466 74,424", "M195,462 Q280,466 330,426"];
+  // The Speedway (Jaime, 2026-12-25: "everybody needs to see it") has a band of its own on the phone town, between the
+  // railway and the beach: everything from the beach down moves D lower and the picture is D taller (town.js then draws
+  // it a little smaller to fit, as it already did on short phones). In the App Store app there is no Speedway yet, so
+  // D is 0 there and the town is exactly as before.
+  const phoneLayout = (D) => ({
     // the phone town (round 5): a 390 x 652 picture, width of the phone. `spread` (tablets) adds scenery either side.
-    phone: {
-      viewBox: "0 0 390 652", K: 1,
+      viewBox: `0 0 390 ${652 + D}`, K: 1, H: 652 + D, harbourY: 624 + D,
       pos: { observatory: [58, 108, .9], castle: [195, 120, .88], windmill: [332, 110, .92], booknook: [62, 258, .95], bakery: [328, 258, .95],
-        clock: [195, 302, .95], cottage: [74, 416, .95], fair: [195, 428, .92], station: [334, 420, .9], harbour: [36, 570, .95] },
+        clock: [195, 302, .95], cottage: [74, 416, .95], fair: [195, 428, .92], station: [334, 420, .9], harbour: [36, 570 + D, .95] },
       sign: { observatory: [60, 126], castle: [190, 145], windmill: [314, 128], booknook: [64, 264], bakery: [326, 264], clock: [195, 316],
-        cottage: [74, 427], fair: [208, 438], station: [334, 428], harbour: [208, 580] },
+        cottage: [74, 427], fair: [208, 438], station: [334, 428], harbour: [208, 580 + D] },
       taps: { observatory: [4, 38, 112, 122], castle: [130, 4, 126, 176], windmill: [250, 22, 136, 140], booknook: [12, 176, 104, 122], bakery: [276, 176, 104, 122],
-        clock: [146, 192, 98, 158], cottage: [10, 312, 136, 150], fair: [150, 348, 116, 124], station: [286, 346, 96, 116], harbour: [10, 498, 256, 132] },
-      friends: { clock: [154, 308], island: [344, 582], windmill: [286, 124], cottage: [26, 354] },   // cottage friend: up between the Book Nook and the Cozy Cottage (round 3)
+        clock: [146, 192, 98, 158], cottage: [10, 312, 136, 150], fair: [150, 348, 116, 124], station: [286, 346, 96, 116], harbour: [10, 498 + D, 256, 132] },
+      friends: { clock: [154, 308], island: [344, 582 + D], windmill: [286, 124], cottage: [26, 354] },   // cottage friend: up between the Book Nook and the Cozy Cottage (round 3)
       // the museum takes the palm island's corner of the sea, right of the dock; the island and
       // its friend move into the harbour bay, between the lighthouse and the dock, and the boat sails a little out
-      museum: { pos: [320, 566, .86], shore: -35, sign: [320, 574], tap: [264, 498, 122, 114], island: [122, 568], friend: [140, 572], boat: [88, 632] },
+      museum: { pos: [320, 566 + D, .86], shore: -35, sign: [320, 574 + D], tap: [264, 498 + D, 122, 114], island: [122, 568 + D], friend: [140, 572 + D], boat: [88, 632 + D] },
+      // the Speedway: in its band on the left, above the lighthouse; the grass and trees to its right fill the band
+      speedway: D ? { pos: [104, 591, 1], sign: [104, 594] } : null,
       back(o) {
         const sp = !!o.spread, X0 = sp ? -400 : -4, X1 = sp ? 790 : 394;
         const hills = `M${X0},118 ${sp ? "Q-300,66 -200,104 Q-150,84 -90,104 Q-50,84 -4,118" : ""} Q60,62 128,112 Q195,58 262,112 Q330,64 394,118 ${sp ? "Q450,78 520,110 Q640,60 790,112" : ""} V150 H${X0}Z`;
@@ -2460,26 +2593,26 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
           ${pine(-150, 190)}${pine(-128, 200, .8)}${tree(-60, 240)}${tree(-100, 330, 1.1)}${pine(-40, 400)}${tree(-150, 420)}${tree(-30, 150, .8, "#a5d99a")}
           ${pine(450, 180)}${tree(480, 250, 1.1)}${pine(430, 330)}${tree(520, 380)}${tree(440, 440, .9)}${pine(560, 200, .9)}${tree(420, 160, .8, "#a5d99a")}
           ${pine(-250, 300)}${tree(-300, 220)}${tree(620, 300)}${pine(660, 420)}${tree(-260, 440, .9)}
-          ${g(-110, 606, .9, boat(YEL))}${g(480, 600, .8, boat())}${waves([[-160, 570], [-60, 630], [420, 560], [530, 630]])}` : "";
+          ${g(-110, 606 + D, .9, boat(YEL))}${g(480, 600 + D, .8, boat())}${waves([[-160, 570 + D], [-60, 630 + D], [420, 560 + D], [530, 630 + D]])}` : "";
         const track = sp ? `M${X0},497 Q-100,499 -6,493 Q195,481 396,493 Q700,503 ${X1},497` : "M-6,493 Q195,481 396,493";
         return `<rect x="${X0}" width="${X1 - X0}" height="140" fill="#dff0fb"/>
   <g>${cloud(292, 34, .8)}${cloud(22, 26, .6)}${cloud(248, 12, .5)}</g><g class="mv-float">${g(112, 28, .7, blimp())}</g>
-  <path d="${hills}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="390" fill="${GRASS}"/>${scallop(X0, X1, 132)}
-  <path d="M${X0},530 H${X1} V654 H${X0}Z" fill="${SEA}"/>
-  <path d="M${X0},506 L-4,506 Q100,500 195,506 T394,506 L${X1},506 V525 L394,524 Q300,530 195,524 T-4,526 L${X0},525Z" fill="#f6e3b4" ${S}/>
-  ${waves([[30, 618], [210, 630], [330, 612]])}<path d="M96,548 q5,-4 10,0 q5,4 10,0 M262,552 q5,-4 10,0 q5,4 10,0" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>
+  <path d="${hills}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="${390 + D}" fill="${GRASS}"/>${scallop(X0, X1, 132)}
+  <path d="M${X0},${530 + D} H${X1} V${654 + D} H${X0}Z" fill="${SEA}"/>
+  <path d="M${X0},${506 + D} L-4,${506 + D} Q100,${500 + D} 195,${506 + D} T394,${506 + D} L${X1},${506 + D} V${525 + D} L394,${524 + D} Q300,${530 + D} 195,${524 + D} T-4,${526 + D} L${X0},${525 + D}Z" fill="#f6e3b4" ${S}/>
+  ${waves([[30, 618 + D], [210, 630 + D], [330, 612 + D]])}<path d="M96,${548 + D} q5,-4 10,0 q5,4 10,0 M262,${552 + D} q5,-4 10,0 q5,4 10,0" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>
   ${patch(44, 338, 1.1)}${patch(322, 338, 1.2)}${patch(258, 414, .8)}${sp ? patch(-150, 300, 1.2) + patch(500, 322, 1.2) + patch(-60, 440, 1) : ""}
-  ${PHONE_ROADS.map((d) => road(d)).join("")}${PHONE_ROADS.map((d) => roadTop(d)).join("")}
+  ${phoneRoads(D).map((d) => road(d)).join("")}${phoneRoads(D).map((d) => roadTop(d)).join("")}${D ? speedBand() : ""}
   <ellipse cx="195" cy="300" rx="50" ry="19" fill="#f6e7c6" ${S}/>
   <path d="M165,298 h8 M180,308 h8 M205,309 h8 M220,298 h8 M172,290 h7 M212,289 h7" stroke="#dcc79c" stroke-width="2" stroke-linecap="round"/>
   ${rails(track)}
   <g>${extras}${tree(14, 196, 1)}${tree(376, 200, .95)}${pine(134, 236, .9)}${pine(256, 240, .85)}${tree(124, 362, .9)}${tree(268, 372, .9)}${pine(374, 368, .9)}</g>`;
       },
       track: (o) => o.spread ? "M-400,497 Q-100,499 -6,493 Q195,481 396,493 Q700,503 790,497" : "M-6,493 Q195,481 396,493", train: [132, 488, .68],
-      front: (B, Boat, Train, M) => M ? `${Train()}${M.art}${dock(195, 508)}${B("harbour")}${Boat(M.boat[0], M.boat[1], .95)}${g(M.island[0], M.island[1], 1, island2())}`
-        : `${Train()}${dock(195, 508)}${B("harbour")}${Boat(108, 626, .95)}${g(326, 578, 1, island2())}`,
-    },
-  };
+      front: (B, Boat, Train, M) => M ? `${Train()}${M.art}${dock(195, 508 + D, 566 + D)}${B("harbour")}${Boat(M.boat[0], M.boat[1], .95)}${g(M.island[0], M.island[1], 1, island2())}`
+        : `${Train()}${dock(195, 508 + D, 566 + D)}${B("harbour")}${Boat(108, 626 + D, .95)}${g(326, 578 + D, 1, island2())}`,
+  });
+  const LAYOUTS = { phone: phoneLayout(speedwayOn() ? SPEED_BAND : 0) };
 
   // Desktop, round 6 option B (Jaime's pick, 2026-12-23): a landscape of its own in a 1100 x 622 picture, everything
   // at K = 1.18 its phone size, staggered along a main street and a lower street, the harbour in a bay on the right.
@@ -2509,6 +2642,8 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       friends: { clock: at("clock", -41, 6), island: [island[0] + 18 * K, island[1] + 4 * K], windmill: at("windmill", -46, 14), cottage: at("cottage", -48, -62) },
       // the museum stands on the shore of the lower street; the palm island keeps its place here
       museum: { pos: [566, 570, .78], shore: -45, sign: [566, 578] },
+      // the Speedway: on the meadow between the Cozy Cottage and the Fairground, just above the lower street
+      speedway: speedwayOn() ? { pos: [266, 434, .8], sign: [266, 438] } : null,
       back: () => `<rect x="${X0}" y="-400" width="${X1 - X0}" height="540" fill="#dff0fb"/>
   ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}<g class="mv-float">${g(310, 62, .7, blimp())}</g>
   <path d="${hill}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="480" fill="${GRASS}"/>${scallop(X0, X1, 132)}
@@ -2519,7 +2654,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${roads.map((d) => road(d)).join("")}${roads.map((d) => roadTop(d)).join("")}
   ${square(pos.clock[0], pos.clock[1], K)}
   ${rails(track)}
-  ${trees.map((t) => t[3] ? pine(t[0], t[1], t[2] * K) : tree(t[0], t[1], t[2] * K)).join("")}`,
+  ${trees.filter((t) => !(speedwayOn() && t[0] === 280 && t[1] === 414)).map((t) => t[3] ? pine(t[0], t[1], t[2] * K) : tree(t[0], t[1], t[2] * K)).join("")}`,
       track: () => track, train: [330, 487, .68 * K],
       front: (B, Boat, Train, M) => `${Train()}${M ? M.art : ""}${dock(880, 500)}${B("harbour")}${Boat(798, 608, .95 * K)}${g(island[0], island[1], K, island2())}${M ? g(410, 604, .8, boat(YEL)) : g(560, 600, .8, boat(YEL))}`,
     };
@@ -2619,6 +2754,9 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     // o.museum: true / false to force it (tests); left out, museumOn() decides (the app, or the localhost test switch)
     const mus = (o.museum != null ? o.museum : museumOn()) && L.museum ? L.museum : null;
     const M = mus ? { ...mus, art: g(mus.pos[0], mus.pos[1], mus.pos[2] * K, museumSand(mus.shore) + version("museum", pick.museum).draw()) } : null;
+    // the Speedway (website only for now): o.speedway true / false forces it (tests); o.speedNew: its sign wears "New!"
+    const sp = (o.speedway != null ? o.speedway : speedwayOn()) && L.speedway ? L.speedway : null;
+    const SP = sp ? g(sp.pos[0], sp.pos[1], sp.pos[2] * K, speedDraw(pick, { move: !o.still })) : "";
     const feet = [L.friends.clock, mus && mus.friend ? mus.friend : L.friends.island, perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
     const friend = (i) => {
       const f = fr[i]; if (!f) return "";
@@ -2636,9 +2774,11 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${B("observatory")}${friend(2)}${B("castle")}${B("windmill")}
   ${B("booknook")}${B("bakery")}${B("clock")}
   ${B("cottage")}${B("fair")}${B("station")}
+  ${SP}
   ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => "", M)}
   ${[0, 1, 3, 4].map(friend).join("")}
   ${signs}${M ? `<g class="lb" transform="translate(${M.sign[0]} ${M.sign[1]}) scale(${K})">${sign(MUSEUM, null, false)}</g>` : ""}
+  ${sp ? `<g class="lb" transform="translate(${sp.sign[0]} ${sp.sign[1]}) scale(${K})">${sign(SPEEDWAY, null, false)}${o.speedNew ? newTag(signSize(SPEEDWAY, null).w / 2 + 6, -5) : ""}</g>` : ""}
   ${trainOn(L, o)}
   </svg>`;
   }
@@ -2662,5 +2802,16 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     return [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((n) => +n.toFixed(1));
   }
 
-  window.TOWN_ART = { BUILDINGS, PLACES, ORDER, LAYOUTS, add, version, icon, draw, taps, spotlight, FONT, INK, museumOn, museumQ, museumTap, MUSEUM };
+  // where the Speedway can be tapped in a layout ([x, y, w, h]), or null when it is not on show
+  function speedwayTap(layout) {
+    const L = layoutOf(layout), m = L.speedway;
+    if (!m || !speedwayOn()) return null;
+    const k = m.pos[2] * L.K, b = SPEED_BOX, s = signSize(SPEEDWAY, null), pad = 4;
+    const x0 = Math.min(m.pos[0] + b[0] * k, m.sign[0] - s.w * L.K / 2), x1 = Math.max(m.pos[0] + (b[0] + b[2]) * k, m.sign[0] + s.w * L.K / 2);
+    const y0 = m.pos[1] + b[1] * k, y1 = m.sign[1] + s.h * L.K;
+    return [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((n) => +n.toFixed(1));
+  }
+
+  window.TOWN_ART = { BUILDINGS, PLACES, ORDER, LAYOUTS, add, version, icon, draw, taps, spotlight, FONT, INK, museumOn, museumQ, museumTap, MUSEUM,
+    speedwayOn, speedwayTap, SPEEDWAY };
 })();
