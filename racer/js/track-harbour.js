@@ -108,7 +108,14 @@
     S(i - 21, "gullpost", side * (sea + 6.4));
   }
   // the lighthouse on the headland, inside the hairpin's approach, and a second little one far out on the rocks
-  S(at.climb + 70, "lighthouse", -3.3);
+  // the showstoppers (art pass): the grand lighthouse on its headland, the harbour clock arch over the road where the
+  // boardwalk meets the quay, a tall ship out on the water by the sweeper, and sea turtles paddling about
+  S(at.climb + 96, "glh", -3.2, { seg: at.climb + 96 });
+  S(at.quay + 2, "carch", 0, { wide: true, seg: at.quay + 2 });
+  S(at.sweep + 170, "tallship", seg(at.sweep + 170).seaR + 4.2, { seg: at.sweep + 170 });
+  for (const [i, side, d] of [[at.start + 62, -1, 2.6], [at.beach + 46, -1, 3], [at.deck + 60, 1, 2.2], [at.deck + 120, -1, 2.2], [at.sweep + 90, 1, 2.8], [at.home + 80, -1, 2.8]]) {
+    const sea = side < 0 ? seg(i).seaL : seg(i).seaR; S(i, "turtle", side * (sea + d), { ph: i * 0.77 });
+  }
   S(at.hair + 80, "rocks", -(seg(at.hair + 80).seaL + 3));
   S(at.hair + 76, "lightlet", -(seg(at.hair + 80).seaL + 3.4));
   // the fishing quay: lobster pots, crates and barrels, rope coils, seaside houses
