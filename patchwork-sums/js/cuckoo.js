@@ -94,15 +94,15 @@
   // wood engraving, as on the Stuffy Sort bookcase: a leafy S-scroll cut into the wood, its curl at the outer end
   function scroll(cx, cy, dir, k) {
     const d = `M${-17 * dir} 1 c${4 * dir} -1 ${3 * dir} -6.5 ${-1 * dir} -6 c${-4 * dir} 0.6 ${-3.6 * dir} 7 ${2 * dir} 8.2 c${7 * dir} 1.3 ${11 * dir} -8 ${19 * dir} -8 c${5 * dir} 0 ${8 * dir} 2.6 ${12 * dir} 5.8`;
-    return `<g transform="translate(${cx} ${cy}) scale(${k})" stroke-linecap="round"><path class="ck-none" d="${d}" transform="translate(0 1.5)" stroke="#f3cd97" stroke-width="2.4"/><path class="ck-none" d="${d}" stroke="var(--cuckoo-carve, #a06c3c)" stroke-width="2.4"/>` +
-      `<path d="M${2 * dir} -3.6 q${3.6 * dir} -6.4 ${9 * dir} -5.2 q${-1.6 * dir} 5 ${-9 * dir} 5.2Z" fill="#c98d55" stroke="var(--cuckoo-carve, #a06c3c)" stroke-width="1.9"/></g>`;
+    return `<g transform="translate(${cx} ${cy}) scale(${k})" stroke-linecap="round"><path class="ck-none" d="${d}" transform="translate(0 1.5)" stroke="var(--cuckoo-carve-hi, #f3cd97)" stroke-width="2.4"/><path class="ck-none" d="${d}" stroke="var(--cuckoo-carve, #a06c3c)" stroke-width="2.4"/>` +
+      `<path d="M${2 * dir} -3.6 q${3.6 * dir} -6.4 ${9 * dir} -5.2 q${-1.6 * dir} 5 ${-9 * dir} 5.2Z" fill="var(--cuckoo-scroll, #c98d55)" stroke="var(--cuckoo-carve, #a06c3c)" stroke-width="1.9"/></g>`;
   }
   const carveDot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.9" fill="var(--cuckoo-carve, #a06c3c)" stroke="none"/>`;
   // the parts of the chalet that never change
   const ROOF = `<path class="ck-roof" d="M-67 73 L0 9 L67 73 L59 83 L0 27 L-59 83Z"/>` + both(eave(57, 81, 3, 30, 6));
   const APRON = both(scroll(21, 167, -1, 0.7)) + carveDot(0, 170);
   // the leaves grow on a carved vine that climbs each side of the case
-  const VINE = both(`<path class="ck-none" stroke-width="5.2" d="M36 172 C54 160 54 136 48 122 C44 112 46 104 52 96"/><path class="ck-none" stroke="#c98a4e" stroke-width="1.8" d="M36 172 C54 160 54 136 48 122 C44 112 46 104 52 96"/>` +
+  const VINE = both(`<path class="ck-none" stroke-width="5.2" d="M36 172 C54 160 54 136 48 122 C44 112 46 104 52 96"/><path class="ck-none" stroke="var(--cuckoo-vine, #c98a4e)" stroke-width="1.8" d="M36 172 C54 160 54 136 48 122 C44 112 46 104 52 96"/>` +
     leaf(50, 99, -52, 25, 8.5) + leaf(49, 124, -8, 25, 8.5) + leaf(50, 148, 30, 24, 8));
   // on the ridge: two leaves and a turned knob
   const CREST = both(leaf(4, 10, -38, 19, 6.5)) + `<circle class="ck-wood" cx="0" cy="9" r="5.2"/>`;
