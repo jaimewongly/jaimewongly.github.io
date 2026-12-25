@@ -276,6 +276,141 @@ window.SEASIDE = (() => {
   }
 
   // ---------- the far view: sky, sun, clouds, the far headlands and the open sea with boats sailing ----------
+  // ---------- art pass (2026-12-25): the showstoppers ----------
+  const GOLD = "#f2c14e", GOLDL = "#ffd86a";
+  const blos = (g, x, y, r, col) => { for (let p = 0; p < 5; p++) { const a = p * Math.PI * 0.4 - Math.PI / 2; circ(g, x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9, r * 0.75); fs(g, col, Math.max(1.5, r * 0.32)); } circ(g, x, y, r * 0.5); fs(g, YEL, Math.max(1.2, r * 0.25)); };
+  // THE GRAND LIGHTHOUSE on its headland: a tall tower with a red spiral band, a gold-railed gallery, a glass lamp room
+  // (its lamp glows and its beam sweeps live), a coral dome and gold vane; the keeper's cottage beside it, with smoke.
+  // 1000 x 2000 (1 px = 4 world units); the lamp at LH.lamp.
+  const LH = { w: 1000, h: 2000, lamp: [440, 520], chim: [802, 1500], vane: 196 };
+  function grandLighthouse() {
+    return bake(LH.w, LH.h, (g) => {
+      // the rocks, with grass on top and foam round the foot
+      g.beginPath(); g.moveTo(10, 2000); g.quadraticCurveTo(0, 1840, 120, 1800); g.quadraticCurveTo(220, 1700, 420, 1716); g.quadraticCurveTo(640, 1660, 820, 1730); g.quadraticCurveTo(990, 1760, 990, 2000); g.closePath(); fs(g, "#cfd8dc", 10);
+      for (const [x, y, rx] of [[150, 1880, 70], [420, 1820, 90], [760, 1860, 80], [300, 1950, 60], [620, 1950, 70]]) { ell(g, x, y, rx, rx * 0.36, -0.2); g.fillStyle = "#e6ecee"; g.fill(); }
+      g.beginPath(); g.moveTo(90, 1810); g.quadraticCurveTo(300, 1700, 450, 1716); g.quadraticCurveTo(700, 1670, 860, 1740); g.lineTo(860, 1770); g.quadraticCurveTo(600, 1720, 450, 1752); g.quadraticCurveTo(250, 1760, 90, 1840); g.closePath(); fs(g, "#8fd06e", 7);
+      for (const x of [140, 260, 700, 830]) { g.beginPath(); g.moveTo(x, 1790); g.quadraticCurveTo(x + 8, 1740, x - 8, 1716); g.strokeStyle = "#6fb86a"; g.lineWidth = 8; g.stroke(); }
+      for (const [x, c] of [[200, PINK], [640, YEL], [760, CREAM]]) blos(g, x, 1740, 13, c);
+      // the keeper's cottage
+      rr(g, 640, 1560, 240, 190, 10); fs(g, WALL, 8);
+      rr(g, 780, 1460, 46, 90, 6); fs(g, CORAL, 7);
+      g.beginPath(); g.moveTo(616, 1580); g.lineTo(760, 1460); g.lineTo(904, 1580); g.closePath(); fs(g, TEAL, 8);
+      rr(g, 690, 1620, 60, 60, 8); fs(g, SEAL, 6); g.beginPath(); g.moveTo(720, 1620); g.lineTo(720, 1680); g.moveTo(690, 1650); g.lineTo(750, 1650); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(790, 1750); g.lineTo(790, 1660); g.arc(820, 1660, 30, Math.PI, 0); g.lineTo(850, 1750); g.closePath(); fs(g, CORAL, 7);
+      // the tower: cream, with a red band spiralling up it
+      const tower = () => { g.beginPath(); g.moveTo(260, 1740); g.lineTo(340, 640); g.lineTo(540, 640); g.lineTo(620, 1740); g.closePath(); };
+      tower(); g.save(); g.clip(); g.fillStyle = CREAM; g.fillRect(0, 600, 1000, 1200);
+      g.fillStyle = "#e9574a";
+      for (let k = -2; k < 9; k++) { const y = 700 + k * 230; g.beginPath(); g.moveTo(200, y); g.lineTo(700, y - 190); g.lineTo(700, y - 100); g.lineTo(200, y + 90); g.closePath(); g.fill(); }
+      g.fillStyle = "rgba(255,255,255,.22)"; g.fillRect(350, 600, 34, 1200);
+      g.fillStyle = "rgba(122,78,50,.12)"; g.fillRect(540, 600, 100, 1200);
+      g.restore(); tower(); fs(g, null, 11);
+      // little round windows up the tower, and the door
+      for (const y of [820, 1080, 1340]) { circ(g, 440, y, 26); fs(g, SEAL, 6); circ(g, 440, y, 34); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke(); }
+      g.beginPath(); g.moveTo(396, 1740); g.lineTo(396, 1640); g.arc(440, 1640, 44, Math.PI, 0); g.lineTo(484, 1740); g.closePath(); fs(g, TEAL, 8);
+      circ(g, 470, 1694, 6); g.fillStyle = O; g.fill();
+      rr(g, 380, 1734, 120, 22, 6); fs(g, "#d9b48c", 5);
+      // a gold anchor over the door
+      g.strokeStyle = O; g.lineWidth = 16; g.beginPath(); g.moveTo(440, 1520); g.lineTo(440, 1596); g.moveTo(410, 1540); g.lineTo(470, 1540); g.moveTo(404, 1576); g.quadraticCurveTo(440, 1620, 476, 1576); g.stroke();
+      g.strokeStyle = GOLD; g.lineWidth = 8; g.stroke(); circ(g, 440, 1512, 12); fs(g, GOLD, 5);
+      // the gallery: a teal deck, gold rails
+      rr(g, 270, 620, 340, 40, 12); fs(g, TEAL, 9);
+      for (let x = 288; x <= 592; x += 38) { g.beginPath(); g.moveTo(x, 622); g.lineTo(x, 566); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); }
+      rr(g, 276, 552, 328, 20, 8); fs(g, GOLD, 6);
+      // the lamp room (the lamp's glow is drawn live) and the dome
+      rr(g, 340, 420, 200, 140, 14); fs(g, "#fff3b0", 9);
+      g.beginPath(); g.moveTo(406, 420); g.lineTo(406, 560); g.moveTo(474, 420); g.lineTo(474, 560); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      circ(g, 440, 500, 34); fs(g, GOLDL, 6);
+      rr(g, 326, 404, 228, 26, 10); fs(g, GOLD, 7);
+      g.beginPath(); g.moveTo(330, 410); g.quadraticCurveTo(440, 230, 550, 410); g.closePath(); fs(g, CORAL, 10);
+      ell(g, 400, 340, 26, 12, -0.6); g.fillStyle = "rgba(255,255,255,.4)"; g.fill();
+      circ(g, 440, 262, 22); fs(g, GOLD, 7);
+      g.beginPath(); g.moveTo(440, 244); g.lineTo(440, 150); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      A.star(g, 440, LH.vane, 30, 13); fs(g, GOLDL, 6);
+    }, 1);
+  }
+  // THE HARBOUR CLOCK ARCH: a big stone gateway over the road where the boardwalk meets the quay, a clock tower on top
+  // (the clock runs live, the bell swings), gold anchors, rope swags, lanterns and flower tubs. 1700 x 1500, 1 px = 3 units.
+  const HA = { w: 1700, h: 1500, clock: [850, 430, 110], bell: [850, 205] };
+  function clockArch() {
+    return bake(HA.w, HA.h, (g) => {
+      const C = 850, AR = 560, AY = 1160, STONE = "#eee3d3", STONED = "#d9c8b2";
+      const body = () => { g.beginPath(); g.moveTo(40, 1500); g.lineTo(40, 640); g.lineTo(1660, 640); g.lineTo(1660, 1500); g.lineTo(C + AR, 1500); g.lineTo(C + AR, AY); g.arc(C, AY, AR, 0, Math.PI, true); g.lineTo(C - AR, 1500); g.closePath(); };
+      body(); g.save(); g.clip(); g.fillStyle = STONE; g.fillRect(0, 600, 1700, 900);
+      g.strokeStyle = STONED; g.lineWidth = 5;
+      for (let r = 0; r < 15; r++) { const y = 660 + r * 58; g.beginPath(); g.moveTo(0, y); g.lineTo(1700, y); g.stroke(); for (let x = (r % 2) * 60; x < 1700; x += 120) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 58); g.stroke(); } }
+      g.restore(); body(); fs(g, null, 12);
+      g.beginPath(); g.arc(C, AY, AR, Math.PI, 0); g.lineTo(C + AR, 1500); g.lineTo(C + AR - 40, 1500); g.lineTo(C + AR - 40, AY); g.arc(C, AY, AR - 40, 0, Math.PI, true); g.lineTo(C - AR + 40, 1500); g.lineTo(C - AR, 1500); g.closePath(); fs(g, STONED, 7);
+      for (let k = 0; k <= 12; k++) { const a = Math.PI + k * Math.PI / 12; g.beginPath(); g.moveTo(C + Math.cos(a) * AR, AY + Math.sin(a) * AR); g.lineTo(C + Math.cos(a) * (AR + 70), AY + Math.sin(a) * (AR + 70)); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); }
+      g.beginPath(); g.arc(C, AY, AR + 70, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      // a teal cornice with a scalloped gold trim, and a name board
+      rr(g, 20, 610, 1660, 60, 16); fs(g, TEAL, 10);
+      g.beginPath(); g.moveTo(20, 670); for (let k = 0; k < 24; k++) g.arc(54.6 + k * 69.2, 670, 34.6, 0, Math.PI); g.lineTo(1680, 670); fs(g, GOLDL, 7);
+      rr(g, 600, 700, 500, 76, 26); fs(g, CORAL, 8);
+      g.fillStyle = CREAM; g.font = "600 52px Fredoka, Nunito, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Seaside Harbour", C, 740);
+      // gold anchors on the piers, lanterns, rope swags across the arch
+      for (const x of [160, 1540]) {
+        g.strokeStyle = O; g.lineWidth = 20; g.beginPath(); g.moveTo(x, 860); g.lineTo(x, 990); g.moveTo(x - 46, 890); g.lineTo(x + 46, 890); g.moveTo(x - 60, 950); g.quadraticCurveTo(x, 1030, x + 60, 950); g.stroke();
+        g.strokeStyle = GOLD; g.lineWidth = 10; g.stroke(); circ(g, x, 846, 16); fs(g, GOLD, 6);
+        rr(g, x - 12, 1120, 24, 80, 6); fs(g, "#6b4a32", 5); ell(g, x, 1240, 40, 52); g.fillStyle = "rgba(255,236,180,.6)"; g.fill(); ell(g, x, 1240, 30, 40); fs(g, YEL, 7);
+        g.beginPath(); g.moveTo(x - 70, 1500); g.lineTo(x - 56, 1420); g.lineTo(x + 56, 1420); g.lineTo(x + 70, 1500); g.closePath(); fs(g, "#e8885a", 7);
+        circ(g, x, 1400, 50); fs(g, "#7cc874", 7); for (let k = 0; k < 4; k++) blos(g, x - 30 + k * 20, 1386 + (k % 2) * 14, 11, [PINK, YEL, CORAL, CREAM][k]);
+      }
+      g.beginPath(); g.moveTo(C - AR - 40, 830); g.quadraticCurveTo(C - AR / 2, 930, C, 840); g.quadraticCurveTo(C + AR / 2, 930, C + AR + 40, 830); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 8; g.stroke();
+      // the clock tower on top: a square tower, a gold clock (live), an open belfry (bell live) and a coral spire
+      rr(g, 690, 280, 320, 340, 12); fs(g, STONE, 10);
+      for (const x of [690, 986]) { rr(g, x, 280, 24, 340, 8); fs(g, GOLD, 6); }
+      circ(g, HA.clock[0], HA.clock[1], HA.clock[2] + 24); fs(g, GOLDL, 8);
+      rr(g, 680, 250, 340, 34, 10); fs(g, TEAL, 7);
+      for (const x of [706, 976]) { rr(g, x, 110, 20, 150, 6); fs(g, STONE, 6); }
+      rr(g, 680, 96, 340, 26, 10); fs(g, TEAL, 7);
+      g.beginPath(); g.moveTo(670, 104); g.lineTo(850, 4); g.lineTo(1030, 104); g.closePath(); fs(g, CORAL, 9);
+      circ(g, 850, 12, 14); fs(g, GOLD, 5);
+    }, 1);
+  }
+  // A TALL SHIP out on the water: three masts of cream sails, coral pennants (flapping live), a gold figurehead star
+  const TS = { w: 1400, h: 1200, pens: [[420, 120], [700, 40], [980, 150]] };
+  function tallShip() {
+    return bake(TS.w, TS.h, (g) => {
+      // the hull
+      g.beginPath(); g.moveTo(80, 900); g.lineTo(1320, 880); g.quadraticCurveTo(1290, 1040, 1150, 1080); g.lineTo(260, 1080); g.quadraticCurveTo(120, 1040, 80, 900); g.closePath(); fs(g, TEAL, 10);
+      g.beginPath(); g.moveTo(96, 950); g.lineTo(1310, 934); g.lineTo(1300, 970); g.lineTo(110, 990); g.closePath(); fs(g, GOLD, 6);
+      for (let x = 300; x < 1150; x += 110) { circ(g, x, 1020, 18); fs(g, CREAM, 5); }
+      rr(g, 1040, 820, 260, 80, 12); fs(g, WOOD, 7);
+      g.beginPath(); g.moveTo(80, 900); g.lineTo(0, 850); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      A.star(g, 70, 900, 30, 13); fs(g, GOLDL, 6);
+      // masts and sails
+      for (const [x, top, sw] of [[420, 140, 220], [700, 60, 260], [980, 170, 210]]) {
+        rr(g, x - 10, top, 20, 900 - top, 6); fs(g, "#b9814f", 6);
+        for (let r = 0; r < 3; r++) {
+          const y0 = top + 60 + r * (840 - top) / 3.4, hgt = (840 - top) / 3.8, w = sw * (1 - r * 0.08) + r * 30;
+          g.beginPath(); g.moveTo(x - w, y0); g.lineTo(x + w, y0); g.quadraticCurveTo(x + w + 26, y0 + hgt * 0.5, x + w, y0 + hgt); g.lineTo(x - w, y0 + hgt); g.quadraticCurveTo(x - w + 26, y0 + hgt * 0.5, x - w, y0); g.closePath(); fs(g, CREAM, 8);
+          g.beginPath(); g.moveTo(x - w * 0.8, y0 + hgt * 0.5); g.quadraticCurveTo(x, y0 + hgt * 0.62, x + w * 0.8, y0 + hgt * 0.5); g.strokeStyle = "#efe2cf"; g.lineWidth = 6; g.stroke();
+          rr(g, x - w - 10, y0 - 8, w * 2 + 20, 16, 6); fs(g, "#b9814f", 5);
+        }
+        circ(g, x, top - 6, 14); fs(g, GOLD, 5);
+      }
+      g.beginPath(); g.moveTo(420, 140); g.lineTo(0, 850); g.moveTo(980, 170); g.lineTo(1300, 860); g.strokeStyle = SOFT; g.lineWidth = 4; g.stroke();
+      // the water at its waterline
+      ell(g, 700, 1080, 690, 26); g.fillStyle = "rgba(255,255,255,.6)"; g.fill();
+    }, 1);
+  }
+  // A SEA TURTLE paddling (cute, house style): two frames of flippers
+  function turtle(f) {
+    return bake(260, 160, (g) => {
+      const up = f ? -1 : 1;
+      for (const [x, y, a] of [[70, 92, -0.6 * up], [190, 92, 0.6 * up], [84, 128, 0.4], [176, 128, -0.4]]) { ell(g, x, y, 34, 14, a); fs(g, "#8fd0a0", 5); }
+      ell(g, 130, 98, 74, 50); fs(g, "#7cc28c", 7);
+      for (const [x, y] of [[130, 92], [100, 104], [160, 104], [116, 76], [146, 76]]) { ell(g, x, y, 16, 11); g.fillStyle = "#a6dcae"; g.fill(); }
+      circ(g, 130, 34, 26); fs(g, "#8fd0a0", 6);
+      circ(g, 120, 30, 4.5); circ(g, 140, 30, 4.5); g.fillStyle = O; g.fill();
+      g.beginPath(); g.arc(130, 40, 8, 0.2, Math.PI - 0.2); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+      ell(g, 112, 40, 6, 3.5); ell(g, 148, 40, 6, 3.5); g.fillStyle = "rgba(255,140,150,.55)"; g.fill();
+      ell(g, 130, 140, 100, 12); g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 5; g.stroke();
+    });
+  }
+  const pennantFrames = (col) => [0, 1, 2].map((f) => A.mips(window.SCENE.kit.pennant(col, f)));
+
   let sky = null, now = 0;
   function bakeSky(W, H, horizon, DPR) {
     const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.22);
@@ -339,6 +474,7 @@ window.SEASIDE = (() => {
       g.globalAlpha = farC ? 0.9 : 1; g.drawImage(cl.img, px(x, DPR), px(y, DPR), cl.img.width / DPR, cl.img.height / DPR);
     }
     g.globalAlpha = 1;
+    window.SCENE.kit.birds(g, W, H, horizon, t, skyX, 3);   // far-off gulls as specks
     const hy = horizon - sky.h + 2, off = px(mod(-skyX * 0.16, sky.w), DPR);
     for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(sky.far, ox, hy + sky.fy, sky.w, sky.fh); }
     // little boats sailing along the horizon (they move on their own, and with the view)
@@ -451,6 +587,55 @@ window.SEASIDE = (() => {
       g.save(); g.translate(sx, sy + b); g.rotate(r); draw(SP[k], 0, 0, ww, clip == null ? null : clip - sy - b); g.restore();
       return true;
     }
+    const KIT = window.SCENE.kit;
+    if (k === "glh") {   // the grand lighthouse: the lamp pulses, its beam sweeps round, the keeper's chimney smokes
+      const a = KIT.fade(sp); if (a <= 0) return true;
+      const h = ww * LH.h / LH.w, top = sy - h, u = ww / LH.w;
+      g.globalAlpha = a; draw(SP.glh, sx, sy, ww, clip);
+      const cl = KIT.clipTo(g, clip);
+      if (ww > 20) KIT.smoke(g, sx + (LH.chim[0] - LH.w / 2) * u, top + LH.chim[1] * u, 30 * u, t, 1.3);
+      const lx = sx + (LH.lamp[0] - LH.w / 2) * u, ly = top + LH.lamp[1] * u, pu = 0.5 + 0.5 * Math.sin(t * 2.2);
+      const ang = t * 0.9, len = ww * 3.2, c = Math.cos(ang), sp2 = ww * (0.08 + 0.1 * Math.abs(Math.sin(ang)));
+      g.fillStyle = "#fff6c9";
+      g.globalAlpha = a * (0.2 + 0.25 * Math.abs(c)); g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + c * len, ly - sp2 * 1.6); g.lineTo(lx + c * len, ly + sp2 * 1.6); g.closePath(); g.fill();
+      g.globalAlpha = a * (0.35 + 0.3 * pu); g.beginPath(); g.arc(lx, ly, ww * (0.11 + 0.03 * pu), 0, Math.PI * 2); g.fill();
+      g.globalAlpha = a; g.beginPath(); g.arc(lx, ly, ww * 0.045, 0, Math.PI * 2); g.fill();
+      if (cl) g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "carch") {   // the harbour clock arch: the clock runs, the bell swings, pennants flap on the corners
+      const a = KIT.fade(sp); if (a <= 0) return true;
+      const h = ww * HA.h / HA.w, top = sy - h, u = ww / HA.w;
+      g.globalAlpha = a; draw(SP.carch, sx, sy, ww, clip);
+      const cl = KIT.clipTo(g, clip);
+      KIT.clock(g, SP.hclk, sx + (HA.clock[0] - HA.w / 2) * u, top + HA.clock[1] * u, HA.clock[2] * u);
+      const bw = 130 * u; g.save(); g.translate(sx, top + 118 * u); g.rotate(Math.sin(t * 2.6) * 0.35); g.drawImage(A.pick(SP.hbell, bw * 2), -bw / 2, 0, bw, bw * 130 / 120); g.restore();
+      for (const [x, f] of [[70, 0], [1630, 1]]) KIT.penAt(g, SP.hpen, Math.floor(t * 6 + f), sx + (x - HA.w / 2) * u, top + 612 * u, u * 1.7);
+      if (cl) g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "tallship") {   // rocking gently, its pennants flapping
+      const a = KIT.fade(sp); if (a <= 0) return true;
+      const b = Math.sin(t * 1.1 + 2) * ww * 0.012, r = Math.sin(t * 0.8) * 0.025, h = ww * TS.h / TS.w, u = ww / TS.w;
+      g.globalAlpha = a; g.save(); g.translate(sx, sy + b); g.rotate(r);
+      draw(SP.tallship, 0, 0, ww, clip == null ? null : clip - sy - b);
+      if (clip == null || sy - h < clip) TS.pens.forEach(([x, y], n) => KIT.penAt(g, SP.hpen, Math.floor(t * 5 + n), (x - TS.w / 2) * u, -h + (y + 4) * u, u * 1.3));
+      g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "turtle") {   // a sea turtle paddling about, now this way, now that
+      if (sy - ww > clip) return true;
+      const dx = Math.sin(t * 0.25 + sp.ph) * ww * 1.2, flip = Math.cos(t * 0.25 + sp.ph) < 0, b = Math.sin(t * 1.9 + sp.ph) * ww * 0.03;
+      const m = SP["turtle" + (Math.floor(t * 2.4 + sp.ph) % 2)];
+      g.save(); g.translate(sx + dx, sy + b); if (flip) g.scale(-1, 1); draw(m, 0, 0, ww, clip == null ? null : clip - sy - b); g.restore();
+      return true;
+    }
+    if (k === "rocks" && ww > 16) {   // waves breaking on the rocks: a burst of spray now and then
+      draw(SP.rocks, sx, sy, ww, clip);
+      const h = ww * 180 / 420;
+      for (let n = 0; n < 2; n++) { const q = mod(t * 0.55 + n * 0.5, 1); if (q > 0.6) continue; const r = ww * (0.05 + q * 0.14); g.globalAlpha = (0.6 - q) * 1.4; g.drawImage(FOAM, sx + (n ? 0.28 : -0.3) * ww - r, sy - h * (0.4 + q * 0.9) - r, r * 2, r * 2); g.drawImage(FOAM, sx + (n ? 0.2 : -0.2) * ww - r * 0.7, sy - h * (0.3 + q * 0.6) - r * 0.7, r * 1.4, r * 1.4); }
+      g.globalAlpha = 1; return true;
+    }
     if (k === "flagpole") { draw(SP["flag" + mod(Math.floor(t * 7 + sp.ph), 3) + mod(Math.floor(sp.ph), 3)], sx, sy, ww, clip); return true; }
     if (k === "lighthouse") {
       draw(SP.lighthouse, sx, sy, ww, clip);
@@ -523,13 +708,16 @@ window.SEASIDE = (() => {
     for (let v = 0; v < 3; v++) { SP["house" + v] = M(house(v)); SP["boat" + v] = M(boat(v)); }
     for (let v = 0; v < 2; v++) SP["castle" + v] = M(castle(v));
     SP.buoy = M(buoy()); SP.lighthouse = M(lighthouse()); SP.lightlet = M(lightlet()); SP.rocks = M(rocks()); SP.pier = M(pier());
+    SP.glh = M(grandLighthouse()); SP.carch = M(clockArch()); SP.tallship = M(tallShip()); SP.turtle0 = M(turtle(0)); SP.turtle1 = M(turtle(1));
+    SP.hclk = M(window.SCENE.kit.clockFace(120)); SP.hbell = M(window.SCENE.kit.bellArt());
+    SP.hpen = pennantFrames(TEAL); SP.hpen.forEach((m, f) => { SP["hpen" + f] = m; });
     SP.gullpost = M(gullPost()); SP.rope = M(rope(false)); SP.rail = M(rope(true)); SP.pots = M(pots()); SP.crates = M(crates());
     SP.grass = M(marram()); SP.lifebuoy = M(lifebuoy()); SP.bucket = M(bucket());
     for (let v = 0; v < 3; v++) SP["parasol" + v] = M(parasol(v));
     [CORAL, TEAL, YEL].forEach((c, ci) => { for (let f = 0; f < 3; f++) SP["flag" + f + ci] = M(flagpole(c, f)); });
     Object.assign(WORLD_W, { hut0: 900, hut1: 900, hut2: 900, hut3: 900, house0: 1700, house1: 1700, house2: 1700, boat0: 1500, boat1: 1600, boat2: 900,
       castle0: 760, castle1: 760, buoy: 330, lighthouse: 2300, lightlet: 900, rocks: 2000, pier: 1250, gullpost: 480, rope: 1150, rail: 1150,
-      pots: 760, crates: 820, grass: 520, lifebuoy: 380, flagpole: 450, parasol0: 950, parasol1: 950, parasol2: 950, bucket: 620 });
+      pots: 760, crates: 820, glh: 4000, carch: 5100, tallship: 4400, turtle: 1100, grass: 520, lifebuoy: 380, flagpole: 450, parasol0: 950, parasol1: 950, parasol2: 950, bucket: 620 });
     for (let f = 0; f < 3; f++) for (let c = 0; c < 3; c++) WORLD_W["flag" + f + c] = 450;
     GULL = [0, 1].map((f) => A.bake(140, 100, (g) => gull(g, 70, 60, 1, f)));
     FOAM = A.bake(30, 30, (g) => { circ(g, 15, 15, 11); g.fillStyle = "rgba(255,255,255,.9)"; g.fill(); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 2; g.stroke(); });

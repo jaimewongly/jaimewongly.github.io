@@ -51,8 +51,9 @@ window.TRACK = (() => {
   const FENCE = [[30, 210], [380, 560], [1050, 1180], [1740, 1900]];   // cream picket fences instead of hedges
   const inR = (i, R) => R.some(([a, b]) => i >= a && i < b);
   const treeKind = () => { const r = rnd(); return r < 0.18 ? "tree3" : r < 0.3 ? "tree4" : "tree" + Math.floor(rnd() * 3); };
+  const GATE = 356;                     // the grand windmill, right over the road
   for (let i = 0; i < N; i += 3) {
-    if (i % 6 === 0) { const k = inR(i, FENCE) ? "fence" : (i / 6) % 4 < 2 ? "hedge" : "hedgeB"; S(i, k, -2.25); S(i, k, 2.25); }
+    if (i % 6 === 0 && Math.abs(i - GATE) > 3) { const k = inR(i, FENCE) ? "fence" : (i / 6) % 4 < 2 ? "hedge" : "hedgeB"; S(i, k, -2.25); S(i, k, 2.25); }
     if (rnd() < 0.55) S(i, rnd() < 0.7 ? treeKind() : "bush", -(2.9 + rnd() * 2.4));
     if (rnd() < 0.55) S(i, rnd() < 0.7 ? treeKind() : "bush", 2.9 + rnd() * 2.4);
     if (rnd() < 0.07) S(i, "mushrooms", (rnd() < 0.5 ? -1 : 1) * (2.6 + rnd() * 0.3));
@@ -66,7 +67,7 @@ window.TRACK = (() => {
   }
   // lanterns in pairs along the start straight, the sweeper and the run home; bunting over the road now and then
   for (let i = 0; i < N; i += 12) if (i < 120 || (i >= 820 && i < 1040) || i > 1960) { S(i, "lantern" + ((i / 12) % 2), -1.5); S(i + 6, "lantern" + ((i / 12 + 1) % 2), 1.5); }
-  [40, 250, 480, 860, 960, 1250, 1640, 2000].forEach((i, k) => S(i, "bunting" + (k % 2), 0, { wide: true }));
+  [40, 170, 480, 860, 960, 1250, 1640, 2000].forEach((i, k) => S(i, "bunting" + (k % 2), 0, { wide: true }));
   // cottages, sunflowers and hay out in the fields
   for (const [i, x, k] of [[60, -3.6, "cottage0"], [230, 3.7, "cottage1"], [470, -3.8, "cottage1"], [640, 3.6, "cottage0"], [1000, 3.9, "cottage0"],
     [1160, -3.7, "cottage1"], [1460, -3.6, "cottage0"], [1820, 3.8, "cottage1"], [2030, -3.9, "cottage1"]]) S(i, k, x);
@@ -77,6 +78,14 @@ window.TRACK = (() => {
   S(START, "gantry", 0, { wide: true });
   S(START + 30, "stall", 2.6);
   S(260, "windmill", -2.7);
+  // the showstoppers (art pass): the grand windmill you drive through, the village clock tower, spiral topiaries,
+  // and more little windmills turning out in the fields
+  S(GATE, "grandmill", 0, { wide: true, seg: GATE });
+  for (const d of [-14, 8]) { S(GATE + d, "topi" + (d < 0 ? 0 : 1), -1.75); S(GATE + d, "topi" + (d < 0 ? 1 : 0), 1.75); }
+  S(578, "clocktower", -3.3, { seg: 578 });
+  S(1146, "palmhouse", 4.4, { seg: 1146 });   // the palm house, at the end of the sweets straight
+  for (const [i, x] of [[39, -1.8], [39, 1.8], [1440, 1.8], [1452, 1.8], [2056, -1.75], [2056, 1.75]]) S(i, "topi" + (i % 2), x);
+  for (const [i, x] of [[720, 4.6], [1150, -4.4], [1790, 4.2], [1990, -5]]) S(i, "windmill", x);
   S(290, "beetle0", 1.55); S(330, "beetle1", -1.55); S(370, "beetle2", 1.55);
   S(1525, "greenhouse", 2.9);
   S(1570, "beetle1", 1.6); S(1200, "beetle0", -1.6); S(1300, "beetle2", 1.6);
