@@ -135,12 +135,17 @@
   }
 
   // ---------- soft sounds (the aquarium's feeding), each with its light buzz ----------
+  // They share one audio context with the music (js/museum-music.js) and follow the same sound switch; the buzz
+  // has its own switch in the app, so it comes first.
+  const M = window.MUSEUM_MUSIC;
+  const soundOn = () => !M || M.isOn();
   let ac = null;
   function blip(kind, quiet) {
     if (!quiet) buzz("light");
+    if (!soundOn()) return;
     try {
       if (navigator.userActivation && !navigator.userActivation.isActive) return;   // sound only ever follows a real tap
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+      ac = (M && M.ctx()) || ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
       const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "sine";
       const [f0, f1, vol, len] = { ding: [1760, 1740, .06, .7], swish: [760, 240, .035, .3], scurry: [320, 560, .03, .14], gull: [1250, 820, .03, .22], creak: [150, 240, .05, .4], pop: [520, 980, .05, .09], tap: [420, 330, .05, .07], sip: [520, 700, .035, .2], drop: [640, 300, .07, .24], nib: [900, 1350, .04, .11], tick: [300, 260, .035, .05], gig: [820, 1180, .045, .1], munch: [260, 170, .045, .1], puff: [230, 140, .06, .45], shake: [320, 190, .05, .26], rain: [1500, 1000, .028, .6] }[kind] || [640, 300, .05, .2];
       o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * .7); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len);
@@ -168,6 +173,14 @@
     if (r) { mk.removeAttribute("aria-hidden"); mk.setAttribute("role", "link"); mk.setAttribute("tabindex", "0"); mk.setAttribute("aria-label", "Back to the museum's hall"); mk.classList.add("mu-tap"); }
     else { mk.setAttribute("aria-hidden", "true"); mk.removeAttribute("role"); mk.removeAttribute("tabindex"); mk.removeAttribute("aria-label"); mk.classList.remove("mu-tap"); }
     document.title = r ? `${r.name}: Cozy Arcade Museum` : "Cozy Arcade Museum";
+    soundButton();
+  }
+  // the sound switch: the music and the museum's little sounds together
+  function soundButton() {
+    const b = $("mu-snd"); if (!b) return;
+    if (!M) { b.hidden = true; return; }
+    const on = M.isOn(); b.innerHTML = on ? A.ICON.sound : A.ICON.soundOff;
+    b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", on ? "Sound and music on. Tap to turn them off." : "Sound and music off. Tap to turn them on.");
   }
 
   // ---------- the entrance hall ----------
@@ -226,7 +239,7 @@
   let pulse = null;
   function babble() {
     try {
-      if (!ac || ac.state !== "running") return;
+      if (!ac || ac.state !== "running" || !soundOn()) return;
       if (!pulse) { const N = 512, H = 40, re = new Float32Array(H + 1), im = new Float32Array(H + 1), g = (t) => t < .42 ? .5 * (1 - Math.cos(Math.PI * t / .42)) : t < .64 ? Math.cos(Math.PI * (t - .42) / .44) : 0;
         for (let k = 1; k <= H; k++) { let a = 0, b = 0; for (let i = 0; i < N; i++) { const d = g(((i + 1) % N) / N) - g(i / N), w = 2 * Math.PI * k * i / N; a += d * Math.cos(w); b += d * Math.sin(w); } re[k] = a; im[k] = b; }
         pulse = ac.createPeriodicWave(re, im); }
@@ -433,6 +446,14 @@
   // little shower, and anywhere else a slice of fruit drops for the nearest found beetles to walk over and nibble.
   // Each has its soft sound and buzz and a short rest before it can go again. With reduced motion nothing walks.
   const zoo = { rest: {}, fruit: null };
+  // the three playthings on the ground, in scene units. A tap on one is for it, even with a beetle sitting on it or
+  // crowding round (Jaime, 2026-12-25: the beetles kept getting the taps); those beetles' plaques are in the beetle book.
+  function zooProp(x, y) {
+    if (x > 226 && x < 372 && y > 842 && y < 894) return "log";
+    if (Math.pow((x - 218) / 40, 2) + Math.pow((y - 832) / 28, 2) < 1) return "rock";
+    if (Math.hypot(x - 86, y - 826) < 60) return "flower";
+    return null;
+  }
   function zooPlay(sc, x, y) {   // x, y in scene units
     const Z = A.ZOO, still = calm(), now = Date.now(), box = sc.getBoundingClientRect(), K = box.width / Z.w;
     const ready = (k, ms) => { if ((zoo.rest[k] || 0) > now) return false; zoo.rest[k] = now + ms; return true; };
@@ -446,7 +467,7 @@
     const home = (b) => { b.el.style.transform = ""; b.el.querySelector(".rot").style.transform = b.turn ? `rotate(${b.turn}deg)` : ""; later(2600, () => b.el.classList.remove("go", "busy")); };
     const near = (cx, cy, r) => bugs.filter((b) => b.found && Math.hypot(b.x - cx, b.y - cy) < r).sort((p, q) => Math.hypot(p.x - cx, p.y - cy) - Math.hypot(q.x - cx, q.y - cy));
     const at = (px, py) => `left:${(100 * px / Z.w).toFixed(2)}%;top:${(100 * py / Z.h).toFixed(2)}%`;
-    const onLog = x > 226 && x < 372 && y > 842 && y < 894, onRock = !onLog && Math.pow((x - 218) / 40, 2) + Math.pow((y - 832) / 28, 2) < 1;
+    const prop = zooProp(x, y), onLog = prop === "log", onRock = prop === "rock";
     if (onLog || onRock) {   // the rock or the log sprouts little legs and scuttles about, as the hiding spots do in Beetle Match, then settles just where it was
       const w = onLog ? "log" : "rock"; tried("bugzoo", w);
       if (!ready(w, 3600)) return;
@@ -455,7 +476,7 @@
       const riders = bugs.filter((b) => on(b) && !b.el.classList.contains("busy"));   // whoever is sitting on it rides along
       sc.style.setProperty("--u", K.toFixed(4) + "px"); sc.classList.add(c); riders.forEach((b) => b.el.classList.add("ride-" + w));
       later(still ? 1300 : 2500, () => { sc.classList.remove(c); riders.forEach((b) => b.el.classList.remove("ride-" + w)); });
-    } else if (Math.hypot(x - 86, y - 826) < 60) {   // the stinky flower puffs
+    } else if (prop === "flower") {   // the stinky flower puffs
       tried("bugzoo", "flower");
       if (!ready("puff", 5000)) return;
       const c = add(`<span class="mu-stink" style="${at(86, 780)}" aria-hidden="true"><svg viewBox="0 0 60 44"><path d="M12,40 c-9,-10 9,-16 0,-28 M30,42 c-9,-11 9,-18 0,-32 M48,40 c-9,-10 9,-16 0,-28" fill="none" stroke="#b9c4a0" stroke-width="5.5" stroke-linecap="round"/></svg></span>`);
@@ -641,6 +662,7 @@
   function show() {
     closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal(); stopJoke();
     route = parse();
+    if (M) M.room(route.room || "hall");   // each room colours the music a little
     header();
     $("mu-hall").hidden = !!route.room; $("mu-room").hidden = !route.room || route.all; $("mu-list").hidden = !route.room || !route.all;
     if (!route.room) drawHall(); else if (route.all) drawList(); else drawRoom();
@@ -746,14 +768,20 @@
     const st = el.closest("[data-step]"); if (st) { buzz("light"); step(+st.dataset.step); return; }
     if (el.closest("[data-close]") || el === $("mu-modal")) { closeCard(); return; }
     if (card) return;
+    if (el.closest("#mu-snd") && M) { buzz("select"); const on = !M.isOn(); M.setOn(on); soundButton(); if (on) blip("tap", true); return; }
     const person = el.closest("[data-person]"); if (person) { buzz("select"); openCard({ type: "person", name: person.dataset.person }); return; }
     const room = el.closest("[data-room]"); if (room) { buzz("select"); go(room.dataset.room); return; }
     if (el.closest("#mu-all")) { buzz("select"); go(route.room + "/all"); return; }
     const toy = route.room === "cafe" && !route.all ? el.closest("[data-play]") : null; if (toy) { cafePlay($("mu-scene"), toy.getAttribute("data-play")); return; }
     if (el.closest("#mu-mark") && route.room) { buzz("select"); go(""); return; }
     let it = el.closest("[data-i]");
+    if (it && e.detail && route.room === "bugzoo" && !route.all) {   // (a pointer tap, not a key) a beetle on (or over) the log, the rock or the flower: the plaything wins
+      const zs = $("mu-scene"), b = zs.getBoundingClientRect(), k = A.ZOO.w / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k;
+      if (zs.contains(it) && zooProp(x, y)) { zooPlay(zs, x, y); return; }
+    }
     const sc = !it && route.room && !route.all ? el.closest("#mu-scene") : null;
     if (sc && route.room === "aquarium" && tank) { const b = sc.getBoundingClientRect(), k = A.TANK.w / b.width; const x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k; if (!tank.play(x, y, e)) tank.feed(x, y); return; }
+    if (sc && route.room === "bugzoo") { const b = sc.getBoundingClientRect(), k = A.ZOO.w / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k; if (zooProp(x, y)) { zooPlay(sc, x, y); return; } }   // a plaything is never a near miss
     if (sc && route.room === "bugzoo") {   // a near miss still finds its beetle: the nearest one within 26px
       let bd = 26; sc.querySelectorAll(".mu-it").forEach((b) => { const q = b.getBoundingClientRect(), d = Math.hypot(q.left + q.width / 2 - e.clientX, q.top + q.height / 2 - e.clientY); if (d < bd) { bd = d; it = b; } });
     }

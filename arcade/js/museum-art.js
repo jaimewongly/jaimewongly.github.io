@@ -640,6 +640,9 @@
     museum: `<svg viewBox="0 0 46 42" width="34" height="31" aria-hidden="true"><path d="M4,16 L23,4 L42,16 Z" fill="${STONE}" ${S(2.2)}/><path d="M7,16 H39 V20 H7Z" fill="${BRASS}" ${S(2)}/>
       <path d="M11,20 V34 M19,20 V34 M27,20 V34 M35,20 V34" fill="none" stroke="${INK}" stroke-width="5.4"/><path d="M11,20 V34 M19,20 V34 M27,20 V34 M35,20 V34" fill="none" stroke="${MARBLE}" stroke-width="2.6"/>
       <path d="M4,34 H42 V39 H4Z" fill="${STONE}" ${S(2.2)}/></svg>`,
+    // the museum's sound switch (the house icons' speaker, in the museum's line)
+    sound: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.2h3.4L12 5.4v13.2l-4.6-3.8H4Z" fill="#ffe08a" ${S(1.9)}/><path d="M15.2 9.2c1.2 1.6 1.2 4 0 5.6M17.8 6.8c2.4 2.8 2.4 7.6 0 10.4" fill="none" ${S(1.9)}/></svg>`,
+    soundOff: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.2h3.4L12 5.4v13.2l-4.6-3.8H4Z" fill="${CREAM}" ${S(1.9)}/><path d="M15.4 9.4l5 5.2M20.4 9.4l-5 5.2" fill="none" ${S(1.9)}/></svg>`,
     plaque: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="${BRASS}" ${S(2)}/><path d="M7,10 H17 M7,14 H14" fill="none" ${S(2)}/></svg>`,
     // the plaque card's ornaments: a corner rosette and a little flourish to sit under a name
     rosette: `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M3,0 C6,-4 10,-4 11,0 C10,4 6,4 3,0Z M0,3 C-4,6 -4,10 0,11 C4,10 4,6 0,3Z" fill="${GOLD}" ${S(1.6)}/><circle r="5" fill="${GOLD}" ${S(1.9)}/><circle r="1.9" fill="${GOLD2}"/></svg>`,

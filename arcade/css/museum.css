@@ -35,9 +35,16 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .mu-title { flex: 1; min-width: 0; text-align: center; }
 .mu-title h1 { margin: 0; font-size: 23px; line-height: 1.1; font-weight: 900; letter-spacing: -.2px; }
 .mu-title p { margin: 1px 0 0; font-size: 11.5px; font-weight: 800; color: var(--soft); line-height: 1.2; }
+/* the sound switch (music and the museum's little sounds together): a small round cream button beside the little museum */
+.mu-snd {
+  flex: none; width: 40px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer; font: inherit; color: inherit;
+}
+.mu-snd:active { transform: translateY(3px); box-shadow: none; }
+.mu-snd svg { display: block; }
 .mu-mark { flex: none; width: 42px; min-height: 44px; display: flex; justify-content: center; align-items: center; border-radius: 12px; }
 .mu-mark.mu-tap { cursor: pointer; }
-@media (max-width: 350px) { .mu-title p { font-size: 10.5px; white-space: nowrap; } .mu-brass .t { font-size: 14px; } .mu-brass .t small { font-size: 10.5px; } .mu-title h1 { font-size: 20px; } .mu-back { padding: 0 11px 0 7px; font-size: 13.5px; } .mu-mark { width: 34px; } .mu-mark svg { width: 30px; height: 27px; } }
+@media (max-width: 350px) { .mu-title p { font-size: 10.5px; white-space: nowrap; } .mu-brass .t { font-size: 14px; } .mu-brass .t small { font-size: 10.5px; } .mu-title h1 { font-size: 20px; } .mu-back { padding: 0 11px 0 7px; font-size: 13.5px; } .mu-mark { width: 34px; } .mu-mark svg { width: 30px; height: 27px; } .mu-top { gap: 6px; } .mu-mark:not(.mu-tap) { display: none; } .mu-snd { width: 36px; height: 36px; } .mu-snd svg { width: 20px; height: 20px; } }
 
 .mu-view { max-width: var(--col); margin: 0 auto; }
 
@@ -350,6 +357,7 @@ body.mu-open { overflow: hidden; }
   .mu-title h1 { font-size: 30px; } .mu-title p { font-size: 15px; }
   .mu-back { height: 50px; border-radius: 25px; font-size: 17px; padding: 0 18px 0 12px; }
   .mu-mark svg { width: 44px; height: 40px; } .mu-mark { width: 54px; }
+  .mu-snd { width: 48px; height: 48px; } .mu-snd svg { width: 26px; height: 26px; }
   .mu-brass { min-height: 58px; padding: 9px 16px; } .mu-brass .t { font-size: 19px; } .mu-brass .t small { font-size: 14px; } .mu-brass .go { font-size: 16px; height: 32px; border-radius: 16px; padding: 0 9px 0 13px; }
   .mu-hint { font-size: 16px; }
   .mu-cell .art .mu-q { min-width: 28px; height: 28px; line-height: 24px; border-radius: 14px; font-size: 18px; }
