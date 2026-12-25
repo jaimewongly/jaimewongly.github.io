@@ -7,6 +7,7 @@
 // houses, hot-air balloons, floating isles, rock spires, a rainbow arch, the castle's walls, round towers, keep and two
 // grand gatehouses you drive through. The grand bridge is regal: gilded pillars, warm wood portals with a royal crest,
 // gold cupolas, brass cables with brass bands, a gold-and-wood railing.
+// The bridges and two sky strips (stone causeways between islands) are narrow: a thin edge, a low rail, then the drop.
 // THE BRIDGES: drawn live from the sprite pass, far to near: a hanger every 2 road pieces (a thin line from the deck up
 // to the main cable), and the main cable itself is the line joining each hanger's top to the next one's, so it swoops
 // down from the tower tops to mid-span and up again; string lights twinkle along it. The towers are baked pictures whose
@@ -102,14 +103,31 @@ window.SKYWORLD = (() => {
       }
     });
   }
-  function anchor() {   // the block the main cable dives into at each end
-    return bake(200, 170, (g) => {
-      shadow(g, 100, 164, 92, 6);
-      rr(g, 14, 50, 172, 116, 14); fs(g, STONE, 6);
-      rr(g, 14, 50, 172, 26, [14, 14, 0, 0]); fs(g, WOODB, 5);
-      for (const x of [40, 70, 100, 130, 160]) { circ(g, x, 63, 4); g.fillStyle = BRASSL; g.fill(); }
-      rr(g, 14, 120, 172, 14, 5); fs(g, BRASS, 4);
-      circ(g, 100, 40, 20); fs(g, BRASS, 5); circ(g, 93, 33, 6); g.fillStyle = "rgba(255,255,255,.6)"; g.fill();
+  // the pier each main cable dives into at the bridge's ends: a tapered stone pier in courses of blocks, a brass band,
+  // and a brass cable clamp on top (200 x 300, drawn 400 wide: the clamp's mouth is 560 up, where the cable ends)
+  function anchor() {
+    return bake(200, 300, (g) => {
+      const pier = () => { g.beginPath(); g.moveTo(30, 300); g.lineTo(46, 92); g.lineTo(154, 92); g.lineTo(170, 300); g.closePath(); };
+      pier(); g.fillStyle = STONE; g.fill(); g.save(); g.clip();
+      g.fillStyle = "rgba(90,110,170,.13)"; g.fillRect(118, 0, 100, 300);
+      g.strokeStyle = STONED; g.lineWidth = 4;
+      for (let y = 126, r = 0; y < 300; y += 34, r++) { g.beginPath(); g.moveTo(0, y); g.lineTo(200, y); g.stroke(); for (let x = r % 2 ? 60 : 84; x < 180; x += 48) { g.beginPath(); g.moveTo(x, y - 34); g.lineTo(x, y); g.stroke(); } }
+      g.restore(); pier(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      rr(g, 36, 84, 128, 22, 7); fs(g, STONED, 5);
+      rr(g, 38, 196, 124, 16, 6); fs(g, BRASS, 4);
+      // the clamp: a brass saddle block with two bolts, the cable's mouth on top
+      rr(g, 64, 30, 72, 60, 12); fs(g, BRASS, 5);
+      rr(g, 70, 36, 18, 48, 8); g.fillStyle = "rgba(255,255,255,.35)"; g.fill();
+      for (const y of [48, 72]) { rr(g, 56, y - 5, 88, 10, 5); fs(g, BRASSD, 3.5); }
+      rr(g, 84, 12, 32, 26, 9); fs(g, WOODB, 4.5);
+    });
+  }
+  function spost() {   // a sky strip's low rail post: stone with a brass cap (60 x 200)
+    return bake(60, 200, (g) => {
+      rr(g, 14, 40, 32, 158, 8); fs(g, STONE, 5);
+      rr(g, 32, 46, 9, 146, 4); g.fillStyle = "rgba(90,110,170,.14)"; g.fill();
+      rr(g, 8, 26, 44, 22, 8); fs(g, BRASS, 4.5);
+      circ(g, 30, 22, 9); fs(g, BRASSL, 3.5);
     });
   }
 
@@ -542,7 +560,7 @@ window.SKYWORLD = (() => {
     g.drawImage(sky.grad, 0, 0, sky.grad.width, rows * DPR, -20, -20, W + 40, rows);
     const hy = horizon - sky.h + 2;
     // the sun with its slowly turning rays, and the rainbow, far away
-    const sr = H * 0.21, sunX = mod(W * 0.7 - skyX * 0.04, W * 1.8) - W * 0.4, sunY = horizon * 0.4, RS = H * 2.2;
+    const sr = H * 0.21, sunX = mod(W * 1.1 - skyX * 0.05, W * 1.6) - W * 0.3, sunY = horizon * 0.4, RS = H * 2.2;
     g.save(); g.translate(sunX, sunY); g.rotate(t * 0.025); g.globalAlpha = 0.55; g.drawImage(sky.rays, -RS / 2, -RS / 2, RS, RS); g.restore(); g.globalAlpha = 1;
     g.drawImage(sky.sun, px(sunX - sr, DPR), px(sunY - sr, DPR), sky.sun.width / DPR, sky.sun.height / DPR);
     const rbX = mod(W * 0.05 - skyX * 0.06, W * 2.4) - W * 0.7;
@@ -576,7 +594,7 @@ window.SKYWORLD = (() => {
     const R = window.__racer, me = R && R.player && R.player();
     if (!me || !SPR || !SPR.citadel || !TR) return;
     const i = TR.at(me.z).i, N = TR.N, gate = TR.stretch.court + 3, dA = mod(gate - i, N);
-    const farX = mod(W * 0.3 - skyX * 0.06, W * 1.4) - W * 0.25;
+    const farX = mod(W * 0.3 - skyX * 0.05, W * 1.6) - W * 0.3;   // the sun is always 0.8 of a view away
     const w = clamp((520 - dA) / 160, 0, 1);
     let tx = farX;
     if (w > 0) { const s = TR.segs[(i + Math.min(dA, 190)) % N]; if (s.p1.camera.z > 1) tx = lerp(farX, clamp(s.p1.screen.x, -W * 0.6, W * 1.6), w); }
@@ -613,9 +631,9 @@ window.SKYWORLD = (() => {
     g.fillStyle = CLOUD[mod(Math.floor(i / 4 + now * 1.3), 2)]; g.fillRect(0, y2, W, y1 - y2);
     const o = Math.max(0.6 / Math.max(1, w1), 0.014);
     if (z === "grand") {   // the grand bridge: pavers, a cream walkway, coral girders, nothing but cloud below
-      pair(g, x1, y1, w1, x2, y2, w2, 1.5, 1.6, GIRD);
-      pair(g, x1, y1, w1, x2, y2, w2, 1.6, 1.6 + o, SOFT);
-      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.5, WALK[Math.floor(i / 2) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.2, 1.26, GIRD);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.26, 1.26 + o, O);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.2, WALK[Math.floor(i / 2) % 2]);
       pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.06, BRASS);
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, DECK[Math.floor(i / 3) % 2]);
       pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
@@ -623,14 +641,27 @@ window.SKYWORLD = (() => {
       pads(g, s, x1, y1, w1, x2, y2, w2);
       return;
     }
-    if (z === "rope" || z === "draw") {   // planks, a plank walkway each side, a dark beam at the edge
-      pair(g, x1, y1, w1, x2, y2, w2, 1.36, 1.44, BEAM);
-      pair(g, x1, y1, w1, x2, y2, w2, 1.44, 1.44 + o, O);
-      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.36, PLANK[(i + 1) % 2]);
+    if (z === "rope" || z === "draw") {   // planks, a plank walkway each side (a thin one on the rope bridges), a dark beam at the edge
+      const ew = z === "rope" ? 1.12 : 1.36;
+      pair(g, x1, y1, w1, x2, y2, w2, ew, ew + 0.08, BEAM);
+      pair(g, x1, y1, w1, x2, y2, w2, ew + 0.08, ew + 0.08 + o, O);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, ew, PLANK[(i + 1) % 2]);
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PLANK[i % 2]);
-      if (i % 2 === 0) poly(g, x1 - w1 * 1.36, y1, x1 + w1 * 1.36, y1, x1 + w1 * 1.36, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1 * 1.36, y1 - Math.max(0.6, (y1 - y2) * 0.12), "#b98455");
+      if (i % 2 === 0) poly(g, x1 - w1 * ew, y1, x1 + w1 * ew, y1, x1 + w1 * ew, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1 * ew, y1 - Math.max(0.6, (y1 - y2) * 0.12), "#b98455");
       if (z === "draw" && (i - TR.stretch.draw === 17 || i - TR.stretch.draw === 18)) poly(g, x1 - w1 * 1.36, y1, x1 + w1 * 1.36, y1, x2 + w2 * 1.36, y2, x2 - w2 * 1.36, y2, i - TR.stretch.draw === 17 ? BRASS : GOLD);   // the leaves' tips
       if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.8)");
+      return;
+    }
+    if (z === "strip") {   // a sky causeway: kerbs, a thin stone ledge with a gold edge line, then nothing but the drop
+      pair(g, x1, y1, w1, x2, y2, w2, 1.28, 1.34, CLIFFD);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.34, 1.34 + o, O);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.1, 1.28, COBBLE[Math.floor(i / 2) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.24, 1.27, BRASS);
+      pair(g, x1, y1, w1, x2, y2, w2, 1, 1.1, KERB[Math.floor(i / 2) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.1, 1.1 + o, SOFT);
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, ROAD[Math.floor(i / 3) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
+      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
       return;
     }
     // an island: grass out to its edge, an earthy cliff lip, a cloud puff fringe, then the cloud sea
@@ -678,7 +709,7 @@ window.SKYWORLD = (() => {
   let cT = -1; const prev = []; let dPrev = null, VK = 0, DPRn = 1, GLOW = null, BULB = null;
   function frameStart(g, t) {
     if (t === cT) return;
-    cT = t; prev.length = 0; dPrev = null;
+    cT = t; prev.length = 0; sPrev.length = 0; dPrev = null;
     const cw = g.canvas.width / DPRn, chh = g.canvas.height / DPRn, hz = Math.round(chh * 0.42);
     VK = (chh - hz) / (1300 * cw / 2);   // screen pixels up per world unit, per road half-width pixel
   }
@@ -705,8 +736,8 @@ window.SKYWORLD = (() => {
         }
       }
     }
-    if (P) {
-      const lw = Math.max(1.1, (rw + P.rw) / 2 * (B.rope ? 0.04 : 0.065));
+    if (P && rw < g.canvas.width / DPRn * 1.6) {   // (a cable end right under the camera would smear across the view)
+      const lw = Math.min(18, Math.max(1.1, (rw + P.rw) / 2 * (B.rope ? 0.04 : 0.065)));
       g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
       g.strokeStyle = O; g.lineWidth = lw + Math.max(1, lw * 0.6); g.stroke();
       g.strokeStyle = B.rope ? ROPEC : CABLE; g.lineWidth = lw; g.stroke();
@@ -720,7 +751,7 @@ window.SKYWORLD = (() => {
         }
       }
     }
-    if (sp.anchor) for (const x of [xl, xr]) draw(SP.anchor, x, sy, rw * 520 / 1300, clip);
+    if (sp.anchor) for (const x of [xl, xr]) draw(SP.anchor, x, sy, rw * (B.rope ? 230 : 400) / 1300, clip);
     if (!sp.tower && !sp.anchor && sp.n % 4 === 1 && rw > 3) {   // string lights along the cable
       const r = Math.max(1.4, rw * 0.05), tw = 0.6 + 0.4 * Math.sin(t * 3 + sp.n * 0.9);
       for (const x of [xl, xr]) {
@@ -734,6 +765,24 @@ window.SKYWORLD = (() => {
     }
     if (clipIt) g.restore();
     prev[sp.b] = { xl, xr, yT, yR, rw, sy, tower: !!sp.tower };
+  }
+  // the sky strips' low rails: a post either side every 2 road pieces, a brass top rail and a wood one joining them
+  const sPrev = [];
+  function skyRail(g, sp, sx, sy, ww, clip, draw, SP) {
+    const rw = ww * 1300 / WW.spost, P = sPrev[sp.st], pw = rw * 100 / 1300, yT = sy - 300 * VK * rw, yM = sy - 160 * VK * rw;
+    const xl = sx - rw * 1.31, xr = sx + rw * 1.31;
+    if (P && rw > 1.2) {
+      const clipIt = clip < sy - 1;
+      if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
+      const lw = Math.max(0.8, Math.min(rw, P.rw * 1.6) * 0.017);
+      g.lineCap = "round";
+      g.beginPath(); g.moveTo(P.xl, P.yM); g.lineTo(xl, yM); g.moveTo(P.xr, P.yM); g.lineTo(xr, yM); g.strokeStyle = WOODB; g.lineWidth = lw * 0.7; g.stroke();
+      g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
+      g.strokeStyle = O; g.lineWidth = lw + Math.max(0.7, lw * 0.45); g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = lw; g.stroke();
+      if (clipIt) g.restore();
+    }
+    if (rw > 2) for (const x of [xl, xr]) draw(SP.spost, x, sy, pw, clip);
+    sPrev[sp.st] = { xl, xr, yT, yM, rw };
   }
   // a little flapping pennant on a pole whose top is at (x, y); s is its length
   function pennant(g, x, y, s, t, ph, col) {
@@ -777,6 +826,7 @@ window.SKYWORLD = (() => {
     DPRn = DPR; frameStart(g, t);
     if (k === "hang" || k === "anchor" || k === "tower" || k === "rtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
     if (k === "dpost" || k === "dtip") { drawbridge(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
+    if (k === "spost") { skyRail(g, sp, sx, sy, ww, clip, draw, SP); return true; }
     if (sp.lift != null) {   // floating things: isles and balloons, bobbing gently
       const up = (sp.lift + Math.sin(t * 0.9 + sp.ph) * 120) * VK * ww * 1300 / WW[k];
       const m = k === "fisle0" || k === "fisle1" ? SP[k + "_" + mod(Math.floor(t * 8 + sp.ph), 3)] : SP[k];
@@ -864,10 +914,10 @@ window.SKYWORLD = (() => {
     for (let v = 0; v < 2; v++) { SP["chouse" + v] = M(chouse(v)); for (let f = 0; f < 3; f++) SP["fisle" + v + "_" + f] = M(fisle(v, f)); }
     SP.sflowers = M(sflowers()); SP.cpuff = M(cpuff()); SP.spire = M(spire()); SP.rainbow = M(rainbow()); SP.pwall = M(pwall());
     SP.hpar = M(hpar()); SP.ppole = M(ppole()); SP.cwall = M(cwall()); SP.keep = M(keep()); SP.gate = M(gate()); SP.dpost = M(dpost());
-    SP.citadel = M(citadel()); for (let f = 0; f < 3; f++) SP["fall_" + f] = M(fallArt(f));
+    SP.spost = M(spost()); SP.citadel = M(citadel()); for (let f = 0; f < 3; f++) SP["fall_" + f] = M(fallArt(f));
     SP.ssign = M(signBoard("Castle in the", "Clouds", 400, 300, (g) => { puffs(g, [[60, 46, 26], [96, 36, 30], [130, 48, 22]], CREAM, 3, CSH); }));
     SP.dsign = M(signBoard("Drawbridge", "lifts!", 300, 300, (g) => { g.beginPath(); g.moveTo(150, 4); g.lineTo(176, 36); g.lineTo(124, 36); g.closePath(); fs(g, "#ff5a4a", 4); }));
-    Object.assign(WORLD_W, { tower: 4940, rtower: 4030, anchor: 1300, hang: 1300, stree0: 900, stree1: 900, stree2: 700, sflowers: 330,
+    Object.assign(WORLD_W, { tower: 4175, rtower: 3565, anchor: 1300, spost: 100, hang: 1300, stree0: 900, stree1: 900, stree2: 700, sflowers: 330,
       cpuff: 1400, chouse0: 1600, chouse1: 1600, spire: 1500, fisle0: 5000, fisle1: 5000, balloon0: 1400, balloon1: 1400, balloon2: 1400,
       rainbow: 8840, pwall: 9880, hpar: 1150, pennant: 520, ctower: 1300, cwall: 1800, keep: 7000, gate: 5720, dpost: 1300, dtip: 1300,
       ssign: 1000, dsign: 700 });

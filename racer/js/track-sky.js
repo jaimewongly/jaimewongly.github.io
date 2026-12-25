@@ -63,14 +63,26 @@
     s.edgeR = 3.6 + 1.6 * Math.sin(s.i * 0.019 + 4) + 0.8 * Math.sin(s.i * 0.049 + 2);
   }
   const BR = [];   // the bridges (js/scenery-sky.js reads their style)
-  function bridge(a, len, style) {
-    BR.push(Object.assign({ a, len }, style));
-    range(a, a + len, (s) => { s.zone = style.rope ? "rope" : "grand"; s.deck = true; s.wall = style.rope ? 1.2 : 1.25; s.edgeL = s.edgeR = 0; });
-    // the island tips either side narrow in to the bridge's ends
+  // the island tips either side narrow right in to the road's edge where a bridge or a sky strip leaves
+  function tips(a, len) {
     for (const [b0, dir] of [[a - 1, -1], [a + len, 1]]) for (let k = 0; k < 26; k++) {
-      const s = seg(b0 + dir * k), p = k / 26, e = 1.4 + (1 - Math.pow(1 - p, 2)) * 2.4;
+      const s = seg(b0 + dir * k); if (s.edgeL === 0 && s.edgeR === 0) continue;
+      const p = k / 26, e = 1.2 + (1 - Math.pow(1 - p, 2)) * 2.6;
       s.edgeL = Math.min(s.edgeL, e); s.edgeR = Math.min(s.edgeR, e);
     }
+  }
+  // the bridges are narrow: a thin walkway, then a sheer drop to the cloud sea far below
+  function bridge(a, len, style) {
+    BR.push(Object.assign({ a, len }, style));
+    range(a, a + len, (s) => { s.zone = style.rope ? "rope" : "grand"; s.deck = true; s.wall = style.rope ? 1.1 : 1.15; s.edgeL = s.edgeR = 0; });
+    tips(a, len);
+  }
+  // the sky strips: island-to-island causeways of stone, just the road, a thin edge and a low rail, sky either side
+  const STRIPS = [];
+  function strip(a, len) {
+    STRIPS.push({ a, len });
+    range(a, a + len, (s) => { s.zone = "strip"; s.wall = 1.22; s.edgeL = s.edgeR = 0; });
+    tips(a, len);
   }
   range(at.court - 6, N + at.meadow - 20, (s) => { s.zone = "castle"; });
   range(at.puff1, at.puff1 + 50, (s) => { s.zone = "puff"; });
@@ -79,11 +91,13 @@
   range(at.draw, at.draw + 36, (s) => { s.zone = "draw"; s.deck = true; s.wall = 1.2; s.edgeL = s.edgeR = 0; });
   for (const b0 of [at.draw - 1, at.draw + 36]) for (let k = 0; k < 10; k++) { const s = seg(b0 + (b0 < at.draw ? -k : k)); s.edgeL = Math.min(s.edgeL, 1.6 + k * 0.3); s.edgeR = Math.min(s.edgeR, 1.6 + k * 0.3); }
   // the bridges: towers T1 and T2 (cable at its highest), anchors at the ends, the main cable dipping low at mid-span
-  const GRAND = { H: 7800, low: 950, cx: 1.42, rail: 330, t1: 40, t2: 260, rope: false };
-  const ROPE = { H: 3000, low: 650, cx: 1.3, rail: 380, t1: 8, rope: true };
+  const GRAND = { H: 7800, low: 950, cx: 1.2, rail: 330, t1: 40, t2: 260, rope: false };
+  const ROPE = { H: 3000, low: 650, cx: 1.15, rail: 380, t1: 8, rope: true };
   bridge(at.grand, 300, GRAND);
   bridge(at.rope1, 90, Object.assign({}, ROPE, { t2: 82 }));
   bridge(at.rope2, 100, Object.assign({}, ROPE, { t2: 92 }));
+  strip(at.isle2 + 40, 70);    // a twisting causeway climbing round the waterfall isle
+  strip(at.isle5 + 48, 54);    // and one on the sweeping descent
   // where the main cable is above the deck at road piece k of a bridge
   function cableH(B, k) {
     const { H, low, t1, t2, len } = B;
@@ -100,11 +114,13 @@
   BR.forEach((B, b) => {
     for (let k = 1; k < B.len; k += 2) {
       const i = B.a + k;
-      if (k === 1 || k === B.len - 1) S(i, "anchor", 0, { b, n: k, h: 140, anchor: true });
+      if (k === 1 || k === B.len - 1) S(i, "anchor", 0, { b, n: k, h: B.rope ? 300 : 560, anchor: true });
       else if (Math.abs(k - B.t1) <= 1 || Math.abs(k - B.t2) <= 1) { if (k === B.t1 - 1 || k === B.t2 - 1) S(i + 1, B.rope ? "rtower" : "tower", 0, { b, n: k + 1, h: B.H, tower: true, wide: true }); }
       else S(i, "hang", 0, { b, n: k, h: cableH(B, k) });
     }
   });
+  // the strips' low rails: stone posts every 2 road pieces (scenery-sky.js joins them with a rail)
+  STRIPS.forEach((St, b) => { for (let k = 0; k <= St.len; k += 2) S(St.a + k, "spost", 0, { st: b, n: k }); });
   // the roadside, island by island
   for (let i = 0; i < N; i += 3) {
     const s = seg(i);
@@ -132,7 +148,7 @@
   // the meadow isle's cloud houses
   for (const [k, x, v] of [[10, 3.2, 0], [26, -3.4, 1], [52, 3.6, 1], [78, -3.2, 0], [104, 3.3, 0]]) S(at.meadow + k, "chouse" + v, x);
   for (const [k, x, v] of [[30, -3.4, 1], [66, 3.5, 0]]) S(at.isle4 + k, "chouse" + v, x);
-  for (const [k, x, v] of [[40, 3.4, 0], [110, -3.6, 1]]) S(at.isle5 + k, "chouse" + v, x);
+  for (const [k, x, v] of [[18, 3.4, 0], [134, -3.6, 1]]) S(at.isle5 + k, "chouse" + v, x);
   // the rock spires on the inside of the big reveal bend (the bridge hides behind them, then swings into view)
   for (let k = 0; k < 7; k++) S(at.reveal + 20 + k * 18, "spire", -(2.4 + (k % 2) * 0.5));
   // the banks of cloud you dive into
@@ -163,7 +179,7 @@
   S(at.meadow + 4, "ssign", -2.4);
   for (let i = 0; i < N; i++) {
     const c = segs[i].curve, p = segs[(i + N - 1) % N].curve;
-    if (Math.abs(c) >= 2.5 && Math.abs(p) < 2.5 && !seg(i + 6).deck) for (let k = 0; k < 4; k++) S(i + 6 + k * 8, c > 0 ? "chevR" : "chevL", c > 0 ? -1.5 : 1.5);
+    if (Math.abs(c) >= 2.5 && Math.abs(p) < 2.5 && !seg(i + 6).deck) for (let k = 0; k < 4; k++) { const j = i + 6 + k * 8; if (seg(j).edgeL > 1.7 && seg(j).edgeR > 1.7) S(j, c > 0 ? "chevR" : "chevL", c > 0 ? -1.5 : 1.5); }
   }
   // the start arch
   S(START, "gantry", 0, { wide: true });
@@ -227,7 +243,7 @@
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
   const T = { id: "sky", theme: "sky", song: "sky", cup: 2, name: "Castle in the Clouds", blurb: "Over the sky bridges",
-    SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: at, bridges: BR, drawbridge: DB,
+    SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: at, bridges: BR, strips: STRIPS, drawbridge: DB,
     obstacles: { list, reset, step, dodge, get passes() { return passes; } },
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);
