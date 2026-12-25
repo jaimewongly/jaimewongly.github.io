@@ -62,7 +62,7 @@
   $("dishes").innerHTML = ART.TOPS.map((n) => `<button class="dish" data-top="${n}" aria-label="${n === "sugar" ? "A sugar cube" : n === "milk" ? "Milk" : n === "honey" ? "Honey" : n === "mint" ? "A mint leaf" : "A slice of lemon"}">${ART.dish(n)}</button>`).join("") + `<i class="ledge"></i>`;
   $("bookIc").innerHTML = ART.book();
   $("dayIc").innerHTML = ART.kettle();
-  $("how").innerHTML = `<div class="h-step a1">${ART.tin(REG.lion.tin)}<span>tea</span></div><i class="h-arrow"></i><div class="h-step">${ART.chinaSvg(REG.lion.china, { ry: 6 })}<span>teacup</span></div><i class="h-arrow"></i><div class="h-step">${ART.dish("lemon")}<span>toppings</span></div><i class="h-arrow"></i><div class="h-step">${TRUF.svg(REG.lion.treat, { size: 54 })}<span>treat</span></div>`;
+  $("how").innerHTML = `<div class="h-step a1">${ART.tin(REG.lion.tin)}<span>tea</span></div><i class="h-arrow"></i><div class="h-step">${ART.chinaSvg(REG.lion.china, { ry: 6 })}<span>teacup</span></div><i class="h-arrow"></i><div class="h-step">${ART.dish("lemon")}<span>toppings</span></div><i class="h-arrow"></i><div class="h-step">${TRUF.svg(REG.lion.treat, { size: 54, face: true })}<span>treat</span></div>`;
   function drawRosie() {
     const svg = PALS.rosie();
     $("rosie").innerHTML = svg; $("menuRosie").innerHTML = PALS.rosie();
@@ -507,7 +507,7 @@
     ART.TIERS.forEach((T, ti) => { h += `<g class="pl">${ART.plate(T)}<g class="studs"></g></g><g class="back b${ti}"></g>${ART.upper(ti)}<g class="front f${ti}"></g>`; });
     svg.innerHTML = h;
     s.tiers.forEach((list, ti) => list.forEach((kind, i) => {
-      const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "tr"); g.innerHTML = TRUF.inner(kind, false);
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "tr"); g.innerHTML = TRUF.inner(kind, true);
       st.items.push({ g, kind, ti, i, n: list.length, x: 0, y: 0, z: 0, s: 1 });
     }));
     standDraw();
@@ -606,10 +606,10 @@
     const r = it.g.getBoundingClientRect(), s = stage.getBoundingClientRect();
     const from = { x: (r.left + r.width / 2 - s.left) / k, y: (r.bottom - s.top) / k }, to = pt($("cup0"), 0.2, 0.82);
     say("Mmm! That's the one!"); again(pal, "yes"); SND.right(RM() ? 0 : 0.3);
-    await fly(TRUF.svg(it.kind, { size: 22 }), from, to, { cls: "trf", hop: 46, dur: 520, s0: (r.width / k) / 22 * 1.1, s1: 0.9 });
+    await fly(TRUF.svg(it.kind, { size: 22, face: true }), from, to, { cls: "trf", hop: 46, dur: 520, s0: (r.width / k) / 22 * 1.1, s1: 0.9 });
     if (tok !== token) return;
     const c = $("cup0").querySelector("svg"), g = c && c.querySelector("g");
-    if (g && !c.querySelector(".c-treat")) g.insertAdjacentHTML("beforeend", `<g class="c-treat" transform="translate(-44.5 -21.5) scale(.4)">${TRUF.inner(ord.treat, false)}</g>`);
+    if (g && !c.querySelector(".c-treat")) g.insertAdjacentHTML("beforeend", `<g class="c-treat" transform="translate(-44.5 -21.5) scale(.4)">${TRUF.inner(ord.treat, true)}</g>`);
     again($("cup0"), "pop"); ord.done.treat = true; renderPhoto(); setSteps("done");
     puff($("trayFx"), 26, 2, 0); puff($("trayFx"), 40, -4, 140); SND.done();
     phase = "ready";
@@ -771,7 +771,7 @@
     ROWS.forEach((ids, n) => at(5150 + n * 140, () => move(ids, "bow", 700)));
     // Rosie's one small moment: she sneaks a chocolate from the stand
     at(5600, () => { const st = $("tstand"); st.classList.add("taken"); SND.tin();
-      fly(window.TRUF ? TRUF.svg("caramel", { size: 22 }) : "", pt(st, 0.5, 0.2), pt(rosie, 0.52, 0.7), { cls: "trf", hop: 34, dur: 480 }).then(() => { if (tok === token && showing) { flash(rosie, "cheer", 520); popIcon($("counter"), "heart", 62, -70, 0); } }); });
+      fly(window.TRUF ? TRUF.svg("caramel", { size: 22, face: true }) : "", pt(st, 0.5, 0.2), pt(rosie, 0.52, 0.7), { cls: "trf", hop: 34, dur: 480 }).then(() => { if (tok === token && showing) { flash(rosie, "cheer", 520); popIcon($("counter"), "heart", 62, -70, 0); } }); });
     at(6300, () => kettle.classList.remove("sing"));
     // 5. the finale: every lid jumps, the tune plays, and tea-leaf confetti pours down over everything while the tins keep hopping
     at(6300, () => { stage.classList.add("lids-up"); move(ALL, "big", 700); SND.win(); SND.buzz("medium"); flash(plaque, "gleam", 900); });

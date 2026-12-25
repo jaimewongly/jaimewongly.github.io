@@ -404,13 +404,17 @@ body.playing { height: 100dvh; overflow: hidden; }
 .bg-slab { top: 158px; z-index: 3; }
 .dresser { position: absolute; left: 6px; top: 13px; width: 136px; height: 146px; z-index: 2; }
 .dresser-bg, .dresser-bg svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
-.cups { position: absolute; left: 4px; right: 4px; top: 16px; bottom: 9px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; row-gap: 8px; }
+/* the six cups sit inside the dresser's opening (x 10-126), each saucer right on its shelf (tops at y 78 and 136);
+   the cells are the tap areas (39 x 50, invisible), the frame taps snap to the nearest cup */
+.cups { position: absolute; left: 10px; right: 10px; top: 28px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 50px 50px; row-gap: 8px; }
 .rcup { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; touch-action: manipulation; }
-.rcup .china { width: 44px; height: 33px; display: block; overflow: visible; transform-origin: 50% 100%; }
+.rcup .china { width: 38px; height: 28.5px; margin-bottom: -1.6px; display: block; overflow: visible; transform-origin: 50% 100%; }
 .rcup.gone .china { visibility: hidden; }
 .rcup.gone { cursor: default; }
 .rcup.hop .china { animation: tin-hop .34s ease-out; }
 .rosie { left: 133px; top: -17px; width: 126px; height: 153px; z-index: 1; }
+/* Rosie stands on a little oak stool on the counter top, behind the tray, so her face stays clear of the cup and tin */
+.stool { position: absolute; left: 158px; top: 127px; width: 76px; height: 32px; z-index: 1; pointer-events: none; }
 .rosie.pour svg { animation: rosie-pour .8s ease-in-out; transform-origin: 70% 85%; }
 @keyframes rosie-pour { 0%, 100% { transform: rotate(0); } 30%, 72% { transform: rotate(-13deg) translateX(-3px); } }
 .tray { left: 140px; top: 100px; width: 112px; height: 58px; z-index: 4; }

@@ -214,7 +214,7 @@ window.ART = (() => {
       `<g class="tp tp-honey"${t.honey ? "" : ' display="none"'}><path d="M2,${rimY + 0.6 * k} q2.5,${-3.4 * k} 5,0 t5,0 t5,0" fill="none" stroke="${O}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2,${rimY + 0.6 * k} q2.5,${-3.4 * k} 5,0 t5,0 t5,0" fill="none" stroke="#e8a21c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` +
         `<path d="M14.6,${rimY + ry - 0.4} c0,3 -1.6,4.6 0,6.4 c1.6,-1.8 0,-3.4 0,-6.4 Z" fill="#f2b632" ${S(1.2)}/></g></g>`;
     s += [[28, -5], [37, -5], [32.5, -12.8]].map(([x, y], i) => `<g class="tp tp-sugar sg${i}"${(t.sugar || 0) > i ? "" : ' display="none"'}><rect x="${x - 4.2}" y="${y - 4.2}" width="8.4" height="8.4" rx="1.4" fill="#fffaf3" ${S(1.4)}/><path d="M${x - 2.4},${y - 2} h3.4" stroke="#e8dcc4" stroke-width="1.2" stroke-linecap="round"/></g>`).join("");
-    if (o.treat && window.TRUF) s += `<g class="c-treat" transform="${o.big ? "translate(-46.6 -26.4) scale(.52)" : "translate(-44.5 -21.5) scale(.4)"}">${TRUF.inner(o.treat, false)}</g>`;
+    if (o.treat && window.TRUF) s += `<g class="c-treat" transform="${o.big ? "translate(-46.6 -26.4) scale(.52)" : "translate(-44.5 -21.5) scale(.4)"}">${TRUF.inner(o.treat, true)}</g>`;
     return s;
   }
   const chinaSvg = (key, o = {}, cls = "") => `<svg class="china${cls ? " " + cls : ""}" viewBox="-48 -64 96 72" aria-hidden="true"><g>${china(key, o)}</g></svg>`;
