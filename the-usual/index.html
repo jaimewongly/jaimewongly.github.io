@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#dcebc6">
+  <meta name="theme-color" content="#cdd7b1">
   <!-- the game's name: these plain-text lines (for link previews) and js/name.js (for everything on screen) -->
   <title>The Usual, Please · a cozy tea counter</title>
   <meta name="description" content="The Usual, Please: a cozy tea counter. A friend shows you a picture of the tin they'd like; find its twin on a shelf of look-alikes, scoop, pour and steep. No timer, no rush.">
@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224e">
-  <link rel="stylesheet" href="css/style.css?v=20261225b">
+  <link rel="stylesheet" href="css/style.css?v=20261225d">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -62,9 +62,10 @@
     <div class="wrap" id="wrap">
       <div class="stage" id="stage">
         <div class="bg bg-floor"></div>
-        <div class="shelf" id="shelf"><div class="shelf-in"><i class="plank p1"></i><i class="plank p2"></i><div class="slots" id="slots" role="group" aria-label="The shelf of tins"></div></div><i class="foot f1"></i><i class="foot f2"></i></div>
+        <div class="shelf" id="shelf"><div class="shelf-in"><i class="plank p1"></i><i class="plank p2"></i><div class="slots" id="slots" role="group" aria-label="The shelf of tins"></div></div><i class="foot f1"></i><i class="foot f2"></i><i class="dragon" id="dragon" aria-hidden="true"></i></div>
         <div class="counter" id="counter">
           <div class="rosie" id="rosie" aria-hidden="true"></div>
+          <i class="tstand" id="tstand" aria-hidden="true"></i>
           <div class="bg bg-slab"></div>
           <div class="tray" id="tray"><i class="board"></i>
             <div class="spot s0" id="spot0"></div><div class="spot s1" id="spot1"></div>
@@ -80,7 +81,8 @@
           <li data-step="steep"><span class="st-ic"></span><span class="st-tx">steep</span></li>
         </ol><div class="plaque" aria-hidden="true">ROSIE'S</div></div>
         <div class="floor" id="floor">
-          <i class="rug"></i>
+          <i class="gclock" id="gclock" aria-hidden="true"></i>
+          <i class="rug" id="rug"></i>
           <button class="pal" id="pal" aria-label="The friend at the counter"></button>
           <div class="bub" id="bub" aria-live="polite"><span class="who" id="who"></span><div class="want" id="want"></div><div class="line" id="line"></div></div>
           <div class="crowd" id="crowd" aria-hidden="true"></div>
@@ -132,13 +134,14 @@
 
   <script src="../house/js/house-kit.js?v=20261224b"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/name.js?v=20261225b"></script>
-  <script src="js/sound.js?v=20261225b"></script>
-  <script src="js/shop.js?v=20261225b"></script>
-  <script src="js/art.js?v=20261225b"></script>
-  <script src="js/baked.js?v=20261225b"></script>
-  <script src="js/friends.js?v=20261225b"></script>
-  <script src="js/game.js?v=20261225b"></script>
+  <script src="js/name.js?v=20261225d"></script>
+  <script src="js/sound.js?v=20261225d"></script>
+  <script src="js/shop.js?v=20261225d"></script>
+  <script src="js/truffles.js?v=20261225d"></script>
+  <script src="js/art.js?v=20261225d"></script>
+  <script src="js/baked.js?v=20261225d"></script>
+  <script src="js/friends.js?v=20261225d"></script>
+  <script src="js/game.js?v=20261225d"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

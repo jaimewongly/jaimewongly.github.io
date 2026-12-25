@@ -3,10 +3,10 @@
  * (../dress-up/js/visit.js), so every friend can visit offline.
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "the-usual-v";
-const CACHE = PREFIX + "2";
+const CACHE = PREFIX + "3";
 const SHELL = [ "./", "index.html", "css/style.css", "../house/css/house-base.css", "../house/css/house-frame.css",
   "../house/js/house-kit.js", "../house/js/house-icons.js",
-  "js/name.js", "js/sound.js", "js/shop.js", "js/art.js", "js/baked.js", "js/friends.js", "js/game.js",
+  "js/name.js", "js/sound.js", "js/shop.js", "js/truffles.js", "js/art.js", "js/baked.js", "js/friends.js", "js/game.js",
   "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;

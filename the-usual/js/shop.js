@@ -1,6 +1,7 @@
 // The shop's rules, with no drawing in them: the regulars and their favourite teas, the tins, and the seeded
 // shelf maker. A tin is { lid, band, shape, motif, bow }. A shelf always holds exactly one of each wanted tin,
 // plus look-alikes that get closer as the level rises (0 = easy, 5 = trickiest). Same seed, same shelf.
+// treat: the Sweet Sleuth chocolate that comes on that friend's saucer.
 window.SHOP = (() => {
   "use strict";
   const LIDS = ["blue", "coral", "butter", "green", "pink", "cocoa"];
@@ -12,25 +13,25 @@ window.SHOP = (() => {
   // every regular: their favourite tea, the colour it brews, its one fixed tin, and a line for the regulars' book.
   // ids are the Dress-Up Closet's ids; the names are only used if the closet can't be reached.
   const REG = {
-    capy: { name: "Capy", tea: "Yuzu green", cup: "#cfe08a", tin: T("blue", "leaf", "round"), says: "Best sipped very, very slowly." },
-    tumble: { name: "Tumble", tea: "Campfire chai", cup: "#c98a52", tin: T("coral", "star", "square"), says: "Tastes like a story by the fire." },
-    baba: { name: "Baba", tea: "Orange Pekoe", cup: "#e08a3c", tin: T("cocoa", "dot", "round"), says: "A proper cup to start the day." },
-    skunky: { name: "Skunky", tea: "Vanilla rooibos", cup: "#e08a5a", tin: T("pink", "flower", "round"), says: "Sweet, and it smells wonderful." },
-    leelee: { name: "Leelee", tea: "Jasmine pearl", cup: "#e9e2a0", tin: T("green", "flower", "round", 1), says: "The little pearls open like flowers." },
-    jingles: { name: "Jingles", tea: "Candy-apple red tea", cup: "#e86a5e", tin: T("coral", "heart", "round", 1), says: "It tastes like the fair!" },
-    pip: { name: "Pip", tea: "Iced peach tea", cup: "#ffc08a", tin: T("butter", "dot", "round"), says: "Extra peachy, with a splash." },
-    daisy: { name: "Daisy", tea: "Carrot-cake chai", cup: "#e0a060", tin: T("butter", "twin", "square"), says: "Cake in a cup. Need I say more?" },
-    snowball: { name: "Pudding", tea: "Peppermint", cup: "#bfe6c0", tin: T("green", "leaf", "square"), says: "Cool as a snowy morning." },
-    snowpig: { name: "Snowball", tea: "Apple and cinnamon", cup: "#e8b070", tin: T("pink", "heart", "square"), says: "Warm apples, all the way down." },
-    hazel: { name: "Hazel", tea: "Hazelnut oolong", cup: "#c9a06a", tin: T("cocoa", "leaf", "square"), says: "Nutty. I approve, of course." },
-    lion: { name: "Lion", tea: "Honey chamomile", cup: "#f6d870", tin: T("butter", "flower", "round"), says: "A golden cup before a nap." },
-    gator: { name: "Pickle", tea: "Lime and mint", cup: "#cfe6a0", tin: T("green", "twin", "round"), says: "Zingy. That's kind of a big deal." },
-    camel: { name: "Camel", tea: "Date and cardamom", cup: "#b5794a", tin: T("cocoa", "star", "round"), says: "A long sip for a long walk." },
-    pepper: { name: "Pepper", tea: "Ginger and orange", cup: "#f2a04a", tin: T("coral", "dot", "square"), says: "A little spice is very nice." },
-    luigi: { name: "Luigi", tea: "Warm milk tea", cup: "#ead2b0", tin: T("blue", "heart", "round"), says: "Mostly milk. Just how I like it." },
-    lenteja: { name: "Lenteja", tea: "Spanish orange blossom", cup: "#f6c07a", tin: T("pink", "star", "round", 1), says: "It smells like a sunny courtyard." },
-    cheese: { name: "Cheese", tea: "Toasted rice tea", cup: "#d9c27a", tin: T("butter", "star", "square"), says: "Toasty! Like a tiny warm snack." },
-    mabel: { name: "Mabel", tea: "Blackberry and rose", cup: "#b0668a", tin: T("blue", "flower", "square", 1), says: "A parcel of berries, with a bow on." },
+    capy: { name: "Capy", tea: "Yuzu green", treat: "mint", cup: "#cfe08a", tin: T("blue", "leaf", "round"), says: "Best sipped very, very slowly." },
+    tumble: { name: "Tumble", tea: "Campfire chai", treat: "chestnut", cup: "#c98a52", tin: T("coral", "star", "square"), says: "Tastes like a story by the fire." },
+    baba: { name: "Baba", tea: "Orange Pekoe", treat: "orange", cup: "#e08a3c", tin: T("cocoa", "dot", "round"), says: "A proper cup to start the day." },
+    skunky: { name: "Skunky", tea: "Vanilla rooibos", treat: "vanilla", cup: "#e08a5a", tin: T("pink", "flower", "round"), says: "Sweet, and it smells wonderful." },
+    leelee: { name: "Leelee", tea: "Jasmine pearl", treat: "sakura", cup: "#e9e2a0", tin: T("green", "flower", "round", 1), says: "The little pearls open like flowers." },
+    jingles: { name: "Jingles", tea: "Candy-apple red tea", treat: "cherry", cup: "#e86a5e", tin: T("coral", "heart", "round", 1), says: "It tastes like the fair!" },
+    pip: { name: "Pip", tea: "Iced peach tea", treat: "coconut", cup: "#ffc08a", tin: T("butter", "dot", "round"), says: "Extra peachy, with a splash." },
+    daisy: { name: "Daisy", tea: "Carrot-cake chai", treat: "truffle", cup: "#e0a060", tin: T("butter", "twin", "square"), says: "Cake in a cup. Need I say more?" },
+    snowball: { name: "Pudding", tea: "Peppermint", treat: "mint", cup: "#bfe6c0", tin: T("green", "leaf", "square"), says: "Cool as a snowy morning." },
+    snowpig: { name: "Snowball", tea: "Apple and cinnamon", treat: "maple", cup: "#e8b070", tin: T("pink", "heart", "square"), says: "Warm apples, all the way down." },
+    hazel: { name: "Hazel", tea: "Hazelnut oolong", treat: "hazelnut", cup: "#c9a06a", tin: T("cocoa", "leaf", "square"), says: "Nutty. I approve, of course." },
+    lion: { name: "Lion", tea: "Honey chamomile", treat: "caramel", cup: "#f6d870", tin: T("butter", "flower", "round"), says: "A golden cup before a nap." },
+    gator: { name: "Pickle", tea: "Lime and mint", treat: "pistachio", cup: "#cfe6a0", tin: T("green", "twin", "round"), says: "Zingy. That's kind of a big deal." },
+    camel: { name: "Camel", tea: "Date and cardamom", treat: "coffee", cup: "#b5794a", tin: T("cocoa", "star", "round"), says: "A long sip for a long walk." },
+    pepper: { name: "Pepper", tea: "Ginger and orange", treat: "orange", cup: "#f2a04a", tin: T("coral", "dot", "square"), says: "A little spice is very nice." },
+    luigi: { name: "Luigi", tea: "Warm milk tea", treat: "pbcup", cup: "#ead2b0", tin: T("blue", "heart", "round"), says: "Mostly milk. Just how I like it." },
+    lenteja: { name: "Lenteja", tea: "Spanish orange blossom", treat: "rose", cup: "#f6c07a", tin: T("pink", "star", "round", 1), says: "It smells like a sunny courtyard." },
+    cheese: { name: "Cheese", tea: "Toasted rice tea", treat: "bark", cup: "#d9c27a", tin: T("butter", "star", "square"), says: "Toasty! Like a tiny warm snack." },
+    mabel: { name: "Mabel", tea: "Blackberry and rose", treat: "rose", cup: "#b0668a", tin: T("blue", "flower", "square", 1), says: "A parcel of berries, with a bow on." },
   };
   const IDS = Object.keys(REG);
 

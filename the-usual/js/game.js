@@ -55,6 +55,9 @@
   $("orn").innerHTML = `<svg viewBox="-34 -76 68 78" class="orn-bob">${ART.tinParts(REG.capy.tin)}</svg>`;
   $("kettle").innerHTML = ART.kettle() + `<span class="puffs" id="puffs"></span>`;
   $("shopBtn").innerHTML = ART.door();
+  $("dragon").innerHTML = ART.dragon(); $("rug").innerHTML = ART.rug(); $("gclock").innerHTML = ART.clock(); $("tstand").innerHTML = ART.stand();
+  // the grandfather clock keeps the shop's day: nine in the morning at the first cup, five o'clock at closing time
+  function setClock(i) { const h = $("gclock").querySelector(".gc-hour"); if (h) h.setAttribute("transform", `rotate(${((9 + i) % 12) * 30} 0 -127)`); }
   $("bookIc").innerHTML = ART.book();
   $("dayIc").innerHTML = ART.kettle();
   document.querySelectorAll("#steps li").forEach((li) => { li.querySelector(".st-ic").innerHTML = ART.STEP[li.dataset.step]; });
@@ -134,7 +137,7 @@
 
   // ---------------- sizing: the shop is drawn at a design size and scaled as one piece ----------------
   const stage = $("stage"), wrap = $("wrap");
-  const SHELF_H = 276, COUNTER_H = 119;
+  const SHELF_H = 276, COUNTER_H = 119, DRAGON_H = 44;   // DRAGON_H: room above the cabinet for the brass dragon kettle
   let k = 1;
   // On a short sideways phone the leave and hint buttons (and the cup row, when there is room) sit in the header's
   // own row, so the shop gets the whole height under it.
@@ -154,7 +157,7 @@
     dock();
     const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return;
     const land = w >= 600 && w > h * 1.25;
-    const W = land ? 770 : 390, minH = land ? COUNTER_H + 40 + 166 : SHELF_H + COUNTER_H + 40 + 166;
+    const W = land ? 770 : 390, minH = land ? COUNTER_H + 40 + 166 : DRAGON_H + SHELF_H + COUNTER_H + 40 + 166;
     k = Math.min((w - (land ? 8 : 0)) / W, h / minH, land ? 2 : 1.7);
     // spare height: a deeper counter front first, then more floor, then (sideways) a little more wall
     const H = Math.min(h / k, minH + 16 + (land ? 150 : 70)), extra = H - minH;
@@ -167,7 +170,7 @@
     document.body.style.setProperty("--shop-w", Math.round(Math.max(W * k, 560)) + "px");
     const put = (el, x, y, hh) => { el.style.left = x == null ? "" : x + "px"; el.style.top = y + "px"; if (hh != null) el.style.height = hh + "px"; };
     // sideways the cabinet stands on the floor at the left, its top level with Rosie when there is height to spare
-    put($("shelf"), land ? 6 : 14, land ? Math.max(6, Math.min(H - SHELF_H - 12, counterTop + 6)) : counterTop - SHELF_H);
+    put($("shelf"), land ? 6 : 14, land ? Math.max(DRAGON_H, Math.min(H - SHELF_H - 8, counterTop + 6)) : counterTop - SHELF_H);
     put($("counter"), x0, counterTop);
     put($("front"), x0, frontTop, front); put($("floor"), x0, floorTop, floorH);
     put(stage.querySelector(".bg-floor"), null, floorTop); put(stage.querySelector(".bg-front"), null, frontTop, front + 2);
@@ -241,7 +244,8 @@
     const two = ord.targets.length === 2;
     found = ord.targets.map(() => false); landed = found.slice(); scooped = found.slice(); pourQueued = serveQueued = false;
     resetTray(two);
-    ord.targets.forEach((t, j) => { $("cup" + j).innerHTML = ART.cup(ART.LID[t.lid]); });
+    ord.targets.forEach((t, j) => { $("cup" + j).innerHTML = ART.cup("", (REG[j ? ord.plus : ord.friend] || {}).treat); });
+    setClock(R.mode === "slow" ? R.i % 9 : Math.min(R.i, 8));
     renderShelf(ord.shelf.tins, ord.shelf.cols, true);
     renderPips(); setSteps("scoop");
     $("who").textContent = PALS.name(friend);
@@ -330,7 +334,7 @@
   const REG_CUP = (j) => { const id = j === 0 ? ord.friend : ord.plus; return (REG[id] && REG[id].cup) || "#cfe08a"; };
   function ready() {
     const tok = token; phase = "ready"; setSteps("done");
-    ring.classList.add("done"); ord.targets.forEach((t, j) => again($("cup" + j), "pop"));
+    ring.classList.add("done"); ord.targets.forEach((t, j) => { again($("cup" + j), "pop"); $("cup" + j).querySelector(".cup").classList.add("treat"); });   // a chocolate lands on each saucer
     puff($("trayFx"), 80, 6, 0); puff($("trayFx"), 94, 0, 140); if (R.i % 2) puff($("trayFx"), 68, 2, 260);
     SND.done(); cupBtn.classList.add("ready");
     setTimeout(() => ring.classList.remove("on"), 420);
@@ -338,7 +342,7 @@
   }
   function quickServe(tok) {
     phase = "ready"; setSteps("done");
-    ord.targets.forEach((t, j) => { const c = $("cup" + j).querySelector(".cup"); c.classList.add("quick"); c.querySelector(".c-liq").style.fill = REG_CUP(j); again($("cup" + j), "pop"); });
+    ord.targets.forEach((t, j) => { const c = $("cup" + j).querySelector(".cup"); c.classList.add("quick", "treat"); c.querySelector(".c-liq").style.fill = REG_CUP(j); again($("cup" + j), "pop"); });
     SND.done(0.05);
     serveTimer = setTimeout(() => { if (tok === token && phase === "ready") serve(); }, 420);
   }
@@ -402,29 +406,41 @@
   });
 
   // ---------------- closing time: the long, showy end (tap to skip after 1.2 s) ----------------
-  // No customers in it: every friend has had their tea and gone home. The show is Rosie, the kettle, the tins and the shop.
+  // No customers in it: every friend has had their tea and gone home. The show belongs to the shop itself: the clock,
+  // the lamps, the dragon kettle, Rosie, the tins, the day's cups and the sign, with something new every second or so.
   let showTimers = [], skipOK = false, cardAt = 0, showing = false;
-  const SHOW_LEN = 14200, BULBS = 10, BULB_COL = ["#f7d774", "#f39a8b", "#8fb8ea", "#a9d18c", "#f7b2cc"];
+  const SHOW_LEN = 14200, BULBS = 10, BULB_COL = ["#ebc452", "#c8505c", "#f6e3a1", "#5f9a58", "#e6adb0"];
   function clearShow() {
     showTimers.forEach(clearTimeout); showTimers = []; showing = false; skipOK = false;
     document.body.classList.remove("evening"); stage.classList.remove("closing", "party", "lids-up");
     $("pipsWrap").classList.remove("flip"); $("crowd").innerHTML = ""; $("crowd").className = "crowd"; $("lights").innerHTML = "";
     $("endCard").hidden = true; $("miniNext").hidden = true; $("skip").hidden = true; $("fly").innerHTML = "";
-    kettle.classList.remove("sing", "next", "tip"); $("rosie").classList.remove("sipping"); newPages = [];
+    kettle.classList.remove("sing", "next", "tip"); $("rosie").classList.remove("sipping", "twirl", "bow", "cheer");
+    $("tstand").classList.remove("taken"); $("gclock").classList.remove("chime"); $("dragon").classList.remove("wake");
+    $("dragon").querySelectorAll(".rp").forEach((e) => e.remove()); document.querySelector(".plaque").classList.remove("gleam");
+    newPages = [];
   }
-  // the string of little lamps along the counter front, either side of the ROSIE'S plaque
+  // the string of little lamps along the counter front, either side of the ROSIE'S sign
   function lightsHtml() {
     const swag = (x0, x1) => { let d = `M${x0},3`, b = ""; const n = BULBS / 2, w = (x1 - x0) / n;
-      for (let i = 0; i < n; i++) { const xa = x0 + i * w; d += ` Q${xa + w / 2},15 ${xa + w},3`; b += `<g class="bulb" transform="translate(${xa + w / 2} 13)"><rect x="-2" y="-5" width="4" height="4" rx="1" fill="#b98352"/><circle r="5" cy="2.5" stroke="${ART.O}" stroke-width="1.5"/></g>`; }
+      for (let i = 0; i < n; i++) { const xa = x0 + i * w; d += ` Q${xa + w / 2},15 ${xa + w},3`; b += `<g class="bulb" transform="translate(${xa + w / 2} 13)"><rect x="-2" y="-5" width="4" height="4" rx="1" fill="#a86c42"/><circle r="5" cy="2.5" stroke="${ART.O}" stroke-width="1.5"/></g>`; }
       return `<path d="${d}" fill="none" stroke="${ART.O}" stroke-width="1.6" stroke-linecap="round"/>` + b; };
-    return `<svg viewBox="0 0 390 24" aria-hidden="true">${swag(6, 136)}${swag(254, 384)}</svg>`;
+    return `<svg viewBox="0 0 390 24" aria-hidden="true">${swag(6, 128)}${swag(262, 384)}</svg>`;
   }
   function bulbOn(n) { const b = $("lights").querySelectorAll(".bulb")[n]; if (b) { b.classList.add("on"); b.style.setProperty("--c", BULB_COL[n % BULB_COL.length]); b.style.setProperty("--i", n); } }
-  // the day's eight cups, washed up and stacked in a little pyramid on the floor: 4, then 3, then 1
+  // the day's eight cups, washed up and stacked in a little pyramid on the rug (4, then 3, then 1), with a gold star on top
   const PYR = [[0, 0], [1, 0], [2, 0], [3, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1.5, 2]];
   function stackCup(id, n) {
-    const [c, r] = PYR[n], x = 160 - 28 + (c - 1.5) * 59, y = 44 + r * 34;
-    return `<div class="stack-cup" data-n="${n}" style="left:${x}px;bottom:${y}px;--i:${n}">${ART.cup(ART.LID[REG[id].tin.lid])}</div>`;
+    const [c, r] = PYR[n], x = 160 - 28 + (c - 1.5) * 59, y = 38 + r * 34;
+    return `<div class="stack-cup" data-n="${n}" style="left:${x}px;bottom:${y}px;--i:${n}">${ART.cup()}</div>`;
+  }
+  const topStar = () => `<div class="top-star">${ART.mote("star")}</div>`;
+  const flash = (el, cls, ms) => { again(el, cls); showTimers.push(setTimeout(() => el.classList.remove(cls), ms)); };
+  // the dragon kettle blows a steam ring
+  function ringPuff(i) {
+    SND.puff(i);
+    if (RM()) return;
+    const el = document.createElement("span"); el.className = "rp"; el.innerHTML = ART.ringPuff(); $("dragon").appendChild(el); setTimeout(() => el.remove(), 1500);
   }
   function closingTime() {
     const tok = ++token, run = R, guests = run.friends.map((id, i) => friendAt(run, i));
@@ -433,32 +449,50 @@
     resetTray(false);
     $("floor").querySelectorAll(".served-cup, .pop-ic").forEach((c) => c.remove());
     stage.classList.add("closing"); $("crowd").innerHTML = ""; $("lights").innerHTML = lightsHtml();
-    const tins = SHOP.display(guests, run.seed), rosieCup = $("cup0");
-    // 1. the sign flips to Closed with a ding, and the shop warms to evening butter
-    document.body.classList.add("evening"); $("pipsWrap").classList.add("flip"); SND.bell();
-    at(600, () => renderShelf(tins, 4, false));
-    // 2. the little lamps along the counter come on, one by one
-    for (let n = 0; n < BULBS; n++) at(1500 + n * 170, () => { bulbOn(n); SND.seat(n % 8); });
-    // 3. at last, Rosie pours a cup for herself
-    at(3500, () => { rosieCup.innerHTML = ART.cup("#ee6a6a"); again(rosieCup, "pop"); SND.pick(); });
-    at(4000, () => { kettle.classList.add("tip"); SND.pour(0.1, 0.6); $("trayFx").insertAdjacentHTML("beforeend", `<svg class="water" viewBox="0 0 44 30"><path pathLength="100" d="M40,6 C32,2 18,6 12,25"/></svg>`); });
-    at(4350, () => { const c = rosieCup.querySelector(".c-liq"); if (c) c.style.fill = "#f4a08e"; });
-    at(4850, () => { kettle.classList.remove("tip"); $("trayFx").innerHTML = ""; puff($("trayFx"), 80, 6, 0); puff($("trayFx"), 94, 0, 140); SND.done(); });
-    // ...and has a long, happy sip
-    at(5400, () => { $("rosie").classList.add("sipping"); again(rosieCup, "rsip"); SND.sip(0.35); ["heart", "sparkle", "heart"].forEach((n, x) => popIcon($("counter"), n, 30 + x * 32, -62 - (x === 1 ? 12 : 0), 700 + x * 130)); });
-    // 4. the kettle whistles its little tune
-    at(7000, () => { kettle.classList.add("sing"); SND.whistle(); [0, 300, 600, 900, 1200, 1500].forEach((d, x) => puff($("puffs"), (x % 2) * 8 - 4, 0, d)); });
-    at(8900, () => kettle.classList.remove("sing"));
-    // 5. the day's cups come hopping in, washed up, and stack themselves into a pyramid
-    guests.forEach((id, n) => at(8700 + n * 270, () => { $("crowd").insertAdjacentHTML("beforeend", stackCup(id, n)); $("crowd").lastChild.classList.add("in"); SND.clink(); if (n % 3 === 0) SND.buzz("light"); }));
-    // 6. the tins shimmy in a wave, then every lid pops up and tea leaves burst out and drift down over the shop
-    const wave = (t0, pass) => { for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) at(t0 + c * 180 + r * 60, () => { const el = slotEl(r * 4 + c); if (el) again(el, "hop"); SND.lid(pass === 1 ? 11 - (c * 3 + r) : c * 3 + r); }); };
-    wave(10900, 0);
-    at(11800, () => { stage.classList.add("lids-up", "party"); SND.right(0); SND.buzz("light"); });
-    if (!RM()) for (let n = 0; n < 46; n++) at(11800 + n * 45, () => leafFall(n));
-    at(12300, () => stage.classList.remove("lids-up"));
-    wave(12500, 1);
-    at(13400, () => { SND.win(); $("crowd").classList.add("toast"); $("rosie").classList.remove("sipping"); again($("rosie"), "cheer"); SND.buzz("light"); });
+    const tins = SHOP.display(guests, run.seed), rosieCup = $("cup0"), rosie = $("rosie"), plaque = document.querySelector(".plaque");
+    const SNAKE = [0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11];
+    // 1. the sign flips to Closed with a ding, the shop warms to evening gold, and the grandfather clock strikes: bong, bong
+    document.body.classList.add("evening"); $("pipsWrap").classList.add("flip"); SND.bell(); setClock(8);
+    at(700, () => { $("gclock").classList.add("chime"); SND.bong(); });
+    at(900, () => renderShelf(tins, 4, false));
+    at(2700, () => $("gclock").classList.remove("chime"));
+    // 2. the lamps ripple on along the counter, and keep twinkling to the end
+    for (let n = 0; n < BULBS; n++) at(1900 + n * 80, () => { bulbOn(n); SND.seat(n % 8); });
+    at(2750, () => stage.classList.add("party"));
+    // 3. the brass dragon kettle wakes up and blows three steam rings
+    at(2900, () => { flash($("dragon"), "wake", 700); SND.buzz("light"); });
+    [3150, 3520, 3890].forEach((t, i) => at(t, () => ringPuff(i)));
+    // 4. at last, Rosie pours a cup for herself...
+    at(4300, () => { rosieCup.innerHTML = ART.cup("rosie"); again(rosieCup, "pop"); SND.pick(); });
+    at(4600, () => { kettle.classList.add("tip"); SND.pour(0.1, 0.6); $("trayFx").insertAdjacentHTML("beforeend", `<svg class="water" viewBox="0 0 44 30"><path pathLength="100" d="M40,6 C32,2 18,6 12,25"/></svg>`); });
+    at(4950, () => { const c = rosieCup.querySelector(".c-liq"); if (c) c.style.fill = "#d9783c"; });
+    at(5400, () => { kettle.classList.remove("tip"); $("trayFx").innerHTML = ""; puff($("trayFx"), 80, 6, 0); puff($("trayFx"), 94, 0, 140); SND.done(); });
+    // ...does a happy twirl, and takes a long sip
+    at(5800, () => { flash(rosie, "twirl", 850); SND.slide(); SND.right(0.3); });
+    at(6700, () => { flash(rosie, "sipping", 1500); again(rosieCup, "rsip"); SND.sip(0.35); ["heart", "sparkle", "heart"].forEach((n, x) => popIcon($("counter"), n, 30 + x * 32, -62 - (x === 1 ? 12 : 0), 700 + x * 130)); });
+    // 5. a lid-pop domino run snakes along the shelf, then every lid jumps and the first tea leaves fly
+    SNAKE.forEach((i, n) => at(7900 + n * 75, () => { const el = slotEl(i); if (el) again(el, "hop"); SND.lid(n); }));
+    at(8900, () => { stage.classList.add("lids-up"); SND.right(0); SND.buzz("light"); });
+    if (!RM()) for (let n = 0; n < 18; n++) at(8900 + n * 40, () => leafFall(n));
+    at(9350, () => stage.classList.remove("lids-up"));
+    // 6. the kettle whistles its tune and the dragon answers with rings, while the day's cups hop in and stack up
+    at(9400, () => { kettle.classList.add("sing"); SND.whistle(); [0, 300, 600, 900, 1200, 1500].forEach((d, x) => puff($("puffs"), (x % 2) * 8 - 4, 0, d)); });
+    [9750, 10350, 10950].forEach((t, i) => at(t, () => ringPuff(i)));
+    at(11300, () => kettle.classList.remove("sing"));
+    guests.forEach((id, n) => at(9600 + n * 190, () => { $("crowd").insertAdjacentHTML("beforeend", stackCup(id, n)); $("crowd").lastChild.classList.add("in"); SND.clink(); if (n % 3 === 0) SND.buzz("light"); }));
+    // 7. a gold star drops onto the top cup
+    at(11250, () => { $("crowd").insertAdjacentHTML("beforeend", topStar()); $("crowd").lastChild.classList.add("in"); });
+    at(11650, () => { SND.right(0); ["sparkle", "sparkle", "sparkle"].forEach((n, x) => popIcon($("crowd"), n, 126 + x * 28, $("crowd").offsetHeight - 172 - (x === 1 ? 14 : 0), x * 90)); });
+    // 8. the ROSIE'S sign gives a gold gleam
+    at(12000, () => { flash(plaque, "gleam", 900); SND.clink(); });
+    // 9. the finale: Rosie sneaks a chocolate from the stand, every lid jumps again and tea leaves drift down over everything
+    at(12350, () => { const st = $("tstand"); st.classList.add("taken"); SND.tin();
+      fly(window.TRUF ? TRUF.svg("caramel", { size: 22 }) : "", pt(st, 0.5, 0.2), pt(rosie, 0.52, 0.7), { cls: "trf", hop: 34, dur: 480 }).then(() => { if (tok === token && showing) { flash(rosie, "cheer", 520); popIcon($("counter"), "heart", 62, -70, 0); SND.sip(0); } }); });
+    at(12700, () => { stage.classList.add("lids-up"); SND.win(); SND.buzz("light"); $("crowd").classList.add("toast"); });
+    if (!RM()) for (let n = 0; n < 46; n++) at(12700 + n * 28, () => leafFall(n + 18));
+    at(13150, () => stage.classList.remove("lids-up"));
+    // 10. a last cozy beat: both kettles let out a contented puff
+    at(13600, () => { ringPuff(2); puff($("puffs"), -4, 0, 0); puff($("puffs"), 5, -2, 200); flash($("dragon"), "wake", 700); });
     at(SHOW_LEN, () => endShow(tok, run, guests, tins, false));
     // taps and keys are ignored for the first 1.2 s, so the tap that served the last cup can't skip the show
     showTimers.push(setTimeout(() => { if (tok === token && showing) { skipOK = true; $("skip").hidden = false; } }, 1200));
@@ -485,9 +519,11 @@
     if (skipped) slots.querySelectorAll(".slot").forEach((s) => s.classList.remove("in"));
     if (!$("lights").firstChild) $("lights").innerHTML = lightsHtml();
     for (let n = 0; n < BULBS; n++) bulbOn(n);
-    $("trayFx").innerHTML = ""; $("cup0").innerHTML = liquid(ART.cup("#ee6a6a"), "#f4a08e"); $("rosie").classList.remove("sipping");
-    if ($("crowd").children.length !== guests.length) $("crowd").innerHTML = guests.map(stackCup).join("");
-    $("crowd").querySelectorAll(".stack-cup").forEach((s) => s.classList.remove("in"));
+    setClock(8); $("gclock").classList.remove("chime"); $("tstand").classList.add("taken");
+    $("dragon").classList.remove("wake"); $("dragon").querySelectorAll(".rp").forEach((e) => e.remove()); document.querySelector(".plaque").classList.remove("gleam");
+    $("trayFx").innerHTML = ""; $("cup0").innerHTML = liquid(ART.cup("rosie"), "#d9783c"); $("rosie").classList.remove("sipping", "twirl", "bow", "cheer");
+    if ($("crowd").querySelectorAll(".stack-cup").length !== guests.length || !$("crowd").querySelector(".top-star")) $("crowd").innerHTML = guests.map(stackCup).join("") + topStar();
+    $("crowd").querySelectorAll(".in").forEach((s) => s.classList.remove("in")); $("crowd").querySelectorAll(".pop-ic").forEach((s) => s.remove());
     $("crowd").className = "crowd"; $("fly").innerHTML = "";
     phase = "card";
     const names = [...new Set(newPages)].map((id) => PALS.name(id));
@@ -521,8 +557,8 @@
     $("pages").innerHTML = SHOP.IDS.map((id) => {
       const r = REG[id], nm = esc(PALS.name(id));
       return S.book[id]
-        ? `<div class="page"><div class="pics">${ART.tin(r.tin)}${liquid(ART.cup(ART.LID[r.tin.lid]), r.cup)}</div><b>${nm}</b><span class="tea">${esc(r.tea)}</span><span class="q">"${esc(r.says)}"</span></div>`
-        : `<div class="page blank"><div class="pics">${ART.cup("#e6dccb")}</div><b>${nm}</b><span class="q">Hasn't had the usual here yet.</span></div>`;
+        ? `<div class="page"><div class="pics">${ART.tin(r.tin)}${liquid(ART.cup("", r.treat), r.cup)}</div><b>${nm}</b><span class="tea">${esc(r.tea)}</span><span class="q">"${esc(r.says)}"</span></div>`
+        : `<div class="page blank"><div class="pics">${ART.cup("blank")}</div><b>${nm}</b><span class="q">Hasn't had the usual here yet.</span></div>`;
     }).join("");
     openSheet(book);
   });
