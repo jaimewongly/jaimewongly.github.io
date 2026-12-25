@@ -579,6 +579,7 @@
     const stars = m.extra === 0 ? 3 : m.extra === 1 ? 2 : 1;
     m.stars[n] = Math.max(m.stars[n] || 0, stars);
     m.unlocked = Math.max(m.unlocked, Math.min(LEVELS, n + 1));
+    if (party !== false) S.owed = "levels";   // the card is owed until it shows (a reload mid-show brings it back)
     save();
     say(`Level ${n} done! Lovely sparkling.`);
     if (party !== false) { busy = true; await celebrate(); busy = false; }
@@ -590,6 +591,7 @@
     btns.push(["Admire the board", () => { say(n < LEVELS ? "Lovely board! Tap any gem when you're ready for the next level." : "All 30 levels done. Wow!"); }, "plain"]);
     btns.push(["Play it again", () => { resetMode("levels"); openMode("levels"); }, "plain"]);
     showResult(`Level ${n} complete!`, starsHtml(stars) + msg, btns, true);
+    if (S.owed) { S.owed = null; save(); }
   }
   function outOfMoves() {
     const m = S.levels, need = lvTarget(m.level) - m.score;
@@ -606,16 +608,22 @@
     m.best[m.day] = Math.max(m.best[m.day] || 0, m.score);
     // keep only the last few days of bests
     for (const d of Object.keys(m.best).sort().slice(0, -14)) delete m.best[d];
+    S.owed = "daily";   // the card is owed until it shows (a reload mid-show brings it back)
     save();
     busy = true;
     await celebrate();
     busy = false;
+    dailyCard(first);
+  }
+  function dailyCard(first) {
+    const m = S.daily;
     renderStats();
     showResult("Today's board is done!", `Score: <b>${fmt(m.score)}</b>${!first && m.best[m.day] > m.score ? `<br>Your best today: <b>${fmt(m.best[m.day])}</b>` : ""}<br><small>A new board comes tomorrow.</small>`, [
       ["Admire the board", () => { defaultHint(); }],
       ["Play today's board again", () => { resetMode("daily"); openMode("daily"); }, "plain"],
       ["Relax mode", () => openMode("zen"), "plain"],
     ], true);
+    if (S.owed) { S.owed = null; save(); }
   }
 
   // Relax ends when its board has no moves left. It used to shuffle and go on forever, and a tester noticed
@@ -886,6 +894,10 @@
   new ResizeObserver(() => fit()).observe(stage);
   window.addEventListener("orientationchange", () => setTimeout(fit, 250));
   openMode(S.mode);
+  // left during a win show: the card it owed comes now (without the show)
+  if (S.owed === "levels" && S.mode === "levels" && S.levels.score >= lvTarget(S.levels.level)) levelDone(false);
+  else if (S.owed === "daily" && S.mode === "daily" && S.daily.done) dailyCard(true);
+  else if (S.owed) { S.owed = null; save(); }
   fit();
   if (!S.seenHelp) openHelp();
   // for checks: window.__ss
