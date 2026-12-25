@@ -45,8 +45,8 @@
       if (q.get('burnt') && s.ovens[2]) s.ovens[2].pizzas = [mk(4, ['pepperoni'], bt + BURN_AFTER + 1)];
       s.tables[0].pizza = mk(4, ['pepperoni', 'olive'], 0);
       if (s.tables[1]) s.tables[1].pizza = mk(2, [], 0);
-      s.makers[0].ready = mk(1, [], 0);
-      if (s.makers[1]) s.makers[1].making = { size: 4, t: 2.4, total: 4 };
+      s.makers[0].cells[0].ready = mk(1, [], 0);
+      if (s.makers[1]) s.makers[1].cells[2].making = { size: 4, t: 2.4, total: 4 };
       s.hands.push(mk(1, ['pineapple'], bt + 0.5));
       s.chef.x = 760; s.chef.y = LANE_Y;
       s.queue.push(s.job('serve', { c: s.customers[2] }, BUBBLE.x + BUBBLE.w - 8, SPOTS[2].y - 93), s.job('oven', { o: s.ovens[0] }, s.ovens[0].x - 46, s.ovens[0].y - 90));

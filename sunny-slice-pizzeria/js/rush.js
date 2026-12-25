@@ -30,7 +30,8 @@ const HELD_SEEN = 38, HELD_HIT = 52;                                   // a pizz
 const TABLES = [360, 612, 864].map(x => ({ x, y: 426, w: 250, h: 264 }));
 const TRASH = { x: 1082, y: 330, w: 64, h: 92 };
 // The warming rack, in the corner where the oven counter meets the dough counter: a little hot cupboard with
-// two bays a baked pizza can wait in. A pizza on the rack is out of the oven, so it never burns there.
+// two bays where anything Lion carries can wait (rolled dough, a topped pizza, a baked one; not a burnt one).
+// Nothing changes on the rack: dough stays dough, and a baked pizza is out of the oven, so it never burns.
 const PASS = { x: 1268, y: 235, w: 256, h: 96, slots: [1210, 1326], foot: 289 };
 
 const BAKE_TIMES = [8, 6, 4.5];      // by Hotter Ovens level
@@ -134,7 +135,7 @@ class RushScene extends Phaser.Scene {
     this.nextSpawn = 1.2;
     this.criticDone = !this.day.critic;
     this.ovens = OVENS.slice(0, this.nOvens).map(o => Object.assign({ pizzas: [], beepT: 0 }, o));
-    this.makers = MAKERS.slice(0, this.nMakers).map(m => Object.assign({ making: null, ready: null }, m));
+    this.makers = MAKERS.slice(0, this.nMakers).map(m => Object.assign({}, m));   // (each of a board's three places rolls and keeps its own dough: see m.cells)
     this.tables = TABLES.slice(0, this.nTables).map(t => Object.assign({ pizza: null }, t));
     this.pass = [null, null];   // what's waiting on the warming rack
     this.customers = [];
@@ -291,7 +292,7 @@ class RushScene extends Phaser.Scene {
       this.add.image(m.x, m.y, 'maker-wide').setOrigin(0.5, 52 / 114).setDisplaySize(m.w, 114).setDepth(1);
     });
     this.makers.forEach(m => {
-      m.cells = [1, 2, 4].map((size, k) => ({ size, x: m.x + (k - 1) * BALL_GAP, y: m.y }));
+      m.cells = [1, 2, 4].map((size, k) => ({ size, x: m.x + (k - 1) * BALL_GAP, y: m.y, making: null, ready: null }));
       m.cells.forEach((c) => {
         const s = PIZZA_ART.BALLS[c.size];
         c.ball = this.add.image(c.x, c.y - 12, 'ball-' + c.size).setDisplaySize(Math.round(64 * s), Math.round(54 * s)).setDepth(1.2);
@@ -690,7 +691,7 @@ class RushScene extends Phaser.Scene {
         onComplete: () => { c.tw = this.tweens.add({ targets: b, y: c.y - 12, scaleX: c.sx, scaleY: c.sy, duration: 150, ease: 'Bounce.Out' }); } });
       return;
     }
-    const p = job.type === 'pickDough' ? job.m.ready : job.type === 'table' ? job.t.pizza : job.type === 'putBack' ? job.p : job.type === 'pass' ? this.pass[job.k] : null;
+    const p = job.type === 'pickDough' ? this.cellOf(job.m, job.size).ready : job.type === 'table' ? job.t.pizza : job.type === 'putBack' ? job.p : job.type === 'pass' ? this.pass[job.k] : null;
     if (p) p.popT = this.clock;
   }
 
@@ -725,8 +726,9 @@ class RushScene extends Phaser.Scene {
     }
     // Dough stations: the whole board is three buttons, and its taps reach out past its edges: a little way
     // into the floor on the left, to the edge of the screen on the right, and halfway to the next board above
-    // and below. A tap starts the size of dough nearest to it; once dough is on the way there (or asked for),
-    // the next tap anywhere on that board picks it up.
+    // and below. Each of the three places is its own little station: a tap starts the size of dough nearest to
+    // it, and once dough is on the way in that place (or asked for), the next tap on that place picks it up.
+    // So all three sizes can be rolled one after another and wait there, ready.
     this.makers.forEach((m, i) => {
       const L = m.x - m.w / 2, R = m.x + m.w / 2, last = i === this.makers.length - 1;
       if (x < L - 22 || y < (i ? m.y - MAKER_ROW / 2 : PASS.foot) || y >= m.y + MAKER_ROW / 2 + (last ? 10 : 0)) return;
@@ -734,8 +736,9 @@ class RushScene extends Phaser.Scene {
       const x0 = k === 0 ? L : cell.x - BALL_GAP / 2, x1 = k === 2 ? R : cell.x + BALL_GAP / 2;
       add({ x: (x0 + x1) / 2, y: m.y, w: x1 - x0, h: m.h }, 0, () => {
         const list = this.jobList();
-        const pending = (m.ready || m.making ? 1 : 0) + list.filter(a => a.m === m && (a.type === 'dough' || a.type === 'putBack')).length - list.filter(a => a.m === m && a.type === 'pickDough').length;
-        if (pending > 0) return this.job('pickDough', { m }, m.x - 114, m.y - 34);
+        const here = (a) => a.m === m && (a.type === 'putBack' ? a.p.size : a.size) === cell.size;
+        const pending = (cell.ready || cell.making ? 1 : 0) + list.filter(a => here(a) && (a.type === 'dough' || a.type === 'putBack')).length - list.filter(a => here(a) && a.type === 'pickDough').length;
+        if (pending > 0) return this.job('pickDough', { m, size: cell.size }, cell.x - 27, m.y - 34);
         return this.job('dough', { m, size: cell.size }, cell.x + (k === 2 ? 20 : 27), m.y - 34);
       });
     });
@@ -757,22 +760,25 @@ class RushScene extends Phaser.Scene {
 
   // Where a pizza in Lion's paws goes back to: the place it was picked up from if that's free, or any other free
   // place of the same kind. Plain dough goes back on a dough board (or a table, if that's where it was);
-  // dough with toppings goes back on a table. A baked pizza goes on the warming rack (a burnt one is for the bin).
+  // dough with toppings goes back on a table. A baked pizza goes on the warming rack, and so does anything that
+  // was picked up from the rack, or that has nowhere else free (a burnt one is for the bin).
   backSpot(p) {
-    if (p.cooked > 0) {
-      if (bakeLook(p, this.bakeTime).burnt) return null;
-      const k = p.from && p.from.w != null && !this.pass[p.from.w] ? p.from.w : this.pass.indexOf(null);
-      return k >= 0 ? { w: k } : null;
-    }
-    const boards = this.makers.filter(m => !m.making && !m.ready), tables = this.tables.filter(t => !t.pizza);
+    if (bakeLook(p, this.bakeTime).burnt) return null;
+    const free = this.pass.indexOf(null), rack = free >= 0 ? { w: free } : null;
+    if (p.from && p.from.w != null && !this.pass[p.from.w]) return { w: p.from.w };
+    if (p.cooked > 0) return rack;
+    const boards = this.makers.filter(m => { const c = this.cellOf(m, p.size); return !c.making && !c.ready; }), tables = this.tables.filter(t => !t.pizza);
     const f = p.from || {};
     if (f.t && tables.includes(f.t)) return { t: f.t };
     if (!p.tops.length) {
       if (f.m && boards.includes(f.m)) return { m: f.m };
       if (boards.length) return { m: boards[0] };
     }
-    return tables.length ? { t: tables[0] } : null;
+    return tables.length ? { t: tables[0] } : rack;
   }
+
+  // A board's place for one size of dough (each place rolls and keeps its own).
+  cellOf(m, size) { return m.cells.find(c => c.size === size); }
 
   // The job of putting it back (or, with nowhere free, a soft "nope").
   backJob(p) {
@@ -824,16 +830,18 @@ class RushScene extends Phaser.Scene {
     const H = this.hands, full = H.length >= this.capacity;
     switch (a.type) {
       case 'dough': {
-        if (a.m.making || a.m.ready) return a.m.ready ? 'Take the dough first!' : 'wait';
-        a.m.making = { size: a.size, t: 0, total: DOUGH_TIME[a.size] * this.doughSpeed };
+        const c = this.cellOf(a.m, a.size);
+        if (c.making || c.ready) return c.ready ? 'Take the dough first!' : 'wait';
+        c.making = { size: a.size, t: 0, total: DOUGH_TIME[a.size] * this.doughSpeed };
         Sfx.squish(); Sfx.buzz('light');   // dough starts
         return 'done';
       }
       case 'pickDough': {
-        if (!a.m.ready) return a.m.making ? 'wait' : 'Pick a size first!';
+        const c = this.cellOf(a.m, a.size);
+        if (!c.ready) return c.making ? 'wait' : 'Pick a size first!';
         if (full) return 'My paws are full!';
-        a.m.ready.from = { m: a.m }; a.m.ready.popT = this.clock;
-        H.push(a.m.ready); a.m.ready = null;
+        c.ready.from = { m: a.m }; c.ready.popT = this.clock;
+        H.push(c.ready); c.ready = null;
         Sfx.plop(); Sfx.buzz('light');   // dough picked up
         return 'done';
       }
@@ -890,23 +898,24 @@ class RushScene extends Phaser.Scene {
         if (!s) { Sfx.buzz('light'); return 'No free spot to put it back!'; }
         if ((s.m || null) !== a.m || (s.t || null) !== a.t || (s.w != null ? s.w : null) !== a.w) { this.aimBack(a, s); return 'walk'; }
         H.splice(H.indexOf(a.p), 1);
-        if (a.w != null) this.pass[a.w] = a.p; else if (a.m) a.m.ready = a.p; else a.t.pizza = a.p;
+        if (a.w != null) this.pass[a.w] = a.p; else if (a.m) this.cellOf(a.m, a.p.size).ready = a.p; else a.t.pizza = a.p;
         a.p.popT = this.clock;
         Sfx.plop(1); Sfx.buzz('light');   // set back down: a soft plop and a light tap
         return 'done';
       }
       case 'pass': {
-        // The warming rack. A tap on a pizza there picks it up; a tap on an empty bay sets a baked pizza down.
+        // The warming rack. A tap on something there picks it up; a tap on an empty bay sets down what Lion is
+        // carrying: dough, a topped pizza or a baked one (anything but a burnt one).
         // It's forgiving about which bay was tapped when only one thing could have been meant.
         const S = this.pass, o = 1 - a.k, bt = this.bakeTime;
-        const mine = H.find(p => p.cooked >= bt && !bakeLook(p, bt).burnt);
+        const mine = H.find(p => !bakeLook(p, bt).burnt);
         const take = (k) => { const p = S[k]; S[k] = null; p.from = { w: k }; p.popT = this.clock; H.push(p); Sfx.plop(3); Sfx.buzz('light'); return 'done'; };
         const put = (k) => { H.splice(H.indexOf(mine), 1); S[k] = mine; mine.popT = this.clock; Sfx.plop(2); Sfx.buzz('light'); return 'done'; };
         if (a.take) return S[a.k] && !full ? take(a.k) : 'done';   // (fetched on the way to a customer)
         if (S[a.k]) return !full ? take(a.k) : mine && !S[o] ? put(o) : 'My paws are full!';
         if (mine) return put(a.k);
         if (S[o] && !full) return take(o);
-        return H.some(p => p.cooked === 0) ? 'Bake it first!' : H.length ? 'That one\'s for the bin!' : 'Nothing to keep warm yet!';
+        return H.length ? 'It\'s burnt: that one\'s for the bin!' : 'Nothing to set down yet!';
       }
       case 'trash': {
         if (!H.length) return 'Nothing to throw away!';
@@ -1310,12 +1319,12 @@ class RushScene extends Phaser.Scene {
     }
 
     // dough makers
-    for (const m of this.makers) {
-      if (m.making) {
-        m.making.t += dt;
-        if (m.making.t >= m.making.total) {
-          m.ready = { id: this.nextId++, size: m.making.size, tops: [], cooked: 0 };
-          m.making = null;
+    for (const m of this.makers) for (const c of m.cells) {
+      if (c.making) {
+        c.making.t += dt;
+        if (c.making.t >= c.making.total) {
+          c.ready = { id: this.nextId++, size: c.size, tops: [], cooked: 0 };
+          c.making = null;
           Sfx.plop(5);
         }
       }
@@ -1419,9 +1428,9 @@ class RushScene extends Phaser.Scene {
     else if (H.some(p => p.cooked === 0)) h = 'Tap a table to put the dough down.';
     else if (table && !table.tops.length) h = 'Tap the toppings the customer asked for.';
     else if (table) h = 'Tap the pizza to pick it up, then tap the oven.';
-    else if (this.makers.some(m => m.ready)) h = 'Tap the fresh dough to pick it up.';
+    else if (this.makers.some(m => m.cells.some(c => c.ready))) h = 'Tap the fresh dough to pick it up.';
     else if (anyOven) h = 'Baking… you can start the next pizza meanwhile!';
-    else if (waiting && !this.makers.some(m => m.making)) h = 'Tap a ball of dough: the size they want (¼, ½ or whole).';
+    else if (waiting && !this.makers.some(m => m.cells.some(c => c.making))) h = 'Tap a ball of dough: the size they want (¼, ½ or whole).';
     if (this.hint.text !== h) this.hint.setText(h);
   }
 
@@ -1515,26 +1524,27 @@ class RushScene extends Phaser.Scene {
     }
 
     // Dough stations. The ball that was tapped is rolled out flat right where it sat (a puff of flour,
-    // then its timer), and the finished base waits there to be picked up. The other two wait their turn.
-    for (const m of this.makers) {
-      const busy = m.making || m.ready, at = busy ? m.cells.find(c => c.size === busy.size) : null;
-      m.cells.forEach(c => { c.ball.setVisible(c !== at); c.ball.setAlpha(busy ? 0.55 : 1); c.pip.setVisible(c !== at); c.pip.setAlpha(busy ? 0.55 : 1); });
-      if (m.making) {
-        const k = m.making.t / m.making.total, wob = CALM ? 0 : Math.sin(this.clock * 12) * 2.5;
+    // then its timer), and the finished base waits there to be picked up. Each place works on its own, so
+    // the other two balls stay ready to tap.
+    for (const m of this.makers) for (const at of m.cells) {
+      const busy = at.making || at.ready;
+      at.ball.setVisible(!busy); at.pip.setVisible(!busy);
+      if (at.making) {
+        const k = at.making.t / at.making.total, wob = CALM ? 0 : Math.sin(this.clock * 12) * 2.5;
         const rw = 44 + k * 22 + wob * 2, rh = 40 + k * 10 - wob * 2;
         g.fillStyle(0xf1d59c).fillEllipse(at.x, at.y - 4, rw, rh);
         g.lineStyle(4, OLN).strokeEllipse(at.x, at.y - 4, rw, rh);
-        if (m.making.t < 0.3 && !CALM) {
-          const q = m.making.t / 0.3;
+        if (at.making.t < 0.3 && !CALM) {
+          const q = at.making.t / 0.3;
           g.fillStyle(CR, 1 - q);
           [[-1, -0.5], [1, -0.4], [-0.7, 0.8], [0.8, 0.7], [0, -1]].forEach(([dx, dy]) => g.fillCircle(at.x + dx * (26 + q * 22), at.y + dy * (20 + q * 16), 8 - q * 3));
         }
         dial(g, at.x + (at.size === 4 ? 20 : 27), at.y - 30, 14, k, GREEN);
       }
-      if (m.ready) this.pizzaView(m.ready, m.ready, at.x + (m.ready.size === 1 ? -2 : 0), at.y - 4 + (m.ready.size === 2 ? -6 : 0), 34, bakeLook(m.ready, bt), 2.5);
+      if (at.ready) this.pizzaView(at.ready, at.ready, at.x + (at.size === 1 ? -2 : 0), at.y - 4 + (at.size === 2 ? -6 : 0), 34, bakeLook(at.ready, bt), 2.5);
     }
 
-    // the warming rack: a baked pizza waits in each bay (drawn the way the ovens show theirs)
+    // the warming rack: whatever is waiting in each bay (drawn the way the ovens show theirs)
     this.pass.forEach((p, k) => {
       if (!p) return;
       const r = p.size === 1 ? 43 : p.size === 2 ? 39 : 29;

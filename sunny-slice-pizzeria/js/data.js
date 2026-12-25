@@ -33,7 +33,7 @@ const LEVEL_OFF = 16;
 const TUTOR_TIPS = ['Tap ¼ on the dough maker to start the first pizza!', 'Tap several things in a row: Lion will do them in order.',
   'An oven holds four quarters: bake two pizzas at once!', 'Whole pizzas pay the most, but take the longest.'];
 const DAY_TIPS = ['Happy customers in a row make a Hot Streak!', 'New toppings from the shop make orders pay more.',
-  'Keep an eye on the ovens: a burnt pizza goes in the bin.', 'A baked pizza can wait on the warming rack: it never burns there.', 'A little busier than yesterday. You\'ve got this, Lion!'];
+  'Keep an eye on the ovens: a burnt pizza goes in the bin.', 'Dough and pizzas can wait on the warming rack: nothing burns there.', 'A little busier than yesterday. You\'ve got this, Lion!'];
 const DAY_NAMES = ['Lunch Crowd', 'Rainy Day', 'Picnic Party', 'Market Day', 'Sunny Saturday', 'Movie Night', 'Game Night', 'Garden Party', 'Sleepover Supper', 'Harvest Fair'];
 function dayPlan(level, n) {
   const L = Math.max(1, Math.round(level) || 1), k = L - 1, r1 = (x) => Math.round(x * 10) / 10;

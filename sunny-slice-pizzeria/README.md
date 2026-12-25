@@ -18,12 +18,14 @@ badge cancels that job and everything after it.
 1. **Orders**: each customer's bubble shows a size (quarter, half or whole) and the toppings they want.
    Their hearts slowly run out while they wait.
 2. **Dough**: tap a size on a dough maker. The dough takes a few seconds; tap it when it's ready to pick it up.
+   Each size rolls in its own place, so a board can have a quarter, a half and a whole on the go at once.
    Picked up the wrong one? Tap the dough in Lion's paws and he puts it back where it came from.
 3. **Toppings**: tap a table to put the dough down, then tap the topping bins the customer asked for.
 4. **Bake**: tap the pizza to pick it up and tap an oven. An oven holds four quarters' worth.
    When it dings, tap the pizza to take it out. Wait too long and it smokes, beeps and burns.
-   Not ready to serve it? Tap the warming rack in the corner (or the pizza Lion is carrying) to set it down there:
-   it holds two pizzas and they never burn. Tap a customer and Lion fetches their pizza from the rack himself.
+   Not ready to serve it? Tap the warming rack in the corner to set down whatever Lion is carrying: rolled dough,
+   a topped pizza or a baked one (not a burnt one). It has two places, and nothing changes or burns there.
+   Tap a customer and Lion fetches their baked pizza from the rack himself.
 5. **Serve**: tap the customer. The tip depends on how many hearts they have left.
    Wrong or burnt pizzas go in the trash.
 
