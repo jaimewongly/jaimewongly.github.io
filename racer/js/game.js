@@ -40,17 +40,8 @@
   const KART_HALF = K.kartW / 2 / K.roadW;
 
   // ---------- the friends who race ----------
-  const FRIENDS = [
-    { id: "capy", name: "Capy", body: "#8fc6f0", trim: "#fffaf3", emblem: "yuzu", town: "#8fc6f0" },
-    { id: "pepper", name: "Pepper", body: "#ffad5c", trim: "#c98a52", emblem: "prop", fins: "#ffd45e", town: "#ffad5c" },
-    { id: "luigi", name: "Luigi", body: "#4f4a5e", trim: "#fffaf3", emblem: "yarn", town: "#7d7a8f" },
-    { id: "daisy", name: "Daisy", body: "#ff9a4d", trim: "#d9743a", emblem: "carrot", fins: "#8fd18a", town: "#ff9fb2" },
-    { id: "lion", name: "Lion", body: "#e9675a", trim: "#ffd45e", emblem: "crown", town: "#ffcf7a" },
-    { id: "cheese", name: "Cheese", body: "#cfe8f7", trim: "#f2b56b", emblem: "wheel", town: "#f2b56b" },
-    { id: "gator", name: "Pickle", body: "#7fc98a", trim: "#5fae6c", emblem: "heart", fins: "#ff9fb2", town: "#8fd19a" },
-    { id: "leelee", name: "Leelee", body: "#a9cf6a", trim: "#e8c48a", emblem: "steamer", town: "#c7a6f0" },
-  ];
-  const look = (f, own) => own ? { body: f.body, trim: f.trim, emblem: f.emblem, fins: f.fins } : { body: "#fffaf3", trim: f.town, emblem: "star" };
+  // the whole cast races (js/art.js CAST): everyone the Dress-Up Closet draws, each with their own kart
+  const FRIENDS = A.CAST;
 
   // ---------- saved choices ----------
   const SAVE_KEY = "cozy.tootle-rally";
@@ -99,33 +90,19 @@
   // the friends' drawings: a face for menus, and the back of the head for the kart
   const FACE = {}, BACK = {};
   const V = () => window.COZY_VISIT;
-  function backOfHead(svg) {
-    // cover the face with the head's own shape in the friend's fur colour, so we see the back of the head (ears, hat brim)
-    const re = /<path\b[^>]*\bd="(M100,5\d[^"]*)"[^>]*>/g; let m, tag = null;
-    while ((m = re.exec(svg))) {
-      const t = m[0], f = (t.match(/\bfill="([^"]+)"/) || [])[1];
-      if (f && f !== "none" && !/7a4e32|^#000(000)?$|^#fff(fff)?$|black|white/i.test(f) && !/url\(/.test(f)) { tag = { d: m[1], fill: f, tf: (t.match(/\btransform="([^"]+)"/) || [])[1] }; break; }
-    }
-    if (!tag) return svg;
-    const cover = `<path d="${tag.d}" ${tag.tf ? `transform="${tag.tf}"` : ""} fill="${tag.fill}" stroke="#7a4e32" stroke-width="5"/>` +
-      `<path d="M78,74 Q100,66 122,74" ${tag.tf ? `transform="${tag.tf}"` : ""} fill="none" stroke="${A.shade(tag.fill, -0.12)}" stroke-width="5" stroke-linecap="round"/>`;
-    return svg.replace(/<\/svg>\s*$/, cover + "</svg>");
-  }
   async function loadFriend(f) {
     const v = V(); let svg = null;
     try { svg = v && v.drawFriend(f.id, { viewBox: "-40 -70 280 280" }); } catch (e) { svg = null; }
     FACE[f.id] = (v && v.drawFriend(f.id, { viewBox: (v.faceBox && v.faceBox(f.id)) || "12 16 176 176" })) || null;
-    BACK[f.id] = svg ? await A.svgImage(backOfHead(svg), A.KW * 2, A.KW * 2) : null;
-  }
-  let babaImg = null;
-  async function loadBaba() {
-    const v = V(); let svg = null;
-    try { svg = v && v.drawFriend("baba", { viewBox: "-20 -40 240 290" }); } catch (e) { svg = null; }
-    if (svg) babaImg = A.mips(A.toCanvas(await A.svgImage(svg, 480, 580), 240, 290));
+    // the back of their head (art.js backView); a closet hat may sit over the ears, so those stay as drawn then
+    const hat = v && v.hasOutfit && v.hasOutfit(f.id) && /^(baba|jingles|camel|lion|hazel|pip|skunky|capy)$/.test(f.id);
+    const img = svg ? await A.svgImage(A.backView(svg, f.id, hat), A.KW * 2, A.KW * 2) : null;
+    BACK[f.id] = img ? A.toCanvas(img, A.KW, A.KW) : null;
   }
   let blimpImg = null;
   async function loadBlimp() { const i = await A.svgImage(A.BLIMP, 800, 680); if (i) blimpImg = A.toCanvas(i, 400, 340); }
-  const kartArt = (f, own) => A.mips(A.kart(BACK[f.id], look(f, own)));
+  // three views per kart: turned to show its left side, straight from behind, turned to show its right side
+  const kartArt = (f, own) => [-1, 0, 1].map((s) => A.mips(A.kart(BACK[f.id], f, own, s, s ? 1.5 : 2)));
   const loadClose = () => new Promise((ok) => {
     if (window.COZY_VISIT) return ok();
     const s = document.createElement("script"); s.src = "../dress-up/js/visit.js"; s.async = true;
@@ -142,14 +119,17 @@
 
   function newKart(f, i, isPlayer, own) {
     const row = Math.floor(i / 2), col = i % 2;
-    return { f, isPlayer, mips: kartArt(f, own), d: -(260 + row * 520 + col * 160), z: 0, x: col ? 0.42 : -0.42, speed: 0, bx: 0,
+    return { f, isPlayer, views: kartArt(f, own), d: -(260 + row * 520 + col * 160), z: 0, x: col ? 0.42 : -0.42, speed: 0, bx: 0,
       lean: 0, top: 1, rubber: 1, sweets: 0, boostT: 0, boostM: 1, drift: { on: false, dir: 0, t: 0, stars: 0, hop: 0, arc: 0 }, latch: false,
       hit: null, item: null, itemT: 0, word: null, finished: false, finishT: 0, lastSeg: -1, bumpT: 0,
       ai: { lane: (Math.random() - 0.5) * 0.7, skill: 0.6, drifting: false, release: 2, phase: Math.random() * 6, dodge: 0 } };
   }
   function setupRace() {
     const me = FRIENDS.find((f) => f.id === opts.pick) || FRIENDS[0];
+    // seven rivals picked from the rest of the cast, different every race
     const rivals = FRIENDS.filter((f) => f !== me);
+    for (let i = rivals.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rivals[i], rivals[j]] = [rivals[j], rivals[i]]; }
+    rivals.length = 7;
     // the player starts sixth: there is work to do, and room to shine
     const order = rivals.slice(0, 5).concat([me], rivals.slice(5));
     karts = order.map((f, i) => newKart(f, i, f === me, f === me ? opts.own : true));
@@ -650,7 +630,9 @@
     return { lift: lift * h, rot, sx, sy };
   }
   function drawKart(k, sx, sy, w, clipY) {
-    const h = w * A.KH / A.KW, img = A.pick(k.mips, w * DPR), pose = hitPose(k, h);
+    // which view: a kart off to one side shows its inner side; steering or drifting turns the nose
+    const side = (W / 2 - sx) / (W * 0.22) - k.lean * 0.9 - (k.drift.on ? k.drift.dir * 0.8 : 0);
+    const h = w * A.KH / A.KW, img = A.pick(k.views[side > 0.7 ? 2 : side < -0.7 ? 0 : 1], w * DPR), pose = hitPose(k, h);
     let rot = pose.rot + k.lean * 0.05 + (k.drift.on ? k.drift.dir * 0.13 : 0);
     const slide = k.drift.on ? -k.drift.dir * w * 0.05 : 0;
     if (pose.lift > 2) { g.fillStyle = "rgba(60,40,30,.16)"; g.beginPath(); g.ellipse(sx, sy - h * 0.03, w * 0.42 * Math.max(0.4, 1 - pose.lift / h * 0.5), h * 0.035, 0, 0, Math.PI * 2); g.fill(); }
@@ -742,7 +724,7 @@
           sprite(SP.windmill, sx, p1.y, ww, clip);
           const th = ww * SP.windmill[0].height / SP.windmill[0].width, sw = ww * 1.75;
           if (p1.y - th * 0.82 < clip) { g.save(); g.translate(sx, p1.y - th * 0.8); g.rotate(t * 0.6); const im = A.pick([SP.sails], sw * DPR); g.drawImage(im, -sw / 2, -sw / 2, sw, sw); g.restore(); }
-        } else if (sp.kind === "baba") drawBaba(sx, p1.y, ww, clip, t);
+        } else if (sp.kind === "baba") { /* no race marshal any more (Jaime): Baba races with everyone */ }
         else sprite(SP[sp.kind], sx, p1.y, ww, clip);
       }
       const ps = segParcels.get(s.i);
@@ -815,17 +797,6 @@
     if (blimpImg) g.drawImage(blimpImg, bx - w * 0.575, by, w, w * 0.85);
     if (p > 0.6 && p < 2.15) { g.strokeStyle = A.O; g.lineWidth = 3; g.beginPath(); g.moveTo(bx, by + w * 0.8); g.lineTo(bx, hookY); g.stroke(); }
   }
-  function drawBaba(sx, sy, ww, clip, t) {
-    if (!babaImg) return;
-    sprite(babaImg, sx, sy, ww, clip);
-    const h = ww * 290 / 240, fw = ww * 0.62;
-    const wave = state === "count" ? (stateT < 3.6 ? Math.sin(t * 2) * 0.1 : 0) : state === "finish" ? Math.sin(t * 10) * 0.5 : Math.sin(t * 2.4) * 0.25 + (state === "race" && raceT < 2 ? Math.sin(t * 12) * 0.4 : 0);
-    const raise = state === "count" ? -0.2 : 0;
-    const px = sx + ww * 0.3, py = sy - h * 0.36;
-    if (py - fw > clip) return;
-    g.save(); g.translate(px, py); g.rotate(wave + raise + 0.2); g.drawImage(SP.flag, -fw * 0.1, -fw * 1.4, fw, fw * 1.47); g.restore();
-  }
-
   // ---------- the heads-up display ----------
   const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
   const itemIcons = {};
@@ -895,7 +866,7 @@
     SND.fanfare(); buzz(80);
     MUSIC.hush();   // music: the fanfare has the finish to itself
   }
-  const KIND = ["First place! Baba's waving the star flag for you!", "So close! A lovely second place.", "Third! Onto the podium you go.", "What a race! Fourth place.",
+  const KIND = ["First place! What a drive!", "So close! A lovely second place.", "Third! Onto the podium you go.", "What a race! Fourth place.",
     "Lovely driving! Fifth place.", "Sixth, and every lap a joy.", "Seventh! The garden enjoyed the show.", "Eighth, with style! Fancy another go?"];
   function showResults() {
     if (state === "results") return;
@@ -944,13 +915,14 @@
     const grid = $("pick");
     grid.innerHTML = FRIENDS.map((f) => `<button class="pal" data-id="${f.id}" aria-pressed="${f.id === opts.pick}"><span class="face">${FACE[f.id] || ""}</span><span class="nm">${f.name}</span></button>`).join("");
     grid.querySelectorAll(".pal").forEach((b) => b.addEventListener("click", () => { opts.pick = b.dataset.id; save(); grid.querySelectorAll(".pal").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); preview(); }));
+    const on = grid.querySelector('[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest" });
     syncSteerUI(); preview();
   }
   function preview() {
     const f = FRIENDS.find((x) => x.id === opts.pick) || FRIENDS[0], c = $("preview"), pg = c.getContext("2d");
-    const k = A.kart(BACK[f.id], look(f, opts.own));
+    const k = A.kart(BACK[f.id], f, opts.own, 0);
     pg.clearRect(0, 0, c.width, c.height); pg.drawImage(k, (c.width - c.height * A.KW / A.KH) / 2, 0, c.height * A.KW / A.KH, c.height);
-    $("kartName").textContent = opts.own ? `${f.name}'s own kart` : "A town kart";
+    $("kartName").textContent = opts.own ? `${f.name}'s ${f.kart}` : `${f.name}'s town kart`;
   }
   document.querySelectorAll("#menu [data-own]").forEach((b) => b.addEventListener("click", () => { opts.own = b.dataset.own === "1"; save(); syncSteerUI(); preview(); }));
   document.querySelectorAll("#menu [data-steer]").forEach((b) => b.addEventListener("click", () => { opts.steer = b.dataset.steer; save(); syncSteerUI(); }));
@@ -1002,7 +974,7 @@
     bakeScenery();
     ["pie", "fizz", "jelly"].forEach((k) => { itemIcons[k] = SP[k][0].toDataURL(); });
     await loadClose();
-    await Promise.all(FRIENDS.map(loadFriend).concat([loadBaba(), loadBlimp()]));
+    await Promise.all(FRIENDS.map(loadFriend).concat([loadBlimp()]));
     $("snd").checked = opts.sound !== false;
     requestAnimationFrame(frame);
     if (Q.has("demo")) { startRace(); return; }
