@@ -45,6 +45,14 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     `<circle cx="-7" cy="-4" r="2.4" fill="${O}"/><circle cx="7" cy="-4" r="2.4" fill="${O}"/><path d="M-3 1 q3 3 6 0" stroke="${O}" stroke-width="2" fill="none" stroke-linecap="round"/>` +
     `<ellipse cx="-13" cy="1" rx="4" ry="2.6" fill="#ffb3c4"/><ellipse cx="13" cy="1" rx="4" ry="2.6" fill="#ffb3c4"/></g>`;
 
+  // Mole Pop: a little watering can in her paw, tipped so the spout points out of the picture
+  const wateringCan = `<g transform="translate(168 204) rotate(-14)"><path d="M14 -6 L44 -26 L48 -21 L22 4 Z" fill="#7fc0a8" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+    `<ellipse cx="47" cy="-25" rx="6" ry="9" transform="rotate(-36 47 -25)" fill="#a9dcc8" stroke="${O}" stroke-width="3.6"/>` +
+    `<path d="M-18 -22 C-30 -22 -32 6 -18 8" fill="none" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M-18 -22 C-30 -22 -32 6 -18 8" fill="none" stroke="#7fc0a8" stroke-width="3.6" stroke-linecap="round"/>` +
+    `<path d="M-20 -14 C-20 -24 22 -24 22 -14 L20 18 C20 24 -18 24 -18 18 Z" fill="#8fd0b6" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
+    `<ellipse cx="1" cy="-16" rx="16" ry="4.5" fill="#6aa892" stroke="${O}" stroke-width="3"/>` +
+    `<path d="M-6 0 c0 -5 7 -5 7 0 c0 -5 7 -5 7 0 c0 5 -7 9 -7 11 c0 -2 -7 -6 -7 -11 Z" fill="#ff9ab5" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/></g>`;
+
   // Little Constellations: a flat star on Capy's head, where his yuzu sits
   const star = `<g transform="rotate(10 110 46)"><path d="M110.0,27.0 L115.6,38.3 L128.1,40.1 L119.0,48.9 L121.2,61.4 L110.0,55.5 L98.8,61.4 L101.0,48.9 L91.9,40.1 L104.4,38.3 Z" fill="#ffd166" stroke="#7a4e32" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></g>`;
   const R = {
@@ -67,6 +75,7 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none", head: "leafhat" }, after: onigiri },   // and the closet's Leaf hat (Jaime, 2026-12-24)        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
     "spot-of-tea": { who: "lenteja", ward: { head: "strawberry", neck: "flower-red", hand: "none" } },   // Spot of Tea (launched 2026-12-25): Lenteja in her tea-shop best, the closet's Strawberry hat and red flower neckerchief, as she sits on the game's menu (its tools/bake-friends.html)
     "the-usual": { who: "rosie", ward: { pot: "berries" } },   // The Usual, Please (launched 2026-12-25): Rosie in her Strawberry patch pattern, as she keeps the counter in both tea games
+    "mole-pop": { who: "hazel", ward: { head: "own", hand: "none" }, after: wateringCan },   // Mole Pop (launched 2026-12-25): Hazel the gardener in her own sun hat, with a little watering can (no visiting friend in the game)
   };
   const r = R[C];
   // The bow-tie Lenteja (fours-company) was drawn before she joined the closet, from her own house-kit spec (lenteja-kit.js: the kit plus A.lenteja),
