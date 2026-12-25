@@ -92,7 +92,10 @@
   }
   // real cookies from Cookie Box for the jar and a Cake Stacks cake for under the dome: those games' own drawings,
   // shrunk (outlines kept bold enough to read). If either file is missing, the plain drawn ones stay.
-  const JAR = [["chocoBiscuit", -11, -9], ["sweetheart", 9, -10], ["mintFlower", -1, -20], ["honeyTeddy", -12, -31], ["twinkleStar", 10, -32], ["pinkScallop", -1, -38]];
+  // every cookie is drawn by Cookie Box's own cookies.js (Art.design): its menu cookies, plus the yellow star and the
+  // blue flower, which Jaime is bringing back into the game
+  const JAR = [["chocChip", -11, -9], ["pinkLace-heart", 9, -10], ["mintFlower", -1, -20], ["chocDip-teddy", -12, -31], ["twinkleStar", 10, -32], ["jamSwirl", -1, -38]];
+  const SHOWER = ["jamSwirl", "twinkleStar", "mintFlower", "pinkLace-heart", "chocChip", "chocDip-teddy", "pinwheel", "sprinkle-scallop", "chocStripe-flower", "cocoaTeddy"];
   let treats = { jar: "", cake: "" };
   function fillTreats() {
     const j = $("muJar"); if (j && treats.jar) j.innerHTML = treats.jar;
@@ -102,8 +105,8 @@
     addScript("../cookie-box/js/cookies.js", () => { try {
       /* global Art */ const CB = typeof Art !== "undefined" ? Art : null; if (!CB || typeof CB.design !== "function") return;
       treats.jar = JAR.map(([key, x, y]) => { const s = CB.design(key, 17); if (typeof s !== "string" || !/^<svg/.test(s)) throw new Error("no cookie");
-        return s.replace(/ width="[^"]*" height="[^"]*"/, "").replace(/^<svg/, `<svg x="${x - 8.5}" y="${y - 8.5}" width="17" height="17"`).replace('stroke-width="3.4"', 'stroke-width="10"'); }).join("");
-      treats.shower = JAR.map(([key]) => CB.design(key, 40)).filter((x) => typeof x === "string" && /^<svg/.test(x));
+        return s.replace(/ width="[^"]*" height="[^"]*"/, "").replace(/^<svg/, `<svg x="${x - 8.5}" y="${y - 8.5}" width="17" height="17"`).replace('stroke-width="3.4"', 'stroke-width="12.5"'); }).join("");   // the outline thickened for this small size; the shapes are untouched
+      treats.shower = SHOWER.map((key) => CB.design(key, 40)).filter((x) => typeof x === "string" && /^<svg/.test(x)).map((x) => x.replace('stroke-width="3.4"', 'stroke-width="8"'));
       fillTreats(); } catch (e) { treats.jar = ""; } });
     addScript("../cake-stacks/js/art.js", () => { try {
       const s = window.ART && typeof window.ART.cake === "function" ? window.ART.cake(3, 4) : ""; if (typeof s !== "string" || !/^<svg/.test(s)) return;
@@ -169,7 +172,7 @@
   // ---------- the entrance hall ----------
   function drawHall() {
     const done = {}; ORDER.forEach((id) => { const c = D.count(ROOMS[id].kind); done[id] = c.of > 0 && c.got >= c.of; });
-    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done, runner: /[?&]runner=soft\b/.test(location.search) ? "soft" : "T" });   // ?runner=soft shows the other runner, for comparing
+    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done });
     const thumb = { aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` };
     const fill = { aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" };
     $("mu-cards").innerHTML = ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
@@ -287,7 +290,7 @@
     if (what === "menus") { blip("tap"); openCard({ type: "menus" }); return; }
     if (what === "bell") { if (!ready("bell", 3500)) return; blip("ding"); flash(sc, "ding", 800); if (server) { setTimeout(() => { if (document.contains(sc)) flash(sc, "hello", 2100); }, 450); babble(); setTimeout(() => buzz("light"), 500); } }
     else if (what === "cup") { if (!guest || !ready("cup", 3500)) return; blip("sip"); flash(sc, "sip", 3400); }
-    else if (what === "jar") { if (!ready("jar", 3600)) return; blip("pop"); flash(sc, "jar", 2700); cookieShower(sc); }
+    else if (what === "jar") { if (!ready("jar", 3600)) return; blip("pop"); flash(sc, "jar", 3100); cookieShower(sc); }
     else if (what === "window") { if (!ready("window", 5500)) return; blip("gull"); setTimeout(() => blip("gull"), 320); flash(sc, "gull", 5000); }
   }
   // the cookie jar's surprise: its lid pops off (stylesheet) and a shower of real Cookie Box cookies arcs up and tumbles
@@ -301,13 +304,17 @@
       const side = i % 2 ? 1 : -1, dx = side * (18 + ((i * 53) % 150)), floor = i % 3 === 0, top = 96 + ((i * 37) % 70), land = floor ? 560 + ((i * 71) % 110) : 398 + ((i * 13) % 3), spin = side * (200 + (i * 47) % 260);
       const X = Math.max(14, Math.min(C.w - 14, x0 + dx)) - x0, at = (fx, y, r, o = 1) => ({ transform: `translate(${(fx * X * K).toFixed(1)}px, ${((y - y0) * K).toFixed(1)}px) translate(-50%, -50%) rotate(${r.toFixed(0)}deg)`, opacity: o });
       el.style.left = (100 * x0 / C.w).toFixed(2) + "%"; el.style.top = (100 * y0 / C.h).toFixed(2) + "%"; sc.appendChild(el);
-      const a = el.animate([Object.assign(at(0, y0, 0, 0), { offset: 0 }), Object.assign(at(.12, y0 - 20, spin * .1), { offset: .06 }), Object.assign(at(.5, y0 - top, spin * .45), { offset: .26, easing: "ease-in" }), Object.assign(at(.92, land, spin * .9), { offset: .56, easing: "ease-out" }),
-        Object.assign(at(.97, land - 13, spin * .96), { offset: .64, easing: "ease-in" }), Object.assign(at(1, land, spin), { offset: .72 }), Object.assign(at(1, land, spin), { offset: .88 }), Object.assign(at(1, land - 6, spin, 0), { offset: 1 })],
-        { duration: 2300, delay: i * 22, easing: "linear", fill: "both" });
-      a.onfinish = () => el.remove(); setTimeout(() => el.remove(), 3200);
+      // up and out, down, a clear bounce and a little one, then a good rest where it landed before it fades
+      const a = el.animate([Object.assign(at(0, y0, 0, 0), { offset: 0 }), Object.assign(at(.12, y0 - 20, spin * .1), { offset: .05 }), Object.assign(at(.5, y0 - top, spin * .45), { offset: .22, easing: "ease-in" }), Object.assign(at(.9, land, spin * .9), { offset: .46, easing: "ease-out" }),
+        Object.assign(at(.96, land - 20, spin * .96), { offset: .53, easing: "ease-in" }), Object.assign(at(1, land, spin), { offset: .6, easing: "ease-out" }), Object.assign(at(1, land - 6, spin), { offset: .645, easing: "ease-in" }), Object.assign(at(1, land, spin), { offset: .69 }),
+        Object.assign(at(1, land, spin), { offset: .91 }), Object.assign(at(1, land - 5, spin, 0), { offset: 1 })],
+        { duration: 2800, delay: i * 12, easing: "linear", fill: "both" });
+      a.onfinish = () => el.remove(); setTimeout(() => el.remove(), 3400);
+      if (i % 2 === 0) setTimeout(() => { if (!document.contains(sc)) return; const c = document.createElement("i"); c.className = "mu-crumb"; c.setAttribute("aria-hidden", "true");   // a tiny puff of crumbs where it lands
+        c.style.left = (100 * (x0 + .9 * X) / C.w).toFixed(2) + "%"; c.style.top = (100 * (land + 6) / C.h).toFixed(2) + "%"; sc.appendChild(c); setTimeout(() => c.remove(), 520); }, 2800 * .46 + i * 12);
     }
-    [520, 640, 760, 880, 1000, 1150, 1300].forEach((ms, i) => setTimeout(() => { if (document.contains(sc)) blip(i % 2 ? "tap" : "nib"); }, ms));
-    setTimeout(() => { if (document.contains(sc)) blip("ding"); }, 2350);
+    [1290, 1340, 1400, 1470, 1680, 1760, 1930].forEach((ms, i) => setTimeout(() => { if (document.contains(sc)) blip(i % 2 ? "tap" : "nib"); }, ms));
+    setTimeout(() => { if (document.contains(sc)) blip("ding"); }, 2800);
   }
   // Sparkle Swap's own gems for the aquarium's treasure chest (shrunk, not simplified)
   let gems = "";

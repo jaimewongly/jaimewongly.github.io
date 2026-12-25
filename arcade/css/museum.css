@@ -155,14 +155,16 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-play { cursor: pointer; }
 @keyframes mu-ding { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(-14deg); } 50% { transform: rotate(11deg); } 75% { transform: rotate(-6deg); } }
 @keyframes mu-hello { 0%, 100% { transform: translateY(0) rotate(0deg); } 18% { transform: translateY(-9px) rotate(0deg); } 34% { transform: translateY(-9px) rotate(-5deg); } 50% { transform: translateY(-9px) rotate(5deg); } 66% { transform: translateY(-9px) rotate(-5deg); } 82% { transform: translateY(-9px) rotate(4deg); } }
-@keyframes mu-lid { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 7% { transform: translate(10px, -34px) rotate(40deg); } 16%, 80% { transform: translate(22px, -22px) rotate(64deg); } 92% { transform: translate(0, -3px) rotate(0deg); } 96% { transform: translate(0, 1px) rotate(0deg); } }
+@keyframes mu-lid { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 7% { transform: translate(10px, -34px) rotate(40deg); } 16%, 84% { transform: translate(22px, -22px) rotate(64deg); } 93% { transform: translate(0, -3px) rotate(0deg); } 96% { transform: translate(0, 1px) rotate(0deg); } }
 @keyframes mu-cookie { 0%, 14%, 86%, 100% { transform: translateY(0) rotate(0deg); } 45% { transform: translateY(-38px) rotate(160deg); } 74% { transform: translateY(0) rotate(360deg); } }
 @keyframes mu-gull { 0% { transform: translate(0, 0); opacity: 1; } 50% { transform: translate(62px, -9px); } 100% { transform: translate(124px, 2px); opacity: 1; } }
 @keyframes mu-swirl { 0% { transform: translateY(6px) scale(.7); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-16px) scale(1.15); opacity: 0; } }
 .mu-scene.ding .mu-bell { animation: mu-ding .7s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; }
 .mu-scene.hello #muCafeServer { animation: mu-hello 2s ease-in-out; transform-box: fill-box; transform-origin: 50% 80%; }
-.mu-scene.jar #muJarLid { animation: mu-lid 2.6s ease-in-out; transform-box: fill-box; transform-origin: 100% 100%; }
-.mu-ck { position: absolute; width: 5.6%; aspect-ratio: 1; pointer-events: none; z-index: 6; opacity: 0; } .mu-ck svg { display: block; width: 100%; height: 100%; }
+.mu-scene.jar #muJarLid { animation: mu-lid 3s ease-in-out; transform-box: fill-box; transform-origin: 100% 100%; }
+.mu-crumb { position: absolute; width: 1.1%; aspect-ratio: 1; border-radius: 50%; background: #d9a05e; pointer-events: none; z-index: 6; box-shadow: -1.4em -.3em 0 #e8c08a, 1.5em -.2em 0 #d9a05e, -.6em -1em 0 #e8c08a, .8em -1.1em 0 #c98a4b; font-size: 5px; animation: mu-crumb .5s ease-out both; }
+@keyframes mu-crumb { from { transform: translate(-50%, -50%) scale(.3); opacity: 1; } to { transform: translate(-50%, -110%) scale(1.5); opacity: 0; } }
+.mu-ck { position: absolute; width: 6.6%; aspect-ratio: 1; pointer-events: none; z-index: 6; opacity: 0; } .mu-ck svg { display: block; width: 100%; height: 100%; }
 .mu-bg .mu-gull { opacity: 0; } .mu-scene.gull .mu-gull { animation: mu-gull 5s linear; }
 .mu-bg .mu-swirl { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; } .mu-scene.sip .mu-swirl { animation: mu-swirl 2.4s ease-out .9s; }
 @keyframes mu-sip1 { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 30%, 62% { transform: translate(var(--sx, 7px), var(--sy, -36px)) rotate(var(--sr, 16deg)); } }

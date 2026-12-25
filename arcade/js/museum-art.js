@@ -22,10 +22,11 @@
   // ================= the café table's drinks and treats (drawn about a 0,0 that sits on the table top) =================
   const curl = (d, dl) => `<g class="mu-steam" style="animation-delay:${dl}s"><path d="${d}" fill="none" stroke="${CREAM}" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${SOFT}" stroke-width="1.6" stroke-linecap="round"/></g>`;
   const steam = curl("M-5,-22 c-4,-5 4,-8 0,-13", 0) + curl("M5,-23 c-4,-5 4,-8 0,-13", -2);
+  // saucer / cup: a drink with a saucer leaves it on the table when the guest sips; only the cup lifts.
   // sip: the point of the drink that goes to the guest's mouth (the straw's tip, or the rim on the guest's side), and
   // how far it tips towards them, in degrees
   const DRINKS = [
-    { name: "tea", sip: [13, -13, 14], draw: () => `<ellipse cx="0" cy="6" rx="21" ry="6" fill="${CREAM}" ${S(3)}/><path d="M13,-8 C24,-10 24,3 11,2" fill="none" ${S(3.2)}/>
+    { name: "tea", sip: [13, -13, 14], saucer: `<ellipse cx="0" cy="6" rx="21" ry="6" fill="${CREAM}" ${S(3)}/>`, draw() { return this.saucer + this.cup(); }, cup: () => `<path d="M13,-8 C24,-10 24,3 11,2" fill="none" ${S(3.2)}/>
       <path d="M-14,-13 H14 C14,-2 10,6 0,6 C-10,6 -14,-2 -14,-13 Z" fill="${CREAM}" ${S(3.2)}/><ellipse cx="0" cy="-13" rx="14" ry="4.2" fill="#d9a05e" ${S(3)}/>${steam}` },
     { name: "hot cocoa", sip: [13, -19, 14], draw: () => `<path d="M13,-12 C26,-14 26,4 12,2" fill="none" ${S(3.2)}/><path d="M-14,-19 H14 V2 C14,7 10,9 6,9 H-6 C-10,9 -14,7 -14,2 Z" fill="#f39a8b" ${S(3.2)}/>
       <path d="M-14,-6 H14" stroke="${CREAM}" stroke-width="3"/><ellipse cx="0" cy="-19" rx="14" ry="4.4" fill="#8a5c40" ${S(3)}/>
@@ -34,7 +35,7 @@
       <path d="M-12,-26 H12 L9,9 H-9 Z" fill="${CREAM}" ${S(3.2)}/><path d="M-10.6,-14 H10.6 L8.6,6.4 H-8.6 Z" fill="#ffe08a"/>
       <circle cx="-12" cy="-25" r="7" fill="#ffe9a6" ${S(2.6)}/><path d="M-12,-25 v-6 M-12,-25 l5,3 M-12,-25 l-5,3" stroke="#e2b04a" stroke-width="1.6" stroke-linecap="round"/>
       <rect x="-5" y="-9" width="6" height="6" rx="1.5" fill="${CREAM}" opacity=".9"/><rect x="2" y="-2" width="5" height="5" rx="1.5" fill="${CREAM}" opacity=".9"/>` },
-    { name: "a latte", sip: [15, -12, 14], draw: () => `<ellipse cx="0" cy="7" rx="22" ry="6" fill="${CREAM}" ${S(3)}/><path d="M15,-8 C27,-10 26,4 12,3" fill="none" ${S(3.2)}/>
+    { name: "a latte", sip: [15, -12, 14], saucer: `<ellipse cx="0" cy="7" rx="22" ry="6" fill="${CREAM}" ${S(3)}/>`, draw() { return this.saucer + this.cup(); }, cup: () => `<path d="M15,-8 C27,-10 26,4 12,3" fill="none" ${S(3.2)}/>
       <path d="M-16,-12 H16 C16,0 11,7 0,7 C-11,7 -16,0 -16,-12 Z" fill="#bfe7e4" ${S(3.2)}/><ellipse cx="0" cy="-12" rx="16" ry="5" fill="#e3b98a" ${S(3)}/>
       <path d="M0,-9.2 C-6,-12.5 -5,-15.5 0,-13.4 C5,-15.5 6,-12.5 0,-9.2Z" fill="${CREAM}"/>` },
   ];
@@ -248,14 +249,11 @@
       ${aqua}${cafe}${bugs}
       ${rim(A1)}${rim(A2)}${rim(A3)}
       <path d="M0,${FLOOR} H390" ${S(3)}/>
-      <!-- the red runner with its gold edging. The T: up the middle to the café, and one runner across the back in front
-           of all three arches. o.runner "soft" is the other try: two gentle side branches curving off to the outer arches. -->
-      ${o.runner === "soft"
-        ? `<clipPath id="muRunClip"><rect x="-10" y="561.500" width="410" height="230"/></clipPath><g clip-path="url(#muRunClip)" fill="none" stroke-linecap="butt">${["M195,668 C150,650 92,622 66,556", "M195,668 C240,650 298,622 324,556"].map((d) =>
-            `<path d="${d}" stroke="${INK}" stroke-width="43"/><path d="${d}" stroke="#e0564a" stroke-width="38"/><path d="${d}" stroke="${GOLD}" stroke-width="30"/><path d="${d}" stroke="#e0564a" stroke-width="23.500"/>`).join("")}</g><path d="M161,561.500 H229 L281.800,772 H108.200 Z" fill="#e0564a" ${S(2.6)}/><path d="M166,561.500 L121,772 M224,561.500 L269,772" fill="none" stroke="${GOLD}" stroke-width="3.400"/>`
-        : `<path d="M-6,561.500 H396 V600 H239 L281.800,772 H108.200 L151,600 H-6 Z" fill="#e0564a" ${S(2.6)}/><path d="M-6,566.500 H396 M-6,595 H158.600 L121,772 M396,595 H231.400 L269,772" fill="none" stroke="${GOLD}" stroke-width="3.400" stroke-linejoin="round"/>`}
-      ${[[o.runner === "soft" ? 606 : 581, 8], [676, 13], [730, 17]].map(([y, w]) => `<path d="M195,${y - w * .5} l${w},${w * .5} l${-w},${w * .5} l${-w},${-w * .5} Z" fill="${GOLD}" ${S(1.5)}/>`).join("")}
-      ${post(104, 700, -1)}${post(286, 700, 1)}
+      <!-- the red runner with its gold edging, a T: up the middle to the café, and one runner across the back in front of all three arches -->
+      <path d="M-6,561.500 H396 V600 H239 L281.800,772 H108.200 L151,600 H-6 Z" fill="#e0564a" ${S(2.6)}/><path d="M-6,566.500 H396 M-6,595 H158.600 L121,772 M396,595 H231.400 L269,772" fill="none" stroke="${GOLD}" stroke-width="3.400" stroke-linejoin="round"/>
+      ${[[581, 8], [676, 13], [730, 17]].map(([y, w]) => `<path d="M195,${y - w * .5} l${w},${w * .5} l${-w},${w * .5} l${-w},${-w * .5} Z" fill="${GOLD}" ${S(1.5)}/>`).join("")}
+      <!-- the rope posts stand at the front like an entrance, their ropes unhooked and hanging to the sides: open -->
+      <g transform="translate(78 762) scale(1.3)">${post(0, 0, -1)}</g><g transform="translate(312 762) scale(1.3)">${post(0, 0, 1)}</g>
       ${brassPlate(68, 262, 84, "Aquarium")}${brassPlate(195, 262, 60, "Café")}${brassPlate(322, 262, 74, "Bug Zoo")}
       ${done.aquarium ? star(110, 262) : ""}${done.cafe ? star(225, 262) : ""}${done.bugzoo ? star(359, 262) : ""}
       ${door(A1, "aquarium", "Go into the Aquarium")}${door(A2, "cafe", "Go into the Café")}${door(A3, "bugzoo", "Go into the Bug Zoo")}
@@ -268,7 +266,7 @@
       <path d="M-4,6 V36 H4 V6Z" fill="${BRASS}" ${S(2.2)}/><path d="M-22,44 C-20,34 20,34 22,44 Z" fill="${BRASS}" ${S(2.2)}/>
       <path d="M-46,0 v5 C-46,20 46,20 46,5 v-5 Z" fill="#efe4d2" ${S(2.3)}/><ellipse cx="0" cy="0" rx="46" ry="12.5" fill="${MARBLE}" ${S(2.3)}/>
       <path d="M-34,-1 l9,4 M22,6 l10,-3" stroke="${VEIN}" stroke-width="1.6" stroke-linecap="round"/>
-      <g transform="translate(-22 -2) scale(.7)">${treat ? treat.draw() : ""}</g><g id="muCafeDrink" data-play="cup" class="mu-play"><circle cx="21" cy="-12" r="20" fill="transparent"/><g transform="translate(21 -4) scale(.7)">${drink ? drink.draw() : ""}<g class="mu-swirl" transform="translate(0 -6)"><path d="M0,-22 c-8,-6 8,-11 0,-18 c-6,-5 4,-9 2,-13" fill="none" stroke="${CREAM}" stroke-width="6" stroke-linecap="round"/><path d="M0,-22 c-8,-6 8,-11 0,-18 c-6,-5 4,-9 2,-13" fill="none" stroke="${SOFT}" stroke-width="2" stroke-linecap="round"/></g></g></g></g>`;
+      <g transform="translate(-22 -2) scale(.7)">${treat ? treat.draw() : ""}</g>${drink && drink.saucer ? `<g transform="translate(21 -4) scale(.7)">${drink.saucer}</g>` : ""}<g id="muCafeDrink" data-play="cup" class="mu-play"><circle cx="21" cy="-12" r="20" fill="transparent"/><g transform="translate(21 -4) scale(.7)">${drink ? (drink.cup ? drink.cup() : drink.draw()) : ""}<g class="mu-swirl" transform="translate(0 -6)"><path d="M0,-22 c-8,-6 8,-11 0,-18 c-6,-5 4,-9 2,-13" fill="none" stroke="${CREAM}" stroke-width="6" stroke-linecap="round"/><path d="M0,-22 c-8,-6 8,-11 0,-18 c-6,-5 4,-9 2,-13" fill="none" stroke="${SOFT}" stroke-width="2" stroke-linecap="round"/></g></g></g></g>`;
   }
   // where a guest goes: the closet draws a friend in a 300 x 290 box (viewBox -50 -40 300 290) with the feet at y 238
   // and the body centred; this gives the box that stands them, h tall, with their feet at x, feetY. Nothing is hidden.
