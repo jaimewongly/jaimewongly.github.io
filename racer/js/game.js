@@ -97,15 +97,42 @@
     SP.splat = A.mips(A.splat()); SP.star = A.sparkStar("#ffd45e"); SP.star2 = A.sparkStar("#ffad5c"); SP.star3 = A.sparkStar("#ff9fb2");
     SP.puff = A.puff(); SP.flag = A.flag();
     if (window.SCENE) SCENE.bake(SP, WORLD_W, T);   // the beauty layer: more scenery, the start arch, the sky (js/scenery.js)
-    if (window.SEASIDE) SEASIDE.bake(SP, WORLD_W);   // Seaside Harbour's own things (js/scenery-harbour.js)
-    if (window.WEST) WEST.bake(SP, WORLD_W);   // Tumbleweed Gulch's own things (js/scenery-west.js)
-    if (window.FAIRGROUND) FAIRGROUND.bake(SP, WORLD_W);   // the Fairground's own things (js/scenery-fair.js)
-    if (window.MOUNTAIN) MOUNTAIN.bake(SP, WORLD_W);   // Rocky Mountain Trek's own things, the tunnel too (js/scenery-mountain.js)
-    if (window.JUNGLE) JUNGLE.bake(SP, WORLD_W);   // Beetle Jungle Climb's own things, the great tree too (js/scenery-jungle.js)
-    if (window.SKYWORLD) SKYWORLD.bake(SP, WORLD_W);   // Castle in the Clouds: the bridges, the castle, the sky isles (js/scenery-sky.js)
-    if (window.TREETOP) TREETOP.bake(SP, WORLD_W);   // Treetop City: the lanterns, the canopy bridge, the treehouses (js/scenery-tree.js)
-    if (window.SCENE && SCENE.vividAll && !Q.has("soft")) SCENE.vividAll(SP);   // the bolder, punchier colours (?soft: the old look)
-    for (const tr of TRACKS) { const th = THEMES[tr.theme]; try { CARD[tr.id] = th && th.card ? th.card(200, 112, SP).toDataURL() : ""; } catch (e) { CARD[tr.id] = ""; } }
+    // Each world's own pictures are baked only while that world is raced (all of them at once was over 1 GB:
+    // an iPhone closes the page). The garden's beauty layer and the shared art above stay baked.
+    vividOn = !!(window.SCENE && SCENE.vividAll && !Q.has("soft"));
+    if (vividOn) SCENE.vividAll(SP);
+    for (const k in SP) markVivid(SP[k]);
+    baked = true;
+    for (const tr of TRACKS) {   // the menu card pictures: bake each world in turn, take its card, let it go again
+      loadTheme(tr.theme); const th = THEMES[tr.theme];
+      try { CARD[tr.id] = th && th.card ? th.card(200, 112, SP).toDataURL() : ""; } catch (e) { CARD[tr.id] = ""; }
+    }
+    loadTheme(T.theme);   // the chosen track's world, ready for the menu and the race
+  }
+  // ---------- one world's pictures at a time ----------
+  const WORLD_BAKE = { harbour: "SEASIDE", west: "WEST", fair: "FAIRGROUND", mountain: "MOUNTAIN", jungle: "JUNGLE", sky: "SKYWORLD", treetop: "TREETOP" };
+  let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
+  const VIVID = new WeakSet();
+  function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }
+  function loadTheme(theme) {
+    const want = theme && WORLD_BAKE[theme] && window[WORLD_BAKE[theme]] ? theme : null;
+    if (want === loadedTheme) return;
+    if (themeKeys) {   // let the last world go: put back anything it covered, drop the rest
+      for (const k in themeKeys) { if (themeKeys[k] === undefined) delete SP[k]; else SP[k] = themeKeys[k]; }
+      themeKeys = null;
+    }
+    loadedTheme = want;
+    if (!want) return;
+    const before = Object.assign({}, SP);
+    window[WORLD_BAKE[want]].bake(SP, WORLD_W);
+    themeKeys = {}; const fresh = {};
+    for (const k in SP) if (SP[k] !== before[k]) { themeKeys[k] = before[k]; fresh[k] = SP[k]; }
+    if (vividOn) {
+      const todo = {};
+      for (const k in fresh) { const v = fresh[k], list = (Array.isArray(v) ? v : [v]).filter((c) => c && c.getContext && !VIVID.has(c)); if (list.length) todo[k] = list; }
+      SCENE.vividAll(todo);
+    }
+    for (const k in fresh) markVivid(fresh[k]);
   }
   const CARD = {};
 
@@ -147,6 +174,7 @@
     T.parcels.forEach((p) => { (segParcels.get(p.seg) || segParcels.set(p.seg, []).get(p.seg)).push(p); });
     T.sweets.forEach((s) => { (segSweets.get(s.seg) || segSweets.set(s.seg, []).get(s.seg)).push(s); });
     (T.pads || []).forEach((p) => { for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (segPads.get(i) || segPads.set(i, []).get(i)).push(p); } });
+    if (baked) loadTheme(T.theme);
     if (TH().setTrack) TH().setTrack(T);
     if (J) J.setTrack(T);
     TRZ = TREASURES.forTrack(T.id); TREASURES.hud(TRZ); TREASURES.road(TRZ.id);   // this world's treasure on the road and in the counter (js/treasures.js)
