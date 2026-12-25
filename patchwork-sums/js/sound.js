@@ -198,7 +198,7 @@ window.Sound = (function () {
   // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
   // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain);
   // erase is the exception: Jaime wanted it louder, so it sits with the other games' small taps (about -40)
-  const LEVEL = { erase: 0.4, bad: 0.75, cage: 0.7244, stitch: 0.3388, tap: 0.641 };
+  const LEVEL = { erase: 0.4, bad: 0.75, cage: 0.3, stitch: 0.3388, tap: 0.641 };
   // the win: "Grandfather Clock", Jaime's pick in the Sound Lab (js/winsound.js), played through js/winfx.js
   // into the master volume; WIN_GAIN matches its peak to the old Cozy Bells win. A new puzzle fades it out.
   const WIN_GAIN = 0.4;
