@@ -26,6 +26,7 @@ window.TREASURES = (() => {
     { id: "leaf", name: "Gold Maple Leaves", one: "gold maple leaf", world: "Rocky Mountain Trek", tracks: ["mountain"], pitch: 0.94 },
     { id: "mango", name: "Mangos", one: "mango", world: "Jungle", tracks: ["jungle"], pitch: 0.84 },
     { id: "star", name: "Gold Stars", one: "gold star", world: "Cloud Castle", tracks: ["sky", "clouds", "castle"], pitch: 1.19 },
+    { id: "acorn", name: "Gold Acorns", one: "gold acorn", world: "Treetop City", tracks: ["treetop", "tree"], pitch: 1.0 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -61,7 +62,7 @@ window.TREASURES = (() => {
   }
   function shine(g, x, y, rx, ry, rot) { ell(g, x, y, rx, ry, rot); g.fillStyle = "rgba(255,255,255,.9)"; g.fill(); }
 
-  // ---------- the seven treasures, each in a 100 x 100 box, standing on y ~ 88 ----------
+  // ---------- the treasures, each in a 100 x 100 box, standing on y ~ 88 ----------
   const ART = {
     strawberry(g, L) {
       const body = () => { g.beginPath(); g.moveTo(50, 90); g.bezierCurveTo(26, 82, 12, 58, 17, 41); g.bezierCurveTo(21, 27, 37, 24, 50, 29);
@@ -201,10 +202,27 @@ window.TREASURES = (() => {
       body(); outline(g, L);
       shine(g, 36, 40, 5, 3, -0.6); circ(g, 50, 21, 2.4); g.fillStyle = "rgba(255,255,255,.9)"; g.fill();
     },
+    acorn(g, L) {
+      // the nut: a plump gold egg, a little point at the bottom
+      const nut = () => { g.beginPath(); g.moveTo(22, 46); g.bezierCurveTo(20, 70, 36, 86, 50, 91); g.bezierCurveTo(64, 86, 80, 70, 78, 46); g.closePath(); };
+      nut(); g.fillStyle = GOLD; g.fill();
+      shadeIn(g, nut, GOLD_M, 0, 0, 70, 74, 24, 30);
+      nut(); outline(g, L);
+      shine(g, 34, 60, 4, 8, 0.3);
+      // the cap: a darker gold dome with a criss-cross of scales and a stalk
+      const cap = () => { g.beginPath(); g.moveTo(14, 50); g.bezierCurveTo(12, 26, 34, 16, 50, 16); g.bezierCurveTo(66, 16, 88, 26, 86, 50); g.quadraticCurveTo(50, 58, 14, 50); g.closePath(); };
+      cap(); g.fillStyle = GOLD_D; g.fill();
+      g.save(); cap(); g.clip(); g.strokeStyle = "#c9842a"; g.lineWidth = 2.2;
+      for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(50 + k * 12 - 20, 14); g.lineTo(50 + k * 12 + 20, 56); g.moveTo(50 + k * 12 + 20, 14); g.lineTo(50 + k * 12 - 20, 56); g.stroke(); }
+      ell(g, 40, 26, 14, 5, -0.3); g.fillStyle = "rgba(255,240,184,.7)"; g.fill();
+      g.restore();
+      cap(); outline(g, L);
+      g.beginPath(); g.moveTo(50, 17); g.quadraticCurveTo(51, 8, 58, 5); g.strokeStyle = O; g.lineWidth = L * 1.9; g.stroke(); g.strokeStyle = GOLD_D; g.lineWidth = L * 0.8; g.stroke();
+    },
   };
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1 };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22] };
 
   function draw(g, id, s, o) {
     o = o || {};

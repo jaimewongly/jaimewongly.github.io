@@ -8,7 +8,7 @@
   const TRACKS = window.TRACKS && window.TRACKS.length ? window.TRACKS : [TRACK];
   let T = TRACKS[0];
   const A = ART, SEG = T.SEG;
-  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE };
+  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE, treetop: window.TREETOP || window.SCENE };
   const TH = () => THEMES[T.theme] || SCENE;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, p) => a + (b - a) * p;
@@ -99,6 +99,7 @@
     if (window.WEST) WEST.bake(SP, WORLD_W);   // Tumbleweed Gulch's own things (js/scenery-west.js)
     if (window.MOUNTAIN) MOUNTAIN.bake(SP, WORLD_W);   // Rocky Mountain Trek's own things, the tunnel too (js/scenery-mountain.js)
     if (window.SKYWORLD) SKYWORLD.bake(SP, WORLD_W);   // Castle in the Clouds: the bridges, the castle, the sky isles (js/scenery-sky.js)
+    if (window.TREETOP) TREETOP.bake(SP, WORLD_W);   // Treetop City: the lanterns, the canopy bridge, the treehouses (js/scenery-tree.js)
     if (window.SCENE && SCENE.vividAll && !Q.has("soft")) SCENE.vividAll(SP);   // the bolder, punchier colours (?soft: the old look)
     for (const tr of TRACKS) { const th = THEMES[tr.theme]; try { CARD[tr.id] = th && th.card ? th.card(200, 112, SP).toDataURL() : ""; } catch (e) { CARD[tr.id] = ""; } }
   }
