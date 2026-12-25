@@ -76,7 +76,7 @@
     const v = obj("cozy.town"), pick = {};
     T.ORDER.forEach((id) => { if (typeof v[id] === "string") pick[id] = T.version(id, v[id]).id; });
     if (typeof v.museum === "string") pick.museum = T.version("museum", v.museum).id;
-    ["speedway", "speedkart"].forEach((k) => { if (typeof v[k] === "string") pick[k] = T.version(k, v[k]).id; });   // the Speedway's stand and its kart out front
+    if (typeof v.speedway === "string") pick.speedway = T.version("speedway", v.speedway).id;   // the Speedway's look
     return pick;
   }
   let pick = loadPick();
@@ -228,7 +228,6 @@
     if (isWide) { const sx = Math.min(innerWidth / 1100, ($("map").clientHeight || innerHeight - 76) / 622), vw = innerWidth / sx; trainRange = [550 - vw / 2 - 40, 550 + vw / 2 + 110]; }
     else if (mid || shrink) { const m = $("map"), vw = mid ? Math.min(1150, PH * (m.clientWidth || innerWidth) / (m.clientHeight || PH)) : innerWidth / s; trainRange = [195 - vw / 2 - 40, 195 + vw / 2 + 110]; }
     else trainRange = [-40, 500];
-    if (T.setSpeedKart) T.setSpeedKart(pick.speedkart);
     let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), ink: INK_TEST, on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange, speedNew: !played(SPEED) });
     let vb = L.viewBox, aspect = L.aspect || "xMinYMin slice";
     if (shrink) {
@@ -273,20 +272,18 @@
   // Edit town's place tabs, in Jaime's order (2026-12-23), and the short names they show
   const TABS = [["castle", "Castle"], ["observatory", "Observatory"], ["windmill", "Windmill"], ["booknook", "Book Nook"], ["bakery", "Bakery"],
     ["cottage", "Cottage"], ["fair", "Fair"], ["station", "Station"], ["harbour", "Harbour"], ["clock", "Square"], ["speedway", "Speedway"]];
-  // the Speedway's two rows (its stand's look, the kart out front) and the museum's looks are not places with games
-  const EXTRA = { museum: () => ({ name: T.MUSEUM.name, list: T.MUSEUM.looks }), speedway: () => ({ name: "Speedway", list: T.SPEEDWAY.looks }),
-    speedkart: () => ({ name: "Kart by the stand", list: T.SPEEDWAY.karts, small: true }) };
+  // the Speedway's looks and the museum's looks are not places with games
+  const EXTRA = { museum: () => ({ name: T.MUSEUM.name, list: T.MUSEUM.looks }), speedway: () => ({ name: "Speedway", list: T.SPEEDWAY.looks }) };
   function editBody(only) {
-    if (T.setSpeedKart) T.setSpeedKart(pick.speedkart);   // the stand's pictures show the kart picked
     const can = swappable(), order = TABS.map((t) => t[0]).filter((id) => can.includes(id)).concat(can.filter((id) => !TABS.some((t) => t[0] === id)));
-    if (T.speedwayOn && T.speedwayOn() && !only) order.push("speedway", "speedkart");   // the Speedway: the stand, then whose kart
+    if (T.speedwayOn && T.speedwayOn() && !only) order.push("speedway");   // the Speedway's looks
     if (T.museumOn() && !only) order.push("museum");   // the museum's looks, last in the list
     const placeName = (id) => (EXTRA[id] ? EXTRA[id]().name : T.PLACES[id].name), listOf = (id) => (EXTRA[id] ? EXTRA[id]().list : T.BUILDINGS[id]);
-    const tabs = only ? "" : `<nav class="etabs" aria-label="Jump to a place">${order.filter((id) => id !== "speedkart").map((id, i) => `<button type="button" class="chip et${i ? "" : " on"}" data-jump="${id}">${esc((TABS.find((t) => t[0] === id) || [0, placeName(id)])[1])}</button>`).join("")}</nav>`;
+    const tabs = only ? "" : `<nav class="etabs" aria-label="Jump to a place">${order.map((id, i) => `<button type="button" class="chip et${i ? "" : " on"}" data-jump="${id}">${esc((TABS.find((t) => t[0] === id) || [0, placeName(id)])[1])}</button>`).join("")}</nav>`;
     const rows = (only ? [only] : order).map((id) => {
-      const list = listOf(id), cur = T.version(id, pick[id]).id, four = list.length >= 4, small = EXTRA[id] && EXTRA[id]().small;
+      const list = listOf(id), cur = T.version(id, pick[id]).id, four = list.length >= 4;
       return `<section class="row" id="er-${id}" data-row="${id}"><h3>${esc(placeName(id))}<small>now: ${esc(T.version(id, cur).name)}</small></h3>
-        <div class="opts${four ? " c4" : ""}" role="radiogroup" aria-label="${esc(placeName(id))}">${list.map((e) => `<button type="button" class="o${e.id === cur ? " on" : ""}" role="radio" aria-checked="${e.id === cur}" data-swap="${id}" data-v="${e.id}">${e.id === cur ? `<span class="ck">${CHECK}</span>` : ""}${T.icon(id, e.id, small ? 70 : four ? 64 : 80, small ? 62 : four ? 64 : 74)}<b>${esc(e.name)}</b></button>`).join("")}</div></section>`;
+        <div class="opts${four ? " c4" : ""}" role="radiogroup" aria-label="${esc(placeName(id))}">${list.map((e) => `<button type="button" class="o${e.id === cur ? " on" : ""}" role="radio" aria-checked="${e.id === cur}" data-swap="${id}" data-v="${e.id}">${e.id === cur ? `<span class="ck">${CHECK}</span>` : ""}${T.icon(id, e.id, four ? 64 : 80, four ? 64 : 74)}<b>${esc(e.name)}</b></button>`).join("")}</div></section>`;
     }).join("");
     const title = only ? `Swap the ${T.PLACES[only].name}` : "Edit town";
     return `<div class="sh">${BRUSH(24)}<div><h2 id="sheet-h">${esc(title)}</h2><p>The games inside stay the same.</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
@@ -448,7 +445,7 @@
     const jump = el.closest("[data-jump]");
     if (jump) { snd("tick"); const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
       if (box && row) { clearTimeout(jumpLock); jumpLock = setTimeout(() => { jumpLock = 0; }, 700); box.scrollTo({ top: row.offsetTop - (tabs ? tabs.offsetHeight + 6 : 0), behavior: "smooth" }); } markTab(jump.dataset.jump); return; }
-    if (el.closest("[data-reset]")) { snd("reset"); put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); delete pick.museum; delete pick.speedway; delete pick.speedkart; refreshSheet(); render(); return; }
+    if (el.closest("[data-reset]")) { snd("reset"); put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); delete pick.museum; delete pick.speedway; refreshSheet(); render(); return; }
     const sw = el.closest("[data-swap]");
     if (sw) { buzz("light"); snd("swap"); savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
     if (el.closest("[data-close]")) { snd("close"); if (wide() && $("sheet").hidden) { open = null; showPanel(); render(); } else closeSheet(); return; }

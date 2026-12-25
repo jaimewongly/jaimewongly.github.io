@@ -2307,7 +2307,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   }
   const unalias = (place, id) => ((ALIAS[place] || {})[id]) || id;
   // "museum" is not one of the places (it has no games, and the closet never lists it): its looks live in MUSEUM_LOOKS
-  const version = (place, id) => { const l = place === "museum" ? MUSEUM_LOOKS : place === "speedway" ? SPEED_LOOKS : place === "speedkart" ? SPEED_KARTS : BUILDINGS[place] || [], k = unalias(place, id); return l.find((e) => e.id === k) || l[0]; };
+  const version = (place, id) => { const l = place === "museum" ? MUSEUM_LOOKS : place === "speedway" ? SPEED_LOOKS : BUILDINGS[place] || [], k = unalias(place, id); return l.find((e) => e.id === k) || l[0]; };
 
   // option tile picture for one version
   function icon(place, id, px, maxH) {
@@ -2413,57 +2413,30 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     <path d="M-40,8 q4,-3 8,0 M24,9 q4,-3 8,0 M-66,${t + 9} q4,-3 8,0 M60,${t + 10} q4,-3 8,0" fill="none" stroke="#dcc79c" stroke-width="2" stroke-linecap="round"/>`; };
 
   // ---------- the Speedway (Jaime, 2026-12-25): the town's home for Toot Toot Rally (../racer/) ----------
-  // Not a place with games, like the museum: a building of its own that opens the racer. A little grandstand with a
-  // checkered flag, bunting from its roof to two poles, a tiny looping track with red and white kerbs (purposeful
-  // stripes) and a kart zooming round it, a start arch saying "Toot Toot Rally", and one friend's own kart parked out
-  // front. Two Edit town rows: the stand's look (roof and bunting colours) and whose kart is out front (the racer's
-  // cast, racer/js/art.js ART.CAST: the same kart names and paint). Website only for now: the App Store app gets it in
-  // its first update, so speedwayOn() is false there (the app's build marks <html> with "app"; Capacitor says so too).
+  // Not a place with games, like the museum: a building of its own that opens the racer. A grandstand with a clock in
+  // its gable (Jaime loves clocks) and a little gold trophy on top, a checkered flag, pennants strung to two poles, a
+  // tiny looping track with red and white kerbs (purposeful stripes) and a kart lapping it, and a start arch saying
+  // "Toot Toot Rally". Six looks in Edit town, each with its own touches, not just new paint (round 2, Jaime: "I think
+  // we can do better"; no friend in a kart here: they'd be drawn far smaller than the town's other friends).
+  // Website only for now: the App Store app gets it in its first update, so speedwayOn() is false there (the app's
+  // build marks <html> with "app"; Capacitor says so too).
   function speedwayOn() {
     try { if (document.documentElement.classList.contains("app")) return false; } catch (e) { /* no page */ }
     try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return false; } catch (e) { /* the website */ }
     return true;
   }
   const SPEED_BAND = 100;   // how much taller the phone town is for the Speedway's band
-  const SPEEDWAY = { name: "Speedway", sub: "kart racing", game: "Toot Toot Rally", url: "../racer/", get looks() { return SPEED_LOOKS; }, get karts() { return SPEED_KARTS; } };
-  // the racer's cast and their karts (racer/js/art.js CAST: keep in step). Pudding's id is "snowball" (the polar bear).
-  const SPEED_CAST = [["capy", "Capy", "Bubble Tub", "#2fa8f0", "#fffaf3"], ["pepper", "Pepper", "Blimp Buggy", "#ff5a4e", "#1fc2b0"], ["luigi", "Luigi", "Yarn Racer", "#2f2b3a", "#fffaf3"],
-    ["daisy", "Daisy", "Carrot Rocket", "#ff7417", "#2fbf4a"], ["lion", "Lion", "Royal Rook", "#d81f3c", "#ffc61a"], ["cheese", "Cheese", "Hamster Ball", "#ffb21a", "#ff8a00"],
-    ["gator", "Pickle", "Swamp Skimmer", "#25b04f", "#1b8a3d"], ["leelee", "Leelee", "Steamer Zoomer", "#7cc61e", "#e9b04f"], ["tumble", "Tumble", "Sock Drawer Dash", "#8a52f0", "#ffc61a"],
-    ["baba", "Baba", "Choo-Choo Cruiser", "#e8302f", "#3a2f36"], ["skunky", "Skunky", "Cookie Tin", "#14bcc4", "#fff1dc"], ["jingles", "Jingles", "Big Top Buggy", "#ff2d55", "#ffd21a"],
-    ["mabel", "Mabel", "Mailbox Zip", "#ffc800", "#ff4b3a"], ["snowball", "Pudding", "Starry Sled", "#2f45b8", "#fffaf3"], ["hazel", "Hazel", "Acorn Roller", "#c8641c", "#7a4a22"],
-    ["lenteja", "Lenteja", "Pom-Pom Plush", "#e23d9c", "#fff1dc"], ["pip", "Pip", "Beach Bopper", "#00b4c8", "#fffaf3"], ["snowpig", "Snowball", "Ribbon Runner", "#2fd09a", "#ff6fae"],
-    ["camel", "Camel", "Parcel Hauler", "#f2a51a", "#e2402c"], ["rosie", "Rosie", "Teacup Twirler", "#fffaf3", "#ff5fa0"]];
-  // the friends' party pictures (the town's own, img/friends/party-<id>.png) are 220 tall at one scale: their widths
-  const SPEED_W = { luigi: 168, capy: 132, skunky: 207, baba: 139, jingles: 147, tumble: 165, rosie: 175, lion: 150, cheese: 134, leelee: 144, gator: 167, camel: 123,
-    daisy: 134, pepper: 146, pip: 126, mabel: 149, snowball: 138, hazel: 210, lenteja: 165, snowpig: 157 };
-  // a friend's own kart seen from the side, facing left, its wheels on 0,0; the driver sits in it (head and shoulders
-  // above the tub). Clip ids are numbered so two karts on one page never share one.
-  let kartN = 0;
-  function speedKart(c, o = {}) {
-    const [id, , , body, trim] = c, n = ++kartN, h = 30, w = h * (SPEED_W[id] || 150) / (id === "daisy" ? 233 : 220);
-    const pale = body.toLowerCase() === "#fffaf3";
-    return `<defs><clipPath id="twk${n}"><rect x="-30" y="-48" width="60" height="37"/></clipPath></defs>
-    <g clip-path="url(#twk${n})"${o.ink ? ` filter="url(#twInk)"` : ""}><image href="img/friends/party-${id}.png" x="${(2 - w / 2).toFixed(1)}" y="-40" width="${w.toFixed(1)}" height="${h}" preserveAspectRatio="xMidYMax meet"/></g>
-    <path d="M-17,-7 Q-18,-14 -10,-14 H-6 L-3,-11 H8 Q15,-11 16,-6 L16,-4 Q16,-2 13,-2 H-14 Q-17,-2 -17,-7Z" fill="${body}" ${S}/>
-    <path d="M-14,-6.5 H13" stroke="${trim}" stroke-width="2.6" stroke-linecap="round"/>${pale ? `<path d="M-14,-6.5 H13" stroke="${INK}" stroke-width=".8" stroke-dasharray="1 3" opacity=".5"/>` : ""}
-    <path d="M-12,-14 L-15,-19" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><circle cx="-15.5" cy="-19.5" r="2.2" fill="${YEL}" ${S15}/>
-    <circle cx="-10" cy="-1.5" r="4.4" fill="#5b4a52" ${S}/><circle cx="-10" cy="-1.5" r="1.5" fill="${CREAM}"/>
-    <circle cx="10" cy="-1.5" r="4.4" fill="#5b4a52" ${S}/><circle cx="10" cy="-1.5" r="1.5" fill="${CREAM}"/>`;
-  }
-  // the little kart that zooms round, seen from above, pointing along +x
-  const zoomKart = `<rect x="-5.5" y="-4.4" width="3" height="2" rx=".8" fill="${INK}"/><rect x="2.5" y="-4.4" width="3" height="2" rx=".8" fill="${INK}"/>
+  const SPEEDWAY = { name: "Speedway", sub: "kart racing", game: "Toot Toot Rally", url: "../racer/", get looks() { return SPEED_LOOKS; } };
+  // the little kart that laps the oval, seen from above, pointing along +x
+  const zoomKart = (body = "#ffc800", helm = CORAL) => `<rect x="-5.5" y="-4.4" width="3" height="2" rx=".8" fill="${INK}"/><rect x="2.5" y="-4.4" width="3" height="2" rx=".8" fill="${INK}"/>
     <rect x="-5.5" y="2.4" width="3" height="2" rx=".8" fill="${INK}"/><rect x="2.5" y="2.4" width="3" height="2" rx=".8" fill="${INK}"/>
-    <path d="M-6,-2.6 H3 Q7,-2.6 7,0 Q7,2.6 3,2.6 H-6Z" fill="#ffc800" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/><circle cx="-1.5" cy="0" r="1.9" fill="${CORAL}" stroke="${INK}" stroke-width="1"/>`;
-  // the zooming kart's lap: round the middle of the track (centre 0,-16; 51 x 12), left to right along the front
+    <path d="M-6,-2.6 H3 Q7,-2.6 7,0 Q7,2.6 3,2.6 H-6Z" fill="${body}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/><circle cx="-1.5" cy="0" r="1.9" fill="${helm}" stroke="${INK}" stroke-width="1"/>`;
+  // its lap: round the middle of the track (centre 0,-16), left to right along the front
   const LAP = { cx: 0, cy: -16, rx: 50, ry: 11.5 };
+  const lapAt = (t) => [LAP.cx + LAP.rx * Math.cos(t), LAP.cy + LAP.ry * Math.sin(t), Math.atan2(-LAP.ry * Math.cos(t), LAP.rx * Math.sin(t)) * 180 / Math.PI];
   function lapFrames() {
     const N = 48, f = [];
-    for (let i = 0; i <= N; i++) {
-      const t = Math.PI / 2 - (2 * Math.PI * i) / N, x = LAP.cx + LAP.rx * Math.cos(t), y = LAP.cy + LAP.ry * Math.sin(t);
-      const a = Math.atan2(-LAP.ry * Math.cos(t), LAP.rx * Math.sin(t)) * 180 / Math.PI;   // the way it is heading
-      f.push(`${(100 * i / N).toFixed(2)}%{transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a.toFixed(1)}deg)}`);
-    }
+    for (let i = 0; i <= N; i++) { const [x, y, a] = lapAt(Math.PI / 2 - (2 * Math.PI * i) / N); f.push(`${(100 * i / N).toFixed(2)}%{transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a.toFixed(1)}deg)}`); }
     return `@keyframes tw-lap{${f.join("")}}`;
   }
   // a checkered flag on a pole, the pole's foot at x,y
@@ -2471,65 +2444,99 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     let c = ""; for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) c += `<rect x="${x + k * s}" y="${y - h + r * s}" width="${s}" height="${s}" fill="${(r + k) % 2 ? INK : CREAM}"/>`;
     return `<path d="M${x},${y} V${y - h}" ${S}/>${c}<rect x="${x}" y="${y - h}" width="${4 * s}" height="${3 * s}" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;
   }
-  // bunting: a soft string from (x0,y0) to (x1,y1), little triangles in the look's colours
-  function bunting(x0, y0, x1, y1, cols, sag = 6) {
-    const mx = (x0 + x1) / 2, my = Math.max(y0, y1) + sag, n = 4; let t = "";
+  // pennants on a soft string from (x0,y0) to (x1,y1): triangles, hearts, stars or round flags, in turn
+  function pennants(x0, y0, x1, y1, cols, shape = "tri", sag = 6, n = 4) {
+    const mx = (x0 + x1) / 2, my = Math.max(y0, y1) + sag; let t = "";
     for (let i = 1; i <= n; i++) {
-      const u = i / (n + 1), x = (1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * mx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * my + u * u * y1;
-      t += `<path d="M${(x - 3).toFixed(1)},${y.toFixed(1)} L${(x + 3).toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y + 5.5).toFixed(1)}Z" fill="${cols[(i - 1) % cols.length]}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>`;
+      const u = i / (n + 1), x = (1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * mx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * my + u * u * y1, c = cols[(i - 1) % cols.length];
+      if (shape === "heart") t += heart(x, y + 3, .62, c, 1.1);
+      else if (shape === "star") t += star(x, y + 3.4, 3.4, c);
+      else if (shape === "round") t += `<path d="M${(x - 3).toFixed(1)},${y.toFixed(1)} h6 v2.6 a3,3 0 0 1 -6,0Z" fill="${c}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>`;
+      else t += `<path d="M${(x - 3).toFixed(1)},${y.toFixed(1)} L${(x + 3).toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y + 5.5).toFixed(1)}Z" fill="${c}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>`;
     }
     return `<path d="M${x0},${y0} Q${mx},${my} ${x1},${y1}" fill="none" stroke="${INK}" stroke-width="1.2"/>${t}`;
   }
-  // the whole Speedway, its track's front edge on 0,0. look: an SPEED_LOOKS entry; kart: an SPEED_CAST entry;
-  // o.move: the zooming kart laps (the map; still in pictures); o.ink: the driver gets the town's outline rim
-  function speedwayArt(look, kart, o = {}) {
-    const { roof, flags } = look;
-    let sc = ""; for (let i = 0; i < 7; i++) sc += `<path d="M${-44 + i * 10},-57 a5,4.4 0 0 0 10,0Z" fill="${CREAM}" ${S15}/>`;
-    let seats = ""; for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) seats += `<rect x="${-36.5 + i * 7.6}" y="${-50 + r * 6.4}" width="5" height="3.4" rx="1.2" fill="${r % 2 ? BLUE : CORAL}"/>`;
-    // where the zooming kart stands still (pictures, reduced motion): on the front straight, right of the arch
-    const t0 = Math.PI / 2 - .6, sx = (LAP.rx * Math.cos(t0)).toFixed(1), sy = (LAP.cy + LAP.ry * Math.sin(t0)).toFixed(1), sa = (Math.atan2(-LAP.ry * Math.cos(t0), LAP.rx * Math.sin(t0)) * 180 / Math.PI).toFixed(1);
-    const still = `transform:translate(${sx}px,${sy}px) rotate(${sa}deg)`;
+  const bulb = (x, y, r = 1.7) => `<circle cx="${x}" cy="${y}" r="${r + 1.3}" fill="#fff3b0" opacity=".75"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ffe36b" stroke="${INK}" stroke-width=".9"/>`;
+  const trophy = (x, y, s = 1) => g(x, y, s, `<path d="M-3.6,-1 H3.6 V1.6 H-3.6Z" fill="#c99560" ${S15}/><path d="M-1.2,-1 V-3.6 H1.2 V-1Z" fill="#f2c14e" ${S15}/>
+    <path d="M-4.6,-9.6 H4.6 Q4.6,-3.6 0,-3.6 Q-4.6,-3.6 -4.6,-9.6Z" fill="#f2c14e" ${S15}/><path d="M-4.4,-8.4 q-3,0 -2.4,2.4 q.4,1.4 2.8,1.2 M4.4,-8.4 q3,0 2.4,2.4 q-.4,1.4 -2.8,1.2" fill="none" ${S15}/>
+    <path d="M-2,-8.4 q.4,2.4 1.6,3" fill="none" stroke="${CREAM}" stroke-width="1.1" stroke-linecap="round"/>`);
+  // a round clock face, the hands at ten past ten
+  const clockFace = (x, y, r, rim = CREAM, face = CREAM) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${rim}" ${S}/>${rim !== face ? `<circle cx="${x}" cy="${y}" r="${(r * .72).toFixed(2)}" fill="${face}" ${S15}/>` : ""}
+    <path d="M${x},${y} L${(x - r * .38).toFixed(2)},${(y - r * .28).toFixed(2)} M${x},${y} L${(x + r * .3).toFixed(2)},${(y - r * .52).toFixed(2)}" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r=".9" fill="${INK}"/>
+    <path d="M${x},${(y - r * .62).toFixed(2)} v1 M${x},${(y + r * .62).toFixed(2)} v-1 M${(x - r * .62).toFixed(2)},${y} h1 M${(x + r * .62).toFixed(2)},${y} h-1" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>`;
+
+  // The whole Speedway, its track's front edge on 0,0. L: a look (SPEED_LOOKS below). o.move: the kart laps (the map;
+  // pictures keep it still on the front straight)
+  function speedwayArt(L, o = {}) {
+    const R = L.roof, P = L.pole || CREAM;
+    let scal = ""; for (let i = 0; i < 8; i++) scal += `<path d="M${-44 + i * 11},-56 a5.5,4.6 0 0 0 11,0Z" fill="${L.scallop ? L.scallop[i % L.scallop.length] : CREAM}" ${S15}/>`;
+    let seats = ""; for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) seats += `<rect x="${-34.4 + i * 7.6}" y="${-50.5 + r * 6.2}" width="5" height="3.4" rx="1.2" fill="${L.seats[r % L.seats.length]}"/>`;
+    const t0 = Math.PI / 2 - .26, [sx, sy, sa] = lapAt(t0), still = `transform:translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) rotate(${sa.toFixed(1)}deg)`;
+    const kart = zoomKart(L.kart, L.helm), ex = L.extra || {};
     return `
-    <path d="M-58,-24 V-62" ${S}/><circle cx="-58" cy="-63" r="2" fill="${YEL}" ${S15}/><path d="M62,-24 V-62" ${S}/><circle cx="62" cy="-63" r="2" fill="${YEL}" ${S15}/>
-    ${bunting(-58, -60, -44, -59, flags, 5)}${bunting(36, -58, 62, -60, flags.slice().reverse(), 5)}
-    <path d="M-40,-30 V-60 M28,-30 V-60" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M-42,-30 H30 V-53 H-42Z" fill="${WALL}" ${S}/>${seats}
-    <path d="M-42,-34.5 H30" stroke="${INK}" stroke-width="1.3"/>
-    <path d="M-48,-57 L-40,-69 H28 L36,-57Z" fill="${roof}" ${S}/>${sc}
-    <path d="M-36,-63 H24" stroke="${CREAM}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
-    ${checker(-6, -69, 17)}
-    ${g(45, -30, .92, speedKart(kart, o))}
-    <ellipse cx="0" cy="-15" rx="64" ry="18" fill="${GRASS2}" ${S}/>
+    <path d="M-62,-24 V-62 M62,-24 V-62" ${S}/>${L.poleTop ? L.poleTop(-62, -64) + L.poleTop(62, -64) : `<circle cx="-62" cy="-64" r="2.3" fill="${L.flags[0]}" ${S15}/><circle cx="62" cy="-64" r="2.3" fill="${L.flags[0]}" ${S15}/>`}
+    ${pennants(-62, -61, -45, -59, L.flags, L.pen, 5, 3)}${pennants(45, -59, 62, -61, L.flags.slice().reverse(), L.pen, 5, 3)}
+    ${ex.behind || ""}
+    <path d="M-36,-30 V-58 M36,-30 V-58" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M-36,-31 V-57 M36,-31 V-57" stroke="${P}" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M-38,-30 H38 V-53 H-38Z" fill="${L.wall || WALL}" ${S}/>${seats}
+    <path d="M-38,-33.6 H38" stroke="${INK}" stroke-width="1.3"/>
+    ${ex.front || ""}
+    <path d="M-45,-56 L-38,-67 H38 L45,-56Z" fill="${R}" ${S}/>${scal}
+    ${L.stripes ? `<path d="M-30,-67 L-34,-56 M-15,-67 L-17,-56 M0,-67 V-56 M15,-67 L17,-56 M30,-67 L34,-56" stroke="${L.stripes}" stroke-width="3.4"/><path d="M-45,-56 L-38,-67 H38 L45,-56Z" fill="none" ${S}/>` : ""}
+    ${ex.roof || ""}
+    ${L.rays ? `<g>${Array.from({ length: 10 }, (_, i) => { const a = Math.PI + (i + .5) * Math.PI / 10; return `<path d="M${(9.5 * Math.cos(a)).toFixed(1)},${(-72 + 9.5 * Math.sin(a)).toFixed(1)} L${(15 * Math.cos(a)).toFixed(1)},${(-72 + 15 * Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="M${(9.5 * Math.cos(a)).toFixed(1)},${(-72 + 9.5 * Math.sin(a)).toFixed(1)} L${(15 * Math.cos(a)).toFixed(1)},${(-72 + 15 * Math.sin(a)).toFixed(1)}" stroke="${L.rays}" stroke-width="2.2" stroke-linecap="round"/>`; }).join("")}</g>` : ""}
+    <path d="M-13,-66 V-72 Q0,-86 13,-72 V-66Z" fill="${L.gable || R}" ${S}/>
+    ${clockFace(0, -72.5, 7.2, L.clockRim || CREAM, CREAM)}
+    ${L.top ? L.top(0, -84.5) : trophy(0, -84.6, .92)}
+    ${checker(-40, -67, 16)}
+    <ellipse cx="0" cy="-15" rx="64" ry="18" fill="${L.verge || GRASS2}" ${S}/>
     <ellipse cx="0" cy="-16" rx="61" ry="15.5" fill="#c3b6ad" stroke="none"/>
     <ellipse cx="0" cy="-16" rx="61" ry="15.5" fill="none" stroke="${CREAM}" stroke-width="3"/>
     <ellipse cx="0" cy="-16" rx="61" ry="15.5" fill="none" stroke="#f0745c" stroke-width="3" stroke-dasharray="5.5 5.5"/>
     <ellipse cx="0" cy="-16" rx="62.6" ry="17" fill="none" stroke="${INK}" stroke-width="1.4"/>
-    <ellipse cx="0" cy="-16" rx="40" ry="6.4" fill="${GRASS2}" ${S}/>
-    <path d="M-22,-17.5 q2,-2 4,0 M14,-15.5 q2,-2 4,0" fill="none" stroke="${CREAM}" stroke-width="1.3" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-16" rx="40" ry="6.4" fill="${L.infield || GRASS2}" ${S}/>
+    ${ex.infield || `<path d="M-22,-17.5 q2,-2 4,0 M14,-15.5 q2,-2 4,0" fill="none" stroke="${CREAM}" stroke-width="1.3" stroke-linecap="round"/>`}
     ${(() => { let c = ""; for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) c += `<rect x="${-2 + r * 2.4}" y="${-9.2 + k * 2.4}" width="2.4" height="2.4" fill="${(r + k) % 2 ? INK : CREAM}"/>`; return c; })()}
-    ${o.move ? `<style>${lapFrames()}</style><g class="mv-kart" style="${still};animation:tw-lap 7s linear infinite"><g transform="scale(1.25)">${zoomKart}</g></g>` : `<g transform="translate(${sx} ${sy}) rotate(${sa}) scale(1.25)">${zoomKart}</g>`}
-    <path d="M-32,4 V-26 M32,4 V-26" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M-32,4 V-26 M32,4 V-26" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>
-    <rect x="-36" y="-36" width="72" height="13" rx="6.5" fill="${flags[0]}" ${S}/>
-    <text x="0" y="-26.6" text-anchor="middle" font-size="8.6" font-weight="900" fill="${CREAM}" stroke="${INK}" stroke-width="2.2" paint-order="stroke" letter-spacing=".1">Toot Toot Rally</text>
-`;
+    ${o.move ? `<style>${lapFrames()}</style><g class="mv-kart" style="${still};animation:tw-lap 7s linear infinite"><g transform="scale(1.3)">${kart}</g></g>` : `<g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${sa.toFixed(1)}) scale(1.3)">${kart}</g>`}
+    <path d="M-33,4 V-24 M33,4 V-24" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="M-33,3 V-24 M33,3 V-24" stroke="${P}" stroke-width="2.2" stroke-linecap="round"/>
+    ${ex.posts || ""}
+    <path d="M-38,-23 V-33 Q-38,-38 -33,-38 Q0,-44 33,-38 Q38,-38 38,-33 V-23 Q0,-28 -38,-23Z" fill="${L.banner}" ${S}/>
+    <text x="0" y="-27.4" text-anchor="middle" font-size="8.4" font-weight="900" fill="${CREAM}" stroke="${INK}" stroke-width="2.2" paint-order="stroke" letter-spacing=".1">Toot Toot Rally</text>
+    ${L.archTop ? L.archTop() : `<circle cx="-38" cy="-38" r="2.6" fill="${L.flags[1]}" ${S15}/><circle cx="38" cy="-38" r="2.6" fill="${L.flags[1]}" ${S15}/>`}`;
   }
-  const SPEED_BOX = [-68, -88, 136, 104];
-  // the stand's looks: the roof, then the bunting (its first colour is the start arch's banner)
-  const SPEED_LOOKS = [["cherry", "Cherry", "#f0745c", ["#f0745c", YEL, BLUE]], ["sky", "Sky blue", "#8fc3ea", ["#5aa9e0", CREAM, YEL]], ["mint", "Mint", TEAL, ["#3fae9f", PINK, YEL]],
-    ["sunny", "Sunny", "#ffd166", ["#e8984a", CORAL, TEAL]], ["berry", "Berry", "#ff8fb0", ["#e0607e", CREAM, "#c7a6ef"]], ["midnight", "Midnight", "#6c6a9e", ["#4f4d84", YEL, PINK]]]
-    .map(([id, name, roof, flags]) => ({ id, name, roof, flags, draw: (o = {}) => speedwayArt({ roof, flags }, kartNow(), o), box: SPEED_BOX }));
-  const SPEED_KARTS = SPEED_CAST.map((c) => ({ id: c[0], name: `${c[1]}'s ${c[2]}`, cast: c, draw: () => speedKart(c), box: [-21, -42, 42, 48] }));
-  // the kart the stand's option pictures show (Edit town): the one picked, set by town.js (setSpeedKart)
-  let kartPicked = null;
-  const kartNow = () => (SPEED_KARTS.find((k) => k.id === kartPicked) || SPEED_KARTS[0]).cast;
-  const setSpeedKart = (id) => { kartPicked = id || null; };
-  const speedPick = (pick = {}) => ({ look: version("speedway", pick.speedway), kart: version("speedkart", pick.speedkart) });
-  const speedDraw = (pick, o = {}) => { const p = speedPick(pick); return speedwayArt(p.look, p.kart.cast, o); };
+  // a wooden flower planter
+  const planter = (x, y, s = 1) => g(x, y, s, `<path d="M-9,0 L-8,-7 H8 L9,0Z" fill="${WOOD}" ${S15}/><path d="M-8,-4 H8" stroke="${INK}" stroke-width="1"/>${flowers(-4, -9)}${flowers(4, -10, PINK)}`);
+  const SPEED_BOX = [-68, -92, 136, 108];
+  // the six looks (round 2): each its own touches, not only colours
+  const archBulbs = () => { let b = ""; for (let i = 0; i <= 6; i++) { const u = i / 6, x = -34 + 68 * u, y = -39.4 - 4 * Math.sin(Math.PI * u); b += bulb(x.toFixed(1), y.toFixed(1), 1.2); } return b; };
+  const SPEED_LOOKS = [
+    { id: "classic", name: "Classic red", roof: "#f0745c", stripes: CREAM, scallop: [CREAM, "#f0745c"], seats: ["#f0745c", CREAM, "#f0745c"], banner: "#e8574a", flags: ["#f0745c", CREAM, "#f0745c"], kart: "#ffc800", helm: "#f0745c" },
+    { id: "seaside", name: "Seaside blue", roof: "#7cbbe8", gable: "#5aa9e0", scallop: [CREAM], seats: ["#5aa9e0", CREAM, "#9cc7ea"], banner: "#4f97d6", flags: ["#5aa9e0", CREAM, YEL], pen: "round", clockRim: "#e0b04a", pole: "#ffd9d0",
+      kart: CREAM, helm: "#4f97d6", verge: "#f6e3b4",
+      extra: { behind: `<circle cx="-50" cy="-40" r="5.4" fill="none" stroke="${INK}" stroke-width="5.6"/><circle cx="-50" cy="-40" r="5.4" fill="none" stroke="${CREAM}" stroke-width="3.4"/><circle cx="-50" cy="-40" r="5.4" fill="none" stroke="#f0745c" stroke-width="3.4" stroke-dasharray="4.24 4.24"/><path d="M-50,-46 V-52" stroke="${INK}" stroke-width="1.2"/>`,
+        roof: `<path d="M-40,-62 q3,-2.4 6,0 q3,2.4 6,0 M28,-62 q3,-2.4 6,0 q3,2.4 6,0" fill="none" stroke="${CREAM}" stroke-width="1.5" stroke-linecap="round"/>`,
+        infield: `<path d="M-24,-17 q3,-2 6,0 q3,2 6,0 M12,-15.5 q3,-2 6,0 q3,2 6,0" fill="none" stroke="#5aa9e0" stroke-width="1.3" stroke-linecap="round"/>` },
+      infield: "#a8dcf0", top: (x, y) => g(x, y + 1.6, 1, `<path d="M0,-9 V0" ${S15}/><path d="M0,-9 L6,-2 H0Z" fill="${CREAM}" ${S15}/><path d="M-5,0 H5 L3,2.6 H-3Z" fill="#f0745c" ${S15}/>`) },
+    { id: "garden", name: "Garden mint", roof: TEAL, gable: "#5fb8ad", scallop: [CREAM, PINK], seats: ["#9fe0b8", PINK, "#9fe0b8"], banner: "#3fae9f", flags: [PINK, YEL, MINT], pen: "round", pole: "#9fe0b8", kart: PINK, helm: "#3fae9f",
+      extra: { roof: `${flowers(-30, -61)}${flowers(26, -61, PINK)}`, behind: `${planter(-49, -24)}${planter(49, -24)}`,
+        posts: `<path d="M-33,-4 q-3,-3 0,-6 q3,-3 0,-6 q-3,-3 0,-6 M33,-4 q3,-3 0,-6 q-3,-3 0,-6 q3,-3 0,-6" fill="none" stroke="#5fae6c" stroke-width="1.8" stroke-linecap="round"/><circle cx="-35.5" cy="-11" r="1.6" fill="${PINK}"/><circle cx="35.5" cy="-17" r="1.6" fill="${YEL}"/>`,
+        infield: `${flowers(-20, -18)}${flowers(14, -16, PINK)}` },
+      top: (x, y) => g(x, y + 2, 1, `<path d="M0,0 V-6" stroke="#5fae6c" stroke-width="1.8" stroke-linecap="round"/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(3 * Math.sin(a * Math.PI / 180)).toFixed(2)}" cy="${(-8 - 3 * Math.cos(a * Math.PI / 180)).toFixed(2)}" r="2.3" fill="${PINK}" stroke="${INK}" stroke-width="1"/>`).join("")}<circle cx="0" cy="-8" r="1.8" fill="${YEL}" stroke="${INK}" stroke-width="1"/>`) },
+    { id: "sunny", name: "Sunny gold", roof: "#ffd166", gable: "#f2b544", scallop: ["#fff1c4", "#ffb35c"], seats: ["#ffb35c", "#fff1c4", "#ffd166"], banner: "#e8984a", flags: ["#ffb35c", YEL, "#f0745c"], rays: "#ffd166", clockRim: "#ffe9a8",
+      kart: "#f0745c", helm: YEL, top: (x, y) => trophy(x, y, 1.25),
+      archTop: () => `${star(-38, -38, 4.2)}${star(38, -38, 4.2)}`, extra: { roof: `${star(-28, -61.5, 2.6, CREAM)}${star(28, -61.5, 2.6, CREAM)}` } },
+    { id: "berry", name: "Berry hearts", roof: "#ff8fb0", gable: "#f2739a", scallop: [CREAM, PINK], seats: [PINK, CREAM, "#ff8fb0"], banner: "#e0607e", flags: ["#ff7f9c", CREAM, "#c7a6ef"], pen: "heart", kart: "#c7a6ef", helm: "#ff7f9c",
+      archTop: () => `${heart(-38, -38, 1, "#ff7f9c")}${heart(38, -38, 1, "#ff7f9c")}`, top: (x, y) => heart(x, y + 1, 1.25, "#ff7f9c"),
+      poleTop: (x, y) => heart(x, y, .7, "#ff7f9c"), extra: { roof: `${heart(-28, -62, .55, CREAM)}${heart(28, -62, .55, CREAM)}`, infield: `${heart(-16, -16.5, .5, "#ff7f9c")}${heart(18, -15.5, .5, "#ff7f9c")}` } },
+    { id: "midnight", name: "Midnight lights", roof: "#6c6a9e", gable: "#57558a", scallop: ["#8d8bc0"], seats: ["#c7a6ef", "#ffe36b", "#c7a6ef"], banner: "#4f4d84", flags: [YEL, "#c7a6ef", CREAM], pen: "star", wall: "#e9e4f4", kart: "#7cc9c0", helm: YEL,
+      clockRim: "#ffe36b", top: (x, y) => `<path transform="translate(${x} ${y - 1})" d="M1.5,-6.4 A6.4,6.4 0 1 0 6.6,3.4 A5,5 0 0 1 1.5,-6.4Z" fill="#ffe36b" ${S15}/>`,
+      archTop: archBulbs, poleTop: (x, y) => bulb(x, y, 2),
+      extra: { roof: `${[-38, -27, -16, 16, 27, 38].map((x) => bulb(x, -66.6, 1.4)).join("")}` } },
+  ].map((L) => ({ ...L, draw: (o = {}) => speedwayArt(L, o), box: SPEED_BOX }));
+  const speedDraw = (pick, o = {}) => speedwayArt(version("speedway", pick.speedway), o);
   // the phone band's own scenery, right of the road down to the dock (the Speedway stands on the left)
   const speedBand = () => `${patch(292, 562, 1.3)}${patch(70, 600, 1.1)}${tree(232, 556, .95)}${pine(262, 540, .85)}${tree(318, 548, 1)}${pine(352, 576, .9)}${tree(282, 590, .85, "#a5d99a")}${tree(374, 540, .8)}
-    ${flowers(248, 590)}${flowers(336, 592)}${bush(212, 596, .9)}${bunting(318, 532, 374, 524, ["#f0745c", YEL, BLUE], 7)}${tyres(178, 590)}${tyres(214, 548, 2)}`;
-  // a little stack of spare tyres (n high)
-  function tyres(x, y, n = 3) { let t = ""; for (let i = 0; i < n; i++) t += `<ellipse cx="${x}" cy="${y - i * 4.6}" rx="7" ry="3.4" fill="#5b4a52" ${S15}/><ellipse cx="${x}" cy="${y - i * 4.6 - .4}" rx="2.8" ry="1.2" fill="#3e3238"/>`; return t; }
+    ${flowers(248, 590)}${flowers(336, 592)}${bush(212, 596, .9)}${pennants(318, 532, 374, 524, ["#f0745c", YEL, BLUE], "tri", 7)}${planter(178, 596)}${bush(214, 552, .8)}${bush(222, 553, .7, "#8fcf8a")}`;
   // the "New!" sticker on the Speedway's sign until the racer has been opened (town.js says when): a little tilted coral tag
   const newTag = (x, y) => `<g transform="translate(${x} ${y}) rotate(9)"><rect x="-15" y="-8" width="30" height="16" rx="8" fill="#f0745c" ${S}/><text x="0" y="3.6" text-anchor="middle" font-size="9.5" font-weight="900" fill="${CREAM}">New!</text></g>`;
 
@@ -2578,7 +2585,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       // its friend move into the harbour bay, between the lighthouse and the dock, and the boat sails a little out
       museum: { pos: [320, 566 + D, .86], shore: -35, sign: [320, 574 + D], tap: [264, 498 + D, 122, 114], island: [122, 568 + D], friend: [140, 572 + D], boat: [88, 632 + D] },
       // the Speedway: in its band on the left, above the lighthouse; the grass and trees to its right fill the band
-      speedway: D ? { pos: [104, 584, 1], sign: [104, 588] } : null,
+      speedway: D ? { pos: [104, 591, 1], sign: [104, 594] } : null,
       back(o) {
         const sp = !!o.spread, X0 = sp ? -400 : -4, X1 = sp ? 790 : 394;
         const hills = `M${X0},118 ${sp ? "Q-300,66 -200,104 Q-150,84 -90,104 Q-50,84 -4,118" : ""} Q60,62 128,112 Q195,58 262,112 Q330,64 394,118 ${sp ? "Q450,78 520,110 Q640,60 790,112" : ""} V150 H${X0}Z`;
@@ -2749,7 +2756,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     const M = mus ? { ...mus, art: g(mus.pos[0], mus.pos[1], mus.pos[2] * K, museumSand(mus.shore) + version("museum", pick.museum).draw()) } : null;
     // the Speedway (website only for now): o.speedway true / false forces it (tests); o.speedNew: its sign wears "New!"
     const sp = (o.speedway != null ? o.speedway : speedwayOn()) && L.speedway ? L.speedway : null;
-    const SP = sp ? g(sp.pos[0], sp.pos[1], sp.pos[2] * K, speedDraw(pick, { move: !o.still, ink: true })) : "";
+    const SP = sp ? g(sp.pos[0], sp.pos[1], sp.pos[2] * K, speedDraw(pick, { move: !o.still })) : "";
     const feet = [L.friends.clock, mus && mus.friend ? mus.friend : L.friends.island, perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
     const friend = (i) => {
       const f = fr[i]; if (!f) return "";
@@ -2806,5 +2813,5 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   }
 
   window.TOWN_ART = { BUILDINGS, PLACES, ORDER, LAYOUTS, add, version, icon, draw, taps, spotlight, FONT, INK, museumOn, museumQ, museumTap, MUSEUM,
-    speedwayOn, speedwayTap, setSpeedKart, SPEEDWAY };
+    speedwayOn, speedwayTap, SPEEDWAY };
 })();
