@@ -1,0 +1,678 @@
+// Tootle Rally: the beauty layer for Tumbleweed Gulch (js/track-west.js), a little frontier town in a golden desert.
+// A warm sky over three rows of desert (hazy far mesas, red buttes with stripes of rock, sandy dunes with cacti); by the
+// road the town's main street (the saloon with its swinging doors, the general store, the boot shop with its big boot
+// sign, the post office and the sweet shop), the water tower, cacti in flower, fence rails, wagon wheels, a covered
+// wagon, the red canyon walls, the wooden bridge over the gulch, the ranch's windmill pump and the railway trestle.
+// Moving all the time: tumbleweeds rolling across the road and far off, dust devils swirling, the pump's wheel turning,
+// the bunting flapping, the saloon doors swinging, a little train chugging over the trestle, hawks circling high up,
+// and sand blowing past. Same house look as the other tracks: flat fills, the chunky brown outline, baked once.
+window.WEST = (() => {
+  "use strict";
+  const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  const SOFT = "#9a6e50", CREAM = "#fffdf8", CORAL = "#f08a7a", TEAL = "#7cc9c0", YEL = "#ffe08a", WOOD = "#c99560",
+    WOODD = "#a9784e", WOODL = "#ebc690", PINK = "#ffb8c8", BLUE = "#9cc7ea", RED = "#e98a62",
+    REDL = "#f4ad80", CACT = "#86c873", CACTL = "#b2e092", BOOT = "#c8714a", BOOTL = "#e89a66", DARK = "#7a5545";
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const mod = (v, m) => ((v % m) + m) % m;
+  let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const shadow = (g, x, y, rx, ry) => { ell(g, x, y, rx, ry); g.fillStyle = "rgba(90,60,40,.14)"; g.fill(); };
+  // a sign board's words, fitted to the board
+  function words(g, text, cx, cy, maxW, size, col) {
+    g.font = `600 ${size}px Fredoka, Nunito, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    const w = g.measureText(text).width; if (w > maxW) { size *= maxW / w; g.font = `600 ${size}px Fredoka, Nunito, system-ui, sans-serif`; }
+    g.fillStyle = col || O; g.fillText(text, cx, cy + size * 0.04);
+  }
+  // a cowboy boot standing (x = the heel's back, y = the sole), pointed toe to the right; s = size (about 100 x 100 at 1)
+  function boot(g, x, y, s, col, lw) {
+    const L = (lw || 5) / s;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    g.beginPath(); g.moveTo(6, -100); g.lineTo(10, -36); g.quadraticCurveTo(4, -14, 8, 0); g.lineTo(28, 0); g.lineTo(32, -6); g.lineTo(80, -6);
+    g.quadraticCurveTo(99, -6, 96, -14); g.quadraticCurveTo(84, -22, 62, -26); g.quadraticCurveTo(48, -30, 46, -46); g.lineTo(48, -100); g.quadraticCurveTo(27, -86, 6, -100); g.closePath(); fs(g, col, L);
+    rr(g, 8, -7, 22, 8, 2); fs(g, DARK, L * 0.7);   // the heel
+    g.beginPath(); g.moveTo(16, -84); g.quadraticCurveTo(28, -66, 18, -48); g.moveTo(38, -84); g.quadraticCurveTo(26, -66, 36, -48); g.moveTo(52, -20); g.quadraticCurveTo(70, -14, 86, -12);   // stitching
+    g.strokeStyle = YEL; g.lineWidth = L * 0.6; g.stroke();
+    g.restore();
+  }
+  // a frontier building front: a tall false front with a sign board, clapboards and a boardwalk
+  function frontier(g, wall, trim, sign, roofTop) {
+    shadow(g, 260, 512, 244, 9);
+    rr(g, 24, 470, 472, 34, 5); fs(g, WOOD, 6);   // the boardwalk
+    g.strokeStyle = WOODD; g.lineWidth = 3; for (let x = 70; x < 480; x += 52) { g.beginPath(); g.moveTo(x, 474); g.lineTo(x, 500); g.stroke(); }
+    g.beginPath(); g.moveTo(44, 470); g.lineTo(44, roofTop + 40); g.lineTo(100, roofTop + 40); g.lineTo(100, roofTop + 14); g.lineTo(160, roofTop + 14);
+    g.quadraticCurveTo(260, roofTop - 30, 360, roofTop + 14); g.lineTo(420, roofTop + 14); g.lineTo(420, roofTop + 40); g.lineTo(476, roofTop + 40); g.lineTo(476, 470); g.closePath(); fs(g, wall, 8);
+    g.strokeStyle = "rgba(122,78,50,.18)"; g.lineWidth = 3; for (let y = roofTop + 70; y < 460; y += 26) { g.beginPath(); g.moveTo(50, y); g.lineTo(470, y); g.stroke(); }
+    rr(g, 40, roofTop + 34, 440, 14, 5); fs(g, trim, 5);
+    rr(g, 110, roofTop + 56, 300, 62, 10); fs(g, CREAM, 6);
+    words(g, sign, 260, roofTop + 88, 270, 40);
+    return roofTop + 130;
+  }
+  function porch(g, y, col) {   // a porch roof on four posts, a scalloped edge
+    for (const x of [62, 186, 334, 458]) { rr(g, x - 8, y, 16, 470 - y, 4); fs(g, WOODL, 5); }
+    g.beginPath(); g.moveTo(30, y + 12); g.lineTo(52, y - 24); g.lineTo(468, y - 24); g.lineTo(490, y + 12); g.closePath(); fs(g, col, 6);
+    g.beginPath(); g.moveTo(30, y + 12); for (let i = 0; i < 10; i++) g.arc(53 + i * 46, y + 12, 23, Math.PI, 0, true); g.lineTo(490, y + 12); fs(g, CREAM, 4);
+  }
+  function windowBox(g, x, y, w, h, col) {
+    rr(g, x, y, w, h, 6); fs(g, "#a8dcf0", 6);
+    g.beginPath(); g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+    rr(g, x - 10, y - 4, 10, h + 8, 3); fs(g, col, 4); rr(g, x + w, y - 4, 10, h + 8, 3); fs(g, col, 4);
+  }
+  const barrelAt = (g, x, y, s) => { rr(g, x, y, 46 * s, 58 * s, 12 * s); fs(g, WOOD, 5); for (const yy of [y + 14 * s, y + 44 * s]) { g.beginPath(); g.moveTo(x + 2, yy); g.lineTo(x + 46 * s - 2, yy); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); } };
+
+  // ---------- main street ----------
+  function saloon() {   // two storeys, a balcony rail, the batwing doors (drawn moving, see special), boots on the porch
+    return bake(520, 520, (g) => {
+      const top = frontier(g, "#f7b98a", CORAL, "SALOON", 30);
+      windowBox(g, 112, top, 70, 70, TEAL); windowBox(g, 338, top, 70, 70, TEAL);
+      rr(g, 60, top + 64, 400, 10, 4); fs(g, WOOD, 4);
+      for (let x = 74; x < 452; x += 28) { g.beginPath(); g.moveTo(x, top + 92); g.lineTo(x, top + 72); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
+      rr(g, 60, top + 92, 400, 14, 5); fs(g, WOOD, 5);
+      porch(g, 330, TEAL);
+      rr(g, 214, 362, 92, 108, [8, 8, 0, 0]); fs(g, "#8a5a46", 6);   // the doorway (the doors go over it)
+      windowBox(g, 86, 372, 74, 62, CORAL); windowBox(g, 360, 372, 74, 62, CORAL);
+      // a pair of cowboy boots on the porch by the door, and a bench
+      boot(g, 150, 472, 0.5, BOOT, 4); boot(g, 168, 474, 0.5, BOOT, 4);
+      rr(g, 344, 440, 96, 14, 5); fs(g, WOOD, 4.5); rr(g, 350, 454, 10, 18, 3); fs(g, WOOD, 3.5); rr(g, 424, 454, 10, 18, 3); fs(g, WOOD, 3.5);
+      A.star(g, 260, 340, 13, 6); fs(g, YEL, 4);
+    });
+  }
+  function batDoor() {   // one swinging saloon door (its hinge on the left edge)
+    return bake(50, 70, (g) => {
+      g.beginPath(); g.moveTo(3, 6); g.quadraticCurveTo(26, 2, 46, 14); g.lineTo(46, 64); g.lineTo(3, 64); g.closePath(); fs(g, "#d99a5e", 4);
+      g.strokeStyle = WOODD; g.lineWidth = 3; for (let x = 12; x < 44; x += 9) { g.beginPath(); g.moveTo(x, 14); g.lineTo(x, 58); g.stroke(); }
+    });
+  }
+  function store() {   // the general store: a big shop window with sweet jars, barrels and a crate out front
+    return bake(520, 520, (g) => {
+      const top = frontier(g, "#bfe3e0", TEAL, "GENERAL STORE", 40);
+      windowBox(g, 120, top + 4, 66, 62, CORAL); windowBox(g, 334, top + 4, 66, 62, CORAL);
+      porch(g, 330, CORAL);
+      rr(g, 220, 360, 80, 110, [8, 8, 0, 0]); fs(g, "#f6d9a8", 6); circ(g, 284, 418, 5); g.fillStyle = O; g.fill();
+      rr(g, 72, 360, 120, 82, 6); fs(g, "#a8dcf0", 6);
+      for (let i = 0; i < 4; i++) { rr(g, 82 + i * 27, 400, 20, 32, 6); fs(g, CREAM, 3.5); circ(g, 92 + i * 27, 420, 6); g.fillStyle = [CORAL, YEL, CACTL, PINK][i]; g.fill(); }
+      barrelAt(g, 336, 412, 1); barrelAt(g, 386, 412, 1);
+      rr(g, 438, 424, 46, 46, 5); fs(g, WOODL, 5); g.beginPath(); g.moveTo(444, 430); g.lineTo(478, 464); g.moveTo(478, 430); g.lineTo(444, 464); g.strokeStyle = WOODD; g.lineWidth = 4; g.stroke();
+    });
+  }
+  function bootshop() {   // the boot shop: a giant cowboy boot sign on the roof, boots in the window, a boot-shaped cactus pot
+    return bake(520, 720, (g) => {
+      // the big boot sign, standing up on the false front on two posts
+      rr(g, 214, 186, 14, 60, 3); fs(g, WOODD, 5); rr(g, 300, 186, 14, 60, 3); fs(g, WOODD, 5);
+      boot(g, 160, 206, 2.0, BOOT, 9);
+      A.star(g, 216, 80, 22, 10); fs(g, YEL, 5);
+      g.translate(0, 200);
+      const top = frontier(g, "#ffd9a6", BOOT, "BOOTS", 40);
+      windowBox(g, 120, top + 4, 66, 62, TEAL); windowBox(g, 334, top + 4, 66, 62, TEAL);
+      porch(g, 330, "#f3c25a");
+      rr(g, 220, 360, 80, 110, [8, 8, 0, 0]); fs(g, TEAL, 6); circ(g, 284, 418, 5); g.fillStyle = O; g.fill();
+      // the shop window: two shelves of boots, pairs side by side
+      rr(g, 64, 352, 134, 100, 6); fs(g, "#a8dcf0", 6);
+      rr(g, 64, 398, 134, 8, 2); fs(g, WOOD, 3.5);
+      const cols = [BOOT, "#8fc6f0", "#ff9fb2", BOOTL];
+      for (let i = 0; i < 2; i++) { boot(g, 74 + i * 62, 396, 0.3, cols[i], 3.5); boot(g, 88 + i * 62, 397, 0.3, cols[i], 3.5); }
+      for (let i = 0; i < 2; i++) { boot(g, 74 + i * 62, 448, 0.3, cols[2 + i], 3.5); boot(g, 88 + i * 62, 449, 0.3, cols[2 + i], 3.5); }
+      // a boot-shaped cactus pot by the door, a little flowering cactus growing out of it
+      g.beginPath(); g.moveTo(368, 420); g.quadraticCurveTo(360, 396, 372, 388); g.quadraticCurveTo(384, 380, 396, 388); g.quadraticCurveTo(408, 400, 398, 420); g.closePath(); fs(g, CACT, 4.5);
+      circ(g, 383, 384, 6); fs(g, PINK, 3);
+      boot(g, 350, 472, 0.55, "#8fc6f0", 4.5);
+    });
+  }
+  function front(v) {   // the other shops: the post office, the sweet shop, the hotel, the bakery
+    const sign = ["POST OFFICE", "SWEETS", "HOTEL", "BAKERY"][v], wall = ["#ffe6a8", "#ffd0dc", "#cfe0f6", "#ffe1c2"][v], trim = [CORAL, TEAL, BOOT, "#f3c25a"][v];
+    return bake(520, 520, (g) => {
+      const top = frontier(g, wall, trim, sign, 50 + v * 10);
+      windowBox(g, 120, top, 66, 62, trim); windowBox(g, 334, top, 66, 62, trim);
+      porch(g, 330, [TEAL, CORAL, YEL, CORAL][v]);
+      rr(g, 220, 360, 80, 110, [8, 8, 0, 0]); fs(g, [TEAL, CORAL, CREAM, TEAL][v], 6); circ(g, 284, 418, 5); g.fillStyle = O; g.fill();
+      windowBox(g, 86, 370, 80, 64, trim); windowBox(g, 354, 370, 80, 64, trim);
+      if (v === 0) { rr(g, 380, 440, 44, 30, 4); fs(g, "#ffd9a0", 4); g.beginPath(); g.moveTo(402, 440); g.lineTo(402, 470); g.strokeStyle = CORAL; g.lineWidth = 5; g.stroke(); }   // a parcel
+      if (v === 1) for (let i = 0; i < 3; i++) { circ(g, 106 + i * 20, 402, 8); fs(g, [PINK, YEL, CACTL][i], 3); }
+      if (v === 3) { ell(g, 126, 402, 26, 12); fs(g, "#f0c27a", 4); }
+    });
+  }
+  function hitch() {   // a hitching post with a water trough
+    return bake(240, 150, (g) => {
+      shadow(g, 120, 142, 112, 6);
+      rr(g, 30, 30, 14, 110, 4); fs(g, WOOD, 4.5); rr(g, 196, 30, 14, 110, 4); fs(g, WOOD, 4.5);
+      rr(g, 20, 26, 200, 16, 5); fs(g, WOODL, 5);
+      rr(g, 50, 94, 140, 44, 6); fs(g, WOOD, 5); rr(g, 58, 94, 124, 12, 4); fs(g, "#8fd0f0", 3.5);
+    });
+  }
+  function barrels() {
+    return bake(220, 170, (g) => {
+      shadow(g, 110, 162, 100, 6);
+      barrelAt(g, 26, 92, 1.2); barrelAt(g, 92, 84, 1.3); barrelAt(g, 58, 18, 1.15);
+      circ(g, 190, 144, 16); fs(g, CACT, 4.5); circ(g, 190, 128, 6); fs(g, PINK, 3);
+    });
+  }
+  function bunting(k, f) {   // pennants on a rope across main street, between two tall posts; three frames so it flaps
+    return bake(1200, 300, (g) => {
+      for (const x of [30, 1170]) { rr(g, x - 10, 40, 20, 260, 6); fs(g, WOOD, 5); circ(g, x, 38, 12); fs(g, YEL, 4); }
+      const sag = [70, 78, 74][f];
+      const yAt = (x) => 54 + Math.sin((x - 30) / 1140 * Math.PI) * sag;
+      g.beginPath(); for (let x = 30; x <= 1170; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      const cols = k ? [CORAL, YEL, TEAL, PINK, BLUE] : [YEL, CORAL, CACTL, BLUE, PINK];
+      for (let i = 0; i < 16; i++) {
+        const x = 70 + i * 68, y = yAt(x), sw = [0, 7, -6][(f + i) % 3];
+        g.beginPath(); g.moveTo(x - 24, y); g.lineTo(x + 24, yAt(x + 24)); g.lineTo(x + sw, y + 56); g.closePath(); fs(g, cols[i % 5], 4.5);
+      }
+    });
+  }
+  function townSign() {   // "Tumbleweed Gulch, pop. 8 friends"
+    return bake(340, 260, (g) => {
+      shadow(g, 170, 252, 150, 7);
+      rr(g, 60, 110, 16, 144, 5); fs(g, WOOD, 5); rr(g, 264, 110, 16, 144, 5); fs(g, WOOD, 5);
+      g.beginPath(); g.moveTo(20, 40); g.lineTo(320, 30); g.lineTo(316, 150); g.lineTo(24, 160); g.closePath(); fs(g, WOODL, 7);
+      words(g, "Tumbleweed", 170, 70, 260, 42); words(g, "Gulch", 170, 110, 200, 38, BOOT);
+      words(g, "pop. 8 friends", 170, 142, 200, 18, SOFT);
+      circ(g, 300, 236, 18); fs(g, CACT, 4.5); circ(g, 300, 218, 6); fs(g, YEL, 3);
+    });
+  }
+  function tower() {   // the town water tower
+    return bake(360, 760, (g) => {
+      shadow(g, 180, 752, 150, 8);
+      for (const [x1, x2] of [[70, 110], [290, 250]]) { g.beginPath(); g.moveTo(x1, 750); g.lineTo(x2, 330); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 12; g.stroke(); }
+      g.beginPath(); g.moveTo(80, 650); g.lineTo(256, 450); g.moveTo(280, 650); g.lineTo(104, 450); g.moveTo(90, 560); g.lineTo(270, 560); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 5; g.stroke();
+      rr(g, 54, 150, 252, 200, 20); fs(g, WOOD, 8);
+      g.strokeStyle = WOODD; g.lineWidth = 4; for (let x = 90; x < 300; x += 36) { g.beginPath(); g.moveTo(x, 156); g.lineTo(x, 344); g.stroke(); }
+      for (const y of [190, 300]) { rr(g, 48, y, 264, 14, 5); fs(g, "#8d97a0", 4.5); }
+      rr(g, 120, 220, 120, 52, 10); fs(g, CREAM, 5); words(g, "GULCH", 180, 247, 100, 34, BOOT);
+      g.beginPath(); g.moveTo(36, 160); g.quadraticCurveTo(180, 40, 324, 160); g.closePath(); fs(g, CORAL, 8);
+      circ(g, 180, 72, 12); fs(g, YEL, 4.5);
+      rr(g, 300, 160, 10, 200, 3); fs(g, WOODL, 3.5);
+      for (let y = 180; y < 350; y += 24) { g.beginPath(); g.moveTo(296, y); g.lineTo(314, y); g.strokeStyle = O; g.lineWidth = 3; g.stroke(); }
+    });
+  }
+
+  // ---------- the desert ----------
+  function saguaro(v) {   // 0: tall with two arms, 1: the same in flower, 2: a little one with one arm
+    return bake(240, 360, (g) => {
+      shadow(g, 120, 352, 70, 7);
+      const s = v === 2 ? 0.7 : 1, base = 352, h = 320 * s;
+      const arm = (side, y, len) => {
+        const x0 = 120 + side * 18 * s, x1 = 120 + side * 70 * s;
+        g.beginPath(); g.moveTo(x0, base - y); g.lineTo(x1 - side * 18 * s, base - y); g.quadraticCurveTo(x1, base - y, x1, base - y - 20 * s); g.lineTo(x1, base - y - len * s);
+        g.strokeStyle = O; g.lineWidth = 40 * s + 10; g.stroke(); g.strokeStyle = CACT; g.lineWidth = 40 * s; g.stroke();
+      };
+      if (v !== 2) { arm(-1, 150, 80); arm(1, 200, 70); } else arm(1, 120, 70);
+      rr(g, 120 - 26 * s, base - h, 52 * s, h, 26 * s); fs(g, CACT, 8);
+      g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 4; for (const dx of [-10, 10]) { g.beginPath(); g.moveTo(120 + dx * s, base - h + 30 * s); g.lineTo(120 + dx * s, base - 10); g.stroke(); }
+      g.beginPath(); g.moveTo(108, base - h + 40 * s); g.quadraticCurveTo(110, base - h + 18 * s, 118, base - h + 12 * s); g.strokeStyle = CACTL; g.lineWidth = 5; g.stroke();
+      if (v === 1) for (const [dx, dy, c] of [[-14, 8, PINK], [12, 4, CREAM], [0, -4, PINK]]) { circ(g, 120 + dx, base - h + 8 + dy, 12); fs(g, c, 4); circ(g, 120 + dx, base - h + 8 + dy, 4); g.fillStyle = YEL; g.fill(); }
+    });
+  }
+  function barrelCactus() {   // round, ribbed, a crown of pink flowers
+    return bake(170, 150, (g) => {
+      shadow(g, 85, 142, 70, 6);
+      ell(g, 85, 92, 58, 52); fs(g, CACT, 7);
+      g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 4; for (const k of [0.3, 0.65]) { g.beginPath(); g.ellipse(85, 92, 58 * k, 50, 0, 0, Math.PI * 2); g.stroke(); }
+      for (const [dx, c] of [[-24, PINK], [0, "#ff8fb0"], [24, PINK]]) { circ(g, 85 + dx, 44, 13); fs(g, c, 4); circ(g, 85 + dx, 44, 4.5); g.fillStyle = YEL; g.fill(); }
+    });
+  }
+  function prickly() {   // prickly pear paddles with a yellow flower and pink fruit
+    return bake(220, 200, (g) => {
+      shadow(g, 110, 192, 90, 6);
+      const pad = (x, y, rx, ry, r) => { ell(g, x, y, rx, ry, r); fs(g, CACTL, 6); for (let i = 0; i < 4; i++) { circ(g, x + Math.cos(i * 1.7 + r) * rx * 0.5, y + Math.sin(i * 1.7) * ry * 0.5, 2.6); g.fillStyle = "rgba(122,78,50,.5)"; g.fill(); } };
+      pad(80, 148, 44, 40, -0.2); pad(144, 140, 40, 44, 0.3); pad(110, 86, 38, 42, 0.1); pad(60, 80, 30, 34, -0.5);
+      circ(g, 112, 40, 14); fs(g, YEL, 4); circ(g, 112, 40, 5); g.fillStyle = "#ffb627"; g.fill();
+      ell(g, 168, 98, 10, 13); fs(g, "#ff8fb0", 3.5); ell(g, 42, 50, 9, 12); fs(g, "#ff8fb0", 3.5);
+    });
+  }
+  function sage() {   // a round grey-green sage bush with lilac flowers
+    return bake(200, 120, (g) => {
+      shadow(g, 100, 112, 90, 6);
+      g.beginPath(); g.moveTo(12, 110); g.quadraticCurveTo(10, 60, 50, 54); g.quadraticCurveTo(70, 18, 110, 30); g.quadraticCurveTo(160, 22, 172, 62); g.quadraticCurveTo(196, 74, 190, 110); g.closePath(); fs(g, "#b5cf9a", 6);
+      for (const [x, y] of [[60, 70], [110, 52], [150, 74]]) { ell(g, x, y, 14, 7, -0.3); g.fillStyle = "rgba(255,255,255,.25)"; g.fill(); }
+      for (const [x, y] of [[44, 84], [128, 62], [166, 92]]) { circ(g, x, y, 5); g.fillStyle = "#c7a6f0"; g.fill(); }
+    });
+  }
+  function flowers() {   // a little clump of desert flowers by the kerb
+    return bake(160, 90, (g) => {
+      for (let i = 0; i < 6; i++) { const x = 24 + i * 22, h = 34 + (i % 3) * 12; g.beginPath(); g.moveTo(x, 86); g.quadraticCurveTo(x + 4, 86 - h / 2, x, 86 - h); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = "#8fcf7a"; g.lineWidth = 3; g.stroke(); circ(g, x, 86 - h, 9); fs(g, [YEL, CORAL, "#ffb627", PINK][i % 4], 3.5); }
+    });
+  }
+  function rocks() {
+    return bake(260, 150, (g) => {
+      shadow(g, 130, 142, 120, 7);
+      g.beginPath(); g.moveTo(14, 140); g.quadraticCurveTo(10, 80, 70, 70); g.quadraticCurveTo(100, 30, 150, 50); g.quadraticCurveTo(200, 40, 220, 90); g.quadraticCurveTo(250, 100, 248, 140); g.closePath(); fs(g, REDL, 7);
+      ell(g, 120, 70, 26, 9, -0.2); g.fillStyle = "rgba(255,255,255,.3)"; g.fill();
+      g.beginPath(); g.moveTo(40, 110); g.quadraticCurveTo(130, 100, 230, 116); g.strokeStyle = "rgba(122,78,50,.3)"; g.lineWidth = 4; g.stroke();
+    });
+  }
+  // a red rock butte with stripes of rock (0: tall, 1: a wide flat mesa)
+  function mesa(v) {
+    const W0 = v ? 900 : 640;
+    return bake(W0, 500, (g) => {
+      const w = W0, tl = v ? 110 : 150, tr = w - tl, top = v ? 150 : 70;
+      const shape = () => { g.beginPath(); g.moveTo(10, 496); g.quadraticCurveTo(50, 470, tl - 20, 380); g.lineTo(tl, top + 20); g.quadraticCurveTo(tl, top, tl + 20, top);
+        g.lineTo(tr - 20, top); g.quadraticCurveTo(tr, top, tr, top + 20); g.lineTo(tr + 20, 380); g.quadraticCurveTo(w - 50, 470, w - 10, 496); g.closePath(); };
+      shape(); g.fillStyle = RED; g.fill(); g.save(); g.clip();
+      for (const [y, c] of [[top + 60, REDL], [top + 140, "#f6c49a"], [top + 220, REDL], [top + 300, "#de7a55"]]) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 30) g.lineTo(x, y + Math.sin(x * 0.03 + y) * 6); g.lineTo(w, y + 34); for (let x = w; x >= 0; x -= 30) g.lineTo(x, y + 34 + Math.sin(x * 0.02 + y) * 5); g.closePath(); g.fillStyle = c; g.fill(); }
+      g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      for (const x of [tl + 60, tr - 90]) { g.beginPath(); g.moveTo(x, top); g.lineTo(x, top - 34); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = CACT; g.lineWidth = 8; g.stroke(); }
+    });
+  }
+  // a canyon wall chunk (three shapes): stepped, uneven rock with stripes, so a row of them reads as one wall
+  function cliff(v) {
+    const tops = [[[0, 250], [70, 120], [150, 140], [200, 40], [300, 60], [340, 170], [420, 190], [520, 300]],
+      [[0, 300], [60, 210], [130, 200], [180, 90], [260, 70], [330, 110], [400, 230], [520, 260]],
+      [[0, 200], [90, 160], [140, 30], [230, 20], [280, 150], [380, 140], [440, 90], [520, 180]]][v];
+    return bake(520, 640, (g) => {
+      const shape = () => { g.beginPath(); g.moveTo(4, 640); g.lineTo(4, tops[0][1] + 20);
+        for (let i = 0; i < tops.length - 1; i++) { const [x0, y0] = tops[i], [x1, y1] = tops[i + 1]; const mx = (x0 + x1) / 2;
+          if (Math.abs(y1 - y0) > 60) { g.lineTo(mx - 10, y0); g.quadraticCurveTo(mx, y0, mx, y0 + (y1 > y0 ? 12 : -12)); g.lineTo(mx, y1 + (y1 > y0 ? -12 : 12)); g.quadraticCurveTo(mx, y1, mx + 10, y1); }
+          else g.quadraticCurveTo(x0 + (x1 - x0) * 0.2, Math.min(y0, y1) - 8, x1, y1); }
+        g.lineTo(516, 640); g.closePath(); };
+      shape(); g.fillStyle = v === 1 ? "#e08c66" : "#e69a72"; g.fill(); g.save(); g.clip();
+      for (let k = 0; k < 6; k++) { const y = 70 + k * 100 + v * 16; g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(260, y - 12 + k * 4, 520, y + 8); g.lineTo(520, y + 30); g.quadraticCurveTo(260, y + 18, 0, y + 26); g.closePath(); g.fillStyle = k % 2 ? "#f3c09a" : "#f0ad86"; g.fill(); }
+      for (const [x, y] of [[110, 330], [300, 420], [420, 300]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6, y + 70); g.strokeStyle = "rgba(122,78,50,.28)"; g.lineWidth = 5; g.stroke(); }
+      g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+    });
+  }
+  function rail() {   // a wooden rail fence, two rails on three posts
+    return bake(300, 130, (g) => {
+      shadow(g, 150, 122, 146, 6);
+      for (const y of [50, 84]) { rr(g, 8, y, 284, 16, 6); fs(g, WOODL, 5); }
+      for (const x of [24, 150, 276]) { rr(g, x - 11, 26, 22, 100, 5); fs(g, WOOD, 5); }
+    });
+  }
+  function wheel() {   // a wagon wheel, leaning
+    return bake(200, 210, (g) => {
+      shadow(g, 100, 202, 80, 6);
+      g.save(); g.translate(100, 110); g.rotate(0.1);
+      circ(g, 0, 0, 86); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 15; g.stroke();
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 6; g.beginPath(); g.moveTo(Math.cos(a) * 80, Math.sin(a) * 80); g.lineTo(-Math.cos(a) * 80, -Math.sin(a) * 80); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 5; g.stroke(); }
+      circ(g, 0, 0, 18); fs(g, WOODD, 6);
+      g.restore();
+    });
+  }
+  function wagon() {   // a covered wagon: a cream bonnet on hoops, a wooden bed, big wheels
+    return bake(560, 380, (g) => {
+      shadow(g, 280, 372, 250, 9);
+      const wh = (x, r) => { circ(g, x, 300, r); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 9; g.stroke(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(x + Math.cos(a) * r, 300 + Math.sin(a) * r); g.lineTo(x - Math.cos(a) * r, 300 - Math.sin(a) * r); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); } circ(g, x, 300, 11); fs(g, WOODD, 4); };
+      wh(140, 70);
+      rr(g, 60, 210, 420, 70, 10); fs(g, WOOD, 7);
+      g.strokeStyle = WOODD; g.lineWidth = 4; for (let x = 120; x < 470; x += 70) { g.beginPath(); g.moveTo(x, 216); g.lineTo(x, 274); g.stroke(); }
+      g.beginPath(); g.moveTo(70, 214); g.quadraticCurveTo(40, 50, 120, 40); g.lineTo(420, 40); g.quadraticCurveTo(500, 50, 470, 214); g.closePath(); fs(g, CREAM, 8);
+      g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 5; for (const x of [170, 270, 370]) { g.beginPath(); g.moveTo(x, 44); g.quadraticCurveTo(x + 6, 130, x, 212); g.stroke(); }
+      ell(g, 88, 130, 30, 70); fs(g, "#8a5a46", 6);
+      wh(410, 76);
+      g.beginPath(); g.moveTo(60, 260); g.lineTo(4, 300); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 5; g.stroke();
+    });
+  }
+  const baleAt = (g, x, y, w, h) => { rr(g, x, y, w, h, 18); fs(g, "#f6d27e", 6); g.strokeStyle = "#d9a94e"; g.lineWidth = 4; for (const yy of [y + h * 0.35, y + h * 0.65]) { g.beginPath(); g.moveTo(x + 10, yy); g.lineTo(x + w - 10, yy); g.stroke(); } g.strokeStyle = BOOT; g.lineWidth = 5; for (const xx of [x + w * 0.3, x + w * 0.7]) { g.beginPath(); g.moveTo(xx, y + 4); g.lineTo(xx, y + h - 4); g.stroke(); } };
+  function stack() {   // hay bales stacked by the fence
+    return bake(300, 200, (g) => { shadow(g, 150, 192, 140, 7); baleAt(g, 14, 110, 136, 80); baleAt(g, 150, 110, 136, 80); baleAt(g, 82, 34, 136, 80); });
+  }
+  function bale() {   // the obstacle bale on the road: one big bale with a wisp on top
+    return bake(320, 220, (g) => {
+      shadow(g, 160, 212, 150, 9);
+      rr(g, 14, 50, 292, 160, 32); fs(g, "#f6d27e", 8);
+      g.strokeStyle = "#d9a94e"; g.lineWidth = 5; for (const y of [96, 130, 164]) { g.beginPath(); g.moveTo(34, y); g.quadraticCurveTo(160, y + 6, 286, y); g.stroke(); }
+      g.strokeStyle = BOOT; g.lineWidth = 8; for (const x of [96, 224]) { g.beginPath(); g.moveTo(x, 56); g.lineTo(x, 204); g.stroke(); }
+      for (const [x, l] of [[120, -26], [160, -34], [196, -22]]) { g.beginPath(); g.moveTo(x, 54); g.quadraticCurveTo(x + 8, 54 + l / 2, x + 14, 54 + l); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = "#f6d27e"; g.lineWidth = 3; g.stroke(); }
+    });
+  }
+  function pumpTower() {   // the ranch's windmill pump: a lattice tower, a tail fin and a trough (the wheel turns, see special)
+    return bake(300, 760, (g) => {
+      shadow(g, 150, 752, 110, 7);
+      for (const [x1, x2] of [[60, 132], [240, 168]]) { g.beginPath(); g.moveTo(x1, 750); g.lineTo(x2, 150); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 9; g.stroke(); }
+      const f = (y) => (750 - y) / 600, xa = (y) => lerp(60, 132, f(y)), xb = (y) => lerp(240, 168, f(y));
+      for (let k = 0; k < 4; k++) { const y1 = 740 - k * 145, y2 = y1 - 145;
+        g.beginPath(); g.moveTo(xa(y1), y1); g.lineTo(xb(y2), y2); g.moveTo(xb(y1), y1); g.lineTo(xa(y2), y2); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 3.5; g.stroke(); }
+      g.beginPath(); g.moveTo(170, 140); g.lineTo(270, 150); g.lineTo(290, 100); g.lineTo(262, 172); g.lineTo(170, 162); g.closePath(); fs(g, CORAL, 6);
+      rr(g, 120, 130, 60, 40, 8); fs(g, "#8d97a0", 6);
+      rr(g, 30, 690, 120, 56, 8); fs(g, WOOD, 6); rr(g, 38, 690, 104, 14, 4); fs(g, "#8fd0f0", 4);
+    });
+  }
+  function vane() {   // the pump's wheel of blades
+    return bake(280, 280, (g) => {
+      g.translate(140, 140);
+      for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * Math.PI / 6); g.beginPath(); g.moveTo(-8, -40); g.lineTo(-16, -130); g.lineTo(16, -130); g.lineTo(8, -40); g.closePath(); fs(g, i % 2 ? CREAM : "#ffe7b8", 4.5); g.restore(); }
+      circ(g, 0, 0, 118); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      circ(g, 0, 0, 22); fs(g, YEL, 5);
+    });
+  }
+  function trestle() {   // the railway trestle over the road: a deck on criss-crossed legs, open over the road
+    return bake(1600, 560, (g) => {
+      const leg = (x0, x1) => {
+        for (const x of [x0, x1]) { rr(g, x - 14, 150, 28, 410, 6); fs(g, WOOD, 7); }
+        for (let k = 0; k < 3; k++) { const y = 170 + k * 130; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y + 130); g.moveTo(x1, y); g.lineTo(x0, y + 130); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 6; g.stroke(); }
+      };
+      leg(40, 220); leg(1380, 1560);
+      rr(g, 220, 156, 1160, 70, 6); fs(g, WOODL, 7);
+      g.save(); rr(g, 220, 156, 1160, 70, 6); g.clip();
+      for (let x = 220; x < 1400; x += 70) { g.beginPath(); g.moveTo(x, 156); g.lineTo(x + 70, 226); g.moveTo(x + 70, 156); g.lineTo(x, 226); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 4; g.stroke(); }
+      g.restore(); rr(g, 220, 156, 1160, 70, 6); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      rr(g, 10, 100, 1580, 60, 8); fs(g, WOOD, 8);
+      for (let x = 20; x < 1590; x += 36) { rr(g, x, 82, 22, 20, 3); fs(g, WOODD, 3); }
+      rr(g, 10, 74, 1580, 10, 4); fs(g, "#8d97a0", 4);
+      words(g, "TUMBLEWEED GULCH RAILWAY", 800, 131, 900, 34, CREAM);
+    });
+  }
+  function train() {   // a little steam engine pulling a passenger car and a hay wagon
+    return bake(900, 260, (g) => {
+      const wheels = (xs) => { for (const x of xs) { circ(g, x, 228, 22); fs(g, "#5b4b4f", 6); circ(g, x, 228, 7); fs(g, YEL, 3); } };
+      rr(g, 20, 160, 230, 56, 8); fs(g, CORAL, 6); rr(g, 34, 100, 200, 66, 18); fs(g, "#f6d27e", 6); wheels([60, 210]);
+      rr(g, 250, 190, 30, 10, 3); fs(g, O);
+      rr(g, 280, 100, 260, 116, 12); fs(g, TEAL, 7); rr(g, 270, 86, 280, 22, 10); fs(g, CORAL, 6);
+      for (let i = 0; i < 4; i++) { rr(g, 300 + i * 60, 120, 40, 40, 8); fs(g, "#a8dcf0", 5); }
+      wheels([320, 500]); rr(g, 540, 190, 30, 10, 3); fs(g, O);
+      rr(g, 570, 70, 120, 146, 10); fs(g, CORAL, 7); rr(g, 560, 56, 140, 22, 8); fs(g, "#5b4b4f", 6);
+      rr(g, 600, 92, 60, 46, 8); fs(g, "#a8dcf0", 5);
+      rr(g, 680, 120, 170, 86, 40); fs(g, "#5b4b4f", 7);
+      rr(g, 772, 50, 40, 76, 6); fs(g, "#5b4b4f", 6); rr(g, 760, 38, 64, 22, 8); fs(g, CORAL, 5);
+      circ(g, 724, 112, 14); fs(g, YEL, 5);
+      rr(g, 830, 136, 26, 26, 8); fs(g, YEL, 5);
+      g.beginPath(); g.moveTo(850, 200); g.lineTo(896, 236); g.lineTo(850, 236); g.closePath(); fs(g, CORAL, 5);
+      wheels([620, 700, 800]);
+      A.star(g, 640, 180, 14, 6); fs(g, YEL, 4);
+    });
+  }
+  function bridgePost() {   // a big post at each end of the gulch bridge, with a rope coil
+    return bake(110, 300, (g) => {
+      shadow(g, 55, 292, 44, 6);
+      rr(g, 28, 40, 54, 256, 10); fs(g, WOOD, 6); circ(g, 55, 40, 30); fs(g, WOODL, 6);
+      ell(g, 55, 150, 34, 12); fs(g, "#e7c48a", 5); ell(g, 55, 164, 34, 12); fs(g, "#e7c48a", 5);
+    });
+  }
+  function bRail() {   // the bridge rail: wooden posts with a thick rope
+    return bake(300, 130, (g) => {
+      const xs = [24, 150, 276];
+      for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(xs[k], 48); g.quadraticCurveTo((xs[k] + xs[k + 1]) / 2, 88, xs[k + 1], 48); g.strokeStyle = O; g.lineWidth = 13; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 7; g.stroke(); }
+      for (const x of xs) { rr(g, x - 12, 30, 24, 96, 7); fs(g, WOOD, 5); circ(g, x, 30, 13); fs(g, WOODL, 5); }
+    });
+  }
+  // a tumbleweed: a loose round tangle of twigs (drawn turning as it rolls)
+  function weed() {
+    return bake(200, 200, (g) => {
+      circ(g, 100, 100, 86); g.fillStyle = "#efd19a"; g.fill();
+      seed = 41; g.save(); circ(g, 100, 100, 84); g.clip();
+      for (let i = 0; i < 34; i++) {
+        const a = rnd() * Math.PI * 2, cr = rnd() * 44, ca = rnd() * Math.PI * 2, r = 22 + rnd() * 34, b = a + 1 + rnd() * 1.6;
+        g.beginPath(); g.arc(100 + Math.cos(ca) * cr, 100 + Math.sin(ca) * cr, r, a, b);
+        g.strokeStyle = i % 3 ? "#c08a58" : "#946640"; g.lineWidth = i % 3 ? 5 : 7; g.stroke();
+      }
+      g.restore();
+      g.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * Math.PI * 2, r = 86 + (i % 2 ? 7 : -3); i ? g.lineTo(100 + Math.cos(a) * r, 100 + Math.sin(a) * r) : g.moveTo(100 + Math.cos(a) * r, 100 + Math.sin(a) * r); } g.closePath();
+      g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      ell(g, 70, 64, 18, 9, -0.6); g.fillStyle = "rgba(255,255,255,.4)"; g.fill();
+    });
+  }
+  // a dust devil: a sandy swirl, three frames
+  function devil(f) {
+    return bake(200, 420, (g) => {
+      for (let i = 0; i < 7; i++) {
+        const y = 400 - i * 56, w = 26 + i * 12 + Math.sin(i + f * 2.1) * 6, x = 100 + Math.sin(i * 0.9 + f * 2.1) * 14;
+        ell(g, x, y, w, 15 + i * 2); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 4; g.fillStyle = i % 2 ? "rgba(246,210,150,.72)" : "rgba(255,230,190,.72)"; g.fill(); g.stroke();
+      }
+      for (let i = 0; i < 5; i++) { circ(g, 40 + ((i * 37 + f * 50) % 120), 340 - i * 60, 6); g.fillStyle = "rgba(201,149,96,.8)"; g.fill(); }
+    });
+  }
+  function hawk(g, flap) {   // a little hawk seen from below, gliding or flapping
+    const wy = flap ? -16 : 2;
+    g.beginPath(); g.moveTo(-6, -2); g.quadraticCurveTo(-34, wy - 10, -64, wy + 4); g.quadraticCurveTo(-36, wy + 12, -6, 8); g.closePath(); fs(g, "#c98a5a", 5);
+    g.beginPath(); g.moveTo(6, -2); g.quadraticCurveTo(34, wy - 10, 64, wy + 4); g.quadraticCurveTo(36, wy + 12, 6, 8); g.closePath(); fs(g, "#c98a5a", 5);
+    g.beginPath(); g.moveTo(-10, 10); g.lineTo(0, 30); g.lineTo(10, 10); g.closePath(); fs(g, "#a9784e", 4);
+    ell(g, 0, 2, 12, 16); fs(g, "#f3e2c0", 5);
+    circ(g, 0, -14, 10); fs(g, "#f3e2c0", 4.5);
+  }
+
+  // ---------- the far view: a warm sky and three rows of desert (the depth ladder: soft far, bold near) ----------
+  let sky = null;
+  function bakeSky(W, H, horizon, DPR) {
+    const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.26);
+    const grad = A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
+      const gr = c.createLinearGradient(0, 0, 0, (horizon + 40) * DPR);
+      gr.addColorStop(0, "#58b4ee"); gr.addColorStop(0.5, "#9fd8f2"); gr.addColorStop(0.8, "#ffe6b4"); gr.addColorStop(1, "#ffc98c");
+      c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
+    }, 1);
+    // a flat-topped mesa line: plateaus with soft shoulders (it wraps, so the tiles join)
+    const plateaus = (list) => (x) => {
+      let best = 0;
+      for (const [c, half, ht] of list) {
+        const d = Math.abs(mod(x - c * w + w / 2, w) - w / 2) / (half * w);
+        const e = d < 1 ? 1 : d < 1.35 ? 1 - (d - 1) / 0.35 : 0;
+        best = Math.max(best, ht * (e * e * (3 - 2 * e)));
+      }
+      return best;
+    };
+    const layer = (top, fill, line, extra) => A.bake(w * DPR, h * DPR, (c) => {
+      c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
+      c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 4) c.lineTo(x, top(x)); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = fill; c.fill();
+      if (extra) { c.save(); c.clip(); extra(c); c.restore(); }
+      c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = 2; c.stroke();
+    }, 1);
+    const farP = plateaus([[0.08, 0.06, 0.34], [0.3, 0.1, 0.42], [0.55, 0.04, 0.3], [0.78, 0.09, 0.38]]);
+    const farTop = (x) => h * 0.58 - farP(x) * h + Math.sin(x / w * Math.PI * 8) * h * 0.02;
+    const far = layer(farTop, "#f0c4b8", "rgba(122,78,50,.3)", (c) => {
+      for (let y = h * 0.3; y < h; y += h * 0.09) { c.fillStyle = "rgba(255,255,255,.14)"; c.fillRect(0, y, w, h * 0.025); }
+    });
+    const midP = plateaus([[0.18, 0.07, 0.36], [0.43, 0.05, 0.5], [0.66, 0.11, 0.3], [0.92, 0.04, 0.44]]);
+    const midTop = (x) => h * 0.74 - midP(x) * h;
+    const mid = layer(midTop, "#e99a6c", "rgba(122,78,50,.6)", (c) => {
+      for (const [f, col] of [[0.32, "#f3b58a"], [0.46, "#f7c79e"], [0.6, "#f3b58a"]]) { c.beginPath(); c.moveTo(0, h * f); for (let x = 0; x <= w; x += 20) c.lineTo(x, h * f + Math.sin(x * 0.02) * 2); c.lineTo(w, h * f + h * 0.045); c.lineTo(0, h * f + h * 0.045); c.closePath(); c.fillStyle = col; c.fill(); }
+    });
+    const nearTop = (x) => h * 0.84 + Math.sin(x / w * Math.PI * 6 + 1) * h * 0.04 + Math.sin(x / w * Math.PI * 14) * h * 0.015;
+    const near = layer(nearTop, "#f7c27c", O, null);
+    const nc = near.getContext("2d"); nc.setTransform(DPR, 0, 0, DPR, 0, 0); nc.lineJoin = "round"; nc.lineCap = "round"; nc.strokeStyle = O;
+    seed = 13; let nearMin = h;
+    for (let x = 30; x < w - 30; x += 50 + rnd() * 90) {
+      const y = nearTop(x) + 2, r = h * (0.05 + rnd() * 0.03);
+      nearMin = Math.min(nearMin, y - r * 2.4);
+      if (rnd() < 0.7) {   // a little saguaro
+        nc.beginPath(); nc.moveTo(x, y); nc.lineTo(x, y - r * 2.2); nc.moveTo(x, y - r * 1.1); nc.lineTo(x - r * 0.6, y - r * 1.1); nc.lineTo(x - r * 0.6, y - r * 1.6);
+        nc.lineWidth = r * 0.55 + 2; nc.strokeStyle = O; nc.stroke(); nc.strokeStyle = CACT; nc.lineWidth = Math.max(1, r * 0.55 - 1.4); nc.stroke(); nc.strokeStyle = O;
+      } else {   // a round rock
+        nc.lineWidth = 1.6; nc.beginPath(); nc.moveTo(x - r, y); nc.quadraticCurveTo(x - r, y - r * 0.9, x, y - r * 0.9); nc.quadraticCurveTo(x + r, y - r * 0.9, x + r, y); nc.closePath(); nc.fillStyle = REDL; nc.fill(); nc.stroke();
+      }
+    }
+    const hh = Math.round(H * 0.12), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
+      const gr = c.createLinearGradient(0, 0, 0, hh * DPR);
+      gr.addColorStop(0, "rgba(255,226,180,0)"); gr.addColorStop(0.35, "rgba(255,226,180,.5)"); gr.addColorStop(1, "rgba(255,226,180,0)");
+      c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hh * DPR);
+    }, 1);
+    const span = (f, k) => { let v = k > 0 ? -1e9 : 1e9; for (let x = 0; x <= w; x += 3) v = k > 0 ? Math.max(v, f(x)) : Math.min(v, f(x)); return v; };
+    const crop = (c, y0, y1) => {
+      y0 = Math.max(0, Math.floor(y0 - 3)); y1 = Math.min(h, Math.ceil(y1 + 3));
+      const out = A.mk(c.width, (y1 - y0) * DPR); out.getContext("2d").drawImage(c, 0, -y0 * DPR); return { img: out, y: y0, h: y1 - y0 };
+    };
+    const layers = [crop(far, span(farTop, -1), span(midTop, 1)), crop(mid, span(midTop, -1), span(nearTop, 1)), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
+    sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, skyRows: horizon - h + 2 + span(farTop, 1) + 24,
+      sun: SC.sunArt(H * 0.46 * DPR / 200), clouds: [0, 1, 2, 3].map((k) => { const cw = W * [0.09, 0.12, 0.15, 0.2][k]; return { img: SC.cloudArt(k % 2, cw * DPR / 240), w: cw }; }) };
+  }
+  const px = (v, DPR) => Math.round(v * DPR) / DPR;
+  function drawSky(g, W, H, horizon, skyX, t, DPR) {
+    if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
+    const rows = Math.min(horizon + 40, sky.skyRows + 20);
+    g.drawImage(sky.grad, 0, 0, sky.grad.width, rows * DPR, -20, -20, W + 40, rows);
+    const sr = H * 0.23, sunX = mod(W * 0.72 - skyX * 0.05, W * 1.6) - W * 0.3;
+    g.drawImage(sky.sun, px(sunX - sr, DPR), px(horizon * 0.42 - sr, DPR), sky.sun.width / DPR, sky.sun.height / DPR);
+    for (let i = 0; i < 5; i++) {   // a few lazy desert clouds
+      const farC = i < 3, cl = sky.clouds[farC ? i % 2 : 2 + (i % 2)], cw = cl.w, sp = farC ? 0.05 : 0.12;
+      const x = mod(i * W * 0.53 + 60 - skyX * sp + t * (farC ? 3 : 6), W + cw * 2) - cw;
+      const y = horizon * (farC ? 0.1 + (i % 3) * 0.1 : 0.05 + (i % 2) * 0.16);
+      g.globalAlpha = farC ? 0.85 : 1; g.drawImage(cl.img, px(x, DPR), px(y, DPR), cl.img.width / DPR, cl.img.height / DPR);
+    }
+    g.globalAlpha = 1;
+    const hy = horizon - sky.h + 2;
+    [0.1, 0.2, 0.4].forEach((sp, li) => {
+      const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR);
+      for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L.img, ox, hy + L.y, sky.w, L.h); }
+    });
+    g.fillStyle = GROUND[0]; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
+  }
+  function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); }
+
+  // ---------- the road: sand, the canyon floor, main street, the gulch bridge ----------
+  const GROUND = ["#f7cf8c", "#f2c47c"], CANYON = ["#eeb27a", "#e8a86e"], ROAD = ["#dcc7a8", "#d3bd9c"], TOWN = ["#e9d3ad", "#e1c9a1"],
+    KERB = ["#f0574a", "#fffaf3"], VERGE = "#e2a768", PAINT = "#fffaf3", PLANK = ["#dcaa70", "#d19e64"], BEAM = "#a9784e",
+    GULCH = ["#c86f4c", "#bf6644"];
+  function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
+  function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 - w1 * b, y1); g.lineTo(x1 - w1 * a, y1); g.lineTo(x2 - w2 * a, y2); g.lineTo(x2 - w2 * b, y2); g.closePath();
+    g.moveTo(x1 + w1 * b, y1); g.lineTo(x1 + w1 * a, y1); g.lineTo(x2 + w2 * a, y2); g.lineTo(x2 + w2 * b, y2); g.closePath();
+    g.fill();
+  }
+  function segment(g, s, p1, p2, W, START) {
+    const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i;
+    if (s.deck) {   // the gulch bridge: the gorge far below, then the planks on their beams
+      g.fillStyle = GULCH[Math.floor(i / 7) % 2]; g.fillRect(0, y2, W, y1 - y2);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.6, 4, "rgba(255,214,170,.22)");
+      pair(g, x1, y1, w1, x2, y2, w2, 1, 1.08, BEAM);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.08, 1.08 + Math.max(0.6 / Math.max(1, w1), 0.014), O);
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PLANK[i % 2]);
+      if (i % 2 === 0) poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), "#b98455");
+      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.8)");
+      return;
+    }
+    g.fillStyle = (s.zone === "canyon" ? CANYON : GROUND)[Math.floor(i / 5) % 2]; g.fillRect(0, y2, W, y1 - y2);
+    if (s.zone === "town") pair(g, x1, y1, w1, x2, y2, w2, 1.18, 2.5, TOWN[Math.floor(i / 4) % 2]);   // main street's packed dirt
+    const o = Math.max(0.6 / Math.max(1, w1), 0.014);
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, VERGE);
+    pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, SOFT);
+    const startLine = i === START || i === START + 1;
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
+    if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
+    pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
+    if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
+    window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+  }
+
+  // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
+  let PUFF = null;
+  function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    const k = sp.kind;
+    if (k === "wbunt0" || k === "wbunt1") { draw(SP[k + "_" + mod(Math.floor(t * 6 + sp.ph), 3)], sx, sy, ww, clip); return true; }
+    if (k === "saloon") {
+      draw(SP.saloon, sx, sy, ww, clip);
+      const h = ww * SP.saloon[0].height / SP.saloon[0].width, u = ww / 520, dy = sy - h + 374 * u;
+      if (dy + 64 * u > clip || ww < 40) return true;
+      // the batwing doors swing open and shut every so often
+      const q = Math.max(0, Math.sin(t * 0.9 + sp.x)), sw = 0.45 + 0.55 * Math.abs(Math.cos(Math.sin(t * 6) * q * 1.3));
+      const im = A.pick(SP.batdoor, 50 * u * DPR);
+      for (const side of [-1, 1]) { g.save(); g.translate(sx + side * 46 * u, dy); g.scale(-side, 1); g.drawImage(im, 0, 0, 46 * u * sw, 64 * u); g.restore(); }
+      return true;
+    }
+    if (k === "pump") {
+      draw(SP.pump, sx, sy, ww, clip);
+      const h = ww * SP.pump[0].height / SP.pump[0].width, u = ww / 300, cy = sy - h + 150 * u, r = 128 * u;
+      if (cy - r > clip) return true;
+      g.save(); g.translate(sx - 6 * u, cy); g.rotate(t * 1.6); g.drawImage(A.pick(SP.vane, r * 2 * DPR), -r * 1.1, -r * 1.1, r * 2.2, r * 2.2); g.restore();
+      return true;
+    }
+    if (k === "trestle") {
+      const h = ww * SP.trestle[0].height / SP.trestle[0].width, u = ww / 1600, top = sy - h + 76 * u;
+      const per = 16, q = mod(t + 5, per) / per;   // the little train comes through every 16 seconds or so
+      if (q < 0.55 && top < clip) {
+        const tw2 = 900 * u * 0.8, x = sx + lerp(-1150, 1150, q / 0.55) * u - tw2 / 2, th = tw2 * 260 / 900;
+        for (let i = 0; i < 4; i++) {   // puffs from the stack
+          const a = mod(t * 1.6 + i * 0.25, 1), r = (12 + a * 30) * u;
+          g.globalAlpha = 0.85 * (1 - a); g.drawImage(PUFF, x + 792 * 0.8 * u + a * 90 * u - r, top - th + (40 - a * 120) * u - r, r * 2, r * 1.75); g.globalAlpha = 1;
+        }
+        g.drawImage(A.pick(SP.train, tw2 * DPR), x, top - th + 6 * u, tw2, th);
+      }
+      draw(SP.trestle, sx, sy, ww, clip);
+      return true;
+    }
+    if (k === "devil") {   // a dust devil wandering about off the road, swirling
+      const off = Math.sin(t * 0.35 + sp.ph) * 0.9 * ww * 1300 / 600, im = SP["devil" + mod(Math.floor(t * 9 + sp.ph), 3)];
+      g.globalAlpha = 0.85; draw(im, sx + off, sy, ww * (1 + Math.sin(t * 2 + sp.ph) * 0.06), clip); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "weedfar") {   // a tumbleweed rolling along far off the road
+      const per = 7, q = mod(t + sp.ph, per) / per, u = ww * 1300 / 480, dir = Math.sign(sp.x || 1), x = sx + (q - 0.5) * 5 * u * dir;
+      const r = ww / 2, hop = Math.abs(Math.sin(q * Math.PI * 7)) * r * 0.9;
+      if (sy - r * 2 - hop > clip || ww < 3) return true;
+      g.save(); g.translate(x, sy - r - hop); g.rotate(q * 30 * dir); g.drawImage(A.pick(SP.weed, ww * DPR), -r, -r, r * 2, r * 2); g.restore();
+      return true;
+    }
+    return false;
+  }
+  // the obstacles on the road (js/track-west.js): o.kind "weed" (rolling) or "bale"; s = pixels per world unit
+  function obstacle(g, o, sx, sy, s, clip, DPR, SP) {
+    if (o.kind === "weed") {
+      const r = 230 * o.size * s, hop = (Math.abs(Math.sin(o.ph)) * 0.35 + (o.hop > 0 ? Math.sin((1 - o.hop) * Math.PI) * 2.4 : 0)) * r;
+      if (sy - r * 2 - hop > clip + 2 || r < 1) return;
+      g.fillStyle = "rgba(90,60,40,.16)"; g.beginPath(); g.ellipse(sx, sy, r * 0.85 * Math.max(0.5, 1 - hop / r * 0.2), r * 0.16, 0, 0, Math.PI * 2); g.fill();
+      g.save(); g.translate(sx, sy - r - hop); g.rotate(o.rot); g.drawImage(A.pick(SP.weed, r * 2 * DPR), -r, -r, r * 2, r * 2); g.restore();
+      if (o.poof > 0) {   // a puff of dust where it bounced off
+        const q = 1 - o.poof / 0.45, pr = r * (0.8 + q * 1.4);
+        g.globalAlpha = 1 - q; g.drawImage(PUFF, sx - pr, sy - r * 0.6 - pr * 0.7, pr * 2, pr * 1.75); g.globalAlpha = 1;
+      }
+      return;
+    }
+    const w = 700 * s, h = w * 220 / 320, wob = Math.sin(o.wob * 18) * o.wob * 0.08;   // a hay bale, wobbling when bumped
+    if (sy - h > clip + 2 || w < 2) return;
+    g.save(); g.translate(sx, sy); g.rotate(wob); g.scale(1 + wob, 1 - wob);
+    g.drawImage(A.pick(SP.obale, w * DPR), -w / 2, -h, w, h); g.restore();
+  }
+
+  // ---------- atmosphere over the view: hawks circling high up, sand blowing past ----------
+  let fxSeed = 5; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
+  const hawks = [], sand = [];
+  let last = 0, sandAcc = 0, HAWK = null, GRAIN = null;
+  function fx(g, o) {
+    const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
+    const W = o.W, H = o.H, hz = o.horizon;
+    if (o.live) {
+      while (hawks.length < 2) hawks.push({ cx: rand() * W, cy: hz * (0.25 + rand() * 0.25), r: W * (0.06 + rand() * 0.05), a: rand() * 6, v: (rand() < 0.5 ? -1 : 1) * (0.35 + rand() * 0.2), s: 0.5 + rand() * 0.3, ph: rand() * 6 });
+      for (const b of hawks) {
+        b.a += b.v * dt; b.ph += dt; b.cx -= o.curve * o.speed * 18 * dt;
+        if (b.cx < -W * 0.2) b.cx += W * 1.4; if (b.cx > W * 1.2) b.cx -= W * 1.4;
+      }
+      sandAcc += dt * (4 + o.speed * 10);   // blowing sand: a few little grains streaming across, more at speed
+      while (sandAcc > 1 && sand.length < 26) {
+        sandAcc -= 1; const dir = rand() < 0.75 ? 1 : -1;
+        sand.push({ x: dir > 0 ? -10 : W + 10, y: hz + (H - hz) * (0.1 + rand() * 0.85), vx: dir * (120 + rand() * 200), vy: (rand() - 0.5) * 20, t: 0, life: 1.4 + rand(), r: H * (0.004 + rand() * 0.005) });
+      }
+      for (let i = sand.length - 1; i >= 0; i--) { const p = sand[i]; p.t += dt; if (p.t > p.life) { sand.splice(i, 1); continue; } p.x += (p.vx - o.curve * o.speed * 160) * dt; p.y += p.vy * dt; }
+    }
+    const hw = H * 0.085;
+    for (const b of hawks) {
+      const x = b.cx + Math.cos(b.a) * b.r, y = b.cy + Math.sin(b.a) * b.r * 0.35, flap = Math.sin(b.ph * 1.3) > 0.7 && Math.sin(b.ph * 9) > 0 ? 1 : 0, s = hw * b.s;
+      g.drawImage(HAWK[flap], x - s / 2, y - s * 0.3, s, s * 0.6);
+    }
+    for (const p of sand) { const q = p.t / p.life; g.globalAlpha = Math.sin(q * Math.PI) * 0.7; g.drawImage(GRAIN, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); }
+    g.globalAlpha = 1;
+  }
+
+  // ---------- the menu card's little picture ----------
+  function card(w, h, SP) {
+    return A.bake(w, h, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, h * 0.5); gr.addColorStop(0, "#58b4ee"); gr.addColorStop(0.7, "#ffe6b4"); gr.addColorStop(1, "#ffc98c"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      const ms = SP.mesa1[0], mw = w * 0.62; g.drawImage(ms, w * 0.42, h * 0.53 - mw * ms.height / ms.width, mw, mw * ms.height / ms.width);
+      g.fillStyle = GROUND[0]; g.fillRect(0, h * 0.5, w, h * 0.5);
+      g.fillStyle = KERB[0]; g.beginPath(); g.moveTo(w * 0.44, h * 0.5); g.lineTo(w * 0.56, h * 0.5); g.lineTo(w * 0.95, h); g.lineTo(w * 0.05, h); g.fill();
+      g.fillStyle = ROAD[0]; g.beginPath(); g.moveTo(w * 0.455, h * 0.5); g.lineTo(w * 0.545, h * 0.5); g.lineTo(w * 0.9, h); g.lineTo(w * 0.1, h); g.fill();
+      const sl = SP.bootshop[0], sw = w * 0.34; g.drawImage(sl, -w * 0.02, h * 0.86 - sw * sl.height / sl.width, sw, sw * sl.height / sl.width);
+      const c = SP.saguaro1[0], cw = w * 0.12; g.drawImage(c, w * 0.84, h * 0.94 - cw * c.height / c.width, cw, cw * c.height / c.width);
+      const wd = SP.weed[0], ws = w * 0.14; g.save(); g.translate(w * 0.6, h * 0.8); g.rotate(0.6); g.drawImage(wd, -ws / 2, -ws / 2, ws, ws); g.restore();
+      g.save(); g.translate(w * 0.36, h * 0.16); g.scale(w / 1100, w / 1100); hawk(g, 0); g.restore();
+    }, 2);
+  }
+
+  function bakeAll(SP, WORLD_W) {
+    const M = A.mips;
+    SP.saloon = M(saloon()); SP.batdoor = M(batDoor()); SP.store = M(store()); SP.bootshop = M(bootshop());
+    for (let v = 0; v < 4; v++) SP["front" + v] = M(front(v));
+    SP.hitch = M(hitch()); SP.barrels = M(barrels()); SP.townsign = M(townSign()); SP.tower = M(tower());
+    for (let k = 0; k < 2; k++) for (let f = 0; f < 3; f++) SP["wbunt" + k + "_" + f] = M(bunting(k, f));
+    for (let v = 0; v < 3; v++) { SP["saguaro" + v] = M(saguaro(v)); SP["cliff" + v] = M(cliff(v)); SP["devil" + v] = M(devil(v)); }
+    SP.barrel = M(barrelCactus()); SP.prickly = M(prickly()); SP.sage = M(sage()); SP.dflowers = M(flowers()); SP.rocks = M(rocks());
+    SP.mesa0 = M(mesa(0)); SP.mesa1 = M(mesa(1)); SP.rail = M(rail()); SP.wheel = M(wheel()); SP.wagon = M(wagon());
+    SP.stack = M(stack()); SP.obale = M(bale()); SP.pump = M(pumpTower()); SP.vane = M(vane());
+    SP.trestle = M(trestle()); SP.train = M(train()); SP.bpost = M(bridgePost()); SP.brail = M(bRail()); SP.weed = M(weed());
+    Object.assign(WORLD_W, { saloon: 1900, store: 1800, bootshop: 1800, front0: 1750, front1: 1750, front2: 1750, front3: 1750,
+      hitch: 520, barrels: 460, townsign: 900, tower: 1250, wbunt0: 3300, wbunt1: 3300,
+      saguaro0: 620, saguaro1: 620, saguaro2: 620, cliff0: 1850, cliff1: 1850, cliff2: 1850, devil: 600,
+      barrel: 360, prickly: 440, sage: 440, dflowers: 330, rocks: 640, mesa0: 4200, mesa1: 5600, rail: 1150, wheel: 420, wagon: 1500,
+      stack: 760, pump: 1050, trestle: 4600, bpost: 330, brail: 1150, weedfar: 480 });
+    HAWK = [0, 1].map((f) => A.bake(140, 84, (g) => { g.translate(70, 44); hawk(g, f); }));
+    GRAIN = A.bake(20, 20, (g) => { circ(g, 10, 10, 7); g.fillStyle = "#e9b878"; g.fill(); g.strokeStyle = "rgba(122,78,50,.4)"; g.lineWidth = 2; g.stroke(); });
+    PUFF = A.puff();
+  }
+
+  return { bake: bakeAll, setTrack() {}, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card };
+})();

@@ -12,6 +12,11 @@
  *    plucky banjo-ish ukulele, an oom-pah bass, stomps and claps, a tambourine, and a soft wave swell every four bars.
  *    The whistle takes the middle part. 32 bars (A A' B A, about 56 s), looping. Same final-lap lift: the brass sting,
  *    then up a key (to E) and a touch faster (146), with the glockenspiel doubling the tune.
+ *  - west: "Tumbleweed Gulch". A cheerful cowboy hoedown in G at 150, straight eighths: a fiddle on the tune, a
+ *    banjo rolling on every eighth, a boom-chick bass with a guitar chop on the off-beats, clip-clop hoof percussion, a
+ *    washboard scrape and a stomp; the harmonica takes the middle part (with a little bend into its long notes). 32 bars
+ *    (A A' B A, about 51 s), looping. Same final-lap lift: the brass sting, then up a key (to A) and a touch faster (158),
+ *    with the glockenspiel doubling the tune.
  *  - menu: a calmer, lightly swung ukulele strum with the whistle, in G at 96 (16 bars, about 40 s, loops).
  *  - results: a short podium jingle (about 7 s), then the menu tune carries on softly.
  *
@@ -80,6 +85,25 @@ window.MUSIC = (function () {
       "F#5 F#5 A5 - F#5 - D5 F#5", "B5 - A5 F#5 - D5 B4 D5", "E5 - G5 F#5 E5 - C#5 E5", "D5 - . A4 D5 - . .",
     ]),
   };
+  const WEST = {
+    bpm: 150, liftBpm: 158, swing: 0.5, race: true, root: 67,
+    chords: chords([
+      "G", "C", "G", "D", "G", "C", "D", "G",
+      "G", "C", "G", "D", "C", "G", "D", "G",
+      "C", "G", "Am", "D", "C", "G", "Em|D", "D",
+      "G", "C", "G", "D", "G", "C", "D", "G",
+    ]),
+    lead: tune([
+      "B4 D5 G5 - G5 A5 B5 G5", "C6 - B5 A5 G5 - E5 G5", "D5 - G5 - B5 - A5 G5", "A5 - - - F#5 G5 A5 -",
+      "B5 - D6 - B5 A5 G5 B5", "C6 - E6 - C6 B5 A5 G5", "A5 - F#5 - D5 E5 F#5 A5", "G5 - D5 - G5 - . .",
+      "B4 D5 G5 - G5 A5 B5 G5", "C6 - B5 A5 G5 - E5 G5", "D5 - G5 - B5 - A5 G5", "A5 - - - F#5 G5 A5 -",
+      "E5 G5 C6 - E6 - C6 G5", "D6 - B5 - G5 - B5 D6", "C6 - A5 - F#5 - A5 C6", "B5 - G5 - G5 - . .",
+      "E5 - - G5 - - E5 -", "D5 - - B4 - - G4 -", "C5 - E5 - A5 - G5 -", "F#5 - - - D5 - - -",
+      "E5 - - G5 - - C6 -", "B5 - - G5 - - D5 -", "E5 - G5 - F#5 - A5 -", "D6 - - - A5 B5 C6 -",
+      "B4 D5 G5 - G5 A5 B5 G5", "C6 - B5 A5 G5 - E5 G5", "D5 - G5 - B5 - A5 G5", "A5 - - - F#5 G5 A5 -",
+      "B5 - D6 - B5 A5 G5 B5", "C6 - E6 - C6 B5 A5 G5", "A5 - F#5 - D5 E5 F#5 A5", "G5 - . D5 G5 - . .",
+    ]),
+  };
   const MENU = {
     bpm: 96, swing: 0.6,
     chords: chords([
@@ -98,7 +122,7 @@ window.MUSIC = (function () {
     chords: chords(["C", "F|G", "C", "C"]),
     lead: tune(["G4 C5 E5 G5 C6 - G5 C6", "A5 - C6 A5 B5 - D6 B5", "C6 - - - - - - -", ". . . . . . . ."]),
   };
-  const SONGS = { race: RACE, harbour: HARBOUR, menu: MENU, results: RESULTS };
+  const SONGS = { race: RACE, harbour: HARBOUR, west: WEST, menu: MENU, results: RESULTS };
 
   // ---------- the band: one per tune, everything into its own bus ----------
   function Band(ctx, out, t0) {
@@ -175,6 +199,23 @@ window.MUSIC = (function () {
       bf.type = "bandpass"; bf.frequency.value = Math.min(4200, f * 3); bf.Q.value = 1.5; pluckEnv(bg, t, v * 0.18, 0.05);
       s.connect(bf).connect(bg).connect(mix); s.start(t, (t * 0.23) % 0.8); s.stop(t + 0.08);
     }
+    // a banjo: a bright, quick pluck with a little twang (the pitch settles a hair as the string rings)
+    function banjo(m, t, v) {
+      const f = hz(m), g = ctx.createGain(), k = ctx.createGain(), lp = ctx.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 3600; lp.connect(mix);
+      pluckEnv(g, t, v, 0.26); g.connect(lp); const o = osc("triangle", f * 1.006, t, t + 0.3, g); o.frequency.exponentialRampToValueAtTime(f, t + 0.04);
+      pluckEnv(k, t, v * 0.5, 0.07); k.connect(lp); osc("square", f, t, t + 0.08, k);
+      const h = ctx.createGain(); pluckEnv(h, t, v * 0.22, 0.12); h.connect(lp); osc("sine", f * 2, t, t + 0.14, h);
+    }
+    // a harmonica: two reedy squares through a soft band, a scoop up into the note and a quick warble
+    function harmonica(m, t, dur, v) {
+      const f = hz(m), g = ctx.createGain(), bp = ctx.createBiquadFilter(), end = t + dur + 0.1;
+      bp.type = "bandpass"; bp.frequency.value = Math.min(2600, f * 2.2); bp.Q.value = 0.8;
+      holdEnv(g, t, v, 0.03, dur, 0.07); bp.connect(g).connect(mix);
+      const o1 = osc("square", f * 0.96, t, end, bp), o2 = osc("square", f * 1.004, t, end, bp);
+      o1.frequency.exponentialRampToValueAtTime(f, t + 0.06); o2.frequency.exponentialRampToValueAtTime(f * 1.004, t + 0.06);
+      if (dur > 0.2) { const lfo = ctx.createOscillator(), d = ctx.createGain(); lfo.frequency.value = 6.4; d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(f * 0.012, t + 0.2); lfo.connect(d); d.connect(o1.frequency); d.connect(o2.frequency); lfo.start(t); lfo.stop(end); }
+    }
     // the sea: a slow soft swell of filtered noise
     function swell(t, dur, v) {
       const s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf(); s.loop = true;
@@ -195,13 +236,15 @@ window.MUSIC = (function () {
       shaker(t, v) { hit(t, v, 0.05, "highpass", 5200); },
       rim(t, v) { hit(t, v, 0.03, "bandpass", 1700, 3); },
       crash(t, v) { hit(t, v, 1.4, "highpass", 4500); },
+      clop(t, v, hi) { const g = ctx.createGain(); pluckEnv(g, t, v, 0.045); g.connect(mix); const o = osc("sine", hi ? 1250 : 880, t, t + 0.06, g); o.frequency.exponentialRampToValueAtTime(hi ? 900 : 640, t + 0.04); hit(t, v * 0.5, 0.025, "bandpass", hi ? 2400 : 1700, 4); },
+      scrape(t, v) { hit(t, v, 0.06, "bandpass", 3600, 2.2); },
       clap(t, v) { hit(t, v * 0.8, 0.02, "bandpass", 1400, 0.9); hit(t + 0.012, v * 0.7, 0.02, "bandpass", 1500, 0.9); hit(t + 0.024, v, 0.11, "bandpass", 1300, 0.8); },
     };
     function close(t) {
       bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.2);
       if (!(window.OfflineAudioContext && ctx instanceof OfflineAudioContext)) setTimeout(() => { try { bus.disconnect(); } catch (e) { /* gone */ } }, 1500);
     }
-    return { whistle, accordion, uke, bass, glock, brass, fiddle, swell, drum, close };
+    return { whistle, accordion, uke, bass, glock, brass, fiddle, banjo, harmonica, swell, drum, close };
   }
 
   // chord helpers: the triad in a range, the bass root low
@@ -258,6 +301,32 @@ window.MUSIC = (function () {
       const m = n.m + k, dur = n.len * sx * 2 * 0.9;
       if (bridge) { B.whistle(m, t, dur, 0.08); B.accordion([m - 12], t, dur, 0.022, 1800); }
       else B.fiddle(m, t, dur, 0.06);
+      if (lift) B.glock(m + 12, t, 0.03);
+    }
+  }
+  function playWest(B, bar, s, t, sx, lift, crash) {
+    const nb = WEST.chords.length, b = bar % nb, cs = WEST.chords[b], c = cs[Math.min(s < 8 ? 0 : 1, cs.length - 1)];
+    const k = lift ? 2 : 0, ch = { pc: (c.pc + k) % 12, minor: c.minor };
+    const bridge = b >= 16 && b < 24, fill = b % 8 === 7;
+    // boom-chick: the bass on 1 and 3 (root, then the fifth), a guitar chop on 2 and 4
+    if (s === 0) B.bass(low(ch.pc), t, 0.2, 0.21);
+    if (s === 8) B.bass(low(ch.pc) + 7, t, 0.2, 0.2);
+    if (s === 14 && !fill) B.bass(low(ch.pc) + (lift ? 12 : 5), t, 0.1, 0.12);
+    if (s === 4 || s === 12) B.uke(triad(ch, 59).concat([triad(ch, 59)[0] + 12]), t, bridge ? 0.04 : 0.034, false);
+    // the banjo rolls on every eighth: root, third, fifth, octave... (softer under the harmonica)
+    if (s % 2 === 0) { const tr = triad(ch, 62), roll = [tr[0], tr[1], tr[2], tr[0] + 12, tr[2], tr[1], tr[0] + 12, tr[2]]; B.banjo(roll[s / 2], t, bridge ? 0.02 : 0.03); }
+    // clip-clop hooves, a stomp on 1 and 3, a washboard scrape on the off-beats
+    if (s === 0 || s === 8) B.drum.kick(t, 0.3);
+    if (s % 4 === 0) B.drum.clop(t, 0.05, true); else if (s % 4 === 3) B.drum.clop(t, 0.04, false);
+    if (s === 4 || s === 12) B.drum.snare(t, fill && s === 12 ? 0.11 : 0.08);
+    if (s % 4 === 2) B.drum.scrape(t, 0.035);
+    if (fill && s >= 13) B.drum.snare(t, 0.05 + (s - 13) * 0.02);
+    if (lift && s % 2) B.drum.tamb(t, 0.022);
+    if (crash && s === 0) B.drum.crash(t, 0.08);
+    if (s % 2 === 0) {
+      const n = WEST.lead[b][s / 2]; if (!n) return;
+      const m = n.m + k, dur = n.len * sx * 2 * 0.9;
+      if (bridge) B.harmonica(m, t, dur, 0.05); else B.fiddle(m, t, dur, 0.06);
       if (lift) B.glock(m + 12, t, 0.03);
     }
   }
@@ -322,7 +391,7 @@ window.MUSIC = (function () {
         const sx = 60 / bpm() / 4, s = n % 16, bar = Math.floor(n / 16);
         const t = next + (s % 4 === 2 ? (song.swing - 0.5) * sx * 4 : 0);
         if (sting) { playSting(band, 16 - sting, t, sx, song.root); sting--; next += sx; if (!sting) n = 0; continue; }
-        if (song.race) { (song === HARBOUR ? playHarbour : playRace)(band, bar, s, t, sx, lift, crash); if (s === 0) crash = false; }
+        if (song.race) { (song === HARBOUR ? playHarbour : song === WEST ? playWest : playRace)(band, bar, s, t, sx, lift, crash); if (s === 0) crash = false; }
         else if (song === MENU) playMenu(band, bar, s, t, sx);
         else playResults(band, bar, s, t, sx);
         next += sx; n++;

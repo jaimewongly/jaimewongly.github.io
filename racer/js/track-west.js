@@ -1,0 +1,260 @@
+// Tootle Rally: Tumbleweed Gulch (the third track of the Sunny Cup): a little frontier town in a golden desert canyon.
+// Built the same way as the other tracks (js/track.js, js/track-harbour.js): a long list of short road pieces with a
+// bend and a height each. Every piece also knows its zone (town, desert, canyon or the gulch bridge), and the track
+// has OBSTACLES instead of boost pads: tumbleweeds that roll across the road (different spots and timing every lap, so
+// you change your line), and a hay-bale chicane on the ranch straight. A tumbleweed hit is a short goofy spin and a
+// "Boing!"; a hay bale is a soft bounce and a "Fwump!". The friends try to dodge them too (and sometimes don't).
+// The lap: main street (saloon, general store, the boot shop), out past the water tower, the open flats, an S through
+// the red canyon, up to the gulch and over the wooden bridge, down round the big mesa, the ranch straight with its hay
+// bales, the windmill-pump hairpin, under the railway trestle, and round home into town.
+(() => {
+  "use strict";
+  const SEG = 200;
+  const segs = [];
+  const lastY = () => (segs.length ? segs[segs.length - 1].p2.world.y : 0);
+  const ease = { in: (a, b, p) => a + (b - a) * p * p, inOut: (a, b, p) => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5) };
+  function add(curve, y) {
+    const n = segs.length;
+    segs.push({ i: n, curve, sprites: [], cars: [], zone: "desert", deck: false,
+      p1: { world: { y: lastY(), z: n * SEG }, camera: {}, screen: {} },
+      p2: { world: { y, z: (n + 1) * SEG }, camera: {}, screen: {} } });
+  }
+  function road(enter, hold, leave, curve, hill) {
+    const y0 = lastY(), y1 = y0 + (hill || 0) * SEG, tot = enter + hold + leave;
+    for (let n = 0; n < enter; n++) add(ease.in(0, curve, n / enter), ease.inOut(y0, y1, n / tot));
+    for (let n = 0; n < hold; n++) add(curve, ease.inOut(y0, y1, (enter + n) / tot));
+    for (let n = 0; n < leave; n++) add(ease.inOut(curve, 0, n / leave), ease.inOut(y0, y1, (enter + hold + n) / tot));
+  }
+  const at = {};
+  const mark = (name) => { at[name] = segs.length; };
+  mark("start");   road(0, 120, 0, 0, 0);          // main street: the saloon, the general store, the boot shop
+  mark("town2");   road(30, 60, 30, 2.2, 0);       // an easy right out of town, past the water tower
+  mark("flats");   road(20, 140, 20, 0, 4);        // the open flats: tumbleweed country
+  mark("canyon");  road(30, 46, 30, -3.4, 0);      // an S through the red canyon: left,
+  road(30, 46, 30, 3.4, 0);                        //   and right
+  mark("climb");   road(30, 80, 30, 0, 14);        // up to the rim of the gulch
+  mark("bridge");  road(10, 130, 10, 0, 0);        // the wooden bridge over the gulch (the road sound changes)
+  mark("down");    road(30, 60, 30, -2.0, -14);    // down off the rim, bending left
+  mark("mesa");    road(60, 260, 60, 2.8, 6);      // the long right sweeper round the big mesa (a lovely long drift)
+  mark("bales");   road(20, 140, 20, 0, -6);       // the ranch straight: the hay-bale chicane
+  mark("ranch");   road(40, 70, 40, -4.6, 0);      // the windmill-pump hairpin, left
+  mark("trestle"); road(20, 90, 20, 0, 0);         // under the railway trestle
+  mark("home");    road(40, 80, 40, 2.6, 0);       // round home into town
+  const fixY = lastY();
+  road(0, 40, 0, 0, -fixY / SEG);
+  road(0, 50, 0, 0, 0);
+  const N = segs.length, LEN = N * SEG;
+  const START = 14;
+
+  const range = (a, b, f) => { for (let i = a; i < b; i++) f(segs[((i % N) + N) % N], i); };
+  const seg = (i) => segs[((i % N) + N) % N];
+  range(at.start - 40, at.town2 + 20, (s) => { s.zone = "town"; });
+  range(at.home + 120, N + 40, (s) => { s.zone = "town"; });
+  range(at.canyon, at.climb + 30, (s) => { s.zone = "canyon"; });
+  range(at.bridge, at.down, (s) => { s.zone = "bridge"; s.deck = true; s.wall = 1.2; });
+
+  // ---------- what's by the road ----------
+  const S = (i, kind, x, o) => { const s = seg(i); s.sprites.push(Object.assign({ kind, x }, o || {})); return s; };
+  let seed = 31; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const CACTI = ["saguaro0", "saguaro1", "saguaro2", "barrel", "prickly"];
+  for (let i = 0; i < N; i += 3) {
+    const s = seg(i);
+    if (s.deck) { if (i % 6 === 0) { S(i, "brail", -1.3); S(i, "brail", 1.3); } continue; }
+    for (const side of [-1, 1]) {
+      if (s.zone === "canyon") {   // the canyon: red rock walls close by on both sides
+        if (i % 6 === (side < 0 ? 0 : 3)) S(i, "cliff" + Math.floor(rnd() * 3), side * (2.75 + rnd() * 0.35));
+        else if (rnd() < 0.18) S(i, rnd() < 0.5 ? "rocks" : CACTI[Math.floor(rnd() * 5)], side * (2.15 + rnd() * 0.15));
+        continue;
+      }
+      if (s.zone === "town") continue;   // main street is placed by hand below
+      // the open desert: cacti (some in flower), sage bushes, rocks; fence rails now and then; mesas far off
+      const r = rnd();
+      if (r < 0.2) S(i, CACTI[Math.floor(rnd() * 5)], side * (2.5 + rnd() * 3.2));
+      else if (r < 0.32) S(i, "sage", side * (2.3 + rnd() * 3));
+      else if (r < 0.37) S(i, "rocks", side * (2.8 + rnd() * 3));
+      if (rnd() < 0.05) S(i, "dflowers", side * (1.6 + rnd() * 0.3));
+      if (i % 90 === side * 15 + 45) S(i, "mesa" + Math.floor(rnd() * 2), side * (8 + rnd() * 5));
+    }
+  }
+  // fence rails along the ranch, the flats and the run home
+  for (const [a, b] of [[at.flats + 10, at.flats + 150], [at.bales - 20, at.ranch + 40], [at.home - 10, at.home + 110]]) for (let i = a; i < b; i += 6) { S(i, "rail", -2.2); S(i, "rail", 2.2); }
+  // bend signs on the outside of every proper bend
+  for (let i = 0; i < N; i++) {
+    const c = segs[i].curve, p = segs[(i + N - 1) % N].curve;
+    if (Math.abs(c) >= 2.5 && Math.abs(p) < 2.5 && !seg(i + 6).deck) for (let k = 0; k < 4; k++) S(i + 6 + k * 8, c > 0 ? "chevR" : "chevL", c > 0 ? -1.5 : 1.5);
+  }
+  // main street: the saloon (swinging doors, a pair of boots on the porch), the general store, the boot shop (the big
+  // boot sign), the post office and the sweet shop; hitching posts, barrels, bunting over the street, the town sign
+  const town = (i0) => {
+    S(i0 + 8, "front2", 3.25); S(i0 + 10, "saloon", -3.3);
+    S(i0 + 26, "bootshop", 3.3); S(i0 + 30, "store", -3.3);
+    S(i0 + 46, "front0", 3.25); S(i0 + 50, "front1", -3.25);
+    S(i0 + 64, "front3", -3.25); S(i0 + 68, "front2", 3.25);
+    for (let k = 0; k < 6; k++) S(i0 + 4 + k * 12, k % 2 ? "barrels" : "hitch", (k % 2 ? 1 : -1) * 1.75);
+    [i0 + 18, i0 + 56].forEach((i, k) => S(i, "wbunt" + (k % 2), 0, { wide: true, ph: i * 0.37 }));
+  };
+  town(at.start - 4);
+  town(at.home + 128);
+  S(at.town2 + 30, "tower", 3.6);
+  S(at.town2 + 8, "townsign", -2.3);
+  S(at.home + 100, "townsign", 2.3);
+  // the flats: a covered wagon, wagon wheels, a dust devil or two
+  S(at.flats + 60, "wagon", -3.4); S(at.flats + 66, "wheel", -2.35);
+  S(at.mesa + 200, "wagon", 3.6);
+  for (const [i, x] of [[at.flats + 40, 5.5], [at.flats + 120, -6], [at.mesa + 90, -5.5], [at.mesa + 300, 6.5], [at.home + 40, -6]]) S(i, "devil", x, { ph: i * 0.7 });
+  // far-off tumbleweeds rolling along on their own
+  for (const [i, x] of [[at.flats + 20, -5], [at.flats + 100, 5], [at.down + 40, 5.5], [at.mesa + 150, -4.5], [at.bales + 60, 5.5], [at.trestle + 50, -5]]) S(i, "weedfar", x, { ph: i * 0.37 });
+  // the big mesa inside the sweeper, and one more far out
+  S(at.mesa + 120, "mesa1", 9.5); S(at.mesa + 260, "mesa0", 11); S(at.down + 30, "mesa0", -10);
+  // the ranch: hay bales stacked by the fence, wagon wheels, the windmill pump at the hairpin, a water trough
+  for (let k = 0; k < 6; k++) S(at.bales + 10 + k * 24, k % 2 ? "stack" : "wheel", (k % 2 ? -1 : 1) * (2.6 + (k % 3) * 0.3));
+  S(at.ranch + 40, "pump", -3.4); S(at.ranch + 34, "hitch", -2.4);
+  S(at.ranch + 90, "stack", 2.7);
+  // the railway trestle over the road (a little train chugs across now and then)
+  S(at.trestle + 50, "trestle", 0, { wide: true, ph: 0 });
+  // the gulch bridge's entrance posts
+  S(at.bridge - 2, "bpost", -1.45); S(at.bridge - 2, "bpost", 1.45);
+  S(at.down + 2, "bpost", -1.45); S(at.down + 2, "bpost", 1.45);
+  // the start arch
+  S(START, "gantry", 0, { wide: true });
+
+  // ---------- obstacles: rolling tumbleweeds and the hay-bale chicane ----------
+  const PADS = [];   // no boost pads on this track
+  const BALES = [[at.bales + 26, -0.46], [at.bales + 56, 0.46], [at.bales + 86, -0.46], [at.bales + 116, 0.46]];
+  // the places a tumbleweed can cross: each pass, every site rolls a fresh plan (on or off, where, which way, how fast)
+  const SITES = [[at.start + 50, 60], [at.flats + 5, 60], [at.flats + 80, 70], [at.climb + 20, 80], [at.mesa + 40, 90],
+    [at.mesa + 170, 90], [at.mesa + 290, 70], [at.trestle + 5, 90], [at.home + 20, 100]].map(([a, span]) => ({ a, span }));
+  const wrapZ = (dz) => ((dz % LEN) + LEN * 1.5) % LEN - LEN / 2;   // nearest signed distance round the loop
+  const X0 = 3.7;   // where a tumbleweed rolls in from (road half-widths from the middle)
+  const WEED_R = 0.3, BALE_R = 0.4;   // how close (sideways) counts as a hit: the object's half-width plus a kart's
+  const WORDS = ["Boing!", "Boing!", "Boing!", "Boink!", "Fwump!"];
+  const list = [];
+  let passes = 0;
+  function plan(site) {
+    site.pass = (site.pass || 0) + 1;
+    const p = [0.4, 0.5, 0.62, 0.62][Math.min(3, site.pass - 1)];   // a little busier lap by lap
+    site.on = Math.random() < p;
+    site.seg = site.a + Math.floor(Math.random() * site.span);
+    site.z = site.seg * SEG + SEG / 2;
+    site.dir = Math.random() < 0.5 ? -1 : 1;
+    site.v = 0.85 + Math.random() * 0.7;          // road half-widths a second
+    site.aim = Math.random() < 0.45 ? null : (Math.random() - 0.5) * 1.5;   // null: right across your line
+    site.pair = Math.random() < 0.22;             // sometimes two together
+    site.state = site.on ? "armed" : "spent";
+  }
+  function reset() {
+    list.length = 0; passes = 0;
+    for (const [i, x] of BALES) list.push({ obst: true, kind: "bale", seg: i, z: i * SEG + SEG / 2, x, wob: 0, hits: new Set(), cool: new Map(), dodge: new Map() });
+    for (const s of SITES) { s.pass = 0; s.near = false; plan(s); }
+  }
+  function spawn(site, x, v, delay) {
+    if (list.filter((o) => o.kind === "weed").length >= 7) return;
+    list.push({ obst: true, kind: "weed", z: site.z + (delay || 0), x, v, rot: Math.random() * 6, ph: Math.random() * 6, hop: 0, life: 0, hits: new Set(), dodge: new Map(), poof: 0, size: 0.9 + Math.random() * 0.25 });
+  }
+  // one step (1/60 s): roll the tumbleweeds, spawn new ones ahead of you, and check every kart against everything
+  function step(dt, ctx) {
+    const karts = ctx.karts, me = ctx.player;
+    if (!me) return;
+    for (const s of SITES) {
+      const dz = ((s.z - me.z) % LEN + LEN) % LEN;
+      if (s.state === "armed") {
+        // roll in so it crosses your line (or a spot near it) just as you get there
+        const v = s.v, aim = s.aim == null ? me.x : s.aim, tArr = dz / Math.max(4500, me.speed);
+        const lead = (X0 + s.dir * aim) / v;
+        if (dz < LEN / 2 && tArr <= lead) {
+          const x = aim - s.dir * v * tArr;
+          spawn(s, Math.abs(x) > X0 ? -s.dir * X0 : x, s.dir * v);
+          if (s.pair) spawn(s, Math.abs(x) > X0 ? -s.dir * (X0 + 0.9) : x - s.dir * 0.9, s.dir * v, 700);
+          s.state = "spent";
+        }
+      }
+      // gone past the end of the site's stretch: plan the next lap's (always behind you now, so nothing pops up)
+      const dzEnd = (((s.a + s.span) * SEG - me.z) % LEN + LEN) % LEN;
+      if (dzEnd < LEN / 2) s.near = true;
+      else if (s.near) { s.near = false; passes++; plan(s); }
+    }
+    for (let i = list.length - 1; i >= 0; i--) {
+      const o = list[i];
+      if (o.kind === "weed") {
+        o.life += dt; o.x += o.v * dt; o.rot += o.v * dt * 4.2; o.ph += dt * (3 + Math.abs(o.v) * 2);
+        if (o.hop > 0) o.hop = Math.max(0, o.hop - dt * 1.6);
+        if (o.poof > 0) o.poof -= dt;
+        if ((Math.abs(o.x) > X0 + 1.2 && Math.sign(o.x) === Math.sign(o.v)) || o.life > 12) { list.splice(i, 1); continue; }
+      } else {
+        if (o.wob > 0) o.wob = Math.max(0, o.wob - dt * 2.2);
+        for (const [k, t] of o.cool) if (t - dt <= 0) { o.cool.delete(k); o.hits.delete(k); } else o.cool.set(k, t - dt);
+      }
+      for (const k of karts) {
+        if (k.hit || o.hits.has(k) || (k.isPlayer && ctx.rescued())) continue;
+        const dz = wrapZ(o.z - k.z);
+        if (Math.abs(dz) > (o.kind === "weed" ? 230 : 170)) continue;
+        const dx = k.x - o.x;
+        if (o.kind === "weed") {
+          if (Math.abs(dx) > WEED_R * o.size || o.hop > 0.6) continue;
+          o.hits.add(k); o.hop = 1; o.poof = 0.45; o.v *= 0.8;
+          ctx.hit(k, "weed");
+          if (k.word) k.word.text = WORDS[Math.floor(Math.random() * WORDS.length)];
+        } else {
+          if (Math.abs(dx) > BALE_R) continue;
+          o.hits.add(k); o.cool.set(k, 1.2); o.wob = 1;
+          const sd = dx >= 0 ? 1 : -1;   // a soft bounce out to the open side, and a short slow-down
+          k.x = o.x + sd * (BALE_R + 0.02); k.bx = sd * 1.9; k.speed *= 0.66; k.bumpT = 0.4;
+          k.word = { text: "Fwump!", t: 0 };
+          ctx.bump(k);
+        }
+      }
+    }
+  }
+  // a friend sees what's coming and steers round it (most of the time): returns their new target line
+  function dodge(k, target) {
+    for (const o of list) {
+      const dz = wrapZ(o.z - k.z);
+      if (dz < -1000 && dz > -4000) o.dodge.delete(k);   // gone by: next lap they roll the dice again
+      if (dz < 150 || dz > 5200) continue;
+      const tA = dz / Math.max(3000, k.speed);
+      const ox = o.kind === "weed" ? o.x + o.v * tA : o.x, r = o.kind === "weed" ? 0.42 : 0.6;
+      if (o.kind === "weed" && Math.abs(ox) > 1.3) continue;
+      if (Math.abs(ox - target) > r) continue;
+      let ok = o.dodge.get(k);
+      if (ok == null) { ok = Math.random() < (o.kind === "bale" ? 0.8 + 0.2 * k.ai.skill : 0.28 + 0.55 * k.ai.skill); o.dodge.set(k, ok); }
+      if (!ok) continue;
+      // go round on the side with more room
+      const side = o.kind === "bale" ? -Math.sign(o.x) : (ox > 0.35 ? -1 : ox < -0.35 ? 1 : (k.x <= ox ? -1 : 1));
+      target = Math.max(-0.88, Math.min(0.88, ox + side * (r + 0.1)));
+    }
+    return target;
+  }
+
+  // item parcels and sweets (kept clear of the bales)
+  const parcels = [];
+  for (const i of [at.start + 112, at.climb + 60, at.mesa + 150]) for (const x of [-0.6, -0.2, 0.2, 0.6]) parcels.push({ seg: i, x, gone: 0 });
+  const sweets = [];
+  const line = (i0, n, x0, x1) => { for (let k = 0; k < n; k++) sweets.push({ seg: i0 + k * 5, x: x0 + (x1 - x0) * (k / Math.max(1, n - 1)), col: k % 4, taken: false }); };
+  line(at.start + 70, 5, 0.45, 0.45);
+  line(at.town2 + 40, 5, -0.5, 0.5);
+  line(at.flats + 110, 6, -0.55, -0.55);
+  line(at.canyon + 90, 5, 0, 0);
+  line(at.bridge + 50, 6, 0.4, -0.4);
+  line(at.mesa + 60, 5, 0.65, 0.65);
+  line(at.mesa + 320, 5, -0.4, 0.4);
+  line(at.bales + 36, 4, 0.45, 0.45);    // the reward for the chicane's open side
+  line(at.bales + 66, 4, -0.45, -0.45);
+  line(at.home + 50, 5, 0.45, 0.45);
+
+  // ---------- the little map ----------
+  let total = 0; for (const s of segs) total += s.curve;
+  const k = (Math.PI * 2) / total; let a = 0, x = 0, y = 0; const pts = [];
+  for (const s of segs) { pts.push([x, y]); a += s.curve * k; x += Math.sin(a); y -= Math.cos(a); }
+  const ex = x, ey = y;
+  for (let i = 0; i < pts.length; i++) { pts[i][0] -= ex * i / pts.length; pts[i][1] -= ey * i / pts.length; }
+  let mnx = Infinity, mny = Infinity, mxx = -Infinity, mxy = -Infinity;
+  for (const p of pts) { mnx = Math.min(mnx, p[0]); mny = Math.min(mny, p[1]); mxx = Math.max(mxx, p[0]); mxy = Math.max(mxy, p[1]); }
+  const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
+  const mapAspect = (mxx - mnx) / (mxy - mny);
+
+  const T = { id: "west", theme: "west", song: "west", name: "Tumbleweed Gulch", blurb: "Dodge the tumbleweeds",
+    SEG, segs, N, LEN, START, parcels, sweets, pads: PADS, map, mapAspect, stretch: at,
+    obstacles: { list, reset, step, dodge, get passes() { return passes; } },
+    at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
+  (window.TRACKS = window.TRACKS || []).push(T);
+})();
