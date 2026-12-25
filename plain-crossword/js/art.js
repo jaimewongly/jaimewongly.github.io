@@ -1,9 +1,12 @@
 // Comfy Clues: all the art in one place.
-// The look is a bookshop nook: teal and mustard, paper-cream squares, a real-looking shelf of books
-// with a steaming coffee and a plate of Cookie Box cookies.
+// The look is a reading nook: the tea shop's ivory wall, a puzzle book with a ribbon, a real-looking shelf
+// of books with a steaming coffee, a plate of Cookie Box cookies and a few books from the other games.
 // house style: flat fills, one outline colour #7a4e32, dot eyes, flat pink cheeks, no gradients.
 // ART.host(pose): Leelee the panda (js/leelee.js), at her Dim Sums size. idle and think: holds her pencil; tada: waves,
 //   pencil in her other paw. Never dim sum.
+// ART.pageHost(): Leelee as she stands on the corner of the book page in play (idle, pencil in her paw)
+// ART.ribbon(): the book's red ribbon bookmark (stretches to its box; the outline keeps its width)
+// ART.wall(w, h): the tea shop wall's small scattered diamonds (the ivory itself is the page colour)
 // ART.badge(): Leelee's head and shoulders, for the small round spot in the floating hint bubble
 // ART.tile(letter, size): a small letter tile, used in the win burst
 // ART.ornament(): the title plate's one small ornament, an open book
@@ -24,6 +27,8 @@
     return window.LEELEE.svg("a", pose === "tada" ? "tada" : "idle",
       { vb: VB, hold: HOLD[pose], mood: pose === "tada" ? "happy" : "idle", attrs: `class="host host-${pose}"` });
   }
+  const pageHost = () => window.LEELEE.svg("a", "idle", { vb: VB, hold: "pencil", attrs: 'class="host host-page"' });
+  const ribbon = () => `<svg viewBox="0 0 10 30" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1 H9 V29 L5 24 L1 29 Z" fill="#ef7f6b" stroke="${OL}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
   // the hint bubble's round portrait: her whole head, ears and bow, nothing cut off
   const badge = () => window.LEELEE.svg("a", "idle", { vb: "0 6 200 200", hold: "none", attrs: 'class="host host-badge"' });
 
@@ -37,6 +42,19 @@
     <path d="M20 13 V31" stroke="${OL}" stroke-width="2.2"/>
     <path d="M9 17 Q13 15.5 17 17 M9 21 Q13 19.5 17 21 M23 17 Q27 15.5 31 17 M23 21 Q27 19.5 31 21" stroke="#c9a98a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     <path d="M28 9 V18 L30.5 16 L33 18 V10" fill="#e0715c" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/></g></svg>`;
+
+  // ---------- the wall ----------
+  // The tea shop's wall (SHOP_WALL in Spot of Tea): flat ivory with small diamonds #ecd9ac, each 7 x 7, no outline,
+  // about one per 60 x 60 area, each nudged its own way so they never sit in a row or a grid.
+  function wall(w, h) {
+    const R = rng(20261225); let d = "";
+    for (let y = 0; y < h; y += 60) for (let x = 0; x < w; x += 60) {
+      const dx = 9 + R() * 42, dy = 9 + R() * 42;
+      if (R() < 0.14) continue;
+      d += `M${(x + dx).toFixed(1)},${(y + dy - 3.5).toFixed(1)} l3.5,3.5 l-3.5,3.5 l-3.5,-3.5 Z`;
+    }
+    return `<svg class="wall" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="${d}" fill="#ecd9ac"/></svg>`;
+  }
 
   // ---------- the bookshelf ----------
   // A real shelf, not a fence: books of mixed heights and widths, colours picked at random (never one of
@@ -66,12 +84,25 @@
       ck("vanilla", p + 15, 29, -8) + ck("sprinkle", p + 40, 30, 7) + ck("dipped", p + 27, 26, -3) +
       `<path d="M${p - 2} ${PLATE} H${p + 56} Q${p + 54} ${BASE} ${p + 49} ${BASE} H${p + 5} Q${p} ${BASE} ${p - 2} ${PLATE} Z" fill="#fffaf0" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
   }
-  const TREATS_W = 106, LEE_W = 100;
+  const TREATS_W = 106, LEE_W = 100, NAMES_W = 96;
+  // three books from the other games, lying flat so their names can be read
+  function names(x) {
+    const B = [["Teatime Sums", 84, "#e0715c", "#fffaf0"], ["Pixel Pals", 74, "#f2c66d", OL], ["Lofty", 62, "#4f6d8f", "#fffaf0"]];
+    let y = BASE, s = "";
+    B.forEach(([name, w, c, ink], i) => {
+      const bx = x + (84 - w) / 2 + [0, 3, -2][i];
+      s += `<rect x="${bx}" y="${y - 14}" width="${w}" height="14" rx="2.5" fill="${c}" stroke="${OL}" stroke-width="2"/>` +
+        `<text x="${bx + w / 2}" y="${y - 3.6}" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="9.5" fill="${ink}">${name}</text>`;
+      y -= 14;
+    });
+    return `<g class="names">${s}</g>`;
+  }
 
   function shelf(width, opt) {
     opt = opt || {};
     // reserved spots: the treats a little right of centre (on phones, right where the picker list ends), Leelee at the left
     const spots = [[Math.round(width * 0.56 - TREATS_W / 2), TREATS_W, "treats"]];
+    if (width >= 300) spots.unshift([Math.round(Math.max(width * 0.06, opt.leelee ? 18 + LEE_W + 10 : 0)), NAMES_W, "names"]);
     if (opt.leelee) spots.unshift([18, LEE_W, "leelee"]);
     const extra = [];
     const R = rng(20261221), pick = (a) => a[Math.floor(R() * a.length)], rand = (a, b) => a + R() * (b - a);
@@ -94,6 +125,7 @@
     const takeSpot = () => {
       const [sx, sw, kind] = spots.shift();
       if (kind === "treats") extra.push(treats(sx + 6));
+      else if (kind === "names") extra.push(names(sx + 6));
       else extra.push(`<svg x="${sx + 6}" y="${BASE - 92}" width="88" height="96" viewBox="0 20 210 230" overflow="visible">${window.LEELEE.svg("a", "idle", { vb: "0 20 210 230", hold: "pencil" }).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`);
       x = sx + sw; last = "gap";
     };
@@ -145,5 +177,5 @@
     return `<svg class="shelf" viewBox="0 0 ${width} ${SHELF_H}" width="${width}" height="${SHELF_H}" overflow="visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${out.join("")}${extra.join("")}${plank}</svg>`;
   }
 
-  window.ART = { NAME, TAG, host, badge, tile, ornament, shelf };
+  window.ART = { NAME, TAG, host, pageHost, ribbon, wall, badge, tile, ornament, shelf };
 })();

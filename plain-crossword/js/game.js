@@ -181,13 +181,15 @@
       const pct = st && st.done ? 100 : Math.round((filled / m.whites.length) * 100);
       const state = st && st.done ? "Solved" : filled ? "Carry on" : "";
       const lvClass = "lv-" + m.raw.level.toLowerCase().replace(/[^a-z]/g, "");
+      // the bookplate: a pale outline until the puzzle is solved, then in colour
+      const pic = window.PLATES.svg(m.raw.id, !(st && st.done));
       return `<button class="pz-card${st && st.done ? " pz-done" : ""}" data-i="${idx}">
-        <span class="pz-num">Puzzle ${idx + 1}</span>
+        ${pic ? `<span class="pz-pic" aria-hidden="true">${pic}</span>` : ""}
+        <span class="pz-num">Puzzle ${idx + 1}${state ? `<em class="pz-state">${state}</em>` : ""}</span>
         <span class="pz-title">${m.raw.title}</span>
         <span class="pz-theme">${esc(m.raw.blurb || "")}</span>
         <span class="pz-meta"><span class="pz-level ${lvClass}">${m.raw.level}</span>${m.R}×${m.C} · ${m.entries.length} clues</span>
         <span class="pz-bar"><i style="width:${pct}%"></i></span>
-        ${state ? `<span class="pz-state">${state}</span>` : ""}
       </button>`;
     }).join("");
   }
@@ -204,16 +206,33 @@
     for (const k in hintLevel) delete hintLevel[k];
     $("picker").hidden = true; $("play").hidden = false; $("backBtn").hidden = false; $("helpBtn").hidden = true; $("arcadeBtn").hidden = true;
     document.body.classList.add("playing");
-    buildGrid(); buildLists();
+    // the last puzzle's square size would make a bigger grid spill off a phone for a moment, and layout() would then
+    // measure a stretched screen and size the squares too big: start small, layout() sets the real size below
+    document.documentElement.style.setProperty("--cell", "22px");
+    buildGrid(); buildLists(); dressBook();
     // start at the first unsolved clue
     const first = M.entries.find((e) => !isSolved(e)) || M.entries[0];
     dir = first.d; cur = first.cells.find((i) => !S.L[i]) ?? first.cells[0];
     timerStart = S.done ? 0 : Date.now();
     document.body.classList.remove("kb-scroll");
-    layout(); render();
+    layout(); liveTicks = false; lastClue = null; render(); liveTicks = true;
     window.scrollTo(0, 0); fit();
     if (S.done) setHint(`Solved! Tap any clue and press <b class="ib">${ICON.why} Explain</b> to see why it works.`, true);
   }
+
+  /* ---------------- the book page ---------------- */
+  // the page's top margin: the ribbon (it sways once as the puzzle opens), the puzzle's bookplate and name, and Leelee
+  function dressBook() {
+    $("bookPlate").innerHTML = window.PLATES.svg(M.raw.id, false);
+    $("bookTitle").textContent = M.raw.title;
+    $("bookLee").innerHTML = window.ART.pageHost();
+    const rb = $("bookRibbon");
+    rb.innerHTML = window.ART.ribbon();
+    replay(rb, "sway");
+  }
+  // plays a short css animation again from its start (nothing moves under reduced motion: the css switches it off)
+  function replay(el, cls) { if (!el || reduced) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  let liveTicks = false, lastClue = null;
 
   /* ---------------- grid ---------------- */
   function buildGrid() {
@@ -256,13 +275,20 @@
     if (e) {
       $("clueNum").textContent = `${e.n} ${e.d === "A" ? "Across" : "Down"}`;
       $("clueText").innerHTML = esc(e.text) + ` <span class="enum">(${e.enum})</span>`;
+      // Leelee leans towards the clue bar when the clue changes
+      if (lastClue !== null && lastClue !== e.key) replay($("bookLee"), "look");
+      lastClue = e.key;
     }
+    const pencil = liveTicks && !allSolved();   // the win ticks its clues in its own way
     // lists
     document.querySelectorAll(".list-col li").forEach((li) => {
       const x = M.entries.find((y) => y.key === li.dataset.k);
       li.classList.toggle("on", e && li.dataset.k === e.key);
       li.classList.toggle("cross", !!cross && li.dataset.k === cross.key);
-      li.classList.toggle("done", isSolved(x));
+      const was = li.classList.contains("done"), now = isSolved(x);
+      li.classList.toggle("done", now);
+      // a word just finished: its tick is pencilled in
+      if (now && !was && pencil) replay(li, "ticked"); else if (!now || !pencil) li.classList.remove("ticked");
     });
     $("explainBtn").disabled = !(e && isSolved(e));
   }
@@ -330,6 +356,7 @@
     }
     const el = $("grid").querySelector(`.cell[data-i="${cur}"]`);
     if (el && !reduced) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+    replay($("bookLee"), "scribble");   // Leelee scribbles along
     // move to the next square of this word
     const k = e.cells.indexOf(cur);
     if (k < e.cells.length - 1) cur = e.cells[k + 1];
@@ -434,7 +461,7 @@
     const bad = filled.filter((i) => S.L[i] !== M.sol[i]);
     S.w = [...new Set([...S.w, ...bad])];
     if (!filled.length) toast("Nothing to check yet. Type a letter first!");
-    else if (bad.length) { sfx.wrong(); toast(bad.length === 1 ? "One letter needs another look." : `${bad.length} letters need another look.`); }
+    else if (bad.length) { sfx.wrong(); buzz("select"); toast(bad.length === 1 ? "One letter needs another look." : `${bad.length} letters need another look.`); }
     else { sfx.good(); buzz("light"); toast(filled.length === cells.length ? "All correct ✓" : "All good so far ✓"); }
     render(); persist();
   });
@@ -512,7 +539,7 @@
     }
     if (isSolved(e)) { setHint(`Already solved! <b class="ib">${ICON.why} Explain</b> shows why it works.`); return; }
     hintLevel[e.key] = Object.assign(hintLevel[e.key] || {}, { [k]: true });
-    sfx.hint();
+    sfx.hint(); buzz("select");
     render(); setHint(hostSays(k === "nudge" ? nudgeText(e) : typeText(e)));
   });
   function setHint(html, quiet) {
@@ -728,20 +755,23 @@
     const kbOn = document.body.classList.contains("has-kb");
     const kbH = !kbOn ? 0 : vw >= 700 && vh >= 700 ? ($("keyboard").offsetHeight || 175) : (vw <= 420 ? 160 : 175);
     let cap = 58;
+    // the book around the grid (css .grid-box): its top margin and edges take a little room
+    const tabS = vw >= 700 && vh >= 700, band = tabS ? 40 : 30, bookW = 20, bookV = band + 11 + (tabS ? 24 : 6);
     if (wide()) {
       // the keys (touch screens) sit under the clue lists on the right, so the board only leaves room for the bookshelf
-      w = Math.min(560, vw - 400 - 24 - 48);
-      h = vh - head - 52 - 44 - 22 - 70 - 72; // 72: room for the bookshelf
+      w = Math.min(560, vw - 400 - 24 - 48) - bookW;
+      h = vh - head - 52 - 44 - 22 - 70 - 72 - bookV; // 72: room for the bookshelf
     } else if (sideways()) {
       // a phone turned sideways: the page scrolls (see fit()), and the board fits between the clue bar and the short keys
-      w = Math.min(vw - 32, 640);
-      h = vh - 52 - 128 - 16;
+      // (here the page's margin sits at the left of the grid and Leelee beside the book, so the height is spared)
+      w = Math.min(vw - 32, 640) - bookW - 44 - 44;
+      h = vh - 52 - 128 - 16 - 12;
     } else {
       // phones, and tablets held upright (bigger squares on the big ones)
       const tab = vw >= 700 && vh >= 700;
       if (tab) cap = 72;
-      w = Math.min(vw - 32, tab ? 760 : 640);
-      h = vh - head - 52 - 44 - kbH - 40 - (vw >= 600 ? 200 : 120);
+      w = Math.min(vw - 32, tab ? 760 : 640) - bookW;
+      h = vh - head - 52 - 44 - kbH - 40 - (vw >= 600 ? 200 : 90) - bookV;
       if (!kbOn) h = Math.max(h, w);
     }
     const size = Math.max(22, Math.min(cap, Math.floor(Math.min(w / M.C, h / M.R))));
@@ -752,10 +782,15 @@
   /* ---------------- start ---------------- */
   $("helloHost").innerHTML = window.ART.host("idle");
   $("plateOrn").innerHTML = window.ART.ornament();
-  // the bookshelf along the bottom, redrawn to fit when the window changes width
+  // the wall's diamonds, and the bookshelf: the menu's footer, and along the bottom of the play screen on wide
+  // screens; both redrawn to fit when the window changes width
   const bgEl = document.querySelector(".bg"); let shelfW = 0, shelfT = 0;
-  // Leelee sits on the shelf only where there's clear room beside the board (wide screens)
-  const drawShelf = () => { const w = Math.ceil(window.innerWidth); if (w === shelfW) return; shelfW = w; bgEl.innerHTML = window.ART.shelf(w, { leelee: w >= 1200 }); };
+  const drawShelf = () => {
+    const w = Math.ceil(document.documentElement.clientWidth || window.innerWidth); if (w === shelfW) return; shelfW = w;
+    // in play Leelee is on the book now, so the play shelf no longer seats her; the menu has her on its card
+    bgEl.innerHTML = window.ART.wall(w, Math.max(1400, window.innerHeight, window.innerWidth)) + window.ART.shelf(w, {});
+    $("shelfFoot").innerHTML = window.ART.shelf(w, {});
+  };
   drawShelf(); window.addEventListener("resize", () => { clearTimeout(shelfT); shelfT = setTimeout(drawShelf, 120); });
   $("gameName").textContent = window.ART.NAME; $("gameTag").textContent = window.ART.TAG;
   window.fillIcons();
