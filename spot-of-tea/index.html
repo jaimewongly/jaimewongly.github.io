@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#cdd7b1">
+  <title>Spot of Tea · a cozy spot-the-difference</title>
+  <meta name="description" content="Spot of Tea: a cozy spot-the-difference game. Someone has muddled Rosie's tea shop. Compare the two pictures, tap what changed and tidy it all back. Endless shops, a new one every day, no timer and no rush.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Spot of Tea · a cozy spot-the-difference">
+  <meta property="og:description" content="Someone has muddled Rosie's tea shop. Tap what changed and tidy it all back. Endless shops, no timer, no rush.">
+  <meta property="og:url" content="https://jaimewongly.github.io/spot-of-tea/">
+  <meta property="og:image" content="https://jaimewongly.github.io/spot-of-tea/og-image.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Spot of Tea · a cozy spot-the-difference">
+  <meta name="twitter:description" content="Someone has muddled Rosie's tea shop. Tap what changed and tidy it all back. Endless shops, no timer, no rush.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/spot-of-tea/og-image.jpg?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/style.css?v=sot7">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+    <h1 class="hf-plate"><span class="hf-name">Spot of Tea</span><span class="hf-tag">tidy up Rosie's tea shop</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r"><span class="hf-gap" aria-hidden="true"></span><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+  </header>
+
+  <!-- ===== the menu: the shop, and which puzzle ===== -->
+  <main id="menu" class="screen">
+    <div class="hero">
+      <div class="pic" id="heroPic" role="img" aria-label="Rosie's tea shop, with Lenteja having a cup of tea. Tap Rosie, Lenteja, the kettle or the clock."></div>
+      <div class="hello"><div class="face" id="helloFace" aria-hidden="true"></div><div class="bubble" id="helloSay"></div></div>
+    </div>
+    <button class="btn primary big wide" id="contBtn" hidden>Carry on tidying</button>
+    <button class="mode" id="dailyBtn"><i data-hi="daily"></i><span class="mode-t"><b>Today's shop</b><small id="dailySub"></small></span><span class="badge" id="dailyDone" hidden>Tidied</span></button>
+    <div class="pick-label"><i data-hi="endless"></i> Any shop you like: they never run out.</div>
+    <div class="sizes" id="sizes"></div>
+  </main>
+
+  <!-- ===== a puzzle ===== -->
+  <main id="game" class="screen" hidden>
+    <div class="prog">
+      <button class="btn small" id="menuBtn">Shops</button>
+      <div class="pips" id="pips" role="img"></div>
+    </div>
+    <div class="pics" id="pics">
+      <div class="picwrap" id="wrapA"><div class="tab">How it was</div><span class="kind" id="kind"></span><div class="pic" id="picA" role="img" aria-label="The shop as it was"></div></div>
+      <div class="picwrap" id="wrapB"><div class="tab now" id="tabB"><b>Now</b><span id="tabNote">tap what changed</span></div><div class="pic" id="picB" role="img" aria-label="The shop now"></div></div>
+    </div>
+    <div class="bot">
+      <div class="face" id="face" aria-hidden="true"></div>
+      <div class="bubble" id="say" aria-live="polite"></div>
+      <button class="btn" id="hintBtn"><i data-hi="hint"></i> Hint</button>
+    </div>
+  </main>
+
+  <div class="win-host" id="winHost" aria-hidden="true" hidden></div>
+  <div class="skip-chip" id="skipChip" hidden>Tap to skip</div>
+  <!-- the win card: it docks under the tidy shop (beside it on a phone held sideways) -->
+  <div class="endcard" id="endCard" role="dialog" aria-labelledby="endTitle" hidden>
+    <div class="end-art" id="endArt" aria-hidden="true"></div>
+    <div class="end-title" id="endTitle">All tidy!</div>
+    <div class="end-sub" id="endSub"></div>
+    <div class="end-btns">
+      <button class="btn primary" id="nextBtn">Next puzzle</button>
+      <button class="btn" id="admireBtn">Admire it</button>
+      <a class="btn" id="arcadeBtn" data-no-tap>Back to the arcade</a>
+    </div>
+  </div>
+  <button class="btn primary mini-next" id="miniNext" hidden>Next puzzle</button>
+
+  <dialog id="help" class="sheet" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+    <div class="how" id="how" aria-hidden="true"></div>
+    <ol class="rules">
+      <li>The top picture is the shop <b>how it was</b>. The bottom one is the shop <b>now</b>.</li>
+      <li><b>Tap anything that changed.</b> Either picture works. It pops back into place and gets a green ring.</li>
+      <li>Find them all and the shop is tidy. Tea for everyone!</li>
+    </ol>
+    <p class="small-print">Things may have gone missing, changed colour, turned round, moved along or been swapped for something else. Stuck? <b>Hint</b> has Rosie puff a little steam over one, as often as you like. There's no timer to beat and a wrong tap costs nothing.</p>
+    <form method="dialog"><button class="btn primary">Let's tidy</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <label class="opt"><input type="checkbox" id="optSound"> Sound</label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="../house/js/house-kit.js?v=20261224b"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="js/sound.js?v=sot7"></script>
+  <script src="js/rosie.js?v=sot7"></script>
+  <script src="js/truffles.js?v=sot7"></script>
+  <script src="js/friends.js?v=sot7"></script>
+  <script src="js/scene.js?v=sot7"></script>
+  <script src="js/win.js?v=sot7"></script>
+  <script src="js/game.js?v=sot7"></script>
+  <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

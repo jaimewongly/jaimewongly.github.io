@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Spot of Tea: bake the friends</title></head>
+<body>
+<p>Bakes the Dress-Up Closet's friends for Spot of Tea (js/friends.js), so the game never has to load the closet:
+every friend's plain drawing with its head-and-shoulders frame, the average colour of each portrait (so a photo is only
+ever swapped for a friend whose colours are far from it), and Lenteja in her tea-shop outfit for the menu.
+Open this page through a local web server, wait for <code>window.__baked</code>, and write it into js/friends.js
+(see the top of that file). Run it again whenever the closet's drawings change.</p>
+<pre id="out">working...</pre>
+<script src="../../dress-up/js/visit.js"></script>
+<script>
+(async () => {
+  const V = window.COZY_VISIT; await V.ready;
+  const HOME = { id: "lenteja", wear: { head: "strawberry", neck: "flower-red", hand: "none" } };
+  // the closet always draws the saved outfit, so draw with ours swapped in for a moment, then put the save back
+  const drawWith = (id, entry) => { const raw = localStorage.getItem("cozy.wardrobe"); try { localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, [id]: entry })); return V.drawFriend(id); } finally { if (raw !== null) localStorage.setItem("cozy.wardrobe", raw); else localStorage.removeItem("cozy.wardrobe"); } };
+  const tone = (svg, vb) => new Promise((res) => {
+    const [x, y, w, h] = vb.split(/\s+/).map(Number), s = svg.replace(/viewBox="[^"]*"/, `viewBox="${x} ${y} ${w} ${h}" width="96" height="96"`);
+    const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"); g.drawImage(im, 0, 0, 96, 96);
+      const d = g.getImageData(0, 0, 96, 96).data; let r = 0, gg = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+      res(n ? [Math.round(r / n), Math.round(gg / n), Math.round(b / n)] : [128, 128, 128]); };
+    im.onerror = () => res([128, 128, 128]); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+  });
+  const art = {}, order = [];
+  for (const f of V.friends()) {
+    if (f.id === "rosie") continue;   // Rosie runs the shop: she is never in a photo
+    const svg = drawWith(f.id, { hand: "none" }), vb = await V.portrait(f.id, svg);
+    if (!svg || !vb) continue;
+    art[f.id] = { name: f.name, vb, svg: svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, ""), tone: await tone(svg, vb) };
+    order.push(f.id);
+  }
+  window.__baked = { order, art, home: drawWith(HOME.id, HOME.wear) };
+  document.getElementById("out").textContent = order.map((id) => id + " " + art[id].name + " " + art[id].vb + " rgb " + art[id].tone).join("\n");
+})();
+</script></body></html>
