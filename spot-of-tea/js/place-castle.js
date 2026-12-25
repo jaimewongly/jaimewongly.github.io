@@ -105,7 +105,7 @@
     } };
 
   // two gold goblets on the little wall shelf, each with a gem
-  P.cgoblet = { name: "pair of goblets", box: [-17, -22, 17, 0], cols: ["coral", "sky", "cream"], colSubtle: true, gone: true, noun: "gems on the goblets",
+  P.cgoblet = { name: "pair of goblets", box: [-17, -22, 17, 0], gone: true, noun: "goblets",
     details: [{ key: "one", vals: [false, true], kind: "count", say: "Both goblets are back on the shelf." }],
     draw(v) {
       const gob = (x) => `<path d="M${x - 5},0 H${x + 5} L${x + 3.6},-2.6 H${x - 3.6} Z" fill="${GOLD}" ${S(1.5)}/><path d="M${x},-2.6 V-9" ${S(3.6)}/><path d="M${x},-2.6 V-9" stroke="${GOLD}" stroke-width="1.6"/>` +
@@ -114,7 +114,7 @@
     } };
 
   // an iron key ring on a hook, three big keys and a little ribbon
-  P.ckeys = { name: "keys", box: [-14, 0, 14, 34], cols: ["coral", "sky", "cream"], colSubtle: true, turn: 10, noun: "ribbon on the keys",
+  P.ckeys = { name: "keys", box: [-14, 0, 14, 34], turn: 10, noun: "keys",
     details: [{ key: "n", vals: [3, 2], kind: "count", say: "All three keys are back on the ring." }],
     draw(v) {
       const key = (rot, len) => `<g transform="translate(0 11) rotate(${rot})"><path d="M0,4 V${len}" ${S(4.6)}/><path d="M0,4 V${len}" stroke="${GOLD}" stroke-width="2"/>` +
@@ -284,9 +284,9 @@
     add({ id: "shield", part: "cshield", x: 113, y: 76, region: "left", v: { c: pick("cshield"), m: R.pick(["crown", "heart", "flower"]) } });
     const cast = (window.TEA_FRIENDS || {}).order || [];
     add({ id: "portrait", part: "cportrait", x: 256, y: 75, region: "right", v: { who: cast.includes("lion") && R.next() < 0.5 ? "lion" : cast.length ? R.pick(cast) : "" } });
-    add({ id: "goblets", part: "cgoblet", x: 40, y: 148, region: "left", v: { c: pick("cgoblet") } });
+    add({ id: "goblets", part: "cgoblet", x: 40, y: 148, region: "left", v: { c: "coral" } });
     add({ id: "map", part: "cmap", x: 266, y: 128, region: "right", v: { lm: R.pick(["windmill", "lighthouse"]) } });
-    add({ id: "keys", part: "ckeys", x: 344, y: 127, region: "right", v: { c: pick("ckeys") } });
+    add({ id: "keys", part: "ckeys", x: 344, y: 127, region: "right", v: { c: "coral" } });
     add({ id: "wreath", part: "cwreath", x: 57, y: 168, region: "wain", v: { c: R.pick(P.cwreath.cols) } });
     add({ id: "chest", part: "cchest", x: 57, y: 250, region: "floorL", v: { k: R.next() < 0.6 ? "open" : "shut", lc: R.pick(["coral", "sky"]) } });
     add({ id: "candel", part: "ccandel", x: 103, y: 250, region: "floorL", v: {} });
