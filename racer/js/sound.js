@@ -154,6 +154,7 @@ window.SND = (() => {
     bump() { tone(160, 0.18, { to: 90, vol: 0.4 }); noise(0.12, { f: 400, vol: 0.2 }); },
     beep() { tone(1000, 0.08, { vol: 0.18, type: "square" }); tone(1000, 0.08, { vol: 0.18, type: "square", at: 0.16 }); },
     count(n) { tone(n ? 660 : 990, n ? 0.18 : 0.5, { vol: 0.3, type: "square" }); },
+    ding(v) { const q = v == null ? 1 : v; tone(1245, 0.26, { vol: 0.16 * q, type: "triangle" }); tone(2490, 0.14, { vol: 0.05 * q, type: "sine" }); },   // the level crossing's bell (Tumbleweed Gulch)
     horn() { tone(392, 0.35, { vol: 0.22, type: "square" }); tone(523, 0.5, { vol: 0.22, type: "square", at: 0.3 }); },
     lap() { [784, 988, 1175].forEach((f, i) => tone(f, 0.18, { vol: 0.22, at: i * 0.09 })); },
     fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? 0.6 : 0.2, { vol: 0.24, at: i * 0.13 })); },

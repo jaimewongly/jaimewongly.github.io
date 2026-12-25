@@ -2,9 +2,10 @@
 // A warm sky over three rows of desert (hazy far mesas, red buttes with stripes of rock, sandy dunes with cacti); by the
 // road the town's main street (the saloon with its swinging doors, the general store, the boot shop with its big boot
 // sign, the post office and the sweet shop), the water tower, cacti in flower, fence rails, wagon wheels, a covered
-// wagon, the red canyon walls, the wooden bridge over the gulch, the ranch's windmill pump and the railway trestle.
+// wagon, the red canyon walls, the wooden bridge over the gulch, the ranch's windmill pump, the railway trestle, and the
+// level crossing on the flats (rails across the road, a crossbuck and a flashing signal each side, and the toy train).
 // Moving all the time: tumbleweeds rolling across the road and far off, dust devils swirling, the pump's wheel turning,
-// the bunting flapping, the saloon doors swinging, a little train chugging over the trestle, hawks circling high up,
+// the bunting flapping, the saloon doors swinging, the crossing's lights flashing, hawks circling high up,
 // and sand blowing past. Same house look as the other tracks: flat fills, the chunky brown outline, baked once.
 window.WEST = (() => {
   "use strict";
@@ -349,7 +350,7 @@ window.WEST = (() => {
       words(g, "CHOO-CHOO CIRCUIT LINE", 800, 131, 900, 34, CREAM);   // Baba's railway, from Choo-Choo Circuit
     });
   }
-  function train() {   // Baba's toy engine from Choo-Choo Circuit, in its own red, teal and yellow, with its smiley face
+  function train() {   // a stand-in for the crossing train if Choo-Choo Circuit's own file can't be read: Baba's toy engine in its red, teal and yellow
     const RED = "#ff7a6b", TEA = "#3f9e90", YW = "#ffd36b", PLUM = "#4f4466";   // that game's colours (slitherlink/js/art.js)
     return bake(900, 260, (g) => {
       const wheels = (xs) => { for (const x of xs) { circ(g, x, 228, 22); fs(g, PLUM, 6); circ(g, x, 228, 7); fs(g, YW, 3); } };
@@ -373,6 +374,30 @@ window.WEST = (() => {
       g.beginPath(); g.moveTo(850, 200); g.lineTo(896, 236); g.lineTo(850, 236); g.closePath(); fs(g, TEA, 5);
       wheels([620, 700, 800]);
       A.star(g, 410, 179, 12, 5.5); fs(g, RED, 3.5);
+    });
+  }
+  function xsig() {   // the crossing signal: a crossbuck, a little bell, and two red lamps on a bar (lit in special())
+    return bake(240, 660, (g) => {
+      shadow(g, 120, 652, 70, 8);
+      rr(g, 84, 604, 72, 48, 8); fs(g, "#d9d2c4", 6);
+      rr(g, 108, 110, 24, 500, 8); fs(g, CREAM, 6);
+      for (const k of [0, 1, 2, 3, 4]) { rr(g, 108, 360 + k * 48, 24, 24, 0); g.fillStyle = CORAL; g.fill(); }
+      rr(g, 108, 110, 24, 500, 8); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      rr(g, 20, 226, 200, 22, 9); fs(g, "#4f4466", 6);
+      for (const x of [56, 184]) {
+        circ(g, x, 300, 46); fs(g, "#4f4466", 6);
+        g.beginPath(); g.arc(x, 300, 52, Math.PI * 1.05, Math.PI * 1.95); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = "#4f4466"; g.lineWidth = 6; g.stroke();
+        circ(g, x, 300, 27); fs(g, "#8a3b3b", 4);
+        rr(g, x - 6, 244, 12, 12, 3); fs(g, "#4f4466", 4);
+      }
+      g.beginPath(); g.moveTo(98, 196); g.quadraticCurveTo(100, 166, 120, 164); g.quadraticCurveTo(140, 166, 142, 196); g.closePath(); fs(g, YEL, 5);   // the bell
+      circ(g, 120, 200, 7); fs(g, YEL, 4);
+      for (const a of [-0.62, 0.62]) {   // the crossbuck
+        g.save(); g.translate(120, 82); g.rotate(a); rr(g, -116, -21, 232, 42, 8); fs(g, CREAM, 6);
+        rr(g, -108, -14, 216, 28, 6); g.strokeStyle = CORAL; g.lineWidth = 3; g.stroke();
+        words(g, a < 0 ? "RAILROAD" : "CROSSING", 0, 0, 190, 24); g.restore();
+      }
+      circ(g, 120, 82, 9); fs(g, WOODD, 4);
     });
   }
   function bridgePost() {   // a big post at each end of the gulch bridge, with a rope coil
@@ -545,6 +570,21 @@ window.WEST = (() => {
     pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
     if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
     window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+    if (s.xrail) rails(g, x1, y1, w1, x2, y2, w2, W);
+  }
+  // the level crossing (js/track-west.js): the line's sleepers out across the desert, planks over the road, two rails
+  function rails(g, x1, y1, w1, x2, y2, w2, W) {
+    const at = (f) => [lerp(y1, y2, f), lerp(x1, x2, f), lerp(w1, w2, f)], h = y1 - y2;
+    const [ya, xa, wa] = at(0), [yb, xb, wb] = at(1);
+    g.fillStyle = "#c79a68"; g.fillRect(0, yb, W, ya - yb);                       // the line's bed, off to both sides
+    poly(g, xa - wa * 1.2, ya, xa + wa * 1.2, ya, xb + wb * 1.2, yb, xb - wb * 1.2, yb, WOOD);   // planks across the road
+    g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = Math.max(0.6, h * 0.03);
+    for (let k = -5; k <= 5; k++) { const f = k / 5 * 1.2; g.beginPath(); g.moveTo(xa + f * wa, ya); g.lineTo(xb + f * wb, yb); g.stroke(); }
+    for (const f of [0.25, 0.75]) {
+      const [y] = at(f), th = Math.max(1.6, h * 0.15);
+      g.fillStyle = O; g.fillRect(0, y - th * 0.75, W, th * 1.5);
+      g.fillStyle = "#b9c3cc"; g.fillRect(0, y - th * 0.4, W, th * 0.8);
+    }
   }
 
   // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
@@ -569,18 +609,49 @@ window.WEST = (() => {
       g.save(); g.translate(sx - 6 * u, cy); g.rotate(t * 1.6); g.drawImage(A.pick(SP.vane, r * 2 * DPR), -r * 1.1, -r * 1.1, r * 2.2, r * 2.2); g.restore();
       return true;
     }
-    if (k === "trestle") {
-      const h = ww * SP.trestle[0].height / SP.trestle[0].width, u = ww / 1600, top = sy - h + 76 * u;
-      const per = 16, q = mod(t + 5, per) / per;   // the little train comes through every 16 seconds or so
-      if (q < 0.55 && top < clip) {
-        const tw2 = 900 * u * 0.8, x = sx + lerp(-1150, 1150, q / 0.55) * u - tw2 / 2, th = tw2 * 260 / 900;
-        for (let i = 0; i < 4; i++) {   // puffs from the stack
-          const a = mod(t * 1.6 + i * 0.25, 1), r = (12 + a * 30) * u;
-          g.globalAlpha = 0.85 * (1 - a); g.drawImage(PUFF, x + 792 * 0.8 * u + a * 90 * u - r, top - th + (40 - a * 120) * u - r, r * 2, r * 1.75); g.globalAlpha = 1;
+    if (k === "trestle") {   // the toy train chugging over the deck (js/track-west.js times it), then the trestle over it
+      const R = sp.tr, h = ww * SP.trestle[0].height / SP.trestle[0].width, u = ww / 4600, top = sy - h + 76 * ww / 1600;   // u: pixels per world unit; top: the deck's rail
+      if (R && R.on && top < clip) {
+        g.save(); g.beginPath(); g.rect(sx - ww / 2, top - ww, ww, ww + 10 * u); g.clip();   // it comes and goes off the trestle's ends
+        const real = !!(SP.xeng && SP.xcar), sc = 0.6, t2 = performance.now() / 1000;
+        if (real) {
+          const L = [1.4, 1.108, 1.108];
+          let off = 0;
+          L.forEach((len, part) => {
+            const c = R.c + (1.86 - (off + len / 2)) * 1300 * sc, im = part ? SP.xcar[part - 1] : SP.xeng;   // the middle of each piece
+            off += len + 0.05;
+            const w = len * 1300 * sc * u, hh = w * im[0].height / im[0].width, x = sx + R.dir * c * u;
+            if (x + w / 2 < sx - ww / 2 || x - w / 2 > sx + ww / 2) return;
+            g.save(); g.translate(x, top + 4 * u - Math.abs(Math.sin(t2 * 13 + part)) * hh * 0.012); if (R.dir < 0) g.scale(-1, 1);
+            g.drawImage(A.pick(im, w * DPR), -w / 2, -hh, w, hh);
+            if (!part && w > 24) for (let i = 0; i < 4; i++) {   // puffs from the chimney
+              const a = mod(t2 * 1.5 + i * 0.25, 1), r = w * (0.035 + a * 0.06);
+              g.globalAlpha = 0.85 * (1 - a); g.drawImage(PUFF, 0.28 * w - a * 0.4 * w - r, -0.88 * hh - a * 0.55 * hh - r, r * 2, r * 1.75); g.globalAlpha = 1;
+            }
+            g.restore();
+          });
+        } else {   // the stand-in engine (Choo-Choo Circuit's file couldn't be read)
+          const w = 3.66 * 1300 * sc * u, hh = w * 260 / 900;
+          g.save(); g.translate(sx + R.dir * R.c * u, top + 4 * u); if (R.dir < 0) g.scale(-1, 1);
+          g.drawImage(A.pick(SP.train, w * DPR), -w / 2, -hh, w, hh); g.restore();
         }
-        g.drawImage(A.pick(SP.train, tw2 * DPR), x, top - th + 6 * u, tw2, th);
+        g.restore();
       }
       draw(SP.trestle, sx, sy, ww, clip);
+      return true;
+    }
+    if (k === "xsig") {   // the crossing signal: its two red lamps take turns while a train's coming
+      draw(SP.xsig, sx, sy, ww, clip);
+      const X = sp.xing; if (!X || !X.flash) return true;
+      const u = ww / 240, h = ww * SP.xsig[0].height / SP.xsig[0].width, top = sy - h, lit = mod(Math.floor(t * 2.6), 2);
+      for (const [lx, n] of [[56, 0], [184, 1]]) {
+        const x = sx + (lx - 120) * u, y = top + 300 * u;
+        if (y > clip) continue;
+        const on = n === lit, gr = Math.max(70 * u, 4);   // the glow stays big enough to see from way back
+        if (on) { g.globalAlpha = 0.4; circ(g, x, y, gr * 1.5); g.fillStyle = "#ff8a6e"; g.fill(); g.globalAlpha = 1; }
+        circ(g, x, y, Math.max(27 * u, on ? 2 : 0)); g.fillStyle = on ? "#ff4a3a" : "#8a3b3b"; g.fill();
+        if (on && u > 0.05) { circ(g, x - 8 * u, y - 8 * u, 7 * u); g.fillStyle = "#ffd0c4"; g.fill(); }
+      }
       return true;
     }
     if (k === "devil") {   // a dust devil wandering about off the road, swirling
@@ -599,6 +670,7 @@ window.WEST = (() => {
   }
   // the obstacles on the road (js/track-west.js): o.kind "weed" (rolling) or "bale"; s = pixels per world unit
   function obstacle(g, o, sx, sy, s, clip, DPR, SP) {
+    if (o.kind === "xtrain") { crossTrain(g, o, sx, sy, s, clip, DPR, SP); return; }
     if (o.kind === "weed") {
       const r = 230 * o.size * s, hop = (Math.abs(Math.sin(o.ph)) * 0.35 + (o.hop > 0 ? Math.sin((1 - o.hop) * Math.PI) * 2.4 : 0)) * r;
       if (sy - r * 2 - hop > clip + 2 || r < 1) return;
@@ -614,6 +686,26 @@ window.WEST = (() => {
     if (sy - h > clip + 2 || w < 2) return;
     g.save(); g.translate(sx, sy); g.rotate(wob); g.scale(1 + wob, 1 - wob);
     g.drawImage(A.pick(SP.obale, w * DPR), -w / 2, -h, w, h); g.restore();
+  }
+
+  // the crossing train (js/track-west.js): Choo-Choo Circuit's own engine and carriages (js/tieins.js borrows them);
+  // if that game's file couldn't be read, the engine drawn here stands in, alone
+  function crossTrain(g, o, sx, sy, s, clip, DPR, SP) {
+    const real = !!(SP.xeng && SP.xcar), im = real ? (o.part ? SP.xcar[(o.part - 1) % 2] : SP.xeng) : (o.part === 1 ? SP.train : null);
+    if (!im) return;
+    const w = (real ? o.len : 3.66) * 1300 * s, h = w * im[0].height / im[0].width, lead = real ? !o.part : o.part === 1;
+    if (sy - h > clip + 2 || w < 2) return;
+    const t = performance.now() / 1000, bob = Math.abs(Math.sin(t * 13 + o.part)) * h * 0.012;
+    g.save();
+    if (sy > clip) { g.beginPath(); g.rect(sx - w, sy - h * 2, w * 2, clip - sy + h * 2); g.clip(); }
+    g.fillStyle = "rgba(90,60,40,.16)"; g.beginPath(); g.ellipse(sx, sy, w * 0.5, Math.max(1, w * 0.03), 0, 0, Math.PI * 2); g.fill();
+    g.translate(sx, sy - bob); if (o.dir < 0) g.scale(-1, 1);
+    g.drawImage(A.pick(im, w * DPR), -w / 2, -h, w, h);
+    if (lead && w > 30) for (let i = 0; i < 4; i++) {   // puffs from the chimney, trailing back
+      const a = mod(t * 1.5 + i * 0.25, 1), r = w * (0.035 + a * 0.06), cx = real ? 0.28 * w : 0.38 * w, cy = real ? -0.88 * h : -0.85 * h;
+      g.globalAlpha = 0.85 * (1 - a); g.drawImage(PUFF, cx - a * 0.4 * w - r, cy - a * 0.55 * h - r, r * 2, r * 1.75); g.globalAlpha = 1;
+    }
+    g.restore();
   }
 
   // ---------- atmosphere over the view: hawks circling high up, sand blowing past ----------
@@ -671,12 +763,12 @@ window.WEST = (() => {
     SP.barrel = M(barrelCactus()); SP.prickly = M(prickly()); SP.sage = M(sage()); SP.dflowers = M(flowers()); SP.rocks = M(rocks());
     SP.mesa0 = M(mesa(0)); SP.mesa1 = M(mesa(1)); SP.rail = M(rail()); SP.wheel = M(wheel()); SP.wagon = M(wagon());
     SP.stack = M(stack()); SP.obale = M(bale()); SP.pump = M(pumpTower()); SP.vane = M(vane());
-    SP.trestle = M(trestle()); SP.train = M(train()); SP.bpost = M(bridgePost()); SP.brail = M(bRail()); SP.weed = M(weed());
+    SP.trestle = M(trestle()); SP.train = M(train()); SP.xsig = M(xsig()); SP.bpost = M(bridgePost()); SP.brail = M(bRail()); SP.weed = M(weed());
     Object.assign(WORLD_W, { saloon: 1900, store: 1800, bootshop: 1800, front0: 1750, front1: 1750, front2: 1750, front3: 1750,
       hitch: 520, barrels: 460, townsign: 900, tower: 1250, wbunt0: 3300, wbunt1: 3300,
       saguaro0: 620, saguaro1: 620, saguaro2: 620, cliff0: 1850, cliff1: 1850, cliff2: 1850, devil: 600,
       barrel: 360, prickly: 440, sage: 440, dflowers: 330, rocks: 640, mesa0: 4200, mesa1: 5600, rail: 1150, wheel: 420, wagon: 1500,
-      stack: 760, pump: 1050, trestle: 4600, bpost: 330, brail: 1150, weedfar: 480 });
+      stack: 760, pump: 1050, trestle: 4600, xsig: 560, bpost: 330, brail: 1150, weedfar: 480 });
     HAWK = [0, 1].map((f) => A.bake(140, 84, (g) => { g.translate(70, 44); hawk(g, f); }));
     GRAIN = A.bake(20, 20, (g) => { circ(g, 10, 10, 7); g.fillStyle = "#e9b878"; g.fill(); g.strokeStyle = "rgba(122,78,50,.4)"; g.lineWidth = 2; g.stroke(); });
     PUFF = A.puff();
