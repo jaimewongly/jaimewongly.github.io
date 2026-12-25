@@ -144,11 +144,11 @@ window.SND = (() => {
   }
 
   // the win (WinFX): its loudness match, and the one playing, so a new game or sound off can stop it
-  const WIN_GAIN = 0.63;
+  const WIN_GAIN = 1.55;
   let winH = null, winT = 0;
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8, nuzzle: 1.1 };
+  const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8, nuzzle: 1.57 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.

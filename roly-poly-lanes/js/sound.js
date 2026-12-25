@@ -169,7 +169,7 @@ window.SND = (() => {
     rum.f.frequency.setTargetAtTime(170 + 160 * level, c.currentTime, 0.1);
   }
 
-  const LEVEL = { tap: 1.8, roll: 2.0, pin: 2.2, crash: 1.7, gutter: 2.0, sweep: 1.6, spare: 1.5, strike: 1.3, win: 1.3, card: 1.5, friend: 1.6, ret: 1.8 };
+  const LEVEL = { tap: 1.8, roll: 2.0, pin: 2.2, crash: 1.5, gutter: 2.0, sweep: 1.6, spare: 1.5, strike: 1.3, win: 1.07, card: 1.5, friend: 1.6, ret: 1.8 };
   const pinKnock = (v, at, k, f) => {
     v.tone({ at, f, to: f * 0.62, glide: 0.04, dur: 0.07, vol: 0.085 * k, type: 'triangle', lp: 2600 });
     v.noise({ at, filter: 'bandpass', f: 2100, dur: 0.035, vol: 0.035 * k, q: 1.2 });
@@ -227,7 +227,7 @@ window.SND = (() => {
     },
     // the score counting up at the end: a soft tick (first and last only get a buzz, from the game)
     // a confetti cannon going off in a win show: a soft "pfup" of air with a tiny pop on top (no buzz)
-    cannon() { lab(LEVEL.tap, (v) => { v.noise({ filter: 'lowpass', f: 1800, to: 500, dur: 0.16, vol: 0.07, attack: 0.008 }); v.tone({ f: 300, to: 560, glide: 0.05, dur: 0.07, vol: 0.05, type: 'sine', lp: 2000, attack: 0.003 }); }); },
+    cannon() { lab(LEVEL.tap * 2.22, (v) => { v.noise({ filter: 'lowpass', f: 1800, to: 500, dur: 0.16, vol: 0.07, attack: 0.008 }); v.tone({ f: 300, to: 560, glide: 0.05, dur: 0.07, vol: 0.05, type: 'sine', lp: 2000, attack: 0.003 }); }); },
     count(k) { lab(LEVEL.tap, (v) => v.tone({ f: 700 + k * 60, dur: 0.03, vol: 0.05, type: 'triangle', lp: 3000, attack: 0.002 })); },
     card(at = 0) { buzz('success', at); lab(LEVEL.card, (v) => v.bell({ f: LN.G5, vol: 0.06, parts: LINST.chime, len: 0.8, wet: 0.35 }), at); },
     // the game's end: the house music-box fanfare over warm chords

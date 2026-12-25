@@ -35,7 +35,7 @@
     lim.attack.value = 0.001; lim.release.value = 0.1;
     input.connect(comp).connect(lim).connect(c.destination);
   }
-  const VOLUME = 0.4346; // same master volume as Four's Company
+  const VOLUME = 0.188; // same master volume as Four's Company
   function ctx() {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     if (!out) { out = audio.createGain(); out.gain.value = VOLUME; outChain(audio, out); }
@@ -85,8 +85,8 @@
   ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, wakeAudio, { capture: true, passive: true }));
   /* PLACEHOLDER sounds: soft wooden-tile taps and a small chime. The chosen theme gets its own set from Sound Lab. */
   const sfx = {
-    type: () => { const k = 0.98 + Math.random() * 0.04; tone(820 * k, 0, 0.05, "triangle", 0.05); },
-    select: () => tone(560, 0, 0.06, "triangle", 0.06),
+    type: () => { const k = 0.98 + Math.random() * 0.04; tone(820 * k, 0, 0.05, "triangle", 0.151); },
+    select: () => tone(560, 0, 0.06, "triangle", 0.105),
     word: () => [659, 784, 988].forEach((f, i) => tone(f, i * 0.07, 0.22, "triangle", 0.07)),
     wrong: () => { tone(330, 0, 0.12, "sine", 0.08); tone(262, 0.09, 0.16, "sine", 0.07); },
     hint: () => [880, 1175].forEach((f, i) => tone(f, i * 0.09, 0.18, "sine", 0.06)),
@@ -98,7 +98,7 @@
       try { hushWin(); winH = WinSound.play(ctx(), out, WIN_GAIN); } catch (e) { /* no audio, no problem */ }
     },
   };
-  const WIN_GAIN = 0.15;
+  const WIN_GAIN = 0.443;
   let winH = null;
   // stops the win sound (a puzzle opens)
   function hushWin() { if (winH) { winH.stop(); winH = null; } }

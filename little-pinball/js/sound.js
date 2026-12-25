@@ -157,7 +157,7 @@ window.SND = (() => {
   }
 
   // loudness of each sound (placeholders: to be matched with the sound-lab volume-check before any release)
-  const LV = { tap: 1.8, flip: 2.0, wall: 2.2, bumper: 1.5, sling: 1.8, launch: 2.0, star: 1.6, drain: 1.6, ready: 1.6, win: 1.3, card: 1.5 };
+  const LV = { tap: 1.8, flip: 3.1, wall: 2.2, bumper: 1.29, sling: 1.8, launch: 2.0, star: 1.6, drain: 1.6, ready: 1.6, win: 0.998, card: 1.5 };
   const BUMP_NOTES = [LN.C6, LN.E6, LN.G6];     // each bumper rings its own note, so a rally plays a chord
   const STAR_NOTES = [LN.G5, LN.B5, LN.D6];
 
@@ -238,7 +238,7 @@ window.SND = (() => {
     // up (one per ball, six at most), no buzz
     pops(n = 1) {
       const S = [LN.C5, LN.E5, LN.G5, LN.A5, LN.C6, LN.E6], m = Math.max(1, Math.min(S.length, n));
-      lab(LV.star, (v) => { for (let i = 0; i < m; i++) { v.tone({ at: i * 0.045, f: S[i] * 0.8, to: S[i] * 1.5, glide: 0.035, dur: 0.07, vol: 0.05, attack: 0.002, wet: 0.3 }); v.noise({ at: i * 0.045, f: 2800, q: 1, dur: 0.02, vol: 0.015, attack: 0.001 }); } });
+      lab(LV.star * 1.63, (v) => { for (let i = 0; i < m; i++) { v.tone({ at: i * 0.045, f: S[i] * 0.8, to: S[i] * 1.5, glide: 0.035, dur: 0.07, vol: 0.05, attack: 0.002, wet: 0.3 }); v.noise({ at: i * 0.045, f: 2800, q: 1, dur: 0.02, vol: 0.015, attack: 0.001 }); } });
     },
     // an arrow lights after a trip up a side lane: a quick rising pair
     orbit(n = 0) { buzz('light'); lab(LV.star, (v) => [0, 1].forEach((i) => v.bell({ at: i * 0.08, f: [LN.C5, LN.D5, LN.E5, LN.G5, LN.A5][Math.min(4, n + i)], vol: 0.065, parts: LINST.glock, len: 0.5, wet: 0.3 }))); },
@@ -289,7 +289,7 @@ window.SND = (() => {
       if (!next || next < now - 0.5 || next > now + BAR + 2) next = now + 0.15;
       while (next < now + 0.6) {
         const [bass, mel] = bars[bar % bars.length], at = next - now;
-        lab(1, (v) => {
+        lab(3.35, (v) => {
           [0, 2].forEach((b) => v.tone({ at: at + b * BEAT, f: bass * 2, dur: BEAT * 1.6, vol: 0.02, type: 'triangle', lp: 700, attack: 0.02 }));
           mel.forEach(([f, b]) => v.tone({ at: at + b * BEAT, f, dur: 0.26, vol: 0.011, type: 'square', lp: 1900, attack: 0.008, wet: 0.25 }));
         });
