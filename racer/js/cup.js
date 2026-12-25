@@ -140,12 +140,37 @@ window.CUP = (() => {
     plinth: () => [28, 36, 44, 52, 60, 68, 76, 84, 92].map((x, k) => `<circle class="tb-blink" style="animation-delay:${(k % 2) * 0.45}s" cx="${x}" cy="138" r="2.6" fill="${k % 2 ? "#fff3a0" : "#ff9fc4"}" stroke="${O}" stroke-width="1.2"/>`).join(""),
   };
 
+  // the Yummy Cup (Cup 3: Pasta Picnic, Dessert Mountain, Autumn Harvest Farm, Cherry Blossom Valley): a cupcake with a
+  // cherry on the lid, a pasta swirl in the medallion, cherry blossoms and maple leaves round the bowl, a blossom hanging
+  // from each handle, a cheese wheel and maple leaves on the plinth, and a ring of drifting blossom petals behind
+  const maple = (x, y, r, col, rot) => { const p = [[0, -1], [0.22, -0.55], [0.62, -0.72], [0.5, -0.3], [0.95, -0.12], [0.55, 0.12], [0.62, 0.45], [0.12, 0.3], [0.08, 0.85], [-0.08, 0.85], [-0.12, 0.3], [-0.62, 0.45], [-0.55, 0.12], [-0.95, -0.12], [-0.5, -0.3], [-0.62, -0.72], [-0.22, -0.55]];
+    return `<path transform="rotate(${rot || 0} ${x} ${y})" d="M${p.map(([a, b]) => `${(x + a * r).toFixed(1)} ${(y + b * r).toFixed(1)}`).join("L")}Z" fill="${col}" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`; };
+  const blossom = (x, y, r, col, cls) => `<g${cls ? ` class="${cls}"` : ""}>${[0, 1, 2, 3, 4].map((k) => { const a = -Math.PI / 2 + k * Math.PI * 0.4, cx = (x + Math.cos(a) * r * 0.58).toFixed(1), cy = (y + Math.sin(a) * r * 0.58).toFixed(1); return `<circle cx="${cx}" cy="${cy}" r="${(r * 0.5).toFixed(1)}" fill="${col}" stroke="${O}" stroke-width="1.2"/>`; }).join("")}<circle cx="${x}" cy="${y}" r="${(r * 0.32).toFixed(1)}" fill="#ffd45e" stroke="${O}" stroke-width="1"/></g>`;
+  const swirl = (() => { const pts = []; for (let k = 0; k <= 60; k++) { const a = k * 0.42, r = 1.2 + k * 0.17; pts.push(`${(60 + Math.cos(a) * r).toFixed(1)} ${(61 + Math.sin(a) * r).toFixed(1)}`); } return "M" + pts.join("L"); })();
+  const YUMMY = {
+    gems: ["#ff6f9a", "#ffb21a", "#ff7a3c"],
+    back: () => `<circle cx="60" cy="60" r="66" fill="#fff0f4" opacity=".4"/><g class="tb-spin">` + Array.from({ length: 14 }, (_, k) => { const a = k * Math.PI / 7, x = (60 + Math.cos(a) * 62).toFixed(1), y = (60 + Math.sin(a) * 62).toFixed(1); return `<ellipse transform="rotate(${k * 26} ${x} ${y})" cx="${x}" cy="${y}" rx="5.4" ry="3.4" fill="${k % 2 ? "#ffc2d4" : "#ff9fc0"}" stroke="${O}" stroke-width="1.1" opacity=".9"/>`; }).join("") + `</g>`,
+    crest: (c) => `<path d="M52.6 21L54.4 12.6H65.6L67.4 21Z" fill="#ff9fc0" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M56.6 13V20.6M60 13V20.6M63.4 13V20.6" stroke="#f07aa0" stroke-width="1.2"/>` +
+      `<path d="M52.6 13.4C51 9.6 54.6 8 56.4 8.6C56.6 5.2 60.6 4 62.6 6.4C64.6 5 68.4 6.8 67.4 10C69.4 11 68.6 13.8 67 13.6Z" fill="#fffaf3" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
+      `<circle cx="61" cy="3.6" r="3.4" fill="#ff4f5e" stroke="${O}" stroke-width="1.5"/><path d="M61.6 0.6Q63 -3 66 -3.4" fill="none" stroke="${O}" stroke-width="1.3" stroke-linecap="round"/><circle cx="60" cy="2.6" r="0.9" fill="#fff"/>`,
+    medal: () => `<circle cx="60" cy="61" r="12.6" fill="#ffe9c4"/><path d="${swirl}" fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="${swirl}" fill="none" stroke="#ffd36b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<circle cx="60" cy="61" r="3" fill="#b5643c" stroke="${O}" stroke-width="1.2"/><circle cx="52.5" cy="54.5" r="1.6" fill="#ff5a48" stroke="${O}" stroke-width="0.8"/>`,
+    band: () => `<path d="M20 44q5 4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0V54H20Z" fill="#ffb3c9" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      [27, 47, 67, 87].map((x) => blossom(x, 49.4, 3.1, "#fffaf3")).join("") + [37, 57, 77].map((x, k) => maple(x, 49.4, 3.4, k % 2 ? "#ffb21a" : "#ff7a3c", k * 20 - 20)).join(""),
+    handle: (c, u) => `<g class="tb-swing" style="transform-origin:15px 70px"><path d="M15 70V76.5" stroke="${O}" stroke-width="1.4"/>${blossom(15, 81, 5.6, u.endsWith("l") ? "#ffc2d4" : "#ff9fc0")}</g>`,
+    plinth: () => `<ellipse cx="60" cy="139.6" rx="10.5" ry="3.6" fill="#f2b630" stroke="${O}" stroke-width="1.3"/><path d="M49.5 139.6V136.2A10.5 3.6 0 0 1 70.5 136.2V139.6" fill="#ffd84d" stroke="${O}" stroke-width="1.3"/><ellipse cx="60" cy="136.2" rx="10.5" ry="3.6" fill="#ffe680" stroke="${O}" stroke-width="1.3"/>` +
+      `<circle cx="56" cy="136.4" r="1.1" fill="#eaa92a"/><circle cx="63.5" cy="135.6" r="0.9" fill="#eaa92a"/><circle cx="60" cy="140" r="1" fill="#eaa92a"/>` +
+      maple(34, 137, 4.6, "#ff7a3c", -15) + maple(43, 138, 3.6, "#ffb21a", 20) + maple(86, 137, 4.6, "#ff7a3c", 15) + maple(77, 138, 3.6, "#ffb21a", -20),
+  };
+
   // Every cup: id (saved trophies use it), name, n (a track joins with track.cup = n), bg (its card colour) and trophy.
   // Cups 3 to 5 are planned ("Yummy and Cozy", "Treasure and Tides", "Magic Nights"): give each its own entry here with
   // a trophy object like SUNNY's (only the parts that differ; see "each cup's own trophy" above) and point its tracks at n.
   const CUPS = [
     { id: "sunny", name: "Sunny Cup", n: 1, trophy: SUNNY },
     { id: "jolly", name: "Jolly Cup", n: 2, bg: "#ffc2cf", trophy: JOLLY },
+    // full: its Grand Prix opens once it has all 4 tracks (till then the card says so; Single Race has them already)
+    { id: "yummy", name: "Yummy Cup", n: 3, bg: "#ffd9a8", trophy: YUMMY, full: true },
   ];
 
   // ---------- the friends' drawings ----------
@@ -188,6 +213,7 @@ window.CUP = (() => {
   let cup = null;   // { def, tracks, race, rivals: [ids], pts: {id: n}, last: {id: place in the last race}, names: {id: name}, me }
   const active = () => !!cup;
   function start(def) {
+    if (def.full && cupTracks(def).length < CUP_SIZE) return;   // not open yet (see CUPS)
     const r = R(), me = r.pick(), pool = r.friends().filter((f) => f.id !== me).map((f) => f.id);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const ids = [me].concat(pool.slice(0, 7)), pts = {}, names = {};
@@ -408,12 +434,15 @@ window.CUP = (() => {
       if (k) { b = $("mdCup").cloneNode(true); b.id = "mdCup" + (k + 1); b.classList.add("extra"); b.querySelectorAll("[id]").forEach((e) => { e.id = e.id + (k + 1); }); $("mdOne").before(b); b.addEventListener("click", () => { if (window.SND) SND.unlock(); start(def); }); }
       b.dataset.cup = def.id; b.style.background = def.bg || "";
       const tr = cupTracks(def), w = cupWon(r.pick(), def.id), got = MEDAL.filter((m) => w[m]), q = (sel) => b.querySelector(sel);
+      const shut = !!def.full && tr.length < CUP_SIZE;   // a cup still being built: its Grand Prix waits for all 4 tracks
+      b.disabled = shut; b.style.opacity = shut ? "0.9" : ""; b.style.cursor = shut ? "default" : "";
       q(".mpic").innerHTML = trophy(def, "gold", "card"); q(".mt").textContent = def.name;
-      q(".mb").textContent = `Grand Prix: ${tr.length} race${tr.length === 1 ? "" : "s"}, ${tr.map((x) => x.name).join(", ")}${tr.length < CUP_SIZE ? ". More tracks coming!" : ""}`;
-      q(".mw").innerHTML = got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(def, m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
+      q(".mb").textContent = shut ? `${tr.map((x) => x.name).join(", ")}. More tracks coming! Race ${tr.length === 1 ? "it" : "them"} in Single Race.`
+        : `Grand Prix: ${tr.length} race${tr.length === 1 ? "" : "s"}, ${tr.map((x) => x.name).join(", ")}${tr.length < CUP_SIZE ? ". More tracks coming!" : ""}`;
+      q(".mw").innerHTML = shut ? "<span>The Grand Prix opens with 4 tracks</span>" : got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(def, m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
         : `<span>Win a trophy for ${name}</span>`;
     });
-    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1);
+    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1); document.querySelector(".mode-list").classList.toggle("cups4", live.length > 2);
     r.show("modes");
     if (!matchMedia("(pointer: coarse)").matches) $("mdCup").focus();
   }

@@ -4,6 +4,9 @@
 // carnival games (the duck gallery, ring toss, the coconut shy, the high striker, a prize stall), a fortune teller in a
 // glass cabinet, the Bonk-a-Clown booth and a clown on stilts (the clowns are the real Bonk-a-Clown drawings, from
 // ../bonk-a-clown/img/art.json; simple stand-ins until they load), fairy lights and balloon sellers.
+// The showpieces are big: the giant big wheel (its hub is a clock telling the real time, a chase of gold bulbs round
+// its rim), the carousel, two great big tops (flags flying, bulbs chasing round their scallops), the helter-skelter
+// (someone sliding down the spiral on a mat) and two swing rides with their chairs flying round on their chains.
 // Moving all the time: the wheel and carousel turn, pennants flap, the fairy lights twinkle, ducks glide, clowns slide
 // and get bonked, the striker's puck rings the bell, the crystal ball glows, notes float up off the bandstand, balloons
 // float up into the sky and confetti puffs pop overhead.
@@ -402,6 +405,25 @@ window.FAIRGROUND = (() => {
       A.star(g, 230, 34, 16, 7); fs(g, YEL, 5);
     });
   }
+  // the swing ride (chair-o-planes): a platform, a tall pole and a scalloped canopy with a gold finial; the chairs fly
+  // round on their chains per frame. 600 x 820.
+  function swingBase() {
+    return bake(600, 820, (g) => {
+      shadow(g, 300, 808, 280, 10);
+      ell(g, 300, 770, 250, 34); fs(g, TEAL, 7); rr(g, 50, 736, 500, 34, 10); fs(g, TEAL, 7);
+      for (let i = 0; i < 9; i++) { circ(g, 82 + i * 54, 753, 7); fs(g, YEL, 3); }
+      ell(g, 300, 736, 246, 26); fs(g, WOODL, 6);
+      rr(g, 280, 200, 40, 540, 10); fs(g, CREAM, 6);
+      for (const y of [300, 440, 580]) { rr(g, 274, y, 52, 18, 6); fs(g, CORAL, 4.5); }
+      g.beginPath(); g.moveTo(110, 214); g.quadraticCurveTo(200, 170, 300, 70); g.quadraticCurveTo(400, 170, 490, 214); g.closePath(); fs(g, CORAL, 8);
+      g.beginPath(); g.moveTo(190, 205); g.quadraticCurveTo(240, 160, 300, 74); g.moveTo(410, 205); g.quadraticCurveTo(360, 160, 300, 74); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(131 + i * 42.2, 212, 21.1, Math.PI, 0, true); g.closePath(); fs(g, i % 2 ? YEL : CREAM, 5); }
+      circ(g, 300, 64, 14); fs(g, GOLD, 5); A.star(g, 300, 34, 16, 7); fs(g, GOLD, 4.5);
+    });
+  }
+  function swingChair(col) {
+    return bake(60, 60, (g) => { rr(g, 8, 18, 44, 30, [4, 4, 12, 12]); fs(g, col, 4); rr(g, 8, 10, 10, 30, 4); fs(g, col, 3.5); rr(g, 12, 46, 36, 8, 4); fs(g, CREAM, 3); });
+  }
   function note() {   // a floating music note
     return bake(40, 50, (g) => { ell(g, 14, 38, 10, 8, -0.4); fs(g, CREAM, 3.5); g.beginPath(); g.moveTo(23, 36); g.lineTo(23, 6); g.quadraticCurveTo(32, 12, 36, 22); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); });
   }
@@ -615,6 +637,25 @@ window.FAIRGROUND = (() => {
   // ---------- moving things by the road ----------
   const clipOn = (g, clip) => { if (clip == null) return false; g.save(); g.beginPath(); g.rect(-1e5, -1e5, 2e5, clip + 1e5); g.clip(); return true; };
   const pickW = (m, w, DPR) => A.pick(m, w * DPR);
+  // a chase of bulbs: a wave of lit gold ones travelling along n bulbs (at(i) gives each one's place)
+  function chase(g, t, n, at, r) {
+    if (r < 0.7) return;
+    const head = Math.floor(t * 9);
+    for (let i = 0; i < n; i++) {
+      const [x, y] = at(i), lit = mod(i - head, 6) < 2;
+      if (lit && GLOW) { const gr = r * 3.2; g.globalAlpha = 0.7; g.drawImage(GLOW, x - gr, y - gr, gr * 2, gr * 2); g.globalAlpha = 1; }
+      circ(g, x, y, r); g.fillStyle = lit ? "#fff3b0" : (i % 2 ? CORAL : TEAL); g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.6, r * 0.3); g.stroke();
+    }
+  }
+  function clock(g, x, y, R) {   // a round clock face with a gold rim and real hands
+    if (R < 2.5) return;
+    const lw = Math.max(0.8, R * 0.09);
+    circ(g, x, y, R); g.fillStyle = CREAM; g.fill(); g.lineWidth = lw * 2.4; g.strokeStyle = GOLD; g.stroke(); g.lineWidth = lw; g.strokeStyle = O; g.stroke();
+    if (R > 6) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, r0 = R * (k % 3 ? 0.78 : 0.66); g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * R * 0.86, y + Math.sin(a) * R * 0.86); g.stroke(); }
+    const d = new Date(), mi = d.getMinutes() + d.getSeconds() / 60, hr = (d.getHours() % 12) + mi / 60;
+    for (const [a, l, w] of [[hr / 12, 0.5, 1.7], [mi / 60, 0.74, 1.1]]) { const an = a * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an) * R * l, y + Math.sin(an) * R * l); g.lineWidth = lw * w; g.stroke(); }
+    circ(g, x, y, R * 0.11); g.fillStyle = CORAL; g.fill();
+  }
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind; if (k.charCodeAt(0) !== 102 || k[1] !== "_") return false;   // "f_..." only
     const m = SP[k]; if (!m) return true;
@@ -636,9 +677,52 @@ window.FAIRGROUND = (() => {
           const a = t * 0.3 + j * Math.PI / 6, cx = hx + Math.cos(a) * 266 * s, cy = hyy + Math.sin(a) * 266 * s, cw = 92 * s;
           g.save(); g.translate(cx, cy); g.rotate(Math.sin(t * 1.3 + j) * 0.06); g.drawImage(pickW(SP["f_cab" + (j % 4)], cw, DPR), -cw / 2, -4 * s, cw, 107 * s); g.restore();
         }
+        if (ww > 40) chase(g, t, 24, (i) => { const a = t * 0.3 + i * Math.PI / 12; return [hx + Math.cos(a) * 266 * s, hyy + Math.sin(a) * 266 * s]; }, 11 * s);
       }
       if (on) g.restore();
       draw(m, sx, sy, ww, clip);
+      if (hyy < clip && ww > 30) clock(g, hx, hyy, 46 * s);   // the hub is a clock (the real time)
+      return true;
+    }
+    if (k === "f_swing") {   // the chairs fly round on their chains, swung right out
+      const om = t * 1.4 + sp.ph, on = clipOn(g, clip), lw = Math.max(0.8, 3 * s);
+      const chairs = (front) => {
+        for (let j = 0; j < 10; j++) {
+          const a = om + j * Math.PI / 5, d = Math.sin(a); if ((d >= 0) !== front) continue;
+          const tx = X(300 + Math.cos(a) * 160), ty = Y(214 + d * 10), cx = X(300 + Math.cos(a) * 272), cy = Y(440 + d * 22);
+          g.beginPath(); g.moveTo(tx, ty); g.lineTo(cx - 10 * s, cy); g.moveTo(tx, ty); g.lineTo(cx + 10 * s, cy); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+          const cw = 60 * s * (0.85 + 0.15 * d); g.save(); g.translate(cx, cy); g.rotate(-Math.cos(a) * 0.35); g.drawImage(pickW(SP["f_chair" + (j % 4)], cw, DPR), -cw / 2, -cw * 0.25, cw, cw); g.restore();
+        }
+      };
+      if (Y(440) < (clip == null ? 1e9 : clip)) chairs(false);
+      if (on) g.restore();
+      draw(m, sx, sy, ww, clip);
+      const on2 = clipOn(g, clip); if (Y(440) < (clip == null ? 1e9 : clip)) chairs(true);
+      const fw = 80 * s; g.drawImage(pickW(SP["f_pen1" + mod(Math.floor(t * 7 + sp.ph), 3)], fw, DPR), X(300), Y(18) - 60 * s, fw, 64 * s);
+      if (on2) g.restore();
+      return true;
+    }
+    if (k === "f_bigtop") {   // flags flying from the peak, and a chase of bulbs round the scalloped edge
+      draw(m, sx, sy, ww, clip);
+      if (Y(50) > clip) return true;
+      const on = clipOn(g, clip), fw = 80 * s;
+      g.drawImage(pickW(SP["f_pen0" + mod(Math.floor(t * 6 + sp.x), 3)], fw, DPR), X(282) - 8 * s, Y(36) - 62 * s, fw, 64 * s);
+      chase(g, t, 12, (i) => [X(44 + i * 43), Y(252)], 9 * s);
+      if (on) g.restore();
+      return true;
+    }
+    if (k === "f_helter") {   // someone sliding down the spiral on a mat, round and round
+      draw(m, sx, sy, ww, clip);
+      if (Y(170) > clip || ww < 24) return true;
+      const on = clipOn(g, clip), u = mod(t * 0.55 + sp.x, 7), kk = Math.floor(u), f = u - kk;
+      if (kk < 6) {
+        const wl = 116 - kk * 4 - 30, wr = 204 + kk * 4 + 30, bx = lerp(wl, wr, f), by = 210 + kk * 108 + 60 * f + 6;
+        g.save(); g.translate(X(bx), Y(by)); g.rotate(Math.atan2(60, wr - wl));
+        rr(g, -22 * s, -12 * s, 44 * s, 14 * s, 6 * s); g.fillStyle = CORAL; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.8, 3 * s); g.stroke();
+        A.star(g, 0, -5 * s, 6 * s, 2.6 * s); g.fillStyle = CREAM; g.fill(); g.restore();
+      }
+      chase(g, t, 6, (i) => [X(110 + i * 20), Y(120)], 7 * s);
+      if (on) g.restore();
       return true;
     }
     if (k === "f_carousel") {
@@ -657,7 +741,7 @@ window.FAIRGROUND = (() => {
       g.globalAlpha = 1;
       for (let j = 0; j < 14; j++) {   // bulbs going round the canopy's edge
         const a = om + j * Math.PI / 7, d = Math.sin(a); if (d < 0) continue;
-        circ(g, X(260 + Math.cos(a) * 236), Y(214 + d * 8), 6 * s); g.fillStyle = j % 2 ? CREAM : "#fff6c9"; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.7, 2 * s); g.stroke();
+        const lit = mod(j - Math.floor(t * 8), 4) < 2; circ(g, X(260 + Math.cos(a) * 236), Y(214 + d * 8), 6 * s); g.fillStyle = lit ? "#fff3b0" : j % 2 ? CREAM : "#f6d9a8"; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.7, 2 * s); g.stroke();
       }
       if (on) g.restore();
       return true;
@@ -712,7 +796,7 @@ window.FAIRGROUND = (() => {
     const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
     const W = o.W, H = o.H, hz = o.horizon, sc = H / 390;
     if (o.live) {
-      while (balloons.length < 4) balloons.push({ x: rand() * W, y: hz + rand() * H * 0.15, v: (12 + rand() * 12) * sc, ph: rand() * 6, c: Math.floor(rand() * 4), s: 0.7 + rand() * 0.5 });
+      while (balloons.length < 7) balloons.push({ x: rand() * W, y: hz + rand() * H * 0.15, v: (12 + rand() * 12) * sc, ph: rand() * 6, c: Math.floor(rand() * 4), s: 0.7 + rand() * 0.5 });
       for (let i = balloons.length - 1; i >= 0; i--) {
         const b = balloons[i]; b.ph += dt; b.y -= b.v * dt; b.x += (Math.sin(b.ph * 0.8) * 8 * sc - o.curve * o.speed * 60) * dt;
         if (b.y < -40 * sc || b.x < -60 || b.x > W + 60) balloons.splice(i, 1);
@@ -779,9 +863,10 @@ window.FAIRGROUND = (() => {
     SP.f_striker = M(striker()); SP.f_fortune = M(fortune()); SP.f_paw = M(paw()); SP.f_bandstand = M(bandstand()); SP.f_note = M(note());
     for (let v = 0; v < 2; v++) { for (let f = 0; f < 2; f++) SP["f_lights" + v + f] = M(lights(v, f)); SP["f_lights" + v] = SP["f_lights" + v + "0"]; }
     SP.f_balloons = M(balloonSeller());
+    SP.f_swing = M(swingBase()); [CORAL, TEAL, YEL, BLUE].forEach((c, i) => { SP["f_chair" + i] = M(swingChair(c)); });
     bakeClownThings(SP);
     onClowns = () => { if (SPR) bakeClownThings(SPR); };
-    Object.assign(WORLD_W, { f_tent0: 1150, f_tent1: 1150, f_tent2: 1150, f_bigtop: 3000, f_bigwheel: 2700, f_carousel: 2000, f_helter: 1150,
+    Object.assign(WORLD_W, { f_tent0: 1150, f_tent1: 1150, f_tent2: 1150, f_bigtop: 6200, f_bigwheel: 5600, f_carousel: 3300, f_helter: 1700, f_swing: 2600,
       f_floss: 950, f_apples: 950, f_coconut: 1200, f_ducks: 1350, f_rings: 1100, f_striker: 470, f_prizes: 1150, f_fortune: 680,
       f_bonk: 1250, f_stilts: 520, f_stilts0: 520, f_stilts1: 520, f_bandstand: 1700, f_lights0: 1150, f_lights1: 1150, f_lights00: 1150, f_lights01: 1150, f_lights10: 1150, f_lights11: 1150, f_balloons: 480 });
     GLOW = glowArt();

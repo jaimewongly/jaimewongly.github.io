@@ -7,6 +7,8 @@
 //   PALS.name(id)         the friend's name
 //   PALS.draw(id)         an SVG string of the friend, with fresh ids every call (or "" if they can't be drawn)
 //   PALS.rosie()          Rosie in her strawberries
+//   PALS.favs()           the player's favourite friends (the arcade's shared cozy.favourites, pinned order) that can be drawn
+//   PALS.portrait(id, svg) a Promise of the closet's head-and-shoulders frame for that drawing (a viewBox string), or null
 window.PALS = (() => {
   "use strict";
   const BAKED = window.BAKED_PALS || {}, REG = SHOP.REG;
@@ -59,5 +61,12 @@ window.PALS = (() => {
     };
     document.head.appendChild(s);
   });
-  return { ready, pool, name, draw, rosie, get closet() { return !!V; } };
+  const favs = () => { try { return ((V && V.favourites && V.favourites()) || []).filter((id) => typeof id === "string" && /^[\w-]{1,40}$/.test(id)).slice(0, 5); } catch (e) { return []; } };
+  function portrait(id, svg) {
+    try {
+      if (V && typeof V.portrait === "function") return V.portrait(id, svg).then((vb) => (typeof vb === "string" && /^[\d.\s-]+$/.test(vb) ? vb : null)).catch(() => null);
+      const vb = V && V.faceBox && V.faceBox(id); return Promise.resolve(typeof vb === "string" ? vb : null);
+    } catch (e) { return Promise.resolve(null); }
+  }
+  return { ready, pool, name, draw, rosie, favs, portrait, get closet() { return !!V; } };
 })();

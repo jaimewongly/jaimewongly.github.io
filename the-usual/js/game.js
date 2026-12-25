@@ -1,7 +1,8 @@
 /* The tea counter: screens, saving and the game loop. The rules and the shelf maker are in shop.js, the drawings in
    art.js, the sounds in sound.js, the friends (from the Dress-Up Closet) in friends.js, and the game's name in name.js.
-   One order goes: pick (find the tin) -> brew (it scoops itself) -> pour (tap the kettle) -> steep (the ring) ->
-   ready (the cup goes over by itself, or sooner on a tap) -> serve. Nothing is timed and nothing can be lost. */
+   One order goes: pick (find the tin) -> brew (it scoops itself) -> pour -> steep (the ring) -> ready -> serve.
+   Only the pick is the player's: once every tin is found, the pour, the steep and the serve play by themselves as a
+   short show (about 2.5 s; a tap on the shop hurries it). Nothing is timed and nothing can be lost. */
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -58,8 +59,7 @@
   $("dragon").innerHTML = ART.dragon(); $("rug").innerHTML = ART.rug(); $("tstand").innerHTML = ART.stand();
   $("bookIc").innerHTML = ART.book();
   $("dayIc").innerHTML = ART.kettle();
-  document.querySelectorAll("#steps li").forEach((li) => { li.querySelector(".st-ic").innerHTML = ART.STEP[li.dataset.step]; });
-  $("how").innerHTML = `<div class="h-step a1">${ART.tin(REG.capy.tin)}<span>find the tin</span></div><i class="h-arrow"></i><div class="h-step">${ART.kettle()}<span>pour</span></div><i class="h-arrow"></i><div class="h-step">${liquid(ART.cup(ART.LID.blue), REG.capy.cup)}<span>serve</span></div>`;
+  $("how").innerHTML = `<div class="h-step a1">${ART.tin(REG.capy.tin)}<span>find the tin</span></div><i class="h-arrow"></i><div class="h-step">${ART.kettle()}<span>Rosie brews</span></div><i class="h-arrow"></i><div class="h-step">${liquid(ART.cup(ART.LID.blue), REG.capy.cup)}<span>served</span></div>`;
   function liquid(cupSvg, col) { return cupSvg.replace('class="c-liq" cx="0" cy="-26.6" rx="15.4" ry="4.6" fill="#fffdf8"', `class="c-liq" cx="0" cy="-26.6" rx="15.4" ry="4.6" fill="${col}"`); }
   function drawRosie() {
     const svg = PALS.rosie();
@@ -67,7 +67,52 @@
     $("endArt").innerHTML = PALS.rosie().replace(/(<svg\b[^>]*?\sviewBox=")[^"]*"/, '$1-2 48 204 204"');   // her face, in the closet's own head circle
   }
   drawRosie();
-  PALS.ready.then(() => { drawRosie(); if (!$("menu").hidden) renderMenu(); });
+  PALS.ready.then(() => { drawRosie(); drawFrames(); if (!$("menu").hidden) renderMenu(); });
+
+  // ---------------- the antique photo frames on top of the tin cabinet, right of the dragon kettle ----------------
+  // The player's favourite friends first (the arcade's shared favourites); any frame left over gets one of this shop's
+  // regulars (Rosie, then friends who come in for tea), so a frame is never empty. Just pictures: they take no taps.
+  //   a: dark walnut with a gold inner bevel, on an easel leg   b: an oval gilt frame on a little wooden stand
+  //   c: a small oak frame with gold corners, on an easel leg
+  const FRAMES = [
+    { w: 34, h: 38, win: [6.5, 6.5, 17, 25], bg: "#f3e6c6", art: (W, H) =>
+      `<path d="M15,20 L${W - 2.5},${H - 1.2}" stroke="${ART.O}" stroke-width="4.4" stroke-linecap="round"/><path d="M15,20 L${W - 2.5},${H - 1.2}" stroke="#5a3420" stroke-width="2" stroke-linecap="round"/>`,
+      ring: (W, H) => `<path fill-rule="evenodd" fill="#6b3f24" stroke="${ART.O}" stroke-width="1.5" d="M1.5,1.5 H28.5 V${H - 1.5} H1.5 Z M6.5,6.5 V31.5 H23.5 V6.5 Z"/>` +
+        `<path fill-rule="evenodd" fill="${"#e0b040"}" stroke="${ART.O}" stroke-width="1" d="M4.5,4.5 H25.5 V33.5 H4.5 Z M6.5,6.5 V31.5 H23.5 V6.5 Z"/>` },
+    { w: 32, h: 42, oval: [16, 18, 9.5, 12.5], bg: "#e4ead0", art: () =>
+      `<path d="M8,41 H24 L22.5,36 H9.5 Z" fill="#a86c42" stroke="${ART.O}" stroke-width="1.5" stroke-linejoin="round"/><rect x="13" y="32" width="6" height="5" fill="#8a5533" stroke="${ART.O}" stroke-width="1.2"/>`,
+      ring: () => `<path fill-rule="evenodd" fill="#e0b040" stroke="${ART.O}" stroke-width="1.5" d="M16,2.5 a14,16.5 0 1 0 0.01,0 Z M16,5.5 a9.5,12.5 0 1 1 -0.01,0 Z"/>` +
+        `<ellipse cx="16" cy="18" rx="11.6" ry="14.4" fill="none" stroke="#b98528" stroke-width="1.2"/><circle cx="16" cy="2.6" r="2.2" fill="#e0b040" stroke="${ART.O}" stroke-width="1.2"/>` },
+    { w: 29, h: 27.5, win: [5.5, 5.5, 13, 17.5], bg: "#f6e2d6", art: (W, H) =>
+      `<path d="M12,14 L${W - 2.3},${H - 1.2}" stroke="${ART.O}" stroke-width="4.2" stroke-linecap="round"/><path d="M12,14 L${W - 2.3},${H - 1.2}" stroke="#7a4a2c" stroke-width="1.9" stroke-linecap="round"/>`,
+      ring: () => `<path fill-rule="evenodd" fill="#a86c42" stroke="${ART.O}" stroke-width="1.5" d="M1.5,5.5 H22.5 V30.5 H1.5 Z M5.5,9.5 V27 H18.5 V9.5 Z" transform="translate(0 -4)"/>` +
+        [[1.5, 1.5], [18.5, 1.5], [1.5, 22.5], [18.5, 22.5]].map(([x, y]) => `<rect x="${x - 0.5}" y="${y - 0.5}" width="5" height="5" rx="1" fill="#e0b040" stroke="${ART.O}" stroke-width="1"/>`).join("") },
+  ];
+  let frameN = 0, framesKey = "";
+  const inner = (svg) => svg.replace(/^\s*<svg\b[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+  function frameWho() {
+    const favs = PALS.favs(), out = favs.slice(0, FRAMES.length);
+    const regs = ["rosie"].concat(PALS.pool().filter((id) => !out.includes(id)).sort((a, b) => ((a.charCodeAt(0) * 7 + new Date().getDate()) % 13) - ((b.charCodeAt(0) * 7 + new Date().getDate()) % 13)));
+    for (const id of regs) { if (out.length >= FRAMES.length) break; if (!out.includes(id)) out.push(id); }
+    return out;
+  }
+  function drawFrames() {
+    const who = frameWho(), key = who.join(","); if (key === framesKey && $("frames").firstChild) return; framesKey = key;
+    const drawn = [];
+    $("frames").innerHTML = FRAMES.map((f, i) => {
+      const id = who[i], svg = id ? (id === "rosie" ? PALS.rosie() : PALS.draw(id)) : "", n = ++frameN, W = f.w, H = f.h;
+      const box = f.oval ? [f.oval[0] - f.oval[2], f.oval[1] - f.oval[3], f.oval[2] * 2, f.oval[3] * 2] : f.win;
+      const clip = f.oval ? `<ellipse cx="${f.oval[0]}" cy="${f.oval[1]}" rx="${f.oval[2]}" ry="${f.oval[3]}"/>` : `<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}"/>`;
+      const pic = svg ? `<svg class="pf-pic" data-n="${drawn.push(svg) - 1}" data-id="${esc(id)}" x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" viewBox="${id === "rosie" ? "-2 48 204 204" : "12 16 176 176"}" preserveAspectRatio="xMidYMin slice">${inner(svg)}</svg>` : "";
+      return `<svg class="pf pf${i}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${f.art(W, H)}<defs><clipPath id="pfc${n}">${clip}</clipPath></defs>` +
+        `<g clip-path="url(#pfc${n})"><rect x="0" y="0" width="${W}" height="${H}" fill="${f.bg}"/>${pic}</g>${f.ring(W, H)}</svg>`;
+    }).join("");
+    // the closet's own head-and-shoulders crop, once it has measured each drawing
+    $("frames").querySelectorAll(".pf-pic").forEach((p, i) => { const id = p.dataset.id; PALS.portrait(id, drawn[+p.dataset.n]).then((vb) => { if (vb && p.isConnected) p.setAttribute("viewBox", vb); }); });
+  }
+  drawFrames();
+  window.addEventListener("storage", (e) => { if (e.key === "cozy.favourites") drawFrames(); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) drawFrames(); });
 
   // ---------------- the shop front ----------------
   const HELLOS = ["Welcome in! The kettle's on.", "Hello, dear! Who's thirsty today?", "Come in, come in. Mind the step!", "The tins are dusted and the cups are warm."];
@@ -96,7 +141,17 @@
 
   // ---------------- a run: a day, the daily, or a slow afternoon ----------------
   let R = null, ord = null, phase = "menu", token = 0, starting = false;
-  let found = [], landed = [], scooped = [], pourQueued = false, serveQueued = false, serveTimer = 0;
+  let found = [], landed = [], scooped = [], serveTimer = 0;
+  // the brewing show's pauses: a tap on the shop hurries them (each one left gets cut short, and the rest run quick)
+  let naps = [], hurried = false;
+  function nap(ms) {
+    if (hurried) ms = Math.round(ms * 0.3);
+    return new Promise((ok) => { const n = { ok, end: performance.now() + ms }; n.t = setTimeout(() => { naps = naps.filter((x) => x !== n); ok(); }, ms); naps.push(n); });
+  }
+  function hurryUp() {
+    if (hurried) return; hurried = true;
+    naps.forEach((n) => { const left = n.end - performance.now(); if (left > 90) { clearTimeout(n.t); n.t = setTimeout(() => { naps = naps.filter((x) => x !== n); n.ok(); }, 90); } });
+  }
   const SLOW = {
     easy: (i) => ({ level: [0, 1, 1, 0, 1, 2, 1, 1][i % 8], two: false }),
     medium: (i) => ({ level: [2, 3, 2, 3, 3, 2, 3, 4][i % 8], two: i % 8 === 5 }),
@@ -200,7 +255,7 @@
   const again = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 
   // ---------------- one order ----------------
-  const slots = $("slots"), tray = $("tray"), kettle = $("kettle"), cupBtn = $("cupBtn"), pal = $("pal"), ring = $("ring");
+  const slots = $("slots"), tray = $("tray"), kettle = $("kettle"), pal = $("pal"), ring = $("ring");
   const ASK = "The usual, please!";   // the game's name: every single order asks with it
   const BYE = ["Bye for now!", "See you tomorrow!", "Ta-ta, Rosie!", "Lovely. Bye!", "Back soon!"];
   const ASK2 = (n) => rnd([`One for me, one for ${n}!`, `The usual, and ${n}'s too!`, `Mine, and one for ${n}!`]);
@@ -212,9 +267,10 @@
     const n = ++lineN; $("line").textContent = text;
     if (ms) setTimeout(() => { if (n === lineN) $("line").textContent = lineBase; }, ms); else lineBase = text;
   }
-  function setSteps(now) {   // now: "scoop" | "pour" | "steep" | "done"
-    const order = ["scoop", "pour", "steep"], at = now === "done" ? 3 : order.indexOf(now);
-    document.querySelectorAll("#steps li").forEach((li, i) => { li.classList.toggle("done", i < at); li.classList.toggle("now", i === at); });
+  // the carved sign on the counter front: each word lights up gently in turn as the show plays (it is not a button)
+  function setSteps(now) {   // now: "" (the pick) | "pour" | "steep" | "serve" | "done"
+    const order = ["pour", "steep", "serve"], at = now === "done" ? 3 : order.indexOf(now);
+    document.querySelectorAll("#steps .st").forEach((li, i) => { li.classList.toggle("done", at >= 0 && i < at); li.classList.toggle("now", i === at); });
     $("front").hidden = false; $("steps").style.visibility = S.opts.tins ? "hidden" : "";
   }
   function renderPips() {
@@ -233,7 +289,7 @@
     tray.classList.toggle("two", !!two);
     $("spot0").innerHTML = ""; $("spot1").innerHTML = ""; $("trayFx").innerHTML = ""; $("fly").innerHTML = "";
     $("cup0").innerHTML = ""; $("cup1").innerHTML = "";
-    ring.classList.remove("on", "done"); cupBtn.classList.remove("ready"); kettle.classList.remove("next", "tip", "sing");
+    ring.classList.remove("on", "done"); kettle.classList.remove("tip", "sing");
     document.querySelectorAll("#floor .served-cup, #floor .pop-ic").forEach((e) => e.remove());
   }
   function nextOrder() {
@@ -241,11 +297,11 @@
     const p = planAt(R, R.i), friend = friendAt(R, R.i);
     ord = SHOP.order({ friend, level: p.level, two: p.two && PALS.pool().length > 1, seed: R.seed + ":" + R.i });
     const two = ord.targets.length === 2;
-    found = ord.targets.map(() => false); landed = found.slice(); scooped = found.slice(); pourQueued = serveQueued = false;
+    found = ord.targets.map(() => false); landed = found.slice(); scooped = found.slice(); naps.forEach((n) => clearTimeout(n.t)); naps = []; hurried = false;
     resetTray(two);
     ord.targets.forEach((t, j) => { $("cup" + j).innerHTML = ART.cup("", (REG[j ? ord.plus : ord.friend] || {}).treat); });
     renderShelf(ord.shelf.tins, ord.shelf.cols, true);
-    renderPips(); setSteps("scoop");
+    renderPips(); setSteps("");
     $("who").textContent = PALS.name(friend);
     $("want").innerHTML = two ? ART.tinPair(ord.targets[0], ord.targets[1]) : ART.tin(ord.targets[0]);
     say(two ? ASK2(PALS.name(ord.plus)) : ASK);
@@ -286,7 +342,8 @@
     await wait(RM() ? 40 : 160);
     if (tok !== token) return;
     sp.remove(); tinEl.classList.remove("open"); scooped[j] = true;
-    if (scooped.every(Boolean)) { phase = "pour"; setSteps("pour"); kettle.classList.add("next"); if (pourQueued) pour(); }
+    // every tin is in: Rosie takes it from here (no more taps needed)
+    if (scooped.every(Boolean)) { phase = "pour"; await nap(140); if (tok === token) pour(); }
   }
   async function wrongTin(i) {
     const tok = token, el = slotEl(i), t = ord.shelf.tins[i];
@@ -303,40 +360,37 @@
     if (tok !== token) return;
     el.classList.remove("away");
   }
-  kettle.addEventListener("click", () => {
-    if (phase === "pour") pour();
-    else if (phase === "brew" && !S.opts.tins) pourQueued = true;
-    else if (phase === "pick") say("First, the tin from the shelf.", 1600);
-  });
-  const STEEP = 1500;
+  const STEEP = 850;
   async function pour() {
     if (phase !== "pour") return;
     const tok = token; phase = "steep";
-    kettle.classList.remove("next"); kettle.classList.add("tip"); SND.pour(0.1, 0.6);
+    setSteps("pour"); kettle.classList.add("tip"); SND.pour(0.1, 0.6);
     const two = ord.targets.length === 2, cups = ord.targets.map((t, j) => $("cup" + j).querySelector(".cup"));
     $("trayFx").insertAdjacentHTML("beforeend", `<svg class="water" viewBox="0 0 44 30"><path pathLength="100" d="M40,6 C32,2 ${two ? 14 : 18},6 ${two ? 8 : 12},25"/></svg>`); const w = $("trayFx").lastElementChild;
-    await wait(RM() ? 80 : 260);
+    await nap(RM() ? 80 : 240);
     if (tok !== token) return;
     cups.forEach((c, j) => { c.classList.add("quick"); c.classList.remove("leafy"); c.querySelector(".c-liq").style.fill = ART.mix(REG_CUP(j), "#fffdf8", 0.62); });
-    await wait(RM() ? 80 : 480);
+    await nap(RM() ? 80 : 420);
     if (tok !== token) return;
     kettle.classList.remove("tip"); w.remove();
     // steeping: the ring goes round once while the tea darkens. No tap, nothing to get wrong.
     setSteps("steep");
-    ring.style.setProperty("--steep", STEEP + "ms"); ring.classList.remove("done"); again(ring, "on");
+    const steep = hurried ? Math.round(STEEP * 0.3) : STEEP;
+    ring.style.setProperty("--steep", steep + "ms"); ring.classList.remove("done"); again(ring, "on");
     cups.forEach((c, j) => { c.classList.remove("quick"); void c.getBoundingClientRect(); c.querySelector(".c-liq").style.fill = REG_CUP(j); });
-    await wait(STEEP);
+    await nap(STEEP);
     if (tok !== token) return;
     ready();
   }
   const REG_CUP = (j) => { const id = j === 0 ? ord.friend : ord.plus; return (REG[id] && REG[id].cup) || "#cfe08a"; };
-  function ready() {
-    const tok = token; phase = "ready"; setSteps("done");
+  async function ready() {
+    const tok = token; phase = "ready";
     ring.classList.add("done"); ord.targets.forEach((t, j) => { again($("cup" + j), "pop"); $("cup" + j).querySelector(".cup").classList.add("treat"); });   // a chocolate lands on each saucer
     puff($("trayFx"), 80, 6, 0); puff($("trayFx"), 94, 0, 140); if (R.i % 2) puff($("trayFx"), 68, 2, 260);
-    SND.done(); cupBtn.classList.add("ready");
+    SND.done();
     setTimeout(() => ring.classList.remove("on"), 420);
-    serveTimer = setTimeout(() => { if (tok === token && phase === "ready") serve(); }, serveQueued ? 260 : 950);
+    await nap(RM() ? 200 : 320);
+    if (tok === token && phase === "ready") serve();
   }
   function quickServe(tok) {
     phase = "ready"; setSteps("done");
@@ -344,13 +398,16 @@
     SND.done(0.05);
     serveTimer = setTimeout(() => { if (tok === token && phase === "ready") serve(); }, 420);
   }
-  const hurry = () => { if (phase === "ready") { clearTimeout(serveTimer); serve(); } else if (phase === "steep") serveQueued = true; };
-  cupBtn.addEventListener("click", hurry);
-  pal.addEventListener("click", hurry);
+  // a tap anywhere on the shop hurries the brewing show along (the tap that picked the last tin doesn't count)
+  stage.addEventListener("click", (e) => {
+    if (e.target.closest(".slot")) return;
+    if (phase === "brew" || phase === "pour" || phase === "steep") hurryUp();
+    else if (phase === "ready") { hurryUp(); serve(); }
+  });
   async function serve() {
     if (phase !== "ready") return;
     const tok = token; phase = "serve";
-    cupBtn.classList.remove("ready"); SND.slide();
+    setSteps("serve"); SND.slide();
     const floor = $("floor"), flights = [];
     ord.targets.forEach((t, j) => {
       const slot = $("cup" + j), html = slot.innerHTML, from = pt(slot);
@@ -360,7 +417,7 @@
     });
     await Promise.all(flights);
     if (tok !== token) return;
-    again(pal, "sip"); floor.querySelectorAll(".served-cup").forEach((c) => again(c, "sip")); SND.sip(RM() ? 0 : 0.3);
+    setSteps("done"); again(pal, "sip"); floor.querySelectorAll(".served-cup").forEach((c) => again(c, "sip")); SND.sip(RM() ? 0 : 0.3);
     say(rnd(THANKS));
     ["heart", "sparkle", "heart"].forEach((n, x) => popIcon(floor, n, 36 + x * 34, floor.offsetHeight - 150 - (x === 1 ? 12 : 0), (RM() ? 0 : 650) + x * 120));
     // counted the moment it is served, so leaving now never loses the cup
@@ -391,9 +448,7 @@
   $("hintBtn").addEventListener("click", () => {
     if (!ord) return;
     SND.think();
-    if (phase === "pour") { say("Tap the kettle to pour.", 2200); return; }
-    if (phase === "steep" || phase === "brew") { say("Just a moment...", 1500); return; }
-    if (phase === "ready") { say("Tap the cup to hand it over.", 2200); return; }
+    if (phase === "brew" || phase === "pour" || phase === "steep" || phase === "ready") { say("Just a moment...", 1500); return; }
     if (phase !== "pick") return;
     const j = Math.max(0, found.indexOf(false)), gone = ord.shelf.want.filter((w, x) => found[x]);
     const attr = SHOP.hintAttr(ord.shelf, ord.shelf.want[j], gone), look = LOOK[attr] || LOOK.lid;
@@ -414,7 +469,7 @@
     document.body.classList.remove("evening"); stage.classList.remove("closing", "party", "lids-up", "dim2");
     $("pipsWrap").classList.remove("flip"); $("crowd").innerHTML = ""; $("crowd").className = "crowd"; $("lights").innerHTML = "";
     $("endCard").hidden = true; $("miniNext").hidden = true; $("skip").hidden = true; $("fly").innerHTML = "";
-    kettle.classList.remove("sing", "next", "tip"); $("rosie").classList.remove("sipping", "bow", "cheer");
+    kettle.classList.remove("sing", "tip"); $("rosie").classList.remove("sipping", "bow", "cheer");
     $("tstand").classList.remove("taken"); $("dragon").classList.remove("wake");
     $("dragon").querySelectorAll(".rp").forEach((e) => e.remove()); document.querySelector(".plaque").classList.remove("gleam");
     newPages = [];
