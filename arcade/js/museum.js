@@ -487,18 +487,21 @@
     const prop = zooProp(x, y), onLog = prop === "log", onRock = prop === "rock";
     if (onLog || onRock) {   // the rock or the log sprouts little legs and scuttles about, as the hiding spots do in Beetle Match, then settles just where it was
       const w = onLog ? "log" : "rock"; tried("bugzoo", w);
-      if (!ready(w, 3600)) return;
-      blip("scurry"); if (!still) [300, 620, 950, 1300, 1650].forEach((ms) => later(ms, () => blip("scurry")));
+      if (!ready(w, 4400)) return;
+      blip("scurry"); if (!still) [800, 1600, 2400, 3200].forEach((ms) => later(ms, () => blip("scurry")));   // a slow shuffle: one soft step sound a step
       const c = "scut-" + w, on = onLog ? (b) => b.x > 222 && b.x < 372 && b.y > 836 && b.y < 896 : (b) => Math.hypot(b.x - 220, b.y - 838) < 34;
       const riders = bugs.filter((b) => on(b) && !b.el.classList.contains("busy"));   // whoever is sitting on it rides along
       sc.style.setProperty("--u", K.toFixed(4) + "px"); sc.classList.add(c); riders.forEach((b) => b.el.classList.add("ride-" + w));
-      later(still ? 1300 : 2500, () => { sc.classList.remove(c); riders.forEach((b) => b.el.classList.remove("ride-" + w)); });
+      later(still ? 1300 : 4100, () => { sc.classList.remove(c); riders.forEach((b) => b.el.classList.remove("ride-" + w)); });
     } else if (prop === "flower") {   // the stinky flower puffs
       tried("bugzoo", "flower");
-      if (!ready("puff", 5000)) return;
-      const c = add(`<span class="mu-stink" style="${at(86, 780)}" aria-hidden="true"><svg viewBox="0 0 60 44"><path d="M12,40 c-9,-10 9,-16 0,-28 M30,42 c-9,-11 9,-18 0,-32 M48,40 c-9,-10 9,-16 0,-28" fill="none" stroke="#b9c4a0" stroke-width="5.5" stroke-linecap="round"/></svg></span>`);
-      later(3000, () => c.remove()); blip("puff");
-      if (still) return;
+      // Every tap puffs again, no waiting (Jaime, 2026-12-25): a fresh puff drifts up each time, a little to one side,
+      // and at most four hang in the air at once (the oldest goes). The beetles' fuss has its own short rest.
+      const puffs = sc.querySelectorAll(".mu-stink"); for (let j = 0; j <= puffs.length - 4; j++) puffs[j].remove();
+      zoo.puffs = (zoo.puffs || 0) + 1;
+      const c = add(`<span class="mu-stink" style="${at(86 + [0, -9, 8, -4, 5][zoo.puffs % 5], 780)}" aria-hidden="true"><svg viewBox="0 0 60 44"><path d="M12,40 c-9,-10 9,-16 0,-28 M30,42 c-9,-11 9,-18 0,-32 M48,40 c-9,-10 9,-16 0,-28" fill="none" stroke="#b9c4a0" stroke-width="5.5" stroke-linecap="round"/></svg></span>`);
+      setTimeout(() => c.remove(), 3000); blip("puff");
+      if (still || !ready("puff", 2600)) return;
       const list = near(86, 826, 170).filter((b) => !b.el.classList.contains("busy")).slice(0, 6); cls(list, "wig", 2200);
       list.forEach((b) => { const d = Math.hypot(86 - b.x, 826 - b.y) || 1, s = Math.min(16, Math.max(0, d - 44)); if (s > 2) { walk(b, (86 - b.x) / d * s, (826 - b.y) / d * s); later(2800, () => home(b)); } });
     } else if (x > 160 && x < 232 && y > 372 && y < 800) {   // shake the tree

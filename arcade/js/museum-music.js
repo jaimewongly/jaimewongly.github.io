@@ -12,8 +12,11 @@
  *
  * One switch, the museum's sound (localStorage "cozy.museum.sound", "0" = off), turns the music and the museum's
  * little sounds off together. Buzzes have their own switch in the app and are not touched here.
- * The music starts on the first tap or key (phones need one), stops while the page is hidden and comes back on
- * return. It plays at the house music loudness, under the effects (about -30, see the handbook's style guide). */
+ * The music starts the moment the museum opens wherever the browser lets sound play by itself (the app does), and
+ * otherwise on the very first touch, click or key anywhere on the page (most browsers ask for one; no extra tap and
+ * no pop-up). Its first chord sounds within a few hundredths of a second of being allowed, with a quick fade in
+ * (Jaime, 2026-12-25: it used to take a couple of seconds to be heard, because it only ever started on a tap and then
+ * crept in over 2.5 s from near silence). It stops while the page is hidden and comes back on return. It plays at the house music loudness, under the effects (about -30, see the handbook's style guide). */
 (function () {
   "use strict";
   const KEY = "cozy.museum.sound";
@@ -199,15 +202,23 @@
     if (next < now) next = now + 0.05;   // after a stall, carry on from now rather than rush to catch up
     while (next < now + 0.35) { band.beat(n, next); next += BEAT; n = (n + 1) % CYCLE; }
   }
+  // the band only starts once the audio is really running (a context still waiting for a tap has its clock stopped,
+  // so a fade begun then would be used up, or stretched, by the time it could be heard)
+  function start() {
+    if (timer || !ac || ac.state !== "running" || !isOn() || document.hidden) return;
+    if (!band) { gain = chain(ac); band = Band(ac, gain, roomId); }
+    const t = ac.currentTime;
+    gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(LEVEL, t + 0.25);
+    next = t + 0.03; tick(); timer = setInterval(tick, 80);
+  }
   function play() {
     if (!isOn() || document.hidden) return;
     const c = ctx(); if (!c) return;
-    if (c.state !== "running") { try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the next tap tries again */ } }
-    if (!band) { gain = chain(c); band = Band(c, gain, roomId); }
-    if (timer) return;
-    const t = c.currentTime;
-    gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(LEVEL, t + 2.5);
-    next = t + 0.1; tick(); timer = setInterval(tick, 80);
+    if (!c.onstatechange) c.onstatechange = () => { if (c.state === "running" && wanted) start(); };
+    if (c.state !== "running") {
+      try { const p = c.resume(); if (p && p.then) p.then(() => { if (wanted) start(); }, () => {}); } catch (e) { /* the next tap tries again */ }
+    }
+    start();
   }
   function hush() {
     if (!timer) return;
@@ -216,14 +227,22 @@
     // the band rests where it is, and picks up from the start of that bar next time
     n = n - (n % 4);
   }
-  // the first tap or key starts it (phones need one); later taps wake it after a phone has put the audio to sleep
-  const wake = () => { if (!isOn()) return; wanted = true; play(); };
+  // the first tap or key starts it where the browser needs one; later taps wake it after a phone has put the audio
+  // to sleep. Older iPhones also want a sound begun inside the tap itself, so a silent one is.
+  let unlocked = false;
+  const wake = () => {
+    if (!isOn()) return; wanted = true; play();
+    if (!unlocked && ac) { try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); unlocked = ac.state === "running"; } catch (e) { /* no matter */ } }
+  };
   // (a touch only counts as a real tap for audio when the finger lifts, so the lift and the click wake it too)
   ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, wake, true));
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { hush(); return; }
     if (wanted && isOn()) play();   // if the phone wants a tap first, the next tap brings it back
   });
+
+  // and straight away, as the museum opens: where sound may start by itself (the app) the band plays at once
+  if (isOn()) { wanted = true; play(); }
 
   window.MUSEUM_MUSIC = {
     KEY, isOn, ctx,
