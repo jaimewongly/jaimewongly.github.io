@@ -6,6 +6,8 @@
 //     posts, plus a tiny lagoon island (its palm, hut, flower and a sea star) out on the water.
 //   Tumbleweed Gulch: Choo-Choo Circuit's own toy engine (its cab left empty: no conductor bear in the racer, Jaime 2026-12-25) and two carriages in its
 //     colours: the train that crosses the road at the level crossing (js/track-west.js runs it, js/scenery-west.js draws it).
+//   Dessert Mountain: Cake Stacks' five win-show cakes (js/candle.js), big showpieces: the summit's Black Forest cake and
+//     the Cake Canyon (js/scenery-dessert.js bakes them only while Dessert Mountain is raced).
 //   Autumn Harvest Farm: the town's own Pumpkin house (with its scarecrow) and Pumpkin cottage (the arcade town's
 //     drawings, ../arcade/js/town-art.js), standing in the farmyard and by the pumpkin patch.
 // Rule (Jaime, 2026-12-25): no cast friends as roadside scenery (friends standing by the road look strange), and every
@@ -162,6 +164,26 @@ window.TIEINS = (() => {
     }
   }
 
+  // ---------- Cake Stacks: its five win-show cakes (Strawberry, Black Forest, Blueberry, Lemon, Honey Cake) ----------
+  // For Dessert Mountain (js/scenery-dessert.js): the summit's showpiece and the Cake Canyon. Only the drawings are kept
+  // here, as svg pictures (tiny); Dessert Mountain bakes them into its own canvases while it's the world being raced, so
+  // they never cost anything in the other worlds. (candle.js only touches the page when its show runs; art() is pure.)
+  const CAKES = { imgs: null, ready: null };
+  const CAKE_VB = 'viewBox="1.5 -5.5 37 49.5"';   // its menu box, with room on top for the crowns (the big cherry's stem)
+  async function cakes(CW) {
+    if (!CW || typeof CW.art !== "function") return;
+    const out = [];
+    for (let i = 0; i < 5; i++) {
+      let svg; try { svg = CW.art(i, i === 1 ? 5 : 4); } catch (e) { return; }
+      if (!/<svg/.test(svg)) return;
+      svg = svg.replace(/viewBox="[^"]*"/, CAKE_VB).replace(/ style="[^"]*"| aria-hidden="true"/g, "");
+      const im = await A.svgImage(svg, 740, 990); if (!im) return;
+      out.push(im);
+    }
+    CAKES.imgs = out;
+    if (CAKES.ready) CAKES.ready(out);
+  }
+
   // ---------- the arcade town: its Pumpkin house (scarecrow and all) and its Pumpkin cottage ----------
   async function town(TA) {
     if (!TA || !TA.icon) return;
@@ -171,16 +193,16 @@ window.TIEINS = (() => {
       const [, , bw, bh] = vb[1].trim().split(/\s+/).map(Number);
       const w = 300, h = Math.round(300 * bh / bw);
       svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ style="[^"]*"/, "").replace(/width="[^"]*" height="[^"]*"/, `width="${w}" height="${h}"`);
-      const c = await img(svg, w, h, 3); if (c) SP[key] = A.mips(c);
+      const c = await img(svg, w, h, 2); if (c) SP[key] = A.mips(c);
     }
   }
 
   async function load(gameSP, WORLD_W) {
-    const [LL, MP, TG, TW] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../arcade/js/town-art.js"].map(borrow));
+    const [LL, MP, TG, CS, TW] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/town-art.js"].map(borrow));
     const TH = await borrowTrain();
     await Promise.all([
       lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), tiles(TG && TG.ART).catch(() => {}),
-      train(TH).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}),
+      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}),
     ]);
     if (window.SCENE && SCENE.vividAll && !/[?&]soft\b/.test(location.search)) {   // the same bolder colours as the rest
       const flat = {}; let n = 0;
@@ -222,5 +244,5 @@ window.TIEINS = (() => {
     return true;
   }
 
-  return { load, draw, SP };
+  return { load, draw, SP, CAKES };
 })();
