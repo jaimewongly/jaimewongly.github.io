@@ -12,7 +12,7 @@
   "use strict";
   let ctx = null, out = null;
   function chain(c, dest) {
-    const g = c.createGain(); g.gain.value = 0.09;
+    const g = c.createGain(); g.gain.value = 0.0269;
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
     const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.Q.value = 0.5;
@@ -124,7 +124,7 @@
     lullaby: { name: "Goodnight lullaby", note: "slow, sleepy bells that drift down, for the bedtime shelf",
       fn: (c, o, t) => { [[16, 0], [14, 0.32], [12, 0.64], [7, 0.96], [9, 1.28], [12, 1.6]].forEach(([k, at]) => bell(c, o, t + at, n(k + 12), 0.35, CHIME, 0.9)); pad(c, o, t + 1.5, [n(12), n(16), n(19)], 0.2, 2); } },
     squeaks: { name: "Squeaky toy chorus", note: "three plush squeaks in a row, then a sparkle",
-      fn: (c, o, t) => { [600, 750, 900].forEach((f, i) => squeak(c, o, t + i * 0.16, f, 0.35)); [0, 1, 2, 3].forEach((i) => bell(c, o, t + 0.55 + i * 0.05, P[7 + i % 4] * 2, 0.18, GLOCK, 0.6)); } },
+      fn: (c, o, t) => { [600, 750, 900].forEach((f, i) => squeak(c, o, t + i * 0.16, f, 0.731)); [0, 1, 2, 3].forEach((i) => bell(c, o, t + 0.55 + i * 0.05, P[7 + i % 4] * 2, 0.376, GLOCK, 0.6)); } },
     kalimba: { name: "Kalimba and felt drum", note: "a plucky thumb piano over two soft drum taps",
       fn: (c, o, t) => { thump(c, o, t, 0.6); thump(c, o, t + 0.36, 0.5); [[7, 0], [9, 0.12], [12, 0.24], [9, 0.36], [12, 0.48], [16, 0.6], [19, 0.84]].forEach(([k, at]) => bell(c, o, t + at, n(k + 12), 0.42, [[1, 1, 0.7], [5.3, 0.1, 0.1]])); } },
     windchime: { name: "Wind chimes", note: "a breeze through little chimes, ringing and fading",
@@ -146,10 +146,10 @@
     pick: (c, o, t) => { hush(c, o, t, 0.14, 900, 1800, 0.18); note(c, o, t + 0.03, PENTA[5], 0.32, 0.22); },
     seat: (c, o, t, n) => { knock(c, o, t, 180, 0.6); hush(c, o, t, 0.12, 600, 300, 0.12); note(c, o, t + 0.04, PENTA[3 + ((n || 0) % 5)], 0.42, 0.34); },
     bin: (c, o, t) => { knock(c, o, t, 140, 0.6); hush(c, o, t, 0.16, 500, 250, 0.15); },
-    oops: (c, o, t) => { note(c, o, t, PENTA[4], 0.36, 0.26); note(c, o, t + 0.12, PENTA[2], 0.36, 0.4); },
+    oops: (c, o, t) => { note(c, o, t, PENTA[4], 0.52, 0.26); note(c, o, t + 0.12, PENTA[2], 0.52, 0.4); },
     hint: (c, o, t) => { note(c, o, t, PENTA[7], 0.3, 0.4, 0.01); note(c, o, t + 0.09, PENTA[9], 0.22, 0.5, 0.01); },
     win: (c, o, t) => (WINS[window.STUFFY_SOUND.win] || WINS.squeaks).fn(c, o, t),
-    tap: (c, o, t) => knock(c, o, t, 260, 0.7),
+    tap: (c, o, t) => knock(c, o, t, 260, 0.347),
     squeak: (c, o, t, n) => squeak(c, o, t, PENTA[(n || 0) % 8] * 1.7, 0.3),   // one squeak per plushie in the heart wave, climbing
   };
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).

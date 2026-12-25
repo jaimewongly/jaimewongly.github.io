@@ -370,7 +370,7 @@ const Sfx = {
   // Everything plays through one master volume, a gentle compressor so fanfares never get harsh,
   // and a safety limiter for the peaks: the loudness standard shared by all the games
   // (hub notes: volume-standard.md).
-  volume: 0.6449,
+  volume: 0.363,
   bus() {
     if (!this._bus) {
       const c = this.ctx;
@@ -431,7 +431,7 @@ const Sfx = {
     if (!this.ctx) return;
     fn(labVoice(this.ctx, this.bus(), this.ctx.currentTime + 0.01, this.LAB[name]));
   },
-  LAB: { click: 0.75, nope: 0.3, squish: 2.66, sprinkle: 0.7, sizzle: 0.61, ding: 0.67, beep: 0.58, bell: 0.52, coin: 0.51, yay: 0.59, meh: 0.83, win: 0.32 },
+  LAB: { click: 0.75, nope: 0.527, squish: 2.66, sprinkle: 0.7, sizzle: 0.61, ding: 0.67, beep: 0.58, bell: 0.52, coin: 0.51, yay: 0.59, meh: 0.83, win: 0.363 },
   // a bright little cash-register coin (used by Coins in the Jar and Kitchen Party)
   _ching(v, at, f, vol) { v.bell({ at, f, vol: vol || 0.05, parts: [[1, 1, 0.3], [2.4, 0.5, 0.15], [4.1, 0.25, 0.08]] }); },
   // Soft Tick (a house sound): a tiny wooden tick
@@ -573,7 +573,7 @@ const Music = {
   step: 0,
   next: 0,
   out: null,
-  level: 0.107, // music volume under the effects (loudness standard)
+  level: 0.115, // music volume under the effects (loudness standard)
   setOn(v) {
     this.on = v;
     localStorage.setItem('sunnyslice.music', v ? '1' : '0');
