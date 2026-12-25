@@ -108,12 +108,14 @@ body:not([data-steer="tilt"]) .tilt-only { display: none; }
 .kartcol { flex: 0 0 220px; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
 #preview { width: 120px; height: 138px; align-self: center; }
 .kart-name { text-align: center; font-weight: 600; font-size: 15px; margin-top: -4px; }
-.pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+/* the whole cast: a tidy grid that scrolls inside the card (20 friends) */
+.pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-height: min(300px, calc(100dvh - 150px)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 4px 6px 8px 2px; scrollbar-width: thin; scrollbar-color: #c98a52 transparent; }
 .pal { border: 2.5px solid var(--o); background: #fff3e4; border-radius: 16px; padding: 4px 2px 3px; cursor: pointer; display: flex; flex-direction: column; align-items: center; box-shadow: 0 3px 0 var(--o); }
 .pal[aria-pressed="true"] { background: #ffd45e; transform: translateY(-2px); }
 .pal .face { width: 62px; height: 62px; display: block; }
 .pal .face svg { width: 100%; height: 100%; display: block; }
-.pal .nm { font-weight: 600; font-size: 14px; }
+.pal .nm { font-weight: 600; font-size: 14px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .res-card { width: min(720px, 100%); }
 .res-line { text-align: center; margin: -4px 0 8px; font-weight: 500; font-size: 16px; }
@@ -155,8 +157,9 @@ body:not([data-steer="tilt"]) .tilt-only { display: none; }
   .trk .tn { font-size: 16px; margin-top: 2px; }
   .card { padding: 8px 14px; border-radius: 20px; }
   .menu-head h1 { font-size: 24px; }
-  .pal .face { width: 46px; height: 46px; }
-  .pick { gap: 6px; }
+  .pal .face { width: 42px; height: 42px; }
+  .pal .nm { font-size: 12.5px; }
+  .pick { gap: 6px; max-height: calc(100dvh - 142px); }
   .kartcol { gap: 3px; flex-basis: 200px; }
   #preview { width: 74px; height: 85px; }
   .menu-head .round { width: 36px; height: 36px; }

@@ -75,7 +75,6 @@ window.TRACK = (() => {
   for (const [i, x] of [[300, -2.9], [320, -3.3], [1080, 2.9], [1100, 3.4], [1880, -3.0]]) S(i, "hay", x);
   // landmarks
   S(START, "gantry", 0, { wide: true });
-  S(START + 1, "baba", -1.42);
   S(START + 30, "stall", 2.6);
   S(260, "windmill", -2.7);
   S(290, "beetle0", 1.55); S(330, "beetle1", -1.55); S(370, "beetle2", 1.55);
