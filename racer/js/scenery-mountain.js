@@ -79,6 +79,179 @@ window.MOUNTAIN = (() => {
       g.beginPath(); g.moveTo(80 + v * 120, 520); g.lineTo(58 + v * 120, 590); g.lineTo(102 + v * 120, 590); g.closePath(); fs(g, PINE, 5);
     });
   }
+  // ---------- the mountain walls: a cliff face right beside the road on the switchbacks ----------
+  // Tall granite faces, baked at 520 x 1000 and set every 2 road pieces on the mountain side, so they read as one long
+  // wall towering over you (no outline down the sides, so the overlapping faces join up). v 3 is the overhang: the same
+  // face with a great lip of rock leaning out over the road (900 wide, the face on the left; flipped for the right side).
+  const WALLC = [["#b4a6a3", "#cdbfb8", "#8e7f82"], ["#a8a3b3", "#c3bccb", "#857f93"], ["#b9aa9a", "#d4c5b2", "#937f74"]];
+  function cliffWall(v) {
+    const ov = v === 3, W0 = ov ? 900 : 520, c = WALLC[ov ? 1 : v];
+    seed = 31 + v * 7;
+    return bake(W0, 1000, (g) => {
+      // the top edge: jagged, never quite the same
+      const tops = []; for (let x = -10; x <= 530; x += 26 + rnd() * 26) tops.push([x, 70 + rnd() * 150 + (x % 3) * 6]);
+      tops.push([532, 90 + rnd() * 120]);
+      const face = () => {
+        g.beginPath(); g.moveTo(-2, 1000); g.lineTo(-2, tops[0][1]);
+        for (const [x, y] of tops) g.lineTo(x, y);
+        if (ov) {   // the overhang: the lip leans out to the right, its underside curving back into the face
+          g.lineTo(640, 40); g.lineTo(760, 62); g.lineTo(880, 120); g.lineTo(898, 176); g.quadraticCurveTo(860, 236, 770, 252);
+          g.quadraticCurveTo(640, 268, 560, 330); g.quadraticCurveTo(522, 380, 520, 470);
+        }
+        g.lineTo(ov ? 520 : 522, 1000); g.closePath();
+      };
+      face(); g.fillStyle = c[0]; g.fill();
+      g.save(); face(); g.clip();
+      // big slabs of rock: lit tops, shaded undersides, a few cracks running across them
+      for (let row = 0; row < 6; row++) {
+        const y0 = 150 + row * 150 + rnd() * 30;
+        for (let x = -40 + rnd() * 60; x < 560; x += 120 + rnd() * 90) {
+          const w = 110 + rnd() * 80, h = 120 + rnd() * 50, sk = (rnd() - 0.5) * 40;
+          g.beginPath(); g.moveTo(x + 10, y0 + 8); g.quadraticCurveTo(x + w * 0.5, y0 - 6 + sk * 0.2, x + w - 6, y0 + 10);
+          g.quadraticCurveTo(x + w + 8, y0 + h * 0.5, x + w - 10 + sk, y0 + h); g.quadraticCurveTo(x + w * 0.5, y0 + h + 12, x + sk * 0.5, y0 + h - 4);
+          g.quadraticCurveTo(x - 8, y0 + h * 0.5, x + 10, y0 + 8); g.closePath();
+          g.fillStyle = rnd() < 0.45 ? c[1] : c[0]; g.fill(); g.strokeStyle = c[2]; g.lineWidth = 5; g.stroke();
+          g.beginPath(); g.moveTo(x + 18, y0 + 14); g.quadraticCurveTo(x + w * 0.5, y0 + 4, x + w - 16, y0 + 16); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 5; g.stroke();
+        }
+      }
+      for (let k = 0; k < 2; k++) { const x = 80 + rnd() * 360, y = 250 + rnd() * 400; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 30, y + 60); g.lineTo(x + 10, y + 120); g.lineTo(x + 44, y + 190); g.strokeStyle = c[2]; g.lineWidth = 6; g.stroke(); }
+      for (let k = 0; k < 3; k++) {   // ledges: a shadow line with snow sitting on it
+        const y = 330 + k * 210 + rnd() * 60, x0 = rnd() * 200, x1 = x0 + 200 + rnd() * 260;
+        g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, y + 16, x1, y + 4); g.lineTo(x1, y + 20); g.quadraticCurveTo((x0 + x1) / 2, y + 34, x0, y + 18); g.closePath();
+        g.fillStyle = c[2]; g.fill();
+        g.beginPath(); g.moveTo(x0 + 6, y + 2); g.quadraticCurveTo((x0 + x1) / 2, y - 22, x1 - 6, y + 4); g.quadraticCurveTo((x0 + x1) / 2, y + 12, x0 + 6, y + 2); g.closePath();
+        g.fillStyle = SNOW; g.fill(); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+      }
+      // snow along the top
+      g.beginPath(); g.moveTo(-2, tops[0][1]); for (const [x, y] of tops) g.lineTo(x, y);
+      for (let i = tops.length - 1; i >= 0; i--) g.lineTo(tops[i][0] + (i % 2 ? 8 : -6), tops[i][1] + 30 + (i % 3) * 12);
+      g.closePath(); g.fillStyle = SNOW; g.fill();
+      if (ov) {   // the underside of the lip in deep shade, icicles hanging off it
+        g.beginPath(); g.moveTo(898, 176); g.quadraticCurveTo(860, 236, 770, 252); g.quadraticCurveTo(640, 268, 560, 330); g.quadraticCurveTo(522, 380, 520, 470);
+        g.lineTo(470, 470); g.quadraticCurveTo(500, 300, 640, 220); g.quadraticCurveTo(780, 170, 898, 150); g.closePath(); g.fillStyle = c[2]; g.fill();
+        g.beginPath(); g.moveTo(640, 40); g.lineTo(760, 62); g.lineTo(880, 120); g.lineTo(870, 150); g.lineTo(760, 96); g.lineTo(630, 80); g.closePath(); g.fillStyle = SNOW; g.fill();
+      }
+      // moss and grass at the foot
+      g.beginPath(); g.moveTo(-2, 1000); for (let x = 0; x <= 540; x += 30) g.lineTo(x, 930 - Math.abs(Math.sin(x * 0.05 + v)) * 40); g.lineTo(540, 1000); g.closePath(); g.fillStyle = "#6fae6c"; g.fill();
+      g.restore();
+      // the outline: only along the top (and the overhang's lip), so the faces join into one wall
+      g.beginPath(); g.moveTo(-2, tops[0][1]); for (const [x, y] of tops) g.lineTo(x, y);
+      if (ov) { g.lineTo(640, 40); g.lineTo(760, 62); g.lineTo(880, 120); g.lineTo(898, 176); g.quadraticCurveTo(860, 236, 770, 252); g.quadraticCurveTo(640, 268, 560, 330); g.quadraticCurveTo(522, 380, 520, 470); }
+      g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // a little pine clinging to a ledge
+      const px0 = 120 + v * 90;
+      for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(px0, 520 - k * 30); g.lineTo(px0 - 34 + k * 8, 590 - k * 30); g.lineTo(px0 + 34 - k * 8, 590 - k * 30); g.closePath(); fs(g, k % 2 ? PINED : PINE, 4); }
+    }, 1.5);
+  }
+  // the great peaks: towering snowy mountains close by (set well off the road, they loom up and swing past on the
+  // switchbacks). A sunlit face and a shaded face, snowfields, a forest skirt. 1200 x 900.
+  function slopes(g, W0, sd) {   // rocky bands, snow patches and trees climbing the lower slopes of a big mountain
+    // rocky bands and scree lower down, and trees climbing the gullies
+    seed = sd;
+    for (let k = 0; k < 4; k++) {
+      const y = 520 + k * 70; g.beginPath(); g.moveTo(-10, y + rnd() * 30);
+      for (let x = 40; x <= W0 + 20; x += 60) g.lineTo(x, y + Math.sin(x * 0.02 + k) * 22 + rnd() * 18);
+      g.strokeStyle = k % 2 ? "rgba(70,80,130,.3)" : "rgba(255,255,255,.25)"; g.lineWidth = 7; g.stroke();
+    }
+    for (let k = 0; k < 9; k++) {   // snow patches lower down
+      const x = 80 + rnd() * (W0 - 160), y = 470 + rnd() * 160; ell(g, x, y, 30 + rnd() * 40, 8 + rnd() * 8, (rnd() - 0.5) * 0.6); g.fillStyle = SNOW; g.fill();
+    }
+    for (let k = 0; k < 70; k++) {
+      const x = rnd() * W0, y = 600 + rnd() * 240, h = 26 + rnd() * 26;
+      g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - h * 0.4, y); g.lineTo(x + h * 0.4, y); g.closePath(); g.fillStyle = rnd() < 0.5 ? "#3f8a62" : "#4f9c6e"; g.fill(); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = 2.5; g.stroke();
+    }
+  }
+  function bigPeak(v) {
+    const P = [[[0, 900], [140, 600], [260, 520], [420, 300], [560, 70], [640, 150], [720, 120], [860, 360], [980, 430], [1200, 900]],
+      [[0, 900], [180, 520], [300, 420], [380, 250], [470, 300], [620, 40], [780, 280], [900, 230], [1060, 520], [1200, 900]],
+      [[0, 900], [120, 700], [300, 340], [400, 380], [520, 120], [600, 90], [700, 200], [820, 160], [1000, 500], [1200, 900]]][v];
+    return bake(1200, 900, (g) => {
+      const shape = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (const [x, y] of P) g.lineTo(x, y); g.closePath(); };
+      let top = P[0]; for (const p of P) if (p[1] < top[1]) top = p;
+      shape(); g.fillStyle = ["#7287c6", "#7b8ecb", "#6f83c0"][v]; g.fill();
+      g.save(); shape(); g.clip();
+      // the sunlit face: from the summit down to the left
+      g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(top[0] - 60, 520); g.lineTo(top[0] + 40, 900); g.lineTo(-10, 900); g.lineTo(-10, 0); g.closePath(); g.fillStyle = "#a2b6ec"; g.fill();
+      // gullies
+      for (let k = 0; k < 6; k++) { const x = 120 + k * 180; g.beginPath(); g.moveTo(x + 60, 260 + (k % 3) * 60); g.lineTo(x, 760); g.strokeStyle = "rgba(70,80,120,.25)"; g.lineWidth = 8; g.stroke(); }
+      // snowfields: a jagged snow line below the tops
+      g.beginPath(); g.moveTo(-10, 0);
+      for (let x = -10; x <= 1210; x += 30) { let y = 900; for (let i = 1; i < P.length; i++) if (x >= P[i - 1][0] && x <= P[i][0]) { const f = (x - P[i - 1][0]) / Math.max(1, P[i][0] - P[i - 1][0]); y = lerp(P[i - 1][1], P[i][1], f); } g.lineTo(x, Math.min(y + 70 + ((x / 30) % 2) * 50 + Math.sin(x * 0.02) * 30, 470 + Math.sin(x * 0.013) * 40)); }
+      g.lineTo(1210, 0); g.closePath(); g.fillStyle = SNOW; g.fill();
+      // the snow's shaded side
+      g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(top[0] + 30, 300); g.lineTo(top[0] + 140, 420); g.lineTo(1210, 420); g.lineTo(1210, 0); g.closePath(); g.fillStyle = "rgba(150,175,225,.45)"; g.fill();
+      slopes(g, 1200, 50 + v * 11);
+      // the forest skirt
+      for (let x = -20; x < 1220; x += 34) { const y = 830 + Math.sin(x * 0.03) * 24, h = 70 + ((x * 7) % 40); g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 26, y + 70); g.lineTo(x + 26, y + 70); g.closePath(); g.fillStyle = (x / 34) % 2 ? "#3f8a62" : "#4a9a6c"; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 3; g.stroke(); }
+      g.restore();
+      shape(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // the ridge line down from the summit
+      g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(top[0] - 60, 520); g.lineTo(top[0] + 40, 860); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 4; g.stroke();
+    }, 1);
+  }
+  // across the glacier lake: a wide massif with a glacier pouring down a valley to the water's edge. 1400 x 900.
+  function glacier() {
+    return bake(1400, 900, (g) => {
+      const P = [[0, 900], [90, 520], [240, 330], [360, 180], [470, 260], [600, 60], [720, 210], [840, 130], [980, 300], [1120, 190], [1260, 420], [1400, 900]];
+      const shape = () => { g.beginPath(); g.moveTo(0, 900); for (const [x, y] of P) g.lineTo(x, y); g.closePath(); };
+      shape(); g.fillStyle = "#8492bb"; g.fill();
+      g.save(); shape(); g.clip();
+      for (const [x, y] of [[360, 180], [600, 60], [840, 130], [1120, 190]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 140, 900); g.lineTo(x - 420, 900); g.closePath(); g.fillStyle = "#a6b3d8"; g.fill(); }
+      g.beginPath(); g.moveTo(-10, 0);
+      for (let x = -10; x <= 1410; x += 28) g.lineTo(x, 330 + Math.sin(x * 0.021) * 70 + ((x / 28) % 2) * 34);
+      g.lineTo(1410, 0); g.closePath(); g.fillStyle = SNOW; g.fill();
+      slopes(g, 1400, 91);
+      // the glacier: a tongue of blue-white ice flowing down between the peaks to the lake
+      g.beginPath(); g.moveTo(600, 140); g.quadraticCurveTo(700, 400, 640, 560); g.quadraticCurveTo(600, 720, 520, 900); g.lineTo(880, 900); g.quadraticCurveTo(800, 700, 780, 540); g.quadraticCurveTo(760, 380, 720, 220); g.closePath();
+      g.fillStyle = "#dff4fb"; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      g.strokeStyle = "#9fd6ea"; g.lineWidth = 6;
+      for (let k = 0; k < 7; k++) { const y = 300 + k * 85, x0 = 660 - k * 12, x1 = 760 + k * 6; g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, y + 26, x1, y); g.stroke(); }
+      g.fillStyle = "#7fd0e6"; g.beginPath(); g.moveTo(560, 860); g.quadraticCurveTo(690, 820, 840, 860); g.lineTo(870, 900); g.lineTo(530, 900); g.closePath(); g.fill();
+      for (let x = -20; x < 1420; x += 30) { if (x > 500 && x < 900) continue; const y = 850 + Math.sin(x * 0.04) * 20, h = 60 + ((x * 7) % 34); g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 22, y + 60); g.lineTo(x + 22, y + 60); g.closePath(); g.fillStyle = (x / 30) % 2 ? "#3f8a62" : "#4a9a6c"; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 3; g.stroke(); }
+      g.restore();
+      shape(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+    }, 1);
+  }
+  // the gondola lift up the mountain by the village: a forested slope, a log station at the foot, a summit station with
+  // a flag, pylons, the cable (the cabins ride it per frame). 1400 x 1000; the cable runs (230, 770) to (1170, 170).
+  const BIGW = { mpeak0: 18000, mpeak1: 18000, mpeak2: 18000, bigpeak: 30000, glacier: 20000 };   // their world widths (for the fade-in)
+  const LIFT = { x0: 230, y0: 770, x1: 1170, y1: 170 };
+  function gondolaHill() {
+    return bake(1400, 1000, (g) => {
+      const hill = () => { g.beginPath(); g.moveTo(0, 1000); g.quadraticCurveTo(200, 860, 420, 720); g.quadraticCurveTo(700, 520, 900, 330); g.lineTo(1040, 210); g.lineTo(1120, 230); g.lineTo(1190, 190); g.lineTo(1280, 260); g.quadraticCurveTo(1360, 600, 1400, 1000); g.closePath(); };
+      hill(); g.fillStyle = "#5fa877"; g.fill();
+      g.save(); hill(); g.clip();
+      g.beginPath(); g.moveTo(1000, 180); g.lineTo(1300, 180); g.lineTo(1340, 420); g.quadraticCurveTo(1150, 380, 960, 420); g.closePath(); g.fillStyle = ROCK; g.fill();
+      g.beginPath(); g.moveTo(1000, 160); g.lineTo(1300, 160); g.lineTo(1300, 290); g.quadraticCurveTo(1150, 330, 1010, 280); g.closePath(); g.fillStyle = SNOW; g.fill();
+      seed = 77;
+      for (let k = 0; k < 90; k++) { const x = rnd() * 1400, y = 300 + rnd() * 700; if (y < 1000 - x * 0.62 - 60 || Math.abs(y - (LIFT.y0 + (x - LIFT.x0) * (LIFT.y1 - LIFT.y0) / (LIFT.x1 - LIFT.x0))) < 50) continue; const h = 50 + rnd() * 40; g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 22, y + 10); g.lineTo(x + 22, y + 10); g.closePath(); g.fillStyle = rnd() < 0.5 ? PINE : PINED; g.fill(); g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = 3; g.stroke(); }
+      g.restore();
+      hill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      // pylons along the cable
+      for (const f of [0.3, 0.62]) { const x = lerp(LIFT.x0, LIFT.x1, f), y = lerp(LIFT.y0, LIFT.y1, f); rr(g, x - 9, y, 18, 150, 4); fs(g, "#d5d8e0", 4); rr(g, x - 34, y - 6, 68, 14, 5); fs(g, RED, 4); }
+      // the cable
+      g.beginPath(); g.moveTo(LIFT.x0, LIFT.y0); g.lineTo(LIFT.x1, LIFT.y1); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      g.beginPath(); g.moveTo(LIFT.x0, LIFT.y0 + 26); g.lineTo(LIFT.x1, LIFT.y1 + 26); g.stroke();
+      // the stations
+      rr(g, 140, 750, 190, 130, 8); fs(g, LOG, 6); g.beginPath(); g.moveTo(120, 760); g.lineTo(235, 690); g.lineTo(350, 760); g.closePath(); fs(g, RED, 6);
+      rr(g, 200, 790, 70, 60, 6); fs(g, "#ffe9a8", 4);
+      rr(g, 1110, 140, 150, 100, 8); fs(g, LOG, 6); g.beginPath(); g.moveTo(1094, 150); g.lineTo(1185, 92); g.lineTo(1276, 150); g.closePath(); fs(g, RED, 6);
+      rr(g, 1160, 170, 50, 44, 5); fs(g, "#ffe9a8", 4);
+      g.beginPath(); g.moveTo(1185, 92); g.lineTo(1185, 30); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+    }, 1);
+  }
+  function liftCabin(col) {
+    return bake(90, 120, (g) => {
+      g.beginPath(); g.moveTo(45, 2); g.lineTo(45, 34); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      rr(g, 30, 28, 30, 10, 4); fs(g, "#d5d8e0", 3.5);
+      rr(g, 8, 38, 74, 74, 16); fs(g, col, 5);
+      rr(g, 16, 48, 58, 30, 9); fs(g, "#cdeefa", 3.5);
+      rr(g, 8, 90, 74, 10, 4); fs(g, CREAM, 3);
+    });
+  }
+  function liftFlag(f) {   // the summit station's pennant: three frames
+    return bake(90, 50, (g) => { const w = [-5, 4, 9][f]; g.beginPath(); g.moveTo(4, 6); g.quadraticCurveTo(40, 4 + w, 86, 20 + w * 0.4); g.quadraticCurveTo(40, 30 + w, 4, 40); g.closePath(); fs(g, RED, 4); });
+  }
   function snowbank() {
     return bake(260, 110, (g) => {
       g.beginPath(); g.moveTo(8, 104); g.quadraticCurveTo(20, 50, 80, 50); g.quadraticCurveTo(120, 16, 170, 38); g.quadraticCurveTo(240, 40, 252, 104); g.closePath(); fs(g, SNOW, 6);
@@ -365,7 +538,7 @@ window.MOUNTAIN = (() => {
   function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); }
 
   // ---------- the road ----------
-  const GRASS = ["#8fd26a", "#84c862"], FOREST = ["#79bd62", "#70b35a"], VALLEY = ["#9fd3c4", "#97cdbd"], SCREE = ["#c2c0c4", "#b8b6bc"],
+  const GRASS = ["#8fd26a", "#84c862"], FOREST = ["#79bd62", "#70b35a"], VALLEY = ["#8cc9b2", "#84c2ab"], SCREE = ["#c2c0c4", "#b8b6bc"],
     SNOWG = ["#eaf3fb", "#dfeaf6"], ROAD = ["#d4cdc6", "#cbc4bd"], KERB = ["#f0574a", "#fffaf3"], VERGE = "#6cb35a", PAINT = "#fffaf3",
     PLANK = ["#dcaa70", "#d19e64"], BEAM = "#a9784e", CREEK = ["#5ccfd8", "#50c4cf"], SHORE = ["#d9d2c4", "#cfc7b8"], WATER = ["#43cbd0", "#3cc2c9"],
     BALLAST = ["#b4aaa6", "#aaa09c"], TIE = "#8a6a52", STEEL = "#7d8290";
@@ -430,7 +603,8 @@ window.MOUNTAIN = (() => {
     if ((z === "cliff" || z === "ridge") && s.hill) {   // the drop side: the valley far below
       const far = s.hill > 0 ? (x1 + 20) / Math.max(1, w1) + 2 : (W - x1 + 20) / Math.max(1, w1) + 2;
       band(g, x1, y1, w1, x2, y2, w2, -s.hill, 1.75, Math.max(2, far + 4), VALLEY[k5]);
-      band(g, x1, y1, w1, x2, y2, w2, -s.hill, 1.18, 1.75, z === "ridge" ? SNOWG[1 - k5] : GRASS[k5]);
+      band(g, x1, y1, w1, x2, y2, w2, -s.hill, 1.18, 1.75, z === "ridge" ? SNOWG[1 - k5] : SCREE[1 - k5]);
+      band(g, x1, y1, w1, x2, y2, w2, -s.hill, 1.75, 1.75 + Math.max(0.9 / Math.max(1, w1), 0.02), SOFT);   // the edge of the drop
     } else if (z === "village") pair(g, x1, y1, w1, x2, y2, w2, 1.18, 2.4, FOREST[k5]);
     if (s.lake < 30) {   // the glacier lake on the left: a pebble shore, then turquoise water with rolling ripples
       const far = (x1 + 20) / Math.max(1, w1) + 2, L = s.lake;
@@ -512,6 +686,14 @@ window.MOUNTAIN = (() => {
   // the tunnel mouth: a stone arch in a big grey mountain face, with snow and pines on it and a name plaque
   function drawPortal(g, sx, sy, sz, w1, cw) {
     const hw = sz.hw, top = sz.sh + sz.cr, L = Math.max(1, w1 * 0.06);
+    // the great peak the tunnel goes through, towering over the mouth (kept out of the mouth itself); it rises out of the
+    // haze as you climb the ridge
+    const z = CAMD / Math.max(1e-6, w1 / (1300 * cw / 2)), pa = clamp((41000 - z) / 9000, 0, 1);
+    if (PEAKIMG && pa > 0.01) {
+      const pw = hw * 7.5, ph = pw * 900 / 1200;
+      g.save(); g.beginPath(); g.rect(-20, -20, cw + 40, sy + 22); archPath(g, nearBuf, true, true); g.closePath(); g.clip("evenodd");
+      g.globalAlpha = pa; g.drawImage(A.pick(PEAKIMG, pw * DPRn), sx - pw * 0.47, sy - ph * 0.97, pw, ph); g.restore();
+    }
     g.beginPath();
     g.moveTo(sx - hw * 4.2, sy + 2); g.lineTo(sx - hw * 3.4, sy - top * 0.9); g.lineTo(sx - hw * 2.6, sy - top * 1.25); g.lineTo(sx - hw * 1.8, sy - top * 1.15);
     g.lineTo(sx - hw * 0.9, sy - top * 1.9); g.lineTo(sx + hw * 0.3, sy - top * 1.6); g.lineTo(sx + hw * 1.4, sy - top * 2.25); g.lineTo(sx + hw * 2.5, sy - top * 1.4);
@@ -538,8 +720,34 @@ window.MOUNTAIN = (() => {
     // the plaque
     const pw = hw * 0.9, ph = pw * 0.26;
     if (pw > 8) g.drawImage(A.pick(PLAQUE, pw * DPRn), sx - pw / 2, sy - top * 1.12 - ph, pw, ph);
+    // the tunnel clock over the plaque: a stone housing with a gold roof, its hands telling the real time
+    const R = hw * 0.27, cy = sy - top * 1.12 - ph - R * 1.3;
+    if (R > 2.5) {
+      const lw = Math.max(0.8, R * 0.1);
+      g.lineWidth = lw; g.strokeStyle = O;
+      g.beginPath(); g.moveTo(sx - R * 1.45, cy - R * 0.9); g.lineTo(sx, cy - R * 2.1); g.lineTo(sx + R * 1.45, cy - R * 0.9); g.closePath(); g.fillStyle = GOLDC; g.fill(); g.stroke();
+      A.rr(g, sx - R * 1.3, cy - R * 1.05, R * 2.6, R * 2.3, R * 0.25); g.fillStyle = "#dccfb8"; g.fill(); g.stroke();
+      circ(g, sx, cy, R); g.fillStyle = CREAM; g.fill(); g.lineWidth = lw * 2.2; g.strokeStyle = GOLDC; g.stroke(); g.lineWidth = lw; g.strokeStyle = O; g.stroke();
+      if (R > 5) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, r0 = R * (k % 3 ? 0.8 : 0.7); g.beginPath(); g.moveTo(sx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(sx + Math.cos(a) * R * 0.88, cy + Math.sin(a) * R * 0.88); g.stroke(); }
+      const d = new Date(), mi = d.getMinutes() + d.getSeconds() / 60, hr = (d.getHours() % 12) + mi / 60;
+      for (const [a, l, w] of [[hr / 12, 0.5, 1.6], [mi / 60, 0.75, 1.1]]) { const an = a * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.moveTo(sx, cy); g.lineTo(sx + Math.cos(an) * R * l, cy + Math.sin(an) * R * l); g.lineWidth = lw * w; g.stroke(); }
+      circ(g, sx, cy, R * 0.1); g.fillStyle = GOLDC; g.fill();
+      // two lanterns hanging either side of the mouth, swaying a touch
+      for (const sd of [-1, 1]) {
+        const bx = sx + sd * hw * 1.32, by = sy - top * 0.92, sw = Math.sin(now * 1.7 + sd) * 0.14, ll = R * 0.9;
+        g.lineWidth = lw; g.beginPath(); g.moveTo(sx + sd * hw * 1.12, by); g.lineTo(bx, by); g.stroke();
+        g.save(); g.translate(bx, by); g.rotate(sw);
+        const gr = R * 2.2; g.globalAlpha = 0.6 + 0.15 * Math.sin(now * 5 + sd); g.drawImage(GLOW, -gr, ll * 1.6 - gr, gr * 2, gr * 2); g.globalAlpha = 1;
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, ll); g.stroke();
+        A.rr(g, -R * 0.42, ll, R * 0.84, R * 1.2, R * 0.3); g.fillStyle = "#ffd77a"; g.fill(); g.stroke();
+        A.rr(g, -R * 0.5, ll - R * 0.12, R, R * 0.24, R * 0.1); g.fillStyle = RED; g.fill(); g.stroke();
+        A.rr(g, -R * 0.5, ll + R * 1.1, R, R * 0.22, R * 0.1); g.fill(); g.stroke();
+        g.restore();
+      }
+    }
   }
-  let PINEIMG = null, DPRn = 1;
+  let PINEIMG = null, PEAKIMG = null, DPRn = 1;
+  const GOLDC = "#ffc145";
 
   // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
   let PUFF = null;
@@ -570,6 +778,48 @@ window.MOUNTAIN = (() => {
       draw(SP[k], sx, sy, ww, clip);
       const h = ww * 460 / 520, u = ww / 520, cx = sx + ((k === "cabin1" ? 360 : 150) - 260) * u, cy = sy - h + 40 * u;
       if (cy < clip && ww > 16) smoke(g, cx, cy, 34 * u, t, sp.x);
+      return true;
+    }
+    if (k[0] === "c" && k.startsWith("cwall")) {   // the mountain wall; the overhang leans out over the road on either side
+      const cw = g.canvas.width / DPR;
+      if (sx - ww > cw || sx + ww < 0) return true;
+      if (k !== "cwall3" && sp.x < 0) { draw(SP[k], sx, sy, ww, clip); return true; }
+      g.save(); g.translate(sx, 0); if (sp.x > 0) g.scale(-1, 1);
+      draw(SP[k], k === "cwall3" ? ww * (450 - 260) / 900 : 0, sy, ww, clip); g.restore();
+      return true;
+    }
+    if (k === "mpeak0" || k === "mpeak1" || k === "mpeak2" || k === "bigpeak" || k === "glacier") {   // the great peaks: they rise out of the haze
+      if (k === "bigpeak" && inTun) return true;
+      const cw = g.canvas.width / DPR, z = CAMD * (cw / 2) * BIGW[k] / Math.max(1e-6, ww), a = clamp((41000 - z) / 9000, 0, 1);
+      if (a <= 0.01 || sx - ww / 2 > cw || sx + ww / 2 < 0) return true;
+      const m = SP[k === "bigpeak" ? "mpeak0" : k];
+      g.globalAlpha = a;
+      if (k === "glacier" && clip > sy - 1) {   // its reflection in the lake, soft and squashed
+        const im = A.pick(m, ww * DPR), h = ww * m[0].height / m[0].width;
+        g.save(); g.globalAlpha = a * 0.22; g.translate(sx, sy); g.scale(1, -0.32); g.drawImage(im, -ww / 2, -h, ww, h); g.restore(); g.globalAlpha = a;
+      }
+      draw(m, sx, sy, ww, clip); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "deep") {   // a pine far down the drop: only its top pokes up past the edge of the road
+      const cw = g.canvas.width / DPR, ch = g.canvas.height / DPR, dy = sp.d * ww / (900 * cw / 2) * ch * 0.58;
+      draw(SP["pine" + sp.v], sx, sy + dy, ww, clip);
+      return true;
+    }
+    if (k === "gondola") {   // the lift: cabins riding up one cable and down the other, the summit pennant flapping
+      draw(SP.gondola, sx, sy, ww, clip);
+      const s = ww / 1400, X = (bx) => sx + (bx - 700) * s, Y = (by) => sy - (1000 - by) * s;
+      if (ww < 40 || Y(LIFT.y1) > clip) return true;
+      const fl = SP["liftflag" + mod(Math.floor(t * 7), 3)], fw = 90 * s;
+      g.drawImage(A.pick(fl, fw * DPR), X(1187), Y(30), fw, 50 * s);
+      const cw = 90 * s, chh = 120 * s;
+      for (let j = 0; j < 6; j++) {
+        const up = j < 3, f = mod(t * 0.035 * (up ? 1 : -1) + (j % 3) / 3, 1), bx = lerp(LIFT.x0, LIFT.x1, f), by = lerp(LIFT.y0, LIFT.y1, f) + (up ? 0 : 26);
+        if (f < 0.04 || f > 0.96) continue;
+        const cy = Y(by); if (cy > clip) continue;
+        const im = A.pick(SP["liftcab" + (j % 3)], cw * DPR);
+        g.save(); g.translate(X(bx), cy); g.rotate(Math.sin(t * 1.6 + j) * 0.05); g.drawImage(im, -cw / 2, -2 * s, cw, chh); g.restore();
+      }
       return true;
     }
     if (k === "lodge") {
@@ -605,7 +855,7 @@ window.MOUNTAIN = (() => {
   let fxSeed = 11; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
   const flakes = [], gust = [];
   let last = 0, EAGLE = null, FLAKE = null, TWINK = null, eagle1 = null;
-  let inTun = false, dark = 0, flash = 0, muffled = false, wasIn = false;
+  let mistA = 0, inTun = false, dark = 0, flash = 0, muffled = false, wasIn = false;
   function setMuffle(on) { if (on === muffled) return; muffled = on; try { if (window.MUSIC && MUSIC.muffle) MUSIC.muffle(on); } catch (e) { /* no matter */ } }
   function fx(g, o) {
     const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
@@ -638,6 +888,31 @@ window.MOUNTAIN = (() => {
       if (!eagle1) eagle1 = { cx: W * 0.6, cy: hz * 0.32, r: W * 0.12, a: 0, v: 0.22 };
       eagle1.a += eagle1.v * dt; eagle1.cx -= o.curve * o.speed * 18 * dt;
       if (eagle1.cx < -W * 0.2) eagle1.cx += W * 1.4; if (eagle1.cx > W * 1.2) eagle1.cx -= W * 1.4;
+    }
+    if (!inTun && dark < 0.5) {   // little flocks of birds, specks far off, flapping as they cross
+      g.strokeStyle = "rgba(90,70,80,.7)"; g.lineWidth = Math.max(1, H * 0.0035);
+      for (let f = 0; f < 2; f++) {
+        const cx = mod(W * (0.2 + f * 0.55) + now * W * (0.012 + f * 0.006), W * 1.5) - W * 0.25, cy = hz * (0.22 + f * 0.14);
+        g.beginPath();
+        for (let b = 0; b < 5; b++) {
+          const bx = cx + (b - 2) * H * 0.028 + Math.sin(b * 2.3) * H * 0.01, by = cy + Math.abs(b - 2) * H * 0.012 + Math.sin(now * 0.7 + b) * H * 0.004;
+          const s2 = H * 0.009, fl = Math.sin(now * 9 + b * 1.3) * s2 * 0.6;
+          g.moveTo(bx - s2, by - fl); g.quadraticCurveTo(bx - s2 * 0.4, by - s2 * 0.3, bx, by); g.quadraticCurveTo(bx + s2 * 0.4, by - s2 * 0.3, bx + s2, by - fl);
+        }
+        g.stroke();
+      }
+      if (sky && TR && me) {   // mist drifting up out of the valley on the drop side of the switchbacks
+        const cs = TR.at(me.z - 840);
+        mistA = clamp(mistA + ((cs.zone === "cliff" || cs.zone === "ridge") ? dt : -dt) * 0.8, 0, 1);
+        if (mistA > 0.01) {
+          const side = -(cs.hill || -1), cl = sky.clouds[3];
+          for (let i = 0; i < 3; i++) {
+            const q = mod(now * 0.03 + i / 3, 1), x = W / 2 + side * W * (0.2 + q * 0.5) - cl.w / 2, y = hz + H * (0.02 - q * 0.08);
+            g.globalAlpha = mistA * 0.55 * Math.sin(q * Math.PI); g.drawImage(cl.img, x, y - cl.img.height / DPRn * 0.5, cl.img.width / DPRn, cl.img.height / DPRn);
+          }
+          g.globalAlpha = 1;
+        }
+      }
     }
     if (!inTun && eagle1 && dark < 0.5) {   // a tiny eagle soaring far up (just a speck of scenery)
       const s = H * 0.05, x = eagle1.cx + Math.cos(eagle1.a) * eagle1.r, y = eagle1.cy + Math.sin(eagle1.a) * eagle1.r * 0.3;
@@ -694,10 +969,16 @@ window.MOUNTAIN = (() => {
     for (let k = 0; k < 2; k++) for (let f = 0; f < 3; f++) SP["mbunt" + k + "_" + f] = M(bunting(k, f));
     SP.msign = M(sign()); SP.tsign = M(tunnelSign()); SP.dock = M(dock()); SP.mrail = M(bRail()); SP.mpost = M(bPost());
     SP.tengine = M(engine()); SP.tcar0 = M(carFront(0)); SP.tcar1 = M(carFront(1));
+    for (let v = 0; v < 4; v++) SP["cwall" + v] = M(cliffWall(v));
+    for (let v = 0; v < 3; v++) SP["mpeak" + v] = M(bigPeak(v));
+    SP.glacier = M(glacier()); SP.gondola = M(gondolaHill());
+    SP.liftcab0 = M(liftCabin(RED)); SP.liftcab1 = M(liftCabin(TEAL)); SP.liftcab2 = M(liftCabin(YEL));
+    for (let f = 0; f < 3; f++) SP["liftflag" + f] = M(liftFlag(f));
+    Object.assign(WORLD_W, { cwall0: 1500, cwall1: 1500, cwall2: 1500, cwall3: 2600, ...BIGW, gondola: 12000, deep: 900 });
     Object.assign(WORLD_W, { pine0: 760, pine1: 820, pine2: 700, crag0: 1850, crag1: 1850, crag2: 1850, falls: 2600,
       boulder: 620, aflowers: 330, snowbank: 700, guard: 1150, pole: 260, cabin0: 1700, cabin1: 1700, lodge: 2600, woodpile: 520,
       lamp: 300, mbunt0: 3300, mbunt1: 3300, msign: 900, tsign: 640, dock: 1500, mrail: 1150, mpost: 330, tun: 1300, portal: 1300 });
-    PINEIMG = SP.pine0;
+    PINEIMG = SP.pine0; PEAKIMG = SP.mpeak0;
     EAGLE = A.bake(140, 84, (g) => { g.translate(70, 40); eagle(g); });
     FLAKE = A.bake(20, 20, (g) => { circ(g, 10, 10, 7); g.fillStyle = "#ffffff"; g.fill(); g.strokeStyle = "rgba(120,140,190,.45)"; g.lineWidth = 2; g.stroke(); });
     TWINK = A.bake(40, 40, (g) => { window.SCENE.parts.twinkle(g, 20, 20, 17); fs(g, CREAM, 3); });
