@@ -116,9 +116,10 @@
   for (let k = 0; k < 6; k++) S(at.bales + 10 + k * 24, k % 2 ? "stack" : "wheel", (k % 2 ? -1 : 1) * (2.6 + (k % 3) * 0.3));
   S(at.ranch + 40, "pump", -3.4); S(at.ranch + 34, "hitch", -2.4);
   S(at.ranch + 90, "stack", 2.7);
-  // the railway trestle over the road, with the toy train chugging across it as you come up to it
-  const TRESTLE = { seg: at.trestle + 50, z: (at.trestle + 50) * SEG + SEG / 2, on: false, armed: true, c: 0, dir: 1 };
+  // the railway trestle right across the valley over the road, with the toy train chugging across it as you come up
+  const TRESTLE = { seg: at.trestle + 50, z: (at.trestle + 50) * SEG + SEG / 2, on: false, armed: true, c: 0, dir: 1, tooted: false };
   S(at.trestle + 50, "trestle", 0, { wide: true, ph: 0, tr: TRESTLE });
+  for (let i = TRESTLE.seg - 100; i < TRESTLE.seg; i++) { const ss = seg(i).sprites; for (let k = ss.length - 1; k >= 0; k--) if (/^mesa/.test(ss[k].kind)) ss.splice(k, 1); }   // no far mesa in front of its tunnel mesa or the station bluff
   // the gulch bridge's entrance posts
   S(at.bridge - 2, "bpost", -1.45); S(at.bridge - 2, "bpost", 1.45);
   S(at.down + 2, "bpost", -1.45); S(at.down + 2, "bpost", 1.45);
@@ -285,21 +286,25 @@
     }
   }
   // ---------- the trestle train (scenery only: it's up on the deck, never in your way) ----------
-  // c: the middle of the train, in world units across from the road's centre line, along the way it's going
-  const TV = 3000;   // its speed along the deck (world units a second)
+  // c: the middle of the train, in world units across from the road's centre line, along the way it's going. The line
+  // runs right across the valley: the station bluff 12000 one side, the mesa's tunnel mouth 16000 the other
+  // (js/scenery-west.js STATION_END, TRESTLE_END). The train sets off from inside the tunnel (or far along the bluff) before the trestle is in sight,
+  // and its pace is trimmed as you come so its middle is over the road just before you drive under; then it rolls on
+  // at its own pace, off the far side.
+  const TV = 3000;          // its speed along the deck once it's over the road (world units a second)
+  const T_FROM = 21000;     // where it sets off: past the tunnel mouth (16000 + 2300, plus its own half length)
   function overhead(dt, me) {
     const R = TRESTLE, dz = ((R.z - me.z) % LEN + LEN) % LEN;
-    if (R.armed && !R.on && dz < 36000 && dz > 4000) {
-      // timed so the train's middle is over the road just before you drive under (at today's speed), and it rolls on
-      // from off the end of the trestle (never pops up mid-deck)
-      R.armed = false; R.on = true; R.dir = Math.random() < 0.5 ? 1 : -1;
-      R.c = Math.min(-TV * (dz - 6000) / Math.max(7000, me.speed), -4000);
-      if (window.SND && SND.horn) SND.horn();
+    if (R.armed && !R.on && dz < 60000 && dz > 20000) {
+      R.armed = false; R.on = true; R.tooted = false; R.dir = Math.random() < 0.5 ? 1 : -1; R.c = -T_FROM;
     }
     if (!R.armed && !R.on && dz > LEN / 2) R.armed = true;   // you're under and past it: next lap
     if (!R.on) return;
-    R.c += TV * dt;
-    if (R.c > 4400) R.on = false;
+    if (!R.tooted && dz < 36000) { R.tooted = true; if (window.SND && SND.horn) SND.horn(); }   // the toot, as before
+    // on its way to the road: as fast as it needs to be there when you are (within reason)
+    const v = R.c < 0 && dz < LEN / 2 && dz > 6000 ? Math.max(1800, Math.min(5600, -R.c * Math.max(5000, me.speed) / (dz - 6000))) : TV;
+    R.c += v * dt;
+    if (R.c > 45000 || (dz > LEN / 2 && R.c > 0)) R.on = false;   // into the tunnel, or off along the bluff, and you're past
   }
   // a friend sees what's coming and steers round it (most of the time): returns their new target line
   function dodge(k, target) {
