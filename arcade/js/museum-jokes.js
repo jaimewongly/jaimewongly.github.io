@@ -96,7 +96,7 @@ window.MUSEUM_JOKES = [
   { q: "Why does everyone ask Skunky for advice?", a: "Skunky has such good common scents!" },
   { q: "What did Pip the seal say about the cake?", a: "It gets my seal of approval!" },
   { q: "What's Daisy the bunny's favourite music?", a: "Hip hop!" },
-  { q: "Why does Leelee the panda love old photos?", a: "They're black and white too!" },
+  { q: "Why does Leelee the panda give the best hugs?", a: "Pandas are bear-y huggable!" },
   { q: "What does Baba the black bear pack for a trip?", a: "Only the bear necessities!" },
   { q: "Why did Jingles the clown bear juggle the cupcakes?", a: "To make a well-balanced meal!" },
   { q: "Why is Tumble always ready for a costume party?", a: "The mask is built in!" },
@@ -104,10 +104,9 @@ window.MUSEUM_JOKES = [
   { q: "Why does Pepper the red panda get invited to dinner?", a: "Every table needs a little Pepper!" },
   { q: "What does Lenteja the cat say when the tea is just right?", a: "Purr-fect!" },
   { q: "What's Pickle the frog's favourite game?", a: "Hopscotch!" },
-  { q: "Why is Pickle so calm when things go wrong?", a: "Pickle's been in a pickle before!" },
   { q: "What does Pickle say about good news?", a: "That's kind of a big dill!" },
   { q: "Why does Cheese get along so well with Pickle?", a: "Ask any sandwich!" },
-  { q: "Why is Camel so good on long walks?", a: "Camel never asks, are we there yet?" },
+  { q: "How did Camel win at hide and seek?", a: "Camel was camel-flaged!" },
   { q: "What are Pudding, Baba and Jingles best at?", a: "Bear hugs, of course!" },
 
   // --- The aquarium ---
