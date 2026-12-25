@@ -6,6 +6,7 @@ window.ARCADE_WHATSNEW = [
   { date: "2026-12-25", items: [
     "A new game in the Windmill Garden: Mole Pop! Tap the moles before they duck, knock off their flowerpot hats, and leave Daisy be.",
     "Two new games in Rosie's tea shop: Spot of Tea, a spot-the-difference, and The Usual, Please, a cozy tea counter.",
+    "Spot of Tea has 5 new places to spot the differences in: the castle hall, the observatory, the windmill garden, the book nook and the museum aquarium.",
     "Teeny Golf has 9 new worlds: a bakery, dim sum, a toy shop, the sky, a ski lodge, the sea, a garden, a market and a music room. That's 81 new holes, each with its own caddie.",
     "Many Monsters, Teatime Sums and Comfy Clues got a fresh new look.",
     "Sunny Slice Pizzeria: every tap happens right away, the Cozy Radio is easier to hear and see, and Hotter Ovens bake much faster.",
