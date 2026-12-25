@@ -20,7 +20,7 @@ body:not([data-screen="race"]) .hud > :not(.banner) { visibility: hidden; }
 .place span { display: flex; flex-direction: column; line-height: 1; }
 .place sup { font-size: 15px; vertical-align: 0; }
 .place small { font-size: 11px; font-weight: 500; opacity: .8; }
-.jar svg { width: 24px; height: 24px; }
+.jar svg, .jar img.treasure { width: 24px; height: 24px; }
 .jar.pop { animation: pop .35s; }
 .laps { gap: 12px; margin-left: auto; margin-right: auto; }
 .laps .tm { font-weight: 500; opacity: .85; font-variant-numeric: tabular-nums; }

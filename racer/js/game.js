@@ -79,7 +79,6 @@
   const SP = {};
   const WORLD_W = { tree0: 1000, tree1: 1050, tree2: 950, bush: 900, flowers0: 1100, flowers1: 1100, flowers2: 1100, tulips: 520,
     beetle0: 560, beetle1: 560, beetle2: 560, chevL: 420, chevR: 420, hedge: 1150, windmill: 1700, gantry: 3200, stall: 1250, greenhouse: 1900, baba: 700 };
-  const SWEET_COLS = [["#ff9fb2", "#ffd6de"], ["#8fdc9a", "#d4f3d8"], ["#ffd45e", "#fff0b8"], ["#c7a6f0", "#e7dafa"]];
   function bakeScenery() {
     for (let i = 0; i < 3; i++) SP["tree" + i] = A.mips(A.tree(i));
     SP.bush = A.mips(A.bush());
@@ -92,7 +91,6 @@
     SP.gantry = A.mips(A.gantry("Toot Toot Rally"));
     SP.stall = A.mips(A.cupcakeStall()); SP.greenhouse = A.mips(A.greenhouse());
     SP.cloud = A.cloud(); SP.parcel = A.mips(A.postBox());
-    SP.sweets = SWEET_COLS.map(([c, w]) => A.mips(A.sweet(c, w)));
     SP.pie = A.mips(A.pie()); SP.jelly = A.mips(A.jelly()); SP.fizz = A.mips(A.fizz());
     SP.splat = A.mips(A.splat()); SP.star = A.sparkStar("#ffd45e"); SP.star2 = A.sparkStar("#ffad5c"); SP.star3 = A.sparkStar("#ff9fb2");
     SP.puff = A.puff(); SP.flag = A.flag();
@@ -132,6 +130,7 @@
   let karts = [], player = null, shots = [], parts = [], state = "loading", raceT = 0, stateT = 0, finishOrder = [];
   let camX = 0, skyX = 0, shake = 0, creamT = 0, creamBlobs = [], blimp = null, stuckT = 0, revT = 0, wrongT = 0;
   const segParcels = new Map(), segSweets = new Map(), segPads = new Map();
+  let TRZ = TREASURES.KINDS[0];
   function setTrack(id) {
     T = TRACKS.find((t) => t.id === id) || TRACKS[0];
     segParcels.clear(); segSweets.clear(); segPads.clear();
@@ -139,6 +138,7 @@
     T.sweets.forEach((s) => { (segSweets.get(s.seg) || segSweets.set(s.seg, []).get(s.seg)).push(s); });
     (T.pads || []).forEach((p) => { for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (segPads.get(i) || segPads.set(i, []).get(i)).push(p); } });
     if (TH().setTrack) TH().setTrack(T);
+    TRZ = TREASURES.forTrack(T.id); TREASURES.hud(TRZ); TREASURES.road(TRZ.id);   // this world's treasure on the road and in the counter (js/treasures.js)
     drawMap.base = null;
   }
   setTrack(opts.track);
@@ -514,7 +514,7 @@
       if (k.isPlayer) {
         const ss = segSweets.get(i);
         if (ss) for (const s of ss) if (!s.taken && Math.abs(k.x - s.x) < 0.26) {
-          s.taken = true; if (k.sweets < K.sweetsMax) { k.sweets++; hud.sweets(k.sweets); } SND.sweet();
+          s.taken = true; if (k.sweets < K.sweetsMax) { k.sweets++; hud.sweets(k.sweets); } SND.sweet(TRZ.pitch);
         }
         if (i === T.START) T.sweets.forEach((s) => { s.taken = false; });   // a fresh line of sweets every lap
       }
@@ -828,7 +828,14 @@
         }
       }
       const ss = segSweets.get(s.i);
-      if (ss) for (const w of ss) if (!w.taken) { const ww = 280 * sc * half, wx = p1.x + sc * w.x * K.roadW * half, wy = p1.y - ww * (0.35 + Math.sin(t * 4 + w.seg) * 0.06); sprite(SP.sweets[w.col], wx, wy, ww, clip); if (wy < clip) SCENE.glint(g, wx, wy, ww, t + w.seg * 0.7); }
+      if (ss) {   // the world's treasures, bobbing over their own shadow on the road
+        const trz = TREASURES.road(TRZ.id), shd = TREASURES.shadow();
+        for (const w of ss) if (!w.taken) {
+          const ww = 200 * sc * half, wx = p1.x + sc * w.x * K.roadW * half, bob = Math.sin(t * 4 + w.seg) * 0.06, wy = p1.y - ww * (0.3 + bob);
+          sprite(shd, wx, p1.y, ww * (0.6 - bob), clip, 0.5); sprite(trz, wx, wy, ww, clip);
+          if (wy < clip) SCENE.glint(g, wx, wy - ww * 0.3, ww, t + w.seg * 0.7);
+        }
+      }
       if (s.cars.length > 1) s.cars.sort((a, b) => a.z - b.z);
       for (let c = s.cars.length - 1; c >= 0; c--) {
         const o = s.cars[c], pc = (o.z % SEG) / SEG;
@@ -1009,7 +1016,7 @@
     $("podium").innerHTML = [1, 0, 2].map((i) => { const k = order[i]; return `<div class="step s${i + 1}${k.isPlayer ? " me" : ""}"><div class="face">${FACE[k.f.id] || ""}</div><div class="blk">${ORD[i]}</div></div>`; }).join("");
     $("resList").innerHTML = order.map((k, i) => `<li class="${k.isPlayer ? "me" : ""}"><b>${ORD[i]}</b><span class="mini">${FACE[k.f.id] || ""}</span><span class="nm">${k.f.name}${k.isPlayer ? " (you)" : ""}</span><span class="tm">${fmt(est(k))}</span></li>`).join("");
     const bt = best[T.id];
-    $("resSweets").textContent = `${player.sweets} sweet${player.sweets === 1 ? "" : "s"} in the jar` + (bt ? ` · ${T.name} best: ${fmtTime(bt)}${finishRace.newBest ? " (a new best!)" : ""}` : "");
+    $("resSweets").textContent = `${TREASURES.count(player.sweets, TRZ)} collected` + (bt ? ` · ${T.name} best: ${fmtTime(bt)}${finishRace.newBest ? " (a new best!)" : ""}` : "");
     show("results");
     MUSIC.results();   // music: the podium jingle
   }
