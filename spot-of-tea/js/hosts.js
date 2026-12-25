@@ -18,7 +18,7 @@
   "use strict";
   const R = window.TEA_ROSIE;
   const VB = "-6 10 212 236", K = 104.4 / 212;   // Rosie's frame, and how big one unit of it is in the picture
-  const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+  const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
   const ROSIE = { who: "rosie" };
   let uid = 0;
   const sceneOf = (id) => ((window.TEA_SCENE && window.TEA_SCENE.SCENES) || {})[id];
