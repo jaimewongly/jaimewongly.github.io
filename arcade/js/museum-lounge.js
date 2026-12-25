@@ -40,9 +40,9 @@
     };
     try { return draw(); } finally { if (real) SP.getItem = real; }
   }
-  function friend(id, x, fy) {
+  function friend(id, x, fy, h = H) {
     const V = window.COZY_VISIT; if (!V) return "";
-    const b = A.stand(x, fy, H);
+    const b = A.stand(x, fy, h);
     let s = ""; try { s = everyday(id, () => V.drawFriend(id, { viewBox: "-50 -40 300 290" })) || ""; } catch (e) { s = ""; }
     if (!/^\s*<svg[\s>]/.test(s)) return "";
     return s.replace(/^\s*<svg/, `<svg x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}"`);
@@ -232,6 +232,29 @@
     <path d="M-16,-6 C-18,-26 -18,-42 -14,-52 C-10,-56 -6,-54 -6,-48 C-8,-36 -8,-22 -6,-8 Z" fill="#3a4680" ${S(2.2)}/><path d="M-13,-12 C-14,-24 -14,-38 -11,-47" fill="none" stroke="${GOLD}" stroke-width="1.4" stroke-linecap="round"/>
     <rect x="-16" y="-12" width="34" height="9" rx="4" fill="#2f3a6e" ${S(2.2)}/><path d="M-16,-3 H18" stroke="${WOOD2}" stroke-width="2.4"/>`);
 
+  // ---------- the audience: friends at the tables, seen from behind as soft dark silhouettes ----------
+  // A flat silhouette of a friend from behind is the closet drawing's own outline, mirrored, so each is the friend's
+  // everyday drawing turned into one deep navy shape (#jzSilD), over a copy in warm gold nudged up (#jzSilR): a faint rim
+  // of stage light along their heads and shoulders. They sit in the velvet chairs (cut off at the seat), watch the
+  // band and nod along to the beat; after a solo, Capy raises a teacup. They take no taps (pointer-events: none) and
+  // stay below the stage. [id, chair x, chair y, chair scale, the way the chair faces]
+  const FANS = [["capy", 36, 528, .9, 1], ["daisy", 130, 528, .9, -1], ["hazel", 152, 574, .85, 1], ["tumble", 362, 540, .9, -1]];
+  const SEAT = 205;   // the closet drawing's seat line (its y), where a seated friend is cut off
+  function fan(f, i) {
+    const [id, cx, cy, k, dir] = f, h = 100 * k, s = h / 290, x = cx + dir * 2 * k, seat = cy - 11 * k, feet = seat + (238 - SEAT) * s;
+    const art = friend(id, x, feet, h); if (!art) return "";
+    const neck = seat - (SEAT - 150) * s, cid = `jzSeat${i}`, mirror = `translate(${(2 * x).toFixed(1)} 0) scale(-1 1)`;
+    const cup = id === "capy" ? `<g class="jz-cup" style="transform-origin:${(x + 16).toFixed(1)}px ${(seat - 22).toFixed(1)}px">
+      <path d="M${x + 16},${seat - 20} Q${x + 30},${seat - 40} ${x + 33},${seat - 60}" fill="none" stroke="#f6cf8a" stroke-width="12.5" stroke-linecap="round" transform="translate(0 -1.6)"/>
+      <path d="M${x + 16},${seat - 20} Q${x + 30},${seat - 40} ${x + 33},${seat - 60}" fill="none" stroke="#33375e" stroke-width="10" stroke-linecap="round"/>
+      <path d="M${x + 25},${seat - 76} h16 c0,8 -3,12 -8,12 s-8,-4 -8,-12 Z M${x + 41},${seat - 73} c5,0 5,6 0,6" fill="#33375e" stroke="#f6cf8a" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="${x + 33}" cy="${seat - 61}" r="6" fill="#33375e"/></g>` : "";
+    return `<g class="jz-fan" style="transform-origin:${x.toFixed(1)}px ${neck.toFixed(1)}px;--i:${i}"><defs><clipPath id="${cid}"><rect x="${(x - 80).toFixed(1)}" y="${(seat - 140).toFixed(1)}" width="160" height="140"/></clipPath></defs>
+      <g clip-path="url(#${cid})"><g transform="${mirror}"><g filter="url(#jzSilR)" transform="translate(0 -3)">${art}</g><g filter="url(#jzSilD)">${friend(id, x, feet, h)}</g></g></g>${cup}</g>`;
+  }
+  const silDefs = `<defs><filter id="jzSilD" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.216  0 0 0 0 0.37  0 0 0 1 0"/></filter>
+    <filter id="jzSilR" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.87  0 0 0 0 0.6  0 0 0 1 0"/></filter></defs>`;
+
   function room(o = {}) {
     const folds = (x0, x1, y0, y1, n, c) => { let d = ""; for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n; d += `M${x},${y0} C${x - 3},${y0 + (y1 - y0) * .35} ${x + 3},${y0 + (y1 - y0) * .65} ${x},${y1} `; } return Ln(d, c, 2); };
     // the back wall: dark wood with raised panels, a brass dado rail and two wall lamps
@@ -264,12 +287,13 @@
       if ((r + c) % 3 === 0) t += `<path d="M${cx - 10},${cy - 2} q5,3 9,1 t9,3" fill="none" stroke="#e2cda6" stroke-width="1.2" stroke-linecap="round"/>`;
       if (r % 2 === 0) dots += `<circle cx="${cx + 19.5}" cy="${cy}" r="1.8" fill="${BRASS}"/>`; }
     const floor = `<rect x="0" y="${FY}" width="${W}" height="${HH - FY}" fill="#f5e8cf"/>${t}${dots}<path d="M0,${FY} H390" ${S(2.8)}/>`;
-    const tables = `${sideChair(36, 528, .9, 1)}${sideChair(130, 528, .9, -1)}${table(82, 510, 1, 0)}
-      ${sideChair(270, 540, .9, 1)}${sideChair(362, 540, .9, -1)}${table(316, 522, 1, 2)}
-      ${sideChair(152, 574, .85, 1)}${sideChair(240, 574, .85, -1)}${table(196, 556, .85, 1)}`;
+    const fans = (n) => o.cast ? `<g class="jz-fans">${FANS.map((f, i) => [f, i]).filter(([f]) => FANS.indexOf(f) >= 0 && n.indexOf(f[0]) >= 0).map(([f, i]) => fan(f, i)).join("")}</g>` : "";
+    const tables = `${sideChair(36, 528, .9, 1)}${sideChair(130, 528, .9, -1)}${fans(["capy", "daisy"])}${table(82, 510, 1, 0)}
+      ${sideChair(270, 540, .9, 1)}${sideChair(362, 540, .9, -1)}${fans(["tumble"])}${table(316, 522, 1, 2)}
+      ${sideChair(152, 574, .85, 1)}${sideChair(240, 574, .85, -1)}${fans(["hazel"])}${table(196, 556, .85, 1)}`;
     const bd = band(!!o.cast);
     return `<svg class="mu-bg" viewBox="0 0 ${W} ${HH}" font-family='${FONT}'>
-      <g aria-hidden="true">${back}<g class="jz-cones">${bd.cones}</g>${board}${drapeL}${drapeR}
+      ${silDefs}<g aria-hidden="true">${back}<g class="jz-cones">${bd.cones}</g>${board}${drapeL}${drapeR}
       ${bd.players}
       ${valance}${bd.lamps}
       <rect x="0" y="0" width="${W}" height="16" fill="${WOOD}"/><path d="M0,16 H390" ${S(2.5)}/><path d="M0,9 H390" stroke="${BRASS}" stroke-width="2.4"/>
