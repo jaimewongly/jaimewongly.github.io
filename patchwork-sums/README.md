@@ -1,9 +1,11 @@
 # Teatime Sums
 
-A cozy Killer Sudoku game for the browser, set at a tea table: a puzzle book, a plant, a cookie and a
-steaming cup. (It was first called Patchwork Sums; the address keeps that name.) The board is plain white
-with teal-ink numbers, and every line is drawn once, on the grid: thin lines inside a cage, dashes where
-two cages meet. Jingles the bear, in her square glasses, lists the sums a cage can make.
+A cozy Killer Sudoku game for the browser, set at the counter of Rosie's tea shop (the shop from Spot of
+Tea): the blend's tin, a puzzle book, a plant, a cookie and a steaming china cup. (It was first called
+Patchwork Sums; the address keeps that name.) The board is a patchwork: every cage is a stitched patch in
+one of four light tints, chosen so cages that touch never match (the tints mean nothing in the puzzle),
+with its sum on a small cream tab. The numbers are teal ink. Jingles the bear, in her square glasses and
+with a cup of her own, lists the sums a cage can make.
 There are five blends, from easy to very hard:
 
 | Blend | Difficulty |
@@ -25,7 +27,7 @@ and on the hour its bird springs out with a burst of stars.
 ## How to play
 
 - Fill the grid so every row, column and 3×3 box has the numbers 1 to 9 once each.
-- The dotted shapes are **cages**. The small number in a cage's corner is what its numbers add up to,
+- The stitched patches are **cages**. The small number in a cage's corner is what its numbers add up to,
   and a number can't repeat inside a cage.
 - Every row, column and box adds up to 45, which is the key trick for the harder blends.
 - **Notes** mode pencils in small maybe-numbers. Placing a number tidies that number out of the notes
