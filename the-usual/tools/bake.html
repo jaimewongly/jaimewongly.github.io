@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bake the stand-in friends</title>
+<!-- Makes js/baked.js: Rosie in her Strawberry patch pattern and eight friends in their usual looks, as the Dress-Up
+     Closet draws them with nothing saved. Open this page from a local web server in a private window (so no saved
+     outfits leak in), then save the text it shows as ../js/baked.js. Re-bake whenever a friend's drawing changes. -->
+<pre id="out">baking...</pre>
+<script src="../../dress-up/js/visit.js"></script>
+<script>
+  const IDS = ["capy", "tumble", "baba", "skunky", "leelee", "daisy", "lion", "hazel"];
+  COZY_VISIT.ready.then(() => {
+    const keep = localStorage.getItem("cozy.wardrobe"), out = {};
+    try {
+      localStorage.removeItem("cozy.wardrobe");
+      for (const id of IDS) out[id] = COZY_VISIT.drawFriend(id);
+      localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, rosie: { pot: "berries" } }));
+      out.rosie = COZY_VISIT.drawFriend("rosie");
+    } finally { if (keep !== null) localStorage.setItem("cozy.wardrobe", keep); else localStorage.removeItem("cozy.wardrobe"); }
+    const text = "// Stand-in drawings for a first visit with no internet: Rosie in her Strawberry patch pattern and eight friends in\n" +
+      "// their usual looks, baked from the Dress-Up Closet (version " + COZY_VISIT.version + ") by tools/bake.html. Do not edit by hand.\n" +
+      "window.BAKED_PALS = " + JSON.stringify(out, null, 0).replace(/","/g, '",\n"') + ";\n";
+    document.getElementById("out").textContent = text; window.BAKED_TEXT = text; document.title = "baked";
+  });
+</script>
