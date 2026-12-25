@@ -688,7 +688,7 @@
       const t = hit.t, p = t / hit.dur;
       if (hit.kind === "weed") {   // a tumbleweed: one quick goofy spin round and a little hop, then a wobble
         const sp = k.isPlayer ? 0.55 : 0.8, dir = hit.seed > 3 ? 1 : -1;
-        if (t < sp) { const q = t / sp; rot = (1 - Math.pow(1 - q, 2)) * Math.PI * 2 * dir; lift = Math.sin(q * Math.PI) * (k.isPlayer ? 0.12 : 0.3); }
+        if (t < sp) { const q = t / sp; rot = (1 - Math.pow(1 - q, 2)) * Math.PI * 2 * dir; lift = Math.sin(q * Math.PI) * (k.isPlayer ? 0.05 : 0.3); }
         else { const q = (t - sp) / Math.max(0.01, hit.dur - sp); rot = Math.sin(q * 16) * 0.12 * (1 - q); }
       } else if (hit.kind === "pie") { rot = Math.sin(t * 13) * 0.32 * (1 - p); lift = Math.abs(Math.sin(t * 6.5)) * 0.08 * (1 - p); }
       else if (hit.kind === "fizz") {

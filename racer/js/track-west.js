@@ -139,7 +139,8 @@
     site.dir = Math.random() < 0.5 ? -1 : 1;
     site.v = 0.85 + Math.random() * 0.7;          // road half-widths a second
     site.aim = Math.random() < 0.45 ? null : (Math.random() - 0.5) * 1.5;   // null: right across your line
-    site.pair = Math.random() < 0.22;             // sometimes two together
+    site.pair = Math.random() < 0.22;
+    site.friend = Math.random() < 0.35;          // sometimes timed for the friend just ahead of you, so you see them dodge (or not)             // sometimes two together
     site.state = site.on ? "armed" : "spent";
   }
   function reset() {
@@ -158,8 +159,11 @@
     for (const s of SITES) {
       const dz = ((s.z - me.z) % LEN + LEN) % LEN;
       if (s.state === "armed") {
-        // roll in so it crosses your line (or a spot near it) just as you get there
-        const v = s.v, aim = s.aim == null ? me.x : s.aim, tArr = dz / Math.max(4500, me.speed);
+        // roll in so it crosses your line (or a spot near it) just as you get there (or the friend just ahead of you)
+        let who = me;
+        if (s.friend) for (const k of karts) { const gap = k.d - me.d; if (!k.isPlayer && gap > 600 && gap < 9000 && (who === me || gap < who.d - me.d)) who = k; }
+        const wz = ((s.z - who.z) % LEN + LEN) % LEN;
+        const v = s.v, aim = s.aim == null ? who.x : s.aim, tArr = (who === me ? dz : wz) / Math.max(4500, who.speed);
         const lead = (X0 + s.dir * aim) / v;
         if (dz < LEN / 2 && tArr <= lead) {
           const x = aim - s.dir * v * tArr;

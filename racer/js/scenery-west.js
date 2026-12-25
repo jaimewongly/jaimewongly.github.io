@@ -145,8 +145,8 @@ window.WEST = (() => {
     });
   }
   function bunting(k, f) {   // pennants on a rope across main street, between two tall posts; three frames so it flaps
-    return bake(1200, 300, (g) => {
-      for (const x of [30, 1170]) { rr(g, x - 10, 40, 20, 260, 6); fs(g, WOOD, 5); circ(g, x, 38, 12); fs(g, YEL, 4); }
+    return bake(1200, 560, (g) => {   // tall posts, so the pennants pass over your head
+      for (const x of [30, 1170]) { ell(g, x, 554, 26, 5); g.fillStyle = "rgba(90,60,40,.14)"; g.fill(); rr(g, x - 12, 40, 24, 518, 7); fs(g, WOOD, 6); circ(g, x, 38, 14); fs(g, YEL, 4); }
       const sag = [70, 78, 74][f];
       const yAt = (x) => 54 + Math.sin((x - 30) / 1140 * Math.PI) * sag;
       g.beginPath(); for (let x = 30; x <= 1170; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
@@ -642,11 +642,12 @@ window.WEST = (() => {
   function card(w, h, SP) {
     return A.bake(w, h, (g) => {
       const gr = g.createLinearGradient(0, 0, 0, h * 0.5); gr.addColorStop(0, "#58b4ee"); gr.addColorStop(0.7, "#ffe6b4"); gr.addColorStop(1, "#ffc98c"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      const ms = SP.mesa1[0], mw = w * 0.62; g.drawImage(ms, w * 0.42, h * 0.53 - mw * ms.height / ms.width, mw, mw * ms.height / ms.width);
+      const ms = SP.mesa1[0], mw = w * 0.42; g.drawImage(ms, w * 0.56, h * 0.53 - mw * ms.height / ms.width, mw, mw * ms.height / ms.width);
+      const m0 = SP.mesa0[0], m0w = w * 0.2; g.drawImage(m0, w * 0.36, h * 0.52 - m0w * m0.height / m0.width, m0w, m0w * m0.height / m0.width);
       g.fillStyle = GROUND[0]; g.fillRect(0, h * 0.5, w, h * 0.5);
       g.fillStyle = KERB[0]; g.beginPath(); g.moveTo(w * 0.44, h * 0.5); g.lineTo(w * 0.56, h * 0.5); g.lineTo(w * 0.95, h); g.lineTo(w * 0.05, h); g.fill();
       g.fillStyle = ROAD[0]; g.beginPath(); g.moveTo(w * 0.455, h * 0.5); g.lineTo(w * 0.545, h * 0.5); g.lineTo(w * 0.9, h); g.lineTo(w * 0.1, h); g.fill();
-      const sl = SP.bootshop[0], sw = w * 0.34; g.drawImage(sl, -w * 0.02, h * 0.86 - sw * sl.height / sl.width, sw, sw * sl.height / sl.width);
+      const sl = SP.bootshop[0], sw = w * 0.3; g.drawImage(sl, w * 0.01, h * 0.97 - sw * sl.height / sl.width, sw, sw * sl.height / sl.width);
       const c = SP.saguaro1[0], cw = w * 0.12; g.drawImage(c, w * 0.84, h * 0.94 - cw * c.height / c.width, cw, cw * c.height / c.width);
       const wd = SP.weed[0], ws = w * 0.14; g.save(); g.translate(w * 0.6, h * 0.8); g.rotate(0.6); g.drawImage(wd, -ws / 2, -ws / 2, ws, ws); g.restore();
       g.save(); g.translate(w * 0.36, h * 0.16); g.scale(w / 1100, w / 1100); hawk(g, 0); g.restore();

@@ -314,7 +314,7 @@ window.MUSIC = (function () {
     if (s === 14 && !fill) B.bass(low(ch.pc) + (lift ? 12 : 5), t, 0.1, 0.12);
     if (s === 4 || s === 12) B.uke(triad(ch, 59).concat([triad(ch, 59)[0] + 12]), t, bridge ? 0.04 : 0.034, false);
     // the banjo rolls on every eighth: root, third, fifth, octave... (softer under the harmonica)
-    if (s % 2 === 0) { const tr = triad(ch, 62), roll = [tr[0], tr[1], tr[2], tr[0] + 12, tr[2], tr[1], tr[0] + 12, tr[2]]; B.banjo(roll[s / 2], t, bridge ? 0.02 : 0.03); }
+    if (s % 2 === 0) { const tr = triad(ch, 62), roll = [tr[0], tr[1], tr[2], tr[0] + 12, tr[2], tr[1], tr[0] + 12, tr[2]]; B.banjo(roll[s / 2], t, bridge ? 0.022 : 0.034); }
     // clip-clop hooves, a stomp on 1 and 3, a washboard scrape on the off-beats
     if (s === 0 || s === 8) B.drum.kick(t, 0.3);
     if (s % 4 === 0) B.drum.clop(t, 0.05, true); else if (s % 4 === 3) B.drum.clop(t, 0.04, false);
@@ -326,7 +326,7 @@ window.MUSIC = (function () {
     if (s % 2 === 0) {
       const n = WEST.lead[b][s / 2]; if (!n) return;
       const m = n.m + k, dur = n.len * sx * 2 * 0.9;
-      if (bridge) B.harmonica(m, t, dur, 0.05); else B.fiddle(m, t, dur, 0.06);
+      if (bridge) B.harmonica(m, t, dur, 0.056); else B.fiddle(m, t, dur, 0.066);
       if (lift) B.glock(m + 12, t, 0.03);
     }
   }
