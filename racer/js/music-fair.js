@@ -7,8 +7,8 @@
  * Kept at the same loudness as the other race tunes (see the render notes in music.js). */
 (function () {
   "use strict";
-  const M = window.MUSIC; if (!M || !M.add) return;
-  const K = M.kit;
+  const M = window.MUSIC; if (!M || !M.add || !M.util) return;
+  const K = M.util;
   const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const midi = (s) => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return 12 * (+m[3] + 1) + PC[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0); };
   // one bar of tune = 12 triplet eighths: a note, "-" to hold the last note, "." for a rest

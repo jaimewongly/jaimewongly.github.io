@@ -1,4 +1,4 @@
-// Toot Toot Rally: the Grand Prix. Pick a racer, then Grand Prix or Single Race. A cup is every track in window.TRACKS in
+// Toot Toot Rally: the Grand Prix. Pick a racer, then Grand Prix or Single Race. A cup is its tracks (track.cup) in
 // order, raced with the same seven friends; every place earns points, a standings card comes between races, and after
 // the last one a long, showy cup podium (tap to skip after a moment, never stuck). Trophies are kept for each racer.
 // game.js hands over what it needs through window.__racer.cup (see "Grand Prix hooks" there).
@@ -8,6 +8,7 @@ window.CUP = (() => {
   const R = () => window.__racer.cup;
   const POINTS = [15, 12, 10, 8, 6, 4, 2, 1];
   // the cups: a track says which it belongs to (track.cup; none means the Sunny Cup), so a new track joins its cup by itself
+  const CUP_SIZE = 4;   // a full cup is 4 races (Jaime); one with fewer can still be raced with the tracks it has
   const CUPS = [{ id: "sunny", name: "Sunny Cup", n: 1 }, { id: "jolly", name: "Jolly Cup", n: 2, bg: "#ffc2cf" }];
   const cupTracks = (def) => R().tracks().filter((t) => (t.cup || 1) === def.n);
   const MEDAL = ["gold", "silver", "bronze"];
@@ -266,7 +267,7 @@ window.CUP = (() => {
       b.dataset.cup = def.id; b.style.background = def.bg || "";
       const tr = cupTracks(def), w = cupWon(r.pick(), def.id), got = MEDAL.filter((m) => w[m]), q = (sel) => b.querySelector(sel);
       q(".mpic").innerHTML = trophy("gold"); q(".mt").textContent = def.name;
-      q(".mb").textContent = `Grand Prix: ${tr.length} race${tr.length === 1 ? "" : "s"}, ${tr.map((x) => x.name).join(", ")}${tr.length < 2 ? ". More tracks coming!" : ""}`;
+      q(".mb").textContent = `Grand Prix: ${tr.length} race${tr.length === 1 ? "" : "s"}, ${tr.map((x) => x.name).join(", ")}${tr.length < CUP_SIZE ? ". More tracks coming!" : ""}`;
       q(".mw").innerHTML = got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
         : `<span>Win a trophy for ${name}</span>`;
     });

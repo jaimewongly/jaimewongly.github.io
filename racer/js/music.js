@@ -391,7 +391,7 @@ window.MUSIC = (function () {
         const sx = 60 / bpm() / 4, s = n % 16, bar = Math.floor(n / 16);
         const t = next + (s % 4 === 2 ? (song.swing - 0.5) * sx * 4 : 0);
         if (sting) { playSting(band, 16 - sting, t, sx, song.root); sting--; next += sx; if (!sting) n = 0; continue; }
-        if (song.race) { (song.play || (song === HARBOUR ? playHarbour : song === WEST ? playWest : playRace))(band, bar, s, t, sx, lift, crash); if (s === 0) crash = false; }
+        if (song.race) { (song.play || (song === HARBOUR ? playHarbour : song === WEST ? playWest : playRace))(band, bar, s, t, sx, lift, crash); if (s === 0) crash = false; }   // song.play: a tune from its own file (MUSIC.add)
         else if (song === MENU) playMenu(band, bar, s, t, sx);
         else playResults(band, bar, s, t, sx);
         next += sx; n++;
@@ -412,12 +412,20 @@ window.MUSIC = (function () {
     const lim = ctx.createDynamicsCompressor();
     lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
     const g = ctx.createGain(); g.gain.value = 0;
-    g.connect(comp).connect(lim).connect(ctx.destination);
+    // the tunnel muffle (MUSIC.muffle): a low-pass that closes down, and a short echo that opens up; both off normally
+    const mf = ctx.createBiquadFilter(); mf.type = "lowpass"; mf.frequency.value = 18000; mf.Q.value = 0.7;
+    const es = ctx.createGain(), ed = ctx.createDelay(1), efb = ctx.createGain(); es.gain.value = 0; ed.delayTime.value = 0.17; efb.gain.value = 0.38;
+    g.connect(mf).connect(comp).connect(lim).connect(ctx.destination);
+    mf.connect(es).connect(ed).connect(efb).connect(ed); efb.connect(comp);
+    g.muffle = (on, t) => {
+      mf.frequency.cancelScheduledValues(t); mf.frequency.setValueAtTime(mf.frequency.value, t); mf.frequency.exponentialRampToValueAtTime(on ? 900 : 18000, t + (on ? 0.5 : 0.35));
+      es.gain.cancelScheduledValues(t); es.gain.setValueAtTime(es.gain.value, t); es.gain.linearRampToValueAtTime(on ? 0.5 : 0, t + 0.4);
+    };
     return g;
   }
 
   // ---------- live playback ----------
-  let ac = null, gain = null, deck = null, timer = null, want = null, paused = false, woken = false;
+  let ac = null, gain = null, deck = null, timer = null, want = null, paused = false, woken = false, muffled = false;
   const soundOn = () => !window.SND || SND.on !== false;
   const isOn = () => { try { return localStorage.getItem(KEY) !== "0"; } catch (e) { return true; } };
   const allowed = () => isOn() && soundOn() && !document.hidden && !paused;
@@ -435,7 +443,7 @@ window.MUSIC = (function () {
   // waking its speaker, so the first note and the fade wait with the clock and sound the moment audio runs
   function start(force) {
     if (timer || !want || !ac || !allowed() || (ac.state !== "running" && !(force && ac.state === "suspended"))) return;
-    if (!gain) { gain = chain(ac); deck = Deck(ac, gain); }
+    if (!gain) { gain = chain(ac); deck = Deck(ac, gain); if (muffled) gain.muffle(true, ac.currentTime); }
     const t = ac.currentTime + 0.03;
     gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(LEVEL, t);
     if (deck.id !== want) deck.set(want, t); else deck.rewind(t);
@@ -481,16 +489,19 @@ window.MUSIC = (function () {
 
   return {
     KEY, isOn, setOn,
-    // a song in its own file (js/music-fair.js) adds itself: { bpm, liftBpm, swing, race, root, chords, play(B, bar, s, t, sx, lift, crash) }
-    add(id, song) { SONGS[id] = song; },
-    kit: { tune, chords, triad, low },
     menu() { go("menu"); },
     race(id) { go(SONGS[id] && SONGS[id].race ? id : "race"); },   // each track has its own tune (track.song)
     results() { go("results"); },
     finalLap() { if (SONGS[want] && SONGS[want].race && deck && ac) deck.finalLap(timer ? ac.currentTime + 0.05 : 0); },
-    hush() { want = null; paused = false; stop(); if (deck && ac) deck.close(ac.currentTime + 0.3); },
+    hush() { want = null; paused = false; stop(); if (muffled) { muffled = false; if (gain && ac) gain.muffle(false, ac.currentTime); } if (deck && ac) deck.close(ac.currentTime + 0.3); },
     pause(on) { paused = !!on; if (paused) stop(); else run(true); },
     playing: () => !!timer,
+    // a tune kept in its own file (js/music-mountain.js...): MUSIC.add(id, song), where song has bpm, liftBpm, swing,
+    // root, chords, race: true and play(B, bar, s, t, sx, lift, crash) like the tunes here. MUSIC.util has the helpers.
+    add(id, song) { SONGS[id] = song; },
+    util: { tune, chords, triad, low },
+    // inside a tunnel: the band sounds muffled and a little echoey (eased in and out)
+    muffle(on) { on = !!on; if (on === muffled) return; muffled = on; if (gain && ac) gain.muffle(on, ac.currentTime); },
     get tune() { return timer && deck ? deck.id : null; },
     // for the sample: plays a list of [tune, seconds] into an OfflineAudioContext through the same house chain;
     // "lift" as a tune name means the final-lap sting and key change. Measured on the sample: the race tune is about
@@ -498,7 +509,7 @@ window.MUSIC = (function () {
     render(offline, plan) {
       const g = chain(offline); g.gain.value = LEVEL; const d = Deck(offline, g);
       let t = 0.05;
-      plan.forEach(([id, secs]) => { if (id === "lift") d.finalLap(t); else d.set(id, t); d.play(t + secs); t += secs; });
+      plan.forEach(([id, secs]) => { if (id === "lift") d.finalLap(t); else if (id === "muffle" || id === "open") g.muffle(id === "muffle", t); else d.set(id, t); d.play(t + secs); t += secs; });   // "muffle"/"open": the tunnel
       return offline.startRendering();
     },
   };

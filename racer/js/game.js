@@ -8,7 +8,7 @@
   const TRACKS = window.TRACKS && window.TRACKS.length ? window.TRACKS : [TRACK];
   let T = TRACKS[0];
   const A = ART, SEG = T.SEG;
-  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE };
+  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE };
   if (window.FAIRGROUND) THEMES.fair = window.FAIRGROUND;   // the Fairground (js/scenery-fair.js)
   const TH = () => THEMES[T.theme] || SCENE;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -101,6 +101,7 @@
     if (window.SEASIDE) SEASIDE.bake(SP, WORLD_W);   // Seaside Harbour's own things (js/scenery-harbour.js)
     if (window.WEST) WEST.bake(SP, WORLD_W);   // Tumbleweed Gulch's own things (js/scenery-west.js)
     if (window.FAIRGROUND) FAIRGROUND.bake(SP, WORLD_W);   // the Fairground's own things (js/scenery-fair.js)
+    if (window.MOUNTAIN) MOUNTAIN.bake(SP, WORLD_W);   // Rocky Mountain Trek's own things, the tunnel too (js/scenery-mountain.js)
     if (window.SCENE && SCENE.vividAll && !Q.has("soft")) SCENE.vividAll(SP);   // the bolder, punchier colours (?soft: the old look)
     for (const tr of TRACKS) { const th = THEMES[tr.theme]; try { CARD[tr.id] = th && th.card ? th.card(200, 112, SP).toDataURL() : ""; } catch (e) { CARD[tr.id] = ""; } }
   }
