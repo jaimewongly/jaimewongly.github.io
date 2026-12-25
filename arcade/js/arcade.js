@@ -120,11 +120,13 @@
 
   function tileHTML(g) {
     const p = g.soon ? { stats: [], cont: false } : progressOf(g), isNew = !g.soon && !played(g);
+    let upd = null;
     const pic = g.img
       ? `<img src="${g.img}" alt="" loading="lazy" width="480" height="480">`
       : `<div class="art">${ART[g.art] || ""}</div>`;
     const sticker = g.soon ? `<span class="sticker soon">Coming soon</span>`
-      : isNew ? `<span class="sticker new">${IC.sparkle}New!</span>` : "";
+      : isNew ? `<span class="sticker new">${IC.sparkle}New!</span>`
+      : (upd = window.arcadeUpdate && window.arcadeUpdate(g.id, s)) ? `<span class="sticker new upd">${IC.sparkle}${esc(upd.label)}</span>` : "";   // a big update (games.js ARCADE_UPDATED)
     const stats = p.stats.length
       ? p.stats.map((t) => `<span class="stat">${ICSTAT(esc(t))}</span>`).join("")
       : isNew ? `<span class="stat new">Not played yet</span>` : "";
@@ -236,7 +238,7 @@
       renderFavRow();
       return;
     }
-    const a = e.target.closest("a[data-id]"); if (a) { buzz("select"); markPlayed(a.dataset.id); }
+    const a = e.target.closest("a[data-id]"); if (a) { buzz("select"); markPlayed(a.dataset.id); if (window.arcadeUpdateSeen) window.arcadeUpdateSeen(a.dataset.id); }
   };
   $("shelf").addEventListener("click", onShelfClick);
   $("favrow").addEventListener("click", onShelfClick);

@@ -166,6 +166,7 @@ a.tile-in:focus-visible { outline: 4px solid var(--rose); outline-offset: 4px; }
 }
 .sticker.soon { background: var(--cream); }
 .sticker.new { background: var(--mint); transform: rotate(4deg); left: auto; right: 10px; }
+.sticker.upd { background: #ffe08a; }   /* a big update to a played game (games.js ARCADE_UPDATED) */
 .chip-new.on { background: var(--mint); }
 .empty { grid-column: 1 / -1; text-align: center; padding: 34px 20px 40px; border: 2.5px dashed var(--ink-soft);
   border-radius: 22px; background: var(--cream); font-weight: 700; color: var(--ink-soft); }

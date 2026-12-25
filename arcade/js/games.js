@@ -41,6 +41,39 @@ window.ARCADE_ADDED = {
   "spot-of-tea": "2026-12-25", "the-usual": "2026-12-25",
 };
 
+// UPDATED: a big update to a game players already know (Jaime, 2026-12-25: "almost as big as a new game").
+// Only a returning player sees it: someone whose save shows they played the game before the update (fresh(s) is
+// true) and who hasn't tried the new part yet. Their tile wears the label as a ribbon until they open the game
+// (arcade.updSeen: { id: date }), and the town notice board pins one "New in town!" paper for it (arcade.updBoard:
+// the "id@date"s closed), both until the until day. fresh(s) uses the same safe helper as read() below.
+// A future big update is one more line here.
+window.ARCADE_UPDATED = {
+  "teeny-golf": { date: "2026-12-24", until: "2027-01-31", label: "New worlds!", head: "9 new worlds in Teeny Golf!",
+    worlds: ["bakery", "dimsum", "toys", "sky", "ski", "sea", "garden", "market", "music"],   // worlds 10 to 18, added 2026-12-24 (teeny-golf/js/game.js has the same list)
+    note: "A bakery, dim sum, a ski lodge, an aquarium and more: 81 new holes, each with its own caddie.",
+    fresh: (s) => {   // played a world from before the update, and none of the new ones yet
+      const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? d.worlds : null;
+      if (!ws || d.knew18) return false;   // knew18: first came after the update (teeny-golf/js/game.js)
+      const NEW = window.ARCADE_UPDATED["teeny-golf"].worlds, recent = Array.isArray(d.recent) ? d.recent : [];
+      const went = (id) => { const w = ws[id]; return recent.includes(id) || !!(w && typeof w === "object" && (w.best || w.at > 0 || w.cur || (Array.isArray(w.scores) && w.scores.some((x) => x)))); };
+      return !NEW.some(went) && Object.keys(ws).some((id) => !NEW.includes(id) && went(id));
+    } },
+};
+// the update to show on this game's tile now, or null (shared by the List and the Town)
+window.arcadeUpdate = (id, s) => {
+  const u = window.ARCADE_UPDATED[id]; if (!u) return null;
+  const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  if (today > u.until) return null;
+  let seen = {}; try { seen = JSON.parse(localStorage.getItem("arcade.updSeen") || "{}") || {}; } catch (e) { /* none */ }
+  if (seen[id] === u.date) return null;
+  try { return u.fresh(s) ? u : null; } catch (e) { return null; }
+};
+// the game was opened: its ribbon goes
+window.arcadeUpdateSeen = (id) => {
+  const u = window.ARCADE_UPDATED[id]; if (!u) return;
+  try { const seen = JSON.parse(localStorage.getItem("arcade.updSeen") || "{}") || {}; seen[id] = u.date; localStorage.setItem("arcade.updSeen", JSON.stringify(seen)); } catch (e) { /* private mode */ }
+};
+
 
 // KIND: the classic puzzle type, shown small under each tile's name (Jaime, 2026-12-21: "it would be enticing").
 // Mostly the portfolio's labels, kept short. Also searchable. A game with no entry just shows no line.

@@ -238,6 +238,15 @@
     const again = () => requestAnimationFrame(() => { if (!$('map').hidden) sizeMap(); else if (S.h) resize(); });
     const ro = new ResizeObserver(again); ro.observe(probe); ro.observe($('mapWrap'));
   }
+  // "New!" on the worlds added on 2026-12-24 (Jaime, 2026-12-25), for a player who was here before them: someone who
+  // has played one of the first nine worlds. A world's tag goes once it has been opened. Until 2027-01-31.
+  // (The arcade's games.js ARCADE_UPDATED has the same list, for the tile's "New worlds!" ribbon.)
+  const NEW_WORLDS = ['bakery', 'dimsum', 'toys', 'sky', 'ski', 'sea', 'garden', 'market', 'music'];
+  const went = (id) => { const w = SAVE.worlds[id]; return (Array.isArray(SAVE.recent) && SAVE.recent.includes(id)) || !!(w && typeof w === 'object' && (w.best || w.at > 0 || w.cur || (Array.isArray(w.scores) && w.scores.some((x) => x)))); };
+  // A player who first came after the update (nothing played yet) is marked in the save (knew18), so their
+  // second visit doesn't call the worlds they've always had new.
+  const OLD_HAND = params.has('newtag') || (!SAVE.knew18 && new Date() <= new Date(2027, 0, 31, 23, 59) && Object.keys(SAVE.worlds).some((id) => !NEW_WORLDS.includes(id) && went(id)));   // checked once, before this visit adds anything
+  if (!OLD_HAND && !SAVE.knew18 && !params.has('rec')) { SAVE.knew18 = true; persist(); }
   function buildMap() {
     const box = $('worlds'); box.innerHTML = '';
     sizeMap.scrolled = false;
@@ -250,8 +259,9 @@
       b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg26" alt=""><span>${m.name}</span><span class="w-note">${note}</span>`;
-      if (ready) { b.setAttribute('aria-label', `${m.name}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
+      const fresh = ready && OLD_HAND && NEW_WORLDS.includes(m.id) && !went(m.id);
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg26" alt="">${fresh ? '<b class="w-new">New!</b>' : ''}<span>${m.name}</span><span class="w-note">${note}</span>`;
+      if (ready) { b.setAttribute('aria-label', `${m.name}${fresh ? ', new' : ''}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
     const lw = curWorld(), W = window.TG_WORLDS[lw], w = wsave(lw), nm = (MAP.find((m) => m.id === lw) || W).name;   // the map's name for it
