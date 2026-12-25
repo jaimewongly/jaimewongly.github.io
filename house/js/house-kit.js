@@ -1,6 +1,7 @@
 // House kit: the same small behaviours in every one of Jaime's games (2026-12-20).
 // One shared copy: every game loads this file from house/js/ (2026-12-24). A game's own choices are
-// attributes on its script tag: data-arcade="corner", data-wake-hint="off", data-banner="under-header".
+// attributes on its script tag: data-arcade="corner", data-wake-hint="off", data-banner="under-header",
+// data-insets="off".
 //  1. Back to the arcade: any <a data-arcade></a> becomes the house arcade button (links to the arcade).
 //     <script src="../house/js/house-kit.js" data-arcade="corner"> also pins one to the top-left corner, for
 //     games with a big start-screen logo instead of the house title plate.
@@ -13,6 +14,17 @@
 //     data-banner="under-header" puts the reminder up under the header instead of at the bottom of the
 //     screen, for games whose bottom edge is busy (pinball, bowling, golf). How far down it sits is the
 //     game's --house-wake-top (set in its own CSS); without one it is 86px below the safe area.
+//  4. Late insets: in the app the notch and home-bar insets arrive a moment after the page loads, with no
+//     resize event, so a board sized by code stays the wrong size. The kit watches the insets and, when
+//     they change, fires "house:insets" on window (detail: top, right, bottom, left) and then a plain
+//     "resize", so a game that already refits on resize needs no edit. data-insets="off" on the script tag
+//     keeps the plain resize away from a game that watches the insets itself. HOUSE_KIT.insets() reads them.
+//  5. Stuck finger: phones sometimes never report that a finger lifted. A drag game makes one helper,
+//       const hold = HOUSE_KIT.hold({ end: (cancelled) => endDrag(cancelled) });
+//     calls hold.start(e) in pointerdown (it drops a stale hold first; false means a real second finger),
+//     hold.clear() when the game itself ends the drag, and hold.cancel() from pointercancel. The helper
+//     then lets go by itself: a lift with no fingers left, a fresh first finger, leaving the page
+//     (hidden, pagehide, blur) and touchcancel. end(true) means put the piece back quietly.
 // Load it first, before the game's own scripts, so it sees every audio context the game makes.
 (function () {
   "use strict";
@@ -122,7 +134,57 @@ a[data-arcade] { text-decoration: none; display: inline-grid; place-items: cente
 .house-wake.on { opacity: 1; transform: translate(-50%, 0); }
 .house-wake.house-wake-top { bottom: auto; top: var(--house-wake-top, calc(env(safe-area-inset-top) + 86px)); }
 .house-wake svg { width: 20px; height: 20px; }`;
+  // ---------- 4. late insets ----------
+  let inset = { top: 0, right: 0, bottom: 0, left: 0 };
+  function watchInsets() {
+    if (document.getElementById("house-insets")) return;
+    const p = document.createElement("div"); p.id = "house-insets"; p.setAttribute("aria-hidden", "true");
+    p.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;box-sizing:content-box;" +
+      "padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+    document.body.appendChild(p);
+    const read = () => { const c = getComputedStyle(p), n = (v) => parseFloat(v) || 0;
+      return { top: n(c.paddingTop), right: n(c.paddingRight), bottom: n(c.paddingBottom), left: n(c.paddingLeft) }; };
+    inset = read();
+    if (!window.ResizeObserver) return;
+    new ResizeObserver(() => {
+      const now = read();
+      if (now.top === inset.top && now.right === inset.right && now.bottom === inset.bottom && now.left === inset.left) return;
+      inset = now;
+      window.dispatchEvent(new CustomEvent("house:insets", { detail: Object.assign({}, now) }));
+      if (opt("insets") !== "off") window.dispatchEvent(new Event("resize"));
+    }).observe(p, { box: "border-box" });
+  }
+  const insets = () => Object.assign({}, inset);
+
+  // ---------- 5. stuck finger ----------
+  function hold(o) {
+    o = o || {};
+    let h = null;   // what is held: { id, touch }
+    const end = (cancelled) => { if (!h) return; h = null; if (o.end) o.end(!!cancelled); };
+    document.addEventListener("touchend", (e) => {   // a lift with no fingers left; the timeout lets the normal pointerup run first
+      if (h && h.touch && e.touches.length === 0) { const was = h; setTimeout(() => { if (h === was) end(false); }, 0); }
+    }, { passive: true });
+    document.addEventListener("touchcancel", (e) => { if (h && h.touch && e.touches.length === 0) end(true); }, { passive: true });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) end(true); });
+    window.addEventListener("pagehide", () => end(true));
+    window.addEventListener("blur", () => end(true));
+    return {
+      start(e) {
+        if (h) {
+          if (e && (e.pointerId === h.id || (e.pointerType !== "mouse" && e.isPrimary))) end(true);   // a fresh first finger: the old hold is stale
+          else return false;   // a real second finger
+        }
+        h = { id: e ? e.pointerId : undefined, touch: !e || e.pointerType !== "mouse" };
+        return true;
+      },
+      clear() { h = null; },
+      cancel() { end(true); },
+      get held() { return !!h; },
+    };
+  }
+
   function start() {
+    watchInsets();
     if (!document.getElementById("house-kit-css")) {
       const s = document.createElement("style"); s.id = "house-kit-css"; s.textContent = CSS; document.head.appendChild(s);
     }
@@ -133,5 +195,5 @@ a[data-arcade] { text-decoration: none; display: inline-grid; place-items: cente
   // canvas games call this as their screens change: the corner button shows on the title screen only
   function showCorner(on) { const a = document.querySelector(".house-arcade-corner"); if (a) a.hidden = !on; else if (!on) cornerOff = true; }
   let cornerOff = false;
-  window.HOUSE_KIT = { asleep, wake, showHint, showCorner, tapSound, hasTap, ARCADE };
+  window.HOUSE_KIT = { asleep, wake, showHint, showCorner, tapSound, hasTap, insets, hold, ARCADE };
 })();

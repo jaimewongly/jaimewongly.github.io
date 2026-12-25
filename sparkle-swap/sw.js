@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "sparkle-swap-v";
-const CACHE = PREFIX + "19";
+const CACHE = PREFIX + "20";
 const SHELL = [ "./", "../house/css/house-base.css", "apple-touch-icon.png", "../house/css/house-frame.css", "css/style.css", "index.html", "js/engine.js", "js/game.js", "js/gems.js", "../house/js/house-kit.js", "js/sound.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

@@ -4,7 +4,7 @@
  * from the artist are kept without editing this file), its font, and the Dress-Up Closet's friend drawings
  * (../dress-up/js/visit.js). When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "beetle-match-v";
-const CACHE = PREFIX + "17";
+const CACHE = PREFIX + "18";
 const SHELL = [ "./", "../house/css/house-base.css", "index.html", "../house/css/house-frame.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js", "js/art.js",
   "js/friends.js", "js/wins.js", "js/game.js", "img/beetles.json", "img/covers.json", "img/art-pack.json", "img/backdrop/forest-floor.svg",
   "img/backdrop/forest-floor-light.svg", "../dress-up/js/visit.js" ];
