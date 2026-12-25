@@ -1,0 +1,1571 @@
+// Toot Toot Rally: the beauty layer for Cherry Blossom Valley (js/track-blossom.js), a Japanese-inspired spring valley.
+// The colour is blossom pink over soft spring green: petal-strewn paths, pale spring grass with petal flecks, scalloped
+// azalea hedges, and the far view's depth ladder of a great snowy peak, lilac ridges, green hills dotted with blossom
+// clouds (a tiny pagoda among them) and a near rise of blossom trees.
+// THE SHOWSTOPPER: THE BLOSSOM TUNNEL, cherry trees (barked trunks with their little lenticel lines, scalloped
+// colour-blocked blossom) arching over the road from both sides one after another, pink and pale in turn, lanterns
+// hanging from some of the boughs, the light coming through in shafts and dapples on the petal carpet, petals swirling.
+// Then the vermilion arched bridge over the koi pond (koi gliding below with their ripples, lily pads and lotus, the moon
+// bridge across the water with its reflection making a full circle, a little island shrine), the long row of vermilion
+// torii up the shrine approach (a second tunnel), the five-storey pagoda (wind bells swinging at every eave), the
+// temple bell in its belfry (the striker log swinging, the bell ringing out in rings), the waterfall into its misty pool,
+// the water wheel turning at the thatched mill, the terraced hills, the tea bench under a red parasol on the ridge (Jaime's
+// own gold-rimmed china cups and her brass dragon kettle from The Usual, steaming), the hot springs steaming, and the
+// village: the tea house with its clock in the gable and a giant gold-rimmed teacup on the porch roof, the mochi and dango
+// stall (its steamer basket steaming), wooden town houses, stone lanterns flickering, carp streamers flying, and strings
+// of multicoloured paper lanterns (the Lantern Festival's own lantern) swaying over the road.
+// In the air all race long: blossom petals falling and swirling (thick in the tunnel). On the road: rolling temari balls
+// and drifts of fallen petals (js/track-blossom.js).
+// Same house look as the other tracks: flat fills, the chunky brown outline, big pieces baked once (the biggest at 1x,
+// none over 2000 px). Big pieces near the camera fade out smoothly rather than popping.
+window.BLOSSOM = (() => {
+  "use strict";
+  const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  const CREAM = "#fffaf3", GOLD = "#ffcf4d", GOLDD = "#e8a53a", GOLDL = "#ffe9a8",
+    BARK = "#a07a78", BARKD = "#83606a", BARKL = "#c6a29c",
+    VERM = "#ea5a40", VERMD = "#c8432f", VERML = "#ff8f6e", INK = "#4a3a40",
+    TILE = "#6c7f9c", TILED = "#55667f", TILEL = "#93a5c0", COPPER = "#6fae9e", COPPERD = "#548f80", COPPERL = "#9fd3c3",
+    WOOD = "#c99560", WOODD = "#a5733f", WOODL = "#e8bb85", DARKW = "#7a5640", PLASTER = "#fdf5e6", SHOJI = "#fffbf0",
+    STONE = "#c2bbb0", STONED = "#a0988c", STONEL = "#ddd7cc", MOSS = "#9fcb78", MOSSD = "#7fb35e",
+    LEAF = "#7fbf6a", LEAFD = "#5fa45a", LEAFL = "#a9db8a", PINE = "#5f9e6e", PINED = "#4a8459", PINEL = "#86c08c",
+    WATER = "#86d3e3", WATERD = "#68bfd3", WATERL = "#c3eef5", INDIGO = "#41598c", THATCH = "#dcb96b", THATCHD = "#c09a4c",
+    BRONZE = "#6f9c88", BRONZED = "#557f6d", BRONZEL = "#9cc7b2";
+  // blossom colours: [deep, mid, main, light, highlight]
+  const BLOOM = [["#ee7ea4", "#ff9dbd", "#ffbcd2", "#ffd9e6", "#fff2f6"], ["#f39bb8", "#ffbfd3", "#ffd6e3", "#ffeaf0", "#fffafb"], ["#e2689a", "#f585b0", "#ffa6c6", "#ffcde0", "#fff0f5"]];
+  // the paper lanterns' colours (the Lantern Festival's): [body, rib]
+  const LCOL = [["#ff8fa6", "#e86f8a"], ["#ffc94d", "#e8a53a"], ["#5fcfc0", "#3fb0a2"], ["#b9a0f0", "#9a80dc"], ["#ffb08a", "#ec8d68"], ["#8fd46e", "#6db552"], ["#ff7f66", "#e2604e"]];
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const mod = (v, m) => ((v % m) + m) % m;
+  let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const shadow = (g, x, y, rx, ry) => { ell(g, x, y, rx, ry); g.fillStyle = "rgba(90,50,60,.16)"; g.fill(); };
+  function words(g, text, cx, cy, maxW, size, col) {
+    g.font = `600 ${size}px Fredoka, Nunito, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    const w = g.measureText(text).width; if (w > maxW) { size *= maxW / w; g.font = `600 ${size}px Fredoka, Nunito, system-ui, sans-serif`; }
+    g.fillStyle = col || O; g.fillText(text, cx, cy + size * 0.04);
+  }
+  // round clusters, outlined as one shape (all the outlines first, then all the fills)
+  function puffs(g, list, fill, lw) {
+    if (lw) { g.beginPath(); for (const [x, y, r] of list) { g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); } g.strokeStyle = O; g.lineWidth = lw * 2; g.stroke(); }
+    g.beginPath(); for (const [x, y, r] of list) { g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); } g.fillStyle = fill; g.fill();
+  }
+  // a cherry blossom: five round petals with a little notch, a pink heart and gold stamens
+  function flower(g, x, y, r, col, heart) {
+    g.fillStyle = col;
+    for (let p = 0; p < 5; p++) {
+      const a = p * Math.PI * 0.4 - Math.PI / 2, px = x + Math.cos(a) * r * 0.55, py = y + Math.sin(a) * r * 0.55;
+      g.beginPath(); g.ellipse(px, py, r * 0.5, r * 0.4, a, 0, Math.PI * 2); g.fill();
+    }
+    if (r > 5) { g.strokeStyle = heart || "#f27aa0"; g.lineWidth = Math.max(1, r * 0.09); for (let p = 0; p < 5; p++) { const a = p * Math.PI * 0.4 - Math.PI / 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a + 0.6) * r * 0.42, y + Math.sin(a + 0.6) * r * 0.42); g.stroke(); } }
+    circ(g, x, y, Math.max(1.2, r * 0.2)); g.fillStyle = r > 5 ? GOLD : (heart || "#f27aa0"); g.fill();
+  }
+  // a big scalloped blossom cloud: colour-blocked layers (deep under, mid, main, light on top, highlights), outlined once
+  // as a whole, with little five-petal flowers dotted over it. clumps: [[x, y, r]...]
+  function bloomCloud(g, clumps, C, lw, sd) {
+    const ring = (x, y, r, k) => { const out = [[x, y, r * 0.62 * k]]; for (let j = 0; j < 7; j++) { const a = j / 7 * Math.PI * 2 + x * 0.01; out.push([x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.5, r * 0.46 * k]); } return out; };
+    const base = [], mid = [], top = [], lit = [];
+    for (const [x, y, r] of clumps) {
+      base.push(...ring(x, y, r, 1));
+      mid.push(...ring(x - r * 0.06, y - r * 0.1, r * 0.86, 0.95));
+      top.push(...ring(x - r * 0.14, y - r * 0.2, r * 0.62, 0.92));
+      lit.push([x - r * 0.3, y - r * 0.42, r * 0.22], [x - r * 0.05, y - r * 0.5, r * 0.16], [x - r * 0.5, y - r * 0.18, r * 0.14]);
+    }
+    puffs(g, base, C[0], lw);
+    puffs(g, mid, C[1]);
+    puffs(g, top, C[2]);
+    puffs(g, lit, C[3]);
+    // scallop lines between the layers, so each layer reads as its own fluffy tier
+    g.strokeStyle = "rgba(190,70,110,.32)"; g.lineWidth = Math.max(1.5, lw * 0.5);
+    for (const [x, y, r] of clumps) { g.beginPath(); g.arc(x - r * 0.06, y - r * 0.1, r * 0.78, Math.PI * 0.15, Math.PI * 0.85); g.stroke(); }
+    seed = sd || 5;
+    for (const [x, y, r] of clumps) for (let k = 0; k < Math.max(2, r / 22); k++) {
+      const a = rnd() * Math.PI * 2, q = Math.sqrt(rnd()) * r * 0.85;
+      flower(g, x + Math.cos(a) * q, y + Math.sin(a) * q * 0.85, Math.max(4, r * (0.09 + rnd() * 0.05)), rnd() < 0.5 ? C[4] : C[3]);
+    }
+  }
+  // a run of cherry bark along a polyline, thick to thin: the outline, the bark, a shaded side, the lenticel dashes
+  function bough(g, pts, w0, w1, lw) {
+    const n = pts.length - 1;
+    const W = (k) => lerp(w0, w1, k / n);
+    g.lineCap = "round"; g.lineJoin = "round";
+    for (let k = 0; k < n; k++) { g.beginPath(); g.moveTo(pts[k][0], pts[k][1]); g.lineTo(pts[k + 1][0], pts[k + 1][1]); g.strokeStyle = O; g.lineWidth = W(k) + lw * 2; g.stroke(); }
+    for (let k = 0; k < n; k++) { g.beginPath(); g.moveTo(pts[k][0], pts[k][1]); g.lineTo(pts[k + 1][0], pts[k + 1][1]); g.strokeStyle = BARK; g.lineWidth = W(k); g.stroke(); }
+    for (let k = 0; k < n; k++) {   // the shaded side
+      const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, o = W(k) * 0.26;
+      g.beginPath(); g.moveTo(x0 + nx * o, y0 + ny * o); g.lineTo(x1 + nx * o, y1 + ny * o); g.strokeStyle = BARKD; g.lineWidth = W(k) * 0.36; g.stroke();
+      g.beginPath(); g.moveTo(x0 - nx * o * 1.1, y0 - ny * o * 1.1); g.lineTo(x1 - nx * o * 1.1, y1 - ny * o * 1.1); g.strokeStyle = "rgba(255,225,215,.22)"; g.lineWidth = W(k) * 0.14; g.stroke();
+    }
+    g.lineCap = "round";
+    for (let k = 0; k < n; k++) {   // the cherry's lenticels: little light dashes across the bark
+      const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, w = W(k);
+      if (w < 10) continue;
+      for (let d = w * 0.4; d < L; d += Math.max(10, w * 0.42)) {
+        const cx = x0 + dx * d / L, cy = y0 + dy * d / L, h = w * (0.18 + ((d * 7 + k * 13) % 10) / 40);
+        g.beginPath(); g.moveTo(cx - nx * h, cy - ny * h); g.lineTo(cx + nx * h, cy + ny * h); g.strokeStyle = BARKL; g.lineWidth = Math.max(2, w * 0.06); g.stroke();
+      }
+      if (w > 30 && k % 3 === 1) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; ell(g, cx + nx * w * 0.1, cy + ny * w * 0.1, w * 0.12, w * 0.16); g.fillStyle = BARKD; g.fill(); }   // a knot
+    }
+  }
+  // a cubic bezier sampled as a polyline
+  const bez = (p0, p1, p2, p3, n) => { n = n || 8; const out = []; for (let k = 0; k <= n; k++) { const t = k / n, u = 1 - t; out.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]); } return out; };
+  // a curved temple roof: eaves sweeping up at the tips, tile rows, a ridge cap, gold at the tips. Returns its tips.
+  function roof(g, cx, y, w, h, lift, col, dk, lt, lw) {
+    const hw = w / 2;
+    const path = () => {
+      g.beginPath(); g.moveTo(cx - hw, y - lift);
+      g.quadraticCurveTo(cx - hw * 0.78, y + h * 0.08, cx - hw * 0.5, y + h * 0.06); g.lineTo(cx + hw * 0.5, y + h * 0.06);
+      g.quadraticCurveTo(cx + hw * 0.78, y + h * 0.08, cx + hw, y - lift);
+      g.quadraticCurveTo(cx + hw * 0.62, y - h * 0.3, cx + hw * 0.3, y - h); g.lineTo(cx - hw * 0.3, y - h);
+      g.quadraticCurveTo(cx - hw * 0.62, y - h * 0.3, cx - hw, y - lift); g.closePath();
+    };
+    path(); g.fillStyle = col; g.fill();
+    g.save(); path(); g.clip();
+    // tile rows: rows of little scallops, the lower rows wider
+    const rows = Math.max(3, Math.round(h / 22));
+    for (let r = 0; r < rows; r++) {
+      const yy = y - h + (r + 0.6) * h / rows, sc = Math.max(8, h / rows * 0.75);
+      g.beginPath(); for (let x = cx - hw - sc; x < cx + hw + sc; x += sc * 1.5) { g.moveTo(x, yy); g.arc(x + sc * 0.75, yy, sc * 0.75, Math.PI, 0, true); }
+      g.strokeStyle = dk; g.lineWidth = Math.max(2, lw * 0.6); g.stroke();
+    }
+    g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(cx - hw, y - h, hw * 0.6, h * 1.2);
+    g.fillStyle = "rgba(40,20,40,.12)"; g.fillRect(cx - hw, y - h * 0.06, w, h * 0.2);
+    g.restore();
+    path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    // the eave's edge board and the ridge cap
+    g.beginPath(); g.moveTo(cx - hw, y - lift); g.quadraticCurveTo(cx - hw * 0.78, y + h * 0.08, cx - hw * 0.5, y + h * 0.06); g.lineTo(cx + hw * 0.5, y + h * 0.06); g.quadraticCurveTo(cx + hw * 0.78, y + h * 0.08, cx + hw, y - lift);
+    g.strokeStyle = O; g.lineWidth = lw * 3.2; g.stroke(); g.strokeStyle = lt; g.lineWidth = lw * 1.6; g.stroke();
+    rr(g, cx - hw * 0.32, y - h - lw * 2.4, hw * 0.64, lw * 4, lw * 2); fs(g, dk, lw * 0.8);
+    for (const s of [-1, 1]) { circ(g, cx + s * hw * 0.32, y - h - lw * 0.4, lw * 2.6); fs(g, GOLD, lw * 0.7); circ(g, cx + s * hw, y - lift, lw * 2.2); fs(g, GOLD, lw * 0.7); }
+    return [[cx - hw, y - lift], [cx + hw, y - lift]];
+  }
+  // a shoji screen: cream paper in a wooden lattice (a grid, both ways)
+  function shoji(g, x, y, w, h, lw, cols, rows) {
+    rr(g, x, y, w, h, 3); fs(g, SHOJI, lw);
+    g.strokeStyle = WOODD; g.lineWidth = Math.max(2, lw * 0.6); g.beginPath();
+    for (let c = 1; c < (cols || 3); c++) { g.moveTo(x + w * c / (cols || 3), y); g.lineTo(x + w * c / (cols || 3), y + h); }
+    for (let r = 1; r < (rows || 4); r++) { g.moveTo(x, y + h * r / (rows || 4)); g.lineTo(x + w, y + h * r / (rows || 4)); }
+    g.stroke();
+    g.fillStyle = "rgba(255,214,140,.22)"; g.fillRect(x + 2, y + h * 0.5, w - 4, h * 0.5 - 2);
+  }
+  // a noren: a split cloth curtain over a doorway, with an emblem
+  function noren(g, x, y, w, h, col, lw, emblem) {
+    const n = 3, pw = w / n;
+    for (let k = 0; k < n; k++) {
+      g.beginPath(); g.moveTo(x + k * pw + 3, y); g.lineTo(x + (k + 1) * pw - 3, y); g.lineTo(x + (k + 1) * pw - 3, y + h - 8); g.quadraticCurveTo(x + (k + 0.5) * pw, y + h + 6, x + k * pw + 3, y + h - 8); g.closePath(); fs(g, col, lw);
+    }
+    rr(g, x - 8, y - 12, w + 16, 16, 7); fs(g, WOODD, lw);
+    if (emblem) emblem(x + w / 2, y + h * 0.45, Math.min(pw, h) * 0.36);
+  }
+  // a Japanese paper lantern (chochin): a ribbed paper cylinder with black caps
+  function chochin(g, x, y, w, h, col, lw) {
+    rr(g, x - w * 0.3, y - h / 2 - h * 0.1, w * 0.6, h * 0.14, 4); fs(g, INK, lw * 0.7);
+    rr(g, x - w * 0.3, y + h / 2 - h * 0.04, w * 0.6, h * 0.14, 4); fs(g, INK, lw * 0.7);
+    ell(g, x, y, w / 2, h / 2); fs(g, col, lw);
+    g.save(); ell(g, x, y, w / 2, h / 2); g.clip(); g.strokeStyle = "rgba(120,40,40,.35)"; g.lineWidth = Math.max(1.5, lw * 0.45);
+    for (let k = -3; k <= 3; k++) { g.beginPath(); g.ellipse(x, y + k * h * 0.13, w / 2, h * 0.04, 0, 0, Math.PI); g.stroke(); }
+    g.restore();
+    ell(g, x - w * 0.18, y - h * 0.12, w * 0.08, h * 0.16, 0.2); g.fillStyle = "rgba(255,255,255,.45)"; g.fill();
+  }
+  // the Lantern Festival's paper lantern (cell units: a 1 x 1 cell, centre at x, y, size s), no face
+  function paperLantern(g, x, y, s, c, lw) {
+    const [body, rib] = LCOL[c % LCOL.length], sw = lw || Math.max(1.2, s * 0.06), sm = sw * 0.75;
+    g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = "round"; g.lineCap = "round";
+    const L = (v) => v / s;
+    g.beginPath(); g.moveTo(0, -0.5); g.lineTo(0, -0.36); g.strokeStyle = "#fbe7c0"; g.lineWidth = L(sm); g.stroke();
+    g.beginPath(); g.moveTo(0, 0.33); g.lineTo(0, 0.46); g.strokeStyle = "#ffd36e"; g.lineWidth = L(sw * 1.3); g.stroke();
+    for (const [x0, y0, w0] of [[-0.17, -0.37, 0.34], [-0.14, 0.24, 0.28]]) { rr(g, x0, y0, w0, 0.1, 0.03); g.fillStyle = "#c99560"; g.fill(); g.strokeStyle = O; g.lineWidth = L(sm); g.stroke(); }
+    ell(g, 0, 0, 0.37, 0.3); g.fillStyle = body; g.fill(); g.strokeStyle = O; g.lineWidth = L(sw); g.stroke();
+    g.beginPath(); g.moveTo(-0.2, -0.25); g.quadraticCurveTo(-0.3, 0, -0.2, 0.25); g.moveTo(0.2, -0.25); g.quadraticCurveTo(0.3, 0, 0.2, 0.25); g.strokeStyle = rib; g.lineWidth = L(sm); g.stroke();
+    ell(g, -0.13, -0.1, 0.07, 0.11, 0.3); g.fillStyle = "rgba(255,255,255,.45)"; g.fill();
+    g.restore();
+  }
+  function glowRings(g, x, y, r, c) {
+    const col = LCOL[c % LCOL.length][0];
+    g.globalAlpha = 0.16; circ(g, x, y, r); g.fillStyle = "#ffc68a"; g.fill();
+    g.globalAlpha = 0.2; circ(g, x, y, r * 0.72); g.fillStyle = col; g.fill();
+    g.globalAlpha = 0.26; circ(g, x, y, r * 0.5); g.fillStyle = "#ffe08a"; g.fill(); g.globalAlpha = 1;
+  }
+  // a mossy stone: a lumpy grey rock with a lighter top and a cap of moss
+  function rock(g, x, base, w, h, lw, moss) {
+    const path = () => { g.beginPath(); g.moveTo(x - w / 2, base); g.bezierCurveTo(x - w * 0.55, base - h * 0.7, x - w * 0.2, base - h * 1.05, x + w * 0.05, base - h); g.bezierCurveTo(x + w * 0.4, base - h * 0.96, x + w * 0.56, base - h * 0.5, x + w / 2, base); g.closePath(); };
+    path(); g.fillStyle = STONE; g.fill();
+    g.save(); path(); g.clip(); ell(g, x + w * 0.3, base - h * 0.1, w * 0.45, h * 0.7); g.fillStyle = STONED; g.fill(); ell(g, x - w * 0.15, base - h * 0.85, w * 0.28, h * 0.18); g.fillStyle = STONEL; g.fill();
+    if (moss) { g.beginPath(); g.ellipse(x - w * 0.05, base - h * 0.95, w * 0.36, h * 0.2, 0, 0, Math.PI * 2); g.fillStyle = MOSS; g.fill(); for (let k = 0; k < 4; k++) { circ(g, x - w * 0.3 + k * w * 0.18, base - h * 0.8, h * 0.08); g.fill(); } }
+    g.restore(); path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+
+  // ---------- THE BLOSSOM TUNNEL: an arch of two cherry trees meeting over the road ----------
+  // 1800 x 1300 at 1x (WORLD_W 4600: the trunks stand just outside the kerbs). Two variants: pink, and the paler white-
+  // pink. HANG: where a lantern can hang off the boughs (drawn live, swaying).
+  const ARCH = { w: 1800, h: 1300, hang: [[560, 360], [1240, 360]] };
+  function archArt(v) {
+    const C = BLOOM[v];
+    return bake(ARCH.w, ARCH.h, (g) => {
+      const lw = 7, M = (p) => [ARCH.w - p[0], p[1]];
+      shadow(g, 110, 1292, 110, 9); shadow(g, 1690, 1292, 110, 9);
+      // the trunks and the boughs over the top (each tree a little different)
+      const L = bez([116, 1300], [70, 1010], [210, 760], [300, 560]).concat(bez([300, 560], [380, 400], [600, 250], [905, 205], 10).slice(1));
+      const R = bez(M([116, 1300]), M([60, 990]), M([220, 780]), M([310, 570]), 10).concat(bez(M([310, 570]), M([400, 380]), M([620, 240]), M([890, 215]), 10).slice(1));
+      const Lb = bez([240, 690], [150, 560], [120, 470], [130, 380], 6), Rb = bez(M([250, 700]), M([150, 580]), M([110, 470]), M([125, 400]), 6);
+      const Lt = bez([520, 300], [520, 220], [470, 150], [420, 110], 5), Rt = bez(M([530, 300]), M([540, 210]), M([500, 150]), M([440, 110]), 5);
+      // blossom clouds behind the boughs (the far side of the canopy)
+      seed = 3 + v * 11;
+      const back = [];
+      for (let k = 0; k < 9; k++) { const u = k / 8, x = lerp(260, 1540, u), y = 170 + Math.abs(u - 0.5) * 260 - 20 + rnd() * 30; back.push([x, y, 100 + rnd() * 24]); }
+      bloomCloud(g, back, [C[0], C[0], C[1], C[2], C[3]], lw, 21 + v);
+      bough(g, Lb, 40, 14, lw); bough(g, Rb, 40, 14, lw); bough(g, Lt, 30, 12, lw); bough(g, Rt, 30, 12, lw);
+      bough(g, L, 92, 30, lw); bough(g, R, 88, 28, lw);
+      // a root flare at each foot
+      for (const x of [116, 1684]) {
+        const fl = () => { g.beginPath(); g.moveTo(x - 92, 1300); g.quadraticCurveTo(x - 50, 1268, x - 44, 1180); g.lineTo(x + 44, 1180); g.quadraticCurveTo(x + 50, 1268, x + 92, 1300); g.closePath(); };
+        fl(); g.fillStyle = BARK; g.fill();
+        g.beginPath(); g.moveTo(x - 92, 1300); g.quadraticCurveTo(x - 50, 1268, x - 44, 1180); g.moveTo(x + 44, 1180); g.quadraticCurveTo(x + 50, 1268, x + 92, 1300); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+        g.beginPath(); g.moveTo(x + 18, 1296); g.quadraticCurveTo(x + 26, 1250, x + 20, 1200); g.strokeStyle = BARKD; g.lineWidth = 14; g.stroke();
+      }
+      // the canopy: big clouds along the boughs and over the top, framing clouds lower down the outer sides
+      const front = [];
+      for (let k = 0; k <= 12; k++) {
+        const u = k / 12, x = lerp(190, 1610, u), arc = Math.sin(u * Math.PI);
+        front.push([x + (rnd() - 0.5) * 40, 390 - arc * 230 + rnd() * 30, 86 + arc * 36 + rnd() * 22]);
+      }
+      for (const [x, y, r] of [[150, 570, 104], [118, 770, 82], [1650, 570, 104], [1682, 780, 82], [300, 470, 100], [1500, 470, 100], [190, 340, 100], [1610, 340, 100]]) front.push([x, y, r]);
+      bloomCloud(g, front, C, lw, 7 + v * 5);
+      // weeping sprigs hanging below the canopy's inner edge, each with little flowers
+      seed = 19 + v;
+      for (let k = 0; k < 16; k++) {
+        const u = 0.08 + k / 15 * 0.84, x = lerp(240, 1560, u), y0 = 420 - Math.sin(u * Math.PI) * 220 + 70, len = 60 + rnd() * 90;
+        g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 10, y0 + len * 0.5, x + 4, y0 + len); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 2.6; g.stroke();
+        for (let j = 0; j < 4; j++) { const q = (j + 1) / 4; flower(g, x + 6 * Math.sin(q * 3), y0 + len * q, 9 + (j % 2) * 3, j % 2 ? C[4] : C[2]); }
+      }
+      // sunlight on the top of the canopy
+      for (let k = 0; k < 7; k++) { const u = k / 6, x = lerp(330, 1470, u); ell(g, x, 160 - Math.sin(u * Math.PI) * 30 + 40, 36, 12, -0.2); g.fillStyle = "rgba(255,252,240,.55)"; g.fill(); }
+    }, 1);
+  }
+  // roadside cherry trees: 0 a round pink one, 1 a pale one, 2 a weeping cherry with long hanging strands
+  function treeArt(v) {
+    const C = BLOOM[v];
+    return bake(720, 820, (g) => {
+      const lw = 6;
+      shadow(g, 360, 812, 170, 10);
+      bough(g, bez([360, 820], [350, 700], [370, 600], [350, 480], 6), 72, 46, lw);
+      bough(g, bez([355, 560], [300, 480], [240, 430], [190, 350], 5), 36, 16, lw);
+      bough(g, bez([360, 520], [420, 460], [480, 400], [540, 330], 5), 34, 14, lw);
+      seed = 31 + v * 7;
+      if (v === 2) {   // the weeping cherry: a dome, then strands of blossom hanging right down
+        bloomCloud(g, [[360, 250, 150], [230, 320, 110], [490, 320, 110], [300, 160, 100], [430, 170, 100]], C, lw, 41);
+        for (let k = 0; k < 22; k++) {
+          const x = 150 + k * 20 + rnd() * 10, y0 = 260 + Math.abs(k - 10.5) * 6 + rnd() * 30, len = 240 + rnd() * 200 - Math.abs(k - 10.5) * 10;
+          g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x - 14, y0 + len * 0.5, x - 4 + (k - 10.5) * 1.5, y0 + len); g.strokeStyle = BARKD; g.lineWidth = 3; g.stroke();
+          for (let j = 1; j <= 6; j++) { const q = j / 6; flower(g, x - 10 * Math.sin(q * 2.2) + (k - 10.5) * 1.5 * q, y0 + len * q, 10 + (j % 3) * 2, j % 2 ? C[2] : C[3], C[0]); }
+        }
+      } else {
+        const cl = [[360, 250, 160], [210, 330, 120], [510, 320, 125], [280, 150, 110], [450, 160, 110], [150, 230, 90], [570, 230, 90]];
+        bloomCloud(g, cl, C, lw, 13 + v * 3);
+        for (let k = 0; k < 5; k++) { const x = 220 + k * 70, y0 = 400 + (k % 2) * 20; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 4, y0 + 60); g.strokeStyle = BARK; g.lineWidth = 3; g.stroke(); flower(g, x + 4, y0 + 40, 10, C[4]); flower(g, x + 4, y0 + 64, 9, C[2]); }
+      }
+      // fallen petals round the foot
+      for (let k = 0; k < 14; k++) flower(g, 220 + rnd() * 280, 790 + rnd() * 24, 6 + rnd() * 3, k % 2 ? C[3] : C[4]);
+    }, 1.1);
+  }
+  // an azalea hedge: scalloped green with lots of bright azalea flowers, colour-blocked in layers
+  function azalea(v) {
+    const fl = [["#ff5fa0", "#ff8fbd", "#ffd0e3"], ["#ff8a5c", "#ffb08a", "#ffe0cc"]][v];
+    return bake(640, 230, (g) => {
+      g.translate(40, 0);
+      shadow(g, 280, 222, 268, 9);
+      seed = 61 + v * 5;
+      const base = []; for (let k = 0; k < 8; k++) base.push([40 + k * 68, 150 - Math.sin(k * 1.7) * 12, 62 + rnd() * 10]);
+      base.push([280, 230, 260 * 0.0 + 30]);
+      g.save(); g.beginPath(); g.rect(0, 0, 560, 222); g.clip();
+      puffs(g, base.concat(base.map(([x, y, r]) => [x, y + 50, r])), LEAFD, 6);
+      puffs(g, base.map(([x, y, r]) => [x - 6, y - 10, r * 0.82]), LEAF);
+      puffs(g, base.map(([x, y, r]) => [x - 14, y - 22, r * 0.45]), LEAFL);
+      g.restore();
+      g.beginPath(); g.moveTo(4, 222); g.lineTo(556, 222); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      for (let k = 0; k < 26; k++) { const x = 30 + rnd() * 500, y = 70 + rnd() * 110; flower(g, x, y, 13 + rnd() * 5, fl[k % 3 === 0 ? 2 : k % 2], fl[0]); }
+    }, 1.2);
+  }
+  // a clump of bamboo: green culms with their rings and leaf sprays (it sways live)
+  function bamboo() {
+    return bake(404, 900, (g) => {
+      g.translate(18, 0);
+      shadow(g, 160, 892, 110, 8);
+      for (const [x, lean, w] of [[110, -0.06, 26], [170, 0.03, 30], [228, 0.08, 24], [140, 0.12, 20]]) {
+        const top = 40 + Math.abs(lean) * 300;
+        const pt = (y) => [x + (892 - y) * lean, y];
+        g.beginPath(); g.moveTo(...pt(892)); g.lineTo(...pt(top)); g.strokeStyle = O; g.lineWidth = w + 10; g.stroke(); g.strokeStyle = "#8fcf74"; g.lineWidth = w; g.stroke();
+        g.beginPath(); g.moveTo(pt(892)[0] + w * 0.25, 892); g.lineTo(pt(top)[0] + w * 0.25, top); g.strokeStyle = "#76b85e"; g.lineWidth = w * 0.3; g.stroke();
+        for (let y = 860; y > top + 40; y -= 110) { const [nx] = pt(y); g.beginPath(); g.moveTo(nx - w * 0.6, y); g.quadraticCurveTo(nx, y + 8, nx + w * 0.6, y); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); }
+        for (let y = top + 60; y < 560; y += 90) {   // leaf sprays
+          const [nx] = pt(y), sd = (y / 90) % 2 ? 1 : -1;
+          for (let k = 0; k < 3; k++) { g.save(); g.translate(nx, y); g.rotate(sd * (0.5 + k * 0.35)); g.beginPath(); g.ellipse(sd * 46, 0, 46, 12, 0, 0, Math.PI * 2); fs(g, k % 2 ? LEAF : LEAFL, 4); g.restore(); }
+        }
+      }
+    }, 1.1);
+  }
+  function lily(v) {   // a lily pad on the water (and on v1 a pink lotus flower)
+    return bake(300, 130, (g) => {
+      ell(g, 150, 100, 130, 26); g.fillStyle = "rgba(255,255,255,.35)"; g.fill();
+      g.beginPath(); g.ellipse(140, 92, 110, 30, 0, 0.25, Math.PI * 2 - 0.05); g.lineTo(140, 92); g.closePath(); fs(g, "#7fc56e", 5);
+      g.beginPath(); g.moveTo(140, 92); g.lineTo(60, 86); g.moveTo(140, 92); g.lineTo(200, 74); g.moveTo(140, 92); g.lineTo(190, 112); g.strokeStyle = "#5fa45a"; g.lineWidth = 3; g.stroke();
+      if (v) {
+        for (const [a, r] of [[-0.9, 1], [-0.45, 1], [0, 1.08], [0.45, 1], [0.9, 1]]) { g.save(); g.translate(150, 80); g.rotate(a); g.beginPath(); g.ellipse(0, -36 * r, 14, 34 * r, 0, 0, Math.PI * 2); fs(g, a === 0 ? "#ffd0e0" : "#ff9fc0", 4); g.restore(); }
+        circ(g, 150, 70, 12); fs(g, GOLD, 3.5);
+      } else { ell(g, 200, 96, 40, 12); fs(g, "#92d07e", 4); }
+    });
+  }
+  function rocksArt() { return bake(420, 210, (g) => { shadow(g, 210, 202, 190, 8); rock(g, 130, 204, 190, 150, 5, true); rock(g, 290, 204, 160, 110, 5, false); rock(g, 220, 204, 90, 60, 4, true); for (let k = 0; k < 5; k++) { ell(g, 60 + k * 70, 198, 22, 10); fs(g, LEAF, 3); } }); }
+  function stonesArt() { return bake(600, 150, (g) => { for (const [x, w] of [[90, 120], [250, 140], [420, 110], [550, 80]]) { ell(g, x, 112, w / 2 + 8, 24); g.fillStyle = "rgba(255,255,255,.35)"; g.fill(); rock(g, x, 110, w, 46, 4, x === 250); } }); }
+
+  // ---------- the stone lantern (toro): its fire box window glows and flickers live ----------
+  const TL = { w: 240, h: 520, win: [120, 236, 56, 60] };
+  function stoneLantern() {
+    return bake(TL.w, TL.h, (g) => {
+      const lw = 5;
+      shadow(g, 120, 512, 90, 8);
+      rr(g, 40, 470, 160, 44, 10); fs(g, STONED, lw); rr(g, 60, 440, 120, 36, 10); fs(g, STONE, lw);
+      rr(g, 92, 300, 56, 146, 12); fs(g, STONE, lw); g.beginPath(); g.moveTo(100, 340); g.lineTo(140, 340); g.moveTo(100, 400); g.lineTo(140, 400); g.strokeStyle = STONED; g.lineWidth = 4; g.stroke();
+      rr(g, 50, 272, 140, 36, 10); fs(g, STONEL, lw);
+      rr(g, 70, 196, 100, 82, 10); fs(g, STONE, lw);
+      rr(g, TL.win[0] - TL.win[2] / 2, TL.win[1] - TL.win[3] / 2, TL.win[2], TL.win[3], 8); fs(g, "#ffe39a", lw);   // the window (the flame is drawn live)
+      // the roof cap: a broad curved cap with upturned edges, moss on it, and the jewel on top
+      g.beginPath(); g.moveTo(14, 196); g.quadraticCurveTo(40, 176, 70, 150); g.quadraticCurveTo(120, 110, 170, 150); g.quadraticCurveTo(200, 176, 226, 196); g.quadraticCurveTo(120, 206, 14, 196); g.closePath(); fs(g, STONE, lw);
+      g.beginPath(); g.moveTo(52, 172); g.quadraticCurveTo(120, 128, 190, 172); g.strokeStyle = MOSS; g.lineWidth = 10; g.stroke();
+      for (const x of [70, 105, 140, 172]) { circ(g, x, 164 - Math.sin((x - 52) / 138 * Math.PI) * 20, 7); g.fillStyle = MOSSD; g.fill(); }
+      rr(g, 100, 108, 40, 24, 8); fs(g, STONE, lw);
+      g.beginPath(); g.moveTo(120, 50); g.quadraticCurveTo(146, 82, 136, 104); g.lineTo(104, 104); g.quadraticCurveTo(94, 82, 120, 50); g.closePath(); fs(g, STONEL, lw);
+      flower(g, 70, 470, 10, "#ffd6e3"); flower(g, 176, 480, 9, "#fff2f6");
+    }, 1.4);
+  }
+  // the poles the lantern strings hang from: vermilion with a gold cap
+  function lpole() {
+    return bake(120, 900, (g) => {
+      shadow(g, 60, 894, 46, 7);
+      rr(g, 44, 60, 32, 836, 12); fs(g, VERM, 6); rr(g, 48, 70, 9, 800, 4); g.fillStyle = VERML; g.fill();
+      rr(g, 36, 840, 48, 56, 10); fs(g, INK, 6);
+      rr(g, 30, 52, 60, 22, 8); fs(g, GOLD, 5); circ(g, 60, 36, 18); fs(g, GOLD, 5); ell(g, 54, 30, 5, 4); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
+    }, 1.5);
+  }
+
+  // ---------- the vermilion arched bridge over the koi pond ----------
+  function vrail() {   // a bay of the bridge's railing: two vermilion rails between posts, a gold cap on each post
+    return bake(520, 280, (g) => {
+      const lw = 5;
+      for (const y of [110, 190]) { rr(g, 10, y, 500, 22, 8); fs(g, VERM, lw); rr(g, 14, y + 3, 492, 6, 3); g.fillStyle = VERML; g.fill(); }
+      for (const x of [40, 260, 480]) { rr(g, x - 18, 80, 36, 200, 8); fs(g, VERM, lw); rr(g, x - 12, 84, 8, 190, 3); g.fillStyle = VERML; g.fill(); rr(g, x - 22, 64, 44, 22, 8); fs(g, GOLD, lw); }
+      rr(g, 6, 252, 508, 26, 6); fs(g, VERMD, lw);
+    }, 1.5);
+  }
+  function vpost() {   // the bridge's end post: a tall vermilion post with a gold onion cap (giboshi)
+    return bake(180, 440, (g) => {
+      shadow(g, 90, 434, 60, 6);
+      rr(g, 62, 110, 56, 326, 10); fs(g, VERM, 6); rr(g, 68, 120, 12, 300, 5); g.fillStyle = VERML; g.fill();
+      rr(g, 52, 96, 76, 22, 8); fs(g, GOLDD, 5);
+      g.beginPath(); g.moveTo(90, 18); g.bezierCurveTo(100, 40, 136, 52, 126, 82); g.quadraticCurveTo(118, 100, 90, 100); g.quadraticCurveTo(62, 100, 54, 82); g.bezierCurveTo(44, 52, 80, 40, 90, 18); g.closePath(); fs(g, GOLD, 6);
+      ell(g, 76, 62, 8, 14, 0.3); g.fillStyle = "rgba(255,255,255,.6)"; g.fill();
+    }, 1.5);
+  }
+  // the moon bridge across the pond: a high round vermilion arch, its reflection making the full circle (1400 x 820, 1x)
+  const MOON = { w: 1400, h: 860, wl: 640 };
+  function moonBridge() {
+    return bake(MOON.w, MOON.h, (g) => {
+      const lw = 6, cx = 700, wl = MOON.wl, R = 470;
+      // the water
+      g.beginPath(); g.ellipse(cx, wl + 110, 690, 200, 0, Math.PI, 0); g.lineTo(1390, MOON.h); g.lineTo(10, MOON.h); g.closePath(); g.fillStyle = WATER; g.fill();
+      g.save(); g.clip();
+      // the reflection: the arch upside down, paler, broken by ripples
+      g.globalAlpha = 0.45; g.beginPath(); g.arc(cx, wl, R, 0, Math.PI); g.arc(cx, wl, R - 46, Math.PI, 0, true); g.closePath(); g.fillStyle = VERML; g.fill(); g.globalAlpha = 1;
+      g.fillStyle = WATER; for (let y = wl + 30; y < MOON.h; y += 46) g.fillRect(0, y, MOON.w, 9);
+      g.strokeStyle = WATERL; g.lineWidth = 5; for (let k = 0; k < 9; k++) { const y = wl + 40 + k * 22, x = 200 + ((k * 337) % 1000); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 90, y); g.stroke(); }
+      g.restore();
+      g.beginPath(); g.ellipse(cx, wl + 110, 690, 200, 0, Math.PI, 0); g.strokeStyle = WATERD; g.lineWidth = 5; g.stroke();
+      // the arch itself: the deck's underside, the deck, railings with posts all the way over
+      g.beginPath(); g.arc(cx, wl, R, Math.PI, 0); g.arc(cx, wl, R - 46, 0, Math.PI, true); g.closePath(); fs(g, VERM, lw);
+      g.beginPath(); g.arc(cx, wl, R - 12, Math.PI * 1.05, Math.PI * 1.95); g.strokeStyle = VERML; g.lineWidth = 6; g.stroke();
+      g.beginPath(); g.arc(cx, wl, R + 4, Math.PI, 0); g.strokeStyle = O; g.lineWidth = lw * 2.6; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = lw * 1.2; g.stroke();
+      for (const off of [70, 120]) { g.beginPath(); g.arc(cx, wl, R + off, Math.PI * 1.04, Math.PI * 1.96); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = VERM; g.lineWidth = 8; g.stroke(); }
+      for (let k = 0; k <= 14; k++) {
+        const a = Math.PI * (1.04 + k / 14 * 0.92), x0 = cx + Math.cos(a) * (R + 6), y0 = wl + Math.sin(a) * (R + 6), x1 = cx + Math.cos(a) * (R + 128), y1 = wl + Math.sin(a) * (R + 128);
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = VERM; g.lineWidth = 8; g.stroke();
+        if (k === 0 || k === 14 || k === 7) { circ(g, x1, y1, 13); fs(g, GOLD, 5); }
+      }
+      // the banks at each foot: stones and azaleas, and a stone lantern on the left
+      rock(g, 210, wl + 40, 200, 90, 5, true); rock(g, 1190, wl + 40, 220, 100, 5, true);
+      for (const [x, y] of [[120, wl + 20], [1290, wl + 14]]) { puffs(g, [[x, y, 40], [x + 40, y + 10, 34], [x - 36, y + 12, 30]], LEAF, 5); flower(g, x, y - 10, 14, "#ff6fa8"); flower(g, x + 32, y + 2, 12, "#ffd0e3"); }
+      // lily pads on the water
+      for (const [x, y, s] of [[420, 730, 1], [900, 760, 1.2], [1100, 690, 0.8], [300, 690, 0.8]]) { g.beginPath(); g.ellipse(x, y, 56 * s, 16 * s, 0, 0.3, Math.PI * 2); g.lineTo(x, y); g.closePath(); fs(g, "#7fc56e", 4); }
+      circ(g, 900, 744, 14); fs(g, "#ff9fc0", 4);
+    }, 1);
+  }
+  // a little island in the pond: a cloud-pruned pine, a stone lantern, rocks and a tiny vermilion shrine (1100 x 800, 1x)
+  function isleArt() {
+    return bake(1100, 800, (g) => {
+      const lw = 6;
+      g.beginPath(); g.ellipse(550, 740, 540, 70, 0, 0, Math.PI * 2); g.fillStyle = WATERL; g.fill();
+      g.beginPath(); g.moveTo(80, 740); g.quadraticCurveTo(200, 560, 550, 540); g.quadraticCurveTo(900, 560, 1020, 740); g.closePath(); fs(g, MOSS, lw);
+      g.save(); g.clip(); g.fillStyle = MOSSD; g.fillRect(0, 690, 1100, 60); for (let k = 0; k < 12; k++) { circ(g, 120 + k * 75, 620 + (k % 3) * 18, 16); g.fillStyle = "#b5dc8e"; g.fill(); } g.restore();
+      // the pine: a twisting trunk and flat cloud pads of needles
+      bough(g, bez([300, 700], [260, 560], [380, 470], [320, 330], 7), 46, 20, lw);
+      bough(g, bez([320, 420], [400, 380], [470, 380], [540, 340], 5), 22, 10, lw);
+      for (const [x, y, w] of [[320, 300, 150], [200, 400, 110], [520, 320, 120], [420, 220, 100]]) {
+        g.beginPath(); g.ellipse(x, y, w, w * 0.36, 0, 0, Math.PI * 2); fs(g, PINED, lw);
+        g.beginPath(); g.ellipse(x - 8, y - 8, w * 0.84, w * 0.26, 0, 0, Math.PI * 2); g.fillStyle = PINE; g.fill();
+        g.strokeStyle = PINEL; g.lineWidth = 4; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x - w * 0.6 + k * w * 0.3, y - 4, w * 0.12, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+      }
+      // the little shrine: a vermilion box with a curved roof, a tiny torii in front
+      rr(g, 690, 520, 160, 120, 8); fs(g, VERM, lw); rr(g, 730, 550, 80, 90, 6); fs(g, "#5a3a32", lw * 0.8);
+      roof(g, 770, 520, 240, 70, 14, COPPER, COPPERD, COPPERL, 5);
+      for (const x of [880, 960]) { rr(g, x - 9, 560, 18, 140, 5); fs(g, VERM, 4); }
+      g.beginPath(); g.moveTo(860, 566); g.quadraticCurveTo(920, 554, 982, 566); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = INK; g.lineWidth = 9; g.stroke();
+      rr(g, 868, 590, 104, 12, 4); fs(g, VERM, 4);
+      // a stone lantern and rocks
+      rock(g, 600, 712, 120, 70, 5, true); rock(g, 990, 716, 110, 60, 5, false); rock(g, 160, 716, 130, 70, 5, true);
+      rr(g, 470, 640, 50, 80, 8); fs(g, STONE, 5); rr(g, 450, 610, 90, 36, 10); fs(g, STONEL, 5); rr(g, 476, 618, 38, 22, 6); fs(g, "#ffe39a", 4);
+      g.beginPath(); g.moveTo(430, 610); g.quadraticCurveTo(495, 560, 560, 610); g.closePath(); fs(g, STONE, 5);
+      for (let k = 0; k < 10; k++) flower(g, 180 + k * 80, 690 + (k % 2) * 12, 10, k % 2 ? "#ffd6e3" : "#ff9dbd");
+    }, 1);
+  }
+
+  // ---------- the torii gates up the shrine approach (1700 x 1250 at 1x, WORLD_W 4400: posts just outside the road) ----------
+  const TO = { w: 1700, h: 1250 };
+  function toriiArt() {
+    return bake(TO.w, TO.h, (g) => {
+      const lw = 7, cx = 850;
+      for (const x of [122, 1578]) {
+        shadow(g, x, 1244, 80, 8);
+        g.beginPath(); g.moveTo(x - 40, 1250); g.lineTo(x - 34, 300); g.lineTo(x + 34, 300); g.lineTo(x + 40, 1250); g.closePath(); fs(g, VERM, lw);
+        g.beginPath(); g.moveTo(x - 30, 1180); g.lineTo(x - 22, 320); g.lineTo(x - 8, 320); g.lineTo(x - 14, 1180); g.closePath(); g.fillStyle = VERML; g.fill();
+        g.beginPath(); g.moveTo(x + 14, 1180); g.lineTo(x + 18, 320); g.lineTo(x + 30, 320); g.lineTo(x + 34, 1180); g.closePath(); g.fillStyle = VERMD; g.fill();
+        rr(g, x - 52, 1150, 104, 100, 12); fs(g, INK, lw);   // the black foot wraps
+        rr(g, x - 46, 1160, 30, 80, 6); g.fillStyle = "rgba(255,255,255,.14)"; g.fill();
+        rr(g, x - 62, 1232, 124, 18, 6); fs(g, STONED, lw * 0.7);
+      }
+      // the lower tie beam (nuki), through the posts and out past them, its ends wedged
+      rr(g, 40, 390, 1620, 62, 12); fs(g, VERM, lw); rr(g, 52, 398, 1596, 14, 6); g.fillStyle = VERML; g.fill();
+      for (const x of [122, 1578]) { rr(g, x - 12, 382, 24, 78, 5); fs(g, VERMD, lw * 0.6); }
+      // the centre strut and its plaque (gaku): a black board, a gold border, a gold blossom
+      rr(g, cx - 34, 250, 68, 150, 8); fs(g, VERM, lw);
+      rr(g, cx - 92, 216, 184, 224, 14); fs(g, INK, lw); rr(g, cx - 76, 232, 152, 192, 10); g.strokeStyle = GOLD; g.lineWidth = 8; g.stroke();
+      flower(g, cx, 328, 58, GOLD, GOLDD); circ(g, cx, 328, 12); fs(g, GOLDL, 3);
+      // the upper beams: a vermilion lintel (shimaki) under the black top beam (kasagi), sweeping up at both ends
+      const beam = (y0, th, ext, lift, col, lit) => {
+        g.beginPath(); g.moveTo(cx - 850 + ext, y0 - lift); g.quadraticCurveTo(cx - 520, y0 + 8, cx, y0 + 10); g.quadraticCurveTo(cx + 520, y0 + 8, cx + 850 - ext, y0 - lift);
+        g.lineTo(cx + 850 - ext - 8, y0 - lift + th); g.quadraticCurveTo(cx + 520, y0 + th + 8, cx, y0 + th + 10); g.quadraticCurveTo(cx - 520, y0 + th + 8, cx - 850 + ext + 8, y0 - lift + th); g.closePath(); fs(g, col, lw);
+        if (lit) { g.beginPath(); g.moveTo(cx - 800 + ext, y0 - lift + 10); g.quadraticCurveTo(cx - 520, y0 + 18, cx, y0 + 20); g.quadraticCurveTo(cx + 520, y0 + 18, cx + 800 - ext, y0 - lift + 10); g.strokeStyle = lit; g.lineWidth = 7; g.stroke(); }
+      };
+      beam(184, 56, 52, 40, VERM, VERML);
+      beam(120, 58, 26, 76, INK, "rgba(255,255,255,.2)");
+      for (const s of [-1, 1]) { circ(g, cx + s * 818, 120 - 76 + 26, 15); fs(g, GOLD, 5); }   // gold caps on the beam ends
+    }, 1);
+  }
+
+  // ---------- THE FIVE-STOREY PAGODA (1000 x 2000 at 1x): wind bells at every eave swing live ----------
+  const PG = { w: 1000, h: 2000, bells: [], ring: null };
+  function pagoda() {
+    PG.bells.length = 0;
+    return bake(PG.w, PG.h, (g) => {
+      const lw = 7, cx = 500;
+      shadow(g, cx, 1992, 420, 12);
+      // the stone platform and steps
+      rr(g, 110, 1900, 780, 96, 12); fs(g, STONE, lw); rr(g, 170, 1860, 660, 50, 10); fs(g, STONEL, lw);
+      for (let k = 0; k < 3; k++) { rr(g, 420 - k * 14, 1910 + k * 28, 160 + k * 28, 26, 5); fs(g, STONED, 4); }
+      let y = 1862;
+      for (let k = 0; k < 5; k++) {
+        const bw = 400 - k * 48, bh = k ? 148 : 196, rw = bw + 300 - k * 14, rh = 104 - k * 4;
+        // the storey: white walls between vermilion pillars, a lattice window (a door on the ground floor)
+        rr(g, cx - bw / 2, y - bh, bw, bh, 6); fs(g, PLASTER, lw);
+        for (const u of [0, 0.33, 0.67, 1]) { const x = cx - bw / 2 + u * bw; rr(g, x - 14, y - bh, 28, bh, 5); fs(g, VERM, lw * 0.7); }
+        rr(g, cx - bw / 2, y - bh + 26, bw, 18, 4); fs(g, VERM, lw * 0.6);
+        if (k === 0) { rr(g, cx - 60, y - 150, 120, 150, 6); fs(g, "#6a4436", lw); for (const x of [cx - 30, cx + 30]) { circ(g, x, y - 76, 7); fs(g, GOLD, 3); } }
+        else { rr(g, cx - 44, y - bh + 54, 88, bh - 70, 5); fs(g, "#e9d3b0", lw * 0.7); g.beginPath(); for (let j = 1; j < 4; j++) { g.moveTo(cx - 44 + j * 22, y - bh + 54); g.lineTo(cx - 44 + j * 22, y - 16); } g.moveTo(cx - 44, y - bh / 2 + 10); g.lineTo(cx + 44, y - bh / 2 + 10); g.strokeStyle = WOODD; g.lineWidth = 4; g.stroke(); }
+        // a balcony railing round the upper storeys
+        if (k) { rr(g, cx - bw / 2 - 26, y - 34, bw + 52, 16, 5); fs(g, VERM, lw * 0.6); for (let j = 0; j <= 8; j++) { rr(g, cx - bw / 2 - 22 + j * (bw + 44) / 8 - 4, y - 34, 8, 34, 3); fs(g, VERMD, 3); } }
+        // the bracket band under the eave: dark wood with little vermilion blocks
+        const ty = y - bh;
+        rr(g, cx - bw / 2 - 40, ty - 34, bw + 80, 36, 6); fs(g, DARKW, lw * 0.7);
+        for (let j = 0; j < 9; j++) { rr(g, cx - bw / 2 - 30 + j * (bw + 60) / 8 - 9, ty - 30, 18, 22, 3); fs(g, VERM, 3); }
+        const tips = roof(g, cx, ty - 30, rw, rh, 34 - k * 3, COPPER, COPPERD, COPPERL, 6);
+        for (const [tx, tyy] of tips) PG.bells.push([tx, tyy + 6]);
+        y = ty - 30 - rh + 18;
+      }
+      // the spire: a gold pole with nine rings, a flame-wheel and a jewel on top
+      rr(g, cx - 54, y - 40, 108, 44, 8); fs(g, GOLDD, lw);
+      rr(g, cx - 14, y - 400, 28, 370, 8); fs(g, GOLD, lw * 0.8);
+      for (let k = 0; k < 9; k++) { ell(g, cx, y - 66 - k * 30, 44 - k * 2.4, 10); fs(g, GOLD, 5); }
+      PG.ring = [cx, y - 360];
+      g.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.moveTo(cx, y - 360); g.quadraticCurveTo(cx + Math.cos(a + 0.4) * 46, y - 360 + Math.sin(a + 0.4) * 28, cx + Math.cos(a) * 54, y - 360 + Math.sin(a) * 32); } g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke();
+      g.beginPath(); g.moveTo(cx, y - 480); g.bezierCurveTo(cx + 24, y - 444, cx + 28, y - 414, cx, y - 400); g.bezierCurveTo(cx - 28, y - 414, cx - 24, y - 444, cx, y - 480); g.closePath(); fs(g, GOLD, lw * 0.8);
+      // blossom trees at its feet
+      bloomCloud(g, [[170, 1850, 96], [110, 1900, 66], [830, 1850, 96], [890, 1900, 62]], BLOOM[0], 6, 77);
+    }, 1);
+  }
+  // the temple bell in its belfry (shoro): the bell and the striker log are drawn live (900 x 1000 at 1x)
+  const BF = { w: 900, h: 1000, bell: [450, 352], log: [450, 520] };
+  function belfry() {
+    return bake(BF.w, BF.h, (g) => {
+      const lw = 7;
+      shadow(g, 450, 994, 420, 10);
+      rr(g, 50, 880, 800, 116, 14); fs(g, STONE, lw);
+      g.save(); rr(g, 50, 880, 800, 116, 14); g.clip(); g.strokeStyle = STONED; g.lineWidth = 4; g.beginPath();
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 9; c++) { const x = 50 + c * 100 + (r % 2) * 50, yy = 880 + r * 40; g.moveTo(x, yy); g.lineTo(x, yy + 40); g.moveTo(50, yy); g.lineTo(850, yy); }
+      g.stroke(); g.restore();
+      for (let k = 0; k < 3; k++) { rr(g, 360 - k * 16, 960 - k * 10 + 30, 180 + k * 32, 22, 5); fs(g, STONED, 4); }
+      // the four posts (the back two darker), the tie beams
+      for (const [x, back] of [[200, true], [700, true], [120, false], [780, false]]) { g.beginPath(); g.moveTo(x - (back ? 18 : 26), 884); g.lineTo(x - (back ? 15 : 22), 300); g.lineTo(x + (back ? 15 : 22), 300); g.lineTo(x + (back ? 18 : 26), 884); g.closePath(); fs(g, back ? VERMD : VERM, lw); if (!back) { rr(g, x - 14, 320, 8, 540, 3); g.fillStyle = VERML; g.fill(); } }
+      rr(g, 80, 300, 740, 40, 8); fs(g, VERM, lw); rr(g, 90, 306, 720, 8, 3); g.fillStyle = VERML; g.fill();
+      rr(g, 96, 620, 708, 26, 6); fs(g, VERM, lw * 0.8);
+      // the roof: a broad curved roof, tile rows, gold at the tips
+      roof(g, 450, 290, 836, 220, 40, TILE, TILED, TILEL, 7);
+      rr(g, 160, 286, 580, 26, 6); fs(g, DARKW, lw * 0.6);
+      for (let j = 0; j < 8; j++) { rr(g, 180 + j * 75, 288, 22, 20, 3); fs(g, VERM, 3); }
+      // azaleas round the base
+      puffs(g, [[96, 874, 44], [146, 884, 38], [804, 874, 44], [754, 886, 36]], LEAF, 5);
+      for (const [x, y] of [[96, 852], [140, 868], [804, 854], [760, 870], [116, 884]]) flower(g, x, y, 13, "#ff6fa8");
+    }, 1);
+  }
+  function bellArt() {   // the bronze temple bell: banded, with a grid of knobs on its shoulder, a striking boss
+    return bake(260, 340, (g) => {
+      const lw = 6;
+      rr(g, 100, 6, 60, 40, 10); fs(g, BRONZED, lw);
+      g.beginPath(); g.moveTo(130, 30); g.quadraticCurveTo(40, 34, 40, 140); g.lineTo(32, 310); g.quadraticCurveTo(130, 328, 228, 310); g.lineTo(220, 140); g.quadraticCurveTo(220, 34, 130, 30); g.closePath(); fs(g, BRONZE, lw);
+      g.save(); g.clip(); g.fillStyle = BRONZED; g.fillRect(170, 0, 80, 340); g.fillStyle = "rgba(255,255,255,.16)"; g.fillRect(52, 0, 30, 340);
+      g.strokeStyle = BRONZED; g.lineWidth = 6; for (const y of [150, 230, 290]) { g.beginPath(); g.moveTo(0, y); g.lineTo(260, y); g.stroke(); } g.beginPath(); g.moveTo(130, 150); g.lineTo(130, 290); g.stroke();
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { circ(g, 70 + c * 18 + (r % 2) * 9, 70 + r * 22, 6); g.fillStyle = BRONZEL; g.fill(); circ(g, 140 + c * 18 + (r % 2) * 9, 70 + r * 22, 6); g.fill(); }
+      g.restore();
+      circ(g, 92, 262, 18); fs(g, BRONZEL, 4); circ(g, 92, 262, 7); g.fillStyle = GOLD; g.fill();
+    }, 1.5);
+  }
+  function logArt() {   // the striker log on its ropes
+    return bake(330, 70, (g) => { rr(g, 8, 14, 314, 46, 23); fs(g, "#d8b07c", 6); circ(g, 30, 37, 16); fs(g, "#efd3a6", 4); g.beginPath(); g.arc(30, 37, 8, 0, Math.PI * 1.5); g.strokeStyle = WOODD; g.lineWidth = 3; g.stroke(); for (const x of [120, 210]) { rr(g, x, 10, 14, 54, 4); fs(g, "#f3d58e", 3); } }, 1.5);
+  }
+
+  // ---------- the village: the tea house (1600 x 1300 at 1x), its clock and the giant teacup drawn live ----------
+  const TH = { w: 1600, h: 1300, clock: [800, 360, 84], cup: [800, 836], lants: [[290, 552], [1310, 552]] };
+  function teaHouse() {
+    return bake(TH.w, TH.h, (g) => {
+      const lw = 7;
+      shadow(g, 800, 1294, 760, 12);
+      rr(g, 60, 1236, 1480, 62, 10); fs(g, STONE, lw);
+      rr(g, 640, 1240, 320, 26, 5); fs(g, STONEL, 4);
+      // the ground floor: dark wood posts, shoji, the doorway with its noren (a teacup on it), warm light inside
+      rr(g, 100, 880, 1400, 360, 6); fs(g, "#8a5e44", lw);
+      shoji(g, 140, 920, 320, 300, 5, 4, 5); shoji(g, 1140, 920, 320, 300, 5, 4, 5);
+      rr(g, 540, 900, 520, 336, 6); fs(g, "#f7cf8a", lw);
+      g.fillStyle = "rgba(255,240,200,.6)"; g.fillRect(560, 1080, 480, 150);
+      for (const x of [100, 500, 1060, 1460]) { rr(g, x, 880, 40, 360, 6); fs(g, DARKW, lw * 0.8); }
+      noren(g, 552, 900, 496, 190, INDIGO, 5, (x, y, s) => {
+        g.save(); g.translate(x, y); g.strokeStyle = CREAM;
+        g.beginPath(); g.moveTo(-s, -s * 0.3); g.lineTo(s, -s * 0.3); g.quadraticCurveTo(s, s * 0.9, 0, s * 0.9); g.quadraticCurveTo(-s, s * 0.9, -s, -s * 0.3); g.closePath(); g.fillStyle = CREAM; g.fill();
+        g.beginPath(); g.arc(s * 1.05, s * 0.15, s * 0.32, -1.2, 1.4); g.lineWidth = s * 0.16; g.stroke();
+        g.beginPath(); g.moveTo(-s * 0.3, -s * 0.6); g.quadraticCurveTo(-s * 0.5, -s * 0.9, -s * 0.2, -s * 1.2); g.moveTo(s * 0.25, -s * 0.6); g.quadraticCurveTo(s * 0.05, -s * 0.9, s * 0.35, -s * 1.2); g.lineWidth = s * 0.12; g.stroke();
+        g.restore();
+        for (const xx of [x - 160, x + 160]) flower(g, xx, y + 10, s * 0.55, "#ffc2d6");
+      });
+      // a little bench out front with a red cloth, a potted pine by the door
+      rr(g, 1180, 1170, 260, 26, 6); fs(g, "#e2483e", lw * 0.8); for (const x of [1200, 1410]) { rr(g, x, 1190, 16, 48, 4); fs(g, DARKW, 4); }
+      g.beginPath(); g.moveTo(400, 1236); g.lineTo(390, 1176); g.lineTo(480, 1176); g.lineTo(470, 1236); g.closePath(); fs(g, "#5f7fa6", 5);
+      bough(g, [[436, 1176], [430, 1130], [440, 1090]], 16, 10, 5);
+      for (const [x, y, w] of [[436, 1100, 70], [400, 1066, 46], [470, 1058, 50]]) { ell(g, x, y, w, w * 0.4); fs(g, PINE, 5); ell(g, x - 4, y - 5, w * 0.7, w * 0.22); g.fillStyle = PINEL; g.fill(); }
+      // the porch roof over the ground floor (the giant teacup sits on its middle, drawn live)
+      roof(g, 800, 880, 1500, 92, 14, TILE, TILED, TILEL, 6);
+      rr(g, 690, 820, 220, 30, 8); fs(g, WOODD, 5);
+      // the upper floor: plaster and dark beams, round lattice windows, a vermilion balcony
+      rr(g, 180, 530, 1240, 280, 6); fs(g, PLASTER, lw);
+      for (const x of [180, 480, 1120, 1390]) { rr(g, x, 530, 30, 280, 4); fs(g, DARKW, 5); }
+      rr(g, 180, 600, 1240, 22, 4); fs(g, DARKW, 5);
+      for (const x of [330, 1270]) { circ(g, x, 700, 74); fs(g, SHOJI, lw); g.save(); circ(g, x, 700, 74); g.clip(); g.strokeStyle = WOODD; g.lineWidth = 5; g.beginPath(); for (let k = -3; k <= 3; k++) { g.moveTo(x + k * 22, 620); g.lineTo(x + k * 22, 780); g.moveTo(x - 80, 700 + k * 22); g.lineTo(x + 80, 700 + k * 22); } g.stroke(); g.restore(); circ(g, x, 700, 74); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
+      shoji(g, 560, 640, 480, 150, 5, 6, 3);
+      rr(g, 150, 776, 1300, 22, 6); fs(g, VERM, lw * 0.8);
+      for (let j = 0; j <= 20; j++) { rr(g, 160 + j * 64 - 5, 776, 10, 44, 3); fs(g, VERMD, 3); }
+      // the big roof with its gable: a carved wooden fan pattern, the clock in the middle (drawn live), gold ridge ends
+      roof(g, 800, 540, 1520, 260, 46, TILE, TILED, TILEL, 7);
+      g.beginPath(); g.moveTo(560, 470); g.lineTo(800, 190); g.lineTo(1040, 470); g.closePath(); fs(g, WOODL, lw);
+      g.save(); g.beginPath(); g.moveTo(560, 470); g.lineTo(800, 190); g.lineTo(1040, 470); g.closePath(); g.clip();
+      g.strokeStyle = WOODD; g.lineWidth = 5; for (let r = 40; r < 300; r += 34) { g.beginPath(); g.arc(800, 480, r, Math.PI, 0); g.stroke(); }
+      for (let k = 0; k < 9; k++) { const a = Math.PI + k / 8 * Math.PI; g.beginPath(); g.moveTo(800, 480); g.lineTo(800 + Math.cos(a) * 300, 480 + Math.sin(a) * 300); g.stroke(); }
+      g.restore();
+      g.beginPath(); g.moveTo(540, 480); g.lineTo(800, 176); g.lineTo(1060, 480); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = VERM; g.lineWidth = 20; g.stroke();
+      circ(g, 800, 196, 30); fs(g, GOLD, 6); flower(g, 800, 196, 22, GOLDL, GOLDD);
+      circ(g, TH.clock[0], TH.clock[1], TH.clock[2] + 26); fs(g, WOODD, lw);   // the clock's carved surround
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; circ(g, TH.clock[0] + Math.cos(a) * (TH.clock[2] + 14), TH.clock[1] + Math.sin(a) * (TH.clock[2] + 14), 8); g.fillStyle = GOLD; g.fill(); }
+      // the hanging sign
+      rr(g, 1180, 470, 220, 70, 12); fs(g, INK, 6); rr(g, 1190, 480, 200, 50, 8); g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke(); words(g, "Blossom Tea", 1290, 506, 180, 34, GOLDL);
+      // blossom trees at both ends
+      bloomCloud(g, [[118, 920, 92], [124, 790, 76], [1482, 920, 92], [1476, 800, 76]], BLOOM[1], 6, 91);
+    }, 1);
+  }
+  // a stand-in teacup, in case The Usual's own cup can't be read (offline before it was kept)
+  function cupFallback() {
+    return bake(300, 230, (g) => {
+      ell(g, 150, 210, 125, 22); fs(g, CREAM, 6);
+      g.beginPath(); g.moveTo(60, 70); g.lineTo(240, 70); g.bezierCurveTo(240, 160, 205, 205, 150, 205); g.bezierCurveTo(95, 205, 60, 160, 60, 70); g.closePath(); fs(g, CREAM, 6);
+      g.beginPath(); g.arc(256, 120, 30, -1.4, 1.4); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 9; g.stroke();
+      g.beginPath(); g.moveTo(66, 108); g.quadraticCurveTo(150, 126, 234, 108); g.strokeStyle = GOLD; g.lineWidth = 9; g.stroke();
+      ell(g, 150, 70, 90, 24); fs(g, CREAM, 6); ell(g, 150, 72, 76, 17); g.fillStyle = "#e9b16a"; g.fill();
+      flower(g, 150, 156, 22, "#ff9dbd");
+    }, 1.5);
+  }
+  // the mochi and dango stall: a wooden cart, an awning with a scalloped hem, a red parasol over a red bench,
+  // skewers of three-colour dango, mochi on a plate, and a steamer basket (its steam drawn live from DG.steam)
+  const DG = { w: 1000, h: 900, steam: [262, 440] };
+  function dangoStall() {
+    return bake(DG.w, DG.h, (g) => {
+      const lw = 6;
+      shadow(g, 500, 892, 460, 10);
+      // the red parasol and the bench (on the right)
+      rr(g, 860, 300, 14, 590, 5); fs(g, WOODD, 4);
+      g.beginPath(); g.moveTo(640, 360); g.quadraticCurveTo(866, 160, 994, 352); g.quadraticCurveTo(866, 330, 640, 360); g.closePath(); fs(g, "#e2483e", lw);
+      g.strokeStyle = "#ff8a6e"; g.lineWidth = 4; for (let k = 0; k < 7; k++) { const x = 650 + k * 52; g.beginPath(); g.moveTo(866, 236); g.lineTo(x, 352 - Math.abs(k - 3) * 4); g.stroke(); }
+      circ(g, 866, 236, 14); fs(g, GOLD, 4);
+      rr(g, 690, 770, 290, 28, 6); fs(g, "#e2483e", lw); for (const x of [710, 950]) { rr(g, x, 796, 16, 90, 4); fs(g, DARKW, 4); }
+      // the cart: plank body with its grain, two big wheels
+      rr(g, 130, 560, 520, 250, 10); fs(g, WOOD, lw);
+      g.strokeStyle = WOODD; g.lineWidth = 4; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(134, 560 + k * 50); g.lineTo(646, 560 + k * 50); g.stroke(); }
+      for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(170 + k * 80, 570 + (k % 2) * 50); g.quadraticCurveTo(200 + k * 80, 580 + (k % 2) * 50, 220 + k * 80, 570 + (k % 2) * 50); g.strokeStyle = WOODL; g.lineWidth = 3; g.stroke(); }
+      for (const x of [220, 560]) { circ(g, x, 820, 70); fs(g, DARKW, lw); circ(g, x, 820, 54); fs(g, WOOD, lw * 0.6); g.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.moveTo(x, 820); g.lineTo(x + Math.cos(a) * 54, 820 + Math.sin(a) * 54); } g.strokeStyle = DARKW; g.lineWidth = 6; g.stroke(); circ(g, x, 820, 14); fs(g, GOLD, 4); }
+      // a little noren across the front with a dango on it
+      noren(g, 170, 600, 440, 120, "#ff9dbd", 5, (x, y, s) => { g.beginPath(); g.moveTo(x - s * 1.6, y + s * 0.2); g.lineTo(x + s * 1.6, y - s * 0.2); g.strokeStyle = WOODD; g.lineWidth = 6; g.stroke(); circ(g, x - s * 0.9, y + s * 0.1, s * 0.5); fs(g, "#ff6f9c", 4); circ(g, x, y, s * 0.5); fs(g, CREAM, 4); circ(g, x + s * 0.9, y - s * 0.1, s * 0.5); fs(g, "#8fd06e", 4); });
+      // posts and the little tiled roof, an awning with a scalloped hem (pink and cream scallops)
+      for (const x of [150, 630]) { rr(g, x - 12, 250, 24, 320, 5); fs(g, DARKW, 5); }
+      roof(g, 390, 270, 620, 110, 18, TILE, TILED, TILEL, 6);
+      rr(g, 110, 268, 560, 56, 8); fs(g, CREAM, lw);
+      for (let k = 0; k < 10; k++) { g.beginPath(); g.arc(138 + k * 56, 322, 28, 0, Math.PI); g.closePath(); fs(g, k % 2 ? "#ffc2d6" : CREAM, 5); }
+      words(g, "Mochi & Dango", 390, 297, 500, 36, O);
+      // the counter: the steamer stack, dango skewers in a holder, mochi on a plate
+      rr(g, 120, 540, 540, 28, 8); fs(g, WOODL, lw);
+      for (let k = 0; k < 2; k++) { rr(g, 180, 500 - k * 40, 164, 40, 8); fs(g, "#e6c27e", 5); g.strokeStyle = "#c99a52"; g.lineWidth = 3; g.beginPath(); g.moveTo(184, 520 - k * 40); g.lineTo(340, 520 - k * 40); g.stroke(); }
+      ell(g, 262, 460, 86, 18); fs(g, "#d9ae66", 5);
+      rr(g, 390, 500, 90, 44, 8); fs(g, DARKW, 5);
+      for (let k = 0; k < 5; k++) {
+        const x = 402 + k * 17, top = 360 + (k % 2) * 16, tilt = (k - 2) * 0.06;
+        g.save(); g.translate(x, 500); g.rotate(tilt);
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, top - 500); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = "#f3d58e"; g.lineWidth = 3; g.stroke();
+        [["#8fd06e", 0], [CREAM, 1], ["#ff8fb0", 2]].forEach(([c, j]) => { circ(g, 0, top - 500 + 30 + j * 32, 17); fs(g, c, 4); });
+        g.restore();
+      }
+      ell(g, 560, 538, 70, 14); fs(g, CREAM, 5);
+      for (const [x, y, c] of [[530, 520, CREAM], [570, 518, "#ffc2d6"], [550, 500, CREAM], [596, 526, "#ffc2d6"]]) { ell(g, x, y, 24, 16); fs(g, c, 4); }
+      ell(g, 520, 528, 22, 10, -0.4); fs(g, "#8fd06e", 3);
+      chochin(g, 150, 390, 56, 80, "#ff6f5e", 5);
+    }, 1);
+  }
+  // a wooden town house (machiya): stone footing, dark timber, a lattice front, a noren doorway, a small porch roof,
+  // plaster upstairs with a round window and a flower box, a tiled roof. v1 has a shop window of bowls and cups.
+  function machiya(v) {
+    const nc = ["#9a7fd4", "#3fa39a"][v];
+    return bake(1000, 860, (g) => {
+      const lw = 6;
+      shadow(g, 500, 852, 470, 10);
+      rr(g, 50, 820, 900, 38, 6); fs(g, STONE, lw);
+      rr(g, 70, 520, 860, 302, 4); fs(g, "#8a5e44", lw);
+      // the lattice (a fine grid with crossbars, so it reads as woodwork, never as stripes)
+      const lx = v ? 560 : 100, lwid = 340;
+      rr(g, lx, 550, lwid, 250, 4); fs(g, "#f3dcb4", lw * 0.7);
+      g.strokeStyle = DARKW; g.lineWidth = 5; g.beginPath();
+      for (let k = 1; k < 14; k++) { g.moveTo(lx + k * lwid / 14, 550); g.lineTo(lx + k * lwid / 14, 800); }
+      for (let k = 1; k < 4; k++) { g.moveTo(lx, 550 + k * 62); g.lineTo(lx + lwid, 550 + k * 62); }
+      g.stroke();
+      if (v) {   // the shop window: shelves of bowls and little cups
+        rr(g, 110, 560, 300, 240, 4); fs(g, "#f7d79a", lw * 0.7);
+        for (const y of [640, 730]) { rr(g, 116, y, 288, 12, 3); fs(g, WOODD, 3); }
+        for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { const x = 150 + c * 70, y = 640 + r * 90; g.beginPath(); g.moveTo(x - 24, y - 34); g.lineTo(x + 24, y - 34); g.quadraticCurveTo(x + 24, y, x, y); g.quadraticCurveTo(x - 24, y, x - 24, y - 34); g.closePath(); fs(g, [CREAM, "#9fd3e6", "#ffc2d6", "#ffe39a"][(r + c) % 4], 4); g.beginPath(); g.moveTo(x - 22, y - 22); g.lineTo(x + 22, y - 22); g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke(); }
+        noren(g, 430, 560, 120, 130, nc, 4, (x, y, s) => flower(g, x, y, s, CREAM));
+      } else {
+        noren(g, 480, 556, 240, 150, nc, 5, (x, y, s) => flower(g, x, y, s * 1.1, CREAM, "#ffc2d6"));
+        rr(g, 490, 706, 220, 114, 4); fs(g, "#5a3a32", lw * 0.7);
+        for (const [x, c] of [[780, "#ff6fa8"], [860, GOLD]]) { g.beginPath(); g.moveTo(x - 30, 820); g.lineTo(x - 24, 770); g.lineTo(x + 24, 770); g.lineTo(x + 30, 820); g.closePath(); fs(g, "#c97a5a", 4); puffs(g, [[x, 750, 30], [x - 20, 762, 20], [x + 20, 760, 22]], LEAF, 4); flower(g, x - 6, 744, 11, c); flower(g, x + 14, 756, 9, c); }
+      }
+      for (const x of [70, 470, 900]) { rr(g, x, 520, 30, 302, 5); fs(g, DARKW, lw * 0.7); }
+      chochin(g, v ? 420 : 760, 600, 50, 70, v ? "#ffd06e" : "#ff6f5e", 5);
+      // the porch roof
+      roof(g, 500, 524, 930, 78, 10, TILE, TILED, TILEL, 6);
+      // upstairs
+      rr(g, 110, 240, 780, 230, 4); fs(g, PLASTER, lw);
+      for (const x of [110, 860]) { rr(g, x, 240, 30, 230, 4); fs(g, DARKW, 5); }
+      rr(g, 110, 300, 780, 18, 3); fs(g, DARKW, 4);
+      const wx = v ? 300 : 680; circ(g, wx, 390, 62); fs(g, SHOJI, lw); g.save(); circ(g, wx, 390, 62); g.clip(); g.strokeStyle = WOODD; g.lineWidth = 4; g.beginPath(); for (let k = -3; k <= 3; k++) { g.moveTo(wx + k * 18, 320); g.lineTo(wx + k * 18, 460); g.moveTo(wx - 70, 390 + k * 18); g.lineTo(wx + 70, 390 + k * 18); } g.stroke(); g.restore(); circ(g, wx, 390, 62); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      const sx = v ? 560 : 200; shoji(g, sx, 330, 220, 120, 4, 4, 2);
+      rr(g, sx - 10, 446, 240, 26, 6); fs(g, WOOD, 4); for (let k = 0; k < 6; k++) flower(g, sx + 12 + k * 40, 440, 13, k % 2 ? "#ff8fb0" : "#ffd6e3");
+      roof(g, 500, 250, 920, 150, 22, TILE, TILED, TILEL, 7);
+    }, 0.9);
+  }
+
+  // ---------- the waterfall and its misty pool (1500 x 1300 at 1x): light runs down it, mist rises live ----------
+  const FALLS = { w: 1500, h: 1300, x0: 640, x1: 860, top: 230, foot: 1030 };
+  function cliff(g, x, y, w, h, lw, sd) {   // a layered rock face: strata ledges, a lighter top on each, tufts of grass and moss
+    seed = sd;
+    const layers = Math.round(h / 90);
+    for (let k = 0; k < layers; k++) {
+      const yy = y + k * h / layers, ww = w * (0.86 + rnd() * 0.18), xx = x + (w - ww) * rnd(), hh = h / layers + 26;
+      g.beginPath(); g.moveTo(xx, yy + hh); g.lineTo(xx + 14, yy + 18); g.quadraticCurveTo(xx + ww * 0.3, yy - 8, xx + ww * 0.6, yy + 6); g.quadraticCurveTo(xx + ww * 0.85, yy - 6, xx + ww - 10, yy + 16); g.lineTo(xx + ww, yy + hh); g.closePath();
+      g.fillStyle = k % 2 ? "#b5a59a" : "#a8988e"; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      g.beginPath(); g.moveTo(xx + 16, yy + 22); g.quadraticCurveTo(xx + ww * 0.3, yy + 4, xx + ww * 0.6, yy + 16); g.quadraticCurveTo(xx + ww * 0.85, yy + 6, xx + ww - 14, yy + 22); g.strokeStyle = "#cfc2b8"; g.lineWidth = 10; g.stroke();
+      for (let j = 0; j < 3; j++) { const tx = xx + 30 + rnd() * (ww - 60); puffs(g, [[tx, yy + 12, 16], [tx + 16, yy + 16, 12], [tx - 14, yy + 16, 11]], rnd() < 0.5 ? MOSS : LEAF, 3); }
+      if (rnd() < 0.5) { const tx = xx + 40 + rnd() * (ww - 80); flower(g, tx, yy + 4, 12, "#ff7fb0"); flower(g, tx + 18, yy + 10, 10, "#ffd0e3"); }
+      g.strokeStyle = "rgba(90,60,70,.25)"; g.lineWidth = 4; for (let j = 0; j < 2; j++) { const cx = xx + 40 + rnd() * (ww - 80); g.beginPath(); g.moveTo(cx, yy + 34); g.lineTo(cx + 10, yy + hh - 20); g.stroke(); }
+    }
+  }
+  function fallsArt() {
+    return bake(FALLS.w, FALLS.h, (g) => {
+      const lw = 6, F = FALLS;
+      // the cliffs either side of the fall, blossom trees and pines on top
+      cliff(g, 40, 300, 620, 760, lw, 5); cliff(g, 840, 260, 620, 800, lw, 9);
+      cliff(g, 560, 120, 380, 140, lw, 13);
+      bloomCloud(g, [[190, 300, 112], [330, 260, 100], [130, 370, 70], [1200, 260, 112], [1330, 310, 100], [1050, 230, 90]], BLOOM[0], 6, 31);
+      for (const [x, y, w] of [[560, 120, 90], [930, 110, 80]]) { ell(g, x, y, w, w * 0.36); fs(g, PINED, 5); ell(g, x - 6, y - 8, w * 0.8, w * 0.24); g.fillStyle = PINE; g.fill(); }
+      // the fall: a bright sheet of water, a lip at the top, darker channels (the light runs down it live)
+      g.beginPath(); g.moveTo(F.x0, F.top); g.quadraticCurveTo(750, F.top - 30, F.x1, F.top); g.lineTo(F.x1 + 30, F.foot); g.lineTo(F.x0 - 30, F.foot); g.closePath(); fs(g, "#a9e4f0", lw);
+      g.save(); g.clip(); g.strokeStyle = "#86d0e2"; g.lineWidth = 12; for (let k = 0; k < 6; k++) { const x = F.x0 + 20 + k * 36; g.beginPath(); g.moveTo(x, F.top); g.lineTo(x + (k - 2.5) * 10, F.foot); g.stroke(); } g.restore();
+      g.beginPath(); g.moveTo(F.x0 - 6, F.top + 4); g.quadraticCurveTo(750, F.top - 34, F.x1 + 6, F.top + 4); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = CREAM; g.lineWidth = 9; g.stroke();
+      // the pool: round, rocks all round its rim, foam where the fall lands, lily pads
+      ell(g, 750, 1150, 560, 130); fs(g, WATER, lw);
+      ell(g, 750, 1140, 440, 90); g.fillStyle = WATERL; g.fill();
+      ell(g, 750, 1060, 200, 50); g.fillStyle = CREAM; g.fill();
+      for (const [x, w, h] of [[220, 200, 120], [380, 140, 80], [1120, 180, 120], [1280, 220, 140], [560, 110, 60], [960, 120, 70]]) rock(g, x, 1170 + (x % 3) * 8, w, h, lw, x % 2 === 0);
+      for (const [x, y] of [[620, 1210], [880, 1220], [760, 1250]]) { g.beginPath(); g.ellipse(x, y, 46, 13, 0, 0.3, Math.PI * 2); g.lineTo(x, y); g.closePath(); fs(g, "#7fc56e", 4); }
+      flower(g, 880, 1210, 14, "#ff9fc0");
+      // a stone lantern by the pool
+      rr(g, 1380, 1100, 50, 120, 8); fs(g, STONE, 5); rr(g, 1360, 1060, 90, 46, 10); fs(g, STONEL, 5); rr(g, 1388, 1070, 34, 26, 6); fs(g, "#ffe39a", 4);
+      g.beginPath(); g.moveTo(1336, 1062); g.quadraticCurveTo(1405, 1010, 1474, 1062); g.closePath(); fs(g, STONE, 5);
+    }, 1);
+  }
+  // the thatched mill with its water wheel (the wheel turns live; water spills off the flume live)
+  const MILL = { w: 1200, h: 900, hub: [300, 600], r: 250, spill: [306, 330] };
+  function millArt() {
+    return bake(MILL.w, MILL.h, (g) => {
+      const lw = 7;
+      shadow(g, 640, 892, 540, 10);
+      // the house: plaster and timber walls, sliding doors, a steep thatched roof with its ridge
+      rr(g, 520, 520, 600, 370, 6); fs(g, PLASTER, lw);
+      for (const x of [520, 720, 920, 1090]) { rr(g, x, 520, 30, 370, 4); fs(g, DARKW, 5); }
+      shoji(g, 760, 640, 300, 240, 5, 4, 4);
+      rr(g, 560, 700, 120, 190, 4); fs(g, "#5a3a32", 5);
+      g.beginPath(); g.moveTo(450, 560); g.lineTo(640, 190); g.lineTo(1000, 190); g.lineTo(1190, 560); g.closePath(); fs(g, THATCH, lw);
+      g.save(); g.clip(); g.strokeStyle = THATCHD; g.lineWidth = 4; for (let k = 0; k < 40; k++) { const x = 460 + k * 18; g.beginPath(); g.moveTo(x, 560); g.lineTo(x + (x - 820) * -0.35, 200); g.stroke(); } g.fillStyle = THATCHD; for (const y of [300, 420]) g.fillRect(400, y, 900, 10); g.restore();
+      g.beginPath(); g.moveTo(450, 560); g.quadraticCurveTo(820, 590, 1190, 560); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = THATCHD; g.lineWidth = 8; g.stroke();
+      rr(g, 620, 170, 400, 40, 12); fs(g, DARKW, lw);
+      for (let k = 0; k < 5; k++) { rr(g, 650 + k * 80, 160, 18, 60, 4); fs(g, WOODD, 4); }
+      // the flume on its stilts, bringing water to the top of the wheel
+      for (const x of [80, 180]) { rr(g, x, 330, 16, 560, 4); fs(g, WOODD, 4); }
+      g.beginPath(); g.moveTo(30, 296); g.lineTo(320, 300); g.lineTo(320, 340); g.lineTo(30, 336); g.closePath(); fs(g, WOOD, lw);
+      g.fillStyle = "#a9e4f0"; g.fillRect(36, 302, 280, 10);
+      // the pool at the wheel's foot
+      ell(g, 300, 860, 264, 38); fs(g, WATER, lw);
+      rock(g, 90, 880, 110, 56, 5, true); rock(g, 560, 884, 110, 50, 5, false);
+      bloomCloud(g, [[1086, 610, 80], [1110, 490, 62]], BLOOM[1], 6, 51);
+    }, 1);
+  }
+  function wheelArt() {   // the water wheel: a wooden rim with paddles, spokes, a hub (560 x 560 at 1x)
+    return bake(560, 560, (g) => {
+      const c = 280, R = 240, lw = 7;
+      for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; g.save(); g.translate(c + Math.cos(a) * R, c + Math.sin(a) * R); g.rotate(a); rr(g, -12, -30, 40, 60, 6); fs(g, WOOD, lw * 0.7); g.restore(); }
+      circ(g, c, c, R); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = WOODD; g.lineWidth = 22; g.stroke();
+      circ(g, c, c, R - 60); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 10; g.stroke();
+      g.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.moveTo(c, c); g.lineTo(c + Math.cos(a) * R, c + Math.sin(a) * R); } g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 12; g.stroke();
+      circ(g, c, c, 46); fs(g, DARKW, lw); circ(g, c, c, 20); fs(g, GOLD, 5);
+    }, 1);
+  }
+
+  // ---------- the terraced hills: stepped paddies of water and young green, blossom trees above (1500 x 720, 1x) ----------
+  function terraces(v) {
+    // a rounded hill stepped into paddies: each step follows the hill's own contour (nested hill shapes, narrower going up),
+    // a flat top of sky-reflecting water or young rice, an earth bank under it with stones; blossom trees and a farmhouse on top
+    return bake(1500, 720, (g) => {
+      const lw = 6, s = v ? 1 : -1;
+      seed = 71 + v * 9;
+      const hill = (x) => { const u = clamp((x - 24) / 1452, 0, 1), b = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.8); return 716 - b * (600 + s * (u - 0.5) * 120) + Math.sin(u * 17 + v) * 6; };
+      const lvl = (x, q) => 716 - 600 * q + (hill(x) - 110) * 0.22 + Math.sin(x / 1500 * 9 + q * 7 + v) * 8;   // a contour at height q: level, drooping a little with the hill
+      const outline = () => { g.beginPath(); g.moveTo(24, 716); for (let x = 24; x <= 1476; x += 22) g.lineTo(x, hill(x)); g.lineTo(1476, 716); g.closePath(); };
+      outline(); g.fillStyle = "#9cc777"; g.fill();
+      g.save(); outline(); g.clip();
+      const n = 4;
+      for (let k = 0; k < n; k++) {
+        const q0 = 1 - k / n, q1 = 1 - (k + 0.7) / n;
+        const top = (x) => lvl(x, q0) + 2, flat = (x) => lvl(x, q1);
+        // the flat (from this contour down to the bank): water or young rice
+        g.beginPath(); for (let x = 0; x <= 1500; x += 20) g.lineTo(x, top(x)); for (let x = 1500; x >= 0; x -= 20) g.lineTo(x, flat(x)); g.closePath();
+        g.fillStyle = (k + v) % 2 ? "#aee0f0" : "#c8e8a4"; g.fill();
+        if ((k + v) % 2) { g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 5; for (let j = 0; j < 4; j++) { const x = 200 + rnd() * 1100, y = (top(x) + flat(x)) / 2; if (flat(x) - top(x) > 14) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 50, y); g.stroke(); } } }
+        else { g.fillStyle = "#86c06a"; for (let j = 0; j < 50; j++) { const x = rnd() * 1500, y0 = top(x), y1 = flat(x); if (y1 - y0 > 16) { rr(g, x, y0 + 6 + rnd() * (y1 - y0 - 16), 4, 10, 2); g.fill(); } } }
+        g.beginPath(); for (let x = 0; x <= 1500; x += 20) g.lineTo(x, top(x)); g.strokeStyle = O; g.lineWidth = lw * 0.8; g.stroke();
+        // the earth bank's lip, with a few stones
+        g.beginPath(); for (let x = 0; x <= 1500; x += 20) g.lineTo(x, flat(x)); g.strokeStyle = "#7fb35e"; g.lineWidth = 6; g.stroke();
+        for (let j = 0; j < 4; j++) { const x = 100 + rnd() * 1300, y = flat(x) + 14; if (y < 700) { ell(g, x, y, 14, 8); fs(g, STONE, 3); } }
+      }
+      g.restore();
+      outline(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      // blossom trees along the top, a tiny thatched farmhouse
+      const tx = v ? 900 : 600, ty = hill(tx);
+      bloomCloud(g, [[tx - 260, hill(tx - 260) - 26, 56], [tx - 150, hill(tx - 150) - 34, 50], [tx + 230, hill(tx + 230) - 26, 56]], BLOOM[v], 6, 33 + v);
+      rr(g, tx - 60, ty - 62, 120, 62, 4); fs(g, PLASTER, 5); g.beginPath(); g.moveTo(tx - 80, ty - 52); g.lineTo(tx, ty - 110); g.lineTo(tx + 80, ty - 52); g.closePath(); fs(g, THATCH, 5); rr(g, tx - 14, ty - 44, 28, 44, 3); fs(g, "#5a3a32", 4);
+    }, 1);
+  }
+  // the tea bench on the ridge: a red parasol over a red-clothed bench (the cups and kettle on it drawn live)
+  const ND = { w: 800, h: 900, seat: 600 };
+  function nodate() {
+    return bake(ND.w, ND.h, (g) => {
+      const lw = 6;
+      shadow(g, 400, 892, 360, 10);
+      rr(g, 392, 120, 16, 770, 5); fs(g, WOODD, 4);
+      const para = () => { g.beginPath(); g.moveTo(40, 300); g.quadraticCurveTo(400, -40, 760, 300); g.quadraticCurveTo(400, 260, 40, 300); g.closePath(); };
+      para(); fs(g, "#e2483e", lw);
+      g.save(); para(); g.clip(); circ(g, 400, 150, 90); g.fillStyle = "#ff7a62"; g.fill(); g.restore();
+      g.strokeStyle = "#ff9a80"; g.lineWidth = 4; for (let k = 0; k <= 10; k++) { g.beginPath(); g.moveTo(400, 100); g.lineTo(60 + k * 68, 296 - Math.abs(k - 5) * 7); g.stroke(); }
+      para(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      circ(g, 400, 100, 18); fs(g, GOLD, 5);
+      rr(g, 90, ND.seat, 620, 50, 10); fs(g, "#e2483e", lw); rr(g, 96, ND.seat + 40, 608, 10, 4); g.fillStyle = "#c8382f"; g.fill();
+      for (const x of [120, 660]) { rr(g, x, ND.seat + 46, 24, 240, 5); fs(g, DARKW, 5); }
+      rr(g, 240, ND.seat - 16, 320, 20, 6); fs(g, WOOD, 5);   // the tray
+      flower(g, 150, 880, 12, "#ffd6e3"); flower(g, 650, 884, 10, "#ff9dbd");
+    }, 0.9);
+  }
+  // the hot springs: a rock-ringed pool of milky turquoise water (steam drawn live). v0 with a bamboo spout, v1 a bucket
+  function spring(v) {
+    return bake(1100, 500, (g) => {
+      const lw = 6;
+      ell(g, 550, 360, 450, 112); fs(g, "#a9e4e0", lw);
+      ell(g, 540, 350, 350, 76); g.fillStyle = "#c8f0ec"; g.fill();
+      g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 5; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(400 + k * 70, 350 + (k % 2) * 30, 50, 10, 0, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+      for (let k = 0; k < 13; k++) { const a = Math.PI * (0.05 + k / 12 * 0.9); rock(g, 550 - Math.cos(a) * 440, 380 + Math.sin(a) * 100, 130 - (k % 3) * 20, 76 - (k % 2) * 20, 5, k % 3 === 0); }
+      for (const x of [150, 950]) rock(g, x, 330, 160, 116, 5, true);
+      if (v === 0) { rr(g, 840, 200, 26, 160, 6); fs(g, "#8fcf74", 4); g.beginPath(); g.moveTo(850, 214); g.lineTo(700, 250); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = "#8fcf74"; g.lineWidth = 14; g.stroke(); g.beginPath(); g.moveTo(702, 254); g.quadraticCurveTo(690, 290, 694, 330); g.strokeStyle = "#e6fbff"; g.lineWidth = 8; g.stroke(); }
+      else { g.beginPath(); g.moveTo(200, 270); g.lineTo(210, 340); g.lineTo(290, 340); g.lineTo(300, 270); g.closePath(); fs(g, WOODL, 5); g.beginPath(); g.moveTo(204, 296); g.lineTo(296, 296); g.strokeStyle = GOLDD; g.lineWidth = 5; g.stroke(); ell(g, 250, 270, 50, 12); fs(g, WOOD, 4); }
+      for (let k = 0; k < 6; k++) flower(g, 160 + k * 160, 470 - (k % 2) * 20, 11, k % 2 ? "#ffd6e3" : "#ff9dbd");
+    }, 0.9);
+  }
+  // the bathhouse: timber and plaster, a gable roof, a noren with the hot-spring mark, a chimney (smoke drawn live)
+  const BH = { w: 1300, h: 1100, smoke: [1082, 140] };
+  function bathHouse() {
+    return bake(BH.w, BH.h, (g) => {
+      const lw = 7;
+      shadow(g, 650, 1094, 600, 12);
+      rr(g, 1050, 150, 64, 420, 6); fs(g, "#b9867a", lw); rr(g, 1040, 140, 84, 30, 8); fs(g, STONED, 5);
+      g.strokeStyle = "#9c6e62"; g.lineWidth = 4; for (let y = 190; y < 560; y += 40) { g.beginPath(); g.moveTo(1054, y); g.lineTo(1110, y); g.stroke(); }
+      rr(g, 80, 1040, 1140, 56, 8); fs(g, STONE, lw);
+      rr(g, 120, 560, 1060, 480, 6); fs(g, PLASTER, lw);
+      for (const x of [120, 400, 880, 1150]) { rr(g, x, 560, 34, 480, 5); fs(g, DARKW, 5); }
+      rr(g, 120, 760, 1060, 22, 4); fs(g, DARKW, 5);
+      shoji(g, 180, 620, 190, 130, 4, 3, 2); shoji(g, 930, 620, 190, 130, 4, 3, 2);
+      rr(g, 470, 780, 360, 260, 4); fs(g, "#f7cf8a", lw);
+      noren(g, 476, 790, 348, 170, "#e2483e", 5, (x, y, s) => {   // the hot-spring mark: a bowl and three wavy wisps
+        g.save(); g.translate(x, y); g.strokeStyle = CREAM; g.lineCap = "round"; g.lineWidth = s * 0.18;
+        g.beginPath(); g.ellipse(0, s * 0.5, s * 1.1, s * 0.45, 0, 0, Math.PI); g.stroke();
+        for (const dx of [-0.55, 0, 0.55]) { g.beginPath(); g.moveTo(dx * s, s * 0.35); g.bezierCurveTo((dx - 0.3) * s, 0, (dx + 0.3) * s, -s * 0.4, dx * s, -s * 0.85); g.stroke(); }
+        g.restore();
+      });
+      // a woven bamboo fence section on each side (a diagonal weave)
+      for (const x0 of [170, 900]) { rr(g, x0, 880, 230, 160, 4); fs(g, "#d9c27a", 5); g.save(); rr(g, x0, 880, 230, 160, 4); g.clip(); g.strokeStyle = "#b39a52"; g.lineWidth = 6; g.beginPath(); for (let k = -10; k < 20; k++) { g.moveTo(x0 + k * 28, 880); g.lineTo(x0 + k * 28 + 160, 1040); g.moveTo(x0 + k * 28 + 160, 880); g.lineTo(x0 + k * 28, 1040); } g.stroke(); g.restore(); }
+      roof(g, 650, 570, 1216, 220, 38, TILE, TILED, TILEL, 7);
+      g.beginPath(); g.moveTo(470, 470); g.lineTo(650, 300); g.lineTo(830, 470); g.closePath(); fs(g, WOODL, lw);
+      circ(g, 650, 400, 40); fs(g, GOLD, 5); flower(g, 650, 400, 28, GOLDL, GOLDD);
+      for (const x of [260, 1040]) chochin(g, x, 820, 60, 86, "#ff6f5e", 5);
+      bloomCloud(g, [[140, 720, 86], [1170, 720, 86], [130, 590, 70]], BLOOM[2], 6, 61);
+    }, 1);
+  }
+  // a wooden signboard on two posts, under a little vermilion roof beam
+  function signBoard(a, b, w, h, deco) {
+    return bake(w, h, (g) => {
+      shadow(g, w / 2, h - 6, w * 0.4, 6);
+      for (const x of [w * 0.2, w * 0.8]) { rr(g, x - 9, h * 0.42, 18, h * 0.56, 6); fs(g, DARKW, 5); }
+      g.beginPath(); g.moveTo(24, 40); g.quadraticCurveTo(w / 2, 22, w - 24, 40); g.lineTo(w - 24, h * 0.58); g.quadraticCurveTo(w / 2, h * 0.6, 24, h * 0.58); g.closePath(); fs(g, "#f3dcb4", 6);
+      g.beginPath(); g.moveTo(16, 44); g.quadraticCurveTo(w / 2, 10, w - 16, 44); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = VERM; g.lineWidth = 12; g.stroke();
+      words(g, a, w / 2, h * 0.3, w - 56, 42, O);
+      if (b) words(g, b, w / 2, h * 0.46, w - 70, 28, "#a0644a");
+      if (deco) deco(g);
+    }, 1.3);
+  }
+  // carp streamers flying from a pole (three frames, so they ripple): black, red and blue carp, a pinwheel on top
+  function koinobori(f) {
+    return bake(560, 700, (g) => {
+      shadow(g, 60, 694, 44, 6);
+      rr(g, 50, 60, 20, 636, 6); fs(g, WOOD, 5);
+      circ(g, 60, 46, 22); fs(g, GOLD, 5);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + f * 0.35; g.beginPath(); g.moveTo(60, 96); g.lineTo(60 + Math.cos(a) * 34, 96 + Math.sin(a) * 34); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = ["#ff6f5e", "#5fcfc0", GOLD][k % 3]; g.lineWidth = 5; g.stroke(); }
+      [[INK, "#6e6470", 170, 420], ["#ff6f5e", "#ffb08a", 300, 360], ["#4f8fe0", "#9fd0f5", 430, 300]].forEach(([c, c2, y, len], k) => {
+        const wv = (x) => Math.sin(x / len * Math.PI * 2 - f * 2.1 - k) * 16 * (x / len);
+        const dy = (x) => y + wv(x) + x * 0.05;
+        const body = () => {
+          g.beginPath(); g.moveTo(72, dy(0) - 40);
+          for (let x = 0; x <= len; x += 20) g.lineTo(72 + x, dy(x) - 40 + x * 0.03);
+          g.lineTo(72 + len + 34, dy(len) - 52); g.lineTo(72 + len + 6, dy(len)); g.lineTo(72 + len + 34, dy(len) + 52);
+          for (let x = len; x >= 0; x -= 20) g.lineTo(72 + x, dy(x) + 40 - x * 0.03);
+          g.closePath();
+        };
+        body(); g.fillStyle = c; g.fill();
+        g.save(); body(); g.clip(); g.fillStyle = c2; for (let x = 70; x < len; x += 46) for (const o of [-14, 14]) { g.beginPath(); g.arc(72 + x, dy(x) + o, 16, Math.PI * 0.1, Math.PI * 0.9); g.fill(); } g.restore();
+        body(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        circ(g, 104, dy(30) - 6, 17); fs(g, CREAM, 4); circ(g, 104, dy(30) - 6, 7); g.fillStyle = INK; g.fill();
+      });
+    }, 0.8);
+  }
+  // a temari ball: bright thread wound round a ball in a star pattern, a gold band (the shine is drawn live, on top)
+  const TBALL = [["#ff6f5e", "#ffd06e", CREAM], ["#5fcfc0", "#ff8fb0", CREAM], ["#b9a0f0", "#ffd06e", CREAM], ["#ff8fb0", "#5f9fe0", CREAM], ["#ffb04a", "#5fcfc0", CREAM]];
+  function temari(c) {
+    const [a, b, d] = TBALL[c];
+    return bake(200, 200, (g) => {
+      circ(g, 100, 100, 90); g.fillStyle = a; g.fill();
+      g.save(); circ(g, 100, 100, 90); g.clip();
+      g.lineWidth = 10;
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(100, 100, 90, 30, k * Math.PI / 4, 0, Math.PI * 2); g.strokeStyle = k % 2 ? b : d; g.stroke(); }
+      g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 22 : 52, an = -Math.PI / 2 + k * Math.PI / 5; g.lineTo(100 + Math.cos(an) * r, 100 + Math.sin(an) * r); } g.closePath(); g.fillStyle = b; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      circ(g, 100, 100, 14); g.fillStyle = d; g.fill();
+      ell(g, 140, 140, 100, 90); g.fillStyle = "rgba(90,30,40,.14)"; g.fill();
+      g.restore();
+      circ(g, 100, 100, 88); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke();
+      circ(g, 100, 100, 92); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+    });
+  }
+
+  // ---------- The Usual's own tea things (Jaime's gold-rimmed china cup and her brass dragon kettle) ----------
+  // Read from the tea game's own art file against a stand-in window (as js/tieins.js does), so they always match. They
+  // are kept here (not in the world's baked set), small. If the file can't be read, a stand-in cup is used.
+  const TEA = { started: false, cup: null, kettle: null };
+  function borrowTea() {
+    if (TEA.started) return; TEA.started = true;
+    (async () => {
+      try {
+        const r = await fetch("../the-usual/js/art.js"); if (!r.ok) return;
+        const win = {}; new Function("window", await r.text())(win);
+        const TA = win.ART; if (!TA || !TA.cup) return;
+        const svg = TA.cup("x").replace(/(class="c-liq"[^>]*?)fill="#fffdf8"/, '$1fill="#e3a560"').replace(/<path class="c-leaf"[^>]*\/>/, "");
+        const ci = await A.svgImage(svg, 720, 552); if (ci) TEA.cup = A.mips(A.toCanvas(ci, 360, 276));
+        if (TA.dragon) { const ki = await A.svgImage(TA.dragon(), 750, 540); if (ki) TEA.kettle = A.mips(A.toCanvas(ki, 375, 270)); }
+      } catch (e) { /* no tea things: the stand-in cup is used */ }
+    })();
+  }
+
+  // ---------- the far view: a spring sky, the great snowy peak, lilac ridges, blossom-dotted hills ----------
+  let sky = null, now = 0, TR = null, WW = {}, SPR = null, DPRn = 1, LANT = null, PETALS = null;
+  function bakeSky(W, H, horizon, DPR) {
+    const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.3);
+    const grad = A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
+      const gr = c.createLinearGradient(0, 0, 0, (horizon + 40) * DPR);
+      gr.addColorStop(0, "#74bdf0"); gr.addColorStop(0.5, "#b8ddf6"); gr.addColorStop(0.84, "#ffe1ea"); gr.addColorStop(1, "#fff0dc");
+      c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
+    }, 1);
+    const TAU = Math.PI * 2;
+    // the great snowy peak: a broad cone, a snowcap with a scalloped hem, ridges down its flanks, a pink blush of evening
+    const pw = W * 0.6, ph = horizon * 0.8;
+    const peak = A.bake(Math.ceil(pw * DPR), Math.ceil(ph * DPR), (c) => {
+      c.scale(DPR, DPR); c.lineJoin = "round";
+      const cone = () => { c.beginPath(); c.moveTo(0, ph); c.quadraticCurveTo(pw * 0.32, ph * 0.56, pw * 0.465, ph * 0.04); c.lineTo(pw * 0.535, ph * 0.04); c.quadraticCurveTo(pw * 0.68, ph * 0.56, pw, ph); c.closePath(); };
+      cone(); c.fillStyle = "#a9b7e2"; c.fill();
+      c.save(); cone(); c.clip();
+      c.beginPath(); c.moveTo(pw * 0.5, 0); c.quadraticCurveTo(pw * 0.66, ph * 0.5, pw, ph); c.lineTo(pw, 0); c.closePath(); c.fillStyle = "#97a6d6"; c.fill();
+      const hem = (x) => ph * 0.4 + Math.sin(x / pw * 40) * ph * 0.025 + Math.abs(x / pw - 0.5) * ph * 0.22;
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(pw, 0); for (let x = pw; x >= 0; x -= pw / 60) c.lineTo(x, hem(x) + (Math.floor(x / (pw / 30)) % 2 ? ph * 0.04 : 0)); c.closePath(); c.fillStyle = "#fdfbff"; c.fill();
+      c.beginPath(); c.moveTo(pw * 0.5, 0); c.quadraticCurveTo(pw * 0.62, ph * 0.3, pw, ph * 0.6); c.lineTo(pw, 0); c.closePath(); c.fillStyle = "rgba(200,205,240,.55)"; c.fill();
+      c.strokeStyle = "rgba(120,125,180,.45)"; c.lineWidth = Math.max(1, pw * 0.004);
+      for (const [x0, x1] of [[0.47, 0.3], [0.5, 0.42], [0.53, 0.6], [0.55, 0.72]]) { c.beginPath(); c.moveTo(pw * x0, ph * 0.14); c.quadraticCurveTo(pw * (x0 + x1) / 2, ph * 0.5, pw * x1, ph * 0.9); c.stroke(); }
+      c.fillStyle = "rgba(255,190,210,.22)"; c.fillRect(0, 0, pw * 0.5, ph);
+      c.restore();
+      cone(); c.strokeStyle = "rgba(110,90,140,.5)"; c.lineWidth = Math.max(1, pw * 0.004); c.stroke();
+    }, 1);
+    const layer = (top, fill, line, extra, lw) => A.bake(w * DPR, h * DPR, (c) => {
+      c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
+      c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 4) c.lineTo(x, top(x)); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = fill; c.fill();
+      if (extra) { c.save(); c.clip(); extra(c); c.restore(); }
+      c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke();
+    }, 1);
+    // far: lilac ridges with a fringe of tiny trees along their tops (scalloped)
+    const farTop = (x) => h * 0.5 - Math.abs(Math.sin(x / w * TAU * 2.5 + 0.7)) * h * 0.18 - Math.abs(Math.sin(x / w * TAU * 26)) * h * 0.008;
+    const far = layer(farTop, "#cdd0ef", "rgba(130,120,170,.45)", (c) => { c.fillStyle = "#c0c4ea"; c.fillRect(0, h * 0.6, w, h); });
+    seed = 7;
+    // mid: green hills dotted with blossom clouds, a tiny pagoda on one of them
+    const humps = []; for (let x = -40; x < w + 80; x += 90 + rnd() * 80) humps.push([x, 80 + rnd() * 70, 0.16 + rnd() * 0.14]);
+    const midTop = (x) => { let m = h * 0.8; for (const [hx, r, hh] of humps) { const d = (x - hx) / r; if (Math.abs(d) < 1) m = Math.min(m, h * 0.8 - Math.sqrt(1 - d * d) * h * hh); } return m; };
+    const mid = layer(midTop, "#b6dc96", "rgba(122,78,50,.55)", (c) => {
+      c.fillStyle = "#a6d387"; c.fillRect(0, h * 0.74, w, h);
+      for (let x = 10; x < w; x += 22 + rnd() * 26) {   // blossom clouds along the hilltops
+        const y = midTop(x) + 4, r = h * (0.03 + rnd() * 0.025);
+        c.beginPath(); for (const [dx, dy, k] of [[0, 0, 1], [-0.8, 0.3, 0.75], [0.8, 0.3, 0.75]]) { c.moveTo(x + dx * r + r * k, y + dy * r); c.arc(x + dx * r, y + dy * r, r * k, 0, TAU); }
+        c.strokeStyle = "rgba(200,90,130,.55)"; c.lineWidth = 2; c.stroke(); c.fillStyle = rnd() < 0.6 ? "#ffc2d6" : "#ffe3ec"; c.fill();
+      }
+      const px0 = w * 0.36, py0 = midTop(w * 0.36) + 2, s = h * 0.05;   // the tiny pagoda
+      c.fillStyle = "#e9866e"; c.strokeStyle = "rgba(122,78,50,.7)"; c.lineWidth = 1;
+      for (let k = 0; k < 4; k++) { const yy = py0 - k * s * 0.7, ww = s * (1.3 - k * 0.2); c.beginPath(); c.moveTo(px0 - ww, yy - s * 0.3); c.quadraticCurveTo(px0, yy - s * 0.55, px0 + ww, yy - s * 0.3); c.lineTo(px0 + ww * 0.6, yy - s * 0.2); c.lineTo(px0 - ww * 0.6, yy - s * 0.2); c.closePath(); c.fillStyle = "#6f9f98"; c.fill(); c.stroke(); c.fillStyle = "#e9866e"; c.fillRect(px0 - ww * 0.35, yy - s * 0.2, ww * 0.7, s * 0.4); }
+      c.beginPath(); c.moveTo(px0, py0 - s * 2.6); c.lineTo(px0, py0 - s * 3.4); c.strokeStyle = "#e8a53a"; c.lineWidth = 1.5; c.stroke();
+    });
+    // near: a soft green rise with a row of blossom trees (pink and white), little trunks under them
+    const nearTop = (x) => h * 0.88 + Math.sin(x / w * TAU * 4 + 2) * h * 0.03 + Math.sin(x / w * TAU * 11) * h * 0.01;
+    const near = layer(nearTop, "#a9d68a", "rgba(122,78,50,.8)", null);
+    const nc = near.getContext("2d"); nc.setTransform(DPR, 0, 0, DPR, 0, 0); nc.lineJoin = "round";
+    let nearMin = h;
+    for (let x = 20; x < w - 20; x += 40 + rnd() * 70) {
+      const y = nearTop(x) + 3, r = h * (0.05 + rnd() * 0.035), pink = rnd() < 0.65;
+      nearMin = Math.min(nearMin, y - r * 2.6);
+      nc.beginPath(); nc.moveTo(x, y); nc.lineTo(x, y - r * 1.2); nc.strokeStyle = O; nc.lineWidth = 3.4; nc.stroke(); nc.strokeStyle = "#a27a78"; nc.lineWidth = 1.8; nc.stroke();
+      nc.beginPath(); for (const [dx, dy, k] of [[0, -1.7, 1], [-0.75, -1.25, 0.7], [0.75, -1.25, 0.7], [0, -1.1, 0.7]]) { nc.moveTo(x + dx * r + r * k, y + dy * r); nc.arc(x + dx * r, y + dy * r, r * k, 0, TAU); }
+      nc.strokeStyle = "rgba(122,78,50,.75)"; nc.lineWidth = 2.8; nc.stroke(); nc.fillStyle = pink ? "#ffb3cd" : "#ffe6ee"; nc.fill();
+      nc.beginPath(); nc.arc(x - r * 0.35, y - r * 2.15, r * 0.3, 0, TAU); nc.arc(x + r * 0.1, y - r * 2.35, r * 0.18, 0, TAU); nc.fillStyle = pink ? "#ffd3e2" : "#fffafb"; nc.fill();
+    }
+    const hh = Math.round(H * 0.12), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
+      const gr = c.createLinearGradient(0, 0, 0, hh * DPR);
+      gr.addColorStop(0, "rgba(255,240,246,0)"); gr.addColorStop(0.4, "rgba(255,240,246,.5)"); gr.addColorStop(1, "rgba(255,240,246,0)");
+      c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hh * DPR);
+    }, 1);
+    const span = (f) => { let v = 1e9; for (let x = 0; x <= w; x += 3) v = Math.min(v, f(x)); return v; };
+    const crop = (c, y0, y1) => {
+      y0 = Math.max(0, Math.floor(y0 - 3)); y1 = Math.min(h, Math.ceil(y1 + 3));
+      const out = A.mk(c.width, (y1 - y0) * DPR); out.getContext("2d").drawImage(c, 0, -y0 * DPR); return { img: out, y: y0, h: y1 - y0 };
+    };
+    const layers = [crop(far, span(farTop), h), crop(mid, span(midTop) - h * 0.1, h), crop(near, Math.min(nearMin, span(nearTop)), h)];
+    // the canopy's shade, for the top of the view in the tunnel
+    const shade = A.bake(64, Math.max(8, Math.round(H * 0.5)), (c, sw, sh) => {
+      const gr = c.createLinearGradient(0, 0, 0, sh); gr.addColorStop(0, "rgba(150,50,100,.26)"); gr.addColorStop(1, "rgba(150,50,100,0)"); c.fillStyle = gr; c.fillRect(0, 0, sw, sh);
+    }, 1);
+    sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, peak, pw, ph, shade,
+      sun: SC.sunArt(H * 0.4 * DPR / 200),
+      clouds: [0, 1, 2, 3].map((k) => { const cw = W * [0.1, 0.14, 0.17, 0.22][k]; return { img: SC.cloudArt(k % 2, cw * DPR / 240), w: cw }; }) };
+  }
+  const px = (v, DPR) => Math.round(v * DPR) / DPR;
+  const KIT = () => window.SCENE.kit;
+  function drawSky(g, W, H, horizon, skyX, t, DPR) {
+    now = performance.now() / 1000; DPRn = DPR;
+    if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
+    g.drawImage(sky.grad, 0, 0, sky.grad.width, (horizon + 20) * DPR, -20, -20, W + 40, horizon + 20);
+    const sr = H * 0.2, sunX = mod(W * 0.2 - skyX * 0.05, W * 1.6) - W * 0.3;
+    g.drawImage(sky.sun, px(sunX - sr, DPR), px(horizon * 0.3 - sr, DPR), sky.sun.width / DPR, sky.sun.height / DPR);
+    for (let i = 0; i < 5; i++) {
+      const cl = sky.clouds[i % 4], cw = cl.w, sp = 0.05 + (i % 2) * 0.04;
+      const x = mod(i * W * 0.47 + 80 - skyX * sp + t * (3 + i), W + cw * 2) - cw;
+      g.drawImage(cl.img, px(x, DPR), px(horizon * (0.06 + (i % 3) * 0.12), DPR), cl.img.width / DPR, cl.img.height / DPR);
+    }
+    // the great snowy peak, far off and steady (barely moving as you turn)
+    const pkX = mod(W * 0.66 - skyX * 0.025, W * 2.6) - W * 0.8;
+    if (pkX < W && pkX + sky.pw > 0) g.drawImage(sky.peak, px(pkX, DPR), px(horizon - sky.ph + H * 0.03, DPR), sky.pw, sky.ph);
+    KIT().birds(g, W, H, horizon, t, skyX, 2, "rgba(110,80,110,.6)");
+    const hy = horizon - sky.h + 2;
+    [0.08, 0.2, 0.4].forEach((sp, li) => {
+      const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR);
+      for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L.img, ox, hy + L.y, sky.w, L.h); }
+    });
+    g.fillStyle = "#a9d68a"; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
+  }
+  function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); }
+
+  // ---------- the road ----------
+  const GRAVEL = ["#efe2ca", "#e8d9bf"], PETALG = ["#f9d3de", "#f5c9d6"], GRASS = ["#c6e59d", "#bcdd92"],
+    ROAD = ["#dccbb0", "#d1c0a4"], TROAD = ["#e9cdc4", "#e2c3ba"], KERB = ["#ea5a40", "#fffaf3"], PAINT = "#fffaf3",
+    PLANK = ["#ecc58e", "#e2b87e"], WATERS = ["#86d3e3", "#7ecbdc"];
+  const GROUND = { village: GRAVEL, lane: GRAVEL, court: GRAVEL, tunnel: PETALG, torii: GRAVEL, temple: GRASS, falls: GRASS, terrace: GRASS, ridge: GRASS, descent: GRASS, onsen: GRASS, pond: GRASS };
+  const VERGE = { tunnel: "#f0b3c6", village: "#dccab0", lane: "#dccab0", torii: "#dccab0" };
+  function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
+  function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 - w1 * b, y1); g.lineTo(x1 - w1 * a, y1); g.lineTo(x2 - w2 * a, y2); g.lineTo(x2 - w2 * b, y2); g.closePath();
+    g.moveTo(x1 + w1 * b, y1); g.lineTo(x1 + w1 * a, y1); g.lineTo(x2 + w2 * a, y2); g.lineTo(x2 + w2 * b, y2); g.closePath();
+    g.fill();
+  }
+  function band(g, x1, y1, w1, x2, y2, w2, side, a, b, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 + side * w1 * a, y1); g.lineTo(x1 + side * w1 * b, y1); g.lineTo(x2 + side * w2 * b, y2); g.lineTo(x2 + side * w2 * a, y2); g.closePath(); g.fill();
+  }
+  // the pond and the stream: slowly drifting bands of water, a mossy stone bank, ripple glints
+  const flow = (i, C) => C[mod(Math.floor(i / 4 - now * 1.6), 2)];
+  function water(g, x1, y1, w1, x2, y2, w2, side, r, i) {
+    const o = Math.max(0.6 / Math.max(1, w1), 0.014);
+    band(g, x1, y1, w1, x2, y2, w2, side, r[0] - 0.16, r[0], mod(i, 3) ? "#b7b0a4" : "#a9a296");
+    band(g, x1, y1, w1, x2, y2, w2, side, r[0], r[0] + o * 2, O);
+    band(g, x1, y1, w1, x2, y2, w2, side, r[0] + o * 2, r[1], flow(i, WATERS));
+    if (mod(i, 6) === 0) band(g, x1, y1, w1, x2, y2, w2, side, r[0] + 0.6 + mod(i * 0.37, 2.4), r[0] + 1.0 + mod(i * 0.37, 2.4), "rgba(255,255,255,.4)");
+  }
+  // fallen petals lying on the ground and on the road, fixed to their road piece
+  const PCOL = ["#ffb3cb", "#fff0f4", "#ff9dbd", "#ffd6e3"];
+  // (petals as little four-point lozenges, two colours per road piece, each colour filled in one go)
+  function flecks(g, s, x1, y1, w1, x2, y2, w2, n, road) {
+    if (y1 - y2 < 1.2 || w1 < 24) return;
+    const sq = Math.min(1, (y1 - y2) / Math.max(1, w1 * 0.05)) * 0.5;
+    for (let c = 0; c < 2; c++) {
+      g.beginPath();
+      for (let k = c; k < n; k += 2) {
+        const u = road ? mod(s.i * 0.37 + k * 0.61, 1.8) - 0.9 : (1.25 + mod(s.i * 0.61 + k * 1.37, 3.4)) * ((s.i + k) % 2 ? 1 : -1);
+        const pc = mod(k * 0.43 + s.i * 0.11, 1), x = lerp(x1, x2, pc) + u * lerp(w1, w2, pc), y = lerp(y1, y2, pc), L = Math.max(1.6, w1 * 0.03), h = Math.max(0.7, L * sq);
+        const ca = Math.cos((k - 1) * 0.6), sa = Math.sin((k - 1) * 0.6);
+        g.moveTo(x + ca * L, y + sa * h); g.lineTo(x - sa * L * 0.4, y + ca * h); g.lineTo(x - ca * L, y - sa * h); g.lineTo(x + sa * L * 0.4, y - ca * h); g.closePath();
+      }
+      g.fillStyle = PCOL[(s.i + c * 2) % 4]; g.fill();
+    }
+  }
+  let padAt = new Map();
+  function segment(g, s, p1, p2, W, START) {
+    const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone, k5 = Math.floor(i / 5) % 2;
+    const o = Math.max(0.6 / Math.max(1, w1), 0.014);
+    if (s.deck) {   // the arched bridge: the pond right across underneath, plank deck, vermilion edge beams
+      g.fillStyle = flow(i, WATERS); g.fillRect(0, y2, W, y1 - y2);
+      if (mod(i, 5) === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 + mod(i * 0.41, 3), 2.6 + mod(i * 0.41, 3), "rgba(255,255,255,.45)");
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.16, VERM);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.16, 1.16 + o, O);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.0 + o, VERMD);
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PLANK[i % 2]);
+      if (i % 2 === 0) poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), "#c99a62");
+      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.85)");
+      flecks(g, s, x1, y1, w1, x2, y2, w2, 2, true);
+      pads(g, s, x1, y1, w1, x2, y2, w2);
+      return;
+    }
+    const G = GROUND[z] || GRAVEL, tun = z === "tunnel";
+    g.fillStyle = G[k5]; g.fillRect(0, y2, W, y1 - y2);
+    if (s.watR) water(g, x1, y1, w1, x2, y2, w2, 1, s.watR, i);
+    if (s.watL) water(g, x1, y1, w1, x2, y2, w2, -1, s.watL, i);
+    flecks(g, s, x1, y1, w1, x2, y2, w2, tun ? 7 : 3, false);
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, VERGE[z] || "#a9d384");
+    pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
+    const startLine = i === START || i === START + 1;
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : (tun ? TROAD : ROAD)[Math.floor(i / 3) % 2]);
+    if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
+    pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
+    if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
+    if (tun) {
+      flecks(g, s, x1, y1, w1, x2, y2, w2, 4, true);
+      const a0 = TR ? TR.stretch.tunnel - 6 : 0, dp = s.deep == null ? 1 : s.deep;
+      // the shade of each arch's canopy across the road, and sunlight dappling through between them
+      if (mod(i - a0, 4) === 0) { g.globalAlpha = 0.6 * dp; poly(g, 0, y1, W, y1, W, y2, 0, y2, "rgba(160,60,110,.16)"); g.globalAlpha = 1; }
+      else for (let k = 0; k < 2; k++) {
+        const u = mod(i * 0.73 + k * 1.9, 3.2) - 1.6, hw = 0.16 + mod(i * 0.31 + k, 0.14), q = 0.5 + 0.5 * Math.sin(now * 0.9 + i * 0.7 + k);
+        g.globalAlpha = (0.25 + 0.25 * q) * dp; poly(g, x1 + (u - hw) * w1, y1, x1 + (u + hw) * w1, y1, x2 + (u + hw) * w2, y2, x2 + (u - hw) * w2, y2, "#fffbe8"); g.globalAlpha = 1;
+      }
+    }
+    drifts(g, s, x1, y1, w1, x2, y2, w2);
+    window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+    pads(g, s, x1, y1, w1, x2, y2, w2);
+  }
+  // a drift of fallen petals on the road: a soft pink heap with petals dotted over it, across a few road pieces
+  function drifts(g, s, x1, y1, w1, x2, y2, w2) {
+    const L = TR && TR.obstacles && TR.obstacles.list; if (!L) return;
+    const z0 = s.i * TR.SEG, z1 = z0 + TR.SEG;
+    for (const o of L) {
+      if (o.kind !== "drift" || !o.on) continue;
+      const zs = o.z - o.len / 2;
+      let a = (z0 - zs) / o.len, b = (z1 - zs) / o.len;
+      if (b <= 0 || a >= 1) { const LEN = TR.LEN; a = (z0 + LEN - zs) / o.len; b = (z1 + LEN - zs) / o.len; if (b <= 0 || a >= 1) { a = (z0 - LEN - zs) / o.len; b = (z1 - LEN - zs) / o.len; if (b <= 0 || a >= 1) continue; } }
+      const sh = (u) => Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.35);
+      const ua = clamp(a, 0, 1), ub = clamp(b, 0, 1), pa = (ua - a) / (b - a), pb = (ub - a) / (b - a);
+      const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
+      const ha = o.w * 0.5 * sh(ua), hb = o.w * 0.5 * sh(ub);
+      poly(g, xa + (o.x - ha - 0.03) * wa, ya, xa + (o.x + ha + 0.03) * wa, ya, xb + (o.x + hb + 0.03) * wb, yb, xb + (o.x - hb - 0.03) * wb, yb, O);
+      poly(g, xa + (o.x - ha) * wa, ya, xa + (o.x + ha) * wa, ya, xb + (o.x + hb) * wb, yb, xb + (o.x - hb) * wb, yb, "#ffb8cf");
+      poly(g, xa + (o.x - ha * 0.75) * wa, ya, xa + (o.x + ha * 0.6) * wa, ya, xb + (o.x + hb * 0.6) * wb, yb, xb + (o.x - hb * 0.75) * wb, yb, "#ffd3e1");
+      if (w1 > 30) for (let k = 0; k < 5; k++) { const u = o.x + (mod(k * 0.37 + s.i * 0.21, 1) - 0.5) * ha * 1.6, pc = mod(k * 0.53, 1); g.fillStyle = PCOL[k % 4]; g.beginPath(); g.ellipse(lerp(xa, xb, pc) + u * lerp(wa, wb, pc), lerp(ya, yb, pc), Math.max(1.5, w1 * 0.025), Math.max(0.8, (ya - yb) * 0.3), k, 0, Math.PI * 2); g.fill(); }
+    }
+  }
+  // the boost pads: a vermilion pad, cream chevrons lighting up one after another
+  const PADC = [GOLD, "#ffb8cf", CREAM, "#ffd06e"];
+  function pads(g, s, x1, y1, w1, x2, y2, w2) {
+    const list = padAt.get(s.i); if (!list) return;
+    for (const { p, k } of list) {
+      const P = (pc, off) => [lerp(x1, x2, pc) + (p.x + off) * lerp(w1, w2, pc), lerp(y1, y2, pc)];
+      const q = (pa, pb, xa, xb, col) => { const a = P(pa, xa), b = P(pa, xb), c = P(pb, xb), d = P(pb, xa); poly(g, a[0], a[1], b[0], b[1], c[0], c[1], d[0], d[1], col); };
+      const hw = 0.26, e = Math.max(0.012, 0.9 / Math.max(1, w1));
+      q(0, 1, -hw - e, hw + e, O);
+      q(k === 0 ? 0.06 : 0, k === p.len - 1 ? 0.94 : 1, -hw, hw, VERMD);
+      const lit = Math.floor(now * 9) % p.len === k;
+      g.fillStyle = lit ? "#fffbe6" : PADC[k % 4]; g.beginPath();
+      [[-0.17, 0.12], [0, 0.55], [0.17, 0.12], [0.17, 0.42], [0, 0.88], [-0.17, 0.42]].forEach(([u, v], n) => { const pt = P(v, u); n ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1]); }); g.closePath(); g.fill();
+    }
+  }
+
+  // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
+  // how far ahead of you a sprite's road piece is (negative: just behind, still in view)
+  function ahead(sp) {
+    const R = window.__racer, me = R && R.player && R.player(); if (!me || !TR || sp.seg == null) return 999;
+    const d = mod(sp.seg - TR.at(me.z).i, TR.N); return d > TR.N / 2 ? d - TR.N : d;
+  }
+  // a big piece close to the camera eases out over a few road pieces instead of vanishing in one frame
+  const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
+  function sway(g, m, sx, sy, w, clip, k) {
+    const h = w * m[0].height / m[0].width;
+    if (sy - h > clip || w < 1.5 || sx + w < 0 || sx - w > g.canvas.width / DPRn) return;
+    const clipIt = clip < sy; if (clipIt) { g.save(); g.beginPath(); g.rect(sx - w * 2, sy - h * 2, w * 4, clip - sy + h * 2); g.clip(); }
+    g.save(); g.translate(sx, sy); g.transform(1, 0, k, 1, 0, 0); g.drawImage(A.pick(m, w * DPRn), -w / 2, -h, w, h); g.restore();
+    if (clipIt) g.restore();
+  }
+  function puffAt(g, x, y, r, a) { g.globalAlpha = a; g.drawImage(SPR.bpuff, x - r, y - r * 0.87, r * 2, r * 1.75); g.globalAlpha = 1; }
+  function steam(g, x, y, s, t, ph, n) {   // steam curling up, rising, swelling and fading
+    for (let j = 0; j < (n || 3); j++) { const q = mod(t * 0.45 + j / (n || 3) + ph, 1); puffAt(g, x + Math.sin(q * 5 + j + ph) * s * 0.4, y - q * s * 3.2, s * (0.35 + q * 0.7), 0.8 * (1 - q)); }
+  }
+  // a baked paper lantern with its glow, centred at x, y, s across
+  function lant(g, x, y, s, c) { if (s < 2) return; const m = LANT[mod(c, LANT.length)], im = A.pick(m, s * 1.8 * DPRn); g.drawImage(im, x - s * 0.9, y - s * 0.9, s * 1.8, s * 1.8); }
+  let VK = 0, fT = -1;
+  function frameStart(g, t) {
+    if (t === fT) return; fT = t;
+    const cw = g.canvas.width / DPRn, chh = g.canvas.height / DPRn, hz = Math.round(chh * 0.42);
+    VK = (chh - hz) / (1300 * cw / 2);   // screen pixels up per world unit, per road half-width pixel
+  }
+  // a string of paper lanterns right across the road, from post to post, swaying a little
+  function lstring(g, sp, sx, sy, ww, clip, t, draw, SP) {
+    const rw = ww, vk = VK * rw, xs = [sx - 1.62 * rw, sx + 1.62 * rw], top = sy - 2300 * vk;
+    const a = nearFade(sp, -3, 0); if (a <= 0 || top > clip) return;
+    g.globalAlpha = a;
+    for (const x of xs) draw(SP.blpole, x, sy, rw * 260 / 1300, clip);
+    const sag = 340 * vk, lw = Math.max(0.8, rw * 0.018), sw = Math.sin(t * 1.3 + sp.ph) * 40 * vk;
+    g.beginPath(); g.moveTo(xs[0], top); g.quadraticCurveTo(sx + sw, top + sag * 2, xs[1], top);
+    g.strokeStyle = O; g.lineWidth = lw * 1.8; g.stroke(); g.strokeStyle = "#fbe7c0"; g.lineWidth = lw * 0.8; g.stroke();
+    const n = 9, s = Math.max(3, rw * 0.17), stepK = rw < 5 ? 2 : 1;
+    if (rw >= 2) for (let k = 1; k < n; k += stepK) {
+      const u = k / n, x = (1 - u) * (1 - u) * xs[0] + 2 * u * (1 - u) * (sx + sw) + u * u * xs[1], y = top + 2 * u * (1 - u) * sag * 2;
+      const dx = Math.sin(t * 2 + k + sp.ph) * s * 0.08;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx, y + s * 0.4); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      lant(g, x + dx, y + s * 0.85, s, k + Math.round(sp.ph));
+    }
+    g.globalAlpha = 1;
+  }
+  // a little gold wind bell hanging off an eave tip, swinging
+  function windBell(g, x, y, s, t, ph) {
+    if (s < 1.5) return;
+    const a = Math.sin(t * 3.1 + ph) * 0.35, bx = x + Math.sin(a) * s * 1.2, by = y + Math.cos(a) * s * 1.2;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(bx, by); g.strokeStyle = O; g.lineWidth = Math.max(0.7, s * 0.12); g.stroke();
+    g.save(); g.translate(bx, by); g.rotate(-a);
+    g.beginPath(); g.moveTo(-s * 0.5, s * 0.8); g.quadraticCurveTo(-s * 0.5, -s * 0.1, 0, -s * 0.1); g.quadraticCurveTo(s * 0.5, -s * 0.1, s * 0.5, s * 0.8); g.closePath();
+    g.fillStyle = GOLD; g.fill(); if (s > 3) { g.strokeStyle = O; g.lineWidth = Math.max(0.7, s * 0.14); g.stroke(); }
+    g.restore();
+  }
+  // a koi gliding in a slow loop round its spot, a ripple ring trailing now and then
+  const KOI = [["#ff8a3c", CREAM], [CREAM, "#ff6f4e"], ["#ffd06e", "#ff9a3c"], ["#ff6f4e", "#fffaf3"]];
+  function koi(g, sp, sx, sy, ww, clip, t) {
+    if (ww < 3 || sy > clip + 4) return;
+    const a = t * 0.55 + sp.ph, dx = Math.cos(a) * ww * 0.5, dy = Math.sin(a) * ww * 0.08, x = sx + dx, y = sy - ww * 0.04 + dy;
+    const dir = Math.sin(a) < 0 ? 1 : -1, L = ww * 0.32, [c1, c2] = KOI[sp.c || 0];
+    const rq = mod(t * 0.5 + sp.ph, 1);
+    g.globalAlpha = (1 - rq) * 0.7; g.beginPath(); g.ellipse(x, y, L * (0.5 + rq * 1.6), L * (0.14 + rq * 0.4), 0, 0, Math.PI * 2); g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(0.8, ww * 0.012); g.stroke(); g.globalAlpha = 1;
+    g.save(); g.translate(x, y); g.scale(dir, 1);
+    const wig = Math.sin(t * 6 + sp.ph) * 0.3;
+    g.beginPath(); g.moveTo(-L * 0.5, 0); g.lineTo(-L * 0.85, -L * 0.18 + wig * L * 0.1); g.lineTo(-L * 0.85, L * 0.18 + wig * L * 0.1); g.closePath(); g.fillStyle = c1; g.fill();
+    g.beginPath(); g.ellipse(0, 0, L * 0.52, L * 0.14, 0, 0, Math.PI * 2); g.fillStyle = c1; g.fill();
+    if (L > 6) { g.beginPath(); g.ellipse(L * 0.08, -L * 0.02, L * 0.18, L * 0.08, 0, 0, Math.PI * 2); g.fillStyle = c2; g.fill(); g.beginPath(); g.ellipse(0, 0, L * 0.52, L * 0.14, 0, 0, Math.PI * 2); g.strokeStyle = O; g.lineWidth = Math.max(0.8, L * 0.05); g.stroke(); }
+    g.restore();
+  }
+  // an arch drawn in three pieces (the canopy band over the top, the two trunks), skipping its empty middle, so a big
+  // near arch doesn't push a screenful of see-through pixels
+  const ARCH_PARTS = [[0, 0, 1800, 600], [0, 600, 380, 700], [1420, 600, 380, 700]];
+  function archDraw(g, m, sx, sy, w, clip) {
+    const h = w * ARCH.h / ARCH.w, x0 = sx - w / 2, y0 = sy - h, CW = g.canvas.width / DPRn;
+    if (w < 1.5 || x0 > CW || x0 + w < 0 || y0 > clip) return;
+    const img = A.pick(m, w * DPRn);
+    const cl = clip < sy ? KIT().clipTo(g, clip) : false;
+    if (w < 160) g.drawImage(img, x0, y0, w, h);
+    else { const kx = img.width / ARCH.w, ky = img.height / ARCH.h, u = w / ARCH.w; for (const [ax, ay, aw, ah] of ARCH_PARTS) g.drawImage(img, ax * kx, ay * ky, aw * kx, ah * ky, x0 + ax * u, y0 + ay * u, aw * u, ah * u); }
+    if (cl) g.restore();
+  }
+  function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    const k = sp.kind;
+    DPRn = DPR; frameStart(g, t);
+    if (k === "arch0" || k === "arch1") {   // THE BLOSSOM TUNNEL: each arch eases out as you pass under it
+      const d = ahead(sp); if (d > 84 && sp.n % 2) return true;   // far down the tunnel every other arch is plenty
+      const a = nearFade(sp, -3, 0.5); if (a <= 0) return true;
+      g.globalAlpha = a; archDraw(g, SP[k], sx, sy, ww, clip);
+      if (sp.n % 4 === 1 && ww > 30) {   // two lanterns hanging from the boughs, swaying
+        const h = ww * ARCH.h / ARCH.w, u = ww / ARCH.w, top = sy - h;
+        const cl = KIT().clipTo(g, clip);
+        ARCH.hang.forEach(([hx, hy], j) => {
+          const x = sx + (hx - ARCH.w / 2) * u, y = top + hy * u, len = 120 * u, sw = Math.sin(t * 1.5 + sp.n + j) * len * 0.15;
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x + sw, y + len); g.strokeStyle = O; g.lineWidth = Math.max(0.8, 4 * u); g.stroke();
+          lant(g, x + sw, y + len + 50 * u, 110 * u, sp.n + j * 3);
+        });
+        if (cl) g.restore();
+      }
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "torii" || k === "toriiG") {
+      const a = nearFade(sp, -3, 0.5); if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP.torii, sx, sy, ww, clip); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "lstring") { lstring(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
+    if (k === "pagoda") {   // the pagoda: wind bells swinging at every eave tip, a glint on the spire
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * PG.h / PG.w, top = sy - h, u = ww / PG.w;
+      g.globalAlpha = a; draw(SP.pagoda, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      PG.bells.forEach(([bx, by], j) => windBell(g, sx + (bx - PG.w / 2) * u, top + by * u, 26 * u, t, j * 1.3));
+      if (PG.ring) { const q = Math.sin(t * 1.7); if (q > 0.5) { const r = (40 + 80 * (q - 0.5)) * u; g.drawImage(SPR.btw, sx + (PG.ring[0] - PG.w / 2) * u - r, top + PG.ring[1] * u - r, r * 2, r * 2); } }
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "belfry") {   // the temple bell: the log draws back, swings in, the bell rings out in rings
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * BF.h / BF.w, top = sy - h, u = ww / BF.w;
+      g.globalAlpha = a; draw(SP.belfry, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      const q = mod(t / 4.2 + 0.3, 1);
+      let off; if (q < 0.7) off = Math.sin(q / 0.7 * Math.PI / 2) * 90; else if (q < 0.76) off = 90 * (1 - (q - 0.7) / 0.06); else off = Math.sin((q - 0.76) * 40) * 14 * (1 - (q - 0.76) / 0.24);
+      const ring = q >= 0.76 ? (q - 0.76) / 0.24 : -1;
+      const bsw = ring >= 0 ? Math.sin(ring * 18) * 0.05 * (1 - ring) : 0;
+      const bx = sx + (BF.bell[0] - BF.w / 2) * u, by = top + BF.bell[1] * u, bw = 260 * u, bh = 340 * u;
+      g.save(); g.translate(bx, by - 10 * u); g.rotate(bsw); g.drawImage(A.pick(SP.bbell, bw * DPR), -bw / 2, 0, bw, bh); g.restore();
+      if (ring >= 0) for (let j = 0; j < 3; j++) { const rq = ring * 1.4 - j * 0.2; if (rq <= 0 || rq >= 1) continue; g.globalAlpha = a * (1 - rq) * 0.8; g.beginPath(); g.ellipse(bx, by + bh * 0.55, bw * (0.7 + rq * 1.4), bh * (0.5 + rq * 0.9), 0, 0, Math.PI * 2); g.strokeStyle = "#fff4c8"; g.lineWidth = Math.max(1, 12 * u * (1 - rq)); g.stroke(); }
+      g.globalAlpha = a;
+      const lx = sx + (BF.log[0] - BF.w / 2 + 150 + off) * u, ly = top + BF.log[1] * u, lwid = 330 * u;
+      g.beginPath(); for (const dx of [0.3, 0.7]) { g.moveTo(sx + (BF.log[0] - BF.w / 2 + 150 + 330 * (dx - 0.5)) * u, top + 340 * u); g.lineTo(lx + lwid * (dx - 0.5), ly); } g.strokeStyle = "#d9b26a"; g.lineWidth = Math.max(0.8, 6 * u); g.stroke();
+      g.drawImage(A.pick(SP.blog, lwid * DPR), lx - lwid / 2, ly - 35 * u, lwid, 70 * u);
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "teahouse") {   // the tea house: the real time on its gable clock, the giant teacup steaming, lanterns swaying
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * TH.h / TH.w, top = sy - h, u = ww / TH.w;
+      g.globalAlpha = a; draw(SP.teahouse, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      KIT().clock(g, SP.bclk, sx + (TH.clock[0] - TH.w / 2) * u, top + TH.clock[1] * u, TH.clock[2] * u);
+      const cupM = TEA.cup || SP.bcupF, cw = 300 * u, ch = cw * cupM[0].height / cupM[0].width;
+      const cx = sx + (TH.cup[0] - TH.w / 2) * u, cy = top + TH.cup[1] * u;
+      g.drawImage(A.pick(cupM, cw * DPR), cx - cw / 2, cy - ch, cw, ch);
+      if (ww > 20) steam(g, cx - 10 * u, cy - ch * 0.95, 80 * u, t, 0.2, 3);
+      TH.lants.forEach(([lx, ly], j) => {
+        const sw = Math.sin(t * 1.6 + j * 2) * 0.12, L = 40 * u, x = sx + (lx - TH.w / 2) * u, y = top + ly * u, cw2 = 80 * u;
+        g.save(); g.translate(x, y); g.rotate(sw);
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L); g.strokeStyle = O; g.lineWidth = Math.max(0.8, 4 * u); g.stroke();
+        g.drawImage(A.pick(SP.bchoch, cw2 * DPR), -cw2 / 2, L, cw2, cw2 * 1.3); g.restore();
+      });
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "dango") {   // the stall's steamer basket steaming
+      draw(SP.dango, sx, sy, ww, clip);
+      const h = ww * DG.h / DG.w, u = ww / DG.w;
+      if (ww > 10 && sy - h < clip) { const cl = KIT().clipTo(g, clip); steam(g, sx + (DG.steam[0] - DG.w / 2) * u, sy - h + DG.steam[1] * u, 70 * u, t, sp.ph || 0, 4); if (cl) g.restore(); }
+      return true;
+    }
+    if (k === "tlant") {   // a stone lantern: its little flame flickering in the window
+      draw(SP.tlant, sx, sy, ww, clip);
+      const h = ww * TL.h / TL.w, u = ww / TL.w, wx = sx + (TL.win[0] - TL.w / 2) * u, wy = sy - h + TL.win[1] * u;
+      if (ww < 4 || wy > clip) return true;
+      const f = 0.8 + Math.sin(t * 11 + (sp.ph || 0)) * 0.12 + Math.sin(t * 17 + (sp.ph || 0) * 2) * 0.08;
+      g.drawImage(SPR.bglow, wx - 80 * u * f, wy - 80 * u * f, 160 * u * f, 160 * u * f);
+      g.fillStyle = "#ffb03c"; g.beginPath(); g.ellipse(wx, wy + 6 * u, 10 * u * f, 18 * u * f, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#fff1b0"; g.beginPath(); g.ellipse(wx, wy + 10 * u, 5 * u * f, 9 * u * f, 0, 0, Math.PI * 2); g.fill();
+      return true;
+    }
+    if (k === "koi") { koi(g, sp, sx, sy, ww, clip, t); return true; }
+    if (k === "lily0" || k === "lily1") { draw(SP[k], sx, sy + Math.sin(t * 1.4 + (sp.ph || 0)) * ww * 0.015, ww, clip); return true; }
+    if (k === "moon") {   // the moon bridge: glints sliding over its reflection
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * MOON.h / MOON.w, top = sy - h, u = ww / MOON.w;
+      g.globalAlpha = a; draw(SP.moon, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      g.strokeStyle = "rgba(255,255,255,.8)"; g.lineCap = "round"; g.lineWidth = Math.max(1, 6 * u);
+      for (let j = 0; j < 6; j++) { const q = mod(t * 0.12 + j / 6, 1), x = sx + (-560 + q * 1120) * u, y = top + (MOON.wl + 40 + (j % 3) * 50) * u; g.globalAlpha = a * Math.sin(q * Math.PI); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 60 * u, y); g.stroke(); }
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "falls") {   // the waterfall: light running down it, mist rising off the pool, a little rainbow of spray
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * FALLS.h / FALLS.w, top = sy - h, u = ww / FALLS.w, x0 = sx - ww / 2;
+      g.globalAlpha = a; draw(SP.falls, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      const fl = (FALLS.foot - FALLS.top) * u;
+      for (let j = 0; j < 8; j++) {
+        const q = mod(t * 1.1 + j / 8, 1), lx = x0 + (FALLS.x0 + 14 + (j * 29) % (FALLS.x1 - FALLS.x0 - 40)) * u, ly = top + FALLS.top * u + q * fl * 0.9;
+        g.fillStyle = j % 2 ? "rgba(255,255,255,.75)" : "rgba(230,250,255,.85)"; rr(g, lx, ly, 22 * u, fl * 0.14, 11 * u); g.fill();
+      }
+      for (let j = 0; j < 8; j++) { const q = mod(t * 0.6 + j / 8, 1); puffAt(g, x0 + (520 + j * 60 + Math.sin(j * 2.3) * 40) * u, top + (FALLS.foot + 20 - q * 240) * u, (60 + q * 110) * u, 0.85 * (1 - q)); }
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "mill") {   // the water wheel turning, water spilling off the flume onto it
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * MILL.h / MILL.w, top = sy - h, u = ww / MILL.w;
+      g.globalAlpha = a; draw(SP.mill, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      const hx = sx + (MILL.hub[0] - MILL.w / 2) * u, hy = top + MILL.hub[1] * u, r = 280 * u;
+      g.save(); g.translate(hx, hy); g.rotate(-t * 0.7); g.drawImage(A.pick(SP.bwheel, r * 2 * DPR), -r, -r, r * 2, r * 2); g.restore();
+      const fx0 = sx + (MILL.spill[0] - MILL.w / 2) * u, fy0 = top + MILL.spill[1] * u;
+      for (let j = 0; j < 5; j++) { const q = mod(t * 2 + j / 5, 1); g.fillStyle = "rgba(200,240,250,.9)"; rr(g, fx0 + q * 10 * u, fy0 + q * 60 * u, 14 * u, 30 * u, 7 * u); g.fill(); }
+      for (let j = 0; j < 3; j++) { const q = mod(t * 0.8 + j / 3, 1); puffAt(g, hx + (j - 1) * 80 * u, hy + 230 * u - q * 60 * u, (30 + q * 40) * u, 0.7 * (1 - q)); }
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "nodate") {   // the tea bench: The Usual's cups and the dragon kettle on the tray, steaming
+      draw(SP.nodate, sx, sy, ww, clip);
+      const h = ww * ND.h / ND.w, top = sy - h, u = ww / ND.w;
+      if (ww < 8 || top + ND.seat * u > clip) return true;
+      const ty = top + (ND.seat - 14) * u;
+      if (TEA.kettle) { const kw = 200 * u, kh = kw * 270 / 375; g.drawImage(A.pick(TEA.kettle, kw * DPR), sx + 40 * u, ty - kh, kw, kh); steam(g, sx + 50 * u, ty - kh * 0.8, 40 * u, t, 0.5, 3); }
+      const cupM = TEA.cup || SP.bcupF;
+      for (const dx of [-150, -70]) { const cw = 90 * u, ch = cw * cupM[0].height / cupM[0].width; g.drawImage(A.pick(cupM, cw * DPR), sx + dx * u - cw / 2, ty - ch, cw, ch); steam(g, sx + dx * u, ty - ch * 0.9, 26 * u, t, dx * 0.01, 2); }
+      return true;
+    }
+    if (k === "spring0" || k === "spring1") {   // the hot springs steaming
+      draw(SP[k], sx, sy, ww, clip);
+      const h = ww * 500 / 1100, u = ww / 1100;
+      if (ww > 10 && sy - h < clip) { const cl = KIT().clipTo(g, clip); for (let j = 0; j < 4; j++) steam(g, sx + (-300 + j * 200) * u, sy - h + 320 * u, 110 * u, t, (sp.ph || 0) + j * 0.27, 3); if (cl) g.restore(); }
+      return true;
+    }
+    if (k === "bath") {   // the bathhouse: smoke from its chimney
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * BH.h / BH.w, top = sy - h, u = ww / BH.w;
+      g.globalAlpha = a; draw(SP.bath, sx, sy, ww, clip); g.globalAlpha = 1;
+      if (ww > 20 && top + BH.smoke[1] * u < clip) KIT().smoke(g, sx + (BH.smoke[0] - BH.w / 2) * u, top + BH.smoke[1] * u, ww * 0.04, t, 0.4);
+      return true;
+    }
+    if (k === "isle" || k === "terr0" || k === "terr1") {
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "bamboo") { sway(g, SP.bamboo, sx, sy, ww, clip, Math.sin(t * 1.3 + (sp.ph || 0)) * 0.05); return true; }
+    if (k === "btree0" || k === "btree1" || k === "btree2") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 0.9 + (sp.ph || 0)) * 0.018); return true; }
+    if (k === "bflag0" || k === "bflag1" || k === "bflag2") { draw(SP["bkoi" + mod(Math.floor(t * 5 + (sp.ph || 0)), 3)], sx, sy, ww, clip); return true; }
+    return false;
+  }
+  // a temari ball rolling across the road: a big bright ball with its shadow, rolling and bouncing a little; a drift's
+  // burst of petals when someone drives through it
+  function obstacle(g, o, ox, oy, sc, clip, DPR, SP) {
+    if (o.kind === "drift") {
+      if (!o.on) return;
+      const rb = 1300 * o.w * sc;
+      if (rb > 3 && oy - rb < clip) for (let j = 0; j < 3; j++) {   // a few petals lifting and settling on the heap
+        const q = mod(now * 0.6 + j / 3 + o.ph, 1), bx = ox + (j - 1) * rb * 0.3 + Math.sin(q * 6 + j) * rb * 0.05, by = oy - rb * 0.03 - Math.sin(q * Math.PI) * rb * 0.12, s = Math.max(1.5, rb * 0.05);
+        g.save(); g.translate(bx, by); g.rotate(q * 6 + j); g.drawImage(PETALS[j % 3], -s, -s * 0.66, s * 2, s * 1.33); g.restore();
+      }
+      if (o.splash <= 0) return;
+      const r = 520 * sc, q = 1 - o.splash; if (r < 1 || oy - r > clip) return;
+      g.globalAlpha = Math.min(1, o.splash * 1.4);
+      for (let j = 0; j < 12; j++) {
+        const a = Math.PI + j / 11 * Math.PI, d = r * (0.3 + q * 1.1), s = Math.max(2, r * 0.07);
+        const x = ox + (o.sx - o.x) * sc * 1300 + Math.cos(a) * d, y = oy + Math.sin(a) * d * 0.7 - Math.sin(q * Math.PI) * r * 0.5 + q * q * r * 0.4;
+        g.save(); g.translate(x, y); g.rotate(j + q * 8); g.drawImage(PETALS[j % 3], -s, -s * 0.66, s * 2, s * 1.33); g.restore();
+      }
+      g.globalAlpha = 1;
+      return;
+    }
+    if (o.kind !== "temari") return;
+    const r = 1300 * 0.3 * sc, hy = o.bounce * r * 0.35;
+    if (r < 0.8 || oy - r * 2 - hy > clip + 2) return;
+    const clipIt = clip < oy + 2;
+    if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPR + 40, clip + 20); g.clip(); }
+    g.fillStyle = "rgba(90,40,60,.22)"; g.beginPath(); g.ellipse(ox, oy, r * (0.9 - o.bounce * 0.15), r * 0.18, 0, 0, Math.PI * 2); g.fill();
+    const d = r * 2, im = A.pick(SP["btem" + o.c], d * DPR);
+    g.save(); g.translate(ox, oy - hy - r); g.rotate(o.rot); g.drawImage(im, -r, -r, d, d); g.restore();
+    g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.ellipse(ox - r * 0.38, oy - hy - r * 1.4, r * 0.2, r * 0.12, -0.6, 0, Math.PI * 2); g.fill();
+    if (clipIt) g.restore();
+  }
+
+  // ---------- atmosphere over the view: blossom petals falling and swirling, light shafts in the tunnel ----------
+  let fxSeed = 23; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
+  const petals = [], flies = [];
+  let last = 0, deep = 0, swirl = null, swirlT = 3, onsenA = 0;
+  function fx(g, o) {
+    const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
+    const W = o.W, H = o.H;
+    const R = window.__racer, me = R && R.player && R.player();
+    if (me && TR && o.live) {
+      const cs = TR.at(me.z), want = cs.zone === "tunnel" ? (cs.deep == null ? 1 : cs.deep) : 0;
+      deep += (want - deep) * Math.min(1, dt * 2.5);
+      onsenA += ((cs.onsen ? 1 : 0) - onsenA) * Math.min(1, dt * 1.5);
+    }
+    if (o.live) {
+      // petals: always a flurry, thick under the blossoms; now and then a swirl spins a handful round
+      const want = Math.round(26 + deep * 44);
+      while (petals.length < want) petals.push({ x: rand() * W, y: -rand() * H * 0.9, vx: 0, vy: 18 + rand() * 24, rot: rand() * 6, vr: (rand() - 0.5) * 3, fl: rand() * 6, s: 0.7 + rand() * 0.7, ph: rand() * 6, img: PETALS[(rand() * 3) | 0] });
+      if (petals.length > want + 6) petals.length = want;
+      swirlT -= dt;
+      if (swirlT <= 0) { swirl = { x: W * (0.25 + rand() * 0.5), y: H * (0.2 + rand() * 0.35), t: 0, life: 2.4, dir: rand() < 0.5 ? -1 : 1, r: H * (0.18 + rand() * 0.1) }; swirlT = (deep > 0.5 ? 2.5 : 5) + rand() * 3; }
+      if (swirl) { swirl.t += dt; swirl.x -= o.curve * o.speed * 90 * dt; if (swirl.t > swirl.life) swirl = null; }
+      for (const p of petals) {
+        p.ph += dt * 1.6; p.fl += dt * (3 + p.s * 2);
+        let tvx = -o.curve * o.speed * 110 + 12 + Math.sin(p.ph) * 24, tvy = p.vy * (1 + o.speed * 0.6);
+        if (swirl) {
+          const dx = p.x - swirl.x, dy = p.y - swirl.y, d = Math.hypot(dx, dy);
+          if (d < swirl.r * 1.6) { const k = Math.sin(swirl.t / swirl.life * Math.PI) * (1 - d / (swirl.r * 1.6)), sp2 = swirl.r * 2.4; tvx += (-dy / Math.max(1, d)) * sp2 * swirl.dir * k; tvy = lerp(tvy, (dx / Math.max(1, d)) * sp2 * swirl.dir, k); }
+        }
+        p.vx = lerp(p.vx, tvx, dt * 3); const vy = lerp(tvy, tvy, 1);
+        p.x += p.vx * dt; p.y += vy * dt; p.rot += p.vr * dt;
+        if (p.y > H + 20 || p.x < -40 || p.x > W + 40) { p.y = -20; p.x = rand() * W * 1.2 - W * 0.1; }
+      }
+      // fireflies by the hot springs
+      const wf = Math.round(onsenA * 12);
+      while (flies.length < wf) flies.push({ x: rand() * W, y: H * (0.45 + rand() * 0.4), ph: rand() * 6, v: 10 + rand() * 14 });
+      if (flies.length > wf) flies.length = wf;
+      for (const f of flies) { f.ph += dt; f.x += (Math.sin(f.ph * 0.7) * f.v - o.curve * o.speed * 80) * dt; f.y += Math.cos(f.ph * 0.9) * f.v * 0.5 * dt; if (f.x < -10) f.x += W + 20; if (f.x > W + 10) f.x -= W + 20; }
+    }
+    // in the tunnel: the canopy's shade over the top of the view, sunbeams slanting through, gently shifting
+    if (deep > 0.02 && sky) {
+      g.globalAlpha = deep; g.drawImage(sky.shade, -2, -2, W + 4, H * 0.5); g.globalAlpha = 1;
+      for (let k = 0; k < 5; k++) {
+        const x0 = W * (0.06 + k * 0.21) + Math.sin(now * 0.23 + k * 1.7) * W * 0.04, wd = W * (0.035 + (k % 3) * 0.015), sl = W * 0.16;
+        const a = deep * (0.07 + 0.05 * (0.5 + 0.5 * Math.sin(now * 0.8 + k * 2.1)));
+        g.fillStyle = `rgba(255,250,226,${a.toFixed(3)})`; g.beginPath(); g.moveTo(x0, -4); g.lineTo(x0 + wd, -4); g.lineTo(x0 + wd * 2.2 + sl, H * 0.95); g.lineTo(x0 + sl, H * 0.95); g.closePath(); g.fill();
+      }
+    }
+    const m0 = g.getTransform(), D = m0.a;
+    g.globalAlpha = 0.95;
+    for (const p of petals) {
+      if (p.y < -10) continue;
+      const s = 7 * p.s * (0.35 + 0.65 * H / 390), c = Math.cos(p.rot) * D, n = Math.sin(p.rot) * D, fl = 0.35 + 0.65 * Math.abs(Math.cos(p.fl));
+      g.setTransform(c, n, -n * fl, c * fl, m0.e + p.x * D, m0.f + p.y * D); g.drawImage(p.img, -s, -s * 0.66, s * 2, s * 1.33);
+    }
+    g.setTransform(m0); g.globalAlpha = 1;
+    for (const f of flies) { const q = 0.5 + 0.5 * Math.sin(f.ph * 3), r = H * 0.012 * (0.6 + q); g.globalAlpha = onsenA * (0.4 + 0.6 * q); g.drawImage(SPR.bfly, f.x - r * 2, f.y - r * 2, r * 4, r * 4); }
+    g.globalAlpha = 1;
+  }
+
+  // ---------- the menu card's little picture ----------
+  function card(w, h, SP) {
+    return A.bake(w, h, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, h * 0.55); gr.addColorStop(0, "#74bdf0"); gr.addColorStop(0.75, "#ffe1ea"); gr.addColorStop(1, "#fff0dc"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#cdd0ef"; g.beginPath(); g.moveTo(w * 0.45, h * 0.56); g.lineTo(w * 0.66, h * 0.12); g.lineTo(w * 0.74, h * 0.12); g.lineTo(w * 0.98, h * 0.56); g.fill();
+      g.fillStyle = "#fdfbff"; g.beginPath(); g.moveTo(w * 0.585, h * 0.28); g.lineTo(w * 0.66, h * 0.12); g.lineTo(w * 0.74, h * 0.12); g.lineTo(w * 0.82, h * 0.28); g.fill();
+      g.fillStyle = "#a9d68a"; g.fillRect(0, h * 0.54, w, h * 0.46);
+      g.fillStyle = PETALG[0]; g.beginPath(); g.moveTo(0, h * 0.6); g.lineTo(w, h * 0.6); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+      g.fillStyle = KERB[0]; g.beginPath(); g.moveTo(w * 0.45, h * 0.6); g.lineTo(w * 0.55, h * 0.6); g.lineTo(w * 0.85, h); g.lineTo(w * 0.15, h); g.fill();
+      g.fillStyle = TROAD[0]; g.beginPath(); g.moveTo(w * 0.465, h * 0.6); g.lineTo(w * 0.535, h * 0.6); g.lineTo(w * 0.8, h); g.lineTo(w * 0.2, h); g.fill();
+      for (const [s, a] of [[0.36, 0], [0.62, 1], [1, 0]]) { const m = SP["arch" + a][0], aw = w * 1.1 * s, ah = aw * m.height / m.width; g.drawImage(m, w / 2 - aw / 2, h * (0.6 + 0.4 * (s - 0.36) / 0.64) - ah, aw, ah); }
+      for (let k = 0; k < 16; k++) { g.save(); g.translate(w * ((k * 0.37) % 1), h * ((k * 0.53) % 0.9)); g.rotate(k); g.fillStyle = PCOL[k % 4]; g.beginPath(); g.ellipse(0, 0, 3, 1.8, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+    }, 2);
+  }
+
+  function setTrack(T) {
+    TR = T; petals.length = 0; flies.length = 0; deep = 0; swirl = null; onsenA = 0;
+    padAt = new Map();
+    for (const p of T.pads || []) for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (padAt.get(i) || padAt.set(i, []).get(i)).push({ p, k }); }
+  }
+  function petalArt(col) { return A.bake(30, 22, (g) => { g.beginPath(); g.moveTo(3, 11); g.bezierCurveTo(4, 1, 20, -1, 27, 6); g.lineTo(23, 11); g.lineTo(27, 16); g.bezierCurveTo(20, 23, 4, 21, 3, 11); g.closePath(); fs(g, col, 2.2); }); }
+  function bakeAll(SP, WORLD_W) {
+    const M = A.mips, K = KIT();
+    borrowTea();
+    SP.arch0 = M(archArt(0)); SP.arch1 = M(archArt(1));
+    for (let v = 0; v < 3; v++) SP["btree" + v] = M(treeArt(v));
+    for (let v = 0; v < 2; v++) { SP["azalea" + v] = M(azalea(v)); SP["lily" + v] = M(lily(v)); SP["machi" + v] = M(machiya(v)); SP["terr" + v] = M(terraces(v)); SP["spring" + v] = M(spring(v)); }
+    for (let f = 0; f < 3; f++) SP["bkoi" + f] = M(koinobori(f));
+    for (let c = 0; c < 5; c++) SP["btem" + c] = M(temari(c));
+    SP.bamboo = M(bamboo()); SP.rocks = M(rocksArt()); SP.stones = M(stonesArt());
+    SP.tlant = M(stoneLantern()); SP.blpole = M(lpole()); SP.vrail = M(vrail()); SP.vpost = M(vpost());
+    SP.moon = M(moonBridge()); SP.isle = M(isleArt()); SP.torii = M(toriiArt());
+    SP.pagoda = M(pagoda()); SP.belfry = M(belfry()); SP.bbell = M(bellArt()); SP.blog = M(logArt());
+    SP.teahouse = M(teaHouse()); SP.bclk = M(K.clockFace(110)); SP.bcupF = M(cupFallback());
+    SP.bchoch = M(bake(120, 170, (g) => chochin(g, 60, 92, 100, 130, "#ff6f5e", 5), 1.5));
+    SP.dango = M(dangoStall()); SP.falls = M(fallsArt()); SP.mill = M(millArt()); SP.bwheel = M(wheelArt());
+    SP.nodate = M(nodate()); SP.bath = M(bathHouse());
+    const fl = (g) => { flower(g, 40, 34, 22, "#ffb3cb"); }, fr = (g, w) => { flower(g, w - 40, 34, 22, "#ffd6e3"); };
+    SP.vsign = M(signBoard("Cherry Blossom Valley", "this way!", 460, 320, (g) => { fl(g); fr(g, 460); }));
+    SP.tsign = M(signBoard("Blossom Tunnel", "petals ahead", 380, 300, null));
+    SP.psign = M(signBoard("Koi Pond", "over the bridge", 340, 300, null));
+    SP.ssign = M(signBoard("Shrine Gates", "up the steps", 360, 300, null));
+    SP.rsign = M(signBoard("Ridge View", "have a cup of tea", 380, 300, null));
+    SP.msign = M(signBoard("Temari", "rolling ahead!", 320, 300, (g) => { circ(g, 160, 34, 17); fs(g, "#ff6f5e", 4); }));
+    SP.osign = M(signBoard("Hot Springs", "steamy and warm", 360, 300, null));
+    SP.bpuff = A.puff();
+    SP.btw = A.bake(40, 40, (g) => { window.SCENE.parts.twinkle(g, 20, 20, 17); fs(g, "#fffbe6", 3); });
+    SP.bglow = A.bake(80, 80, (g) => { const gr = g.createRadialGradient(40, 40, 2, 40, 40, 40); gr.addColorStop(0, "rgba(255,220,140,.85)"); gr.addColorStop(1, "rgba(255,200,120,0)"); g.fillStyle = gr; g.fillRect(0, 0, 80, 80); }, 1);
+    SP.bfly = A.bake(40, 40, (g) => { const gr = g.createRadialGradient(20, 20, 1, 20, 20, 20); gr.addColorStop(0, "rgba(250,255,190,1)"); gr.addColorStop(0.35, "rgba(220,255,140,.6)"); gr.addColorStop(1, "rgba(200,255,120,0)"); g.fillStyle = gr; g.fillRect(0, 0, 40, 40); }, 1);
+    LANT = LCOL.map((c, k) => M(bake(120, 120, (g) => { glowRings(g, 60, 60, 52, k); paperLantern(g, 60, 60, 66, k); })));
+    PETALS = [petalArt("#ffb3cb"), petalArt("#fff2f6"), petalArt("#ff9dbd")];
+    Object.assign(WORLD_W, { arch0: 4600, arch1: 4600, torii: 4400, toriiG: 5600, lstring: 1300, pagoda: 4400, belfry: 2600, teahouse: 3800, dango: 2000,
+      machi0: 2100, machi1: 2100, tlant: 420, btree0: 1700, btree1: 1650, btree2: 1750, azalea0: 1140, azalea1: 1140, bamboo: 790, lily0: 520, lily1: 520, koi: 700,
+      rocks: 760, stones: 1300, moon: 5200, isle: 3200, vrail: 600, vpost: 320, falls: 9000, mill: 4200, terr0: 6500, terr1: 6500, nodate: 1500,
+      spring0: 2800, spring1: 2800, bath: 4000, bflag0: 1100, bflag1: 1100, bflag2: 1100,
+      vsign: 1150, tsign: 950, psign: 850, ssign: 900, rsign: 950, msign: 800, osign: 900 });
+    WW = WORLD_W; SPR = SP;
+  }
+
+  return { bake: bakeAll, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card };
+})();
