@@ -1,0 +1,1096 @@
+// Toot Toot Rally: the beauty layer for Dessert Mountain (js/track-dessert.js), a sweet mountain climb made of puddings.
+// No green grass anywhere: strawberry-frosting ground in the Cupcake Village, custard over the gumdrop hills, biscuit
+// crumbs by the chocolate river, frosting-snow on the slopes, and the far view's depth ladder of pale frosting peaks,
+// bright gumdrop hills and a near frosting rise with little lollipops.
+// THE SHOWSTOPPER: the giant layer-cake mountain with a cherry on top, seen far off from the start of the lap and
+// growing as you come; then you climb it, round and round (its layers going by on your left: chocolate, strawberry,
+// vanilla), and the world sinks away on your right as you rise, till you're up among the cotton-candy clouds. At the top:
+// THE GIANT CHERRY on its cream swirl, glossy and gleaming, and birthday candles flickering round the edge.
+// By the road: cupcake houses (smoke from their candle chimneys), the village clock tower (real time, a swinging bell),
+// candy-cane lamps, candy flags flapping and bunting swaying over the road, the lollipop windmill turning, gumdrops,
+// lollipop trees swaying, ice-cream cone trees, marshmallow fences, the chocolate river with marshmallows bobbing,
+// THE CHOCOLATE WATERFALL pouring off the wafer cliffs, steaming mugs of hot cocoa, the wafer-cookie canyon, and the
+// biscuit suspension bridge over the caramel gorge (rolled-wafer towers, red liquorice cables, drawn live far to near).
+// In the air all race long: a sprinkle-snow of little coloured sprinkles. On the road: rolling gumballs and chocolate
+// puddles (js/track-dessert.js).
+// Same house look as the other tracks: flat fills, the chunky brown outline, big pieces baked once (the biggest at 1x,
+// none over 2000 px). Big pieces near the camera fade out smoothly rather than popping.
+window.DESSERT = (() => {
+  "use strict";
+  const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  const CREAM = "#fffaf3", FROST = "#fff1e8", PINK = "#ff9fc4", PINKD = "#f27aa8", PINKL = "#ffd1e3", CHOC = "#8f5638",
+    CHOCD = "#6e3f2a", CHOCL = "#b8805a", CARA = "#f4a845", CARAD = "#d98a2a", CARAL = "#ffd48a", LEMON = "#ffe17a",
+    LILAC = "#c9a9f2", LILACD = "#a98ad9", SKY = "#8fd0f0", CHERRY = "#ec3a4e", CHERRYD = "#c22a3d", CHERRYL = "#ff7d8c",
+    WAFER = "#f5cd8e", WAFERD = "#dca964", BISC = "#eab46c", BISCD = "#c98f4a", BISCL = "#f7d59c", VAN = "#fff2c9",
+    STRAW = "#ff94b4", STRAWD = "#ee7398", GOLD = "#ffcf4d", RED = "#f0574a", TEAL = "#6cc8e0", ORANGE = "#ffa04a";
+  const SPR_COLS = ["#ff6f91", "#ffd45e", "#6fc3ff", "#b78cff", "#ff9a3c", "#fffaf3"];
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const mod = (v, m) => ((v % m) + m) % m;
+  let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const shadow = (g, x, y, rx, ry) => { ell(g, x, y, rx, ry); g.fillStyle = "rgba(110,60,50,.16)"; g.fill(); };
+  function words(g, text, cx, cy, maxW, size, col) {
+    g.font = `600 ${size}px Fredoka, Nunito, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    const w = g.measureText(text).width; if (w > maxW) { size *= maxW / w; g.font = `600 ${size}px Fredoka, Nunito, system-ui, sans-serif`; }
+    g.fillStyle = col || O; g.fillText(text, cx, cy + size * 0.04);
+  }
+  // sprinkles scattered over a shape (call inside a clip): little rounded rods in the sprinkle colours
+  function sprinkles(g, x, y, w, h, n, len, sd) {
+    seed = sd || 7;
+    for (let k = 0; k < n; k++) {
+      const px = x + rnd() * w, py = y + rnd() * h, a = rnd() * Math.PI;
+      g.save(); g.translate(px, py); g.rotate(a); rr(g, -len / 2, -len * 0.18, len, len * 0.36, len * 0.18); g.fillStyle = SPR_COLS[k % 6]; g.fill(); g.restore();
+    }
+  }
+  // a frosting swirl: stacked rounded tiers, each a little narrower, with a curl on top (soft-serve style)
+  function swirl(g, cx, base, w, h, col, dk, lw, tiers) {
+    const n = tiers || 3;
+    for (let k = 0; k < n; k++) {
+      const tw = w * (1 - k * 0.24), th = h / n * 1.25, y = base - k * h / n;
+      g.beginPath(); g.moveTo(cx - tw / 2, y); g.quadraticCurveTo(cx - tw / 2 - th * 0.15, y - th, cx, y - th * 1.02); g.quadraticCurveTo(cx + tw / 2 + th * 0.15, y - th, cx + tw / 2, y); g.closePath(); fs(g, col, lw);
+      g.beginPath(); g.moveTo(cx - tw * 0.36, y - th * 0.3); g.quadraticCurveTo(cx, y - th * 0.55, cx + tw * 0.3, y - th * 0.75); g.strokeStyle = dk; g.lineWidth = lw * 0.9; g.stroke();
+    }
+    const ty = base - h + h / n * 0.1;
+    g.beginPath(); g.moveTo(cx - w * 0.12, ty); g.quadraticCurveTo(cx - w * 0.02, ty - h * 0.3, cx + w * 0.14, ty - h * 0.22); g.quadraticCurveTo(cx + w * 0.02, ty - h * 0.12, cx + w * 0.1, ty); g.closePath(); fs(g, col, lw);
+  }
+  // a glossy cherry: round, a darker side, a big shine, a stem with a leaf
+  function cherry(g, x, y, r, lw, stem) {
+    if (stem !== false) {
+      g.beginPath(); g.moveTo(x, y - r * 0.8); g.quadraticCurveTo(x + r * 0.2, y - r * 1.8, x + r * 0.9, y - r * 2.3); g.strokeStyle = O; g.lineWidth = lw * 2.4; g.stroke(); g.strokeStyle = "#8fbf4a"; g.lineWidth = lw * 1.1; g.stroke();
+    }
+    circ(g, x, y, r); g.fillStyle = CHERRY; g.fill();
+    g.save(); circ(g, x, y, r); g.clip(); ell(g, x + r * 0.45, y + r * 0.45, r * 1.0, r * 0.9); g.fillStyle = CHERRYD; g.fill(); g.restore();
+    circ(g, x, y, r); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    ell(g, x - r * 0.38, y - r * 0.36, r * 0.26, r * 0.16, -0.7); g.fillStyle = "rgba(255,255,255,.75)"; g.fill();
+    circ(g, x + r * 0.05, y - r * 0.55, r * 0.07); g.fill();
+  }
+  // a candy-cane stick: curved hook, red and cream bands
+  function caneShape(g, x, top, bot, r, lw) {
+    const path = () => { g.beginPath(); g.moveTo(x, bot); g.lineTo(x, top + r); g.arc(x - r, top + r, r, 0, Math.PI, true); };
+    path(); g.strokeStyle = O; g.lineWidth = r * 0.9 + lw * 2; g.stroke();
+    path(); g.strokeStyle = CREAM; g.lineWidth = r * 0.9; g.stroke();
+    g.save(); path(); g.lineWidth = r * 0.9; g.setLineDash([r * 0.7, r * 0.7]); g.strokeStyle = RED; g.lineCap = "butt"; g.stroke(); g.restore();
+  }
+  // a lollipop swirl disc
+  function lollyDisc(g, x, y, r, c1, c2, lw) {
+    circ(g, x, y, r); g.fillStyle = c1; g.fill();
+    g.save(); circ(g, x, y, r); g.clip();
+    g.beginPath(); for (let a = 0; a < Math.PI * 7; a += 0.12) { const q = a / (Math.PI * 7) * r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+    g.strokeStyle = c2; g.lineWidth = r * 0.16; g.stroke();
+    g.restore();
+    circ(g, x, y, r); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    ell(g, x - r * 0.4, y - r * 0.42, r * 0.22, r * 0.12, -0.7); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
+  }
+  // a gumdrop: a domed sugar sweet, sugar sparkles
+  function gumdrop(g, x, base, w, h, col, dk, lw) {
+    const path = () => { g.beginPath(); g.moveTo(x - w / 2, base); g.bezierCurveTo(x - w / 2, base - h * 0.9, x - w * 0.22, base - h, x, base - h); g.bezierCurveTo(x + w * 0.22, base - h, x + w / 2, base - h * 0.9, x + w / 2, base); g.closePath(); };
+    path(); g.fillStyle = col; g.fill();
+    g.save(); path(); g.clip(); ell(g, x + w * 0.32, base - h * 0.2, w * 0.4, h * 0.9); g.fillStyle = dk; g.fill(); g.restore();
+    path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    ell(g, x - w * 0.2, base - h * 0.66, w * 0.08, h * 0.14, 0.4); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
+    for (const [dx, dy] of [[-0.1, 0.4], [0.12, 0.55], [0.02, 0.25], [-0.25, 0.25], [0.25, 0.3]]) { circ(g, x + dx * w, base - dy * h, Math.max(1.5, w * 0.022)); g.fillStyle = "rgba(255,255,255,.85)"; g.fill(); }
+  }
+  // a pleated cupcake wrapper (a trapezium with folds)
+  function wrapper(g, x, top, w0, w1, h, col, dk, lw) {
+    const path = () => { g.beginPath(); g.moveTo(x - w0 / 2, top); g.lineTo(x + w0 / 2, top); g.lineTo(x + w1 / 2, top + h); g.lineTo(x - w1 / 2, top + h); g.closePath(); };
+    path(); g.fillStyle = col; g.fill();
+    g.save(); path(); g.clip(); const n = 9;
+    for (let k = 0; k <= n; k++) { const u = k / n; g.beginPath(); g.moveTo(x - w0 / 2 + w0 * u, top); g.lineTo(x - w1 / 2 + w1 * u, top + h); g.strokeStyle = dk; g.lineWidth = lw * 1.6; g.stroke(); }
+    g.fillStyle = "rgba(120,50,40,.1)"; g.fillRect(x + w0 * 0.2, top, w0, h);
+    g.restore(); path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  // ---------- the Cupcake Village ----------
+  const HOUSE = [[PINK, PINKD, VAN, "#f2dca0"], [SKY, "#62b4e0", LILAC, LILACD], [LEMON, "#f0c650", STRAW, STRAWD]];
+  // a cupcake house (560 x 660): a pleated wrapper for the walls (a round door, two windows), a frosting swirl roof
+  // with sprinkles, a cherry on top, a little candle chimney (smoke drawn live from CH_SMOKE)
+  const CH_SMOKE = [392, 120];
+  function cupHouse(v) {
+    const [wc, wd, fc, fd] = HOUSE[v];
+    return bake(560, 660, (g) => {
+      shadow(g, 280, 650, 240, 12);
+      wrapper(g, 280, 380, 420, 340, 270, wc, wd, 7);
+      // the door and windows
+      g.beginPath(); g.moveTo(240, 650); g.lineTo(240, 560); g.arc(280, 560, 40, Math.PI, 0); g.lineTo(320, 650); g.closePath(); fs(g, CHOC, 6);
+      circ(g, 306, 608, 6); fs(g, GOLD, 3);
+      for (const x of [170, 390]) { circ(g, x, 470, 34); fs(g, "#ffe9a0", 6); g.beginPath(); g.moveTo(x - 34, 470); g.lineTo(x + 34, 470); g.moveTo(x, 436); g.lineTo(x, 504); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); rr(g, x - 40, 504, 80, 18, 8); fs(g, CREAM, 4); }
+      // the frosting roof: a big soft swirl, drips over the wrapper's edge
+      g.beginPath(); g.moveTo(54, 392);
+      for (const [x, d] of [[100, 40], [160, 20], [220, 52], [290, 26], [350, 46], [420, 22], [480, 40]]) { g.quadraticCurveTo(x - 20, 392 + d, x, 392 + d * 0.4); }
+      g.lineTo(506, 392); g.quadraticCurveTo(540, 300, 470, 270); g.lineTo(90, 270); g.quadraticCurveTo(20, 300, 54, 392); g.closePath(); fs(g, fc, 7);
+      swirl(g, 280, 300, 400, 210, fc, fd, 7, 3);
+      g.save(); g.beginPath(); g.moveTo(60, 380); g.quadraticCurveTo(280, 60, 500, 380); g.closePath(); g.clip(); sprinkles(g, 70, 90, 420, 300, 34, 22, 13 + v * 5); g.restore();
+      // the candle chimney and the cherry on top
+      rr(g, CH_SMOKE[0] - 16, CH_SMOKE[1] + 10, 32, 96, 8); fs(g, [TEAL, PINK, LILAC][v], 5);
+      g.beginPath(); g.moveTo(CH_SMOKE[0] - 16, CH_SMOKE[1] + 40); g.lineTo(CH_SMOKE[0] + 16, CH_SMOKE[1] + 24); g.moveTo(CH_SMOKE[0] - 16, CH_SMOKE[1] + 70); g.lineTo(CH_SMOKE[0] + 16, CH_SMOKE[1] + 54); g.strokeStyle = CREAM; g.lineWidth = 6; g.stroke();
+      cherry(g, 268, 92, 34, 5);
+    }, 1.5);
+  }
+  // the village clock tower (600 x 1700, at 1x): a cream-and-pink sponge tower with cream bands, arched windows, a
+  // clock stage (dial baked, hands live), an open belfry (the bell swings live), a soft-serve roof with a cherry on top
+  const CT = { w: 600, h: 1700, clock: [300, 700, 104], bell: [300, 452] };
+  function clockTower() {
+    return bake(CT.w, CT.h, (g) => {
+      shadow(g, 300, 1690, 250, 12);
+      // the body: sponge layers with cream between
+      const body = () => { g.beginPath(); g.moveTo(130, 1690); g.lineTo(150, 840); g.lineTo(450, 840); g.lineTo(470, 1690); g.closePath(); };
+      body(); g.fillStyle = PINKL; g.fill();
+      g.save(); body(); g.clip();
+      for (let y = 860, k = 0; y < 1700; y += 150, k++) { g.fillStyle = k % 2 ? "#ffc0d6" : VAN; g.fillRect(0, y, 600, 120); g.fillStyle = CREAM; g.fillRect(0, y + 120, 600, 30); }
+      g.fillStyle = "rgba(120,50,60,.1)"; g.fillRect(380, 800, 200, 900);
+      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      // the door, windows
+      g.beginPath(); g.moveTo(240, 1690); g.lineTo(240, 1560); g.arc(300, 1560, 60, Math.PI, 0); g.lineTo(360, 1690); g.closePath(); fs(g, CHOC, 7);
+      for (const y of [1050, 1300]) { g.beginPath(); g.moveTo(262, y + 110); g.lineTo(262, y + 40); g.arc(300, y + 40, 38, Math.PI, 0); g.lineTo(338, y + 110); g.closePath(); fs(g, "#ffe9a0", 6); rr(g, 250, y + 108, 100, 18, 8); fs(g, CREAM, 4); }
+      // the clock stage: wider, gold corners, a frosting drip edge
+      rr(g, 120, 560, 360, 290, 24); fs(g, CREAM, 9);
+      g.beginPath(); g.moveTo(120, 600); for (let x = 120; x < 480; x += 45) g.quadraticCurveTo(x + 22, 640 + ((x / 45) % 2) * 26, x + 45, 600); g.lineTo(480, 584); g.lineTo(120, 584); g.closePath(); fs(g, PINK, 6);
+      for (const x of [140, 460]) { circ(g, x, 830, 18); fs(g, GOLD, 5); }
+      circ(g, CT.clock[0], CT.clock[1], CT.clock[2] + 22); fs(g, GOLD, 8);
+      // the belfry: four wafer posts, an open arch, a candy-cane rail
+      rr(g, 160, 360, 280, 210, 14); fs(g, "#ffe3b5", 8);
+      g.beginPath(); g.moveTo(205, 570); g.lineTo(205, 440); g.arc(300, 440, 95, Math.PI, 0); g.lineTo(395, 570); g.closePath(); fs(g, "#8a5a6a", 6);
+      for (const x of [175, 425]) { rr(g, x - 14, 360, 28, 210, 10); fs(g, WAFER, 5); }
+      rr(g, 160, 540, 280, 22, 10); fs(g, RED, 5);
+      // the roof: a big soft-serve swirl in strawberry, a cherry and a flagpole on top
+      swirl(g, 300, 380, 380, 300, STRAW, STRAWD, 8, 3);
+      g.save(); g.beginPath(); g.moveTo(110, 380); g.quadraticCurveTo(300, 20, 490, 380); g.closePath(); g.clip(); sprinkles(g, 120, 90, 360, 290, 30, 24, 3); g.restore();
+      cherry(g, 300, 100, 42, 6);
+      rr(g, 334, 0, 10, 60, 4); fs(g, GOLD, 3);
+      // a sign under the clock
+      rr(g, 170, 900, 260, 70, 18); fs(g, CREAM, 6); words(g, "Cupcake Village", 300, 936, 230, 34, O);
+    }, 1);
+  }
+  function caneLamp() {   // a candy-cane lamp post, a round lamp hanging from the hook
+    return bake(160, 560, (g) => {
+      shadow(g, 90, 554, 40, 5);
+      caneShape(g, 100, 40, 556, 30, 4);
+      g.beginPath(); g.moveTo(40, 70); g.lineTo(40, 100); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      circ(g, 40, 130, 46); g.fillStyle = "rgba(255,240,180,.35)"; g.fill();
+      circ(g, 40, 130, 30); fs(g, "#fff6d8", 5); ell(g, 30, 120, 9, 6, -0.6); g.fillStyle = "#fff"; g.fill();
+      rr(g, 22, 96, 36, 12, 6); fs(g, GOLD, 4);
+    });
+  }
+  // candy bunting over the road: little scalloped pennants on a liquorice rope between candy-cane posts (3 frames)
+  function bunting(f) {
+    return bake(1200, 560, (g) => {
+      for (const s of [-1, 1]) { const x = s < 0 ? 40 : 1160; ell(g, x, 554, 26, 5); g.fillStyle = "rgba(90,60,40,.14)"; g.fill(); caneShape(g, x + (s < 0 ? 18 : 0), 40, 556, 18, 3); }
+      const sag = [70, 78, 74][f];
+      const yAt = (x) => 56 + Math.sin((x - 30) / 1140 * Math.PI) * sag;
+      g.beginPath(); for (let x = 30; x <= 1170; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#e0405a"; g.lineWidth = 4; g.stroke();
+      const cols = [PINK, LEMON, SKY, LILAC, ORANGE];
+      for (let i = 0; i < 16; i++) {
+        const x = 70 + i * 68, y = yAt(x), sw = [0, 8, -7][(f + i) % 3];
+        g.beginPath(); g.moveTo(x - 25, y); g.lineTo(x + 25, yAt(x + 25)); g.quadraticCurveTo(x + 22 + sw, y + 46, x + sw, y + 62); g.quadraticCurveTo(x - 22 + sw, y + 46, x - 25, y); g.closePath(); fs(g, cols[i % 5], 4.5);
+        circ(g, x + sw * 0.5, y + 26, 6); g.fillStyle = CREAM; g.fill();
+      }
+    }, 1);
+  }
+  function signBoard(a, b, w, h, deco) {
+    return bake(w, h, (g) => {
+      shadow(g, w / 2, h - 6, w * 0.42, 6);
+      for (const x of [w * 0.22, w * 0.78]) { rr(g, x - 9, h * 0.4, 18, h * 0.6 - 4, 8); fs(g, WAFER, 5); }
+      rr(g, 12, 18, w - 24, h * 0.52, 22); fs(g, CREAM, 7);
+      g.save(); rr(g, 12, 18, w - 24, h * 0.52, 22); g.clip();
+      g.beginPath(); g.moveTo(12, 18); for (let x = 12; x < w; x += 36) g.quadraticCurveTo(x + 18, 52, x + 36, 30); g.lineTo(w, 0); g.lineTo(0, 0); g.closePath(); g.fillStyle = PINK; g.fill();
+      g.restore();
+      rr(g, 12, 18, w - 24, h * 0.52, 22); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      words(g, a, w / 2, 18 + h * 0.24, w - 70, h * 0.14, O);
+      if (b) words(g, b, w / 2, 18 + h * 0.4, w - 80, h * 0.1, CHOC);
+      if (deco) deco(g);
+    });
+  }
+
+  // ---------- the gumdrop hills ----------
+  const GUMS = [[RED, "#cf3e3a"], [LEMON, "#f0c040"], [LILAC, LILACD], [SKY, "#62b4e0"], [ORANGE, "#e88a30"]];
+  function gums(v) {   // a little cluster of gumdrops
+    return bake(320, 220, (g) => {
+      shadow(g, 160, 212, 140, 9);
+      const L = [[[100, 210, 140, 150, 0], [220, 212, 120, 120, 1], [160, 214, 90, 80, 4]], [[110, 212, 150, 170, 2], [230, 212, 110, 110, 3]], [[160, 212, 170, 180, 3], [70, 214, 90, 86, 1], [258, 214, 84, 80, 0]]][v];
+      for (const [x, b, w, h, c] of L) gumdrop(g, x, b, w, h, GUMS[c][0], GUMS[c][1], 6);
+    });
+  }
+  const LOLLY = [[PINK, CREAM], [SKY, CREAM], [ORANGE, LEMON]];
+  function lolly(v) {   // a lollipop tree: a tall stick, a big swirl, a ribbon bow
+    const [c1, c2] = LOLLY[v], h = [620, 560, 600][v];
+    return bake(320, h, (g) => {
+      shadow(g, 160, h - 8, 80, 9);
+      rr(g, 148, 230, 24, h - 238, 10); fs(g, CREAM, 6);
+      lollyDisc(g, 160, 140, 128, c1, c2, 8);
+      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(160, 290); g.quadraticCurveTo(160 + s * 40, 260, 160 + s * 56, 296); g.quadraticCurveTo(160 + s * 40, 320, 160, 290); g.closePath(); fs(g, [RED, LILAC, PINK][v], 4.5); }
+      circ(g, 160, 292, 9); fs(g, [RED, LILAC, PINK][v], 4);
+    });
+  }
+  function cane() { return bake(160, 520, (g) => { shadow(g, 90, 514, 46, 6); caneShape(g, 106, 30, 516, 34, 4); }); }
+  const CONES = [[STRAW, STRAWD], [VAN, "#f2dca0"], [CHOCL, CHOC]];
+  function cone(v) {   // an ice-cream cone tree: a waffle cone trunk, two scoops, a cherry on the top one
+    const h = [640, 600, 660][v];
+    return bake(340, h, (g) => {
+      shadow(g, 170, h - 8, 90, 10);
+      g.beginPath(); g.moveTo(100, 290); g.lineTo(240, 290); g.lineTo(170, h - 10); g.closePath(); fs(g, WAFER, 7);
+      g.save(); g.beginPath(); g.moveTo(100, 290); g.lineTo(240, 290); g.lineTo(170, h - 10); g.closePath(); g.clip();
+      g.strokeStyle = WAFERD; g.lineWidth = 5; for (let k = -6; k < 10; k++) { g.beginPath(); g.moveTo(80 + k * 34, 290); g.lineTo(80 + k * 34 + 220, 290 + 330); g.stroke(); g.beginPath(); g.moveTo(260 - k * 34, 290); g.lineTo(260 - k * 34 - 220, 290 + 330); g.stroke(); }
+      g.restore();
+      const [c, d] = CONES[v], c2 = CONES[(v + 1) % 3];
+      for (const [y, r, cc] of [[270, 92, [c, d]], [160, 80, c2]]) {
+        g.beginPath(); g.arc(170, y, r, Math.PI * 0.95, Math.PI * 2.05); for (let k = 0; k <= 6; k++) { const x = 170 + r - k * r / 3; g.quadraticCurveTo(x - r / 6, y + 26 + (k % 2) * 16, x - r / 3, y + 6); } g.closePath(); fs(g, cc[0], 7);
+        ell(g, 170 - r * 0.4, y - r * 0.4, r * 0.2, r * 0.12, -0.6); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+      }
+      g.save(); circ(g, 170, 160, 78); g.clip(); sprinkles(g, 100, 80, 140, 110, 10, 18, 31 + v); g.restore();
+      cherry(g, 172, 76, 26, 4);
+    });
+  }
+  function mfence() {   // a marshmallow fence: marshmallow posts, pink-and-cream rope rails
+    return bake(320, 160, (g) => {
+      for (const y of [64, 108]) { g.beginPath(); g.moveTo(10, y); g.quadraticCurveTo(160, y + 14, 310, y); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = PINKL; g.lineWidth = 7; g.stroke(); }
+      for (const x of [20, 160, 300]) { rr(g, x - 26, 40, 52, 112, 20); fs(g, CREAM, 5); ell(g, x, 44, 24, 9); fs(g, "#fff8fb", 3); }
+    });
+  }
+  // the lollipop windmill: a gingerbread tower (420 x 1100, at 1x) with icing trims; its sails (four lollipops on a hub)
+  // turn live in front of it (LW.hub)
+  const LW = { w: 420, h: 1100, hub: [210, 250], sail: 380 };
+  function lwTower() {
+    return bake(LW.w, LW.h, (g) => {
+      shadow(g, 210, 1092, 180, 10);
+      const body = () => { g.beginPath(); g.moveTo(60, 1090); g.lineTo(120, 260); g.lineTo(300, 260); g.lineTo(360, 1090); g.closePath(); };
+      body(); g.fillStyle = "#c98a52"; g.fill();
+      g.save(); body(); g.clip(); g.fillStyle = "#b07440"; g.fillRect(260, 200, 200, 900); g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      // icing trims: squiggles across, dots
+      for (const y of [420, 640, 860]) { g.beginPath(); const x0 = lerp(120, 60, (y - 260) / 830), x1 = lerp(300, 360, (y - 260) / 830); g.moveTo(x0 + 4, y); for (let x = x0; x < x1; x += 24) g.quadraticCurveTo(x + 12, y + 18, x + 24, y); g.strokeStyle = CREAM; g.lineWidth = 9; g.stroke(); }
+      for (const [x, y] of [[170, 520], [250, 520], [160, 750], [260, 750]]) { circ(g, x, y, 9); g.fillStyle = PINK; g.fill(); }
+      g.beginPath(); g.moveTo(170, 1090); g.lineTo(170, 990); g.arc(210, 990, 40, Math.PI, 0); g.lineTo(250, 1090); g.closePath(); fs(g, PINK, 6);
+      g.beginPath(); g.moveTo(186, 470); g.lineTo(186, 420); g.arc(210, 420, 24, Math.PI, 0); g.lineTo(234, 470); g.closePath(); fs(g, "#ffe9a0", 5);
+      // the cap: a frosting dome with a gumdrop on top
+      g.beginPath(); g.moveTo(90, 280); g.quadraticCurveTo(210, 110, 330, 280); g.closePath(); fs(g, CREAM, 8);
+      g.beginPath(); g.moveTo(90, 280); for (let x = 90; x < 330; x += 40) g.quadraticCurveTo(x + 20, 320 + ((x / 40) % 2) * 20, x + 40, 280); g.closePath(); fs(g, CREAM, 6);
+      gumdrop(g, 210, 176, 70, 60, RED, "#cf3e3a", 5);
+      circ(g, LW.hub[0], LW.hub[1], 30); fs(g, GOLD, 6);
+    }, 1);
+  }
+  function lwSails() {   // four lollipops on long candy sticks (980 x 980, at 1x), turned live round the hub
+    const S = 980, c = S / 2, R = LW.sail;
+    return bake(S, S, (g) => {
+      const cols = [[PINK, CREAM], [SKY, CREAM], [LEMON, ORANGE], [LILAC, CREAM]];
+      for (let k = 0; k < 4; k++) {
+        g.save(); g.translate(c, c); g.rotate(k * Math.PI / 2);
+        rr(g, -12, -R + 40, 24, R - 40, 10); fs(g, CREAM, 6);
+        lollyDisc(g, 0, -R + 30, 120, cols[k][0], cols[k][1], 8);
+        g.restore();
+      }
+      circ(g, c, c, 40); fs(g, GOLD, 7); circ(g, c - 10, c - 10, 9); g.fillStyle = "#fff6c4"; g.fill();
+    }, 1);
+  }
+
+  // ---------- the chocolate river and the waterfall ----------
+  function mallow(c) {   // a marshmallow bobbing in the chocolate (pink, cream or lilac)
+    const col = [PINKL, CREAM, "#e6d6ff"][c];
+    return bake(200, 150, (g) => {
+      ell(g, 100, 128, 90, 18); g.fillStyle = "rgba(60,30,20,.3)"; g.fill();
+      rr(g, 30, 34, 140, 100, 34); fs(g, col, 6);
+      ell(g, 100, 42, 66, 16); fs(g, "#fffafc", 4);
+      ell(g, 70, 70, 14, 8, -0.4); g.fillStyle = "rgba(255,255,255,.8)"; g.fill();
+    });
+  }
+  function cocoa() {   // a giant mug of hot cocoa with marshmallows on top (the steam drawn live)
+    return bake(420, 400, (g) => {
+      shadow(g, 200, 392, 180, 10);
+      g.beginPath(); g.arc(352, 240, 64, -Math.PI / 2, Math.PI / 2); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = TEAL; g.lineWidth = 20; g.stroke();
+      g.beginPath(); g.moveTo(50, 110); g.lineTo(350, 110); g.lineTo(334, 370); g.quadraticCurveTo(200, 400, 66, 370); g.closePath(); fs(g, TEAL, 8);
+      g.save(); g.beginPath(); g.moveTo(50, 110); g.lineTo(350, 110); g.lineTo(334, 370); g.quadraticCurveTo(200, 400, 66, 370); g.closePath(); g.clip();
+      g.fillStyle = "#56b2cc"; g.fillRect(270, 100, 100, 300);
+      for (const [x, y] of [[110, 200], [190, 260], [250, 190], [140, 320], [290, 300]]) { circ(g, x, y, 14); g.fillStyle = CREAM; g.fill(); }
+      g.restore();
+      ell(g, 200, 112, 152, 30); fs(g, CHOC, 7);
+      for (const [x, y, c] of [[150, 100, PINKL], [210, 92, CREAM], [258, 108, "#e6d6ff"], [190, 116, CREAM]]) { rr(g, x - 26, y - 20, 52, 40, 12); fs(g, c, 4.5); }
+    });
+  }
+  // THE CHOCOLATE WATERFALL (1500 x 1300, at 1x): wafer-cookie cliffs, the chocolate pouring from a notch at the top
+  // into a frothy pool; live: light streaks running down the fall, cream splash puffs at its foot, a marshmallow
+  // tumbling over now and then (FALLS.x0..x1 is the falling sheet, FALLS.top / FALLS.foot its ends)
+  const FALLS = { w: 1500, h: 1300, x0: 600, x1: 900, top: 250, foot: 1150 };
+  function waferBlock(g, x, y, w, h, lw) {   // a wafer slab: layers of wafer with cream between, the waffle grid on its face
+    rr(g, x, y, w, h, 18); g.fillStyle = WAFER; g.fill();
+    g.save(); rr(g, x, y, w, h, 18); g.clip();
+    for (let yy = y + 60; yy < y + h; yy += 110) { g.fillStyle = CREAM; g.fillRect(x, yy, w, 18); g.fillStyle = "#e9c98f"; g.fillRect(x, yy + 18, w, 6); }
+    g.strokeStyle = WAFERD; g.lineWidth = 4;
+    for (let xx = x + 20; xx < x + w; xx += 34) { g.beginPath(); g.moveTo(xx, y); g.lineTo(xx, y + h); g.stroke(); }
+    g.fillStyle = "rgba(120,70,30,.13)"; g.fillRect(x + w * 0.7, y, w, h);
+    g.restore();
+    rr(g, x, y, w, h, 18); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  function falls() {
+    return bake(FALLS.w, FALLS.h, (g) => {
+      // the cliffs: stacked wafer blocks either side of the notch, a frosting snow-cap with drips, sprinkles
+      for (const [x, y, w, h] of [[40, 380, 600, 920], [140, 180, 480, 260], [880, 300, 580, 1000], [900, 140, 420, 220], [260, 520, 360, 780], [880, 560, 300, 740]]) waferBlock(g, x, y, w, h, 9);
+      for (const [x0, x1, y] of [[130, 630, 186], [890, 1330, 146]]) {
+        g.beginPath(); g.moveTo(x0, y + 20); g.quadraticCurveTo((x0 + x1) / 2, y - 60, x1, y + 20);
+        for (let x = x1; x > x0; x -= 50) g.quadraticCurveTo(x - 25, y + 40 + ((x / 50) % 3) * 22, x - 50, y + 20);
+        g.closePath(); fs(g, CREAM, 8);
+        g.save(); g.beginPath(); g.moveTo(x0, y + 20); g.quadraticCurveTo((x0 + x1) / 2, y - 60, x1, y + 20); g.closePath(); g.clip(); sprinkles(g, x0, y - 60, x1 - x0, 80, 16, 22, x0); g.restore();
+      }
+      // the fall itself: a wide chocolate sheet from the notch, flaring at the foot
+      g.beginPath(); g.moveTo(FALLS.x0, FALLS.top); g.quadraticCurveTo(FALLS.x0 - 30, 700, FALLS.x0 - 70, FALLS.foot); g.lineTo(FALLS.x1 + 70, FALLS.foot); g.quadraticCurveTo(FALLS.x1 + 30, 700, FALLS.x1, FALLS.top); g.closePath(); fs(g, CHOC, 9);
+      g.save(); g.beginPath(); g.moveTo(FALLS.x0, FALLS.top); g.quadraticCurveTo(FALLS.x0 - 30, 700, FALLS.x0 - 70, FALLS.foot); g.lineTo(FALLS.x1 + 70, FALLS.foot); g.quadraticCurveTo(FALLS.x1 + 30, 700, FALLS.x1, FALLS.top); g.closePath(); g.clip();
+      for (let k = 0; k < 6; k++) {   // ribbons of lighter chocolate running down the fall, a glossy streak
+        const x = FALLS.x0 + 20 + k * 52; g.beginPath(); g.moveTo(x, FALLS.top); g.quadraticCurveTo(x - 20 - k * 4, 700, x - 40 + k * 10, FALLS.foot);
+        g.strokeStyle = k % 2 ? "#a86a46" : CHOCL; g.lineWidth = k % 2 ? 14 : 22; g.stroke();
+      }
+      g.beginPath(); g.moveTo(FALLS.x0 + 50, FALLS.top); g.quadraticCurveTo(FALLS.x0 + 20, 700, FALLS.x0 + 10, FALLS.foot); g.strokeStyle = "rgba(255,240,225,.55)"; g.lineWidth = 12; g.stroke();
+      g.restore();
+      g.beginPath(); g.moveTo(FALLS.x0 - 10, FALLS.top); g.quadraticCurveTo(750, FALLS.top - 50, FALLS.x1 + 10, FALLS.top); g.lineTo(FALLS.x1 + 10, FALLS.top + 30); g.quadraticCurveTo(750, FALLS.top + 10, FALLS.x0 - 10, FALLS.top + 30); g.closePath(); fs(g, CHOCL, 7);
+      // the pool and its creamy froth
+      ell(g, 750, 1210, 520, 80); fs(g, CHOC, 9);
+      ell(g, 750, 1196, 430, 46); g.fillStyle = CHOCL; g.fill();
+      for (let k = 0; k < 9; k++) { circ(g, 470 + k * 70, 1160 + (k % 2) * 16, 34 + (k % 3) * 8); fs(g, CREAM, 5); }
+      // a sign on the cliff
+      rr(g, 1000, 980, 300, 90, 20); fs(g, CREAM, 6); words(g, "Chocolate Falls", 1150, 1025, 270, 40, CHOC);
+    }, 1);
+  }
+  function waferWall(v) {   // a wafer-cookie cliff (the canyon): stacked wafer slabs, frosting snow on top, drips
+    return bake(600, 760, (g) => {
+      const top = v ? 110 : 70;
+      waferBlock(g, 30, top + 20, 540, 740 - top, 8);
+      if (v) waferBlock(g, 80, top - 40, 300, 100, 7);
+      g.beginPath(); g.moveTo(30, top + 34); g.quadraticCurveTo(300, top - 30, 570, top + 24);
+      for (const [x, d] of [[520, 50], [430, 26], [340, 70], [250, 34], [160, 60], [80, 30]]) { g.lineTo(x + 24, top + 30); g.quadraticCurveTo(x, top + 30 + d * 1.6, x - 24, top + 34); }
+      g.closePath(); fs(g, v ? PINKL : CREAM, 7);
+      g.save(); g.beginPath(); g.moveTo(30, top + 34); g.quadraticCurveTo(300, top - 30, 570, top + 24); g.closePath(); g.clip(); sprinkles(g, 40, top - 30, 520, 60, 10, 20, 50 + v); g.restore();
+      if (v) cherry(g, 420, top - 20, 30, 5);
+    }, 1.5);
+  }
+
+  // ---------- the biscuit bridge ----------
+  // a bridge tower (760 x 1250, at 1x, for 4940 world): two giant rolled wafers with biscuit cross beams, a gumdrop on
+  // each; the liquorice cables rest on gold saddles at x 104 and 656, y 296 (6200 up)
+  function dtower() {
+    return bake(760, 1250, (g) => {
+      for (const [y0, h] of [[420, 84], [760, 70]]) {   // biscuit beams with a row of docking holes
+        rr(g, 104, y0, 552, h, 16); fs(g, BISC, 7);
+        g.fillStyle = BISCL; g.fillRect(118, y0 + 8, 524, 12);
+        for (let x = 150; x < 640; x += 52) { circ(g, x, y0 + h * 0.58, 6); g.fillStyle = BISCD; g.fill(); }
+      }
+      words(g, "Biscuit Bridge", 380, 462, 460, 40, CHOC);
+      for (const x of [104, 656]) {
+        rr(g, x - 42, 280, 84, 970, 40); fs(g, WAFER, 8);
+        g.save(); rr(g, x - 42, 280, 84, 970, 40); g.clip();
+        g.strokeStyle = CHOCL; g.lineWidth = 16; for (let y = 240; y < 1300; y += 70) { g.beginPath(); g.moveTo(x - 50, y); g.lineTo(x + 50, y + 50); g.stroke(); }
+        g.fillStyle = "rgba(120,70,30,.15)"; g.fillRect(x + 14, 280, 40, 970);
+        g.restore();
+        rr(g, x - 42, 280, 84, 970, 40); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+        rr(g, x - 50, 280, 100, 34, 12); fs(g, GOLD, 6);
+        gumdrop(g, x, 276, 96, 92, x < 300 ? RED : LILAC, x < 300 ? "#cf3e3a" : LILACD, 6);
+      }
+    }, 1);
+  }
+  function danchor() {   // the post a cable is tied round at each end: a big jam-filled cookie on a biscuit block
+    return bake(200, 190, (g) => {
+      shadow(g, 100, 184, 80, 6);
+      rr(g, 46, 120, 108, 66, 16); fs(g, BISC, 6);
+      circ(g, 100, 84, 58); fs(g, BISCL, 6); circ(g, 100, 84, 26); fs(g, CHERRY, 4);
+      for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(100, 98 + k * 12, 60, 9, 0, 0, Math.PI); g.strokeStyle = "#e0405a"; g.lineWidth = 7; g.stroke(); }
+    });
+  }
+
+  // ---------- the spiral and the summit ----------
+  // a panel of the giant cake (the wall on your left round the spiral): sponge layers with cream between, a cream drip
+  // edge at the top and berries; tier 0 chocolate, 1 strawberry, 2 vanilla. 600 x 900 (at 1.2x) for 2300 world
+  const TIERS = [
+    { s: [CHOC, "#7c4a30"], c: CREAM, top: "#5e3524", berry: "#ff5a6e" },
+    { s: [STRAW, STRAWD], c: CREAM, top: PINKL, berry: CHERRY },
+    { s: [VAN, "#f4dfa4"], c: PINKL, top: CREAM, berry: "#8c6ad8" },
+  ];
+  function cakePanel(v) {
+    const T = TIERS[v];
+    return bake(600, 800, (g) => {
+      g.fillStyle = T.s[0]; g.fillRect(20, 40, 560, 760);
+      for (let y = 150, k = 0; y < 800; y += 200, k++) { g.fillStyle = T.c; g.fillRect(20, y, 560, 40); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(20, y, 560, 8); g.fillStyle = T.s[1]; g.fillRect(20, y + 40, 560, 14); }
+      seed = 77 + v; for (let k = 0; k < 36; k++) { const x = 40 + rnd() * 520, y = 60 + rnd() * 720; circ(g, x, y, 4 + rnd() * 4); g.fillStyle = T.s[1]; g.fill(); }   // the sponge's crumb
+      g.fillStyle = "rgba(90,40,30,.1)"; g.fillRect(430, 40, 150, 760);
+      g.beginPath(); g.rect(20, 40, 560, 760); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // a piped cream border with berries along the wall at eye height, and another where it meets the road
+      for (const [y, r] of [[560, 30], [780, 26]]) {
+        for (let x = 30; x <= 580; x += r * 1.5) { circ(g, x, y, r); fs(g, T.c === CREAM ? CREAM : PINKL, 5); g.beginPath(); g.arc(x, y, r * 0.5, 0, Math.PI * 1.5); g.strokeStyle = "rgba(160,100,90,.4)"; g.lineWidth = 4; g.stroke(); }
+      }
+      for (const x of [90, 300, 510]) { circ(g, x, 524, 24); fs(g, T.berry, 5); ell(g, x - 8, 516, 7, 4, -0.6); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }
+      g.save(); g.beginPath(); g.rect(20, 240, 560, 280); g.clip(); sprinkles(g, 20, 250, 560, 260, 18, 20, 60 + v); g.restore();
+      // the frosting on top, dripping down; berries and sprinkles sitting in it
+      g.beginPath(); g.moveTo(10, 30); g.lineTo(590, 30);
+      for (const [x, d] of [[560, 90], [470, 40], [380, 120], [290, 60], [200, 100], [110, 44], [40, 80]]) { g.lineTo(x + 26, 66); g.quadraticCurveTo(x, 66 + d * 1.5, x - 26, 66); }
+      g.lineTo(10, 66); g.closePath(); fs(g, T.top, 7);
+      for (const x of [120, 300, 480]) { circ(g, x, 22, 26); fs(g, T.berry, 5); ell(g, x - 8, 14, 7, 4, -0.6); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }
+      g.save(); g.beginPath(); g.rect(10, 30, 580, 36); g.clip(); sprinkles(g, 20, 30, 560, 36, 14, 18, 90 + v); g.restore();
+    }, 1.2);
+  }
+  function frail() {   // the spiral's outside railing: piped cream on candy posts, a little gumdrop on each post
+    return bake(360, 220, (g) => {
+      for (const y of [86, 140]) { g.beginPath(); g.moveTo(10, y); g.quadraticCurveTo(180, y + 16, 350, y); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = CREAM; g.lineWidth = 14; g.stroke(); for (let x = 24; x < 350; x += 28) { circ(g, x, y + 3 + Math.sin(x / 57 * Math.PI) * 6, 6); g.fillStyle = "#ffe9f1"; g.fill(); } }
+      for (const x of [24, 336]) { rr(g, x - 14, 70, 28, 146, 10); fs(g, PINK, 5); gumdrop(g, x, 74, 48, 40, x < 100 ? LEMON : SKY, x < 100 ? "#f0c040" : "#62b4e0", 4); }
+    });
+  }
+  function tsign(v) {   // a sign as you reach each new layer of the cake
+    return signBoard(v === 1 ? "Strawberry Layer" : "Vanilla Layer", v === 1 ? "keep climbing!" : "nearly at the top!", 420, 320, (g) => { cherry(g, 52, 54, 24, 4); cherry(g, 368, 54, 24, 4); });
+  }
+  // THE GIANT CHERRY (1300 x 1400, at 1x): a huge glossy cherry sitting in a whipped-cream swirl on the cake top, its
+  // stem curling up with a leaf; live: a gleam sweeping round it and twinkles (CH.c, CH.r: the cherry's middle)
+  const CH = { w: 1300, h: 1400, c: [650, 700], r: 360 };
+  function giantCherry() {
+    return bake(CH.w, CH.h, (g) => {
+      shadow(g, 650, 1380, 600, 22);
+      // the whipped-cream mound it sits in: a big soft swirl, tier on tier
+      for (const [y, w, hh] of [[1390, 1240, 200], [1230, 1060, 190], [1090, 860, 170]]) {
+        const yv = y - hh * 0.5;
+        g.beginPath(); g.moveTo(650 - w / 2, y); g.quadraticCurveTo(650 - w / 2 - 20, yv + 20, 650 - w / 2 + 10, yv);
+        for (let k = 0; k < 6; k++) { const x = 650 - w / 2 + 10 + k * (w - 20) / 6; g.quadraticCurveTo(x + (w - 20) / 12, yv - hh * 0.75 - (k % 2) * 24, x + (w - 20) / 6, yv); }
+        g.quadraticCurveTo(650 + w / 2 + 20, yv + 20, 650 + w / 2, y); g.closePath(); fs(g, CREAM, 10);
+        g.beginPath(); g.moveTo(650 - w * 0.4, y - hh * 0.3); g.quadraticCurveTo(650, y - hh * 0.7, 650 + w * 0.38, y - hh * 0.45); g.strokeStyle = "#f0dccc"; g.lineWidth = 9; g.stroke();
+      }
+      g.save(); g.beginPath(); g.rect(0, 900, 1300, 500); g.clip(); sprinkles(g, 100, 940, 1100, 440, 40, 34, 9); g.restore();
+      // the stem and leaf
+      g.beginPath(); g.moveTo(650, 430); g.bezierCurveTo(660, 260, 760, 120, 900, 50); g.strokeStyle = O; g.lineWidth = 44; g.stroke(); g.strokeStyle = "#8fbf4a"; g.lineWidth = 28; g.stroke();
+      g.save(); g.translate(820, 120); g.rotate(-0.4);
+      g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(110, -90, 240, 0); g.quadraticCurveTo(110, 80, 0, 0); g.closePath(); fs(g, "#7fc95a", 9);
+      g.beginPath(); g.moveTo(20, 0); g.lineTo(220, 0); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 8; g.stroke();
+      g.restore();
+      // the cherry
+      const [cx, cy] = CH.c, r = CH.r;
+      g.beginPath(); g.moveTo(cx, cy - r * 0.82); g.bezierCurveTo(cx + r * 0.7, cy - r * 1.25, cx + r * 1.12, cy - r * 0.4, cx + r * 0.98, cy + r * 0.2); g.bezierCurveTo(cx + r * 0.9, cy + r * 0.8, cx + r * 0.4, cy + r * 1.02, cx, cy + r);
+      g.bezierCurveTo(cx - r * 0.4, cy + r * 1.02, cx - r * 0.9, cy + r * 0.8, cx - r * 0.98, cy + r * 0.2); g.bezierCurveTo(cx - r * 1.12, cy - r * 0.4, cx - r * 0.7, cy - r * 1.25, cx, cy - r * 0.82); g.closePath();
+      g.fillStyle = CHERRY; g.fill();
+      g.save(); g.clip();
+      ell(g, cx + r * 0.55, cy + r * 0.5, r * 1.05, r * 0.95); g.fillStyle = CHERRYD; g.fill();
+      ell(g, cx - r * 0.35, cy - r * 0.2, r * 0.55, r * 0.6); g.fillStyle = "#f5566a"; g.fill();
+      g.restore();
+      g.lineWidth = 12; g.strokeStyle = O; g.stroke();
+      // the front lip of the cream, curling up round the cherry's foot
+      g.beginPath(); g.moveTo(cx - r * 0.95, cy + r * 0.78); for (let k = 0; k < 5; k++) { const x = cx - r * 0.95 + k * r * 0.38; g.quadraticCurveTo(x + r * 0.19, cy + r * (0.52 + (k % 2) * 0.08), x + r * 0.38, cy + r * 0.78); }
+      g.quadraticCurveTo(cx + r * 0.6, cy + r * 1.05, cx - r * 0.95, cy + r * 0.78); g.closePath(); fs(g, CREAM, 10);
+      ell(g, cx - r * 0.45, cy - r * 0.42, r * 0.22, r * 0.12, -0.75); g.fillStyle = "rgba(255,255,255,.85)"; g.fill();
+      ell(g, cx - r * 0.66, cy - r * 0.05, r * 0.07, r * 0.14, -0.3); g.fill();
+      g.beginPath(); g.moveTo(cx - r * 0.1, cy - r * 0.74); g.quadraticCurveTo(cx, cy - r * 0.6, cx + r * 0.1, cy - r * 0.74); g.strokeStyle = CHERRYD; g.lineWidth = 10; g.stroke();
+    }, 1);
+  }
+  function candle(v) {   // a birthday candle with a swirl of colour (the flame is drawn live, flickering)
+    const col = [PINK, SKY, LEMON][v];
+    return bake(120, 500, (g) => {
+      shadow(g, 60, 494, 40, 5);
+      ell(g, 60, 480, 46, 14); fs(g, CREAM, 5);
+      rr(g, 38, 70, 44, 410, 14); fs(g, CREAM, 6);
+      g.save(); rr(g, 38, 70, 44, 410, 14); g.clip(); g.strokeStyle = col; g.lineWidth = 16; for (let y = 40; y < 520; y += 54) { g.beginPath(); g.moveTo(30, y); g.lineTo(90, y + 40); g.stroke(); } g.restore();
+      rr(g, 38, 70, 44, 410, 14); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      g.beginPath(); g.moveTo(60, 70); g.lineTo(60, 48); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+    });
+  }
+  function macs(v) {   // a little tower of pastel macarons, the top one with a cherry
+    const cols = [[PINK, PINKD], [SKY, "#62b4e0"], [LEMON, "#f0c040"], [LILAC, LILACD]];
+    return bake(240, 400, (g) => {
+      shadow(g, 120, 392, 100, 8);
+      for (let k = 0; k < 4; k++) {
+        const [c, d] = cols[(k + v) % 4], y = 380 - k * 84, w = 190 - k * 18;
+        rr(g, 120 - w / 2, y - 34, w, 34, 17); fs(g, c, 6);
+        rr(g, 120 - w / 2 + 8, y - 46, w - 16, 14, 7); fs(g, CREAM, 4);
+        rr(g, 120 - w / 2, y - 80, w, 36, 18); fs(g, c, 6);
+        g.beginPath(); g.moveTo(120 - w / 2 + 10, y - 44); g.lineTo(120 + w / 2 - 10, y - 44); g.strokeStyle = d; g.lineWidth = 4; g.stroke();
+        ell(g, 120 - w * 0.25, y - 70, w * 0.1, 5, -0.2); g.fillStyle = "rgba(255,255,255,.6)"; g.fill();
+      }
+      cherry(g, 124, 50, 26, 4);
+    });
+  }
+  function meringue() {   // meringue kisses lining the ramp
+    return bake(300, 220, (g) => {
+      shadow(g, 150, 212, 130, 8);
+      for (const [x, s] of [[80, 0.8], [210, 0.95], [146, 1.1]]) {
+        const w = 120 * s, h = 170 * s, b = 210;
+        g.beginPath(); g.moveTo(x - w / 2, b); g.quadraticCurveTo(x - w / 2, b - h * 0.6, x - w * 0.1, b - h * 0.85); g.quadraticCurveTo(x, b - h * 1.05, x + w * 0.05, b - h); g.quadraticCurveTo(x + w * 0.2, b - h * 0.7, x + w / 2, b - h * 0.4); g.quadraticCurveTo(x + w / 2 + 6, b - 10, x + w / 2, b); g.closePath(); fs(g, CREAM, 6);
+        g.beginPath(); g.moveTo(x - w * 0.3, b - h * 0.2); g.quadraticCurveTo(x, b - h * 0.5, x + w * 0.1, b - h * 0.85); g.strokeStyle = "#f2e2d6"; g.lineWidth = 6; g.stroke();
+      }
+    });
+  }
+  // the cake mountain far off (900 x 1260, at 1x): three tiers with the spiral road wrapping round them, candles and the
+  // giant cherry on top; drawn in the sky (CAKE_FAR.c / .r: the cherry; .flames: the candle tips for the live flames)
+  const CF = { w: 900, h: 1260, c: [450, 190], r: 90, flames: [[190, 330], [300, 318], [600, 318], [710, 330]] };
+  function cakeFar() {
+    return bake(CF.w, CF.h, (g) => {
+      const tiers = [[70, 830, 760, 420, TIERS[0]], [170, 560, 560, 280, TIERS[1]], [260, 360, 380, 210, TIERS[2]]];
+      for (const [x, y, w, h, T] of tiers) {
+        rr(g, x, y, w, h, 30); g.fillStyle = T.s[0]; g.fill();
+        g.save(); rr(g, x, y, w, h, 30); g.clip();
+        for (let yy = y + 70; yy < y + h; yy += 90) { g.fillStyle = T.c; g.fillRect(x, yy, w, 18); }
+        // the spiral road: cream bands sloping up round the tier
+        g.fillStyle = "rgba(255,250,243,.95)";
+        for (let k = -1; k < 3; k++) { g.beginPath(); g.moveTo(x - 40, y + h - k * h * 0.5 + 20); g.lineTo(x + w + 40, y + h - k * h * 0.5 - h * 0.42); g.lineTo(x + w + 40, y + h - k * h * 0.5 - h * 0.42 + 26); g.lineTo(x - 40, y + h - k * h * 0.5 + 46); g.closePath(); g.fill(); }
+        g.fillStyle = "rgba(90,40,30,.12)"; g.fillRect(x + w * 0.72, y, w, h);
+        g.restore();
+        rr(g, x, y, w, h, 30); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+        g.beginPath(); g.moveTo(x - 6, y + 20); g.quadraticCurveTo(x + w / 2, y - 26, x + w + 6, y + 20);
+        for (let xx = x + w; xx > x; xx -= w / 8) g.quadraticCurveTo(xx - w / 16, y + 50 + ((xx / 30) % 2) * 26, xx - w / 8, y + 22);
+        g.closePath(); fs(g, T.top, 7);
+      }
+      for (const [x, y] of CF.flames) { rr(g, x - 12, y, 24, 46, 6); fs(g, [PINK, SKY, LEMON, PINK][(x / 100) | 0 % 4] || PINK, 4); }
+      // the cream swirl and the cherry on top
+      for (let k = 0; k < 5; k++) { circ(g, 360 + k * 45, 340 - (k % 2) * 10, 34); fs(g, CREAM, 5); }
+      cherry(g, CF.c[0], CF.c[1] + 40, CF.r, 8);
+    }, 1);
+  }
+
+  // ---------- the far view: a pastel sky, frosting peaks, gumdrop hills, the cake mountain ----------
+  let sky = null, now = 0, TR = null, WW = {}, SPR = null, DPRn = 1, alt = 0;
+  function bakeSky(W, H, horizon, DPR) {
+    const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.3);
+    const grad = A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
+      const gr = c.createLinearGradient(0, 0, 0, (horizon + 40) * DPR);
+      gr.addColorStop(0, "#7fc4f2"); gr.addColorStop(0.5, "#b9dcf7"); gr.addColorStop(0.82, "#ffd6e6"); gr.addColorStop(1, "#ffe6c8");
+      c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
+    }, 1);
+    const layer = (top, fill, line, extra, lw) => A.bake(w * DPR, h * DPR, (c) => {
+      c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
+      c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 4) c.lineTo(x, top(x)); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = fill; c.fill();
+      if (extra) { c.save(); c.clip(); extra(c); c.restore(); }
+      c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke();
+    }, 1);
+    const TAU = Math.PI * 2;
+    // far: pale frosting peaks with pink-tinged snowcaps
+    const farTop = (x) => h * 0.46 - Math.abs(Math.sin(x / w * TAU * 3.5 + 0.4)) * h * 0.26 - (Math.sin(x / w * TAU * 9) * 0.5 + 0.5) * h * 0.04;
+    const far = layer(farTop, "#f5dce8", "rgba(170,110,130,.4)", (c) => {
+      c.beginPath(); for (let x = 0; x <= w; x += 4) c.lineTo(x, farTop(x)); for (let x = w; x >= 0; x -= 4) c.lineTo(x, farTop(x) + h * 0.05 + Math.sin(x * 0.07) * h * 0.012); c.closePath(); c.fillStyle = "#fffaf6"; c.fill();
+    });
+    seed = 3;
+    // mid: round gumdrop hills in bright sugar colours, with sugar sparkles
+    const humps = []; for (let x = -40; x < w + 80; x += 70 + rnd() * 70) humps.push([x, 60 + rnd() * 70, 0.22 + rnd() * 0.18, (rnd() * 5) | 0]);
+    const midTop = (x) => { let m = h * 0.78; for (const [hx, r, hh] of humps) { const d = (x - hx) / r; if (Math.abs(d) < 1) m = Math.min(m, h * 0.78 - Math.sqrt(1 - d * d) * h * hh); } return m; };
+    const mid = A.bake(w * DPR, h * DPR, (c) => {
+      c.scale(DPR, DPR); c.lineJoin = "round";
+      for (const [hx, r, hh, k] of humps) {
+        c.beginPath(); c.ellipse(hx, h * 0.78, r, h * hh, 0, Math.PI, 0); c.lineTo(hx + r, h + 2); c.lineTo(hx - r, h + 2); c.closePath();
+        c.fillStyle = GUMS[k][0]; c.fill(); c.strokeStyle = "rgba(122,78,50,.65)"; c.lineWidth = 2; c.stroke();
+        c.beginPath(); c.ellipse(hx - r * 0.35, h * 0.78 - h * hh * 0.6, r * 0.1, h * hh * 0.12, -0.5, 0, TAU); c.fillStyle = "rgba(255,255,255,.6)"; c.fill();
+      }
+      c.fillStyle = "#ffd9e6"; c.fillRect(0, h * 0.78, w, h);
+    }, 1);
+    // near: a frosting rise with little lollipops and cupcakes
+    const nearTop = (x) => h * 0.88 + Math.sin(x / w * TAU * 5 + 2) * h * 0.035 + Math.sin(x / w * TAU * 13) * h * 0.01;
+    const near = layer(nearTop, "#ffc9da", O, null);
+    const nc = near.getContext("2d"); nc.setTransform(DPR, 0, 0, DPR, 0, 0); nc.lineJoin = "round"; nc.lineCap = "round";
+    let nearMin = h;
+    for (let x = 30; x < w - 30; x += 60 + rnd() * 90) {
+      const y = nearTop(x) + 2, s = h * (0.07 + rnd() * 0.05);
+      nearMin = Math.min(nearMin, y - s * 2);
+      if (rnd() < 0.55) {   // a little lollipop
+        nc.beginPath(); nc.moveTo(x, y); nc.lineTo(x, y - s * 1.3); nc.strokeStyle = O; nc.lineWidth = 2.6; nc.stroke(); nc.strokeStyle = CREAM; nc.lineWidth = 1.2; nc.stroke();
+        nc.beginPath(); nc.arc(x, y - s * 1.5, s * 0.42, 0, TAU); nc.fillStyle = [PINK, SKY, LEMON, LILAC][(rnd() * 4) | 0]; nc.fill(); nc.strokeStyle = O; nc.lineWidth = 1.6; nc.stroke();
+        nc.beginPath(); nc.arc(x, y - s * 1.5, s * 0.2, 0, Math.PI * 1.4); nc.strokeStyle = CREAM; nc.lineWidth = 1.4; nc.stroke();
+      } else {   // a little cupcake
+        nc.beginPath(); nc.moveTo(x - s * 0.4, y - s * 0.5); nc.lineTo(x + s * 0.4, y - s * 0.5); nc.lineTo(x + s * 0.3, y); nc.lineTo(x - s * 0.3, y); nc.closePath(); nc.fillStyle = [LILAC, LEMON, SKY][(rnd() * 3) | 0]; nc.fill(); nc.strokeStyle = O; nc.lineWidth = 1.5; nc.stroke();
+        nc.beginPath(); nc.arc(x, y - s * 0.5, s * 0.46, Math.PI, 0); nc.closePath(); nc.fillStyle = CREAM; nc.fill(); nc.stroke();
+        nc.beginPath(); nc.arc(x, y - s * 1.05, s * 0.13, 0, TAU); nc.fillStyle = CHERRY; nc.fill();
+      }
+    }
+    const hh = Math.round(H * 0.12), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
+      const gr = c.createLinearGradient(0, 0, 0, hh * DPR);
+      gr.addColorStop(0, "rgba(255,236,244,0)"); gr.addColorStop(0.4, "rgba(255,236,244,.55)"); gr.addColorStop(1, "rgba(255,236,244,0)");
+      c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hh * DPR);
+    }, 1);
+    const span = (f, k) => { let v = k > 0 ? -1e9 : 1e9; for (let x = 0; x <= w; x += 3) v = k > 0 ? Math.max(v, f(x)) : Math.min(v, f(x)); return v; };
+    const crop = (c, y0, y1) => {
+      y0 = Math.max(0, Math.floor(y0 - 3)); y1 = Math.min(h, Math.ceil(y1 + 3));
+      const out = A.mk(c.width, (y1 - y0) * DPR); out.getContext("2d").drawImage(c, 0, -y0 * DPR); return { img: out, y: y0, h: y1 - y0 };
+    };
+    const layers = [crop(far, span(farTop, -1), h), crop(mid, span(midTop, -1), h), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
+    // cotton-candy clouds: round puffy pink and lilac clouds (up high you're among them)
+    const puffy = (cw, col) => A.bake(Math.ceil(cw * DPR), Math.ceil(cw * 0.5 * DPR), (c) => {
+      c.scale(DPR, DPR); c.lineJoin = "round";
+      const blobs = [[0.25, 0.62, 0.2], [0.45, 0.45, 0.26], [0.68, 0.55, 0.22], [0.82, 0.7, 0.14], [0.14, 0.75, 0.12]];
+      c.beginPath(); for (const [x, y, r] of blobs) { c.moveTo(cw * x + cw * r, cw * 0.5 * y); c.arc(cw * x, cw * 0.5 * y, cw * r, 0, TAU); }
+      c.fillStyle = col; c.fill();
+      c.strokeStyle = "rgba(170,100,140,.45)"; c.lineWidth = Math.max(1, cw * 0.012);
+      for (const [x, y, r] of blobs) { c.beginPath(); c.arc(cw * x, cw * 0.5 * y, cw * r, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); }
+      c.beginPath(); c.ellipse(cw * 0.4, cw * 0.5 * 0.35, cw * 0.08, cw * 0.03, -0.3, 0, TAU); c.fillStyle = "rgba(255,255,255,.7)"; c.fill();
+    }, 1);
+    sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh,
+      sun: SC.sunArt(H * 0.4 * DPR / 200),
+      clouds: [0, 1, 2, 3].map((k) => { const cw = W * [0.12, 0.15, 0.2, 0.26][k]; return { img: puffy(cw, ["#ffd3e6", "#ecd9ff", "#ffe0ec", "#f3e3ff"][k]), w: cw }; }) };
+  }
+  const px = (v, DPR) => Math.round(v * DPR) / DPR;
+  function drawSky(g, W, H, horizon, skyX, t, DPR) {
+    now = performance.now() / 1000; DPRn = DPR;
+    if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
+    const R = window.__racer, me = R && R.player && R.player();
+    if (me && TR) { const s = TR.at(me.z); alt += (s.alt - alt) * 0.05; }
+    g.drawImage(sky.grad, 0, 0, sky.grad.width, (horizon + 20) * DPR, -20, -20, W + 40, horizon + 20);
+    const sr = H * 0.2, sunX = mod(W * 0.78 - skyX * 0.05, W * 1.6) - W * 0.3;
+    g.drawImage(sky.sun, px(sunX - sr, DPR), px(horizon * 0.28 - sr, DPR), sky.sun.width / DPR, sky.sun.height / DPR);
+    // the far clouds (up high, more of them, and the nearer ones drift down past you as you climb)
+    for (let i = 0; i < 5; i++) {
+      const farC = i < 3, cl = sky.clouds[farC ? i % 2 : 2 + (i % 2)], cw = cl.w, sp = farC ? 0.05 : 0.12;
+      const x = mod(i * W * 0.53 + 60 - skyX * sp + t * (farC ? 3 : 6), W + cw * 2) - cw;
+      const y = horizon * (farC ? 0.08 + (i % 3) * 0.1 : 0.04 + (i % 2) * 0.15) + alt * horizon * (farC ? 0.35 : 0.75);
+      g.globalAlpha = farC ? 0.92 : 1; g.drawImage(cl.img, px(x, DPR), px(y, DPR), cl.img.width / DPR, cl.img.height / DPR);
+    }
+    g.globalAlpha = 1;
+    KIT().birds(g, W, H, horizon + alt * horizon * 0.5, t, skyX, 2, "rgba(120,80,110,.6)");
+    // the far view sinks as you climb the cake: you rise above the gumdrop hills and the frosting peaks
+    const sink = alt * sky.h * 0.85, hy = horizon - sky.h + 2;
+    [0.08, 0.2, 0.4].forEach((sp, li) => {
+      const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR), dy = sink * (0.45 + li * 0.4);
+      for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L.img, ox, hy + L.y + dy, sky.w, L.h); }
+      if (li >= 1) farCake(g, W, H, horizon, t, skyX, li);
+    });
+    g.fillStyle = groundFar(); g.fillRect(-20, horizon, W + 40, H - horizon + 20);
+    // up high: a soft mist of cotton candy far below, round the foot of the view
+    if (alt > 0.05) { g.globalAlpha = alt * 0.85; g.drawImage(sky.clouds[3].img, px(mod(-skyX * 0.3, W * 1.4) - W * 0.4, DPR), horizon - sky.clouds[3].w * 0.22, sky.clouds[3].w * 2.2, sky.clouds[3].w * 0.55); g.drawImage(sky.clouds[2].img, px(mod(-skyX * 0.3 + W * 0.7, W * 1.4) - W * 0.4, DPR), horizon - sky.clouds[2].w * 0.2, sky.clouds[2].w * 2.4, sky.clouds[2].w * 0.6); g.globalAlpha = 1; }
+  }
+  const groundFar = () => (alt > 0.15 ? "#ffd9e8" : "#ffc9da");
+  function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); }
+  const KIT = () => window.SCENE.kit;
+  // the cake mountain far off: it stands on the horizon from the start of the lap, growing as you come, and slides over to
+  // the foot of the spiral's road as you near it; it fades away as you start up it (you're on it), and comes back as you
+  // reach the village again
+  const FC = { x: null, h: 0, b: 0, t: 0, near: false };
+  function farCake(g, W, H, horizon, t, skyX, layer) {
+    const R = window.__racer, me = R && R.player && R.player();
+    if (!me || !TR || !SPR || !SPR.cakefar) return;
+    const st = TR.stretch, N = TR.N, i = TR.at(me.z).i, dA = mod(st.spiral - i, N);
+    if ((dA < 400) !== (layer === 2)) return;   // far off it stands behind the near frosting rise; close up, in front of it
+    let a;
+    if (i >= st.spiral && i < st.home) a = 0;
+    else if (i >= st.home) a = clamp((i - st.home) / 80, 0, 1);
+    else a = clamp(dA / 30, 0, 1);
+    if (a <= 0.01) { FC.x = null; return; }
+    const farX = mod(W * 0.62 - skyX * 0.05, W * 1.6) - W * 0.3;
+    const th = dA > 205 ? horizon * (0.7 + 0.3 * clamp(1 - (dA - 205) / 1000, 0, 1)) : horizon * lerp(2.5, 1, ((dA / 205) ** 1.5)), wid0 = th * CF.w / CF.h;
+    const w = clamp((420 - dA) / 220, 0, 1);
+    let tx = farX, tb = horizon + th * 0.03;
+    if (w > 0 && dA < 205) {   // close: it stands on the road where the spiral starts, just to the left of it
+      const s = TR.segs[(i + dA) % N];
+      if (s.p1.camera.z > 1) { tx = lerp(farX, clamp(s.p1.screen.x - wid0 * 0.22, -W * 0.6, W * 1.6), w); tb = lerp(tb, Math.max(horizon, s.p1.screen.y), w); }
+    } else if (w > 0) tx = lerp(farX, W * 0.45, w * 0.5);
+    const dt = clamp(t - FC.t, 0, 0.2); FC.t = t;
+    if (FC.x == null || Math.abs(tx - FC.x) > W * 0.9 || dt === 0) { FC.x = tx; FC.h = th; FC.b = tb; }
+    else { const k = Math.min(1, dt * 4); FC.x += (tx - FC.x) * k; FC.h += (th - FC.h) * k; FC.b += (tb - FC.b) * k; }
+    const hgt = FC.h, wid = hgt * CF.w / CF.h, base = FC.b + alt * sky.h * 0.6, x0 = FC.x - wid / 2, y0 = base - hgt, u = wid / CF.w;
+    if (x0 > W || x0 + wid < 0) return;
+    g.globalAlpha = a;
+    g.drawImage(A.pick(SPR.cakefar, wid * 1.5), px(x0, 1), px(y0, 1), wid, hgt);
+    // the candles flicker, the cherry gleams
+    for (const [fx, fy] of CF.flames) flame(g, x0 + fx * u, y0 + fy * u, 26 * u, t, fx);
+    const q = Math.sin(t * 1.3); if (q > 0.4) { const r = (30 + 60 * (q - 0.4)) * u; g.drawImage(SPR.dtw, x0 + (CF.c[0] - 30) * u - r, y0 + (CF.c[1] + 10) * u - r, r * 2, r * 2); }
+    g.globalAlpha = 1;
+  }
+  // a candle flame: a teardrop of gold with an orange heart, flickering, a soft glow round it
+  function flame(g, x, y, s, t, ph) {
+    if (s < 1) return;
+    const f = 1 + Math.sin(t * 13 + ph) * 0.12 + Math.sin(t * 21 + ph * 2) * 0.08, sw = Math.sin(t * 7 + ph) * s * 0.12;
+    g.fillStyle = "rgba(255,226,140,.35)"; g.beginPath(); g.arc(x, y - s * 0.9, s * 1.6, 0, Math.PI * 2); g.fill();
+    const tear = (k, col) => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - s * 0.55 * k, y - s * 0.3 * k, x + sw, y - s * 1.7 * f * k); g.quadraticCurveTo(x + s * 0.55 * k, y - s * 0.3 * k, x, y); g.closePath(); g.fillStyle = col; g.fill(); };
+    tear(1, "#ffc93c"); tear(0.55, "#ff8a3c");
+    if (s > 4) { g.lineWidth = Math.max(1, s * 0.12); g.strokeStyle = O; tear(1, "#ffc93c"); g.stroke(); tear(0.55, "#ff8a3c"); }
+  }
+
+  // ---------- the road ----------
+  const PINKG = ["#ffc2d6", "#ffb8cf"], CUSTARD = ["#ffe39c", "#ffdc8a"], CRUMB = ["#eebf84", "#e6b578"], SNOW = ["#fff4f6", "#ffe5ee"],
+    FOOTG = ["#f7d7b8", "#f1cdab"], ROAD = ["#dcb59c", "#d3aa90"], KERB = ["#ff6f91", "#fffaf3"], PAINT = "#fffaf3",
+    PLANK = ["#ecbb76", "#e2ae68"], BEAM = "#b07c48", CHOCR = ["#8f5638", "#83492e"], CARAR = ["#f4a845", "#eb9b38"], BANK = "#b8805a";
+  const GROUND = { village: PINKG, gumdrop: CUSTARD, river: CRUMB, wafer: CRUMB, foot: FOOTG, summit: SNOW, ramp: SNOW, ski: SNOW, slopes: SNOW };
+  function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
+  function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 - w1 * b, y1); g.lineTo(x1 - w1 * a, y1); g.lineTo(x2 - w2 * a, y2); g.lineTo(x2 - w2 * b, y2); g.closePath();
+    g.moveTo(x1 + w1 * b, y1); g.lineTo(x1 + w1 * a, y1); g.lineTo(x2 + w2 * a, y2); g.lineTo(x2 + w2 * b, y2); g.closePath();
+    g.fill();
+  }
+  function band(g, x1, y1, w1, x2, y2, w2, side, a, b, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 + side * w1 * a, y1); g.lineTo(x1 + side * w1 * b, y1); g.lineTo(x2 + side * w2 * b, y2); g.lineTo(x2 + side * w2 * a, y2); g.closePath(); g.fill();
+  }
+  // the chocolate river: flowing bands (they slide along with time), a biscuit-crumb bank at its edge, creamy swirls
+  const flow = (i, C) => C[mod(Math.floor(i / 3 - now * 4), 2)];
+  function river(g, x1, y1, w1, x2, y2, w2, side, r, i) {
+    const o = Math.max(0.6 / Math.max(1, w1), 0.014);
+    band(g, x1, y1, w1, x2, y2, w2, side, r[0] - 0.14, r[0], BANK);
+    band(g, x1, y1, w1, x2, y2, w2, side, r[0], r[0] + o * 2, O);
+    band(g, x1, y1, w1, x2, y2, w2, side, r[0] + o * 2, r[1], flow(i, CHOCR));
+    if (mod(i, 7) === 0) band(g, x1, y1, w1, x2, y2, w2, side, r[0] + 0.5 + mod(i * 0.37, 1.5), r[0] + 0.9 + mod(i * 0.37, 1.5), "rgba(255,235,215,.45)");
+  }
+  // a few sprinkles lying on the frosting ground, fixed to their road piece
+  function groundSprinkles(g, s, x1, y1, w1, x2, y2, w2) {
+    if (y1 - y2 < 1.2 || w1 < 30) return;
+    for (let k = 0; k < 4; k++) {
+      const u = 1.25 + mod(s.i * 0.61 + k * 1.37, 3.2), sd = (s.i + k) % 2 ? 1 : -1, x = lerp(x1, x2, 0.5) + sd * u * lerp(w1, w2, 0.5), y = lerp(y1, y2, 0.5), L = Math.max(1.5, w1 * 0.035);
+      g.fillStyle = SPR_COLS[(s.i * 3 + k) % 5]; g.fillRect(x - L / 2, y - Math.max(0.8, (y1 - y2) * 0.25), L, Math.max(0.8, (y1 - y2) * 0.35));
+    }
+  }
+  let padAt = new Map();
+  function segment(g, s, p1, p2, W, START) {
+    const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone, k5 = Math.floor(i / 5) % 2;
+    const o = Math.max(0.6 / Math.max(1, w1), 0.014);
+    if (s.deck) {   // the bridge: the caramel gorge flowing right across underneath, biscuit planks, a gold rail line
+      g.fillStyle = flow(i, CARAR); g.fillRect(0, y2, W, y1 - y2);
+      if (mod(i, 5) === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 + mod(i * 0.41, 3), 2.5 + mod(i * 0.41, 3), "rgba(255,236,190,.6)");
+      pair(g, x1, y1, w1, x2, y2, w2, 1.2, 1.28, BEAM);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.28, 1.28 + o, O);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.2, PLANK[(i + 1) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.05, "#e0405a");
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PLANK[i % 2]);
+      if (i % 2 === 0) poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), BISCD);
+      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.85)");
+      pads(g, s, x1, y1, w1, x2, y2, w2);
+      return;
+    }
+    if (z === "spiral") {   // round the cake: the sky far below on the right, the cake's sponge on the left, a frosting ledge
+      const T = TIERS[s.tier];
+      g.fillStyle = mistCol(s.alt, k5); g.fillRect(0, y2, W, y1 - y2);
+      band(g, x1, y1, w1, x2, y2, w2, -1, 1.12, 3.2, T.s[k5]);
+      band(g, x1, y1, w1, x2, y2, w2, 1, 1.12, 1.34, CREAM);
+      band(g, x1, y1, w1, x2, y2, w2, 1, 1.34, 1.34 + o, O);
+      pair(g, x1, y1, w1, x2, y2, w2, 1, 1.12, KERB[Math.floor(i / 2) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.12, 1.12 + o, O);
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, ROAD[Math.floor(i / 3) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
+      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
+      window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+      return;
+    }
+    const G = GROUND[z] || PINKG;
+    g.fillStyle = G[k5]; g.fillRect(0, y2, W, y1 - y2);
+    if (z === "slopes" || z === "ski" || z === "summit" || z === "village") groundSprinkles(g, s, x1, y1, w1, x2, y2, w2);
+    if (s.rivR) river(g, x1, y1, w1, x2, y2, w2, 1, s.rivR, i);
+    if (s.rivL) river(g, x1, y1, w1, x2, y2, w2, -1, s.rivL, i);
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, z === "slopes" || z === "ski" || z === "summit" || z === "ramp" ? "#f3dcd2" : "#f2a6bf");
+    pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
+    const startLine = i === START || i === START + 1;
+    if (z === "ramp") {   // the meringue ramp: white swirled meringue, a gold lip at the top
+      const lip = TR && i === TR.stretch.lip;
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, lip ? GOLD : (i % 2 ? "#fffaf6" : "#f6ebe6"));
+      if (!lip) pair(g, x1, y1, w1, x2, y2, w2, 0.2 + (i % 3) * 0.15, 0.3 + (i % 3) * 0.15, "#f0dcd4");
+      return;
+    }
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
+    if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
+    pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
+    if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
+    puddles(g, s, x1, y1, w1, x2, y2, w2);
+    window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+    pads(g, s, x1, y1, w1, x2, y2, w2);
+  }
+  // up the spiral: the ground beyond the railing fades into the pink-lilac mist far below
+  const MIST = [["#ffd2e2", "#ffcade"], ["#f3dcff", "#eed4fc"]];
+  const mistCol = (a, k) => MIST[a > 0.5 ? 1 : 0][k];
+  // a chocolate puddle on the road: a glossy brown patch with a lighter rim and a shine, lying across a few road pieces
+  function puddles(g, s, x1, y1, w1, x2, y2, w2) {
+    const L = TR && TR.obstacles && TR.obstacles.list; if (!L) return;
+    const z0 = s.i * TR.SEG, z1 = z0 + TR.SEG;
+    for (const o of L) {
+      if (o.kind !== "puddle" || !o.on) continue;
+      const zs = o.z - o.len / 2;
+      let a = (z0 - zs) / o.len, b = (z1 - zs) / o.len;
+      if (b <= 0 || a >= 1) { const LEN = TR.LEN; a = (z0 + LEN - zs) / o.len; b = (z1 + LEN - zs) / o.len; if (b <= 0 || a >= 1) { a = (z0 - LEN - zs) / o.len; b = (z1 - LEN - zs) / o.len; if (b <= 0 || a >= 1) continue; } }
+      const sh = (u) => Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.35);   // round, plump ends
+      const ua = clamp(a, 0, 1), ub = clamp(b, 0, 1), pa = (ua - a) / (b - a), pb = (ub - a) / (b - a);
+      const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
+      const ha = o.w * 0.5 * sh(ua), hb = o.w * 0.5 * sh(ub);
+      const wob = 0.04 * Math.sin(now * 2 + o.ph + s.i);
+      poly(g, xa + (o.x - ha - 0.03) * wa, ya, xa + (o.x + ha + 0.03) * wa, ya, xb + (o.x + hb + 0.03) * wb, yb, xb + (o.x - hb - 0.03) * wb, yb, O);
+      poly(g, xa + (o.x - ha) * wa, ya, xa + (o.x + ha) * wa, ya, xb + (o.x + hb) * wb, yb, xb + (o.x - hb) * wb, yb, CHOC);
+      poly(g, xa + (o.x - ha * 0.82) * wa, ya, xa + (o.x + ha * 0.82) * wa, ya, xb + (o.x + hb * 0.82) * wb, yb, xb + (o.x - hb * 0.82) * wb, yb, CHOCD);
+      poly(g, xa + (o.x - ha * 0.55 + wob) * wa, ya, xa + (o.x - ha * 0.2 + wob) * wa, ya, xb + (o.x - hb * 0.2 + wob) * wb, yb, xb + (o.x - hb * 0.55 + wob) * wb, yb, "rgba(255,226,200,.45)");
+    }
+  }
+  // the boost pads: a raspberry pad, cream chevrons lighting up one after another
+  const PADC = [GOLD, PINK, SKY, LILAC];
+  function pads(g, s, x1, y1, w1, x2, y2, w2) {
+    const list = padAt.get(s.i); if (!list) return;
+    for (const { p, k } of list) {
+      const P = (pc, off) => [lerp(x1, x2, pc) + (p.x + off) * lerp(w1, w2, pc), lerp(y1, y2, pc)];
+      const q = (pa, pb, xa, xb, col) => { const a = P(pa, xa), b = P(pa, xb), c = P(pb, xb), d = P(pb, xa); poly(g, a[0], a[1], b[0], b[1], c[0], c[1], d[0], d[1], col); };
+      const hw = 0.26, e = Math.max(0.012, 0.9 / Math.max(1, w1));
+      q(0, 1, -hw - e, hw + e, O);
+      q(k === 0 ? 0.06 : 0, k === p.len - 1 ? 0.94 : 1, -hw, hw, "#d8366a");
+      const lit = Math.floor(now * 9) % p.len === k;
+      g.fillStyle = lit ? "#fffbe6" : PADC[k % 4]; g.beginPath();
+      [[-0.17, 0.12], [0, 0.55], [0.17, 0.12], [0.17, 0.42], [0, 0.88], [-0.17, 0.42]].forEach(([u, v], n) => { const pt = P(v, u); n ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1]); }); g.closePath(); g.fill();
+    }
+  }
+
+  // ---------- the cables (drawn from the sprite pass, far to near) ----------
+  const LIQ = "#e0405a", HANG = "#ff8aa6";
+  let cT = -1; const prev = [];
+  function cable(g, sp, sx, sy, ww, clip, t, draw, SP) {
+    if (t !== cT) { cT = t; prev.length = 0; }
+    const B = TR.bridges[sp.b], rw = ww * 1300 / WW[sp.kind], vk = ww / WW[sp.kind], P = prev[sp.b];
+    if (!sp.tower && !sp.anchor && rw < 4 && sp.n % 6 !== 1) return;
+    if (sp.tower) {   // the towers fade out smoothly as you pass under them (no pop)
+      const a = nearFade(sp, 3, 9);
+      if (a > 0) { g.globalAlpha = a; draw(SP.dtower, sx, sy, ww, clip); g.globalAlpha = 1; }
+    }
+    const wob = !sp.tower && !sp.anchor ? Math.sin(t * 1.4 + sp.n * 0.25) * 40 : 0;
+    const off = B.cx * rw, yT = sy - (sp.h + wob) * vk, yR = sy - B.rail * vk, xl = sx - off, xr = sx + off;
+    const clipIt = clip < sy - 1;
+    if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
+    g.lineCap = "round";
+    if (!sp.tower && !sp.anchor && rw > 2.5) {   // the hangers: thin liquorice laces
+      g.beginPath(); g.moveTo(xl, sy); g.lineTo(xl, yT); g.moveTo(xr, sy); g.lineTo(xr, yT);
+      g.strokeStyle = HANG; g.lineWidth = Math.max(0.7, rw * 0.022); g.stroke();
+    }
+    if (P) {   // the main cables: fat red liquorice with a brown outline
+      const lw = Math.max(1.2, (rw + P.rw) / 2 * 0.07);
+      g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
+      g.strokeStyle = O; g.lineWidth = lw + Math.max(1, lw * 0.6); g.stroke();
+      g.strokeStyle = LIQ; g.lineWidth = lw; g.stroke();
+      if (!sp.tower && !P.tower) {   // the hand rail: a rolled wafer
+        g.beginPath(); g.moveTo(P.xl, P.yR); g.lineTo(xl, yR); g.moveTo(P.xr, P.yR); g.lineTo(xr, yR);
+        g.strokeStyle = O; g.lineWidth = Math.max(1.2, rw * 0.05); g.stroke(); g.strokeStyle = WAFER; g.lineWidth = Math.max(0.8, rw * 0.032); g.stroke();
+      }
+    }
+    if (!sp.tower && !sp.anchor && rw > 2) for (const x of [xl, xr]) { g.beginPath(); g.moveTo(x, sy); g.lineTo(x, yR); g.strokeStyle = BISCD; g.lineWidth = Math.max(0.8, rw * 0.03); g.stroke(); }
+    if (sp.anchor) for (const x of [xl, xr]) draw(SP.danchor, x, sy, rw * 520 / 1300, clip);
+    if (!sp.tower && !sp.anchor && sp.n % 8 === 3 && rw > 3) {   // a gumdrop hanging off the cable here and there, swaying
+      const s = Math.max(3, rw * 0.12), sw = Math.sin(t * 1.6 + sp.n) * s * 0.15;
+      for (const x of [xl, xr]) {
+        g.beginPath(); g.moveTo(x, yT); g.lineTo(x + sw, yT + s * 0.6); g.strokeStyle = HANG; g.lineWidth = Math.max(0.8, s * 0.06); g.stroke();
+        g.drawImage(A.pick(SPR.gball, s * DPRn), x + sw - s / 2, yT + s * 0.5, s, s);
+      }
+    }
+    if (clipIt) g.restore();
+    prev[sp.b] = { xl, xr, yT, yR, rw, tower: !!sp.tower };
+  }
+
+  // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
+  // how far ahead of you a sprite's road piece is (negative: just behind, still in view)
+  function ahead(sp) {
+    const R = window.__racer, me = R && R.player && R.player(); if (!me || !TR || sp.seg == null) return 999;
+    const d = mod(sp.seg - TR.at(me.z).i, TR.N); return d > TR.N / 2 ? d - TR.N : d;
+  }
+  // a big piece close to the camera eases out over a few road pieces instead of vanishing in one frame
+  const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
+  function sway(g, m, sx, sy, w, clip, k) {
+    const h = w * m[0].height / m[0].width;
+    if (sy - h > clip || w < 1.5 || sx + w < 0 || sx - w > g.canvas.width / DPRn) return;
+    const clipIt = clip < sy; if (clipIt) { g.save(); g.beginPath(); g.rect(sx - w * 2, sy - h * 2, w * 4, clip - sy + h * 2); g.clip(); }
+    g.save(); g.translate(sx, sy); g.transform(1, 0, k, 1, 0, 0); g.drawImage(A.pick(m, w * DPRn), -w / 2, -h, w, h); g.restore();
+    if (clipIt) g.restore();
+  }
+  function puffAt(g, x, y, r, a) { g.globalAlpha = a; g.drawImage(SPR.ppuff, x - r, y - r * 0.87, r * 2, r * 1.75); g.globalAlpha = 1; }
+  function steam(g, x, y, s, t, ph, n) {   // steam curling up out of a mug or a pot, rising, swelling and fading
+    for (let j = 0; j < (n || 3); j++) { const q = mod(t * 0.45 + j / (n || 3) + ph, 1); puffAt(g, x + Math.sin(q * 5 + j + ph) * s * 0.4, y - q * s * 3.2, s * (0.35 + q * 0.7), 0.85 * (1 - q)); }
+  }
+  function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    const k = sp.kind;
+    DPRn = DPR;
+    if (k === "dhang" || k === "danchor" || k === "dtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
+    if (k === "ctower") {   // the clock tower: the real time on its clock, the bell swinging, a pennant on top
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * CT.h / CT.w, top = sy - h, u = ww / CT.w;
+      g.globalAlpha = a; draw(SP.ctower, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      KIT().clock(g, SP.dclk, sx + (CT.clock[0] - CT.w / 2) * u, top + CT.clock[1] * u, CT.clock[2] * u);
+      const bw = 130 * u, sw = Math.sin(t * 2.4) * 0.35;
+      g.save(); g.translate(sx + (CT.bell[0] - CT.w / 2) * u, top + CT.bell[1] * u); g.rotate(sw); g.drawImage(A.pick(SP.dbell, bw * 2), -bw / 2, 0, bw, bw * 130 / 120); g.restore();
+      KIT().penAt(g, SP.dpen, Math.floor(t * 6 + 2), sx + 39 * u, top + 60 * u, u * 0.9);
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "lwmill") {   // the lollipop windmill: four lollipop sails turning
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * LW.h / LW.w, top = sy - h, u = ww / LW.w;
+      g.globalAlpha = a; draw(SP.lwtower, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      const sr = 490 * u, im = A.pick(SP.lwsails, sr * 2 * DPR);
+      g.save(); g.translate(sx + (LW.hub[0] - LW.w / 2) * u, top + LW.hub[1] * u); g.rotate(t * 0.5 + sp.ph); g.drawImage(im, -sr, -sr, sr * 2, sr * 2); g.restore();
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "falls") {   // the chocolate waterfall: light running down it, cream splashes at its foot, a marshmallow now and then
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * FALLS.h / FALLS.w, top = sy - h, u = ww / FALLS.w, x0 = sx - ww / 2;
+      g.globalAlpha = a; draw(SP.falls, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      const fl = (FALLS.foot - FALLS.top) * u;
+      for (let j = 0; j < 7; j++) {
+        const q = mod(t * 0.9 + j / 7, 1), lx = x0 + (FALLS.x0 + 30 + (j * 37) % (FALLS.x1 - FALLS.x0 - 60)) * u, ly = top + FALLS.top * u + q * fl * 0.92;
+        g.fillStyle = j % 2 ? "rgba(225,175,135,.9)" : "rgba(250,225,200,.75)"; rr(g, lx, ly, 26 * u, fl * 0.16, 13 * u); g.fill();
+      }
+      const mq = mod(t * 0.25, 1);   // a marshmallow going over the top and down
+      if (mq < 0.7) { const p = mq / 0.7, mx = x0 + (FALLS.x0 + 100 + p * 60) * u, my = top + (FALLS.top - 10 + p * p * (FALLS.foot - FALLS.top)) * u, ms = 70 * u; g.save(); g.translate(mx, my); g.rotate(p * 5); g.drawImage(A.pick(SP.mallow0, ms * DPR), -ms / 2, -ms * 0.4, ms, ms * 0.75); g.restore(); }
+      for (let j = 0; j < 7; j++) { const q = mod(t * 0.7 + j / 7, 1); puffAt(g, x0 + (560 + j * 60 + Math.sin(j * 2.3) * 40) * u, top + (FALLS.foot - 10 - q * 190) * u, (50 + q * 90) * u, 0.92 * (1 - q)); }
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "cherry") {   // the giant cherry: a gleam sweeping round it, twinkles
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * CH.h / CH.w, top = sy - h, u = ww / CH.w;
+      g.globalAlpha = a; draw(SP.gcherry, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      const cx = sx + (CH.c[0] - CH.w / 2) * u, cy = top + CH.c[1] * u, r = CH.r * u;
+      const ga = t * 0.7, gx = cx + Math.cos(ga) * r * 0.62, gy = cy + Math.sin(ga) * r * 0.35 - r * 0.2;
+      if (Math.cos(ga) < 0.3) { g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.ellipse(gx, gy, r * 0.16, r * 0.08, -0.6, 0, Math.PI * 2); g.fill(); }
+      const tw = SP.dtw;
+      if (tw) for (let j = 0; j < 3; j++) { const q = Math.sin(t * 2 + j * 2.1); if (q < 0.5) continue; const s = r * (0.12 + 0.18 * (q - 0.5)); g.drawImage(tw, cx + [-0.55, 0.5, -0.1][j] * r - s, cy + [-0.5, -0.1, -0.78][j] * r - s, s * 2, s * 2); }
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "candle") {   // a birthday candle, its flame flickering
+      const v = Math.floor(Math.abs(sp.ph * 7)) % 3, m = SP["candle" + v];
+      draw(m, sx, sy, ww, clip);
+      const h = ww * 500 / 120;
+      if (sy - h < clip) flame(g, sx, sy - h * (452 / 500), ww * 0.2, t, sp.ph);
+      return true;
+    }
+    if (k === "cocoa") {   // a mug of hot cocoa, steaming
+      draw(SP.cocoa, sx, sy, ww, clip);
+      const h = ww * 400 / 420, u = ww / 420;
+      if (sy - h < clip && ww > 6) steam(g, sx - 10 * u, sy - h + 90 * u, 70 * u, t, sp.ph || 0, 3);
+      return true;
+    }
+    if (k === "chouse0" || k === "chouse1" || k === "chouse2") {   // a cupcake house: smoke from its candle chimney
+      draw(SP[k], sx, sy, ww, clip);
+      const h = ww * 660 / 560, u = ww / 560;
+      if (ww > 20 && sy - h < clip) KIT().smoke(g, sx + (CH_SMOKE[0] - 280) * u, sy - h + CH_SMOKE[1] * u, ww * 0.05, t, sp.ph || 0);
+      return true;
+    }
+    if (k === "mallow") {   // a marshmallow bobbing in the chocolate river, drifting a little
+      const b = Math.sin(t * 2 + sp.ph) * ww * 0.05, r = Math.sin(t * 1.3 + sp.ph) * 0.1, m = SP["mallow" + (sp.c || 0)];
+      const h = ww * 150 / 200; if (sy - h > clip || ww < 1.5) return true;
+      if (ww < 14) { draw(m, sx, sy + b, ww, clip); return true; }
+      const clipIt = clip < sy; if (clipIt) { g.save(); g.beginPath(); g.rect(sx - ww * 2, sy - h * 3, ww * 4, clip - sy + h * 3); g.clip(); }
+      g.save(); g.translate(sx, sy + b); g.rotate(r); g.drawImage(A.pick(m, ww * DPR), -ww / 2, -h, ww, h); g.restore();
+      if (clipIt) g.restore();
+      return true;
+    }
+    if (k === "lolly0" || k === "lolly1" || k === "lolly2") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 1.4 + sp.ph) * 0.06); return true; }
+    if (k === "cane") { sway(g, SP.cane, sx, sy, ww, clip, Math.sin(t * 1.2 + (sp.ph || 0)) * 0.03); return true; }
+    if (k === "flag0" || k === "flag1" || k === "flag2") { const fr = SP["dflag" + k[4] + "_" + mod(Math.floor(t * 6 + (sp.ph || 0)), 3)]; draw(fr, sx, sy, ww, clip); return true; }
+    if (k === "topflag") { draw(SP["dflag0_" + mod(Math.floor(t * 7), 3)], sx, sy, ww, clip); return true; }
+    if (k === "dbunt") {   // bunting over the road: swaying, and easing out as you pass under it
+      const a = nearFade(sp, 1, 8); if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP["dbunt_" + mod(Math.floor(t * 6 + sp.ph), 3)], sx, sy, ww, clip); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "cloudp") {   // a cotton-candy cloud drifting past at your height, up the spiral
+      if (!sky) return true;
+      const cl = sky.clouds[2 + ((sp.ph * 10) | 0) % 2], cw = ww, hgt = cw * 0.5, dx = Math.sin(t * 0.2 + sp.ph) * ww * 0.08;
+      if (sy - hgt * 3 > clip) return true;
+      g.globalAlpha = 0.95; g.drawImage(cl.img, sx - cw / 2 + dx, sy - hgt * 2.6, cw, hgt); g.globalAlpha = 1;
+      return true;
+    }
+    return false;
+  }
+  // a gumball rolling across the road (js/track-dessert.js): a big shiny ball with its shadow, rolling and bouncing a
+  // little; a chocolate puddle's splash when someone drives through it
+  const GBALL = [RED, SKY, LEMON, LILAC, ORANGE];
+  function obstacle(g, o, ox, oy, sc, clip, DPR, SP) {
+    if (o.kind === "puddle") {
+      if (!o.on) return;
+      const rb = 1300 * o.w * sc;
+      if (rb > 2 && oy - rb < clip) for (let j = 0; j < 3; j++) {   // slow glossy bubbles rising and popping on it
+        const q = mod(now * 0.7 + j / 3 + o.ph, 1), bx = ox + (j - 1) * rb * 0.28, by = oy - rb * 0.04 - q * rb * 0.08, br = rb * (0.035 + q * 0.05);
+        g.globalAlpha = q < 0.85 ? 1 : (1 - q) / 0.15; circ(g, bx, by, br); g.fillStyle = CHOCL; g.fill(); g.lineWidth = Math.max(1, br * 0.25); g.strokeStyle = O; g.stroke();
+        circ(g, bx - br * 0.35, by - br * 0.35, br * 0.25); g.fillStyle = "rgba(255,240,225,.8)"; g.fill();
+      }
+      g.globalAlpha = 1;
+      if (o.splash <= 0) return;
+      const r = 300 * sc, q = 1 - o.splash; if (r < 1 || oy - r > clip) return;
+      g.globalAlpha = o.splash; g.fillStyle = CHOC;
+      for (let j = 0; j < 7; j++) { const a = Math.PI + j / 6 * Math.PI; circ(g, ox + (o.sx - o.x) * sc * 1300 + Math.cos(a) * r * (0.4 + q), oy + Math.sin(a) * r * (0.6 + q) * 0.8 - Math.sin(q * Math.PI) * r * 0.5, r * 0.11); g.fill(); }
+      g.globalAlpha = 1;
+      return;
+    }
+    if (o.kind !== "gumball") return;
+    const r = 1300 * 0.3 * sc, hy = o.bounce * r * 0.35;
+    if (r < 0.8 || oy - r * 2 - hy > clip + 2) return;
+    const clipIt = clip < oy + 2;
+    if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPR + 40, clip + 20); g.clip(); }
+    g.fillStyle = "rgba(90,40,40,.22)"; g.beginPath(); g.ellipse(ox, oy, r * (0.9 - o.bounce * 0.15), r * 0.18, 0, 0, Math.PI * 2); g.fill();
+    const d = r * 2, im = A.pick(SP["gball" + o.c], d * DPR);
+    g.save(); g.translate(ox, oy - hy - r); g.rotate(o.rot); g.drawImage(im, -r, -r, d, d); g.restore();
+    // the shine stays on top as it rolls
+    g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.ellipse(ox - r * 0.38, oy - hy - r * 1.4, r * 0.2, r * 0.12, -0.6, 0, Math.PI * 2); g.fill();
+    if (clipIt) g.restore();
+  }
+  function gumball(c) {   // a gumball: a round bright ball with a few sugar flecks (the shine is drawn live, on top)
+    return bake(200, 200, (g) => {
+      circ(g, 100, 100, 90); g.fillStyle = GBALL[c]; g.fill();
+      g.save(); circ(g, 100, 100, 90); g.clip(); ell(g, 140, 140, 100, 90); g.fillStyle = "rgba(90,30,40,.16)"; g.fill(); g.restore();
+      for (const [x, y] of [[70, 120], [120, 60], [130, 130], [60, 70], [100, 160]]) { circ(g, x, y, 9); g.fillStyle = "rgba(255,255,255,.55)"; g.fill(); }
+      circ(g, 100, 100, 90); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+    });
+  }
+
+  // ---------- atmosphere over the view: a sprinkle-snow drifting down ----------
+  let fxSeed = 17; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
+  const flakes = [];
+  let last = 0, FLAKES = null;
+  function fx(g, o) {
+    const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
+    const W = o.W, H = o.H;
+    if (o.live) {
+      while (flakes.length < 34) flakes.push({ x: rand() * W, y: -rand() * H, v: 22 + rand() * 30, ph: rand() * 6, s: H * (0.008 + rand() * 0.008), c: (rand() * 6) | 0, rot: rand() * 6, vr: (rand() - 0.5) * 4 });
+      for (const p of flakes) {
+        p.ph += dt * 1.5; p.rot += p.vr * dt; p.y += p.v * dt * (1 + o.speed * 0.6); p.x += (Math.sin(p.ph) * 16 - o.curve * o.speed * 120) * dt;
+        if (p.y > H + 10 || p.x < -20 || p.x > W + 20) { p.y = -10; p.x = rand() * W; }
+      }
+    }
+    for (const p of flakes) { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha = 0.9; g.drawImage(FLAKES[p.c], -p.s, -p.s * 0.4, p.s * 2, p.s * 0.8); g.restore(); }
+    g.globalAlpha = 1;
+  }
+
+  // ---------- the menu card's little picture ----------
+  function card(w, h, SP) {
+    return A.bake(w, h, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, h * 0.55); gr.addColorStop(0, "#7fc4f2"); gr.addColorStop(0.75, "#ffd6e6"); gr.addColorStop(1, "#ffe6c8"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.lineJoin = "round"; g.lineCap = "round";
+      for (const [x, r, c] of [[0.1, 0.12, 0], [0.3, 0.09, 1], [0.86, 0.13, 2], [0.7, 0.08, 3]]) { g.beginPath(); g.ellipse(w * x, h * 0.55, w * r, h * r * 1.6, 0, Math.PI, 0); g.fillStyle = GUMS[c][0]; g.fill(); }
+      g.fillStyle = PINKG[0]; g.fillRect(0, h * 0.54, w, h * 0.46);
+      const m = SP.cakefar[0], mh = h * 0.72, mw = mh * m.width / m.height; g.drawImage(m, w * 0.5 - mw / 2, h * 0.6 - mh, mw, mh);
+      g.fillStyle = KERB[0]; g.beginPath(); g.moveTo(w * 0.45, h * 0.6); g.lineTo(w * 0.55, h * 0.6); g.lineTo(w * 0.85, h); g.lineTo(w * 0.15, h); g.fill();
+      g.fillStyle = ROAD[0]; g.beginPath(); g.moveTo(w * 0.465, h * 0.6); g.lineTo(w * 0.535, h * 0.6); g.lineTo(w * 0.8, h); g.lineTo(w * 0.2, h); g.fill();
+      const c0 = SP.chouse0[0], cw = w * 0.2; g.drawImage(c0, w * 0.0, h * 0.8 - cw * c0.height / c0.width, cw, cw * c0.height / c0.width);
+      const l = SP.lolly0[0], lw = w * 0.08; g.drawImage(l, w * 0.86, h * 0.75 - lw * l.height / l.width, lw, lw * l.height / l.width);
+      for (let k = 0; k < 14; k++) { g.save(); g.translate(w * ((k * 0.37) % 1), h * ((k * 0.53) % 0.5)); g.rotate(k); g.fillStyle = SPR_COLS[k % 6]; g.fillRect(-2.5, -1, 5, 2); g.restore(); }
+    }, 2);
+  }
+
+  function setTrack(T) {
+    TR = T; flakes.length = 0; FC.x = null; alt = 0;
+    padAt = new Map();
+    for (const p of T.pads || []) for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (padAt.get(i) || padAt.set(i, []).get(i)).push({ p, k }); }
+  }
+  function bakeAll(SP, WORLD_W) {
+    const M = A.mips, K = KIT();
+    for (let v = 0; v < 3; v++) {
+      SP["chouse" + v] = M(cupHouse(v)); SP["gum" + v] = M(gums(v)); SP["lolly" + v] = M(lolly(v)); SP["cone" + v] = M(cone(v));
+      SP["cake" + v] = M(cakePanel(v)); SP["mallow" + v] = M(mallow(v)); SP["candle" + v] = M(candle(v));
+      for (let f = 0; f < 3; f++) SP["dflag" + v + "_" + f] = M(K.pennant([PINK, SKY, LEMON][v], f));
+    }
+    for (let c = 0; c < 5; c++) SP["gball" + c] = M(gumball(c));
+    SP.gball = SP.gball0;
+    for (let f = 0; f < 3; f++) SP["dbunt_" + f] = M(bunting(f));
+    SP.dpen = [SP.dflag0_0, SP.dflag0_1, SP.dflag0_2];
+    SP.ctower = M(clockTower()); SP.dclk = M(K.clockFace(110)); SP.dbell = M(K.bellArt());
+    SP.lwtower = M(lwTower()); SP.lwsails = M(lwSails());
+    SP.falls = M(falls()); SP.gcherry = M(giantCherry()); SP.cakefar = M(cakeFar());
+    SP.dtower = M(dtower()); SP.danchor = M(danchor());
+    for (let v = 0; v < 2; v++) SP["wafer" + v] = M(waferWall(v));
+    SP.clamp = M(caneLamp()); SP.cane = M(cane()); SP.mfence = M(mfence()); SP.frail = M(frail()); SP.mering = M(meringue()); SP.cocoa = M(cocoa()); SP.macs0 = M(macs(0)); SP.macs1 = M(macs(2));
+    SP.tsign1 = M(tsign(1)); SP.tsign2 = M(tsign(2));
+    SP.dsign = M(signBoard("Dessert Mountain", "this way!", 420, 320, (g) => { cherry(g, 52, 54, 26, 4); cherry(g, 368, 54, 26, 4); }));
+    SP.csign = M(signBoard("Up the cake!", "round and round", 340, 300, (g) => cherry(g, 170, 20, 20, 4)));
+    SP.rsign = M(signBoard("Chocolate River", "and the falls", 380, 300, null));
+    SP.jsign = M(signBoard("Meringue jump!", "hold on tight", 340, 300, null));
+    SP.gsign = M(signBoard("Gumballs", "rolling ahead!", 320, 300, (g) => { circ(g, 160, 22, 22); fs(g, RED, 4); }));
+    SP.ppuff = A.puff();
+    SP.dtw = A.bake(40, 40, (g) => { window.SCENE.parts.twinkle(g, 20, 20, 17); fs(g, "#fffbe6", 3); });
+    Object.assign(WORLD_W, { chouse0: 2000, chouse1: 2000, chouse2: 2000, ctower: 2100, clamp: 420, dbunt: 3300, flag0: 520, flag1: 520, flag2: 520, topflag: 700, dsign: 1100,
+      gum0: 900, gum1: 900, gum2: 900, lolly0: 900, lolly1: 840, lolly2: 880, cane: 420, cone0: 1000, cone1: 960, cone2: 1020, mfence: 900,
+      lwmill: 2400, mallow: 520, cocoa: 1400, falls: 11000, rsign: 900, wafer0: 2300, wafer1: 2300,
+      dtower: 4940, danchor: 1300, dhang: 1300, cake0: 2300, cake1: 2300, cake2: 2300, frail: 900, cloudp: 3600, tsign1: 1100, tsign2: 1100, csign: 850,
+      cherry: 6400, candle: 300, macs0: 700, macs1: 700, mering: 700, jsign: 850, gsign: 800 });
+    WW = WORLD_W; SPR = SP;
+    FLAKES = SPR_COLS.map((c) => A.bake(20, 8, (g) => { rr(g, 1, 1, 18, 6, 3); g.fillStyle = c; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 1; g.stroke(); }, 1));
+  }
+
+  return { bake: bakeAll, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card };
+})();
