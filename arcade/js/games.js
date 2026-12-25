@@ -38,7 +38,7 @@ window.ARCADE_ADDED = {
   "teeny-golf": "2026-12-24", "little-pinball": "2026-12-24", "bonk-a-clown": "2026-12-24", "cake-stacks": "2026-12-21", "masyu": "2026-12-21",
   "slitherlink": "2026-12-21", "crossroads": "2026-12-21", "galaxies": "2026-12-21", "balance": "2026-12-21",
   "toy-box": "2026-12-21",
-  "spot-of-tea": "2026-12-25", "the-usual": "2026-12-25",
+  "spot-of-tea": "2026-12-25", "the-usual": "2026-12-25", "mole-pop": "2026-12-25",
 };
 
 // UPDATED: a big update to a game players already know (Jaime, 2026-12-25: "almost as big as a new game").
@@ -90,7 +90,7 @@ window.ARCADE_KIND = {
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
   "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
   "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "roly-poly-lanes": "Bowling", "teeny-golf": "Mini golf", "little-pinball": "Pinball", "bonk-a-clown": "Knockdown booth",
-  "spot-of-tea": "Spot the difference", "the-usual": "Find the twin",
+  "spot-of-tea": "Spot the difference", "the-usual": "Find the twin", "mole-pop": "Pop-up tapping",
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -102,6 +102,7 @@ window.ARCADE_PLACE = {
   "carrot-patch": "windmill", "tile-garden": "windmill", "lantern-festival": "windmill",
   "beetle-match": "windmill",   // Jaime's "windmill section" idea for beetles
   "teeny-golf": "windmill",   // a windmill is the classic mini golf hole
+  "mole-pop": "windmill",   // Jaime, 2026-12-25: the moles pop up in a garden by the windmill
   "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
   "patchwork-sums": "booknook", "kakuro": "booknook",
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
@@ -178,6 +179,7 @@ window.ARCADE_ORDER = [
   "bonk-a-clown",
   "spot-of-tea",
   "the-usual",
+  "mole-pop",
   "lets-go-fishing",
   "moss-and-pip",
   "snack-snake",
@@ -620,6 +622,12 @@ window.ARCADE_GAMES = [
   { id: "the-usual", name: "The Usual, Please", url: "/the-usual/", img: "img/the-usual.jpg", blurb: "Find each friend's favourite tea tin on Rosie's shelf of look-alikes, then scoop, pour and steep.", color: "#f3dc9c", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("theusual.v1"), n = d && typeof d.served === "number" && d.served > 0 ? Math.floor(d.served) : 0, r = d && d.runs && typeof d.runs === "object" ? d.runs : {};
       return { stats: [n && `${n} cup${n === 1 ? "" : "s"} served`], cont: [r.day, r.daily].some((x) => x && typeof x === "object" && x.i > 0) }; } },
+  // Mole Pop (launched 2026-12-25). Moles pop up in a garden by the windmill; Daisy pops up too, with her carrot, and is the one
+  // NOT to pop. No visiting friend in the game (Jaime, 2026-12-25). Cover buddy: Hazel in her own sun hat and the closet's
+  // butter flower neckerchief, holding a little watering can. Saves in molepop.v1: best = top score, cur = the round in progress.
+  { id: "mole-pop", name: "Mole Pop", url: "/mole-pop/", img: "img/mole-pop.jpg", blurb: "Moles keep popping up in the garden by the windmill: tap them before they duck, and leave Daisy be.", color: "#fde4d6", tags: ["cozy", "action"],
+    read: (s) => { const d = s.json("molepop.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
+      return { stats: [b && `Best ${b.toLocaleString("en")}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
     read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],

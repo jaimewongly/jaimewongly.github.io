@@ -176,7 +176,7 @@
   // No guest and no table food here (Jaime, round 3: the café arch was too busy): the friend is met inside the café.
   // Three archways in one row at the same depth; through each, a plain-silhouette glimpse of the room (nothing is
   // given away here: the real things, found and not, are inside the rooms). Portraits above, one over each arch.
-  const TOP = 84, FLOOR = 560, END = 772, ATOP = 250, A1 = [12, 124], A2 = [139, 251], A3 = [266, 378];
+  const TOP = 84, FLOOR = 560, END = 772, END_MIN = 632, ATOP = 250, A1 = [12, 124], A2 = [139, 251], A3 = [266, 378];
   function hall(o) {
     const fishAt = [["clownfish", 22, 318, 38, 0], ["jellyfish", 76, 308, 36, 0], ["pufferfish", 42, 358, 46, 0], ["betta", 20, 410, 40, 1], ["whale", 54, 424, 58, 0], ["goldfish", 78, 384, 32, 1], ["starfish", 26, 478, 26, 0]];
     const fishes = fishAt.map(([id, x, y, w, flip]) => `<svg x="${x}" y="${y}" width="${w}" height="${w * .75}" viewBox="-4 -3 128 96">${flip ? `<g transform="translate(120 0) scale(-1 1)">${o.fish(id)}</g>` : o.fish(id)}</svg>`).join("");
@@ -239,21 +239,28 @@
       let d = ""; for (let x = -w + off; x < 400 + w; x += w * 2) d += `M${x},${y} l${w / 2},${-h} l${w / 2},${h} l${-w / 2},${h} Z `;
       return `<path d="${d}" fill="#ecdcbf"/>`;
     }).join("");
+    // The floor in front of the arches is as deep as the screen allows (o.end, the picture's bottom edge in its own
+    // units): it shrinks before anything else, so the whole hall and its room buttons fit on a phone (Jaime,
+    // 2026-12-25: on an iPhone 11 the buttons were cut off). The red runner's stem, its gold diamonds and the rope
+    // posts follow the edge up.
+    const end = Math.round(Math.max(END_MIN, Math.min(END, o.end || END))), deep = (end - FLOOR) / (END - FLOOR);
+    const stemL = 151 - (end - 600) * 42.8 / 172, goldL = 158.6 - (end - 595) * 37.6 / 177;
+    const postK = 0.95 + 0.35 * Math.max(0, (deep - 0.33) / 0.67);
     const door = (a, room, label) => `<path class="mu-tap mu-door" data-room="${room}" role="button" tabindex="0" aria-label="${label}" d="${arch(a[0] - 7, a[1] + 7, ATOP - 7, FLOOR)}" fill="transparent"/>`;
 
-    return `<svg class="mu-hall" viewBox="0 ${TOP} 390 ${END - TOP}" font-family='${FONT}' role="img" aria-label="The museum's entrance hall">
+    return `<svg class="mu-hall" viewBox="0 ${TOP} 390 ${end - TOP}" font-family='${FONT}' role="img" aria-label="The museum's entrance hall">
       <rect x="0" y="${TOP}" width="390" height="${FLOOR - TOP}" fill="${WALL}"/>
       <rect x="0" y="${TOP}" width="390" height="18" fill="${WOOD}"/><path d="M0,${TOP + 18} H390" ${S(2.5)}/><path d="M0,${TOP + 9} H112 M278,${TOP + 9} H390" stroke="${BRASS}" stroke-width="2.4"/>${txt(195, TOP + 12.6, "VERY SPECIAL THANKS", 9.5, { fill: "#f6dfae", ls: "1.6" })}
-      <rect x="0" y="${FLOOR}" width="390" height="${END - FLOOR}" fill="#f8efdc"/>${diamonds}
+      <rect x="0" y="${FLOOR}" width="390" height="${end - FLOOR}" fill="#f8efdc"/>${diamonds}
       ${surround(A1)}${surround(A2)}${surround(A3)}
       ${aqua}${cafe}${bugs}
       ${rim(A1)}${rim(A2)}${rim(A3)}
       <path d="M0,${FLOOR} H390" ${S(3)}/>
       <!-- the red runner with its gold edging, a T: up the middle to the café, and one runner across the back in front of all three arches -->
-      <path d="M-6,561.500 H396 V600 H239 L281.800,772 H108.200 L151,600 H-6 Z" fill="#e0564a" ${S(2.6)}/><path d="M-6,566.500 H396 M-6,595 H158.600 L121,772 M396,595 H231.400 L269,772" fill="none" stroke="${GOLD}" stroke-width="3.400" stroke-linejoin="round"/>
-      ${[[581, 8], [676, 13], [730, 17]].map(([y, w]) => `<path d="M195,${y - w * .5} l${w},${w * .5} l${-w},${w * .5} l${-w},${-w * .5} Z" fill="${GOLD}" ${S(1.5)}/>`).join("")}
+      <path d="M-6,561.500 H396 V600 H239 L${(390 - stemL).toFixed(1)},${end + 4} H${stemL.toFixed(1)} L151,600 H-6 Z" fill="#e0564a" ${S(2.6)}/><path d="M-6,566.500 H396 M-6,595 H158.600 L${goldL.toFixed(1)},${end + 4} M396,595 H231.400 L${(390 - goldL).toFixed(1)},${end + 4}" fill="none" stroke="${GOLD}" stroke-width="3.400" stroke-linejoin="round"/>
+      ${[[581, 8], [676, 13], [730, 17]].filter(([y, w]) => y + w * .5 < end - 6).map(([y, w]) => `<path d="M195,${y - w * .5} l${w},${w * .5} l${-w},${w * .5} l${-w},${-w * .5} Z" fill="${GOLD}" ${S(1.5)}/>`).join("")}
       <!-- the rope posts stand at the front like an entrance, their ropes unhooked and hanging to the sides: open -->
-      <g transform="translate(78 762) scale(1.3)">${post(0, 0, -1)}</g><g transform="translate(312 762) scale(1.3)">${post(0, 0, 1)}</g>
+      <g transform="translate(78 ${end - 10}) scale(${postK.toFixed(2)})">${post(0, 0, -1)}</g><g transform="translate(312 ${end - 10}) scale(${postK.toFixed(2)})">${post(0, 0, 1)}</g>
       ${brassPlate(68, 262, 84, "Aquarium")}${brassPlate(195, 262, 60, "Café")}${brassPlate(322, 262, 74, "Bug Zoo")}
       ${done.aquarium ? star(110, 262) : ""}${done.cafe ? star(225, 262) : ""}${done.bugzoo ? star(359, 262) : ""}
       ${door(A1, "aquarium", "Go into the Aquarium")}${door(A2, "cafe", "Go into the Café")}${door(A3, "bugzoo", "Go into the Bug Zoo")}
@@ -649,5 +656,5 @@
     flourish: `<svg viewBox="0 0 120 14" width="120" height="14" aria-hidden="true"><path d="M8,7 H46 M74,7 H112" fill="none" stroke="${GOLD2}" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="7" r="2" fill="${GOLD2}"/><circle cx="116" cy="7" r="2" fill="${GOLD2}"/><path d="M60,1.500 L66,7 L60,12.500 L54,7 Z" fill="${CREAM}" ${S(1.6)}/><circle cx="49.500" cy="7" r="1.600" fill="${GOLD2}"/><circle cx="70.500" cy="7" r="1.600" fill="${GOLD2}"/></svg>`.replace(/(\d\.\d)00/g, "$1"),
   };
 
-  window.MUSEUM_ART = { hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON };
+  window.MUSEUM_ART = { hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON, HALL: { TOP, END, END_MIN, W: 390 } };
 })();

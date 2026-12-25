@@ -44,7 +44,9 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .mu-snd svg { display: block; }
 .mu-mark { flex: none; width: 42px; min-height: 44px; display: flex; justify-content: center; align-items: center; border-radius: 12px; }
 .mu-mark.mu-tap { cursor: pointer; }
-@media (max-width: 350px) { .mu-title p { font-size: 10.5px; white-space: nowrap; } .mu-brass .t { font-size: 14px; } .mu-brass .t small { font-size: 10.5px; } .mu-title h1 { font-size: 20px; } .mu-back { padding: 0 11px 0 7px; font-size: 13.5px; } .mu-mark { width: 34px; } .mu-mark svg { width: 30px; height: 27px; } .mu-top { gap: 6px; } .mu-mark:not(.mu-tap) { display: none; } .mu-snd { width: 36px; height: 36px; } .mu-snd svg { width: 20px; height: 20px; } }
+/* in the hall the little museum is only decoration: on narrow phones it makes room for the title (the sound button sits there too) */
+@media (max-width: 385px) { .mu-mark:not(.mu-tap) { display: none; } }
+@media (max-width: 350px) { .mu-title p { font-size: 10.5px; white-space: nowrap; } .mu-brass .t { font-size: 14px; } .mu-brass .t small { font-size: 10.5px; } .mu-title h1 { font-size: 20px; } .mu-back { padding: 0 11px 0 7px; font-size: 13.5px; } .mu-mark { width: 34px; } .mu-mark svg { width: 30px; height: 27px; } .mu-top { gap: 6px; } .mu-snd { width: 36px; height: 36px; } .mu-snd svg { width: 20px; height: 20px; } }
 
 .mu-view { max-width: var(--col); margin: 0 auto; }
 
