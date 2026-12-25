@@ -5,6 +5,8 @@
 // ground at all: past the plank edges you look DOWN at the misty forest floor, far below (its tiny treetops drifting).
 // The paper lanterns are the Lantern Festival's own lantern (lantern-festival/js/art.js: the round paper body, two ribs,
 // the caps and the tassel), drawn here in many colours: rose, gold, teal, lilac, peach, leaf green and coral.
+// Art round 2 (Jaime: "make the lanterns pop", one lantern design everywhere): bolder colours, a lit inner glow and a soft
+// halo on every lantern, including the far trunks' strings; a clearer dusk sky with less pink haze; bark on the far trunks.
 // By the road: plank platforms with treehouses, the Town Hall, flower tubs, lantern posts and railings; walkways on rope
 // rails with lanterns; the redwood's bark rushing past up the spiral ramp; the canopy pool and its waterfall; market
 // stalls under lantern strings; birds' nests (eggs, no birds); the lift basket going up and down; the hollow trunk.
@@ -21,7 +23,8 @@ window.TREETOP = (() => {
     WOOD = "#d79a5e", WOODD = "#b77a46", WOODL = "#f0c48a", ROOF = ["#5fae7c", "#e07a5f", "#5fb6c0"], LEAF = "#5fae6a", LEAFD = "#4a9658", LEAFL = "#8fd47a",
     WIN = "#ffe39a", WATER = "#6fd3e6", WATERL = "#c4f1f7", MOSS = "#8fcf6a", EGG = "#a8e0ea";
   // the paper lanterns' colours: [body, rib]
-  const LCOL = [["#ff8fa6", "#e86f8a"], ["#ffc94d", "#e8a53a"], ["#5fcfc0", "#3fb0a2"], ["#b9a0f0", "#9a80dc"], ["#ffb08a", "#ec8d68"], ["#8fd46e", "#6db552"], ["#ff7f66", "#e2604e"]];
+  // (ART ROUND 2: bolder, so they pop against the dusk; each has a lit inner glow and a soft halo)
+  const LCOL = [["#ff6f92", "#e04a72"], ["#ffc22e", "#e89a1c"], ["#2fd0bf", "#16a99a"], ["#a885f7", "#8460e6"], ["#ff9a5e", "#e8743c"], ["#7fd650", "#5cb436"], ["#ff5f4a", "#dc4030"]];
   const lerp = (a, b, p) => a + (b - a) * p;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const mod = (v, m) => ((v % m) + m) % m;
@@ -45,7 +48,10 @@ window.TREETOP = (() => {
     g.beginPath(); g.moveTo(0, -0.5); g.lineTo(0, -0.36); g.strokeStyle = "#fbe7c0"; g.lineWidth = L(sm); g.stroke();
     g.beginPath(); g.moveTo(0, 0.33); g.lineTo(0, 0.46); g.strokeStyle = "#ffd36e"; g.lineWidth = L(sw * 1.3); g.stroke();
     for (const [x0, y0, w0] of [[-0.17, -0.37, 0.34], [-0.14, 0.24, 0.28]]) { rr(g, x0, y0, w0, 0.1, 0.03); g.fillStyle = "#c99560"; g.fill(); g.strokeStyle = O; g.lineWidth = L(sm); g.stroke(); }
-    ell(g, 0, 0, 0.37, 0.3); g.fillStyle = body; g.fill(); g.strokeStyle = O; g.lineWidth = L(sw); g.stroke();
+    ell(g, 0, 0, 0.37, 0.3); g.fillStyle = body; g.fill();
+    ell(g, 0, 0.03, 0.25, 0.2); g.fillStyle = "rgba(255,240,190,.42)"; g.fill();   // lit from inside
+    ell(g, 0, 0.05, 0.13, 0.11); g.fillStyle = "rgba(255,250,215,.55)"; g.fill();
+    ell(g, 0, 0, 0.37, 0.3); g.strokeStyle = O; g.lineWidth = L(sw); g.stroke();
     g.beginPath(); g.moveTo(-0.2, -0.25); g.quadraticCurveTo(-0.3, 0, -0.2, 0.25); g.moveTo(0.2, -0.25); g.quadraticCurveTo(0.3, 0, 0.2, 0.25); g.strokeStyle = rib; g.lineWidth = L(sm); g.stroke();
     ell(g, -0.13, -0.1, 0.07, 0.11, 0.3); g.fillStyle = "rgba(255,255,255,.45)"; g.fill();
     g.restore();
@@ -53,9 +59,9 @@ window.TREETOP = (() => {
   // a lantern's soft glow (the Lantern Festival's flat coral-to-gold rings), in its own colour
   function glowRings(g, x, y, r, c) {
     const col = LCOL[c % LCOL.length][0];
-    g.globalAlpha = 0.16; circ(g, x, y, r); g.fillStyle = "#ffc68a"; g.fill();
-    g.globalAlpha = 0.2; circ(g, x, y, r * 0.72); g.fillStyle = col; g.fill();
-    g.globalAlpha = 0.26; circ(g, x, y, r * 0.5); g.fillStyle = "#ffe08a"; g.fill(); g.globalAlpha = 1;
+    g.globalAlpha = 0.2; circ(g, x, y, r); g.fillStyle = "#ffc68a"; g.fill();
+    g.globalAlpha = 0.3; circ(g, x, y, r * 0.74); g.fillStyle = col; g.fill();
+    g.globalAlpha = 0.36; circ(g, x, y, r * 0.52); g.fillStyle = "#ffe08a"; g.fill(); g.globalAlpha = 1;
   }
   const lanternBaked = (g, x, y, s, c) => { glowRings(g, x, y, s * 0.85, c); paperLantern(g, x, y, s, c); };
   function bark(g, x, y, w, h, seedK) {   // a run of bark: ridges, knots, a little moss
@@ -200,7 +206,7 @@ window.TREETOP = (() => {
       g.beginPath(); g.moveTo(90, 1460); g.quadraticCurveTo(210, 1500, 330, 1460); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
       for (let k = 0; k < 4; k++) lanternBaked(g, 120 + k * 60, 1494 + (k % 3 ? 10 : 0), 46, k + 2);
       ell(g, 140, 1200, 26, 14); g.fillStyle = MOSS; g.fill();
-    }, 1.4);
+    }, 1.15);   // (1.15: keeps it under 2000 px tall)
   }
   function barkWall(v) {   // the redwood's trunk beside the spiral ramp (it's huge: you only see a slab of it)
     return bake(300, 1000, (g) => {
@@ -375,7 +381,7 @@ window.TREETOP = (() => {
     const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.4));
     const grad = A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
       const gr = c.createLinearGradient(0, 0, 0, (horizon + 40) * DPR);
-      gr.addColorStop(0, "#7f93d8"); gr.addColorStop(0.4, "#d4a6cf"); gr.addColorStop(0.75, "#ffbf90"); gr.addColorStop(1, "#ffdc96");
+      gr.addColorStop(0, "#4f78dc"); gr.addColorStop(0.42, "#93ade8"); gr.addColorStop(0.72, "#ffc37e"); gr.addColorStop(1, "#ffd98a");   // (round 2: a clear dusk blue, less pink haze)
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
     }, 1);
     // the forest floor far below: soft rows of tiny treetops in the mist (it tiles sideways)
@@ -383,7 +389,7 @@ window.TREETOP = (() => {
     seed = 3;
     const floor = A.bake(w * DPR, fh * DPR, (c) => {
       c.scale(DPR, DPR);
-      const gr = c.createLinearGradient(0, 0, 0, fh); gr.addColorStop(0, "#ffe2c4"); gr.addColorStop(0.1, "#d8e4cf"); gr.addColorStop(0.4, "#9fcbbd"); gr.addColorStop(1, "#6fa592");
+      const gr = c.createLinearGradient(0, 0, 0, fh); gr.addColorStop(0, "#ffd7a6"); gr.addColorStop(0.1, "#c9e0bf"); gr.addColorStop(0.4, "#88c2aa"); gr.addColorStop(1, "#5e9c84");
       c.fillStyle = gr; c.fillRect(0, 0, w, fh);
       for (let row = 0; row < 7; row++) {
         const y = fh * (0.08 + row * 0.14), r = H * (0.012 + row * 0.008), a = 0.4 + row * 0.08;
@@ -392,15 +398,16 @@ window.TREETOP = (() => {
           c.fillStyle = `rgba(${70 - row * 4},${132 - row * 4},${104 - row * 3},${a.toFixed(2)})`; c.beginPath(); c.arc(x, yy, r, 0, Math.PI * 2); c.arc(x + r * 0.7, yy + r * 0.3, r * 0.8, 0, Math.PI * 2); c.fill();
           c.fillStyle = `rgba(150,210,170,${(a * 0.6).toFixed(2)})`; c.beginPath(); c.arc(x - r * 0.25, yy - r * 0.3, r * 0.45, 0, Math.PI * 2); c.fill();
         }
-        c.fillStyle = "rgba(240,246,236,.32)"; c.fillRect(0, y + r * 0.7, w, r * 1.1);   // a band of mist
+        c.fillStyle = "rgba(240,246,236,.2)"; c.fillRect(0, y + r * 0.7, w, r * 1.1);   // a band of mist
       }
     }, 1);
     // far trunks: soft lilac columns with faint canopies (no outline: far is soft)
     const ftw = Math.round(W * 0.06), fth = horizon + Math.round(H * 0.22);
     const farT = [0, 1].map((v) => A.bake(ftw * 3 * DPR, fth * DPR, (c) => {
       c.scale(DPR, DPR); const cx = ftw * 1.5;
-      c.fillStyle = v ? "#b7a4cc" : "#ab9bc6"; c.fillRect(cx - ftw * 0.32, 0, ftw * 0.64, fth);
-      c.fillStyle = "#a393c0"; for (const [dx, dy, r] of [[0, 0.06, 1.2], [-0.8, 0.12, 0.8], [0.8, 0.1, 0.9]]) { c.beginPath(); c.arc(cx + dx * ftw, dy * fth, r * ftw, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = v ? "#8f86c4" : "#8379bb"; c.fillRect(cx - ftw * 0.32, 0, ftw * 0.64, fth);
+      c.fillStyle = "rgba(255,255,255,.14)"; c.fillRect(cx - ftw * 0.32, 0, ftw * 0.14, fth);
+      c.fillStyle = "#7a9e8a"; for (const [dx, dy, r] of [[0, 0.06, 1.2], [-0.8, 0.12, 0.8], [0.8, 0.1, 0.9]]) { c.beginPath(); c.arc(cx + dx * ftw, dy * fth, r * ftw, 0, Math.PI * 2); c.fill(); }
       c.fillStyle = "#ffe0a0"; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(cx + (k % 2 ? 4 : -4), fth * (0.3 + k * 0.17), Math.max(1.5, ftw * 0.07), 0, Math.PI * 2); c.fill(); }
       const fg = c.createLinearGradient(0, fth * 0.7, 0, fth); fg.addColorStop(0, "rgba(255,228,192,0)"); fg.addColorStop(1, "rgba(255,228,192,1)");
       c.fillStyle = fg; c.fillRect(0, fth * 0.7, ftw * 3, fth * 0.3);
@@ -411,6 +418,9 @@ window.TREETOP = (() => {
       c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round"; const cx = mtw * 2, lw = Math.max(1.5, W / 520);
       c.fillStyle = "#b07a56"; c.fillRect(cx - mtw * 0.35, 0, mtw * 0.7, mth);
       c.fillStyle = "rgba(255,220,170,.22)"; c.fillRect(cx - mtw * 0.35, 0, mtw * 0.16, mth);
+      c.fillStyle = "rgba(80,40,20,.16)"; c.fillRect(cx + mtw * 0.12, 0, mtw * 0.23, mth);   // the shaded side
+      c.strokeStyle = "rgba(110,62,36,.5)"; c.lineWidth = lw * 0.9;   // bark grooves
+      for (let k = 0; k < 5; k++) { const gx = cx - mtw * 0.26 + k * mtw * 0.13; c.beginPath(); for (let y = 0; y <= mth; y += mth / 12) c.lineTo(gx + Math.sin(y / mth * 9 + k * 2 + v) * mtw * 0.03, y); c.stroke(); }
       c.strokeStyle = "rgba(122,78,50,.55)"; c.lineWidth = lw; c.beginPath(); c.moveTo(cx - mtw * 0.35, 0); c.lineTo(cx - mtw * 0.35, mth); c.moveTo(cx + mtw * 0.35, 0); c.lineTo(cx + mtw * 0.35, mth); c.stroke();
       const py = horizon * (0.45 + v * 0.14);   // the ring platform
       c.strokeStyle = O; c.lineWidth = lw;
@@ -420,7 +430,7 @@ window.TREETOP = (() => {
       c.fillStyle = ROOF[v]; c.beginPath(); c.moveTo(cx - mtw * 1.1, py - mtw * 0.45); c.lineTo(cx - mtw * 0.67, py - mtw * 0.9); c.lineTo(cx - mtw * 0.25, py - mtw * 0.45); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = WIN; c.beginPath(); c.arc(cx - mtw * 0.67, py - mtw * 0.25, mtw * 0.12, 0, Math.PI * 2); c.fill(); c.stroke();
       c.beginPath(); c.moveTo(cx + mtw * 0.35, py - mtw * 0.7); c.quadraticCurveTo(cx + mtw * 1.2, py - mtw * 0.3, cx + mtw * 1.9, py - mtw * 0.8); c.strokeStyle = "rgba(122,78,50,.6)"; c.stroke();
-      for (let k = 0; k < 4; k++) { const t = (k + 0.5) / 4, x = cx + mtw * (0.35 + 1.55 * t), y = py - mtw * (0.7 - Math.sin(t * Math.PI) * 0.32) + mtw * 0.12; c.fillStyle = LCOL[(k + v * 2) % 7][0]; c.beginPath(); c.ellipse(x, y, mtw * 0.09, mtw * 0.075, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = O; c.lineWidth = lw * 0.8; c.stroke(); }
+      for (let k = 0; k < 4; k++) { const t = (k + 0.5) / 4, x = cx + mtw * (0.35 + 1.55 * t), y = py - mtw * (0.7 - Math.sin(t * Math.PI) * 0.32) + mtw * 0.16, s = mtw * 0.26; glowRings(c, x, y, s * 0.95, k + v * 2); paperLantern(c, x, y, s, k + v * 2, lw * 0.7); }
       c.strokeStyle = O; c.lineWidth = lw;
       c.fillStyle = "#6fae72"; for (const [dx, dy, r] of [[0, 0.02, 1.3], [-1.0, 0.09, 0.85], [1.0, 0.08, 0.95], [0.4, 0.13, 0.8]]) { c.beginPath(); c.arc(cx + dx * mtw, dy * mth, r * mtw, 0, Math.PI * 2); c.fill(); c.stroke(); }
       c.fillStyle = "#6fae72"; for (const [dx, dy, r] of [[0, 0.02, 1.3], [-1.0, 0.09, 0.85], [1.0, 0.08, 0.95], [0.4, 0.13, 0.8]]) { c.beginPath(); c.arc(cx + dx * mtw, dy * mth, r * mtw - lw, 0, Math.PI * 2); c.fill(); }
@@ -454,7 +464,7 @@ window.TREETOP = (() => {
     }, 1);
     const hh = Math.round(H * 0.12), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
       const gr = c.createLinearGradient(0, 0, 0, hh * DPR);
-      gr.addColorStop(0, "rgba(255,226,190,0)"); gr.addColorStop(0.4, "rgba(255,226,190,.55)"); gr.addColorStop(1, "rgba(255,226,190,0)");
+      gr.addColorStop(0, "rgba(255,226,190,0)"); gr.addColorStop(0.4, "rgba(255,226,190,.3)"); gr.addColorStop(1, "rgba(255,226,190,0)");
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hh * DPR);
     }, 1);
     sky = { key: W + "x" + H + "x" + DPR, grad, floor, fh, farT, ftw, fth, midT, mtw, mth, canopy, ch, rays, rw, rh, haze, hh, w, sun: SC.sunArt(H * 0.5 * DPR / 200) };
@@ -481,7 +491,7 @@ window.TREETOP = (() => {
       if (x + ww < 0 || x - ww > W) continue;
       g.drawImage(im, px(x - ww / 2, DPR), 0, ww, sky.mth);
     }
-    g.globalAlpha = 0.55 + 0.25 * Math.sin(t * 0.6);
+    g.globalAlpha = 0.4 + 0.2 * Math.sin(t * 0.6);
     g.drawImage(sky.rays, px(mod(W * 0.45 - skyX * 0.05, W * 1.6) - W * 0.45, DPR), 0, sky.rw, sky.rh); g.globalAlpha = 1;
     const co = px(mod(-skyX * 0.35, sky.w), DPR);
     for (let k = -1; k <= 1; k++) { const ox = co + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(sky.canopy, ox, -2 + Math.sin(t * 0.5) * 1.5, sky.w, sky.ch); }
@@ -570,7 +580,7 @@ window.TREETOP = (() => {
     VK = (chh - hz) / (1300 * cw / 2);   // screen pixels up per world unit, per road half-width pixel
   }
   // a baked paper lantern with its glow, centred at x, y, s across (picked from mips)
-  function lant(g, x, y, s, c) { if (s < 2) return; const m = LANT[c % LANT.length], im = A.pick(m, s * 1.8 * DPRn); g.drawImage(im, x - s * 0.9, y - s * 0.9, s * 1.8, s * 1.8); }
+  function lant(g, x, y, s, c) { if (s < 2) return; const m = LANT[c % LANT.length], im = A.pick(m, s * 2.7 * DPRn); g.drawImage(im, x - s * 1.35, y - s * 1.4, s * 2.7, s * 2.7); }
   function cable(g, sp, sx, sy, ww, clip, t, draw, SP) {
     const B = TR.bridges[sp.b], rw = ww * 1300 / WW[sp.kind], P = prev[sp.b];
     if (!sp.tower && !sp.anchor && rw < 4 && sp.n % 6 !== 1) return;
@@ -596,7 +606,7 @@ window.TREETOP = (() => {
     }
     if (sp.anchor) for (const x of [xl, xr]) draw(SP.anchor, x, sy, rw * 520 / 1300, clip);
     if (!sp.tower && !sp.anchor && sp.n % 6 === 3 && rw > 3) {   // a paper lantern hanging off the main rope
-      const s = Math.max(3, rw * 0.13), sw = Math.sin(t * 1.6 + sp.n) * s * 0.12;
+      const s = Math.max(3, rw * 0.17), sw = Math.sin(t * 1.6 + sp.n) * s * 0.12;
       for (const [x, k] of [[xl, 0], [xr, 3]]) {
         g.beginPath(); g.moveTo(x, yT); g.lineTo(x + sw, yT + s * 0.5); g.strokeStyle = O; g.lineWidth = Math.max(0.8, s * 0.05); g.stroke();
         lant(g, x + sw, yT + s * 1.0, s, (sp.n >> 1) + k);
@@ -619,7 +629,7 @@ window.TREETOP = (() => {
       g.strokeStyle = O; g.lineWidth = lw * 1.5; g.stroke(); g.strokeStyle = ROPEC; g.lineWidth = lw * 0.8; g.stroke();
     }
     if (sp.n % 3 === 0 && rw > 3) for (const x of xs) {
-      const s = Math.max(3, rw * 0.14), swy = Math.sin(t * 2 + sp.n) * s * 0.1;
+      const s = Math.max(3, rw * 0.17), swy = Math.sin(t * 2 + sp.n) * s * 0.1;
       lant(g, x + swy, top - s * 0.45, s, sp.n + (x > sx ? 2 : 0));
     }
     if (clipIt) g.restore();
@@ -786,7 +796,9 @@ window.TREETOP = (() => {
       stall0: 1250, stall1: 1250, stall2: 1250, falls: 900, bark: 1400, bark0: 1400, bark1: 1400, tub0: 420, tub1: 420, lpost: 600, hall: 6000, trunk: 2600, slamp: 500,
       fence: 900, nest: 800, bignest: 1700, tpool: 1900, lift: 1300, branch: 5000, door: 5720, ring: 5720, tsign: 1000, bsign: 700, jsign: 700, lsign: 700 });
     WW = WORLD_W; SPR = SP;
-    LANT = LCOL.map((_, c) => M(bake(64, 64, (g) => { glowRings(g, 32, 32, 30, c); paperLantern(g, 32, 34, 34, c, 2.2); })));
+    LANT = LCOL.map((_, c) => M(bake(96, 96, (g) => {   // the soft halo, the glow rings, the lantern
+      const gr = g.createRadialGradient(48, 48, 6, 48, 48, 48); gr.addColorStop(0, "rgba(255,226,150,.55)"); gr.addColorStop(0.45, "rgba(255,200,140,.22)"); gr.addColorStop(1, "rgba(255,190,140,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 96, 96); glowRings(g, 48, 48, 30, c); paperLantern(g, 48, 50, 34, c, 2.2); })));
     FLY = A.bake(32, 32, (g) => {
       const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,252,200,1)"); gr.addColorStop(0.25, "rgba(255,236,120,.9)"); gr.addColorStop(0.6, "rgba(255,210,90,.25)"); gr.addColorStop(1, "rgba(255,200,80,0)");
       g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
