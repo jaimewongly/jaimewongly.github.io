@@ -4,7 +4,7 @@ A cozy tea counter for Jaime's Cozy Arcade. A friend's bubble shows a picture of
 twin on a shelf of look-alikes, the tin scoops itself, you tap the kettle to pour, the tea steeps while a ring goes
 round, and the cup goes over. No timer, no lives, no score. Rosie keeps the counter in her Strawberry patch pattern.
 
-- **A day** is eight cups, then a closing-time show (about 11 seconds, tap to skip after 1.2 s) and a card.
+- **A day** is eight cups, then a closing-time show (about 9 seconds, tap to skip after 1.2 s) and a card.
   Each friend sips, waves and goes home, so the show has no customers in it, and the tin cabinet is the stage: the
   Closed sign drops in and the shop dims for the night, the lamps pop on with warm pools of light, the tins dance in waves, all twelve lids pop in a cascade with fountains of
   tea leaves, the brass dragon kettle puffs steam rings while the tins bow, Rosie sneaks a chocolate, and a big

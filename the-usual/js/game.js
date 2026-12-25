@@ -408,7 +408,7 @@
   // overlap (the tins dance, the lids pop in a cascade with leaf fountains, a confetti finale), with the lamps, the
   // dragon kettle and one small moment for Rosie as the trimmings.
   let showTimers = [], skipOK = false, cardAt = 0, showing = false;
-  const SHOW_LEN = 10400, LATER = 300, BULBS = 10, BULB_COL = ["#ebc452", "#c8505c", "#f6e3a1", "#5f9a58", "#e6adb0"];
+  const SHOW_LEN = 8700, BULBS = 10, BULB_COL = ["#ebc452", "#c8505c", "#f6e3a1", "#5f9a58", "#e6adb0"];
   function clearShow() {
     showTimers.forEach(clearTimeout); showTimers = []; showing = false; skipOK = false;
     document.body.classList.remove("evening"); stage.classList.remove("closing", "party", "lids-up", "dim2");
@@ -443,7 +443,7 @@
   function closingTime() {
     const tok = ++token, run = R, guests = run.friends.map((id, i) => friendAt(run, i));
     phase = "show"; showing = true; skipOK = false; ord = null;
-    const at = (ms, fn) => showTimers.push(setTimeout(() => { if (tok === token && showing) fn(); }, RM() ? Math.min(ms, 1300) : ms >= 1000 ? ms + LATER : ms));   // everything after the lamps waits for the shop to dim first
+    const at = (ms, fn) => showTimers.push(setTimeout(() => { if (tok === token && showing) fn(); }, RM() ? Math.min(ms, 1300) : ms));
     resetTray(false);
     $("floor").querySelectorAll(".served-cup, .pop-ic").forEach((c) => c.remove());
     stage.classList.add("closing"); $("crowd").innerHTML = ""; $("lights").innerHTML = lightsHtml();
@@ -455,35 +455,37 @@
     // 1. the Closed sign drops in with a ding and the shop dims for the night in two quick steps; then the lamps pop on,
     //    one after another, and throw warm pools of light: the rest of the show plays in the lamplight
     document.body.classList.add("evening"); $("pipsWrap").classList.add("flip"); SND.bell();
-    placePools(); at(300, () => stage.classList.add("dim2"));
-    for (let n = 0; n < BULBS; n++) at(680 + n * 60, () => { bulbOn(n); SND.seat(n % 8); });
-    at(350, () => renderShelf(tins, 4, false));
-    at(1020, () => { stage.classList.add("party"); SND.buzz("light"); });
+    placePools(); at(250, () => stage.classList.add("dim2"));
+    for (let n = 0; n < BULBS; n++) at(600 + n * 50, () => { bulbOn(n); SND.seat(n % 8); });
+    at(300, () => renderShelf(tins, 4, false));
+    // the tins have popped in by now: drop their entrance class, or it would replay (and blink them out) after every dance step
+    at(1000, () => slots.querySelectorAll(".slot.in").forEach((s) => s.classList.remove("in")));
+    at(1100, () => { stage.classList.add("party"); SND.buzz("light"); });
     // 2. the big tin dance: the whole cabinet hops in waves, sways in a checkerboard, then jumps as one
-    wave(1250, COLS, "jig", 110, 0);
-    wave(1800, COLS.slice().reverse(), "jig", 110, 4);
-    wave(2350, ROWS, "jig", 150, 1);
-    [0, 1, 2, 3].forEach((b) => at(2900 + b * 340, () => { move(ALL.filter((i) => ((i % 4) + Math.floor(i / 4) + b) % 2 === 0), "sway", 520); SND.lid(b * 2); SND.lid(b * 2 + 2, 0.08); }));
-    at(4300, () => { move(ALL, "big", 700); SND.right(0); SND.buzz("medium"); });
+    wave(1250, COLS, "jig", 90, 0);
+    wave(1650, COLS.slice().reverse(), "jig", 90, 4);
+    wave(2050, ROWS, "jig", 120, 1);
+    [0, 1, 2].forEach((b) => at(2400 + b * 280, () => { move(ALL.filter((i) => ((i % 4) + Math.floor(i / 4) + b) % 2 === 0), "sway", 520); SND.lid(b * 2); SND.lid(b * 2 + 2, 0.08); }));
+    at(3350, () => { move(ALL, "big", 700); SND.right(0); SND.buzz("medium"); });
     // 3. the lid-pop cascade: all twelve lids pop one after another, each with its own fountain of tea leaves
-    SNAKE.forEach((i, n) => at(5000 + n * 105, () => { const el = slotEl(i); if (!el) return; flash(el, "lidpop", 620); SND.lid(n); if (n % 4 === 0) SND.buzz("light");
+    SNAKE.forEach((i, n) => at(3900 + n * 85, () => { const el = slotEl(i); if (!el) return; flash(el, "lidpop", 620); SND.lid(n); if (n % 4 === 0) SND.buzz("light");
       if (!RM()) for (let q = 0; q < 4; q++) leafFall(n * 4 + q, el, q); }));
     // 4. the dragon kettle wakes and puffs three steam rings as the accent, while the tins settle with a bow
-    at(6350, () => { flash($("dragon"), "wake", 700); kettle.classList.add("sing"); SND.whistle(); [0, 300, 600, 900].forEach((d, x) => puff($("puffs"), (x % 2) * 8 - 4, 0, d)); });
-    [6500, 6850, 7200].forEach((t, i) => at(t, () => ringPuff(i)));
-    ROWS.forEach((ids, n) => at(6600 + n * 160, () => move(ids, "bow", 700)));
+    at(4900, () => { flash($("dragon"), "wake", 700); kettle.classList.add("sing"); SND.whistle(); [0, 300, 600, 900].forEach((d, x) => puff($("puffs"), (x % 2) * 8 - 4, 0, d)); });
+    [5050, 5350, 5650].forEach((t, i) => at(t, () => ringPuff(i)));
+    ROWS.forEach((ids, n) => at(5150 + n * 140, () => move(ids, "bow", 700)));
     // Rosie's one small moment: she sneaks a chocolate from the stand
-    at(7300, () => { const st = $("tstand"); st.classList.add("taken"); SND.tin();
+    at(5600, () => { const st = $("tstand"); st.classList.add("taken"); SND.tin();
       fly(window.TRUF ? TRUF.svg("caramel", { size: 22 }) : "", pt(st, 0.5, 0.2), pt(rosie, 0.52, 0.7), { cls: "trf", hop: 34, dur: 480 }).then(() => { if (tok === token && showing) { flash(rosie, "cheer", 520); popIcon($("counter"), "heart", 62, -70, 0); } }); });
-    at(7900, () => kettle.classList.remove("sing"));
+    at(6300, () => kettle.classList.remove("sing"));
     // 5. the finale: every lid jumps, the tune plays, and tea-leaf confetti pours down over everything while the tins keep hopping
-    at(8000, () => { stage.classList.add("lids-up"); move(ALL, "big", 700); SND.win(); SND.buzz("medium"); flash(plaque, "gleam", 900); });
-    if (!RM()) for (let n = 0; n < 84; n++) at(8000 + n * 20, () => leafFall(n + 50));
-    at(8450, () => stage.classList.remove("lids-up"));
-    wave(8700, COLS, "jig", 90, 0);
-    wave(9150, COLS.slice().reverse(), "jig", 90, 4);
-    at(9650, () => { stage.classList.add("lids-up"); ringPuff(2); flash($("dragon"), "wake", 700); });
-    at(10050, () => stage.classList.remove("lids-up"));
+    at(6300, () => { stage.classList.add("lids-up"); move(ALL, "big", 700); SND.win(); SND.buzz("medium"); flash(plaque, "gleam", 900); });
+    if (!RM()) for (let n = 0; n < 84; n++) at(6300 + n * 18, () => leafFall(n + 50));
+    at(6750, () => stage.classList.remove("lids-up"));
+    wave(6950, COLS, "jig", 85, 0);
+    wave(7350, COLS.slice().reverse(), "jig", 85, 4);
+    at(7800, () => { stage.classList.add("lids-up"); ringPuff(2); flash($("dragon"), "wake", 700); });
+    at(8150, () => stage.classList.remove("lids-up"));
     at(SHOW_LEN, () => endShow(tok, run, guests, tins, false));
     // taps and keys are ignored for the first 1.2 s, so the tap that served the last cup can't skip the show
     showTimers.push(setTimeout(() => { if (tok === token && showing) { skipOK = true; $("skip").hidden = false; } }, 1200));
