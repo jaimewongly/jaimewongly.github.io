@@ -59,6 +59,83 @@ window.WEST = (() => {
   }
   const barrelAt = (g, x, y, s) => { rr(g, x, y, 46 * s, 58 * s, 12 * s); fs(g, WOOD, 5); for (const yy of [y + 14 * s, y + 44 * s]) { g.beginPath(); g.moveTo(x + 2, yy); g.lineTo(x + 46 * s - 2, yy); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); } };
 
+  // ---------- art pass (2026-12-25): the showstoppers ----------
+  const GOLD = "#f2c14e", GOLDL = "#ffd86a";
+  // THE RED ROCK ARCH: a great natural sandstone arch right over the canyon road, banded rock, cacti and a lone
+  // juniper on top, a wooden name board swinging on chains under it (live). 2000 x 1300, 1 px = 3.5 world units.
+  const RA = { w: 2000, h: 1300, hang: [[860, 690], [1140, 690]], board: [1000, 700] };
+  function rockArch() {
+    return bake(RA.w, RA.h, (g) => {
+      const C = 1000, AR = 480, AY = 1000;
+      const body = () => { g.beginPath(); g.moveTo(0, 1300); g.lineTo(30, 700); g.quadraticCurveTo(60, 420, 200, 330); g.quadraticCurveTo(420, 190, 700, 210);
+        g.quadraticCurveTo(1000, 150, 1300, 200); g.quadraticCurveTo(1640, 180, 1820, 340); g.quadraticCurveTo(1960, 450, 1975, 760); g.lineTo(2000, 1300);
+        g.lineTo(C + AR + 40, 1300); g.quadraticCurveTo(C + AR + 10, 1100, C + AR - 10, AY); g.bezierCurveTo(C + AR - 40, 640, C - AR + 40, 640, C - AR + 10, AY); g.quadraticCurveTo(C - AR - 10, 1100, C - AR - 40, 1300); g.closePath(); };
+      body(); g.save(); g.clip();
+      g.fillStyle = RED; g.fillRect(0, 0, 2000, 1300);
+      const bands = ["#f4ad80", "#e98a62", "#d9734f", "#f0a070", "#e07e58", "#c9654a", "#e98a62"];
+      bands.forEach((c, k) => { g.beginPath(); const y = 260 + k * 150; g.moveTo(0, y); for (let x = 0; x <= 2000; x += 100) g.lineTo(x, y + Math.sin(x / 260 + k) * 26); g.lineTo(2000, y + 90); for (let x = 2000; x >= 0; x -= 100) g.lineTo(x, y + 90 + Math.sin(x / 300 + k * 1.3) * 22); g.closePath(); g.fillStyle = c; g.fill(); });
+      g.fillStyle = "rgba(255,255,255,.16)"; for (let k = 0; k < 22; k++) { ell(g, (k * 397) % 2000, 260 + (k * 211) % 1000, 60 + (k % 3) * 30, 12, 0); g.fill(); }
+      g.fillStyle = "rgba(122,60,40,.18)"; g.beginPath(); g.moveTo(C - AR - 60, 1300); g.quadraticCurveTo(C - AR - 20, 900, C - AR + 60, 820); g.lineTo(C - AR + 130, 850); g.quadraticCurveTo(C - AR + 40, 960, C - AR + 30, 1300); g.fill();
+      g.beginPath(); g.moveTo(C + AR + 60, 1300); g.quadraticCurveTo(C + AR + 20, 900, C + AR - 60, 820); g.lineTo(C + AR - 130, 850); g.quadraticCurveTo(C + AR - 40, 960, C + AR - 30, 1300); g.fill();
+      g.restore(); body(); fs(g, null, 12);
+      g.strokeStyle = "rgba(122,60,40,.5)"; g.lineWidth = 6;
+      for (const [x, y, l] of [[260, 520, 120], [1700, 560, 140], [420, 900, 90], [1560, 960, 110], [880, 330, 160]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * 0.4, y + l * 0.5); g.lineTo(x + l * 0.2, y + l); g.stroke(); }
+      const sag = (x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s);
+        rr(g, -22, -200, 44, 200, 22); fs(g, CACT, 7); rr(g, -70, -140, 30, 80, 15); fs(g, CACT, 6); rr(g, 40, -170, 30, 90, 15); fs(g, CACT, 6);
+        rr(g, -70, -80, 60, 26, 13); fs(g, CACT, 6); rr(g, 10, -100, 60, 26, 13); fs(g, CACT, 6);
+        g.strokeStyle = CACTL; g.lineWidth = 5; g.beginPath(); g.moveTo(-6, -190); g.lineTo(-6, -10); g.stroke();
+        circ(g, 0, -204, 12); fs(g, PINK, 4); g.restore(); };
+      sag(380, 270, 1); sag(1580, 250, 0.8); sag(1240, 210, 0.55);
+      circ(g, 760, 170, 70); fs(g, "#7cb46a", 8); circ(g, 720, 150, 30); g.fillStyle = "#98c884"; g.fill(); rr(g, 750, 220, 20, 30, 6); fs(g, WOODD, 5);
+      for (const [x, y, r] of [[560, 220, 30], [1050, 180, 24], [1800, 330, 34]]) { ell(g, x, y, r * 1.4, r); fs(g, "#d9734f", 6); }
+      for (const [x, y] of RA.hang) { circ(g, x, y - 26, 14); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); }
+    }, 1);
+  }
+  function archBoard() {   // the hanging board: two chains and a plank with gold stars
+    return bake(560, 330, (g) => {
+      g.strokeStyle = O; g.lineWidth = 6; for (const x of [140, 420]) for (let y = 4; y < 200; y += 28) { ell(g, x, y + 12, 8, 13); g.stroke(); }
+      rr(g, 30, 190, 500, 126, 26); fs(g, WOOD, 9);
+      g.strokeStyle = WOODD; g.lineWidth = 4; for (const y of [230, 270]) { g.beginPath(); g.moveTo(54, y); g.lineTo(506, y); g.stroke(); }
+      words(g, "RED ROCK ARCH", 280, 254, 330, 50, CREAM);
+      for (const x of [70, 490]) { A.star(g, x, 254, 22, 10); fs(g, GOLDL, 5); }
+    });
+  }
+  // THE TOWN HALL: the grandest building on main street, two storeys and a balcony, with a clock tower (the clock runs
+  // live, the bell swings), a gold star on the spire and its pennant flapping. 1400 x 1700, 1 px = 3 world units.
+  const TH = { w: 1400, h: 1700, clock: [700, 520, 110] };
+  function townHall() {
+    return bake(TH.w, TH.h, (g) => {
+      shadow(g, 700, 1690, 680, 14);
+      rr(g, 40, 1620, 1320, 70, 10); fs(g, WOOD, 8);
+      g.strokeStyle = WOODD; g.lineWidth = 4; for (let x = 100; x < 1340; x += 70) { g.beginPath(); g.moveTo(x, 1628); g.lineTo(x, 1680); g.stroke(); }
+      g.beginPath(); g.moveTo(90, 1620); g.lineTo(90, 900); g.lineTo(200, 900); g.lineTo(200, 860); g.lineTo(480, 860); g.lineTo(480, 820); g.lineTo(920, 820); g.lineTo(920, 860); g.lineTo(1200, 860); g.lineTo(1200, 900); g.lineTo(1310, 900); g.lineTo(1310, 1620); g.closePath(); fs(g, "#bfe3dc", 10);
+      g.strokeStyle = "rgba(122,78,50,.18)"; g.lineWidth = 4; for (let y = 940; y < 1610; y += 30) { g.beginPath(); g.moveTo(96, y); g.lineTo(1304, y); g.stroke(); }
+      rr(g, 80, 890, 1240, 22, 8); fs(g, GOLD, 6);
+      rr(g, 470, 900, 460, 90, 18); fs(g, CREAM, 7); words(g, "TOWN HALL", 700, 946, 400, 66);
+      for (const x of [170, 360, 920, 1110]) windowBox(g, x, 1020, 120, 150, CORAL);
+      rr(g, 120, 1200, 1160, 26, 8); fs(g, WOODL, 6);
+      for (let x = 140; x <= 1260; x += 40) { g.beginPath(); g.moveTo(x, 1200); g.lineTo(x, 1150); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); }
+      rr(g, 120, 1140, 1160, 16, 6); fs(g, WOODL, 5);
+      g.beginPath(); g.moveTo(580, 1620); g.lineTo(580, 1380); g.arc(700, 1380, 120, Math.PI, 0); g.lineTo(820, 1620); g.closePath(); fs(g, CORAL, 9);
+      g.beginPath(); g.moveTo(700, 1262); g.lineTo(700, 1620); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      circ(g, 680, 1500, 8); circ(g, 720, 1500, 8); g.fillStyle = GOLD; g.fill();
+      for (const x of [200, 400, 1000, 1200]) windowBox(g, x - 50, 1340, 100, 140, TEAL);
+      for (const x of [110, 1290]) { rr(g, x - 12, 1240, 24, 380, 6); fs(g, WOODL, 5); }
+      for (const x of [530, 870]) { ell(g, x, 1350, 26, 34); fs(g, GOLDL, 6); }
+      barrelAt(g, 120, 1560, 1); barrelAt(g, 1240, 1560, 1);
+      boot(g, 940, 1616, 0.9, BOOT); circ(g, 990, 1520, 24); fs(g, CACT, 5); circ(g, 990, 1500, 7); fs(g, PINK, 3);
+      rr(g, 540, 380, 320, 450, 10); fs(g, CREAM, 10);
+      g.strokeStyle = "rgba(122,78,50,.16)"; g.lineWidth = 4; for (let y = 640; y < 820; y += 28) { g.beginPath(); g.moveTo(546, y); g.lineTo(854, y); g.stroke(); }
+      for (const x of [540, 836]) { rr(g, x, 380, 24, 450, 8); fs(g, GOLD, 6); }
+      circ(g, TH.clock[0], TH.clock[1], TH.clock[2] + 24); fs(g, GOLDL, 8);
+      rr(g, 520, 360, 360, 34, 10); fs(g, CORAL, 7);
+      for (const x of [556, 824]) { rr(g, x, 220, 20, 150, 6); fs(g, CREAM, 6); }
+      rr(g, 520, 200, 360, 30, 10); fs(g, CORAL, 7);
+      g.beginPath(); g.moveTo(510, 210); g.lineTo(700, 100); g.lineTo(890, 210); g.closePath(); fs(g, TEAL, 9);
+      A.star(g, 700, 92, 34, 15); fs(g, GOLDL, 7);
+    }, 1);
+  }
+
   // ---------- main street ----------
   function saloon() {   // two storeys, a balcony rail, the batwing doors (drawn moving, see special), boots on the porch
     return bake(520, 520, (g) => {
@@ -642,6 +719,28 @@ window.WEST = (() => {
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
     if (k === "wbunt0" || k === "wbunt1") { draw(SP[k + "_" + mod(Math.floor(t * 6 + sp.ph), 3)], sx, sy, ww, clip); return true; }
+    const KIT = window.SCENE.kit;
+    if (k === "rockarch") {   // the red rock arch, its name board swinging on its chains
+      const a = KIT.fade(sp); if (a <= 0) return true;
+      const h = ww * RA.h / RA.w, top = sy - h, u = ww / RA.w;
+      g.globalAlpha = a; draw(SP.rockarch, sx, sy, ww, clip);
+      const cl = KIT.clipTo(g, clip);
+      const bw = 560 * u * 0.9, bx = sx + (RA.board[0] - RA.w / 2) * u, by = top + (RA.board[1] - 30) * u;
+      g.save(); g.translate(bx, by); g.rotate(Math.sin(t * 1.3) * 0.06); g.drawImage(A.pick(SP.archboard, bw * 1.5), -bw / 2, 0, bw, bw * 330 / 560); g.restore();
+      if (cl) g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "townhall") {   // the town hall: the clock runs, the bell swings, a pennant flaps over the star
+      const a = KIT.fade(sp); if (a <= 0) return true;
+      const h = ww * TH.h / TH.w, top = sy - h, u = ww / TH.w;
+      g.globalAlpha = a; draw(SP.townhall, sx, sy, ww, clip);
+      const cl = KIT.clipTo(g, clip);
+      KIT.clock(g, SP.wclk, sx, top + TH.clock[1] * u, TH.clock[2] * u);
+      const bw = 130 * u; g.save(); g.translate(sx, top + 222 * u); g.rotate(Math.sin(t * 2.5) * 0.35); g.drawImage(A.pick(SP.wbell, bw * 2), -bw / 2, 0, bw, bw * 130 / 120); g.restore();
+      KIT.penAt(g, SP.wpen, Math.floor(t * 6), sx, top + 72 * u, u * 1.4);
+      if (cl) g.restore(); g.globalAlpha = 1;
+      return true;
+    }
     if (k === "saloon") {
       draw(SP.saloon, sx, sy, ww, clip);
       const h = ww * SP.saloon[0].height / SP.saloon[0].width, u = ww / 520, dy = sy - h + 374 * u;
@@ -843,6 +942,9 @@ window.WEST = (() => {
 
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
+    SP.rockarch = M(rockArch()); SP.archboard = M(archBoard()); SP.townhall = M(townHall());
+    SP.wclk = M(window.SCENE.kit.clockFace(120)); SP.wbell = M(window.SCENE.kit.bellArt());
+    SP.wpen = [0, 1, 2].map((f) => M(window.SCENE.kit.pennant(CORAL, f))); SP.wpen.forEach((m, f) => { SP["wpen" + f] = m; });
     SP.saloon = M(saloon()); SP.batdoor = M(batDoor()); SP.store = M(store()); SP.bootshop = M(bootshop());
     for (let v = 0; v < 4; v++) SP["front" + v] = M(front(v));
     SP.hitch = M(hitch()); SP.barrels = M(barrels()); SP.townsign = M(townSign()); SP.tower = M(tower());
@@ -852,7 +954,7 @@ window.WEST = (() => {
     SP.mesa0 = M(mesa(0)); SP.mesa1 = M(mesa(1)); SP.rail = M(rail()); SP.wheel = M(wheel()); SP.wagon = M(wagon());
     SP.stack = M(stack()); SP.obale = M(bale()); SP.pump = M(pumpTower()); SP.vane = M(vane());
     SP.wtdeck = M(trestleDeck()); SP.wttrack = M(trackTop()); SP.wtbent = M(trestleBent()); SP.wtsign = M(trestleSign()); SP.wtmesa = M(tunnelMesa()); SP.wtportal = M(portal()); SP.wdepot = M(depot()); SP.train = M(train()); SP.xsig = M(xsig()); SP.bpost = M(bridgePost()); SP.brail = M(bRail()); SP.weed = M(weed());
-    Object.assign(WORLD_W, { saloon: 1900, store: 1800, bootshop: 1800, front0: 1750, front1: 1750, front2: 1750, front3: 1750,
+    Object.assign(WORLD_W, { rockarch: 7000, townhall: 4200, saloon: 1900, store: 1800, bootshop: 1800, front0: 1750, front1: 1750, front2: 1750, front3: 1750,
       hitch: 520, barrels: 460, townsign: 900, tower: 1250, wbunt0: 3300, wbunt1: 3300,
       saguaro0: 620, saguaro1: 620, saguaro2: 620, cliff0: 1850, cliff1: 1850, cliff2: 1850, devil: 600,
       barrel: 360, prickly: 440, sage: 440, dflowers: 330, rocks: 640, mesa0: 4200, mesa1: 5600, rail: 1150, wheel: 420, wagon: 1500,
