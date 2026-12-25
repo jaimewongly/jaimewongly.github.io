@@ -196,7 +196,7 @@ window.JUNGLE = (() => {
       const blobs = [[210, 150, 140], [100, 210, 96], [320, 210, 96], [150, 90, 96], [280, 90, 96], [210, 236, 104]];
       crown(g, blobs, v === 2 ? ["#2c8a80", TEAL, TEALL, "#c6f6ec"] : [LEAFD, LEAF, LEAFL, "#c8f0a8"], 8);
       if (v === 0) for (const [x, y] of [[130, 180], [260, 120], [300, 230]]) { circ(g, x, y, 12); fs(g, PINK, 4); circ(g, x, y, 4); g.fillStyle = YEL; g.fill(); }   // flowers in the crown
-    });
+    }, 1.9);   // (1.9x: padded, the tallest one stays under 2000 px)
   }
 
   // ---------- the great tree ----------
