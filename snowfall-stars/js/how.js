@@ -24,7 +24,7 @@ window.HowTo = (() => {
         { s: [[2, 4], [3, 1]], ov: () => Art.regionOutline(rows5, 'b', RED, 0.11) }, { s: [[2, 4], [3, 1], [1, 2]], ov: () => Art.regionOutline(rows5, 'b', RED, 0.11) }] },
     { text: 'Stars <b>never touch</b>, not even corner to corner. If two touch, they both turn pink and tilt.',
       frames: [{ s: [[2, 2]] }, { s: [[2, 2]], ov: crosses(2, 2) }, { s: [[2, 2], [3, 3]] }] },
-    { text: 'Not sure yet? <b>Long-press</b> a square (or right-click) for a little dot that means “no star here”.',
+    { text: 'Not sure yet? <b>Long-press</b> a square (or right-click) for a little dot that means “no star here”. Keep holding and <b>drag</b> to dot more: a drag goes straight along one row or column.',
       frames: [{ s: [[0, 0]] }, { s: [[0, 0]], d: [[0, 1]], ov: hand(0, 1) }, { s: [[0, 0]], d: [[0, 1], [1, 0]], ov: hand(1, 0) }, { s: [[0, 0]], d: [[0, 1], [1, 0], [1, 1]], ov: hand(1, 1) }] },
     { text: 'Fill every row, column and patch and the whole window <b>glows warm</b>! (Big 10×10 windows need <b>two</b> of each.) Stuck? Tap <b><i data-hi="hint"></i> Hint</b>.',
       frames: [{ s: SOL.slice(0, 2) }, { s: SOL.slice(0, 4) }, { s: SOL, joy: true }] },

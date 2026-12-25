@@ -20,7 +20,7 @@ window.HowTo = (() => {
       frames: [{ l: [], ov: [ring(1, 2), ring(2, 1), ring(3, 2), ring(2, 3)] }, { l: [[1, 2]] }, { l: [[1, 2], [2, 3]] }, { l: [[1, 2], [2, 3], [4, 4]], ov: [tag(2.95, 3.6, 'not counted', '#fff4dc')] }] },
     { g: G5, text: 'Lanterns anywhere else are <b>free</b>: they just need to light the rest of the board. Walls with no number have no rule at all.',
       frames: [{ l: [[0, 0]] }, { l: [[0, 0], [1, 2]] }, { l: [[0, 0], [1, 2], [2, 3]], ov: [tag(2, 3, 'free!', '#c4ecaa')] }, { l: [[0, 0], [1, 2], [2, 3], [4, 4]], ov: [tag(4, 4, 'free!', '#c4ecaa')] }] },
-    { g: G6, text: 'A 0 means no lanterns touching it. <b>Long-press or right-click</b> a square to mark it with a “no lantern” dot.',
+    { g: G6, text: 'A 0 means no lanterns touching it. <b>Long-press or right-click</b> a square to mark it with a “no lantern” dot. Keep holding and <b>drag</b> to dot more: a drag goes straight along one row or column.',
       frames: [{ l: [] }, { l: [], d: [[1, 2]] }, { l: [], d: [[1, 2], [2, 1], [2, 3], [3, 2]] }, { l: [[0, 2], [2, 0]], d: [[1, 2], [2, 1], [2, 3], [3, 2]] }] },
   ];
 

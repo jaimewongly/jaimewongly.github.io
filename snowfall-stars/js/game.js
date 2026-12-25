@@ -430,7 +430,7 @@
   $('newBtn').addEventListener('click', nextWindow);
 
   /* ---------- pointer input ----------
-     Tap: star. Long-press (touch or mouse): dot, then drag to dot more squares.
+     Tap: star. Long-press (touch or mouse): dot, then drag to dot more squares, straight along one row or column.
      Right-click: handled only by "contextmenu", so it toggles exactly once. */
   let press = null, lastPointer = 'mouse';
   const svg = $('board');
@@ -461,9 +461,26 @@
   }
   svg.addEventListener('pointermove', (e) => {
     if (!press || e.pointerId !== press.id) return;
-    const i = board.cellAt(e.clientX, e.clientY);
     if (press.long) {
-      if (i >= 0 && !press.seen.has(i)) { press.seen.add(i); dotPaint(i); }
+      // A dotting drag stays in one straight line, like a ruler: along the row or the column it first heads down.
+      const n = p.n, c0 = board.centre(0), b = svg.getBoundingClientRect();
+      if (!press.axis) {
+        const dx = e.clientX - press.x, dy = e.clientY - press.y;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < c0.cell / 2) return;   // not really moving yet
+        press.axis = Math.abs(dx) >= Math.abs(dy) ? 'row' : 'col';
+        press.last = press.i;
+      }
+      // the row and column under the finger, held to the board's edge: a drag that slips off the side keeps going
+      const at = (v) => Math.min(n - 1, Math.max(0, Math.floor(v / c0.cell)));
+      const r = at(e.clientY - b.top - c0.y + c0.cell / 2), c = at(e.clientX - b.left - c0.x + c0.cell / 2);
+      const i = press.axis === 'row' ? ((press.i / n) | 0) * n + c : r * n + (press.i % n);
+      if (i === press.last) return;
+      // walk the line square by square, so a fast drag skips none
+      const step = (press.axis === 'row' ? 1 : n) * Math.sign(i - press.last);
+      for (let k = press.last + step; k !== i + step; k += step) {
+        if (!press.seen.has(k)) { press.seen.add(k); dotPaint(k); }
+      }
+      press.last = i;
     } else if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > board.centre(0).cell * 0.55) {
       press.cancelled = true; clearTimeout(press.timer);
     }

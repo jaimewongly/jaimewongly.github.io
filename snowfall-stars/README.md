@@ -14,7 +14,7 @@ and Pudding the polar bear cheers.
 - The win takes about 2 seconds; tap anywhere to skip to the card.
 - The page is a snowy village (`img/scene.svg`, with two slow puffs of chimney smoke) with little 6-armed snowflakes (`img/flakes.svg`) drifting slowly past, kept clear of the window on wide screens.
 - Every puzzle has exactly one answer, found by logic alone (no guessing).
-- Tap for a star, long-press or right-click for a "no star" dot, drag to dot lots at once.
+- Tap for a star, long-press or right-click for a "no star" dot, drag to dot lots at once. A drag goes straight along one row or column.
 - Star pips count each row and column; mistakes and a gentle "no room left" hint can be turned off.
 - Plain HTML, CSS and JavaScript; no build step. Sounds are made with the Web Audio API and follow the
   shared loudness standard (main sound about -32, measured with sound-lab's volume-check).

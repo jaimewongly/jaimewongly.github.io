@@ -14,7 +14,7 @@ Every puzzle has exactly one answer and can be solved by logic alone, with no gu
 ## Playing
 
 - Tap a square to hang or take down a lantern. Long-press (or right-click) for a "no lantern" dot;
-  keep holding and drag to dot several squares.
+  keep holding and drag to dot several squares. A drag goes straight along one row or column.
 - Keyboard: arrow keys move, `Space`/`Enter` lantern, `D` dot, `Ctrl+Z` undo.
 - Lit squares glow as you go. Two lanterns that see each other turn pink; numbers turn green when they
   have exactly enough lanterns and red when they have too many (Settings can turn this off).
