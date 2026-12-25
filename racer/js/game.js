@@ -115,7 +115,11 @@
   async function loadFriend(f) {
     const v = V(); let svg = null;
     try { svg = v && v.drawFriend(f.id, { viewBox: "-40 -70 280 280" }); } catch (e) { svg = null; }
-    FACE[f.id] = (v && v.drawFriend(f.id, { viewBox: (v.faceBox && v.faceBox(f.id)) || "12 16 176 176" })) || null;
+    // the closet's portrait frame (head and shoulders, with ears and hats in, so Daisy keeps her ears); else its head circle
+    let box = null;
+    try { box = v && v.portrait ? await v.portrait(f.id) : null; } catch (e) { box = null; }
+    box = box || (v && v.faceBox && v.faceBox(f.id)) || "12 16 176 176";
+    FACE[f.id] = (v && v.drawFriend(f.id, { viewBox: box })) || null;
     // the back of their head (art.js backView); a closet hat may sit over the ears, so those stay as drawn then
     const hat = v && v.hasOutfit && v.hasOutfit(f.id) && /^(baba|jingles|camel|lion|hazel|pip|skunky|capy)$/.test(f.id);
     const img = svg ? await A.svgImage(A.backView(svg, f.id, hat), A.KW * 2, A.KW * 2) : null;
