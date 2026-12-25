@@ -326,6 +326,7 @@ window.SCENE = (() => {
       g.globalAlpha = farC ? 0.85 : 1; g.drawImage(cl.img, px(x, DPR), px(y, DPR), cl.img.width / DPR, cl.img.height / DPR);
     }
     g.globalAlpha = 1;
+    KIT.birds(g, W, H, horizon, t, skyX, 3);   // tiny far-off birds
     const hy = horizon - sky.h + 2, now = performance.now() / 1000;
     [0.12, 0.25, 0.45].forEach((sp, li) => {
       const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR);
@@ -449,8 +450,309 @@ window.SCENE = (() => {
     const s = w * 0.22 * (q - 0.72) / 0.28; g.drawImage(ART2.tw[0], x + w * 0.12 - s / 2, y - w * 0.4 - s / 2, s, s);
   }
 
+  // ---------- the set-piece kit (art pass, 2026-12-25): shared by the Sunny Cup tracks ----------
+  // fade: a big landmark eases in out of the haze instead of popping in at the edge of the view; it needs sp.seg.
+  // clipTo: keeps a live overlay (turning sails, clock hands) behind a hill the same way the sprite itself is.
+  // clock: a gold-rimmed face drawn live, showing the real time, the second hand ticking round.
+  // pennant: three baked frames of a little flag on a pole, so it flaps. birds: tiny far-off birds as flapping specks.
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const KIT = {
+    fade(sp) {
+      const R = window.__racer, me = R && R.player && R.player(); if (!me || sp.seg == null) return 1;
+      const T = R.T, d = mod(sp.seg - T.at(me.z).i, T.N);
+      return d > T.N - 30 ? 1 : clamp((204 - d) / 46, 0, 1);
+    },
+    clipTo(g, clip) { if (clip == null) return false; g.save(); g.beginPath(); g.rect(-4000, -9000, 12000, clip + 9000); g.clip(); return true; },
+    clockFace(r, rim) {   // baked: the dial (r in px), numerals as little gold pips
+      return bake(r * 2 + 16, r * 2 + 16, (g) => {
+        const c = r + 8; circ(g, c, c, r); fs(g, rim || "#f2c14e", Math.max(3, r * 0.08));
+        circ(g, c, c, r * 0.82); fs(g, CREAM, Math.max(2, r * 0.04));
+        for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; circ(g, c + Math.cos(a) * r * 0.68, c + Math.sin(a) * r * 0.68, r * (k % 3 ? 0.045 : 0.08)); g.fillStyle = k % 3 ? SOFT : O; g.fill(); }
+      });
+    },
+    clock(g, img, x, y, r) {   // the dial plus live hands (local time)
+      const d = new Date(), s = d.getSeconds(), m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60, k = (r + 8) / r;
+      const im = Array.isArray(img) ? A.pick(img, r * 2 * k * 1.5) : img;
+      g.drawImage(im, x - r * k, y - r * k, r * 2 * k, r * 2 * k);
+      if (r < 5) return;
+      const hand = (a, len, w, col) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * len, y - Math.cos(a) * len); g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.stroke(); };
+      hand(h / 12 * Math.PI * 2, r * 0.42, Math.max(1.5, r * 0.11), O);
+      hand(m / 60 * Math.PI * 2, r * 0.62, Math.max(1.2, r * 0.07), O);
+      if (r > 9) hand(s / 60 * Math.PI * 2, r * 0.66, Math.max(0.8, r * 0.03), "#e0564a");
+      circ(g, x, y, Math.max(1.5, r * 0.08)); g.fillStyle = "#f2c14e"; g.fill();
+    },
+    pennant(col, f, pole) {   // a pole with a swallow-tail pennant; frame f of 3
+      return bake(200, 260, (g) => {
+        if (pole !== false) { rr(g, 18, 40, 12, 216, 5); fs(g, "#f2c14e", 4); circ(g, 24, 34, 11); fs(g, "#ffd86a", 4); }
+        const w = [0, 1, 2][f], y0 = 48, sag = [10, -6, 4][w], tip = [150, 160, 154][w];
+        g.beginPath(); g.moveTo(30, y0); g.quadraticCurveTo(90, y0 + sag - 6, tip + 20, y0 + 10 + sag);
+        g.lineTo(tip - 6, y0 + 34 + sag * 0.6); g.lineTo(tip + 20, y0 + 58 + sag * 0.4);
+        g.quadraticCurveTo(90, y0 + 70 - sag, 30, y0 + 70); g.closePath(); fs(g, col, 5);
+        g.beginPath(); g.moveTo(40, y0 + 22); g.quadraticCurveTo(90, y0 + 24 + sag * 0.3, tip - 8, y0 + 26 + sag * 0.6); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 5; g.stroke();
+      });
+    },
+    birds(g, W, H, horizon, t, skyX, n, col) {   // a few loose flocks of specks, flapping as they glide
+      g.strokeStyle = col || "rgba(90,70,90,.7)"; g.lineCap = "round"; g.lineJoin = "round";
+      for (let f = 0; f < (n || 2); f++) {
+        const fx = mod(W * (0.2 + f * 0.63) + t * (12 + f * 5) - skyX * 0.07, W * 1.7) - W * 0.35, fy = horizon * (0.26 + (f % 3) * 0.16) + Math.sin(t * 0.37 + f) * H * 0.02;
+        for (let b = 0; b < 3 + (f % 2); b++) {
+          const s = H * (0.01 - b * 0.0011), bx = fx - b * H * 0.03 * (b % 2 ? 1 : 0.7), by = fy + (b % 2 ? -1 : 1) * b * H * 0.011, fl = Math.sin(t * 8 + b * 1.9 + f) * s * 0.6;
+          g.lineWidth = Math.max(1, s * 0.26); g.beginPath(); g.moveTo(bx - s, by - fl); g.quadraticCurveTo(bx - s * 0.4, by - s * 0.3, bx, by); g.quadraticCurveTo(bx + s * 0.4, by - s * 0.3, bx + s, by - fl); g.stroke();
+        }
+      }
+    },
+    sway(g, m, sx, sy, ww, clip, t, ph, amt, draw) {   // a plant swaying in the breeze (sheared about its foot, so it stays planted)
+      if (ww < 14) { draw(m, sx, sy, ww, clip); return; }
+      const k = Math.sin(t * 1.7 + ph) * (amt || 0.07) + Math.sin(t * 2.9 + ph * 1.3) * (amt || 0.07) * 0.35;
+      g.save(); g.transform(1, 0, -k, 1, sx + k * sy, 0); draw(m, 0, sy, ww, clip); g.restore();
+    },
+    penAt(g, frames, f, x, y, s) {   // a pennant frame with its pole's foot at (x, y); s = size per baked px
+      if (s * 200 < 3) return; g.drawImage(A.pick(frames[mod(f, 3)], s * 300), x - 24 * s, y - 256 * s, 200 * s, 260 * s);
+    },
+    puffArt: null,
+    smoke(g, x, y, s, t, ph) {   // a lazy curl of chimney smoke: three puffs rising, growing and fading
+      if (!KIT.puffArt) KIT.puffArt = bake(60, 60, (c) => { circ(c, 30, 30, 24); c.fillStyle = "rgba(255,253,248,.92)"; c.fill(); c.strokeStyle = "rgba(122,78,50,.35)"; c.lineWidth = 3; c.stroke(); });
+      for (let k = 0; k < 3; k++) {
+        const q = mod(t * 0.35 + ph + k / 3, 1), r = s * (0.35 + q * 0.9);
+        g.globalAlpha = (1 - q) * 0.85; g.drawImage(KIT.puffArt, x + Math.sin(q * 3 + ph) * s * 0.6 + q * s * 0.8 - r, y - q * s * 4 - r, r * 2, r * 2);
+      }
+      g.globalAlpha = 1;
+    },
+  };
+
+  // ---------- the GRAND WINDMILL: the garden's showstopper, a great windmill you drive right through ----------
+  // 1300 x 1700 (1 px = 4 world units); a stone archway over the road at its foot, a balcony stage, a clock above the
+  // arch, a coral cap with gold trim and a star weathervane. The sails (GSAILS) turn live round HUB.
+  const GM = { w: 1800, h: 2000, hub: [900, 760], sail: 820, clock: [900, 1010, 70], vane: 150 };
+  function grandMill() {
+    return bake(GM.w, GM.h, (g) => {
+      const C = 900, AR = 430, AY = 1630;   // the archway: half-width (1 px = 4 world units, so it clears the kerbs) and springline
+      const body = () => { g.beginPath(); g.moveTo(60, 2000); g.lineTo(450, 720); g.lineTo(1350, 720); g.lineTo(1740, 2000);
+        g.lineTo(C + AR, 2000); g.lineTo(C + AR, AY); g.arc(C, AY, AR, 0, Math.PI, true); g.lineTo(C - AR, 2000); g.closePath(); };
+      body(); g.save(); g.clip();
+      g.fillStyle = "#fff3e0"; g.fillRect(0, 0, 1800, 2000);
+      // stone courses on the lower part, plaster above with timber bands
+      g.fillStyle = "#f1dcc0"; g.fillRect(0, 1420, 1800, 580);
+      g.strokeStyle = "#d9bb98"; g.lineWidth = 6;
+      for (let r = 0; r < 10; r++) { const y = 1430 + r * 60; g.beginPath(); g.moveTo(0, y); g.lineTo(1800, y); g.stroke(); for (let x = (r % 2) * 70; x < 1800; x += 140) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 60); g.stroke(); } }
+      g.fillStyle = "#e9b98a"; for (const y of [880, 1130]) g.fillRect(0, y, 1800, 26);
+      g.fillStyle = "#f7e9d6"; for (let k = 0; k < 7; k++) { g.beginPath(); g.moveTo(520 + k * 30, 900); g.lineTo(560 + k * 30, 1120); g.lineTo(540 + k * 30, 1120); g.closePath(); }
+      g.restore();
+      body(); fs(g, null, 14);
+      // the arch's deep soffit, voussoirs and a gold keystone
+      g.beginPath(); g.arc(C, AY, AR, Math.PI, 0); g.lineTo(C + AR, 2000); g.lineTo(C + AR - 40, 2000); g.lineTo(C + AR - 40, AY); g.arc(C, AY, AR - 40, 0, Math.PI, true); g.lineTo(C - AR + 40, 2000); g.lineTo(C - AR, 2000); g.closePath(); fs(g, "#d8b48c", 8);
+      for (let k = 0; k <= 12; k++) { const a = Math.PI + k * Math.PI / 12; g.beginPath(); g.moveTo(C + Math.cos(a) * AR, AY + Math.sin(a) * AR); g.lineTo(C + Math.cos(a) * (AR + 80), AY + Math.sin(a) * (AR + 80)); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); }
+      g.beginPath(); g.arc(C, AY, AR + 80, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      g.beginPath(); g.moveTo(C - 50, AY - AR - 96); g.lineTo(C + 50, AY - AR - 96); g.lineTo(C + 36, AY - AR + 6); g.lineTo(C - 36, AY - AR + 6); g.closePath(); fs(g, "#f2c14e", 7);
+      A.star(g, C, AY - AR - 44, 22, 10); fs(g, CREAM, 4);
+      // ivy and roses climbing the stone each side
+      for (const [x, d] of [[260, 1], [1540, -1]]) {
+        g.beginPath(); g.moveTo(x, 2000); for (let k = 0; k < 9; k++) g.quadraticCurveTo(x + d * (k % 2 ? 50 : -14), 1930 - k * 64, x + d * 16 * k, 1910 - k * 66); g.strokeStyle = "#5fa85a"; g.lineWidth = 9; g.stroke();
+        for (let k = 0; k < 11; k++) { const lx = x + d * 14 * k + (k % 2 ? 26 : -22), ly = 1950 - k * 58; ell(g, lx, ly, 24, 14, d * 0.5); fs(g, k % 3 ? "#86c97e" : "#a5dc98", 5); if (k % 3 === 1) blossom(g, lx + 8, ly - 14, 11, k % 2 ? PINK : CORAL); }
+      }
+      // two lanterns by the arch
+      for (const x of [C - AR - 120, C + AR + 120]) { rr(g, x - 10, 1640, 20, 70, 6); fs(g, "#6b4a32", 5); ell(g, x, 1750, 34, 46); g.fillStyle = "rgba(255,236,180,.6)"; g.fill(); ell(g, x, 1750, 26, 36); fs(g, YEL, 6); }
+      // the stage: a wooden balcony ring round the tower, rails and flower boxes
+      rr(g, 370, 1270, 1060, 40, 12); fs(g, WOOD, 8);
+      for (let x = 392; x <= 1410; x += 42) { g.beginPath(); g.moveTo(x, 1270); g.lineTo(x, 1200); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); }
+      rr(g, 378, 1186, 1044, 22, 10); fs(g, WOOD, 7);
+      for (const x of [430, 800, 1170]) { rr(g, x, 1232, 200, 34, 10); fs(g, "#e8a06a", 6); for (let k = 0; k < 6; k++) blossom(g, x + 20 + k * 32, 1226, 13, [PINK, YEL, CORAL, CREAM][k % 4]); }
+      // round windows with shutters and gold rims, one each side of the clock
+      for (const [x, y, r] of [[620, 1010, 56], [1180, 1010, 56], [900, 1360, 60]]) {
+        circ(g, x, y, r); fs(g, "#a8dcf0", 8); g.beginPath(); g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        ell(g, x - r * 0.4, y - r * 0.4, r * 0.18, r * 0.3, 0.6); g.fillStyle = "rgba(255,255,255,.75)"; g.fill();
+        circ(g, x, y, r + 12); g.strokeStyle = "#f2c14e"; g.lineWidth = 8; g.stroke();
+      }
+      // the clock's gold surround (the face and hands are drawn live)
+      circ(g, GM.clock[0], GM.clock[1], GM.clock[2] + 26); fs(g, "#ffd86a", 8);
+      // a name board under the stage
+      rr(g, 610, 1440, 580, 80, 28); fs(g, CORAL, 8);
+      g.fillStyle = CREAM; g.font = "600 56px Fredoka, Nunito, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Windmill Garden", C, 1482);
+      // the cap: a coral dome with gold trim and a scalloped hem
+      g.beginPath(); g.moveTo(410, 740); g.quadraticCurveTo(420, 420, 900, 380); g.quadraticCurveTo(1380, 420, 1390, 740); g.closePath(); fs(g, CORAL, 12);
+      g.beginPath(); g.moveTo(410, 740); for (let k = 0; k < 14; k++) g.arc(444 + k * 70.6, 740, 35, Math.PI, 0, true); g.lineTo(1390, 740); g.closePath(); fs(g, "#ffd86a", 8);
+      for (const x of [560, 730, 900, 1070, 1240]) { g.beginPath(); g.moveTo(x, 715); g.quadraticCurveTo(x + (900 - x) * 0.25, 540, 900 + (x - 900) * 0.15, 394); g.strokeStyle = "#d96c5e"; g.lineWidth = 7; g.stroke(); }
+      ell(g, 690, 520, 80, 26, -0.5); g.fillStyle = "rgba(255,255,255,.35)"; g.fill();
+      // the weathervane: a gold ball, a spire and a gold star (its pennant flaps live, see special)
+      circ(g, 900, 368, 32); fs(g, "#f2c14e", 8);
+      g.beginPath(); g.moveTo(900, 338); g.lineTo(900, 120); g.strokeStyle = O; g.lineWidth = 11; g.stroke();
+      A.star(g, 900, GM.vane, 50, 21); fs(g, "#ffd86a", 8);
+      // the hub's housing on the front of the cap
+      circ(g, GM.hub[0], GM.hub[1], 92); fs(g, "#c98a52", 9);
+    }, 1);
+  }
+  function grandSails() {   // four lattice sails, cream canvas, a gold hub with a spiral
+    const R = GM.sail, S2 = R * 2 + 40;
+    return bake(S2, S2, (g) => {
+      g.translate(S2 / 2, S2 / 2);
+      for (let i = 0; i < 4; i++) {
+        g.save(); g.rotate(i * Math.PI / 2 + 0.06);
+        rr(g, -14, -R, 28, R, 8); fs(g, "#b9814f", 7);
+        g.beginPath(); g.moveTo(14, -R + 18); g.lineTo(190, -R + 40); g.lineTo(150, -150); g.lineTo(14, -140); g.closePath(); fs(g, "#fffaf0", 8);
+        g.strokeStyle = SOFT; g.lineWidth = 5;
+        for (let y = -R + 76; y < -160; y += 66) { g.beginPath(); g.moveTo(14, y); g.lineTo(190 - (y + R) * 0.06, y + 4); g.stroke(); }
+        g.beginPath(); g.moveTo(100, -R + 30); g.lineTo(84, -146); g.stroke();
+        g.beginPath(); g.moveTo(190, -R + 40); g.lineTo(150, -150); g.strokeStyle = CORAL; g.lineWidth = 10; g.stroke();
+        g.restore();
+      }
+      circ(g, 0, 0, 84); fs(g, "#f2c14e", 9);
+      g.beginPath(); for (let a = 0; a < 17; a += 0.25) { const r = 4 + a * 4; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.strokeStyle = "#c98a2e"; g.lineWidth = 6; g.stroke();
+      ell(g, -22, -24, 14, 8, -0.7); g.fillStyle = "rgba(255,255,255,.6)"; g.fill();
+    }, 1);
+  }
+  // ---------- the village clock tower: a tall cream tower, a gold clock (live), an open belfry with a swinging bell ----------
+  const CT = { w: 520, h: 1500, clock: [260, 520, 96], bell: [260, 318] };
+  function clockTower() {
+    return bake(CT.w, CT.h, (g) => {
+      ell(g, 260, 1490, 230, 12); g.fillStyle = "rgba(90,60,40,.14)"; g.fill();
+      rr(g, 120, 640, 280, 850, 10); fs(g, WALL, 9);
+      g.fillStyle = "#f1dcc0"; g.fillRect(126, 1300, 268, 184); g.strokeStyle = "#d9bb98"; g.lineWidth = 4;
+      for (let r = 0; r < 4; r++) { const y = 1306 + r * 46; g.beginPath(); g.moveTo(126, y); g.lineTo(394, y); g.stroke(); }
+      rr(g, 120, 640, 280, 850, 10); fs(g, null, 9);
+      // a door and two tall windows
+      g.beginPath(); g.moveTo(214, 1490); g.lineTo(214, 1390); g.arc(260, 1390, 46, Math.PI, 0); g.lineTo(306, 1490); g.closePath(); fs(g, TEAL, 7);
+      circ(g, 290, 1440, 6); g.fillStyle = O; g.fill();
+      for (const y of [820, 1060]) { g.beginPath(); g.moveTo(226, y + 120); g.lineTo(226, y + 30); g.arc(260, y + 30, 34, Math.PI, 0); g.lineTo(294, y + 120); g.closePath(); fs(g, "#a8dcf0", 6); rr(g, 214, y + 118, 92, 16, 5); fs(g, WOOD, 5); }
+      for (const y of [760, 1000, 1240]) { g.fillStyle = "#e9b98a"; g.fillRect(124, y, 272, 14); }
+      // the clock stage: wider, with gold corners
+      rr(g, 100, 400, 320, 250, 14); fs(g, "#ffe8c8", 9);
+      for (const x of [100, 396]) { rr(g, x, 400, 24, 250, 8); fs(g, "#f2c14e", 6); }
+      // the belfry: four posts, the bell hangs live (see special)
+      rr(g, 110, 380, 300, 28, 8); fs(g, WOOD, 6);
+      for (const x of [130, 370]) { rr(g, x, 230, 20, 160, 6); fs(g, WALL, 6); }
+      rr(g, 110, 214, 300, 26, 8); fs(g, WOOD, 6);
+      // the pointed roof, coral with gold ridges, and a gold ball and spire
+      g.beginPath(); g.moveTo(84, 222); g.lineTo(260, 40); g.lineTo(436, 222); g.closePath(); fs(g, CORAL, 9);
+      g.beginPath(); g.moveTo(84, 222); for (let k = 0; k < 8; k++) g.arc(106 + k * 44, 222, 22, Math.PI, 0, true); g.lineTo(436, 222); g.closePath(); fs(g, "#ffd86a", 6);
+      g.beginPath(); g.moveTo(260, 44); g.lineTo(260, 210); g.strokeStyle = "#d96c5e"; g.lineWidth = 6; g.stroke();
+      circ(g, 260, 34, 18); fs(g, "#f2c14e", 6);
+      // flower boxes under the windows
+      for (const y of [940, 1180]) for (let k = 0; k < 3; k++) blossom(g, 232 + k * 28, y - 4, 9, [PINK, YEL, CORAL][k]);
+    }, 1);
+  }
+  function bellArt() { return bake(120, 130, (g) => { g.beginPath(); g.moveTo(60, 10); g.quadraticCurveTo(22, 18, 22, 80); g.lineTo(10, 104); g.lineTo(110, 104); g.lineTo(98, 80); g.quadraticCurveTo(98, 18, 60, 10); g.closePath(); fs(g, "#f2c14e", 6); circ(g, 60, 112, 12); fs(g, "#c98a2e", 5); ell(g, 44, 50, 7, 22, 0.2); g.fillStyle = "rgba(255,255,255,.55)"; g.fill(); }); }
+  // ---------- spiral topiary: a clipped cone of hedge with a spiral groove, in a terracotta pot, a gold ball on top ----------
+  function topiary(v) {
+    const leaf = ["#6fbf6a", "#7cc874"][v];
+    return bake(220, 420, (g) => {
+      ell(g, 110, 412, 80, 8); g.fillStyle = "rgba(90,60,40,.14)"; g.fill();
+      g.beginPath(); g.moveTo(58, 340); g.lineTo(70, 410); g.lineTo(150, 410); g.lineTo(162, 340); g.closePath(); fs(g, "#e8885a", 6);
+      rr(g, 50, 328, 120, 22, 8); fs(g, "#f39b6a", 6);
+      g.beginPath(); g.moveTo(110, 40); g.quadraticCurveTo(190, 250, 176, 320); g.quadraticCurveTo(110, 350, 44, 320); g.quadraticCurveTo(30, 250, 110, 40); g.closePath(); fs(g, leaf, 7);
+      g.beginPath(); for (let k = 0; k <= 60; k++) { const u = k / 60, y = 300 - u * 240, hw = 64 * (1 - u * 0.85), x = 110 + Math.sin(u * Math.PI * 9) * hw; k ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.strokeStyle = "#4f9a4c"; g.lineWidth = 7; g.stroke();
+      ell(g, 86, 140, 10, 26, 0.3); g.fillStyle = "rgba(255,255,255,.25)"; g.fill();
+      circ(g, 110, 34, 16); fs(g, "#f2c14e", 5);
+    });
+  }
+
+  // ---------- the palm house: a grand glasshouse with a gold-ribbed dome, palms inside, its panes glinting (live) ----------
+  const PH = { w: 1500, h: 1000, glints: [[750, 330], [520, 620], [1010, 560], [300, 760], [1220, 740], [760, 640]] };
+  function palmHouse() {
+    return bake(PH.w, PH.h, (g) => {
+      ell(g, 750, 985, 720, 14); g.fillStyle = "rgba(90,60,40,.14)"; g.fill();
+      const GLASS = "#bfe8f2", RIB = "#f2c14e";
+      const panes = (path, x0, x1, y0, y1, step) => {
+        path(); g.save(); g.clip(); g.fillStyle = GLASS; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+        // the palms and ferns inside, seen through the glass
+        for (let k = 0; k < 9; k++) { const x = x0 + (x1 - x0) * (k + 0.5) / 9, y = y1 - 60 - (k % 3) * 70; ell(g, x, y, 70, 40); g.fillStyle = k % 2 ? "#8fd0a0" : "#a6dcae"; g.fill(); }
+        g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 10; for (let x = x0 - 200; x < x1; x += 140) { g.beginPath(); g.moveTo(x, y1); g.lineTo(x + 160, y0); g.stroke(); }
+        g.strokeStyle = O; g.lineWidth = 4; for (let x = x0 + step; x < x1; x += step) { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); }
+        for (let y = y0 + step; y < y1; y += step) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
+        g.restore(); path(); fs(g, null, 9);
+      };
+      // the wings
+      for (const [x0, x1] of [[60, 560], [940, 1440]]) {
+        const p = () => { g.beginPath(); g.moveTo(x0, 980); g.lineTo(x0, 720); g.quadraticCurveTo((x0 + x1) / 2, 560, x1, 720); g.lineTo(x1, 980); g.closePath(); };
+        panes(p, x0, x1, 560, 980, 70);
+        rr(g, x0 - 10, 950, x1 - x0 + 20, 34, 8); fs(g, CREAM, 6);
+      }
+      // the great dome on its drum
+      const drum = () => { g.beginPath(); g.rect(470, 560, 560, 420); };
+      panes(drum, 470, 1030, 560, 980, 80);
+      const dome = () => { g.beginPath(); g.moveTo(450, 580); g.bezierCurveTo(450, 200, 1050, 200, 1050, 580); g.closePath(); };
+      panes(dome, 450, 1050, 250, 580, 75);
+      for (const x of [560, 655, 750, 845, 940]) { g.beginPath(); g.moveTo(x, 580); g.quadraticCurveTo(x + (750 - x) * 0.4, 300, 750, 262); g.strokeStyle = RIB; g.lineWidth = 9; g.stroke(); }
+      rr(g, 430, 560, 640, 34, 10); fs(g, RIB, 7);
+      g.beginPath(); g.moveTo(430, 594); for (let k = 0; k < 10; k++) g.arc(462 + k * 64, 594, 32, 0, Math.PI); g.lineTo(1070, 594); fs(g, "#ffd86a", 6);
+      // a cupola, a gold ball and a flagpole (the pennant flaps live)
+      rr(g, 700, 196, 100, 70, 12); fs(g, GLASS, 7);
+      g.beginPath(); g.moveTo(690, 200); g.quadraticCurveTo(750, 120, 810, 200); g.closePath(); fs(g, RIB, 7);
+      circ(g, 750, 130, 18); fs(g, "#ffd86a", 6);
+      // the doors, flower urns
+      g.beginPath(); g.moveTo(690, 980); g.lineTo(690, 850); g.arc(750, 850, 60, Math.PI, 0); g.lineTo(810, 980); g.closePath(); fs(g, TEAL, 8);
+      g.beginPath(); g.moveTo(750, 790); g.lineTo(750, 980); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      for (const x of [600, 900]) { g.beginPath(); g.moveTo(x - 36, 900); g.lineTo(x - 22, 980); g.lineTo(x + 22, 980); g.lineTo(x + 36, 900); g.closePath(); fs(g, CREAM, 6); circ(g, x, 880, 40); fs(g, "#7cc874", 6); for (let k = 0; k < 4; k++) blossom(g, x - 24 + k * 16, 868 + (k % 2) * 12, 9, [PINK, YEL, CORAL, CREAM][k]); }
+    }, 1);
+  }
+
+  // ---------- moving things by the road (garden): the grand mill's sails, the clock and bell, smoke, swaying flowers ----------
+  const SWAY = { sunflowers: 0.06, tulips: 0.08, flowers0: 0.035, flowers1: 0.035, flowers2: 0.035, topi0: 0.015, topi1: 0.015 };
+  function special(g, sp, sx, sy, ww, clip, t, draw, SP) {
+    const k = sp.kind;
+    if (k === "grandmill") {
+      const a = KIT.fade(sp); if (a <= 0) return true;
+      const h = ww * GM.h / GM.w, top = sy - h, u = ww / GM.w;
+      g.globalAlpha = a;
+      draw(SP.grandmill, sx, sy, ww, clip);
+      const cl = KIT.clipTo(g, clip);
+      const hx = sx + (GM.hub[0] - GM.w / 2) * u, hy = top + GM.hub[1] * u;
+      // the clock over the arch, then the sails turning in front of it all, then the weathervane's pennant
+      KIT.clock(g, SP.clk, sx + (GM.clock[0] - GM.w / 2) * u, top + GM.clock[1] * u, GM.clock[2] * u);
+      const sr = (GM.sail + 20) * u, im = A.pick(SP.gsails, sr * 2 * 1.5);
+      g.save(); g.translate(hx, hy); g.rotate(t * 0.45); g.drawImage(im, -sr, -sr, sr * 2, sr * 2); g.restore();
+      KIT.penAt(g, SP.pen, Math.floor(t * 6 + 1), sx, top + (GM.vane - 26) * u, u * 1.5);
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "clocktower") {
+      const a = KIT.fade(sp); if (a <= 0) return true;
+      const h = ww * CT.h / CT.w, top = sy - h, u = ww / CT.w;
+      g.globalAlpha = a; draw(SP.clocktower, sx, sy, ww, clip);
+      const cl = KIT.clipTo(g, clip);
+      KIT.clock(g, SP.clk, sx, top + CT.clock[1] * u, CT.clock[2] * u);
+      const bw = 110 * u, sw = Math.sin(t * 2.4) * 0.35;
+      g.save(); g.translate(sx, top + 246 * u); g.rotate(sw); g.drawImage(A.pick(SP.bell, bw * 2), -bw / 2, 0, bw, bw * 130 / 120); g.restore();
+      KIT.penAt(g, SP.pen, Math.floor(t * 6 + 2), sx, top + 24 * u, u * 0.9);
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "palmhouse") {
+      const a = KIT.fade(sp); if (a <= 0) return true;
+      const h = ww * PH.h / PH.w, top = sy - h, u = ww / PH.w;
+      g.globalAlpha = a; draw(SP.palmhouse, sx, sy, ww, clip);
+      const cl = KIT.clipTo(g, clip);
+      PH.glints.forEach(([x, y], n) => {   // the panes catch the sun one after another
+        const q = Math.sin(t * 2.1 + n * 1.9); if (q < 0.6) return;
+        const r = (30 + 50 * (q - 0.6) / 0.4) * u; g.drawImage(ART2.tw[0], sx + (x - PH.w / 2) * u - r, top + y * u - r, r * 2, r * 2);
+      });
+      KIT.penAt(g, SP.pen, Math.floor(t * 6), sx, top + 116 * u, u * 1.2);
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "cottage0" || k === "cottage1") {   // a curl of smoke from the chimney
+      draw(SP[k], sx, sy, ww, clip);
+      const h = ww * 340 / 400, cx = sx + ww * 0.1525, cy = sy - h * (1 - 46 / 340);
+      if (ww > 20 && cy < clip) KIT.smoke(g, cx, cy, ww * 0.05, t, sp.x);
+      return true;
+    }
+    const amt = SWAY[k];
+    if (amt) { if (sp.ph == null) sp.ph = (sp.x * 7.3) % 6.28 + Math.random() * 3; KIT.sway(g, SP[k], sx, sy, ww, clip, t, sp.ph, amt, draw); return true; }
+    return false;
+  }
+
   // ---------- bake everything (called once, from the game's own bake) ----------
   function bakeAll(SP, WORLD_W, T) {
+    SP.grandmill = A.mips(grandMill()); SP.gsails = A.mips(grandSails()); SP.clk = A.mips(KIT.clockFace(120));
+    SP.clocktower = A.mips(clockTower()); SP.bell = A.mips(bellArt());
+    SP.palmhouse = A.mips(palmHouse());
+    SP.topi0 = A.mips(topiary(0)); SP.topi1 = A.mips(topiary(1));
+    for (let f = 0; f < 3; f++) SP["pen" + f] = A.mips(KIT.pennant(CORAL, f));
+    SP.pen = [SP.pen0, SP.pen1, SP.pen2];
+    Object.assign(WORLD_W, { grandmill: 7200, palmhouse: 5600, clocktower: 2100, topi0: 520, topi1: 520 });
     const M = A.mips;
     SP.hedge = M(blossomHedge(0)); SP.hedgeB = M(blossomHedge(1));
     SP.fence = M(fence());
@@ -509,6 +811,6 @@ window.SCENE = (() => {
     }, 2);
   }
 
-  return { bake: bakeAll, sky: drawSky, haze: drawHaze, segment, fx, glint, GRASS, checker, marks, vividAll, card,
+  return { bake: bakeAll, sky: drawSky, haze: drawHaze, segment, fx, glint, GRASS, checker, marks, vividAll, card, special, kit: KIT,
     parts: { cloudArt, sunArt, twinkle }, setTrack() {} };
 })();
