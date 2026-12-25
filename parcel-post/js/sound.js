@@ -4,7 +4,7 @@ window.SND = (() => {
   let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0, lastTick = 0;
 
   // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.196;
+  const VOLUME = 0.133;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -179,7 +179,7 @@ window.SND = (() => {
   }
   // how loud each picked sound plays, matched to the loudness of the sound it replaced
   // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
-  const LEVEL = { tick: 0.72, right: 0.89, unwrap: 3.8, tap: 0.47, boop: 2.25, hint: 0.66 };
+  const LEVEL = { tick: 0.72, right: 0.89, unwrap: 3.8, tap: 0.745, boop: 2.25, hint: 0.66 };
   // a crisp paper crinkle: a few quick little rustles
   const crinkle = (v, at, vol, n) => { for (let i = 0; i < (n || 3); i++) v.noise({ at: at + i * 0.025, f: 3000 + ((i * 1700) % 2600), dur: 0.025, vol: (vol || 0.08) * (1 - i * 0.15), q: 1.6, attack: 0.002 }); };
 
@@ -234,8 +234,8 @@ window.SND = (() => {
     // the win, part 1: a little pop for each bow (k = which bow, climbing the scale)
     bow(t = 0, k = 0) {
       const f = SCALE[k % SCALE.length] * (k >= SCALE.length ? 2 : 1);
-      tone({ f0: f * 0.9, f1: f * 1.6, t, dur: 0.08, vol: 0.12, attack: 0.003 });
-      tone({ f0: f * 2, t: t + 0.02, dur: 0.12, vol: 0.03, type: "triangle", attack: 0.002 });
+      tone({ f0: f * 0.9, f1: f * 1.6, t, dur: 0.08, vol: 0.213, attack: 0.003 });
+      tone({ f0: f * 2, t: t + 0.02, dur: 0.12, vol: 0.0533, type: "triangle", attack: 0.002 });
     },
     // part 2: the postmark lands with a soft thump
     thump(t = 0) {
@@ -245,9 +245,9 @@ window.SND = (() => {
     // part 3: a twinkly run up and down as the envelopes flutter
     twinkle(t = 0) {
       const run = [N.C5, N.E5, N.G5, N.C6, N.E6, N.D6, N.C6, N.G5, N.C6];
-      run.forEach((f, i) => tone({ f0: f, t: t + i * 0.085, dur: 0.3, vol: 0.06, type: "triangle", attack: 0.006 }));
-      tone({ f0: N.C4, t, dur: 0.5, vol: 0.08, type: "triangle" });
-      tone({ f0: N.G4, t: t + 0.34, dur: 0.6, vol: 0.06, type: "triangle" });
+      run.forEach((f, i) => tone({ f0: f, t: t + i * 0.085, dur: 0.3, vol: 0.127, type: "triangle", attack: 0.006 }));
+      tone({ f0: N.C4, t, dur: 0.5, vol: 0.169, type: "triangle" });
+      tone({ f0: N.G4, t: t + 0.34, dur: 0.6, vol: 0.127, type: "triangle" });
     },
   };
 })();

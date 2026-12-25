@@ -5,7 +5,7 @@
 // Phones pause audio when the page is hidden. Like Double Bubble's wakeAudio, the next real tap
 // rebuilds the sound if it's asleep; a long-press can't, so the game shows a "tap to bring the sound back" hint.
 window.SND = (() => {
-  const VOLUME = 0.05;   // tuned with sound-lab's volume-check so "press" measures -32
+  const VOLUME = 0.0354;   // tuned with sound-lab's volume-check so "press" measures -32
   let ctx = null, out = null, on = true, noiseBuf = null, stale = false;
 
   // The loudness standard shared by all the games: one master volume, a gentle compressor so the
@@ -163,7 +163,7 @@ window.SND = (() => {
   // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
   const LEVEL = { peel: 4.4, chime: 2.15, boop: 4.3, cheer: 1.95 };
   // the win (WinFX): its loudness match against the old win, and the one playing, so it can be stopped
-  const WIN_GAIN = 2.9;
+  const WIN_GAIN = 5.27;
   let winH = null;
 
   const SCALE = [783.99, 880, 987.77, 1046.5, 1174.7, 1318.5, 1568, 1760];
@@ -192,7 +192,7 @@ window.SND = (() => {
     // brushing one away: Frosty Breath, a gentle 'hhh' like breath on a window
     peel() { lab(LEVEL.peel, (v) => { v.noise({ filter: 'highpass', f: 2500, dur: 0.14, vol: 0.06, attack: 0.05 }); v.tone({ f: 900, to: 700, glide: 0.12, dur: 0.12, vol: 0.03, attack: 0.03 }); }); },
     // a dot: a tiny crunch in the snow
-    tick() { noise({ dur: 0.05, from: 2600, to: 1500, vol: 2.3, q: 1.5 }); tone({ f0: 1900, dur: 0.035, vol: 0.13 }); },
+    tick() { noise({ dur: 0.05, from: 2600, to: 1500, vol: 1.63, q: 1.5 }); tone({ f0: 1900, dur: 0.035, vol: 0.092 }); },
     // the star hat landing on the snowman's head (win show): a soft pomf of snow with a tiny star tinkle on top
     plop() {
       noise({ dur: 0.08, from: 1300, to: 600, vol: 1.5, q: 1 });

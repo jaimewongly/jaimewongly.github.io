@@ -145,10 +145,10 @@ window.SND = (() => {
 
   // the win: "Monster Stomp", Jaime's pick in the Sound Lab (js/winsound.js), played through js/winfx.js into
   // the master volume, so the sound switch and the limiter apply. WIN_GAIN matches it to the old win's peak.
-  const WIN_GAIN = 0.35;
+  const WIN_GAIN = 1.06;
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8, bonk: 1.1 };
+  const LAB_LEVEL = { sun: 1.02, moon: 1.23, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8, bonk: 2.05 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts (lab sounds start at currentTime + 0.01 + at). Buzzes follow

@@ -157,7 +157,7 @@ window.SND = (() => {
   }
 
   // loudness of each sound (placeholders: to be matched with the sound-lab volume-check before any release)
-  const LV = { tap: 1.8, toss: 1.9, squeak: 1.7, bonk: 2.0, serve: 1.6, lit: 1.5, clear: 1.4, tick: 1.6, bell: 1.5, win: 1.3, card: 1.5, friend: 1.6 };
+  const LV = { tap: 1.8, toss: 2.98, squeak: 2.57, bonk: 4.09, serve: 1.6, lit: 1.5, clear: 1.4, tick: 1.6, bell: 1.5, win: 1.07, card: 1.5, friend: 1.6 };
   const SQUEAKS = [1, 1.12, 1.26, 0.94, 1.19, 1.06];
 
   const api = {
@@ -212,7 +212,7 @@ window.SND = (() => {
     bell() { buzz('medium'); lab(LV.bell, (v) => { v.bell({ f: LN.G5, vol: 0.08, parts: LINST.chime, len: 1.2, wet: 0.4 }); v.bell({ at: 0.02, f: LN.D6, vol: 0.04, parts: LINST.chime, len: 1.0, wet: 0.4 }); }); },
     friend() { lab(LV.friend, (v) => [LN.E5, LN.G5].forEach((f, i) => v.tone({ at: i * 0.1, f, dur: 0.12, vol: 0.05, type: 'triangle', lp: 2200, attack: 0.015, wet: 0.2 }))); },
     // a confetti cannon going off in a win show: a soft "pfup" of air with a tiny pop on top (no buzz)
-    cannon() { lab(LV.tap, (v) => { v.noise({ filter: 'lowpass', f: 1800, to: 500, dur: 0.16, vol: 0.07, attack: 0.008 }); v.tone({ f: 300, to: 560, glide: 0.05, dur: 0.07, vol: 0.05, type: 'sine', lp: 2000, attack: 0.003 }); }); },
+    cannon() { lab(LV.tap * 2.24, (v) => { v.noise({ filter: 'lowpass', f: 1800, to: 500, dur: 0.16, vol: 0.07, attack: 0.008 }); v.tone({ f: 300, to: 560, glide: 0.05, dur: 0.07, vol: 0.05, type: 'sine', lp: 2000, attack: 0.003 }); }); },
     count(k) { lab(LV.tap, (v) => v.tone({ f: 700 + k * 60, dur: 0.03, vol: 0.05, type: 'triangle', lp: 3000, attack: 0.002 })); },
     // the end card arrives
     card(at = 0) { buzz('success', at); lab(LV.card, (v) => v.bell({ f: LN.G5, vol: 0.06, parts: LINST.chime, len: 0.8, wet: 0.35 }), at); },
@@ -266,7 +266,7 @@ window.SND = (() => {
       if (!next || next < now - 0.5 || next > now + BAR + 2) next = now + 0.15;
       while (next < now + 0.6) {
         const [bass, chord, mel] = bars[bar % bars.length], at = next - now;
-        lab(1, (v) => {
+        lab(3.55, (v) => {
           v.tone({ at, f: bass * 2, dur: BEAT * 1.4, vol: 0.02, type: 'triangle', lp: 700, attack: 0.02 });
           [1, 2].forEach((b) => chord.forEach((f) => v.tone({ at: at + b * BEAT, f, dur: 0.16, vol: 0.007, type: 'triangle', lp: 1400, attack: 0.01 })));
           mel.forEach(([f, b]) => v.tone({ at: at + b * BEAT, f, dur: 0.3, vol: 0.011, type: 'square', lp: 1900, attack: 0.012, wet: 0.25 }));

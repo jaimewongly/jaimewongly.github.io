@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const { N, INST } = window.WinFX;
-  const GAIN = 0.4;   // loudness match for this game (1 = as in the lab)
+  const GAIN = 0.78;   // loudness match for this game (1 = as in the lab)
   const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const LP = 4200;
   // wind chimes: long-ringing metal tubes, brushed by the breeze

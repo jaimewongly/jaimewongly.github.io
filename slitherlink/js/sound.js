@@ -155,7 +155,7 @@ window.SND = (() => {
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { sun: 1.02, moon: 1.23, win: 0.708, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
+  const LAB_LEVEL = { sun: 1.02, moon: 1.23, win: 1.33, clear: 0.97, mistake: 1.76, line: 1.12, tap: 1.8 };
 
   return {
     get on() { return on; },
@@ -188,9 +188,9 @@ window.SND = (() => {
     },
     // the big engine pulling up on the win card. brake(): a soft hiss as its wheels spark; park(): it stops with a
     // low, round thunk and lets out a long sigh of steam. No buzz of their own (the game sends the last one).
-    brake() { lab(0.9, (v) => v.noise({ filter: "bandpass", f: 3400, to: 1700, glide: 0.3, q: 1.6, dur: 0.36, vol: 0.035, attack: 0.06 })); },
+    brake() { lab(5.61, (v) => v.noise({ filter: "bandpass", f: 3400, to: 1700, glide: 0.3, q: 1.6, dur: 0.36, vol: 0.035, attack: 0.06 })); },
     park() {
-      lab(0.9, (v) => {
+      lab(1.3, (v) => {
         v.tone({ f: 170, to: 95, glide: 0.08, dur: 0.18, vol: 0.12, attack: 0.004 });
         v.noise({ filter: "lowpass", f: 520, dur: 0.07, vol: 0.08, attack: 0.003 });
         v.noise({ at: 0.03, filter: "bandpass", f: 1500, to: 700, glide: 0.9, q: 0.7, dur: 1.1, vol: 0.05, attack: 0.1, wet: 0.2 });
@@ -199,7 +199,7 @@ window.SND = (() => {
     // one soft puff of the engine's chugga-chugga; strong puffs are a touch louder and lower
     chug(strong) {
       if (strong && performance.now() - tootAt > 450) buzz("light");   // strong puffs only, after the whistle
-      lab(0.9, (v) => v.noise({ filter: "bandpass", f: strong ? 520 : 680, to: strong ? 260 : 340, q: 0.8, dur: 0.11, vol: strong ? 0.11 : 0.075, attack: 0.012 }));
+      lab(9.11, (v) => v.noise({ filter: "bandpass", f: strong ? 520 : 680, to: strong ? 260 : 340, q: 0.8, dur: 0.11, vol: strong ? 0.11 : 0.075, attack: 0.012 }));
     },
     // the win: "Music-Box Sky" from the Sound Lab, a sweet little music-box melody while night
     // sweeps the board and the morning comes back

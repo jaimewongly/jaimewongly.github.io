@@ -5,7 +5,7 @@ window.SND = (() => {
   let ctx = null, master = null, on = true, noiseBuf = null;
 
   // master volume, tuned so the yarn pluck (the sound you hear most) measures -32
-  const VOLUME = 0.086;
+  const VOLUME = 0.0691;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -189,9 +189,9 @@ window.SND = (() => {
   // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
   // the power-on tune's eighth note, in seconds (about 188 beats a minute: bright and bouncy)
   const BEAT = 0.16;
-  const LEVEL = { step: 1, mew: 2.24, snip: 0.78, cheer: 0.79, boop: 3.1, hint: 2.2, tap: 2.1 };
+  const LEVEL = { step: 1, mew: 2.24, snip: 0.78, cheer: 0.79, boop: 3.1, hint: 2.2, tap: 2.58 };
   // the pluck climbs with the yarn; these steps keep each note as loud as the old pluck at that note
-  const WIN_GAIN = 0.8;
+  const WIN_GAIN = 1.67;
   let winH = null;
   const hush = () => { if (winH) { winH.stop(); winH = null; } };
   const stepLevel = (len) => LEVEL.step * Math.pow(10, (5.8 - 0.7 * Math.min(12, len)) / 20);

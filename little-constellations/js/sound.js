@@ -172,11 +172,11 @@
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { remove: 3.85, chime: 1.51, starDone: 1.46, boop: 2.85, tap: 6.5 };
+  const LAB_LEVEL = { remove: 3.85, chime: 1.51, starDone: 1.46, boop: 4.84, tap: 6.5 };
 
   // the win: "Supernova", Jaime's pick in the Sound Lab (js/winsound.js), played through js/winfx.js into the
   // master volume, so the sound switch and the limiter apply. WIN_GAIN matches it to the old win's loudness.
-  const WIN_GAIN = 1.2;
+  const WIN_GAIN = 3.84;
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts. Buzzes follow their own switch, not the sound switch.

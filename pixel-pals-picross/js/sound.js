@@ -128,7 +128,7 @@ const Sfx = {
   // Everything plays through one master volume, a gentle compressor so fanfares never get harsh,
   // and a safety limiter for the peaks: the loudness standard shared by all the games
   // (hub notes: volume-standard.md).
-  volume: 0.6083,
+  volume: 0.375,
   bus() {
     if (!this._bus) {
       const c = this.ctx;

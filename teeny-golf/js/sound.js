@@ -147,7 +147,7 @@ window.SND = (() => {
   // loudness of each sound (to be matched with sound-lab tools/volume-check: the putt and the wall knock,
   // heard most, at the house -32; the wins no more than about 11 dB above)
   const LAB_LEVEL = { tap: 1.8, putt: 2.2, wall: 2.4, cog: 1.5, cone: 2.6, bob: 1.8, door: 2.2, sink: 1.6, cuckoo: 1.6,
-    bong: 1.2, win: 1.3, card: 1.5, cancel: 2.0, tick: 2.4, hit: 2.0, note: 1.6, whoosh: 2.2, splash: 2.0, voice: 1.6,
+    bong: 1.2, win: 1.03, card: 1.5, cancel: 2.0, tick: 2.4, hit: 2.0, note: 1.6, whoosh: 2.2, splash: 2.0, voice: 1.6,
     chuff: 4.0, ding: 1.4, plop: 1.8, amb: 1.0 };
   // loudness pass (sound-lab volume check, main sounds near -32): per-voice trims for the kit's bumps and each
   // world's ambience, so every world sits at the same level

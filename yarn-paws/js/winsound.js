@@ -9,7 +9,7 @@ window.WinSound = (() => {
   const { N, INST } = window.WinFX;
   const LP = 6000;
   // loudness match: the win peaks about level with the old cheer-and-purr win (see the commit)
-  const GAIN = 1.7;
+  const GAIN = 1.93;
 
   const PENTA = [0, 2, 4, 7, 9];
   const note = (k) => 440 * Math.pow(2, (PENTA[k % 5] + 12 * Math.floor(k / 5) - 5) / 12);

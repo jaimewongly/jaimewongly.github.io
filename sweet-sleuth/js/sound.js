@@ -5,7 +5,7 @@ window.Sound = (function () {
   "use strict";
   let ctx = null, master = null;
   let on = localStorage.getItem("sweet-sleuth.sound") !== "off";
-  const VOLUME = 0.46;   // the shared loudness target (hub: volume-standard.md)
+  const VOLUME = 0.06649;   // the shared loudness target (hub: volume-standard.md)
   let win = null;
 
   function outChain(c, input) {
@@ -66,19 +66,19 @@ window.Sound = (function () {
   const sfx = {
     place() { const j = jit(); tone(520 * j, { to: 300 * j, dur: 0.12, vol: 0.32 }); tone(1040 * j, { dur: 0.05, vol: 0.06, type: "triangle" }); },
     // a soft "pick up": a little lift, two quiet notes going up
-    remove() { const j = jit(); tone(520 * j, { to: 700 * j, dur: 0.07, vol: 0.09, type: "sine" }); tone(780 * j, { dur: 0.09, vol: 0.06, type: "sine", at: 0.05 }); },
-    tap() { tone(880 * jit(), { dur: 0.04, vol: 0.08, type: "triangle" }); },
-    nope() { tone(300, { to: 250, dur: 0.14, vol: 0.14, type: "triangle" }); },
+    remove() { const j = jit(); tone(520 * j, { to: 700 * j, dur: 0.07, vol: 0.184, type: "sine" }); tone(780 * j, { dur: 0.09, vol: 0.123, type: "sine", at: 0.05 }); },
+    tap() { tone(880 * jit(), { dur: 0.04, vol: 0.194, type: "triangle" }); },
+    nope() { tone(300, { to: 250, dur: 0.14, vol: 0.423, type: "triangle" }); },
     // Jaime's picks (2026-12-22): "Box lid tap-tap" for serving, "Music box steps" for the clue stars
     serve() { voice((v, N, I) => { v.bell({ f: N.C4, vol: 0.2, parts: I.marimba }); v.bell({ at: 0.09, f: N.G4, vol: 0.2, parts: I.marimba }); }); },
     // gold stars climb a music-box scale; chocolate stars are soft low notes. Starts after the lid taps.
     clues(e, n) {
       voice((v, N, I) => {
         const up = [N.C6, N.E6, N.G6, N.C7, N.E7], low = [N.G4, N.E4, N.C4, N.G3, N.E3];
-        for (let i = 0; i < e + n; i++) v.bell({ at: 0.22 + i * 0.12, f: i < e ? up[i] : low[i - e], vol: i < e ? 0.16 : 0.14, parts: I.musicBox, wet: 0.25 });
+        for (let i = 0; i < e + n; i++) v.bell({ at: 0.22 + i * 0.12, f: i < e ? up[i] : low[i - e], vol: i < e ? 0.117 : 0.103, parts: I.musicBox, wet: 0.25 });
       });
     },
-    reveal() { [659, 587, 523, 494].forEach((f, i) => tone(f, { at: i * 0.16, dur: 0.4, vol: 0.13, type: "triangle" })); },
+    reveal() { [659, 587, 523, 494].forEach((f, i) => tone(f, { at: i * 0.16, dur: 0.4, vol: 0.262, type: "triangle" })); },
     win() {
       // the shop jingle's strong beats: the solve (40 ms after Serve's tap), phrase 2, the high note, the last note
       [["medium", 0.04], ["light", 0.6], ["light", 1.2], ["medium", 1.52]].forEach(([k, at]) => buzz(k, at));

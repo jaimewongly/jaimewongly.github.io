@@ -8,7 +8,7 @@ window.SND = (() => {
   let ctx = null, master = null, on = true, lastClear = 0;
 
   // master volume, tuned so the sound you hear most (gems clearing) measures about -32
-  const VOLUME = 0.129;
+  const VOLUME = 0.105;
   function outChain(c, input) {
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
@@ -136,7 +136,7 @@ window.SND = (() => {
   // balanced 2026-12-20 (Jaime: "some were louder than the others"), measured as the loudest 100 ms:
   // a plain match -32; special moments about -29.5 even with the match under them; the win -28;
   // swap and landing quieter, about -40 and -39 to -41
-  const LEVEL = { land: 1.1, tap: 1, swap: 1.8, clear: 0.8, clink: 0.8, cross: 0.38, beam: 1, rainbow: 1, bad: 0.6, made: 0.6, blast: 0.75, shuffle: 1, win: 0.65, section: 1 };
+  const LEVEL = { land: 1.1, tap: 1.57, swap: 1.8, clear: 0.8, clink: 0.8, cross: 0.38, beam: 1, rainbow: 1, bad: 1.52, made: 0.6, blast: 0.75, shuffle: 1, win: 1.18, section: 1 };
   // the clear chime climbs a major scale as a cascade goes on, so chains sound like a little tune
   const CHAIN = [N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6];
 

@@ -4,7 +4,7 @@ window.SND = (() => {
   let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0, lpf = null, winH = null;
 
   // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.196;
+  const VOLUME = 0.118;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -182,7 +182,7 @@ window.SND = (() => {
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { parade: 1, clear: 0.8, ticket: 0.785, touch: 2.51, tap: 0.92 };
+  const LAB_LEVEL = { parade: 1, clear: 1.49, ticket: 0.785, touch: 2.51, tap: 1.51 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts (at = seconds from now). Buzzes follow their own switch, not the sound switch.

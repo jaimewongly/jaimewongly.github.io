@@ -4,7 +4,7 @@ window.SND = (() => {
   let ctx = null, master = null, on = true;
 
   // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.0988;
+  const VOLUME = 0.115;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -205,7 +205,7 @@ window.SND = (() => {
     win(t = 0) {
       // the strong beats: BOOM, boom, BOOM, then the card settles
       [["heavy", 0], ["light", 0.3], ["medium", 0.6], ["success", 0.95]].forEach(([k, at]) => buzz(k, t + at));
-      lab(LAB_LEVEL.drum, (v) => {
+      lab(LAB_LEVEL.drum * 1.06, (v) => {
         [[0, 150, 0.2], [0.3, 170, 0.13], [0.45, 170, 0.13], [0.6, 140, 0.22]].forEach(([at, f, vol]) => drum(v, at, f, vol, 0.32));
         [[0.15, 360], [0.52, 400], [0.9, 330]].forEach(([at, f]) => drum(v, at, f, 0.07, 0.12));
       }, t);

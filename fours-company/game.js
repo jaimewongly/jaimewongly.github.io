@@ -91,7 +91,7 @@
     input.connect(comp).connect(lim).connect(c.destination);
   }
   // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.4346;
+  const VOLUME = 0.249;
   function tone(freq, start, dur, type, vol) {
     if (!soundOn) return;
     try {
@@ -207,7 +207,7 @@
 
   // Jaime's Sound Lab picks (sound-lab js/games/fours-company.js and house.js), each turned to the
   // loudness of the sound it replaced (loudest 100 ms, ear-weighted, through this game's own output)
-  const LAB = { shuffle: 2.29, right: 0.977, wrong: 0.785, chime: 0.977 };
+  const LAB = { shuffle: 1.99, right: 0.609, wrong: 0.871, chime: 0.653 };
   const MARIMBA = [[1, 1, 0.45], [3.93, 0.3, 0.07], [9.2, 0.06, 0.025]];
   const CELESTA = [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]];
   function lab(name, fn) {
@@ -249,9 +249,9 @@
     chime: (i) => lab("chime", (v) => v.bell({ f: [1046.5, 1318.51, 1567.98, 2093][i], vol: 0.06, parts: CELESTA, wet: 0.4 })),
     // the title stamp: a soft marimba thump with the chord ringing over it
     stamp: () => lab("chime", (v) => { v.tone({ f: 160, to: 90, glide: 0.08, dur: 0.16, vol: 0.12, type: "sine", attack: 0.002 }); v.noise({ f: 700, dur: 0.05, vol: 0.05, q: 0.8, attack: 0.001 }); [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => v.bell({ at: 0.04 + k * 0.03, f, vol: 0.045, parts: MARIMBA, wet: 0.25 })); }),
-    lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.18, 0.35, "sine", 0.1)),
+    lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.18, 0.35, "sine", 0.0795)),
   };
-  const WIN_GAIN = 0.35;
+  const WIN_GAIN = 0.358;
   let winH = null;
   // stops the win sound (a puzzle opens)
   function hushWin() { if (winH) { winH.stop(); winH = null; } }

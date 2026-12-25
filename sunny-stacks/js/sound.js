@@ -233,7 +233,7 @@
   const { N, INST } = LAB;
   // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
   // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain)
-  const LEVEL = { thud: 2.265, found: 1.66, big: 1.531, rare: 1, tick: 0.4955, stamp: 1.023, tap: 1.7, twinkle: 0.9, best: 1.1 };
+  const LEVEL = { thud: 2.265, found: 0.791, big: 0.733, rare: 1, tick: 0.4955, stamp: 1.023, tap: 1.7, twinkle: 0.9, best: 1.1 };
   // combos: each quick word after the last climbs a step up a gentle five-note scale, then holds;
   // the higher bells are turned down a touch so a long combo is no louder than one word
   const COMBO = [0, 2, 4, 7, 9, 12];
@@ -244,7 +244,7 @@
   }
   // the round's win card: "Stamp and Twinkle", Jaime's pick in the Sound Lab (js/winsound.js), played through
   // js/winfx.js into the master volume; WIN_GAIN matches it to the twinkle it replaced
-  const WIN_GAIN = 0.7;
+  const WIN_GAIN = 2.14;
   let winH = null;
   // the front-desk bell
   const deskBell = (v, at, f, vol) => v.bell({ at, f: f || N.E6, vol: vol || 0.1, parts: INST.triangle, len: 0.8, wet: 0.3 });
@@ -274,8 +274,8 @@
       if (!ready()) return;
       const step = Math.min(length - 1, 12);
       const f = 420 * Math.pow(2, (step * 1.5) / 12);
-      tone({ freq: f * 1.6, to: f, type: "triangle", decay: 0.07, gain: 0.22 });
-      noise({ decay: 0.025, gain: 0.07, freq: f * 3, q: 4 });
+      tone({ freq: f * 1.6, to: f, type: "triangle", decay: 0.07, gain: 0.304 });
+      noise({ decay: 0.025, gain: 0.0966, freq: f * 3, q: 4 });
     },
 
     // a found word: the front-desk bell; a music-box flourish for 6+ letters; plus a gem twinkle
@@ -310,8 +310,8 @@
     // (no buzz of its own: the game sends it)
     dab() {
       if (!ready()) return;
-      tone({ freq: 260, to: 170, type: "sine", decay: 0.1, gain: 0.16 });
-      noise({ decay: 0.05, gain: 0.06, type: "lowpass", freq: 700 });
+      tone({ freq: 260, to: 170, type: "sine", decay: 0.1, gain: 0.209 });
+      noise({ decay: 0.05, gain: 0.0782, type: "lowpass", freq: 700 });
     },
     // the big stamp lands on the win card after a personal best: just the thump of Stamp and Twinkle
     thump() {

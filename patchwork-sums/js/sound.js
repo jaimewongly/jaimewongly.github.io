@@ -7,7 +7,7 @@ window.Sound = (function () {
   let on = localStorage.getItem("bento.sound") !== "off"; // remembered between visits
 
   // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.4766;
+  const VOLUME = 0.265;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -198,7 +198,7 @@ window.Sound = (function () {
   // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
   // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain);
   // erase is the exception: Jaime wanted it louder, so it sits with the other games' small taps (about -40)
-  const LEVEL = { erase: 0.4, bad: 0.5559, cage: 0.7244, stitch: 0.3388, tap: 0.4 };
+  const LEVEL = { erase: 0.4, bad: 0.75, cage: 0.7244, stitch: 0.3388, tap: 0.641 };
   // the win: "Grandfather Clock", Jaime's pick in the Sound Lab (js/winsound.js), played through js/winfx.js
   // into the master volume; WIN_GAIN matches its peak to the old Cozy Bells win. A new puzzle fades it out.
   const WIN_GAIN = 0.4;

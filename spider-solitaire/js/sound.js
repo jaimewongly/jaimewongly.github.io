@@ -4,7 +4,7 @@
 // is tuned to about -32; the win stays within about +11 dB of that.
 // Phones and iPads pause audio when the page is hidden: the next real tap wakes it again (Double Bubble's wakeAudio).
 window.SND = (() => {
-  const VOLUME = 0.095;  // measured with sound-lab volume-check: place ≈ -32, win ≈ -21, peaks under -14 dBFS
+  const VOLUME = 0.0674;  // measured with sound-lab volume-check: place ≈ -32, win ≈ -21, peaks under -14 dBFS
   let ctx = null, out = null, on = true, noiseBuf = null, stale = false, winH = null;
   // the win: "Card Cascade", Jaime's pick in the Sound Lab (js/winsound.js), played through js/winfx.js into
   // the master volume; WIN_GAIN matches its peak to the old kalimba-tune win
@@ -198,15 +198,15 @@ window.SND = (() => {
     // a card from the win show bouncing on the table: a small papery pat with a soft marimba tock under it. k walks
     // the tock up a little scale and round again; v is how hard it landed (1 = a first landing, less for a rebound)
     pat(k = 0, v = 1) {
-      noise({ dur: 0.04, from: 2800, to: 1500, vol: 0.55 * v, q: 0.9 });
-      lab(0.9 * v, (x) => x.bell({ f: [392, 440, 494, 587, 659, 587, 494, 440][k % 8], vol: 0.09, parts: INST.marimba, len: 0.35 }));
+      noise({ dur: 0.04, from: 2800, to: 1500, vol: 0.945 * v, q: 0.9 });
+      lab(1.55 * v, (x) => x.bell({ f: [392, 440, 494, 587, 659, 587, 494, 440][k % 8], vol: 0.09, parts: INST.marimba, len: 0.35 }));
     },
     // a hidden card turns over: a quick soft flick
     flip() { noise({ dur: 0.07, from: 5200, to: 2600, vol: 0.62, q: 1.1 }); },
     // one card of a new row being dealt (the game calls it for each, a little apart)
     deal(k = 0) { noise({ dur: 0.04, from: 4200 - k * 80, to: 2400, vol: 0.8, q: 1 }); },
     // a card that can't go anywhere: the house Soft Boop
-    nope() { lab(2.0, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: 'triangle', lp: 1800, attack: 0.01 })); },
+    nope() { lab(2.83, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: 'triangle', lp: 1800, attack: 0.01 })); },
     // Lacey's hint: a little rising 'aha'
     hint() { lab(1.9, (v) => { v.bell({ f: N.E5, vol: 0.06, parts: INST.celesta, wet: 0.25 }); v.bell({ at: 0.07, f: N.A5, vol: 0.06, parts: INST.celesta, wet: 0.25 }); }); },
     // a whole King-to-Ace run is done: a quick happy glockenspiel run up
@@ -222,6 +222,6 @@ window.SND = (() => {
     WIN_BEATS: [["medium", 0.05], ["light", 0.51], ["light", 0.87], ["light", 1.23], ["medium", 1.91]],
     stopWin() { if (winH) { winH.stop(); winH = null; } },
     // button taps in menus: a tiny click
-    tap() { noise({ dur: 0.03, from: 2400, to: 1600, vol: 0.6, q: 1.4 }); },
+    tap() { noise({ dur: 0.03, from: 2400, to: 1600, vol: 0.747, q: 1.4 }); },
   };
 })();

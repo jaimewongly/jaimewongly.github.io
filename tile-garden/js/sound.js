@@ -4,7 +4,7 @@ window.SND = (() => {
   let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0, lastTick = 0, winH = null;
 
   // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.196;
+  const VOLUME = 0.119;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -162,7 +162,7 @@ window.SND = (() => {
   // how loud each sound plays. The house sounds keep the levels Jaime's Sound Lab measured for Parcel
   // Post (same engine, same master volume); pick, shuffle and the bloom are new and set by ear to sit
   // with them. Not yet run through the volume-check tool.
-  const LEVEL = { pick: 0.7, match: 0.89, tap: 0.47, boop: 2.25, hint: 0.66, shuffle: 1.6 };
+  const LEVEL = { pick: 0.7, match: 0.89, tap: 0.826, boop: 2.25, hint: 0.66, shuffle: 1.6 };
   const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.5, G6: 1567.98, G4: 392, C4: 261.63, E4: 329.63 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).

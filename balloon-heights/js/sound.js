@@ -103,7 +103,7 @@ window.SND = (() => {
     pencil() { note(880, 0, 0.08, 0.35); },
     erase() { whoosh(0, 0.18, 1, 1200, 500, 0.9); },
     tick() { note(1320, 0, 0.05, 0.36); },
-    boop() { note(294, 0, 0.22, 0.4, "triangle", 0.97); note(277, 0.1, 0.24, 0.35, "triangle", 0.97); },
+    boop() { note(294, 0, 0.22, 0.62, "triangle", 0.97); note(277, 0.1, 0.24, 0.542, "triangle", 0.97); },
     happy() { chime(784, 0, 0.7, 0.4); chime(988, 0.09, 0.8, 0.35); },
     check() { chime(659, 0, 0.6, 0.35); chime(988, 0.08, 0.7, 0.3); },
     // the win: "Lift-Off" (js/winsound.js), Jaime's Sound Lab pick, into the master so mute and volume apply

@@ -4,7 +4,7 @@
 window.SND = (() => {
   "use strict";
   let ctx = null, master = null, on = true, noise = null, bite = 0;
-  const VOLUME = 0.0988;
+  const VOLUME = 0.0555;
 
   function ensure() {
     if (!on) return null;

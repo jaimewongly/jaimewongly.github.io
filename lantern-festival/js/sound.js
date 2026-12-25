@@ -4,7 +4,7 @@ window.SND = (() => {
   let ctx = null, master = null, on = true, noiseBuf = null, winH = null, winAt = 0;
 
   // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.1289;
+  const VOLUME = 0.106;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -181,7 +181,7 @@ window.SND = (() => {
   const LAB_LEVEL = { pomf: 1.12, conflict: 1.5, numberOk: 0.473 };
   // the win: "Sky Full of Fireworks", Jaime's pick in the Sound Lab (js/winsound.js), played through
   // js/winfx.js into the master volume; WIN_GAIN matches its peak to the old win show's sounds
-  const WIN_GAIN = 0.8;
+  const WIN_GAIN = 1.6;
   function stopWin() { if (winH) { winH.stop(); winH = null; } }
   function playWin() {
     const c = ensure(); if (!c || !master || !window.WinSound) return;
@@ -218,7 +218,7 @@ window.SND = (() => {
     // gently up a little scale (and holds at the top), so the chase climbs towards the fireworks
     spark(k = 0) {
       const S = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760], f = S[Math.min(S.length - 1, k)];
-      tone({ f0: f, dur: 0.07, vol: 0.045, type: 'triangle', attack: 0.003 });
+      tone({ f0: f, dur: 0.07, vol: 0.291, type: 'triangle', attack: 0.003 });
     },
     tick() { tone({ f0: 1650, dur: 0.035, vol: 0.07, type: 'triangle', attack: 0.002 }); },
     // two lanterns now see each other, or a number has too many: "Little Gong" from the Sound Lab

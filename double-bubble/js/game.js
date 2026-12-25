@@ -469,7 +469,7 @@
     } catch (e) { /* no sound, no problem */ }
   }
   // loudness match per theme: each win's peak sits with the old win blips
-  const WIN_GAIN = { fish: 0.5, cupcake: 0.3 };
+  const WIN_GAIN = { fish: 0.302, cupcake: 0.18 };
   let winH = null;
   // stops the win sound (a new game starts)
   function hushWin() { if (winH) { winH.stop(); winH = null; } }

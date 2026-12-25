@@ -13,7 +13,7 @@ window.SD_AUDIO = (function () {
     input.connect(comp).connect(lim).connect(c.destination);
   }
   // master volume, tuned with the Sound Lab's volume check to the shared target
-  const VOLUME = 0.174;
+  const VOLUME = 0.129;
   // Phones pause audio when you leave the page, and iPhones sometimes leave it "running" but
   // silent. Browsers only let audio (re)start inside a real tap or key press (not a drag), so after
   // the page comes back, the next tap builds a fresh audio context and plays a silent blip.
@@ -133,7 +133,7 @@ window.SD_AUDIO = (function () {
   }
   // how loud each picked sound plays, matched to the loudness of the sound it replaced
   // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
-  const LEVEL = { sock: 0.97, dot: 0.67, clear: 1, pair: 0.6, oops: 0.92, hint: 0.79, undo: 0.66, win: 0.6, tap: 0.92, wash: 0.6 };
+  const LEVEL = { sock: 0.97, dot: 0.67, clear: 1, pair: 0.6, oops: 1.39, hint: 0.79, undo: 0.66, win: 0.887, tap: 1.42, wash: 0.6 };
   const NT = { E5: 659.26, G5: 783.99, B5: 987.77, C5: 523.25, C6: 1046.5, E6: 1318.51, A6: 1760 };
   const semi = (n) => Math.pow(2, n / 12);
   // a wooden clothes peg snapping shut

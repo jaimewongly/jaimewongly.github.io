@@ -5,7 +5,7 @@ window.SND = (() => {
   let ctx = null, master = null, on = true, noiseBuf = null;
 
   // master volume, tuned so the piece "tok" (the sound you hear most) measures -32
-  const VOLUME = 0.1;
+  const VOLUME = 0.0631;
   function outChain(c, input) {
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
@@ -68,7 +68,7 @@ window.SND = (() => {
   const bell = (f, t = 0, v = 0.25, dur = 0.6) => { tone({ f0: f, t, dur, vol: v }); tone({ f0: f * 2.76, t, dur: dur * 0.35, vol: v * 0.25 }); };
   const C5 = 523.25, notes = (k) => C5 * Math.pow(2, k / 12);
   // the win: Jaime's Sound Lab pick (js/winsound.js), played into master so mute and volume apply
-  const WIN_GAIN = 0.7;
+  const WIN_GAIN = 1.28;
   let winH = null;
   const hush = () => { if (winH) { winH.stop(); winH = null; } };
 
@@ -92,13 +92,13 @@ window.SND = (() => {
     set(v) { on = !!v; if (!on && ctx) { try { ctx.suspend(); } catch (e) { /* ignore */ } } },
     unlock() { revive(); ensure(); },
     asleep,
-    pick() { tone({ f0: 1200, f1: 1500, dur: 0.05, vol: 0.12, attack: 0.002 }); },
+    pick() { tone({ f0: 1200, f1: 1500, dur: 0.05, vol: 0.184, attack: 0.002 }); },
     move(them) { tok(0, them ? 0.86 : 1, them ? 0.62 : 1); },
     capture(them) { tok(0, them ? 0.8 : 0.95, 0.7); tok(0.07, them ? 1.0 : 1.2, 0.45); },
     castle() { tok(0, 1, 0.75); tok(0.1, 0.9, 0.6); },
     check() { bell(notes(7), 0, 0.2, 0.5); bell(notes(11), 0.08, 0.16, 0.5); },
     promote() { [0, 4, 7, 12].forEach((k, i) => bell(notes(k + 7), i * 0.06, 0.12, 0.45)); },
-    nope() { tone({ f0: 620, f1: 470, dur: 0.16, vol: 0.22, type: 'triangle', attack: 0.01 }); },
+    nope() { tone({ f0: 620, f1: 470, dur: 0.16, vol: 0.378, type: 'triangle', attack: 0.01 }); },
     hint() { bell(notes(16), 0, 0.12, 0.5); bell(notes(21), 0.1, 0.12, 0.5); },
     undo() { tone({ f0: 700, f1: 520, dur: 0.12, vol: 0.18, type: 'triangle' }); },
     win() {
@@ -108,7 +108,7 @@ window.SND = (() => {
     hush,
     // a piece from the win rain landing on the card: a small, soft wooden tok; k walks the pitch up a few steps
     // and round again, so a run of landings sounds like pieces being set down one after another
-    land(k = 0) { tok(0, 0.78 + 0.07 * (k % 6), 0.42); },
+    land(k = 0) { tok(0, 0.78 + 0.07 * (k % 6), 0.722); },
     // the mated king tips over: a low wooden thunk on the board, then a small bounce knock
     thunk() { noise({ dur: 0.09, vol: 0.6, f0: 1400, f1: 380, q: 1.6 }); tone({ f0: 210, f1: 115, dur: 0.24, vol: 0.75, type: 'triangle', attack: 0.002 }); tok(0.09, 0.7, 0.35); },
     lose() { [7, 4, 0, -5].forEach((k, i) => tone({ f0: notes(k), t: i * 0.16, dur: 0.3, vol: 0.28, type: 'triangle' })); },
