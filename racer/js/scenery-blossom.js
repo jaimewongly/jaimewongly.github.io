@@ -1412,7 +1412,7 @@ window.BLOSSOM = (() => {
       return true;
     }
     if (k === "bamboo") { sway(g, SP.bamboo, sx, sy, ww, clip, Math.sin(t * 1.3 + (sp.ph || 0)) * 0.05); return true; }
-    if (k === "tree0" || k === "tree1" || k === "tree2") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 0.9 + (sp.ph || 0)) * 0.018); return true; }
+    if (k === "btree0" || k === "btree1" || k === "btree2") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 0.9 + (sp.ph || 0)) * 0.018); return true; }
     if (k === "bflag0" || k === "bflag1" || k === "bflag2") { draw(SP["bkoi" + mod(Math.floor(t * 5 + (sp.ph || 0)), 3)], sx, sy, ww, clip); return true; }
     return false;
   }
@@ -1533,7 +1533,7 @@ window.BLOSSOM = (() => {
     const M = A.mips, K = KIT();
     borrowTea();
     SP.arch0 = M(archArt(0)); SP.arch1 = M(archArt(1));
-    for (let v = 0; v < 3; v++) SP["tree" + v] = M(treeArt(v));
+    for (let v = 0; v < 3; v++) SP["btree" + v] = M(treeArt(v));
     for (let v = 0; v < 2; v++) { SP["azalea" + v] = M(azalea(v)); SP["lily" + v] = M(lily(v)); SP["machi" + v] = M(machiya(v)); SP["terr" + v] = M(terraces(v)); SP["spring" + v] = M(spring(v)); }
     for (let f = 0; f < 3; f++) SP["bkoi" + f] = M(koinobori(f));
     for (let c = 0; c < 5; c++) SP["btem" + c] = M(temari(c));
@@ -1560,7 +1560,7 @@ window.BLOSSOM = (() => {
     LANT = LCOL.map((c, k) => M(bake(120, 120, (g) => { glowRings(g, 60, 60, 52, k); paperLantern(g, 60, 60, 66, k); })));
     PETALS = [petalArt("#ffb3cb"), petalArt("#fff2f6"), petalArt("#ff9dbd")];
     Object.assign(WORLD_W, { arch0: 4600, arch1: 4600, torii: 4400, toriiG: 5600, lstring: 1300, pagoda: 4400, belfry: 2600, teahouse: 3800, dango: 2000,
-      machi0: 2100, machi1: 2100, tlant: 420, tree0: 1700, tree1: 1650, tree2: 1750, azalea0: 1140, azalea1: 1140, bamboo: 790, lily0: 520, lily1: 520, koi: 700,
+      machi0: 2100, machi1: 2100, tlant: 420, btree0: 1700, btree1: 1650, btree2: 1750, azalea0: 1140, azalea1: 1140, bamboo: 790, lily0: 520, lily1: 520, koi: 700,
       rocks: 760, stones: 1300, moon: 5200, isle: 3200, vrail: 600, vpost: 320, falls: 9000, mill: 4200, terr0: 6500, terr1: 6500, nodate: 1500,
       spring0: 2800, spring1: 2800, bath: 4000, bflag0: 1100, bflag1: 1100, bflag2: 1100,
       vsign: 1150, tsign: 950, psign: 850, ssign: 900, rsign: 950, msign: 800, osign: 900 });

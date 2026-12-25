@@ -75,6 +75,7 @@
   const S = (i, kind, x, o) => { const s = seg(i); s.sprites.push(Object.assign({ kind, x }, o || {})); return s; };
   let seed = 23; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
   const PINES = ["pine0", "pine1", "pine2"];
+  const gN = { "-1": 0, "1": 0 };   // the cable rail's posts, numbered along each side (a gap every sixth span)
   for (let i = 0; i < N; i += 3) {
     const s = seg(i);
     if (s.deck) { if (i % 6 === 0) { S(i, "mrail", -1.3); S(i, "mrail", 1.3); } continue; }
@@ -88,8 +89,8 @@
           if (wallHere) S(i, (i % 39 === 0 && s.zone === "cliff") ? "cwall3" : "cwall" + Math.floor(rnd() * 3), side * (1.86 + rnd() * 0.06));
           if (wallHere && rnd() < 0.25) S(i + 1, "cwall" + Math.floor(rnd() * 3), side * (1.9 + rnd() * 0.08));
           if (r < 0.1) S(i, "aflowers", side * 1.36);
-        } else {   // the drop: a wooden guard rail all along, pine tops poking up from far below, the valley beyond
-          S(i, "guard", side * 1.6);
+        } else {   // the drop: a low post-and-cable rail (gaps now and then, so you see the lake), pine tops poking up from far below, the valley beyond
+          const n = gN[side]++; S(i, "guard", side * 1.62, { n, gap: n % 6 === 5 });
           if (!s.rail) for (let k = 0; k < 2; k++) if (rnd() < 0.45) S(i, "deep", side * (2.1 + rnd() * 3.6), { v: Math.floor(rnd() * 3), d: 1200 + rnd() * 2400 });
         }
         if (s.zone === "ridge" && rnd() < 0.08 && side === s.hill) S(i, "snowbank", side * 1.5);

@@ -4,18 +4,24 @@
 // carnival games (the duck gallery, ring toss, the coconut shy, the high striker, a prize stall), a fortune teller in a
 // glass cabinet, the Bonk-a-Clown booth and a clown on stilts (the clowns are the real Bonk-a-Clown drawings, from
 // ../bonk-a-clown/img/art.json; simple stand-ins until they load), fairy lights and balloon sellers.
-// The showpieces are big: the giant big wheel (its hub is a clock telling the real time, a chase of gold bulbs round
-// its rim), the carousel, two great big tops (flags flying, bulbs chasing round their scallops), the helter-skelter
+// The showpieces are big: THE GIANT WHEEL standing right over the road (you drive under it between its legs while the
+// gondolas swing round overhead; its hub is a clock telling the real time, a chase of gold bulbs round its rim), the carousel, two great big tops (flags flying, bulbs chasing round their scallops), the helter-skelter
 // (someone sliding down the spiral on a mat) and two swing rides with their chairs flying round on their chains.
 // Moving all the time: the wheel and carousel turn, pennants flap, the fairy lights twinkle, ducks glide, clowns slide
 // and get bonked, the striker's puck rings the bell, the crystal ball glows, notes float up off the bandstand, balloons
 // float up into the sky and confetti puffs pop overhead.
+// Art round 2 (Jaime: "not just tiny tents spread out"): a full midground: rows of game booths side by side under a
+// bunting canopy with lamp posts and balloon bunches, tall fair lamps, balloon carts, bigger tents in the back rows.
 // The gimmick: conveyor belts across the road (moving slats and arrows that light up the way they push) and the
 // carousel turntable (it spins under you). Same house look: flat fills, the brown outline. Baked once; per frame it is
 // drawImage calls and road polygons, like js/scenery-harbour.js.
 window.FAIRGROUND = (() => {
   "use strict";
   const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  // (art round 3, clip audit) bake with a margin, pt on top and pl each side, so a puff, cherry or glow that bulges past
+  // the old edge isn't cut flat; the art keeps its size and place (WORLD_W grows with pl, see bakeAll)
+  const PADS = {};
+  function padBake(key, pl, pt, w, h, fn, res) { if (key) PADS[key] = [pl, w]; return bake(w + 2 * pl, h + pt, (g) => { g.translate(pl, pt); fn(g, w, h); }, res); }
   const SOFT = "#9a6e50", CREAM = "#fffdf8", WALL = "#fff1dc", CORAL = "#f08a7a", TEAL = "#5fc3bb", YEL = "#ffd45e", GOLD = "#ffc145",
     WOOD = "#c99560", WOODL = "#f9dfb0", PINK = "#ffb8c8", BLUE = "#8fc6f0", MINT = "#bfe7d4", PLUM = "#8d6fb0", APPLE = "#e9574b", TOFFEE = "#c7843f";
   const lerp = (a, b, p) => a + (b - a) * p;
@@ -123,37 +129,6 @@ window.FAIRGROUND = (() => {
       A.star(g, 280, 160, 28, 12); fs(g, YEL, 5);
     });
   }
-  // the big wheel: the stand, the wheel (turned per frame) and its cabins (hung upright per frame)
-  function wheelBase() {
-    return bake(600, 660, (g) => {
-      shadow(g, 300, 650, 230, 10);
-      for (const [x0, x1] of [[300, 140], [300, 460]]) { g.beginPath(); g.moveTo(x0, 300); g.lineTo(x1, 624); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = TEAL; g.lineWidth = 15; g.stroke(); }
-      g.beginPath(); g.moveTo(196, 512); g.lineTo(404, 512); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = TEAL; g.lineWidth = 7; g.stroke();
-      rr(g, 100, 610, 400, 40, 12); fs(g, CORAL, 7);
-      rr(g, 250, 560, 100, 56, [10, 10, 0, 0]); fs(g, YEL, 6); rr(g, 270, 574, 60, 26, 6); fs(g, BLUE, 4);
-      circ(g, 300, 300, 30); fs(g, CORAL, 7); A.star(g, 300, 300, 16, 7); fs(g, YEL, 3.5);
-    });
-  }
-  function wheelRim(far) {
-    const res = far ? 0.5 : 2;
-    return bake(600, 600, (g) => {
-      g.translate(300, 300);
-      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 262, Math.sin(a) * 262); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = CREAM; g.lineWidth = 4.5; g.stroke(); }
-      circ(g, 0, 0, 266); g.strokeStyle = O; g.lineWidth = 24; g.stroke(); g.strokeStyle = YEL; g.lineWidth = 13; g.stroke();
-      circ(g, 0, 0, 214); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = CORAL; g.lineWidth = 5; g.stroke();
-      for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; circ(g, Math.cos(a) * 266, Math.sin(a) * 266, 7); fs(g, i % 2 ? CREAM : "#fff6c9", 2.5); }
-      circ(g, 0, 0, 34); fs(g, CORAL, 7);
-    }, res);
-  }
-  function cabin(col) {
-    return bake(100, 116, (g) => {
-      g.beginPath(); g.moveTo(50, 4); g.lineTo(50, 30); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
-      g.beginPath(); g.moveTo(14, 46); g.quadraticCurveTo(50, 12, 86, 46); g.closePath(); fs(g, col, 5);
-      rr(g, 18, 44, 64, 62, [4, 4, 18, 18]); fs(g, CREAM, 5);
-      rr(g, 26, 52, 48, 22, 6); fs(g, BLUE, 3.5);
-      rr(g, 18, 80, 64, 12, 3); fs(g, col, 3.5);
-    });
-  }
   // the carousel: the body (platform, column, canopy); the horses and the canopy bulbs go round per frame
   function carouselBody() {
     return bake(520, 560, (g) => {
@@ -207,7 +182,7 @@ window.FAIRGROUND = (() => {
   }
   function stall(kind) {   // the sweet stalls: candy floss or toffee apples, a scalloped canopy (no stripes), a big sign on top
     const floss = kind === "floss", canopy = floss ? PINK : CORAL;
-    return bake(300, 340, (g) => {
+    return padBake(null, 0, 40, 300, 340, (g) => {
       shadow(g, 150, 332, 140, 8);
       rr(g, 40, 150, 14, 120, 4); fs(g, WOODL, 4); rr(g, 246, 150, 14, 120, 4); fs(g, WOODL, 4);
       rr(g, 54, 160, 192, 80, 6); fs(g, WALL, 5);
@@ -459,6 +434,144 @@ window.FAIRGROUND = (() => {
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c;
   }
 
+  // ---------- ART ROUND 2: the giant wheel you drive underneath, and a full, bustling midway ----------
+  // THE GIANT WHEEL (Jaime: "drive underneath the Ferris wheel"): it stands right over the road, its two lattice legs
+  // splayed either side, a "Big Wheel" banner across between them, and you drive under it while the gondolas swing round
+  // overhead. Frame units: 1000 x 1000, the ground at y 1000, the hub at (500, 440), the rim radius 330 (its lowest point
+  // 230 up, the lowest gondola about 90 up: still well over the karts, about 55 up). World width GW = 7800 (1 unit = 7.8
+  // world; the feet 1.8 road half-widths out, the banner's bottom 120 up).
+  const GW = 7800, GHUB = [500, 440], GR = 330, GG = 1000, GBY = GG - 210;
+  function gwFrame() {
+    return bake(1000, GG, (g) => {
+      const leg = (s) => {   // a tapered lattice leg from the hub down to its foot
+        const fx = 500 + s * 235, w0 = 14, w1 = 40, ax = GHUB[0] + s * 14, ay = GHUB[1] + 30;
+        const P = (u, side) => { const x = lerp(ax, fx, u) + side * lerp(w0, w1, u), y = lerp(ay, GG - 40, u); return [x, y]; };
+        g.lineCap = "round";
+        for (const side of [-1, 1]) { g.beginPath(); const a = P(0, side), b = P(1, side); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = TEAL; g.lineWidth = 12; g.stroke(); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 3.5; g.stroke(); }
+        g.beginPath();
+        for (let k = 0; k < 14; k++) { const u0 = k / 14, u1 = (k + 1) / 14, a = P(u0, k % 2 ? 1 : -1), b = P(u1, k % 2 ? -1 : 1); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }
+        g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#8fe0d6"; g.lineWidth = 4; g.stroke();
+        for (let k = 1; k < 14; k += 2) { const a = P(k / 14, -1), b = P(k / 14, 1); circ(g, a[0], a[1], 5); fs(g, YEL, 2.5); circ(g, b[0], b[1], 5); fs(g, YEL, 2.5); }
+        // the foot: a coral plinth with a gold band and a little lamp
+        rr(g, fx - 60, GG - 50, 120, 50, 10); fs(g, CORAL, 6); rr(g, fx - 60, GG - 50, 120, 12, [10, 10, 0, 0]); fs(g, GOLD, 4);
+        for (let x = fx - 39; x <= fx + 39; x += 26) { circ(g, x, GG - 18, 5); fs(g, CREAM, 2.5); }
+      };
+      shadow(g, 500, GG - 4, 400, 8);
+      leg(-1); leg(1);
+      // the ticket booth at the left foot, a flower planter at the right
+      const T0 = GG - 140;
+      rr(g, 40, T0, 120, 136, [16, 16, 4, 4]); fs(g, WALL, 6);
+      valance(g, 30, T0 - 26, 140, 30, 4, [CORAL, CREAM, CORAL], 5);
+      rr(g, 60, T0 + 30, 80, 46, 8); fs(g, BLUE, 4.5); rr(g, 56, T0 + 90, 88, 18, 5); fs(g, YEL, 4);
+      sign(g, "Tickets", 100, T0 - 42, 26, CREAM);
+      rr(g, 848, GG - 60, 120, 56, 12); fs(g, WOOD, 5);
+      for (const [x, y, c] of [[868, GG - 72, CORAL], [896, GG - 84, YEL], [924, GG - 74, PINK], [950, GG - 68, TEAL]]) { circ(g, x, y, 15); fs(g, c, 3.5); circ(g, x, y, 5); g.fillStyle = CREAM; g.fill(); }
+      // the banner across between the legs, high over the road
+      const by = GBY;
+      rr(g, 288, by - 6, 424, 22, 8); fs(g, GOLD, 5);
+      rr(g, 320, by + 12, 360, 62, 22); fs(g, CREAM, 7);
+      valance(g, 320, by + 68, 360, 18, 8, [CORAL, TEAL, YEL], 4);
+      sign(g, "Big Wheel", 500, by + 43, 42, CORAL);
+      for (const x of [344, 656]) { A.star(g, x, by + 43, 12, 5); fs(g, YEL, 3); }
+      // the hub: a big gold star medallion (the clock face is drawn live on it)
+      circ(g, GHUB[0], GHUB[1], 64); fs(g, CORAL, 8);
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; circ(g, GHUB[0] + Math.cos(a) * 53, GHUB[1] + Math.sin(a) * 53, 4.5); fs(g, YEL, 2); }
+    }, 1.4);
+  }
+  function gwRim() {   // the giant rim: double rails with lattice between, sixteen spoke pairs, gold bosses (turns per frame)
+    return bake(720, 720, (g) => {
+      g.translate(360, 360);
+      for (let i = 0; i < 16; i++) {
+        const a = i * Math.PI / 8;
+        for (const d of [-0.03, 0.03]) { g.beginPath(); g.moveTo(Math.cos(a) * 40, Math.sin(a) * 40); g.lineTo(Math.cos(a + d) * GR, Math.sin(a + d) * GR); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = CREAM; g.lineWidth = 4; g.stroke(); }
+      }
+      const R2 = GR - 50;
+      g.beginPath(); for (let i = 0; i < 64; i++) { const a0 = i * Math.PI / 32, a1 = (i + 1) * Math.PI / 32; g.moveTo(Math.cos(a0) * GR, Math.sin(a0) * GR); g.lineTo(Math.cos(a1) * R2, Math.sin(a1) * R2); }
+      g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = "#ffe6a6"; g.lineWidth = 3; g.stroke();
+      circ(g, 0, 0, GR); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = YEL; g.lineWidth = 15; g.stroke(); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 4; circ(g, 0, 0, GR - 4); g.stroke();
+      circ(g, 0, 0, R2); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = CORAL; g.lineWidth = 7; g.stroke();
+      circ(g, 0, 0, 120); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = TEAL; g.lineWidth = 5; g.stroke();
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; circ(g, Math.cos(a) * R2, Math.sin(a) * R2, 9); fs(g, GOLD, 3); }
+    }, 1.6);
+  }
+  function gwCab(col) {   // a gondola: a domed roof with a finial, a cream car with a lit window, a scalloped trim (120 x 150)
+    return bake(120, 150, (g) => {
+      g.beginPath(); g.moveTo(60, 4); g.lineTo(60, 34); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); circ(g, 60, 8, 6); fs(g, GOLD, 3);
+      g.beginPath(); g.moveTo(12, 58); g.quadraticCurveTo(60, 14, 108, 58); g.closePath(); fs(g, col, 5);
+      for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(20 + i * 20, 58, 10, 0, Math.PI); g.closePath(); fs(g, i % 2 ? CREAM : col, 3.5); }
+      rr(g, 18, 66, 84, 74, [6, 6, 24, 24]); fs(g, CREAM, 5);
+      rr(g, 28, 76, 64, 30, 8); fs(g, "#fff3b0", 4); g.beginPath(); g.moveTo(60, 78); g.lineTo(60, 104); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+      rr(g, 18, 112, 84, 14, 4); fs(g, col, 3.5);
+      A.star(g, 60, 132, 6, 2.6); fs(g, YEL, 2);
+    });
+  }
+  // the midway: a long row of game booths side by side under a bunting canopy, lamp posts between them, balloon bunches
+  // tied to the posts, prizes hanging, lights along the eaves (three variants, 1100 x 460, world 3600)
+  function midway(v) {
+    seed = 31 + v * 17;
+    return bake(1100, 460, (g) => {
+      shadow(g, 550, 452, 540, 9);
+      const cols = [[CORAL, TEAL, YEL], [TEAL, PINK, BLUE], [YEL, CORAL, MINT]][v];
+      for (let b = 0; b < 3; b++) {
+        const x = 30 + b * 350, w = 320, c = cols[b];
+        rr(g, x + 10, 150, 16, 290, 5); fs(g, c, 4.5); rr(g, x + w - 26, 150, 16, 290, 5); fs(g, c, 4.5);
+        rr(g, x + 26, 170, w - 52, 180, 4); fs(g, [WALL, "#e7f6ff", "#fff0f4"][b], 5);
+        // what's on the back wall: prizes, targets or bottles
+        if ((b + v) % 3 === 0) for (let k = 0; k < 5; k++) plush(g, k % 4, x + 60 + k * 50, 230, 0.9);
+        else if ((b + v) % 3 === 1) for (let k = 0; k < 4; k++) { const cx = x + 80 + k * 54, cy = 250; circ(g, cx, cy, 22); fs(g, CREAM, 4); circ(g, cx, cy, 14); fs(g, CORAL, 3); circ(g, cx, cy, 6); fs(g, CREAM, 2.5); }
+        else for (let k = 0; k < 6; k++) { const cx = x + 70 + k * 36; rr(g, cx - 9, 262 - (k % 2) * 4, 18, 48, [6, 6, 3, 3]); fs(g, [TEAL, YEL, PINK][k % 3], 3.5); rr(g, cx - 4, 248 - (k % 2) * 4, 8, 16, 3); fs(g, CREAM, 2.5); }
+        rr(g, x + 6, 330, w - 12, 100, 10); fs(g, c, 6); rr(g, x + 6, 330, w - 12, 18, [10, 10, 0, 0]); fs(g, CREAM, 4.5);
+        for (let k = 0; k < 4; k++) { A.star(g, x + 60 + k * 66, 392, 12, 5); fs(g, CREAM, 3); }
+        // a peaked canopy with a scalloped valance and a little flag
+        g.beginPath(); g.moveTo(x - 6, 150); g.lineTo(x + w / 2, 84); g.lineTo(x + w + 6, 150); g.closePath(); fs(g, c, 6);
+        g.save(); g.beginPath(); g.moveTo(x - 6, 150); g.lineTo(x + w / 2, 84); g.lineTo(x + w + 6, 150); g.closePath(); g.clip(); g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(x, 80, w / 2, 80); g.restore();
+        valance(g, x - 4, 146, w + 8, 18, 8, [CREAM, c, CREAM], 4.5);
+        g.beginPath(); g.moveTo(x + w / 2, 84); g.lineTo(x + w / 2, 50); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+        g.beginPath(); g.moveTo(x + w / 2 + 2, 50); g.lineTo(x + w / 2 + 34, 58); g.lineTo(x + w / 2 + 2, 68); g.closePath(); fs(g, cols[(b + 1) % 3], 3);
+        for (let k = 0; k < 8; k++) { circ(g, x + 24 + k * 39, 180, 5); fs(g, k % 2 ? "#fff3b0" : CREAM, 2); }   // bulbs under the eaves
+      }
+      // lamp posts between the booths, a balloon bunch tied to each
+      for (const x of [20, 370, 720, 1080]) {
+        rr(g, x - 7, 120, 14, 330, 5); fs(g, CREAM, 4); rr(g, x - 14, 430, 28, 22, 6); fs(g, GOLD, 4);
+        circ(g, x, 108, 18); fs(g, "#fff3b0", 4.5); rr(g, x - 14, 86, 28, 10, 4); fs(g, GOLD, 3.5);
+        if (rnd() < 0.75) {
+          const n = 4 + Math.floor(rnd() * 3);
+          for (let k = 0; k < n; k++) { const bx = x + (k - (n - 1) / 2) * 22 + (rnd() - 0.5) * 8, byy = 40 + (k % 2) * 22 + rnd() * 10; g.beginPath(); g.moveTo(x, 130); g.quadraticCurveTo((x + bx) / 2, 100, bx, byy + 22); g.strokeStyle = O; g.lineWidth = 1.8; g.stroke(); ell(g, bx, byy, 15, 19); fs(g, [CORAL, YEL, TEAL, PINK, BLUE][Math.floor(rnd() * 5)], 3); ell(g, bx - 5, byy - 6, 3, 5, 0.5); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }
+        }
+      }
+      // the bunting canopy along the top, post to post
+      for (let s2 = 0; s2 < 3; s2++) {
+        const x0 = 20 + s2 * 350, x1 = x0 + 350;
+        g.beginPath(); g.moveTo(x0, 96); g.quadraticCurveTo((x0 + x1) / 2, 136, x1, 96); g.strokeStyle = O; g.lineWidth = 2.5; g.stroke();
+        for (let k = 1; k < 9; k++) { const p = k / 9, bx = lerp(x0, x1, p), byy = 96 + 80 * p * (1 - p); g.beginPath(); g.moveTo(bx - 11, byy); g.lineTo(bx + 11, byy); g.lineTo(bx, byy + 24); g.closePath(); fs(g, BULBS[(k + s2 + v) % BULBS.length], 2.5); }
+      }
+    }, 1.7);
+  }
+  function fairLamp() {   // a tall fair lamp post: a cream post with gold bands, a scroll arm and two glowing globes
+    return bake(200, 520, (g) => {
+      shadow(g, 100, 512, 40, 5);
+      rr(g, 90, 80, 20, 430, 7); fs(g, CREAM, 5);
+      for (const y of [150, 300, 470]) { rr(g, 82, y, 36, 14, 5); fs(g, GOLD, 3.5); }
+      g.beginPath(); g.moveTo(36, 96); g.quadraticCurveTo(100, 40, 164, 96); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 4.5; g.stroke();
+      for (const x of [36, 164]) { circ(g, x, 124, 30); g.fillStyle = "rgba(255,240,190,.45)"; g.fill(); circ(g, x, 124, 20); fs(g, "#fff3b0", 4.5); rr(g, x - 14, 96, 28, 10, 4); fs(g, GOLD, 3); ell(g, x - 6, 118, 5, 7); g.fillStyle = "rgba(255,255,255,.8)"; g.fill(); }
+      A.star(g, 100, 40, 16, 7); fs(g, YEL, 4);
+    });
+  }
+  function balloonCart() {   // a balloon seller's cart with a whole crowd of balloons tied to it
+    return bake(300, 440, (g) => {
+      shadow(g, 150, 432, 120, 7);
+      seed = 77;
+      const tie = [150, 300], B = [];
+      for (let k = 0; k < 15; k++) B.push([150 + (rnd() - 0.5) * 230, 50 + rnd() * 170 + (k % 3) * 10, [CORAL, YEL, TEAL, PINK, BLUE, MINT][k % 6]]);
+      B.sort((a, b) => b[1] - a[1]);
+      g.strokeStyle = O; g.lineWidth = 2; for (const [x, y] of B) { g.beginPath(); g.moveTo(tie[0], tie[1]); g.quadraticCurveTo((x + tie[0]) / 2, (y + tie[1]) / 2 + 20, x, y + 26); g.stroke(); }
+      for (const [x, y, c] of B) { ell(g, x, y, 22, 27); fs(g, c, 4); g.beginPath(); g.moveTo(x - 5, y + 28); g.lineTo(x + 5, y + 28); g.lineTo(x, y + 23); g.closePath(); fs(g, c, 2.5); ell(g, x - 8, y - 9, 4.5, 8, 0.5); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }
+      rr(g, 70, 300, 160, 90, 12); fs(g, CORAL, 6); rr(g, 70, 300, 160, 18, [12, 12, 0, 0]); fs(g, CREAM, 4);
+      for (let k = 0; k < 3; k++) { A.star(g, 110 + k * 40, 352, 10, 4.5); fs(g, YEL, 3); }
+      for (const x of [100, 200]) { circ(g, x, 400, 26); fs(g, WOOD, 6); circ(g, x, 400, 8); fs(g, GOLD, 3); }
+    });
+  }
+
   // ---------- the far view: sky, sun, clouds, soft far hills with far tents and a far big wheel turning ----------
   let sky = null, now = 0, frameId = 0;
   function bakeSky(W, H, horizon, DPR) {
@@ -658,6 +771,7 @@ window.FAIRGROUND = (() => {
   }
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind; if (k.charCodeAt(0) !== 102 || k[1] !== "_") return false;   // "f_..." only
+    if (k === "f_gwheel") { giantWheel(g, sx, sy, ww, clip, t, SP, DPR); return true; }
     const m = SP[k]; if (!m) return true;
     const BW = m[0].width / 2, BH = m[0].height / 2, s = ww / BW;
     const X = (bx) => sx + (bx - BW / 2) * s, Y = (by) => sy - (BH - by) * s;
@@ -667,21 +781,6 @@ window.FAIRGROUND = (() => {
       const ay = Y(30); if (ay > clip) return true;
       const pw = 80 * s, im = pickW(SP["f_pen" + (k.charCodeAt(6) - 48) + mod(Math.floor(t * 7 + sp.ph), 3)], pw, DPR);
       g.drawImage(im, X(130) - 8 * s, ay - 62 * s, pw, 64 * s);
-      return true;
-    }
-    if (k === "f_bigwheel") {
-      const hx = X(300), hyy = Y(300), on = clipOn(g, clip);
-      if (hyy - 300 * s < (clip == null ? 1e9 : clip)) {
-        g.save(); g.translate(hx, hyy); g.rotate(t * 0.3); g.drawImage(pickW(SP.f_rim, ww, DPR), -300 * s, -300 * s, 600 * s, 600 * s); g.restore();
-        if (ww > 30) for (let j = 0; j < 12; j++) {
-          const a = t * 0.3 + j * Math.PI / 6, cx = hx + Math.cos(a) * 266 * s, cy = hyy + Math.sin(a) * 266 * s, cw = 92 * s;
-          g.save(); g.translate(cx, cy); g.rotate(Math.sin(t * 1.3 + j) * 0.06); g.drawImage(pickW(SP["f_cab" + (j % 4)], cw, DPR), -cw / 2, -4 * s, cw, 107 * s); g.restore();
-        }
-        if (ww > 40) chase(g, t, 24, (i) => { const a = t * 0.3 + i * Math.PI / 12; return [hx + Math.cos(a) * 266 * s, hyy + Math.sin(a) * 266 * s]; }, 11 * s);
-      }
-      if (on) g.restore();
-      draw(m, sx, sy, ww, clip);
-      if (hyy < clip && ww > 30) clock(g, hx, hyy, 46 * s);   // the hub is a clock (the real time)
       return true;
     }
     if (k === "f_swing") {   // the chairs fly round on their chains, swung right out
@@ -788,6 +887,35 @@ window.FAIRGROUND = (() => {
     return true;
   }
 
+  // the giant wheel over the road: the rim turning, sixteen gondolas swinging as they go round, the bulbs chasing round
+  // the rim, then the legs and the banner in front, the hub's clock. It fades in from the far end of the view and fades
+  // out once it's overhead (by then it's all off the top and sides of the screen), so it never pops on or off.
+  function giantWheel(g, sx, sy, ww, clip, t, SP, DPR) {
+    const W = g.canvas.width / DPR, r = ww / W, a = clamp((r - 0.075) / 0.06, 0, 1) * clamp((3.2 - r) / 1, 0, 1);
+    if (a <= 0.01) return;
+    const s = ww / 1000, X = (bx) => sx + (bx - 500) * s, Y = (by) => sy - (GG - by) * s;
+    if (X(1000) < 0 || X(0) > W) return;
+    const on = clipOn(g, clip); g.globalAlpha = a;
+    const hx = X(GHUB[0]), hy = Y(GHUB[1]), rs = GR * s, spin = t * 0.22;
+    if (hy - rs * 1.1 < (clip == null ? 1e9 : clip)) {
+      g.save(); g.translate(hx, hy); g.rotate(spin); const rw = 720 * s; g.drawImage(pickW(SP.f_gwrim, rw, DPR), -rw / 2, -rw / 2, rw, rw); g.restore();
+      if (ww > 40) {
+        const cw = 106 * s, chh = 132 * s;
+        for (let j = 0; j < 16; j++) {
+          const an = spin + j * Math.PI / 8, cx = hx + Math.cos(an) * rs, cy = hy + Math.sin(an) * rs;
+          if (cx < -cw || cx > W + cw || cy - chh > H0(g, DPR)) continue;
+          g.save(); g.translate(cx, cy); g.rotate(Math.sin(t * 1.4 + j * 0.9) * 0.09 - Math.cos(an) * 0.04); g.drawImage(pickW(SP["f_gcab" + (j % 4)], cw, DPR), -cw / 2, -6 * s, cw, chh); g.restore();
+        }
+        chase(g, t, 32, (i) => { const an = spin + i * Math.PI / 16; return [hx + Math.cos(an) * rs, hy + Math.sin(an) * rs]; }, 9 * s);
+      }
+    }
+    const fm = SP.f_gwframe; g.drawImage(pickW(fm, ww, DPR), X(0), Y(0), ww, GG * s);
+    if (ww > 60) clock(g, hx, hy, 44 * s);
+    if (ww > 50) chase(g, t + 0.5, 13, (i) => [X(296 + i * 34), Y(GBY + 5)], 6 * s);   // bulbs along the banner's top
+    g.globalAlpha = 1; if (on) g.restore();
+  }
+  const H0 = (g, DPR) => g.canvas.height / DPR;
+
   // ---------- atmosphere over the view: balloons floating up into the sky, confetti puffs popping overhead ----------
   let fxSeed = 7; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
   const balloons = [], conf = []; let last = 0, confT = 1.5;
@@ -827,10 +955,10 @@ window.FAIRGROUND = (() => {
       const gr = g.createLinearGradient(0, 0, 0, h * 0.5); gr.addColorStop(0, "#5ab9f2"); gr.addColorStop(1, "#dcf1f7"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       g.fillStyle = "#c4e3c6"; g.beginPath(); g.moveTo(0, h * 0.5); g.quadraticCurveTo(w * 0.3, h * 0.36, w * 0.6, h * 0.46); g.quadraticCurveTo(w * 0.85, h * 0.38, w, h * 0.44); g.lineTo(w, h * 0.52); g.lineTo(0, h * 0.52); g.fill();
       g.fillStyle = GRASS[0]; g.fillRect(0, h * 0.5, w, h * 0.5);
-      const wb = SP.f_bigwheel[0], rim = SP.f_rim[0], bw = w * 0.3, bh = bw * wb.height / wb.width, bx = w * 0.7, by = h * 0.82;
-      g.drawImage(rim, bx - bw / 2, by - bh - bw * 0.0, bw, bw);
-      for (let j = 0; j < 12; j++) { const a = j * Math.PI / 6, cw = bw * 0.15, cx = bx + Math.cos(a) * bw * 0.443, cy = by - bh + bw / 2 + Math.sin(a) * bw * 0.443; g.drawImage(SP["f_cab" + (j % 4)][0], cx - cw / 2, cy, cw, cw * 1.16); }
-      g.drawImage(wb, bx - bw / 2, by - bh, bw, bh);
+      const fm = SP.f_gwframe[0], bw = w * 0.42, k2 = bw / 1000, bx = w * 0.66, by = h * 0.86, hx = bx + (GHUB[0] - 500) * k2, hy = by - (GG - GHUB[1]) * k2;
+      g.drawImage(SP.f_gwrim[0], hx - 360 * k2, hy - 360 * k2, 720 * k2, 720 * k2);
+      for (let j = 0; j < 16; j++) { const a = j * Math.PI / 8, cw = 106 * k2; g.drawImage(SP["f_gcab" + (j % 4)][0], hx + Math.cos(a) * GR * k2 - cw / 2, hy + Math.sin(a) * GR * k2, cw, cw * 1.25); }
+      g.drawImage(fm, bx - bw / 2, by - GG * k2, bw, GG * k2);
       g.fillStyle = KERB[0]; g.beginPath(); g.moveTo(w * 0.44, h * 0.5); g.lineTo(w * 0.56, h * 0.5); g.lineTo(w * 0.95, h); g.lineTo(w * 0.05, h); g.fill();
       g.fillStyle = ROAD[0]; g.beginPath(); g.moveTo(w * 0.455, h * 0.5); g.lineTo(w * 0.545, h * 0.5); g.lineTo(w * 0.9, h); g.lineTo(w * 0.1, h); g.fill();
       // a belt across the road with its arrows
@@ -855,8 +983,10 @@ window.FAIRGROUND = (() => {
     const M = A.mips; SPR = SP;
     for (let v = 0; v < 3; v++) SP["f_tent" + v] = M(tent(v));
     [YEL, CORAL, TEAL].forEach((c, ci) => { for (let f = 0; f < 3; f++) SP["f_pen" + ci + f] = M(pennant(c, f)); });
-    SP.f_bigtop = M(bigtop()); SP.f_bigwheel = M(wheelBase()); SP.f_rim = M(wheelRim());
-    [CORAL, TEAL, YEL, PINK].forEach((c, i) => { SP["f_cab" + i] = M(cabin(c)); });
+    SP.f_bigtop = M(bigtop());
+    SP.f_gwframe = M(gwFrame()); SP.f_gwrim = M(gwRim()); [CORAL, TEAL, YEL, PINK].forEach((c, i) => { SP["f_gcab" + i] = M(gwCab(c)); });
+    for (let v = 0; v < 3; v++) SP["f_row" + v] = M(midway(v));
+    SP.f_lamp = M(fairLamp()); SP.f_bcart = M(balloonCart());
     SP.f_carousel = M(carouselBody()); SP.f_horse0 = M(horse(CREAM, TEAL)); SP.f_horse1 = M(horse(WOODL, CORAL));
     SP.f_helter = M(helter()); SP.f_floss = M(stall("floss")); SP.f_apples = M(stall("apples"));
     SP.f_coconut = M(coconut()); SP.f_ducks = M(duckGallery()); SP.f_duck = M(duck()); SP.f_rings = M(ringToss());
@@ -866,9 +996,9 @@ window.FAIRGROUND = (() => {
     SP.f_swing = M(swingBase()); [CORAL, TEAL, YEL, BLUE].forEach((c, i) => { SP["f_chair" + i] = M(swingChair(c)); });
     bakeClownThings(SP);
     onClowns = () => { if (SPR) bakeClownThings(SPR); };
-    Object.assign(WORLD_W, { f_tent0: 1150, f_tent1: 1150, f_tent2: 1150, f_bigtop: 6200, f_bigwheel: 5600, f_carousel: 3300, f_helter: 1700, f_swing: 2600,
+    Object.assign(WORLD_W, { f_tent0: 1600, f_tent1: 1600, f_tent2: 1600, f_bigtop: 6200, f_carousel: 3300, f_helter: 1700, f_swing: 2600,
       f_floss: 950, f_apples: 950, f_coconut: 1200, f_ducks: 1350, f_rings: 1100, f_striker: 470, f_prizes: 1150, f_fortune: 680,
-      f_bonk: 1250, f_stilts: 520, f_stilts0: 520, f_stilts1: 520, f_bandstand: 1700, f_lights0: 1150, f_lights1: 1150, f_lights00: 1150, f_lights01: 1150, f_lights10: 1150, f_lights11: 1150, f_balloons: 480 });
+      f_bonk: 1250, f_stilts: 520, f_stilts0: 520, f_stilts1: 520, f_bandstand: 1700, f_gwheel: GW, f_row0: 3600, f_row1: 3600, f_row2: 3600, f_lamp: 700, f_bcart: 900, f_lights0: 1150, f_lights1: 1150, f_lights00: 1150, f_lights01: 1150, f_lights10: 1150, f_lights11: 1150, f_balloons: 480 });
     GLOW = glowArt();
     FLOAT = [CORAL, YEL, TEAL, PINK].map(floatBalloon);
     TW = A.bake(40, 40, (g) => { tw(g, 20, 20, 17); fs(g, CREAM, 3); });

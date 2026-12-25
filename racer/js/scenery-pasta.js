@@ -17,6 +17,10 @@
 window.PASTA = (() => {
   "use strict";
   const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  // (art round 3, clip audit) bake with a margin, pt on top and pl each side, so a puff, cherry or glow that bulges past
+  // the old edge isn't cut flat; the art keeps its size and place (WORLD_W grows with pl, see bakeAll)
+  const PADS = {};
+  function padBake(key, pl, pt, w, h, fn, res) { if (key) PADS[key] = [pl, w]; return bake(w + 2 * pl, h + pt, (g) => { g.translate(pl, pt); fn(g, w, h); }, res); }
   const CREAM = "#fffaf3", PASTA = "#ffd36b", PASTAD = "#efb44a", PASTAL = "#fff0b0", SPIN = "#9fd46a", SPIND = "#7cbf52",
     TOMP = "#ff9f6e", TOMPD = "#ec7f50", SAUCE = "#e8503c", SAUCED = "#c93e2e", SAUCEL = "#ff8a6a", CHEESE = "#ffd84d",
     CHEESED = "#f2b630", CHEESEH = "#eaa92a", MEAT = "#b5643c", MEATD = "#934a2b", MEATL = "#d58a5c", BASIL = "#3fae55",
@@ -249,7 +253,7 @@ window.PASTA = (() => {
   }
   function blanket(v) {   // a checked picnic blanket with a basket, bread, cheese, a jar of sauce
     const col = [CORAL, TEAL, GOLD][v];
-    return bake(520, 260, (g) => {
+    return padBake("blanket" + v, 30, 0, 520, 260, (g) => {
       shadow(g, 260, 236, 240, 18);
       g.save(); g.translate(260, 200); g.transform(1, 0, -0.35, 0.42, 0, 0); checks(g, -230, -120, 460, 240, 8, col); g.restore();
       // the basket
@@ -314,7 +318,7 @@ window.PASTA = (() => {
     }, 1);
   }
   function signBoard(a, b, w, h, deco) {
-    return bake(w, h, (g) => {
+    return padBake(null, 0, 36, w, h, (g) => {
       shadow(g, w / 2, h - 6, w * 0.42, 6);
       for (const x of [w * 0.22, w * 0.78]) { rr(g, x - 9, h * 0.4, 18, h * 0.6 - 4, 8); fs(g, BREAD, 5); }
       rr(g, 12, 18, w - 24, h * 0.52, 22); fs(g, CREAM, 7);
@@ -346,7 +350,7 @@ window.PASTA = (() => {
     });
   }
   function mount() {   // Meatball Mountain: a great heap of meatballs, sauce running down, a parmesan snowcap, a basil flag
-    return bake(1400, 900, (g) => {
+    return padBake("mmount", 50, 0, 1400, 900, (g) => {
       seed = 21;
       const balls = [];
       for (let row = 0; row < 9; row++) {
@@ -411,7 +415,7 @@ window.PASTA = (() => {
   }
   function bows(v) {   // bow-tie (farfalle) flowers on stems: pinched in the middle, ruffled ends
     const cols = [[PASTA, PASTAD], [SPIN, SPIND], ["#ffa6c0", "#f080a2"]];
-    return bake(320, 250, (g) => {
+    return padBake("bows" + v, 40, 12, 320, 250, (g) => {
       shadow(g, 160, 242, 130, 8);
       seed = 61 + v * 7;
       const heads = [];
@@ -653,6 +657,7 @@ window.PASTA = (() => {
   const NOODLE = "#ffe39a", HANG = "#f2c66a";
   let cT = -1; const prev = [];
   function cable(g, sp, sx, sy, ww, clip, t, draw, SP) {
+    const Wv = g.canvas.width / DPRn, LWX = Wv * 0.011;   // (art round 3: no gigantic cables right by the camera)
     if (t !== cT) { cT = t; prev.length = 0; }
     const B = TR.bridges[sp.b], rw = ww * 1300 / WW[sp.kind], vk = ww / WW[sp.kind], P = prev[sp.b];
     if (!sp.tower && !sp.anchor && rw < 4 && sp.n % 6 !== 1) return;
@@ -661,31 +666,31 @@ window.PASTA = (() => {
     const off = B.cx * rw, yT = sy - (sp.h + wob) * vk, yR = sy - B.rail * vk, xl = sx - off, xr = sx + off;
     const clipIt = clip < sy - 1;
     if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
-    g.lineCap = "round";
+    g.lineCap = "round"; const fadeA = Math.max(0, Math.min(1, (Wv * 2.4 - rw) / (Wv * 1.1))); if (fadeA <= 0) { if (clipIt) g.restore(); return; } g.globalAlpha = fadeA;   // fades out over the last few road pieces
     if (!sp.tower && !sp.anchor && rw > 2.5) {   // the hangers: thin strands of spaghetti
       g.beginPath(); g.moveTo(xl, sy); g.lineTo(xl, yT); g.moveTo(xr, sy); g.lineTo(xr, yT);
-      g.strokeStyle = HANG; g.lineWidth = Math.max(0.7, rw * 0.022); g.stroke();
+      g.strokeStyle = HANG; g.lineWidth = Math.min(Math.max(0.7, rw * 0.022), LWX); g.stroke();
     }
     if (P) {   // the main cables: fat spaghetti with a brown outline
-      const lw = Math.max(1.2, (rw + P.rw) / 2 * 0.07);
+      const lw = Math.min(Wv * 0.0062, Math.max(1.2, (rw + P.rw) / 2 * 0.07));
       g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
-      g.strokeStyle = O; g.lineWidth = lw + Math.max(1, lw * 0.6); g.stroke();
-      g.strokeStyle = NOODLE; g.lineWidth = lw; g.stroke();
+      g.strokeStyle = O; g.lineWidth = Math.min(lw + Math.max(1, lw * 0.6), LWX); g.stroke();
+      g.strokeStyle = NOODLE; g.lineWidth = Math.min(lw, LWX); g.stroke();
       if (!sp.tower && !P.tower) {   // the hand rail: a breadstick
         g.beginPath(); g.moveTo(P.xl, P.yR); g.lineTo(xl, yR); g.moveTo(P.xr, P.yR); g.lineTo(xr, yR);
-        g.strokeStyle = O; g.lineWidth = Math.max(1.2, rw * 0.05); g.stroke(); g.strokeStyle = BREAD; g.lineWidth = Math.max(0.8, rw * 0.032); g.stroke();
+        g.strokeStyle = O; g.lineWidth = Math.min(Math.max(1.2, rw * 0.05), LWX); g.stroke(); g.strokeStyle = BREAD; g.lineWidth = Math.min(Math.max(0.8, rw * 0.032), LWX); g.stroke();
       }
     }
-    if (!sp.tower && !sp.anchor && rw > 2) for (const x of [xl, xr]) { g.beginPath(); g.moveTo(x, sy); g.lineTo(x, yR); g.strokeStyle = BREADD; g.lineWidth = Math.max(0.8, rw * 0.03); g.stroke(); }
+    if (!sp.tower && !sp.anchor && rw > 2) for (const x of [xl, xr]) { g.beginPath(); g.moveTo(x, sy); g.lineTo(x, yR); g.strokeStyle = BREADD; g.lineWidth = Math.min(Math.max(0.8, rw * 0.03), LWX); g.stroke(); }
     if (sp.anchor) for (const x of [xl, xr]) draw(SP.panchor, x, sy, rw * 520 / 1300, clip);
     if (!sp.tower && !sp.anchor && sp.n % 8 === 3 && rw > 3) {   // a meatball hanging off the cable here and there, swaying
       const s = Math.max(3, rw * 0.12), sw = Math.sin(t * 1.6 + sp.n) * s * 0.15;
       for (const x of [xl, xr]) {
-        g.beginPath(); g.moveTo(x, yT); g.lineTo(x + sw, yT + s * 0.6); g.strokeStyle = HANG; g.lineWidth = Math.max(0.8, s * 0.06); g.stroke();
+        g.beginPath(); g.moveTo(x, yT); g.lineTo(x + sw, yT + s * 0.6); g.strokeStyle = HANG; g.lineWidth = Math.min(Math.max(0.8, s * 0.06), LWX); g.stroke();
         g.drawImage(A.pick(SPR.mball, s * DPRn), x + sw - s / 2, yT + s * 0.5, s, s);
       }
     }
-    if (clipIt) g.restore();
+    g.globalAlpha = 1; if (clipIt) g.restore();
     prev[sp.b] = { xl, xr, yT, yR, rw, tower: !!sp.tower };
   }
 
@@ -839,6 +844,7 @@ window.PASTA = (() => {
       pot: 1700, lamp: 360, pbunt: 3300, psign: 1100, msign: 800, vsign: 900, cwheel: 1700, wedge0: 700, wedge1: 700, mmount: 9000, mpile: 800, umbrella: 1300,
       mbounce: 520, basil: 700, bows0: 640, bows1: 640, bows2: 640, tomato: 520, penne: 900, bubble: 420,
       fusilli0: 950, fusilli1: 880, fusilli2: 920 });
+    for (const k in PADS) if (PADS[k][0] && WORLD_W[k]) WORLD_W[k] *= (PADS[k][1] + 2 * PADS[k][0]) / PADS[k][1];   // padded sides: same size art
     WW = WORLD_W; SPR = SP;
     FLAKE = A.bake(16, 16, (g) => { g.beginPath(); g.moveTo(3, 6); g.lineTo(11, 3); g.lineTo(13, 10); g.lineTo(5, 13); g.closePath(); g.fillStyle = "#fff6dc"; g.fill(); g.strokeStyle = "rgba(170,120,70,.6)"; g.lineWidth = 1.2; g.stroke(); }, 1);
   }

@@ -46,8 +46,15 @@
   road(30, 70, 30, 3.0, 0);                         //   and right
   mark("glade");   road(20, 60, 20, 0, 0);          // the glade straight: beetles crossing
   mark("gate");    road(0, 50, 0, 0, 0);            // to the root arch at the foot of the great tree
-  mark("spiral");  road(30, 370, 30, -3.6, 25);     // THE SPIRAL: round and round the trunk, climbing all the way
-  mark("branch");  road(20, 70, 20, 1.6, 1);        // out along a great branch, high in the canopy
+  // THE SPIRAL: round and round the trunk, climbing all the way. Art round 2 (Jaime never noticed the climb): it rises
+  // far higher now, and in surges: a steep ramp up the bark, an easier bit, another ramp... so you SEE the road ahead
+  // climbing up round the trunk, and the forest sinks away below you (js/scenery-jungle.js). The same length and bend.
+  mark("spiral");
+  { const n0 = 30, n1 = 370, n2 = 30, tot = n0 + n1 + n2, y0 = lastY(), RISE = 7400, WAVES = 5, AMP = 0.72;
+    const f = (p) => p - AMP * Math.sin(2 * Math.PI * WAVES * p) / (2 * Math.PI * WAVES);
+    for (let n = 0; n < tot; n++) add(n < n0 ? ease.in(0, -3.6, n / n0) : n < n0 + n1 ? -3.6 : ease.inOut(-3.6, 0, (n - n0 - n1) / n2), y0 + RISE * f((n + 1) / tot)); }
+  mark("top");     road(0, 36, 0, 0, 0);            // THE TOP: a round wooden lookout in the crown, lanterns all round
+  mark("branch");  road(20, 34, 20, 1.6, 1);        // out along a great branch, high in the canopy
   lin(6, 90);                                       // the branch tip curls up a little...
   const HOP2 = segs.length - 1;
   mark("gap");     road(0, 7, 0, 0, 0);             // ...the gap to the next branch (hopped)
@@ -66,8 +73,8 @@
   mark("drop");    for (let n = 1; n <= 3; n++) add(0, Y0 + flight(n / V) - clear(n / V));   // the edge (a sheer bit, never seen)
   mark("slope");   for (let n = 4; n <= FLY * V; n++) add(0, Y0 + flight(n / V) - clear(n / V));
   { const g0 = (flight(FLY) - flight(FLY - 1 / V)); let y = lastY(), gr = g0; for (let n = 0; n < 40; n++) { gr *= 0.9; y += gr; add(0, y); } }   // levelling out                 // a giant mossy root running down to the floor: you land on it
-  mark("floor2");  road(30, 100, 30, 2.8, -4);      // the forest floor again, more beetles
-  mark("home");    road(30, 70, 30, -2.4, 0);       // round home to the start
+  mark("floor2");  road(30, 100, 30, 2.8, -9);      // the forest floor again, more beetles (rolling downhill: the jungle slopes away from the tree)
+  mark("home");    road(30, 70, 30, -2.4, -8);      // round home to the start
   const fixY = lastY();
   road(0, 40, 0, 0, -fixY / SEG);
   road(0, 40, 0, 0, 0);
@@ -76,10 +83,16 @@
 
   const range = (a, b, f) => { for (let i = a; i < b; i++) f(segs[((i % N) + N) % N], i); };
   const seg = (i) => segs[((i % N) + N) % N];
-  const TOP = segs[at.branch].p1.world.y;
-  for (const s of segs) s.alt = Math.max(0, Math.min(1, s.p1.world.y / TOP));   // how high up (0 floor, 1 canopy)
+  // how high up (0 the forest floor, 1 the crown): up the spiral by height, all of the top in the canopy, then down the root
+  const Y0S = segs[at.spiral].p1.world.y, TOP = segs[at.top].p1.world.y, YL = segs[at.floor2].p1.world.y;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  for (const s of segs) s.alt = 0;
+  range(at.spiral, at.top, (s) => { s.alt = clamp01((s.p1.world.y - Y0S) / (TOP - Y0S)); s.climb = (s.i - at.spiral) / (at.top - at.spiral); });
+  range(at.top, at.drop, (s) => { s.alt = 1; });
+  range(at.drop, at.floor2, (s) => { s.alt = clamp01((s.p1.world.y - YL) / (TOP - YL)); });
   range(at.gate, at.spiral, (s) => { s.zone = "gate"; });
-  range(at.spiral, at.branch, (s) => { s.zone = "trunk"; s.wood = true; s.wall = 1.3; });
+  range(at.spiral, at.top, (s) => { s.zone = "trunk"; s.wood = true; s.wall = 1.3; });
+  range(at.top, at.branch, (s) => { s.zone = "top"; s.wood = true; s.wall = 1.3; });
   range(at.branch, at.bridge, (s) => { s.zone = "branch"; s.wall = 1.25; });
   range(GAP0, GAP1, (s) => { s.zone = "gap"; s.gap = true; });
   range(at.bridge, at.last, (s) => { s.zone = "bridge"; s.deck = true; s.wall = 1.2; });
@@ -94,23 +107,26 @@
   const S = (i, kind, x, o) => { const s = seg(i); s.sprites.push(Object.assign({ kind, x }, o || {})); return s; };
   let seed = 41; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
   const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const PANELS = [0, 3, 1, 0, 4, 2, 0, 3, 1, 4, 0, 2];   // bark panels up the spiral: 3 a beetle's front door, 4 a lantern and a window
   const BIG = ["jtree0", "jtree1", "jtree2"], LEAVES = ["leaf0", "leaf1", "leaf2"], SMALL = ["fern", "fern", "mush0", "mush1", "glowmush", "gflower", "gflower"];
   for (let i = 0; i < N; i += 3) {
     const s = seg(i), z = s.zone;
-    if (z === "trunk") {   // the bark wall on the inside, the railing on the outside
-      if (i % 2 === 0) S(i, "bark" + ((i / 2) % 3), -2.05, { ph: i });
-      if (i % 6 === 0) S(i, "jrail", 1.42);
+    if (z === "trunk" || z === "top") {   // the bark wall on the inside (doors, lanterns, knot holes), a low rail outside
+      // up: the next turn of the spiral passes overhead, along the bark above you (not on the last turn)
+      if (i % 6 === 0) S(i, "bark" + PANELS[(i / 6) % PANELS.length], -2.05, { ph: i, up: z === "trunk" && s.climb < 0.84 });
+      if (i % 6 === 0) S(i, "jrail", 1.4);
+      if (z === "top") { if (i % 12 === 6) { S(i, "lpost", 1.62, { ph: i }); S(i, "lpost", -1.55, { ph: i + 3 }); } if (i % 12 === 0) S(i, "canopy" + (i % 24 ? 0 : 1), -3.6 - rnd()); continue; }
       if (i % 24 === 9) S(i, rnd() < 0.5 ? "shelf" : "glowmush", -1.5);   // bracket fungi and glowing mushrooms on the trunk
-      if (i % 30 === 15 && s.alt > 0.25) S(i, "canopy" + (i % 2), 4.6 + rnd() * 3);   // treetops far below, outside
+      if (i % 45 === 24 && s.climb > 0.05 && s.climb < 0.95) S(i, "tbranch" + (Math.floor(i / 45) % 2), 0, { wide: true, ph: i });   // a great branch you pass under
       continue;
     }
     if (z === "branch" || z === "gap") {   // up in the canopy: leaf clouds either side, a twig or two
       if (z === "gap") continue;
-      if (i % 6 === 0) for (const side of [-1, 1]) S(i, "canopy" + (rnd() < 0.5 ? 0 : 1), side * (2.4 + rnd() * 2.6));
+      if (i % 9 === 0) for (const side of [-1, 1]) S(i, "canopy" + (rnd() < 0.5 ? 0 : 1), side * (2.6 + rnd() * 3), { sunk: true });   // neighbours' treetops peeking up
       if (rnd() < 0.25) S(i, "twig", (rnd() < 0.5 ? -1 : 1) * 1.55);
       continue;
     }
-    if (z === "bridge") { if (i % 6 === 0) { S(i, "rope", -1.32); S(i, "rope", 1.32); } if (i % 12 === 0) S(i, "canopy" + (i % 2), (i % 24 ? -1 : 1) * (3 + rnd() * 2)); continue; }
+    if (z === "bridge") { if (i % 6 === 0) { S(i, "rope", -1.32); S(i, "rope", 1.32); } if (i % 12 === 0) S(i, "canopy" + (i % 2), (i % 24 ? -1 : 1) * (3 + rnd() * 2), { sunk: true }); continue; }
     if (z === "drop") continue;
     if (z === "slope") {   // the mossy root: moss and mushrooms down its sides
       for (const side of [-1, 1]) if (rnd() < 0.3) S(i, pick(["mush0", "glowmush", "fern"]), side * (1.75 + rnd() * 0.5));
@@ -140,6 +156,8 @@
   S(HOP1, "rootramp", 0, { wide: true });
   S(at.gate + 36, "rootgate", 0, { wide: true });
   S(at.gate + 6, "jsign", -2.3);
+  S(at.top + 3, "crowngate", 0, { wide: true });   // THE TOP: a leafy arch with lanterns, "Top of the Great Tree"
+  S(at.spiral + 216, "hsign0", 1.62); S(at.spiral + 366, "hsign1", 1.62);   // how far up you are, on the railing
   S(LIP - 24, "jumpsign", 1.75); S(LIP - 24, "jumpsign", -1.75);
   S(HOP2 - 10, "jumpsign", 1.5);
   // the start arch

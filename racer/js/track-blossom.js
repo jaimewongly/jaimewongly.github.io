@@ -90,22 +90,22 @@
         const r = rnd();
         if (r < 0.22) S(i, "lily" + (rnd() < 0.5 ? 0 : 1), sd * (w[0] + 0.5 + rnd() * 3.5), { ph: rnd() * 6 });
         else if (r < 0.36) S(i, "koi", sd * (w[0] + 0.6 + rnd() * 3.2), { ph: rnd() * 6, c: (rnd() * 4) | 0, seg: i });
-        if (w[1] < 9 && rnd() < 0.3) S(i, "tree" + r3(), sd * (w[1] + 0.6 + rnd() * 2), { ph: rnd() * 6 });
+        if (w[1] < 9 && rnd() < 0.3) S(i, "btree" + r3(), sd * (w[1] + 0.6 + rnd() * 2), { ph: rnd() * 6 });
         continue;
       }
       if (s.onsen && sd < 0) continue;   // the springs are placed below
       const r = rnd(), far = 3.0 + rnd() * 3.2;
-      if (z === "village" || z === "lane") { if (r < 0.2) S(i, "tree" + r3(), sd * (4.8 + rnd() * 2.5), { ph: rnd() * 6 }); else if (r < 0.32) S(i, "azalea" + (rnd() < 0.5 ? 0 : 1), sd * (2.0 + rnd() * 0.3)); }
-      else if (z === "terrace" || z === "descent" || z === "ridge") { if (r < 0.32) S(i, "tree" + r3(), sd * far, { ph: rnd() * 6 }); else if (r < 0.46) S(i, "azalea" + (rnd() < 0.5 ? 0 : 1), sd * (1.8 + rnd() * 1.2)); else if (r < 0.52) S(i, "bamboo", sd * (2.4 + rnd() * 1.5), { ph: rnd() * 6 }); }
-      else if (z === "falls") { if (sd < 0) { if (r < 0.3) S(i, "bamboo", -(1.9 + rnd() * 2.2), { ph: rnd() * 6 }); else if (r < 0.52) S(i, "tree" + r3(), -(3.4 + rnd() * 2.5), { ph: rnd() * 6 }); else if (r < 0.62) S(i, "rocks", -(1.8 + rnd() * 0.6)); } }
-      else { if (r < 0.34) S(i, "tree" + r3(), sd * far, { ph: rnd() * 6 }); else if (r < 0.5) S(i, "azalea" + (rnd() < 0.5 ? 0 : 1), sd * (1.9 + rnd() * 1.0)); else if (r < 0.56) S(i, "bamboo", sd * (2.6 + rnd() * 1.6), { ph: rnd() * 6 }); }
+      if (z === "village" || z === "lane") { if (r < 0.2) S(i, "btree" + r3(), sd * (4.8 + rnd() * 2.5), { ph: rnd() * 6 }); else if (r < 0.32) S(i, "azalea" + (rnd() < 0.5 ? 0 : 1), sd * (2.0 + rnd() * 0.3)); }
+      else if (z === "terrace" || z === "descent" || z === "ridge") { if (r < 0.32) S(i, "btree" + r3(), sd * far, { ph: rnd() * 6 }); else if (r < 0.46) S(i, "azalea" + (rnd() < 0.5 ? 0 : 1), sd * (1.8 + rnd() * 1.2)); else if (r < 0.52) S(i, "bamboo", sd * (2.4 + rnd() * 1.5), { ph: rnd() * 6 }); }
+      else if (z === "falls") { if (sd < 0) { if (r < 0.3) S(i, "bamboo", -(1.9 + rnd() * 2.2), { ph: rnd() * 6 }); else if (r < 0.52) S(i, "btree" + r3(), -(3.4 + rnd() * 2.5), { ph: rnd() * 6 }); else if (r < 0.62) S(i, "rocks", -(1.8 + rnd() * 0.6)); } }
+      else { if (r < 0.34) S(i, "btree" + r3(), sd * far, { ph: rnd() * 6 }); else if (r < 0.5) S(i, "azalea" + (rnd() < 0.5 ? 0 : 1), sd * (1.9 + rnd() * 1.0)); else if (r < 0.56) S(i, "bamboo", sd * (2.6 + rnd() * 1.6), { ph: rnd() * 6 }); }
     }
   }
   // ---------- THE BLOSSOM TUNNEL: an arch of cherry trees every 4 road pieces, both sides meeting overhead ----------
   for (let i = at.tunnel - 6, n = 0; i < at.pond + 4; i += 4, n++) S(i, "arch" + (n % 2), 0, { wide: true, seg: i, ph: n * 1.7, n });
   // stone lanterns between the trunks, more blossom trees behind them, a little shrine now and then
   for (let i = at.tunnel + 7; i < at.pond - 4; i += 12) { S(i, "tlant", -1.58, { ph: i * 0.37 }); S(i + 6, "tlant", 1.58, { ph: i * 0.29 }); }
-  for (let i = at.tunnel; i < at.pond; i += 8) { S(i + 1, "tree" + (i % 3), -(2.4 + rnd() * 2.2), { ph: rnd() * 6 }); S(i + 5, "tree" + ((i + 1) % 3), 2.4 + rnd() * 2.2, { ph: rnd() * 6 }); }
+  for (let i = at.tunnel; i < at.pond; i += 8) { S(i + 1, "btree" + (i % 3), -(2.4 + rnd() * 2.2), { ph: rnd() * 6 }); S(i + 5, "btree" + ((i + 1) % 3), 2.4 + rnd() * 2.2, { ph: rnd() * 6 }); }
   S(at.tunnel - 24, "tsign", -2.0); S(at.tunnel - 24, "tsign", 2.0);
   // ---------- the koi pond and the vermilion arched bridge ----------
   for (let i = at.bridge; i < at.isle; i += 2) { S(i, "vrail", -1.28); S(i, "vrail", 1.28); }
@@ -118,7 +118,7 @@
   S(at.torii, "toriiG", 0, { wide: true, seg: at.torii, n: 0 });
   for (let i = at.torii + 6, n = 1; i < at.temple - 6; i += 5, n++) S(i, "torii", 0, { wide: true, seg: i, n });
   for (let i = at.torii + 3; i < at.temple; i += 10) { S(i, "tlant", -1.9, { ph: i * 0.31 }); S(i, "tlant", 1.9, { ph: i * 0.23 }); }
-  for (let i = at.torii; i < at.temple; i += 6) { S(i + 2, "tree" + (i % 3), -(3.0 + rnd() * 2.2), { ph: rnd() * 6 }); S(i + 4, "tree" + ((i + 2) % 3), 3.0 + rnd() * 2.2, { ph: rnd() * 6 }); }
+  for (let i = at.torii; i < at.temple; i += 6) { S(i + 2, "btree" + (i % 3), -(3.0 + rnd() * 2.2), { ph: rnd() * 6 }); S(i + 4, "btree" + ((i + 2) % 3), 3.0 + rnd() * 2.2, { ph: rnd() * 6 }); }
   S(at.torii + 118, "pagoda", -5.2, { seg: at.torii + 118 });
   S(at.torii + 104, "belfry", 3.6, { seg: at.torii + 104 });
   S(at.torii - 16, "ssign", -2.0);
