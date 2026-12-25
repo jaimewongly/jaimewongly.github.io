@@ -1,8 +1,12 @@
 // Toot Toot Rally: the beauty layer for Castle in the Clouds (js/track-sky.js), floating islands and suspension bridges.
-// A golden-hour pastel sky (lilac up high, pink and peach low, a big low sun, a rainbow), puffy cloud ranges far off with
-// a distant castle and two floating isles, waterfalls spilling off them. Below the road: the cloud sea, drifting. By the
-// road: green island tops with earthy cliff edges, blossom trees, cloud houses, hot-air balloons, floating isles with
-// waterfalls, rock spires, a rainbow arch, the castle's walls, round towers, keep and two gatehouses.
+// A luminous blue sky (deep blue up high, aqua then pale gold at the horizon, the sun's soft rays turning slowly, a
+// rainbow), sunlit cloud ranges far off with floating isles, waterfalls spilling off them, and THE HIGH CASTLE: a grand
+// castle on its own floating island (layered towers with blue cones and gold trim, banners, a rose window, falls pouring
+// into the clouds) seen far off for much of the lap, growing on the way home until it towers over the gatehouse.
+// Below the road: the cloud sea, drifting. By the road: green island tops with earthy cliff edges, blossom trees, cloud
+// houses, hot-air balloons, floating isles, rock spires, a rainbow arch, the castle's walls, round towers, keep and two
+// grand gatehouses you drive through. The grand bridge is regal: gilded pillars, warm wood portals with a royal crest,
+// gold cupolas, brass cables with brass bands, a gold-and-wood railing.
 // THE BRIDGES: drawn live from the sprite pass, far to near: a hanger every 2 road pieces (a thin line from the deck up
 // to the main cable), and the main cable itself is the line joining each hanger's top to the next one's, so it swoops
 // down from the tower tops to mid-span and up again; string lights twinkle along it. The towers are baked pictures whose
@@ -17,8 +21,11 @@ window.SKYWORLD = (() => {
   const SOFT = "#9a6e50", CREAM = "#fffdf8", CORAL = "#f08a7a", CORALD = "#e46f61", TEAL = "#7cc9c0", YEL = "#ffe08a",
     GOLD = "#ffcf4d", GOLDD = "#f0a92c", PINK = "#ffb8c8", RED = "#e9675a", LILAC = "#b9a2ef", LILACD = "#9b82e0",
     MINT = "#9fe0bf", LOG = "#c88752", LOGD = "#a96a3e", WOODL = "#ebc690", STONE = "#f6e9da", STONED = "#e6d0bc",
-    LEAF = "#6cc48a", LEAFD = "#55ad74", BLOSSOM = "#ffb3c8", BLOSSOMD = "#f592ad", ROCK = "#c4b4d8", ROCKD = "#ab99c6",
-    WATER = "#6fd3e6", WATERL = "#c4f1f7", SKYB = "#8fc6f0";
+    LEAF = "#6cc48a", LEAFD = "#55ad74", BLOSSOM = "#ffb3c8", BLOSSOMD = "#f592ad", ROCK = "#e2c09a", ROCKD = "#c9a27c",
+    WATER = "#6fd3e6", WATERL = "#c4f1f7", SKYB = "#8fc6f0",
+    // the regal set: gilded brass, warm brown wood, royal blue roofs and banners, a cool blue shade under the clouds
+    BRASS = "#f0bd52", BRASSD = "#cf9433", BRASSL = "#ffe08a", WOODB = "#9a6236", WOODBD = "#7f4e2a", ROYAL = "#4a6fe0",
+    ROYALD = "#3a5ac6", ROYALL = "#7fa0f2", CSH = "#dde9f8", LIT = "#ffe9a8";
   const lerp = (a, b, p) => a + (b - a) * p;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const mod = (v, m) => ((v % m) + m) % m;
@@ -43,25 +50,40 @@ window.SKYWORLD = (() => {
   }
 
   // ---------- the bridges ----------
-  // the grand bridge tower: two tapered coral pillars, cream bands, lit arched windows, gold spire caps, two portals
+  // the grand bridge tower: two tapered gilded pillars, warm wood portals with gold trim and a crest, lit arched windows,
+  // brass bands with rivets and a domed gold cupola with a finial on each top
   // (760 x 1300 for 4940 world: the cable saddles sit at x 96 and 664, y 100, where the cable is 7800 up)
   function tower() {
     return bake(760, 1300, (g) => {
+      const rivets = (x0, x1, y) => { for (let x = x0; x <= x1; x += 22) { circ(g, x, y, 4); g.fillStyle = BRASSL; g.fill(); } };
       for (const [y0, y1] of [[300, 370], [650, 720]]) {
-        g.beginPath(); g.moveTo(120, y0); g.lineTo(640, y0); g.lineTo(640, y1 + 24); g.quadraticCurveTo(380, y1 - 40, 120, y1 + 24); g.closePath(); fs(g, CORAL, 7);
-        rr(g, 120, y0 - 8, 520, 22, 9); fs(g, CREAM, 5);
-        A.star(g, 380, y0 + 34, 17, 7.5); fs(g, GOLD, 4);
+        const arch = () => { g.beginPath(); g.moveTo(120, y0); g.lineTo(640, y0); g.lineTo(640, y1 + 24); g.quadraticCurveTo(380, y1 - 40, 120, y1 + 24); g.closePath(); };
+        arch(); fs(g, WOODB, 7);
+        g.save(); arch(); g.clip(); g.fillStyle = WOODBD; g.fillRect(0, y1 - 10, 760, 80); g.restore();
+        g.beginPath(); g.moveTo(132, y1 + 8); g.quadraticCurveTo(380, y1 - 54, 628, y1 + 8); g.strokeStyle = BRASS; g.lineWidth = 6; g.stroke();
+        rr(g, 112, y0 - 12, 536, 26, 10); fs(g, BRASS, 5); rivets(140, 620, y0 + 1);
+        // gold scrolls either side of the crest
+        for (const s of [-1, 1]) { g.beginPath(); g.moveTo(380 + s * 40, y0 + 36); g.bezierCurveTo(380 + s * 90, y0 + 20, 380 + s * 120, y0 + 60, 380 + s * 96, y0 + 66); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = 4; g.stroke(); circ(g, 380 + s * 96, y0 + 64, 7); fs(g, BRASS, 3); }
+        g.beginPath(); g.moveTo(352, y0 + 12); g.lineTo(408, y0 + 12); g.lineTo(408, y0 + 52); g.quadraticCurveTo(380, y0 + 76, 352, y0 + 52); g.closePath(); fs(g, ROYAL, 5);
+        A.star(g, 380, y0 + 40, 15, 6.5); fs(g, BRASSL, 3.5);
       }
       for (const x of [96, 664]) {
-        g.beginPath(); g.moveTo(x - 48, 1300); g.lineTo(x - 37, 150); g.lineTo(x + 37, 150); g.lineTo(x + 48, 1300); g.closePath(); fs(g, CORAL, 7);
-        g.beginPath(); g.moveTo(x - 32, 1296); g.lineTo(x - 24, 160); g.lineTo(x - 11, 160); g.lineTo(x - 15, 1296); g.closePath(); g.fillStyle = "rgba(255,255,255,.22)"; g.fill();
-        g.beginPath(); g.moveTo(x + 22, 1296); g.lineTo(x + 18, 160); g.lineTo(x + 34, 160); g.lineTo(x + 44, 1296); g.closePath(); g.fillStyle = "rgba(160,60,60,.14)"; g.fill();
-        for (const y of [560, 960]) { rr(g, x - 50, y, 100, 26, 9); fs(g, CREAM, 5); }
-        for (const y of [250, 800, 1110]) { g.beginPath(); g.moveTo(x - 13, y + 46); g.lineTo(x - 13, y + 13); g.arc(x, y + 13, 13, Math.PI, 0); g.lineTo(x + 13, y + 46); g.closePath(); fs(g, "#ffe7a8", 4.5); }
-        rr(g, x - 44, 102, 88, 56, 12); fs(g, CREAM, 6);
-        g.beginPath(); g.moveTo(x - 48, 110); g.quadraticCurveTo(x - 18, 74, x, 18); g.quadraticCurveTo(x + 18, 74, x + 48, 110); g.closePath(); fs(g, GOLD, 6);
-        g.beginPath(); g.moveTo(x - 20, 96); g.quadraticCurveTo(x - 8, 70, x - 2, 40); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 5; g.stroke();
-        circ(g, x, 16, 9); fs(g, GOLD, 4);
+        g.beginPath(); g.moveTo(x - 48, 1300); g.lineTo(x - 37, 150); g.lineTo(x + 37, 150); g.lineTo(x + 48, 1300); g.closePath(); fs(g, BRASS, 7);
+        g.beginPath(); g.moveTo(x - 32, 1296); g.lineTo(x - 24, 160); g.lineTo(x - 11, 160); g.lineTo(x - 15, 1296); g.closePath(); g.fillStyle = "rgba(255,255,255,.3)"; g.fill();
+        g.beginPath(); g.moveTo(x + 18, 1296); g.lineTo(x + 16, 160); g.lineTo(x + 34, 160); g.lineTo(x + 44, 1296); g.closePath(); g.fillStyle = "rgba(150,90,20,.2)"; g.fill();
+        for (const y of [470, 560, 900, 960, 1220]) { rr(g, x - 52, y, 104, 24, 8); fs(g, WOODB, 5); for (const dx of [-30, 0, 30]) { circ(g, x + dx, y + 12, 4); g.fillStyle = BRASSL; g.fill(); } }
+        for (const y of [250, 780, 1080]) {
+          g.beginPath(); g.moveTo(x - 17, y + 52); g.lineTo(x - 17, y + 16); g.arc(x, y + 16, 17, Math.PI, 0); g.lineTo(x + 17, y + 52); g.closePath(); fs(g, WOODB, 5);
+          g.beginPath(); g.moveTo(x - 10, y + 46); g.lineTo(x - 10, y + 17); g.arc(x, y + 17, 10, Math.PI, 0); g.lineTo(x + 10, y + 46); g.closePath(); g.fillStyle = LIT; g.fill();
+        }
+        // the cupola: a riveted wood band, a gold dome with a highlight, a finial and an orb
+        rr(g, x - 46, 104, 92, 54, 12); fs(g, WOODB, 6);
+        for (const dx of [-26, 0, 26]) { rr(g, x + dx - 6, 114, 12, 30, 6); g.fillStyle = LIT; g.fill(); }
+        g.beginPath(); g.moveTo(x - 50, 112); g.bezierCurveTo(x - 54, 70, x - 10, 66, x - 4, 30); g.lineTo(x + 4, 30); g.bezierCurveTo(x + 10, 66, x + 54, 70, x + 50, 112); g.closePath(); fs(g, BRASS, 6);
+        g.beginPath(); g.moveTo(x - 30, 100); g.quadraticCurveTo(x - 30, 74, x - 8, 56); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 5; g.stroke();
+        rr(g, x - 54, 104, 108, 14, 6); fs(g, BRASSL, 4);
+        g.beginPath(); g.moveTo(x, 34); g.lineTo(x, 2); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = 2.5; g.stroke();
+        circ(g, x, 22, 9); fs(g, BRASSL, 4);
       }
     });
   }
@@ -84,8 +106,10 @@ window.SKYWORLD = (() => {
     return bake(200, 170, (g) => {
       shadow(g, 100, 164, 92, 6);
       rr(g, 14, 50, 172, 116, 14); fs(g, STONE, 6);
-      rr(g, 14, 50, 172, 26, [14, 14, 0, 0]); fs(g, CORAL, 5);
-      circ(g, 100, 40, 20); fs(g, GOLD, 5);
+      rr(g, 14, 50, 172, 26, [14, 14, 0, 0]); fs(g, WOODB, 5);
+      for (const x of [40, 70, 100, 130, 160]) { circ(g, x, 63, 4); g.fillStyle = BRASSL; g.fill(); }
+      rr(g, 14, 120, 172, 14, 5); fs(g, BRASS, 4);
+      circ(g, 100, 40, 20); fs(g, BRASS, 5); circ(g, 93, 33, 6); g.fillStyle = "rgba(255,255,255,.6)"; g.fill();
     });
   }
 
@@ -106,10 +130,10 @@ window.SKYWORLD = (() => {
     });
   }
   function cpuff() {   // a cloud puff resting on the island's edge
-    return bake(360, 190, (g) => { puffs(g, [[90, 120, 60], [170, 92, 80], [260, 116, 66], [320, 140, 38], [40, 148, 36]], CREAM, 3, "#f8dfe2"); });
+    return bake(360, 190, (g) => { puffs(g, [[90, 120, 60], [170, 92, 80], [260, 116, 66], [320, 140, 38], [40, 148, 36]], CREAM, 3, CSH); });
   }
   function chouse(v) {   // a little round cloud house: pastel walls, a dome roof, round windows, sitting on a cloud
-    const wall = v ? "#ffd2dc" : "#d8f3e6", roof = v ? LILAC : CORAL;
+    const wall = v ? "#ffd2dc" : "#d8f3e6", roof = v ? ROYALL : CORAL;
     return bake(440, 420, (g) => {
       rr(g, 280, 70, 40, 90, 6); fs(g, STONED, 5);   // the chimney
       rr(g, 100, 170, 240, 190, 50); fs(g, wall, 7);
@@ -118,7 +142,7 @@ window.SKYWORLD = (() => {
       circ(g, 220, 48, 13); fs(g, GOLD, 4);
       for (const x of [150, 290]) { circ(g, x, 250, 26); fs(g, "#ffe7a8", 5); g.beginPath(); g.moveTo(x - 26, 250); g.lineTo(x + 26, 250); g.moveTo(x, 224); g.lineTo(x, 276); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke(); }
       g.beginPath(); g.moveTo(196, 362); g.lineTo(196, 300); g.quadraticCurveTo(220, 270, 244, 300); g.lineTo(244, 362); g.closePath(); fs(g, TEAL, 5);
-      puffs(g, [[60, 370, 46], [140, 384, 54], [230, 392, 52], [320, 384, 56], [392, 368, 42]], CREAM, 3, "#f8dfe2");
+      puffs(g, [[60, 370, 46], [140, 384, 54], [230, 392, 52], [320, 384, 56], [392, 368, 42]], CREAM, 3, CSH);
     });
   }
   function spire() {   // a tall sandstone rock spire with a grassy top and a little blossom tree
@@ -131,7 +155,7 @@ window.SKYWORLD = (() => {
       g.beginPath(); g.moveTo(100, 150); g.quadraticCurveTo(180, 70, 266, 140); g.quadraticCurveTo(180, 176, 100, 150); g.closePath(); fs(g, "#8fdc7a", 5);
       rr(g, 176, 50, 16, 64, 5); fs(g, LOGD, 4);
       puffs(g, [[184, 46, 34], [160, 60, 24], [208, 60, 24]], BLOSSOM, 2.5, BLOSSOMD);
-      puffs(g, [[30, 560, 40], [90, 590, 46], [20, 610, 30]], CREAM, 2.5, "#f8dfe2");   // a wisp of cloud round its waist
+      puffs(g, [[30, 560, 40], [90, 590, 46], [20, 610, 30]], CREAM, 2.5, CSH);   // a wisp of cloud round its waist
     });
   }
   // a floating isle: a grassy top with trees or a cloud house, a rocky underside, a waterfall spilling off into a cloud
@@ -148,13 +172,13 @@ window.SKYWORLD = (() => {
       g.save(); g.clip();
       for (let k = 0; k < 12; k++) { const y = 160 + ((k * 52 + f * 18) % 580), x = wx - 20 + (k * 13) % 34; rr(g, x, y, 7, 34 + (k % 3) * 12, 4); g.fillStyle = k % 2 ? CREAM : WATERL; g.fill(); }
       g.restore();
-      puffs(g, [[wx - 60, 730, 34], [wx, 716, 46], [wx + 60, 734, 34]], CREAM, 2.5, "#f8dfe2");
+      puffs(g, [[wx - 60, 730, 34], [wx, 716, 46], [wx + 60, 734, 34]], CREAM, 2.5, CSH);
       // the grassy top
       ell(g, 300, 160, 280, 44); fs(g, "#8fdc7a", 7);
       ell(g, 240, 146, 140, 16); g.fillStyle = "rgba(255,255,255,.25)"; g.fill();
       if (v) {
         rr(g, 380, 60, 140, 92, 36); fs(g, "#ffd2dc", 5);
-        g.beginPath(); g.moveTo(370, 80); g.quadraticCurveTo(376, 10, 450, 8); g.quadraticCurveTo(524, 10, 530, 80); g.closePath(); fs(g, LILAC, 5);
+        g.beginPath(); g.moveTo(370, 80); g.quadraticCurveTo(376, 10, 450, 8); g.quadraticCurveTo(524, 10, 530, 80); g.closePath(); fs(g, ROYALL, 5);
         circ(g, 450, 108, 16); fs(g, "#ffe7a8", 4);
         rr(g, 232, 60, 16, 84, 5); fs(g, LOGD, 4); puffs(g, [[240, 50, 44], [210, 70, 30], [272, 70, 30]], MINT, 3, "#7fcda4");
       } else {
@@ -163,7 +187,7 @@ window.SKYWORLD = (() => {
     });
   }
   function balloon(v) {   // a hot-air balloon: colour panels, a band, ropes, a wicker basket
-    const cols = [[CORAL, YEL], [TEAL, CREAM], [LILAC, PINK]][v];
+    const cols = [[CORAL, YEL], [TEAL, CREAM], [ROYALL, CREAM]][v];
     return bake(300, 440, (g) => {
       const env = () => { g.beginPath(); g.moveTo(104, 300); g.bezierCurveTo(10, 220, 10, 20, 150, 16); g.bezierCurveTo(290, 20, 290, 220, 196, 300); g.closePath(); };
       env(); g.fillStyle = cols[0]; g.fill(); g.save(); g.clip();
@@ -182,14 +206,14 @@ window.SKYWORLD = (() => {
       for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(500, 520, R0 - k * bw, Math.PI, 0); g.arc(500, 520, R0 - (k + 1) * bw, 0, Math.PI, true); g.closePath(); g.fillStyle = cols[k]; g.fill(); }
       g.beginPath(); g.arc(500, 520, R0, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
       g.beginPath(); g.arc(500, 520, R0 - 6 * bw, Math.PI, 0); g.stroke();
-      for (const x of [74, 926]) puffs(g, [[x - 50, 500, 40], [x, 482, 56], [x + 50, 500, 40]], CREAM, 3, "#f8dfe2");
+      for (const x of [74, 926]) puffs(g, [[x - 50, 500, 40], [x, 482, 56], [x + 50, 500, 40]], CREAM, 3, CSH);
     });
   }
   function pwall() {   // the bank of cloud you dive into
     return bake(1000, 420, (g) => {
       const L = []; for (let k = 0; k < 11; k++) L.push([50 + k * 90, 300 - Math.sin(k * 1.3) * 60 - (k % 2) * 30, 90 + (k % 3) * 24]);
       L.push([500, 160, 130], [300, 200, 110], [700, 190, 120], [120, 360, 80], [880, 360, 80]);
-      puffs(g, L, CREAM, 4, "#f8dfe2");
+      puffs(g, L, CREAM, 4, CSH);
     });
   }
   function hpar() {   // the hump bridge's stone parapet
@@ -204,68 +228,136 @@ window.SKYWORLD = (() => {
   }
 
   // ---------- the castle ----------
-  function ctower(f) {   // a round tower with a pointed roof and a pennant (three frames)
-    return bake(300, 780, (g) => {
+  // shared pieces: a flared conical roof in royal blue with tile rows, a gold eave band and a gold finial; a stone tower
+  // body with lit arched windows and a shaded side; a hanging banner with a gold star
+  function roof(g, cx, by, hw, h, col, lw) {
+    lw = lw || 7;
+    const path = () => { g.beginPath(); g.moveTo(cx - hw, by); g.quadraticCurveTo(cx - hw * 0.3, by - h * 0.4, cx, by - h); g.quadraticCurveTo(cx + hw * 0.3, by - h * 0.4, cx + hw, by); g.closePath(); };
+    path(); g.fillStyle = col || ROYAL; g.fill();
+    g.save(); path(); g.clip();
+    g.strokeStyle = "rgba(30,40,110,.18)"; g.lineWidth = Math.max(2, lw * 0.5);
+    for (let k = 1; k < 4; k++) { const y = by - h * k * 0.22; g.beginPath(); g.moveTo(cx - hw, y + h * 0.05); g.quadraticCurveTo(cx, y + h * 0.1, cx + hw, y + h * 0.05); g.stroke(); }
+    g.fillStyle = "rgba(20,30,90,.16)"; g.beginPath(); g.moveTo(cx + hw * 0.15, by + 2); g.lineTo(cx, by - h); g.lineTo(cx + hw + 4, by + 2); g.closePath(); g.fill();
+    g.restore();
+    path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    g.beginPath(); g.moveTo(cx - hw * 0.6, by - h * 0.08); g.quadraticCurveTo(cx - hw * 0.3, by - h * 0.5, cx - hw * 0.06, by - h * 0.86); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = Math.max(3, hw * 0.08); g.stroke();
+    rr(g, cx - hw - lw * 0.4, by - lw * 0.9, hw * 2 + lw * 0.8, lw * 2.1, lw); fs(g, BRASS, lw * 0.7);
+    g.beginPath(); g.moveTo(cx, by - h); g.lineTo(cx, by - h - hw * 0.34); g.strokeStyle = O; g.lineWidth = Math.max(3, lw * 0.7); g.stroke();
+    circ(g, cx, by - h - hw * 0.1, Math.max(4, hw * 0.09)); fs(g, BRASSL, lw * 0.55);
+  }
+  function win(g, x, y, w, h, lw) {   // a lit arched window with a stone sill
+    g.beginPath(); g.moveTo(x - w / 2, y + h); g.lineTo(x - w / 2, y + w / 2); g.arc(x, y + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w / 2, y + h); g.closePath(); fs(g, LIT, lw);
+    g.beginPath(); g.moveTo(x, y + 2); g.lineTo(x, y + h); g.strokeStyle = "rgba(200,140,60,.45)"; g.lineWidth = Math.max(1.5, w * 0.12); g.stroke();
+    rr(g, x - w / 2 - lw * 0.6, y + h - lw * 0.4, w + lw * 1.2, lw * 1.4, lw * 0.5); fs(g, STONED, lw * 0.6);
+  }
+  function banner(g, x, y, w, h, col, lw) {   // a hanging banner: a pole, a swallowtail cloth, a gold star
+    g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); g.lineTo(x, y + h * 0.82); g.lineTo(x - w / 2, y + h); g.closePath(); fs(g, col || ROYAL, lw);
+    g.beginPath(); g.moveTo(x - w / 2 + lw, y + lw * 1.2); g.lineTo(x - w / 2 + lw, y + h - lw * 1.6); g.strokeStyle = BRASS; g.lineWidth = Math.max(2, lw * 0.6); g.stroke();
+    g.beginPath(); g.moveTo(x + w / 2 - lw, y + lw * 1.2); g.lineTo(x + w / 2 - lw, y + h - lw * 1.6); g.stroke();
+    A.star(g, x, y + h * 0.4, w * 0.26, w * 0.11); fs(g, BRASSL, lw * 0.6);
+    rr(g, x - w / 2 - lw * 1.4, y - lw, w + lw * 2.8, lw * 2, lw); fs(g, WOODB, lw * 0.6);
+  }
+  function tbody(g, x, top, w, base, lw, rows) {   // a stone tower body with crenels, windows and a shaded side
+    rr(g, x - w / 2, top, w, base - top, Math.min(18, w * 0.08)); fs(g, STONE, lw);
+    rr(g, x + w * 0.22, top + lw, w * 0.24, base - top - lw * 2, w * 0.06); g.fillStyle = "rgba(90,110,170,.12)"; g.fill();
+    const n = rows || 3, ww = Math.max(10, w * 0.16);
+    for (let k = 0; k < n; k++) { const y = top + (base - top) * (0.16 + k * 0.72 / n); win(g, x, y, ww, ww * 2, lw * 0.6); }
+  }
+  function ctower(f) {   // a round tower: a blue cone roof with gold trim, a hanging banner and a flapping pennant (three frames)
+    return bake(300, 820, (g) => {
+      g.translate(0, 40);
       shadow(g, 150, 770, 130, 8);
-      rr(g, 44, 230, 212, 544, 18); fs(g, STONE, 7);
-      rr(g, 190, 240, 50, 524, 12); g.fillStyle = "rgba(160,110,90,.12)"; g.fill();
-      for (const y of [340, 500, 640]) { g.beginPath(); g.moveTo(138, y + 50); g.lineTo(138, y + 16); g.arc(150, y + 16, 12, Math.PI, 0); g.lineTo(162, y + 50); g.closePath(); fs(g, "#ffe7a8", 4); }
+      tbody(g, 150, 230, 212, 774, 7, 3);
       for (let x = 44; x < 256; x += 42) { rr(g, x, 214, 30, 30, 4); fs(g, STONE, 5); }
-      g.beginPath(); g.moveTo(24, 236); g.lineTo(150, 54); g.lineTo(276, 236); g.closePath(); fs(g, LILAC, 7);
-      g.beginPath(); g.moveTo(70, 226); g.lineTo(150, 88); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 8; g.stroke();
-      g.beginPath(); g.moveTo(150, 60); g.lineTo(150, 6); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      rr(g, 40, 236, 220, 14, 6); fs(g, STONED, 4);
+      banner(g, 92, 280, 44, 150, ROYAL, 4);
+      roof(g, 150, 228, 128, 190, ROYAL, 7);
       const sw = [0, 8, -6][f];
-      g.beginPath(); g.moveTo(152, 8); g.quadraticCurveTo(190, 10 + sw, 232, 22 + sw); g.lineTo(200, 30 + sw * 0.5); g.lineTo(230, 40 + sw); g.quadraticCurveTo(190, 36, 152, 42); g.closePath(); fs(g, CORAL, 4);
+      g.beginPath(); g.moveTo(150, 0); g.lineTo(150, -36); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      g.beginPath(); g.moveTo(152, -34); g.quadraticCurveTo(190, -32 + sw, 232, -20 + sw); g.lineTo(200, -12 + sw * 0.5); g.lineTo(230, -2 + sw); g.quadraticCurveTo(190, -6, 152, 0); g.closePath(); fs(g, CORAL, 4);
     });
   }
-  function cwall() {   // a run of crenellated castle wall
+  function cwall() {   // a run of crenellated castle wall with arrow slits, a gold-trimmed blue banner and lanterns
     return bake(520, 300, (g) => {
       shadow(g, 260, 294, 250, 6);
       rr(g, 6, 90, 508, 206, 8); fs(g, STONE, 7);
       for (let x = 6; x < 514; x += 64) { rr(g, x, 56, 40, 44, 5); fs(g, STONE, 6); }
       g.strokeStyle = STONED; g.lineWidth = 4;
       for (let y = 140; y < 290; y += 50) { g.beginPath(); g.moveTo(14, y); g.lineTo(506, y); g.stroke(); for (let x = (y / 50) % 2 ? 40 : 90; x < 506; x += 110) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 50 > 290 ? 290 : y + 50); g.stroke(); } }
-      rr(g, 220, 110, 80, 120, [12, 12, 0, 0]); fs(g, CORAL, 5); A.star(g, 260, 156, 16, 7); fs(g, GOLD, 3.5);
+      rr(g, 6, 96, 508, 12, 4); fs(g, BRASS, 3.5);
+      for (const x of [90, 430]) { rr(g, x - 8, 150, 16, 60, 7); fs(g, "#8a7a8a", 4); }
+      banner(g, 260, 108, 90, 150, ROYAL, 5);
+      for (const x of [170, 350]) { rr(g, x - 12, 150, 24, 34, 8); fs(g, LIT, 4); rr(g, x - 16, 142, 32, 10, 4); fs(g, WOODB, 3); }
     });
   }
-  function keep() {   // the great keep: a tall middle tower, two side towers, lit windows, pennants
-    return bake(1000, 960, (g) => {
+  function keep() {   // the great keep: layered towers with blue cones and gold trim, many lit windows, banners, a rose window
+    return bake(1000, 1100, (g) => {
+      g.translate(0, 140);
       shadow(g, 500, 948, 470, 10);
-      const tw = (x, y, w, roof, flag) => {
-        rr(g, x - w / 2, y, w, 950 - y, 14); fs(g, STONE, 7);
-        for (let k = 0; k < 4; k++) { const yy = y + 80 + k * 150; if (yy > 860) break; g.beginPath(); g.moveTo(x - 12, yy + 44); g.lineTo(x - 12, yy + 14); g.arc(x, yy + 14, 12, Math.PI, 0); g.lineTo(x + 12, yy + 44); g.closePath(); fs(g, "#ffe7a8", 4); }
-        g.beginPath(); g.moveTo(x - w / 2 - 20, y + 10); g.lineTo(x, y - w * 0.9); g.lineTo(x + w / 2 + 20, y + 10); g.closePath(); fs(g, roof, 7);
-        g.beginPath(); g.moveTo(x, y - w * 0.9); g.lineTo(x, y - w * 0.9 - 50); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
-        g.beginPath(); g.moveTo(x + 2, y - w * 0.9 - 50); g.lineTo(x + 56, y - w * 0.9 - 38); g.lineTo(x + 2, y - w * 0.9 - 24); g.closePath(); fs(g, flag, 4);
+      const tw = (x, y, w, flag) => {
+        tbody(g, x, y, w, 950, 7, Math.max(2, Math.round((950 - y) / 150)));
+        for (let xx = x - w / 2; xx < x + w / 2 - 6; xx += w / 5) { rr(g, xx, y - 22, w / 8, 26, 4); fs(g, STONE, 5); }
+        roof(g, x, y - 4, w / 2 + 22, w * 1.05, ROYAL, 7);
+        const ty = y - 4 - w * 1.05 - (w / 2 + 22) * 0.34;
+        g.beginPath(); g.moveTo(x + 2, ty); g.lineTo(x + 56, ty + 12); g.lineTo(x + 2, ty + 26); g.closePath(); fs(g, flag, 4);
       };
+      tw(110, 560, 110, BRASS); tw(890, 560, 110, BRASS);
       rr(g, 150, 520, 700, 430, 10); fs(g, STONE, 7);
       for (let x = 150; x < 850; x += 56) { rr(g, x, 494, 34, 36, 4); fs(g, STONE, 5); }
-      g.beginPath(); g.moveTo(440, 950); g.lineTo(440, 760); g.quadraticCurveTo(500, 690, 560, 760); g.lineTo(560, 950); g.closePath(); fs(g, CORALD, 6);
-      tw(190, 400, 130, CORAL, TEAL); tw(810, 400, 130, CORAL, YEL); tw(340, 300, 110, LILAC, PINK); tw(660, 300, 110, LILAC, PINK); tw(500, 190, 170, CORAL, GOLD);
+      rr(g, 150, 528, 700, 14, 5); fs(g, BRASS, 4);
+      for (const x of [220, 300, 700, 780]) win(g, x, 600, 30, 60, 4.5);
+      for (const x of [220, 300, 700, 780]) win(g, x, 740, 30, 60, 4.5);
+      banner(g, 375, 560, 70, 190, ROYAL, 5); banner(g, 625, 560, 70, 190, ROYAL, 5);
+      g.beginPath(); g.moveTo(430, 950); g.lineTo(430, 770); g.quadraticCurveTo(500, 690, 570, 770); g.lineTo(570, 950); g.closePath(); fs(g, WOODB, 6);
+      g.beginPath(); g.moveTo(430, 772); g.quadraticCurveTo(500, 692, 570, 772); g.strokeStyle = BRASS; g.lineWidth = 7; g.stroke();
+      for (const x of [460, 500, 540]) { g.beginPath(); g.moveTo(x, 770); g.lineTo(x, 948); g.strokeStyle = WOODBD; g.lineWidth = 4; g.stroke(); }
+      tw(190, 400, 130, CORAL); tw(810, 400, 130, BRASS); tw(340, 300, 110, CORAL); tw(660, 300, 110, CORAL);
+      tw(500, 170, 180, BRASS);
+      circ(g, 500, 300, 50); fs(g, LIT, 6);   // the rose window on the great tower
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(500, 300); g.lineTo(500 + Math.cos(a) * 48, 300 + Math.sin(a) * 48); g.strokeStyle = BRASSD; g.lineWidth = 4; g.stroke(); }
+      circ(g, 500, 300, 14); fs(g, BRASS, 4); circ(g, 500, 300, 50); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
     });
   }
-  // the gatehouse you drive through: two turrets, a crenellated block over a big arch, the portcullis up, a banner
-  // (880 x 1000 for 5720 world: the arch's opening is x 180 to 700, 1.3 road half-widths either side)
+  // the gatehouse you drive through: two tall turrets with blue cones, a crenellated block over a big arch (gold trimmed),
+  // the portcullis up, banners either side, a royal crest and lanterns
+  // (880 x 1180 for 5720 world: the arch's opening is x 180 to 700, 1.3 road half-widths either side)
   function gate() {
-    return bake(880, 1000, (g) => {
+    return bake(880, 1180, (g) => {
+      g.translate(0, 180);
       g.beginPath(); g.rect(150, 240, 580, 760); g.moveTo(180, 1000); g.lineTo(180, 800); g.arc(440, 800, 260, Math.PI, 0); g.lineTo(700, 1000); g.closePath();
       g.fillStyle = STONE; g.fill("evenodd"); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
       g.save(); g.beginPath(); g.moveTo(180, 1000); g.lineTo(180, 800); g.arc(440, 800, 260, Math.PI, 0); g.lineTo(700, 1000); g.closePath(); g.clip();
-      g.strokeStyle = "#8a7a8a"; g.lineWidth = 12; g.beginPath();
+      g.strokeStyle = "#7d6f86"; g.lineWidth = 12; g.beginPath();
       for (let x = 200; x < 700; x += 52) { g.moveTo(x, 520); g.lineTo(x, 612); } g.moveTo(180, 580); g.lineTo(700, 580); g.stroke();
-      g.fillStyle = "#8a7a8a"; for (let x = 200; x < 700; x += 52) { g.beginPath(); g.moveTo(x - 9, 610); g.lineTo(x, 634); g.lineTo(x + 9, 610); g.closePath(); g.fill(); }
+      g.fillStyle = "#7d6f86"; for (let x = 200; x < 700; x += 52) { g.beginPath(); g.moveTo(x - 9, 610); g.lineTo(x, 634); g.lineTo(x + 9, 610); g.closePath(); g.fill(); }
       g.restore();
-      g.beginPath(); g.arc(440, 800, 260, Math.PI, 0); g.arc(440, 800, 226, 0, Math.PI, true); g.closePath(); fs(g, STONED, 5);
-      for (let x = 150; x < 730; x += 58) { rr(g, x, 206, 36, 44, 5); fs(g, STONE, 6); }
-      g.beginPath(); g.moveTo(370, 280); g.lineTo(510, 280); g.lineTo(510, 420); g.lineTo(440, 450); g.lineTo(370, 420); g.closePath(); fs(g, CORAL, 6);
-      A.star(g, 440, 350, 34, 15); fs(g, GOLD, 4.5);
+      // the arch: stone voussoirs and a gold trim line, a keystone
+      g.beginPath(); g.arc(440, 800, 262, Math.PI, 0); g.arc(440, 800, 222, 0, Math.PI, true); g.closePath(); fs(g, STONED, 5);
+      for (let k = 1; k < 12; k++) { const a = Math.PI + k * Math.PI / 12; g.beginPath(); g.moveTo(440 + Math.cos(a) * 222, 800 + Math.sin(a) * 222); g.lineTo(440 + Math.cos(a) * 262, 800 + Math.sin(a) * 262); g.strokeStyle = O; g.lineWidth = 3; g.stroke(); }
+      g.beginPath(); g.arc(440, 800, 216, Math.PI, 0); g.strokeStyle = BRASS; g.lineWidth = 7; g.stroke();
+      rr(g, 414, 524, 52, 62, 8); fs(g, BRASS, 5);
+      // the machicolations and crenels along the top
+      rr(g, 140, 236, 600, 30, 6); fs(g, STONED, 5);
+      for (let x = 160; x < 720; x += 40) { rr(g, x, 262, 20, 18, [0, 0, 8, 8]); fs(g, "#d8c3ae", 3); }
+      for (let x = 150; x < 730; x += 58) { rr(g, x, 198, 36, 44, 5); fs(g, STONE, 6); }
+      rr(g, 150, 296, 580, 12, 5); fs(g, BRASS, 3.5);
+      // the crest: a royal blue shield with a gold crown, under a little gold rope
+      g.beginPath(); g.moveTo(370, 330); g.lineTo(510, 330); g.lineTo(510, 420); g.quadraticCurveTo(500, 470, 440, 490); g.quadraticCurveTo(380, 470, 370, 420); g.closePath(); fs(g, ROYAL, 6);
+      g.beginPath(); g.moveTo(384, 344); g.lineTo(496, 344); g.lineTo(496, 418); g.quadraticCurveTo(488, 456, 440, 474); g.quadraticCurveTo(392, 456, 384, 418); g.closePath(); g.strokeStyle = BRASSL; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(400, 430); g.lineTo(404, 380); g.lineTo(422, 402); g.lineTo(440, 366); g.lineTo(458, 402); g.lineTo(476, 380); g.lineTo(480, 430); g.closePath(); fs(g, BRASSL, 4);
+      for (const x of [404, 440, 476]) { circ(g, x, x === 440 ? 362 : 376, 6); fs(g, BRASSL, 3); }
+      // two windows over the arch, lanterns either side
+      for (const x of [250, 630]) win(g, x, 340, 36, 76, 5);
+      for (const x of [214, 666]) { rr(g, x - 14, 620, 28, 40, 9); fs(g, LIT, 4.5); rr(g, x - 19, 610, 38, 12, 5); fs(g, WOODB, 3.5); }
+      // the turrets
       for (const x of [90, 790]) {
         rr(g, x - 86, 220, 172, 780, 16); fs(g, STONE, 7);
-        rr(g, x + 30, 230, 46, 760, 12); g.fillStyle = "rgba(160,110,90,.12)"; g.fill();
-        for (const y of [330, 520, 720]) { rr(g, x - 10, y, 20, 64, 9); fs(g, "#ffe7a8", 4); }
-        g.beginPath(); g.moveTo(x - 106, 232); g.lineTo(x, 30); g.lineTo(x + 106, 232); g.closePath(); fs(g, CORAL, 7);
-        g.beginPath(); g.moveTo(x - 50, 220); g.lineTo(x, 70); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 9; g.stroke();
-        circ(g, x, 28, 13); fs(g, GOLD, 4.5);
+        rr(g, x + 30, 230, 46, 760, 12); g.fillStyle = "rgba(90,110,170,.12)"; g.fill();
+        for (let xx = x - 86; xx < x + 80; xx += 43) { rr(g, xx, 196, 28, 30, 4); fs(g, STONE, 5); }
+        rr(g, x - 90, 224, 180, 14, 6); fs(g, BRASS, 4);
+        for (const y of [300, 640]) win(g, x, y, 30, 64, 4.5);
+        banner(g, x, 430, 84, 180, ROYAL, 5);
+        roof(g, x, 214, 112, 300, ROYAL, 8);
       }
     });
   }
@@ -273,7 +365,7 @@ window.SKYWORLD = (() => {
     return bake(120, 430, (g) => {
       shadow(g, 60, 424, 50, 5);
       rr(g, 22, 96, 76, 330, 12); fs(g, STONE, 6);
-      rr(g, 14, 86, 92, 26, 9); fs(g, CORAL, 5);
+      rr(g, 14, 86, 92, 26, 9); fs(g, BRASS, 5);
       rr(g, 30, 22, 60, 66, 14); fs(g, "#6d6a7a", 5);
       circ(g, 60, 112, 9); fs(g, "#8a8f9c", 3.5);
     });
@@ -283,18 +375,110 @@ window.SKYWORLD = (() => {
       shadow(g, w / 2, h - 8, w * 0.42, 7);
       rr(g, w * 0.18 - 8, h * 0.45, 16, h * 0.55, 5); fs(g, STONED, 5); rr(g, w * 0.82 - 8, h * 0.45, 16, h * 0.55, 5); fs(g, STONED, 5);
       rr(g, 16, 40, w - 32, h * 0.46, 18); fs(g, CREAM, 7);
-      words(g, top, w / 2, 40 + h * 0.15, w - 70, h * 0.12); words(g, bottom, w / 2, 40 + h * 0.32, w - 90, h * 0.13, CORALD);
+      words(g, top, w / 2, 40 + h * 0.15, w - 70, h * 0.12); words(g, bottom, w / 2, 40 + h * 0.32, w - 90, h * 0.13, ROYALD);
       if (icon) icon(g);
     });
   }
 
-  // ---------- the far view: a golden-hour sky over puffy cloud ranges ----------
+  // ---------- the high castle: the showpiece, seen from all over the lap and growing as you come home ----------
+  // a grand castle on its own floating island: a great keep with a rose window, layered towers with blue cones and gold
+  // trim, banners, a gatehouse in the curtain wall, rows of lit windows; the island's rocky underside below, the falls
+  // (drawn live from fallArt, at FALLS) pour off it into the clouds. 1200 x 1500, the castle's grass line at y 1000.
+  const FALLS = [[318, 1010, 46], [640, 1040, 64], [905, 1012, 44]];   // x, top, width (they run to the bottom)
+  function citadel() {
+    return bake(1200, 1500, (g) => {
+      // the island underside
+      const rock = () => { g.beginPath(); g.moveTo(70, 1000); g.quadraticCurveTo(110, 1130, 250, 1170); g.quadraticCurveTo(330, 1300, 470, 1310); g.quadraticCurveTo(560, 1440, 640, 1440); g.quadraticCurveTo(740, 1430, 780, 1300); g.quadraticCurveTo(930, 1280, 980, 1160); g.quadraticCurveTo(1100, 1120, 1130, 1000); g.closePath(); };
+      rock(); g.fillStyle = ROCK; g.fill(); g.save(); g.clip();
+      ell(g, 760, 1200, 300, 140); g.fillStyle = ROCKD; g.fill(); ell(g, 660, 1360, 120, 90); g.fill();
+      for (const [x, y, r] of [[230, 1080, 30], [420, 1180, 24], [560, 1260, 20], [860, 1100, 28], [700, 1110, 18]]) { circ(g, x, y, r); g.fillStyle = "rgba(255,255,255,.22)"; g.fill(); }
+      g.strokeStyle = "rgba(120,80,50,.25)"; g.lineWidth = 5;
+      for (const [x0, y0, x1, y1] of [[300, 1060, 380, 1150], [500, 1090, 540, 1210], [820, 1070, 760, 1180], [640, 1250, 660, 1350]]) { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+      g.restore(); rock(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // little roots and a lantern hanging under the rock
+      for (const [x, y, l] of [[400, 1250, 60], [840, 1200, 50], [560, 1380, 40]]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 12, y + l * 0.6, x - 6, y + l); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = "#8fcf7a"; g.lineWidth = 3; g.stroke(); }
+      // the grass top
+      ell(g, 600, 1000, 540, 50); fs(g, "#8fdc7a", 8);
+      ell(g, 470, 986, 260, 18); g.fillStyle = "rgba(255,255,255,.25)"; g.fill();
+      const lw = 7;
+      // back: the great keep and its two tall flankers
+      const tower = (x, top, w, rows, flag, crown) => {
+        tbody(g, x, top, w, 1000, lw, rows);
+        for (let xx = x - w / 2; xx < x + w / 2 - 6; xx += w / 5) { rr(g, xx, top - 24, w / 8, 28, 4); fs(g, STONE, 5); }
+        rr(g, x - w / 2 - 4, top - 2, w + 8, 14, 6); fs(g, STONED, 4.5);
+        const hw = w / 2 + 24, rh = w * (crown || 1.15);
+        roof(g, x, top - 6, hw, rh, ROYAL, lw);
+        if (flag) {
+          const ty = top - 6 - rh - hw * 0.34;
+          g.beginPath(); g.moveTo(x, ty + 4); g.lineTo(x, ty - 46); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+          g.beginPath(); g.moveTo(x + 2, ty - 46); g.quadraticCurveTo(x + 40, ty - 50, x + 74, ty - 34); g.lineTo(x + 48, ty - 24); g.lineTo(x + 70, ty - 12); g.quadraticCurveTo(x + 36, ty - 18, x + 2, ty - 14); g.closePath(); fs(g, flag, 4);
+        }
+      };
+      tower(420, 380, 120, 4, BRASS); tower(780, 380, 120, 4, BRASS);
+      tower(600, 250, 190, 5, CORAL, 1.05);
+      circ(g, 600, 420, 52); fs(g, LIT, 6);   // the rose window
+      for (let k = 0; k < 8; k++) { const a2 = k * Math.PI / 4; g.beginPath(); g.moveTo(600, 420); g.lineTo(600 + Math.cos(a2) * 50, 420 + Math.sin(a2) * 50); g.strokeStyle = BRASSD; g.lineWidth = 4; g.stroke(); }
+      circ(g, 600, 420, 15); fs(g, BRASS, 4); circ(g, 600, 420, 52); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // middle: the great hall, crenellated, gold banded, two big banners
+      rr(g, 300, 580, 600, 420, 12); fs(g, STONE, lw);
+      for (let x = 300; x < 900; x += 50) { rr(g, x, 554, 30, 34, 4); fs(g, STONE, 5); }
+      rr(g, 300, 588, 600, 14, 6); fs(g, BRASS, 4.5);
+      for (const x of [350, 420, 780, 850]) { win(g, x, 640, 30, 62, 4.5); win(g, x, 760, 30, 62, 4.5); }
+      banner(g, 510, 620, 72, 200, ROYAL, 5); banner(g, 690, 620, 72, 200, ROYAL, 5);
+      win(g, 600, 640, 54, 120, 5.5);
+      // side towers and corner turrets
+      tower(230, 560, 130, 3, CORAL); tower(970, 560, 130, 3, CORAL);
+      tower(110, 720, 90, 2, BRASS, 1.3); tower(1090, 720, 90, 2, BRASS, 1.3);
+      // front: the curtain wall and its gatehouse
+      rr(g, 140, 830, 920, 170, 8); fs(g, STONE, lw);
+      for (let x = 140; x < 1060; x += 46) { rr(g, x, 804, 28, 34, 4); fs(g, STONE, 5); }
+      rr(g, 140, 838, 920, 12, 5); fs(g, BRASS, 4);
+      g.strokeStyle = STONED; g.lineWidth = 4;
+      for (const y of [900, 950]) { g.beginPath(); g.moveTo(150, y); g.lineTo(1050, y); g.stroke(); }
+      for (const x of [260, 350, 850, 940]) { rr(g, x - 12, 866, 24, 34, 8); fs(g, LIT, 4); }
+      tower(500, 760, 86, 1, null, 1.25); tower(700, 760, 86, 1, null, 1.25);
+      rr(g, 530, 800, 140, 200, 6); fs(g, STONE, lw);
+      for (let x = 530; x < 670; x += 35) { rr(g, x, 778, 22, 28, 4); fs(g, STONE, 5); }
+      g.beginPath(); g.moveTo(552, 1000); g.lineTo(552, 900); g.arc(600, 900, 48, Math.PI, 0); g.lineTo(648, 1000); g.closePath(); fs(g, WOODB, 6);
+      g.beginPath(); g.arc(600, 900, 48, Math.PI, 0); g.strokeStyle = BRASS; g.lineWidth = 6; g.stroke();
+      for (const x of [576, 600, 624]) { g.beginPath(); g.moveTo(x, 870); g.lineTo(x, 996); g.strokeStyle = WOODBD; g.lineWidth = 4; g.stroke(); }
+      A.star(g, 600, 836, 16, 7); fs(g, BRASSL, 4);
+      // trees and cloud puffs on the island lip, either side
+      for (const [x, s2, c] of [[60, 0.9, BLOSSOM], [1150, 0.8, MINT], [1010, 0.7, BLOSSOM]]) { rr(g, x - 9, 1000 - 90 * s2, 18, 90 * s2, 5); fs(g, LOGD, 4); puffs(g, [[x, 1000 - 100 * s2, 50 * s2], [x - 34 * s2, 1000 - 76 * s2, 34 * s2], [x + 34 * s2, 1000 - 76 * s2, 34 * s2]], c, 3, c === MINT ? "#7fcda4" : BLOSSOMD); }
+    }, 1);
+  }
+  function fallArt(f) {   // one waterfall strip, 100 x 520 (three frames, the streaks run down)
+    return bake(100, 520, (g) => {
+      const path = () => { g.beginPath(); g.moveTo(14, 0); g.quadraticCurveTo(4, 260, 10, 520); g.lineTo(90, 520); g.quadraticCurveTo(96, 260, 86, 0); g.closePath(); };
+      path(); g.fillStyle = WATER; g.fill();
+      g.save(); path(); g.clip();
+      for (let k = 0; k < 16; k++) { const y = ((k * 61 + f * 22) % 560) - 40, x = 18 + (k * 23) % 62; rr(g, x, y, 10, 40 + (k % 3) * 16, 5); g.fillStyle = k % 2 ? CREAM : WATERL; g.fill(); }
+      g.restore();
+      path(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      g.fillStyle = "rgba(255,255,255,.6)"; ell(g, 50, 6, 40, 8); g.fill();
+    }, 1);
+  }
+  // draws the high castle with its falls running and a mist of cloud where they land; (x, base) is the grass line's middle
+  function drawCitadel(g, x, base, hgt, t, alpha) {
+    const img = SPR.citadel, w = hgt * 1200 / 1500, k = hgt / 1500, x0 = x - w / 2, y0 = base - 1000 * k;
+    g.globalAlpha = alpha;
+    g.drawImage(A.pick(img, w * DPRn), x0, y0, w, hgt);
+    const fr = SPR["fall_" + mod(Math.floor(t * 8), 3)];
+    for (const [fx0, ft, fw] of FALLS) {
+      const im = A.pick(fr, fw * k * 2 * DPRn), fh = (1500 - ft) * k + hgt * 0.1;
+      g.drawImage(im, x0 + (fx0 - fw) * k, y0 + (ft - 22) * k, fw * 2 * k, fh);
+      const cw = hgt * 0.2; g.drawImage(A.pick(SPR.cpuff, cw * DPRn), x0 + fx0 * k - cw / 2, y0 + 1500 * k + hgt * 0.1 - cw * 0.36, cw, cw * 190 / 360);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // ---------- the far view: a luminous blue sky over sunlit cloud ranges ----------
   let sky = null, now = 0, TR = null, WW = {};
   function bakeSky(W, H, horizon, DPR) {
     const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.3);
     const grad = A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
       const gr = c.createLinearGradient(0, 0, 0, (horizon + 40) * DPR);
-      gr.addColorStop(0, "#8d8ae8"); gr.addColorStop(0.35, "#bfa0ee"); gr.addColorStop(0.68, "#ffb4c4"); gr.addColorStop(0.9, "#ffd6b4"); gr.addColorStop(1, "#ffe6cc");
+      gr.addColorStop(0, "#2c66d8"); gr.addColorStop(0.3, "#3f86ea"); gr.addColorStop(0.58, "#6fbdf4"); gr.addColorStop(0.8, "#aee6f4"); gr.addColorStop(0.93, "#e2f6ea"); gr.addColorStop(1, "#fff0c6");
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
     }, 1);
     // puffy tops: the lowest point of a row of circles (they wrap, so the tiles join)
@@ -306,38 +490,28 @@ window.SKYWORLD = (() => {
       }
       return best;
     };
-    const layer = (top, fill, line, extra, after) => A.bake(w * DPR, h * DPR, (c) => {
+    const layer = (top, fill, line, extra, rim) => A.bake(w * DPR, h * DPR, (c) => {
       c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
-      if (after) after(c);   // things standing on the clouds (drawn first: the cloud's edge tucks over their feet)
       c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 3) c.lineTo(x, top(x)); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = fill; c.fill();
       if (extra) { c.save(); c.clip(); extra(c); c.restore(); }
+      if (rim) { c.beginPath(); for (let x = -3; x <= w + 3; x += 3) c.lineTo(x, top(x) + rim * 0.9); c.strokeStyle = "rgba(255,226,150,.75)"; c.lineWidth = rim; c.stroke(); }   // sunlit tops
       c.beginPath(); for (let x = -3; x <= w + 3; x += 3) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = 2; c.stroke();
     }, 1);
     seed = 41;
     const farL = []; for (let k = 0; k < 16; k++) farL.push([k / 16 + rnd() * 0.02, 0.18 + rnd() * 0.22 + (k % 4 === 1 ? 0.2 : 0), 0.92]);
     const farTop = bumps(farL);
-    const far = layer(farTop, "#ffd2e0", "rgba(122,78,50,.25)", (c) => {
-      c.fillStyle = "rgba(185,150,230,.35)"; c.fillRect(0, h * 0.74, w, h);   // lilac shade low down
-    }, (c) => {
-      // a far-off castle on the tallest cloud
-      const cx = w * 0.33, by = farTop(cx) + h * 0.07;
-      c.fillStyle = "#cdb6ee";
-      for (const [dx, tw, th] of [[-0.05, 0.016, 0.3], [0, 0.026, 0.44], [0.05, 0.016, 0.3], [-0.025, 0.012, 0.22], [0.025, 0.012, 0.22]]) {
-        const x = cx + dx * w, ww = tw * w, top = by - th * h;
-        c.fillRect(x - ww / 2, top, ww, by - top + 4);
-        c.beginPath(); c.moveTo(x - ww * 0.75, top + 1); c.lineTo(x, top - ww * 1.6); c.lineTo(x + ww * 0.75, top + 1); c.closePath(); c.fill();
-      }
-      c.fillRect(cx - 0.06 * w, by - 0.12 * h, 0.12 * w, 0.14 * h);
-    });
+    const far = layer(farTop, "#e4f0fd", "rgba(122,78,50,.25)", (c) => {
+      c.fillStyle = "rgba(120,165,230,.28)"; c.fillRect(0, h * 0.72, w, h);   // a cool blue shade low down
+    }, 2.5);
     const midL = []; for (let k = 0; k < 22; k++) midL.push([k / 22 + rnd() * 0.015, 0.1 + rnd() * 0.12, 0.98]);
     const midTop = bumps(midL);
-    const mid = layer(midTop, "#fff0ef", "rgba(122,78,50,.4)", (c) => { c.fillStyle = "#f9dde2"; c.fillRect(0, h * 0.86, w, h); });
+    const mid = layer(midTop, "#f7fbff", "rgba(122,78,50,.4)", (c) => { c.fillStyle = "#e0ebf9"; c.fillRect(0, h * 0.84, w, h); }, 3);
     const nearL = []; for (let k = 0; k < 30; k++) nearL.push([k / 30 + rnd() * 0.01, 0.05 + rnd() * 0.05, 1.02]);
     const nearTop = bumps(nearL);
-    const near = layer(nearTop, CLOUD[0], "rgba(122,78,50,.5)", null);
+    const near = layer(nearTop, CLOUD[0], "rgba(122,78,50,.5)", null, 3);
     const hh = Math.round(H * 0.12), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
       const gr = c.createLinearGradient(0, 0, 0, hh * DPR);
-      gr.addColorStop(0, "rgba(255,226,220,0)"); gr.addColorStop(0.35, "rgba(255,226,220,.5)"); gr.addColorStop(1, "rgba(255,226,220,0)");
+      gr.addColorStop(0, "rgba(255,244,214,0)"); gr.addColorStop(0.35, "rgba(255,244,214,.5)"); gr.addColorStop(1, "rgba(255,244,214,0)");
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hh * DPR);
     }, 1);
     const span = (f, k) => { let v = k > 0 ? -1e9 : 1e9; for (let x = 0; x <= w; x += 3) v = k > 0 ? Math.max(v, f(x)) : Math.min(v, f(x)); return v; };
@@ -350,8 +524,14 @@ window.SKYWORLD = (() => {
       c.scale(DPR, DPR); const R0 = rbW * 0.48, bw = rbW * 0.022, cols = ["#ff9a9a", "#ffc07a", "#ffe69a", "#9fe0a8", "#9fd0f4", "#c4b0f2"];
       for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(rbW / 2, rbW * 0.5, R0 - k * bw, Math.PI, 0); c.arc(rbW / 2, rbW * 0.5, R0 - (k + 1) * bw, 0, Math.PI, true); c.closePath(); c.fillStyle = cols[k]; c.fill(); }
     }, 1);
-    sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, rb, rbW, skyRows: horizon - h + 2 + span(farTop, 1) + 24,
-      sun: SC.sunArt(H * 0.55 * DPR / 200), clouds: [0, 1, 2, 3].map((k) => { const cw = W * [0.1, 0.13, 0.17, 0.22][k]; return { img: SC.cloudArt(k % 2, cw * DPR / 240), w: cw }; }) };
+    // soft god-rays fanning out from the sun (baked small: they're soft, they scale up fine)
+    const rays = A.bake(512, 512, (c) => {
+      const gr = c.createRadialGradient(256, 256, 20, 256, 256, 256); gr.addColorStop(0, "rgba(255,250,225,.75)"); gr.addColorStop(0.5, "rgba(255,246,210,.28)"); gr.addColorStop(1, "rgba(255,246,210,0)");
+      c.fillStyle = gr;
+      for (let k = 0; k < 14; k++) { const a = k * Math.PI * 2 / 14 + (k % 3) * 0.07, wd = 0.05 + (k % 2) * 0.04; c.beginPath(); c.moveTo(256, 256); c.arc(256, 256, 256, a - wd, a + wd); c.closePath(); c.fill(); }
+    }, 1);
+    sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, rb, rbW, rays, skyRows: horizon - h + 2 + span(farTop, 1) + 24,
+      sun: SC.sunArt(H * 0.42 * DPR / 200), clouds: [0, 1, 2, 3].map((k) => { const cw = W * [0.1, 0.13, 0.17, 0.22][k]; return { img: SC.cloudArt(k % 2, cw * DPR / 240), w: cw }; }) };
   }
   const px = (v, DPR) => Math.round(v * DPR) / DPR;
   let SPR = null;
@@ -361,9 +541,10 @@ window.SKYWORLD = (() => {
     const rows = Math.min(horizon + 40, sky.skyRows + 20);
     g.drawImage(sky.grad, 0, 0, sky.grad.width, rows * DPR, -20, -20, W + 40, rows);
     const hy = horizon - sky.h + 2;
-    // the big low sun and the rainbow, far away
-    const sr = H * 0.275, sunX = mod(W * 0.7 - skyX * 0.04, W * 1.8) - W * 0.4;
-    g.drawImage(sky.sun, px(sunX - sr, DPR), px(horizon * 0.62 - sr, DPR), sky.sun.width / DPR, sky.sun.height / DPR);
+    // the sun with its slowly turning rays, and the rainbow, far away
+    const sr = H * 0.21, sunX = mod(W * 0.7 - skyX * 0.04, W * 1.8) - W * 0.4, sunY = horizon * 0.4, RS = H * 2.2;
+    g.save(); g.translate(sunX, sunY); g.rotate(t * 0.025); g.globalAlpha = 0.55; g.drawImage(sky.rays, -RS / 2, -RS / 2, RS, RS); g.restore(); g.globalAlpha = 1;
+    g.drawImage(sky.sun, px(sunX - sr, DPR), px(sunY - sr, DPR), sky.sun.width / DPR, sky.sun.height / DPR);
     const rbX = mod(W * 0.05 - skyX * 0.06, W * 2.4) - W * 0.7;
     g.globalAlpha = 0.5; g.drawImage(sky.rb, px(rbX, DPR), px(hy + sky.h * 0.6 - sky.rbW * 0.5, DPR), sky.rbW, sky.rbW * 0.5); g.globalAlpha = 1;
     for (let i = 0; i < 3; i++) {   // high clouds
@@ -379,6 +560,7 @@ window.SKYWORLD = (() => {
         const y = hy + sky.h * (0.1 - i * 0.18) + Math.sin(t * 0.7 + i * 2) * H * 0.006, im = A.pick(m, iw * DPR);
         g.drawImage(im, px(x - iw / 2, DPR), px(y - iw * 1.3, DPR), iw, iw * 1.3);
       }
+      if (li === 0) highCastle(g, W, H, horizon, t, skyX);
       if (li === 1) for (let i = 0; i < 3; i++) {   // clouds drifting low over the cloud ranges
         const cl = sky.clouds[2 + (i % 2)], cw = cl.w, x = mod(i * W * 0.47 + 120 - skyX * 0.25 + t * (5 + i * 2), W + cw * 2) - cw;
         g.globalAlpha = 0.85; g.drawImage(cl.img, px(x, DPR), px(hy + sky.h * (0.62 + i * 0.07) - cl.img.height / DPR * 0.5, DPR), cl.img.width / DPR, cl.img.height / DPR); g.globalAlpha = 1;
@@ -386,12 +568,33 @@ window.SKYWORLD = (() => {
     });
     g.fillStyle = CLOUD[0]; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
   }
+  // where the high castle is from here: for most of the lap it floats far off in the sky (turning with the view, like
+  // the sun); on the way home it slides over to where the road leads and grows, towering over the gatehouse by the
+  // drawbridge; it's behind you in the courtyard and just after
+  const HC = { x: null, h: 0, t: 0 };
+  function highCastle(g, W, H, horizon, t, skyX) {
+    const R = window.__racer, me = R && R.player && R.player();
+    if (!me || !SPR || !SPR.citadel || !TR) return;
+    const i = TR.at(me.z).i, N = TR.N, gate = TR.stretch.court + 3, dA = mod(gate - i, N);
+    const farX = mod(W * 0.3 - skyX * 0.06, W * 1.4) - W * 0.25;
+    const w = clamp((520 - dA) / 160, 0, 1);
+    let tx = farX;
+    if (w > 0) { const s = TR.segs[(i + Math.min(dA, 190)) % N]; if (s.p1.camera.z > 1) tx = lerp(farX, clamp(s.p1.screen.x, -W * 0.6, W * 1.6), w); }
+    const th = H * (0.27 + 0.33 * clamp((520 - dA) / 470, 0, 1));
+    const dt = clamp(t - HC.t, 0, 0.2); HC.t = t;
+    if (HC.x == null || Math.abs(tx - HC.x) > W * 0.9 || dt === 0) { HC.x = tx; HC.h = th; }
+    else { const k = Math.min(1, dt * 5); HC.x += (tx - HC.x) * k; HC.h += (th - HC.h) * k; }
+    const a = clamp((dA - 14) / 26, 0, 1) * clamp((N - 260 - dA) / 60, 0, 1);
+    if (a <= 0.01) return;
+    const far = clamp((dA - 150) / 300, 0, 1), base = horizon - H * 0.03 - HC.h * (0.05 + 0.2 * far) + Math.sin(t * 0.6) * H * 0.006;
+    drawCitadel(g, HC.x, base, HC.h, t, a);
+  }
   function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); }
 
   // ---------- the road ----------
-  const CLOUD = ["#fff0ec", "#fdeae8"], CLOUDL = "#fffaf6", GRASS = ["#8fdc7a", "#84d06f"], CLIFF = "#d39066", CLIFFD = "#b8744e",
+  const CLOUD = ["#f5f9ff", "#ecf3fd"], CLOUDL = "#ffffff", GRASS = ["#8fdc7a", "#84d06f"], CLIFF = "#d39066", CLIFFD = "#b8744e",
     COBBLE = ["#efe1cf", "#e7d6c2"], ROAD = ["#d8ccd6", "#cfc2cc"], KERB = ["#f0574a", "#fffaf3"], VERGE = "#6cc05a", PAINT = "#fffaf3",
-    DECK = ["#dccfd4", "#d3c5cb"], WALK = ["#f6e7da", "#efdccd"], GIRD = "#e46f61", PLANK = ["#dcaa70", "#d19e64"], BEAM = "#a9784e",
+    DECK = ["#d9d2d2", "#d0c8c8"], WALK = ["#e2b77e", "#d6a96e"], GIRD = "#8e5a34", PLANK = ["#dcaa70", "#d19e64"], BEAM = "#a9784e",
     STREAM = ["#7fd8ea", "#72cfe3"];
   function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
   function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
@@ -413,7 +616,7 @@ window.SKYWORLD = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, 1.5, 1.6, GIRD);
       pair(g, x1, y1, w1, x2, y2, w2, 1.6, 1.6 + o, SOFT);
       pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.5, WALK[Math.floor(i / 2) % 2]);
-      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.06, GIRD);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.06, BRASS);
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, DECK[Math.floor(i / 3) % 2]);
       pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
       if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
@@ -426,7 +629,7 @@ window.SKYWORLD = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.36, PLANK[(i + 1) % 2]);
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PLANK[i % 2]);
       if (i % 2 === 0) poly(g, x1 - w1 * 1.36, y1, x1 + w1 * 1.36, y1, x1 + w1 * 1.36, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1 * 1.36, y1 - Math.max(0.6, (y1 - y2) * 0.12), "#b98455");
-      if (z === "draw" && (i - TR.stretch.draw === 17 || i - TR.stretch.draw === 18)) poly(g, x1 - w1 * 1.36, y1, x1 + w1 * 1.36, y1, x2 + w2 * 1.36, y2, x2 - w2 * 1.36, y2, i - TR.stretch.draw === 17 ? CORAL : GOLD);   // the leaves' tips
+      if (z === "draw" && (i - TR.stretch.draw === 17 || i - TR.stretch.draw === 18)) poly(g, x1 - w1 * 1.36, y1, x1 + w1 * 1.36, y1, x2 + w2 * 1.36, y2, x2 - w2 * 1.36, y2, i - TR.stretch.draw === 17 ? BRASS : GOLD);   // the leaves' tips
       if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.8)");
       return;
     }
@@ -462,7 +665,7 @@ window.SKYWORLD = (() => {
       const q = (pa, pb, xa, xb, col) => { const a = P(pa, xa), b = P(pa, xb), c = P(pb, xb), d = P(pb, xa); poly(g, a[0], a[1], b[0], b[1], c[0], c[1], d[0], d[1], col); };
       const hw = 0.26, e = Math.max(0.012, 0.9 / Math.max(1, w1));
       q(0, 1, -hw - e, hw + e, O);
-      q(k === 0 ? 0.06 : 0, k === p.len - 1 ? 0.94 : 1, -hw, hw, "#b9a2ef");
+      q(k === 0 ? 0.06 : 0, k === p.len - 1 ? 0.94 : 1, -hw, hw, "#6fa6ee");
       const lit = Math.floor(now * 9) % p.len === k;
       g.fillStyle = lit ? "#fffbe6" : PADC[k % 4]; g.beginPath();
       const pts = [[-0.17, 0.12], [0, 0.55], [0.17, 0.12], [0.17, 0.42], [0, 0.88], [-0.17, 0.42]];
@@ -471,7 +674,7 @@ window.SKYWORLD = (() => {
   }
 
   // ---------- the bridges' cables and hangers (drawn from the sprite pass, far to near) ----------
-  const CABLE = "#e9675a", HANGC = "#c95a50", ROPEC = "#d9b27a", CHAIN = "#8a8f9c";
+  const CABLE = "#e8b04a", HANGC = "#b98634", ROPEC = "#d9b27a", CHAIN = "#8a8f9c";
   let cT = -1; const prev = []; let dPrev = null, VK = 0, DPRn = 1, GLOW = null, BULB = null;
   function frameStart(g, t) {
     if (t === cT) return;
@@ -491,15 +694,30 @@ window.SKYWORLD = (() => {
     if (!sp.tower && !sp.anchor && rw > 2.5) {   // the hangers
       g.beginPath(); g.moveTo(xl, sy); g.lineTo(xl, yT); g.moveTo(xr, sy); g.lineTo(xr, yT);
       g.strokeStyle = B.rope ? ROPEC : HANGC; g.lineWidth = Math.max(0.7, rw * (B.rope ? 0.018 : 0.02)); g.stroke();
+      if (!B.rope && rw > 4) {   // the grand bridge's ornate railing: wood posts with gold knobs, and brass bands on the cable
+        g.lineWidth = Math.max(1.2, rw * 0.034); g.strokeStyle = O;
+        g.beginPath(); g.moveTo(xl, sy); g.lineTo(xl, yR); g.moveTo(xr, sy); g.lineTo(xr, yR); g.stroke();
+        g.lineWidth = Math.max(0.8, rw * 0.02); g.strokeStyle = WOODB; g.stroke();
+        const kr = Math.max(1.1, rw * 0.026), br = Math.max(1.2, rw * 0.03);
+        for (const x of [xl, xr]) {
+          g.beginPath(); g.arc(x, yR, kr, 0, Math.PI * 2); g.fillStyle = BRASSL; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.7, kr * 0.45); g.stroke();
+          g.beginPath(); g.ellipse(x, yT, br * 0.8, br * 1.3, 0, 0, Math.PI * 2); g.fillStyle = BRASS; g.fill(); g.stroke();
+        }
+      }
     }
     if (P) {
       const lw = Math.max(1.1, (rw + P.rw) / 2 * (B.rope ? 0.04 : 0.065));
       g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
       g.strokeStyle = O; g.lineWidth = lw + Math.max(1, lw * 0.6); g.stroke();
       g.strokeStyle = B.rope ? ROPEC : CABLE; g.lineWidth = lw; g.stroke();
-      if (!sp.tower && !P.tower) {   // the handrail
+      if (!sp.tower && !P.tower) {   // the handrail (a gold rail over a wood one on the grand bridge)
         g.beginPath(); g.moveTo(P.xl, P.yR); g.lineTo(xl, yR); g.moveTo(P.xr, P.yR); g.lineTo(xr, yR);
-        g.strokeStyle = B.rope ? ROPEC : CREAM; g.lineWidth = Math.max(0.8, rw * 0.025); g.stroke();
+        if (B.rope) { g.strokeStyle = ROPEC; g.lineWidth = Math.max(0.8, rw * 0.025); g.stroke(); }
+        else {
+          const hl = Math.max(1, rw * 0.032); g.strokeStyle = O; g.lineWidth = hl + Math.max(0.8, hl * 0.5); g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = hl; g.stroke();
+          g.beginPath(); g.moveTo(P.xl, (P.yR + P.sy) / 2); g.lineTo(xl, (yR + sy) / 2); g.moveTo(P.xr, (P.yR + P.sy) / 2); g.lineTo(xr, (yR + sy) / 2);
+          g.strokeStyle = WOODB; g.lineWidth = Math.max(0.7, rw * 0.018); g.stroke();
+        }
       }
     }
     if (sp.anchor) for (const x of [xl, xr]) draw(SP.anchor, x, sy, rw * 520 / 1300, clip);
@@ -512,10 +730,10 @@ window.SKYWORLD = (() => {
     }
     if (sp.tower) {   // pennants on the tower tops
       const im = SP[sp.kind][0], h = ww * im.height / im.width;
-      for (const ix of B.rope ? [52, 588] : [96, 664]) pennant(g, sx + (ix / im.width - 0.5) * ww, sy - h * (1 - (B.rope ? 30 : 8) / im.height), rw * (B.rope ? 0.22 : 0.3), t, ix + sp.b, B.rope ? TEAL : CORAL);
+      for (const ix of B.rope ? [52, 588] : [96, 664]) pennant(g, sx + (ix / im.width - 0.5) * ww, sy - h * (1 - (B.rope ? 30 : 8) / im.height), rw * (B.rope ? 0.22 : 0.3), t, ix + sp.b, B.rope ? TEAL : ROYAL);
     }
     if (clipIt) g.restore();
-    prev[sp.b] = { xl, xr, yT, yR, rw, tower: !!sp.tower };
+    prev[sp.b] = { xl, xr, yT, yR, rw, sy, tower: !!sp.tower };
   }
   // a little flapping pennant on a pole whose top is at (x, y); s is its length
   function pennant(g, x, y, s, t, ph, col) {
@@ -570,7 +788,7 @@ window.SKYWORLD = (() => {
     if (k === "pennant") {
       draw(SP.ppole, sx, sy, ww * 60 / 520, clip);
       const h = ww * 60 / 520 * 480 / 60;
-      if (sy - h < clip) pennant(g, sx, sy - h * 0.94, ww * 0.55, t, sp.ph, [CORAL, TEAL, YEL, LILAC][Math.floor(sp.ph * 3) % 4]);
+      if (sy - h < clip) pennant(g, sx, sy - h * 0.94, ww * 0.55, t, sp.ph, [ROYAL, BRASS, CORAL, TEAL][Math.floor(sp.ph * 3) % 4]);
       return true;
     }
     if (k === "rainbow") { g.globalAlpha = 0.92; draw(SP.rainbow, sx, sy, ww, clip); g.globalAlpha = 1; return true; }
@@ -600,7 +818,7 @@ window.SKYWORLD = (() => {
     for (const p of motes) { g.globalAlpha = 0.5 + 0.4 * Math.sin(p.ph * 2); g.drawImage(TWINK, p.x - p.s, p.y - p.s, p.s * 2, p.s * 2); }
     g.globalAlpha = 1;
     if (fog > 0.01) {   // the soft white-out
-      g.fillStyle = `rgba(255,247,246,${(0.78 * fog).toFixed(3)})`; g.fillRect(0, 0, W, H);
+      g.fillStyle = `rgba(250,252,255,${(0.78 * fog).toFixed(3)})`; g.fillRect(0, 0, W, H);
       for (const w of wisps) {
         const s = W * w.s * (0.5 + w.d * 2), x = W / 2 + Math.cos(w.a) * w.d * W * 0.6, y = H * 0.45 + Math.sin(w.a) * w.d * H * 0.6;
         g.globalAlpha = fog * Math.min(1, (1.4 - w.d) * 2) * 0.9; g.drawImage(SOFTB, x - s / 2, y - s / 2, s, s);
@@ -612,7 +830,7 @@ window.SKYWORLD = (() => {
   // ---------- the menu card's little picture ----------
   function card(w, h, SP) {
     return A.bake(w, h, (g) => {
-      const gr = g.createLinearGradient(0, 0, 0, h * 0.5); gr.addColorStop(0, "#9a90ea"); gr.addColorStop(0.6, "#ffb4c4"); gr.addColorStop(1, "#ffe0c4"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      const gr = g.createLinearGradient(0, 0, 0, h * 0.5); gr.addColorStop(0, "#2f6ad8"); gr.addColorStop(0.6, "#7cc6f2"); gr.addColorStop(1, "#fff0c6"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       g.lineJoin = "round"; g.lineCap = "round";
       circ(g, w * 0.78, h * 0.36, h * 0.13); g.fillStyle = "#ffd86a"; g.fill();
       g.fillStyle = CLOUD[0]; g.fillRect(0, h * 0.5, w, h * 0.5);
@@ -628,12 +846,14 @@ window.SKYWORLD = (() => {
         g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(w * 0.5 + s * w * 0.12, h * 0.46, w * 0.5 + s * w * 0.07, h * 0.5); g.stroke();
       }
       const fi = SP.fisle0_0[0], fw = w * 0.2; g.drawImage(fi, w * 0.04, h * 0.06, fw, fw * fi.height / fi.width);
+      const ct = SP.citadel[0], cw2 = w * 0.17; g.drawImage(ct, w * 0.62, h * 0.12, cw2, cw2 * ct.height / ct.width);
       const bl = SP.balloon0[0], bw = w * 0.09; g.drawImage(bl, w * 0.8, h * 0.08, bw, bw * bl.height / bl.width);
     }, 2);
   }
 
   function setTrack(T) {
     TR = T; fog = 0; motes.length = 0; wisps.length = 0;
+    HC.x = null;
     padAt = new Map();
     for (const p of T.pads || []) for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (padAt.get(i) || padAt.set(i, []).get(i)).push({ p, k }); }
   }
@@ -644,7 +864,8 @@ window.SKYWORLD = (() => {
     for (let v = 0; v < 2; v++) { SP["chouse" + v] = M(chouse(v)); for (let f = 0; f < 3; f++) SP["fisle" + v + "_" + f] = M(fisle(v, f)); }
     SP.sflowers = M(sflowers()); SP.cpuff = M(cpuff()); SP.spire = M(spire()); SP.rainbow = M(rainbow()); SP.pwall = M(pwall());
     SP.hpar = M(hpar()); SP.ppole = M(ppole()); SP.cwall = M(cwall()); SP.keep = M(keep()); SP.gate = M(gate()); SP.dpost = M(dpost());
-    SP.ssign = M(signBoard("Castle in the", "Clouds", 400, 300, (g) => { puffs(g, [[60, 46, 26], [96, 36, 30], [130, 48, 22]], CREAM, 3, "#f8dfe2"); }));
+    SP.citadel = M(citadel()); for (let f = 0; f < 3; f++) SP["fall_" + f] = M(fallArt(f));
+    SP.ssign = M(signBoard("Castle in the", "Clouds", 400, 300, (g) => { puffs(g, [[60, 46, 26], [96, 36, 30], [130, 48, 22]], CREAM, 3, CSH); }));
     SP.dsign = M(signBoard("Drawbridge", "lifts!", 300, 300, (g) => { g.beginPath(); g.moveTo(150, 4); g.lineTo(176, 36); g.lineTo(124, 36); g.closePath(); fs(g, "#ff5a4a", 4); }));
     Object.assign(WORLD_W, { tower: 4940, rtower: 4030, anchor: 1300, hang: 1300, stree0: 900, stree1: 900, stree2: 700, sflowers: 330,
       cpuff: 1400, chouse0: 1600, chouse1: 1600, spire: 1500, fisle0: 5000, fisle1: 5000, balloon0: 1400, balloon1: 1400, balloon2: 1400,
@@ -654,7 +875,7 @@ window.SKYWORLD = (() => {
     const radial = (size, stops) => A.bake(size, size, (g) => { const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); stops.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, size, size); }, 1);
     GLOW = radial(64, [[0, "rgba(255,226,150,.95)"], [0.4, "rgba(255,210,130,.35)"], [1, "rgba(255,200,120,0)"]]);
     RGLOW = radial(64, [[0, "rgba(255,110,90,.95)"], [0.4, "rgba(255,90,80,.35)"], [1, "rgba(255,90,80,0)"]]);
-    BULB = [GOLD, PINK, "#fff6c9"].map((c) => A.bake(24, 24, (g) => { circ(g, 12, 12, 9); fs(g, c, 2.5); }));
+    BULB = [GOLD, BRASSL, "#fff6c9"].map((c) => A.bake(24, 24, (g) => { circ(g, 12, 12, 9); fs(g, c, 2.5); }));
     TWINK = A.bake(40, 40, (g) => { window.SCENE.parts.twinkle(g, 20, 20, 17); fs(g, "#fff3c4", 3); });
     SOFTB = radial(96, [[0, "rgba(255,255,255,.95)"], [0.5, "rgba(255,252,250,.6)"], [1, "rgba(255,250,248,0)"]]);
   }

@@ -407,3 +407,66 @@ body.mu-open { overflow: hidden; }
   .mu-scene.scut-rock .mu-wrock > g, .mu-scene.scut-log .mu-wlog > g { animation: mu-waddle .6s ease-in-out 2 !important; }
   .mu-scene.jar #muJarLid { transform: translateY(-9px); } .mu-scene.jar #muJar > * { transform: translateY(-5px); }
 }
+
+/* ---------- the Jazz Lounge (js/museum-lounge.js; the music in js/museum-music.js) ---------- */
+/* the hall: four room cards in a row, the Lounge's in gold with a little "New" tag until the first visit */
+.mu-cards { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mu-jz-card { background: var(--yel); position: relative; }
+.mu-jz-card .pic { border-color: var(--ink); }
+.mu-new { position: absolute; top: -9px; right: -5px; background: var(--rose); color: #fff; font-size: 10px; font-weight: 900; font-style: normal; border: 2px solid var(--ink); border-radius: 8px; padding: 0 5px; line-height: 15px; }
+body:not(.mu-cards-big) .mu-door-card b { font-size: 15px; }
+@media (max-width: 385px) { body:not(.mu-cards-big) .mu-door-card b { font-size: 13.5px; } body:not(.mu-cards-big) .mu-door-card small { font-size: 10.5px; } .mu-cards { gap: 6px; padding-left: 9px; padding-right: 9px; } }
+@media (max-width: 340px) { body:not(.mu-cards-big) .mu-door-card b { font-size: 12.5px; letter-spacing: -.2px; } body:not(.mu-cards-big) .mu-door-card { padding: 6px 2px 7px; } }
+@media (min-width: 560px) { body:not(.mu-cards-big) .mu-door-card b { font-size: 19px; } }
+/* the gold "Now playing" bar is the song picker: back, the title, Next */
+.mu-jz { cursor: default; padding: 6px 8px; gap: 8px; }
+.mu-jz:active { transform: none; box-shadow: 0 3px 0 var(--ink); }
+.mu-jz button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mu-jz .t { background: none; border: 0; padding: 4px 0; text-align: center; min-height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.mu-jz .t span { display: block; font-size: 15px; font-weight: 900; line-height: 1.15; }
+.mu-jz .t:active { transform: translateY(2px); }
+.mu-jz .go { height: 32px; box-shadow: 0 2px 0 var(--ink); }
+.mu-jz .go:active { transform: translateY(2px); box-shadow: none; }
+.mu-jz .jz-arw { width: 34px; padding: 0; justify-content: center; }
+.mu-jz .go svg { width: 14px; height: 14px; }
+.mu-jz .t i { font-style: normal; }
+@media (max-width: 385px) { .mu-title h1.mu-h-long { font-size: 20px; white-space: nowrap; } }
+@media (max-width: 350px) { .mu-title h1.mu-h-long { font-size: 17px; } .mu-jz .t i { display: none; } }
+@media (max-width: 350px) { .mu-jz { gap: 5px; padding: 6px 6px; } .mu-jz .t span { font-size: 13px; } .mu-jz .t small { font-size: 10px; } .mu-jz .jz-arw { width: 30px; } .mu-jz .go { padding: 0 4px 0 8px; } }
+@media (min-width: 560px) { .mu-jz .t span { font-size: 17px; } .mu-jz .t small { font-size: 13px; } }
+@media (min-width: 560px) { .mu-room-lounge .mu-scene { max-width: max(420px, calc((100dvh - 230px) * var(--ar))); margin: 0 auto; } }
+
+/* the stage: the five spotlights shimmer softly; the soloist's warms up, with a glow at their feet */
+.mu-bg .jz-cone { opacity: .26; animation: jz-shimmer 5.5s ease-in-out infinite alternate; }
+.mu-bg .jz-cone:nth-child(4n+3) { animation-delay: -1.8s; } .mu-bg .jz-cone:nth-child(4n+1) { animation-delay: -3.4s; }
+.mu-bg .jz-hot, .mu-bg .jz-glow, .mu-bg .jz-lens, .mu-bg .jz-solo { opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.mu-bg .jz-wash { opacity: .18; }
+.mu-bg .jz-p { animation: jz-sway var(--beat, .9s) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.37 * var(--beat, .9s)); }
+.mu-bg .jz-lead { animation: jz-drift 3.6s ease-in-out infinite; }
+.mu-bg .jz-tassel { animation: jz-swing 7s ease-in-out infinite alternate; }
+.mu-bg .jz-hit { cursor: pointer; outline: none; }
+.mu-bg .jz-hit:focus-visible { stroke: var(--rose); stroke-width: 3; stroke-dasharray: 6 4; }
+.mu-scene.jz-new #muJzName { animation: jz-name .8s ease-out; }
+.mu-scene[data-solo] .jz-cone { animation: none; opacity: .14; }
+.mu-scene[data-solo="lion"] .jz-cone[data-c="lion"], .mu-scene[data-solo="luigi"] .jz-cone[data-c="luigi"], .mu-scene[data-solo="snowpig"] .jz-cone[data-c="snowpig"], .mu-scene[data-solo="leelee"] .jz-cone[data-c="leelee"], .mu-scene[data-solo="pepper"] .jz-cone[data-c="pepper"] { opacity: 0; }
+.mu-scene[data-solo="lion"] .jz-lens[data-c="lion"], .mu-scene[data-solo="luigi"] .jz-lens[data-c="luigi"], .mu-scene[data-solo="snowpig"] .jz-lens[data-c="snowpig"], .mu-scene[data-solo="leelee"] .jz-lens[data-c="leelee"], .mu-scene[data-solo="pepper"] .jz-lens[data-c="pepper"], .mu-scene[data-solo="lion"] .jz-solo[data-c="lion"], .mu-scene[data-solo="luigi"] .jz-solo[data-c="luigi"], .mu-scene[data-solo="snowpig"] .jz-solo[data-c="snowpig"], .mu-scene[data-solo="leelee"] .jz-solo[data-c="leelee"], .mu-scene[data-solo="pepper"] .jz-solo[data-c="pepper"] { opacity: 1; }
+.mu-scene[data-solo="lion"] .jz-hot[data-c="lion"], .mu-scene[data-solo="luigi"] .jz-hot[data-c="luigi"], .mu-scene[data-solo="snowpig"] .jz-hot[data-c="snowpig"], .mu-scene[data-solo="leelee"] .jz-hot[data-c="leelee"], .mu-scene[data-solo="pepper"] .jz-hot[data-c="pepper"] { opacity: .55; }
+.mu-scene[data-solo="lion"] .jz-glow[data-c="lion"], .mu-scene[data-solo="luigi"] .jz-glow[data-c="luigi"], .mu-scene[data-solo="snowpig"] .jz-glow[data-c="snowpig"], .mu-scene[data-solo="leelee"] .jz-glow[data-c="leelee"], .mu-scene[data-solo="pepper"] .jz-glow[data-c="pepper"] { opacity: .85; }
+/* the soloist bounces on every beat, the tag pops up and the notes rise */
+.mu-scene[data-solo="lion"] .jz-p[data-who="lion"], .mu-scene[data-solo="luigi"] .jz-p[data-who="luigi"], .mu-scene[data-solo="snowpig"] .jz-p[data-who="snowpig"],
+.mu-scene[data-solo="leelee"] .jz-p[data-who="leelee"], .mu-scene[data-solo="pepper"] .jz-p[data-who="pepper"] { animation: jz-bounce calc(var(--beat, .9s) / 2) ease-in-out infinite alternate; }
+.mu-scene[data-solo] .jz-solo .jz-tag { animation: jz-pop .45s cubic-bezier(.3, 1.6, .5, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+.mu-scene[data-solo] .jz-solo .jz-notes > g { animation: jz-notes 2.2s ease-out infinite; }
+.mu-scene[data-solo] .jz-solo .jz-notes > g:nth-child(2) { animation-delay: -.7s; } .mu-scene[data-solo] .jz-solo .jz-notes > g:nth-child(3) { animation-delay: -1.5s; }
+@keyframes jz-shimmer { 0% { opacity: .2; } 50% { opacity: .3; } 100% { opacity: .24; } }
+@keyframes jz-sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+@keyframes jz-bounce { from { transform: translateY(0) rotate(-1.6deg); } to { transform: translateY(-4px) rotate(1.6deg); } }
+@keyframes jz-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes jz-notes { 0% { translate: 0 6px; opacity: 0; } 25% { opacity: 1; } 100% { translate: 0 -16px; opacity: 0; } }
+@keyframes jz-drift { 0%, 100% { translate: 0 0; opacity: .9; } 50% { translate: 2px -6px; opacity: .6; } }
+@keyframes jz-swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes jz-name { 0% { opacity: 0; } 100% { opacity: 1; } }
+.mu-still .jz-p, .mu-still .jz-cone, .mu-still .jz-lead, .mu-still .jz-tassel, .mu-still .jz-notes > g { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mu-bg .jz-p, .mu-bg .jz-cone, .mu-bg .jz-lead, .mu-bg .jz-tassel, .mu-scene[data-solo] .jz-p, .mu-scene[data-solo] .jz-solo .jz-notes > g, .mu-scene[data-solo] .jz-solo .jz-tag { animation: none !important; }
+}
