@@ -33,6 +33,7 @@ window.TREASURES = (() => {
     { id: "pineapple", name: "Golden Pineapples", one: "golden pineapple", world: "Aloha Volcano Island", tracks: ["volcano"], pitch: 0.98 },
     { id: "doubloon", name: "Gold Doubloons", one: "gold doubloon", world: "Pirate Treasure Cove", tracks: ["pirate"], pitch: 1.03 },
     { id: "sakura", name: "Golden Sakura Blossoms", one: "golden sakura blossom", world: "Cherry Blossom Valley", tracks: ["blossom"], pitch: 1.08 },
+    { id: "shell", name: "Golden Seashells", one: "golden seashell", world: "Under the Sea Tunnel", tracks: ["sea"], pitch: 1.08 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -314,10 +315,28 @@ window.TREASURES = (() => {
       for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; g.beginPath(); g.moveTo(50 + Math.cos(a) * 6, 54 + Math.sin(a) * 6); g.lineTo(50 + Math.cos(a) * 15, 54 + Math.sin(a) * 15); g.strokeStyle = "#c9842a"; g.lineWidth = 2; g.stroke(); circ(g, 50 + Math.cos(a) * 16, 54 + Math.sin(a) * 16, 2.4); g.fillStyle = "#fff1b0"; g.fill(); }
       shine(g, 36, 26, 5, 2.6, -0.5); shine(g, 22, 52, 4, 2, -1.2);
     },
+    shell(g, L) {
+      // a golden seashell: a plump spiral nautilus, its whorls curling in to the middle, ribs fanning round it
+      const body = () => { g.beginPath(); g.moveTo(80, 82); g.bezierCurveTo(88, 60, 84, 30, 58, 20); g.bezierCurveTo(34, 12, 14, 30, 14, 52); g.bezierCurveTo(14, 70, 28, 84, 46, 86); g.lineTo(80, 82); g.closePath(); };
+      body(); g.fillStyle = GOLD; g.fill();
+      shadeIn(g, body, GOLD_M, 0, 0, 62, 80, 30, 18);
+      body(); outline(g, L);
+      // the ribs, fanning out from the spiral's heart
+      g.save(); body(); g.clip();
+      for (let k = 0; k < 9; k++) { const a = -2.9 + k * 0.42; g.beginPath(); g.moveTo(46 + Math.cos(a) * 14, 54 + Math.sin(a) * 14); g.lineTo(46 + Math.cos(a) * 44, 54 + Math.sin(a) * 44); g.strokeStyle = GOLD_D; g.lineWidth = 2.6; g.stroke(); }
+      g.restore();
+      // the spiral: whorls curling in
+      g.beginPath(); for (let k = 0; k <= 60; k++) { const a = k / 60 * Math.PI * 3.2 + 0.4, r = 22 * Math.pow(0.62, k / 60 * 3.2 / 1.2); const x = 46 + Math.cos(a) * r, y = 54 + Math.sin(a) * r; k ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.strokeStyle = O; g.lineWidth = L * 0.75; g.stroke();
+      ell(g, 47, 54, 5, 5); g.fillStyle = GOLD_M; g.fill(); outline(g, L * 0.6);
+      // the opening's lip, a soft pink
+      g.beginPath(); g.moveTo(80, 82); g.quadraticCurveTo(70, 70, 56, 84); g.quadraticCurveTo(68, 88, 80, 82); g.closePath(); g.fillStyle = "#ffc2b5"; g.fill(); outline(g, L * 0.7);
+      shine(g, 30, 36, 7, 3.6, -0.7); shine(g, 66, 30, 3.4, 2, 0.5);
+    },
   };
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1 };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16] };
 
   function draw(g, id, s, o) {
     o = o || {};
