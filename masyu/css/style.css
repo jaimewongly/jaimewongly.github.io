@@ -199,4 +199,4 @@ body:has(#win:not([hidden])) .host .d-eyes { display: none; }
    pictures), 2.5px for big frames (board, cards), never thicker. The art is drawn at board scale, so filled shapes
    with the brown outline keep a fixed screen width however big the board is. Thin detail lines (smiles, propeller
    shaft) have no fill and still scale with their drawing. */
-svg:not(.hi) [stroke="#7a4e32"]:not([fill="none"]) { vector-effect: non-scaling-stroke; stroke-width: var(--ol, 1.5px); }
+svg:not(.hi):not(.host-svg) [stroke="#7a4e32"]:not([fill="none"]) { vector-effect: non-scaling-stroke; stroke-width: var(--ol, 1.5px); }
