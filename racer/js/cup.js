@@ -1,4 +1,4 @@
-// Tootle Rally: the Grand Prix. Pick a racer, then Grand Prix or Single Race. A cup is every track in window.TRACKS in
+// Toot Toot Rally: the Grand Prix. Pick a racer, then Grand Prix or Single Race. A cup is every track in window.TRACKS in
 // order, raced with the same seven friends; every place earns points, a standings card comes between races, and after
 // the last one a long, showy cup podium (tap to skip after a moment, never stuck). Trophies are kept for each racer.
 // game.js hands over what it needs through window.__racer.cup (see "Grand Prix hooks" there).

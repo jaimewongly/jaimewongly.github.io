@@ -1,4 +1,4 @@
-// Tootle Rally (working title): a cozy kart race round the Windmill Garden. First playable draft.
+// Toot Toot Rally: a cozy kart race round the Windmill Garden. First playable draft.
 // A pseudo-3D road on a plain 2D canvas: the track is a list of short road pieces drawn far to near, and every
 // kart, tree and parcel is a flat house drawing scaled to fit. All the feel numbers live in K.
 (() => {
@@ -50,7 +50,7 @@
   const FRIENDS = A.CAST;
 
   // ---------- saved choices ----------
-  const SAVE_KEY = "cozy.tootle-rally";
+  const SAVE_KEY = "cozy.tootle-rally";   // the old working title: kept, so nobody loses their settings
   let opts = { pick: "capy", own: true, steer: coarse ? "tilt" : "keys", sens: "normal", sound: true, track: "garden" };
   try { Object.assign(opts, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")); } catch (e) { /* private mode */ }
   if (!coarse) opts.steer = "keys";
@@ -89,7 +89,7 @@
     SP.chevL = A.mips(A.chevron(-1)); SP.chevR = A.mips(A.chevron(1));
     SP.hedge = A.mips(A.hedge());
     SP.windmill = A.mips(A.windmillTower()); SP.sails = A.windmillSails();
-    SP.gantry = A.mips(A.gantry("Tootle Rally"));
+    SP.gantry = A.mips(A.gantry("Toot Toot Rally"));
     SP.stall = A.mips(A.cupcakeStall()); SP.greenhouse = A.mips(A.greenhouse());
     SP.cloud = A.cloud(); SP.parcel = A.mips(A.postBox());
     SP.sweets = SWEET_COLS.map(([c, w]) => A.mips(A.sweet(c, w)));
@@ -811,6 +811,7 @@
           const th = ww * SP.windmill[0].height / SP.windmill[0].width, sw = ww * 1.75;
           if (p1.y - th * 0.82 < clip) { g.save(); g.translate(sx, p1.y - th * 0.8); g.rotate(t * 0.6); const im = A.pick([SP.sails], sw * DPR); g.drawImage(im, -sw / 2, -sw / 2, sw, sw); g.restore(); }
         } else if (sp.kind === "baba") { /* no race marshal any more (Jaime): Baba races with everyone */ }
+        else if (sp.tie && window.TIEINS) TIEINS.draw(g, sp, sx, p1.y, ww, clip, t, sprite, W);   // nods to the other games (js/tieins.js)
         else if (!(th.special && th.special(g, sp, sx, p1.y, ww, clip, t, sprite, SP, DPR))) sprite(SP[sp.kind], sx, p1.y, ww, clip);   // bobbing boats, flapping flags...
       }
       const ps = segParcels.get(s.i);
@@ -1137,7 +1138,7 @@
     bakeScenery();
     ["pie", "fizz", "jelly"].forEach((k) => { itemIcons[k] = SP[k][0].toDataURL(); });
     await loadClose();
-    await Promise.all(FRIENDS.map(loadFriend).concat([loadBlimp()]));
+    await Promise.all(FRIENDS.map(loadFriend).concat([loadBlimp(), window.TIEINS ? TIEINS.load(SP, WORLD_W).catch(() => {}) : null]));
     $("snd").checked = opts.sound !== false;
     requestAnimationFrame(frame);
     if (Q.get("track")) opts.track = Q.get("track");

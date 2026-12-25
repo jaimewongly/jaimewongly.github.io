@@ -1,4 +1,4 @@
-// Tootle Rally (working title): every drawing in the race, baked once into small canvases (never redrawn per frame).
+// Toot Toot Rally: every drawing in the race, baked once into small canvases (never redrawn per frame).
 // Flat house style: flat fills, the house brown outline (#7a4e32), no gradients on the art itself.
 // The friends come from the Dress-Up Closet (../dress-up/js/visit.js), so closet outfits show; the karts, props and
 // scenery are drawn here. ART.mips(canvas) makes half-size copies, so a far-away sprite is never a shimmering big one.

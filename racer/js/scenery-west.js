@@ -1,4 +1,4 @@
-// Tootle Rally: the beauty layer for Tumbleweed Gulch (js/track-west.js), a little frontier town in a golden desert.
+// Toot Toot Rally: the beauty layer for Tumbleweed Gulch (js/track-west.js), a little frontier town in a golden desert.
 // A warm sky over three rows of desert (hazy far mesas, red buttes with stripes of rock, sandy dunes with cacti); by the
 // road the town's main street (the saloon with its swinging doors, the general store, the boot shop with its big boot
 // sign, the post office and the sweet shop), the water tower, cacti in flower, fence rails, wagon wheels, a covered
@@ -346,26 +346,33 @@ window.WEST = (() => {
       rr(g, 10, 100, 1580, 60, 8); fs(g, WOOD, 8);
       for (let x = 20; x < 1590; x += 36) { rr(g, x, 82, 22, 20, 3); fs(g, WOODD, 3); }
       rr(g, 10, 74, 1580, 10, 4); fs(g, "#8d97a0", 4);
-      words(g, "TUMBLEWEED GULCH RAILWAY", 800, 131, 900, 34, CREAM);
+      words(g, "CHOO-CHOO CIRCUIT LINE", 800, 131, 900, 34, CREAM);   // Baba's railway, from Choo-Choo Circuit
     });
   }
-  function train() {   // a little steam engine pulling a passenger car and a hay wagon
+  function train() {   // Baba's toy engine from Choo-Choo Circuit, in its own red, teal and yellow, with its smiley face
+    const RED = "#ff7a6b", TEA = "#3f9e90", YW = "#ffd36b", PLUM = "#4f4466";   // that game's colours (slitherlink/js/art.js)
     return bake(900, 260, (g) => {
-      const wheels = (xs) => { for (const x of xs) { circ(g, x, 228, 22); fs(g, "#5b4b4f", 6); circ(g, x, 228, 7); fs(g, YEL, 3); } };
-      rr(g, 20, 160, 230, 56, 8); fs(g, CORAL, 6); rr(g, 34, 100, 200, 66, 18); fs(g, "#f6d27e", 6); wheels([60, 210]);
+      const wheels = (xs) => { for (const x of xs) { circ(g, x, 228, 22); fs(g, PLUM, 6); circ(g, x, 228, 7); fs(g, YW, 3); } };
+      rr(g, 20, 160, 230, 56, 8); fs(g, TEA, 6); rr(g, 34, 100, 200, 66, 18); fs(g, "#f6d27e", 6); wheels([60, 210]);
       rr(g, 250, 190, 30, 10, 3); fs(g, O);
-      rr(g, 280, 100, 260, 116, 12); fs(g, TEAL, 7); rr(g, 270, 86, 280, 22, 10); fs(g, CORAL, 6);
+      rr(g, 280, 100, 260, 116, 12); fs(g, YW, 7); rr(g, 270, 86, 280, 22, 10); fs(g, RED, 6);
       for (let i = 0; i < 4; i++) { rr(g, 300 + i * 60, 120, 40, 40, 8); fs(g, "#a8dcf0", 5); }
+      rr(g, 280, 172, 260, 14, 6); fs(g, TEA, 4);
       wheels([320, 500]); rr(g, 540, 190, 30, 10, 3); fs(g, O);
-      rr(g, 570, 70, 120, 146, 10); fs(g, CORAL, 7); rr(g, 560, 56, 140, 22, 8); fs(g, "#5b4b4f", 6);
+      rr(g, 570, 70, 120, 146, 10); fs(g, TEA, 7); rr(g, 560, 56, 140, 22, 8); fs(g, RED, 6);
       rr(g, 600, 92, 60, 46, 8); fs(g, "#a8dcf0", 5);
-      rr(g, 680, 120, 170, 86, 40); fs(g, "#5b4b4f", 7);
-      rr(g, 772, 50, 40, 76, 6); fs(g, "#5b4b4f", 6); rr(g, 760, 38, 64, 22, 8); fs(g, CORAL, 5);
-      circ(g, 724, 112, 14); fs(g, YEL, 5);
-      rr(g, 830, 136, 26, 26, 8); fs(g, YEL, 5);
-      g.beginPath(); g.moveTo(850, 200); g.lineTo(896, 236); g.lineTo(850, 236); g.closePath(); fs(g, CORAL, 5);
+      rr(g, 680, 120, 170, 86, 40); fs(g, RED, 7);
+      rr(g, 700, 126, 14, 74, 4); g.fillStyle = YW; g.fill();
+      rr(g, 772, 50, 40, 76, 6); fs(g, PLUM, 6); rr(g, 760, 38, 64, 22, 8); fs(g, YW, 5);
+      // the engine's face, as on the toy: dot eyes, pink cheeks, a little smile
+      for (const x of [770, 806]) { ell(g, x, 150, 6, 9); g.fillStyle = O; g.fill(); }
+      for (const x of [756, 820]) { ell(g, x, 172, 10, 6); g.fillStyle = "#ffb0c0"; g.fill(); }
+      g.beginPath(); g.moveTo(780, 168); g.quadraticCurveTo(788, 177, 796, 168); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      rr(g, 830, 136, 26, 26, 8); fs(g, YW, 5);
+      rr(g, 560, 196, 300, 18, 8); fs(g, TEA, 5);
+      g.beginPath(); g.moveTo(850, 200); g.lineTo(896, 236); g.lineTo(850, 236); g.closePath(); fs(g, TEA, 5);
       wheels([620, 700, 800]);
-      A.star(g, 640, 180, 14, 6); fs(g, YEL, 4);
+      A.star(g, 410, 179, 12, 5.5); fs(g, RED, 3.5);
     });
   }
   function bridgePost() {   // a big post at each end of the gulch bridge, with a rope coil
