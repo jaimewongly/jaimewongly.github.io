@@ -375,3 +375,19 @@ html::-webkit-scrollbar { display: none; }
   body:not(.board-open) { overflow-x: hidden; overflow-y: visible; }
   .town-foot { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- the "new friend" post by the clock tower, and its hello card (Jaime, 2026-12-24) ---------- */
+.newpal { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.newpal:focus-visible .np-hit { stroke: #8fd0f2; stroke-width: 3; }
+.np { position: relative; width: min(300px, 100%); background: #fffaf3; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 #c9a27c;
+  padding: 20px 18px 18px; text-align: center; outline: none; animation: nb-drop .42s cubic-bezier(.3, 1.35, .5, 1) both; }
+.np .pin { position: absolute; left: 50%; top: -9px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #ffd166; border: 2.5px solid var(--ink); }
+.np img { display: block; width: 124px; height: auto; margin: 2px auto 6px; }
+.np h2 { margin: 0 0 4px; font-size: 19px; line-height: 1.2; text-wrap: balance; font-weight: 800; color: #d95a46; }
+.np p { margin: 0 0 14px; font-size: 15px; line-height: 1.35; font-weight: 700; }
+.np-go { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.np-go a { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; border: 2.5px solid var(--ink); border-radius: 999px; background: #ffe08a;
+  box-shadow: 0 3px 0 var(--ink); color: var(--ink); font-size: 15px; font-weight: 800; text-decoration: none; }
+.np-go a + a { background: var(--cream); }
+.np-go a:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .np { animation: nb-fade .2s ease-out both; } }

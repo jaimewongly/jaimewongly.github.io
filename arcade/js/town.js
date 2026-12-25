@@ -229,6 +229,7 @@
     }
     view = { layout, vb, aspect };
     $("map").innerHTML = svg.replace(/<\/svg>\s*$/, tapLayer(layout) + "</svg>");
+    newPalPost();   // the "new friend" post by the clock tower (further down)
     motion($("map").querySelector("svg"));
     drawSpot();
   }
@@ -548,6 +549,69 @@
     }
   }, true);
   addEventListener("pagehide", () => { if (board) boardSeen(); });
+
+  // ---------- the "new friend" post (Jaime, 2026-12-24) ----------
+  // When a friend moves in, a little wooden post stands in the Town Square, right of the clock tower, with their face
+  // on a pinned paper. Tap it for a small card that says hello; tap the town or the X to close. It is all in this one
+  // list: add a friend here and the post shows them until their last day; with nobody on it there is no post at all.
+  // (Snowball the white pig's id is "snowpig": "snowball" is the polar bear, shown as Pudding.)
+  const NEW_PALS = [
+    { id: "snowpig", name: "Snowball", until: "2027-01-31", img: "img/friends/party-snowpig.png", size: [157, 220], face: [3, 30, 152, 122],
+      hello: "He rides the balloon in Lofty, and he loves anything that spins.",
+      links: [["Play Lofty", "/balloon-heights/"], ["Dress him up", "/dress-up/"]] },
+  ];
+  const newPal = () => { const pal = q.get("newpal"), now = dayStr(new Date()); return NEW_PALS.find((p) => (pal ? p.id === pal : now <= p.until)) || null; };
+  let palCard = null;
+  function newPalPost() {
+    const p = newPal(), svg = $("map").querySelector("svg"), L = view && T.LAYOUTS[view.layout];
+    if (!p || !svg || !L || !L.pos || !L.pos.clock) return;
+    const K = L.K || 1, x = L.pos.clock[0] + 44 * K, y = L.pos.clock[1] + 5 * K, [fx, fy, fw, fh] = p.face;
+    const INKS = `stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", "newpal"); g.setAttribute("role", "button"); g.setAttribute("tabindex", "0");
+    g.setAttribute("aria-label", `Notice: a new friend has moved in. Say hello to ${p.name}`);
+    g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${K})`);
+    g.innerHTML = `<rect class="np-hit" x="-21" y="-44" width="42" height="48" rx="8" fill="#fff" fill-opacity="0"/>
+      <path d="M-10,-12 V0 M10,-12 V0" fill="none" stroke="#7a4e32" stroke-width="5.4" stroke-linecap="round"/><path d="M-10,-12 V0 M10,-12 V0" fill="none" stroke="#c98a52" stroke-width="2" stroke-linecap="round"/>
+      <rect x="-16" y="-37" width="32" height="27" rx="3.5" fill="#c98a52" ${INKS}/><rect x="-12.6" y="-33.6" width="25.2" height="20.2" rx="1.6" fill="#e2b27a"/>
+      <path d="M-19,-37 L0,-44 L19,-37Z" fill="#f0745c" ${INKS}/>
+      <g transform="rotate(-4 0 -23)"><rect x="-10.5" y="-32.4" width="21" height="18" rx="1.4" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.3"/>
+        <svg x="-9.4" y="-30.4" width="18.8" height="15.1" viewBox="${fx} ${fy} ${fw} ${fh}"><image href="${p.img}" width="${p.size[0]}" height="${p.size[1]}"/></svg></g>
+      <circle cx="0" cy="-33" r="2.3" fill="#ffd166" stroke="#7a4e32" stroke-width="1.2"/>`;
+    g.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (tipShown === "A") dismissTip(); buzz("select"); openPal(p); });
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openPal(p); } });
+    svg.appendChild(g);
+  }
+  function closePal() {
+    if (!palCard) return;
+    const c = palCard; palCard = null; if (!board) document.body.classList.remove("board-open");
+    c.classList.add("out"); setTimeout(() => c.remove(), 220);
+    const post = $("map").querySelector(".newpal"); if (post) post.focus({ preventScroll: true });
+  }
+  function openPal(p) {
+    if (palCard || board) return;
+    palCard = document.createElement("div"); palCard.className = "nb-dim np-dim";
+    palCard.setAttribute("role", "dialog"); palCard.setAttribute("aria-modal", "true"); palCard.setAttribute("aria-labelledby", "np-h");
+    palCard.innerHTML = `<div class="np" tabindex="-1"><button type="button" class="nb-x" data-npclose aria-label="Close the notice">${X}</button>
+      <i class="pin"></i><img src="${p.img}" alt="" width="${p.size[0]}" height="${p.size[1]}" decoding="async">
+      <h2 id="np-h">A new friend has moved in!</h2><p>Say hello to <b>${esc(p.name)}</b>. ${esc(p.hello)}</p>
+      <div class="np-go">${p.links.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("")}</div></div>`;
+    document.body.appendChild(palCard); document.body.classList.add("board-open");
+    palCard.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (e.target.closest("a")) { buzz("select"); return; }   // the link goes on
+      if (e.target.closest("[data-npclose]") || !e.target.closest(".np")) { e.preventDefault(); buzz("light"); closePal(); }
+    });
+    setTimeout(() => { const n = palCard && palCard.querySelector(".np"); if (n) n.focus({ preventScroll: true }); }, 60);
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!palCard) return;
+    if (e.key === "Escape") { e.stopImmediatePropagation(); closePal(); }
+    else if (e.key === "Tab") {   // keep the keys inside the card while it's up
+      const f = [...palCard.querySelectorAll("a, button")], i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  }, true);
 
   // ---------- start ----------
   // being here is choosing Town: every "back to the arcade" link (index.html) now brings this visitor back here
