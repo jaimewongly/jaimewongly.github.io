@@ -8,11 +8,11 @@ window.THEME = (() => {
   // each monster colour: its fill once finished, a light tint while it's being painted, and a deeper shade for the win textures
   const colours = [
     { fill: "#c5e8a6", light: "#d9efc4", deep: "#a2d47d" },   // green
-    { fill: "#dccff0", light: "#e6dcf5", deep: "#bea9e4" },   // lavender
+    { fill: "#bfe0f5", light: "#d7ebf8", deep: "#93c7ea" },   // sky blue (was lavender)
     { fill: "#ffd2a8", light: "#ffdcbc", deep: "#f6b37c" },   // peach
     { fill: "#b5e5da", light: "#cbede4", deep: "#8bcfbe" },   // mint
     { fill: "#fbe7a0", light: "#fcedb4", deep: "#efcf66" },   // lemon
-    { fill: "#ffc9d6", light: "#ffd6e0", deep: "#f6a2b7" },   // pink
+    { fill: "#ffb7a1", light: "#ffcdbd", deep: "#f39277" },   // coral (was pink)
   ];
 
   // the win textures (Jaime's picks: no spots or freckles), drawn as repeating flat patterns in the deeper shade (board units: one square is 10)
@@ -34,8 +34,66 @@ window.THEME = (() => {
     `<ellipse cx="14.6" cy="24.6" rx="2" ry="1.2" fill="#ffb0c0"/><ellipse cx="29.4" cy="24.6" rx="2" ry="1.2" fill="#ffb0c0"/>` +
     `<path d="M19.8 26.4q1.1 1.3 2.2 0 1.1 1.3 2.2 0" fill="none" stroke="${O}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
 
+  // ---------- the monsters' bedroom (2026-12-25 glow-up): the board is the quilt on a bed, and somebody lives under it ----------
+  const QUILT = "#e4bd8d", QUILT_TRIM = "#d3a370", STITCH = "#fff3dc", DARK = "#6f4d3b", WOOD = "#b9794a", GOLD = "#e0b040", BRASS = "#b98528";
+  const UB = { fill: "#a2d47d", deep: "#86bd61" };   // the under-bed monster: the title plate's green, a shade deeper in the dark
+  // The bed's front, w x h px, drawn under the quilt's drop: the scalloped hem, the two legs, the dark gap, and the
+  // big monster peeking out of it (one eye that follows your finger, two paws on the floor) with a lost sock.
+  // The gap is its own little <svg>, so the monster and sock are cut off at its edges when they duck or hide.
+  // With `bubble` the monster sits at the left and stays smaller: the tip is its speech bubble, to its right.
+  function bedGeom(w, h, bubble) {
+    const hem = Math.round(Math.min(16, Math.max(10, h * .2))), leg = Math.round(Math.min(22, Math.max(12, w * .045)));
+    const gy = hem - 3, gh = h - gy - 6, k = Math.min(gh / 40, bubble ? Math.max(1.05, w / 420) : 1.7);
+    return { hem, leg, gy, gh, k, mx: Math.round(bubble ? leg + 38 * k + 6 : w * .4), sx: Math.round(w - 2 * leg - 30 * k) };
+  }
+  function bed(w, h, bubble) {
+    const { hem, leg, gy, gh, k, mx, sx } = bedGeom(w, h, bubble);
+    const n = Math.max(4, Math.round(w / 26)), sw = w / n;
+    let scal = ""; for (let i = 0; i < n; i++) scal += `a${(sw / 2).toFixed(2)} 5 0 0 1 ${(-sw).toFixed(2)} 0`;
+    const paw = (x) => `<g transform="translate(${x} 0)"><path d="M-9.5 4.5v-6a9.5 8 0 0 1 19 0v6Z" fill="${UB.fill}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-3.2 4.5v-4M3.2 4.5v-4" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+    return `<svg class="bed-art" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+      `<rect x="${leg - 2}" y="${gy}" width="${w - 2 * leg + 4}" height="${gh}" fill="${DARK}"/>` +
+      `<svg x="${leg}" y="${gy}" width="${w - 2 * leg}" height="${gh}" viewBox="0 0 ${w - 2 * leg} ${gh}">` +
+        `<g transform="translate(${sx} ${gh}) scale(${k.toFixed(3)})"><g class="ub-sock"><rect x="-20" y="-30" width="40" height="32" fill="${DARK}" opacity="0"/>` +
+          `<path d="M-6-25h11v13.5l6.2 3.6a5.6 5.6 0 0 1-2.8 10.4H-.2a5.8 5.8 0 0 1-5.8-5.8Z" fill="#fff3dc" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+          `<path d="M-6-25h11v5.5H-6Z" fill="#ae4650" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M6.4 2.4a5 5 0 0 0 4.4-8.6l-2.5 3.6Z" fill="#ae4650"/><path d="M-5.6-10q4 .2 5.6 4" fill="none" stroke="#ae4650" stroke-width="1.8" stroke-linecap="round"/></g></g>` +
+        `<g transform="translate(${mx - leg} ${gh}) scale(${k.toFixed(3)})"><g class="ub-mon"><g class="ub-bob">` +
+          `<path d="M-36 6V-20a36 32 0 0 1 72 0V6Z" fill="${UB.fill}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
+          `<path d="M-27-23q3-9 11-13" fill="none" stroke="${UB.deep}" stroke-width="3" stroke-linecap="round"/>` +
+          `<ellipse cx="-23" cy="-8.5" rx="4.6" ry="2.8" fill="#ffb0c0"/><ellipse cx="23" cy="-8.5" rx="4.6" ry="2.8" fill="#ffb0c0"/>` +
+          `<g class="ub-eye"><circle cy="-19" r="12.5" fill="#fffdf8" stroke="${O}" stroke-width="2.4"/><g class="ub-look"><circle cy="-19" r="5.8" fill="${O}"/><circle cx="-2" cy="-21.2" r="1.7" fill="#fffdf8"/></g></g>` +
+        `</g></g></g>` +
+      `</svg>` +
+      `<g transform="translate(${mx} ${h - 6}) scale(${k.toFixed(3)})"><g class="ub-paws">${paw(-25)}${paw(25)}</g></g>` +
+      [0, 1].map(i => { const x = i ? w - leg - 2 : 2; return `<rect x="${x}" y="${gy - 4}" width="${leg}" height="${h - gy + 2.6}" rx="4" fill="${WOOD}" stroke="${O}" stroke-width="2.4"/><path d="M${x + leg * .32} ${gy + 6}V${h - 7}" stroke="#a86c42" stroke-width="2" stroke-linecap="round"/>`; }).join("") +
+      `<path d="M1.5 -3H${w - 1.5}V${hem - 5}${scal}Z" fill="${QUILT}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
+      `<path d="M8 ${hem - 8.5}H${w - 8}" stroke="${STITCH}" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"/>` +
+      `<rect class="ub-hit" x="${mx - 40 * k}" y="${gy}" width="${80 * k}" height="${h - gy}" fill="#fff" opacity="0"/>` +
+      `<rect class="sock-hit" x="${sx + leg - 20 * k}" y="${gy}" width="${40 * k}" height="${h - gy}" fill="#fff" opacity="0"/>` +
+      `</svg>`;
+  }
+  // the bedroom window: night outside, a crescent moon and three stars (the room itself stays light)
+  const windowArt = () => `<svg class="wa-window" viewBox="0 0 60 76" aria-hidden="true">` +
+    `<rect x="4" y="3" width="52" height="62" rx="5" fill="#dba673" stroke="${O}" stroke-width="2.4"/><rect x="10" y="9" width="40" height="50" rx="2.5" fill="#455884" stroke="${O}" stroke-width="2"/>` +
+    `<circle cx="34" cy="26" r="8.5" fill="#fbe7a0"/><circle cx="30.4" cy="23.6" r="7.4" fill="#455884"/>` +
+    `<path d="M18 19l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1ZM41 43l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8ZM21 46l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6Z" fill="#fff3dc"/>` +
+    `<path d="M30 9v50M10 34h40" stroke="#dba673" stroke-width="4"/><path d="M28 9v50M32 9v50M10 32h40M10 36h40" stroke="${O}" stroke-width="1.2"/>` +
+    `<rect x="1.5" y="64" width="57" height="8" rx="3" fill="#fffaf3" stroke="${O}" stroke-width="2.4"/></svg>`;
+  // the gold-framed family portrait: three tiny monsters from the puzzle just solved (colours and eyes only)
+  const mini = (c, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 12V-1a10 10 0 0 1 20 0V12c-1.7 1.3-3.3 1.3-5 0s-3.3-1.3-5 0-3.3 1.3-5 0-3.3-1.3-5 0Z" fill="${c.fill}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
+    `<circle cy="-1" r="4.4" fill="#fffdf8" stroke="${O}" stroke-width="1.5"/><circle cx=".4" cy="-.6" r="2" fill="${O}"/><ellipse cx="-6" cy="4.6" rx="1.7" ry="1" fill="#ffb0c0"/><ellipse cx="6" cy="4.6" rx="1.7" ry="1" fill="#ffb0c0"/><path d="M-1.8 6.2q1.8 1.6 3.6 0" fill="none" stroke="${O}" stroke-width="1.2" stroke-linecap="round"/></g>`;
+  const portrait = (cols) => { const c = (cols && cols.length ? cols : [0, 1, 2]).map(i => colours[i % colours.length]); while (c.length < 3) c.push(c[c.length - 1]);
+    return `<svg class="wa-portrait" viewBox="0 0 84 66" aria-hidden="true"><path d="M42 3v6" stroke="${O}" stroke-width="2" stroke-linecap="round"/>` +
+    `<rect x="4" y="8" width="76" height="54" rx="5" fill="${GOLD}" stroke="${O}" stroke-width="2.4"/><rect x="8.5" y="12.5" width="67" height="45" rx="2.5" fill="none" stroke="${BRASS}" stroke-width="1.4"/>` +
+    `<rect x="12" y="16" width="60" height="38" rx="2" fill="#fffaf3" stroke="${O}" stroke-width="1.8"/><path d="M13 47h58v6H13Z" fill="#ead7b3"/>` +
+    mini(c[1], 27, 37, .82) + mini(c[2], 57, 37, .82) + mini(c[0], 42, 39, 1) + `</svg>`; };
+  // a few monster footprints across the floorboards, in the outline brown (the floor fades them down)
+  const prints = () => { const toe = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.2"/>`, one = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="7" ry="8.5"/>${toe(-7, -11)}${toe(0, -13.5)}${toe(7, -11)}</g>`;
+    return `<svg class="prints" viewBox="0 0 150 60" aria-hidden="true"><g fill="${O}">${one(16, 40, 72)}${one(50, 20, 78)}${one(88, 42, 70)}${one(124, 22, 80)}</g></svg>`; };
+
   return {
     name: "Many Monsters",
+    room: { bed, bedGeom, windowArt, portrait, prints, quilt: QUILT },
     tag: "a spin-symmetry puzzle",
     colours,
     textures,
