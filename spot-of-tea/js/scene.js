@@ -19,7 +19,7 @@
   const INK = "#7a4e32", CREAM = "#fffaf3", TIN = "#f9efd9", WOOD = "#b9794a", WOOD2 = "#dba673", RAIL = "#a86c42", WOOD_D = "#8f5a36",
     GOLD = "#e0b040", GOLD2 = "#b98528", GRN = "#8db47a", GRN2 = "#5f9a58", GRN3 = "#79a569", CH = "#ffb0c0", GLASS = "#f1ecd8",
     KETTLE = "#f5cf60", KETTLE2 = "#e2b445", SLAB = "#fbf1dc", SHADOW = "#cdab7c", BURLAP = "#d9bf8d", BURLAP2 = "#c4a570", SIGN = "#2f5a45";
-  const COL = { coral: "#ae4650", butter: "#ebc452", sage: "#3f7758", sky: "#2f4479", cream: "#f7ecd2", terra: "#c9764f", heir: "#b5696a", oat: "#efe3c8" };
+  const COL = { coral: "#ae4650", butter: "#ebc452", sage: "#3f7758", sky: "#2f4479", cream: "#f7ecd2", terra: "#c9764f", heir: "#b2585d", oat: "#f3e8cd" };
   const COLNAME = { coral: "burgundy", butter: "gold", sage: "green", sky: "navy", cream: "cream", terra: "terracotta", heir: "brick red", oat: "oatmeal" };
   // colour steps that stay far apart with and without colour blindness (OKLab distance x 100 of 17 or more for normal,
   // red-weak, green-weak and blue-weak sight). Burgundy/navy, burgundy/green and green/navy are left out on purpose.
@@ -207,10 +207,10 @@
     cream: { f: COL.cream, bd: COL.sky, med: COL.coral, inn: COL.butter, pen: COL.coral, line: COL.butter, fan: COL.butter },
     rose: { f: "#d9949a", bd: COL.sage, med: COL.cream, inn: COL.sage, pen: COL.cream, line: COL.butter, fan: COL.butter },
     gold: { f: COL.butter, bd: COL.sky, med: COL.coral, inn: COL.cream, pen: COL.sky, line: COL.cream, fan: COL.coral },
-    // the heirloom rugs: the same design, faded like an old family rug (dusty brick, faded indigo, old gold, oatmeal)
-    heir: { f: COL.heir, bd: "#5b6b8f", med: "#d3b46f", inn: "#5b6b8f", pen: COL.oat, line: "#d3b46f", fan: "#d3b46f" },
-    oat: { f: COL.oat, bd: "#5b6b8f", med: COL.heir, inn: "#d3b46f", pen: COL.heir, line: "#d3b46f", fan: "#d3b46f" },
-    heir2: { f: COL.heir, bd: "#5b6b8f", med: "#d3b46f", inn: "#5b6b8f", pen: COL.oat, line: "#d3b46f", fan: "#d3b46f", fine: "#c98486" },
+    // the heirloom rug (Jaime's pick): the same design with a second border line, corner motifs, worn specks and a lighter
+    // band, in colours halfway between the bold rug and a faded one. "oat" is its pale-field twin, used as a difference.
+    heir: { f: COL.heir, bd: "#455884", med: "#dfbc61", inn: "#455884", pen: COL.oat, line: "#dfbc61", fan: "#dfbc61", fine: "#c4767a" },
+    oat: { f: COL.oat, bd: "#455884", med: COL.heir, inn: "#dfbc61", pen: COL.heir, line: "#dfbc61", fan: "#dfbc61", fine: "#e7d8b4" },
     terra: { f: "#c48a6a", bd: "#7d949c", med: "#d3b46f", inn: "#7d949c", pen: COL.oat, line: COL.oat, fan: "#d3b46f" },
   };
   P.rug = { name: "rug", box: [-77, -27, 77, 1], cols: ["heir", "oat"],
@@ -223,8 +223,8 @@
         `<rect x="-72" y="-26" width="144" height="26" rx="2.5" fill="${K.bd}" ${S(2.2)}/>` +
         `<rect x="-67.6" y="-21.8" width="135.2" height="17.6" rx="1.5" fill="${K.f}" stroke="${K.line}" stroke-width="1.6"/>` +
         (K.fine ? `<rect x="-70" y="-24" width="140" height="22" rx="2" fill="none" stroke="${COL.oat}" stroke-width="0.8"/><rect x="-52" y="-21" width="12" height="16" fill="${K.fine}"/><rect x="40" y="-21" width="12" height="16" fill="${K.fine}"/>` +
-          [[-46, -17.5], [46, -17.5], [-46, -8.5], [46, -8.5]].map(([x, y]) => `<path d="M${x - 2.6},${y} L${x},${y - 2.2} L${x + 2.6},${y} L${x},${y + 2.2} Z" fill="${COL.oat}" ${S(0.8)}/>`).join("") +
-          `<path d="M-60,-10 h2 M-14,-18.6 h1.6 M24,-7 h2 M58,-16 h1.6 M9,-19 h1.4 M-25,-7.4 h1.6" stroke="${COL.oat}" stroke-width="1.1" stroke-linecap="round"/>` : "") +
+          [[-46, -17.5], [46, -17.5], [-46, -8.5], [46, -8.5]].map(([x, y]) => `<path d="M${x - 2.6},${y} L${x},${y - 2.2} L${x + 2.6},${y} L${x},${y + 2.2} Z" fill="${K.pen}" ${S(0.8)}/>`).join("") +
+          `<path d="M-60,-10 h2 M-14,-18.6 h1.6 M24,-7 h2 M58,-16 h1.6 M9,-19 h1.4 M-25,-7.4 h1.6" stroke="${K.pen}" stroke-width="1.1" stroke-linecap="round"/>` : "") +
         fan(-66.6, -20.8, 1, 1) + fan(66.6, -20.8, -1, 1) + fan(-66.6, -5.2, 1, -1) + fan(66.6, -5.2, -1, -1) +
         loz(-33, 5, 3.4, K.pen, 1.1) + loz(33, 5, 3.4, K.pen, 1.1) + `<path d="M-27,-13 H-21 M21,-13 H27" stroke="${K.line}" stroke-width="1.5" stroke-linecap="round"/>` +
         loz(0, 19, 7.4, K.med, 1.4) + loz(0, 11.5, 4.4, K.inn, 1.1) + `<circle cx="0" cy="-13" r="1.7" fill="${K.pen === K.inn ? K.med : K.pen}"/>`;
