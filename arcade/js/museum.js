@@ -21,7 +21,7 @@
   // ---------- the three rooms ----------
   const ROOMS = {
     aquarium: { kind: "fish", name: "Aquarium", things: "sea friends", plaque: "Sea friends", game: "Two by Two", hint: "Tap a sea friend for its plaque. Tap or hold the water, and try the chest too." },
-    cafe: { kind: "cupcake", name: "Café", things: "cupcakes", plaque: "The cupcake menu", game: "Two by Two", hint: "Tap a cupcake for its plaque. Try the bell, the jar, the cup and the window." },
+    cafe: { kind: "cupcake", name: "Café", things: "cupcakes", plaque: "The cupcake menu", game: "Two by Two", hint: "Tap a cupcake for its plaque. Try the bell, the jar, the cup, the plate and the window." },
     bugzoo: { kind: "beetle", name: "Bug Zoo", things: "beetles", plaque: "The beetle book", game: "Beetle Match", hint: "Tap a beetle for its plaque. Tap or hold anywhere else and see what happens." },
   };
   const ORDER = ["aquarium", "cafe", "bugzoo"];
@@ -76,6 +76,7 @@
         d.style.transformBox = "view-box"; d.style.transformOrigin = `${ax.toFixed(1)}px ${ay.toFixed(1)}px`;
         d.style.setProperty("--sx", ((m[0] - tx) / k - ax).toFixed(1) + "px"); d.style.setProperty("--sy", ((m[1] - ty) / k - ay).toFixed(1) + "px"); d.style.setProperty("--sr", drink.sip[2] + "deg"); } }
     const sc = $("mu-scene"); if (sc && route.room === "cafe" && guest) sc.setAttribute("aria-label", `The café. ${guest.name} is in today, with ${drink.name} and ${treat.name}.${server ? ` ${server.name} is behind the counter.` : ""}`);
+    if (sc && route.room === "cafe" && guest && !meal) startMeal(sc);   // the guest may arrive after the room is drawn
   }
   const addScript = (src, then) => { const s = document.createElement("script"); s.src = src; s.async = true; s.onload = then; document.head.appendChild(s); };
   function loadGuest() {
@@ -135,13 +136,13 @@
 
   // ---------- soft sounds (the aquarium's feeding), each with its light buzz ----------
   let ac = null;
-  function blip(kind) {
-    buzz("light");
+  function blip(kind, quiet) {
+    if (!quiet) buzz("light");
     try {
       if (navigator.userActivation && !navigator.userActivation.isActive) return;   // sound only ever follows a real tap
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
       const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "sine";
-      const [f0, f1, vol, len] = { ding: [1760, 1740, .06, .7], swish: [760, 240, .035, .3], scurry: [320, 560, .03, .14], gull: [1250, 820, .03, .22], creak: [150, 240, .05, .4], pop: [520, 980, .05, .09], tap: [420, 330, .05, .07], sip: [520, 700, .035, .2], drop: [640, 300, .07, .24], nib: [900, 1350, .04, .11], puff: [230, 140, .06, .45], shake: [320, 190, .05, .26], rain: [1500, 1000, .028, .6] }[kind] || [640, 300, .05, .2];
+      const [f0, f1, vol, len] = { ding: [1760, 1740, .06, .7], swish: [760, 240, .035, .3], scurry: [320, 560, .03, .14], gull: [1250, 820, .03, .22], creak: [150, 240, .05, .4], pop: [520, 980, .05, .09], tap: [420, 330, .05, .07], sip: [520, 700, .035, .2], drop: [640, 300, .07, .24], nib: [900, 1350, .04, .11], munch: [260, 170, .045, .1], puff: [230, 140, .06, .45], shake: [320, 190, .05, .26], rain: [1500, 1000, .028, .6] }[kind] || [640, 300, .05, .2];
       o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * .7); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len);
       o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .7);
     } catch (e) { /* no sound, no matter */ }
@@ -204,7 +205,7 @@
       const C = A.CAFE, box = C.caseFor(list.length), [x, y, w, h, cols, rows] = box; sc.style.setProperty("--ar", C.w / C.h);
       const cells = list.map((it, i) => `<button type="button" class="mu-it${it.found ? "" : " locked"}" data-i="${i}" aria-label="${esc(it.found ? it.name : "Not found yet")}"><span class="mv" data-tier="${it.tier - 1}" style="${cupStyle(it.tier - 1)}">${it.found ? artOf("cupcake", it) : shape("cupcake", it, SHADE.cupcake)}</span></button>`).join("");
       sc.innerHTML = A.cafeRoom({ box, drink, treat, got: c.got, of: c.of }) + `<div class="mu-case" style="left:${100 * x / C.w}%;top:${100 * y / C.h}%;width:${100 * w / C.w}%;height:${100 * h / C.h}%;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}</div>`;
-      measureCups(15); seatGuest(); fillTreats();
+      measureCups(15); seatGuest(); fillTreats(); startMeal(sc);
     } else {
       const Z = A.ZOO; sc.style.removeProperty("--ar");
       const bugs = list.map((it, i) => { const p = Z.spots[i % Z.spots.length], walk = p[3] === 2, dur = walk ? 24 + (i % 5) * 2 : 5 + (i % 4);
@@ -251,7 +252,7 @@
   // every plaything: [name, x, y of its sparkle in scene units, has a wiggle of its own]
   const TOYS = {
     aquarium: [["feed", 196, 96, 0], ["hold", 120, 300, 0], ["chest", 316, 540, 1], ["crab", 190, 578, 1], ["stone", 286, 566, 1]],
-    cafe: [["menus", 146, 64, 1], ["bell", 196, 384, 1], ["cup", 300, 606, 1], ["jar", 252, 352, 1], ["window", 300, 176, 0]],
+    cafe: [["menus", 146, 64, 1], ["bell", 196, 384, 1], ["cup", 300, 606, 1], ["food", 238, 612, 1], ["jar", 252, 352, 1], ["window", 300, 176, 0]],
     bugzoo: [["fruit", 300, 962, 0], ["rock", 196, 818, 1], ["log", 300, 838, 1], ["hold", 300, 470, 0], ["flower", 128, 786, 1], ["trunk", 196, 620, 0], ["canopy", 250, 112, 0]],
   };
   // who gives the tip, and where the bubble sits (scene units: its foot, or in the bug zoo its top): Rosie behind the
@@ -289,23 +290,74 @@
     tried("cafe", what);
     if (what === "menus") { blip("tap"); openCard({ type: "menus" }); return; }
     if (what === "bell") { if (!ready("bell", 3500)) return; blip("ding"); flash(sc, "ding", 800); if (server) { setTimeout(() => { if (document.contains(sc)) flash(sc, "hello", 2100); }, 450); babble(); setTimeout(() => buzz("light"), 500); } }
-    else if (what === "cup") { if (!guest || !ready("cup", 3500)) return; blip("sip"); flash(sc, "sip", 3400); }
+    else if (what === "food") gobble(sc);
+    else if (what === "cup") { if (!guest || (meal && meal.busy) || !ready("cup", 3500)) return; blip("sip"); flash(sc, "sip", 3400); }
     else if (what === "jar") { if (!ready("jar", 3600)) return; blip("pop"); flash(sc, "jar", 3100); cookieShower(sc); }
     else if (what === "window") { if (!ready("window", 5500)) return; blip("gull"); setTimeout(() => blip("gull"), 320); flash(sc, "gull", 5000); }
   }
+  // The guest's plate: they eat it by themselves, a bite every few seconds between sips (quietly: no sound, no buzz).
+  // A tap on the food and they gobble up whatever is left, with soft munches. When the plate is empty, after a short
+  // pause a little cloud poofs and the food is back, whole. The bites are Cookie Box's: one big round bite with two
+  // little tooth scallops, cut out of the food through a mask, with a few crumbs.
+  // With reduced motion nothing happens by itself; a tap takes a single bite and the food gently fades back.
+  const MEAL = { bites: 4, first: 3500, every: 4600, quick: 250, pause: 1300 };
+  let meal = null;
+  function stopMeal() { if (meal) { clearInterval(meal.i); meal.t.forEach(clearTimeout); meal = null; } }
+  function startMeal(sc) {
+    stopMeal(); if (!guest || !$("muCafeFood") || !$("muBites")) return;
+    meal = { n: 0, busy: false, next: Date.now() + MEAL.first, t: [], i: setInterval(() => {
+      if (!meal || meal.busy || card || document.hidden || calm() || !document.contains(sc) || Date.now() < meal.next || sipping(sc)) return;
+      meal.next = Date.now() + MEAL.every; bite(sc); if (meal.n >= MEAL.bites) refill(sc, false); }, 400) };
+  }
+  // is the cup up, or about to be? (the idle sip is a 12 s stylesheet loop that lifts the cup from 76% on)
+  function sipping(sc) {
+    if (sc.classList.contains("sip")) return true;
+    try { const d = $("muCafeDrink"), a = d && d.getAnimations().find((x) => x.animationName === "mu-sip"); if (!a) return false;
+      const ph = ((a.currentTime || 0) % 12000) / 12000; return ph > .7 || ph < .02; } catch (e) { return false; }
+  }
+  function bite(sc) {
+    const g = $("muBites"), f = $("muCafeFood"), j = meal.n++, cx = 26.5 - j * 10, cy = j % 2 ? -7 : -9, c = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+    g.insertAdjacentHTML("beforeend", c(cx, cy, 16.5) + c(cx - 15, cy - 8, 5) + c(cx - 15, cy + 8, 5));
+    if (meal.n >= MEAL.bites) f.classList.add("gone");
+    if (calm()) return;
+    const who = $("muCafeGuest"); [f, who].forEach((el) => { if (el) { el.classList.remove("chomp"); void el.getBoundingClientRect(); el.classList.add("chomp"); } });
+    const [tx, ty, k] = A.CAFE.table, cr = document.createElement("i"); cr.className = "mu-crumb"; cr.setAttribute("aria-hidden", "true");
+    cr.style.left = (100 * (tx + k * (-22 + .7 * (cx - 15))) / A.CAFE.w).toFixed(2) + "%"; cr.style.top = (100 * (ty + k * (-2 + .7 * cy)) / A.CAFE.h).toFixed(2) + "%";
+    sc.appendChild(cr); setTimeout(() => cr.remove(), 600);
+  }
+  // the empty plate, a short pause, then the cloud, and the food is whole again
+  function refill(sc, loud) {
+    const m = meal; m.busy = true;
+    m.t.push(setTimeout(() => { if (meal !== m) return; if (loud) blip("puff", true); flash(sc, "poof", 1000); }, MEAL.pause),
+      setTimeout(() => { if (meal !== m) return; const g = $("muBites"), f = $("muCafeFood"); if (g) g.innerHTML = "";
+        if (f) { f.classList.remove("gone", "chomp"); void f.getBoundingClientRect(); f.classList.add("back"); } m.n = 0; }, MEAL.pause + 330),
+      setTimeout(() => { if (meal !== m) return; const f = $("muCafeFood"); if (f) f.classList.remove("back"); m.busy = false; m.next = Date.now() + MEAL.every; }, MEAL.pause + 1000));
+  }
+  function gobble(sc) {
+    const m = meal; if (!guest || !m || m.busy) return;
+    if (calm()) {   // one bite, then a gentle fade back
+      m.busy = true; blip("munch"); if (!m.n) bite(sc); const f = $("muCafeFood");
+      m.t.push(setTimeout(() => { if (meal === m && f) f.classList.add("gone"); }, 1500),
+        setTimeout(() => { if (meal !== m) return; const g = $("muBites"); if (g) g.innerHTML = ""; if (f) f.classList.remove("gone"); m.n = 0; m.busy = false; }, 2000));
+      return; }
+    m.busy = true; buzz("light"); const left = MEAL.bites - m.n;
+    for (let i = 0; i < left; i++) m.t.push(setTimeout(() => { if (meal !== m) return; blip("munch", true); bite(sc); if (m.n >= MEAL.bites) refill(sc, true); }, i * MEAL.quick));
+  }
   // the cookie jar's surprise: its lid pops off (stylesheet) and a shower of real Cookie Box cookies arcs up and tumbles
-  // down onto the counter and the floor with little bounces, then fades as the lid drops back on with a clink.
+  // down onto the counter with little bounces, then fades as the lid drops back on with a clink.
   // With reduced motion the lid just lifts and the cookies in the jar peek up (stylesheet).
   function cookieShower(sc) {
     if (calm()) { setTimeout(() => blip("ding"), 1100); return; }
     const C = A.CAFE, K = sc.getBoundingClientRect().width / C.w, N = 16, x0 = 228, y0 = 352, pics = treats.shower || [];
     for (let i = 0; i < N; i++) {
       const el = document.createElement("i"); el.className = "mu-ck"; el.setAttribute("aria-hidden", "true"); el.innerHTML = pics.length ? pics[i % pics.length] : "";
-      const side = i % 2 ? 1 : -1, dx = side * (18 + ((i * 53) % 150)), floor = i % 3 === 0, top = 96 + ((i * 37) % 70), land = floor ? 560 + ((i * 71) % 110) : 398 + ((i * 13) % 3), spin = side * (200 + (i * 47) % 260);
+      // they fan out wide and high over the café, and every one comes down onto the counter top (never the floor);
+      // every point of the path is kept inside the scene, which also clips, so the page never grows
+      const side = i % 2 ? 1 : -1, dx = side * (14 + ((i * 53) % 190)), top = Math.min(y0 - 26, 120 + ((i * 67) % 190)), land = 396 + ((i * 13) % 4), spin = side * (200 + (i * 47) % 260);
       const X = Math.max(14, Math.min(C.w - 14, x0 + dx)) - x0, at = (fx, y, r, o = 1) => ({ transform: `translate(${(fx * X * K).toFixed(1)}px, ${((y - y0) * K).toFixed(1)}px) translate(-50%, -50%) rotate(${r.toFixed(0)}deg)`, opacity: o });
       el.style.left = (100 * x0 / C.w).toFixed(2) + "%"; el.style.top = (100 * y0 / C.h).toFixed(2) + "%"; sc.appendChild(el);
-      // up and out, down, a clear bounce and a little one, then a good rest where it landed before it fades
-      const a = el.animate([Object.assign(at(0, y0, 0, 0), { offset: 0 }), Object.assign(at(.12, y0 - 20, spin * .1), { offset: .05 }), Object.assign(at(.5, y0 - top, spin * .45), { offset: .22, easing: "ease-in" }), Object.assign(at(.9, land, spin * .9), { offset: .46, easing: "ease-out" }),
+      // up and out, down, a clear bounce and a little one, then a good rest on the counter before it fades
+      const a = el.animate([Object.assign(at(0, y0, 0, 0), { offset: 0 }), Object.assign(at(.12, y0 - 20, spin * .1), { offset: .05 }), Object.assign(at(.55, y0 - top, spin * .45), { offset: .22, easing: "ease-in" }), Object.assign(at(.9, land, spin * .9), { offset: .46, easing: "ease-out" }),
         Object.assign(at(.96, land - 20, spin * .96), { offset: .53, easing: "ease-in" }), Object.assign(at(1, land, spin), { offset: .6, easing: "ease-out" }), Object.assign(at(1, land - 6, spin), { offset: .645, easing: "ease-in" }), Object.assign(at(1, land, spin), { offset: .69 }),
         Object.assign(at(1, land, spin), { offset: .91 }), Object.assign(at(1, land - 5, spin, 0), { offset: 1 })],
         { duration: 2800, delay: i * 12, easing: "linear", fill: "both" });
@@ -537,7 +589,7 @@
   }
 
   function show() {
-    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints();
+    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal();
     route = parse();
     header();
     $("mu-hall").hidden = !!route.room; $("mu-room").hidden = !route.room || route.all; $("mu-list").hidden = !route.room || !route.all;

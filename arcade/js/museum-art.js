@@ -261,12 +261,18 @@
     </svg>`.replace(/(\d\.\d)00/g, "$1");
   }
   // the marble café table with a drink and a treat on it; x,y is the middle of the table top
+  // The treat sits on its plate inside #muCafeFood, behind a mask (#muBites) that the page cuts bites out of as the guest
+  // eats it; #muFoodPoof is the little cloud that brings it back.
   function table(x, y, k, drink, treat) {
+    const pl = plate(), food = treat ? treat.draw().replace(pl, "") : "", puff = (cx, cy, r, i) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${CREAM}" ${S(2.8)} style="animation-delay:${i * .05}s"/>`;
     return `<g transform="translate(${x} ${y}) scale(${k})">
       <path d="M-4,6 V36 H4 V6Z" fill="${BRASS}" ${S(2.2)}/><path d="M-22,44 C-20,34 20,34 22,44 Z" fill="${BRASS}" ${S(2.2)}/>
       <path d="M-46,0 v5 C-46,20 46,20 46,5 v-5 Z" fill="#efe4d2" ${S(2.3)}/><ellipse cx="0" cy="0" rx="46" ry="12.5" fill="${MARBLE}" ${S(2.3)}/>
       <path d="M-34,-1 l9,4 M22,6 l10,-3" stroke="${VEIN}" stroke-width="1.6" stroke-linecap="round"/>
-      <g transform="translate(-22 -2) scale(.7)">${treat ? treat.draw() : ""}</g>${drink && drink.saucer ? `<g transform="translate(21 -4) scale(.7)">${drink.saucer}</g>` : ""}<g id="muCafeDrink" data-play="cup" class="mu-play"><circle cx="21" cy="-12" r="20" fill="transparent"/><g transform="translate(21 -4) scale(.7)">${drink ? (drink.cup ? drink.cup() : drink.draw()) : ""}<g class="mu-swirl" transform="translate(0 -6)"><path d="M0,-22 c-8,-6 8,-11 0,-18 c-6,-5 4,-9 2,-13" fill="none" stroke="${CREAM}" stroke-width="6" stroke-linecap="round"/><path d="M0,-22 c-8,-6 8,-11 0,-18 c-6,-5 4,-9 2,-13" fill="none" stroke="${SOFT}" stroke-width="2" stroke-linecap="round"/></g></g></g></g>`;
+      <g transform="translate(-22 -2) scale(.7)">${treat ? pl : ""}
+        <mask id="muBiteMask" maskUnits="userSpaceOnUse" x="-40" y="-44" width="80" height="60"><rect x="-40" y="-44" width="80" height="60" fill="#fff"/><g id="muBites" fill="#000"></g></mask>
+        <g id="muCafeFood" data-play="food" class="mu-play"><circle cx="0" cy="-7" r="23" fill="transparent"/><g class="mu-food-in"><g mask="url(#muBiteMask)">${food}</g></g></g>
+        <g id="muFoodPoof" class="mu-poof">${puff(-13, -5, 9, 0)}${puff(12, -4, 10, 1)}${puff(-3, 2, 8, 2)}${puff(8, 4, 7, 3)}${puff(0, -14, 12, 4)}</g></g>${drink && drink.saucer ? `<g transform="translate(21 -4) scale(.7)">${drink.saucer}</g>` : ""}<g id="muCafeDrink" data-play="cup" class="mu-play"><circle cx="21" cy="-12" r="20" fill="transparent"/><g transform="translate(21 -4) scale(.7)"><g class="mu-cup-in">${drink ? (drink.cup ? drink.cup() : drink.draw()) : ""}<g class="mu-swirl" transform="translate(0 -6)"><path d="M0,-22 c-8,-6 8,-11 0,-18 c-6,-5 4,-9 2,-13" fill="none" stroke="${CREAM}" stroke-width="6" stroke-linecap="round"/><path d="M0,-22 c-8,-6 8,-11 0,-18 c-6,-5 4,-9 2,-13" fill="none" stroke="${SOFT}" stroke-width="2" stroke-linecap="round"/></g></g></g></g></g>`;
   }
   // where a guest goes: the closet draws a friend in a 300 x 290 box (viewBox -50 -40 300 290) with the feet at y 238
   // and the body centred; this gives the box that stands them, h tall, with their feet at x, feetY. Nothing is hidden.
@@ -308,7 +314,7 @@
       ${cup(206, SY, CREAM)}${cup(206, SY - 12, "#bfe7e4")}${cup(232, SY, "#ffe08a")}
       <g transform="translate(276 ${SY})"><path d="M14,-12 c9,-2 9,9 0,8" fill="none" ${S(2.2)}/>
         <path d="M-13,-6 C-22,-7 -21,-17 -28,-23 L-23,-28 C-17,-22 -17,-16 -13,-15 Z" fill="${CREAM}" ${S(2)}/>
-        <path d="M-16,-18 C-16,-28 16,-28 16,-18 V-6 C16,-2 12,0 8,0 H-8 C-12,0 -16,-2 -16,-6 Z" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-24" rx="9" ry="3" fill="#f39a8b" ${S(1.8)}/><circle cx="0" cy="-28" r="2.4" fill="#f39a8b" ${S(1.6)}/><circle cx="-5" cy="-11" r="2.4" fill="#f39a8b"/><circle cx="3" cy="-14" r="1.8" fill="#f6cf8a"/><circle cx="6" cy="-8" r="2" fill="#f39a8b"/><g transform="translate(-27 -4) scale(.6)">${steam}</g></g>
+        <path d="M-16,-18 C-16,-28 16,-28 16,-18 V-6 C16,-2 12,0 8,0 H-8 C-12,0 -16,-2 -16,-6 Z" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-24" rx="9" ry="3" fill="#f39a8b" ${S(1.8)}/><circle cx="0" cy="-28" r="2.4" fill="#f39a8b" ${S(1.6)}/><circle cx="-5" cy="-11" r="2.4" fill="#f39a8b"/><circle cx="3" cy="-14" r="1.8" fill="#f6cf8a"/><circle cx="6" cy="-8" r="2" fill="#f39a8b"/></g>
       <g transform="translate(314 ${SY})"><rect x="-9" y="-24" width="18" height="24" rx="5" fill="#fff1dc" ${S(2)}/><rect x="-7" y="-29" width="14" height="6" rx="2" fill="${GOLD}" ${S(2)}/><path d="M-5,-17 h10 M-5,-12 h10 M-5,-7 h10" stroke="#8a5c40" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 3.3"/></g>
       <g transform="translate(348 ${SY})"><path d="M-8,0 l2,-12 h12 l2,12 Z" fill="#f39a8b" ${S(2)}/><path d="M0,-12 C-12,-16 -13,-30 -4,-33 C-2,-26 0,-20 0,-12 C0,-22 4,-30 11,-31 C14,-22 8,-14 0,-12" fill="#8fcf8a" ${S(2)}/></g></g>`;
     // the window: sky, a hill, the sea and a little boat; a scalloped coral valance

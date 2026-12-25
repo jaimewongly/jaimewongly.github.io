@@ -167,6 +167,20 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-ck { position: absolute; width: 6.6%; aspect-ratio: 1; pointer-events: none; z-index: 6; opacity: 0; } .mu-ck svg { display: block; width: 100%; height: 100%; }
 .mu-bg .mu-gull { opacity: 0; } .mu-scene.gull .mu-gull { animation: mu-gull 5s linear; }
 .mu-bg .mu-swirl { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; } .mu-scene.sip .mu-swirl { animation: mu-swirl 2.4s ease-out .9s; }
+/* the guest's plate (js/museum.js): each bite gives the food a little squash and the guest a nod; when it is all gone a
+   flat cream cloud puffs up and the food pops back whole */
+.mu-bg .mu-food-in { transform-box: fill-box; transform-origin: 50% 100%; transition: opacity .35s ease; }
+.mu-bg #muCafeFood.gone .mu-food-in { opacity: 0; }
+@keyframes mu-chomp { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.09, .88); } }
+@keyframes mu-munch { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(-3px, 2.5px); } }
+@keyframes mu-food-back { 0% { transform: scale(.4); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes mu-poof { 0% { transform: scale(.2); opacity: 0; } 20% { opacity: 1; } 55% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-5px) scale(1.12); opacity: 0; } }
+.mu-bg #muCafeFood.chomp .mu-food-in { animation: mu-chomp .3s ease-out; }
+.mu-bg #muCafeGuest.chomp { animation: mu-munch .34s ease-in-out; }
+.mu-bg #muCafeFood.back .mu-food-in { animation: mu-food-back .4s ease-out; }
+.mu-bg .mu-poof { pointer-events: none; } .mu-bg .mu-poof circle { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.mu-scene.poof .mu-bg .mu-poof circle { animation: mu-poof .85s ease-out both; }
+.mu-scene.hint-food .mu-food-in { animation: mu-nudge 1s ease-in-out; }
 @keyframes mu-sip1 { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 30%, 62% { transform: translate(var(--sx, 7px), var(--sy, -36px)) rotate(var(--sr, 16deg)); } }
 .mu-scene.sip .mu-bg .mu-sip { animation: mu-sip1 2s ease-in-out; }
 /* hints (js/museum.js): one untried thing gives a tiny nudge; a flat sparkle beside another; the one-time tip bubble */
@@ -175,7 +189,7 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 @keyframes mu-twk { 0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); } 35% { transform: translate(-50%, -50%) scale(1) rotate(20deg); } 70% { transform: translate(-50%, -50%) scale(.75) rotate(40deg); } 100% { transform: translate(-50%, -50%) scale(0) rotate(60deg); } }
 .mu-scene.hint-bell .mu-bell { animation: mu-nudge 1s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; }
 .mu-scene.hint-jar #muJarLid, .mu-scene.hint-chest .mu-chest-shut, .mu-scene.hint-stone .mu-stone { animation: mu-jig .5s ease-in-out 2; }
-.mu-scene.hint-cup #muCafeDrink > g { animation: mu-nudge 1s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; }
+.mu-scene.hint-cup .mu-cup-in { animation: mu-nudge 1s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; }
 .mu-scene.hint-crab .mu-crab-body { animation: mu-jig .5s ease-in-out 2; }
 .mu-scene.hint-flower .mu-pong { animation: mu-jig .5s ease-in-out 2; }
 .mu-twk { position: absolute; width: 4.6%; pointer-events: none; z-index: 7; transform: translate(-50%, -50%) scale(0); animation: mu-twk 1.6s ease-in-out forwards; }
@@ -242,7 +256,7 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
   .mu-it .mv, .mu-it .mv > *, .mu-it .mf-tail, .mu-climb, .mu-pong, .mu-sway, .mu-bub, .mu-shaft, .mu-crab, .mu-sip, .mu-sail { animation: none !important; }
   .mu-roller { display: none; }
   .mu-leaf, .mu-drop, .mu-stink, .mu-fruit svg { animation: none !important; opacity: .85; }
-  .mu-bell, #muCafeServer, #muJarLid, #muJar > *, .mu-swirl, .mu-scene.sip .mu-bg .mu-sip { animation: none !important; }
+  .mu-bell, #muCafeServer, #muCafeGuest, .mu-food-in, .mu-poof circle, #muJarLid, #muJar > *, .mu-swirl, .mu-scene.sip .mu-bg .mu-sip { animation: none !important; }
   .mu-scene.gull .mu-gull { animation: none !important; opacity: 1; transform: translate(60px, -6px); }
   .mu-scene.sip .mu-swirl { opacity: .9; }
   .mu-twk { animation: none !important; transform: translate(-50%, -50%) scale(.9); }
