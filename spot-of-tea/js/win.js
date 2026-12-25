@@ -4,6 +4,9 @@
 //   5 a parade of twelve cups along the counter (the same at every size)
 //   6 the kettle whistles three notes, the truffles hop, the dragon kettle puffs; two waves of sugar cubes and tea leaves fall
 // Everything the show leaves behind is put in place by final(), so a skip, reduced motion and "Admire it" all end the same.
+// The other scenes keep the same show and timings, with their own showpieces (a scene's win: swing, the items that swing
+// in the sweep; chime(kit) at step 4; parade { n, x0, x1, y, draw(x, i, full), from } for step 5; finale(kit) at step 6;
+// bits, three confetti drawings). With no win of its own a scene gets the shop's show.
 //   TEA_WIN.play({ pics, wrapA, wrapB, pic, n, side, host, chip, done })   TEA_WIN.reset()   TEA_WIN.skip()
 (function () {
   "use strict";
@@ -21,7 +24,10 @@
   // the parade stands on the counter, behind everything on the floor (so the grandfather clock stays in front)
   const paradeHost = (svg) => { let p = svg.querySelector(".parade"); if (!p) { p = document.createElementNS(NS, "g"); p.setAttribute("class", "parade"); const f = svg.querySelector(".mark-floor"); f.parentNode.insertBefore(p, f); } return p; };
   const paradeCup = (x, full) => `<g transform="translate(${x.toFixed(1)} ${CUPS_Y}) scale(.4)">${R.cupInner({ steam: full, tea: full })}</g>`;
-  const rosieSvg = (pose) => R.pot(pose).replace("<svg ", `<svg x="${T.ROSIE.x}" y="${T.ROSIE.y}" width="${T.ROSIE.w}" height="${T.ROSIE.h}" overflow="visible" `);
+  const scOf = (svg) => T.SCENES[(svg && svg.dataset.scene) || "shop"] || T.SCENES.shop;
+  const rosieSvg = (pose, svg) => { const r = scOf(svg).rosie || T.ROSIE; return R.pot(pose).replace("<svg ", `<svg x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" overflow="visible" `); };
+  // a scene's parade, spread evenly from x0 to x1
+  const parX = (P, i) => P.x0 + (i * (P.x1 - P.x0)) / (P.n - 1);
 
   // how far the top (or left) picture travels to land on the other one
   function shift(o) {
@@ -39,8 +45,9 @@
     o.pics.classList.add("merged");   // the first picture steps out of the layout, so the tidy shop sits in the middle
     const svg = o.pic.querySelector("svg.scene"), fx = svg.querySelector(".fx");
     svg.querySelectorAll(".ring").forEach((n) => n.remove());   // the tidy shop is shown clean
-    svg.querySelector(".rosie").innerHTML = rosieSvg("tada");
-    paradeHost(svg).innerHTML = Array.from({ length: CUPS }, (_, i) => paradeCup(cupX(i), true)).join("");
+    svg.querySelector(".rosie").innerHTML = rosieSvg("tada", svg);
+    const P = (scOf(svg).win || {}).parade;
+    paradeHost(svg).innerHTML = P ? Array.from({ length: P.n }, (_, i) => P.draw(parX(P, i), i, true)).join("") : Array.from({ length: CUPS }, (_, i) => paradeCup(cupX(i), true)).join("");
   }
   function finish(skipped) {
     const o = cur; if (!o || o.over) return;
@@ -56,14 +63,14 @@
     cur = null;
   }
 
-  function confetti(host, t0, n, salt) {
+  function confetti(host, t0, n, salt, bits) {
     const w = host.clientWidth || window.innerWidth, h = host.clientHeight || window.innerHeight;
     const cube = `<svg viewBox="-9 -9 18 18"><rect x="-6" y="-6" width="12" height="12" rx="2.4" fill="#fff" stroke="#7a4e32" stroke-width="1.8"/></svg>`;
     const lf = (c) => `<svg viewBox="-9 -9 18 18">${leaf(0, 0, 1.15, 0, c)}</svg>`;
     for (let k = 0; k < n; k++) {
       const i = k + salt;
       const b = document.createElement("div"); b.className = "bit";
-      b.innerHTML = i % 3 === 0 ? cube : lf(i % 3 === 1 ? "#8db47a" : "#5f9a58");
+      b.innerHTML = bits ? `<svg viewBox="-9 -9 18 18">${bits[i % bits.length]}</svg>` : i % 3 === 0 ? cube : lf(i % 3 === 1 ? "#8db47a" : "#5f9a58");
       const x = ((i * 37 + 11) % 100) / 100 * (w - 20) + 2, drift = ((i * 53) % 60) - 30, dur = 1500 + ((i * 71) % 700), delay = t0 + ((i * 97) % 700);
       b.style.left = x + "px"; host.appendChild(b);
       A(b, [{ transform: "translate(0,0) rotate(0deg)" }, { transform: `translate(${drift}px, ${h + 60}px) rotate(${(i % 2 ? 1 : -1) * (200 + (i * 31) % 240)}deg)` }], { duration: dur, delay, easing: "ease-in" });
@@ -73,7 +80,8 @@
   function play(o) {
     reset();
     cur = o; o.d = shift(o); o.over = false;
-    const S = window.SND, svg = o.pic.querySelector("svg.scene"), fx = svg.querySelector(".fx"), d = o.d;
+    const S = window.SND, svg = o.pic.querySelector("svg.scene"), fx = svg.querySelector(".fx"), d = o.d, sc = scOf(svg), SW = sc.win;
+    const kit = { svg, fx, tmp, A, box, S, at, T, art: T.art };
     o.host.hidden = false; o.host.innerHTML = "";
     if (reduced()) { S.winTune(0); at(500, () => { S.done(0); finish(false); }); return; }
 
@@ -104,7 +112,7 @@
       let b; try { b = g.getBBox(); } catch (e) { return; }
       if (!b.width) return;
       const t = SW0 + ((b.x + b.width / 2) / T.W) * SWD, id = g.dataset.id || "";
-      if (/^rail/.test(id)) { box(g).style.transformOrigin = "50% 0%"; A(g, [{ transform: "rotate(0deg)" }, { transform: "rotate(13deg)" }, { transform: "rotate(-10deg)" }, { transform: "rotate(6deg)" }, { transform: "rotate(0deg)" }], { duration: 1100, delay: t }); }
+      if ((SW ? SW.swing : /^rail/).test(id)) { box(g).style.transformOrigin = "50% 0%"; A(g, [{ transform: "rotate(0deg)" }, { transform: "rotate(13deg)" }, { transform: "rotate(-10deg)" }, { transform: "rotate(6deg)" }, { transform: "rotate(0deg)" }], { duration: 1100, delay: t }); }
       else A(g, [{ transform: "translateY(0)" }, { transform: "translateY(-7px)" }, { transform: "translateY(0)" }], { duration: 300, delay: t });
     });
 
@@ -112,9 +120,10 @@
     const rosie = svg.querySelector(".rosie");
     box(rosie).style.transformOrigin = "50% 100%";
     at(3150, () => {
-      S.tada(0); rosie.innerHTML = rosieSvg("tada");
+      S.tada(0); rosie.innerHTML = rosieSvg("tada", svg);
       A(rosie, [{ transform: "translateY(0)" }, { transform: "translateY(-9px)" }, { transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 800 });
-      [[172, 86, 0], [209, 46, 160], [246, 84, 320]].forEach(([x, y, dl]) => {
+      const r0 = sc.rosie || T.ROSIE;
+      [[15.2, 50.1, 0], [52.2, 10.1, 160], [89.2, 48.1, 320]].map(([x, y, dl]) => [r0.x + x, r0.y + y, dl]).forEach(([x, y, dl]) => {
         const h = tmp(fx, icon("heart", x, y, 15));
         A(h, [{ transform: "translateY(6px) scale(.5)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "translateY(-28px) scale(1)", opacity: 0 }], { duration: 1000, delay: dl, easing: "ease-out" });
         box(h).style.transformOrigin = "50% 50%";
@@ -124,7 +133,9 @@
     // 4. the grandfather clock chimes: it gives a little shake and the pendulum swings wide
     const clock = svg.querySelector('.it[data-id="clock"]');
     at(4300, () => {
-      rosie.innerHTML = rosieSvg("idle"); S.clock(0);
+      rosie.innerHTML = rosieSvg("idle", svg);
+      if (SW) { SW.chime(kit); return; }
+      S.clock(0);
       if (clock) {
         box(clock).style.transformOrigin = "50% 100%";
         A(clock, [{ transform: "rotate(0deg)" }, { transform: "rotate(-2.2deg)" }, { transform: "rotate(2.2deg)" }, { transform: "rotate(-1.4deg)" }, { transform: "rotate(1.4deg)" }, { transform: "rotate(0deg)" }], { duration: 800 });
@@ -136,6 +147,16 @@
     // 5. the parade: twelve cups slide in along the counter and fill, always in the same 1.7 s
     at(5200, () => {
       const par = paradeHost(svg); par.innerHTML = ""; temps.push(par);
+      if (SW) {   // the scene's own parade, in the same 1.7 s
+        const P = SW.parade, step = 1100 / P.n;
+        for (let i = 0; i < P.n; i++) {
+          const x = parX(P, i), g = el(par, P.draw(x, i, false));
+          A(g, P.from === "up" ? [{ transform: "translateY(40px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }] : P.from === "right" ? [{ transform: `translateX(${T.W - x + 30}px)` }, { transform: "translateX(0)" }] : [{ transform: `translateX(${-x - 30}px)` }, { transform: "translateX(0)" }], { duration: 520, delay: i * step, easing: "ease-out" });
+          at(i * step + 560, () => { g.innerHTML = P.draw(x, i, true); A(g, [{ transform: "translateY(0)" }, { transform: "translateY(-4px)" }, { transform: "translateY(0)" }], { duration: 220 }); });
+          if (i % 2 === 0) S.cup(i / 2, (i * step + 560) / 1000);
+        }
+        return;
+      }
       for (let i = 0; i < CUPS; i++) {
         const x = cupX(i), step = 1100 / CUPS, g = el(par, paradeCup(x, false));
         A(g, [{ transform: `translateX(${-x - 30}px)` }, { transform: "translateX(0)" }], { duration: 520, delay: i * step, easing: "ease-out" });
@@ -147,6 +168,7 @@
     // 6. the finale: the kettle whistles three notes, the truffles hop, the dragon kettle puffs, sugar cubes and tea leaves fall
     const kettle = svg.querySelector('.it[data-id="kettle"]'), trufs = svg.querySelectorAll('.it[data-id="stand"] .tr'), dragon = svg.querySelector(".dragon");
     at(6800, () => {
+      if (SW) { SW.finale(kit); return; }
       S.whistle(0);
       if (kettle) {
         const b = kettle.getBBox(), kx = b.x + b.width / 2;
@@ -160,8 +182,8 @@
       }
       svg.querySelectorAll('.it[data-id^="rail"], .it[data-id^="bloom"]').forEach((g, i) => { box(g).style.transformOrigin = "50% 0%"; A(g, [{ transform: "rotate(0deg)" }, { transform: "rotate(-11deg)" }, { transform: "rotate(9deg)" }, { transform: "rotate(0deg)" }], { duration: 900, delay: i * 70 }); });
     });
-    confetti(o.host, 6000, 30, 0); confetti(o.host, 6650, 26, 7);   // two waves of sugar cubes and tea leaves
-    at(7650, () => { rosie.innerHTML = rosieSvg("tada"); A(rosie, [{ transform: "translateY(0)" }, { transform: "translateY(-8px)" }, { transform: "translateY(0)" }], { duration: 380 }); S.done(0.1); });
+    confetti(o.host, 6000, 30, 0, SW && SW.bits); confetti(o.host, 6650, 26, 7, SW && SW.bits);   // two waves of sugar cubes and tea leaves
+    at(7650, () => { rosie.innerHTML = rosieSvg("tada", svg); A(rosie, [{ transform: "translateY(0)" }, { transform: "translateY(-8px)" }, { transform: "translateY(0)" }], { duration: 380 }); S.done(0.1); });
     at(8150, () => finish(false));
   }
 

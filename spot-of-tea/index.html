@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=sot7">
+  <link rel="stylesheet" href="css/style.css?v=sot8">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -38,9 +38,10 @@
       <div class="pic" id="heroPic" role="img" aria-label="Rosie's tea shop, with Lenteja having a cup of tea. Tap Rosie, Lenteja, the kettle or the clock."></div>
       <div class="hello"><div class="face" id="helloFace" aria-hidden="true"></div><div class="bubble" id="helloSay"></div></div>
     </div>
+    <div class="places" id="places" role="group" aria-label="Where to tidy"></div>
     <button class="btn primary big wide" id="contBtn" hidden>Carry on tidying</button>
-    <button class="mode" id="dailyBtn"><i data-hi="daily"></i><span class="mode-t"><b>Today's shop</b><small id="dailySub"></small></span><span class="badge" id="dailyDone" hidden>Tidied</span></button>
-    <div class="pick-label"><i data-hi="endless"></i> Any shop you like: they never run out.</div>
+    <button class="mode" id="dailyBtn"><i data-hi="daily"></i><span class="mode-t"><b>Today's tidy-up</b><small id="dailySub"></small></span><span class="badge" id="dailyDone" hidden>Tidied</span></button>
+    <div class="pick-label"><i data-hi="endless"></i> <span id="pickLabel">Any shop you like: they never run out.</span></div>
     <div class="sizes" id="sizes"></div>
   </main>
 
@@ -100,9 +101,10 @@
   <script src="js/rosie.js?v=sot7"></script>
   <script src="js/truffles.js?v=sot7"></script>
   <script src="js/friends.js?v=sot7"></script>
-  <script src="js/scene.js?v=sot9"></script>
-  <script src="js/win.js?v=sot7"></script>
-  <script src="js/game.js?v=sot8"></script>
+  <script src="js/scene.js?v=sot10"></script>
+  <script src="js/place-castle.js?v=sot1"></script>
+  <script src="js/win.js?v=sot8"></script>
+  <script src="js/game.js?v=sot9"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

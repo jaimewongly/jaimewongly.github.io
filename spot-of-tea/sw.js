@@ -3,9 +3,10 @@
  * shared house files. The friends and the truffles are baked into this folder, so nothing comes from another game.
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "spot-of-tea-v";
-const CACHE = PREFIX + "9";
+const CACHE = PREFIX + "10";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js",
-  "js/sound.js", "js/rosie.js", "js/truffles.js", "js/friends.js", "js/scene.js", "js/win.js", "js/game.js" ];
+  "js/sound.js", "js/rosie.js", "js/truffles.js", "js/friends.js", "js/scene.js", "js/win.js", "js/game.js",
+  "js/place-castle.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };

@@ -677,12 +677,31 @@
   // A scene: id, name, layout(R, O) -> { items, ...anything its drawing needs }, fixed (boxes no change may touch),
   // keepOff(item, box) (any rule of its own), regions (a region's words for Rosie's hints), draw(puz, which, o).
   // Every scene uses the same 366 x 260 drawing space, the same parts registry P and the same puzzle maker.
+  // For the game: short (the scene card's name), the (how Rosie says it), rosie (where she stands: x, y, w, h as in
+  // ROSIE) and rosieBox, open/hello (Rosie's lines), and win (the win show's showpieces; see win.js). ORDER is the
+  // picker's order, and the Daily's turn: the tea shop first.
   const SCENES = {
-    shop: { id: "shop", name: "Rosie's tea shop", layout: shop, fixed: FIXED, regions: REGION, draw: drawShop,
-      keepOff: (it, hb) => it.region === "floor" && overlap(hb, TABLE_BOX) },
+    shop: { id: "shop", name: "Rosie's tea shop", short: "Tea shop", the: "the shop", layout: shop, fixed: FIXED, regions: REGION, draw: drawShop,
+      keepOff: (it, hb) => it.region === "floor" && overlap(hb, TABLE_BOX), rosie: ROSIE, rosieBox: ROSIE_BOX },
   };
+  const ORDER = ["shop"];
+  // a new scene (js/place-*.js) adds itself here
+  function addScene(sc) { SCENES[sc.id] = sc; if (!ORDER.includes(sc.id)) ORDER.push(sc.id); }
+  // Rosie standing with her feet at (cx, feet), at the shop's size: her drawing box and the box no change may touch
+  function rosieAt(cx, feet) { const x = cx - 52.2, y = feet - 113; return { rosie: { x, y, w: ROSIE.w, h: ROSIE.h }, rosieBox: [x + 2.2, y + 14, x + 103, y + 113] }; }
+  // the frame every new scene's picture is drawn in: body({ all(region), g(item), by(region), rosie }) gives its insides
+  function scenePic(puz, which, o, body) {
+    const sc = SCENES[puz.scene], cc = nid("sc"), found = o.found;
+    const by = (region) => puz.items.filter((i) => i.region === region);
+    const g = (it) => `<g class="it" data-id="${it.id}">${itemSvg(state(puz, it.id, which, found))}</g>`;
+    const all = (...regions) => regions.map((r) => by(r).map(g).join("")).join("");
+    const R0 = sc.rosie, rosie = `<g class="rosie">${(o.rosie || window.TEA_ROSIE.pot("idle")).replace("<svg ", `<svg x="${R0.x}" y="${R0.y}" width="${R0.w}" height="${R0.h}" overflow="visible" `)}</g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="scene" data-which="${which}" data-scene="${sc.id}"><clipPath id="${cc}"><rect width="${W}" height="${H}"/></clipPath><g clip-path="url(#${cc})">` +
+      body({ all, g, by, rosie }) + `<g class="fx"></g></g></svg>`;
+  }
 
-  window.TEA_SCENE = { W, H, make, svg, SCENES, WEIGHT, TIER, SPREAD, overlap, union, itemSvg, state, hit, box, apply, options, rng, P, COL, PAIRS, SIZES, REGION, ROSIE, FRIEND, TABLE, YOUR_CUP, ROSIE_BOX, DRAGON_BOX, TABLE_BOX, FIXED, CLOCKS, TRUFS,
+  window.TEA_SCENE = { W, H, make, svg, SCENES, ORDER, addScene, rosieAt, scenePic, nid, PRINT, printSay, WEIGHT, TIER, SPREAD, overlap, union, itemSvg, state, hit, box, apply, options, rng, P, COL, PAIRS, SIZES, REGION, ROSIE, FRIEND, TABLE, YOUR_CUP, ROSIE_BOX, DRAGON_BOX, TABLE_BOX, FIXED, CLOCKS, TRUFS,
     RUGS,
-    art: { cloud, sparkle, leaf, icon, tube, S, INK, CREAM, GOLD, GOLD2, dragonPot, clockArt, sign, rose, counter } };
+    art: { cloud, sparkle, leaf, icon, tube, S, INK, CREAM, GOLD, GOLD2, dragonPot, clockArt, sign, rose, counter, shadow, dots, posies, ivyLeaf },
+    PAL: { INK, CREAM, TIN, WOOD, WOOD2, RAIL, WOOD_D, GOLD, GOLD2, GRN, GRN2, GRN3, CH, GLASS, KETTLE, KETTLE2, SLAB, SHADOW, BURLAP, BURLAP2, SIGN, CHINA } };
 })();

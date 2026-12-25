@@ -55,6 +55,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero .pic { width: 100%; }
 .hello { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 .hello .bubble { flex: 1; }
+/* the scene cards: where to tidy. One row, sliding sideways when the places don't all fit */
+.places { display: flex; gap: 8px; overflow-x: auto; margin: 0 -12px 12px; padding: 2px 12px 6px; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+.places::-webkit-scrollbar { display: none; }
+.place { flex: none; width: 88px; display: grid; justify-items: center; gap: 3px; padding: 4px 4px 3px; border: 2.5px solid var(--outline); border-radius: 13px; background: var(--cream);
+  box-shadow: 0 3px 0 var(--ledge); scroll-snap-align: start; }
+.place img { display: block; width: 100%; aspect-ratio: 366 / 260; border: 2px solid var(--outline); border-radius: 8px; background: #fdf0d5; pointer-events: none; }
+.place b { font-size: 13.5px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.place[aria-pressed="true"] { background: var(--coral-l); box-shadow: 0 3px 0 #d6b77e; }
+.place[aria-pressed="true"] b { color: var(--title); }
+.place:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.place:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
 .mode { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 14px; margin: 0 0 12px; border: 2.5px solid var(--outline); border-radius: 14px;
   background: var(--cream); box-shadow: 0 3px 0 var(--ledge); }
 .mode:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
@@ -74,11 +85,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* a tall phone: roomier cards, so the menu fills the screen and sits in the middle of it */
 @media (min-height: 760px) and (max-width: 699px) {
   #menu { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
-  .hero { margin-bottom: 18px; } .hello { margin-top: 16px; }
+  .hero { margin-bottom: 14px; } .hello { margin-top: 14px; }
   .hello .face { width: 54px; height: 54px; } .hello .bubble { font-size: 16.5px; padding: 10px 13px 11px; }
-  .mode { padding: 15px 16px; margin-bottom: 18px; } .mode b { font-size: 20px; } .mode small { font-size: 14.5px; }
+  .mode { padding: 12px 16px; margin-bottom: 14px; } .mode b { font-size: 20px; } .mode small { font-size: 14.5px; }
   .pick-label { font-size: 16px; margin-bottom: 10px; }
-  .size { padding: 17px 4px 15px; gap: 3px; } .size b { font-size: 19.5px; } .size small { font-size: 14.5px; }
+  .size { padding: 13px 4px 11px; gap: 3px; } .size b { font-size: 19.5px; } .size small { font-size: 14.5px; }
+  .place { width: 96px; } .place b { font-size: 14.5px; }
 }
 
 /* ---------- a puzzle ---------- */
@@ -190,6 +202,9 @@ body.playing { height: 100dvh; }
 }
 @media (max-height: 699px) {
   .hf .hf-tag { display: none; }
+  /* the menu on a short phone: the scene cards stand in for Rosie's hello and the line above the sizes */
+  #menu .hello, #menu .pick-label { display: none; }
+  .hero { margin-bottom: 10px; } .places { margin-bottom: 10px; } .place { width: 80px; } .mode { margin-bottom: 10px; padding: 7px 12px; }
   .hf { padding-bottom: 5px; }
   .tab { height: 18px; font-size: 12.5px; line-height: 14px; padding: 0 10px; border-width: 2px; }
   .tab.now span { font-size: 12px; }

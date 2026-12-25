@@ -13,26 +13,36 @@
   const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
   // ---------- the save (one key, prefix "spotoftea.") ----------
+  // The tea shop keeps the save's first fields (best, cur), so a save from before the scenes plays on as it was. Each
+  // other scene has its own best times and its own half-tidied puzzle in places[id]; pick is the scene on the menu.
   const KEY = "spotoftea.v1", ID = /^[a-z][a-z0-9-]{0,23}$/;
+  const readCur = (c) => (isObj(c) && (c.mode === "daily" || c.mode === "endless") && DIFFS.includes(c.diff) && typeof c.seed === "string" && c.seed.length < 60 && Array.isArray(c.found)
+    ? { mode: c.mode, diff: c.diff, seed: c.seed, found: c.found.filter((x) => typeof x === "string" && ID.test(x)).slice(0, 12), ms: Math.max(0, +c.ms || 0) } : null);
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     if (!isObj(s)) s = {};
     const num = (v) => (typeof v === "number" && isFinite(v) && v >= 0 ? v : 0);
-    const out = { v: 1, sound: s.sound !== false, seenHelp: !!s.seenHelp, count: Math.floor(num(s.count)), best: {}, daily: null, last: null, cur: null };
-    if (isObj(s.best)) for (const k of DIFFS.concat("daily")) if (num(s.best[k]) > 0) out.best[k] = num(s.best[k]);
+    const out = { v: 1, sound: s.sound !== false, seenHelp: !!s.seenHelp, count: Math.floor(num(s.count)), best: {}, daily: null, last: null, cur: null, pick: "shop", places: {} };
+    const bests = (b) => { const o = {}; if (isObj(b)) for (const k of DIFFS.concat("daily")) if (num(b[k]) > 0) o[k] = num(b[k]); return o; };
+    out.best = bests(s.best);
+    if (typeof s.pick === "string" && T.SCENES[s.pick]) out.pick = s.pick;
+    if (isObj(s.places)) for (const id of T.ORDER) if (id !== "shop" && isObj(s.places[id])) out.places[id] = { best: bests(s.places[id].best), cur: readCur(s.places[id].cur) };
     if (isObj(s.daily) && typeof s.daily.date === "string") out.daily = { date: s.daily.date.slice(0, 10), ms: num(s.daily.ms) };
     if (typeof s.last === "string" && ID.test(s.last)) out.last = s.last;
-    const c = s.cur;
-    if (isObj(c) && (c.mode === "daily" || c.mode === "endless") && DIFFS.includes(c.diff) && typeof c.seed === "string" && c.seed.length < 60 && Array.isArray(c.found))
-      out.cur = { mode: c.mode, diff: c.diff, seed: c.seed, found: c.found.filter((x) => typeof x === "string" && ID.test(x)).slice(0, 12), ms: num(c.ms) };
+    out.cur = readCur(s.cur);
     return out;
   }
   const S = load();
+  // a scene's own corner of the save: the shop's is the save itself
+  const slot = (id) => (id === "shop" || !T.SCENES[id] ? S : (S.places[id] = S.places[id] || { best: {}, cur: null }));
+  const SC = (id) => T.SCENES[id] || T.SCENES.shop;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: play on without saving */ } };
   SND.set(S.sound);
   window.HOUSE_KIT && HOUSE_KIT.tapSound(() => SND.tap());
 
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  // the Daily takes the scenes in turn, a new one each day, starting with the tea shop on 2026-12-25
+  const dailyScene = (t) => { const [y, m, d] = t.split("-").map(Number), n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 25)) / 864e5); return T.ORDER[((n % T.ORDER.length) + T.ORDER.length) % T.ORDER.length]; };
   const fmt = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
   // Nobody visits after hours, so the shop pictures have no friend in them. Lenteja, the game's home friend, sits at
@@ -56,19 +66,37 @@
 
   // ---------- the menu ----------
   let G = null;   // the puzzle on screen: { puz, mode, diff, seed, found:Set, hits, ms, t0, won }
+  // the menu's picture is the scene picked below it; Lenteja has her cup in the tea shop only
   function drawHero() {
-    const p = T.make("welcome-in", "easy");
-    $("heroPic").innerHTML = T.svg(p, "was", { friend: HOME_ART });
+    const id = S.pick, sc = SC(id), p = T.make("welcome-in", "easy", { scene: id });
+    $("heroPic").innerHTML = T.svg(p, "was", id === "shop" ? { friend: HOME_ART } : {});
+    $("heroPic").setAttribute("aria-label", id === "shop" ? "Rosie's tea shop, with Lenteja having a cup of tea. Tap Rosie, Lenteja, the kettle or the clock." : `${cap(sc.the)}, with Rosie. Tap Rosie or anything in it.`);
+  }
+  // the scene cards: a little picture of each place, the picked one marked
+  let thumbs = null;
+  function drawPlaces() {
+    if (!thumbs) thumbs = T.ORDER.map((id) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(T.svg(T.make("welcome-in", "easy", { scene: id }), "was")));
+    const first = !$("places").children.length;
+    $("places").innerHTML = T.ORDER.map((id, i) => `<button class="place" data-scene="${id}" aria-pressed="${id === S.pick}"><img src="${thumbs[i]}" alt="" draggable="false"><b>${SC(id).short}</b></button>`).join("");
+    if (first) {   // the picked card in view, without scrolling the page
+      const row = $("places"), on = row.querySelector('[aria-pressed="true"]');
+      if (on) row.scrollLeft = Math.max(0, on.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - on.offsetWidth) / 2);
+    }
   }
   function drawMenu() {
-    const t = today(), d = new Date();
-    $("contBtn").hidden = !S.cur;
+    const t = today(), d = new Date(), me = slot(S.pick), ds = dailyScene(t);
+    $("contBtn").hidden = !me.cur;
     const doneToday = !!S.daily && S.daily.date === t;
-    $("dailySub").textContent = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + (doneToday ? "" : " · 7 things to tidy");
+    const wide = window.innerWidth >= 370;
+    $("dailySub").textContent = d.toLocaleDateString(undefined, wide ? { weekday: "long", day: "numeric", month: "long" } : { weekday: "short", day: "numeric", month: "short" }) + " · " + SC(ds).short;
     $("dailyDone").hidden = !doneToday;
     if (doneToday) $("dailyDone").textContent = "Tidied in " + fmt(S.daily.ms);
-    $("sizes").innerHTML = DIFFS.map((k) => `<button class="size" data-diff="${k}"><b>${LABEL[k]}</b><small>${T.SIZES[k]} things</small><span class="best">${S.best[k] ? "Best " + fmt(S.best[k]) : ""}</span></button>`).join("");
-    $("helloSay").textContent = S.cur ? "Welcome back! The shop's still in a bit of a muddle." : S.count ? "Hello again! Lenteja stayed for a cup. Fancy tidying a shop?" : "Welcome in! Somebody's muddled my tea shop. Will you help me tidy up?";
+    $("sizes").innerHTML = DIFFS.map((k) => `<button class="size" data-diff="${k}"><b>${LABEL[k]}</b><small>${T.SIZES[k]} things</small><span class="best">${me.best[k] ? "Best " + fmt(me.best[k]) : ""}</span></button>`).join("");
+    const sc = SC(S.pick);
+    $("helloSay").textContent = me.cur ? (S.pick === "shop" ? "Welcome back! The shop's still in a bit of a muddle." : `Welcome back! ${cap(sc.the)} is still in a bit of a muddle.`)
+      : S.pick !== "shop" ? sc.hello : S.count ? "Hello again! Lenteja stayed for a cup. Fancy tidying a shop?" : "Welcome in! Somebody's muddled my tea shop. Will you help me tidy up?";
+    $("pickLabel").textContent = S.pick === "shop" ? "Any shop you like: they never run out." : `Any ${sc.word || "puzzle"} you like: they never run out.`;
+    drawPlaces();
   }
   function showMenu() {
     pause(); TEA_WIN.reset(); hideCard();
@@ -83,7 +111,7 @@
   const pickLine = (t, short) => (short && window.innerHeight < 700 ? short : t);
   // every line Rosie can say, as [long, short]. fit() measures them all so her row keeps one height for the whole board
   const LINE = {
-    open: () => ["Closing time, and my shop's in a muddle! Tap anything that changed.", "My shop's in a muddle! Tap what changed."],
+    open: () => (G && G.scene !== "shop" && SC(G.scene).open) || ["Closing time, and my shop's in a muddle! Tap anything that changed.", "My shop's in a muddle! Tap what changed."],
     back: (left) => [`Welcome back! ${cap(WORDS[left])} more to tidy.`, ""],
     found: (ch, left) => [`${ch.say} ${left === 1 ? "Just one more to tidy." : cap(WORDS[left]) + " more to tidy."}`, ch.say],
     oops: (i) => [OOPS[i], OOPS_S[i] || OOPS[i]],
@@ -102,12 +130,13 @@
     }
     return out;
   }
-  async function start(mode, diff, seed, resume) {
-    const puz = T.make(seed, diff);
+  async function start(mode, diff, seed, resume, scene) {
+    scene = T.SCENES[scene] ? scene : "shop";
+    const puz = T.make(seed, diff, { scene });
     const known = new Set(puz.changes.map((c) => c.id));
-    G = { puz, mode, diff, seed, found: new Set(resume ? resume.found.filter((id) => known.has(id)) : []), hits: {}, ms: resume ? resume.ms : 0, t0: 0, won: false, hintId: null, wrongs: 0 };
+    G = { puz, scene, mode, diff, seed, found: new Set(resume ? resume.found.filter((id) => known.has(id)) : []), hits: {}, ms: resume ? resume.ms : 0, t0: 0, won: false, hintId: null, wrongs: 0 };
     for (const c of puz.changes) G.hits[c.id] = T.hit(puz, c);
-    S.cur = { mode, diff, seed, found: [...G.found], ms: G.ms }; save();
+    slot(scene).cur = G.cur = { mode, diff, seed, found: [...G.found], ms: G.ms }; save();
     TEA_WIN.reset(); hideCard();
     $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing");
     render(); fit(); resumeClock(); idle();
@@ -176,7 +205,7 @@
     SND.found(G.found.size - 1);
     pips(true);
     const left = G.puz.n - G.found.size;
-    S.cur.found = [...G.found]; S.cur.ms = elapsed(); save();
+    G.cur.found = [...G.found]; G.cur.ms = elapsed(); save();
     if (left === 0) return win();
     say(...LINE.found(ch, left));
   }
@@ -207,7 +236,8 @@
     const h = G.hits[ch.id], { cloud, sparkle } = T.art;
     const tx = Math.max(16, Math.min(T.W - 16, h.cx)), ty = Math.max(13, Math.min(h.cy, h.y0 + 12));
     const g = addG(fxOf($("picB")), `<g class="puff">${cloud(tx, ty, 0.95, 1.8)}${sparkle(Math.min(T.W - 8, tx + 17), Math.max(7, ty - 9), 4.5)}</g>`, "hintfx"); g.style.pointerEvents = "none";
-    $("picB").querySelector(".rosie").classList.add(tx < 209 ? "lean-l" : "lean-r");
+    const r0 = SC(G.scene).rosie || T.ROSIE, ro = $("picB").querySelector(".rosie");
+    if (ro) ro.classList.add(tx < r0.x + 52.2 ? "lean-l" : "lean-r");
     SND.hint();
     say(...LINE.hint(ch.region));
     hintT = setTimeout(clearHint, 5200);
@@ -225,7 +255,7 @@
 
   // ---------- the clock: only ever a read-out on the win card ----------
   const elapsed = () => (G ? G.ms + (G.t0 ? performance.now() - G.t0 : 0) : 0);
-  function pause() { if (G && G.t0) { G.ms = elapsed(); G.t0 = 0; if (S.cur && !G.won) { S.cur.ms = G.ms; save(); } } clearTimeout(idleT); }
+  function pause() { if (G && G.t0) { G.ms = elapsed(); G.t0 = 0; if (G.cur && !G.won) { G.cur.ms = G.ms; save(); } } clearTimeout(idleT); }
   function resumeClock() { if (G && !G.won && !G.t0) G.t0 = performance.now(); }
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); else if (G && !$("game").hidden) resumeClock(); });
   window.addEventListener("pagehide", pause);
@@ -233,9 +263,9 @@
   // ---------- the win ----------
   function win() {
     const ms = elapsed(); G.t0 = 0; G.ms = ms; G.won = true; clearHint(); clearTimeout(idleT);
-    const key = G.mode === "daily" ? "daily" : G.diff, old = S.best[key] || 0;
-    G.newBest = !old || ms < old; if (G.newBest) S.best[key] = Math.round(ms);
-    S.count++; S.cur = null;   // saved as solved straight away: coming back always offers a fresh puzzle
+    const me = slot(G.scene), key = G.mode === "daily" ? "daily" : G.diff, old = me.best[key] || 0;
+    G.newBest = !old || ms < old; if (G.newBest) me.best[key] = Math.round(ms);
+    S.count++; me.cur = null;   // saved as solved straight away: coming back always offers a fresh puzzle
     if (G.mode === "daily") S.daily = { date: G.seed, ms: Math.round(ms) };
     save();
     $("tabB").classList.add("done"); $("tabB").innerHTML = "<b>All tidy!</b>";
@@ -247,8 +277,8 @@
     if (!G || !G.won) return;
     $("endArt").innerHTML = R.pot("tada", { noSteam: true, noShadow: true, vb: "-14 22 228 228" });
     $("endTitle").textContent = "All tidy!";
-    const best = S.best[G.mode === "daily" ? "daily" : G.diff];
-    $("endSub").textContent = (G.mode === "daily" ? "Today's shop, tidied in " : "Tidied in ") + fmt(G.ms) + (G.newBest || !best ? "." : ". Your best is " + fmt(best) + ".");
+    const best = slot(G.scene).best[G.mode === "daily" ? "daily" : G.diff];
+    $("endSub").textContent = (G.mode === "daily" ? `Today's ${G.scene === "shop" ? "shop" : SC(G.scene).word || "puzzle"}, tidied in ` : "Tidied in ") + fmt(G.ms) + (G.newBest || !best ? "." : ". Your best is " + fmt(best) + ".");
     $("miniNext").hidden = true; $("endCard").hidden = false;
     dock();
     $("nextBtn").focus({ preventScroll: true });
@@ -275,7 +305,7 @@
   function undock() { const wrap = $("wrapB"); wrap.style.transform = ""; $("endCard").classList.remove("docked"); $("endCard").style.left = $("endCard").style.top = ""; }
   function hideCard() { $("endCard").hidden = true; $("miniNext").hidden = true; undock(); }
   const freshSeed = () => Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36);
-  function next() { const d = G && G.mode === "endless" ? G.diff : "medium"; SND.pick(); start("endless", d, freshSeed()); }
+  function next() { const d = G && G.mode === "endless" ? G.diff : "medium", sc = G ? G.scene : S.pick; SND.pick(); start("endless", d, freshSeed(), null, sc); }
 
   // ---------- fitting the two pictures to the screen ----------
   // stacked on a phone; side by side when that makes them bigger (a phone held sideways, an iPad)
@@ -330,12 +360,16 @@
   for (const id of ["picA", "picB"]) $(id).addEventListener("pointerdown", (e) => onTap(e, $(id)));
   $("hintBtn").addEventListener("click", hint);
   $("menuBtn").addEventListener("click", showMenu);
-  $("contBtn").addEventListener("click", () => { const c = S.cur; if (c) { SND.pick(); start(c.mode, c.diff, c.seed, c); } });
+  $("contBtn").addEventListener("click", () => { const c = slot(S.pick).cur; if (c) { SND.pick(); start(c.mode, c.diff, c.seed, c, S.pick); } });
   $("dailyBtn").addEventListener("click", () => {
-    const t = today(), c = S.cur; SND.pick();
-    if (c && c.mode === "daily" && c.seed === t) start(c.mode, c.diff, c.seed, c); else start("daily", "medium", t);
+    const t = today(), ds = dailyScene(t), c = slot(ds).cur; SND.pick();
+    if (c && c.mode === "daily" && c.seed === t) start(c.mode, c.diff, c.seed, c, ds); else start("daily", "medium", t, null, ds);
   });
-  $("sizes").addEventListener("click", (e) => { const b = e.target.closest(".size"); if (b) { SND.pick(); start("endless", b.dataset.diff, freshSeed()); } });
+  $("sizes").addEventListener("click", (e) => { const b = e.target.closest(".size"); if (b) { SND.pick(); start("endless", b.dataset.diff, freshSeed(), null, S.pick); } });
+  $("places").addEventListener("click", (e) => {
+    const b = e.target.closest(".place"); if (!b || b.dataset.scene === S.pick) return;
+    SND.pick(); S.pick = b.dataset.scene; save(); drawHero(); drawMenu();
+  });
   $("nextBtn").addEventListener("click", next);
   $("miniNext").addEventListener("click", next);
   $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; undock(); $("miniNext").hidden = false; say(...LINE.tidy()); });
@@ -369,6 +403,7 @@
       SND.sip(0.12); hop(pic.querySelector(".friend"), [{ transform: "rotate(0deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(3deg)" }, { transform: "rotate(0deg)" }], 620);
       hop(pic.querySelector(".your-cup"), [{ transform: "translate(0,0) rotate(0deg)" }, { transform: "translate(-22px,-17px) rotate(-22deg)", offset: 0.4 }, { transform: "translate(-22px,-17px) rotate(-22deg)", offset: 0.6 }, { transform: "translate(0,0) rotate(0deg)" }], 760);
     } else if (at('.it[data-id="clock"]')) { SND.clock(0); hop(pic.querySelector('.it[data-id="clock"]'), [{ transform: "rotate(0deg)" }, { transform: "rotate(-2deg)" }, { transform: "rotate(2deg)" }, { transform: "rotate(0deg)" }], 420); }
+    else if (S.pick !== "shop" && at(".it")) { SND.found(heroN++ % 8); hop(at(".it"), [{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }], 340); }
     else if (at('.it[data-id="kettle"]')) { SND.whistle(0); hop(pic.querySelector('.it[data-id="kettle"]'), [{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], 700); }
   });
 
@@ -378,11 +413,12 @@
 
   // test hooks (the smoke robot's forced win, and the click-through scripts)
   window.__tea = {
-    get state() { return G ? { mode: G.mode, diff: G.diff, seed: G.seed, n: G.puz.n, found: [...G.found], won: G.won, ceiling: G.puz.ceiling, changes: G.puz.changes.map((c) => ({ id: c.id, kind: c.kind })) } : null; },
+    get state() { return G ? { scene: G.scene, mode: G.mode, diff: G.diff, seed: G.seed, n: G.puz.n, found: [...G.found], won: G.won, ceiling: G.puz.ceiling, changes: G.puz.changes.map((c) => ({ id: c.id, kind: c.kind })) } : null; },
     save: S, start, hint, showMenu,
     // where to tap for each change still to find, in page pixels, in the given picture ("A" or "B")
     spots(which = "B") { const r = $("pic" + which).querySelector("svg.scene").getBoundingClientRect(), k = r.width / T.W; return G.puz.changes.filter((c) => !G.found.has(c.id)).map((c) => { const h = G.hits[c.id]; return { id: c.id, x: r.left + h.cx * k, y: r.top + h.cy * k, w: (h.x1 - h.x0) * k, h: (h.y1 - h.y0) * k }; }); },
     solveIt(leave = 0) { if (!G) return; const un = G.puz.changes.filter((c) => !G.found.has(c.id)); for (const c of un.slice(0, Math.max(0, un.length - leave))) found(c); },
-    async demo(diff = "medium", seed = "demo") { await start("endless", diff, seed); this.solveIt(); },
+    async demo(diff = "medium", seed = "demo", scene = "shop") { await start("endless", diff, seed, null, scene); this.solveIt(); },
+    dailyScene,
   };
 })();
