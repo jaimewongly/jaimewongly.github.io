@@ -4,7 +4,7 @@
 //     flowerpot hat, one is the gold mole), and a row of Tile Garden tiles standing in a flower bed.
 //   Seaside Harbour: Little Lagoons' crabs scuttling on the sand and its sea stars on the sand, the rocks and the pier
 //     posts, plus a tiny lagoon island (its palm, hut, flower and a sea star) out on the water.
-//   Tumbleweed Gulch: Choo-Choo Circuit's own toy engine (with the conductor bear in the cab) and two carriages in its
+//   Tumbleweed Gulch: Choo-Choo Circuit's own toy engine (its cab left empty: no conductor bear in the racer, Jaime 2026-12-25) and two carriages in its
 //     colours: the train that crosses the road at the level crossing (js/track-west.js runs it, js/scenery-west.js draws it).
 // Rule (Jaime, 2026-12-25): no cast friends as roadside scenery (friends standing by the road look strange), and every
 // nod has to fit its course (no cookie stand in the Wild West).
@@ -97,11 +97,12 @@ window.TIEINS = (() => {
   }
 
   // ---------- Choo-Choo Circuit: its toy engine, and two carriages built from the same blocks ----------
-  // That game's art file wants its conductor bear kit first (both run against the same stand-in window).
+  // Only the art file: without its bear kit (no MASCOTS) the engine draws with an empty cab, which is what we want here
+  // (the bear read as "a giant head behind the train" at racer sizes).
   async function borrowTrain() {
     try {
       const win = {};
-      for (const url of ["../slitherlink/js/mascot-kit.js", "../slitherlink/js/art.js"]) {
+      for (const url of ["../slitherlink/js/art.js"]) {
         const r = await fetch(url); if (!r.ok) return null;
         new Function("window", "MASCOTS", await r.text())(win, win.MASCOTS);
       }
@@ -114,8 +115,11 @@ window.TIEINS = (() => {
   async function train(TH) {
     if (!TH || !TH.engine) return;
     let eng; try { eng = TH.engine(5); } catch (e) { eng = null; }
-    if (!eng || !/<svg/.test(eng)) return;   // no bear (the kit didn't load): leave it to the fallback drawing
-    const e = await img(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -31 48 ${VB_H}">${eng}</svg>`, 480, 330); if (!e) return;
+    if (!eng || !/<rect/.test(eng)) return;
+    eng = eng.replace(/<svg[\s\S]*?<\/svg>/g, "");   // and just in case a bear came along anyway: none in the cab
+    // a cab window with no one in it, behind the cab's posts (in the engine's units, before the art's translate(0 1))
+    const pane = `<rect x="-18" y="-24.6" width="15" height="11.8" rx="1" fill="#a8dcf0" stroke="${O}" stroke-width=".6"/>`;
+    const e = await img(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -31 48 ${VB_H}"><g transform="translate(0 1)">${pane}</g>${eng}</svg>`, 480, 330); if (!e) return;
     const wheel = (x) => `<circle cx="${x}" cy="-4.4" r="4.4" fill="#4f4466" stroke="${O}" stroke-width=".7"/><circle cx="${x}" cy="-4.4" r="1.6" fill="#ffd36b" stroke="${O}" stroke-width=".5"/>`;
     const car = (body, roof, trim) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-19 -31 38 ${VB_H}"><g transform="translate(0 1)">` +
       `<rect x="-19" y="-7.8" width="3.4" height="2.4" rx=".8" fill="#4f4466" stroke="${O}" stroke-width=".5"/><rect x="15.6" y="-7.8" width="3.4" height="2.4" rx=".8" fill="#4f4466" stroke="${O}" stroke-width=".5"/>` +
