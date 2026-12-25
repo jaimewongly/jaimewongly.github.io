@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-25", items: [
+    "A new game in the Windmill Garden: Mole Pop! Tap the moles before they duck, knock off their flowerpot hats, and leave Daisy be.",
     "Two new games in Rosie's tea shop: Spot of Tea, a spot-the-difference, and The Usual, Please, a cozy tea counter.",
     "Teeny Golf has 9 new worlds: a bakery, dim sum, a toy shop, the sky, a ski lodge, the sea, a garden, a market and a music room. That's 81 new holes, each with its own caddie.",
     "Many Monsters, Teatime Sums and Comfy Clues got a fresh new look.",
