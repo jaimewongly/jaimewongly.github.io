@@ -1,6 +1,6 @@
 /* Jaime's Arcade service worker: caches the arcade page itself so it opens instantly
  * and works offline. It only handles /arcade/ (its own folder); the games load as normal. */
-const CACHE = "arcade-v274";
+const CACHE = "arcade-v275";
 const SHELL = [
   "./", "index.html", "css/arcade.css", "js/art.js", "js/games.js", "js/icons.js", "js/arcade.js", "js/peek.js", "js/side-peek.js", "js/outfits.js", "js/hometip.js", "town.html", "css/town.css", "js/town-art.js", "js/town.js", "move.html", "css/move.css", "js/move.js", "support.html",
   "manifest.webmanifest", "icons/favicon.svg", "icons/icon-192.png", "img/friends/party-daisy.png", "img/friends/party-hazel.png", "img/friends/party-lenteja.png", "img/friends/party-snowpig.png", "img/friends/party-mabel.png", "img/friends/party-pepper.png", "img/friends/party-pip.png", "img/friends/party-snowball.png", "img/friends/party-baba.png", "img/friends/party-camel.png", "img/friends/party-capy.png", "img/friends/party-cheese.png", "img/friends/party-gator.png", "img/friends/party-jingles.png", "img/friends/party-leelee.png", "img/friends/party-lion.png", "img/friends/party-luigi.png", "img/friends/party-rosie.png", "img/friends/party-skunky.png", "img/friends/party-tumble.png", "img/friends/bank-cookie-box.png", "img/friends/bank-kakuro.png", "img/friends/bank-sock-drawer.png", "img/friends/bank-little-lagoons.png", "img/friends/bank-big-top-meadow.png", "img/friends/bank-slitherlink.png", "img/friends/bank-teacup-cryptics.png",

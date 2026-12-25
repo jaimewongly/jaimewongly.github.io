@@ -38,6 +38,7 @@ window.ARCADE_ADDED = {
   "teeny-golf": "2026-12-24", "little-pinball": "2026-12-24", "bonk-a-clown": "2026-12-24", "cake-stacks": "2026-12-21", "masyu": "2026-12-21",
   "slitherlink": "2026-12-21", "crossroads": "2026-12-21", "galaxies": "2026-12-21", "balance": "2026-12-21",
   "toy-box": "2026-12-21",
+  "spot-of-tea": "2026-12-25", "the-usual": "2026-12-25",
 };
 
 
@@ -56,6 +57,7 @@ window.ARCADE_KIND = {
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
   "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
   "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "roly-poly-lanes": "Bowling", "teeny-golf": "Mini golf", "little-pinball": "Pinball", "bonk-a-clown": "Knockdown booth",
+  "spot-of-tea": "Spot the difference", "the-usual": "Find the twin",
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -71,6 +73,7 @@ window.ARCADE_PLACE = {
   "patchwork-sums": "booknook", "kakuro": "booknook",
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
+  "spot-of-tea": "bakery", "the-usual": "bakery",   // Rosie's tea shop sits with the other sweet shops (its chocolates are Sweet Sleuth's)
   "hamster-tubes": "cottage", "sock-drawer": "cottage", "yarn-paws": "cottage", "stuffy-sort": "cottage", "picross": "cottage",
   "dress-up": "cottage",
   "big-top-meadow": "fair", "carousel": "fair", "balloon-heights": "fair",
@@ -140,6 +143,8 @@ window.ARCADE_ORDER = [
   "teeny-golf",
   "little-pinball",
   "bonk-a-clown",
+  "spot-of-tea",
+  "the-usual",
   "lets-go-fishing",
   "moss-and-pip",
   "snack-snake",
@@ -574,6 +579,14 @@ window.ARCADE_GAMES = [
   { id: "bonk-a-clown", name: "Bonk-a-Clown", url: "/bonk-a-clown/", img: "img/bonk-a-clown.jpg", blurb: "Step up to Snowball's booth: pull back, swing forward and bonk the clowns off their shelves before the clock runs out.", color: "#cfeeea", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("bonk-a-clown.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
       return { stats: [b && `Best ${b.toLocaleString("en")}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
+  // Spot of Tea (launched 2026-12-25). Rosie's tea shop after hours; Lenteja lives here, and is on the cover in her strawberry hat and flower neckerchief. Saves in spotoftea.v1: count = shops tidied, cur = the shop in progress.
+  { id: "spot-of-tea", name: "Spot of Tea", url: "/spot-of-tea/", img: "img/spot-of-tea.jpg", blurb: "Rosie's tea shop is in a muddle: spot what changed between the two pictures and tap it back into place.", color: "#d3dfb8", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("spotoftea.v1"), n = d && typeof d.count === "number" && d.count > 0 ? Math.floor(d.count) : 0;
+      return { stats: [n && `${n} shop${n === 1 ? "" : "s"} tidied`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
+  // The Usual, Please (launched 2026-12-25). Rosie keeps the tea counter in her Strawberry patch, and is on the cover. Saves in theusual.v1: served = cups served, runs.day / runs.daily = the day in progress (i = cups done).
+  { id: "the-usual", name: "The Usual, Please", url: "/the-usual/", img: "img/the-usual.jpg", blurb: "Find each friend's favourite tea tin on Rosie's shelf of look-alikes, then scoop, pour and steep.", color: "#f3dc9c", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("theusual.v1"), n = d && typeof d.served === "number" && d.served > 0 ? Math.floor(d.served) : 0, r = d && d.runs && typeof d.runs === "object" ? d.runs : {};
+      return { stats: [n && `${n} cup${n === 1 ? "" : "s"} served`], cont: [r.day, r.daily].some((x) => x && typeof x === "object" && x.i > 0) }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
     read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],

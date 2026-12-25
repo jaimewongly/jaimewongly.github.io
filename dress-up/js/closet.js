@@ -112,7 +112,7 @@
       ] },
     ] },
     // (2026-12-23) Parcel Post's postal cap and satchel are Camel's now (Jaime); Mabel wears the shared things
-    { id: "mabel", name: "Mabel", game: "", pieces: [] },
+    { id: "mabel", name: "Mabel", game: "Beetle Match", pieces: [] },
     // id "snowball": the polar bear, shown as Pudding (he was Snowball until 2026-12-24; the id stays snowball so saved outfits and progress are kept)
     { id: "snowball", name: "Pudding", game: "Snowfall Stars", pieces: [
       { id: "scarf", label: "Scarf", crop: "40 136 120 100", options: [
@@ -152,9 +152,9 @@
     ] },
     // (2026-12-24) Mochi, the orange cat, retired from the cast (Jaime): Luigi and Lenteja take her places. A saved
     // Mochi outfit or favourite from before is simply not read any more (see readFavs and chosen)
-    // Lenteja, the grey Persian cat (Jaime, 2026-12-24), in the place Mochi left: Bonk-a-Clown's friend. The house body
+    // Lenteja, the grey Persian cat (Jaime, 2026-12-24), in the place Mochi left. Her home is Spot of Tea (2026-12-25; Snowball took Bonk-a-Clown's booth). The house body
     // with her own fluffy head, so every shared piece fits her as it fits the rest. Her party hat and ball stay in her game.
-    { id: "lenteja", name: "Lenteja", game: "Bonk-a-Clown", pieces: [] },
+    { id: "lenteja", name: "Lenteja", game: "Spot of Tea", pieces: [] },
     { id: "pip", name: "Pip", game: "Big Top Meadow", pieces: [
       { id: "ball", label: "Ball", crop: "62 -8 76 64", options: [
         { id: "coral", label: "Coral", c: { ball: "#ff8070", band: "#fff4dc" } }, { id: "sky", label: "Sky", c: { ball: "#7fb6e8", band: "#fff4dc" } },
@@ -195,7 +195,7 @@
       ] },
     ] },
     // Rosie is the teapot: her earlier colour drafts (Teacup Cryptics rounds 1 to 3) and two new designs
-    { id: "rosie", name: "Rosie", game: "Teacup Cryptics", pieces: [
+    { id: "rosie", name: "Rosie", game: "Teacup Cryptics and The Usual, Please", pieces: [
       { id: "pot", label: "Teapot", marker: "PAT", crop: "-6 30 212 220", options: [
         { id: "pink", label: "Rosebud pink", f: "pink", c: { pt: "#fff6ea", ld: "#f7b2cc", kn: "#fff6ea", pw: "#f7b2cc" } },
         { id: "sage", label: "Rosebud sage", f: "sage", c: { pt: "#fff6ea", ld: "#cfe2c4", kn: "#f7b2cc", pw: "#cfe2c4" } },

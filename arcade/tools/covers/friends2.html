@@ -65,11 +65,13 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "beetle-match": { who: "mabel", ward: { head: "leaf2" }, after: magnifier },                                             // Beetle Match: Mabel with a magnifying glass (2026-12-23) and the closet's Leaf on her head (Jaime, 2026-12-24); her first cover since Camel took Parcel Post
     "masyu": { who: "snowpig", ward: { ribbon: "mustard", hand: "pinwheel" } },   // Breezy Blimp: Snowball the white pig with his paper pinwheel and mustard bell ribbon (Jaime, 2026-12-24); Pepper had it before
     "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none", head: "leafhat" }, after: onigiri },   // and the closet's Leaf hat (Jaime, 2026-12-24)        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
+    "spot-of-tea": { who: "lenteja", ward: { head: "strawberry", neck: "flower-red", hand: "none" } },   // Spot of Tea (launched 2026-12-25): Lenteja in her tea-shop best, the closet's Strawberry hat and red flower neckerchief, as she sits on the game's menu (its tools/bake-friends.html)
+    "the-usual": { who: "rosie", ward: { pot: "berries" } },   // The Usual, Please (launched 2026-12-25): Rosie in her Strawberry patch pattern, as she keeps the counter in both tea games
   };
   const r = R[C];
-  // Lenteja isn't in the closet yet, so she is drawn from her own house-kit spec (lenteja-kit.js: the kit plus A.lenteja),
+  // The bow-tie Lenteja (fours-company) was drawn before she joined the closet, from her own house-kit spec (lenteja-kit.js: the kit plus A.lenteja),
   // standing, with the closet's shared bow tie at her neck
-  if (r.who === "lenteja") {
+  if (r.who === "lenteja" && r.bowtie) {
     await load("lenteja-kit.js");
     const K = MASCOTS.A.lenteja, tie = NECKS.bowtie.split("@n1@").join(r.bowtie);
     const svg = MASCOTS.build({ ...K, neck: "@NECK@", fullChin: true }, "idle", { vb: "-60 -80 320 370", noItem: true }).split("@NECK@").join(tie)

@@ -14,6 +14,9 @@
     "stuffy-sort/js/plushies.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
     "teeny-golf/sw.js": "The caddies: one friend per golf world, a game-chosen cast.",
     "teeny-golf/js/kit-pieces.js": "The caddies: one friend per golf world, a game-chosen cast.",
-    "sound-lab/js/levels.js": "Sound names only, for the games whose sounds name a friend; not a cast list."
+    "sound-lab/js/levels.js": "Sound names only, for the games whose sounds name a friend; not a cast list.",
+    "spot-of-tea/js/friends.js": "Rosie runs the tea shop, so she is never the friend in the photo frame; everyone else is here.",
+    "the-usual/js/shop.js": "Rosie keeps the counter, so she is never a customer; everyone else is a regular.",
+    "the-usual/js/baked.js": "Stand-ins for a first visit with no internet: Rosie and eight friends. The whole cast comes from the closet's own list when the game runs."
   }
 }
