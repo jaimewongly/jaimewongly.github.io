@@ -778,10 +778,26 @@
 
   // ---------- drawing ----------
   function project(p, cx, cy, cz) {
-    const c = p.camera, s = p.screen;
+    const c = p.camera;
     c.x = -cx; c.y = p.world.y - cy; c.z = p.world.z - cz;
+    toScreen(p);
+  }
+  function toScreen(p) {
+    const c = p.camera, s = p.screen;
     s.scale = camDepth / c.z;
     s.x = W / 2 + s.scale * c.x * W / 2; s.y = horizon - pitch - s.scale * c.y * (H - horizon); s.w = s.scale * K.roadW * W / 2;
+  }
+  // The near plane. A road piece whose near end is almost on the camera projects to points hundreds of thousands of
+  // pixels away, and phones (and Chrome) draw shapes and thick lines that far out wrongly: a giant brown slab flashing
+  // for a frame (Jaime's bridge flicker). Nothing this close is on screen anyway (the road under the bottom edge is
+  // over twice as far), so a near piece is cut off at NEAR, and the things on it (and karts this close) are not drawn.
+  // Karts are drawn from their own exact spot (plain pictures, no long shapes), so they may come closer: a friend
+  // catching up from behind slides up from the bottom edge, and only goes once it's wholly under the screen.
+  const NEAR = 200, KART_NEAR = 60;
+  function nearClip(a, b) {
+    const c = a.camera, d = b.camera, f = (NEAR - c.z) / (d.z - c.z);
+    c.x += (d.x - c.x) * f; c.y += (d.y - c.y) * f; c.z = NEAR;
+    toScreen(a);
   }
   function poly(x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
   function drawSegment(s, p1, p2) { TH().segment(g, s, p1, p2, W, T.START); }   // grass, kerbs and road paint (js/scenery.js, the track's theme)
@@ -836,8 +852,14 @@
     let rot = pose.rot + k.lean * 0.05 + (k.drift.on ? k.drift.dir * 0.13 : 0);
     const slide = k.drift.on ? -k.drift.dir * w * 0.05 : 0;
     if (pose.lift > 2 && (clipY == null || sy <= clipY + 2) && sy < H + h) { g.fillStyle = air > 2 ? "rgba(60,40,30,.3)" : "rgba(60,40,30,.16)"; g.beginPath(); g.ellipse(sx, sy - h * 0.03, w * 0.42 * Math.max(0.4, 1 - pose.lift / h * 0.5), h * 0.035, 0, 0, Math.PI * 2); g.fill(); }
+    // below the clip line (behind a crest, or a friend catching up from behind you with its wheels still under the
+    // screen's bottom edge): show the part above the line, so it slides into view instead of popping in when level
+    const cut = clipY != null && !k.isPlayer && sy - air > clipY + 2;
+    if (cut) {
+      if (sy - pose.lift - h * 1.2 >= clipY) return;
+      g.save(); g.beginPath(); g.rect(-W, -H, W * 3, clipY + H); g.clip();
+    }
     g.save(); g.translate(sx + slide, sy - pose.lift - h * 0.45); g.rotate(rot); g.scale(pose.sx, pose.sy); g.translate(0, h * 0.45);
-    if (clipY != null && !k.isPlayer && sy - air > clipY + 2) { g.restore(); return; }
     g.drawImage(img, -w / 2, -h, w, h);
     const hit = k.hit;
     if (hit && hit.kind === "pie") {   // cream on top, and little stars going round
@@ -866,6 +888,7 @@
       g.lineWidth = fz * 0.22; g.strokeStyle = A.O; g.fillStyle = WORD_COL[hit ? hit.kind : k.word.kind || ""] || "#fffaf3"; const y = sy - pose.lift - h * 1.08 - fz * 0.35 - t * Math.max(w, 60) * 0.2;
       g.strokeText(k.word.text, sx, y); g.fillText(k.word.text, sx, y); g.globalAlpha = 1;
     }
+    if (cut) g.restore();
   }
   const WORD_COL = { jelly: "#ffc2d1", pie: "#fffaf3", fizz: "#d9f1ff", whistle: "#ffe08a" };
   function drawLoose(o, sx, sy, sc, clip, t) {   // a dropped treasure: the world's own sprite, arcing out, then bobbing and blinking away
@@ -937,6 +960,8 @@
       const s = T.segs[(base.i + n) % T.N], looped = s.i < base.i, cz = camZ - (looped ? T.LEN : 0);
       s.clip = maxy;
       project(s.p1, camX - x, camY, cz); project(s.p2, camX - x - dx, camY, cz);
+      const c1 = s.p1.camera; s.nx = c1.x; s.ny = c1.y; s.nz = c1.z;   // the near end's true place (karts use it)
+      if (c1.z < NEAR && s.p2.camera.z > NEAR) nearClip(s.p1, s.p2);
       x += dx; dx += s.curve;
       vis.push(s);
       if (s.p1.camera.z <= camDepth || s.p2.screen.y >= s.p1.screen.y || s.p2.screen.y >= maxy) continue;
@@ -946,11 +971,11 @@
     th.haze(g, W, H, horizon - pitch);
     // roadside things, parcels, sweets and karts, far to near
     const t = performance.now() / 1000;
-    for (let n = vis.length - 1; n > 0; n--) {
-      const s = vis[n], p1 = s.p1.screen, p2 = s.p2.screen;
-      if (s.p1.camera.z <= camDepth) continue;
+    for (let n = vis.length - 1; n >= 0; n--) {
+      const s = vis[n], p1 = s.p1.screen, near = s.nz < NEAR;   // near: the piece starts past the near plane (its things are off screen)
+      if (s.p2.camera.z <= KART_NEAR) continue;
       const sc = p1.scale, half = W / 2, clip = s.clip;
-      for (const sp of s.sprites) {
+      if (!near) for (const sp of s.sprites) {
         const ww = (WORLD_W[sp.kind] || 600) * sc * half, sx = p1.x + sc * sp.x * K.roadW * half;
         if (sp.kind === "windmill") {
           sprite(SP.windmill, sx, p1.y, ww, clip);
@@ -960,7 +985,7 @@
         else if (sp.tie && window.TIEINS) TIEINS.draw(g, sp, sx, p1.y, ww, clip, t, sprite, W);   // nods to the other games (js/tieins.js)
         else if (!(th.special && th.special(g, sp, sx, p1.y, ww, clip, t, sprite, SP, DPR))) sprite(SP[sp.kind], sx, p1.y, ww, clip);   // bobbing boats, flapping flags...
       }
-      const ps = segParcels.get(s.i);
+      const ps = near ? null : segParcels.get(s.i);
       if (ps) for (const p of ps) {
         const ww = 300 * sc * half, px = p1.x + sc * p.x * K.roadW * half;
         if (p.gone <= 0) sprite(SP.parcel, px, p1.y - Math.abs(Math.sin(t * 3 + p.x * 4)) * ww * 0.15, ww, clip);
@@ -972,7 +997,7 @@
           g.restore();
         }
       }
-      const ss = segSweets.get(s.i);
+      const ss = near ? null : segSweets.get(s.i);
       if (ss) {   // the world's treasures, bobbing over their own shadow on the road
         const trz = TREASURES.road(TRZ.id), shd = TREASURES.shadow();
         for (const w of ss) if (!w.taken) {
@@ -989,13 +1014,15 @@
       }
       if (s.cars.length > 1) s.cars.sort((a, b) => a.z - b.z);
       for (let c = s.cars.length - 1; c >= 0; c--) {
-        const o = s.cars[c], pc = (o.z % SEG) / SEG;
-        const scl = lerp(s.p1.screen.scale, s.p2.screen.scale, pc);
-        const ox = lerp(p1.x, p2.x, pc) + scl * o.x * K.roadW * half, oy = lerp(p1.y, p2.y, pc);
+        // each kart, shot or obstacle is projected from its own spot on the piece (not a blend of the ends' screen
+        // places, which goes wild when the near end is right on the camera); closer than KART_NEAR it's under the screen
+        const o = s.cars[c], pc = (o.z % SEG) / SEG, c2 = s.p2.camera, oz = s.nz + (c2.z - s.nz) * pc;
+        if (o === player || oz < KART_NEAR) continue;
+        const scl = camDepth / oz;
+        const ox = W / 2 + scl * (s.nx + (c2.x - s.nx) * pc) * half + scl * o.x * K.roadW * half, oy = horizon - pitch - scl * (s.ny + (c2.y - s.ny) * pc) * (H - horizon);
         if (o.obst) { th.obstacle(g, o, ox, oy, scl * half, clip, DPR, SP); continue; }   // a tumbleweed or a hay bale
         if (o.loose) { drawLoose(o, ox, oy, scl * half, clip, t); continue; }   // a dropped treasure
         if (o.kind) { drawShot(o, ox, oy, scl); continue; }
-        if (o === player) continue;
         drawKart(o, ox, oy, K.kartW * scl * half, clip, o.air && J ? J.h(o) * scl * (H - horizon) : 0);
       }
       if (s === pSeg) drawPlayer(t, flying ? jv : null);
