@@ -51,14 +51,16 @@ window.ART = (() => {
   // Every cup is cream with an antique-gold band and a thin brass line. kind "rosie" is Rosie's own (a soft-burgundy
   // band), "blank" the pale one for an empty page of the book.
   function cup(kind, treat) {
-    const band = kind === "rosie" ? LID.coral : kind === "blank" ? "#e6dccb" : "#ebc452", line = kind === "blank" ? "#d9cbb2" : BRASS2;
+    const blank = kind === "blank", gold = blank ? "#e6dccb" : GOLD, ch = blank ? "#fbf6ea" : "#fffdf8", col = LID.coral;
+    const rose = (x, y, r) => `<g stroke="none"><ellipse cx="${x - r * 1.25}" cy="${y + r * 0.2}" rx="${r * 0.62}" ry="${r * 0.36}" fill="#5f9a58" transform="rotate(-24 ${x - r * 1.25} ${y + r * 0.2})"/><ellipse cx="${x + r * 1.25}" cy="${y + r * 0.2}" rx="${r * 0.62}" ry="${r * 0.36}" fill="#5f9a58" transform="rotate(24 ${x + r * 1.25} ${y + r * 0.2})"/>` +
+      [0, 72, 144, 216, 288].map((d) => `<circle cx="${x}" cy="${y - r * 0.56}" r="${r * 0.5}" fill="${col}" transform="rotate(${d} ${x} ${y})"/>`).join("") + `<circle cx="${x}" cy="${y}" r="${r * 0.3}" fill="${GOLD}"/></g>`;
     return `<svg class="cup" viewBox="-30 -40 60 46" aria-hidden="true"><g stroke="${O}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">` +
-      `<ellipse cx="0" cy="0" rx="25" ry="4.6" fill="#fff8e8"/><path d="M-17,1.6 C-8,3.6 8,3.6 17,1.6" fill="none" stroke="${line}" stroke-width="1.3"/>` +
-      `<path d="M17,-19 c9,-2 12,10 -3,13" fill="none" stroke-width="6"/><path d="M17,-19 c9,-2 12,10 -3,13" fill="none" stroke="${kind === "blank" ? "#fff8e8" : "#ebc452"}" stroke-width="2.4"/>` +
-      `<path d="M-18,-27 H18 C18,-9 11,-1 0,-1 C-11,-1 -18,-9 -18,-27Z" fill="#fff8e8"/>` +
-      `<path class="c-band" d="M-16.6,-17.4 C-6,-14.6 6,-14.6 16.6,-17.4" fill="none" stroke="${band}" stroke-width="3.6"/>` +
-      `<path d="M-15.4,-12.8 C-5.6,-10.2 5.6,-10.2 15.4,-12.8" fill="none" stroke="${line}" stroke-width="1.2"/>` +
-      `<ellipse cx="0" cy="-27" rx="18" ry="6.2" fill="#fff8e8"/>` +
+      `<ellipse cx="0" cy="0" rx="25" ry="4.6" fill="${ch}"/><path d="M-17,1.6 C-8,3.6 8,3.6 17,1.6" fill="none" stroke="${gold}" stroke-width="1.5"/>` +
+      `<path d="M17,-19 c9,-2 12,10 -3,13" fill="none" stroke-width="6"/><path d="M17,-19 c9,-2 12,10 -3,13" fill="none" stroke="${gold}" stroke-width="2.4"/>` +
+      `<path d="M-18,-27 H18 C18,-9 11,-1 0,-1 C-11,-1 -18,-9 -18,-27Z" fill="${ch}"/>` +
+      `<path class="c-band" d="M-16.9,-19.6 C-6,-16.6 6,-16.6 16.9,-19.6" fill="none" stroke="${gold}" stroke-width="1.8"/>` +
+      (blank ? "" : rose(0, -9.6, 3.7)) +
+      `<ellipse cx="0" cy="-27" rx="18" ry="6.2" fill="${ch}"/>` +
       `<ellipse class="c-liq" cx="0" cy="-26.6" rx="15.4" ry="4.6" fill="#fffdf8" stroke="none"/>` +
       `<path class="c-leaf" d="M-7,-25 C-6,-31 6,-31 7,-25 Z" fill="#5f8a4e" stroke-width="1.4"/>` +
       `</g>` + (treat && window.TRUF ? `<g class="c-treat" transform="translate(-36 -19.5) scale(.37)">${window.TRUF.inner(treat, false)}</g>` : "") + `</svg>`;
@@ -87,23 +89,6 @@ window.ART = (() => {
       `<ellipse cx="-27.6" cy="-21.8" rx="1.9" ry="1.2" fill="#ffb0c0"/>` +
       `<path d="M-41.4,-25.4 c-2.4,.6 -3.6,-1 -2.6,-2.8 M-40,-27.4 c-1.2,-2 .2,-3.6 2,-3" fill="none" ${st(1.1)}/>` +
       `<circle cx="-30.6" cy="-24.8" r="1.6" fill="${O}"/><circle cx="-31.1" cy="-25.3" r=".55" fill="#fffaf3"/><circle cx="-39.6" cy="-25.9" r=".6" fill="${O}"/></g>`;
-  }
-  // The grandfather clock (the art lead's walnut moon-dial, the same one as in Spot of Tea): a walnut case, an
-  // antique-gold bezel on a cream dial, and a brass pendulum behind the glass door. Stands on 0,0, 40 wide, 166 tall.
-  // .gc-hour and .gc-min turn about the dial's centre (0, -127); .gc-pend swings from its own 0,0.
-  function clock() {
-    const c = "#b9794a", t = "#dba673", S = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-    const R = (x, y, w, h, f, rx = 2, sw = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${S(sw)}/>`;
-    return `<svg class="clock-art" viewBox="-22 -168 44 171" aria-hidden="true">` +
-      R(-19, -5, 38, 5, t, 2, 1.8) + R(-17, -26, 34, 22, c) + R(-12, -21, 24, 12, "none", 1.5, 1.4) +
-      R(-13, -104, 26, 79, c) + `<rect x="-9" y="-98" width="18" height="66" rx="9" fill="#f3ead0" ${S(1.7)}/>` +
-      `<g transform="translate(0 -96)"><g class="gc-pend"><path d="M0,0 V40" stroke="${BRASS2}" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="43" r="4.8" fill="${GOLD}" ${S(1.5)}/></g></g>` +
-      R(-16, -108, 32, 5.5, t, 2, 1.8) +
-      `<path d="M-17,-153 C-17,-166 17,-166 17,-153 Z" fill="${c}" ${S(2)}/><circle cx="0" cy="-157.4" r="3.6" fill="${GOLD}" ${S(1.2)}/><circle cx="1.8" cy="-158.4" r="2.9" fill="${c}"/>` +
-      R(-18, -154, 36, 47, c) +
-      `<circle cx="0" cy="-127" r="13.6" fill="${GOLD}" ${S(1.9)}/><circle cx="0" cy="-127" r="11.2" fill="#fffaf3" ${S(1.1)}/>` +
-      [0, 90, 180, 270].map((a) => `<path d="M0,-10 v1.8" transform="translate(0 -127) rotate(${a})" ${S(1.2)}/>`).join("") +
-      `<path class="gc-min" d="M0,-127 V-135.9" ${S(1.6)}/><path class="gc-hour" d="M0,-127 V-133.4" ${S(2.2)}/><circle cx="0" cy="-127" r="1.6" fill="${O}"/></svg>`;
   }
   // The two-tier truffle stand (the art lead's, Jaime's pick): an antique-gold foot, stem and ring, two cream plates
   // with a gold rim line, and three real Sweet Sleuth chocolates, each in a .tr group (the top one is last).
@@ -178,5 +163,5 @@ window.ART = (() => {
   // the tab icon: a blue-lidded tin
   const favicon = () => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${TIN_BOX}">${tinParts({ lid: "blue", band: "blue", shape: "round", motif: "leaf", bow: 0 })}</svg>`);
 
-  return { O, LID, dragon, ringPuff, rug, clock, stand, tin, tinPair, tinParts, TIN_BOX, cup, kettle, steam, spoon, mote, pip, STEP, door, book, deco, favicon, mix };
+  return { O, LID, dragon, ringPuff, rug, stand, tin, tinPair, tinParts, TIN_BOX, cup, kettle, steam, spoon, mote, pip, STEP, door, book, deco, favicon, mix };
 })();

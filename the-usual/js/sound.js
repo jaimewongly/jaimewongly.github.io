@@ -157,7 +157,7 @@ window.SND = (() => {
 
   // loudness of each sound, matched by measuring (sound-lab tools/volume-check). The sound heard most, the tin's
   // wooden tock, sits at the house -32; the chimes and closing-time tunes are no more than about 8 dB above it.
-  const LV = { tap: 1.8, tock: 2.5, pick: 3.0, chime: 1.9, plink: 0.86, hmm: 1.76, scoop: 3.6, slide: 5.0, pour: 1.5, plop: 1.7, toot: 3.0, win: 1.4, think: 3.4, bong: 1.35, puff: 3.0 };
+  const LV = { tap: 1.8, tock: 2.5, pick: 3.0, chime: 1.9, plink: 0.86, hmm: 1.76, scoop: 3.6, slide: 5.0, pour: 1.5, plop: 1.7, toot: 3.0, win: 1.4, think: 3.4, puff: 3.0 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its sound starts (lab() starts notes 0.01 s in). Buzzes follow their own switch, not the sound switch.
@@ -220,8 +220,6 @@ window.SND = (() => {
         v.noise({ at: t, filter: "bandpass", f, dur: d, vol: 0.02, q: 9, attack: 0.03 });
       }), at);
     },
-    // the grandfather clock chimes: two soft, low bongs
-    bong(at = 0) { buzz("medium", at); buzz("medium", at + 0.62); lab(LV.bong, (v) => [[LN.G4, 0], [LN.C4, 0.62]].forEach(([f, t]) => { v.bell({ at: t, f, vol: 0.1, parts: LINST.celesta, len: 1.5, wet: 0.4 }); v.tone({ at: t, f: f / 2, dur: 0.5, vol: 0.05, type: "sine", attack: 0.01 }); }), at); },
     // the dragon kettle puffs a steam ring: a tiny breathy toot
     puff(i = 0, at = 0) { buzz("light", at); lab(LV.puff, (v) => { v.tone({ f: [LN.E5, LN.G5, LN.C6][i % 3], dur: 0.14, vol: 0.06, type: "sine", attack: 0.02, vib: [9, 8] }); v.noise({ filter: "bandpass", f: 2200, dur: 0.16, vol: 0.03, q: 1, attack: 0.02 }); }, at); },
     // the toast: cups clink

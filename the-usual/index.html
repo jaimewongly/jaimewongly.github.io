@@ -19,11 +19,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224e">
-  <link rel="stylesheet" href="css/style.css?v=20261225d">
+  <link rel="stylesheet" href="css/style.css?v=20261225f">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
-  <div class="dusk" id="dusk" aria-hidden="true"></div>
   <header class="hf">
     <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
     <h1 class="hf-plate"><span class="hf-name" data-name></span><span class="hf-tag" data-tag></span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
@@ -81,12 +80,12 @@
           <li data-step="steep"><span class="st-ic"></span><span class="st-tx">steep</span></li>
         </ol><div class="plaque" aria-hidden="true">ROSIE'S</div></div>
         <div class="floor" id="floor">
-          <i class="gclock" id="gclock" aria-hidden="true"></i>
           <i class="rug" id="rug"></i>
           <button class="pal" id="pal" aria-label="The friend at the counter"></button>
           <div class="bub" id="bub" aria-live="polite"><span class="who" id="who"></span><div class="want" id="want"></div><div class="line" id="line"></div></div>
           <div class="crowd" id="crowd" aria-hidden="true"></div>
         </div>
+        <i class="night" aria-hidden="true"></i><i class="pool" id="poolA" aria-hidden="true"></i><i class="pool" id="poolB" aria-hidden="true"></i>
         <div class="fly" id="fly" aria-hidden="true"></div>
       </div>
       <!-- the closing-time card, over the middle of the shop -->
@@ -134,14 +133,14 @@
 
   <script src="../house/js/house-kit.js?v=20261224b"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/name.js?v=20261225d"></script>
-  <script src="js/sound.js?v=20261225d"></script>
-  <script src="js/shop.js?v=20261225d"></script>
-  <script src="js/truffles.js?v=20261225d"></script>
-  <script src="js/art.js?v=20261225d"></script>
-  <script src="js/baked.js?v=20261225d"></script>
-  <script src="js/friends.js?v=20261225d"></script>
-  <script src="js/game.js?v=20261225d"></script>
+  <script src="js/name.js?v=20261225f"></script>
+  <script src="js/sound.js?v=20261225f"></script>
+  <script src="js/shop.js?v=20261225f"></script>
+  <script src="js/truffles.js?v=20261225f"></script>
+  <script src="js/art.js?v=20261225f"></script>
+  <script src="js/baked.js?v=20261225f"></script>
+  <script src="js/friends.js?v=20261225f"></script>
+  <script src="js/game.js?v=20261225f"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
