@@ -9,6 +9,7 @@
   let T = TRACKS[0];
   const A = ART, SEG = T.SEG;
   const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE };
+  if (window.FAIRGROUND) THEMES.fair = window.FAIRGROUND;   // the Fairground (js/scenery-fair.js)
   const TH = () => THEMES[T.theme] || SCENE;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, p) => a + (b - a) * p;
@@ -98,6 +99,7 @@
     SP.puff = A.puff(); SP.flag = A.flag();
     if (window.SCENE) SCENE.bake(SP, WORLD_W, T);   // the beauty layer: more scenery, the start arch, the sky (js/scenery.js)
     if (window.SEASIDE) SEASIDE.bake(SP, WORLD_W);   // Seaside Harbour's own things (js/scenery-harbour.js)
+    if (window.FAIRGROUND) FAIRGROUND.bake(SP, WORLD_W);   // the Fairground's own things (js/scenery-fair.js)
     if (window.SCENE && SCENE.vividAll && !Q.has("soft")) SCENE.vividAll(SP);   // the bolder, punchier colours (?soft: the old look)
     for (const tr of TRACKS) { const th = THEMES[tr.theme]; try { CARD[tr.id] = th && th.card ? th.card(200, 112, SP).toDataURL() : ""; } catch (e) { CARD[tr.id] = ""; } }
   }
@@ -342,6 +344,7 @@
     k.x += eff * dt * K.steer * auth;
     if (pct > 0) k.x -= dt * K.steer * pct * pct * seg.curve * K.centr;
     k.x += k.bx * dt; k.bx *= Math.exp(-dt * 5);
+    if (T.push && k.speed > 0) k.x += T.push(k.z, k.x) * dt;   // conveyor belts and the turntable carry you sideways (js/track-fair.js)
     const wall = seg.wall || K.wall;   // the boardwalk's rails are closer in than the hedges
     if (Math.abs(k.x) > wall) {   // the hedges are soft: a bounce back towards the road and a short slow-down
       const s = Math.sign(k.x); k.x = s * wall; k.bx = -s * 1.7; k.speed *= 0.62; k.bumpT = 0.35;

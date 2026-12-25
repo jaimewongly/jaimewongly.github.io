@@ -201,7 +201,7 @@ window.MUSIC = (function () {
       bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.2);
       if (!(window.OfflineAudioContext && ctx instanceof OfflineAudioContext)) setTimeout(() => { try { bus.disconnect(); } catch (e) { /* gone */ } }, 1500);
     }
-    return { whistle, accordion, uke, bass, glock, brass, fiddle, swell, drum, close };
+    return { whistle, accordion, uke, bass, glock, brass, fiddle, swell, drum, close, ctx, mix, osc, holdEnv, pluckEnv, noiseBuf };   // the raw parts too, for songs in their own files
   }
 
   // chord helpers: the triad in a range, the bass root low
@@ -322,7 +322,7 @@ window.MUSIC = (function () {
         const sx = 60 / bpm() / 4, s = n % 16, bar = Math.floor(n / 16);
         const t = next + (s % 4 === 2 ? (song.swing - 0.5) * sx * 4 : 0);
         if (sting) { playSting(band, 16 - sting, t, sx, song.root); sting--; next += sx; if (!sting) n = 0; continue; }
-        if (song.race) { (song === HARBOUR ? playHarbour : playRace)(band, bar, s, t, sx, lift, crash); if (s === 0) crash = false; }
+        if (song.race) { (song.play || (song === HARBOUR ? playHarbour : playRace))(band, bar, s, t, sx, lift, crash); if (s === 0) crash = false; }
         else if (song === MENU) playMenu(band, bar, s, t, sx);
         else playResults(band, bar, s, t, sx);
         next += sx; n++;
@@ -412,6 +412,9 @@ window.MUSIC = (function () {
 
   return {
     KEY, isOn, setOn,
+    // a song in its own file (js/music-fair.js) adds itself: { bpm, liftBpm, swing, race, root, chords, play(B, bar, s, t, sx, lift, crash) }
+    add(id, song) { SONGS[id] = song; },
+    kit: { tune, chords, triad, low },
     menu() { go("menu"); },
     race(id) { go(SONGS[id] && SONGS[id].race ? id : "race"); },   // each track has its own tune (track.song)
     results() { go("results"); },
