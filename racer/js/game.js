@@ -209,12 +209,12 @@
       k.top = 0.955 + (i < 3 ? 0.03 : 0.012) + Math.random() * 0.012;   // the front of the grid is a little quicker
       k.ai.skill = 0.55 + Math.random() * 0.4 + (i < 3 ? 0.1 : 0);
       k.ai.release = k.ai.skill > 0.8 ? 2.7 : 1.7;
-      k.ai.sweetEvery = 7 + Math.random() * 4; k.ai.sweetNext = k.ai.sweetEvery;   // the friends pick up sweets too (counted, not drawn)
+      k.ai.sweetEvery = 9 + Math.random() * 4; k.ai.sweetNext = k.ai.sweetEvery;   // (only a catch-up top-up: they collect real treasures)
     });
     player.ai.skill = 0.9; player.ai.release = 2.7;   // for the autopilot (after the finish, and ?auto)
     karts.forEach((k) => { k.z = mod(T.START * SEG + k.d, T.LEN); });
     shots = []; parts = []; loose = []; finishOrder = []; raceT = 0; stateT = 0; camX = player.x * K.roadW; blimp = null; stuckT = revT = wrongT = 0; creamT = 0;
-    T.parcels.forEach((p) => { p.gone = 0; p.pop = 0; }); T.sweets.forEach((s) => { s.taken = false; });
+    T.parcels.forEach((p) => { p.gone = 0; p.pop = 0; }); T.sweets.forEach((s) => { s.taken = false; s.back = 0; s.popT = 0; });
     hud.reset();
   }
 
@@ -426,6 +426,11 @@
       if (next && ai.padFor !== next) { ai.padFor = next; ai.padGo = Math.random() < 0.05 + 0.3 * ai.skill; }
       if (next && ai.padGo && nd < 26) target = lerp(target, next.x, 0.9);
     }
+    {   // treasures: a friend often edges over for a line of treasures just ahead (the sharper drivers more often)
+      const cur = Math.floor(k.z / SEG); let tx = null;
+      for (let n = 3; n < 18 && tx == null; n++) { const ss = segSweets.get((cur + n) % T.N); if (ss) for (const w of ss) if (!w.taken && Math.abs(w.x - target) < 0.6) { tx = w.x; break; } }
+      if (tx == null) ai.sweetGo = null; else { if (ai.sweetGo == null) ai.sweetGo = Math.random() < 0.3 + 0.4 * ai.skill; if (ai.sweetGo) target = lerp(target, tx, 0.8); }
+    }
     if (T.obstacles) target = T.obstacles.dodge(k, target);   // steer round tumbleweeds and hay bales (most of the time)
     target = clamp(target + Math.sin(raceT * 0.6 + ai.phase) * (ai.padGo && T.pads.length ? 0.04 : 0.12), -0.85, 0.85);
     const want = Math.max(0, pct) * seg.curve * K.centr * pct + (target - k.x) * 2.4;
@@ -581,7 +586,7 @@
   }
 
   // ---------- pickups ----------
-  const PARCEL_POP = 0.35;   // how long a picked-up parcel's pop lasts (s)
+  const PARCEL_POP = 0.35, SWEET_POP = 0.4;   // SWEET_POP: the little sparkle when a treasure is taken   // how long a picked-up parcel's pop lasts (s)
   function pickups(k) {
     const cur = Math.floor(k.z / SEG);
     if (k.lastSeg < 0) { k.lastSeg = cur; return; }
@@ -602,13 +607,15 @@
         k.speed = Math.max(k.speed, K.max * k.top * 1.04);
         if (k.isPlayer) { SND.pad(); buzz(18); padBurst(); api.stats.pads = (api.stats.pads || 0) + 1; }
       }
-      if (k.isPlayer) {
-        const ss = segSweets.get(i);
-        if (ss) for (const s of ss) if (!s.taken && Math.abs(k.x - s.x) < 0.26) {
-          s.taken = true; if (k.sweets < K.sweetsMax) { k.sweets++; hud.sweets(k.sweets); } SND.sweet(TRZ.pitch);
-        }
-        if (i === T.START) T.sweets.forEach((s) => { s.taken = false; });   // a fresh line of sweets every lap
+      // the world's treasures: anyone who drives through one takes it (the friends really collect them too). Yours come back
+      // as a fresh line every lap; one a friend took comes back after a little while, so the friends ahead can't eat the lot
+      const ss = segSweets.get(i);
+      if (ss && !(J && J.h(k) > 120)) for (const s of ss) if (!s.taken && Math.abs(k.x - s.x) < 0.26) {
+        s.taken = true; s.popT = SWEET_POP; s.back = k.isPlayer ? 0 : raceT + 8;
+        if (k.sweets < K.sweetsMax) k.sweets++;
+        if (k.isPlayer) { hud.sweets(k.sweets); SND.sweet(TRZ.pitch); }
       }
+      if (k.isPlayer && i === T.START) T.sweets.forEach((s) => { s.taken = false; s.back = 0; });   // a fresh line of sweets every lap
     }
     k.lastSeg = cur;
   }
@@ -652,7 +659,8 @@
     for (const k of karts) {
       if (k.hit) { k.hit.t += DT; if (k.hit.t >= k.hit.dur) k.hit = null; }
       if (k.word) { k.word.t += DT; if (k.word.t > 1.4) k.word = null; }
-      if (!k.isPlayer && k.sweets < 9 && raceT > k.ai.sweetNext) { k.sweets++; k.ai.sweetNext += k.ai.sweetEvery; }
+      // the friends collect real treasures off the road now; one far behind you gets a gentle top-up now and then
+      if (!k.isPlayer && raceT > k.ai.sweetNext) { k.ai.sweetNext = raceT + k.ai.sweetEvery; if (k.sweets < 5 && k.d < player.d - T.LEN * 0.2) k.sweets++; }
       if (k.whistleT > 0) k.whistleT -= DT;
       if (k.isPlayer && blimp) continue;
       if (k.isPlayer && !k.finished && !auto) {
@@ -673,6 +681,7 @@
     bumps(); updateShots(DT); updateLoose(DT);
     if (T.obstacles) T.obstacles.step(DT, OBST);   // rolling tumbleweeds and the hay bales (js/track-west.js)
     T.parcels.forEach((p) => { if (p.gone > 0) p.gone -= DT; if (p.pop > 0) p.pop -= DT; });
+    for (const w of T.sweets) { if (w.popT > 0) w.popT -= DT; if (w.taken && w.back && raceT > w.back) { w.taken = false; w.back = 0; } }
     rescueCheck(DT);
     // lap chime
     const lap = Math.floor(player.d / T.LEN);
@@ -970,6 +979,12 @@
           const ww = 200 * sc * half, wx = p1.x + sc * w.x * K.roadW * half, bob = Math.sin(t * 4 + w.seg) * 0.06, wy = p1.y - ww * (0.3 + bob);
           sprite(shd, wx, p1.y, ww * (0.6 - bob), clip, 0.5); sprite(trz, wx, wy, ww, clip);
           if (wy < clip) SCENE.glint(g, wx, wy - ww * 0.3, ww, t + w.seg * 0.7);
+        } else if (w.popT > 0) {   // just taken: a little burst of sparkle stars where it was
+          const ww = 200 * sc * half, wx = p1.x + sc * w.x * K.roadW * half, wy = p1.y - ww * 0.4, f = 1 - w.popT / SWEET_POP;
+          if (wy < clip && ww > 4) { g.globalAlpha = 1 - f;
+            for (let n = 0; n < 5; n++) { const a = n * 1.256 + w.seg, r = ww * (0.15 + f * 0.55), st = ww * 0.22 * (1 - f * 0.4);
+              g.drawImage(n % 2 ? SP.star : SP.star2, wx + Math.cos(a) * r - st / 2, wy + Math.sin(a) * r * 0.7 - st / 2, st, st); }
+            g.globalAlpha = 1; }
         }
       }
       if (s.cars.length > 1) s.cars.sort((a, b) => a.z - b.z);
@@ -1270,6 +1285,7 @@
     drift() { return player ? { on: player.drift.on, dir: player.drift.dir, stars: player.drift.stars, hop: player.drift.hop, held: !!player.held, latch: !!player.latch, steer: readSteerPeek(), x: player.x, speed: player.speed / K.max } : null; },
     tilt, inp, calibrate: () => calibrate(),
     hitMe(kind) { if (player) hitKart(player, kind || "pie", karts.find((k) => !k.isPlayer)); },
+    hitKart(i, kind) { const k = karts[i]; if (k) hitKart(k, kind || "pie", player); },
     jellyAhead(dd) { if (player) shots.push({ kind: "jelly", owner: karts[1], d: player.d + (dd || 2600), x: player.x, t: 2, h: 0 }); },
     give(it) { if (player) { player.item = it; hud.item(it); } },
     shots: () => shots, loose: () => loose,
