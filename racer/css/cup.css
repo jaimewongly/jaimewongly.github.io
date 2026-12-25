@@ -71,7 +71,7 @@
 .cs-step.p1 .cs-blk { background: #ffd45e; }
 .cs-step.p2 .cs-blk { background: #eef2f7; }
 .cs-step.p3 .cs-blk { background: #f6ad73; }
-.cs-step.me .cs-fig { filter: drop-shadow(0 0 6px #ff5f9e); }
+.cs-step.me .cs-fig { filter: drop-shadow(0 0 5px rgba(255, 236, 150, .95)); }   /* you: a soft warm golden glow that suits every friend */
 #cupShow.s3 .p3 .cs-blk, #cupShow.s2 .p2 .cs-blk, #cupShow.s1 .p1 .cs-blk { transform: none; }
 #cupShow.s3 .p3 .cs-fig, #cupShow.s2 .p2 .cs-fig, #cupShow.s1 .p1 .cs-fig { animation: csHop .7s .3s cubic-bezier(.3, 1.4, .5, 1) both; }
 #cupShow.s3 .p3 .cs-medal, #cupShow.s2 .p2 .cs-medal { animation: csPop .4s .8s both; }

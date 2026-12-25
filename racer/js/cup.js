@@ -74,7 +74,7 @@ window.CUP = (() => {
     const hand = (side) => `<g${side ? ' transform="matrix(-1 0 0 1 120 0)"' : ""}><path d="${HANDLE}" fill="none" stroke="${O}" stroke-width="9.5" stroke-linecap="round"/>` +
       `<path d="${HANDLE}" fill="none" stroke="${c.lt}" stroke-width="4.6" stroke-linecap="round"/><path d="M20 44C12 46 9 54 11 60" fill="none" stroke="${c.hi}" stroke-width="1.8" stroke-linecap="round"/>` +
       `<circle cx="27" cy="45" r="4.6" fill="${c.md}" stroke="${O}" stroke-width="2"/>${T.handle(c, u + (side ? "r" : "l"))}</g>`;
-    return `<svg class="trophy ${big ? "tbig" : size === "card" ? "tcard" : "tsmall"} ${cls || ""}" viewBox="0 0 120 150" aria-hidden="true"><defs><clipPath id="${u}b"><path d="${BOWL}"/></clipPath>` +
+    return `<svg class="trophy ${big ? "tbig" : size === "card" ? "tcard" : "tsmall"} ${cls || ""}" viewBox="0 0 120 150" aria-hidden="true"><defs><clipPath id="${u}b"><path d="${BOWL}"/></clipPath><clipPath id="${u}m"><circle cx="60" cy="61" r="12.7"/></clipPath>` +
       `<clipPath id="${u}g"><path d="${BOWL}"/><rect x="19" y="28" width="82" height="12" rx="6"/><path d="M33 30C35 18 85 18 87 30Z"/><path d="M53 92h14l4 24H49Z"/></clipPath></defs>` +
       (big ? `<g class="tb-back">${T.back(c, u)}</g>` : "") +
       hand(0) + hand(1) +
@@ -89,7 +89,8 @@ window.CUP = (() => {
       `<path d="M31 45C32 62 38 76 47 84" fill="none" stroke="${c.hi}" stroke-width="4" stroke-linecap="round" opacity=".95"/>` +
       `<path d="${BOWL}" fill="none" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>` +
       `<circle cx="60" cy="61" r="17" fill="${c.dk}" stroke="${O}" stroke-width="2.6"/><circle cx="60" cy="61" r="13.6" fill="#fffaf3" stroke="${O}" stroke-width="1.8"/>` +
-      `<g>${T.medal(c, u)}</g>` + [0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4; return `<circle cx="${(60 + Math.cos(a) * 15.3).toFixed(1)}" cy="${(61 + Math.sin(a) * 15.3).toFixed(1)}" r="1.3" fill="${c.hi}"/>`; }).join("") +
+      // the medallion's picture stays tucked inside its round frame, which is drawn again on top
+      `<g clip-path="url(#${u}m)">${T.medal(c, u)}</g><circle cx="60" cy="61" r="13.6" fill="none" stroke="${O}" stroke-width="1.8"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4; return `<circle cx="${(60 + Math.cos(a) * 15.3).toFixed(1)}" cy="${(61 + Math.sin(a) * 15.3).toFixed(1)}" r="1.3" fill="${c.hi}"/>`; }).join("") +
       // the rim with its gems, the lid and the crest
       `<rect x="19" y="28" width="82" height="12" rx="6" fill="${c.md}" stroke="${O}" stroke-width="3"/><path d="M25 31.5h70" stroke="${c.hi}" stroke-width="1.8" stroke-linecap="round"/>` +
       [30, 45, 60, 75, 90].map((x, k) => (k === 2 ? gemD(x, 34, 4.6, g[0]) : gemR(x, 34, 2.9, g[1 + (k % 2)]))).join("") +

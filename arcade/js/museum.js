@@ -878,7 +878,8 @@
     stopSolo();
     const s = M && M.solo ? M.solo(who) : null, dur = s ? (s.wait + s.dur) * 1000 : 6000;
     sc.setAttribute("data-solo", who);
-    soloT.push(setTimeout(() => { if (sc.getAttribute("data-solo") === who) sc.removeAttribute("data-solo"); }, dur));
+    // when it ends, the audience is pleased: Capy raises her teacup to the soloist
+    soloT.push(setTimeout(() => { if (sc.getAttribute("data-solo") !== who) return; sc.removeAttribute("data-solo"); if (document.contains(sc)) flash(sc, "jz-cheers", 2600); }, dur));
   }
 
   // ---------- go ----------
