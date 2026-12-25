@@ -7,7 +7,7 @@
 //   - anything that can change is at least 30 units on its longer side; the changed area is about 24 across
 //   - colour changes only between pairs that stay clearly different for colour-blind players (PAIRS)
 //   - moves are at least 20 units; flips only on lopsided parts
-//   - one change per item and per group (the cup rail, the garland, the tin shelf), and changes sit at least 44 apart
+//   - one change per item and per group (the cup rail, the tin shelf), and changes sit at least 44 apart
 //   - a changed item never overlaps another item or Rosie, in either picture
 //   - Rosie, the brass dragon kettle and the table never change; nobody visits after hours
 //   TEA_SCENE.make(seed, diff) -> puzzle { seed, diff, n, items, changes, ceiling }
@@ -19,11 +19,11 @@
   const INK = "#7a4e32", CREAM = "#fffaf3", TIN = "#f9efd9", WOOD = "#b9794a", WOOD2 = "#dba673", RAIL = "#a86c42", WOOD_D = "#8f5a36",
     GOLD = "#e0b040", GOLD2 = "#b98528", GRN = "#8db47a", GRN2 = "#5f9a58", GRN3 = "#79a569", CH = "#ffb0c0", GLASS = "#f1ecd8",
     KETTLE = "#f5cf60", KETTLE2 = "#e2b445", SLAB = "#fbf1dc", SHADOW = "#cdab7c", BURLAP = "#d9bf8d", BURLAP2 = "#c4a570", SIGN = "#2f5a45";
-  const COL = { coral: "#ae4650", butter: "#ebc452", sage: "#3f7758", sky: "#2f4479", cream: "#f7ecd2", terra: "#c9764f" };
-  const COLNAME = { coral: "burgundy", butter: "gold", sage: "green", sky: "navy", cream: "cream", terra: "terracotta" };
+  const COL = { coral: "#ae4650", butter: "#ebc452", sage: "#3f7758", sky: "#2f4479", cream: "#f7ecd2", terra: "#c9764f", heir: "#b5696a", oat: "#efe3c8" };
+  const COLNAME = { coral: "burgundy", butter: "gold", sage: "green", sky: "navy", cream: "cream", terra: "terracotta", heir: "brick red", oat: "oatmeal" };
   // colour steps that stay far apart with and without colour blindness (OKLab distance x 100 of 17 or more for normal,
   // red-weak, green-weak and blue-weak sight). Burgundy/navy, burgundy/green and green/navy are left out on purpose.
-  const PAIRS = [["coral", "butter"], ["butter", "sage"], ["butter", "sky"], ["coral", "cream"], ["sage", "cream"], ["sky", "cream"], ["terra", "butter"], ["terra", "cream"], ["terra", "sky"]];
+  const PAIRS = [["coral", "butter"], ["butter", "sage"], ["butter", "sky"], ["coral", "cream"], ["sage", "cream"], ["sky", "cream"], ["terra", "butter"], ["terra", "cream"], ["terra", "sky"], ["heir", "oat"]];
   const partners = (c, allowed) => PAIRS.filter((p) => p.includes(c)).map((p) => (p[0] === c ? p[1] : p[0])).filter((x) => allowed.includes(x));
   const S = (w = 2) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   let uid = 0;
@@ -207,16 +207,24 @@
     cream: { f: COL.cream, bd: COL.sky, med: COL.coral, inn: COL.butter, pen: COL.coral, line: COL.butter, fan: COL.butter },
     rose: { f: "#d9949a", bd: COL.sage, med: COL.cream, inn: COL.sage, pen: COL.cream, line: COL.butter, fan: COL.butter },
     gold: { f: COL.butter, bd: COL.sky, med: COL.coral, inn: COL.cream, pen: COL.sky, line: COL.cream, fan: COL.coral },
+    // the heirloom rugs: the same design, faded like an old family rug (dusty brick, faded indigo, old gold, oatmeal)
+    heir: { f: COL.heir, bd: "#5b6b8f", med: "#d3b46f", inn: "#5b6b8f", pen: COL.oat, line: "#d3b46f", fan: "#d3b46f" },
+    oat: { f: COL.oat, bd: "#5b6b8f", med: COL.heir, inn: "#d3b46f", pen: COL.heir, line: "#d3b46f", fan: "#d3b46f" },
+    heir2: { f: COL.heir, bd: "#5b6b8f", med: "#d3b46f", inn: "#5b6b8f", pen: COL.oat, line: "#d3b46f", fan: "#d3b46f", fine: "#c98486" },
+    terra: { f: "#c48a6a", bd: "#7d949c", med: "#d3b46f", inn: "#7d949c", pen: COL.oat, line: COL.oat, fan: "#d3b46f" },
   };
-  P.rug = { name: "rug", box: [-77, -27, 77, 1], cols: ["coral", "sky", "cream"],
+  P.rug = { name: "rug", box: [-77, -27, 77, 1], cols: ["heir", "oat"],
     draw(v) {
-      const K = RUGS[v.c] || RUGS.coral;
+      const K = RUGS[v.c] || RUGS.heir;
       const loz = (x, w, h, fill, sw = 1.3) => `<path d="M${x - w},-13 L${x},${-13 - h} L${x + w},-13 L${x},${-13 + h} Z" fill="${fill}" ${S(sw)}/>`;
       let fr = ""; for (let y = -23.5; y < -1; y += 3.6) fr += `M-76.4,${y} H-72 M72,${y} H76.4 `;
       const fan = (x, y, sx, sy) => `<path d="M${x},${y} h${7 * sx} a7,6 0 0 ${sx * sy > 0 ? 1 : 0} ${-7 * sx},${6 * sy} Z" fill="${K.fan}" ${S(1.1)}/>`;
       return `<path d="${fr}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="${fr}" stroke="${CREAM}" stroke-width="1.1" stroke-linecap="round"/>` +
         `<rect x="-72" y="-26" width="144" height="26" rx="2.5" fill="${K.bd}" ${S(2.2)}/>` +
         `<rect x="-67.6" y="-21.8" width="135.2" height="17.6" rx="1.5" fill="${K.f}" stroke="${K.line}" stroke-width="1.6"/>` +
+        (K.fine ? `<rect x="-70" y="-24" width="140" height="22" rx="2" fill="none" stroke="${COL.oat}" stroke-width="0.8"/><rect x="-52" y="-21" width="12" height="16" fill="${K.fine}"/><rect x="40" y="-21" width="12" height="16" fill="${K.fine}"/>` +
+          [[-46, -17.5], [46, -17.5], [-46, -8.5], [46, -8.5]].map(([x, y]) => `<path d="M${x - 2.6},${y} L${x},${y - 2.2} L${x + 2.6},${y} L${x},${y + 2.2} Z" fill="${COL.oat}" ${S(0.8)}/>`).join("") +
+          `<path d="M-60,-10 h2 M-14,-18.6 h1.6 M24,-7 h2 M58,-16 h1.6 M9,-19 h1.4 M-25,-7.4 h1.6" stroke="${COL.oat}" stroke-width="1.1" stroke-linecap="round"/>` : "") +
         fan(-66.6, -20.8, 1, 1) + fan(66.6, -20.8, -1, 1) + fan(-66.6, -5.2, 1, -1) + fan(66.6, -5.2, -1, -1) +
         loz(-33, 5, 3.4, K.pen, 1.1) + loz(33, 5, 3.4, K.pen, 1.1) + `<path d="M-27,-13 H-21 M21,-13 H27" stroke="${K.line}" stroke-width="1.5" stroke-linecap="round"/>` +
         loz(0, 19, 7.4, K.med, 1.4) + loz(0, 11.5, 4.4, K.inn, 1.1) + `<circle cx="0" cy="-13" r="1.7" fill="${K.pen === K.inn ? K.med : K.pen}"/>`;
@@ -369,7 +377,7 @@
     // wall
     add({ id: "window", part: "window", x: 47, y: 46, region: "wall", v: { c: cols("window"), sun: R.pick(["l", "r"]) } });
     // ceiling
-    const ceiling = O.ceiling || (R.next() < 0.6 ? "rail" : "garland");   // the ivy vine is drawn but not dealt yet
+    const ceiling = O.ceiling || (R.next(), "rail");   // every shop has the teacup rail; the garland and the ivy vine are kept but not dealt
     if (ceiling === "rail") {
       const cs = R.shuffle(P.railcup.cols);
       [92, 129, 166, 203, 240].forEach((x, i) => add({ id: "rail" + i, part: "railcup", x, y: 7, region: "ceil", group: "rail", v: { c: cs[i % 3] }, flip: R.next() < 0.5 }));
@@ -391,7 +399,7 @@
     add({ id: "cups", part: "cups", x: 332, y: 137, region: "counter", v: { c: cols("cups") } });
     add({ id: "towel", part: "towel", x: 314, y: 150, region: "counter", v: { c: cols("towel") } });
     // floor
-    add({ id: "rug", part: "rug", x: 284, y: 257, region: "rug", v: { c: O.rug || R.pick(["coral", "sky"]) } });
+    add({ id: "rug", part: "rug", x: 284, y: 257, region: "rug", v: { c: O.rug || (R.next(), "heir") } });
     add({ id: "clock", part: "gclock", x: 21, y: 252, region: "clock", v: { d: R.int(CLOCKS.length), k: R.pick(P.gclock.kinds) } });
     add({ id: "bigplant", part: "bigplant", x: 72, y: 250, region: "floor", v: { c: R.pick(["terra", "terra", "cream"]), k: R.pick(P.bigplant.kinds) } });
     const fl = R.shuffle(["sack", "stool", "can"]);
