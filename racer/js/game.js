@@ -181,7 +181,7 @@
     player.ai.skill = 0.9; player.ai.release = 2.7;   // for the autopilot (after the finish, and ?auto)
     karts.forEach((k) => { k.z = mod(T.START * SEG + k.d, T.LEN); });
     shots = []; parts = []; finishOrder = []; raceT = 0; stateT = 0; camX = player.x * K.roadW; blimp = null; stuckT = revT = wrongT = 0; creamT = 0;
-    T.parcels.forEach((p) => { p.gone = 0; }); T.sweets.forEach((s) => { s.taken = false; });
+    T.parcels.forEach((p) => { p.gone = 0; p.pop = 0; }); T.sweets.forEach((s) => { s.taken = false; });
     hud.reset();
   }
 
@@ -470,6 +470,7 @@
   }
 
   // ---------- pickups ----------
+  const PARCEL_POP = 0.35;   // how long a picked-up parcel's pop lasts (s)
   function pickups(k) {
     const cur = Math.floor(k.z / SEG);
     if (k.lastSeg < 0) { k.lastSeg = cur; return; }
@@ -477,9 +478,11 @@
     while (i !== cur && n++ < 8) {
       i = (i + 1) % T.N;
       const ps = segParcels.get(i);
-      if (ps) for (const p of ps) if (p.gone <= 0 && !k.item && Math.abs(k.x - p.x) < 0.3) {
-        p.gone = 2.2; k.item = rollItem(k); k.itemT = 0;
-        if (k.isPlayer) { SND.parcel(); hud.item(k.item); buzz(10); }
+      // driving through a parcel always pops it, even with an item already in hand: no second item, but a rival can't have it
+      if (ps) for (const p of ps) if (p.gone <= 0 && Math.abs(k.x - p.x) < 0.3) {
+        p.gone = 2.2; p.pop = PARCEL_POP;
+        if (!k.item) { k.item = rollItem(k); k.itemT = 0; if (k.isPlayer) { SND.parcel(); hud.item(k.item); buzz(10); } }
+        else if (k.isPlayer) SND.parcelTaken();
       }
       if (k.isPlayer) {
         const ss = segSweets.get(i);
@@ -548,7 +551,7 @@
     inp.itemPress = false;
     camX += (player.x * K.roadW - camX) * Math.min(1, DT * 6);   // the camera follows you sideways, a little behind
     bumps(); updateShots(DT);
-    T.parcels.forEach((p) => { if (p.gone > 0) p.gone -= DT; });
+    T.parcels.forEach((p) => { if (p.gone > 0) p.gone -= DT; if (p.pop > 0) p.pop -= DT; });
     rescueCheck(DT);
     // lap chime
     const lap = Math.floor(player.d / T.LEN);
@@ -776,7 +779,17 @@
         else sprite(SP[sp.kind], sx, p1.y, ww, clip);
       }
       const ps = segParcels.get(s.i);
-      if (ps) for (const p of ps) if (p.gone <= 0) { const ww = 300 * sc * half; sprite(SP.parcel, p1.x + sc * p.x * K.roadW * half, p1.y - Math.abs(Math.sin(t * 3 + p.x * 4)) * ww * 0.15, ww, clip); }
+      if (ps) for (const p of ps) {
+        const ww = 300 * sc * half, px = p1.x + sc * p.x * K.roadW * half;
+        if (p.gone <= 0) sprite(SP.parcel, px, p1.y - Math.abs(Math.sin(t * 3 + p.x * 4)) * ww * 0.15, ww, clip);
+        else if (p.pop > 0 && p1.y - ww < clip) {   // the pop: the box swells and fades while a cream puff bursts out
+          const f = 1 - p.pop / PARCEL_POP, pw = ww * (1.4 + f * 1.2);
+          g.save(); g.globalAlpha = 1 - f;
+          sprite(SP.parcel, px, p1.y - f * ww * 0.25, ww * (1 + f * 0.5), clip);
+          g.drawImage(SP.puff, px - pw / 2, p1.y - ww * 0.55 - pw / 2, pw, pw * SP.puff.height / SP.puff.width);
+          g.restore();
+        }
+      }
       const ss = segSweets.get(s.i);
       if (ss) for (const w of ss) if (!w.taken) { const ww = 280 * sc * half; sprite(SP.sweets[w.col], p1.x + sc * w.x * K.roadW * half, p1.y - ww * (0.35 + Math.sin(t * 4 + w.seg) * 0.06), ww, clip); }
       if (s.cars.length > 1) s.cars.sort((a, b) => a.z - b.z);
@@ -1010,7 +1023,7 @@
     jellyAhead(dd) { if (player) shots.push({ kind: "jelly", owner: karts[1], d: player.d + (dd || 2600), x: player.x, t: 2, h: 0 }); },
     give(it) { if (player) { player.item = it; hud.item(it); } },
     use() { if (player) useItem(player); },
-    K, karts: () => karts, player: () => player,
+    K, karts: () => karts, player: () => player, parcels: () => T.parcels, SEG,
   });
   window.__racer = api;
 

@@ -106,6 +106,7 @@ window.SND = (() => {
     boost(n) { noise(0.35 + n * 0.15, { f: 600, fto: 3200, q: 0.8, vol: 0.4 + n * 0.08 }); tone(300, 0.3 + n * 0.1, { to: 900, type: "sawtooth", vol: 0.08 }); },
     hop() { tone(420, 0.1, { to: 620, vol: 0.15 }); },
     parcel() { tone(660, 0.1, { vol: 0.3 }); tone(990, 0.16, { vol: 0.3, at: 0.07 }); noise(0.12, { f: 3000, vol: 0.15 }); },
+    parcelTaken() { tone(520, 0.08, { vol: 0.16, type: "sine" }); noise(0.16, { f: 1800, fto: 700, vol: 0.12 }); },   // a soft "taken" puff: you popped it, but you've already got an item
     sweet() { tone(1320, 0.09, { vol: 0.22, type: "sine" }); tone(1760, 0.14, { vol: 0.2, type: "sine", at: 0.05 }); },
     throwIt() { noise(0.25, { f: 900, fto: 2400, vol: 0.25 }); },
     splat() { noise(0.3, { f: 500, fto: 180, q: 0.7, vol: 0.55, ft: "lowpass" }); tone(240, 0.22, { to: 110, vol: 0.25 }); },

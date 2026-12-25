@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=tr2">
+  <link rel="stylesheet" href="css/style.css?v=tr4">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='9' width='18' height='9' rx='4' fill='%238fc6f0' stroke='%237a4e32' stroke-width='1.8'/%3E%3Ccircle cx='7' cy='18' r='3' fill='%235b4b4f' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='17' cy='18' r='3' fill='%235b4b4f' stroke='%237a4e32' stroke-width='1.6'/%3E%3Cpath d='M12 3.5l1.5 3 3.3.5-2.4 2.3.6 3.2-3-1.6-3 1.6.6-3.2-2.4-2.3 3.3-.5Z' fill='%23ffd45e' stroke='%237a4e32' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body data-screen="loading">
@@ -64,7 +64,7 @@
           <div class="kart-name" id="kartName"></div>
           <div class="seg" role="group" aria-label="Kart"><button data-own="1">Own kart</button><button data-own="0">Town kart</button></div>
           <div class="seg touch-only" role="group" aria-label="Steering"><button data-steer="tilt">Tilt</button><button data-steer="touch">Touch</button></div>
-          <div class="seg touch-only tilt-only" role="group" aria-label="Tilt feel"><button data-sens="gentle">Gentle</button><button data-sens="normal">Normal</button><button data-sens="twitchy">Twitchy</button></div>
+          <div class="sens touch-only tilt-only"><div class="sens-cap">How far you tilt to turn</div><div class="seg" role="group" aria-label="How far you tilt to turn"><button data-sens="gentle">Big tilt</button><button data-sens="normal">Medium</button><button data-sens="twitchy">Small tilt</button></div></div>
           <label class="opt"><input type="checkbox" id="snd"> Sound</label>
           <label class="opt"><input type="checkbox" id="mus"> Music</label>
           <button class="btn primary" id="goBtn">Start race</button>
@@ -79,7 +79,7 @@
       <button class="btn primary" id="goOn">Carry on</button>
       <button class="btn tilt-only" id="straight">Straighten up</button>
       <div class="seg touch-only" role="group" aria-label="Steering"><button data-steer="tilt">Tilt</button><button data-steer="touch">Touch</button></div>
-      <div class="seg touch-only tilt-only" role="group" aria-label="Tilt feel"><button data-sens="gentle">Gentle</button><button data-sens="normal">Normal</button><button data-sens="twitchy">Twitchy</button></div>
+      <div class="sens touch-only tilt-only"><div class="sens-cap">How far you tilt to turn</div><div class="seg" role="group" aria-label="How far you tilt to turn"><button data-sens="gentle">Big tilt</button><button data-sens="normal">Medium</button><button data-sens="twitchy">Small tilt</button></div></div>
       <label class="opt"><input type="checkbox" id="snd2"> Sound</label>
       <label class="opt"><input type="checkbox" id="mus2"> Music</label>
       <div class="row"><button class="btn" id="again">Start again</button><button class="btn" id="toMenu">Menu</button></div>
@@ -119,11 +119,11 @@
 
   <script src="../house/js/house-kit.js?v=20261224b" data-wake-hint="off"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/sound.js?v=tr2"></script>
-  <script src="js/music.js?v=tr3"></script>
-  <script src="js/art.js?v=tr3"></script>
-  <script src="js/track.js?v=tr3"></script>
-  <script src="js/game.js?v=tr3"></script>
+  <script src="js/sound.js?v=tr4"></script>
+  <script src="js/music.js?v=tr4"></script>
+  <script src="js/art.js?v=tr4"></script>
+  <script src="js/track.js?v=tr4"></script>
+  <script src="js/game.js?v=tr4"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

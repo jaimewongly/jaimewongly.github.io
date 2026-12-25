@@ -90,6 +90,8 @@ body[data-steer="tilt"] .drift .ring b { font-size: 19px; }
 .seg button { flex: 1; border: 0; background: none; padding: 6px 10px; font-weight: 500; font-size: 14px; cursor: pointer; }
 .seg button + button { border-left: 2px solid var(--o); }
 .seg button[aria-pressed="true"] { background: #ffd45e; font-weight: 600; }
+.sens-cap { font-size: 13px; font-weight: 500; text-align: center; opacity: .85; margin-bottom: 3px; }
+.sens .seg button { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
 .opt { display: flex; align-items: center; gap: 8px; font-weight: 500; justify-content: center; }
 .opt input { width: 20px; height: 20px; accent-color: #8fdc9a; }
 body[data-device="desk"] .touch-only { display: none; }
@@ -143,6 +145,8 @@ body:not([data-steer="tilt"]) .tilt-only { display: none; }
   #preview { width: 74px; height: 85px; }
   .menu-head .round { width: 36px; height: 36px; }
   .seg button { padding: 4px 8px; }
+  .sens-cap { font-size: 12px; line-height: 1.1; margin-bottom: 1px; }
+  .sens .seg button { padding: 3px 5px; font-size: 13px; }
   .btn { padding: 6px 16px; font-size: 16px; }
   .step .face { width: 52px; height: 52px; }
   .step.s1 .blk { height: 50px; } .step.s2 .blk { height: 38px; } .step.s3 .blk { height: 28px; }
