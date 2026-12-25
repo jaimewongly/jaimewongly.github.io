@@ -1,8 +1,10 @@
 # The Usual, Please
 
 A cozy tea counter for Jaime's Cozy Arcade. A friend's bubble shows a picture of the tin they'd like; you find its
-twin on a shelf of look-alikes, the tin scoops itself, you tap the kettle to pour, the tea steeps while a ring goes
-round, and the cup goes over. No timer, no lives, no score. Rosie keeps the counter in her Strawberry patch pattern.
+twin on a shelf of look-alikes, and that is the only tap: Rosie does the rest as a short show (the tin scoops
+itself, the kettle pours, the tea steeps while a ring goes round, and the cup goes over; a tap on the shop hurries it).
+The carved POUR . STEEP . SERVE sign on the counter front lights up word by word as it plays (a sign, not buttons).
+No timer, no lives, no score. Rosie keeps the counter in her Strawberry patch pattern.
 
 - **A day** is eight cups, then a closing-time show (about 9 seconds, tap to skip after 1.2 s) and a card.
   Each friend sips, waves and goes home, so the show has no customers in it, and the tin cabinet is the stage: the
