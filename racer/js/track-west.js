@@ -10,8 +10,9 @@
 // carriage. Hitting it is the same goofy tumbleweed spin (and you wait behind it till it's by); friends brake for it.
 // The lap: main street (saloon, general store, the boot shop), out past the water tower, the open flats, an S through
 // the red canyon, up to the gulch and over the wooden bridge, down round the big mesa, the ranch straight with its hay
-// bales, the windmill-pump hairpin, under the railway trestle, and round home into town. (The trestle's line is empty
-// now: its little train is the one at the crossing.)
+// bales, the windmill-pump hairpin, under the railway trestle, and round home into town. The same toy train runs over
+// the trestle too, late in the lap (timed so it's up there as you drive under), and the level crossing is early in the
+// lap, so you see each one in its own spot and never both at once.
 (() => {
   "use strict";
   const SEG = 200;
@@ -115,8 +116,9 @@
   for (let k = 0; k < 6; k++) S(at.bales + 10 + k * 24, k % 2 ? "stack" : "wheel", (k % 2 ? -1 : 1) * (2.6 + (k % 3) * 0.3));
   S(at.ranch + 40, "pump", -3.4); S(at.ranch + 34, "hitch", -2.4);
   S(at.ranch + 90, "stack", 2.7);
-  // the railway trestle over the road (a little train chugs across now and then)
-  S(at.trestle + 50, "trestle", 0, { wide: true, ph: 0 });
+  // the railway trestle over the road, with the toy train chugging across it as you come up to it
+  const TRESTLE = { seg: at.trestle + 50, z: (at.trestle + 50) * SEG + SEG / 2, on: false, armed: true, c: 0, dir: 1 };
+  S(at.trestle + 50, "trestle", 0, { wide: true, ph: 0, tr: TRESTLE });
   // the gulch bridge's entrance posts
   S(at.bridge - 2, "bpost", -1.45); S(at.bridge - 2, "bpost", 1.45);
   S(at.down + 2, "bpost", -1.45); S(at.down + 2, "bpost", 1.45);
@@ -156,6 +158,7 @@
   }
   function reset() {
     list.length = 0; passes = 0;
+    TRESTLE.on = false; TRESTLE.armed = true;
     XING.on = false; XING.armed = true; XING.flash = false; XING.hits.clear(); XING.wait.clear();
     for (const [i, x] of BALES) list.push({ obst: true, kind: "bale", seg: i, z: i * SEG + SEG / 2, x, wob: 0, hits: new Set(), cool: new Map(), dodge: new Map() });
     for (const s of SITES) { s.pass = 0; s.near = false; plan(s); }
@@ -169,6 +172,7 @@
     const karts = ctx.karts, me = ctx.player;
     if (!me) return;
     crossing(dt, ctx);
+    overhead(dt, me);
     for (const s of SITES) {
       const dz = ((s.z - me.z) % LEN + LEN) % LEN;
       if (s.state === "armed") {
@@ -280,6 +284,23 @@
       if (dk >= 0) k.speed = Math.min(k.speed, 0);
     }
   }
+  // ---------- the trestle train (scenery only: it's up on the deck, never in your way) ----------
+  // c: the middle of the train, in world units across from the road's centre line, along the way it's going
+  const TV = 3000;   // its speed along the deck (world units a second)
+  function overhead(dt, me) {
+    const R = TRESTLE, dz = ((R.z - me.z) % LEN + LEN) % LEN;
+    if (R.armed && !R.on && dz < 36000 && dz > 4000) {
+      // timed so the train's middle is over the road just before you drive under (at today's speed), and it rolls on
+      // from off the end of the trestle (never pops up mid-deck)
+      R.armed = false; R.on = true; R.dir = Math.random() < 0.5 ? 1 : -1;
+      R.c = Math.min(-TV * (dz - 6000) / Math.max(7000, me.speed), -4000);
+      if (window.SND && SND.horn) SND.horn();
+    }
+    if (!R.armed && !R.on && dz > LEN / 2) R.armed = true;   // you're under and past it: next lap
+    if (!R.on) return;
+    R.c += TV * dt;
+    if (R.c > 4400) R.on = false;
+  }
   // a friend sees what's coming and steers round it (most of the time): returns their new target line
   function dodge(k, target) {
     for (const o of list) {
@@ -330,7 +351,7 @@
 
   const T = { id: "west", theme: "west", song: "west", name: "Tumbleweed Gulch", blurb: "Dodge the tumbleweeds",
     SEG, segs, N, LEN, START, parcels, sweets, pads: PADS, map, mapAspect, stretch: at,
-    obstacles: { list, reset, step, dodge, get passes() { return passes; } }, crossing: XING,
+    obstacles: { list, reset, step, dodge, get passes() { return passes; } }, crossing: XING, trestle: TRESTLE,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);
 })();

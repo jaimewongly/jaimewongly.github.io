@@ -609,6 +609,37 @@ window.WEST = (() => {
       g.save(); g.translate(sx - 6 * u, cy); g.rotate(t * 1.6); g.drawImage(A.pick(SP.vane, r * 2 * DPR), -r * 1.1, -r * 1.1, r * 2.2, r * 2.2); g.restore();
       return true;
     }
+    if (k === "trestle") {   // the toy train chugging over the deck (js/track-west.js times it), then the trestle over it
+      const R = sp.tr, h = ww * SP.trestle[0].height / SP.trestle[0].width, u = ww / 4600, top = sy - h + 76 * ww / 1600;   // u: pixels per world unit; top: the deck's rail
+      if (R && R.on && top < clip) {
+        g.save(); g.beginPath(); g.rect(sx - ww / 2, top - ww, ww, ww + 10 * u); g.clip();   // it comes and goes off the trestle's ends
+        const real = !!(SP.xeng && SP.xcar), sc = 0.6, t2 = performance.now() / 1000;
+        if (real) {
+          const L = [1.4, 1.108, 1.108];
+          let off = 0;
+          L.forEach((len, part) => {
+            const c = R.c + (1.86 - (off + len / 2)) * 1300 * sc, im = part ? SP.xcar[part - 1] : SP.xeng;   // the middle of each piece
+            off += len + 0.05;
+            const w = len * 1300 * sc * u, hh = w * im[0].height / im[0].width, x = sx + R.dir * c * u;
+            if (x + w / 2 < sx - ww / 2 || x - w / 2 > sx + ww / 2) return;
+            g.save(); g.translate(x, top + 4 * u - Math.abs(Math.sin(t2 * 13 + part)) * hh * 0.012); if (R.dir < 0) g.scale(-1, 1);
+            g.drawImage(A.pick(im, w * DPR), -w / 2, -hh, w, hh);
+            if (!part && w > 24) for (let i = 0; i < 4; i++) {   // puffs from the chimney
+              const a = mod(t2 * 1.5 + i * 0.25, 1), r = w * (0.035 + a * 0.06);
+              g.globalAlpha = 0.85 * (1 - a); g.drawImage(PUFF, 0.28 * w - a * 0.4 * w - r, -0.88 * hh - a * 0.55 * hh - r, r * 2, r * 1.75); g.globalAlpha = 1;
+            }
+            g.restore();
+          });
+        } else {   // the stand-in engine (Choo-Choo Circuit's file couldn't be read)
+          const w = 3.66 * 1300 * sc * u, hh = w * 260 / 900;
+          g.save(); g.translate(sx + R.dir * R.c * u, top + 4 * u); if (R.dir < 0) g.scale(-1, 1);
+          g.drawImage(A.pick(SP.train, w * DPR), -w / 2, -hh, w, hh); g.restore();
+        }
+        g.restore();
+      }
+      draw(SP.trestle, sx, sy, ww, clip);
+      return true;
+    }
     if (k === "xsig") {   // the crossing signal: its two red lamps take turns while a train's coming
       draw(SP.xsig, sx, sy, ww, clip);
       const X = sp.xing; if (!X || !X.flash) return true;
