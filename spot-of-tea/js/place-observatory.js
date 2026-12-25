@@ -1,5 +1,5 @@
 // Spot of Tea: the observatory (the town's stars-and-sky games). Night under a painted dome: the shutter is open
-// on the real sky and the big brass telescope points up through it. Rosie stands on the star rug.
+// on the real sky and the big brass telescope points up through it. Pudding stands on the star rug.
 (function () {
   "use strict";
   const T = window.TEA_SCENE, P = T.P, COL = T.COL, K = T.PAL, { S, tube, shadow, icon, sparkle, leaf } = T.art;
@@ -158,7 +158,22 @@
     } };
 
   // ---------- the room ----------
-  const ROS = T.rosieAt(128, 242), RX = 128;
+  // the host: Pudding the polar bear (Snowfall Stars lives at the observatory; his id is still "snowball"). Lines as Rosie's (see hosts.js), none longer than hers
+  const H = window.TEA_HOST;
+  const HOST = {
+    who: "snowball", top: 46,
+    hello: "Hello from the star dome! Will you help me tidy it up?",
+    lines: {
+      open: ["Oh my stars, the dome's in a muddle! Tap anything that changed.", "Starry muddle! Tap what changed."],
+      back: (n) => [`Hello again! ${H.num(n)} more to tidy.`],
+      more: (n) => (n === 1 ? "Just one more to find." : `${H.num(n)} more to find.`),
+      oops: [["Hmm, that looks the same to me. Try another spot!", "Hmm, that one looks the same."], ["Not that one. No hurry."], ["That one's just as it was."]],
+      hint: (w) => [`Psst! Something's different ${w}. See the little puff?`, `Psst! Look ${w}.`],
+      nudge: (w) => [`Take your time. Maybe look ${w}.`, `Maybe look ${w}.`],
+      win: ["All tidy! Thank you. Tea under the stars now!", "All tidy! Tea time!"],
+      tidy: ["All tidy!"] } };
+
+  const ROS = T.rosieAt(128, 242, HOST.top), RX = 128;
   const TUBE_BOX = [203, 102, 294, 200], TRIPOD_BOX = [214, 166, 294, 253], TABLE_BOX = [296, 204, 358, 214];
   function room() {
     let s = `<rect width="366" height="200" fill="${WALL}"/>`;
@@ -184,7 +199,7 @@
       // the skirting board
       `<rect x="-4" y="190" width="374" height="9" fill="${K.WOOD_D}" ${S(2)}/>`;
   }
-  // the round star rug under Rosie: navy with a gold eight-point star and a cream edge
+  // the round star rug under Pudding: navy with a gold eight-point star and a cream edge
   function rug() {
     let d = ""; for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8, r = i % 2 ? 8 : 20; d += (i ? "L" : "M") + (RX + r * Math.cos(a)).toFixed(1) + "," + (246 + r * 0.3 * Math.sin(a)).toFixed(1); }
     return `<ellipse cx="${RX}" cy="246" rx="58" ry="12" fill="${COL.cream}" ${S(2.2)}/><ellipse cx="${RX}" cy="246" rx="52" ry="9.6" fill="${COL.sky}"/><path d="${d}Z" fill="${GOLD}"/>`;
@@ -264,6 +279,5 @@
   T.addScene({ id: "observatory", name: "the observatory", short: "Star dome", the: "the star dome", word: "observatory", layout, draw, win,
     fixed: [ROS.rosieBox, TUBE_BOX, TRIPOD_BOX, TABLE_BOX], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { skyM: "up in the open sky", skyL: "up on the dome, on the left", skyR: "up on the dome, on the right", case: "on the bookcase", wall: "by the moon clock", mid: "on the wall above me", right: "on the right-hand wall", table: "at the little table", floor: "down on the floor" },
-    open: ["The observatory's in a muddle! Tap anything that changed.", "Starry muddle! Tap what changed."],
-    hello: "Off to the observatory! Will you help me tidy it up?" });
+    host: HOST });
 })();

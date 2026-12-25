@@ -1,5 +1,5 @@
 // Spot of Tea: the windmill garden (the town's garden-puzzle corner, and Carrot Patch's carrots). A sunny afternoon:
-// the windmill turns slowly, an apple tree, the hedge and the vegetable beds. Rosie stands on the garden path.
+// the windmill turns slowly, an apple tree, the hedge and the vegetable beds. Snowball stands on the garden path.
 (function () {
   "use strict";
   const T = window.TEA_SCENE, P = T.P, COL = T.COL, K = T.PAL, { S, tube, shadow, icon, sparkle, leaf, cloud } = T.art;
@@ -122,7 +122,22 @@
     } };
 
   // ---------- the garden ----------
-  const ROS = T.rosieAt(198, 246);
+  // the host: Snowball the white pig. Lines as Rosie's (see hosts.js), none longer than hers
+  const H = window.TEA_HOST;
+  const HOST = {
+    who: "snowpig", top: 23.1,
+    hello: "Welcome to the windmill garden! Will you help me tidy it up?",
+    lines: {
+      open: ["Oh no, my garden's in a muddle! Tap anything that changed.", "The garden's in a muddle! Tap what changed."],
+      back: (n) => [`Hi again! ${H.num(n)} more to tidy.`],
+      more: (n) => (n === 1 ? "Only one more to tidy!" : `${H.num(n)} more to tidy!`),
+      oops: [["Hmm, that looks just the same to me. Look again!", "Hmm, that one looks the same."], ["Not that one. No rush at all!"], ["That one's as it was."]],
+      hint: (w) => [`Oink! Something's different ${w}. See the little puff?`, `Oink! Look ${w}.`],
+      nudge: (w) => [`No rush at all. Have a peek ${w}.`, `No rush. Peek ${w}.`],
+      win: ["All tidy! Thank you. Let's have tea in the sun.", "All tidy! Teatime!"],
+      tidy: ["All tidy!"] } };
+
+  const ROS = T.rosieAt(198, 246, HOST.top);
   const SAILS_BOX = [4, 2, 108, 108];
   function sky() {
     return `<rect width="366" height="200" fill="${SKYC}"/>` + cloud(160, 26, 1.2) + cloud(226, 86, 0.9) + cloud(128, 96, 0.7) +
@@ -148,7 +163,7 @@
     let s = `<path d="${hd} V198 Z" fill="${HEDGE}" ${S(2)}/>` + [[120, 176], [168, 182], [222, 174], [276, 182], [346, 176]].map(([x, y]) => `<path d="M${x},${y} q4,-4 8,0" fill="none" stroke="${HEDGE2}" stroke-width="2" stroke-linecap="round"/>`).join("");
     s += `<rect x="0" y="196" width="366" height="64" fill="${GRASS}"/><path d="M0,196 H366" ${S(2)}/>`;
     [[20, 216], [110, 236], [250, 206], [60, 252], [300, 258], [12, 240]].forEach(([x, y]) => s += `<path d="M${x},${y} l2,-5 l2,5 M${x + 6},${y} l2,-4 l2,4" fill="none" stroke="${GRASS2}" stroke-width="1.6" stroke-linecap="round"/>`);
-    // the sandy path Rosie stands on, curving to the front
+    // the sandy path Snowball stands on, curving to the front
     s += `<path d="M176,196 C164,214 152,236 144,260 H256 C248,236 234,214 220,196 Z" fill="${PATH}" ${S(2)}/>` + [[188, 212], [208, 228], [176, 246], [228, 250]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="2" fill="${PATH2}"/>`).join("");
     return s;
   }
@@ -213,6 +228,5 @@
   T.addScene({ id: "garden", name: "the windmill garden", short: "Garden", tag: "the garden", the: "the windmill garden", word: "garden", layout, draw, win,
     fixed: [ROS.rosieBox, SAILS_BOX], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { sky: "up in the sky", tree: "in the apple tree", mill: "on the windmill", hedge: "along the hedge", left: "down on the grass, on the left", right: "down at the front, on the right", bed: "in the vegetable bed" },
-    open: ["The windmill garden's in a muddle! Tap anything that changed.", "The garden's in a muddle! Tap what changed."],
-    hello: "Off to the windmill garden! Will you help me tidy it up?" });
+    host: HOST });
 })();

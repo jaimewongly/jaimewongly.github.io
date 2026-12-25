@@ -1,5 +1,5 @@
 // Spot of Tea: the museum aquarium (the town museum's specimen fish). The big tank window: fish, a turtle, a jelly,
-// a puffer, the sandy floor with a treasure chest and a little lighthouse ornament. Rosie stands at the glass.
+// a puffer, the sandy floor with a treasure chest and a little lighthouse ornament. Capy stands at the glass.
 (function () {
   "use strict";
   const T = window.TEA_SCENE, P = T.P, COL = T.COL, K = T.PAL, { S, tube, shadow, icon, sparkle, leaf } = T.art;
@@ -146,7 +146,22 @@
     } };
 
   // ---------- the hall ----------
-  const ROS = T.rosieAt(62, 246);
+  // the host: Capy the capybara (Little Lagoons lives at the harbour). Lines as Rosie's (see hosts.js), none longer than hers
+  const H = window.TEA_HOST;
+  const HOST = {
+    who: "capy", top: 18,
+    hello: "Welcome to the aquarium! Will you help me tidy it up?",
+    lines: {
+      open: ["Oh dear, the aquarium's in a muddle! Tap anything that changed.", "The aquarium's in a muddle! Tap what changed."],
+      back: (n) => [`You're back! ${H.num(n)} more to tidy.`],
+      more: (n) => (n === 1 ? "Only one more to go." : `${H.num(n)} more to go.`),
+      oops: [["Hmm, that looks just as it was. Have another look!", "Hmm, that looks just as it was."], ["Not that one. Nice and slow."], ["That one's all as it was."]],
+      hint: (w) => [`Psst! Something's different ${w}. See the little puff?`, `Psst! Look ${w}.`],
+      nudge: (w) => [`Nice and slow. Maybe look ${w}.`, `Maybe look ${w}.`],
+      win: ["All tidy! Thank you. The fish say thank you too!", "All tidy! Happy fish!"],
+      tidy: ["All tidy!"] } };
+
+  const ROS = T.rosieAt(62, 246, HOST.top);
   const TK = { x0: 96, y0: 34, x1: 360, y1: 198 };
   function hall() {
     let s = `<rect width="366" height="204" fill="${WALL}"/>`;
@@ -238,6 +253,5 @@
   T.addScene({ id: "aquarium", name: "the museum aquarium", short: "Aquarium", the: "the aquarium", word: "aquarium", layout, draw, win,
     fixed: [ROS.rosieBox], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { top: "up over the tank", wall: "on the wall by the tank", tankL: "in the tank, on the left", tankM: "in the middle of the tank", tankR: "in the tank, on the right", sand: "on the sand", sand2: "on the sand, on the right", floor: "on the floor by the rail" },
-    open: ["The aquarium's in a muddle! Tap anything that changed.", "The aquarium's in a muddle! Tap what changed."],
-    hello: "Off to the museum aquarium! Will you help me tidy it up?" });
+    host: HOST });
 })();

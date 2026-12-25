@@ -1,11 +1,12 @@
 /* Spot of Tea: a cozy spot-the-difference in Rosie's tea shop, after closing time. No timer to beat, no lives, no hint counts.
-   The shop and the puzzles are made in scene.js, Rosie in rosie.js, the win show in win.js, sounds in sound.js.
+   The shop and the puzzles are made in scene.js, Rosie in rosie.js, each other place's host in hosts.js, the win show
+   in win.js, sounds in sound.js.
    The truffles are Sweet Sleuth's (truffles.js, a copy); the friends in the photo frame and Lenteja on the menu are baked
    from the Dress-Up Closet (friends.js), so the game loads nothing from another game. */
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const T = window.TEA_SCENE, R = window.TEA_ROSIE, SND = window.SND;
+  const T = window.TEA_SCENE, R = window.TEA_ROSIE, HOST = window.TEA_HOST, SND = window.SND;
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
   const NS = "http://www.w3.org/2000/svg";
@@ -53,7 +54,9 @@
   const cupSvg = (o) => `<svg viewBox="-30 -36 60 60" aria-hidden="true">${R.cupInner(o)}</svg>`;
   $("orn").innerHTML = cupSvg({ steam: true });
   $("favicon").href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -36 60 60">${R.cupInner({ steam: true })}</svg>`);
-  $("face").innerHTML = R.face(); $("helloFace").innerHTML = R.face();
+  // the speech-bubble faces are the host of the place on screen (Rosie in the tea shop)
+  const faces = { game: "", hello: "" };
+  function setFace(el, id) { if (faces[el] !== id) { faces[el] = id; $(el === "game" ? "face" : "helloFace").innerHTML = HOST.face(id); } }
   // the wallpaper: calm matcha with sparse tea-leaf sprigs (a flat pattern, drawn once)
   (function wall() {
     let w = `<svg xmlns="http://www.w3.org/2000/svg" width="336" height="232" viewBox="0 0 336 232"><rect width="336" height="232" fill="#cdd7b1"/>`;
@@ -70,7 +73,7 @@
   function drawHero() {
     const id = S.pick, sc = SC(id), p = T.make("welcome-in", "easy", { scene: id });
     $("heroPic").innerHTML = T.svg(p, "was", id === "shop" ? { friend: HOME_ART } : {});
-    $("heroPic").setAttribute("aria-label", id === "shop" ? "Rosie's tea shop, with Lenteja having a cup of tea. Tap Rosie, Lenteja, the kettle or the clock." : `${cap(sc.the)}, with Rosie. Tap Rosie or anything in it.`);
+    $("heroPic").setAttribute("aria-label", id === "shop" ? "Rosie's tea shop, with Lenteja having a cup of tea. Tap Rosie, Lenteja, the kettle or the clock." : `${cap(sc.the)}, with ${HOST.name(id)}. Tap ${HOST.name(id)} or anything in it.`);
   }
   // the scene cards: a little picture of each place, the picked one marked
   let thumbs = null;
@@ -96,8 +99,8 @@
     $("sizes").innerHTML = DIFFS.map((k) => `<button class="size" data-diff="${k}"><b>${LABEL[k]}</b><small>${T.SIZES[k]} things</small><span class="best">${me.best[k] ? "Best " + fmt(me.best[k]) : ""}</span></button>`).join("");
     const sc = SC(S.pick);
     $("helloSay").textContent = me.cur ? (S.pick === "shop" ? "Welcome back! The shop's still in a bit of a muddle." : `Welcome back! ${cap(sc.the)} is still in a bit of a muddle.`)
-      : S.pick !== "shop" ? sc.hello : S.count ? "Hello again! Lenteja stayed for a cup. Fancy tidying a shop?" : "Welcome in! Somebody's muddled my tea shop. Will you help me tidy up?";
-    setTag(S.pick);
+      : S.pick !== "shop" ? (sc.host && sc.host.hello) || `Off to ${sc.the}! Will you help me tidy it up?` : S.count ? "Hello again! Lenteja stayed for a cup. Fancy tidying a shop?" : "Welcome in! Somebody's muddled my tea shop. Will you help me tidy up?";
+    setTag(S.pick); setFace("hello", S.pick);
     $("pickLabel").textContent = S.pick === "shop" ? "Any shop you like: they never run out." : `Any ${sc.word || "puzzle"} you like: they never run out.`;
     drawPlaces();
   }
@@ -109,24 +112,36 @@
   }
 
   // ---------- a puzzle ----------
-  // Rosie's line. A short phone has room for two short rows, so every line has a short form too
+  // the host's line. A short phone has room for two short rows, so every line has a short form too
   const say = (t, short) => { $("say").textContent = pickLine(t, short); };
   const pickLine = (t, short) => (short && window.innerHeight < 700 ? short : t);
-  // every line Rosie can say, as [long, short]. fit() measures them all so her row keeps one height for the whole board
-  const LINE = {
-    open: () => (G && G.scene !== "shop" && SC(G.scene).open) || ["Closing time, and my shop's in a muddle! Tap anything that changed.", "My shop's in a muddle! Tap what changed."],
+  // every line Rosie can say, as [long, short]. Each other place's host has the same set (sc.host.lines, hosts.js),
+  // none longer than Rosie's. fit() measures them all so the row keeps one height for the whole board
+  const ROSIE_LINES = {
+    open: ["Closing time, and my shop's in a muddle! Tap anything that changed.", "My shop's in a muddle! Tap what changed."],
     back: (left) => [`Welcome back! ${cap(WORDS[left])} more to tidy.`, ""],
-    found: (ch, left) => [`${ch.say} ${left === 1 ? "Just one more to tidy." : cap(WORDS[left]) + " more to tidy."}`, ch.say],
-    oops: (i) => [OOPS[i], OOPS_S[i] || OOPS[i]],
+    more: (left) => (left === 1 ? "Just one more to tidy." : cap(WORDS[left]) + " more to tidy."),
+    oops: [["Hmm, that looks the same to me. Have another look!", "Hmm, that looks the same to me."], ["Not that one. No rush at all."], ["That one's just as it was."]],
     hint: (where) => [`Psst! Something's different ${where}. See my little puff of steam?`, `Psst! Look ${where}.`],
     nudge: (where) => [`No rush at all. Maybe have a look ${where}.`, `No rush. Maybe look ${where}.`],
-    win: () => ["All tidy! Thank you. Time for a nice cup of tea.", "All tidy! Time for tea."],
-    tidy: () => ["All tidy!"],
+    win: ["All tidy! Thank you. Time for a nice cup of tea.", "All tidy! Time for tea."],
+    tidy: ["All tidy!"],
+  };
+  const HL = () => { const h = G && G.scene !== "shop" && SC(G.scene).host; return (h && h.lines) || ROSIE_LINES; };
+  const LINE = {
+    open: () => HL().open,
+    back: (left) => HL().back(left),
+    found: (ch, left) => [`${ch.say} ${HL().more(left)}`, ch.say],
+    oops: (i) => { const o = HL().oops[i % HL().oops.length]; return [o[0], o[1] || o[0]]; },
+    hint: (where) => HL().hint(where),
+    nudge: (where) => HL().nudge(where),
+    win: () => HL().win,
+    tidy: () => HL().tidy,
   };
   function allLines() {
     const n = G.puz.n, out = [LINE.open(), LINE.win(), LINE.tidy()];
     for (let l = 1; l <= n; l++) out.push(LINE.back(l));
-    OOPS.forEach((_, i) => out.push(LINE.oops(i)));
+    HL().oops.forEach((_, i) => out.push(LINE.oops(i)));
     for (const ch of G.puz.changes) {
       out.push(LINE.hint(ch.region), LINE.nudge(ch.region));
       for (let l = 1; l < n; l++) out.push(LINE.found(ch, l));
@@ -139,7 +154,7 @@
     const known = new Set(puz.changes.map((c) => c.id));
     G = { puz, scene, mode, diff, seed, found: new Set(resume ? resume.found.filter((id) => known.has(id)) : []), hits: {}, ms: resume ? resume.ms : 0, t0: 0, won: false, hintId: null, wrongs: 0 };
     for (const c of puz.changes) G.hits[c.id] = T.hit(puz, c);
-    setTag(scene);
+    setTag(scene); setFace("game", scene);
     slot(scene).cur = G.cur = { mode, diff, seed, found: [...G.found], ms: G.ms }; save();
     TEA_WIN.reset(); hideCard();
     $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing");
@@ -213,18 +228,17 @@
     if (left === 0) return win();
     say(...LINE.found(ch, left));
   }
-  const OOPS = ["Hmm, that looks the same to me. Have another look!", "Not that one. No rush at all.", "That one's just as it was."], OOPS_S = ["Hmm, that looks the same to me."];
   function wrong(pic) {
     SND.tok();   // no buzz: a wrong tap costs nothing
     if (!reduced()) {
       pic.classList.remove("shake"); void pic.offsetWidth; pic.classList.add("shake");
-      document.querySelectorAll("#pics .scene .rosie").forEach((r) => { r.classList.remove("tilt"); void r.getBBox(); r.classList.add("tilt"); });   // Rosie tips her head: "hmm?"
+      document.querySelectorAll("#pics .scene .rosie").forEach((r) => { r.classList.remove("tilt"); void r.getBBox(); r.classList.add("tilt"); });   // the host tips their head: "hmm?"
     }
     G.wrongs++;
-    if (G.wrongs % 3 === 1) { const i = Math.floor(G.wrongs / 3) % OOPS.length; say(...LINE.oops(i)); }
+    if (G.wrongs % 3 === 1) { const i = Math.floor(G.wrongs / 3) % HL().oops.length; say(...LINE.oops(i)); }
   }
 
-  // ---------- hints: Rosie leans and puffs a little steam over one changed thing. Free, and never counted ----------
+  // ---------- hints: the host leans and a little puff appears over one changed thing. Free, and never counted ----------
   let hintT = 0;
   function clearHint() {
     clearTimeout(hintT);
@@ -279,7 +293,7 @@
   }
   function showCard() {
     if (!G || !G.won) return;
-    $("endArt").innerHTML = R.pot("tada", { noSteam: true, noShadow: true, vb: "-14 22 228 228" });
+    $("endArt").innerHTML = HOST.card(G.scene);
     $("endTitle").textContent = "All tidy!";
     const best = slot(G.scene).best[G.mode === "daily" ? "daily" : G.diff];
     $("endSub").textContent = (G.mode === "daily" ? `Today's ${G.scene === "shop" ? "shop" : SC(G.scene).word || "puzzle"}, tidied in ` : "Tidied in ") + fmt(G.ms) + (G.newBest || !best ? "." : ". Your best is " + fmt(best) + ".");
@@ -327,7 +341,7 @@
     pp.style.left = Math.round(x0) + "px"; pp.style.top = Math.round(mid - size / 2) + "px"; pp.style.width = Math.round(room) + "px";
     pp.style.setProperty("--pip", size + "px");
   }
-  // Rosie's row is as tall as the longest thing she can say on this board, at this width, from the start. Her lines run
+  // The speech row is as tall as the longest thing the host can say on this board, at this width, from the start. Her lines run
   // from one row to five on a narrow phone; if the row grew and shrank with them, the pictures above it would hop.
   function holdSay() {
     const bot = $("say").parentElement; bot.style.minHeight = "";
