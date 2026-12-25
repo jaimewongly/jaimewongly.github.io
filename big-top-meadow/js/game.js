@@ -410,6 +410,12 @@
     const rr = Math.min(n - 1, Math.max(0, Math.floor((py + lay.gap / 2) / step)));
     return rr * n + c;
   };
+  // the row and column under a point, held to the board's edge: a drag that slips off the side keeps going along its line
+  const lineAt = (x, y) => {
+    const r = $("board").getBoundingClientRect(), edge = lay.pad + lay.bw, step = lay.cs + lay.gap;
+    const at = v => Math.min(n - 1, Math.max(0, Math.floor((v - edge + lay.gap / 2) / step)));
+    return [at(y - r.top), at(x - r.left)];
+  };
   function startPaint(i) {
     // toggles one square's grass and decides whether this stroke paints or erases grass
     const now = grid[i] === G ? U : G;
@@ -433,11 +439,11 @@
       const i = cellAt(e.clientX, e.clientY);
       if (i < 0) return;
       focusCell(i, false);
-      if (tree[i] && e.button !== 2) { ptr = { id: e.pointerId, start: i, last: i, painting: false, lp: 0, lpFired: false, tree: true }; capture(board, e.pointerId); return; }
+      if (tree[i] && e.button !== 2) { ptr = { id: e.pointerId, start: i, last: i, painting: false, lp: 0, lpFired: false, tree: true, x: e.clientX, y: e.clientY, axis: null }; capture(board, e.pointerId); return; }
       if (e.button !== 0 && e.button !== 2) return;
       e.preventDefault();
       capture(board, e.pointerId);
-      ptr = { id: e.pointerId, start: i, last: i, painting: false, lp: 0, lpFired: false };
+      ptr = { id: e.pointerId, start: i, last: i, painting: false, lp: 0, lpFired: false, x: e.clientX, y: e.clientY, axis: null };
       if (e.button === 2) { if (!tree[i]) startPaint(i); else ptr.tree = true; return; }
       ptr.lp = setTimeout(() => {
         if (ptr && !ptr.painting && !ptr.tree) { ptr.lpFired = true; startPaint(ptr.start); if (navigator.vibrate) navigator.vibrate(8); }
@@ -445,17 +451,24 @@
     });
     board.addEventListener("pointermove", e => {
       if (!ptr || e.pointerId !== ptr.id) return;
-      const i = cellAt(e.clientX, e.clientY);
-      if (i < 0 || i === ptr.last) return;
+      // A drag stays in one straight line, like a ruler: along the row or the column it first heads down.
+      if (!ptr.axis) {
+        const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < (lay.cs + lay.gap) / 2) return;   // not really moving yet
+        ptr.axis = Math.abs(dx) >= Math.abs(dy) ? "row" : "col";
+      }
+      const [r, c] = lineAt(e.clientX, e.clientY);
+      const r0 = Math.floor(ptr.start / n), c0 = ptr.start % n;
+      const i = ptr.axis === "row" ? r0 * n + c : r * n + c0;
+      if (i === ptr.last) return;
       if (!ptr.painting) {
         clearTimeout(ptr.lp);
         if (ptr.tree) { ptr.mode = "grass"; ptr.painting = true; ptr.tree = false; }
         else startPaint(ptr.start);
       }
-      // fill in squares a fast drag skipped over
-      const r0 = Math.floor(ptr.last / n), c0 = ptr.last % n, r1 = Math.floor(i / n), c1 = i % n;
-      const steps = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0));
-      for (let s = 1; s <= steps; s++) paint(Math.round(r0 + ((r1 - r0) * s) / steps) * n + Math.round(c0 + ((c1 - c0) * s) / steps));
+      // walk the line square by square, so a fast drag skips none
+      const step = (ptr.axis === "row" ? 1 : n) * Math.sign(i - ptr.last);
+      for (let k = ptr.last + step; k !== i + step; k += step) paint(k);
       ptr.last = i;
     });
     const end = e => {
@@ -803,7 +816,7 @@
       pic(mini(["TT", "XX"], "✗"), "side by side") + pic(mini(["TX", "XT"], "✗"), "corner to corner") + pic(mini(["T.T", "A.B"], "✓"), "a gap between")) +
     rule(3, "The <b>tickets</b> say how many tents are in each row and column.",
       pic(`<div style="display:flex;gap:4px;align-items:center">${ART.ticket(2, 30, 26)}${mini(["A.B"], "")}</div>`, "2 tents in this row")) +
-    rule(4, "<b>Tap</b> to pitch or take down a tent. <b>Long-press</b> or <b>right-click</b> for grass, a note that says \"no tent here\". <b>Drag</b> to paint grass across many squares.",
+    rule(4, "<b>Tap</b> to pitch or take down a tent. <b>Long-press</b> or <b>right-click</b> for grass, a note that says \"no tent here\". <b>Drag</b> to paint grass across many squares: a drag goes straight along one row or column.",
       pic(mini(["Agg"], ""), "tent · grass · grass"));
 
   // ---------- settings ----------

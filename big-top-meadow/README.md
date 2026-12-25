@@ -18,7 +18,7 @@ has exactly one answer and can be solved by logic alone, with no guessing.
 
 - **Tap** a square to pitch or take down a tent.
 - **Long-press** or **right-click** for grass (a "no tent here" note). Right-click acts once, on press.
-- **Drag** to paint grass across many squares; a drag that starts on grass erases grass instead.
+- **Drag** to paint grass across many squares. A drag goes straight along one row or column, and one that starts on grass erases grass instead.
 - Keyboard: arrow keys move, `Space`/`Enter`/`T` tent, `G` grass, `Backspace` clear, `Ctrl+Z` undo.
 - Settings: **Auto-grass** (off to start; fills the rest of a finished row or column with grass),
   **Show mistakes** (tickets go green when right and red when over, touching tents go pink), **Sound**.
