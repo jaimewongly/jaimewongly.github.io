@@ -10,6 +10,8 @@
 //     the Cake Canyon (js/scenery-dessert.js bakes them only while Dessert Mountain is raced).
 //   Autumn Harvest Farm: the town's own Pumpkin house (with its scarecrow) and Pumpkin cottage (the arcade town's
 //     drawings, ../arcade/js/town-art.js), standing in the farmyard and by the pumpkin patch.
+//   Aloha Volcano Island: the museum aquarium's own sea turtle (arcade/js/museum-fish.js) on the black-sand beach and
+//     paddling in the shallows (js/scenery-volcano.js bakes it only while the island is raced), and Little Lagoons' crabs.
 // Rule (Jaime, 2026-12-25): no cast friends as roadside scenery (friends standing by the road look strange), and every
 // nod has to fit its course (no cookie stand in the Wild West).
 // The other games keep their drawings on window.ART too, so each file runs here against a stand-in window and only its
@@ -59,6 +61,12 @@ window.TIEINS = (() => {
     if (F && F.stretch) {   // the town's pumpkin houses on the farm: one in the farmyard on the way home, one by the patch
       put(F, F.stretch.home + 96, "ti_phouse", 3.7);
       put(F, F.stretch.patch + 116, "ti_pcot", -3.3);
+    }
+    const V = TR("volcano");
+    if (V && V.stretch) {   // Aloha Volcano Island: Little Lagoons' crabs scuttling on the black sand, a sea star or two
+      const at = V.stretch;
+      [[at.beach + 30, 1.62], [at.beach + 86, 1.8], [at.beach + 140, 1.66], [at.start + 36, -1.7]].forEach(([i, x]) => put(V, i, "ti_crab", -x));
+      [[at.beach + 56, 1.7, 1], [at.beach + 170, 1.6, 2]].forEach(([i, x, v], k) => put(V, i, "ti_star", -x, { v, rot: (k ? 0.3 : -0.3) }));
     }
   })();
 
@@ -202,12 +210,29 @@ window.TIEINS = (() => {
     }
   }
 
+  // ---------- the Cozy Arcade Museum: the aquarium's sea turtle, facing either way ----------
+  // For Aloha Volcano Island (js/scenery-volcano.js bakes it into its own canvases while it's the world being raced).
+  const SEA = { imgs: null, ready: null };
+  async function seaFriends(MF) {
+    if (!MF || typeof MF.draw !== "function") return;
+    const out = {};
+    for (const [key, flip] of [["turtleL", false], ["turtleR", true]]) {
+      let svg; try { svg = MF.draw("turtle", { flip }); } catch (e) { return; }
+      if (!/<svg/.test(svg)) return;
+      svg = svg.replace(/ aria-hidden="true"/g, "").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+      const im = await A.svgImage(svg, 768, 576); if (!im) return;
+      out[key] = im;
+    }
+    SEA.imgs = out;
+    if (SEA.ready) SEA.ready(out);
+  }
+
   async function load(gameSP, WORLD_W) {
-    const [LL, MP, TG, CS, TW] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/town-art.js"].map(borrow));
+    const [LL, MP, TG, CS, TW, MF] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/town-art.js", "../arcade/js/museum-fish.js"].map(borrow));
     const TH = await borrowTrain();
     await Promise.all([
       lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), tiles(TG && TG.ART).catch(() => {}),
-      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}),
+      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}),
     ]);
     if (window.SCENE && SCENE.vividAll && !/[?&]soft\b/.test(location.search)) {   // the same bolder colours as the rest
       const flat = {}; let n = 0;
@@ -249,5 +274,5 @@ window.TIEINS = (() => {
     return true;
   }
 
-  return { load, draw, SP, CAKES };
+  return { load, draw, SP, CAKES, SEA };
 })();
