@@ -227,7 +227,7 @@
     persist(); render();
   }
   function serve() {
-    if (st.done) { newGame(); return; }
+    if (st.done) { if (cardDue === st) return; newGame(); return; }   // a quick second tap on the winning Serve waits for the card
     if (!st.cur.every(Boolean)) return;
     const g = st.cur.slice(), { e, n } = score(g, st.secret);
     st.guesses.push({ g, e, n });
@@ -266,14 +266,15 @@
   }
 
   // ---------- win: the customer throws chocolates everywhere ----------
+  let cardDue = null;   // the box whose win card is on its way
   function celebrate() {
     hop();
     say(`You got it in ${st.guesses.length}! That's exactly my box. Hooray!`);
     S.sfx.win();
     if (!reduced.matches) rain();
     // the card waits a moment for the rain; a new box or another tab in that moment means no card (it was for the old box)
-    const was = st;
-    setTimeout(() => { if (st === was) showCard(true); }, reduced.matches ? 200 : 700);
+    const was = st; cardDue = st;
+    setTimeout(() => { if (cardDue === was) cardDue = null; if (st === was) showCard(true); }, reduced.matches ? 200 : 700);
     setTimeout(() => { if (st === was) S.buzz("success"); }, 1900);   // once the jingle and the rain have settled
   }
   let rainRun = 0;
