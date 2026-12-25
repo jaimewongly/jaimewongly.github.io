@@ -163,6 +163,35 @@ window.CUP = (() => {
       maple(34, 137, 4.6, "#ff7a3c", -15) + maple(43, 138, 3.6, "#ffb21a", 20) + maple(86, 137, 4.6, "#ff7a3c", 15) + maple(77, 138, 3.6, "#ffb21a", -20),
   };
 
+  // Cup 4 ("Treasure and Tides": Under the Sea Tunnel, then Aloha Volcano Island, Pirate Treasure Cove and Crystal Gem Mine):
+  // a scallop shell holding a pearl on the lid, a ship's wheel turning in the medallion, rolling waves with pearls round
+  // the bowl, a starfish swinging from each handle, a little volcano with gems and shells on the plinth, and a slowly
+  // turning ring of sea-glass bubbles behind on the podium
+  const scal = (x, y, r, col, rot) => { const n = 7, pts = []; for (let k = 0; k <= n; k++) { const a = Math.PI * (1.08 + 0.84 * k / n); pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); }
+    let d = `M${x} ${y}L${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`; for (let k = 1; k <= n; k++) { const am = Math.PI * (1.08 + 0.84 * (k - 0.5) / n); d += `Q${(x + Math.cos(am) * r * 1.14).toFixed(1)} ${(y + Math.sin(am) * r * 1.14).toFixed(1)} ${pts[k][0].toFixed(1)} ${pts[k][1].toFixed(1)}`; }
+    const ribs = [1, 2, 3, 4, 5, 6].map((k) => { const a = Math.PI * (1.08 + 0.84 * k / n); return `M${(x + Math.cos(a) * r * 0.2).toFixed(1)} ${(y + Math.sin(a) * r * 0.2).toFixed(1)}L${(x + Math.cos(a) * r * 0.92).toFixed(1)} ${(y + Math.sin(a) * r * 0.92).toFixed(1)}`; }).join("");
+    return `<g transform="rotate(${rot || 0} ${x} ${y})"><path d="${d}Z" fill="${col}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="${ribs}" stroke="#e8846f" stroke-width="0.9" stroke-linecap="round"/></g>`; };
+  const starfish = (x, y, r, col) => { const p = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r; p.push(`${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`); }
+    return `<path d="M${p.join("L")}Z" fill="${col}" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${(r * 0.16).toFixed(1)}" fill="#fffaf3"/>`; };
+  const TIDES = {
+    gems: ["#2fc6c0", "#ff8a7a", "#7f9cf5"],
+    back: () => `<circle cx="60" cy="60" r="66" fill="#e6fbf8" opacity=".45"/><g class="tb-spin">` + Array.from({ length: 16 }, (_, k) => { const a = k * Math.PI / 8, x = (60 + Math.cos(a) * 63).toFixed(1), y = (60 + Math.sin(a) * 63).toFixed(1), r = k % 2 ? 3.4 : 5.2;
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="${k % 2 ? "#bff4ee" : "#8fe3d8"}" stroke="${O}" stroke-width="1.2" opacity=".9"/><circle cx="${(+x - r * 0.35).toFixed(1)}" cy="${(+y - r * 0.35).toFixed(1)}" r="${(r * 0.3).toFixed(1)}" fill="#fff"/>`; }).join("") + `</g>`,
+    crest: (c) => scal(60, 21, 13, "#ffc2b5") + `<circle cx="60" cy="13.6" r="4.4" fill="#fff6fa" stroke="${O}" stroke-width="1.6"/><circle cx="58.6" cy="12.2" r="1.3" fill="#fff"/>` +
+      `<path class="tb-twinkle" d="M69 2Q69.6 5.4 73 6Q69.6 6.6 69 10Q68.4 6.6 65 6Q68.4 5.4 69 2Z" fill="#fffaf3" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>`,
+    medal: () => `<circle cx="60" cy="61" r="12.6" fill="#bfeef0"/><path d="M47.4 67Q51 64.6 54 67T60 67 66 67 72.6 67V75H47.4Z" fill="#5cc4dc"/>` +
+      `<g class="tb-spin" style="transform-origin:60px 60px">` + [0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4, x1 = (60 + Math.cos(a) * 4).toFixed(1), y1 = (60 + Math.sin(a) * 4).toFixed(1), x2 = (60 + Math.cos(a) * 10.6).toFixed(1), y2 = (60 + Math.sin(a) * 10.6).toFixed(1);
+        return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#d9a066" stroke-width="1.2" stroke-linecap="round"/>`; }).join("") +
+      `<circle cx="60" cy="60" r="7.2" fill="none" stroke="${O}" stroke-width="3.2"/><circle cx="60" cy="60" r="7.2" fill="none" stroke="#c98a52" stroke-width="1.6"/></g><circle cx="60" cy="60" r="2.6" fill="#ffd45e" stroke="${O}" stroke-width="1.2"/>`,
+    band: () => `<path d="M20 49q4-5 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0V56H20Z" fill="#5cc4dc" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<path d="M20 44q4-4 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0" fill="none" stroke="#bff4ee" stroke-width="2.2" stroke-linecap="round"/>` +
+      [30, 46, 62, 78, 94].map((x) => `<circle cx="${x}" cy="52.6" r="1.9" fill="#fff6fa" stroke="${O}" stroke-width="0.9"/>`).join(""),
+    handle: (c, u) => `<g class="tb-swing" style="transform-origin:15px 70px"><path d="M15 70V76" stroke="${O}" stroke-width="1.4"/>${starfish(15, 81.4, 6.4, u.endsWith("l") ? "#ff8a7a" : "#ffb21a")}</g>`,
+    plinth: () => `<path d="M50 142.6L56.4 133.6H63.6L70 142.6Z" fill="#a9a2b8" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/><path d="M56.4 133.6Q58 136 60 134.4Q62 136.4 63.6 133.6Z" fill="#ff7a3c" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/>` +
+      `<circle cx="58" cy="130.4" r="1.6" fill="#fffaf3" stroke="${O}" stroke-width="0.8" opacity=".9"/><circle cx="61.4" cy="128" r="1.2" fill="#fffaf3" stroke="${O}" stroke-width="0.7" opacity=".8"/>` +
+      gemD(36, 138, 4, "#7f9cf5") + gemD(84, 138, 4, "#2fc6c0") + scal(44, 141.6, 4.6, "#ffc2b5", 0) + scal(76, 141.6, 4.6, "#ffe0a0", 0) + starfish(28, 138.4, 3.4, "#ff8a7a") + starfish(92, 138.4, 3.4, "#ffb21a"),
+  };
+
   // Every cup: id (saved trophies use it), name, n (a track joins with track.cup = n), bg (its card colour) and trophy.
   // Cups 3 to 5 are planned ("Yummy and Cozy", "Treasure and Tides", "Magic Nights"): give each its own entry here with
   // a trophy object like SUNNY's (only the parts that differ; see "each cup's own trophy" above) and point its tracks at n.
@@ -171,6 +200,7 @@ window.CUP = (() => {
     { id: "jolly", name: "Jolly Cup", n: 2, bg: "#ffc2cf", trophy: JOLLY },
     // full: its Grand Prix opens once it has all 4 tracks (till then the card says so; Single Race has them already)
     { id: "yummy", name: "Yummy Cup", n: 3, bg: "#ffd9a8", trophy: YUMMY, full: true },
+    { id: "tides", name: "Tides Cup", n: 4, bg: "#b4ece6", trophy: TIDES, full: true },
   ];
 
   // ---------- the friends' drawings ----------
@@ -442,7 +472,7 @@ window.CUP = (() => {
       q(".mw").innerHTML = shut ? "<span>The Grand Prix opens with 4 tracks</span>" : got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(def, m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
         : `<span>Win a trophy for ${name}</span>`;
     });
-    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1); document.querySelector(".mode-list").classList.toggle("cups4", live.length > 2);
+    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1); document.querySelector(".mode-list").classList.toggle("cups4", live.length > 2); document.querySelector(".mode-list").classList.toggle("cups5", live.length > 3);
     r.show("modes");
     if (!matchMedia("(pointer: coarse)").matches) $("mdCup").focus();
   }
