@@ -28,6 +28,7 @@ window.TREASURES = (() => {
     { id: "star", name: "Gold Stars", one: "gold star", world: "Cloud Castle", tracks: ["sky", "clouds", "castle"], pitch: 1.19 },
     { id: "acorn", name: "Gold Acorns", one: "gold acorn", world: "Treetop City", tracks: ["treetop", "tree"], pitch: 1.0 },
     { id: "bowtie", name: "Golden Bow-Ties", one: "golden bow-tie", world: "Pasta Picnic", tracks: ["pasta"], pitch: 1.1 },
+    { id: "macaron", name: "Golden Macarons", one: "golden macaron", world: "Dessert Mountain", tracks: ["dessert"], pitch: 1.15 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -237,10 +238,23 @@ window.TREASURES = (() => {
       g.beginPath(); g.moveTo(46, 40); g.lineTo(54, 40); g.moveTo(45, 50); g.lineTo(55, 50); g.moveTo(46, 60); g.lineTo(54, 60); g.strokeStyle = "#c9842a"; g.lineWidth = 2; g.stroke();
       shine(g, 30, 34, 6, 3, -0.6); shine(g, 66, 32, 4, 2.4, 0.5);
     },
+    macaron(g, L) {
+      // a golden macaron: two domed gold shells with their ruffled feet, a fat swirl of strawberry cream between
+      const top = () => { g.beginPath(); g.moveTo(14, 50); g.bezierCurveTo(14, 26, 32, 20, 50, 20); g.bezierCurveTo(68, 20, 86, 26, 86, 50); g.closePath(); };
+      const bot = () => { g.beginPath(); g.moveTo(16, 62); g.lineTo(84, 62); g.bezierCurveTo(84, 78, 70, 84, 50, 84); g.bezierCurveTo(30, 84, 16, 78, 16, 62); g.closePath(); };
+      // the cream: ruffled edges peeking out between the shells
+      g.beginPath(); g.moveTo(12, 52); for (let k = 0; k < 8; k++) g.quadraticCurveTo(15 + k * 9.5, 64, 21 + k * 9.5, 56); g.lineTo(88, 52); g.closePath();
+      g.fillStyle = "#ffb3cb"; g.fill(); outline(g, L * 0.8);
+      bot(); g.fillStyle = GOLD; g.fill(); shadeIn(g, bot, GOLD_M, 0, 0, 66, 84, 30, 14); bot(); outline(g, L);
+      top(); g.fillStyle = GOLD; g.fill(); shadeIn(g, top, GOLD_M, 0, 0, 70, 52, 26, 14); top(); outline(g, L);
+      // the ruffled feet along each shell's edge
+      for (const y of [50, 62]) { g.beginPath(); g.moveTo(16, y); for (let k = 0; k < 9; k++) g.quadraticCurveTo(19 + k * 7.6, y + (y < 55 ? 5 : -5), 23.6 + k * 7.6, y); g.strokeStyle = GOLD_D; g.lineWidth = 2.6; g.stroke(); }
+      shine(g, 34, 30, 7, 3.4, -0.4); shine(g, 30, 70, 4, 2, -0.3);
+    },
   };
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1 };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18] };
 
   function draw(g, id, s, o) {
     o = o || {};
