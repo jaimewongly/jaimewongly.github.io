@@ -159,6 +159,8 @@
   // Haptics (the iPhone app only: its app-bridge.js defines window.cozyHaptic; on the website nothing happens):
   // select on tapping a building or a game, light on a heart and on swapping a building (Jaime, 2026-12-23)
   const buzz = (k) => { try { if (window.cozyHaptic) window.cozyHaptic(k); } catch (x) { /* fine */ } };
+  // the town's sounds (js/town-sound.js): each place its own, soft UI sounds; it follows the town's sound switch
+  const snd = (k) => { try { if (window.TOWN_SOUND) window.TOWN_SOUND.play(k); } catch (x) { /* sound is a nice-to-have */ } };
   const verb = () => (matchMedia("(hover: hover) and (pointer: fine)").matches ? "click" : "tap");   // a touch iPad taps
   let open = null;   // the place picked on desktop: its sign goes pink and it sits lit in a pale spotlight
   let view = null;   // what the map was last drawn with: { layout, viewBox, aspect }
@@ -359,7 +361,7 @@
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#bar-board")) return;
     const sq = $("square"); if (!sq) return;
-    buzz("select");
+    buzz("select"); snd("tick");
     sq.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
   function bar() {
@@ -411,7 +413,7 @@
     const t = e.target.closest && e.target.closest(".tap");
     pressed = false; swallowUntil = 0; clearTimeout(press);
     if (!t || !swappable().includes(t.dataset.place)) return;
-    press = setTimeout(() => { pressed = true; buzz("select"); if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) { /* fine */ } openSheet("edit", t.dataset.place); }, 550);
+    press = setTimeout(() => { pressed = true; buzz("select"); snd("open"); if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) { /* fine */ } openSheet("edit", t.dataset.place); }, 550);
   });
   ["pointerup", "pointercancel", "pointerleave"].forEach((n) => document.addEventListener(n, () => { clearTimeout(press); if (pressed && n === "pointerup") swallowUntil = Date.now() + 600; }));
   document.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".tap")) e.preventDefault(); });
@@ -421,36 +423,36 @@
     const fav = el.closest("[data-fav]");
     if (fav) {
       e.preventDefault(); buzz("light");
-      const on = toggleFav(fav.dataset.fav);
+      const on = toggleFav(fav.dataset.fav); snd(on ? "heartOn" : "heartOff");
       fav.setAttribute("aria-pressed", on); fav.innerHTML = on ? IC.heartOn || "" : IC.heartOff || "";
       header(); if (sheetKind === "favs" || (wide() && open === "clock")) refreshSheet();
       return;
     }
-    if (el.closest("[data-museum]")) { e.preventDefault(); if (!T.museumOn()) return; buzz("select"); location.href = "museum.html" + T.museumQ(); return; }
+    if (el.closest("[data-museum]")) { e.preventDefault(); if (!T.museumOn()) return; buzz("select"); snd("museum"); location.href = "museum.html" + T.museumQ(); return; }
     const tap = el.closest(".tap, [data-place]");
-    if (tap) { e.preventDefault(); buzz("select"); const id = tap.dataset.place; openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
+    if (tap) { e.preventDefault(); buzz("select"); const id = tap.dataset.place; snd(T.PLACES[id] ? id : "open"); openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
     const jump = el.closest("[data-jump]");
-    if (jump) { const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
+    if (jump) { snd("tick"); const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
       if (box && row) { clearTimeout(jumpLock); jumpLock = setTimeout(() => { jumpLock = 0; }, 700); box.scrollTo({ top: row.offsetTop - (tabs ? tabs.offsetHeight + 6 : 0), behavior: "smooth" }); } markTab(jump.dataset.jump); return; }
-    if (el.closest("[data-reset]")) { put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); delete pick.museum; refreshSheet(); render(); return; }
+    if (el.closest("[data-reset]")) { snd("reset"); put("cozy.town", { v: 1 }); swappable().forEach((id) => { delete pick[id]; }); delete pick.museum; refreshSheet(); render(); return; }
     const sw = el.closest("[data-swap]");
-    if (sw) { buzz("light"); savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
-    if (el.closest("[data-close]")) { if (wide() && $("sheet").hidden) { open = null; showPanel(); render(); } else closeSheet(); return; }
-    if (el.closest("#dim")) { closeSheet(); return; }
+    if (sw) { buzz("light"); snd("swap"); savePick(sw.dataset.swap, sw.dataset.v); refreshSheet(); render(); return; }
+    if (el.closest("[data-close]")) { snd("close"); if (wide() && $("sheet").hidden) { open = null; showPanel(); render(); } else closeSheet(); return; }
+    if (el.closest("#dim")) { snd("close"); closeSheet(); return; }
     const view = el.closest("[data-view]");
-    if (view) { put("arcade.view", view.dataset.view); put("arcade.towntip", String(Date.now())); return; }
-    const a = el.closest("a[data-id]"); if (a) { buzz("select"); go(e, a); return; }
-    if (wide() && open && el.closest("#map") && $("sheet").hidden) { open = null; showPanel(); render(); }
+    if (view) { snd("tick"); put("arcade.view", view.dataset.view); put("arcade.towntip", String(Date.now())); return; }
+    const a = el.closest("a[data-id]"); if (a) { buzz("select"); snd("game"); go(e, a); return; }   // the link goes on at once
+    if (wide() && open && el.closest("#map") && $("sheet").hidden) { snd("close"); open = null; showPanel(); render(); }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { closeSheet(); if (wide() && open) { open = null; showPanel(); render(); } return; }
+    if (e.key === "Escape") { if (!$("sheet").hidden || (wide() && open)) snd("close"); closeSheet(); if (wide() && open) { open = null; showPanel(); render(); } return; }
     const t = e.target.closest && e.target.closest(".tap");
     if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
   });
-  $("fav-btn").addEventListener("click", () => openSheet(wide() ? "place" : "favs", "clock"));
-  $("edit-btn").addEventListener("click", () => openSheet("edit", null));
+  $("fav-btn").addEventListener("click", () => { snd("open"); openSheet(wide() ? "place" : "favs", "clock"); });
+  $("edit-btn").addEventListener("click", () => { snd("open"); openSheet("edit", null); });
   $("q").addEventListener("input", search);
-  $("q-clear").addEventListener("click", () => { $("q").value = ""; search(); $("q").focus(); });
+  $("q-clear").addEventListener("click", () => { snd("close"); $("q").value = ""; search(); $("q").focus(); });
   let wasWide = wide();
   let rT = 0;
   addEventListener("resize", () => {
@@ -604,14 +606,14 @@
     board.addEventListener("click", (e) => {
       e.stopPropagation();
       const t = e.target;
-      if (t.closest("[data-bclose]") || !t.closest(".nb")) { e.preventDefault(); buzz("light"); closeBoard(); return; }
+      if (t.closest("[data-bclose]") || !t.closest(".nb")) { e.preventDefault(); buzz("light"); snd("boardClose"); closeBoard(); return; }
       const pgb = t.closest("[data-bpage]");
-      if (pgb) { e.preventDefault(); buzz("light"); const n = bAt + (pgb.dataset.bpage === "prev" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } return; }
-      if (t.closest("a[data-pal]")) { buzz("select"); if (!bRe) boardSeen(); return; }   // the link goes on
+      if (pgb) { e.preventDefault(); buzz("light"); snd("page"); const n = bAt + (pgb.dataset.bpage === "prev" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } return; }
+      if (t.closest("a[data-pal]")) { buzz("select"); snd("game"); if (!bRe) boardSeen(); return; }   // the link goes on
       const ua = t.closest("a[data-upd]");
-      if (ua) { buzz("select"); tapped[ua.dataset.upd] = Date.now(); put("arcade.played", tapped); if (window.arcadeUpdateSeen) window.arcadeUpdateSeen(ua.dataset.upd); if (!bRe) boardSeen(); return; }   // on to the game
+      if (ua) { buzz("select"); snd("game"); tapped[ua.dataset.upd] = Date.now(); put("arcade.played", tapped); if (window.arcadeUpdateSeen) window.arcadeUpdateSeen(ua.dataset.upd); if (!bRe) boardSeen(); return; }   // on to the game
       const a = t.closest("a[data-bid]");
-      if (a) { buzz("select"); tapped[a.dataset.bid] = Date.now(); put("arcade.played", tapped); if (!bRe) boardSeen(); return; }   // the link goes on to the game
+      if (a) { buzz("select"); snd("game"); tapped[a.dataset.bid] = Date.now(); put("arcade.played", tapped); if (!bRe) boardSeen(); return; }   // the link goes on to the game
       // the cork, the frame, the sign: nothing
     });
     setTimeout(() => { const nb = board && board.querySelector(".nb"); if (nb) nb.focus({ preventScroll: true }); }, 60);   // the board itself, so no ring shows on a tap
@@ -619,8 +621,8 @@
   }
   document.addEventListener("keydown", (e) => {
     if (!board) return;
-    if (e.key === "Escape") { e.stopImmediatePropagation(); closeBoard(); }
-    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = bAt + (e.key === "ArrowLeft" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } }
+    if (e.key === "Escape") { e.stopImmediatePropagation(); snd("boardClose"); closeBoard(); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = bAt + (e.key === "ArrowLeft" ? -1 : 1); if (n >= 0 && n < bPages.length) { snd("page"); bAt = n; drawBoard(); } }
     else if (e.key === "Tab") {   // keep the keys inside the board while it's up
       const f = [...board.querySelectorAll("a, button:not([disabled])")]; if (!f.length) return;
       const i = f.indexOf(document.activeElement);
@@ -644,7 +646,7 @@
     notes.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));   // a stable sort: on one day, the friend, then the update, then the games
     return notes.slice(0, 6);
   }
-  window.townReread = () => { buzz("select"); return openBoard(rereadNotes()); };
+  window.townReread = () => { buzz("select"); snd("board"); return openBoard(rereadNotes()); };
 
   // ---------- start ----------
   // being here is choosing Town: every "back to the arcade" link (index.html) now brings this visitor back here

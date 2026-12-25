@@ -10,6 +10,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const buzz = (k) => { try { if (window.cozyHaptic) window.cozyHaptic(k); } catch (x) { /* fine */ } };
+  const snd = (k) => { try { if (window.TOWN_SOUND) window.TOWN_SOUND.play(k); } catch (x) { /* sound is a nice-to-have */ } };   // js/town-sound.js
   const X = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6,6 L18,18 M18,6 L6,18" stroke="#7a4e32" stroke-width="3" stroke-linecap="round"/></svg>`;
   const PHOTOS = [["Baba", -4, "#f0745c"], ["Carley", 2.5, "#8fd0f2"], ["Han", -2, "#ffd166"]];
 
@@ -76,22 +77,22 @@
   if (sq) sq.addEventListener("click", (e) => {
     const t = e.target;
     const pol = t.closest(".sq-pol");
-    if (pol && A) { buzz("select"); openThanks(pol.dataset.person); return; }
-    if (t.closest("#sq-new")) { buzz("select"); openNews(); return; }
+    if (pol && A) { buzz("select"); snd("open"); openThanks(pol.dataset.person); return; }
+    if (t.closest("#sq-new")) { buzz("select"); snd("board"); openNews(); return; }
     if (t.closest("#sq-reread")) { if (window.townReread) window.townReread(); return; }
-    if (t.closest(".sq-move")) buzz("select");   // the link goes on to move.html
+    if (t.closest(".sq-move")) { buzz("select"); snd("game"); }   // the link goes on to move.html
   });
   document.addEventListener("click", (e) => {
     if (!dlg || !dlg.contains(e.target)) return;
     const t = e.target;
-    if (t.closest("[data-wclose], [data-close]") || t === dlg) { buzz("light"); closeDlg(); return; }
+    if (t.closest("[data-wclose], [data-close]") || t === dlg) { buzz("light"); snd(dlg.classList.contains("mu-modal") ? "close" : "boardClose"); closeDlg(); return; }
     const st = t.closest("[data-step]");
-    if (st && person) { buzz("light"); stepThanks(+st.dataset.step); }
+    if (st && person) { buzz("light"); snd("page"); stepThanks(+st.dataset.step); }
   });
   document.addEventListener("keydown", (e) => {
     if (!dlg) return;
-    if (e.key === "Escape") { e.stopImmediatePropagation(); closeDlg(); return; }
-    if (person && dlg.classList.contains("mu-modal") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { stepThanks(e.key === "ArrowLeft" ? -1 : 1); return; }
+    if (e.key === "Escape") { e.stopImmediatePropagation(); snd("close"); closeDlg(); return; }
+    if (person && dlg.classList.contains("mu-modal") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { snd("page"); stepThanks(e.key === "ArrowLeft" ? -1 : 1); return; }
     if (e.key === "Tab") {   // keep the keys inside the open card
       const f = [...dlg.querySelectorAll("button, a")]; if (!f.length) return;
       const i = f.indexOf(document.activeElement);

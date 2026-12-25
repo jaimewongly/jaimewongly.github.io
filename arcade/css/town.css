@@ -48,6 +48,11 @@ button { font: inherit; color: inherit; }
 .seg > * { display: flex; align-items: center; gap: 5px; padding: 0 12px; }
 .seg .on { background: var(--pink); }
 .seg > * + * { border-left: 2.5px solid var(--ink); }
+/* the town's sound switch: a round cream button with the house speaker (js/town-sound.js) */
+.sndb { flex: none; width: 42px; height: 42px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--cream); box-shadow: 0 3px 0 var(--ink);
+  display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.sndb:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.sndb.off { background: #f3e6d6; }
 
 /* tip A: a yellow bubble under List, with a ring round it */
 .ring { display: none; position: absolute; left: -5px; top: -5px; width: calc(50% + 6px); height: 52px; border: 3.5px solid var(--rose); border-radius: 999px; pointer-events: none; }
@@ -192,6 +197,10 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .search input { font-size: 14px; }
   .seg { font-size: 12.5px; }
   .seg > * { padding: 0 8px; gap: 3px; }
+  .sndb { width: 38px; }
+  .search { gap: 4px; padding-left: 9px; padding-right: 4px; }
+  .search > svg { width: 16px; height: 16px; }
+  .search input { font-size: 13px; }
 }
 
 /* ---------- desktop: one header row, the wide town filling the rest; a games panel while a place is picked ---------- */
@@ -203,6 +212,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   .title { order: 0; font-size: 27px; margin-right: 0; padding: 1px 14px 2px; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); }
   .search { order: 1; flex: 0 1 250px; min-width: 160px; height: 46px; }   /* gives a little when the row is tight (an iPad at 1180), so Edit town stays on screen */
   .segw { order: 2; margin-right: auto; }
+  .sndb { order: 2; width: 46px; height: 46px; }
   .seg { height: 46px; font-size: 15px; }
   .hb { order: 3; width: auto; height: 46px; flex-direction: row; gap: 7px; padding: 0 14px; font-size: 14px; border-width: 2.5px; border-radius: 999px; box-shadow: 0 3px 0 var(--ink); }
   .hb svg { width: 20px; height: 20px; }
