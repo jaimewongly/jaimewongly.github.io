@@ -1,6 +1,7 @@
 /* Cozy Arcade Museum: the page (museum.html). App only: js/museum-gate.js has already sent everyone else to the town.
  *
- * Views, by the address's #: "" the entrance hall; #aquarium, #cafe, #bugzoo a room; #aquarium/all (and so on) that
+ * Views, by the address's #: "" the entrance hall; #aquarium, #cafe, #bugzoo, #lounge a room (the Jazz Lounge has no
+ * collection: its band plays, a tap on a friend is their solo and the gold bar picks the song); #aquarium/all (and so on) that
  * room's collection menu, a scrolling grid. Tapping anything on show opens its plaque card; tapping a portrait
  * opens that person's credits card. Arrows on a card step through the set; swiping is never needed.
  *
@@ -24,7 +25,9 @@
     cafe: { kind: "cupcake", name: "Café", things: "cupcakes", plaque: "The cupcake menu", game: "Two by Two", hint: "Tap a cupcake for its plaque. Try the bell, the jar, the cup, the plate and the window." },
     bugzoo: { kind: "beetle", name: "Bug Zoo", things: "beetles", plaque: "The beetle book", game: "Beetle Match", hint: "Tap a beetle for its plaque. Tap or hold anywhere else and see what happens." },
   };
-  const ORDER = ["aquarium", "cafe", "bugzoo"];
+  ROOMS.lounge = { kind: null, name: "Jazz Lounge", sub: "the house band, live", hint: "Tap a friend for a solo." };
+  const ORDER = ["aquarium", "cafe", "bugzoo"];   // the collections (the Jazz Lounge's card comes after them)
+  const L = window.MUSEUM_LOUNGE;
 
   // Two by Two's own cupcake drawings (its stickers.js). If that file is missing, the cupcakes simply have no picture.
   const CAKE_URL = [];
@@ -85,6 +88,7 @@
       Promise.resolve(V.ready).then(() => {
         const cast = (V.friends() || []).filter((f) => f && typeof f.id === "string");
         if (!cast.length) return;
+        castReady = true; if (route.room === "lounge" && !route.all) drawRoom();   // the band can take the stage
         server = cast.find((f) => f.id === "rosie") || null;   // Rosie the teapot keeps the café: always her behind the counter
         const want = (/[?&]guest=([\w-]+)/.exec(location.search) || [])[1];   // ?guest=<id> seats one friend, for checking sizes
         const others = cast.filter((f) => !server || f.id !== server.id); guest = others.find((f) => f.id === want) || pick(others) || null; seatGuest();
@@ -157,7 +161,7 @@
   let route = { room: null, all: false };
   function parse() {
     const [r, sub] = location.hash.replace(/^#/, "").split("/");
-    return ROOMS[r] ? { room: r, all: sub === "all" } : { room: null, all: false };
+    return ROOMS[r] ? { room: r, all: sub === "all" && !!ROOMS[r].kind } : { room: null, all: false };
   }
   const go = (hash) => { if (location.hash.replace(/^#/, "") === hash) show(); else location.hash = hash; };
 
@@ -167,8 +171,8 @@
     $("mu-back-t").textContent = !r ? "Town" : route.all ? r.name : "Museum";
     back.setAttribute("href", !r ? "town.html" + G.q : "#" + (route.all ? route.room : ""));
     back.setAttribute("aria-label", !r ? "Back to the town" : route.all ? `Back to the ${r.name}` : "Back to the museum's hall");
-    $("mu-h").textContent = !r ? "Museum" : route.all ? r.plaque : r.name;
-    $("mu-sub").textContent = !r ? "your collections, on show" : countLine(route.room);
+    $("mu-h").textContent = !r ? "Museum" : route.all ? r.plaque : r.name; $("mu-h").classList.toggle("mu-h-long", route.room === "lounge");
+    $("mu-sub").textContent = !r ? "your collections, on show" : r.sub || countLine(route.room);
     const mk = $("mu-mark"); mk.innerHTML = A.ICON.museum;   // inside a room, the little museum is a way back to the hall
     if (r) { mk.removeAttribute("aria-hidden"); mk.setAttribute("role", "link"); mk.setAttribute("tabindex", "0"); mk.setAttribute("aria-label", "Back to the museum's hall"); mk.classList.add("mu-tap"); }
     else { mk.setAttribute("aria-hidden", "true"); mk.removeAttribute("role"); mk.removeAttribute("tabindex"); mk.removeAttribute("aria-label"); mk.classList.remove("mu-tap"); }
@@ -189,7 +193,10 @@
     const thumb = { aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` };
     const fill = { aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" };
     $("mu-cards").innerHTML = ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
-      <span class="pic" style="background:${fill[id]}">${thumb[id]}</span><b>${ROOMS[id].name}</b><small>${countLine(id).replace(/ of (\d+) .*/, " of $1")}<i> ${ROOMS[id].things}</i></small><span class="go">Go in${A.ICON.next}</span></button>`).join("");
+      <span class="pic" style="background:${fill[id]}">${thumb[id]}</span><b>${ROOMS[id].name}</b><small>${countLine(id).replace(/ of (\d+) .*/, " of $1")}<i> ${ROOMS[id].things}</i></small><span class="go">Go in${A.ICON.next}</span></button>`).join("")
+      // the Jazz Lounge: gold, with a "New" tag until the first visit
+      + (L ? `<button type="button" class="mu-door-card mu-jz-card" data-room="lounge" aria-label="Go into the Jazz Lounge${isTried("lounge", "visit") ? "" : ", new"}">
+      <span class="pic" style="background:#26305c">${L.thumb()}</span><b>Lounge</b><small>live jazz</small><span class="go">Go in${A.ICON.next}</span>${isTried("lounge", "visit") ? "" : `<i class="mu-new" aria-hidden="true">New</i>`}</button>` : "");
     $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done, end: hallEnd() });
     seatGuest();
   }
@@ -220,6 +227,8 @@
   let list = [];   // what the open room shows, in the order the cards step through
   function drawRoom() {
     const id = route.room, R = ROOMS[id], sc = $("mu-scene");
+    $("mu-room").className = "mu-view mu-room-" + id; $("mu-all").hidden = id === "lounge"; $("mu-jz").hidden = id !== "lounge";
+    if (id === "lounge") { list = []; $("mu-hint").textContent = R.hint; sc.setAttribute("role", "group"); drawLounge(sc); return; }
     list = D.shown(R.kind);
     const c = D.count(R.kind), full = c.of > 0 && c.got >= c.of;
     $("mu-room").className = "mu-view mu-room-" + id;
@@ -680,7 +689,7 @@
   }
 
   function show() {
-    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal(); stopJoke();
+    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal(); stopJoke(); stopSolo();
     route = parse();
     if (M) M.room(route.room || "hall");   // each room colours the music a little
     header();
@@ -794,6 +803,8 @@
     if (el.closest("#mu-all")) { buzz("select"); go(route.room + "/all"); return; }
     const toy = route.room === "cafe" && !route.all ? el.closest("[data-play]") : null; if (toy) { cafePlay($("mu-scene"), toy.getAttribute("data-play")); return; }
     if (el.closest("#mu-mark") && route.room) { buzz("select"); go(""); return; }
+    if (route.room === "lounge") { const jz = el.closest("[data-jz]"); if (jz) { buzz("select"); pickTune(jz.dataset.jz === "prev" ? -1 : 1); return; }
+      const who = el.closest("[data-who]"); if (who) { buzz("light"); soloFor(who.dataset.who); return; } }
     let it = el.closest("[data-i]");
     if (it && e.detail && route.room === "bugzoo" && !route.all) {   // (a pointer tap, not a key) a beetle on (or over) the log, the rock or the flower: the plaything wins
       const zs = $("mu-scene"), b = zs.getBoundingClientRect(), k = A.ZOO.w / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k;
@@ -830,6 +841,45 @@
   });
   addEventListener("hashchange", show);
   document.addEventListener("visibilitychange", () => document.body.classList.toggle("mu-still", document.hidden));
+
+  // ---------- the Jazz Lounge ----------
+  // The band sways in time with the tune (two beats a sway, from the music's own beat), the spotlights shimmer and
+  // the tea and the cocoa steam. A tap on a friend is their solo: their spotlight warms up, "<Name>'s solo!" pops up
+  // over them with a few notes, they bounce, and the music brings their instrument forward for a few bars from the
+  // next beat (js/museum-music.js). The gold bar is the song picker: back, the title, and Next all change the tune,
+  // which is remembered. With the sound off a solo still shows, for a few seconds.
+  let castReady = false, soloT = [];
+  const tuneName = () => (M && M.tunes ? M.tunes[M.tune()] : "Teacup Swing");
+  function jzBar() {
+    const n = M && M.tunes ? M.tunes.length : 1, i = M && M.tunes ? M.tune() : 0;
+    $("mu-jz").innerHTML = `<button type="button" class="go jz-arw" data-jz="prev" aria-label="The song before">${A.ICON.back}</button>
+      <button type="button" class="t" data-jz="next" aria-label="Now playing: ${esc(tuneName())}, song ${i + 1} of ${n}. Tap to change the song."><span><i>Now playing: </i>${esc(tuneName())}</span><small>tap to change the song</small></button>
+      <button type="button" class="go" data-jz="next" aria-label="The next song">Next${A.ICON.next}</button>`;
+  }
+  function drawLounge(sc) {
+    sc.style.setProperty("--ar", L.w / L.h);
+    sc.innerHTML = L.room({ cast: castReady, tune: tuneName() });
+    sc.setAttribute("aria-label", "The Jazz Lounge. The house band is on stage: Lion, Luigi, Snowball, Leelee and Pepper.");
+    jzBar(); keepTime(sc); tried("lounge", "visit");
+  }
+  // the sway's length follows the tune's beat
+  function keepTime(sc) { const b = M && M.beatLen ? M.beatLen() : .45; sc.style.setProperty("--beat", (b * 2).toFixed(3) + "s"); }
+  function pickTune(d) {
+    if (!M || !M.setTune) return;
+    const i = M.setTune(M.tune() + d); stopSolo();
+    const sc = $("mu-scene"), nm = $("muJzName"); if (nm) nm.textContent = M.tunes[i];
+    jzBar(); if (sc) { keepTime(sc); flash(sc, "jz-new", 900); }
+    const b = $("mu-jz").querySelector(`[data-jz="${d < 0 ? "prev" : "next"}"]`); if (b) b.focus({ preventScroll: true });
+    if (M.isOn() && !M.playing()) M.setOn(true);
+  }
+  function stopSolo() { soloT.forEach(clearTimeout); soloT = []; const sc = $("mu-scene"); if (sc) sc.removeAttribute("data-solo"); }
+  function soloFor(who) {
+    const sc = $("mu-scene"); if (!sc || sc.getAttribute("data-solo") === who) return;
+    stopSolo();
+    const s = M && M.solo ? M.solo(who) : null, dur = s ? (s.wait + s.dur) * 1000 : 6000;
+    sc.setAttribute("data-solo", who);
+    soloT.push(setTimeout(() => { if (sc.getAttribute("data-solo") === who) sc.removeAttribute("data-solo"); }, dur));
+  }
 
   // ---------- go ----------
   let beetlesFailed = false;
