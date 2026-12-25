@@ -180,7 +180,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
-  .board-wrap { width: min(calc(100vw - 30px), calc(100vh - 300px)); width: min(calc(100vw - 30px), calc(100dvh - 300px)); }
+  .board-wrap { width: min(calc(100vw - 30px), calc(100vh - 430px)); width: min(calc(100vw - 30px), calc(100dvh - 430px)); }   /* 430: everything above and below the board (fit audit, 2026-12-25: on an iPhone SE the buttons sat below the screen) */
   .pm-card .nm { font-size: 15.5px; }
   .pm-card .ds { font-size: 12px; }
   .btn { padding: 0 12px; font-size: 15.5px; }
@@ -188,6 +188,9 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .pill .lbl { font-size: 13px; }
   .hint { font-size: 14px; }
 }
+/* phones 430 px wide or less (fit audit, 2026-12-25): the four buttons under the board wrapped onto a second row on a
+   390 px iPhone, which pushed the last one under the home bar; slimmer padding keeps them on one row */
+@media (max-width: 430px) { .controls .btn { padding: 0 10px; font-size: 15px; } .controls .btn i { margin-right: -1px; } }
 /* on phones the › button by the level name does the same job, so the row of buttons fits on one line */
 @media (max-width: 430px) { #go-next { display: none; } }
 @media (max-width: 370px) {
