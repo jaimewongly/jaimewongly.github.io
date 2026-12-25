@@ -21,7 +21,7 @@ window.SND = (() => {
       master = ctx.createGain(); master.gain.value = VOLUME; master.connect(lp); outChain(ctx, lp);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      engine = null;
+      engine = null; hiss = null; deck = null;
     }
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
     return ctx;
@@ -97,11 +97,29 @@ window.SND = (() => {
   }
   function driftOff() { if (hiss && ctx) hiss.g.gain.setTargetAtTime(0, ctx.currentTime, 0.04); }
 
+  // the boardwalk: a soft wooden clatter under the wheels (low filtered noise, pulsed plank by plank with the speed)
+  let deck = null;
+  function deckSet(onDeck, pct) {
+    const c = ctx; if (!c || !on) return;
+    if (!onDeck && !deck) return;
+    if (!deck) {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), f2 = c.createBiquadFilter(), g = c.createGain(), pulse = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+      s.buffer = noiseBuf; s.loop = true; f.type = "bandpass"; f.frequency.value = 300; f.Q.value = 1.4; f2.type = "lowpass"; f2.frequency.value = 900;
+      lfo.type = "square"; lfo.frequency.value = 12; lg.gain.value = 0.5; pulse.gain.value = 0.5; lfo.connect(lg).connect(pulse.gain);
+      g.gain.value = 0; s.connect(f).connect(f2).connect(pulse).connect(g).connect(master); s.start(); lfo.start();
+      deck = { g, lfo, f };
+    }
+    const t = c.currentTime, p = Math.max(0, Math.min(1.4, pct));
+    deck.g.gain.setTargetAtTime(onDeck ? 0.22 + p * 0.12 : 0, t, onDeck ? 0.05 : 0.08);
+    deck.lfo.frequency.setTargetAtTime(6 + p * 18, t, 0.1);
+    deck.f.frequency.setTargetAtTime(240 + p * 140, t, 0.1);
+  }
+
   const api = {
     get on() { return on; },
     set on(v) { on = !!v; if (!on) { engineOff(); driftOff(); if (ctx) ctx.suspend().catch(() => {}); } else if (ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
-    engine: engineSet, engineOff, driftOn, driftOff,
+    engine: engineSet, engineOff: () => { engineOff(); deckSet(false, 0); }, driftOn, driftOff, deck: deckSet,
     star(n) { const f = [880, 1175, 1568][Math.max(0, Math.min(2, n - 1))]; tone(f, 0.25, { vol: 0.32 }); tone(f * 1.5, 0.3, { vol: 0.18, at: 0.06 }); },
     // the drift boost: a little race-car "vroom" (a quick engine rev up), a short bright whoosh and a tiny turbo chirp.
     // Kept level with the other effects (it used to be the loudest thing in the game)
@@ -111,6 +129,12 @@ window.SND = (() => {
       tone(240, d, { to: top * 2, type: "triangle", vol: 0.16, att: 0.02 });
       noise(0.2 + n * 0.04, { f: 1800, fto: 5200, q: 1.1, vol: 0.14 + n * 0.02, at: 0.06 });
       tone(1500, 0.14, { to: 2700, type: "sine", vol: 0.06, at: 0.12 });
+    },
+    // a boost pad: a bright rising zip with a sparkly chime on top (a little quieter than a 3-star drift boost)
+    pad() {
+      tone(330, 0.24, { to: 990, type: "triangle", vol: 0.14, att: 0.01 });
+      noise(0.22, { f: 2400, fto: 6000, q: 1.2, vol: 0.1, at: 0.02 });
+      tone(1568, 0.12, { vol: 0.1, type: "sine", at: 0.08 }); tone(2093, 0.16, { vol: 0.08, type: "sine", at: 0.14 });
     },
     hop() { tone(420, 0.1, { to: 620, vol: 0.15 }); },
     parcel() { tone(660, 0.1, { vol: 0.3 }); tone(990, 0.16, { vol: 0.3, at: 0.07 }); noise(0.12, { f: 3000, vol: 0.15 }); },

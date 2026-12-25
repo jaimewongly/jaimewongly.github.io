@@ -6,12 +6,12 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#a9dcf2">
   <title>Tootle Rally · a cozy kart race (first draft)</title>
-  <meta name="description" content="Tootle Rally: a cozy kart race round the Windmill Garden. A first playable draft.">
+  <meta name="description" content="Tootle Rally: a cozy kart race round the Windmill Garden and the Seaside Harbour. A playable draft.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=tr6">
+  <link rel="stylesheet" href="css/style.css?v=tr7">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='9' width='18' height='9' rx='4' fill='%238fc6f0' stroke='%237a4e32' stroke-width='1.8'/%3E%3Ccircle cx='7' cy='18' r='3' fill='%235b4b4f' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='17' cy='18' r='3' fill='%235b4b4f' stroke='%237a4e32' stroke-width='1.6'/%3E%3Cpath d='M12 3.5l1.5 3 3.3.5-2.4 2.3.6 3.2-3-1.6-3 1.6.6-3.2-2.4-2.3 3.3-.5Z' fill='%23ffd45e' stroke='%237a4e32' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body data-screen="loading">
@@ -67,9 +67,21 @@
           <div class="sens touch-only tilt-only"><div class="sens-cap">How far you tilt to turn</div><div class="seg" role="group" aria-label="How far you tilt to turn"><button data-sens="gentle">Big tilt</button><button data-sens="normal">Medium</button><button data-sens="twitchy">Small tilt</button></div></div>
           <label class="opt"><input type="checkbox" id="snd"> Sound</label>
           <label class="opt"><input type="checkbox" id="mus"> Music</label>
-          <button class="btn primary" id="goBtn">Start race</button>
+          <button class="btn primary" id="goBtn">Pick a track</button>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Single Race: where to? -->
+  <section class="screen" id="tracks" hidden>
+    <div class="card tracks-card">
+      <div class="menu-head">
+        <button class="round" id="trBack" aria-label="Back to the racers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <h1>Where to?</h1>
+        <span class="round spacer" aria-hidden="true"></span>
+      </div>
+      <div class="track-list" id="trackList"></div>
     </div>
   </section>
 
@@ -113,18 +125,20 @@
     <p class="how-more">The kart goes by itself: you only steer. Steer into a bend, then hold Drift (with tilt, anywhere on the right side counts). The slide goes the way you were steering when you pressed, and stays that way until you let go. Gold stars fizz off your wheels, one, two, then three. Let go for a whoosh of speed. Three stars is the biggest whoosh.</p>
     <p class="how-more">Parcels pop open with a Cream Pie, a Fizzy Pop or a Jelly Wobble. Tap Item to throw it at the friend ahead (a jelly drops behind you). Steer round a red jelly with a "!" over it: it makes you bounce. Sweets on the road nudge your top speed up a little, up to 10 a race.</p>
     <p class="how-more">Bumped a hedge? You bounce back. Stopped? Hold Drift to back up. Really stuck? Pepper's blimp comes to lift you back on the road.</p>
-    <p class="small-print">On a keyboard: arrows or A and D steer, Space or Shift drifts, X or the up arrow uses your item, Esc pauses. Three laps of the Windmill Garden Loop.</p>
+    <p class="small-print">On a keyboard: arrows or A and D steer, Space or Shift drifts, X or the up arrow uses your item, Esc pauses. Three laps of the track. On Seaside Harbour, drive over the bright arrow pads for a free whoosh.</p>
     <form method="dialog"><button class="btn primary">Let's race</button></form>
   </dialog>
 
   <script src="../house/js/house-kit.js?v=20261224b" data-wake-hint="off"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/sound.js?v=tr6"></script>
-  <script src="js/music.js?v=tr6"></script>
-  <script src="js/art.js?v=tr6"></script>
-  <script src="js/scenery.js?v=tr6"></script>
-  <script src="js/track.js?v=tr6"></script>
-  <script src="js/game.js?v=tr6"></script>
+  <script src="js/sound.js?v=tr7"></script>
+  <script src="js/music.js?v=tr7"></script>
+  <script src="js/art.js?v=tr7"></script>
+  <script src="js/scenery.js?v=tr7"></script>
+  <script src="js/scenery-harbour.js?v=tr7"></script>
+  <script src="js/track.js?v=tr7"></script>
+  <script src="js/track-harbour.js?v=tr7"></script>
+  <script src="js/game.js?v=tr7"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

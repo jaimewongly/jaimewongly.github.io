@@ -153,6 +153,7 @@ window.SCENE = (() => {
   }
   // the start arch: cream columns with star tops, a scalloped pink banner, bunting and flower pots
   function arch(title) {
+    const CHECK = "#4b3b3a";
     return bake(1200, 470, (g) => {
       for (const x of [26, 1126]) {
         ell(g, x + 24, 462, 52, 7); g.fillStyle = "rgba(90,60,40,.15)"; g.fill();
@@ -181,8 +182,15 @@ window.SCENE = (() => {
       g.lineTo(1108, 192); g.closePath(); fs(g, "#ff9fb2", 6);
       rr(g, 86, 84, 1028, 92, 26); fs(g, CREAM, 5);
       g.strokeStyle = "#ffc9d4"; g.lineWidth = 4; g.setLineDash([2, 14]); rr(g, 98, 96, 1004, 68, 18); g.stroke(); g.setLineDash([]);
-      for (const x of [160, 1040]) { A.star(g, x, 130, 34, 15); fs(g, YEL, 6); }
-      for (const x of [228, 972]) { twinkle(g, x, 116, 12); fs(g, YEL, 3); }
+      // checkered blocks at each end of the banner and a checkered strip along its bottom (the classic finish look)
+      const chk = (x0, y0, cols, rows, sz) => {
+        g.fillStyle = CREAM; g.fillRect(x0, y0, cols * sz, rows * sz); g.fillStyle = CHECK;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if ((r + c) % 2) g.fillRect(x0 + c * sz, y0 + r * sz, sz, sz);
+        g.strokeStyle = O; g.lineWidth = 5; g.strokeRect(x0, y0, cols * sz, rows * sz);
+      };
+      chk(106, 100, 6, 3, 20); chk(974, 100, 6, 3, 20);
+      chk(86, 177, 52, 1, 19.77);
+      for (const x of [252, 948]) { A.star(g, x, 130, 20, 9); fs(g, YEL, 4); }
       g.fillStyle = O; g.font = "600 76px Fredoka, Nunito, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
       g.fillText(title, 600, 133);
     });
@@ -226,7 +234,7 @@ window.SCENE = (() => {
     // baked at full size so it is one plain copy each frame (stretching a thin strip is slow in software drawing)
     const grad = A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
       const gr = c.createLinearGradient(0, 0, 0, (horizon + 40) * DPR);
-      gr.addColorStop(0, "#94cfee"); gr.addColorStop(0.55, "#c6e6f1"); gr.addColorStop(0.86, "#f6ead2"); gr.addColorStop(1, "#ffe2c0");
+      gr.addColorStop(0, "#62bdf2"); gr.addColorStop(0.55, "#a3dbf6"); gr.addColorStop(0.86, "#f3ecd0"); gr.addColorStop(1, "#ffdcae");
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
     }, 1);
     const wave = (x, a, b, c, d) => Math.sin(x / w * Math.PI * a + b) * c + Math.sin(x / w * Math.PI * d + b * 2) * c * 0.35;
@@ -241,21 +249,21 @@ window.SCENE = (() => {
     }, 1);
     // far: hazy blue-green hills, faint outline
     const farTop = (x) => h * 0.22 + wave(x, 4, 0.6, h * 0.12, 10);
-    const far = layer(farTop, "#cfe4d2", "rgba(122,78,50,.32)", (c) => {
+    const far = layer(farTop, "#b6e0c0", "rgba(122,78,50,.32)", (c) => {
       for (let x = 0; x < w; x += 40) { c.beginPath(); c.ellipse(x, farTop(x) + h * 0.16, 30, 6, 0, 0, Math.PI * 2); c.fillStyle = "rgba(255,255,255,.18)"; c.fill(); }
     });
     // middle: patchwork fields and two windmills on the ridge
     const midTop = (x) => h * 0.46 + wave(x, 6, 2.1, h * 0.1, 14);
     const mills = [];
-    const mid = layer(midTop, "#bfe0a4", "rgba(122,78,50,.6)", (c) => {
-      const cols = ["#cde9ae", "#e9e2a8", "#b2d895", "#f3e6b6"];
+    const mid = layer(midTop, "#a6da80", "rgba(122,78,50,.6)", (c) => {
+      const cols = ["#bde894", "#f1df88", "#9cd476", "#f7df96"];
       seed = 5;
       for (let x = -30; x < w + 30; x += 70 + rnd() * 60) {
         const y = midTop(x) + h * (0.14 + rnd() * 0.18), rw = 40 + rnd() * 40;
         c.beginPath(); c.ellipse(x, y, rw, h * 0.08, (rnd() - 0.5) * 0.2, 0, Math.PI * 2); c.fillStyle = cols[Math.floor(rnd() * 4)]; c.fill();
         c.strokeStyle = "rgba(122,78,50,.25)"; c.lineWidth = 1.2; c.stroke();
       }
-      for (let x = 10; x < w; x += 15) { const y = midTop(x) + h * 0.32 + Math.sin(x / 60) * h * 0.05; c.beginPath(); c.arc(x, y, 3.2, 0, Math.PI * 2); c.fillStyle = "#97c886"; c.fill(); }
+      for (let x = 10; x < w; x += 15) { const y = midTop(x) + h * 0.32 + Math.sin(x / 60) * h * 0.05; c.beginPath(); c.arc(x, y, 3.2, 0, Math.PI * 2); c.fillStyle = "#7cbf66"; c.fill(); }
     });
     // the two far windmills: a small tower sprite each, drawn with their turning sails
     const th = h * 0.42, tw = th * 0.42, TWW = Math.ceil(tw + 4), TWH = Math.ceil(th * 1.5 + 4);
@@ -269,7 +277,7 @@ window.SCENE = (() => {
     for (const fx of [0.27, 0.68]) { const x = Math.round(w * fx), y = Math.round(midTop(x) + 6); mills.push({ x, y: y - th * 1.02, r: th * 0.6, tx: x - TWW / 2, ty: y + 2 - TWH }); }
     // near: rounder hills with little trees, a cottage and bushes
     const nearTop = (x) => h * 0.7 + wave(x, 4, 4.2, h * 0.11, 10);   // whole waves per tile, so the tiles join
-    const near = layer(nearTop, "#acd88f", O, null);
+    const near = layer(nearTop, "#92d26b", O, null);
     const nc = near.getContext("2d"); nc.setTransform(DPR, 0, 0, DPR, 0, 0); nc.lineJoin = "round"; nc.strokeStyle = O; nc.lineWidth = 1.8;
     seed = 9; let nearMin = h;
     for (let x = 24; x < w - 20; x += 46 + rnd() * 70) {
@@ -277,18 +285,18 @@ window.SCENE = (() => {
       nearMin = Math.min(nearMin, y - r * 3.3);
       if (kind < 0.12) {   // a tiny cottage
         const cw = r * 2.4; nc.fillStyle = WALL; nc.fillRect(x - cw / 2, y - cw * 0.6, cw, cw * 0.6); nc.strokeRect(x - cw / 2, y - cw * 0.6, cw, cw * 0.6);
-        nc.beginPath(); nc.moveTo(x - cw * 0.66, y - cw * 0.55); nc.quadraticCurveTo(x, y - cw * 1.35, x + cw * 0.66, y - cw * 0.55); nc.closePath(); nc.fillStyle = "#ffd98a"; nc.fill(); nc.stroke();
+        nc.beginPath(); nc.moveTo(x - cw * 0.66, y - cw * 0.55); nc.quadraticCurveTo(x, y - cw * 1.35, x + cw * 0.66, y - cw * 0.55); nc.closePath(); nc.fillStyle = "#ffcf6e"; nc.fill(); nc.stroke();
       } else if (kind < 0.3) {   // a bush
-        nc.beginPath(); nc.moveTo(x - r, y); nc.quadraticCurveTo(x - r, y - r, x, y - r); nc.quadraticCurveTo(x + r, y - r, x + r, y); nc.closePath(); nc.fillStyle = "#9ad58f"; nc.fill(); nc.stroke();
+        nc.beginPath(); nc.moveTo(x - r, y); nc.quadraticCurveTo(x - r, y - r, x, y - r); nc.quadraticCurveTo(x + r, y - r, x + r, y); nc.closePath(); nc.fillStyle = "#82cf74"; nc.fill(); nc.stroke();
       } else {   // a little round tree, like the town's
         nc.fillStyle = WOOD; nc.fillRect(x - 1.8, y - r * 0.9, 3.6, r * 0.9); nc.strokeRect(x - 1.8, y - r * 0.9, 3.6, r * 0.9);
-        nc.beginPath(); nc.arc(x, y - r * 1.7, r, 0, Math.PI * 2); nc.fillStyle = kind > 0.85 ? "#ffc2cf" : kind > 0.6 ? "#8fcf8a" : "#9fd690"; nc.fill(); nc.stroke();
+        nc.beginPath(); nc.arc(x, y - r * 1.7, r, 0, Math.PI * 2); nc.fillStyle = kind > 0.85 ? "#ffa9bd" : kind > 0.6 ? "#76c868" : "#8bd477"; nc.fill(); nc.stroke();
         nc.beginPath(); nc.moveTo(x - r * 0.45, y - r * 1.85); nc.quadraticCurveTo(x - r * 0.2, y - r * 2.2, x + r * 0.15, y - r * 2.2); nc.strokeStyle = CREAM; nc.lineWidth = 1.4; nc.stroke(); nc.strokeStyle = O; nc.lineWidth = 1.8;
       }
     }
     const hh = Math.round(H * 0.14), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
       const gr = c.createLinearGradient(0, 0, 0, hh * DPR);
-      gr.addColorStop(0, "rgba(255,232,200,0)"); gr.addColorStop(0.3, "rgba(255,232,200,.55)"); gr.addColorStop(0.42, "rgba(255,232,200,.4)"); gr.addColorStop(1, "rgba(255,232,200,0)");
+      gr.addColorStop(0, "rgba(255,232,200,0)"); gr.addColorStop(0.3, "rgba(255,232,200,.45)"); gr.addColorStop(0.42, "rgba(255,232,200,.32)"); gr.addColorStop(1, "rgba(255,232,200,0)");
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hh * DPR);
     }, 1);
     // keep only the rows of each layer that can show: from its own top down to where the next layer covers it
@@ -336,7 +344,7 @@ window.SCENE = (() => {
   function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.04, W + 40, sky.hh); }
 
   // ---------- the road ----------
-  const GRASS = ["#b8de96", "#acd58a"], ROAD = ["#ddcfb8", "#d6c7ae"], KERB = ["#ef7464", "#fffaf3"], VERGE = "#9fcd80", PAINT = "#fffaf3";
+  const GRASS = ["#a4dc76", "#97d16a"], ROAD = ["#dccbb0", "#d1c0a4"], KERB = ["#f0574a", "#fffaf3"], VERGE = "#84c560", PAINT = "#fffaf3", CHECK = "#4b3b3a";
   function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
   // a matching pair either side of the road (offsets a..b from the middle, in road half-widths), filled in one go
   function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
@@ -357,15 +365,26 @@ window.SCENE = (() => {
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, SOFT);
     const startLine = i === START || i === START + 1;
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
-    if (startLine) {   // the start line: a cream band dotted with little gold stars
-      if (i === START) for (let k = -4; k <= 4; k++) { const x = x1 + w1 * k / 4.6, sz = w1 * 0.04; g.fillStyle = "#ffd45e"; A.star(g, x, (y1 + y2) / 2, sz, sz * 0.45); g.fill(); }
-      return;
-    }
+    if (startLine) { checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }   // the start line: a classic checkered band
     // a solid painted edge line just inside each kerb
     pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
     if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);   // the lane dashes
-    const marks = grid.get(i);
-    if (marks) for (const m of marks) {
+    marks(g, i, x1, y1, w1, x2, y2, w2);
+  }
+  // the checkered finish line: two rows of squares across the road (row 0 and 1), dark on the cream paint
+  function checker(g, row, x1, y1, w1, x2, y2, w2) {
+    const n = 10; g.fillStyle = CHECK; g.beginPath();
+    for (let c = 0; c < n; c++) {
+      if ((c + row) % 2 === 0) continue;
+      const a = -1 + c * 2 / n, b = a + 2 / n;
+      g.moveTo(x1 + w1 * a, y1); g.lineTo(x1 + w1 * b, y1); g.lineTo(x2 + w2 * b, y2); g.lineTo(x2 + w2 * a, y2); g.closePath();
+    }
+    g.fill();
+  }
+  // the start-grid boxes painted on the road
+  function marks(g, i, x1, y1, w1, x2, y2, w2) {
+    const list = grid.get(i);
+    if (list) for (const m of list) {
       const P = (pc, off) => [lerp(x1, x2, pc) + off * lerp(w1, w2, pc), lerp(y1, y2, pc)];
       const box = (pa, pb, xa, xb) => { const q1 = P(pa, m.x + xa), q2 = P(pa, m.x + xb), q3 = P(pb, m.x + xb), q4 = P(pb, m.x + xa); poly(g, q1[0], q1[1], q2[0], q2[1], q3[0], q3[1], q4[0], q4[1], PAINT); };
       const back = Math.max(0, m.pc - 0.85);
@@ -390,7 +409,7 @@ window.SCENE = (() => {
     const W = o.W, H = o.H;
     if (o.live) {
       // a few petals on the breeze, blown sideways in the bends
-      while (petals.length < 10) petals.push({ x: rand() * W, y: -rand() * H * 0.8, vx: 0, vy: 22 + rand() * 26, rot: rand() * 6, vr: (rand() - 0.5) * 3, s: 0.7 + rand() * 0.6, ph: rand() * 6, img: ART2.petal[petals.length % 3] });
+      while (o.petals !== false && petals.length < 10) petals.push({ x: rand() * W, y: -rand() * H * 0.8, vx: 0, vy: 22 + rand() * 26, rot: rand() * 6, vr: (rand() - 0.5) * 3, s: 0.7 + rand() * 0.6, ph: rand() * 6, img: ART2.petal[petals.length % 3] });
       for (const p of petals) {
         p.ph += dt * 2; p.vx = lerp(p.vx, -o.curve * o.speed * 90 + 14 + Math.sin(p.ph) * 18, dt * 2);
         p.x += p.vx * dt; p.y += p.vy * dt * (1 + o.speed * 0.6); p.rot += p.vr * dt;
@@ -418,7 +437,7 @@ window.SCENE = (() => {
     for (const p of sparks) { const q = p.t / p.life, s = p.s * Math.sin(q * Math.PI) * 1.4; if (s < 0.5) continue; g.globalAlpha = 1; g.drawImage(p.img, p.x - s / 2, p.y - s / 2, s, s); }
     g.globalAlpha = 0.9;
     const m0 = g.getTransform(), D = m0.a;
-    for (const p of petals) {
+    if (o.petals !== false) for (const p of petals) {
       if (p.y < -10) continue; const s = 6.5 * p.s * (0.35 + 0.65 * H / 390), c = Math.cos(p.rot) * D, n = Math.sin(p.rot) * D;
       g.setTransform(c, n, -n, c, m0.e + p.x * D, m0.f + p.y * D); g.drawImage(p.img, -s, -s * 0.66, s * 2, s * 1.33);
     }
@@ -453,5 +472,43 @@ window.SCENE = (() => {
     }
   }
 
-  return { bake: bakeAll, sky: drawSky, haze: drawHaze, segment, fx, glint, GRASS };
+  // ---------- the bolder look: a one-off colour lift on every baked sprite ----------
+  // Jaime (2026-12-25): cute, but less punchy than the racers she knows. This deepens and saturates the light pastel
+  // fills (the brown outline, creams and darks are left alone), once, at bake time.
+  function vivid(c) {
+    if (!c || !c.width || !c.height || c._vivid) return; c._vivid = 1;
+    let im; const cg = c.getContext("2d");
+    try { im = cg.getImageData(0, 0, c.width, c.height); } catch (e) { return; }
+    const d = im.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      const r = d[i], gg = d[i + 1], b = d[i + 2];
+      const mx = r > gg ? (r > b ? r : b) : (gg > b ? gg : b), mn = r < gg ? (r < b ? r : b) : (gg < b ? gg : b), ch = mx - mn, l = (mx + mn) >> 1;
+      if (ch < 16 || l < 110) continue;
+      const w = l > 170 ? 1 : (l - 110) / 60, s = 1 + 0.42 * w, dk = 1 - 0.07 * w * (ch > 60 ? 1 : ch / 60);
+      const y = (r * 77 + gg * 150 + b * 29) >> 8;
+      d[i] = (y + (r - y) * s) * dk; d[i + 1] = (y + (gg - y) * s) * dk; d[i + 2] = (y + (b - y) * s) * dk;
+    }
+    cg.putImageData(im, 0, 0);
+  }
+  function vividAll(SP) {
+    for (const k in SP) { const v = SP[k]; if (Array.isArray(v)) v.forEach(vivid); else if (v && v.getContext) vivid(v); }
+  }
+  // ---------- the menu card's little picture ----------
+  function card(w, h, SP) {
+    return A.bake(w, h, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, h * 0.5); gr.addColorStop(0, "#62bdf2"); gr.addColorStop(1, "#f3ecd0"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#a6da80"; g.beginPath(); g.moveTo(0, h * 0.5); g.quadraticCurveTo(w * 0.3, h * 0.3, w * 0.6, h * 0.44); g.quadraticCurveTo(w * 0.85, h * 0.34, w, h * 0.42); g.lineTo(w, h * 0.52); g.lineTo(0, h * 0.52); g.fill();
+      g.fillStyle = GRASS[0]; g.fillRect(0, h * 0.5, w, h * 0.5);
+      g.fillStyle = KERB[0]; g.beginPath(); g.moveTo(w * 0.44, h * 0.5); g.lineTo(w * 0.56, h * 0.5); g.lineTo(w * 0.95, h); g.lineTo(w * 0.05, h); g.fill();
+      g.fillStyle = ROAD[0]; g.beginPath(); g.moveTo(w * 0.455, h * 0.5); g.lineTo(w * 0.545, h * 0.5); g.lineTo(w * 0.9, h); g.lineTo(w * 0.1, h); g.fill();
+      const wm = SP.windmill[0], ww = w * 0.26, wh = ww * wm.height / wm.width; g.drawImage(wm, w * 0.06, h * 0.86 - wh, ww, wh);
+      const sw = ww * 1.2; g.save(); g.translate(w * 0.06 + ww / 2, h * 0.86 - wh * 0.8); g.rotate(0.3); g.drawImage(SP.sails, -sw / 2, -sw / 2, sw, sw); g.restore();
+      const fl = SP.flowers0[0], fw = w * 0.34; g.drawImage(fl, w * 0.66, h * 0.98 - fw * fl.height / fl.width, fw, fw * fl.height / fl.width);
+      const tr = SP.tree0[0], tw2 = w * 0.16; g.drawImage(tr, w * 0.72, h * 0.6 - tw2 * tr.height / tr.width, tw2, tw2 * tr.height / tr.width);
+    }, 2);
+  }
+
+  return { bake: bakeAll, sky: drawSky, haze: drawHaze, segment, fx, glint, GRASS, checker, marks, vividAll, card,
+    parts: { cloudArt, sunArt, twinkle }, setTrack() {} };
 })();

@@ -4,7 +4,12 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const T = TRACK, A = ART, SEG = T.SEG;
+  // every track (js/track.js, js/track-harbour.js); T is the one being raced, and its theme draws its world
+  const TRACKS = window.TRACKS && window.TRACKS.length ? window.TRACKS : [TRACK];
+  let T = TRACKS[0];
+  const A = ART, SEG = T.SEG;
+  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE };
+  const TH = () => THEMES[T.theme] || SCENE;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, p) => a + (b - a) * p;
   const mod = (v, m) => ((v % m) + m) % m;
@@ -33,6 +38,7 @@
     sweet: 0.01, sweetsMax: 10,
     kartW: 380, laps: 3,
     rubberAhead: 0.06, rubberBehind: 0.08,
+    pad: { t: 1.0, m: 1.3 },   // a boost pad on the road: how long, how much (a 2-star drift boost is 1.1 s x1.28)
     tilt: { dead: 3, lock: { gentle: 34, normal: 24, twitchy: 15 }, smooth: 0.06, follow: 16 },   // smooth: the sensor low-pass (s); follow: how fast the wheel follows
   };
   const camDepth = 1 / Math.tan((K.fov / 2) * Math.PI / 180);
@@ -54,11 +60,17 @@
 
   // ---------- saved choices ----------
   const SAVE_KEY = "cozy.tootle-rally";
-  let opts = { pick: "capy", own: true, steer: coarse ? "tilt" : "keys", sens: "normal", sound: true };
+  let opts = { pick: "capy", own: true, steer: coarse ? "tilt" : "keys", sens: "normal", sound: true, track: "garden" };
   try { Object.assign(opts, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")); } catch (e) { /* private mode */ }
   if (!coarse) opts.steer = "keys";
   const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(opts)); } catch (e) { /* ignore */ } };
   SND.on = opts.sound !== false;
+  // best race time on each track (seconds), kept on this device
+  const BEST_KEY = "cozy.racer.best";
+  let best = {};
+  try { best = JSON.parse(localStorage.getItem(BEST_KEY) || "{}") || {}; } catch (e) { best = {}; }
+  const saveBest = () => { try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch (e) { /* private mode */ } };
+  const fmtTime = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
 
   // ---------- canvas ----------
   const cv = $("road"), g = cv.getContext("2d");
@@ -94,7 +106,11 @@
     SP.splat = A.mips(A.splat()); SP.star = A.sparkStar("#ffd45e"); SP.star2 = A.sparkStar("#ffad5c"); SP.star3 = A.sparkStar("#ff9fb2");
     SP.puff = A.puff(); SP.flag = A.flag();
     if (window.SCENE) SCENE.bake(SP, WORLD_W, T);   // the beauty layer: more scenery, the start arch, the sky (js/scenery.js)
+    if (window.SEASIDE) SEASIDE.bake(SP, WORLD_W);   // Seaside Harbour's own things (js/scenery-harbour.js)
+    if (window.SCENE && SCENE.vividAll && !Q.has("soft")) SCENE.vividAll(SP);   // the bolder, punchier colours (?soft: the old look)
+    for (const tr of TRACKS) { const th = THEMES[tr.theme]; try { CARD[tr.id] = th && th.card ? th.card(200, 112, SP).toDataURL() : ""; } catch (e) { CARD[tr.id] = ""; } }
   }
+  const CARD = {};
 
   // the friends' drawings: a face for menus, and the back of the head for the kart
   const FACE = {}, BACK = {};
@@ -136,18 +152,27 @@
   // ---------- race state ----------
   let karts = [], player = null, shots = [], parts = [], state = "loading", raceT = 0, stateT = 0, finishOrder = [];
   let camX = 0, skyX = 0, shake = 0, creamT = 0, creamBlobs = [], blimp = null, stuckT = 0, revT = 0, wrongT = 0;
-  const segParcels = new Map(), segSweets = new Map();
-  T.parcels.forEach((p) => { (segParcels.get(p.seg) || segParcels.set(p.seg, []).get(p.seg)).push(p); });
-  T.sweets.forEach((s) => { (segSweets.get(s.seg) || segSweets.set(s.seg, []).get(s.seg)).push(s); });
+  const segParcels = new Map(), segSweets = new Map(), segPads = new Map();
+  function setTrack(id) {
+    T = TRACKS.find((t) => t.id === id) || TRACKS[0];
+    segParcels.clear(); segSweets.clear(); segPads.clear();
+    T.parcels.forEach((p) => { (segParcels.get(p.seg) || segParcels.set(p.seg, []).get(p.seg)).push(p); });
+    T.sweets.forEach((s) => { (segSweets.get(s.seg) || segSweets.set(s.seg, []).get(s.seg)).push(s); });
+    (T.pads || []).forEach((p) => { for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (segPads.get(i) || segPads.set(i, []).get(i)).push(p); } });
+    if (TH().setTrack) TH().setTrack(T);
+    drawMap.base = null;
+  }
+  setTrack(opts.track);
 
   function newKart(f, i, isPlayer, own) {
     const row = Math.floor(i / 2), col = i % 2;
     return { f, isPlayer, mips: kartArt(f, own), d: -(260 + row * 520 + col * 160), z: 0, x: col ? 0.42 : -0.42, speed: 0, bx: 0,
       lean: 0, top: 1, rubber: 1, sweets: 0, boostT: 0, boostM: 1, drift: { on: false, dir: 0, t: 0, stars: 0, hop: 0, arc: 0 }, latch: false,
-      hit: null, item: null, itemT: 0, word: null, finished: false, finishT: 0, lastSeg: -1, bumpT: 0,
+      hit: null, item: null, itemT: 0, word: null, finished: false, finishT: 0, lastSeg: -1, bumpT: 0, padHit: null, padT: -9,
       ai: { lane: (Math.random() - 0.5) * 0.7, skill: 0.6, drifting: false, release: 2, phase: Math.random() * 6, dodge: 0 } };
   }
   function setupRace() {
+    setTrack(opts.track);
     const me = FRIENDS.find((f) => f.id === opts.pick) || FRIENDS[0];
     const rivals = FRIENDS.filter((f) => f !== me);
     // the player starts sixth: there is work to do, and room to shine
@@ -336,8 +361,9 @@
     k.x += eff * dt * K.steer * auth;
     if (pct > 0) k.x -= dt * K.steer * pct * pct * seg.curve * K.centr;
     k.x += k.bx * dt; k.bx *= Math.exp(-dt * 5);
-    if (Math.abs(k.x) > K.wall) {   // the hedges are soft: a bounce back towards the road and a short slow-down
-      const s = Math.sign(k.x); k.x = s * K.wall; k.bx = -s * 1.7; k.speed *= 0.62; k.bumpT = 0.35;
+    const wall = seg.wall || K.wall;   // the boardwalk's rails are closer in than the hedges
+    if (Math.abs(k.x) > wall) {   // the hedges are soft: a bounce back towards the road and a short slow-down
+      const s = Math.sign(k.x); k.x = s * wall; k.bx = -s * 1.7; k.speed *= 0.62; k.bumpT = 0.35;
       if (dr.on) { endDrift(k, false); if (k.held) k.latch = true; }
       if (k.isPlayer) { SND.bump(); shake = 0.25; buzz(20); }
     }
@@ -366,7 +392,14 @@
     for (const s of shots) if (s.kind === "jelly") {   // a sharp-eyed friend steers round a jelly
       const dd = s.d - k.d; if (dd > 0 && dd < 1500 && Math.abs(s.x - target) < 0.3 && ai.skill > 0.7) target = s.x + (k.x <= s.x ? -0.45 : 0.45);
     }
-    target = clamp(target + Math.sin(raceT * 0.6 + ai.phase) * 0.12, -0.85, 0.85);
+    // boost pads: a friend goes for the next pad some of the time (the sharper drivers more often)
+    if (T.pads.length) {
+      const cur = Math.floor(k.z / SEG); let next = null, nd = 30;
+      for (const p of T.pads) { const dd = mod(p.seg - cur, T.N); if (dd > 0 && dd < nd) { nd = dd; next = p; } }
+      if (next && ai.padFor !== next) { ai.padFor = next; ai.padGo = Math.random() < 0.1 + 0.35 * ai.skill; }
+      if (next && ai.padGo && nd < 26) target = lerp(target, next.x, 0.9);
+    }
+    target = clamp(target + Math.sin(raceT * 0.6 + ai.phase) * (ai.padGo && T.pads.length ? 0.04 : 0.12), -0.85, 0.85);
     const want = Math.max(0, pct) * seg.curve * K.centr * pct + (target - k.x) * 2.4;
     let drift = false;
     if (k.drift.on) drift = Math.abs(seg.curve) > 0.9 && k.drift.t < ai.release;
@@ -478,6 +511,13 @@
         if (!k.item) { k.item = rollItem(k); k.itemT = 0; if (k.isPlayer) { SND.parcel(); hud.item(k.item); buzz(10); } }
         else if (k.isPlayer) SND.parcelTaken();
       }
+      const pp = segPads.get(i);   // a boost pad: a burst of speed, a zip and twinkles
+      if (pp) for (const p of pp) if (Math.abs(k.x - p.x) < 0.26 + KART_HALF * 0.6 && (k.padHit !== p || raceT - k.padT > 1.5)) {
+        k.padHit = p; k.padT = raceT; k.padN = (k.padN || 0) + 1;
+        k.boostM = k.boostT > 0 ? Math.max(k.boostM, K.pad.m) : K.pad.m; k.boostT = Math.max(k.boostT, K.pad.t);
+        k.speed = Math.max(k.speed, K.max * k.top * 1.04);
+        if (k.isPlayer) { SND.pad(); buzz(18); padBurst(); api.stats.pads = (api.stats.pads || 0) + 1; }
+      }
       if (k.isPlayer) {
         const ss = segSweets.get(i);
         if (ss) for (const s of ss) if (!s.taken && Math.abs(k.x - s.x) < 0.26) {
@@ -509,7 +549,7 @@
   function step() {
     stateT += DT;
     if (state === "count") {
-      if (stateT >= 3.6) { state = "race"; stateT = 0; SND.count(0); hud.count("Go!"); MUSIC.race(); }   // music: the race tune starts on Go
+      if (stateT >= 3.6) { state = "race"; stateT = 0; SND.count(0); hud.count("Go!"); MUSIC.race(T.song); }   // music: the race tune starts on Go
       else { const n = 3 - Math.floor((stateT - 0.6)); if (stateT >= 0.6 && n !== step.lastN) { step.lastN = n; SND.count(n); hud.count(String(n)); } }
       if (opts.steer === "tilt") calibrate();   // straight is however you hold the phone during the countdown
       fxUpdate(DT);
@@ -582,6 +622,15 @@
     const w = K.kartW / K.camH * W / 2;
     for (const s of [-1, 1]) parts.push({ img: SP.puff, x: W / 2 + playerScreenDX() + s * w * 0.22, y: H - w * 0.1, vx: s * (40 + Math.random() * 60), vy: 40 + Math.random() * 50, t: 0, life: 0.5 + Math.random() * 0.3, size: w * (0.18 + Math.random() * 0.12), rot: 0, vr: 0 });
   }
+  function padBurst() {   // twinkly stars fly up off the pad round your kart
+    const w = K.kartW / K.camH * W / 2, imgs = [SP.star, SP.star2, SP.star3];
+    for (let i = 0; i < 14; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, v = 160 + Math.random() * 220;
+      parts.push({ img: imgs[i % 3], x: W / 2 + playerScreenDX() + (Math.random() - 0.5) * w * 0.6, y: H - w * 0.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 420,
+        t: 0, life: 0.55 + Math.random() * 0.35, size: w * (0.08 + Math.random() * 0.06), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10 });
+    }
+    for (let i = 0; i < 6; i++) puffAt();
+  }
   function fxUpdate(dt) {
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t >= p.life) { parts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g || 0) * dt; p.rot += p.vr * dt; }
     if (parts.length > 220) parts.splice(0, parts.length - 220);
@@ -617,7 +666,7 @@
     s.x = W / 2 + s.scale * c.x * W / 2; s.y = horizon - s.scale * c.y * (H - horizon); s.w = s.scale * K.roadW * W / 2;
   }
   function poly(x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
-  function drawSegment(s, p1, p2) { SCENE.segment(g, s, p1, p2, W, T.START); }   // grass, kerbs and road paint (js/scenery.js)
+  function drawSegment(s, p1, p2) { TH().segment(g, s, p1, p2, W, T.START); }   // grass, kerbs and road paint (js/scenery.js, the track's theme)
   function sprite(m, sx, sy, worldW, clipY, anchor) {
     const w = worldW, h = w * m[0].height / m[0].width;
     let dx = sx - w / 2, dy = sy - h * (anchor == null ? 1 : anchor);
@@ -712,7 +761,8 @@
     let shx = 0, shy = 0;
     if (shake > 0) { shx = (Math.random() - 0.5) * 10 * shake; shy = (Math.random() - 0.5) * 8 * shake; }
     g.translate(shx, shy);
-    SCENE.sky(g, W, H, horizon, skyX, raceT, DPR);   // sky, sun, clouds, hills (js/scenery.js)
+    const th = TH();
+    th.sky(g, W, H, horizon, skyX, raceT, DPR);   // sky, sun, clouds, hills (js/scenery.js, the track's theme)
     // the road, near to far
     for (const s of T.segs) s.cars.length = 0;
     for (const k of karts) T.at(k.z).cars.push(k);
@@ -729,7 +779,7 @@
       drawSegment(s, s.p1.screen, s.p2.screen);
       maxy = s.p2.screen.y;
     }
-    SCENE.haze(g, W, H, horizon);
+    th.haze(g, W, H, horizon);
     // roadside things, parcels, sweets and karts, far to near
     const t = performance.now() / 1000;
     for (let n = vis.length - 1; n > 0; n--) {
@@ -743,7 +793,7 @@
           const th = ww * SP.windmill[0].height / SP.windmill[0].width, sw = ww * 1.75;
           if (p1.y - th * 0.82 < clip) { g.save(); g.translate(sx, p1.y - th * 0.8); g.rotate(t * 0.6); const im = A.pick([SP.sails], sw * DPR); g.drawImage(im, -sw / 2, -sw / 2, sw, sw); g.restore(); }
         } else if (sp.kind === "baba") drawBaba(sx, p1.y, ww, clip, t);
-        else sprite(SP[sp.kind], sx, p1.y, ww, clip);
+        else if (!(th.special && th.special(g, sp, sx, p1.y, ww, clip, t, sprite, SP, DPR))) sprite(SP[sp.kind], sx, p1.y, ww, clip);   // bobbing boats, flapping flags...
       }
       const ps = segParcels.get(s.i);
       if (ps) for (const p of ps) {
@@ -786,7 +836,8 @@
       g.restore();
     }
     g.globalAlpha = 1;
-    if (api.drawn) SCENE.fx(g, { W, H, x: api.drawn.sx, y: api.drawn.y, w: api.drawn.w, drift: player.drift, boost: player.boostT > 0, speed: Math.max(0, player.speed / K.max), curve: base.curve, live: !paused && state !== "results" });   // petals, drift dust, boost twinkles
+    if (api.drawn) SCENE.fx(g, { W, H, x: api.drawn.sx, y: api.drawn.y, w: api.drawn.w, drift: player.drift, boost: player.boostT > 0, speed: Math.max(0, player.speed / K.max), curve: base.curve, live: !paused && state !== "results", petals: T.theme === "garden" });   // petals, drift dust, boost twinkles
+    if (api.drawn && th !== SCENE && th.fx) th.fx(g, { W, H, horizon, speed: Math.max(0, player.speed / K.max), curve: base.curve, live: !paused && state !== "results", seaL: pSeg.seaL, seaR: pSeg.seaR });   // the track's own atmosphere
     // cream on the screen after a pie: big blobs that slide down and fade
     if (creamT > 0) {
       const a = Math.min(1, creamT / 0.8), slide = (2.4 - creamT) * H * 0.06;
@@ -878,7 +929,7 @@
 
   // ---------- screens ----------
   let paused = false, auto = Q.has("auto") || Q.has("demo");
-  function show(id) { ["menu", "pauseCard", "results", "loading"].forEach((s) => { $(s).hidden = s !== id; }); document.body.dataset.screen = id || "race"; }
+  function show(id) { ["menu", "tracks", "pauseCard", "results", "loading"].forEach((s) => { $(s).hidden = s !== id; }); document.body.dataset.screen = id || "race"; }
   function startRace() {
     SND.unlock();
     if (opts.steer === "tilt") askTilt();
@@ -893,6 +944,8 @@
     const r = finishOrder.indexOf(player);
     banner(r === 0 ? "First place! What a drive!" : `Finished ${ORD[r]}!`, 3.5, "yay");
     SND.fanfare(); buzz(80);
+    finishRace.newBest = !auto && (!best[T.id] || player.finishT < best[T.id]);   // a best time for this track
+    if (finishRace.newBest) { best[T.id] = +player.finishT.toFixed(2); saveBest(); }
     MUSIC.hush();   // music: the fanfare has the finish to itself
   }
   const KIND = ["First place! Baba's waving the star flag for you!", "So close! A lovely second place.", "Third! Onto the podium you go.", "What a race! Fourth place.",
@@ -902,11 +955,12 @@
     state = "results"; SND.engineOff(); SND.driftOff();
     const est = (k) => k.finished ? k.finishT : raceT + (K.laps * T.LEN - k.d) / Math.max(K.max * 0.8, k.speed);
     const order = karts.slice().sort((a, b) => est(a) - est(b)), me = order.indexOf(player);
-    const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+    const fmt = fmtTime;
     $("resLine").textContent = KIND[me];
     $("podium").innerHTML = [1, 0, 2].map((i) => { const k = order[i]; return `<div class="step s${i + 1}${k.isPlayer ? " me" : ""}"><div class="face">${FACE[k.f.id] || ""}</div><div class="blk">${ORD[i]}</div></div>`; }).join("");
     $("resList").innerHTML = order.map((k, i) => `<li class="${k.isPlayer ? "me" : ""}"><b>${ORD[i]}</b><span class="mini">${FACE[k.f.id] || ""}</span><span class="nm">${k.f.name}${k.isPlayer ? " (you)" : ""}</span><span class="tm">${fmt(est(k))}</span></li>`).join("");
-    $("resSweets").textContent = `${player.sweets} sweet${player.sweets === 1 ? "" : "s"} in the jar`;
+    const bt = best[T.id];
+    $("resSweets").textContent = `${player.sweets} sweet${player.sweets === 1 ? "" : "s"} in the jar` + (bt ? ` · ${T.name} best: ${fmtTime(bt)}${finishRace.newBest ? " (a new best!)" : ""}` : "");
     show("results");
     MUSIC.results();   // music: the podium jingle
   }
@@ -955,7 +1009,17 @@
   document.querySelectorAll("#menu [data-own]").forEach((b) => b.addEventListener("click", () => { opts.own = b.dataset.own === "1"; save(); syncSteerUI(); preview(); }));
   document.querySelectorAll("#menu [data-steer]").forEach((b) => b.addEventListener("click", () => { opts.steer = b.dataset.steer; save(); syncSteerUI(); }));
   document.querySelectorAll("[data-sens]").forEach((b) => b.addEventListener("click", () => { opts.sens = b.dataset.sens; save(); syncSteerUI(); }));
-  $("goBtn").addEventListener("click", startRace);
+  $("goBtn").addEventListener("click", openTracks);
+  // the track picker (Single Race): a card for each track with its little picture, its name and your best time
+  function openTracks() {
+    show("tracks");
+    $("trackList").innerHTML = TRACKS.map((tr) => `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === T.id}">` +
+      `<span class="pic">${CARD[tr.id] ? `<img alt="" src="${CARD[tr.id]}">` : ""}</span><span class="tn">${tr.name}</span>` +
+      `<span class="tb">${tr.blurb || ""}</span><span class="tt">${best[tr.id] ? "Best " + fmtTime(best[tr.id]) : "No time yet"}</span></button>`).join("");
+    $("trackList").querySelectorAll(".trk").forEach((b) => b.addEventListener("click", () => { opts.track = b.dataset.id; save(); startRace(); }));
+    const cur = $("trackList").querySelector('[aria-pressed="true"]'); if (cur && !coarse) cur.focus();
+  }
+  $("trBack").addEventListener("click", () => openMenu());
 
   // ---------- the loop: fixed 1/60 s steps, drawn every frame ----------
   let last = 0, acc = 0, perfN = 0, perfSum = 0;
@@ -976,6 +1040,7 @@
   function engineSound() {
     if (paused || state === "menu" || state === "results") return;
     SND.engine(Math.abs(player.speed) / K.max, player.boostT > 0);
+    if (SND.deck) SND.deck(!!T.at(player.z).deck && !blimp, Math.abs(player.speed) / K.max);   // the boardwalk's wooden clatter
   }
 
   // test hooks for the robot (and the GIF): ?auto drives you round by itself
@@ -991,8 +1056,10 @@
     jellyAhead(dd) { if (player) shots.push({ kind: "jelly", owner: karts[1], d: player.d + (dd || 2600), x: player.x, t: 2, h: 0 }); },
     give(it) { if (player) { player.item = it; hud.item(it); } },
     use() { if (player) useItem(player); },
-    K, karts: () => karts, player: () => player, parcels: () => T.parcels, SEG, T,
+    K, karts: () => karts, player: () => player, parcels: () => T.parcels, SEG, TRACKS, best: () => best,
+    track(id) { opts.track = id; setTrack(id); },
   });
+  Object.defineProperty(api, "T", { get: () => T });
   window.__racer = api;
 
   // ---------- start up ----------
@@ -1005,6 +1072,7 @@
     await Promise.all(FRIENDS.map(loadFriend).concat([loadBaba(), loadBlimp()]));
     $("snd").checked = opts.sound !== false;
     requestAnimationFrame(frame);
+    if (Q.get("track")) opts.track = Q.get("track");
     if (Q.has("demo")) { startRace(); return; }
     openMenu();
   }

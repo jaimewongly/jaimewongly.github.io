@@ -135,8 +135,24 @@ body:not([data-steer="tilt"]) .tilt-only { display: none; }
 .res-list .tm { font-variant-numeric: tabular-nums; opacity: .8; }
 .res-sweets { text-align: center; margin: 8px 0; font-size: 14px; }
 
+/* the track picker */
+.tracks-card { width: min(640px, 100%); }
+.round.spacer { visibility: hidden; }
+.track-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 10px; }
+.trk { border: 2.5px solid var(--o); background: #fff3e4; border-radius: 18px; padding: 8px 8px 9px; cursor: pointer; display: flex; flex-direction: column; align-items: stretch; gap: 2px; box-shadow: 0 3px 0 var(--o); text-align: center; }
+.trk[aria-pressed="true"] { background: #ffd45e; }
+.trk:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--o); }
+.trk .pic { display: block; border: 2.5px solid var(--o); border-radius: 12px; overflow: hidden; aspect-ratio: 200 / 112; background: #a9dcf2; }
+.trk .pic img { width: 100%; height: 100%; display: block; }
+.trk .tn { font-weight: 600; font-size: 18px; margin-top: 4px; }
+.trk .tb { font-size: 13px; font-weight: 500; opacity: .85; }
+.trk .tt { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
 /* phones held sideways are short: squeeze the cards */
 @media (max-height: 430px) {
+  .track-list { gap: 10px; margin-top: 6px; }
+  .trk .pic { max-height: 150px; }
+  .trk .tn { font-size: 16px; margin-top: 2px; }
   .card { padding: 8px 14px; border-radius: 20px; }
   .menu-head h1 { font-size: 24px; }
   .pal .face { width: 46px; height: 46px; }

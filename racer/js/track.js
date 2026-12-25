@@ -109,6 +109,9 @@ window.TRACK = (() => {
   const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
-  return { SEG, segs, N, LEN, START, parcels, sweets, map, mapAspect, name: "Windmill Garden Loop",
+  const T = { id: "garden", theme: "garden", song: "race", name: "Windmill Garden Loop", blurb: "Windmills and flower beds",
+    SEG, segs, N, LEN, START, parcels, sweets, pads: [], map, mapAspect,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
+  (window.TRACKS = window.TRACKS || []).unshift(T);   // the first track; more tracks add themselves (js/track-harbour.js)
+  return T;
 })();

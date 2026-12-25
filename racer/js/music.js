@@ -7,6 +7,11 @@
  *    drums. 32 bars (A A' B A, about 53 s), looping with no seam.
  *    The final lap gets a little brass-and-drum-roll sting, then the tune jumps up a key (to D) and a touch faster
  *    (152), with a glockenspiel doubling the tune and a tambourine on top.
+ *  - harbour: "Seaside Harbour". A breezy sea-shanty-pop in D at 138 with a lilt (swung eighths): a fiddle on the
+ *    tune (stomp-and-clap shanty verses with "heave-ho" repeated notes), a concertina chopping on the off-beats, a
+ *    plucky banjo-ish ukulele, an oom-pah bass, stomps and claps, a tambourine, and a soft wave swell every four bars.
+ *    The whistle takes the middle part. 32 bars (A A' B A, about 56 s), looping. Same final-lap lift: the brass sting,
+ *    then up a key (to E) and a touch faster (146), with the glockenspiel doubling the tune.
  *  - menu: a calmer, lightly swung ukulele strum with the whistle, in G at 96 (16 bars, about 40 s, loops).
  *  - results: a short podium jingle (about 7 s), then the menu tune carries on softly.
  *
@@ -16,7 +21,7 @@
  * Sound switch turns it off too. It starts on the first tap or key where the browser needs one, fades in quickly,
  * stops while the page is hidden and comes back on return.
  *
- * Hooks for game.js: MUSIC.menu(), MUSIC.race(), MUSIC.finalLap(), MUSIC.hush(), MUSIC.results(), MUSIC.pause(on). */
+ * Hooks for game.js: MUSIC.menu(), MUSIC.race(trackSong), MUSIC.finalLap(), MUSIC.hush(), MUSIC.results(), MUSIC.pause(on). */
 window.MUSIC = (function () {
   "use strict";
   const KEY = "cozy.racer.music";
@@ -38,7 +43,7 @@ window.MUSIC = (function () {
   const chords = (list) => list.map((c) => c.split("|").map((n) => { const m = /^([A-G][#b]?)(m?)$/.exec(n); return { pc: (midi(m[1] + "4") - 60 + 12) % 12, minor: !!m[2] }; }));
 
   const RACE = {
-    bpm: 144, liftBpm: 152, swing: 0.5,
+    bpm: 144, liftBpm: 152, swing: 0.5, race: true, root: 60,
     chords: chords([
       "C", "Am", "F", "G", "C", "Am", "Dm|G", "C",
       "C", "Am", "F", "G", "F", "G", "Em|Am", "Dm|G",
@@ -54,6 +59,25 @@ window.MUSIC = (function () {
       "C6 - A5 - F5 - A5 C6", "D6 - B5 - G5 - B5 D6", "E6 - C6 - A5 - C6 -", "D6 - - - G5 A5 B5 -",
       "G4 C5 E5 - G5 - E5 C5", "A5 - G5 E5 - C5 E5 -", "F5 - A5 - C6 - A5 F5", "G5 - - . D5 E5 F5 -",
       "E5 G5 C6 - B5 - G5 E5", "A5 - C6 - A5 G5 E5 C5", "D5 - F5 - B4 - D5 G5", "C5 - . G4 C5 - . .",
+    ]),
+  };
+  const HARBOUR = {
+    bpm: 138, liftBpm: 146, swing: 0.62, race: true, root: 62,
+    chords: chords([
+      "D", "Bm", "G", "A", "D", "Bm", "Em|A", "D",
+      "D", "Bm", "G", "A", "G", "D", "Em|A", "D",
+      "G", "A", "F#m", "Bm", "Em", "A", "G|A", "A",
+      "D", "Bm", "G", "A", "D", "Bm", "Em|A", "D",
+    ]),
+    lead: tune([
+      "D5 D5 D5 - A4 - D5 F#5", "E5 - D5 B4 - . B4 D5", "G5 G5 G5 - D5 - G5 B5", "A5 - - - E5 F#5 G5 E5",
+      "F#5 F#5 A5 - F#5 - D5 F#5", "B5 - A5 F#5 - D5 B4 D5", "E5 - G5 F#5 E5 - C#5 E5", "D5 - - - - - . .",
+      "D5 D5 D5 - A4 - D5 F#5", "E5 - D5 B4 - . B4 D5", "G5 G5 G5 - D5 - G5 B5", "A5 - - - E5 F#5 G5 E5",
+      "B5 B5 B5 - A5 - G5 F#5", "A5 A5 A5 - F#5 - E5 D5", "E5 - F#5 G5 A5 - C#6 -", "D6 - - - A5 - . .",
+      "B4 D5 G5 - G5 - F#5 G5", "A5 - C#5 - E5 - A5 -", "F#5 - A5 - C#6 - A5 F#5", "D5 - F#5 B5 - - . .",
+      "G5 - E5 - B4 - E5 G5", "A5 - C#6 - E6 - C#6 A5", "B5 - A5 G5 F#5 - G5 A5", "E5 - - - A4 C#5 E5 G5",
+      "D5 D5 D5 - A4 - D5 F#5", "E5 - D5 B4 - . B4 D5", "G5 G5 G5 - D5 - G5 B5", "A5 - - - E5 F#5 G5 E5",
+      "F#5 F#5 A5 - F#5 - D5 F#5", "B5 - A5 F#5 - D5 B4 D5", "E5 - G5 F#5 E5 - C#5 E5", "D5 - . A4 D5 - . .",
     ]),
   };
   const MENU = {
@@ -74,7 +98,7 @@ window.MUSIC = (function () {
     chords: chords(["C", "F|G", "C", "C"]),
     lead: tune(["G4 C5 E5 G5 C6 - G5 C6", "A5 - C6 A5 B5 - D6 B5", "C6 - - - - - - -", ". . . . . . . ."]),
   };
-  const SONGS = { race: RACE, menu: MENU, results: RESULTS };
+  const SONGS = { race: RACE, harbour: HARBOUR, menu: MENU, results: RESULTS };
 
   // ---------- the band: one per tune, everything into its own bus ----------
   function Band(ctx, out, t0) {
@@ -140,6 +164,24 @@ window.MUSIC = (function () {
       holdEnv(g, t, v, 0.03, dur, 0.12); lp.connect(g).connect(mix);
       notes.forEach((m) => { const f = hz(m); osc("sawtooth", f * 0.997, t, t + dur + 0.15, lp); osc("sawtooth", f * 1.003, t, t + dur + 0.15, lp); });
     }
+    // a fiddle: a bowed saw, warmed by a filter, with a little bow scratch and a vibrato that blooms
+    function fiddle(m, t, dur, v) {
+      const f = hz(m), g = ctx.createGain(), lp = ctx.createBiquadFilter(), end = t + dur + 0.1;
+      lp.type = "lowpass"; lp.frequency.value = Math.min(3400, f * 4); lp.Q.value = 0.9;
+      holdEnv(g, t, v, 0.035, dur, 0.08); lp.connect(g).connect(mix);
+      const o = osc("sawtooth", f, t, end, lp), o2 = osc("triangle", f * 1.002, t, end, lp);
+      if (dur > 0.2) { const lfo = ctx.createOscillator(), d = ctx.createGain(); lfo.frequency.value = 5.8; d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(f * 0.009, t + 0.25); lfo.connect(d); d.connect(o.frequency); d.connect(o2.frequency); lfo.start(t); lfo.stop(end); }
+      const s = ctx.createBufferSource(), bf = ctx.createBiquadFilter(), bg = ctx.createGain(); s.buffer = noiseBuf();
+      bf.type = "bandpass"; bf.frequency.value = Math.min(4200, f * 3); bf.Q.value = 1.5; pluckEnv(bg, t, v * 0.18, 0.05);
+      s.connect(bf).connect(bg).connect(mix); s.start(t, (t * 0.23) % 0.8); s.stop(t + 0.08);
+    }
+    // the sea: a slow soft swell of filtered noise
+    function swell(t, dur, v) {
+      const s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf(); s.loop = true;
+      lp.type = "lowpass"; lp.frequency.setValueAtTime(300, t); lp.frequency.linearRampToValueAtTime(1100, t + dur * 0.45); lp.frequency.linearRampToValueAtTime(260, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + dur * 0.45); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      s.connect(lp).connect(g).connect(mix); s.start(t); s.stop(t + dur + 0.05);
+    }
     function hit(t, v, dec, type, f, q) {
       const s = ctx.createBufferSource(), bf = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf();
       bf.type = type; bf.frequency.value = f; bf.Q.value = q || 0.7; pluckEnv(g, t, v, dec);
@@ -153,12 +195,13 @@ window.MUSIC = (function () {
       shaker(t, v) { hit(t, v, 0.05, "highpass", 5200); },
       rim(t, v) { hit(t, v, 0.03, "bandpass", 1700, 3); },
       crash(t, v) { hit(t, v, 1.4, "highpass", 4500); },
+      clap(t, v) { hit(t, v * 0.8, 0.02, "bandpass", 1400, 0.9); hit(t + 0.012, v * 0.7, 0.02, "bandpass", 1500, 0.9); hit(t + 0.024, v, 0.11, "bandpass", 1300, 0.8); },
     };
     function close(t) {
       bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.2);
       if (!(window.OfflineAudioContext && ctx instanceof OfflineAudioContext)) setTimeout(() => { try { bus.disconnect(); } catch (e) { /* gone */ } }, 1500);
     }
-    return { whistle, accordion, uke, bass, glock, brass, drum, close };
+    return { whistle, accordion, uke, bass, glock, brass, fiddle, swell, drum, close };
   }
 
   // chord helpers: the triad in a range, the bass root low
@@ -191,6 +234,32 @@ window.MUSIC = (function () {
       if (lift) B.glock(m + 12, t, 0.03);
     }
     function bass(m, d) { B.bass(m, t, d, 0.2); }
+  }
+  function playHarbour(B, bar, s, t, sx, lift, crash) {
+    const nb = HARBOUR.chords.length, b = bar % nb, cs = HARBOUR.chords[b], c = cs[Math.min(s < 8 ? 0 : 1, cs.length - 1)];
+    const k = lift ? 2 : 0, ch = { pc: (c.pc + k) % 12, minor: c.minor };
+    const bridge = b >= 16 && b < 24, fill = b % 8 === 7;
+    // oom-pah bass, the concertina chopping on the off-beats, a banjo-ish uke on the "and"s
+    if (s === 0) B.bass(low(ch.pc), t, 0.22, 0.2);
+    if (s === 8) B.bass(low(ch.pc) + 7, t, 0.22, 0.19);
+    if (s === 14 && !fill) B.bass(low(ch.pc) + (lift ? 12 : 4 + (ch.minor ? -1 : 0)), t, 0.12, 0.13);
+    if (s === 4 || s === 12) B.accordion(triad(ch, 57), t, sx * 1.3, bridge ? 0.026 : 0.034);
+    if (s === 6 || s === 14) B.accordion(triad(ch, 57), t, sx * 0.8, 0.018);
+    if (s % 4 === 2) B.uke(triad(ch, 64), t, bridge ? 0.045 : 0.032, s % 8 === 6);
+    // stomps on 1 and 3, claps on 2 and 4, a tambourine on the lilt
+    if (s === 0 || s === 8) B.drum.kick(t, 0.34);
+    if (s === 4 || s === 12) B.drum.clap(t, fill && s === 12 ? 0.16 : 0.12);
+    if (fill && (s === 13 || s === 14 || s === 15)) B.drum.snare(t, 0.06 + (s - 13) * 0.02);
+    if (s % 4 === 2) B.drum.tamb(t, lift ? 0.04 : 0.03); else if (s % 2 === 0) B.drum.shaker(t, 0.018);
+    if (crash && s === 0) B.drum.crash(t, 0.08);
+    if (s === 0 && b % 4 === 0) B.swell(t, sx * 30, 0.03);   // the sea breathing under the band
+    if (s % 2 === 0) {
+      const n = HARBOUR.lead[b][s / 2]; if (!n) return;
+      const m = n.m + k, dur = n.len * sx * 2 * 0.9;
+      if (bridge) { B.whistle(m, t, dur, 0.08); B.accordion([m - 12], t, dur, 0.022, 1800); }
+      else B.fiddle(m, t, dur, 0.06);
+      if (lift) B.glock(m + 12, t, 0.03);
+    }
   }
   function playMenu(B, bar, s, t, sx) {
     const b = bar % MENU.chords.length, cs = MENU.chords[b], c = cs[Math.min(s < 8 ? 0 : 1, cs.length - 1)];
@@ -225,10 +294,10 @@ window.MUSIC = (function () {
     }
   }
   // the final-lap sting: one bar of a brass "da-da-da-daaa" over a drum roll, in the new key
-  function playSting(B, s, t, sx) {
-    const k = 2, root = 60 + k;
-    if (s === 0) { B.drum.kick(t, 0.3); B.bass(low(k + 7), t, sx * 5, 0.2); }
-    if (s === 6) B.bass(low(k + 7), t, sx * 9, 0.2);
+  function playSting(B, s, t, sx, home) {
+    const k = 2, root = (home || 60) + k, pc = (root + 7) % 12;
+    if (s === 0) { B.drum.kick(t, 0.3); B.bass(low(pc), t, sx * 5, 0.2); }
+    if (s === 6) B.bass(low(pc), t, sx * 9, 0.2);
     B.drum.snare(t, 0.035 + s * 0.006);
     if (s === 0) B.brass([root - 5], t, sx * 1.6, 0.04);
     if (s === 2) B.brass([root], t, sx * 1.6, 0.04);
@@ -239,21 +308,21 @@ window.MUSIC = (function () {
   // ---------- the deck: keeps time and plays the current tune (live, or into an offline render) ----------
   function Deck(ctx, out) {
     let song = null, band = null, n = 0, next = 0, lift = false, sting = 0, crash = false;
-    const bpm = () => (song === RACE && lift ? RACE.liftBpm : song.bpm);
+    const bpm = () => (song.race && lift ? song.liftBpm : song.bpm);
     function set(id, t) {
       if (band) band.close(t);
       song = SONGS[id] || null; band = song ? Band(ctx, out, t) : null; n = 0; next = t; lift = false; sting = 0; crash = false;
     }
     function finalLap(t) {
-      if (song !== RACE || lift) return;
+      if (!song || !song.race || lift) return;
       lift = true; sting = 16; crash = true; next = Math.max(next, t);
     }
     function play(until) {
       while (song && next < until) {
         const sx = 60 / bpm() / 4, s = n % 16, bar = Math.floor(n / 16);
         const t = next + (s % 4 === 2 ? (song.swing - 0.5) * sx * 4 : 0);
-        if (sting) { playSting(band, 16 - sting, t, sx); sting--; next += sx; if (!sting) n = 0; continue; }
-        if (song === RACE) { playRace(band, bar, s, t, sx, lift, crash); if (s === 0) crash = false; }
+        if (sting) { playSting(band, 16 - sting, t, sx, song.root); sting--; next += sx; if (!sting) n = 0; continue; }
+        if (song.race) { (song === HARBOUR ? playHarbour : playRace)(band, bar, s, t, sx, lift, crash); if (s === 0) crash = false; }
         else if (song === MENU) playMenu(band, bar, s, t, sx);
         else playResults(band, bar, s, t, sx);
         next += sx; n++;
@@ -264,7 +333,7 @@ window.MUSIC = (function () {
     // after a rest, carry on from the top of the bar the tune stopped in
     function rewind(t) { if (!sting) n -= n % 16; next = t; if (band) { band.close(t); band = Band(ctx, out, t); } }
     function close(t) { if (band) band.close(t); band = null; song = null; }
-    return { set, finalLap, play, rewind, close, get song() { return song; }, get id() { return song === RACE ? "race" : song === MENU ? "menu" : song === RESULTS ? "results" : null; } };
+    return { set, finalLap, play, rewind, close, get song() { return song; }, get id() { for (const k in SONGS) if (SONGS[k] === song) return k; return null; } };
   }
 
   // the house output chain: a gentle compressor, then a safety limiter (the style guide's outChain)
@@ -344,9 +413,9 @@ window.MUSIC = (function () {
   return {
     KEY, isOn, setOn,
     menu() { go("menu"); },
-    race() { go("race"); },
+    race(id) { go(SONGS[id] && SONGS[id].race ? id : "race"); },   // each track has its own tune (track.song)
     results() { go("results"); },
-    finalLap() { if (want === "race" && deck && ac) deck.finalLap(timer ? ac.currentTime + 0.05 : 0); },
+    finalLap() { if (SONGS[want] && SONGS[want].race && deck && ac) deck.finalLap(timer ? ac.currentTime + 0.05 : 0); },
     hush() { want = null; paused = false; stop(); if (deck && ac) deck.close(ac.currentTime + 0.3); },
     pause(on) { paused = !!on; if (paused) stop(); else run(true); },
     playing: () => !!timer,
