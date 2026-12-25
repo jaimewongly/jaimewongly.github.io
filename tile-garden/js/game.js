@@ -82,7 +82,7 @@
     S.game = G; save();
     $("win").hidden = true; $("stuck").hidden = true;
     renderAll(); layout(); updateUI();
-    if (G.won) { say("This garden is already in bloom. Pick another, or <b>start it over</b>.", "yay"); bloomField(false); }
+    if (G.won) { say("This garden is already in bloom. Pick another, or <b>start it over</b>.", "yay"); bloomField(false); if (G.owed) { const g = G; setTimeout(() => owedCard(g), 400); } }
     else say(G.hist.length ? "Welcome back! Your garden waited for you." : HINT0);
   }
 
@@ -330,7 +330,7 @@
   }
 
   function restart() {
-    G.kinds = G.start.slice(); G.alive = pos.map(() => true); G.hist = []; G.elapsed = 0; G.shuffles = MAX_SHUFFLES; G.won = false;
+    G.kinds = G.start.slice(); G.alive = pos.map(() => true); G.hist = []; G.elapsed = 0; G.shuffles = MAX_SHUFFLES; G.won = false;  delete G.owed;
     sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); $("sky").textContent = ""; busy = false;
     $("win").hidden = true; renderAll(); updateUI(); save();
     say("A fresh start. " + HINT0);
@@ -350,10 +350,28 @@
     showT.forEach(clearTimeout); showT = [];
     if (skipOff) { skipOff(); skipOff = null; }
   }
+  function winCard(isBest, prev) {
+    if (G.owed) { delete G.owed; save(); }
+    $("win-hazel").innerHTML = A.hazel("cheer", { happy: true });
+    $("win-title").textContent = G.mode === "daily" ? "Today's garden bloomed!" : "The garden bloomed!";
+    $("win-what").textContent = D.LAYOUTS[G.layout].name + (G.mode === "endless" ? ` · garden ${G.label}` : G.mode === "daily" ? " · daily garden" : ` · deal ${G.label}`);
+    $("win-time").textContent = fmt(G.elapsed);
+    $("win-best").textContent = isBest ? (prev ? "A new best time!" : "Your first time on the board!") : `Best: ${fmt(prev)}`;
+    $("next-lbl").textContent = G.mode === "daily" ? "Play it again" : "Next garden";
+    openModal("win", $("next-btn"));
+    placeWinCard();
+  }
+  // left during the bloom show: its card comes now (without the show), once Help or Settings is closed
+  function owedCard(g) {
+    if (G !== g || !G.won || !G.owed) return;
+    if (!$("help").hidden || !$("settings").hidden) { setTimeout(() => owedCard(g), 300); return; }
+    winCard(G.owed.isBest, G.owed.prev);
+  }
   function win() {
     G.won = true; stopTimer(); busy = true; sel = -1;
     const k = bestKey(), prev = S.best[k], secs = Math.floor(G.elapsed), isBest = !prev || secs < prev;
     if (isBest) S.best[k] = secs;
+    G.owed = { isBest, prev: prev || 0 };   // the card is owed until it shows (a reload mid-show brings it back)
     S.cleared[G.layout] = true;
     // a Daily is filed under the day it was dealt for (its key), even when it's finished after midnight
     if (G.mode === "daily") S.daily[G.key.startsWith("daily-") ? G.key.slice(6) : String(today())] = secs;
@@ -368,14 +386,7 @@
       // How to play or Settings opened during the show: the card waits until it is closed
       if (!$("help").hidden || !$("settings").hidden) { showT.push(setTimeout(card, 300)); return; }
       busy = false;
-      $("win-hazel").innerHTML = A.hazel("cheer", { happy: true });
-      $("win-title").textContent = G.mode === "daily" ? "Today's garden bloomed!" : "The garden bloomed!";
-      $("win-what").textContent = D.LAYOUTS[G.layout].name + (G.mode === "endless" ? ` · garden ${G.label}` : G.mode === "daily" ? " · daily garden" : ` · deal ${G.label}`);
-      $("win-time").textContent = fmt(G.elapsed);
-      $("win-best").textContent = isBest ? (prev ? "A new best time!" : "Your first time on the board!") : `Best: ${fmt(prev)}`;
-      $("next-lbl").textContent = G.mode === "daily" ? "Play it again" : "Next garden";
-      openModal("win", $("next-btn"));
-      placeWinCard();
+      winCard(isBest, prev);
       SND.buzz("success");   // the very end of the show
     };
     if (still) return card(); // reduced motion: the bloomed garden stands still and the card comes at once
