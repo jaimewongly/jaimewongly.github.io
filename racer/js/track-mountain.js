@@ -37,8 +37,8 @@
   mark("sw3");     road(40, 70, 40, 5.0, 6);       // switchback three: hairpin right, nearly at the top
   mark("ridge");   road(20, 80, 20, 1.4, 2);       // the ridge: snow by the road, the railway joins on the right
   mark("tunnel");  road(12, 196, 12, 1.1, 0);      // the railway tunnel through the peak (a gentle bend: the exit hides)
-  mark("vista");   road(10, 80, 10, 0, -4);        // pop out: the glacier lake far below on the left
-  mark("lakeside"); road(50, 190, 50, 3.0, -24);   // the long sweeping descent beside the lake
+  mark("vista");   road(10, 80, 10, 0, -10);       // pop out: down towards the glacier lake on the left
+  mark("lakeside"); road(50, 190, 50, 3.0, -18);   // the long sweeping descent beside the lake
   mark("falls");   road(30, 50, 30, -3.2, -6);     // an S past the second waterfall
   road(30, 50, 30, 3.2, 0);
   mark("home");    road(40, 70, 40, 2.6, 0);       // round home into the village
@@ -59,7 +59,7 @@
   range(at.tunnel, at.vista, (s) => { s.zone = "tunnel"; s.wall = 1.5; });
   range(at.vista, at.falls, (s) => { s.zone = "lake"; });
   // the glacier lake on the left, closest at the bottom of the descent
-  range(at.vista, at.vista + 100, (s, i) => { s.lake = 3.3 + 1.3 * Math.min(1, (i - at.vista) / 100); });   // right there as you pop out
+  range(at.vista, at.vista + 100, (s, i) => { s.lake = 2.5 + 2.1 * Math.min(1, (i - at.vista) / 100); });   // right there as you pop out
   range(at.vista + 100, at.falls, (s, i) => { const p = (i - at.vista - 100) / (at.falls - at.vista - 100); s.lake = 4.6 - 1.6 * Math.sin(p * Math.PI); });
   range(at.falls, at.falls + 30, (s, i) => { s.lake = 4.6 + (i - at.falls) * 0.6; });
   // the railway: on the right from the ridge, through the tunnel, down beside the lake

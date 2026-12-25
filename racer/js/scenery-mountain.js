@@ -341,6 +341,7 @@ window.MOUNTAIN = (() => {
   function drawSky(g, W, H, horizon, skyX, t, DPR) {
     now = performance.now() / 1000;
     if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
+    if (inTun && !exitSeen) { g.fillStyle = "#2a2028"; g.fillRect(-20, -20, W + 40, H + 40); return; }   // deep in the tunnel: the rock hides the sky
     const rows = Math.min(horizon + 40, sky.skyRows + 20);
     g.drawImage(sky.grad, 0, 0, sky.grad.width, rows * DPR, -20, -20, W + 40, rows);
     const sr = H * 0.2, sunX = mod(W * 0.25 - skyX * 0.05, W * 1.6) - W * 0.3;
@@ -457,7 +458,7 @@ window.MOUNTAIN = (() => {
   // ---------- the tunnel's rings (drawn from the sprite pass, far to near) ----------
   const TW = 2.7, SH = 2000, CROWN = 3500, NA = 9;   // half-width (road half-widths), shoulder and crown heights (world)
   const bufA = new Float32Array((NA + 3) * 2), bufB = new Float32Array((NA + 3) * 2);
-  let farBuf = bufA, nearBuf = bufB, have = false, ringT = -1, exitArch = null, LAMPIMG = null, GLOW = null, BLOOM = null, VIGN = null, PLAQUE = null;
+  let farBuf = bufA, nearBuf = bufB, have = false, exitSeen = true, ringT = -1, exitArch = null, LAMPIMG = null, GLOW = null, BLOOM = null, VIGN = null, PLAQUE = null;
   // the arch's outline from the left foot, up and over, to the right foot, into buf; returns its sizes
   function arch(buf, cx, sy, w1, vk) {
     const hw = TW * w1, sh = SH * vk, cr = (CROWN - SH) * vk;
@@ -480,7 +481,8 @@ window.MOUNTAIN = (() => {
   }
   // a ring: the band of rock wall between this cross-section and the one just beyond it
   function ring(g, sp, sx, sy, ww, clip, t, DPR, portal) {
-    if (t !== ringT) { ringT = t; have = false; exitArch = null; }
+    if (t !== ringT) { ringT = t; have = false; exitSeen = !!exitArch; exitArch = null; }
+    if (!sp.lamp && !sp.exit && !portal && ww < 40) return;   // far off, only every third ring: fewer, still seamless bands
     const cw = g.canvas.width / DPR, chh = g.canvas.height / DPR, hz = Math.round(chh * 0.42);
     const w1 = ww, vk = w1 / (1300 * cw / 2) * (chh - hz);   // ww is the road's half-width here (WORLD_W 1300)
     const sz = arch(nearBuf, sx, sy, w1, vk);
@@ -498,6 +500,7 @@ window.MOUNTAIN = (() => {
           const lx = sx + Math.cos(a) * sz.hw * 0.97, ly = sy - sz.sh + Math.sin(a) * sz.cr * 0.97;
           if (lx + ls < 0 || lx - ls > cw || ly + ls < 0 || ly - ls > chh) continue;   // off the screen: skip it
           g.globalAlpha = 0.55; g.drawImage(GLOW, lx - ls, ly - ls * 0.8, ls * 2, ls * 2); g.globalAlpha = 1;
+          if (ls < 1.5) continue;
           if (ls > 2) g.drawImage(LAMPIMG, lx - ls * 0.3, ly - ls * 0.14, ls * 0.6, ls * 0.34);
         }
       }
@@ -647,7 +650,7 @@ window.MOUNTAIN = (() => {
       if (inTun && exitArch && ringT >= 0) { const r = exitArch.r * 2.4; g.globalAlpha = 0.55; g.drawImage(BLOOM, exitArch.x - r, exitArch.y - r, r * 2, r * 2); g.globalAlpha = 1; }
       const pulse = Math.pow(Math.max(0, Math.cos(lampQ * Math.PI * 2)), 6);
       g.globalAlpha = dark * 0.85; g.drawImage(VIGN, -2, -2, W + 4, H + 4); g.globalAlpha = 1;
-      g.fillStyle = `rgba(255,190,120,${(0.1 * pulse * dark).toFixed(3)})`; g.fillRect(0, 0, W, H);
+      if (pulse * dark > 0.03) { g.fillStyle = `rgba(255,190,120,${(0.1 * pulse * dark).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     }
     if (flash > 0) {   // the bright burst of fresh air
       g.fillStyle = `rgba(255,252,240,${(0.8 * flash * flash).toFixed(3)})`; g.fillRect(0, 0, W, H);
