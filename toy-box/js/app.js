@@ -43,6 +43,7 @@
     loadBoard(str, best);
   }
   function loadBoard(str, best) {
+    if (store.owed) { delete store.owed; save(); }
     $("loading").hidden = true;
     blocks = T.parse(str); start = blocks.map((b) => b.pos); fewest = best;
     const saved = store.boards[lkey()];
@@ -135,6 +136,8 @@
     // a block we think is still held, but this is the same pointer pressing again or the only finger on the glass:
     // the phone never told us the last finger lifted, so let that block go first
     if (drag && (e.pointerId === drag.id || (e.pointerType !== "mouse" && e.isPrimary))) dropStale();
+    // the solved board after Admire: a tap brings the card back (on a phone it holds the only Next button)
+    if (done && $("win").hidden && !showTimers.length) { $("win").hidden = false; return; }
     if (done || drag || (e.pointerType === "mouse" && e.button !== 0)) return;
     const p = pt(e), c = Math.floor(p.x / S), r = Math.floor(p.y / S);
     let k = -1;
@@ -244,6 +247,7 @@
     if (endless()) store.endlessDone[store.diff] = (store.endlessDone[store.diff] || 0) + 1;
     else if (newBest) store.best[key] = moves;
     delete store.boards[key];
+    store.owed = key;   // solved but not moved on from: coming back opens the next one (see the start)
     save(); updateBars();
     $("board-wrap").classList.add("won");
     // the mask whooshes out through the gap with fire in its eyes, the torches flare, and the others give a little hop
@@ -385,7 +389,7 @@
     fxAdd(parts);
   }
   function hideWin() { endShow(); fxStop(); $("win").hidden = true; }
-  $("admire-btn").addEventListener("click", hideWin);
+  $("admire-btn").addEventListener("click", () => { hideWin(); if (done) say("Tap the board when you're ready for the next one."); });
   function nextLevel() {
     const d = store.diff;
     if (endless()) { store.endless[d] = null; delete store.boards[lkey()]; save(); hideWin(); openEndless(); return; }
@@ -510,7 +514,18 @@
   $("how-pic").innerHTML = howPic();
   SND.set(store.sound);
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
+  // left after a win (often on the card): the finished one is counted already, so open the next one, as the card's
+  // Next level / New puzzle would have; after the last level, the level list
+  let toList = false;
+  if (store.owed && store.owed === lkey()) {
+    const d = store.diff;
+    if (endless()) store.endless[d] = null;
+    else if (store.level[d] < L[d].length - 1) store.level[d]++;
+    else toList = true;
+    delete store.owed; save();
+  }
   openLevel();
+  if (toList && store.seenHow) openLevels();
   if (!store.seenHow) { $("help").showModal(); $("help").scrollTop = 0; }
   window.TOYBOX_APP = { get pos() { return pos; }, get blocks() { return blocks; }, get moves() { return moves; }, get done() { return done; }, get fewest() { return fewest; }, get fx() { return fxParts.length; }, store, openLevel };   // for testing
   // for the test robot, on this computer only: play the win show of the open level

@@ -37,7 +37,7 @@ window.Snowman = (() => {
     if (nose > 0) o += `<path d="M${x - 1} ${y + 0.5} L${(x + 1 + 15 * nose).toFixed(1)} ${y + 4} L${x - 1} ${y + 6.2}Z" fill="#ff9a4d" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
     return o;
   };
-  function scarf(x, y, k) {                         // Snowball's own red scarf with white stripes
+  function scarf(x, y, k) {                         // Pudding's own red scarf with white stripes
     const w = 25 * k;
     return `<g transform="translate(${x} ${y})"><path d="M${-w} -5 Q0 4 ${w} -5 L${w} 5 Q0 14 ${-w} 5Z" fill="#e8576b" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>` +
       (k > 0.9 ? `<path d="M6 8 L12 32 L1 33 L-2 10Z" fill="#e8576b" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/><path d="M2.6 18.5 l5.4 -0.6 M4.2 26 l5.4 -0.6 M-14 1 l-0.8 5 M-6.5 3.2 l-0.4 5 M15 0.6 l0.8 5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>` : "") + `</g>`;

@@ -134,7 +134,7 @@
   // ---------- the animals ----------
   const A = {};
 
-  // The clown bear (Big Top Meadow): tan, round ears, the game's own two-horn jester hat, the house bear nose (Snowball's soft triangle, Jaime 2026-12-22; his red clown nose retired), pleated ruff, striped ball
+  // The clown bear (Big Top Meadow): tan, round ears, the game's own two-horn jester hat, the house bear nose (Pudding's soft triangle, Jaime 2026-12-22; his red clown nose retired), pleated ruff, striped ball
   A.bear = (() => {
     const FUR = "#d9a066", IN = "#fbe3c4", YEL = "#ffd166", RED = "#ff6b6b", TEAL = "#4ecdc4";
     const ear = (cx) => `M${cx - 22},70 C${cx - 22},56 ${cx - 12},46 ${cx},46 C${cx + 12},46 ${cx + 22},56 ${cx + 22},70 C${cx + 22},84 ${cx + 12},92 ${cx},92 C${cx - 12},92 ${cx - 22},84 ${cx - 22},70 Z`;

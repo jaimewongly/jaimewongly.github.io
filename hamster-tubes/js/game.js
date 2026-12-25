@@ -48,6 +48,8 @@
 
   // ---------- the current game ----------
   let diff = "easy", n = 5, idx = 0, seed = 0, puz = null, cur = [], pins = [], hist = [], hints = 0, done = false;
+  // loading: a new puzzle is being made; the old board stays on show but takes no moves (its size is already the new one's)
+  let loading = false;
   let focusI = -1, celebrating = false, loadTicket = 0, litNow = null, houseNo = {};
   let cells = [], px = 44;
 
@@ -72,12 +74,13 @@
       if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done ? saved.idx : -1); seed = hash(`hamster-${n}-${idx}`); }
       else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${day}-${n}`); }
       else { idx = 0; seed = (Math.random() * 4294967296) >>> 0; }
-      $("board-wrap").classList.add("busy");
+      $("board-wrap").classList.add("busy"); loading = true;
       const p = await make(n, seed);
       if (ticket !== loadTicket) return;           // they picked something else meanwhile
       $("board-wrap").classList.remove("busy");
       puz = p; cur = puz.start.slice(); pins = cur.map(() => 0); hist = []; hints = 0; done = false;
     }
+    loading = false;
     puz.start[puz.bowl] = puz.sol[puz.bowl]; cur[puz.bowl] = puz.sol[puz.bowl];
     houseNo = {}; puz.houses.forEach((h, k) => { houseNo[h] = k + 1; });
     celebrating = false; litNow = null;
@@ -135,7 +138,7 @@
     const cell = Math.floor(Math.max(20, Math.min(matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 150 : 80, (Math.min(w, h) - chrome) / n)));   // 20: a 9×9 still fits a small phone without covering the buttons
     document.documentElement.style.setProperty("--cell", cell + "px");
     // turned mid-show: the running paths were drawn for the old size, so seat everyone now
-    if (cell !== px) { px = cell; if (puz) { renderAll(true); if (done && celebrating) settleShow(); else if (done) settleHamsters(); } }
+    if (cell !== px) { px = cell; if (puz && !loading) { renderAll(true); if (done && celebrating) settleShow(); else if (done) settleHamsters(); } }
   }
   window.addEventListener("resize", fitBoard);
   window.addEventListener("load", fitBoard);
@@ -182,7 +185,7 @@
   // ---------- moves ----------
   const snap = () => [cur.slice(), pins.slice()];
   function turn(i, back) {
-    if (done || celebrating || !puz) return;
+    if (done || celebrating || loading || !puz) return;
     if (pins[i]) { nudge(cells[i]); setHint("That tile is pinned. Press and hold it to unpin it.", true); return; }
     const k = (S.opts.left ? -1 : 1) * (back ? -1 : 1);
     if (TB.rot(cur[i], k) === cur[i]) { nudge(cells[i]); return; }   // nothing to turn (never happens with these tiles)
@@ -195,7 +198,7 @@
     checkWin();
   }
   function pin(i) {
-    if (done || celebrating || !puz) return;
+    if (done || celebrating || loading || !puz) return;
     hist.push(snap());
     pins[i] = pins[i] ? 0 : 1;
     SND.pin(); SND.buzz("select");
@@ -203,12 +206,12 @@
     if (pins[i]) setHint("Pinned. Press and hold again to unpin it.");
   }
   function undo() {
-    if (done || celebrating || !hist.length) return;
+    if (done || celebrating || loading || !hist.length) return;
     [cur, pins] = hist.pop();
     SND.tick(); SND.buzz("light"); renderAll(); persist();
   }
   function restart() {
-    if (done || celebrating) return;
+    if (done || celebrating || loading) return;
     hist.push(snap());
     cur = puz.start.slice(); pins = cur.map(() => 0);
     SND.tick(); SND.buzz("light"); renderAll(true); persist();
@@ -218,7 +221,7 @@
   // Hint: first point out a pinned tile that faces the wrong way, otherwise turn one tile for you,
   // choosing one next to the tubes already joined to the bowl when there is one.
   function hint() {
-    if (done || celebrating) return;
+    if (done || celebrating || loading) return;
     const wrongPin = cur.findIndex((m, i) => pins[i] && m !== puz.sol[i]);
     if (wrongPin >= 0) {
       hist.push(snap()); pins[wrongPin] = 0;
@@ -253,8 +256,8 @@
     const c = e.target.closest(".cell"); if (!c || !puz) return;
     if (e.button === 2) return;
     const i = +c.dataset.i;
-    if (i === puz.bowl) { press = { i, x: e.clientX, y: e.clientY, bowl: true }; return; }   // the bowl pours snacks, even after the win
-    if (done || celebrating) return;
+    if (i === puz.bowl) { if (loading) return; press = { i, x: e.clientX, y: e.clientY, bowl: true }; return; }   // the bowl pours snacks, even after the win
+    if (done || celebrating || loading) return;
     press = { i, x: e.clientX, y: e.clientY, held: false, t: setTimeout(() => { if (press && press.i === i) { press.held = true; pin(i); if (navigator.vibrate) try { navigator.vibrate(12); } catch { /* fine */ } } }, 450) };
   });
   board.addEventListener("pointermove", e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) { clearTimeout(press.t); press = null; } });

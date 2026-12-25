@@ -16,7 +16,7 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-/* nothing may make the page wider than the screen (Snowball pops up a few pixels past the edge of a phone at a win):
+/* nothing may make the page wider than the screen (Pudding pops up a few pixels past the edge of a phone at a win):
    a wider page gets zoomed out to fit on an iPhone, so the whole game shrinks and jiggles. The page still scrolls up and down. */
 html { overflow-x: hidden; overflow-y: auto; }
 body { overflow-x: clip; overflow-y: visible; }

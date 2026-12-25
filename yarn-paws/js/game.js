@@ -91,6 +91,9 @@
 
   function start(fresh) {
     closeWin(); SND.stopWin();
+    // each start decides for itself whether it waits for a puzzle: one asked for by an earlier pick (a mode or
+    // size left while it was being made) mustn't restart the game when it arrives, or stop it being saved
+    waiting = null;
     let g, n;
     if (mode() === 'levels') {
       waiting = null; loading(false);
@@ -99,7 +102,7 @@
       const L = LEVELS[idx];
       key = 'L' + idx; n = L.n;
       g = S.games[key];
-      if (fresh || !g || g.solved || g.p !== L.p) g = S.games[key] = { p: L.p, s: L.s, n, paths: null, ms: 0, solved: false, hints: 0 };
+      if (fresh || !g || (g.solved && !owedHere()) || g.p !== L.p) g = S.games[key] = { p: L.p, s: L.s, n, paths: null, ms: 0, solved: false, hints: 0 };
     } else if (mode() === 'daily') {
       const day = today();
       key = 'D' + day; n = DAILY.n;
@@ -118,7 +121,7 @@
       const b = base();
       key = 'E' + b; n = S.settings.size;
       g = S.games[key];
-      const okSaved = g && !g.solved && typeof g.p === 'string' && g.p.length === n * n;
+      const okSaved = g && (!g.solved || owedHere()) && typeof g.p === 'string' && g.p.length === n * n;
       if (fresh || !okSaved) {
         const q = ready[b] ? take(b) : null;
         if (!q) { waiting = b; ask(b); loading(true); return; }
@@ -137,7 +140,11 @@
     renderPickers();   // first, so the board knows how much room is left under them
     layout();
     check(false); refresh(); save();
+    // left during the cheer: the card it owed comes now (without the show); moved on elsewhere: it's dropped
+    if (g.solved && owedHere()) { const o = S.owed; later(400, () => showWin(o.ms, o.isBest, o.prevBest)); }
+    else if (S.owed) { S.owed = null; save(); }
   }
+  const owedHere = () => !!(S.owed && S.owed.key === key);
 
   function loading(on) {
     $('making').hidden = !on;
@@ -595,6 +602,7 @@
     const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
+    S.owed = { key, ms, isBest, prevBest };   // the card is owed until it shows (a reload mid-cheer brings it back)
     if (mode() === 'endless') S.endless[base()] = (S.endless[base()] || 0) + 1;
     if (mode() === 'levels') S.levels[S.settings.level] = Math.min(S.levels[S.settings.level] || 1e12, ms);
     if (mode() === 'daily') {
@@ -636,6 +644,7 @@
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time on this one!') : 'Best ' + fmt(prevBest);
     $('winNext').textContent = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Next level' : 'Play again') : mode() === 'daily' ? 'Try Endless' : 'Next puzzle';
     $('win').hidden = false;
+    if (S.owed) { S.owed = null; save(); }
     SND.buzz('success');   // the end of the win: the card settles
     $('winNext').focus();
   }

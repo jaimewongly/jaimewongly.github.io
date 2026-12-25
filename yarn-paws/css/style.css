@@ -195,9 +195,9 @@ button.modecard[aria-checked="true"]::after {
 /* the house frame's own top padding steps aside for the page's 26px (see .app) */
 .app > .hf { padding-top: 0; }
 /* with no notch the page keeps its old top spacing (32px; 26px on narrow phones; 36px on iPads) */
-.app { padding-top: max(32px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); }
-@media (max-width: 420px) { .app { padding-top: max(26px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
-@media (min-width: 700px) { .app { padding-top: max(36px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
+.app { padding-top: max(32px, var(--house-top, 0px)); }
+@media (max-width: 420px) { .app { padding-top: max(26px, var(--house-top, 0px)); } }
+@media (min-width: 700px) { .app { padding-top: max(36px, var(--house-top, 0px)); } }
 
 /* ---------- iPad and big screens (2026-12-23): bigger buttons and text beside the bigger board ---------- */
 @media (min-width: 700px) and (min-height: 700px) {

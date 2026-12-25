@@ -239,6 +239,9 @@
   board.addEventListener("pointerdown", (ev) => {
     if (!G || G.done || ev.button > 0 || $("loading").hidden === false) return;
     ev.preventDefault();
+    // a second finger: the first finger's stroke is finished first (committed, so a loop it closed wins now)
+    if (stroke) endStroke();
+    if (!G || G.done) return;
     try { board.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
     const p = boardPoint(ev);
     stroke = { id: ev.pointerId, cur: cellAt(p), path: [cellAt(p)], drawn: [], mode: null, before: G.edges.slice(), changed: false, p0: p, moved: false, steps: 0 };

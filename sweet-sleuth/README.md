@@ -1,6 +1,6 @@
 # Sweet Sleuth
 
-A cozy chocolate code-breaking puzzle. A customer at Snowball's chocolate shop has secretly picked a box of chocolates, in order. Fill a row, serve it, and read the stars:
+A cozy chocolate code-breaking puzzle. A customer at Pudding's chocolate shop has secretly picked a box of chocolates, in order. Fill a row, serve it, and read the stars:
 
 - **Gold star:** a right flavour in the right spot.
 - **Chocolate star:** a right flavour in the wrong spot.

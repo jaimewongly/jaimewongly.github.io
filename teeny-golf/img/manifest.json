@@ -1,5 +1,5 @@
 {
- "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py. World 10 adds the group bakery (caddie Cheese in the chef's hat), ui/sign-bakery and a taller world map with a 10th spot, made by _src/bakery.py. Worlds 17 and 18 add the groups market (Lantern Night Market, caddie Jingles, ids jingles-market-*) and music (Music Room, caddie Lion, ids lion-music-*), with ui/sign-market and ui/sign-music, made by _src/world17_18.py; their notes say which drawings come from the other arcade games. Worlds 14 to 16 add the groups ski (caddie Snowball, ids snowball-ski-*), sea (caddie Lenteja, ids lenteja-sea-*; she took over from Mochi, who retired on 2026-12-24) and garden (caddie Luigi, ids luigi-garden-*) and their ui/sign-* pieces, made by _src/world14_16.py; they reuse drawings from Snowfall Stars, Fish Tanks, Two by Two and Beetle Match (each note says which). World 11 adds the group dimsum (caddie Leelee, ids leelee-dimsum-*) and ui/sign-dimsum, made by _src/dimsum.py; its dim sum are copied from Bento Box. World 12 adds the group toys (caddie Tumble, ids tumble-toys-*) and ui/sign-toys, made by _src/toys.py; its plushies are copied from Stuffy Sort. World 13 adds the group sky (caddie Pepper, ids pepper-sky-*) and ui/sign-sky, made by _src/sky.py; its blimp is Breezy Blimp's and its balloons are Balloon Heights'.",
+ "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py. World 10 adds the group bakery (caddie Cheese in the chef's hat), ui/sign-bakery and a taller world map with a 10th spot, made by _src/bakery.py. Worlds 17 and 18 add the groups market (Lantern Night Market, caddie Jingles, ids jingles-market-*) and music (Music Room, caddie Lion, ids lion-music-*), with ui/sign-market and ui/sign-music, made by _src/world17_18.py; their notes say which drawings come from the other arcade games. Worlds 14 to 16 add the groups ski (caddie Pudding, ids snowball-ski-*), sea (caddie Lenteja, ids lenteja-sea-*; she took over from Mochi, who retired on 2026-12-24) and garden (caddie Luigi, ids luigi-garden-*) and their ui/sign-* pieces, made by _src/world14_16.py; they reuse drawings from Snowfall Stars, Fish Tanks, Two by Two and Beetle Match (each note says which). World 11 adds the group dimsum (caddie Leelee, ids leelee-dimsum-*) and ui/sign-dimsum, made by _src/dimsum.py; its dim sum are copied from Bento Box. World 12 adds the group toys (caddie Tumble, ids tumble-toys-*) and ui/sign-toys, made by _src/toys.py; its plushies are copied from Stuffy Sort. World 13 adds the group sky (caddie Pepper, ids pepper-sky-*) and ui/sign-sky, made by _src/sky.py; its blimp is Breezy Blimp's and its balloons are Balloon Heights'.",
  "mapPositions": [
   [
    92,
@@ -8040,7 +8040,7 @@
   {
    "id": "snowball-ski-flag",
    "group": "ski",
-   "name": "Snowball, caddie: holding the flag",
+   "name": "Pudding, caddie: holding the flag",
    "svg": "ski/snowball-ski-flag.svg",
    "viewBox": [
     -50,
@@ -8057,7 +8057,7 @@
   {
    "id": "snowball-ski-cheer",
    "group": "ski",
-   "name": "Snowball, caddie: cheer with the mug of cocoa",
+   "name": "Pudding, caddie: cheer with the mug of cocoa",
    "svg": "ski/snowball-ski-cheer.svg",
    "viewBox": [
     -50,
@@ -8074,7 +8074,7 @@
   {
    "id": "snowball-ski-roll",
    "group": "ski",
-   "name": "Snowball, caddie: rolling the ball back",
+   "name": "Pudding, caddie: rolling the ball back",
    "svg": "ski/snowball-ski-roll.svg",
    "viewBox": [
     -50,
@@ -8091,7 +8091,7 @@
   {
    "id": "snowball-ski-face",
    "group": "ski",
-   "name": "Snowball: face circle",
+   "name": "Pudding: face circle",
    "svg": "ski/snowball-ski-face.svg",
    "viewBox": [
     0,
@@ -9429,7 +9429,7 @@
     28.0,
     28.0
    ],
-   "note": "a bouncy bumper of radius 20 while up; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
+   "note": "a bouncy bumper of radius 20 while up; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Pudding), resized, outline kept"
   },
   {
    "id": "toys-windup",
@@ -9650,7 +9650,7 @@
     0,
     0
    ],
-   "note": "fills the screen behind the course; the shelf plushies are copied from Stuffy Sort (stuffy-sort/js/plushies.js, Jingles, Gator, Lenteja, Snowball), resized, outline kept"
+   "note": "fills the screen behind the course; the shelf plushies are copied from Stuffy Sort (stuffy-sort/js/plushies.js, Jingles, Gator, Lenteja, Pudding), resized, outline kept"
   },
   {
    "id": "toys-boxed-train",
@@ -9803,7 +9803,7 @@
     50,
     150
    ],
-   "note": "the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
+   "note": "the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Pudding), resized, outline kept"
   },
   {
    "id": "toys-jack-big-lid",
@@ -9854,7 +9854,7 @@
     100,
     164
    ],
-   "note": "draw it at 76/172 of its size; the anchor is the neck, where the spring meets it; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
+   "note": "draw it at 76/172 of its size; the anchor is the neck, where the spring meets it; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Pudding), resized, outline kept"
   },
   {
    "id": "toys-jack-open",
@@ -9888,7 +9888,7 @@
     100,
     90
    ],
-   "note": "draw it at 44/172 of its size; it sits at 28,28.4 of toys-jack-open; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Snowball), resized, outline kept"
+   "note": "draw it at 44/172 of its size; it sits at 28,28.4 of toys-jack-open; the plush bear head is copied from Stuffy Sort (stuffy-sort/js/plushies.js, Pudding), resized, outline kept"
   },
   {
    "id": "toys-star",
@@ -10708,7 +10708,7 @@
    "floor": "toys-floor",
    "wall": "toys-wall",
    "prop": "toy block",
-   "reused": "stuffy-sort/js/plushies.js (Jingles, Gator, Lenteja, Snowball); block look from toy-box/js/art.js"
+   "reused": "stuffy-sort/js/plushies.js (Jingles, Gator, Lenteja, Pudding); block look from toy-box/js/art.js"
   },
   "sky": {
    "name": "Blimp Skyport",

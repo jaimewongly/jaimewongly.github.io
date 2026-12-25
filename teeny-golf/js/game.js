@@ -340,8 +340,9 @@
     persist();
   }
 
-  $('restartBtn').addEventListener('click', () => { if (S.phase === 'card') return; loadHole(S.hi); saveCur(); });
-  $('mapBtn').addEventListener('click', () => { if (S.phase === 'roll' || S.phase === 'ready') saveCur(); buildMap(); show('map'); });
+  // the ball dropping in (under a second) finishes first, so the hole is counted and its card comes
+  $('restartBtn').addEventListener('click', () => { if (S.phase === 'card' || S.phase === 'sinking') return; loadHole(S.hi); saveCur(); });
+  $('mapBtn').addEventListener('click', () => { if (S.phase === 'sinking') return; if (S.phase === 'roll' || S.phase === 'ready') saveCur(); buildMap(); show('map'); });
   $('skipBtn').addEventListener('click', () => {
     if (S.phase !== 'ready') return;
     const n = S.strokes + 1;

@@ -65,7 +65,7 @@
   // Orders and Daily: every friend places orders too (Jaime). The friends with pictures come first, in their old
   // places (so saves keep their friend), then the rest of the closet's cast once its list is here; those peek over the
   // order card in the closet's own drawing. A saved order remembers its friend by name as well.
-  const cidOf = (F) => String(F.name).toLowerCase();
+  const cidOf = (F) => VISITORS.cidOf(F.name, F.cid);   // the closet id: the name in small letters, but Pudding's is still "snowball"
   let FL = FR.map((F) => Object.assign({}, F, { cid: cidOf(F) })), castIn = false, castAsked = false, waitingFor = null;
   let OL = FL.slice(), ordWait = null;
   const cur = () => (S.mode === "free" ? FL : OL)[friend] || OL[0];
@@ -787,7 +787,8 @@
       say(`<b>${F.name}</b>: ${thanks[(friend + G.n) % thanks.length]}`);
     };
     setHint("");
-    if (reduced()) { thank(); setTimeout(() => showRibbon(F), 200); return; }
+    // reduced motion: the card after a moment, unless the order was left (or changed) in that moment
+    if (reduced()) { thank(); const rt = ++winTok; setTimeout(() => { if (rt === winTok) showRibbon(F); }, 200); return; }
     // the lid shuts and the bow pops (CSS), then the friend can't wait: off comes the lid and they gobble
     // the lot, bite by bite at Make your own's pace and with its munching (Jaime), then the card.
     // A tap or key anywhere skips to the card.

@@ -279,7 +279,7 @@
     'Tip: the 8 squares around a star can never hold another star, so dot them.',
     'Tip: if a patch fits inside one row, that row’s star has to be in that patch.',
     'Tip: two patches squeezed into the same two rows use up both of those rows.',
-    'Tip: stuck? Tap Hint and Snowball will point the way.',
+    'Tip: stuck? Tap Hint and Pudding will point the way.',
     'Tip: Undo (or Ctrl+Z) takes back any move, even a whole dotted drag.',
   ];
   const CONTROLS = 'Tap for a star · long-press or right-click for a “no star” dot';
@@ -328,7 +328,7 @@
 
   /* ---------- the Hint button ----------
      First it points at anything that can't be right (a clash, then a star or dot that doesn't fit the answer),
-     and only when the board is all good does Snowball place one star: the one in the tightest row, column or patch. */
+     and only when the board is all good does Pudding place one star: the one in the tightest row, column or patch. */
   function solution() {
     if (!sol) { const st = StarEngine.solve(p).st; sol = Array.from(st, (v) => v === StarEngine.STAR); }
     return sol;
@@ -366,7 +366,7 @@
     }
     if (pick < 0) return;
     commit([[pick, stateOf(pick), 1]], { sound: () => { SND.press(); SND.buzz('select'); } });
-    if (!game.solved) { board.flash([pick]); say(`Snowball placed a star: its ${unitName(bestU)} had the fewest open squares left.`); }
+    if (!game.solved) { board.flash([pick]); say(`Pudding placed a star: its ${unitName(bestU)} had the fewest open squares left.`); }
   }
   $('hintBtn').addEventListener('click', hint);
 
@@ -513,7 +513,7 @@
   /* ---------- the win ----------
      The stars hop while the first snowball rolls in; on the waltz's three beats the snowballs stack into a snowman
      (js/snowman.js: Jaime's pick, 2026-12-23) as the window warms patch by patch with a few gentle sparkles and
-     Snowball pops up. A scarf, a carrot nose, and one of the window's stars as his hat; then the snow starts to
+     Pudding pops up. A scarf, a carrot nose, and one of the window's stars as his hat; then the snow starts to
      fall and the card comes, about 3.4 seconds in all. The snow keeps falling, over the card too.
      A tap (or key) anywhere skips straight to the end. */
   let winTimers = [], winRunning = false, winSkip = null, snowing = 0;
@@ -554,7 +554,8 @@
     // the waltz starts as the first snowball lands, so the three snowballs land on its three beats
     let sung = false;
     const here = game, sing = () => { if (!sung && game === here) { sung = true; [['medium', 0.01], ['light', 0.61], ['medium', 1.21]].forEach(([k, at]) => SND.buzz(k, at)); SND.win(); } };
-    if (reduced) { sing(); board.update({ instant: true }); glow(true); later(400, card); return; }
+    // no snowman (snowman.js didn't load): the calm ending, so the card still comes
+    if (reduced || !window.Snowman) { sing(); board.update({ instant: true }); glow(true); later(400, card); return; }
     const B0 = Snowman.BEAT[0] * 1000;
     setTimeout(sing, B0);
     winRunning = true; refresh();
@@ -566,7 +567,7 @@
       const g = joyStar(i);
       g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop');
     }));
-    // then the window lights up warm, patch by patch, snow starts to fall and Snowball pops up to cheer
+    // then the window lights up warm, patch by patch, snow starts to fall and Pudding pops up to cheer
     // (Jaime, 2026-12-23: slower and stretched) the warm light travels calmly from patch to patch for as long as the
     // snowman is being built: each patch takes over a second to warm, and the last one is lit as his hat lands
     const t1 = Math.max(80 + stars.length * STEP + 150, B0), GDUR = 1100;
@@ -609,7 +610,7 @@
   document.addEventListener('pointerdown', skip, true);
   document.addEventListener('keydown', skip, true);
 
-  /* Snowball stands on the window sill: outside the window, to its right, when there's room (desktop),
+  /* Pudding stands on the window sill: outside the window, to its right, when there's room (desktop),
      otherwise at the bottom corner; after "Admire it" he hops off a small screen into the header. */
   function showPom() {
     const d = document.createElement('div'), wrap = $('wrap').getBoundingClientRect();
@@ -712,7 +713,7 @@
     winTimers.forEach(clearTimeout); winTimers = []; winSkip = null; winRunning = false;
     const wasOpen = !$('win').hidden;
     $('win').hidden = true;
-    // on a small screen Snowball stands over the corner of the window: he hops up into the header instead
+    // on a small screen Pudding stands over the corner of the window: he hops up into the header instead
     const pom = $('fx').querySelector('.pom:not(.out)');
     if (pom && wasOpen && !quiet) { pom.remove(); $('logo').innerHTML = Art.pom('tada'); }
     // "Admire it": the snowman slides away too, so the buttons under the window are clear

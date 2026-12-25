@@ -12,8 +12,8 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   background: var(--menu-page-bg, repeating-linear-gradient(90deg, var(--menu-bg) 0 22px, var(--menu-stripe) 22px 44px));
 }
-.menu-wrap { max-width: 480px; margin: 0 auto; padding: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))) 0 calc(24px + env(safe-area-inset-bottom)); }   /* title plate 26px below the notch; no notch, the header's own spacing (house rule, 2026-12-23) */
-@media (min-width: 700px) { .menu-wrap { padding-top: max(18px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); } }
+.menu-wrap { max-width: 480px; margin: 0 auto; padding: max(14px, var(--house-top, 0px)) 0 calc(24px + env(safe-area-inset-bottom)); }   /* title plate 26px below the notch; no notch, the header's own spacing (house rule, 2026-12-23) */
+@media (min-width: 700px) { .menu-wrap { padding-top: max(18px, var(--house-top, 0px)); } }
 .menu-wrap .hf { padding-top: 0; }
 .menu-wrap .hf .hi-arrow { transform: scaleX(-1); width: 24px; height: 24px; }
 

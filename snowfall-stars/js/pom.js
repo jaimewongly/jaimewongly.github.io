@@ -1,5 +1,5 @@
 // eye rings: a cream oval behind every open eye, as Tumble has (Jaime, 2026-12-21)
-/* Snowball the polar bear (Jaime's pick, 2026-12-21), who took over from Pom the penguin. Mabel's body from Parcel Post
+/* Pudding the polar bear (Jaime's pick, 2026-12-21; he was called Snowball until 2026-12-24, and his id is still snowball), who took over from Pom the penguin. Mabel's body from Parcel Post
    (the shared house mascot body), cool cream-white fur, ears placed like the other house bears (big, low and wide),
    tall oval eyes, pink cheeks, and a coral scarf with cream stripes along the wrap and both hanging ends.
    Art.pom('idle' | 'tada') (and Art.snowball) returns a whole <svg>, cropped like Pom was; 'tada' swings one arm up 80°. */

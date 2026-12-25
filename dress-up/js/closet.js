@@ -113,7 +113,8 @@
     ] },
     // (2026-12-23) Parcel Post's postal cap and satchel are Camel's now (Jaime); Mabel wears the shared things
     { id: "mabel", name: "Mabel", game: "", pieces: [] },
-    { id: "snowball", name: "Snowball", game: "Snowfall Stars", pieces: [
+    // id "snowball": the polar bear, shown as Pudding (he was Snowball until 2026-12-24; the id stays snowball so saved outfits and progress are kept)
+    { id: "snowball", name: "Pudding", game: "Snowfall Stars", pieces: [
       { id: "scarf", label: "Scarf", crop: "40 136 120 100", options: [
         { id: "coral", label: "Coral", c: { sc: "#ff7a6b", scs: "#fff4e8" } }, { id: "sky", label: "Sky", c: { sc: "#7fb6e8", scs: "#fff4e8" } },
         { id: "mint", label: "Mint", c: { sc: "#8fd3bd", scs: "#fff4e8" } }, { id: "red", label: "Red", c: { sc: "#e5534b", scs: "#fff4e8" } },
@@ -378,7 +379,7 @@
   // (Jaime, 2026-12-23) every pair a bit bigger (1.15x) and a touch higher, all in the round ones' brown; the gold
   // glasses and the pink hearts are gone (a saved pair of gold glasses becomes the round ones)
   function glasses(f, kind) {
-    // Jaime, batch 13; (2026-12-23) Capy's and Skunky's hearts lower, Snowball's and Daisy's round and square ones lower
+    // Jaime, batch 13; (2026-12-23) Capy's and Skunky's hearts lower, Pudding's and Daisy's round and square ones lower
     const NUDGE = { lion: { square: -4 }, skunky: { heart: 6 }, daisy: { heart: 3, round: 3, square: 3 }, capy: { heart: 5 },
       snowball: { round: 3, square: 3, heart: 3 } };
     const K = 1.15, UP = { round: 3, square: 3, heart: 4 }, BROWN = "#7a4e32";

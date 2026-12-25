@@ -13,7 +13,7 @@
     gift: { name: "gift box", slots: 4, flav: 7, rows: 9 },
     grand: { name: "grand box", slots: 5, flav: 8, rows: 10 },
   };
-  // the customers: the house cast (pictures from the arcade's peek set). Snowball keeps the shop.
+  // the customers: the house cast (pictures from the arcade's peek set). Pudding keeps the shop.
   const CUSTOMERS = [
     { id: "sock-drawer", name: "Tumble" }, { id: "parcel-post", name: "Camel" }, { id: "yarn-paws", name: "Luigi" },   // (2026-12-24) Mochi retired: Luigi keeps her place
     { id: "cozy-kitchen", name: "Pepper" }, { id: "tile-garden", name: "Hazel" }, { id: "teacup-cryptics", name: "Rosie" },
@@ -23,7 +23,7 @@
   // the rest of the cast comes from the closet's own list (js/visitors.js), so no friend can go missing: anyone without
   // a picture here is drawn whole by the closet (id: their closet id). Until the list is here, the friends above visit.
   const castIn = VISITORS.cast().then((L) => {
-    for (const f of L || []) if (!CUSTOMERS.some((c) => c.name.toLowerCase() === f.cid)) CUSTOMERS.push({ id: f.cid, cid: f.cid, name: f.name });
+    for (const f of L || []) if (!CUSTOMERS.some((c) => VISITORS.cidOf(c.name, c.cid) === f.cid)) CUSTOMERS.push({ id: f.cid, cid: f.cid, name: f.name });
   });
 
   // ---------- save ----------
@@ -227,7 +227,7 @@
     persist(); render();
   }
   function serve() {
-    if (st.done) { newGame(); return; }
+    if (st.done) { if (cardDue === st) return; newGame(); return; }   // a quick second tap on the winning Serve waits for the card
     if (!st.cur.every(Boolean)) return;
     const g = st.cur.slice(), { e, n } = score(g, st.secret);
     st.guesses.push({ g, e, n });
@@ -266,14 +266,15 @@
   }
 
   // ---------- win: the customer throws chocolates everywhere ----------
+  let cardDue = null;   // the box whose win card is on its way
   function celebrate() {
     hop();
     say(`You got it in ${st.guesses.length}! That's exactly my box. Hooray!`);
     S.sfx.win();
     if (!reduced.matches) rain();
     // the card waits a moment for the rain; a new box or another tab in that moment means no card (it was for the old box)
-    const was = st;
-    setTimeout(() => { if (st === was) showCard(true); }, reduced.matches ? 200 : 700);
+    const was = st; cardDue = st;
+    setTimeout(() => { if (cardDue === was) cardDue = null; if (st === was) showCard(true); }, reduced.matches ? 200 : 700);
     setTimeout(() => { if (st === was) S.buzz("success"); }, 1900);   // once the jingle and the rain have settled
   }
   let rainRun = 0;

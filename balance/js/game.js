@@ -75,7 +75,7 @@
   function loadLevel(set, i) {
     setName = "base"; li = i;
     level = LV.base[i];
-    S.cur = { id: level.id }; save();
+    S.cur = { id: level.id }; delete S.owed; save();
     Composite.clear(engine.world, false);
     engine.gravity.y = level.gravity;
     stones = level.platform.map(makeStone); stones.forEach(st => { st.home = { x: st.position.x, y: st.position.y }; }); waveT0 = clock(); waveDx = 0; waveSaid = false;
@@ -391,7 +391,8 @@
   // This stops "Balanced!" followed by a slow topple.
   const HOLD_MS = 1500, WIN_MS = 500, DRIFT = 3, TURN = 0.035;
   let stillSince = 0, looseSince = 0, winWhy = "", holdSince = 0, holdA = [], holdB = [];   // winWhy: which check ended the level (for tools/check.js)
-  function stopCount() { countStart = 0; stillSince = 0; looseSince = 0; holdSince = 0; peek = null; peekAgain = 0; falls = false; }
+  let vetoes = 0;   // holds in a row the tower passed for real but the look-ahead turned down
+  function stopCount() { countStart = 0; stillSince = 0; looseSince = 0; holdSince = 0; peek = null; peekAgain = 0; falls = false; vetoes = 0; }
   const calm = (lim, alim) => blocks.every(b => b.state !== "world" || (b.body.speed < lim && Math.abs(b.body.angularVelocity) < alim));
   const settled = () => calm(0.06, 0.003);
   const nearlyStill = () => calm(0.08, 0.004), fairlyCalm = () => calm(0.25, 0.012);
@@ -481,7 +482,7 @@
       } else if (now >= peekAgain && nearlyStill() && standing()) startPeek();
       if (holdSince) {
         const el = now - holdSince, off = () => { holdSince = 0; stillSince = 0; looseSince = 0; };   // (the indicator stays as it is: no flicker)
-        if (!standing() || blocks.some(b => b.state === "world" && b.body.speed > 2)) return off();
+        if (!standing() || blocks.some(b => b.state === "world" && b.body.speed > 2)) { vetoes = 0; return off(); }
         blocks.forEach((b, i) => {
           if (b.state !== "world") return;
           const acc = el < WIN_MS ? holdA[i] : el >= HOLD_MS - WIN_MS ? holdB[i] : null;
@@ -493,7 +494,11 @@
           if (b.state !== "world" || !A.n || !Bm.n) return false;
           return Math.hypot(A.x / A.n - Bm.x / Bm.n, A.y / A.n - Bm.y / Bm.n) > DRIFT || Math.abs(A.a / A.n - Bm.a / Bm.n) > TURN;
         });
-        return crept || (falls && now - fallsAt < 3000) ? off() : win();   // (or the look-ahead says it will fall)
+        if (crept) { vetoes = 0; return off(); }
+        // the look-ahead says it will fall: play on. But a tower that really stays put through three holds in a row
+        // (about 5 s) is standing, whatever the look-ahead thinks, so the level can't get stuck
+        if (falls && now - fallsAt < 3000 && ++vetoes < 3) return off();
+        return win();
       }
       winWhy = stillSince && now - stillSince >= SETTLE_MS ? "still" : looseSince && now - looseSince >= LOOSE_MS ? "nearly still" : now - countStart >= HARD_MS && standing() && fairlyCalm() ? "time limit" : "";
       if (winWhy) {
@@ -528,7 +533,7 @@
     cue.hidden = true;
     phase = "won"; stopCount();
     const id = levelId(setName, li), first = !S.done[id];
-    S.done[id] = true; save();
+    S.done[id] = true; S.owed = id; save();   // solved but not moved on from: coming back opens the next one
     SND.win();
     setHint("It balanced! Party time!"); trayNote("It balanced! Party time!");
     celebrate(clock());   // (the same clock the drawing uses)
@@ -841,10 +846,14 @@
 
   // ---------- go ----------
   $("mascot").innerHTML = ART.mascot();
-  const ci = LV.base.findIndex(l => l.id === (S.cur || {}).id);
+  let ci = LV.base.findIndex(l => l.id === (S.cur || {}).id);
+  // left after a win (often on the card): on to the next level, as the card's Next level would have; after the last, the list
+  let toList = false;
+  if (ci >= 0 && S.owed === LV.base[ci].id) { if (ci < LV.base.length - 1 && unlocked(ci + 1)) ci++; else toList = ci === LV.base.length - 1; }
   // pick up where they were; if that's gone, the first level not yet done that's open
   const first = LV.base.findIndex((l, i) => !S.done[l.id] && unlocked(i));
   loadLevel("base", ci >= 0 && unlocked(ci) ? ci : Math.max(0, first));
+  if (toList) openLevels();
   fit();
   if (document.fonts) document.fonts.ready.then(fit);
   window.addEventListener("load", fit);

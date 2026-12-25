@@ -24,7 +24,7 @@
     "spider-solitaire.", "stuffy-sort-", "sunmoon:", "sunnyslice.", "sunnystacks.", "sweet-sleuth.", "teacup-cryptics-",
     "teeny-golf.", "tile-garden-", "toy-box-", "wordgrid.", "yarn-paws.", "bonk-a-clown.", "sound-lab-",
     // retired games whose pages are still on the website (not in the app): their saves come along between browsers
-    "cookierush.", "cozyKitchen.", "flyingpigs.", "lets-go-fishing-", "mossandpip.", "snackSnake.",
+    "cookierush.", "cozyKitchen.", "lets-go-fishing-", "mossandpip.", "snackSnake.",
   ];
   // never packed and never written: the app's own copy of every save (app-bridge.js), its flag, this page's backup,
   // and whether this device downloaded the offline copy (a fact about this device, not progress)

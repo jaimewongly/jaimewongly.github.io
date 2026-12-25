@@ -39,7 +39,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .tab.rep[aria-pressed="true"] { background: #f4c443; box-shadow: 0 3px 0 #d9a52c; color: #6b4410; }
 .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 
-/* the counter: Snowball, his speech bubble and the customer's closed box */
+/* the counter: Pudding, his speech bubble and the customer's closed box */
 .counter { display: flex; align-items: flex-end; gap: 6px; padding: 0 10px; height: 78px; flex: none; }
 .host { border: 0; background: none; padding: 0; height: 74px; width: 72px; flex: none; display: flex; justify-content: center; align-items: flex-end; }
 .host img { max-height: 74px; max-width: 76px; display: block; transform-origin: 50% 100%; animation: bob 3.6s ease-in-out infinite; }

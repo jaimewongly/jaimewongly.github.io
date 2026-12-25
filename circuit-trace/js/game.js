@@ -87,6 +87,10 @@
 
   function start(fresh) {
     closeWin(); SND.hush();
+    // each start decides for itself whether it waits for a puzzle: one asked for by an earlier pick (a mode or
+    // size left while it was being made) mustn't restart the game when it arrives, or stop it being saved
+    waiting = null;
+    delete S.owed;
     let g, n;
     if (mode() === 'levels') {
       waiting = null; loading(false);
@@ -597,7 +601,7 @@
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     if (mode() === 'endless') S.endless[base()] = (S.endless[base()] || 0) + 1;
-    if (mode() === 'levels') S.levels[S.settings.level] = Math.min(S.levels[S.settings.level] || 1e12, ms);
+    if (mode() === 'levels') { S.levels[S.settings.level] = Math.min(S.levels[S.settings.level] || 1e12, ms); S.owed = 'L' + S.settings.level; }   // owed: solved but not moved on from: coming back opens the next one
     if (mode() === 'daily') {
       const d = S.daily = S.daily || {};
       d.best = Math.min(d.best || 1e12, ms);
@@ -685,6 +689,8 @@
 
   $('gameName').textContent = NAME;
   $('orn').innerHTML = Art.FRIENDS.led({ on: true, color: '#ff7f95' });
+  // left after a Levels win (often on the card): on to the next level, as the card's Next level would have
+  if (S.owed && mode() === 'levels' && S.owed === 'L' + S.settings.level && S.settings.level < LEVELS.length - 1) S.settings.level++;
   start(false);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   if (!S.settings.seenHow) openHow();
