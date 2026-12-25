@@ -466,7 +466,16 @@ body:not(.mu-cards-big) .mu-door-card b { font-size: 15px; }
 @keyframes jz-drift { 0%, 100% { translate: 0 0; opacity: .9; } 50% { translate: 2px -6px; opacity: .6; } }
 @keyframes jz-swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes jz-name { 0% { opacity: 0; } 100% { opacity: 1; } }
-.mu-still .jz-p, .mu-still .jz-cone, .mu-still .jz-lead, .mu-still .jz-tassel, .mu-still .jz-notes > g { animation-play-state: paused !important; }
+/* the audience: dark silhouettes at the tables, nodding gently along (every other one a half beat later); no taps */
+.mu-bg .jz-fans { pointer-events: none; }
+.mu-bg .jz-fan { animation: jz-nod calc(var(--beat, .9s) * 2) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.5 * var(--beat, .9s)); }
+.mu-bg .jz-cup { opacity: 0; transform: translateY(2px); transition: opacity .25s ease, transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.mu-bg .jz-calm { transition: opacity .25s ease; }
+.mu-scene.jz-cheers .jz-cup { opacity: 1; transform: none; }
+.mu-scene.jz-cheers .jz-calm { opacity: 0; }
+@keyframes jz-nod { from { transform: rotate(-2deg); } to { transform: rotate(2deg) translateY(.6px); } }
+.mu-still .jz-fan, .mu-still .jz-p, .mu-still .jz-cone, .mu-still .jz-lead, .mu-still .jz-tassel, .mu-still .jz-notes > g { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
+  .mu-bg .jz-fan { animation: none !important; } .mu-bg .jz-cup { transition: opacity .25s ease; transform: none; }
   .mu-bg .jz-p, .mu-bg .jz-cone, .mu-bg .jz-lead, .mu-bg .jz-tassel, .mu-scene[data-solo] .jz-p, .mu-scene[data-solo] .jz-solo .jz-notes > g, .mu-scene[data-solo] .jz-solo .jz-tag { animation: none !important; }
 }

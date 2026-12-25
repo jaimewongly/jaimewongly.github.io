@@ -40,10 +40,10 @@
     };
     try { return draw(); } finally { if (real) SP.getItem = real; }
   }
-  function friend(id, x, fy) {
+  function friend(id, x, fy, h = H, reshape) {
     const V = window.COZY_VISIT; if (!V) return "";
-    const b = A.stand(x, fy, H);
-    let s = ""; try { s = everyday(id, () => V.drawFriend(id, { viewBox: "-50 -40 300 290" })) || ""; } catch (e) { s = ""; }
+    const b = A.stand(x, fy, h);
+    let s = ""; try { s = everyday(id, () => V.drawFriend(id, { viewBox: "-50 -40 300 290" })) || ""; if (reshape && s) s = reshape(s) || ""; } catch (e) { s = ""; }
     if (!/^\s*<svg[\s>]/.test(s)) return "";
     return s.replace(/^\s*<svg/, `<svg x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}"`);
   }
@@ -232,6 +232,30 @@
     <path d="M-16,-6 C-18,-26 -18,-42 -14,-52 C-10,-56 -6,-54 -6,-48 C-8,-36 -8,-22 -6,-8 Z" fill="#3a4680" ${S(2.2)}/><path d="M-13,-12 C-14,-24 -14,-38 -11,-47" fill="none" stroke="${GOLD}" stroke-width="1.4" stroke-linecap="round"/>
     <rect x="-16" y="-12" width="34" height="9" rx="4" fill="#2f3a6e" ${S(2.2)}/><path d="M-16,-3 H18" stroke="${WOOD2}" stroke-width="2.4"/>`);
 
+  // ---------- the audience: friends at the tables, seen from behind ----------
+  // The real friends in their everyday colours, turned around (js/museum-backs.js: the back of the head, the tail over
+  // the back, no tummy or feet), whole, sitting in the velvet chairs with their bottoms on the seat. They are in the
+  // house lights, so a touch softer and dimmer than the band (#jzDim), with a warm rim of stage light along their heads
+  // and shoulders (a gold copy nudged up behind them, #jzRim). They nod along to the beat; after a solo Capy raises his
+  // teacup (a second Capy, arm up, cross-fades in). They take no taps (pointer-events: none) and stay below the stage.
+  // [id, chair x, chair y, chair scale, the way the chair faces]
+  const FANS = [["capy", 36, 528, .9, 1], ["daisy", 130, 528, .9, -1], ["hazel", 152, 574, .85, 1], ["tumble", 362, 540, .9, -1]];
+  let fanN = 0;
+  function fan(f, i) {
+    const B = window.MUSEUM_BACKS; if (!B) return "";
+    const [id, cx, cy, k, dir] = f, h = 92 * k, s = h / 290, x = cx + dir * 1.5 * k, seat = cy - 12 * k;
+    // the closet's feet line is y 238; seated, the bottom of the body (y 236) rests on the seat top
+    const feet = seat + 2 * s;
+    const look = (cheer) => friend(id, x, feet, h, (svg) => { const n = ++fanN; return B.seated(svg, id, cheer).replace(new RegExp(`bk${id}(?=[a-z]?[")])`, "g"), `bk${id}${n}_`); });
+    const one = look(false); if (!one) return "";
+    // (the back view is already mirrored inside its own box, and the box is centred on x)
+    const pose = (cheer, cls) => `<g class="${cls}"><g filter="url(#jzRim)" transform="translate(0 -2.4)">${look(cheer)}</g><g filter="url(#jzDim)">${cheer ? look(true) : one}</g></g>`;
+    const body = id === "capy" ? pose(false, "jz-calm") + pose(true, "jz-cup") : pose(false, "jz-sit");
+    return `<g class="jz-fan" style="transform-origin:${x.toFixed(1)}px ${seat.toFixed(1)}px;--i:${i}">${body}</g>`;
+  }
+  const silDefs = `<defs><filter id="jzDim" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.86 0 0 0 0.02  0 0.85 0 0 0.02  0 0 0.85 0 0.03  0 0 0 1 0"/></filter>
+    <filter id="jzRim" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.86  0 0 0 0 0.58  0 0 0 .9 0"/></filter></defs>`;
+
   function room(o = {}) {
     const folds = (x0, x1, y0, y1, n, c) => { let d = ""; for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n; d += `M${x},${y0} C${x - 3},${y0 + (y1 - y0) * .35} ${x + 3},${y0 + (y1 - y0) * .65} ${x},${y1} `; } return Ln(d, c, 2); };
     // the back wall: dark wood with raised panels, a brass dado rail and two wall lamps
@@ -264,12 +288,14 @@
       if ((r + c) % 3 === 0) t += `<path d="M${cx - 10},${cy - 2} q5,3 9,1 t9,3" fill="none" stroke="#e2cda6" stroke-width="1.2" stroke-linecap="round"/>`;
       if (r % 2 === 0) dots += `<circle cx="${cx + 19.5}" cy="${cy}" r="1.8" fill="${BRASS}"/>`; }
     const floor = `<rect x="0" y="${FY}" width="${W}" height="${HH - FY}" fill="#f5e8cf"/>${t}${dots}<path d="M0,${FY} H390" ${S(2.8)}/>`;
-    const tables = `${sideChair(36, 528, .9, 1)}${sideChair(130, 528, .9, -1)}${table(82, 510, 1, 0)}
-      ${sideChair(270, 540, .9, 1)}${sideChair(362, 540, .9, -1)}${table(316, 522, 1, 2)}
-      ${sideChair(152, 574, .85, 1)}${sideChair(240, 574, .85, -1)}${table(196, 556, .85, 1)}`;
+    const fans = (n) => o.cast ? `<g class="jz-fans">${FANS.map((f, i) => [f, i]).filter(([f]) => FANS.indexOf(f) >= 0 && n.indexOf(f[0]) >= 0).map(([f, i]) => fan(f, i)).join("")}</g>` : "";
+    // the chairs, then the table (it is further from us), then whoever sits in front of it
+    const tables = `${sideChair(36, 528, .9, 1)}${sideChair(130, 528, .9, -1)}${table(82, 510, 1, 0)}${fans(["capy", "daisy"])}
+      ${sideChair(270, 540, .9, 1)}${sideChair(362, 540, .9, -1)}${table(316, 522, 1, 2)}${fans(["tumble"])}
+      ${sideChair(152, 574, .85, 1)}${sideChair(240, 574, .85, -1)}${table(196, 556, .85, 1)}${fans(["hazel"])}`;
     const bd = band(!!o.cast);
     return `<svg class="mu-bg" viewBox="0 0 ${W} ${HH}" font-family='${FONT}'>
-      <g aria-hidden="true">${back}<g class="jz-cones">${bd.cones}</g>${board}${drapeL}${drapeR}
+      ${silDefs}<g aria-hidden="true">${back}<g class="jz-cones">${bd.cones}</g>${board}${drapeL}${drapeR}
       ${bd.players}
       ${valance}${bd.lamps}
       <rect x="0" y="0" width="${W}" height="16" fill="${WOOD}"/><path d="M0,16 H390" ${S(2.5)}/><path d="M0,9 H390" stroke="${BRASS}" stroke-width="2.4"/>
