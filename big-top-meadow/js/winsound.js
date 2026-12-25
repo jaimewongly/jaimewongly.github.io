@@ -7,7 +7,7 @@ window.WinSound = (() => {
   "use strict";
   const { N } = window.WinFX;
   // loudness match for this game (1 = as in the lab): its peak sits level with today's win and the pop
-  const GAIN = 0.7;
+  const GAIN = 0.912;
 
   // a held note (for brass and pipes): rises over attack, holds, then fades over rel
   function held(v, o) {

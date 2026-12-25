@@ -4,7 +4,7 @@
 window.SND = (() => {
   "use strict";
   let ctx = null, master = null, on = true;
-  const VOLUME = 0.0988;
+  const VOLUME = 0.0292;
 
   function ensure() {
     if (!on) return null;
@@ -42,7 +42,7 @@ window.SND = (() => {
     src.buffer = buf; src.loop = true;
     hp.type = "highpass"; hp.frequency.value = 70; lp.type = "lowpass"; lp.frequency.value = 600; lp.Q.value = 0.4;
     const t = ctx.currentTime;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 2.5);       // fade in softly on the first tap
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.26, t + 2.5);       // fade in softly on the first tap
     for (const [f, depth] of [[0.071, 0.05], [0.113, 0.04]]) { const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = f; og.gain.value = depth; o.connect(og).connect(g.gain); o.start(t); }
     src.connect(hp).connect(lp).connect(g).connect(master); src.start(t);
     sea = src;
@@ -189,8 +189,8 @@ window.SND = (() => {
     tick() { note(880, 0, 0.08, 0.35); },
     flip() { buzz("medium"); [392, 523, 659].forEach((f, i) => note(f, i * 0.07, 0.2, 0.5, "triangle")); [659, 523, 392].forEach((f, i) => note(f, 0.25 + i * 0.07, 0.2, 0.45, "triangle")); },
     poof() { buzz("light"); noise(0, 0.25, 0.4, 2400, 1.2); },
-    tap() { note(660, 0, 0.06, 0.3); },
+    tap() { note(660, 0, 0.06, 0.23); },
     // the first note (40 ms late, after the last drop's tick), the third, and the high last note
-    win() { [["medium", 0.04], ["light", 0.22], ["medium", 0.48]].forEach(([k, at]) => buzz(k, at)); [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 0.7, "triangle")); note(1319, 0.48, 0.5, 0.4); }
+    win() { [["medium", 0.04], ["light", 0.22], ["medium", 0.48]].forEach(([k, at]) => buzz(k, at)); [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, 1.14, "triangle")); note(1319, 0.48, 0.5, 0.655); }
   };
 })();

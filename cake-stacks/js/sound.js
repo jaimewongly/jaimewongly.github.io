@@ -4,9 +4,9 @@
 window.SND = (() => {
   "use strict";
   let ctx = null, master = null, on = true;
-  const VOLUME = 0.0988;
+  const VOLUME = 0.0245;
   // the win sound ("Order Up!", js/winsound.js) plays into the master gain; WIN_GAIN matches its loudness
-  const WIN_GAIN = 3;   // peak -11.6 dBFS, like the old win (-11.6); a cake place peaks -10.7
+  const WIN_GAIN = 4.87;   // peak -11.6 dBFS, like the old win (-11.6); a cake place peaks -10.7
   let winH = null;
   function hush() { if (winH) { winH.stop(); winH = null; } }
 
@@ -93,12 +93,12 @@ window.SND = (() => {
     // the win show (js/candle.js): the big cake lands with a squash, a soft, low "pomf"; then a little gust
     // blows its candle out. No buzz of their own (the show sends those).
     pomf() { note(150, 0, 0.16, 0.6); note(98, 0.01, 0.2, 0.3, "triangle"); },
-    whoof() { breath(0.3, 0.3); },
+    whoof() { breath(0.3, 1.54); },
     place(h) { buzz("light"); note(SCALE[h] || 523, 0, 0.2, 0.9, "triangle"); note((SCALE[h] || 523) * 2, 0.01, 0.12, 0.25); },
     pencil() { note(880, 0, 0.08, 0.35); },
     erase() { note(330, 0, 0.12, 0.5, "triangle"); },
-    tick() { note(660, 0, 0.06, 0.3); },
-    boop() { note(262, 0, 0.18, 0.55, "triangle"); note(247, 0.09, 0.2, 0.45, "triangle"); },
+    tick() { note(660, 0, 0.06, 0.521); },
+    boop() { note(262, 0, 0.18, 0.945, "triangle"); note(247, 0.09, 0.2, 0.773, "triangle"); },
     happy() { buzz("light", 0.05); note(784, 0, 0.16, 0.5); note(988, 0.08, 0.2, 0.45); },
     // "Order Up!" (js/winsound.js, starts 10 ms in): the first ding, the marimba run, the brass ta-daaa, the last ding
     win() { [["medium", 0.05], ["light", 0.41], ["medium", 1.10], ["light", 1.96]].forEach(([k, at]) => buzz(k, at));

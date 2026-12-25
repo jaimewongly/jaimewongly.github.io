@@ -209,7 +209,7 @@ window.SND = (() => {
     rise(at = 0) { lab(LAB_LEVEL.rise, (v) => { v.tone({ f: 260, to: 620, glide: 0.5, dur: 0.55, vol: 0.07, lp: 1400, vib: [9, 10] }); v.noise({ at: 0.05, filter: "bandpass", f: 700, to: 1600, dur: 0.45, vol: 0.05, q: 2 }); }, at); },
     // a rubber duck plopping down: a little "bloop" and a ripple
     // an empty soap bubble popping in the bubble-bath win: a tiny, quiet pip; k steps the pitch round a few notes
-    pip(k = 0) { const f = [988, 1175, 1319, 1109][k % 4]; lab(LAB_LEVEL.plop * 0.6, (v) => { v.tone({ f, to: f * 1.6, glide: 0.03, dur: 0.05, vol: 0.07, attack: 0.002, wet: 0.25 }); v.noise({ f: 3200, q: 1, dur: 0.015, vol: 0.02, attack: 0.001 }); }); },
+    pip(k = 0) { const f = [988, 1175, 1319, 1109][k % 4]; lab(LAB_LEVEL.plop * 1.92, (v) => { v.tone({ f, to: f * 1.6, glide: 0.03, dur: 0.05, vol: 0.07, attack: 0.002, wet: 0.25 }); v.noise({ f: 3200, q: 1, dur: 0.015, vol: 0.02, attack: 0.001 }); }); },
     plop(at = 0) { lab(LAB_LEVEL.plop, (v) => { v.tone({ f: 880, to: 280, glide: 0.12, dur: 0.16, vol: 0.1, lp: 2200 }); v.noise({ at: 0.06, filter: "lowpass", f: 1500, to: 400, dur: 0.18, vol: 0.06 }); }, at); },
     // a rubber duck squeak
     squeak(at = 0) { lab(LAB_LEVEL.squeak, (v) => { v.tone({ f: 1100, to: 1600, glide: 0.07, dur: 0.14, vol: 0.06, type: "triangle", lp: 3000, vib: [24, 30] }); }, at); },

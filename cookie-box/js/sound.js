@@ -4,7 +4,7 @@
 window.SND = (() => {
   "use strict";
   let ctx = null, master = null, on = true;
-  const VOLUME = 0.0988;
+  const VOLUME = 0.0292;
 
   function ensure() {
     if (!on) return null;
@@ -78,7 +78,7 @@ window.SND = (() => {
     if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
   }
 
-  const WIN_GAIN = 1.7;
+  const WIN_GAIN = 2.79;
   let winH = null;
   const hush = () => { if (winH) { winH.stop(); winH = null; } };
 
@@ -86,7 +86,7 @@ window.SND = (() => {
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
     buzz,
-    lift() { buzz("select"); note(587, 0, 0.09, 0.35, "sine", 1.25); },
+    lift() { buzz("select"); note(587, 0, 0.09, 0.644, "sine", 1.25); },
     // a soft cookie thump as it lands on the doily: a low round knock and a little papery pat
     place() { buzz("light"); note(150, 0, 0.13, 0.85, "sine", 0.6); puff(0, 0.06, 0.45, 380); note(300, 0.005, 0.06, 0.18, "triangle", 0.7); },
     // the win show: the box's lid settles on (a soft, low tin "tup" with a tiny ring), then the bow pops on (a little pop).
@@ -100,7 +100,7 @@ window.SND = (() => {
     swap() { buzz("light"); note(494, 0, 0.12, 0.55, "triangle"); note(659, 0.07, 0.14, 0.5, "triangle"); },
     back() { note(440, 0, 0.14, 0.45, "triangle", 0.8); },
     tick() { buzz("light", 0.05); note(784, 0, 0.14, 0.45); note(1175, 0.06, 0.18, 0.35); },
-    boop() { note(262, 0, 0.18, 0.5, "triangle"); note(247, 0.09, 0.2, 0.4, "triangle"); },
+    boop() { note(262, 0, 0.18, 0.792, "triangle"); note(247, 0.09, 0.2, 0.634, "triangle"); },
     hint() { note(659, 0, 0.12, 0.4); note(880, 0.08, 0.16, 0.35); },
     bow() { [659, 784, 988, 1319].forEach((f, i) => note(f, i * 0.05, 0.16, 0.35)); },
     // an order is packed: "Ribbon Waltz", Jaime's Sound Lab pick (js/winsound.js; it stands for the old win run,

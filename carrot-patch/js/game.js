@@ -47,7 +47,7 @@
     input.connect(comp).connect(lim).connect(c.destination);
   }
   // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.5566;
+  const VOLUME = 0.463;
   // ---- The Sound Lab voice: a tiny copy of sound-lab js/synth.js (tone, noise, bell), so the
   // sounds Jaime picked in the Sound Lab play here just as she heard them there. Everything goes
   // into the game's own master volume (so volume, mute and the limiter still apply). The lab's small
@@ -191,7 +191,7 @@
   // Jaime's Sound Lab picks. LEVEL matches each to the loudness of the beep it replaced (loudest
   // 100 ms, ear-weighted, measured through this game's output chain).
   const { N, INST } = LAB;
-  const LEVEL = { dig: 0.4814, sign: 0.3055, unsign: 0.7328, lose: 0.6998, stretch: 0.6095, snore: 0.7413, wiggle: 0.2884, peek: 0.7674, tap: 0.32, thud: 0.6 };
+  const LEVEL = { dig: 0.4814, sign: 0.3055, unsign: 0.7328, lose: 0.468, stretch: 0.6095, snore: 0.7413, wiggle: 0.2884, peek: 0.7674, tap: 0.403, thud: 0.6 };
   function lab(fn, level) {
     if (save.muted) return;
     try {
@@ -207,7 +207,7 @@
     const ms = Math.round(at * 1000);
     if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
   }
-  const WIN_GAIN = 0.18;
+  const WIN_GAIN = 0.248;
   let winHandle = null;
   function stopWin() { if (winHandle) { winHandle.stop(); winHandle = null; } }
   const sfx = {

@@ -149,7 +149,7 @@ window.SND = (() => {
 
   // loudness of each sound, measured with the Sound Lab volume check (2026-12-23): flip, the one heard most, at the house -32;
   // the march about -30; chimes and the last pair within 11 dB above
-  const LAB_LEVEL = { tap: 1.8, pick: 3.0, flip: 5.4, down: 2.2, match: 1.1, miss: 2.7, scuttle: 4.0, rustle: 3.2, hint: 1.9, friend: 4.1, win: 1.3, flap: 1.4, chime: 1.9 };
+  const LAB_LEVEL = { tap: 1.8, pick: 3.0, flip: 5.4, down: 2.2, match: 1.1, miss: 3.99, scuttle: 4.0, rustle: 3.2, hint: 1.9, friend: 4.1, win: 1.99, flap: 1.4, chime: 1.9 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its sound starts (lab() starts notes 0.01 s in). Buzzes follow their own switch, not the sound switch,
