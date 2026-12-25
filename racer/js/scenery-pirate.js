@@ -1,0 +1,1591 @@
+// Toot Toot Rally: the beauty layer for Pirate Treasure Cove (js/track-pirate.js), a cheerful, cozy pirate cove.
+// Its colours: a turquoise lagoon, warm sandstone sea cliffs in honey and peach layers, honey-brown ship's timber,
+// cream sails, navy and coral flags and gold everywhere (doubloons, trims, lanterns). The far view: a bright sky, the far
+// islands, the ring of sandstone sea cliffs round the lagoon and the reef with surf breaking on it.
+// THE HERO PIECES: THE GREAT PIRATE SHIP ("The Golden Doubloon") you drive right through: up the gangplank, in through the
+// carved stern (its gallery windows glowing, its lanterns swinging), across the deck under three masts of billowing sails
+// with the jolly flags flying (a heart over crossed gold keys: friendly, no skulls), past the helm and the ship's bell, and
+// off the bow in a jump. THE TREASURE CAVE: a sea cave lit by lanterns, its rock ringing the road, gold doubloons heaped up
+// either side, glittering. The ROPE BRIDGES strung right over the road in the cliffside town, and the rope SUSPENSION
+// BRIDGE out to the sea stack, where the road spirals down round the stack to the beach.
+// Points of interest: THE CLOCK LIGHTHOUSE (the real time on its clock, its beam sweeping), the waterfall pouring off the
+// cliffs across the lagoon (a rainbow in its spray), the shipwreck on the reef (its little flag still flying), the
+// splash-cannon forts, the treasure map signboard, stilted houses with smoke curling from their chimneys.
+// Moving all the time: the sea rolls and sparkles, foam laps, boats bob, sails billow, flags flap, the ship rocks,
+// lanterns swing and glow, coins glint, gulls and tiny parrots fly over as specks, spray drifts in off the water.
+// Same house look as the other tracks: flat fills, the chunky brown outline, big pieces baked once (the biggest at 1x,
+// none over 2000 px). Big near pieces fade out smoothly rather than popping.
+window.PIRATE = (() => {
+  "use strict";
+  const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
+  const CREAM = "#fffaf0", SAIL = "#fff4df", SAILD = "#f1dfc0", GOLD = "#f2c14e", GOLDL = "#ffd86a", GOLDD = "#d99a2e",
+    WOOD = "#c98f58", WOODL = "#e0b47a", WOODD = "#9c673a", WOODK = "#7f5230", HONEY = "#d9a066",
+    NAVY = "#3f6a9a", NAVYD = "#2f5480", CORAL = "#f07a6a", RED = "#e9574a", TEAL = "#5cc0b5", TEALD = "#3fa69b",
+    YEL = "#ffe08a", MINT = "#bfe7d8", SKYB = "#a8dcf0", ROSE = "#ff9fb2",
+    SAND1 = "#f2c28a", SAND2 = "#e8a868", SAND3 = "#f8d9a6", SAND4 = "#d98f56", SANDK = "#c47a45",
+    LEAF = "#5fb85a", LEAFL = "#86cf6e", LEAFD = "#3f9a4e", STONE = "#e9dcc6", STONED = "#d2c0a4";
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const mod = (v, m) => ((v % m) + m) % m;
+  let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const shadow = (g, x, y, rx, ry) => { ell(g, x, y, rx, ry); g.fillStyle = "rgba(90,60,40,.15)"; g.fill(); };
+  function words(g, text, cx, cy, maxW, size, col, font) {
+    g.font = `600 ${size}px ${font || "Fredoka, Nunito, system-ui, sans-serif"}`; g.textAlign = "center"; g.textBaseline = "middle";
+    const w = g.measureText(text).width; if (w > maxW) { size *= maxW / w; g.font = `600 ${size}px Fredoka, Nunito, system-ui, sans-serif`; }
+    g.fillStyle = col || O; g.fillText(text, cx, cy + size * 0.04);
+  }
+  // ---------- little drawing helpers ----------
+  // timber planks running across (call inside a clip): staggered joints, a nail at each end, a soft grain line
+  function planks(g, x, y, w, h, n, c1, c2, lw, sd) {
+    seed = sd || 3; const ph = h / n;
+    for (let r = 0; r < n; r++) {
+      const py = y + r * ph; g.fillStyle = r % 2 ? c1 : c2; g.fillRect(x, py, w, ph);
+      g.strokeStyle = "rgba(122,78,50,.22)"; g.lineWidth = lw * 0.5;
+      g.beginPath(); g.moveTo(x, py + ph * (0.4 + rnd() * 0.3)); g.bezierCurveTo(x + w * 0.3, py + ph * 0.3, x + w * 0.6, py + ph * 0.7, x + w, py + ph * 0.5); g.stroke();
+      let jx = x + (r % 3) * w * 0.17 + rnd() * w * 0.1;
+      while (jx < x + w) {
+        g.beginPath(); g.moveTo(jx, py); g.lineTo(jx, py + ph); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = lw * 0.6; g.stroke();
+        circ(g, jx - lw * 1.4, py + ph * 0.5, lw * 0.45); g.fillStyle = "rgba(122,78,50,.55)"; g.fill(); circ(g, jx + lw * 1.4, py + ph * 0.5, lw * 0.45); g.fill();
+        jx += w * (0.32 + rnd() * 0.22);
+      }
+      g.beginPath(); g.moveTo(x, py); g.lineTo(x + w, py); g.strokeStyle = O; g.lineWidth = lw * 0.7; g.stroke();
+    }
+  }
+  // sandstone strata (call inside a clip): wavy honey and peach layers with darker seams, little ledges with grass
+  // tufts and sea pinks, a few pocks and cracks
+  function strata(g, x, y, w, h, lay, sd, grass) {
+    seed = sd || 5; const cols = [SAND1, SAND3, SAND2, SAND1, SAND4, SAND3];
+    const n = lay || 7, lh = h / n;
+    for (let r = 0; r < n; r++) {
+      const y0 = y + r * lh, a1 = rnd() * 6, a2 = rnd() * 6;
+      g.beginPath(); g.moveTo(x, y0 + lh * 1.2);
+      for (let k = 0; k <= 24; k++) { const px = x + w * k / 24; g.lineTo(px, y0 + Math.sin(k * 0.7 + a1) * lh * 0.12 + Math.sin(k * 1.9 + a2) * lh * 0.05); }
+      g.lineTo(x + w, y0 + lh * 1.3); g.lineTo(x + w, y + h + 4); g.lineTo(x, y + h + 4); g.closePath();
+      g.fillStyle = cols[(r + (sd | 0)) % cols.length]; g.fill();
+      g.beginPath(); for (let k = 0; k <= 24; k++) { const px = x + w * k / 24, py = y0 + Math.sin(k * 0.7 + a1) * lh * 0.12 + Math.sin(k * 1.9 + a2) * lh * 0.05; k ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.strokeStyle = "rgba(150,85,45,.55)"; g.lineWidth = Math.max(2, lh * 0.05); g.stroke();
+      // a ledge now and then: a lighter lip with a shadow under it, grass and flowers on top
+      if (rnd() < 0.75) {
+        const lx = x + rnd() * w * 0.8, lw2 = w * (0.12 + rnd() * 0.2), ly = y0 + Math.sin(lx * 0.01 + a1) * lh * 0.1;
+        rr(g, lx, ly - lh * 0.06, lw2, lh * 0.14, lh * 0.07); g.fillStyle = "#fbe3bb"; g.fill(); g.strokeStyle = "rgba(122,78,50,.6)"; g.lineWidth = Math.max(2, lh * 0.04); g.stroke();
+        g.fillStyle = "rgba(150,85,45,.25)"; g.fillRect(lx + lh * 0.04, ly + lh * 0.08, lw2 - lh * 0.08, lh * 0.08);
+        if (grass !== false) for (let q = 0; q < 4; q++) {
+          const gx = lx + lw2 * (0.15 + q * 0.22), gs = lh * 0.16;
+          g.beginPath(); g.moveTo(gx - gs * 0.6, ly - lh * 0.04); g.quadraticCurveTo(gx - gs * 0.3, ly - gs * 1.3, gx, ly - lh * 0.04); g.quadraticCurveTo(gx + gs * 0.3, ly - gs * 1.5, gx + gs * 0.6, ly - lh * 0.04); g.closePath();
+          g.fillStyle = q % 2 ? LEAF : LEAFL; g.fill(); g.strokeStyle = "rgba(122,78,50,.6)"; g.lineWidth = Math.max(1.5, lh * 0.025); g.stroke();
+          if (q === 2) { circ(g, gx, ly - gs * 1.1, gs * 0.28); g.fillStyle = q % 4 ? ROSE : CREAM; g.fill(); }
+        }
+      }
+      for (let q = 0; q < 3; q++) { ell(g, x + rnd() * w, y0 + lh * (0.35 + rnd() * 0.45), lh * (0.05 + rnd() * 0.06), lh * 0.035); g.fillStyle = "rgba(150,85,45,.3)"; g.fill(); }
+    }
+  }
+  // level sandstone layers for walls built of side-by-side panels (the stack's rock, the cliffs by the docks): every
+  // panel has its layers at the same heights, and the little waves repeat exactly across the panel, so neighbours line
+  // up into one long cliff (no blocky seams). Ledges, grass and pocks vary per panel (sd).
+  function levelBands(g, w, y0, y1, n, sd) {
+    const cols = [SAND3, SAND1, SAND2, SAND1, SAND4, SAND3, SAND2], lh = (y1 - y0) / n, TAU = Math.PI * 2;
+    const wave = (r, x) => Math.sin(x / w * TAU * 2 + r * 1.3) * lh * 0.07 + Math.sin(x / w * TAU * 5 + r) * lh * 0.03;
+    for (let r = 0; r < n; r++) {
+      const yt = y0 + r * lh;
+      g.beginPath(); g.moveTo(-2, y1 + 4); for (let k = 0; k <= 30; k++) { const x = -2 + (w + 4) * k / 30; g.lineTo(x, yt + wave(r, x)); } g.lineTo(w + 2, y1 + 4); g.closePath(); g.fillStyle = cols[r % cols.length]; g.fill();
+      if (r) { g.beginPath(); for (let k = 0; k <= 30; k++) { const x = -2 + (w + 4) * k / 30; k ? g.lineTo(x, yt + wave(r, x)) : g.moveTo(x, yt + wave(r, x)); } g.strokeStyle = "rgba(150,85,45,.5)"; g.lineWidth = Math.max(2, lh * 0.045); g.stroke(); }
+    }
+    seed = sd || 3;
+    for (let r = 1; r < n; r++) {
+      if (rnd() < 0.5) {   // a ledge with grass and a flower
+        const lx = rnd() * w * 0.7, lw2 = w * (0.15 + rnd() * 0.15), ly = y0 + r * lh + wave(r, lx);
+        rr(g, lx, ly - lh * 0.07, lw2, lh * 0.13, lh * 0.06); g.fillStyle = "#fbe3bb"; g.fill(); g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = Math.max(2, lh * 0.035); g.stroke();
+        for (let q = 0; q < 3; q++) { const gx = lx + lw2 * (0.2 + q * 0.3), gs = lh * 0.15; g.beginPath(); g.moveTo(gx - gs * 0.6, ly - lh * 0.05); g.quadraticCurveTo(gx - gs * 0.2, ly - gs * 1.4, gx, ly - lh * 0.05); g.quadraticCurveTo(gx + gs * 0.3, ly - gs * 1.5, gx + gs * 0.6, ly - lh * 0.05); g.closePath(); g.fillStyle = q % 2 ? LEAF : LEAFL; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = Math.max(1.5, lh * 0.02); g.stroke(); }
+        if (rnd() < 0.6) { circ(g, lx + lw2 * 0.5, ly - lh * 0.16, lh * 0.045); g.fillStyle = rnd() < 0.5 ? ROSE : CREAM; g.fill(); }
+      }
+      for (let q = 0; q < 2; q++) { ell(g, rnd() * w, y0 + (r + 0.4 + rnd() * 0.4) * lh, lh * (0.05 + rnd() * 0.05), lh * 0.03); g.fillStyle = "rgba(150,85,45,.28)"; g.fill(); }
+    }
+  }
+  // a rope swag from a to b (a twisted hemp rope: a fat brown outline, a tan core, little twist ticks)
+  function rope(g, x1, y1, x2, y2, sag, lw) {
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + sag;
+    g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(cx, cy, x2, y2); g.strokeStyle = O; g.lineWidth = lw * 1.7; g.stroke();
+    g.strokeStyle = "#e7c48a"; g.lineWidth = lw; g.stroke();
+    g.setLineDash([lw * 0.5, lw * 1.2]); g.strokeStyle = "#b98a52"; g.lineWidth = lw * 0.7; g.stroke(); g.setLineDash([]);
+  }
+  // a cheerful lantern: a brass cap and ring, warm glass panes in a dark frame, a brass base
+  function lantern(g, x, y, s, lw) {   // (x, y): the top of its ring
+    circ(g, x, y + s * 0.08, s * 0.09); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    g.beginPath(); g.moveTo(x - s * 0.3, y + s * 0.42); g.lineTo(x, y + s * 0.16); g.lineTo(x + s * 0.3, y + s * 0.42); g.closePath(); fs(g, GOLD, lw);
+    rr(g, x - s * 0.26, y + s * 0.42, s * 0.52, s * 0.62, s * 0.08); fs(g, "#fff1b0", lw);
+    ell(g, x, y + s * 0.73, s * 0.12, s * 0.17); g.fillStyle = "#ffb84a"; g.fill();
+    g.beginPath(); g.moveTo(x, y + s * 0.42); g.lineTo(x, y + s * 1.04); g.moveTo(x - s * 0.26, y + s * 0.73); g.lineTo(x + s * 0.26, y + s * 0.73); g.strokeStyle = O; g.lineWidth = lw * 0.7; g.stroke();
+    rr(g, x - s * 0.32, y + s * 1.02, s * 0.64, s * 0.14, s * 0.06); fs(g, GOLD, lw);
+    circ(g, x, y + s * 1.24, s * 0.07); fs(g, GOLDD, lw * 0.7);
+  }
+  // the jolly flag's cloth (frame f of 3): navy, a cream heart, two crossed gold keys under it, a coral hem
+  function jollyCloth(g, x, y, w, h, f, lw) {
+    const sag = [0.06, -0.04, 0.02][f], tip = [1, 0.96, 0.99][f];
+    const path = () => { g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + w * 0.35, y - h * sag * 2, x + w * 0.7, y + h * sag * 2, x + w * tip, y + h * sag);
+      g.lineTo(x + w * tip - w * 0.02, y + h + h * sag); g.bezierCurveTo(x + w * 0.7, y + h + h * sag * 2.4, x + w * 0.35, y + h - h * sag * 2, x, y + h); g.closePath(); };
+    path(); g.fillStyle = NAVY; g.fill();
+    g.save(); path(); g.clip();
+    g.fillStyle = CORAL; g.fillRect(x, y + h * 0.86, w * 1.1, h * 0.3);
+    const hx = x + w * 0.5 + w * sag * 0.5, hy = y + h * 0.42, hs = h * 0.26;
+    // the keys: two gold keys crossed (bows at the top, bits at the bottom)
+    for (const d of [-1, 1]) {
+      g.save(); g.translate(hx, hy + hs * 0.55); g.rotate(d * 0.7);
+      rr(g, -hs * 0.07, -hs * 0.9, hs * 0.14, hs * 1.8, hs * 0.06); fs(g, GOLDL, lw * 0.8);
+      circ(g, 0, -hs * 0.95, hs * 0.2); fs(g, GOLDL, lw * 0.8); circ(g, 0, -hs * 0.95, hs * 0.08); g.fillStyle = NAVY; g.fill();
+      rr(g, 0, hs * 0.55, hs * 0.26, hs * 0.12, hs * 0.04); fs(g, GOLDL, lw * 0.7); rr(g, 0, hs * 0.75, hs * 0.2, hs * 0.1, hs * 0.04); fs(g, GOLDL, lw * 0.7);
+      g.restore();
+    }
+    g.beginPath(); g.moveTo(hx, hy + hs * 0.2); g.bezierCurveTo(hx - hs * 1.2, hy - hs * 0.5, hx - hs * 0.55, hy - hs * 1.3, hx, hy - hs * 0.55); g.bezierCurveTo(hx + hs * 0.55, hy - hs * 1.3, hx + hs * 1.2, hy - hs * 0.5, hx, hy + hs * 0.2); g.closePath();
+    fs(g, CREAM, lw * 0.9); ell(g, hx - hs * 0.38, hy - hs * 0.62, hs * 0.14, hs * 0.08, -0.6); g.fillStyle = "#fff"; g.fill();
+    g.restore();
+    path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  function jollyFlag(f, pole) {   // a flagpole (or just the cloth on a staff top) with the jolly flag, frame f
+    return bake(260, 520, (g) => {
+      if (pole !== false) { shadow(g, 30, 512, 26, 5); rr(g, 20, 40, 14, 472, 6); fs(g, WOODD, 4); }
+      circ(g, 27, 32, 13); fs(g, GOLD, 4);
+      jollyCloth(g, 34, 52, 210, 150, f, 5);
+    }, 1.2);
+  }
+  // a heap of gold coins (a mound with coins lying every which way on it and some tumbling at the foot)
+  function coin(g, x, y, r, lw, tilt) {
+    ell(g, x, y + r * 0.18, r, r * (tilt || 0.55)); g.fillStyle = GOLDD; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    ell(g, x, y, r, r * (tilt || 0.55)); g.fillStyle = GOLDL; g.fill(); g.stroke();
+    ell(g, x, y, r * 0.62, r * (tilt || 0.55) * 0.62); g.strokeStyle = GOLDD; g.lineWidth = lw * 0.6; g.stroke();
+  }
+  function coinHeap(g, cx, base, w, h, lw, sd) {
+    seed = sd || 9;
+    g.beginPath(); g.moveTo(cx - w / 2, base); g.bezierCurveTo(cx - w * 0.38, base - h * 0.75, cx - w * 0.15, base - h, cx, base - h); g.bezierCurveTo(cx + w * 0.15, base - h, cx + w * 0.38, base - h * 0.75, cx + w / 2, base); g.closePath();
+    fs(g, GOLD, lw);
+    g.save(); g.clip(); ell(g, cx + w * 0.28, base - h * 0.15, w * 0.32, h * 0.7); g.fillStyle = GOLDD; g.fill(); g.restore();
+    const n = Math.round(w / 9);
+    for (let k = 0; k < n; k++) {
+      const u = rnd(), v = rnd(), px = cx + (u - 0.5) * w * 0.9 * (1 - v * 0.75), py = base - v * h * 0.92 - h * 0.04;
+      coin(g, px, py, w * (0.035 + rnd() * 0.02), lw * 0.55, 0.35 + rnd() * 0.3);
+    }
+    for (let k = 0; k < 5; k++) coin(g, cx + (rnd() - 0.5) * w * 1.15, base - h * 0.03, w * 0.04, lw * 0.6, 0.5);
+  }
+  function gem(g, x, y, r, col, lw) {
+    g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.9, y - r * 0.2); g.lineTo(x + r * 0.5, y + r * 0.9); g.lineTo(x - r * 0.5, y + r * 0.9); g.lineTo(x - r * 0.9, y - r * 0.2); g.closePath(); fs(g, col, lw);
+    g.beginPath(); g.moveTo(x - r * 0.9, y - r * 0.2); g.lineTo(x + r * 0.9, y - r * 0.2); g.moveTo(x, y - r); g.lineTo(x - r * 0.3, y - r * 0.2); g.lineTo(x, y + r * 0.9); g.lineTo(x + r * 0.3, y - r * 0.2); g.lineTo(x, y - r); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = lw * 0.6; g.stroke();
+  }
+  // a carved gold scroll (for the ship's trims): a curl with a leaf
+  function scroll(g, x, y, s, d, lw) {
+    g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + d * s * 0.6, y - s * 0.5, x + d * s * 1.2, y + s * 0.1, x + d * s * 0.8, y + s * 0.4); g.bezierCurveTo(x + d * s * 0.5, y + s * 0.6, x + d * s * 0.3, y + s * 0.2, x + d * s * 0.55, y + s * 0.1);
+    g.strokeStyle = O; g.lineWidth = lw * 2.2; g.stroke(); g.strokeStyle = GOLDL; g.lineWidth = lw; g.stroke();
+  }
+
+  // ---------- the docks ----------
+  const LANT = { w: 220, h: 620, arm: [168, 150] };
+  function lampPost() {   // a wooden dock post with a curly iron arm; its lantern swings live from LANT.arm
+    return bake(LANT.w, LANT.h, (g) => {
+      shadow(g, 70, 612, 50, 7);
+      rr(g, 52, 90, 36, 524, 10); g.fillStyle = WOOD; g.fill();
+      g.save(); rr(g, 52, 90, 36, 524, 10); g.clip(); g.fillStyle = WOODD; g.fillRect(76, 90, 14, 530); for (let y = 140; y < 600; y += 70) { g.fillStyle = "rgba(122,78,50,.35)"; g.fillRect(52, y, 36, 5); } g.restore();
+      rr(g, 52, 90, 36, 524, 10); fs(g, null, 5);
+      rr(g, 40, 560, 60, 30, 8); fs(g, WOODD, 5);
+      for (const y of [470, 500]) { g.beginPath(); g.moveTo(52, y); g.lineTo(88, y + 12); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 5; g.stroke(); }
+      g.beginPath(); g.moveTo(70, 120); g.quadraticCurveTo(110, 96, LANT.arm[0], LANT.arm[1] - 10); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = "#5a4a48"; g.lineWidth = 6; g.stroke();
+      g.beginPath(); g.arc(98, 150, 22, Math.PI * 1.1, Math.PI * 2.2); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#5a4a48"; g.lineWidth = 4; g.stroke();
+      circ(g, 70, 84, 16); fs(g, GOLD, 5);
+    }, 1.4);
+  }
+  function lanternArt() { return bake(120, 170, (g) => lantern(g, 60, 6, 120, 5)); }
+  function mooring() {   // a mooring post with a rope round it
+    return bake(120, 260, (g) => {
+      shadow(g, 60, 254, 44, 6);
+      rr(g, 30, 40, 60, 214, 20); fs(g, WOODD, 5);
+      ell(g, 60, 44, 30, 12); fs(g, WOOD, 5);
+      for (const y of [110, 128]) { g.beginPath(); g.ellipse(60, y, 34, 10, 0, 0, Math.PI); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 6; g.stroke(); }
+      g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(38, 60, 8, 180);
+    });
+  }
+  function barrel(g, x, base, w, h, lw, band) {   // a barrel standing up: bulging staves, two hoops
+    const path = () => { g.beginPath(); g.moveTo(x - w * 0.42, base); g.quadraticCurveTo(x - w * 0.56, base - h / 2, x - w * 0.42, base - h); g.lineTo(x + w * 0.42, base - h); g.quadraticCurveTo(x + w * 0.56, base - h / 2, x + w * 0.42, base); g.closePath(); };
+    path(); g.fillStyle = WOOD; g.fill();
+    g.save(); path(); g.clip();
+    for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x + k * w * 0.18, base); g.quadraticCurveTo(x + k * w * 0.23, base - h / 2, x + k * w * 0.18, base - h); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = lw * 0.6; g.stroke(); }
+    g.fillStyle = "rgba(122,78,50,.18)"; g.fillRect(x + w * 0.15, base - h, w * 0.5, h);
+    for (const q of [0.22, 0.78]) { g.fillStyle = band || "#7c6a64"; g.fillRect(x - w, base - h * q - h * 0.05, w * 2, h * 0.1); }
+    g.restore();
+    path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    ell(g, x, base - h, w * 0.42, h * 0.08); fs(g, WOODL, lw);
+  }
+  function barrels() {
+    return bake(400, 380, (g) => {
+      shadow(g, 200, 372, 190, 12);
+      barrel(g, 120, 370, 160, 200, 6); barrel(g, 285, 370, 160, 210, 6, GOLDD); barrel(g, 205, 190, 150, 180, 6);
+      g.beginPath(); g.moveTo(170, 120); g.lineTo(250, 112); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+    }, 1.4);
+  }
+  function crates() {
+    return bake(400, 330, (g) => {
+      shadow(g, 200, 322, 190, 10);
+      const box = (x, y, w, h, c) => { rr(g, x, y, w, h, 8); fs(g, c, 6); g.beginPath(); g.moveTo(x + 10, y + 10); g.lineTo(x + w - 10, y + h - 10); g.moveTo(x + w - 10, y + 10); g.lineTo(x + 10, y + h - 10); g.strokeStyle = WOODD; g.lineWidth = 10; g.stroke(); rr(g, x, y, w, h, 8); fs(g, null, 6); rr(g, x + 4, y + 4, w - 8, 16, 6); g.fillStyle = "rgba(255,255,255,.3)"; g.fill(); };
+      box(20, 160, 170, 160, WOODL); box(200, 140, 180, 180, HONEY); box(110, 20, 150, 140, WOODL);
+      // a little bunch of bananas on top, a gold coin
+      g.beginPath(); g.moveTo(170, 30); g.quadraticCurveTo(210, 0, 250, 20); g.quadraticCurveTo(212, 22, 180, 44); g.closePath(); fs(g, YEL, 4);
+      coin(g, 290, 132, 18, 3, 0.5);
+    }, 1.4);
+  }
+  function coil() {   // a coil of rope lying flat
+    return bake(300, 160, (g) => {
+      shadow(g, 150, 140, 140, 14);
+      for (let k = 0; k < 4; k++) { ell(g, 150, 110 - k * 14, 130 - k * 22, 40 - k * 6); g.fillStyle = k % 2 ? "#e7c48a" : "#d9b070"; g.fill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); }
+      ell(g, 150, 66, 30, 9); g.fillStyle = "#b98a52"; g.fill();
+      g.beginPath(); g.moveTo(240, 110); g.quadraticCurveTo(290, 120, 296, 150); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 10; g.stroke();
+    });
+  }
+  // a boat bobbing in the harbour: 0 a rowing boat, 1 a little sloop with a jolly flag, 2 a fishing boat
+  function boat(v) {
+    return bake(500, 420, (g) => {
+      const hull = [[TEAL, CREAM], [CORAL, YEL], [NAVY, CREAM]][v];
+      if (v === 1) {   // mast, a cream sail with a gold heart, the flag on top
+        rr(g, 240, 40, 14, 300, 6); fs(g, WOODD, 4);
+        g.beginPath(); g.moveTo(262, 60); g.quadraticCurveTo(380, 160, 400, 300); g.lineTo(262, 300); g.closePath(); fs(g, SAIL, 6);
+        g.beginPath(); g.moveTo(232, 90); g.quadraticCurveTo(150, 200, 120, 300); g.lineTo(232, 300); g.closePath(); fs(g, SAILD, 6);
+        g.beginPath(); g.moveTo(320, 214); g.bezierCurveTo(296, 190, 284, 214, 320, 240); g.bezierCurveTo(356, 214, 344, 190, 320, 214); g.closePath(); fs(g, GOLDL, 4);
+        jollyCloth(g, 254, 26, 90, 56, 0, 3.5);
+      } else if (v === 2) {   // a cabin with a round window, a lamp
+        rr(g, 270, 200, 130, 110, 12); fs(g, CREAM, 6); circ(g, 335, 250, 22); fs(g, SKYB, 5);
+        g.beginPath(); g.moveTo(260, 204); g.lineTo(335, 160); g.lineTo(410, 204); g.closePath(); fs(g, RED, 6);
+        rr(g, 120, 150, 12, 170, 5); fs(g, WOODD, 4); lantern(g, 126, 120, 60, 3.5);
+      } else { for (const x of [200, 330]) { g.beginPath(); g.moveTo(x, 300); g.lineTo(x + 90, 230); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 6; g.stroke(); } }
+      g.beginPath(); g.moveTo(20, 290); g.lineTo(480, 290); g.quadraticCurveTo(470, 380, 380, 395); g.lineTo(120, 395); g.quadraticCurveTo(40, 380, 20, 290); g.closePath(); fs(g, hull[0], 7);
+      g.beginPath(); g.moveTo(26, 318); g.lineTo(476, 318); g.strokeStyle = hull[1]; g.lineWidth = 12; g.stroke();
+      rr(g, 14, 280, 472, 20, 8); fs(g, WOODL, 5);
+      ell(g, 250, 398, 240, 12); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+    }, 1.2);
+  }
+  function signBoard(a, b, w, h, deco) {   // a driftwood signboard on two posts, rope-tied, painted letters
+    return bake(w, h, (g) => {
+      shadow(g, w / 2, h - 6, w * 0.42, 6);
+      for (const x of [w * 0.22, w * 0.78]) { rr(g, x - 10, h * 0.4, 20, h * 0.6 - 4, 8); fs(g, WOODD, 5); }
+      g.save(); rr(g, 12, 18, w - 24, h * 0.54, 18); g.clip(); planks(g, 12, 18, w - 24, h * 0.54, 3, WOODL, "#e8c08a", 6, w); g.restore();
+      rr(g, 12, 18, w - 24, h * 0.54, 18); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      for (const x of [w * 0.22, w * 0.78]) { g.beginPath(); g.moveTo(x - 16, 30); g.lineTo(x + 16, 46); g.moveTo(x - 16, 46); g.lineTo(x + 16, 30); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 4; g.stroke(); }
+      words(g, a, w / 2, 18 + h * 0.24, w - 70, h * 0.15, NAVYD);
+      if (b) words(g, b, w / 2, 18 + h * 0.42, w - 80, h * 0.1, RED);
+      if (deco) deco(g);
+    }, 1.4);
+  }
+  // THE TREASURE MAP signboard (700 x 560): an old parchment map on a timber frame: the cove's island, the dotted
+  // path round it, the X, a compass rose, a little ship, sea waves; a gold coin pinned at each corner
+  function treasureMap() {
+    return bake(700, 560, (g) => {
+      shadow(g, 350, 552, 300, 9);
+      for (const x of [150, 550]) { rr(g, x - 14, 300, 28, 252, 10); fs(g, WOODD, 6); }
+      rr(g, 30, 30, 640, 400, 24); fs(g, WOOD, 9);
+      g.beginPath(); g.moveTo(66, 64); for (let x = 66; x <= 634; x += 38) g.lineTo(x, 64 + ((x / 38) % 2) * 8); g.lineTo(634, 396); for (let x = 634; x >= 66; x -= 38) g.lineTo(x, 396 - ((x / 38) % 2) * 8); g.closePath(); fs(g, "#fbe7bd", 6);
+      g.save(); g.clip();
+      g.fillStyle = "#bfe5e8"; g.fillRect(60, 60, 600, 360);
+      for (let k = 0; k < 18; k++) { const x = 90 + (k * 97) % 520, y = 90 + (k * 61) % 280; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 9, y - 7, x + 18, y); g.quadraticCurveTo(x + 27, y + 7, x + 36, y); g.strokeStyle = "#7fbccc"; g.lineWidth = 4; g.stroke(); }
+      // the island: sandy, green middle, a palm, the cave and the lighthouse
+      g.beginPath(); g.moveTo(170, 300); g.bezierCurveTo(150, 170, 300, 110, 420, 140); g.bezierCurveTo(560, 160, 590, 300, 470, 340); g.bezierCurveTo(380, 370, 200, 380, 170, 300); g.closePath(); fs(g, "#f6d79a", 6);
+      g.beginPath(); g.moveTo(230, 280); g.bezierCurveTo(220, 200, 320, 160, 410, 180); g.bezierCurveTo(500, 200, 510, 280, 440, 300); g.bezierCurveTo(360, 320, 250, 330, 230, 280); g.closePath(); g.fillStyle = "#a9d98a"; g.fill();
+      g.setLineDash([12, 12]); g.beginPath(); g.moveTo(190, 320); g.bezierCurveTo(260, 380, 380, 250, 300, 220); g.bezierCurveTo(250, 200, 330, 150, 430, 230); g.strokeStyle = RED; g.lineWidth = 6; g.stroke(); g.setLineDash([]);
+      g.beginPath(); g.moveTo(414, 214); g.lineTo(446, 246); g.moveTo(446, 214); g.lineTo(414, 246); g.strokeStyle = RED; g.lineWidth = 11; g.stroke();
+      rr(g, 300, 150, 10, 40, 4); fs(g, WOODD, 3); for (const a of [-2.4, -1.6, -0.8, -0.2]) { g.beginPath(); g.ellipse(305 + Math.cos(a) * 18, 150 + Math.sin(a) * 10, 18, 7, a, 0, Math.PI * 2); g.fillStyle = LEAF; g.fill(); }
+      rr(g, 510, 210, 18, 50, 4); fs(g, CREAM, 3); g.fillStyle = RED; g.fillRect(511, 226, 16, 8);
+      // the compass rose
+      g.save(); g.translate(130, 130);
+      for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -48); g.lineTo(10, 0); g.lineTo(-10, 0); g.closePath(); fs(g, k % 2 ? NAVY : GOLD, 3); }
+      circ(g, 0, 0, 9); fs(g, CREAM, 3); g.restore();
+      // a little ship
+      g.beginPath(); g.moveTo(540, 110); g.lineTo(610, 110); g.lineTo(596, 128); g.lineTo(554, 128); g.closePath(); fs(g, WOOD, 3);
+      g.beginPath(); g.moveTo(575, 108); g.lineTo(575, 70); g.lineTo(600, 102); g.closePath(); fs(g, CREAM, 3);
+      g.restore();
+      words(g, "Treasure this way!", 350, 474, 420, 40, CREAM);
+      rr(g, 160, 448, 380, 56, 20); g.strokeStyle = O; g.lineWidth = 0;
+      for (const [x, y] of [[66, 64], [634, 64], [66, 396], [634, 396]]) coin(g, x, y, 20, 4, 0.8);
+    }, 1.1);
+  }
+
+  // ---------- the cliffside town ----------
+  const HSE = [[TEAL, TEALD, CORAL], [CORAL, "#d9604f", NAVY], [YEL, "#e6c25a", TEAL]];
+  // a stilted house (760 x 1100): timber walls in a sunny colour, a shingle roof, round porthole windows, a balcony
+  // with flower boxes, a ladder down, criss-cross stilts, a little flag and a chimney (its smoke drawn live from HS.chim)
+  const HS = { w: 760, h: 1100, chim: [540, 170] };
+  function stiltHouse(v) {
+    const [wall, wallD, roof] = HSE[v];
+    return bake(HS.w, HS.h, (g) => {
+      shadow(g, 380, 1090, 300, 12);
+      // the stilts and their bracing
+      for (const x of [150, 300, 460, 610]) { rr(g, x - 16, 640, 32, 450, 10); fs(g, WOODD, 6); }
+      g.strokeStyle = O; g.lineWidth = 16; g.beginPath(); g.moveTo(150, 700); g.lineTo(460, 1000); g.moveTo(460, 700); g.lineTo(150, 1000); g.moveTo(300, 700); g.lineTo(610, 1000); g.moveTo(610, 700); g.lineTo(300, 1000); g.stroke();
+      g.strokeStyle = WOOD; g.lineWidth = 8; g.stroke();
+      // the platform
+      g.save(); rr(g, 70, 600, 620, 60, 10); g.clip(); planks(g, 70, 600, 620, 60, 2, WOODL, HONEY, 5, v + 2); g.restore(); rr(g, 70, 600, 620, 60, 10); fs(g, null, 7);
+      // the ladder down to the water
+      for (const x of [600, 660]) { rr(g, x - 6, 660, 12, 430, 4); fs(g, WOOD, 4); }
+      for (let y = 700; y < 1080; y += 50) { g.beginPath(); g.moveTo(600, y); g.lineTo(660, y); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); }
+      // the walls: timber boards
+      g.save(); rr(g, 130, 320, 500, 290, 12); g.clip(); planks(g, 130, 320, 500, 290, 7, wall, wallD, 6, v * 7 + 1); g.restore(); rr(g, 130, 320, 500, 290, 12); fs(g, null, 8);
+      // corner posts, a door, porthole windows with gold rims, flower boxes
+      for (const x of [130, 610]) { rr(g, x, 310, 24, 300, 6); fs(g, WOODD, 5); }
+      g.beginPath(); g.moveTo(330, 600); g.lineTo(330, 470); g.arc(380, 470, 50, Math.PI, 0); g.lineTo(430, 600); g.closePath(); fs(g, WOODK, 7);
+      circ(g, 410, 540, 8); fs(g, GOLD, 3);
+      for (const x of [220, 540]) {
+        circ(g, x, 440, 50); fs(g, "#ffe9a8", 7); circ(g, x, 440, 60); g.strokeStyle = GOLD; g.lineWidth = 10; g.stroke(); circ(g, x, 440, 65); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+        g.beginPath(); g.moveTo(x - 50, 440); g.lineTo(x + 50, 440); g.moveTo(x, 390); g.lineTo(x, 490); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        rr(g, x - 66, 506, 132, 30, 8); fs(g, WOODD, 5);
+        for (let k = 0; k < 4; k++) { circ(g, x - 45 + k * 30, 500, 15); fs(g, [ROSE, YEL, CORAL, CREAM][(k + v) % 4], 4); }
+      }
+      // the balcony rail along the front of the platform
+      rr(g, 60, 556, 640, 16, 6); fs(g, WOOD, 5);
+      for (let x = 80; x < 700; x += 46) { if (x > 310 && x < 450) continue; rr(g, x - 5, 566, 10, 36, 3); fs(g, WOOD, 3); }
+      // the roof: shingles in rows, a gold ridge, a chimney
+      rr(g, CHX(v) - 26, HS.chim[1], 52, 140, 8); fs(g, STONE, 6);
+      rr(g, CHX(v) - 34, HS.chim[1] - 10, 68, 26, 8); fs(g, STONED, 5);
+      const roofP = () => { g.beginPath(); g.moveTo(80, 340); g.lineTo(380, 110); g.lineTo(680, 340); g.closePath(); };
+      roofP(); g.fillStyle = roof; g.fill();
+      g.save(); roofP(); g.clip();
+      for (let r = 0; r < 8; r++) { const y = 130 + r * 30; for (let x = (r % 2) * 30 - 30; x < 720; x += 60) { g.beginPath(); g.arc(x + 30, y + 30, 30, 0, Math.PI); g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 5; g.stroke(); } }
+      g.fillStyle = "rgba(90,50,40,.14)"; g.fillRect(380, 100, 320, 260);
+      g.restore(); roofP(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      rr(g, 60, 330, 640, 22, 10); fs(g, GOLD, 6);
+      circ(g, 380, 108, 16); fs(g, GOLD, 5);
+      // an attic porthole
+      circ(g, 380, 250, 34); fs(g, "#ffe9a8", 6); circ(g, 380, 250, 42); g.strokeStyle = GOLD; g.lineWidth = 8; g.stroke();
+      // a lantern by the door
+      lantern(g, 470, 450, 70, 4);
+    }, 0.8);
+  }
+  const CHX = (v) => [540, 230, 520][v];
+  // a rope bridge strung over the road between two stilted platforms (1800 x 900, at 1x): the plank deck sagging, rope
+  // hand rails and hangers, coloured pennants, three lanterns hanging under it (their glow live at RB.lamps)
+  const RB = { w: 1800, h: 900, lamps: [[640, 432], [900, 470], [1160, 432]] };
+  function ropeBridge() {
+    return bake(RB.w, RB.h, (g) => {
+      // the stilt towers at each end, with their platforms
+      for (const [x0, d] of [[230, 1], [1570, -1]]) {
+        for (const x of [x0 - 110, x0 + 110]) { rr(g, x - 18, 230, 36, 670, 10); fs(g, WOODD, 6); }
+        g.strokeStyle = O; g.lineWidth = 16; g.beginPath(); g.moveTo(x0 - 110, 360); g.lineTo(x0 + 110, 600); g.moveTo(x0 + 110, 360); g.lineTo(x0 - 110, 600); g.moveTo(x0 - 110, 620); g.lineTo(x0 + 110, 860); g.moveTo(x0 + 110, 620); g.lineTo(x0 - 110, 860); g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 8; g.stroke();
+        g.save(); rr(g, x0 - 170, 260, 340, 56, 10); g.clip(); planks(g, x0 - 170, 260, 340, 56, 2, WOODL, HONEY, 5, x0); g.restore(); rr(g, x0 - 170, 260, 340, 56, 10); fs(g, null, 7);
+        for (const x of [x0 - 150, x0 + 150]) { rr(g, x - 10, 130, 20, 140, 6); fs(g, WOOD, 5); circ(g, x, 126, 14); fs(g, GOLD, 5); }
+        rr(g, x0 - 160, 170, 320, 14, 6); fs(g, WOOD, 4);
+      }
+      // the deck: short planks hung between two ropes, sagging
+      const yAt = (x) => 300 + Math.sin((x - 380) / 1040 * Math.PI) * 90;
+      for (let x = 390; x < 1410; x += 34) {
+        const y = yAt(x + 15); g.save(); g.translate(x + 15, y); g.rotate(Math.cos((x - 380) / 1040 * Math.PI) * 0.17);
+        rr(g, -16, -10, 32, 28, 5); fs(g, (x / 34) % 3 < 1 ? HONEY : WOODL, 4); g.restore();
+      }
+      rope(g, 380, 300, 1420, 300, 180, 9);
+      rope(g, 380, 312, 1420, 312, 196, 7);
+      // the hand ropes and hangers
+      const hy = (x) => 180 + Math.sin((x - 380) / 1040 * Math.PI) * 60;
+      for (let x = 430; x < 1380; x += 70) { g.beginPath(); g.moveTo(x, hy(x)); g.lineTo(x, yAt(x) - 6); g.strokeStyle = "#b98a52"; g.lineWidth = 4; g.stroke(); }
+      rope(g, 380, 180, 1420, 180, 120, 8);
+      // pennants along the hand rope
+      const cols = [CORAL, YEL, TEAL, ROSE, SKYB, GOLDL];
+      for (let k = 0; k < 13; k++) { const x = 440 + k * 72, y = hy(x) + 2; g.beginPath(); g.moveTo(x - 22, y); g.lineTo(x + 22, y); g.lineTo(x, y + 46); g.closePath(); fs(g, cols[k % 6], 4); }
+      // the three lanterns hanging under the deck
+      for (const [x, y] of RB.lamps) { g.beginPath(); g.moveTo(x, yAt(x) + 14); g.lineTo(x, y - 6); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); lantern(g, x, y - 8, 90, 4.5); }
+    }, 0.75);
+  }
+  // a cliff face behind the town (1000 x 1000, at 1x): sandstone layers with ledges and grass, a green top with palms,
+  // a little cave, a zig-zag stair path, vines
+  function cliffWall(v) {
+    return bake(1000, 1000, (g) => {
+      const TOP = 130;
+      g.fillStyle = SAND1; g.fillRect(0, TOP, 1000, 870);
+      levelBands(g, 1000, TOP + 40, 1000, 7, 11 + v * 5);
+      if (v) { g.beginPath(); g.moveTo(560, 700); g.lineTo(560, 640); g.arc(640, 640, 80, Math.PI, 0); g.lineTo(720, 700); g.closePath(); fs(g, "#8a5a3e", 6); lantern(g, 640, 560, 60, 4); }
+      g.fillStyle = "rgba(150,85,45,.08)"; g.fillRect(0, TOP, 1000, 870);
+      // the green top, level across, tufts and a vine or two hanging down
+      rr(g, -20, TOP - 10, 1040, 60, 24); fs(g, "#9fd473", 7);
+      for (let k = 0; k < 7; k++) { const x = 40 + k * 150 + v * 60, gs = 26; g.beginPath(); g.moveTo(x - gs, TOP - 6); g.quadraticCurveTo(x - gs * 0.3, TOP - gs * 1.6, x, TOP - 6); g.quadraticCurveTo(x + gs * 0.4, TOP - gs * 1.8, x + gs, TOP - 6); g.closePath(); fs(g, k % 2 ? LEAF : LEAFL, 4); }
+      for (let k = 0; k < 2; k++) { const x = 220 + k * 470 + v * 90; g.beginPath(); g.moveTo(x, TOP + 40); for (let y = 0; y < 240; y += 24) g.lineTo(x + Math.sin(y * 0.05 + k) * 14, TOP + 40 + y); g.strokeStyle = LEAFD; g.lineWidth = 8; g.stroke(); for (let y = 30; y < 240; y += 44) { ell(g, x + Math.sin(y * 0.05 + k) * 14 + 10, TOP + 40 + y, 14, 8, 0.5); g.fillStyle = LEAFL; g.fill(); } }
+    }, 0.8);
+  }
+
+  // ---------- the cliff top, the beach ----------
+  function palm(v) {   // a palm tree: a curving trunk with bark rings, a crown of colour-blocked fronds, coconuts
+    return bake(600, 900, (g) => {
+      shadow(g, 300, 890, 120, 12);
+      const d = v ? -1 : 1, bx = 300, tx = 300 + d * 70;
+      for (let k = 0; k < 16; k++) {
+        const q = k / 16, x = lerp(bx, tx, q * q), y = 880 - q * 640, w = 46 - q * 14;
+        rr(g, x - w / 2, y - 44, w, 46, 14); fs(g, k % 2 ? "#c98f58" : "#b67c48", 5);
+        g.beginPath(); g.moveTo(x - w / 2 + 6, y - 22); g.lineTo(x + w / 2 - 6, y - 26); g.strokeStyle = "rgba(122,78,50,.4)"; g.lineWidth = 3; g.stroke();
+      }
+      const cx = tx, cy = 230;
+      const fronds = [[-2.9, 280], [-2.4, 300], [-1.9, 250], [-1.3, 230], [-0.7, 290], [-0.25, 290], [0.25, 260], [-1.6, 180]];
+      fronds.forEach(([a, L], k) => {
+        const ex = cx + Math.cos(a) * L, ey = cy + Math.sin(a) * L * 0.7 + 90;
+        g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(cx + Math.cos(a) * L * 0.5, cy + Math.sin(a) * L * 0.5 - 60, ex, ey);
+        g.quadraticCurveTo(cx + Math.cos(a) * L * 0.45, cy + Math.sin(a) * L * 0.4 - 10, cx, cy + 14); g.closePath();
+        fs(g, [LEAF, LEAFL, LEAFD][k % 3], 6);
+        g.beginPath(); g.moveTo(cx, cy + 6); g.quadraticCurveTo(cx + Math.cos(a) * L * 0.5, cy + Math.sin(a) * L * 0.5 - 40, ex, ey); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 4; g.stroke();
+      });
+      for (const [dx, dy] of [[-22, 250], [16, 256], [-4, 274]]) { circ(g, cx + dx, dy, 22); fs(g, "#a8703f", 5); circ(g, cx + dx - 7, dy - 7, 5); g.fillStyle = "rgba(255,255,255,.4)"; g.fill(); }
+    }, 0.8);
+  }
+  function flowers() {   // a bush of bright tropical flowers
+    return bake(400, 220, (g) => {
+      shadow(g, 200, 212, 180, 10);
+      for (const [x, y, r, c] of [[90, 150, 70, LEAFD], [200, 130, 90, LEAF], [310, 150, 70, LEAFD], [150, 170, 60, LEAFL], [260, 175, 55, LEAFL]]) { circ(g, x, y, r); fs(g, c, 6); }
+      for (let k = 0; k < 9; k++) {
+        const x = 70 + k * 32, y = 100 + ((k * 37) % 70), c = [ROSE, CORAL, YEL, CREAM][k % 4];
+        for (let p = 0; p < 5; p++) { const a = p * 1.256; circ(g, x + Math.cos(a) * 11, y + Math.sin(a) * 11, 9); fs(g, c, 3); }
+        circ(g, x, y, 6); fs(g, GOLD, 2.5);
+      }
+    });
+  }
+  function rocks(v) {   // a pair of sandstone boulders with layer lines and a tuft of grass
+    return bake(500, 330, (g) => {
+      shadow(g, 250, 320, 230, 12);
+      const blob = (x, y, w, h, c) => { g.beginPath(); g.moveTo(x - w / 2, y); g.bezierCurveTo(x - w / 2, y - h * 0.9, x - w * 0.2, y - h, x + w * 0.1, y - h); g.bezierCurveTo(x + w * 0.45, y - h * 0.95, x + w / 2, y - h * 0.4, x + w / 2, y); g.closePath();
+        g.fillStyle = c; g.fill(); g.save(); g.clip(); for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(x - w, y - h * k / 4 + 6); g.quadraticCurveTo(x, y - h * k / 4 - 12, x + w, y - h * k / 4 + 4); g.strokeStyle = "rgba(150,85,45,.4)"; g.lineWidth = 6; g.stroke(); } ell(g, x + w * 0.3, y - h * 0.3, w * 0.3, h * 0.6); g.fillStyle = "rgba(150,85,45,.18)"; g.fill(); g.restore();
+        g.beginPath(); g.moveTo(x - w / 2, y); g.bezierCurveTo(x - w / 2, y - h * 0.9, x - w * 0.2, y - h, x + w * 0.1, y - h); g.bezierCurveTo(x + w * 0.45, y - h * 0.95, x + w / 2, y - h * 0.4, x + w / 2, y); g.closePath(); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); };
+      blob(v ? 300 : 190, 320, 300, 260, SAND1); blob(v ? 150 : 360, 320, 200, 150, SAND3);
+      for (let q = 0; q < 3; q++) { const gx = (v ? 260 : 150) + q * 20; g.beginPath(); g.moveTo(gx - 10, 70 + (v ? 0 : 80)); g.quadraticCurveTo(gx, 30 + (v ? 0 : 80), gx + 10, 70 + (v ? 0 : 80)); g.closePath(); fs(g, LEAFL, 3); }
+    }, 1.3);
+  }
+  function shells() {   // shells and a sea star on the sand
+    return bake(260, 120, (g) => {
+      g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 14 : 34; g.lineTo(70 + Math.cos(a) * r, 70 + Math.sin(a) * r * 0.7); } g.closePath(); fs(g, CORAL, 4);
+      g.beginPath(); g.moveTo(150, 100); g.bezierCurveTo(130, 40, 200, 30, 210, 100); g.closePath(); fs(g, ROSE, 4); for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(180, 98); g.lineTo(150 + k * 18, 56); g.strokeStyle = O; g.lineWidth = 2.5; g.stroke(); }
+      g.beginPath(); g.moveTo(220, 104); g.bezierCurveTo(222, 80, 252, 80, 252, 104); g.closePath(); fs(g, CREAM, 4);
+    });
+  }
+  function fence() {   // posts with a thick sagging rope (the cliff edge, the spiral's outside rail)
+    return bake(600, 260, (g) => {
+      for (const x of [40, 560]) { shadow(g, x, 250, 26, 5); rr(g, x - 13, 70, 26, 180, 8); fs(g, WOODD, 5); circ(g, x, 66, 15); fs(g, WOOD, 5); }
+      rope(g, 40, 96, 560, 96, 70, 11); rope(g, 40, 170, 560, 170, 50, 9);
+    }, 1.4);
+  }
+  function rowboat() {   // a rowing boat pulled up on the sand, oars in it
+    return bake(500, 260, (g) => {
+      shadow(g, 250, 246, 220, 14);
+      g.beginPath(); g.moveTo(20, 120); g.lineTo(480, 140); g.quadraticCurveTo(460, 230, 380, 240); g.lineTo(120, 236); g.quadraticCurveTo(40, 220, 20, 120); g.closePath(); fs(g, CORAL, 7);
+      g.beginPath(); g.moveTo(26, 150); g.lineTo(474, 168); g.strokeStyle = CREAM; g.lineWidth = 12; g.stroke();
+      rr(g, 14, 108, 472, 22, 8); fs(g, WOODL, 5);
+      g.beginPath(); g.moveTo(120, 90); g.lineTo(400, 60); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 6; g.stroke();
+      ell(g, 410, 58, 36, 14, -0.1); fs(g, WOODL, 5);
+    }, 1.3);
+  }
+  // THE WATERFALL across the lagoon (1700 x 1300, at 1x): a great sandstone cliff with a green top and palms, the water
+  // pouring from a notch into a frothy pool; live: light streaks running down, mist puffs at its foot, a rainbow
+  const FALLS = { w: 1700, h: 1300, x0: 720, x1: 980, top: 230, foot: 1180 };
+  function falls() {
+    return bake(FALLS.w, FALLS.h, (g) => {
+      const top = (x) => 200 + Math.sin(x / 1700 * Math.PI * 3) * 60 + Math.sin(x * 0.02) * 12 + (x > 680 && x < 1020 ? 30 : 0);
+      const path = () => { g.beginPath(); g.moveTo(0, 1300); g.lineTo(0, top(0) + 200); for (let x = 0; x <= 1700; x += 20) g.lineTo(x, top(x) + Math.max(0, Math.abs(x - 850) - 600) * 0.8); g.lineTo(1700, 1300); g.closePath(); };
+      path(); g.fillStyle = SAND1; g.fill(); g.save(); path(); g.clip(); strata(g, 0, 160, 1700, 1140, 9, 21); g.restore();
+      g.beginPath(); for (let x = 0; x <= 1700; x += 20) g.lineTo(x, top(x) + Math.max(0, Math.abs(x - 850) - 600) * 0.8); for (let x = 1700; x >= 0; x -= 20) g.lineTo(x, top(x) + Math.max(0, Math.abs(x - 850) - 600) * 0.8 + 50); g.closePath(); fs(g, "#9fd473", 7);
+      path(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      // the falling sheet
+      g.beginPath(); g.moveTo(FALLS.x0, FALLS.top); g.lineTo(FALLS.x1, FALLS.top); g.quadraticCurveTo(FALLS.x1 + 30, 700, FALLS.x1 + 60, FALLS.foot); g.lineTo(FALLS.x0 - 60, FALLS.foot); g.quadraticCurveTo(FALLS.x0 - 30, 700, FALLS.x0, FALLS.top); g.closePath(); fs(g, "#8fe0ee", 9);
+      g.save(); g.clip(); for (let k = 0; k < 8; k++) { const x = FALLS.x0 - 40 + k * 46; g.fillStyle = k % 2 ? "#c8f1f7" : "#6fd2e6"; g.fillRect(x, FALLS.top, 18, 1000); } g.restore();
+      // the pool and its foam
+      ell(g, 850, 1220, 360, 70); fs(g, "#59cde0", 8);
+      for (const [x, r] of [[700, 70], [790, 90], [880, 96], [970, 80], [1040, 56]]) { circ(g, x, 1180, r); g.fillStyle = CREAM; g.fill(); }
+      g.beginPath(); g.arc(790, 1180, 90, Math.PI, Math.PI * 1.9); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = 5; g.stroke();
+      // palms on top
+      for (const x of [300, 1350, 1480]) { rr(g, x - 9, top(x) - 140, 18, 150, 6); fs(g, WOOD, 4); for (const a of [-2.6, -2, -1.2, -0.5]) { g.beginPath(); g.ellipse(x + Math.cos(a) * 50, top(x) - 140 + Math.sin(a) * 26 + 20, 56, 16, a, 0, Math.PI * 2); fs(g, LEAF, 4); } }
+    }, 0.7);
+  }
+  // THE CLOCK LIGHTHOUSE (900 x 2000, at 1x) on a rocky headland: a stone tower with teal bands, a big CLOCK on its face
+  // (hands live), a gallery with gold rails, the lamp room (its glow and beam live), a gold dome with the jolly flag,
+  // the keeper's cottage with a chimney (smoke live)
+  const LT = { w: 900, h: 2000, clock: [450, 1000, 118], lamp: [450, 470], flag: [450, 196], chim: [760, 1500] };
+  function lighthouse() {
+    return bake(LT.w, LT.h, (g) => {
+      // the headland rocks
+      g.beginPath(); g.moveTo(0, 2000); g.quadraticCurveTo(10, 1820, 140, 1780); g.quadraticCurveTo(300, 1700, 470, 1720); g.quadraticCurveTo(700, 1680, 860, 1760); g.quadraticCurveTo(900, 1800, 900, 2000); g.closePath(); g.fillStyle = SAND1; g.fill();
+      g.save(); g.clip(); strata(g, 0, 1700, 900, 300, 3, 4); g.restore();
+      g.beginPath(); g.moveTo(0, 2000); g.quadraticCurveTo(10, 1820, 140, 1780); g.quadraticCurveTo(300, 1700, 470, 1720); g.quadraticCurveTo(700, 1680, 860, 1760); g.quadraticCurveTo(900, 1800, 900, 2000); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      g.beginPath(); g.moveTo(120, 1790); g.quadraticCurveTo(300, 1710, 470, 1730); g.quadraticCurveTo(680, 1700, 820, 1760); g.lineTo(820, 1790); g.quadraticCurveTo(640, 1740, 470, 1764); g.quadraticCurveTo(300, 1760, 120, 1820); g.closePath(); fs(g, "#9fd473", 6);
+      // the keeper's cottage
+      g.save(); rr(g, 620, 1570, 230, 170, 10); g.clip(); planks(g, 620, 1570, 230, 170, 4, CREAM, "#f3e6cf", 5, 8); g.restore(); rr(g, 620, 1570, 230, 170, 10); fs(g, null, 7);
+      rr(g, LT.chim[0] - 22, LT.chim[1], 44, 80, 6); fs(g, STONED, 6);
+      g.beginPath(); g.moveTo(596, 1590); g.lineTo(735, 1470); g.lineTo(874, 1590); g.closePath(); fs(g, CORAL, 7);
+      rr(g, 660, 1620, 56, 56, 8); fs(g, "#ffe9a8", 5); g.beginPath(); g.moveTo(688, 1620); g.lineTo(688, 1676); g.moveTo(660, 1648); g.lineTo(716, 1648); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(760, 1740); g.lineTo(760, 1660); g.arc(790, 1660, 30, Math.PI, 0); g.lineTo(820, 1740); g.closePath(); fs(g, TEAL, 6);
+      // the tower: stone courses, teal bands
+      const tower = () => { g.beginPath(); g.moveTo(250, 1750); g.lineTo(320, 620); g.lineTo(580, 620); g.lineTo(650, 1750); g.closePath(); };
+      tower(); g.save(); g.clip();
+      g.fillStyle = STONE; g.fillRect(0, 600, 900, 1200);
+      g.strokeStyle = STONED; g.lineWidth = 5;
+      for (let r = 0; r < 24; r++) { const y = 640 + r * 48; g.beginPath(); g.moveTo(0, y); g.lineTo(900, y); g.stroke(); for (let x = (r % 2) * 40; x < 900; x += 80) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 48); g.stroke(); } }
+      g.fillStyle = TEAL; for (const y of [760, 1300, 1600]) g.fillRect(0, y, 900, 60);
+      g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(360, 600, 34, 1200);
+      g.fillStyle = "rgba(122,78,50,.12)"; g.fillRect(540, 600, 120, 1200);
+      g.restore(); tower(); g.strokeStyle = O; g.lineWidth = 11; g.stroke();
+      // the clock: a gold surround with a little roof over it (the face and hands drawn live)
+      circ(g, LT.clock[0], LT.clock[1], LT.clock[2] + 28); fs(g, GOLDL, 9);
+      for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; circ(g, LT.clock[0] + Math.cos(a) * (LT.clock[2] + 14), LT.clock[1] + Math.sin(a) * (LT.clock[2] + 14), 6); g.fillStyle = GOLDD; g.fill(); }
+      scroll(g, 330, 1160, 60, -1, 5); scroll(g, 570, 1160, 60, 1, 5);
+      rr(g, 340, 1170, 220, 50, 16); fs(g, NAVY, 6); words(g, "Cove Time", 450, 1196, 190, 30, CREAM);
+      // windows and the door, a gold anchor over it
+      for (const y of [1420, 860]) { g.beginPath(); g.moveTo(420, y + 80); g.lineTo(420, y + 30); g.arc(450, y + 30, 30, Math.PI, 0); g.lineTo(480, y + 80); g.closePath(); fs(g, "#ffe9a8", 6); }
+      g.beginPath(); g.moveTo(404, 1750); g.lineTo(404, 1660); g.arc(450, 1660, 46, Math.PI, 0); g.lineTo(496, 1750); g.closePath(); fs(g, NAVY, 8);
+      g.strokeStyle = O; g.lineWidth = 14; g.beginPath(); g.moveTo(450, 1540); g.lineTo(450, 1600); g.moveTo(424, 1556); g.lineTo(476, 1556); g.moveTo(420, 1584); g.quadraticCurveTo(450, 1620, 480, 1584); g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 7; g.stroke();
+      // the gallery, the lamp room and the dome
+      rr(g, 260, 600, 380, 40, 12); fs(g, NAVY, 9);
+      for (let x = 278; x <= 622; x += 38) { g.beginPath(); g.moveTo(x, 602); g.lineTo(x, 546); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); }
+      rr(g, 266, 532, 368, 20, 8); fs(g, GOLD, 6);
+      rr(g, 340, 390, 220, 150, 14); fs(g, "#fff3b0", 9);
+      g.beginPath(); g.moveTo(413, 390); g.lineTo(413, 540); g.moveTo(487, 390); g.lineTo(487, 540); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      rr(g, 324, 372, 252, 28, 10); fs(g, GOLD, 7);
+      g.beginPath(); g.moveTo(330, 380); g.quadraticCurveTo(450, 200, 570, 380); g.closePath(); fs(g, GOLDL, 10);
+      for (const x of [380, 450, 520]) { g.beginPath(); g.moveTo(x, 376); g.quadraticCurveTo(x + (450 - x) * 0.4, 280, 450, 236); g.strokeStyle = GOLDD; g.lineWidth = 5; g.stroke(); }
+      circ(g, 450, 232, 20); fs(g, GOLD, 7);
+      g.beginPath(); g.moveTo(450, 214); g.lineTo(450, LT.flag[1] - 10); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+    }, 0.75);
+  }
+  // THE SEA STACK (1100 x 1900, at 1x), seen across the bridge: a tall pillar of sandstone layers, its spiral road ledge
+  // winding round it (rope rails, lanterns), a lookout hut and a palm on top with a flag, surf round its foot
+  const STK = { w: 1100, h: 1900, flag: [610, 120], lamps: [[380, 1460], [720, 1060], [360, 700], [700, 420]] };
+  function seaStack() {
+    return bake(STK.w, STK.h, (g) => {
+      const edge = (y, d) => 550 + d * (300 + Math.sin(y * 0.012) * 26 + Math.sin(y * 0.031 + d) * 14 + (y > 1600 ? (y - 1600) * 0.4 : 0));
+      const path = () => { g.beginPath(); g.moveTo(edge(1900, -1), 1900); for (let y = 1900; y >= 330; y -= 20) g.lineTo(edge(y, -1), y); g.quadraticCurveTo(550, 250, edge(330, 1), 330); for (let y = 330; y <= 1900; y += 20) g.lineTo(edge(y, 1), y); g.closePath(); };
+      path(); g.fillStyle = SAND1; g.fill(); g.save(); path(); g.clip();
+      strata(g, 0, 300, 1100, 1600, 14, 31);
+      g.fillStyle = "rgba(150,85,45,.16)"; g.fillRect(700, 0, 400, 1900);
+      // the spiral road ledge: diagonal bands winding round (the back runs hidden), rope rail posts and lanterns
+      for (let k = 0; k < 4; k++) {
+        const y0 = 1660 - k * 360;
+        g.beginPath(); g.moveTo(0, y0); g.lineTo(1100, y0 - 200); g.lineTo(1100, y0 - 150); g.lineTo(0, y0 + 50); g.closePath(); g.fillStyle = "#d8cfc2"; g.fill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        g.beginPath(); g.moveTo(0, y0 + 50); g.lineTo(1100, y0 - 150); g.lineTo(1100, y0 - 130); g.lineTo(0, y0 + 70); g.closePath(); g.fillStyle = "rgba(150,85,45,.4)"; g.fill();
+        for (let x = 60; x < 1100; x += 90) { const y = y0 - x / 1100 * 200; rr(g, x - 5, y - 46, 10, 46, 3); g.fillStyle = WOODD; g.fill(); }
+        g.beginPath(); for (let x = 60; x < 1100; x += 90) { const y = y0 - x / 1100 * 200 - 40; g.lineTo(x, y); g.lineTo(x + 45, y + 10); } g.strokeStyle = "#e7c48a"; g.lineWidth = 6; g.stroke();
+      }
+      g.restore(); path(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      for (const [x, y] of STK.lamps) lantern(g, x, y - 60, 60, 4);
+      // the green top, the lookout hut, a palm
+      g.beginPath(); g.ellipse(550, 330, 290, 60, 0, Math.PI, 0); g.lineTo(edge(330, 1), 360); g.lineTo(edge(330, -1), 360); g.closePath(); fs(g, "#9fd473", 7);
+      g.save(); rr(g, 470, 200, 170, 130, 8); g.clip(); planks(g, 470, 200, 170, 130, 4, WOODL, HONEY, 5, 2); g.restore(); rr(g, 470, 200, 170, 130, 8); fs(g, null, 6);
+      g.beginPath(); g.moveTo(450, 210); g.lineTo(555, 140); g.lineTo(660, 210); g.closePath(); fs(g, RED, 7);
+      rr(g, 528, 250, 50, 50, 8); fs(g, "#ffe9a8", 5);
+      rr(g, STK.flag[0] - 6, STK.flag[1], 12, 40, 4); fs(g, WOODD, 3);
+      rr(g, 330, 140, 16, 190, 6); fs(g, WOOD, 4); for (const a of [-2.7, -2.1, -1.4, -0.7, -0.2]) { g.beginPath(); g.ellipse(338 + Math.cos(a) * 60, 140 + Math.sin(a) * 30 + 24, 66, 18, a, 0, Math.PI * 2); fs(g, LEAF, 5); }
+    }, 0.72);
+  }
+  // a panel of the sea stack's rock (the wall beside you round the spiral): 600 x 900, for 2300 world
+  function rockPanel(v) {
+    return bake(600, 900, (g) => {
+      const TOP = 110;
+      g.fillStyle = SAND1; g.fillRect(0, TOP, 600, 790);
+      levelBands(g, 600, TOP + 30, 900, 6, 41 + v * 7);
+      if (v) {   // a niche with a lantern and a little stack of doubloons
+        g.beginPath(); g.moveTo(220, 600); g.lineTo(220, 510); g.arc(300, 510, 80, Math.PI, 0); g.lineTo(380, 600); g.closePath(); fs(g, "#a8704a", 7);
+        lantern(g, 300, 460, 80, 4.5); for (let k = 0; k < 4; k++) coin(g, 270 + (k % 2) * 44, 592 - k * 10, 22, 3, 0.45);
+      }
+      g.fillStyle = "rgba(150,85,45,.1)"; g.fillRect(0, TOP, 600, 790);
+      rr(g, -20, TOP - 10, 640, 50, 20); fs(g, "#9fd473", 6);
+      for (let k = 0; k < 4; k++) { const x = 60 + k * 150 + v * 40, gs = 22; g.beginPath(); g.moveTo(x - gs, TOP - 6); g.quadraticCurveTo(x - gs * 0.3, TOP - gs * 1.6, x, TOP - 6); g.quadraticCurveTo(x + gs * 0.4, TOP - gs * 1.8, x + gs, TOP - 6); g.closePath(); fs(g, k % 2 ? LEAF : LEAFL, 4); }
+    }, 0.8);
+  }
+  // THE SHIPWRECK on the reef (1300 x 900, at 1x): an old hull tipped on the rocks, a broken mast with a patched sail,
+  // its little flag still flying (live), foam breaking on the reef (live)
+  const WRK = { w: 1300, h: 900, flag: [720, 150] };
+  function wreck() {
+    return bake(WRK.w, WRK.h, (g) => {
+      g.save(); g.translate(650, 720); g.rotate(-0.16);
+      const hull = () => { g.beginPath(); g.moveTo(-540, -120); g.lineTo(480, -170); g.quadraticCurveTo(560, -40, 420, 100); g.lineTo(-400, 120); g.quadraticCurveTo(-560, 20, -540, -120); g.closePath(); };
+      hull(); g.fillStyle = WOOD; g.fill(); g.save(); hull(); g.clip(); planks(g, -560, -180, 1140, 300, 6, WOOD, WOODD, 7, 13);
+      g.beginPath(); g.moveTo(-140, -40); g.lineTo(-60, -120); g.lineTo(40, -30); g.lineTo(-20, 60); g.lineTo(-110, 40); g.closePath(); g.fillStyle = "#4f3a30"; g.fill();
+      g.restore(); hull(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      g.beginPath(); g.moveTo(-536, -100); g.lineTo(486, -150); g.strokeStyle = GOLD; g.lineWidth = 14; g.stroke();
+      for (const x of [-360, -200, 200, 340]) { circ(g, x, -60, 26); fs(g, "#4f3a30", 6); }
+      // the broken mast and its patched sail
+      rr(g, 40, -640, 30, 500, 8); fs(g, WOODD, 6);
+      g.beginPath(); g.moveTo(70, -600); g.quadraticCurveTo(250, -520, 230, -340); g.lineTo(150, -360); g.lineTo(180, -300); g.lineTo(70, -320); g.closePath(); fs(g, SAILD, 7);
+      rr(g, 120, -520, 60, 50, 6); fs(g, ROSE, 4); rr(g, 150, -420, 44, 40, 6); fs(g, SKYB, 4);
+      g.restore();
+      // the reef rocks round its foot, with foam
+      for (const [x, y, rx] of [[200, 820, 170], [520, 860, 200], [900, 840, 230], [1160, 860, 150]]) { ell(g, x, y, rx, rx * 0.4); fs(g, SAND2, 8); ell(g, x - rx * 0.3, y - rx * 0.15, rx * 0.3, rx * 0.1); g.fillStyle = "rgba(255,255,255,.3)"; g.fill(); }
+      for (let k = 0; k < 14; k++) { circ(g, 60 + k * 90, 880 + (k % 2) * 8, 40); g.fillStyle = CREAM; g.fill(); }
+    }, 0.7);
+  }
+  // a splash-cannon fort (700 x 700): a round sandstone tower on the rocks, a big friendly cannon poking out over the
+  // beach, a striped awning flag; live: a puff of spray from the muzzle (FT.muz) now and then
+  const FT = { w: 700, h: 700, muz: [130, 300], flag: [470, 70] };
+  function fort() {
+    return bake(FT.w, FT.h, (g) => {
+      shadow(g, 360, 690, 320, 12);
+      g.beginPath(); g.moveTo(40, 700); g.quadraticCurveTo(60, 600, 160, 580); g.lineTo(560, 570); g.quadraticCurveTo(680, 600, 680, 700); g.closePath(); fs(g, SAND2, 8);
+      const tw = () => { rr(g, 200, 240, 360, 360, 24); };
+      tw(); g.fillStyle = STONE; g.fill(); g.save(); tw(); g.clip(); g.strokeStyle = STONED; g.lineWidth = 5;
+      for (let r = 0; r < 8; r++) { const y = 260 + r * 48; g.beginPath(); g.moveTo(200, y); g.lineTo(560, y); g.stroke(); for (let x = 200 + (r % 2) * 40; x < 560; x += 80) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 48); g.stroke(); } }
+      g.fillStyle = "rgba(122,78,50,.12)"; g.fillRect(460, 240, 100, 360); g.restore(); tw(); fs(g, null, 9);
+      for (let x = 200; x < 560; x += 72) { rr(g, x, 200, 48, 52, 8); fs(g, STONE, 7); }
+      rr(g, 180, 240, 400, 24, 8); fs(g, TEAL, 6);
+      // the cannon on its wheeled carriage, pointing out over the beach
+      g.save(); g.translate(300, 330); g.rotate(-0.35);
+      rr(g, -200, -40, 240, 80, 36); fs(g, "#5a5a6a", 8); rr(g, -220, -50, 40, 100, 14); fs(g, "#6c6c7c", 7);
+      for (const x of [-140, -60]) { g.fillStyle = GOLD; g.fillRect(x, -42, 14, 84); }
+      g.restore();
+      circ(g, 340, 400, 54); fs(g, WOOD, 7); circ(g, 340, 400, 16); fs(g, GOLD, 5);
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.beginPath(); g.moveTo(340, 400); g.lineTo(340 + Math.cos(a) * 50, 400 + Math.sin(a) * 50); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); }
+      // the flag on its pole and a pile of water balls ready to go
+      rr(g, FT.flag[0] - 7, FT.flag[1], 14, 170, 5); fs(g, WOODD, 4);
+      for (const [x, y] of [[480, 560], [540, 560], [510, 516]]) { circ(g, x, y, 30); fs(g, "#8fe0f2", 5); ell(g, x - 10, y - 12, 9, 5, -0.6); g.fillStyle = "#fff"; g.fill(); }
+      rr(g, 260, 470, 160, 50, 16); fs(g, NAVY, 5); words(g, "Splash!", 340, 496, 140, 30, CREAM);
+    }, 1.2);
+  }
+
+  // ---------- the treasure cave ----------
+  // the cave mouth (2000 x 1300, at 1x): a sandstone cliff with the cave's arch (cut out, for the road: CV.hw wide),
+  // a gold "Treasure Cave" board over it, lanterns either side, vines and a green top
+  const CV = { w: 2000, h: 1300, hw: 572, spring: 900, rise: 360 };
+  function caveMouth() {
+    return bake(CV.w, CV.h, (g) => {
+      const top = (x) => 160 + Math.sin(x / 2000 * Math.PI * 2.5) * 70 + Math.sin(x * 0.013) * 20 + Math.abs(x - 1000) * 0.08;
+      const path = () => { g.beginPath(); g.moveTo(0, 1300); for (let x = 0; x <= 2000; x += 20) g.lineTo(x, top(x)); g.lineTo(2000, 1300); g.closePath(); };
+      path(); g.fillStyle = SAND1; g.fill(); g.save(); path(); g.clip(); strata(g, 0, 140, 2000, 1160, 9, 51); g.restore();
+      g.beginPath(); for (let x = 0; x <= 2000; x += 20) g.lineTo(x, top(x)); for (let x = 2000; x >= 0; x -= 20) g.lineTo(x, top(x) + 40 + Math.sin(x * 0.05) * 10); g.closePath(); fs(g, "#9fd473", 7);
+      path(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      // the arch's dark rim and its stones
+      const C = 1000;
+      g.beginPath(); g.moveTo(C - CV.hw - 70, 1300); g.lineTo(C - CV.hw - 70, CV.spring); g.ellipse(C, CV.spring, CV.hw + 70, CV.rise + 70, 0, Math.PI, 0); g.lineTo(C + CV.hw + 70, 1300); g.closePath(); fs(g, "#a8704a", 9);
+      for (let k = 0; k <= 10; k++) { const a = Math.PI + k * Math.PI / 10; g.beginPath(); g.moveTo(C + Math.cos(a) * CV.hw, CV.spring + Math.sin(a) * CV.rise); g.lineTo(C + Math.cos(a) * (CV.hw + 70), CV.spring + Math.sin(a) * (CV.rise + 70)); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); }
+      // vines over the arch
+      for (let k = 0; k < 6; k++) { const x = C - 420 + k * 170, y0 = CV.spring - Math.sqrt(Math.max(0, 1 - ((x - C) / (CV.hw + 70)) ** 2)) * (CV.rise + 70); g.beginPath(); g.moveTo(x, y0 - 30); g.quadraticCurveTo(x + 16, y0 + 40, x - 6, y0 + 90 + (k % 2) * 50); g.strokeStyle = LEAFD; g.lineWidth = 8; g.stroke(); for (let q = 0; q < 3; q++) { ell(g, x + 6, y0 + q * 36, 14, 8, 0.6); g.fillStyle = LEAFL; g.fill(); } }
+      // the name board, gold coins on it
+      rr(g, C - 300, CV.spring - CV.rise - 210, 600, 110, 30); fs(g, WOODK, 9);
+      rr(g, C - 284, CV.spring - CV.rise - 196, 568, 82, 24); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke();
+      words(g, "Treasure Cave", C, CV.spring - CV.rise - 154, 480, 60, GOLDL);
+      for (const x of [C - 330, C + 330]) coin(g, x, CV.spring - CV.rise - 154, 36, 5, 0.9);
+      // lanterns either side of the mouth
+      for (const x of [C - CV.hw - 160, C + CV.hw + 160]) { rr(g, x - 8, CV.spring - 60, 16, 70, 4); fs(g, "#5a4a48", 4); lantern(g, x, CV.spring, 110, 5); }
+      // cut the arch out
+      g.globalCompositeOperation = "destination-out";
+      g.beginPath(); g.moveTo(C - CV.hw, 1301); g.lineTo(C - CV.hw, CV.spring); g.ellipse(C, CV.spring, CV.hw, CV.rise, 0, Math.PI, 0); g.lineTo(C + CV.hw, 1301); g.closePath(); g.fill();
+      g.globalCompositeOperation = "source-over";
+    }, 0.7);
+  }
+  // a ring of the cave's rock (1800 x 1100, at 1x): the cave wall all round the road (the arch cut out), rough rock with
+  // gold veins and little coins on its ledges, stalactites drooping round the arch; v 1 has a lantern hung at the crown
+  const RIB = { w: 1800, h: 1100, hw: 572, spring: 700, rise: 360 };
+  function caveRib(v) {
+    return bake(RIB.w, RIB.h, (g) => {
+      const C = 900;
+      g.fillStyle = v ? "#8a5f45" : "#7d553e"; g.fillRect(0, 0, RIB.w, RIB.h);
+      seed = 61 + v * 9;
+      for (let k = 0; k < 40; k++) { const x = rnd() * 1800, y = rnd() * 1100, r = 30 + rnd() * 70; ell(g, x, y, r, r * 0.6, rnd() * 3); g.fillStyle = k % 3 ? "rgba(255,220,170,.1)" : "rgba(60,30,20,.18)"; g.fill(); }
+      for (let k = 0; k < 7; k++) { g.beginPath(); let x = rnd() * 1800, y = rnd() * 1100; g.moveTo(x, y); for (let q = 0; q < 6; q++) { x += 40 + rnd() * 50; y += (rnd() - 0.5) * 70; g.lineTo(x, y); } g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke(); }
+      // the arch's inner edge: a lip of lighter rock, stalactites
+      g.beginPath(); g.moveTo(C - RIB.hw - 60, 1100); g.lineTo(C - RIB.hw - 60, RIB.spring); g.ellipse(C, RIB.spring, RIB.hw + 60, RIB.rise + 60, 0, Math.PI, 0); g.lineTo(C + RIB.hw + 60, 1100); g.closePath(); fs(g, v ? "#a8704a" : "#9a6646", 8);
+      for (let k = 0; k < 9; k++) {
+        const a = Math.PI + (k + 0.5) / 9 * Math.PI, x = C + Math.cos(a) * RIB.hw, y = RIB.spring + Math.sin(a) * RIB.rise, L = 40 + ((k * 37) % 50);
+        g.beginPath(); g.moveTo(x - 20, y - 6); g.lineTo(x, y + L); g.lineTo(x + 20, y - 6); g.closePath(); fs(g, "#a8704a", 5);
+      }
+      // ledges with coins along the sides
+      for (const d of [-1, 1]) for (let k = 0; k < 3; k++) {
+        const x = C + d * (RIB.hw + 140 + k * 30), y = 500 + k * 200;
+        rr(g, x - 70, y, 140, 22, 10); fs(g, "#a8704a", 5);
+        for (let q = 0; q < 3; q++) coin(g, x - 30 + q * 30, y - 6 - (q % 2) * 6, 16, 3, 0.5);
+      }
+      if (v) { g.beginPath(); g.moveTo(C, RIB.spring - RIB.rise - 70); g.lineTo(C, RIB.spring - RIB.rise + 30); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); lantern(g, C, RIB.spring - RIB.rise + 26, 100, 5); }
+      g.globalCompositeOperation = "destination-out";
+      g.beginPath(); g.moveTo(C - RIB.hw, 1101); g.lineTo(C - RIB.hw, RIB.spring); g.ellipse(C, RIB.spring, RIB.hw, RIB.rise, 0, Math.PI, 0); g.lineTo(C + RIB.hw, 1101); g.closePath(); g.fill();
+      if (v) { g.beginPath(); g.ellipse(C, RIB.spring - RIB.rise + 100, 50, 80, 0, 0, Math.PI * 2); g.fill(); }   // (the lantern hangs in the opening: it's drawn live)
+      g.globalCompositeOperation = "source-over";
+    }, 0.6);
+  }
+  // a heap of treasure in the cave (700 x 420): gold coins piled high, with a crown, a goblet, gems and a pearl string
+  function hoard(v) {
+    return bake(700, 420, (g) => {
+      shadow(g, 350, 410, 330, 14);
+      coinHeap(g, 350, 405, 620, 300 - v * 30, 6, 71 + v * 13);
+      if (v === 0) {   // a crown on top
+        g.beginPath(); g.moveTo(270, 150); g.lineTo(280, 80); g.lineTo(320, 120); g.lineTo(350, 60); g.lineTo(380, 120); g.lineTo(420, 80); g.lineTo(430, 150); g.closePath(); fs(g, GOLDL, 6);
+        for (const [x, c] of [[300, RED], [350, TEAL], [400, ROSE]]) gem(g, x, 132, 13, c, 3);
+      } else if (v === 1) {   // a goblet and a gem
+        g.beginPath(); g.moveTo(300, 90); g.lineTo(380, 90); g.quadraticCurveTo(380, 160, 345, 168); g.lineTo(345, 210); g.lineTo(370, 222); g.lineTo(310, 222); g.lineTo(335, 210); g.lineTo(335, 168); g.quadraticCurveTo(300, 160, 300, 90); g.closePath(); fs(g, GOLDL, 6);
+        gem(g, 340, 122, 14, RED, 3); gem(g, 470, 230, 22, TEAL, 4);
+      } else {   // a string of pearls and gems
+        g.beginPath(); for (let k = 0; k < 12; k++) circ(g, 230 + k * 22, 200 + Math.sin(k * 0.5) * 30, 10); g.fillStyle = CREAM; g.fill(); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+        gem(g, 250, 270, 20, ROSE, 4); gem(g, 440, 180, 18, "#9fd8ff", 4);
+      }
+    }, 1);
+  }
+  // an open treasure chest (420 x 330): a gold-banded lid thrown back, heaped gold, a gem or two (twinkles live)
+  function chest() {
+    return bake(420, 330, (g) => {
+      shadow(g, 210, 322, 200, 12);
+      g.beginPath(); g.moveTo(60, 150); g.bezierCurveTo(60, 40, 360, 40, 360, 150); g.closePath(); fs(g, WOODD, 7);
+      for (const x of [120, 300]) { g.fillStyle = GOLD; g.fillRect(x - 12, 60, 24, 90); }
+      g.beginPath(); g.moveTo(60, 150); g.bezierCurveTo(60, 40, 360, 40, 360, 150); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      coinHeap(g, 210, 190, 300, 90, 5, 17); gem(g, 160, 150, 16, RED, 3.5); gem(g, 270, 140, 14, TEAL, 3.5);
+      rr(g, 50, 170, 320, 150, 14); g.fillStyle = WOOD; g.fill();
+      g.save(); rr(g, 50, 170, 320, 150, 14); g.clip(); planks(g, 50, 170, 320, 150, 3, WOOD, HONEY, 5, 6); g.restore();
+      rr(g, 50, 170, 320, 150, 14); fs(g, null, 7);
+      for (const x of [110, 310]) { g.fillStyle = GOLD; g.fillRect(x - 14, 170, 28, 150); g.strokeStyle = O; g.lineWidth = 4; g.strokeRect(x - 14, 170, 28, 150); }
+      rr(g, 180, 200, 60, 70, 14); fs(g, GOLDL, 6); circ(g, 210, 228, 9); g.fillStyle = O; g.fill(); g.fillRect(206, 230, 8, 22);
+    });
+  }
+  function wallLamp() { return bake(160, 240, (g) => { rr(g, 60, 150, 40, 80, 8); fs(g, "#5a4a48", 5); g.beginPath(); g.moveTo(80, 160); g.quadraticCurveTo(140, 140, 120, 40); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#5a4a48"; g.lineWidth = 4; g.stroke(); lantern(g, 120, 30, 90, 4.5); }); }
+
+  // ---------- the great pirate ship ----------
+  // THE STERN (1500 x 2000, at 1x, for 6000 world): the carved stern castle you drive in through: timber walls, the big
+  // arched door cut out for the road (ST.hw wide, up to ST.top), gallery windows glowing, a balcony, gold carvings, the
+  // name board, two great stern lanterns (glow live at ST.lamps), the flag staff (its flag live at ST.flag); above and
+  // behind it the three masts with their sails and the crow's nest
+  const ST = { w: 1500, h: 2000, hw: 330, spring: 1560, rise: 230, lamps: [[150, 900], [1350, 900]], flag: [750, 360], pens: [[330, 70], [1180, 120], [760, 10]] };
+  function stern() {
+    return bake(ST.w, ST.h, (g) => {
+      const C = 750;
+      // the masts and sails behind (the farther ones a little smaller)
+      for (const [x, top, sw, bot] of [[330, 80, 230, 760], [1180, 130, 220, 780], [760, 20, 300, 640]]) {
+        rr(g, x - 14, top, 28, 900 - top, 8); fs(g, WOODD, 6);
+        for (let r = 0; r < 3; r++) {
+          const y0 = top + 70 + r * (bot - top) / 3.2, hgt = (bot - top) / 3.6, w = sw * (1 - r * 0.05) + r * 26;
+          g.beginPath(); g.moveTo(x - w, y0); g.lineTo(x + w, y0); g.quadraticCurveTo(x + w + 30, y0 + hgt * 0.5, x + w, y0 + hgt); g.lineTo(x - w, y0 + hgt); g.quadraticCurveTo(x - w + 30, y0 + hgt * 0.5, x - w, y0); g.closePath(); fs(g, r === 1 ? SAIL : "#fff8ea", 8);
+          g.beginPath(); g.moveTo(x - w * 0.8, y0 + hgt * 0.55); g.quadraticCurveTo(x, y0 + hgt * 0.7, x + w * 0.8, y0 + hgt * 0.55); g.strokeStyle = SAILD; g.lineWidth = 7; g.stroke();
+          rr(g, x - w - 14, y0 - 10, w * 2 + 28, 18, 8); fs(g, WOODD, 5);
+          if (r === 1 && x === 760) { g.beginPath(); g.moveTo(x, y0 + hgt * 0.32); g.bezierCurveTo(x - 50, y0 - 10, x - 90, y0 + hgt * 0.5, x, y0 + hgt * 0.85); g.bezierCurveTo(x + 90, y0 + hgt * 0.5, x + 50, y0 - 10, x, y0 + hgt * 0.32); g.closePath(); fs(g, GOLDL, 6); }
+        }
+        circ(g, x, top - 4, 14); fs(g, GOLD, 5);
+      }
+      // the crow's nest on the main mast
+      rr(g, 690, 300, 140, 60, 12); fs(g, WOOD, 6); g.beginPath(); g.moveTo(690, 316); g.lineTo(830, 316); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke();
+      // rigging lines from the castle's corners up to the mast tops
+      g.strokeStyle = "rgba(122,78,50,.8)"; g.lineWidth = 4;
+      for (const [x, y] of [[330, 80], [1180, 130], [760, 20]]) { g.beginPath(); g.moveTo(60, 700); g.lineTo(x, y + 40); g.moveTo(1440, 700); g.lineTo(x, y + 40); g.stroke(); }
+      // the stern castle: it flares out towards the top
+      const body = () => { g.beginPath(); g.moveTo(170, 2000); g.lineTo(60, 760); g.quadraticCurveTo(750, 640, 1440, 760); g.lineTo(1330, 2000); g.closePath(); };
+      body(); g.save(); g.clip();
+      planks(g, 0, 640, 1500, 1360, 22, HONEY, WOOD, 9, 71);
+      g.fillStyle = "rgba(122,78,50,.14)"; g.fillRect(1100, 600, 400, 1400);
+      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 14; g.stroke();
+      // gold bands, the stern gallery: a row of glowing windows with a balcony and balusters
+      for (const y of [1080, 1300]) { g.beginPath(); g.moveTo(90, y); g.quadraticCurveTo(750, y - 70, 1410, y); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 24; g.stroke(); }
+      for (let k = 0; k < 7; k++) {
+        const x = 230 + k * 173, y = 860 - Math.sin(k / 6 * Math.PI) * 40;
+        g.beginPath(); g.moveTo(x - 54, y + 170); g.lineTo(x - 54, y + 50); g.arc(x, y + 50, 54, Math.PI, 0); g.lineTo(x + 54, y + 170); g.closePath(); fs(g, "#ffe59a", 8);
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 170); g.moveTo(x - 54, y + 90); g.lineTo(x + 54, y + 90); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        ell(g, x - 20, y + 40, 10, 18, 0.4); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
+      }
+      rr(g, 100, 1040, 1300, 30, 12); fs(g, WOODK, 6);
+      for (let x = 130; x < 1380; x += 46) { rr(g, x - 9, 1070, 18, 60, 8); fs(g, GOLDL, 4); }
+      // lower windows either side of the door
+      for (const x of [300, 1200]) for (const y of [1380, 1600]) { rr(g, x - 70, y, 140, 120, 20); fs(g, "#ffe59a", 7); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 120); g.moveTo(x - 70, y + 60); g.lineTo(x + 70, y + 60); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); rr(g, x - 84, y + 116, 168, 20, 8); fs(g, GOLD, 5); }
+      // the door's carved gold frame
+      g.beginPath(); g.moveTo(C - ST.hw - 60, 2000); g.lineTo(C - ST.hw - 60, ST.spring); g.ellipse(C, ST.spring, ST.hw + 60, ST.rise + 60, 0, Math.PI, 0); g.lineTo(C + ST.hw + 60, 2000); g.closePath(); fs(g, GOLD, 10);
+      for (let k = 0; k <= 8; k++) { const a = Math.PI + k * Math.PI / 8; circ(g, C + Math.cos(a) * (ST.hw + 30), ST.spring + Math.sin(a) * (ST.rise + 30), 10); g.fillStyle = GOLDD; g.fill(); }
+      for (let y = ST.spring + 40; y < 1990; y += 70) { circ(g, C - ST.hw - 30, y, 9); g.fillStyle = GOLDD; g.fill(); circ(g, C + ST.hw + 30, y, 9); g.fill(); }
+      scroll(g, C - 120, ST.spring - ST.rise - 90, 100, -1, 8); scroll(g, C + 120, ST.spring - ST.rise - 90, 100, 1, 8);
+      // the name board
+      rr(g, C - 290, 1160, 580, 100, 34); fs(g, NAVY, 9); rr(g, C - 274, 1174, 548, 72, 28); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke();
+      words(g, "The Golden Doubloon", C, 1210, 510, 52, GOLDL);
+      // the taffrail along the top, the flag staff
+      g.beginPath(); g.moveTo(60, 760); g.quadraticCurveTo(750, 640, 1440, 760); g.strokeStyle = O; g.lineWidth = 40; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 28; g.stroke();
+      for (let k = 0; k < 13; k++) { const x = 100 + k * 108, y = 752 - Math.sin(k / 12 * Math.PI) * 100; rr(g, x - 10, y - 60, 20, 60, 8); fs(g, WOOD, 5); }
+      g.beginPath(); g.moveTo(70, 690); g.quadraticCurveTo(750, 570, 1430, 690); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 12; g.stroke();
+      rr(g, ST.flag[0] - 10, ST.flag[1], 20, 330, 8); fs(g, WOODD, 6);
+      // the great stern lanterns on their brackets (the glow is live)
+      for (const [x, y] of ST.lamps) { g.beginPath(); g.moveTo(x + (x < C ? 60 : -60), y + 140); g.quadraticCurveTo(x, y + 150, x, y + 30); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke(); lantern(g, x, y - 20, 170, 7); }
+      // cut the door out
+      g.globalCompositeOperation = "destination-out";
+      g.beginPath(); g.moveTo(C - ST.hw, 2001); g.lineTo(C - ST.hw, ST.spring); g.ellipse(C, ST.spring, ST.hw, ST.rise, 0, Math.PI, 0); g.lineTo(C + ST.hw, 2001); g.closePath(); g.fill();
+      g.globalCompositeOperation = "source-over";
+    }, 0.75);
+  }
+  // A MAST GATE (1600 x 1800, at 1x, for 6000 world): two masts either side of the deck with their yards across, the
+  // shrouds (rope ladders) down to the bulwarks, a crow's nest, gold balls on top (the sails hang from the yards: baked
+  // apart, billowing live; the flags fly live from MG.tops)
+  const MG = { w: 1600, h: 1800, masts: [263, 1337], tops: [[263, 110], [1337, 110]], yards: [300, 560, 860], sails: { x: 170, y: 300, w: 1260, h: 860 } };
+  function mastGate() {
+    return bake(MG.w, MG.h, (g) => {
+      for (const x of MG.masts) {
+        // the shrouds: a rope ladder from the bulwark up to the mast's top
+        const d = x < 800 ? -1 : 1, bx = x + d * 150;
+        g.strokeStyle = "rgba(122,78,50,.85)"; g.lineWidth = 6;
+        for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(bx - d * k * 40, 1780); g.lineTo(x + d * 6, 240); g.stroke(); }
+        g.lineWidth = 4; for (let y = 1700; y > 300; y -= 70) { const q = (1780 - y) / 1540, w = (1 - q) * 120; g.beginPath(); g.moveTo(x + d * 6 + d * (w + 10) * 0.05, y); g.lineTo(x + d * (w + 30), y); g.stroke(); }
+        rr(g, x - 26, 120, 52, 1680, 14); g.fillStyle = WOOD; g.fill();
+        g.save(); rr(g, x - 26, 120, 52, 1680, 14); g.clip(); g.fillStyle = WOODD; g.fillRect(x + 6, 100, 30, 1720); for (let y = 400; y < 1800; y += 240) { g.fillStyle = "#7c6a64"; g.fillRect(x - 30, y, 60, 18); } g.restore();
+        rr(g, x - 26, 120, 52, 1680, 14); fs(g, null, 7);
+        circ(g, x, 110, 22); fs(g, GOLD, 6);
+        rr(g, x - 50, 1740, 100, 60, 12); fs(g, WOODK, 6);
+      }
+      // the yards across (the sails hang under them)
+      for (const y of MG.yards) { rr(g, 120, y - 16, 1360, 30, 14); fs(g, WOODD, 7); for (const x of [140, 1460]) { circ(g, x, y, 12); fs(g, GOLD, 4); } }
+      // the crow's nest on the left mast
+      g.beginPath(); g.moveTo(170, 230); g.lineTo(356, 230); g.lineTo(336, 300); g.lineTo(190, 300); g.closePath(); g.fillStyle = WOOD; g.fill(); g.save(); g.clip(); planks(g, 160, 230, 210, 70, 3, WOOD, HONEY, 5, 3); g.restore();
+      g.beginPath(); g.moveTo(170, 230); g.lineTo(356, 230); g.lineTo(336, 300); g.lineTo(190, 300); g.closePath(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      rr(g, 160, 222, 206, 16, 6); fs(g, GOLD, 4);
+      // a lantern hung from each lowest yard end
+      for (const x of [200, 1400]) { g.beginPath(); g.moveTo(x, 876); g.lineTo(x, 930); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); lantern(g, x, 926, 110, 5); }
+    }, 0.72);
+  }
+  function sails() {   // three sails, one under each yard, cream with gold edging; the big one has the heart
+    const S = MG.sails;
+    return bake(S.w, S.h, (g) => {
+      const yd = MG.yards.map((y) => y - S.y), bot = [MG.yards[1] - S.y - 40, MG.yards[2] - S.y - 40, S.h - 6];
+      yd.forEach((y0, r) => {
+        const w = [520, 560, 600][r], cx = S.w / 2, y1 = bot[r], hgt = y1 - y0;
+        const path = () => { g.beginPath(); g.moveTo(cx - w, y0); g.lineTo(cx + w, y0); g.quadraticCurveTo(cx + w + 44, y0 + hgt * 0.55, cx + w - 10, y1); g.quadraticCurveTo(cx, y1 + 50, cx - w + 10, y1); g.quadraticCurveTo(cx - w - 44, y0 + hgt * 0.55, cx - w, y0); g.closePath(); };
+        path(); g.fillStyle = SAIL; g.fill();
+        g.save(); path(); g.clip();
+        for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(cx - w + k * w * 0.4, y0); g.quadraticCurveTo(cx - w + k * w * 0.4 + (k - 2.5) * 16, y0 + hgt * 0.6, cx - w + k * w * 0.4, y1 + 30); g.strokeStyle = SAILD; g.lineWidth = 5; g.stroke(); }
+        ell(g, cx + w * 0.5, y0 + hgt * 0.6, w * 0.6, hgt * 0.7); g.fillStyle = "rgba(200,160,110,.16)"; g.fill();
+        g.fillStyle = GOLDL; g.fillRect(cx - w - 60, y1 - 26, w * 2 + 120, 40);
+        g.restore();
+        path(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+        if (r === 2) {   // the heart emblem on the big course sail, with the gold keys
+          const hx = cx, hy = y0 + hgt * 0.46, hs = hgt * 0.32;
+          g.beginPath(); g.moveTo(hx, hy + hs * 0.6); g.bezierCurveTo(hx - hs * 1.3, hy - hs * 0.2, hx - hs * 0.6, hy - hs * 1.1, hx, hy - hs * 0.35); g.bezierCurveTo(hx + hs * 0.6, hy - hs * 1.1, hx + hs * 1.3, hy - hs * 0.2, hx, hy + hs * 0.6); g.closePath(); fs(g, CORAL, 8);
+          ell(g, hx - hs * 0.42, hy - hs * 0.42, hs * 0.16, hs * 0.09, -0.6); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
+        }
+      });
+    }, 0.75);
+  }
+  // a stretch of the ship's side seen from the deck (520 x 420, for 1400 world): the gold-capped rail, the planked
+  // bulwark, a gunport with a friendly cannon (v 1) or a coil of rope and a lantern (v 0)
+  function bulwark(v) {
+    return bake(520, 210, (g) => {
+      g.save(); rr(g, 0, 40, 520, 170, 6); g.clip(); planks(g, 0, 40, 520, 170, 3, HONEY, WOOD, 6, 5 + v); g.fillStyle = "rgba(122,78,50,.12)"; g.fillRect(0, 180, 520, 30); g.restore();
+      g.beginPath(); g.moveTo(0, 208); g.lineTo(520, 208); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      rr(g, -10, 18, 540, 34, 14); fs(g, WOODD, 7); rr(g, -10, 12, 540, 14, 7); fs(g, GOLD, 5);
+      for (const x of [60, 460]) { rr(g, x - 12, 44, 24, 166, 6); fs(g, WOODK, 5); circ(g, x, 70, 8); fs(g, GOLD, 3); }
+      if (v) {   // a gunport with a friendly cannon poking out
+        rr(g, 180, 80, 160, 100, 14); fs(g, "#4f3a30", 7);
+        rr(g, 196, 108, 128, 56, 26); fs(g, "#5a5a6a", 6); g.fillStyle = GOLD; g.fillRect(226, 110, 12, 52); g.fillRect(280, 110, 12, 52);
+      } else {   // a lifebuoy hung on the side
+        circ(g, 260, 118, 56); fs(g, CREAM, 7); circ(g, 260, 118, 26); fs(g, HONEY, 6);
+        g.save(); circ(g, 260, 118, 56); g.clip(); g.fillStyle = CORAL; for (const a of [0.3, 1.87, 3.44, 5.01]) { g.beginPath(); g.moveTo(260, 118); g.arc(260, 118, 60, a, a + 0.6); g.closePath(); g.fill(); } g.restore();
+        circ(g, 260, 118, 56); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); circ(g, 260, 118, 26); g.stroke();
+      }
+    }, 1.5);
+  }
+  function gangRail() {   // the gangplank's rope rail on its posts
+    return bake(300, 400, (g) => {
+      rr(g, 140, 120, 22, 280, 8); fs(g, WOODD, 5); circ(g, 151, 116, 14); fs(g, GOLD, 4);
+      rope(g, 0, 170, 300, 170, 40, 10);
+    });
+  }
+  const HELM = { w: 400, h: 520, hub: [200, 180], r: 150 };
+  function helmStand() {   // the helm's stand (the wheel turns live on top)
+    return bake(HELM.w, HELM.h, (g) => {
+      shadow(g, 200, 510, 120, 10);
+      g.beginPath(); g.moveTo(150, 510); g.lineTo(170, 220); g.lineTo(230, 220); g.lineTo(250, 510); g.closePath(); fs(g, WOOD, 7);
+      rr(g, 120, 470, 160, 40, 12); fs(g, WOODD, 6);
+      g.beginPath(); g.moveTo(186, 260); g.lineTo(214, 260); g.moveTo(182, 360); g.lineTo(218, 360); g.strokeStyle = GOLD; g.lineWidth = 10; g.stroke();
+    }, 1.3);
+  }
+  function wheel() {   // the ship's wheel: a rim, eight spokes with handles, a gold hub
+    return bake(360, 360, (g) => {
+      const c = 180;
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.save(); g.translate(c, c); g.rotate(a); rr(g, -10, -176, 20, 176, 8); fs(g, WOODL, 5); rr(g, -16, -176, 32, 40, 12); fs(g, WOOD, 5); g.restore(); }
+      circ(g, c, c, 120); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 22; g.stroke();
+      circ(g, c, c, 120); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke();
+      circ(g, c, c, 40); fs(g, GOLDL, 7); circ(g, c, c, 14); fs(g, GOLDD, 4);
+    });
+  }
+  const BELL = { w: 300, h: 520, hang: [150, 110] };
+  function bellFrame() {   // the ship's bell frame (the bell swings live)
+    return bake(BELL.w, BELL.h, (g) => {
+      shadow(g, 150, 512, 120, 10);
+      for (const x of [50, 250]) { rr(g, x - 14, 90, 28, 420, 8); fs(g, WOOD, 6); }
+      rr(g, 20, 70, 260, 36, 14); fs(g, WOODD, 6); circ(g, 150, 66, 16); fs(g, GOLD, 5);
+      rr(g, 10, 470, 280, 40, 12); fs(g, WOODD, 6);
+    }, 1.3);
+  }
+
+  // THE BOW (1800 x 1400, at 1x, for 4900 world): the two carved knightheads either side of the road where it runs off
+  // the bow, a gold heart figure on each, the jib sails rising from them to the bowsprit's ropes, a banner strung across
+  const FIG = { w: 1800, h: 1400, posts: [300, 1500] };
+  function bowGate() {
+    return bake(FIG.w, FIG.h, (g) => {
+      // the jib sails: one each side, from the post tops up to a high point over the road
+      for (const d of [-1, 1]) {
+        const px = d < 0 ? FIG.posts[0] : FIG.posts[1];
+        g.beginPath(); g.moveTo(px + d * 20, 560); g.lineTo(900 + d * 120, 70); g.quadraticCurveTo(900 + d * 330, 330, px + d * 260, 600); g.closePath(); fs(g, d < 0 ? SAIL : "#fff8ea", 9);
+        g.beginPath(); g.moveTo(px + d * 60, 560); g.quadraticCurveTo(900 + d * 230, 330, 900 + d * 130, 120); g.strokeStyle = SAILD; g.lineWidth = 7; g.stroke();
+      }
+      g.strokeStyle = O; g.lineWidth = 9; g.beginPath(); g.moveTo(FIG.posts[0], 520); g.lineTo(900, 40); g.lineTo(FIG.posts[1], 520); g.stroke();
+      g.strokeStyle = "#e7c48a"; g.lineWidth = 5; g.stroke();
+      circ(g, 900, 40, 22); fs(g, GOLD, 6);
+      // the banner across, with its gold coins
+      g.beginPath(); g.moveTo(FIG.posts[0] + 60, 420); g.quadraticCurveTo(900, 520, FIG.posts[1] - 60, 420); g.lineTo(FIG.posts[1] - 60, 500); g.quadraticCurveTo(900, 600, FIG.posts[0] + 60, 500); g.closePath(); fs(g, NAVY, 8);
+      g.save(); g.translate(900, 510); words(g, "Ahoy! Jump!", 0, 0, 640, 64, GOLDL); g.restore();
+      for (const x of [FIG.posts[0] + 60, FIG.posts[1] - 60]) coin(g, x, 460, 34, 5, 0.9);
+      // the knightheads: chunky carved posts, gold bands, a gold heart figure on top of each
+      for (const x of FIG.posts) {
+        shadow(g, x, 1390, 110, 12);
+        rr(g, x - 70, 560, 140, 830, 30); g.fillStyle = WOOD; g.fill();
+        g.save(); rr(g, x - 70, 560, 140, 830, 30); g.clip(); g.fillStyle = WOODD; g.fillRect(x + 20, 540, 60, 870); for (const y of [700, 1000, 1260]) { g.fillStyle = GOLD; g.fillRect(x - 80, y, 160, 30); } g.restore();
+        rr(g, x - 70, 560, 140, 830, 30); fs(g, null, 9);
+        scroll(g, x - 60, 640, 70, -1, 7); scroll(g, x + 60, 640, 70, 1, 7);
+        const hy = 500, hs = 90;
+        g.beginPath(); g.moveTo(x, hy + hs * 0.6); g.bezierCurveTo(x - hs * 1.3, hy - hs * 0.2, x - hs * 0.6, hy - hs * 1.1, x, hy - hs * 0.35); g.bezierCurveTo(x + hs * 0.6, hy - hs * 1.1, x + hs * 1.3, hy - hs * 0.2, x, hy + hs * 0.6); g.closePath(); fs(g, GOLDL, 9);
+        ell(g, x - hs * 0.42, hy - hs * 0.42, hs * 0.16, hs * 0.09, -0.6); g.fillStyle = "#fff"; g.fill();
+        lantern(g, x + (x < 900 ? -110 : 110), 760, 120, 5);
+      }
+    }, 0.7);
+  }
+  function stair() {   // a little wooden stair cut up into the rock, a lantern post at its foot
+    return bake(300, 520, (g) => {
+      shadow(g, 150, 512, 130, 8);
+      for (let k = 0; k < 6; k++) { rr(g, 40 + k * 20, 470 - k * 70, 200 - k * 20, 50, 8); fs(g, k % 2 ? WOODL : HONEY, 5); }
+      rr(g, 240, 200, 14, 310, 5); fs(g, WOODD, 4); g.beginPath(); g.moveTo(247, 210); g.quadraticCurveTo(280, 190, 270, 150); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      lantern(g, 270, 120, 70, 4);
+    }, 1.3);
+  }
+
+  // ---------- the far view: a bright sky, the far islands, the ring of sandstone sea cliffs, the reef ----------
+  let sky = null, now = 0, TR = null, WW = {}, SPR = null, DPRn = 1, alt = 0;
+  const SEA = ["#3cc8d8", "#47d0de"], SEAD = ["#2fb6cf", "#38bfd6"];
+  function bakeSky(W, H, horizon, DPR) {
+    const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.28);
+    const grad = A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
+      const gr = c.createLinearGradient(0, 0, 0, (horizon + 40) * DPR);
+      gr.addColorStop(0, "#47aef0"); gr.addColorStop(0.5, "#8fd0f6"); gr.addColorStop(0.84, "#d6f1f7"); gr.addColorStop(1, "#fdf0d4");
+      c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
+    }, 1);
+    const layer = (top, fill, line, extra, lw) => A.bake(w * DPR, h * DPR, (c) => {
+      c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
+      c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 4) c.lineTo(x, top(x)); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = fill; c.fill();
+      if (extra) { c.save(); c.clip(); extra(c); c.restore(); }
+      c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke();
+    }, 1);
+    const TAU = Math.PI * 2;
+    // far: pale islands on the horizon, a little sea in front
+    const farTop = (x) => h * 0.62 - Math.max(0, Math.sin(x / w * TAU * 3 + 0.6)) * h * 0.18 - Math.max(0, Math.sin(x / w * TAU * 7 + 2)) * h * 0.06;
+    const far = layer(farTop, "#bfe2d8", "rgba(110,120,120,.45)", (c) => {
+      seed = 5;
+      for (let x = 20; x < w; x += 60 + rnd() * 90) { const y = farTop(x); if (y > h * 0.58) continue; c.beginPath(); c.moveTo(x, y + 2); c.quadraticCurveTo(x + 2, y - h * 0.06, x + h * 0.02, y - h * 0.08); c.strokeStyle = "#8fbfae"; c.lineWidth = 2; c.stroke(); c.beginPath(); c.ellipse(x + h * 0.02, y - h * 0.085, h * 0.03, h * 0.012, 0.3, 0, TAU); c.fillStyle = "#8fbfae"; c.fill(); }
+      c.fillStyle = "#7fd3e0"; c.fillRect(0, h * 0.64, w, h);
+    });
+    // mid: the ring of sandstone sea cliffs round the lagoon, layered, green on top, little caves
+    seed = 9;
+    const bumps = []; for (let x = -60; x < w + 80; x += 90 + rnd() * 110) bumps.push([x, 70 + rnd() * 90, 0.3 + rnd() * 0.25]);
+    const midTop = (x) => { let m = h * 0.8; for (const [hx, r, hh] of bumps) { const d = (x - hx) / r; if (Math.abs(d) < 1) m = Math.min(m, h * 0.8 - (1 - d * d * d * d) * h * hh); } return m; };
+    const mid = layer(midTop, "#f2c99a", "rgba(140,80,45,.6)", (c) => {
+      for (let r = 0; r < 6; r++) { const y0 = h * (0.4 + r * 0.08); c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, y0 + Math.sin(x * 0.03 + r) * 3); c.strokeStyle = "rgba(190,120,70,.35)"; c.lineWidth = 2; c.stroke(); }
+      for (let x = 0; x <= w; x += 4) { const y = midTop(x); c.fillStyle = "#a6d684"; c.fillRect(x, y - 1, 4.5, 5 + Math.sin(x * 0.2) * 1.5); }
+      seed = 13; for (let k = 0; k < 9; k++) { const x = rnd() * w, y = h * (0.6 + rnd() * 0.12); c.beginPath(); c.ellipse(x, y, 7, 10, 0, Math.PI, 0); c.fillStyle = "rgba(140,80,45,.45)"; c.fill(); }
+    });
+    // near: the reef, low rocks with surf breaking white along the waterline
+    const nearTop = (x) => h * 0.9 + Math.sin(x / w * TAU * 6 + 1) * h * 0.02 + Math.sin(x / w * TAU * 15) * h * 0.008;
+    const near = layer(nearTop, SEA[0], "rgba(255,255,255,.9)", (c) => {
+      seed = 17;
+      for (let x = 10; x < w; x += 40 + rnd() * 80) { const y = nearTop(x) + 2, r = h * (0.02 + rnd() * 0.025); c.beginPath(); c.ellipse(x, y, r * 1.6, r, 0, Math.PI, 0); c.fillStyle = "#e8b27a"; c.fill(); c.strokeStyle = "rgba(122,78,50,.6)"; c.lineWidth = 1.4; c.stroke(); c.beginPath(); c.ellipse(x, y + 1, r * 2.1, r * 0.4, 0, 0, TAU); c.fillStyle = "rgba(255,255,255,.8)"; c.fill(); }
+    }, 2);
+    const hh = Math.round(H * 0.1), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
+      const gr = c.createLinearGradient(0, 0, 0, hh * DPR);
+      gr.addColorStop(0, "rgba(230,250,252,0)"); gr.addColorStop(0.4, "rgba(230,250,252,.45)"); gr.addColorStop(1, "rgba(230,250,252,0)");
+      c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hh * DPR);
+    }, 1);
+    const span = (f, k) => { let v = k > 0 ? -1e9 : 1e9; for (let x = 0; x <= w; x += 3) v = k > 0 ? Math.max(v, f(x)) : Math.min(v, f(x)); return v; };
+    const crop = (c, y0, y1) => {
+      y0 = Math.max(0, Math.floor(y0 - 3)); y1 = Math.min(h, Math.ceil(y1 + 3));
+      const out = A.mk(c.width, (y1 - y0) * DPR); out.getContext("2d").drawImage(c, 0, -y0 * DPR); return { img: out, y: y0, h: y1 - y0 };
+    };
+    const layers = [crop(far, span(farTop, -1) - h * 0.1, h), crop(mid, span(midTop, -1), h), crop(near, span(nearTop, -1), h)];
+    const sail = A.bake(40, 40, (c) => {   // a tiny far ship, for the horizon
+      c.beginPath(); c.moveTo(20, 4); c.lineTo(32, 28); c.lineTo(20, 28); c.closePath(); c.fillStyle = CREAM; c.fill(); c.strokeStyle = O; c.lineWidth = 2; c.stroke();
+      c.beginPath(); c.moveTo(18, 9); c.lineTo(8, 28); c.lineTo(18, 28); c.closePath(); c.fillStyle = "#fff4df"; c.fill(); c.stroke();
+      c.fillStyle = NAVY; c.fillRect(19, 1, 8, 5);
+      c.beginPath(); c.moveTo(4, 30); c.lineTo(36, 30); c.lineTo(31, 37); c.lineTo(9, 37); c.closePath(); c.fillStyle = WOOD; c.fill(); c.stroke();
+    }, DPR * h * 0.14 / 40);
+    sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, sail, sailW: h * 0.14,
+      sun: SC.sunArt(H * 0.4 * DPR / 200), clouds: [0, 1, 2, 3].map((k) => { const cw = W * [0.1, 0.14, 0.17, 0.23][k]; return { img: SC.cloudArt(k % 2, cw * DPR / 240), w: cw }; }) };
+  }
+  const px = (v, DPR) => Math.round(v * DPR) / DPR;
+  let inCave = false;
+  function drawSky(g, W, H, horizon, skyX, t, DPR) {
+    now = performance.now() / 1000; DPRn = DPR;
+    if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
+    const R = window.__racer, me = R && R.player && R.player();
+    if (me && TR) { const s = TR.at(me.z); alt += (s.alt - alt) * 0.05; inCave = s.zone === "cave" && TR.at(me.z + 2600).zone === "cave" && TR.at(me.z - 1200).zone === "cave"; }
+    if (inCave) { g.fillStyle = "#4a3026"; g.fillRect(-20, -20, W + 40, H + 40); return; }   // deep in the cave: rock all round
+    g.drawImage(sky.grad, 0, 0, sky.grad.width, (horizon + 20) * DPR, -20, -20, W + 40, horizon + 20);
+    const sr = H * 0.2, sunX = mod(W * 0.72 - skyX * 0.05, W * 1.6) - W * 0.3;
+    g.drawImage(sky.sun, px(sunX - sr, DPR), px(horizon * 0.22 - sr, DPR), sky.sun.width / DPR, sky.sun.height / DPR);
+    for (let i = 0; i < 6; i++) {
+      const farC = i < 3, cl = sky.clouds[farC ? i % 2 : 2 + (i % 2)], cw = cl.w, sp = farC ? 0.05 : 0.12;
+      const x = mod(i * W * 0.47 + 40 - skyX * sp + t * (farC ? 4 : 8), W + cw * 2) - cw;
+      const y = horizon * (farC ? 0.12 + (i % 3) * 0.11 : 0.03 + (i % 2) * 0.18);
+      g.globalAlpha = farC ? 0.9 : 1; g.drawImage(cl.img, px(x, DPR), px(y, DPR), cl.img.width / DPR, cl.img.height / DPR);
+    }
+    g.globalAlpha = 1;
+    window.SCENE.kit.birds(g, W, H, horizon, t, skyX, 3);   // far-off gulls as specks
+    parrots(g, W, H, horizon, t, skyX);
+    // the far view sinks a little as you climb to the cliff top
+    const sink = alt * sky.h * 0.5, hy = horizon - sky.h + 2;
+    [0.06, 0.16, 0.3].forEach((sp, li) => {
+      const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR), dy = sink * (0.4 + li * 0.4);
+      for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L.img, ox, hy + L.y + dy, sky.w, L.h); }
+      if (li === 0) for (let i = 0; i < 4; i++) {   // little ships sailing along the far horizon
+        const sw = sky.sailW * (i % 2 ? 0.7 : 1), x = mod(i * W * 0.41 - skyX * 0.06 + now * (5 + i * 2) * (i % 2 ? -1 : 1), W + sw * 4) - sw * 2;
+        g.drawImage(sky.sail, px(x, DPR), px(hy + sky.h * 0.66 - sw * 0.92 + dy + Math.sin(now * 1.4 + i) * 1.2, DPR), sw, sw);
+      }
+    });
+    g.fillStyle = SEA[0]; g.fillRect(-20, horizon + sink * 1.2 - 1, W + 40, H - horizon + 20);
+  }
+  // two tiny parrots as specks, flapping across now and then (red and green)
+  function parrots(g, W, H, horizon, t, skyX) {
+    for (let k = 0; k < 2; k++) {
+      const q = mod(t * 0.045 + k * 0.5, 1); if (q > 0.45) continue;
+      const x = mod(-W * 0.1 + q / 0.45 * W * 1.2 - skyX * 0.08 + k * W * 0.3, W * 1.4) - W * 0.2, y = horizon * (0.3 + k * 0.12) + Math.sin(t * 2 + k) * H * 0.01, s = H * 0.011, fl = Math.sin(t * 16 + k) * s;
+      g.fillStyle = k ? "#4fbf5a" : "#f0574a"; g.beginPath(); g.ellipse(x, y, s * 0.9, s * 0.45, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1, s * 0.4); g.lineCap = "round"; g.beginPath(); g.moveTo(x - s * 0.2, y); g.lineTo(x - s * 0.6, y - fl); g.moveTo(x + s * 0.2, y); g.lineTo(x + s * 0.5, y - fl * 0.9); g.stroke();
+      g.fillStyle = "#ffd45e"; g.fillRect(x + s * 0.8, y - s * 0.15, s * 0.35, s * 0.25);
+    }
+  }
+  function drawHaze(g, W, H, horizon) { if (sky && !inCave) g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); }
+  const KIT = () => window.SCENE.kit;
+
+  // ---------- the road ----------
+  const PAVE = ["#efd3a4", "#e9c995"], GRASS = ["#9fd473", "#94cb68"], SAND = ["#f7dca0", "#f1d28e"], CAVEF = ["#6e4a38", "#664433"],
+    ROAD = ["#d9d1c4", "#d0c7b9"], CROAD = ["#a58a74", "#9c8069"], KERB = ["#e9574a", "#fffaf3"], PAINT = "#fffaf3",
+    PLANK = ["#dcaa70", "#d19e64"], DECK = ["#e2b47c", "#d8a970"], BEAM = "#a9784e", ROCKB = ["#e8b27a", "#e2a86e"],
+    MIST = ["#bfe6ee", "#b5e1ea"];
+  function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
+  function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 - w1 * b, y1); g.lineTo(x1 - w1 * a, y1); g.lineTo(x2 - w2 * a, y2); g.lineTo(x2 - w2 * b, y2); g.closePath();
+    g.moveTo(x1 + w1 * b, y1); g.lineTo(x1 + w1 * a, y1); g.lineTo(x2 + w2 * a, y2); g.lineTo(x2 + w2 * b, y2); g.closePath();
+    g.fill();
+  }
+  function band(g, x1, y1, w1, x2, y2, w2, side, a, b, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 + side * w1 * a, y1); g.lineTo(x1 + side * w1 * b, y1); g.lineTo(x2 + side * w2 * b, y2); g.lineTo(x2 + side * w2 * a, y2); g.closePath(); g.fill();
+  }
+  // a twinkle that blinks on the water now and then
+  function sparkle(g, s, x1, y1, w1, side, d, W) {
+    const i = s.i; if (i % 5) return;
+    const q = Math.sin(now * 3.1 + i * 1.7); if (q < 0.55 || w1 < 4) return;
+    const x = x1 + side * w1 * (d + ((i * 37) % 23) / 6), r = w1 * 0.07 * (q - 0.55) / 0.45 + 1;
+    if (x < -r || x > W + r) return;
+    g.drawImage(TWK, x - r, y1 - r * 1.2, r * 2, r * 2);
+  }
+  // the sea one side: a plank dock (or sand) up to the water's edge, then rolling water with foam lapping and sparkles
+  function water(g, s, x1, y1, w1, x2, y2, w2, side, sea, W, dock) {
+    const i = s.i, far = side < 0 ? (x1 + 20) / Math.max(1, w1) + 2 : (W - x1 + 20) / Math.max(1, w1) + 2, wave = Math.floor(i / 4 + now * 2.2) % 2;
+    if (dock) {   // the dock's planks to the water's edge, a beam along it
+      band(g, x1, y1, w1, x2, y2, w2, side, 1.18, sea, PLANK[i % 2]);
+      if (i % 2 === 0) band(g, x1, y1, w1, x2, y2, w2, side, 1.18, sea, "rgba(150,95,55,.18)");
+      band(g, x1, y1, w1, x2, y2, w2, side, sea - 0.08, sea, BEAM);
+    } else band(g, x1, y1, w1, x2, y2, w2, side, 1.18, sea + 0.05, SAND[Math.floor(i / 6) % 2]);
+    if (sea < far) {
+      band(g, x1, y1, w1, x2, y2, w2, side, sea, Math.max(sea + 0.1, far + 4), SEA[wave]);
+      if (i % 7 === 0) band(g, x1, y1, w1, x2, y2, w2, side, sea + 1.2 + (i % 3) * 0.9, sea + 1.5 + (i % 3) * 0.9, "rgba(255,255,255,.4)");
+      if (!dock) { const lap = 0.1 + 0.08 * Math.sin(i * 0.35 + now * 2.6); band(g, x1, y1, w1, x2, y2, w2, side, sea - lap * 0.6, sea + lap, CREAM); }
+      else band(g, x1, y1, w1, x2, y2, w2, side, sea, sea + 0.12 + 0.05 * Math.sin(i * 0.5 + now * 3), "rgba(255,255,255,.75)");
+      sparkle(g, s, x1, y1, w1, side, sea + 0.8, W);
+    }
+  }
+  let padAt = new Map();
+  function segment(g, s, p1, p2, W, START) {
+    const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone, k5 = Math.floor(i / 5) % 2;
+    const o = Math.max(0.6 / Math.max(1, w1), 0.014);
+    if (s.deck) {   // the rope bridge, the gangplank, the ship's deck: water under the planks
+      const deep = z === "bridge";
+      g.fillStyle = (deep ? SEAD : SEA)[Math.floor(i / 4 + now * 2) % 2]; g.fillRect(0, y2, W, y1 - y2);
+      if (mod(i, 6) === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 + mod(i * 0.41, 3), 2.4 + mod(i * 0.41, 3), "rgba(255,255,255,.45)");
+      if (z === "ship" || z === "bow") {   // the deck: wide planks right across to the bulwarks, a waterway along each side
+        pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.42, DECK[(i + 1) % 2]);
+        pair(g, x1, y1, w1, x2, y2, w2, 1.42, 1.42 + o * 2, O);
+        poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, DECK[i % 2]);
+        for (const u of [-0.66, 0, 0.66]) pair(g, x1, y1, w1, x2, y2, w2, Math.abs(u) - 0.008, Math.abs(u) + 0.008, "rgba(122,78,50,.35)");
+        if (i % 4 === 0) poly(g, x1 - w1 * 1.42, y1, x1 + w1 * 1.42, y1, x1 + w1 * 1.42, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1 * 1.42, y1 - Math.max(0.6, (y1 - y2) * 0.12), "rgba(122,78,50,.35)");
+        if (z === "bow" && TR && i === TR.stretch.lip) poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, GOLD);
+        pads(g, s, x1, y1, w1, x2, y2, w2);
+        return;
+      }
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.12, BEAM);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.12, 1.12 + o, O);
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PLANK[i % 2]);
+      if (i % 2 === 0) poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), "#b98455");
+      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.8)");
+      pads(g, s, x1, y1, w1, x2, y2, w2);
+      return;
+    }
+    if (z === "cave") {   // the cave floor: dark sand, gold glints, the road worn into it
+      g.fillStyle = CAVEF[k5]; g.fillRect(0, y2, W, y1 - y2);
+      if (i % 3 === 0 && y1 - y2 > 0.8) for (let k = 0; k < 3; k++) { const u = 1.3 + mod(i * 0.61 + k * 0.9, 1.0), sd = (i + k) % 2 ? 1 : -1; if (Math.sin(now * 3 + i + k * 2) > 0.3) { const r = Math.max(1, w1 * 0.03); g.fillStyle = GOLDL; g.fillRect(lerp(x1, x2, 0.5) + sd * u * lerp(w1, w2, 0.5) - r / 2, y1 - (y1 - y2) * 0.5 - r / 2, r, r); } }
+      pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, ["#c9a37a", "#e8d2b0"][Math.floor(i / 2) % 2]);
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, CROAD[Math.floor(i / 3) % 2]);
+      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,230,180,.6)");
+      return;
+    }
+    if (z === "stack") {   // round the sea stack: the rock on your right, the sea far below on your left
+      g.fillStyle = s.alt > 0.35 ? MIST[k5] : SEA[Math.floor(i / 4 + now * 2) % 2]; g.fillRect(0, y2, W, y1 - y2);
+      if (s.alt > 0.35 && mod(i, 9) === 0) band(g, x1, y1, w1, x2, y2, w2, -1, 3 + mod(i * 0.7, 4), 3.8 + mod(i * 0.7, 4), "rgba(255,255,255,.55)");
+      band(g, x1, y1, w1, x2, y2, w2, 1, 1.12, 3.2, ROCKB[k5]);
+      band(g, x1, y1, w1, x2, y2, w2, -1, 1.12, 1.3, "#d8cfc2");
+      band(g, x1, y1, w1, x2, y2, w2, -1, 1.3, 1.3 + o, O);
+      pair(g, x1, y1, w1, x2, y2, w2, 1, 1.12, KERB[Math.floor(i / 2) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.12, 1.12 + o, O);
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, ROAD[Math.floor(i / 3) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
+      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
+      window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+      return;
+    }
+    const base = z === "cliff" ? GRASS : z === "beach" ? SAND : PAVE;
+    g.fillStyle = base[k5]; g.fillRect(0, y2, W, y1 - y2);
+    if (z === "town" || z === "docks") { if (i % 2 === 0 && y1 - y2 > 1) pair(g, x1, y1, w1, x2, y2, w2, 1.3, 9, "rgba(170,110,60,.08)"); }   // paving joints
+    if (s.drop) {   // the cliff edge on the right: the lagoon far below
+      const far = (W - x1 + 20) / Math.max(1, w1) + 2;
+      band(g, x1, y1, w1, x2, y2, w2, 1, 1.78, Math.max(2, far + 4), SEA[Math.floor(i / 5 + now * 1.4) % 2]);
+      if (i % 6 === 0) band(g, x1, y1, w1, x2, y2, w2, 1, 2.6 + (i % 4) * 0.9, 3.0 + (i % 4) * 0.9, "rgba(255,255,255,.45)");
+      band(g, x1, y1, w1, x2, y2, w2, 1, 1.66, 1.78, SAND2);
+      band(g, x1, y1, w1, x2, y2, w2, 1, 1.78, 1.78 + Math.max(0.9 / Math.max(1, w1), 0.02), O);
+      sparkle(g, s, x1, y1, w1, 1, 3, W);
+    }
+    const dockZ = z === "docks" || z === "cove" || z === "land" || z === "home" || z === "court";
+    if (s.seaR < 50) water(g, s, x1, y1, w1, x2, y2, w2, 1, s.seaR, W, dockZ);
+    if (s.seaL < 50) water(g, s, x1, y1, w1, x2, y2, w2, -1, s.seaL, W, dockZ);
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, z === "cliff" ? "#86c45c" : z === "beach" ? "#efc77e" : "#d9b47e");
+    pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
+    const startLine = i === START || i === START + 1;
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
+    if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
+    pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
+    if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
+    window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+    pads(g, s, x1, y1, w1, x2, y2, w2);
+  }
+  // the boost pads: a navy pad, gold chevrons lighting up one after another
+  function pads(g, s, x1, y1, w1, x2, y2, w2) {
+    const list = padAt.get(s.i); if (!list) return;
+    for (const { p, k } of list) {
+      const P = (pc, off) => [lerp(x1, x2, pc) + (p.x + off) * lerp(w1, w2, pc), lerp(y1, y2, pc)];
+      const q = (pa, pb, xa, xb, col) => { const a = P(pa, xa), b = P(pa, xb), c = P(pb, xb), d = P(pb, xa); poly(g, a[0], a[1], b[0], b[1], c[0], c[1], d[0], d[1], col); };
+      const hw = 0.26, e = Math.max(0.012, 0.9 / Math.max(1, w1));
+      q(0, 1, -hw - e, hw + e, O);
+      q(k === 0 ? 0.06 : 0, k === p.len - 1 ? 0.94 : 1, -hw, hw, NAVY);
+      const lit = Math.floor(now * 9) % p.len === k;
+      g.fillStyle = lit ? "#fffbe6" : GOLDL; g.beginPath();
+      [[-0.17, 0.12], [0, 0.55], [0.17, 0.12], [0.17, 0.42], [0, 0.88], [-0.17, 0.42]].forEach(([u, v], n) => { const pt = P(v, u); n ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1]); }); g.closePath(); g.fill();
+    }
+  }
+
+  // ---------- the rope bridge's cables (drawn from the sprite pass, far to near) ----------
+  let cT = -1; const prev = [];
+  function cable(g, sp, sx, sy, ww, clip, t, draw, SP) {
+    if (t !== cT) { cT = t; prev.length = 0; }
+    const B = TR.bridges[sp.b], rw = ww * 1300 / WW[sp.kind], vk = ww / WW[sp.kind], P = prev[sp.b];
+    if (!sp.tower && !sp.anchor && rw < 4 && sp.n % 6 !== 1) return;
+    if (sp.tower) { const a = KIT().fade(sp); if (a > 0) { g.globalAlpha = a; draw(SP.pxtower, sx, sy, ww, clip); glowAt(g, sx - 1.38 * rw, sy - 3300 * vk, 700 * vk, t, sp.n); glowAt(g, sx + 1.38 * rw, sy - 3300 * vk, 700 * vk, t, sp.n + 1); g.globalAlpha = 1; } }
+    const wob = !sp.tower && !sp.anchor ? Math.sin(t * 1.3 + sp.n * 0.22) * 50 : 0;
+    const off = B.cx * rw, yT = sy - (sp.h + wob) * vk, yR = sy - B.rail * vk, xl = sx - off, xr = sx + off;
+    const clipIt = clip < sy - 1;
+    if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width / DPRn + 40, clip + 20); g.clip(); }
+    g.lineCap = "round";
+    if (!sp.tower && !sp.anchor && rw > 2.5) { g.beginPath(); g.moveTo(xl, yR); g.lineTo(xl, yT); g.moveTo(xr, yR); g.lineTo(xr, yT); g.strokeStyle = "#b98a52"; g.lineWidth = Math.max(0.7, rw * 0.02); g.stroke(); }
+    if (P) {
+      const lw = Math.max(1.2, (rw + P.rw) / 2 * 0.06);
+      g.beginPath(); g.moveTo(P.xl, P.yT); g.lineTo(xl, yT); g.moveTo(P.xr, P.yT); g.lineTo(xr, yT);
+      g.strokeStyle = O; g.lineWidth = lw + Math.max(1, lw * 0.6); g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = lw; g.stroke();
+      if (!sp.tower && !P.tower) {   // the hand ropes, and a net of rope between them and the deck
+        g.beginPath(); g.moveTo(P.xl, P.yR); g.lineTo(xl, yR); g.moveTo(P.xr, P.yR); g.lineTo(xr, yR);
+        g.strokeStyle = O; g.lineWidth = Math.max(1.2, rw * 0.05); g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = Math.max(0.8, rw * 0.032); g.stroke();
+        if (rw > 6) { g.beginPath(); g.moveTo(P.xl, P.yR); g.lineTo(xl, sy); g.moveTo(P.xl, sy - (sy - P.yR) * 0.05); g.lineTo(xl, yR); g.moveTo(P.xr, P.yR); g.lineTo(xr, sy); g.moveTo(P.xr, sy - (sy - P.yR) * 0.05); g.lineTo(xr, yR); g.strokeStyle = "rgba(185,138,82,.8)"; g.lineWidth = Math.max(0.6, rw * 0.012); g.stroke(); }
+      }
+    }
+    if (!sp.tower && !sp.anchor && rw > 2) for (const x of [xl, xr]) { g.beginPath(); g.moveTo(x, sy); g.lineTo(x, yR); g.strokeStyle = WOODD; g.lineWidth = Math.max(0.8, rw * 0.035); g.stroke(); }
+    if (sp.anchor) for (const x of [xl, xr]) draw(SP.pxbollard, x, sy, rw * 420 / 1300, clip);
+    if (!sp.tower && !sp.anchor && sp.n % 10 === 5 && rw > 3) for (const x of [xl, xr]) {   // a lantern on the hand rope here and there
+      const s = Math.max(3, rw * 0.16), sw = Math.sin(t * 1.6 + sp.n) * s * 0.1;
+      g.drawImage(A.pick(SP.pxlant, s * DPRn), x + sw - s * 0.36, yR - s * 0.05, s * 0.72, s);
+      glowAt(g, x + sw, yR + s * 0.55, s * 1.6, t, sp.n);
+    }
+    if (clipIt) g.restore();
+    prev[sp.b] = { xl, xr, yT, yR, rw, tower: !!sp.tower };
+  }
+  // a rope bridge tower (760 x 1250, for 4940 world): two tall timber posts braced together, lanterns hung on them; the
+  // main ropes rest on gold saddles at the top
+  function bTower() {
+    return bake(760, 1250, (g) => {
+      for (const x of [104, 656]) {
+        shadow(g, x, 1240, 80, 10);
+        rr(g, x - 38, 260, 76, 990, 16); g.fillStyle = WOOD; g.fill(); g.save(); rr(g, x - 38, 260, 76, 990, 16); g.clip(); g.fillStyle = WOODD; g.fillRect(x + 8, 250, 40, 1010); for (let y = 360; y < 1250; y += 180) { g.fillStyle = "#e7c48a"; g.fillRect(x - 40, y, 80, 16); } g.restore();
+        rr(g, x - 38, 260, 76, 990, 16); fs(g, null, 8);
+        ell(g, x, 290, 54, 22); fs(g, GOLD, 7);
+        circ(g, x, 250, 22); fs(g, GOLDL, 6);
+      }
+      g.strokeStyle = O; g.lineWidth = 26; g.beginPath(); g.moveTo(104, 420); g.lineTo(656, 420); g.moveTo(104, 380); g.lineTo(656, 560); g.moveTo(656, 380); g.lineTo(104, 560); g.stroke();
+      g.strokeStyle = WOODL; g.lineWidth = 16; g.stroke();
+      rr(g, 220, 440, 320, 70, 18); fs(g, NAVY, 6); words(g, "To the Stack", 380, 476, 290, 34, CREAM);
+    }, 0.8);
+  }
+  function bollard() { return bake(420, 300, (g) => { shadow(g, 210, 292, 150, 10); rr(g, 120, 90, 180, 200, 30); fs(g, WOODD, 7); ell(g, 210, 96, 92, 30); fs(g, WOOD, 7); for (const y of [170, 200]) { g.beginPath(); g.ellipse(210, y, 96, 22, 0, 0, Math.PI); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 10; g.stroke(); } }); }
+
+  // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
+  function ahead(sp) {
+    const R = window.__racer, me = R && R.player && R.player(); if (!me || !TR || sp.seg == null) return 999;
+    const d = mod(sp.seg - TR.at(me.z).i, TR.N); return d > TR.N / 2 ? d - TR.N : d;
+  }
+  const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
+  // a soft warm glow (a lantern lit): pulses a touch
+  function glowAt(g, x, y, r, t, ph) {
+    if (r < 2) return; const a = g.globalAlpha, p = 0.75 + 0.25 * Math.sin(t * 3.3 + ph * 1.7);
+    g.globalAlpha = a * 0.6 * p; g.drawImage(GLOW, x - r, y - r, r * 2, r * 2); g.globalAlpha = a;
+  }
+  function twinkles(g, x, y, w, h, t, ph, n) {   // a few gold twinkles over a heap of treasure
+    for (let j = 0; j < n; j++) {
+      const q = Math.sin(t * 2.1 + j * 2.3 + ph); if (q < 0.55) continue;
+      const r = w * (0.03 + 0.06 * (q - 0.55)), ox = (((j * 0.37 + ph * 0.13) % 1) - 0.5) * w * 0.8, oy = -(((j * 0.61 + 0.2) % 1) * 0.7 + 0.15) * h;
+      g.drawImage(TWK, x + ox - r, y + oy - r, r * 2, r * 2);
+    }
+  }
+  function rocking(t, ph) { return Math.sin(t * 0.9 + (ph || 0)) * 0.012; }
+  function swayDraw(g, m, sx, sy, ww, clip, k, draw) {   // drawn rotated a touch about its foot (the ship's roll)
+    if (ww < 20) { draw(m, sx, sy, ww, clip); return; }
+    g.save(); g.translate(sx, sy); g.rotate(k); draw(m, 0, 0, ww, clip == null ? null : clip - sy); g.restore();
+  }
+  function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    const k = sp.kind;
+    DPRn = DPR;
+    if (k === "pxhang" || k === "pxanchor" || k === "pxtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
+    if (sp.bob != null) {   // a boat bobbing and rocking
+      const b = Math.sin(t * 1.7 + sp.bob) * ww * 0.025, r = Math.sin(t * 1.3 + sp.bob * 1.7) * 0.05;
+      if (sy - ww * 1.2 > clip) return true;
+      if (ww < 30) { draw(SP[k], sx, sy + b, ww, clip); return true; }
+      g.save(); g.translate(sx, sy + b); g.rotate(r); draw(SP[k], 0, 0, ww, clip == null ? null : clip - sy - b); g.restore();
+      return true;
+    }
+    if (k === "pxlamp") {   // a dock lantern swinging on its arm, glowing
+      draw(SP.pxlpost, sx, sy, ww, clip);
+      const u = ww / LANT.w, h = ww * LANT.h / LANT.w, top = sy - h, ax = sx + (LANT.arm[0] - LANT.w / 2) * u, ay = top + LANT.arm[1] * u;
+      if (ay > clip || ww < 4) return true;
+      const sw = Math.sin(t * 1.9 + (sp.ph || 0)) * 0.22, lw = 110 * u;
+      const cl = KIT().clipTo(g, clip);
+      g.save(); g.translate(ax, ay); g.rotate(sw); g.drawImage(A.pick(SP.pxlant, lw * DPR), -lw / 2, 0, lw, lw * 170 / 120); g.restore();
+      glowAt(g, ax - Math.sin(sw) * lw * 0.85, ay + Math.cos(sw) * lw * 0.85, lw * 1.6, t, sp.ph || 0);
+      if (cl) g.restore();
+      return true;
+    }
+    if (k === "pxwlamp") { draw(SP.pxwlamp, sx, sy, ww, clip); const u = ww / 160; if (sy - 200 * u < clip) glowAt(g, sx + 40 * u, sy - 240 * u + 60 * u, 150 * u, t, sp.ph || 0); return true; }
+    if (k === "pxhouse0" || k === "pxhouse1" || k === "pxhouse2") {   // a stilted house: smoke from its chimney
+      const a = sp.seg != null ? KIT().fade(sp) : 1; if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip);
+      const h = ww * HS.h / HS.w, u = ww / HS.w, v = +k[7];
+      if (ww > 20 && sy - h < clip) { KIT().smoke(g, sx + (CHX(v) - HS.w / 2) * u, sy - h + HS.chim[1] * u, ww * 0.045, t, sp.ph || 0); glowAt(g, sx + (470 - HS.w / 2) * u, sy - h + 500 * u, 70 * u, t, sp.ph || 0); }
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxrbridge") {   // a rope bridge over the road: swaying a little, its lanterns glowing, easing out overhead
+      const a = Math.min(KIT().fade(sp), nearFade(sp, 1, 6)); if (a <= 0) return true;
+      const h = ww * RB.h / RB.w, u = ww / RB.w, top = sy - h, k2 = Math.sin(t * 1.2 + sp.ph) * 0.008;
+      g.globalAlpha = a; g.save(); g.translate(sx, sy); g.transform(1, 0, k2, 1, 0, 0); draw(SP.pxrbridge, 0, 0, ww, clip == null ? null : clip - sy);
+      if (top < clip) for (const [x, y] of RB.lamps) glowAt(g, (x - RB.w / 2) * u, (y - RB.h + 40) * u, 110 * u, t, x);
+      g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxflag") { draw(SP["pxflag_" + mod(Math.floor(t * 6 + (sp.ph || 0)), 3)], sx, sy, ww, clip); return true; }
+    if (k === "pxpalm0" || k === "pxpalm1") { KIT().sway(g, SP[k], sx, sy, ww, clip, t, sp.ph || 0, 0.05, draw); return true; }
+    if (k === "pxfalls") {   // the waterfall: light running down it, spray puffs at its foot, a rainbow in the spray
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * FALLS.h / FALLS.w, top = sy - h, u = ww / FALLS.w, x0 = sx - ww / 2;
+      g.globalAlpha = a; draw(SP.pxfalls, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      const fl = (FALLS.foot - FALLS.top) * u;
+      for (let j = 0; j < 8; j++) {
+        const q = mod(t * 0.9 + j / 8, 1), lx = x0 + (FALLS.x0 + 10 + (j * 41) % (FALLS.x1 - FALLS.x0 - 20)) * u, ly = top + FALLS.top * u + q * fl * 0.9;
+        g.fillStyle = j % 2 ? "rgba(255,255,255,.8)" : "rgba(210,245,250,.75)"; rr(g, lx, ly, 22 * u, fl * 0.15, 11 * u); g.fill();
+      }
+      g.globalAlpha = a * 0.35; g.lineWidth = 16 * u;
+      ["#ff8a8a", "#ffd45e", "#8fe08a", "#8fc8ff"].forEach((c, n) => { g.beginPath(); g.arc(sx + 100 * u, top + (FALLS.foot + 40) * u, (300 - n * 16) * u, Math.PI * 1.1, Math.PI * 1.75); g.strokeStyle = c; g.stroke(); });
+      g.globalAlpha = a;
+      for (let j = 0; j < 7; j++) { const q = mod(t * 0.6 + j / 7, 1); puffAt(g, x0 + (620 + j * 70 + Math.sin(j * 2.3) * 40) * u, top + (FALLS.foot - 10 - q * 200) * u, (50 + q * 100) * u, 0.9 * (1 - q)); }
+      if (cl) g.restore();
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxlight") {   // the clock lighthouse: the real time, the lamp glowing, its beam sweeping, the flag, the smoke
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * LT.h / LT.w, top = sy - h, u = ww / LT.w, X = (x) => sx + (x - LT.w / 2) * u;
+      g.globalAlpha = a; draw(SP.pxlight, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      KIT().clock(g, SP.pxclk, X(LT.clock[0]), top + LT.clock[1] * u, LT.clock[2] * u);
+      if (ww > 20) KIT().smoke(g, X(LT.chim[0]), top + LT.chim[1] * u, 30 * u, t, 0.7);
+      g.drawImage(A.pick(SP["pxjolly_" + mod(Math.floor(t * 6), 3)], 200 * u * DPR), X(LT.flag[0]) - 10 * u, top + (LT.flag[1] - 40) * u, 200 * u, 400 * u);
+      const lx = X(LT.lamp[0]), ly = top + LT.lamp[1] * u, pu = 0.5 + 0.5 * Math.sin(t * 2.2), ang = t * 0.9, len = ww * 3.2, c = Math.cos(ang), sp2 = ww * (0.06 + 0.08 * Math.abs(Math.sin(ang)));
+      g.fillStyle = "#fff6c9";
+      g.globalAlpha = a * (0.2 + 0.25 * Math.abs(c)); g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + c * len, ly - sp2 * 1.6); g.lineTo(lx + c * len, ly + sp2 * 1.6); g.closePath(); g.fill();
+      g.globalAlpha = a * (0.35 + 0.3 * pu); g.beginPath(); g.arc(lx, ly, ww * (0.1 + 0.03 * pu), 0, Math.PI * 2); g.fill();
+      g.globalAlpha = a; g.beginPath(); g.arc(lx, ly, ww * 0.04, 0, Math.PI * 2); g.fill();
+      if (cl) g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxstack") {   // the sea stack ahead: easing in, lanterns glowing on its ledges, its flag flying; easing out as you reach it
+      const a = Math.min(KIT().fade(sp), nearFade(sp, 2, 14)); if (a <= 0) return true;
+      const h = ww * STK.h / STK.w, top = sy - h, u = ww / STK.w, X = (x) => sx + (x - STK.w / 2) * u;
+      g.globalAlpha = a; draw(SP.pxstack, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      for (const [x, y] of STK.lamps) glowAt(g, X(x), top + (y - 20) * u, 60 * u, t, x);
+      g.drawImage(A.pick(SP["pxjolly_" + mod(Math.floor(t * 6 + 1), 3)], 120 * u * DPR), X(STK.flag[0]) - 6 * u, top + (STK.flag[1] - 40) * u, 120 * u, 240 * u);
+      if (cl) g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxwreck") {   // the shipwreck: its little flag still flying, surf foam breaking on the reef
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * WRK.h / WRK.w, top = sy - h, u = ww / WRK.w;
+      g.globalAlpha = a; draw(SP.pxwreck, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      g.drawImage(A.pick(SP["pxjolly_" + mod(Math.floor(t * 5 + 2), 3)], 160 * u * DPR), sx + (WRK.flag[0] - WRK.w / 2) * u, top + WRK.flag[1] * u - 60 * u, 160 * u, 320 * u);
+      for (let j = 0; j < 6; j++) { const q = mod(t * 0.5 + j / 6, 1); if (q > 0.6) continue; puffAt(g, sx + (-560 + j * 220) * u, top + (860 - q * 140) * u, (40 + q * 90) * u, (0.6 - q) * 1.4); }
+      if (cl) g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxfort") {   // a splash-cannon fort: a puff of spray from the muzzle every few seconds
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * FT.h / FT.w, top = sy - h, u = ww / FT.w;
+      g.globalAlpha = a; draw(SP.pxfort, sx, sy, ww, clip);
+      const cl = KIT().clipTo(g, clip);
+      draw(SP["pxflag_" + mod(Math.floor(t * 6 + sp.ph), 3)], sx + (FT.flag[0] - FT.w / 2 + 50) * u, top + (FT.flag[1] + 200) * u, 230 * u, null);
+      const q = mod(t * 0.4 + sp.ph, 1);
+      if (q < 0.3) for (let j = 0; j < 4; j++) { const p = q / 0.3; puffAt(g, sx + (FT.muz[0] - FT.w / 2 - p * 140 - j * 30) * u, top + (FT.muz[1] - p * 60 + j * 14) * u, (30 + p * 70 + j * 10) * u, (1 - p) * 0.9); }
+      if (cl) g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxmouth") {   // the cave mouth: its lanterns glowing; easing out as you drive in
+      const a = Math.min(KIT().fade(sp), nearFade(sp, 1, 5)); if (a <= 0) return true;
+      const h = ww * CV.h / CV.w, top = sy - h, u = ww / CV.w;
+      g.globalAlpha = a; draw(SP.pxmouth, sx, sy, ww, clip);
+      if (top < clip) for (const d of [-1, 1]) glowAt(g, sx + d * (CV.hw + 160) * u, top + (CV.spring + 70) * u, 180 * u, t, d);
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxrib") {   // a ring of the cave's rock: easing out as it reaches you; its lantern swinging and glowing
+      const a = nearFade(sp, 0, 3); if (a <= 0) return true;
+      if (ww < 3) return true;
+      g.globalAlpha = a; draw(SP["pxrib" + (sp.v || 0)], sx, sy, ww, clip);
+      if (sp.v) { const h = ww * RIB.h / RIB.w, u = ww / RIB.w, top = sy - h, lx = sx, ly = top + (RIB.spring - RIB.rise + 20) * u, sw = Math.sin(t * 1.5 + sp.seg) * 0.15, lw2 = 100 * u;
+        if (ly < clip) { g.save(); g.translate(lx, ly - 20 * u); g.rotate(sw); g.drawImage(A.pick(SP.pxlant, lw2 * DPR), -lw2 / 2, 0, lw2, lw2 * 170 / 120); g.restore(); glowAt(g, lx - sw * lw2, ly + 70 * u, 260 * u, t, sp.seg); } }
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxhoard0" || k === "pxhoard1" || k === "pxhoard2" || k === "pxchest") {   // treasure: gold glinting
+      draw(SP[k], sx, sy, ww, clip);
+      const h = ww * (k === "pxchest" ? 330 / 420 : 420 / 700);
+      if (ww > 10 && sy - h < clip) twinkles(g, sx, sy, ww, h, t, sp.ph || 0, 5);
+      return true;
+    }
+    if (k === "pxstern") {   // THE STERN: its lanterns glowing, its flag flying, pennants on the masts; rocking a touch; easing out as you go in
+      const a = Math.min(KIT().fade(sp), nearFade(sp, 1, 6)); if (a <= 0) return true;
+      const h = ww * ST.h / ST.w, u = ww / ST.w, rk = rocking(t, 0);
+      g.globalAlpha = a; g.save(); g.translate(sx, sy); g.rotate(rk);
+      draw(SP.pxstern, 0, 0, ww, clip == null ? null : clip - sy);
+      const X = (x) => (x - ST.w / 2) * u, Y = (y) => -h + y * u;
+      for (const [x, y] of ST.lamps) glowAt(g, X(x), Y(y + 80), 200 * u, t, x);
+      g.drawImage(A.pick(SP["pxjolly_" + mod(Math.floor(t * 6), 3)], 300 * u * DPR), X(ST.flag[0]) - 14 * u, Y(ST.flag[1] - 60), 300 * u, 600 * u);
+      ST.pens.forEach(([x, y], n) => KIT().penAt(g, SP.pxpen, Math.floor(t * 5 + n), X(x), Y(y + 6), u * 1.3));
+      g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxmast") {   // a mast gate: the sails billowing, the flags flying, the whole rig rocking with the ship
+      const a = Math.min(KIT().fade(sp), nearFade(sp, 1, 5)); if (a <= 0) return true;
+      const h = ww * MG.h / MG.w, u = ww / MG.w, rk = rocking(t, 0), S = MG.sails;
+      g.globalAlpha = a; g.save(); g.translate(sx, sy); g.rotate(rk);
+      const X = (x) => (x - MG.w / 2) * u, Y = (y) => -h + y * u;
+      if (Y(S.y) < (clip == null ? 1e9 : clip - sy)) {
+        const bl = Math.sin(t * 1.25 + sp.ph * 5), sw = S.w * u * (1 + 0.012 * bl), shh = S.h * u * (1 + 0.025 * bl);
+        g.drawImage(A.pick(SP.pxsails, sw * DPR), X(S.x) - (sw - S.w * u) / 2, Y(S.y), sw, shh);
+      }
+      draw(SP.pxgate, 0, 0, ww, clip == null ? null : clip - sy);
+      for (const x of [200, 1400]) glowAt(g, X(x), Y(990), 120 * u, t, x + sp.v);
+      MG.tops.forEach(([x, y], n) => {
+        if (sp.v === 1 && n === 1) g.drawImage(A.pick(SP["pxjolly_" + mod(Math.floor(t * 6 + n), 3)], 300 * u * DPR), X(x) - 14 * u, Y(y - 330), 300 * u, 600 * u);
+        else KIT().penAt(g, SP.pxpen, Math.floor(t * 5 + n + sp.v), X(x), Y(y + 6), u * 1.6);
+      });
+      g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxfig") {   // the bow: its lanterns glowing, easing out as you sail under it
+      const a = Math.min(KIT().fade(sp), nearFade(sp, 1, 5)); if (a <= 0) return true;
+      const h = ww * FIG.h / FIG.w, u = ww / FIG.w;
+      g.globalAlpha = a; swayDraw(g, SP.pxfig, sx, sy, ww, clip, rocking(t, 0), draw);
+      if (sy - h < clip) for (const x of FIG.posts) glowAt(g, sx + (x + (x < 900 ? -110 : 110) - FIG.w / 2) * u, sy - h + 840 * u, 140 * u, t, x);
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pxbulk0" || k === "pxbulk1") {   // the ship's side: rocking with it, the lantern glowing
+      const rk = rocking(t, 0);
+      swayDraw(g, SP[k], sx, sy, ww, clip, rk, draw);
+      
+      return true;
+    }
+    if (k === "pxhelm") {   // the helm: the wheel turning to and fro
+      draw(SP.pxhstand, sx, sy, ww, clip);
+      const u = ww / HELM.w, h = ww * HELM.h / HELM.w, top = sy - h, r = HELM.r * u * 1.2;
+      if (top + (HELM.hub[1] - HELM.r) * u > clip) return true;
+      const cl = KIT().clipTo(g, clip);
+      g.save(); g.translate(sx, top + HELM.hub[1] * u); g.rotate(Math.sin(t * 0.7) * 1.2); g.drawImage(A.pick(SP.pxwheel, r * 2 * DPR), -r, -r, r * 2, r * 2); g.restore();
+      if (cl) g.restore();
+      return true;
+    }
+    if (k === "pxbell") {   // the ship's bell swinging
+      draw(SP.pxbframe, sx, sy, ww, clip);
+      const u = ww / BELL.w, h = ww * BELL.h / BELL.w, top = sy - h, bw = 150 * u;
+      if (top > clip) return true;
+      const cl = KIT().clipTo(g, clip);
+      g.save(); g.translate(sx, top + BELL.hang[1] * u); g.rotate(Math.sin(t * 2.2) * 0.4); g.drawImage(A.pick(SP.pxbell, bw * 2), -bw / 2, 0, bw, bw * 130 / 120); g.restore();
+      if (cl) g.restore();
+      return true;
+    }
+    return false;
+  }
+  function puffAt(g, x, y, r, a) { if (r < 0.5) return; g.globalAlpha = a; g.drawImage(PUFF, x - r, y - r * 0.87, r * 2, r * 1.75); g.globalAlpha = 1; }
+
+  // ---------- the obstacles: a barrel rolling across (its round end turning), a wobbly water ball ----------
+  function obstacle(g, o, ox, oy, sc, clip, DPR, SP) {
+    const cw = g.canvas.width / DPR, chh = g.canvas.height / DPR, vk = sc * (chh - Math.round(chh * 0.42)) / (cw / 2);
+    const clipIt = clip < oy + 2;
+    if (o.kind === "barrel") {
+      const r = 1300 * 0.3 * sc, hy = o.bounce * r * 0.3;
+      if (r < 0.8 || oy - r * 2 - hy > clip + 2) return;
+      if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, cw + 40, clip + 20); g.clip(); }
+      g.fillStyle = "rgba(90,50,30,.24)"; g.beginPath(); g.ellipse(ox, oy, r * 0.95, r * 0.2, 0, 0, Math.PI * 2); g.fill();
+      const d = r * 2, im = A.pick(SP["pxbarrel" + o.c], d * DPR);
+      g.save(); g.translate(ox, oy - hy - r); g.rotate(o.rot); g.drawImage(im, -r, -r, d, d); g.restore();
+      if (clipIt) g.restore();
+      return;
+    }
+    if (o.kind !== "wball") return;
+    const R0 = 1300 * 0.3 * sc;
+    if (R0 < 0.6) return;
+    if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, cw + 40, clip + 20); g.clip(); }
+    // the shadow on the road: grows as the ball comes down (so you see where it will land)
+    const f = o.down ? 1 : clamp(1 - o.h / 22000, 0.15, 1);
+    if (o.pop <= 0) { g.fillStyle = `rgba(30,70,110,${(0.12 + 0.18 * f).toFixed(3)})`; g.beginPath(); g.ellipse(ox, oy, R0 * (0.5 + 0.5 * f), R0 * 0.2 * (0.5 + 0.5 * f), 0, 0, Math.PI * 2); g.fill(); }
+    if (o.pop > 0) {   // popped: a burst of spray and droplets
+      const q = 1 - o.pop / 0.45;
+      g.globalAlpha = 1 - q;
+      for (let j = 0; j < 9; j++) { const a = j / 9 * Math.PI * 2, rr2 = R0 * (0.3 + q * 1.2); g.drawImage(DROP, ox + Math.cos(a) * rr2 - R0 * 0.18, oy - R0 + Math.sin(a) * rr2 * 0.7 - R0 * 0.18 - q * R0 * 0.4, R0 * 0.36, R0 * 0.36); }
+      puffAt(g, ox, oy - R0 * 0.8, R0 * (0.8 + q), 0.8 * (1 - q));
+      g.globalAlpha = 1;
+      if (clipIt) g.restore();
+      return;
+    }
+    const lift = o.h * vk, sq = o.squash, wob = 1 + Math.sin(o.life * 14 + o.ph) * 0.05;
+    const rx = R0 * (1 + sq * 0.22) * wob, ry = R0 * (1 - sq * 0.25) / wob;
+    if (oy - lift - ry * 2 <= clip + 2) {
+      g.save(); g.translate(ox, oy - lift - ry);
+      g.drawImage(A.pick(SP.pxwball, rx * 2 * DPR), -rx, -ry, rx * 2, ry * 2);
+      g.restore();
+    }
+    if (o.splash > 0) {   // touch-down: a ring of splash
+      const q = 1 - o.splash; g.globalAlpha = o.splash; g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = Math.max(1, R0 * 0.08);
+      g.beginPath(); g.ellipse(ox, oy, R0 * (0.8 + q * 1.4), R0 * 0.25 * (0.8 + q * 1.4), 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+    }
+    if (clipIt) g.restore();
+  }
+  function barrelEnd(c) {   // a barrel's round end: staves, a hoop, a little star branded on (it turns as it rolls)
+    return bake(200, 200, (g) => {
+      circ(g, 100, 100, 92); g.fillStyle = [WOOD, HONEY, WOODL][c]; g.fill();
+      g.save(); circ(g, 100, 100, 92); g.clip();
+      for (let x = 30; x < 200; x += 34) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 200); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = 5; g.stroke(); }
+      ell(g, 130, 130, 90, 80); g.fillStyle = "rgba(122,78,50,.14)"; g.fill();
+      g.restore();
+      circ(g, 100, 100, 92); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      circ(g, 100, 100, 80); g.strokeStyle = c === 1 ? GOLD : "#7c6a64"; g.lineWidth = 12; g.stroke();
+      A.star(g, 100, 100, 26, 12); g.fillStyle = "rgba(122,78,50,.45)"; g.fill();
+      circ(g, 60, 70, 8); g.fillStyle = O; g.fill();
+    });
+  }
+  function waterBall() {   // a big wobbly water ball: clear blue, a ripple, a big shine
+    return bake(200, 200, (g) => {
+      circ(g, 100, 100, 92); g.fillStyle = "rgba(120,215,240,.92)"; g.fill();
+      g.save(); circ(g, 100, 100, 92); g.clip(); ell(g, 130, 140, 100, 80); g.fillStyle = "rgba(40,140,190,.35)"; g.fill();
+      g.beginPath(); g.moveTo(20, 110); g.quadraticCurveTo(60, 90, 100, 110); g.quadraticCurveTo(140, 130, 180, 110); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 6; g.stroke(); g.restore();
+      circ(g, 100, 100, 92); g.strokeStyle = "#3f7fa8"; g.lineWidth = 7; g.stroke();
+      ell(g, 64, 58, 26, 14, -0.7); g.fillStyle = "rgba(255,255,255,.9)"; g.fill(); circ(g, 92, 42, 7); g.fill();
+    });
+  }
+
+  // ---------- atmosphere over the view: sea spray, a dim warm cave with gold motes ----------
+  let fxSeed = 5; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
+  const spray = [], motes = [];
+  let last = 0, sprayAcc = 0, dark = 0, muffled = false;
+  function setMuffle(on) { if (on === muffled) return; muffled = on; try { if (window.MUSIC && MUSIC.muffle) MUSIC.muffle(on); } catch (e) { /* no matter */ } }
+  function fx(g, o) {
+    const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
+    const W = o.W, H = o.H;
+    const R = window.__racer, me = R && R.player && R.player(), ps = me && TR ? TR.at(me.z) : null;
+    const cave = !!(ps && ps.zone === "cave");
+    setMuffle(!!(o.live && cave));
+    if (o.live) {
+      dark = clamp(dark + (cave ? dt * 2 : -dt * 2.5), 0, 1);
+      const side = o.seaL < 3 ? -1 : o.seaR < 3 ? 1 : 0;
+      if (side && o.speed > 0.3 && !cave) {
+        sprayAcc += dt * 8;
+        while (sprayAcc > 1 && spray.length < 16) { sprayAcc -= 1; spray.push({ x: side < 0 ? -10 : W + 10, y: H * (0.55 + rand() * 0.4), vx: -side * (60 + rand() * 120), vy: -(20 + rand() * 50), t: 0, life: 0.9 + rand() * 0.8, r: H * (0.006 + rand() * 0.01) }); }
+      } else sprayAcc = 0;
+      for (let i = spray.length - 1; i >= 0; i--) { const p = spray[i]; p.t += dt; if (p.t > p.life) { spray.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; }
+      const want = dark > 0.05 ? 26 : 0;
+      while (motes.length < want) motes.push({ x: rand() * W, y: H * (0.2 + rand() * 0.75), vy: -(6 + rand() * 12), ph: rand() * 6, s: H * (0.006 + rand() * 0.008) });
+      if (motes.length > want) motes.length = want;
+      for (const p of motes) { p.ph += dt * 2; p.y += p.vy * dt; p.x += (Math.sin(p.ph) * 10 - o.curve * o.speed * 90) * dt; if (p.y < H * 0.1 || p.x < -10 || p.x > W + 10) { p.y = H * (0.6 + rand() * 0.4); p.x = rand() * W; } }
+    }
+    for (const p of spray) { const q = p.t / p.life; g.globalAlpha = (1 - q) * 0.8; const r = p.r * (1 + q); g.drawImage(DROP, p.x - r, p.y - r, r * 2, r * 2); }
+    g.globalAlpha = 1;
+    if (dark > 0.01) {   // in the cave: a warm dim vignette, gold motes drifting up in the lantern light
+      g.globalAlpha = dark * 0.8; g.drawImage(VIGN, -2, -2, W + 4, H + 4); g.globalAlpha = 1;
+      for (const p of motes) { const q = 0.5 + 0.5 * Math.sin(p.ph * 1.7); g.globalAlpha = dark * (0.4 + 0.6 * q); g.drawImage(TWK, p.x - p.s, p.y - p.s, p.s * 2, p.s * 2); }
+      g.globalAlpha = 1;
+    }
+  }
+
+  // ---------- the menu card's little picture ----------
+  function card(w, h, SP) {
+    return A.bake(w, h, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, h * 0.55); gr.addColorStop(0, "#47aef0"); gr.addColorStop(1, "#d6f1f7"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#f2c99a"; g.beginPath(); g.moveTo(0, h * 0.5); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * (0.36 + Math.abs(Math.sin(x / w * 7)) * 0.08)); g.lineTo(w, h * 0.52); g.lineTo(0, h * 0.52); g.fill();
+      g.fillStyle = SEA[0]; g.fillRect(0, h * 0.5, w, h * 0.5);
+      g.fillStyle = PLANK[0]; g.beginPath(); g.moveTo(w * 0.42, h * 0.5); g.lineTo(w * 0.6, h * 0.5); g.lineTo(w * 1.0, h); g.lineTo(w * 0.1, h); g.fill();
+      g.fillStyle = KERB[0]; g.beginPath(); g.moveTo(w * 0.45, h * 0.5); g.lineTo(w * 0.57, h * 0.5); g.lineTo(w * 0.92, h); g.lineTo(w * 0.18, h); g.fill();
+      g.fillStyle = ROAD[0]; g.beginPath(); g.moveTo(w * 0.465, h * 0.5); g.lineTo(w * 0.555, h * 0.5); g.lineTo(w * 0.87, h); g.lineTo(w * 0.23, h); g.fill();
+      const m = SP.pxstern[0], mh = h * 0.62, mw = mh * m.width / m.height; g.drawImage(m, w * 0.51 - mw / 2, h * 0.56 - mh, mw, mh);
+      const p = SP.pxpalm0[0], pw = w * 0.16; g.drawImage(p, w * 0.82, h * 0.85 - pw * p.height / p.width, pw, pw * p.height / p.width);
+      const c = SP.pxchest[0], chw = w * 0.2; g.drawImage(c, w * 0.02, h * 0.97 - chw * c.height / c.width, chw, chw * c.height / c.width);
+    }, 2);
+  }
+
+  function setTrack(T) {
+    TR = T; alt = 0; spray.length = 0; motes.length = 0; dark = 0; inCave = false;
+    padAt = new Map();
+    for (const p of T.pads || []) for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (padAt.get(i) || padAt.set(i, []).get(i)).push({ p, k }); }
+  }
+  let GLOW = null, TWK = null, PUFF = null, DROP = null, VIGN = null;
+  function bakeAll(SP, WORLD_W) {
+    const M = A.mips, K = KIT();
+    for (let v = 0; v < 3; v++) { SP["pxhouse" + v] = M(stiltHouse(v)); SP["pxboat" + v] = M(boat(v)); SP["pxhoard" + v] = M(hoard(v)); SP["pxbarrel" + v] = M(barrelEnd(v)); }
+    for (let f = 0; f < 3; f++) { SP["pxflag_" + f] = M(jollyFlag(f)); SP["pxjolly_" + f] = M(jollyFlag(f, false)); }
+    SP.pxpen = [0, 1, 2].map((f) => M(K.pennant(CORAL, f)));
+    for (let v = 0; v < 2; v++) { SP["pxpalm" + v] = M(palm(v)); SP["pxrock" + v] = M(rocks(v)); SP["pxcliffw" + v] = M(cliffWall(v)); SP["pxrockp" + v] = M(rockPanel(v)); SP["pxrib" + v] = M(caveRib(v)); SP["pxbulk" + v] = M(bulwark(v)); }
+    SP.pxcliffw = SP.pxcliffw0;
+    SP.pxlpost = M(lampPost()); SP.pxlant = M(lanternArt()); SP.pxpost = M(mooring()); SP.pxbarrels = M(barrels()); SP.pxcrates = M(crates()); SP.pxcoil = M(coil());
+    SP.pxmap = M(treasureMap()); SP.pxrbridge = M(ropeBridge()); SP.pxflowers = M(flowers()); SP.pxshells = M(shells()); SP.pxfence = M(fence()); SP.pxrail = SP.pxfence; SP.pxrowboat = M(rowboat());
+    SP.pxfalls = M(falls()); SP.pxlight = M(lighthouse()); SP.pxclk = M(K.clockFace(120, GOLD)); SP.pxstack = M(seaStack()); SP.pxwreck = M(wreck()); SP.pxfort = M(fort());
+    SP.pxmouth = M(caveMouth()); SP.pxchest = M(chest()); SP.pxwlamp = M(wallLamp());
+    SP.pxstern = M(stern()); SP.pxgate = M(mastGate()); SP.pxsails = M(sails()); SP.pxgang = M(gangRail()); SP.pxhstand = M(helmStand()); SP.pxwheel = M(wheel()); SP.pxbframe = M(bellFrame()); SP.pxbell = M(K.bellArt());
+    SP.pxfig = M(bowGate()); SP.pxstair = M(stair());
+    SP.pxtower = M(bTower()); SP.pxbollard = M(bollard()); SP.pxwball = M(waterBall());
+    SP.pxtsign = M(signBoard("Pirate Town", "up the hill!", 420, 320, null));
+    SP.pxbsign = M(signBoard("Rolling barrels!", "steer round them", 420, 320, null));
+    SP.pxfsign = M(signBoard("Lagoon Falls", "look right!", 380, 300, null));
+    SP.pxssign = M(signBoard("Round the Stack", "down and down", 360, 300, null));
+    SP.pxwsign = M(signBoard("Splash cannons!", "watch the shadows", 420, 320, null));
+    SP.pxcsign = M(signBoard("Treasure Cave", "gold inside!", 380, 300, (g) => { coin(g, 52, 60, 20, 4, 0.8); coin(g, 328, 60, 20, 4, 0.8); }));
+    SP.pxjsign = M(signBoard("Jump off the bow!", "hold on tight", 380, 300, null));
+    Object.assign(WORLD_W, { pxlamp: 620, pxpost: 330, pxboat0: 1500, pxboat1: 1700, pxboat2: 1600, pxbarrels: 900, pxcrates: 900, pxcoil: 700,
+      pxhouse0: 2600, pxhouse1: 2600, pxhouse2: 2600, pxcliffw: 5200, pxrbridge: 7200, pxflag: 620, pxtsign: 1100, pxbsign: 1100, pxmap: 1500,
+      pxfence: 1300, pxrail: 1300, pxpalm0: 1700, pxpalm1: 1700, pxflowers: 900, pxrock0: 1300, pxrock1: 1300, pxfalls: 14000, pxfsign: 950, pxlight: 4200,
+      pxstack: 9000, pxrockp0: 2300, pxrockp1: 2300, pxssign: 900, pxwreck: 7000, pxfort: 2600, pxwsign: 1100, pxrowboat: 1300, pxshells: 520,
+      pxmouth: 10000, pxrib: 9000, pxhoard0: 2200, pxhoard1: 2200, pxhoard2: 2200, pxchest: 950, pxwlamp: 420, pxcsign: 950,
+      pxstern: 6000, pxgang: 640, pxbulk0: 1400, pxbulk1: 1400, pxmast: 6000, pxhelm: 900, pxbell: 700, pxjsign: 850,
+      pxfig: 4900, pxstair: 900, pxtower: 4940, pxanchor: 1300, pxhang: 1300 });
+    WW = WORLD_W; SPR = SP;
+    GLOW = A.bake(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,226,140,.95)"); gr.addColorStop(0.4, "rgba(255,200,110,.45)"); gr.addColorStop(1, "rgba(255,190,100,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }, 1);
+    TWK = A.bake(40, 40, (g) => { window.SCENE.parts.twinkle(g, 20, 20, 17); fs(g, "#fffbe6", 3); });
+    PUFF = A.puff();
+    DROP = A.bake(30, 30, (g) => { circ(g, 15, 15, 11); g.fillStyle = "rgba(255,255,255,.92)"; g.fill(); g.strokeStyle = "rgba(60,120,160,.45)"; g.lineWidth = 2; g.stroke(); });
+    VIGN = A.bake(160, 100, (g) => { const gr = g.createRadialGradient(80, 46, 20, 80, 50, 96); gr.addColorStop(0, "rgba(60,30,20,0)"); gr.addColorStop(0.55, "rgba(60,30,20,.25)"); gr.addColorStop(1, "rgba(40,20,12,.85)"); g.fillStyle = gr; g.fillRect(0, 0, 160, 100); }, 1);
+  }
+
+  return { bake: bakeAll, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card };
+})();

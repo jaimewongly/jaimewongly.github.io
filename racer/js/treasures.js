@@ -31,6 +31,7 @@ window.TREASURES = (() => {
     { id: "macaron", name: "Golden Macarons", one: "golden macaron", world: "Dessert Mountain", tracks: ["dessert"], pitch: 1.15 },
     { id: "pumpkin", name: "Golden Pumpkins", one: "golden pumpkin", world: "Autumn Harvest Farm", tracks: ["farm"], pitch: 0.97 },
     { id: "pineapple", name: "Golden Pineapples", one: "golden pineapple", world: "Aloha Volcano Island", tracks: ["volcano"], pitch: 0.98 },
+    { id: "doubloon", name: "Gold Doubloons", one: "gold doubloon", world: "Pirate Treasure Cove", tracks: ["pirate"], pitch: 1.03 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -282,10 +283,26 @@ window.TREASURES = (() => {
       g.beginPath(); g.moveTo(55, 30); g.quadraticCurveTo(68, 16, 78, 24); g.quadraticCurveTo(68, 34, 55, 30); g.closePath(); g.fillStyle = GOLD_M; g.fill(); outline(g, L);
       g.beginPath(); g.moveTo(45, 30); g.quadraticCurveTo(34, 26, 34, 18); g.quadraticCurveTo(36, 12, 40, 16); g.strokeStyle = O; g.lineWidth = L * 0.7; g.stroke();
     },
+    doubloon(g, L) {
+      // a gold doubloon, a fat coin tipped a little towards you: its thick milled edge, a raised rim with a ring of
+      // beads, and the cove's own emblem stamped in the middle (a heart over an anchor, like the jolly flag)
+      const face = () => ell(g, 50, 50, 37, 33);
+      g.beginPath(); g.ellipse(50, 58, 37, 33, 0, 0, Math.PI); g.lineTo(13, 50); g.ellipse(50, 50, 37, 33, 0, Math.PI, Math.PI * 2); g.closePath();
+      g.fillStyle = GOLD_D; g.fill(); outline(g, L);
+      for (let k = 1; k < 12; k++) { const a = Math.PI * k / 12, x = 50 - Math.cos(a) * 37, y = 50 + Math.sin(a) * 33; g.beginPath(); g.moveTo(x, y + 1.5); g.lineTo(x, y + 7); g.strokeStyle = GOLD_M; g.lineWidth = 2; g.stroke(); }
+      face(); g.fillStyle = GOLD; g.fill(); shadeIn(g, face, GOLD_M, 0, 0, 66, 66, 30, 26); face(); outline(g, L);
+      ell(g, 50, 50, 28, 25); g.strokeStyle = GOLD_D; g.lineWidth = 2.6; g.stroke();
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; circ(g, 50 + Math.cos(a) * 32.5, 50 + Math.sin(a) * 29, 1.6); g.fillStyle = GOLD_L; g.fill(); }
+      // the emblem: an anchor with a little heart on its ring
+      g.strokeStyle = GOLD_D; g.lineCap = "round"; g.lineWidth = 4.4;
+      g.beginPath(); g.moveTo(50, 40); g.lineTo(50, 66); g.moveTo(41, 46); g.lineTo(59, 46); g.moveTo(36, 58); g.quadraticCurveTo(38, 68, 50, 68); g.quadraticCurveTo(62, 68, 64, 58); g.stroke();
+      g.beginPath(); g.moveTo(50, 37); g.bezierCurveTo(46, 31, 39, 34, 42, 39); g.lineTo(50, 45); g.lineTo(58, 39); g.bezierCurveTo(61, 34, 54, 31, 50, 37); g.closePath(); g.fillStyle = "#ff8a8a"; g.fill(); g.strokeStyle = O; g.lineWidth = 2; g.stroke();
+      shine(g, 32, 34, 7, 3.6, -0.6); shine(g, 66, 70, 3, 1.6, -0.6);
+    },
   };
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1 };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18] };
 
   function draw(g, id, s, o) {
     o = o || {};

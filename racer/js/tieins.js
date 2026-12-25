@@ -6,6 +6,8 @@
 //     posts, plus a tiny lagoon island (its palm, hut, flower and a sea star) out on the water.
 //   Tumbleweed Gulch: Choo-Choo Circuit's own toy engine (its cab left empty: no conductor bear in the racer, Jaime 2026-12-25) and two carriages in its
 //     colours: the train that crosses the road at the level crossing (js/track-west.js runs it, js/scenery-west.js draws it).
+//   Pirate Treasure Cove: Little Lagoons' crabs scuttling on the beach below the sea stack, its sea stars on the sand,
+//     and a tiny lagoon island out on the water past the shipwreck.
 //   Dessert Mountain: Cake Stacks' five win-show cakes (js/candle.js), big showpieces: the summit's Black Forest cake and
 //     the Cake Canyon (js/scenery-dessert.js bakes them only while Dessert Mountain is raced).
 //   Autumn Harvest Farm: the town's own Pumpkin house (with its scarecrow) and Pumpkin cottage (the arcade town's
@@ -56,6 +58,16 @@ window.TIEINS = (() => {
       // a tiny Little Lagoons island out on the water
       put(H, at.start + 80, "ti_isle", -(sea(at.start + 80, -1) + 2.3));   // you can see this one from the start
       put(H, at.beach + 70, "ti_isle", -(sea(at.beach + 70, -1) + 2.6));
+    }
+    const P = TR("pirate");
+    if (P && P.stretch) {
+      const at = P.stretch;
+      // crabs on the sand along the beach (the sea on the left, the forts on the right), sea stars by them
+      [[at.beach + 14, 1], [at.beach + 44, -1], [at.beach + 96, 1], [at.beach + 132, -1], [at.beach + 176, 1], [at.beach + 214, -1]]
+        .forEach(([i, side], k) => put(P, i, "ti_crab", side * (1.55 + (k % 3) * 0.2)));
+      [[at.beach + 30, 1, 0], [at.beach + 112, -1, 2], [at.beach + 160, 1, 1], [at.beach + 228, 1, 3]]
+        .forEach(([i, side, v], k) => put(P, i, "ti_star", side * (1.5 + (k % 2) * 0.45), { v, rot: (k % 3 - 1) * 0.35 }));
+      put(P, at.beach + 120, "ti_isle", -(2.4 + 3.2));
     }
     const F = TR("farm");
     if (F && F.stretch) {   // the town's pumpkin houses on the farm: one in the farmyard on the way home, one by the patch
