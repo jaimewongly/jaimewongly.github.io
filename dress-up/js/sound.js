@@ -54,7 +54,7 @@
   }
   ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
   function chain(c, dest) {
-    const g = c.createGain(); g.gain.value = 0.09;   // round 1 was 0.174
+    const g = c.createGain(); g.gain.value = 0.0327;   // round 1 was 0.174
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
     const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.Q.value = 0.5;   // nothing bright up top
@@ -110,8 +110,8 @@
     reset: (c, o, t) => { note(c, o, t, PENTA[6], 0.42, 0.3); note(c, o, t + 0.11, PENTA[4], 0.42, 0.4); },
     saved: () => {},
     done: (c, o, t) => {
-      [[PENTA[2], 0], [PENTA[3], 0.13], [PENTA[5], 0.26]].forEach(([f, at]) => note(c, o, t + at, f, 0.45, 0.55, 0.015));
-      note(c, o, t + 0.26, PENTA[7], 0.25, 0.7, 0.03);
+      [[PENTA[2], 0], [PENTA[3], 0.13], [PENTA[5], 0.26]].forEach(([f, at]) => note(c, o, t + at, f, 0.636, 0.55, 0.015));
+      note(c, o, t + 0.26, PENTA[7], 0.353, 0.7, 0.03);
     },
     tap: (c, o, t) => knock(c, o, t, 260, 0.7),
   };

@@ -26,7 +26,7 @@
     lim.attack.value = 0.001; lim.release.value = 0.1;
     input.connect(comp).connect(lim).connect(c.destination);
   }
-  const VOLUME = 0.4346; // same master volume as Four's Company
+  const VOLUME = 0.326; // same master volume as Four's Company
   function ctx() {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     if (!out) { out = audio.createGain(); out.gain.value = VOLUME; outChain(audio, out); }
@@ -150,7 +150,7 @@
   }
   const sfx = {
     // Porcelain Clink: two teacups touching (each letter typed); a tiny pitch nudge so fast typing isn't machine-like
-    type: () => buzz("select") || lab(LAB(-1.4), (v) => { const k = 0.985 + Math.random() * 0.03; clink(v, 0, 1680 * k, 0.035, 0.06, 0.4); clink(v, 0.014, 1745 * k, 0.025, 0.06, 0.4); }),
+    type: () => buzz("select") || lab(LAB(4.2), (v) => { const k = 0.985 + Math.random() * 0.03; clink(v, 0, 1680 * k, 0.035, 0.06, 0.4); clink(v, 0.014, 1745 * k, 0.025, 0.06, 0.4); }),
     select: () => tone(560, 0, 0.06, "triangle", 0.06),
     // Quick Pour: a word solved
     word: () => buzz("light") || lab(LAB(9.1), (v) => pour(v, 0, 0.26, 0.12, 750, 1500)),
@@ -188,7 +188,7 @@
     // Last Drop: one small plip
     drip: () => buzz("light") || showSfx(LAB(5), (v) => { v.tone({ f: 880, to: 1560, glide: 0.05, dur: 0.11, vol: 0.09, attack: 0.002, lp: 4000 }); touch(v, 0, 0.02, 4200); }),
     // Bump: Rosie's stand sets her back down on the trolley: a soft wooden bump, and the china gives a tiny rattle
-    land: () => showSfx(LAB(6), (v) => {
+    land: () => showSfx(LAB(2.7), (v) => {
       v.tone({ f: 230, to: 140, glide: 0.07, dur: 0.16, vol: 0.13, attack: 0.003 });
       v.noise({ filter: "lowpass", f: 800, dur: 0.06, vol: 0.09, attack: 0.002 });
       clink(v, 0.05, 1980, 0.018, 0.2, 0.6); clink(v, 0.12, 2350, 0.014, 0.2, 0.5);
@@ -197,7 +197,7 @@
     phew: () => showSfx(LAB(2), (v) => { clink(v, 0, 1320, 0.03, 0.2, 0.7); clink(v, 0.11, 1760, 0.028, 0.2, 0.9); }),
   };
   // the win sound's handle, so a new puzzle, the picker or turning sound off can stop it
-  const WIN_GAIN = 0.3;
+  const WIN_GAIN = 0.33;
   let winSound = null;
   function stopWinSound() { if (winSound) { winSound.stop(); winSound = null; } }
   function drawSoundBtn() {

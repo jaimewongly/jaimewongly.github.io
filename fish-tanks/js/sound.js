@@ -179,7 +179,7 @@ window.SND = (() => {
   // loudness of each Sound Lab sound, matched to the sound it replaced
   const LAB_LEVEL = { air: 1, clueOk: 1.53, over: 1.95, undo: 0.65, fish: 2.1 };
   // the win's loudness, matched to the old Bubble Fanfare's peak
-  const WIN_GAIN = 0.8;
+  const WIN_GAIN = 1.51;
   let winH = null, fishH = [];
   // stops the win's sounds with a quick fade: the win sound, and the fish bubbles still waiting their turn
   const hush = () => {

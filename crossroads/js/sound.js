@@ -145,11 +145,11 @@ window.SND = (() => {
   }
 
   // loudness of each sound, matched to the house loudness target (volume-standard.md)
-  const LAB_LEVEL = { vroom: 1.1, horn: 0.9, beep: 1.0, squeak: 1.0, through: 0.8, crash: 1.25, road: 1.12, tap: 1.8, win: 0.708 };
+  const LAB_LEVEL = { vroom: 1.1, horn: 0.9, beep: 2.07, squeak: 2.29, through: 0.8, crash: 1.25, road: 1.12, tap: 1.8, win: 1.38 };
 
   // the new-best fanfare playing now (a WinFX handle), and its loudness match
   let fanfare = null;
-  const NEW_BEST_GAIN = 0.75;
+  const NEW_BEST_GAIN = 1.1;
 
   // ---------- the engine hum: one soft, low, continuous rumble that follows the traffic ----------
   let hum = null;
@@ -217,7 +217,7 @@ window.SND = (() => {
     },
     // let go after a stop: a small, quieter rev
     go(heavy) {
-      lab(LAB_LEVEL.vroom * 0.6, (v) => {
+      lab(LAB_LEVEL.vroom * 2.1, (v) => {
         v.tone({ f: heavy ? 55 : 80, to: heavy ? 95 : 150, glide: 0.22, dur: 0.3, vol: 0.09, type: "sawtooth", lp: 800, attack: 0.02, vib: [22, 6] });
       });
     },

@@ -13,7 +13,7 @@ window.FF_SOUNDS = (function () {
     // slides (a move with no merge) sit about 11 dB under that theme's merge: heard, never tiring
     fishSwish: 0.115, fishBubble: 0.0325, fishRipple: 0.0686, cupcakePaper: 0.125, cupcakeWhisk: 0.118, cupcakeFelt: 0.104,
     // game over, matched to the three falling notes it replaced (loudest 100 ms, ear-weighted)
-    gameOver: 0.676,
+    gameOver: 0.359,
     // undo, matched to the soft blip it replaced
     undo: 0.355,
     // a button with no sound of its own (the house soft tap), about as loud as undo

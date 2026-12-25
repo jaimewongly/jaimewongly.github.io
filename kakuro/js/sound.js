@@ -7,7 +7,7 @@ window.Sound = (function () {
   let on = localStorage.getItem("kakuro.sound") !== "off"; // remembered between visits
 
   // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.4766;
+  const VOLUME = 0.271;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -202,7 +202,7 @@ window.Sound = (function () {
   // plays a Sound Lab recipe through the master volume; LEVEL matches each one to the loudness of
   // the sound it replaced (loudest 100 ms, ear-weighted, measured through this game's output chain);
   // erase is the exception: Jaime wanted it louder, so it sits with the other games' small taps (about -40)
-  const LEVEL = { erase: 0.4, bad: 0.5559, cage: 0.7244, stitch: 0.3388, win: 0.3478, tap: 0.4 };
+  const LEVEL = { erase: 0.4, bad: 0.5559, cage: 0.7244, stitch: 0.3388, win: 0.464, tap: 0.634 };
   function lab(fn, level) { const c = ac(); LAB.play(c, master, fn, level); }
   // Firecracker Gong (Jaime's pick from Sound Lab, round 2): the gong, a happy burst of festival
   // firecrackers, then bells ringing up. Helpers copied from sound-lab js/games/dim-sums.js (4f59573).

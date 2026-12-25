@@ -807,7 +807,7 @@
     input.connect(comp).connect(lim).connect(c.destination);
   }
   // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.3378;
+  const VOLUME = 0.16;
   // ---- The Sound Lab voice: a tiny copy of sound-lab js/synth.js (tone, noise, bell), so the
   // sounds Jaime picked in the Sound Lab play here just as she heard them there. Everything goes
   // into the game's own master volume (so volume, mute and the limiter still apply). The lab's small
@@ -909,8 +909,8 @@
     return { play, N, INST };
   })();
 
-  const LAB_LEVEL = { sea: 1.161, dot: 1.047, clear: 0.7413, tap: 0.53, bonk: 1.0 };
-  const WIN_GAIN = 0.7;
+  const LAB_LEVEL = { sea: 1.161, dot: 1.047, clear: 0.7413, tap: 1.16, bonk: 1.0 };
+  const WIN_GAIN = 0.851;
   let winH = null;   // the playing win sound: a new puzzle or going home fades it out
   function stopWin() { if (winH) { winH.stop(); winH = null; } }
   // the player's own sound switch and volume (Settings), on top of the house loudness standard
