@@ -428,15 +428,18 @@ class PlayScene extends Phaser.Scene {
 
   // ---------- Hint ----------
 
-  // Fills one square the player can be sure of: one that line logic forces from what's on the board,
-  // using only marks that are right. It never counts as an oops.
+  // A mistake first: an x sitting on a square of the picture gets filled in, with a kind word.
+  // (A wrong fill never lingers: it turns into a red x the moment it is tapped.)
+  // Otherwise it fills one square the player can be sure of: one that line logic forces from what's
+  // on the board, using only marks that are right. It never counts as an oops.
   hint() {
     if (this.locked) return;
     this.endStroke();
     const { R, C } = this;
     // What's known: 1 filled, 0 empty, -1 not yet. A wrong mark is ignored, so a slip never blocks a hint.
     const know = this.cells.map((row, r) => row.map((s, c) => s === FILLED ? 1 : (s === WRONG || (s === MARKED && !this.sol[r][c])) ? 0 : -1));
-    let pick = null, why = null;
+    let pick = null, why = null, slip = false;
+    for (let r = 0; r < R && !pick; r++) for (let c = 0; c < C && !pick; c++) if (this.cells[r][c] === MARKED && this.sol[r][c]) { pick = { r, c }; slip = true; }
     for (let pass = 0; pass < 60 && !pick; pass++) {
       let changed = false;
       const lines = [];
@@ -468,7 +471,7 @@ class PlayScene extends Phaser.Scene {
     Sfx.fill(2); Sfx.buzz('select');
     this.popRing(r, c, THEME.mint);
     this.time.delayedCall(140, () => this.popRing(r, c, THEME.mint));
-    HUD.setTip(why ? `Hint: ${why.kind} ${why.i + 1} (${why.clue.join(' ')}) has to fill this square.` : 'Hint: this square has to be filled.');
+    HUD.setTip(slip ? 'Hint: this x was sitting on a picture square, so it is filled in now.' : why ? `Hint: ${why.kind} ${why.i + 1} (${why.clue.join(' ')}) has to fill this square.` : 'Hint: this square has to be filled.');
     this.afterChange();   // lines it finishes get their x's inside the same undo step
     this.endStroke();
   }

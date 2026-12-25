@@ -625,11 +625,28 @@
     $("hintMenu").querySelectorAll("button").forEach((b) => b.classList.toggle("used", !!e && b.dataset.hint !== "letter" && hinted(e, b.dataset.hint)));
     toggleMenu("hintBtn", "hintMenu");
   });
+  function wrongFirst() {
+    const bad = (cells) => cells.filter((i) => S.L[i] && S.L[i] !== M.sol[i]);
+    const e = curEntry();
+    const found = [...bad([cur]), ...bad(e ? e.cells : []), ...bad(M.whites)];
+    return found.length ? found[0] : -1;
+  }
   $("hintMenu").addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); const e = curEntry();
     if (!b || !e || S.done) return;
     closeMenus();
     const k = b.dataset.hint;
+    // a wrong letter first: point at one (her square, then her word, then anywhere) before any new help.
+    // Asking to reveal the wrong square itself goes straight through: that puts it right.
+    const w = wrongFirst();
+    if (w !== -1 && !(k === "letter" && w === cur)) {
+      if (!S.w.includes(w)) S.w.push(w);
+      if (w !== cur) select(w); else render();
+      sfx.hint(); buzz("select");
+      setHint(rosieSays("<b>This letter isn't quite right.</b> Try another one here."));
+      persist();
+      return;
+    }
     if (k === "letter") {
       if (S.L[cur] === M.sol[cur]) { setHint("That square is already right! Pick an empty or wrong square."); return; }
       return doReveal("letter");
