@@ -573,6 +573,7 @@
     won = true; sel = null; clearHint(); draw();
     const lv = puz.level, i = save.idx[lv];
     if (!demo && !save.solved[lv].includes(i)) save.solved[lv].push(i);
+    if (!demo) save.owed = lv + ':' + i;   // solved but not moved on from: coming back opens the next one
     persist(); drawNum();
     chipEls.forEach((row) => row.forEach((c) => c.classList.add("ok")));
     const F = WIN_FX[save.winFx] || WIN_FX.wave;
@@ -662,6 +663,7 @@
 
   // ---------- start a puzzle ----------
   function start(lv, i) {
+    delete save.owed;
     save.lv = lv; save.idx[lv] = Math.max(0, Math.min(PACKS[lv].length - 1, i)); persist();
     puz = load(lv, save.idx[lv]);
     place = puz.plushies.map(() => -1); seat = place.slice(); undoStack = []; sel = null; won = false;
@@ -729,7 +731,9 @@
   });
 
   // ---------- go ----------
-  start(LV.includes(save.lv) ? save.lv : "easy", save.idx[save.lv] || 0);
+  // left after a win (often on the card): on to the next puzzle, as the card's Next puzzle would have
+  { const lv = LV.includes(save.lv) ? save.lv : "easy", i = save.idx[lv] || 0;
+    start(lv, save.owed === lv + ":" + i ? nextUnsolved(lv, i) : i); }
   requestAnimationFrame(fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   // In the iOS app the notch and home-bar insets arrive a moment after the page loads, with no resize event: the
