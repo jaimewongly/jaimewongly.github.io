@@ -145,7 +145,22 @@
     } };
 
   // ---------- the room ----------
-  const ROS = T.rosieAt(136, 246);
+  // the host: Leelee the panda (Dim Sums lives at the book nook). Lines as Rosie's (see hosts.js), none longer than hers
+  const H = window.TEA_HOST;
+  const HOST = {
+    who: "leelee", top: 33.8,
+    hello: "Hello! The book nook needs a tidy. Will you help me?",
+    lines: {
+      open: ["Someone's muddled the book nook! Tap anything that changed.", "The book nook's in a muddle! Tap what changed."],
+      back: (n) => [`Welcome back! ${H.num(n)} more to find.`],
+      more: (n) => (n === 1 ? "Just one more to find." : `${H.num(n)} more to find.`),
+      oops: [["Hmm, that one looks the same to me. Look again!", "Hmm, that one looks the same."], ["Not that one. Take your time."], ["That one's just as it was."]],
+      hint: (w) => [`Psst! Something's different ${w}. See the little puff?`, `Psst! Look ${w}.`],
+      nudge: (w) => [`No rush at all. Maybe peek ${w}.`, `No rush. Peek ${w}.`],
+      win: ["All tidy! Thank you. Tea and a good book now!", "All tidy! Book and tea!"],
+      tidy: ["All tidy!"] } };
+
+  const ROS = T.rosieAt(136, 246, HOST.top);
   const CHAIR_BOX = [306, 150, 328, 186];
   function room() {
     let s = `<rect width="366" height="200" fill="${WALL}"/>`;
@@ -250,6 +265,5 @@
   T.addScene({ id: "books", name: "the book nook", short: "Book nook", the: "the book nook", word: "book nook", layout, draw, win,
     fixed: [ROS.rosieBox, CHAIR_BOX], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { case: "on the bookcase", window: "on the windowsill", top: "up by the ceiling", wall: "on the wall by the window", right: "on the wall over the chair", desk: "on the writing desk", chair: "at the reading chair", floor: "down on the floor", floor2: "down on the floor, by the bookcase" },
-    open: ["The book nook's in a muddle! Tap anything that changed.", "The book nook's in a muddle! Tap what changed."],
-    hello: "Off to the book nook! Will you help me tidy it up?" });
+    host: HOST });
 })();

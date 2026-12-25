@@ -1,4 +1,4 @@
-// Spot of Tea: the castle hall (the town's castle, where the chess, cards and gems games live). Rosie stands on the
+// Spot of Tea: the castle hall (the town's castle, where the chess, cards and gems games live). Lion stands on the
 // royal runner in front of the throne. Same parts registry, puzzle maker and fairness rules as the tea shop.
 (function () {
   "use strict";
@@ -222,8 +222,23 @@
     } };
 
   // ---------- the hall ----------
-  const ROS = T.rosieAt(183, 240);
-  const THRONE_BOX = [139, 75, 227, 141];   // the throne's back, above Rosie
+  // the host: Lion (Chess Pals lives in the castle). Lines as Rosie's (see hosts.js), none longer than hers
+  const H = window.TEA_HOST;
+  const HOST = {
+    who: "lion", top: 15.5,
+    hello: "Welcome to the castle hall! Will you help me tidy it up?",
+    lines: {
+      open: ["Someone's muddled my castle hall! Tap anything that changed.", "My hall's in a muddle! Tap what changed."],
+      back: (n) => [`Back again! ${H.num(n)} more to put right.`],
+      more: (n) => (n === 1 ? "Just one more to go." : `${H.num(n)} more to go.`),
+      oops: [["Hmm, that one looks just right to me. Look again!", "Hmm, that one looks just right."], ["Not that one. Take your time."], ["That one's just as it was."]],
+      hint: (w) => [`Psst! Something's different ${w}. See the little puff?`, `Psst! Look ${w}.`],
+      nudge: (w) => [`No hurry at all. Try a look ${w}.`, `No hurry. Try ${w}.`],
+      win: ["All tidy! Thank you. Fit for a king, this hall!", "All tidy! How royal!"],
+      tidy: ["All tidy!"] } };
+
+  const ROS = T.rosieAt(183, 240, HOST.top);
+  const THRONE_BOX = [139, 75, 227, 141];   // the throne's back, above Lion
   function hall() {
     let s = `<rect width="366" height="200" fill="${STONE}"/>`;
     // a few soft stone blocks here and there, like the shop's little wall diamonds
@@ -255,7 +270,7 @@
     [[40, 200, 22], [128, 200, 22], [250, 200, 22], [330, 200, 22], [84, 222, 22], [196, 222, 22], [300, 222, 22], [30, 244, 16], [150, 244, 16], [262, 244, 16]].forEach(([x, y, h]) => s += `<path d="M${x},${y} v${h}" stroke="${FLOOR2}" stroke-width="1.5"/>`);
     return s;
   }
-  // the royal runner Rosie stands on: burgundy with a gold edge and a cream fringe at the front
+  // the royal runner Lion stands on: burgundy with a gold edge and a cream fringe at the front
   function runner() {
     let fr = ""; for (let x = 147; x <= 219; x += 4.5) fr += `M${x},256 v5 `;
     return `<path d="${fr}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="${fr}" stroke="${CREAM}" stroke-width="1" stroke-linecap="round"/>` +
@@ -331,6 +346,5 @@
   T.addScene({ id: "castle", name: "the castle hall", short: "Castle", the: "the castle hall", word: "castle hall", layout, draw, win,
     fixed: [ROS.rosieBox, THRONE_BOX, [288, 212, 352, 252]], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { top: "up by the chandelier", left: "by the left window", right: "by the right window", throne: "at the top of the throne", floorL: "down on the floor, on the left", wain: "low on the left wall", floorR: "down on the floor, on the right" },
-    open: ["The castle hall's in a muddle! Tap anything that changed.", "The castle's in a muddle! Tap what changed."],
-    hello: "Off to the castle hall! Will you help me tidy it up?" });
+    host: HOST });
 })();

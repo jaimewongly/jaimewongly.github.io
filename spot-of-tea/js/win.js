@@ -1,6 +1,6 @@
 // Spot of Tea: the win show. About eight seconds, the same length at every size, and a tap skips it after 1.2 s.
 //   1 the two pictures merge into one tidy shop        2 a sparkle sweep: every item hops, the hanging cups swing
-//   3 Rosie's ta-da with steam hearts                  4 the grandfather clock chimes
+//   3 the host's ta-da with steam hearts               4 the grandfather clock chimes
 //   5 a parade of twelve cups along the counter (the same at every size)
 //   6 the kettle whistles three notes, the truffles hop, the dragon kettle puffs; two waves of sugar cubes and tea leaves fall
 // Everything the show leaves behind is put in place by final(), so a skip, reduced motion and "Admire it" all end the same.
@@ -25,7 +25,7 @@
   const paradeHost = (svg) => { let p = svg.querySelector(".parade"); if (!p) { p = document.createElementNS(NS, "g"); p.setAttribute("class", "parade"); const f = svg.querySelector(".mark-floor"); f.parentNode.insertBefore(p, f); } return p; };
   const paradeCup = (x, full) => `<g transform="translate(${x.toFixed(1)} ${CUPS_Y}) scale(.4)">${R.cupInner({ steam: full, tea: full })}</g>`;
   const scOf = (svg) => T.SCENES[(svg && svg.dataset.scene) || "shop"] || T.SCENES.shop;
-  const rosieSvg = (pose, svg) => { const r = scOf(svg).rosie || T.ROSIE; return R.pot(pose).replace("<svg ", `<svg x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" overflow="visible" `); };
+  const rosieSvg = (pose, svg) => { const sc = scOf(svg), r = sc.rosie || T.ROSIE; return window.TEA_HOST.pose(sc.id, pose).replace("<svg ", `<svg x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" overflow="visible" `); };
   // a scene's parade, spread evenly from x0 to x1
   const parX = (P, i) => P.x0 + (i * (P.x1 - P.x0)) / (P.n - 1);
 
@@ -116,7 +116,7 @@
       else A(g, [{ transform: "translateY(0)" }, { transform: "translateY(-7px)" }, { transform: "translateY(0)" }], { duration: 300, delay: t });
     });
 
-    // 3. Rosie's ta-da, with steam hearts
+    // 3. the host's ta-da, with steam hearts (Rosie lifts her lid; a friend hops)
     const rosie = svg.querySelector(".rosie");
     box(rosie).style.transformOrigin = "50% 100%";
     at(3150, () => {
