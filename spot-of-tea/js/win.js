@@ -1,8 +1,8 @@
-// Spot of Tea: the win show. About ten seconds, the same length at every size, and a tap skips it after 1.2 s.
+// Spot of Tea: the win show. About eight seconds, the same length at every size, and a tap skips it after 1.2 s.
 //   1 the two pictures merge into one tidy shop        2 a sparkle sweep: every item hops, the hanging cups swing
-//   3 Rosie's ta-da with steam hearts                  4 a cup for you: a long arc from her spout into a cup on the little table
-//   5 the grandfather clock chimes                     6 a parade of twelve cups along the counter (the same at every size)
-//   7 the kettle whistles three notes, the truffles hop, the dragon kettle puffs, sugar cubes and tea leaves fall
+//   3 Rosie's ta-da with steam hearts                  4 the grandfather clock chimes
+//   5 a parade of twelve cups along the counter (the same at every size)
+//   6 the kettle whistles three notes, the truffles hop, the dragon kettle puffs; two waves of sugar cubes and tea leaves fall
 // Everything the show leaves behind is put in place by final(), so a skip, reduced motion and "Admire it" all end the same.
 //   TEA_WIN.play({ pics, wrapA, wrapB, pic, n, side, host, chip, done })   TEA_WIN.reset()   TEA_WIN.skip()
 (function () {
@@ -20,11 +20,8 @@
   const CUPS = 12, CUPS_Y = 148, cupX = (i) => 50 + (i * 302) / (CUPS - 1);   // along the whole counter, from beside the clock to the far end
   // the parade stands on the counter, behind everything on the floor (so the grandfather clock stays in front)
   const paradeHost = (svg) => { let p = svg.querySelector(".parade"); if (!p) { p = document.createElementNS(NS, "g"); p.setAttribute("class", "parade"); const f = svg.querySelector(".mark-floor"); f.parentNode.insertBefore(p, f); } return p; };
-  // the cup Rosie pours for you, on the little table
-  const yourCup = (svg) => { let c = svg.querySelector(".your-cup"); if (!c) { c = document.createElementNS(NS, "g"); c.setAttribute("class", "your-cup"); const f = svg.querySelector(".fx"); f.parentNode.insertBefore(c, f); } return c; };
   const paradeCup = (x, full) => `<g transform="translate(${x.toFixed(1)} ${CUPS_Y}) scale(.4)">${R.cupInner({ steam: full, tea: full })}</g>`;
   const rosieSvg = (pose) => R.pot(pose).replace("<svg ", `<svg x="${T.ROSIE.x}" y="${T.ROSIE.y}" width="${T.ROSIE.w}" height="${T.ROSIE.h}" overflow="visible" `);
-  const fullCup = () => `<g transform="translate(${T.YOUR_CUP.x} ${T.YOUR_CUP.y}) scale(.7)">${R.cupInner({ steam: true, tea: true })}</g>`;
 
   // how far the top (or left) picture travels to land on the other one
   function shift(o) {
@@ -43,7 +40,6 @@
     const svg = o.pic.querySelector("svg.scene"), fx = svg.querySelector(".fx");
     svg.querySelectorAll(".ring").forEach((n) => n.remove());   // the tidy shop is shown clean
     svg.querySelector(".rosie").innerHTML = rosieSvg("tada");
-    yourCup(svg).innerHTML = fullCup();
     paradeHost(svg).innerHTML = Array.from({ length: CUPS }, (_, i) => paradeCup(cupX(i), true)).join("");
   }
   function finish(skipped) {
@@ -60,11 +56,12 @@
     cur = null;
   }
 
-  function confetti(host, t0) {
+  function confetti(host, t0, n, salt) {
     const w = host.clientWidth || window.innerWidth, h = host.clientHeight || window.innerHeight;
     const cube = `<svg viewBox="-9 -9 18 18"><rect x="-6" y="-6" width="12" height="12" rx="2.4" fill="#fff" stroke="#7a4e32" stroke-width="1.8"/></svg>`;
     const lf = (c) => `<svg viewBox="-9 -9 18 18">${leaf(0, 0, 1.15, 0, c)}</svg>`;
-    for (let i = 0; i < 30; i++) {
+    for (let k = 0; k < n; k++) {
+      const i = k + salt;
       const b = document.createElement("div"); b.className = "bit";
       b.innerHTML = i % 3 === 0 ? cube : lf(i % 3 === 1 ? "#8db47a" : "#5f9a58");
       const x = ((i * 37 + 11) % 100) / 100 * (w - 20) + 2, drift = ((i * 53) % 60) - 30, dur = 1500 + ((i * 71) % 700), delay = t0 + ((i * 97) % 700);
@@ -124,39 +121,20 @@
       });
     });
 
-    // 4. a cup for you: Rosie tips, a long arc of tea sails over the shop and a full cup pops up on the little table
-    at(4300, () => {
-      rosie.innerHTML = rosieSvg("idle");
-      A(rosie, [{ transform: "rotate(0deg)" }, { transform: "rotate(-17deg)", offset: 0.16 }, { transform: "rotate(-17deg)", offset: 0.8 }, { transform: "rotate(0deg)" }], { duration: 1900 });
-    });
-    at(4600, () => {
-      S.pour(0, 1.25);
-      const dpath = `M151,107 C128,-34 ${T.YOUR_CUP.x + 8},-22 ${T.YOUR_CUP.x},${T.YOUR_CUP.y - 12}`, L = 520;
-      const arc = tmp(fx, `<path d="${dpath}" fill="none" stroke="#7a4e32" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${L} ${L}"/><path d="${dpath}" fill="none" stroke="#c98a4b" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${L} ${L}"/>`);
-      arc.querySelectorAll("path").forEach((p) => A(p, [{ strokeDashoffset: L }, { strokeDashoffset: 0, offset: 0.36 }, { strokeDashoffset: 0, offset: 0.68 }, { strokeDashoffset: -L }], { duration: 1500, easing: "linear" }));
-    });
-    at(5250, () => {
-      const cup = yourCup(svg); cup.innerHTML = fullCup(); box(cup).style.transformOrigin = "50% 100%";
-      A(cup, [{ transform: "scale(.3)" }, { transform: "scale(1.2)", offset: 0.6 }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" });
-      [[-15, -26], [15, -30]].forEach(([dx, dy], i) => { const sp = tmp(fx, sparkle(T.YOUR_CUP.x + dx, T.YOUR_CUP.y + dy, 5)); box(sp).style.transformOrigin = "50% 50%"; A(sp, [{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: 0.4 }, { transform: "scale(.6)", opacity: 0 }], { duration: 620, delay: 120 + i * 140 }); });
-    });
-
-    // 5. the grandfather clock chimes: it gives a little shake and the pendulum swings wide
+    // 4. the grandfather clock chimes: it gives a little shake and the pendulum swings wide
     const clock = svg.querySelector('.it[data-id="clock"]');
-    at(6250, () => {
-      S.clock(0); S.sip(0.5);
+    at(4300, () => {
+      rosie.innerHTML = rosieSvg("idle"); S.clock(0);
       if (clock) {
         box(clock).style.transformOrigin = "50% 100%";
         A(clock, [{ transform: "rotate(0deg)" }, { transform: "rotate(-2.2deg)" }, { transform: "rotate(2.2deg)" }, { transform: "rotate(-1.4deg)" }, { transform: "rotate(1.4deg)" }, { transform: "rotate(0deg)" }], { duration: 800 });
         const b = clock.getBBox(), cx = b.x + b.width / 2;
         [[-1, 0], [1, 380]].forEach(([sd, dl]) => { const n = tmp(fx, `<path d="M${cx + sd * 24},${b.y + 30} q${sd * 6},7 0,14 M${cx + sd * 31},${b.y + 26} q${sd * 9},11 0,22" fill="none" stroke="#7a4e32" stroke-width="2" stroke-linecap="round"/>`); A(n, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: 460, delay: dl }); });
       }
-      const cup = svg.querySelector(".your-cup");
-      if (cup) A(cup, [{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 300, delay: 500 });
     });
 
-    // 6. the parade: twelve cups slide in along the counter and fill, always in the same 1.7 s
-    at(7150, () => {
+    // 5. the parade: twelve cups slide in along the counter and fill, always in the same 1.7 s
+    at(5200, () => {
       const par = paradeHost(svg); par.innerHTML = ""; temps.push(par);
       for (let i = 0; i < CUPS; i++) {
         const x = cupX(i), step = 1100 / CUPS, g = el(par, paradeCup(x, false));
@@ -166,9 +144,9 @@
       }
     });
 
-    // 7. the finale: the kettle whistles three notes, the truffles hop, the dragon kettle puffs, sugar cubes and tea leaves fall
+    // 6. the finale: the kettle whistles three notes, the truffles hop, the dragon kettle puffs, sugar cubes and tea leaves fall
     const kettle = svg.querySelector('.it[data-id="kettle"]'), trufs = svg.querySelectorAll('.it[data-id="stand"] .tr'), dragon = svg.querySelector(".dragon");
-    at(8750, () => {
+    at(6800, () => {
       S.whistle(0);
       if (kettle) {
         const b = kettle.getBBox(), kx = b.x + b.width / 2;
@@ -182,9 +160,9 @@
       }
       svg.querySelectorAll('.it[data-id^="rail"], .it[data-id^="bloom"]').forEach((g, i) => { box(g).style.transformOrigin = "50% 0%"; A(g, [{ transform: "rotate(0deg)" }, { transform: "rotate(-11deg)" }, { transform: "rotate(9deg)" }, { transform: "rotate(0deg)" }], { duration: 900, delay: i * 70 }); });
     });
-    confetti(o.host, 8300);
-    at(9600, () => { rosie.innerHTML = rosieSvg("tada"); A(rosie, [{ transform: "translateY(0)" }, { transform: "translateY(-8px)" }, { transform: "translateY(0)" }], { duration: 380 }); S.done(0.1); });
-    at(10100, () => finish(false));
+    confetti(o.host, 6000, 30, 0); confetti(o.host, 6650, 26, 7);   // two waves of sugar cubes and tea leaves
+    at(7650, () => { rosie.innerHTML = rosieSvg("tada"); A(rosie, [{ transform: "translateY(0)" }, { transform: "translateY(-8px)" }, { transform: "translateY(0)" }], { duration: 380 }); S.done(0.1); });
+    at(8150, () => finish(false));
   }
 
   window.TEA_WIN = { play, reset, skip: () => finish(true), get playing() { return !!cur && !cur.over; } };

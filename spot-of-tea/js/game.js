@@ -218,7 +218,7 @@
     save();
     $("tabB").classList.add("done"); $("tabB").innerHTML = "<b>All tidy!</b>";
     $("picA").classList.remove("play"); $("picB").classList.remove("play"); $("hintBtn").disabled = true;
-    say("All tidy! Thank you. Time for a cup of tea, and one for you.", "All tidy! A cup of tea for you.");
+    say("All tidy! Thank you. Time for a nice cup of tea.", "All tidy! Time for tea.");
     TEA_WIN.play({ pics: $("pics"), wrapA: $("wrapA"), wrapB: $("wrapB"), pic: $("picB"), n: G.puz.n, side: $("pics").classList.contains("side"), host: $("winHost"), chip: $("skipChip"), done: showCard });
   }
   function showCard() {
