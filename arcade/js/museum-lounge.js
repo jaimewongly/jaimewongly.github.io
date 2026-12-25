@@ -28,10 +28,22 @@
   const H = 112, K = H / 128, RISE = 78;                    // H: everyone's closet box (house size)
 
   // ---------- a friend, house body size: feet at x,fy ----------
+  // The band always plays in its band clothes, whatever is saved in the Dress-Up Closet: the friend is drawn in their
+  // everyday look (the closet re-reads cozy.wardrobe on every drawing, so for this one call it is handed the save
+  // without this friend in it; nothing is written), then dressed below.
+  function everyday(id, draw) {
+    const SP = window.Storage && window.Storage.prototype, real = SP && SP.getItem;
+    if (real) SP.getItem = function (k) {
+      const v = real.call(this, k); if (k !== "cozy.wardrobe" || !v) return v;
+      try { const w = JSON.parse(v); if (w && typeof w === "object" && !Array.isArray(w)) { delete w[id]; return JSON.stringify(w); } } catch (e) { /* as saved */ }
+      return v;
+    };
+    try { return draw(); } finally { if (real) SP.getItem = real; }
+  }
   function friend(id, x, fy) {
     const V = window.COZY_VISIT; if (!V) return "";
     const b = A.stand(x, fy, H);
-    let s = ""; try { s = V.drawFriend(id, { viewBox: "-50 -40 300 290" }) || ""; } catch (e) { s = ""; }
+    let s = ""; try { s = everyday(id, () => V.drawFriend(id, { viewBox: "-50 -40 300 290" })) || ""; } catch (e) { s = ""; }
     if (!/^\s*<svg[\s>]/.test(s)) return "";
     return s.replace(/^\s*<svg/, `<svg x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}"`);
   }
@@ -144,7 +156,8 @@
   let dressN = 0;
   function dress(id, svg) {
     const fit = FITS[id]; if (!fit) return svg;
-    const cm = /<clipPath id="[^"]*bc[^"]*">\s*<path d="([^"]+)"/.exec(svg), at = svg.search(/id="v\d+_chin"/), ins = at > 0 ? svg.lastIndexOf("<defs>", at) : -1;
+    const cm = /<clipPath id="[^"]*bc[^"]*">\s*<path d="([^"]+)"/.exec(svg), at = svg.search(/id="v[0-9a-z]+_chin"/), ins = at > 0 ? svg.lastIndexOf("<defs>", at) : -1;
+    // (each drawing's ids carry a per-call counter in base 36, v6_ or va_ or v1c_: Snowball once lost his clothes to "vc")
     if (!cm || ins < 0) return svg;   // a drawing we do not know: the friend plays in their own clothes
     const hasL = svg.indexOf(`d="${ARM_L}"`) > 0, hasR = svg.indexOf(`d="${ARM_R}"`) > 0, n = ++dressN;
     const CUFF_L = "M32,174 Q48,190 68,200", CUFF_R = "M168,174 Q152,190 132,200", sc = fit.sleeve || GOLD;
