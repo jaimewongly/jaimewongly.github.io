@@ -1076,8 +1076,8 @@ window.VOLCANO = (() => {
     g.beginPath(); archPath(g, outer, false); archPath(g, nearBuf, true); g.closePath(); g.fillStyle = which === 1 ? "#6a6072" : "#5a5062"; g.fill(); g.strokeStyle = O; g.lineWidth = L; g.stroke();
     for (let k = 1; k < NA; k++) { g.beginPath(); g.moveTo(nearBuf[(k + 1) * 2], nearBuf[(k + 1) * 2 + 1]); g.lineTo(outer[(k + 1) * 2], outer[(k + 1) * 2 + 1]); g.lineWidth = L * 0.6; g.stroke(); }
     // ferns and hibiscus on the outer face
-    if (which === 1 && SPR && SPR.fern && hw > 6) for (const [dx, dy, s] of [[-3.0, 0.75, 0.7], [-2.2, 0.98, 0.55], [2.0, 1.08, 0.6], [3.0, 1.15, 0.7], [-3.8, 0.12, 0.9], [3.8, 0.1, 0.9]]) {
-      const pw = hw * 0.55 * s, ph = pw * SPR.fern[0].height / SPR.fern[0].width; g.drawImage(A.pick(SPR.fern, pw * DPRn), sx + dx * hw - pw / 2, sy - top * dy - ph, pw, ph);
+    if (which === 1 && SPR && SPR.vfern && hw > 6) for (const [dx, dy, s] of [[-3.0, 0.75, 0.7], [-2.2, 0.98, 0.55], [2.0, 1.08, 0.6], [3.0, 1.15, 0.7], [-3.8, 0.12, 0.9], [3.8, 0.1, 0.9]]) {
+      const pw = hw * 0.55 * s, ph = pw * SPR.vfern[0].height / SPR.vfern[0].width; g.drawImage(A.pick(SPR.vfern, pw * DPRn), sx + dx * hw - pw / 2, sy - top * dy - ph, pw, ph);
     }
     // the plaque and the carved tiki face over it
     const pw = hw * 1.0, ph = pw * 0.26, plq = which === 1 ? PLAQUE1 : PLAQUE2;
@@ -1164,15 +1164,15 @@ window.VOLCANO = (() => {
     if (k === "vportal") { ring(g, sp, sx, sy, ww, clip, t, DPR, true); return true; }
     if (k === "vhang" || k === "vanchor" || k === "vtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
     if (k === "palm0" || k === "palm1" || k === "palm2") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 1.1 + sp.ph) * 0.05 + Math.sin(t * 2.3 + sp.ph) * 0.015); return true; }
-    if (k === "hibis" || k === "fern" || k === "monst" || k === "plum") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 1.5 + (sp.ph || 0)) * (k === "plum" ? 0.025 : 0.05)); return true; }
-    if (k === "jtree0" || k === "jtree1") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 0.9 + (sp.ph || 0)) * 0.018); return true; }
+    if (k === "hibis" || k === "vfern" || k === "monst" || k === "plum") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 1.5 + (sp.ph || 0)) * (k === "plum" ? 0.025 : 0.05)); return true; }
+    if (k === "vjtree0" || k === "vjtree1") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 0.9 + (sp.ph || 0)) * 0.018); return true; }
     if (k === "torch") {   // a tiki torch: the flame flickering, its warm glow
       draw(SP.torch, sx, sy, ww, clip);
       const h = ww * TORCH.h / TORCH.w, u = ww / TORCH.w, fy = sy - h + TORCH.flame[1] * u;
       if (fy < clip && ww > 1.5) flame(g, sx, fy, ww * 0.42, t, sp.ph || 0);
       return true;
     }
-    if (k === "turtle") {   // a sea turtle: on the sand, plodding along; in the shallows, paddling with its back out of the water
+    if (k === "vturtle") {   // a sea turtle: on the sand, plodding along; in the shallows, paddling with its back out of the water
       const m = SP[(sp.dir || 1) > 0 ? "vturtleR" : "vturtleL"], h = ww * TT.h / TT.w; if (!m || sy - h > clip || ww < 1.5) return true;
       const swim = sp.mode === "swim", q = t * (swim ? 0.9 : 1.6) + sp.ph, step = Math.sin(q * 2.4);
       const dx = (swim ? Math.sin(q * 0.25) * 0.9 : mod(q * 0.04, 1) * 1.2 - 0.6) * ww * (sp.dir || 1), bob = swim ? Math.sin(q * 1.3) * h * 0.06 : Math.abs(step) * h * 0.03;
@@ -1187,7 +1187,7 @@ window.VOLCANO = (() => {
       }
       return true;
     }
-    if (k === "boat" || k === "outrig") {   // a canoe bobbing on the water
+    if (k === "vboat" || k === "outrig") {   // a canoe bobbing on the water
       const m = SP.canoe, w = ww, h = w * 260 / 700, b = Math.sin(t * 1.6 + (sp.ph || 0)) * h * 0.08, r = Math.sin(t * 1.1 + (sp.ph || 0)) * 0.05;
       if (sy - h > clip || w < 1.5) return true;
       const clipY = Math.min(clip, sy - h * 0.12);
@@ -1433,23 +1433,23 @@ window.VOLCANO = (() => {
   function bakeAll(SP, WORLD_W) {
     const M = A.mips, K = KIT();
     for (let v = 0; v < 3; v++) { SP["palm" + v] = M(palmArt(v)); SP["wave" + v] = M(waveArt(v)); SP["lei_" + v] = M(lei(v)); }
-    for (let v = 0; v < 2; v++) { SP["hut" + v] = M(hutArt(v)); SP["tiki" + v] = M(tikiStatue(v)); SP["rock" + v] = M(rockArt(v)); SP["lrock" + v] = M(lavaRock(v)); SP["jtree" + v] = M(jungleTree(v)); SP["vwall" + v] = M(flankPanel(v)); }
+    for (let v = 0; v < 2; v++) { SP["vhut" + v] = M(hutArt(v)); SP["tiki" + v] = M(tikiStatue(v)); SP["rock" + v] = M(rockArt(v)); SP["lrock" + v] = M(lavaRock(v)); SP["vjtree" + v] = M(jungleTree(v)); SP["vwall" + v] = M(flankPanel(v)); }
     SP.tclock = M(clockTower()); SP.vclk = M(K.clockFace(120)); SP.shack = M(shack()); SP.canoe = M(canoe()); SP.torch = M(torch());
-    SP.lhouse = M(lighthouse()); SP.fern = M(fern()); SP.monst = M(monstera()); SP.hibis = M(hibisBush()); SP.plum = M(plumTree());
-    SP.wfall = M(waterfall()); SP.tgate = M(tikiGate()); SP.parch = M(palmArch()); SP.brail = M(bambooRail()); SP.vent = M(vent());
+    SP.lhouse = M(lighthouse()); SP.vfern = M(fern()); SP.monst = M(monstera()); SP.hibis = M(hibisBush()); SP.plum = M(plumTree());
+    SP.wfall = M(waterfall()); SP.tgate = M(tikiGate()); SP.parch = M(palmArch()); SP.vbrail = M(bambooRail()); SP.vent = M(vent());
     SP.vtower = M(vtower()); SP.vanchor = M(vanchor()); SP.lfall = M(lavaFall()); SP.lflow = M(lavaCone()); SP.vfar = M(volcanoFar());
     SP.vcoco = M(coconut()); SP.tikihead = M(A.bake(220, 300, (g) => tikiFace(g, 110, 10, 200, 280, 0, 6), 1));
     SP.vflower = M(A.bake(60, 60, (g) => hibiscus(g, 30, 32, 24, HIB, HIBD, 3, 0.3)));
     bakeTurtles(SP);
-    SP.vsign = M(signBoard("Aloha Volcano Island", "aloha, racers!", 460, 320, null));
+    SP.alsign = M(signBoard("Aloha Volcano Island", "aloha, racers!", 460, 320, null));
     SP.tusign = M(signBoard("Turtle Beach", "watch for sea turtles!", 420, 320, null));
     SP.wfsign = M(signBoard("Rainbow Falls", "just ahead", 380, 300, null));
-    SP.ssign = M(signBoard("Spiral Road", "up the volcano!", 380, 300, null));
+    SP.vssign = M(signBoard("Spiral Road", "up the volcano!", 380, 300, null));
     SP.hsign = M(signBoard("Halfway up!", "keep climbing", 340, 290, null));
-    SP.tsign = M(signBoard("Into the volcano!", "hold on tight", 400, 300, null));
-    SP.bsign = M(signBoard("Lava Bridge", "don't look down!", 380, 300, null));
-    SP.lsign = M(signBoard("Lava fields", "bubbles at the edge!", 400, 300, null));
-    SP.csign = M(signBoard("Coconuts", "rolling ahead!", 340, 290, (g) => { circ(g, 170, 20, 18); fs(g, "#8a5a32", 4); }));
+    SP.vtsign = M(signBoard("Into the volcano!", "hold on tight", 400, 300, null));
+    SP.vbsign = M(signBoard("Lava Bridge", "don't look down!", 380, 300, null));
+    SP.vlsign = M(signBoard("Lava fields", "bubbles at the edge!", 400, 300, null));
+    SP.vcsign = M(signBoard("Coconuts", "rolling ahead!", 340, 290, (g) => { circ(g, 170, 20, 18); fs(g, "#8a5a32", 4); }));
     SP.vpuff = A.puff();
     SP.vtw = A.bake(40, 40, (g) => { window.SCENE.parts.twinkle(g, 20, 20, 17); fs(g, "#fffbe6", 3); });
     const radial = (size, stops) => A.bake(size, size, (g) => { const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); stops.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, size, size); }, 1);
@@ -1462,12 +1462,12 @@ window.VOLCANO = (() => {
     PLAQUE2 = M(A.bake(360, 94, (g) => { rr(g, 6, 6, 348, 82, 16); fs(g, WOODL, 7); words(g, "THIS WAY OUT", 180, 48, 310, 40); }));
     EMBER = A.bake(24, 24, (g) => { const gr = g.createRadialGradient(12, 12, 0, 12, 12, 12); gr.addColorStop(0, "rgba(255,240,170,1)"); gr.addColorStop(0.35, "rgba(255,150,60,.9)"); gr.addColorStop(1, "rgba(255,100,40,0)"); g.fillStyle = gr; g.fillRect(0, 0, 24, 24); }, 1);
     PETALS = [PLUM, PLUMP, "#ffe08a"].map((c) => A.bake(40, 40, (g) => plumeria(g, 20, 20, 17, c, 2.4, 0.3), 1));
-    Object.assign(WORLD_W, { palm0: 1500, palm1: 1500, palm2: 1500, hut0: 2100, hut1: 2100, tclock: 2300, shack: 2300, canoe: 1600, boat: 1300, outrig: 1700,
-      tiki0: 520, tiki1: 560, torch: 300, lei: 3300, rock0: 900, rock1: 900, turtle: 950, wave: 2400, lhouse: 2800,
-      fern: 620, monst: 700, hibis: 700, plum: 1500, jtree0: 2200, jtree1: 2300, wfall: 11000, tgate: 6300, vwall0: 2300, vwall1: 2300, brail: 900,
+    Object.assign(WORLD_W, { palm0: 1500, palm1: 1500, palm2: 1500, vhut0: 2100, vhut1: 2100, tclock: 2300, shack: 2300, canoe: 1600, vboat: 1300, outrig: 1700,
+      tiki0: 520, tiki1: 560, torch: 300, lei: 3300, rock0: 900, rock1: 900, vturtle: 950, wave: 2400, lhouse: 2800,
+      vfern: 620, monst: 700, hibis: 700, plum: 1500, vjtree0: 2200, vjtree1: 2300, wfall: 11000, tgate: 6300, vwall0: 2300, vwall1: 2300, vbrail: 900,
       vent: 700, lrock0: 1000, lrock1: 1000, puffc: 3600, vtun: 1300, vportal: 1300, vtower: 4940, vanchor: 1300, vhang: 1300,
       lfall: 9000, lbub: 900, lflow: 5000, parch: 6300,
-      vsign: 1150, tusign: 1050, wfsign: 950, ssign: 950, hsign: 850, tsign: 1000, bsign: 950, lsign: 1000, csign: 850 });
+      alsign: 1150, tusign: 1050, wfsign: 950, vssign: 950, hsign: 850, vtsign: 1000, vbsign: 950, vlsign: 1000, vcsign: 850 });
     WW = WORLD_W; SPR = SP;
   }
 

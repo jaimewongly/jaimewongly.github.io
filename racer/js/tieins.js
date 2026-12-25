@@ -8,6 +8,8 @@
 //     colours: the train that crosses the road at the level crossing (js/track-west.js runs it, js/scenery-west.js draws it).
 //   Dessert Mountain: Cake Stacks' five win-show cakes (js/candle.js), big showpieces: the summit's Black Forest cake and
 //     the Cake Canyon (js/scenery-dessert.js bakes them only while Dessert Mountain is raced).
+//   Autumn Harvest Farm: the town's own Pumpkin house (with its scarecrow) and Pumpkin cottage (the arcade town's
+//     drawings, ../arcade/js/town-art.js), standing in the farmyard and by the pumpkin patch.
 //   Aloha Volcano Island: the museum aquarium's own sea turtle (arcade/js/museum-fish.js) on the black-sand beach and
 //     paddling in the shallows (js/scenery-volcano.js bakes it only while the island is raced), and Little Lagoons' crabs.
 // Rule (Jaime, 2026-12-25): no cast friends as roadside scenery (friends standing by the road look strange), and every
@@ -19,7 +21,7 @@ window.TIEINS = (() => {
   "use strict";
   const A = window.ART, O = A.O;
   const SP = {};   // the baked tie-in pictures (game.js's SP gets them too)
-  const WW = { ti_mole: 230, ti_pmole: 230, ti_gmole: 230, ti_tile: 400, ti_crab: 500, ti_star: 320, ti_isle: 2200 };   // moles: little critters, about a sweet's size;
+  const WW = { ti_phouse: 3000, ti_pcot: 2000, ti_mole: 230, ti_pmole: 230, ti_gmole: 230, ti_tile: 400, ti_crab: 500, ti_star: 320, ti_isle: 2200 };   // moles: little critters, about a sweet's size;
   const CAM_DEPTH = 1 / Math.tan((100 / 2) * Math.PI / 180);   // game.js K.fov 100
 
   // ---------- placing them by the road ----------
@@ -54,6 +56,11 @@ window.TIEINS = (() => {
       // a tiny Little Lagoons island out on the water
       put(H, at.start + 80, "ti_isle", -(sea(at.start + 80, -1) + 2.3));   // you can see this one from the start
       put(H, at.beach + 70, "ti_isle", -(sea(at.beach + 70, -1) + 2.6));
+    }
+    const F = TR("farm");
+    if (F && F.stretch) {   // the town's pumpkin houses on the farm: one in the farmyard on the way home, one by the patch
+      put(F, F.stretch.home + 96, "ti_phouse", 3.7);
+      put(F, F.stretch.patch + 116, "ti_pcot", -3.3);
     }
     const V = TR("volcano");
     if (V && V.stretch) {   // Aloha Volcano Island: Little Lagoons' crabs scuttling on the black sand, a sea star or two
@@ -170,19 +177,37 @@ window.TIEINS = (() => {
   // here, as svg pictures (tiny); Dessert Mountain bakes them into its own canvases while it's the world being raced, so
   // they never cost anything in the other worlds. (candle.js only touches the page when its show runs; art() is pure.)
   const CAKES = { imgs: null, ready: null };
-  const CAKE_VB = 'viewBox="1.5 -5.5 37 49.5"';   // its menu box, with room on top for the crowns (the big cherry's stem)
+  // Dessert Mountain shows them without their cake stands (Jaime, 2026-12-25: "growing out of the landscape"), so the
+  // stand's pieces come off and the box is cut to the cake itself: the bottom tier's foot at y = 35, the crowns on top
+  const CAKE_VB = 'viewBox="4 -5.5 32 42"';
+  const noStand = (svg) => svg
+    .replace(/<path d="M16\.4 37[^>]*\/>/g, "").replace(/<rect x="11\.6" y="41\.5"[^>]*\/>/g, "")
+    .replace(/<circle cx="[\d.]+" cy="37\.3"[^>]*\/>/g, "").replace(/<rect x="2\.6" y="35"[^>]*\/>/g, "");
   async function cakes(CW) {
     if (!CW || typeof CW.art !== "function") return;
     const out = [];
     for (let i = 0; i < 5; i++) {
       let svg; try { svg = CW.art(i, i === 1 ? 5 : 4); } catch (e) { return; }
       if (!/<svg/.test(svg)) return;
-      svg = svg.replace(/viewBox="[^"]*"/, CAKE_VB).replace(/ style="[^"]*"| aria-hidden="true"/g, "");
-      const im = await A.svgImage(svg, 740, 990); if (!im) return;
+      svg = noStand(svg.replace(/viewBox="[^"]*"/, CAKE_VB).replace(/ style="[^"]*"| aria-hidden="true"/g, ""));
+      const im = await A.svgImage(svg, 640, 840); if (!im) return;
       out.push(im);
     }
     CAKES.imgs = out;
     if (CAKES.ready) CAKES.ready(out);
+  }
+
+  // ---------- the arcade town: its Pumpkin house (scarecrow and all) and its Pumpkin cottage ----------
+  async function town(TA) {
+    if (!TA || !TA.icon) return;
+    for (const [key, place, id] of [["ti_phouse", "cottage", "pumpkin-house"], ["ti_pcot", "windmill", "pumpkin"]]) {
+      let svg = ""; try { svg = TA.icon(place, id, 300); } catch (e) { svg = ""; }
+      const vb = /viewBox="([-\d.\s]+)"/.exec(svg); if (!vb || !/pumpkin/i.test(id)) continue;
+      const [, , bw, bh] = vb[1].trim().split(/\s+/).map(Number);
+      const w = 300, h = Math.round(300 * bh / bw);
+      svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ style="[^"]*"/, "").replace(/width="[^"]*" height="[^"]*"/, `width="${w}" height="${h}"`);
+      const c = await img(svg, w, h, 2); if (c) SP[key] = A.mips(c);
+    }
   }
 
   // ---------- the Cozy Arcade Museum: the aquarium's sea turtle, facing either way ----------
@@ -203,11 +228,11 @@ window.TIEINS = (() => {
   }
 
   async function load(gameSP, WORLD_W) {
-    const [LL, MP, TG, CS, MF] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/museum-fish.js"].map(borrow));
+    const [LL, MP, TG, CS, TW, MF] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/town-art.js", "../arcade/js/museum-fish.js"].map(borrow));
     const TH = await borrowTrain();
     await Promise.all([
       lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), tiles(TG && TG.ART).catch(() => {}),
-      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}),
+      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}),
     ]);
     if (window.SCENE && SCENE.vividAll && !/[?&]soft\b/.test(location.search)) {   // the same bolder colours as the rest
       const flat = {}; let n = 0;

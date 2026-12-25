@@ -115,19 +115,19 @@
       if (sea && sea[0] < 3.6) {   // the beach side: palms leaning out on the sand, lava rocks, now and then a canoe
         if (r < 0.2) palm(i, sd * (1.7 + rnd() * (sea[0] - 1.9)));
         else if (r < 0.3 && z !== "village") S(i, "rock" + (rnd() < 0.5 ? 0 : 1), sd * (sea[0] - 0.25 + rnd() * 0.4));
-        else if (r < 0.34) S(i, "boat", sd * (sea[0] + 1.6 + rnd() * 3), { ph: rnd() * 6 });
+        else if (r < 0.34) S(i, "vboat", sd * (sea[0] + 1.6 + rnd() * 3), { ph: rnd() * 6 });
         continue;
       }
-      if (z === "jungle") { if (r < 0.34) S(i, "jtree" + (rnd() < 0.5 ? 0 : 1), sd * far, { ph: rnd() * 6 }); else if (r < 0.58) S(i, rnd() < 0.5 ? "fern" : "monst", sd * (1.65 + rnd() * 1.2), { ph: rnd() * 6 }); else if (r < 0.7) S(i, "hibis", sd * (1.6 + rnd() * 0.4), { ph: rnd() * 6 }); else if (r < 0.8) palm(i, sd * far); }
-      else if (z === "descent") { if (r < 0.26) S(i, "lrock" + (rnd() < 0.5 ? 0 : 1), sd * (1.8 + rnd() * 3), { ph: rnd() * 6 }); else if (r < 0.34) S(i, "vent", sd * (2.4 + rnd() * 2.5), { ph: rnd() * 6 }); else if (r < 0.44) S(i, "fern", sd * (1.65 + rnd() * 0.5), { ph: rnd() * 6 }); }
+      if (z === "jungle") { if (r < 0.34) S(i, "vjtree" + (rnd() < 0.5 ? 0 : 1), sd * far, { ph: rnd() * 6 }); else if (r < 0.58) S(i, rnd() < 0.5 ? "vfern" : "monst", sd * (1.65 + rnd() * 1.2), { ph: rnd() * 6 }); else if (r < 0.7) S(i, "hibis", sd * (1.6 + rnd() * 0.4), { ph: rnd() * 6 }); else if (r < 0.8) palm(i, sd * far); }
+      else if (z === "descent") { if (r < 0.26) S(i, "lrock" + (rnd() < 0.5 ? 0 : 1), sd * (1.8 + rnd() * 3), { ph: rnd() * 6 }); else if (r < 0.34) S(i, "vent", sd * (2.4 + rnd() * 2.5), { ph: rnd() * 6 }); else if (r < 0.44) S(i, "vfern", sd * (1.65 + rnd() * 0.5), { ph: rnd() * 6 }); }
       else if (z === "grove") { if (r < 0.5) palm(i, sd * (1.8 + rnd() * 3.4)); else if (r < 0.62) S(i, "hibis", sd * (1.6 + rnd() * 0.4), { ph: rnd() * 6 }); else if (r < 0.72) S(i, "plum", sd * far, { ph: rnd() * 6 }); }
-      else if (z === "foot") { if (r < 0.3) S(i, "lrock" + (rnd() < 0.5 ? 0 : 1), sd * (2.0 + rnd() * 2), { ph: rnd() * 6 }); else if (r < 0.5) S(i, "fern", sd * (1.65 + rnd() * 0.6), { ph: rnd() * 6 }); else if (r < 0.6) palm(i, sd * far); }
+      else if (z === "foot") { if (r < 0.3) S(i, "lrock" + (rnd() < 0.5 ? 0 : 1), sd * (2.0 + rnd() * 2), { ph: rnd() * 6 }); else if (r < 0.5) S(i, "vfern", sd * (1.65 + rnd() * 0.6), { ph: rnd() * 6 }); else if (r < 0.6) palm(i, sd * far); }
       else if (z === "point") { if (r < 0.36) S(i, "lrock" + (rnd() < 0.5 ? 0 : 1), sd * (1.8 + rnd() * 3), { ph: rnd() * 6 }); else if (r < 0.5) palm(i, sd * far); }
       else { if (r < 0.32) palm(i, sd * far); else if (r < 0.46) S(i, "hibis", sd * (1.6 + rnd() * 0.5), { ph: rnd() * 6 }); else if (r < 0.54) S(i, "plum", sd * far, { ph: rnd() * 6 }); }
     }
   }
   // ---- the village on the beach: grass huts, the tiki clock tower, the surf shack, canoes on the sand, tiki statues ----
-  const hut = (i, x) => S(i, "hut" + (rnd() < 0.5 ? 0 : 1), x, { ph: rnd() * 6 });
+  const hut = (i, x) => S(i, "vhut" + (rnd() < 0.5 ? 0 : 1), x, { ph: rnd() * 6 });
   for (const [k, x] of [[6, 3.4], [28, 3.6], [52, 3.3], [76, 3.5], [96, 3.6]]) hut(at.start + k, x);
   for (const [k, x] of [[40, -2.5], [70, -2.6]]) hut(at.start + k, x);   // two huts on the sand, by the sea
   S(at.start + 60, "tclock", 3.8, { seg: at.start + 60 });   // THE TIKI CLOCK TOWER
@@ -136,7 +136,7 @@
   for (const [k, x] of [[20, -2.0], [30, 2.0], [64, -2.0], [90, 2.0]]) S(at.start + k, "tiki" + (k % 2), x);
   for (let k = 0; k < 7; k++) { S(at.start + 8 + k * 14, "torch", -1.55, { ph: k * 1.3 }); S(at.start + 15 + k * 14, "torch", 1.55, { ph: k * 1.7 }); }
   for (const [i, ph] of [[at.start + 44, 0], [at.start + 88, 2], [at.village + 70, 1], [at.home + 110, 4], [at.court + 20, 5]]) S(i, "lei", 0, { wide: true, ph, seg: i });
-  S(at.village - 6, "vsign", -2.3);
+  S(at.village - 6, "alsign", -2.3);
   // the home stretch at dusk: tiki torches both sides all the way in, huts, tiki statues
   for (let k = 0; k < 11; k++) { S(at.home + 4 + k * 12, "torch", -1.55, { ph: k * 0.9 }); S(at.home + 10 + k * 12, "torch", 1.55, { ph: k * 1.1 }); }
   for (const [k, x] of [[30, 3.5], [70, 3.4], [120, 3.6]]) hut(at.home + k, x);
@@ -146,10 +146,10 @@
   // ---- the black-sand beach: sea turtles on the sand and in the shallows, the reef's surf, canoes, crabs (tieins) ----
   for (const [k, sd] of [[18, 0], [44, 1], [70, 0], [100, 1], [128, 0], [156, 1], [184, 0]]) {
     const i = at.beach + k, sea = seg(i).seaL[0];
-    if (sd === 0) S(i, "turtle", -(1.7 + (k % 3) * 0.2), { mode: "sand", ph: k * 0.37, dir: k % 2 ? 1 : -1 });
-    else S(i, "turtle", -(sea + 0.9 + (k % 3) * 0.6), { mode: "swim", ph: k * 0.53, dir: k % 4 ? -1 : 1 });
+    if (sd === 0) S(i, "vturtle", -(1.7 + (k % 3) * 0.2), { mode: "sand", ph: k * 0.37, dir: k % 2 ? 1 : -1 });
+    else S(i, "vturtle", -(sea + 0.9 + (k % 3) * 0.6), { mode: "swim", ph: k * 0.53, dir: k % 4 ? -1 : 1 });
   }
-  for (const k of [10, 60, 110, 150]) S(at.beach + k, "turtle", -(seg(at.beach + k).seaL[0] + 2.2), { mode: "swim", ph: k * 0.21, dir: 1 });
+  for (const k of [10, 60, 110, 150]) S(at.beach + k, "vturtle", -(seg(at.beach + k).seaL[0] + 2.2), { mode: "swim", ph: k * 0.21, dir: 1 });
   S(at.beach + 8, "tusign", -1.85);
   for (let k = 0; k < 220; k += 26) S(at.beach - 10 + k, "wave", -(seg(at.beach - 10 + k).seaL[0] + 4.6 + (k % 3) * 0.6), { ph: k * 0.17 });   // surf breaking on the reef
   for (const k of [30, 120, 190]) S(at.beach + k, "outrig", -(seg(at.beach + k).seaL[0] + 3.2), { ph: k * 0.1 });   // an outrigger canoe out on the water
@@ -164,12 +164,12 @@
   // ---- the volcano's foot: the great tiki gate over the road ----
   S(at.foot + 40, "tgate", 0, { wide: true, seg: at.foot + 40 });
   for (let k = 0; k < 4; k++) { S(at.foot + 6 + k * 18, "torch", -1.55, { ph: k }); S(at.foot + 12 + k * 18, "torch", 1.55, { ph: k + 2 }); }
-  S(at.foot + 10, "ssign", 1.8);
+  S(at.foot + 10, "vssign", 1.8);
   // ---- THE SPIRAL: the volcano's flank on your left (a rock panel every 3 pieces), the bamboo rail on your right ----
   range(at.spiral, at.tunnel, (s, i) => {
     const k = i - at.spiral;
     if (k % 3 === 0) S(i, "vwall" + ((k / 3) % 2), -1.95 - ((k / 3) % 3) * 0.25);
-    if (k % 4 === 0) S(i, "brail", 1.42);
+    if (k % 4 === 0) S(i, "vbrail", 1.42);
     if (k % 24 === 12) S(i, "torch", 1.58, { ph: k * 0.3 });
     if (k % 36 === 30) S(i, "vent", -1.75, { ph: k * 0.1, small: true });
     if (k % 60 === 40 && s.alt > 0.25) S(i, "puffc", 5 + (k % 5), { ph: k * 0.1 });   // a cloud drifting by at your height
@@ -179,7 +179,7 @@
   const LAMP = 6;
   range(at.tunnel, at.ledge, (s, i) => { s.lamp = (i - at.tunnel) % LAMP; });
   range(at.tunnel2, at.descent, (s, i) => { s.lamp = (i - at.tunnel2) % LAMP; });
-  S(at.tunnel - 30, "tsign", -1.75);
+  S(at.tunnel - 30, "vtsign", -1.75);
   S(at.tunnel, "vportal", 0, { wide: true, ph: 0, toExit: 99, which: 1 });
   let last = at.ledge - 2;
   for (let i = at.tunnel + 2; i <= last; i += 2) { const ph = (i - at.tunnel) % LAMP; S(i, "vtun", 0, { wide: true, ph, lamp: ph === 0, toExit: (last - i) / 2, exit: i === last, which: 1 }); }
@@ -191,13 +191,13 @@
   range(at.ledge - 10, at.tunnel2 + 10, (s, i) => { if (i % 7 === 0) S(i, "lbub", (i % 2 ? 1 : -1) * (3.2 + ((i * 13) % 7) * 0.9), { ph: i * 0.37 }); });
   for (const k of [6, 26]) { S(at.ledge + k, "torch", -1.5, { ph: k }); S(at.ledge + k + 8, "torch", 1.5, { ph: k + 1 }); }
   for (const k of [6, 20]) { S(at.ledge2 + k, "torch", -1.5, { ph: k }); S(at.ledge2 + k + 4, "torch", 1.5, { ph: k + 1 }); }
-  S(at.ledge + 30, "bsign", 1.7);
+  S(at.ledge + 30, "vbsign", 1.7);
   // ---- the lava fields: glowing rocks, steam vents, a sign for the bubbles ----
-  S(at.descent + 6, "lsign", 1.8);
+  S(at.descent + 6, "vlsign", 1.8);
   for (const [k, x] of [[30, 5.2], [120, -5.6], [200, 5.0]]) S(at.descent + k, "lflow", x, { seg: at.descent + k, ph: k * 0.2 });
   // ---- the palm grove: palm arches over the road ----
   for (const k of [20, 60, 100]) S(at.grove + k, "parch", 0, { wide: true, seg: at.grove + k, ph: k * 0.1 });
-  S(at.grove + 4, "csign", 1.8);
+  S(at.grove + 4, "vcsign", 1.8);
   // signs: bend chevrons on every proper bend (not in the tunnels, on the bridge or round the spiral)
   for (let i = 0; i < N; i++) {
     const c = segs[i].curve, p = segs[(i + N - 1) % N].curve, s6 = seg(i + 6);
