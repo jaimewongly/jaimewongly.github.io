@@ -86,7 +86,7 @@ window.SKYWORLD = (() => {
         g.beginPath(); g.moveTo(x, 34); g.lineTo(x, 2); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = BRASSL; g.lineWidth = 2.5; g.stroke();
         circ(g, x, 22, 9); fs(g, BRASSL, 4);
       }
-    });
+    }, 1.4);
   }
   // a rope bridge's wooden tower: two log posts with little red shingle caps and lanterns, a cross log
   // (640 x 560 for 4030 world: saddles at x 52 and 588, y 84, where the rope is 3000 up)
@@ -174,7 +174,7 @@ window.SKYWORLD = (() => {
       rr(g, 176, 50, 16, 64, 5); fs(g, LOGD, 4);
       puffs(g, [[184, 46, 34], [160, 60, 24], [208, 60, 24]], BLOSSOM, 2.5, BLOSSOMD);
       puffs(g, [[30, 560, 40], [90, 590, 46], [20, 610, 30]], CREAM, 2.5, CSH);   // a wisp of cloud round its waist
-    });
+    }, 1.4);
   }
   // a floating isle: a grassy top with trees or a cloud house, a rocky underside, a waterfall spilling off into a cloud
   function fisle(v, f) {
@@ -206,7 +206,7 @@ window.SKYWORLD = (() => {
         rr(g, 320, 118, 20, 32, [10, 10, 0, 0]); fs(g, WOODB, 3.5); rr(g, 322, 86, 16, 18, 6); fs(g, LIT, 3);
         for (const [x, s, c] of [[140, 1, BLOSSOM], [230, 0.8, MINT]]) { rr(g, x - 8, 150 - 80 * s, 16, 80 * s, 5); fs(g, LOGD, 4); puffs(g, [[x, 150 - 90 * s, 44 * s], [x - 30 * s, 150 - 70 * s, 30 * s], [x + 30 * s, 150 - 70 * s, 30 * s]], c, 3, c === MINT ? "#7fcda4" : BLOSSOMD); }
       }
-    });
+    }, 1.2);
   }
   // the windmill's sails on the tree isle: 4 lattice blades turning round the hub (image units of the 600 x 780 isle)
   const MILL = { x: 330, y: 62, r: 58 };
@@ -243,7 +243,7 @@ window.SKYWORLD = (() => {
       g.beginPath(); g.arc(500, 520, R0, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
       g.beginPath(); g.arc(500, 520, R0 - 6 * bw, Math.PI, 0); g.stroke();
       for (const x of [74, 926]) puffs(g, [[x - 50, 500, 40], [x, 482, 56], [x + 50, 500, 40]], CREAM, 3, CSH);
-    });
+    }, 1);
   }
   function pwall() {   // the bank of cloud you dive into
     return bake(1000, 420, (g) => {
@@ -352,7 +352,7 @@ window.SKYWORLD = (() => {
       circ(g, 500, 300, 50); fs(g, LIT, 6);   // the rose window on the great tower
       for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(500, 300); g.lineTo(500 + Math.cos(a) * 48, 300 + Math.sin(a) * 48); g.strokeStyle = BRASSD; g.lineWidth = 4; g.stroke(); }
       circ(g, 500, 300, 14); fs(g, BRASS, 4); circ(g, 500, 300, 50); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-    });
+    }, 1.4);
   }
   // the gatehouse you drive through: two tall turrets with blue cones, a crenellated block over a big arch (gold trimmed),
   // the portcullis up, banners either side, a royal crest and lanterns
@@ -395,7 +395,7 @@ window.SKYWORLD = (() => {
         banner(g, x, 430, 84, 180, ROYAL, 5);
         roof(g, x, 214, 112, 300, ROYAL, 8);
       }
-    });
+    }, 1.4);
   }
   function dpost() {   // a drawbridge post: stone, a coral cap, the lamp housing (the lamp itself is drawn live)
     return bake(120, 430, (g) => {
