@@ -45,8 +45,11 @@ class ShopScene extends Phaser.Scene {
     const cw = portrait ? 332 : 392, ch = portrait ? 196 : 180, gap = portrait ? 16 : 18;
     const top = portrait ? 250 : 108;
     const left = (W - (cols * cw + (cols - 1) * gap)) / 2;
-    UPGRADES.filter(u => u.tab === this.tab).forEach((u, i) => {
-      const x = left + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap);
+    const list = UPGRADES.filter(u => u.tab === this.tab), odd = list.length % cols;
+    list.forEach((u, i) => {
+      // (a last row that isn't full sits in the middle)
+      const shift = odd && i >= list.length - odd ? (cols - odd) * (cw + gap) / 2 : 0;
+      const x = left + shift + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap);
       this.card(u, x, y, cw, ch);
     });
   }

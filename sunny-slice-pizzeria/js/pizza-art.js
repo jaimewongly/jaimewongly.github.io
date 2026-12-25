@@ -332,7 +332,7 @@ const PIZZA_ART = {};
   PIZZA_ART.rug = (w, h) => svg(w, h, `0 0 ${w} ${h}`,
     R(2, 2, w - 4, h - 4, 30, C.rug) + `<rect x="14" y="14" width="${w - 28}" height="${h - 28}" rx="20" fill="none" stroke="${C.cream}" stroke-width="3.5" stroke-dasharray="12 10" stroke-linecap="round"/>`);
 
-  // The runner Lion walks along, behind the counter: any size.
+  // The runner behind the counter, where Lion stands: any size.
   PIZZA_ART.runner = (w, h) => svg(w, h, `0 0 ${w} ${h}`,
     R(2, 2, w - 4, h - 4, 26, '#d5e6ee') + `<rect x="13" y="13" width="${w - 26}" height="${h - 26}" rx="16" fill="none" stroke="${C.cream}" stroke-width="3.5" stroke-dasharray="12 10" stroke-linecap="round"/>`);
 
@@ -455,12 +455,6 @@ const PIZZA_ART = {};
     + P('M-12,184 L12,184 L12,194 Q12,202 4,202 L-4,202 Q-12,202 -12,194 Z', C.cream, 3)
     + P(heartD(0, 191.5, 4.2), C.tomato, 0)
     + `</g>`;
-  // The Chef Shoes, on his feet once they're bought: two red runners with cream soles and toes.
-  PIZZA_ART.chefShoes = (cx = 100) => `<g transform="translate(${cx} 0)">` + [-1, 1].map(s =>
-    `<g transform="translate(${s * 22} 229) scale(${s} 1)">`
-    + P('M-19,4 C-20,-8 -12,-12 -2,-11 C8,-11 17,-8 19,1 C20,7 16,9 10,9 L-13,9 C-18,9 -19,7 -19,4Z', C.tomato, 4)
-    + `<path d="M-18,5 L19,5" fill="none" stroke="${C.cream}" stroke-width="3.4" stroke-linecap="round"/>`
-    + `<path d="M-4,-9 L2,-3 M3,-10 L8,-4" fill="none" stroke="${C.cream}" stroke-width="2.6" stroke-linecap="round"/></g>`).join('') + `</g>`;
 
   // =====================================================================
   // Shop icons: 100 x 100, the real station shrunk into a circle, with a little badge
@@ -477,11 +471,6 @@ const PIZZA_ART = {};
       case 'doughSpeed': b = put(inner(PIZZA_ART.maker()) + `<g transform="scale(2.3)">${`<g transform="translate(8 -1) scale(0.55)">${inner(PIZZA_ART.ball())}</g><g transform="translate(34 -6) scale(0.68)">${inner(PIZZA_ART.ball())}</g><g transform="translate(64 -10) scale(0.8)">${inner(PIZZA_ART.ball())}</g>`}</g>`, 264, 114, 0.35, 0, -4) + badge('bolt'); break;
       case 'table': b = put(inner(PIZZA_ART.table()), 250, 276, 0.31, -4, 0) + badge('plus'); break;
       case 'topSpeed': b = `<g transform="translate(44 50) rotate(-18) scale(1.45)">${TOP.pepperoni(2.4)}</g><g transform="translate(64 34) rotate(20) scale(1.1)">${TOP.basil(3)}</g><g transform="translate(34 72) scale(1.0)">${TOP.mushroom(3.2)}</g>` + badge('bolt'); break;
-      case 'shoes': b = `<g transform="translate(50 52)">`
-        + P('M-34,-16 C-34,-22 -22,-24 -18,-18 L-8,-6 C2,-2 22,-2 30,6 C36,12 34,20 26,20 L-28,20 C-34,20 -36,14 -34,8 Z', C.tomato, 3.6)
-        + `<path d="M-35,12 L33,12 C35,16 32,20 26,20 L-28,20 C-33,20 -36,16 -35,12Z" fill="${C.cream}" ${st(3.6)}/>`
-        + L('M-10,-7 L-2,-13 M-1,-4 L7,-10', 3.4, C.cream)
-        + L('M-52,-12 L-40,-12 M-56,0 L-42,0 M-52,12 L-42,12', 4) + `</g>`; break;
       case 'tray': b = `<g transform="translate(50 54)">` + ell(0, 8, 42, 16, C.woodLight, 3.6)
         + `<g transform="translate(-17 -2) scale(0.3 0.2)">${PIZZA_ART.dressed(4, ['pepperoni'], 12)}</g><g transform="translate(17 2) scale(0.3 0.2)">${PIZZA_ART.dressed(4, ['basil', 'mushroom'], 12)}</g></g>`; break;
       case 'chairs': case 'radio': b = put(inner(PIZZA_ART.radio()), 160, 140, 0.56, 0, -2); break;
@@ -506,7 +495,7 @@ const PIZZA_ART = {};
     add('pantry', A.pantry(false), 236, 150); add('warmer', A.warmer(), 256, 100); add('towel', A.towel(), 44, 46); add('cutter', A.cutter(), 34, 50);
     add('bulb-off', A.bulb(C.cream), 16, 22);
     add('slot-oven', A.slot(232, 150, 18), 232, 150); add('slot-maker', A.slot(264, 108, 16), 264, 108); add('slot-table', A.slot(250, 271, 16), 250, 271);
-    add('steam', A.steam(), 26, 54); add('burnt-face', A.burntFace(), 44, 30); add('icon-shoes', A.icon('shoes'), 100, 100); add('icon-tray', A.icon('tray'), 100, 100);
+    add('steam', A.steam(), 26, 54); add('burnt-face', A.burntFace(), 44, 30); add('icon-tray', A.icon('tray'), 100, 100);
     [0, 1, 2, 3].forEach(l => add('jar-' + l, A.tipJar(l), 64, 84));
     [1, 2, 4].forEach(s => { add('sizebtn-' + s, A.sizeButton(s), 78, 72); add('pizza-' + s + '-raw', A.pizza(s, false), 120, 120); add('pizza-' + s + '-baked', A.pizza(s, true), 120, 120); });
     Object.keys(TOP).forEach(id => add('top-' + id, A.topping(id), 48, 48));

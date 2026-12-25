@@ -3,11 +3,10 @@
 (function () {
   const q = new URLSearchParams(location.search), shot = q.get('shot');
   if (!shot) return;
-  const lv = { oven: 2, dough: 1, table: 1, ovenSpeed: 0, doughSpeed: 0, topSpeed: 0, shoes: 0, tray: 0, chairs: 1, lights: 1, olive: 1, pepper: 1, pineapple: 1, basil: 1 };
+  const lv = { oven: 2, dough: 1, table: 1, ovenSpeed: 0, doughSpeed: 0, topSpeed: 0, tray: 0, chairs: 1, lights: 1, olive: 1, pepper: 1, pineapple: 1, basil: 1 };
   if (q.get('bare')) Object.keys(lv).forEach(k => lv[k] = 0);
   if (q.get('max')) Object.assign(lv, { oven: 2, dough: 2, table: 2, tray: 1, ovenSpeed: 2 });
   Save.data = { coins: 386, upgrades: lv, dayStars: { 1: 3, 2: 3, 3: 2, 4: 3, 5: 1 }, bestCoins: {}, served: 0 };
-  if (q.get('shoes')) lv.shoes = 1;
   // &favs=a,b,c pins favourite friends for this page only (nothing is saved)
   if (q.get('favs')) { const F = JSON.stringify(q.get('favs').split(',')), g0 = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return k === 'cozy.favourites' ? F : g0.call(this, k); }; }
   Save.write = () => {};
@@ -48,9 +47,6 @@
       s.makers[0].cells[0].ready = mk(1, [], 0);
       if (s.makers[1]) s.makers[1].cells[2].making = { size: 4, t: 2.4, total: 4 };
       s.hands.push(mk(1, ['pineapple'], bt + 0.5));
-      s.chef.x = 760; s.chef.y = LANE_Y;
-      s.queue.push(s.job('serve', { c: s.customers[2] }, BUBBLE.x + BUBBLE.w - 8, SPOTS[2].y - 93), s.job('oven', { o: s.ovens[0] }, s.ovens[0].x - 46, s.ovens[0].y - 90));
-      if (q.get('walk')) { s.chef.walking = true; }
       setTimeout(() => {
         if (shot === 'end') { Save.data.run = { day: s.dayN, level: s.day.level, best: q.get('record') ? 96 : 9999 }; s.earned = q.get('miss') ? 38 : 131; if (q.get('miss')) { s.served = 3; s.lost = 4; s.bestStreak = 1; } s.endDay(); }
         else if (shot === 'pause') s.showMenu();

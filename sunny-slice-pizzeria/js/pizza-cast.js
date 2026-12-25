@@ -235,16 +235,14 @@ const PIZZA_CAST = (() => {
     const M = V && measure(id);
     return (cache[key] = M ? finish(M, mood, BOX, critic ? { over: criticBits(M) } : null) : standIn(id, mood, false));
   };
-  // Lion the chef. mood: wait (his everyday face) or happy.
-  // (he wears the Chef Shoes once they're bought)
-  const shod = () => { try { return Save.level('shoes') > 0; } catch (e) { return false; } };
-  api.chefKey = (mood = 'wait') => 'chef-' + mood + (shod() ? '-shoes' : '');
+  // Lion the chef. mood: wait (his everyday face), happy, meh (worried: something's about to burn) or sleep.
+  api.chefKey = (mood = 'wait') => 'chef-' + mood;
   api.chef = function (mood = 'wait') {
-    const key = 'chef|' + mood + (shod() ? '|shoes' : '');
+    const key = 'chef|' + mood;
     if (cache[key]) return cache[key];
     const M = V && measure('lion', true);
     if (!M) return (cache[key] = standIn('chef', mood, true));
-    return (cache[key] = finish(M, mood, CHEF, { under: PIZZA_ART.apron(M.bodyCx), over: PIZZA_ART.toque(M.bodyCx, M.headTop) + (shod() ? PIZZA_ART.chefShoes(M.bodyCx) : ''), noMark: true }));
+    return (cache[key] = finish(M, mood, CHEF, { under: PIZZA_ART.apron(M.bodyCx), over: PIZZA_ART.toque(M.bodyCx, M.headTop), noMark: true }));
   };
   api.chefFur = '#ffcf7a';
   // The favourite friends pinned on the closet's Photo wall (up to five), as square photos for a string of
@@ -281,7 +279,7 @@ const PIZZA_CAST = (() => {
   // Queue the chef's pictures in a scene's preload().
   api.preloadChef = function (scene, px) {
     const h = Math.round(px), w = Math.round(h * CHEF.w / CHEF.h);
-    ['wait', 'happy', 'sleep'].forEach((m) => {
+    ['wait', 'happy', 'meh', 'sleep'].forEach((m) => {
       const key = api.chefKey(m);
       if (scene.textures.exists(key)) return;
       scene.load.svg(key, URL.createObjectURL(new Blob([api.chef(m)], { type: 'image/svg+xml' })), { width: w, height: h });

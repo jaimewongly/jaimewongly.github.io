@@ -502,6 +502,14 @@ const Save = {
   load() {
     try { this.data = Object.assign(this.defaults(), JSON.parse(localStorage.getItem(this.key) || '{}')); }
     catch (e) { this.data = this.defaults(); }
+    // The Chef Shoes left the shop when the walking did (every tap happens right away now): anyone who had
+    // bought them gets their coins back, once.
+    const up = this.data.upgrades || (this.data.upgrades = {});
+    if (up.shoes) {
+      this.data.coins = (+this.data.coins || 0) + (up.shoes >= 2 ? 575 : 175);
+      delete up.shoes;
+      try { this.write(); } catch (e) { /* storage is off: they're simply not in the shop */ }
+    }
     return this.data;
   },
   write() { localStorage.setItem(this.key, JSON.stringify(this.data)); },

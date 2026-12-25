@@ -7,7 +7,7 @@
 <script src="../js/pizza-art.js"></script>
 <script>
 const q = new URLSearchParams(location.search), only = q.get('only'), K = +(q.get('k') || 1.56);
-const rows = PIZZA_ART.sheet().concat(['oven','ovenSpeed','dough','doughSpeed','table','topSpeed','shoes','tray','radio','lights','olive','pepper','pineapple','basil'].map(id => ['icon-' + id, PIZZA_ART.icon(id), 100, 100]));
+const rows = PIZZA_ART.sheet().concat(['oven','ovenSpeed','dough','doughSpeed','table','topSpeed','tray','radio','lights','olive','pepper','pineapple','basil'].map(id => ['icon-' + id, PIZZA_ART.icon(id), 100, 100]));
 [4,2,1].forEach((s,i) => rows.push(['dressed-' + s, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160">' + PIZZA_ART.dressed(s, [['pepperoni','olive','basil'],['mushroom','pepper'],['pineapple']][i]) + '</svg>', 80, 80]));
 ['meh','grumpy','happy','wow'].forEach(e => rows.push(['emote-' + e, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 44 44">' + PIZZA_ART.emoteBody(e) + '</svg>', 44, 44]));
 function put(el, k) { rows.forEach(([key, s, w, h]) => { if (only && !new RegExp(only).test(key)) return;
