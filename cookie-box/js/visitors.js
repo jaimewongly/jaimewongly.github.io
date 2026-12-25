@@ -80,7 +80,8 @@ window.VISITORS = (() => {
   });
 
   // a friend's closet id is their name in small letters, except the polar bear, shown as Pudding (he was Snowball until 2026-12-24; the id stays snowball so saved outfits and progress are kept)
-  const RENAMED = { pudding: "snowball" };
+  // and Snowball, the white pig (2026-12-24), whose id is "snowpig": the name Snowball must never find the polar bear
+  const RENAMED = { pudding: "snowball", snowball: "snowpig" };
   const cidOf = (name, cid) => { const k = String(name || "").toLowerCase(); return cid || RENAMED[k] || k; };
   const cache = {};
   function look(id, name) {

@@ -85,7 +85,8 @@
   // The whole cast can turn up (Jaime, 2026-12-24: everyone is an option to be there; still five at a time). The seven
   // added then are the closet's plain looks at the same scale; Daisy's ears need a taller picture: [width, height].
   const PARTY = { luigi: 168, capy: 132, skunky: 207, baba: 139, jingles: 147, tumble: 165, rosie: 175, lion: 150, cheese: 134, leelee: 144, gator: 167, camel: 123,
-    daisy: [134, 233], pepper: 146, pip: 126, mabel: 149, snowball: 138, hazel: 210, lenteja: 165 };
+    daisy: [134, 233], pepper: 146, pip: 126, mabel: 149, snowball: 138, hazel: 210, lenteja: 165,
+    snowpig: 157 };   // Snowball, the white pig (2026-12-24); "snowball" is the polar bear, shown as Pudding
   const sizeOf = (id) => { const p = PARTY[id]; return Array.isArray(p) ? p : [p, 220]; };
   const partyOf = (id) => { if (!PARTY[id]) return null; const [w, h] = sizeOf(id); return { id, img: `img/friends/party-${id}.png`, ar: w / h, k: h / 220 }; };
   let closetFavs = [];

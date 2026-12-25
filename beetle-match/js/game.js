@@ -124,7 +124,7 @@
   // A hat the player chose in the closet stays: the leaf only goes on an empty head (Capy's everyday yuzu counts as empty).
   const LEAVES = ["leaf2", "leaf", "leafhat"];
   const LEAF = { mabel: "leaf2", tumble: "leaf2", capy: "leaf", baba: "leafhat", skunky: "leaf2", leelee: "leaf", jingles: "leafhat", daisy: "leaf2", snowball: "leafhat",
-    hazel: "leaf2", lion: "leaf", pepper: "leafhat", lenteja: "leaf", pip: "leaf2", luigi: "leafhat", cheese: "leaf", gator: "leaf2", camel: "leaf", rosie: "leaf2" };
+    hazel: "leaf2", lion: "leaf", pepper: "leafhat", lenteja: "leaf", pip: "leaf2", luigi: "leafhat", cheese: "leaf", gator: "leaf2", camel: "leaf", rosie: "leaf2", snowpig: "leaf2" };
   const HEAD_SLOT = { capy: "fruit", lion: "style" };   // the closet's name for each friend's head piece ("head" for the rest)
   const plain = (svg) => String(svg || "").replace(/\bv[0-9a-z]+_/g, "").replace(/\bvnk[0-9a-z]*/g, "");   // a drawing without its per-call ids, to compare two
   function leafFor(V, k) {

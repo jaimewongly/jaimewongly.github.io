@@ -335,6 +335,7 @@ window.ALLEY = (() => {
     lion: { base: '#f6b93b', shade: '#de9f25', mark: '#fff4dc', kind: 'star' },
     pepper: { base: '#e8694f', shade: '#cf523b', mark: '#7cc46a', kind: 'leaf' },      // a tomato
     lenteja: { base: '#7fc4c0', shade: '#62aaa6', mark: '#fff4dc', kind: 'zig' },      // a ball of yarn
+    snowpig: { base: '#f5c9b1', shade: '#e3b097', mark: '#fff4dc', kind: 'flower' },     // Snowball the white pig: his paper pinwheel
     luigi: { base: '#6cc4a1', shade: '#55ad8a', mark: '#fff4dc', kind: 'heart' },
     rosie: { base: '#fbd3dc', shade: '#f2b6c4', mark: '#e0574b', kind: 'flower' },
     camel: { base: '#e3c08a', shade: '#cfa86f', mark: '#e0574b', kind: 'ring' },       // a postmark
