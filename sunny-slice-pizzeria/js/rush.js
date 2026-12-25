@@ -30,6 +30,7 @@ const MAKERS = [344, 468, 592].map(y => ({ x: 1268, y, w: 272, h: 108 }));
 const BALL_GAP = 100, MAKER_ROW = 124;                                 // ...and the boards are MAKER_ROW apart: a board's taps reach halfway to the next
 const HELD_SEEN = 38, HELD_HIT = 52;                                   // a pizza in Lion's paws: how big it's drawn (its radius), and how far out a tap on it counts
 const TABLES = [360, 612, 864].map(x => ({ x, y: 426, w: 250, h: 264 }));
+const TOP_REACH = 60;                                                  // a near miss on a tub this far (about 30 px on a phone) still counts, when it's for a table with a pizza
 const TRASH = { x: 1082, y: 330, w: 64, h: 92 };
 // The warming rack, in the corner where the oven counter meets the dough counter: a little hot cupboard with
 // two bays where anything Lion carries can wait (rolled dough, a topped pizza, a baked one; not a burnt one).
@@ -757,18 +758,32 @@ class RushScene extends Phaser.Scene {
       add({ x: (x0 + x1) / 2, y: m.y, w: x1 - x0, h: m.h }, 0, () => this.job(cell.ready ? 'pickDough' : 'dough', { m, size: cell.size }, cell.x, m.y));
     });
     // tables: a topping tub (its whole cell), or the pizza board at the top
+    // (a tub's taps reach TOP_REACH out past the table's sides, into the next table, for the forgiving rule below)
     for (const t of this.tables) {
-      if (x < t.x - 8 || x > t.x + t.w + 8 || y < t.y - 10 || y > t.y + t.h + 19) continue;
+      if (x < t.x - TOP_REACH || x > t.x + t.w + TOP_REACH || y < t.y - 10 || y > t.y + t.h + 19) continue;
       if (y >= t.y + 96) {
         // the nearest tub in the row and column tapped, so the gaps and the table's edges count too
         let best = null;
         for (const b of t.bins) if (!best || Math.abs(x - b.x) / b.w + Math.abs(y - b.y) / b.h < Math.abs(x - best.x) / best.w + Math.abs(y - best.y) / best.h) best = b;
-        if (best) { add(best, 2, () => this.job('topping', { t, id: best.id }, best.x - best.w / 2 + 20, best.y - best.h / 2 + 18)); continue; }
+        if (best) {
+          add(best, 2, () => this.job('topping', { t, id: best.id }, best.x - best.w / 2 + 20, best.y - best.h / 2 + 18));
+          const f = found[found.length - 1];
+          f.tub = t.pizza ? 'pizza' : 'empty';
+          if (!t.pizza && (x < t.x - 8 || x > t.x + t.w + 8)) found.pop();   // (an empty table's tubs reach only as far out as before)
+          continue;
+        }
       }
-      add({ x: t.x + t.w / 2, y: t.y + 43, w: t.w, h: 106 }, 2, () => this.job('table', { t }, t.x + 44, t.y + 22));
+      if (x >= t.x - 8 && x <= t.x + t.w + 8) add({ x: t.x + t.w / 2, y: t.y + 43, w: t.w, h: 106 }, 2, () => this.job('table', { t }, t.x + 44, t.y + 22));
     }
     if (!found.length) return null;
     found.sort((a, b) => a.d - b.d || a.prio - b.prio || a.c - b.c);
+    // Forgiving toppings: tubs on a table with no pizza can't do anything, so a tap that lands on one of those
+    // but is within TOP_REACH (about 30 px on a phone) of a tub on a table that has a pizza goes to that one.
+    // "No pizza on this table!" is only for taps that are clearly on an empty table.
+    if (found[0].tub === 'empty') {
+      const near = found.find(f => f.tub === 'pizza' && f.d <= TOP_REACH);
+      if (near) return near.make();
+    }
     return found[0].make();
   }
 
