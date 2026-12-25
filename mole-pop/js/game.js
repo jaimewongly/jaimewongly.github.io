@@ -6,23 +6,28 @@
   const A = window.MP_ART, SND = window.SND;
   const reduced = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + Math.random() * (b - a);
+  const ramp = (pts, q) => { for (let i = 1; i < pts.length; i++) if (q <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (q - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])); return pts[pts.length - 1][1]; };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   // ---------------- the feel: every number lives here ----------------
   // Tuned for a fingertip, which is much quicker than a mallet: short windows, moles that duck early, Daisy to leave alone,
-  // and a steady speed ramp over the round. p below is how far through the round we are (0 to 1).
+  // and a speed ramp over the round that stays gentle in the first half and climbs harder in the second (Jaime found the first
+  // tuning too easy: 3005 on her first go, no mole got away). p below is how far through the round we are (0 to 1).
+  // A ramp written as [[p, value], ...] runs straight between its points.
   const TUNE = {
     round: 50,                 // seconds a round lasts
-    gap: [0.85, 0.36],         // seconds between pop-ups, start to end (each one varies by a quarter)
-    up: [0.95, 0.55],          // seconds a mole stays fully up, start to end
-    maxUp: [[0, 2], [0.18, 3], [0.45, 4]],   // how many can be up at once, from p onwards
+    gap: [[0, 0.85], [0.5, 0.6], [1, 0.27]],   // seconds between pop-ups (each one varies by a quarter); first half as before
+    up: [[0, 0.95], [0.5, 0.75], [1, 0.5]],    // seconds a mole stays fully up; first half as before, a little shorter late
+    maxUp: [[0, 2], [0.18, 3], [0.45, 4], [0.68, 5]],   // how many can be up at once, from p onwards
     rise: 0.12, fall: 0.15,    // seconds to come up and to duck
     hitFrom: 0.28,             // a tap counts once a critter is this far up (and all the way down again)
     quick: { from: 0.1, chance: [0.15, 0.38], k: 0.5 },   // moles that duck early: this share of their window
     gold: { from: 0.1, chance: 0.06, up: [0.66, 0.48], pts: 50 },
     pot: { from: 0.18, chance: 0.13, k: 1.5, pts: 25, more: 0.45 },   // two taps: the flowerpot hat, then the mole (more: extra time after the hat)
-    daisy: { from: 0.08, chance: [0.1, 0.18], up: [1.3, 0.95], thanks: 5 },
-    hurry: 10, hurryK: 0.85,   // the last 10 seconds come a little faster
+    daisy: { from: 0.08, chance: [[0, 0.1], [0.5, 0.14], [1, 0.23]], up: [1.3, 0.95], thanks: 5, cost: 25,
+      two: 0.6,                // from here on two Daisies may be up at once
+      swap: { from: 0.5, chance: [0.1, 0.25], after: 0.06 } },   // late on, Daisy sometimes pops up right where a mole just ducked
+    hurry: 10, hurryK: 0.78,   // the last 10 seconds come faster
     combo: [6, 15],            // pops in a row for x2 and for x3
     pts: 10,
   };
@@ -125,7 +130,7 @@
     G = cur ? { ...cur, run: 0 } : { left: TUNE.round, score: 0, popped: 0, gold: 0, bestX: 1, run: 0, daisyLeft: 0 };
     G.daisyLeft = G.daisyLeft | 0;
     $("startCard").hidden = true; $("endCard").hidden = true; show = null;
-    for (const h of holes) if (h.st !== "down") { h.st = "fall"; h.t = 0; }
+    for (const h of holes) { h.swapAt = 0; if (h.st !== "down") { h.st = "fall"; h.t = 0; } }
     phase = "ready"; readyT = 0; nextPop = 0; lastHoles = []; lastTick = -1;
     $("sign").textContent = "Ready?"; $("sign").className = "sign on";
     SND.ready(false); hint(HINTS.start, 0); hud(); keep();
@@ -142,12 +147,12 @@
     if (!free.length) return false;
     const h = pick(free), q = p(), T = TUNE;
     lastHoles.push(h.i); if (lastHoles.length > 2) lastHoles.shift();
-    const daisyUp = holes.some((x) => x.kind === "daisy" && x.st !== "down");
+    const daisyRoom = holes.filter((x) => x.kind === "daisy" && x.st !== "down").length < (q >= T.daisy.two ? 2 : 1);
     let kind = "mole", r = Math.random();
     if (q >= T.gold.from && r < T.gold.chance) kind = "gold";
-    else if (q >= T.daisy.from && !daisyUp && (r -= T.gold.chance) < lerp(T.daisy.chance[0], T.daisy.chance[1], q)) kind = "daisy";
+    else if (q >= T.daisy.from && daisyRoom && (r -= T.gold.chance) < ramp(T.daisy.chance, q)) kind = "daisy";
     else if (q >= T.pot.from && Math.random() < T.pot.chance) kind = "pot";
-    let up = lerp(T.up[0], T.up[1], q) * rnd(0.85, 1.15);
+    let up = ramp(T.up, q) * rnd(0.85, 1.15);
     if (kind === "gold") up = lerp(T.gold.up[0], T.gold.up[1], q);
     else if (kind === "daisy") up = lerp(T.daisy.up[0], T.daisy.up[1], q);
     else if (kind === "pot") up *= T.pot.k;
@@ -179,9 +184,9 @@
     if (h.kind === "daisy") {
       h.wob = 0.35; h.st = "fall"; h.t = -0.3; h.scored = true;   // a wobble, then down she goes
       SND.daisy();
-      const lost = mult() > 1; G.run = 0; hud();
+      const lost = mult() > 1, cost = Math.min(G.score, TUNE.daisy.cost); G.run = 0; G.score -= cost; hud();
       hint(pick(lost ? ["Oops, that's Daisy! The combo starts again.", "Not Daisy! She only came for her carrot."] : ["Oops, that's Daisy! Pop the moles, not the bunny.", "Not Daisy! She's just visiting with her carrot."]));
-      floater(h, "Not me!", "daisy");
+      floater(h, cost ? "Not me! -" + cost : "Not me!", "daisy");
       return;
     }
     if (h.kind === "pot" && h.hits === 0) {   // the flowerpot hat hops off first
@@ -261,7 +266,11 @@
         if (had) hint(pick(["One got away! The combo starts again.", "Oops, that one ducked. Combo back to x1."]));
       }
     }
+    const was = h.kind;
     h.kind = null; dress(h, null, "");
+    const sw = TUNE.daisy.swap, q = p();
+    if (G && phase === "play" && was && was !== "daisy" && q >= sw.from && Math.random() < lerp(sw.chance[0], sw.chance[1], (q - sw.from) / (1 - sw.from))
+      && holes.filter((x) => x.kind === "daisy" && x.st !== "down").length < (q >= TUNE.daisy.two ? 2 : 1)) h.swapAt = clock + sw.after;
   }
   function update(dt) {
     if (paused()) return;
@@ -281,8 +290,9 @@
       G.left = Math.max(0, G.left - dt);
       const sec = Math.ceil(G.left);
       if (sec !== lastTick) { lastTick = sec; if (sec <= 5 && sec > 0) SND.tick(); if (sec === TUNE.hurry) hint("Ten seconds left! Quick paws!"); keep(); hud(); }
+      for (const h of holes) if (h.swapAt && clock >= h.swapAt) { h.swapAt = 0; if (h.st === "down" && holes.filter((x) => x.st !== "down").length < maxUp()) rise(h, "daisy", lerp(TUNE.daisy.up[0], TUNE.daisy.up[1], p())); }
       if (clock >= nextPop) {
-        if (popOne()) nextPop = clock + lerp(TUNE.gap[0], TUNE.gap[1], p()) * rnd(0.75, 1.25) * (G.left <= TUNE.hurry ? TUNE.hurryK : 1);
+        if (popOne()) nextPop = clock + ramp(TUNE.gap, p()) * rnd(0.75, 1.25) * (G.left <= TUNE.hurry ? TUNE.hurryK : 1);
         else nextPop = clock + 0.08;
       }
       if (G.left <= 0) return timeUp();
