@@ -7,14 +7,15 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   --ink-soft: #85705f;
   --outline: #7a4e32;
   --cream: #fffaf3;
-  --bg: #f0e2cb;              /* sandy dirt, with monster footprint trails (img/footprints.svg, drawn by tools/make_wallpaper.py) */
-  --accent: #bb5f3b;          /* main buttons (terracotta, to sit on the sandy dirt) */
+  --bg: #f8ecd0;              /* the bedroom wall: the ivory that works in Spot of Tea, with a few soft diamonds */
+  --floor: #ead7b3;           /* floorboards */
+  --accent: #bb5f3b;          /* main buttons (terracotta) */
   --accent-deep: #94472a;
   --accent-2: #789a4c;        /* difficulty tabs (moss green) */
   --accent-2-deep: #5a7a34;
-  --ground: #fbf4e6;          /* the unfilled board */
-  --frame: #f0e2cb;           /* the board frame: the same sand as the wallpaper (was #f1e4cc, a shade off) */
-  --grid: #e4d4bd;
+  --ground: #fdf6e6;          /* the unfilled board: the cream squares of the quilt */
+  --frame: #e4bd8d;           /* the quilt's border, and its drop behind the buttons (also in js/art.js) */
+  --grid: #e6d6bc;            /* the quilt's stitching */
   --oops: #f07b8e;
   --hintc: #ffbe3d;
 }
@@ -24,15 +25,52 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background: var(--bg) url("../img/footprints.svg") 0 0 / 504px 504px;  /* the 360px tile drawn 1.4x: bigger footprints, same spacing */
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M30 23l4.5 7-4.5 7-4.5-7ZM90 83l4.5 7-4.5 7-4.5-7Z' fill='%23f0dfb9'/%3E%3C/svg%3E") 50% 0 / 120px 120px;
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
-/* phones: the board would hide most of the tile, so a few trails walk through the open gaps instead */
-@media (max-width: 599px) {
-  body { background: url("../img/footprints-phone-top.svg") 50% 0 / 390px 330px no-repeat,
-    url("../img/footprints-phone-bottom.svg") 50% 100% / 390px 160px no-repeat, var(--bg); }
-}
+/* ---------- the monsters' bedroom (2026-12-25 glow-up) ----------
+   The wall is the page; the floor (skirting board, floorboards, a few footprints) starts where game.js says the
+   bed stands (--floor-y). The board is the quilt on the bed: its drop hangs behind the buttons, and the bed's front
+   (hem, legs, the dark gap with the monster under the bed) is the last thing on the page. All flat colours. */
+.room { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; top: var(--floor-y, 72%); border-top: 3px solid var(--outline);
+  background: var(--floor) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='44'%3E%3Crect width='160' height='44' fill='%23ead7b3'/%3E%3Cpath d='M0 21.25h160M0 43.25h160M40 0v21M120 22v21' stroke='%23d9c198' stroke-width='1.5'/%3E%3C/svg%3E") 50% 16px / 160px 44px; }
+.floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 11px; background: var(--cream); border-bottom: 2.5px solid var(--outline); }
+.floor .prints { position: absolute; left: 4%; top: 30px; width: 150px; height: 60px; opacity: .13; }
+.drop { display: none; position: absolute; z-index: -1; background: var(--frame); border: solid var(--outline); border-width: 0 3px; }
+.drop::before { content: ""; position: absolute; inset: 0 5px; border: dashed #fff3dc; border-width: 0 2px; }
+.bed { display: none; flex: none; position: relative; justify-content: center; margin-bottom: calc(-1 * max(8px, env(safe-area-inset-bottom))); }
+.bed-on .drop { display: block; }
+.bed-on .bed { display: flex; margin-top: 10px; }
+.bed-on .board { box-shadow: none; }
+.bed-on .hint { color: var(--ink); }
+/* phones and upright iPads: the tip is the under-bed monster's speech bubble (game.js places it over the dark gap) */
+.bubble .hint { position: absolute; z-index: 2; margin: 0; max-width: none; min-height: 0; padding: 2px 10px; display: flex; align-items: center;
+  text-align: left; font-size: 12.5px; line-height: 1.22; background: var(--cream); border: 2.5px solid var(--outline); border-radius: 14px; }
+.bubble .hint::before { content: ""; position: absolute; left: -7.5px; top: calc(50% - 6px); width: 10px; height: 10px; background: var(--cream);
+  border: solid var(--outline); border-width: 0 0 2.5px 2.5px; transform: rotate(45deg); }
+@media (min-width: 700px) and (min-height: 700px) { .bubble .hint { font-size: 16px; padding: 4px 14px; } }
+.bed-art { display: block; overflow: visible; }
+.ub-hit, .sock-hit { cursor: pointer; }
+.ub-mon { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+.bed.duck .ub-mon { transform: translateY(48px); transition: transform .16s ease-in; }
+.ub-paws { transition: transform .22s ease-out, opacity .12s; }
+.bed.duck .ub-paws { transform: translateY(-7px) scale(.7); opacity: 0; }
+.ub-eye { animation: blink 5.2s infinite; transform-box: fill-box; transform-origin: center; }
+.ub-look { transition: transform .14s ease-out; }
+.ub-bob { animation: ubbob 3.8s ease-in-out infinite; }
+@keyframes ubbob { 50% { transform: translateY(1.6px); } }
+.ub-sock { transform: translateX(64px); transition: transform .55s cubic-bezier(.3, 1.2, .5, 1); }
+.bed.sock .ub-sock { transform: none; }
+/* the wall art: a window with the moon (beside the size and difficulty rows) and, where there's room, the family portrait */
+.optrow { position: relative; }
+.wallart { display: none; pointer-events: none; gap: 12px; align-items: flex-start; }
+.wallart svg { display: block; flex: none; }
+.wallart-a { position: absolute; right: 4px; top: -1px; }
+.wa-window { width: 56px; height: 71px; }
+.wa-portrait { display: none !important; width: 80px; height: 63px; margin-top: 6px; }
+@media (min-width: 370px) { .wallart-a { display: flex; } }
 button { font: inherit; color: inherit; cursor: pointer; }
 
 #app {
@@ -78,7 +116,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
-.board { margin: auto; position: relative; background: var(--ground); border: 3px solid var(--outline); border-radius: 18px;
+.board { margin: auto; position: relative; background: var(--frame); border: 3px solid var(--outline); border-radius: 18px;
   box-shadow: 0 5px 0 #d3c2ad; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .board svg { display: block; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; border-radius: 15px; } /* round like the board, so the frame stays inside its outline */
 .board.won svg { cursor: default; }
@@ -88,7 +126,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* svg parts */
 .frame { fill: var(--frame); }
 .cell { fill: var(--ground); transition: fill .25s; }
-.grid { stroke: var(--grid); stroke-width: .35; fill: none; stroke-dasharray: 1.2 1.3; stroke-linecap: round; pointer-events: none; }
+.grid { stroke: var(--grid); stroke-width: .3; fill: none; pointer-events: none; }   /* the quilt's stitching: thin and solid */
+.blobs { pointer-events: none; }
+.nick { fill: var(--ground); }
 .walls { stroke: var(--outline); stroke-width: .85; fill: none; stroke-linecap: round; pointer-events: none; }
 .edge { fill: none; stroke: var(--outline); stroke-width: 1.3; pointer-events: none; }
 .bad { fill: var(--oops); pointer-events: none; }
@@ -122,8 +162,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .eye .white { fill: #fffdf8; stroke: var(--outline); stroke-width: .7; }
 .eye .pupil { fill: var(--outline); }
 .eye .look { transition: transform .12s ease-out; }
-.eye.pick .lid { animation: pick .35s ease-out; }
-@keyframes pick { 50% { transform: scale(1.25); } }
+/* tap an eye and it blinks at you; a monster that has just got its smile does one small hop; left alone, one yawns.
+   (!important: each eye's own blink timing is set on the element, and would stretch these out.) */
+.eye.pick .lid { animation: pick .34s ease-out 0s 1 both !important; }
+@keyframes pick { 0%, 100% { transform: none; } 40% { transform: scale(1.14, .1); } 75% { transform: scale(1.08); } }
+.eye.hop .lid { animation: hop .5s ease-out 0s 1 both !important; }
+.face.hop .fin { animation: hop .5s ease-out both; }
+@keyframes hop { 0%, 100% { transform: none; } 32% { transform: translateY(-1.7px); } 62% { transform: none; } 80% { transform: translateY(-.5px); } }
+.face.yawn .shut { animation: yshut 1.9s linear both; }
+.face.yawn .open { animation: yopen 1.9s ease-in-out both; transform-origin: 0 3.2px; }
+@keyframes yshut { 0%, 7.9%, 92.1%, 100% { opacity: 1; } 8%, 92% { opacity: 0; } }
+@keyframes yopen { 0%, 7.9% { opacity: 0; transform: scale(.7, .45); } 8% { opacity: 1; transform: scale(.7, .45); } 40%, 70% { opacity: 1; transform: none; }
+  92% { opacity: 1; transform: scale(.7, .45); } 92.1%, 100% { opacity: 0; } }
 .eye.cheer .lid { animation: cheer .6s ease-in-out 2; }
 @keyframes cheer { 30% { transform: translateY(-1.2px) scale(1.12, .9); } 60% { transform: translateY(0) scale(.95, 1.06); } }
 .flash { fill: var(--hintc); opacity: 0; pointer-events: none; }
@@ -227,11 +277,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .r-title { font-size: 29px; }
   .r-sub { font-size: 17px; }
   .r-btns .btn { min-width: 180px; }
+  .wa-window { width: 70px; height: 89px; }
+  .wa-portrait { display: block !important; width: 100px; height: 79px; }
 }
 /* iPad on its side: the board takes the full height in the middle, the choices on its left, the buttons on its right */
 @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) {
   #app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) min(calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 56vw) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr); column-gap: 22px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+    grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 22px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   #app > .hf { grid-column: 1 / -1; }
   .side { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; padding-bottom: 40px; }
   .side-l { align-items: flex-end; }
@@ -242,6 +294,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .side-l .optrow .lb { flex: none; }
   .side-l .status { justify-content: flex-start; flex-wrap: wrap; }
   .board-wrap { grid-column: 2; grid-row: 2; }
+  .side-l { grid-column: 1; grid-row: 2 / 4; }
+  .side-r { grid-column: 3; grid-row: 2 / 4; }
+  .bed { grid-column: 2; grid-row: 3; }
+  .wallart-a { display: none; }
+  .wallart-b { display: flex; justify-content: center; margin-bottom: 14px !important; }
   .side-r .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .side-r .controls .btn { white-space: nowrap; padding: 0 10px; font-size: 17.5px; }
   .side-r .hint { text-align: left; }

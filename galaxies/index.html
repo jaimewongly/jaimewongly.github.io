@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f0e2cb">
+  <meta name="theme-color" content="#f8ecd0">
   <title>Many Monsters · a spin-symmetry puzzle</title>
   <meta name="description" content="Many Monsters: a cozy logic puzzle. Split the board into one-eyed blob monsters: every monster has exactly one eye, and looks the same when you spin it halfway round its eye. Every puzzle has exactly one answer.">
   <meta property="og:type" content="website">
@@ -25,11 +25,13 @@
     .hf .hf-orn { left: -24px; top: -26px; width: 40px; height: 34px; }
     .hf .hf-orn svg { width: 40px; height: 34px; display: block; overflow: visible; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261224qa">
+  <link rel="stylesheet" href="css/style.css?v=20261225glow">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
+  <div class="room" aria-hidden="true"><div class="floor" id="floor"></div></div>
   <div id="app">
+    <div class="drop" id="drop" aria-hidden="true"></div>
     <header class="hf">
       <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
       <h1 class="hf-plate"><span class="hf-name" id="game-name">Many Monsters</span><span class="hf-tag" id="game-tag">a spin-symmetry puzzle</span><span class="hf-orn" aria-hidden="true" id="ornament"></span></h1>
@@ -38,7 +40,7 @@
 
     <div class="side side-l">
     <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
-    <div class="optrow"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav></div>
+    <div class="optrow"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav><span class="wallart wallart-a" aria-hidden="true"></span></div>
     <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
 
     <div class="status">
@@ -53,6 +55,7 @@
     </main>
 
     <div class="side side-r">
+    <div class="wallart wallart-b" aria-hidden="true"></div>
     <div class="controls">
       <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
       <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
@@ -61,6 +64,7 @@
     </div>
     <p class="hint" id="hint" aria-live="polite"></p>
     </div>
+    <div class="bed" id="bed" aria-hidden="true"></div>
   </div>
 
   <div class="ribbon" id="ribbon" aria-live="polite">
@@ -98,12 +102,12 @@
 
   <script src="../house/js/house-kit.js?v=20261224b"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/art.js?v=20261224react"></script>
+  <script src="js/art.js?v=20261225glow"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261224win"></script>
   <script src="js/sound.js?v=20261224level"></script>
   <script src="js/engine.js?v=20261221h"></script>
-  <script src="js/game.js?v=20261224thud"></script>
+  <script src="js/game.js?v=20261225glow"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
