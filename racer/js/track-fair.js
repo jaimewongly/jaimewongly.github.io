@@ -95,12 +95,14 @@
   L(at.bend1 + 104, "f_rings", -2.45, 6);             // ring toss
   L(at.belt1 + 60, "f_striker", 2.25, 4);             // the high striker and its bell
   L(at.belt1 + 132, "f_prizes", -2.45, 6);            // a prize stall with plushies
-  L(at.wheel + 8, "f_bigwheel", 3.9, 12);             // the big wheel, where the belt straight turns right (seen all the way down it)
-  S(at.wheel + 20, "f_bigtop", -6.6);
-  L(at.helter + 50, "f_helter", -3.0, 6);             // the helter-skelter
+  L(at.wheel + 8, "f_bigwheel", 5.4, 22);             // the big wheel, where the belt straight turns right (seen all the way down it)
+  L(at.wheel + 24, "f_bigtop", -8.6, 10);
+  L(at.helter + 50, "f_helter", -3.4, 8);             // the helter-skelter
   L(at.helter + 104, "f_stilts", 2.1, 4, { ph: 2.5 });
-  L(at.car + 4, "f_carousel", 3.4, 12);              // the carousel, where the hairpin starts (seen past the turntable)
-  S(at.sweep + 120, "f_bigtop", -6.4);
+  L(at.car + 4, "f_carousel", 4.3, 16);              // the carousel, where the hairpin starts (seen past the turntable)
+  L(at.sweep + 120, "f_bigtop", -8.4, 10);
+  L(at.sweep + 50, "f_swing", 4.4, 10, { ph: 0 });     // the swing ride, chairs flying round
+  L(at.home + 112, "f_swing", -4.3, 10, { ph: 2 });
   L(at.sweep + 190, "f_striker", 2.2, 4);
   L(at.sweep + 300, "f_ducks", 2.6, 7);
   L(at.band + 60, "f_bandstand", 3.2, 10);            // the bandstand, inside the S
