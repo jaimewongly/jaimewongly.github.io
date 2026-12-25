@@ -138,7 +138,8 @@
 
   // ---------- obstacles: rolling tumbleweeds and the hay-bale chicane ----------
   const PADS = [];   // no boost pads on this track
-  const BALES = [[at.bales + 26, -0.46], [at.bales + 56, 0.46], [at.bales + 86, -0.46], [at.bales + 116, 0.46]];
+  // two bales, well apart and staggered, so there's always a clear line past each (Jaime: four was a wall to bounce along)
+  const BALES = [[at.bales + 36, -0.5], [at.bales + 96, 0.5]];
   // the places a tumbleweed can cross: each pass, every site rolls a fresh plan (on or off, where, which way, how fast)
   const SITES = [[at.start + 50, 60], [at.flats + 5, 60], [at.flats + 70, 40], [at.climb + 20, 80], [at.mesa + 40, 90],
     [at.mesa + 170, 90], [at.mesa + 290, 70], [at.trestle + 5, 90], [at.home + 20, 100]].map(([a, span]) => ({ a, span }));
@@ -176,6 +177,7 @@
   function step(dt, ctx) {
     const karts = ctx.karts, me = ctx.player;
     if (!me) return;
+    for (const k of karts) if (k.baleGrace > 0) k.baleGrace -= dt;   // a moment after a bale bump, the next bale lets you be
     crossing(dt, ctx);
     overhead(dt, me);
     for (const s of SITES) {
@@ -222,10 +224,10 @@
           ctx.hit(k, "weed");
           if (k.word) k.word.text = WORDS[Math.floor(Math.random() * WORDS.length)];
         } else {
-          if (Math.abs(dx) > BALE_R) continue;
-          o.hits.add(k); o.cool.set(k, 1.2); o.wob = 1;
-          const sd = dx >= 0 ? 1 : -1;   // a soft bounce out to the open side, and a short slow-down
-          k.x = o.x + sd * (BALE_R + 0.02); k.bx = sd * 1.9; k.speed *= 0.66; k.bumpT = 0.4;
+          if (Math.abs(dx) > BALE_R || k.baleGrace > 0) continue;
+          o.hits.add(k); o.cool.set(k, 1.2); o.wob = 1; k.baleGrace = 1;
+          const sd = dx >= 0 ? 1 : -1;   // a soft bump: mostly a slow-down, only a gentle nudge to the open side
+          k.x = o.x + sd * (BALE_R + 0.02); k.bx = sd * 0.6; k.speed *= 0.7; k.bumpT = 0.4;
           k.word = { text: "Fwump!", t: 0 };
           ctx.bump(k);
         }
