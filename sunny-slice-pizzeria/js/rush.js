@@ -245,11 +245,9 @@ class RushScene extends Phaser.Scene {
     this.jar = this.add.image(385, WALL_Y + 17, 'jar-0').setOrigin(0.5, 1).setDisplaySize(42, 55).setDepth(2.4);
     // the corner by the dough counter: a shelf of jars (the Cozy Radio sits on it once it's bought), and pizza boxes below
     this.add.image(1253, 140, Save.has('chairs') ? 'shelf-radio' : up ? 'shelf-space' : 'shelf').setDisplaySize(176, 95).setDepth(1);
-    if (!up) {
-      // the warming rack stands here, under the shelf (between days it's put away, like the rest of this corner,
-      // to make room for the price tags)
-      this.add.image(PASS.x, PASS.foot, 'warmer').setOrigin(0.5, 1).setDisplaySize(PASS.w, PASS.h).setDepth(1);
-    }
+    // the warming rack stands here, under the shelf (between days too: the price tags for this corner hang in
+    // front of it)
+    this.add.image(PASS.x, PASS.foot, 'warmer').setOrigin(0.5, 1).setDisplaySize(PASS.w, PASS.h).setDepth(1);
     this.drawPhotoString();
 
     if (Save.has('lights')) this.drawFairyLights(false);
@@ -440,8 +438,8 @@ class RushScene extends Phaser.Scene {
     // speedy toppings: tied to the top edge of the first table, over its pizza board. A new table: in its empty place.
     tag('topSpeed', TABLES[0].x + 125, TABLES[0].y - 4);
     if (this.nTables < 3) tag('table', TABLES[this.nTables].x + 125, TABLES[this.nTables].y + 70);
-    // speedy dough: where the pizza boxes usually sit, right above the first dough board (they're put away
-    // for now). A new board: over the things that are keeping its place.
+    // speedy dough: in front of the warming rack, right above the first dough board. A new board: over the
+    // things that are keeping its place.
     tag('doughSpeed', 1192, 196, 0.86);
     if (this.nMakers < 3) tag('dough', MAKERS[this.nMakers].x, MAKERS[this.nMakers].y - 58);
     // the Cozy Radio's place is on the shelf; its tag hangs under the shelf
