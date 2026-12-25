@@ -53,11 +53,12 @@ window.LEELEE = (function () {
     `<path d="M13 -24 V18" stroke="#fbf3e2" stroke-width="5"/><path d="M10.5 -24 V18" stroke="${O}" stroke-width="2"/>` +
     `<rect ${COVER} fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/></g>`);
   // the pencil sits fully on top of her arm and paw, tipped outwards at 22.5 degrees (Jaime, 2026-12-21)
-  const PENCIL = (`<g transform="translate(160 206) rotate(22.5)">` +
+  // (wrapped in .ll-pencil so the play page can wiggle it while she scribbles; the drawing is unchanged)
+  const PENCIL = (`<g class="ll-pencil"><g transform="translate(160 206) rotate(22.5)">` +
     `<rect x="-6" y="-62" width="12" height="58" fill="#f2c66d"/><path d="M0 -61 V-5" stroke="#e5ac45" stroke-width="2.4"/>` +
     `<rect x="-6" y="-62" width="12" height="58" rx="2" fill="none" stroke="${O}" stroke-width="3.6"/>` +
     `<path d="M-6 -62 L0 -78 L6 -62 Z" ${S("#f4dfc4", 3.4)}/><path d="M-2.2 -72.5 L0 -78 L2.2 -72.5 Z" fill="${O}"/>` +
-    `<rect x="-6" y="-2" width="12" height="9" rx="3" ${S("#e39a6a", 3.4)}/><rect x="-6" y="-8" width="12" height="7" fill="#c9c2b8" stroke="${O}" stroke-width="3"/></g>`);
+    `<rect x="-6" y="-2" width="12" height="9" rx="3" ${S("#e39a6a", 3.4)}/><rect x="-6" y="-8" width="12" height="7" fill="#c9c2b8" stroke="${O}" stroke-width="3"/></g></g>`);
 
   // the final look (Jaime picked draft A, 2026-12-21): a plain plush with a mustard ribbon bow
   const LOOKS = {
