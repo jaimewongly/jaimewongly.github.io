@@ -6,24 +6,24 @@
   <meta name="theme-color" content="#cdd7b1">
   <!-- the game's name: these plain-text lines (for link previews) and js/name.js (for everything on screen) -->
   <title>The Usual, Please · a cozy tea counter</title>
-  <meta name="description" content="The Usual, Please: a cozy tea counter. A friend shows you a picture of the tin they'd like; find its twin on a shelf of look-alikes, scoop, pour and steep. No timer, no rush.">
+  <meta name="description" content="The Usual, Please: a cozy tea counter. A friend shows you a photo of their usual: find their tea tin's twin on a shelf of look-alikes, then pick their cup, their toppings and a chocolate from the spinning stand. No timer, no rush.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="The Usual, Please · a cozy tea counter">
-  <meta property="og:description" content="Find each friend's favourite tin on a shelf of look-alikes, then scoop, pour and steep. No timer, no rush.">
+  <meta property="og:description" content="Find each friend's tea, their cup, their toppings and their chocolate. No timer, no rush.">
   <meta property="og:url" content="https://jaimewongly.github.io/the-usual/">
   <meta property="og:image" content="https://jaimewongly.github.io/the-usual/og-image.jpg?v=1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="The Usual, Please · a cozy tea counter">
-  <meta name="twitter:description" content="Find each friend's favourite tin on a shelf of look-alikes, then scoop, pour and steep. No timer, no rush.">
+  <meta name="twitter:description" content="Find each friend's tea, their cup, their toppings and their chocolate. No timer, no rush.">
   <meta name="twitter:image" content="https://jaimewongly.github.io/the-usual/og-image.jpg?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224e">
-  <link rel="stylesheet" href="css/style.css?v=20261225h">
+  <link rel="stylesheet" href="css/style.css?v=20261225j">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -65,20 +65,23 @@
     <div class="wrap" id="wrap">
       <div class="stage" id="stage">
         <div class="bg bg-floor"></div>
-        <div class="shelf" id="shelf"><div class="shelf-in"><i class="plank p1"></i><i class="plank p2"></i><div class="slots" id="slots" role="group" aria-label="The shelf of tins"></div></div><i class="foot f1"></i><i class="foot f2"></i><i class="dragon" id="dragon" aria-hidden="true"></i><div class="frames" id="frames" aria-hidden="true"></div></div>
+        <div class="shelf" id="shelf"><div class="shelf-in"><i class="plank p1"></i><i class="plank p2"></i><div class="slots" id="slots" role="group" aria-label="The shelf of tins"></div></div><i class="foot f1"></i><i class="foot f2"></i><i class="dragon" id="dragon" aria-hidden="true"></i><div class="frames" id="frames" aria-hidden="true"></div><div class="kettle" id="kettle" aria-hidden="true"></div><i class="zone zone-tea" aria-hidden="true"></i></div>
         <div class="counter" id="counter">
+          <i class="zone zone-teacup" aria-hidden="true"></i><i class="zone zone-treat" aria-hidden="true"></i><i class="zone zone-toppings" aria-hidden="true"></i>
+          <div class="dresser" id="dresser"><i class="dresser-bg" id="dresserBg" aria-hidden="true"></i><div class="cups" id="cups" role="group" aria-label="The cups on the dresser"></div></div>
+          <div class="stool" aria-hidden="true"><svg viewBox="0 0 76 32" width="100%" height="100%"><path d="M14,8 L9,31 M62,8 L67,31" stroke="#7a4e32" stroke-width="8" stroke-linecap="round"/><path d="M14,8 L9,31 M62,8 L67,31" stroke="#a86c42" stroke-width="4" stroke-linecap="round"/><path d="M12,20 H64" stroke="#7a4e32" stroke-width="6" stroke-linecap="round"/><path d="M12,20 H64" stroke="#a86c42" stroke-width="2.4" stroke-linecap="round"/><rect x="3" y="2" width="70" height="9" rx="4" fill="#c99468" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><path d="M9,5.2 H67" stroke="#e0b07c" stroke-width="1.6" stroke-linecap="round"/></svg></div>
           <div class="rosie" id="rosie" aria-hidden="true"></div>
-          <i class="tstand" id="tstand" aria-hidden="true"></i>
+          <div class="tstand" id="tstand" role="group" aria-label="The chocolate stand: drag it round to turn it"><svg class="stand-svg" id="standSvg" viewBox="-65 -150 130 156" aria-hidden="true"></svg><button class="turn tl" id="turnL" aria-label="Turn the stand one way"></button><button class="turn tr2" id="turnR" aria-label="Turn the stand the other way"></button></div>
           <div class="bg bg-slab"></div>
           <div class="tray" id="tray"><i class="board"></i>
             <div class="spot s0" id="spot0"></div><div class="spot s1" id="spot1"></div>
-            <div class="cupbtn" id="cupBtn" aria-hidden="true"><span class="cupslot c1" id="cup1"></span><span class="cupslot c0" id="cup0"></span><svg class="ring" id="ring" viewBox="-30 -30 60 60" aria-hidden="true"><circle class="ring-track" r="25"/><circle class="ring-go" r="25" transform="rotate(-90)" pathLength="100"/></svg></div>
+            <div class="cupbtn" id="cupBtn" role="button" aria-label="The cup (tap it to take a sugar cube back)"><span class="cupslot c0" id="cup0"></span><svg class="ring" id="ring" viewBox="-30 -30 60 60" aria-hidden="true"><circle class="ring-track" r="25"/><circle class="ring-go" r="25" transform="rotate(-90)" pathLength="100"/></svg></div>
             <div class="fx" id="trayFx" aria-hidden="true"></div>
           </div>
-          <div class="kettle" id="kettle" aria-hidden="true"></div>
+          <div class="dishes" id="dishes" role="group" aria-label="Toppings"></div>
         </div>
         <div class="bg bg-front"></div>
-        <div class="front" id="front"><div class="lights" id="lights" aria-hidden="true"></div><div class="steps" id="steps" aria-hidden="true"><span class="st" data-step="pour">Pour</span><i class="st-dot"></i><span class="st" data-step="steep">Steep</span><i class="st-dot"></i><span class="st" data-step="serve">Serve</span></div><div class="plaque" aria-hidden="true">ROSIE'S</div></div>
+        <div class="front" id="front"><div class="lights" id="lights" aria-hidden="true"></div><div class="steps" id="steps" aria-hidden="true"><span class="st" data-step="tea">Tea</span><i class="st-dot"></i><span class="st" data-step="teacup">Teacup</span><i class="st-dot"></i><span class="st" data-step="toppings">Toppings</span><i class="st-dot"></i><span class="st" data-step="treat">Treat</span></div><div class="plaque" aria-hidden="true">ROSIE'S</div></div>
         <div class="floor" id="floor">
           <i class="rug" id="rug"></i>
           <button class="pal" id="pal" aria-label="The friend at the counter"></button>
@@ -108,18 +111,18 @@
     <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
     <div class="how" id="how" aria-hidden="true"></div>
     <ol class="rules">
-      <li>A friend's bubble shows <b>a picture of the tin</b> they'd like. Find its twin on the shelf and tap it.</li>
-      <li>The tin hops to the tray, and Rosie does the rest: she <b>pours</b>, the tea <b>steeps</b> while the ring goes round, and the cup goes over to your friend.</li>
-      <li>There's nothing more to tap. Just watch, or tap the shop to hurry it along.</li>
+      <li>A friend's bubble shows <b>a photo of their usual</b>: the tea tin, their cup, the toppings and a chocolate.</li>
+      <li><b>Tea:</b> find the tin's twin on the shelf. <b>Teacup:</b> pick their cup from the dresser. Rosie scoops, pours and steeps it for you.</li>
+      <li><b>Toppings:</b> tap the little dishes (each tap of the sugar bowl is one cube; tap the cup to take a cube back). <b>Treat:</b> spin the stand round and tap their chocolate.</li>
     </ol>
-    <p class="small-print">Not the right tin? It just hops back: there are no lives and no timer. The <b>Hint</b> bulb tells you which detail to look at. Later on a friend may ask for two tins at once. A day is eight cups, then closing time.</p>
+    <p class="small-print">Picked the wrong one? It just goes back: there are no lives and no timer. The <b>Hint</b> bulb tells you what to look at. Later on a friend may ask for a blend of two teas. A day is eight cups, then closing time.</p>
     <form method="dialog"><button class="btn primary">Kettle's on</button></form>
   </dialog>
 
   <dialog id="settings" class="sheet" aria-labelledby="setTitle">
     <h2 id="setTitle">Settings</h2>
     <label class="opt"><input type="checkbox" id="optSound"> Sound</label>
-    <label class="opt"><input type="checkbox" id="optTins"> <span>Just the tins<small>Skip the scooping and pouring: find the tin, and the tea is served.</small></span></label>
+    <label class="opt"><input type="checkbox" id="optTins"> <span>Just the tins<small>Skip the cup, the toppings and the treat: find the tin, and the tea is served all made up.</small></span></label>
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
@@ -133,14 +136,14 @@
 
   <script src="../house/js/house-kit.js?v=20261224b"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/name.js?v=20261225h"></script>
-  <script src="js/sound.js?v=20261225h"></script>
-  <script src="js/shop.js?v=20261225h"></script>
-  <script src="js/truffles.js?v=20261225h"></script>
-  <script src="js/art.js?v=20261225h"></script>
-  <script src="js/baked.js?v=20261225h"></script>
-  <script src="js/friends.js?v=20261225h"></script>
-  <script src="js/game.js?v=20261225h"></script>
+  <script src="js/name.js?v=20261225j"></script>
+  <script src="js/sound.js?v=20261225j"></script>
+  <script src="js/shop.js?v=20261225j"></script>
+  <script src="js/truffles.js?v=20261225j"></script>
+  <script src="js/art.js?v=20261225j"></script>
+  <script src="js/baked.js?v=20261225j"></script>
+  <script src="js/friends.js?v=20261225j"></script>
+  <script src="js/game.js?v=20261225j"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

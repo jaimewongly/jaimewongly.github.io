@@ -34,6 +34,47 @@ window.SHOP = (() => {
     mabel: { name: "Mabel", tea: "Blackberry and rose", treat: "rose", cup: "#b0668a", tin: T("blue", "flower", "square", 1), says: "A parcel of berries, with a bow on." },
   };
   const IDS = Object.keys(REG);
+  // each regular's usual cup (a fine-china key, see ART.CHINA_CUPS) and toppings (sugar is a count of cubes, 0 to 3).
+  // Milk turns the tea milky. Every regular takes at least one topping.
+  const USUAL = {
+    capy: ["ws", { lemon: 1 }], tumble: ["pg", { milk: 1, honey: 1 }], baba: ["wr", { milk: 1, sugar: 2 }],
+    skunky: ["ph", { honey: 1 }], leelee: ["sh", { sugar: 1 }], jingles: ["yb", { sugar: 3 }],
+    pip: ["bd", { lemon: 1, mint: 1 }], daisy: ["yb", { milk: 1, sugar: 1 }], snowball: ["br", { mint: 1 }],
+    snowpig: ["pg", { honey: 1, sugar: 1 }], hazel: ["sr", { milk: 1 }], lion: ["br", { honey: 1, lemon: 1, sugar: 2 }],
+    gator: ["sh", { mint: 1, lemon: 1 }], camel: ["bd", { milk: 1, sugar: 2 }], pepper: ["ws", { honey: 1, lemon: 1 }],
+    luigi: ["wb", { milk: 1, sugar: 1 }], lenteja: ["ph", { honey: 1 }], cheese: ["yb", { sugar: 1 }], mabel: ["pg", { lemon: 1, sugar: 1 }],
+  };
+  for (const id of Object.keys(REG)) { const u = USUAL[id] || ["wr", { sugar: 1 }]; REG[id].china = u[0]; REG[id].tops = Object.assign({ lemon: 0, honey: 0, mint: 0, milk: 0, sugar: 0 }, u[1]); }
+  const CUP_KEYS = ["wr", "wb", "ws", "pg", "ph", "br", "bd", "sh", "sr", "yb"];
+  const base = (k) => k.replace("+", "");
+  const twinCup = (k) => (k.endsWith("+") ? base(k) : k + "+");
+  // the six cups on the dresser: the wanted one, and five others. Cups that share its body colour or its print come
+  // first, so there is something to look at; on the trickier days (level 4 up) its near-twin, with one more gold band, is there too.
+  function rack(cup, level, seed) {
+    const r = rng(seed + ":rack"), CH = window.ART && ART.CHINA_CUPS, out = [cup];
+    const like = (k) => CH && CH[k] && CH[base(cup)] && (CH[k][0] === CH[base(cup)][0] || CH[k][1] === CH[base(cup)][1]);
+    if (level >= 4) out.push(twinCup(cup));
+    const rest = shuffle(r, CUP_KEYS.filter((k) => k !== base(cup)));
+    for (const k of rest.filter(like).concat(rest.filter((k) => !like(k)))) { if (out.length >= 6) break; if (!out.includes(k)) out.push(k); }
+    const cups = shuffle(r, out);
+    return { cups, want: cups.indexOf(cup) };
+  }
+  // the chocolates on the stand: 5, 4 and 3 a tier, round the plates. The wanted one is somewhere on it, and a look-alike
+  // or two (same shell colour) are there too, any day. turn: the stand's starting turn, which usually leaves the
+  // wanted one round the back, so it has to be spun into view.
+  const SHELL = { rose: "w", coconut: "w", vanilla: "w", sakura: "w", caramel: "m", hazelnut: "m", pbcup: "m", chestnut: "m", maple: "m", coffee: "m",
+    cherry: "d", mint: "d", pistachio: "d", orange: "d", truffle: "d", bark: "d" };
+  function stand(treat, level, seed) {
+    const r = rng(seed + ":stand"), all = Object.keys(SHELL).filter((k) => k !== treat);
+    const like = shuffle(r, all.filter((k) => SHELL[k] === SHELL[treat])), other = shuffle(r, all.filter((k) => SHELL[k] !== SHELL[treat]));
+    const pickN = like.slice(0, 2).concat(other).slice(0, 11);
+    const list = shuffle(r, [treat].concat(pickN));
+    const tiers = [list.slice(0, 5), list.slice(5, 9), list.slice(9, 12)];
+    const at = tiers.findIndex((t) => t.includes(treat)), i = tiers[at].indexOf(treat), n = tiers[at].length;
+    // start with the wanted one turned somewhere from the side to the back (from 100 to 260 degrees round from the front)
+    const turn = 100 + Math.floor(r() * 160) - (i * 360) / n;
+    return { tiers, want: [at, i], turn };
+  }
 
   // ---------- steady dice ----------
   function hash(str) {
@@ -162,7 +203,8 @@ window.SHOP = (() => {
     const me = REG[o.friend], targets = [me.tin];
     let plus = null;
     if (o.two) { const r = rng(o.seed + ":plus"); plus = pick(r, IDS.filter((id) => id !== o.friend)); targets.push(REG[plus].tin); }
-    return { friend: o.friend, plus, targets, level: o.level, shelf: shelf(targets, o.level, o.seed) };
+    return { friend: o.friend, plus, targets, level: o.level, shelf: shelf(targets, o.level, o.seed),
+      cup: me.china, tops: me.tops, treat: me.treat, rack: rack(me.china, o.level, o.seed), stand: stand(me.treat, o.level, o.seed) };
   }
   // twelve tins for the closing-time shelf: today's teas first, then other regulars' tins
   function display(ids, seed) {
@@ -171,5 +213,5 @@ window.SHOP = (() => {
     return shuffle(r, out);
   }
 
-  return { LIDS, SHAPES, MOTIFS, REG, IDS, key, diffs, hash, rng, pick, shuffle, shelf, hintAttr, dayPlan, dailyPlan, levelAt, guests, order, display };
+  return { LIDS, SHAPES, MOTIFS, REG, IDS, CUP_KEYS, SHELL, rack, stand, key, diffs, hash, rng, pick, shuffle, shelf, hintAttr, dayPlan, dailyPlan, levelAt, guests, order, display };
 })();
