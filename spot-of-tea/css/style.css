@@ -1,0 +1,196 @@
+/* Spot of Tea: a calm matcha wall with tea-leaf sprigs. Flat fills, the house brown outline, no gradients, gloss, blur or glow. */
+:root {
+  --outline: #7a4e32; --ink: #5a4636; --ink-soft: #8a6a55; --cream: #fffaf3;
+  --title: #d9604f; --accent-deep: #c9654f; --coral-l: #ffd9cf;
+  --green: #9bd583; --green-deep: #7cc46a; --green-ink: #3d6b33;
+  --ledge: #bfd3a4; --ledge-deep: #a9c08c; --wallc: #dcebc6;
+  --pw: 340px;   /* the width of one picture, set by the game to fit the screen */
+}
+.hf { --hf-title: #d9604f; --hf-tag: #8a6a55; --hf-shadow: #bfd3a4; }
+.hf, .hf { padding-top: max(14px, var(--house-top, 0px)); }   /* room under the iPhone clock; with no notch, the header's own spacing */
+@media (min-width: 700px) { .hf, .hf { padding-top: max(18px, var(--house-top, 0px)); } }
+/* the teacup ornament sits on the plate's corner, tucked in so it stays clear of the notch */
+.hf .hf-orn { left: -13px; top: -9px; width: 30px; height: 30px; }
+.hf .hf-orn .c-steam path { animation: steam 3.4s ease-in-out infinite; }
+.hf .hf-orn .c-steam path + path { animation-delay: 1.2s; }
+@keyframes steam { 0%, 100% { opacity: .25; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-2px); } }
+.hf .hf-gap { display: block; flex: none; }
+@media (max-width: 374px) { .hf .hf-gap { display: none; } }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; overscroll-behavior: none; }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; font-family: "Fredoka", "Segoe UI", system-ui, sans-serif; color: var(--ink);
+  background-color: var(--wallc); -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+.screen { width: 100%; max-width: 560px; margin: 0 auto; padding: 0 12px calc(14px + env(safe-area-inset-bottom)); }
+
+/* ---------- house buttons ---------- */
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 16.5px; font-weight: 500; text-decoration: none;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--ledge); display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.btn.primary { background: var(--green); color: var(--green-ink); box-shadow: 0 3px 0 var(--green-deep); font-weight: 600; }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.btn.primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--green-deep); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.big { min-height: 50px; font-size: 19px; }
+.btn.wide { display: flex; width: 100%; margin: 0 0 10px; }
+.btn .hi, .btn svg { width: 22px; height: 22px; flex: none; }
+.btn:focus-visible, .mode:focus-visible, .size:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
+
+/* ---------- a picture of the shop ---------- */
+.pic { position: relative; width: var(--pw); aspect-ratio: 366 / 260; border: 3px solid var(--outline); border-radius: 16px; overflow: hidden; background: #fdf0d5;
+  box-shadow: 0 4px 0 var(--ledge-deep); touch-action: manipulation; }
+.pic svg.scene { display: block; width: 100%; height: 100%; }
+.face { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--cream); border: 2.5px solid var(--outline); overflow: hidden; }
+.face svg { width: 100%; height: 100%; display: block; }
+.bubble { position: relative; background: var(--cream); border: 2.5px solid var(--outline); border-radius: 16px; padding: 7px 11px 8px; font-size: 15px; line-height: 1.22; font-weight: 500; }
+.bubble::before { content: ""; position: absolute; left: -8px; top: 50%; width: 11px; height: 11px; margin-top: -6px; background: var(--cream);
+  border-left: 2.5px solid var(--outline); border-bottom: 2.5px solid var(--outline); transform: rotate(45deg); }
+
+/* ---------- the menu ---------- */
+#menu { --pw: 100%; padding-top: 6px; }
+.hero { margin-bottom: 12px; }
+.hero .pic { width: 100%; }
+.hello { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.hello .bubble { flex: 1; }
+.mode { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 14px; margin: 0 0 12px; border: 2.5px solid var(--outline); border-radius: 14px;
+  background: var(--cream); box-shadow: 0 3px 0 var(--ledge); }
+.mode:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.mode .hi { width: 30px; height: 30px; }
+.mode-t { flex: 1; display: grid; }
+.mode b { font-weight: 600; font-size: 18px; color: var(--title); }
+.mode small, .size small { font-size: 13.5px; color: var(--ink-soft); font-weight: 400; }
+.badge { font-size: 13.5px; font-weight: 500; background: #e3f3d6; color: var(--green-ink); border: 2px solid var(--outline); border-radius: 999px; padding: 1px 10px 2px; white-space: nowrap; }
+.pick-label { font-size: 15px; color: var(--ink); margin: 2px 2px 8px; font-weight: 500; }
+.pick-label .hi { width: 22px; height: 22px; }
+.sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.size { display: grid; justify-items: center; gap: 1px; padding: 9px 4px 8px; border: 2.5px solid var(--outline); border-radius: 14px; background: var(--cream); box-shadow: 0 3px 0 var(--ledge); }
+.size:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.size b { font-weight: 600; font-size: 17.5px; }
+.size .best { font-size: 12.5px; color: var(--ink-soft); min-height: 16px; }
+
+/* ---------- a puzzle ---------- */
+#game { flex: 1; display: flex; flex-direction: column; max-width: none; min-height: 0; }
+.prog { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 560px; margin: 0 auto 6px; }
+.btn.small { min-height: 36px; padding: 0 13px; font-size: 15px; position: relative; }
+.btn.small::after { content: ""; position: absolute; inset: -5px -4px; }   /* a full-size tap area for a small button */
+.pips { flex: 1; display: flex; justify-content: center; gap: 6px; min-width: 0; }
+.pips { gap: 5px; }
+.pips svg { width: 22px; height: 22px; flex: none; overflow: visible; }
+/* which puzzle this is: a read-out beside the first tab, not a button */
+.kind { position: absolute; right: 12px; top: 1px; font-size: 13.5px; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
+.pics { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 0; position: relative; }
+.pics.side { flex-direction: row; gap: 14px; }
+.pics.merged #wrapA { position: absolute; visibility: hidden; }
+body.playing { height: 100dvh; }
+.picwrap { position: relative; }
+.tab { position: relative; z-index: 1; display: inline-flex; align-items: baseline; gap: 6px; height: 24px; margin: 0 0 -3px 14px; padding: 1px 12px 0; border: 2.5px solid var(--outline); border-bottom: 0;
+  border-radius: 11px 11px 0 0; font-weight: 600; font-size: 14.5px; line-height: 19px; background: var(--cream); color: var(--ink-soft); }
+.tab.now { background: var(--coral-l); color: var(--outline); }
+.tab.now span { font-weight: 500; font-size: 13px; }
+.tab.done { background: #e3f3d6; color: var(--green-ink); }
+.pic.play { cursor: pointer; }
+.pic.shake { animation: shake .15s linear; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.bot { display: flex; align-items: center; gap: 9px; width: 100%; max-width: 560px; margin: 8px auto 0; min-height: 52px; }
+.bot .bubble { flex: 1; min-width: 0; }
+.bot .btn { flex: none; padding: 0 13px 0 10px; }
+
+/* Rosie's steam, a little life; the steam puff of a hint */
+.scene .r-steam path { animation: steam 3.4s ease-in-out infinite; }
+.scene .r-steam .st2 { animation-delay: 1.3s; }
+.scene .rosie { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .35s ease-out; }
+.scene .rosie.lean-l { transform: rotate(-7deg); }
+.scene .rosie.lean-r { transform: rotate(7deg); }
+.scene .puff { transform-box: fill-box; transform-origin: 50% 50%; animation: puff 1.1s ease-in-out infinite; }
+@keyframes puff { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.08); } }
+.scene .ring { transform-box: fill-box; transform-origin: 50% 50%; animation: ring .3s ease-out; }
+@keyframes ring { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.scene .ring.still { animation: none; }
+.scene .it.pop { transform-box: fill-box; transform-origin: 50% 50%; animation: pop .34s ease-out; }
+@keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+/* ---------- the win ---------- */
+.win-host { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; }
+.win-host.catch { pointer-events: auto; cursor: pointer; }
+.win-host .bit { position: absolute; top: -30px; width: 16px; height: 16px; }
+.win-host .bit svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 2px 12px; }
+.endcard { position: fixed; left: 50%; top: 50%; z-index: 55; width: min(340px, calc(100% - 28px)); transform: translate(-50%, -50%);
+  background: var(--cream); border: 3px solid var(--outline); border-radius: 22px; box-shadow: 0 5px 0 var(--ledge-deep); padding: 12px 14px 14px; text-align: center; animation: card .35s ease-out; }
+@keyframes card { 0% { transform: translate(-50%, -44%); opacity: 0; } 100% { transform: translate(-50%, -50%); opacity: 1; } }
+.end-art { width: 74px; height: 74px; margin: -48px auto 4px; border-radius: 50%; overflow: hidden; background: var(--cream); border: 3px solid var(--outline); }
+.end-art svg { width: 100%; height: 100%; display: block; }
+.end-title { font-size: 25px; font-weight: 600; color: var(--title); line-height: 1.15; }
+.end-sub { font-size: 15.5px; color: var(--ink-soft); margin: 4px 0 11px; line-height: 1.3; }
+.end-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.end-btns .btn { font-size: 16px; padding: 0 13px; }
+.mini-next { position: fixed; z-index: 30; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+
+/* ---------- dialogs ---------- */
+.sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
+  max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 16px 18px 18px; box-shadow: 0 6px 0 var(--ledge-deep); }
+.sheet::backdrop { background: rgba(72, 92, 52, .35); }
+.sheet h2 { margin: 0 0 6px; color: var(--title); font-weight: 600; outline: none; }
+.sheet p { margin: 8px 0; line-height: 1.4; }
+.sheet form { text-align: center; margin-top: 12px; }
+.rules { padding-left: 22px; margin: 10px 0; display: grid; gap: 8px; line-height: 1.35; }
+.small-print { font-size: 14px; color: var(--ink-soft); }
+.opt { display: flex; gap: 12px; align-items: center; margin: 12px 0; font-size: 17px; cursor: pointer; }
+.opt input { width: 22px; height: 22px; accent-color: var(--accent-deep); flex: none; }
+/* how to play: two little shelves; the changed tin gets tapped and pops back */
+.how { display: flex; justify-content: center; gap: 12px; margin: 6px 0 2px; }
+.how .hw { flex: 1; max-width: 170px; text-align: center; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+.how svg { display: block; width: 100%; border: 2.5px solid var(--outline); border-radius: 12px; background: #fdf0d5; }
+.how .h-wrong { animation: how-wrong 4.4s linear infinite; }
+.how .h-right { animation: how-right 4.4s linear infinite; }
+.how .h-tap { transform-box: fill-box; transform-origin: 50% 50%; animation: how-tap 4.4s ease-out infinite; }
+.how .h-ring { animation: how-right 4.4s linear infinite; }
+@keyframes how-wrong { 0%, 44% { opacity: 1; } 46%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes how-right { 0%, 44% { opacity: 0; } 46%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes how-tap { 0%, 24% { opacity: 0; transform: scale(1.8); } 34%, 44% { opacity: 1; transform: scale(1); } 52%, 100% { opacity: 0; transform: scale(1); } }
+
+/* ---------- small and short phones ---------- */
+@media (max-width: 359px) {
+  .screen { padding-left: 9px; padding-right: 9px; }
+  .pips { gap: 3px; } .pips svg { width: 17px; height: 17px; }
+  .bubble { font-size: 14px; padding: 6px 9px 7px; }
+  .bot { gap: 7px; } .bot .btn { padding: 0 10px 0 7px; font-size: 15.5px; }
+  .size b { font-size: 16px; } .mode b { font-size: 17px; }
+}
+@media (max-height: 699px) {
+  .hf .hf-tag { display: none; }
+  .hf { padding-bottom: 5px; }
+  .tab { height: 18px; font-size: 12.5px; line-height: 14px; padding: 0 10px; border-width: 2px; }
+  .tab.now span { font-size: 12px; }
+  .pics { gap: 5px; }
+  .prog { margin-bottom: 3px; }
+  .bot { margin-top: 5px; min-height: 46px; }
+  #game .bubble { font-size: 13px; line-height: 1.16; padding: 5px 9px 6px; max-height: 44px; overflow: hidden; }
+  .end-art { display: none; }
+  #game.screen { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+}
+/* a phone held sideways, and tablets: the puzzle may use the whole width */
+@media (min-width: 700px) {
+  #menu.screen { max-width: 620px; }
+  .prog, .bot { max-width: 760px; }
+  .bubble { font-size: 16.5px; }
+  .end-btns .btn { font-size: 17.5px; min-height: 48px; padding: 0 16px; }
+  .endcard { width: min(440px, calc(100% - 28px)); }
+  .sheet { max-width: min(600px, calc(100% - 48px)); padding: 20px 28px 22px; font-size: 17.5px; }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  .tab { height: 28px; font-size: 16.5px; line-height: 23px; } .tab.now span { font-size: 15px; }
+  .pips svg { width: 24px; height: 24px; } .pips { gap: 8px; }
+  .bot { min-height: 60px; margin-top: 12px; } .face { width: 54px; height: 54px; }
+  .bot .btn, .btn.small { min-height: 48px; font-size: 18px; }
+  .kind { font-size: 16px; top: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hf .hf-orn .c-steam path, .scene .r-steam path, .scene .puff, .scene .ring, .scene .it.pop, .pic.shake, .endcard { animation: none; }
+  .scene .rosie { transition: none; }
+  .how .h-wrong, .how .h-tap { animation: none; opacity: 0; }
+  .how .h-right, .how .h-ring { animation: none; opacity: 1; }
+}
