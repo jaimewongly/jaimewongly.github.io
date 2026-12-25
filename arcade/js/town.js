@@ -229,7 +229,6 @@
     }
     view = { layout, vb, aspect };
     $("map").innerHTML = svg.replace(/<\/svg>\s*$/, tapLayer(layout) + "</svg>");
-    newPalPost();   // the "new friend" post by the clock tower (further down)
     motion($("map").querySelector("svg"));
     drawSpot();
   }
@@ -464,6 +463,28 @@
   const where = (g) => { const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
   const PAPER = ["#fffaf3", "#fff1c4", "#ffe1e6", "#dff1fb"], PIN = ["#f0745c", "#8fd0f2", "#ffd166", "#9fe0b8", "#f9aebd"], TILT = [-3, 2.5, 2, -2.5, -2, 3];
   let board = null, bPages = [], bAt = 0;
+  // "New friend in town!" (Jaime, 2026-12-24): when a friend moves in, the same board carries one more kind of paper, with
+  // their face, a hello and where to find them. It is all in this list; a friend is on the board until their last day,
+  // on the board's own rules: never on a first visit, and once it has been closed it is seen (arcade.pals: the ids seen).
+  // With two new games or fewer the friend shares their page; with more, the friend has the last page.
+  // (Snowball the white pig's id is "snowpig": "snowball" is the polar bear, shown as Pudding.)
+  const NEW_PALS = [
+    { id: "snowpig", name: "Snowball", until: "2027-01-31", img: "img/friends/party-snowpig.png",
+      hello: "He rides the balloon in Lofty, and he loves anything that spins.",
+      links: [["Play Lofty", "/balloon-heights/"], ["Dress him up", "/dress-up/"]] },
+  ];
+  function palList() {
+    if (q.get("board") === "demo") return q.get("pal") ? NEW_PALS.slice() : [];
+    if (q.get("board") === "show") return NEW_PALS.slice();
+    const back = raw("arcade.board") || raw("arcade.lastVisit") || raw("arcade.towntip") || raw("arcade.townseen") || Object.keys(tapped).length;
+    if (!back) { palsSeen(); return []; }   // a first visit: nothing
+    let seen = []; try { const v = json("arcade.pals"); if (Array.isArray(v)) seen = v; } catch (e) { /* none */ }
+    const now = dayStr(new Date());
+    return NEW_PALS.filter((p) => !seen.includes(p.id) && now <= p.until);
+  }
+  function palsSeen() { put("arcade.pals", NEW_PALS.map((p) => p.id)); }
+  const palPaper = (p, k) => `<div class="bn bn-pal" style="--tilt:${k % 2 ? 1.5 : -1.5}deg;--paper:#fffaf3;--pin:#ffd166;--k:${k}"><i class="pin"></i><img src="${p.img}" alt="" width="157" height="220" decoding="async">
+      <div><b>Say hello to ${esc(p.name)}!</b><small>${esc(p.hello)}</small><span class="bn-go">${p.links.map(([t, u]) => `<a href="${u}" data-pal="${p.id}">${esc(t)}</a>`).join("")}</span></div></div>`;
   function boardList() {
     if (q.get("board") === "demo") return BASE.slice().sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0)).slice(0, +(q.get("n") || 4));
     const seen = raw("arcade.board"), last = raw("arcade.lastVisit");
@@ -490,12 +511,17 @@
     const st = `--tilt:${TILT[k % TILT.length]}deg;--paper:${PAPER[k % PAPER.length]};--pin:${PIN[k % PIN.length]};--k:${k}`;
     if (n.more != null) return `<button type="button" class="bn bn-more" data-bpage="next" style="${st}"><i class="pin"></i><b>...and ${n.more} more new game${n.more === 1 ? "" : "s"}!</b>
       <svg viewBox="0 0 46 22" width="46" height="22" aria-hidden="true"><path d="M3 11 H35 M27 3 L37 11 L27 19" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><small>tap to turn the page</small></button>`;
+    if (n.pal) return palPaper(n.pal, k);
     if (n.lots) return `<div class="bn bn-more bn-lots" style="${st}"><i class="pin"></i><b>and lots more!</b><small>Search the town to find them all</small></div>`;
     const g = n.g;
     return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}"><i class="pin"></i><img src="${g.img}" alt="" width="480" height="480" decoding="async"><b>${esc(g.name)}</b><small>${esc(where(g))}</small></a>`;
   }
   function drawBoard() {
-    const pg = bPages[bAt], big = bPages.length === 1 && pg.length <= 4, many = bPages.length > 1;
+    const pg = bPages[bAt], big = (bPages.length === 1 && pg.length <= 4) || pg.every((n) => n.pal), many = bPages.length > 1;
+    const pals = pg.filter((n) => n.pal).length;
+    board.querySelector(".nb-sign").classList.toggle("long", pals === pg.length);
+    board.querySelector(".nb-foot").hidden = !many && pals === pg.length;   // the letter is about the games
+    board.querySelector(".nb-sign b").textContent = !pals ? "New games!" : pals === pg.length ? (pals > 1 ? "New friends in town!" : "New friend in town!") : "New in town!";
     const cork = board.querySelector(".nb-cork");
     cork.className = `nb-cork ${big ? "big" : "small"} n${pg.length}`;
     board.querySelector(".nb-notes").innerHTML = pg.map(paper).join("");
@@ -504,15 +530,15 @@
       : `<div class="nb-letter"><i class="pin"></i><svg viewBox="0 0 30 22" width="30" height="22" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="19" rx="3" fill="#ffd9a0" stroke="#7a4e32" stroke-width="2.5"/><path d="M2.5 3 L15 12.5 L27.5 3" fill="none" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="12.5" r="3" fill="#f0745c" stroke="#7a4e32" stroke-width="1.8"/></svg><span>Welcome back! Find them in town, or search for them up top.</span></div>`;
     board.classList.remove("turn"); void board.offsetWidth; board.classList.add("turn");
   }
-  function boardSeen() { if (newest) put("arcade.board", newest); }
+  function boardSeen() { if (newest) put("arcade.board", newest); palsSeen(); }
   function closeBoard() {
     if (!board) return;
     boardSeen(); const b = board; board = null; document.body.classList.remove("board-open");
     b.classList.add("out"); setTimeout(() => b.remove(), 220);
   }
   function openBoard() {
-    const list = boardList(); if (!list.length) return false;
-    bPages = boardPages(list); bAt = 0;
+    const pals = palList().map((pal) => ({ pal })), list = boardList(); if (!list.length && !pals.length) return false;
+    bPages = !list.length ? [pals] : pals.length && list.length <= 2 ? [pals.concat(list.map((g) => ({ g })))] : boardPages(list).concat(pals.length ? [pals] : []); bAt = 0;
     board = document.createElement("div");
     // the dialog is the whole dimmed overlay, not the board: the app (cozy-arcade-app's app-bridge.js) pads a dialog
     // clear of the notch and lets it scroll, and a board that scrolled would clip its own sign and X
@@ -531,6 +557,7 @@
       if (t.closest("[data-bclose]") || !t.closest(".nb")) { e.preventDefault(); buzz("light"); closeBoard(); return; }
       const pgb = t.closest("[data-bpage]");
       if (pgb) { e.preventDefault(); buzz("light"); const n = bAt + (pgb.dataset.bpage === "prev" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } return; }
+      if (t.closest("a[data-pal]")) { buzz("select"); boardSeen(); return; }   // the link goes on
       const a = t.closest("a[data-bid]");
       if (a) { buzz("select"); tapped[a.dataset.bid] = Date.now(); put("arcade.played", tapped); boardSeen(); return; }   // the link goes on to the game
       // the cork, the frame, the sign: nothing
@@ -549,69 +576,6 @@
     }
   }, true);
   addEventListener("pagehide", () => { if (board) boardSeen(); });
-
-  // ---------- the "new friend" post (Jaime, 2026-12-24) ----------
-  // When a friend moves in, a little wooden post stands in the Town Square, right of the clock tower, with their face
-  // on a pinned paper. Tap it for a small card that says hello; tap the town or the X to close. It is all in this one
-  // list: add a friend here and the post shows them until their last day; with nobody on it there is no post at all.
-  // (Snowball the white pig's id is "snowpig": "snowball" is the polar bear, shown as Pudding.)
-  const NEW_PALS = [
-    { id: "snowpig", name: "Snowball", until: "2027-01-31", img: "img/friends/party-snowpig.png", size: [157, 220], face: [3, 30, 152, 122],
-      hello: "He rides the balloon in Lofty, and he loves anything that spins.",
-      links: [["Play Lofty", "/balloon-heights/"], ["Dress him up", "/dress-up/"]] },
-  ];
-  const newPal = () => { const pal = q.get("newpal"), now = dayStr(new Date()); return NEW_PALS.find((p) => (pal ? p.id === pal : now <= p.until)) || null; };
-  let palCard = null;
-  function newPalPost() {
-    const p = newPal(), svg = $("map").querySelector("svg"), L = view && T.LAYOUTS[view.layout];
-    if (!p || !svg || !L || !L.pos || !L.pos.clock) return;
-    const K = L.K || 1, x = L.pos.clock[0] + 44 * K, y = L.pos.clock[1] + 5 * K, [fx, fy, fw, fh] = p.face;
-    const INKS = `stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
-    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    g.setAttribute("class", "newpal"); g.setAttribute("role", "button"); g.setAttribute("tabindex", "0");
-    g.setAttribute("aria-label", `Notice: a new friend has moved in. Say hello to ${p.name}`);
-    g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${K})`);
-    g.innerHTML = `<rect class="np-hit" x="-21" y="-44" width="42" height="48" rx="8" fill="#fff" fill-opacity="0"/>
-      <path d="M-10,-12 V0 M10,-12 V0" fill="none" stroke="#7a4e32" stroke-width="5.4" stroke-linecap="round"/><path d="M-10,-12 V0 M10,-12 V0" fill="none" stroke="#c98a52" stroke-width="2" stroke-linecap="round"/>
-      <rect x="-16" y="-37" width="32" height="27" rx="3.5" fill="#c98a52" ${INKS}/><rect x="-12.6" y="-33.6" width="25.2" height="20.2" rx="1.6" fill="#e2b27a"/>
-      <path d="M-19,-37 L0,-44 L19,-37Z" fill="#f0745c" ${INKS}/>
-      <g transform="rotate(-4 0 -23)"><rect x="-10.5" y="-32.4" width="21" height="18" rx="1.4" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.3"/>
-        <svg x="-9.4" y="-30.4" width="18.8" height="15.1" viewBox="${fx} ${fy} ${fw} ${fh}"><image href="${p.img}" width="${p.size[0]}" height="${p.size[1]}"/></svg></g>
-      <circle cx="0" cy="-33" r="2.3" fill="#ffd166" stroke="#7a4e32" stroke-width="1.2"/>`;
-    g.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (tipShown === "A") dismissTip(); buzz("select"); openPal(p); });
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openPal(p); } });
-    svg.appendChild(g);
-  }
-  function closePal() {
-    if (!palCard) return;
-    const c = palCard; palCard = null; if (!board) document.body.classList.remove("board-open");
-    c.classList.add("out"); setTimeout(() => c.remove(), 220);
-    const post = $("map").querySelector(".newpal"); if (post) post.focus({ preventScroll: true });
-  }
-  function openPal(p) {
-    if (palCard || board) return;
-    palCard = document.createElement("div"); palCard.className = "nb-dim np-dim";
-    palCard.setAttribute("role", "dialog"); palCard.setAttribute("aria-modal", "true"); palCard.setAttribute("aria-labelledby", "np-h");
-    palCard.innerHTML = `<div class="np" tabindex="-1"><button type="button" class="nb-x" data-npclose aria-label="Close the notice">${X}</button>
-      <i class="pin"></i><img src="${p.img}" alt="" width="${p.size[0]}" height="${p.size[1]}" decoding="async">
-      <h2 id="np-h">A new friend has moved in!</h2><p>Say hello to <b>${esc(p.name)}</b>. ${esc(p.hello)}</p>
-      <div class="np-go">${p.links.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("")}</div></div>`;
-    document.body.appendChild(palCard); document.body.classList.add("board-open");
-    palCard.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (e.target.closest("a")) { buzz("select"); return; }   // the link goes on
-      if (e.target.closest("[data-npclose]") || !e.target.closest(".np")) { e.preventDefault(); buzz("light"); closePal(); }
-    });
-    setTimeout(() => { const n = palCard && palCard.querySelector(".np"); if (n) n.focus({ preventScroll: true }); }, 60);
-  }
-  document.addEventListener("keydown", (e) => {
-    if (!palCard) return;
-    if (e.key === "Escape") { e.stopImmediatePropagation(); closePal(); }
-    else if (e.key === "Tab") {   // keep the keys inside the card while it's up
-      const f = [...palCard.querySelectorAll("a, button")], i = f.indexOf(document.activeElement);
-      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
-    }
-  }, true);
 
   // ---------- start ----------
   // being here is choosing Town: every "back to the arcade" link (index.html) now brings this visitor back here
