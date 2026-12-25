@@ -346,6 +346,7 @@
   // the cookie jar's surprise: its lid pops off (stylesheet) and a shower of real Cookie Box cookies arcs up and tumbles
   // down onto the counter with little bounces, then fades as the lid drops back on with a clink.
   // With reduced motion the lid just lifts and the cookies in the jar peek up (stylesheet).
+  const POOF = `<svg viewBox="-20 -20 40 40">${[[-8, 2, 8], [8, 3, 8.5], [0, -6, 10]].map(([x, y, r], n) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf0" stroke="#7a4e32" stroke-width="2.6" style="animation-delay:${n * .03}s"/>`).join("")}</svg>`;
   function cookieShower(sc) {
     if (calm()) { setTimeout(() => blip("ding"), 1100); return; }
     const C = A.CAFE, K = sc.getBoundingClientRect().width / C.w, N = 16, x0 = 228, y0 = 352, pics = treats.shower || [];
@@ -357,13 +358,16 @@
       const X = Math.max(14, Math.min(C.w - 14, x0 + dx)) - x0, at = (fx, y, r, o = 1) => ({ transform: `translate(${(fx * X * K).toFixed(1)}px, ${((y - y0) * K).toFixed(1)}px) translate(-50%, -50%) rotate(${r.toFixed(0)}deg)`, opacity: o });
       el.style.left = (100 * x0 / C.w).toFixed(2) + "%"; el.style.top = (100 * y0 / C.h).toFixed(2) + "%"; sc.appendChild(el);
       // up and out, down, a clear bounce and a little one, then a good rest on the counter before it fades
-      const a = el.animate([Object.assign(at(0, y0, 0, 0), { offset: 0 }), Object.assign(at(.12, y0 - 20, spin * .1), { offset: .05 }), Object.assign(at(.55, y0 - top, spin * .45), { offset: .22, easing: "ease-in" }), Object.assign(at(.9, land, spin * .9), { offset: .46, easing: "ease-out" }),
-        Object.assign(at(.96, land - 20, spin * .96), { offset: .53, easing: "ease-in" }), Object.assign(at(1, land, spin), { offset: .6, easing: "ease-out" }), Object.assign(at(1, land - 6, spin), { offset: .645, easing: "ease-in" }), Object.assign(at(1, land, spin), { offset: .69 }),
-        Object.assign(at(1, land, spin), { offset: .91 }), Object.assign(at(1, land - 5, spin, 0), { offset: 1 })],
-        { duration: 2800, delay: i * 12, easing: "linear", fill: "both" });
-      a.onfinish = () => el.remove(); setTimeout(() => el.remove(), 3400);
+      // each one rests on the counter, then pops away in its own little cloud, one after another like popcorn
+      const gone = 2150 + ((i * 7) % N) * 35, D = gone + 120, k = (o, ms, e) => Object.assign(o, { offset: ms / D }, e ? { easing: e } : {}), end = at(1, land, spin, 0); end.transform += " scale(.3)";
+      const a = el.animate([k(at(0, y0, 0, 0), 0), k(at(.12, y0 - 20, spin * .1), 140), k(at(.55, y0 - top, spin * .45), 616, "ease-in"), k(at(.9, land, spin * .9), 1288, "ease-out"),
+        k(at(.96, land - 20, spin * .96), 1484, "ease-in"), k(at(1, land, spin), 1680, "ease-out"), k(at(1, land - 6, spin), 1806, "ease-in"), k(at(1, land, spin), 1932),
+        k(at(1, land, spin), gone), k(end, D)], { duration: D, easing: "linear", fill: "both" });
+      a.onfinish = () => el.remove(); setTimeout(() => el.remove(), D + 400);
+      setTimeout(() => { if (!document.contains(sc)) return; const c = document.createElement("i"); c.className = "mu-ckpoof"; c.setAttribute("aria-hidden", "true"); c.innerHTML = POOF;
+        c.style.left = (100 * (x0 + X) / C.w).toFixed(2) + "%"; c.style.top = (100 * land / C.h).toFixed(2) + "%"; sc.appendChild(c); setTimeout(() => c.remove(), 460); if (i % 4 === 0) blip("pop", true); }, gone + 30);
       if (i % 2 === 0) setTimeout(() => { if (!document.contains(sc)) return; const c = document.createElement("i"); c.className = "mu-crumb"; c.setAttribute("aria-hidden", "true");   // a tiny puff of crumbs where it lands
-        c.style.left = (100 * (x0 + .9 * X) / C.w).toFixed(2) + "%"; c.style.top = (100 * (land + 6) / C.h).toFixed(2) + "%"; sc.appendChild(c); setTimeout(() => c.remove(), 520); }, 2800 * .46 + i * 12);
+        c.style.left = (100 * (x0 + .9 * X) / C.w).toFixed(2) + "%"; c.style.top = (100 * (land + 6) / C.h).toFixed(2) + "%"; sc.appendChild(c); setTimeout(() => c.remove(), 520); }, 1288);
     }
     [1290, 1340, 1400, 1470, 1680, 1760, 1930].forEach((ms, i) => setTimeout(() => { if (document.contains(sc)) blip(i % 2 ? "tap" : "nib"); }, ms));
     setTimeout(() => { if (document.contains(sc)) blip("ding"); }, 2800);

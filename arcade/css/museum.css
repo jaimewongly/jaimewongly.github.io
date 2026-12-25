@@ -180,6 +180,8 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-bg #muCafeFood.back .mu-food-in { animation: mu-food-back .4s ease-out; }
 .mu-bg .mu-poof { pointer-events: none; } .mu-bg .mu-poof circle { opacity: 0; transform-box: fill-box; transform-origin: center; }
 .mu-scene.poof .mu-bg .mu-poof circle { animation: mu-poof .85s ease-out both; }
+.mu-ckpoof { position: absolute; width: 8%; aspect-ratio: 1; z-index: 6; pointer-events: none; transform: translate(-50%, -50%); }
+.mu-ckpoof svg { display: block; width: 100%; height: 100%; overflow: visible; } .mu-ckpoof circle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: mu-poof .4s ease-out both; }
 .mu-scene.hint-food .mu-food-in { animation: mu-nudge 1s ease-in-out; }
 @keyframes mu-sip1 { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 30%, 62% { transform: translate(var(--sx, 7px), var(--sy, -36px)) rotate(var(--sr, 16deg)); } }
 .mu-scene.sip .mu-bg .mu-sip { animation: mu-sip1 2s ease-in-out; }
