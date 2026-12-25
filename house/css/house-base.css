@@ -1,0 +1,14 @@
+/* House base: the page rules every game needs, in one place. Load it first, before the game's own
+   stylesheets, so anything a game says about the same thing still wins (the :where() keeps these rules
+   as weak as a plain "html" or "body" rule).
+
+   1. No sideways scroll and no page zooming out: a wide element (a win effect, a long row) can never make
+      the page wider than the screen. html hides it and stops the pull/bounce; body clips it without
+      becoming a scroll box of its own.
+      <html data-house-scroll="own"> leaves this rule off, for a game that already manages the page's
+      scrolling itself on its body (a page that never scrolls, or a body that is its own scroll box).
+   2. Quick taps never double-tap zoom on iPhone. A game that handles touches itself (a canvas, a drag
+      board) sets touch-action: none on that element in its own CSS, as before. */
+:where(html:not([data-house-scroll="own"])) { overflow-x: hidden; overscroll-behavior: none; }
+:where(html:not([data-house-scroll="own"])) body { overflow-x: clip; }
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }

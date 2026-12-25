@@ -2,8 +2,8 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "pixel-pals-picross-v";
-const CACHE = PREFIX + "18";
-const SHELL = [ "./", "index.html", "css/house-frame.css", "css/style.css", "js/common.js", "js/hud.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "js/main.js", "js/play.js", "js/puzzles.js", "js/select.js", "js/sound.js" ];
+const CACHE = PREFIX + "19";
+const SHELL = [ "./", "../house/css/house-base.css", "index.html", "css/house-frame.css", "css/style.css", "js/common.js", "js/hud.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "js/main.js", "js/play.js", "js/puzzles.js", "js/select.js", "js/sound.js" ];
 const OUTSIDE = ["https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js", "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
