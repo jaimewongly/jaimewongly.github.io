@@ -4,6 +4,7 @@ A cozy spot-the-difference game for the Cozy Arcade. It is closing time and Rosi
 
 - **Endless shops, and one a day:** every shop is put together from parts by a seeded generator, so they never run out. Easy has 5 things to tidy, Medium 7, Hard 10. Today's shop is a Medium that is the same for everyone on that date.
 - **Fair by rule:** nothing changes behind Rosie, the dragon kettle or another item; changes sit at least a thumb apart; only one thing changes in a matching row (the tins, the hanging cups); colour changes use pairs that stay different for colour-blind players.
+- **Sneaky on Hard:** there are bold changes (something missing, a new colour) and subtle ones all over the shop: a print on the tea towel or the oven mitt, one lemon or one flower fewer, a lid or a handle gone, a picture hanging crooked, a label of a different shape. Easy mostly deals the bold ones, Hard mostly the subtle ones, and no corner of the shop gets more than three. Every change is measured to show clearly on a 320-wide phone.
 - **No pressure:** no timer on screen, no lives and no hint counts. A wrong tap is a tiny shake, a soft "tok" and Rosie tipping her head. Hint has Rosie lean and puff a little steam over one changed thing, as often as you like.
 - **The shop:** the "tea merchant" look: walnut, antique gold, soft burgundy, navy and bottle green. Rosie hosts in her Strawberry patch pattern. The treasures are a grandfather clock (five designs, one per shop), Jaime's brass dragon kettle (it never changes), a two-tier stand of Sweet Sleuth truffles, a faded heirloom Persian-style rug and a brass frame with a friend's photo.
 - **Friends:** nobody visits after hours, so the shop pictures have no friend in them. The photo frame shows one of the cast, and a difference may be whose photo it is (only ever a friend of a clearly different colour). Lenteja lives here: she sits at the table on the menu in her tea-shop best (a strawberry hat and a flower neckerchief). Tap her, Rosie, the kettle or the clock there for a little hello.
@@ -17,6 +18,7 @@ A cozy spot-the-difference game for the Cozy Arcade. It is closing time and Rosi
 - `js/win.js`: the win show. `js/sound.js`: soft sounds made in code, with haptics for the iPhone app.
 - `js/truffles.js`: the truffle drawings, a straight copy of Sweet Sleuth's (copy again if those change).
 - `js/friends.js`: the cast's portraits for the photo frame and Lenteja for the menu, baked from the Dress-Up Closet by `tools/bake-friends.html` (bake again if the closet's drawings change).
-- `tools/check.html`: makes hundreds of shops and checks every fairness rule (open it through a local web server; add `?boxes` to see the tap boxes, `?kit` to see the clocks).
+- `tools/check.html`: makes hundreds of shops in every scene and checks every fairness rule, and draws each distinct change at 320-wide size to count the pixels that differ (open it through a local web server; `?n=900` for a full run, `?scene=shop` for one scene, `?boxes` to see the tap boxes, `?kit` to see the clocks).
+- More scenes: a scene is an entry in `TEA_SCENE.SCENES` in `js/scene.js` (a layout of parts, its fixed things, its region words and its drawing); the parts, the puzzle maker and the fairness check are shared.
 
 Sister game: The Usual, Please shares the shop's look. Each game keeps its own copy of the art.

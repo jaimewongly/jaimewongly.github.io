@@ -79,7 +79,29 @@
 
   // ---------- a puzzle ----------
   // Rosie's line. A short phone has room for two short rows, so every line has a short form too
-  const say = (t, short) => { $("say").textContent = short && window.innerHeight < 700 ? short : t; };
+  const say = (t, short) => { $("say").textContent = pickLine(t, short); };
+  const pickLine = (t, short) => (short && window.innerHeight < 700 ? short : t);
+  // every line Rosie can say, as [long, short]. fit() measures them all so her row keeps one height for the whole board
+  const LINE = {
+    open: () => ["Closing time, and my shop's in a muddle! Tap anything that changed.", "My shop's in a muddle! Tap what changed."],
+    back: (left) => [`Welcome back! ${cap(WORDS[left])} more to tidy.`, ""],
+    found: (ch, left) => [`${ch.say} ${left === 1 ? "Just one more to tidy." : cap(WORDS[left]) + " more to tidy."}`, ch.say],
+    oops: (i) => [OOPS[i], OOPS_S[i] || OOPS[i]],
+    hint: (where) => [`Psst! Something's different ${where}. See my little puff of steam?`, `Psst! Look ${where}.`],
+    nudge: (where) => [`No rush at all. Maybe have a look ${where}.`, `No rush. Maybe look ${where}.`],
+    win: () => ["All tidy! Thank you. Time for a nice cup of tea.", "All tidy! Time for tea."],
+    tidy: () => ["All tidy!"],
+  };
+  function allLines() {
+    const n = G.puz.n, out = [LINE.open(), LINE.win(), LINE.tidy()];
+    for (let l = 1; l <= n; l++) out.push(LINE.back(l));
+    OOPS.forEach((_, i) => out.push(LINE.oops(i)));
+    for (const ch of G.puz.changes) {
+      out.push(LINE.hint(ch.region), LINE.nudge(ch.region));
+      for (let l = 1; l < n; l++) out.push(LINE.found(ch, l));
+    }
+    return out;
+  }
   async function start(mode, diff, seed, resume) {
     const puz = T.make(seed, diff);
     const known = new Set(puz.changes.map((c) => c.id));
@@ -90,7 +112,7 @@
     $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing");
     render(); fit(); resumeClock(); idle();
     const left = puz.n - G.found.size;
-    say(resume ? `Welcome back! ${cap(WORDS[left])} more to tidy.` : "Closing time, and my shop's in a muddle! Tap anything that changed.", resume ? "" : "My shop's in a muddle! Tap what changed.");
+    say(...(resume ? LINE.back(left) : LINE.open()));
     if (!resume) SND.chime();
     window.scrollTo(0, 0);
   }
@@ -156,7 +178,7 @@
     const left = G.puz.n - G.found.size;
     S.cur.found = [...G.found]; S.cur.ms = elapsed(); save();
     if (left === 0) return win();
-    say(`${ch.say} ${left === 1 ? "Just one more to tidy." : cap(WORDS[left]) + " more to tidy."}`, ch.say);
+    say(...LINE.found(ch, left));
   }
   const OOPS = ["Hmm, that looks the same to me. Have another look!", "Not that one. No rush at all.", "That one's just as it was."], OOPS_S = ["Hmm, that looks the same to me."];
   function wrong(pic) {
@@ -166,7 +188,7 @@
       document.querySelectorAll("#pics .scene .rosie").forEach((r) => { r.classList.remove("tilt"); void r.getBBox(); r.classList.add("tilt"); });   // Rosie tips her head: "hmm?"
     }
     G.wrongs++;
-    if (G.wrongs % 3 === 1) { const i = Math.floor(G.wrongs / 3) % OOPS.length; say(OOPS[i], OOPS_S[i] || OOPS[i]); }
+    if (G.wrongs % 3 === 1) { const i = Math.floor(G.wrongs / 3) % OOPS.length; say(...LINE.oops(i)); }
   }
 
   // ---------- hints: Rosie leans and puffs a little steam over one changed thing. Free, and never counted ----------
@@ -187,7 +209,7 @@
     const g = addG(fxOf($("picB")), `<g class="puff">${cloud(tx, ty, 0.95, 1.8)}${sparkle(Math.min(T.W - 8, tx + 17), Math.max(7, ty - 9), 4.5)}</g>`, "hintfx"); g.style.pointerEvents = "none";
     $("picB").querySelector(".rosie").classList.add(tx < 209 ? "lean-l" : "lean-r");
     SND.hint();
-    say(`Psst! Something's different ${ch.region}. See my little puff of steam?`, `Psst! Look ${ch.region}.`);
+    say(...LINE.hint(ch.region));
     hintT = setTimeout(clearHint, 5200);
   }
   // a kind nudge after a long quiet spell
@@ -197,7 +219,7 @@
     idleT = setTimeout(() => {
       if (!G || G.won || document.hidden) return;
       const un = G.puz.changes.filter((c) => !G.found.has(c.id)); if (!un.length) return;
-      const where = un[Math.floor(Math.random() * un.length)].region; say(`No rush at all. Maybe have a look ${where}.`, `No rush. Maybe look ${where}.`);
+      const where = un[Math.floor(Math.random() * un.length)].region; say(...LINE.nudge(where));
     }, 32000);
   }
 
@@ -218,7 +240,7 @@
     save();
     $("tabB").classList.add("done"); $("tabB").innerHTML = "<b>All tidy!</b>";
     $("picA").classList.remove("play"); $("picB").classList.remove("play"); $("hintBtn").disabled = true;
-    say("All tidy! Thank you. Time for a nice cup of tea.", "All tidy! Time for tea.");
+    say(...LINE.win());
     TEA_WIN.play({ pics: $("pics"), wrapA: $("wrapA"), wrapB: $("wrapB"), pic: $("picB"), n: G.puz.n, side: $("pics").classList.contains("side"), host: $("winHost"), chip: $("skipChip"), done: showCard });
   }
   function showCard() {
@@ -257,7 +279,7 @@
 
   // ---------- fitting the two pictures to the screen ----------
   // stacked on a phone; side by side when that makes them bigger (a phone held sideways, an iPad)
-  // A phone held sideways has no height to spare: the Shops button and the cups sit in the header row, either side of the
+  // A phone held sideways has no height to spare: the Menu button and the cups sit in the header row, either side of the
   // name plate, and the row they had goes to the pictures.
   function headRow(g) {
     const on = !g.hidden && window.innerHeight <= 480 && window.innerWidth > window.innerHeight;
@@ -271,8 +293,22 @@
     pp.style.left = Math.round(x0) + "px"; pp.style.top = Math.round(mid - size / 2) + "px"; pp.style.width = Math.round(room) + "px";
     pp.style.setProperty("--pip", size + "px");
   }
+  // Rosie's row is as tall as the longest thing she can say on this board, at this width, from the start. Her lines run
+  // from one row to five on a narrow phone; if the row grew and shrank with them, the pictures above it would hop.
+  function holdSay() {
+    const bot = $("say").parentElement; bot.style.minHeight = "";
+    if (!G) return;
+    const m = $("say").cloneNode(false); m.removeAttribute("id"); m.removeAttribute("aria-live"); m.setAttribute("aria-hidden", "true");
+    m.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;width:${$("say").offsetWidth}px`;
+    $("game").appendChild(m);
+    let tall = 0;
+    for (const [t, short] of allLines()) { m.textContent = pickLine(t, short); tall = Math.max(tall, m.getBoundingClientRect().height); }
+    m.remove();
+    bot.style.minHeight = Math.ceil(Math.max(parseFloat(getComputedStyle(bot).minHeight) || 0, tall)) + "px";
+  }
   function fit() {
     const g = $("game"); headRow(g); if (g.hidden) return;
+    holdSay();
     const pics = $("pics"), tab = pics.querySelector(".tab"), th = (tab ? tab.offsetHeight : 24) - 3;
     const w = pics.clientWidth, h = pics.clientHeight, ar = T.W / T.H, gapV = parseFloat(getComputedStyle(pics).rowGap) || 8;
     const stacked = Math.min(w, ((h - gapV - 2 * th - 10) / 2) * ar), side = Math.min((w - 14) / 2, (h - th - 8) * ar);
@@ -302,7 +338,7 @@
   $("sizes").addEventListener("click", (e) => { const b = e.target.closest(".size"); if (b) { SND.pick(); start("endless", b.dataset.diff, freshSeed()); } });
   $("nextBtn").addEventListener("click", next);
   $("miniNext").addEventListener("click", next);
-  $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; undock(); $("miniNext").hidden = false; say("All tidy!"); });
+  $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; undock(); $("miniNext").hidden = false; say(...LINE.tidy()); });
   $("arcadeBtn").href = (window.HOUSE_KIT && HOUSE_KIT.ARCADE) || "../arcade/";
 
   // how to play: two tiny shelves; one tin changed colour, a tap puts it right. Reduced motion shows the last step.
