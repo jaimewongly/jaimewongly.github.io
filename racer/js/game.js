@@ -476,7 +476,7 @@
   function step() {
     stateT += DT;
     if (state === "count") {
-      if (stateT >= 3.6) { state = "race"; stateT = 0; SND.count(0); hud.count("Go!"); }
+      if (stateT >= 3.6) { state = "race"; stateT = 0; SND.count(0); hud.count("Go!"); MUSIC.race(); }   // music: the race tune starts on Go
       else { const n = 3 - Math.floor((stateT - 0.6)); if (stateT >= 0.6 && n !== step.lastN) { step.lastN = n; SND.count(n); hud.count(String(n)); } }
       if (opts.steer === "tilt") calibrate();   // straight is however you hold the phone during the countdown
       fxUpdate(DT);
@@ -516,6 +516,7 @@
     rescueCheck(DT);
     // lap chime
     const lap = Math.floor(player.d / T.LEN);
+    if (lap !== step.lap && step.lap != null && lap === K.laps - 1) MUSIC.finalLap();   // music: the final-lap lift
     if (lap !== step.lap) { if (step.lap != null && lap > 0 && lap < K.laps) { SND.lap(); banner(lap === K.laps - 1 ? "Last lap!" : `Lap ${lap + 1}`, 1.4); } step.lap = lap; }
     if (state === "finish" && stateT > 5) showResults();
     fxUpdate(DT);
@@ -853,6 +854,7 @@
     SND.unlock();
     if (opts.steer === "tilt") askTilt();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // Space must drift, not press the button again
+    MUSIC.hush();   // music: quiet for the countdown
     setupRace(); state = "count"; stateT = 0; step.lastN = null; step.lap = null; paused = false;
     show(null); syncSteerUI();
     banner(opts.steer === "tilt" ? "Hold your phone how you like it: that's straight" : opts.steer === "touch" ? "Hold the left or right side to steer" : "Arrow keys to steer, Space to drift", 2.6);
@@ -862,6 +864,7 @@
     const r = finishOrder.indexOf(player);
     banner(r === 0 ? "First place! What a drive!" : `Finished ${ORD[r]}!`, 3.5, "yay");
     SND.fanfare(); buzz(80);
+    MUSIC.hush();   // music: the fanfare has the finish to itself
   }
   const KIND = ["First place! Baba's waving the star flag for you!", "So close! A lovely second place.", "Third! Onto the podium you go.", "What a race! Fourth place.",
     "Lovely driving! Fifth place.", "Sixth, and every lap a joy.", "Seventh! The garden enjoyed the show.", "Eighth, with style! Fancy another go?"];
@@ -876,11 +879,13 @@
     $("resList").innerHTML = order.map((k, i) => `<li class="${k.isPlayer ? "me" : ""}"><b>${ORD[i]}</b><span class="mini">${FACE[k.f.id] || ""}</span><span class="nm">${k.f.name}${k.isPlayer ? " (you)" : ""}</span><span class="tm">${fmt(est(k))}</span></li>`).join("");
     $("resSweets").textContent = `${player.sweets} sweet${player.sweets === 1 ? "" : "s"} in the jar`;
     show("results");
+    MUSIC.results();   // music: the podium jingle
   }
   function pause(on) {
     if (state !== "race" && state !== "count" && state !== "finish") return;
     paused = on; show(on ? "pauseCard" : null); letGo();
     if (on) { SND.engineOff(); SND.driftOff(); }
+    MUSIC.pause(on);   // music: rests while paused
   }
   function togglePause() { pause(!paused); }
   $("pauseBtn").addEventListener("click", () => pause(true));
@@ -906,6 +911,7 @@
   // the menu: pick a friend, their own kart or a town kart, and how to steer
   function openMenu() {
     state = "menu"; show("menu"); $("banner").className = "banner";
+    MUSIC.menu();   // music: the menu tune
     const grid = $("pick");
     grid.innerHTML = FRIENDS.map((f) => `<button class="pal" data-id="${f.id}" aria-pressed="${f.id === opts.pick}"><span class="face">${FACE[f.id] || ""}</span><span class="nm">${f.name}</span></button>`).join("");
     grid.querySelectorAll(".pal").forEach((b) => b.addEventListener("click", () => { opts.pick = b.dataset.id; save(); grid.querySelectorAll(".pal").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); preview(); }));

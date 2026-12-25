@@ -1,0 +1,364 @@
+/* Tootle Rally: the music. Original tunes played live by the browser's synthesizer, made the same way as the
+ * museum's jazz band (arcade/js/museum-music.js): no audio files at all.
+ *
+ * Three tunes:
+ *  - race: "Windmill Garden Loop". A bouncy polka-ish romp in C at 144 beats a minute: a tin whistle tune, an
+ *    accordion on the off-beats (it takes the tune in the middle part), a plucky ukulele, an oom-pah bass and light
+ *    drums. 32 bars (A A' B A, about 53 s), looping with no seam.
+ *    The final lap gets a little brass-and-drum-roll sting, then the tune jumps up a key (to D) and a touch faster
+ *    (152), with a glockenspiel doubling the tune and a tambourine on top.
+ *  - menu: a calmer, lightly swung ukulele strum with the whistle, in G at 96 (16 bars, about 40 s, loops).
+ *  - results: a short podium jingle (about 7 s), then the menu tune carries on softly.
+ *
+ * The music sits under the game's sounds (engine, drift fizz, star chimes, boost whoosh): Jaime loves hearing the
+ * drift boost, so the band is quieter than the effects and is kept out of the fizz's high band.
+ * Music has its own switch in the pause menu, saved as localStorage "cozy.racer.music" ("0" = off); the game's
+ * Sound switch turns it off too. It starts on the first tap or key where the browser needs one, fades in quickly,
+ * stops while the page is hidden and comes back on return.
+ *
+ * Hooks for game.js: MUSIC.menu(), MUSIC.race(), MUSIC.finalLap(), MUSIC.hush(), MUSIC.results(), MUSIC.pause(on). */
+window.MUSIC = (function () {
+  "use strict";
+  const KEY = "cozy.racer.music";
+  const LEVEL = 0.03;   // the band's level into the house chain (see the note at render() for the measured loudness)
+
+  // ---------- writing the tunes down ----------
+  const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const midi = (s) => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return 12 * (+m[3] + 1) + PC[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0); };
+  // one bar of tune = 8 eighths: a note, "-" to hold the last note, "." for a rest
+  const tune = (bars) => bars.map((bar) => {
+    const out = {}; let last = null;
+    bar.trim().split(/\s+/).forEach((tok, e) => {
+      if (tok === "-") { if (last) last.len++; return; }
+      if (tok === ".") { last = null; return; }
+      last = { m: midi(tok), len: 1 }; out[e] = last;
+    });
+    return out;
+  });
+  const chords = (list) => list.map((c) => c.split("|").map((n) => { const m = /^([A-G][#b]?)(m?)$/.exec(n); return { pc: (midi(m[1] + "4") - 60 + 12) % 12, minor: !!m[2] }; }));
+
+  const RACE = {
+    bpm: 144, liftBpm: 152, swing: 0.5,
+    chords: chords([
+      "C", "Am", "F", "G", "C", "Am", "Dm|G", "C",
+      "C", "Am", "F", "G", "F", "G", "Em|Am", "Dm|G",
+      "F", "G", "Em", "Am", "F", "G", "Am", "G",
+      "C", "Am", "F", "G", "C", "Am", "Dm|G", "C",
+    ]),
+    lead: tune([
+      "G4 C5 E5 - G5 - E5 C5", "A5 - G5 E5 - C5 E5 -", "F5 - A5 - C6 - A5 F5", "G5 - - . D5 E5 F5 -",
+      "E5 G5 C6 - B5 - G5 E5", "A5 - C6 - A5 G5 E5 C5", "D5 - F5 - B4 - D5 G5", "C5 - E5 G5 C6 - . .",
+      "G4 C5 E5 - G5 - E5 C5", "A5 - G5 E5 - C5 E5 -", "F5 - A5 - C6 - A5 F5", "G5 - - . D5 E5 F5 -",
+      "A5 - A5 G5 F5 - A5 -", "G5 - B5 - D6 - B5 G5", "G5 - E5 - A5 - C6 -", "D6 - B5 - G5 - . .",
+      "A4 C5 F5 - A5 - F5 -", "B4 D5 G5 - B5 - G5 -", "B4 E5 G5 - B5 - G5 E5", "C5 E5 A5 - C6 - A5 -",
+      "C6 - A5 - F5 - A5 C6", "D6 - B5 - G5 - B5 D6", "E6 - C6 - A5 - C6 -", "D6 - - - G5 A5 B5 -",
+      "G4 C5 E5 - G5 - E5 C5", "A5 - G5 E5 - C5 E5 -", "F5 - A5 - C6 - A5 F5", "G5 - - . D5 E5 F5 -",
+      "E5 G5 C6 - B5 - G5 E5", "A5 - C6 - A5 G5 E5 C5", "D5 - F5 - B4 - D5 G5", "C5 - . G4 C5 - . .",
+    ]),
+  };
+  const MENU = {
+    bpm: 96, swing: 0.6,
+    chords: chords([
+      "G", "Em", "C", "D", "G", "Em", "C|D", "G",
+      "G", "Em", "C", "D", "C", "D", "Am|D", "G",
+    ]),
+    lead: tune([
+      "D5 - B4 - G4 - B4 D5", "E5 - - - D5 - B4 -", "C5 - E5 - G5 - E5 C5", "D5 - - - - - . .",
+      "B4 D5 G5 - F#5 - G5 -", "E5 - G5 - B5 - G5 -", "A5 - G5 - F#5 - E5 F#5", "G5 - - - - - . .",
+      "D5 - B4 - G4 - B4 D5", "E5 - - - D5 - B4 -", "C5 - E5 - G5 - E5 C5", "D5 - - - - - . .",
+      "E5 - G5 - C6 - B5 A5", "B5 - A5 - F#5 - D5 -", "C5 - E5 - D5 - F#5 -", "G5 - - - - - . .",
+    ]),
+  };
+  const RESULTS = {
+    bpm: 132, swing: 0.5, once: true, then: "menu",
+    chords: chords(["C", "F|G", "C", "C"]),
+    lead: tune(["G4 C5 E5 G5 C6 - G5 C6", "A5 - C6 A5 B5 - D6 B5", "C6 - - - - - - -", ". . . . . . . ."]),
+  };
+  const SONGS = { race: RACE, menu: MENU, results: RESULTS };
+
+  // ---------- the band: one per tune, everything into its own bus ----------
+  function Band(ctx, out, t0) {
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const gn = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
+    const bus = gn(0); bus.gain.setValueAtTime(0, t0); bus.gain.linearRampToValueAtTime(1, t0 + 0.25);
+    // mix -> warm low-pass (kept below the drift fizz's band) -> bus, with a short slap echo for a little garden air
+    const mix = gn(1), warm = ctx.createBiquadFilter(); warm.type = "lowpass"; warm.frequency.value = 4200; warm.Q.value = 0.5;
+    mix.connect(warm).connect(bus); bus.connect(out);
+    const send = gn(0.1), dl = ctx.createDelay(1), fb = gn(0.22), dark = ctx.createBiquadFilter();
+    dl.delayTime.value = 0.21; dark.type = "lowpass"; dark.frequency.value = 2200;
+    mix.connect(send).connect(dl).connect(dark).connect(fb).connect(dl); dark.connect(warm);
+    let noise = null;
+    const noiseBuf = () => {
+      if (!noise) { const n = ctx.sampleRate; noise = ctx.createBuffer(1, n, n); const d = noise.getChannelData(0); let s = 7; for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } }
+      return noise;
+    };
+    const osc = (type, f, t, end, to) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.connect(to); o.start(t); o.stop(end + 0.05); return o; };
+    const pluckEnv = (g, t, v, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); };
+    const holdEnv = (g, t, v, a, dur, rel) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.linearRampToValueAtTime(v * 0.75, t + Math.max(a + 0.01, dur)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + rel); };
+
+    // a tin whistle: a pure tone that scoops up into the note, with a little breath and a late vibrato
+    function whistle(m, t, dur, v) {
+      const f = hz(m), g = ctx.createGain(), end = t + dur + 0.12;
+      holdEnv(g, t, v, 0.02, dur, 0.09); g.connect(mix);
+      const o = osc("sine", f * 0.97, t, end, g); o.frequency.exponentialRampToValueAtTime(f, t + 0.035);
+      const h = gn(0.12); h.connect(g); const o2 = osc("sine", f * 2, t, end, h); o2.frequency.setValueAtTime(f * 1.94, t); o2.frequency.exponentialRampToValueAtTime(f * 2, t + 0.035);
+      if (dur > 0.25) { const lfo = ctx.createOscillator(), d = ctx.createGain(); lfo.frequency.value = 5.6; d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(f * 0.007, t + 0.3); lfo.connect(d); d.connect(o.frequency); lfo.start(t); lfo.stop(end); }
+      const s = ctx.createBufferSource(), bf = ctx.createBiquadFilter(), bg = ctx.createGain(); s.buffer = noiseBuf();
+      bf.type = "bandpass"; bf.frequency.value = Math.min(3800, f * 2); bf.Q.value = 2; pluckEnv(bg, t, v * 0.25, 0.07);
+      s.connect(bf).connect(bg).connect(mix); s.start(t, (t * 0.31) % 0.8); s.stop(t + 0.1);
+    }
+    // an accordion: two reeds a hair apart (the musette wobble), through a soft filter
+    function accordion(notes, t, dur, v, bright) {
+      const lp = ctx.createBiquadFilter(), g = ctx.createGain(); lp.type = "lowpass"; lp.frequency.value = bright || 1700; lp.Q.value = 0.7;
+      holdEnv(g, t, v, 0.014, dur, 0.06); lp.connect(g).connect(mix);
+      notes.forEach((m) => { const f = hz(m); osc("sawtooth", f * 0.9965, t, t + dur + 0.08, lp); osc("sawtooth", f * 1.0035, t, t + dur + 0.08, lp); });
+    }
+    // a ukulele strum: short bright plucks a few milliseconds apart
+    function uke(notes, t, v, up) {
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200; lp.connect(mix);
+      (up ? notes.slice().reverse() : notes).forEach((m, i) => {
+        const f = hz(m), st = t + i * 0.011, g = ctx.createGain(), k = ctx.createGain();
+        pluckEnv(g, st, v, 0.42); g.connect(lp); osc("triangle", f, st, st + 0.45, g);
+        pluckEnv(k, st, v * 0.35, 0.09); k.connect(lp); osc("square", f, st, st + 0.1, k);
+      });
+    }
+    function bass(m, t, dur, v) {
+      const f = hz(m), g = ctx.createGain(), h = ctx.createGain(), end = t + dur;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(v * 0.45, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, end);
+      g.connect(mix); osc("triangle", f, t, end, g);
+      h.gain.setValueAtTime(0.0001, t); h.gain.exponentialRampToValueAtTime(v * 0.3, t + 0.012); h.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.7); h.connect(mix); osc("sine", f * 2, t, end, h);   // an octave so phones can hear it
+    }
+    function glock(m, t, v) {
+      const f = hz(m), g = ctx.createGain(), k = ctx.createGain();
+      pluckEnv(g, t, v, 0.9); g.connect(mix); osc("sine", f, t, t + 0.95, g);
+      pluckEnv(k, t, v * 0.3, 0.2); k.connect(mix); osc("sine", f * 2.76, t, t + 0.25, k);
+    }
+    // a little brass section for the final-lap sting: detuned saws with the filter opening up
+    function brass(notes, t, dur, v) {
+      const lp = ctx.createBiquadFilter(), g = ctx.createGain(); lp.type = "lowpass"; lp.Q.value = 1.2;
+      lp.frequency.setValueAtTime(700, t); lp.frequency.exponentialRampToValueAtTime(3000, t + 0.08); lp.frequency.exponentialRampToValueAtTime(1600, t + dur);
+      holdEnv(g, t, v, 0.03, dur, 0.12); lp.connect(g).connect(mix);
+      notes.forEach((m) => { const f = hz(m); osc("sawtooth", f * 0.997, t, t + dur + 0.15, lp); osc("sawtooth", f * 1.003, t, t + dur + 0.15, lp); });
+    }
+    function hit(t, v, dec, type, f, q) {
+      const s = ctx.createBufferSource(), bf = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf();
+      bf.type = type; bf.frequency.value = f; bf.Q.value = q || 0.7; pluckEnv(g, t, v, dec);
+      s.connect(bf).connect(g).connect(mix); s.start(t, (t * 0.37) % 0.85); s.stop(t + dec + 0.05);
+    }
+    const drum = {
+      kick(t, v) { const g = ctx.createGain(); pluckEnv(g, t, v, 0.2); g.connect(mix); const o = osc("sine", 140, t, t + 0.22, g); o.frequency.exponentialRampToValueAtTime(48, t + 0.12); },
+      snare(t, v) { hit(t, v, 0.13, "bandpass", 2100, 0.6); const g = ctx.createGain(); pluckEnv(g, t, v * 0.5, 0.08); g.connect(mix); const o = osc("triangle", 210, t, t + 0.1, g); o.frequency.exponentialRampToValueAtTime(160, t + 0.08); },
+      hat(t, v) { hit(t, v, 0.035, "highpass", 7500); },
+      tamb(t, v) { hit(t, v, 0.07, "bandpass", 8200, 1.5); },
+      shaker(t, v) { hit(t, v, 0.05, "highpass", 5200); },
+      rim(t, v) { hit(t, v, 0.03, "bandpass", 1700, 3); },
+      crash(t, v) { hit(t, v, 1.4, "highpass", 4500); },
+    };
+    function close(t) {
+      bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.2);
+      if (!(window.OfflineAudioContext && ctx instanceof OfflineAudioContext)) setTimeout(() => { try { bus.disconnect(); } catch (e) { /* gone */ } }, 1500);
+    }
+    return { whistle, accordion, uke, bass, glock, brass, drum, close };
+  }
+
+  // chord helpers: the triad in a range, the bass root low
+  const triad = (c, lo) => { const ns = [0, c.minor ? 3 : 4, 7].map((i) => c.pc + i); let s = 0; while (ns[0] + s < lo) s += 12; while (ns[0] + s >= lo + 12) s -= 12; return ns.map((m) => m + s); };
+  const low = (pc) => { let m = 36 + pc; if (m < 40) m += 12; return m; };   // E2 to D#3
+
+  // ---------- what each tune plays on one sixteenth (s = 0..15 of the bar) ----------
+  function playRace(B, bar, s, t, sx, lift, crash) {
+    const nb = RACE.chords.length, b = bar % nb, half = s < 8 ? 0 : 1, cs = RACE.chords[b], c = cs[Math.min(half, cs.length - 1)];
+    const k = lift ? 2 : 0, ch = { pc: (c.pc + k) % 12, minor: c.minor }, ST = sx;
+    const bridge = b >= 16 && b < 24, fill = b % 8 === 7;
+    // oom-pah: the bass on beats 1 and 3, the accordion on 2 and 4, ukulele chops on every "and"
+    if (s === 0) bass(low(ch.pc), 0.2);
+    if (s === 8) bass(low(ch.pc) + 7, 0.2);
+    if (lift && (s === 6 || s === 14)) bass(low(ch.pc) + 12, 0.1);
+    if (s === 4 || s === 12) B.accordion(triad(ch, 57), t, ST * 1.6, bridge ? 0.022 : 0.03);
+    if (s % 4 === 2) B.uke(triad(ch, 62), t, bridge ? 0.05 : 0.035, s % 8 === 6);
+    // drums
+    if (s === 0 || s === 8 || (lift && s === 10)) B.drum.kick(t, 0.32);
+    if (fill && s >= 10) { if (s === 10 || s === 12 || s === 14 || s === 15) B.drum.snare(t, 0.1 + (s - 10) * 0.015); }
+    else if (s === 4 || s === 12) B.drum.snare(t, 0.12);
+    if (s % 4 === 2) B.drum.hat(t, 0.05); else if (s % 4 === 0) B.drum.hat(t, 0.025);
+    if (lift && s % 2) B.drum.tamb(t, 0.022);
+    if (crash && s === 0) B.drum.crash(t, 0.08);
+    // the tune: the whistle, the accordion in the middle part; the glockenspiel joins it on the final lap
+    if (s % 2 === 0) {
+      const n = RACE.lead[b][s / 2]; if (!n) return;
+      const m = n.m + k, dur = n.len * ST * 2 * 0.92;
+      if (bridge) B.accordion([m], t, dur, 0.05, 2400); else B.whistle(m, t, dur, 0.085);
+      if (lift) B.glock(m + 12, t, 0.03);
+    }
+    function bass(m, d) { B.bass(m, t, d, 0.2); }
+  }
+  function playMenu(B, bar, s, t, sx) {
+    const b = bar % MENU.chords.length, cs = MENU.chords[b], c = cs[Math.min(s < 8 ? 0 : 1, cs.length - 1)];
+    if (s === 0) B.bass(low(c.pc), t, 0.5, 0.15);
+    if (s === 8) B.bass(low(c.pc) + 7, t, 0.5, 0.13);
+    // strum: down, down-up, up-down-up
+    if ([0, 4, 6, 10, 12, 14].includes(s)) B.uke(triad(c, 60).concat([triad(c, 60)[0] + 12]), t, s === 0 ? 0.045 : 0.032, s === 6 || s === 10 || s === 14);
+    if (s === 0) B.drum.kick(t, 0.16);
+    if (s === 4 || s === 12) B.drum.rim(t, 0.05);
+    if (s % 2 === 0) B.drum.shaker(t, s % 4 === 2 ? 0.03 : 0.018);
+    if (s % 2 === 0) { const n = MENU.lead[b][s / 2]; if (n) B.whistle(n.m, t, n.len * sx * 2 * 0.9, 0.07); }
+  }
+  function playResults(B, bar, s, t, sx) {
+    const cs = RESULTS.chords[bar], c = cs[Math.min(s < 8 ? 0 : 1, cs.length - 1)];
+    if (bar < 2) {
+      if (s === 0) B.bass(low(c.pc), t, 0.2, 0.2);
+      if (s === 8) B.bass(low(c.pc) + 7, t, 0.2, 0.2);
+      if (s === 4 || s === 12) B.accordion(triad(c, 57), t, sx * 1.6, 0.03);
+      if (s === 0 || s === 8) B.drum.kick(t, 0.3);
+      if (s === 4 || s === 12 || (bar === 1 && s >= 12)) B.drum.snare(t, 0.11);
+      if (s % 4 === 2) B.drum.hat(t, 0.045);
+    }
+    if (bar === 2 && s === 0) {   // the big last chord
+      B.drum.kick(t, 0.34); B.drum.crash(t, 0.1); B.bass(low(c.pc), t, sx * 14, 0.2);
+      B.accordion(triad(c, 57).concat([triad(c, 57)[0] + 12]), t, sx * 15, 0.035); B.uke(triad(c, 62), t, 0.06, false);
+    }
+    if (s % 2 === 0) {
+      const n = RESULTS.lead[bar][s / 2]; if (!n) return;
+      const dur = n.len * sx * 2 * 0.92;
+      B.whistle(n.m, t, dur, 0.085); B.glock(n.m + 12, t, 0.035);
+      if (bar < 2) B.accordion([n.m - 12], t, dur, 0.03, 2000);
+    }
+  }
+  // the final-lap sting: one bar of a brass "da-da-da-daaa" over a drum roll, in the new key
+  function playSting(B, s, t, sx) {
+    const k = 2, root = 60 + k;
+    if (s === 0) { B.drum.kick(t, 0.3); B.bass(low(k + 7), t, sx * 5, 0.2); }
+    if (s === 6) B.bass(low(k + 7), t, sx * 9, 0.2);
+    B.drum.snare(t, 0.035 + s * 0.006);
+    if (s === 0) B.brass([root - 5], t, sx * 1.6, 0.04);
+    if (s === 2) B.brass([root], t, sx * 1.6, 0.04);
+    if (s === 4) B.brass([root + 4], t, sx * 1.6, 0.042);
+    if (s === 6) { B.brass([root + 7, root + 4, root], t, sx * 9.5, 0.04); B.whistle(root + 19, t, sx * 9.5, 0.06); }
+  }
+
+  // ---------- the deck: keeps time and plays the current tune (live, or into an offline render) ----------
+  function Deck(ctx, out) {
+    let song = null, band = null, n = 0, next = 0, lift = false, sting = 0, crash = false;
+    const bpm = () => (song === RACE && lift ? RACE.liftBpm : song.bpm);
+    function set(id, t) {
+      if (band) band.close(t);
+      song = SONGS[id] || null; band = song ? Band(ctx, out, t) : null; n = 0; next = t; lift = false; sting = 0; crash = false;
+    }
+    function finalLap(t) {
+      if (song !== RACE || lift) return;
+      lift = true; sting = 16; crash = true; next = Math.max(next, t);
+    }
+    function play(until) {
+      while (song && next < until) {
+        const sx = 60 / bpm() / 4, s = n % 16, bar = Math.floor(n / 16);
+        const t = next + (s % 4 === 2 ? (song.swing - 0.5) * sx * 4 : 0);
+        if (sting) { playSting(band, 16 - sting, t, sx); sting--; next += sx; if (!sting) n = 0; continue; }
+        if (song === RACE) { playRace(band, bar, s, t, sx, lift, crash); if (s === 0) crash = false; }
+        else if (song === MENU) playMenu(band, bar, s, t, sx);
+        else playResults(band, bar, s, t, sx);
+        next += sx; n++;
+        const len = song.chords.length * 16;
+        if (n >= len) { if (song.once) { set(song.then, next); continue; } n = 0; }
+      }
+    }
+    // after a rest, carry on from the top of the bar the tune stopped in
+    function rewind(t) { if (!sting) n -= n % 16; next = t; if (band) { band.close(t); band = Band(ctx, out, t); } }
+    function close(t) { if (band) band.close(t); band = null; song = null; }
+    return { set, finalLap, play, rewind, close, get song() { return song; }, get id() { return song === RACE ? "race" : song === MENU ? "menu" : song === RESULTS ? "results" : null; } };
+  }
+
+  // the house output chain: a gentle compressor, then a safety limiter (the style guide's outChain)
+  function chain(ctx) {
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+    const g = ctx.createGain(); g.gain.value = 0;
+    g.connect(comp).connect(lim).connect(ctx.destination);
+    return g;
+  }
+
+  // ---------- live playback ----------
+  let ac = null, gain = null, deck = null, timer = null, want = null, paused = false, woken = false;
+  const soundOn = () => !window.SND || SND.on !== false;
+  const isOn = () => { try { return localStorage.getItem(KEY) !== "0"; } catch (e) { return true; } };
+  const allowed = () => isOn() && soundOn() && !document.hidden && !paused;
+  function ctx() {
+    if (!ac || ac.state === "closed") {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      try { ac = new AC(); } catch (e) { return null; }
+      gain = null; deck = null;
+      ac.onstatechange = () => { if (ac && ac.state === "running") start(); };
+    }
+    return ac;
+  }
+  function tick() { if (deck && ac) deck.play(ac.currentTime + 0.35); }
+  // starts once the audio is really running; inside a real tap (force) it is set going even while the phone is still
+  // waking its speaker, so the first note and the fade wait with the clock and sound the moment audio runs
+  function start(force) {
+    if (timer || !want || !ac || !allowed() || (ac.state !== "running" && !(force && ac.state === "suspended"))) return;
+    if (!gain) { gain = chain(ac); deck = Deck(ac, gain); }
+    const t = ac.currentTime + 0.03;
+    gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(LEVEL, t);
+    if (deck.id !== want) deck.set(want, t); else deck.rewind(t);
+    tick(); timer = setInterval(tick, 80);
+  }
+  function run(force) {
+    if (!want || !allowed()) return;
+    const c = ctx(); if (!c) return;
+    if (c.state !== "running") { try { const p = c.resume(); if (p && p.then) p.then(() => start(), () => {}); } catch (e) { /* the next tap tries again */ } }
+    start(force);
+  }
+  function stop() {
+    if (!timer) return;
+    clearInterval(timer); timer = null;
+    if (ac && gain) { const t = ac.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + 0.3); }
+  }
+  // switch tunes: straight over if it's playing, otherwise it waits for the next chance to play
+  function go(id) {
+    want = id; paused = false;   // a new screen is never paused (Menu from the pause card)
+    if (timer && deck && ac) { if (deck.id !== id) deck.set(id, ac.currentTime + 0.05); return; }
+    if (deck && ac && deck.id !== id) deck.close(ac.currentTime);
+    run(false);
+  }
+  // every tap or key wakes the audio where the browser needs one (and after a phone has put it to sleep).
+  // Older iPhones also want a sound begun inside the tap itself, so a silent one is.
+  const wake = () => {
+    if (!want || !allowed()) return;
+    run(true);
+    if (!woken && ac) { try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); woken = ac.state === "running"; } catch (e) { /* no matter */ } }
+  };
+  ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, wake, true));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else run(false); });
+
+  // the switches: Music in the pause menu (and the menu), and the game's own Sound switch turns it off too
+  function syncBoxes() { ["mus", "mus2"].forEach((id) => { const b = document.getElementById(id); if (b) b.checked = isOn(); }); }
+  function setOn(v) {
+    try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) { /* private mode: just for now */ }
+    syncBoxes(); if (v) run(true); else stop();
+  }
+  ["mus", "mus2"].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener("change", (e) => setOn(e.target.checked)); });
+  ["snd", "snd2"].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener("change", (e) => { if (e.target.checked) setTimeout(() => run(true), 0); else stop(); }); });
+  syncBoxes();
+
+  return {
+    KEY, isOn, setOn,
+    menu() { go("menu"); },
+    race() { go("race"); },
+    results() { go("results"); },
+    finalLap() { if (want === "race" && deck && ac) deck.finalLap(timer ? ac.currentTime + 0.05 : 0); },
+    hush() { want = null; paused = false; stop(); if (deck && ac) deck.close(ac.currentTime + 0.3); },
+    pause(on) { paused = !!on; if (paused) stop(); else run(true); },
+    playing: () => !!timer,
+    get tune() { return timer && deck ? deck.id : null; },
+    // for the sample: plays a list of [tune, seconds] into an OfflineAudioContext through the same house chain;
+    // "lift" as a tune name means the final-lap sting and key change. Measured on the sample: the race tune is about
+    // -41 average and -34 at its loudest 100 ms, under the drift fizz and boost whoosh (see racer-music notes).
+    render(offline, plan) {
+      const g = chain(offline); g.gain.value = LEVEL; const d = Deck(offline, g);
+      let t = 0.05;
+      plan.forEach(([id, secs]) => { if (id === "lift") d.finalLap(t); else d.set(id, t); d.play(t + secs); t += secs; });
+      return offline.startRendering();
+    },
+  };
+})();
