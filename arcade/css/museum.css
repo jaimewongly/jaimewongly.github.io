@@ -391,16 +391,17 @@ body.mu-open { overflow: hidden; }
    --u is one scene unit: 1px inside the drawing, the scene's own scale for the beetles riding along (set by js/museum.js). */
 .mu-bg { --u: 1px; }
 .mu-legs { opacity: 0; } .mu-legs rect { transform-box: fill-box; } .mu-legs .l { transform-origin: 100% 50%; } .mu-legs .r { transform-origin: 0% 50%; }
-@keyframes mu-leg { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
-@keyframes mu-waddle { 0%, 100% { rotate: -2.5deg; } 50% { rotate: 2.5deg; } }
-@keyframes mu-trot-rock { 0%, 100% { translate: 0 0; } 22% { translate: calc(var(--u) * -30) calc(var(--u) * -6); } 46% { translate: calc(var(--u) * -12) calc(var(--u) * 5); } 72% { translate: calc(var(--u) * -34) calc(var(--u) * 8); } }
-@keyframes mu-trot-log { 0%, 100% { translate: 0 0; } 24% { translate: calc(var(--u) * 12) calc(var(--u) * 7); } 50% { translate: calc(var(--u) * -4) calc(var(--u) * 12); } 76% { translate: calc(var(--u) * 14) calc(var(--u) * 3); } }
-.mu-scene.scut-rock .mu-wrock, .mu-it.ride-rock { animation: mu-trot-rock 2.4s ease-in-out; }
-.mu-scene.scut-log .mu-wlog, .mu-it.ride-log { animation: mu-trot-log 2.4s ease-in-out; }
-.mu-scene.scut-rock .mu-wrock > g, .mu-scene.scut-log .mu-wlog > g { animation: mu-waddle .24s ease-in-out 10; transform-box: fill-box; transform-origin: 50% 80%; }
+/* a slow, weighty shuffle (Jaime, 2026-12-25: the old one was far too quick for a scuttle): unhurried little steps, a short way, a heavy rock side to side */
+@keyframes mu-leg { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes mu-waddle { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+@keyframes mu-trot-rock { 0%, 100% { translate: 0 0; } 30% { translate: calc(var(--u) * -14) calc(var(--u) * -3); } 55% { translate: calc(var(--u) * -8) calc(var(--u) * 3); } 78% { translate: calc(var(--u) * -16) calc(var(--u) * 4); } }
+@keyframes mu-trot-log { 0%, 100% { translate: 0 0; } 30% { translate: calc(var(--u) * 7) calc(var(--u) * 4); } 55% { translate: calc(var(--u) * 2) calc(var(--u) * 7); } 78% { translate: calc(var(--u) * 8) calc(var(--u) * 2); } }
+.mu-scene.scut-rock .mu-wrock, .mu-it.ride-rock { animation: mu-trot-rock 4s ease-in-out; }
+.mu-scene.scut-log .mu-wlog, .mu-it.ride-log { animation: mu-trot-log 4s ease-in-out; }
+.mu-scene.scut-rock .mu-wrock > g, .mu-scene.scut-log .mu-wlog > g { animation: mu-waddle .8s ease-in-out 5; transform-box: fill-box; transform-origin: 50% 80%; }
 .mu-scene.scut-rock .mu-wrock .mu-legs, .mu-scene.scut-log .mu-wlog .mu-legs, .mu-scene.hint-rock .mu-wrock .mu-legs, .mu-scene.hint-log .mu-wlog .mu-legs { opacity: 1; }
-.mu-scene.scut-rock .mu-wrock .mu-legs rect, .mu-scene.scut-log .mu-wlog .mu-legs rect, .mu-scene.hint-rock .mu-wrock .mu-legs rect, .mu-scene.hint-log .mu-wlog .mu-legs rect { animation: mu-leg .12s ease-in-out infinite alternate; }
-.mu-legs rect:nth-child(4n+3), .mu-legs rect:nth-child(4n) { animation-delay: .06s !important; }
+.mu-scene.scut-rock .mu-wrock .mu-legs rect, .mu-scene.scut-log .mu-wlog .mu-legs rect, .mu-scene.hint-rock .mu-wrock .mu-legs rect, .mu-scene.hint-log .mu-wlog .mu-legs rect { animation: mu-leg .4s ease-in-out infinite alternate; }
+.mu-legs rect:nth-child(4n+3), .mu-legs rect:nth-child(4n) { animation-delay: .2s !important; }
 @media (prefers-reduced-motion: reduce) {
   .mu-scene.scut-rock .mu-wrock, .mu-scene.scut-log .mu-wlog, .mu-it.ride-rock, .mu-it.ride-log, .mu-legs rect { animation: none !important; }
   .mu-scene.scut-rock .mu-wrock > g, .mu-scene.scut-log .mu-wlog > g { animation: mu-waddle .6s ease-in-out 2 !important; }
