@@ -9,7 +9,7 @@ window.CUP = (() => {
   const POINTS = [15, 12, 10, 8, 6, 4, 2, 1];
   // the cups: a track says which it belongs to (track.cup; none means the Sunny Cup), so a new track joins its cup by itself
   const CUP_SIZE = 4;   // a full cup is 4 races (Jaime); one with fewer can still be raced with the tracks it has
-  const CUPS = [{ id: "sunny", name: "Sunny Cup", n: 1 }, { id: "jolly", name: "Jolly Cup", n: 2, bg: "#ffc2cf" }];
+  // the cups themselves (CUPS) are listed under their trophies, below
   const cupTracks = (def) => R().tracks().filter((t) => (t.cup || 1) === def.n);
   const MEDAL = ["gold", "silver", "bronze"];
   const MEDAL_NAME = { gold: "gold", silver: "silver", bronze: "bronze" };
@@ -31,19 +31,152 @@ window.CUP = (() => {
   let won = {};
   try { won = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { won = {}; }
   const saveWon = () => { try { localStorage.setItem(KEY, JSON.stringify(won)); } catch (e) { /* private mode */ } };
-  const bestMedal = (id) => { const c = won[id]; if (!c) return null; for (const m of MEDAL) for (const k in c) if (c[k][m]) return m; return null; };
+  // a racer's best trophy: gold, then silver, then bronze, from the earliest cup that gave it ({ m, def } or null)
+  const bestMedal = (id) => { const c = won[id]; if (!c) return null; for (const m of MEDAL) for (const d of CUPS) if (c[d.id] && c[d.id][m]) return { m, def: d }; return null; };
   const cupWon = (id, cid) => (won[id] && won[id][cid]) || {};
 
-  // ---------- drawings (house brown outlines, bold fills, no emojis) ----------
-  const MCOL = { gold: ["#ffd45e", "#f0a92c"], silver: ["#eef2f7", "#a9b4c6"], bronze: ["#f6ad73", "#c4703c"] };
-  function trophy(m, cls) {
-    const [c, d] = MCOL[m] || MCOL.gold;
-    return `<svg class="${cls || ""}" viewBox="0 0 64 72" aria-hidden="true"><path d="M17 12c-9 0-12 5-11 11 1 7 8 12 15 12" fill="none" stroke="#7a4e32" stroke-width="7" stroke-linecap="round"/><path d="M17 12c-9 0-12 5-11 11 1 7 8 12 15 12" fill="none" stroke="${d}" stroke-width="3" stroke-linecap="round"/>` +
-      `<path d="M47 12c9 0 12 5 11 11-1 7-8 12-15 12" fill="none" stroke="#7a4e32" stroke-width="7" stroke-linecap="round"/><path d="M47 12c9 0 12 5 11 11-1 7-8 12-15 12" fill="none" stroke="${d}" stroke-width="3" stroke-linecap="round"/>` +
-      `<path d="M14 6h36v14c0 12-8 20-18 20S14 32 14 20Z" fill="${c}" stroke="#7a4e32" stroke-width="3" stroke-linejoin="round"/><path d="M21 10v10c0 6 3 11 7 13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>` +
-      `<rect x="27" y="39" width="10" height="11" fill="${d}" stroke="#7a4e32" stroke-width="3"/><rect x="18" y="49" width="28" height="9" rx="3" fill="${c}" stroke="#7a4e32" stroke-width="3"/><rect x="14" y="57" width="36" height="10" rx="3" fill="#c98a52" stroke="#7a4e32" stroke-width="3"/>` +
-      `<path d="M32 13l2.4 4.8 5.3.8-3.8 3.7.9 5.2-4.8-2.5-4.7 2.5.9-5.2-3.8-3.7 5.3-.8Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  // ---------- each cup's own trophy (house brown outlines, bold fills, no emojis) ----------
+  // Every cup trophy is one build: a plinth, a stem with a gem knot, a big bowl with a medallion, scroll handles, a rim of
+  // gems and a crest on the lid, in gold, silver or bronze. A cup makes it its own with `trophy` in its CUPS entry, where
+  // every part is optional (the plain parts below stand in):
+  //   gems: [main, a, b]       the knot and medallion gem, then the rim's two gem colours
+  //   medal(c, u)              the picture in the round medallion on the bowl (centre 60,60, radius about 13)
+  //   band(c, u)               a frieze round the bowl just under the rim (drawn clipped to the bowl)
+  //   crest(c, u)              what stands on the lid (the lid top is at about 60,22)
+  //   handle(c, u)             a little something hanging on the left handle (mirrored on the right)
+  //   plinth(c, u)             the motifs on the plinth's wooden front (x 24 to 96, y 130 to 143)
+  //   back(c, u)               the big podium trophy only: what shines behind it (a sunburst, a ring of lights)
+  // c is the metal { hi, lt, md, dk }, u a unique id prefix. Animated bits use the classes tb-spin, tb-swing, tb-blink
+  // and tb-twinkle (cup.css), which only move on the big trophies (.tbig, .tcard), never on the small badges.
+  const O = "#7a4e32";
+  const METAL = {
+    gold: { hi: "#fff6c4", lt: "#ffd45e", md: "#f6b434", dk: "#d98a17" },
+    silver: { hi: "#ffffff", lt: "#eef2f7", md: "#c9d2e0", dk: "#98a5ba" },
+    bronze: { hi: "#ffe2c8", lt: "#f6ad73", md: "#e48c4e", dk: "#b8662c" },
+  };
+  const BOWL = "M24 38C24 70 40 92 60 92S96 70 96 38Z";
+  const HANDLE = "M27 45C9 37 1 61 15 70C21 74 27 77 33 81";
+  const gemR = (x, y, r, col) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${O}" stroke-width="1.5"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.32}" fill="#fff" opacity=".85"/>`;
+  const gemD = (x, y, r, col) => `<path d="M${x} ${y - r}L${x + r * 0.8} ${y}L${x} ${y + r}L${x - r * 0.8} ${y}Z" fill="${col}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="M${x - r * 0.35} ${y - r * 0.2}L${x} ${y - r * 0.62}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>`;
+  const spark = (x, y, r, d) => `<path class="tb-twinkle" style="animation-delay:${d}s" d="M${x} ${y - r}Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y}Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r}Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y}Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z" fill="#fffaf3" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  const TROPHY_BASE = {
+    gems: ["#ff5f6e", "#2fa8f0", "#45b85a"],
+    medal: () => `<path d="M60 49l3.3 6.7 7.4 1.1-5.4 5.2 1.3 7.4L60 65.9l-6.6 3.5 1.3-7.4-5.4-5.2 7.4-1.1Z" fill="#ffd45e" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`,
+    band: () => "", handle: () => "", plinth: () => "", back: () => "",
+    crest: (c) => `<circle cx="60" cy="16" r="6" fill="${c.lt}" stroke="${O}" stroke-width="2.4"/>`,
+  };
+  let U = 0;
+  // m: gold, silver or bronze; size: "big" (the podium: glowing back, glint, sparkles), "card" (the cup cards: glint)
+  // or "" (a small badge, still)
+  function trophy(def, m, size, cls) {
+    const T = Object.assign({}, TROPHY_BASE, (def && def.trophy) || {}), c = METAL[m] || METAL.gold, u = "tt" + (++U), g = T.gems;
+    const big = size === "big", fancy = big || size === "card";
+    const hand = (side) => `<g${side ? ' transform="matrix(-1 0 0 1 120 0)"' : ""}><path d="${HANDLE}" fill="none" stroke="${O}" stroke-width="9.5" stroke-linecap="round"/>` +
+      `<path d="${HANDLE}" fill="none" stroke="${c.lt}" stroke-width="4.6" stroke-linecap="round"/><path d="M20 44C12 46 9 54 11 60" fill="none" stroke="${c.hi}" stroke-width="1.8" stroke-linecap="round"/>` +
+      `<circle cx="27" cy="45" r="4.6" fill="${c.md}" stroke="${O}" stroke-width="2"/>${T.handle(c, u + (side ? "r" : "l"))}</g>`;
+    return `<svg class="trophy ${big ? "tbig" : size === "card" ? "tcard" : "tsmall"} ${cls || ""}" viewBox="0 0 120 150" aria-hidden="true"><defs><clipPath id="${u}b"><path d="${BOWL}"/></clipPath>` +
+      `<clipPath id="${u}g"><path d="${BOWL}"/><rect x="19" y="28" width="82" height="12" rx="6"/><path d="M33 30C35 18 85 18 87 30Z"/><path d="M53 92h14l4 24H49Z"/></clipPath></defs>` +
+      (big ? `<g class="tb-back">${T.back(c, u)}</g>` : "") +
+      hand(0) + hand(1) +
+      // the plinth: a wooden base with the cup's motifs, a metal step with gems
+      `<rect x="20" y="128" width="80" height="17" rx="4" fill="#c98a52" stroke="${O}" stroke-width="3"/><path d="M24 132h72" stroke="#e0a872" stroke-width="2" stroke-linecap="round"/>${T.plinth(c, u)}` +
+      `<rect x="29" y="114" width="62" height="15" rx="4" fill="${c.md}" stroke="${O}" stroke-width="3"/><path d="M33 118h54" stroke="${c.hi}" stroke-width="2" stroke-linecap="round" opacity=".9"/>` +
+      gemR(42, 122, 3.2, g[1]) + gemD(60, 121.5, 4.8, g[0]) + gemR(78, 122, 3.2, g[2]) +
+      // the stem and its knot
+      `<path d="M53 91h14l4 24H49Z" fill="${c.md}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="60" cy="103" rx="11" ry="6.5" fill="${c.lt}" stroke="${O}" stroke-width="3"/>${gemR(60, 103, 3.2, g[0])}` +
+      // the bowl: a shade on the right, a shine on the left, the band, the medallion
+      `<path d="${BOWL}" fill="${c.lt}"/><g clip-path="url(#${u}b)"><path d="M82 36C84 66 74 86 58 94H100V36Z" fill="${c.md}"/>${T.band(c, u)}</g>` +
+      `<path d="M31 45C32 62 38 76 47 84" fill="none" stroke="${c.hi}" stroke-width="4" stroke-linecap="round" opacity=".95"/>` +
+      `<path d="${BOWL}" fill="none" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>` +
+      `<circle cx="60" cy="61" r="17" fill="${c.dk}" stroke="${O}" stroke-width="2.6"/><circle cx="60" cy="61" r="13.6" fill="#fffaf3" stroke="${O}" stroke-width="1.8"/>` +
+      `<g>${T.medal(c, u)}</g>` + [0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4; return `<circle cx="${(60 + Math.cos(a) * 15.3).toFixed(1)}" cy="${(61 + Math.sin(a) * 15.3).toFixed(1)}" r="1.3" fill="${c.hi}"/>`; }).join("") +
+      // the rim with its gems, the lid and the crest
+      `<rect x="19" y="28" width="82" height="12" rx="6" fill="${c.md}" stroke="${O}" stroke-width="3"/><path d="M25 31.5h70" stroke="${c.hi}" stroke-width="1.8" stroke-linecap="round"/>` +
+      [30, 45, 60, 75, 90].map((x, k) => (k === 2 ? gemD(x, 34, 4.6, g[0]) : gemR(x, 34, 2.9, g[1 + (k % 2)]))).join("") +
+      `<path d="M33 29C35 17 85 17 87 29Z" fill="${c.lt}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><path d="M42 25C46 21 52 20 56 20" stroke="${c.hi}" stroke-width="2" stroke-linecap="round" fill="none"/>` +
+      T.crest(c, u) +
+      // the glint: a soft shine sweeping across the metal every few seconds
+      (fancy ? `<g clip-path="url(#${u}g)"><path class="tb-glint" d="M0 0h12L-8 150h-12Z" fill="#fff" opacity=".75"/></g>` : "") +
+      (big ? spark(14, 22, 6, 0) + spark(108, 40, 5, 0.7) + spark(104, 108, 4.5, 1.3) + spark(10, 98, 4, 1.9) : "") + `</svg>`;
   }
+
+  // the Sunny Cup: a golden sunburst on top, the windmill in the medallion, harbour waves round the bowl, Wild West
+  // cactus and jungle leaves on the plinth, a leaf on each handle, and a big turning sunburst behind on the podium
+  const leaf = (x, y, r, col, rot) => `<path transform="rotate(${rot} ${x} ${y})" d="M${x} ${y}C${x + r * 0.5} ${y - r * 0.9} ${x + r * 1.6} ${y - r * 0.9} ${x + r * 2} ${y}C${x + r * 1.6} ${y + r * 0.9} ${x + r * 0.5} ${y + r * 0.9} ${x} ${y}Z" fill="${col}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const SUNNY = {
+    gems: ["#ff5f6e", "#2fa8f0", "#45b85a"],
+    back: (c) => `<g class="tb-spin">${Array.from({ length: 16 }, (_, k) => `<path transform="rotate(${k * 22.5} 60 58)" d="M60 58L55 -16H65Z" fill="${k % 2 ? "#ffd45e" : "#ff9f3c"}" opacity="${k % 2 ? 0.55 : 0.4}"/>`).join("")}</g>`,
+    crest: (c) => `<g class="tb-spin" style="transform-origin:60px 12px">${Array.from({ length: 10 }, (_, k) => `<path transform="rotate(${k * 36} 60 12)" d="M60 12L56.6 -2H63.4Z" fill="${k % 2 ? c.lt : "#ff9f3c"}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`).join("")}</g>` +
+      `<circle cx="60" cy="12" r="8.4" fill="${c.lt}" stroke="${O}" stroke-width="2.6"/>${gemR(60, 12, 3.6, "#ff8a3c")}`,
+    medal: () => `<circle cx="60" cy="61" r="12.6" fill="#bfe8ff"/><path d="M47.6 66C52 63 56 65 60 64S68 62 72.4 66V74H47.6Z" fill="#8fdc6a"/>` +
+      `<path d="M56.6 72.5L57.8 59H62.2L63.4 72.5Z" fill="#fffaf3" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="M57.3 59.6L60 55.6L62.7 59.6Z" fill="#ff6b5e" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>` +
+      `<g class="tb-spin" style="transform-origin:60px 58px">${[0, 90, 180, 270].map((a) => `<path transform="rotate(${a + 20} 60 58)" d="M60 58L61.4 47.5H58.6Z M58.8 56L57.6 48.6L56.4 49Z" fill="#fff3e0" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`).join("")}</g><circle cx="60" cy="58" r="1.6" fill="${O}"/>`,
+    band: () => `<path d="M20 47q3.5-4 7 0t7 0 7 0 7 0 7 0 7 0 7 0 7 0 7 0 7 0 7 0 7 0V52H20Z" fill="#7fd0f5" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`,
+    handle: () => leaf(12, 66, 4.6, "#45b85a", 120),
+    plinth: () => `<path d="M33 143V135.5c0-2 3.2-2 3.2 0V143Z M31 139.5V137.6c0-1.6 2.2-1.6 2.2 0V140.5H34.4 M38.4 138V136.4c0-1.6 2.2-1.6 2.2 0V138.8C40.6 140.6 39 141 36.6 141" fill="#45b85a" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<rect x="47" y="133.5" width="26" height="8.5" rx="3" fill="#fffaf3" stroke="${O}" stroke-width="1.6"/><circle cx="60" cy="137.7" r="2.6" fill="#ffb21a" stroke="${O}" stroke-width="1.2"/>` +
+      [0, 1, 2, 3, 4, 5].map((k) => `<path transform="rotate(${k * 60} 60 137.7)" d="M60 133.6V134.6" stroke="${O}" stroke-width="1.2" stroke-linecap="round"/>`).join("") +
+      leaf(80, 140, 4.2, "#2fbf4a", -40) + leaf(85, 140, 3.6, "#7cc61e", -80),
+  };
+  // the Jolly Cup: a castle turret with a pennant on top, the fairground's big wheel in the medallion, snowy mountains
+  // round the bowl, a paper lantern swinging from each handle, fairground lights on the plinth and a ring of twinkling
+  // lights behind on the podium
+  const LANT = ["#ff5f9e", "#ffb21a", "#a77bf0", "#2fa8f0", "#45b85a", "#ff6b5e"];
+  const JOLLY = {
+    gems: ["#ff5f9e", "#a77bf0", "#1fc2b0"],
+    back: () => `<circle cx="60" cy="60" r="66" fill="#fff0f4" opacity=".45"/>` + Array.from({ length: 20 }, (_, k) => { const a = k * Math.PI / 10; return `<circle class="tb-blink" style="animation-delay:${(k % 2) * 0.45}s" cx="${(60 + Math.cos(a) * 64).toFixed(1)}" cy="${(60 + Math.sin(a) * 64).toFixed(1)}" r="4" fill="${k % 2 ? "#fff3a0" : "#ff9fc4"}" stroke="${O}" stroke-width="1.4"/>`; }).join(""),
+    crest: (c) => `<path d="M60 -6V8" stroke="${O}" stroke-width="1.6"/><path class="tb-swing" style="transform-origin:60px -5px" d="M60.8 -6.4L72 -3L60.8 0.4Z" fill="#ff5f9e" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>` +
+      `<path d="M51 20V9.5H54V12H57.5V9.5H62.5V12H66V9.5H69V20Z" fill="${c.lt}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M50 10L60 0.5L70 10Z" fill="#a77bf0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<path d="M57.6 20V15.6C57.6 13 62.4 13 62.4 15.6V20Z" fill="${O}"/>`,
+    medal: () => `<circle cx="60" cy="61" r="12.6" fill="#ffe3ec"/><path d="M54 74L60 61L66 74" fill="none" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
+      `<g class="tb-spin" style="transform-origin:60px 60px"><circle cx="60" cy="60" r="8.6" fill="none" stroke="${O}" stroke-width="1.6"/>` +
+      [0, 1, 2, 3, 4, 5].map((k) => { const a = k * Math.PI / 3, x = (60 + Math.cos(a) * 8.6).toFixed(1), y = (60 + Math.sin(a) * 8.6).toFixed(1); return `<path d="M60 60L${x} ${y}" stroke="${O}" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.3" fill="${LANT[k]}" stroke="${O}" stroke-width="1.1"/>`; }).join("") + `</g><circle cx="60" cy="60" r="1.8" fill="${O}"/>`,
+    band: () => `<path d="M20 53L28 44L33 49L41 41L48 48L55 42L62 49L70 40L77 48L84 43L91 50L100 42V56H20Z" fill="#8fb3dc" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<path d="M38.4 43.6L41 41L43.6 43.6Z M67.2 43L70 40L72.8 43Z M52.6 44.2L55 42L57.4 44.2Z" fill="#fffaf3"/>`,
+    handle: (c, u) => `<g class="tb-swing" style="transform-origin:15px 70px"><path d="M15 70V75" stroke="${O}" stroke-width="1.4"/><rect x="11" y="75" width="8" height="2.4" rx="1" fill="${c.md}" stroke="${O}" stroke-width="1.2"/>` +
+      `<ellipse cx="15" cy="82" rx="6.2" ry="5.6" fill="${u.endsWith("l") ? "#ff6b5e" : "#ffb21a"}" stroke="${O}" stroke-width="1.5"/><path d="M15 76.6V87.4 M11.4 78C10.6 81 10.6 83 11.4 86 M18.6 78C19.4 81 19.4 83 18.6 86" fill="none" stroke="${O}" stroke-width="1" opacity=".7"/>` +
+      `<rect x="11" y="86.6" width="8" height="2.4" rx="1" fill="${c.md}" stroke="${O}" stroke-width="1.2"/></g>`,
+    plinth: () => [28, 36, 44, 52, 60, 68, 76, 84, 92].map((x, k) => `<circle class="tb-blink" style="animation-delay:${(k % 2) * 0.45}s" cx="${x}" cy="138" r="2.6" fill="${k % 2 ? "#fff3a0" : "#ff9fc4"}" stroke="${O}" stroke-width="1.2"/>`).join(""),
+  };
+
+  // Every cup: id (saved trophies use it), name, n (a track joins with track.cup = n), bg (its card colour) and trophy.
+  // Cups 3 to 5 are planned ("Yummy and Cozy", "Treasure and Tides", "Magic Nights"): give each its own entry here with
+  // a trophy object like SUNNY's (only the parts that differ; see "each cup's own trophy" above) and point its tracks at n.
+  const CUPS = [
+    { id: "sunny", name: "Sunny Cup", n: 1, trophy: SUNNY },
+    { id: "jolly", name: "Jolly Cup", n: 2, bg: "#ffc2cf", trophy: JOLLY },
+  ];
+
+  // ---------- the friends' drawings ----------
+  // Each copy of a drawing in the page needs its own ids: the closet art draws its outlines through clip paths, and two
+  // copies sharing one id both use whichever copy comes first (a hidden screen's, often), which thickened the head lines
+  // and lost Cheese's chin line. So every friend drawing here is drawn fresh (visit.js makes its ids unique per call),
+  // and any drawing put in the page by someone else gets its ids renamed as it arrives (the menu tiles, the results).
+  const V = () => window.COZY_VISIT;
+  const FRAME = {};   // each friend's head-and-shoulders frame (visit.js portrait: ears and hats in, so Daisy keeps her ears)
+  function frames() { const v = V(); if (!v || !v.portrait) return; R().friends().forEach((f) => { v.portrait(f.id).then((b) => { if (b) FRAME[f.id] = b; }, () => {}); }); }
+  function mini(id) {
+    const v = V(), box = FRAME[id] || (v && v.faceBox && v.faceBox(id));
+    return (v && box && v.drawFriend(id, { viewBox: box })) || R().face(id);
+  }
+  // the whole friend, standing: every friend is drawn on the same house body with their feet at y 240, so one frame fits
+  // all of them with the feet on the bottom edge (the svg lets ears, hats and tails spill over the frame, never cut)
+  const BODY_BOX = "-30 -40 260 281";
+  function body(id) { const v = V(); return (v && v.drawFriend(id, { viewBox: BODY_BOX })) || R().face(id); }
+  let UID = 0;
+  function uniq(svg) {
+    if (svg.dataset.uq) return; svg.dataset.uq = "1";
+    const els = svg.querySelectorAll("[id]"); if (!els.length) return;
+    const map = {}, k = "u" + (++UID) + "_";
+    els.forEach((e) => { map[e.id] = k + e.id; e.id = k + e.id; });
+    const fix = (v) => v.replace(/url\(#([^)]+)\)/g, (a, x) => (map[x] ? `url(#${map[x]})` : a)).replace(/^#(.+)$/, (a, x) => (map[x] ? "#" + map[x] : a));
+    svg.querySelectorAll("*").forEach((e) => { for (const at of e.attributes) if (at.value.includes("#")) { const v = fix(at.value); if (v !== at.value) e.setAttribute(at.name, v); } });
+  }
+  const uniqIn = (root) => { if (root.nodeType !== 1) return; if (root.tagName === "svg") uniq(root); else root.querySelectorAll("svg").forEach(uniq); };
+  new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) uniqIn(n); }).observe(document.body, { childList: true, subtree: true });
+  uniqIn(document.body);
+
+  // ---------- other drawings ----------
   const FLAG = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 8v50" stroke="#7a4e32" stroke-width="5" stroke-linecap="round"/><path d="M16 10c10-5 18 5 30 0v26c-12 5-20-5-30 0Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="3" stroke-linejoin="round"/>` +
     `<path d="M16 10c3.3-1.7 6.7-1.3 10 0v8.7c-3.3-1.3-6.7-1.7-10 0Z M36 10.7c3.3 1.1 6.7 1 10-.7v8.7c-3.3 1.7-6.7 1.8-10 .7Z M26 18.7c3.3 1.3 6.7 2.7 10 1.3v8.7c-3.3 1.4-6.7 0-10-1.3Z M16 27.3c3.3-1.7 6.7-1.3 10 0V36c-3.3-1.3-6.7-1.7-10 0Z M36 28.7c3.3 1.1 6.7 1 10-.7V36c-3.3 1.7-6.7 1.8-10 .7Z" fill="#3a2f35"/></svg>`;
   const ARROW = { up: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 14 11H2Z" fill="#45b85a" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
@@ -88,7 +221,7 @@ window.CUP = (() => {
     $("stSub").textContent = `After race ${cup.race} of ${cup.tracks.length}, ${done.name}`;
     $("stNext").textContent = `Next: ${next.name}`;
     const list = $("stList");
-    list.innerHTML = t.map((id) => `<div class="st-row${id === cup.me ? " me" : ""}" data-id="${id}"><b class="pos"></b><span class="mini">${r.face(id)}</span>` +
+    list.innerHTML = t.map((id) => `<div class="st-row${id === cup.me ? " me" : ""}" data-id="${id}"><b class="pos"></b><span class="mini">${mini(id)}</span>` +
       `<span class="nm">${cup.names[id]}${id === cup.me ? " (you)" : ""}</span><span class="gain">+${cup.add[id] || 0}</span><span class="pts">0</span><span class="mv"></span></div>`).join("");
     r.show("standings");
     window.MUSIC && MUSIC.menu();
@@ -101,6 +234,7 @@ window.CUP = (() => {
     rows.forEach((el) => { el.querySelector(".pts").textContent = oldPts(el.dataset.id); el.querySelector(".pos").textContent = before.indexOf(el.dataset.id) + 1; });
     list.classList.remove("go"); void list.offsetWidth;
     stTimers.push(setTimeout(() => {
+      if (!cup) return;
       list.classList.add("go");
       place(rows.map((el) => el.dataset.id), t, byId, false);
       rows.forEach((el) => {
@@ -151,6 +285,7 @@ window.CUP = (() => {
   // every place from eighth up to first, then your own line and the buttons. A tap after 1.2 s jumps to the end.
   const SKIP_AT = 1.2;
   let show = null;
+  const TRO = $("csTrophy");
   function podium() {
     const r = R(), t = table(), meAt = t.indexOf(cup.me), def = cup.def;
     // the trophy for you (top three), kept for this racer
@@ -159,10 +294,15 @@ window.CUP = (() => {
       w[m] = (w[m] || 0) + 1; saveWon();
     }
     $("csTitle").textContent = def.name;
-    $("csTrophy").innerHTML = trophy("gold", "big");
+    TRO.remove();   // the big trophy is kept aside while the steps are made afresh, then goes back above the winner
+    // the podium: each of the top three stands on their block, whole, with their trophy above them (the cup's own
+    // trophy, big and gold, lands over the winner)
     $("csPodium").innerHTML = [1, 0, 2].map((i) => { const id = t[i]; return `<div class="cs-step p${i + 1}${id === cup.me ? " me" : ""}">` +
-      `<div class="cs-face">${r.face(id)}</div><div class="cs-medal">${trophy(MEDAL[i])}</div><div class="cs-blk"><b>${r.ORD[i]}</b><em>${cup.names[id]}</em></div></div>`; }).join("");
-    $("csList").innerHTML = t.map((id, i) => `<li class="${id === cup.me ? "me" : ""}" data-i="${i}"><b>${r.ORD[i]}</b><span class="mini">${r.face(id)}</span>` +
+      `<div class="cs-top">${i ? `<div class="cs-medal">${trophy(def, MEDAL[i], "card")}</div>` : ""}</div>` +
+      `<div class="cs-fig">${body(id)}</div><div class="cs-blk"><b>${r.ORD[i]}</b><em>${cup.names[id]}</em></div></div>`; }).join("");
+    TRO.innerHTML = trophy(def, "gold", "big");
+    document.querySelector("#csPodium .p1 .cs-top").appendChild(TRO);
+    $("csList").innerHTML = t.map((id, i) => `<li class="${id === cup.me ? "me" : ""}" data-i="${i}"><b>${r.ORD[i]}</b><span class="mini">${mini(id)}</span>` +
       `<span class="nm">${cup.names[id]}</span><span class="pts">${cup.pts[id]}</span><span class="kl">${KIND[i]}</span></li>`).join("");
     $("csMe").textContent = ME_LINE[Math.min(7, meAt)](cup.names[cup.me], def.name);
     const wrap = $("cupShow");
@@ -220,8 +360,8 @@ window.CUP = (() => {
   let FW = 0, FH = 0, FD = 1;
   // where the winner stands: the sunbeams turn round them and the trophy's confetti bursts from there
   function aim() {
-    const b = document.querySelector("#csPodium .p1"), r = b && b.getBoundingClientRect();   // the step itself (its block slides, it does not)
-    if (show) { show.cx = r && r.width ? r.left + r.width / 2 : FW * 0.3; show.cy = r && r.width ? r.top - 10 : FH * 0.4; }
+    const b = document.querySelector("#csPodium .p1 .cs-top"), r = b && b.getBoundingClientRect();   // where the trophy lands (its slot does not move)
+    if (show) { show.cx = r && r.width ? r.left + r.width / 2 : FW * 0.3; show.cy = r && r.width ? r.top + r.height * 0.42 : FH * 0.4; }
   }
   function fit() { FD = Math.min(2, devicePixelRatio || 1); FW = innerWidth; FH = innerHeight; fx.width = Math.round(FW * FD); fx.height = Math.round(FH * FD); }
   addEventListener("resize", () => { if (show) { fit(); aim(); } });
@@ -230,7 +370,7 @@ window.CUP = (() => {
     const c = CCOL[Math.floor(Math.random() * CCOL.length)];
     if (burst) {   // out of the trophy, up and over
       const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, v = 300 + Math.random() * 420;
-      return { c, x: show.cx, y: show.cy - 40, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, s: 7 + Math.random() * 7, life: 3 + Math.random(), t: 0, round: Math.random() < 0.3 };
+      return { c, x: show.cx, y: show.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, s: 7 + Math.random() * 7, life: 3 + Math.random(), t: 0, round: Math.random() < 0.3 };
     }
     return { c, x: Math.random() * FW, y: -12, vx: (Math.random() - 0.5) * 60, vy: 60 + Math.random() * 90, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, s: 6 + Math.random() * 6, life: 6, t: 0, round: Math.random() < 0.25 };
   }
@@ -256,6 +396,7 @@ window.CUP = (() => {
 
   // ---------- the mode picker: Grand Prix or Single Race ----------
   function modes() {
+    frames();   // the friends' picture frames, ready for the standings and the podium
     const r = R(), name = (r.friends().find((f) => f.id === r.pick()) || {}).name || "";
     $("mdOnePic").innerHTML = FLAG;
     // one Grand Prix card for each cup that has a track (the first card is the page's own #mdCup; the others are made here)
@@ -266,9 +407,9 @@ window.CUP = (() => {
       if (k) { b = $("mdCup").cloneNode(true); b.id = "mdCup" + (k + 1); b.classList.add("extra"); b.querySelectorAll("[id]").forEach((e) => { e.id = e.id + (k + 1); }); $("mdOne").before(b); b.addEventListener("click", () => { if (window.SND) SND.unlock(); start(def); }); }
       b.dataset.cup = def.id; b.style.background = def.bg || "";
       const tr = cupTracks(def), w = cupWon(r.pick(), def.id), got = MEDAL.filter((m) => w[m]), q = (sel) => b.querySelector(sel);
-      q(".mpic").innerHTML = trophy("gold"); q(".mt").textContent = def.name;
+      q(".mpic").innerHTML = trophy(def, "gold", "card"); q(".mt").textContent = def.name;
       q(".mb").textContent = `Grand Prix: ${tr.length} race${tr.length === 1 ? "" : "s"}, ${tr.map((x) => x.name).join(", ")}${tr.length < CUP_SIZE ? ". More tracks coming!" : ""}`;
-      q(".mw").innerHTML = got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
+      q(".mw").innerHTML = got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(def, m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
         : `<span>Win a trophy for ${name}</span>`;
     });
     document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1);
@@ -282,10 +423,10 @@ window.CUP = (() => {
   // the menu: a little trophy on each racer who has won one (their best: gold, then silver, then bronze)
   function menu() {
     document.querySelectorAll("#pick .pal").forEach((b) => {
-      const m = bestMedal(b.dataset.id); let t = b.querySelector(".cup-badge");
-      if (!m) { if (t) t.remove(); return; }
+      const best = bestMedal(b.dataset.id); let t = b.querySelector(".cup-badge");
+      if (!best) { if (t) t.remove(); return; }
       if (!t) { t = document.createElement("span"); t.className = "cup-badge"; b.appendChild(t); }
-      t.innerHTML = trophy(m); t.title = `Won a ${MEDAL_NAME[m]} trophy`;
+      t.innerHTML = trophy(best.def, best.m); t.title = `Won a ${MEDAL_NAME[best.m]} ${best.def.name} trophy`;
     });
   }
 
@@ -293,5 +434,5 @@ window.CUP = (() => {
     // test hooks
     get state() { return cup ? { race: cup.race, of: cup.tracks.length, pts: Object.assign({}, cup.pts), table: table() } : null; },
     get show() { return show ? { stage: show.stage, done: show.done } : null; },
-    won: () => won, skip: skipShow };
+    won: () => won, skip: skipShow, trophy: (cupId, m, size) => trophy(CUPS.find((c) => c.id === cupId), m, size), body, mini };
 })();
