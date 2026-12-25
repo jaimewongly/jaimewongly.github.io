@@ -215,10 +215,11 @@
     const wrap = $('mapWrap'), box = $('mapBox');
     if ($('map').hidden) return;
     // the whole map fits when it can; a long map fits the width and scrolls inside its own frame (rounded, with a
-    // bottom edge and a little room under the last sign), opening at the world you're on
+    // bottom edge and a little room under the last sign), opening at the world you're on. Fit-all only when the map
+    // stays near full size: on an iPad in portrait it shrank to about two-thirds, with 9 px labels (fit audit, 2026-12-25)
     const avail = wrap.clientHeight - 10;
     const fit = Math.min((wrap.clientWidth - 6) / 360, (avail - 4) / MAP_H, 1.35), wide = Math.min((wrap.clientWidth - 6) / 360, 1.35);
-    const k = Math.max(0.3, fit < 0.62 ? Math.min(wide, 1) : fit), full = MAP_H * k, scrolls = full + 6 > avail;
+    const k = Math.max(0.3, fit < 0.85 ? Math.min(wide, 1) : fit), full = MAP_H * k, scrolls = full + 6 > avail;
     let sizer = box.querySelector('.map-sizer');
     if (!sizer) { sizer = document.createElement('div'); sizer.className = 'map-sizer'; box.appendChild(sizer); }
     sizer.style.height = full + (scrolls ? 18 : 0) + 'px';

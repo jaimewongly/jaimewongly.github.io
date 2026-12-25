@@ -142,12 +142,15 @@ body:has(#win:not([hidden])) .host .d-eyes { display: none; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
-  .board-wrap { width: min(calc(100vw - 16px), calc(100vh - 290px)); width: min(calc(100vw - 16px), calc(100dvh - 290px)); }
+  .board-wrap { width: min(calc(100vw - 16px), calc(100vh - 460px)); width: min(calc(100vw - 16px), calc(100dvh - 460px)); }   /* 460: everything above and below the board (fit audit, 2026-12-25: on an iPhone SE the buttons sat 148 px below the screen) */
   .optrow .lb { flex-basis: 64px; }
   .tab { padding: 0 11px; }
   .btn { padding: 0 12px; font-size: 15.5px; }
   .hint { font-size: 14px; }
 }
+/* phones 430 px wide or less (fit audit, 2026-12-25): the four buttons under the board wrapped onto a second row on a
+   390 px iPhone, which pushed the last one under the home bar; slimmer padding keeps them on one row */
+@media (max-width: 430px) { .controls .btn { padding: 0 10px; font-size: 15px; } .controls .btn i { margin-right: -1px; } }
 @media (max-width: 370px) {
   .btn { padding: 0 9px; font-size: 15px; gap: 4px; }
   .controls { gap: 6px; }

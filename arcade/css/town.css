@@ -522,6 +522,15 @@ body.sq-open { overflow: hidden; }
 .mu-card .close:active { transform: translateY(3px); box-shadow: none; }
 .mu-card button:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
 @media (max-height: 600px) { .mu-card .art.person { width: 150px; } }
+/* a phone on its side (fit audit, 2026-12-25): the portrait stood 230 px tall in a 327 px space, so Close and the arrows
+   sat below the fold; the portrait goes to the left and the words, arrows and Close to its right */
+@media (max-height: 500px) and (orientation: landscape) {
+  .mu-modal { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .mu-card { max-width: 560px; max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; justify-items: center; padding: 12px 16px; }
+  .mu-card .art.person { grid-column: 1; grid-row: 1 / span 6; width: auto; height: min(232px, calc(100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); margin: 0; }
+  .mu-card > :not(.art):not(.rz) { grid-column: 2; }
+  .mu-card .eyebrow { margin-top: 0; }
+}
 @media (min-width: 560px) { .mu-card { max-width: 400px; } .mu-card .fact { font-size: 17px; } .mu-card h2 { font-size: 26px; }
   .mu-card .nav { font-size: 15px; } .mu-card .nav button { width: 52px; height: 48px; } .mu-card .close { height: 50px; font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) {
