@@ -1,7 +1,11 @@
 // Toot Toot Rally: the beauty layer for Rocky Mountain Trek (js/track-mountain.js), a drive in the Rockies.
 // A crisp blue sky over three rows of mountains (pale snowy peaks far off, forested ridges, a near line of pines); by the
-// road the log-cabin village and its lodge, pine forest, grey crags with snow on top, wooden guard rails on the drops,
-// the creek bridge, two waterfalls, the turquoise glacier lake with a dock and a red canoe, and the railway beside you.
+// road the log-cabin village and its lodge with a gondola lift up the mountain, pine forest, the creek bridge, two
+// waterfalls, the turquoise glacier lake (a glacier pouring down to it on the far side) with a dock and a red canoe, and
+// the railway beside you. THE SWITCHBACKS: a narrow road between a towering cliff wall (with overhangs leaning out over
+// you) and a guard rail over the drop, pine tops poking up from the valley far below, mist drifting up out of it, and
+// great snowy peaks looming close by and swinging past on every hairpin. A huge peak towers over the tunnel's mouth,
+// which has a clock (the real time) and two swaying lanterns.
 // THE TUNNEL: drawn as rings of rock, far to near (one cheap filled band per ring, js/game.js draws them in its usual
 // far-to-near sprite pass): dark rock walls, a stone rib and a pair of warm lamps every few rings, light pools on the
 // road under each lamp, daylight spilling in near the far end. Inside, the view darkens a touch, the lamps pulse past
@@ -59,24 +63,6 @@ window.MOUNTAIN = (() => {
   function aflowers() {   // alpine flowers: lilac, yellow and pink by the kerb
     return bake(160, 90, (g) => {
       for (let i = 0; i < 6; i++) { const x = 22 + i * 23, h = 30 + (i % 3) * 13; g.beginPath(); g.moveTo(x, 86); g.quadraticCurveTo(x + 4, 86 - h / 2, x, 86 - h); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = "#8fcf7a"; g.lineWidth = 3; g.stroke(); circ(g, x, 86 - h, 9); fs(g, [LILAC, YEL, PINK, CREAM][i % 4], 3.5); }
-    });
-  }
-  // a granite crag (three shapes) with snow on the ledges, so a row of them reads as a mountain wall
-  function crag(v) {
-    const tops = [[[0, 260], [80, 110], [150, 150], [220, 30], [300, 70], [360, 170], [440, 150], [520, 300]],
-      [[0, 300], [70, 200], [140, 220], [200, 80], [270, 60], [340, 130], [420, 210], [520, 250]],
-      [[0, 200], [90, 150], [150, 40], [230, 20], [290, 160], [380, 120], [450, 80], [520, 190]]][v];
-    return bake(520, 640, (g) => {
-      const shape = () => { g.beginPath(); g.moveTo(4, 640); g.lineTo(4, tops[0][1] + 16); for (let i = 1; i < tops.length; i++) g.lineTo(tops[i][0] - (i === tops.length - 1 ? 4 : 0), tops[i][1]); g.lineTo(516, 640); g.closePath(); };
-      shape(); g.fillStyle = v === 1 ? ROCKD : ROCK; g.fill(); g.save(); g.clip();
-      for (let k = 0; k < 5; k++) { const x = 60 + k * 100 + v * 20; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 40, 640); g.lineTo(x + 70, 640); g.lineTo(x + 26, 0); g.closePath(); g.fillStyle = k % 2 ? ROCKL : "rgba(255,255,255,.16)"; g.fill(); }
-      // snow on the tops
-      g.beginPath(); g.moveTo(0, tops[0][1] + 16); for (let i = 1; i < tops.length; i++) g.lineTo(tops[i][0], tops[i][1]);
-      for (let i = tops.length - 1; i >= 0; i--) g.lineTo(tops[i][0] + (i % 2 ? 10 : -6), tops[i][1] + 34 + (i % 3) * 8); g.closePath(); g.fillStyle = SNOW; g.fill();
-      for (const [x, y] of [[120, 360], [300, 440], [420, 330]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8, y + 70); g.strokeStyle = "rgba(122,78,50,.25)"; g.lineWidth = 5; g.stroke(); }
-      g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      // a little pine clinging on
-      g.beginPath(); g.moveTo(80 + v * 120, 520); g.lineTo(58 + v * 120, 590); g.lineTo(102 + v * 120, 590); g.closePath(); fs(g, PINE, 5);
     });
   }
   // ---------- the mountain walls: a cliff face right beside the road on the switchbacks ----------
@@ -346,7 +332,7 @@ window.MOUNTAIN = (() => {
         const x = 70 + i * 68, y = yAt(x), sw = [0, 7, -6][(f + i) % 3];
         g.beginPath(); g.moveTo(x - 24, y); g.lineTo(x + 24, yAt(x + 24)); g.lineTo(x + sw, y + 56); g.closePath(); fs(g, cols[i % 5], 4.5);
       }
-    });
+    }, 1);
   }
   function sign() {   // the welcome sign: "Rocky Mountain Trek", a little peak on top
     return bake(360, 280, (g) => {
@@ -390,7 +376,7 @@ window.MOUNTAIN = (() => {
       ell(g, 284, 668, 120 + f * 6, 26); fs(g, CREAM, 4);
       for (const [x, r] of [[190, 18], [380, 16], [284, 22]]) { circ(g, x, 650 - f * 4, r); fs(g, CREAM, 3.5); }
       for (const x of [70, 500]) { g.beginPath(); g.moveTo(x, 640); g.lineTo(x - 34, 720); g.lineTo(x + 34, 720); g.closePath(); fs(g, PINE, 5); }
-    });
+    }, 1.4);
   }
   function dock() {   // a little wooden dock with a red canoe tied up
     return bake(520, 200, (g) => {
@@ -963,7 +949,7 @@ window.MOUNTAIN = (() => {
   function setTrack(T) { TR = T; dark = 0; flash = 0; wasIn = false; inTun = false; flakes.length = 0; gust.length = 0; eagle1 = null; setMuffle(false); }
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
-    for (let v = 0; v < 3; v++) { SP["pine" + v] = M(pine(v)); SP["crag" + v] = M(crag(v)); SP["falls_" + v] = M(falls(v)); }
+    for (let v = 0; v < 3; v++) { SP["pine" + v] = M(pine(v)); SP["falls_" + v] = M(falls(v)); }
     SP.boulder = M(boulder()); SP.aflowers = M(aflowers()); SP.snowbank = M(snowbank()); SP.guard = M(guard()); SP.pole = M(pole());
     SP.cabin0 = M(cabin(0)); SP.cabin1 = M(cabin(1)); SP.lodge = M(lodge()); SP.woodpile = M(woodpile()); SP.lamp = M(lampPost());
     for (let k = 0; k < 2; k++) for (let f = 0; f < 3; f++) SP["mbunt" + k + "_" + f] = M(bunting(k, f));
@@ -975,7 +961,7 @@ window.MOUNTAIN = (() => {
     SP.liftcab0 = M(liftCabin(RED)); SP.liftcab1 = M(liftCabin(TEAL)); SP.liftcab2 = M(liftCabin(YEL));
     for (let f = 0; f < 3; f++) SP["liftflag" + f] = M(liftFlag(f));
     Object.assign(WORLD_W, { cwall0: 1500, cwall1: 1500, cwall2: 1500, cwall3: 2600, ...BIGW, gondola: 12000, deep: 900 });
-    Object.assign(WORLD_W, { pine0: 760, pine1: 820, pine2: 700, crag0: 1850, crag1: 1850, crag2: 1850, falls: 2600,
+    Object.assign(WORLD_W, { pine0: 760, pine1: 820, pine2: 700, falls: 2600,
       boulder: 620, aflowers: 330, snowbank: 700, guard: 1150, pole: 260, cabin0: 1700, cabin1: 1700, lodge: 2600, woodpile: 520,
       lamp: 300, mbunt0: 3300, mbunt1: 3300, msign: 900, tsign: 640, dock: 1500, mrail: 1150, mpost: 330, tun: 1300, portal: 1300 });
     PINEIMG = SP.pine0; PEAKIMG = SP.mpeak0;
