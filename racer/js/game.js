@@ -376,7 +376,7 @@
     if (T.pads.length) {
       const cur = Math.floor(k.z / SEG); let next = null, nd = 30;
       for (const p of T.pads) { const dd = mod(p.seg - cur, T.N); if (dd > 0 && dd < nd) { nd = dd; next = p; } }
-      if (next && ai.padFor !== next) { ai.padFor = next; ai.padGo = Math.random() < 0.1 + 0.35 * ai.skill; }
+      if (next && ai.padFor !== next) { ai.padFor = next; ai.padGo = Math.random() < 0.05 + 0.3 * ai.skill; }
       if (next && ai.padGo && nd < 26) target = lerp(target, next.x, 0.9);
     }
     target = clamp(target + Math.sin(raceT * 0.6 + ai.phase) * (ai.padGo && T.pads.length ? 0.04 : 0.12), -0.85, 0.85);

@@ -288,7 +288,7 @@ window.SEASIDE = (() => {
     const top = (x) => { const u = x / w * Math.PI * 2; return h * 0.78 - Math.max(0, Math.sin(u * 2 + 0.7) * 0.6 + Math.sin(u * 5 + 1.3) * 0.25) * h * 0.55; };
     const far = A.bake(w * DPR, h * DPR, (c) => {
       c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
-      c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 6) c.lineTo(x, top(x)); c.lineTo(w, h); c.closePath(); c.fillStyle = "#a6dcc2"; c.fill();
+      c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 6) c.lineTo(x, top(x)); c.lineTo(w, h); c.closePath(); c.fillStyle = "#bbe0d0"; c.fill();
       c.beginPath(); for (let x = -6; x <= w + 6; x += 6) c.lineTo(x, top(x)); c.strokeStyle = "rgba(122,78,50,.45)"; c.lineWidth = 1.6; c.stroke();
       seed = 3;
       for (let x = 30; x < w - 30; x += 22 + rnd() * 40) {

@@ -234,7 +234,7 @@ window.SCENE = (() => {
     // baked at full size so it is one plain copy each frame (stretching a thin strip is slow in software drawing)
     const grad = A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
       const gr = c.createLinearGradient(0, 0, 0, (horizon + 40) * DPR);
-      gr.addColorStop(0, "#62bdf2"); gr.addColorStop(0.55, "#a3dbf6"); gr.addColorStop(0.86, "#f3ecd0"); gr.addColorStop(1, "#ffdcae");
+      gr.addColorStop(0, "#6cc1f0"); gr.addColorStop(0.55, "#aedff4"); gr.addColorStop(0.86, "#f3ecd0"); gr.addColorStop(1, "#ffdcae");
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
     }, 1);
     const wave = (x, a, b, c, d) => Math.sin(x / w * Math.PI * a + b) * c + Math.sin(x / w * Math.PI * d + b * 2) * c * 0.35;
@@ -249,7 +249,7 @@ window.SCENE = (() => {
     }, 1);
     // far: hazy blue-green hills, faint outline
     const farTop = (x) => h * 0.22 + wave(x, 4, 0.6, h * 0.12, 10);
-    const far = layer(farTop, "#b6e0c0", "rgba(122,78,50,.32)", (c) => {
+    const far = layer(farTop, "#c6e4d0", "rgba(122,78,50,.32)", (c) => {
       for (let x = 0; x < w; x += 40) { c.beginPath(); c.ellipse(x, farTop(x) + h * 0.16, 30, 6, 0, 0, Math.PI * 2); c.fillStyle = "rgba(255,255,255,.18)"; c.fill(); }
     });
     // middle: patchwork fields and two windmills on the ridge
@@ -344,7 +344,7 @@ window.SCENE = (() => {
   function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.04, W + 40, sky.hh); }
 
   // ---------- the road ----------
-  const GRASS = ["#a4dc76", "#97d16a"], ROAD = ["#dccbb0", "#d1c0a4"], KERB = ["#f0574a", "#fffaf3"], VERGE = "#84c560", PAINT = "#fffaf3", CHECK = "#4b3b3a";
+  const GRASS = ["#9cd96a", "#8fce5f"], ROAD = ["#dccbb0", "#d1c0a4"], KERB = ["#f0574a", "#fffaf3"], VERGE = "#84c560", PAINT = "#fffaf3", CHECK = "#4b3b3a";
   function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
   // a matching pair either side of the road (offsets a..b from the middle, in road half-widths), filled in one go
   function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
@@ -485,7 +485,7 @@ window.SCENE = (() => {
       const r = d[i], gg = d[i + 1], b = d[i + 2];
       const mx = r > gg ? (r > b ? r : b) : (gg > b ? gg : b), mn = r < gg ? (r < b ? r : b) : (gg < b ? gg : b), ch = mx - mn, l = (mx + mn) >> 1;
       if (ch < 16 || l < 110) continue;
-      const w = l > 170 ? 1 : (l - 110) / 60, s = 1 + 0.42 * w, dk = 1 - 0.07 * w * (ch > 60 ? 1 : ch / 60);
+      const w = l > 170 ? 1 : (l - 110) / 60, s = 1 + 0.52 * w, dk = 1 - 0.07 * w * (ch > 60 ? 1 : ch / 60);
       const y = (r * 77 + gg * 150 + b * 29) >> 8;
       d[i] = (y + (r - y) * s) * dk; d[i + 1] = (y + (gg - y) * s) * dk; d[i + 2] = (y + (b - y) * s) * dk;
     }
