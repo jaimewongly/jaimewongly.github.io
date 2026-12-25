@@ -554,7 +554,8 @@
     // the waltz starts as the first snowball lands, so the three snowballs land on its three beats
     let sung = false;
     const here = game, sing = () => { if (!sung && game === here) { sung = true; [['medium', 0.01], ['light', 0.61], ['medium', 1.21]].forEach(([k, at]) => SND.buzz(k, at)); SND.win(); } };
-    if (reduced) { sing(); board.update({ instant: true }); glow(true); later(400, card); return; }
+    // no snowman (snowman.js didn't load): the calm ending, so the card still comes
+    if (reduced || !window.Snowman) { sing(); board.update({ instant: true }); glow(true); later(400, card); return; }
     const B0 = Snowman.BEAT[0] * 1000;
     setTimeout(sing, B0);
     winRunning = true; refresh();
