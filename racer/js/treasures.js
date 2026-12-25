@@ -29,6 +29,7 @@ window.TREASURES = (() => {
     { id: "acorn", name: "Gold Acorns", one: "gold acorn", world: "Treetop City", tracks: ["treetop", "tree"], pitch: 1.0 },
     { id: "bowtie", name: "Golden Bow-Ties", one: "golden bow-tie", world: "Pasta Picnic", tracks: ["pasta"], pitch: 1.1 },
     { id: "macaron", name: "Golden Macarons", one: "golden macaron", world: "Dessert Mountain", tracks: ["dessert"], pitch: 1.15 },
+    { id: "sakura", name: "Golden Sakura Blossoms", one: "golden sakura blossom", world: "Cherry Blossom Valley", tracks: ["blossom"], pitch: 1.08 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -251,10 +252,24 @@ window.TREASURES = (() => {
       for (const y of [50, 62]) { g.beginPath(); g.moveTo(16, y); for (let k = 0; k < 9; k++) g.quadraticCurveTo(19 + k * 7.6, y + (y < 55 ? 5 : -5), 23.6 + k * 7.6, y); g.strokeStyle = GOLD_D; g.lineWidth = 2.6; g.stroke(); }
       shine(g, 34, 30, 7, 3.4, -0.4); shine(g, 30, 70, 4, 2, -0.3);
     },
+    sakura(g, L) {
+      // a golden cherry blossom: five round petals, each with the little notch at its tip, a dark gold heart with stamens
+      const petal = (k) => { const a = -Math.PI / 2 + k * Math.PI * 2 / 5; g.save(); g.translate(50, 54); g.rotate(a + Math.PI / 2);
+        g.beginPath(); g.moveTo(0, -4); g.bezierCurveTo(-16, -12, -20, -32, -9, -40); g.lineTo(0, -35); g.lineTo(9, -40); g.bezierCurveTo(20, -32, 16, -12, 0, -4); g.closePath(); g.restore(); };
+      for (let k = 0; k < 5; k++) {
+        petal(k); g.fillStyle = GOLD; g.fill();
+        const a = -Math.PI / 2 + k * Math.PI * 2 / 5; shadeIn(g, () => petal(k), GOLD_M, 0, 0, 50 + Math.cos(a + 0.5) * 30, 54 + Math.sin(a + 0.5) * 30, 14, 10);
+        petal(k); outline(g, L);
+        g.save(); g.translate(50, 54); g.rotate(a + Math.PI / 2); g.beginPath(); g.moveTo(0, -10); g.lineTo(0, -26); g.strokeStyle = GOLD_D; g.lineWidth = 2.2; g.stroke(); g.restore();
+      }
+      circ(g, 50, 54, 10); g.fillStyle = GOLD_D; g.fill(); outline(g, L * 0.8);
+      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; g.beginPath(); g.moveTo(50 + Math.cos(a) * 6, 54 + Math.sin(a) * 6); g.lineTo(50 + Math.cos(a) * 15, 54 + Math.sin(a) * 15); g.strokeStyle = "#c9842a"; g.lineWidth = 2; g.stroke(); circ(g, 50 + Math.cos(a) * 16, 54 + Math.sin(a) * 16, 2.4); g.fillStyle = "#fff1b0"; g.fill(); }
+      shine(g, 36, 26, 5, 2.6, -0.5); shine(g, 22, 52, 4, 2, -1.2);
+    },
   };
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1 };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, sakura: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], sakura: [86, 16] };
 
   function draw(g, id, s, o) {
     o = o || {};
