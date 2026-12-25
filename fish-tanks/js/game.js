@@ -324,11 +324,12 @@
     if (!press || press.id !== e.pointerId) return;
     clearTimeout(press.long);
     const p = press; press = null;
-    if (e.type === "pointercancel") return;
+    // an air paint is already on the board, so it is finished (and checked for the win) even when the
+    // phone cancels the touch; a cancelled tap does nothing
     if (p.air) {
       if (!p.changedAny) G.undo.pop();
       afterChange();
-    } else {
+    } else if (e.type !== "pointercancel") {
       const cell = cellAt(e);
       if (cell && cell.join() === p.cell.join()) tapWater(cell[0], cell[1]);
     }
