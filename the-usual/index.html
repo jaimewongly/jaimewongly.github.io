@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dcebc6">
+  <!-- the game's name: these plain-text lines (for link previews) and js/name.js (for everything on screen) -->
+  <title>The Usual, Please · a cozy tea counter</title>
+  <meta name="description" content="The Usual, Please: a cozy tea counter. A friend shows you a picture of the tin they'd like; find its twin on a shelf of look-alikes, scoop, pour and steep. No timer, no rush.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Usual, Please · a cozy tea counter">
+  <meta property="og:description" content="Find each friend's favourite tin on a shelf of look-alikes, then scoop, pour and steep. No timer, no rush.">
+  <meta property="og:url" content="https://jaimewongly.github.io/the-usual/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Usual, Please · a cozy tea counter">
+  <meta name="twitter:description" content="Find each friend's favourite tin on a shelf of look-alikes, then scoop, pour and steep. No timer, no rush.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224e">
+  <link rel="stylesheet" href="css/style.css?v=20261225a">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body>
+  <div class="dusk" id="dusk" aria-hidden="true"></div>
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+    <h1 class="hf-plate"><span class="hf-name" data-name></span><span class="hf-tag" data-tag></span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+  </header>
+
+  <!-- ===== the shop front: pick how to play ===== -->
+  <main id="menu" class="menu">
+    <section class="panel">
+      <div class="panel-pal" id="menuRosie" aria-hidden="true"></div>
+      <div class="panel-side">
+        <h2>Rosie's tea counter</h2>
+        <div class="say" id="menuSay"></div>
+      </div>
+    </section>
+    <button class="mode main" id="dayBtn"><span class="mode-ic" id="dayIc" aria-hidden="true"></span><span class="mode-tx"><b id="dayTitle">Open the shop</b><small id="daySub"></small></span></button>
+    <button class="mode" id="dailyBtn"><span class="mode-ic" aria-hidden="true"><i data-hi="daily"></i></span><span class="mode-tx"><b>Daily shop</b><small id="dailySub"></small></span></button>
+    <div class="mode slow">
+      <button class="mode-go" id="slowBtn"><span class="mode-ic" aria-hidden="true"><i data-hi="endless"></i></span><span class="mode-tx"><b>Slow afternoon</b><small id="slowSub">Friends keep dropping by. Leave whenever you like.</small></span></button>
+      <div class="chips" id="bands" role="radiogroup" aria-label="How tricky">
+        <button class="chip" role="radio" data-band="easy">Easy</button>
+        <button class="chip" role="radio" data-band="medium">Medium</button>
+        <button class="chip" role="radio" data-band="tricky">Tricky</button>
+      </div>
+    </div>
+    <button class="btn book-btn" id="bookBtn"><span class="ic" id="bookIc" aria-hidden="true"></span> The regulars' book</button>
+  </main>
+
+  <!-- ===== the counter ===== -->
+  <main id="game" class="game" hidden>
+    <div class="bar">
+      <button class="btn round" id="shopBtn" aria-label="Back to the shop front" title="Back to the shop front"></button>
+      <div class="cups-row" id="pipsWrap"><div class="pips" id="pips" role="img"></div><div class="closed" id="closed" aria-hidden="true">Closed</div></div>
+      <button class="btn round" id="hintBtn" aria-label="Hint" title="Hint"><i data-hi="hint"></i></button>
+    </div>
+    <div class="wrap" id="wrap">
+      <div class="stage" id="stage">
+        <div class="bg bg-floor"></div>
+        <div class="shelf" id="shelf"><div class="shelf-in"><i class="plank p1"></i><i class="plank p2"></i><div class="slots" id="slots" role="group" aria-label="The shelf of tins"></div></div><i class="foot f1"></i><i class="foot f2"></i></div>
+        <div class="counter" id="counter">
+          <div class="rosie" id="rosie" aria-hidden="true"></div>
+          <div class="bg bg-slab"></div>
+          <div class="tray" id="tray"><i class="board"></i>
+            <div class="spot s0" id="spot0"></div><div class="spot s1" id="spot1"></div>
+            <button class="cupbtn" id="cupBtn" aria-label="Hand over the tea"><span class="cupslot c1" id="cup1"></span><span class="cupslot c0" id="cup0"></span><svg class="ring" id="ring" viewBox="-30 -30 60 60" aria-hidden="true"><circle class="ring-track" r="25"/><circle class="ring-go" r="25" transform="rotate(-90)" pathLength="100"/></svg></button>
+            <div class="fx" id="trayFx" aria-hidden="true"></div>
+          </div>
+          <button class="kettle" id="kettle" aria-label="Pour the kettle"></button>
+        </div>
+        <div class="bg bg-front"></div>
+        <div class="front" id="front"><ol class="steps" id="steps" aria-label="Brewing steps">
+          <li data-step="scoop"><span class="st-ic"></span><span class="st-tx">scoop</span></li>
+          <li data-step="pour"><span class="st-ic"></span><span class="st-tx">pour</span></li>
+          <li data-step="steep"><span class="st-ic"></span><span class="st-tx">steep</span></li>
+        </ol><div class="plaque" aria-hidden="true">ROSIE'S</div></div>
+        <div class="floor" id="floor">
+          <i class="rug"></i>
+          <button class="pal" id="pal" aria-label="The friend at the counter"></button>
+          <div class="bub" id="bub" aria-live="polite"><span class="who" id="who"></span><div class="want" id="want"></div><div class="line" id="line"></div></div>
+          <div class="crowd" id="crowd" aria-hidden="true"></div>
+        </div>
+        <div class="fly" id="fly" aria-hidden="true"></div>
+      </div>
+      <!-- the closing-time card, over the middle of the shop -->
+      <div class="endcard" id="endCard" role="dialog" aria-labelledby="endTitle" hidden>
+        <div class="end-art" id="endArt" aria-hidden="true"></div>
+        <div class="end-title" id="endTitle">Lovely day!</div>
+        <div class="end-sub" id="endSub"></div>
+        <div class="end-btns">
+          <button class="btn" id="admireBtn">Admire it</button>
+          <button class="btn" id="homeBtn">Home</button>
+          <button class="btn primary" id="nextBtn">Another day</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn primary mini-next" id="miniNext" hidden>Another day</button>
+    <div class="skip" id="skip" hidden>Tap to skip</div>
+  </main>
+
+  <dialog id="help" class="sheet" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+    <div class="how" id="how" aria-hidden="true"></div>
+    <ol class="rules">
+      <li>A friend's bubble shows <b>a picture of the tin</b> they'd like. Find its twin on the shelf and tap it.</li>
+      <li>The tin hops to the tray and scoops itself. Tap the <b>kettle</b> to pour.</li>
+      <li>The tea steeps while the ring goes round, then the cup goes to your friend.</li>
+    </ol>
+    <p class="small-print">Not the right tin? It just hops back: there are no lives and no timer. The <b>Hint</b> bulb tells you which detail to look at. Later on a friend may ask for two tins at once. A day is eight cups, then closing time.</p>
+    <form method="dialog"><button class="btn primary">Kettle's on</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <label class="opt"><input type="checkbox" id="optSound"> Sound</label>
+    <label class="opt"><input type="checkbox" id="optTins"> <span>Just the tins<small>Skip the scooping and pouring: find the tin, and the tea is served.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <dialog id="book" class="sheet book-sheet" aria-labelledby="bookTitle">
+    <h2 id="bookTitle" tabindex="-1" autofocus>The regulars' book</h2>
+    <p>Each friend's favourite goes in the book the first time you serve it.</p>
+    <div class="pages" id="pages"></div>
+    <form method="dialog"><button class="btn primary">Close</button></form>
+  </dialog>
+
+
+  <script src="../house/js/house-kit.js?v=20261224b"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="js/name.js?v=20261225a"></script>
+  <script src="js/sound.js?v=20261225a"></script>
+  <script src="js/shop.js?v=20261225a"></script>
+  <script src="js/art.js?v=20261225a"></script>
+  <script src="js/baked.js?v=20261225a"></script>
+  <script src="js/friends.js?v=20261225a"></script>
+  <script src="js/game.js?v=20261225a"></script>
+  <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
