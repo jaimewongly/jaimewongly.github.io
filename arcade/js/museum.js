@@ -186,13 +186,30 @@
   // ---------- the entrance hall ----------
   function drawHall() {
     const done = {}; ORDER.forEach((id) => { const c = D.count(ROOMS[id].kind); done[id] = c.of > 0 && c.got >= c.of; });
-    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done });
     const thumb = { aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` };
     const fill = { aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" };
     $("mu-cards").innerHTML = ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
       <span class="pic" style="background:${fill[id]}">${thumb[id]}</span><b>${ROOMS[id].name}</b><small>${countLine(id).replace(/ of (\d+) .*/, " of $1")}<i> ${ROOMS[id].things}</i></small><span class="go">Go in${A.ICON.next}</span></button>`).join("");
+    $("mu-hall-art").innerHTML = A.hall({ fish: (id) => F.inner(id), cake: cakeUrl, drink, treat, done, end: hallEnd() });
     seatGuest();
   }
+  // How far down the hall picture may go (in its own units) so it and the room buttons fit on the screen, above
+  // the home bar. Only the floor gives way, down to a set least depth; below that (the smallest phones) the page
+  // simply scrolls, as before.
+  function hallEnd() {
+    const H = A.HALL; if (!H) return 0;
+    const art = $("mu-hall-art"), w = art.clientWidth; if (!w) return H.END;
+    const top = art.getBoundingClientRect().top + window.scrollY, cards = $("mu-cards").offsetHeight;
+    const pad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+    const room = window.innerHeight - top - cards - pad - 6;   // 6: the picture's top and bottom lines
+    return H.TOP + room * H.W / w;
+  }
+  let fitW = window.innerWidth, fitH = window.innerHeight, fitT = 0;
+  addEventListener("resize", () => {   // a turn of the phone, or a new window size (not the toolbar sliding on a scroll)
+    if (Math.abs(window.innerWidth - fitW) < 2 && Math.abs(window.innerHeight - fitH) < 120) return;
+    fitW = window.innerWidth; fitH = window.innerHeight; clearTimeout(fitT);
+    fitT = setTimeout(() => { if (!route.room && !card) { const y = window.scrollY; drawHall(); window.scrollTo(0, y); } }, 150);
+  });
 
   // ---------- the rooms ----------
   // one thing on show, as a button over the scene: x, y, w in scene units (W wide, H tall)
