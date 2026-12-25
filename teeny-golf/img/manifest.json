@@ -1,5 +1,5 @@
 {
- "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py. World 10 adds the group bakery (caddie Cheese in the chef's hat), ui/sign-bakery and a taller world map with a 10th spot, made by _src/bakery.py. Worlds 17 and 18 add the groups market (Lantern Night Market, caddie Jingles, ids jingles-market-*) and music (Music Room, caddie Lion, ids lion-music-*), with ui/sign-market and ui/sign-music, made by _src/world17_18.py; their notes say which drawings come from the other arcade games. Worlds 14 to 16 add the groups ski (caddie Pudding, ids snowball-ski-*), sea (caddie Lenteja, ids lenteja-sea-*; she took over from Mochi, who retired on 2026-12-24) and garden (caddie Luigi, ids luigi-garden-*) and their ui/sign-* pieces, made by _src/world14_16.py; they reuse drawings from Snowfall Stars, Fish Tanks, Two by Two and Beetle Match (each note says which). World 11 adds the group dimsum (caddie Leelee, ids leelee-dimsum-*) and ui/sign-dimsum, made by _src/dimsum.py; its dim sum are copied from Bento Box. World 12 adds the group toys (caddie Tumble, ids tumble-toys-*) and ui/sign-toys, made by _src/toys.py; its plushies are copied from Stuffy Sort. World 13 adds the group sky (caddie Pepper, ids pepper-sky-*) and ui/sign-sky, made by _src/sky.py; its blimp is Breezy Blimp's and its balloons are Balloon Heights'.",
+ "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py. World 10 adds the group bakery (caddie Cheese in the chef's hat), ui/sign-bakery and a taller world map with a 10th spot, made by _src/bakery.py. Worlds 17 and 18 add the groups market (Lantern Night Market, caddie Jingles, ids jingles-market-*) and music (Music Room, caddie Lion, ids lion-music-*), with ui/sign-market and ui/sign-music, made by _src/world17_18.py; their notes say which drawings come from the other arcade games. Worlds 14 to 16 add the groups ski (caddie Pudding, ids snowball-ski-*), sea (caddie Lenteja, ids lenteja-sea-*; she took over from Mochi, who retired on 2026-12-24) and garden (caddie Luigi, ids luigi-garden-*) and their ui/sign-* pieces, made by _src/world14_16.py; they reuse drawings from Snowfall Stars, Fish Tanks, Two by Two and Beetle Match (each note says which). World 11 adds the group dimsum (caddie Leelee, ids leelee-dimsum-*) and ui/sign-dimsum, made by _src/dimsum.py; its dim sum are copied from Bento Box. World 12 adds the group toys (caddie Tumble, ids tumble-toys-*) and ui/sign-toys, made by _src/toys.py; its plushies are copied from Stuffy Sort. World 13 adds the group sky (caddie Pepper, ids pepper-sky-*) and ui/sign-sky, made by _src/sky.py; its blimp is Breezy Blimp's and its balloons are Balloon Heights'. 2026-12-24: Snowball, the white pig, is Greenhouse Garden's caddie (ids snowpig-garden-*, with a toy windmill) and Luigi moves to Blimp Skyport in its flying goggles (ids luigi-sky-*), both made by tools/caddies_snowpig.py; the Greenhouse windmill hole's tower and sails are drawn in js/worlds/garden.js.",
  "mapPositions": [
   [
    92,
@@ -9245,10 +9245,10 @@
    "note": "no locks, no stars; every world is open; the ladybird is Beetle Match's"
   },
   {
-   "id": "luigi-garden-flag",
+   "id": "snowpig-garden-flag",
    "group": "garden",
-   "name": "Luigi, caddie: holding the flag",
-   "svg": "garden/luigi-garden-flag.svg",
+   "name": "Snowball, caddie: holding the flag",
+   "svg": "garden/snowpig-garden-flag.svg",
    "viewBox": [
     -50,
     -50,
@@ -9262,10 +9262,10 @@
    "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
   },
   {
-   "id": "luigi-garden-cheer",
+   "id": "snowpig-garden-cheer",
    "group": "garden",
-   "name": "Luigi, caddie: cheer with the watering can",
-   "svg": "garden/luigi-garden-cheer.svg",
+   "name": "Snowball, caddie: cheer with his toy windmill",
+   "svg": "garden/snowpig-garden-cheer.svg",
    "viewBox": [
     -50,
     -50,
@@ -9279,10 +9279,10 @@
    "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
   },
   {
-   "id": "luigi-garden-roll",
+   "id": "snowpig-garden-roll",
    "group": "garden",
-   "name": "Luigi, caddie: rolling the ball back",
-   "svg": "garden/luigi-garden-roll.svg",
+   "name": "Snowball, caddie: rolling the ball back",
+   "svg": "garden/snowpig-garden-roll.svg",
    "viewBox": [
     -50,
     -50,
@@ -9296,10 +9296,10 @@
    "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
   },
   {
-   "id": "luigi-garden-face",
+   "id": "snowpig-garden-face",
    "group": "garden",
-   "name": "Luigi: face circle",
-   "svg": "garden/luigi-garden-face.svg",
+   "name": "Snowball: face circle",
+   "svg": "garden/snowpig-garden-face.svg",
    "viewBox": [
     0,
     0,
@@ -10469,10 +10469,10 @@
    "note": "no locks, no stars; the same drawing as Breezy Blimp's blimp (masyu/js/art.js blimp()), outline kept"
   },
   {
-   "id": "pepper-sky-flag",
+   "id": "luigi-sky-flag",
    "group": "sky",
-   "name": "Pepper, caddie: holding the flag",
-   "svg": "sky/pepper-sky-flag.svg",
+   "name": "Luigi, caddie: holding the flag",
+   "svg": "sky/luigi-sky-flag.svg",
    "viewBox": [
     -50,
     -50,
@@ -10486,10 +10486,10 @@
    "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
   },
   {
-   "id": "pepper-sky-cheer",
+   "id": "luigi-sky-cheer",
    "group": "sky",
-   "name": "Pepper, caddie: cheer with the toy balloon",
-   "svg": "sky/pepper-sky-cheer.svg",
+   "name": "Luigi, caddie: cheer with the toy balloon",
+   "svg": "sky/luigi-sky-cheer.svg",
    "viewBox": [
     -50,
     -50,
@@ -10503,10 +10503,10 @@
    "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
   },
   {
-   "id": "pepper-sky-roll",
+   "id": "luigi-sky-roll",
    "group": "sky",
-   "name": "Pepper, caddie: rolling the ball back",
-   "svg": "sky/pepper-sky-roll.svg",
+   "name": "Luigi, caddie: rolling the ball back",
+   "svg": "sky/luigi-sky-roll.svg",
    "viewBox": [
     -50,
     -50,
@@ -10520,10 +10520,10 @@
    "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
   },
   {
-   "id": "pepper-sky-face",
+   "id": "luigi-sky-face",
    "group": "sky",
-   "name": "Pepper: face circle",
-   "svg": "sky/pepper-sky-face.svg",
+   "name": "Luigi: face circle",
+   "svg": "sky/luigi-sky-face.svg",
    "viewBox": [
     0,
     0,
@@ -10681,14 +10681,13 @@
   },
   "garden": {
    "name": "Greenhouse Garden",
-   "caddie": "luigi",
-   "caddiePrefix": "luigi-garden",
+   "caddie": "snowpig",
+   "caddiePrefix": "snowpig-garden",
    "flagCloth": "#58b7e8",
    "floor": "garden-floor",
    "wall": "garden-wall",
-   "prop": "watering can",
-   "hat": "straw hat",
-   "outfit": "gardening apron"
+   "prop": "toy windmill",
+   "neck": "brass bell on a mustard ribbon"
   },
   "dimsum": {
    "name": "Dim Sum Kitchen",
@@ -10712,8 +10711,8 @@
   },
   "sky": {
    "name": "Blimp Skyport",
-   "caddie": "pepper",
-   "caddiePrefix": "pepper-sky",
+   "caddie": "luigi",
+   "caddiePrefix": "luigi-sky",
    "flagCloth": "#ff9f87",
    "floor": "sky-floor",
    "wall": "sky-wall",

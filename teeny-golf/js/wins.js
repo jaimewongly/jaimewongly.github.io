@@ -179,7 +179,7 @@ window.WINS = (() => {
   const G_RISE = 1.0, G_TOK0 = 1.2, G_GAP = 0.38, G_CALL = G_TOK0 + 9 * G_GAP + 0.25, G_FAN = G_CALL + 0.9, G_END = G_FAN + 2.6;
   const signImgs = {};
   function signImg(id) {
-    if (!signImgs[id]) { const im = new Image(); im.src = `img/ui/sign-${id}.svg?v=tg25`; signImgs[id] = im; }
+    if (!signImgs[id]) { const im = new Image(); im.src = `img/ui/sign-${id}.svg?v=tg26`; signImgs[id] = im; }
     return signImgs[id];
   }
   function generic(o) {

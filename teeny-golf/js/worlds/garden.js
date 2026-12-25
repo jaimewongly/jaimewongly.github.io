@@ -1,7 +1,8 @@
-// Greenhouse Garden (world 16): Luigi's greenhouse, in his straw hat and gardening apron. Nine holes on the
+// Greenhouse Garden (world 16): Snowball's greenhouse (the white pig, in his mustard bell ribbon; Luigi's until
+// 2026-12-24, Jaime). Nine holes on the
 // greenhouse floor: the beloved beetles from Beetle Match trundle to and fro, a turning sprinkler sprays the ball
 // along, a garden hose nudges it sideways, soft soil beds slow it, flower pots to bounce off, wooden planters for
-// walls, and the cup in the rim of a terracotta pot. This world brings its own look, sounds and win, all in this file.
+// walls, a little windmill whose sails turn across the way (hole 8), and the cup in the rim of a terracotta pot. This world brings its own look, sounds and win, all in this file.
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
@@ -20,6 +21,10 @@
   const bed = (x, y, w, h) => ({ x, y, w, h, fric: 2.5, drag: 2.3 });
   const pot = (x, y) => ({ x, y, r: 16, kind: 'pot', feel: 'bouncy' });
   // long wooden planters: solid walls (drawn stretched in the live layer)
+  // the little windmill (Jaime, 2026-12-24): a round tower seen from above, and four sails turning about it, each a
+  // clock hand the ball bounces off. A resting ball is always safe: the sails glide over it.
+  const mill = (x, y) => ({ x, y, r: 20, kind: 'mill', feel: 'firm' });
+  const sails = (x, y, o = {}) => [0, 1, 2, 3].map((i) => ({ type: 'hand', kind: 'sail', x, y, len: o.len || 100, w: 6, speed: o.speed || 0.6, a0: (o.a0 || 0) + (i * PI) / 2 }));
   const planter = (x, y, w, upright) => (upright ? { x, y, w: 24, h: w, k: 'planter-wall', up: true } : { x, y, w, h: 24, k: 'planter-wall' });
 
   const circ = (ctx, x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); };
@@ -43,8 +48,21 @@
         for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU; circ(ctx, Math.cos(a) * r * 0.32, Math.sin(a) * r * 0.32, r * 0.22); ctx.fillStyle = '#f6d36b'; ctx.fill(); ctx.stroke(); }
         circ(ctx, 0, 0, r * 0.18); ctx.fillStyle = '#e8694f'; ctx.fill(); } },
       sprinkler: { k: 'sprinkler', d: 24, draw(ctx, c, r, T, px, st, L) { L.disc(ctx, 0, 0, r, '#9aa3ad', px); circ(ctx, 0, 0, r * 0.4); ctx.fillStyle = '#58b7e8'; ctx.fill(); ctx.stroke(); } },
+      // the windmill's tower from above: a mustard wall, a coral cap with its ridge lines, flat
+      mill: { k: () => null, d: 40, draw(ctx, c, r, T, px, st, L) {
+        L.disc(ctx, 0, 0, r, '#ebb54a', px); circ(ctx, 0, 0, r * 0.74); ctx.fillStyle = '#ff7a6b'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.lineWidth = px(1.4); for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU + 0.26; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.3, Math.sin(a) * r * 0.3); ctx.lineTo(Math.cos(a) * r * 0.74, Math.sin(a) * r * 0.74); ctx.stroke(); } } },
     },
     movers: {
+      // one windmill sail (drawn along +x from the hub): a wooden spar and a cream lattice, as on Snowball's toy windmill
+      sail: { k: () => null, d: 100, draw(ctx, m, p, T, px) {
+        const x0 = 28, x1 = m.len, h = 8;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(x1, 0); ctx.lineCap = 'round'; ctx.lineWidth = px(2) + 3.4; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 3.4; ctx.strokeStyle = '#c99a66'; ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(x0, -h, x1 - x0, h * 2, 2.5); ctx.fillStyle = '#fffaf2'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.lineWidth = px(1.3); ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x1, 0);
+        for (let x = x0 + 12; x < x1 - 4; x += 12) { ctx.moveTo(x, -h); ctx.lineTo(x, h); }
+        ctx.stroke(); ctx.lineCap = 'butt';
+        circ(ctx, 0, 0, 5.5); ctx.fillStyle = '#fffaf2'; ctx.fill(); ctx.lineWidth = px(2); ctx.stroke(); } },
       beetle: { k: () => null, d: 34, step: true, stepLen: 7, draw(ctx, m, len, T, px, st, L) {
         // head along the way it walks (the art faces up)
         const key = 'beetle-' + (m.color || 'a') + (st.step && L.has(T, 'beetle-' + (m.color || 'a') + '-step') ? '-step' : ''), rot = st.dir > 0 ? PI / 2 : -PI / 2;
@@ -96,7 +114,7 @@
       extra: (v) => { for (let i = 0; i < 5; i++) v.bell({ at: 2.1 + i * 0.1, f: [LN.D7, LN.B6, LN.G6, LN.B6, LN.D7][i], vol: 0.03, parts: LI.glock, len: 0.4, wet: 0.45 }); } });
   }
 
-  // ---- the world win: Luigi's watering can passes over two long beds; nine flowers grow up one by one, each with
+  // ---- the world win: the watering can passes over two long beds; nine flowers grow up one by one, each with
   // its score on a leaf, and a beetle climbs onto each; then the sprinkler spins a shower of drops ----
   function win() {
     const K = () => window.KIT_ART, SND = () => window.SND;
@@ -159,14 +177,14 @@
   }
 
   W.garden = {
-    id: 'garden', order: 16, name: 'Greenhouse Garden', mapName: 'Greenhouse Garden', tag: 'beetles and blooms', caddie: 'luigi', sign: 'garden', header: 'img/garden/garden-header.svg',
+    id: 'garden', order: 16, name: 'Greenhouse Garden', mapName: 'Greenhouse Garden', tag: 'beetles and blooms', caddie: 'snowpig', caddieLook: 'bell', sign: 'garden', header: 'img/garden/garden-header.svg',
     wall: { color: '#8cc47a', deep: '#74ad63', img: 'img/garden/garden-wall.svg' },
-    hello: 'Welcome to the greenhouse! Luigi will hold the flag for you.',
+    hello: 'Welcome to the greenhouse! Snowball will hold the flag for you.',
     ace: 'A hole in one! Blooming lovely!', finish: 'Finish the greenhouse', sinkVoice: 'clink', rail: 'wood',
     cheers: ['Hooray!', 'Blooming lovely!', 'Into the pot!', 'What a putt!', 'Fresh as a daisy!'],
     dropLines: ['Oops! Here it is again.'],
     confetti: ['leaf', 'dot', 'leaf', 'star'],
-    sounds: { pot: 'boing', sprinkler: 'knock', beetle: 'squish' }, amb: 'garden',
+    sounds: { pot: 'boing', sprinkler: 'knock', beetle: 'squish', mill: 'knock' }, amb: 'garden',
     win,
     holes: [
       { name: 'Seedlings', par: 2, tee: [180, 530], cup: [180, 106],
@@ -216,13 +234,15 @@
         bumpers: [pot(262, 500), pot(98, 360), pot(262, 236)],
         decor: { props: [{ k: 'seedlings', x: 330, y: 360, s: 0.8 }] } },
 
-      { name: 'Two Sprinklers', par: 2, tee: [180, 542], cup: [180, 94],
-        tip: 'Two sprinklers, turning opposite ways. Time it with the spray!',
+      // (2026-12-24) Snowball's windmill, in the place of "Two Sprinklers": the planter shuts the right side, so the way
+      // up is past the turning sails. Par stays 2 (a straight putt goes in when the sails are clear), so saved scores keep their meaning.
+      { name: 'Windmill', par: 2, tee: [108, 542], cup: [108, 94],
+        tip: "Snowball's windmill! Its sails turn round. Slip through between them.",
         course: rect(60, 52, 300, 578),
-        puffs: [sprinkler(120, 400, { len: 110, spin: 1.0, f: 900 }), sprinkler(240, 260, { len: 110, spin: -1.0, a0: PI, f: 900 })],
-        sugar: [planter(180, 156, 150)],
-        bumpers: [head(120, 400), head(240, 260), pot(180, 330), pot(250, 470), pot(92, 230)],
-        decor: { props: [{ k: 'watering-can', x: 330, y: 400, s: 0.85 }] } },
+        movers: sails(196, 318, { len: 104, speed: 0.6 }),
+        sugar: [planter(258, 318, 84)],
+        bumpers: [mill(196, 318), pot(246, 468), pot(232, 176)],
+        decor: { props: [{ k: 'watering-can', x: 330, y: 420, s: 0.85 }, { k: 'seedlings', x: 30, y: 200, s: 0.8 }] } },
 
       { name: 'The Greenhouse', par: 4, tee: [180, 544], cup: [262, 92],
         tip: 'The whole greenhouse! Hose, beetles, soil and the sprinkler.',
