@@ -384,16 +384,33 @@ class RushScene extends Phaser.Scene {
     this.time.addEvent({ delay: 700, loop: true, callback: () => { turn++; bulbs.forEach((b, i) => { const on = (i + turn) % 3 === 0; b.setDisplaySize(on ? 16 : 13, on ? 22 : 18); }); } });
   }
 
-  // The Cozy Radio (decor from the shop; its save id is still 'chairs'): it sits on the corner shelf,
-  // with little music notes drifting up from it.
+  // The Cozy Radio (decor from the shop; its save id is still 'chairs'): it sits on the corner shelf, and
+  // while the music's playing little notes drift up from it every couple of seconds (it adds its own player
+  // to the band: see Music in js/core.js). The first time the kitchen is seen with it, it says hello.
   drawRadio() {
     const x = 1300, y = 112;
-    if (CALM) { this.add.image(x + 16, y - 6, 'note').setDisplaySize(18, 21).setDepth(2.6); return; }
-    this.time.addEvent({ delay: 1500, loop: true, callback: () => {
-      if (this.paused) return;
-      const n = this.add.image(x - 14 + Math.random() * 30, y, 'note').setDisplaySize(18, 21).setDepth(2.6).setAlpha(0);
-      this.tweens.add({ targets: n, y: n.y - 22, x: n.x + (Math.random() * 20 - 10), alpha: { from: 1, to: 0 }, duration: 2200, ease: 'Sine.Out', onComplete: () => n.destroy() });
+    const note = (dx, delay) => {
+      const n = this.add.image(x + dx, y, 'note').setDisplaySize(22, 25).setDepth(2.6).setAlpha(0);
+      this.tweens.add({ targets: n, y: y - 34, x: n.x + (Math.random() * 24 - 12), alpha: { from: 1, to: 0 }, angle: { from: -8, to: 10 }, delay, duration: 2300, ease: 'Sine.Out', onComplete: () => n.destroy() });
+    };
+    if (CALM) this.add.image(x + 16, y - 6, 'note').setDisplaySize(18, 21).setDepth(2.6);
+    else this.time.addEvent({ delay: 1900, loop: true, callback: () => {
+      // (not while the game is paused, or with the music switched off; between days the kitchen is quiet but the band plays on)
+      if ((this.paused && this.mode !== 'upgrade') || this.ended || !Music.on) return;
+      note(-16 + Math.random() * 12, 0); note(4 + Math.random() * 12, 380);
     } });
+    if (Save.data.radioHello) return;
+    Save.data.radioHello = 1; Save.write();
+    this.time.delayedCall(700, () => {
+      if (!this.sys || !this.sys.isActive()) return;
+      Sfx.yay(); Sfx.buzz('light');   // the radio comes on: a little chime and a light tap
+      const c = this.chip(1262, 214, 23, THEME.greenInk).setDepth(13).setText('Cozy tunes on!');
+      if (CALM) { this.time.delayedCall(2600, () => c.destroy()); return; }
+      [-30, -12, 6, 24].forEach((dx, k) => note(dx, k * 140));
+      c.setScale(0.6);
+      this.tweens.add({ targets: c, scale: 1, duration: 240, ease: 'Back.Out' });
+      this.tweens.add({ targets: c, y: c.y - 26, alpha: 0, delay: 2200, duration: 600, onComplete: () => c.destroy() });
+    });
   }
 
   // Between days: everything that can be upgraded gets a hanging price tag, each at its own fixed

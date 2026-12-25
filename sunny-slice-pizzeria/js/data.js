@@ -71,7 +71,7 @@ const UPGRADES = [
   { id: 'table', tab: 'kitchen', name: 'More Tables', icon: 'table', prices: [100, 250], desc: ['A second topping table.', 'A third topping table!'] },
   { id: 'topSpeed', tab: 'kitchen', name: 'Speedy Toppings', icon: 'topspeed', prices: [90, 220], desc: ['Bigger scoops: topping is 35% faster.', 'Topping pro: topping is three times as fast.'] },
   { id: 'tray', tab: 'kitchen', name: 'Serving Tray', icon: 'tray', prices: [200], desc: ['Carry two pizzas at once.'] },
-  { id: 'chairs', tab: 'decor', name: 'Cozy Radio', icon: 'radio', prices: [150], desc: ['Cozy tunes: customers wait 20% longer.'] },
+  { id: 'chairs', tab: 'decor', name: 'Cozy Radio', icon: 'radio', prices: [150], desc: ['Cozy tunes: a fuller band plays, and customers wait 20% longer.'] },
   { id: 'lights', tab: 'decor', name: 'Fairy Lights', icon: 'lights', prices: [120], desc: ['Cozy decor: tips are 15% bigger.'] },
   { id: 'olive', tab: 'menu', name: 'Olives', icon: 'olive', prices: [80], topping: true, desc: ['New topping! Orders with it pay more.'] },
   { id: 'pepper', tab: 'menu', name: 'Green Peppers', icon: 'pepper', prices: [100], topping: true, desc: ['New topping! Orders with it pay more.'] },

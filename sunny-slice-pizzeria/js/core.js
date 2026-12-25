@@ -582,6 +582,8 @@ const Music = {
   next: 0,
   out: null,
   level: 0.115, // music volume under the effects (loudness standard)
+  radioTrim: 0.8, // ...and with the Cozy Radio's extra players in, the whole band is trimmed to the same loudness
+  radio() { return typeof Save !== 'undefined' && Save.has('chairs'); },
   setOn(v) {
     this.on = v;
     localStorage.setItem('sunnyslice.music', v ? '1' : '0');
@@ -603,7 +605,8 @@ const Music = {
     const t = ctx.currentTime;
     this.out.gain.cancelScheduledValues(t);
     this.out.gain.setValueAtTime(0.0001, t);
-    this.out.gain.exponentialRampToValueAtTime(this.level, t + 1.5);
+    this.wasRadio = this.radio();
+    this.out.gain.exponentialRampToValueAtTime(this.level * (this.wasRadio ? this.radioTrim : 1), t + 1.5);
     this.next = t + 0.1;
     this.timer = setInterval(() => this.tick(), 60);
   },
@@ -663,8 +666,16 @@ const Music = {
     [0, 0, 81, 79, 77, 0, 76, 77], [74, 0, 0, 72, 74, 0, 77, 0], [79, 0, 77, 74, 70, 0, 74, 0], [72, 0, 76, 0, 79, 0, 0, 0],
     [0, 0, 81, 79, 77, 0, 76, 74], [72, 0, 0, 69, 72, 0, 76, 0], [74, 0, 70, 0, 67, 0, 70, 0], [72, 0, 0, 0, 0, 0, 0, 0],
   ],
+  // The Cozy Radio's own player: a mellow reed (a little accordion) that answers the tune from underneath.
+  // 8 bars of 8 eighth notes (0 = rest): long, easy notes, so the band sounds fuller without getting busier.
+  RADIO: [
+    [65, 0, 0, 0, 69, 0, 0, 0], [65, 0, 0, 0, 62, 0, 0, 64], [65, 0, 0, 0, 70, 0, 0, 0], [64, 0, 0, 0, 67, 0, 70, 0],
+    [69, 0, 0, 0, 65, 0, 0, 0], [64, 0, 0, 0, 69, 0, 0, 0], [70, 0, 0, 0, 65, 0, 62, 0], [64, 0, 0, 0, 0, 0, 0, 0],
+  ],
   play(step, t) {
     const bar = Math.floor(step / 8), i = step % 8, beat = 60 / (this.bpm * (this.fast ? 1.12 : 1)) / 2;
+    const radio = this.radio();
+    if (radio !== this.wasRadio) { this.wasRadio = radio; this.out.gain.setTargetAtTime(this.level * (radio ? this.radioTrim : 1), t, 0.4); }
     const [root, chord] = this.CHORDS[bar % 8];
     // bass: root, fifth, root, fifth (the bossa "boom ... ba-boom")
     if (i === 0 || i === 4) this.note(root, t, beat * 2.6, { type: 'triangle', vol: 0.22 });
@@ -675,11 +686,22 @@ const Music = {
       this.note(m, t + k * 0.008, beat * 1.6, { vol: 0.035, attack: 0.012 });
       this.note(m + 12, t + k * 0.008, beat * 0.8, { type: 'triangle', vol: 0.008, detune: 6 });
     });
-    // with the Cozy Radio bought, the band gets fuller: a warm, soft pad holds each chord
-    if (i === 0 && typeof Save !== 'undefined' && Save.has('chairs')) chord.forEach((m, k) => {
-      this.note(m - 12 * (k === 0), t, beat * 7.6, { vol: 0.016, attack: 0.35 });
-      this.note(m, t, beat * 7.6, { type: 'triangle', vol: 0.006, attack: 0.5, detune: -7 });
-    });
+    // With the Cozy Radio bought, the band gets clearly fuller: a warm pad holds each chord, and the radio's reed
+    // plays its own slow line under the tune.
+    if (radio) {
+      if (i === 0) chord.forEach((m, k) => {
+        this.note(m - 12 * (k === 0), t, beat * 7.6, { vol: 0.03, attack: 0.3 });
+        this.note(m, t, beat * 7.6, { type: 'triangle', vol: 0.012, attack: 0.45, detune: -7 });
+      });
+      const r = this.RADIO[bar % 8][i];
+      if (r) {
+        let len = 1; while (i + len < 8 && !this.RADIO[bar % 8][i + len]) len++;
+        const dur = beat * Math.min(len, 4) * 0.95;
+        this.note(r, t, dur, { type: 'square', vol: 0.03, attack: 0.05, detune: -6 });
+        this.note(r, t, dur, { type: 'square', vol: 0.03, attack: 0.05, detune: 6 });
+        this.note(r, t, dur, { type: 'triangle', vol: 0.07, attack: 0.04 });
+      }
+    }
     // the tune, on a vibraphone-ish bell
     const m = this.TUNE[bar % 16][i];
     if (m) { this.note(m, t, beat * 3.2, { vol: 0.07, attack: 0.006 }); this.note(m + 12, t, beat * 1.2, { vol: 0.012, detune: 4 }); }
