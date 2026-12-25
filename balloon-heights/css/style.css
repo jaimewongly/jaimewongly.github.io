@@ -166,7 +166,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn[hidden] { display: none; }
 /* the host and his speech bubble: hints and tips */
 .foot { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); margin: 6px auto 0; position: relative; z-index: 2; }
-.host { flex: none; width: 88px; height: 152px; margin: -12px -4px -6px -2px; }   /* room for her big balloon */
+.host { flex: none; width: 88px; height: 152px; margin: -12px -4px -6px -2px; }   /* room for his big balloon */
 .host .d-happy, .r-art .d-happy { display: none; }
 .host.cheer .d-happy, .r-art .d-happy { display: inline; }
 .host.cheer .d-eyes, .r-art .d-eyes { display: none; }
@@ -325,7 +325,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   .sheet { font-size: 17px; }
 }
 /* iPad upright (2026-12-23, Jaime: the sky should fill most of the width): Size and Difficulty share one row,
-   Daisy is a little smaller and the gaps are tighter, so the sky gets the height to be about 85% of the screen's width */
+   The host is a little smaller and the gaps are tighter, so the sky gets the height to be about 85% of the screen's width */
 @media (min-width: 700px) and (min-height: 700px) and (orientation: portrait) {
   #app { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto; }
   #app > * { grid-column: 1 / -1; }
