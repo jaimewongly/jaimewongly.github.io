@@ -187,14 +187,15 @@
       rosie + all("left", "right"));
   }
 
-  // the win: the sails whirl round (step 4), twelve flowers pop up along the hedge (step 5), the carrots and the apples
+  // the win: the sails turn a little faster (step 4), twelve flowers pop up along the hedge (step 5), the carrots and the apples
   // hop while the balloon bobs and the kite dances (step 6). Petals and leaves fall.
   const win = {
     swing: /^(kite)/,
     chime(k) {
       k.S.clock(0);
       const s = k.svg.querySelector(".sails");
-      if (s) { s.style.transformBox = "view-box"; s.style.transformOrigin = "56px 56px"; k.A(s, [{ transform: "rotate(0deg)" }, { transform: "rotate(270deg)" }], { duration: 1100, easing: "ease-in-out" }); }
+      // speed the steady turn up smoothly (no jump, no whirl): the same turn, about three times as quick
+      if (s && s.getAnimations) s.getAnimations().forEach((a) => { a.playbackRate = 3; });
     },
     parade: { n: 12, x0: 104, x1: 356, from: "up",
       draw: (x, i, full) => `<g transform="translate(${x.toFixed(1)} 196)">${full ? `<path d="M0,0 V-8" ${S(1.4)}/>` + icon(i % 3 === 1 ? "heart" : "flower", 0, -11, 11) : leaf(0, -4, 0.6, -60, K.GRN)}</g>` },
@@ -209,7 +210,7 @@
     bits: [`<ellipse cx="0" cy="0" rx="4.6" ry="7" fill="#f3c7cf" stroke="${INK}" stroke-width="1.5"/>`, leaf(0, 0, 1.15, 0, K.GRN), `<ellipse cx="0" cy="0" rx="4.6" ry="7" fill="${COL.butter}" stroke="${INK}" stroke-width="1.5"/>`],
   };
 
-  T.addScene({ id: "garden", name: "the windmill garden", short: "Garden", the: "the windmill garden", word: "garden", layout, draw, win,
+  T.addScene({ id: "garden", name: "the windmill garden", short: "Garden", tag: "the garden", the: "the windmill garden", word: "garden", layout, draw, win,
     fixed: [ROS.rosieBox, SAILS_BOX], rosie: ROS.rosie, rosieBox: ROS.rosieBox,
     regions: { sky: "up in the sky", tree: "in the apple tree", mill: "on the windmill", hedge: "along the hedge", left: "down on the grass, on the left", right: "down at the front, on the right", bed: "in the vegetable bed" },
     open: ["The windmill garden's in a muddle! Tap anything that changed.", "The garden's in a muddle! Tap what changed."],

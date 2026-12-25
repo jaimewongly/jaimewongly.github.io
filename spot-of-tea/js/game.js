@@ -83,6 +83,8 @@
       if (on) row.scrollLeft = Math.max(0, on.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - on.offsetWidth) / 2);
     }
   }
+  // the title plate's tagline names the place: "tidy up the castle hall"; the shop keeps its own words
+  function setTag(id) { const t = document.querySelector(".hf-tag"), sc = T.SCENES[id]; if (t) t.textContent = id === "shop" || !sc ? "tidy up Rosie's tea shop" : `tidy up ${sc.tag || sc.the}`; }
   function drawMenu() {
     const t = today(), d = new Date(), me = slot(S.pick), ds = dailyScene(t);
     $("contBtn").hidden = !me.cur;
@@ -95,6 +97,7 @@
     const sc = SC(S.pick);
     $("helloSay").textContent = me.cur ? (S.pick === "shop" ? "Welcome back! The shop's still in a bit of a muddle." : `Welcome back! ${cap(sc.the)} is still in a bit of a muddle.`)
       : S.pick !== "shop" ? sc.hello : S.count ? "Hello again! Lenteja stayed for a cup. Fancy tidying a shop?" : "Welcome in! Somebody's muddled my tea shop. Will you help me tidy up?";
+    setTag(S.pick);
     $("pickLabel").textContent = S.pick === "shop" ? "Any shop you like: they never run out." : `Any ${sc.word || "puzzle"} you like: they never run out.`;
     drawPlaces();
   }
@@ -136,6 +139,7 @@
     const known = new Set(puz.changes.map((c) => c.id));
     G = { puz, scene, mode, diff, seed, found: new Set(resume ? resume.found.filter((id) => known.has(id)) : []), hits: {}, ms: resume ? resume.ms : 0, t0: 0, won: false, hintId: null, wrongs: 0 };
     for (const c of puz.changes) G.hits[c.id] = T.hit(puz, c);
+    setTag(scene);
     slot(scene).cur = G.cur = { mode, diff, seed, found: [...G.found], ms: G.ms }; save();
     TEA_WIN.reset(); hideCard();
     $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing");
