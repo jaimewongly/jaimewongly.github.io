@@ -6,7 +6,8 @@
 // THE HERO PIECES: THE GRANDFATHER CLOCK you drive right through (a walnut moon-dial clock in the Spot of Tea style: the
 // real time on its dial, its pendulum swinging over your head), THE GIANT OPEN BOOK you drive across (its pages
 // fluttering up into arches over the road, its pop-ups springing up as you come: the pop-up castle you drive through,
-// a little friendly pop-up dragon, pop-up trees and a cottage), THE TUNNEL through a great stack of books, THE BOOK
+// pop-up trees and a cottage, and THE BOOK DRAGON, a real one, perched proud on the page), THE TUNNEL through a great
+// stack of books, THE MARBLE ATRIUM round the grandfather clock (a mosaic floor with a compass star), THE BOOK
 // ARCHES over the aisle and THE SPIRAL STAIRCASE round its column of books.
 // Points of interest: the reading nook (the wingback chair, the tea table set with Spot of Tea's own china, the green
 // banker's lamp glowing), the inkwell and its quill, the spinning globes, candles, the hourglass, firefly jars, the
@@ -739,13 +740,18 @@ window.LIBRARY = (() => {
   // a frame of books inside the tunnel (1600 x 1300, for 9000 world): two stacks and a lintel book; v 1 has a little
   // firefly lantern hanging from the lintel (its glow live)
   const RIB = { w: 1600, h: 1300, x0: 470, x1: 1130, top: 520 };
-  function tunnelRib(v) {
+  function tunnelRib(v) {   // Mr. Picky round 2 (the tunnel read dark and plain): lighter, the books' gilt titles showing,
+    // a firefly jar under every other lintel, satin bookmarks hanging from the ones between
     return bake(RIB.w, RIB.h, (g) => {
       seed = 151 + v * 7;
-      for (const [a, b] of [[0, RIB.x0], [RIB.x1, RIB.w]]) { let y = RIB.h - 2, k = 0; while (y > RIB.top) { const hh = 64 + rnd() * 34; flatBook(g, (a + b) / 2 + (rnd() - 0.5) * 30, y, b - a - 10, hh, (k * 3 + v * 5 + (a ? 4 : 0)) % 12, k * 19 + a + v, { pages: a ? 1 : -1, plain: true }); y -= hh; k++; } }
-      let y = RIB.top + 40, k = 0; while (y > 40) { const hh = 90 + rnd() * 40; flatBook(g, 800 + (rnd() - 0.5) * 40, y, 1600, hh, (k * 5 + 1 + v) % 12, k * 23 + v * 3 + 7, { plain: k > 0 }); y -= hh; k++; }
-      g.fillStyle = "rgba(25,12,24,.12)"; g.fillRect(0, 0, RIB.w, RIB.h);
+      for (const [a, b] of [[0, RIB.x0], [RIB.x1, RIB.w]]) { let y = RIB.h - 2, k = 0; while (y > RIB.top) { const hh = 64 + rnd() * 34; flatBook(g, (a + b) / 2 + (rnd() - 0.5) * 30, y, b - a - 10, hh, (k * 3 + v * 5 + (a ? 4 : 0)) % 12, k * 19 + a + v, { pages: a ? 1 : -1, plain: k % 3 === 1 }); y -= hh; k++; } }
+      let y = RIB.top + 40, k = 0; while (y > 40) { const hh = 90 + rnd() * 40; flatBook(g, 800 + (rnd() - 0.5) * 40, y, 1600, hh, (k * 5 + 1 + v) % 12, k * 23 + v * 3 + 7, { plain: k > 1 }); y -= hh; k++; }
       if (v) { g.beginPath(); g.moveTo(800, RIB.top + 40); g.lineTo(800, RIB.top + 110); g.strokeStyle = GOLDD; g.lineWidth = 6; g.setLineDash([10, 6]); g.stroke(); g.setLineDash([]); jarArt(g, 800, RIB.top + 260, 150, BURG); }
+      else for (const [x, col, L] of [[600, BURG, 230], [1000, NAVY, 190]]) {   // satin bookmarks hanging from the lintel, a gold tassel on each
+        const y0 = RIB.top + 30; g.beginPath(); g.moveTo(x - 22, y0); g.lineTo(x - 22, y0 + L); g.lineTo(x, y0 + L - 26); g.lineTo(x + 22, y0 + L); g.lineTo(x + 22, y0); g.closePath(); fs(g, col, 5);
+        g.fillStyle = "rgba(255,255,255,.22)"; g.fillRect(x - 16, y0 + 4, 8, L - 30);
+        circ(g, x, y0 + L - 14, 11); fs(g, GOLD, 4); for (let j = -2; j <= 2; j++) { g.beginPath(); g.moveTo(x + j * 4, y0 + L - 4); g.lineTo(x + j * 6, y0 + L + 34); g.strokeStyle = GOLDD; g.lineWidth = 4; g.stroke(); }
+      }
     }, 0.62);
   }
 
@@ -754,18 +760,45 @@ window.LIBRARY = (() => {
   const PAP = { sky: "#8fc8ef", blue: "#5a78b8", pink: "#ff9fb2", rose: "#e86a7c", yel: "#ffd86a", grn: "#7cc66a", grnd: "#4f9e57", lilac: "#b69ae6", cream: "#fff4df", brn: "#b9794a", red: "#e9574a", stone: "#e9dcc6", stoned: "#cdbb9c" };
   function paper(g, path, fill, lw) { path(); g.fillStyle = fill; g.fill(); g.save(); path(); g.clip(); path(); g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = lw * 2.6; g.stroke(); g.restore(); path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
   function tab(g, x, y, w, lw) { g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x - w * 0.4, y - w * 0.18); g.lineTo(x + w * 0.4, y - w * 0.18); g.lineTo(x + w / 2, y); g.closePath(); g.fillStyle = PAP.cream; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); g.beginPath(); g.moveTo(x - w * 0.4, y - w * 0.18); g.lineTo(x + w * 0.4, y - w * 0.18); g.setLineDash([lw * 2, lw * 1.5]); g.stroke(); g.setLineDash([]); }
-  // a pop-up tree (400 x 600, for 1500 world): v 0 round and layered, 1 a pine, 2 a blossom tree
+  // a pop-up tree (400 x 600, for 1500 world): v 0 a round apple tree, 1 a pine, 2 a blossom tree. Mr. Picky round 2
+  // (Jaime: the pink tree read unclear): each now reads clearly as a TREE (a trunk forking into branches, a full scalloped
+  // crown) and clearly as a PAPER POP-UP: every cut piece has its card edge and casts a little shadow on the piece
+  // behind, the whole tree is folded down its middle (the right half in shade, the crease lit), it stands on a folded
+  // V strut glued to the page with a dashed fold line
   function popTree(v) {
     return bake(400, 600, (g) => {
-      tab(g, 200, 590, 200, 5);
-      paper(g, () => { g.beginPath(); g.moveTo(170, 586); g.lineTo(180, 330); g.lineTo(220, 330); g.lineTo(230, 586); g.closePath(); }, PAP.brn, 6);
-      if (v === 1) for (let k = 0; k < 3; k++) { const y = 440 - k * 115, w = 170 - k * 40; paper(g, () => { g.beginPath(); g.moveTo(200 - w, y); g.lineTo(200, y - 190); g.lineTo(200 + w, y); g.closePath(); }, k % 2 ? PAP.grnd : PAP.grn, 6); }
-      else {
-        const c1 = v ? PAP.pink : PAP.grn, c2 = v ? PAP.rose : PAP.grnd;
-        for (const [x, y, r, c] of [[130, 300, 100, c2], [270, 300, 100, c2], [200, 210, 120, c1], [120, 230, 80, c1], [280, 230, 80, c1], [200, 120, 90, c1]]) paper(g, () => { g.beginPath(); for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.PI * 2, rr2 = r * (1 + (k % 2) * 0.08); g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } g.closePath(); }, c, 6);
-        if (v === 0) for (const [x, y] of [[150, 200], [250, 160], [210, 280]]) { circ(g, x, y, 16); fs(g, PAP.red, 4); }
-        else for (const [x, y] of [[140, 180], [260, 220], [200, 120], [180, 300]]) { A.star(g, x, y, 16, 7); fs(g, CREAM, 3); }
+      const cut = (path, fill, lw) => {   // a cut card piece: its shadow on the piece behind, the card, its white edge
+        g.save(); g.translate(7, 6); path(); g.fillStyle = "rgba(90,55,35,.28)"; g.fill(); g.restore();
+        paper(g, path, fill, lw);
+      };
+      // the folded V strut behind (two flaps, one lit, one in shade) and the glued tab on the page
+      paper(g, () => { g.beginPath(); g.moveTo(200, 590); g.lineTo(120, 560); g.lineTo(200, 380); g.closePath(); }, "#f3e2bc", 4);
+      paper(g, () => { g.beginPath(); g.moveTo(200, 590); g.lineTo(290, 566); g.lineTo(200, 380); g.closePath(); }, "#dcc49a", 4);
+      tab(g, 200, 594, 230, 5);
+      // the trunk forking into branches
+      cut(() => { g.beginPath(); g.moveTo(176, 590); g.quadraticCurveTo(184, 470, 180, 400); g.quadraticCurveTo(140, 360, 104, 330); g.lineTo(120, 316); g.quadraticCurveTo(160, 340, 190, 368);
+        g.lineTo(196, 300); g.lineTo(212, 300); g.lineTo(214, 360); g.quadraticCurveTo(250, 330, 286, 312); g.lineTo(296, 328); g.quadraticCurveTo(256, 360, 222, 404); g.quadraticCurveTo(218, 480, 226, 590); g.closePath(); }, PAP.brn, 5);
+      g.strokeStyle = "rgba(90,50,30,.35)"; g.lineWidth = 3; for (const y of [440, 480, 520, 560]) { g.beginPath(); g.moveTo(186, y); g.quadraticCurveTo(200, y - 8, 214, y); g.stroke(); }   // bark rings
+      const crown = (cx, cy, rx, ry, n) => () => { g.beginPath(); for (let k = 0; k < n; k++) { const a0 = k / n * Math.PI * 2, a1 = (k + 1) / n * Math.PI * 2, am = (a0 + a1) / 2; const P = (a, f) => [cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f]; const p0 = P(a0, 1), pm = P(am, 1.22), p1 = P(a1, 1); if (!k) g.moveTo(p0[0], p0[1]); g.quadraticCurveTo(pm[0], pm[1], p1[0], p1[1]); } g.closePath(); };
+      if (v === 1) {   // the pine: three tiers, the widest at the bottom, each tier's jagged hem
+        for (let k = 0; k < 3; k++) { const y = 470 - k * 120, w = 175 - k * 42; cut(() => { g.beginPath(); g.moveTo(200 - w, y); g.lineTo(200, y - 200); g.lineTo(200 + w, y); for (let j = 6; j >= 0; j--) g.lineTo(200 - w + (2 * w) * j / 6 + (j % 2 ? 0 : 0), y + (j % 2 ? 22 : 0)); g.closePath(); }, [PAP.grnd, PAP.grn, "#94d87a"][k], 6); }
+        circ(g, 200, 72, 16); fs(g, PAP.yel, 4);
+      } else {
+        const c1 = v ? PAP.pink : PAP.grn, c2 = v ? PAP.rose : PAP.grnd, c3 = v ? "#ffc4d0" : "#a6dc8e";
+        cut(crown(200, 250, 170, 140, 11), c2, 6);   // the back layer
+        cut(crown(200, 200, 135, 110, 9), c1, 6);    // the middle
+        cut(crown(196, 150, 86, 70, 7), c3, 5);      // the top tuft
+        if (v === 0) for (const [x, y] of [[120, 270], [270, 250], [210, 300], [160, 190], [250, 170], [320, 300]]) { circ(g, x, y, 17); fs(g, PAP.red, 4); g.beginPath(); g.moveTo(x, y - 17); g.lineTo(x + 6, y - 28); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); circ(g, x - 5, y - 5, 5); g.fillStyle = "rgba(255,255,255,.7)"; g.fill(); }
+        else for (const [x, y, r] of [[120, 260, 20], [272, 236, 20], [204, 300, 18], [164, 176, 17], [246, 150, 16], [318, 300, 16], [90, 330, 14], [200, 220, 15]]) {   // five-petal blossoms
+          for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; circ(g, x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.5); fs(g, CREAM, 3); }
+          circ(g, x, y, r * 0.3); fs(g, PAP.yel, 2.5);
+        }
       }
+      // the fold down the middle: the right half turned from the light, the crease catching it
+      g.globalCompositeOperation = "source-atop";
+      g.fillStyle = "rgba(70,35,30,.16)"; g.fillRect(200, 0, 200, 600);
+      g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(196, 0, 5, 600);
+      g.globalCompositeOperation = "source-over";
     }, 1.1);
   }
   // THE POP-UP CASTLE (1700 x 1300, for 7200 world): a paper gatehouse right over the road: two round towers with cone
@@ -805,24 +838,123 @@ window.LIBRARY = (() => {
       for (const x of [230, 1470]) tab(g, x, PC.h - 4, 260, 6);
     }, 0.78);
   }
-  // THE POP-UP DRAGON (600 x 520, for 2000 world): small and friendly, green paper with a gold belly, little wings (two
-  // frames, flapping), round eyes, a smile, a curly tail
-  function popDragon(f) {
-    return bake(600, 520, (g) => {
-      tab(g, 300, 512, 240, 5);
-      paper(g, () => { g.beginPath(); g.moveTo(400, 470); g.quadraticCurveTo(560, 470, 560, 360); g.quadraticCurveTo(560, 300, 510, 310); g.quadraticCurveTo(540, 340, 520, 380); g.quadraticCurveTo(500, 430, 400, 430); g.closePath(); }, PAP.grnd, 5);
-      const wing = (d) => { const lift = f ? -50 : 0; g.beginPath(); g.moveTo(300 + d * 40, 300); g.quadraticCurveTo(300 + d * 140, 180 + lift, 300 + d * 230, 170 + lift); g.quadraticCurveTo(300 + d * 200, 230 + lift * 0.5, 300 + d * 210, 260 + lift * 0.4); g.quadraticCurveTo(300 + d * 160, 260, 300 + d * 150, 300); g.closePath(); };
-      for (const d of [-1, 1]) paper(g, () => wing(d), PAP.lilac, 5);
-      paper(g, () => { ell(g, 300, 380, 150, 120); }, PAP.grn, 6);
-      paper(g, () => { ell(g, 300, 400, 90, 86); }, PAP.yel, 5);
-      g.strokeStyle = "rgba(200,140,40,.6)"; g.lineWidth = 4; for (const y of [360, 395, 430]) { g.beginPath(); g.moveTo(230, y); g.quadraticCurveTo(300, y + 14, 370, y); g.stroke(); }
-      for (const x of [220, 380]) paper(g, () => { ell(g, x, 480, 50, 26); }, PAP.grn, 5);
-      paper(g, () => { ell(g, 300, 200, 120, 100); }, PAP.grn, 6);
-      for (const d of [-1, 1]) paper(g, () => { g.beginPath(); g.moveTo(300 + d * 50, 120); g.quadraticCurveTo(300 + d * 80, 60, 300 + d * 70, 40); g.quadraticCurveTo(300 + d * 100, 80, 300 + d * 90, 130); g.closePath(); }, PAP.yel, 4);
-      for (const d of [-1, 1]) { circ(g, 300 + d * 45, 190, 24); fs(g, CREAM, 4); circ(g, 300 + d * 45, 194, 12); g.fillStyle = O; g.fill(); circ(g, 300 + d * 49, 188, 4); g.fillStyle = CREAM; g.fill(); ell(g, 300 + d * 84, 236, 16, 10); g.fillStyle = "#ffb0c0"; g.fill(); }
-      g.beginPath(); g.arc(300, 236, 34, 0.25, Math.PI - 0.25); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-      for (const d of [-1, 1]) { circ(g, 300 + d * 14, 256, 5); g.fillStyle = O; g.fill(); }
-      for (let k = 0; k < 4; k++) { const x = 250 + k * 34; g.beginPath(); g.moveTo(x - 12, 108 + Math.abs(k - 1.5) * 8); g.lineTo(x, 84 + Math.abs(k - 1.5) * 8); g.lineTo(x + 12, 108 + Math.abs(k - 1.5) * 8); g.closePath(); fs(g, PAP.rose, 4); }
+  // THE BOOK DRAGON (Mr. Picky round 2, Jaime: "a straight up real dragon in the book world", serious and majestic): a
+  // real dragon (not paper) perched proud on the open page, three-quarter view looking out over the road. Deep bottle-green
+  // scales in rows, a gold plated chest and belly, heavy brow and a steady gold eye, swept-back ivory horns, a frilled
+  // jaw, a row of gold spines down his neck and back, big burgundy bat wings with finger bones and scalloped membranes
+  // (two frames: raised high and half-lowered, beating slowly), a clawed grip on the page, a long tail curled round his
+  // feet to a spade tip. Smoke curls from his nostrils and his throat glows warm now and then (live). 900 x 840, for
+  // 2700 world; DG.nose / DG.throat are where the live smoke and glow go.
+  const DG = { w: 900, h: 840, nose: [150, 250], throat: [360, 430] };
+  const DRG = { body: "#3f8a64", dark: "#2f6a4e", deep: "#24543e", light: "#5fae7c", belly: "#f2c14e", bellyD: "#d9a03a", horn: "#f3e6c4", hornD: "#d8c49a",
+    wing: "#9a3f56", wingD: "#7a2e44", wingL: "#c25a6e", bone: "#5a2a34", claw: "#fff4df" };
+  function realDragon(f) {
+    return bake(DG.w, DG.h, (g) => {
+      const C = DRG, L = f ? 70 : 0, lw = 7;
+      const shape = (pts, fill, w) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) { const p = pts[k]; if (p.length === 4) g.quadraticCurveTo(p[0], p[1], p[2], p[3]); else g.lineTo(p[0], p[1]); } g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = O; g.lineWidth = w || lw; g.stroke(); };
+      const scales = (path, x0, y0, x1, y1, r, col) => {   // rows of scallop scales inside a shape
+        g.save(); path(); g.clip(); g.strokeStyle = col; g.lineWidth = 3.2;
+        for (let y = y0, row = 0; y < y1; y += r * 0.9, row++) for (let x = x0 + (row % 2) * r; x < x1; x += r * 2) { g.beginPath(); g.arc(x, y, r, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); }
+        g.restore();
+      };
+      // a wing: shoulder s, wrist w, finger tips t[]; membrane scalloped between the tips, back down to the body at e
+      const wing = (sx, sy, wx, wy, tips, ex, ey, fill, light) => {
+        const mem = () => { g.beginPath(); g.moveTo(sx, sy); g.lineTo(wx, wy); g.lineTo(tips[0][0], tips[0][1]);
+          for (let k = 1; k < tips.length; k++) { const [ax, ay] = tips[k - 1], [bx, by] = tips[k], mx = (ax + bx) / 2, my = (ay + by) / 2, dx = mx - wx, dy = my - wy; g.quadraticCurveTo(mx - dx * 0.22, my - dy * 0.22, bx, by); }
+          const [lx, ly] = tips[tips.length - 1]; g.quadraticCurveTo((lx + ex) / 2 - (((lx + ex) / 2) - wx) * 0.2, (ly + ey) / 2 - (((ly + ey) / 2) - wy) * 0.2, ex, ey); g.closePath(); };
+        mem(); g.fillStyle = fill; g.fill();
+        g.save(); mem(); g.clip();   // lighter panels near the bones, darker towards the scallops
+        for (const [tx, ty] of tips) { g.beginPath(); g.moveTo(wx, wy); g.lineTo(tx, ty); g.lineTo(lerp(tx, wx, 0.3) + (ty - wy) * 0.08, lerp(ty, wy, 0.3) - (tx - wx) * 0.08); g.closePath(); g.fillStyle = light; g.fill(); }
+        g.strokeStyle = "rgba(60,20,30,.25)"; g.lineWidth = 3;
+        for (let k = 0; k + 1 < tips.length; k++) for (const q of [0.45, 0.7]) { const [ax, ay] = tips[k], [bx, by] = tips[k + 1]; g.beginPath(); g.moveTo(lerp(wx, ax, q), lerp(wy, ay, q)); g.quadraticCurveTo(lerp(wx, (ax + bx) / 2, q * 0.9), lerp(wy, (ay + by) / 2, q * 0.9), lerp(wx, bx, q), lerp(wy, by, q)); g.stroke(); }
+        g.restore();
+        mem(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+        g.lineCap = "round";
+        for (const [a0, a1, b0, b1, w] of [[sx, sy, wx, wy, 26]].concat(tips.map(([tx, ty], k) => [wx, wy, tx, ty, 15 - k * 2]))) {
+          g.beginPath(); g.moveTo(a0, a1); g.lineTo(b0, b1); g.strokeStyle = O; g.lineWidth = w + 8; g.stroke(); g.strokeStyle = C.bone; g.lineWidth = w; g.stroke();
+        }
+        circ(g, wx, wy, 18); fs(g, C.bone, 6);
+        g.beginPath(); g.moveTo(wx - 10, wy - 8); g.quadraticCurveTo(wx - 6, wy - 46, wx + 14, wy - 56); g.quadraticCurveTo(wx + 6, wy - 30, wx + 12, wy - 8); g.closePath(); fs(g, C.claw, 5);   // the thumb claw
+      };
+      // the far wing (behind everything, up to the right)
+      wing(560, 400, 690, 190 + L, [[860, 40 + L * 1.3], [886, 200 + L * 1.1], [858, 340 + L * 0.7], [770, 440 + L * 0.3]], 640, 470, C.wingD, C.wing);
+      // the tail, curled round in front of his feet to a spade tip
+      g.lineCap = "round";
+      const tail = () => { g.beginPath(); g.moveTo(690, 700); g.bezierCurveTo(820, 760, 760, 822, 600, 818); g.bezierCurveTo(440, 814, 300, 820, 210, 790); };
+      tail(); g.strokeStyle = O; g.lineWidth = 60; g.stroke(); tail(); g.strokeStyle = C.body; g.lineWidth = 46; g.stroke();
+      g.beginPath(); g.moveTo(690, 690); g.bezierCurveTo(800, 745, 760, 806, 600, 806); g.strokeStyle = C.light; g.lineWidth = 9; g.stroke();
+      for (let k = 0; k < 7; k++) { const x = 640 - k * 62, y = 800 - Math.sin(k * 0.6) * 4; g.beginPath(); g.moveTo(x - 16, y - 18); g.lineTo(x - 2, y - 46); g.lineTo(x + 12, y - 18); g.closePath(); fs(g, C.belly, 5); }
+      shape([[210, 790], [150, 740], [120, 800], [70, 760], [96, 826], [180, 822]], C.dark, 6);   // the spade
+      // the body: chest, back, haunch
+      const body = () => { g.beginPath(); g.moveTo(360, 430); g.quadraticCurveTo(300, 560, 360, 700); g.quadraticCurveTo(400, 780, 520, 785); g.lineTo(700, 780); g.quadraticCurveTo(780, 740, 760, 620); g.quadraticCurveTo(730, 480, 560, 390); g.quadraticCurveTo(480, 360, 440, 380); g.closePath(); };
+      body(); g.fillStyle = C.body; g.fill();
+      scales(body, 360, 400, 780, 790, 20, C.dark);
+      g.save(); body(); g.clip(); g.beginPath(); g.ellipse(640, 470, 160, 70, 0.45, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,.12)"; g.fill(); g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      // the haunch and the back foot
+      const thigh = () => { g.beginPath(); g.ellipse(640, 660, 125, 118, -0.3, 0, Math.PI * 2); };
+      thigh(); g.fillStyle = C.body; g.fill(); scales(thigh, 520, 545, 770, 780, 18, C.dark);
+      g.save(); thigh(); g.clip(); g.beginPath(); g.arc(600, 600, 90, Math.PI * 1.05, Math.PI * 1.7); g.strokeStyle = C.light; g.lineWidth = 14; g.stroke(); g.restore();
+      thigh(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      shape([[560, 760], [540, 800], [700, 806], [712, 770], [660, 748]], C.dark, 6);
+      for (const x of [560, 610, 660]) shape([[x, 800], [x - 26, 818], [x + 6, 812]], C.claw, 4);
+      // the gold chest plates, a row of curved scutes down the front
+      const chest = () => { g.beginPath(); g.moveTo(378, 420); g.quadraticCurveTo(318, 560, 372, 700); g.quadraticCurveTo(404, 770, 470, 782); g.quadraticCurveTo(430, 640, 450, 450); g.closePath(); };
+      chest(); g.fillStyle = C.belly; g.fill();
+      g.save(); chest(); g.clip(); g.strokeStyle = C.bellyD; g.lineWidth = 5;
+      for (let y = 450; y < 790; y += 34) { g.beginPath(); g.moveTo(300, y - 10); g.quadraticCurveTo(400, y + 16, 480, y - 4); g.stroke(); }
+      g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(330, 400, 26, 400); g.restore();
+      chest(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // the front legs: strong and muscled (a shoulder, an elbow, a wrist), planted, the claws gripping the page
+      for (const [dx, col] of [[-30, C.dark], [56, C.body]]) {
+        const leg = () => { g.beginPath(); g.moveTo(470 + dx, 560); g.quadraticCurveTo(548 + dx, 610, 512 + dx, 690); g.quadraticCurveTo(494 + dx, 726, 506 + dx, 772); g.lineTo(546 + dx, 786); g.quadraticCurveTo(556 + dx, 808, 530 + dx, 810); g.lineTo(404 + dx, 810); g.quadraticCurveTo(388 + dx, 790, 414 + dx, 778); g.quadraticCurveTo(430 + dx, 730, 420 + dx, 680); g.quadraticCurveTo(402 + dx, 630, 420 + dx, 590); g.closePath(); };
+        leg(); g.fillStyle = col; g.fill(); scales(leg, 380 + dx, 560, 560 + dx, 770, 15, dx < 0 ? C.deep : C.dark);
+        g.save(); leg(); g.clip(); g.beginPath(); g.moveTo(486 + dx, 540); g.quadraticCurveTo(520 + dx, 600, 500 + dx, 660); g.strokeStyle = "rgba(255,255,255,.2)"; g.lineWidth = 12; g.stroke();
+        g.beginPath(); g.moveTo(410 + dx, 784); g.lineTo(552 + dx, 784); g.strokeStyle = "rgba(0,0,0,.14)"; g.lineWidth = 10; g.stroke(); g.restore();
+        leg(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        g.beginPath(); g.moveTo(436 + dx, 690); g.quadraticCurveTo(470 + dx, 700, 500 + dx, 690); g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 4; g.stroke();   // the elbow crease
+        for (const k of [418, 462, 506]) shape([[k + dx, 804], [k + dx - 24, 826], [k + dx + 14, 818]], C.claw, 4);
+      }
+      // the near wing: up and back behind the neck
+      wing(480, 400, 430, 130 + L, [[270, 14 + L * 1.3], [150, 100 + L * 1.1], [96, 210 + L * 0.8], [150, 330 + L * 0.4]], 400, 440, C.wing, C.wingL);
+      // the neck, rising in a proud curve, gold spines down its back
+      const neck = () => { g.beginPath(); g.moveTo(352, 470); g.quadraticCurveTo(330, 360, 250, 300); g.lineTo(312, 214); g.quadraticCurveTo(430, 280, 470, 410); g.closePath(); };
+      for (const [x, y, a] of [[300, 212, -1.9], [344, 236, -1.6], [384, 266, -1.3], [418, 304, -1.1], [446, 344, -0.9], [490, 372, -0.8], [540, 388, -0.6], [600, 412, -0.5], [660, 450, -0.35], [712, 500, -0.2]]) {
+        g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.beginPath(); g.moveTo(-17, 6); g.lineTo(0, -40); g.lineTo(17, 6); g.closePath(); fs(g, C.belly, 5); g.restore();
+      }
+      neck(); g.fillStyle = C.body; g.fill(); scales(neck, 240, 210, 480, 470, 16, C.dark);
+      g.save(); neck(); g.clip(); g.beginPath(); g.moveTo(352, 476); g.quadraticCurveTo(320, 370, 250, 304); g.lineTo(276, 290); g.quadraticCurveTo(350, 350, 382, 470); g.closePath(); g.fillStyle = C.belly; g.fill();
+      g.strokeStyle = C.bellyD; g.lineWidth = 4; for (let k = 0; k < 6; k++) { const q = k / 6; g.beginPath(); g.moveTo(lerp(250, 352, q) - 4, lerp(300, 470, q) + 8); g.lineTo(lerp(276, 382, q) + 6, lerp(290, 470, q) - 6); g.stroke(); }
+      g.restore();
+      neck(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      // the horns, swept back, ridged
+      for (const [bx, by, tx, ty, w, col] of [[300, 196, 400, 92, 26, C.hornD], [326, 210, 446, 128, 30, C.horn]]) {
+        g.beginPath(); g.moveTo(bx - w / 2, by); g.quadraticCurveTo(bx + (tx - bx) * 0.3, by - 70, tx, ty); g.quadraticCurveTo(bx + (tx - bx) * 0.55, by - 30, bx + w, by + 8); g.closePath(); fs(g, col, 6);
+        g.strokeStyle = "rgba(150,120,80,.45)"; g.lineWidth = 3; for (const q of [0.25, 0.45, 0.65]) { g.beginPath(); g.moveTo(lerp(bx - w / 2, tx, q) - 2, lerp(by, ty, q) + 6); g.lineTo(lerp(bx + w, tx, q) + 2, lerp(by + 8, ty, q) - 4); g.stroke(); }
+      }
+      // the jaw frill: spiky fins behind the cheek
+      shape([[300, 290], [356, 250], [348, 280], [392, 268], [366, 302], [400, 312], [340, 322]], C.deep, 5);
+      // the head: a long strong snout, a heavy brow
+      const head = () => { g.beginPath(); g.moveTo(330, 210); g.quadraticCurveTo(290, 180, 240, 196); g.quadraticCurveTo(190, 214, 150, 232); g.quadraticCurveTo(118, 246, 124, 268); g.quadraticCurveTo(130, 290, 160, 294); g.quadraticCurveTo(220, 312, 284, 312); g.quadraticCurveTo(334, 306, 346, 268); g.quadraticCurveTo(350, 230, 330, 210); g.closePath(); };
+      head(); g.fillStyle = C.body; g.fill();
+      g.save(); head(); g.clip();
+      g.fillStyle = C.belly; g.beginPath(); g.moveTo(130, 282); g.quadraticCurveTo(220, 320, 330, 300); g.lineTo(340, 330); g.lineTo(120, 330); g.closePath(); g.fill();   // the gold under-jaw
+      g.strokeStyle = C.dark; g.lineWidth = 3; for (const [x, y] of [[290, 240], [312, 262], [270, 262], [300, 284]]) { g.beginPath(); g.arc(x, y, 12, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); }
+      g.beginPath(); g.moveTo(150, 230); g.quadraticCurveTo(220, 206, 300, 206); g.strokeStyle = C.light; g.lineWidth = 9; g.stroke();
+      g.restore();
+      head(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      g.beginPath(); g.moveTo(132, 276); g.quadraticCurveTo(200, 292, 262, 288); g.strokeStyle = O; g.lineWidth = 5; g.stroke();   // the mouth line
+      g.beginPath(); g.moveTo(176, 284); g.lineTo(184, 304); g.lineTo(194, 286); g.closePath(); fs(g, C.claw, 3.5);   // a fang
+      g.beginPath(); g.moveTo(226, 289); g.lineTo(232, 304); g.lineTo(240, 289); g.closePath(); fs(g, C.claw, 3.5);
+      ell(g, 150, 250, 10, 7); g.fillStyle = C.deep; g.fill();   // the nostril
+      // the eye: almond, a gold iris, a slit pupil, under a heavy frowning brow ridge
+      g.beginPath(); g.moveTo(222, 238); g.quadraticCurveTo(250, 220, 282, 232); g.quadraticCurveTo(254, 252, 222, 238); g.closePath(); fs(g, "#ffd86a", 4.5);
+      ell(g, 254, 236, 4.5, 10); g.fillStyle = O; g.fill(); circ(g, 262, 231, 3); g.fillStyle = "#ffffff"; g.fill();
+      shape([[206, 232], [240, 206], [298, 214], [292, 226], [246, 222]], C.deep, 5);
+      for (const [x, y] of [[176, 226], [196, 218]]) { g.beginPath(); g.moveTo(x - 9, y + 4); g.lineTo(x, y - 14); g.lineTo(x + 9, y + 2); g.closePath(); fs(g, C.belly, 3.5); }   // nose horns
+      for (const [x, y] of [[214, 310], [250, 314], [286, 312]]) { g.beginPath(); g.moveTo(x - 9, y - 4); g.lineTo(x - 2, y + 22); g.lineTo(x + 9, y - 2); g.closePath(); fs(g, C.dark, 3.5); }   // chin spikes
+      // the page under him: a soft shadow
+      g.globalCompositeOperation = "destination-over"; ell(g, 480, 818, 400, 18); g.fillStyle = "rgba(90,60,30,.22)"; g.fill(); g.globalCompositeOperation = "source-over";
     }, 1.0);
   }
   // a pop-up cottage (600 x 560, for 2000 world): a paper cottage, a round window, a door, a chimney (smoke live)
@@ -1202,7 +1334,11 @@ window.LIBRARY = (() => {
     if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
     const R = window.__racer, me = R && R.player && R.player();
     if (me && TR) { const s = TR.at(me.z); alt += (s.alt - alt) * 0.05; inTunnel = s.zone === "tunnel" && TR.at(me.z + 2600).zone === "tunnel" && TR.at(me.z - 1200).zone === "tunnel"; }
-    if (inTunnel) { g.fillStyle = "#3a2530"; g.fillRect(-20, -20, W + 40, H + 40); return; }   // deep in the book tunnel: books all round
+    if (inTunnel) {   // deep in the book tunnel: books all round, the lamplight of the far end glowing warm down it
+      g.fillStyle = "#4a2e36"; g.fillRect(-20, -20, W + 40, H + 40);
+      const R = W * 0.3, rg = g.createRadialGradient(W / 2, horizon, 0, W / 2, horizon, R); rg.addColorStop(0, "#c98a5a"); rg.addColorStop(0.35, "#7a4a40"); rg.addColorStop(1, "#4a2e36");
+      g.fillStyle = rg; g.fillRect(W / 2 - R, horizon - R, R * 2, R * 2); return;
+    }
     g.drawImage(sky.grad, 0, 0, sky.grad.width, (horizon + 20) * DPR, -20, -20, W + 40, horizon + 20);
     const sink = alt * sky.h * 0.55, hy = horizon - sky.h + 2;
     [0.05, 0.14, 0.28].forEach((sp, li) => {
@@ -1238,9 +1374,9 @@ window.LIBRARY = (() => {
 
   // ---------- the road ----------
   const PARQ = ["#8a5a36", "#82542f"], PARQA = ["#7a4c2e", "#734828"], DESK = ["#7a4a2c", "#734528"], STEP = ["#9c673a", "#8f5e35"],
-    VOID = ["#3a2630", "#35222c"], PAGEG = ["#fbf1d8", "#f7ecd0"], SILL = ["#efe3cc", "#e9dcc2"], TUNF = ["#4a3040", "#452c3a"],
-    CARPET = ["#b04c56", "#a8464f"], RUNNER = ["#34508a", "#304a80"], LEATHER = ["#3f7758", "#3a7052"], TROAD = ["#2f4a3c", "#2b4537"],
-    PARCH = ["#f3e2bc", "#eedab0"], VELVET = ["#2f4479", "#2b3f70"], RULER = ["#ffd86a", "#f9d060"], PAINT = "#fffaf3";
+    VOID = ["#3a2630", "#35222c"], PAGEG = ["#fbf1d8", "#f7ecd0"], SILL = ["#efe3cc", "#e9dcc2"], TUNF = ["#6a4440", "#634040"],
+    CARPET = ["#b04c56", "#a8464f"], RUNNER = ["#34508a", "#304a80"], LEATHER = ["#3f7758", "#3a7052"], TROAD = ["#3f6a52", "#3a644d"],
+    PARCH = ["#f3e2bc", "#eedab0"], VELVET = ["#2f4479", "#2b3f70"], RULER = ["#ffd86a", "#f9d060"], PAINT = "#fffaf3", MARB = ["#f3ead8", "#ead9cf"];
   function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
   function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
     g.fillStyle = col; g.beginPath();
@@ -1269,7 +1405,10 @@ window.LIBRARY = (() => {
       g.fillStyle = TUNF[k5]; g.fillRect(0, y2, W, dh);
       pair(g, x1, y1, w1, x2, y2, w2, 1, 1.1, ["#6a4a3a", "#e6cf9f"][Math.floor(i / 2) % 2]);
       road(TROAD[k3]);
+      if (dh > 0.7) { pair(g, x1, y1, w1, x2, y2, w2, 0.8, 0.83, GOLD); for (const sd of [-1, 1]) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.9, 0.04, GOLD); }   // a gold-tooled border
       if (k3 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(251,241,216,.55)");
+      const jt = TR ? mod(i - TR.stretch.tunnel - 1, 4) : 9;
+      if (jt < 3) poly(g, x1 - w1 * 1.5, y1, x1 + w1 * 1.5, y1, x2 + w2 * 1.5, y2, x2 - w2 * 1.5, y2, `rgba(255,205,130,${(0.11 * Math.sin((jt + 0.5) / 3 * Math.PI)).toFixed(3)})`);   // the soft pool of light under each firefly jar
       pads(g, s, x1, y1, w1, x2, y2, w2);
       return;
     }
@@ -1333,6 +1472,40 @@ window.LIBRARY = (() => {
       pads(g, s, x1, y1, w1, x2, y2, w2);
       return;
     }
+    if (z === "clock") {   // THE MARBLE ATRIUM round the grandfather clock (round 2, the fancy floor stretch): the floor laid
+      // in big cream and rose marble flags with gold grout and soft grey veins; the road a mosaic: a burgundy border with
+      // a chain of teal and gold tesserae, a chequer of rose and cream marble down the middle, and under the clock a
+      // great compass-star medallion in teal, gold and cream
+      const j = TR ? i - TR.stretch.clock : 0, row = Math.floor(j / 3), q = (ua, ub, ua2, ub2, col) => quadU(g, x1, y1, w1, x2, y2, w2, ua, ub, ua2, ub2, col);
+      g.fillStyle = MARB[row % 2]; g.fillRect(0, y2, W, dh);
+      if (dh > 0.6) {
+        for (let n = 0; n < 7; n++) { const u0 = 1.16 + n * 0.8; if ((n + row) % 2) pair(g, x1, y1, w1, x2, y2, w2, u0, u0 + 0.8, MARB[(row + 1) % 2]); pair(g, x1, y1, w1, x2, y2, w2, u0 - 0.012, u0 + 0.012, "rgba(201,143,46,.55)"); }
+        if (j % 3 === 0) poly(g, 0, y1, W, y1, W, y1 - Math.max(0.6, dh * 0.12), 0, y1 - Math.max(0.6, dh * 0.12), "rgba(201,143,46,.5)");   // the cross joints
+        if (dh > 1.5 && mod(i * 7, 11) < 3) for (const sd of [-1, 1]) { const u = 1.5 + mod(i * 0.53, 3.5); band(g, x1, y1, w1, x2, y2, w2, sd, u, u + 0.03, "rgba(150,130,125,.3)"); }   // veins
+        rugs(g, i, x1, y1, w1, x2, y2, w2, dh);
+      }
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.1, [BURG, GOLD][Math.floor(i / 2) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.1, 1.1 + o, O);
+      road(MARB[0]);
+      if (dh > 0.7) {
+        pair(g, x1, y1, w1, x2, y2, w2, 0.8, 1.0, BURG);
+        pair(g, x1, y1, w1, x2, y2, w2, 0.8, 0.82, GOLD); pair(g, x1, y1, w1, x2, y2, w2, 0.98, 1.0, GOLD);
+        for (const sd of [-1, 1]) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.9, 0.055, i % 2 ? TEAL : GOLDL);   // the chain of tesserae
+        for (let c = 0; c < 4; c++) if ((c + row) % 2) q(-0.8 + c * 0.4, -0.4 + c * 0.4, -0.8 + c * 0.4, -0.4 + c * 0.4, "#f0cfc4");   // the chequer
+        for (let c = 1; c < 4; c++) q(-0.8 + c * 0.4 - 0.008, -0.8 + c * 0.4 + 0.008, -0.8 + c * 0.4 - 0.008, -0.8 + c * 0.4 + 0.008, "rgba(201,143,46,.6)");
+        if (j % 3 === 0) poly(g, x1 - w1 * 0.8, y1, x1 + w1 * 0.8, y1, x1 + w1 * 0.8, y1 - Math.max(0.6, dh * 0.1), x1 - w1 * 0.8, y1 - Math.max(0.6, dh * 0.1), "rgba(201,143,46,.6)");
+        if (mod(i * 5, 13) < 2) q(-0.6 + mod(i * 0.31, 1), -0.58 + mod(i * 0.31, 1), -0.5 + mod(i * 0.31, 1), -0.48 + mod(i * 0.31, 1), "rgba(150,130,125,.28)");   // a vein
+        const m = j - 18;   // the compass star, 16 pieces long, centred under the clock
+        if (m >= 0 && m < 16) {
+          medallion(g, m, x1, y1, w1, x2, y2, w2, 99, 16, 0.74, [O, TEAL, GOLD]);
+          medallion(g, m, x1, y1, w1, x2, y2, w2, 99, 16, 0.42, [GOLDD, CREAM, "rgba(63,143,138,.6)"]);
+          if (m >= 6 && m < 10) { const hw = 0.78 - Math.abs(m - 7.5) * 0.18; q(-hw, hw, -hw, hw, "rgba(63,143,138,.9)"); q(-hw * 0.55, hw * 0.55, -hw * 0.55, hw * 0.55, GOLD); }   // the east-west arms
+          if (m === 7 || m === 8) q(-0.12, 0.12, -0.12, 0.12, BURG);
+        }
+      }
+      pads(g, s, x1, y1, w1, x2, y2, w2);
+      return;
+    }
     // the floor, the desk and the sill
     const ground = z === "desk" ? DESK : z === "sill" ? SILL : z === "aisle" ? PARQA : PARQ;
     g.fillStyle = ground[k5]; g.fillRect(0, y2, W, dh);
@@ -1373,7 +1546,7 @@ window.LIBRARY = (() => {
         pair(g, x1, y1, w1, x2, y2, w2, 0.78, 0.795, GOLD); pair(g, x1, y1, w1, x2, y2, w2, 0.955, 0.97, GOLD);
         for (const sd of [-1, 1]) { lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.875, 0.06, GOLD); if (dh > 2) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.875, 0.032, GREEND); }
         if (mod(i * 5, 17) < 3) pair(g, x1, y1, w1, x2, y2, w2, 0.2 + mod(i * 0.29, 0.4), 0.3 + mod(i * 0.29, 0.4), "rgba(30,70,50,.18)");   // mottling
-        medallion(g, i, x1, y1, w1, x2, y2, w2, 16, 8, 0.4, [GOLD, GREEND, "rgba(255,216,106,.4)"]);
+        medallion(g, i, x1, y1, w1, x2, y2, w2, 16, 8, 0.36, ["rgba(242,193,78,.8)", "#55906c", "rgba(255,216,106,.4)"]);
       }
       if (k3 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.02, 2 / 3 + 0.02, "rgba(255,216,106,.6)");
       pads(g, s, x1, y1, w1, x2, y2, w2);
@@ -1412,16 +1585,18 @@ window.LIBRARY = (() => {
     if (c(k) > 0 || c(k + 1) > 0) quadU(g, x1, y1, w1, x2, y2, w2, -c(k), c(k), -c(k + 1), c(k + 1), cols[2]);
   }
   // the carpet runner's weave: v 0 burgundy (rooms, the stair), v 1 navy (the aisle, the sill)
-  const RUNC = [{ bord: "#8a3440", field: "#9e3f4a", loz: [GOLD, CREAM], med: [GOLD, "#8a3440", "rgba(255,216,106,.45)"] },
-    { bord: "#22325e", field: "#2a3d70", loz: [GOLD, "#e98a9a"], med: [GOLD, "#22325e", "rgba(233,138,154,.5)"] }];
+  // (Mr. Picky round 2: the medallions read as dark diamonds under the kart, so now they're woven a shade LIGHTER than the
+  // field, with a soft cream heart, and a little smaller)
+  const RUNC = [{ bord: "#8a3440", field: "#9e3f4a", loz: [GOLD, CREAM], med: ["rgba(242,193,78,.8)", "#b85a62", "rgba(255,236,200,.5)"], dots: "rgba(242,193,78,.5)" },
+    { bord: "#22325e", field: "#2a3d70", loz: [GOLD, "#e98a9a"], med: ["rgba(242,193,78,.8)", "#435a98", "rgba(233,138,154,.55)"], dots: "rgba(233,138,154,.5)" }];
   function runner(g, i, x1, y1, w1, x2, y2, w2, dh, v) {
     const C = RUNC[v];
     pair(g, x1, y1, w1, x2, y2, w2, 0.76, 0.97, C.bord);
     pair(g, x1, y1, w1, x2, y2, w2, 0.76, 0.785, GOLD); pair(g, x1, y1, w1, x2, y2, w2, 0.945, 0.97, GOLD);
     for (const sd of [-1, 1]) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.865, 0.06, C.loz[i % 2]);
     if (dh > 2.2 && i % 2 === 0) for (const sd of [-1, 1]) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.865, 0.025, C.bord);
-    medallion(g, i, x1, y1, w1, x2, y2, w2, 14, 8, 0.44, C.med);
-    if (mod(i, 14) >= 9 && mod(i, 14) <= 12) for (const sd of [-1, 1]) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.42, 0.05, C.bord);   // little diamonds between the medallions
+    medallion(g, i, x1, y1, w1, x2, y2, w2, 14, 8, 0.36, C.med);
+    if (mod(i, 14) >= 9 && mod(i, 14) <= 12) for (const sd of [-1, 1]) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.42, 0.04, C.dots);   // little diamonds between the medallions
     if (dh > 3) poly(g, x1 - w1 * 0.76, y1, x1 + w1 * 0.76, y1, x1 + w1 * 0.76, y1 - Math.max(0.5, dh * 0.07), x1 - w1 * 0.76, y1 - Math.max(0.5, dh * 0.07), "rgba(0,0,0,.05)");   // the weave's rows
   }
   // printed words lying flat on the road (the ruler's numbers): u where, size a letter's width in road half-widths
@@ -1676,9 +1851,15 @@ window.LIBRARY = (() => {
       if (k === "libphouse" && popScale(sp) > 0.98) { const G = geo(sx, sy, ww, PH.w, PH.h); if (G.top < clip) KIT().smoke(g, G.X(PH.chim[0]), G.Y(PH.chim[1]), ww * 0.05, t, ph); }
       return true;
     }
-    if (k === "libpdragon") {   // the little pop-up dragon: wings flapping, a happy bob
-      const f = mod(Math.floor(t * 4 + ph), 2), b = Math.abs(Math.sin(t * 2 + ph)) * ww * 0.02;
-      popDraw(g, SP["libpdragon" + f], sx, sy - b, ww, clip == null ? null : clip - b, sp, draw);
+    if (k === "libpdragon") {   // the book dragon: his wings beating slowly, breathing, smoke curling from his nostrils,
+      // his throat glowing warm now and then (a real dragon: he doesn't pop up, he's there all along)
+      const f = mod(Math.floor(t * 1.6 + ph), 2), b = Math.sin(t * 1.3 + ph) * ww * 0.006;
+      draw(SP["libpdragon" + f], sx, sy - b, ww, clip == null ? null : clip - b);
+      const G = geo(sx, sy - b, ww, DG.w, DG.h); if (G.top > clip || ww < 12) return true;
+      const cl = KIT().clipTo(g, clip), glo = Math.max(0, Math.sin(t * 0.7 + ph));
+      if (glo > 0.05) { g.globalAlpha = glo * 0.5; const rg = g.createRadialGradient(G.X(DG.throat[0]), G.Y(DG.throat[1]), 0, G.X(DG.throat[0]), G.Y(DG.throat[1]), 90 * G.u); rg.addColorStop(0, "rgba(255,190,90,.9)"); rg.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = rg; g.fillRect(G.X(DG.throat[0]) - 90 * G.u, G.Y(DG.throat[1]) - 90 * G.u, 180 * G.u, 180 * G.u); g.globalAlpha = 1; }
+      KIT().smoke(g, G.X(DG.nose[0]), G.Y(DG.nose[1]), 22 * G.u, t * 1.2, ph);
+      if (cl) g.restore();
       return true;
     }
     if (k === "libpcastle") {
@@ -1828,7 +2009,7 @@ window.LIBRARY = (() => {
     for (let v = 0; v < 4; v++) { SP["libshelf" + v] = M(shelfPanel(v)); SP["libpencil" + v] = M(pencilEnd(v)); }
     for (let v = 0; v < 3; v++) { SP["libcol" + v] = SP["libshelf" + ((v + 1) % 4)]; SP["libjar" + v] = M(jar(v)); SP["libstack" + v] = M(bookStack(v)); SP["libptree" + v] = M(popTree(v)); SP["libdom" + v] = M(dominoArt(v)); SP["libpane" + v] = M(pane(v)); }
     for (let f = 0; f < 3; f++) { SP["libflut" + f] = M(flutter(f)); SP["libparch" + f] = M(pageArch(f)); }
-    for (let v = 0; v < 2; v++) { SP["librib" + v] = M(tunnelRib(v)); SP["libpdragon" + v] = M(popDragon(v)); SP["libplant" + v] = M(plant(v)); }
+    for (let v = 0; v < 2; v++) { SP["librib" + v] = M(tunnelRib(v)); SP["libpdragon" + v] = M(realDragon(v)); SP["libplant" + v] = M(plant(v)); }
     SP.libjar = SP.libjar0; SP.libpdragon = SP.libpdragon0; SP.libparch = SP.libparch0; SP.libflut = SP.libflut0; SP.librib = SP.librib0;
     SP.libladder = M(ladder()); SP.libarch = M(bookArch(0)); SP.libworm = M(wormBook()); SP.libwormc = M(wormArt());
     for (let v = 0; v < 3; v++) SP["libpile" + v] = M(floorPile(v));
@@ -1852,7 +2033,7 @@ window.LIBRARY = (() => {
       libpile0: 1150, libpile1: 1150, libpile2: 1150, libcush0: 1700, libcush1: 1700, libpens: 1500, libtable: 4200, libflamp: 1400, libjar: 560, libglobe: 1600, libbglobe: 2600, libbanker: 3000, libchair: 3600, libtea: 3000, libfoot: 1300,
       libstack0: 2400, libstack1: 2400, libstack2: 2400, libarch: 7550, libladder: 1700, libworm: 1100, libstair: 7600, librail: 900, libsconce: 520,
       libink: 5600, libcandle: 1100, libpot: 1000, libhour: 900, libmag: 1300, libcup: 700, libmouth: 9600, librib: 9400, libflut: 1100,
-      libptree0: 1500, libptree1: 1500, libptree2: 1500, libpcastle: 8400, libpdragon: 2000, libphouse: 2000, libribbon: 1000, libparch: 9600,
+      libptree0: 1500, libptree1: 1500, libptree2: 1500, libpcastle: 8400, libpdragon: 2700, libphouse: 2000, libribbon: 1000, libparch: 9600,
       libpane0: 2100, libpane1: 2100, libpane2: 2100, libcurtain: 1300, libplant0: 1400, libplant1: 1400, libscope: 1700, libplane: 900, libclock: 6000,
       libnsign: 1100, libdsign: 1100, libssign: 1100, libpsign: 1100, libesign: 1100, libbsign: 1100, libwsign: 1100, librsign: 1100, libcsign: 1100 });
     WW = WORLD_W; SPR = SP;
