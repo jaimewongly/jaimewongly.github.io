@@ -535,7 +535,7 @@
     // Little Lagoons: a sand bucket and spade, a starfish peeking over the rim now and then
     const bx = 352, by = 598, bk = api.uid("bucket");
     BUCKET += `<defs><clipPath id="${bk}"><rect x="${bx - 30}" y="${by - 80}" width="60" height="48"/></clipPath></defs>` +
-      `<g clip-path="url(#${bk})"><g class="${anim}rm-peek"><g transform="translate(${bx} ${by - 40})">${star(0, 0, 15, "#d98a6a", 2.2)}<circle cx="-4" cy="-1" r="1.8" fill="${INK}"/><circle cx="4" cy="-1" r="1.8" fill="${INK}"/></g></g></g>` +
+      `<g clip-path="url(#${bk})"><g class="${anim}rm-peek"><g transform="translate(${bx} ${by - 52})">${star(0, 0, 15, "#d98a6a", 2.2)}<circle cx="-4" cy="-1.5" r="1.8" fill="${INK}"/><circle cx="4" cy="-1.5" r="1.8" fill="${INK}"/><path d="M-2.6,2 Q0,4.4 2.6,2" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="-7" cy="1.6" rx="2" ry="1.2" fill="#e8746a" opacity=".45"/><ellipse cx="7" cy="1.6" rx="2" ry="1.2" fill="#e8746a" opacity=".45"/></g></g></g>` +
       `<path d="M${bx - 26},${by - 34} C${bx - 34},${by - 66} ${bx + 34},${by - 66} ${bx + 26},${by - 34}" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="M${bx - 26},${by - 34} C${bx - 34},${by - 66} ${bx + 34},${by - 66} ${bx + 26},${by - 34}" fill="none" stroke="#8d98a2" stroke-width="1.6"/>` +
       `<path d="M${bx - 26},${by - 34} H${bx + 26} L${bx + 20},${by} H${bx - 20}Z" fill="#c8644e" ${S(1.6)}/>` +
       `<path d="M${bx + 10},${by - 33} H${bx + 25} L${bx + 19.4},${by - 1} H${bx + 7}Z" fill="#3a2a1a" opacity=".14"/>` +
