@@ -58,8 +58,8 @@
 
   // ---------- the reading lamp: shades on one brass pole ----------
   const LAMPS = [
-    { id: "tulip", name: "Tulip" }, { id: "pleat", name: "Pleated" }, { id: "mush", name: "Toadstool" },
-    { id: "bank", name: "Green Banker" }, { id: "starry", name: "Starry" }, { id: "daisy", name: "Daisy" },
+    { id: "bank", name: "Green Banker" }, { id: "pleat", name: "Pleated" }, { id: "tulip", name: "Tulip" },
+    { id: "starry", name: "Starry" }, { id: "daisy", name: "Daisy" },
   ];
   // a shade whose bottom rim is centred at (x, y); k scales it
   function shade(id, x, y, k = 1) {
@@ -242,9 +242,8 @@
   }
   // ---------- the rug ----------
   const RUGS = [
-    { id: "kilim", name: "Kilim" },
-    { id: "lilac", name: "Lilac Oval" }, { id: "braid", name: "Braided Rag" }, { id: "daisy", name: "Daisy Chain" },
-    { id: "night", name: "Starry Night" }, { id: "scallop", name: "Butter Scallop" }, { id: "rose", name: "Rose Garden" },
+    { id: "kilim", name: "Kilim" }, { id: "persian", name: "Indigo Medallion" }, { id: "mossrug", name: "Moss Runner" },
+    { id: "braid", name: "Braided Rag" }, { id: "scallop", name: "Mustard Scallop" }, { id: "night", name: "Starry Night" },
   ];
   function rug(id, cx, cy, rx, ry) {
     if (id === "braid") return [["#ff9fb3", 1], ["#ffe08a", .82], ["#7fb6e8", .64], ["#a8dcbc", .46], ["#ffc2cf", .28]].map(([c, k], i) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx * k}" ry="${ry * k}" fill="${c}" ${i ? `stroke="${INK}" stroke-opacity=".35" stroke-width="2"` : S(2.6)}/>`).join("") +
@@ -544,15 +543,17 @@
   const upBook2 = (x, base, w, h, c, band) => `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${c}" ${LS(1.3)}/><path d="M${x + 2},${base - h + 6} H${x + w - 2} M${x + 2},${base - 8} H${x + w - 2}" stroke="${band}" stroke-width="1.6" opacity=".85"/><rect x="${x + w - 3}" y="${base - h}" width="3" height="${h}" fill="#3a2a1a" opacity=".12"/>`;
   // rugs (refined): a kilim first, then the shared rugs recoloured
   function rug2(id, cx, cy, rx, ry) {
-    if (id === "kilim") {
-      const hw = rx, hh = ry;
-      let s = `<path d="M${cx - hw},${cy - hh} H${cx + hw} L${cx + hw + 14},${cy + hh} H${cx - hw - 14}Z" fill="#b85a4a" ${LS(2)}/>` +
-        `<path d="M${cx - hw + 10},${cy - hh + 6} H${cx + hw - 10} L${cx + hw + 2},${cy + hh - 6} H${cx - hw - 2}Z" fill="#d4a843"/>` +
-        `<path d="M${cx - hw + 18},${cy - hh + 10} H${cx + hw - 18} L${cx + hw - 8},${cy + hh - 10} H${cx - hw + 8}Z" fill="#4f6688"/>`;
-      for (let i = 0; i < 9; i++) { const x = cx - hw + 26 + i * (hw * 2 - 40) / 8; s += `<path d="M${x},${cy - hh + 7} l4,4 l-4,4 l-4,-4Z" fill="#b85a4a"/>`; }
-      s += `<path d="M${cx - 50},${cy} L${cx},${cy - hh + 14} L${cx + 50},${cy} L${cx},${cy + hh - 14}Z" fill="#c96a5a"/><path d="M${cx - 26},${cy} L${cx},${cy - hh + 24} L${cx + 26},${cy} L${cx},${cy + hh - 24}Z" fill="#efe4cc"/>` +
-        `<path d="M${cx - 10},${cy} L${cx},${cy - 6} L${cx + 10},${cy} L${cx},${cy + 6}Z" fill="#4f6688"/>` +
-        [-1, 1].map((d) => `<path d="M${cx + d * 96},${cy} l${d * 12},-10 l${d * 12},10 l${d * -12},10Z" fill="#d4a843"/><path d="M${cx + d * 104},${cy} l${d * 4},-3 l${d * 4},3 l${d * -4},3Z" fill="#b85a4a"/>`).join("") +
+    const KP = { kilim: ["#b85a4a", "#d4a843", "#4f6688", "#c96a5a", "#efe4cc"], persian: ["#4f6688", "#c9a050", "#b85a4a", "#4f6688", "#efe4cc"],
+      mossrug: ["#6a7a46", "#d9b878", "#7d8f55", "#b8643e", "#efe4cc"] };
+    if (KP[id]) {
+      const [c1, c2, c3, c4, c5] = KP[id], hw = rx, hh = ry;
+      let s = `<path d="M${cx - hw},${cy - hh} H${cx + hw} L${cx + hw + 14},${cy + hh} H${cx - hw - 14}Z" fill="${c1}" ${LS(2)}/>` +
+        `<path d="M${cx - hw + 10},${cy - hh + 6} H${cx + hw - 10} L${cx + hw + 2},${cy + hh - 6} H${cx - hw - 2}Z" fill="${c2}"/>` +
+        `<path d="M${cx - hw + 18},${cy - hh + 10} H${cx + hw - 18} L${cx + hw - 8},${cy + hh - 10} H${cx - hw + 8}Z" fill="${c3}"/>`;
+      for (let i = 0; i < 9; i++) { const x = cx - hw + 26 + i * (hw * 2 - 40) / 8; s += `<path d="M${x},${cy - hh + 7} l4,4 l-4,4 l-4,-4Z" fill="${c1}"/>`; }
+      s += `<path d="M${cx - 50},${cy} L${cx},${cy - hh + 14} L${cx + 50},${cy} L${cx},${cy + hh - 14}Z" fill="${c4}"/><path d="M${cx - 26},${cy} L${cx},${cy - hh + 24} L${cx + 26},${cy} L${cx},${cy + hh - 24}Z" fill="${c5}"/>` +
+        `<path d="M${cx - 10},${cy} L${cx},${cy - 6} L${cx + 10},${cy} L${cx},${cy + 6}Z" fill="${c3 === c4 ? c2 : c3}"/>` +
+        [-1, 1].map((d) => `<path d="M${cx + d * 96},${cy} l${d * 12},-10 l${d * 12},10 l${d * -12},10Z" fill="${c2}"/><path d="M${cx + d * 104},${cy} l${d * 4},-3 l${d * 4},3 l${d * -4},3Z" fill="${c1}"/>`).join("") +
         Array.from({ length: 16 }, (_, i) => `<path d="M${cx - hw - 12 + i * ((hw + 12) * 2) / 15},${cy + hh} v5" stroke="#efe4cc" stroke-width="1.6"/>`).join("");
       return s;
     }
