@@ -255,7 +255,7 @@ class RushScene extends Phaser.Scene {
     }
   }
 
-  onResize() { this.fitRoom(); }
+  onResize() { this.fitRoom(); rebakeGraphics(this); if (this.stamps && Math.abs(this.stampK - Math.max(1, this.cameras.main.zoom)) > 0.01) this.dropStamps(); }
 
   // Fit the kitchen to the screen's safe area (clear of the notch and the home bar): centred on what's drawn.
   // The top bar always sits at the top of the screen. On a taller screen than a phone's (an iPad), the
@@ -312,6 +312,8 @@ class RushScene extends Phaser.Scene {
     g.lineStyle(LINE, OLN).lineBetween(x0, WALL_Y, x1, WALL_Y).lineBetween(COUNTER_X, WALL_Y + 52, SIDE_X - 7, WALL_Y + 52)
       .lineBetween(COUNTER_X, WALL_Y, COUNTER_X, WALL_Y + 52).lineBetween(SIDE_X - 7, WALL_Y + 52, SIDE_X - 7, bottom);
     g.lineStyle(3, hex(A.woodDark)).lineBetween(SIDE_X, WALL_Y + 53, SIDE_X, bottom);
+    // (the walls, floor and counters never change while the kitchen is open: kept as one picture, see bakeGraphics)
+    bakeGraphics(this, g, { x: x0 - 2, y: v.y - 12, w: ww + 4, h: bottom - v.y + 14 });
 
     // the shop front: the menu, the sign, the door the customers come through, and the mat they queue on
     // (when favourite friends are pinned on the closet's Photo wall, their Polaroids hang on a string across the
@@ -455,6 +457,7 @@ class RushScene extends Phaser.Scene {
     for (let i = 0; i <= 20; i++) { const x = x0 + (x1 - x0) * i / 20; pts.push({ x, y: line(x) }); }
     g.lineStyle(3, 0x9a6f4c).strokePoints(pts);
     [x0, x1].forEach(x => { g.fillStyle(0xb9855a).fillCircle(x, y0, 4.5); g.lineStyle(2.5, OLN).strokeCircle(x, y0, 4.5); });
+    bakeGraphics(this, g, { x: x0 - 8, y: y0 - 8, w: x1 - x0 + 16, h: sag + 16 });
     const tilt = [-3, 2.5, -2, 2, -2.5];
     shots.forEach((s, i) => {
       const x = at[i], y = line(x);
@@ -470,6 +473,8 @@ class RushScene extends Phaser.Scene {
       // the peg it hangs by
       o.fillStyle(0xe9b97a).fillRoundedRect(-5.5, -7, 11, 21, 3.5); o.lineStyle(2.5, OLN).strokeRoundedRect(-5.5, -7, 11, 21, 3.5);
       c.add([f, im, o]);
+      bakeGraphics(this, f, { x: -w / 2 - 1, y: top - 1, w: w + 2, h: h + 2 });
+      bakeGraphics(this, o, { x: -w / 2 - 2, y: -9, w: w + 4, h: top + h + 11 });
     });
   }
 
@@ -496,6 +501,8 @@ class RushScene extends Phaser.Scene {
     });
     // the two hooks it's tied off on
     [lo, hi].forEach(x => { wire.fillStyle(hex(PIZZA_ART.C.cream)).fillCircle(x, y0, 5); wire.lineStyle(3, OLN).strokeCircle(x, y0, 5); });
+    const ends = starts.concat([lo, hi]);
+    bakeGraphics(this, wire, { x: Math.min(...ends) - 8, y: y0 - 10, w: Math.max(hi, ...starts.map(x => x + span)) - Math.min(...ends) + 16, h: 26 });
     if (CALM || ghost) return;
     let turn = 0;
     this.time.addEvent({ delay: 700, loop: true, callback: () => { turn++; bulbs.forEach((b, i) => { const on = (i + turn) % 3 === 0; b.setDisplaySize(on ? 16 : 13, on ? 22 : 18); }); } });
@@ -670,6 +677,34 @@ class RushScene extends Phaser.Scene {
     return v.c;
   }
 
+  // A still shape (an oven's window, an order bubble, a timer's face) shown as a kept picture instead of being re-drawn
+  // from scratch every frame (see bakeGraphics in js/core.js): it's drawn once for each look it has (name), at the
+  // screen's full sharpness, and after that only placed. draw(g, x, y) draws it with its own (0, 0) at x, y; box is
+  // the room it takes round that spot. If a picture can't be kept, it's drawn on gr every frame as before.
+  shape(id, name, box, draw, x, y, depth, gr) {
+    if (!this.stamps) {
+      this.stamps = new Map(); this.stampK = Math.max(1, this.cameras.main.zoom);
+      this.events.once('shutdown', () => { this.dropStamps(); this.dropStamps(); });
+    }
+    let key = this.stamps.get(name);
+    if (key === undefined) {
+      const g = this.make.graphics({}, false);
+      draw(g, 0, 0);
+      key = bakeCanvas(this, g, box, this.stampK);
+      g.destroy();
+      this.stamps.set(name, key);
+    }
+    if (!key) { draw(gr, x, y); return null; }
+    const im = this.fx(id, key, x, y, depth), k = this.stampK;
+    return im.setScale(1 / k).setOrigin(-box.x * k / im.frame.width, -box.y * k / im.frame.height);
+  }
+  // The kept shapes are drawn again at the new sharpness after the screen changes size (the old pictures go once
+  // nothing shows them any more: at the end of the next frame).
+  dropStamps() {
+    if (this.oldStamps) { this.oldStamps.forEach(k => { if (k && this.textures.exists(k)) this.textures.remove(k); }); this.oldStamps = null; }
+    if (this.stamps) { this.oldStamps = [...this.stamps.values()]; this.stamps = null; }
+  }
+
   // What a customer wants, shown in their order bubble, with their patience hearts underneath.
   // A pizza fills the top row (with its toppings beside it, big enough to read); drinks and plates of breadsticks
   // go in the top row when there's no pizza, or beside the hearts when there is. Whatever has been handed over
@@ -751,6 +786,7 @@ class RushScene extends Phaser.Scene {
     this.coinText = addText(this, 1276, 33, '0', 26, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5).setDepth(10);
     this.streakText = addText(this, 1150, 35, '', 23, THEME.redDark, { fontStyle: '600' }).setOrigin(0.5).setDepth(10);
     this.streakIcon = hiIcon(this, 1110, 35, 'fire', 32).setDepth(10); this.streakIcon.wantVisible = false;
+    bakeGraphics(this, g, { x: v.x - 12, y: v.y - 412, w: v.w + 24, h: 490 - v.y });
   }
 
   buildChef() {
@@ -1790,10 +1826,12 @@ class RushScene extends Phaser.Scene {
     const bt = this.bakeTime, CR = 0xfffaf3, RED = 0xe5534b, GREEN = 0x86cf6c;
     this.frameNo++;
     // a round timer: cream face, a pie that fills, the brown rim
-    const dial = (gr, x, y, r, k, col) => {
-      gr.fillStyle(CR).fillCircle(x, y, r);
+    // (its face and rim are kept pictures, just under and just over the layer its pie is drawn on; id: which dial)
+    const dial = (gr, x, y, r, k, col, id) => {
+      const box = { x: -r - 3, y: -r - 3, w: 2 * r + 6, h: 2 * r + 6 };
+      if (!id || !this.shape(id + 'f', 'dial-face' + r, box, (q, X, Y) => q.fillStyle(CR).fillCircle(X, Y, r), x, y, gr.depth - 0.001, gr)) gr.fillStyle(CR).fillCircle(x, y, r);
       if (k > 0) { gr.fillStyle(col).beginPath(); gr.slice(x, y, r - 1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, k), false); gr.fillPath(); }
-      gr.lineStyle(3.5, OLN).strokeCircle(x, y, r);
+      if (!id || !this.shape(id + 'r', 'dial-rim' + r, box, (q, X, Y) => q.lineStyle(3.5, OLN).strokeCircle(X, Y, r), x, y, gr.depth + 0.001, gr)) gr.lineStyle(3.5, OLN).strokeCircle(x, y, r);
     };
     // a dashed line round the inside of a rounded box
     const dashBox = (gr, x, y, w, h, r, col) => {
@@ -1829,13 +1867,17 @@ class RushScene extends Phaser.Scene {
       w.x += shake;
       const frame = hot ? RED : ready ? GREEN : 0;
       const glass = !any ? 0x8d6f5e : allBurnt ? 0x5d4a44 : hot ? 0xf9a35f : 0xffcb62;
-      g.fillStyle(frame || glass).fillRoundedRect(w.x, w.y, w.w, w.h, 10);
-      if (frame) g.fillStyle(glass).fillRoundedRect(w.x + 7, w.y + 7, w.w - 14, w.h - 14, 5);
-      // the baking stone, marked off in four places
-      const sy = w.y + w.h - (frame ? 12 : 9), dark = !any || allBurnt;
-      g.lineStyle(3, dark ? 0x6f5548 : 0xe9a23c).lineBetween(w.x + 12, sy, w.x + w.w - 12, sy);
-      for (let k = 1; k < 4; k++) g.lineBetween(w.x + k * unit, sy - 5, w.x + k * unit, sy);
-      g.lineStyle(3.5, OLN).strokeRoundedRect(w.x, w.y, w.w, w.h, 10);
+      const dark = !any || allBurnt;
+      // (the window is a kept picture for each look it has)
+      this.shape('win' + o.x, 'win-' + frame + '-' + glass + '-' + dark, { x: -3, y: -3, w: w.w + 6, h: w.h + 6 }, (q, X, Y) => {
+        q.fillStyle(frame || glass).fillRoundedRect(X, Y, w.w, w.h, 10);
+        if (frame) q.fillStyle(glass).fillRoundedRect(X + 7, Y + 7, w.w - 14, w.h - 14, 5);
+        // the baking stone, marked off in four places
+        const sy = Y + w.h - (frame ? 12 : 9);
+        q.lineStyle(3, dark ? 0x6f5548 : 0xe9a23c).lineBetween(X + 12, sy, X + w.w - 12, sy);
+        for (let k = 1; k < 4; k++) q.lineBetween(X + k * unit, sy - 5, X + k * unit, sy);
+        q.lineStyle(3.5, OLN).strokeRoundedRect(X, Y, w.w, w.h, 10);
+      }, w.x, w.y, 2, g);
       if (hot) {
         const big = CALM ? 37 : 35 + Math.abs(Math.sin(this.clock * 9)) * 5;
         this.fx('bang' + o.x, 'bang', o.x + shake, o.y - 84, 8.5).setDisplaySize(big, big);
@@ -1860,7 +1902,7 @@ class RushScene extends Phaser.Scene {
           const rr = 12.5 + Math.abs(Math.sin(this.clock * 5)) * 2;
           mk.fillStyle(GREEN).fillCircle(dx, dy, rr); mk.lineStyle(3.5, OLN).strokeCircle(dx, dy, rr);
           mk.lineStyle(3.8, CR).beginPath(); mk.moveTo(dx - 6, dy + 0.5); mk.lineTo(dx - 1.5, dy + 5); mk.lineTo(dx + 6, dy - 5); mk.strokePath();
-        } else dial(mk, dx, dy, 12.5, p.cooked / bt, 0xeeb23c);
+        } else dial(mk, dx, dy, 12.5, p.cooked / bt, 0xeeb23c, 'pd' + p.id);
         // steam curls up off the oven over a ready pizza; smoke over one that's burning or burnt
         if (L.done) {
           const tex = L.burnt ? 'smoke-dark' : L.smoke > 0 ? 'smoke' : 'steam', n = L.burnt ? 2 : 1;
@@ -1924,14 +1966,17 @@ class RushScene extends Phaser.Scene {
     if (this.stickImg && this.hasSticks) {
       const B = this.stick.baking, W = STICK_WIN;
       if (B) {
-        const k = Math.min(1, B.t / B.total), col = lerpColor(hex(PIZZA_ART.C.crustRaw), hex(PIZZA_ART.C.crust), k);
-        sd.fillStyle(0xffcb62).fillRoundedRect(W.x, W.y, W.w, W.h, 9);
-        [[13, -3], [26, 2], [39, -1]].forEach(([yy, dx]) => {
-          sd.fillStyle(col).fillRoundedRect(W.x + 14 + dx, W.y + yy - 5.5, W.w - 28, 11, 5.5);
-          sd.lineStyle(2.6, OLN).strokeRoundedRect(W.x + 14 + dx, W.y + yy - 5.5, W.w - 28, 11, 5.5);
-        });
-        sd.lineStyle(3.4, OLN).strokeRoundedRect(W.x, W.y, W.w, W.h, 9);
-        dial(u, STICK_KNOB.x, STICK_KNOB.y, STICK_KNOB.r, k, GREEN);
+        const k = Math.min(1, B.t / B.total), shade = Math.round(k * 40), col = lerpColor(hex(PIZZA_ART.C.crustRaw), hex(PIZZA_ART.C.crust), shade / 40);
+        // (a kept picture for each of 40 shades as the sticks turn golden)
+        this.shape('stickwin', 'stickwin-' + shade, { x: -3, y: -3, w: W.w + 6, h: W.h + 6 }, (q, X, Y) => {
+          q.fillStyle(0xffcb62).fillRoundedRect(X, Y, W.w, W.h, 9);
+          [[13, -3], [26, 2], [39, -1]].forEach(([yy, dx]) => {
+            q.fillStyle(col).fillRoundedRect(X + 14 + dx, Y + yy - 5.5, W.w - 28, 11, 5.5);
+            q.lineStyle(2.6, OLN).strokeRoundedRect(X + 14 + dx, Y + yy - 5.5, W.w - 28, 11, 5.5);
+          });
+          q.lineStyle(3.4, OLN).strokeRoundedRect(X, Y, W.w, W.h, 9);
+        }, W.x, W.y, 3.55, sd);
+        dial(u, STICK_KNOB.x, STICK_KNOB.y, STICK_KNOB.r, k, GREEN, 'knob');
       }
       // the plates, in their row (each one over the one to its left)
       const shown = up ? 1 : this.stick.ready;
@@ -1966,11 +2011,14 @@ class RushScene extends Phaser.Scene {
       // always cream with the house-brown outline (the critic's is butter); a late order gets a
       // dashed tomato line round the inside, and shivers
       const fill = c.critic ? 0xfff0c2 : CR;
-      f.fillStyle(fill).fillRoundedRect(bx, by, bw, bh, 20);
-      f.lineStyle(3.5, OLN).strokeRoundedRect(bx, by, bw, bh, 20);
-      f.fillStyle(fill).fillTriangle(bx + 3, by + 26, bx - 13, by + 37, bx + 3, by + 48);
-      f.lineStyle(3.5, OLN).lineBetween(bx, by + 26, bx - 13, by + 37).lineBetween(bx - 13, by + 37, bx, by + 48);
-      if (urgent) dashBox(f, bx + 6, by + 6, bw - 12, bh - 12, 14, RED);
+      // (a kept picture, just under the layer the thinking dots go on)
+      this.shape('bub' + c.id, 'bubble-' + fill + '-' + urgent, { x: -17, y: -3, w: bw + 20, h: bh + 6 }, (q, X, Y) => {
+        q.fillStyle(fill).fillRoundedRect(X, Y, bw, bh, 20);
+        q.lineStyle(3.5, OLN).strokeRoundedRect(X, Y, bw, bh, 20);
+        q.fillStyle(fill).fillTriangle(X + 3, Y + 26, X - 13, Y + 37, X + 3, Y + 48);
+        q.lineStyle(3.5, OLN).lineBetween(X, Y + 26, X - 13, Y + 37).lineBetween(X - 13, Y + 37, X, Y + 48);
+        if (urgent) dashBox(q, X + 6, Y + 6, bw - 12, bh - 12, 14, RED);
+      }, bx, by, 6.99, f);
       if (c.state === 'thinking') {
         for (let i = 0; i < 3; i++) f.fillStyle(OLN, (Math.floor(this.clock * 4) % 3) === i ? 1 : 0.3).fillCircle(bx + 69 + i * 27, by + bh / 2, 7.5);
         continue;
@@ -1979,7 +2027,7 @@ class RushScene extends Phaser.Scene {
     }
 
     // a ring on each table showing how far along the sprinkling is
-    for (const t of this.tables) { const w = t.work[0]; if (w) dial(u, t.x + 206, t.y + 30, 17, 1 - w.left / w.total, GREEN); }
+    for (const t of this.tables) { const w = t.work[0]; if (w) dial(u, t.x + 206, t.y + 30, 17, 1 - w.left / w.total, GREEN, 'tw' + t.x); }
 
     // pizzas on their way to a customer or the bin
     this.fliers = this.fliers.filter(q => this.clock - q.t < FLY_TIME);
@@ -1990,12 +2038,13 @@ class RushScene extends Phaser.Scene {
     else {
       const d = this.day, k = Phaser.Math.Clamp(this.clock / d.dur, 0, 1);
       const hy = this.hudY || 0;   // the top bar follows the top of the screen
-      dial(u, 714, 36 + hy, 25, k, this.doorClosed ? RED : 0xffd166);
+      dial(u, 714, 36 + hy, 25, k, this.doorClosed ? RED : 0xffd166, 'clock');
       u.fillStyle(OLN).fillCircle(714, 36 + hy, 3);
       const gx = 758, gw = 252, gk = Phaser.Math.Clamp(this.earned / d.goal, 0, 1);
-      u.fillStyle(CR).fillRoundedRect(gx, 20 + hy, gw, 32, 16);
+      const gb = { x: -3, y: -3, w: gw + 6, h: 38 };
+      this.shape('goalbg', 'goal-bg', gb, (q, X, Y) => q.fillStyle(CR).fillRoundedRect(X, Y, gw, 32, 16), gx, 20 + hy, 8.999, u);
       if (gk > 0) u.fillStyle(gk >= 1 ? 0x9bd583 : 0xffd166).fillRoundedRect(gx, 20 + hy, Math.max(32, gw * gk), 32, 16);
-      u.lineStyle(3.5, OLN).strokeRoundedRect(gx, 20 + hy, gw, 32, 16);
+      this.shape('goalrim', 'goal-rim', gb, (q, X, Y) => q.lineStyle(3.5, OLN).strokeRoundedRect(X, Y, gw, 32, 16), gx, 20 + hy, 9.001, u);
       this.goalText.setText('Goal ' + this.earned + ' / ' + d.goal);
       this.coinText.setText(String(this.earned));
       // the streak flame grows (and wiggles) as the streak climbs
@@ -2010,5 +2059,6 @@ class RushScene extends Phaser.Scene {
 
     // clear away pictures that weren't shown this frame (eaten, trashed, or left with a customer)
     for (const [key, v] of this.pviews) if (v.stamp !== this.frameNo) { v.c.destroy(); this.pviews.delete(key); }
+    if (this.oldStamps) { this.oldStamps.forEach(k => { if (k && this.textures.exists(k)) this.textures.remove(k); }); this.oldStamps = null; }
   }
 }

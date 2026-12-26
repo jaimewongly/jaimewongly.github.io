@@ -98,6 +98,56 @@ function addText(scene, x, y, str, size, color, extra = {}) {
   }, extra));
 }
 
+// Still drawings (the kitchen's walls and floor, the top bar, a string of lights) cost the phone nothing once they're a
+// picture: their shapes are drawn once onto a canvas at the screen's full sharpness and that one picture is shown
+// instead of thousands of shapes re-drawn every frame (Pixel Pals' fix). The shapes are kept, hidden, so the picture
+// can be drawn again sharp after the screen changes size. b = the drawing's box, in its own units.
+let bakeCam = null, bakeN = 0;
+// Draws g's shapes into a new picture (texture) at k picture pixels per unit; its key, or null if it can't be kept.
+function bakeCanvas(scene, g, b, k) {
+  const W = Math.ceil(b.w * k), H = Math.ceil(b.h * k);
+  const r = scene.sys.game.renderer, max = r.getMaxTextureSize ? r.getMaxTextureSize() : 4096;
+  if (W < 1 || H < 1 || W > max || H > max || !g.renderCanvas) return null;   // too big to keep as one picture
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  if (!bakeCam) bakeCam = new Phaser.Cameras.Scene2D.Camera(0, 0, W, H);
+  bakeCam.setScene(scene);
+  const sx = g.x, sy = g.y, rot = g.rotation;
+  g.setScale(k).setPosition(0, 0).setRotation(0);
+  bakeCam.scrollX = b.x * k; bakeCam.scrollY = b.y * k;
+  g.renderCanvas(r, g, bakeCam, null, ctx, false);
+  g.setScale(1).setPosition(sx, sy).setRotation(rot);
+  const key = 'baked-' + (++bakeN);
+  scene.textures.addCanvas(key, cv);
+  return key;
+}
+function bakeGraphics(scene, g, b, img) {
+  const k = Math.max(1, scene.cameras.main.zoom), key = bakeCanvas(scene, g, b, k);
+  if (!key) { g.setVisible(true); if (img) img.setVisible(false); return img || null; }   // leave the shapes
+  g.setVisible(false);
+  if (!scene.bakedList) {
+    scene.bakedList = [];
+    scene.events.once('shutdown', () => { scene.bakedList.forEach(e => { if (e.img.texture && scene.textures.exists(e.img.texture.key)) scene.textures.remove(e.img.texture.key); }); scene.bakedList = null; });
+  }
+  if (img) {
+    const old = img.texture && img.texture.key;
+    img.setTexture(key).setScale(1 / k).setVisible(true);
+    if (old && old.startsWith('baked-') && scene.textures.exists(old)) scene.textures.remove(old);
+  } else {
+    img = scene.add.image(g.x + b.x, g.y + b.y, key).setOrigin(0).setScale(1 / k).setDepth(g.depth).setScrollFactor(g.scrollFactorX, g.scrollFactorY);
+    const box = g.parentContainer;
+    if (box) { box.remove(img); box.addAt(img, box.getIndex(g)); }
+    scene.bakedList.push({ g, b, img, k });
+  }
+  return img;
+}
+// After the screen changes size: draw the pictures again if they'd now look soft (or are needlessly big).
+function rebakeGraphics(scene) {
+  const k = Math.max(1, scene.cameras.main.zoom);
+  (scene.bakedList || []).forEach(e => { if (e.img.scene && Math.abs(e.k - k) > 0.01) { e.k = k; bakeGraphics(scene, e.g, e.b, e.img); } });
+}
+
 // A house button: cream (or a colour), the brown outline, and a flat ledge underneath.
 // opts.kind: 'plain', 'go' (green), 'warm' (butter) or 'off'; opts.fill / edge / color override it.
 function addButton(scene, x, y, w, h, label, opts = {}) {
