@@ -230,7 +230,7 @@
   }
   // in front of the hoard: the tail across the coins, the back leg, the front paws and the head
   function classicFront(col, live, coin) {
-    const t = tube([[118, -8], [140, 12], [130, 40], [92, 56], [32, 62], [-28, 58], [-70, 40]], 28, 8, 12);
+    const t = tube([[118, -8], [140, 12], [130, 40], [92, 56], [36, 62], [18, 58], [6, 50]], 28, 8, 12);
     let s = "";
     for (let i = 4; i < t.c.length * .8; i += 6) { const u = upSide(t, i), [nx, ny] = t.N[i], p = t.c[i], w = t.Wd[i]; s += plate(p[0] + nx * u * w * .42, p[1] + ny * u * w * .42, nx * u, ny * u, w * .7, w * .5, col.dark, 2); }
     s += `<path d="${t.d}" fill="${col.body}" ${S(2.6)}/>` + tubeBelly(t, col, .08, .96) + tubeScales(t, col, 15, .1, .9);
@@ -1025,12 +1025,16 @@
         `<path d="M100,250 C200,226 330,224 430,246 V340 H100Z" fill="#3a2a1a" opacity=".1"/>` +
         `<path d="M100,296 C200,280 340,280 430,292 V340 H100Z" fill="${col.belly}" ${S(2.2)}/>` +
         [150, 186, 222, 258, 294, 330, 366, 400].map((x) => `<path d="M${x},${f1(289 - Math.abs(x - 280) * .02)} q-3,16 0,34" fill="none" stroke="${col.scale}" stroke-width="1.8"/>`).join("") + `</g>`;
+      // (Jaime: the blanket sat too low) the blanket drapes OVER the top of the back, its hem hanging down both sides,
+      // a soft fold or two, a tassel at a hem point; the folded wing lies on top of it
+      if (bl && bl.id !== "none") {
+        const pid = api.uid("abp"), bd = "M150,262 C142,200 206,136 300,136 C386,136 426,204 424,262 Q413,272 402,254 Q391,265 380,248 Q369,259 358,243 Q347,255 336,239 Q325,252 314,237 Q303,250 292,236 Q281,250 270,236 Q259,251 248,238 Q237,253 226,241 Q215,257 204,246 Q193,262 182,251 Q171,269 160,258 Q155,274 150,262Z";
+        s += `<defs>${blanketPattern(bl, pid)}</defs><path d="${bd}" fill="url(#${pid})" ${S(2.6)}/>` +
+          `<path d="M214,170 C222,200 226,230 224,252 M370,166 C376,196 380,226 380,250" fill="none" stroke="#3a2a1a" stroke-width="5" opacity=".1" stroke-linecap="round"/>` +
+          `<path d="M380,248 v8" stroke="${BRASS2}" stroke-width="2"/><circle cx="380" cy="260" r="4.4" fill="${BRASS}" ${thin(1.4)}/><path d="M380,264 l-5,15 h10Z" fill="${BRASS}" ${thin(1.4)}/><path d="M376,270 h8" stroke="${BRASS2}" stroke-width="1.2"/>`;
+      }
       if (kind === "classic" || kind === "wyvern") s += `<g transform="translate(262 262) scale(1.05)">${batWing(col, [-40, -40], [6, -90], [[6, -90], [62, -74], [90, -50], [100, -24], [94, -4]])}</g>`;
       if (kind === "baby") s += `<g transform="translate(270 256) scale(1)">${batWing(col, [-30, -30], [0, -64], [[0, -64], [40, -50], [58, -28], [54, -8]])}</g>`;
-      if (bl && bl.id !== "none") {
-        const pid = api.uid("abp"), bd = "M146,236 C156,182 218,141 300,141 C372,141 410,184 418,232 Q404,252 384,236 Q366,254 346,238 Q326,256 306,240 Q286,256 266,240 Q246,256 226,240 Q206,254 186,238 Q166,252 146,236Z";
-        s += `<defs>${blanketPattern(bl, pid)}</defs><path d="${bd}" fill="url(#${pid})" ${S(2.6)}/>`;
-      }
       return s;
     }
     function coins() {
@@ -1301,7 +1305,7 @@
       const wd = (dy, ln) => `M${X(-70)},${2 + dy} C${X(-84)},${4 + dy} ${X(-90)},${16 + dy} ${f1(X(-100) - ln)},${14 + dy}`;
       s += `<g${anim(live, "rm-whisk")} style="transform-origin:${X(-70)}px 2px">` + [wd(0, 6), wd(5, 0)].map((p) => `<path d="${p}" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="${p}" fill="none" stroke="${col.mane}" stroke-width="1.8" stroke-linecap="round"/>`).join("") + `</g>`;
     }
-    if (H.beard) s += `<path d="M${X(-44)},11 C${X(-46)},22 ${X(-40)},28 ${X(-30)},30 C${X(-31)},24 ${X(-28)},18 ${X(-24)},13Z" fill="${col.mane}" ${S(1.6)}/>`;
+    if (H.beard) [[-46, 0], [-38, 2], [-30, 3]].forEach(([bx, k]) => { s += `<path d="M${X(bx)},${11 + k} C${X(bx - 2)},${19 + k} ${X(bx + 2)},${25 + k} ${X(bx + 10)},${27 + k} C${X(bx + 7)},${21 + k} ${X(bx + 7)},${16 + k} ${X(bx + 6)},${12 + k}Z" fill="${col.mane}" ${S(1.5)}/>`; });
     return s + smoke(X(-70), -6, live);
   }
   function classicHead(col, live, m = 0) { return profileHead("classic", col, live, m); }
@@ -1373,7 +1377,8 @@
       `<path d="M96,-26 C94,-34 98,-40 102,-44 C102,-36 106,-34 106,-28Z" fill="#f2c870"/>` +
       `<circle cx="102" cy="-12" r="16" fill="#efe6e4" ${S(2.4)}/><path d="M110,-25 C119,-18 119,-3 106,3 C113,-4 115,-15 110,-25Z" fill="#d9c8cc"/>` +
       `<path d="M93,-18 C95,-23 100,-26 106,-25" fill="none" stroke="#fbf7f2" stroke-width="3" stroke-linecap="round"/>`;
-    return longTube(t, col, .16, .96) + pearl + longLeg(130, -34, -16, 18, col);
+    const arm = "M136,-40 Q128,-36 118,-30";
+    return longTube(t, col, .16, .96) + pearl + `<path d="${arm}" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="${col.body}" stroke-width="10" stroke-linecap="round"/>` + `<g transform="translate(112 -26) scale(.6) rotate(18)">${paw(0, 0, col)}</g>`;
   }
   function serpFront(col, kind, live, coin) {
     const t = tube(SERP_FRONT, 30, 11, 12);
@@ -1381,7 +1386,7 @@
     const e = t.c[t.c.length - 1], ang = Math.atan2(t.N[t.N.length - 1][3], t.N[t.N.length - 1][2]) * 180 / Math.PI;
     let tip;
     if (kind === "feathered") { tip = ""; [-46, -24, -2, 20, 42].forEach((a, i) => { tip += feather(0, 0, a, i % 2 ? 40 : 50, i % 2 ? col.mane : col.mem, col.dark); }); }
-    else tip = `<path d="M-4,-4 C8,-26 26,-24 36,-10 C28,-14 22,-10 24,-4 C34,-4 42,4 40,14 C32,6 22,6 18,10 C22,18 18,26 10,28 C10,18 2,10 -4,6Z" fill="${col.mane}" ${S(2.2)}/>`;
+    else tip = [-30, 30, 0].map((a, i) => `<g transform="rotate(${a})"><path d="M-4,-5 C10,-10 ${i < 2 ? 22 : 30},-8 ${i < 2 ? 30 : 40},0 C${i < 2 ? 22 : 30},8 10,10 -4,5Z" fill="${col.mane}" ${S(2)}/><path d="M4,0 H${i < 2 ? 20 : 28}" stroke="${col.dark}" stroke-width="1.4" stroke-linecap="round" opacity=".6"/></g>`).join("");
     s += `<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})"><g${anim(live, "rm-tailtip")}>${tip}</g></g>`;
     s = `<g${anim(live, "rm-tailcurl")} style="transform-origin:80px 40px">${s}</g>`;
     if (kind === "feathered") s = featherWing(col, -22, -80, -2, 1.08) + s;
@@ -1483,14 +1488,10 @@
       `<path d="M-120,-30 C-50,-50 60,-54 140,-36 V0 H-120Z" fill="#3a2a1a" opacity=".1"/></g>` +
       `<path d="M-101,-12 C-70,-28 80,-30 125,-12 L128,0 H-104Z" fill="${col.belly}" ${S(2)}/>` +
       [-70, -42, -14, 14, 42, 70, 98].map((x) => `<path d="M${x},-25 q-3,12 0,24" fill="none" stroke="${col.scale}" stroke-width="1.6"/>`).join("");
-    // the neck: from the front of the shoulder, curving forward and down to where the head rests
-    const n = tube([[-102, -22], [-96, -46], [-78, -66], [-48, -80]], 36, 44, 10);
-    for (let i = 3; i < n.c.length - 2; i += 5) { const u = upSide(n, i), [nx, ny] = n.N[i], p = n.c[i], w = n.Wd[i]; s += plate(p[0] + nx * u * w * .42, p[1] + ny * u * w * .42, nx * u, ny * u, w * .4, w * .34, col.dark, 2); }
-    s += `<path d="${n.d}" fill="${col.body}" ${S(2.4)}/>` + tubeScales(n, col, 14, .1, .9) + `<path d="M-108,-20 C-104,-40 -92,-56 -74,-66" fill="none" stroke="${col.belly}" stroke-width="7" stroke-linecap="round" opacity=".9"/>`;
     return s + batWing(col, CLASSIC4[0], CLASSIC4[1], CLASSIC4[2]);
   }
   function classicFront(col, live, coin) {
-    const t = tube([[118, -8], [140, 12], [130, 40], [92, 56], [32, 62], [-28, 58], [-70, 40]], 28, 8, 12);
+    const t = tube([[118, -8], [140, 12], [130, 40], [92, 56], [36, 62], [18, 58], [6, 50]], 28, 8, 12);
     let s = "";
     for (let i = 4; i < t.c.length * .8; i += 6) { const u = upSide(t, i), [nx, ny] = t.N[i], p = t.c[i], w = t.Wd[i]; s += plate(p[0] + nx * u * w * .42, p[1] + ny * u * w * .42, nx * u, ny * u, w * .7, w * .5, col.dark, 2); }
     s += `<path d="${t.d}" fill="${col.body}" ${S(2.4)}/>` + tubeBelly(t, col, .08, .96) + tubeScales(t, col, 15, .1, .9);
@@ -1536,7 +1537,7 @@
       s += border(x, x + pw, b) + fringe(x, x + pw, b);
     });
     // the gathered drape on the left: its inner edge sweeps in to a cord, then flares out to the floor
-    const tx = 30, ty = Math.round(b * .55);
+    const tx = 18, ty = Math.round(b * .66);
     const dp = `M-6,30 H100 C100,${ty - 60} 72,${ty - 14} ${tx + 14},${ty} C${tx + 34},${ty + 30} 70,${b - 40} 84,${b} H-6Z`;
     s += `<path d="${dp}" fill="${B}" ${thin(1.6)}/>`;
     [[12, LT], [30, DK], [48, LT], [66, DK]].forEach(([fx, c]) => { s += `<path d="M${fx},32 C${fx + 4},${ty - 40} ${tx + 6},${ty - 10} ${tx + 6},${ty} C${tx + 6},${ty + 30} ${fx + 4},${b - 30} ${fx + 6},${b - 2}" fill="none" stroke="${c}" stroke-width="6" opacity=".85"/>`; });
@@ -1558,12 +1559,19 @@
       while (x < w) {
         const bw = [60, 52, 66, 56, 62][(r * 3 + i) % 5], k = r * 31 + i * 7;
         s += `<rect x="${x}" y="${y}" width="${bw - 4}" height="30" rx="3" fill="${(r * 7 + i * 3) % 3 ? "#c2bbaa" : "#b9b1a0"}" stroke="#8f887a" stroke-width="1.3"/>`;
-        if (rn(k) < .42) {   // a cushion of moss along the block's top edge, spilling a little down its face
-          const mx = x + 6 + rn(k + 1) * (bw - 30), mw = 16 + rn(k + 2) * 22;
-          moss += `<path d="M${f1(mx)},${y + 2} C${f1(mx + 2)},${y - 5} ${f1(mx + mw * .3)},${y - 6} ${f1(mx + mw * .45)},${y - 2} C${f1(mx + mw * .6)},${y - 7} ${f1(mx + mw * .9)},${y - 5} ${f1(mx + mw)},${y + 1} ` +
-            `C${f1(mx + mw * .9)},${y + 6} ${f1(mx + mw * .7)},${y + 9} ${f1(mx + mw * .55)},${y + 5} C${f1(mx + mw * .4)},${y + 11} ${f1(mx + mw * .15)},${y + 8} ${f1(mx)},${y + 2}Z" fill="#7f9658" stroke="#627a44" stroke-width="1.1"/>` +
-            `<path d="M${f1(mx + mw * .2)},${y - 1} C${f1(mx + mw * .3)},${y - 4} ${f1(mx + mw * .45)},${y - 4} ${f1(mx + mw * .5)},${y - 1}" fill="none" stroke="#9cb06c" stroke-width="2" stroke-linecap="round"/>`;
+        if (rn(k) < .38 + (y / h) * .3) {   // a cushion of moss along the block's top edge (more of it low down, where it's damp):
+          // a row of soft bumps on top, a darker lip underneath where it hangs over the face, and a strand or two trailing down
+          const mx = x + 4 + rn(k + 1) * (bw - 36), mw = 22 + rn(k + 2) * 24, nb = Math.max(3, Math.round(mw / 9));
+          let top = `M${f1(mx)},${y + 3}`;
+          for (let j = 0; j < nb; j++) { const x0 = mx + mw * j / nb, x1 = mx + mw * (j + 1) / nb, up = 5 + rn(k + 9 + j) * 3; top += ` C${f1(x0)},${f1(y - up)} ${f1(x1)},${f1(y - up)} ${f1(x1)},${y + 1}`; }
+          const lip = ` C${f1(mx + mw * .8)},${y + 9} ${f1(mx + mw * .55)},${y + 6} ${f1(mx + mw * .4)},${y + 9} C${f1(mx + mw * .25)},${y + 11} ${f1(mx + mw * .1)},${y + 7} ${f1(mx)},${y + 3}Z`;
+          moss += `<path d="${top}${lip}" fill="#7f9658" stroke="#5f7742" stroke-width="1.1"/>` +
+            `<path d="M${f1(mx + 3)},${y + 4} C${f1(mx + mw * .4)},${y + 7} ${f1(mx + mw * .7)},${y + 6} ${f1(mx + mw - 3)},${y + 3}" fill="none" stroke="#627a44" stroke-width="2.4" stroke-linecap="round"/>`;
+          for (let j = 1; j < nb; j += 2) { const bx = mx + mw * (j + .5) / nb; moss += `<path d="M${f1(bx - 3)},${y - 2} C${f1(bx - 1)},${y - 4} ${f1(bx + 1)},${y - 4} ${f1(bx + 3)},${y - 2}" fill="none" stroke="#a3b673" stroke-width="1.8" stroke-linecap="round"/>`; }
+          if (rn(k + 3) < .5) { const sx = mx + mw * (.3 + rn(k + 4) * .4); moss += `<path d="M${f1(sx)},${y + 8} C${f1(sx + 2)},${y + 13} ${f1(sx - 1)},${y + 17} ${f1(sx + 1)},${y + 21}" fill="none" stroke="#6f8a4c" stroke-width="2.2" stroke-linecap="round"/>`; }
         }
+        // moss creeping along a joint: a soft green strip in the mortar under a block
+        if (rn(k + 7) < .22 + (y / h) * .2) moss += `<path d="M${x + 6},${y + 31} C${x + bw * .3},${y + 34} ${x + bw * .6},${y + 33} ${x + bw - 10},${y + 31}" fill="none" stroke="#6f8a4c" stroke-width="3.2" stroke-linecap="round"/>`;
         if (rn(k + 5) < .3) moss += `<path d="M${x - 3},${y + 6} C${x - 1},${y + 14} ${x - 4},${y + 20} ${x - 2},${y + 28}" fill="none" stroke="#6f8a4c" stroke-width="3" stroke-linecap="round"/>`;
         x += bw; i++;
       }
