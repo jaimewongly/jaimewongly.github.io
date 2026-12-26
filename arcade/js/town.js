@@ -180,7 +180,7 @@
     const r = T.taps(layout, pick, counts());
     // the museum is not a place with games; its tap opens museum.html
     const m = T.museumTap ? T.museumTap(layout) : null, sp = T.speedwayTap ? T.speedwayTap(layout) : null;
-    const gr = T.garageTap ? T.garageTap(layout) : null;   // the door badge on the Speedway's sign: the Garage room, in one tap
+    const gr = T.garageTap ? T.garageTap(layout) : null;   // the little Garage sign beside the Speedway's: the Garage room, in one tap
     return `<g class="taps">${T.ORDER.map((id) => {
       const p = T.PLACES[id], [x, y, w, h] = r[id], n = id === "clock" ? "" : `, ${places[id].length} games`;
       return `<rect class="tap" data-place="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="16" role="button" tabindex="0" aria-label="${esc(p.name)}: ${esc(p.sub)}${n}"/>`;

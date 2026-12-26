@@ -2830,7 +2830,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => "", M)}
   ${[0, 1, 3, 4].map(friend).join("")}
   ${signs}${M ? `<g class="lb" transform="translate(${M.sign[0]} ${M.sign[1]}) scale(${K})">${sign(MUSEUM, null, false)}</g>` : ""}
-  ${sp ? `<g class="lb" transform="translate(${sp.sign[0]} ${sp.sign[1]}) scale(${K})">${sign(SPEEDWAY, null, false)}${doorBadge(signSize(SPEEDWAY, null).w / 2 + 15, 16)}${o.speedNew ? newTag(signSize(SPEEDWAY, null).w / 2 + 6, -5) : ""}</g>` : ""}
+  ${sp ? `<g class="lb" transform="translate(${sp.sign[0]} ${sp.sign[1]}) scale(${K})">${sign(SPEEDWAY, null, false)}${garageSign(signSize(SPEEDWAY, null).w / 2 + GAR_GAP)}${o.speedNew ? newTag(signSize(SPEEDWAY, null).w / 2 + 6, -5) : ""}</g>` : ""}
   ${trainOn(L, o)}
   </svg>`;
   }
@@ -2866,14 +2866,21 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
 
   // (Jaime 2026-12-27: the Garage isn't worth a building of its own) a small round door badge on the Speedway's sign,
   // like a side button: it opens the Garage room. The Speedway itself still goes straight into the race.
-  const DOOR_ICON = `<path d="M-5.5,7 V-1.5 C-5.5,-8.5 5.5,-8.5 5.5,-1.5 V7Z" fill="#c48e58" ${S15}/><path d="M-2.2,6.5 V-1 M2.2,6.5 V-1" stroke="#9a6a44" stroke-width="1.1"/><circle cx="3.4" cy="2.6" r="1.1" fill="${INK}"/><path d="M-8,7 H8" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`;
-  const doorBadge = (x, y) => `<g transform="translate(${x.toFixed(1)} ${y})"><circle r="12.5" fill="${WOODL}" stroke="${INK}" stroke-width="2"/>${DOOR_ICON}</g>`;
-  // where the Garage badge can be tapped: a 48-unit square round the badge ([x, y, w, h]), or null without the Speedway
+  // (2026-12-27 walkthrough: the round badge was "so teeny tiny you can hardly see it") now a proper little sign of
+  // its own, hung just right of the Speedway's and a touch lower: a roll-up garage door and the word "Garage".
+  const GAR_GAP = 3, GAR_Y = 8, GAR_H = 30;
+  const garageW = () => textW("Garage", "900 11px") + 38;
+  const GARAGE_ICON = `<path d="M-9,7.5 V-2.5 L0,-8.5 L9,-2.5 V7.5Z" fill="#f0a868" ${S15}/><rect x="-5.6" y="-1.2" width="11.2" height="8.7" fill="#cfd6dc" ${S15}/><path d="M-5.6,1.7 H5.6 M-5.6,4.5 H5.6" stroke="${INK}" stroke-width="1"/>`;
+  // its top-left at x, GAR_Y (in the Speedway sign's own units)
+  const garageSign = (x) => { const w = garageW(); return `<g class="garage-sign"><rect x="${x.toFixed(1)}" y="${GAR_Y}" width="${w.toFixed(1)}" height="${GAR_H}" rx="11" fill="${WOODL}" stroke="${INK}" stroke-width="2"/><g transform="translate(${(x + 15).toFixed(1)} ${GAR_Y + GAR_H / 2})">${GARAGE_ICON}</g><text x="${(x + 27).toFixed(1)}" y="${GAR_Y + GAR_H / 2 + 4}" font-size="11" font-weight="900" fill="${INK}">Garage</text></g>`; };
+  // where the Garage sign can be tapped ([x, y, w, h]): the sign with room round it, never under 68 x 68 units (about
+  // 44 px on a 320 px phone), or null without the Speedway
   function garageTap(layout) {
     const L = layoutOf(layout), m = L.speedway;
     if (!m || !speedwayOn()) return null;
-    const cx = m.sign[0] + (signSize(SPEEDWAY, null).w / 2 + 15) * L.K, cy = m.sign[1] + 16 * L.K, r = 24;
-    return [cx - r, cy - r, 2 * r, 2 * r].map((n) => +n.toFixed(1));
+    const K = L.K, x0 = m.sign[0] + (signSize(SPEEDWAY, null).w / 2 + GAR_GAP) * K, w = garageW() * K, y0 = m.sign[1] + GAR_Y * K, h = GAR_H * K;
+    const W = Math.max(68, w + 8), H = Math.max(68, h + 12), cx = x0 + w / 2, cy = y0 + h / 2;
+    return [cx - W / 2, cy - H / 2, W, H].map((n) => +n.toFixed(1));
   }
   window.TOWN_ART = { BUILDINGS, PLACES, ORDER, LAYOUTS, add, version, icon, draw, taps, spotlight, FONT, INK, museumOn, museumQ, museumTap, MUSEUM,
     speedwayOn, speedwayTap, SPEEDWAY, garageTap };
