@@ -316,9 +316,12 @@
 
     s += fern(376, 290, .62);
     // a pair of worn cowboy boots stood under the bench
-    const boot = (x) => `<path d="M${x},${FLOOR - 40} H${x + 15} L${x + 16},${FLOOR - 14} C${x + 24},${FLOOR - 12} ${x + 30},${FLOOR - 8} ${x + 30},${FLOOR - 2} H${x - 1} Z" fill="#8a5a3a" ${S(1.6)}/>` +
-      `<path d="M${x + 1},${FLOOR - 32} H${x + 14} M${x + 3},${FLOOR - 24} q5,-4 10,0" fill="none" stroke="#c9a050" stroke-width="1.4"/><path d="M${x - 1},${FLOOR - 2} H${x + 30}" stroke="#74482d" stroke-width="2.6"/>`;
-    s += `<ellipse cx="338" cy="${FLOOR}" rx="30" ry="4" fill="#5a3e2a" opacity=".2"/>` + boot(312) + boot(332);
+    const boot = (x) => `<path d="M${x + 2},${FLOOR - 40} q-1.4,-4 1,-5 q2,1 1.6,5Z M${x + 12},${FLOOR - 40} q-.4,-4 2,-5 q2,1 1,5Z" fill="#74482d" ${S(1.1)}/>` +
+      `<path d="M${x},${FLOOR - 40} Q${x + 7.5},${FLOOR - 37} ${x + 15},${FLOOR - 40} L${x + 16},${FLOOR - 15} C${x + 22},${FLOOR - 14} ${x + 28},${FLOOR - 11} ${x + 31},${FLOOR - 5} Q${x + 32},${FLOOR - 2} ${x + 28},${FLOOR - 2} H${x + 6} L${x + 5},${FLOOR - 6} H${x} Z" fill="#8a5a3a" ${S(1.6)}/>` +
+      `<path d="M${x},${FLOOR - 6} H${x + 6} V${FLOOR - 1} H${x}Z" fill="#5a3e2a" ${S(1.2)}/>` +
+      `<path d="M${x + 3},${FLOOR - 35} C${x + 5},${FLOOR - 30} ${x + 10},${FLOOR - 30} ${x + 12},${FLOOR - 35} M${x + 4},${FLOOR - 24} C${x + 2},${FLOOR - 28} ${x + 6},${FLOOR - 30} ${x + 7.5},${FLOOR - 27} C${x + 9},${FLOOR - 30} ${x + 13},${FLOOR - 28} ${x + 11},${FLOOR - 24}" fill="none" stroke="#c9a050" stroke-width="1.2" stroke-linecap="round"/>` +
+      `<path d="M${x + 20},${FLOOR - 13} C${x + 22},${FLOOR - 8} ${x + 22},${FLOOR - 5} ${x + 21},${FLOOR - 2}" fill="none" stroke="#74482d" stroke-width="1.2"/><path d="M${x + 6},${FLOOR - 2} H${x + 30}" stroke="#5a3e2a" stroke-width="2.4"/>`;
+    s += `<ellipse cx="338" cy="${FLOOR}" rx="32" ry="4" fill="#5a3e2a" opacity=".2"/>` + boot(305) + boot(337);
     // a mug on the bench by the radio, steam none (it has gone cold: the radio's too good)
     s += `<path d="M308,281 c6,0 6,8 0,8" fill="none" ${S(2.6)}/><path d="M308,281 c6,0 6,8 0,8" fill="none" stroke="#4f6688" stroke-width="1.2"/><path d="M296,278 H308 V288 C308,291 296,291 296,288Z" fill="#4f6688" ${S(1.5)}/>` +
       `<ellipse cx="302" cy="278" rx="6" ry="1.6" fill="#3e5272" ${S(1.2)}/><path d="M296,284 H308" stroke="#efe4cc" stroke-width="1.6"/>`;
@@ -375,6 +378,8 @@
     // the bench
     s += `<rect x="288" y="290" width="100" height="12" rx="3" fill="${C.wood}" ${S(2.4)}/><rect x="296" y="302" width="9" height="${FLOOR - 302}" fill="${C.woodDark}" ${S(2.2)}/><rect x="371" y="302" width="9" height="${FLOOR - 302}" fill="${C.woodDark}" ${S(2.2)}/>` +
       `<rect x="305" y="380" width="66" height="8" rx="2" fill="${C.wood}" ${S(2)}/>` +
+      `<path d="M292,295 C310,293 330,297 350,294 M356,297 C366,295 376,297 384,295 M310,384 C330,382 350,385 366,383" fill="none" stroke="#a8743f" stroke-width="1.2"/>` +
+      [300.5, 375.5].map((nx) => `<circle cx="${nx}" cy="296" r="1.3" fill="#5a3e2a"/>`).join("") + [309, 367].map((nx) => `<circle cx="${nx}" cy="384" r="1.2" fill="#5a3e2a"/>`).join("") +
       ``;
     // the radio on the bench, playing: music notes drift up from it (one still note when motion is off)
     s += `<g data-slot="radio" data-say="radio" data-hop="radio">${radio(ra, 338, 290)}</g>`;
@@ -383,9 +388,13 @@
     s += workshopBits();
     // ---- the lift in the middle, the kart up on it (tap the kart for its paint; the sticker has its own button) ----
     const LX = 160, LY = 352;
-    s += `<g class="${anim}ga-lamp" style="transform-origin:${LX}px 0px"><path d="M${LX},0 V22" ${S(2.2)}/><path d="M${LX - 22},42 C${LX - 22},22 ${LX + 22},22 ${LX + 22},42Z" fill="#5fa09c" ${S(2.6)}/><path d="M${LX - 16},42 H${LX + 16}" stroke="#dac891" stroke-width="5" stroke-linecap="round"/></g>`;
+    s += `<g class="${anim}ga-lamp" style="transform-origin:${LX}px 0px"><path d="M${LX},4 V22" ${S(2.2)}/><path d="M${LX - 6},44 A6,5 0 0 0 ${LX + 6},44" fill="#f5e3a8" ${S(1.4)}/><path d="M${LX - 22},42 C${LX - 22},22 ${LX + 22},22 ${LX + 22},42Z" fill="#5fa09c" ${S(2.6)}/>` +
+      `<path d="M${LX - 19},33 C${LX - 8},30 ${LX + 8},30 ${LX + 19},33" fill="none" stroke="#2f8f88" stroke-width="2.2"/><rect x="${LX - 4}" y="19" width="8" height="6" rx="1.5" fill="#5e5c58" ${S(1.2)}/><path d="M${LX - 16},42 H${LX + 16}" stroke="#dac891" stroke-width="5" stroke-linecap="round"/></g>` +
+      `<path d="M${LX - 8},0 H${LX + 8} L${LX + 6},4 H${LX - 6}Z" fill="#5e5c58" ${S(1.3)}/>`;
     s += `<rect x="${LX - 112}" y="${LY - 70}" width="16" height="${FLOOR - LY + 82}" rx="3" fill="#8791a0" ${S(2.4)}/><rect x="${LX + 96}" y="${LY - 70}" width="16" height="${FLOOR - LY + 82}" rx="3" fill="#8791a0" ${S(2.4)}/>` +
-      `<rect x="${LX - 120}" y="${FLOOR + 6}" width="32" height="10" rx="3" fill="#6f7885" ${S(2.2)}/><rect x="${LX + 88}" y="${FLOOR + 6}" width="32" height="10" rx="3" fill="#6f7885" ${S(2.2)}/>`;
+      `<rect x="${LX - 120}" y="${FLOOR + 6}" width="32" height="10" rx="3" fill="#6f7885" ${S(2.2)}/><rect x="${LX + 88}" y="${FLOOR + 6}" width="32" height="10" rx="3" fill="#6f7885" ${S(2.2)}/>` +
+      [LX - 104, LX + 104].map((px) => `<path d="M${px},${LY - 64} V${FLOOR}" stroke="#6b7686" stroke-width="3" stroke-linecap="round"/><path d="M${px - 4},${FLOOR - 44} H${px + 4}" stroke="#d4a843" stroke-width="5"/><path d="M${px - 4},${FLOOR - 40} H${px + 4}" stroke="#5e5c58" stroke-width="2"/>` +
+        `<circle cx="${px - 10}" cy="${FLOOR + 11}" r="1.8" fill="#4a4a48"/><circle cx="${px + 10}" cy="${FLOOR + 11}" r="1.8" fill="#4a4a48"/>`).join("");
     s += `<g data-slot="paint" data-hop="paint">${kart(pt, LX, LY - 4, 1.05, api, true, `<g data-slot="buddy" data-hop="buddy"><svg x="-46" y="-104" width="60" height="68" viewBox="-34 -50 268 306" overflow="visible">${api.plush(bu.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g>`)}</g>`;
     // the lift's arms, under the kart, onto the posts
     s += `<rect x="${LX - 112}" y="${LY - 4}" width="224" height="12" rx="4" fill="#ccad65" ${S(2.4)}/><path d="M${LX - 90},${LY + 2} H${LX + 90}" stroke="#b79355" stroke-width="3" stroke-dasharray="10 8"/>` +
@@ -473,7 +482,8 @@
       `</g>` +
       `<path d="M${KX - 186},${KY + 8} C${KX - 180},${KY - 4} ${KX - 120},${KY - 8} ${KX - 60},${KY - 5} C${KX - 20},${KY - 10} ${KX + 40},${KY - 6} ${KX + 90},${KY - 7} C${KX + 150},${KY - 8} ${KX + 192},${KY - 2} ${KX + 186},${KY + 9} C${KX + 196},${KY + 18} ${KX + 140},${KY + 26} ${KX + 80},${KY + 22} C${KX + 30},${KY + 27} ${KX - 40},${KY + 24} ${KX - 100},${KY + 23} C${KX - 150},${KY + 25} ${KX - 196},${KY + 18} ${KX - 186},${KY + 8}Z" fill="#4f6688" opacity=".22"/>` +
       `<path d="M${KX - 150},${KY + 15} q20,-4 40,-1 M${KX + 110},${KY + 16} q18,-3 34,0" fill="none" stroke="#fffdf8" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><path d="M${KX - 60},${KY + 20} q10,-2 20,0" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round" opacity=".45"/><ellipse cx="${KX}" cy="${KY + 6}" rx="150" ry="9" fill="#5a3e2a" opacity=".16"/>` +
-      `<rect x="60" y="500" width="46" height="16" rx="3" fill="#5e5c58" ${S(1.6)}/><path d="M68,503 V513 M76,503 V513 M84,503 V513 M92,503 V513 M100,503 V513" stroke="#4a4a48" stroke-width="2"/>` +
+      `<ellipse cx="83" cy="508" rx="26" ry="8" fill="#5e5c58" ${S(1.6)}/><ellipse cx="83" cy="508" rx="20" ry="5.6" fill="#4a4a48"/>` +
+      [-12, -6, 0, 6, 12].map((d) => `<path d="M${83 + d},${508 - 4.6 + Math.abs(d) * .12} V${508 + 4.6 - Math.abs(d) * .12}" stroke="#7c8791" stroke-width="2" stroke-linecap="round"/>`).join("") + `<path d="M64,505 q19,-6 38,0" fill="none" stroke="#a9b3bb" stroke-width="1.4" opacity=".7"/>` +
       `<g id="ga-kart"><g id="ga-kartin">${kart(pt, KX, KY, KK, api, false, rider)}<g id="ga-mud"></g><g id="ga-suds"></g><g id="ga-spark"></g></g></g><g id="ga-fx"></g></svg>`;
     host.el.innerHTML = `<div class="ga-stage" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><div class="ga-box" style="box-sizing:border-box;border:3px solid ${INK};border-radius:22px;overflow:hidden;background:#e6d2b4">${svg}</div></div>` +
       `<div style="display:flex;justify-content:center;gap:8px;padding-bottom:4px">` + TOOLS.map((t) => `<button type="button" class="rm-tab" data-tool="${t.id}" style="height:48px;padding:0 14px 0 6px;font-size:16px;display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true">${t.icon(15, 15)}</svg>${t.name}</button>`).join("") + `</div>`;
