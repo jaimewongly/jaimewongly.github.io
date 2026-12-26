@@ -1,0 +1,678 @@
+/* Cozy Arcade rooms: the Harbour's boathouse, REFINED STUDY (room.html?b=harbour2). Unlisted (Jaime, 2026-12-26).
+ *
+ * The same room as room-harbour.js (the same slots, the same Feeding Time), redrawn by REFINED.md: muted earthy
+ * tones, the light from the porthole and a shade side, thinner lines, a lived-in wall. The original stays as it is.
+ *
+ * A snug boathouse by the water: a round porthole onto the harbour, a fish tank, a window seat with a friend and a
+ * blanket. You pick the boat out in the water, the shells on the shelf, the friend in the fish tank (from the sea
+ * friends you have made in Two by Two once there are any, otherwise all of them), the blanket, the friend on the
+ * seat and the lantern.
+ *
+ * The harbour's games, each with a little nod in the room:
+ *   Two by Two (Sea Friends)  the friend in the fish tank: its own sea-friend drawings
+ *   Fish Tanks                the fish tank itself, plants, pebbles and bubbles
+ *   Little Lagoons            the sand bucket with a starfish peeking over the rim
+ *   Ducks Ahoy!               the rubber duck bobbing in the washtub
+ *   Wobble Rock               the stone head out in the water, a stack of stones balanced on it
+ *   Tiki Getaway              the carved tiki mask on the wall
+ *
+ * Round 2 (Jaime): a lovelier fish tank (deeper water, coloured gravel, plants, an ornament you pick), and the
+ * garland, the wall hanging, the rug, the seat, the wall and the floor, in three tabs (By the Water, Cozy, Room).
+ *
+ * Scene: 390 x 600. The wall meets the floor at y 446. */
+(function () {
+  "use strict";
+  const R = window.COZY_ROOMS, INK = R.INK, S = R.S;
+  const C = { wood: "#a8743f", woodLight: "#c48e58", woodDark: "#74482d", gold: "#c9a050", soft: "#9a7a60" };
+  const ROOM = "harbour2", W = 390, H = 600, FLOOR = 446;
+  const P = (d, fill, w = 2.4) => `<path d="${d}" fill="${fill}" ${S(w)}/>`;
+  const star = (x, y, r, fill, w = 0) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .52 : r; d += (i ? "L" : "M") + f1(x + q * Math.cos(a)) + "," + f1(y + q * Math.sin(a)); } return w ? `<path d="${d}Z" fill="${fill}" ${S(w)}/>` : `<path d="${d}Z" fill="${fill}" stroke="${fill}" stroke-width="1.6" stroke-linejoin="round"/>`; };
+  const scallop = (x, y, k, fill, line) => `<path d="M${x},${y + 5 * k} L${x - 7 * k},${y - 2 * k} C${x - 7 * k},${y - 8 * k} ${x + 7 * k},${y - 8 * k} ${x + 7 * k},${y - 2 * k}Z" fill="${fill}"/>` +
+    (line ? `<path d="M${x},${y + 4 * k} L${x - 3.5 * k},${y - 5 * k} M${x},${y + 4 * k} V${y - 6 * k} M${x},${y + 4 * k} L${x + 3.5 * k},${y - 5 * k}" stroke="${line}" stroke-width="${1.3 * k}" stroke-linecap="round"/>` : "");
+  const anchor = (x, y, k, c) => `<g fill="none" stroke="${c}" stroke-width="${2.2 * k}" stroke-linecap="round"><circle cx="${x}" cy="${y - 7 * k}" r="${2.2 * k}"/><path d="M${x},${y - 5 * k} V${y + 6 * k} M${x - 4 * k},${y - 2 * k} H${x + 4 * k} M${x - 6 * k},${y + 1 * k} C${x - 6 * k},${y + 6 * k} ${x + 6 * k},${y + 6 * k} ${x + 6 * k},${y + 1 * k}"/></g>`;
+  // ---------- the refined look (REFINED.md v1): earthy flat tones, the light from the window, thinner lines ----------
+  const f1 = (n) => (+n).toFixed(1);
+  const GR = { deep: "#4f7a45", mid: "#6e9a52", light: "#97b872", olive: "#8a9a4a", fern: "#5d8a50" };
+  const shadowE = (cx, cy, rx, ry, o = .18) => `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#5a3e2a" opacity="${o}" pointer-events="none"/>`;
+  const dimP = (d, o = .1) => `<path d="${d}" fill="#3a2a1a" opacity="${o}" pointer-events="none"/>`;
+  const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  // one leaf: its stalk end at x,y, pointing along rot (degrees)
+  const leafR = (x, y, rot, k, c) => `<path d="M0,0 C3,-4.5 9,-5.5 13,-1 C9,3 3,3.5 0,0Z" fill="${c}" ${S(1.1 / k)} transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)}) scale(${f1(k)})"/>`;
+  // a trailing stem from x,y falling len px, swaying sideways; leaves along it
+  function vine(x, y, len, sway, k = 1, n = 8) {
+    const pts = []; for (let i = 1; i <= n; i++) { const t = i / n; pts.push([x + Math.sin(t * 3.1) * sway, y + t * len]); }
+    let s = `<path d="M${x},${y}${pts.map(([a, b]) => ` L${f1(a)},${f1(b)}`).join("")}" fill="none" stroke="#5d8a50" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    pts.forEach(([a, b], i) => { s += leafR(a, b, i % 2 ? 35 : 145, k * (1 - i * .035), [GR.mid, GR.fern, GR.light, GR.olive][i % 4]); });
+    return s;
+  }
+  // a plant in a terracotta pot, the pot's foot at x,y
+  function potPlant(x, y, k = 1, pot = "#b87048", kind = "leafy") {
+    let lv = "";
+    if (kind === "herb") for (let i = 0; i < 9; i++) { const a = -150 + i * 15; lv += leafR(f1(Math.cos(a * Math.PI / 180) * 3), -22 + (i % 3), a, .78 + (i % 2) * .2, [GR.mid, GR.light, GR.olive][i % 3]); }
+    else [[-3, -22, -128, 1.25, GR.deep], [3, -22, -52, 1.25, GR.mid], [0, -24, -96, 1.45, GR.fern], [-4, -21, -160, 1.05, GR.light], [4, -21, -20, 1.05, GR.light], [1, -23, -72, 1.15, GR.olive], [-1, -23, -112, 1.1, GR.mid]]
+      .forEach(([a, b, r, q, c]) => { lv += leafR(a, b, r, q, c); });
+    return `<g transform="translate(${x} ${y}) scale(${k})">${lv}<path d="M-10,-21 L-7.5,0 H7.5 L10,-21Z" fill="${pot}" ${S(1.6 / k)}/>` +
+      `<path d="M1,-20 L2,-1 H7.4 L9.6,-20Z" fill="#3a2a1a" opacity=".14"/><rect x="-12" y="-25" width="24" height="6" rx="1.5" fill="${pot}" ${S(1.6 / k)}/><path d="M-10.5,-23.6 H3" stroke="#d8a874" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g>`;
+  }
+  // books standing on y from x: each [w, h, colour, lean]; a lean tips a book against the one before
+  function books(x, y, list) {
+    let s = "", xx = x;
+    list.forEach(([w, h, c, lean]) => {
+      const b = `<rect x="0" y="${-h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><rect x="1" y="${-h + 4}" width="${w - 2}" height="2.2" fill="#3a2a1a" opacity=".24"/><rect x="1" y="-7" width="${w - 2}" height="2.2" fill="#3a2a1a" opacity=".24"/>`;
+      s += lean ? `<g transform="translate(${f1(xx + 2)} ${y}) rotate(${lean})">${b}</g>` : `<g transform="translate(${xx} ${y})">${b}</g>`;
+      xx += w + (lean ? 6 : 0);
+    });
+    return s;
+  }
+  // a book lying flat: its left foot at x,y
+  const bookFlat = (x, y, w, h, c, page = "#f5ecd6") => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><path d="M${x + 3},${y - h + 2} H${x + w - 1}" stroke="${page}" stroke-width="1.6"/>`;
+  // a glass pantry jar on y: contents colour, lid colour, a paper label
+  const pantryJar = (x, y, w, h, fill, lid) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="3" fill="#b9d6d3" ${S(1.5)}/>` +
+    `<rect x="${x - w / 2 + 2}" y="${y - h * .66}" width="${w - 4}" height="${h * .66 - 2}" rx="2" fill="${fill}"/>` +
+    `<rect x="${x - w / 2 + 3}" y="${y - h * .5}" width="${w - 6}" height="${h * .26}" fill="#f5ecd6" ${S(1)}/>` +
+    `<path d="M${x - w / 2 + 3},${y - h + 4} V${y - h * .72}" stroke="#e8f2ee" stroke-width="1.6" stroke-linecap="round"/>` +
+    `<rect x="${x - w / 2 - 1}" y="${y - h - 5}" width="${w + 2}" height="6" rx="1.5" fill="${lid}" ${S(1.4)}/>`;
+  // a picture frame (the art drawn inside the given box by the caller)
+  const frameR = (x, y, w, h, wood, mat, art, oval) => oval
+    ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${wood}" ${S(1.7)}/><ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 - 4}" ry="${h / 2 - 4}" fill="${mat}" ${S(1.2)}/>${art}`
+    : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${wood}" ${S(1.7)}/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="${mat}" ${S(1.2)}/>${art}`;
+  // the light from the window: a shaft and the patch where it lands (drifts a few px, slowly; still when reduced)
+  const lightShaft = (shaft, patch, anim) => `<g class="${anim}rf-drift" pointer-events="none"><path d="${shaft}" fill="#fff3d6" opacity=".26"/><path d="${patch}" fill="#fff3d6" opacity=".4"/></g>`;
+  const RF_CSS = `.rm-anim.rf-drift{animation:rf-drift 11s ease-in-out infinite alternate}@keyframes rf-drift{to{transform:translateX(7px)}}` +
+    `.rm-anim.rf-stir{animation:rf-stir 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}@keyframes rf-stir{0%,100%{transform:skewX(0)}50%{transform:skewX(1.6deg)}}`;
+
+  // a shelf: its top surface (lit), its front edge, iron brackets and the dim under it
+  function shelfPlank(o, x, y, w) {
+    return `<path d="M${x + 14},${y + 8} V${y + 24} H${x + 30} M${x + w - 14},${y + 8} V${y + 24} H${x + w - 30}" fill="none" stroke="#4a4a48" stroke-width="2.6" stroke-linejoin="round"/>` +
+      dimP(`M${x},${y + 8} H${x + w} L${x + w - 4},${y + 16} H${x + 4}Z`, .14) +
+      `<path d="M${x + 3},${y - 5} H${x + w - 3} L${x + w},${y} H${x}Z" fill="${o.l}" ${S(1.5)}/><rect x="${x}" y="${y}" width="${w}" height="8" rx="1" fill="${o.c}" ${S(1.7)}/><path d="M${x + 2},${y + 6} H${x + w - 2}" stroke="${o.d}" stroke-width="1.6"/>`;
+  }
+  // walls: { kind, b (base), s (shade), l (light), a (accent) }; kinds plaster, damask, sprig, tile, brick, panel
+  function wallR(o, id, x, y, w, h) {
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.b}"/>`;
+    if (o.kind === "damask") {
+      const m = (cx, cy) => `<path d="M${cx},${cy - 14} C${cx + 6},${cy - 6} ${cx + 8},${cy - 2} ${cx},${cy + 8} C${cx - 8},${cy - 2} ${cx - 6},${cy - 6} ${cx},${cy - 14}Z` +
+        `M${cx},${cy + 8} C${cx + 9},${cy + 9} ${cx + 13},${cy + 16} ${cx + 7},${cy + 22} C${cx + 6},${cy + 16} ${cx + 3},${cy + 12} ${cx},${cy + 8}Z M${cx},${cy + 8} C${cx - 9},${cy + 9} ${cx - 13},${cy + 16} ${cx - 7},${cy + 22} C${cx - 6},${cy + 16} ${cx - 3},${cy + 12} ${cx},${cy + 8}Z` +
+        `M${cx - 3},${cy - 18} C${cx - 3},${cy - 22} ${cx + 3},${cy - 22} ${cx + 3},${cy - 18}Z" fill="${o.s}"/>`;
+      s += `<defs><pattern id="${id}" x="${x}" y="${y}" width="44" height="60" patternUnits="userSpaceOnUse">${m(0, 18)}${m(44, 18)}${m(22, 48)}</pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    } else if (o.kind === "sprig") {
+      const m = (cx, cy, r) => `<g transform="translate(${cx} ${cy}) rotate(${r})"><path d="M0,6 C0,2 1,-1 3,-4" fill="none" stroke="${o.s}" stroke-width="1.3" stroke-linecap="round"/>` +
+        `<path d="M0.5,2 C-3,0 -5,1 -6,3 C-3,4 -1,3.5 0.5,2Z M1.5,-1 C4,-3 6,-2 7,0 C4,1 2.5,0.5 1.5,-1Z" fill="${o.s}"/><path d="M3,-4 C1,-6 2,-9 4,-8.5 C5.5,-10 8,-8 6.5,-6 C7,-4 4.5,-3 3,-4Z" fill="${o.a}"/></g>`;
+      s += `<defs><pattern id="${id}" x="${x}" y="${y}" width="40" height="40" patternUnits="userSpaceOnUse">${m(10, 11, -10)}${m(30, 31, 14)}</pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    } else if (o.kind === "tile") {
+      for (let r = 0, yy = y; yy < y + h; r++, yy += 26) for (let c = 0, xx = x; xx < x + w; c++, xx += 26) { const v = hash(r, c); if (v > .62) s += `<rect x="${xx}" y="${yy}" width="26" height="26" fill="${v > .86 ? o.s : o.l}" opacity=".7"/>`; }
+      for (let yy = y + 26; yy < y + h; yy += 26) s += `<path d="M${x},${yy} H${x + w}" stroke="${o.s}" stroke-width="1.5"/>`;
+      for (let xx = x + 26; xx < x + w; xx += 26) s += `<path d="M${xx},${y} V${y + h}" stroke="${o.s}" stroke-width="1.5"/>`;
+    } else if (o.kind === "brick") {
+      s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.m}"/>`;
+      for (let r = 0, yy = y + 2; yy < y + h; r++, yy += 17) for (let c = 0, xx = x - (r % 2) * 18; xx < x + w; c++, xx += 36) { const v = hash(r, c); s += `<rect x="${xx + 1.5}" y="${yy}" width="33" height="14" rx="1.5" fill="${v > .7 ? o.l : v < .25 ? o.s : o.b}"/>`; }
+    } else if (o.kind === "panel") {
+      // raised panels on the lower part, plaster above; each panel lit on its upper-left edges
+      const top = y + h * .58, ph = h - (top - y) - 26, n = Math.max(3, Math.round(w / 64)), pw = w / n;
+      s += `<rect x="${x}" y="${top}" width="${w}" height="${h - (top - y)}" fill="${o.p}"/>`;
+      for (let i = 0; i < n; i++) { const px = x + i * pw + 7, py = top + 14, ww = pw - 14;
+        s += `<rect x="${f1(px)}" y="${py}" width="${f1(ww)}" height="${ph}" fill="${o.pl}"/><path d="M${f1(px + ww)},${py} V${py + ph} H${f1(px)}" fill="none" stroke="${o.ps}" stroke-width="2.4"/><rect x="${f1(px + 4)}" y="${py + 4}" width="${f1(ww - 8)}" height="${Math.max(0, ph - 8)}" fill="${o.p}"/>`; }
+      s += `<rect x="${x}" y="${top - 5}" width="${w}" height="8" fill="${o.pl}" ${S(1.8)}/><path d="M${x},${top + 2} H${x + w}" stroke="${o.ps}" stroke-width="2"/>`;
+    } else {
+      // plaster: a few soft trowel patches, lighter and darker
+      [[.12, .18, .16, .05, "l"], [.62, .1, .2, .06, "l"], [.3, .5, .14, .05, "s"], [.8, .42, .12, .06, "s"], [.18, .78, .2, .05, "l"], [.55, .7, .16, .05, "s"]].forEach(([a, b, rw, rh, t]) => {
+        const cx = x + a * w, cy = y + b * h, rx = rw * w, ry = rh * h;
+        s += `<path d="M${f1(cx - rx)},${f1(cy)} C${f1(cx - rx * .6)},${f1(cy - ry * 1.4)} ${f1(cx + rx * .4)},${f1(cy - ry)} ${f1(cx + rx)},${f1(cy - ry * .2)} C${f1(cx + rx * .7)},${f1(cy + ry)} ${f1(cx - rx * .3)},${f1(cy + ry * 1.2)} ${f1(cx - rx)},${f1(cy)}Z" fill="${o[t]}" opacity=".6"/>`;
+      });
+    }
+    return s;
+  }
+  // floors in a soft 3/4 view, the boards and joins running back toward the wall: { kind, a, b, s (shade), l (light) }
+  // kinds planks, tiles, flags; y is the wall's foot, h runs to the bottom of the picture
+  function floorR(o, x, y, w, h) {
+    const vx = x + w / 2, vy = y - 560, Y1 = y + h, at = (xf, yy) => vx + (xf - vx) * (yy - vy) / (Y1 - vy);
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.a}"/>`;
+    if (o.kind === "tiles" || o.kind === "flags") {
+      const rows = []; for (let yy = y, rh = 22 * h / 200; yy < Y1; yy += rh, rh *= 1.18) rows.push([yy, Math.min(Y1, yy + rh)]);
+      const cw = o.kind === "flags" ? 58 : 46;
+      let t2 = "";
+      rows.forEach(([t, b], r) => {
+        for (let xf = x - 260 + (o.kind === "flags" ? (r % 2) * 29 : 0), c = 0; xf < x + w + 260; c++) {
+          const ww = o.kind === "flags" ? cw * (.7 + hash(r, c) * .7) : cw, v = hash(r + 3, c), g = o.kind === "flags" ? 2.4 : 0;
+          t2 += `<path d="M${f1(at(xf + g, t + g))},${f1(t + g)} L${f1(at(xf + ww - g, t + g))},${f1(t + g)} L${f1(at(xf + ww - g, b - g))},${f1(b - g)} L${f1(at(xf + g, b - g))},${f1(b - g)}Z" fill="${v > .72 ? o.l : v < .2 ? o.b : o.a}"/>`;
+          xf += ww;
+        }
+        if (o.kind === "tiles") t2 += `<path d="M${x},${f1(b)} H${x + w}" stroke="${o.s}" stroke-width="1.5"/>`;
+      });
+      if (o.kind === "tiles") for (let xf = x - 260; xf < x + w + 260; xf += cw) t2 += `<path d="M${f1(at(xf, y))},${y} L${f1(xf)},${Y1}" stroke="${o.s}" stroke-width="1.5"/>`;
+      s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.kind === "flags" ? o.s : o.a}"/>` + t2;
+    } else {
+      const bw = 40;
+      for (let xf = x - 300, i = 0; xf < x + w + 300; xf += bw, i++) {
+        s += `<path d="M${f1(at(xf, y))},${y} L${f1(at(xf + bw, y))},${y} L${f1(xf + bw)},${Y1} L${f1(xf)},${Y1}Z" fill="${i % 2 ? o.a : o.b}"/>`;
+        // butt joints across the board, and a grain line
+        for (let k = 0; k < 2; k++) { const yy = y + (hash(i, k) * .8 + k * .45) * h * .7 + 8; if (yy < Y1 - 6) s += `<path d="M${f1(at(xf, yy))},${f1(yy)} L${f1(at(xf + bw, yy))},${f1(yy)}" stroke="${o.s}" stroke-width="1.5"/>`; }
+        const gy = y + hash(i, 7) * h * .8 + 10, gx = xf + bw * (.3 + hash(i, 9) * .4);
+        if (gy < Y1 - 14) s += `<path d="M${f1(at(gx, gy))},${f1(gy)} C${f1(at(gx + 3, gy + 8))},${f1(gy + 8)} ${f1(at(gx - 2, gy + 16))},${f1(gy + 16)} ${f1(at(gx + 1, gy + 24))},${f1(gy + 24)}" fill="none" stroke="${o.s}" stroke-width="1.2" opacity=".7"/>`;
+        s += `<path d="M${f1(at(xf, y))},${y} L${f1(xf)},${Y1}" stroke="${o.s}" stroke-width="1.5"/>`;
+      }
+    }
+    // the far end is a touch dimmer than the front (away from the light): a flat band under the skirting
+    return s + `<rect x="${x}" y="${y}" width="${w}" height="16" fill="#3a2a1a" opacity=".12"/>`;
+  }
+  // a kilim rug in perspective: a border, a field and a stepped medallion; c = { border, field, mid, edge }
+  function kilim(cx, y0, y1, wTop, wBot, c) {
+    const lerp = (t, side) => [cx + side * (wTop + (wBot - wTop) * t) / 2, y0 + (y1 - y0) * t];
+    const quad = (t0, t1, inset, fill, extra = "") => {
+      const a = lerp(t0, -1), b = lerp(t0, 1), cc = lerp(t1, 1), d = lerp(t1, -1), w0 = b[0] - a[0], w1 = cc[0] - d[0];
+      return `<path d="M${f1(a[0] + w0 * inset)},${f1(a[1])} L${f1(b[0] - w0 * inset)},${f1(b[1])} L${f1(cc[0] - w1 * inset)},${f1(cc[1])} L${f1(d[0] + w1 * inset)},${f1(d[1])}Z" fill="${fill}" ${extra}/>`;
+    };
+    let s = quad(0, 1, 0, c.border, S(1.8)) + quad(.12, .88, .07, c.field) + quad(.2, .8, .12, "none", `stroke="${c.edge}" stroke-width="1.6"`);
+    const wm = (wTop + wBot) / 2, sq = (y1 - y0) / wm * 1.3;
+    const md = (t, r, fill) => { const mx = cx, my = y0 + (y1 - y0) * t, ry = r * sq;
+      return `<path d="M${f1(mx)},${f1(my - ry)} L${f1(mx + r * .45)},${f1(my - ry * .5)} L${f1(mx + r * .45)},${f1(my - ry * .25)} L${f1(mx + r)},${f1(my)} L${f1(mx + r * .45)},${f1(my + ry * .25)} L${f1(mx + r * .45)},${f1(my + ry * .5)} L${f1(mx)},${f1(my + ry)} L${f1(mx - r * .45)},${f1(my + ry * .5)} L${f1(mx - r * .45)},${f1(my + ry * .25)} L${f1(mx - r)},${f1(my)} L${f1(mx - r * .45)},${f1(my - ry * .25)} L${f1(mx - r * .45)},${f1(my - ry * .5)}Z" fill="${fill}"/>`; };
+    s += md(.5, wm * .2, c.mid) + md(.5, wm * .11, c.border) + md(.5, wm * .045, c.field);
+    [-.3, .3].forEach((dx) => { s += `<g transform="translate(${f1(dx * wm)} 0)">${md(.5, wm * .07, c.edge)}</g>`; });
+    const L = lerp(1, -1), Rr = lerp(1, 1); for (let i = 0; i <= 14; i++) { const fx = L[0] + (Rr[0] - L[0]) * i / 14; s += `<path d="M${f1(fx)},${f1(y1)} v5" stroke="${c.edge}" stroke-width="1.4" stroke-linecap="round"/>`; }
+    return s;
+  }
+
+  // a blanket pattern; k scales it (the picker tiles use a bigger k)
+  function pattern(id, p, k = 1) {
+    const t = (n) => n * k, open = (sz, h) => `<pattern id="${id}" width="${t(sz)}" height="${t(h || sz)}" patternUnits="userSpaceOnUse"><rect width="${t(sz)}" height="${t(h || sz)}" fill="${p.base}"/>`;
+    if (p.kind === "waves") return open(24, 16) + `<path d="M0,${t(10)} C${t(4)},${t(4)} ${t(8)},${t(4)} ${t(12)},${t(10)} C${t(16)},${t(4)} ${t(20)},${t(4)} ${t(24)},${t(10)}" fill="none" stroke="${p.a}" stroke-width="${t(2.6)}" stroke-linecap="round"/></pattern>`;
+    if (p.kind === "anchors") return open(28) + anchor(t(7), t(8), k * .8, p.a) + anchor(t(21), t(22), k * .8, p.a) + `</pattern>`;
+    if (p.kind === "stars") return open(28) + star(t(7), t(8), t(5), p.a) + star(t(21), t(22), t(5), p.a) + `</pattern>`;
+    if (p.kind === "shells") return open(28) + scallop(t(7), t(8), k * .7, p.a, p.base) + scallop(t(21), t(22), k * .7, p.a, p.base) + `</pattern>`;
+    if (p.kind === "dots") return open(24) + `<circle cx="${t(6)}" cy="${t(6)}" r="${t(3.8)}" fill="${p.a}"/><circle cx="${t(18)}" cy="${t(18)}" r="${t(3.8)}" fill="${p.a}"/></pattern>`;
+    return open(20) + `</pattern>`;
+  }
+
+  // ---------- the slots ----------
+  const BOATS = [
+    { id: "sail", name: "Sailboat" }, { id: "tug", name: "Tugboat" }, { id: "duck", name: "Duck Boat" },
+    { id: "row", name: "Rowboat" }, { id: "ferry", name: "Little Ferry" }, { id: "sub", name: "Yellow Sub" },
+  ];
+  const SHELLS = [
+    { id: "scallop", name: "Scallops" }, { id: "conch", name: "Conch" }, { id: "dollar", name: "Sand Dollars" },
+    { id: "glass", name: "Sea Glass" }, { id: "snail", name: "Moon Snails" }, { id: "pebble", name: "Pebbles" },
+  ];
+  const BLANKETS = [
+    { id: "waves", name: "Waves", kind: "waves", base: "#9fb7cc", a: "#f5ecd6", fold: "#d6e0e6" },
+    { id: "anchors", name: "Anchors", kind: "anchors", base: "#f5ecd6", a: "#4f6688", fold: "#d6e0e6" },
+    { id: "stars", name: "Starfish", kind: "stars", base: "#d98a6a", a: "#ecd2bf", fold: "#ecd2bf" },
+    { id: "shells", name: "Seashells", kind: "shells", base: "#a3b58e", a: "#f5ecd6", fold: "#d8e0c8" },
+    { id: "dots", name: "Sunny Dots", kind: "dots", base: "#e0bc63", a: "#f5ecd6", fold: "#efe4cc" },
+    { id: "coral", name: "Coral", kind: "plain", base: "#c98478", fold: "#ecd2cc" },
+  ];
+  const FRIENDS = [
+    { id: "capy", name: "Capy" }, { id: "gator", name: "Gator" }, { id: "pip", name: "Pip" },
+    { id: "luigi", name: "Luigi" }, { id: "lion", name: "Lion" }, { id: "pepper", name: "Pepper" },
+  ];
+  const LANTERNS = [
+    { id: "brass", name: "Brass", c: "#c9a050", d: "#a8823a" }, { id: "sea", name: "Sea Green", c: "#7d8f55", d: "#5d8a50" },
+    { id: "coral", name: "Coral", c: "#c8644e", d: "#b8643e" }, { id: "sky", name: "Sky Blue", c: "#7d97b5", d: "#4f6688" },
+    { id: "cream", name: "Cream", c: "#f5ecd6", d: "#d6c8a6" },
+  ];
+  // the friend in the fish tank: the sea friends made in Two by Two (the museum's aquarium list) once there are any,
+  // otherwise all the everyday ones
+  const FISH_NAMES = ["Starfish", "Clownfish", "Goldfish", "Pufferfish", "Betta", "Sea Turtle", "Jellyfish", "Whale", "Koi", "Golden Koi", "Rainbowfish"];
+  const FISH_IDS = ["starfish", "clownfish", "goldfish", "pufferfish", "betta", "turtle", "jellyfish", "whale", "koi", "goldenkoi", "rainbowfish"];
+  function fishList() {
+    const D = window.MUSEUM_DATA, mine = D ? D.shown("fish").filter((c) => c.found) : [];
+    const l = mine.length ? mine.map((c) => ({ id: c.id, name: c.name, art: c.tier - 1 })) : FISH_IDS.map((id, i) => ({ id, name: FISH_NAMES[i], art: i }));
+    const s = 1 % l.length;   // the clownfish first, the classic fish-tank friend
+    return l.slice(s).concat(l.slice(0, s));
+  }
+  const URLS = [];
+  const fishUrl = (i) => { if (URLS[i] === undefined) { try { URLS[i] = window.FF_STICKERS.fish[i]() || ""; } catch (e) { URLS[i] = ""; } } return URLS[i]; };
+
+
+  // round 2 (Jaime, 2026-12-26)
+  const ORNAMENTS = [
+    { id: "castle", name: "Little Castle" }, { id: "chest", name: "Treasure Chest" }, { id: "shell", name: "Shell House" },
+    { id: "pot", name: "Clay Pot" }, { id: "helmet", name: "Diving Helmet" }, { id: "arch", name: "Rock Arch" },
+  ];
+  const GARLANDS = [
+    { id: "floats", name: "Fishing Floats" }, { id: "flags", name: "Bunting Flags" }, { id: "shells", name: "Seashells" },
+    { id: "stars", name: "Starfish" }, { id: "fish", name: "Paper Fish" }, { id: "lanterns", name: "Paper Lanterns" },
+  ];
+  const HANGINGS = [
+    { id: "tiki", name: "Leafy Tiki" }, { id: "suntiki", name: "Sunny Tiki" }, { id: "wheel", name: "Ship's Wheel" },
+    { id: "star", name: "Big Starfish" }, { id: "fish", name: "Carved Fish" }, { id: "anchor", name: "Rope Anchor" },
+  ];
+  const RUGS = [
+    { id: "rag", name: "Rag Rug", kind: "rings", c: ["#9fb7cc", "#f5ecd6", "#c98478"] }, { id: "sunny", name: "Sunny Rag Rug", kind: "rings", c: ["#e0bc63", "#f5ecd6", "#c8644e"] },
+    { id: "rope", name: "Rope Coil", kind: "rope" }, { id: "waves", name: "Wave Mat", kind: "mat", c: "#7d97b5", d: "#f5ecd6", e: "#4f6688" },
+    { id: "sea", name: "Seafoam Mat", kind: "mat", c: "#a3b58e", d: "#f5ecd6", e: "#7d8f55" }, { id: "star", name: "Starfish Rug", kind: "star", c: "#cfe3e6", d: "#d98a6a" },
+  ];
+  const SEATS = [
+    { id: "chest", name: "Window Chest", kind: "chest", c: C.wood, d: C.woodLight }, { id: "carved", name: "Carved Bench", kind: "carved", c: "#a8743f", d: "#74482d", e: "#c48e58" },
+    { id: "teal", name: "Teal Velvet Sofa", kind: "sofa", c: "#5f8f86", d: "#4a7a72", e: "#7fa3a0" }, { id: "rose", name: "Rose Velvet Sofa", kind: "sofa", c: "#c98478", d: "#ad6a5f", e: "#e2b3a8" },
+    { id: "wicker", name: "Wicker Settee", kind: "wicker", c: "#c4a26e", d: "#a8834f", e: "#7d97b5" }, { id: "blue", name: "Painted Sea Chest", kind: "chest", c: "#7d97b5", d: "#b9cbd9", rope: 1 },
+  ];
+  const HWALLS = [
+    { id: "seaglass", name: "Dusty Teal", kind: "plaster", b: "#7fa3a0", s: "#6a8e8b", l: "#94b6b2" },
+    { id: "skydots", name: "Harbour Damask", kind: "damask", b: "#6d8aa0", s: "#5f7b90", l: "#829db0" },
+    { id: "coral", name: "Ochre Sprig", kind: "sprig", b: "#d9b878", s: "#c4a263", l: "#e6cc96", a: "#b8643e" },
+    { id: "drift", name: "Driftwood Panels", kind: "panel", b: "#b9c4a0", s: "#a3af8b", l: "#cdd5b6", p: "#a89a84", pl: "#bdb09a", ps: "#8f8270" },
+    { id: "butter", name: "Linen Plaster", kind: "plaster", b: "#e6d8b8", s: "#d6c8a6", l: "#f5ecd6" },
+    { id: "stone", name: "Harbour Stone", kind: "brick", b: "#9aa2a0", s: "#8d9693", l: "#aeb6b2", m: "#7c8480" },
+  ];
+  const HFLOORS = [
+    { id: "honey", name: "Honey Oak", kind: "planks", a: "#c48e58", b: "#b8824e", l: "#d8a874", s: "#a0703e" },
+    { id: "drift", name: "Weathered Boards", kind: "planks", a: "#a89a84", b: "#9c8e78", l: "#bdb09a", s: "#857864" },
+    { id: "whitewash", name: "Linen Boards", kind: "planks", a: "#e6d8b8", b: "#dccfae", l: "#efe4cc", s: "#c4b48e" },
+    { id: "seatile", name: "Sea Tiles", kind: "tiles", a: "#8fb0ae", b: "#85a6a4", l: "#a1c0bd", s: "#6a8e8b" },
+    { id: "flags", name: "Flagstones", kind: "flags", a: "#9aa2a0", b: "#8d9693", l: "#aeb6b2", s: "#6f7774" },
+    { id: "sand", name: "Terracotta", kind: "tiles", a: "#c87e5c", b: "#b86f4e", l: "#d99a78", s: "#9e5a3e" },
+  ];
+
+  // the fish tank's ornament, standing on the gravel at 0,0 (about 40 wide)
+  function ornament(id) {
+    if (id === "chest") return `<path d="M-15,-16 L-12,-32 C-6,-36 6,-36 12,-32 L15,-16Z" fill="#8a5a3a" ${S(1.6)}/><path d="M-11,-18 C-8,-26 8,-26 11,-18Z" fill="#4a3424"/>` +
+      [[-6, -20], [1, -22], [7, -19], [-2, -17]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#e0bc63" ${S(1.6)}/>`).join("") +
+      `<rect x="-17" y="-17" width="34" height="17" rx="3" fill="#a8743f" ${S(1.7)}/><path d="M-9,-17 V0 M9,-17 V0" stroke="#c9a050" stroke-width="3.4"/><rect x="-3.5" y="-13" width="7" height="8" rx="2" fill="#c9a050" ${S(1.6)}/>`;
+    if (id === "shell") return `<circle cx="0" cy="-17" r="17" fill="#e2b3a8" ${S(1.7)}/><path d="M0,-17 C0,-22 7,-22 7,-16 C7,-8 -6,-8 -8,-16 C-10,-26 6,-32 12,-24" fill="none" stroke="#ad6a5f" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path d="M-14,0 V-8 C-14,-14 -4,-14 -4,-8 V0Z" fill="#8a5a3a" ${S(1.6)}/><circle cx="9" cy="-8" r="3.6" fill="#9fb7cc" ${S(1.6)}/>`;
+    if (id === "pot") return `<path d="M-8,0 C-19,-4 -19,-24 -8,-29 V-35 H8 V-29 C19,-24 19,-4 8,0Z" fill="#c98a62" ${S(1.7)}/><ellipse cx="0" cy="-35" rx="9" ry="3" fill="#74482d" ${S(1.8)}/>` +
+      `<path d="M-8,-29 C-15,-31 -16,-24 -12,-21 M8,-29 C15,-31 16,-24 12,-21" fill="none" ${S(1.7)}/><path d="M-15,-14 H15" stroke="#efe4cc" stroke-width="3.4"/>`;
+    if (id === "helmet") return `<rect x="-15" y="-6" width="30" height="6" rx="2" fill="#a8823a" ${S(1.6)}/><circle cx="0" cy="-21" r="16" fill="#c9a050" ${S(1.7)}/><circle cx="0" cy="-21" r="8.5" fill="#9fb7cc" ${S(1.6)}/>` +
+      `<path d="M-8.5,-21 H8.5 M0,-29.5 V-12.5" stroke="${INK}" stroke-width="1.6"/><circle cx="-13" cy="-28" r="3" fill="#a8823a" ${S(1.6)}/><circle cx="13" cy="-28" r="3" fill="#a8823a" ${S(1.6)}/>`;
+    if (id === "arch") return `<path d="M-21,0 C-22,-34 22,-34 21,0 H11 C11,-17 -11,-17 -11,0Z" fill="#a89a84" ${S(1.7)}/><path d="M-17,-18 L-10,-14 M10,-14 L17,-18 M-2,-26 V-20" stroke="#8f8270" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M-12,-26 C-6,-31 6,-31 12,-26" fill="none" stroke="#7d8f55" stroke-width="4" stroke-linecap="round"/>`;
+    // the little castle
+    const tw = (a) => `<path d="M${a},0 V-34 H${a + 4} V-30 H${a + 8} V-34 H${a + 12} V0Z" fill="#a8b0b4" ${S(1.6)}/><rect x="${a + 4.5}" y="-24" width="3.4" height="5.4" rx="1.5" fill="#4a3424"/>`;
+    return `<path d="M-7,0 V-23 H7 V0Z" fill="#d0d6d6" ${S(1.6)}/>` + tw(-18) + tw(6) + `<path d="M-4,0 V-7 C-4,-12 4,-12 4,-7 V0Z" fill="#4a3424"/>` +
+      `<path d="M12,-34 V-46" ${S(1.8)}/><path d="M12,-46 L22,-42.5 L12,-39Z" fill="#c98478" ${S(1.6)}/>`;
+  }
+  // the rope of the garland under the beam; ropeY gives its height at x
+  const ropeY = (x) => x < 200 ? 22 + 30 * (1 - Math.pow((x - 100) / 104, 2)) * .9 : 26 + 26 * (1 - Math.pow((x - 300) / 104, 2));
+  const GC = ["#c8644e", "#e0bc63", "#7d97b5", "#7d8f55", "#c98478", "#f5ecd6"];
+  function garland(id) {
+    let s = `<path d="M-4,22 Q100,52 200,26 Q300,52 394,22" fill="none" stroke="#c4a26e" stroke-width="4" stroke-linecap="round"/><path d="M-4,22 Q100,52 200,26 Q300,52 394,22" fill="none" ${S(1)} stroke-opacity=".5"/>`;
+    const at = (xs, f) => xs.forEach((x, i) => { s += f(x, f1(ropeY(x)), GC[i % GC.length], i); });
+    const six = [44, 96, 148, 252, 304, 356];
+    if (id === "flags") at([18, 52, 86, 120, 154, 246, 280, 314, 348, 378], (x, y, c) => `<path d="M${x - 11},${y} L${x + 11},${+y + 1} L${x},${+y + 20}Z" fill="${c}" ${S(1.6)}/>`);
+    else if (id === "shells") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 6}" ${S(1.6)}/>` + `<g transform="translate(${x} ${+y + 16}) rotate(180)">${scallop(0, 0, 1.5, ["#e2b39a", "#efe4cc", "#e2b3a8"][six.indexOf(x) % 3], "#c98a6a")}</g>`);
+    else if (id === "stars") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 5}" ${S(1.6)}/>` + star(x, +y + 15, 10, ["#d98a6a", "#e0bc63", "#d89a8f"][six.indexOf(x) % 3], 2));
+    else if (id === "fish") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 6}" ${S(1.6)}/><g transform="translate(${x} ${+y + 14})"><path d="M8,0 L15,-6 V6Z" fill="${c}" ${S(1.8)}/><ellipse cx="0" cy="0" rx="10" ry="7" fill="${c}" ${S(1.6)}/><circle cx="-4.5" cy="-1.5" r="1.7" fill="${INK}"/></g>`);
+    else if (id === "lanterns") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 5}" ${S(1.6)}/><rect x="${x - 5}" y="${+y + 4}" width="10" height="4" rx="1.5" fill="${C.woodDark}" ${S(1.4)}/><ellipse cx="${x}" cy="${+y + 16}" rx="10" ry="9" fill="${c}" ${S(1.6)}/><path d="M${x - 9},${+y + 16} H${x + 9}" stroke="${INK}" stroke-width="1.2" stroke-opacity=".5"/><rect x="${x - 5}" y="${+y + 24}" width="10" height="4" rx="1.5" fill="${C.woodDark}" ${S(1.4)}/>`);
+    else at(six, (x, y, c) => `<circle cx="${x}" cy="${f1(+y + 8)}" r="8" fill="${c === "#f5ecd6" ? "#e0bc63" : c}" ${S(1.7)}/><path d="M${x - 8},${f1(+y + 8)} H${x + 8}" stroke="#f5ecd6" stroke-width="2.6"/>`);
+    return s;
+  }
+  // the wall hanging, its middle at 0,0, hung from a nail at 0,-42
+  function hanging(id) {
+    const nail = `<circle cx="0" cy="-42" r="3" fill="${C.gold}" ${S(1.6)}/>`, str = (y) => `<path d="M-12,${y} L0,-42 L12,${y}" fill="none" stroke="${C.soft}" stroke-width="2"/>`;
+    const tiki = (face, crown) => str(-30) + crown + `<path d="M-20,-22 C-20,-34 20,-34 20,-22 V24 C20,34 -20,34 -20,24Z" fill="${face}" ${S(1.8)}/>` +
+      `<rect x="-14" y="-12" width="11" height="9" rx="3" fill="#f5ecd6" ${S(1.6)}/><rect x="3" y="-12" width="11" height="9" rx="3" fill="#f5ecd6" ${S(1.6)}/><circle cx="-8.5" cy="-7.5" r="2.4" fill="${INK}"/><circle cx="8.5" cy="-7.5" r="2.4" fill="${INK}"/>` +
+      `<path d="M-3,0 L0,8 L3,0" fill="#74482d" ${S(1.8)}/><rect x="-11" y="12" width="22" height="9" rx="3" fill="#f5ecd6" ${S(1.6)}/><path d="M-5,12 V21 M0,12 V21 M5,12 V21" ${S(1.6)}/><path d="M-20,-2 H-26 M20,-2 H26" ${S(1.6)}/>` + nail;
+    if (id === "suntiki") {
+      let rays = ""; for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6, c = Math.cos(a), sn = Math.sin(a); rays += `<path d="M${f1(16 * c - 5 * sn)},${f1(-20 + 16 * sn + 5 * c)} L${f1(32 * c)},${f1(-20 + 32 * sn)} L${f1(16 * c + 5 * sn)},${f1(-20 + 16 * sn - 5 * c)}Z" fill="#e0bc63" ${S(1.6)}/>`; }
+      return tiki("#b87048", rays);
+    }
+    if (id === "wheel") {
+      let sp = ""; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, c = Math.cos(a), sn = Math.sin(a);
+        sp += `<path d="M${f1(8 * c)},${f1(8 * sn)} L${f1(38 * c)},${f1(38 * sn)}" stroke="${INK}" stroke-width="7.4" stroke-linecap="round"/><path d="M${f1(8 * c)},${f1(8 * sn)} L${f1(37 * c)},${f1(37 * sn)}" stroke="${C.wood}" stroke-width="3.2" stroke-linecap="round"/>`; }
+      return str(-26) + sp + `<circle r="26" fill="none" stroke="${INK}" stroke-width="9.6"/><circle r="26" fill="none" stroke="${C.woodDark}" stroke-width="5"/><circle r="9" fill="${C.gold}" ${S(1.7)}/><circle r="3.4" fill="${C.woodDark}"/>` + nail;
+    }
+    if (id === "star") return str(-24) + star(0, 2, 32, "#d98a6a", 2.6) + `<circle cx="0" cy="2" r="6" fill="#e2b39a" ${S(1.8)}/>` +
+      [0, 72, 144, 216, 288].map((a) => { const r = a * Math.PI / 180; return `<circle cx="${f1(18 * Math.sin(r))}" cy="${f1(2 - 18 * Math.cos(r))}" r="3.2" fill="#e2b39a"/>`; }).join("") + nail;
+    if (id === "fish") return str(-14) + `<g transform="rotate(-6)"><path d="M22,0 L40,-16 V16Z" fill="${C.woodDark}" ${S(1.8)}/><path d="M-36,0 C-30,-18 -6,-24 10,-18 C20,-14 26,-6 26,0 C26,6 20,14 10,18 C-6,24 -30,18 -36,0Z" fill="${C.wood}" ${S(1.6)}/>` +
+      `<path d="M-6,-14 C-2,-6 -2,6 -6,14 M4,-14 C8,-6 8,6 4,14 M14,-12 C17,-4 17,4 14,12" fill="none" stroke="${C.woodDark}" stroke-width="2.2" stroke-linecap="round"/><circle cx="-22" cy="-4" r="4.6" fill="#f5ecd6" ${S(1.8)}/><circle cx="-22" cy="-4" r="2.2" fill="${INK}"/><path d="M-32,6 C-28,8 -24,8 -21,6" fill="none" ${S(1.8)}/></g>` + nail;
+    if (id === "anchor") return str(-30) + `<g transform="translate(0 4)"><circle cx="0" cy="-28" r="7" fill="none" stroke="${INK}" stroke-width="7"/><circle cx="0" cy="-28" r="7" fill="none" stroke="#7c8791" stroke-width="3.2"/>` +
+      `<path d="M0,-21 V30 M-15,-10 H15 M-26,10 C-24,30 24,30 26,10" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M0,-21 V30 M-15,-10 H15 M-26,10 C-24,30 24,30 26,10" fill="none" stroke="#8d98a2" stroke-width="4.6" stroke-linecap="round"/>` +
+      `<path d="M-30,8 L-24,4 L-22,14Z M30,8 L24,4 L22,14Z" fill="#8d98a2" ${S(1.6)}/><path d="M-8,-4 C8,0 -8,6 8,10 C-8,14 8,18 -6,22" fill="none" stroke="#c4a26e" stroke-width="4" stroke-linecap="round"/></g>` + nail;
+    return tiki("#8a5a3a", `<path d="M-14,-24 L-8,-34 L-2,-26 L4,-36 L10,-26 L16,-32 L14,-20" fill="#7d8f55" ${S(1.6)}/>`);
+  }
+  // the rug on the floor, its middle at x, y
+  function rug(o, x, y) {
+    if (o.kind === "rope") { let s = `<ellipse cx="${x}" cy="${y}" rx="122" ry="30" fill="#c4a26e" ${S(1.6)}/>`; for (let i = 1; i < 6; i++) s += `<ellipse cx="${x}" cy="${y}" rx="${122 - i * 20}" ry="${f1(30 - i * 4.9)}" fill="none" stroke="#a8834f" stroke-width="2.6"/>`; return s; }
+    if (o.kind === "mat") {
+      let s = `<path d="M${x - 104},${y - 24} H${x + 104} L${x + 122},${y + 26} H${x - 122}Z" fill="${o.c}" ${S(1.6)}/><path d="M${x - 92},${y - 16} H${x + 92} L${x + 106},${y + 18} H${x - 106}Z" fill="none" stroke="${o.d}" stroke-width="3"/>`;
+      for (const yy of [-4, 8]) s += `<path d="M${x - 80},${y + yy} q10,-6 20,0 q10,6 20,0 q10,-6 20,0 q10,6 20,0 q10,-6 20,0 q10,6 20,0 q10,-6 20,0 q10,6 20,0" fill="none" stroke="${o.d}" stroke-width="2.6" stroke-linecap="round"/>`;
+      for (let i = 0; i <= 12; i++) { const fx = x - 116 + i * 19.3; s += `<path d="M${f1(fx)},${y + 27} V${y + 34}" stroke="${o.e}" stroke-width="3" stroke-linecap="round"/>`; }
+      return s;
+    }
+    if (o.kind === "star") return `<ellipse cx="${x}" cy="${y}" rx="124" ry="30" fill="${o.c}" ${S(1.6)}/><g transform="translate(${x} ${y}) scale(1 .3)">${star(0, 0, 70, o.d, 2.4).replace("/>", ' vector-effect="non-scaling-stroke"/>')}</g><ellipse cx="${x}" cy="${y}" rx="124" ry="30" fill="none" ${S(1.6)}/>`;
+    return `<ellipse cx="${x}" cy="${y}" rx="124" ry="30" fill="${o.c[0]}" ${S(1.6)}/><ellipse cx="${x}" cy="${y}" rx="100" ry="22" fill="${o.c[1]}" ${S(1.6)}/><ellipse cx="${x}" cy="${y}" rx="74" ry="14" fill="${o.c[2]}" ${S(1.6)}/>`;
+  }
+  // the seat against the wall: its top (where the friend sits) is at y 372, x from about 176 to 380
+  function seat(o, api) {
+    if (o.kind === "sofa") return `<path d="M182,376 V318 C182,302 196,294 212,294 H344 C360,294 374,302 374,318 V376Z" fill="${o.c}" ${S(1.7)}/>` +
+      [218, 258, 298, 338].map((bx) => `<circle cx="${bx}" cy="322" r="3.4" fill="${o.d}" ${S(1.4)}/>`).join("") +
+      `<rect x="186" y="384" width="184" height="44" rx="8" fill="${o.c}" ${S(1.6)}/><rect x="186" y="362" width="184" height="26" rx="10" fill="${o.e}" ${S(1.6)}/>` +
+      `<path d="M170,428 V352 C170,336 198,336 198,352 V428Z" fill="${o.c}" ${S(1.6)}/><path d="M358,428 V352 C358,336 386,336 386,352 V428Z" fill="${o.c}" ${S(1.6)}/>` +
+      `<path d="M176,428 L180,446 H190 L192,428 M364,428 L366,446 H376 L380,428" fill="${C.woodDark}" ${S(1.7)}/>`;
+    if (o.kind === "carved") {
+      let back = `<rect x="178" y="292" width="200" height="14" rx="6" fill="${o.c}" ${S(1.6)}/>`;
+      back += `<rect x="190" y="306" width="176" height="58" fill="${o.e}" ${S(1.8)}/>`;
+      for (let i = 0; i < 4; i++) { const cx = 212 + i * 44; back += `<path d="M${cx - 14},344 C${cx - 14},322 ${cx + 14},322 ${cx + 14},344 M${cx - 7},344 C${cx - 7},332 ${cx + 7},332 ${cx + 7},344" fill="none" stroke="${o.d}" stroke-width="2.6" stroke-linecap="round"/>`; }
+      const leg = (lx) => `<path d="M${lx - 6},300 H${lx + 6} V440 C${lx + 6},446 ${lx - 6},446 ${lx - 6},440Z" fill="${o.c}" ${S(1.8)}/><circle cx="${lx}" cy="298" r="8" fill="${o.c}" ${S(1.8)}/>`;
+      let apron = `<path d="M184,378 H372 V398 C356,410 340,398 324,408 C308,416 292,400 278,410 C264,400 248,416 232,408 C216,398 200,410 184,398Z" fill="${o.e}" ${S(1.8)}/>`;
+      apron += `<path d="M206,388 c6,-6 12,6 18,0 M262,388 c6,-6 12,6 18,0 M318,388 c6,-6 12,6 18,0" fill="none" stroke="${o.d}" stroke-width="2.4" stroke-linecap="round"/>`;
+      const turned = (lx) => `<path d="M${lx - 5},398 C${lx - 9},410 ${lx - 3},414 ${lx - 6},424 C${lx - 8},432 ${lx - 4},440 ${lx - 5},446 H${lx + 5} C${lx + 4},440 ${lx + 8},432 ${lx + 6},424 C${lx + 3},414 ${lx + 9},410 ${lx + 5},398Z" fill="${o.c}" ${S(1.7)}/>`;
+      return leg(184) + leg(372) + back + turned(204) + turned(352) + apron + `<rect x="170" y="364" width="216" height="15" rx="5" fill="${o.c}" ${S(1.6)}/><path d="M176,374 H380" stroke="${o.d}" stroke-width="2" opacity=".6"/>`;
+    }
+    if (o.kind === "wicker") {
+      const id = api.uid("wk");
+      const frame = "M182,376 V316 C182,300 196,292 212,292 H344 C360,292 374,300 374,316 V376 H386 V430 H170 V376Z";
+      let weave = ""; for (let x = 140; x < 420; x += 14) weave += `<path d="M${x},290 L${x + 60},432 M${x + 60},290 L${x},432" stroke="${o.d}" stroke-width="2"/>`;
+      return `<defs><clipPath id="${id}"><path d="${frame}"/></clipPath></defs><path d="${frame}" fill="${o.c}"/><g clip-path="url(#${id})">${weave}</g><path d="${frame}" fill="none" ${S(1.7)}/>` +
+        `<rect x="186" y="362" width="184" height="26" rx="10" fill="${o.e}" ${S(1.6)}/><path d="M178,430 V446 M378,430 V446" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M178,430 V445 M378,430 V445" stroke="${o.d}" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    // the window chest (plain wood or painted, the painted one with rope handles)
+    return `<rect x="176" y="372" width="204" height="74" rx="6" fill="${o.c}" ${S(1.7)}/><rect x="188" y="384" width="84" height="50" rx="4" fill="${o.d}" ${S(1.7)}/><rect x="284" y="384" width="84" height="50" rx="4" fill="${o.d}" ${S(1.7)}/>` +
+      (o.rope ? `<path d="M218,404 C218,420 242,420 242,404 M314,404 C314,420 338,420 338,404" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M218,404 C218,420 242,420 242,404 M314,404 C314,420 338,420 338,404" fill="none" stroke="#c4a26e" stroke-width="3" stroke-linecap="round"/><circle cx="218" cy="403" r="3" fill="${C.gold}" ${S(1.4)}/><circle cx="242" cy="403" r="3" fill="${C.gold}" ${S(1.4)}/><circle cx="314" cy="403" r="3" fill="${C.gold}" ${S(1.4)}/><circle cx="338" cy="403" r="3" fill="${C.gold}" ${S(1.4)}/>`
+        : `<circle cx="230" cy="409" r="4" fill="#e0bc63" ${S(1.8)}/><circle cx="326" cy="409" r="4" fill="#e0bc63" ${S(1.8)}/>`) +
+      `<path d="M172,372 C172,356 384,356 384,372 C384,378 172,378 172,372Z" fill="#efe4cc" ${S(1.6)}/>`;
+  }
+
+  // ---------- drawing bits ----------
+  // a boat floating with its waterline at y, its middle at x
+  function boat(id, x, y, k = 1) {
+    const g = (s) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+    if (id === "tug") return g(`<path d="M-4,-30 V-44 H6 V-30" fill="#c8453c" ${S(1.7)}/><path d="M-4,-40 H6" stroke="#f5ecd6" stroke-width="3"/>` +
+      `<rect x="-14" y="-30" width="26" height="16" rx="3" fill="#f5ecd6" ${S(1.7)}/><rect x="-9" y="-26" width="7" height="7" rx="2" fill="#9fb7cc" ${S(1.6)}/><rect x="2" y="-26" width="7" height="7" rx="2" fill="#9fb7cc" ${S(1.6)}/>` +
+      `<path d="M-30,-14 H32 C30,-4 24,2 14,2 H-22 C-28,0 -30,-6 -30,-14Z" fill="#c8453c" ${S(1.8)}/><path d="M-29,-9 H31" stroke="#e0bc63" stroke-width="3.2"/>` +
+      `<circle cx="20" cy="-6" r="3" fill="#f5ecd6" ${S(1.4)}/>`);
+    if (id === "duck") return g(`<path d="M-26,-12 C-30,-22 -24,-30 -16,-26 C-10,-34 14,-34 20,-22 C26,-22 30,-16 28,-10 C26,0 -22,2 -26,-12Z" fill="#d4a843" ${S(1.8)}/>` +
+      `<circle cx="14" cy="-34" r="12" fill="#d4a843" ${S(1.8)}/><path d="M24,-34 C32,-36 34,-30 26,-28Z" fill="#d99a4a" ${S(1.6)}/><circle cx="17" cy="-37" r="2.2" fill="${INK}"/><ellipse cx="12" cy="-31" rx="3.4" ry="2.2" fill="#d89a8f"/>` +
+      `<path d="M-14,-18 C-8,-24 2,-22 6,-16 C0,-12 -8,-12 -14,-18Z" fill="#d4a843" ${S(1.6)}/><path d="M-12,-30 C-14,-36 -10,-40 -6,-38" fill="none" ${S(1.7)}/>`);
+    if (id === "row") return g(`<path d="M-30,-14 H30 C28,-2 20,2 10,2 H-12 C-22,2 -28,-4 -30,-14Z" fill="#b87048" ${S(1.8)}/><path d="M-28,-8 C-14,-4 12,-4 28,-8" fill="none" stroke="#8a5a3a" stroke-width="2.2"/>` +
+      `<path d="M-30,-14 H30" ${S(1.6)}/><path d="M-6,-16 L-26,6 M8,-16 L26,6" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-6,-16 L-26,6 M8,-16 L26,6" stroke="#d8a874" stroke-width="2.2" stroke-linecap="round"/>`);
+    if (id === "ferry") return g(`<rect x="-18" y="-34" width="36" height="20" rx="4" fill="#f5ecd6" ${S(1.7)}/>` +
+      [-12, -3, 6].map((wx) => `<circle cx="${wx + 3}" cy="-24" r="3.2" fill="#9fb7cc" ${S(1.6)}/>`).join("") + `<rect x="-4" y="-44" width="9" height="10" rx="2" fill="#e0bc63" ${S(1.6)}/>` +
+      `<path d="M-34,-14 H34 C32,-2 24,2 14,2 H-24 C-30,0 -34,-6 -34,-14Z" fill="#4f6688" ${S(1.8)}/><path d="M-33,-9 H33" stroke="#f5ecd6" stroke-width="3"/>`);
+    if (id === "sub") return g(`<rect x="-4" y="-34" width="12" height="12" rx="3" fill="#d4a843" ${S(1.7)}/><path d="M2,-34 V-42 H10" fill="none" ${S(1.6)}/>` +
+      `<path d="M-30,-10 C-30,-24 -16,-26 0,-26 C16,-26 30,-24 30,-10 C30,2 16,4 0,4 C-16,4 -30,2 -30,-10Z" fill="#d4a843" ${S(1.8)}/>` +
+      [-14, 0, 14].map((wx) => `<circle cx="${wx}" cy="-12" r="4.4" fill="#9fb7cc" ${S(1.8)}/>`).join("") + `<path d="M-30,-12 L-38,-18 V-4 L-30,-8" fill="#d4a843" ${S(1.6)}/>`);
+    // sailboat
+    return g(`<path d="M-1,-16 V-58" ${S(1.6)}/><path d="M2,-56 C16,-46 22,-32 24,-20 H2Z" fill="#f5ecd6" ${S(1.7)}/><path d="M-4,-50 C-14,-40 -18,-30 -20,-20 H-4Z" fill="#c98478" ${S(1.7)}/>` +
+      `<path d="M-1,-58 L10,-55 L-1,-52Z" fill="#e0bc63" ${S(1.6)}/><path d="M-30,-16 H32 C30,-4 22,2 12,2 H-20 C-26,0 -30,-6 -30,-16Z" fill="#4f6688" ${S(1.8)}/><path d="M-29,-10 H31" stroke="#f5ecd6" stroke-width="3"/>`);
+  }
+  // three of a kind of shell on a shelf at y, middle x
+  function shells(id, x, y, k = 1) {
+    const g = (s) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+    const at = [[-34, 0, .9], [0, 0, 1.15], [34, 0, .85]];
+    const one = (cx, s) => {
+      if (id === "conch") return `<g transform="translate(${cx} 0) scale(${s})"><path d="M-14,0 C-16,-10 -8,-20 4,-20 C12,-20 16,-12 14,-6 L18,-2 L12,0Z" fill="#e8c0ae" ${S(1.7)}/><path d="M4,-20 C6,-14 2,-8 -4,-6 M8,-18 C10,-12 8,-6 2,-4" fill="none" stroke="#c98a7a" stroke-width="2"/><path d="M-12,-1 C-6,-6 4,-6 10,-1" fill="#c98478" ${S(1.8)}/></g>`;
+      if (id === "dollar") return `<g transform="translate(${cx} 0) scale(${s})"><ellipse cx="0" cy="-5" rx="15" ry="6" fill="#e6d8b8" ${S(1.7)}/>` + [0, 72, 144, 216, 288].map((a) => { const r = a * Math.PI / 180; return `<ellipse cx="${f1(Math.sin(r) * 6)}" cy="${f1(-5 - Math.cos(r) * 2.4)}" rx="2.6" ry="1.2" fill="#c4ae84"/>`; }).join("") + `</g>`;
+      if (id === "glass") return `<g transform="translate(${cx} 0) scale(${s})"><path d="M-12,0 C-14,-8 -6,-14 2,-13 C10,-12 14,-6 12,0Z" fill="${["#a3b58e", "#9fb7cc", "#b9c9a6"][(cx > 0) + (cx > 20)]}" ${S(1.7)}/><path d="M-6,-9 C-3,-11 1,-11 3,-10" stroke="#f5ecd6" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>`;
+      if (id === "snail") return `<g transform="translate(${cx} 0) scale(${s})"><path d="M-14,0 C-16,-12 -6,-20 2,-18 C12,-16 16,-6 12,0Z" fill="#c4ccd0" ${S(1.7)}/><path d="M2,-6 C-2,-6 -4,-10 -1,-12 C3,-14 7,-10 5,-6" fill="none" stroke="#7c8791" stroke-width="2.2" stroke-linecap="round"/></g>`;
+      if (id === "pebble") return `<g transform="translate(${cx} 0) scale(${s})"><ellipse cx="0" cy="-7" rx="14" ry="8" fill="${["#b3a690", "#8d98a2", "#cfc2aa"][(cx > 0) + (cx > 20)]}" ${S(1.7)}/><path d="M-6,-10 C-2,-12 3,-12 6,-10" stroke="#f5ecd6" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>`;
+      return `<g transform="translate(${cx} 0) scale(${s})">${scallop(0, -9, 1.6, "#e2b39a", "#c98a6a")}<path d="M0,-1 L-11,-12 C-11,-21 11,-21 11,-12Z" fill="none" ${S(1.7)}/><path d="M-4,0 H4 L2,-3 H-2Z" fill="#e2b39a" ${S(1.6)}/></g>`;
+    };
+    return g(at.map(([cx, , s]) => one(cx, s)).join(""));
+  }
+  // the lantern hanging from y0 to its bottom near y0 + 66, middle x
+  function lantern(o, x, y0, k = 1) {
+    return `<g transform="translate(${x} ${y0}) scale(${k})"><path d="M0,0 V12" ${S(1.8)}/><circle cx="0" cy="14" r="4" fill="none" ${S(1.7)}/>` +
+      `<path d="M-14,26 L-8,18 H8 L14,26Z" fill="${o.c}" ${S(1.7)}/><rect x="-12" y="26" width="24" height="30" rx="3" fill="#efe4cc" ${S(1.7)}/>` +
+      `<path d="M0,48 C-5,44 -4,38 0,33 C4,38 5,44 0,48Z" fill="#d4a843" ${S(1.8)}/><path d="M-12,36 H12 M-4,26 V56 M4,26 V56" stroke="${o.d}" stroke-width="0"/>` +
+      `<path d="M-6,26 V56 M6,26 V56" stroke="${o.c}" stroke-width="2.6"/><path d="M-6,26 V56 M6,26 V56" ${S(1)} stroke-opacity=".6"/>` +
+      `<rect x="-15" y="55" width="30" height="7" rx="3" fill="${o.c}" ${S(1.7)}/></g>`;
+  }
+
+  // the little boathouse for the top bar
+  const MARK = `<svg viewBox="0 0 60 46" width="56" height="43" aria-hidden="true"><path d="M2,38 C10,34 16,42 24,38 C32,34 38,42 46,38 C52,35 56,38 58,38" fill="none" stroke="#4f6688" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M8,20 L30,6 L52,20Z" fill="#4f6688" ${S(1.7)}/><rect x="12" y="19" width="36" height="17" rx="2" fill="#f5ecd6" ${S(1.7)}/><circle cx="30" cy="27" r="5" fill="#9fb7cc" ${S(1.8)}/><circle cx="30" cy="27" r="7" fill="none" stroke="#c9a050" stroke-width="2"/></svg>`;
+
+  function draw(api) {
+    const bt = api.pick("boat"), sh = api.pick("shells"), fi = api.pick("tank"), bl = api.pick("blanket"), fr = api.pick("friend"), la = api.pick("lantern");
+    const orn = api.pick("ornament"), ga = api.pick("garland"), hg = api.pick("hanging"), rg = api.pick("rug"), st = api.pick("seat"), wl = api.pick("wall"), fl = api.pick("floor");
+    const pB = api.uid("blank"), cw = api.uid("port"), ct = api.uid("tank"), anim = api.reduced ? "" : "rm-anim ";
+    let s = `<defs>${pattern(pB, bl)}<clipPath id="${cw}"><circle cx="98" cy="150" r="60"/></clipPath><clipPath id="${ct}"><rect x="228" y="158" width="140" height="90" rx="4"/></clipPath>` +
+      `<style>.rm-anim.rm-bob{animation:rm-hbob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}` +
+      `.rm-anim.rm-swing{animation:rm-hswing 4.4s ease-in-out infinite;transform-origin:206px 0}` +
+      `.rm-anim.rm-swim{animation:rm-hswim 7s ease-in-out infinite}.rm-anim.rm-ducky{animation:rm-hbob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}` +
+      `.rm-anim.rm-bub{animation:rm-hbub 3s linear infinite}.rm-anim.rm-bub.b{animation-delay:-1s}.rm-anim.rm-bub.c{animation-delay:-2s}` +
+      `.rm-anim.rm-peek{animation:rm-hpeek 5.5s ease-in-out infinite}.rm-anim.rm-gull{animation:rm-hgull 14s linear infinite}` +
+      `@keyframes rm-hbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}@keyframes rm-hswing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}` +
+      `@keyframes rm-hswim{0%,100%{transform:translate(-14px,0)}25%{transform:translate(0,-5px)}50%{transform:translate(14px,0)}75%{transform:translate(0,4px)}}` +
+      `@keyframes rm-hbub{0%{transform:translateY(0);opacity:0}15%{opacity:1}90%{opacity:1}100%{transform:translateY(-64px);opacity:0}}` +
+      `@keyframes rm-hpeek{0%,40%,100%{transform:translateY(10px)}50%,85%{transform:translateY(0)}}@keyframes rm-hgull{from{transform:translateX(-140px)}to{transform:translateX(140px)}}</style></defs>`;
+
+    // the wall and the floor (tap them to change them), the beam under the ceiling, the garland on its rope, the rug
+    s += `<g data-slot="wall">${wallR(wl, api.uid("hw"), 0, 0, W, FLOOR)}</g>`;
+    s += `<g data-slot="floor">${api.floor(fl, 0, FLOOR, W, H - FLOOR)}</g><path d="M0,${FLOOR} H${W}" ${S(1.6)}/>`;
+    s += `<rect x="0" y="0" width="${W}" height="18" fill="${C.woodDark}" ${S(1.8)}/>`;
+    s += `<g data-slot="garland" data-hop="garland">${garland(ga.id)}</g>`;
+    s += `<g data-slot="rug" data-hop="rug">${rug(rg, 190, 530)}</g>`;
+
+    // the porthole: brass ring with bolts, the harbour outside, the boat bobbing, Wobble Rock's stone head, a gull
+    s += `<circle cx="98" cy="150" r="74" fill="#c9a050" ${S(1.7)}/><circle cx="98" cy="150" r="64" fill="#a8823a" ${S(1.7)}/>`;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; s += `<circle cx="${f1(98 + 69 * Math.cos(a))}" cy="${f1(150 + 69 * Math.sin(a))}" r="3" fill="#f5ecd6" ${S(1.6)}/>`; }
+    s += `<g clip-path="url(#${cw})"><rect x="30" y="80" width="140" height="140" fill="#cfe3e6"/>` +
+      `<path d="M40,112 c0,-8 10,-10 14,-5 c3,-8 16,-6 16,2 c6,0 7,8 1,8 h-28 c-6,0 -7,-5 -3,-5z" fill="#f5ecd6" ${S(1.6)}/>` +
+      `<g class="${anim}rm-gull"><path d="M110,110 q5,-6 10,0 q5,-6 10,0" fill="none" ${S(1.7)}/></g>` +
+      `<path d="M30,168 H170 V220 H30Z" fill="#6f9fb0"/><path d="M30,168 H170" ${S(1.7)}/>` +
+      `<path d="M44,188 c6,-4 12,-4 18,0 M120,200 c6,-4 12,-4 18,0 M86,210 c6,-4 12,-4 18,0" fill="none" stroke="#cfe3e6" stroke-width="2.6" stroke-linecap="round"/>` +
+      // Wobble Rock: a stone head in the water, stones stacked on it
+      `<g transform="translate(-16 4)"><path d="M134,170 V146 C134,134 160,134 160,146 V170Z" fill="#a89a84" ${S(1.7)}/><circle cx="142" cy="152" r="2.2" fill="${INK}"/><circle cx="153" cy="152" r="2.2" fill="${INK}"/><path d="M143,160 H152" ${S(1.6)}/>` +
+      `<ellipse cx="147" cy="133" rx="11" ry="5" fill="#bdb09a" ${S(1.6)}/><ellipse cx="148" cy="124" rx="8" ry="4.4" fill="#b3a690" ${S(1.6)}/><ellipse cx="146" cy="116" rx="5" ry="3.6" fill="#cfc2aa" ${S(1.6)}/></g>` +
+      `<g data-slot="boat" data-hop="boat"><g class="${anim}rm-bob">${boat(bt.id, 76, 174, .95)}</g></g></g>` +
+      `<circle cx="98" cy="150" r="60" fill="none" ${S(1.6)}/>`;
+
+    // the shell shelf under the porthole
+    s += `<path d="M42,256 L50,268 M154,256 L146,268" fill="none" ${S(1.8)}/><rect x="30" y="248" width="136" height="10" rx="3" fill="${C.wood}" ${S(1.8)}/>`;
+    s += `<g data-slot="shells" data-hop="shells">${shells(sh.id, 98, 249, 1)}</g>`;
+
+    // the lantern, hanging from the beam, swinging gently
+    s += `<g data-slot="lantern" data-hop="lantern"><g class="${anim}rm-swing">${lantern(la, 206, 18, 1)}</g></g>`;
+
+    // the wall hanging (Tiki Getaway's carved mask to start with)
+    s += `<g data-slot="hanging" data-hop="hanging"><g transform="translate(298 76)">${hanging(hg.id)}</g></g>`;
+
+    // the fish tank on its cabinet, a proper home: the water deepening in three bands, coloured gravel, kelp and a round
+    // leafy plant, a pink coral, the ornament you picked with bubbles rising from it, and the friend you picked swimming about
+    const fu = fishUrl(fi.art);
+    s += `<rect x="220" y="150" width="156" height="106" rx="8" fill="#e8f2ee" ${S(1.7)}/><g clip-path="url(#${ct})">` +
+      `<rect x="228" y="158" width="140" height="90" fill="#a9cfd2"/><rect x="228" y="186" width="140" height="62" fill="#8fbcc2"/><rect x="228" y="214" width="140" height="34" fill="#8fb4bc"/>` +
+      `<path d="M240,240 C236,222 246,210 240,190 C236,178 244,172 242,166 M248,240 C252,224 244,212 250,198" fill="none" stroke="#5d8a50" stroke-width="5" stroke-linecap="round"/>` +
+      `<path d="M350,240 V206" ${S(1.8)}/>` + [[343, 228, -30], [357, 220, 30], [343, 212, -30], [357, 206, 30]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="4.6" fill="#7d8f55" ${S(1.8)} transform="rotate(${r} ${x} ${y})"/>`).join("") +
+      `<path d="M330,240 V230 M330,232 L324,222 M330,232 L337,220 M324,226 L319,222" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M330,240 V230 M330,232 L324,222 M330,232 L337,220 M324,226 L319,222" fill="none" stroke="#c98478" stroke-width="3.4" stroke-linecap="round"/>` +
+      `<path d="M228,238 C260,233 320,236 368,233 V248 H228Z" fill="#e0cfa8" ${S(1.6)}/>` +
+      [[236, 243, "#c98478"], [247, 245, "#7d97b5"], [258, 242, "#e0bc63"], [270, 245, "#a3b58e"], [282, 243, "#f5ecd6"], [294, 245, "#c98478"], [306, 242, "#7d97b5"], [318, 245, "#e0bc63"], [330, 243, "#a3b58e"], [342, 245, "#f5ecd6"], [354, 242, "#c98478"], [364, 245, "#7d97b5"]]
+        .map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx="5.4" ry="3.6" fill="${c}" ${S(1.5)}/>`).join("") +
+      `<g data-slot="ornament" data-hop="ornament"><g transform="translate(268 241)">${ornament(orn.id)}</g></g>` +
+      [["", 266], ["b", 272], ["c", 262]].map(([k, x]) => `<circle class="${anim}rm-bub ${k}" cx="${x}" cy="208" r="3.2" fill="#f5ecd6" fill-opacity=".85" stroke="${INK}" stroke-width="1.4"/>`).join("") +
+      `<g data-slot="tank" data-hop="tank"><g class="${anim}rm-swim">${fu ? `<image href="${fu}" x="282" y="164" width="60" height="60"/>` : ""}</g></g></g>` +
+      `<path d="M234,166 L248,162" stroke="#f5ecd6" stroke-width="3" stroke-linecap="round"/><rect x="216" y="144" width="164" height="10" rx="4" fill="#4f6688" ${S(1.8)}/>`;
+    s += `<path d="M240,266 L250,282 M356,266 L346,282" fill="none" ${S(1.8)}/><rect x="226" y="256" width="144" height="12" rx="3" fill="${C.wood}" ${S(1.8)}/>`;
+
+    // refined: a trailing plant hung from the beam, crossed oars, a lighthouse print, a brass barometer, a little shelf
+    // with books, a bottle with a ship in it and a jar of sea glass
+    s += `<path d="M178,18 V40 M170,40 L178,30 L186,40" stroke="#8f8270" stroke-width="1.3" fill="none"/>` + potPlant(178, 62, .95, "#b87048") +
+      vine(172, 54, 120, 7, 1, 10) + vine(184, 56, 84, -6, .95, 8);
+    s += `<g transform="rotate(28 362 92)"><rect x="359" y="24" width="6" height="128" rx="3" fill="${C.woodLight}" ${S(1.6)}/><path d="M356,138 C352,150 354,170 362,176 C370,170 372,150 368,138Z" fill="${C.woodLight}" ${S(1.6)}/></g>` +
+      `<g transform="rotate(-28 362 92)"><rect x="359" y="24" width="6" height="128" rx="3" fill="${C.wood}" ${S(1.6)}/><path d="M356,138 C352,150 354,170 362,176 C370,170 372,150 368,138Z" fill="${C.wood}" ${S(1.6)}/></g>` +
+      `<path d="M352,84 L372,100 M372,84 L352,100" stroke="#c4a26e" stroke-width="3" stroke-linecap="round"/>`;
+    s += frameR(116, 282, 44, 54, C.woodDark, "#cfe3e6", `<path d="M120,318 H156 V332 H120Z" fill="#6f9fb0"/><path d="M134,318 L136,296 H142 L144,318Z" fill="#efe4cc" ${S(1.1)}/><path d="M136,304 H142 M135,311 H143" stroke="#b85a4a" stroke-width="2.4"/><path d="M134,296 H144 L139,290Z" fill="#b85a4a" ${S(1)}/><path d="M120,322 c4,-2 8,-2 12,0" stroke="#cfe3e6" stroke-width="1.3" fill="none"/>`);
+    s += `<circle cx="138" cy="372" r="16" fill="#c9a050" ${S(1.7)}/><circle cx="138" cy="372" r="11" fill="#f5ecd6" ${S(1.2)}/><path d="M138,372 L144,364" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/><path d="M130,370 h3 M143,376 h3 M137,363 v3" stroke="#8f8270" stroke-width="1.2"/>`;
+    s += shelfPlank({ c: C.wood, d: C.woodDark, l: C.woodLight }, 226, 120, 104) +
+      books(232, 115, [[7, 26, "#4f6688"], [8, 30, "#b85a4a"], [6, 24, "#7d8f55"], [8, 26, "#d4a843", -14]]) +
+      `<path d="M268,115 C264,115 264,104 268,100 H300 C306,100 308,104 308,108 C308,112 306,115 300,115Z" fill="#b9d6d3" ${S(1.5)}/><path d="M308,104 H316 V111 H308" fill="#c49a6c" ${S(1.2)}/>` +
+      `<path d="M276,112 H298 L295,116 H279Z" fill="#8a5a3a"/><path d="M286,111 V100 M286,102 L294,108 H286 M286,104 L279,109 H286" fill="none" stroke="${INK}" stroke-width="1"/><path d="M272,104 C280,101 292,101 302,103" stroke="#e8f2ee" stroke-width="1.4" fill="none" stroke-linecap="round"/>` +
+      pantryJar(320, 115, 13, 18, "#8fb4bc", "#c49a6c");
+    // the seat (tap it to change it), the friend sitting on it and the blanket
+    s += `<g data-slot="seat" data-hop="seat">${seat(st, api)}</g>`;
+    s += `<g data-slot="friend" data-hop="friend"><svg x="178" y="238" width="122" height="140" viewBox="-34 -50 268 306" overflow="visible">${api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g>`;
+    s += `<g data-slot="blanket" data-hop="blanket"><path d="M292,366 C310,360 350,360 372,364 C376,380 376,410 372,428 C362,432 354,424 344,430 C334,436 326,426 316,430 C306,434 298,426 294,428 C290,410 290,382 292,366Z" fill="url(#${pB})" ${S(1.6)}/>` +
+      `<path d="M292,366 C310,360 350,360 372,364 L373,376 C350,372 312,372 291,378Z" fill="${bl.fold}" ${S(1.7)}/></g>`;
+
+    // the life ring on the wall by the porthole
+    s += `<g transform="translate(64 360)"><circle r="34" fill="#f5ecd6" ${S(1.6)}/><circle r="17" fill="#b9d6d3" ${S(1.8)}/>` +
+      [0, 90, 180, 270].map((a) => `<path d="M${f1(17 * Math.cos((a - 22) * Math.PI / 180))},${f1(17 * Math.sin((a - 22) * Math.PI / 180))} L${f1(34 * Math.cos((a - 22) * Math.PI / 180))},${f1(34 * Math.sin((a - 22) * Math.PI / 180))} A34,34 0 0 1 ${f1(34 * Math.cos((a + 22) * Math.PI / 180))},${f1(34 * Math.sin((a + 22) * Math.PI / 180))} L${f1(17 * Math.cos((a + 22) * Math.PI / 180))},${f1(17 * Math.sin((a + 22) * Math.PI / 180))} A17,17 0 0 0 ${f1(17 * Math.cos((a - 22) * Math.PI / 180))},${f1(17 * Math.sin((a - 22) * Math.PI / 180))}Z" fill="#c8644e" ${S(1.6)}/>`).join("") +
+      `<path d="M-30,-16 C-40,-26 -22,-44 0,-44 C22,-44 40,-26 30,-16" fill="none" stroke="#c4a26e" stroke-width="3.4" stroke-linecap="round"/><circle cx="0" cy="-44" r="3.4" fill="${C.woodDark}" ${S(1.8)}/></g>`;
+
+    // Ducks Ahoy!: the washtub with the rubber duck bobbing in it
+    const tx = 74, ty = 520;
+    s += `<path d="M${tx - 44},${ty - 26} H${tx + 44} L${tx + 36},${ty + 10} C${tx + 20},${ty + 16} ${tx - 20},${ty + 16} ${tx - 36},${ty + 10}Z" fill="#8d98a2" ${S(1.6)}/>` +
+      `<path d="M${tx - 40},${ty - 10} C${tx - 20},${ty - 6} ${tx + 20},${ty - 6} ${tx + 40},${ty - 10}" fill="none" stroke="#7c8791" stroke-width="2.4"/>` +
+      `<g class="${anim}rm-ducky"><path d="M${tx - 14},${ty - 26} C${tx - 18},${ty - 34} ${tx - 12},${ty - 40} ${tx - 4},${ty - 36} C${tx},${ty - 42} ${tx + 10},${ty - 40} ${tx + 12},${ty - 32} C${tx + 16},${ty - 30} ${tx + 16},${ty - 26} ${tx + 14},${ty - 26}Z" fill="#d4a843" ${S(1.7)}/>` +
+      `<circle cx="${tx + 6}" cy="${ty - 44}" r="8" fill="#d4a843" ${S(1.7)}/><path d="M${tx + 13},${ty - 45} C${tx + 19},${ty - 46} ${tx + 20},${ty - 41} ${tx + 14},${ty - 40}Z" fill="#d99a4a" ${S(1.8)}/><circle cx="${tx + 8}" cy="${ty - 46}" r="1.8" fill="${INK}"/><ellipse cx="${tx + 4}" cy="${ty - 41}" rx="2.4" ry="1.6" fill="#d89a8f"/></g>` +
+      `<ellipse cx="${tx}" cy="${ty - 26}" rx="44" ry="7" fill="#9fb7cc" ${S(1.8)}/><path d="M${tx - 14},${ty - 26} C${tx - 6},${ty - 24} ${tx + 8},${ty - 24} ${tx + 14},${ty - 26}" fill="#d4a843"/>` +
+      `<path d="M${tx - 14},${ty - 26} C${tx - 6},${ty - 24} ${tx + 8},${ty - 24} ${tx + 14},${ty - 26}" fill="none" ${S(1.8)}/>`;
+
+    // Little Lagoons: a sand bucket and spade, a starfish peeking over the rim now and then
+    const bx = 318, by = 560, bk = api.uid("bucket");
+    s += `<defs><clipPath id="${bk}"><rect x="${bx - 30}" y="${by - 80}" width="60" height="48"/></clipPath></defs>` +
+      `<g clip-path="url(#${bk})"><g class="${anim}rm-peek"><g transform="translate(${bx} ${by - 40})">${star(0, 0, 15, "#d98a6a", 2.2)}<circle cx="-4" cy="-1" r="1.8" fill="${INK}"/><circle cx="4" cy="-1" r="1.8" fill="${INK}"/></g></g></g>` +
+      `<path d="M${bx - 26},${by - 34} H${bx + 26} L${bx + 20},${by} H${bx - 20}Z" fill="#c8644e" ${S(1.6)}/><path d="M${bx - 24},${by - 26} H${bx + 24}" stroke="#e0bc63" stroke-width="4"/>` +
+      `<path d="M${bx - 26},${by - 34} C${bx - 26},${by - 62} ${bx + 26},${by - 62} ${bx + 26},${by - 34}" fill="none" ${S(1.8)}/>` +
+      `<path d="M${bx + 30},${by - 2} L${bx + 48},${by - 50}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${bx + 30},${by - 2} L${bx + 48},${by - 50}" stroke="#e0bc63" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M${bx + 40},${by - 52} L${bx + 56},${by - 46} L${bx + 54},${by - 64} C${bx + 48},${by - 70} ${bx + 40},${by - 64} ${bx + 40},${by - 52}Z" fill="#7d97b5" ${S(1.7)}/>`;
+    // refined: the light from the porthole, falling across the room to the floor; a fern in the corner
+    s += lightShaft("M50,186 L138,108 L372,462 L262,560Z", "M197,446 L361,446 L372,462 L262,560Z", anim);
+    s += potPlant(372, 612, 2.2, "#9e5c38");
+    // something left out: an open book face down by the rug, and a mug of tea beside it
+    s += shadowE(236, 478, 26, 4) + `<path d="M212,476 L222,462 L238,466 L254,462 L262,476 L238,480Z" fill="#4f6688" ${S(1.6)}/><path d="M238,466 V480" stroke="#3e5374" stroke-width="1.5"/><path d="M216,474 L224,464 L238,467" fill="none" stroke="#f5ecd6" stroke-width="1.6"/>` +
+      shadowE(276, 478, 10, 3) + `<path d="M268,478 V462 H284 V478Z" fill="#efe4cc" ${S(1.5)}/><path d="M268,467 H284" stroke="#b85a4a" stroke-width="2.2"/><path d="M284,465 C290,465 290,473 284,473" fill="none" ${S(1.5)}/>`;
+    return s;
+  }
+
+
+  // ---------- the activity: feeding time at the fish tank ----------
+  // The tank up close, with the friend you picked and your ornament. Tap the water and a pinch of food drifts down;
+  // the fish swims over and eats it, and a heart rises. Nothing to keep up with: feed as much or as little as you like.
+  const FEED_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,12 C6,6 14,6 17,12 C14,18 6,18 3,12Z" fill="#d98a4a" ${S(1.6)}/><path d="M17,12 L22,8 V16Z" fill="#d98a4a" ${S(1.6)}/><circle cx="7.5" cy="11" r="1.3" fill="${INK}"/></svg>`;
+  function feed(host) {
+    const el = host.el, red = host.reduced, snd = host.sound;
+    const fi = host.pick("tank"), orn = host.pick("ornament");
+    // the fish you picked, and up to two more of your sea friends keeping it company
+    const all = fishList(), pals = [fi].concat(all.filter((f) => f.id !== fi.id).slice(0, 2));
+    el.innerHTML = `<style>
+      .hf-stage{flex:1 1 auto;min-height:0;position:relative}
+      .hf-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+      .hf-hint{text-align:center;font-weight:900;font-size:15px;color:#7a4e32;margin:0}
+      .hf-bob{animation:hf-bob 3s ease-in-out infinite}
+      .hf-sway{animation:hf-sway 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+      .hf-snail{animation:hf-snail 40s ease-in-out infinite alternate}
+      .hf-heart{animation:hf-heart 1.5s ease-out both}
+      .hf-bub{animation:hf-bub 3.3s linear infinite}
+      .hf-pop{animation:hf-pop 2.4s ease-out both}
+      @keyframes hf-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+      @keyframes hf-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+      @keyframes hf-heart{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+      @keyframes hf-bub{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(-150px);opacity:0}}
+      @keyframes hf-pop{0%{transform:translateY(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translateY(var(--up));opacity:0}}
+    </style><div class="hf-stage" id="hf-stage"></div><p class="hf-hint">Tap the water to feed, or tap a pebble.</p>`;
+    const stage = el.querySelector("#hf-stage");
+    const ratio = stage.clientWidth ? stage.clientHeight / stage.clientWidth : 1;
+    const TW = 320, TH = Math.round(Math.max(250, Math.min(680, 320 * ratio))), TOP = 26, SAND = TH - 40;
+    const kelp = (x, h, w, d) => `<g class="${red ? "" : "hf-sway"}" style="animation-delay:${d}s"><path d="M${x},${SAND} C${x - 6},${SAND - h * .3} ${x + 10},${SAND - h * .55} ${x},${SAND - h * .8} C${x - 4},${SAND - h * .9} ${x + 4},${SAND - h} ${x + 2},${SAND - h}" fill="none" stroke="#5d8a50" stroke-width="${w}" stroke-linecap="round"/></g>`;
+    const leafy = (x, n) => `<g class="${red ? "" : "hf-sway"}" style="animation-delay:-1.7s"><path d="M${x},${SAND} V${SAND - n * 15 - 10}" ${S(1.8)}/>` +
+      Array.from({ length: n }, (_, i) => { const y = SAND - 14 - i * 15, l = i % 2 ? 1 : -1; return `<ellipse cx="${x + l * 12}" cy="${y}" rx="13" ry="7.4" fill="#7d8f55" ${S(1.7)} transform="rotate(${l * 30} ${x + l * 12} ${y})"/>`; }).join("") + `</g>`;
+    const coral = (x) => `<g class="${red ? "" : "hf-sway"}" style="animation-delay:-3s"><path d="M${x},${SAND} V${SAND - 22} M${x},${SAND - 14} L${x - 12},${SAND - 32} M${x},${SAND - 16} L${x + 12},${SAND - 36} M${x - 8},${SAND - 26} L${x - 16},${SAND - 30}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${x},${SAND} V${SAND - 22} M${x},${SAND - 14} L${x - 12},${SAND - 32} M${x},${SAND - 16} L${x + 12},${SAND - 36} M${x - 8},${SAND - 26} L${x - 16},${SAND - 30}" fill="none" stroke="#c98478" stroke-width="5" stroke-linecap="round"/></g>`;
+    const PEB = ["#c98478", "#7d97b5", "#e0bc63", "#a3b58e", "#f5ecd6"];
+    let peb = ""; for (let i = 0, x = 22; x < TW - 18; i++, x += 13) peb += `<ellipse data-peb="${x}" cx="${x}" cy="${SAND + 6 + (i % 2) * 6}" rx="7.4" ry="5" fill="${PEB[i % 5]}" ${S(1.6)}/>`;
+    const snail = `<g transform="translate(${TW - 22} ${SAND - 30})"><g class="${red ? "" : "hf-snail"}" style="--snail:0"><g transform="rotate(-90)"><path d="M-14,4 C-14,-2 8,-2 16,2 C18,4 16,7 12,7 H-12 C-15,7 -16,5 -14,4Z" fill="#ecd2a8" ${S(1.8)}/>` +
+      `<path d="M11,1 L15,-6 M14,2 L19,-3" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/><circle cx="-2" cy="-6" r="10" fill="#c98a62" ${S(1.6)}/><path d="M-2,-6 C-2,-9 3,-9 3,-5 C3,0 -6,0 -7,-6 C-8,-12 2,-16 6,-10" fill="none" stroke="#9e5c38" stroke-width="1.8" stroke-linecap="round"/></g></g></g>`;
+    let s = `<svg id="hf-svg" viewBox="0 0 ${TW} ${TH}" role="img" aria-label="The fish tank"><style>${RF_CSS}.hf-snail{animation-name:hf-snail}@keyframes hf-snail{from{transform:translateY(0)}to{transform:translateY(${-(SAND - TOP - 90)}px)}}</style>` +
+      `<rect x="4" y="${TOP - 8}" width="${TW - 8}" height="${TH - TOP + 4}" rx="14" fill="#e8f2ee" ${S(1.8)}/>` +
+      `<g id="hf-water"><rect x="14" y="${TOP + 4}" width="${TW - 28}" height="${TH - TOP - 18}" fill="#a9cfd2"/><rect x="14" y="${TOP + (SAND - TOP) * .34}" width="${TW - 28}" height="${(SAND - TOP) * .66 + 20}" fill="#8fbcc2"/><rect x="14" y="${TOP + (SAND - TOP) * .68}" width="${TW - 28}" height="${(SAND - TOP) * .32 + 20}" fill="#8fb4bc"/></g>` +
+      lightShaft(`M${f1(TW * .28)},${TOP + 4} L${f1(TW * .44)},${TOP + 4} L${f1(TW * .66)},${SAND} L${f1(TW * .42)},${SAND}Z`, `M${f1(TW * .6)},${TOP + 4} L${f1(TW * .68)},${TOP + 4} L${f1(TW * .86)},${SAND} L${f1(TW * .74)},${SAND}Z`, red ? "" : "rm-anim ") +
+      kelp(34, (SAND - TOP) * .72, 8, -.4) + kelp(50, (SAND - TOP) * .46, 6, -2.2) + kelp(208, (SAND - TOP) * .3, 6, -3.1) + leafy(282, Math.max(3, Math.min(9, Math.round((SAND - TOP) / 60)))) + coral(244) +
+      `<path d="M14,${SAND - 4} C80,${SAND - 12} 220,${SAND - 6} ${TW - 14},${SAND - 12} V${TH - 14} H14Z" fill="#e0cfa8" ${S(1.8)}/>` + peb +
+      `<g transform="translate(104 ${SAND + 2}) scale(2.1)">${ornament(orn.id)}</g>` +
+      (red ? "" : [0, 1.1, 2.2].map((d, i) => `<circle class="hf-bub" style="animation-delay:-${d}s" cx="${100 + i * 8}" cy="${SAND - 70}" r="${5 - i}" fill="#f5ecd6" fill-opacity=".85" stroke="${INK}" stroke-width="1.6"/>`).join("")) +
+      snail + `<g id="hf-food"></g><g id="hf-fishes"></g><g id="hf-fx"></g>` +
+      `<path d="M24,${TOP + 16} L48,${TOP + 10}" stroke="#f5ecd6" stroke-width="4" stroke-linecap="round"/><rect x="0" y="${TOP - 16}" width="${TW}" height="14" rx="6" fill="#4f6688" ${S(1.6)}/></svg>`;
+    stage.innerHTML = s;
+    const svg = stage.querySelector("svg"), food = svg.querySelector("#hf-food"), fx = svg.querySelector("#hf-fx"), box = svg.querySelector("#hf-fishes");
+    const NS = "http://www.w3.org/2000/svg", timers = [], later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
+    const lo = { x: 46, y: TOP + 40 }, hi = { x: TW - 46, y: SAND - 50 };
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    // each fish: its group (moved), its face (turned to swim the way it's going)
+    const fishes = pals.map((p, i) => {
+      const u = fishUrl(p.art), size = i ? 58 : 84, g = document.createElementNS(NS, "g");
+      const f = { p, g, size, x: rnd(lo.x + 30, hi.x - 30), y: lo.y + (hi.y - lo.y) * (.3 + i * .25), right: i % 2 === 0, busy: false };
+      g.innerHTML = `<g class="${red ? "" : "hf-bob"}" style="animation-delay:-${i}s"><g class="hf-face">${u ? `<image href="${u}" x="${-size / 2}" y="${-size / 2}" width="${size}" height="${size}"/>` : ""}</g></g>`;
+      if (!red) g.style.transition = `transform ${i ? 2.2 : 1.3}s ease-in-out`;
+      box.appendChild(g); f.face = g.querySelector(".hf-face"); place(f); return f;
+    });
+    function place(f) { f.g.style.transform = `translate(${f.x.toFixed(1)}px,${f.y.toFixed(1)}px)`; f.face.setAttribute("transform", f.right ? "" : "scale(-1 1)"); }
+    function swim(f, x, y) { f.right = x >= f.x ? (x - f.x > 4 ? true : f.right) : false; f.x = x; f.y = y; place(f); }
+    // between feeds, the fish idle about the tank
+    function idle() { fishes.forEach((f, i) => { if (!f.busy && Math.random() < (i ? .5 : .65)) swim(f, rnd(lo.x, hi.x), rnd(lo.y, hi.y)); }); later(idle, 3200); }
+    if (!red) later(idle, 1800);
+    let busy = 0;
+    const LINES = [`${fi.name} says thank you!`, "Mmm, crunchy flakes.", "Yum yum!", "A happy fish!", "Glub glub (that means yum)."];
+    function sprinkle(x, y) {
+      x = Math.max(lo.x, Math.min(hi.x, x)); const ty = Math.max(lo.y + 10, Math.min(hi.y, y));
+      const g = document.createElementNS(NS, "g");
+      g.innerHTML = [[-8, 0, "#d99a4a"], [0, -6, "#c8453c"], [8, 2, "#d4a843"]].map(([dx, dy, c], i) => `<rect x="${x + dx - 3}" y="${dy - 3}" width="6" height="6" rx="1.6" fill="${c}" stroke="${INK}" stroke-width="1.2" transform="rotate(${i * 30} ${x + dx} ${dy})"/>`).join("");
+      g.style.transform = `translate(0px,${TOP + 6}px)`; if (!red) g.style.transition = "transform 1.6s ease-in";
+      food.appendChild(g); busy++;
+      snd.tone(1400, 0, .05, { vol: .2 }); snd.tone(1700, .06, .05, { vol: .2 });
+      requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(0px,${ty}px)`; }));
+      const f = fishes.filter((q) => !q.busy).sort((a, b) => Math.hypot(a.x - x, a.y - ty) - Math.hypot(b.x - x, b.y - ty))[0] || fishes[0];
+      f.busy = true;
+      later(() => {
+        swim(f, x + (x >= f.x ? -f.size * .36 : f.size * .36), ty);
+        later(() => {
+          g.remove(); busy--; f.busy = false;
+          snd.notes([[660, 0, .4], [880, .4, .6]], 300);
+          const h = document.createElementNS(NS, "g"), hx = x, hy = ty - 26;
+          h.innerHTML = `<g class="${red ? "" : "hf-heart"}"><path d="M${hx},${hy + 8} C${hx - 14},${hy - 2} ${hx - 8},${hy - 14} ${hx},${hy - 6} C${hx + 8},${hy - 14} ${hx + 14},${hy - 2} ${hx},${hy + 8}Z" fill="#c98478" ${S(1.6)}/></g>`;
+          fx.appendChild(h); later(() => h.remove(), red ? 1200 : 1600);
+          if (Math.random() < .45) host.say(f.face, [f === fishes[0] ? LINES[Math.floor(Math.random() * LINES.length)] : `${f.p.name} says yum!`]);
+        }, red ? 200 : (f === fishes[0] ? 1350 : 2250));
+      }, red ? 100 : 700);
+    }
+    // a tapped pebble lets out a bubble that wobbles up to the top
+    function bubble(x) {
+      const b = document.createElementNS(NS, "g"), r = rnd(6, 9);
+      b.innerHTML = `<circle class="${red ? "" : "hf-pop"}" style="--up:${-(SAND - TOP - 10)}px" cx="${x}" cy="${SAND - 4}" r="${r.toFixed(1)}" fill="#f5ecd6" fill-opacity=".85" stroke="${INK}" stroke-width="1.8"/>`;
+      fx.appendChild(b); later(() => b.remove(), red ? 900 : 2400);
+      snd.tone(rnd(500, 700), 0, .12, { type: "sine", slide: 900, vol: .3 });
+    }
+    svg.addEventListener("click", (e) => {
+      const pe = e.target.closest && e.target.closest("[data-peb]");
+      if (pe) { bubble(+pe.getAttribute("data-peb")); return; }
+      if (busy > 2) return;
+      const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse());
+      if (q.y > SAND - 6) { bubble(Math.max(22, Math.min(TW - 22, q.x))); return; }
+      sprinkle(q.x, q.y);
+    });
+    return () => timers.forEach(clearTimeout);
+  }
+
+  // ---------- picker tiles (viewBox 0 0 80 80) ----------
+  const sea = `<rect x="4" y="4" width="72" height="72" rx="14" fill="#cfe3e6" ${S(1.8)}/><path d="M4,52 H76 V62 C76,70 70,76 62,76 H18 C10,76 4,70 4,62Z" fill="#6f9fb0" ${S(1.7)}/>`;
+  const boatTile = (o) => sea + boat(o.id, 40, 56, .95);
+  const shellTile = (o) => `<rect x="6" y="52" width="68" height="8" rx="3" fill="${C.wood}" ${S(1.7)}/>` + shells(o.id, 40, 53, .95);
+  const blanketTile = (o, api) => { const id = api.uid("bl"); return `<defs>${pattern(id, o, 1.2)}</defs><rect x="6" y="10" width="68" height="62" rx="12" fill="url(#${id})" ${S(1.6)}/><path d="M6,24 V22 C6,15 11,10 18,10 H62 C69,10 74,15 74,22 V24Z" fill="${o.fold}" ${S(1.8)}/>`; };
+  const friendTile = (o, api) => `<svg x="-2" y="0" width="84" height="80" viewBox="-34 -50 268 306">${api.plush(o.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
+  const lanternTile = (o) => lantern(o, 40, 6, 1.06);
+  const ornTile = (o) => `<rect x="4" y="8" width="72" height="64" rx="10" fill="#8fbcc2" ${S(1.8)}/><path d="M5,60 H75 V62 C75,67 71,71 66,71 H14 C9,71 5,67 5,62Z" fill="#e0cfa8"/><g transform="translate(40 64) scale(1.25)">${ornament(o.id)}</g>`;
+  const garTile = (o, api) => { const id = api.uid("gt"); return `<defs><clipPath id="${id}"><rect x="4" y="4" width="72" height="72" rx="14"/></clipPath></defs><g clip-path="url(#${id})"><rect x="4" y="4" width="72" height="72" fill="#b9d6d3"/><rect x="0" y="0" width="80" height="14" fill="${C.woodDark}"/><g transform="translate(-24 6) scale(.62)">${garland(o.id)}</g></g><rect x="4" y="4" width="72" height="72" rx="14" fill="none" ${S(1.8)}/>`; };
+  const hangTile = (o) => `<g transform="translate(40 46) scale(.72)">${hanging(o.id)}</g>`;
+  const rugTile = (o) => `<g transform="translate(-17 -274) scale(.3 .6)">${rug(o, 190, 530)}</g>`;
+  const seatTile = (o, api) => `<g transform="translate(-49 -80) scale(.32)">${seat(o, api)}</g>`;
+  const tankTile = (o) => { const u = fishUrl(o.art); return `<rect x="4" y="8" width="72" height="64" rx="10" fill="#8fb4bc" ${S(1.8)}/>` + (u ? `<image href="${u}" x="8" y="8" width="64" height="64"/>` : ""); };
+
+  const clipTile = (api, inner) => { const id = api.uid("tc"); return `<defs><clipPath id="${id}"><rect x="6" y="6" width="68" height="68" rx="14"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g><rect x="6" y="6" width="68" height="68" rx="14" fill="none" ${S(2.2)}/>`; };
+
+  R.add({
+    id: ROOM, title: "The Boathouse", sub: "at the Harbour", building: "harbour", view: [W, H], mark: MARK, needs: ["plush", "fish", "ffart"],
+    slots: [
+      { id: "boat", label: "Boat", options: BOATS, tile: boatTile, pickTitle: "Which boat is out in the harbour?" },
+      { id: "tank", label: "Fish Tank", tile: tankTile, pickTitle: "Who lives in the fish tank?", get options() { return fishList(); } },
+      { id: "friend", label: "Friend", options: FRIENDS, tile: friendTile, pickTitle: "Who sits on the window seat?" },
+      { id: "blanket", label: "Blanket", options: BLANKETS, tile: blanketTile },
+      { id: "shells", label: "Shells", options: SHELLS, tile: shellTile, pickTitle: "Pick your shell collection" },
+      { id: "lantern", label: "Lantern", options: LANTERNS, tile: lanternTile },
+      { id: "ornament", label: "Tank Ornament", options: ORNAMENTS, tile: ornTile, pickTitle: "What's in the fish tank?" },
+      { id: "seat", label: "Seat", options: SEATS, tile: seatTile, pickTitle: "Pick your seat" },
+      { id: "rug", label: "Rug", options: RUGS, tile: rugTile, pickTitle: "Pick your rug" },
+      { id: "garland", label: "Garland", options: GARLANDS, tile: garTile, pickTitle: "What hangs from the rope?" },
+      { id: "hanging", label: "On the Wall", options: HANGINGS, tile: hangTile, pickTitle: "What hangs on the wall?" },
+      { id: "wall", label: "Wall", options: HWALLS, tile: (o, api) => clipTile(api, wallR(o, api.uid("wt"), 0, 0, 80, 80)), pickTitle: "Pick your walls" },
+      { id: "floor", label: "Floor", options: HFLOORS, tile: (o, api) => clipTile(api, `<g transform="translate(0 6) scale(.62)">${floorR(o, 0, 0, 130, 120)}</g>`), pickTitle: "Pick your floor" },
+    ],
+    groups: [
+      { id: "water", label: "By the Water", slots: ["boat", "tank", "ornament", "shells"] },
+      { id: "cozy", label: "Cozy", slots: ["seat", "friend", "blanket", "rug", "lantern"] },
+      { id: "room", label: "Room", slots: ["wall", "floor", "garland", "hanging"] },
+    ],
+    activities: [{ id: "feed", label: "Feed the Fish", title: "Feeding Time", sub: "at the fish tank", icon: FEED_ICON, pin: { x: 3, y: 97 }, open: feed }],
+    draw,
+  });
+})();
