@@ -92,6 +92,22 @@
   };
   room(0, at.nook);
   room(at.home + 10, N);
+  // the reading room's floor (Mr. Picky pass): piles of books left about, a big floor cushion with a book and cocoa,
+  // pencils, teacups: something every few pieces either side, at every distance
+  let fv = 0;
+  const floorBits = (a, b, both) => {
+    for (let i = a + 7; i < b - 4; i += 11, fv++) {
+      if (Math.abs(i - START) < 6) continue;
+      const k = fv % 6;
+      if (k === 0 || k === 3) S(i, "libpile" + (fv % 3), 2.05);
+      else if (k === 1) S(i, "libcush" + (fv % 2), 2.35);
+      else if (k === 2) S(i, "libpens", 2.2);
+      else if (k === 4) S(i, "libcup", 1.95, { ph: i });
+      else S(i, "libpile" + ((fv + 1) % 3), 2.6);
+      if (both && fv % 2 === 0) S(i + 5, fv % 4 === 0 ? "libpile" + ((fv >> 1) % 3) : "libcup", -1.95, { ph: i });
+    }
+  };
+  floorBits(0, at.nook, true); floorBits(at.home + 10, N, true); floorBits(at.clock + 34, at.home + 10, true);
   S(at.start + 60, "libbglobe", 3.0, { ph: 0 });
   S(at.home + 126, "libbglobe", -2.95, { ph: 2 });
   // THE READING NOOK: the wingback chair, the tea table set with china, cookies and a teapot, the banker's lamp on its
@@ -105,6 +121,7 @@
   S(at.nook + 96, "libjar", 1.75, { ph: 3, v: 1 });
   S(at.nook + 106, "libflamp", 1.9, { ph: 2 });
   S(at.nook - 6, "libnsign", 2.0);
+  S(at.nook + 30, "libcush1", 2.1); S(at.nook + 66, "libpile0", 2.0); S(at.nook + 92, "libpens", 2.2); S(at.nook + 47, "libpile2", -1.95); S(at.nook + 79, "libcup", -1.9, { ph: 4 });
   // THE AISLE: towering shelves both sides, two book arches spanning it over your head, the rolling ladder gliding to and
   // fro on the right, the bookworm peeking out of a gap, brass beetle bookends, firefly jars, the dominoes
   shelves(at.aisle, at.spiral + 6, -2.75); shelves(at.aisle + 1, at.spiral + 6, 2.75);
@@ -115,6 +132,7 @@
   S(at.aisle + 176, "libworm", 1.98, { ph: 2 });
   for (let i = at.aisle + 14; i < at.spiral - 6; i += 30) S(i, "libjar", (i % 60 < 30 ? 1 : -1) * 1.9, { ph: i * 0.3, v: (i / 30 | 0) % 3 });
   S(at.aisle - 4, "libdsign", -2.0);
+  for (const [k, x, v] of [[22, 1.95, 1], [84, -1.95, 2], [110, 1.95, 0], [164, -1.95, 1]]) S(at.aisle + k, "libpile" + v, x);
   // THE SPIRAL STAIRCASE: the column of books on your left (a panel every 3 pieces), the banister on your right (a
   // turned baluster every 3), a candle sconce now and then; the staircase itself rising ahead as you reach it
   S(at.spiral + 4, "libstair", -2.2, { seg: at.spiral + 4 });

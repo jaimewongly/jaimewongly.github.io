@@ -218,31 +218,52 @@ window.LIBRARY = (() => {
       }
     }, 0.8);
   }
-  // A BOOK ARCH over the aisle (1700 x 1300, for 7400 world): two pillars of books lying flat, an arch of books standing
+  // A BOOK ARCH over the aisle (1700 x 760, for 7550 world; Mr. Picky pass: a low basket-handle arch so it stays in view): two pillars of books lying flat, an arch of books standing
   // round it on end like the stones of a bridge, a golden keystone book, a candle and a fern on top
-  const BA = { w: 1700, h: 1020, cx: 850, cy: 620, rIn: 400, rOut: 590, key: [850, 40] };
+  // (redrawn in the Mr. Picky pass: lower, so its crown reads as you come and drive under it, and plainly made of books:
+  // each one its own thickness and height, a dark gap and a page edge between neighbours, gold bands and titles on the
+  // fat ones, a jagged top line like a real row of books rather than a smooth fan; the pillars are stacks of books lying
+  // flat with their titles, a gold-tooled board across the top of each)
+  const BA = { w: 1700, h: 760, cx: 850, cy: 520, rx: 452, ry: 278, thick: 188, cand: [150, 500], fern: [1550, 500] };
   function bookArch(v) {
     return bake(BA.w, BA.h, (g) => {
       seed = 11 + v;
-      for (const px of [250, 1450]) {   // the pillars
+      const tops = [];
+      for (const px of [250, 1450]) {   // the pillars: books lying flat, a little uneven
         let b = BA.h - 4, k = 0;
-        while (b > BA.cy + 30) { const hh = 52 + rnd() * 30, ww = 400 + rnd() * 40 - k % 2 * 30; flatBook(g, px + (k % 2 ? 10 : -10), b, ww, hh, (k * 5 + (px > 800 ? 3 : 0) + v) % 12, k * 17 + px + v); b -= hh; k++; }
-        rr(g, px - 230, b - 26, 460, 30, 8); fs(g, WALD, 6);
+        while (b > BA.cy + 40) { const hh = 48 + rnd() * 26, ww = 290 + rnd() * 30 - (k % 2) * 20; flatBook(g, px + (k % 2 ? 8 : -8) + (rnd() - 0.5) * 10, b, ww, hh, (k * 5 + (px > 800 ? 3 : 0) + v) % 12, k * 17 + px + v, { pages: px < 800 ? 1 : -1 }); b -= hh; k++; }
+        rr(g, px - 170, b - 30, 340, 34, 8); fs(g, WALD, 6); g.strokeStyle = GOLD; g.lineWidth = 4; g.beginPath(); g.moveTo(px - 156, b - 14); g.lineTo(px + 156, b - 14); g.stroke();
+        tops.push(b - 30);
       }
-      // the arch: books standing round it, spines facing you
-      const n = 19;
-      for (let k = 0; k < n; k++) {
-        const a = Math.PI - (k + 0.5) / n * Math.PI, w = (BA.rIn + 30) * Math.PI / n * 1.02, bx = BA.cx + Math.cos(a) * BA.rIn, by = BA.cy - Math.sin(a) * BA.rIn;
-        if (k === (n - 1) / 2) continue;
-        spine(g, bx - w / 2, by, w, BA.rOut - BA.rIn, [0, 1, 2, 9, 3, 1, 0, 2, 4][(k + v) % 9], k * 29 + v * 5, { lean: Math.PI / 2 - a, plain: true });
+      BA.cand = [150, tops[0]]; BA.fern = [1550, tops[1]];
+      // the arch: a low basket-handle arch of books standing on end round it, spines facing you, every one different
+      const E = (t) => [BA.cx + Math.cos(t) * BA.rx, BA.cy - Math.sin(t) * BA.ry];
+      const nrm = (t) => Math.atan2(Math.sin(t) / BA.ry, Math.cos(t) / BA.rx);   // the outward normal's angle (maths way up)
+      const books = []; let t0 = Math.PI, k = 0;
+      while (t0 > 0.001) {   // walk the inner edge, a book at a time (each 40-84 px thick along it)
+        const wpx = 40 + rnd() * 44; let t1 = t0, len = 0;
+        while (t1 > 0 && len < wpx) { const p0 = E(t1); t1 -= 0.004; const p1 = E(t1); len += Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); }
+        t1 = Math.max(0, t1);
+        books.push({ t: (t0 + t1) / 2, w: len, ci: (k * 7 + v * 3 + ((rnd() * 4) | 0)) % 12, tall: BA.thick + (rnd() - 0.4) * 56, k });
+        t0 = t1; k++;
       }
-      // the keystone: a fat golden book
-      const kw = 112; spine(g, BA.cx - kw / 2, BA.cy - BA.rIn + 8, kw, BA.rOut - BA.rIn + 30, 3, 77, { title: v ? "Fairy Tales" : "Wonders" });
-      // on top: a candle in a brass holder (its flame live) and a little fern
-      rr(g, 300, BA.cy - 330, 60, 120, 8); fs(g, CREAM, 5); ell(g, 330, BA.cy - 206, 70, 16); fs(g, GOLD, 5);
-      rr(g, 1330, BA.cy - 250, 90, 64, 14); fs(g, TERRA, 5); for (const a of [-2.6, -2.0, -1.5, -1.0, -0.5]) { g.beginPath(); g.ellipse(1375 + Math.cos(a) * 54, BA.cy - 262 + Math.sin(a) * 50, 52, 15, a, 0, Math.PI * 2); fs(g, LEAF, 4); }
+      const mid = books.reduce((m, b, n) => (Math.abs(b.t - Math.PI / 2) < Math.abs(books[m].t - Math.PI / 2) ? n : m), 0);
+      // the dark behind them (the gaps between the books show it)
+      g.beginPath(); g.ellipse(BA.cx, BA.cy, BA.rx + BA.thick - 30, BA.ry + BA.thick - 30, 0, Math.PI, 0); g.ellipse(BA.cx, BA.cy, BA.rx + 6, BA.ry + 6, 0, 0, Math.PI, true); g.closePath(); g.fillStyle = "#3a2420"; g.fill();
+      books.forEach((b, n) => {
+        if (n === mid) return;
+        const [bx, by] = E(b.t), w = b.w - 4;
+        spine(g, bx - w / 2, by, w, b.tall, b.ci, b.k * 29 + v * 5 + 3, { lean: Math.PI / 2 - nrm(b.t), plain: w < 54, label: n % 5 === 2 });
+      });
+      // the keystone: a fat golden book, taller than the rest, with its title
+      const kb = books[mid], kw = 128, [kbx, kby] = E(kb.t);
+      spine(g, kbx - kw / 2, kby, kw, BA.thick + 40, 3, 77, { title: v ? "Fairy Tales" : "Wonders", lean: Math.PI / 2 - nrm(kb.t) });
+      // a candle in a brass holder on the left pillar (its flame live), a little fern on the right one
+      const [cx0, cy0] = BA.cand; rr(g, cx0 - 26, cy0 - 110, 52, 110, 8); fs(g, CREAM, 5); ell(g, cx0, cy0 - 4, 60, 14); fs(g, GOLD, 5);
+      g.beginPath(); g.moveTo(cx0, cy0 - 110); g.lineTo(cx0, cy0 - 126); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      const [fx, fy] = BA.fern; rr(g, fx - 44, fy - 64, 88, 64, 14); fs(g, TERRA, 5); for (const a of [-2.6, -2.0, -1.5, -1.0, -0.5]) { g.beginPath(); g.ellipse(fx + Math.cos(a) * 50, fy - 76 + Math.sin(a) * 46, 48, 14, a, 0, Math.PI * 2); fs(g, LEAF, 4); }
       // the gold chain down from the keystone for the firefly lantern
-      g.beginPath(); g.moveTo(BA.cx, BA.cy - BA.rIn + 8); g.lineTo(BA.cx, BA.cy - BA.rIn + 90); g.strokeStyle = GOLDD; g.lineWidth = 6; g.setLineDash([10, 6]); g.stroke(); g.setLineDash([]);
+      g.beginPath(); g.moveTo(BA.cx, BA.cy - BA.ry + 8); g.lineTo(BA.cx, BA.cy - BA.ry + 60); g.strokeStyle = GOLDD; g.lineWidth = 6; g.setLineDash([10, 6]); g.stroke(); g.setLineDash([]);
     }, 0.72);
   }
   // THE BOOKWORM: a book standing up with a round hole in its spine (the caterpillar peeks out live)
@@ -412,6 +433,88 @@ window.LIBRARY = (() => {
       g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(30, 70, 340, 20); g.restore();
       rr(g, 24, 196, 352, 22, 10); fs(g, GOLD, 5);
     }, 1.5);
+  }
+  // ---------- the reading room's floor (Mr. Picky pass: a fuller midground) ----------
+  // a pile of books left on the floor (600 x 560, for 1100 world): four or five lying flat, a little askew, and on top
+  // v 0 a teacup on its saucer, v 1 a pair of round spectacles folded on an open book, v 2 a book left open face down
+  function floorPile(v) {
+    return bake(600, 560, (g) => {
+      shadow(g, 300, 552, 270, 10);
+      seed = 300 + v * 17; let b = 550, k = 0;
+      const n = 4 + (v % 2);
+      while (k < n) { const hh = 44 + rnd() * 26, ww = 470 - k * 34 - rnd() * 40, ox = (rnd() - 0.5) * 50; flatBook(g, 300 + ox, b, ww, hh, (k * 5 + v * 4 + 2) % 12, k * 19 + v * 11 + 5); b -= hh; k++; }
+      if (v === 0) {   // a teacup on its saucer, a curl of tea showing
+        ell(g, 300, b - 6, 110, 18); fs(g, CREAM, 5); ell(g, 300, b - 10, 70, 9); g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke();
+        g.beginPath(); g.arc(388, b - 66, 30, -1.2, 1.3); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 8; g.stroke();
+        g.beginPath(); g.moveTo(216, b - 110); g.lineTo(384, b - 110); g.lineTo(372, b - 50); g.quadraticCurveTo(300, b + 6, 228, b - 50); g.closePath(); fs(g, CREAM, 6);
+        ell(g, 300, b - 110, 84, 12); g.fillStyle = "#a8643a"; g.fill(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        g.beginPath(); g.moveTo(222, b - 96); g.lineTo(378, b - 96); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke();
+        circ(g, 300, b - 66, 16); fs(g, ROSE, 4); circ(g, 300, b - 66, 6); g.fillStyle = BURG; g.fill();
+      } else if (v === 1) {   // an open book, a pair of round spectacles folded on it
+        g.beginPath(); g.moveTo(170, b); g.quadraticCurveTo(230, b - 40, 300, b - 18); g.quadraticCurveTo(370, b - 40, 430, b); g.closePath(); fs(g, PAGE, 5);
+        g.beginPath(); g.moveTo(300, b - 18); g.lineTo(300, b); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+        for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(196, b - 10 - q * 7); g.lineTo(280, b - 20 - q * 7); g.moveTo(320, b - 20 - q * 7); g.lineTo(404, b - 10 - q * 7); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 3; g.stroke(); }
+        for (const x of [260, 340]) { ell(g, x, b - 40, 34, 26); g.fillStyle = "rgba(200,230,245,.6)"; g.fill(); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke(); ell(g, x - 10, b - 48, 8, 5, -0.5); g.fillStyle = "rgba(255,255,255,.8)"; g.fill(); }
+        g.beginPath(); g.moveTo(286, b - 46); g.quadraticCurveTo(300, b - 58, 314, b - 46); g.strokeStyle = GOLDD; g.lineWidth = 6; g.stroke();
+        g.beginPath(); g.moveTo(226, b - 38); g.lineTo(186, b - 30); g.moveTo(374, b - 38); g.lineTo(414, b - 30); g.strokeStyle = GOLDD; g.lineWidth = 6; g.stroke();
+      } else {   // a book left open face down, a ribbon hanging out of it
+        g.beginPath(); g.moveTo(170, b); g.lineTo(300, b - 120); g.lineTo(430, b); g.closePath(); fs(g, BURG, 6);
+        g.beginPath(); g.moveTo(186, b - 4); g.lineTo(300, b - 108); g.lineTo(414, b - 4); g.strokeStyle = PAGE; g.lineWidth = 8; g.stroke();
+        g.beginPath(); g.moveTo(300, b - 120); g.lineTo(300, b - 132); g.strokeStyle = O; g.lineWidth = 14; g.stroke();
+        for (const x of [236, 364]) { g.beginPath(); g.moveTo(x, b - 56 + (x > 300 ? -2 : 2)); g.lineTo(x + (x > 300 ? 30 : -30), b - 30); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke(); }
+        words(g, "Tales", 238, b - 38, 70, 22, GOLDL);
+        g.beginPath(); g.moveTo(330, b - 2); g.quadraticCurveTo(350, b + 10, 340, b + 4); g.strokeStyle = TEAL; g.lineWidth = 9; g.stroke();
+      }
+    }, 1.1);
+  }
+  // a big round floor cushion (760 x 440, for 1700 world): tufted velvet with gold buttons, piping and corner tassels, an
+  // open book left on it and a little mug of cocoa
+  function cushion(v) {
+    return bake(760, 440, (g) => {
+      shadow(g, 380, 430, 340, 12);
+      const [c, cd] = v ? [MUST, "#b98528"] : [BURG, BURGD];
+      const body = () => { g.beginPath(); g.moveTo(60, 300); g.quadraticCurveTo(40, 180, 160, 160); g.quadraticCurveTo(380, 120, 600, 160); g.quadraticCurveTo(720, 180, 700, 300); g.quadraticCurveTo(720, 400, 600, 410); g.quadraticCurveTo(380, 440, 160, 410); g.quadraticCurveTo(40, 400, 60, 300); g.closePath(); };
+      body(); g.fillStyle = c; g.fill();
+      g.save(); body(); g.clip();
+      g.fillStyle = cd; g.fillRect(40, 330, 700, 120);
+      g.fillStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.ellipse(330, 200, 240, 36, -0.04, 0, Math.PI * 2); g.fill();
+      for (const [x, y] of [[220, 250], [380, 236], [540, 250], [300, 320], [460, 320]]) { for (const a of [0.5, 2.6, 3.7, 5.8]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 60, y + Math.sin(a) * 26); g.strokeStyle = "rgba(60,20,20,.25)"; g.lineWidth = 5; g.stroke(); } circ(g, x, y, 10); fs(g, GOLD, 3); }
+      g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      g.beginPath(); g.moveTo(64, 304); g.quadraticCurveTo(380, 352, 696, 304); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke();
+      for (const x of [74, 686]) { circ(g, x, 304, 14); fs(g, GOLD, 4); g.beginPath(); g.moveTo(x, 316); g.lineTo(x + (x < 380 ? -10 : 10), 372); g.strokeStyle = GOLDD; g.lineWidth = 10; g.stroke(); }
+      // the open book on it
+      g.beginPath(); g.moveTo(210, 196); g.quadraticCurveTo(280, 150, 360, 178); g.quadraticCurveTo(440, 150, 510, 196); g.lineTo(500, 214); g.quadraticCurveTo(430, 180, 360, 200); g.quadraticCurveTo(290, 180, 220, 214); g.closePath(); fs(g, PAGE, 5);
+      g.beginPath(); g.moveTo(360, 178); g.lineTo(360, 200); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(240, 194 - q * 9); g.quadraticCurveTo(290, 176 - q * 9, 344, 186 - q * 9); g.moveTo(376, 186 - q * 9); g.quadraticCurveTo(430, 176 - q * 9, 486, 194 - q * 9); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 3; g.stroke(); }
+      g.beginPath(); g.moveTo(360, 200); g.quadraticCurveTo(366, 232, 356, 252); g.strokeStyle = TEAL; g.lineWidth = 7; g.stroke();
+      // a little mug of cocoa
+      rr(g, 560, 120, 70, 76, 14); fs(g, TEAL, 5); g.beginPath(); g.arc(634, 156, 18, -1.3, 1.3); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = TEAL; g.lineWidth = 6; g.stroke();
+      ell(g, 595, 122, 32, 7); g.fillStyle = "#8a5236"; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      circ(g, 582, 118, 9); g.fillStyle = CREAM; g.fill(); circ(g, 602, 120, 8); g.fill();
+    }, 1.1);
+  }
+  // pencils lying on the floor (720 x 280, for 1500 world): three hexagonal pencils, sharpened, a little curl of shavings
+  function pencils() {
+    return bake(720, 280, (g) => {
+      shadow(g, 360, 262, 320, 10);
+      const pencil = (x0, y0, x1, y1, c, cd, w) => {
+        const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+        g.save(); g.translate(x0, y0); g.rotate(a);
+        rr(g, 0, -w / 2, L * 0.07, w, 6); fs(g, "#ff9fb2", 4);
+        rr(g, L * 0.06, -w / 2, L * 0.07, w, 2); fs(g, GOLD, 4); g.beginPath(); for (const f of [0.08, 0.1, 0.12]) { g.moveTo(L * f, -w / 2); g.lineTo(L * f, w / 2); } g.strokeStyle = GOLDD; g.lineWidth = 3; g.stroke();
+        rr(g, L * 0.13, -w / 2, L * 0.68, w, 0); g.fillStyle = c; g.fill(); g.fillStyle = cd; g.fillRect(L * 0.13, w * 0.12, L * 0.68, w * 0.38); g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(L * 0.13, -w * 0.4, L * 0.68, w * 0.14);
+        g.strokeStyle = O; g.lineWidth = 4; g.strokeRect(L * 0.13, -w / 2, L * 0.68, w);
+        g.beginPath(); g.moveTo(L * 0.81, -w / 2); g.lineTo(L * 0.97, -w * 0.08); g.lineTo(L * 0.97, w * 0.08); g.lineTo(L * 0.81, w / 2); g.closePath(); fs(g, "#f3d9a8", 4);
+        g.beginPath(); g.moveTo(L * 0.93, -w * 0.18); g.lineTo(L, 0); g.lineTo(L * 0.93, w * 0.18); g.closePath(); fs(g, "#4a3a3a", 3);
+        words(g, "HB", L * 0.45, 0, L * 0.1, w * 0.5, GOLDL);
+        g.restore();
+      };
+      pencil(70, 190, 520, 150, "#ffd45e", "#f0b83a", 40);
+      pencil(200, 240, 680, 228, BURG, BURGD, 40);
+      pencil(110, 110, 560, 80, "#5a78b8", "#435f99", 38);
+      for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(600 + k * 26, 196 - k * 8, 22, 10, 0.3, 0, Math.PI * 1.6); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#f3d9a8"; g.lineWidth = 4; g.stroke(); }
+    }, 1.2);
   }
   // a globe's stand (500 x 800, for 1600 world on the desk, 2600 on the floor): a tripod of turned legs, a ring, a brass
   // meridian half-ring (the globe itself spins live in it)
@@ -867,55 +970,80 @@ window.LIBRARY = (() => {
   }
 
   // ---------- THE GRANDFATHER CLOCK ----------
-  // (760 x 2000, at 0.95, for 6400 world): a walnut moon-dial clock in the style of Spot of Tea's own: bracket feet, a
-  // plinth with the arch you drive through (a gold keystone, carved rosettes, a fan inlay, a "Tick Tock" plaque), the
-  // trunk with its glass door (the brass weights on their chains; the pendulum swings live), the hood with a square
-  // brass dial plate (the real time, live), the painted night arch over it (a gold moon and stars), the scroll top and
-  // its gold finials
-  const CK = { w: 760, h: 2000, arch: { hw: 250, spring: 1640, rise: 200 }, pivot: [380, 700], rod: 400, door: [214, 690, 546, 1190], dial: [380, 492, 128] };
+  // (1000 x 1500, at 0.95, for 6000 world; redrawn squat in the Mr. Picky pass so its dial and crown stay in view as you
+  // come and drive through, instead of only its legs): a walnut moon-dial clock in the style of Spot of Tea's own: bracket
+  // feet, a wide plinth with the arch you drive through (a gold frame and keystone, carved pilasters with rosettes, a
+  // "Tick Tock" plaque), the trunk with its glass door (the brass weights on their chains; the pendulum swings live), the
+  // hood with its turned columns and a square brass dial plate (the real time, live, with a ring of tiny moon phases),
+  // the painted night lunette over it (a gold moon and stars), the scroll top and its gold finials
+  const CK = { w: 1000, h: 1500, arch: { hw: 340, spring: 1190, rise: 170 }, pivot: [500, 560], rod: 190, door: [320, 535, 680, 850], dial: [500, 356, 128] };
   function clock() {
     return bake(CK.w, CK.h, (g) => {
-      const C = 380, R = (x, y, w, h, f, r, lw) => { rr(g, x, y, w, h, r == null ? 10 : r); fs(g, f, lw == null ? 8 : lw); };
+      const C = 500, R = (x, y, w, h, f, r, lw) => { rr(g, x, y, w, h, r == null ? 10 : r); fs(g, f, lw == null ? 8 : lw); };
       // the feet and the base moulding
-      for (const x of [40, 640]) { g.beginPath(); g.moveTo(x, 1930); g.lineTo(x + 80, 1930); g.lineTo(x + 80, 1996); g.quadraticCurveTo(x + 40, 1960, x, 1996); g.closePath(); fs(g, WALD, 7); }
-      R(20, 1890, 720, 50, WALL2, 12);
-      // the plinth
-      R(36, 1280, 688, 620, WAL, 10, 10);
-      g.save(); rr(g, 36, 1280, 688, 620, 10); g.clip(); grain(g, 36, 1290, 688, 600, "rgba(60,30,15,.2)", 9, 4); g.restore();
-      for (const x of [76, 560]) { R(x, 1330, 124, 520, WALD, 12, 6); circ(g, x + 62, 1420, 30); fs(g, GOLD, 5); circ(g, x + 62, 1420, 12); fs(g, GOLDD, 3); }
-      // the arch's gold frame and keystone
+      for (const x of [40, 860]) { g.beginPath(); g.moveTo(x, 1436); g.lineTo(x + 100, 1436); g.lineTo(x + 100, 1496); g.quadraticCurveTo(x + 50, 1460, x, 1496); g.closePath(); fs(g, WALD, 7); }
+      R(16, 1396, 968, 48, WALL2, 12);
+      g.fillStyle = "rgba(255,255,255,.22)"; g.fillRect(30, 1404, 940, 8);
+      // the plinth, its grain, the carved pilasters either side of the arch
+      R(36, 896, 928, 510, WAL, 10, 10);
+      g.save(); rr(g, 36, 896, 928, 510, 10); g.clip(); grain(g, 36, 906, 928, 490, "rgba(60,30,15,.2)", 8, 4); g.restore();
+      for (const x of [56, 874]) {
+        R(x, 930, 70, 450, WALD, 12, 6);
+        g.save(); rr(g, x, 930, 70, 450, 12); g.clip(); for (let k = 0; k < 3; k++) { g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(x + 12 + k * 18, 930, 6, 450); } g.restore();
+        circ(g, x + 35, 980, 24); fs(g, GOLD, 5); circ(g, x + 35, 980, 9); fs(g, GOLDD, 3);
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; ell(g, x + 35 + Math.cos(a) * 15, 980 + Math.sin(a) * 15, 6, 4, a); g.fillStyle = GOLDL; g.fill(); }
+        R(x - 8, 1350, 86, 36, WALL2, 8, 5);
+      }
+      // the arch's gold frame (a bead moulding round it) and its keystone
       const A2 = CK.arch;
-      g.beginPath(); g.moveTo(C - A2.hw - 30, 1900); g.lineTo(C - A2.hw - 30, A2.spring); g.ellipse(C, A2.spring, A2.hw + 30, A2.rise + 30, 0, Math.PI, 0); g.lineTo(C + A2.hw + 30, 1900); g.closePath(); fs(g, GOLD, 9);
-      for (let k = 0; k <= 10; k++) { const a = Math.PI + k * Math.PI / 10; circ(g, C + Math.cos(a) * (A2.hw + 15), A2.spring + Math.sin(a) * (A2.rise + 15), 6); g.fillStyle = GOLDD; g.fill(); }
-      g.beginPath(); g.moveTo(C - 40, A2.spring - A2.rise - 50); g.lineTo(C + 40, A2.spring - A2.rise - 50); g.lineTo(C + 26, A2.spring - A2.rise + 10); g.lineTo(C - 26, A2.spring - A2.rise + 10); g.closePath(); fs(g, GOLDL, 7);
-      // the fan inlay and the plaque above the arch
-      g.beginPath(); g.arc(C, 1380, 80, Math.PI, 0); g.closePath(); fs(g, HONEY, 6); for (let k = 1; k < 6; k++) { const a = Math.PI + k * Math.PI / 6; g.beginPath(); g.moveTo(C, 1380); g.lineTo(C + Math.cos(a) * 80, 1380 + Math.sin(a) * 80); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
-      R(C - 110, 1300, 220, 46, CREAM, 14, 5); words(g, "Tick Tock", C, 1323, 180, 30, BURGD);
+      g.beginPath(); g.moveTo(C - A2.hw - 32, 1400); g.lineTo(C - A2.hw - 32, A2.spring); g.ellipse(C, A2.spring, A2.hw + 32, A2.rise + 32, 0, Math.PI, 0); g.lineTo(C + A2.hw + 32, 1400); g.closePath(); fs(g, GOLD, 9);
+      for (let k = 0; k <= 14; k++) { const a = Math.PI + k * Math.PI / 14; circ(g, C + Math.cos(a) * (A2.hw + 16), A2.spring + Math.sin(a) * (A2.rise + 16), 6); g.fillStyle = GOLDD; g.fill(); }
+      for (const d of [-1, 1]) for (let y = A2.spring + 30; y < 1390; y += 40) { circ(g, C + d * (A2.hw + 16), y, 6); g.fillStyle = GOLDD; g.fill(); }
+      g.beginPath(); g.moveTo(C - 44, A2.spring - A2.rise - 56); g.lineTo(C + 44, A2.spring - A2.rise - 56); g.lineTo(C + 28, A2.spring - A2.rise + 8); g.lineTo(C - 28, A2.spring - A2.rise + 8); g.closePath(); fs(g, GOLDL, 7);
+      circ(g, C, A2.spring - A2.rise - 26, 10); g.fillStyle = GOLDD; g.fill();
+      // the plaque over the arch, with a little carved swag either side
+      R(C - 130, 908, 260, 44, CREAM, 14, 5); words(g, "Tick Tock", C, 930, 210, 30, BURGD);
+      for (const d of [-1, 1]) { g.beginPath(); g.moveTo(C + d * 140, 920); g.quadraticCurveTo(C + d * 220, 960, C + d * 300, 918); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = HONEY; g.lineWidth = 6; g.stroke(); circ(g, C + d * 300, 918, 10); fs(g, GOLD, 4); }
       // the waist moulding, the trunk
-      R(60, 1236, 640, 52, WALL2, 12);
-      R(140, 640, 480, 610, WAL, 10, 10);
-      g.save(); rr(g, 140, 640, 480, 610, 10); g.clip(); grain(g, 140, 650, 480, 600, "rgba(60,30,15,.2)", 8, 9); g.fillStyle = "rgba(40,20,10,.18)"; g.fillRect(520, 640, 100, 610); g.restore();
+      R(60, 852, 880, 52, WALL2, 12);
+      g.fillStyle = "rgba(255,255,255,.22)"; g.fillRect(74, 860, 852, 8);
+      R(176, 520, 648, 344, WAL, 10, 10);
+      g.save(); rr(g, 176, 520, 648, 344, 10); g.clip(); grain(g, 176, 528, 648, 330, "rgba(60,30,15,.2)", 6, 9); g.fillStyle = "rgba(40,20,10,.18)"; g.fillRect(724, 520, 100, 344); g.restore();
+      for (const x of [214, 786]) { circ(g, x, 690, 22); fs(g, GOLD, 5); circ(g, x, 690, 8); fs(g, GOLDD, 3); }
       // the glass door: dark inside, the weights on their chains, a gold bead frame
-      const [dx0, dy0, dx1, dy1] = CK.door, door = () => { g.beginPath(); g.moveTo(dx0, dy1); g.lineTo(dx0, dy0 + 110); g.arc((dx0 + dx1) / 2, dy0 + 110, (dx1 - dx0) / 2, Math.PI, 0); g.lineTo(dx1, dy1); g.closePath(); };
+      const [dx0, dy0, dx1, dy1] = CK.door, dr = (dx1 - dx0) / 2, door = () => { g.beginPath(); g.moveTo(dx0, dy1); g.lineTo(dx0, dy0 + dr); g.arc((dx0 + dx1) / 2, dy0 + dr, dr, Math.PI, 0); g.lineTo(dx1, dy1); g.closePath(); };
       door(); g.fillStyle = "#3a2418"; g.fill();
-      for (const [x, y] of [[290, 980], [470, 1060]]) { g.beginPath(); g.moveTo(x, 700); g.lineTo(x, y - 90); g.strokeStyle = GOLDD; g.lineWidth = 5; g.setLineDash([10, 7]); g.stroke(); g.setLineDash([]); R(x - 28, y - 90, 56, 140, GOLD, 18, 6); g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(x - 16, y - 80, 8, 120); }
+      for (const [x, y] of [[400, 760], [600, 800]]) { g.beginPath(); g.moveTo(x, 560); g.lineTo(x, y - 70); g.strokeStyle = GOLDD; g.lineWidth = 5; g.setLineDash([10, 7]); g.stroke(); g.setLineDash([]); R(x - 24, y - 70, 48, 110, GOLD, 16, 6); g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(x - 14, y - 62, 7, 92); }
       door(); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 11; g.stroke();
-      // the hood: columns, the dial plate, the painted night arch
-      R(90, 610, 580, 40, WALL2, 12);
-      R(110, 200, 540, 420, WAL, 12, 10);
-      for (const x of [140, 620]) { R(x - 22, 230, 44, 380, WALD, 10, 6); circ(g, x, 236, 24); fs(g, GOLD, 5); circ(g, x, 604, 24); fs(g, GOLD, 5); }
+      // the hood: turned columns, the dial plate with its corner spandrels
+      R(110, 520, 780, 36, WALL2, 12);
+      R(140, 150, 720, 380, WAL, 12, 10);
+      g.save(); rr(g, 140, 150, 720, 380, 12); g.clip(); grain(g, 140, 156, 720, 370, "rgba(60,30,15,.18)", 5, 13); g.restore();
+      for (const x of [178, 822]) {
+        R(x - 22, 176, 44, 340, OAK, 10, 6);
+        for (const y of [250, 346, 440]) { ell(g, x, y, 28, 10); fs(g, HONEY, 4); }
+        circ(g, x, 180, 24); fs(g, GOLD, 5); circ(g, x, 512, 24); fs(g, GOLD, 5);
+      }
       const [cx, cy, cr] = CK.dial;
       R(cx - cr - 46, cy - cr - 46, (cr + 46) * 2, (cr + 46) * 2, GOLD, 16, 8);
-      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { circ(g, cx + a * (cr + 26), cy + b * (cr + 26), 10); g.fillStyle = GOLDD; g.fill(); }
-      g.beginPath(); g.moveTo(cx - cr - 40, cy - cr - 46); g.lineTo(cx - cr - 40, cy - cr - 70); g.arc(cx, cy - cr - 70, cr + 40, Math.PI, 0); g.lineTo(cx + cr + 40, cy - cr - 46); g.closePath(); fs(g, NAVY, 8);
-      g.save(); g.beginPath(); g.arc(cx, cy - cr - 70, cr + 40, Math.PI, 0); g.closePath(); g.clip();
-      circ(g, cx + 50, cy - cr - 130, 46); g.fillStyle = "#fff1c4"; g.fill(); circ(g, cx + 70, cy - cr - 140, 40); g.fillStyle = NAVY; g.fill();
-      for (const [x, y, r] of [[cx - 90, cy - cr - 120, 14], [cx - 40, cy - cr - 170, 10], [cx + 120, cy - cr - 100, 9]]) { A.star(g, x, y, r, r * 0.45); g.fillStyle = GOLDL; g.fill(); }
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {   // the spandrels: a little gold scroll in each corner
+        const x = cx + a * (cr + 22), y = cy + b * (cr + 22);
+        g.beginPath(); g.moveTo(x, y - b * 18); g.quadraticCurveTo(x - a * 18, y, x, y + b * 4); g.quadraticCurveTo(x + a * 6, y - b * 6, x + a * 18, y); g.strokeStyle = GOLDD; g.lineWidth = 5; g.stroke();
+        circ(g, x, y, 6); g.fillStyle = GOLDD; g.fill();
+      }
+      // a ring of tiny moon phases round the dial
+      for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + k * Math.PI / 4, x = cx + Math.cos(a) * (cr + 30), y = cy + Math.sin(a) * (cr + 30); if (Math.abs(Math.cos(a)) > 0.95 || Math.abs(Math.sin(a)) > 0.95) continue; circ(g, x, y, 9); g.fillStyle = "#fff1c4"; g.fill(); circ(g, x + 5, y - 2, 7); g.fillStyle = GOLD; g.fill(); }
+      // the scroll top: a broken pediment, the painted night lunette between its scrolls, the gold finials
+      R(100, 118, 800, 44, WALD, 12, 8);
+      g.beginPath(); g.arc(C, 132, 116, Math.PI, 0); g.closePath(); fs(g, NAVY, 8);
+      g.save(); g.beginPath(); g.arc(C, 132, 112, Math.PI, 0); g.closePath(); g.clip();
+      circ(g, C + 36, 76, 34); g.fillStyle = "#fff1c4"; g.fill(); circ(g, C + 52, 68, 30); g.fillStyle = NAVY; g.fill();
+      for (const [x, y, r] of [[C - 70, 92, 12], [C - 26, 52, 9], [C + 84, 112, 8], [C - 60, 124, 6]]) { A.star(g, x, y, r, r * 0.45); g.fillStyle = GOLDL; g.fill(); }
       g.restore();
-      // the scroll top and the finials
-      R(80, 170, 600, 44, WALD, 12, 8);
-      for (const d of [-1, 1]) { g.beginPath(); g.moveTo(C + d * 290, 170); g.bezierCurveTo(C + d * 290, 60, C + d * 90, 110, C + d * 60, 70); g.strokeStyle = O; g.lineWidth = 40; g.stroke(); g.strokeStyle = WAL; g.lineWidth = 26; g.stroke(); circ(g, C + d * 60, 70, 24); fs(g, GOLD, 6); }
-      for (const [x, y, r] of [[C, 52, 30], [100, 150, 22], [660, 150, 22]]) { rr(g, x - 10, y + r - 4, 20, 26, 6); fs(g, GOLDD, 5); circ(g, x, y, r); fs(g, GOLD, 7); circ(g, x - r * 0.3, y - r * 0.3, r * 0.25); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }
+      g.beginPath(); g.arc(C, 132, 116, Math.PI, 0); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke();
+      for (const d of [-1, 1]) { g.beginPath(); g.moveTo(C + d * 380, 120); g.bezierCurveTo(C + d * 380, 40, C + d * 220, 70, C + d * 150, 60); g.strokeStyle = O; g.lineWidth = 40; g.stroke(); g.strokeStyle = WAL; g.lineWidth = 26; g.stroke(); circ(g, C + d * 150, 60, 22); fs(g, GOLD, 6); }
+      A.star(g, C, 30, 24, 11); fs(g, GOLDL, 5);
+      for (const [x, y, r] of [[124, 90, 24], [876, 90, 24]]) { rr(g, x - 10, y + r - 4, 20, 26, 6); fs(g, GOLDD, 5); circ(g, x, y, r); fs(g, GOLD, 7); circ(g, x - r * 0.3, y - r * 0.3, r * 0.25); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }
       // cut the arch out of the plinth
       g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000";
       g.beginPath(); g.moveTo(C - A2.hw, CK.h + 1); g.lineTo(C - A2.hw, A2.spring); g.ellipse(C, A2.spring, A2.hw, A2.rise, 0, Math.PI, 0); g.lineTo(C + A2.hw, CK.h + 1); g.closePath(); g.fill();
@@ -1153,20 +1281,38 @@ window.LIBRARY = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.08, GOLD);
       pair(g, x1, y1, w1, x2, y2, w2, 1.08, 1.08 + o, O);
       road(CARPET[k3]);
-      pair(g, x1, y1, w1, x2, y2, w2, 0.86, 0.9, GOLDL);
+      if (dh > 0.7) runner(g, i, x1, y1, w1, x2, y2, w2, dh, 0); else pair(g, x1, y1, w1, x2, y2, w2, 0.86, 0.9, GOLDL);
       if (i % 2 === 0) poly(g, x1 - w1 * 1.04, y1, x1 + w1 * 1.04, y1, x1 + w1 * 1.04, y1 - Math.max(0.8, dh * 0.16), x1 - w1 * 1.04, y1 - Math.max(0.8, dh * 0.16), GOLD);
       pads(g, s, x1, y1, w1, x2, y2, w2);
       return;
     }
-    if (z === "ruler") {   // the ruler: its yellow face, the steel edge, the centimetre ticks; the floor far below either side
+    if (z === "ruler") {   // the wooden ruler: its honey-yellow face with the grain running down it, the steel edge with
+      // its screws, the centimetre ticks (long ones every ten, their numbers printed by them), the inch ticks on the other
+      // side, a little printed maker's star; the floor far below either side
       g.fillStyle = VOID[k5]; g.fillRect(0, y2, W, dh);
       voidSide(-1, s.edgeL); voidSide(1, s.edgeR);
       pair(g, x1, y1, w1, x2, y2, w2, 1.18, 1.3, "#c9ced6");
+      if (dh > 0.8) { pair(g, x1, y1, w1, x2, y2, w2, 1.2, 1.23, "#eef1f5"); pair(g, x1, y1, w1, x2, y2, w2, 1.27, 1.3, "#9aa2ae"); }
+      if (i % 12 === 0 && dh > 1.5) for (const sd of [-1, 1]) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 1.24, 0.035, "#8a929e");   // the edge's screws
       pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.18, RULER[0]);
       road(RULER[k3]);
-      const tk = i % 5 === 0 ? 0.3 : 0.12;
-      if (dh > 0.5) { const tY = Math.max(0.6, dh * 0.18); for (const sd of [-1, 1]) poly(g, x1 + sd * w1 * 1.18, y1, x1 + sd * w1 * (1.18 - tk), y1, x1 + sd * w1 * (1.18 - tk), y1 - tY, x1 + sd * w1 * 1.18, y1 - tY, "rgba(90,60,30,.8)"); }
-      if (i % 10 === 0 && dh > 1.2) { const tY = Math.max(0.8, dh * 0.3); poly(g, x1 - w1 * 0.06, y1, x1 + w1 * 0.06, y1, x1 + w1 * 0.06, y1 - tY, x1 - w1 * 0.06, y1 - tY, "rgba(90,60,30,.35)"); }
+      if (dh > 0.7) {
+        const j = i - (TR ? TR.stretch.ruler : 0);
+        for (let n = 0; n < 6; n++) {   // the wood's grain: soft wavy lines down the face, a darker one now and then
+          const u = (q) => -0.98 + n * 0.4 + Math.sin(q * 0.11 + n * 1.7) * 0.07 + Math.sin(q * 0.031 + n) * 0.05;
+          const ua = u(i), ub = u(i + 1), th = n % 3 === 1 ? 0.035 : 0.018;
+          quadU(g, x1, y1, w1, x2, y2, w2, ua, ua + th, ub, ub + th, n % 3 === 1 ? "rgba(176,116,34,.32)" : "rgba(190,132,40,.24)");
+        }
+        if (mod(i * 7, 23) === 3) lozenge(g, x1, y1, w1, x2, y2, w2, -0.2 + mod(i * 0.37, 0.5), 0.05, "rgba(176,116,34,.3)");   // a knot
+        const tY = Math.max(0.6, dh * 0.16);
+        const tickL = j % 10 === 0 ? 0.42 : j % 5 === 0 ? 0.27 : 0.15, tickR = j % 4 === 0 ? 0.36 : j % 2 === 0 ? 0.2 : 0;
+        poly(g, x1 - w1 * 1.18, y1, x1 - w1 * (1.18 - tickL), y1, x1 - w1 * (1.18 - tickL), y1 - tY, x1 - w1 * 1.18, y1 - tY, "rgba(90,60,30,.85)");
+        if (tickR) poly(g, x1 + w1 * 1.18, y1, x1 + w1 * (1.18 - tickR), y1, x1 + w1 * (1.18 - tickR), y1 - tY, x1 + w1 * 1.18, y1 - tY, "rgba(90,60,30,.85)");
+        if (dh > 2.4) { const hY = Math.max(0.5, dh * 0.1), ym = (y1 + y2) / 2, xm = (x1 + x2) / 2, wm = (w1 + w2) / 2; poly(g, xm - wm * 1.18, ym, xm - wm * 1.1, ym, xm - wm * 1.1, ym - hY, xm - wm * 1.18, ym - hY, "rgba(90,60,30,.6)"); }   // the half ticks
+        if (j % 10 === 1 && j > 1) flatText(g, String(Math.round(j / 10)), x1, y1, w1, x2, y2, w2, -0.62, 0.17, "rgba(90,60,30,.85)");
+        if (j % 10 === 6) flatText(g, String(Math.round((j + 4) / 10 * 0.4)), x1, y1, w1, x2, y2, w2, 0.7, 0.13, "rgba(90,60,30,.7)");
+        if (j === 60 || j === 61) { quadU(g, x1, y1, w1, x2, y2, w2, -0.22, 0.22, -0.22, 0.22, "rgba(201,143,46,.35)"); if (j === 61) flatText(g, "TOOT TOOT", x1, y1, w1, x2, y2, w2, 0, 0.07, "rgba(122,78,50,.8)"); }
+      }
       pads(g, s, x1, y1, w1, x2, y2, w2);
       return;
     }
@@ -1190,31 +1336,131 @@ window.LIBRARY = (() => {
     // the floor, the desk and the sill
     const ground = z === "desk" ? DESK : z === "sill" ? SILL : z === "aisle" ? PARQA : PARQ;
     g.fillStyle = ground[k5]; g.fillRect(0, y2, W, dh);
-    if (z !== "sill" && z !== "desk" && i % 2 === 0 && dh > 0.8) for (let n = 0; n < 5; n++) pair(g, x1, y1, w1, x2, y2, w2, 1.5 + n * 0.9, 1.5 + n * 0.9 + 0.025, "rgba(50,25,15,.22)");   // the parquet's boards
-    if (z !== "sill" && z !== "desk" && i % 6 === 0) poly(g, 0, y1, W, y1, W, y1 - Math.max(0.5, dh * 0.12), 0, y1 - Math.max(0.5, dh * 0.12), "rgba(50,25,15,.18)");
+    if (z !== "sill" && z !== "desk" && dh > 0.8) {   // the parquet: its boards, their staggered ends, a little grain
+      for (let n = 0; n < 6; n++) {
+        const u0 = 1.3 + n * 0.85;
+        if (i % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, u0, u0 + 0.025, "rgba(50,25,15,.22)");
+        if ((i + n * 5) % 11 === 0) { const tY = Math.max(0.5, dh * 0.12); for (const sd of [-1, 1]) poly(g, x1 + sd * w1 * u0, y1, x1 + sd * w1 * (u0 + 0.85), y1, x1 + sd * w1 * (u0 + 0.85), y1 - tY, x1 + sd * w1 * u0, y1 - tY, "rgba(50,25,15,.24)"); }
+        if (dh > 2 && (i * 3 + n * 7) % 9 === 0) pair(g, x1, y1, w1, x2, y2, w2, u0 + 0.2 + mod(i * 0.13, 0.4), u0 + 0.24 + mod(i * 0.13, 0.4), "rgba(255,220,170,.08)");
+      }
+      rugs(g, i, x1, y1, w1, x2, y2, w2, dh);
+    }
     if (z === "desk" && i % 4 === 0) for (let n = 0; n < 3; n++) pair(g, x1, y1, w1, x2, y2, w2, 1.4 + n * 1.3 + mod(i * 0.21, 0.5), 1.4 + n * 1.3 + mod(i * 0.21, 0.5) + 0.5, "rgba(50,25,15,.16)");   // the walnut's grain
+    if (z === "sill" && dh > 0.6) {   // the painted window sill (Mr. Picky pass): long boards with soft seams, the old paint's
+      // brush grain, a rounded nosing lit along its edge, little chips showing the wood underneath, a lace mat now and then
+      for (let n = 0; n < 4; n++) { const u0 = 1.45 + n * 1.1; pair(g, x1, y1, w1, x2, y2, w2, u0, u0 + 0.03, "rgba(150,120,80,.28)"); }
+      if (i % 3 === 0) for (let n = 0; n < 4; n++) { const u = 1.7 + n * 1.1 + mod(i * 0.17, 0.6); pair(g, x1, y1, w1, x2, y2, w2, u, u + 0.32, "rgba(255,255,255,.22)"); }
+      if (i % 3 === 1) for (let n = 0; n < 3; n++) { const u = 2.1 + n * 1.2 + mod(i * 0.29, 0.5); pair(g, x1, y1, w1, x2, y2, w2, u, u + 0.22, "rgba(170,140,100,.13)"); }
+      if (dh > 1.5 && i % 9 === 4) for (const sd of [-1, 1]) { const u = 2 + mod(i * 0.41, 2.5); band(g, x1, y1, w1, x2, y2, w2, sd, u, u + 0.07, "#b98a5a"); }
+      pair(g, x1, y1, w1, x2, y2, w2, 1.18, 1.24, "rgba(255,255,255,.55)");
+      const jL = TR ? i - TR.stretch.sill : 0, ph = mod(jL, 40);
+      if (ph < 9) for (const sd of [-1, 1]) {   // a lace mat: a scalloped white oval with a pattern of little holes
+        const p = (ph + 0.5) / 9, wv = Math.sin(p * Math.PI), u0 = 2.6 - wv * 0.9, u1 = 2.6 + wv * 0.9, side = jL % 80 < 40 ? sd : -sd;
+        if (side < 0 && jL % 120 > 80) continue;
+        band(g, x1, y1, w1, x2, y2, w2, side, u0, u1, "rgba(255,255,255,.92)");
+        if (dh > 1.2 && wv > 0.3) for (let n = 0; n < 5; n++) band(g, x1, y1, w1, x2, y2, w2, side, u0 + (u1 - u0) * (n + 0.35) / 5, u0 + (u1 - u0) * (n + 0.65) / 5, ph % 2 ? "rgba(228,212,190,.9)" : "rgba(240,230,214,.9)");
+      }
+    }
     if (z === "sill") voidSide(1, s.edgeR, "#d9cbb0");
     const startLine = i === START || i === START + 1;
-    if (z === "desk") {   // the desk's green leather writing surface, with a gold tooled border
+    if (z === "desk") {   // the desk's green leather writing surface: a gold-tooled border (rules and a chain of little
+      // diamonds), a tooled medallion now and then down the middle, the leather's soft mottling
       pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.12, [WALL2, GOLD][Math.floor(i / 2) % 2]);
       pair(g, x1, y1, w1, x2, y2, w2, 1.12, 1.12 + o, O);
       road(LEATHER[k3]);
-      pair(g, x1, y1, w1, x2, y2, w2, 0.86, 0.885, GOLD); pair(g, x1, y1, w1, x2, y2, w2, 0.92, 0.935, GOLD);
+      if (dh > 0.7) {
+        pair(g, x1, y1, w1, x2, y2, w2, 0.78, 0.97, GREEND);
+        pair(g, x1, y1, w1, x2, y2, w2, 0.78, 0.795, GOLD); pair(g, x1, y1, w1, x2, y2, w2, 0.955, 0.97, GOLD);
+        for (const sd of [-1, 1]) { lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.875, 0.06, GOLD); if (dh > 2) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.875, 0.032, GREEND); }
+        if (mod(i * 5, 17) < 3) pair(g, x1, y1, w1, x2, y2, w2, 0.2 + mod(i * 0.29, 0.4), 0.3 + mod(i * 0.29, 0.4), "rgba(30,70,50,.18)");   // mottling
+        medallion(g, i, x1, y1, w1, x2, y2, w2, 16, 8, 0.4, [GOLD, GREEND, "rgba(255,216,106,.4)"]);
+      }
       if (k3 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.02, 2 / 3 + 0.02, "rgba(255,216,106,.6)");
       pads(g, s, x1, y1, w1, x2, y2, w2);
       return;
     }
-    // a carpet runner: burgundy in the rooms, navy down the aisle and along the sill, a gold fringe for its kerbs
+    // a carpet runner: burgundy in the rooms, navy down the aisle and along the sill, a gold fringe for its kerbs, a woven
+    // border (gold rules, a chain of diamonds), diamond medallions down the middle
     pair(g, x1, y1, w1, x2, y2, w2, 1.1, 1.16, "rgba(40,20,15,.28)");
     pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.1, [GOLD, CREAM][Math.floor(i / 2) % 2]);
+    if (dh > 1.6 && i % 2 === 0) for (let u = 1.015; u < 1.09; u += 0.03) pair(g, x1, y1, w1, x2, y2, w2, u, u + 0.008, "rgba(122,78,50,.25)");   // the fringe's threads
     pair(g, x1, y1, w1, x2, y2, w2, 1.1, 1.1 + o, O);
     road(startLine ? PAINT : (z === "aisle" ? RUNNER : z === "sill" ? VELVET : CARPET)[k3]);
     if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
-    pair(g, x1, y1, w1, x2, y2, w2, 0.84, 0.88, GOLD);
-    if (i % 4 === 0) { const c = z === "aisle" || z === "sill" ? "rgba(242,193,78,.7)" : "rgba(255,216,106,.55)"; pair(g, x1, y1, w1, x2, y2, w2, 0.5, 0.56, c); }   // the runner's woven border dots
+    if (dh > 0.7) runner(g, i, x1, y1, w1, x2, y2, w2, dh, z === "aisle" || z === "sill" ? 1 : 0);
+    else pair(g, x1, y1, w1, x2, y2, w2, 0.84, 0.88, GOLD);
     if (k3 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.02, 2 / 3 + 0.02, "rgba(255,250,240,.35)");
     window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
     pads(g, s, x1, y1, w1, x2, y2, w2);
+  }
+  // ---------- the road's patterns ----------
+  // a strip of road from ua..ub at its near edge to ua2..ub2 at its far edge (in road half-widths)
+  function quadU(g, x1, y1, w1, x2, y2, w2, ua, ub, ua2, ub2, col) { poly(g, x1 + ua * w1, y1, x1 + ub * w1, y1, x2 + ub2 * w2, y2, x2 + ua2 * w2, y2, col); }
+  // a little diamond lying flat on the road, one road piece long, centred at u, hw wide each way
+  function lozenge(g, x1, y1, w1, x2, y2, w2, u, hw, col) {
+    const xm = (x1 + x2) / 2, ym = (y1 + y2) / 2, wm = (w1 + w2) / 2;
+    g.fillStyle = col; g.beginPath(); g.moveTo(x1 + u * w1, y1); g.lineTo(xm + (u + hw) * wm, ym); g.lineTo(x2 + u * w2, y2); g.lineTo(xm + (u - hw) * wm, ym); g.closePath(); g.fill();
+  }
+  // a big diamond medallion down the middle of the road, L pieces long, every `every` pieces; cols: outline, fill, centre
+  function medallion(g, i, x1, y1, w1, x2, y2, w2, every, L, H, cols) {
+    const k = mod(i, every); if (k >= L) return;
+    const hw = (q) => H * (1 - Math.abs(2 * q / L - 1));
+    const a = hw(k), b = hw(k + 1), e = 0.045;
+    quadU(g, x1, y1, w1, x2, y2, w2, -a, a, -b, b, cols[0]);
+    if (a > e || b > e) quadU(g, x1, y1, w1, x2, y2, w2, -Math.max(0, a - e), Math.max(0, a - e), -Math.max(0, b - e), Math.max(0, b - e), cols[1]);
+    const c = (q) => Math.max(0, hw(q) * 0.42 - 0.02);
+    if (c(k) > 0 || c(k + 1) > 0) quadU(g, x1, y1, w1, x2, y2, w2, -c(k), c(k), -c(k + 1), c(k + 1), cols[2]);
+  }
+  // the carpet runner's weave: v 0 burgundy (rooms, the stair), v 1 navy (the aisle, the sill)
+  const RUNC = [{ bord: "#8a3440", field: "#9e3f4a", loz: [GOLD, CREAM], med: [GOLD, "#8a3440", "rgba(255,216,106,.45)"] },
+    { bord: "#22325e", field: "#2a3d70", loz: [GOLD, "#e98a9a"], med: [GOLD, "#22325e", "rgba(233,138,154,.5)"] }];
+  function runner(g, i, x1, y1, w1, x2, y2, w2, dh, v) {
+    const C = RUNC[v];
+    pair(g, x1, y1, w1, x2, y2, w2, 0.76, 0.97, C.bord);
+    pair(g, x1, y1, w1, x2, y2, w2, 0.76, 0.785, GOLD); pair(g, x1, y1, w1, x2, y2, w2, 0.945, 0.97, GOLD);
+    for (const sd of [-1, 1]) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.865, 0.06, C.loz[i % 2]);
+    if (dh > 2.2 && i % 2 === 0) for (const sd of [-1, 1]) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.865, 0.025, C.bord);
+    medallion(g, i, x1, y1, w1, x2, y2, w2, 14, 8, 0.44, C.med);
+    if (mod(i, 14) >= 9 && mod(i, 14) <= 12) for (const sd of [-1, 1]) lozenge(g, x1, y1, w1, x2, y2, w2, sd * 0.42, 0.05, C.bord);   // little diamonds between the medallions
+    if (dh > 3) poly(g, x1 - w1 * 0.76, y1, x1 + w1 * 0.76, y1, x1 + w1 * 0.76, y1 - Math.max(0.5, dh * 0.07), x1 - w1 * 0.76, y1 - Math.max(0.5, dh * 0.07), "rgba(0,0,0,.05)");   // the weave's rows
+  }
+  // printed words lying flat on the road (the ruler's numbers): u where, size a letter's width in road half-widths
+  function flatText(g, txt, x1, y1, w1, x2, y2, w2, u, size, col) {
+    const dh = y1 - y2; if (dh < 2.2) return;
+    const wm = (w1 + w2) / 2;
+    g.save(); g.translate((x1 + x2) / 2 + u * wm, (y1 + y2) / 2); g.scale(size * wm / 58, dh * 0.9 / 74);
+    g.font = `700 100px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = col; g.fillText(txt, 0, 4); g.restore();
+  }
+  // rugs on the reading room's floor beside the road (under the tables, the chair, the lamps): an oriental rug with a
+  // border, a field, a chain of diamonds round it, a medallion in the middle and a fringe at each end
+  const RUGC = [[NAVY, BURG, GOLD, CREAM], [BURG, NAVYD, MUST, CREAM], [TEAL, "#2f706c", CREAM, GOLD], [PLUM, BURGD, GOLDL, CREAM]];
+  let rugAt = new Map();
+  function rugs(g, i, x1, y1, w1, x2, y2, w2, dh) {
+    const list = rugAt.get(i); if (!list) return;
+    for (const r of list) {
+      const k = i - r.a, L = r.len, sd = r.side, u0 = r.u0, u1 = r.u1, [fld, bord, acc, fr] = RUGC[r.c];
+      const band = (a, b, col) => quadU(g, x1, y1, w1, x2, y2, w2, sd * a, sd * b, sd * a, sd * b, col);
+      if (k === 0 || k === L - 1) {   // the fringe
+        band(u0, u1, fr);
+        if (dh > 1.2) for (let u = u0 + 0.04; u < u1; u += 0.08) band(u, u + 0.02, "rgba(122,78,50,.3)");
+        continue;
+      }
+      band(u0, u1, bord);
+      if (k === 1 || k === L - 2) { band(u0 + 0.05, u1 - 0.05, acc); continue; }
+      band(u0 + 0.12, u1 - 0.12, fld);
+      band(u0 + 0.06, u0 + 0.08, acc); band(u1 - 0.08, u1 - 0.06, acc);
+      if (dh > 0.8) { lozenge(g, x1, y1, w1, x2, y2, w2, sd * (u0 + 0.095), 0.03, acc); lozenge(g, x1, y1, w1, x2, y2, w2, sd * (u1 - 0.095), 0.03, acc); }
+      // the medallion in the middle of the rug
+      const m = (u0 + u1) / 2, hL = (L - 4) / 2, hw = (q) => Math.max(0, (u1 - u0) * 0.34 * (1 - Math.abs((q - 2) / hL - 1)));
+      const a = hw(k), b = hw(k + 1);
+      if (a > 0.01 || b > 0.01) {
+        quadU(g, x1, y1, w1, x2, y2, w2, sd * (m - a), sd * (m + a), sd * (m - b), sd * (m + b), acc);
+        const c = (q) => Math.max(0, hw(q) - 0.06), ca = c(k), cb = c(k + 1);
+        if (ca > 0 || cb > 0) quadU(g, x1, y1, w1, x2, y2, w2, sd * (m - ca), sd * (m + ca), sd * (m - cb), sd * (m + cb), bord);
+        const d = (q) => Math.max(0, hw(q) * 0.4 - 0.03), da = d(k), db = d(k + 1);
+        if (da > 0 || db > 0) quadU(g, x1, y1, w1, x2, y2, w2, sd * (m - da), sd * (m + da), sd * (m - db), sd * (m + db), fr);
+      }
+    }
   }
   // the boost pads: a navy pad, gold chevrons lighting up one after another
   function pads(g, s, x1, y1, w1, x2, y2, w2) {
@@ -1327,8 +1573,8 @@ window.LIBRARY = (() => {
       g.globalAlpha = a; draw(SP.libarch, sx, sy, ww, clip);
       if (G.top < clip) {
         const cl = KIT().clipTo(g, clip);
-        flame(g, G.X(330), G.Y(BA.cy - 330), 44 * G.u, t, ph);
-        const jx = G.X(BA.cx), jy = G.Y(BA.cy - BA.rIn + 150);
+        flame(g, G.X(BA.cand[0]), G.Y(BA.cand[1] - 126), 44 * G.u, t, ph);
+        const jx = G.X(BA.cx), jy = G.Y(BA.cy - BA.ry + 120);
         g.drawImage(A.pick(SP.libjar1, 120 * G.u * DPR), jx - 60 * G.u, jy - 98 * G.u, 120 * G.u, 196 * G.u);
         glowAt(g, jx, jy, 110 * G.u, t, ph); flies(g, jx, jy, 22 * G.u, 30 * G.u, 10 * G.u, t, ph, 4);
         if (cl) g.restore();
@@ -1462,7 +1708,7 @@ window.LIBRARY = (() => {
       g.globalAlpha = a; draw(SP.libclock, sx, sy, ww, clip);
       if (G.top < clip) {
         const cl = KIT().clipTo(g, clip), [dx0, dy0, dx1, dy1] = CK.door, ins = 12, cxd = (dx0 + dx1) / 2, rd = (dx1 - dx0) / 2 - ins;
-        g.save(); g.beginPath(); g.moveTo(G.X(dx0 + ins), G.Y(dy1 - ins)); g.lineTo(G.X(dx0 + ins), G.Y(dy0 + 110)); g.arc(G.X(cxd), G.Y(dy0 + 110), rd * G.u, Math.PI, 0); g.lineTo(G.X(dx1 - ins), G.Y(dy1 - ins)); g.closePath(); g.clip();
+        g.save(); g.beginPath(); g.moveTo(G.X(dx0 + ins), G.Y(dy1 - ins)); g.lineTo(G.X(dx0 + ins), G.Y(dy0 + rd + ins)); g.arc(G.X(cxd), G.Y(dy0 + rd + ins), rd * G.u, Math.PI, 0); g.lineTo(G.X(dx1 - ins), G.Y(dy1 - ins)); g.closePath(); g.clip();
         const sw = Math.sin(t * Math.PI) * 0.16, u = G.u, L = CK.rod * u;
         g.translate(G.X(CK.pivot[0]), G.Y(CK.pivot[1])); g.rotate(sw);
         rr(g, -7 * u, 0, 14 * u, L, 6 * u); g.fillStyle = GOLDD; g.fill();
@@ -1561,6 +1807,16 @@ window.LIBRARY = (() => {
     TR = T; alt = 0; motes.length = 0; dark = 0; inTunnel = false;
     padAt = new Map();
     for (const p of T.pads || []) for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (padAt.get(i) || padAt.set(i, []).get(i)).push({ p, k }); }
+    // the rugs: one after another down the reading room's floor on your right, narrow runners in front of the shelves
+    rugAt = new Map(); let rc = 0;
+    const floor = (i) => { const z = T.segs[mod(i, T.N)].zone; return z === "room" || z === "nook" || z === "clock"; };
+    const addRug = (a, len, side, u0, u1) => { const r = { a, len, side, u0, u1, c: rc++ % RUGC.length }; for (let k = 0; k < len; k++) { const i = mod(a + k, T.N); (rugAt.get(i) || rugAt.set(i, []).get(i)).push(r); } };
+    for (const [side, len, gap, u0, u1, off] of [[1, 26, 7, 1.26, 3.6, 0], [-1, 34, 12, 1.22, 1.64, 9]]) {
+      for (let i = off; i < T.N;) {
+        let ok = true; for (let k = -2; k < len + 2; k++) if (!floor(i + k) || Math.abs(i + k - T.START) < 3) { ok = false; break; }
+        if (ok) { addRug(i, len, side, u0, u1); i += len + gap; } else i++;
+      }
+    }
   }
   // Spot of Tea's own china (js/tieins.js reads it): baked into this world's canvases while it's the world being raced
   function teaChina(SP, imgs) {
@@ -1575,6 +1831,9 @@ window.LIBRARY = (() => {
     for (let v = 0; v < 2; v++) { SP["librib" + v] = M(tunnelRib(v)); SP["libpdragon" + v] = M(popDragon(v)); SP["libplant" + v] = M(plant(v)); }
     SP.libjar = SP.libjar0; SP.libpdragon = SP.libpdragon0; SP.libparch = SP.libparch0; SP.libflut = SP.libflut0; SP.librib = SP.librib0;
     SP.libladder = M(ladder()); SP.libarch = M(bookArch(0)); SP.libworm = M(wormBook()); SP.libwormc = M(wormArt());
+    for (let v = 0; v < 3; v++) SP["libpile" + v] = M(floorPile(v));
+    for (let v = 0; v < 2; v++) SP["libcush" + v] = M(cushion(v));
+    SP.libpens = M(pencils());
     SP.libtable = M(readingTable()); SP.libflamp = M(floorLamp()); SP.libbanker = M(banker()); SP.libchair = M(chair()); SP.libtea = M(teaTable()); SP.libfoot = M(footstool());
     SP.libgstand = M(globeStand()); SP.libgmap = M(globeMap()); SP.libglobe = SP.libgstand; SP.libbglobe = SP.libgstand;
     SP.librail = M(baluster()); SP.libsconce = M(sconce()); SP.libstair = M(staircase());
@@ -1590,11 +1849,11 @@ window.LIBRARY = (() => {
     SP.libwsign = sign("The Window Sill", "look at the moon"); SP.librsign = sign("Down the Ruler", "hold on tight");
     SP.libcsign = sign("The Clock", "drive right through");
     Object.assign(WORLD_W, { libshelf0: 2700, libshelf1: 2700, libshelf2: 2700, libshelf3: 2700, libcol0: 2400, libcol1: 2400, libcol2: 2400,
-      libtable: 4200, libflamp: 1400, libjar: 560, libglobe: 1600, libbglobe: 2600, libbanker: 3000, libchair: 3600, libtea: 3000, libfoot: 1300,
-      libstack0: 2400, libstack1: 2400, libstack2: 2400, libarch: 9600, libladder: 1700, libworm: 1100, libstair: 7600, librail: 900, libsconce: 520,
+      libpile0: 1150, libpile1: 1150, libpile2: 1150, libcush0: 1700, libcush1: 1700, libpens: 1500, libtable: 4200, libflamp: 1400, libjar: 560, libglobe: 1600, libbglobe: 2600, libbanker: 3000, libchair: 3600, libtea: 3000, libfoot: 1300,
+      libstack0: 2400, libstack1: 2400, libstack2: 2400, libarch: 7550, libladder: 1700, libworm: 1100, libstair: 7600, librail: 900, libsconce: 520,
       libink: 5600, libcandle: 1100, libpot: 1000, libhour: 900, libmag: 1300, libcup: 700, libmouth: 9600, librib: 9400, libflut: 1100,
       libptree0: 1500, libptree1: 1500, libptree2: 1500, libpcastle: 8400, libpdragon: 2000, libphouse: 2000, libribbon: 1000, libparch: 9600,
-      libpane0: 2100, libpane1: 2100, libpane2: 2100, libcurtain: 1300, libplant0: 1400, libplant1: 1400, libscope: 1700, libplane: 900, libclock: 6400,
+      libpane0: 2100, libpane1: 2100, libpane2: 2100, libcurtain: 1300, libplant0: 1400, libplant1: 1400, libscope: 1700, libplane: 900, libclock: 6000,
       libnsign: 1100, libdsign: 1100, libssign: 1100, libpsign: 1100, libesign: 1100, libbsign: 1100, libwsign: 1100, librsign: 1100, libcsign: 1100 });
     WW = WORLD_W; SPR = SP;
     GLOW = A.bake(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,226,140,.95)"); gr.addColorStop(0.4, "rgba(255,200,110,.45)"); gr.addColorStop(1, "rgba(255,190,100,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }, 1);
