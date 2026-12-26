@@ -207,7 +207,7 @@
       img.style.height = tall ? tall + "px" : "";
       return;
     }
-    const L = VISITORS.look(c.id, c.name), src = L ? L.src : `img/friends/${c.id}.png`;
+    const L = VISITORS.look(c.id, c.name), src = L ? L.src : VISITORS.pic(c.id);
     if (img.getAttribute("src") !== src) img.setAttribute("src", src);
     img.style.width = img.style.height = img.style.maxWidth = img.style.maxHeight = img.style.left = img.style.position = "";
     if (!L) return;
