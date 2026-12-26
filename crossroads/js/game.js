@@ -339,6 +339,11 @@
       c.strokeStyle = "#7a4e32"; c.lineWidth = 1.6; c.globalAlpha *= 0.35; c.beginPath();
       if (r.axis === "h") { c.moveTo(-20, p - R); c.lineTo(W + 20, p - R); c.moveTo(-20, p + R); c.lineTo(W + 20, p + R); }
       else { c.moveTo(p - R, -20); c.lineTo(p - R, H + 20); c.moveTo(p + R, -20); c.lineTo(p + R, H + 20); }
+      c.stroke();
+      // paving joints across the footpath (glow-up 2026-12-25): soft lines every few slabs, under the road
+      c.globalAlpha = Math.min(1, laneAge[i][0] / 0.8) * 0.22; c.lineWidth = 1.4; c.beginPath();
+      const len = r.axis === "h" ? W : H;
+      for (let u = 10; u < len; u += 22) { if (r.axis === "h") { c.moveTo(u, p - R + 2); c.lineTo(u, p + R - 2); } else { c.moveTo(p - R + 2, u); c.lineTo(p + R - 2, u); } }
       c.stroke(); c.globalAlpha = 1;
     });
     L.roads.forEach((r, i) => {
