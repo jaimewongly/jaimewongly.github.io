@@ -928,7 +928,24 @@
   const rugTile = (o) => `<g transform="translate(40 42) scale(.25)">${rug2(o.id, 0, 0, 140, 32, true)}</g>`;
   const stackTile = (o) => `<g transform="translate(40 76) scale(.68) translate(-53 -584)">${refine(stack(o.id, 53, 584))}</g>`;
 
+  // the room's music (room-music.js plays it; Jaime 2026-12-27: "add some music to all of the special rooms"):
+  // a rainy-afternoon piano with soft strings coming and going.
+  // E minor and G major, 4/4 at 64; about 3 minutes
+  const MUSIC = {
+    bpm: 64, meter: 4, level: 0.81, echo: [1.9, 0.24], accLo: 45, pattern: "arp4",
+    inst: { lead: "piano", alt: "strings", acc: "piano", bass: "piano", pad: "strings" }, mix: { acc: 0.4, bass: 0.55, pad: 0.75 },
+    sections: {
+      A: { chords: "Em Cmaj7 G D Em Am7 Cmaj7 B7",
+        tune: "B4:1.5 E5:0.5 G5:1 F#5:1 | E5:2 B4:2 | D5:1.5 B4:0.5 D5:1 G5:1 | F#5:3 r:1 | G5:1.5 F#5:0.5 E5:1 B4:1 | C5:1.5 B4:0.5 A4:2 | B4:1 C5:1 E5:2 | D#5:3 r:1" },
+      A2: { chords: "Em Cmaj7 G D Em Am7 B7 Em",
+        tune: "B4:1.5 E5:0.5 G5:1 F#5:1 | E5:2 B4:2 | D5:1.5 B4:0.5 D5:1 G5:1 | F#5:3 r:1 | G5:1.5 F#5:0.5 E5:1 B4:1 | C5:1.5 B4:0.5 A4:2 | F#4:1 A4:1 D#5:2 | E5:3 r:1" },
+      B: { chords: "C G Am Em C G Am7 B7",
+        tune: "G5:2 E5:1 C5:1 | D5:2 B4:2 | C5:1 E5:1 A5:1.5 G5:0.5 | B4:3 r:1 | E5:1.5 G5:0.5 E5:2 | D5:1 B4:1 G4:2 | A4:1 C5:1 E5:1 G5:1 | F#5:3 r:1" },
+    },
+    form: [{ s: "A" }, { s: "A2", pad: true }, { s: "B", pad: true }, { s: "A2", lead: "alt", oct: -1 }, { s: "B" }, { s: "A2", pad: true }],
+  };
   R.add({
+    music: MUSIC,
     id: "booknook2", title: "Reading Corner", sub: "in the Book Nook", building: "booknook", view: [W, H], mark: MARK, needs: ["plush"],
     groups: [
       { id: "chair", label: "Armchair", slots: ["chair", "plush", "lamp", "cup", "puzzle"] },

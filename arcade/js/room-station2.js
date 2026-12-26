@@ -1191,7 +1191,22 @@
     return () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
   }
 
+  // the room's music (room-music.js plays it; Jaime 2026-12-27: "add some music to all of the special rooms"):
+  // a gentle ragtime piano at an easy stroll, like an old upright in a station waiting room.
+  // C major with an F major B, 4/4 at 82; about 2 minutes
+  const MUSIC = {
+    bpm: 82, meter: 4, level: 0.95, echo: [1.3, 0.18], accLo: 48, pattern: "stride4",
+    inst: { lead: "piano", alt: "piano", acc: "piano", bass: "piano" }, mix: { acc: 0.4, bass: 0.6 },
+    sections: {
+      A: { chords: "C C G7 C F C D7,G7 C",
+        tune: "E5:0.5 G5:1 E5:0.5 C5:1 G4:1 | A4:0.5 C5:1 A4:0.5 G4:2 | D5:0.5 F5:1 D5:0.5 B4:1 G4:1 | C5:0.5 E5:1 G5:0.5 E5:2 | A5:0.5 C6:1 A5:0.5 F5:1 A5:1 | G5:1 E5:0.5 C5:1 E5:0.5 G5:1 | F#5:1 A5:1 F5:1 D5:1 | C5:1 G4:1 C5:1 r:1" },
+      B: { chords: "F F C A7 D7 G7 C,A7 D7,G7",
+        tune: "A4:0.5 C5:0.5 F5:1 A5:1.5 G5:0.5 | F5:2 r:1 A4:1 | G4:0.5 C5:0.5 E5:1 G5:1.5 F5:0.5 | E5:2 r:1 C#5:1 | D5:0.5 F#5:1 A5:0.5 C6:1 A5:1 | G5:1 F5:0.5 D5:1 B4:0.5 G4:1 | C5:1 E5:1 C#5:1 E5:1 | D5:1 F#5:1 F5:1 B4:1" },
+    },
+    form: [{ s: "A" }, { s: "A", lead: "alt", oct: 1, bass: false }, { s: "B" }, { s: "A" }, { s: "B", lead: "alt", oct: 1 }, { s: "A" }],
+  };
   R.add({
+    music: MUSIC,
     id: "station2", title: "Waiting Room", sub: "at the Station", building: "station", view: [W, H], mark: MARK, needs: ["plush"], later: ["cast"],
     groups: [
       { id: "window", label: "Window", slots: ["train", "blimp"] },

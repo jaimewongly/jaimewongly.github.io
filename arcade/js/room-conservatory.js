@@ -702,7 +702,24 @@
   const weatherTile = (o, api) => clip(api, o.id === "dusk" ? "#d9b8a8" : o.id === "rain" ? "#c9d4d4" : "#dcece8", `<path d="M6,56 C26,46 46,58 74,48 V74 H6Z" fill="${o.id === "dusk" ? "#6a7a5e" : "#7d9a64"}"/>` +
     (o.id === "sun" ? `<circle cx="54" cy="26" r="9" fill="#f4dc9a" ${S(1.6)}/>` : o.id === "rain" ? [20, 34, 48, 62].map((x, i) => `<path d="M${x},${18 + i * 5} v12" stroke="#7d97b5" stroke-width="2.4" stroke-linecap="round"/>`).join("") : `<circle cx="52" cy="38" r="10" fill="#f0d0a0"/>` + lantern("paper", 24, 14, true)));
 
+  // the room's music (room-music.js plays it; Jaime 2026-12-27: "add some music to all of the special rooms"):
+  // light acoustic guitar picking, a flute with the tune and now and then a bird or two
+  // (gently: two tiny chirps in a gap). G major, 4/4 at 76; A, its second ending, B; about 2.5 minutes
+  const MUSIC = {
+    bpm: 76, meter: 4, level: 0.45, echo: [1.7, 0.22], accLo: 43, pattern: "pick4",
+    inst: { lead: "flute", alt: "guitar", acc: "guitar", bass: "guitar" }, mix: { acc: 0.5, bass: 0.6 },
+    sections: {
+      A: { chords: "G Em C D G Em Am7 D7",
+        tune: "D5:1.5 B4:0.5 D5:1 G5:1 | E5:1.5 D5:0.5 B4:2 | C5:1 E5:1 G5:1 E5:1 | F#5:3 r:1 | G5:1.5 F#5:0.5 D5:1 B4:1 | E5:1 G5:1 B4:2 | C5:1 E5:0.5 D5:0.5 C5:1 A4:1 | A4:3 r:1" },
+      A2: { chords: "G Em C D G Em Am7,D7 G",
+        tune: "D5:1.5 B4:0.5 D5:1 G5:1 | E5:1.5 D5:0.5 B4:2 | C5:1 E5:1 G5:1 E5:1 | F#5:3 r:1 | G5:1.5 F#5:0.5 D5:1 B4:1 | E5:1 G5:1 B4:2 | C5:1 B4:0.5 A4:0.5 C5:1 F#4:1 | G4:3 r:1" },
+      B: { chords: "C G Am Em C G Am7 D7",
+        tune: "G5:0.5 E5:0.5 G5:1 r:1 C5:1 | B4:1 D5:1 G5:2 | A5:0.5 G5:0.5 E5:1 r:1 C5:1 | B4:3 r:1 | G5:0.5 E5:0.5 G5:0.5 C6:0.5 B5:1 G5:1 | D5:1 G5:1 B5:2 | C6:1 B5:0.5 A5:0.5 G5:1 E5:1 | F#5:2 D5:1 r:1" },
+    },
+    form: [{ s: "A" }, { s: "A2", birds: true }, { s: "B", birds: true }, { s: "A", lead: "alt", oct: -1 }, { s: "B", birds: true }, { s: "A2", birds: true }],
+  };
   R.add({
+    music: MUSIC,
     id: "conservatory", title: "Conservatory", sub: "by the Windmill", building: "windmill", view: [W, H], mark: MARK, needs: ["plush", "beetles"],
     slots: [
       { id: "plants", label: "Plants", options: PLANTS, tile: plantTile, pickTitle: "Pick the plants" },

@@ -632,7 +632,26 @@
   };
   const clipTile = (api, inner) => { const id = api.uid("tc"); return `<defs><clipPath id="${id}"><rect x="6" y="6" width="68" height="68" rx="14"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g><rect x="6" y="6" width="68" height="68" rx="14" fill="none" ${S(2.2)}/>`; };
 
+  // the room's music (room-music.js plays it; Jaime 2026-12-27: "add some music to all of the special rooms"):
+  // a music box, slow and twinkly, with a celesta answering (Jaime: "a gentle music box for the Star Dome").
+  // D major, 3/4 at 66; A, its second ending, B and a sparse C (the music box's tines just ringing); about 2.5 minutes
+  const MUSIC = {
+    bpm: 66, meter: 3, level: 0.72, echo: [2.6, 0.34], accLo: 50, pattern: "box3",
+    inst: { lead: "musicbox", alt: "celesta", acc: "musicbox", bass: "musicbox" }, mix: { acc: 0.5, bass: 0.55 },
+    sections: {
+      A: { chords: "D F#m G D Bm G Em7 A7",
+        tune: "F#5:1 A5:1 D6:1 | C#6:2 A5:1 | B5:1 D6:0.5 B5:0.5 G5:1 | A5:3 | F#5:1 B5:1 D6:1 | D6:1.5 C#6:0.5 B5:1 | B5:1 G5:1 E5:1 | A5:2 r:1" },
+      A2: { chords: "D F#m G D Bm G A7 D",
+        tune: "F#5:1 A5:1 D6:1 | C#6:2 A5:1 | B5:1 D6:0.5 B5:0.5 G5:1 | A5:3 | F#5:1 B5:1 D6:1 | D6:1.5 C#6:0.5 B5:1 | G5:1 E5:1 C#5:1 | D5:3" },
+      B: { chords: "G A F#m Bm G A Bm A7",
+        tune: "D6:1 B5:1 G5:1 | C#6:1 A5:1 E5:1 | A5:1 C#6:0.5 A5:0.5 F#5:1 | B5:3 | G5:1 B5:1 D6:1 | E6:1.5 D6:0.5 C#6:1 | D6:1 B5:1 F#5:1 | A5:2 r:1" },
+      C: { chords: "D G D A Bm G Em7 A7",
+        tune: "r:3 | D6:3 | r:3 | C#6:3 | r:3 | B5:3 | r:1 G5:1 E5:1 | A5:3" },
+    },
+    form: [{ s: "A" }, { s: "A2" }, { s: "B" }, { s: "A2", lead: "alt" }, { s: "C", lead: "alt", bass: false }, { s: "B", lead: "alt" }, { s: "A2" }],
+  };
   R.add({
+    music: MUSIC,
     id: ROOM, title: "The Star Dome", sub: "in the Observatory", building: "observatory", view: [W, H], mark: MARK, needs: ["plush"],
     slots: [
       { id: "figure", label: "Tonight's Stars", options: FIGS, tile: figTile, pickTitle: "Tonight's constellation" },

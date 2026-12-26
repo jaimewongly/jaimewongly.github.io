@@ -35,6 +35,14 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .rm-title p { margin: 1px 0 0; font-size: 11.5px; font-weight: 800; color: var(--soft); line-height: 1.2; }
 .rm-mark { flex: none; width: 66px; min-height: 44px; display: flex; justify-content: flex-end; align-items: center; }
 .rm-mark svg { display: block; }
+/* the badge is the room's music button (room-music.js): a little note on its corner, crossed out when the music is off */
+.rm-mark.rm-music { position: relative; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rm-mark.rm-music:active { transform: translateY(2px); }
+.rm-music-note { position: absolute; right: 38px; bottom: -3px; width: 24px; height: 24px; border-radius: 50%; background: var(--cream); border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; }
+.rm-music-note .rm-music-off { display: none; }
+.rm-music.off .rm-music-note { background: #eadccb; }
+.rm-music.off .rm-music-note .rm-music-off { display: inline; }
+.rm-music.off > svg { opacity: .55; }
 
 /* ---------- the scene and the customise buttons ---------- */
 .rm-main { max-width: 620px; margin: 0 auto; padding: 0 10px 14px; }

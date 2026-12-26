@@ -876,7 +876,22 @@
 
   const clipTile = (api, inner) => { const id = api.uid("tc"); return `<defs><clipPath id="${id}"><rect x="6" y="6" width="68" height="68" rx="14"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g><rect x="6" y="6" width="68" height="68" rx="14" fill="none" ${S(2.2)}/>`; };
 
+  // the room's music (room-music.js plays it; Jaime 2026-12-27: "add some music to all of the special rooms"):
+  // a slow, swaying sea-shanty on the accordion, with a tin whistle taking the tune at times.
+  // D minor with an F major B, 3/4 at 72; about 2 minutes
+  const MUSIC = {
+    bpm: 72, meter: 3, level: 0.63, echo: [1.4, 0.18], accLo: 48, pattern: "sway3",
+    inst: { lead: "accordion", alt: "whistle", acc: "accordion", bass: "bass" }, mix: { acc: 0.4, bass: 0.75 },
+    sections: {
+      A: { chords: "Dm C Dm A Dm F C,A Dm",
+        tune: "A4:1 D5:1.5 E5:0.5 | C5:2 E5:1 | F5:1.5 E5:0.5 D5:1 | C#5:2 A4:1 | D5:1 F5:1 A5:1 | A5:1.5 G5:0.5 F5:1 | E5:2 C#5:1 | D5:3" },
+      B: { chords: "F C Dm A Bb F Gm,A Dm",
+        tune: "C5:1 F5:1 A5:1 | G5:2 E5:1 | F5:1 D5:1 A4:1 | E5:3 | D5:1.5 F5:0.5 D5:1 | C5:2 A4:1 | Bb4:2 C#5:1 | D5:3" },
+    },
+    form: [{ s: "A" }, { s: "A", lead: "alt", oct: 1 }, { s: "B" }, { s: "A" }, { s: "B", lead: "alt", oct: 1 }, { s: "A", bass: false }],
+  };
   R.add({
+    music: MUSIC,
     id: ROOM, title: "The Boathouse", sub: "at the Harbour", building: "harbour", view: [W, H], mark: MARK, needs: ["plush", "fish", "ffart"],
     slots: [
       { id: "boat", label: "Boat", options: BOATS, tile: boatTile, pickTitle: "Which boat is out in the harbour?" },

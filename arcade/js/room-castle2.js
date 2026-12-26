@@ -1581,7 +1581,22 @@
     return s + moss;
   }
 
+  // the room's music (room-music.js plays it; Jaime 2026-12-27: "add some music to all of the special rooms"):
+  // a lute with the tune over a harp's rolling chords: slow and regal, but cosy.
+  // D minor with a turn to F major for the B, 3/4 at 70; about 2 minutes
+  const MUSIC = {
+    bpm: 70, meter: 3, level: 0.59, echo: [2.2, 0.3], accLo: 50, pattern: "harp3",
+    inst: { lead: "lute", alt: "harp", acc: "harp", bass: "harp" }, mix: { acc: 0.45, bass: 0.6 },
+    sections: {
+      A: { chords: "Dm F C Dm Bb F Gm A",
+        tune: "A4:1 D5:1.5 E5:0.5 | F5:2 C5:1 | E5:1.5 D5:0.5 C5:1 | D5:3 | F5:1 D5:1 Bb4:1 | A4:1 C5:1 F5:1 | D5:1 C5:0.5 Bb4:0.5 A4:1 | A4:2 C#5:1" },
+      B: { chords: "F C Dm A Bb F Gm,A Dm",
+        tune: "C5:1 F5:1 A5:1 | G5:2 E5:1 | F5:1 E5:1 D5:1 | E5:3 | F5:1.5 G5:0.5 F5:1 | C5:2 A4:1 | Bb4:1 G4:1 C#5:1 | D5:3" },
+    },
+    form: [{ s: "A" }, { s: "A", lead: "alt", oct: 1 }, { s: "B" }, { s: "A" }, { s: "B", lead: "alt", oct: 1 }, { s: "A", lead: false }],
+  };
   R.add({
+    music: MUSIC,
     id: "castle2", title: "Treasure Hall", sub: "in the Castle", building: "castle", view: [W, H], mark: MARK, needs: ["plush"],
     slots: [
       { id: "kind", label: "Dragon", options: KINDS, tile: kindTile, pickTitle: "Which dragon sleeps here?" },

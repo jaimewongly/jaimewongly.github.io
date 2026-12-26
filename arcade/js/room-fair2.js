@@ -767,7 +767,24 @@
   const prizeTile = (o) => `<rect x="10" y="64" width="60" height="7" rx="3" fill="${C.wood}" ${S(2)}/>` + prize(o.id, 40, 65, null);
   const cartTile = (o) => `<g transform="translate(-4 -248) scale(.56)">${cartArt(o)}</g>`;
 
+  // the room's music (room-music.js plays it; Jaime 2026-12-27: "add some music to all of the special rooms"):
+  // a band-organ waltz, soft and slow (the carousel's own tune, turned right down), with the
+  // glockenspiel taking the tune now and then. C major, 3/4 at 80; about 2 minutes
+  const MUSIC = {
+    bpm: 80, meter: 3, level: 0.48, echo: [1.5, 0.2], accLo: 48, pattern: "waltz3",
+    inst: { lead: "organ", alt: "glock", acc: "organ", bass: "organ" }, mix: { acc: 0.32, bass: 0.55 },
+    sections: {
+      A: { chords: "C Am Dm G7 C A7 Dm G7",
+        tune: "E5:2 G5:1 | C6:2 A5:1 | F5:2 D5:1 | B4:1 D5:1 F5:1 | E5:2 G5:1 | C#5:1 E5:1 G5:1 | F5:2 A5:1 | G5:2 r:1" },
+      A2: { chords: "C Am Dm G7 C A7 Dm,G7 C",
+        tune: "E5:2 G5:1 | C6:2 A5:1 | F5:2 D5:1 | B4:1 D5:1 F5:1 | E5:2 G5:1 | C#5:1 E5:1 G5:1 | F5:2 D5:1 | C5:3" },
+      B: { chords: "F Dm C A7 Dm G7 C G7",
+        tune: "A5:2 F5:1 | D5:1 F5:1 A5:1 | G5:2 E5:1 | E5:1 C#5:1 A4:1 | F5:2 D5:1 | B4:1 D5:1 G5:1 | E5:2 C5:1 | D5:2 r:1" },
+    },
+    form: [{ s: "A" }, { s: "A2" }, { s: "B", lead: "alt", oct: 1 }, { s: "A2" }, { s: "B" }, { s: "A2", lead: "alt", oct: 1 }],
+  };
   R.add({
+    music: MUSIC,
     id: "fair2", title: "Carousel Hall", sub: "at the Fair", building: "fair", view: [W, H], mark: MARK, needs: [],
     slots: [
       { id: "riders", label: "Riders", options: RIDERS, tile: ridersTile, pickTitle: "Pick the carousel's riders" },

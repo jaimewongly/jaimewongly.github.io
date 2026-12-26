@@ -201,6 +201,8 @@
   if (act) { $("rm-back").href = roomUrl; $("rm-back").querySelector("b").textContent = "Room"; }
   $("rm-close").innerHTML = R.ICON.close;
   if (room.mark) $("rm-mark").innerHTML = room.mark;
+  // the room's own tune (room-music.js): the badge becomes the music button; in an activity it plays on, lighter
+  if (window.ROOM_MUSIC) window.ROOM_MUSIC.boot(room, { act: !!act, mark: $("rm-mark") });
   $("rm-close").addEventListener("click", closePicker);
   $("rm-scene").addEventListener("click", sceneTap);
   $("rm-sheet").addEventListener("click", (e) => { if (e.target === $("rm-sheet")) closePicker(); });
