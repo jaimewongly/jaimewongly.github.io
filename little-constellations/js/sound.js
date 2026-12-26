@@ -220,7 +220,7 @@
       lab(LAB_LEVEL.chime, (v) => [[LN.E6, 0], [LN.A5, 0.13]].forEach(([f, at]) => v.bell({ at, f, vol: 0.08, parts: LINST.celesta, len: 1.2, wet: 0.45 })));
     },
 
-    // naming / saved to the Star Chart: "Star Chart" from the Sound Lab, three soft bells, like pinning a new star
+    // the win card: "Star Chart" from the Sound Lab, three soft bells, like pinning a new star
     chime() {
       lab(LAB_LEVEL.chime, (v) => [[LN.G5, 0], [LN.D6, 0.1], [LN.G6, 0.2]].forEach(([f, at]) => v.bell({ at, f, vol: 0.12, parts: LINST.chime, wet: 0.4 })));
     },

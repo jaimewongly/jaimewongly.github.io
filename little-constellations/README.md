@@ -33,10 +33,9 @@ background stars and a chibi moon mascot (flat retro chibi house style, warm bro
 To-do stars are lavender, finished stars turn gold with a soft glow, and stars with too many lines turn pink.
 
 When a puzzle is solved, the lines light up one by one across the network, a shooting star
-streaks past (skipped for reduced motion), and the constellation gets an optional cute name
-("The Sleepy Teacup"), with a reroll button, a text box to rename it, or no name at all.
-Every solved puzzle is kept in the **Star Chart**: thumbnails with names, size, difficulty, time and date.
-Name suggestions can be turned off there.
+streaks past (skipped for reduced motion), and the win card shows the finished constellation.
+(The old Star Chart gallery and naming step were retired on 2026-12-26, Jaime's call; their saved data is dropped on load.)
+If every star has its lines but they make more than one group, a gentle note says so and the stray group lights up.
 
 Gentle sounds come from `js/sound.js` (Web Audio, no files): a glassy ting for a line (higher for a
 double), a soft fade when one is removed, a tiny bell when a star turns gold, a low boop for a blocked
@@ -44,9 +43,9 @@ crossing or too many lines, a rising twinkle and a shooting-star whoosh on the w
 naming. The speaker button turns sound on or off (saved; on by default).
 
 Everything visual is in `css/theme.css` (colours, fonts, star size, line thickness and spacing, in
-cell units) and `js/theme.js` (star, line, sky and moon drawing). Names come from `js/names.js`.
+cell units) and `js/theme.js` (star, line, sky and moon drawing).
 
 ## Saved data
 Everything is saved in the browser under one localStorage key, `hashi-bridges.v1` (kept from the
 game's working name so earlier progress carries over). It holds settings, games in progress, best times
-(`best`, keyed like `9-medium`) and the Star Chart (`chart`, newest first).
+(`best`, keyed like `9-medium`).
