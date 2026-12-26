@@ -188,7 +188,10 @@
   let phoneH = innerHeight, phoneW = innerWidth;
   function phoneScale() {
     const hdr = document.querySelector(".hdr"), bar = $("bar");
-    const room = phoneH - (hdr ? hdr.offsetHeight : 116) - (bar ? bar.offsetHeight : 62);
+    // the installed app on iPhone can report its sideways height in innerHeight after a game was played sideways,
+    // even after a refresh, while the page itself is laid out upright: so take the page's own height when that is taller
+    const H = Math.max(phoneH, document.documentElement.clientHeight || 0);
+    const room = H - (hdr ? hdr.offsetHeight : 116) - (bar ? bar.offsetHeight : 62);
     return Math.min(innerWidth / 390, Math.max(SMIN, room / HARBOUR_Y));
   }
   // ---------- gentle motion (Jaime, 2026-12-23): windmill sails turn, chimney puffs drift up and fade, the toy
@@ -466,16 +469,32 @@
   $("q").addEventListener("input", search);
   $("q-clear").addEventListener("click", () => { snd("close"); $("q").value = ""; search(); $("q").focus(); });
   let wasWide = wide();
-  let rT = 0;
+  let rT = 0, drawnW = innerWidth;   // the width the map was last laid out for
+  // a phone turned sideways (in the racer, say) and back upright: lay the map out again for the width it has now
+  const relayout = () => { drawnW = innerWidth; render(); };
   addEventListener("resize", () => {
     const w = wide();
-    if (w !== wasWide) { wasWide = w; closeSheet(); open = null; render(); showPanel(); return; }
-    if (!w && innerWidth > 500) { clearTimeout(rT); rT = setTimeout(render, 120); }
-    else if (!w && innerWidth !== phoneW) { phoneW = innerWidth; phoneH = innerHeight; clearTimeout(rT); rT = setTimeout(render, 120); }
+    if (w !== wasWide) { wasWide = w; drawnW = innerWidth; closeSheet(); open = null; render(); showPanel(); return; }
+    if (!w && innerWidth > 500) { clearTimeout(rT); rT = setTimeout(relayout, 120); }
+    else if (!w && (innerWidth !== phoneW || innerWidth !== drawnW)) { phoneW = innerWidth; phoneH = innerHeight; clearTimeout(rT); rT = setTimeout(relayout, 120); }
+    // the height jumped by far more than a toolbar wobble: the installed app on iPhone can start with its sideways
+    // height after a game was played sideways, then put it right a moment later (Jaime, 2026-12-25)
+    else if (!w && Math.abs(innerHeight - phoneH) > 140) { phoneH = innerHeight; clearTimeout(rT); rT = setTimeout(relayout, 120); }
   });
+  // and check again shortly after load, in case that correction came without a resize event
+  const recheck = () => { if (!wide() && innerWidth <= 500 && Math.abs(innerHeight - phoneH) > 140) { phoneH = innerHeight; phoneW = innerWidth; relayout(); } };
+  setTimeout(recheck, 400); setTimeout(recheck, 1200);
   document.addEventListener("visibilitychange", () => document.body.classList.toggle("still", document.hidden));
   // a game opened from here and then Back: the page may come from the back-forward cache
-  addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(tapped, obj("arcade.played")); bar(); } });
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    Object.assign(tapped, obj("arcade.played")); bar();
+    // it may have been laid out sideways before the game was opened and come back upright (Jaime, 2026-12-25)
+    const w = wide();
+    if (w !== wasWide) { wasWide = w; drawnW = innerWidth; closeSheet(); open = null; render(); showPanel(); }
+    else if (!w && innerWidth !== drawnW) { if (innerWidth <= 500) { phoneW = innerWidth; phoneH = innerHeight; } relayout(); }
+    setTimeout(recheck, 400);
+  });
 
   // ---------- the "New games!" notice board (Jaime, 2026-12-24) ----------
   // A town-hall cork board pops up over the town when games were added since this device last saw the board: one pinned
