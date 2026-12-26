@@ -84,10 +84,13 @@
   }
 
   // ---------- the cup on the side table ----------
+  // "My Own Tea" (the cup made in Make Tea) comes first, so it is seen beside the Make Tea pill (Jaime); the Rosy
+  // Teacup stays the room's first look (default). Before any tea is made, its tile says so and opens Make Tea.
+  const madeTea = () => { try { const a = JSON.parse(localStorage.getItem("cozy.rooms.v1") || "{}").booknook2; return !!(a && a.tea); } catch (e) { return false; } };
   const CUPS = [
-    { id: "teacup", name: "Rosy Teacup" }, { id: "cocoa", name: "Cocoa" }, { id: "milk", name: "Strawberry Milk" },
+    { id: "mine", get name() { return madeTea() ? "My Own Tea" : "Make Tea to fill it"; }, opens: () => (madeTea() ? null : "tea") },
+    { id: "teacup", name: "Rosy Teacup", default: true }, { id: "cocoa", name: "Cocoa" }, { id: "milk", name: "Strawberry Milk" },
     { id: "lemon", name: "Lemon Tea" }, { id: "latte", name: "Heart Latte" }, { id: "matcha", name: "Matcha Bowl" },
-    { id: "mine", name: "My Own Tea" },
   ];
   // a cup standing on y, centred at x; its steam rises when motion is allowed
   function cup(id, x, y, k, api) {
@@ -99,7 +102,8 @@
       // the tea-bag tag over the rim (Teacup Cryptics)
       `<path d="M-10,-27 C-14,-24 -18,-20 -19,-14" fill="none" stroke="${INK}" stroke-width="1.6"/><rect x="-25" y="-15" width="12" height="11" rx="2" fill="#ffe08a" ${S(1.8)} transform="rotate(-8 -19 -10)"/>` + steam());
     // the cup you made yourself (the Make Tea activity), from the hidden tea picks
-    if (id === "mine") return g(`<g transform="scale(.29)">${bigCup(teaOf(api.pick), api.uid)}</g>` + steam(0, -30));
+    // (as big as the other cups: Jaime). Before any tea is made it stands empty, with no steam.
+    if (id === "mine") return g(`<g transform="scale(.36)">${bigCup(teaOf(api.pick), api.uid, madeTea() ? 1 : 0)}</g>` + (madeTea() ? steam(0, -28) : ""));
     if (id === "cocoa") return g(`<path d="M-15,-34 H15 V-6 C15,0 10,1 0,1 C-10,1 -15,0 -15,-6Z" fill="#a9d4f5" ${S(2.4)}/><path d="M15,-27 C25,-27 25,-12 15,-13" fill="none" ${S(3)}/>` +
       `<ellipse cx="0" cy="-34" rx="15" ry="3.5" fill="#9a6040" ${S(2.2)}/><rect x="-8" y="-41" width="8" height="8" rx="2.5" fill="#fffdf8" ${S(1.8)}/><rect x="1" y="-40" width="8" height="8" rx="2.5" fill="#ffd3dd" ${S(1.8)}/>` +
       star(0, -18, 6.5, "#fffdf8") + steam(0, -44));
@@ -519,8 +523,9 @@
     });
     s += `<path d="M132,262 H146 V274 C146,277 143,277 139,277 C135,277 132,277 132,274Z" fill="#4f6688" ${LS(1.3)}/><path d="M146,265 C151,265 151,271 146,271" fill="none" ${LS(1.2)}/>` + potPlant(30, 276, .45, "#b87048");
     // the window seat: a built-in bench with a linen cushion, cushions and books on it
-    s += `<rect x="2" y="322" width="182" height="62" fill="#8a5a3a" ${LS(2.2)}/><rect x="10" y="334" width="78" height="42" rx="2" fill="none" stroke="#74482d" stroke-width="2"/><rect x="98" y="334" width="78" height="42" rx="2" fill="none" stroke="#74482d" stroke-width="2"/>` +
-      `<path d="M2,384 H184 V392 H2Z" fill="#74482d"/><path d="M0,310 C0,304 4,302 10,302 H178 C184,302 188,304 188,310 V324 H0Z" fill="#efe4cc" ${LS(2)}/><path d="M4,318 H184" stroke="#dccfae" stroke-width="2"/>`;
+    // (it stands right down on the floor, over the skirting: it used to stop short and float. Jaime)
+    s += `<rect x="2" y="322" width="182" height="${FL - 322}" fill="#8a5a3a" ${LS(2.2)}/><rect x="10" y="334" width="78" height="${FL - 356}" rx="2" fill="none" stroke="#74482d" stroke-width="2"/><rect x="98" y="334" width="78" height="${FL - 356}" rx="2" fill="none" stroke="#74482d" stroke-width="2"/>` +
+      `<path d="M3.2,${FL - 12} H182.8 V${FL - 1.2} H3.2Z" fill="#74482d"/><path d="M0,310 C0,304 4,302 10,302 H178 C184,302 188,304 188,310 V324 H0Z" fill="#efe4cc" ${LS(2)}/><path d="M4,318 H184" stroke="#dccfae" stroke-width="2"/>`;
     const pq = ["#c98478", "#a3b58e", "#d4a843", "#7d97b5"];   // Teatime Sums' patchwork cushion, in the nook's colours
     s += `<g transform="translate(0 6) rotate(-8 40 286)"><rect x="18" y="264" width="44" height="42" rx="7" fill="#efe4cc" ${LS(1.8)}/>` +
       [0, 1, 2, 3].map((i) => `<rect x="${21 + (i % 2) * 19}" y="${267 + Math.floor(i / 2) * 18}" width="19" height="18" fill="${pq[i]}"/>`).join("") +
@@ -916,7 +921,10 @@
   const still = (api) => Object.assign({}, api, { reduced: true });
   const fabricTile = (o, api) => { const id = api.uid("sw"); return `<defs>${pattern(id, o, 1.25)}</defs><path d="M12,70 V30 C12,14 24,8 40,8 C56,8 68,14 68,30 V70Z" fill="url(#${id})" ${S(2.6)}/><rect x="6" y="48" width="68" height="24" rx="10" fill="url(#${id})" ${S(2.6)}/>`; };
   const lampTile = (o) => refine(`<path d="M40,60 V77" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M40,60 V77" stroke="#f2c75a" stroke-width="2.6"/>` + shade(o.id, 40, 60, .8));
-  const cupTile = (o, api) => refine(cup(o.id, 40, 72, 1.15, still(api)));
+  // My Own Tea's tile is marked as special: a little rose ribbon tag with a teapot on it, in the top corner
+  const teaTag = `<g transform="translate(60 4)"><path d="M-2,0 H16 V22 L7,17 L-2,22Z" fill="#d9574a" ${S(1.8)}/>` +
+    `<path d="M2,10 C2,6 12,6 12,10 C12,13 10,14 7,14 C4,14 2,13 2,10Z M12,9 C15,8 15,11 12,12 M2,9 L0,7 M7,6 V4.6" fill="#fffdf8" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+  const cupTile = (o, api) => refine(cup(o.id, 40, 72, 1.15, still(api))) + (o.id === "mine" ? teaTag : "");
   const viewTile = (o, api) => { const id = api.uid("vw"); return `<defs><clipPath id="${id}"><path d="M10,74 V30 C10,14 24,6 40,6 C56,6 70,14 70,30 V74Z"/></clipPath></defs>` +
     `<g clip-path="url(#${id})"><g transform="translate(-4 -6) scale(.8 .62)">${refine(view(o.id, still(api)))}</g></g><path d="M10,74 V30 C10,14 24,6 40,6 C56,6 70,14 70,30 V74Z" fill="none" ${S(2.6)}/>`; };
   const plushTile = (o, api) => `<svg x="-2" y="0" width="84" height="80" viewBox="-34 -50 268 306">${plushSvg(api, o.id)}</svg>`;

@@ -19,7 +19,19 @@
   const api = (extra) => Object.assign({ pick: (slotId) => { const s = room.slots.find((x) => x.id === slotId); return s ? R.pickOf(room, s) : null; },
     uid: R.uid, plush: R.plush, cast: R.cast, wall: R.wall, floor: R.floor, shelf: R.shelf, spot: R.spot, found: R.found, reduced, INK: R.INK, C: R.C, S: R.S }, extra || {});
 
-  function draw() {
+  // draw(): the scene and the buttons. A tab only redraws the buttons (drawChips); a pick redraws the scene too, and
+  // its running animations carry on where they were (keepTime), so nothing snaps back to the start (Jaime).
+  function draw() { drawScene(); drawChips(); }
+  const T0 = performance.now();
+  function keepTime() {
+    const ms = performance.now() - T0, sv = $("rm-scene").querySelector("svg");
+    if (sv && sv.setCurrentTime) { try { sv.setCurrentTime(ms / 1000); } catch (e) { /* no SMIL clock */ } }
+    if ($("rm-scene").getAnimations) $("rm-scene").getAnimations({ subtree: true }).forEach((a) => {
+      if (a.animationName === "rm-hop") return;   // the picked thing's hop starts now
+      try { a.currentTime = ms; } catch (e) { /* leave it */ }
+    });
+  }
+  function drawScene() {
     const [w, h] = room.view || [390, 600];
     $("rm-scene").style.setProperty("--ar", (w / h).toFixed(4));
     $("rm-scene").innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${room.title}">${room.draw(api())}</svg>`;
@@ -33,38 +45,63 @@
       el.innerHTML = `<span class="rm-actpin-ic" aria-hidden="true">${a.icon || ""}</span><b>${typeof a.label === "function" ? a.label(api()) : a.label}</b>`;
       $("rm-scene").appendChild(el);
     });
-    placePins();
     if (talking && !document.contains(talking.anchor)) hush();
     if (hop) {
       $("rm-scene").querySelectorAll(`[data-hop="${hop}"]`).forEach((el) => { if (!reduced) el.classList.add("rm-hop"); });
       hop = null;
     }
+    keepTime();
+    placePins();
+  }
+  function drawChips() {
     // the group tabs (when the room has groups), then the customise buttons of the open group, one per slot, each
     // with the current pick's little picture
     $("rm-tabs").hidden = !groups;
     if (groups) {
       $("rm-tabs").innerHTML = groups.map((g) => `<button type="button" class="rm-tab${g.id === group ? " on" : ""}" data-group="${g.id}" aria-pressed="${g.id === group}">${g.label}</button>`).join("");
-      $("rm-tabs").querySelectorAll("[data-group]").forEach((b) => b.addEventListener("click", () => { group = b.getAttribute("data-group"); draw(); }));
+      $("rm-tabs").querySelectorAll("[data-group]").forEach((b) => b.addEventListener("click", () => { if (group !== b.getAttribute("data-group")) { group = b.getAttribute("data-group"); drawChips(); $("rm-chips").scrollLeft = 0; $("rm-chips").scrollTop = 0; } }));
     }
     const shown = (groups ? room.slots.filter((s) => (groups.find((g) => g.id === group) || groups[0]).slots.includes(s.id)) : room.slots).filter((s) => !s.hidden);
     $("rm-chips").innerHTML = shown.map((s) => {
       const o = R.pickOf(room, s);
+      // just the slot's name beside its picture (Jaime: the current pick's name under it was not needed)
       return `<button type="button" class="rm-chip" data-open="${s.id}" aria-label="${s.label}: ${o.name}"><span class="rm-chip-pic"><svg viewBox="0 0 80 80" aria-hidden="true">${s.tile(o, api())}</svg></span>` +
-        `<span class="rm-chip-t"><b>${s.label}</b><small>${o.name}</small></span></button>`;
+        `<span class="rm-chip-t"><b>${s.label}</b></span></button>`;
     }).join("");
     $("rm-chips").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => openPicker(b.getAttribute("data-open"))));
+    fitChips();
+    // the pills last: the tabs and buttons above change how big the scene can be (--below), so place them on its final size
+    placePins();
   }
 
-  // pins sit on the scene's picture (which may be narrower than its box): pin x, y are percent of the picture
+  // the buttons' names: at most two lines, never cut off or spilling out. Where a name will not fit its button (the
+  // three-across grid on a tall phone), every name steps down together, a half pixel at a time, to 11 px at the least.
+  function fitChips() {
+    const bs = [...$("rm-chips").querySelectorAll(".rm-chip-t b")];
+    if (!bs.length) return;
+    let fs = 14;
+    const set = () => bs.forEach((b) => { b.style.fontSize = fs + "px"; });
+    const bad = () => bs.some((b) => b.scrollWidth > b.clientWidth + 0.5 || b.getBoundingClientRect().height > fs * 1.15 * 2 + 1);
+    set();
+    while (fs > 11 && bad()) { fs -= 0.5; set(); }
+  }
+
+  // pins sit on the scene's picture (which may be narrower than its box): pin x, y are percent of the picture. The pill
+  // hangs up from its point; it is kept inside the picture's frame, its hard shadow clear of the bottom edge (and so of
+  // the tabs and buttons under the scene).
   function placePins() {
     const sv = $("rm-scene").querySelector("svg"); if (!sv) return;
     const r = sv.getBoundingClientRect(), b = $("rm-scene").getBoundingClientRect();
     $("rm-scene").querySelectorAll(".rm-actpin").forEach((el) => {
-      el.style.left = (r.left - b.left + r.width * el.dataset.x / 100) + "px";
-      el.style.top = (r.top - b.top + r.height * el.dataset.y / 100) + "px";
+      const w = el.offsetWidth || 0, h = el.offsetHeight || 44;
+      const x = Math.max(r.left + 10, Math.min(r.right - 10 - w, r.left + r.width * el.dataset.x / 100));
+      const y = Math.max(r.top + h + 12, Math.min(r.bottom - 15, r.top + r.height * el.dataset.y / 100));
+      el.style.left = (x - b.left) + "px";
+      el.style.top = (y - b.top) + "px";
     });
   }
-  addEventListener("resize", placePins);
+  addEventListener("resize", () => { placePins(); fitChips(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitChips(); placePins(); });
   function sceneTap(e) {
     if (e.target.closest && e.target.closest(".rm-say,.rm-actpin")) return;
     const ae = e.target.closest && e.target.closest("[data-act]");
@@ -132,19 +169,27 @@
     if (!s) return;
     if (!open) lastFocus = document.activeElement;
     open = slotId;
-    if (groups && groupOf(slotId) !== group) { group = groupOf(slotId); draw(); }
+    if (groups && groupOf(slotId) !== group) { group = groupOf(slotId); drawChips(); }
     const cur = R.pickOf(room, s);
     $("rm-sheet-h").textContent = s.pickTitle || `Pick your ${s.label.toLowerCase()}`;
     $("rm-tiles").innerHTML = s.options.map((o) => `<button type="button" class="rm-tile${o.id === cur.id ? " on" : ""}" data-opt="${o.id}" aria-label="${o.name}" aria-pressed="${o.id === cur.id}">` +
       `<span class="rm-tile-pic"><svg viewBox="0 0 80 80" aria-hidden="true">${s.tile(o, api())}</svg></span><span class="rm-tile-t">${o.name}</span></button>`).join("");
     $("rm-tiles").querySelectorAll("[data-opt]").forEach((b) => b.addEventListener("click", () => {
-      const id = b.getAttribute("data-opt");
+      const id = b.getAttribute("data-opt"), o = s.options.find((x) => x.id === id);
+      // an option may stand for something not made yet: opens() names the activity that makes it (e.g. My Own Tea)
+      const go = o && typeof o.opens === "function" ? o.opens(api()) : null;
+      if (go && room.activities.some((a) => a.id === go)) { location.href = actUrl(go); return; }
       if (id === R.pickOf(room, s).id) return;
       R.setPick(room, s.id, id); hop = s.id; draw();
       $("rm-tiles").querySelectorAll("[data-opt]").forEach((t) => { const on = t.getAttribute("data-opt") === id; t.classList.toggle("on", on); t.setAttribute("aria-pressed", on); });
     }));
     $("rm-sheet").hidden = false;
     document.body.classList.add("rm-sheet-open");
+    // each picker opens at its start (it used to keep the last picker's sideways scroll: Jaime), unless its current
+    // pick is further along, which is then brought just into sight
+    $("rm-tiles").scrollLeft = 0; $("rm-tiles").scrollTop = 0; $("rm-sheet").querySelector(".rm-card").scrollTop = 0;
+    const cu = $("rm-tiles").querySelector(".on");
+    if (cu) { const tr = $("rm-tiles").getBoundingClientRect(), cr = cu.getBoundingClientRect(); if (cr.right > tr.right) $("rm-tiles").scrollLeft = cr.right - tr.right + 8; }
     const on = $("rm-tiles").querySelector(".on") || $("rm-tiles").querySelector("button");
     if (on) on.focus({ preventScroll: true });
   }
@@ -205,6 +250,7 @@
   if (window.ROOM_MUSIC) window.ROOM_MUSIC.boot(room, { act: !!act, mark: $("rm-mark") });
   $("rm-close").addEventListener("click", closePicker);
   $("rm-scene").addEventListener("click", sceneTap);
+  if (window.ResizeObserver) new ResizeObserver(() => placePins()).observe($("rm-scene"));
   $("rm-sheet").addEventListener("click", (e) => { if (e.target === $("rm-sheet")) closePicker(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePicker(); });
   document.body.classList.add("rm-loading");

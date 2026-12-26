@@ -615,6 +615,221 @@
     return s;
   }
 
+  // ---------- the activity: Stargazing (room.html?b=observatory2&act=gaze) ----------
+  // Look through the telescope (the room's pick, its brass rim) at the room's night sky and starlight. Tonight's
+  // constellation is there as faint stars: tap the star in the ring, then the next, and a thread of starlight joins
+  // them. Every thread drawn, the whole figure shows itself: the old star-atlas drawing fades in, each star rings a
+  // music-box note, its name comes up on a ribbon and the stargazer from the room says so. Now and then a shooting star
+  // crosses: tap it for a wish. No counters, nothing to get wrong: a tap on another star only makes it twinkle.
+  // Reduced motion: no shooting stars, no movement; the threads and the figure appear at once.
+  const GAZE_ICON = `<svg viewBox="0 0 24 24"><path d="M5,17 L16,7 L19,10 L8,20Z" fill="#d4a843" ${S(1.7)}/><path d="M16,7 L18,5 L21,8 L19,10" fill="#a8823a" ${S(1.7)}/><path d="M6,3.5 L7.1,6.4 L10,7.5 L7.1,8.6 L6,11.5 L4.9,8.6 L2,7.5 L4.9,6.4Z" fill="#ffe08a" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+  const GAZE_SAY = {
+    lion: ["It's the Lion! Look at his tail.", "The Lion, in the stars! Roar (softly)."], teapot: ["Rosie's Teapot! Time for star tea.", "A teapot in the sky. Who's pouring?"],
+    whale: ["The Whale, spouting stardust!", "A whale swimming through the night!"], rabbit: ["The Moon Rabbit, right by the moon.", "Hop hop, Moon Rabbit!"],
+    boot: ["The Cowboy Boot! Yeehaw!", "A boot made of stars. Giddy up!"],
+  };
+  function gaze(host) {
+    const el = host.el, red = host.reduced, snd = host.sound;
+    const dm = host.pick("dome"), st = host.pick("stars"), sc = host.pick("scope"), fr = host.pick("friend");
+    let fi = Math.max(0, FIGS.findIndex((x) => x.id === host.pick("figure").id));
+    const VW = 390, VH = 470, RAD = 166, K = 1.3, NS = "http://www.w3.org/2000/svg";
+    const timers = [], later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+    el.innerHTML = `<style>
+      .sg-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+      .sg-stage svg{display:block;touch-action:manipulation;cursor:pointer;border:3px solid #7a4e32;border-radius:22px;background:${dm.rib}}
+      .sg-hint{text-align:center;font-weight:900;font-size:15px;color:#7a4e32;margin:0;min-height:19px}
+      .sg-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:50px}
+      .sg-btn{height:46px;padding:0 18px;border-radius:23px;background:#fffdf8;border:2.5px solid #7a4e32;box-shadow:0 3px 0 #7a4e32;font:inherit;font-size:15px;font-weight:900;color:#7a4e32;cursor:pointer}
+      .sg-btn.main{background:#ffe08a}.sg-btn:active{transform:translateY(3px);box-shadow:none}
+      .sg-on .sg-tw{animation:sg-tw 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+      .sg-on .sg-next{animation:sg-next 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+      .sg-on .sg-pop{animation:sg-pop .5s ease-out;transform-box:fill-box;transform-origin:50% 50%}
+      .sg-on .sg-wink{animation:sg-wink .45s ease-out;transform-box:fill-box;transform-origin:50% 50%}
+      .sg-on .sg-fade{transition:opacity 1.8s ease-in-out}
+      .sg-on .sg-rib{transition:transform .6s cubic-bezier(.3,1.5,.6,1),opacity .4s}
+      .sg-on .sg-spark{animation:sg-spark 1.1s ease-out both;transform-box:fill-box;transform-origin:50% 50%}
+      .sg-on .sg-shoot{animation:sg-shoot 1.9s ease-in both}
+      .sg-on .sg-shine{animation:sg-shine 1.2s ease-in-out}
+      @keyframes sg-tw{0%,100%{transform:scale(1)}50%{transform:scale(.72)}}
+      @keyframes sg-next{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.22) rotate(22deg)}}
+      @keyframes sg-pop{0%{transform:scale(1)}40%{transform:scale(1.7)}100%{transform:scale(1)}}
+      @keyframes sg-wink{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+      @keyframes sg-spark{0%{transform:scale(.2);opacity:0}25%{opacity:1}100%{transform:scale(1.1) translate(var(--dx),var(--dy));opacity:0}}
+      @keyframes sg-shoot{0%{transform:translate(0,0);opacity:0}12%{opacity:1}80%{opacity:1}100%{transform:translate(var(--sx),var(--sy));opacity:0}}
+      @keyframes sg-shine{0%,100%{stroke-width:2px}50%{stroke-width:3.6px}}
+    </style><div class="sg-stage" id="sg-stage"></div><p class="sg-hint" id="sg-hint"></p><div class="sg-row" id="sg-row"></div>`;
+    const stage = el.querySelector("#sg-stage"), hint = el.querySelector("#sg-hint"), row = el.querySelector("#sg-row");
+    if (!red) el.classList.add("sg-on");
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "The night sky through the telescope");
+    stage.appendChild(svg);
+    const clip = host.api.uid("sg"), RR = RAD + 13;
+    // a four-point sparkle (the room's far stars)
+    const spark = (x, y, r, fill, extra = "") => `<path d="M${f1(x)},${f1(y - r)} Q${f1(x)},${f1(y)} ${f1(x + r)},${f1(y)} Q${f1(x)},${f1(y)} ${f1(x)},${f1(y + r)} Q${f1(x)},${f1(y)} ${f1(x - r)},${f1(y)} Q${f1(x)},${f1(y)} ${f1(x)},${f1(y - r)}Z" fill="${fill}" ${extra}/>`;
+    // the eyepiece: a round view of the sky in the telescope's rim, the dark of the tube around it. It is drawn round
+    // (0, 0) and moved to the middle of whatever height the screen gives the picture.
+    let far = "";
+    for (let k = 0; k < 46; k++) { const a = hash(k, 5) * Math.PI * 2, d = Math.sqrt(hash(k, 6)) * (RAD - 8), r = 1.6 + hash(k, 7) * 1.8;
+      far += spark(Math.cos(a) * d, Math.sin(a) * d, r, k % 4 ? "#f5ecd6" : dm.far, `opacity="${(.25 + hash(k, 8) * .35).toFixed(2)}"`); }
+    const bolts = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2 + .2; return `<circle cx="${f1(Math.cos(a) * RR)}" cy="${f1(Math.sin(a) * RR)}" r="2.6" fill="${sc.b}" stroke="${INK}" stroke-width="1.2"/>`; }).join("");
+    svg.innerHTML = `<defs><clipPath id="${clip}"><circle r="${RAD}"/></clipPath></defs>` +
+      `<rect x="0" y="-400" width="${VW}" height="${VH + 400}" fill="${dm.rib}"/><rect x="0" y="-400" width="${VW}" height="${VH + 400}" fill="#3a2a1a" opacity=".45"/>` +
+      `<g id="sg-view"><g clip-path="url(#${clip})"><rect x="${-RAD}" y="${-RAD}" width="${RAD * 2}" height="${RAD * 2}" fill="${dm.sky}"/>` +
+      // the Milky Way, two flat faint bands; far sparkles; the moon at the edge of the view
+      `<path d="M${-RAD - 10},${RAD * .55} C${-RAD * .4},${RAD * .1} ${RAD * .2},${-RAD * .4} ${RAD + 10},${-RAD * .7} L${RAD + 10},${-RAD * .38} C${RAD * .3},${-RAD * .12} ${-RAD * .3},${RAD * .4} ${-RAD - 10},${RAD * .9}Z" fill="#f5ecd6" opacity=".06"/>` +
+      `<path d="M${-RAD},${RAD * .72} C${-RAD * .4},${RAD * .3} ${RAD * .3},${-RAD * .2} ${RAD},${-RAD * .5} L${RAD},${-RAD * .44} C${RAD * .3},${-RAD * .12} ${-RAD * .4},${RAD * .38} ${-RAD},${RAD * .8}Z" fill="#f5ecd6" opacity=".07"/>` +
+      far + `<g transform="translate(${f1(RAD * .48)} ${f1(-RAD * .9)}) scale(.62)"><path d="M42.69 6.99A27.2 27.2 0 1 0 54.97 46.57A20.8 20.8 0 0 1 42.69 6.99Z" fill="#f5e6b8" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>` +
+      `<g id="sg-art"></g><g id="sg-lines"></g><g id="sg-stars"></g><g id="sg-fx"></g></g>` +
+      // the rim of the eyepiece in the telescope's colours: a lit edge, a shade edge, little bolts
+      `<circle r="${RR}" fill="none" stroke="${INK}" stroke-width="30"/><circle r="${RR}" fill="none" stroke="${sc.a}" stroke-width="25"/>` +
+      `<path d="M${f1(-RR * .7)},${f1(-RR * .7)} A${RR},${RR} 0 0 1 ${f1(RR * .7)},${f1(-RR * .7)}" fill="none" stroke="#f5e6b8" stroke-width="4" opacity=".5" stroke-linecap="round"/>` +
+      `<path d="M${f1(RR * .7)},${f1(RR * .7)} A${RR},${RR} 0 0 1 ${f1(-RR * .7)},${f1(RR * .7)}" fill="none" stroke="${sc.b}" stroke-width="9" stroke-linecap="round"/>` +
+      `<circle r="${RAD}" fill="none" ${S(2)}/><circle r="${RAD + 26}" fill="none" ${S(2)}/>${bolts}<g id="sg-ribbon"></g></g><g id="sg-friend"></g>`;
+    const view = svg.querySelector("#sg-view"), artG = svg.querySelector("#sg-art"), linesG = svg.querySelector("#sg-lines"), starsG = svg.querySelector("#sg-stars"),
+      fx = svg.querySelector("#sg-fx"), ribG = svg.querySelector("#sg-ribbon"), friendG = svg.querySelector("#sg-friend");
+    // the stargazer from the room, peeking up from the bottom corner
+    friendG.innerHTML = `<svg x="-8" y="${VH - 100}" width="92" height="106" viewBox="-34 -50 268 306" overflow="visible">${host.api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
+    host.fit(stage, svg, { w: VW, h: VH, maxH: 600, onFit: (H) => view.setAttribute("transform", `translate(${VW / 2} ${f1(VH - H / 2)})`) });
+
+    let f, steps, at, lit, busy = false, shown = false, skip = null;
+    // the order to trace: a walk along the threads from the first star, every thread once
+    function order(fg) {
+      const left = fg.ln.map((e) => e.slice()), out = [], seen = new Set([0]);
+      const walk = (a) => { for (let i = 0; i < left.length; i++) { const [p, q] = left[i]; if (p !== a && q !== a) continue; left.splice(i, 1); i = -1; const b = p === a ? q : p; out.push([a, b]); if (!seen.has(b)) { seen.add(b); walk(b); } } };
+      walk(0);
+      left.forEach((e) => out.push(e));
+      return out;
+    }
+    const P = (i) => [f.st[i][0] * K, f.st[i][1] * K];
+    const sizeOf = (i) => (i === 0 ? 2 : hash(i, f.st.length) > .62 ? 2 : hash(i + 9, f.st.length) > .45 ? 1 : 0);
+    function starShape(i, on) {
+      const [x, y] = P(i), r = [4.6, 6.2, 8][sizeOf(i)] * (on ? 1.15 : 1), R2 = r * 2.4, w2 = r * .16;
+      const ray = on ? `<path d="M${f1(x)},${f1(y - R2)} L${f1(x + w2)},${f1(y - w2)} L${f1(x + R2)},${f1(y)} L${f1(x + w2)},${f1(y + w2)} L${f1(x)},${f1(y + R2)} L${f1(x - w2)},${f1(y + w2)} L${f1(x - R2)},${f1(y)} L${f1(x - w2)},${f1(y - w2)}Z" fill="${st.star}" opacity=".35"/>` : "";
+      return ray + `<path d="${star(x, y, r, r * .46)}" fill="${on ? st.star : dm.far}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round" opacity="${on ? 1 : .85}"/>`;
+    }
+    function drawStars() {
+      starsG.innerHTML = f.st.map((_, i) => { const [x, y] = P(i);
+        return `<g data-st="${i}"><circle cx="${f1(x)}" cy="${f1(y)}" r="24" fill="#000" opacity="0"/><g class="sg-tw" style="animation-delay:${(-i * .61).toFixed(2)}s"><g data-shape="${i}">${starShape(i, lit.has(i))}</g></g></g>`; }).join("");
+      const nx = steps[at];
+      if (nx && !shown) {   // the star to tap next: a dashed ring of starlight round it
+        const [x, y] = P(nx[1]);
+        starsG.insertAdjacentHTML("beforeend", `<g class="sg-next" pointer-events="none"><circle cx="${f1(x)}" cy="${f1(y)}" r="17" fill="none" stroke="${st.line}" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round"/></g>`);
+      }
+    }
+    const setHint = () => { hint.textContent = shown ? `You found ${f.name}!` : at === 0 ? "Tap the star in the ring to begin." : "Now the next star in the ring."; };
+    // a music-box note: a bright sine with a quieter octave above, a long gentle fall
+    const NOTES = [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637];
+    const chime = (n, when = 0, vol = .24) => { const fq = NOTES[((n % NOTES.length) + NOTES.length) % NOTES.length]; snd.tone(fq, when, .9, { type: "sine", vol }); snd.tone(fq * 2, when, .5, { type: "sine", vol: vol * .3 }); };
+    function load(i, first) {
+      timers.splice(0).forEach(clearTimeout); skip = null;
+      fi = (i + FIGS.length) % FIGS.length; f = FIGS[fi]; steps = order(f); at = 0; shown = false; busy = false;
+      lit = new Set([steps[0][0]]);
+      artG.innerHTML = ""; linesG.innerHTML = ""; fx.innerHTML = ""; ribG.innerHTML = ""; row.innerHTML = "";
+      drawStars(); setHint();
+      if (!first) snd.notes([[1047, 0, .6], [1319, .5, .6], [1568, 1, 1]], 220, { type: "sine", vol: .2 });
+      if (!red) later(shooting, 4000);
+    }
+    function thread(a, b) {
+      const [x1, y1] = P(a), [x2, y2] = P(b), len = Math.hypot(x2 - x1, y2 - y1), p = document.createElementNS(NS, "path");
+      p.setAttribute("d", `M${f1(x1)},${f1(y1)} L${f1(x2)},${f1(y2)}`); p.setAttribute("stroke", st.line); p.setAttribute("stroke-width", "2");
+      p.setAttribute("stroke-linecap", "round"); p.setAttribute("opacity", ".9");
+      if (!red) { p.setAttribute("stroke-dasharray", f1(len)); p.setAttribute("stroke-dashoffset", f1(len)); p.style.transition = "stroke-dashoffset .45s ease-out"; }
+      linesG.appendChild(p);
+      if (!red) requestAnimationFrame(() => requestAnimationFrame(() => p.setAttribute("stroke-dashoffset", "0")));
+    }
+    function burst(x, y, n = 5, col = st.star) {
+      if (red) return;
+      for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + hash(k, x) * .6, d = 22 + hash(k, y) * 14, g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "sg-spark"); g.style.setProperty("--dx", f1(Math.cos(a) * d) + "px"); g.style.setProperty("--dy", f1(Math.sin(a) * d) + "px");
+        g.innerHTML = spark(x, y, 4 + hash(k, 3) * 2, col, `stroke="${INK}" stroke-width=".9"`); fx.appendChild(g); later(() => g.remove(), 1200); }
+    }
+    const replay = (node, cls) => { if (!node || red) return; node.classList.remove(cls); void node.getBBox(); node.classList.add(cls); };
+    function tapStar(i) {
+      if (shown || busy) return;
+      const nx = steps[at];
+      if (!nx || i !== nx[1]) {   // not the one in the ring: it only twinkles back
+        replay(starsG.querySelector(`[data-shape="${i}"]`), "sg-wink");
+        snd.tone(2637, 0, .25, { type: "sine", vol: .08 });
+        return;
+      }
+      thread(nx[0], nx[1]); chime(at); lit.add(i); at++;
+      const [x, y] = P(i); burst(x, y, 4);
+      drawStars(); replay(starsG.querySelector(`[data-shape="${i}"]`), "sg-pop"); setHint();
+      if (at >= steps.length) { busy = true; later(reveal, red ? 250 : 700); }
+    }
+    // the reveal: the drawing fades in, the stars ring one by one, the threads shine, the name comes up on a ribbon
+    function ribbon() {
+      const w = Math.max(150, f.name.length * 11 + 44), y = -RAD - 6;   // over the top of the rim, clear of the stargazer's words
+      ribG.innerHTML = `<g class="sg-rib" style="transform:translateY(${red ? 0 : -20}px);opacity:${red ? 1 : 0}">` +
+        `<path d="M${-w / 2 - 18},${y + 2} L${-w / 2 + 4},${y - 2} L${-w / 2 + 4},${y + 24} L${-w / 2 - 18},${y + 28} L${-w / 2 - 9},${y + 15}Z M${w / 2 + 18},${y + 2} L${w / 2 - 4},${y - 2} L${w / 2 - 4},${y + 24} L${w / 2 + 18},${y + 28} L${w / 2 + 9},${y + 15}Z" fill="${sc.b}" ${S(1.8)}/>` +
+        `<rect x="${-w / 2}" y="${y - 8}" width="${w}" height="32" rx="8" fill="#fffdf8" ${S(2)}/>` +
+        `<text x="0" y="${y + 14}" text-anchor="middle" font-family="ui-rounded, 'SF Pro Rounded', Nunito, 'Varela Round', 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="900" fill="${INK}">${f.name}</text></g>`;
+      const rb = ribG.firstChild;
+      if (!red) requestAnimationFrame(() => requestAnimationFrame(() => { rb.style.transform = "translateY(0)"; rb.style.opacity = "1"; }));
+    }
+    function reveal() {
+      shown = true; setHint();
+      const sketch = ENGRAVE[f.id] || f.art.replace(/stroke-width="\d+(\.\d+)?"/g, `stroke-width="${(1.3 / K).toFixed(2)}"`);
+      artG.innerHTML = `<g class="sg-fade" opacity="${red ? 1 : 0}"><g transform="scale(${K})" fill="${dm.far}" fill-opacity=".18" stroke="${st.line}" stroke-opacity=".75" stroke-width="${(1.5 / K).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${sketch}</g></g>`;
+      drawStars();
+      const art = artG.firstChild;
+      const end = () => {
+        if (!skip) return; skip = null;
+        timers.splice(0).forEach(clearTimeout);
+        art.setAttribute("opacity", "1");
+        if (!ribG.firstChild) ribbon(); else { ribG.firstChild.style.transform = "translateY(0)"; ribG.firstChild.style.opacity = "1"; }
+        buttons(); busy = false;
+        host.say(friendG, GAZE_SAY[f.id] || [`${f.name}, in the stars!`]);
+        if (!red) later(shooting, 6000);
+      };
+      skip = end;
+      if (red) { chime(0); chime(2, .3); chime(4, .6); end(); return; }
+      requestAnimationFrame(() => requestAnimationFrame(() => art.setAttribute("opacity", "1")));
+      // each star, left to right, rings a note of a little tune; then the threads shine, the name, a shooting star
+      const ord = f.st.map((_, i) => i).sort((a, b) => P(a)[0] - P(b)[0]);
+      ord.forEach((i, n) => later(() => { replay(starsG.querySelector(`[data-shape="${i}"]`), "sg-pop"); chime(n, 0, .2); const [x, y] = P(i); burst(x, y, 3); }, 600 + n * 260));
+      const t1 = 600 + ord.length * 260;
+      later(() => linesG.querySelectorAll("path").forEach((p, k) => { p.style.animationDelay = (k * .06) + "s"; p.classList.add("sg-shine"); }), t1);
+      later(ribbon, t1 + 300);
+      later(() => { snd.notes([[1568, 0, 1], [1319, 1, 1], [1568, 2, 1], [2093, 3, 3]], 200, { type: "sine", vol: .2 }); shooting(true); }, t1 + 600);
+      later(() => { for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + .3, d = RAD * .66; burst(Math.cos(a) * d, Math.sin(a) * d * .82, 4, k % 2 ? st.star : "#f5ecd6"); } }, t1 + 1300);
+      later(end, t1 + 3000);
+    }
+    function buttons() {
+      const onDome = host.pick("figure").id === f.id;
+      row.innerHTML = (onDome ? "" : `<button type="button" class="sg-btn" id="sg-hang">Hang it in the dome</button>`) + `<button type="button" class="sg-btn main" id="sg-next">Next constellation</button>`;
+      const hang = row.querySelector("#sg-hang");
+      if (hang) hang.addEventListener("click", () => { host.setPick("figure", f.id); chime(4); chime(6, .15); hang.remove(); host.say(friendG, [`${f.name} is up in the dome now!`]); });
+      row.querySelector("#sg-next").addEventListener("click", () => { host.hush(); load(fi + 1); });
+    }
+    // a shooting star across the view now and then: tap it and make a wish
+    function shooting(once) {
+      if (red) return;
+      const a = Math.random(), x0 = -RAD * .8 + a * RAD * .5, y0 = -RAD * .72 + a * 40, g = document.createElementNS(NS, "g");
+      g.setAttribute("class", "sg-shoot"); g.style.setProperty("--sx", f1(RAD * 1.1) + "px"); g.style.setProperty("--sy", f1(RAD * .5) + "px");
+      g.innerHTML = `<path d="M${f1(x0)},${f1(y0 - 1.5)} L${f1(x0 - 48)},${f1(y0 - 23)} L${f1(x0 - 46)},${f1(y0 - 26)} L${f1(x0 + 1)},${f1(y0 - 4)}Z" fill="#f5ecd6" opacity=".75"/>` +
+        `<path d="${star(x0, y0, 6, 2.8)}" fill="#fff3d6" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><circle cx="${f1(x0 - 8)}" cy="${f1(y0 - 3)}" r="28" fill="#000" opacity="0" data-wish="1"/>`;
+      fx.appendChild(g);
+      later(() => g.remove(), 1950);
+      if (!once) later(shooting, 9000 + Math.random() * 6000);
+    }
+    function wish(e) {
+      const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(view.getScreenCTM().inverse());
+      const g = e.target.closest("g"); if (g) g.remove();
+      [2093, 2349, 2637, 3136].forEach((fq, k) => snd.tone(fq, k * .07, .6, { type: "sine", vol: .16 }));
+      burst(q.x, q.y, 7, "#fff3d6");
+      host.say(friendG, ["Make a wish!", "A shooting star! Did you wish?", "Wish granted (probably)!"]);
+    }
+    svg.addEventListener("click", (e) => {
+      if (skip && busy) { skip(); return; }
+      if (e.target.closest && e.target.closest("[data-wish]")) { wish(e); return; }
+      const s = e.target.closest && e.target.closest("[data-st]");
+      if (s) tapStar(+s.getAttribute("data-st"));
+    });
+    load(fi, true);
+    return () => timers.forEach(clearTimeout);
+  }
+
   // ---------- picker tiles (viewBox 0 0 80 80) ----------
   const domeTile = (o) => `<path d="M6,70 V40 C6,6 74,6 74,40 V70Z" fill="${o.sky}" ${S(1.6)}/><path d="M34,10 C20,20 16,44 18,70 M46,10 C60,20 64,44 62,70" fill="none" stroke="${C.wood}" stroke-width="3.4"/>` +
     `<path d="M6,70 V40 C6,6 74,6 74,40 V70Z" fill="none" ${S(1.6)}/><path d="M24,30 A9,9 0 1 0 34,44 A7,7 0 0 1 24,30Z" fill="#f5e6b8" ${S(1.4)}/><path d="M52,40 Q52,46 58,46 Q52,46 52,52 Q52,46 46,46 Q52,46 52,40Z" fill="${o.far}"/>`;
@@ -676,6 +891,7 @@
       lamp: ["A little moon for indoors."], globe: ["Give it a shake: snow stars!"],
       book: ["The Star Chart from Little Constellations."], orrery: ["Round and round they go."],
     },
+    activities: [{ id: "gaze", label: "Stargazing", title: "Stargazing", sub: "through the telescope", icon: GAZE_ICON, pin: { x: 37, y: 99 }, open: gaze }],
     draw,
   });
 })();
