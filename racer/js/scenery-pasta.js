@@ -1008,10 +1008,7 @@ window.PASTA = (() => {
   }
   const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
   const KIT = () => window.SCENE.kit;
-  // (r3-d2: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
-  const PICWALLS = [{ kinds: ["lasagna0", "lasagna1", "lasagna0f", "lasagna1f"], W: 2500, gap: 15, inset: 900, xmax: 3.5 }]   // (the second row further back stays as pictures);
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
-    if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, PICWALLS)) return true;   // the lasagna cliffs
     const k = sp.kind;
     DPRn = DPR;
     if (k.startsWith("pp_bits")) { if (ww > 7) draw(SP[k], sx, sy, ww, clip); return true; }   // far off they'd be specks: skip them
@@ -1125,7 +1122,8 @@ window.PASTA = (() => {
     SP.pp_fork = M(fork()); SP.pp_bale = M(bale()); SP.pp_grater = M(grater()); SP.pp_garlic = M(garlic()); SP.pp_crate = M(crate()); SP.pp_oil = M(oil());
     SP.ppuff = A.puff();
     Object.assign(WORLD_W, { pp_rack: 3900, pp_fork: 2300, pp_bale: 1150, pp_grater: 640, pp_garlic: 620, pp_crate: 914, pp_oil: 560, pp_bits0: 680, pp_bits1: 680, pp_bits2: 680,
-      mill: 10000, ptower: 4940, panchor: 1300, phang: 1300, lasagna0: 2400, lasagna1: 2600, lasagna0f: 2400, lasagna1f: 2600, blanket0: 1500, blanket1: 1500, blanket2: 1500,
+      mill: 10000, ptower: 4940, panchor: 1300, phang: 1300, lasagna0: 2000, lasagna1: 2200, lasagna0f: 2000, lasagna1f: 2200,   // (r3-d2 review: narrower, so each block stands clearly on its own with ground between)
+      blanket0: 1500, blanket1: 1500, blanket2: 1500,
       pot: 1700, lamp: 360, pbunt: 3300, psign: 1100, msign: 800, vsign: 900, cwheel: 1700, wedge0: 700, wedge1: 700, mmount: 9000, mpile: 800, umbrella: 1300,
       mbounce: 520, basil: 700, bows0: 640, bows1: 640, bows2: 640, tomato: 520, penne: 900, bubble: 420,
       fusilli0: 950, fusilli1: 880, fusilli2: 920 });

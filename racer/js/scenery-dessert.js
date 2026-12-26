@@ -1148,18 +1148,35 @@ window.DESSERT = (() => {
   const CAKEW = { kinds: ["cake0", "cake1", "cake2"], W: 2300, h: CKH(30), d: 260, style: "cake", gap: 8, every: 0, inset: 900,
     face: TIERS.map((T) => T.s[0]), top: TIERS.map((T) => T.top),
     tex(g, st, sp, P, u1, u2, h1) {
-      const T = TIERS[sp._v || 0], q = (t, h) => P(t, h), band = (ha, hb, col) => { const a = q(0, ha), b = q(1, ha), c = q(1, hb), d = q(0, hb); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fillStyle = col; g.fill(); };
-      const big = h1 > 60;
+      const T = TIERS[sp._v || 0], q = (t, h) => P(t, h), e = st._e || 0, band = (ha, hb, col) => { const a = q(-e, ha), b = q(1 + e, ha), c = q(1 + e, hb), d = q(-e, hb);   // (a hair wider than the piece: no seams)
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fillStyle = col; g.fill(); };
+      // (r3-d2 review: where a stretch runs nearly toward the camera (its near end much bigger than its far end) the
+      // per-piece details stretched into streaks; there it is plain layers and a continuous piped band instead)
+      const skew = u1 / Math.max(1e-6, u2), flat = skew > 1.1, um = (u1 + u2) / 2;
+      const big = h1 > 60 && !flat;
+      if (flat) {
+        for (let y = 150; y < 800; y += 200) { band(CKH(y + 40), CKH(y), T.c); band(CKH(y + 54), CKH(y + 40), T.s[1]); }
+        const lw0 = Math.max(0.8, 5 * um);
+        for (const [y, r] of [[560, 30], [780, 26]]) { band(CKH(y + r), CKH(y - r), T.c === CREAM ? CREAM : PINKL);
+          for (const hy of [CKH(y + r), CKH(y - r)]) { const a2 = q(-e, hy), b2 = q(1 + e, hy); g.beginPath(); g.moveTo(a2[0], a2[1]); g.lineTo(b2[0], b2[1]); g.strokeStyle = O; g.lineWidth = lw0; g.stroke(); } }
+        band(CKH(30), CKH(66), T.top); return;
+      }
       for (let y = 150; y < 800; y += 200) { band(CKH(y + 40), CKH(y), T.c); if (big) band(CKH(y + 8), CKH(y), "rgba(255,255,255,.35)"); band(CKH(y + 54), CKH(y + 40), T.s[1]); }
-      const lw = Math.max(0.8, 5 * u1), r1 = (r) => r * CKU * u1;
+      const lw = Math.max(0.8, 5 * um), r1 = (r) => r * CKU * um;
       if (big) {   // the jam seeping down from a cream layer, now and then
         for (let y = 150; y < 800; y += 200) if (hh(sp._seg * 3 + y) < 0.35) { const t = 0.3 + 0.4 * hh(sp._seg + y), [x, yy] = q(t, CKH(y + 38)), r = r1(10), l = r1(20 + 30 * hh(sp._seg * 7 + y)); g.beginPath(); g.moveTo(x - r, yy); g.quadraticCurveTo(x, yy + l * 2, x + r, yy); g.closePath(); g.fillStyle = T.berry; g.fill(); }
         // the crumb
         g.fillStyle = T.s[1]; for (let k = 0; k < 3; k++) { const [x, y] = q(hh(sp._seg * 5 + k), CKH(80 + hh(sp._seg * 9 + k) * 680)), r = r1(4); g.beginPath(); g.ellipse(x, y, r, r * 0.7, 0, 0, Math.PI * 2); g.fill(); }
       }
-      // the piped cream borders (one swirl a piece), a berry every other piece above the upper one
-      for (const [y, r] of [[560, 30], [780, 26]]) { const [x, yy] = q(0.5, CKH(y)), rr0 = r1(r) * 1.1; if (rr0 < 1.2) continue; g.beginPath(); g.ellipse(x, yy, rr0 * 1.2, rr0, 0, 0, Math.PI * 2); g.fillStyle = T.c === CREAM ? CREAM : PINKL; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
-        if (rr0 > 5) { g.beginPath(); g.arc(x, yy, rr0 * 0.5, 0, Math.PI * 1.5); g.strokeStyle = "rgba(160,100,90,.4)"; g.lineWidth = Math.max(0.8, 4 * u1); g.stroke(); } }
+      // the piped cream borders: a continuous rope of cream along the wall (outlined along its edges), with a swirl a piece
+      // only where the piece is wide enough on screen for a round swirl (no squeezed ovals where the wall turns away)
+      const wpx = Math.abs(q(1, 0)[0] - q(0, 0)[0]);
+      for (const [y, r] of [[560, 30], [780, 26]]) {
+        band(CKH(y + r), CKH(y - r), T.c === CREAM ? CREAM : PINKL);
+        for (const hy of [CKH(y + r), CKH(y - r)]) { const a2 = q(-e, hy), b2 = q(1 + e, hy); g.beginPath(); g.moveTo(a2[0], a2[1]); g.lineTo(b2[0], b2[1]); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
+        const [x, yy] = q(0.5, CKH(y)), rr0 = r1(r) * 0.9;
+        if (rr0 > 3 && wpx > rr0 * 2.2) { g.beginPath(); g.arc(x, yy, rr0 * 0.55, 0, Math.PI * 1.5); g.strokeStyle = "rgba(160,100,90,.45)"; g.lineWidth = Math.max(0.8, 4 * um); g.stroke(); }
+      }
       if (sp._seg % 2 === 0) { const [x, y] = q(0.5, CKH(524)), r = r1(24); if (r > 1.2) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = T.berry; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); } }
       // the frosting over the top, one drip a piece (longer and shorter in turn)
       band(CKH(30), CKH(66), T.top);

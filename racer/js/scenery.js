@@ -646,7 +646,7 @@ window.SCENE = (() => {
         g.closePath(); g.fillStyle = A.shade(face, -0.1); g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(1, 5 * u1); g.stroke();
         if (st.endTex && w > 6) st.endTex(g, x1, xo, y1, hi1, u1, sp);
       }
-      if (st.pier && st.every && sp._seg % st.every === 0) KIT.wallPier(g, st, sp, x1, y1, u1, side, O);
+      if (st.pier && (st.pierAt ? st.pierAt(sp) : st.every && sp._seg % st.every === 0)) KIT.wallPier(g, st, sp, x1, y1, u1, side, O);
       if (cl) g.restore();
       return true;
     },
@@ -655,17 +655,22 @@ window.SCENE = (() => {
       const H = st.h, q = sp._nx || sp, h1 = H * u1 * (st.hf ? st.hf(sp) : 1), h2 = H * u2 * (st.hf ? st.hf(q) : 1), lw = Math.max(0.8, 5 * u1), d1 = st.d * u1 * side, d2 = st.d * u2 * side;
       const P = (t, hw) => [lerp(x1, x2, t), lerp(y1, y2, t) - hw * lerp(u1, u2, t)];
       // the top, seen from above: set back from the road's edge
-      g.beginPath(); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.lineTo(x2 + d2, y2 - h2); g.lineTo(x1 + d1, y1 - h1); g.closePath(); g.fillStyle = top; g.fill(); g.strokeStyle = top; g.lineWidth = 1; g.stroke();   // (the stroke hides the hairline seams between stretches)
+      g.beginPath(); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.lineTo(x2 + d2, y2 - h2); g.lineTo(x1 + d1, y1 - h1); g.closePath(); g.fillStyle = top; g.fill();
       if (st.crown) st.crown(g, st, sp, P, x1, y1, u1, x2, y2, u2, side, h1, h2, d1, d2, O, lw);
       // the face along the road
-      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x2, y2 - h2); g.lineTo(x1, y1 - h1); g.closePath(); g.fillStyle = face; g.fill(); g.strokeStyle = face; g.lineWidth = 1; g.stroke();
+      // (the face runs a hair past its far end, under the farther stretch's edge, so no hairline seams show; its own
+      // texture runs past both ends too, so a nearer stretch never cuts a line through the farther one's pattern)
+      { const e = 1.5 / Math.max(1.5, Math.abs(x2 - x1)), xe = x2 + (x2 - x1) * e, ye = y2 + (y2 - y1) * e, he = h2 + (h2 - h1) * e;
+        g.beginPath(); g.moveTo(x1, y1); g.lineTo(xe, ye); g.lineTo(xe, ye - he); g.lineTo(x1, y1 - h1); g.closePath(); g.fillStyle = face; g.fill(); }
       if (h1 > 5 && st.tex) {
         if (st.hf) { const ex = (x2 - x1) * 0.02; g.save(); g.beginPath(); g.moveTo(x1 - ex, y1 + 2); g.lineTo(x2 + ex, y2 + 2); g.lineTo(x2 + ex, y2 - h2); g.lineTo(x1 - ex, y1 - h1); g.closePath(); g.clip(); }   // (a hair wider: no seams between stretches)   // (a ragged top: the texture stays inside it)
+        st._e = 1.5 / Math.max(1.5, Math.abs(x2 - x1));   // (a pixel and a half of overlap, as a fraction of the stretch)
         st.tex(g, st, sp, P, u1, u2, h1, face, dark, h2);
         if (st.hf) g.restore();
       }
       // a shadow at its foot, the outline along the top and bottom
-      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x2, y2 - h2 * 0.12); g.lineTo(x1, y1 - h1 * 0.12); g.closePath(); g.fillStyle = "rgba(60,35,20,.16)"; g.fill();
+      // its shadow lies on the GROUND at its foot, toward the road (never over the face: r3-d2 review)
+      { const s1 = 90 * u1 * side, s2 = 90 * u2 * side; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x2 - s2, y2 + s2 * 0.08 * side); g.lineTo(x1 - s1, y1 + s1 * 0.08 * side); g.closePath(); g.fillStyle = "rgba(60,35,20,.14)"; g.fill(); }
       g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
       if (!st.crown) { g.beginPath(); g.moveTo(x1 + d1, y1 - h1); g.lineTo(x2 + d2, y2 - h2); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.stroke(); }
     },
@@ -691,8 +696,9 @@ window.SCENE = (() => {
         const wa = s0 + ta * L, blk = Math.floor(wa / W), kind = st.kinds[st.one ? 0 : Math.floor(mod(Math.sin(blk * 12.9898 + 4.1) * 43758.5453, 1) * st.kinds.length)];
         const m = st.pic(kind); if (!m) continue;
         const hw = W * m[0].height / m[0].width, hpx = hw * us; if (hpx < 0.5) continue;
-        const im = A.pick(m, W * us * (st.DPR || 2)), iw = im.width, ih = im.height;
+        const im = A.pick(m, W * Math.max(u1, u2) * (st.DPR || 2)), iw = im.width, ih = im.height;
         let fa = mod(wa / W, 1), fw = (tb - ta) * L / W; if (st.flip && sp.x > 0) fa = 1 - fa - fw;
+        if (st.crop) { const [c0, c1] = st.crop; fa = c0 + fa * (c1 - c0); fw *= c1 - c0; }   // (leave out the picture's own side outlines, so no card edges repeat along the wall)
         const sx0 = Math.max(0, Math.min(iw - 1, fa * iw)), sw = Math.max(0.5, Math.min(iw - sx0, fw * iw));
         const dx = Math.min(xa, xb), dw = Math.abs(xb - xa) + 0.7;
         g.drawImage(im, sx0, 0, sw, ih, dx, ya - hpx * (st.anchor || 1), dw, hpx);
@@ -1207,8 +1213,13 @@ window.SCENE = (() => {
         }
       } },
   };
+  // (r3-d2 review: the stone bridge over the stream had four face-on parapet blocks a side with gaps: now one low
+  // parapet runs along each edge of the bridge, end to end, a pier with its lamp where each block stood)
+  GWALLS.par = Object.assign({}, GWALLS.wall, { kinds: ["gpar"], h: 300, d: 150, gap: 8, every: 0, pierAt: (sp) => !sp._mid,
+    pier: { w: 130, h: 400, col: "#efe3cf", cap: "#f7eedf", ball: YEL } });
   function gSpecial(g, sp, sx, sy, ww, clip, t, draw, k) {
     const G = heroes();
+    if (k === "gpar") { if (KIT.wall(g, sp, sx, sy, ww, clip, GWALLS.par) !== false) return true; }
     if (k === "gwall" || k === "ghedge0" || k === "ghedge1") { if (KIT.wall(g, sp, sx, sy, ww, clip, k === "gwall" ? GWALLS.wall : GWALLS.hedge) !== false) return true; }
     if (GSWAY[k]) { if (sp.ph == null) sp.ph = (sp.x * 7.3) % 6.28; KIT.sway(g, G[k], sx, sy, ww, clip, t, sp.ph, GSWAY[k], draw); return true; }
     if (k === "garch") {   // the rose pergola: eases in from the haze and out overhead, its lanterns swaying

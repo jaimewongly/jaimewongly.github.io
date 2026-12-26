@@ -623,6 +623,7 @@ window.SNOWY = (() => {
   const ymap = (v, x, y) => { const P = YV[v], fx = YCX + (x - YCX) * P.face, fy = P.fy + (y - 300) * P.face; return [YCX + (fx - YCX) * YSC, YCY + (fy - YCY) * YSC]; };
   const yhand = (v) => { const a = 2.75, hx = 190 - Math.sin(a) * 268, hy = 330 + Math.cos(a) * 268; return [YCX + (hx - YCX) * YSC, YCY + (hy - YCY) * YSC]; };
   const YTV = YV.map((P, v) => ({ w: 700, h: 900, eyes: [ymap(v, 298, 294), ymap(v, 402, 294)], hand: yhand(v) }));
+  YTV.push({ w: 700, h: 900, eyes: [[310, 262], [390, 262]], hand: [128, 96] });   // look 3 "ape" (yetiApe)
   const YT = YTV[YETI_V];
   const YF = "#eef2ff", YFL = "#fbfcff", YFS = "#cdd5f2", YFD = "#a6afd8", YSK = "#7d80b8", YSKD = "#5e5f98", CLAW = "#4a4466", HORN = "#e9dcc2", HORND = "#b09c7c", HORNB = "#9c8566";
   function claws(g, x, y, ang, len, lw, fat, gap) {   // three thick curved claws fanning out from a paw, pointing along ang
@@ -668,8 +669,66 @@ window.SNOWY = (() => {
     g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round";
     for (const [x, y, s, a] of pts) { g.save(); g.translate(x, y); g.rotate(a || 0); g.beginPath(); g.moveTo(-s, -s * 0.2); g.quadraticCurveTo(-s * 0.2, s * 0.9, s, s * 0.1); g.stroke(); g.restore(); }
   }
+  // look 3 "ape" (r3-d2 review: the round-wool looks read like a fluffy sheep): a big ape-like build, broad shoulders
+  // and a head set low between them, long arms reaching to the knees, short legs; LONG shaggy hair hanging in downward
+  // locks from shoulders, arms and hips; a pale-blue face and chest with a heavy brow; the chest showing under the fur.
+  // One outline round the whole silhouette, soft shading lit from the upper left.
+  function yetiApe(f) {
+    return bake(700, 900, (g) => {
+      const C = 350, lw = 9, SKIN = "#bcd0f2", SKIND = "#8ea3d6", P = [];
+      const lockP = (x, y, len, w, bend) => { const q = new Path2D(); q.moveTo(x - w / 2, y); q.quadraticCurveTo(x - w * 0.45 + bend * 0.3, y + len * 0.6, x + bend, y + len); q.quadraticCurveTo(x + w * 0.45 + bend * 0.4, y + len * 0.55, x + w / 2, y); q.closePath(); return q; };
+      g.lineJoin = "round"; g.lineCap = "round";
+      shadow(g, C, 884, 250, 14);
+      const body = new Path2D(); body.moveTo(C - 150, 300); body.bezierCurveTo(C - 250, 300, C - 262, 420, C - 220, 520); body.bezierCurveTo(C - 200, 600, C - 190, 680, C - 160, 720);
+      body.lineTo(C + 160, 720); body.bezierCurveTo(C + 190, 680, C + 200, 600, C + 220, 520); body.bezierCurveTo(C + 262, 420, C + 250, 300, C + 150, 300); body.bezierCurveTo(C + 90, 250, C - 90, 250, C - 150, 300); body.closePath(); P.push(body);
+      const head = new Path2D(); head.ellipse(C, 250, 118, 112, 0, 0, Math.PI * 2); P.push(head);
+      for (const x of [C - 92, C + 92]) { const leg = new Path2D(); leg.moveTo(x - 66, 690); leg.lineTo(x - 62, 850); leg.quadraticCurveTo(x, 876, x + 62, 850); leg.lineTo(x + 66, 690); leg.closePath(); P.push(leg); }
+      const arm = (sx, sy, ex, ey, w) => { const a = Math.atan2(ey - sy, ex - sx), nx = -Math.sin(a) * w, ny = Math.cos(a) * w, q = new Path2D();
+        q.moveTo(sx + nx, sy + ny); q.quadraticCurveTo((sx + ex) / 2 + nx * 1.25, (sy + ey) / 2 + ny * 1.25, ex + nx * 0.8, ey + ny * 0.8); q.lineTo(ex - nx * 0.8, ey - ny * 0.8); q.quadraticCurveTo((sx + ex) / 2 - nx * 1.25, (sy + ey) / 2 - ny * 1.25, sx - nx, sy - ny); q.closePath(); return q; };
+      const L = f === 0 ? [C - 205, 335, 128, 150] : [C - 215, 340, 150, 690], R = f === 0 ? [C + 205, 340, 600, 640] : [C + 210, 345, 520, 560];
+      P.push(arm(L[0], L[1], L[2], L[3], 62), arm(R[0], R[1], R[2], R[3], 62));
+      seed = 23 + f; const locks = [];
+      const along = (sx, sy, ex, ey, n, len, side) => { for (let k = 0; k <= n; k++) { const t = 0.15 + 0.8 * k / n, x = lerp(sx, ex, t) + side * 46, y = lerp(sy, ey, t) + 20; locks.push(lockP(x, y, len * (0.8 + 0.4 * rnd()), 46, side * 10)); } };
+      if (f === 0) { along(R[0], R[1], R[2], R[3], 5, 90, 1); for (let k = 0; k < 4; k++) { const t = 0.3 + k * 0.18; locks.push(lockP(lerp(L[0], L[2], t) - 50, lerp(L[1], L[3], t), 80 + 20 * rnd(), 44, -6)); } }
+      else { along(L[0], L[1], L[2], L[3], 5, 80, -1); along(R[0], R[1], R[2], R[3], 4, 80, 1); }
+      for (let k = 0; k < 7; k++) locks.push(lockP(C - 150 + k * 50, 690, 70 + 30 * rnd(), 54, (k - 3) * 4));   // the hip fringe over the legs
+      for (const s of [-1, 1]) for (let k = 0; k < 3; k++) locks.push(lockP(C + s * (175 + k * 26), 330 + k * 60, 110, 50, s * 14));   // off the shoulders
+      for (let k = 0; k < 5; k++) locks.push(lockP(C - 100 + k * 50, 330, 54, 50, 0));   // hair under the chin
+      const all = P.concat(locks);
+      g.strokeStyle = O; g.lineWidth = lw * 2; for (const q of all) g.stroke(q);
+      g.fillStyle = YF; for (const q of all) g.fill(q);
+      for (const q of all) { g.save(); g.clip(q); const gr = g.createRadialGradient(C - 170, 220, 30, C - 170, 220, 760); gr.addColorStop(0, YFL); gr.addColorStop(0.5, YF); gr.addColorStop(0.85, YFS); gr.addColorStop(1, YFD); g.fillStyle = gr; g.fillRect(0, 0, 700, 900); g.restore(); }
+      g.strokeStyle = "rgba(140,152,205,.55)"; g.lineWidth = 4;   // long wavy strands down the body
+      g.save(); g.clip(body); for (let k = 0; k < 26; k++) { const x = C - 210 + rnd() * 420, y = 330 + rnd() * 360, l = 50 + rnd() * 70; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y + l * 0.5, x + (x < C ? -6 : 6), y + l); g.stroke(); } g.restore();
+      seed = 51 + f; g.strokeStyle = "rgba(140,152,205,.5)"; g.lineWidth = 3.5;   // a strand or two down each lock (not its outline, so the locks merge into one fur)
+      for (const q of locks) { g.save(); g.clip(q); g.beginPath(); for (let k = 0; k < 60; k++) { const x = rnd() * 700, y = rnd() * 900; g.moveTo(x, y - 26); g.quadraticCurveTo(x + 5, y, x, y + 26); } g.stroke(); g.restore(); }
+      const ch = new Path2D(); ch.moveTo(C - 92, 372); ch.quadraticCurveTo(C, 352, C + 92, 372); ch.bezierCurveTo(C + 104, 450, C + 70, 540, C, 560); ch.bezierCurveTo(C - 70, 540, C - 104, 450, C - 92, 372); ch.closePath();
+      g.fillStyle = SKIN; g.fill(ch); g.save(); g.clip(ch); const cg = g.createRadialGradient(C - 60, 380, 10, C - 60, 380, 300); cg.addColorStop(0, "#dbe7fb"); cg.addColorStop(1, SKIND); g.fillStyle = cg; g.fillRect(C - 140, 320, 280, 320);
+      g.strokeStyle = "rgba(90,100,160,.55)"; g.lineWidth = 6; g.beginPath(); g.moveTo(C - 96, 450); g.quadraticCurveTo(C - 50, 476, C - 6, 450); g.moveTo(C + 6, 450); g.quadraticCurveTo(C + 50, 476, C + 96, 450); g.moveTo(C, 470); g.lineTo(C, 540); g.stroke(); g.restore();
+      g.strokeStyle = SKIND; g.lineWidth = 5; g.stroke(ch);
+      seed = 61 + f; for (let k = 0; k < 9; k++) { const x = C - 96 + k * 24, y = 366 + Math.abs(k - 4) * 4; g.beginPath(); g.moveTo(x - 12, y - 4); g.quadraticCurveTo(x - 2, y + 22 + rnd() * 16, x + 4, y + 34 + rnd() * 18); g.quadraticCurveTo(x + 6, y + 16, x + 12, y - 4); g.closePath(); g.fillStyle = YF; g.fill(); }   // fur hanging over the top of the chest
+      const fc = new Path2D(); fc.moveTo(C - 92, 220); fc.quadraticCurveTo(C, 190, C + 92, 220); fc.bezierCurveTo(C + 104, 290, C + 80, 340, C, 350); fc.bezierCurveTo(C - 80, 340, C - 104, 290, C - 92, 220); fc.closePath();
+      g.fillStyle = SKIN; g.fill(fc); g.save(); g.clip(fc); const fg = g.createRadialGradient(C - 40, 230, 10, C - 40, 230, 180); fg.addColorStop(0, "#e2ecfc"); fg.addColorStop(1, SKIND); g.fillStyle = fg; g.fillRect(C - 110, 180, 220, 180); g.restore();
+      g.strokeStyle = O; g.lineWidth = lw * 0.8; g.stroke(fc);
+      for (const s of [-1, 1]) { const ex = C + s * 40, ey = 262, gr = g.createRadialGradient(ex, ey, 0, ex, ey, 40); gr.addColorStop(0, "rgba(150,240,255,.6)"); gr.addColorStop(1, "rgba(150,240,255,0)"); g.fillStyle = gr; g.fillRect(ex - 40, ey - 40, 80, 80);
+        g.beginPath(); g.moveTo(ex + s * 26, ey - 8); g.quadraticCurveTo(ex, ey - 6, ex - s * 24, ey + 6); g.quadraticCurveTo(ex, ey + 18, ex + s * 26, ey - 8); g.closePath(); fs(g, "#bff6ff", 5);
+        g.save(); g.clip(); circ(g, ex - s * 2, ey + 4, 11); g.fillStyle = "#62d6f5"; g.fill(); circ(g, ex - s * 2, ey + 4, 5); g.fillStyle = "#1f3566"; g.fill(); g.restore(); circ(g, ex - s * 7, ey, 2.5); g.fillStyle = "#fff"; g.fill(); }
+      const brow = new Path2D(); brow.moveTo(C - 104, 236); brow.quadraticCurveTo(C - 50, 214, C, 252); brow.quadraticCurveTo(C + 50, 214, C + 104, 236); brow.quadraticCurveTo(C + 96, 200, C + 40, 200); brow.quadraticCurveTo(C, 214, C - 40, 200); brow.quadraticCurveTo(C - 96, 200, C - 104, 236); brow.closePath();
+      g.fillStyle = "#5c6aa8"; g.fill(brow); g.strokeStyle = O; g.lineWidth = lw * 0.7; g.stroke(brow);
+      g.beginPath(); g.moveTo(C - 80, 212); g.quadraticCurveTo(C - 44, 206, C - 14, 226); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 5; g.stroke();
+      g.beginPath(); g.moveTo(C - 28, 288); g.quadraticCurveTo(C, 276, C + 28, 288); g.quadraticCurveTo(C + 24, 306, C, 308); g.quadraticCurveTo(C - 24, 306, C - 28, 288); g.closePath(); fs(g, "#3a3458", 5);
+      const my = 322, mw = 50, mh = f === 1 ? 26 : 16;
+      g.beginPath(); g.moveTo(C - mw, my); g.quadraticCurveTo(C, my - 10, C + mw, my); g.quadraticCurveTo(C + mw * 0.6, my + mh * 1.4, C, my + mh * 1.3); g.quadraticCurveTo(C - mw * 0.6, my + mh * 1.4, C - mw, my); g.closePath(); fs(g, "#3a1e3a", 6);
+      for (const s of [-1, 1]) { const x = C + s * 26; g.beginPath(); g.moveTo(x - 8, my - 3); g.quadraticCurveTo(x - 2, my + 14, x + 1, my + 22); g.quadraticCurveTo(x + 5, my + 10, x + 8, my - 3); g.closePath(); fs(g, "#fffdf2", 3.5); }
+      const hand = (x, y, ang) => { circ(g, x, y, 44); fs(g, YF, lw); ell(g, x, y + 6, 24, 18); g.fillStyle = SKIN; g.fill(); claws(g, x + Math.cos(ang) * 34, y + Math.sin(ang) * 34, ang, 36, lw); };
+      if (f === 0) { hand(L[2], L[3] + 10, -Math.PI / 2); circ(g, 128, 96, 50); g.fillStyle = SNOW; g.fill(); g.save(); circ(g, 128, 96, 50); g.clip(); ell(g, 148, 118, 46, 34); g.fillStyle = SNOWS; g.fill(); g.restore(); circ(g, 128, 96, 50); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
+      else hand(L[2], L[3], Math.PI / 2);
+      hand(R[2], R[3], Math.PI / 2 - 0.3);
+      for (const x of [C - 92, C + 92]) claws(g, x, 862, Math.PI / 2, 30, lw, 0.42, 0.95);
+    }, 1.5);
+  }
   function yetiArt(f, v) {
-    v = v == null ? YETI_V : v; const V = YV[v];
+    v = v == null ? YETI_V : v; if (v === 3) return yetiApe(f); const V = YV[v];
     return bake(YT.w, YT.h, (g) => {
       const C = 350, lw = 9, sd0 = 3 + v * 11;
       g.lineJoin = "round"; g.lineCap = "round";
@@ -1260,7 +1319,36 @@ window.SNOWY = (() => {
   let W0 = 800;
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
   const FENCES = { rail: { kinds: ["rail"], W: 1250, h: 356, pw: 83, post: WOODD, cap: "round", capC: "#ffffff", every: 3, gap: 20, rails: [[233, 60, WOOD, 0], [95, 60, WOOD, 0]] } };
-  const HILLW = { kinds: ["hill0", "hill1", "hill2", "hill3"], W: 2400, h: 1, d: 0, gap: 8, every: 0, inset: 1000, pic: null };
+  // (r3-d2 review: the panel art laid along the road stretched the pines painted on it flat; the ice cliff is now DRAWN
+  // along the road: tall ice facets catching the light by turns, cracks, a snow cap over a ragged crest, icicles)
+  const ih = (n) => { const x = Math.sin(n * 71.3 + 2.9) * 43758.5453; return x - Math.floor(x); };
+  const ICEF = ["#cfeefa", "#b4e0f3", "#e2f6fd", "#a6d6ee", "#c4e8f7"];
+  const HILLW = { kinds: ["hill0", "hill1", "hill2", "hill3"], W: 2400, h: 3000, d: 300, gap: 8, every: 0, inset: 1000, face: ICE, top: SNOW,
+    hf: (sp) => 0.82 + 0.3 * ih(sp._seg) + 0.12 * Math.sin(sp._seg * 0.17),
+    crown(g, st, sp, P, x1, y1, u1, x2, y2, u2, side, h1, h2, d1, d2, O, lw) {   // the snow cap on the crest
+      const c1 = Math.min(h1, 260 * u1), c2 = Math.min(h2, 260 * u2);
+      g.beginPath(); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.lineTo(x2, y2 - h2 + c2 * (0.7 + 0.5 * ih(sp._seg + 1))); g.lineTo(x1, y1 - h1 + c1 * (0.7 + 0.5 * ih(sp._seg))); g.closePath(); g.fillStyle = SNOW; g.fill();
+      g.beginPath(); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    },
+    tex(g, st, sp, P, u1, u2, h1, face, dark, h2) {
+      const n = sp._seg, e = st._e || 0, H = st.h * 1.5, f1 = st.hf(sp), f2 = st.hf(sp._nx || sp), lw = Math.max(0.8, 4 * u1);
+      // the ice's tone drifts smoothly along the road (big soft facets in light and shade, never stripes): a gradient
+      // across each piece from its tone at one end to the next's
+      const tone = (x) => 0.5 + 0.3 * Math.sin(x * 0.29) + 0.2 * Math.sin(x * 0.71 + 1.3), mix = (v) => { const A2 = [207, 238, 250], B2 = [150, 205, 232]; return "rgb(" + A2.map((c, i) => Math.round(lerp(B2[i], c, v))).join(",") + ")"; };
+      const a = P(-e, 0), b = P(1 + e, 0), tA = P(-e, H), tB = P(1 + e, H), gr = g.createLinearGradient(a[0], 0, b[0] + 0.01, 0);
+      gr.addColorStop(0, mix(tone(n - e))); gr.addColorStop(1, mix(tone(n + 1 + e)));
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(tB[0], tB[1]); g.lineTo(tA[0], tA[1]); g.closePath(); g.fillStyle = gr; g.fill();
+      const sl = 0.5, mA = P(0.55, 0), mB = P(0.2, H);
+      if (h1 > 30) {
+        if (n % 4 === 1) { g.beginPath(); g.moveTo(mA[0], mA[1]); g.lineTo(mB[0], mB[1]); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = lw * 1.4; g.stroke(); }   // a lit facet edge now and then
+        if (ih(n * 7) < 0.35) { const t = 0.2 + 0.6 * ih(n * 5), h0 = 600 + ih(n * 9) * 1400, p = P(t, h0), q = P(t + 0.1, h0 - 260), r = P(t + 0.02, h0 - 520);   // a crack
+          g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.strokeStyle = ICED; g.lineWidth = lw; g.stroke(); }
+        // icicles under the snow cap
+        for (let k = 0; k < 3; k++) { const t = (k + 0.5) / 3, hc = st.h * lerp(f1, f2, t) - 230, len = 120 + 160 * ih(n * 11 + k), p = P(t - 0.06, hc), q = P(t + 0.06, hc), r = P(t, hc - len);
+          g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.closePath(); g.fillStyle = ICEL; g.fill(); }
+      }
+      { const p = P(-e, 0), q = P(1 + e, 0), r = P(1 + e, 140), s2 = P(-e, 140); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.lineTo(s2[0], s2[1]); g.closePath(); g.fillStyle = SNOW; g.fill(); }   // a snowdrift along its foot
+    } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind, W = g.canvas.width / DPR;
     if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
@@ -1444,7 +1532,7 @@ window.SNOWY = (() => {
     }
     // (r3-d2, the audit: the ice-cliff hillside panels up Yeti Hill read as face-on cards stepping side by side; now the
     // same art is laid along the road as ONE hillside (SCENE.kit.wall, picture mode), so no fading needed near you)
-    if (k.startsWith("hill") && (HILLW.pic || (HILLW.pic = (q) => SP[q]), HILLW.DPR = DPR, SCENE.kit.wall(g, sp, sx, sy, ww, clip, HILLW) !== false)) return true;
+    if (k.startsWith("hill") && SCENE.kit.wall(g, sp, sx, sy, ww, clip, HILLW) !== false) return true;
     if (k.startsWith("hill")) {   // the hillside panels: the nearest ease out before they fill the view
       const a = nearFade(ww, W0, 0.9, 1.6); if (a <= 0) return true;
       g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip); g.globalAlpha = 1;
