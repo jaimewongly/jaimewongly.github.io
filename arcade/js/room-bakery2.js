@@ -6,12 +6,12 @@
  * furniture with thickness and legs, thinner lines, a lived-in back wall. The originals stay as they are.
  *
  * The bakery's games, each with a little nod in the room:
- *   Two by Two (Cupcakes)  the display case: every Two by Two cupcake, drawn here flavour by flavour
+ *   Two by Two (Cupcakes)  the display case: Two by Two's own cupcake drawings on the stands
  *   Cookie Box             the cookie box on the shelf, lid open, a cookie peeking out
  *   Sweet Sleuth           the box of chocolates on the shelf
  *   The Usual, Please      Rosie's three tea tins on the shelf
  *   Spot of Tea            the teapot on the shelf, steam rising
- *   Cake Stacks            the layer cake on the little table
+ *   Cake Stacks            the three-tier cake on the little table (Cake Stacks' own art)
  *   Snug Lunch             the lunch box on the little table
  *   Sunny Slice Pizzeria   the pizza peel leaning on the oven, a pizza on it
  *
@@ -163,11 +163,14 @@
   const CAKE_NAMES = ["Plain Muffin", "Vanilla Swirl", "Strawberry Swirl", "Sprinkle Swirl", "Cherry Top", "Chocolate Swirl", "Mint Chocolate Chip", "Lemon Star", "Blueberry Dream", "Rainbow Swirl", "Birthday Cupcake"];
   const CAKE_IDS = ["muffin", "vanilla", "strawberry", "sprinkle", "cherry", "chocolate", "mint", "lemon", "blueberry", "rainbow", "birthday"];
   // the cupcakes you have made in Two by Two (the museum café's list) once there are any, otherwise the everyday ones;
-  // drawn here in the refined style, flavour by flavour (CUPS), so the display case matches the room
+  // drawn by Two by Two's own art
   function cakeList() {
     const D = window.MUSEUM_DATA, mine = D ? D.shown("cupcake").filter((c) => c.found) : [];
-    return mine.length ? mine.map((c) => ({ id: c.id, name: c.name })) : CAKE_IDS.map((id, i) => ({ id, name: CAKE_NAMES[i] }));
+    return mine.length ? mine.map((c) => ({ id: c.id, name: c.name, art: c.tier - 1 })) : CAKE_IDS.map((id, i) => ({ id, name: CAKE_NAMES[i], art: i }));
   }
+  // Two by Two's own cupcake drawings (Jaime: "perfect and beautiful"), from double-bubble/js/stickers.js (needs "ffart")
+  const URLS = [];
+  const cakeUrl = (i) => { if (URLS[i] === undefined) { try { URLS[i] = window.FF_STICKERS.cupcake[i]() || ""; } catch (e) { URLS[i] = ""; } } return URLS[i]; };
   const MY_CAKE = { id: "mine", name: "Your Cupcake", mine: true };
   const madeOne = () => { try { const a = JSON.parse(localStorage.getItem(R.KEY)); return !!(a && a[ROOM] && a[ROOM].dMade === "yes"); } catch (e) { return false; } };
   const standOptions = (start) => { const l = cakeList(), s = start % l.length; return l.slice(s).concat(l.slice(0, s), madeOne() ? [MY_CAKE] : []); };
@@ -491,32 +494,23 @@
   const mineOf = (pick) => ({ l: pick("dLiner"), f: pick("dFrost"), p: pick("dSprinkle"), t: pick("dTopper") });
   const cupcakeArt = (m) => cupParts.liner(m.l) + cupParts.frost(m.f) + cupParts.sprinkles(m.p) + cupParts.topper(m.t);
 
-  // a cake stand with a cupcake on it: its middle at x, the stand's foot on y
+  // a cake stand with a cupcake on it: its middle at x, the stand's foot on y; Two by Two's own cupcake drawing on it
   function stand(cake, x, y, k = 1, mine = "") {
-    const art = cake && cake.mine ? mine : cake ? cupcakeArt(cupOf(cake.id)) : "";
+    const u = cake && !cake.mine ? cakeUrl(cake.art) : "";
     return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-11,0 C-11,-5 -4,-7 -3.4,-13 H3.4 C4,-7 11,-5 11,0Z" fill="#efe4cc" ${S(1.6)}/>` +
       `<path d="M-27,-18 H27 L25,-13 H-25Z" fill="#efe4cc" ${S(1.6)}/><path d="M4,-13 H25 L27,-18 H18Z" fill="#3a2a1a" opacity=".1"/>` +
-      `<g transform="translate(0 -18) scale(.86)">${art}</g></g>`;
+      (u ? `<image href="${u}" x="-30" y="-76" width="60" height="60"/>` : cake && cake.mine ? `<g transform="translate(0 -18) scale(.86)">${mine}</g>` : "") + `</g>`;
   }
-  // a layer cake for the little table (the Bakery's Cake Stacks nod): h tiers, frosted, a berry on top; its foot on y
+  // Cake Stacks' own cakes (cake-stacks/js/art.js), a frosting colour per height
   const TABLECAKES = [
-    { id: "c3", name: "Mint Three-Tier", h: 3, c: "#b9cfa6", d: "#97b080" }, { id: "c1", name: "Rose Layer Cake", h: 1, c: "#e2a69a", d: "#c98478" },
-    { id: "c2", name: "Butter Two-Tier", h: 2, c: "#ecd28a", d: "#d4b45e" }, { id: "c4", name: "Blue Four-Tier", h: 4, c: "#a6b5d2", d: "#8396b8" },
-    { id: "c5", name: "Lilac Five-Tier", h: 5, c: "#c2adc4", d: "#a58ca8" }, { id: "c6", name: "Peach Six-Tier", h: 6, c: "#e8b896", d: "#cf9a76" },
+    { id: "c3", name: "Mint Three-Tier", h: 3 }, { id: "c1", name: "Pink Layer Cake", h: 1 }, { id: "c2", name: "Butter Two-Tier", h: 2 },
+    { id: "c4", name: "Blue Four-Tier", h: 4 }, { id: "c5", name: "Lilac Five-Tier", h: 5 }, { id: "c6", name: "Peach Six-Tier", h: 6 },
   ];
+  // a Cake Stacks cake: its own drawing (40 x 40, the plate at the bottom) placed with its plate's foot on y
   function tableCake(o, x, y, size) {
-    const n = o.h, th = Math.min(18, size * .78 / n);
-    let s = `<path d="M${x - 8},${y} C${x - 8},${y - 4} ${x - 3},${y - 5} ${x - 3},${y - 9} H${x + 3} C${x + 3},${y - 5} ${x + 8},${y - 4} ${x + 8},${y}Z" fill="#c9a050" ${S(1.5)}/>` +
-      `<ellipse cx="${x}" cy="${y - 10}" rx="${f1(size * .5)}" ry="${f1(size * .07)}" fill="#efe4cc" ${S(1.6)}/>`;
-    let yy = y - 12;
-    for (let i = 0; i < n; i++) {
-      const w = size * (.84 - i * (n > 1 ? .42 / (n - 1) : 0)), x0 = x - w / 2;
-      s += `<rect x="${f1(x0)}" y="${f1(yy - th)}" width="${f1(w)}" height="${f1(th)}" rx="2" fill="${o.c}" ${S(1.6)}/>` +
-        `<rect x="${f1(x0 + w * .72)}" y="${f1(yy - th + 1)}" width="${f1(w * .26)}" height="${f1(th - 2)}" fill="#3a2a1a" opacity=".1"/>` +
-        `<path d="M${f1(x0 + 1)},${f1(yy - th + 3)} ${Array.from({ length: 5 }, (_, j) => `Q${f1(x0 + w * (j + .5) / 5)},${f1(yy - th + 7)} ${f1(x0 + w * (j + 1) / 5 - (j === 4 ? 1 : 0))},${f1(yy - th + 3)}`).join(" ")}" fill="none" stroke="#f5ecd6" stroke-width="2" stroke-linecap="round"/>`;
-      yy -= th;
-    }
-    return s + `<circle cx="${x}" cy="${f1(yy - 4)}" r="4.6" fill="#c8453c" ${S(1.4)}/><path d="M${x},${f1(yy - 8.5)} q2,-4 5,-4" stroke="#5d8a50" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    const A = window.ART, svg = A && typeof A.cake === "function" ? A.cake(o.h, Math.max(o.h, 1)) : "";
+    if (!svg) return `<ellipse cx="${x}" cy="${y - 3}" rx="${size * .4}" ry="${size * .08}" fill="#efe4cc" ${S(1.6)}/>`;
+    return `<svg x="${x - size / 2}" y="${y - size * .97}" width="${size}" height="${size}" viewBox="0 0 40 40" overflow="visible">${svg.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
   }
 
   function draw(api) {
@@ -643,14 +637,14 @@
     s += `<g data-slot="bowl" data-hop="bowl">${bowl(bw, 316, CY - 6, .9, anim + "rm-whisk")}</g>`;
 
     // the light from the window, falling across the room
-    s += lightShaft({ x: 30, y: 86, w: 96, h: 102 }, { x: 226, y: 440, w: 118, h: 80, skew: -44 }, api.reduced);
+    s += lightShaft({ x: 30, y: 86, w: 96, h: 102 }, { x: 70, y: 446, w: 116, h: 70, skew: 10 }, api.reduced);
 
     // the little table in front: a Cake Stacks cake (tap to change it) and the Snug Lunch lunch box
     const TY = 506;
     s += shadowE(106, 586, 62, 6, .22) + `<path d="M62,${TY + 10} L56,${TY + 80} M150,${TY + 10} L156,${TY + 80}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M62,${TY + 10} L56,${TY + 80} M150,${TY + 10} L156,${TY + 80}" stroke="${HONEY.d}" stroke-width="3" stroke-linecap="round"/>` +
       `<path d="M106,${TY + 12} V${TY + 84}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M106,${TY + 12} V${TY + 84}" stroke="${HONEY.c}" stroke-width="3.6" stroke-linecap="round"/>` +
       `<path d="M38,${TY} V${TY + 7} C38,${TY + 16} 174,${TY + 16} 174,${TY + 7} V${TY}Z" fill="${HONEY.d}" ${S(1.8)}/><ellipse cx="106" cy="${TY}" rx="68" ry="11" fill="${HONEY.c}" ${S(1.9)}/><path d="M50,${TY - 2} C70,${TY - 8} 100,${TY - 9} 120,${TY - 8}" stroke="${HONEY.l}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-    s += `<g data-slot="cake" data-hop="cake">${tableCake(tc, 86, TY + 2, 74)}</g>`;
+    s += `<g data-slot="cake" data-hop="cake">${tableCake(tc, 84, TY + 2, 84)}</g>`;
     s += `<rect x="128" y="${TY - 24}" width="34" height="22" rx="3" fill="#7d97b5" ${S(1.6)}/><path d="M134,${TY - 24} C134,${TY - 33} 156,${TY - 33} 156,${TY - 24}" fill="none" ${S(1.8)}/><path d="M128,${TY - 15} H162" ${S(1.3)}/><rect x="142" y="${TY - 18}" width="6" height="6" rx="1" fill="#c9a050" ${S(1.1)}/>`;
     // a basket of bread by the counter, and a sack of flour in the corner
     s += shadowE(286, 472, 34, 5) + `<path d="M252,470 L256,446 H316 L320,470Z" fill="${HONEY.c}" ${S(1.7)}/><path d="M256,456 H318 M258,464 H318" stroke="${HONEY.d}" stroke-width="1.5"/>` +
@@ -810,7 +804,7 @@
   }
 
   // ---------- picker tiles (viewBox 0 0 80 80) ----------
-  const cakeTile = (o, api) => `<g transform="translate(40 74) scale(1.05)">${o.mine ? cupcakeArt(mineOf(api.pick)) : cupcakeArt(cupOf(o.id))}</g>`;
+  const cakeTile = (o, api) => { if (o.mine) return `<g transform="translate(40 74) scale(1.05)">${cupcakeArt(mineOf(api.pick))}</g>`; const u = cakeUrl(o.art); return u ? `<image href="${u}" x="2" y="0" width="76" height="76"/>` : ""; };
   const apronTile = (o, api) => { const id = api.uid("ap"); return `<defs>${pattern(id, o, 1.2)}</defs>${apron(o, id, 40, 6, .72)}`; };
   const bowlTile = (o) => bowl(o, 36, 72, .95);
   const treatTile = (o) => treat(o.id, 40, 70, o.id === "jar" ? .95 : 1.1);
@@ -823,7 +817,7 @@
   const ovenTile = (o, api) => `<g transform="translate(13 -76) scale(.35)">${oven(o, api, "")}</g>`;
   const potTile = (o, api) => teapot(o, api.uid("pt"), 41, 72, .34);
   const tinsTile = (o) => tinSet(o, 40, 66, .5, 24);
-  const tcakeTile = (o) => tableCake(o, 40, 76, 62);
+  const tcakeTile = (o) => tableCake(o, 40, 76, 78);
 
   // three stands; options are read when asked, so they follow the cupcakes found (a getter)
   const standSlot = (n) => ({ id: `stand${n}`, label: ["Left Stand", "Middle Stand", "Right Stand"][n - 1], tile: cakeTile, pickTitle: "Pick a cupcake for this stand",
@@ -835,7 +829,8 @@
     `<path d="M11,22 C15,26 19,26 23,22 C27,26 33,26 37,22 C41,26 45,26 49,22" fill="#c98478" ${S(1.4)}/><rect x="38" y="2" width="6" height="9" fill="#8a5a3a" ${S(1.4)}/></svg>`;
 
   R.add({
-    id: ROOM, title: "The Bakery", sub: "in the back kitchen", building: "bakery", view: [W, H], mark: MARK, needs: ["cupcakes", "plush"],
+    id: ROOM, title: "The Bakery", sub: "in the back kitchen", building: "bakery", view: [W, H], mark: MARK, needs: ["cupcakes", "plush", "ffart"],
+    scripts: ["../cake-stacks/js/art.js?v=20261226rooms2"],
     slots: [
       standSlot(1), standSlot(2), standSlot(3),
       { id: "treat", label: "Counter Treat", options: TREATS, tile: treatTile, pickTitle: "What's fresh on the counter?" },
