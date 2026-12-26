@@ -87,6 +87,11 @@ window.TIEINS = (() => {
       put(S, at.shore + 12, "ti_igloo", 3.6);
       put(S, at.home + 100, "ti_scot", 3.9);
     }
+    const C = TR("city");
+    if (C && C.stretch) {   // Twinkle City Rooftops: the arcade town's tea house, cupcake shop and little library on the roof gardens
+      const g = C.stretch.garden;
+      put(C, g + 46, "ti_cycup", -4.3); put(C, g + 84, "ti_cytea", 4.4); put(C, g + 136, "ti_cylib", 4.3);
+    }
     const V = TR("volcano");
     if (V && V.stretch) {   // Aloha Volcano Island: Little Lagoons' crabs scuttling on the black sand, a sea star or two
       const at = V.stretch;
@@ -236,6 +241,21 @@ window.TIEINS = (() => {
     }
   }
 
+  // ---------- Twinkle City Rooftops: three of the town's buildings, tinted for a night out on the roof gardens ----------
+  async function cityTown(TA) {
+    if (!TA || !TA.icon) return;
+    for (const [key, place, id] of [["ti_cytea", "bakery", "tea"], ["ti_cycup", "bakery", "cupcake"], ["ti_cylib", "booknook", "library"]]) {
+      let svg = ""; try { svg = TA.icon(place, id, 300); } catch (e) { svg = ""; }
+      const vb = /viewBox="([-\d.\s]+)"/.exec(svg); if (!vb) continue;
+      const [, , bw, bh] = vb[1].trim().split(/\s+/).map(Number);
+      const w = 300, h = Math.round(300 * bh / bw);
+      svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ style="[^"]*"/, "").replace(/width="[^"]*" height="[^"]*"/, `width="${w}" height="${h}"`);
+      const c = await img(svg, w, h, 2); if (!c) continue;
+      const g = c.getContext("2d"); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(34,40,110,.26)"; g.fillRect(0, 0, c.width, c.height);
+      SP[key] = A.mips(c); WW[key] = 2600;
+    }
+  }
+
   // ---------- the Cozy Arcade Museum: the aquarium's sea turtle, facing either way ----------
   // For Aloha Volcano Island (js/scenery-volcano.js bakes it into its own canvases while it's the world being raced).
   const SEA = { imgs: null, ready: null };
@@ -289,7 +309,7 @@ window.TIEINS = (() => {
     const TH = await borrowTrain(), GM = await borrow("../sparkle-swap/js/gems.js");
     await Promise.all([
       lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), tiles(TG && TG.ART).catch(() => {}),
-      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}), gemBuddies(GM && GM.GEMS).catch(() => {}), teaSet().catch(() => {}),
+      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}), cityTown(TW && TW.TOWN_ART).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}), gemBuddies(GM && GM.GEMS).catch(() => {}), teaSet().catch(() => {}),
     ]);
     if (window.SCENE && SCENE.vividAll && !/[?&]soft\b/.test(location.search)) {   // the same bolder colours as the rest
       const flat = {}; let n = 0;
