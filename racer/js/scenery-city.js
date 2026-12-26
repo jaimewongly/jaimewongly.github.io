@@ -988,7 +988,7 @@ window.TWINKLE = (() => {
   }
   const frnd = () => Math.random();
   const pick = (a) => a[(frnd() * a.length) | 0];
-  const CAP = RM ? 400 : 1150;
+  const CAP = RM ? 400 : 880;   // (round 2: was 1150; the frame cost was up and a full sky reads the same)
   let CUR = 0;   // the layer the sparks being made now belong to
   // one spark: x, y in px (y up from the horizon), velocities in px a second
   function spark(x, y, vx, vy, col, max, o) {
@@ -1098,19 +1098,20 @@ window.TWINKLE = (() => {
     const SK = lastSkyX * PF[L], base = horizon;
     g.save(); g.globalCompositeOperation = "lighter";
     let budget = L ? 1.1 : 0.7;   // (newest first, and only so much glow in all, so a busy sky never washes out white)
-    for (let i = F.flashes.length - 1; i >= 0 && budget > 0; i--) {   // the halo: a bright flash, then the burst's colour glowing softly in its smoke
-      const fl = F.flashes[i]; if (fl.L !== L) continue;
+    let halos = L ? 7 : 5;   // (round 2: only the newest few glow, the big ones were most of the frame's fill)
+    for (let i = F.flashes.length - 1; i >= 0 && budget > 0 && halos > 0; i--) {   // the halo: a bright flash, then the burst's colour glowing softly in its smoke
+      const fl = F.flashes[i]; if (fl.L !== L) continue; halos--;
       const q = fl.t / fl.max, x = fl.x - SK, y = base - fl.y;
-      if (q < 1 && !RM) { const a = Math.min(budget, (1 - q) * (L ? 0.5 : 0.32)), r = fl.r * (0.45 + q * 0.3); g.globalAlpha = a * 0.7; g.drawImage(FLARE, x - r * 0.6, y - r * 0.6, r * 1.2, r * 1.2); g.globalAlpha = a * 0.6; g.drawImage(FV[fl.col], x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4); budget -= a * 0.6; }
-      const q2 = fl.t / (fl.max * 2.6), a2 = Math.sin(Math.PI * Math.min(1, q2 * 1.6 + 0.1)) * (RM ? 0.1 : 0.15) * fl.glow, r2 = fl.r * 1.3;
+      if (q < 1 && !RM) { const a = Math.min(budget, (1 - q) * (L ? 0.5 : 0.32)), r = fl.r * (0.45 + q * 0.3); g.globalAlpha = a * 0.7; g.drawImage(FLARE, x - r * 0.6, y - r * 0.6, r * 1.2, r * 1.2); g.globalAlpha = a * 0.7; g.drawImage(FV[fl.col], x - r * 1.7, y - r * 1.7, r * 3.4, r * 3.4); budget -= a * 0.6; }
+      const q2 = fl.t / (fl.max * 2.6), a2 = Math.sin(Math.PI * Math.min(1, q2 * 1.6 + 0.1)) * (RM ? 0.12 : 0.19) * fl.glow, r2 = fl.r * 1.02;   // (round 2: a tighter smoke glow, a little brighter: the same look for far less fill)
       if (a2 > 0.01) { g.globalAlpha = Math.min(1, a2); g.drawImage(FV[fl.col], x - r2, y - r2, r2 * 2, r2 * 2); budget -= a2 * 0.5; }
     }
-    const S = H * (L ? 0.026 : 0.017), many = F.parts.length > 800;
+    const S = H * (L ? 0.026 : 0.017), many = F.parts.length > 520;
     for (const p of F.parts) {
       if (p.L !== L) continue;
       const q = p.life / p.max; let a = 1 - q * q;
       if (p.kind === 3 && q > 0.5 && !RM) a *= frnd() < 0.5 ? 1 : 0.15;   // crackle
-      if (a < 0.07) continue;
+      if (a < 0.1) continue;
       const x = p.x - SK, y = base - p.y;
       if (p.kind === 4) {   // glitter: a little twinkling four-point glint
         const tw = RM ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(p.life * 17 + p.tx)), s = S * 0.55 * tw;
@@ -1410,9 +1411,11 @@ window.TWINKLE = (() => {
       if (s.seaR < 50) water(g, s, x1, y1, w1, x2, y2, w2, 1, s.seaR, W);
       if (s.seaL < 50) water(g, s, x1, y1, w1, x2, y2, w2, -1, s.seaL, W);
       pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.32, "#b8a8c0");
+      if (z === "quay") promenade(g, s, x1, y1, w1, x2, y2, w2);
     }
     pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
+    if (s.cobble) { cobbleRoad(g, s, x1, y1, w1, x2, y2, w2); return; }
     const startLine = i === START || i === START + 1;
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
     if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
@@ -1445,6 +1448,47 @@ window.TWINKLE = (() => {
     if (mod(i, 23) === 7) { const sd = i % 2 ? 1 : -1; band(g, x1, y1, w1, x2, y2, w2, sd, 1.3, 1.34, "rgba(40,36,80,.5)"); }   // a tar patch
   }
   // the road: asphalt flecks, a sealed crack wandering along, now and then a manhole cover
+  // (round 2) THE WATERFRONT PROMENADE: big flagstones laid in courses (joints across and along), lantern light warming
+  // the stone, a darker granite edging by the kerb, and a lit band where the lantern posts stand
+  function promenade(g, s, x1, y1, w1, x2, y2, w2) {
+    const i = s.i, dy = y1 - y2; if (dy < 0.8) return;
+    const lim = Math.min(s.seaR || 9, 9) - 0.05;
+    pair(g, x1, y1, w1, x2, y2, w2, 1.32, 1.5, i % 2 ? "#8f7f98" : "#887891");   // granite edging
+    if (i % 3 === 0) pair(g, x1, y1, w1, x2, y2, w2, 1.5, lim, "rgba(50,35,80,.22)");   // the joint between courses
+    for (const u of (i % 6 < 3 ? [1.9, 2.5] : [2.2])) if (u < lim) pair(g, x1, y1, w1, x2, y2, w2, u - 0.02, u + 0.02, "rgba(50,35,80,.2)");   // flags staggered course by course
+    if (mod(i, 12) < 4) pair(g, x1, y1, w1, x2, y2, w2, 1.5, Math.min(lim, 2.1), "rgba(255,200,130,.14)");   // lantern light pooling on the stone
+    if (lim < 6) {   // the town side runs on past the river's edge: more flags out to the buildings
+      if (i % 3 === 0) band(g, x1, y1, w1, x2, y2, w2, -1, lim, 7, "rgba(50,35,80,.22)");
+      for (const u of (i % 6 < 3 ? [3.1, 3.7, 4.3, 4.9] : [2.8, 3.4, 4.0, 4.6, 5.2])) if (u > lim) band(g, x1, y1, w1, x2, y2, w2, -1, u - 0.02, u + 0.02, "rgba(50,35,80,.2)");
+    }
+  }
+  // (round 2) THE MOSSY COBBLES of the old-town waterfront: dusky granite setts in a running bond under the night sky,
+  // their tops warmed by the lanterns, moss in the joints (the house fancy brick road, night-time edition)
+  const SETT = ["#9c8fae", "#9184a6", "#a89bba", "#8a7d9f", "#a093b3"], JOINT = "#5f5478", MOSSC = ["#6f9a72", "#5f8a66", "#82ab80"];
+  function cobbleRoad(g, s, x1, y1, w1, x2, y2, w2) {
+    const i = s.i, dy = y1 - y2;
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, JOINT);
+    if (dy < 2.2) { poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, i % 2 ? "#958aa8" : "#9a8fae"); pads(g, s, x1, y1, w1, x2, y2, w2); return; }
+    const rows = dy > 16 ? 3 : dy > 7 ? 2 : 1, n = 9, P = (pc, u) => [lerp(x1, x2, pc) + u * lerp(w1, w2, pc), lerp(y1, y2, pc)];
+    const paths = SETT.map(() => new Path2D()), tops = new Path2D(), moss = new Path2D();
+    const quad = (pt, pa, pb, ua, ub) => { const a = P(pa, ua), b = P(pa, ub), c = P(pb, ub), d = P(pb, ua); pt.moveTo(a[0], a[1]); pt.lineTo(b[0], b[1]); pt.lineTo(c[0], c[1]); pt.lineTo(d[0], d[1]); pt.closePath(); };
+    for (let r = 0; r < rows; r++) {
+      const pa = r / rows, pb = (r + 1) / rows, gp = (pb - pa) * 0.12, off = ((i * rows + r) % 2) * 0.5, gu = 0.022;
+      for (let k = -1; k < n; k++) {
+        let ua = -1 + (k + off) * 2 / n, ub = ua + 2 / n; ua = Math.max(-1, ua) + gu * 0.5; ub = Math.min(1, ub) - gu * 0.5; if (ub <= ua) continue;
+        const hv = hsh(i * 31 + r * 7 + k);
+        quad(paths[(hv * SETT.length) | 0], pa + gp * 0.5, pb - gp * 0.5, ua, ub);
+        if (dy > 5) quad(tops, pb - gp * 0.5 - (pb - pa) * 0.22, pb - gp * 0.5, ua + gu * 0.3, ub - gu * 0.3);
+        if (dy > 4 && hv > 0.74) quad(moss, pa, pb, ub - gu * 0.2, ub + gu * 1.4);
+        if (dy > 4 && hv < 0.14) quad(moss, pb - gp * 1.2, pb + gp * 0.4, ua, ua + (ub - ua) * 0.6);
+      }
+    }
+    paths.forEach((pt, k) => { g.fillStyle = SETT[k]; g.fill(pt); });
+    g.fillStyle = mod(i, 12) < 4 ? "rgba(255,214,150,.45)" : "rgba(255,236,210,.28)"; g.fill(tops);   // brighter under the lanterns
+    g.fillStyle = MOSSC[i % 3]; g.fill(moss);
+    window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+    pads(g, s, x1, y1, w1, x2, y2, w2);
+  }
   function roadBits(g, s, x1, y1, w1, x2, y2, w2, W) {
     const i = s.i, dy = y1 - y2; if (dy < 1.2) return;
     for (let k = 0; k < 6; k++) {
@@ -1524,7 +1568,7 @@ window.TWINKLE = (() => {
   }
   // fairy-light bulbs twinkling: a glow on some of them, the rest resting (cheap: only near pieces get them)
   function twinkleBulbs(g, list, x0, top, u, t, ph, size) {
-    if (!list || u * size < 1.5) return;
+    if (!list || u * size < 2.4) return;
     const a = g.globalAlpha; g.save(); g.globalCompositeOperation = "lighter";
     for (let k = 0; k < list.length; k++) {
       const [bx, by, c] = list[k], q = Math.sin(t * 2.6 + k * 1.9 + ph); if (q < 0.1) continue;
