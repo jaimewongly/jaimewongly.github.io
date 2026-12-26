@@ -54,6 +54,17 @@ window.SKYWORLD = (() => {
     }
   }
 
+  // (Mr. Picky round 2) a colour-blocked cloud: an outer outline, a cool shade, then each puff's lit body and a bright
+  // top, scalloped, so the cloud has depth instead of one flat fill
+  function tier(g, L, dark, mid, light, lw) {
+    g.beginPath(); for (const [x, y, r] of L) { g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); }
+    g.strokeStyle = O; g.lineWidth = lw * 2; g.stroke(); g.fillStyle = dark; g.fill();
+    const list = L.slice().sort((p, q) => p[1] - q[1]);
+    for (const [col, ox, oy, k] of [[mid, -0.1, -0.16, 0.88], [light, -0.26, -0.4, 0.48]]) for (const [x, y, r] of list) {
+      g.save(); g.beginPath(); g.arc(x, y, r - 0.5, 0, Math.PI * 2); g.clip();
+      g.beginPath(); g.arc(x + ox * r, y + oy * r, r * k, 0, Math.PI * 2); g.fillStyle = col; g.fill(); g.restore();
+    }
+  }
   // ---------- the bridges ----------
   // the grand bridge tower: two tapered gilded pillars, warm wood portals with gold trim and a crest, lit arched windows,
   // brass bands with rivets and a domed gold cupola with a finial on each top
@@ -137,13 +148,23 @@ window.SKYWORLD = (() => {
 
   // ---------- the islands ----------
   function stree(v) {   // 0: a pink blossom tree, 1: a round mint tree, 2: a tall green topiary
-    return bake(260, 420, (g) => {
+    // (Mr. Picky round 2: they read as flat lollipops) a tapered trunk with bark grooves and a root flare, and a
+    // colour-blocked, scalloped crown: a shaded underside, a lit body and a bright top on every puff
+    return padBake("stree" + v, 16, 24, 260, 420, (g) => {
       shadow(g, 130, 412, 80, 7);
-      rr(g, 116, 270, 28, 146, 7); fs(g, LOGD, 5);
-      if (v === 2) { ell(g, 130, 170, 74, 150); fs(g, LEAF, 6); ell(g, 104, 110, 20, 50, -0.2); g.fillStyle = "rgba(255,255,255,.25)"; g.fill(); return; }
-      const c = v ? MINT : BLOSSOM, d = v ? "#7fcda4" : BLOSSOMD;
-      puffs(g, [[130, 150, 92], [64, 210, 60], [196, 210, 60], [130, 250, 64]], c, 3, d);
-      for (const [x, y] of [[96, 120], [160, 170], [118, 214], [182, 120]]) { circ(g, x, y, 9); g.fillStyle = v ? "#c8f2da" : CREAM; g.fill(); }
+      const trunk = () => { g.beginPath(); g.moveTo(118, 230); g.lineTo(142, 230); g.lineTo(146, 380); g.quadraticCurveTo(150, 404, 170, 414); g.lineTo(90, 414); g.quadraticCurveTo(110, 404, 114, 380); g.closePath(); };
+      trunk(); g.fillStyle = LOG; g.fill(); g.save(); g.clip();
+      g.fillStyle = "rgba(90,50,26,.25)"; g.fillRect(134, 220, 40, 200);
+      for (const [x, y0, y1] of [[122, 250, 340], [131, 300, 400], [139, 240, 320]]) { g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 4, (y0 + y1) / 2, x - 1, y1); g.strokeStyle = LOGD; g.lineWidth = 3; g.stroke(); }
+      g.restore(); trunk(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      if (v === 2) {
+        tier(g, [[130, 238, 74], [130, 156, 66], [130, 84, 52], [130, 30, 30]], LEAFD, LEAF, "#a2e6b4", 3);
+        g.beginPath(); g.moveTo(66, 210); g.quadraticCurveTo(130, 236, 194, 210); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke();   // a gold ribbon round it
+        return;
+      }
+      const c = v ? MINT : BLOSSOM, d = v ? "#7fcda4" : BLOSSOMD, l = v ? "#cdf3df" : "#ffd6e2";
+      tier(g, [[64, 214, 58], [196, 214, 58], [130, 250, 62], [130, 150, 90], [86, 120, 46], [176, 118, 44]], d, c, l, 3);
+      for (const [x, y] of [[96, 120], [160, 170], [118, 214], [182, 120], [70, 200], [196, 222], [140, 96]]) { circ(g, x, y, 8); g.fillStyle = v ? "#e4fbef" : CREAM; g.fill(); circ(g, x, y, 3); g.fillStyle = v ? "#7fcda4" : GOLD; g.fill(); }
     });
   }
   function sflowers() {
@@ -172,8 +193,24 @@ window.SKYWORLD = (() => {
       const shape = () => { g.beginPath(); g.moveTo(20, 1000); g.lineTo(60, 640); g.lineTo(40, 420); g.lineTo(90, 200); g.lineTo(120, 120); g.lineTo(250, 110); g.lineTo(290, 260); g.lineTo(320, 520); g.lineTo(300, 760); g.lineTo(344, 1000); g.closePath(); };
       shape(); g.fillStyle = ROCK; g.fill(); g.save(); g.clip();
       g.beginPath(); g.moveTo(230, 120); g.lineTo(290, 260); g.lineTo(320, 520); g.lineTo(300, 760); g.lineTo(344, 1000); g.lineTo(220, 1000); g.lineTo(240, 700); g.lineTo(220, 400); g.closePath(); g.fillStyle = ROCKD; g.fill();
-      for (const [x, y, r] of [[120, 300, 22], [90, 520, 18], [150, 760, 26], [200, 420, 14]]) { circ(g, x, y, r); g.fillStyle = "rgba(255,255,255,.2)"; g.fill(); }
+      // (Mr. Picky round 2: a flat sandstone blob) layered strata: wavy ledges with a sunlit top lip and a shade under
+      // each, cracks between the blocks, pebbly speckle, then grass tufts and little flowers on the ledges
+      const LEDGES = [190, 290, 400, 520, 640, 770, 890];
+      LEDGES.forEach((y, k) => {
+        const wv = (x) => y + Math.sin(x / 38 + k * 1.7) * 7;
+        g.beginPath(); g.moveTo(0, wv(0)); for (let x = 0; x <= 360; x += 12) g.lineTo(x, wv(x)); g.lineTo(360, wv(360) + 26); for (let x = 360; x >= 0; x -= 12) g.lineTo(x, wv(x) + 26); g.closePath(); g.fillStyle = "rgba(140,92,60,.24)"; g.fill();
+        g.beginPath(); for (let x = 0; x <= 360; x += 12) g.lineTo(x, wv(x)); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+        g.beginPath(); for (let x = 0; x <= 360; x += 12) g.lineTo(x, wv(x) - 5); g.strokeStyle = "#f6dcb8"; g.lineWidth = 5; g.stroke();
+        seed = 11 + k * 5;
+        for (let c = 0; c < 3; c++) { const x = 40 + rnd() * 260, y0 = wv(x) + 30, y1 = y0 + 40 + rnd() * 40; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + (rnd() - 0.5) * 16, (y0 + y1) / 2); g.lineTo(x + (rnd() - 0.5) * 10, y1); g.strokeStyle = "rgba(120,78,50,.45)"; g.lineWidth = 3.5; g.stroke(); }
+        for (let c = 0; c < 6; c++) { circ(g, 20 + rnd() * 320, wv(0) + 40 + rnd() * 60, 3 + rnd() * 4); g.fillStyle = c % 2 ? "rgba(255,240,215,.35)" : "rgba(150,100,66,.3)"; g.fill(); }
+      });
       g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      // grass tufts and flowers sitting on a few of the ledges, where they poke out of the rock face
+      for (const [x, y, w, f] of [[70, 286, 50, PINK], [262, 396, 44, YEL], [58, 636, 56, CREAM], [300, 768, 40, LILAC], [110, 886, 60, PINK]]) {
+        g.beginPath(); g.moveTo(x - w / 2, y + 4); for (let k = 0; k <= 5; k++) { const xx = x - w / 2 + k * w / 5; g.quadraticCurveTo(xx - w / 10, y - (k % 2 ? 22 : 12), xx, y); } g.quadraticCurveTo(x + w * 0.4, y + 14, x, y + 12); g.quadraticCurveTo(x - w * 0.4, y + 14, x - w / 2, y + 4); g.closePath(); fs(g, "#8fdc7a", 3.5);
+        circ(g, x + w * 0.18, y - 12, 7); fs(g, f, 3);
+      }
       g.beginPath(); g.moveTo(100, 150); g.quadraticCurveTo(180, 70, 266, 140); g.quadraticCurveTo(180, 176, 100, 150); g.closePath(); fs(g, "#8fdc7a", 5);
       rr(g, 176, 50, 16, 64, 5); fs(g, LOGD, 4);
       puffs(g, [[184, 46, 34], [160, 60, 24], [208, 60, 24]], BLOSSOM, 2.5, BLOSSOMD);
@@ -249,20 +286,66 @@ window.SKYWORLD = (() => {
       for (const x of [74, 926]) puffs(g, [[x - 50, 500, 40], [x, 482, 56], [x + 50, 500, 40]], CREAM, 3, CSH);
     }, 1);
   }
-  function pwall() {   // the bank of cloud you dive into
-    return bake(1000, 420, (g) => {
-      const L = []; for (let k = 0; k < 11; k++) L.push([50 + k * 90, 300 - Math.sin(k * 1.3) * 60 - (k % 2) * 30, 90 + (k % 3) * 24]);
-      L.push([500, 160, 130], [300, 200, 110], [700, 190, 120], [120, 360, 80], [880, 360, 80]);
-      puffs(g, L, CREAM, 4, CSH);
+  // the bank of cloud you dive into (Mr. Picky round 2: it read as one flat cream slab with its sides cut off): three
+  // tiers of puffs, cool blue-grey at the back, cream in the middle, bright white in front with sunlit gold rims and
+  // little bumps of lighter cloud, so it's fluffy and deep; padded so no puff is cut at the sides or top
+  function pwall() {
+    return padBake("pwall", 110, 90, 1000, 420, (g) => {
+      const back = [], mid = [], front = [];
+      for (let k = 0; k < 9; k++) back.push([60 + k * 110, 200 - Math.sin(k * 1.7 + 0.4) * 50, 86 + (k % 3) * 18]);
+      back.push([500, 110, 120], [290, 140, 100], [720, 130, 108]);
+      for (let k = 0; k < 11; k++) mid.push([30 + k * 94, 290 - Math.sin(k * 1.3) * 54 - (k % 2) * 26, 84 + (k % 3) * 22]);
+      mid.push([420, 200, 104], [620, 214, 98], [160, 250, 90], [860, 250, 92]);
+      for (let k = 0; k < 9; k++) front.push([10 + k * 122, 382 - (k % 2) * 30 - Math.sin(k * 2.1) * 16, 70 + ((k * 7) % 3) * 16]);
+      tier(g, back, "#d2def3", "#e7eefb", "#f4f8fe", 4);
+      tier(g, mid, CSH, CREAM, "#ffffff", 4);
+      tier(g, front, "#e3ecf9", "#fffcf6", "#ffffff", 4);
+      for (const [x, y] of [[180, 120], [640, 70], [880, 170], [380, 230]]) { g.save(); g.translate(x, y); g.fillStyle = "rgba(255,246,200,.9)"; g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = k % 2 ? 6 : 16; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.restore(); }   // sparkles
+    }, 1.6);   // (soft cloud: 1.6x keeps it under 2000 px)
+  }
+  function hpar() {   // the hump bridge's stone parapet (Mr. Picky round 2: a plain slab): dressed stone blocks, a carved
+    // coping with a lit edge and gold-capped end posts, a carved roundel in the middle, moss and a flower trailing over it
+    return padBake("hpar", 8, 34, 300, 130, (g) => {
+      const body = () => rr(g, 8, 40, 284, 86, 18);
+      body(); g.fillStyle = STONE; g.fill(); g.save(); g.clip();
+      bricks(g, 8, 52, 292, 126, 24, 54, 9);
+      g.fillStyle = "rgba(150,110,80,.16)"; g.fillRect(8, 104, 284, 30);
+      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      circ(g, 150, 88, 22); fs(g, STONED, 4); rosette(g, 150, 88, 15);
+      rr(g, 0, 28, 300, 24, 10); fs(g, "#efdcc6", 5);
+      g.beginPath(); g.moveTo(14, 34); g.lineTo(286, 34); g.strokeStyle = "rgba(255,255,255,.65)"; g.lineWidth = 4; g.stroke();
+      for (const x of [22, 278]) { rr(g, x - 16, 6, 32, 40, 8); fs(g, STONED, 4.5); circ(g, x, 2, 10); fs(g, GOLD, 4); }
+      g.beginPath(); g.moveTo(60, 52); g.quadraticCurveTo(80, 70, 74, 96); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = "#8fdc7a"; g.lineWidth = 3; g.stroke();   // an ivy trail
+      for (const [x, y] of [[66, 64], [78, 84], [72, 98]]) { ell(g, x, y, 8, 5, 0.6); fs(g, "#8fdc7a", 2.5); }
+      circ(g, 228, 56, 7); fs(g, PINK, 3);
     });
   }
-  function hpar() {   // the hump bridge's stone parapet
-    return bake(300, 130, (g) => {
-      rr(g, 8, 40, 284, 86, 26); fs(g, STONE, 6);
-      for (const x of [80, 150, 220]) { g.beginPath(); g.moveTo(x, 44); g.lineTo(x, 122); g.strokeStyle = STONED; g.lineWidth = 4; g.stroke(); }
-      rr(g, 0, 30, 300, 22, 10); fs(g, "#efdcc6", 5);
+  // (Mr. Picky round 2: the islands' midground was trees only) a garden lamp: a carved stone plinth, a royal blue post
+  // with brass bands, a brass lantern with lit glass (its glow is live) and a hanging basket of flowers on a scroll arm
+  function slamp() {
+    return padBake("slamp", 30, 24, 200, 560, (g) => {
+      shadow(g, 100, 552, 60, 6);
+      rr(g, 64, 470, 72, 86, 10); g.fillStyle = STONE; g.fill(); g.save(); rr(g, 64, 470, 72, 86, 10); g.clip(); bricks(g, 64, 480, 136, 556, 22, 36, 4); g.restore(); rr(g, 64, 470, 72, 86, 10); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      rr(g, 56, 458, 88, 20, 8); fs(g, STONED, 4.5);
+      rr(g, 90, 150, 20, 312, 8); fs(g, ROYAL, 4.5);
+      g.beginPath(); g.moveTo(96, 160); g.lineTo(96, 450); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 4; g.stroke();
+      for (const y of [200, 330, 440]) { rr(g, 84, y, 32, 12, 5); fs(g, BRASS, 3.5); }
+      // the scroll arm and the flower basket
+      g.beginPath(); g.moveTo(110, 220); g.quadraticCurveTo(160, 210, 168, 250); g.quadraticCurveTo(170, 266, 156, 262); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = BRASS; g.lineWidth = 4.5; g.stroke();
+      g.beginPath(); g.moveTo(168, 252); g.lineTo(168, 290); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+      g.beginPath(); g.moveTo(146, 296); g.quadraticCurveTo(168, 336, 190, 296); g.closePath(); fs(g, WOODL, 4);
+      for (const [x, y, c] of [[152, 292, PINK], [166, 284, CREAM], [180, 292, BLOSSOM], [160, 300, YEL], [176, 302, LILAC]]) { circ(g, x, y, 8); fs(g, c, 2.5); }
+      ell(g, 150, 306, 8, 4, 0.6); fs(g, "#8fdc7a", 2.5); ell(g, 186, 308, 8, 4, -0.6); fs(g, "#8fdc7a", 2.5);
+      // the lantern: a domed brass cap with a finial, lit glass panes, a brass base
+      rr(g, 72, 136, 56, 18, 6); fs(g, BRASSD, 4.5);
+      rr(g, 76, 66, 48, 72, 8); fs(g, LIT, 5);
+      g.beginPath(); g.moveTo(100, 70); g.lineTo(100, 134); g.strokeStyle = BRASSD; g.lineWidth = 4; g.stroke();
+      ell(g, 90, 92, 6, 14); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
+      g.beginPath(); g.moveTo(66, 70); g.quadraticCurveTo(100, 22, 134, 70); g.closePath(); fs(g, BRASS, 5);
+      circ(g, 100, 22, 9); fs(g, GOLD, 4);
     });
   }
+  const SLAMP = { x: 100, y: 102 };   // the lantern's middle (image px, unpadded)
   function ppole() {   // a pennant pole (the flag is drawn live)
     return bake(60, 480, (g) => { shadow(g, 30, 474, 22, 4); rr(g, 22, 30, 16, 446, 6); fs(g, STONED, 4); circ(g, 30, 24, 12); fs(g, GOLD, 4); });
   }
@@ -820,6 +903,53 @@ window.SKYWORLD = (() => {
     g.fillStyle = col; g.beginPath();
     g.moveTo(x1 + side * w1 * a, y1); g.lineTo(x1 + side * w1 * b, y1); g.lineTo(x2 + side * w2 * b, y2); g.lineTo(x2 + side * w2 * a, y2); g.closePath(); g.fill();
   }
+  // ---------- Mr. Picky round 2: textured ground (the islands read as flat green, the road as plain lilac) ----------
+  const hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  const hexA = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mixH = (a, b, p) => { const A2 = hexA(a), B2 = hexA(b); return `rgb(${lerp(A2[0], B2[0], p) | 0},${lerp(A2[1], B2[1], p) | 0},${lerp(A2[2], B2[2], p) | 0})`; };
+  function quad(g, x1, y1, w1, x2, y2, w2, pa, pb, ua, ub, col) {
+    const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
+    poly(g, xa + ua * wa, ya, xa + ub * wa, ya, xb + ub * wb, yb, xb + ua * wb, yb, col);
+  }
+  // the island meadow: colour-blocked patches of grass and clover, rows three pieces deep, a sunlit near lip on each,
+  // and little flowers (cream, pink, gold, lilac) dotted over it, up to the island's earthy edge
+  const MEAD = ["#99e283", "#7fcf6c", "#a6e78e", "#8ad876", "#b2ea94", "#76c766", "#9adf9a"], MFLOW = [CREAM, "#ffc3d3", "#ffe08a", "#cdb8f6"];
+  function meadow(g, s, x1, y1, w1, x2, y2, w2, W, eL, eR) {
+    const dy = y1 - y2; if (dy < 1.1) return;
+    const i = s.i, row = Math.floor(i / 3), ri = i % 3;
+    for (const sd of [-1, 1]) {
+      const e = sd < 0 ? eL : eR, uScr = sd < 0 ? (x1 + 20) / Math.max(1, w1) : (W - x1 + 20) / Math.max(1, w1), uMax = Math.min(e - 0.05, uScr, 14);
+      let u = 1.25 + hsh(row * 3.7 + sd) * 0.3, k = 0;
+      while (u < uMax && k < 14) {
+        const h = hsh(row * 13.1 + k * 7.7 + sd * 3.3), wid = (0.5 + h * 0.9) * (1 + u * 0.12), a = u + 0.06, b = Math.min(u + wid - 0.04, uMax);
+        u += wid; k++;
+        if (b <= a || hsh(row * 5.3 + k * 2.1 + sd) < 0.32) continue;
+        const ua = sd < 0 ? -b : a, ub = sd < 0 ? -a : b;
+        quad(g, x1, y1, w1, x2, y2, w2, 0, 1, ua, ub, MEAD[(h * 97 | 0) % MEAD.length]);
+        if (ri === 0 && dy > 2.2) quad(g, x1, y1, w1, x2, y2, w2, 0, 0.34, ua, ub, "rgba(255,255,220,.25)");
+      }
+    }
+    if (dy < 1.6) return;
+    const n = Math.min(10, 3 + (dy / 3 | 0));
+    for (let k = 0; k < n; k++) {
+      const h = hsh(i * 5.7 + k * 3.1), sd = h < 0.5 ? -1 : 1, e = sd < 0 ? eL : eR, u = 1.35 + hsh(i * 2.3 + k * 9.1) * Math.max(0.2, e - 1.6), p = hsh(i * 1.9 + k * 4.3) * 0.8;
+      const xx = lerp(x1, x2, p) + sd * u * lerp(w1, w2, p), yy = lerp(y1, y2, p);
+      if (xx < -10 || xx > W + 10) continue;
+      const r = Math.max(0.8, w1 * 0.016 * (0.6 + h));
+      if (k % 3 === 2) { g.fillStyle = "rgba(70,140,70,.32)"; g.beginPath(); g.ellipse(xx, yy, r * 1.2, r * 0.5, 0, 0, Math.PI * 2); g.fill(); continue; }   // a clump of clover
+      g.fillStyle = MFLOW[(k + i) % 4]; g.beginPath(); g.arc(xx, yy, r * 0.75, 0, Math.PI * 2); g.fill();
+      if (r > 2.5) { g.fillStyle = "#ffcf4d"; g.beginPath(); g.arc(xx, yy, r * 0.28, 0, Math.PI * 2); g.fill(); }
+    }
+  }
+  const RTEX = {};   // opaque tints of each road colour (see-through ones would show the seams between pieces)
+  function roadTex(g, s, x1, y1, w1, x2, y2, w2, base) {
+    const dy = y1 - y2; if (dy < 1.1) return;
+    const pal = RTEX[base] || (RTEX[base] = [mixH(base, "#a898b4", 0.16), mixH(base, "#ffffff", 0.22), mixH(base, "#8f7f9c", 0.3)]);
+    const row = Math.floor(s.i / 3), h = hsh(row * 7.3);
+    if (h < 0.55) { const c = (hsh(row * 2.9) - 0.5) * 1.2, wd = 0.18 + hsh(row * 4.1) * 0.3; quad(g, x1, y1, w1, x2, y2, w2, 0, 1, c - wd, c + wd, pal[0]); }
+    if (h > 0.4) { const c = (hsh(row * 6.1) - 0.5) * 1.4, wd = 0.1 + hsh(row * 8.3) * 0.18; quad(g, x1, y1, w1, x2, y2, w2, 0, 1, c - wd, c + wd, pal[1]); }
+    if (dy > 2.5 && s.i % 2) { const q = hsh(s.i * 3.3), c = (q - 0.5) * 1.7, r = 0.008 + q * 0.01; quad(g, x1, y1, w1, x2, y2, w2, 0.35, 0.6, c - r, c + r, pal[2]); }
+  }
   let padAt = new Map();
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone;
@@ -855,6 +985,7 @@ window.SKYWORLD = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, 1, 1.1, KERB[Math.floor(i / 2) % 2]);
       pair(g, x1, y1, w1, x2, y2, w2, 1.1, 1.1 + o, SOFT);
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, ROAD[Math.floor(i / 3) % 2]);
+      roadTex(g, s, x1, y1, w1, x2, y2, w2, ROAD[Math.floor(i / 3) % 2]);
       pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
       if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
       return;
@@ -872,12 +1003,14 @@ window.SKYWORLD = (() => {
       band(g, x1, y1, w1, x2, y2, w2, side, 1.18, e, GRASS[k5]);
       if (z === "castle") band(g, x1, y1, w1, x2, y2, w2, side, 1.18, Math.min(e, 2.35), COBBLE[Math.floor(i / 2) % 2]);
     }
+    if (z !== "castle" && !(z === "hump" && i - TR.stretch.hump >= 5 && i - TR.stretch.hump < 15)) meadow(g, s, x1, y1, w1, x2, y2, w2, W, eL, eR);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, z === "castle" ? COBBLE[1] : VERGE);
     pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, SOFT);
     const startLine = i === START || i === START + 1;
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : z === "castle" || z === "hump" ? COBBLE[Math.floor(i / 2) % 2] : ROAD[Math.floor(i / 3) % 2]);
     if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
+    if (z !== "castle" && z !== "hump") roadTex(g, s, x1, y1, w1, x2, y2, w2, ROAD[Math.floor(i / 3) % 2]);
     pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
     if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
     window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
@@ -1040,6 +1173,17 @@ window.SKYWORLD = (() => {
       if (sy - h < clip) pennant(g, sx, sy - h * 0.94, ww * 0.55, t, sp.ph, [ROYAL, BRASS, CORAL, TEAL][Math.floor(sp.ph * 3) % 4]);
       return true;
     }
+    if (k === "slamp") {   // a garden lamp, its lantern glowing softly
+      draw(SP.slamp, sx, sy, ww, clip);
+      const u = ww / 260, lx = sx + (SLAMP.x + 30 - 130) * u, ly = sy - 584 * u + (SLAMP.y + 24) * u;
+      if (ww > 3 && (clip == null || ly < clip)) { const r = 70 * u * (0.85 + 0.15 * Math.sin(t * 2.4 + (sp.ph || 0))); g.globalAlpha = 0.6; g.drawImage(GLOW, lx - r, ly - r, r * 2, r * 2); g.globalAlpha = 1; }
+      return true;
+    }
+    if (k === "pwall") {   // the cloud bank thins away as it reaches the camera (the white-out takes over, no slab)
+      const Wv = g.canvas.width / DPR, f = clamp((Wv * 1.7 - ww) / (Wv * 0.95), 0, 1);
+      if (f <= 0.01) return true;
+      g.globalAlpha = f; draw(SP.pwall, sx, sy, ww, clip); g.globalAlpha = 1; return true;
+    }
     if (k === "rainbow") { g.globalAlpha = 0.92; draw(SP.rainbow, sx, sy, ww, clip); g.globalAlpha = 1; return true; }
     return false;
   }
@@ -1053,10 +1197,14 @@ window.SKYWORLD = (() => {
     const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
     const W = o.W, H = o.H;
     const R = window.__racer, me = R && R.player && R.player();
-    let inPuff = false;
-    if (me && TR) inPuff = TR.at(me.z - 840).zone === "puff";
+    let inPuff = false, near = 0;
+    if (me && TR) {
+      const pi = TR.at(me.z).i;   // (Mr. Picky round 2) the white-out rises as the cloud bank comes up, so it never shows as a slab
+      for (const a of [TR.stretch.puff1, TR.stretch.puff2]) { const d = mod(a - pi, TR.N); if (d < 38) near = Math.max(near, clamp((38 - d) / 26, 0, 1)); }
+      inPuff = TR.at(me.z - 840).zone === "puff" || near > 0;
+    }
     if (o.live) {
-      fog = clamp(fog + (inPuff ? dt * 3.2 : -dt * 2.4), 0, 1);
+      fog = Math.max(near, clamp(fog + (inPuff ? dt * 3.2 : -dt * 2.4), 0, 1));
       // golden motes drifting on the breeze
       while (motes.length < 16) motes.push({ x: rand() * W, y: rand() * H * 0.8, vy: -(6 + rand() * 10), ph: rand() * 6, s: H * (0.008 + rand() * 0.008) });
       for (const p of motes) { p.ph += dt * 1.3; p.x += (Math.sin(p.ph) * 12 - o.curve * o.speed * 70) * dt; p.y += p.vy * dt; if (p.y < -10 || p.x < -20 || p.x > W + 20) { p.y = H * (0.3 + rand() * 0.6); p.x = rand() * W; } }
@@ -1112,14 +1260,14 @@ window.SKYWORLD = (() => {
     for (let v = 0; v < 3; v++) { SP["stree" + v] = M(stree(v)); SP["balloon" + v] = M(balloon(v)); SP["ctower_" + v] = M(ctower(v)); }
     for (let v = 0; v < 2; v++) { SP["chouse" + v] = M(chouse(v)); for (let f = 0; f < 3; f++) SP["fisle" + v + "_" + f] = M(fisle(v, f)); }
     SP.sflowers = M(sflowers()); SP.cpuff = M(cpuff()); SP.spire = M(spire()); SP.rainbow = M(rainbow()); SP.pwall = M(pwall());
-    SP.hpar = M(hpar()); SP.ppole = M(ppole()); SP.cwall = M(cwall()); SP.keep = M(keep()); SP.gate = M(gate()); SP.dpost = M(dpost());
+    SP.slamp = M(slamp()); SP.hpar = M(hpar()); SP.ppole = M(ppole()); SP.cwall = M(cwall()); SP.keep = M(keep()); SP.gate = M(gate()); SP.dpost = M(dpost());
     SP.spost = M(spost()); SP.citadel = M(citadel()); for (let f = 0; f < 3; f++) SP["fall_" + f] = M(fallArt(f));
     SP.ssign = M(signBoard("Castle in the", "Clouds", 400, 300, (g) => { puffs(g, [[60, 46, 26], [96, 36, 30], [130, 48, 22]], CREAM, 3, CSH); }));
     SP.dsign = M(signBoard("Drawbridge", "lifts!", 300, 300, (g) => { g.beginPath(); g.moveTo(150, 4); g.lineTo(176, 36); g.lineTo(124, 36); g.closePath(); fs(g, "#ff5a4a", 4); }));
     Object.assign(WORLD_W, { tower: 4175, rtower: 3565, anchor: 1300, spost: 100, hang: 1300, stree0: 900, stree1: 900, stree2: 700, sflowers: 330,
       cpuff: 1400, chouse0: 1600, chouse1: 1600, spire: 1500, fisle0: 5000, fisle1: 5000, balloon0: 1400, balloon1: 1400, balloon2: 1400,
       rainbow: 8840, pwall: 9880, hpar: 1150, pennant: 520, ctower: 1300, cwall: 1800, keep: 7000, gate: 5720, dpost: 1300, dtip: 1300,
-      ssign: 1000, dsign: 700 });
+      ssign: 1000, dsign: 700, slamp: 560 });
     for (const k in PADS) if (PADS[k][0] && WORLD_W[k]) WORLD_W[k] *= (PADS[k][1] + 2 * PADS[k][0]) / PADS[k][1];   // padded sides: same size art
     WW = WORLD_W; SPR = SP;
     const radial = (size, stops) => A.bake(size, size, (g) => { const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); stops.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, size, size); }, 1);

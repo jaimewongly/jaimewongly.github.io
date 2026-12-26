@@ -173,6 +173,73 @@ window.JUNGLE = (() => {
       ell(g, 170, 66, 50, 14, -0.1); fs(g, MOSS, 4);
     });
   }
+  // ---------- Mr. Picky round 2: a fuller forest-floor midground (low, so the great tree still towers up ahead) ----------
+  function jlog() {   // a mossy fallen log: ridged bark, a cut end with growth rings, bracket fungi, mushrooms and a caterpillar
+    return padBake("jlog", 10, 30, 620, 230, (g) => {
+      shadow(g, 300, 222, 290, 9);
+      const body = () => { g.beginPath(); g.moveTo(90, 90); g.lineTo(530, 70); g.quadraticCurveTo(560, 140, 530, 214); g.lineTo(90, 220); g.closePath(); };
+      body(); g.save(); g.clip();
+      g.fillStyle = BARK; g.fillRect(60, 50, 520, 180);
+      g.fillStyle = "rgba(70,36,16,.22)"; g.fillRect(60, 160, 520, 70);   // shaded underside
+      g.fillStyle = "rgba(255,226,180,.2)"; g.fillRect(60, 60, 520, 30);   // lit top
+      seed = 77;
+      for (let k = 0; k < 7; k++) {   // long wavy grooves along the log, each with a pale ridge
+        const y = 92 + k * 18 + rnd() * 6, x0 = 100 + rnd() * 80, x1 = 470 + rnd() * 60, ph = rnd() * 6;
+        g.beginPath(); for (let x = x0; x <= x1; x += 16) g.lineTo(x, y + Math.sin(x / 40 + ph) * 4); g.strokeStyle = "rgba(90,50,26,.55)"; g.lineWidth = 5; g.stroke();
+        g.beginPath(); for (let x = x0 + 10; x <= x1 - 10; x += 16) g.lineTo(x, y + 5 + Math.sin(x / 40 + ph) * 4); g.strokeStyle = "rgba(255,225,185,.3)"; g.lineWidth = 2.5; g.stroke();
+      }
+      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      knot(g, 300, 150, 14);
+      // the cut end: pale wood with growth rings and a dark heart
+      ell(g, 90, 155, 44, 66); fs(g, "#efc98e", 7);
+      for (const r of [0.75, 0.52, 0.3]) { ell(g, 92, 155, 44 * r, 66 * r); g.strokeStyle = "rgba(150,96,52,.6)"; g.lineWidth = 3.5; g.stroke(); }
+      circ(g, 94, 156, 6); g.fillStyle = "#a26a3c"; g.fill();
+      // moss along the top, ferns and fungi
+      mossCap(g, 240, 82, 170, 30); mossCap(g, 430, 74, 120, 24);
+      for (const [x, y, w] of [[380, 132, 54], [420, 160, 40], [190, 150, 46]]) {   // bracket fungi: layered shelves
+        g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x, y - w * 0.55, x + w / 2, y); g.quadraticCurveTo(x, y + w * 0.16, x - w / 2, y); g.closePath(); fs(g, "#ffcf8a", 4);
+        g.beginPath(); g.moveTo(x - w * 0.36, y - w * 0.12); g.quadraticCurveTo(x, y - w * 0.4, x + w * 0.36, y - w * 0.12); g.strokeStyle = "#e89a5a"; g.lineWidth = 3; g.stroke();
+      }
+      for (const [x, h, r, c] of [[520, 34, 16, RED], [548, 22, 11, CORAL], [140, 26, 12, RED]]) {
+        rr(g, x - r * 0.3, 222 - h, r * 0.6, h, r * 0.3); fs(g, CREAM, 3.5);
+        g.beginPath(); g.moveTo(x - r * 1.2, 222 - h + 4); g.quadraticCurveTo(x, 222 - h - r * 1.4, x + r * 1.2, 222 - h + 4); g.closePath(); fs(g, c, 3.5);
+        circ(g, x - r * 0.4, 222 - h - r * 0.4, r * 0.22); g.fillStyle = CREAM; g.fill();
+      }
+      leafShape(g, 560, 214, 60, 18, -2.2, LEAF, 0); leafShape(g, 40, 214, 56, 16, -0.9, LEAFL, 0);
+      // a little green caterpillar inching along the top
+      for (let k = 0; k < 6; k++) { circ(g, 300 + k * 17, 62 - Math.sin(k * 0.9) * 5, 11 - k * 0.6); fs(g, k % 2 ? "#9ad85a" : "#86c94a", 3.5); }
+      circ(g, 290, 58, 12); fs(g, "#a6e066", 3.5); circ(g, 286, 55, 2.6); g.fillStyle = O; g.fill();
+      for (const dx of [-5, 5]) { g.beginPath(); g.moveTo(290 + dx, 48); g.lineTo(290 + dx * 1.8, 36); g.strokeStyle = O; g.lineWidth = 2.5; g.stroke(); }
+    }, 1.5);
+  }
+  function jstump() {   // a mossy tree stump: growth rings on top, grooved bark, a ring of glowing mushrooms at its foot
+    return padBake("jstump", 10, 24, 320, 300, (g) => {
+      shadow(g, 160, 292, 150, 8);
+      const body = () => { g.beginPath(); g.moveTo(66, 84); g.lineTo(254, 84); g.lineTo(262, 240); g.quadraticCurveTo(300, 286, 312, 294); g.lineTo(8, 294); g.quadraticCurveTo(24, 282, 58, 240); g.closePath(); };
+      body(); barkFill(g, 40, 280, 60, 300, BARK, 19); body(); fs(g, null, 7);
+      ell(g, 160, 84, 96, 30); fs(g, "#efc98e", 7);
+      for (const r of [0.74, 0.5, 0.26]) { ell(g, 162, 85, 96 * r, 30 * r); g.strokeStyle = "rgba(150,96,52,.6)"; g.lineWidth = 3.5; g.stroke(); }
+      g.beginPath(); g.moveTo(160, 64); g.lineTo(188, 90); g.strokeStyle = "rgba(122,72,38,.6)"; g.lineWidth = 3; g.stroke();   // a crack
+      mossCap(g, 84, 110, 70, 22); mossCap(g, 236, 150, 56, 20);
+      knot(g, 196, 190, 12);
+      for (const [x, h, r] of [[40, 40, 18], [76, 26, 12], [262, 34, 15], [290, 20, 10]]) {
+        rr(g, x - r * 0.3, 292 - h, r * 0.6, h, r * 0.3); fs(g, "#e8fff8", 3.5);
+        g.beginPath(); g.moveTo(x - r * 1.15, 292 - h + 3); g.quadraticCurveTo(x, 292 - h - r * 1.5, x + r * 1.15, 292 - h + 3); g.closePath(); fs(g, TEALL, 3.5);
+      }
+      leafShape(g, 300, 290, 50, 15, -2.0, LEAF, 0);
+    }, 1.5);
+  }
+  function jlant() {   // a bamboo lantern post: a jointed pole, a crook, a paper lantern swinging gently (the glow is live)
+    return padBake("jlant", 0, 20, 200, 520, (g) => {
+      shadow(g, 70, 514, 46, 5);
+      rr(g, 58, 60, 24, 456, 8); fs(g, "#c8b46a", 5);
+      for (const y of [150, 260, 370, 470]) { rr(g, 54, y, 32, 10, 4); fs(g, "#a8944e", 3.5); }   // the bamboo's joints
+      g.beginPath(); g.moveTo(70, 66); g.quadraticCurveTo(80, 20, 130, 26); g.quadraticCurveTo(150, 30, 150, 50); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = "#c8b46a"; g.lineWidth = 6; g.stroke();
+      leafShape(g, 70, 200, 46, 13, -2.7, LEAF, 0); leafShape(g, 74, 330, 50, 14, -0.4, LEAFL, 0);
+      g.beginPath(); g.moveTo(70, 150); g.quadraticCurveTo(50, 260, 76, 380); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = LEAFL; g.lineWidth = 3; g.stroke();   // a vine winding up it
+    }, 1.5);
+  }
+  const JLANT = { x: 150, y: 50, n: 0 };   // where the lantern hangs (image px, in the padded picture: +20 down)
   function jungleTree(v) {   // a tall jungle tree: flared buttress roots, a grooved bark trunk, a fluffy colour-blocked crown
     const tall = [900, 1000, 860][v];
     return padBake("jtree" + v, 26, 36, 420, tall, (g) => {
@@ -384,7 +451,7 @@ window.JUNGLE = (() => {
       ell(g, 284, 668, 120 + f * 6, 26); fs(g, CREAM, 4);
       for (const [x, r] of [[190, 18], [380, 16], [284, 22]]) { circ(g, x, 650 - f * 4, r); fs(g, CREAM, 3.5); }
       for (const [x, a] of [[60, -1.9], [100, -1.2], [470, -1.5], [520, -2.2]]) leafShape(g, x, 720, 110, 30, a, LEAFD, 0);
-    });
+    }, 1.7);   // (Mr. Picky round 2: a little lighter, to make room for the new props)
   }
   function rootRamp() {   // the mossy root across the road that makes the little hop (seen from behind as you drive at it)
     return bake(1400, 220, (g) => {
@@ -444,7 +511,7 @@ window.JUNGLE = (() => {
   // ---------- the beetles (Beetle Match's real drawings) ----------
   const BEETLE_IDS = ["golden", "stag", "atlas", "jewel", "scarab", "rainbow-stag", "ladybird", "rhino", "hercules", "rosalia", "frog-legged", "tiger", "ladybird-pink", "sun", "glorious", "rainbow-scarab"];
   const BEETLES = [];   // [{ m: mips }] in the order they load
-  let WINGS = null, GLOWF = null, LGLOW = null, MOTE = null, LEAFP = [], SHAFT = null, MISTI = null;
+  let LANTI = null, WINGS = null, GLOWF = null, LGLOW = null, MOTE = null, LEAFP = [], SHAFT = null, MISTI = null;
   (function loadBeetles() {
     const base = "../beetle-match/img/beetles/";
     BEETLE_IDS.forEach((id) => {
@@ -714,6 +781,81 @@ window.JUNGLE = (() => {
     g.fillStyle = col; g.beginPath();
     g.moveTo(x1 + side * w1 * a, y1); g.lineTo(x1 + side * w1 * b, y1); g.lineTo(x2 + side * w2 * b, y2); g.lineTo(x2 + side * w2 * a, y2); g.closePath(); g.fill();
   }
+  // ---------- Mr. Picky round 2: textured ground (the floor read as one flat green, the roads as plain tan) ----------
+  const hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  function quad(g, x1, y1, w1, x2, y2, w2, pa, pb, ua, ub, col) {
+    const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
+    poly(g, xa + ua * wa, ya, xa + ub * wa, ya, xb + ub * wb, yb, xb + ua * wb, yb, col);
+  }
+  // the forest floor: colour-blocked patches of moss, clover and leaf litter, rows three pieces deep, each patch its
+  // own shade with a sunlit near lip, and fallen leaves, clover flowers and little pebbles scattered over it
+  const MOSSP = ["#8fd466", "#62aa4a", "#9cd870", "#6fb850", "#acdc74", "#58a046", "#95c95a", "#6cbf7c"], LITTER = ["#d9a25a", "#c98a4e", "#e6b86a", "#b8d86a"];
+  const FLOWC = ["#fffdf8", "#ffd86a", "#ffb8c8", "#c7a6f0"];
+  function floorTex(g, s, x1, y1, w1, x2, y2, w2, W) {
+    const dy = y1 - y2; if (dy < 1.1) return;
+    const i = s.i, row = Math.floor(i / 3), ri = i % 3;
+    const uL = (x1 + 20) / Math.max(1, w1), uR = (W - x1 + 20) / Math.max(1, w1);
+    for (const sd of [-1, 1]) {
+      const uMax = Math.min(sd < 0 ? uL : uR, 12);
+      let u = 1.2 + hsh(row * 3.7 + sd) * 0.3, k = 0;
+      while (u < uMax && k < 14) {
+        const h = hsh(row * 13.1 + k * 7.7 + sd * 3.3), wid = (0.5 + h * 0.9) * (1 + u * 0.12), a = u + 0.06, b = Math.min(u + wid - 0.04, uMax);
+        u += wid; k++;
+        if (hsh(row * 5.3 + k * 2.1 + sd) < 0.3) continue;   // some of the plain floor shows between the patches
+        const ua = sd < 0 ? -b : a, ub = sd < 0 ? -a : b;
+        quad(g, x1, y1, w1, x2, y2, w2, 0, 1, ua, ub, MOSSP[(h * 97 | 0) % MOSSP.length]);
+        if (ri === 0 && dy > 2.2) quad(g, x1, y1, w1, x2, y2, w2, 0, 0.34, ua, ub, "rgba(240,255,200,.22)");   // the sunlit lip
+        if (ri === 2 && dy > 2.2) quad(g, x1, y1, w1, x2, y2, w2, 0.66, 1, ua, ub, "rgba(40,90,40,.12)");   // a soft shade behind it
+      }
+    }
+    if (dy < 1.6) return;
+    // fallen leaves, clover flowers and pebbles (a few per piece, each in its own place)
+    const n = Math.min(10, 3 + (dy / 3 | 0));
+    for (let k = 0; k < n; k++) {
+      const h = hsh(i * 5.7 + k * 3.1), sd = h < 0.5 ? -1 : 1, u = 1.35 + hsh(i * 2.3 + k * 9.1) * 7, p = hsh(i * 1.9 + k * 4.3) * 0.8;
+      const xx = lerp(x1, x2, p) + sd * u * lerp(w1, w2, p), yy = lerp(y1, y2, p);
+      if (xx < -10 || xx > W + 10) continue;
+      const r = Math.max(0.8, w1 * 0.018 * (0.6 + h));
+      if (k % 3 === 0) { g.fillStyle = FLOWC[(k + i) % 4]; g.beginPath(); g.arc(xx, yy, r * 0.7, 0, Math.PI * 2); g.fill(); }
+      else if (k % 3 === 1) { g.fillStyle = LITTER[(i + k) % 4]; g.beginPath(); g.ellipse(xx, yy, r * 1.4, r * 0.55, h * 3, 0, Math.PI * 2); g.fill(); }
+      else { g.fillStyle = "rgba(60,110,50,.35)"; g.beginPath(); g.ellipse(xx, yy, r * 1.1, r * 0.5, 0, 0, Math.PI * 2); g.fill(); }
+    }
+  }
+  // the packed-earth road: worn darker and paler patches, a few pebbles pressed in (subtle, so the lines still read)
+  const mixH = (a, b, p) => rgb(mix(hex(a), hex(b), p));
+  const RTEX = {};   // opaque tints of each road colour (see-through ones would show the seams between pieces)
+  function roadTex(g, s, x1, y1, w1, x2, y2, w2, base) {
+    const dy = y1 - y2; if (dy < 1.1) return;
+    const pal = RTEX[base] || (RTEX[base] = [mixH(base, "#a8774a", 0.14), mixH(base, "#fff4d8", 0.2), mixH(base, "#8a6440", 0.28)]);
+    const row = Math.floor(s.i / 3), h = hsh(row * 7.3);
+    if (h < 0.55) { const c = (hsh(row * 2.9) - 0.5) * 1.2, wd = 0.18 + hsh(row * 4.1) * 0.3; quad(g, x1, y1, w1, x2, y2, w2, 0, 1, c - wd, c + wd, pal[0]); }
+    if (h > 0.4) { const c = (hsh(row * 6.1) - 0.5) * 1.4, wd = 0.1 + hsh(row * 8.3) * 0.18; quad(g, x1, y1, w1, x2, y2, w2, 0, 1, c - wd, c + wd, pal[1]); }
+    if (dy > 2.5 && s.i % 2) { const q = hsh(s.i * 3.3), c = (q - 0.5) * 1.7, r = 0.008 + q * 0.01; quad(g, x1, y1, w1, x2, y2, w2, 0.35, 0.6, c - r, c + r, pal[2]); }
+  }
+  // the top of a branch or root: bark plates with dark cracks between them, a row every four pieces
+  const BTEX = {};
+  function barkTex(g, s, x1, y1, w1, x2, y2, w2, hw, base) {
+    const dy = y1 - y2; if (dy < 1.1) return;
+    const BARKR = BTEX[base] || (BTEX[base] = [mixH(base, "#7a4c2c", 0.2), mixH(base, "#f0c890", 0.18), mixH(base, "#5c3a22", 0.5)]);
+    const i = s.i, row = Math.floor(i / 4), ri = i % 4;
+    let u = -hw; const cuts = [];
+    for (let k = 0; k < 3; k++) { u += hw * 2 * (0.24 + hsh(row * 3.1 + k) * 0.16); if (u < hw - 0.1) cuts.push(u); }
+    if (hsh(row * 1.7) < 0.5) quad(g, x1, y1, w1, x2, y2, w2, 0, 1, -hw, cuts[0] || hw, BARKR[0]);
+    else quad(g, x1, y1, w1, x2, y2, w2, 0, 1, cuts[1] || -hw, hw, BARKR[1]);
+    const cw = Math.max(0.012, 0.8 / Math.max(1, w1));
+    for (const c of cuts) { const wob = (hsh(row * 9 + c * 5) - 0.5) * 0.06 * (ri - 1.5); quad(g, x1, y1, w1, x2, y2, w2, 0, 1, c + wob - cw, c + wob + cw, BARKR[2]); }
+    if (ri === 0) quad(g, x1, y1, w1, x2, y2, w2, 0, Math.min(0.3, 1.4 / dy), -hw, hw, BARKR[2]);   // the crack across, between the rows of plates
+  }
+  // wood grain on a plank: a pale streak and a dark one part-way across, now and then a knot
+  const PTEX = {};
+  function plankTex(g, s, x1, y1, w1, x2, y2, w2, hw, base) {
+    const dy = y1 - y2; if (dy < 1.6) return;
+    const P = PTEX[base] || (PTEX[base] = [mixH(base, "#fff0d0", 0.22), mixH(base, "#7a4c2c", 0.25), mixH(base, "#6a4026", 0.5)]), i = s.i;
+    const a = -hw + hsh(i * 1.3) * hw * 0.8, b = a + hw * (0.6 + hsh(i * 2.7) * 0.9), c = hw - hsh(i * 3.9) * hw * 0.9, d = c - hw * (0.5 + hsh(i * 4.4) * 0.6);
+    quad(g, x1, y1, w1, x2, y2, w2, 0.22, 0.34, a, Math.min(b, hw), P[0]);
+    quad(g, x1, y1, w1, x2, y2, w2, 0.62, 0.7, Math.max(d, -hw), c, P[1]);
+    if (hsh(i * 7.1) < 0.3 && dy > 4) { const u = (hsh(i * 5.5) - 0.5) * hw * 1.4, xx = lerp(x1, x2, 0.5) + u * lerp(w1, w2, 0.5), yy = lerp(y1, y2, 0.5); g.fillStyle = P[2]; g.beginPath(); g.ellipse(xx, yy, w1 * 0.035, dy * 0.16, 0, 0, Math.PI * 2); g.fill(); }
+  }
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone, k5 = Math.floor(i / 5) % 2;
     const o = Math.max(0.6 / Math.max(1, w1), 0.014);
@@ -728,6 +870,7 @@ window.JUNGLE = (() => {
       band(g, x1, y1, w1, x2, y2, w2, 1, 1.07 + o, 1.1 + o, "#6e4628");   // the deck's edge, and below it the drop
       const top = z === "top";
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, (top ? PLANKT : PLANK)[i % 2]);
+      plankTex(g, s, x1, y1, w1, x2, y2, w2, 1, (top ? PLANKT : PLANK)[i % 2]);
       if (i % 2 === 0) poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), top ? "#c9955c" : "#b98455");
       if (top) { pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.95, "#f6c75a"); return; }   // the lookout: gold trim, no lane marks
       if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.85)");
@@ -740,6 +883,7 @@ window.JUNGLE = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, 1.55, 1.55 + o, O);
       pair(g, x1, y1, w1, x2, y2, w2, 0.9, 1.12, i % 6 < 3 ? MOSS : MOSSD);
       poly(g, x1 - w1 * 0.9, y1, x1 + w1 * 0.9, y1, x2 + w2 * 0.9, y2, x2 - w2 * 0.9, y2, BTOP[Math.floor(i / 4) % 2]);
+      barkTex(g, s, x1, y1, w1, x2, y2, w2, 0.9, BTOP[Math.floor(i / 4) % 2]);
       if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 0.3, 0.34, "rgba(255,240,210,.35)");
       return;
     }
@@ -748,13 +892,14 @@ window.JUNGLE = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, 1.38, 1.38 + o, O);
       pair(g, x1, y1, w1, x2, y2, w2, 0.92, 1.1, MOSS);
       poly(g, x1 - w1 * 0.92, y1, x1 + w1 * 0.92, y1, x2 + w2 * 0.92, y2, x2 - w2 * 0.92, y2, BTOP[Math.floor(i / 4) % 2]);
+      barkTex(g, s, x1, y1, w1, x2, y2, w2, 0.92, BTOP[Math.floor(i / 4) % 2]);
       if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 0.3, 0.34, "rgba(255,240,210,.35)");
       return;
     }
     if (z === "bridge") {   // a rope bridge: planks with gaps between, treetops far below
       pair(g, x1, y1, w1, x2, y2, w2, 0.98, 1.06, "#e7c48a");
       pair(g, x1, y1, w1, x2, y2, w2, 1.06, 1.06 + o, O);
-      if (i % 3 !== 2) poly(g, x1 - w1 * 0.98, y1, x1 + w1 * 0.98, y1, x2 + w2 * 0.98, y2, x2 - w2 * 0.98, y2, PLANK[i % 2]);
+      if (i % 3 !== 2) { poly(g, x1 - w1 * 0.98, y1, x1 + w1 * 0.98, y1, x2 + w2 * 0.98, y2, x2 - w2 * 0.98, y2, PLANK[i % 2]); plankTex(g, s, x1, y1, w1, x2, y2, w2, 0.98, PLANK[i % 2]); }
       else poly(g, x1 - w1 * 0.98, y1, x1 + w1 * 0.98, y1, x2 + w2 * 0.98, y2, x2 - w2 * 0.98, y2, "#a87a4e");
       return;
     }
@@ -762,13 +907,14 @@ window.JUNGLE = (() => {
     const slope = z === "slope" || z === "drop";
     g.fillStyle = (slope ? SLOPE : FLOOR)[k5]; g.fillRect(0, y2, W, y1 - y2);
     if (slope) { pair(g, x1, y1, w1, x2, y2, w2, 1.16, 1.75, BARK); pair(g, x1, y1, w1, x2, y2, w2, 1.75, 1.75 + o, O); }
-    else if (i % 7 < 2) pair(g, x1, y1, w1, x2, y2, w2, 1.6, 2.3, "rgba(255,250,210,.18)");   // dappled light on the ground
+    else { floorTex(g, s, x1, y1, w1, x2, y2, w2, W); if (i % 7 < 2) pair(g, x1, y1, w1, x2, y2, w2, 1.6, 2.3, "rgba(255,250,210,.18)"); }   // dappled light on the ground
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.17, VERGE);
     pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, "#9a6e50");
     const startLine = i === START || i === START + 1;
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
     if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
+    roadTex(g, s, x1, y1, w1, x2, y2, w2, ROAD[Math.floor(i / 3) % 2]);
     if (i % 9 < 3) poly(g, x1 - w1 * 0.4, y1, x1 + w1 * 0.1, y1, x2 + w2 * 0.1, y2, x2 - w2 * 0.4, y2, "rgba(255,250,215,.2)");   // a dapple of sunlight
     pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
     if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
@@ -801,6 +947,16 @@ window.JUNGLE = (() => {
       draw(m, sx, sy, ww, clip);
       if (GLOWS[k]) glows(g, GL(k), sx, sy, ww, m[0].width, m[0].height, clip, t, sp.ph || 0);
       g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "jlant") {   // a bamboo lantern post, its paper lantern swinging a little on the crook, glowing
+      draw(SP.jlant, sx, sy, ww, clip);
+      const u = ww / 200, hx = sx - ww / 2 + JLANT.x * u, hy = sy - 540 * u + (JLANT.y + 20) * u;
+      if (ww < 3 || (clip != null && hy + 60 * u > clip)) return true;
+      const lw = 120 * u, a = Math.sin(t * 1.6 + (sp.ph || 0)) * 0.14;
+      g.save(); g.translate(hx, hy); g.rotate(a); g.drawImage(LANTI[(sp.c || 0) % 4], -lw / 2, -lw * 4 / 60, lw, lw * 80 / 60); g.restore();
+      const q = 0.8 + 0.2 * Math.sin(t * 2.6 + (sp.ph || 0)), rad = lw * 1.25 * q, lx = hx - Math.sin(a) * lw * 0.66, ly = hy + Math.cos(a) * lw * 0.66;
+      g.globalAlpha *= 0.8; g.drawImage(LGLOW, lx - rad, ly - rad, rad * 2, rad * 2); g.globalAlpha /= 0.8;
       return true;
     }
     if (k === "lpost") { draw(SP.lpost, sx, sy, ww, clip); glows(g, GL("lpost"), sx, sy, ww, 160, 420 + PADS.lpost[1], clip, t, sp.ph || 0); return true; }
@@ -945,9 +1101,11 @@ window.JUNGLE = (() => {
     SP.fern = M(fern()); SP.mush0 = M(mushrooms(0)); SP.mush1 = M(mushrooms(1)); SP.glowmush = M(glowMush()); SP.gflower = M(glowFlower()); SP.root = M(rootArt());
     SP.shelf = M(shelf()); SP.jrail = M(jrail()); SP.rope = M(rope()); SP.twig = M(twig());
     SP.rootramp = M(rootRamp()); SP.rootgate = M(rootGate()); SP.jsign = M(jsign()); SP.jumpsign = M(jumpSign());
+    SP.jlog = M(jlog()); SP.jstump = M(jstump()); SP.jlant = M(jlant());
+    LANTI = LAMPC.map((c) => A.bake(60, 80, (g) => lantern(g, 30, 44, 1, c), 3));
     Object.assign(WORLD_W, { leaf0: 1150, leaf1: 1150, leaf2: 1100, jtree0: 1900, jtree1: 2000, jtree2: 1800, bark0: 2400, bark1: 2400, bark2: 2400, bark3: 2400, bark4: 2400, tbranch0: 3800, tbranch1: 3800, crowngate: 4400, lpost: 420, hsign0: 1500, hsign1: 1500,
       jfalls: 2600, canopy0: 2800, canopy1: 2800, vines0: 3300, vines1: 3300, fern: 640, mush0: 420, mush1: 420, glowmush: 440, gflower: 400, root: 1100,
-      shelf: 520, jrail: 1150, rope: 1150, twig: 560, rootramp: 3000, rootgate: 4200, jsign: 950, jumpsign: 560 });
+      shelf: 520, jrail: 1150, rope: 1150, twig: 560, rootramp: 3000, rootgate: 4200, jsign: 950, jumpsign: 560, jlog: 1500, jstump: 760, jlant: 560 });
     for (const k in PADS) { const [pl, , w] = PADS[k]; if (pl && WORLD_W[k]) WORLD_W[k] *= (w + 2 * pl) / w; }   // side margins: same size art
     STANDIN = standIn();
     WINGS = A.bake(100, 100, (g) => { g.beginPath(); g.moveTo(10, 90); g.bezierCurveTo(0, 40, 40, 4, 80, 10); g.bezierCurveTo(100, 30, 70, 80, 10, 90); g.closePath(); g.fillStyle = "rgba(238,243,255,.9)"; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
