@@ -180,7 +180,7 @@
         drops: [pond(66, 270, 294, 350)],
         bridges: [...stones(180, 270, 350, { fixed: true })],
         bumpers: [lantern(120, 190), lantern(240, 190), lantern(240, 450)],
-        decor: { props: [{ k: 'sign', x: 34, y: 330, s: 0.9 }] } },
+        decor: { props: [{ k: 'sign', x: 34, y: 430, s: 0.9 }] } },
 
       { name: 'Stepping Stones', par: 3, tee: [180, 536], cup: [180, 96],
         tip: 'The stones sink and rise in turn. Cross on one that is up!',
@@ -203,7 +203,7 @@
         drops: [pond(66, 230, 294, 390)],
         bridges: [...stones(200, 230, 390, { period: 5, down: 0.62 })],
         bumpers: [lantern(120, 160), lantern(240, 150), lantern(130, 460)],
-        decor: { props: [{ k: 'noodles', x: 34, y: 300, s: 0.9 }] } },
+        decor: { props: [{ k: 'noodles', x: 34, y: 470, s: 0.9 }] } },
 
       { name: 'Two Ponds', par: 4, tee: [180, 540], cup: [180, 96],
         tip: 'Two ponds! The first stones stay put, the second ones sink.',
