@@ -30,7 +30,7 @@
     room.activities.forEach((a) => {
       const pin = a.pin || { x: 3, y: 96 }, el = document.createElement("a");
       el.className = "rm-actpin"; el.href = actUrl(a.id); el.dataset.x = pin.x; el.dataset.y = pin.y;
-      el.innerHTML = `<span class="rm-actpin-ic" aria-hidden="true">${a.icon || ""}</span><b>${a.label}</b>`;
+      el.innerHTML = `<span class="rm-actpin-ic" aria-hidden="true">${a.icon || ""}</span><b>${typeof a.label === "function" ? a.label(api()) : a.label}</b>`;
       $("rm-scene").appendChild(el);
     });
     placePins();
@@ -49,7 +49,7 @@
     const shown = (groups ? room.slots.filter((s) => (groups.find((g) => g.id === group) || groups[0]).slots.includes(s.id)) : room.slots).filter((s) => !s.hidden);
     $("rm-chips").innerHTML = shown.map((s) => {
       const o = R.pickOf(room, s);
-      return `<button type="button" class="rm-chip" data-open="${s.id}"><span class="rm-chip-pic"><svg viewBox="0 0 80 80" aria-hidden="true">${s.tile(o, api())}</svg></span>` +
+      return `<button type="button" class="rm-chip" data-open="${s.id}" aria-label="${s.label}: ${o.name}"><span class="rm-chip-pic"><svg viewBox="0 0 80 80" aria-hidden="true">${s.tile(o, api())}</svg></span>` +
         `<span class="rm-chip-t"><b>${s.label}</b><small>${o.name}</small></span></button>`;
     }).join("");
     $("rm-chips").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => openPicker(b.getAttribute("data-open"))));
@@ -104,6 +104,7 @@
   }
   function say(anchor, lines, o = {}, box) {
     if (!Array.isArray(lines) || !lines.length) return;
+    if (!anchor || !document.contains(anchor)) anchor = box || $("rm-scene");   // its thing has gone: over the middle
     hush();
     const key = o.key || "say", line = String(nextLine(key, lines)), sc = box || $("rm-scene");
     const el = document.createElement("div");
@@ -134,7 +135,7 @@
     if (groups && groupOf(slotId) !== group) { group = groupOf(slotId); draw(); }
     const cur = R.pickOf(room, s);
     $("rm-sheet-h").textContent = s.pickTitle || `Pick your ${s.label.toLowerCase()}`;
-    $("rm-tiles").innerHTML = s.options.map((o) => `<button type="button" class="rm-tile${o.id === cur.id ? " on" : ""}" data-opt="${o.id}" aria-pressed="${o.id === cur.id}">` +
+    $("rm-tiles").innerHTML = s.options.map((o) => `<button type="button" class="rm-tile${o.id === cur.id ? " on" : ""}" data-opt="${o.id}" aria-label="${o.name}" aria-pressed="${o.id === cur.id}">` +
       `<span class="rm-tile-pic"><svg viewBox="0 0 80 80" aria-hidden="true">${s.tile(o, api())}</svg></span><span class="rm-tile-t">${o.name}</span></button>`).join("");
     $("rm-tiles").querySelectorAll("[data-opt]").forEach((b) => b.addEventListener("click", () => {
       const id = b.getAttribute("data-opt");
@@ -157,11 +158,33 @@
   function startActivity() {
     document.body.classList.add("rm-act-on");
     $("rm-act").hidden = false;
+    // the activity fills exactly what the top bar leaves (no page scroll at any size)
+    const size = () => { $("rm-act").style.height = Math.max(240, innerHeight - document.querySelector(".rm-top").getBoundingClientRect().height) + "px"; };
+    size(); addEventListener("resize", size);
     const host = {
       el: $("rm-act"), room, api: api(), reduced, sound: R.sound,
       pick: (slotId) => api().pick(slotId), setPick: (slotId, optId) => R.setPick(room, slotId, optId),
       say: (anchor, lines, o) => say(anchor, lines, Object.assign({ key: "act" }, o || {}), $("rm-act")),
+      hush: () => hush(),
       back: () => { location.href = roomUrl; },
+      // fit(box, svg, { w, h, maxH }): the scene picture fills its box. The scene is drawn in 0 0 w h; where the box
+      // is taller than that (a phone held upright), the picture grows UPWARD to at most maxH tall (draw the wall or
+      // sky up to y = h - maxH so it is never bare), then it is sized as big as fits, never stretched. Re-fits on
+      // every size change; onFit(H) is told the height used. Returns a function that fits again.
+      fit: (box, svg, o) => {
+        const w = o.w || 390, h = o.h || 470, maxH = Math.max(h, o.maxH || h);
+        const go = () => {
+          const W = box.clientWidth, Hb = box.clientHeight; if (!W || !Hb) return;
+          const H = Math.round(Math.min(maxH, Math.max(h, w * Hb / W)));
+          svg.setAttribute("viewBox", `0 ${h - H} ${w} ${H}`);
+          const k = Math.min(W / w, Hb / H);
+          svg.style.width = Math.floor(w * k) + "px"; svg.style.height = Math.floor(H * k) + "px";
+          if (o.onFit) o.onFit(H);
+        };
+        go(); addEventListener("resize", go);
+        if (window.ResizeObserver) new ResizeObserver(go).observe(box);
+        return go;
+      },
     };
     let done = null;
     try { done = act.open(host); } catch (e) { console.error(e); }
@@ -169,9 +192,11 @@
   }
 
   // ---------- boot ----------
-  document.title = `${act ? act.title : room.title}: Cozy Arcade`;
-  $("rm-h").textContent = act ? act.title : room.title;
-  $("rm-sub").textContent = act ? (act.sub || room.title) : (room.sub || "");
+  // an activity's words may depend on the picks: title, sub and label can be functions of the api
+  const word = (v) => (typeof v === "function" ? v(api()) : v);
+  document.title = `${act ? word(act.title) : room.title}: Cozy Arcade`;
+  $("rm-h").textContent = act ? word(act.title) : room.title;
+  $("rm-sub").textContent = act ? (word(act.sub) || room.title) : (room.sub || "");
   $("rm-back-ic").innerHTML = R.ICON.back + (act ? R.ICON.room : R.ICON.town);
   if (act) { $("rm-back").href = roomUrl; $("rm-back").querySelector("b").textContent = "Room"; }
   $("rm-close").innerHTML = R.ICON.close;
@@ -200,10 +225,11 @@
   const L = Array.isArray(room.later) ? room.later : [];
   Promise.all(loads).then(() => {
     document.body.classList.remove("rm-loading");
-    if (act) { startActivity(); return; }
-    draw();
     const late = [];
     if ((L.includes("cast") || N.includes("cast")) && !window.CAST) late.push(addScript("../dress-up/js/cast.js?v=20261224snowpig"));
+    // an activity gets everything its room loads (needs, scripts and later art) before it opens
+    if (act) { Promise.all(late).then(startActivity); return; }
+    draw();
     if (late.length) Promise.all(late).then(() => { const was = open; draw(); if (was) openPicker(was); });
   });
 })();

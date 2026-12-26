@@ -16,11 +16,17 @@
  *   activities (optional; Jaime 2026-12-26: one per room, a small gentle mini game on its own screen)
  *             [{ id, label, title, sub, icon, pin, open(host) }]. A pill on the scene ("label", with icon, an SVG in a
  *             0 0 24 24 box) opens room.html?b=<room>&act=<id>: the same top bar ("title", "sub"), its Back goes to the
- *             room. pin: where the pill sits on the scene, { x, y } in percent of the scene (default bottom left).
+ *             room. Check the pill in your shots: it must not cover a thing in the scene (the bottom-left corner of
+ *             the floor is the default; move it with pin where that corner is busy). label, title and sub may be functions (api) => string (e.g. "Visit Crumbs"). pin: where the pill sits on the scene, { x, y } in percent of the scene (default bottom left).
  *             A thing in the scene marked data-act="<id>" opens it too.
  *             open(host) builds the activity inside host.el and may return a clean-up function. host gives:
  *               el, api (as draw's), room, pick(slotId), setPick(slotId, optId) (results are saved as picks),
- *               say(anchor, lines), sound (COZY_ROOMS.sound), reduced, back() (to the room).
+ *               say(anchor, lines) and hush() (close the bubble), sound (COZY_ROOMS.sound), reduced, back() (to the room),
+ *               fit(box, svg, { w, h, maxH }): the scene fills its box with no empty bands. host.el is already sized
+ *               to exactly what the top bar leaves (it is measured, so a two-line title is fine) and is a flex column:
+ *               give the scene's box flex: 1; min-height: 0 and put the controls under it. The scene is drawn in
+ *               0 0 w h; on an upright phone the picture grows upward to at most maxH tall, so draw the wall or sky up
+ *               to y = h - maxH.
  *             THE RULES: no needs, no hunger, no counters or scores, no fail states, no timers that run out, no
  *             streaks, nothing that can go wrong. Everything is a gentle "do something nice and watch it happen".
  *             Reduced motion: no spinning, no drifting; still show the happy result (a pose, a heart, a note).
