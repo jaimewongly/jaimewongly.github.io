@@ -71,6 +71,12 @@
   const RF_CSS = `.rm-anim.rf-drift{animation:rf-drift 11s ease-in-out infinite alternate}@keyframes rf-drift{to{transform:translateX(7px)}}` +
     `.rm-anim.rf-stir{animation:rf-stir 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}@keyframes rf-stir{0%,100%{transform:skewX(0)}50%{transform:skewX(1.6deg)}}`;
 
+  // a shelf: its top surface (lit), its front edge, iron brackets and the dim under it
+  function shelfPlank(o, x, y, w) {
+    return `<path d="M${x + 14},${y + 8} V${y + 24} H${x + 30} M${x + w - 14},${y + 8} V${y + 24} H${x + w - 30}" fill="none" stroke="#4a4a48" stroke-width="2.6" stroke-linejoin="round"/>` +
+      dimP(`M${x},${y + 8} H${x + w} L${x + w - 4},${y + 16} H${x + 4}Z`, .14) +
+      `<path d="M${x + 3},${y - 5} H${x + w - 3} L${x + w},${y} H${x}Z" fill="${o.l}" ${S(1.5)}/><rect x="${x}" y="${y}" width="${w}" height="8" rx="1" fill="${o.c}" ${S(1.7)}/><path d="M${x + 2},${y + 6} H${x + w - 2}" stroke="${o.d}" stroke-width="1.6"/>`;
+  }
   // walls: { kind, b (base), s (shade), l (light), a (accent) }; kinds plaster, damask, sprig, tile, brick, panel
   function wallR(o, id, x, y, w, h) {
     let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.b}"/>`;
@@ -354,12 +360,6 @@
       `<rect x="26" y="376" width="108" height="26" rx="3" fill="${o.d}" ${S(1.6)}/><rect x="66" y="386" width="28" height="5" rx="2.5" fill="#c9a050" ${S(1.3)}/>`;
   }
 
-  // a shelf: its top surface (lit), its front edge, iron brackets and the dim under it
-  function shelfPlank(o, x, y, w) {
-    return `<path d="M${x + 14},${y + 8} V${y + 24} H${x + 30} M${x + w - 14},${y + 8} V${y + 24} H${x + w - 30}" fill="none" stroke="#4a4a48" stroke-width="2.6" stroke-linejoin="round"/>` +
-      dimP(`M${x},${y + 8} H${x + w} L${x + w - 4},${y + 16} H${x + 4}Z`, .14) +
-      `<path d="M${x + 3},${y - 5} H${x + w - 3} L${x + w},${y} H${x}Z" fill="${o.l}" ${S(1.5)}/><rect x="${x}" y="${y}" width="${w}" height="8" rx="1" fill="${o.c}" ${S(1.7)}/><path d="M${x + 2},${y + 6} H${x + w - 2}" stroke="${o.d}" stroke-width="1.6"/>`;
-  }
   // the valance over the window: a gathered pelmet on a brass rod, three soft swags with a braid along the hem
   function awning(o, x = 8, w = 142, y = 58) {
     const sw = w / 3; let hem = `M${x},${y + 18}`;
