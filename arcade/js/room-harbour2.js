@@ -55,14 +55,17 @@
   function books(x, y, list) {
     let s = "", xx = x;
     list.forEach(([w, h, c, lean]) => {
-      const b = `<rect x="0" y="${-h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><rect x="1" y="${-h + 4}" width="${w - 2}" height="2.2" fill="#3a2a1a" opacity=".24"/><rect x="1" y="-7" width="${w - 2}" height="2.2" fill="#3a2a1a" opacity=".24"/>`;
+      const b = `<rect x="0" y="${-h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><rect x="1" y="${-h + 3.4}" width="${w - 2}" height="2.4" fill="#3a2a1a" opacity=".24"/><rect x="1" y="-6.4" width="${w - 2}" height="2.4" fill="#3a2a1a" opacity=".24"/>` +
+        `<path d="M1,${-h + 4.6} H${w - 1} M1,-5.2 H${w - 1}" stroke="#d4a843" stroke-width=".9"/>` + (h > 20 ? `<rect x="1.6" y="${f1(-h * .62)}" width="${f1(w - 3.2)}" height="${f1(Math.min(7, h * .2))}" rx=".8" fill="#efe4cc" opacity=".85"/>` : "") + `<path d="M${f1(w * .62)},${-h + 1} V-1" stroke="#fff8e8" stroke-width=".9" opacity=".3"/>`;
       s += lean ? `<g transform="translate(${f1(xx + 2)} ${y}) rotate(${lean})">${b}</g>` : `<g transform="translate(${xx} ${y})">${b}</g>`;
       xx += w + (lean ? 6 : 0);
     });
     return s;
   }
   // a book lying flat: its left foot at x,y
-  const bookFlat = (x, y, w, h, c, page = "#f5ecd6") => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><path d="M${x + 3},${y - h + 2} H${x + w - 1}" stroke="${page}" stroke-width="1.6"/>`;
+  const bookFlat = (x, y, w, h, c, page = "#f5ecd6") => { const bd = Math.max(1.4, h * .2);
+    return `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1.2" fill="${c}" ${S(1.3)}/><rect x="${x + 3.4}" y="${f1(y - h + bd)}" width="${f1(w - 4.6)}" height="${f1(h - 2 * bd)}" fill="${page}"/>` +
+      `<path d="M${x + 4.4},${f1(y - h / 2)} H${f1(x + w - 1.8)}" stroke="#d6c8a6" stroke-width=".8"/><path d="M${x + 3.4},${y - h} V${y}" stroke="#3a2a1a" stroke-width="1.1" opacity=".28"/>`; };
   // a glass pantry jar on y: contents colour, lid colour, a paper label
   // a glass pantry jar on y: contents colour, lid colour, a paper label (mark: wheat, cube, bean or none = handwriting),
   // twine tied under the lid and a knob on top
@@ -198,7 +201,9 @@
   // a blanket pattern; k scales it (the picker tiles use a bigger k)
   function pattern(id, p, k = 1) {
     const t = (n) => n * k, open = (sz, h) => `<pattern id="${id}" width="${t(sz)}" height="${t(h || sz)}" patternUnits="userSpaceOnUse"><rect width="${t(sz)}" height="${t(h || sz)}" fill="${p.base}"/>`;
-    if (p.kind === "waves") return open(24, 16) + `<path d="M0,${t(10)} C${t(4)},${t(4)} ${t(8)},${t(4)} ${t(12)},${t(10)} C${t(16)},${t(4)} ${t(20)},${t(4)} ${t(24)},${t(10)}" fill="none" stroke="${p.a}" stroke-width="${t(2.6)}" stroke-linecap="round"/></pattern>`;
+    if (p.kind === "waves") return open(24, 22) + `<path d="M0,${t(8)} C${t(4)},${t(2)} ${t(8)},${t(2)} ${t(12)},${t(8)} C${t(16)},${t(2)} ${t(20)},${t(2)} ${t(24)},${t(8)}" fill="none" stroke="${p.a}" stroke-width="${t(2.4)}" stroke-linecap="round"/>` +
+      `<path d="M0,${t(13)} C${t(4)},${t(8)} ${t(8)},${t(8)} ${t(12)},${t(13)} C${t(16)},${t(8)} ${t(20)},${t(8)} ${t(24)},${t(13)}" fill="none" stroke="#7d97b5" stroke-width="${t(1.4)}" stroke-linecap="round"/>` +
+      `<path d="M${t(4)},${t(17)} l${t(3)},${t(3)} M${t(7)},${t(17)} l${-t(3)},${t(3)} M${t(16)},${t(17)} l${t(3)},${t(3)} M${t(19)},${t(17)} l${-t(3)},${t(3)}" stroke="${p.a}" stroke-width="${t(1.2)}" stroke-linecap="round"/></pattern>`;
     if (p.kind === "anchors") return open(28) + anchor(t(7), t(8), k * .8, p.a) + anchor(t(21), t(22), k * .8, p.a) + `</pattern>`;
     if (p.kind === "stars") return open(28) + star(t(7), t(8), t(5), p.a) + star(t(21), t(22), t(5), p.a) + `</pattern>`;
     if (p.kind === "shells") return open(28) + scallop(t(7), t(8), k * .7, p.a, p.base) + scallop(t(21), t(22), k * .7, p.a, p.base) + `</pattern>`;
@@ -323,7 +328,12 @@
     else if (id === "stars") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 5}" ${S(1.6)}/>` + star(x, +y + 15, 10, ["#d98a6a", "#e0bc63", "#d89a8f"][six.indexOf(x) % 3], 2));
     else if (id === "fish") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 6}" ${S(1.6)}/><g transform="translate(${x} ${+y + 14})"><path d="M8,0 L15,-6 V6Z" fill="${c}" ${S(1.8)}/><ellipse cx="0" cy="0" rx="10" ry="7" fill="${c}" ${S(1.6)}/><circle cx="-4.5" cy="-1.5" r="1.7" fill="${INK}"/></g>`);
     else if (id === "lanterns") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 5}" ${S(1.6)}/><rect x="${x - 5}" y="${+y + 4}" width="10" height="4" rx="1.5" fill="${C.woodDark}" ${S(1.4)}/><ellipse cx="${x}" cy="${+y + 16}" rx="10" ry="9" fill="${c}" ${S(1.6)}/><path d="M${x - 9},${+y + 16} H${x + 9}" stroke="${INK}" stroke-width="1.2" stroke-opacity=".5"/><rect x="${x - 5}" y="${+y + 24}" width="10" height="4" rx="1.5" fill="${C.woodDark}" ${S(1.4)}/>`);
-    else at(six, (x, y, c) => `<circle cx="${x}" cy="${f1(+y + 8)}" r="8" fill="${c === "#f5ecd6" ? "#e0bc63" : c}" ${S(1.7)}/><path d="M${x - 8},${f1(+y + 8)} H${x + 8}" stroke="#f5ecd6" stroke-width="2.6"/>`);
+    else at(six, (x, y, c, i) => { const r = [7.5, 9, 8, 6.8, 8.6, 7.2][i % 6], cy = +y + 4 + r, g = ["#8fb4bc", "#a3b58e", "#7d97b5", "#b9cfa6", "#8fa8c4", "#c4b48e"][i % 6], n = `stroke="#a8834f" stroke-width="1.1" fill="none"`;
+      return `<path d="M${x - 1.6},${y} C${x - 2.6},${+y + 3} ${x + 2.6},${+y + 3} ${x + 1.6},${y}" fill="none" stroke="#a8834f" stroke-width="1.4"/><circle cx="${x}" cy="${f1(cy)}" r="${r}" fill="${g}" ${S(1.5)}/>` +
+        `<path d="M${f1(x - r * .55)},${f1(cy - r * .2)} A${f1(r * .55)},${f1(r * .4)} 0 0 1 ${f1(x + r * .1)},${f1(cy - r * .62)}" stroke="#e8f2ee" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
+        `<ellipse cx="${x}" cy="${f1(cy)}" rx="${f1(r * .45)}" ry="${r}" ${n}/><path d="M${x},${f1(cy - r)} V${f1(cy + r)}" ${n}/>` +
+        `<path d="M${f1(x - r * .93)},${f1(cy - r * .36)} Q${x},${f1(cy - r * .02)} ${f1(x + r * .93)},${f1(cy - r * .36)} M${f1(x - r * .93)},${f1(cy + r * .36)} Q${x},${f1(cy + r * .7)} ${f1(x + r * .93)},${f1(cy + r * .36)}" ${n}/>` +
+        `<rect x="${f1(x - 2.6)}" y="${f1(cy - r - 2)}" width="5.2" height="3.4" rx="1.2" fill="#c4a26e" stroke="${INK}" stroke-width="1"/>`; });
     return s;
   }
   // the wall hanging, its middle at 0,0, hung from a nail at 0,-42
@@ -356,7 +366,7 @@
   }
   // the rug on the floor, its middle at x, y
   function rug(o, x, y) {
-    if (o.kind === "rope") { let s = `<ellipse cx="${x}" cy="${y}" rx="122" ry="30" fill="#c4a26e" ${S(1.6)}/>`; for (let i = 1; i < 6; i++) s += `<ellipse cx="${x}" cy="${y}" rx="${122 - i * 20}" ry="${f1(30 - i * 4.9)}" fill="none" stroke="#a8834f" stroke-width="2.6"/>`; return s; }
+    if (o.kind === "rope") { let s = `<ellipse cx="${x}" cy="${y}" rx="122" ry="30" fill="#c4a26e" ${S(1.6)}/>`; for (let i = 1; i < 6; i++) s += `<ellipse cx="${x}" cy="${y}" rx="${122 - i * 20}" ry="${f1(30 - i * 4.9)}" fill="none" stroke="#a8834f" stroke-width="2.6"/><ellipse cx="${x}" cy="${y}" rx="${112 - i * 20}" ry="${f1(Math.max(1, 27.5 - i * 4.9))}" fill="none" stroke="#d8bf8e" stroke-width="3" stroke-dasharray="2 4"/>`; return s; }
     if (o.kind === "mat") {
       let s = `<path d="M${x - 104},${y - 24} H${x + 104} L${x + 122},${y + 26} H${x - 122}Z" fill="${o.c}" ${S(1.6)}/><path d="M${x - 92},${y - 16} H${x + 92} L${x + 106},${y + 18} H${x - 106}Z" fill="none" stroke="${o.d}" stroke-width="3"/>`;
       for (const yy of [-4, 8]) s += `<path d="M${x - 80},${y + yy} q10,-6 20,0 q10,6 20,0 q10,-6 20,0 q10,6 20,0 q10,-6 20,0 q10,6 20,0 q10,-6 20,0 q10,6 20,0" fill="none" stroke="${o.d}" stroke-width="2.6" stroke-linecap="round"/>`;
@@ -364,7 +374,13 @@
       return s;
     }
     if (o.kind === "star") return `<ellipse cx="${x}" cy="${y}" rx="124" ry="30" fill="${o.c}" ${S(1.6)}/><g transform="translate(${x} ${y}) scale(1 .3)">${star(0, 0, 70, o.d, 2.4).replace("/>", ' vector-effect="non-scaling-stroke"/>')}</g><ellipse cx="${x}" cy="${y}" rx="124" ry="30" fill="none" ${S(1.6)}/>`;
-    return `<ellipse cx="${x}" cy="${y}" rx="124" ry="30" fill="${o.c[0]}" ${S(1.6)}/><ellipse cx="${x}" cy="${y}" rx="100" ry="22" fill="${o.c[1]}" ${S(1.6)}/><ellipse cx="${x}" cy="${y}" rx="74" ry="14" fill="${o.c[2]}" ${S(1.6)}/>`;
+    // a braided rag rug: bands of plait wound round and round, three colours, a darker last round
+    let s = "", seq = [o.c[0], o.c[0], o.c[1], o.c[2], o.c[2], o.c[1], o.c[0], o.c[2], o.c[1]];
+    const dk = { "#9fb7cc": "#7d97b5", "#f5ecd6": "#d6c8a6", "#c98478": "#ad6a5f", "#e0bc63": "#c4a043", "#c8644e": "#a8523e" };
+    for (let i = 0; i < 9; i++) { const rx = 124 - i * 12.4, ry = 30 - i * 3.1, c = seq[i];
+      s += `<ellipse cx="${x}" cy="${y}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${c}"${i === 0 ? ` ${S(1.6)}` : ""}/>` +
+        `<ellipse cx="${x}" cy="${y}" rx="${f1(rx - 6.2)}" ry="${f1(Math.max(1, ry - 1.55))}" fill="none" stroke="${dk[c] || "#a8834f"}" stroke-width="3.6" stroke-dasharray="2.6 3.4" opacity=".75"/>`; }
+    return s + `<ellipse cx="${x}" cy="${y}" rx="124" ry="30" fill="none" ${S(1.6)}/>`;
   }
   // the seat against the wall: its top (where the friend sits) is at y 372, x from about 176 to 380
   function seat(o, api) {
@@ -394,7 +410,8 @@
     return `<rect x="176" y="372" width="204" height="74" rx="6" fill="${o.c}" ${S(1.7)}/><rect x="188" y="384" width="84" height="50" rx="4" fill="${o.d}" ${S(1.7)}/><rect x="284" y="384" width="84" height="50" rx="4" fill="${o.d}" ${S(1.7)}/>` +
       (o.rope ? `<path d="M218,404 C218,420 242,420 242,404 M314,404 C314,420 338,420 338,404" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M218,404 C218,420 242,420 242,404 M314,404 C314,420 338,420 338,404" fill="none" stroke="#c4a26e" stroke-width="3" stroke-linecap="round"/><circle cx="218" cy="403" r="3" fill="${C.gold}" ${S(1.4)}/><circle cx="242" cy="403" r="3" fill="${C.gold}" ${S(1.4)}/><circle cx="314" cy="403" r="3" fill="${C.gold}" ${S(1.4)}/><circle cx="338" cy="403" r="3" fill="${C.gold}" ${S(1.4)}/>`
         : `<circle cx="230" cy="409" r="4" fill="#e0bc63" ${S(1.8)}/><circle cx="326" cy="409" r="4" fill="#e0bc63" ${S(1.8)}/>`) +
-      `<path d="M172,372 C172,356 384,356 384,372 C384,378 172,378 172,372Z" fill="#efe4cc" ${S(1.6)}/>`;
+      `<path d="M172,372 C172,356 384,356 384,372 C384,378 172,378 172,372Z" fill="#efe4cc" ${S(1.6)}/><path d="M176,372.4 C220,377 336,377 380,372.4" fill="none" stroke="#c9b994" stroke-width="2"/>` +
+      [222, 278, 334].map((tx) => `<path d="M${tx - 6},366 Q${tx},369 ${tx + 6},366 M${tx},363 V368" fill="none" stroke="#c9b994" stroke-width="1.4" stroke-linecap="round"/>`).join("") + `<path d="M190,364 C220,360 250,359 270,359" fill="none" stroke="#fbf3e0" stroke-width="2" stroke-linecap="round"/>`;
   }
 
   // ---------- drawing bits ----------
@@ -495,7 +512,10 @@
 
 
     BLANKET += `<g data-slot="blanket" data-hop="blanket"><path d="M292,366 C310,360 350,360 372,364 C376,380 376,410 372,428 C362,432 354,424 344,430 C334,436 326,426 316,430 C306,434 298,426 294,428 C290,410 290,382 292,366Z" fill="url(#${pB})" ${S(1.6)}/>` +
-      `<path d="M292,366 C310,360 350,360 372,364 L373,376 C350,372 312,372 291,378Z" fill="${bl.fold}" ${S(1.7)}/></g>`;
+      `<path d="M294,414 C298,416 304,416 308,414 C316,418 326,412 336,416 C346,420 356,412 366,414 C369,414 371,413 373,412" fill="none" stroke="${bl.fold}" stroke-width="4" opacity=".9"/>` +
+      `<path d="M296,421 C300,423 306,423 312,420 C320,424 330,418 340,422 C350,426 360,418 371,420" fill="none" stroke="${bl.fold}" stroke-width="1.6" stroke-dasharray="3 2.4"/>` +
+      [298, 306, 314, 322, 330, 338, 346, 354, 362, 369].map((fx, i) => `<path d="M${fx},${428 + (i % 3)} l${i % 2 ? 1 : -1},7" stroke="${bl.fold}" stroke-width="2" stroke-linecap="round"/><path d="M${fx},${428 + (i % 3)} l${i % 2 ? 1 : -1},7" stroke="#3a2a1a" stroke-width="2" stroke-linecap="round" opacity=".15"/>`).join("") +
+      `<path d="M292,366 C310,360 350,360 372,364 L373,376 C350,372 312,372 291,378Z" fill="${bl.fold}" ${S(1.7)}/><path d="M296,370 C318,366 348,366 370,368" fill="none" stroke="#3a2a1a" stroke-width="1.2" opacity=".18"/></g>`;
     // Ducks Ahoy!: the cream enamel washtub with its handles; the rubber duck floats IN the water, the waterline across him
     const tx = 330, ty = 502, WTR = "#8fb4bc", dk = 7;
     TUB += `<path d="M${tx - 44},${ty - 20} c-8,0 -8,10 -1,10 M${tx + 44},${ty - 20} c8,0 8,10 1,10" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M${tx - 44},${ty - 20} c-8,0 -8,10 -1,10 M${tx + 44},${ty - 20} c8,0 8,10 1,10" fill="none" stroke="#c9b994" stroke-width="1.8" stroke-linecap="round"/>` +
@@ -517,10 +537,15 @@
     const bx = 352, by = 598, bk = api.uid("bucket");
     BUCKET += `<defs><clipPath id="${bk}"><rect x="${bx - 30}" y="${by - 80}" width="60" height="48"/></clipPath></defs>` +
       `<g clip-path="url(#${bk})"><g class="${anim}rm-peek"><g transform="translate(${bx} ${by - 40})">${star(0, 0, 15, "#d98a6a", 2.2)}<circle cx="-4" cy="-1" r="1.8" fill="${INK}"/><circle cx="4" cy="-1" r="1.8" fill="${INK}"/></g></g></g>` +
-      `<path d="M${bx - 26},${by - 34} H${bx + 26} L${bx + 20},${by} H${bx - 20}Z" fill="#c8644e" ${S(1.6)}/><path d="M${bx - 24},${by - 26} H${bx + 24}" stroke="#e0bc63" stroke-width="4"/>` +
-      `<path d="M${bx - 26},${by - 34} C${bx - 26},${by - 62} ${bx + 26},${by - 62} ${bx + 26},${by - 34}" fill="none" ${S(1.8)}/>` +
-      `<path d="M${bx + 30},${by - 2} L${bx + 48},${by - 50}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${bx + 30},${by - 2} L${bx + 48},${by - 50}" stroke="#e0bc63" stroke-width="2.6" stroke-linecap="round"/>` +
-      `<path d="M${bx + 40},${by - 52} L${bx + 56},${by - 46} L${bx + 54},${by - 64} C${bx + 48},${by - 70} ${bx + 40},${by - 64} ${bx + 40},${by - 52}Z" fill="#7d97b5" ${S(1.7)}/>`;
+      `<path d="M${bx - 26},${by - 34} C${bx - 34},${by - 66} ${bx + 34},${by - 66} ${bx + 26},${by - 34}" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="M${bx - 26},${by - 34} C${bx - 34},${by - 66} ${bx + 34},${by - 66} ${bx + 26},${by - 34}" fill="none" stroke="#8d98a2" stroke-width="1.6"/>` +
+      `<path d="M${bx - 26},${by - 34} H${bx + 26} L${bx + 20},${by} H${bx - 20}Z" fill="#c8644e" ${S(1.6)}/>` +
+      `<path d="M${bx + 10},${by - 33} H${bx + 25} L${bx + 19.4},${by - 1} H${bx + 7}Z" fill="#3a2a1a" opacity=".14"/>` +
+      [-14, -5, 4, 13].map((dx) => `<path d="M${bx + dx},${by - 24} L${bx + dx * .86},${by - 3}" stroke="#a8523e" stroke-width="1.4" stroke-linecap="round"/>`).join("") +
+      `<path d="M${bx - 24.6},${by - 24} H${bx + 24.6} L${bx + 23.8},${by - 19} H${bx - 23.8}Z" fill="#e0bc63" stroke="${INK}" stroke-width="1"/>` +
+      [-16, -6, 4, 14].map((dx) => `<path d="M${bx + dx},${by - 19} V${by - 24} h3 V${by - 19}" fill="none" stroke="#b8902f" stroke-width="1"/>`).join("") +
+      `<rect x="${bx - 28}" y="${by - 38}" width="56" height="6" rx="3" fill="#d8735a" ${S(1.5)}/><circle cx="${bx - 25}" cy="${by - 30}" r="2.4" fill="#8d98a2" ${S(1)}/><circle cx="${bx + 25}" cy="${by - 30}" r="2.4" fill="#8d98a2" ${S(1)}/>` +
+      `<path d="M${bx + 30},${by - 2} L${bx + 46},${by - 46}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${bx + 30},${by - 2} L${bx + 46},${by - 46}" stroke="#e0bc63" stroke-width="2.6" stroke-linecap="round"/><path d="M${bx + 26},${by + 2} h9" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${bx + 26},${by + 2} h9" stroke="#e0bc63" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path d="M${bx + 44},${by - 46} C${bx + 38},${by - 54} ${bx + 40},${by - 66} ${bx + 50},${by - 70} C${bx + 60},${by - 66} ${bx + 60},${by - 54} ${bx + 52},${by - 44}Z" fill="#7d97b5" ${S(1.6)}/><path d="M${bx + 48},${by - 48} L${bx + 50},${by - 64}" stroke="#66809e" stroke-width="1.6" stroke-linecap="round"/>`;
     // ---------- the refined boathouse: a deep room, a porthole bay with the window seat, a chart table in front ----------
     const WOODR = { c: "#8a5a3a", d: "#74482d", l: "#9e6c48" };
     // the wall and the floor (tap them to change them), the skirting, the beam with nets and floats
@@ -586,7 +611,7 @@
     // Ducks Ahoy!: the enamel washtub, the rubber duck bobbing in it
     s += shadowE(330, 506, 46, 6) + TUB;
     // a coil of rope, and Little Lagoons' bucket and spade
-    s += shadowE(250, 584, 34, 5) + [0, 1, 2, 3].map((i) => `<ellipse cx="250" cy="${578 - i * 4}" rx="${32 - i * 7}" ry="${9 - i * 1.6}" fill="${i % 2 ? "#c4a26e" : "#b3925e"}" ${S(1.4)}/>`).join("") + `<path d="M276,578 C290,586 300,590 312,588" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M276,578 C290,586 300,590 312,588" fill="none" stroke="#c4a26e" stroke-width="2.6" stroke-linecap="round"/>`;
+    s += shadowE(250, 584, 34, 5) + [0, 1, 2, 3].map((i) => `<ellipse cx="250" cy="${578 - i * 4}" rx="${32 - i * 7}" ry="${9 - i * 1.6}" fill="${i % 2 ? "#c4a26e" : "#b3925e"}" ${S(1.4)}/><ellipse cx="250" cy="${578 - i * 4 + 1}" rx="${f1(29 - i * 7)}" ry="${f1(7.6 - i * 1.6)}" fill="none" stroke="${i % 2 ? "#a8834f" : "#93764a"}" stroke-width="2.6" stroke-dasharray="1.6 2.6" transform="rotate(0)"/>`).join("") + `<path d="M246,562 C250,559 255,559 258,562" fill="none" stroke="#d8bf8e" stroke-width="1.6" stroke-linecap="round"/>` + `<path d="M276,578 C290,586 300,590 312,588" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M276,578 C290,586 300,590 312,588" fill="none" stroke="#c4a26e" stroke-width="2.6" stroke-linecap="round"/><path d="M280,580 l2,1.6 M287,583.4 l2,1.4 M294,586 l2,1 M301,587.6 l2,.6" stroke="#93764a" stroke-width="1.4" stroke-linecap="round"/><path d="M312,588 l5,-2 M312,588 l6,1 M312,588 l4,3" stroke="#c4a26e" stroke-width="1.2" stroke-linecap="round"/>`;
     s += shadowE(352, 600, 30, 5) + BUCKET;
 
     // the chart table in front, cropped by the frame: a map with a compass rose, the brass lamp, a little boat model
