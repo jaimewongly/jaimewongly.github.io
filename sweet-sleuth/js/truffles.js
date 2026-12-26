@@ -13,6 +13,9 @@ window.TRUF = (function () {
       `<ellipse cx="${cx - 9.5 * s}" cy="${cy + 3.2 * s}" rx="${2.5 * s}" ry="${1.5 * s}" fill="#ffb0a8"/><ellipse cx="${cx + 9.5 * s}" cy="${cy + 3.2 * s}" rx="${2.5 * s}" ry="${1.5 * s}" fill="#ffb0a8"/>` +
       `<path d="M${cx - 2 * s} ${cy + 2.2 * s} Q${cx} ${cy + 4.2 * s} ${cx + 2 * s} ${cy + 2.2 * s}" fill="none" stroke="${e}" stroke-width="${1.4 * s}" stroke-linecap="round"/>`;
   };
+  // glow-up (2026-12-25): a gloss highlight, flat in house style: a short lighter stroke and a dot
+  const GL = { white: "#ffffff", milk: "#e2ad80", dark: "#9a6a50" };
+  const gloss = (d, c, dot) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round"/>` + (dot ? `<circle cx="${dot[0]}" cy="${dot[1]}" r="1.25" fill="${c}"/>` : "");
   const ring = (cx, cy, r0, amp, n, steps = 120, ry = 1) => {
     let d = "";
     for (let i = 0; i <= steps; i++) { const t = (i / steps) * Math.PI * 2, r = r0 + amp * Math.cos(t * n); d += (i ? " L" : "M") + (cx + Math.cos(t) * r).toFixed(1) + " " + (cy + Math.sin(t) * r * ry).toFixed(1); }
@@ -27,6 +30,7 @@ window.TRUF = (function () {
       return `<defs><clipPath id="ss-ca${k}"><rect ${body}/></clipPath></defs>` +
         `<rect ${body} fill="${SH.milk}"/>` +
         `<g clip-path="url(#ss-ca${k})"><path d="${st}" fill="none" stroke="#f2b552" stroke-width="3.6" stroke-linecap="round"/></g>` +
+        gloss("M15.2 29 V39", GL.milk, [15.2, 25.2]) +
         `<rect ${S("none")} ${body}/>` +
         `<rect x="18" y="20.5" width="3.2" height="3.2" fill="#fffaf3" stroke="${O}" stroke-width="0.8" transform="rotate(20 19.6 22.1)"/><rect x="38" y="20" width="3" height="3" fill="#fffaf3" stroke="${O}" stroke-width="0.8" transform="rotate(-15 39.5 21.5)"/><rect x="28" y="18" width="2.8" height="2.8" fill="#fffaf3" stroke="${O}" stroke-width="0.8" transform="rotate(35 29.4 19.4)"/>` +
         (f ? face(30, 38) : "");
@@ -39,6 +43,8 @@ window.TRUF = (function () {
       `<path ${S("none")} d="M8 24 L52 24 L46 50 L14 50 Z"/>` +
       `<ellipse ${S("#e9a24e")} cx="30" cy="23" rx="22" ry="7.5"/>` +
       `<path d="M16 23 C18 19 26 18 31 19 C38 20 42 22 41 24" fill="none" stroke="#c97f2e" stroke-width="1.8" stroke-linecap="round"/>` +
+      gloss("M12.5 23.5 C13.5 21.2 15.5 19.8 18 19", "#f7c98a") +
+      `<path d="M20.5 25 L23 23.6 L24.2 25.6 L21.6 26.6 Z M38 25.8 L40.6 24.6 L41.4 26.8 L38.8 27.4 Z" fill="#f6d59a" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>` +
       `<ellipse ${S("#f6d59a", 1.8)} cx="30" cy="19.5" rx="5.5" ry="3.8"/><path d="M30 16.5 V22.5" stroke="#d9a565" stroke-width="1.3" stroke-linecap="round"/>` +
       (f ? face(30, 38) : ""),
     // rose water: white, heart mould with a small moulded heart in the middle (always fully showing, the face inside it),
@@ -47,6 +53,7 @@ window.TRUF = (function () {
       const H = "M30 51 C15 42 8 34 8 24 C8 16 14 11 20.5 11 C25 11 28 14 30 18 C32 14 35 11 39.5 11 C46 11 52 16 52 24 C52 34 45 42 30 51 Z";
       return `<path ${S(SH.white)} d="${H}"/>` +
         `<path d="${H}" fill="none" stroke="#d9c59f" stroke-width="1.8" stroke-linejoin="round" transform="translate(30 32) scale(0.5) translate(-30 -31)" vector-effect="non-scaling-stroke"/>` +
+        gloss("M12.6 25 C12.2 20.5 14 17 17.5 15.6", GL.white) +
         `<g transform="translate(30 15) scale(0.66)">` +
           `<path ${S("#8fbf6a", 1.6)} d="M-9 1 C-13 -1 -15 1 -15 3 C-12 4 -10 3 -9 1 Z M9 1 C13 -1 15 1 15 3 C12 4 10 3 9 1 Z"/>` +
           `<circle ${S("#ef9aa6", 2 / 0.66)} cx="0" cy="0" r="7"/>` +
@@ -58,6 +65,7 @@ window.TRUF = (function () {
     cherry: (f) =>
       `<path ${S(SH.dark)} d="M30 17 C34 24 46 28 48.5 39 C50 46 48.5 51 43 51.5 L17 51.5 C11.5 51 10 46 11.5 39 C14 28 26 24 30 17 Z"/>` +
       `<path d="M16 33 C24 36 36 36 44 33 M13 42 C24 46 36 46 47 42" fill="none" stroke="#8a5640" stroke-width="2" stroke-linecap="round"/>` +
+      gloss("M23.5 27.5 C21 29.5 19 31.5 17.6 34", GL.dark) +
       `<g transform="translate(0 3)"><path d="M30 11 C31 6 34 3 39 2" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>` +
       `<circle ${S("#d9443c", 2.2)} cx="29" cy="13" r="6"/><circle cx="26.8" cy="11.3" r="1.5" fill="#f58b80"/></g>` +
       (f ? face(30, 44.5, true) : ""),
@@ -65,13 +73,15 @@ window.TRUF = (function () {
     coffee: (f) =>
       `<path ${S(SH.dark)} d="M8 48 C8 30 18 20 30 20 C42 20 52 30 52 48 Z"/>` +
       `<path d="M10 48 H50" stroke="#8a5640" stroke-width="2" stroke-linecap="round"/>` +
+      gloss("M13.4 38 C13.8 33.5 15.8 29.6 19 26.8", GL.dark, [21.8, 24.6]) +
+      `<path d="M38 30.5 C41 29.6 42.5 31.6 45.6 31" fill="none" stroke="#c99068" stroke-width="1.6" stroke-linecap="round"/>` +
       `<ellipse ${S("#b07a4c", 2)} cx="30" cy="26" rx="8.5" ry="5.6" transform="rotate(-12 30 26)"/>` +
       `<path d="M23 27.5 C27 24 32 28.5 37 24.5" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>` +
       (f ? face(30, 39, true) : ""),
     // coconut: white ball rolled in coconut: a shaggy edge and flakes
     coconut: (f) =>
       `<path ${S(SH.white)} d="${ring(30, 32, 18.5, 1.8, 14)}"/>` +
-      `<path d="M20 24 l3 1.5 M33 19 l2.5 -1.5 M40 27 l2.5 2 M18 34 l2 2.5 M41 38 l-1 2.8 M27 44 l3 0.5 M36 46 l2 -1.6 M26 22 l1.6 2.4" stroke="#d9c59f" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M20 24 l3 1.5 M33 19 l2.5 -1.5 M40 27 l2.5 2 M18 34 l2 2.5 M41 38 l-1 2.8 M27 44 l3 0.5 M36 46 l2 -1.6 M26 22 l1.6 2.4 M46 31 l1.5 2.2 M14 28 l2.6 -0.8 M31.5 25.5 l2.4 1" stroke="#d9c59f" stroke-width="2" stroke-linecap="round"/>` +
       (f ? face(30, 33) : ""),
     // pistachio: dark, pyramid mould, the tip heaped with chopped pistachios: angular chunks of mixed sizes,
     // mostly pale green with a few yellow-tan insides and brown-skin bits
@@ -89,6 +99,7 @@ window.TRUF = (function () {
         `<path d="${body}" fill="${SH.dark}"/>` +
         `<g clip-path="url(#ss-pi${k})" stroke="${O}" stroke-width="1.1" stroke-linejoin="round">` +
         chunks.map(([c, p]) => `<polygon points="${p}" fill="${c}"/>`).join("") + `</g>` +
+        gloss("M41 31 L45.6 40", GL.dark) +
         `<path ${S("none")} d="${body}"/>` + (f ? face(30, 42, true) : "");
     },
     // hazelnut praline: milk, wide fluted rosette mould, a whole hazelnut sitting in the middle
@@ -96,18 +107,22 @@ window.TRUF = (function () {
       `<path ${S(SH.milk)} d="${ring(30, 34, 19, 1.7, 11, 160, 0.82)}"/>` +
       `<path d="M14 34 C20 38 40 38 46 34" fill="none" stroke="#9a6236" stroke-width="1.6" stroke-linecap="round"/>` +
       `<path ${S("#d9a565", 2)} d="M30 14 C35.5 14.5 38.5 19 38 24 C37.5 28.5 34 31 30 31 C26 31 22.5 28.5 22 24 C21.5 19 24.5 14.5 30 14 Z"/>` +
+      gloss("M13.2 34 C13.2 30.6 14.6 28 16.8 26.4", GL.milk) +
+      `<ellipse cx="34.2" cy="24.6" rx="1.4" ry="2.4" fill="#f2c890" transform="rotate(20 34.2 24.6)"/>` +
       `<path ${S("#8a5636", 2)} d="M30 14 C35 14.5 37.5 17 38 20 C34 18.5 26 18.5 22 20 C22.5 17 25 14.5 30 14 Z"/>` +
       (f ? face(30, 41) : ""),
     // mint: dark, flat round disc, a mint leaf on top
     mint: (f) =>
       `<path ${S(SH.dark)} d="M9 27 V42 C9 47 18 50.5 30 50.5 C42 50.5 51 47 51 42 V27 Z"/>` +
       `<ellipse ${S("#74462f")} cx="30" cy="27" rx="21" ry="7.5"/>` +
+      gloss("M12.4 32 V40", GL.dark) + gloss("M13.4 25.4 C14.8 23.6 17 22.4 19.6 21.8", "#a27257") +
       `<path ${S("#8fdcc0", 2)} d="M20 27 C23 19 33 17 41 21 C37 28 27 31 20 27 Z"/>` +
       `<path d="M22 26 C28 25 34 23 38.5 21.5" fill="none" stroke="#4fa585" stroke-width="1.5" stroke-linecap="round"/>` +
       (f ? face(30, 40, true) : ""),
     // candied orange: dark, short rounded mould, a candied orange slice standing on top
     orange: (f) =>
       `<path ${S(SH.dark)} d="M30 24 C42 24 49 31 49 39 C49 46.5 41 51 30 51 C19 51 11 46.5 11 39 C11 31 18 24 30 24 Z"/>` +
+      gloss("M14.4 38 C14.6 34.6 16 32 18.4 30.2", GL.dark) +
       `<path ${S("#f39a3c", 2)} d="M18 26 A12 12 0 0 1 42 26 Z"/>` +
       `<path d="M21.5 24.5 A8.5 8.5 0 0 1 38.5 24.5" fill="none" stroke="#ffd27a" stroke-width="1.6"/>` +
       `<path d="M30 26 V17.5 M30 26 L24.5 19.5 M30 26 L35.5 19.5" stroke="#d9772a" stroke-width="1.4" stroke-linecap="round"/>` +
@@ -160,12 +175,15 @@ window.TRUF = (function () {
       const d = ring(30, 32.5, 17.5, 0.9, 5, 120);
       return `<defs><clipPath id="ss-tf${k}"><path d="${d}"/></clipPath></defs>` +
         `<path d="${d}" fill="${SH.dark}"/>` +
-        `<g clip-path="url(#ss-tf${k})"><path d="M8 27 C14 22 19 25 24 22.5 C29 20 33 24 38 21.5 C43 19 47 24 52 25 V0 H8 Z" fill="#8f5d3d"/></g>` +
-        `<path ${S("none")} d="${d}"/>` + (f ? face(30, 37, true) : "");
+        `<g clip-path="url(#ss-tf${k})"><path d="M8 27 C14 22 19 25 24 22.5 C29 20 33 24 38 21.5 C43 19 47 24 52 25 V0 H8 Z" fill="#8f5d3d"/>` +
+        [[18, 28.5], [24, 27], [37, 26.5], [43, 29], [30, 26.8], [21, 31.5], [40, 31.8], [14.5, 33]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".75" fill="#a87a58"/>`).join("") + `</g>` +
+        `<path ${S("none")} d="${d}"/>` +
+        `<path d="M27 16.6 L31.6 14.4 L35.4 16 L34.6 19.4 L30.4 20.6 L27.6 19.4 Z" fill="#f4c443" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/><path d="M29.6 16.8 L32.6 16.2" stroke="#fbe7a0" stroke-width="1.2" stroke-linecap="round"/>` + (f ? face(30, 37, true) : "");
     },
     // maple cream: maple sugar cream in a chubby milk chocolate maple leaf
     maple: (f) =>
       `<path ${S(SH.milk)} d="M30 7.5 L35 15.5 L39.5 13 L39.5 21 L49.5 18.5 L46.5 26.5 L50.5 29 L43 36.5 L44.5 41 L33.5 40 L30 45.5 L26.5 40 L15.5 41 L17 36.5 L9.5 29 L13.5 26.5 L10.5 18.5 L20.5 21 L20.5 13 L25 15.5 Z"/>` +
+      gloss("M16.4 27.6 L20.4 25", GL.milk) +
       `<path d="M30 13 V20 M43.5 22.5 L39 25.5 M16.5 22.5 L21 25.5" stroke="#9a6236" stroke-width="1.6" stroke-linecap="round"/>` +
       (f ? face(30, 30) : ""),
     // vanilla bean: a wide white chocolate pillow, speckled all over with tiny vanilla seeds, a vanilla pod laid along the top
@@ -174,6 +192,7 @@ window.TRUF = (function () {
       return `<rect ${S(SH.white)} x="8.5" y="27" width="43" height="23" rx="9"/>` +
         `<path d="M14 30.5 C22 29 38 29 46 30.5" fill="none" stroke="#e8d6b0" stroke-width="1.6" stroke-linecap="round"/>` +
         flecks.map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".65" fill="#4a2c1c"/>`).join("") +
+        gloss("M11.6 42 C11.4 38.6 11.8 35.6 13.2 33.4", GL.white) +
         `<path ${S("#4a2c1c", 1.8)} d="M17 24.6 C24 22 34 21 42 21.4 C44 21.5 44.4 23.2 42.6 23.6 C34 23.8 25 24.8 18.5 26.4 C16.5 26.8 15.8 25.3 17 24.6 Z"/>` +
         `<path d="M43.5 22.3 C46.5 21.5 47.5 19 46 17.5" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>` +
         (f ? face(30, 39) : "");

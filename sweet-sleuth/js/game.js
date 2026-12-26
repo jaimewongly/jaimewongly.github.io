@@ -74,38 +74,69 @@
   }
 
   // ---------- drawing ----------
-  function star(x, y, fill, r, cls = "") {
-    let d = "";
-    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? "L" : "M") + (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1); }
-    return `<path class="${cls}" d="${d}Z" fill="${fill}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  // a star sticker (glow-up 2026-12-25): a cream paper backing with a thin outline, the gold or cocoa star on it, and a shine
+  function star(x, y, fill, r, cls = "", style = "") {
+    const pts = (R) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.47 : R; d += (i ? "L" : "M") + (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1); } return d + "Z"; };
+    const gold = fill === GOLD, deep = gold ? "#c98f1f" : "#3f2416", shine = gold ? "#fff3c4" : "#a2735a";
+    return `<g class="${cls}"${style}><path d="${pts(r * 1.32)}" fill="#fffaf3" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<path d="${pts(r)}" fill="${fill}" stroke="${deep}" stroke-width="1" stroke-linejoin="round"/>` +
+      `<path d="M${(x - r * 0.42).toFixed(1)} ${(y - r * 0.08).toFixed(1)} L${(x - r * 0.12).toFixed(1)} ${(y - r * 0.5).toFixed(1)}" stroke="${shine}" stroke-width="${(r * 0.2).toFixed(2)}" stroke-linecap="round"/></g>`;
   }
   function clueSvg(e, n, slots, fresh) {
     const w = 6 + slots * 16;
-    let s = `<svg viewBox="0 0 ${w} 22"><rect x="1" y="1" width="${w - 2}" height="20" rx="10" fill="#fffaf3" stroke="${O}" stroke-width="2"/>`;
+    // the stars sit on a little paper card with a stitched edge
+    let s = `<svg viewBox="0 0 ${w} 22"><rect x="1" y="1" width="${w - 2}" height="20" rx="10" fill="#fffaf3" stroke="${O}" stroke-width="2"/>` +
+      `<rect x="3.6" y="3.6" width="${w - 7.2}" height="14.8" rx="7.4" fill="none" stroke="#ead9bb" stroke-width="1" stroke-dasharray="2 1.8"/>`;
     for (let i = 0; i < slots; i++) {
-      const x = 11 + i * 16, y = 11.4, delay = fresh ? ` style="animation-delay:${i * 90}ms"` : "";
-      if (i < e + n) s += star(x, y, i < e ? GOLD : CHOC, 6.4, "s").replace("<path ", `<path${delay} `);
-      else s += `<circle cx="${x}" cy="${y - 0.4}" r="2.4" fill="#e2cfae"/>`;
+      const x = 11 + i * 16, y = 11.2, delay = fresh ? ` style="animation-delay:${i * 90}ms"` : "";
+      if (i < e + n) s += star(x, y, i < e ? GOLD : CHOC, 5.4, "s", delay);
+      else s += `<circle cx="${x}" cy="${y}" r="2.6" fill="#f3e6cf" stroke="#dcc6a2" stroke-width="1" stroke-dasharray="1.4 1.2"/>`;
     }
     return s + "</svg>";
   }
-  function doily() {
-    let d = "";
-    for (let i = 0; i <= 96; i++) { const t = (i / 96) * Math.PI * 2, r = 1 + 0.075 * Math.abs(Math.cos(t * 9)); d += (i ? "L" : "M") + (23 + Math.cos(t) * 20.5 * r).toFixed(1) + " " + (8.5 + Math.sin(t) * 7.4 * r).toFixed(1); }
-    return `<svg class="doily" viewBox="0 0 46 17" preserveAspectRatio="none"><path d="${d}Z" fill="#fffaf3" stroke="${O}" stroke-width="1.6" vector-effect="non-scaling-stroke"/><ellipse cx="23" cy="8.5" rx="13" ry="4.3" fill="none" stroke="#e8d9bd" stroke-width="1.2" stroke-dasharray="2 2.2" vector-effect="non-scaling-stroke"/></svg>`;
+  // each spot is a fluted paper cup in three-quarter view (glow-up 2026-12-25): the back (its pleated rim and the gold-foil
+  // base inside) sits behind the chocolate, and its front wall in front of it, so a placed chocolate sits down in the cup
+  function cup() {
+    let rim = "";
+    for (let i = 0; i <= 120; i++) { const t = (i / 120) * Math.PI * 2, r = 1 + 0.045 * Math.abs(Math.cos(t * 11)); rim += (i ? "L" : "M") + (23 + Math.cos(t) * 21.2 * r).toFixed(1) + " " + (8 + Math.sin(t) * 6.6 * r).toFixed(1); }
+    const back = `<svg class="cup" viewBox="0 0 46 22" preserveAspectRatio="none"><path class="rim" d="${rim}Z" fill="#fff4e2" stroke="${O}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>` +
+      // the inside is the same paper as the cup (Jaime: not a lemon tart), a shade deeper where the far wall shadows it, with its pleats
+      `<ellipse cx="23" cy="8.6" rx="16" ry="4.3" fill="#f4e2c2" stroke="#dcc29a" stroke-width="1.1" vector-effect="non-scaling-stroke"/>` +
+      `<path d="M8.4 7.6 C11 5.4 17 4.4 23 4.4 C29 4.4 35 5.4 37.6 7.6 C33 6.6 28 6.2 23 6.2 C18 6.2 13 6.6 8.4 7.6 Z" fill="#ead3ad"/>` +
+      `<path d="M12.5 6.2 L14.6 10.6 M17.6 5.2 L18.8 11.8 M23 4.9 V12.6 M28.4 5.2 L27.2 11.8 M33.5 6.2 L31.4 10.6" stroke="#e3caa1" stroke-width="1" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+    // the front wall: the rim's front edge down to a smaller base, pleated
+    let pleats = "";
+    for (let i = 1; i < 12; i++) {
+      const u = i / 12, a = Math.PI * (1 - u), xt = 23 + Math.cos(a) * 21.2, yt = 8 + Math.sin(a) * 6.6, xb = 23 + Math.cos(a) * 17.6, yb = 15.6 + Math.sin(a) * 4;
+      pleats += `M${xt.toFixed(1)} ${(yt + 0.6).toFixed(1)} L${xb.toFixed(1)} ${(yb - 0.4).toFixed(1)} `;
+    }
+    const front = `<svg class="cupf" viewBox="0 0 46 22" preserveAspectRatio="none" aria-hidden="true"><path d="M1.8 8 Q23 21.2 44.2 8 L40.6 15.6 Q23 23.6 5.4 15.6 Z" fill="#f7e4c4" stroke="${O}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` +
+      `<path d="${pleats}" stroke="#d8b689" stroke-width="1.1" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
+      `<path d="M1.8 8 Q23 21.2 44.2 8" fill="none" stroke="${O}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+    return [back, front];
   }
-  const DOILY = doily();
+  const [CUP, CUPF] = cup();
 
   function secretSvg(open) {
     const lid = "#d9a066", rb = "#e0574b";
     if (open) {
+      // the opened box: the box liner showing, a paper cup under each chocolate
       const n = st.slots, w = 116, cw = (w - 8) / n;
-      let s = `<svg viewBox="0 0 120 60" width="120" height="60"><rect x="2" y="12" width="116" height="44" rx="8" fill="${lid}" stroke="${O}" stroke-width="2.5"/>`;
-      st.secret.forEach((k, i) => { s += `<g transform="translate(${6 + i * cw + (cw - 32) / 2} 16) scale(${32 / 60})">${T.inner(k, true)}</g>`; });
+      let s = `<svg viewBox="0 0 120 60" width="120" height="60"><rect x="2" y="12" width="116" height="44" rx="8" fill="${lid}" stroke="${O}" stroke-width="2.5"/>` +
+        `<rect x="6.5" y="16.5" width="107" height="35" rx="5" style="fill: var(--liner-base)" stroke="#9c6236" stroke-width="1.6"/>`;
+      st.secret.forEach((k, i) => {
+        const cx = 6 + i * cw + cw / 2;
+        s += `<ellipse cx="${cx}" cy="44.5" rx="${Math.min(13, cw / 2 - 1)}" ry="4.6" fill="#fff4e2" stroke="${O}" stroke-width="1.3"/>`;
+        s += `<g transform="translate(${6 + i * cw + (cw - 32) / 2} 16) scale(${32 / 60})">${T.inner(k, true)}</g>`;
+      });
       return s + "</svg>";
     }
-    return `<svg viewBox="0 0 120 60" width="120" height="60"><rect x="4" y="14" width="112" height="42" rx="8" fill="${lid}" stroke="${O}" stroke-width="2.5"/>` +
+    // the closed box: a lid with a lip, a ribbon and bow, and a little tag
+    return `<svg viewBox="0 0 120 60" width="120" height="60"><rect x="7" y="22" width="106" height="34" rx="6" fill="#c4834a" stroke="${O}" stroke-width="2.5"/>` +
+      `<rect x="4" y="14" width="112" height="16" rx="6" fill="${lid}" stroke="${O}" stroke-width="2.5"/>` +
+      `<path d="M9 18.5 H111" stroke="#ecc08a" stroke-width="2" stroke-linecap="round"/>` +
       `<rect x="54" y="14" width="12" height="42" fill="${rb}" stroke="${O}" stroke-width="2"/>` +
+      `<path d="M57 16.5 V54" stroke="#f08a7c" stroke-width="1.6" stroke-linecap="round"/>` +
       `<path d="M60 15 C50 2 38 6 44 14 C47 18 56 16 60 15 Z M60 15 C70 2 82 6 76 14 C73 18 64 16 60 15 Z" fill="${rb}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
       `<circle cx="60" cy="15" r="4.2" fill="${rb}" stroke="${O}" stroke-width="2"/>` +
       `<text x="29" y="43" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="20" fill="#fffaf3" stroke="${O}" stroke-width="1" paint-order="stroke">? ?</text>` +
@@ -130,8 +161,8 @@
         const pop = isCur && j === popSlot ? " pop" : "";
         const label = k ? T.NAMES[k] : "empty";
         slots += isCur
-          ? `<button class="slot${j === next ? " next" : ""}" data-slot="${j}" aria-label="Spot ${j + 1}: ${label}">${DOILY}${k ? `<span class="tr${pop}">${T.svg(k, { face: true })}</span>` : ""}</button>`
-          : `<div class="slot" aria-label="${label}">${DOILY}${k ? `<span class="tr">${T.svg(k, { face: true })}</span>` : ""}</div>`;
+          ? `<button class="slot${j === next ? " next" : ""}" data-slot="${j}" aria-label="Spot ${j + 1}: ${label}">${CUP}${k ? `<span class="tr${pop}">${T.svg(k, { face: true })}</span>` : ""}${CUPF}</button>`
+          : `<div class="slot" aria-label="${label}">${CUP}${k ? `<span class="tr">${T.svg(k, { face: true })}</span>` : ""}${CUPF}</div>`;
       }
       const clue = G ? `<div class="clues${st.slots > 4 ? " five" : ""}${r === fresh ? " fresh" : ""}" aria-label="${G.e} right spot, ${G.n} right flavour wrong spot">${clueSvg(G.e, G.n, st.slots, r === fresh)}</div>` : `<div class="clues${st.slots > 4 ? " five" : ""}"></div>`;
       h += `<div class="row${isCur ? " cur" : ""}" role="row"><span class="n">${r + 1}</span><div class="slots">${slots}</div>${clue}</div>`;
@@ -140,8 +171,9 @@
     // tray
     const used = new Set(st.repeats ? [] : st.cur.filter(Boolean));
     $("tray").classList.toggle("wide", st.flavours.length > 7);
+    $("tray").style.setProperty("--n", st.flavours.length);   // the chocolates are drawn as big as the tray's width lets them be
     $("tray").innerHTML = st.flavours.map((k, i) =>
-      `<button class="pick${used.has(k) ? " used" : ""}" data-k="${k}" aria-label="${T.NAMES[k]} (key ${i + 1})" title="${T.NAMES[k]}">${T.svg(k, { face: true })}</button>`).join("");
+      `<button class="pick${used.has(k) ? " used" : ""}" data-k="${k}" aria-label="${T.NAMES[k]} (key ${i + 1})" title="${T.NAMES[k]}">${CUP}${T.svg(k, { face: true })}${CUPF}</button>`).join("");
     $("secret").innerHTML = secretSvg(st.done);
     const full = st.cur.every(Boolean);
     const serve = $("serve");
@@ -454,8 +486,8 @@
   // how to play
   const how = $("how");
   $("how-key").innerHTML =
-    `<div><svg viewBox="0 0 20 20">${star(10, 10.5, GOLD, 8.5)}</svg>Gold star: a right flavour in the right spot</div>` +
-    `<div><svg viewBox="0 0 20 20">${star(10, 10.5, CHOC, 8.5)}</svg>Chocolate star: a right flavour in the wrong spot</div>`;
+    `<div><svg viewBox="0 0 20 20">${star(10, 10.4, GOLD, 7.2)}</svg>Gold star: a right flavour in the right spot</div>` +
+    `<div><svg viewBox="0 0 20 20">${star(10, 10.4, CHOC, 7.2)}</svg>Chocolate star: a right flavour in the wrong spot</div>`;
   $("how-flavours").innerHTML = T.KINDS.map((k) => `<span>${T.svg(k, { face: true })}${T.NAMES[k]}</span>`).join("");
   const openHow = () => { if (how.showModal) how.showModal(); else how.setAttribute("open", ""); how.scrollTop = 0; };
   $("help").addEventListener("click", openHow);
@@ -465,7 +497,7 @@
   how.addEventListener("cancel", () => { save.seenHow = true; persist(); });   // Escape
 
   // the little legend under the board, and the cherry ornament on the title plate
-  $("legend").innerHTML = `<span><svg viewBox="2 2 16 16">${star(10, 10, GOLD, 7)}</svg>right spot</span><span><svg viewBox="2 2 16 16">${star(10, 10, CHOC, 7)}</svg>wrong spot</span><span class="any">stars in any order</span>`;
+  $("legend").innerHTML = `<span><svg viewBox="1 1 18 18">${star(10, 10, GOLD, 6.4)}</svg>right spot</span><span><svg viewBox="1 1 18 18">${star(10, 10, CHOC, 6.4)}</svg>wrong spot</span><span class="any">stars in any order</span>`;
   // How to play: an example row (caramel, rose, coffee, coconut against a box of coffee, caramel, pistachio, mint)
   $("how-eg").innerHTML = ["caramel", "rose", "coffee", "coconut"].map((k) => `<span class="tr">${T.svg(k, { face: true })}</span>`).join("") +
     `<div class="clues">${clueSvg(1, 1, 4, false)}</div>`;

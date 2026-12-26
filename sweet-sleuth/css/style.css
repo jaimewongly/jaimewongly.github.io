@@ -13,6 +13,13 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   --tray: #f8e9cf;
   --green: #9bd583; --green-ledge: #7cc46a; --green-ink: #3d6b33;
 }
+/* the box liner (Jaime is choosing, 2026-12-25): a class on <html> picks it. liner-velvet (the default), liner-cocoa, liner-paper */
+html.liner-cocoa { --liner-base: #5e3a26; --liner: linear-gradient(118deg, transparent 0 34%, #6a4330 34% 47%, transparent 47% 53%, #6a4330 53% 56%, transparent 56%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M4 6 L8 4 M24 10 L29 9 M14 24 L18 26 M32 30 L36 28 M6 34 L10 35' stroke='%23553322' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 40px 40px, #5e3a26;
+  --ridge: #7c5138; --ridge-hi: #9a6c4e; --ridge-lo: #3b2417; --liner-num: #f3dcc0; }
+:root, html.liner-velvet { --liner-base: #8a2c33; --liner: linear-gradient(118deg, transparent 0 34%, #983a40 34% 47%, transparent 47% 53%, #983a40 53% 56%, transparent 56%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='2' cy='2' r='.9' fill='%237f272d'/%3E%3Ccircle cx='6' cy='6' r='.9' fill='%237f272d'/%3E%3C/svg%3E") 0 0 / 8px 8px, #8a2c33;
+  --ridge: #6c2027; --ridge-hi: #b0525a; --ridge-lo: #4a1419; --liner-num: #fbe1dc; }
+html.liner-paper { --liner-base: #b98252; --liner: linear-gradient(118deg, transparent 0 34%, #c48d5d 34% 47%, transparent 47% 53%, #c48d5d 53% 56%, transparent 56%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M15 5 C18 9 21 12 25 15 C21 18 18 21 15 25 C12 21 9 18 5 15 C9 12 12 9 15 5 Z' fill='none' stroke='%23c7915f' stroke-width='1.3'/%3E%3Cpath d='M15 7.4 C17.4 10.6 19.4 12.6 22.6 15' fill='none' stroke='%23d6a473' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='1.6' fill='%23ac7646'/%3E%3Ccircle cx='30' cy='0' r='1.6' fill='%23ac7646'/%3E%3Ccircle cx='0' cy='30' r='1.6' fill='%23ac7646'/%3E%3Ccircle cx='30' cy='30' r='1.6' fill='%23ac7646'/%3E%3C/svg%3E") 0 0 / 30px 30px, #b98252;
+  --ridge: #94613a; --ridge-hi: #dcae7f; --ridge-lo: #6f4527; --liner-num: #fff3e2; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
@@ -21,6 +28,10 @@ body {
   background: repeating-linear-gradient(90deg, #fbefdc 0 22px, #f6e2c4 22px 44px);
   -webkit-tap-highlight-color: transparent; overflow: hidden;
 }
+/* the page wallpaper (Jaime is choosing): the awning stripes stay unless a class on <html> picks another. wall-beans, wall-truffles, wall-damask */
+html.wall-beans body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg transform='translate(14 14) rotate(-25)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(46 24) rotate(30)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(24 48) rotate(70)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(56 56) rotate(-10)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 64px 64px, #fbefdc; }
+html.wall-truffles body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg transform='translate(16 18)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23dcbf9c'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23ecd7ba' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(52 50)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23e7d0b0'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23f3e3cc' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(54 14)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23efdcc0'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23e2c6a2' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(20 56)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23d8b994'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23e9d2b1' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 72px 72px, #fbefdc; }
+html.wall-damask body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='76'%3E%3Cg fill='%23f1dfc5'%3E%3Cpath d='M30 10 C35 18 40 22 40 30 C40 36 35 40 30 46 C25 40 20 36 20 30 C20 22 25 18 30 10 Z'/%3E%3Cpath d='M30 46 C34 52 36 56 33 62 C32 58 30 56 30 56 C30 56 28 58 27 62 C24 56 26 52 30 46 Z'/%3E%3Cpath d='M20 30 C14 26 9 28 8 33 C12 31 15 32 17 35 Z M40 30 C46 26 51 28 52 33 C48 31 45 32 43 35 Z'/%3E%3Ccircle cx='0' cy='0' r='4'/%3E%3Ccircle cx='60' cy='0' r='4'/%3E%3Ccircle cx='0' cy='76' r='4'/%3E%3Ccircle cx='60' cy='76' r='4'/%3E%3C/g%3E%3Cpath d='M30 18 C32.6 22 34.6 25 34.6 30 C34.6 33.5 32.6 36 30 39 C27.4 36 25.4 33.5 25.4 30 C25.4 25 27.4 22 30 18 Z' fill='%23e8d0ae'/%3E%3C/svg%3E") 0 0 / 60px 76px, #fbefdc; }
 button { font-family: inherit; color: inherit; cursor: pointer; }
 #app { max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
   padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); padding-bottom: max(10px, env(safe-area-inset-bottom)); }   /* title plate 26px below the notch; no notch, the old spacing (house rule, 2026-12-23) */
@@ -40,7 +51,12 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 
 /* the counter: Pudding, his speech bubble and the customer's closed box */
-.counter { display: flex; align-items: flex-end; gap: 6px; padding: 0 10px; height: 78px; flex: none; }
+.counter { display: flex; align-items: flex-end; gap: 6px; padding: 0 10px; height: 78px; flex: none;
+  /* glow-up (2026-12-25): the chocolate shop's shelf behind the counter, jars and truffle boxes peeking out under the bubble */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='30' viewBox='0 0 300 30'%3E%3Crect x='92' y='8' width='22' height='19' rx='5' fill='%23f3f6ee' stroke='%237a4e32' stroke-width='1.8'/%3E%3Ccircle cx='98.5' cy='21' r='3.6' fill='%235e3624'/%3E%3Ccircle cx='107' cy='21.5' r='3.6' fill='%23b97c4b'/%3E%3Ccircle cx='103' cy='15.5' r='3.4' fill='%23fbf0d9' stroke='%23d9c59f' stroke-width='1'/%3E%3Crect x='90' y='4.5' width='26' height='5' rx='2' fill='%23d9443c' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M95.5 11.5 V17' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3Crect x='122' y='13' width='26' height='14' rx='3' fill='%23f2a7b4' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='132' y='13' width='6' height='14' fill='%23fffaf3' stroke='%237a4e32' stroke-width='1.4'/%3E%3Cpath d='M135 13 C130 7 125 9 129 12.5 Z M135 13 C140 7 145 9 141 12.5 Z' fill='%23fffaf3' stroke='%237a4e32' stroke-width='1.4' stroke-linejoin='round'/%3E%3Crect x='156' y='5' width='17' height='22' rx='4' fill='%23f3f6ee' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='159' y='16' width='5' height='5' rx='1.5' fill='%23f2b552' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='165' y='19' width='5' height='5' rx='1.5' fill='%23f2b552' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='161' y='22' width='5' height='4' rx='1.5' fill='%23b97c4b' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='154.5' y='2' width='20' height='4.5' rx='2' fill='%238fbf6a' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M159.5 9 V14' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M182 27 H204 M193 27 V23' stroke='%237a4e32' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M181 23 H205' stroke='%237a4e32' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M183 22 C183 10 203 10 203 22 Z' fill='%23eef4f2' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='193' cy='9.8' r='1.8' fill='%23eef4f2' stroke='%237a4e32' stroke-width='1.3'/%3E%3Ccircle cx='193' cy='18' r='4.5' fill='%235e3624'/%3E%3Cpath d='M190 15.5 L193 14 L196 15.5 L194.5 17 Z' fill='%23f4c443'/%3E%3Cpath d='M186.5 19 C186.5 16 188 14 190 13' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='212' y='16' width='22' height='11' rx='2' fill='%23c98d55' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='215' y='8' width='16' height='9' rx='2' fill='%23e9a24e' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M223 8 V17 M223 16 V27' stroke='%23e0574b' stroke-width='2'/%3E%3C/svg%3E") bottom 7px center / 220px 22px no-repeat,
+    linear-gradient(#f0c690, #f0c690) bottom 5.5px left 11px / calc(100% - 22px) 2px no-repeat,
+    linear-gradient(#c98d55, #c98d55) bottom 1.5px left 11px / calc(100% - 22px) 6px no-repeat,
+    linear-gradient(#7a4e32, #7a4e32) bottom 0 left 9px / calc(100% - 18px) 10px no-repeat; }
 .host { border: 0; background: none; padding: 0; height: 74px; width: 72px; flex: none; display: flex; justify-content: center; align-items: flex-end; }
 .host img { max-height: 74px; max-width: 76px; display: block; transform-origin: 50% 100%; animation: bob 3.6s ease-in-out infinite; }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
@@ -58,21 +74,32 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 /* the board: a chocolate box, one row per guess, a line between rows */
 /* the board hugs its rows (each up to 46px); on tall phones the spare height becomes wallpaper below the buttons */
-.board { flex: 0 1 auto; min-height: 0; margin: 6px 10px 0; background: var(--box); border: 3px solid var(--ink); border-radius: 16px; padding: 4px 6px; display: flex; flex-direction: column; }
-.row { flex: 1 1 46px; min-height: 0; max-height: 46px; display: flex; align-items: center; gap: 4px; border-bottom: 2px solid var(--box-line); padding: 0 2px; }
-.row:last-child { border-bottom: 0; }
-.row.cur { background: var(--cur); border-radius: 10px; border-bottom-color: transparent; }
+/* glow-up (2026-12-25): a real chocolate box. Its card wall round the box liner (a switchable choice, below), ridged card dividers between the rows,
+   and the open lid with its ribbon standing up behind the top edge */
+.board { position: relative; flex: 0 1 auto; min-height: 0; margin: 14px 10px 0; background: var(--liner);
+  border: 3px solid var(--ink); border-radius: 16px; padding: 7px 8px; display: flex; flex-direction: column;
+  box-shadow: inset 0 0 0 5px #c4834a, inset 0 0 0 6.5px #9c6236, 0 3px 0 #b07a4a; }
+.board::before { content: ""; position: absolute; z-index: -1; left: 14px; right: 14px; top: -12px; height: 40px; border: 3px solid var(--ink); border-radius: 12px 12px 6px 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='40' viewBox='0 0 44 40'%3E%3Crect x='16' y='0' width='12' height='40' fill='%23e0574b' stroke='%237a4e32' stroke-width='2'/%3E%3Cpath d='M19 2 V40' stroke='%23f08a7c' stroke-width='1.6'/%3E%3C/svg%3E") top -2px center / 44px 40px no-repeat, linear-gradient(#ecc08a, #ecc08a) top 3px left 6px / calc(100% - 12px) 2px no-repeat, #d9a066; }
+.row { flex: 1 1 46px; min-height: 0; max-height: 46px; display: flex; align-items: center; gap: 4px; padding: 0 2px;
+  /* the divider: a raised card ridge, its lit top edge and its shadowed foot */
+  background: linear-gradient(var(--ridge-hi), var(--ridge-hi)) bottom 3px left 0 / 100% 1.5px no-repeat, linear-gradient(var(--ridge), var(--ridge)) bottom 1px left 0 / 100% 3px no-repeat, linear-gradient(var(--ridge-lo), var(--ridge-lo)) bottom 0 left 0 / 100% 1px no-repeat; }
+.row .n { color: var(--liner-num); }
+.row.cur .n { color: var(--ink); }
+.row:last-child, .row:has(+ .row.cur) { background: none; }
+.row.cur { background: #fdf0d6; border-radius: 10px; box-shadow: 0 0 0 2px #fffaf2, 0 0 0 3.5px #c99a4a; }
 .row .n { width: 14px; flex: none; font-size: 12px; font-weight: 600; text-align: center; opacity: 0.7; }
 .slots { display: flex; gap: 2px; flex: 1; min-width: 0; height: 100%; }
 .slot { position: relative; flex: 1; max-width: 58px; height: 100%; border: 0; background: none; padding: 0; display: grid; place-items: center; }
-.slot .doily { position: absolute; left: 50%; bottom: 6%; width: 94%; height: 46%; transform: translateX(-50%); }
+.slot .cup, .slot .cupf { position: absolute; left: 50%; bottom: 4%; width: 96%; height: 50%; transform: translateX(-50%); pointer-events: none; }
+.slot .cupf { z-index: 1; }
 /* the chocolate is a little wider than its spot on big screens: the negative side margins keep it centred instead of spilling right */
 .slot .tr { position: relative; height: 136%; aspect-ratio: 1; margin: -22% -10px 0; pointer-events: none; }
 .slot .tr svg { width: 100%; height: 100%; display: block; }
 /* in the row being filled the whole chocolate is the tap target (it pokes above its spot), so tapping it takes it out */
 button.slot { cursor: pointer; }
 button.slot .tr { pointer-events: auto; }
-.row.cur .slot.next .doily path { stroke-dasharray: 3 2.5; }
+.row.cur .slot.next .cup .rim { stroke-dasharray: 3 2.5; }
 .slot .tr.pop svg { animation: drop 0.22s ease-out; }
 @keyframes drop { 0% { transform: translateY(-30%) scale(0.85); } 100% { transform: none; } }
 .clues { flex: none; width: 78px; display: grid; place-items: center end; }
@@ -85,16 +112,22 @@ button.slot .tr { pointer-events: auto; }
 .legend { flex: none; display: flex; justify-content: center; gap: 14px; font-size: 12.5px; font-weight: 500; height: 22px; align-items: center; }
 .legend span { display: inline-flex; align-items: center; gap: 4px; }
 .legend .any { color: var(--ink-soft); font-style: italic; }
-.legend svg { width: 15px; height: 15px; }
+.legend svg { width: 17px; height: 17px; }
 
 /* the tray of flavours to pick from */
-.tray { flex: none; margin: 4px 10px 0; min-height: 58px; background: var(--tray); border: 2.5px solid var(--ink); border-radius: 14px; display: flex; justify-content: space-evenly; align-items: center; padding: 2px; }
-.pick { border: 0; background: none; padding: 0; width: 44px; height: 50px; display: grid; place-items: center; border-radius: 10px; }
-.pick svg { width: 42px; height: 42px; display: block; transition: transform 0.12s; }
-.pick:active svg { transform: scale(0.88); }
+/* glow-up (2026-12-25): the shop's display counter, each chocolate drawn big in its own paper cup (about 48px of chocolate) */
+.tray { flex: none; margin: 4px 10px 0; min-height: 74px; background: var(--tray); border: 2.5px solid var(--ink); border-radius: 14px; display: flex; justify-content: space-evenly; align-items: center; padding: 2px;
+  box-shadow: inset 0 -6px 0 #edd5ae, 0 3px 0 #d9a066; }
+/* each chocolate is as big as the tray's width lets it be (js sets --n, the number of flavours) */
+.tray { --pmax: 64px; --smax: 68px; --pw: min(var(--pmax), calc((min(100vw, 480px) - 30px) / var(--n, 5))); --sw: min(var(--smax), calc(var(--pw) * 1.25)); }
+.pick { position: relative; border: 0; background: none; padding: 0; width: var(--pw); height: 70px; display: grid; place-items: center; border-radius: 10px; }
+/* the chocolate is often wider than its button: equal negative side margins keep it centred on its cup (a grid item that overflows would hang off to the right) */
+.pick > svg:not(.cup):not(.cupf) { position: relative; width: var(--sw); height: var(--sw); display: block; transition: transform 0.12s; pointer-events: none; margin: calc(var(--sw) * -0.09) calc((var(--pw) - var(--sw)) / 2) 0; }
+.pick .cup, .pick .cupf { position: absolute; left: 50%; bottom: 4px; width: calc(var(--sw) * 0.72); height: calc(var(--sw) * 0.32); transform: translateX(-50%); pointer-events: none; }
+.pick .cupf { z-index: 1; }
+.pick:active > svg { transform: scale(0.9); }
+.pick:active > .cup, .pick:active > .cupf { transform: translateX(-50%) scale(0.9); }
 .pick.used { opacity: 0.35; }
-.tray.wide .pick { width: 36px; }
-.tray.wide .pick svg { width: 36px; height: 36px; }
 
 .acts { flex: none; display: flex; gap: 10px; padding: 8px 10px 0; }
 .btn { height: 46px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge); font-weight: 600; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; padding: 0 12px; }
@@ -116,7 +149,7 @@ button.slot .tr { pointer-events: auto; }
 .c-art img { height: 104px; }
 .card h2 { margin: 4px 0 2px; font-size: 24px; color: #b5523f; }
 .card p { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); }
-.c-box { display: flex; justify-content: center; gap: 4px; margin: 0 auto 12px; padding: 6px 10px; background: var(--box); border: 2.5px solid var(--ink); border-radius: 14px; width: max-content; }
+.c-box { display: flex; justify-content: center; gap: 4px; margin: 0 auto 12px; padding: 7px 11px; background: var(--liner); border: 2.5px solid var(--ink); border-radius: 14px; width: max-content; box-shadow: inset 0 0 0 4px #c4834a, inset 0 0 0 5.5px #9c6236; }
 .c-box svg { width: 44px; height: 44px; display: block; }
 .c-btns { display: flex; gap: 10px; }
 
@@ -131,7 +164,7 @@ dialog#how ol { margin: 0 0 6px; padding-left: 20px; }
 .how-key { display: grid; gap: 6px; margin: 4px 0 10px; }
 .how-key div { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .how-key svg { width: 22px; height: 22px; flex: none; }
-.how-eg { display: flex; align-items: center; gap: 2px; background: var(--box); border: 2.5px solid var(--ink); border-radius: 12px; padding: 4px 8px; margin: 2px 0 4px; }
+.how-eg { display: flex; align-items: center; gap: 2px; background: var(--liner); border: 2.5px solid var(--ink); border-radius: 12px; padding: 5px 9px; margin: 2px 0 4px; box-shadow: inset 0 0 0 3.5px #c4834a; }
 .how-eg .tr svg { width: 38px; height: 38px; display: block; }
 .how-eg .clues { margin-left: auto; width: 78px; }
 .how-eg-cap { font-size: 13px; margin: 0 0 8px; }
@@ -144,6 +177,8 @@ dialog#how .btn { width: 100%; }
 .how-sounds a { color: var(--ink-soft); }
 
 @media (max-height: 620px) {
+  .tray { min-height: 58px; --smax: 54px; } .pick { height: 54px; }
+  .board { margin-top: 10px; padding: 6px 7px; } .board::before { top: -9px; }
   .counter { height: 64px; } .host { height: 60px; width: 60px; } .host img { max-height: 60px; max-width: 64px; }
   .bubble { font-size: 12.5px; }
   .secret svg { width: 96px; height: 48px; }
@@ -164,7 +199,7 @@ dialog#how .btn { width: 100%; }
   .host img { max-height: 108px; max-width: 110px; }
   .bubble { font-size: 17.5px; padding: 8px 14px; min-height: 52px; max-height: 100px; border-radius: 16px; }
   .secret svg { width: 136px; height: 68px; }
-  .board { margin: 10px 14px 0; padding: 6px 10px; border-radius: 20px; }
+  .board { margin: 18px 14px 0; padding: 9px 12px; border-radius: 20px; }
   .row { flex-basis: 68px; max-height: 68px; gap: 6px; }
   .row .n { width: 20px; font-size: 15px; }
   .slots { gap: 4px; }
@@ -173,11 +208,10 @@ dialog#how .btn { width: 100%; }
   .clues.five { width: 132px; }
   .legend { font-size: 16px; height: 32px; gap: 20px; }
   .legend svg { width: 20px; height: 20px; }
-  .tray { margin: 8px 14px 0; min-height: 84px; border-radius: 18px; }
-  .pick { width: 64px; height: 74px; }
-  .pick svg { width: 60px; height: 60px; }
-  .tray.wide .pick { width: 52px; }
-  .tray.wide .pick svg { width: 52px; height: 52px; }
+  .tray { margin: 8px 14px 0; min-height: 100px; border-radius: 18px; }
+  .tray { --pmax: 80px; --smax: 88px; --pw: min(var(--pmax), calc((min(100vw, 720px) - 40px) / var(--n, 5))); }
+  .pick { height: 96px; }
+  .pick .cup, .pick .cupf { bottom: 6px; }
   .acts { gap: 14px; padding: 12px 14px 0; }
   .btn { height: 60px; font-size: 21px; border-radius: 16px; }
   .btn .hi { width: 25px; height: 25px; }
@@ -204,8 +238,8 @@ dialog#how .btn { width: 100%; }
 
 /* dragging chocolates (tray to a spot, spot to spot) */
 .pick, .row.cur button.slot { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.drag-ghost { position: fixed; left: -26px; top: -40px; width: 52px; height: 52px; pointer-events: none; z-index: 50; }
+.drag-ghost { position: fixed; left: -32px; top: -48px; width: 64px; height: 64px; pointer-events: none; z-index: 50; }
 .drag-ghost svg { width: 100%; height: 100%; display: block; }
-.row.cur button.slot.over .doily path { stroke-dasharray: 3 2.5; }
-.row.cur button.slot.over .doily { transform: translateX(-50%) scale(1.12); }
+.row.cur button.slot.over .cup .rim { stroke-dasharray: 3 2.5; }
+.row.cur button.slot.over .cup, .row.cur button.slot.over .cupf { transform: translateX(-50%) scale(1.12); }
 button.slot.lifted .tr { opacity: 0.3; }
