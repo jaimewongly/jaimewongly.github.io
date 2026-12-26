@@ -746,9 +746,8 @@
       // a cosy table by the window: the cup in the middle, the teapot at rest on the left, steam when it's full
       $("bn-stage").innerHTML = `<svg viewBox="0 0 ${STAGE_W} ${STAGE_H}" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-label="Your cup of tea">` +
         // a sage wall with a sprig paper, the window's light falling across it, a walnut shelf of tea tins with a trailing plant
-        `<rect x="-400" y="-600" width="1100" height="800" fill="#b9c4a0"/>` +
-        [-360, -300, -240, -180, -120, -60, 0, 60, 120, 180, 240, 300, 360, 420, 480, 540, 600].map((x, c) => [-560, -500, -440, -380, -320, -260, -200, -140, -80, -20, 40, 100, 160].map((y, r) =>
-          `<path d="M${x + (r % 2) * 30},${y} q6,-9 12,-6 q-5,8 -12,6Z" fill="#a8b490"/>`).join("")).join("") +
+        // the nook's own wall, whichever the room has picked
+        host.api.wall(host.pick("wall"), -400, -600, 1100, 800) +
         `<path d="M240,-600 H700 V200 H200Z" fill="#3a2a1a" opacity=".08"/><path d="M-400,-200 L-40,-600 L200,200 L-60,200Z" fill="#fff3d6" opacity=".24"/>` +
         `<rect x="30" y="${SH}" width="240" height="8" fill="#8a5a3a" ${S(2)}/><rect x="32" y="${SH + 8}" width="236" height="4" fill="#74482d"/><path d="M58,${SH + 12} L66,${SH + 24} M242,${SH + 12} L234,${SH + 24}" ${S(2.4)}/><path d="M40,${SH + 4} c20,-2 40,-2 60,0 M150,${SH + 4} c24,-2 48,-2 72,0" fill="none" stroke="#74482d" stroke-width="1.2"/>` + [60, 240].map((x) => `<circle cx="${x}" cy="${SH + 14}" r="2" fill="#c9a050" ${S(1)}/>`).join("") +
         TEAS.map((x, i) => { const tx = 44 + i * 27.5, h = [34, 28, 36, 30, 34, 28, 32, 30][i]; return `<rect x="${tx}" y="${SH - h}" width="22" height="${h}" rx="2" fill="${x.tint}" ${S(1.8)}/><rect x="${tx + 17}" y="${SH - h}" width="5" height="${h}" fill="#3a2a1a" opacity=".14"/>` +
