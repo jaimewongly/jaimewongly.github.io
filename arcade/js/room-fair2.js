@@ -80,12 +80,13 @@
   ];
   // the hall: wallpaper (big shapes, no stripes), floor, the bunting across the top
   const WALLS = [
+    { id: "olive", name: "Olive Damask", base: "#7b8653", a: "#717c4a", kind: "rosettes" },
     { id: "teal", name: "Teal Diamonds", base: "#7fa3a0", a: "#739895", kind: "diamonds" },
     { id: "tealstar", name: "Teal Stars", base: "#6a8e8b", a: "#62847f", kind: "stars" },
     { id: "sage", name: "Sage Diamonds", base: "#b9c4a0", a: "#aab68f", kind: "diamonds" },
     { id: "ochre", name: "Ochre Damask", base: "#d9b878", a: "#caa766", kind: "rosettes" },
     { id: "linen", name: "Linen Diamonds", base: "#ece0c4", a: "#e2d5b6", kind: "diamonds" },
-    { id: "olive", name: "Olive Damask", base: "#8f9a63", a: "#86915a", kind: "rosettes" },
+    { id: "moss", name: "Moss Damask", base: "#8f9a63", a: "#86915a", kind: "rosettes" },
     { id: "rose", name: "Madder Hearts", base: "#d9b0a4", a: "#cfa497", kind: "hearts" },
   ];
   const FLOORS = [
@@ -132,7 +133,7 @@
   // ---------- drawing bits ----------
   // the Carousel game's horse (white body, the band colour in a blown-back mane, saddle a shade deeper, gold trim),
   // facing right in a 62-tall box round 0,0, here with its colours passed in
-  const BODY = "M-14 2C-9.6 -.4-3.4 -.2 3 .2 1 -5 1.6 -14 8.6 -18.8 11 -21 15.5 -21.5 18 -18.5L24.5 -11.5C26.5 -9.2 25.5 -5.6 22 -5.4L16.5 -5.8C15.2 -2.4 15.4 .8 15.6 4 16 7.4 15.4 9.6 14 11.4L18.6 14.8C20 15.8 20.2 17.6 19 18.6L16.8 22.4C15.8 24 13.4 23.4 13.8 21.6L15.4 18.2 10.4 15.6C6 17.2-1.6 17.6-6.8 16.2L-9.4 19.8-15.6 23.8C-17.4 25-19.6 23.4-18.4 21.8L-13.4 18C-15 15.6-16.4 12-16.2 8.4-16 5.6-15.4 3.2-14 2Z";
+  const BODY = "M-14 2C-9.6 -.4-3.4 -.2 3 .2 1 -5 1.6 -14 8.6 -18.8 11 -21 15.5 -21.5 18.4 -18.6C21.6 -15.6 25.4 -12.4 28 -10.2 30.2 -8.2 29.4 -5 26.4 -4.9L16.5 -5.8C15.2 -2.4 15.4 .8 15.6 4 16 7.4 15.4 9.6 14 11.4L18.6 14.8C20 15.8 20.2 17.6 19 18.6L16.8 22.4C15.8 24 13.4 23.4 13.8 21.6L15.4 18.2 10.4 15.6C6 17.2-1.6 17.6-6.8 16.2L-9.4 19.8-15.6 23.8C-17.4 25-19.6 23.4-18.4 21.8L-13.4 18C-15 15.6-16.4 12-16.2 8.4-16 5.6-15.4 3.2-14 2Z";
   function leg(pts, fill, w) {
     const d = "M" + pts.map((p) => p.join(" ")).join("L"), [hx, hy] = pts[pts.length - 1];
     return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${4.6 + 2 * w}" stroke-linecap="round" stroke-linejoin="round"/>` +
@@ -166,11 +167,11 @@
     s += `<path d="M9.8 -18.6L10.4 -26.2 14.4 -19.8Z" fill="${c.body}" ${st}/>`;
     if (c.horn) s += `<path d="M15.6 -19.4L22.6 -29.6 18.4 -17.8Z" fill="${GOLD}" ${st}/><path d="M17.2 -21.6L19.6 -21.2M18.6 -24.2L20.8 -23.6" stroke="${INK}" stroke-width="${w * .6}"/>`;
     s += `<path d="M11.2 -20.6C12.4 -24 17.6 -24.4 19 -20.6 17.8 -21.6 15.8 -21.4 15.2 -20 16.2 -19 15.8 -17.2 14.2 -16.8 14.6 -18 13.8 -19.2 12.2 -19Z" fill="${c.hair}" ${st}/>`;
-    s += `<path d="M12.6 -22.4C10.6 -27 12 -32 16.4 -33.6 15.6 -30.4 16.2 -27.6 15 -22.6Z" fill="${c.hair}" ${st}/><path d="M13.6 -23.4C13 -26.6 13.8 -29.4 15.6 -31.2" fill="none" stroke="${c.deep}" stroke-width="${w * .6}" stroke-linecap="round"/>` +
-      `<rect x="11.8" y="-23.6" width="4.6" height="3" rx="1" fill="${GOLD}" ${st}/>`;
+    s += `<path d="M16.2 -21.6C14.2 -25.6 8.8 -26.2 5.6 -22.6 4.2 -21 3.8 -19 4.4 -17.2 5.6 -19.6 7.6 -20.8 9.8 -20.4 9 -19.2 8.8 -17.6 9.6 -16.4 10.8 -19 13.2 -20.6 16.2 -21.6Z" fill="${c.hair}" ${st}/><path d="M14.4 -22.6C12 -23.8 8.8 -23.4 6.8 -21.4" fill="none" stroke="${c.deep}" stroke-width="${w * .6}" stroke-linecap="round"/>` +
+      `<rect x="12.6" y="-22.4" width="4.2" height="2.6" rx="1" fill="${GOLD}" ${st} transform="rotate(-18 14.7 -21.1)"/>`;
     s += `<circle cx="15.2" cy="-14" r="1.7" fill="${INK}"/><circle cx="15.7" cy="-14.6" r=".55" fill="#fff"/><ellipse cx="18.2" cy="-9.8" rx="2.3" ry="1.4" fill="#dd9aa7" opacity=".85"/>` +
       `<clipPath id="${id}"><path d="${BODY}"/></clipPath><g clip-path="url(#${id})"><path d="M22 -15.6L16.4 -5" fill="none" stroke="${c.deep}" stroke-width="2.4"/>` +
-      `<path d="M23.2 -15L17.6 -4.4M20.8 -16.2L15.2 -5.6" fill="none" stroke="${INK}" stroke-width="${w * .8}"/></g><circle cx="23.3" cy="-8.4" r=".8" fill="${INK}"/>` +
+      `<path d="M23.2 -15L17.6 -4.4M20.8 -16.2L15.2 -5.6" fill="none" stroke="${INK}" stroke-width="${w * .8}"/><path d="M23.6 -13.2L26.2 -5" fill="none" stroke="${c.deep}" stroke-width="2"/></g><path d="M26.4 -8.6C27 -8.2 27.4 -7.6 27.4 -7" fill="none" stroke="${INK}" stroke-width="${w * .7}" stroke-linecap="round"/><path d="M27.6 -5.6C26.6 -5.3 25.4 -5.4 24.6 -5.9" fill="none" stroke="${c.deep}" stroke-width="${w * .6}" stroke-linecap="round"/>` +
       `<circle cx="17.4" cy="-6.6" r="2.2" fill="${GOLD}" stroke="${INK}" stroke-width="${w * .7}"/><circle cx="17.4" cy="-6.6" r=".9" fill="${c.deep}"/>` +
       `<path d="M18.6 -5.4C14 -1.6 10 -1 6.4 -1.6" fill="none" stroke="${c.deep}" stroke-width="${w * .9}" stroke-linecap="round"/>`;
     return s;
@@ -237,7 +238,6 @@
   }
   // a hanging brass lantern, its top at y, with a flat pool of lamplight under it
   const lantern = (x, y, len) => `<path d="M${x},0 V${y + len}" stroke="#4a4a48" stroke-width="1.6"/>` +
-    `<path d="M${x - 30},${y + len + 44} L${x - 8},${y + len + 16} H${x + 8} L${x + 30},${y + len + 44}Z" fill="#fff3d6" opacity=".18"/>` +
     `<path d="M${x - 7},${y + len} H${x + 7} L${x + 9},${y + len + 6} H${x - 9}Z" fill="#c9a050" ${S(1.6)}/><rect x="${x - 8}" y="${y + len + 6}" width="16" height="18" rx="2" fill="#e8a33a" ${S(1.6)}/><rect x="${x - 5}" y="${y + len + 9}" width="10" height="12" rx="1.5" fill="#f5d58a"/>` +
     `<path d="M${x - 3},${y + len + 6} V${y + len + 24} M${x + 3},${y + len + 6} V${y + len + 24}" stroke="#a8823a" stroke-width="1.4"/><path d="M${x - 10},${y + len + 24} H${x + 10} L${x + 6},${y + len + 30} H${x - 6}Z" fill="#c9a050" ${S(1.6)}/>`;
   // trailing ivy: a stem from (x, y) hanging down by len, its leaves in three greens
@@ -259,7 +259,7 @@
     s += archWindow(12, 44, 74, 330, api) + archWindow(232, 44, 74, 330, api) + fern(48, 330, .9);
     // the window's light: a flat warm shaft from the left window down to a patch on the floor
     s += `<path d="M86,120 L86,330 L250,${FLOOR + 90} L330,${FLOOR + 90} L176,330 L176,250Z" fill="#fff3d6" opacity=".22"/>` +
-      `<path d="M150,${FLOOR + 52} L316,${FLOOR + 52} L352,${FLOOR + 96} L186,${FLOOR + 96}Z" fill="#fff3d6" opacity=".32"/>`;
+      `<path d="M150,${FLOOR + 52} L228,${FLOOR + 52} L264,${FLOOR + 96} L186,${FLOOR + 96}Z M238,${FLOOR + 52} L316,${FLOOR + 52} L352,${FLOOR + 96} L274,${FLOOR + 96}Z" fill="#fff3d6" opacity=".32"/>`;
     // a brass clock over the prize stall
     s += `<path d="M354,0 V58" stroke="#4a4a48" stroke-width="1.4"/><circle cx="354" cy="84" r="25" fill="#c9a050" ${S(2)}/><circle cx="354" cy="84" r="19" fill="#f5ecd6" ${S(1.6)}/>` +
       [0, 1, 2, 3].map((i) => { const a = i * Math.PI / 2; return `<path d="M${(354 + Math.cos(a) * 14).toFixed(1)},${(84 + Math.sin(a) * 14).toFixed(1)} L${(354 + Math.cos(a) * 17).toFixed(1)},${(84 + Math.sin(a) * 17).toFixed(1)}" stroke="#8a5a3a" stroke-width="2"/>`; }).join("") +
@@ -271,17 +271,14 @@
       `<path d="M${x - 15},${y} q6,-12 15,-6 q9,-7 15,6Z" fill="#4f7a45" ${S(1.4)}/>`;
     s += basket(40, 120, 64);
     // brass lanterns from the ceiling
-    s += lantern(112, 0, 26) + lantern(222, 0, 18);
+    s += lantern(95, 0, 52) + lantern(255, 0, 46);
     // flat contact shadows under the carousel, the stall, the cart and the pinball
     s += `<ellipse cx="166" cy="${392 + 42}" rx="140" ry="12" fill="#5a3e2a" opacity=".16"/><rect x="318" y="${FLOOR - 4}" width="72" height="10" fill="#5a3e2a" opacity=".16"/>` +
       `<ellipse cx="88" cy="588" rx="84" ry="8" fill="#5a3e2a" opacity=".16"/><ellipse cx="330" cy="590" rx="58" ry="6" fill="#5a3e2a" opacity=".16"/>`;
-    // things lying about: a wicker basket of spare brass rings, and a couple of ticket stubs dropped by the carousel
+    // things lying about: a wicker basket of spare brass rings, and the sun from the left window on the boards
     s += `<ellipse cx="206" cy="528" rx="26" ry="5" fill="#5a3e2a" opacity=".18"/>` +
       [[-12, 0], [0, -4], [11, 1], [-5, -9], [6, -10]].map(([dx, dy]) => `<circle cx="${206 + dx}" cy="${500 + dy}" r="7.5" fill="none" stroke="${INK}" stroke-width="5"/><circle cx="${206 + dx}" cy="${500 + dy}" r="7.5" fill="none" stroke="#c9a050" stroke-width="2.6"/>`).join("") +
       `<path d="M184,502 H228 L224,526 Q206,531 188,526Z" fill="#c48e58" ${S(1.8)}/><path d="M187,510 H225 M188,518 H224" stroke="#a8743f" stroke-width="1.4"/><path d="M196,503 V526 M206,503 V529 M216,503 V526" stroke="#a8743f" stroke-width="1.2"/>`;
-    s += `<g transform="rotate(-14 254 476)"><rect x="240" y="470" width="26" height="12" rx="1.5" fill="#efe4cc" ${S(1.4)}/><path d="M246,476 H260" stroke="#b85a4a" stroke-width="1.6"/></g>` +
-      `<g transform="rotate(22 276 486)"><rect x="264" y="480" width="24" height="11" rx="1.5" fill="#e6cc96" ${S(1.4)}/></g>` +
-      ``;
     return s;
   }
 
@@ -318,10 +315,11 @@
     let s = b.kind === "swags" ? "" : `<path d="M${x0},${y0} Q${mid},${y0 + sag * 2} ${x1},${y0}" fill="none" ${S(2.2 * k)}/>`;
     const step = (x1 - x0) / n;
     for (let i = 0; i <= n; i++) {
+      if (api !== undefined && api !== null && b.kind !== "swags" && (i === 0 || i === n)) continue;
       const x = x0 + i * step, y = at(x), c = cols[i % cols.length], g = (inner) => `<g class="${sw}fr-flut${i % 2 ? " d1" : ""}" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px">${inner}</g>`;
-      if (b.kind === "pennants" || b.kind === "match") s += g(`<path d="M${x - 11 * k},${y - 1} L${x + 11 * k},${y + 1} L${x},${y + 19 * k}Z" fill="${c}" ${S(2 * k)}/>`);
-      else if (b.kind === "stars") s += g(`<path d="${starPath(x, y + 9 * k, 9 * k)}" fill="${i % 2 ? "#cfb670" : "#e4d1ad"}" ${S(1.8 * k)}/>`);
-      else if (b.kind === "hearts") s += g(`<path d="${heartPath(x, y + 7 * k, 1.1 * k)}" fill="${i % 2 ? "#d8899c" : "#e0a3b0"}" ${S(1.8 * k)}/>`);
+      if (b.kind === "pennants" || b.kind === "match") s += g(`<path d="M${(x - 11 * k).toFixed(1)},${at(x - 11 * k).toFixed(1)} L${(x + 11 * k).toFixed(1)},${at(x + 11 * k).toFixed(1)} L${x.toFixed(1)},${(y + 19 * k).toFixed(1)}Z" fill="${c}" ${S(2 * k)}/>`);
+      else if (b.kind === "stars") s += g(`<path d="M${x},${y} V${y + 5 * k}" ${S(1.4 * k)}/><path d="${starPath(x, y + 13 * k, 9 * k)}" fill="${i % 2 ? "#cfb670" : "#e4d1ad"}" ${S(1.8 * k)}/>`);
+      else if (b.kind === "hearts") s += g(`<path d="M${x},${y} V${y + 5 * k}" ${S(1.4 * k)}/><path d="${heartPath(x, y + 11 * k, 1.1 * k)}" fill="${i % 2 ? "#d8899c" : "#e0a3b0"}" ${S(1.8 * k)}/>`);
       else if (b.kind === "lanterns") s += g(`<path d="M${x},${y} V${y + 5 * k}" ${S(1.6 * k)}/><rect x="${x - 6 * k}" y="${y + 4 * k}" width="${12 * k}" height="${3 * k}" rx="1" fill="${C.woodDark}" ${S(1.4 * k)}/>` +
         `<ellipse cx="${x}" cy="${y + 15 * k}" rx="${10 * k}" ry="${9 * k}" fill="${c}" ${S(2 * k)}/><path d="M${x},${y + 6 * k} V${y + 24 * k}" stroke="${INK}" stroke-width="${1.4 * k}" opacity=".45"/><rect x="${x - 6 * k}" y="${y + 23 * k}" width="${12 * k}" height="${3 * k}" rx="1" fill="${C.woodDark}" ${S(1.4 * k)}/>`);
       else if (b.kind === "swags" && i < n) { const xb = x + step, yb = at(xb), xm = (x + xb) / 2, ym = (y + yb) / 2;
@@ -454,7 +452,7 @@
     s += `<g data-slot="floor" data-hop="floor">${floorArt(fl, 0, FLOOR, W, H)}</g><rect y="${FLOOR - 12}" width="${W}" height="12" fill="${C.woodLight}" ${S(2.4)}/>`;
     s += hallDecor(api);
     // the bunting across the top
-    s += `<g data-slot="bunting" data-hop="bunting">${buntingArt(bn, cp, -4, 394, 12, 15, 10, api)}</g>`;
+    s += `<g data-slot="bunting" data-hop="bunting">${buntingArt(bn, cp, 10, 380, 14, 14, 10, api)}<circle cx="10" cy="14" r="3.4" fill="#c9a050" ${S(1.4)}/><circle cx="380" cy="14" r="3.4" fill="#c9a050" ${S(1.4)}/></g>`;
 
     // ---- the carousel (tap it to change the riders; tap its roof for the canopy) ----
     const CX = 166, TOP = 62, RIM = 126, HALF = 128, DECK = 392, DR = 138;
@@ -659,7 +657,7 @@
       { id: "floor", label: "Floor", options: FLOORS, tile: floorTile },
       { id: "ring", label: "Brass Ring", hidden: true, options: [{ id: "none", name: "Not yet" }, { id: "got", name: "Brass Ring" }], tile: () => "" },
     ],
-    activities: [{ id: "ride", label: "Ride", title: "Ride the Carousel", sub: "in Carousel Hall", icon: RING_ICON, pin: { x: 40, y: 97.5 }, open: ride }],
+    activities: [{ id: "ride", label: "Ride", title: "Ride the Carousel", sub: "in Carousel Hall", icon: RING_ICON, pin: { x: 35, y: 97.5 }, open: ride }],
     talk: { clown: ["Honk honk! I'm the prize!", "You won me fair and square.", "Have you tried the brass ring?", "Best seat in the hall, up here.", "I can see the whole carousel from here!"] },
     groups: [
       { id: "carousel", label: "Carousel", slots: ["riders", "canopy"] },
