@@ -1,7 +1,7 @@
 // Noon & Moon: a sun-and-moon logic grid. UI, controls, saving and the win sweep.
 (() => {
   "use strict";
-  const B = window.Binairo, ART = window.ART, BANK = window.PUZZLES;
+  const B = window.Binairo, ART = window.ART;
   const SIZES = [6, 8, 10, 12], DIFFS = ["easy", "medium", "hard"];
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const KEY = "sunmoon:v1";
@@ -9,16 +9,22 @@
   const $ = id => document.getElementById(id);
 
   // ---------- saved state ----------
-  const blank = () => ({ cur: { n: 6, diff: "easy" }, mode: "days", games: {}, best: {}, solved: {}, endless: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
+  const blank = () => ({ cur: { n: 6, diff: "easy" }, games: {}, best: {}, endless: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
-  if (S.mode !== "endless") S.mode = "days";
   // a damaged save never stops the game: anything malformed goes back to its fresh value
   const obj = o => !!o && typeof o === "object" && !Array.isArray(o);
   if (!obj(S)) S = blank();
-  for (const k of ["games", "best", "solved", "endless", "opts"]) if (!obj(S[k])) S[k] = blank()[k];
+  for (const k of ["games", "best", "endless", "opts"]) if (!obj(S[k])) S[k] = blank()[k];
   for (const k of Object.keys(S.games)) if (!obj(S.games[k])) delete S.games[k];
-  for (const k of Object.keys(S.solved)) if (!Array.isArray(S.solved[k])) delete S.solved[k];
+  // endless only now (Jaime, 2026-12-27: no ready-made sets in games that make their own puzzles): an old save's
+  // ready-made puzzle progress is let go quietly; its endless boards, best times and counts stay
+  {
+    let old = false;
+    for (const k of ["mode", "solved"]) if (k in S) { delete S[k]; old = true; }
+    for (const o of [S.games, S.best]) for (const k of Object.keys(o)) if (!k.startsWith("endless-")) { delete o[k]; old = true; }
+    if (old) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } }
+  }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
 
   if (S.opts.sound === undefined) S.opts.sound = true;
@@ -27,12 +33,9 @@
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
   const key = (n, d) => n + "-" + d;
-  const list = (n, d) => BANK[key(n, d)];
-
-  // ---------- Endless: a fresh puzzle each time, with its own saved game, best times and count ----------
-  const endless = () => S.mode === "endless";
-  const gk = (n, d) => (endless() ? "endless-" : "") + key(n, d);
-  // the same checks as tools/build.html: solved by logic at its level, not by the easier solver, one answer
+  // ---------- a fresh puzzle each time; each size and difficulty has its own saved game, best time and count ----------
+  const gk = (n, d) => "endless-" + key(n, d);
+  // solved by logic at its level, not by the easier solver, and exactly one answer
   function fresh(n, d) {
     const [maxL, needL] = B.LEVELS[d];
     for (let seed = (Math.random() * 1e9) | 0; ; seed++) {
@@ -46,24 +49,20 @@
   }
 
   // the current game
-  let n, diff, idx, puz, givens, grid, hist, elapsed, done, hints, sol;
+  let n, diff, puz, givens, grid, hist, elapsed, done, hints, sol;
   let cells = [], focusIdx = 0, sweeping = false, tickStart = 0;
 
-  function loadGame(nn, dd, forceIdx) {
+  // fresh: a new puzzle; without it, a saved game for this size and difficulty carries on
+  function loadGame(nn, dd, anew) {
     SND.hush();
     n = nn; diff = dd; S.cur = { n, diff };
     const k = gk(n, diff), saved = S.games[k];
-    const usable = saved && !saved.done && Array.isArray(saved.grid) &&
-      (endless() ? typeof saved.p === "string" && saved.p.length === n * n : list(n, diff)[saved.idx] === saved.p);
-    if (forceIdx === undefined && usable) {
-      idx = saved.idx; puz = saved.p; grid = saved.grid.slice(); hist = saved.hist || []; elapsed = saved.time || 0; done = false; hints = saved.hints || 0;
-    } else if (endless()) {
-      idx = -1; puz = fresh(n, diff); grid = null; hist = []; elapsed = 0; done = false; hints = 0;
+    const usable = saved && !saved.done && Array.isArray(saved.grid) && typeof saved.p === "string" && saved.p.length === n * n;
+    if (!anew && usable) {
+      puz = saved.p; grid = saved.grid.slice(); hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; done = false; hints = saved.hints || 0;
     } else {
-      idx = forceIdx !== undefined ? forceIdx : nextUnsolved(n, diff, saved && saved.done ? saved.idx : -1);
-      grid = null; hist = []; elapsed = 0; done = false; hints = 0;
+      puz = fresh(n, diff); grid = null; hist = []; elapsed = 0; done = false; hints = 0;
     }
-    if (!endless()) puz = list(n, diff)[idx];
     givens = B.decode(puz);
     sol = null;
     if (!grid || grid.length !== n * n || grid.some(v => v !== -1 && v !== 0 && v !== 1)) grid = givens.slice();
@@ -76,14 +75,8 @@
     startTimer();
   }
 
-  function nextUnsolved(nn, dd, after) {
-    const L = list(nn, dd).length, solved = new Set(S.solved[key(nn, dd)] || []);
-    for (let s = 1; s <= L; s++) { const i = (after + s + L) % L; if (!solved.has(i)) return i; }
-    return (after + 1 + L) % L;
-  }
-
   function persist() {
-    S.games[gk(n, diff)] = { idx, p: puz, grid, hist: hist.slice(-300), time: Math.round(elapsed), done, hints };
+    S.games[gk(n, diff)] = { p: puz, grid, hist: hist.slice(-300), time: Math.round(elapsed), done, hints };
     save();
   }
 
@@ -193,12 +186,10 @@
   function renderChrome() {
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}">${DIFF_NAME[d]}</button>`).join("");
-    $("modes").innerHTML = [["days", HOUSE_ICONS.svg("levels") + " Puzzles", "600 ready-made"], ["endless", HOUSE_ICONS.svg("endless") + " Endless", "A new one every time"]].map(([m, t, ds]) =>
-      `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
     const best = S.best[gk(n, diff)];
     $("best").textContent = best ? fmt(best) : "–";
     $("best-pill").classList.remove("new-best");
-    $("num").innerHTML = endless() ? `${HOUSE_ICONS.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `${idx + 1} / ${list(n, diff).length}`;
+    $("num").innerHTML = `${HOUSE_ICONS.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}`;
     $("hint").style.visibility = hist.length > 6 ? "hidden" : "";
   }
 
@@ -402,8 +393,7 @@
     const k = gk(n, diff);
     const prev = S.best[k], t = Math.round(elapsed), isBest = !prev || t < prev;
     if (isBest) S.best[k] = t;
-    if (endless()) S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
-    else S.solved[k] = [...new Set([...(S.solved[k] || []), idx])];
+    S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
     persist();
     sweep(() => showRibbon(t, isBest, !prev));
   }
@@ -563,7 +553,7 @@
 
   function showRibbon(t, isBest, first) {
     $("r-art").innerHTML = ART.sun("happy") + ART.moon("happy");
-    $("r-sub").innerHTML = `${n}×${n} · ${DIFF_NAME[diff]}${endless() ? " · Endless " + S.endless[key(n, diff)] : ""} · ${fmt(t)}` +
+    $("r-sub").innerHTML = `${n}×${n} · ${DIFF_NAME[diff]} · Endless ${S.endless[key(n, diff)]} · ${fmt(t)}` +
       (hints ? ` · ${hints} hint${hints === 1 ? "" : "s"}` : "") +
       (isBest ? `<br><span class="nb">${first ? "First solve!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[gk(n, diff)])}`);
     $("best").textContent = fmt(S.best[gk(n, diff)]);
@@ -584,9 +574,8 @@
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", restart);
   $("hint-btn").addEventListener("click", hint);
-  $("modes").addEventListener("click", e => { const t = e.target.closest("[data-m]"); if (t && t.dataset.m !== S.mode) { persist(); S.mode = t.dataset.m; loadGame(n, diff); } });
-  $("new-btn").addEventListener("click", () => { persist(); loadGame(n, diff, endless() ? "new" : nextUnsolved(n, diff, idx)); });
-  $("next-btn").addEventListener("click", () => loadGame(n, diff, endless() ? "new" : nextUnsolved(n, diff, idx)));
+  $("new-btn").addEventListener("click", () => { persist(); loadGame(n, diff, true); });
+  $("next-btn").addEventListener("click", () => loadGame(n, diff, true));
 
   // help dialog with little rule pictures
   const sm = (v, m) => (v ? ART.moon(m) : ART.sun(m));
