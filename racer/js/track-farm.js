@@ -76,9 +76,9 @@
   range(at.rise, at.rise + 14, (s, i) => { s.creek = (i - at.rise + 1) / 14; });
   range(at.barn, at.yard2, (s) => { s.wall = 1.4; });
   const BARN = { a: at.barn, len: at.yard2 - at.barn };
-  // (round 2) the mossy cobbled lane: the last stretch of the straight, through the farm market up to the hen house door
-  const COBBLE = { a: at.approach + 66, b: at.barn };
-  range(COBBLE.a, COBBLE.b, (s) => { s.cobble = true; });
+  // (round 3) a packed-dirt farm lane: the last stretch of the straight, through the farm market up to the hen house door
+  const LANE = { a: at.approach + 66, b: at.barn };
+  range(LANE.a, LANE.b, (s) => { s.lane = true; });
 
   // ---------- what's by the road ----------
   const S = (i, kind, x, o) => { const s = seg(i); s.sprites.push(Object.assign({ kind, x }, o || {})); return s; };
@@ -105,7 +105,7 @@
   for (let i = POND.a + 20; i < POND.b - 4; i += 12) S(i, "f_buoys", 0, { from: 2.5, to: 12, ph: i });
   S(POND.a + 22, "f_dock", -5.2); S(POND.a + 58, "f_dock", 5.6);
   for (let i = POND.a + 12; i < POND.b - 1; i += 3) for (const sd of [-1, 1]) if (rnd() < 0.55) S(i, "reeds", sd * (1.95 + rnd() * 0.2), { ph: rnd() * 6 });
-  S(BRIDGE.a + 3, "finish", 4.4);
+  S(BRIDGE.a + 1, "finish", 4.4);   // (round 3) nearer than the boats, so they sail in under the banner rather than over it
   S(POND.a + 4, "regatta", -3.2); S(BRIDGE.a - 30, "regatta", -2.9);
 
   // the corn maze: two rows of corn each side (the walls), the odd side alley that goes nowhere, a scarecrow at each turn
@@ -147,7 +147,7 @@
     if (s.deck || z === "maze" || z === "barn" || s.creek || s.pond) continue;
     for (const sd of [-1, 1]) {
       const r = rnd(), far = 2.8 + rnd() * 2.6;
-      if (s.cobble) { if (r < 0.2) S(i, "leaves", sd * (1.5 + rnd() * 0.4)); }
+      if (s.lane) { if (r < 0.2) S(i, "leaves", sd * (1.5 + rnd() * 0.4)); }
       else if (z === "orchard") {   // (round 2) the orchard in tidy planted rows (a mass of random round crowns read as circles)
         const row = i % 12, big = (i / 12 | 0) % 5 === 3;
         if (row === 0) S(i, big ? "apple1" : "apple0", sd * 2.75, { ph: rnd() * 6 });
@@ -160,7 +160,7 @@
       else { if (r < 0.16) S(i, "sunf" + ((rnd() * 2) | 0), sd * (1.6 + rnd() * 0.3), { ph: rnd() * 6 }); else if (r < 0.23) S(i, rnd() < 0.7 ? "apple0" : "shock", sd * far * 1.2, { ph: rnd() * 6 }); else if (r < 0.4) S(i, "leaves", sd * (1.5 + rnd() * 0.5)); else if (r < 0.46) S(i, "pumpkin" + ((rnd() * 3) | 0), sd * (1.6 + rnd() * 0.5)); }
     }
     // split-rail fences along the farmyard, the patch and the fields
-    if (i % 6 === 0 && !s.cobble && !(i >= POND.a - 6 && i < POND.b) && (z === "yard" || z === "home" || z === "patch" || z === "fields")) for (const sd of [-1, 1]) S(i, "fence", sd * 2.25);
+    if (i % 6 === 0 && !s.lane && !(i >= POND.a - 6 && i < POND.b) && (z === "yard" || z === "home" || z === "patch" || z === "fields")) for (const sd of [-1, 1]) S(i, "fence", sd * 2.25);
   }
   // the farmyard: the farmhouse (clock, weathervane, chimney smoke), the hot cider stand, hay wagons, the windmill
   S(at.start + 64, "house", -4.6, { seg: at.start + 64 });
@@ -174,10 +174,14 @@
   // the hen house straight: haystacks and pumpkins either side, the silo beside the hen house
   for (let k = 10; k < 62; k += 14) { S(at.approach + k, k % 28 ? "shock" : "bales", (k % 28 ? -1 : 1) * (2.6 + (k % 3) * 0.4)); S(at.approach + k + 7, "pumpkin" + (k % 3), (k % 28 ? 1 : -1) * 1.7); }
   S(at.barn - 4, "silo", 6.2);
-  // the farm market along the cobbles: stalls of apples, pumpkins and pies, crates and pumpkin piles at the kerb, lamp posts
+  // the farm market along the lane: stalls of apples, pumpkins and pies, crates and pumpkin piles at the kerb, lamp posts
   for (const [k, kind, x] of [[78, "f_stall0", -3.1], [96, "f_stall1", 3.1], [116, "f_stall1", -3.2], [132, "f_stall0", 3.2]]) S(at.approach + k, kind, x);
   for (const [k, kind, x] of [[72, "pumps", 1.75], [86, "crate", -1.75], [104, "pumps", -1.8], [110, "crate", 1.75], [124, "bales", 2.4], [140, "pumps", -1.75]]) S(at.approach + k, kind, x);
   for (let k = 68; k < 150; k += 16) for (const sd of [-1, 1]) S(at.approach + k + (sd > 0 ? 8 : 0), "f_lantern", sd * 1.42, { ph: k + sd });
+  // (round 3) THE OLD FARM MILL beyond the farmyard, and another off the long straight to the hen house (sails turning),
+  // and a farm windpump close by the road in the yard
+  S(at.start + 80, "f_mill", 5.4, { seg: at.start + 80, ph: 0.4 }); S(at.approach + 60, "f_mill", -5.4, { seg: at.approach + 60, ph: 1.9 });
+  S(at.start + 86, "wpump", -3.1, { ph: 0.9 });
   // (round 2) big orange autumn trees back by the covered bridge and the millpond's banks
   for (const [i, x] of [[at.rise + 6, -3.3], [at.rise + 9, 3.6], [at.rise + 18, -3.9], [at.rise + 22, 3.3], [POND.a - 6, 3.2], [POND.a - 2, -3.4], [POND.a + 3, 4.6]]) S(i, "f_bigtree", x, { ph: i });
   // bend signs on every proper bend outside the maze (the maze has its scarecrows)

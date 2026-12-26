@@ -659,7 +659,7 @@ window.FARM = (() => {
         for (const [x, y] of [[200, 800], [262, 806]]) { circ(g, x, y - 12, 15); fs(g, APPLE, 4.5); }
       }
       seed = 90 + v; for (let k = 0; k < 8; k++) maple(g, 160 + rnd() * 300, 792 + rnd() * 16, 12, [ORANGE, RUSSET, GOLDL][k % 3], rnd() * 6, 3);
-    }, 1.4);
+    }, 1.25);
   }
   function patch(v) {   // a pumpkin patch: a soil mound, curly vines, big leaves, pumpkins big and small
     return bake(600, 300, (g) => {
@@ -744,7 +744,7 @@ window.FARM = (() => {
       }
     }, 1.6);
   }
-  // (round 2) a farm-market stall for the cobbled lane: a honey-wood counter, a scalloped rust awning on posts, crates of
+  // (round 2) a farm-market stall for the farm lane: a honey-wood counter, a scalloped rust awning on posts, crates of
   // apples and pumpkins, a shelf of pies and honey jars, a little chalkboard; v picks the goods
   function stall(v) {
     return bake(760, 640, (g) => {
@@ -771,7 +771,58 @@ window.FARM = (() => {
       }
       rr(g, 520, 470, 140, 110, 10); fs(g, "#5b5450", 6); words(g, v ? "Apple pie" : "Pumpkins", 590, 506, 116, 26, CREAM); words(g, v ? "warm!" : "big ones!", 590, 546, 116, 22, GOLDL);
       lantern(g, 82, 160, 30, 5); lantern(g, 678, 160, 30, 5);
-    }, 1.2);
+    }, 1.05);
+  }
+  // (round 3) THE OLD FARM MILL, a wooden smock mill on a far rise (Jaime: "are there any windmills?"): a stone base, a
+  // tapered body of honey lap boards with walnut corner posts, a gallery with rails, a shingled cap, a door, little windows;
+  // its sails (lattice frames, cream canvas) turn live. Brown and cream, never red, no barn.
+  const MILL = { w: 700, h: 1300, hub: [350, 330] };
+  function millTower() {
+    return bake(MILL.w, MILL.h, (g) => {
+      shadow(g, 350, 1288, 300, 14);
+      // the brick-and-stone base
+      rr(g, 150, 1010, 400, 280, 12); fs(g, STONE, 8);
+      g.save(); rr(g, 150, 1010, 400, 280, 12); g.clip(); seed = 61;
+      for (let y = 1016, r = 0; y < 1290; y += 46, r++) for (let x = 150 - (r % 2) * 40; x < 550; x += 80) { rr(g, x + 4, y, 72, 40, 10); g.fillStyle = rnd() < 0.5 ? STONED : "#e6d8c6"; g.fill(); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke(); }
+      g.restore(); rr(g, 150, 1010, 400, 280, 12); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // the tapered wooden body
+      const body = () => path(g, [[176, 1016], [262, 372], [438, 372], [524, 1016]]);
+      body(); g.fillStyle = HONEY; g.fill(); g.save(); body(); g.clip(); lapBoards(g, 150, 360, 400, 660, 40, 71);
+      g.fillStyle = "rgba(110,60,30,.18)"; g.fillRect(400, 360, 140, 660); g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      for (const [xa, xb] of [[262, 176], [438, 524]]) { g.beginPath(); g.moveTo(xa, 372); g.lineTo(xb, 1016); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = WALNUT; g.lineWidth = 16; g.stroke(); }
+      // the gallery round the middle
+      rr(g, 150, 700, 400, 34, 8); fs(g, WALNUT, 7);
+      for (let x = 160; x <= 540; x += 38) { g.beginPath(); g.moveTo(x, 700); g.lineTo(x, 640); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = WALNUTL; g.lineWidth = 4; g.stroke(); }
+      g.beginPath(); g.moveTo(146, 640); g.lineTo(554, 640); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = WALNUTL; g.lineWidth = 7; g.stroke();
+      // windows and the door
+      archWindow(g, 350, 470, 60, 90, 3); archWindow(g, 300, 790, 56, 80, 3);
+      g.beginPath(); g.moveTo(300, 1290); g.lineTo(300, 1150); g.arc(350, 1150, 50, Math.PI, 0); g.lineTo(400, 1290); g.closePath(); fs(g, WALNUTD, 7);
+      g.beginPath(); g.moveTo(350, 1100); g.lineTo(350, 1290); g.strokeStyle = WALNUT; g.lineWidth = 4; g.stroke(); circ(g, 380, 1210, 6); fs(g, GOLD, 3);
+      for (const [x, c] of [[250, 0], [470, 2]]) pumpkin(g, x, 1262, 26, PCOLS[c], 4, true);
+      // the boat-shaped shingled cap and the hub block
+      const cap = () => { g.beginPath(); g.moveTo(232, 384); g.quadraticCurveTo(240, 250, 350, 222); g.quadraticCurveTo(460, 250, 468, 384); g.closePath(); };
+      cap(); g.fillStyle = COOPR; g.fill(); g.save(); cap(); g.clip(); shingles(g, 220, 210, 480, 390, 15, COOPRD); g.restore(); cap(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      rr(g, 222, 372, 256, 26, 8); fs(g, WALNUT, 6);
+      circ(g, 350, 216, 14); fs(g, GOLD, 5);
+      rr(g, 318, MILL.hub[1] - 34, 64, 68, 14); fs(g, WALNUTD, 6);
+    }, 1);
+  }
+  function millSails() {   // four lattice sails, cream canvas on walnut frames, on a hub (drawn round its centre)
+    return bake(900, 900, (g) => {
+      const c = 450;
+      for (let k = 0; k < 4; k++) {
+        g.save(); g.translate(c, c); g.rotate(k * Math.PI / 2);
+        rr(g, -9, -440, 18, 440, 6); fs(g, WALNUT, 6);   // the stock
+        const sail = () => rr(g, 14, -430, 92, 330, 8);
+        sail(); g.fillStyle = "#fff4dc"; g.fill(); g.save(); sail(); g.clip(); g.fillStyle = "rgba(160,100,50,.14)"; g.fillRect(70, -430, 40, 330); g.restore();
+        sail(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        g.strokeStyle = WALNUT; g.lineWidth = 5; for (let y = -400; y < -100; y += 50) { g.beginPath(); g.moveTo(14, y); g.lineTo(106, y); g.stroke(); }
+        g.beginPath(); g.moveTo(60, -430); g.lineTo(60, -100); g.stroke();
+        g.restore();
+      }
+      circ(g, c, c, 34); fs(g, WALNUTD, 7); circ(g, c, c, 12); fs(g, GOLD, 4);
+    }, 1);
   }
   // the hot cider stand: a wooden booth, a scalloped awning, a copper kettle steaming (live), barrels and mugs
   const CIDER = { w: 820, h: 760, steam: [610, 300] };
@@ -943,6 +994,12 @@ window.FARM = (() => {
       // an oar each side, resting over the rim
       for (const [x, ang] of [[cx - 118, -0.55], [cx + 132, 0.75]]) { g.save(); g.translate(x, rim - 6); g.rotate(ang); rr(g, -6, -60, 12, 150, 5); fs(g, WOOD, 5); ell(g, 0, 98, 17, 32); fs(g, WOODL, 5); g.restore(); }
       hen(g, 290, rim - 14, 28, 4.5, 1);
+      { const hx = 290 + 28 * 0.55, hy = rim - 14 - 28 * 0.62;   // (round 3) a bold red comb and a big beak, so the skipper reads as a hen from afar
+        for (const k of [-0.32, 0, 0.32]) { circ(g, hx + k * 28 * 0.85 - 2, hy - 28 * 0.5 - (k ? 0 : 4), 28 * 0.22); fs(g, APPLE, 3.5); }
+        circ(g, hx, hy, 28 * 0.48); fs(g, CREAM, 4.5);
+        path(g, [[hx + 28 * 0.36, hy - 28 * 0.14], [hx + 28 * 0.95, hy + 28 * 0.04], [hx + 28 * 0.36, hy + 28 * 0.22]]); fs(g, "#ffa834", 3.5);
+        ell(g, hx + 28 * 0.3, hy + 28 * 0.42, 28 * 0.12, 28 * 0.2); fs(g, APPLE, 3);
+        circ(g, hx + 28 * 0.1, hy - 28 * 0.1, 28 * 0.1); g.fillStyle = O; g.fill(); }
       // the hull: a whole round giant pumpkin with its top cut off, ribbed, sitting low in the water
       const body = () => { g.beginPath(); g.moveTo(cx - rimW, rim); g.ellipse(cx, cy, rx, ry, 0, Math.PI + Math.asin((cy - rim) / ry), -Math.asin((cy - rim) / ry), true); g.ellipse(cx, rim, rimW, 26, 0, 0, Math.PI, false); g.closePath(); };
       body(); g.fillStyle = col; g.fill();
@@ -976,17 +1033,19 @@ window.FARM = (() => {
     }, 1.4);
   }
   // the finish line: two posts in the water, bunting strung between them, a chequered board, a little lantern each
-  function finishLine() {
+  function finishLine() {   // (round 3) the board hangs high from a cross beam, so it reads clearly over the boats sailing under it
     return bake(1300, 700, (g) => {
-      for (const x of [80, 1220]) { rr(g, x - 20, 120, 40, 580, 10); fs(g, WOOD, 7); g.fillStyle = "rgba(90,50,30,.2)"; g.fillRect(x + 4, 124, 12, 570); lantern(g, x, 70, 40, 6); }
-      const sag = (u) => 170 + Math.sin(u * Math.PI) * 90;
+      for (const x of [80, 1220]) { rr(g, x - 20, 70, 40, 630, 10); fs(g, WOOD, 7); g.fillStyle = "rgba(90,50,30,.2)"; g.fillRect(x + 4, 74, 12, 620); lantern(g, x, 26, 36, 6); }
+      beam(g, 50, 92, 1200, 34, 7);
+      for (const x of [470, 830]) { g.beginPath(); g.moveTo(x, 126); g.lineTo(x, 140); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); }
+      rr(g, 400, 136, 500, 126, 24); fs(g, TRIM, 8);
+      g.save(); rr(g, 400, 136, 500, 126, 24); g.clip(); for (let k = 0; k < 20; k++) for (let j = 0; j < 2; j++) if ((k + j) % 2 === 0) { g.fillStyle = O; g.fillRect(400 + k * 25, 136 + j * 13, 25, 13); g.fillRect(400 + k * 25, 236 + (1 - j) * 13, 25, 13); } g.restore();
+      rr(g, 400, 136, 500, 126, 24); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      words(g, "Finish!", 650, 200, 420, 62, BARND);
+      const sag = (u) => 290 + Math.sin(u * Math.PI) * 70;
       g.beginPath(); for (let u = 0; u <= 1.001; u += 0.02) g.lineTo(80 + u * 1140, sag(u)); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
       const cols = [PUMP, GOLDL, RUSSET, CREAM, TEAL];
       for (let k = 0; k < 16; k++) { const u0 = (k + 0.1) / 16, u1 = (k + 0.9) / 16, um = (u0 + u1) / 2; path(g, [[80 + u0 * 1140, sag(u0)], [80 + u1 * 1140, sag(u1)], [80 + um * 1140, sag(um) + 74]]); fs(g, cols[k % 5], 5); }
-      rr(g, 420, 330, 460, 110, 22); fs(g, TRIM, 8);
-      g.save(); rr(g, 420, 330, 460, 110, 22); g.clip(); for (let k = 0; k < 18; k++) for (let j = 0; j < 2; j++) if ((k + j) % 2 === 0) { g.fillStyle = O; g.fillRect(420 + k * 26, 330 + j * 13, 26, 13); } g.restore();
-      words(g, "Finish!", 650, 398, 400, 58, BARND);
-      g.beginPath(); g.moveTo(560, 330); g.lineTo(560, sag(0.42) + 10); g.moveTo(740, 330); g.lineTo(740, sag(0.58) + 10); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
     }, 1.2);
   }
   // a lane buoy on the millpond: a little round float, red and cream, with a knob on top
@@ -1285,7 +1344,7 @@ window.FARM = (() => {
       }
     } else if (z !== "maze") litter(g, x1, y1, w1, x2, y2, w2, i, W, z);
     if (z === "maze") pair(g, x1, y1, w1, x2, y2, w2, 1.2, 1.55, "rgba(90,60,20,.22)");   // the corn's shade on the ground
-    if (s.cobble) { cobbleRoad(g, s, x1, y1, w1, x2, y2, w2, o); return; }
+    if (s.lane) { farmLane(g, s, x1, y1, w1, x2, y2, w2, o); return; }
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, VERGE);
     pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
@@ -1297,38 +1356,31 @@ window.FARM = (() => {
     window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
     pads(g, s, x1, y1, w1, x2, y2, w2);
   }
-  // (round 2) THE MOSSY COBBLED LANE through the farm market up to the hen house: rows of warm sandstone setts laid in
-  // a running bond, each with a lit top edge, moss in the joints, an edging of long kerb stones
-  const SETT = ["#dcc6a2", "#cfb58e", "#e6d3b2", "#c8aa84", "#d6bd96"], JOINT = "#8f8a64", MOSSC = ["#94b45a", "#7fa04c", "#a9c46a"];
-  function cobbleRoad(g, s, x1, y1, w1, x2, y2, w2, o) {
+  // (round 3) THE FARM LANE through the market up to the hen house (Jaime: moss and fancy setts didn't fit a dry farm):
+  // packed warm earth, two darker wheel ruts, a strip of dry grass along the crown, straw and pebbles strewn about, grassy
+  // verges with tufts
+  const EARTH = ["#d2a066", "#caa062"], RUT = "rgba(130,80,40,.28)", CROWN = ["#c9b05e", "#bfa656"], VERGEG = ["#b9b45a", "#aaa852"];
+  function farmLane(g, s, x1, y1, w1, x2, y2, w2, o) {
     const i = s.i, dy = y1 - y2;
-    pair(g, x1, y1, w1, x2, y2, w2, 1.12, 1.2, MOSSC[1]);   // a mossy verge
-    pair(g, x1, y1, w1, x2, y2, w2, 1, 1.12, i % 3 === 0 ? "#b8a284" : "#c9b394");   // long edging stones
-    if (dy > 3) pair(g, x1, y1, w1, x2, y2, w2, 1, 1.004 + o, JOINT);
-    pair(g, x1, y1, w1, x2, y2, w2, 1.12, 1.12 + o, O);
-    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, JOINT);
-    if (dy < 3) {   // far off: the setts' colour with a joint line across now and then
-      if (dy > 1.2) { const pc = 0.3; poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1 + (x2 + w2 - x1 - w1) * (1 - pc), y1 + (y2 - y1) * (1 - pc), x1 - w1 + (x2 - w2 - x1 + w1) * (1 - pc), y1 + (y2 - y1) * (1 - pc), i % 2 ? "#cdb690" : "#d3bc97"); }
-      else poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, i % 2 ? "#cdb690" : "#d3bc97");
-      return;
+    pair(g, x1, y1, w1, x2, y2, w2, 1, 1.22, VERGEG[Math.floor(i / 3) % 2]);   // the grassy verge
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, EARTH[Math.floor(i / 4) % 2]);
+    pair(g, x1, y1, w1, x2, y2, w2, 0.97, 1.0, "rgba(120,80,40,.22)");   // a soft dark edge where the earth meets the grass
+    pair(g, x1, y1, w1, x2, y2, w2, 0.36, 0.56, RUT);   // the wheel ruts
+    if (dy > 1.4) pair(g, x1, y1, w1, x2, y2, w2, 0.4, 0.43, "rgba(110,65,30,.25)");
+    poly(g, x1 - w1 * 0.07, y1, x1 + w1 * 0.07, y1, x2 + w2 * 0.07, y2, x2 - w2 * 0.07, y2, CROWN[Math.floor(i / 2) % 2]);   // dry grass along the crown
+    if (dy < 1.2) { pads(g, s, x1, y1, w1, x2, y2, w2); return; }
+    const P = (pc, u) => [lerp(x1, x2, pc) + u * lerp(w1, w2, pc), lerp(y1, y2, pc)];
+    // straw wisps and pebbles: a few short strokes and dots, different on every piece
+    g.lineWidth = Math.max(0.8, w1 * 0.006); g.lineCap = "round";
+    for (let k = 0; k < 5; k++) {
+      const h1 = hsh(i * 11 + k), h2 = hsh(i * 13 + k + 5), u = (h1 * 2 - 1) * 0.95, [x, y] = P(h2, u), L = lerp(w1, w2, h2) * (0.03 + hsh(i + k * 7) * 0.03);
+      if (k < 3) { g.strokeStyle = k % 2 ? HAYL : HAY; g.beginPath(); g.moveTo(x - L, y); g.lineTo(x + L, y - L * 0.2 * (k - 1)); g.stroke(); }
+      else if (dy > 3) { g.fillStyle = k % 2 ? "#e8d2b0" : "#a88a6a"; g.beginPath(); g.ellipse(x, y, L * 0.4, Math.max(0.5, Math.min(dy * 0.2, L * 0.2)), 0, 0, Math.PI * 2); g.fill(); }
     }
-    const rows = dy > 24 ? 3 : dy > 10 ? 2 : 1, n = 9, P = (pc, u) => [lerp(x1, x2, pc) + u * lerp(w1, w2, pc), lerp(y1, y2, pc)];
-    const paths = SETT.map(() => new Path2D()), tops = new Path2D(), moss = new Path2D();
-    const quad = (pt, pa, pb, ua, ub) => { const a = P(pa, ua), b = P(pa, ub), c = P(pb, ub), d = P(pb, ua); pt.moveTo(a[0], a[1]); pt.lineTo(b[0], b[1]); pt.lineTo(c[0], c[1]); pt.lineTo(d[0], d[1]); pt.closePath(); };
-    for (let r = 0; r < rows; r++) {
-      const pa = r / rows, pb = (r + 1) / rows, gp = (pb - pa) * 0.12, off = ((i * rows + r) % 2) * 0.5, gu = 0.022;
-      for (let k = -1; k < n; k++) {
-        let ua = -1 + (k + off) * 2 / n, ub = ua + 2 / n; ua = Math.max(-1, ua) + gu * 0.5; ub = Math.min(1, ub) - gu * 0.5; if (ub <= ua) continue;
-        const hv = hsh(i * 31 + r * 7 + k);
-        quad(paths[(hv * SETT.length) | 0], pa + gp * 0.5, pb - gp * 0.5, ua, ub);
-        if (dy > 8) quad(tops, pb - gp * 0.5 - (pb - pa) * 0.22, pb - gp * 0.5, ua + gu * 0.3, ub - gu * 0.3);   // the near (lit) top edge of each sett
-        if (dy > 4 && hv > 0.72) quad(moss, pa, pb, ub - gu * 0.2, ub + gu * 1.4);   // moss creeping in the joint beside it
-        if (dy > 4 && hv < 0.16) quad(moss, pb - gp * 1.2, pb + gp * 0.4, ua, ua + (ub - ua) * 0.6);
-      }
+    if (dy > 3 && i % 3 === 0) for (const sd of [-1, 1]) {   // grass tufts on the verge
+      const [x, y] = P(0.5, sd * (1.08 + hsh(i + sd) * 0.08)), L = w1 * 0.025;
+      g.strokeStyle = "#8f9a46"; g.beginPath(); for (const a of [-0.5, 0, 0.5]) { g.moveTo(x, y); g.lineTo(x + a * L, y - L * 1.4); } g.stroke();
     }
-    paths.forEach((pt, k) => { g.fillStyle = SETT[k]; g.fill(pt); });
-    g.fillStyle = "rgba(255,248,230,.4)"; g.fill(tops);
-    g.fillStyle = MOSSC[i % 3]; g.fill(moss);
     pads(g, s, x1, y1, w1, x2, y2, w2);
   }
   // boost pads: a russet pad, chevrons in harvest colours lighting up one after another
@@ -1411,6 +1463,13 @@ window.FARM = (() => {
       g.globalAlpha = 1;
       return true;
     }
+    if (k === "f_mill") {   // the old farm mill: its sails turning slowly
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP.f_mill, sx, sy, ww, clip);
+      const u = ww / MILL.w, top = sy - ww * MILL.h / MILL.w, hy = top + MILL.hub[1] * u, r = 450 * u * 1.05;
+      if (hy - r < clip && ww > 3) { const cl = KIT().clipTo(g, clip); g.save(); g.translate(sx, hy); g.rotate(t * 0.5 + (sp.ph || 0)); g.drawImage(SP.f_sails, -r, -r, r * 2, r * 2); g.restore(); if (cl) g.restore(); }
+      g.globalAlpha = 1; return true;
+    }
     if (k === "wpump") {   // the wind pump: the fan turning, gusting a little
       draw(SP.wpump, sx, sy, ww, clip);
       const u = ww / WP.w, top = sy - ww * WP.h / WP.w;
@@ -1444,7 +1503,7 @@ window.FARM = (() => {
     if (k === "pboat") {   // a pumpkin boat racing downstream: bobbing, its flag flapping, a splash at the bow, a wake behind
       const span = sp.hi - sp.lo, q = mod(t * sp.v + sp.ph, span), x = sp.lo + q, hwp = ww * 1300 / 1400; ww *= sp.s || 1;
       let a = clamp(Math.min(q, span - q) / 1.5, 0, 1);
-      if (sp.lo < 0) a *= clamp((Math.abs(x) - 2.6) / 0.6, 0, 1);   // under the bridge: it passes behind the portal
+      if (sp.lo < 0) a *= clamp((Math.abs(x) - 2.6) / 0.25, 0, 1);   // under the bridge: it slips behind the portal (a quick fade, so no see-through ghosts)
       if (a <= 0.01 || ww < 2) return true;
       const bx = sx + x * hwp; if (bx + ww < 0 || bx - ww > g.canvas.width / DPR) return true;
       const by = sy + Math.sin(t * 2.2 + sp.ph) * ww * 0.02, rot = Math.sin(t * 1.7 + sp.ph * 2) * 0.05, h = ww * PB.h / PB.w, u = ww / PB.w;
@@ -1534,7 +1593,7 @@ window.FARM = (() => {
   // ---------- atmosphere over the view: falling leaves swirling, fireflies in the maze, sunbeams in the hen house ----------
   let fxSeed = 17; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
   const leaves = [], flies = [];
-  let last = 0, inBarn = 0, inMaze = 0, prevZone = "", flurry = null, CHICKS = null, FEATHERS = null;
+  let last = 0, inBarn = 0, inMaze = 0, prevZone = "", flurry = null, CHICKS = null, FEATHERS = null, COVER = null;
   const RMF = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
   // (round 2, Jaime's idea) THE CHICK CLOUD: as you drive in through the hen house door, a flurry of chicks flutters up and
   // feathers drift down, filling the view for about a second, then it clears. Reduced motion: a few, drifting gently.
@@ -1545,6 +1604,8 @@ window.FARM = (() => {
       P.push({ c: 1, x: cx + Math.cos(a) * W * 0.62 * d, y: cy + Math.sin(a) * H * 0.62 * d, vx: Math.cos(a) * W * sp, vy: Math.sin(a) * H * sp - H * 0.3, s: H * (near ? 0.09 + rand() * 0.07 : 0.04 + rand() * 0.04), g: RMF ? 0.3 : 1.2 + rand() * 1.2, ph: rand() * 6, f: rand() < 0.5 ? 1 : -1, d: rand() * 0.16, k: (rand() * 2) | 0 });
     }
     for (let k = 0; k < nF; k++) P.push({ c: 0, x: rand() * W, y: -H * 0.15 + rand() * H * 1.05, vx: (rand() - 0.5) * W * 0.35, vy: H * (0.08 + rand() * 0.22), s: H * (0.025 + rand() * 0.05), g: RMF ? 0.1 : 0.7 + rand() * 0.8, ph: rand() * 6, r: rand() * 6, spin: (rand() - 0.5) * 5, d: rand() * 0.18, k: (rand() * 3) | 0 });
+    if (!RMF) for (let k = 0; k < 5; k++) { const sd = k % 2 ? 1 : -1;   // a few huge chicks right up at the camera, sweeping across
+      P.push({ c: 1, x: W / 2 - sd * W * (0.1 + rand() * 0.3), y: H * (0.25 + rand() * 0.5), vx: sd * W * (0.9 + rand() * 0.6), vy: -H * (0.2 + rand() * 0.3), s: H * (0.2 + rand() * 0.08), g: 0.3, ph: rand() * 6, f: sd, d: 0.12 + k * 0.08, k: k % 2 }); }
     P.sort((p, q) => p.s - q.s);   // small (far) ones first, the big near ones over them
     flurry = { t: 0, P, dur: RMF ? 1.1 : 0.9 };
   }
@@ -1554,8 +1615,19 @@ window.FARM = (() => {
     const puff = Math.sin(clamp(F.t / F.dur, 0, 1) * Math.PI) * (RMF ? 0.1 : 0.34);   // a warm haze of straw dust kicked up
     if (puff > 0.005) { g.fillStyle = `rgba(255,236,190,${(puff * out).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     const T0 = g.getTransform();
+    // (round 3) the white-out: for a moment a solid wall of fluff (one baked sheet of packed chicks and feathers) fills the
+    // screen edge to edge, rushing at you, then it falls away; the swarm and a few huge near chicks flutter over it
+    let full = false;
+    if (!RMF && COVER) {
+      const t = F.t, cv = t < 0.2 ? 0 : t < 0.32 ? (t - 0.2) / 0.12 : t < 0.62 ? 1 : clamp(1 - (t - 0.62) / 0.22, 0, 1);
+      if (cv > 0.01) {
+        const z = 1.08 + (t - 0.2) * 0.6, cw = Math.max(W / COVER.width, H / COVER.height) * z, dw = COVER.width * cw, dh = COVER.height * cw;
+        g.globalAlpha = cv; g.drawImage(COVER, (W - dw) / 2, (H - dh) / 2 - (t - 0.2) * H * 0.15, dw, dh); g.globalAlpha = 1;
+        full = cv > 0.97;
+      }
+    }
     for (const p of F.P) {
-      const lt = F.t - p.d; if (lt < 0) continue;
+      const lt = F.t - p.d; if (lt < 0 || (full && p.s < H * 0.06)) continue;   // behind the solid sheet the small ones can't be seen
       const fin = clamp(lt / 0.12, 0, 1) * out;
       if (p.c) {   // a chick: bursting out and up past you, growing as it passes, wings flapping
         const grow = RMF ? 1 : 1 + lt * p.g;
@@ -1639,6 +1711,7 @@ window.FARM = (() => {
     for (let v = 0; v < 2; v++) { SP["apple" + v] = M(appleTree(v)); SP["patch" + v] = M(patch(v)); SP["sunf" + v] = M(sunflowers(v)); }
     SP.scareL = M(scarecrowSign(-1)); SP.scareR = M(scarecrowSign(1)); SP.scarecrow = M(scarecrow());
     SP.bales = M(bales()); SP.roll = M(roll()); SP.shock = M(shock()); SP.leaves = M(leafPile()); SP.crate = M(crate()); SP.reeds = M(reeds());
+    SP.f_mill = M(millTower()); SP.f_sails = millSails();
     SP.f_stall0 = M(stall(0)); SP.f_stall1 = M(stall(1)); SP.f_bigtree = SP.apple1;
     SP.fence = M(fence()); SP.wagon = M(wagon()); SP.cider = M(cider()); SP.wpump = M(pumpTower()); SP.wfan = M(pumpFan()); SP.silo = M(silo());
     SP.nope = M(nope()); SP.hay = M(hayPile()); SP.pumps = M(pumpsPile()); SP.rbale = M(roadBale()); SP.tractor = tractor();
@@ -1672,11 +1745,20 @@ window.FARM = (() => {
       c.strokeStyle = c1; c.lineWidth = 1.2; for (let k = -12; k < 12; k += 5) { c.beginPath(); c.moveTo(0, k); c.lineTo(6, k - 4); c.moveTo(0, k); c.lineTo(-5, k - 4); c.stroke(); }
       c.beginPath(); c.moveTo(0, -18); c.lineTo(0, 22); c.strokeStyle = "rgba(122,78,50,.8)"; c.lineWidth = 1.4; c.stroke();
     }, 2));
+    COVER = A.bake(960, 540, (c) => {   // the white-out sheet: packed chicks and feathers over a warm fluffy ground, no gaps
+      const gr = c.createRadialGradient(480, 270, 40, 480, 270, 560); gr.addColorStop(0, "#fff6cc"); gr.addColorStop(1, "#ffe48a"); c.fillStyle = gr; c.fillRect(0, 0, 960, 540);
+      let sd2 = 77; const r2 = () => ((sd2 = (sd2 * 9301 + 49297) % 233280) / 233280);
+      for (let k = 0; k < 90; k++) { c.beginPath(); c.arc(r2() * 960, r2() * 540, 40 + r2() * 50, 0, Math.PI * 2); c.fillStyle = k % 2 ? "rgba(255,236,150,.7)" : "rgba(255,250,225,.7)"; c.fill(); }   // fluff
+      for (let pass = 0; pass < 3; pass++) for (let y = -40; y < 580; y += 95) for (let x = -40 + (pass % 2) * 55; x < 1000; x += 110) {
+        const s = 70 + r2() * 60, im = r2() < 0.75 ? CHICKS[(r2() * 4) | 0] : FEATHERS[(r2() * 3) | 0];
+        c.save(); c.translate(x + (r2() - 0.5) * 60, y + (r2() - 0.5) * 50); c.rotate((r2() - 0.5) * 0.8); if (r2() < 0.5) c.scale(-1, 1); c.drawImage(im, -s, -s, s * 2, s * 2); c.restore();
+      }
+    }, 1);
     LEAVES = LEAFC.map((col, k) => A.bake(32, 32, (c) => {
       if (k % 2) maple(c, 16, 16, 13, col, 0, 1.6);
       else { c.translate(16, 16); c.rotate(0.6); c.beginPath(); c.moveTo(-13, 0); c.quadraticCurveTo(0, -9, 13, 0); c.quadraticCurveTo(0, 9, -13, 0); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = "rgba(122,78,50,.8)"; c.lineWidth = 1.4; c.stroke(); }
     }, 1));
-    Object.assign(WORLD_W, { f_stall0: 2000, f_stall1: 2000, f_bigtree: 3900, barn: 9000, bring: 1300, cring: 1300, cport: 6000, mgate: 6400, house: 6200,
+    Object.assign(WORLD_W, { f_mill: 4200, f_stall0: 2000, f_stall1: 2000, f_bigtree: 3900, barn: 9000, bring: 1300, cring: 1300, cport: 6000, mgate: 6400, house: 6200,
       corn0: 1800, corn1: 1800, corn2: 1800, f_corn3: 1750, f_corn4: 1800, f_lantern: 720, f_tallsun: 1150, pumpkin0: 520, pumpkin1: 520, pumpkin2: 520,
       apple0: 2300, apple1: 2300, patch0: 1500, patch1: 1500, sunf0: 760, sunf1: 760, scareL: 1250, scareR: 1250, scarecrow: 1100,
       bales: 1100, roll: 900, shock: 900, leaves: 700, crate: 600, reeds: 600, fence: 1500, wagon: 2100, cider: 2300,
