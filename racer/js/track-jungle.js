@@ -143,6 +143,18 @@
       if (rnd() < 0.05) S(i, "root", side * (2.3 + rnd() * 1.4));
     }
   }
+  // (Mr. Picky round 2) a fuller midground on the floor: bamboo lantern posts light the path through the clearing to the
+  // great tree, and mossy logs and stumps (low, so the tree still towers up ahead) fill the open stretches
+  { const h = (n) => { const v = Math.sin(n * 91.7 + 5.1) * 43758.5453; return v - Math.floor(v); };
+    for (let i = at.glade - 80, k = 0; i < at.gate + 30; i += 11, k++) S(i, "jlant", (k % 2 ? 1 : -1) * 1.85, { c: k % 4, ph: k * 1.3 });
+    for (let i = at.glade - 76, k = 0; i < at.gate - 6; i += 17, k++) S(i, k % 3 === 1 ? "jstump" : "jlog", (k % 2 ? -1 : 1) * (2.7 + h(i) * 1.8));
+    range(0, N, (s, i) => {
+      if (s.zone !== "floor" || (i >= at.glade - 80 && i < at.gate + 30) || i % 23 !== 7) return;
+      S(i, h(i * 1.3) < 0.6 ? "jlog" : "jstump", (h(i) < 0.5 ? -1 : 1) * (2.9 + h(i * 2.1) * 2.6));
+    });
+    for (const i of [at.start + 30, at.ferns + 70, at.bugs + 90, at.floor2 + 40, at.home + 80]) for (const sd of [-1, 1]) S(i, "jlant", sd * 1.85, { c: (i + sd) & 3, ph: i * 0.7 });
+    // up in the canopy: more neighbours' treetops further out, so the view over the crowns is full, not open air
+    range(at.branch, at.drop, (s, i) => { if (s.zone !== "gap" && i % 9 === 4) S(i, "canopy" + (i % 2), (h(i) < 0.5 ? -1 : 1) * (5.5 + h(i * 3.7) * 5), { sunk: true }); }); }
   // vines hanging across the road from the trees overhead (they sway), on the floor
   [at.start + 60, at.ferns + 50, at.falls + 90, at.bugs + 40, at.bugs + 150, at.floor2 + 70, at.home + 40].forEach((i, k) => S(i, "vines" + (k % 2), 0, { wide: true, ph: k * 1.7 }));
   // bend signs on the outside of the floor's proper bends

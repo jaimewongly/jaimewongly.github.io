@@ -145,6 +145,12 @@
   balloon(at.meadow + 40, 6, 2600, 0); balloon(at.meadow + 100, -7.5, 3800, 1);
   balloon(at.grand + 70, -4.5, 3200, 2); balloon(at.grand + 120, 5.2, 4800, 0); balloon(at.grand + 190, -6.5, 5400, 1); balloon(at.grand + 230, 4.2, 2400, 2);
   balloon(at.rope2 + 50, 5.5, 3000, 1); balloon(at.isle5 + 60, -6, 4200, 2);
+  // (Mr. Picky round 2) garden lamps with flower baskets along the islands' roads, a fuller midground between the trees
+  for (let i = 9, k = 0; i < N; i += 16) {
+    const s = seg(i); if (s.deck || s.zone !== "isle") continue;
+    const side = k++ % 2 ? 1 : -1; if ((side < 0 ? s.edgeL : s.edgeR) < 1.95) continue;
+    S(i, "slamp", side * 1.72, { ph: i * 0.7 });
+  }
   // the meadow isle's cloud houses
   for (const [k, x, v] of [[10, 3.2, 0], [26, -3.4, 1], [52, 3.6, 1], [78, -3.2, 0], [104, 3.3, 0]]) S(at.meadow + k, "chouse" + v, x);
   for (const [k, x, v] of [[30, -3.4, 1], [66, 3.5, 0]]) S(at.isle4 + k, "chouse" + v, x);
