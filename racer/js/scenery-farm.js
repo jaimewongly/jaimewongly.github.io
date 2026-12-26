@@ -1623,10 +1623,11 @@ window.FARM = (() => {
     let full = false;
     if (!RMF && COVER) {
       const t = F.t, cv = t < 0.2 ? 0 : t < 0.32 ? (t - 0.2) / 0.12 : t < 0.62 ? 1 : clamp(1 - (t - 0.62) / 0.22, 0, 1);
-      if (cv > 0.01) {
-        const z = 1.08 + (t - 0.2) * 0.6, cw = Math.max(W / COVER.width, H / COVER.height) * z, dw = COVER.width * cw, dh = COVER.height * cw;
-        g.globalAlpha = cv; g.drawImage(COVER, (W - dw) / 2, (H - dh) / 2 - (t - 0.2) * H * 0.15, dw, dh); g.globalAlpha = 1;
-        full = cv > 0.97;
+      if (cv > 0.01) {   // (audit 2026-12-25) solid all the time, never see-through: it rushes in from the door (growing), then falls away down out of view
+        const ein = t < 0.32 ? cv : 1, eo = t > 0.62 ? 1 - cv : 0, z = (0.35 + 0.73 * ein * ein * (3 - 2 * ein)) + Math.max(0, t - 0.32) * 0.6;
+        const cw = Math.max(W / COVER.width, H / COVER.height) * z, dw = COVER.width * cw, dh = COVER.height * cw;
+        g.drawImage(COVER, (W - dw) / 2, (H - dh) / 2 - Math.max(0, t - 0.32) * H * 0.15 + eo * eo * H * 1.25, dw, dh);
+        full = ein >= 1 && eo < 0.03;
       }
     }
     for (const p of F.P) {
@@ -1635,14 +1636,14 @@ window.FARM = (() => {
       if (p.c) {   // a chick: bursting out and up past you, growing as it passes, wings flapping
         const grow = RMF ? 1 : 1 + lt * p.g;
         p.x += p.vx * dt; p.y += p.vy * dt; p.vy += H * 0.35 * dt;
-        const s = p.s * grow * 1.5, flap = Math.sin(now * 28 + p.ph) > 0 ? 0 : 1, im = CHICKS[p.k * 2 + flap];
+        const s = p.s * grow * 1.5 * fin, flap = Math.sin(now * 28 + p.ph) > 0 ? 0 : 1, im = CHICKS[p.k * 2 + flap];
         if (p.x < -s || p.x > W + s || p.y < -s || p.y > H + s) continue;
-        g.globalAlpha = fin; g.setTransform(T0); g.translate(p.x, p.y + Math.sin(now * 9 + p.ph) * s * 0.1); g.scale(p.f, 1);
+        if (s < 1) continue; g.setTransform(T0); g.translate(p.x, p.y + Math.sin(now * 9 + p.ph) * s * 0.1); g.scale(p.f, 1);   // solid chicks: they pop in and out by size, never see-through
         g.drawImage(im, -s, -s, s * 2, s * 2);
       } else {     // a feather: drifting down, rocking side to side
         p.ph += dt * p.g * 3; p.r += p.spin * dt * 0.4; p.y += p.vy * dt; p.x += (p.vx + Math.sin(p.ph) * W * 0.06) * dt;
-        const s = p.s * (RMF ? 1 : 1 + lt * p.g * 0.5);
-        g.globalAlpha = fin * 0.95; g.setTransform(T0); g.translate(p.x, p.y); g.rotate(p.r + Math.sin(p.ph) * 0.5); g.drawImage(FEATHERS[p.k], -s, -s, s * 2, s * 2);
+        const s = p.s * (RMF ? 1 : 1 + lt * p.g * 0.5) * fin; if (s < 1) continue;
+        g.setTransform(T0); g.translate(p.x, p.y); g.rotate(p.r + Math.sin(p.ph) * 0.5); g.drawImage(FEATHERS[p.k], -s, -s, s * 2, s * 2);
       }
     }
     g.setTransform(T0);
