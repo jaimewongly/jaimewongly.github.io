@@ -116,14 +116,18 @@
   });
   // the rooftops: a parapet with fairy lights along each edge, water towers, chimneys, skylights, vents and the next
   // buildings' tops past the parapet (brick, stone, domes, mansards), all at different heights
+  const PV = [0, 1, 0, 2, 1, 0, 2];
   const roofs = (a, b, opt) => {
     for (let i = a; i < b; i++) {
       const s = seg(i), k = i - a; if (!s.roof || s.gap) continue;
-      if (k % 3 === 0) { S(i, "cypar", -(s.roof + 0.04)); S(i, "cypar", s.roof + 0.04); }
+      // the parapet takes turns: fairy lights on posts, a fairy-lit railing, a flower box with ivy
+      if (k % 3 === 0) { const q = Math.floor(i / 3); S(i, "cypar", -(s.roof + 0.04), { v: PV[q % 7] }); S(i, "cypar", s.roof + 0.04, { v: PV[(q + 3) % 7] }); }
+      // just inside the parapet: pots of plants, old pipes with a valve wheel, a fan unit, now one side, now the other
+      if (k % 13 === 5 && seg(i + 2).roof && !seg(i + 2).gap) S(i, ["cypots", "cypipe", "cyfan", "cypots", "cyfan", "cypipe"][(k / 13 | 0) % 6], (Math.floor(k / 13) % 2 ? 1 : -1) * (s.roof - 0.06), { ph: rnd() * 6 });
       if (opt && opt.bare) continue;
-      if (k % 40 === 6) S(i, "cybldg" + ((k / 40 + (opt ? opt.v : 0)) % 6 | 0), -(5.2 + rnd() * 2.4), { seg: i, ph: rnd() * 6 });
-      if (k % 40 === 26) S(i, "cybldg" + ((k / 40 + 3 + (opt ? opt.v : 0)) % 6 | 0), 5.2 + rnd() * 2.4, { seg: i, ph: rnd() * 6 });
-      if (k % 52 === 14) S(i, "cywtower", (k % 104 === 14 ? -1 : 1) * (2.5 + rnd() * 0.6), { seg: i });
+      if (k % 28 === 6) S(i, "cybldg" + ((k / 28 + (opt ? opt.v : 0)) % 6 | 0), -(5.0 + rnd() * 2.6), { seg: i, ph: rnd() * 6 });
+      if (k % 28 === 20) S(i, "cybldg" + ((k / 28 + 3 + (opt ? opt.v : 0)) % 6 | 0), 5.0 + rnd() * 2.6, { seg: i, ph: rnd() * 6 });
+      if (k % 44 === 14) S(i, "cywtower", (k % 88 === 14 ? -1 : 1) * (2.5 + rnd() * 0.6), { seg: i });
       if (k % 18 === 9) { const r = rnd(); S(i, r < 0.3 ? "cychim" : r < 0.55 ? "cyvent" : r < 0.8 ? "cyskylight" : "cyplanter", (k % 36 === 9 ? 1 : -1) * (1.95 + rnd() * 0.35), { ph: rnd() * 6 }); }
     }
   };

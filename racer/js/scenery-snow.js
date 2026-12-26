@@ -30,6 +30,7 @@ window.SNOWY = (() => {
   const lerp = (a, b, p) => a + (b - a) * p;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const mod = (v, m) => ((v % m) + m) % m;
+  const RMS = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
   let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
   const KIT = () => window.SCENE.kit;
   const shadow = (g, x, y, rx, ry) => { ell(g, x, y, rx, ry); g.fillStyle = "rgba(70,70,130,.16)"; g.fill(); };
@@ -533,10 +534,28 @@ window.SNOWY = (() => {
       seed = 17 + v * 11;
       g.translate(0, 200); const HH = 1000;
       const tops = [0, 1, 2, 3, 4, 5].map((k) => [k * 100, 40 + rnd() * 50]); tops[0][1] = tops[5][1] = 70;
-      const shape = () => { g.beginPath(); g.moveTo(-10, HH); g.lineTo(-10, tops[0][1]); for (let k = 0; k < 5; k++) { const [x0, y0] = tops[k], [x1, y1] = tops[k + 1]; g.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) - 26, x1 + (k === 4 ? 10 : 0), y1); } g.lineTo(HILL.w + 10, HH); g.closePath(); };
+      // the sides wander in and out like snowy outcrops (so where one panel overlaps the next it reads as a ridge of the
+      // hill, not the edge of a board)
+      const edge = (y, d) => (d < 0 ? 4 : HILL.w - 4) - d * (8 + 9 * Math.sin(y * 0.021 + v * 1.7 + d) + 5 * Math.sin(y * 0.057 + v));
+      const shape = () => { g.beginPath(); g.moveTo(edge(HH, -1), HH); for (let y = HH; y > tops[0][1] + 20; y -= 30) g.lineTo(edge(y, -1), y); g.lineTo(0, tops[0][1]); for (let k = 0; k < 5; k++) { const [x0, y0] = tops[k], [x1, y1] = tops[k + 1]; g.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) - 26, x1, y1); } for (let y = tops[5][1] + 20; y <= HH; y += 30) g.lineTo(edge(y, 1), y); g.closePath(); };
       g.save(); shape(); g.clip();
       const gr = g.createLinearGradient(0, 0, 0, HH); gr.addColorStop(0, "#f4f6ff"); gr.addColorStop(1, "#d9def4"); g.fillStyle = gr; g.fillRect(0, -10, HILL.w, HH + 10);
-      g.strokeStyle = "rgba(150,160,210,.45)"; g.lineWidth = 5; for (let k = 0; k < 7; k++) { const y = 160 + k * 120 + rnd() * 40; g.beginPath(); g.moveTo(-10, y); g.quadraticCurveTo(HILL.w * (0.3 + rnd() * 0.4), y - 30 + rnd() * 60, HILL.w + 10, y + (rnd() - 0.5) * 40); g.stroke(); }   // drifts
+      // the slope in snowy terraces: each ledge a scalloped lip of snow catching the light, a soft blue shadow under it,
+      // little rock teeth and tufts peeking out; a shaded side; sparkles; a trail of footprints zigzagging up
+      g.fillStyle = "rgba(120,130,200,.12)"; g.fillRect(HILL.w * 0.62, -10, HILL.w * 0.4, HH + 10);
+      for (let y = 110 + rnd() * 40, k = 0; y < HH - 60; y += 95 + rnd() * 40, k++) {
+        const pts = []; for (let x = -30; x <= HILL.w + 30; x += 46) pts.push([x, y + Math.sin(x * 0.013 + k * 1.9) * 16 + (rnd() - 0.5) * 10]);
+        g.beginPath(); pts.forEach(([x, yy], j) => (j ? g.lineTo(x, yy) : g.moveTo(x, yy))); for (let j = pts.length - 1; j >= 0; j--) g.lineTo(pts[j][0], pts[j][1] + 46 + Math.sin(j * 1.3 + k) * 8); g.closePath(); g.fillStyle = "rgba(150,160,220,.34)"; g.fill();
+        g.beginPath(); pts.forEach(([x, yy], j) => (j ? g.lineTo(x, yy) : g.moveTo(x, yy))); for (let j = pts.length - 1; j >= 0; j--) g.lineTo(pts[j][0], pts[j][1] + 16); g.closePath(); g.fillStyle = "rgba(150,160,220,.3)"; g.fill();
+        for (let j = 0; j < 3; j++) if (rnd() < 0.7) { const x = 30 + rnd() * (HILL.w - 60), yy = y + 26 + Math.sin(x * 0.013 + k * 1.9) * 16, rw = 18 + rnd() * 22;   // rock teeth
+          g.beginPath(); g.moveTo(x - rw, yy + 14); g.lineTo(x - rw * 0.5, yy - rw * 0.5); g.lineTo(x + rw * 0.3, yy - rw * 0.6); g.lineTo(x + rw, yy + 14); g.closePath(); fs(g, ["#aaa4c2", STONE, "#c1bcd6"][j], 4); }
+        g.beginPath(); g.moveTo(pts[0][0], pts[0][1] + 6);
+        for (let j = 0; j < pts.length - 1; j++) { const [xa, ya] = pts[j], [xb, yb] = pts[j + 1]; g.quadraticCurveTo((xa + xb) / 2, Math.min(ya, yb) - 16, xb, yb + 6); }
+        for (let j = pts.length - 1; j >= 0; j--) g.lineTo(pts[j][0], pts[j][1] + 12); g.closePath(); g.fillStyle = SNOW; g.fill(); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = 4; g.stroke();
+        for (let j = 0; j < 2; j++) if (rnd() < 0.6) { const x = 30 + rnd() * (HILL.w - 60); icicles(g, x - 30, x + 30, y + 14 + Math.sin(x * 0.013 + k * 1.9) * 16, 22, 3, k * 3 + j); }
+      }
+      for (let k = 0; k < 9; k++) { const x = 220 + Math.sin(k * 1.4) * 140 + (k % 2 ? 14 : -14), y = HH - 80 - k * 95; ell(g, x, y, 9, 6); g.fillStyle = "rgba(130,140,210,.5)"; g.fill(); }   // footprints
+      g.fillStyle = "#ffffff"; for (let k = 0; k < 26; k++) { const x = rnd() * HILL.w, y = rnd() * HH, r = 4 + rnd() * 6; g.fillRect(x - r, y - 1.2, r * 2, 2.4); g.fillRect(x - 1.2, y - r, 2.4, r * 2); }   // sparkle
       for (let k = 0; k < 4; k++) {   // rock outcrops: rounded boulders, a darker side, cracks, a snow cap, a few icicles
         const cx = 60 + rnd() * 380, cy = 220 + k * 200 + rnd() * 60, rw = 70 + rnd() * 60, rh = 46 + rnd() * 30, pts = [];
         for (let j = 0; j < 9; j++) { const a = Math.PI + j * Math.PI / 8; pts.push([cx + Math.cos(a) * rw * (0.85 + rnd() * 0.25), cy + Math.sin(a) * rh * (0.8 + rnd() * 0.3)]); }
@@ -561,12 +580,13 @@ window.SNOWY = (() => {
       }
       ell(g, 250, 1000, 300, 34); g.fillStyle = SNOW; g.fill();
       g.restore();
+      for (const d of [-1, 1]) { g.beginPath(); for (let y = tops[d < 0 ? 0 : 5][1] + 30; y <= HH; y += 30) g.lineTo(edge(y, d), y); g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = 5; g.stroke(); }
       const cap = []; for (let x = 0; x <= HILL.w; x += 25) { const k = Math.min(4, Math.floor(x / 100)), [x0, y0] = tops[k], [x1, y1] = tops[k + 1], q = (x - x0) / 100, cy = Math.min(y0, y1) - 26; cap.push([x, (1 - q) * (1 - q) * y0 + 2 * q * (1 - q) * cy + q * q * y1 + 14]); }
       snowCap(g, cap, 26, 6, v + 40);
       // snowy pines along the top, so the hill reads as a wooded hill from afar
       const at = (x) => cap[Math.max(0, Math.min(cap.length - 1, Math.round(x / 25)))][1];
       for (const [x, h] of [[60 + v * 23, 190], [250 - v * 17, 240], [420 + v * 9, 170]]) pine(g, x, at(x) + 4, h, h * 0.62, 5, true, v === 3 && h > 200, v);
-    }, 1);
+    }, 1.4);
   }
   function railArt() { return bake(540, 220, (g) => { for (const x of [50, 490]) { rr(g, x - 18, 50, 36, 154, 10); fs(g, WOODD, 6); } for (const y of [90, 150]) { rr(g, 30, y, 480, 26, 12); fs(g, WOOD, 6); } snowCap(g, [[24, 92], [516, 92]], 14, 4, 7); for (const x of [50, 490]) snowCap(g, [[x - 26, 54], [x + 26, 54]], 14, 4, x); ell(g, 270, 208, 260, 10); fs(g, SNOW, 4); }, 1.5); }
   // THE YETI: a cute fluffy house-style yeti, a cozy red scarf, a bobble hat, rosy cheeks, a big friendly smile.
@@ -600,7 +620,7 @@ window.SNOWY = (() => {
       rr(g, C - 176, 458, 352, 62, 30); fs(g, RED, lw * 0.8); g.save(); rr(g, C - 176, 458, 352, 62, 30); g.clip(); g.strokeStyle = REDD; g.lineWidth = 5; for (let x = C - 176; x < C + 176; x += 22) { g.beginPath(); g.moveTo(x, 458); g.lineTo(x + 8, 520); g.stroke(); } g.restore();
       rr(g, C + 70, 496, 66, 160, 20); fs(g, RED, lw * 0.8); for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(C + 82 + k * 14, 652); g.lineTo(C + 80 + k * 14, 684); g.strokeStyle = GOLD; g.lineWidth = 7; g.stroke(); }
       g.beginPath(); g.arc(C, 244, 88, Math.PI, 0); g.closePath(); fs(g, TEAL, lw * 0.8); rr(g, C - 98, 226, 196, 36, 16); fs(g, CREAM, lw * 0.8); fur(g, C, 140, 34, 32, 8, CREAM, lw * 0.7);
-    }, 1);
+    }, 1.5);
   }
   function ballsArt() { return bake(620, 380, (g) => { shadow(g, 310, 366, 280, 12); for (const [x, y, r] of [[170, 270, 96], [440, 280, 86], [300, 170, 90]]) { circ(g, x, y, r); g.fillStyle = SNOW; g.fill(); g.save(); circ(g, x, y, r); g.clip(); ell(g, x + r * 0.4, y + r * 0.5, r, r * 0.7); g.fillStyle = SNOWS; g.fill(); g.restore(); circ(g, x, y, r); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x - r * 0.2 + k * r * 0.25, y - r * 0.1 + k * r * 0.2, r * 0.18, 0.4, 2.2); g.strokeStyle = SNOWD; g.lineWidth = 5; g.stroke(); } } }, 1.25); }
   function rollBall() { return bake(240, 240, (g) => { circ(g, 120, 120, 106); g.fillStyle = SNOW; g.fill(); g.save(); circ(g, 120, 120, 106); g.clip(); ell(g, 160, 170, 100, 70); g.fillStyle = SNOWS; g.fill(); g.restore(); circ(g, 120, 120, 106); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); for (const [x, y, r] of [[80, 80, 22], [150, 110, 18], [100, 160, 20]]) { g.beginPath(); g.arc(x, y, r, 0.3, 2.6); g.strokeStyle = SNOWD; g.lineWidth = 6; g.stroke(); } }); }
@@ -717,29 +737,63 @@ window.SNOWY = (() => {
     sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, moon };
   }
   const px = (v, DPR) => Math.round(v * DPR) / DPR;
-  function aurora(g, W, horizon, t, skyX) {   // three ribbons of light rippling across the upper sky
-    const cols = [["rgba(120,255,190,", 0.2], ["rgba(110,220,255,", 0.16], ["rgba(255,150,220,", 0.13]];
+  // THE NORTHERN LIGHTS: three great curtains of light hanging across the sky, each a row of glowing rays (one baked
+  // soft ray, drawn stretched and added up) whose foot ripples along like folds of cloth, rays brightening and dimming in
+  // waves running along it; a bright hem at the foot, the colour fading up into the stars
+  let RAYS = null;
+  function bakeRays() {
+    RAYS = [["120,255,190", "200,255,225"], ["110,220,255", "200,245,255"], ["255,140,215", "255,210,240"]].map(([c, l]) => A.bake(16, 128, (x) => {
+      const gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(0.45, `rgba(${c},.35)`); gr.addColorStop(0.86, `rgba(${c},.8)`); gr.addColorStop(0.95, `rgba(${l},1)`); gr.addColorStop(1, `rgba(${c},0)`);
+      x.fillStyle = gr; x.fillRect(0, 0, 16, 128);
+      const hg = x.createLinearGradient(0, 0, 16, 0); hg.addColorStop(0, "rgba(0,0,0,1)"); hg.addColorStop(0.5, "rgba(0,0,0,0)"); hg.addColorStop(1, "rgba(0,0,0,1)");
+      x.globalCompositeOperation = "destination-out"; x.globalAlpha = 0.85; x.fillStyle = hg; x.fillRect(0, 0, 16, 128);
+    }, 1));
+  }
+  function aurora(g, W, horizon, t, skyX) {
+    if (!RAYS) bakeRays();
+    const sp = RMS ? 0.3 : 1;
+    g.save(); g.globalCompositeOperation = "lighter";
     for (let r = 0; r < 3; r++) {
-      const [c, al] = cols[r], y0 = horizon * (0.12 + r * 0.1), amp = horizon * 0.07, hh = horizon * (0.16 - r * 0.03), ph = t * (0.25 + r * 0.07) + r * 2 - skyX * 0.0016;
-      const Y = (k) => y0 + Math.sin(k * 0.55 + ph) * amp + Math.sin(k * 0.21 - ph * 0.6) * amp * 0.6;
-      g.beginPath();
-      for (let k = 0; k <= 24; k++) { const x = -20 + (W + 40) * k / 24; k ? g.lineTo(x, Y(k)) : g.moveTo(x, Y(k)); }
-      for (let k = 24; k >= 0; k--) g.lineTo(-20 + (W + 40) * k / 24, Y(k) + hh * (0.7 + 0.3 * Math.sin(k * 0.9 + ph * 1.7)));
-      g.closePath(); g.fillStyle = c + (al * (0.8 + 0.2 * Math.sin(t * 0.7 + r))).toFixed(3) + ")"; g.fill();
-      g.beginPath(); for (let k = 0; k <= 24; k++) { const x = -20 + (W + 40) * k / 24; k ? g.lineTo(x, Y(k)) : g.moveTo(x, Y(k)); }
-      g.strokeStyle = c + (al * 2.2).toFixed(3) + ")"; g.lineWidth = 2; g.stroke();
+      const n = 30, foot = horizon * (0.5 - r * 0.09), amp = horizon * (0.08 + r * 0.02), tall = horizon * (0.4 - r * 0.05), ph = t * (0.22 + r * 0.06) * sp + r * 2.3 - skyX * 0.0016, step = (W + 80) / n;
+      const Y = (k) => foot + Math.sin(k * 0.23 + ph) * amp + Math.sin(k * 0.09 - ph * 0.7 + r) * amp * 0.8;
+      for (let k = 0; k <= n; k++) {
+        const x = -40 + k * step, y = Y(k), wave = 0.5 + 0.5 * Math.sin(k * 0.5 - t * 1.6 * sp + r * 1.3), bright = (0.35 + 0.65 * wave) * (0.75 + 0.25 * Math.sin(k * 1.7 + r));
+        const h = tall * (0.7 + 0.45 * Math.sin(k * 0.31 + ph * 1.3) + 0.15 * wave);
+        g.globalAlpha = bright * [0.55, 0.42, 0.36][r]; g.drawImage(RAYS[r], x - step * 0.95, y - h, step * 1.9, h * 1.06);
+      }
     }
+    g.restore();
   }
   // the far Yeti, stomping along the far mountains now and then (behind the near hills, so you see him from the waist up)
   function farYeti(g, W, H, hy, t, off) {
     if (!SPR || !SPR.yeti || !TR) return;
     const R = window.__racer, me = R && R.player && R.player(), i = me ? TR.at(me.z).i : 0, st = TR.stretch;
     if (i >= st.climb - 40 && i < st.home) return;   // he's on the hilltop then (js/track-snow.js puts him there): one Yeti at a time
-    const per = 48, q = mod(t + 10, per) / 30; if (q > 1) return;
-    const hgt = H * 0.2, wid = hgt * YT.w / YT.h, x = off + lerp(-wid, sky.w + wid, q), stomp = Math.abs(Math.sin(t * 2.6)), y = hy + sky.h * 0.55 - hgt * (0.78 + stomp * 0.05);
+    const per = 38, q = mod(t + 10, per) / 32; if (q > 1) return;
+    const hgt = H * 0.34, wid = hgt * YT.w / YT.h, x = off + lerp(-wid, sky.w + wid, q), stomp = Math.abs(Math.sin(t * 2.6)), y = hy + sky.h * 0.55 - hgt * (0.78 + stomp * 0.05);
     for (let k = -1; k <= 1; k++) { const sx = x + k * sky.w; if (sx < -wid || sx > W + wid) continue;
       g.save(); g.translate(sx, y + hgt); g.rotate(Math.sin(t * 2.6) * 0.05); g.globalAlpha = 0.9; g.drawImage(A.pick(SPR.yeti[Math.floor(t * 1.3) % 4 ? 1 : 0], wid * DPRn), -wid / 2, -hgt, wid, hgt); g.restore(); }
     g.globalAlpha = 1;
+  }
+  // THE YETI ON YETI HILL: as you near the top of the spiral he rises into view over the hill's crest on your right, big
+  // and friendly, waving, now and then pushing a giant snowball; he stays put on the screen (true parallax for
+  // something that big and that far), and sinks back behind the hill as you start down the sled run
+  const HY = { a: 0, t: 0 };
+  function hillYeti(g, W, H, horizon, t, skyX) {
+    if (!SPR || !SPR.yeti || !TR) return;
+    const R = window.__racer, me = R && R.player && R.player(); if (!me) return;
+    const st = TR.stretch, i = TR.at(me.z).i;
+    const up = clamp((i - (st.top - 60)) / 40, 0, 1), down = clamp((i - (st.sled + 10)) / 40, 0, 1), want = i >= st.top - 60 && i < st.sled + 50 ? Math.min(up, 1 - down) : 0;
+    const dt = clamp(t - HY.t, 0, 0.2); HY.t = t; HY.a += (want - HY.a) * Math.min(1, dt * 4 || 1);
+    if (HY.a < 0.01) return;
+    const q = HY.a * HY.a * (3 - 2 * HY.a), hgt = H * 0.4, wid = hgt * YT.w / YT.h, x = W * 0.68, base = horizon + H * 0.03 + (1 - q) * hgt * 0.8;
+    const f = Math.floor(t * 0.8) % 3 === 2 ? 1 : 0, bob = Math.abs(Math.sin(t * 2.2)) * hgt * 0.02, sq = 1 + Math.sin(t * 4.4) * 0.015;
+    g.save(); g.beginPath(); g.rect(-20, -20, W + 40, horizon + 20 + H * 0.015); g.clip();
+    g.globalAlpha = Math.min(1, q * 1.4);
+    g.drawImage(GLOWI, x - wid * 0.9, base - hgt * 1.05, wid * 1.8, hgt * 1.2);
+    g.translate(x, base); g.scale(1 / sq, sq); g.rotate(Math.sin(t * 1.1) * 0.03);
+    g.drawImage(A.pick(SPR.yeti[f], wid * DPRn), -wid / 2, -hgt - bob, wid, hgt);
+    g.restore(); g.globalAlpha = 1;
   }
   // THE GIANT HOLIDAY TREE: far off over the rooftops, it slides over and grows as you near the square, then towers on
   // the inside of the loop all the way round (it follows the road's bend, smoothed, so it stays steady), and eases away
@@ -764,10 +818,21 @@ window.SNOWY = (() => {
     const hgt = BTS.h, wid = hgt * BT.w / BT.h, base = horizon + hgt * 0.035, x0 = BTS.x - wid / 2, y0 = base - hgt, u = wid / BT.w;
     if (x0 > W || x0 + wid < 0) return;
     g.globalAlpha = a;
-    const sr = 280 * u * (1 + 0.1 * Math.sin(t * 2.4));
-    g.drawImage(GLOWI, x0 + BT.star[0] * u - sr, y0 + BT.star[1] * u - sr, sr * 2, sr * 2);
+    // a warm glow round the whole tree, the star's glow and its slowly turning rays of light
+    const sx = x0 + BT.star[0] * u, sy = y0 + BT.star[1] * u, sr = 300 * u * (1 + 0.1 * Math.sin(t * 2.4));
+    g.save(); g.globalCompositeOperation = "lighter";
+    g.globalAlpha = a * 0.32; g.drawImage(GLOWI, x0 - wid * 0.25, y0 + hgt * 0.1, wid * 1.5, hgt * 0.95);
+    g.globalAlpha = a * 0.5; g.translate(sx, sy); g.rotate(RMS ? 0 : t * 0.25);
+    for (let k = 0; k < 10; k++) { const L = sr * (k % 2 ? 1.5 : 2.4) * (0.85 + 0.15 * Math.sin(t * 2 + k)); g.rotate(Math.PI / 5); g.fillStyle = "rgba(255,232,150,.55)"; g.beginPath(); g.moveTo(-sr * 0.07, 0); g.lineTo(0, -L); g.lineTo(sr * 0.07, 0); g.closePath(); g.fill(); }
+    g.restore(); g.globalAlpha = a;
+    g.drawImage(GLOWI, sx - sr, sy - sr, sr * 2, sr * 2);
     g.drawImage(A.pick(SPR.bigtree, wid * DPRn), px(x0, DPRn), px(y0, DPRn), wid, hgt);
-    if (u > 0.05) for (let k = 0; k < BT.bulbs.length; k++) { const [bx, by, c] = BT.bulbs[k]; if (Math.sin(t * 3 + k * 1.7) < 0.2) continue; const r = 30 * u; g.globalAlpha = a * 0.8; g.drawImage(GLOWI, x0 + bx * u - r, y0 + by * u - r, r * 2, r * 2); g.globalAlpha = a; g.fillStyle = BULBS[c]; g.beginPath(); g.arc(x0 + bx * u, y0 + by * u, 9 * u, 0, Math.PI * 2); g.fill(); }
+    // the lights: waves of colour chasing up the garlands, each lit bulb with its own glow
+    if (u > 0.05) { g.save(); g.globalCompositeOperation = "lighter";
+      for (let k = 0; k < BT.bulbs.length; k++) { const [bx, by, c] = BT.bulbs[k], q = Math.sin(t * 3 - k * 0.45); if (q < 0.25) continue; const r = 46 * u * (0.7 + 0.5 * q), x = x0 + bx * u, y = y0 + by * u; g.globalAlpha = a * (0.4 + 0.5 * q); g.drawImage(GLOWI, x - r, y - r, r * 2, r * 2); }
+      g.restore(); g.globalAlpha = a;
+      for (let k = 0; k < BT.bulbs.length; k++) { const [bx, by, c] = BT.bulbs[k]; if (Math.sin(t * 3 - k * 0.45) < 0.3) continue; g.fillStyle = BULBS[c]; g.beginPath(); g.arc(x0 + bx * u, y0 + by * u, 11 * u, 0, Math.PI * 2); g.fill(); g.fillStyle = "rgba(255,255,255,.8)"; g.beginPath(); g.arc(x0 + bx * u - 3 * u, y0 + by * u - 3 * u, 4 * u, 0, Math.PI * 2); g.fill(); }
+    }
     g.globalAlpha = 1;
   }
   function drawSky(g, W, H, horizon, skyX, t, DPR) {
@@ -789,6 +854,7 @@ window.SNOWY = (() => {
     });
     g.fillStyle = GROUND[0]; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
     drawBigTree(g, W, H, horizon, t, skyX);
+    hillYeti(g, W, H, horizon, t, skyX);
   }
   function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.03, W + 40, sky.hh); }
 
@@ -813,14 +879,85 @@ window.SNOWY = (() => {
       g.fillRect(x - rw / 2, y2 + dy * 0.2, rw, rh);
     }
   }
+  function band(g, x1, y1, w1, x2, y2, w2, side, a, b, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 + side * w1 * a, y1); g.lineTo(x1 + side * w1 * b, y1); g.lineTo(x2 + side * w2 * b, y2); g.lineTo(x2 + side * w2 * a, y2); g.closePath(); g.fill();
+  }
+  // a thin line along the ground, from u(i) on the near edge to u(i + 1) on the far one, so it curves on over the pieces
+  function trail(g, x1, y1, w1, x2, y2, w2, side, ua, ub, hw, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 + side * w1 * (ua - hw), y1); g.lineTo(x1 + side * w1 * (ua + hw), y1); g.lineTo(x2 + side * w2 * (ub + hw), y2); g.lineTo(x2 + side * w2 * (ub - hw), y2); g.closePath(); g.fill();
+  }
+  // the snow by the road: soft drifts (a sunny crest, a blue shadow on the lee side) rolling along both sides, a sled's
+  // twin runner tracks curving through, a trail of footprints wandering beside the road, glints twinkling in the snow
+  const DRIFTS = [[2.3, 0.5, 0.045, 0, 0.5], [4.6, 1.1, 0.028, 2, 0.9], [8, 1.8, 0.02, 4, 1.4]], DRIFTC = ["rgba(160,168,232,.42)", "rgba(132,140,214,.4)", "#ffffff"];
+  function snowBits(g, s, x1, y1, w1, x2, y2, w2, W) {
+    const i = s.i, dy = y1 - y2; if (dy < 0.45) return;
+    // (each colour is one path for all the drifts both sides: three fills a piece)
+    const D = DRIFTS, n = w1 > W * 0.03 ? 3 : dy > 0.8 ? 2 : 1;
+    for (let c = 0; c < 3; c++) {
+      g.beginPath();
+      for (const sd of [-1, 1]) for (let d = 0; d < n; d++) {
+        const [b0, amp, f, ph, wid] = D[d], ua = b0 + amp * Math.sin(i * f + ph + sd * 1.7), ub = b0 + amp * Math.sin((i + 1) * f + ph + sd * 1.7);
+        const o = wid * [0.4, 0.12, -0.1][c], hw = wid * [0.4, 0.12, 0.12][c];
+        g.moveTo(x1 + sd * w1 * (ua + o - hw), y1); g.lineTo(x1 + sd * w1 * (ua + o + hw), y1); g.lineTo(x2 + sd * w2 * (ub + o + hw), y2); g.lineTo(x2 + sd * w2 * (ub + o - hw), y2); g.closePath();
+      }
+      g.fillStyle = DRIFTC[c]; g.fill();   // the lee side's soft blue shadow, its deeper edge, the sunny crest
+    }
+    const sl = mod(i, 130), sd = Math.floor(i / 130) % 2 ? 1 : -1;
+    if (sl < 70) {   // a sled's runner tracks
+      const u = (j) => 1.55 + 0.9 * (0.5 - 0.5 * Math.cos(mod(j, 130) / 70 * Math.PI * 2)), ua = u(i), ub = u(i + 1);
+      for (const o of [0, 0.16]) trail(g, x1, y1, w1, x2, y2, w2, sd, ua + o, ub + o, 0.014, "rgba(130,140,205,.5)");
+    }
+    if (dy > 1.4 && i % 2 === 0) {   // footprints, left right left, wandering along beside the road
+      const fsd = Math.floor(i / 200) % 2 ? -1 : 1, u = 1.42 + 0.22 * Math.sin(i * 0.07) + (i % 4 ? 0.05 : -0.05), x = (x1 + x2) / 2 + fsd * u * (w1 + w2) / 2, cy = (y1 + y2) / 2;
+      if (x > -4 && x < W + 4) { ell(g, x, cy, Math.max(0.8, w1 * 0.022), Math.max(0.5, dy * 0.32)); g.fillStyle = "rgba(140,150,215,.45)"; g.fill(); }
+    }
+    if (dy > 2 && Math.sin(now * 2.6 + i * 1.37) > 0.93) {   // a glint
+      const u = 1.4 + hsh(i * 3) * 3, sdd = hsh(i) < 0.5 ? -1 : 1, x = x1 + sdd * w1 * u, y = y1 - dy * 0.5, r = Math.min(9, Math.max(2, w1 * 0.025));
+      g.fillStyle = "#ffffff"; g.fillRect(x - r, y - r * 0.12, r * 2, r * 0.24); g.fillRect(x - r * 0.12, y - r, r * 0.24, r * 2);
+    }
+  }
+  // the frozen lake: the sky's glow and the aurora's green shining in the ice far off, long cracks, skaters' looping
+  // blade lines, a scatter of frost; the lantern poles' reflections are drawn with the poles
+  const SKATE = [[3.0, 1.2, 0.11, 0.5, 0.29], [5.2, 1.6, 0.07, 0.7, 0.19], [7.5, 2.2, 0.05, 1.0, 0.13]];
+  function iceBits(g, s, x1, y1, w1, x2, y2, w2, W) {
+    const i = s.i, dy = y1 - y2;
+    const far = clamp(1 - w1 / (W * 0.45), 0, 1);
+    if (far > 0.05) { g.fillStyle = `rgba(255,214,226,${(far * far * 0.55).toFixed(3)})`; g.fillRect(0, y2, W, dy + 0.5); }
+    if (far > 0.4 && i % 3 === 0) { g.fillStyle = `rgba(140,255,200,${((far - 0.4) * 0.3).toFixed(3)})`; g.fillRect(0, y2, W, dy + 0.5); }
+    if (dy < 0.4) return;
+    // clear dark ice in great soft patches (where the snow's blown off), and a sheen of white frost between
+    g.beginPath();
+    for (const sd of [-1, 1]) for (const [b0, amp, f, wid] of [[2.6, 0.8, 0.05, 0.9], [6.2, 1.6, 0.031, 1.8]]) {
+      const ua = b0 + amp * Math.sin(i * f + sd * 2.1), ub = b0 + amp * Math.sin((i + 1) * f + sd * 2.1), hw = wid * (0.6 + 0.4 * Math.sin(i * 0.09 + sd + b0));
+      g.moveTo(x1 + sd * w1 * (ua - hw), y1); g.lineTo(x1 + sd * w1 * (ua + hw), y1); g.lineTo(x2 + sd * w2 * (ub + hw), y2); g.lineTo(x2 + sd * w2 * (ub - hw), y2); g.closePath();
+    }
+    g.fillStyle = "rgba(78,150,212,.36)"; g.fill();
+    for (const sd of [-1, 1]) {
+      // skate lines: loops and figure-eights out on the ice
+      g.beginPath();
+      for (const [b0, a1, f1, a2, f2] of SKATE) {
+        const u = (j) => b0 + a1 * Math.sin(j * f1 + sd) + a2 * Math.sin(j * f2 + sd * 2), ua = u(i), ub = u(i + 1);
+        g.moveTo(x1 + sd * w1 * (ua - 0.012), y1); g.lineTo(x1 + sd * w1 * (ua + 0.012), y1); g.lineTo(x2 + sd * w2 * (ub + 0.012), y2); g.lineTo(x2 + sd * w2 * (ub - 0.012), y2); g.closePath();
+      }
+      g.fillStyle = "rgba(255,255,255,.92)"; g.fill();
+      // a long crack, zigzagging, with a little branch now and then
+      const c = mod(i + (sd > 0 ? 17 : 0), 34);
+      if (c < 14) { const u = (j) => 1.6 + mod(j + (sd > 0 ? 17 : 0), 34) * 0.12 + (j % 2 ? 0.06 : -0.06) + (sd > 0 ? 0.8 : 0); trail(g, x1, y1, w1, x2, y2, w2, sd, u(i), u(i + 1), 0.012, "rgba(90,150,205,.8)");
+        if (c % 5 === 2) trail(g, x1, y1, w1, x2, y2, w2, sd, u(i), u(i) + 0.3, 0.008, "rgba(120,175,215,.6)"); }
+    }
+    if (mod(i, 11) === 5) for (const sd of [-1, 1]) band(g, x1, y1, w1, x2, y2, w2, sd, 1.3 + hsh(i) * 2, 1.9 + hsh(i) * 2, "rgba(255,255,255,.35)");   // frost
+  }
   let padAt = new Map();
   function segment(g, s, p1, p2, W, START) {
-    const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i;
+    const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i; W0 = W;
     const o = Math.max(0.6 / Math.max(1, w1), 0.014), k5 = Math.floor(i / 5) % 2;
     if (s.ice > 0.5) {   // the frozen lake: shining ice all round, the ice road between low snowbanks, skate scratches
       g.fillStyle = LAKE[k5]; g.fillRect(0, y2, W, y1 - y2);
       if (mod(i, 6) === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 + mod(i * 0.41, 4), 2.3 + mod(i * 0.41, 4), "rgba(255,255,255,.65)");
       if (mod(i, 9) === 4) pair(g, x1, y1, w1, x2, y2, w2, 4.4 + mod(i * 0.7, 3), 4.5 + mod(i * 0.7, 3), "rgba(120,170,210,.4)");
+      iceBits(g, s, x1, y1, w1, x2, y2, w2, W);
       flecks(g, x1, y1, w1, y2, i, W, true);
       pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.16, "#ffffff");
       pair(g, x1, y1, w1, x2, y2, w2, 1.12, 1.16, SNOWS);
@@ -832,6 +969,7 @@ window.SNOWY = (() => {
       return;
     }
     g.fillStyle = GROUND[k5]; g.fillRect(0, y2, W, y1 - y2);
+    snowBits(g, s, x1, y1, w1, x2, y2, w2, W);
     flecks(g, x1, y1, w1, y2, i, W, false);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.22, "#ffffff");
     pair(g, x1, y1, w1, x2, y2, w2, 1.18, 1.22, SNOWS);
@@ -868,6 +1006,7 @@ window.SNOWY = (() => {
   }
   const HOUSE = { gh0: 1, gh1: 1, gh2: 1, gh3: 1, cot0: 1, cot1: 1 };
   const WWL = 4700;
+  let W0 = 800;
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind, W = g.canvas.width / DPR;
     DPRn = DPR;
@@ -960,12 +1099,35 @@ window.SNOWY = (() => {
       g.globalAlpha = 1;
       return true;
     }
-    if (k === "yeti") {   // the friendly Yeti on the hilltop: bobbing, waving, now and then a push
-      const a = KIT().fade(sp); if (a <= 0) return true;
+    if (k === "yeti") {   // the friendly Yeti on the hilltop: bobbing, waving, now and then a push (big: he eases away as you pass)
+      const a = KIT().fade(sp) * nearFade(ww, W0, 0.75, 1.15); if (a <= 0) return true;
       const h = ww * YT.h / YT.w; if (sy - h > clip) return true;
       const f = Math.floor(t * 0.8) % 3 === 2 ? 1 : 0, bob = Math.abs(Math.sin(t * 2.2)) * h * 0.02, sq = 1 + Math.sin(t * 4.4) * 0.015;
       const cl = KIT().clipTo(g, clip); g.globalAlpha = a;
       g.save(); g.translate(sx, sy); g.scale(1 / sq, sq); g.rotate(Math.sin(t * 1.1) * 0.03); g.drawImage(A.pick(SP.yeti[f], ww * DPR), -ww / 2, -h - bob, ww, h); g.restore();
+      g.globalAlpha = 1; if (cl) g.restore();
+      return true;
+    }
+    if (k === "carolers") {   // carolers: tiny generic specks in coats and bobble hats, song books open, swaying; notes drifting up
+      if (ww < 3) return true;
+      const u = ww / 1000, cl = KIT().clipTo(g, clip), cols = [RED, TEAL, PLUM, GREEN, BLUE];
+      ell(g, sx, sy - 6 * u, 470 * u, 40 * u); g.fillStyle = "rgba(120,130,200,.22)"; g.fill();
+      for (let j = 0; j < 5; j++) {
+        const x = sx + (j - 2) * 190 * u, sw = Math.sin(t * 2.2 + j * 0.9 + (sp.ph || 0)) * 0.08, s2 = 70 * u * (j % 2 ? 0.92 : 1), y = sy - 10 * u;
+        g.save(); g.translate(x, y); g.rotate(sw);
+        rr(g, -s2 * 0.5, -s2 * 2.3, s2, s2 * 2.2, s2 * 0.35); g.fillStyle = cols[(j + (sp.ph | 0)) % 5]; g.fill(); if (s2 > 3) { g.strokeStyle = O; g.lineWidth = Math.max(0.6, s2 * 0.08); g.stroke(); }
+        circ(g, 0, -s2 * 2.75, s2 * 0.45); g.fillStyle = "#ffe3c4"; g.fill(); if (s2 > 3) g.stroke();
+        g.fillStyle = [CREAM, GOLD, PINK, CREAM, GOLD][j]; g.beginPath(); g.arc(0, -s2 * 2.95, s2 * 0.42, Math.PI, 0); g.fill(); circ(g, 0, -s2 * 3.42, s2 * 0.13); g.fill();
+        rr(g, -s2 * 0.38, -s2 * 1.85, s2 * 0.76, s2 * 0.42, s2 * 0.06); g.fillStyle = j % 2 ? RED : GREEND; g.fill();
+        g.fillStyle = [GOLD, CREAM, RED, GOLD, CREAM][j]; g.fillRect(-s2 * 0.55, -s2 * 2.2, s2 * 1.1, s2 * 0.18);
+        g.restore();
+      }
+      for (let j = 0; j < 3; j++) {   // little notes floating up
+        const q = mod(t * 0.35 + j / 3 + (sp.ph || 0) * 0.1, 1), x = sx + (j - 1) * 260 * u + Math.sin(q * 6 + j) * 40 * u, y = sy - 300 * u - q * 360 * u, r = 22 * u;
+        if (r < 1) break; g.globalAlpha = Math.sin(q * Math.PI);
+        g.fillStyle = "#6a4a8a"; ell(g, x, y, r, r * 0.75, -0.4); g.fill(); g.fillRect(x + r * 0.7, y - r * 3, Math.max(1, r * 0.22), r * 3);
+        g.beginPath(); g.moveTo(x + r * 0.9, y - r * 3); g.quadraticCurveTo(x + r * 2, y - r * 2.4, x + r * 1.6, y - r * 1.6); g.strokeStyle = "#6a4a8a"; g.lineWidth = Math.max(1, r * 0.22); g.stroke();
+      }
       g.globalAlpha = 1; if (cl) g.restore();
       return true;
     }
@@ -986,9 +1148,16 @@ window.SNOWY = (() => {
       if (cl) g.restore();
       return true;
     }
-    if (k === "pole") {   // a lantern pole: its paper lantern swinging gently, glowing
+    if (k === "pole") {   // a lantern pole: its paper lantern swinging gently, glowing (out on the lake, mirrored in the ice)
+      const u = ww / 200, top = sy - ww * 640 / 200;
+      if (sp.ice && sy < clip + 2 && ww > 2) {   // (the lake is flat, so the mirror image just hangs below the foot)
+        const L = (sy - top) * 0.5, wob = Math.sin(t * 2.2 + (sp.ph || 0)) * 3 * u;
+        g.globalAlpha = 0.25; g.fillStyle = "#7a6a9a"; g.fillRect(sx - 6 * u + wob, sy + 2 * u, 12 * u, L);
+        g.globalAlpha = 0.55 + 0.12 * Math.sin(t * 3 + (sp.ph || 0)); g.drawImage(GLOWI, sx + 52 * u - 80 * u + wob, sy + L * 0.55, 160 * u, L * 0.8);
+        g.globalAlpha = 1;
+      }
       draw(SP.pole, sx, sy, ww, clip);
-      const u = ww / 200, top = sy - ww * 640 / 200; if (top + 160 * u > clip || ww < 3) return true;
+      if (top + 160 * u > clip || ww < 3) return true;
       const cl = KIT().clipTo(g, clip), sw = Math.sin(t * 1.5 + (sp.ph || 0)) * 0.15, ls = 44 * u;
       g.save(); g.translate(sx + 52 * u, top + 160 * u); g.rotate(sw);
       if (ls > 2) { const r = ls * 3; g.globalAlpha = 0.6 + 0.2 * Math.sin(t * 3 + (sp.ph || 0)); g.drawImage(GLOWI, -r, ls * 1.2 - r, r * 2, r * 2); g.globalAlpha = 1; }
@@ -1017,9 +1186,11 @@ window.SNOWY = (() => {
       if (q > 0.5 && top < clip) { const r = 130 * u; g.globalAlpha = (q - 0.5) * 1.4; g.drawImage(GLOWI, sx - 20 * u - r, top + 100 * u - r, r * 2, r * 2); g.globalAlpha = 1; }
       return true;
     }
-    if (k === "hill3") {
-      draw(SP[k], sx, sy, ww, clip);
-      if (ww > 30) { const u = ww / HILL.w, top = sy - ww * HILL.h / HILL.w; if (top + 1060 * u < clip) { const r = 140 * u * (1 + 0.1 * Math.sin(t * 3 + (sp.ph || 0))); g.globalAlpha = 0.6; g.drawImage(GLOWI, sx - r, top + 1060 * u - r, r * 2, r * 2); g.globalAlpha = 1; } }
+    if (k.startsWith("hill")) {   // the hillside panels: the nearest ease out before they fill the view
+      const a = nearFade(ww, W0, 0.9, 1.6); if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip); g.globalAlpha = 1;
+      if (k !== "hill3") return true;
+      if (ww > 30) { const u = ww / HILL.w, top = sy - ww * HILL.h / HILL.w; if (top + 1060 * u < clip) { const r = 140 * u * (1 + 0.1 * Math.sin(t * 3 + (sp.ph || 0))); g.globalAlpha = 0.6 * a; g.drawImage(GLOWI, sx - r, top + 1060 * u - r, r * 2, r * 2); g.globalAlpha = 1; } }
       return true;
     }
     if (k === "snowman0" || k === "snowman1") { KIT().sway(g, SP[k], sx, sy, ww, clip, t * 0.6, sp.ph || 0, 0.012, draw); return true; }
@@ -1114,8 +1285,8 @@ window.SNOWY = (() => {
     FLAKE = A.bake(24, 24, (c) => { c.strokeStyle = "#ffffff"; c.lineWidth = 2; c.lineCap = "round"; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; c.beginPath(); c.moveTo(12 - Math.cos(a) * 9, 12 - Math.sin(a) * 9); c.lineTo(12 + Math.cos(a) * 9, 12 + Math.sin(a) * 9); c.stroke(); } }, 1);
     Object.assign(WORLD_W, { gh0: 3000, gh1: 3000, gh2: 3000, gh3: 3000, cot0: 3000, cot1: 3000, lights: WWL, lamp: 520, post: 520, cane: 420,
       tree0: 1600, tree1: 1600, snowman0: 760, snowman1: 760, sled: 720, presents: 820, cocoa: 2300, stall0: 2200, stall1: 2200, stall2: 2200,
-      ring: 1200, pole: 460, hut0: 1500, hut1: 1500, skaters: 1000, hill0: 2400, hill1: 2400, hill2: 2400, hill3: 2400, rail: 1250,
-      clockgate: 9000, iarch: 8000, viaduct: 8000, workshop: 6400, yeti: 3200, balls: 1800,
+      ring: 1200, pole: 460, hut0: 1500, hut1: 1500, skaters: 1000, carolers: 1000, hill0: 2400, hill1: 2400, hill2: 2400, hill3: 2400, rail: 1250,
+      clockgate: 9000, iarch: 8000, viaduct: 8000, workshop: 6400, yeti: 5200, balls: 2400,
       vsign: 1300, lsign: 1100, isign: 1100, hsign0: 1050, hsign1: 1100, ysign: 1150 });
     SPR = SP;
   }
