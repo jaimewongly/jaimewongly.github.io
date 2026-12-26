@@ -273,46 +273,27 @@
   const ROOM_ID = { cottage: "cottage2", castle: "castle2", booknook: "booknook2", station: "station2", bakery: "bakery2", harbour: "harbour2",
     fair: "fair2", observatory: "observatory2", windmill: "conservatory", speedway: "speedway2" };
   // (Jaime 2026-12-27: most people come to play, so going inside must not get in the way) a place's room is one card
-  // at the END of its game grid. (Round 2: "it's not obvious at all that it's not a game", and its text band was taller
-  // than its neighbours') It is now a drawn wooden door, with no game-tile frame, over exactly the same text band as a
-  // game tile: "Go inside" and the room's name. DOOR_V picks the door (Jaime chooses): "sign" a closed arched door with
-  // a hanging name sign and light from the crack; "ajar" the door half open, the room peeking through; "lamp" a closed
-  // door with a glowing round window, light under the door and a mat. (?door=sign|ajar|lamp previews one.)
-  const DOOR_V = (() => { const v = new URLSearchParams(location.search).get("door"); return ["sign", "ajar", "lamp"].includes(v) ? v : "sign"; })();
+  // at the END of its game grid: a drawn wooden door, with no game-tile frame, over exactly the same text band as a
+  // game tile ("Go inside" and the room's name). (Round 3, Jaime picked the simple one: "with the other tiles having so
+  // much going on, it's actually nicer for the door to be a bit simpler") A closed arched door with a round glowing
+  // window, light under it and a mat, drawn to fill the whole picture area so door + text = a game tile's height.
   const DI = "#7a4e32", WD = "#c48e58", WD2 = "#a8754a", WD3 = "#9a6a44", BR = "#e0b552", GLOW = "#ffe08a";
-  const ARCH = (x0, x1, top, bot) => { const r = (x1 - x0) / 2; return `M${x0},${bot} V${top + r} A${r},${r} 0 0 1 ${x1},${top + r} V${bot}Z`; };
-  function doorArt(v, rid, name) {
-    const id = "dc-" + rid + "-" + v, frame = ARCH(38, 122, 2, 84), leaf = ARCH(46, 114, 9, 84);
-    let s = `<ellipse cx="80" cy="84" rx="54" ry="3" fill="${DI}" opacity=".12"/><path d="${frame}" fill="${WD2}" stroke="${DI}" stroke-width="2" stroke-linejoin="round"/>`;
-    const planks = `<clipPath id="${id}"><path d="${leaf}"/></clipPath><g clip-path="url(#${id})"><path d="M63,8 V84 M80,8 V84 M97,8 V84" stroke="${WD3}" stroke-width="1.3"/></g>`;
-    const panels = `<rect x="53" y="42" width="23" height="17" rx="2" fill="none" stroke="${WD3}" stroke-width="1.4"/><rect x="84" y="42" width="23" height="17" rx="2" fill="none" stroke="${WD3}" stroke-width="1.4"/>` +
-      `<rect x="53" y="63" width="23" height="16" rx="2" fill="none" stroke="${WD3}" stroke-width="1.4"/><rect x="84" y="63" width="23" height="16" rx="2" fill="none" stroke="${WD3}" stroke-width="1.4"/>`;
-    const knob = (x, y) => `<circle cx="${x}" cy="${y}" r="2.8" fill="${BR}" stroke="${DI}" stroke-width="1.4"/>`;
-    if (v === "ajar") {
-      // the opening shows the room, the door swung in on its left hinge, warm light on the floor
-      s += `<clipPath id="${id}o"><path d="${leaf}"/></clipPath><image href="img/rooms/${rid}.jpg?v=1" x="38" y="2" width="84" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}o)"/>` +
-        `<path d="${leaf}" fill="${GLOW}" opacity=".18"/><path d="${leaf}" fill="none" stroke="${DI}" stroke-width="1.6"/>` +
-        `<path d="M46,84 V40 Q48,22 66,14 V79Z" fill="${WD}" stroke="${DI}" stroke-width="1.8" stroke-linejoin="round"/><path d="M56,22 V81" stroke="${WD3}" stroke-width="1.2"/>` + knob(61, 52) +
-        `<path d="M66,84 L114,84 L134,86 H58Z" fill="${GLOW}" opacity=".7"/>`;
-    } else if (v === "lamp") {
-      // a closed door with a round glowing window, light under it and a little mat
-      s += `<path d="${leaf}" fill="${WD}" stroke="${DI}" stroke-width="1.8"/>${planks}` +
-        `<rect x="53" y="50" width="54" height="27" rx="2" fill="none" stroke="${WD3}" stroke-width="1.4"/>` +
-        `<circle cx="80" cy="30" r="11" fill="${GLOW}" stroke="${DI}" stroke-width="1.6"/><path d="M80,19 V41 M69,30 H91" stroke="${WD2}" stroke-width="1.6"/>` + knob(105, 60) +
-        `<path d="M47,81 H113" stroke="${GLOW}" stroke-width="2.4"/><path d="M50,84 H110 L106,86 H54Z" fill="#c9a25a" stroke="${DI}" stroke-width="1.2"/>`;
-    } else {
-      // closed, with a little sign hanging from a nail, and a sliver of light at the crack
-      const fs = name.length > 12 ? 7.4 : 8.2, w = Math.min(64, name.length * fs * .58 + 12);
-      s += `<path d="${leaf}" fill="${WD}" stroke="${DI}" stroke-width="1.8"/>${planks}${panels}` +
-        `<path d="M112,30 Q114,52 113,84 H115.5 Q115.5,50 114,26Z" fill="${GLOW}"/><path d="M113,84 L134,86 H110Z" fill="${GLOW}" opacity=".7"/>` + knob(106, 52) +
-        `<circle cx="80" cy="15" r="1.6" fill="${DI}"/><path d="M80,15 L${80 - w / 2 + 6},26 M80,15 L${80 + w / 2 - 6},26" stroke="${DI}" stroke-width="1.1"/>` +
-        `<rect x="${(80 - w / 2).toFixed(1)}" y="24" width="${w.toFixed(1)}" height="13" rx="3" fill="#fff6e2" stroke="${DI}" stroke-width="1.4"/>` +
-        `<text x="80" y="33.4" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${DI}">${esc(name)}</text>`;
-    }
-    return `<svg viewBox="0 0 160 86" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${s}</svg>`;
+  // a round-topped arch: straight sides, an elliptical top ry tall (wide doors stay low and friendly)
+  const ARCH = (x0, x1, top, bot, ry) => { const r = (x1 - x0) / 2; return `M${x0},${bot} V${top + ry} A${r},${ry} 0 0 1 ${x1},${top + ry} V${bot}Z`; };
+  function doorArt(rid) {
+    const id = "dc-" + rid, leaf = ARCH(26, 134, 10, 85, 30), pane = (x) => `<rect x="${x}" y="58" width="32" height="20" rx="2.5" fill="none" stroke="${WD3}" stroke-width="1.5"/>`;
+    return `<svg viewBox="0 0 160 88" preserveAspectRatio="xMidYMax meet" aria-hidden="true">` +
+      `<path d="${ARCH(14, 146, 1.5, 85, 38)}" fill="${WD2}" stroke="${DI}" stroke-width="2.2" stroke-linejoin="round"/>` +
+      `<path d="${leaf}" fill="${WD}" stroke="${DI}" stroke-width="2"/>` +
+      `<clipPath id="${id}"><path d="${leaf}"/></clipPath><g clip-path="url(#${id})"><path d="M44,8 V86 M62,8 V86 M98,8 V86 M116,8 V86" stroke="${WD3}" stroke-width="1.4"/></g>` +
+      `<path d="M80,11 V85" stroke="${DI}" stroke-width="1.8"/>` +
+      `<circle cx="80" cy="32" r="15" fill="${GLOW}" stroke="${DI}" stroke-width="1.9"/><path d="M80,17 V47 M65,32 H95" stroke="${WD2}" stroke-width="2.2"/>` +
+      pane(38) + pane(90) +
+      `<circle cx="73" cy="64" r="3.2" fill="${BR}" stroke="${DI}" stroke-width="1.5"/><circle cx="87" cy="64" r="3.2" fill="${BR}" stroke="${DI}" stroke-width="1.5"/>` +
+      `<path d="M28,82.6 H132" stroke="${GLOW}" stroke-width="2.6"/><path d="M48,85 H112 L107,87.5 H53Z" fill="#c9a25a" stroke="${DI}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
   }
   const roomCard = (id) => { if (!ROOMS[id]) return ""; const rid = ROOM_ID[id] || id;
-    return `<li class="t room"><a href="room.html?b=${rid}" data-room="${rid}" aria-label="Go inside: ${esc(ROOMS[id])}"><span class="door">${doorArt(DOOR_V, rid, ROOMS[id])}</span>` +
+    return `<li class="t room"><a href="room.html?b=${rid}" data-room="${rid}" aria-label="Go inside: ${esc(ROOMS[id])}"><span class="door">${doorArt(rid)}</span>` +
       `<b>Go inside</b><i>${esc(ROOMS[id])}</i></a></li>`; };
   function placeBody(id) {
     if (id === "clock") return favBody();

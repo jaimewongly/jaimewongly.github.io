@@ -155,11 +155,12 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .t .new { position: absolute; left: 6px; top: 6px; background: var(--mint); border: 2px solid var(--ink); border-radius: 999px; font-size: 10px; font-weight: 900; padding: 0 7px; }
 .t .new.upd { background: var(--yel); white-space: nowrap; }   /* a big update to a played game (games.js ARCADE_UPDATED) */
 
-/* "Go inside" a place's room (Jaime 2026-12-27, round 2): a drawn door, not a game tile: no frame, no fill, no
-   shadow, but the same box (a transparent border) and the same text band as a game tile, so its height matches */
+/* "Go inside" a place's room (Jaime 2026-12-27, rounds 2-3): a drawn door, not a game tile: no frame, no fill, no
+   shadow, but the same box (a transparent border), a door as big as a tile's picture and the same text band, so
+   door + text = a game tile's height exactly. The door heights follow the .t img heights. */
 .t.room > a { border-color: transparent; background: none; box-shadow: none; text-align: center; }
-.t.room .door { display: block; height: 86.5px; }
-.grid.big .t.room .door { height: 94.5px; }
+.t.room .door { display: block; height: 84px; }
+.grid.big .t.room .door, .panel .t.room .door { height: 92px; }
 .t.room .door svg { display: block; width: 100%; height: 100%; }
 .t.room > a:active .door { transform: translateY(2px); }
 
