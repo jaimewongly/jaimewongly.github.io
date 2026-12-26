@@ -461,6 +461,8 @@
       `<g transform="translate(49 512) scale(.45)">${motif(0, 0)}</g><g transform="translate(123 512) scale(.45)">${motif(0, 0)}</g><g transform="translate(49 532) scale(.45)">${motif(0, 0)}</g><g transform="translate(123 532) scale(.45)">${motif(0, 0)}</g>` +
       `<path d="M28,554 Q42,566 56,554 Q70,566 86,554 Q100,566 114,554 Q128,566 144,554 V556 H28Z" fill="${c.trim}" ${S(2)}/>` +
       `<rect x="20" y="482" width="132" height="12" rx="5" fill="${C.wood}" ${S(2.4)}/><path d="M42,486 c-7,-6 -13,-2 -11,2 c2,4 7,2 11,-2Z M42,486 c7,-6 13,-2 11,2 c-2,4 -7,2 -11,-2Z" fill="#b85a4a" ${S(1.4)}/><path d="M41,487 l-4,8 M43,487 l4,8" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M41,487 l-4,8 M43,487 l4,8" stroke="#b85a4a" stroke-width="1.8" stroke-linecap="round"/><circle cx="42" cy="486" r="2.4" fill="#8f4a2c" ${S(1.2)}/>` +
+      `<rect x="44" y="565" width="84" height="6" rx="3" fill="#5a3e2a" ${S(1.6)}/><path d="M36,556 Q48,562 48,566 Q48,562 60,556 M112,556 Q124,562 124,566 Q124,562 136,556" fill="none" stroke="#5a3e2a" stroke-width="2.6" stroke-linecap="round"/>` +
+      [42, 70, 100, 128].map((tx) => `<path d="M${tx},563 c-2.4,3 -2.4,6 0,7.4 c2.4,-1.4 2.4,-4.4 0,-7.4Z" fill="#c9a050" ${S(1)}/>`).join("") +
       [48, 124].map((wx) => `<circle cx="${wx}" cy="568" r="17" fill="#8a5a3a" ${S(2.2)}/><circle cx="${wx}" cy="568" r="13" fill="${c.trim}" ${S(1.4)}/>` +
         Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${wx},568 L${(wx + Math.cos(a) * 12.5).toFixed(1)},${(568 + Math.sin(a) * 12.5).toFixed(1)}" stroke="#8a5a3a" stroke-width="2.2" stroke-linecap="round"/>`; }).join("") +
         `<circle cx="${wx}" cy="568" r="4.6" fill="#c9a050" ${S(1.6)}/><circle cx="${wx}" cy="568" r="1.6" fill="#8a5a3a"/>`).join("");
@@ -593,7 +595,9 @@
     s += `<rect x="${SX - 8}" y="132" width="${SW + 16}" height="10" rx="4" fill="#8f4a2c" ${S(2.4)}/>` + ivy(SX - 2, 138, 70) + ivy(SX + SW + 2, 138, 46, .9) +
       cluster(SX + 8, 128, 10, 12, 8, 1) + cluster(SX + 30, 127, 11, 13, 8, 2) + cluster(SX + 54, 128, 10, 12, 8, 3);
     const plank = (y) => `<rect x="${SX + 2}" y="${y}" width="${SW - 4}" height="8" rx="3" fill="${C.wood}" ${S(2.2)}/>`;
-    s += plank(262) + plank(336) + plank(408);
+    s += plank(262) + plank(336) + plank(408) +
+      `<rect x="${SX + 6}" y="416" width="${SW - 12}" height="${FLOOR - 426}" fill="#c48e58" ${S(1.8)}/><rect x="${SX + 10}" y="419" width="${(SW - 24) / 2}" height="${FLOOR - 432}" rx="1.5" fill="none" stroke="#a8743f" stroke-width="1.4"/>` +
+      `<rect x="${SX + 14 + (SW - 24) / 2}" y="419" width="${(SW - 24) / 2}" height="${FLOOR - 432}" rx="1.5" fill="none" stroke="#a8743f" stroke-width="1.4"/><circle cx="${SX + SW / 2}" cy="${(416 + FLOOR - 10) / 2}" r="2" fill="#c9a050" ${S(1)}/>`;
     // each shelf is its own pick: the clown plushie on top, then a prize on the middle and bottom shelves
     s += `<g data-slot="clown" data-say="clown"><g class="${anim}fr-wob" data-hop="clown">${clownPlush(cl.id, SX + SW / 2, 263, 58)}</g></g>`;
     s += `<g data-slot="shelf2" data-hop="shelf2">${prize(m2.id, SX + SW / 2, 336, api)}</g><g data-slot="shelf3" data-hop="shelf3">${prize(m3.id, SX + SW / 2, 408, api)}</g>`;
