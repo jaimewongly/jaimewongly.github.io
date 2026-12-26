@@ -452,8 +452,15 @@ window.CUP = (() => {
     const b = document.querySelector("#csPodium .p1 .cs-top"), r = b && b.getBoundingClientRect();   // where the trophy lands (its slot does not move)
     if (show) { show.cx = r && r.width ? r.left + r.width / 2 : FW * 0.3; show.cy = r && r.width ? r.top + r.height * 0.42 : FH * 0.4; }
   }
-  function fit() { FD = Math.min(2, devicePixelRatio || 1); FW = innerWidth; FH = innerHeight; fx.width = Math.round(FW * FD); fx.height = Math.round(FH * FD); }
-  addEventListener("resize", () => { if (show) { fit(); aim(); } });
+  // sized by the page's own layout, not innerWidth/innerHeight (an iPhone can keep those the old way round after a turn)
+  function fit() {
+    const r = fx.getBoundingClientRect(), de = document.documentElement;
+    FD = Math.min(2, devicePixelRatio || 1); FW = Math.round(r.width || de.clientWidth || innerWidth); FH = Math.round(r.height || de.clientHeight || innerHeight);
+    fx.width = Math.round(FW * FD); fx.height = Math.round(FH * FD);
+  }
+  const refit = () => { if (show) { fit(); aim(); } };
+  addEventListener("resize", () => { refit(); setTimeout(refit, 300); setTimeout(refit, 1000); });
+  addEventListener("orientationchange", () => { setTimeout(refit, 300); setTimeout(refit, 1000); });
   const CCOL = ["#ff5f9e", "#ffd45e", "#2fa8f0", "#45b85a", "#a77bf0", "#ff8a3c", "#fffaf3"];
   function conf(burst) {
     const c = CCOL[Math.floor(Math.random() * CCOL.length)];
