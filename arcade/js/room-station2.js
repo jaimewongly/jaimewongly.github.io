@@ -880,7 +880,9 @@
         b += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${ww.toFixed(1)}" height="${((h - 10) / 3 - 4).toFixed(1)}" fill="${lit ? W : "#4a5674"}" ${S(.9)}/>`; }
       return b + `<path d="M${x + w / 2 - 3},${y} V${y - 8} C${x + w / 2 - 3},${y - 11} ${x + w / 2 + 3},${y - 11} ${x + w / 2 + 3},${y - 8} V${y}Z" fill="#3a2a20"/>`;
     };
-    let d = moon(232, 0, 10, "#efe0a8") + [[60, -30, 3], [100, -6, 2.4], [150, -36, 3], [190, 10, 2], [270, -20, 2.6], [40, 4, 2], [130, 20, 1.8], [210, -40, 2]].map(([x, y, r]) => spark(x, y, r, "#efe0a8")).join("") +
+    // paper sky lanterns drifting up over the town, each with its little flame
+    const sky = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-5,-7 H5 L4,6 H-4Z" fill="#e6b45a" ${S(1.1)}/><path d="M-1.6,-7 L-1.2,6 M1.6,-7 L1.2,6" stroke="#b8803a" stroke-width=".7"/><rect x="-2.6" y="6" width="5.2" height="1.6" fill="#5a3a26"/><path d="M0,8.6 c-1.3,1.5 -1.1,3.2 0,3.9 c1.1,-.7 1.3,-2.4 0,-3.9Z" fill="#f5d27a"/></g>`;
+    let d = sky(84, 24, 1.1) + sky(160, -2, .8) + sky(196, 40, .65) + moon(232, 0, 10, "#efe0a8") + [[60, -30, 3], [100, -6, 2.4], [150, -36, 3], [190, 10, 2], [270, -20, 2.6], [40, 4, 2], [130, 20, 1.8], [210, -40, 2]].map(([x, y, r]) => spark(x, y, r, "#efe0a8")).join("") +
       bigCloud(70, 28, 1).replace(/#f5ecd6/g, "#6a7896").replace(/#e6e0d0/g, "#5a6886").replace(/#dfe3d6/g, "#56647e");
     // far rooftops across the water, a little clock tower among them
     d += `<path d="M-10,96 V78 L6,70 L22,78 V74 L36,66 L50,74 V80 H62 V68 L72,60 L82,68 V82 L96,74 L110,82 V96Z" fill="#4a5674"/>` +
@@ -1067,7 +1069,8 @@
           hills += `<path d="M${o + x + w},${y} L${o + x + w + 4},${y + 22}" stroke="#4f7a45" stroke-width="2.4" stroke-linecap="round"/>`;
         });
         hills += `<path d="M${o + 30},112 C${o + 60},104 ${o + 120},104 ${o + 150},112 C${o + 120},118 ${o + 60},118 ${o + 30},112Z M${o + 250},108 C${o + 270},102 ${o + 320},102 ${o + 340},108 C${o + 320},113 ${o + 270},113 ${o + 250},108Z" fill="#3a2a1a" opacity=".08"/>` +
-          `<path d="M${o + 20},72 c4,-8 16,-8 20,-2 c4,-6 16,-4 16,4Z M${o + 166},72 c4,-8 16,-8 20,-2 c4,-6 16,-4 16,4Z" fill="#efe4cc" opacity=".85"/>` + gull(o + 140, 40, .7) + gull(o + 152, 34, .55) +
+          `<path d="M${o + 20},72 c4,-8 16,-8 20,-2 c4,-6 16,-4 16,4Z M${o + 166},72 c4,-8 16,-8 20,-2 c4,-6 16,-4 16,4Z" fill="#efe4cc" opacity=".85"/>` + (trip.id === "lanterns" ? ""   // no birds in the dusk sky on the way to Lantern Town
+            : gull(o + 140, 40, .7) + gull(o + 152, 34, .55)) +
           `<path d="M${o},110 C${o + 100},104 ${o + 300},104 ${o + 400},110" fill="none" stroke="#4f7a45" stroke-width="2.4"/>` +
           [[60, 108], [240, 106], [370, 110]].map(([x, y], q) => tree(o + x - 8, y, .36, G[1], q + k) + tree(o + x + 4, y + 1, .44, G[2], q + 3 + k) + tree(o + x + 15, y, .32, G[1], q + 5)).join("") +
           // a farmhouse with smoke between the fields
