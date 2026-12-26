@@ -545,7 +545,12 @@
       `<rect x="334" y="336" width="88" height="10" rx="3" fill="${C.wood}" ${S(2.2)}/>${clownPlush(cl.id, 378, 338, 78)}` +
       [0, 1, 2, 3, 4].map((i) => `<path d="M${322 + i * 22.4},214 h22.4 v8 q-11.2,16 -22.4,0Z" fill="${i % 2 ? "#e4d1ad" : "#d78a86"}" ${S(2.2)}/>`).join("") + `<rect x="316" y="206" width="124" height="10" rx="4" fill="#bf7871" ${S(2.4)}/>` +
       `<path d="M100,440 L104,330" ${S(2)}/>${bunch(bl, 104, 400, null, 1.3)}` +
-      `<rect x="${RX + 120}" y="250" width="110" height="80" rx="8" fill="#83a4c3" ${S(2.6)}/><rect x="${RX + 130}" y="260" width="90" height="60" rx="5" fill="#a5c8d5" ${S(2)}/><path d="M${RX + 150},310 L${RX + 172},272 L${RX + 194},310Z" fill="#d78a86" ${S(2)}/><circle cx="${RX + 206}" cy="290" r="9" fill="#8cbc93" ${S(2)}/><rect x="${RX + 166}" y="330" width="18" height="110" fill="${C.woodDark}" ${S(2.2)}/>` +
+      `<path d="M${RX + 175},212 V226" stroke="#4a4a48" stroke-width="1.6"/><ellipse cx="${RX + 175}" cy="300" rx="50" ry="70" fill="#c9a050" ${S(2.2)}/><ellipse cx="${RX + 175}" cy="300" rx="42" ry="62" fill="#a8823a" ${S(1.6)}/>` +
+      `<ellipse cx="${RX + 175}" cy="300" rx="36" ry="55" fill="#b9d6d3" ${S(1.6)}/><path d="M${RX + 152},282 C${RX + 156},262 ${RX + 166},250 ${RX + 178},246 M${RX + 150},300 C${RX + 152},292 ${RX + 154},286 ${RX + 158},280" fill="none" stroke="#e8f2ee" stroke-width="4" stroke-linecap="round"/>` +
+      [[0, -70], [0, 70], [-50, 0], [50, 0]].map(([dx, dy]) => `<circle cx="${RX + 175 + dx}" cy="${300 + dy}" r="6" fill="#d4a843" ${S(1.4)}/>`).join("") +
+      R.refined.lightShaft({ win: { x: 180, y: 220, w: 70, h: 190 }, patch: { x: 260, y: 446, w: 90, h: 40, skew: -20 }, reduced: true, shaft: .16, glow: .1 }) +
+      R.refined.lightShaft({ win: { x: 480, y: 200, w: 80, h: 210 }, patch: { x: 570, y: 446, w: 100, h: 40, skew: -20 }, reduced: true, shaft: .16, glow: .1 }) +
+      R.refined.lightShaft({ win: { x: 1360, y: 220, w: 70, h: 190 }, patch: { x: 1440, y: 446, w: 90, h: 40, skew: -20 }, reduced: true, shaft: .16, glow: .1 }) +
       `<rect x="${RX + 40}" y="60" width="14" height="96" rx="4" fill="${C.wood}" ${S(2.4)}/><path d="M${RX + 47},150 H${RX + 4}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M${RX + 47},150 H${RX + 4}" fill="none" stroke="${GOLD}" stroke-width="6" stroke-linecap="round"/>` +
       `<path d="M${RX},150 V160" ${S(2.4)}/>` +
       // further round: the treat cart with its balloons, a balloon seller's stand, and a second prize stall
@@ -565,11 +570,12 @@
     const deck = `<path d="M-10,462 Q195,442 400,462 V500 Q195,480 -10,500Z" fill="${cp.trim}" ${S(2.6)}/>` +
       Array.from({ length: 8 }, (_, i) => `<circle cx="${20 + i * 50}" cy="${(484 - 10 * Math.sin((i + .5) / 8 * Math.PI)).toFixed(1)}" r="6" fill="${GOLD}" ${S(1.8)}/>`).join("") +
       `<path d="M-10,500 Q195,480 400,500 V1040 H-10Z" fill="#caae88" ${S(2.4)}/>` +
-      Array.from({ length: 16 }, (_, i) => { const y = 534 + i * 36; return `<path d="M-10,${y} Q195,${y - 20} 400,${y}" fill="none" stroke="#b49270" stroke-width="2.4"/>`; }).join("") +
+      Array.from({ length: 16 }, (_, i) => { const y = 534 + i * 36; return (i % 2 ? `<path d="M-10,${y - 36} Q195,${y - 56} 400,${y - 36} V${y} Q195,${y - 20} -10,${y}Z" fill="#bfa07a"/>` : "") + `<path d="M-10,${y} Q195,${y - 20} 400,${y}" fill="none" stroke="#b49270" stroke-width="2.4"/>`; }).join("") +
       `<ellipse cx="${HX}" cy="512" rx="40" ry="8" fill="#b49270" opacity=".6"/><rect x="${HX - 10}" y="500" width="21" height="12" rx="4" fill="${GOLD}" ${S(2.2)}/>`;
     const svg = `<svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:100%;touch-action:manipulation">` +
       `<defs>${wallPattern(pW, wl)}<style>.rm-anim.fr-bulb{animation:fr-bulb 2.1s ease-in-out infinite}@keyframes fr-bulb{0%,30%{opacity:1}45%,85%{opacity:0}100%{opacity:1}}</style></defs>` +
       `<g transform="translate(0 20)"><g id="fr-hall">${hall(0)}${hall(L)}</g>` +
+      `<rect x="-10" y="20" width="${VW + 20}" height="60" fill="#3a2a1a" opacity=".12"/><rect x="-10" y="20" width="${VW + 20}" height="24" fill="#3a2a1a" opacity=".08"/>` +
       `<g id="fr-ring" style="cursor:pointer">${ringAt(0, 0)}</g>` + deck +
       `<rect x="${HX - 4}" y="20" width="9" height="486" rx="4.5" fill="${GOLD}" ${S(2.4)}/>` +
       `<g id="fr-me"><g transform="translate(${HX} ${HY}) scale(4.2)">${horse(rd.horses[0], api, .7)}</g></g>` +
