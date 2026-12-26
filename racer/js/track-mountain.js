@@ -67,8 +67,8 @@
   // the railway: on the right from the ridge, through the tunnel, down beside the lake
   const RAIL = 2.2, RAIL0 = at.ridge + 16, RAIL1 = at.falls + 20;
   range(RAIL0, RAIL1, (s) => { s.rail = RAIL; });
-  // the tunnel's lamps: one every 6 road pieces (lamp = 0 right under one; the light pools on the road use it)
-  const LAMP = 6;
+  // the tunnel's lamps: one every 24 road pieces (lamp = 0 right under one; the light pools on the road use it)
+  const LAMP = 24;   // (Jaime: "like strobing" at 6: now a lamp every 24 pieces, under 3 a second even at full boost)
   range(at.tunnel, at.vista, (s, i) => { s.lamp = (i - at.tunnel) % LAMP; });
 
   // ---------- what's by the road ----------
@@ -136,7 +136,7 @@
   S(at.sw1 + 2, "mpost", -1.45); S(at.sw1 + 2, "mpost", 1.45);
   // the second waterfall, down by the lake
   S(at.falls + 50, "falls", 4.6, { ph: 2 });
-  // the tunnel: the mouth, then a ring of rock every 2 road pieces (a stone rib and two lamps every 6), the last one the
+  // the tunnel: the mouth, then a ring of rock every 2 road pieces (a stone rib and two lamps every 24), the last one the
   // far mouth (daylight spills in near it)
   S(at.tunnel, "portal", 0, { wide: true, lamp: true, ph: 0, toExit: 99 });
   const lastRing = at.vista - 2;

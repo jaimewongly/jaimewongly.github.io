@@ -62,7 +62,8 @@
   range(at.tunnel, at.pond, (s) => { s.wall = 1.42; });   // the trunks stand close by the road
   range(at.torii, at.temple, (s) => { s.wall = 1.36; });   // so do the torii posts
   // how far into the tunnel (0 at the mouths, 1 deep inside): the scenery dims the light and thickens the petals with it
-  range(at.tunnel, at.pond, (s, i) => { s.deep = Math.min(1, Math.min(i - at.tunnel, at.pond - i) / 24); });
+  // (bgfix: eased like the pirate cave: in over 40 pieces, out over the last 72, smoothstepped)
+  range(at.tunnel, at.pond, (s, i) => { const q = Math.max(0, Math.min(1, (i - at.tunnel) / 40, (at.pond - i) / 72)); s.deep = q * q * (3 - 2 * q); });
   // the koi pond: water both sides, easing in and out; under the bridge it runs right across
   const sm = (p) => p * p * (3 - 2 * p);
   range(at.pond - 12, at.pond + 20, (s, i) => { const p = sm((i - at.pond + 12) / 32); s.watR = [12 - 10.3 * p, 14]; s.watL = [12 - 10.3 * p, 14]; });

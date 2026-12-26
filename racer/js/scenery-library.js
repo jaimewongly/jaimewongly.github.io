@@ -2009,7 +2009,11 @@ window.LIBRARY = (() => {
     const tun = !!(ps && ps.zone === "tunnel");
     setMuffle(!!(o.live && tun));
     if (o.live) {
-      dark = clamp(dark + (tun ? dt * 2 : -dt * 2.5), 0, 1);
+      // (bgfix: how deep in the book tunnel, by distance, smoothstepped like the pirate cave's: in over 40 pieces, out
+      // over the last 72, so coming out into the lamplight is a gentle brightening)
+      let deep = 0;
+      if (ps && TR.stretch) { const ci = mod(me.z / TR.SEG, TR.N), q = clamp(Math.min((ci - TR.stretch.tunnel) / 40, (TR.stretch.book - ci) / 72), 0, 1); deep = q * q * (3 - 2 * q); }
+      dark += (deep - dark) * Math.min(1, dt * 10); if (dark < 0.002) dark = 0;
       const want = 14;
       while (motes.length < want) motes.push({ x: rand() * W, y: H * (0.1 + rand() * 0.8), vx: (rand() - 0.5) * 20, vy: -(3 + rand() * 8), ph: rand() * 6, s: H * (0.007 + rand() * 0.007) });
       for (const p of motes) { p.ph += dt; p.y += (p.vy + Math.sin(p.ph * 1.3) * 8) * dt; p.x += (p.vx + Math.sin(p.ph) * 12 - o.curve * o.speed * 90) * dt; if (p.y < H * 0.05 || p.x < -20 || p.x > W + 20) { p.y = H * (0.5 + rand() * 0.45); p.x = rand() * W; } }

@@ -1026,7 +1026,11 @@ window.MINE = (() => {
     const cs = camZone(), z = cs ? cs.zone : "camp";
     const inT = z === "adit" || z === "exit", R0 = !TR ? null : z === "adit" ? TR.adit : TR.exitTun;
     const tun = inT && !!R0 && R0.a + R0.len - cs.i > 5, day = inT ? z === "exit" : !!DAYZ[z];   // (in the last few pieces you're out)
-    mode = { day, p: inT ? (z === "exit" ? 1 : 0) : cs ? cs.depth : 0, tun, zone: z };
+    // (bgfix: how deep in the tunnel, by distance, smoothstepped like the pirate cave's: in over 40 pieces, out over the
+    // last 72, so the tint eases off gently on the way out instead of a white flash)
+    let tunD = 0;
+    if (inT && R0) { const q = clamp(Math.min((cs.i - R0.a) / 40, (R0.a + R0.len - cs.i) / 72), 0, 1); tunD = q * q * (3 - 2 * q); }
+    mode = { day, p: inT ? (z === "exit" ? 1 : 0) : cs ? cs.depth : 0, tun, zone: z, tunD };
     if (tun && !RG.seen) { g.fillStyle = "#1a1532"; g.fillRect(-20, -20, W + 40, H + 40); return; }   // deep in a tunnel: the rock hides everything
     const hy = horizon - sky.h + 2;
     if (day) {
@@ -1545,10 +1549,10 @@ window.MINE = (() => {
     const W = o.W, H = o.H, z = mode.zone;
     if (o.live) {
       const tun = mode.tun;
-      inTun = clamp(inTun + (tun ? dt * 2 : -dt * 2), 0, 1);
+      inTun += ((mode.tunD || 0) - inTun) * Math.min(1, dt * 10); if (inTun < 0.002) inTun = 0;
       inGeo = clamp(inGeo + (z === "geode" ? dt * 2 : -dt * 2), 0, 1);
       cave = clamp(cave + (!mode.day && !tun ? dt : -dt * 2), 0, 1);
-      if (wasExit && z === "out") flash = 1;
+      if (wasExit && z === "out") flash = 0;   // (bgfix: no white flash on the way out)
       wasExit = z === "exit"; flash = Math.max(0, flash - dt * 1.4);
       setMuffle(tun);
       while (flies.length < 22) flies.push({ x: rand() * W, y: H * (0.3 + rand() * 0.4), ph: rand() * 6, v: 10 + rand() * 14 });

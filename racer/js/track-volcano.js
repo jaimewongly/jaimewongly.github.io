@@ -177,7 +177,7 @@
   });
   S(at.spiral + 150, "hsign", 1.75);
   // ---- THE VOLCANO TUNNEL: the mouth, then a ring of rock every 2 pieces (lava falls every 6), out into the caldera ----
-  const LAMP = 6;
+  const LAMP = 24;   // (bgfix: lamp ribs every 6 pieces strobed at speed; every 24 is under 3 a second even boosting)
   range(at.tunnel, at.ledge, (s, i) => { s.lamp = (i - at.tunnel) % LAMP; });
   range(at.tunnel2, at.descent, (s, i) => { s.lamp = (i - at.tunnel2) % LAMP; });
   S(at.tunnel - 30, "vtsign", -1.75);
