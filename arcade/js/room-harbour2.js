@@ -469,11 +469,27 @@
   }
   // the seat against the wall: its top (where the friend sits) is at y 372, x from about 176 to 380
   function seat(o, api) {
-    if (o.kind === "sofa") return `<path d="M182,376 V318 C182,302 196,294 212,294 H344 C360,294 374,302 374,318 V376Z" fill="${o.c}" ${S(1.7)}/>` +
-      [218, 258, 298, 338].map((bx) => `<circle cx="${bx}" cy="322" r="3.4" fill="${o.d}" ${S(1.4)}/>`).join("") +
-      `<rect x="186" y="384" width="184" height="44" rx="8" fill="${o.c}" ${S(1.6)}/><rect x="186" y="362" width="184" height="26" rx="10" fill="${o.e}" ${S(1.6)}/>` +
-      `<path d="M170,428 V352 C170,336 198,336 198,352 V428Z" fill="${o.c}" ${S(1.6)}/><path d="M358,428 V352 C358,336 386,336 386,352 V428Z" fill="${o.c}" ${S(1.6)}/>` +
-      `<path d="M176,428 L180,446 H190 L192,428 M364,428 L366,446 H376 L380,428" fill="${C.woodDark}" ${S(1.7)}/>`;
+    // the velvet sofa, built like the Reading Corner armchair: a camel back with two loose back cushions, two box seat
+    // cushions piped along their edges, rolled arms with their round caps, a piped base and four turned walnut legs;
+    // the right side in shade, a soft sheen on the velvet
+    if (o.kind === "sofa") {
+      const pipe = o.d, sheen = o.e, legs = [186, 214, 342, 370].map((x) => `<path d="M${x - 4.4},428 H${x + 4.4} L${x + 2.6},444 C${x + 2.6},447 ${x - 2.6},447 ${x - 2.6},444Z" fill="${C.woodDark}" ${S(1.6)}/><path d="M${x - 3.4},432 H${x + 3.4}" stroke="${C.woodLight}" stroke-width="1.2"/>`).join("");
+      const backP = "M186,372 V320 C186,300 200,292 218,294 C246,290 260,300 278,298 C296,300 310,290 338,294 C356,292 370,300 370,320 V372Z";
+      const bc = (x0, x1) => `<path d="M${x0},368 V326 C${x0},314 ${x0 + 8},308 ${x0 + 18},308 H${x1 - 18} C${x1 - 8},308 ${x1},314 ${x1},326 V368Z" fill="${o.c}" ${S(1.8)}/>` +
+        `<path d="M${x0 + 6},366 V328 C${x0 + 6},318 ${x0 + 12},314 ${x0 + 20},314 H${x1 - 20} C${x1 - 12},314 ${x1 - 6},318 ${x1 - 6},328 V366" fill="none" stroke="${pipe}" stroke-width="1.6"/>` +
+        `<path d="M${x0 + 12},322 C${x0 + 20},318 ${x0 + 30},317 ${x0 + 40},318" fill="none" stroke="${sheen}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>` +
+        `<path d="M${(x0 + x1) / 2 - 6},336 Q${(x0 + x1) / 2},340 ${(x0 + x1) / 2 + 6},336" fill="none" stroke="${pipe}" stroke-width="1.3" stroke-linecap="round"/>`;
+      const sc = (x0, x1) => `<path d="M${x0},372 C${x0},366 ${x0 + 4},362 ${x0 + 10},362 H${x1 - 10} C${x1 - 4},362 ${x1},366 ${x1},372 V394 C${x1},398 ${x1 - 3},400 ${x1 - 7},400 H${x0 + 7} C${x0 + 3},400 ${x0},398 ${x0},394Z" fill="${o.c}" ${S(1.8)}/>` +
+        `<path d="M${x0 + 1},374 H${x1 - 1}" stroke="${pipe}" stroke-width="2.2"/><path d="M${x0 + 10},367 C${x0 + 24},365 ${x0 + 44},365 ${x0 + 58},367" fill="none" stroke="${sheen}" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`;
+      const arm = (x, dir) => { const a = x, b = x + 30 * dir; const lo = Math.min(a, b), hi = Math.max(a, b);
+        return `<path d="M${lo},430 V352 C${lo},340 ${lo + 6},334 ${(lo + hi) / 2},334 C${hi - 6},334 ${hi},340 ${hi},352 V430Z" fill="${o.c}" ${S(2)}/>` +
+          `<ellipse cx="${(lo + hi) / 2}" cy="350" rx="13" ry="14" fill="${o.c}" ${S(1.7)}/><path d="M${(lo + hi) / 2 - 6},346 C${(lo + hi) / 2 - 6},340 ${(lo + hi) / 2 + 6},340 ${(lo + hi) / 2 + 6},348 C${(lo + hi) / 2 + 6},354 ${(lo + hi) / 2 - 2},356 ${(lo + hi) / 2 - 3},350" fill="none" stroke="${pipe}" stroke-width="1.5" stroke-linecap="round"/>` +
+          `<path d="M${lo + 2},366 H${hi - 2}" stroke="${pipe}" stroke-width="1.6"/>` + (dir > 0 ? `<path d="M${lo + 5},370 V424" stroke="${sheen}" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>` : `<path d="M${hi - 12},334 C${hi - 4},338 ${hi},344 ${hi},352 V430 H${hi - 10}Z" fill="#3a2a1a" opacity=".14"/>`); };
+      return legs + `<path d="${backP}" fill="${o.c}" ${S(2.2)}/><path d="M330,296 C352,292 370,300 370,320 V372 H346 C350,330 344,306 330,296Z" fill="#3a2a1a" opacity=".12"/>` +
+        bc(196, 278) + bc(278, 360) +
+        `<path d="M180,396 H376 V428 H180Z" fill="${o.c}" ${S(2)}/><path d="M181,424 H375" stroke="${pipe}" stroke-width="2"/><path d="M340,397 H375 V427 H344Z" fill="#3a2a1a" opacity=".12"/>` +
+        sc(196, 278) + sc(278, 360) + arm(170, 1) + arm(386, -1);
+    }
     if (o.kind === "carved") {
       let back = `<rect x="178" y="292" width="200" height="14" rx="6" fill="${o.c}" ${S(1.6)}/>`;
       back += `<rect x="190" y="306" width="176" height="58" fill="${o.e}" ${S(1.8)}/>`;
@@ -484,12 +500,28 @@
       const turned = (lx) => `<path d="M${lx - 5},398 C${lx - 9},410 ${lx - 3},414 ${lx - 6},424 C${lx - 8},432 ${lx - 4},440 ${lx - 5},446 H${lx + 5} C${lx + 4},440 ${lx + 8},432 ${lx + 6},424 C${lx + 3},414 ${lx + 9},410 ${lx + 5},398Z" fill="${o.c}" ${S(1.7)}/>`;
       return leg(184) + leg(372) + back + turned(204) + turned(352) + apron + `<rect x="170" y="364" width="216" height="15" rx="5" fill="${o.c}" ${S(1.6)}/><path d="M176,374 H380" stroke="${o.d}" stroke-width="2" opacity=".6"/>`;
     }
+    // the wicker settee, woven like the Conservatory's rattan chairs: a cane weave fill (its own pattern), cane-wrapped
+    // rims round the arched back and the rolled arms, a box seat cushion piped in its colour, cane-wrapped legs
     if (o.kind === "wicker") {
-      const id = api.uid("wk");
-      const frame = "M182,376 V316 C182,300 196,292 212,292 H344 C360,292 374,300 374,316 V376 H386 V430 H170 V376Z";
-      let weave = ""; for (let x = 140; x < 420; x += 14) weave += `<path d="M${x},290 L${x + 60},432 M${x + 60},290 L${x},432" stroke="${o.d}" stroke-width="2"/>`;
-      return `<defs><clipPath id="${id}"><path d="${frame}"/></clipPath></defs><path d="${frame}" fill="${o.c}"/><g clip-path="url(#${id})">${weave}</g><path d="${frame}" fill="none" ${S(1.7)}/>` +
-        `<rect x="186" y="362" width="184" height="26" rx="10" fill="${o.e}" ${S(1.6)}/><path d="M178,430 V446 M378,430 V446" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M178,430 V445 M378,430 V445" stroke="${o.d}" stroke-width="3" stroke-linecap="round"/>`;
+      const id = api.uid("wk"), WV = `url(#${id})`;
+      const defs = `<defs><pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="${o.c}"/>` +
+        `<path d="M0,2.5 H5 M5,7.5 H10" stroke="#dcbc84" stroke-width="3.2" stroke-linecap="round"/><path d="M7.5,0 V5 M2.5,5 V10" stroke="${o.d}" stroke-width="3.2" stroke-linecap="round"/>` +
+        `<path d="M0,2.5 H5 M5,7.5 H10 M7.5,0 V5 M2.5,5 V10" stroke="#6a4a2a" stroke-opacity=".35" stroke-width=".6"/></pattern></defs>`;
+      const cane = (d, w = 6) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#dcbc84" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<path d="${d}" fill="none" stroke="${o.d}" stroke-width="${w}" stroke-dasharray="1.6 3.4" stroke-linejoin="round"/>`;
+      const back = "M188,376 V322 C188,302 214,288 248,292 C262,282 294,282 308,292 C342,288 368,302 368,322 V376Z";
+      const leg = (x) => cane(`M${x},428 L${x + (x < 278 ? -2 : 2)},444`, 5);
+      const armP = (lo, hi) => `M${lo},430 V350 C${lo},338 ${lo + 6},332 ${(lo + hi) / 2},332 C${hi - 6},332 ${hi},338 ${hi},350 V430Z`;
+      const cush = `<path d="M192,372 C192,366 196,362 202,362 H354 C360,362 364,366 364,372 V392 C364,396 361,398 357,398 H199 C195,398 192,396 192,392Z" fill="${o.e}" ${S(1.8)}/>` +
+        `<path d="M193,374 H363" stroke="#3a2a1a" stroke-opacity=".25" stroke-width="2"/><path d="M204,367 C230,365 270,365 296,367" fill="none" stroke="#fff3d6" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<path d="M340,363 H354 C360,363 363,366 363,372 V392 C363,396 360,397 356,397 H344Z" fill="#3a2a1a" opacity=".12"/>`;
+      return defs + leg(186) + leg(214) + leg(342) + leg(370) +
+        `<path d="${back}" fill="${WV}" ${S(2)}/><path d="${back}" fill="#3a2a1a" opacity=".08"/>` + cane("M188,322 C188,302 214,288 248,292 C262,282 294,282 308,292 C342,288 368,302 368,322", 6) +
+        `<path d="M182,396 H374 V428 H182Z" fill="${WV}" ${S(2)}/><path d="M182,396 H374 V428 H182Z" fill="#3a2a1a" opacity=".14"/>` + cane("M182,428 H374", 5) +
+        cush +
+        `<path d="${armP(170, 200)}" fill="${WV}" ${S(2)}/>` + cane("M172,352 C172,340 178,334 185,334 C192,334 198,340 198,352", 6) +
+        `<path d="${armP(356, 386)}" fill="${WV}" ${S(2)}/><path d="${armP(356, 386)}" fill="#3a2a1a" opacity=".14"/>` + cane("M358,352 C358,340 364,334 371,334 C378,334 384,340 384,352", 6) +
+        cane("M171,428 H199 M357,428 H385", 4);
     }
     // the window chest (plain wood or painted, the painted one with rope handles)
     return `<rect x="176" y="372" width="204" height="74" rx="6" fill="${o.c}" ${S(1.7)}/><rect x="188" y="384" width="84" height="50" rx="4" fill="${o.d}" ${S(1.7)}/><rect x="284" y="384" width="84" height="50" rx="4" fill="${o.d}" ${S(1.7)}/>` +
@@ -731,30 +763,42 @@
 
 
   // ---------- the activity: feeding time at the fish tank ----------
-  // The tank up close, with the friend you picked and your ornament. Tap the water and a pinch of food drifts down;
-  // the fish swims over and eats it, and a heart rises. Nothing to keep up with: feed as much or as little as you like.
+  // The tank up close, with the friend you picked and your ornament. Pick a food (flakes, pellets or tiny shrimp) and
+  // tap the water: a pinch sprinkles in at the surface and drifts down, each bit at its own pace (flakes flutter, pellets
+  // sink to the gravel, shrimp wiggle). The fish swim over and nibble, a little bubble from each bite; every fish has a
+  // favourite food and gives a happy wiggle and a heart for it. A shy fish hides behind the ornament and only peeks out,
+  // then comes to visit, if you wait quietly. Tap a pebble and it rocks, letting out a few small bubbles. Nothing to keep
+  // up with: feed as much or as little as you like.
   const FEED_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,12 C6,6 14,6 17,12 C14,18 6,18 3,12Z" fill="#d98a4a" ${S(1.6)}/><path d="M17,12 L22,8 V16Z" fill="#d98a4a" ${S(1.6)}/><circle cx="7.5" cy="11" r="1.3" fill="${INK}"/></svg>`;
   function feed(host) {
     const el = host.el, red = host.reduced, snd = host.sound;
     const fi = host.pick("tank"), orn = host.pick("ornament");
-    // the fish you picked, and up to two more of your sea friends keeping it company
-    const all = fishList(), pals = [fi].concat(all.filter((f) => f.id !== fi.id).slice(0, 2));
+    // the fish you picked, up to two more of your sea friends keeping it company, and one shy one behind the ornament
+    const all = fishList(), others = all.filter((f) => f.id !== fi.id), pals = [fi].concat(others.slice(0, 2)), shyP = others[2] || null;
     el.innerHTML = `<style>
       .hf-stage{flex:1 1 auto;min-height:0;position:relative}
       .hf-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
       .hf-hint{text-align:center;font-weight:900;font-size:15px;color:#7a4e32;margin:0}
+      .hf-foods{display:flex;justify-content:center;gap:10px;padding:2px 0 4px}
+      .hf-food{display:flex;align-items:center;gap:6px;border:2px solid #7a4e32;border-radius:999px;background:#fffaf0;padding:3px 12px 3px 4px;font:inherit;font-weight:900;font-size:13px;color:#7a4e32;cursor:pointer;min-height:44px}
+      .hf-food svg{width:34px;height:34px;display:block}
+      .hf-food.on{background:#f3dc9a;box-shadow:0 2px 0 #7a4e32}
       .hf-bob{animation:hf-bob 3s ease-in-out infinite}
       .hf-sway{animation:hf-sway 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
       .hf-snail{animation:hf-snail 40s ease-in-out infinite alternate}
-      .hf-heart{animation:hf-heart 1.5s ease-out both}
-      .hf-bub{animation:hf-bub 3.3s linear infinite}
-      .hf-pop{animation:hf-pop 2.4s ease-out both}
+      .hf-bub{animation:hf-bub 5.2s ease-in infinite}
+      .hf-wig{animation:hf-wig .45s ease-in-out 2;transform-box:fill-box;transform-origin:50% 50%}
+      .hf-blub{animation:hf-blub 1.8s ease-out both}
+      .hf-love{animation:hf-love 1.6s ease-out both;transform-box:fill-box;transform-origin:50% 100%}
+      .hf-rock{animation:hf-rock .7s ease-in-out;transform-box:fill-box;transform-origin:50% 100%}
       @keyframes hf-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
       @keyframes hf-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-      @keyframes hf-heart{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
-      @keyframes hf-bub{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(-150px);opacity:0}}
-      @keyframes hf-pop{0%{transform:translateY(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translateY(var(--up));opacity:0}}
-    </style><div class="hf-stage" id="hf-stage"></div><p class="hf-hint">Tap the water to feed, or tap a pebble.</p>`;
+      @keyframes hf-bub{0%{transform:translate(0,0);opacity:0}12%{opacity:.9}35%{transform:translate(3px,-50px)}65%{transform:translate(-3px,-100px)}90%{opacity:.8}100%{transform:translate(0,-140px);opacity:0}}
+      @keyframes hf-wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+      @keyframes hf-blub{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}50%{transform:translate(2px,-14px)}100%{transform:translate(-2px,-30px);opacity:0}}
+      @keyframes hf-love{0%{transform:scale(.5);opacity:0}20%{transform:scale(1.05);opacity:1}45%{transform:scale(1)}100%{transform:translateY(-14px);opacity:0}}
+      @keyframes hf-rock{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}65%{transform:rotate(6deg)}}
+    </style><div class="hf-stage" id="hf-stage"></div><div class="hf-foods" role="group" aria-label="Fish food">${FOODS.map((k, i) => `<button type="button" class="hf-food${i ? "" : " on"}" data-food="${k.id}" aria-pressed="${!i}"><svg viewBox="0 0 40 40" aria-hidden="true">${k.icon}</svg>${k.name}</button>`).join("")}</div><p class="hf-hint" id="hf-hint">Pick a food, then tap the water.</p>`;
     const stage = el.querySelector("#hf-stage");
     const ratio = stage.clientWidth ? stage.clientHeight / stage.clientWidth : 1;
     const TW = 320, TH = Math.round(Math.max(250, Math.min(680, 320 * ratio))), TOP = 26, SAND = TH - 40;
@@ -795,70 +839,173 @@
       `<path d="M14,${SAND - 4} C80,${SAND - 12} 220,${SAND - 6} ${TW - 14},${SAND - 12} V${TH - 14} H14Z" fill="#e0cfa8" ${S(1.6)}/><path d="M14,${SAND + 2} C70,${SAND - 3} 150,${SAND + 3} 214,${SAND - 1} C250,${SAND - 3} 280,${SAND} ${TW - 14},${SAND - 4} V${TH - 14} H14Z" fill="#d6c294"/>` +
       `<path d="M30,${SAND - 3} q8,-3 16,0 M176,${SAND - 5} q8,-3 16,0 M236,${SAND - 6} q6,-2.4 12,0" fill="none" stroke="#c4ae7e" stroke-width="1.3" stroke-linecap="round"/>` +
       `<g transform="translate(172 ${SAND - 1})"><path d="M-6,0 C-7,-6 -3,-9 0,-9 C3,-9 7,-6 6,0Z" fill="#e2b3a8" stroke="${INK}" stroke-width="1.2"/><path d="M0,-8 V-1 M-3,-7 L-2,-1 M3,-7 L2,-1" stroke="#ad6a5f" stroke-width=".9"/></g>` + peb +
-      `<g transform="translate(104 ${SAND + 2}) scale(2.1)">${ornament(orn.id).replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${(w / 1.5).toFixed(2)}"`)}</g>` +
-      (red ? "" : [0, 1.1, 2.2].map((d, i) => `<circle class="hf-bub" style="animation-delay:-${d}s" cx="${100 + i * 8}" cy="${SAND - 70}" r="${5 - i}" fill="#f5ecd6" fill-opacity=".85" stroke="${INK}" stroke-width="1.6"/>`).join("")) +
+      `<g id="hf-shy"></g><g transform="translate(104 ${SAND + 2}) scale(2.1)">${ornament(orn.id).replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${(w / 1.5).toFixed(2)}"`)}</g>` +
+      (red ? "" : [0, 1.7, 3.4].map((d, i) => `<circle class="hf-bub" style="animation-delay:-${d}s" cx="${100 + i * 7}" cy="${SAND - 70}" r="${3.6 - i * .6}" fill="#f5ecd6" fill-opacity=".8" stroke="${INK}" stroke-width="1.2"/>`).join("")) +
       snail + `<g id="hf-food"></g><g id="hf-fishes"></g><g id="hf-fx"></g>` +
       `<path d="M24,${TOP + 16} L48,${TOP + 10}" stroke="#f5ecd6" stroke-width="4" stroke-linecap="round"/><rect x="0" y="${TOP - 16}" width="${TW}" height="14" rx="6" fill="#74482d" ${S(1.6)}/><path d="M6,${TOP - 12} H${TW - 6}" stroke="#8a5a3a" stroke-width="2.4" stroke-linecap="round"/><rect x="${TW / 2 - 18}" y="${TOP - 21}" width="36" height="7" rx="3.5" fill="#c9a050" ${S(1.3)}/>` +
       `<rect x="0" y="${TH - 14}" width="${TW}" height="12" rx="4" fill="#74482d" ${S(1.6)}/><path d="M6,${TH - 10} H${TW - 6}" stroke="#8a5a3a" stroke-width="2" stroke-linecap="round"/></svg>`;
     stage.innerHTML = s;
-    const svg = stage.querySelector("svg"), food = svg.querySelector("#hf-food"), fx = svg.querySelector("#hf-fx"), box = svg.querySelector("#hf-fishes");
+    const svg = stage.querySelector("svg"), food = svg.querySelector("#hf-food"), fx = svg.querySelector("#hf-fx"), box = svg.querySelector("#hf-fishes"), shyBox = svg.querySelector("#hf-shy");
     const NS = "http://www.w3.org/2000/svg", timers = [], later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
     const lo = { x: 46, y: TOP + 40 }, hi = { x: TW - 46, y: SAND - 50 };
-    const rnd = (a, b) => a + Math.random() * (b - a);
-    // each fish: its group (moved), its face (turned to swim the way it's going)
-    const fishes = pals.map((p, i) => {
-      const u = fishUrl(p.art), size = i ? 58 : 84, g = document.createElementNS(NS, "g");
-      const f = { p, g, size, x: rnd(lo.x + 30, hi.x - 30), y: lo.y + (hi.y - lo.y) * (.3 + i * .25), right: i % 2 === 0, busy: false };
-      g.innerHTML = `<g class="${red ? "" : "hf-bob"}" style="animation-delay:-${i}s"><g class="hf-face">${u ? `<image href="${u}" x="${-size / 2}" y="${-size / 2}" width="${size}" height="${size}"/>` : ""}</g></g>`;
-      if (!red) g.style.transition = `transform ${i ? 2.2 : 1.3}s ease-in-out`;
-      box.appendChild(g); f.face = g.querySelector(".hf-face"); place(f); return f;
-    });
-    function place(f) { f.g.style.transform = `translate(${f.x.toFixed(1)}px,${f.y.toFixed(1)}px)`; f.face.setAttribute("transform", f.right ? "" : "scale(-1 1)"); }
-    function swim(f, x, y) { f.right = x >= f.x ? (x - f.x > 4 ? true : f.right) : false; f.x = x; f.y = y; place(f); }
-    // between feeds, the fish idle about the tank
-    function idle() { fishes.forEach((f, i) => { if (!f.busy && Math.random() < (i ? .5 : .65)) swim(f, rnd(lo.x, hi.x), rnd(lo.y, hi.y)); }); later(idle, 3200); }
-    if (!red) later(idle, 1800);
-    let busy = 0;
-    const LINES = [`${fi.name} says thank you!`, "Mmm, crunchy flakes.", "Yum yum!", "A happy fish!", "Glub glub (that means yum)."];
-    function sprinkle(x, y) {
-      x = Math.max(lo.x, Math.min(hi.x, x)); const ty = Math.max(lo.y + 10, Math.min(hi.y, y));
-      const g = document.createElementNS(NS, "g");
-      g.innerHTML = [[-8, 0, "#d99a4a"], [0, -6, "#c8453c"], [8, 2, "#d4a843"]].map(([dx, dy, c], i) => `<rect x="${x + dx - 3}" y="${dy - 3}" width="6" height="6" rx="1.6" fill="${c}" stroke="${INK}" stroke-width="1.2" transform="rotate(${i * 30} ${x + dx} ${dy})"/>`).join("");
-      g.style.transform = `translate(0px,${TOP + 6}px)`; if (!red) g.style.transition = "transform 1.6s ease-in";
-      food.appendChild(g); busy++;
-      snd.tone(1400, 0, .05, { vol: .2 }); snd.tone(1700, .06, .05, { vol: .2 });
-      requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(0px,${ty}px)`; }));
-      const f = fishes.filter((q) => !q.busy).sort((a, b) => Math.hypot(a.x - x, a.y - ty) - Math.hypot(b.x - x, b.y - ty))[0] || fishes[0];
-      f.busy = true;
-      later(() => {
-        swim(f, x + (x >= f.x ? -f.size * .36 : f.size * .36), ty);
-        later(() => {
-          g.remove(); busy--; f.busy = false;
-          snd.notes([[660, 0, .4], [880, .4, .6]], 300);
-          const h = document.createElementNS(NS, "g"), hx = x, hy = ty - 26;
-          h.innerHTML = `<g class="${red ? "" : "hf-heart"}"><path d="M${hx},${hy + 8} C${hx - 14},${hy - 2} ${hx - 8},${hy - 14} ${hx},${hy - 6} C${hx + 8},${hy - 14} ${hx + 14},${hy - 2} ${hx},${hy + 8}Z" fill="#c98478" ${S(1.6)}/></g>`;
-          fx.appendChild(h); later(() => h.remove(), red ? 1200 : 1600);
-          if (Math.random() < .45) host.say(f.face, [f === fishes[0] ? LINES[Math.floor(Math.random() * LINES.length)] : `${f.p.name} says yum!`]);
-        }, red ? 200 : (f === fishes[0] ? 1350 : 2250));
-      }, red ? 100 : 700);
+    const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    let kind = FOODS[0].id;
+    el.querySelectorAll("[data-food]").forEach((b) => b.addEventListener("click", () => {
+      kind = b.getAttribute("data-food"); el.querySelectorAll("[data-food]").forEach((q) => { const on = q === b; q.classList.toggle("on", on); q.setAttribute("aria-pressed", on); });
+      snd.tone(900, 0, .05, { vol: .15 });
+    }));
+    const hint = (t) => { el.querySelector("#hf-hint").textContent = t; };
+    // a fish: its group (moved every frame), the wiggle wrapper, its face (turned the way it swims)
+    const mkFish = (p, size, i, parent, shy) => {
+      const u = fishUrl(p.art), g = document.createElementNS(NS, "g");
+      g.innerHTML = `<g class="${red ? "" : "hf-bob"}" style="animation-delay:-${i}s"><g class="hf-w"><g class="hf-face">${u ? `<image href="${u}" x="${-size / 2}" y="${-size / 2}" width="${size}" height="${size}"/>` : ""}</g></g></g>`;
+      parent.appendChild(g);
+      const f = { p, g, size, shy, fav: FAV[p.id] || FOODS[i % 3].id, x: rnd(lo.x + 30, hi.x - 30), y: lo.y + (hi.y - lo.y) * (.3 + i * .25), vx: 0, vy: 0, right: i % 2 === 0, speed: i ? 46 : 62,
+        wx: 0, wy: 0, wanderAt: 0, eatAt: 0, w: g.querySelector(".hf-w"), face: g.querySelector(".hf-face"), loved: false };
+      f.wx = f.x; f.wy = f.y; return f;
+    };
+    const fishes = pals.map((p, i) => mkFish(p, i ? 58 : 84, i, box, false));
+    // the shy fish lives behind the ornament (its group is drawn before it): hidden, peeking, out, or going home
+    const HOME = { x: 104, y: SAND - 24 }, shy = shyP ? mkFish(shyP, 46, 3, shyBox, true) : null;
+    let shyState = "hidden", quietSince = 0, shyOutAt = 0, metShy = false;
+    if (shy) { shy.x = HOME.x; shy.y = HOME.y; shy.speed = 34; }
+    function place(f) {
+      f.g.setAttribute("transform", `translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})`);
+      const r = f.vx > 3 ? true : f.vx < -3 ? false : f.right;
+      if (r !== f.right || !f.placed) { f.right = r; f.placed = true; f.face.setAttribute("transform", f.right ? "" : "scale(-1 1)"); }
     }
-    // a tapped pebble lets out a bubble that wobbles up to the top
-    function bubble(x) {
-      const b = document.createElementNS(NS, "g"), r = rnd(6, 9);
-      b.innerHTML = `<circle class="${red ? "" : "hf-pop"}" style="--up:${-(SAND - TOP - 10)}px" cx="${x}" cy="${SAND - 4}" r="${r.toFixed(1)}" fill="#f5ecd6" fill-opacity=".85" stroke="${INK}" stroke-width="1.8"/>`;
-      fx.appendChild(b); later(() => b.remove(), red ? 900 : 2400);
-      snd.tone(rnd(500, 700), 0, .12, { type: "sine", slide: 900, vol: .3 });
+    fishes.concat(shy ? [shy] : []).forEach(place);
+    const mouth = (f) => ({ x: f.x + (f.right ? 1 : -1) * f.size * .36, y: f.y + f.size * .04 });
+    // the food in the water: flakes flutter down, pellets sink to the gravel, shrimp wiggle slowly about
+    const bits = [];
+    function sprinkle(x, y) {
+      x = clamp(x, 24, TW - 24);
+      const k = FOODS.find((q) => q.id === kind), n = k.id === "pellets" ? 4 : k.id === "shrimp" ? 3 : 6;
+      snd.tone(1400, 0, .05, { vol: .2 }); snd.tone(1700, .06, .05, { vol: .2 });
+      for (let i = 0; i < n; i++) {
+        if (bits.length > 30) break;
+        const g = document.createElementNS(NS, "g"), b = { kind: k.id, g, x0: x + rnd(-14, 14), y: TOP + 8 + rnd(0, 4), to: clamp(y + rnd(-10, 30), TOP + 30, SAND - 6), ph: rnd(0, 6.3), spin: rnd(-60, 60), born: performance.now(), bites: k.id === "shrimp" ? 1 : 1, claimed: null, rest: 0 };
+        if (k.id === "pellets") b.to = SAND - 5 - rnd(0, 4);
+        g.innerHTML = k.bit(i);
+        if (red) b.y = b.to;
+        food.appendChild(g); bits.push(b); drawBit(b, 0);
+      }
+    }
+    function drawBit(b, t) {
+      const wob = b.kind === "flakes" ? Math.sin(t * 1.8 + b.ph) * 7 * (b.y < b.to - 2 ? 1 : 0) : b.kind === "shrimp" ? Math.sin(t * 2.6 + b.ph) * 10 : 0;
+      b.x = b.x0 + wob;
+      const rot = b.kind === "flakes" ? Math.sin(t * 1.3 + b.ph) * 40 : b.kind === "shrimp" ? Math.cos(t * 2.6 + b.ph) * 25 : 0;
+      b.g.setAttribute("transform", `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${rot.toFixed(0)})`);
+    }
+    function blub(x, y, n = 1) {
+      for (let i = 0; i < n; i++) {
+        const c = document.createElementNS(NS, "g"), r = rnd(1.8, 3);
+        c.innerHTML = `<circle class="${red ? "" : "hf-blub"}" style="animation-delay:${i * .18}s" cx="${(x + rnd(-3, 3)).toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#f5ecd6" fill-opacity=".85" stroke="${INK}" stroke-width="1"/>`;
+        fx.appendChild(c); later(() => c.remove(), red ? 700 : 2200);
+      }
+    }
+    function love(x, y) {
+      const h = document.createElementNS(NS, "g");
+      h.innerHTML = `<g class="${red ? "" : "hf-love"}"><path d="M${x},${y + 6} C${x - 10},${y - 1} ${x - 6},${y - 10} ${x},${y - 4} C${x + 6},${y - 10} ${x + 10},${y - 1} ${x},${y + 6}Z" fill="#c98478" ${S(1.4)}/></g>`;
+      fx.appendChild(h); later(() => h.remove(), red ? 900 : 1700);
+    }
+    function wiggle(f) { if (red) return; f.w.setAttribute("class", ""); void f.w.getBoundingClientRect(); f.w.setAttribute("class", "hf-w hf-wig"); }
+    function nibble(f, b, now) {
+      f.eatAt = now + 650; b.bites--;
+      const m = mouth(f); blub(m.x, m.y - 2, b.kind === f.fav ? 2 : 1);
+      snd.tone(b.kind === f.fav ? 880 : 660, 0, .06, { vol: .18 });
+      if (b.bites > 0) return;
+      b.g.remove(); bits.splice(bits.indexOf(b), 1);
+      if (b.kind === f.fav) {
+        wiggle(f); love(f.x, f.y - f.size * .42); snd.notes([[660, 0, .4], [880, .4, .6]], 300);
+        const nm = f === fishes[0] ? fi.name : f.p.name, FN = FOODS.find((q) => q.id === f.fav).name.toLowerCase();
+        if (!f.loved) { f.loved = true; hint(`${nm} loves ${FN}!`); if (Math.random() < .6) host.say(f.face, [`${nm} loves ${FN}!`]); }
+        else if (Math.random() < .25) host.say(f.face, [f === fishes[0] ? LINES[Math.floor(Math.random() * LINES.length)] : `${nm} says yum!`]);
+      }
+    }
+    const LINES = [`${fi.name} says thank you!`, "Mmm, crunchy flakes.", "Yum yum!", "A happy fish!", "Glub glub (that means yum)."];
+    // one gentle step for a fish: to its food if it has some, else wandering; never faster than its own pace
+    function steer(f, tx, ty, sp, dt) {
+      const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1, want = Math.min(sp, d * 2.2);
+      f.vx += ((dx / d) * want - f.vx) * Math.min(1, dt * 2.4); f.vy += ((dy / d) * want - f.vy) * Math.min(1, dt * 2.4);
+      if (red) { f.x = tx; f.y = ty; f.vx = dx; f.vy = 0; } else { f.x += f.vx * dt; f.y += f.vy * dt; }
+      return d;
+    }
+    function think(f, now, dt) {
+      // the nearest bit nobody else is after (a fish goes for its favourite first if one is about)
+      let b = f.target && bits.includes(f.target) ? f.target : null;
+      if (!b) {
+        const free = bits.filter((q) => !q.claimed || q.claimed === f || !bits.includes(q));
+        const near = (q) => Math.hypot(q.x - f.x, q.y - f.y) - (q.kind === f.fav ? 80 : 0);
+        b = free.sort((p, q) => near(p) - near(q))[0] || null; if (b) { b.claimed = f; f.target = b; }
+      }
+      if (b) {
+        const m = mouth(f), ox = m.x - f.x, oy = m.y - f.y, d = steer(f, b.x - ox, b.y - oy, f.speed * (b.kind === f.fav ? 1.15 : 1), dt);
+        if (d < 7 && now > f.eatAt) nibble(f, b, now);
+        return;
+      }
+      f.target = null;
+      if (red) return;   // with reduced motion the fish only move to eat
+      if (now > f.wanderAt) { f.wanderAt = now + rnd(2600, 5200); f.wx = rnd(lo.x, hi.x); f.wy = rnd(lo.y, hi.y); }
+      steer(f, f.wx, f.wy, f.speed * .4, dt);
+    }
+    // the shy fish: after a quiet spell it peeks round the ornament; another quiet spell and it swims out to visit
+    function shyStep(now, dt) {
+      if (!shy) return;
+      const quiet = now - quietSince;
+      if (shyState === "hidden") { steer(shy, HOME.x, HOME.y, 30, dt); if (quiet > 5000) { shyState = "peek"; shy.peekAt = now; } }
+      else if (shyState === "peek") { steer(shy, HOME.x + 36, HOME.y - 4, 18, dt); if (now - shy.peekAt > 3200) { shyState = "out"; shyOutAt = now; if (!metShy) { metShy = true; hint(`A shy little ${shy.p.name} came out to say hello!`); } } }
+      else if (shyState === "out") { think(shy, now, dt); if (now - shyOutAt > 16000 && !shy.target) shyState = "home"; }
+      else if (shyState === "home") { letGo(shy); if (steer(shy, HOME.x, HOME.y, 40, dt) < 4) { shyState = "hidden"; quietSince = now; } }
+      place(shy);
+    }
+    function startle() { quietSince = performance.now(); if (shy && shyState === "peek") shyState = "hidden"; }
+    // (a bit a fish was after goes back to everyone if that fish swims home)
+    const letGo = (f) => { if (f.target) { f.target.claimed = null; f.target = null; } };
+    // the loop: food drifts, fish swim and nibble (with reduced motion every move is a jump, nothing glides)
+    let last = performance.now(), raf = 0, alive = true, t0 = last;
+    quietSince = last;
+    function frame(now) {
+      if (!alive) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
+      for (const b of bits.slice()) {
+        const sp = b.kind === "pellets" ? 30 : b.kind === "shrimp" ? 7 : 13;
+        if (b.y < b.to) b.y = red ? b.to : Math.min(b.to, b.y + sp * dt * (b.y < TOP + 26 ? .6 : 1));
+        else if (b.kind !== "pellets" && b.y < SAND - 6) b.y = Math.min(SAND - 6, b.y + sp * .35 * dt);
+        if (now - b.born > 26000) { b.g.remove(); bits.splice(bits.indexOf(b), 1); continue; }
+        drawBit(b, t);
+      }
+      fishes.forEach((f) => { think(f, now, dt); f.x = clamp(f.x, 30, TW - 30); f.y = clamp(f.y, TOP + 24, SAND - 18); place(f); });
+      shyStep(now, dt);
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    // a tapped pebble rocks on the gravel and lets out a few small bubbles
+    function pebble(pe, x) {
+      if (pe && !red) { pe.setAttribute("class", ""); void pe.getBoundingClientRect(); pe.setAttribute("class", "hf-rock"); }
+      blub(x, SAND - 2, 3); snd.tone(rnd(500, 700), 0, .12, { type: "sine", slide: 760, vol: .25 });
     }
     svg.addEventListener("click", (e) => {
+      startle();
       const pe = e.target.closest && e.target.closest("[data-peb]");
-      if (pe) { bubble(+pe.getAttribute("data-peb")); return; }
-      if (busy > 2) return;
+      if (pe) { pebble(pe, +pe.getAttribute("data-peb")); return; }
       const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse());
-      if (q.y > SAND - 6) { bubble(Math.max(22, Math.min(TW - 22, q.x))); return; }
+      if (q.y > SAND - 6) { pebble(null, clamp(q.x, 22, TW - 22)); return; }
       sprinkle(q.x, q.y);
     });
-    return () => timers.forEach(clearTimeout);
+    return () => { alive = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
   }
+  // the three foods: how a bit is drawn (at 0,0) and the little tin on its button
+  const FOODS = [
+    { id: "flakes", name: "Flakes", bit: (i) => `<path d="M-3.4,-1.6 L-.6,-3.2 L3.2,-2 L2.6,2 L-1.4,3 L-3.6,1Z" fill="${["#d99a4a", "#c8453c", "#d4a843"][i % 3]}" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>`,
+      icon: `<path d="M9,14 H31 V34 C31,36 29,37 27,37 H13 C11,37 9,36 9,34Z" fill="#c8644e" ${S(1.6)}/><rect x="7.6" y="10" width="24.8" height="6" rx="2" fill="#e0bc63" ${S(1.5)}/><rect x="13" y="21" width="14" height="10" rx="2" fill="#f5ecd6" stroke="#7a4e32" stroke-width="1"/><path d="M16,26 l3,-2 l2,3 l3,-2" fill="none" stroke="#c8453c" stroke-width="1.4" stroke-linecap="round"/><path d="M14,5 l3,1 -1,3Z M22,3 l3,2 -2,2Z" fill="#d99a4a" stroke="#7a4e32" stroke-width=".9"/>` },
+    { id: "pellets", name: "Pellets", bit: () => `<circle r="2.7" fill="#a8743f" stroke="${INK}" stroke-width="1"/><path d="M-1.2,-1.2 l1,-.4" stroke="#d8a874" stroke-width=".9" stroke-linecap="round"/>`,
+      icon: `<path d="M10,12 H30 V33 C30,36 28,37 26,37 H14 C12,37 10,36 10,33Z" fill="#cfe3e6" ${S(1.6)}/><rect x="9" y="7" width="22" height="6" rx="2" fill="#7d8f55" ${S(1.5)}/>` + [[15, 31], [20, 32], [25, 31], [17, 27], [23, 27], [20, 23]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#a8743f" stroke="#7a4e32" stroke-width=".9"/>`).join("") },
+    { id: "shrimp", name: "Shrimp", bit: () => `<path d="M-4,1 C-4,-3 1,-4.4 3.6,-1.6 C4.6,-.6 4,1 3,.6 C1.6,-1 -1,-1 -1.6,1.4 C-2,3 -4,3 -4,1Z" fill="#e2a69a" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/><circle cx="2.6" cy="-1.4" r=".7" fill="${INK}"/>`,
+      icon: `<path d="M10,12 H30 V33 C30,36 28,37 26,37 H14 C12,37 10,36 10,33Z" fill="#cfe3e6" ${S(1.6)}/><rect x="9" y="7" width="22" height="6" rx="2" fill="#c98478" ${S(1.5)}/>` + [[16, 30, 0], [24, 26, 40], [18, 21, -30]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(1.3)"><path d="M-4,1 C-4,-3 1,-4.4 3.6,-1.6 C4.6,-.6 4,1 3,.6 C1.6,-1 -1,-1 -1.6,1.4 C-2,3 -4,3 -4,1Z" fill="#e2a69a" stroke="#7a4e32" stroke-width=".8"/></g>`).join("") },
+  ];
+  // each sea friend's favourite food
+  const FAV = { starfish: "pellets", clownfish: "shrimp", goldfish: "flakes", pufferfish: "pellets", betta: "shrimp", turtle: "pellets", jellyfish: "shrimp", whale: "shrimp", koi: "pellets", goldenkoi: "flakes", rainbowfish: "flakes" };
 
   // ---------- picker tiles (viewBox 0 0 80 80) ----------
   const sea = `<rect x="4" y="4" width="72" height="72" rx="14" fill="#cfe3e6" ${S(1.8)}/><path d="M4,52 H76 V62 C76,70 70,76 62,76 H18 C10,76 4,70 4,62Z" fill="#6f9fb0" ${S(1.7)}/>`;
