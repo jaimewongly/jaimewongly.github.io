@@ -47,7 +47,7 @@
   // ---------- the slots ----------
   // riders: the horses' manes and saddles (Carousel's band colours), one all-gold set, and unicorns with a gold horn
   const RIDERS = [
-    { id: "rainbow", name: "Painted Ponies", horses: ["coral", "blue", "gold", "mint", "coral"] },
+    { id: "rainbow", name: "Painted Ponies", horses: ["coral", "blue", "gold", "mint", "plum", "teal"] },   // (Jaime: "3 red... too many reds") six horses, six manes
     { id: "coral", name: "Rust Manes", horses: ["coral"] },
     { id: "blue", name: "Indigo Manes", horses: ["blue"] },
     { id: "mint", name: "Moss Manes", horses: ["mint"] },
@@ -59,6 +59,8 @@
     blue: { body: "#efe4cc", far: "#dccfae", hair: "#7d97b5", deep: "#4f6688" },
     mint: { body: "#efe4cc", far: "#dccfae", hair: "#7d8f55", deep: "#5d6e3c" },
     gold: { body: "#efe4cc", far: "#dccfae", hair: "#d4a843", deep: "#a8823a" },
+    plum: { body: "#efe4cc", far: "#dccfae", hair: "#8a5a7a", deep: "#6a4060" },
+    teal: { body: "#efe4cc", far: "#dccfae", hair: "#5f8f8a", deep: "#44706b" },
     goldbody: { body: "#c9a050", far: "#a8823a", hair: "#efe4cc", deep: "#8a6a2e" },
     unicorn: { body: "#efe4cc", far: "#dccfae", hair: "#8a5a7a", deep: "#6a4060", horn: true },
   };
@@ -416,8 +418,67 @@
     `<path d="M${x - r * .92},${y + r * .3} A${r},${r} 0 0 0 ${x + r * .92},${y + r * .3} C${x + r * .4},${y + r * .62} ${x - r * .4},${y + r * .62} ${x - r * .92},${y + r * .3}Z" fill="#3a2a1a" opacity=".16"/>` +
     `<path d="M${x - r * .98},${y - r * .1} C${x - r * .4},${y + r * .3} ${x + r * .4},${y + r * .3} ${x + r * .98},${y - r * .1}" fill="none" stroke="#f5ecd6" stroke-width="1.4" stroke-dasharray="2.4 2.2"/>` +
     `<path d="M${x - r * .5},${y - r * .42} q${r * .18},${-r * .26} ${r * .45},${-r * .3}" fill="none" stroke="#fffaf0" stroke-width="2.2" stroke-linecap="round"/>`;
+  // (strict Mr. Picky, Jaime 2026-12-27: "all these customisation options... need a Mr. Picky pass") the prizes that
+  // didn't read at 3x are redrawn here with real silhouettes and two or three telling details each
+  const f1 = (n) => +n.toFixed(1);
+  const DUCK = (cx, y, k, flip) => `<g transform="translate(${cx} ${y}) scale(${flip ? -k : k} ${k}) translate(-20 -33)">` +
+    `<path d="M19.9 9.4q-1.6-2.8.6-3.4 0 1.2.7 1.9.3-2.5 2.5-2.2-1 1.3-.3 3.3" fill="#e6c25a" ${S(1.6)}/>` +
+    `<path d="M5.6 19.6C7.6 21.6 10.6 22 13.4 21 13 19.8 12.8 18.4 12.8 17 12.8 12.4 16.4 8.8 21 8.8S29.2 12.4 29.2 17C29.2 18.6 28.8 20 28 21.2 31.8 22 33.8 24.6 32.6 27.2 31.2 30.6 27 32.4 22 32.4H15.6C9.4 32.4 4.6 27 5.6 19.6Z" fill="#e6c25a" ${S(2)}/>` +
+    `<path d="M12.2 23.2c2.2-2 6.4-1.6 7.8 1-.9 3.2-5 4.4-7.4 2.8.8-1.2.6-2.6-.4-3.8Z" fill="#d4a843"/><path d="M28.3 13.4l6 2.9-5.8 2.9Z" fill="#c47a52" ${S(1.4)}/><path d="M29.4 16.3h3.6" fill="none" ${S(1.1)}/>` +
+    `<ellipse cx="24.3" cy="14.2" rx="1.35" ry="1.95" fill="${INK}"/><ellipse cx="22.3" cy="18.9" rx="2.3" ry="1.5" fill="#d9a0a0"/></g>`;
+  function prize2(id, x, y, live) {
+    if (id === "duckies") return `<ellipse cx="${x}" cy="${y}" rx="22" ry="2" fill="#5a3e2a" opacity=".2"/>` + DUCK(x + 12, y, .62, true) + DUCK(x - 6, y, .95, false);
+    if (id === "candy") {   // a glass sweet jar: a knob lid, peppermints, wrapped toffees and a lollipop inside, a tied tag
+      const mint = (a, b, r, f) => `<circle cx="${x + a}" cy="${y + b}" r="${r}" fill="#f5ecd6" ${S(1.3)}/><path d="M${x + a},${y + b} L${x + a},${y + b - r} A${r},${r} 0 0 1 ${f1(x + a + r * .87)},${f1(y + b - r * .5)}Z M${x + a},${y + b} L${f1(x + a - r * .87)},${f1(y + b + r * .5)} A${r},${r} 0 0 1 ${x + a},${y + b + r}Z" fill="${f}"/>`;
+      const wrap = (a, b, f, rot) => `<g transform="rotate(${rot} ${x + a} ${y + b})"><path d="M${x + a - 9},${y + b - 3.4} L${x + a - 4},${y + b} L${x + a - 9},${y + b + 3.4}Z M${x + a + 9},${y + b - 3.4} L${x + a + 4},${y + b} L${x + a + 9},${y + b + 3.4}Z" fill="${f}" ${S(1.1)}/><ellipse cx="${x + a}" cy="${y + b}" rx="5.2" ry="4" fill="${f}" ${S(1.3)}/></g>`;
+      return `<ellipse cx="${x}" cy="${y}" rx="18" ry="2" fill="#5a3e2a" opacity=".2"/>` +
+        `<path d="M${x - 12},${y - 38} H${x + 12} V${y - 34} C${x + 19},${y - 32} ${x + 20},${y - 26} ${x + 20},${y - 20} V${y - 5} C${x + 20},${y - 1} ${x + 17},${y} ${x + 13},${y} H${x - 13} C${x - 17},${y} ${x - 20},${y - 1} ${x - 20},${y - 5} V${y - 20} C${x - 20},${y - 26} ${x - 19},${y - 32} ${x - 12},${y - 34}Z" fill="#d6e4e3" ${S(2)}/>` +
+        mint(-10, -7, 5.4, "#b85a4a") + wrap(4, -6, "#d4a843", -12) + mint(12, -9, 4.6, "#7d8f55") + wrap(-8, -18, "#8a5a7a", 20) + mint(5, -19, 5, "#4f6688") + wrap(13, -21, "#c98478", 60) + mint(-12, -27, 4, "#c47a52") +
+        `<path d="M${x - 15},${y - 28} C${x - 16},${y - 20} ${x - 16},${y - 12} ${x - 15},${y - 6}" fill="none" stroke="#fffaf0" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>` +
+        `<rect x="${x - 14}" y="${y - 44}" width="28" height="7" rx="2.6" fill="#b85a4a" ${S(1.8)}/><rect x="${x - 4}" y="${y - 48}" width="8" height="5" rx="2" fill="#b85a4a" ${S(1.6)}/>` +
+        `<path d="M${x - 12},${y - 37} C${x - 16},${y - 33} ${x - 20},${y - 33} ${x - 22},${y - 30}" fill="none" stroke="${C.soft}" stroke-width="1.2"/><rect x="${x - 30}" y="${y - 31}" width="12" height="8" rx="1.6" fill="#f5ecd6" ${S(1.3)} transform="rotate(-10 ${x - 24} ${y - 27})"/>`;
+    }
+    if (id === "goldfish") {   // a tied water bag (the fair kind): the knot and ribbon on top, a little goldfish swimming
+      return `<ellipse cx="${x}" cy="${y}" rx="15" ry="2" fill="#5a3e2a" opacity=".2"/>` +
+        `<path d="M${x - 4},${y - 34} C${x - 14},${y - 30} ${x - 20},${y - 14} ${x - 16},${y - 5} C${x - 13},${y + 1} ${x + 13},${y + 1} ${x + 16},${y - 5} C${x + 20},${y - 14} ${x + 14},${y - 30} ${x + 4},${y - 34}Z" fill="#d6e4e3" ${S(2)}/>` +
+        `<path d="M${x - 17},${y - 16} C${x - 8},${y - 19} ${x + 8},${y - 14} ${x + 17},${y - 16} C${x + 18},${y - 8} ${x + 14},${y - 2} ${x},${y - 1} C${x - 14},${y - 2} ${x - 18},${y - 8} ${x - 17},${y - 16}Z" fill="#a9c6cf"/>` +
+        `<g class="${live}fr-swim"><path d="M${x - 7},${y - 9} C${x - 5},${y - 14} ${x + 4},${y - 14} ${x + 6},${y - 9} C${x + 4},${y - 5} ${x - 5},${y - 5} ${x - 7},${y - 9}Z M${x + 5},${y - 9} L${x + 11},${y - 13} L${x + 10},${y - 5}Z" fill="#d98a4a" ${S(1.4)}/><circle cx="${x - 3.6}" cy="${y - 10}" r="1.1" fill="${INK}"/></g>` +
+        `<path d="M${x - 11},${y - 24} C${x - 12},${y - 18} ${x - 12},${y - 12} ${x - 10},${y - 8}" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round" opacity=".8"/>` +
+        `<path d="M${x - 4},${y - 34} L${x - 2.6},${y - 40} H${x + 2.6} L${x + 4},${y - 34}Z" fill="#d6e4e3" ${S(1.6)}/>` +
+        `<path d="M${x},${y - 38} C${x - 7},${y - 44} ${x - 11},${y - 39} ${x - 6},${y - 36}Z M${x},${y - 38} C${x + 7},${y - 44} ${x + 11},${y - 39} ${x + 6},${y - 36}Z" fill="#b85a4a" ${S(1.3)}/><path d="M${x - 1},${y - 38} l-4,8 M${x + 1},${y - 38} l4,8" stroke="#b85a4a" stroke-width="1.8" stroke-linecap="round"/><circle cx="${x}" cy="${y - 38}" r="2" fill="#b85a4a" ${S(1.2)}/>`;
+    }
+    if (id === "kart") {   // a little wind-up racing kart: a seat, a steering wheel, big rear wheels, a number roundel
+      const wh = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#4a4a48" ${S(1.8)}/><circle cx="${cx}" cy="${cy}" r="${r * .45}" fill="#c9a050" ${S(1.2)}/>`;
+      return `<ellipse cx="${x}" cy="${y}" rx="24" ry="2" fill="#5a3e2a" opacity=".2"/>` +
+        `<path d="M${x - 24},${y - 9} C${x - 24},${y - 16} ${x - 19},${y - 18} ${x - 12},${y - 18} H${x + 4} L${x + 12},${y - 13} H${x + 22} C${x + 25},${y - 13} ${x + 26},${y - 10} ${x + 25},${y - 7} L${x + 22},${y - 5} H${x - 22}Z" fill="#b85a4a" ${S(2)}/>` +
+        `<path d="M${x - 12},${y - 18} C${x - 14},${y - 26} ${x - 10},${y - 30} ${x - 5},${y - 30} C${x - 3},${y - 25} ${x - 3},${y - 21} ${x - 4},${y - 18}Z" fill="#7d97b5" ${S(1.6)}/>` +
+        `<path d="M${x + 2},${y - 18} L${x + 6},${y - 26}" ${S(1.8)}/><ellipse cx="${x + 6.5}" cy="${y - 27}" rx="4.6" ry="1.8" transform="rotate(-25 ${x + 6.5} ${y - 27})" fill="none" ${S(1.8)}/>` +
+        `<circle cx="${x - 13}" cy="${y - 11}" r="4" fill="#f5ecd6" ${S(1.2)}/><path d="M${x - 13.6},${y - 13} l1,-.6 v4" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>` +
+        wh(x - 14, y - 6, 6.6) + wh(x + 16, y - 5, 5.2);
+    }
+    if (id === "globe") {   // a snow globe: a cottage and a fir tree on a snowy mound, flakes as little stars, a turned wooden base
+      return `<ellipse cx="${x}" cy="${y}" rx="18" ry="2" fill="#5a3e2a" opacity=".2"/><circle cx="${x}" cy="${y - 27}" r="17" fill="#cfe3e6" ${S(2.2)}/>` +
+        `<path d="M${x - 15},${y - 19} C${x - 8},${y - 25} ${x + 8},${y - 25} ${x + 15},${y - 19} A17,17 0 0 1 ${x - 15},${y - 19}Z" fill="#f5ecd6"/>` +
+        `<path d="M${x - 9},${y - 23} V${y - 31} L${x - 3},${y - 37} L${x + 3},${y - 31} V${y - 23}Z" fill="#c48e58" ${S(1.3)}/><path d="M${x - 10.5},${y - 30} L${x - 3},${y - 38.5} L${x + 4.5},${y - 30}" fill="none" stroke="#b85a4a" stroke-width="2.4" stroke-linejoin="round"/><rect x="${x - 4.6}" y="${y - 29}" width="3.2" height="3.2" fill="#e6cc96"/>` +
+        `<path d="M${x + 9},${y - 22} V${y - 24} M${x + 9},${y - 37} L${x + 4},${y - 28} H${x + 14}Z M${x + 9},${y - 33} L${x + 3.6},${y - 24} H${x + 14.4}Z" fill="#5d8a50" stroke="#5d8a50" stroke-width="1"/>` +
+        [[-10, -36], [6, -40], [12, -31], [-12, -28]].map(([a, b]) => `<path d="M${x + a},${y + b - 2.2} V${y + b + 2.2} M${x + a - 2.2},${y + b} H${x + a + 2.2}" stroke="#fffaf0" stroke-width="1.2" stroke-linecap="round"/>`).join("") +
+        `<path d="M${x - 10},${y - 39} C${x - 6},${y - 43} ${x - 1},${y - 44} ${x + 3},${y - 43}" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="${x}" cy="${y - 27}" r="17" fill="none" ${S(2.2)}/>` +
+        `<path d="M${x - 15},${y} L${x - 12},${y - 11} H${x + 12} L${x + 15},${y}Z" fill="#8a5a3a" ${S(2)}/><rect x="${x - 13}" y="${y - 13}" width="26" height="4" rx="1.6" fill="#c9a050" ${S(1.3)}/><path d="M${x - 13.6},${y - 5} H${x + 13.6}" stroke="#74482d" stroke-width="1.4"/>`;
+    }
+    if (id === "horse") {   // a hobby horse: a carved head with a mane, a bridle and a brass rein ring, on a pole with a little wheel
+      return `<ellipse cx="${x + 6}" cy="${y}" rx="16" ry="2" fill="#5a3e2a" opacity=".2"/>` +
+        `<path d="M${x + 16},${y - 5} L${x - 2},${y - 36}" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M${x + 16},${y - 5} L${x - 2},${y - 36}" stroke="${C.wood}" stroke-width="2.6" stroke-linecap="round"/>` +
+        `<circle cx="${x + 17}" cy="${y - 4.6}" r="4.4" fill="#8a5a3a" ${S(1.6)}/><circle cx="${x + 17}" cy="${y - 4.6}" r="1.4" fill="#c9a050"/>` +
+        `<g transform="translate(${x - 3} ${y - 38})"><path d="M-7,10 C-11,1 -8,-11 2,-14 C6,-15 9,-13 11,-10 L18,-3 C20,0 18,3 15,3 L9,2 C8,7 4,11 -1,12Z" fill="#efe4cc" ${S(1.8)}/>` +
+        `<path d="M-7,10 C-14,4 -15,-6 -9,-13 C-6,-16 -2,-16 2,-14 C-3,-10 -6,-3 -4,6 Z" fill="#b8643e" ${S(1.6)}/><path d="M-9,-6 c2,-2 4,-2 5,0 M-10,1 c2,-2 4,-2 5,0" fill="none" stroke="#8f4a2c" stroke-width="1.2" stroke-linecap="round"/>` +
+        `<path d="M1,-14 L1,-20 L5,-14Z" fill="#efe4cc" ${S(1.4)}/><ellipse cx="7" cy="-7" rx="1.3" ry="1.8" fill="${INK}"/><ellipse cx="15.5" cy="-.5" rx="1" ry="1.3" fill="#8f8270"/>` +
+        `<path d="M4,-11 C6,-4 9,1 11,2 M4,-11 L13,-6" fill="none" stroke="#b85a4a" stroke-width="2" stroke-linecap="round"/><circle cx="10.6" cy="1.6" r="2.2" fill="none" stroke="#c9a050" stroke-width="1.5"/></g>`;
+    }
+    return "";
+  }
   function prize(id, x, y, api) {
     const live = api && !api.reduced ? "rm-anim " : "";
+    const p2 = prize2(id, x, y, live); if (p2) return p2;
     if (id === "pins") return pinArt(x - 17, y, 1) + pinArt(x - 3, y, 1) + `<circle cx="${x + 17}" cy="${y - 11}" r="11" fill="#83a4c3" ${S(2.2)}/><circle cx="${x + 14}" cy="${y - 15}" r="1.9" fill="${INK}"/><circle cx="${x + 19}" cy="${y - 16}" r="1.9" fill="${INK}"/><circle cx="${x + 17}" cy="${y - 10}" r="1.9" fill="${INK}"/>`;
     if (id === "goldfish") return `<path d="M${x - 15},${y - 32} C${x - 24},${y - 18} ${x - 20},${y} ${x},${y} C${x + 20},${y} ${x + 24},${y - 18} ${x + 15},${y - 32}Z" fill="#b9d2e8" ${S(2.2)}/><path d="M${x - 19},${y - 22} C${x - 8},${y - 25} ${x + 8},${y - 19} ${x + 19},${y - 22} C${x + 20},${y - 10} ${x + 12},${y - 2} ${x},${y - 2} C${x - 12},${y - 2} ${x - 20},${y - 10} ${x - 19},${y - 22}Z" fill="#98b9d3"/>` +
       `<g class="${live}fr-swim"><path d="M${x - 8},${y - 12} C${x - 6},${y - 19} ${x + 6},${y - 19} ${x + 8},${y - 12} C${x + 6},${y - 6} ${x - 6},${y - 6} ${x - 8},${y - 12}Z M${x + 7},${y - 12} L${x + 14},${y - 17} L${x + 13},${y - 7}Z" fill="#ca935f" ${S(1.8)}/><circle cx="${x - 3.6}" cy="${y - 13.4}" r="1.4" fill="${INK}"/></g>` +
@@ -477,22 +538,47 @@
       `<path d="M-6,-50 C-3,-54 3,-54 5,-50 M-14,-38 C-11,-41 -7,-41 -5,-38 M6,-38 C9,-42 13,-41 14,-37" fill="none" stroke="#f5dde3" stroke-width="2" stroke-linecap="round"/>` +
       `<path d="M-12,-28 C-6,-26 6,-26 12,-28" fill="none" stroke="#c98a9c" stroke-width="1.6" stroke-linecap="round"/>` +
       `<path d="M18,-44 C23,-46 26,-43 24,-40 M-19,-46 C-24,-49 -27,-45 -25,-42 M3,-58 C5,-62 9,-62 10,-59" fill="none" stroke="#d9a0b0" stroke-width="1.4" stroke-linecap="round"/>`);
-    if (id === "apple") return g(`<path d="M0,-30 V-52" stroke="#b49270" stroke-width="4" stroke-linecap="round"/><path d="M0,-30 V-52" fill="none" ${S(1.4)} opacity=".6"/>` +
-      `<path d="M0,-30 C-10,-36 -22,-30 -20,-16 C-18,-4 -8,0 0,-3 C8,0 18,-4 20,-16 C22,-30 10,-36 0,-30Z" fill="#ba6b67" ${S(2.4)}/><path d="M-19,-14 C-12,-9 12,-9 19,-14 C18,-6 10,0 0,-3 C-10,0 -18,-6 -19,-14Z" fill="#a45a56" ${S(2)}/>` +
-      `<path d="M-11,-25 C-9,-28 -6,-29 -3,-28" fill="none" stroke="#e9ddbe" stroke-width="2.6" stroke-linecap="round"/>`);
-    if (id === "popcorn") return g(`<path d="M-15,-30 L-11,0 H11 L15,-30Z" fill="#e9ddbe" ${S(2.4)}/><path d="M-15,-30 L-11,0 H11 L15,-30Z" fill="none" ${S(2.4)}/>` +
-      `<path d="M0,-21 l2.4,4.8 5.2,.8 -3.8,3.6 .9,5.2 -4.7,-2.5 -4.7,2.5 .9,-5.2 -3.8,-3.6 5.2,-.8Z" fill="#d78a86" ${S(1.6)}/>` +
-      [[-10, -33], [-2, -38], [7, -35], [12, -31], [-13, -29], [2, -31], [-5, -43], [6, -42]].map(([a, b], i) => `<path d="M${a - 5},${b + 1} c-1,-4 2,-7 5,-6 c1,-3 6,-3 6,1 c3,1 3,5 0,6 c-1,3 -5,4 -7,2 c-3,1 -5,-1 -4,-3Z" fill="${i % 3 ? "#f5ecd6" : "#efdcae"}" ${S(1.5)}/>`).join("") +
-      `<path d="M-15,-30 L-11,0 H11 L15,-30Z" fill="none" ${S(2)}/><path d="M-7.5,-30 L-5.5,0 M7.5,-30 L5.5,0" stroke="#b85a4a" stroke-width="3"/>`);
-    if (id === "pretzel") return g(`<path d="M-4,-8 C-26,-6 -26,-36 -10,-36 C0,-36 4,-24 0,-18 C-4,-24 0,-36 10,-36 C26,-36 26,-6 4,-8 M-10,-12 L10,-26 M10,-12 L-10,-26" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>` +
-      `<path d="M-4,-8 C-26,-6 -26,-36 -10,-36 C0,-36 4,-24 0,-18 C-4,-24 0,-36 10,-36 C26,-36 26,-6 4,-8 M-10,-12 L10,-26 M10,-12 L-10,-26" fill="none" stroke="#a78665" stroke-width="6.4" stroke-linecap="round"/>` +
-      [[-14, -28], [12, -30], [0, -10], [-16, -16], [15, -15]].map(([a, b]) => `<rect x="${a - 1.6}" y="${b - 1.6}" width="3.6" height="3.6" rx="1" fill="#e9ddbe"/>`).join(""));
-    if (id === "snowcone") return g(`<path d="M-13,-24 L0,0 L13,-24Z" fill="#dac891" ${S(2.4)}/><path d="M-7,-16 L7,-16 M-3.6,-9 H3.6" stroke="#c0aa77" stroke-width="2"/>` +
-      `<path d="M-15,-24 C-18,-36 -8,-46 0,-44 C8,-46 18,-36 15,-24Z" fill="#8bafcb" ${S(2.4)}/><path d="M-15,-24 C-10,-34 -4,-40 0,-44 C2,-34 2,-28 0,-24Z" fill="#da91a0"/><path d="M-15,-24 C-18,-36 -8,-46 0,-44 C8,-46 18,-36 15,-24Z" fill="none" ${S(2.4)}/>`);
-    // churros, in a paper cup
-    return g(`<path d="M-9,-46 C-10,-36 -8,-24 -6,-12 M1,-50 C0,-38 1,-26 2,-12 M10,-44 C11,-34 9,-24 8,-12" fill="none" stroke="${INK}" stroke-width="9.4" stroke-linecap="round"/>` +
-      `<path d="M-9,-46 C-10,-36 -8,-24 -6,-12 M1,-50 C0,-38 1,-26 2,-12 M10,-44 C11,-34 9,-24 8,-12" fill="none" stroke="#bb9871" stroke-width="5" stroke-linecap="round"/>` +
-      `<path d="M-14,-20 L-10,0 H10 L14,-20Z" fill="#e3abb8" ${S(2.4)}/><path d="M-7,-12 H7" stroke="#d8899c" stroke-width="3" stroke-linecap="round"/>`);
+    // (strict Mr. Picky) a candy apple: a glossy red candy shell with a gleam, the shell's puddle on a square of wax paper,
+    // a wooden stick, a few chopped nuts stuck at the bottom
+    if (id === "apple") return g(`<path d="M-20,-1 L-14,-7 H16 L21,-2 Z" fill="#efe4cc" ${S(1.4)}/>` +
+      `<path d="M-15,-6 C-16,-10 -6,-12 0,-11 C8,-12 17,-10 15,-5 C10,-3 -10,-3 -15,-6Z" fill="#a8423a" ${S(1.6)}/>` +
+      `<path d="M0,-34 L1,-60" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M0,-34 L1,-60" stroke="#c4a27a" stroke-width="2.8" stroke-linecap="round"/>` +
+      `<path d="M0,-33 C-9,-40 -22,-35 -21,-21 C-20,-10 -10,-5 0,-7 C10,-5 20,-10 21,-21 C22,-35 9,-40 0,-33Z" fill="#b84a40" ${S(2.2)}/>` +
+      `<path d="M-20,-17 C-15,-11 -6,-8 0,-8.5 C6,-8 15,-11 20,-17 C19,-11 12,-6 0,-7 C-12,-6 -19,-11 -20,-17Z" fill="#9a3a33"/>` +
+      `<path d="M-13,-31 C-11,-34 -7,-35 -4,-34" fill="none" stroke="#fffaf0" stroke-width="2.6" stroke-linecap="round"/><path d="M-16,-24 l.4,2" stroke="#fffaf0" stroke-width="2.2" stroke-linecap="round"/>` +
+      [[-10, -10], [-4, -8.6], [3, -8.4], [10, -9.6]].map(([a, b]) => `<path d="M${a - 1.6},${b} l1.6,-1.8 1.8,1.4 -1.2,1.6Z" fill="#d8a874"/>`).join(""));
+    // (Jaime: "the popcorn is being cut off by the outline of the popcorn holder") popcorn: a striped paper box with a
+    // rolled rim and a star label, and the popcorn heaped ABOVE the rim, drawn in front of it, a few pieces spilling
+    if (id === "popcorn") {
+      let box = `<path d="M-15,-30 L-11,0 H11 L15,-30Z" fill="#f5ecd6"/>`;
+      [1, 3].forEach((i) => { box += `<path d="M${-15 + 6 * i},-30 L${-11 + 4.4 * i},0 H${-6.6 + 4.4 * i} L${-9 + 6 * i},-30Z" fill="#b85a4a"/>`; });
+      box += `<path d="M-15,-30 L-11,0 H11 L15,-30Z" fill="none" ${S(2)}/>`;
+      const k1 = (a, b, f, r = 1) => `<path d="M${a - 5 * r},${b + 1 * r} c${-1 * r},${-4 * r} ${2 * r},${-7 * r} ${5 * r},${-6 * r} c${1 * r},${-3 * r} ${6 * r},${-3 * r} ${6 * r},${1 * r} c${3 * r},${1 * r} ${3 * r},${5 * r} 0,${6 * r} c${-1 * r},${3 * r} ${-5 * r},${4 * r} ${-7 * r},${2 * r} c${-3 * r},${1 * r} ${-5 * r},${-1 * r} ${-4 * r},${-3 * r}Z" fill="${f}" ${S(1.4)}/>`;
+      const heap = [[-12, -33], [-5, -35], [3, -34], [11, -33], [-9, -40], [0, -42], [8, -40], [-3, -47], [5, -47]];
+      return g(box + `<circle cx="0" cy="-14" r="6" fill="#f5ecd6" ${S(1.4)}/><path d="M0,-18.4 l1.3,2.7 3,.4 -2.2,2 .5,3 -2.6,-1.4 -2.6,1.4 .5,-3 -2.2,-2 3,-.4Z" fill="#d4a843"/>` +
+        heap.map(([a, b], i) => k1(a, b, i % 3 ? "#f5ecd6" : "#efd9a6")).join("") +
+        `<rect x="-16.5" y="-32" width="33" height="5" rx="2.4" fill="#efe4cc" ${S(1.6)}/>` +
+        [[-14, -30], [13, -30]].map(([a, b], i) => k1(a, b, i ? "#efd9a6" : "#f5ecd6", .8)).join("") + k1(-20, -2, "#f5ecd6", .7));
+    }
+    // a soft pretzel on a square of parchment: a glossy brown twist, its lighter sheen, coarse salt
+    if (id === "pretzel") { const P = "M-4,-8 C-26,-6 -26,-36 -10,-36 C0,-36 4,-24 0,-18 C-4,-24 0,-36 10,-36 C26,-36 26,-6 4,-8 M-10,-12 L10,-26 M10,-12 L-10,-26";
+      return g(`<path d="M-24,0 L-20,-6 H22 L26,0Z" fill="#efe4cc" ${S(1.4)}/><path d="${P}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>` +
+        `<path d="${P}" fill="none" stroke="#a8743f" stroke-width="6.8" stroke-linecap="round"/><path d="M-18,-26 C-18,-32 -14,-34 -10,-34 M14,-34 C18,-33 20,-30 19,-25" fill="none" stroke="#c48e58" stroke-width="2" stroke-linecap="round"/>` +
+        [[-15, -29, 20], [-19, -18, -30], [13, -31, 60], [17, -18, 10], [-6, -14, -50], [6, -14, 40], [0, -21, 0]].map(([a, b, r]) => `<rect x="${a - 1.6}" y="${b - .9}" width="3.2" height="1.8" rx=".6" fill="#f5ecd6" transform="rotate(${r} ${a} ${b})"/>`).join("")); }
+    // a snow cone: a paper cone with its fold, a domed scoop of shaved ice in two syrups that drip over the rim, a spoon straw
+    if (id === "snowcone") return g(`<path d="M-13,-24 L0,0 L13,-24Z" fill="#efe4cc" ${S(2.2)}/><path d="M-4,-24 L0,0" stroke="#d8c7a4" stroke-width="1.6"/><path d="M-6,-24 C-5,-17 -3,-9 -1,-3" fill="none" stroke="#d8c7a4" stroke-width="1"/>` +
+      `<path d="M2,-40 L9,-62" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M2,-40 L9,-62" stroke="#c98478" stroke-width="2.2" stroke-linecap="round"/><path d="M7.4,-58 l4,-1.4" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>` +
+      `<path d="M-15,-24 C-18,-30 -15,-35 -11,-36 C-12,-42 -5,-47 0,-44 C5,-47 12,-42 11,-36 C15,-35 18,-30 15,-24Z" fill="#7d97b5"/>` +
+      `<path d="M-15,-24 C-18,-30 -15,-35 -11,-36 C-12,-42 -5,-47 0,-44 C1,-36 0,-30 -2,-24Z" fill="#c98478"/>` +
+      `<path d="M-10,-24 C-10,-20 -8,-19 -8,-22 M6,-24 C6,-19 8,-18 8,-22" fill="#7d97b5" stroke="#7d97b5" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path d="M-8,-38 l2,-1 M-3,-33 l2,1 M5,-40 l2,-.6 M9,-31 l1.6,1 M-11,-29 l1.6,.8" stroke="#f5ecd6" stroke-width="1.3" stroke-linecap="round"/>` +
+      `<path d="M-15,-24 C-18,-30 -15,-35 -11,-36 C-12,-42 -5,-47 0,-44 C5,-47 12,-42 11,-36 C15,-35 18,-30 15,-24Z" fill="none" ${S(2)}/><path d="M-15,-24 H15" ${S(1.6)}/>`);
+    // churros: three ridged churros dusted with cinnamon sugar, in a paper cup with a scalloped rim and a heart label
+    const ch = (d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c4925a" stroke-width="5.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a8743f" stroke-width="1.2" stroke-linecap="round"/>`;
+    return g(ch("M-9,-46 C-10,-36 -8,-24 -6,-12") + ch("M1,-52 C0,-40 1,-26 2,-12") + ch("M10,-44 C11,-34 9,-24 8,-12") +
+      [[-10, -40], [-8, -30], [0, -46], [2, -36], [11, -38], [9, -28]].map(([a, b], i) => `<path d="M${a - 1},${b} l2,${i % 2 ? -1 : 1}" stroke="#efe4cc" stroke-width="1.2" stroke-linecap="round"/>`).join("") +
+      `<path d="M-14,-20 L-10,0 H10 L14,-20Z" fill="#efe4cc" ${S(2)}/><path d="M-14,-20 q2.3,3 4.6,0 q2.3,3 4.6,0 q2.3,3 4.6,0 q2.3,3 4.6,0 q2.3,3 4.6,0 q2.3,3 4.6,0" fill="#efe4cc" ${S(1.4)}/>` +
+      `<path d="${heartPath(0, -10, .55)}" fill="#b85a4a"/>`);
   }
 
   // what a treat stands in on the cart: cones go in a little wooden holder, the rest sit on a plate
@@ -757,10 +843,14 @@
   const ridersTile = (o, api) => `<rect x="6" y="6" width="68" height="68" rx="16" fill="#e4d1ad" ${S(2.4)}/>` +
     (o.horses.length > 1 ? `<g transform="translate(26 44) scale(.8)">${horse(o.horses[0], api, 2.4)}</g><g transform="translate(52 40) scale(.8)">${horse(o.horses[1], api, 2.4)}</g>`
       : `<g transform="translate(38 42) scale(1.05)">${horse(o.horses[0], api, 2.2)}</g>`);
-  const canopyTile = (o) => `<g transform="translate(0 6)">${canopy(o, 40, 16, 44, 32, .7)}</g><circle cx="40" cy="20" r="4.5" fill="${GOLD}" ${S(1.6)}/>`;
+  // (strict Mr. Picky: the canopy tile was a roof floating in the air) the canopy now sits on its little carousel: brass poles,
+  // the centre column and the round platform
+  const canopyTile = (o) => `<ellipse cx="40" cy="73" rx="30" ry="5" fill="#caae88" ${S(1.8)}/><path d="M17,58 V71 M63,58 V71 M28,60 V74 M52,60 V74" stroke="${GOLD}" stroke-width="2.4"/><rect x="36" y="56" width="8" height="18" rx="2" fill="#efe4cc" ${S(1.4)}/>` +
+    `<g transform="translate(0 2)">${canopy(o, 40, 16, 44, 32, .7)}</g><circle cx="40" cy="16" r="4.5" fill="${GOLD}" ${S(1.6)}/>`;
   const clownTile = (o) => clownPlush(o.id, 40, 78, 56);
   const treatTile = (o) => treat(o.id, 40, 72, 1.15);
-  const balloonsTile = (o, api) => bunch(o, 40, 82, null, .5);
+  // (strict Mr. Picky: the strings met in mid-air) the bunch is now tied to a little brass weight
+  const balloonsTile = (o, api) => bunch(o, 40, 72, null, .44) + `<path d="M34,79 L36,72 H44 L46,79Z" fill="${GOLD}" ${S(1.6)}/><circle cx="40" cy="71" r="2" fill="none" ${S(1.2)}/>`;
   const wallTile = (o, api) => { const id = api.uid("fwt"); return `<defs>${wallPattern(id, o, .62)}</defs><rect x="6" y="6" width="68" height="68" rx="16" fill="url(#${id})" ${S(2.6)}/>`; };
   const floorTile = (o, api) => { const id = api.uid("fft"); return `<defs><clipPath id="${id}"><rect x="6" y="6" width="68" height="68" rx="16"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(6 6) scale(.6)">${floorArt(o, 0, 0, 114, 114)}</g></g><rect x="6" y="6" width="68" height="68" rx="16" fill="none" ${S(2.6)}/>`; };
   const buntingTile = (o) => `<rect x="6" y="6" width="68" height="68" rx="16" fill="#e4d1ad" ${S(2.4)}/>` + buntingArt(o, CANOPIES[0], 2, 78, 22, 10, 3, null, 1.15);

@@ -138,7 +138,11 @@
   const PICTURES = [
     { id: "heart", name: "Pixel Heart", px: "heart" }, { id: "mushroom", name: "Pixel Mushroom", px: "mushroom" },
     { id: "strawberry", name: "Pixel Strawberry", px: "strawberry" }, { id: "cottage", name: "Pixel Cottage", px: "cottage" },
-    { id: "pressed", name: "Pressed Flower" }, { id: "sunset", name: "Little Painting" }, { id: "lion", name: "Lion's Photo", photo: { id: "lion", bg: "#e6cc96" } },
+    { id: "pressed", name: "Pressed Flower" }, { id: "sunset", name: "Little Painting" },
+    // (Jaime: "why is a lion's photo for the shelf picture?") it was one fixed option, always Lion; now any of these friends
+    { id: "lion", name: "Lion's Photo", photo: { id: "lion", bg: "#e6cc96" } }, { id: "ph-cheese", name: "Cheese's Photo", photo: { id: "cheese", bg: "#dcbcae" } },
+    { id: "ph-snowpig", name: "Snowball's Photo", photo: { id: "snowpig", bg: "#c4d2b4" } }, { id: "ph-hazel", name: "Hazel's Photo", photo: { id: "hazel", bg: "#b9c8d6" } },
+    { id: "ph-rosie", name: "Rosie's Photo", photo: { id: "rosie", bg: "#c8bfd2" } }, { id: "ph-luigi", name: "Luigi's Photo", photo: { id: "luigi", bg: "#e2c9a8" } },
   ];
   const FLOORS = [
     { id: "oak", name: "Honey Oak", a: "#c48e58", b: "#a8743f", c: "#d8a874" }, { id: "walnut", name: "Walnut", a: "#8a5a3a", b: "#74482d", c: "#9e6c48" },
@@ -159,6 +163,11 @@
   const SNACKS = [
     { id: "cookies", name: "Milk and Cookies" }, { id: "berries", name: "Strawberries" }, { id: "cocoa", name: "Hot Cocoa" },
     { id: "toast", name: "Honey Toast" }, { id: "cupcake", name: "Cupcake" }, { id: "pizza", name: "Pizza Slice" },
+  ];
+  // (Jaime 2026-12-27: "we have to add a snack bowl for the bed. So you can put a snack on your bed") a little bowl on the quilt
+  const BEDSNACKS = [
+    { id: "popcorn", name: "Popcorn" }, { id: "cookies", name: "Choc Chip Cookies" }, { id: "berries", name: "Strawberries" },
+    { id: "crackers", name: "Fish Crackers" }, { id: "candy", name: "Wrapped Sweets" }, { id: "none", name: "No Bowl" },
   ];
   const SOCKS = [
     { id: "sky", name: "Cornflower", c: "#8fb8d8", t: "#efe4cc" }, { id: "hearts", name: "Rose Hearts", c: "#dcb0a2", t: "#b85a4a", m: "heart" },
@@ -181,37 +190,122 @@
   const berry = (x, y, k) => `<path d="M${x},${y + 7 * k} C${x - 6 * k},${y + 2 * k} ${x - 6 * k},${y - 4 * k} ${x},${y - 4 * k} C${x + 6 * k},${y - 4 * k} ${x + 6 * k},${y + 2 * k} ${x},${y + 7 * k}Z" fill="#ef5b6a"/>` +
     `<path d="M${x - 4 * k},${y - 4 * k} L${x},${y - 1.5 * k} L${x + 4 * k},${y - 4 * k} L${x},${y - 6.5 * k}Z" fill="#6fbf6a"/>`;
 
+  // (Jaime 2026-12-27: "the strawberries are super goofy") the racer's treasure strawberry (racer/js/treasures.js),
+  // in SVG and the room's muted colours: a plump heart-shouldered berry, a shade crescent, seeds, a shine, a leafy cap.
+  // Its middle at (x, y); s = 1 is the racer's 100-unit box (the berry about 70 across); lw its outline at the final size.
+  const BERRY_B = "M50,90 C26,82 12,58 17,41 C21,27 37,24 50,29 C63,24 79,27 83,41 C88,58 74,82 50,90Z";
+  function strawberry(x, y, s, rot = 0, lw = 1.4) {
+    const id = R.uid("sb"), L = lw / s;
+    return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s}) translate(-50 -58)"><clipPath id="${id}"><path d="${BERRY_B}"/></clipPath>` +
+      `<path d="${BERRY_B}" fill="#c4574f"/><g clip-path="url(#${id})"><ellipse cx="66" cy="70" rx="26" ry="24" fill="#a8463f"/><ellipse cx="56" cy="56" rx="28" ry="27" fill="#c4574f"/></g>` +
+      `<path d="${BERRY_B}" fill="none" stroke="${INK}" stroke-width="${L}" stroke-linejoin="round"/>` +
+      [[33, 44, -23], [50, 42, 0], [67, 44, 23], [27, 58, -29], [42, 56, -11], [58, 56, 11], [73, 58, 29], [36, 70, -17], [50, 70, 0], [64, 70, 17], [50, 82, 0]].map(([a, b, r]) => `<ellipse cx="${a}" cy="${b}" rx="2.6" ry="3.8" transform="rotate(${r} ${a} ${b})" fill="#e6cc96"/>`).join("") +
+      `<ellipse cx="30" cy="44" rx="4.5" ry="8" transform="rotate(29 30 44)" fill="#f5ecd6" opacity=".8"/>` +
+      [[36, 28, 13, 5.5, -20], [64, 28, 13, 5.5, 20], [44, 24, 5.5, 10, -29], [56, 24, 5.5, 10, 29]].map(([a, b, rx, ry, r]) => `<ellipse cx="${a}" cy="${b}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${a} ${b})" fill="#7d9a5a" stroke="${INK}" stroke-width="${L * .8}"/>`).join("") +
+      `<ellipse cx="50" cy="27" rx="9" ry="5" fill="#7d9a5a"/><path d="M50,24 Q50,14 55,9" fill="none" stroke="${INK}" stroke-width="${L * 1.9}" stroke-linecap="round"/><path d="M50,24 Q50,14 55,9" fill="none" stroke="#5d7a45" stroke-width="${L * .8}" stroke-linecap="round"/></g>`;
+  }
+  // (Jaime: "this fern is totally different from our other fern") the Conservatory's fern frond (room-conservatory.js
+  // fernFrond, the same drawing and greens): an arching rib with paired leaflets that taper to the tip
+  const FG2 = "#6e9a52", FG3 = "#97b872", FG4 = "#5d8a50", FGD = "#3f6338";
+  const leafP = (l, w) => `M0,0 C${w},${-l * .3} ${w},${-l * .75} 0,${-l} C${-w},${-l * .75} ${-w},${-l * .3} 0,0Z`;
+  function fernFrond(len, a) {
+    const P0 = [0, 0], P1 = [len * .5, -len * .2], P2 = [len, len * .12];
+    const at = (t) => [(1 - t) * (1 - t) * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0], (1 - t) * (1 - t) * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1]];
+    const tan = (t) => Math.atan2(2 * (1 - t) * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]), 2 * (1 - t) * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]));
+    let lo = "", hi = "";
+    const n = Math.max(7, Math.round(len / 6));
+    for (let i = 1; i <= n; i++) {
+      const t = i / (n + 1), [x, y] = at(t), th = tan(t) * 180 / Math.PI, l = (len * .2) * (1 - t * .8) + 2.5, w = l * .32;
+      lo += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(th + 90 + 58).toFixed(0)})"><path d="${leafP(l, w)}" fill="${FG4}"/></g>`;
+      hi += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(th + 90 - 58).toFixed(0)})"><path d="${leafP(l, w)}" fill="${i % 2 ? FG2 : FG3}"/></g>`;
+    }
+    const tip = at(.98);
+    return `<g transform="rotate(${a})">${lo}<path d="M0,0 Q${P1[0].toFixed(1)},${P1[1].toFixed(1)} ${tip[0].toFixed(1)},${tip[1].toFixed(1)}" fill="none" stroke="${FGD}" stroke-width="1.6"/>${hi}</g>`;
+  }
+
   // ---------- the Cottage's own small drawings, kept as they are (shown muted) ----------
   // ---------- drawing bits ----------
-  // a snack sitting on y (its middle at x); k scales it
+  // (Jaime: "they're not that well drawn") the bedtime snacks redrawn as real food: each on its plate or in its cup
   function snack(id, x, y, k = 1) {
     const g = (s) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
-    const plate = `<ellipse cx="0" cy="-3" rx="24" ry="6" fill="#fffdf8" ${S(2.4)}/><ellipse cx="0" cy="-4" rx="15" ry="3" fill="#f3ead8"/>`;
-    // a glass of milk: wider at the rim than at the base, milk most of the way up
-    if (id === "cookies") return g(`<path d="M10,-1 L8,-34 H32 L30,-1Z" fill="#e8f3fb" ${S(2.4)}/><path d="M9.6,-8 L8.7,-25 H31.3 L30.4,-8 C30,-3 10,-3 9.6,-8Z" fill="#fffdf8"/>` +
-      `<path d="M8.7,-25 H31.3" stroke="${INK}" stroke-width="1.6" opacity=".45"/><path d="M10,-1 L8,-34 H32 L30,-1Z" fill="none" ${S(2.4)}/>` +
-      `<ellipse cx="-12" cy="-4" rx="20" ry="5" fill="#fffdf8" ${S(2.4)}/><ellipse cx="-17" cy="-9" rx="10" ry="4.5" fill="#e3a55e" ${S(2.2)}/><ellipse cx="-8" cy="-15" rx="10" ry="4.5" fill="#e3a55e" ${S(2.2)}/>` +
-      `<circle cx="-11" cy="-16" r="1.6" fill="${INK}"/><circle cx="-5" cy="-14" r="1.6" fill="${INK}"/><circle cx="-20" cy="-9" r="1.6" fill="${INK}"/>`);
-    if (id === "berries") return g(`<path d="M-22,-14 H22 C20,0 12,2 0,2 C-12,2 -20,0 -22,-14Z" fill="#a9d4f5" ${S(2.4)}/>` +
-      `<g>${berry(-9, -19, 1.25)}${berry(8, -20, 1.25)}${berry(0, -26, 1.25)}</g><path d="M-22,-14 H22" fill="none" ${S(2.4)}/>`);
-    if (id === "cocoa") return g(`<path d="M-16,-30 H14 V-6 C14,0 10,2 -1,2 C-12,2 -16,0 -16,-6Z" fill="#ff9fb3" ${S(2.4)}/><path d="M14,-24 C24,-24 24,-10 14,-11" fill="none" ${S(2.4)}/>` +
-      `<ellipse cx="-1" cy="-30" rx="15" ry="3.5" fill="#9a6040" ${S(2.2)}/><rect x="-8" y="-36" width="7" height="7" rx="2" fill="#fffdf8" ${S(1.8)}/><rect x="1" y="-35" width="7" height="7" rx="2" fill="#fffdf8" ${S(1.8)}/>` +
-      `<path class="rm-steam" d="M-6,-42 C-10,-48 -2,-52 -6,-58 M5,-42 C1,-48 9,-52 5,-58" fill="none" stroke="#c9b6a8" stroke-width="2.4" stroke-linecap="round"/>` + heart(-1, -16, .9, "#fffdf8"));
-    if (id === "toast") return g(plate + `<path d="M-14,-6 L-14,-26 C-20,-28 -20,-40 -10,-40 H10 C20,-40 20,-28 14,-26 L14,-6Z" fill="#e8b46a" ${S(2.4)}/><path d="M-9,-10 V-28 C-12,-30 -12,-35 -6,-35 H6 C12,-35 12,-30 9,-28 V-10Z" fill="#fbe0a8"/>` +
-      `<path d="M-6,-30 C-2,-34 6,-31 4,-26 C2,-22 -6,-24 -6,-30Z" fill="#f5bf4f" ${S(1.8)}/><path d="M2,-22 C3,-18 1,-16 1,-14" fill="none" stroke="#f5bf4f" stroke-width="2.6" stroke-linecap="round"/>`);
-    if (id === "cupcake") return g(`<path d="M-14,-18 L-10,0 H10 L14,-18Z" fill="#7fb6e8" ${S(2.4)}/><path d="M-6,-18 L-4,0 M2,-18 L1,0 M9,-18 L6,0" stroke="#5f97cf" stroke-width="1.8"/>` +
-      `<path d="M-18,-18 C-22,-26 -14,-30 -10,-30 C-10,-38 0,-42 4,-36 C10,-40 18,-32 13,-28 C20,-26 20,-18 14,-18Z" fill="#ffc2cf" ${S(2.4)}/>` +
-      `<circle cx="3" cy="-42" r="5" fill="#e5534b" ${S(2.2)}/><path d="M3,-47 C4,-52 8,-53 10,-53" fill="none" ${S(2)}/><circle cx="-8" cy="-25" r="1.8" fill="#7fb6e8"/><circle cx="6" cy="-27" r="1.8" fill="#ffe08a"/><circle cx="-1" cy="-31" r="1.8" fill="#8cc98a"/>`);
-    // pizza: a Sunny Slice slice lying on a plate
-    return g(plate + `<path d="M-20,-7 C-8,-5 8,-5 20,-7 L2,-30Z" fill="#ffd46b" ${S(2.4)}/><path d="M-22,-8 C-8,-3 8,-3 22,-8 L21,-4 C8,0 -8,0 -21,-4Z" fill="#e0a25a" ${S(2.2)}/>` +
-      `<circle cx="-6" cy="-12" r="3.4" fill="#e5534b" ${S(1.6)}/><circle cx="7" cy="-12" r="3" fill="#e5534b" ${S(1.6)}/><circle cx="1" cy="-21" r="2.6" fill="#e5534b" ${S(1.6)}/><path d="M-12,-9 l2,-3 M5,-19 l3,-1" stroke="#6fbf6a" stroke-width="2.4" stroke-linecap="round"/>`);
+    const plate = (rx = 24) => `<ellipse cx="0" cy="-3" rx="${rx}" ry="${rx / 4}" fill="#efe4cc" ${S(2)}/><ellipse cx="0" cy="-3.6" rx="${rx * .64}" ry="${rx / 8}" fill="#e2d6bc"/><path d="M${-rx + 3},-1.6 C${-rx / 2},1.4 ${rx / 2},1.4 ${rx - 3},-1.6" fill="none" stroke="#8399ae" stroke-width="1.4"/>`;
+    // a chocolate chip cookie lying flat: its top, its baked edge, a few chips, cracks
+    const cookie = (cx, cy, r) => `<ellipse cx="${cx}" cy="${cy + 1.6}" rx="${r}" ry="${r * .42}" fill="#b8803e" ${S(1.6)}/><ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * .4}" fill="#d4a05e" ${S(1.6)}/>` +
+      `<path d="M${cx - r * .5},${cy - r * .1} q${r * .2},${-r * .14} ${r * .4},0 M${cx + r * .1},${cy + r * .16} q${r * .2},${-r * .1} ${r * .36},0" fill="none" stroke="#b8803e" stroke-width="1.1" stroke-linecap="round"/>` +
+      [[-.55, .05], [.05, -.18], [.5, .05], [-.15, .2], [.3, .22]].map(([u, v]) => `<path d="M${(cx + u * r - 1.5).toFixed(1)},${(cy + v * r).toFixed(1)} q1.5,-2 3,0 q-1.5,1.2 -3,0Z" fill="#5e3e2a"/>`).join("");
+    if (id === "cookies") return g(plate(22) + `<g transform="translate(-9 0)">${cookie(0, -6, 13)}${cookie(2, -11, 12)}${cookie(-1, -16, 11)}</g>` +
+      // a glass of milk: the glass a little wider at the rim, milk most of the way up, its round surface, a glint
+      `<path d="M12,-2 L10,-38 H30 L28,-2Z" fill="#dfe8e6" ${S(2)}/><path d="M11.6,-8 L10.8,-30 H29.2 L28.4,-8 C27.6,-3.6 12.4,-3.6 11.6,-8Z" fill="#f5ecd6"/><ellipse cx="20" cy="-30" rx="9.2" ry="2" fill="#fffaf0" ${S(1.2)}/>` +
+      `<path d="M13.4,-34 L14.4,-10" stroke="#fffaf0" stroke-width="2" stroke-linecap="round"/><path d="M12,-2 L10,-38 H30 L28,-2Z" fill="none" ${S(2)}/>`);
+    if (id === "berries") return g(`<path d="M-20,-12 H20 C19,-3 12,0 0,0 C-12,0 -19,-3 -20,-12Z" fill="#8399ae" ${S(2)}/><path d="M-19,-8 C-12,-5 12,-5 19,-8" fill="none" stroke="#efe4cc" stroke-width="2.4"/>` +
+      `<ellipse cx="0" cy="-12" rx="20" ry="4.6" fill="#5e7590" ${S(1.8)}/>` + strawberry(-9, -16, .2, -24, 1.3) + strawberry(9, -16, .2, 22, 1.3) + strawberry(0, -21, .22, -4, 1.3) +
+      `<path d="M-20,-12 C-19,-3 -12,0 0,0 C12,0 19,-3 20,-12 C14,-8.6 -14,-8.6 -20,-12Z" fill="#8399ae" ${S(1.8)}/><path d="M-17,-7 C-11,-4.6 11,-4.6 17,-7" fill="none" stroke="#efe4cc" stroke-width="2.2"/>`);
+    if (id === "cocoa") return g(plate(20) + `<path d="M13,-28 C25,-28 25,-11 13,-12" fill="none" stroke="${INK}" stroke-width="7"/><path d="M13,-28 C25,-28 25,-11 13,-12" fill="none" stroke="#a86a5c" stroke-width="3.2"/>` +
+      `<path d="M-14,-34 H14 V-11 C14,-6 9,-4 0,-4 C-9,-4 -14,-6 -14,-11Z" fill="#a86a5c" ${S(2)}/><path d="M-14,-24 H14" stroke="#efe4cc" stroke-width="2.6"/><path d="M-6,-24 v-.1 M0,-24 v-.1 M6,-24 v-.1" stroke="#a86a5c" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<ellipse cx="0" cy="-34" rx="14" ry="3.4" fill="#7a4e32" ${S(1.8)}/><rect x="-8" y="-39" width="7" height="6" rx="1.6" fill="#f5ecd6" ${S(1.3)} transform="rotate(-12 -4.5 -36)"/><rect x="1" y="-38" width="6.4" height="5.6" rx="1.6" fill="#efe4cc" ${S(1.3)} transform="rotate(14 4 -35)"/>` +
+      `<path class="rm-steam" d="M-5,-44 C-9,-49 -2,-52 -5,-58 M5,-44 C1,-49 8,-52 5,-58" fill="none" stroke="#c9b6a8" stroke-width="2.2" stroke-linecap="round"/><path d="M-10,-30 V-14" stroke="#c4867a" stroke-width="2" stroke-linecap="round"/>`);
+    if (id === "toast") return g(plate(23) + `<path d="M-15,-6 V-28 C-21,-30 -21,-42 -11,-42 H11 C21,-42 21,-30 15,-28 V-6Z" fill="#b8803e" ${S(2)}/>` +
+      `<path d="M-11,-9 V-29 C-15,-31 -15,-38 -8,-38 H8 C15,-38 15,-31 11,-29 V-9Z" fill="#efd6a6"/><path d="M-6,-33 l2,1 M4,-20 l2,1 M-5,-16 l1.6,.8 M6,-31 l1.6,1" stroke="#d9b47a" stroke-width="1.2" stroke-linecap="round"/>` +
+      `<path d="M-8,-30 C-4,-34 6,-33 7,-27 C8,-22 2,-22 1,-18 C0,-14 -1,-13 -2,-15 C-3,-20 -9,-22 -8,-30Z" fill="#d4a843" ${S(1.4)}/><path d="M-4,-29 q2,-1.6 4,-1" fill="none" stroke="#efe0b8" stroke-width="1.4" stroke-linecap="round"/>` +
+      // a honey dipper lying on the plate
+      `<path d="M16,-4 L28,-12" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M16,-4 L28,-12" stroke="#c48e58" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="14" cy="-3" rx="4.6" ry="3.6" transform="rotate(-34 14 -3)" fill="#c48e58" ${S(1.4)}/><path d="M11.4,-5 l4,3.6 M13.4,-6.4 l3.6,3.4" stroke="#8a5a3a" stroke-width="1.1"/>`);
+    if (id === "cupcake") return g(`<path d="M-14,-18 L-10,0 H10 L14,-18Z" fill="#8399ae" ${S(2)}/>` + [-9, -4.5, 0, 4.5, 9].map((u) => `<path d="M${u},-17.6 L${u * .72},-.4" stroke="#5e7590" stroke-width="1.5"/>`).join("") +
+      // the frosting piped in three rounds, each smaller, a cherry on its stem, a few sprinkles as little dashes
+      `<path d="M-17,-18 C-20,-24 -14,-26 -8,-25 C-6,-28 6,-28 8,-25 C14,-26 20,-24 17,-18 C10,-15 -10,-15 -17,-18Z" fill="#dcb0a2" ${S(1.8)}/>` +
+      `<path d="M-13,-24 C-15,-30 -9,-32 -4,-31 C-2,-34 5,-34 7,-31 C12,-32 15,-28 12,-24 C6,-22 -7,-22 -13,-24Z" fill="#e3c4b6" ${S(1.8)}/>` +
+      `<path d="M-8,-30 C-9,-36 -3,-39 0,-38 C4,-39 9,-36 7,-30 C3,-28 -4,-28 -8,-30Z" fill="#dcb0a2" ${S(1.8)}/>` +
+      `<path d="M-11,-20 l2,-1 M7,-21 l2,1 M-4,-26 l2,.6 M5,-27 l1.6,-1.2 M-1,-21 l2,0" stroke-width="1.6" stroke-linecap="round" stroke="#7d97b5"/><path d="M-7,-27 l1.6,1 M9,-25 l-1.6,1" stroke-width="1.6" stroke-linecap="round" stroke="#d4a843"/>` +
+      `<path d="M1,-42 C2,-47 5,-49 8,-49" fill="none" ${S(1.6)}/><circle cx="0.6" cy="-40" r="4.6" fill="#b84a40" ${S(1.6)}/><path d="M-1.4,-42 q1,-1 2.2,-1" fill="none" stroke="#f5ecd6" stroke-width="1.2" stroke-linecap="round"/>`);
+    // pizza: a slice on a plate, its crust rolled at the back, cheese melting over the edge, pepperoni and basil
+    return g(plate(24) + `<path d="M-19,-10 L2,-34 L21,-10 C10,-7 -8,-7 -19,-10Z" fill="#e2b45e" ${S(2)}/><path d="M-16,-11 L2,-31 L18,-11 C8,-8 -7,-8 -16,-11Z" fill="#efcf7a"/>` +
+      `<path d="M-21,-10 C-8,-5 8,-5 23,-10 C24,-6 22,-4 20,-4 C8,-1 -8,-1 -20,-4 C-23,-4 -23,-8 -21,-10Z" fill="#c48e58" ${S(1.8)}/><path d="M-14,-5 q2,-1 4,0 M4,-4.6 q2,-1 4,0" fill="none" stroke="#a8743f" stroke-width="1.2" stroke-linecap="round"/>` +
+      `<path d="M-6,-10 C-6,-6 -4,-5 -3.4,-8 M10,-10 C10,-7 12,-6 12.4,-9" fill="#efcf7a" stroke="#efcf7a" stroke-width="2" stroke-linecap="round"/>` +
+      [[-6, -15, 3.6], [8, -15, 3.2], [2, -23, 3]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#a8463f" ${S(1.3)}/><path d="M${a - r * .4},${b - r * .2} l.1,.1 M${a + r * .3},${b + r * .3} l.1,.1" stroke="#c4675a" stroke-width="1.4" stroke-linecap="round"/>`).join("") +
+      `<path d="M-1,-16 c-3,-2 -3,-5 0,-6 c3,1 3,4 0,6Z M14,-20 c-2,-3 0,-5 2,-5 c1,2 0,4 -2,5Z" fill="#6e9a52" ${S(1)}/>`);
+  }
+
+  // the snack bowl on the bed (its middle at x, sitting on y): a glazed bowl in the quilt's thread blue with a cream band,
+  // the snack heaped above the rim, in front of the bowl's back and behind its front lip
+  function bowl(id, x, y, k = 1) {
+    if (id === "none") return "";
+    const pc = (a, b, f, r = 1) => `<path d="M${a - 5 * r},${b + 1 * r} c${-1 * r},${-4 * r} ${2 * r},${-7 * r} ${5 * r},${-6 * r} c${1 * r},${-3 * r} ${6 * r},${-3 * r} ${6 * r},${1 * r} c${3 * r},${1 * r} ${3 * r},${5 * r} 0,${6 * r} c${-1 * r},${3 * r} ${-5 * r},${4 * r} ${-7 * r},${2 * r} c${-3 * r},${1 * r} ${-5 * r},${-1 * r} ${-4 * r},${-3 * r}Z" fill="${f}" ${S(1.3)}/>`;
+    let fill = "";
+    if (id === "popcorn") fill = [[-12, -14], [-4, -15], [5, -15], [12, -13], [-8, -20], [1, -22], [9, -19], [-2, -27]].map(([a, b], i) => pc(a + 1, b, i % 3 ? "#f5ecd6" : "#efd9a6", .82)).join("");
+    else if (id === "cookies") {   // three chocolate chip cookies leaning in the bowl
+      const ck = (a, b, rot) => `<g transform="rotate(${rot} ${a} ${b})"><ellipse cx="${a}" cy="${b}" rx="9.4" ry="8.6" fill="#d4a05e" ${S(1.5)}/><path d="M${a - 6},${b + 3} C${a - 2},${b + 6} ${a + 3},${b + 6} ${a + 7},${b + 2}" fill="none" stroke="#b8803e" stroke-width="1.4" stroke-linecap="round"/>` +
+        [[-3.6, -3], [3, -4], [1, 1.6], [-4, 2.6], [5.4, 1]].map(([u, v]) => `<path d="M${a + u - 1.4},${b + v} q1.4,-2.2 2.8,0 q-1.4,1.4 -2.8,0Z" fill="#6a4a32"/>`).join("") + `</g>`;
+      fill = ck(-8, -17, -14) + ck(9, -18, 16) + ck(0, -23, 4);
+    } else if (id === "berries") {   // the racer's strawberries, heaped
+      fill = strawberry(-9, -15, .17, -24, 1.2) + strawberry(9, -15, .17, 22, 1.2) + strawberry(0, -14, .17, 0, 1.2) + strawberry(-4, -22, .17, -10, 1.2) + strawberry(6, -23, .17, 14, 1.2);
+    } else if (id === "crackers") {   // little fish crackers, all swimming different ways
+      const fc = (a, b, rot, f) => `<g transform="rotate(${rot} ${a} ${b})"><path d="M${a - 6},${b} C${a - 4},${b - 4.4} ${a + 3},${b - 4.4} ${a + 5},${b} C${a + 3},${b + 4.4} ${a - 4},${b + 4.4} ${a - 6},${b}Z M${a + 4},${b} L${a + 9},${b - 3.6} L${a + 8.4},${b + 3.6}Z" fill="${f}" ${S(1.2)}/><circle cx="${a - 3}" cy="${b - .8}" r=".9" fill="${INK}"/><path d="M${a - 1.6},${b + 1.6} q1,.8 2,0" fill="none" stroke="#a8603a" stroke-width=".9"/></g>`;
+      fill = [[-11, -14, 10], [-1, -15, -8], [10, -14, 170], [-6, -20, 190], [5, -21, 6], [0, -26, -14], [13, -19, 200]].map(([a, b, r], i) => fc(a, b, r, i % 2 ? "#d9924a" : "#e0a35a")).join("");
+    } else if (id === "candy") {   // wrapped sweets, twist ends, a peppermint or two
+      const wr = (a, b, f, rot) => `<g transform="rotate(${rot} ${a} ${b})"><path d="M${a - 9},${b - 3.4} L${a - 4},${b} L${a - 9},${b + 3.4}Z M${a + 9},${b - 3.4} L${a + 4},${b} L${a + 9},${b + 3.4}Z" fill="${f}" ${S(1.1)}/><ellipse cx="${a}" cy="${b}" rx="5.4" ry="4.2" fill="${f}" ${S(1.3)}/><path d="M${a - 2.6},${b - 1.6} q1.6,-1.2 3.2,-.6" fill="none" stroke="#f5ecd6" stroke-width="1.2" stroke-linecap="round" opacity=".8"/></g>`;
+      const pm = (a, b, r) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#f5ecd6" ${S(1.3)}/><path d="M${a},${b} L${a},${b - r} A${r},${r} 0 0 1 ${(a + r * .87).toFixed(1)},${(b - r * .5).toFixed(1)}Z M${a},${b} L${(a - r * .87).toFixed(1)},${(b + r * .5).toFixed(1)} A${r},${r} 0 0 1 ${a},${b + r}Z" fill="#b85a4a"/>`;
+      fill = wr(-9, -15, "#d4a843", -12) + wr(8, -16, "#8a5a7a", 16) + pm(-1, -16, 5.4) + wr(-4, -22, "#7d97b5", 24) + wr(7, -23, "#7d8f55", -20) + pm(13, -13, 4.2);
+    }
+    return `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="19" ry="3" fill="#5a3e2a" opacity=".18"/>` +
+      `<ellipse cx="0" cy="-13" rx="19" ry="5" fill="#5e7590" ${S(1.8)}/><ellipse cx="0" cy="-12.4" rx="16" ry="3.6" fill="#4f6688"/>` + fill +
+      `<path d="M-19,-13 C-18,-3 -10,0 0,0 C10,0 18,-3 19,-13 C14,-9.4 -14,-9.4 -19,-13Z" fill="#8399ae" ${S(1.8)}/>` +
+      `<path d="M-17.4,-8 C-12,-5.4 12,-5.4 17.4,-8 L16.4,-5.6 C11,-3.4 -11,-3.4 -16.4,-5.6Z" fill="#efe4cc"/>` +
+      `<path d="M-6,-4.6 l1.4,-1.6 1.4,1.6 -1.4,1.6Z M4.6,-4.6 l1.4,-1.6 1.4,1.6 -1.4,1.6Z" fill="#8399ae"/>` +
+      `<path d="M-14,-9 C-13,-6 -11,-4 -8,-3" fill="none" stroke="#a9bccb" stroke-width="1.6" stroke-linecap="round"/><path d="M-6,-1.2 h12" ${S(1.4)}/></g>`;
   }
 
   // a friend's photo: their own character art, head and shoulders, on a soft colour (the plushie stands in until the
   // character art has loaded)
+  // (Jaime 2026-12-27: "the photos here are not the friends as styled, but they should be") each friend as the Dress-Up
+  // Closet draws them, in their saved outfit (their usual look if they have none): window.COZY_VISIT.drawFriend, framed
+  // on the closet's own head circle, widened a little for hats and ears. The plushie stands in if the closet can't draw.
   function photo(p, api, x, y, w, h) {
-    const id = api.uid("ph"), art = api.cast(p.id), top = (TOPS[p.id] == null ? 30 : TOPS[p.id]) - 12;
-    const inner = `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="10 ${top} 180 180" preserveAspectRatio="xMidYMin slice">${(art || api.plush(p.id)).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
+    const id = api.uid("ph"), V = window.COZY_VISIT;
+    let art = "", vb = null;
+    try { art = V && V.drawFriend ? V.drawFriend(p.id) || "" : ""; vb = art && V.faceBox ? V.faceBox(p.id) : null; } catch (e) { art = ""; }
+    if (art && vb) { const b = vb.split(" ").map(Number), m = b[2] * 1.16; vb = `${(b[0] + b[2] / 2 - m / 2).toFixed(1)} ${(b[1] - b[2] * .12).toFixed(1)} ${m.toFixed(1)} ${m.toFixed(1)}`; }
+    else if (art) { const top = (TOPS[p.id] == null ? 30 : TOPS[p.id]) - 12; vb = `10 ${top} 180 180`; }
+    const inner = art ? `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}" preserveAspectRatio="xMidYMin slice">${art.replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, "")}</svg>`
+      : `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="10 20 180 180" preserveAspectRatio="xMidYMin slice">${api.plush(p.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
     return `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/></clipPath></defs><g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.bg}"/>` +
       `<circle cx="${x + w * .82}" cy="${y + h * .2}" r="${w * .1}" fill="#fffdf8" opacity=".7"/>${inner}</g>`;
   }
@@ -266,22 +360,44 @@
   // the corner spot on the floor, its middle at x, its bottom at y
   function corner(id, x, y) {
     const g = (s) => `<g transform="translate(${x} ${y})">${s}</g>`;
+    // (Jaime: the boots and books "need a glow-up") cowboy boots: a tall shaft with a scalloped top and pull tabs,
+    // fancy stitching up the shaft, a pointed toe, a stacked heel with its layers, a welt line, a spur with a star rowel
     if (id === "boots") {
-      const boot = (dx, f, d) => `<g transform="translate(${dx} 0)"><path d="M-8,-46 H10 L11,-18 C11,-14 14,-12 22,-10 C28,-8 28,-2 26,0 H-6 L-8,-6Z" fill="${f}" ${S(2.4)}/><path d="M-6,0 H2 V-6 H-7Z" fill="${d}" ${S(2)}/>` +
-        `<path d="M-9,-46 H11 L10,-40 H-8Z" fill="${d}" ${S(2)}/><path d="M-2,-34 C2,-30 2,-24 -2,-20 M4,-34 C0,-30 0,-24 4,-20" fill="none" stroke="#fff1c9" stroke-width="2" stroke-linecap="round"/>` +
-        `<circle cx="1" cy="-27" r="2.4" fill="#ff9fb3" ${S(1.4)}/></g>`;
-      return g(boot(-14, "#c98d5a", "#8a5a3a") + boot(8, "#e0a874", "#a86c3a"));
+      const boot = (dx, f, d, st, spur) => `<g transform="translate(${dx} 0)">` +
+        `<path d="M-9,-46 C-6,-49 -3,-49 0,-46 C3,-49 7,-49 10,-46 L11,-20 C11,-15 15,-12 23,-10 C29,-8 30,-3 27,0 H-3 L-4,-4 H-9 L-9,-6Z" fill="${f}" ${S(2.2)}/>` +
+        `<path d="M-9,-6 H-3 L-3,0 H-9Z" fill="${d}" ${S(1.8)}/><path d="M-9,-3 H-3" stroke="#5e3e2a" stroke-width="1.1"/>` +
+        `<path d="M-2,-1.6 H26" stroke="${d}" stroke-width="1.6"/><path d="M11,-18 C13,-13 18,-11 24,-9.6" fill="none" stroke="${st}" stroke-width="1.2" stroke-dasharray="1.6 1.6"/>` +
+        `<path d="M-8,-44 L-10,-50 L-6,-46 M8,-44 L10,-50 L6,-46" fill="${d}" ${S(1.2)}/>` +
+        `<path d="M1,-40 C-5,-36 -5,-30 1,-28 C7,-26 7,-20 1,-18 M1,-40 C6,-37 7,-33 3,-31 M1,-28 C-4,-26 -4,-22 -1,-20" fill="none" stroke="${st}" stroke-width="1.5" stroke-linecap="round"/>` +
+        `<path d="M-6,-44 V-22 M8,-44 V-22" stroke="${d}" stroke-width="1.2" stroke-dasharray="2 2" opacity=".8"/>` +
+        (spur ? `<path d="M-9,-9 C-11,-11 -12,-10 -13,-9 M-9,-6 C-11,-6 -12,-7.4 -13,-9" fill="none" stroke="#c9a050" stroke-width="1.6"/><path d="M-9,-9 C-11,-11 -12,-10 -13,-9" fill="none" ${S(.6)}/>` +
+          `<path d="M-16,-14 L-15,-10.4 L-11.6,-11 L-14.2,-8.6 L-11.6,-6.4 L-15,-7.2 L-16,-3.8 L-17,-7.2 L-20.4,-6.4 L-17.8,-8.6 L-20.4,-11 L-17,-10.4Z" fill="#c9a050" ${S(1)}/><circle cx="-16" cy="-8.8" r="1.1" fill="#8a6a3a"/>` : "") + `</g>`;
+      return g(boot(-12, "#a8743f", "#74482d", "#efd6a6", true) + boot(9, "#c48e58", "#8a5a3a", "#f5ecd6", false));
     }
+    // (Jaime: "this fern is totally different from our other fern") the Conservatory's Boston fern, in its clay pot
     if (id === "fern") {
-      let s = `<path d="M-14,0 L-17,-24 H17 L14,0Z" fill="#ff9fb3" ${S(2.4)}/><rect x="-19" y="-29" width="38" height="8" rx="3" fill="#ffc2cf" ${S(2.2)}/>`;
-      [[-30, -52], [-18, -66], [0, -72], [18, -66], [30, -52], [-10, -58], [10, -58]].forEach(([fx, fy]) => { s += `<path d="M0,-28 Q${fx * .4},${fy * .7} ${fx},${fy}" fill="none" stroke="#7cc58f" stroke-width="7" stroke-linecap="round"/><path d="M0,-28 Q${fx * .4},${fy * .7} ${fx},${fy}" fill="none" stroke="#9fd68f" stroke-width="3" stroke-linecap="round"/>`; });
-      return g(`<g class="rm-anim rm-rustle" style="transform-origin:0px -28px">${s.slice(s.indexOf("<path d=\"M0,-28"))}</g>` + s.slice(0, s.indexOf("<path d=\"M0,-28")));
+      const fr = [-170, -150, -125, -100, -80, -55, -30, -10].map((a, i) => fernFrond(i % 2 ? 42 : 48, a)).join("");
+      return g(`<g class="rm-anim rm-rustle" style="transform-origin:0px -26px"><g transform="translate(0 -26)">${fr}</g></g>` +
+        `<path d="M-14,-26 L-10,0 H10 L14,-26Z" fill="#b87048" ${S(1.8)}/><path d="M10,-26 L7,-1 H2 L5,-26Z" fill="${DIM}" opacity=".14"/><path d="M-10,-24 L-8,-3" stroke="#fff3d6" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>` +
+        `<rect x="-17" y="-32" width="34" height="8" rx="2" fill="#c98a5a" ${S(1.6)}/><path d="M-15.5,-30 H15.5" stroke="#fff3d6" stroke-opacity=".35" stroke-width="1.4"/>`);
     }
     if (id === "knit") return g(`<circle cx="16" cy="-12" r="12" fill="#cdb8ef" ${S(2.2)}/><path d="M8,-18 C14,-12 18,-8 26,-6 M8,-6 C14,-14 20,-18 28,-16" fill="none" stroke="#a088d6" stroke-width="1.8"/>` +
       `<path d="M-34,-2 C-30,-12 -6,-14 4,-8 L2,0 C-8,-2 -26,-2 -34,-2Z" fill="#ff9fb3" ${S(2.2)}/><path d="M-28,-4 v-6 M-20,-4 v-8 M-12,-4 v-8 M-4,-4 v-6" stroke="#fffdf8" stroke-width="1.8" stroke-linecap="round"/>` +
       `<path d="M-6,-10 L22,-40 M0,-8 L30,-34" ${S(2.6)}/><circle cx="22" cy="-40" r="3" fill="#ffe08a" ${S(1.6)}/><circle cx="30" cy="-34" r="3" fill="#ffe08a" ${S(1.6)}/><path d="M4,-8 C8,-10 6,-14 10,-16" fill="none" stroke="#cdb8ef" stroke-width="2"/>`);
-    if (id === "books") return g(`<rect x="-30" y="-12" width="56" height="12" rx="3" fill="#7fb6e8" ${S(2.2)}/><rect x="-26" y="-24" width="50" height="12" rx="3" fill="#ffd46b" ${S(2.2)}/><rect x="-32" y="-36" width="54" height="12" rx="3" fill="#ff9fb3" ${S(2.2)}/>` +
-      `<path d="M20,-12 V0 M18,-24 V-12 M16,-36 V-24" stroke="${INK}" stroke-width="1.6" opacity=".45"/>` + `<g transform="translate(-6 -36)">${heart(0, -6, 1, "#e5747f")}</g>` + `<path d="M8,-36 V-48 L12,-44 L16,-48 V-36" fill="#e5747f" ${S(1.6)}/>`);
+    // story books: three lying in a stack, each with real thickness: the cover, the cream page block with its page
+    // lines, a rounded spine with gold bands and a title plate; a ribbon bookmark; a little one standing open on top
+    if (id === "books") {
+      const bk = (x0, y0, w, h, c, d, tilt) => `<g transform="rotate(${tilt} ${x0 + w / 2} ${y0 + h / 2})"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="2" fill="${c}" ${S(1.8)}/>` +
+        `<rect x="${x0 + 3}" y="${y0 + 2.2}" width="${w - 12}" height="${h - 4.4}" fill="#efe4cc"/>` + [.35, .6, .82].map((f) => `<path d="M${x0 + 4},${(y0 + h * f).toFixed(1)} H${x0 + w - 10}" stroke="#d9cbaa" stroke-width=".9"/>`).join("") +
+        `<path d="M${x0 + w - 9},${y0} V${y0 + h}" stroke="${d}" stroke-width="1.6"/><path d="M${x0 + w - 7},${y0 + 1} V${y0 + h - 1} M${x0 + w - 3},${y0 + 1} V${y0 + h - 1}" stroke="#d4a843" stroke-width="1.3"/>` +
+        `<rect x="${x0 + w - 6.4}" y="${y0 + h * .3}" width="2.8" height="${h * .4}" fill="#efe0b8"/></g>`;
+      return g(bk(-30, -12, 56, 12, "#5e7590", "#46586e", 0) + bk(-26, -24, 50, 12, "#b8803e", "#8a5a3a", -1.5) + bk(-32, -36, 54, 12, "#a86a5c", "#7e4c42", 1.2) +
+        `<path d="M-20,-36 V-29 L-18,-31 L-16,-29 V-36" fill="#b85a4a" ${S(1)}/>` +
+        // the little open book on top: two page fans on a cover
+        `<path d="M-14,-38 L-12,-46 C-6,-48 -2,-46 0,-44 C2,-46 6,-48 12,-46 L14,-38 C8,-40 3,-39 0,-37 C-3,-39 -8,-40 -14,-38Z" fill="#6e9a52" ${S(1.6)}/>` +
+        `<path d="M-11,-41 L-10,-46.4 C-5,-47.6 -2,-46 0,-44 V-38.6 C-3,-40.4 -7,-41.4 -11,-41Z M11,-41 L10,-46.4 C5,-47.6 2,-46 0,-44 V-38.6 C3,-40.4 7,-41.4 11,-41Z" fill="#f5ecd6" ${S(1.1)}/>` +
+        `<path d="M-8,-44 q3,-.6 6,.6 M2,-43.4 q3,-1.2 6,-.6" fill="none" stroke="#c9b99a" stroke-width=".9"/>`);
+    }
     // the Yarn Paws yarn basket: woven wicker with a rolled rim, two balls of yarn wound in crossing strands, a pair of
     // knitting needles with knobs, and a strand trailing out over the rim to the floor
     const ball = (bx, by, r, c, d, l) => { const id = R.uid("yb"); return `<clipPath id="${id}"><circle cx="${bx}" cy="${by}" r="${r}"/></clipPath><circle cx="${bx}" cy="${by}" r="${r}" fill="${c}" ${S(2)}/>` +
@@ -360,8 +476,18 @@
       if (id === "stars") s += gg(`<path d="M0,2 V6" stroke="#6a4a34" stroke-width="1"/>` + star(0, 13, 7.5, i % 2 ? "#d4a843" : LINEN).replace(/stroke="[^"]*" stroke-width="1.6"/, `stroke="${INK}" stroke-width="1.3"`));
       else if (id === "poms") s += gg(`<circle cx="0" cy="5" r="5.4" fill="${f}" ${S(1.3)}/><path d="M-2.6,3.4 A3.4,3.4 0 0 1 1.8,2.4" fill="none" stroke="#fff3d6" stroke-opacity=".55" stroke-width="1.4"/>`);
       else if (id === "leaves") s += gg(`<path d="M0,0 c${i % 2 ? 7 : -7},3 ${i % 2 ? 9 : -9},10 ${i % 2 ? 4 : -4},13 c${i % 2 ? -5 : 5},-2 ${i % 2 ? -7 : 7},-8 ${i % 2 ? -4 : 4},-13z" fill="${i % 3 ? "#9aa88a" : "#7d8a6a"}" ${S(1.2)}/>`);
-      else if (id === "dried") s += gg(`<path d="M0,0 V6" stroke="#6a4a34" stroke-width="1"/><path d="M-3,6 L0,24 L3,6Z" fill="#c4a263" ${S(1.2)}/><path d="M0,9 C-6,12 -8,20 -6,26 M0,9 C6,12 8,20 6,26 M0,9 V28" fill="none" stroke="#8a8a52" stroke-width="1.3"/>` +
-        `<circle cx="-6" cy="27" r="3" fill="${i % 2 ? "#c98478" : "#d4a843"}" ${S(1)}/><circle cx="6" cy="27" r="3" fill="${i % 2 ? "#e6cc96" : "#a99ab8"}" ${S(1)}/><circle cx="0" cy="30" r="3.2" fill="${i % 2 ? "#efe4cc" : "#c98478"}" ${S(1)}/>`);
+      // (Jaime: dried flowers were "the abominable plain circles") real dried bunches hung head-down, tied with twine:
+      // lavender spikes, strawflowers, wheat ears and eucalyptus in turn
+      else if (id === "dried") {
+        const v = i % 4, tw = `<path d="M0,0 V5" stroke="#6a4a34" stroke-width="1"/><path d="M-2.4,5 H2.4 V9 H-2.4Z" fill="#c4a263" ${S(.9)}/><path d="M0,7 c-4,-3 -6,0 -3,1.6 M0,7 c4,-3 6,0 3,1.6" fill="none" stroke="#c4a263" stroke-width="1.1"/>`;
+        const stems = (ends) => ends.map(([a, b]) => `<path d="M0,8 Q${a * .4},${(8 + b) / 2} ${a},${b}" fill="none" stroke="#8a8a52" stroke-width="1.1"/>`).join("");
+        let hd = "";
+        if (v === 0) [[-5, 18], [0, 20], [5, 18]].forEach(([a, b]) => { for (let q = 0; q < 5; q++) hd += `<ellipse cx="${a + (q % 2 ? .9 : -.9)}" cy="${b + q * 2.6}" rx="1.5" ry="2.1" fill="${q % 2 ? "#8a7aa8" : "#a99ab8"}" stroke="#6a5a80" stroke-width=".5"/>`; });
+        else if (v === 1) [[-5, 20, "#c98478"], [4, 22, "#d4a843"], [0, 27, "#c4675a"]].forEach(([a, b, c]) => { for (let q = 0; q < 8; q++) hd += `<path d="M${a},${b} l-1.4,-4.4 l1.4,-1 l1.4,1Z" fill="${c}" stroke="${INK}" stroke-width=".5" transform="rotate(${q * 45} ${a} ${b})"/>`; hd += `<circle cx="${a}" cy="${b}" r="1.6" fill="#8a5a3a"/>`; });
+        else if (v === 2) [[-4, 18, -12], [0, 20, 0], [4, 18, 12]].forEach(([a, b, r]) => { hd += `<g transform="rotate(${r} ${a} ${b})">`; for (let q = 0; q < 4; q++) hd += `<ellipse cx="${a - 1.3}" cy="${b + q * 2.4}" rx="1.2" ry="2" transform="rotate(20 ${a - 1.3} ${b + q * 2.4})" fill="#d4a843" stroke="#a8823a" stroke-width=".5"/><ellipse cx="${a + 1.3}" cy="${b + q * 2.4}" rx="1.2" ry="2" transform="rotate(-20 ${a + 1.3} ${b + q * 2.4})" fill="#d4a843" stroke="#a8823a" stroke-width=".5"/>`; hd += `<path d="M${a},${b + 9} l-1,4 M${a},${b + 9} l1,4" stroke="#c4a263" stroke-width=".6"/></g>`; });
+        else { [[-4, 1], [4, -1]].forEach(([a, sgn]) => { hd += `<path d="M${a * .3},9 Q${a},18 ${a},30" fill="none" stroke="#8a8a52" stroke-width="1"/>`; for (let q = 0; q < 4; q++) hd += `<g transform="translate(${a + sgn * .6 * (q % 2 ? 1 : -1)} ${13 + q * 4.4}) rotate(${(q % 2 ? 60 : -60) + 180})"><path d="${leafP(5.6, 2.4)}" fill="${q % 2 ? "#9aa88a" : "#8fa3a0"}" stroke="${INK}" stroke-width=".6"/></g>`; }); }
+        s += gg(tw + (v === 3 ? "" : stems(v === 0 ? [[-5, 18], [0, 20], [5, 18]] : v === 1 ? [[-5, 20], [4, 22], [0, 27]] : [[-4, 18], [0, 20], [4, 18]])) + hd);
+      }
       else s += gg(`<path d="M-9,-.6 L9,.6 L0,15Z" fill="${f}" ${S(1.3)}/><path d="M-5,2 L5,2.6" stroke="${DIM}" stroke-opacity=".18" stroke-width="1.4"/>`);
     }
     return s;
@@ -438,6 +564,7 @@
 
   function draw(api) {
     const P = (id) => api.pick(id);
+    const bs = P("bedsnack") || BEDSNACKS[0];
     const sh = P("sheets"), st = P("stuffy"), cu = P("curtains"), sn = P("snack"), ph = P("photo"), fr = P("frame");
     const wl = P("wall"), fl = P("floor"), ga = P("garland"), rgo = P("rug"), sk = P("sock"), hm = P("hamster"), co = P("corner"), ht = P("hat"), pc = P("picture"), sf = P("shelfframe");
     const pS = api.uid("sheet"), pT = api.uid("sheett"), pC = api.uid("curt"), pW = api.uid("wall"), cw = api.uid("win"), live = !api.reduced, A = live ? "rm-anim " : "";
@@ -590,6 +717,8 @@
     s += `<ellipse cx="243" cy="468" rx="34" ry="4" fill="#5a3e2a" opacity=".16" pointer-events="none"/>`;
     s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="196" y="363" width="94" height="108" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>` +
       `<path d="M220,466 C214,469 208,469 204,467 M266,466 C272,469 278,469 282,467" fill="none" stroke="${DIM}" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round" pointer-events="none"/>`;
+    // the snack bowl on the quilt, to the right of the plushie
+    s += `<g data-slot="bedsnack" data-hop="bedsnack">${bowl(bs.id, 318, 481, 1.08)}</g>`;
     // the hat on the left bedpost's finial, swinging a little
     s += `<g data-slot="hat" data-hop="hat"><g class="${A}c2-swing" style="transform-origin:160px 344px"><g transform="translate(160 352) rotate(-8) scale(.82)">${mute(hat(ht.id))}</g></g></g>`;
 
@@ -644,6 +773,10 @@
     `<rect x="6" y="30" width="68" height="44" fill="${o.a}"/><path d="M26,30 L18,74 M46,30 L48,74 M66,30 L78,74" stroke="${o.b}" stroke-width="2"/><path d="M26,30 L18,74 L48,74 L46,30Z" fill="${o.c}" opacity=".45"/><path d="M30,50 H46 M50,62 H70" stroke="${o.b}" stroke-width="1.6"/><rect x="2" y="25" width="76" height="6" fill="${WOOD.walnut[0]}" ${S(1.6)}/></g>` +
     `<rect x="6" y="6" width="68" height="68" rx="12" fill="none" ${S(2.2)}/>`; };
   const rugTile = (o, api) => rug(o, api, 12, 68, 20, 6, 74, 62, 48);
+  const bedSnackTile = (o) => o.id === "none"
+    ? `<path d="M7,45 C9,62 24,68 40,68 C56,68 71,62 73,45 Z" fill="none" stroke="#c9b99a" stroke-width="2.6" stroke-dasharray="5 4" stroke-linejoin="round"/><ellipse cx="40" cy="45" rx="33" ry="8.6" fill="none" stroke="#c9b99a" stroke-width="2.6" stroke-dasharray="5 4"/>` +
+      `<path d="M33,25 L47,37 M47,25 L33,37" fill="none" stroke="#bdb09a" stroke-width="3" stroke-linecap="round"/>`
+    : bowl(o.id, 40, 68, 1.75);
   const snackTile = (o) => mute(snack(o.id, 40, 66, 1.12));
   const sockTile = (o) => sock(o, 12, 4, 1.7);
   const hamsterTile = (o) => hamster(o, 40, 66, 62);
@@ -668,10 +801,11 @@
   R.add({
     music: MUSIC,
     id: "cottage2", title: "My Room", sub: "in the Cottage", building: "cottage", view: [W, H], mark: MARK,
-    needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2", "js/room-hamster.js?v=20261226ham1", "js/room-cottage2-hamster.js?v=20261226rf4"], later: ["cast"],
+    needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2", "js/room-hamster.js?v=20261226ham1", "js/room-cottage2-hamster.js?v=20261227snack1", "../dress-up/js/visit.js"],
     slots: [
       { id: "sheets", label: "Quilt", options: SHEETS, tile: sheetTile, pickTitle: "Pick your quilt" },
       { id: "stuffy", label: "Stuffy", options: STUFFIES, tile: plushTile, pickTitle: "Who sleeps on your bed?" },
+      { id: "bedsnack", label: "Snack Bowl", options: BEDSNACKS, tile: bedSnackTile, pickTitle: "What's in the bowl on your bed?" },
       { id: "hat", label: "Hat", options: HATS, tile: hatTile, pickTitle: "Which hat hangs on the bed?" },
       { id: "wall", label: "Wallpaper", options: WALLS, tile: (o, api) => swatch(o, api, 1) },
       { id: "curtains", label: "Curtains", options: CURTAINS, tile: swatch },
@@ -690,7 +824,7 @@
       { id: "hambowc", label: "Bow Colour", hidden: true, options: ["rose", "red", "sky", "mint", "butter", "lilac"].map((id) => ({ id, name: id })), tile: () => "" },
     ],
     groups: [
-      { id: "bed", label: "Bed", slots: ["sheets", "stuffy", "hat"] },
+      { id: "bed", label: "Bed", slots: ["sheets", "stuffy", "bedsnack", "hat"] },
       { id: "walls", label: "Walls", slots: ["wall", "curtains", "garland", "photo", "frame", "picture", "shelfframe"] },
       { id: "things", label: "Floor and Things", slots: ["floor", "rug", "corner", "snack", "sock", "hamster"] },
     ],

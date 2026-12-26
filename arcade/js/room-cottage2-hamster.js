@@ -25,13 +25,22 @@
     { id: "cheese", name: "Cheese", line: "Cheesy!" }, { id: "pea", name: "Peas", line: "Pea-fect!" },
   ];
   // a snack, its middle at (0, 0), about 30 across (k scales it)
+  let SBN = 0;
   function snack(id, k = 1) {
     const g = (s) => `<g transform="scale(${k})">${s}</g>`;
-    if (id === "seed") return g(`<path d="M0,-15 C10,-10 10,10 0,15 C-10,10 -10,-10 0,-15Z" fill="#ece4bd" ${S(2.2)}/><path d="M0,-9 V9" stroke="#d6cc9c" stroke-width="2.4" stroke-linecap="round"/>`);
-    if (id === "sunflower") return g(`<path d="M0,-16 C9,-8 9,8 0,16 C-9,8 -9,-8 0,-16Z" fill="#6e625c" ${S(2.2)}/><path d="M-3,-9 V10 M3,-9 V10" stroke="#efe5d6" stroke-width="2"/>`);
-    if (id === "strawberry") return g(`<path d="M0,15 C-14,6 -14,-8 -6,-10 C-3,-11 3,-11 6,-10 C14,-8 14,6 0,15Z" fill="#ff7f8f" ${S(2.2)}/>` +
-      `<path d="M-8,-10 L-3,-14 L0,-10 L3,-14 L8,-10 L3,-8 L0,-11 L-3,-8Z" fill="#8fd27a" ${S(1.8)}/>` +
-      [[-5, -2], [4, -3], [0, 4], [-4, 7], [5, 5]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.4" ry="2" fill="#fff1b0"/>`).join(""));
+    // (Jaime 2026-12-27) the seeds are Hamster Tubes' own (hamster-tubes/js/art.js wallpaper seeds), and the strawberry is
+    // the racer's treasure strawberry (racer/js/treasures.js), the same one as the room's
+    if (id === "seed") return g(`<g transform="scale(1.9)"><path d="M0-8C5-6 5 5 0 8C-5 5-5-6 0-8Z" fill="#ece4bd" ${S(1.1)}/><path d="M0-5.5V5" stroke="#d6cc9c" stroke-width="1.1" stroke-linecap="round"/></g>`);
+    if (id === "sunflower") return g(`<g transform="scale(1.6)"><path d="M0-9.5C5.4-5 5.4 5 0 9.5C-5.4 5-5.4-5 0-9.5Z" fill="#6e625c" ${S(1.3)}/><path d="M-1.9-6.2V6.4M1.9-6.2V6.4" stroke="#efe5d6" stroke-width="1.1" stroke-linecap="round"/><path d="M0-8V8" stroke="#efe5d6" stroke-width=".8" stroke-linecap="round" opacity=".7"/></g>`);
+    if (id === "strawberry") {
+      const B = "M50,90 C26,82 12,58 17,41 C21,27 37,24 50,29 C63,24 79,27 83,41 C88,58 74,82 50,90Z", cid = `${NS}sb${++SBN}`, L = 2 / .4;
+      return g(`<g transform="scale(.4) translate(-50 -56)"><clipPath id="${cid}"><path d="${B}"/></clipPath><path d="${B}" fill="#ff5f73"/><g clip-path="url(#${cid})"><ellipse cx="66" cy="70" rx="26" ry="24" fill="#e8465d"/><ellipse cx="56" cy="56" rx="28" ry="27" fill="#ff5f73"/></g>` +
+        `<path d="${B}" fill="none" stroke="#7a4e32" stroke-width="${L}" stroke-linejoin="round"/>` +
+        [[33, 44, -23], [50, 42, 0], [67, 44, 23], [27, 58, -29], [42, 56, -11], [58, 56, 11], [73, 58, 29], [36, 70, -17], [50, 70, 0], [64, 70, 17], [50, 82, 0]].map(([a, b, r]) => `<ellipse cx="${a}" cy="${b}" rx="2.6" ry="3.8" transform="rotate(${r} ${a} ${b})" fill="#ffd166"/>`).join("") +
+        `<ellipse cx="30" cy="42" rx="4.5" ry="8" transform="rotate(29 30 42)" fill="#fffaf3" opacity=".9"/>` +
+        [[36, 28, 13, 5.5, -20], [64, 28, 13, 5.5, 20], [44, 24, 5.5, 10, -29], [56, 24, 5.5, 10, 29]].map(([a, b, rx, ry, r]) => `<ellipse cx="${a}" cy="${b}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${a} ${b})" fill="#86d07e" stroke="#7a4e32" stroke-width="${L * .8}"/>`).join("") +
+        `<ellipse cx="50" cy="27" rx="9" ry="5" fill="#86d07e"/><path d="M50,24 Q50,14 55,9" fill="none" stroke="#7a4e32" stroke-width="${L * 1.9}" stroke-linecap="round"/><path d="M50,24 Q50,14 55,9" fill="none" stroke="#5faa58" stroke-width="${L * .8}" stroke-linecap="round"/></g>`);
+    }
     if (id === "carrot") return g(`<circle r="14" fill="#ff9f4a" ${S(2.2)}/><circle r="8.5" fill="#ffb86e" stroke="#e8832e" stroke-width="2"/><circle r="3" fill="#ffd29a"/>`);
     if (id === "cheese") return g(`<path d="M-15,9 L15,9 L15,-3 L-11,-12 Z" fill="#ffd86a" ${S(2.2)}/><path d="M-15,9 L-11,-12 L15,-3" fill="none" ${S(2.2)}/>` +
       `<circle cx="-3" cy="2" r="3.2" fill="#f2b94a"/><circle cx="8" cy="4" r="2.4" fill="#f2b94a"/><circle cx="5" cy="-3.6" r="1.8" fill="#f2b94a"/>`);
