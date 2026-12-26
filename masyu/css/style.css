@@ -203,3 +203,12 @@ body:has(#win:not([hidden])) .host .d-eyes { display: none; }
    with the brown outline keep a fixed screen width however big the board is. Thin detail lines (smiles, propeller
    shaft) have no fill and still scale with their drawing. */
 svg:not(.hi):not(.host-svg) [stroke="#7a4e32"]:not([fill="none"]) { vector-effect: non-scaling-stroke; stroke-width: var(--ol, 1.5px); }
+
+/* glow-up (Mr. Picky round 2, 2026-12-25): the far-off blimp cruises slowly to and fro behind the clouds while you
+   play, and slips away when the real one sets off on the win lap; the windsock flutters */
+#board .bb-drift { animation: bb-drift 26s ease-in-out infinite alternate; }
+@keyframes bb-drift { from { transform: translateX(-12%); } to { transform: translateX(34%); } }
+#board #bb-drift { transition: opacity .5s ease; }
+.won #board #bb-drift { opacity: 0; }
+#board .bb-sock { transform-box: fill-box; transform-origin: 0 50%; animation: bb-sock 2.6s ease-in-out infinite alternate; }
+@keyframes bb-sock { from { transform: skewY(-4deg) scaleY(.94); } to { transform: skewY(5deg) scaleY(1.04); } }
