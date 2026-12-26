@@ -129,7 +129,7 @@
   const P = (i, kind, x) => S(i, kind, x, { seg: ((i % N) + N) % N, ph: i * 0.61 });
   P(at.bales + 6, "wgrodeo", 0);                                         // the RODEO GATE onto the ranch straight
   P(at.home + 108, "wgwelcome", 0);                                      // the giant horseshoe arch into town
-  P(at.flats + 50, "wgboot", 5.2);                                       // the Big Boot boot store
+  P(at.flats + 50, "wgboot", 5.9);                                       // the Big Boot boot store
   P(at.bales + 60, "wgstand", -4.9); P(at.bales + 130, "wgstand", 4.9);  // the rodeo grandstands behind the arena fence
   P(at.ranch + 75, "wgbarn", 4.6); P(at.mesa + 330, "wgbarn", -4.7);   // brown log stables (no red barns)
   P(at.ranch + 15, "wgranch", -4.6); P(at.town2 + 70, "wgranch", -4.4);

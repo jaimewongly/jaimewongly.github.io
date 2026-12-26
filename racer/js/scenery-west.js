@@ -374,18 +374,61 @@ window.WEST = (() => {
       g.restore();
     });
   }
-  function wagon() {   // a covered wagon: a cream bonnet on hoops, a wooden bed, big wheels
+  function wagon() {   // a covered wagon (round 2 tail: it read like a toilet roll): a proper prairie schooner, side on, the
+    // tongue to the left: the canvas bonnet sweeps UP at both ends over its hoops (the ribs showing as soft bulges, the
+    // hem scalloped between them), a puckered drawstring opening at the front; a plank box bed with iron straps and a
+    // toolbox, a water barrel strapped on; big spoked wheels (the rear one bigger) with iron tyres; the driver's seat and
+    // footboard, the tongue and its yoke, a lantern on the back
     return bake(560, 380, (g) => {
-      shadow(g, 280, 372, 250, 9);
-      const wh = (x, r) => { circ(g, x, 300, r); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 9; g.stroke(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(x + Math.cos(a) * r, 300 + Math.sin(a) * r); g.lineTo(x - Math.cos(a) * r, 300 - Math.sin(a) * r); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); } circ(g, x, 300, 11); fs(g, WOODD, 4); };
-      wh(140, 70);
-      rr(g, 60, 210, 420, 70, 10); fs(g, WOOD, 7);
-      g.strokeStyle = WOODD; g.lineWidth = 4; for (let x = 120; x < 470; x += 70) { g.beginPath(); g.moveTo(x, 216); g.lineTo(x, 274); g.stroke(); }
-      g.beginPath(); g.moveTo(70, 214); g.quadraticCurveTo(40, 50, 120, 40); g.lineTo(420, 40); g.quadraticCurveTo(500, 50, 470, 214); g.closePath(); fs(g, CREAM, 8);
-      g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 5; for (const x of [170, 270, 370]) { g.beginPath(); g.moveTo(x, 44); g.quadraticCurveTo(x + 6, 130, x, 212); g.stroke(); }
-      ell(g, 88, 130, 30, 70); fs(g, "#8a5a46", 6);
-      wh(410, 76);
-      g.beginPath(); g.moveTo(60, 260); g.lineTo(4, 300); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 5; g.stroke();
+      shadow(g, 290, 372, 250, 9);
+      const wh = (x, y, r) => {   // a spoked wheel: iron tyre, wooden felloe, twelve spokes, a hub
+        circ(g, x, y, r); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = "#8a8f99"; g.lineWidth = 11; g.stroke();
+        circ(g, x, y, r - 8); g.strokeStyle = WOOD; g.lineWidth = 7; g.stroke();
+        for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6; g.beginPath(); g.moveTo(x + Math.cos(an) * 12, y + Math.sin(an) * 12); g.lineTo(x + Math.cos(an) * (r - 10), y + Math.sin(an) * (r - 10)); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 3; g.stroke(); }
+        circ(g, x, y, 15); fs(g, WOODD, 5); circ(g, x, y, 6); fs(g, "#8a8f99", 3);
+      };
+      // the tongue and its yoke, out front
+      g.lineCap = "round"; g.beginPath(); g.moveTo(150, 300); g.lineTo(14, 336); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 6; g.stroke();
+      rr(g, 4, 326, 44, 14, 6); fs(g, WOOD, 4);
+      // the far wheels peeking under the bed
+      for (const [x, r] of [[150, 60], [410, 76]]) { circ(g, x + 16, 300, r); g.strokeStyle = "rgba(90,50,30,.5)"; g.lineWidth = 10; g.stroke(); }
+      // the box bed: planks, an iron strap at each end, a toolbox, the bottom rail
+      g.beginPath(); g.moveTo(88, 206); g.lineTo(452, 206); g.lineTo(444, 280); g.lineTo(96, 280); g.closePath(); fs(g, WOOD, 7);
+      g.save(); g.beginPath(); g.moveTo(88, 206); g.lineTo(452, 206); g.lineTo(444, 280); g.lineTo(96, 280); g.closePath(); g.clip();
+      g.strokeStyle = WOODD; g.lineWidth = 4; for (const y of [230, 254]) { g.beginPath(); g.moveTo(80, y); g.lineTo(460, y); g.stroke(); }
+      for (const [x, y] of [[150, 218], [300, 242], [390, 266], [210, 266]]) { g.beginPath(); g.ellipse(x, y, 10, 3, 0, 0, Math.PI * 2); g.strokeStyle = "rgba(90,50,30,.4)"; g.lineWidth = 2.5; g.stroke(); }   // knots
+      g.fillStyle = "rgba(255,240,210,.2)"; g.fillRect(80, 208, 380, 6);
+      g.restore();
+      for (const x of [104, 436]) { rr(g, x - 7, 204, 14, 78, 3); fs(g, "#8a8f99", 4); for (const y of [216, 248, 270]) { circ(g, x, y, 3); g.fillStyle = O; g.fill(); } }
+      rr(g, 96, 276, 348, 12, 4); fs(g, WOODD, 5);
+      rr(g, 238, 248, 70, 30, 5); fs(g, WOODD, 5); rr(g, 266, 256, 14, 8, 2); fs(g, GOLD, 3);   // the toolbox
+      // THE BONNET: canvas sweeping up at both ends over the hoops
+      const bon = () => { g.beginPath(); g.moveTo(98, 212); g.quadraticCurveTo(70, 130, 56, 58); g.quadraticCurveTo(160, 92, 270, 84); g.quadraticCurveTo(380, 92, 488, 52); g.quadraticCurveTo(470, 130, 442, 212);
+        for (let k = 6; k >= 0; k--) { const x0 = 98 + (344 * k) / 7, x1 = 98 + (344 * (k + 1)) / 7; if (k === 6) g.lineTo(x1, 212); g.quadraticCurveTo((x0 + x1) / 2, 222, x0, 212); } g.closePath(); };
+      bon(); g.fillStyle = CREAM; g.fill();
+      g.save(); bon(); g.clip();
+      for (const x of [150, 200, 250, 300, 350, 400]) {   // the hoops under the canvas: a soft bulge, a shadow between
+        g.beginPath(); g.moveTo(x - 4, 30); g.quadraticCurveTo(x + 2, 150, x - 2, 214); g.strokeStyle = "rgba(160,130,100,.4)"; g.lineWidth = 9; g.stroke();
+        g.beginPath(); g.moveTo(x + 6, 30); g.quadraticCurveTo(x + 12, 150, x + 8, 214); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 5; g.stroke();
+      }
+      g.fillStyle = "rgba(160,130,100,.18)"; g.beginPath(); g.ellipse(270, 214, 240, 40, 0, 0, Math.PI * 2); g.fill();   // shade low on the canvas
+      g.restore();
+      bon(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      // the puckered drawstring opening at the front: a dark mouth, the canvas gathered round it
+      g.beginPath(); g.ellipse(80, 118, 16, 46, -0.25, 0, Math.PI * 2); g.fillStyle = "#6a4a3a"; g.fill(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = 3;
+      for (let k = 0; k < 10; k++) { const an = k / 10 * Math.PI * 2; g.beginPath(); g.moveTo(80 + Math.cos(an) * 18, 118 + Math.sin(an) * 48); g.lineTo(80 + Math.cos(an) * 30, 118 + Math.sin(an) * 62); g.stroke(); }
+      g.beginPath(); g.moveTo(62, 72); g.quadraticCurveTo(50, 60, 46, 70); g.strokeStyle = BOOT; g.lineWidth = 4; g.stroke();   // the drawstring
+      // the back pucker, a lantern on its hook
+      g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 3; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(478 - k * 4, 62 + k * 30); g.lineTo(462 - k * 4, 70 + k * 30); g.stroke(); }
+      g.beginPath(); g.moveTo(452, 214); g.lineTo(470, 214); g.lineTo(470, 226); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      rr(g, 462, 226, 18, 24, 4); fs(g, "#ffd77a", 4); rr(g, 460, 222, 22, 6, 2); fs(g, DARK, 3);
+      // the water barrel strapped on the side
+      rr(g, 326, 236, 40, 46, 8); fs(g, WOOD, 5); for (const y of [246, 270]) { g.beginPath(); g.moveTo(326, y); g.lineTo(366, y); g.strokeStyle = "#8a8f99"; g.lineWidth = 4; g.stroke(); }
+      // the driver's seat and footboard at the front
+      rr(g, 70, 190, 48, 12, 4); fs(g, WOODD, 5); g.beginPath(); g.moveTo(78, 202); g.lineTo(62, 246); g.lineTo(96, 246); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 2.5; g.stroke();
+      // the near wheels: the rear one bigger
+      wh(150, 300, 62); wh(410, 296, 80);
     }, 1.4);
   }
   const baleAt = (g, x, y, w, h) => { rr(g, x, y, w, h, 18); fs(g, "#f6d27e", 6); g.strokeStyle = "#d9a94e"; g.lineWidth = 4; for (const yy of [y + h * 0.35, y + h * 0.65]) { g.beginPath(); g.moveTo(x + 10, yy); g.lineTo(x + w - 10, yy); g.stroke(); } g.strokeStyle = BOOT; g.lineWidth = 5; for (const xx of [x + w * 0.3, x + w * 0.7]) { g.beginPath(); g.moveTo(xx, y + 4); g.lineTo(xx, y + h - 4); g.stroke(); } };
@@ -732,31 +775,55 @@ window.WEST = (() => {
       const s = 9, X0 = 104, Y0 = 1070;
       g.save(); g.translate(X0, Y0); g.scale(s, s);
       const L = 9 / s;
-      g.beginPath(); g.moveTo(6, -100); g.lineTo(10, -36); g.quadraticCurveTo(4, -14, 8, 0); g.lineTo(28, 0); g.lineTo(32, -6); g.lineTo(80, -6);
-      g.quadraticCurveTo(99, -6, 96, -14); g.quadraticCurveTo(84, -22, 62, -26); g.quadraticCurveTo(48, -30, 46, -46); g.lineTo(48, -100); g.quadraticCurveTo(27, -86, 6, -100); g.closePath(); fs(g, BOOT, L);
-      g.save(); g.clip();
-      g.beginPath(); g.moveTo(0, -60); g.quadraticCurveTo(27, -52, 50, -60); g.lineTo(50, -110); g.lineTo(0, -110); g.closePath(); g.fillStyle = TEAL; g.fill();   // the shaft, a teal top
-      g.beginPath(); g.moveTo(40, -40); g.quadraticCurveTo(60, -30, 100, -18); g.lineTo(100, 0); g.lineTo(40, 0); g.closePath(); g.fillStyle = BOOTL; g.fill();   // the toe cap
-      g.fillStyle = "rgba(255,240,210,.22)"; g.fillRect(8, -100, 6, 100);
-      g.restore();
-      g.beginPath(); g.moveTo(6, -100); g.lineTo(10, -36); g.quadraticCurveTo(4, -14, 8, 0); g.lineTo(28, 0); g.lineTo(32, -6); g.lineTo(80, -6);
-      g.quadraticCurveTo(99, -6, 96, -14); g.quadraticCurveTo(84, -22, 62, -26); g.quadraticCurveTo(48, -30, 46, -46); g.lineTo(48, -100); g.quadraticCurveTo(27, -86, 6, -100); g.closePath(); g.strokeStyle = O; g.lineWidth = L; g.stroke();
-      g.beginPath(); g.moveTo(0, -60); g.quadraticCurveTo(27, -52, 50, -60); g.moveTo(40, -40); g.quadraticCurveTo(60, -30, 96, -18); g.strokeStyle = O; g.lineWidth = L * 0.7; g.stroke();
-      rr(g, 8, -7, 22, 8, 2); fs(g, DARK, L * 0.8);   // the heel
-      // stitching: the scroll on the shaft, the welt
+      // (round 2 tail, Jaime: lines poked out past the boot and the big areas were plain): every seam, stitch and scroll is
+      // now drawn INSIDE the boot's own shape, and the leather has real work on it: a tooled teal top with scalloped
+      // stitching, a gold scroll-and-star panel, tooled curls down the shaft, creases at the ankle, a shaded heel counter,
+      // stitched rows across the toe, the welt stitched round the sole, a lit edge down the front, worn speckles
+      const bootPath = () => { g.beginPath(); g.moveTo(6, -100); g.lineTo(10, -36); g.quadraticCurveTo(4, -14, 8, 0); g.lineTo(28, 0); g.lineTo(32, -6); g.lineTo(80, -6);
+        g.quadraticCurveTo(99, -6, 96, -14); g.quadraticCurveTo(84, -22, 62, -26); g.quadraticCurveTo(48, -30, 46, -46); g.lineTo(48, -100); g.quadraticCurveTo(27, -86, 6, -100); g.closePath(); };
+      bootPath(); g.fillStyle = BOOT; g.fill();
+      g.save(); bootPath(); g.clip();
+      const seam1 = () => { g.beginPath(); g.moveTo(0, -60); g.quadraticCurveTo(27, -52, 50, -60); };
+      const seam2 = () => { g.beginPath(); g.moveTo(36, -42); g.quadraticCurveTo(60, -30, 100, -17); };
+      seam1(); g.lineTo(50, -110); g.lineTo(0, -110); g.closePath(); g.fillStyle = TEAL; g.fill();   // the shaft, a teal top
+      seam2(); g.lineTo(100, 0); g.lineTo(36, 0); g.closePath(); g.fillStyle = BOOTL; g.fill();   // the toe cap
+      g.fillStyle = "rgba(90,40,20,.22)"; g.fillRect(4, -100, 7, 100);   // the back of the shaft in shade
+      g.beginPath(); g.ellipse(14, -10, 14, 22, 0, 0, Math.PI * 2); g.fillStyle = "rgba(90,40,20,.2)"; g.fill();   // the heel counter
+      g.fillStyle = "rgba(255,240,210,.28)"; g.fillRect(41, -98, 4, 52);   // the lit front edge
+      g.fillStyle = "rgba(255,240,210,.18)"; g.beginPath(); g.ellipse(74, -14, 16, 4, -0.2, 0, Math.PI * 2); g.fill();   // the shine on the toe
+      g.fillStyle = "rgba(90,40,20,.12)"; for (let k = 0; k < 40; k++) { const x = 10 + (k * 37) % 84, y = -4 - (k * 53) % 92; g.fillRect(x, y, 0.9, 0.9); }   // worn speckles
+      // the teal top: a scalloped stitch line under its rim, a tooled diamond row
+      g.strokeStyle = CREAM; g.lineWidth = L * 0.4; g.setLineDash([1.2, 1]);
+      g.beginPath(); for (let x = 8; x < 48; x += 5) g.arc(x + 2.5, -95, 2.5, Math.PI, 0, true); g.stroke();
+      g.beginPath(); g.moveTo(2, -63); g.quadraticCurveTo(27, -55, 50, -63); g.stroke();
+      g.setLineDash([]);
+      for (let x = 12; x < 46; x += 6) { g.beginPath(); g.moveTo(x, -70); g.lineTo(x + 1.6, -72.4); g.lineTo(x + 3.2, -70); g.lineTo(x + 1.6, -67.6); g.closePath(); g.fillStyle = "rgba(255,255,255,.35)"; g.fill(); }
+      // the gold scroll panel and the star inlay
       g.setLineDash([1.6, 1.4]); g.strokeStyle = YEL; g.lineWidth = L * 0.55;
-      g.beginPath(); g.moveTo(14, -92); g.bezierCurveTo(30, -84, 16, -74, 28, -68); g.moveTo(42, -92); g.bezierCurveTo(26, -84, 40, -74, 28, -68); g.stroke();
-      g.beginPath(); g.moveTo(10, -4); g.lineTo(82, -10); g.quadraticCurveTo(94, -11, 93, -14); g.stroke();
-      g.beginPath(); g.moveTo(52, -24); g.quadraticCurveTo(70, -18, 88, -16); g.stroke(); g.setLineDash([]);
-      for (const [x, d] of [[16, 1], [40, -1]]) { g.beginPath(); for (let a = 0; a < Math.PI * 3; a += 0.25) { const r = 0.6 + a * 0.9; g.lineTo(x + d * Math.cos(a) * r, -48 - Math.sin(a) * r); } g.strokeStyle = GOLDL; g.lineWidth = L * 0.6; g.stroke(); }
-      A.star(g, 27, -80, 6, 2.6); fs(g, GOLDL, L * 0.6);
+      g.beginPath(); g.moveTo(14, -90); g.bezierCurveTo(30, -84, 16, -76, 27, -74); g.moveTo(42, -90); g.bezierCurveTo(26, -84, 40, -76, 29, -74); g.stroke();
+      // the stitched rows across the toe, the welt round the sole, the seams
+      g.beginPath(); for (const k of [0, 1, 2]) { g.moveTo(50 + k * 7, -26 + k * 2); g.quadraticCurveTo(64 + k * 6, -17 + k, 84 + k * 2, -15 + k * 1.4); } g.stroke();
+      g.beginPath(); g.moveTo(11, -3.5); g.lineTo(28, -3.5); g.moveTo(33, -8.5); g.lineTo(82, -8.5); g.quadraticCurveTo(93, -9.5, 93, -13); g.stroke();
+      g.setLineDash([]);
+      seam1(); g.strokeStyle = O; g.lineWidth = L * 0.7; g.stroke(); seam2(); g.stroke();
+      // tooled curls down the lower shaft, each wholly inside the boot
+      g.strokeStyle = GOLDL; g.lineWidth = L * 0.5;
+      for (const [x, y, d] of [[19, -48, 1], [36, -48, -1], [27, -38, 1]]) { g.beginPath(); for (let an = 0; an < Math.PI * 2.6; an += 0.25) { const r = 0.5 + an * 0.75; g.lineTo(x + d * Math.cos(an) * r, y - Math.sin(an) * r); } g.stroke(); }
+      g.strokeStyle = "rgba(90,40,20,.35)"; g.lineWidth = L * 0.4;   // creases at the ankle
+      for (const k of [0, 1, 2]) { g.beginPath(); g.moveTo(34 + k * 2, -36 + k * 3); g.quadraticCurveTo(40 + k * 2, -38 + k * 3, 46 + k * 3, -33 + k * 3); g.stroke(); }
+      A.star(g, 27, -81, 5.5, 2.4); fs(g, GOLDL, L * 0.5);
+      g.fillStyle = DARK; g.fillRect(28, -3, 70, 3);   // the sole's edge
+      g.restore();
+      bootPath(); g.strokeStyle = O; g.lineWidth = L; g.stroke();
+      rr(g, 8, -7, 22, 8, 2); fs(g, DARK, L * 0.8);   // the heel
+      g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(10, -6, 18, 1.6);
       // the pull straps
       for (const x of [10, 42]) { rr(g, x - 2, -108, 6, 12, 2.5); fs(g, BOOTL, L * 0.6); }
       g.restore();
       // round windows on the shaft, the toe door, the sign
       for (const [x, y] of [[238, 640], [306, 520]]) { circ(g, x, y, 36); fs(g, "#a8dcf0", 6); g.beginPath(); g.moveTo(x - 36, y); g.lineTo(x + 36, y); g.moveTo(x, y - 36); g.lineTo(x, y + 36); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
       g.beginPath(); g.moveTo(616, 1018); g.lineTo(616, 900); g.arc(676, 900, 60, Math.PI, 0); g.lineTo(736, 1018); g.closePath(); fs(g, TEAL, 7); circ(g, 720, 960, 6); g.fillStyle = GOLD; g.fill();
-      rr(g, 136, 330, 300, 90, 18); fs(g, "#7a5545", 7); words(g, "BIG BOOT", 286, 377, 260, 56, GOLDL);
+      rr(g, 184, 330, 300, 90, 18); fs(g, "#7a5545", 7); words(g, "BIG BOOT", 334, 377, 260, 56, GOLDL);   // inside the shaft
       windowBox(g, 800, 940, 56, 50, CORAL);
       // the spur strap round the heel (the rowel itself turns live)
       g.beginPath(); g.moveTo(108, 1000); g.quadraticCurveTo(146, 980, 226, 990); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = STEEL; g.lineWidth = 10; g.stroke();
@@ -1444,7 +1511,7 @@ window.WEST = (() => {
     SP.wgstand = M(grandstand()); SP.wgchapel = M(chapel()); SP.wgmine = M(mine()); SP.wglamp = M(lampPost()); SP.wghl = M(hlantArt());
     SP.wgcacti0 = M(cactusGarden(0)); SP.wgcacti1 = M(cactusGarden(1));
     SP.wgpen = [0, 1, 2].map((f) => M(window.SCENE.kit.pennant(TEAL, f)));
-    Object.assign(WORLD_W, { wgrodeo: 5400, wgwelcome: 5000, wgboot: 3400, wgbarn: 2700, wgranch: 2300, wgstand: 4800, wgchapel: 1800, wgmine: 2700, wglamp: 640, wgcacti0: 2000, wgcacti1: 2000 });
+    Object.assign(WORLD_W, { wgrodeo: 5400, wgwelcome: 5000, wgboot: 5100, wgbarn: 2700, wgranch: 2300, wgstand: 4800, wgchapel: 1800, wgmine: 2700, wglamp: 640, wgcacti0: 2000, wgcacti1: 2000 });
     for (const k in PADS) if (PADS[k][0] && WORLD_W[k]) WORLD_W[k] *= (PADS[k][1] + 2 * PADS[k][0]) / PADS[k][1];   // padded sides: same size art
     HAWK = [0, 1].map((f) => A.bake(140, 84, (g) => { g.translate(70, 44); hawk(g, f); }));
     GRAIN = A.bake(20, 20, (g) => { circ(g, 10, 10, 7); g.fillStyle = "#e9b878"; g.fill(); g.strokeStyle = "rgba(122,78,50,.4)"; g.lineWidth = 2; g.stroke(); });

@@ -5,7 +5,7 @@
 // the railway beside you. THE SWITCHBACKS: a narrow road between a towering cliff wall (with overhangs leaning out over
 // you) and a low cable rail over the drop, pine tops poking up from the valley far below, mist drifting up out of it, and
 // great snowy peaks looming close by and swinging past on every hairpin. A huge peak towers over the tunnel's mouth,
-// which has a clock (the real time) and two swaying lanterns.
+// which has a clock (the real time).
 // THE TUNNEL: drawn as rings of rock, far to near (one cheap filled band per ring, js/game.js draws them in its usual
 // far-to-near sprite pass): dark rock walls, a stone rib and a pair of warm lamps every few rings, light pools on the
 // road under each lamp, daylight spilling in near the far end. Inside, the view darkens a touch, the lamps pulse past
@@ -750,18 +750,7 @@ window.MOUNTAIN = (() => {
       const d = new Date(), mi = d.getMinutes() + d.getSeconds() / 60, hr = (d.getHours() % 12) + mi / 60;
       for (const [a, l, w] of [[hr / 12, 0.5, 1.6], [mi / 60, 0.75, 1.1]]) { const an = a * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.moveTo(sx, cy); g.lineTo(sx + Math.cos(an) * R * l, cy + Math.sin(an) * R * l); g.lineWidth = lw * w; g.stroke(); }
       circ(g, sx, cy, R * 0.1); g.fillStyle = GOLDC; g.fill();
-      // two lanterns hanging either side of the mouth, swaying a touch
-      for (const sd of [-1, 1]) {
-        const bx = sx + sd * hw * 1.32, by = sy - top * 0.92, sw = Math.sin(now * 1.7 + sd) * 0.14, ll = R * 0.9;
-        g.lineWidth = lw; g.beginPath(); g.moveTo(sx + sd * hw * 1.12, by); g.lineTo(bx, by); g.stroke();
-        g.save(); g.translate(bx, by); g.rotate(sw);
-        const gr = R * 2.2; g.globalAlpha = 0.6 + 0.15 * Math.sin(now * 5 + sd); g.drawImage(GLOW, -gr, ll * 1.6 - gr, gr * 2, gr * 2); g.globalAlpha = 1;
-        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, ll); g.stroke();
-        A.rr(g, -R * 0.42, ll, R * 0.84, R * 1.2, R * 0.3); g.fillStyle = "#ffd77a"; g.fill(); g.stroke();
-        A.rr(g, -R * 0.5, ll - R * 0.12, R, R * 0.24, R * 0.1); g.fillStyle = RED; g.fill(); g.stroke();
-        A.rr(g, -R * 0.5, ll + R * 1.1, R, R * 0.22, R * 0.1); g.fill(); g.stroke();
-        g.restore();
-      }
+      // (round 2 tail, Jaime: the lanterns that hung either side of the mouth floated off the mountain face: gone)
     }
   }
   let PINEIMG = null, PEAKIMG = null, DPRn = 1;

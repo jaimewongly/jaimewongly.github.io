@@ -58,7 +58,7 @@ window.TRACK = (() => {
     if (rnd() < 0.55) S(i, rnd() < 0.7 ? treeKind() : "gbush", -(2.9 + rnd() * 2.4));
     if (rnd() < 0.55) S(i, rnd() < 0.7 ? treeKind() : "gbush", 2.9 + rnd() * 2.4);
     if (rnd() < 0.07) S(i, "mushrooms", (rnd() < 0.5 ? -1 : 1) * (2.6 + rnd() * 0.3));
-    if (rnd() < 0.18) S(i, "flowers" + Math.floor(rnd() * 3), (rnd() < 0.5 ? -1 : 1) * (1.6 + rnd() * 0.25));
+    if (rnd() < 0.18) { rnd(); rnd(); rnd(); }   // (round 2 tail, Jaime: no more flat green flower-bed ovals; the hedges carry flowers now. The dice still roll, so nothing else moves)
     if (rnd() < 0.10) S(i, "tulips", (rnd() < 0.5 ? -1 : 1) * (1.55 + rnd() * 0.2));
   }
   // bend signs on the outside of every proper bend
@@ -90,7 +90,6 @@ window.TRACK = (() => {
   S(290, "beetle0", 1.55); S(330, "beetle1", -1.55); S(370, "beetle2", 1.55);
   S(1525, "greenhouse", 2.9);
   S(1570, "beetle1", 1.6); S(1200, "beetle0", -1.6); S(1300, "beetle2", 1.6);
-  for (let k = 0; k < 6; k++) S(820 + k * 30, "flowers" + (k % 3), -1.62);
   // ---------- the Mr. Picky pass (picky-g): a fuller garden ----------
   // gravel paths beside the road on the start straight, the windmill straight and the run home
   for (const [a, b] of [[0, 130], [212, 350], [1880, N]]) for (let i = a; i < b; i++) segs[i].path = true;
