@@ -463,21 +463,23 @@ function sTree(x, y, s = 1, fill) {
   const T = window.HOUSE_TREES;
   if (!T) return tree(x, y, s, fill);
   const r = lookAt(x, y), kind = r < .46 ? "oak" : r < .6 ? "apple" : r < .74 ? "blossom" : r < .87 ? "birch" : "poplar";
-  return `<ellipse cx="${x}" cy="${y}" rx="${(11 * s).toFixed(1)}" ry="${(3 * s).toFixed(1)}" fill="${GRASS2}"/>${T.svg(kind, x, y, +(s * .72).toFixed(3), lookAt(y, x))}`;
+  return `<ellipse cx="${x}" cy="${y}" rx="${(11 * s).toFixed(1)}" ry="${(3 * s).toFixed(1)}" fill="${GRASS2}"/>${T.svg(kind, x, y, +(s * .72).toFixed(3), lookAt(y, x), { simple: true, line: +(2 / (s * .72)).toFixed(2) })}`;
 }
 function sPine(x, y, s = 1) {
   const T = window.HOUSE_TREES;
   if (!T) return pine(x, y, s);
-  return `<ellipse cx="${x}" cy="${y}" rx="${(8 * s).toFixed(1)}" ry="${(2.4 * s).toFixed(1)}" fill="${GRASS2}"/>${T.svg("pine", x, y, +(s * .7).toFixed(3), lookAt(y, x))}`;
+  return `<ellipse cx="${x}" cy="${y}" rx="${(8 * s).toFixed(1)}" ry="${(2.4 * s).toFixed(1)}" fill="${GRASS2}"/>${T.svg("pine", x, y, +(s * .7).toFixed(3), lookAt(y, x), { simple: true, line: +(2 / (s * .7)).toFixed(2) })}`;
 }
 // grass tufts (soft blade shapes, never dots) scattered from a seed over the lawn, with a lighter blade on the
 // sunny side; drawn right after the grass so roads, the beach and every building sit on top of them
-function lawn(X0, X1, Y0, Y1, step = 30, seed = 5) {
+// (simpler pass, 2026-12-25: Jaime found the town "too detailed next to the buildings": `keep` is the share of spots
+// that get a tuft, and `clear` lists [x, y, w, h] boxes (every place and its sign) where no tuft may sit)
+function lawn(X0, X1, Y0, Y1, step = 30, seed = 5, keep = .7, clear = []) {
   let q = seed, dark = "", lite = "";
   const rnd = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
   for (let y = Y0; y < Y1; y += step * .72) for (let x = X0; x < X1; x += step) {
     const tx = x + rnd() * step, ty = y + rnd() * step * .6, k = 1.2 + rnd() * .5;
-    if (rnd() > .7) continue;
+    if (rnd() > keep || clear.some(([cx, cy, cw, ch]) => tx > cx && tx < cx + cw && ty > cy - 8 && ty < cy + ch)) continue;
     const a = tx.toFixed(1), b = ty.toFixed(1), m = (n) => (n * k).toFixed(1);
     dark += `M${a},${b} m${m(-4)},0 q${m(-1)},${m(-3.4)} ${m(-3)},${m(-5.2)} q${m(3.4)},${m(1.6)} ${m(4.6)},${m(5.2)}Z M${a},${b} m${m(-.8)},0 q0,${m(-4.4)} ${m(1.6)},${m(-7.4)} q${m(.8)},${m(4)} ${m(.4)},${m(7.4)}Z `;
     lite += `M${a},${b} m${m(3)},0 q${m(1.4)},${m(-3)} ${m(4)},${m(-4.4)} q${m(-1.4)},${m(2.4)} ${m(-2)},${m(4.4)}Z `;
@@ -485,6 +487,12 @@ function lawn(X0, X1, Y0, Y1, step = 30, seed = 5) {
   return `<path d="${dark}" fill="#97c97b"/><path d="${lite}" fill="#b9e3a0"/>`;
 }
 // a curved flower bed edged with stones, for the open lawn between places: leafy plants with five-petal flowers
+// the boxes kept clear of tufts: each place (its anchor is the bottom middle) with its sign, plus any extra boxes
+function clearOf(pos, sign, K, extra = []) {
+  const out = Object.values(pos).map(([x, y]) => [x - 66 * K, y - 84 * K, 132 * K, 140 * K]);
+  Object.values(sign).forEach(([x, y]) => out.push([x - 56 * K, y - 6, 112 * K, 34 * K]));
+  return out.concat(extra);
+}
 function bloom(x, y, c, r = 1.7) {
   let o = "";
   for (let k = 0; k < 5; k++) { const a = (k * 72 - 90) * Math.PI / 180; o += `<circle cx="${(x + Math.cos(a) * r * 1.25).toFixed(1)}" cy="${(y + Math.sin(a) * r * 1.25).toFixed(1)}" r="${r}" fill="${c}"/>`; }
@@ -2641,7 +2649,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
         const track = sp ? `M${X0},497 Q-100,499 -6,493 Q195,481 396,493 Q700,503 ${X1},497` : "M-6,493 Q195,481 396,493";
         return `<rect x="${X0}" width="${X1 - X0}" height="140" fill="#dff0fb"/>
   <g>${cloud(292, 34, .8)}${cloud(22, 26, .6)}${cloud(248, 12, .5)}</g><g class="mv-float">${g(112, 28, .7, blimp())}</g>
-  <path d="${hills}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="${390 + D}" fill="${GRASS}"/>${scallop(X0, X1, 132)}${lawn(X0, X1, 146, 500 + D)}
+  <path d="${hills}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="${390 + D}" fill="${GRASS}"/>${scallop(X0, X1, 132)}${lawn(X0, X1, 146, 500 + D, 30, 5, .2, clearOf(this.pos, this.sign, 1, [this.museum.tap, ...(this.speedway ? [[this.speedway.pos[0] - 80, this.speedway.pos[1] - 70, 160, 90]] : [])]))}
   <path d="M${X0},${530 + D} H${X1} V${654 + D} H${X0}Z" fill="${SEA}"/>
   <path d="M${X0},${506 + D} L-4,${506 + D} Q100,${500 + D} 195,${506 + D} T394,${506 + D} L${X1},${506 + D} V${525 + D} L394,${524 + D} Q300,${530 + D} 195,${524 + D} T-4,${526 + D} L${X0},${525 + D}Z" fill="#f6e3b4" ${S}/>
   ${waves([[30, 618 + D], [210, 630 + D], [330, 612 + D]])}<path d="M96,${548 + D} q5,-4 10,0 q5,4 10,0 M262,${552 + D} q5,-4 10,0 q5,4 10,0" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round"/>
@@ -2690,7 +2698,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       speedway: speedwayOn() ? { pos: [266, 434, .8], sign: [266, 438] } : null,
       back: () => `<rect x="${X0}" y="-400" width="${X1 - X0}" height="540" fill="#dff0fb"/>
   ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}<g class="mv-float">${g(310, 62, .7, blimp())}</g>
-  <path d="${hill}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="480" fill="${GRASS}"/>${scallop(X0, X1, 132)}${lawn(X0, X1, 146, 500, 34, 9)}${[[66, 244, 1.25], [380, 205, 1.25], [806, 212, 1.2]].map((b) => bed(...b)).join("")}
+  <path d="${hill}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="480" fill="${GRASS}"/>${scallop(X0, X1, 132)}${lawn(X0, X1, 146, 500, 34, 9, .2, clearOf(pos, sign, K, [[566 - 80, 470, 160, 120], ...(speedwayOn() ? [[266 - 90, 434 - 80, 180, 100]] : [])]))}${[[66, 244, 1.25], [380, 205, 1.25], [806, 212, 1.2]].map((b) => bed(...b)).join("")}
   <path d="${coast}" fill="none" stroke="${INK}" stroke-width="24"/><path d="${coast}" fill="none" stroke="#f6e3b4" stroke-width="20"/>
   <path d="${coast} V1300 H${X0}Z" fill="${SEA}" transform="translate(0 10)"/><path d="${coast}" fill="none" stroke="${INK}" stroke-width="2" transform="translate(0 10)"/>
   ${waves([[80, 590], [380, 560], [520, 604], [680, 570], [1050, 470], [960, 610], [1060, 600], [-200, 600], [1200, 520], [-80, 660], [700, 680], [300, 700]])}
