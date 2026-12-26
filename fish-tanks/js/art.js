@@ -12,7 +12,7 @@ window.ART = (() => {
   const GLASS_TINTS = ["#e8f6f7", "#eef1fa", "#eef7ee", "#f3f0f8", "#e6f1f8"];
   // the water's colour deepens from the surface down (one gradient per board, across the whole board)
   const W_TOP = "#b4ecf1", W_MID = "#8fdde6", W_BOT = "#64c6d6";
-  const GRAVEL = ["#e9b4a2", "#9fd0df", "#f4e6c8", "#c7b6e6", "#d9c6ad", "#a9dcb8"];
+  const GRAVEL = ["#e8a08a", "#7fc3d6", "#f7e2b4", "#b9a3e2", "#cdb08e", "#8fd3a6"];
   let boardN = 0;
   const GRID = "#d6e6e3";         // thin lines inside a tank
   const AIR = "#c6a58c";
@@ -176,13 +176,38 @@ window.ART = (() => {
     // tank floors: sand along the bottom of every tank, with a plant, pebbles or a shell here and there.
     // They sit low and to the side, clear of the air marks, and show through water and air alike.
     if (opts.floor !== false) {
-      let sand = "", weedO = "", weedF = "", bits = "";
+      let sand = "", weedO = "", weedF = "", bits = "", orn = "";
       const dw = S * 0.03;
+      // (glow-up) one ornament per tank, on its lowest floor square nearest the middle: a rock pile, a little castle,
+      // a treasure chest, a tipped clay pot or a starfish. They keep to one side of the square, clear of the air marks.
+      const ornAt = {};
+      { const best = {};
+        for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+          const t = regions[r][c]; if (tank(r + 1, c) === t) continue;
+          const sc = r * 100 - Math.abs(c - (C - 1) / 2);
+          if (!best[t] || sc > best[t][0]) best[t] = [sc, r, c];
+        }
+        for (const t in best) ornAt[best[t][1] + "," + best[t][2]] = pick(best[t][1], best[t][2], 4) % 5;
+      }
       for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
         if (tank(r + 1, c) === regions[r][c]) continue;
         const x = ox + c * S, yb = oy + r * S + S, yt = yb - S * 0.17, a = S * 0.035;
         const top = `Q${x + S * 0.25} ${yt - a * 2} ${x + S * 0.5} ${yt} T${x + S} ${yt}`;
         sand += `<path d="M${x} ${yb + .5} V${yt} ${top} V${yb + .5} Z" fill="${SAND}"/><path d="M${x} ${yt} ${top}" fill="none" stroke="${SAND_LINE}" stroke-width="${dw}"/>`;
+        // aquarium gravel: little coloured stones scattered over the sand
+        for (let g2 = 0; g2 < 9; g2++) { const h = pick(r, c, 20 + g2); sand += `<ellipse cx="${x + S * (0.05 + (h % 91) / 100)}" cy="${yt + S * (0.05 + ((h >>> 8) % 9) / 100)}" rx="${S * 0.045}" ry="${S * 0.03}" fill="${GRAVEL[(h >>> 4) % GRAVEL.length]}"/>`; }
+        const ok = ornAt[r + "," + c];
+        if (ok !== undefined) {
+          const o0 = orn.length;
+          const right = pick(r, c, 2) % 2 === 0, cx = x + S * (right ? 0.7 : 0.3), by = yt + S * 0.04, q = S, st = `stroke="${O}" stroke-width="${dw}" stroke-linejoin="round"`;
+          if (ok === 0) orn += `<ellipse cx="${cx - q * 0.05}" cy="${by - q * 0.05}" rx="${q * 0.11}" ry="${q * 0.075}" fill="#b9c4ca" ${st}/><ellipse cx="${cx + q * 0.07}" cy="${by - q * 0.03}" rx="${q * 0.07}" ry="${q * 0.055}" fill="#d3dbdf" ${st}/><ellipse cx="${cx - q * 0.01}" cy="${by - q * 0.14}" rx="${q * 0.06}" ry="${q * 0.045}" fill="#c9d2d6" ${st}/><path d="M${cx - q * 0.11} ${by - q * 0.08} q${q * 0.04} ${-q * 0.04} ${q * 0.08} ${-q * 0.03}" stroke="#ffffff" stroke-width="${dw}" fill="none" stroke-linecap="round"/>`;
+          else if (ok === 1) orn += `<path d="M${cx - q * 0.1} ${by} V${by - q * 0.2} h${q * 0.04} v${q * 0.03} h${q * 0.03} v${-q * 0.03} h${q * 0.06} v${q * 0.03} h${q * 0.03} v${-q * 0.03} h${q * 0.04} V${by} Z" fill="#f1dcc3" ${st}/><path d="M${cx - q * 0.035} ${by} v${-q * 0.07} a${q * 0.035} ${q * 0.035} 0 0 1 ${q * 0.07} 0 v${q * 0.07} Z" fill="#6b4a36"/><rect x="${cx - q * 0.065}" y="${by - q * 0.15}" width="${q * 0.03}" height="${q * 0.035}" rx="${q * 0.01}" fill="#6b4a36"/><path d="M${cx + q * 0.035} ${by - q * 0.2} v${-q * 0.07} l${q * 0.05} ${q * 0.02} l${-q * 0.05} ${q * 0.02}" fill="#ff9f8a" ${st}/>`;
+          else if (ok === 2) orn += `<path d="M${cx - q * 0.12} ${by} V${by - q * 0.1} H${cx + q * 0.12} V${by} Z" fill="#c48d58" ${st}/><path d="M${cx - q * 0.12} ${by - q * 0.1} Q${cx} ${by - q * 0.21} ${cx + q * 0.12} ${by - q * 0.1} Z" fill="#dba873" ${st}/><path d="M${cx - q * 0.02} ${by - q * 0.15} V${by} M${cx + q * 0.02} ${by - q * 0.15} V${by}" stroke="#f2c14e" stroke-width="${dw * 1.2}"/><circle cx="${cx + q * 0.15}" cy="${by - q * 0.02}" r="${q * 0.03}" fill="#f2c14e" ${st}/>`;
+          else if (ok === 3) orn += `<ellipse cx="${cx}" cy="${by - q * 0.07}" rx="${q * 0.12}" ry="${q * 0.075}" fill="#e59a74" ${st} transform="rotate(-14 ${cx} ${by - q * 0.07})"/><ellipse cx="${cx + q * 0.115}" cy="${by - q * 0.1}" rx="${q * 0.025}" ry="${q * 0.04}" fill="#7a4e32" transform="rotate(-14 ${cx + q * 0.115} ${by - q * 0.1})"/><path d="M${cx - q * 0.08} ${by - q * 0.09} q${q * 0.08} ${-q * 0.04} ${q * 0.15} ${-q * 0.03}" stroke="#f6c3a8" stroke-width="${dw}" fill="none" stroke-linecap="round"/>`;
+          else { let d = ""; for (let k2 = 0; k2 < 10; k2++) { const ang = -Math.PI / 2 + k2 * Math.PI / 5, rr2 = k2 % 2 ? q * 0.04 : q * 0.1; d += (k2 ? "L" : "M") + (cx + Math.cos(ang) * rr2).toFixed(2) + " " + (by - q * 0.09 + Math.sin(ang) * rr2 * 0.8).toFixed(2); } orn += `<path d="${d}Z" fill="#ffb08a" ${st}/><circle cx="${cx}" cy="${by - q * 0.09}" r="${q * 0.015}" fill="#fff3d8"/>`; }
+          orn = orn.slice(0, o0) + `<g transform="translate(${cx} ${by}) scale(1.65) translate(${-cx} ${-by})">` + orn.slice(o0) + `</g>`;
+          continue;
+        }
         const k = pick(r, c, 1) % 8, left = pick(r, c, 2) % 2 === 0;
         if (k === 0 || k === 4) {            // a little water plant: two blades
           const wx = x + S * (left ? 0.24 : 0.76), by = yt + S * 0.03, sd = left ? 1 : -1;
@@ -201,7 +226,16 @@ window.ART = (() => {
         }
       }
       s += `<g class="floor">${sand}<path d="${weedO}" fill="none" stroke="${O}" stroke-width="${S * 0.12}" stroke-linecap="round"/>` +
-        `<g fill="none" stroke-width="${S * 0.066}" stroke-linecap="round">${weedF}</g>${bits}</g>`;
+        `<g fill="none" stroke-width="${S * 0.066}" stroke-linecap="round">${weedF}</g>${bits}${orn}</g>`;
+    }
+    // (glow-up) a glint of glass in each tank's top corner
+    { const seen = {}; let gl = "";
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+        const t = regions[r][c]; if (seen[t]) continue; seen[t] = 1;
+        const x = ox + c * S, y = oy + r * S;
+        gl += `M${x + S * 0.12} ${y + S * 0.34} L${x + S * 0.34} ${y + S * 0.12} M${x + S * 0.12} ${y + S * 0.5} L${x + S * 0.2} ${y + S * 0.42}`;
+      }
+      s += `<path d="${gl}" stroke="#ffffff" stroke-opacity=".75" stroke-width="${S * 0.045}" stroke-linecap="round" fill="none" pointer-events="none"/>`;
     }
 
     // air marks
