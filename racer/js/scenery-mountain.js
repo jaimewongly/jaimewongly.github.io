@@ -792,6 +792,51 @@ window.MOUNTAIN = (() => {
     if (clipIt) g.restore();
   }
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  // (r3-d2, Jaime: "the mountain wall, it's all a bunch of like flat images kind of lined up together") the cliff
+  // beside the road as ONE continuous rock face (SCENE.kit.wall): its crags rise and fall point to point (a spire now
+  // and then, snow on the high ones), tilted rock layers with lit and shaded edges, buttresses with a shaded facet,
+  // grassy ledges; the overhang (cwall3) stays its picture, leaning out over the road from the face.
+  const mh = (n) => { const x = Math.sin(n * 57.31 + 7.7) * 43758.5453; return x - Math.floor(x); };
+  const ROCKW = { kinds: ["cwall0", "cwall1", "cwall2"], W: 1500, h: 2500, d: 300, style: "rock", gap: 4, every: 0, inset: 650,
+    face: WALLC[0][0], top: WALLC[0][1],
+    hf: (sp) => { const n = sp._seg, sp1 = n % 23 < 3 ? 0.3 - Math.abs(n % 23 - 1) * 0.12 : 0; return 0.78 + 0.3 * mh(n) + 0.12 * Math.sin(n * 0.21) + sp1; },
+    crown(g, st, sp, P, x1, y1, u1, x2, y2, u2, side, h1, h2, d1, d2, O, lw) {   // the crags' edge, and snow on the high ones
+      const f1 = st.hf(sp), f2 = st.hf(sp._nx || sp);
+      if (f1 > 1.02 && f2 > 1.02 && h1 > 4) { const s1 = Math.min(h1, 140 * u1), s2 = Math.min(h2, 140 * u2);
+        g.beginPath(); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.lineTo(x2, y2 - h2 + s2 * (0.7 + 0.5 * mh(sp._seg + 3))); g.lineTo(x1, y1 - h1 + s1 * (0.7 + 0.5 * mh(sp._seg + 2))); g.closePath(); g.fillStyle = "#fbfdff"; g.fill(); }
+      g.beginPath(); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.strokeStyle = O; g.lineWidth = lw; g.stroke();   // the crest's outline
+    },
+    tex(g, st, sp, P, u1, u2, h1, face, dark, h2) {
+      // everything is a function of the distance along the road (n + t), so the face runs on unbroken piece to piece:
+      // rock layers with jagged edges that wander up and down, bulges in light and shade, cracks, grassy ledges
+      const c = WALLC[0], n = sp._seg, big = h1 > 40, lw = Math.max(0.8, 4 * u1), L = 520, H = st.h * 1.45;
+      const by = (k, t) => { const x = n + t; return k * L + 120 * Math.sin(x * 0.09 + k * 1.9) + 60 * Math.sin(x * 0.31 + k) + (t === 0.5 ? (mh(n * 7 + k) - 0.5) * 70 : 0); };
+      const edge = (k) => [P(-0.02, by(k, 0)), P(0.5, by(k, 0.5)), P(1.02, by(k, 1))];
+      const COLS = [c[1], c[0], c[3], WALLC[2][1], "#9f9083", c[0]];
+      for (let k = 0; k * L < H + L; k++) {
+        const e0 = edge(k), e1 = edge(k + 1);
+        g.beginPath(); g.moveTo(e0[0][0], e0[0][1]); g.lineTo(e0[1][0], e0[1][1]); g.lineTo(e0[2][0], e0[2][1]); g.lineTo(e1[2][0], e1[2][1]); g.lineTo(e1[1][0], e1[1][1]); g.lineTo(e1[0][0], e1[0][1]); g.closePath();
+        g.fillStyle = COLS[k % COLS.length]; g.fill(); g.strokeStyle = COLS[k % COLS.length]; g.lineWidth = 1; g.stroke();
+        if (big && k > 0) { g.beginPath(); g.moveTo(e0[0][0], e0[0][1]); g.lineTo(e0[1][0], e0[1][1]); g.lineTo(e0[2][0], e0[2][1]); g.strokeStyle = c[2]; g.lineWidth = lw * 1.4; g.stroke();
+          g.beginPath(); g.moveTo(e0[0][0], e0[0][1] - lw * 1.5); g.lineTo(e0[1][0], e0[1][1] - lw * 1.5); g.lineTo(e0[2][0], e0[2][1] - lw * 1.5); g.strokeStyle = "rgba(255,255,255,.28)"; g.stroke(); }
+      }
+      // light and shade across the face: the rock bulging out (lit) and folding back (shaded), smoothly along the road
+      const sh = (x) => 0.16 * Math.sin(x * 0.23) + 0.1 * Math.sin(x * 0.57 + 1);
+      const a0 = sh(n - 0.03), a1 = sh(n + 1.03), A0 = P(-0.03, 0), A1 = P(1.03, 0), gr = g.createLinearGradient(A0[0], 0, A1[0] + 0.01, 0);
+      const col = (v) => v > 0 ? "rgba(60,45,70," + v.toFixed(3) + ")" : "rgba(255,250,240," + (-v * 0.8).toFixed(3) + ")";
+      gr.addColorStop(0, col(a0)); gr.addColorStop(1, col(a1));
+      const T0 = P(-0.03, H), T1 = P(1.03, H); g.beginPath(); g.moveTo(A0[0], A0[1]); g.lineTo(A1[0], A1[1]); g.lineTo(T1[0], T1[1]); g.lineTo(T0[0], T0[1]); g.closePath(); g.fillStyle = gr; g.fill();
+      if (big && mh(n * 13) < 0.28) {   // a crack
+        const t = 0.2 + 0.6 * mh(n * 5), h0 = 300 + mh(n * 3) * 1200, p = P(t, h0), q = P(t + 0.12, h0 - 200), r = P(t + 0.04, h0 - 420);
+        g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.strokeStyle = c[2]; g.lineWidth = lw; g.stroke();
+      }
+      if (big && n % 7 < 2) {   // a grassy ledge along a layer edge, over two pieces
+        const k = 1 + (Math.floor(n / 7) % 2), e = edge(k), hg = 70 * u1;
+        g.beginPath(); g.moveTo(e[0][0], e[0][1]); g.lineTo(e[1][0], e[1][1]); g.lineTo(e[2][0], e[2][1]); g.lineTo(e[2][0], e[2][1] - hg); g.lineTo(e[1][0], e[1][1] - hg * 1.3); g.lineTo(e[0][0], e[0][1] - hg); g.closePath(); g.fillStyle = "#86c46a"; g.fill();
+        g.beginPath(); g.moveTo(e[0][0], e[0][1] - hg); g.lineTo(e[1][0], e[1][1] - hg * 1.3); g.lineTo(e[2][0], e[2][1] - hg); g.strokeStyle = "#a6dc8a"; g.lineWidth = lw; g.stroke();
+      }
+      if (big) { const a = P(0, 0), b = P(1, 0), c2 = P(1, 120 + 40 * Math.sin(n + 1)), d = P(0, 120 + 40 * Math.sin(n)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c2[0], c2[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fillStyle = "#86c46a"; g.fill(); }   // grass at its foot
+    } };
   const FENCES = { mrail: { kinds: ["mrail"], W: 1150, h: 368, pw: 92, post: LOGD, cap: "round", capC: WOODL, every: 3, rails: [[300, 28, "#e7c48a", 150]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
@@ -817,6 +862,7 @@ window.MOUNTAIN = (() => {
       if (cy < clip && ww > 16) smoke(g, cx, cy, 34 * u, t, sp.x);
       return true;
     }
+    if ((k === "cwall0" || k === "cwall1" || k === "cwall2") && SCENE.kit.wall(g, sp, sx, sy, ww, clip, ROCKW) !== false) return true;
     if (k[0] === "c" && k.startsWith("cwall")) {   // the mountain wall; the overhang leans out over the road on either side
       const cw = g.canvas.width / DPR;
       if (sx - ww > cw || sx + ww < 0) return true;

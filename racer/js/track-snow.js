@@ -101,7 +101,11 @@
     const k = (i - at.square) / 4;
     S(i, k % 2 ? "ring" : "post", 1.55, { ph: i });
     if (k % 3 === 1) S(i + 2, k % 6 === 1 ? "presents" : "snowman" + (k % 2), 2.6 + (k % 4) * 0.25, { ph: i });
-    if (k % 2 === 0) S(i, "stall" + ((k / 2) % 3), -2.75 - (k % 4 ? 0.3 : 0), { ph: i });
+    // (r3-d2: Jaime asked if these wooden stall counters were "meant to be kind of like a fence": at 2200 wide every
+    // 1600 they overlapped into one long row of boxes. Now each stall stands on its own, a clear gap of snow between,
+    // a little fir between each pair)
+    if (k % 4 === 0) S(i, "stall" + ((k / 4) % 3), -2.85 - (k % 8 ? 0.35 : 0), { ph: i });
+    else if (k % 4 === 2) S(i, "tree" + ((k / 2) % 2), -3.3, { ph: i });
     else if (k % 4 === 1) S(i, HOUSES[(k >> 2) % 6], -4.6, { ph: i, seg: i });
     if (k % 3 === 0) S(i + 1, "lamp", -1.6, { ph: i });
   }
