@@ -702,6 +702,9 @@ window.SCENE = (() => {
         const sx0 = Math.max(0, Math.min(iw - 1, fa * iw)), sw = Math.max(0.5, Math.min(iw - sx0, fw * iw));
         const dx = Math.min(xa, xb), dw = Math.abs(xb - xa) + 0.7;
         g.drawImage(im, sx0, 0, sw, ih, dx, ya - hpx * (st.anchor || 1), dw, hpx);
+        if (st.up) { const top = ya - hpx * (st.anchor || 1), mu = top > 0 && st.up(kind); if (mu) {   // (st.up(kind): a column picture carrying the wall on up, out of the top of the view)
+          const iu = A.pick(mu, W * Math.max(u1, u2) * (st.DPR || 2)), ux = Math.max(0, Math.min(iu.width - 1, fa * iu.width)), uw = Math.max(0.5, Math.min(iu.width - ux, fw * iu.width));
+          g.drawImage(iu, ux, 0, uw, iu.height, dx, -2, dw, top + 2.5); } }
       }
     },
     wallPier(g, st, sp, x1, y1, u1, side, O) {
