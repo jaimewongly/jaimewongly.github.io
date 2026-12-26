@@ -1281,9 +1281,11 @@ window.TWINKLE = (() => {
   // THE CLOCK TOWER, beside you all the way round its ring: ahead as you leave the skybridge, growing, then off to your
   // left as you circle it (it stays put while the skyline turns behind it), then gone as you start down the spiral
   function drawClockTower(g, W, H, horizon, t) {
+    // (bgfix: going down the spiral it used to slide half the view away in about half a second; now it just drifts a
+    // little as it fades out)
     // (the whole tower reads: its star just inside the top of the view, between the HUD's corners; the clock face well
     // below the HUD, its feet down behind the ring's rail)
-    const sc = lerp(0.5, 1, ctIn), x = lerp(W * 0.36, W * 0.31, ctIn) - ctOut * W * 0.5, Ht = H * 0.88 * sc, Wt = Ht * CT.w / CT.h;
+    const sc = lerp(0.5, 1, ctIn), x = lerp(W * 0.36, W * 0.31, ctIn) - ctOut * W * 0.12, Ht = H * 0.88 * sc, Wt = Ht * CT.w / CT.h;
     const top = lerp(horizon - H * 0.02, Math.min(horizon - H * 0.03, H * 0.38), ctIn) - Ht * CT.clock[1] / CT.h, u = Wt / CT.w;
     g.globalAlpha = ctP;
     g.drawImage(A.pick(SPR.cytowerC, Wt * DPRn), x - Wt / 2, top, Wt, Ht);

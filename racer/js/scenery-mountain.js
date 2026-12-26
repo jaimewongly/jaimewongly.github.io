@@ -8,7 +8,7 @@
 // which has a clock (the real time).
 // THE TUNNEL: drawn as rings of rock, far to near (one cheap filled band per ring, js/game.js draws them in its usual
 // far-to-near sprite pass): dark rock walls, a stone rib and a pair of warm lamps every few rings, light pools on the
-// road under each lamp, daylight spilling in near the far end. Inside, the view darkens a touch, the lamps pulse past
+// road under each lamp, daylight spilling in near the far end. Inside, the view darkens a touch, the lamps glide softly past
 // overhead, and the music is muffled (MUSIC.muffle, if music.js has it). Out the other end: a bright burst of fresh air
 // and a gust of snow sparkles, with the lake and the peaks in front of you.
 // Moving all the time: waterfall water and spray, chimney smoke, flapping bunting, clouds drifting round the peaks, a
@@ -560,11 +560,13 @@ window.MOUNTAIN = (() => {
     SNOWG = ["#eaf3fb", "#dfeaf6"], ROAD = ["#d4cdc6", "#cbc4bd"], KERB = ["#f0574a", "#fffaf3"], VERGE = "#6cb35a", PAINT = "#fffaf3",
     PLANK = ["#dcaa70", "#d19e64"], BEAM = "#a9784e", CREEK = ["#5ccfd8", "#50c4cf"], SHORE = ["#d9d2c4", "#cfc7b8"], WATER = ["#43cbd0", "#3cc2c9"],
     BALLAST = ["#b4aaa6", "#aaa09c"], TIE = "#8a6a52", STEEL = "#7d8290";
-  // the tunnel's colours, worked out once: [lamp phase 0..5][distance step 0..7]
+  // the tunnel's colours, worked out once: [lamp phase 0..23][distance step 0..7]. (Jaime: the old 6-piece light pools
+  // and bright/dark ring bands strobed at speed: now a lamp every 24 pieces and a soft, low-contrast swell of warm light
+  // under each, so nothing flashes; under 3 lamps a second even at full boost)
   const T_WALL = [74, 60, 70], T_LIT = [170, 116, 86], T_FAR = [38, 31, 40], T_DAY = [196, 210, 214], T_ROAD = [104, 92, 96], T_ROADL = [214, 168, 120];
-  const POOL = [1, 0.6, 0.22, 0.08, 0.22, 0.6];
+  const NL = 24, POOL = Array.from({ length: NL }, (_, p) => 0.44 + 0.16 * (0.5 + 0.5 * Math.cos(p / NL * Math.PI * 2)));
   const tunRoad = [], tunFloor = [], tunKerb = [];
-  for (let p = 0; p < 6; p++) {
+  for (let p = 0; p < NL; p++) {
     tunRoad.push([]); tunFloor.push([]); tunKerb.push([]);
     for (let d = 0; d < 8; d++) {
       const f = d / 7 * 0.85, lit = POOL[p];
@@ -598,7 +600,7 @@ window.MOUNTAIN = (() => {
     if (z === "tunnel") {   // the tunnel floor: light pools under every lamp, darker into the distance
       const p = s.lamp || 0, d = distStep(p1.scale);
       g.fillStyle = tunFloor[p][d]; g.fillRect(0, y2, W, y1 - y2);
-      if (s.rail) rails(g, s, x1, y1, w1, x2, y2, w2, s.rail, [tunFloor[(p + 3) % 6][d], tunFloor[p][Math.min(7, d + 2)], tunKerb[p][d]]);
+      if (s.rail) rails(g, s, x1, y1, w1, x2, y2, w2, s.rail, [tunFloor[(p + NL / 2) % NL][d], tunFloor[p][Math.min(7, d + 2)], tunKerb[p][d]]);
       pair(g, x1, y1, w1, x2, y2, w2, 1, 1.16, tunKerb[p][d]);
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, tunRoad[p][d]);
       pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, tunKerb[p][d]);
@@ -665,7 +667,7 @@ window.MOUNTAIN = (() => {
     else { const L = PTS - 1; if (sub) g.moveTo(buf[L * 2], buf[L * 2 + 1]); for (let k = L; k >= 0; k--) g.lineTo(buf[k * 2], buf[k * 2 + 1]); }
   }
   function ringColour(sp, scale) {
-    const lit = sp.lamp ? 1 : sp.ph === 2 || sp.ph === 4 ? 0.28 : 0.5;
+    const lit = sp.lamp ? 0.66 : 0.46 + 0.14 * (0.5 + 0.5 * Math.cos((sp.ph || 0) / NL * Math.PI * 2));   // a soft swell, no bands
     const f = clamp((CAMD / Math.max(1e-6, scale) - 1500) / 34000, 0, 1) * 0.85;
     let c = mix(mix(T_WALL, T_LIT, lit * 0.68), T_FAR, f);
     if (sp.toExit < 14) c = mix(c, T_DAY, (1 - sp.toExit / 14) * 0.75);
@@ -686,12 +688,12 @@ window.MOUNTAIN = (() => {
       g.beginPath(); archPath(g, nearBuf, false); archPath(g, farBuf, true); g.closePath();
       g.fillStyle = ringColour(sp, scale); g.fill();
       if (sp.lamp && w1 > 1.2) {   // a stone rib and a pair of warm lamps
-        g.beginPath(); archPath(g, nearBuf, false); g.strokeStyle = O; g.lineWidth = Math.max(1, w1 * 0.05); g.stroke();
+        g.beginPath(); archPath(g, nearBuf, false); g.strokeStyle = "rgba(60,36,40,.45)"; g.lineWidth = Math.max(1, w1 * 0.04); g.stroke();   // a soft rib, not a hard stripe
         const ls = sz.hw * 0.3;
         for (const a of [Math.PI + 0.62, Math.PI * 2 - 0.62]) {
           const lx = sx + Math.cos(a) * sz.hw * 0.97, ly = sy - sz.sh + Math.sin(a) * sz.cr * 0.97;
           if (lx + ls < 0 || lx - ls > cw || ly + ls < 0 || ly - ls > chh) continue;   // off the screen: skip it
-          g.globalAlpha = 0.55; g.drawImage(GLOW, lx - ls, ly - ls * 0.8, ls * 2, ls * 2); g.globalAlpha = 1;
+          g.globalAlpha = 0.38; g.drawImage(GLOW, lx - ls, ly - ls * 0.8, ls * 2, ls * 2); g.globalAlpha = 1;
           if (ls < 1.5) continue;
           if (ls > 2) g.drawImage(LAMPIMG, lx - ls * 0.3, ly - ls * 0.14, ls * 0.6, ls * 0.34);
         }
@@ -887,7 +889,17 @@ window.MOUNTAIN = (() => {
   let fxSeed = 11; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
   const flakes = [], gust = [];
   let last = 0, EAGLE = null, FLAKE = null, TWINK = null, eagle1 = null;
-  let mistA = 0, inTun = false, dark = 0, flash = 0, muffled = false, wasIn = false;
+  let mistA = 0, inTun = false, dark = 0, flash = 0, muffled = false, wasIn = false, toOut = 999;
+  // how deep in the tunnel the camera is (0 outside, 1 deep in), by distance, smoothstepped like the pirate cave's: it
+  // eases in over the first 40 road pieces and back out over the last 72 before the far mouth (~0.7 s in, ~1.3 s out at
+  // top speed), so coming out into the daylight is a gentle brightening, never a jump or a flash
+  function tunDepth(ci) {
+    const st = TR.stretch, din = ci - st.tunnel, dout = st.vista - ci;
+    toOut = dout;
+    if (din <= 0 || dout <= 0) { toOut = 999; return 0; }
+    const p = clamp(Math.min(din / 40, dout / 72), 0, 1);
+    return p * p * (3 - 2 * p);
+  }
   function setMuffle(on) { if (on === muffled) return; muffled = on; try { if (window.MUSIC && MUSIC.muffle) MUSIC.muffle(on); } catch (e) { /* no matter */ } }
   function fx(g, o) {
     const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
@@ -899,10 +911,10 @@ window.MOUNTAIN = (() => {
       inTun = cs.zone === "tunnel";
       if (inTun) lampQ = mod(camZ / TR.SEG - TR.stretch.tunnel, TR.LAMP) / TR.LAMP;
       if (o.live) {
-        dark = clamp(dark + (inTun ? dt * 2.2 : -dt * 3), 0, 1);
+        dark += (tunDepth(mod(camZ / TR.SEG, TR.N)) - dark) * Math.min(1, dt * 10); if (dark < 0.002) dark = 0;
         const pIn = ps.zone === "tunnel";
         if (wasIn && !pIn && ps.zone === "lake") {   // popped out into the fresh air
-          flash = 1;
+          flash = 0;   // (bgfix: no white flash on the way out; the darkness has already eased off)
           for (let i = 0; i < 46; i++) gust.push({ x: W * (0.1 + rand() * 0.8), y: H * (0.1 + rand() * 0.6), vx: -40 + rand() * 80 - o.curve * 60, vy: -(20 + rand() * 60), t: 0, life: 1.2 + rand() * 1.2, s: H * (0.012 + rand() * 0.016), img: rand() < 0.6 ? TWINK : FLAKE });
         }
         wasIn = pIn;
@@ -952,15 +964,15 @@ window.MOUNTAIN = (() => {
     }
     for (const p of flakes) { if (p.y < 0) continue; g.globalAlpha = 0.85; g.drawImage(FLAKE, p.x - p.s, p.y - p.s, p.s * 2, p.s * 2); }
     g.globalAlpha = 1;
-    // inside the tunnel: a little darker, the lamps pulsing past overhead, the exit glowing
+    // inside the tunnel: a little darker, the lamps gliding past overhead, the exit glowing (more as you near it)
     if (dark > 0.01) {
-      if (inTun && exitArch && ringT >= 0) { const r = exitArch.r * 2.4; g.globalAlpha = 0.55; g.drawImage(BLOOM, exitArch.x - r, exitArch.y - r, r * 2, r * 2); g.globalAlpha = 1; }
-      const pulse = Math.pow(Math.max(0, Math.cos(lampQ * Math.PI * 2)), 6);
+      if (inTun && exitArch && ringT >= 0) { const r = exitArch.r * 2.4; g.globalAlpha = 0.55 * clamp((200 - toOut) / 80, 0, 1); g.drawImage(BLOOM, exitArch.x - r, exitArch.y - r, r * 2, r * 2); g.globalAlpha = 1; }
+      // (no more whole-screen pulse at each lamp: just a steady, gentle warm tint)
       g.globalAlpha = dark * 0.85; g.drawImage(VIGN, -2, -2, W + 4, H + 4); g.globalAlpha = 1;
-      if (pulse * dark > 0.03) { g.fillStyle = `rgba(255,190,120,${(0.1 * pulse * dark).toFixed(3)})`; g.fillRect(0, 0, W, H); }
+      if (dark > 0.05) { g.fillStyle = `rgba(255,190,120,${(0.035 * dark).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     }
     if (flash > 0) {   // the bright burst of fresh air
-      g.fillStyle = `rgba(255,252,240,${(0.8 * flash * flash).toFixed(3)})`; g.fillRect(0, 0, W, H);
+      g.fillStyle = `rgba(255,252,240,${(0.45 * flash * flash).toFixed(3)})`; g.fillRect(0, 0, W, H);   // (softened: one gentle glow, no white-out)
     }
     for (const p of gust) { const q = p.t / p.life, s = p.s * Math.sin(q * Math.PI) * 1.6; if (s < 0.5) continue; g.globalAlpha = 0.95; g.drawImage(p.img, p.x - s / 2, p.y - s / 2, s, s); }
     g.globalAlpha = 1;

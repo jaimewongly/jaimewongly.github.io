@@ -861,14 +861,19 @@ window.DESSERT = (() => {
     const farX = mod(W * 0.62 - skyX * 0.05, W * 1.6) - W * 0.3;
     const th = dA > 205 ? horizon * (0.7 + 0.3 * clamp(1 - (dA - 205) / 1000, 0, 1)) : horizon * lerp(2.5, 1, ((dA / 205) ** 1.5)), wid0 = th * CF.w / CF.h;
     const w = clamp((420 - dA) / 220, 0, 1);
+    // (bgfix: Jaime saw it jump sideways like the high castle and the Great Tree. The target switched from "the middle"
+    // to "on the road" in one step at 205 pieces out, with no speed limit on the chase: now the road's pull blends in
+    // smoothly and the glide is speed-limited)
     let tx = farX, tb = horizon + th * 0.03;
-    if (w > 0 && dA < 205) {   // close: it stands on the road where the spiral starts, just to the left of it
-      const s = TR.segs[(i + dA) % N];
-      if (s.p1.camera.z > 1) { tx = lerp(farX, clamp(s.p1.screen.x - wid0 * 0.22, -W * 0.6, W * 1.6), w); tb = lerp(tb, Math.max(horizon, s.p1.screen.y), w); }
-    } else if (w > 0) tx = lerp(farX, W * 0.45, w * 0.5);
+    if (w > 0) {   // close: it stands on the road where the spiral starts, just to the left of it
+      const s = TR.segs[(i + Math.min(dA, 205)) % N], ok = s.p1.camera.z > 1, pull = clamp((300 - dA) / 120, 0, 1);
+      const road = ok ? clamp(s.p1.screen.x - wid0 * 0.22, -W * 0.6, W * 1.6) : W * 0.45;
+      tx = lerp(farX, lerp(W * 0.45, road, pull), w * (0.5 + 0.5 * pull));
+      if (ok && dA < 205) tb = lerp(tb, Math.max(horizon, s.p1.screen.y), w * pull);
+    }
     const dt = clamp(t - FC.t, 0, 0.2); FC.t = t;
-    if (FC.x == null || Math.abs(tx - FC.x) > W * 0.9 || dt === 0) { FC.x = tx; FC.h = th; FC.b = tb; }
-    else { const k = Math.min(1, dt * 4); FC.x += (tx - FC.x) * k; FC.h += (th - FC.h) * k; FC.b += (tb - FC.b) * k; }
+    if (FC.x == null || dt === 0 || (w === 0 && Math.abs(tx - FC.x) > W * 0.9)) { FC.x = tx; FC.h = th; FC.b = tb; }   // (the far drift wraps off-screen)
+    else { const lim = W * (w > 0 ? 0.22 : 0.5) * dt, k = Math.min(1, dt * 3); FC.x += clamp((tx - FC.x) * Math.min(1, dt * (w > 0 ? 2 : 6)), -lim, lim); FC.h += (th - FC.h) * k; FC.b += (tb - FC.b) * k; }
     const hgt = FC.h, wid = hgt * CF.w / CF.h, base = FC.b + alt * sky.h * 0.6, x0 = FC.x - wid / 2, y0 = base - hgt, u = wid / CF.w;
     if (x0 > W || x0 + wid < 0) return;
     g.globalAlpha = a;

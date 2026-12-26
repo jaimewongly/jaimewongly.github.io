@@ -630,13 +630,19 @@ window.JUNGLE = (() => {
     if (a <= 0.01) { GTS.x = null; return; }
     const farX = mod(W * 0.42 - skyX * 0.05, W * 1.6) - W * 0.3;
     const w = clamp((420 - dA) / 220, 0, 1);
+    // (bgfix: Jaime saw it "suddenly move very fast to the left". The target used to switch from "the middle" to "where
+    // the road leads" in one step at 205 pieces out, and the chase had no speed limit. Now the road's pull blends in
+    // smoothly, and the glide is speed-limited like the high castle's in Castle in the Clouds)
     let tx = farX;
-    if (w > 0 && dA < 205) { const s = TR.segs[(i + dA) % N]; if (s.p1.camera.z > 1) tx = lerp(farX, clamp(s.p1.screen.x, -W * 0.6, W * 1.6), w); }
-    else if (w > 0) tx = lerp(farX, W * 0.5, w * 0.5);
+    if (w > 0) {
+      const s = TR.segs[(i + Math.min(dA, 205)) % N], road = s.p1.camera.z > 1 ? clamp(s.p1.screen.x, -W * 0.6, W * 1.6) : W * 0.5;
+      const pull = clamp((300 - dA) / 120, 0, 1), anchor = lerp(W * 0.5, road, pull);
+      tx = lerp(farX, anchor, w * (0.5 + 0.5 * pull));
+    }
     const th = horizon * (1.2 + 1.2 * clamp((560 - dA) / 560, 0, 1) ** 2);
     const dt = clamp(t - GTS.t, 0, 0.2); GTS.t = t;
-    if (GTS.x == null || Math.abs(tx - GTS.x) > W * 0.9 || dt === 0) { GTS.x = tx; GTS.h = th; }
-    else { const k = Math.min(1, dt * 4); GTS.x += (tx - GTS.x) * k; GTS.h += (th - GTS.h) * k; }
+    if (GTS.x == null || dt === 0 || (w === 0 && Math.abs(tx - GTS.x) > W * 0.9)) { GTS.x = tx; GTS.h = th; }   // (the far drift wraps off-screen)
+    else { const lim = W * (w > 0 ? 0.22 : 0.5) * dt; GTS.x += clamp((tx - GTS.x) * Math.min(1, dt * (w > 0 ? 2 : 6)), -lim, lim); GTS.h += (th - GTS.h) * Math.min(1, dt * 3); }
     const hgt = GTS.h, wid = hgt * GT.w / GT.h, base = horizon + hgt * 0.04, x0 = GTS.x - wid / 2, y0 = base - hgt, u = wid / GT.w;
     g.globalAlpha = a;
     g.drawImage(A.pick(SPR.greattree, wid * 1.5), px(x0, 1), px(y0, 1), wid, hgt);

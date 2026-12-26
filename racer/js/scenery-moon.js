@@ -814,6 +814,7 @@ window.MOON = (() => {
     e: [[0, 1], [0, 2], [0, 5], [5, 3], [3, 6], [6, 8], [8, 10], [10, 9], [9, 7], [7, 4], [4, 5], [5, 17], [17, 10], [3, 11], [6, 13], [8, 15], [4, 12], [7, 14], [9, 16]] };
   const px = (v, DPR) => Math.round(v * DPR) / DPR;
   let shoot = [];
+  const WHS = { x: null, t: 0 };   // the wheel station's glide (see drawSky)
   function drawSky(g, W, H, horizon, skyX, t, DPR) {
     now = performance.now() / 1000; DPRn = DPR; VIEW.k = (H - horizon) / (W / 2);
     if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
@@ -834,7 +835,11 @@ window.MOON = (() => {
     // the far pink planet and the wheel station, turning (steady, true slow parallax)
     const pinkX = mod(W * 0.82 - skyX * 0.03, W * 2.2) - W * 0.4;
     g.drawImage(sky.pinkP, pinkX, horizon * 0.18, sky.pinkP.width / DPR, sky.pinkP.height / DPR);
-    const stv = f.station, wx = lerp(mod(W * 0.3 - skyX * 0.03, W * 2.4) - W * 0.5, W * 0.8, sm(stv)), wy = lerp(horizon * 0.42, horizon * 0.3, sm(stv)), wsc = lerp(0.3, 1, sm(stv)), wrr = sky.wr * wsc;
+    // (bgfix: the station's blend comes in over 10 road pieces, so the wheel used to leap across; now it glides)
+    const stv = f.station, wxT = lerp(mod(W * 0.3 - skyX * 0.03, W * 2.4) - W * 0.5, W * 0.8, sm(stv)), wdt = clamp(t - WHS.t, 0, 0.2); WHS.t = t;
+    if (WHS.x == null || wdt === 0 || (stv === 0 && Math.abs(wxT - WHS.x) > W * 0.9)) WHS.x = wxT;
+    else { const lim = W * (stv > 0 ? 0.3 : 0.6) * wdt; WHS.x += clamp((wxT - WHS.x) * Math.min(1, wdt * (stv > 0 ? 2.5 : 8)), -lim, lim); }
+    const wx = WHS.x, wy = lerp(horizon * 0.42, horizon * 0.3, sm(stv)), wsc = lerp(0.3, 1, sm(stv)), wrr = sky.wr * wsc;
     g.save(); g.translate(wx, wy); g.rotate(now * 0.12); g.drawImage(sky.wheel, -wrr - 10 * wsc, -wrr - 10 * wsc, (sky.wr * 2 + 20) * wsc, (sky.wr * 2 + 20) * wsc); g.restore();
     // comets: slow, with a glowing tail
     for (let k = 0; k < 2; k++) {

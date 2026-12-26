@@ -1146,9 +1146,11 @@ window.VOLCANO = (() => {
 
   // ---------- the volcano tunnels (rings drawn from the sprite pass, far to near; js/scenery-mountain.js's way) ----------
   const T_WALL = [62, 46, 54], T_LIT = [210, 96, 48], T_FAR = [30, 20, 26], T_CAL = [255, 150, 80], T_DAY = [255, 236, 200];
-  const POOL = [1, 0.6, 0.25, 0.1, 0.25, 0.6];
+  // (bgfix: the old 6-piece light pools and bright/dark ring bands strobed at speed, as in the mountain tunnel: now a
+  // fall every 24 pieces and a soft, low-contrast swell of light along the floor, so nothing flashes)
+  const NL = 24, POOL = Array.from({ length: NL }, (_, p) => 0.44 + 0.16 * (0.5 + 0.5 * Math.cos(p / NL * Math.PI * 2)));
   const tunRoad = [], tunFloor = [], tunKerb = [];
-  for (let p = 0; p < 6; p++) {
+  for (let p = 0; p < NL; p++) {
     tunRoad.push([]); tunFloor.push([]); tunKerb.push([]);
     for (let d = 0; d < 8; d++) {
       const f = d / 7 * 0.85, lit = POOL[p];
@@ -1184,7 +1186,7 @@ window.VOLCANO = (() => {
     else { const L = PTS - 1; if (sub) g.moveTo(buf[L * 2], buf[L * 2 + 1]); for (let k = L; k >= 0; k--) g.lineTo(buf[k * 2], buf[k * 2 + 1]); }
   }
   function ringColour(sp, scale) {
-    const lit = sp.lamp ? 1 : sp.ph === 2 || sp.ph === 4 ? 0.25 : 0.5;
+    const lit = sp.lamp ? 0.66 : 0.46 + 0.14 * (0.5 + 0.5 * Math.cos((sp.ph || 0) / NL * Math.PI * 2));   // a soft swell, no bands
     const f = clamp((CAMD / Math.max(1e-6, scale) - 1500) / 34000, 0, 1) * 0.85;
     let c = mix(mix(T_WALL, T_LIT, lit * 0.6), T_FAR, f);
     if (sp.toExit < 14) c = mix(c, sp.which === 1 ? T_CAL : T_DAY, (1 - sp.toExit / 14) * 0.7);
@@ -1208,7 +1210,7 @@ window.VOLCANO = (() => {
       g.beginPath(); archPath(g, nearBuf, false); archPath(g, farBuf, true); g.closePath();
       g.fillStyle = ringColour(sp, scale); g.fill();
       if (sp.lamp && w1 > 1.2) {   // a rocky rib, and lava falls glowing down both walls into pools
-        g.beginPath(); archPath(g, nearBuf, false); g.strokeStyle = O; g.lineWidth = Math.max(1, w1 * 0.05); g.stroke();
+        g.beginPath(); archPath(g, nearBuf, false); g.strokeStyle = "rgba(50,28,30,.45)"; g.lineWidth = Math.max(1, w1 * 0.04); g.stroke();   // a soft rib
         const fw = Math.max(0.8, sz.hw * 0.032);
         const pick = Math.round(sp.toExit / 3) % 3;   // one wall or the other, now and then both
         for (const sd of [-1, 1]) {   // a stream of lava trickling down the wall from a crack, into a pool on the floor
@@ -1594,7 +1596,17 @@ window.VOLCANO = (() => {
   // ---------- atmosphere over the view ----------
   let fxSeed = 19; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
   const petals = [], embers = [], gust = [];
-  let last = 0, PETALS = null, EMBER = null, inTun = false, dark = 0, warm = 0, flash = 0, muffled = false, wasTun = 0;
+  let last = 0, PETALS = null, EMBER = null, inTun = false, dark = 0, warm = 0, flash = 0, muffled = false, wasTun = 0, toOut = 999;
+  // how deep in a tunnel the camera is (0 outside, 1 deep in), by distance, smoothstepped like the pirate cave's: in over
+  // the first 40 road pieces, out over the last 72 before the far mouth, so the light changes gently both ways
+  function tunDepth(ci) {
+    const st = TR.stretch;
+    for (const [a, b] of [[st.tunnel, st.ledge], [st.tunnel2, st.descent]]) {
+      const din = ci - a, dout = b - ci;
+      if (din > 0 && dout > 0) { toOut = dout; const p = clamp(Math.min(din / 40, dout / 72), 0, 1); return p * p * (3 - 2 * p); }
+    }
+    toOut = 999; return 0;
+  }
   function setMuffle(on) { if (on === muffled) return; muffled = on; try { if (window.MUSIC && MUSIC.muffle) MUSIC.muffle(on); } catch (e) { /* no matter */ } }
   function fx(g, o) {
     const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
@@ -1607,10 +1619,10 @@ window.VOLCANO = (() => {
       if (inTun) lampQ = mod(camZ / TR.SEG - (cs.tun === 1 ? st.tunnel : st.tunnel2), TR.LAMP) / TR.LAMP;
       hot = inTun || cs.zone === "ledge" || cs.zone === "bridge" || (cs.zone === "spiral" && cs.alt > 0.8);   // (Jaime round 2: the lava fields read murky; no ember cloud out in the open air)
       if (o.live) {
-        dark = clamp(dark + (inTun ? dt * 2.2 : -dt * 3), 0, 1);
+        dark += (tunDepth(mod(camZ / TR.SEG, TR.N)) - dark) * Math.min(1, dt * 10); if (dark < 0.002) dark = 0;
         warm = clamp(warm + ((mode === "cal" || inTun) ? dt * 1.5 : -dt * 3), 0, 1);
         if (wasTun === 2 && !ps.tun && ps.zone === "descent") {   // popped out into the fresh air: a burst of light and blossoms
-          flash = 1;
+          flash = 0;   // (bgfix: no white flash on the way out; the darkness has already eased off)
           for (let i = 0; i < 14; i++) gust.push({ x: W * (0.1 + rand() * 0.8), y: H * (0.1 + rand() * 0.6), vx: -60 + rand() * 120 - o.curve * 60, vy: -(20 + rand() * 60), t: 0, life: 1.2 + rand() * 1.2, s: H * (0.02 + rand() * 0.02), c: (rand() * 3) | 0, rot: rand() * 6 });
         }
         wasTun = ps.tun || 0;
@@ -1634,10 +1646,10 @@ window.VOLCANO = (() => {
     g.globalAlpha = 1;
     if (warm > 0.01) { g.fillStyle = `rgba(255,120,50,${(0.08 * warm).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     if (dark > 0.01) {   // in a tunnel: a darker edge, the lava light flaring as each fall goes by, the exit glowing
-      if (inTun && exitArch && ringT >= 0) { const r = exitArch.r * 2.4; g.globalAlpha = 0.55; g.drawImage(exitArch.which === 1 ? BLOOMC : BLOOM, exitArch.x - r, exitArch.y - r, r * 2, r * 2); g.globalAlpha = 1; }
-      const pulse = Math.pow(Math.max(0, Math.cos(lampQ * Math.PI * 2)), 6);
+      if (inTun && exitArch && ringT >= 0) { const r = exitArch.r * 2.4; g.globalAlpha = 0.55 * clamp((200 - toOut) / 80, 0, 1); g.drawImage(exitArch.which === 1 ? BLOOMC : BLOOM, exitArch.x - r, exitArch.y - r, r * 2, r * 2); g.globalAlpha = 1; }
+      // (bgfix: no more whole-screen flare at each lava fall, which strobed at speed: a steady, gentle warm tint)
       g.globalAlpha = dark * 0.85; g.drawImage(VIGN, -2, -2, W + 4, H + 4); g.globalAlpha = 1;
-      if (pulse * dark > 0.03) { g.fillStyle = `rgba(255,140,60,${(0.14 * pulse * dark).toFixed(3)})`; g.fillRect(0, 0, W, H); }
+      if (dark > 0.05) { g.fillStyle = `rgba(255,140,60,${(0.045 * dark).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     }
     if (flash > 0) { g.fillStyle = `rgba(255,250,236,${(0.5 * flash * flash).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     for (const p of gust) { const q = p.t / p.life, s = p.s * Math.sin(q * Math.PI) * 1.4; if (s < 0.5) continue; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha = 0.95; g.drawImage(PETALS[p.c], -s / 2, -s / 2, s, s); g.restore(); }

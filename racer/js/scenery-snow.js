@@ -933,8 +933,10 @@ window.SNOWY = (() => {
       tx = lerp(farX, clamp(sx + W * 0.16, W * 0.55, W * 0.84), near); th = lerp(horizon * 1.05, horizon * 2.05, near * near);
     }
     const dt = clamp(t - BTS.t, 0, 0.2); BTS.t = t;
-    if (BTS.x == null || dt === 0) { BTS.x = tx; BTS.h = th; }
-    else { const k = Math.min(1, dt * 3); BTS.x += (tx - BTS.x) * k; BTS.h += (th - BTS.h) * k; }
+    // (bgfix: when the far drift wrapped round, the tree used to sweep right across the view; now it hops while
+    // off-screen, and the glide toward the square is speed-limited, like the high castle's)
+    if (BTS.x == null || dt === 0 || (near === 0 && Math.abs(tx - BTS.x) > W * 0.9)) { BTS.x = tx; BTS.h = th; }
+    else { const lim = W * (near > 0 ? 0.22 : 0.5) * dt; BTS.x += clamp((tx - BTS.x) * Math.min(1, dt * (near > 0 ? 2 : 6)), -lim, lim); BTS.h += (th - BTS.h) * Math.min(1, dt * 3); }
     const hgt = BTS.h, wid = hgt * BT.w / BT.h, base = horizon + hgt * 0.035, x0 = BTS.x - wid / 2, y0 = base - hgt, u = wid / BT.w;
     if (x0 > W || x0 + wid < 0) return;
     g.globalAlpha = a;
