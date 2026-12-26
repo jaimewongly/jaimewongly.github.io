@@ -481,7 +481,7 @@ window.MOON = (() => {
   // THE RAINBOW NEBULA ARCH: a great arch of rainbow cloud puffs, stars in it (twinkles and shimmer live).
   // 1900 x 1100 (1 px = ~4.7 world); the road runs under the middle
   const NB = { w: 1900, h: 1100, cx: 950, cy: 1100, R: 760, stars: [] };
-  function nebula() {
+  function nebula(feet) {   // feet: it stands on the moon's ground (solid feet with a shadow, no melt)
     NB.stars.length = 0;   // (baked again each time the world is loaded)
     return bake(NB.w, NB.h, (g) => {
       const bands = [[PINK, PINKL], [ORANGE, "#ffd0a0"], [YEL, "#fff4c0"], [MINT, "#d8fff0"], [SKYB, "#d6f0ff"], [LILAC, LILACL]];
@@ -501,6 +501,12 @@ window.MOON = (() => {
         }
       });
       for (let k = 0; k < 60; k++) { const a = Math.PI + rnd() * Math.PI, r = NB.R - 200 + rnd() * 460, x = NB.cx + Math.cos(a) * r, y = NB.cy + Math.sin(a) * r; if (y < 40 || y > NB.h - 20) continue; NB.stars.push([x, y, 6 + rnd() * 12, rnd() * 6]); circ(g, x, y, 3 + rnd() * 3); g.fillStyle = "#fffbe6"; g.fill(); }
+      if (feet) {   // on the ground: a soft shadow round each foot, the arch solid right down to it
+        g.globalCompositeOperation = "destination-over";
+        for (const d of [-1, 1]) { g.beginPath(); g.ellipse(NB.cx + d * (NB.R - 20), NB.h - 6, 230, 26, 0, 0, Math.PI * 2); g.fillStyle = "rgba(70,40,120,.28)"; g.fill(); }
+        g.globalCompositeOperation = "source-over";
+        return;
+      }
       // the arch's feet melt away into stardust (it floats in space: no flat cut where it would meet the ground)
       g.globalCompositeOperation = "destination-out";
       const fd = g.createLinearGradient(0, NB.h * 0.8, 0, NB.h); fd.addColorStop(0, "rgba(0,0,0,0)"); fd.addColorStop(1, "rgba(0,0,0,1)");
@@ -941,6 +947,27 @@ window.MOON = (() => {
   const PW_PHI = [0, 0.012, 0.03, 0.06, 0.1, 0.15, 0.21, 0.28, 0.36, 0.45, 0.55, 0.66, 0.78, 0.91, 1.05, 1.2, 1.36, 1.46, 1.54];
   const PW = { t: -1, seg: -1, sx: 0, sy: 0, w: 0, U: 0 };
   function pwPhi(k, i) { return k === 0 ? 0 : PW_PHI[k] + 0.012 * Math.sin(i * 0.045 + k * 1.7) + 0.008 * Math.sin(i * 0.11 + k * 0.6); }
+  // (audit 2026-12-25) the planet's far end in view: the wall's last slice would end in a flat cut, so the planet's
+  // surface rounds off there, each band sweeping down and on round the bend as a dome (the planet carrying on round)
+  function planetCap(g, F, N, a, W) {
+    const KV = VIEW.k, n = PW_PHI.length - 1, P = [], E = 1.6;
+    for (let k = 0; k <= n; k++) {
+      const ph = pwPhi(k, F.i), h = PW_R * Math.sin(ph), dF = F.U + PW_R * (1 - Math.cos(ph)), dN = N.U + PW_R * (1 - Math.cos(ph));
+      const fx = F.sx - dF * F.w, fy = F.sy - h * F.w * KV, nx = N.sx - dN * N.w, ny = N.sy - h * N.w * KV;
+      let vx = fx - nx, vy = fy - ny; const L = Math.hypot(vx, vy) || 1; vx /= L; vy /= L;
+      const e = E * PW_R * F.w * Math.cos(ph);
+      P.push([fx, fy, fx + vx * e, fy + vy * e * 0.35]);
+    }
+    if (Math.max(...P.map((q) => Math.max(q[0], q[2]))) < -4 || Math.min(...P.map((q) => Math.min(q[0], q[2]))) > W + 4) return;
+    g.globalAlpha = a;
+    for (let k = 1; k <= n; k++) {   // each band from the cut edge out along the dome, its outer edge a smooth curve
+      const [ax, ay, bx, by] = P[k - 1], [cx, cy, dx, dy] = P[k];
+      g.fillStyle = PW_B[(k - 1) % PW_B.length]; g.beginPath(); g.moveTo(ax, ay); g.lineTo(cx, cy); g.lineTo(dx, dy); g.lineTo(bx, by); g.closePath(); g.fill();
+    }
+    g.strokeStyle = O; g.lineWidth = Math.max(1, N.w * 0.06); g.lineJoin = "round"; g.beginPath();
+    for (let k = 0; k <= n; k++) { const q = P[k]; k ? g.lineTo(q[2], q[3]) : g.moveTo(q[2], q[3]); }
+    g.stroke(); g.globalAlpha = 1;
+  }
   function planetWall(g, F, N, a, W) {
     const KV = VIEW.k, pts = (P, i, k) => { const ph = pwPhi(k, i), h = PW_R * Math.sin(ph), d = P.U + PW_R * (1 - Math.cos(ph)); return [P.sx - d * P.w, P.sy - h * P.w * KV]; };
     const step = N.w < 2.5 ? 2 : 1, n = PW_PHI.length - 1;
@@ -1223,7 +1250,8 @@ window.MOON = (() => {
     DPRn = DPR;
     if (k === "m_pw") {   // a slice of the giant planet (between this piece and the one just beyond it, met just before)
       const N = { sx, sy, w: ww, U: sp.U, i: sp.seg };
-      if (PW.t === t && PW.seg === sp.seg + 1 && VIEW.k) planetWall(g, PW, N, sp.a, g.canvas.width / DPR);
+      if (PW.t === t && PW.seg === sp.seg + 1 && VIEW.k) { if (PW.cap) { PW.cap = false; planetCap(g, PW, N, sp.a, g.canvas.width / DPR); } planetWall(g, PW, N, sp.a, g.canvas.width / DPR); }
+      if (PW.t !== t) PW.cap = true;   // the farthest slice in view: round the planet off there (no flat cut-off end)
       PW.t = t; PW.seg = sp.seg; PW.sx = sx; PW.sy = sy; PW.w = ww; PW.U = sp.U; PW.i = sp.seg;
       return true;
     }
@@ -1329,7 +1357,7 @@ window.MOON = (() => {
     if (k === "m_neb") {   // THE RAINBOW NEBULA ARCH: shimmering, its stars twinkling
       const a = bigFade(sp, 0, 6); if (a <= 0) return true;
       const sc = sp.v ? 0.8 : 1, w2 = ww * sc, h = w2 * NB.h / NB.w, top = sy - h, u = w2 / NB.w;
-      g.globalAlpha = a * (0.88 + 0.12 * Math.sin(t * 1.3)); draw(SP.m_neb, sx, sy, w2, clip);
+      g.globalAlpha = a; draw(sp.v ? SP.m_neb1 : SP.m_neb, sx, sy, w2, clip);   // solid (no see-through shimmer); the stars do the twinkling
       g.globalAlpha = 1;
       if (ww > 60) { const cl = KIT().clipTo(g, clip); for (const [x, y, r, ph] of NB.stars) { const q = Math.sin(t * 2.2 + ph); if (q < 0.4) continue; const s = r * u * 3 * q; g.globalAlpha = a; g.drawImage(SP.m_tw, sx + (x - NB.w / 2) * u - s / 2, top + y * u - s / 2, s, s); } if (cl) g.restore(); }
       g.globalAlpha = 1;
@@ -1598,7 +1626,7 @@ window.MOON = (() => {
     SP.m_lamp = M(lamp()); SP.m_rover = M(rover()); SP.m_crates = M(crates()); SP.m_pad = M(pad());
     SP.m_rtower = M(rocketTower()); SP.m_rocketb = M(rocket()); SP.m_rocket = SP.m_rtower; SP.m_plinth = M(plinth()); SP.m_beetle = SP.m_plinth;
     SP.m_gate = M(gate()); SP.m_clk = M(K.clockFace(110)); SP.m_pylon = M(pylon());
-    SP.m_sat = M(satellite()); SP.m_neb = M(nebula()); SP.m_moonlet = M(moonlet()); SP.m_post = M(railPost()); SP.m_wing = M(wingModule());
+    SP.m_sat = M(satellite()); SP.m_neb = M(nebula()); SP.m_neb1 = M(nebula(true)); SP.m_moonlet = M(moonlet()); SP.m_post = M(railPost()); SP.m_wing = M(wingModule());
     SP.m_dock = M(dockRing()); SP.m_btower = M(bridgeTower()); SP.m_banchor = M(bridgeAnchor()); SP.m_bhang = SP.m_btower;
     SP.m_sign0 = M(signBoard("Moon Base", "Tranquility", 460, 330, NAVY));
     SP.m_sign1 = M(signBoard("Up to the stars!", "hold on tight", 380, 300, "#5a3a9a"));

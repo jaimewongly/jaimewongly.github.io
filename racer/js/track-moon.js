@@ -341,7 +341,14 @@
       const j = i - at.rings, e = Math.min(j, L - 1 - j), q = Math.min(1, e / TP), U = 2.4 + 34 * Math.pow(1 - (q * q * (3 - 2 * q)), 2);
       const sg = seg(i); sg.pU = U;
       for (let k = sg.sprites.length - 1; k >= 0; k--) { const o = sg.sprites[k]; if (/^m_(rrock|ice)/.test(o.kind) && o.x < -(U - 0.3)) sg.sprites.splice(k, 1); }
-      sg.sprites.unshift({ kind: "m_pw", x: 0, seg: sg.i, U, a: Math.min(1, e / 10) });
+      sg.sprites.unshift({ kind: "m_pw", x: 0, seg: sg.i, U, a: j < L / 2 ? 1 : Math.min(1, e / 10) });   // solid from the start (no see-through slices)
+    }
+    // (audit 2026-12-25: seen from the ribbon the planet began with a flat cut, a band ending in mid-air): it carries on
+    // back towards you, its edge curving round and away off the left of the view, so it reads as one round body
+    const U0 = 2.4 + 34, PRE = 150;
+    for (let k = 1; k <= PRE; k++) {
+      const sg = seg(at.rings - k), q = k / PRE, U = U0 + 260 * q * q * q + 18 * q;
+      sg.sprites.unshift({ kind: "m_pw", x: 0, seg: sg.i, U, a: 1 });
     }
   }
   const T = { id: "moon", theme: "moon", song: "moon", cup: 5, name: "Starry Moon Run", blurb: "Race round the rings in space",
