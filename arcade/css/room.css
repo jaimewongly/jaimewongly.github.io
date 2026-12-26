@@ -118,19 +118,18 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .rm-chip:active { transform: translateY(3px); box-shadow: none; }
 .rm-chip-pic { width: 46px; height: 46px; display: block; }
 .rm-chip-pic svg, .rm-tile-pic svg { width: 100%; height: 100%; display: block; }
-.rm-chip-t { display: flex; flex-direction: column; line-height: 1.15; }
-.rm-chip-t b { font-size: 14px; font-weight: 900; }
-.rm-chip-t small { font-size: 11.5px; font-weight: 800; color: var(--soft); white-space: nowrap; }
+/* the slot's name only, centred beside its picture; up to two lines (room-page.js fitChips() steps the size down
+   where a name would not fit its button) */
+.rm-chip-t { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.rm-chip-t b { display: block; font-size: 14px; font-weight: 900; line-height: 1.15; overflow-wrap: normal; }
 
 /* a tall phone has room for the buttons in rows of three under the scene */
 @media (orientation: portrait) and (min-height: 760px) and (max-width: 600px) {
   :root { --below: 166px; }
   body:has(.rm-tabs:not([hidden])) { --below: 212px; }
   .rm-chips { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
-  .rm-chip { min-width: 0; padding-right: 8px; }
-  .rm-chip-t { min-width: 0; }
-  .rm-chip-t small { overflow: hidden; text-overflow: ellipsis; }
-  .rm-chip-pic { width: 40px; height: 40px; flex: none; }
+  .rm-chip { min-width: 0; gap: 5px; padding: 0 6px 0 5px; }
+  .rm-chip-pic { width: 36px; height: 36px; flex: none; }
 }
 /* sideways phone: the scene on the left, the buttons in a column beside it */
 @media (orientation: landscape) and (max-height: 540px) {
