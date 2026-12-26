@@ -312,9 +312,11 @@
   }
 
   // the potting bench against the knee wall (Carrot Patch): seed trays, carrot tops, little pots, a trowel
-  function bench(A) {
+  function bench(A, pp, pt) {
     let s = contact(195, 422, 80, 4) + `<rect x="118" y="352" width="154" height="9" fill="#a8743f" ${S(1.8)}/><path d="M120,354 H270" stroke="#c48e58" stroke-width="1.6"/>` +
       `<path d="M126,361 V420 M264,361 V420 M126,396 H264" stroke="#8a5a3a" stroke-width="5"/>`;
+    // the plant you potted at the bench (the activity), standing at the right end
+    if (pt && pt.id !== "none") s += contact(284, 353, 18, 3) + `<g class="${A}cv-sway">${g(284, 352, .9, potted(pp.id, pt.id))}</g>`;
     // a seed tray of carrot tops
     s += `<rect x="194" y="338" width="70" height="14" fill="#8a5a3a" ${S(1.6)}/><path d="M196,340 H262" stroke="#5a3e2a" stroke-width="3"/>` +
       `<g class="${A}cv-sway">` + [202, 212, 222, 232, 242, 252, 258].map((x, i) => `<path d="M${x},340 C${x - 5},328 ${x - 8},322 ${x - 7},${314 - (i % 2) * 5} M${x},340 C${x + 3},328 ${x + 6},322 ${x + 8},${316 - (i % 3) * 4} M${x},340 V${316 - (i % 2) * 5}" fill="none" stroke="${i % 2 ? G2 : G3}" stroke-width="2.4" stroke-linecap="round"/>`).join("") + `</g>` +
@@ -323,7 +325,7 @@
     s += [[140, "#b87048"], [158, "#c98a5a"], [176, "#b87048"]].map(([x, f], i) => g(x, 352, 1, pot(14, 12, f, "#d9a070")) + `<path d="M${x},${332} C${x - 6},${326 - i * 2} ${x - 8},${324 - i * 2} ${x - 7},${320 - i * 2} M${x},332 C${x + 5},${326 - i} ${x + 8},${324 - i} ${x + 7},${321 - i}" fill="none" stroke="${G2}" stroke-width="1.8"/>` +
       leaf(x - 7, 322 - i * 2, -60, 8, 3.4, G3) + leaf(x + 7, 322 - i, 60, 8, 3.4, G2)).join("");
     // a trowel and seed packets
-    s += `<path d="M270,350 L276,336" stroke="#8a5a3a" stroke-width="3"/><path d="M276,336 L281,324 C285,326 285,332 280,338Z" fill="#a8a8a2" ${S(1.2)}/>` +
+    s += `<path d="M110,350 L116,336" stroke="#8a5a3a" stroke-width="3"/><path d="M116,336 L121,324 C125,326 125,332 120,338Z" fill="#a8a8a2" ${S(1.2)}/>` +
       `<g transform="rotate(-8 140 400)"><rect x="134" y="384" width="16" height="12" fill="#efe4cc" ${S(1.1)}/><circle cx="142" cy="390" r="3" fill="#e8a33a"/></g><rect x="156" y="384" width="16" height="12" fill="#c9d6c8" ${S(1.1)}/><circle cx="164" cy="390" r="3" fill="${G2}"/>` +
       `<path d="M186,396 L196,374 H232 L240,396Z" fill="#b87048" ${S(1.4)}/><path d="M200,374 C202,366 226,366 228,374" fill="none" stroke="#c4a263" stroke-width="2.4"/>`;
     return s;
@@ -331,6 +333,163 @@
   // a watering can on the floor (the Garden's own, in brass and copper)
   const can = `<path d="M-20,0 L-18,-30 H18 L20,0Z" fill="#b87048" ${S(1.8)}/><path d="M-18,-22 H18" stroke="#9a5a38" stroke-width="2"/><path d="M18,-24 L42,-44 L46,-40 L22,-14" fill="#b87048" ${S(1.6)}/>` +
     `<ellipse cx="45" cy="-43" rx="4" ry="6" transform="rotate(-40 45 -43)" fill="#c9a050" ${S(1.4)}/><path d="M-12,-30 C-12,-48 12,-48 12,-30" fill="none" stroke="#8a5a38" stroke-width="3.4"/><path d="M-14,-6 V-26" stroke="#d49a70" stroke-width="2.6" stroke-opacity=".7"/>`;
+
+  // ---------- Potting Bench (the activity): pick a pot, scoop soil, plant, water; it grows, then sits on the bench ----------
+  // Gentle: every tap moves it along, nothing can go wrong, no counts. The finished plant is saved (hidden slots pot and
+  // potplant) and drawn on the room's potting bench.
+  const POTS = [
+    { id: "terracotta", name: "Terracotta", f: "#b87048", rim: "#c98a5a" },
+    { id: "blue", name: "Blue Glaze", f: "#4f6688", rim: "#6a7fa0" },
+    { id: "cream", name: "Cream", f: "#e6dcc4", rim: "#efe4cc" },
+    { id: "copper", name: "Copper", f: "#b87048", rim: "#c9a050", band: "#c9a050" },
+    { id: "moss", name: "Mossy Stone", f: "#a8a08a", rim: "#bdb59c", moss: true },
+  ];
+  const POTPLANTS = [
+    { id: "carrot", name: "Carrot" }, { id: "fern", name: "Fern Cutting" }, { id: "basil", name: "Basil" },
+    { id: "orchid", name: "Orchid" }, { id: "lemon", name: "Lemon Pip" }, { id: "succulent", name: "Succulent" },
+  ];
+  // a pot of soil, foot at 0,0, about 40 wide and 34 tall; soil 0 to 3 (how full)
+  function potArt(p, soil = 3) {
+    let s = `<path d="M-20,-32 L-16,0 H16 L20,-32Z" fill="${p.f}" ${S(1.8)}/>`;
+    if (p.id === "cream") s += `<path d="M-12,-30 L-10,-2 M-4,-30 V-2 M4,-30 V-2 M12,-30 L10,-2" stroke="#cfc3a6" stroke-width="1.6"/>`;
+    if (p.band) s += `<path d="M-18.5,-16 H18.5" stroke="${p.band}" stroke-width="3"/>`;
+    if (p.moss) s += `<path d="M-19,-26 C-14,-22 -10,-28 -4,-24 M6,-10 C10,-14 14,-8 17,-12" fill="none" stroke="#7d8f55" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<path d="M10,-30 L8,-2" stroke="${DIM}" stroke-opacity=".16" stroke-width="6"/>`;
+    s += `<rect x="-23" y="-40" width="46" height="9" rx="1.5" fill="${p.rim}" ${S(1.6)}/>`;
+    if (soil > 0) s += `<ellipse cx="0" cy="${-40 + (3 - soil) * 1.2}" rx="${15 + soil * 2}" ry="${2 + soil}" fill="#5a3e2a"/>` + (soil > 1 ? `<circle cx="-6" cy="-40" r="1.6" fill="#7a5a3e"/><circle cx="7" cy="-41" r="1.4" fill="#7a5a3e"/>` : "");
+    return s;
+  }
+  // the plant in a pot, growing: stage 0 a seed, 1 a sprout, 2 young, 3 grown. Its base at 0,-40 (the soil)
+  function potPlant(id, stage) {
+    const y = -40, k = [0, .45, .75, 1][stage] || 0;
+    if (!stage) return `<ellipse cx="0" cy="${y - 1}" rx="3" ry="2" fill="#c4a263" ${S(1)}/>`;
+    if (stage === 1) return `<path d="M0,${y} C-1,${y - 8} 0,${y - 12} 0,${y - 14}" fill="none" stroke="${G2}" stroke-width="2"/>` + leaf(0, y - 13, -55, 9, 3.6, G3) + leaf(0, y - 13, 55, 9, 3.6, G2);
+    const sc = (s) => `<g transform="translate(0 ${y}) scale(${k})">${s}</g>`;
+    if (id === "carrot") return sc([-20, -8, 4, 16].map((a, i) => `<g transform="rotate(${a})"><path d="M0,0 V-46" stroke="${G1}" stroke-width="2"/>${[-12, -22, -32, -42].map((yy, j) => `<path d="M0,${yy} l-7,-6 M0,${yy} l7,-6" stroke="${(i + j) % 2 ? G2 : G3}" stroke-width="3.4" stroke-linecap="round"/>`).join("")}</g>`).join("") +
+      (stage === 3 ? `<path d="M-7,2 C-7,-6 7,-6 7,2Z" fill="#e8a33a" ${S(1.2)}/>` : ""));
+    if (id === "fern") return sc([-150, -125, -100, -80, -55, -30].map((a) => fernFrond(46, a)).join(""));
+    if (id === "basil") return sc(`<path d="M0,0 V-44" stroke="${G1}" stroke-width="2.4"/>` + [[-8, 60], [-20, 50], [-32, 40], [-42, 30]].map(([yy, r], i) => leaf(0, yy, -r - 20, 18 - i * 2, 8, i % 2 ? G2 : G3) + leaf(0, yy, r + 20, 18 - i * 2, 8, i % 2 ? G3 : G2)).join(""));
+    if (id === "orchid") {
+      const bloom = (x, yy, f) => `<g transform="translate(${x} ${yy})">${[0, 72, 144, 216, 288].map((r) => `<ellipse cx="0" cy="-5.5" rx="4" ry="6" fill="${f}" transform="rotate(${r})" ${S(1)}/>`).join("")}<circle r="2.4" fill="#d4a843"/></g>`;
+      return sc(leaf(-2, 0, -70, 26, 8, G2) + leaf(2, 0, 70, 26, 8, G4) + `<path d="M0,-2 C-4,-30 4,-54 18,-62" fill="none" stroke="#6a7a4a" stroke-width="2"/>` +
+        (stage === 3 ? bloom(18, -62, "#c9a0b8") + bloom(6, -54, "#efe4cc") + bloom(-1, -42, "#c9a0b8") : `<circle cx="16" cy="-60" r="3" fill="#c9a0b8"/>`));
+    }
+    if (id === "lemon") return sc(`<path d="M0,0 C-1,-20 1,-36 0,-44" stroke="#6a4a34" stroke-width="3"/>` + [[-12, -48, 14], [10, -54, 15], [0, -64, 13]].map(([x, yy, r], i) => `<circle cx="${x}" cy="${yy}" r="${r}" fill="${i % 2 ? G4 : G2}" ${S(1.4)}/>`).join("") +
+      (stage === 3 ? `<circle cx="8" cy="-46" r="5.5" fill="#e6cc5a" ${S(1.2)}/><circle cx="-10" cy="-58" r="5" fill="#e6cc5a" ${S(1.2)}/>` : ""));
+    return sc([0, 45, 90, 135, 180, 225, 270, 315].map((r) => `<g transform="translate(0 -8) rotate(${r})"><path d="M0,0 C-6,-6 -5,-16 0,-20 C5,-16 6,-6 0,0Z" fill="${r % 90 ? "#8fae9a" : "#a3c2a8"}" ${S(1.2)}/></g>`).join("") +
+      [0, 60, 120, 180, 240, 300].map((r) => `<g transform="translate(0 -8) rotate(${r + 30})"><path d="M0,0 C-4,-4 -3,-10 0,-12 C3,-10 4,-4 0,0Z" fill="#b9d4bc" ${S(1)}/></g>`).join("") + (stage === 3 ? `<circle cx="0" cy="-30" r="3.4" fill="#d9574a" ${S(1)}/><path d="M0,-12 V-27" stroke="${G1}" stroke-width="1.4"/>` : ""));
+  }
+  const potted = (potId, plantId, k = 1) => { const p = POTS.find((o) => o.id === potId) || POTS[0]; return `<g transform="scale(${k})">${potArt(p, 3)}${potPlant(plantId, 3)}</g>`; };
+
+  const potShape = pot;   // (the activity keeps its chosen pot in a variable named pot)
+  function openPotting(host) {
+    const api = host.api, reduced = host.reduced, snd = host.sound, timers = [], fr = host.pick("frame"), wl = host.pick("wall"), st = host.pick("stuffy");
+    const later = (f, ms) => timers.push(setTimeout(f, reduced ? Math.min(ms, 120) : ms));
+    let step = "pot", pot = null, soil = 0, plant = null, grown = 0, busy = false;
+    host.el.innerHTML = `<style>.pb-hint{margin:6px 4px 0;text-align:center;font-size:15px;font-weight:900;color:var(--ink);min-height:20px}` +
+      `.pb-row{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px}.pb-box{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}` +
+      `.pb-svg{display:block;border:3px solid var(--ink);border-radius:22px;cursor:pointer}` +
+      `.pb-opts{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;justify-content:safe center;min-height:68px}.pb-opts::-webkit-scrollbar{display:none}` +
+      `.pb-opt{flex:none;width:62px;height:62px;padding:0;border-radius:16px;background:var(--cream);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer;font:inherit}` +
+      `.pb-opt.on{background:var(--yel)}.pb-opt:active{transform:translateY(2px);box-shadow:none}.pb-opt svg{width:100%;height:100%;display:block}` +
+      `.pb-again{flex:none;height:52px;padding:0 20px;border-radius:26px;background:var(--yel);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-weight:900;font-size:16px;color:var(--ink);cursor:pointer;font-family:inherit}` +
+      `.pb-tool{transition:transform .5s ease-in-out}.pb-drops{opacity:0}.pb-drops.on{opacity:1}.pb-drops.on .pb-d{animation:pb-fall .5s linear infinite}` +
+      `.pb-pop{animation:pb-pop .5s ease-out;transform-box:fill-box;transform-origin:50% 100%}.pb-cheer{animation:rm-hop .5s ease-out;transform-box:fill-box;transform-origin:50% 100%}` +
+      `.pb-sway{animation:cv-sway 6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes cv-sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}` +
+      `@keyframes pb-fall{from{transform:translateY(0)}to{transform:translateY(16px)}}@keyframes pb-pop{0%{transform:scale(.7)}60%{transform:scale(1.1)}100%{transform:scale(1)}}` +
+      `@media (orientation: landscape) and (max-height: 560px){.pb-row{flex-direction:row}.pb-opts{flex-direction:column;flex-wrap:wrap;overflow:visible;justify-content:flex-start;align-content:flex-start;padding:2px 4px 4px 0;max-height:100%;min-width:68px}}` +
+      `@media (prefers-reduced-motion: reduce){.pb-tool{transition:none}}</style>` +
+      `<p class="pb-hint" id="pb-hint" aria-live="polite"></p><div class="pb-row"><div class="pb-box" id="pb-box"><svg class="pb-svg" id="pb-svg" role="img" aria-label="The potting bench, close up"></svg></div>` +
+      `<div class="pb-opts" id="pb-opts" role="group" aria-label="Choices"></div></div>`;
+    const $ = (id) => host.el.querySelector("#" + id), svg = $("pb-svg"), hint = (t) => { $("pb-hint").textContent = t; };
+    const BENCH = 380, PX = 195, PK = 2.6, canHome = "translate(352px,380px) rotate(0deg)", trHome = "translate(70px,360px) rotate(0deg)";
+    function scene() {
+      // the glass wall and the garden behind run tall and wide, so any screen shape shows more glass house, never a bare band
+      let s = `<rect x="-300" y="-300" width="990" height="${BENCH + 300}" fill="#dcece8"/>` +
+        `<path d="M-300,250 C-200,226 -100,240 0,230 C80,214 170,236 230,226 C300,214 380,232 450,222 C560,214 640,226 690,222 V${BENCH} H-300Z" fill="#9fbf98"/>` +
+        [[-120, 230, 50], [30, 236, 40], [240, 230, 34], [400, 220, 54], [560, 230, 44]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#5d8a50"/><circle cx="${x + r * .4}" cy="${y + r * .3}" r="${r * .7}" fill="#4f7a45"/>`).join("") +
+        `<path d="M-300,290 C-200,276 -60,284 60,278 C160,270 260,288 360,280 C460,274 560,282 690,280 V${BENCH} H-300Z" fill="#7d9a64"/><rect x="-300" y="-300" width="990" height="${BENCH + 300}" fill="#cfe3e6" opacity=".2"/>`;
+      for (let x = -290; x < 690; x += 96) s += `<rect x="${x - 5}" y="-300" width="10" height="${BENCH + 300}" fill="${fr.a}" ${S(1.6)}/><path d="M${x + 3},-300 V${BENCH}" stroke="${fr.b}" stroke-width="2.4"/>` +
+        `<path d="M${x + 5},40 A43,43 0 0 1 ${x + 91},40" fill="none" stroke="${fr.a}" stroke-width="6"/><path d="M${x + 5},236 H${x + 91}" stroke="${fr.a}" stroke-width="6"/>` +
+        `<path d="M${x + 20},90 L${x + 36},70 M${x + 20},114 L${x + 48},80" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>`;
+      // jasmine along the top, a lantern
+      s += `<path d="M-300,-10 C-100,4 100,-18 300,-4 C450,6 560,-12 690,-4" fill="none" stroke="${G1}" stroke-width="2.4"/>` + Array.from({ length: 40 }, (_, i) => leaf(-296 + i * 25, -6 + Math.sin(i) * 6, i * 47, 13, 5, i % 3 ? G2 : G3)).join("");
+      // hanging from the roof: two ferns in baskets and a paper lantern; a shelf of little pots on the glass bar
+      s += basket(30, 10, "fern", "") + basket(360, -6, "ivy", "") + g(0, 0, 1, lantern("paper", 196, -40, false));
+      s += `<rect x="-300" y="232" width="990" height="7" fill="#a8743f" ${S(1.4)}/>` + [[150, "#b87048"], [176, "#c98a5a"], [232, "#e6dcc4"], [258, "#b87048"]].map(([x, f], i) => g(x, 232, .55, potShape(30, 24, f, "#d9a070") + leaf(0, -34, -40, 18, 6, G2) + leaf(0, -34, 30, 20, 6, G3) + (i % 2 ? leaf(0, -34, 0, 22, 6, G4) : ""))).join("");
+      // the bench top (wide), the knee wall under it
+      s += `<rect x="-300" y="${BENCH + 30}" width="990" height="400" fill="${wl.a}"/><path d="M-300,${BENCH + 60} H690 M-300,${BENCH + 92} H690" stroke="${wl.b}" stroke-width="2"/>` +
+        `<rect x="-300" y="${BENCH}" width="990" height="24" fill="#a8743f" ${S(2)}/><path d="M-300,${BENCH + 4} H690" stroke="#c48e58" stroke-width="2.4"/><path d="M-300,${BENCH + 24} H690" stroke="#74482d" stroke-width="5"/>` +
+        `<path d="M-300,${BENCH + 30} H690 V${BENCH + 44} H-300Z" fill="${DIM}" opacity=".14"/>`;
+      // the soil sack (left), a seed tray behind, the plushie watching (right), the can
+      s += `<path d="M20,${BENCH} C14,${BENCH - 40} 22,${BENCH - 80} 36,${BENCH - 96} L104,${BENCH - 96} C118,${BENCH - 80} 126,${BENCH - 40} 120,${BENCH}Z" fill="#c4a882" ${S(2)}/>` +
+        `<path d="M36,${BENCH - 96} C50,${BENCH - 110} 90,${BENCH - 110} 104,${BENCH - 96} C90,${BENCH - 88} 50,${BENCH - 88} 36,${BENCH - 96}Z" fill="#5a3e2a" ${S(1.6)}/>` +
+        `<rect x="40" y="${BENCH - 66}" width="60" height="30" rx="3" fill="#efe4cc" ${S(1.4)}/><path d="M50,${BENCH - 46} C56,${BENCH - 60} 64,${BENCH - 60} 70,${BENCH - 46} M76,${BENCH - 46} C80,${BENCH - 56} 86,${BENCH - 56} 90,${BENCH - 46}" fill="none" stroke="${G2}" stroke-width="2.4"/>` +
+        `<path d="M24,${BENCH - 20} C60,${BENCH - 12} 90,${BENCH - 14} 118,${BENCH - 24}" fill="none" stroke="#a88a62" stroke-width="2"/>` + contact(70, BENCH + 2, 54, 4) +
+        `<g transform="rotate(-10 132 ${BENCH})"><rect x="122" y="${BENCH - 30}" width="22" height="30" fill="#c9d6c8" ${S(1.4)}/><circle cx="133" cy="${BENCH - 18}" r="5" fill="#e8a33a" ${S(1)}/><path d="M126,${BENCH - 6} H140" stroke="#7d8f55" stroke-width="1.6"/></g>` +
+        `<rect x="-36" y="${BENCH - 34}" width="26" height="34" rx="4" fill="#cfe3e6" opacity=".8" ${S(1.6)}/><rect x="-38" y="${BENCH - 40}" width="30" height="7" rx="2" fill="#c9a050" ${S(1.4)}/><path d="M-32,${BENCH - 4} V${BENCH - 18} H-14 V${BENCH - 4}Z" fill="#c4a263"/>` +
+        [0, 10, 20].map((d) => g(-90, BENCH - d, .9, `<path d="M-20,-14 L-16,0 H16 L20,-14Z" fill="#b87048" ${S(1.6)}/>`)).join("");
+      s += `<g class="pb-tool" id="pb-tr" style="transform:${trHome}"><path d="M0,0 L18,-26" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M18,-26 L30,-46 C38,-44 40,-34 30,-28Z" fill="#a8a8a2" ${S(1.4)}/><g id="pb-scoop" opacity="0"><ellipse cx="31" cy="-37" rx="7" ry="4" fill="#5a3e2a"/></g></g>`;
+      s += `<g id="pb-pl"><svg x="246" y="${BENCH - 104}" width="90" height="104" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g>`;
+      s += contact(PX, BENCH + 2, 56, 5) + `<g transform="translate(${PX} ${BENCH}) scale(${PK})"><g id="pb-pot"></g><g id="pb-plant"></g></g>`;
+      s += `<g class="pb-tool" id="pb-can" style="transform:${canHome}"><g transform="scale(1.3)">${can}</g><g class="pb-drops" id="pb-drops" transform="translate(-66 -64)">` +
+        [[0, 0], [-7, 9], [6, 13], [-2, 22]].map(([x, y], k) => `<g class="pb-d" style="animation-delay:${-k * .12}s"><ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.6" fill="#8fb8d8" ${S(1.2)}/></g>`).join("") + `</g></g>`;
+      // light from the upper left
+      s += `<path d="M-300,-300 L40,-300 L300,${BENCH} L120,${BENCH}Z" fill="${SUN}" opacity=".14" pointer-events="none"/>`;
+      svg.innerHTML = s;
+    }
+    const pop = (el) => { if (reduced) return; el.setAttribute("class", ""); void el.getBoundingClientRect(); el.setAttribute("class", "pb-pop"); };
+    function drawPot(p) { $("pb-pot").innerHTML = pot ? potArt(POTS.find((o) => o.id === pot), soil) : `<ellipse cx="0" cy="0" rx="22" ry="3" fill="${DIM}" opacity=".12"/>`; if (p) pop($("pb-pot")); }
+    function drawPlant(p) { $("pb-plant").innerHTML = plant ? `<g class="${grown === 3 && !reduced ? "pb-sway" : ""}">${potPlant(plant, grown)}</g>` : ""; if (p) pop($("pb-plant")); }
+    function cheer() { const f = $("pb-pl"); if (reduced) return; f.setAttribute("class", ""); void f.getBoundingClientRect(); f.setAttribute("class", "pb-cheer"); }
+    const tile = (inner) => `<svg viewBox="0 0 80 80" aria-hidden="true">${inner}</svg>`;
+    function opts() {
+      const o = $("pb-opts");
+      if (step === "pot" || step === "soil") o.innerHTML = POTS.map((p) => `<button type="button" class="pb-opt${p.id === pot ? " on" : ""}" data-pot="${p.id}" aria-pressed="${p.id === pot}" aria-label="${p.name} pot">${tile(g(40, 70, 1.25, potArt(p, 0)))}</button>`).join("");
+      else if (step === "plant") o.innerHTML = POTPLANTS.map((p) => `<button type="button" class="pb-opt" data-plant="${p.id}" aria-label="Plant ${p.name}">${tile(`<rect x="16" y="10" width="48" height="60" rx="3" fill="#efe4cc" ${S(2)}/><path d="M16,24 H64" stroke="#c4a882" stroke-width="2"/>` + g(40, 104, .62, potPlant(p.id, 3)))}</button>`).join("");
+      else if (step === "done") o.innerHTML = `<button type="button" class="pb-again" id="pb-again">Pot another</button>`;
+      else o.innerHTML = "";
+    }
+    function say() {
+      hint({ pot: "Pick a pot.", soil: soil ? "A bit more soil..." : "Tap the soil to scoop some in.", plant: "What will you plant?", water: grown ? "It's growing! A little more water." : "Tap the watering can.",
+        done: "All potted! It's on your bench now." }[step]);
+    }
+    function scoop() {
+      busy = true; const tr = $("pb-tr");
+      tr.style.transform = "translate(60px,300px) rotate(-10deg)"; $("pb-scoop").setAttribute("opacity", "1");
+      snd.hush(0, .25, { freq: 900, vol: .12 });
+      later(() => { tr.style.transform = `translate(${PX - 64}px,${BENCH - 110}px) rotate(70deg)`; }, 420);
+      later(() => { $("pb-scoop").setAttribute("opacity", "0"); soil++; drawPot(true); snd.tone(440 + soil * 80, 0, .12); }, 900);
+      later(() => { tr.style.transform = trHome; busy = false; if (soil >= 3) { step = "plant"; opts(); } say(); }, 1250);
+    }
+    function water() {
+      busy = true; const c = $("pb-can"), d = $("pb-drops");
+      c.style.transform = `translate(${PX + 84}px,${BENCH - 168}px) rotate(-28deg)`;
+      later(() => { d.classList.add("on"); snd.hush(0, .7, { freq: 2600, vol: .16 }); }, 520);
+      later(() => {
+        d.classList.remove("on"); grown++; drawPlant(true);
+        snd.notes(grown === 3 ? [[523, 0, 1], [659, 1, 1], [784, 2, 2]] : [[523, 0, 1], [659, 1, 1]], 300);
+      }, 1300);
+      later(() => {
+        c.style.transform = canHome; busy = false;
+        if (grown >= 3) { step = "done"; host.setPick("pot", pot); host.setPick("potplant", plant); cheer(); snd.notes([[784, 0, 1], [988, 1, 2]], 320); opts(); }
+        say();
+      }, 1650);
+    }
+    svg.addEventListener("click", () => { if (busy) return; if (step === "soil") scoop(); else if (step === "water") water(); });
+    $("pb-opts").addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest("button"); if (!b || busy) return;
+      if (b.id === "pb-again") { step = "pot"; pot = null; soil = 0; plant = null; grown = 0; drawPot(); drawPlant(); opts(); say(); snd.tone(587, 0, .12); return; }
+      if (b.getAttribute("data-pot")) { pot = b.getAttribute("data-pot"); if (step === "pot") step = "soil"; drawPot(true); opts(); say(); snd.tone(523, 0, .12); return; }
+      if (b.getAttribute("data-plant")) { plant = b.getAttribute("data-plant"); grown = 0; step = "water"; drawPlant(true); opts(); say(); snd.tone(659, 0, .14); }
+    });
+    scene(); drawPot(); drawPlant(); opts(); say();
+    const refit = host.fit($("pb-box"), svg, { w: 390, h: 470, maxH: 680 });
+    // a wide screen: show more bench either side rather than a letterbox
+    const wide = () => { const W = $("pb-box").clientWidth, Hb = $("pb-box").clientHeight; if (W && Hb && W / Hb > 390 / 470) { const w = 470 * W / Hb, x = 195 - w / 2; svg.setAttribute("viewBox", `${x.toFixed(1)} 0 ${w.toFixed(1)} 470`); const k = Hb / 470; svg.style.width = Math.floor(w * k) + "px"; svg.style.height = Math.floor(Hb) + "px"; } };
+    wide(); addEventListener("resize", wide); if (window.ResizeObserver) new ResizeObserver(wide).observe($("pb-box"));
+    return () => { timers.forEach(clearTimeout); removeEventListener("resize", wide); };
+  }
 
   // the little glass house for the top bar
   const MARK = `<svg viewBox="0 0 60 46" width="56" height="43" aria-hidden="true"><path d="M8,20 C8,8 52,8 52,20 V42 H8Z" fill="#dcece8" ${S(2.2)}/><path d="M18,12 V42 M30,8 V42 M42,12 V42 M8,26 H52" stroke="#7fa39a" stroke-width="2"/>` +
@@ -362,7 +521,7 @@
     if (ln.id !== "none") s += `<g data-slot="lanterns" data-hop="lanterns">` + [[118, 58], [195, 44], [272, 58], [156, 70], [234, 70]].map(([x, y], i) => `<g class="${A}cv-swing" style="animation-delay:-${i * .9}s">${lantern(ln.id, x, y, lit)}</g>`).join("") + `</g>`;
     else s += `<g data-slot="lanterns" data-hop="lanterns"><path d="M150,44 V60 M240,44 V60" stroke="#6a6a66" stroke-width="1.4"/><circle cx="150" cy="62" r="3" fill="none" stroke="#6a6a66" stroke-width="1.4"/><circle cx="240" cy="62" r="3" fill="none" stroke="#6a6a66" stroke-width="1.4"/></g>`;
     // the knee wall, and the potting bench against it (Carrot Patch)
-    s += `<g data-slot="wall" data-hop="wall">${gh.knee}</g>` + `<g data-say="bench">${bench(A)}</g>`;
+    s += `<g data-slot="wall" data-hop="wall">${gh.knee}</g>` + `<g data-say="bench">${bench(A, P("pot"), P("potplant"))}</g>`;
     // the floor tiles (Tile Garden)
     s += `<g data-slot="tiles" data-hop="tiles">${floor(tl, api)}</g>`;
     // the shade side and the floor under the far plants
@@ -377,8 +536,8 @@
     // the tea table (left front) and its setting
     s += `<g data-slot="setting" data-hop="setting">${g(118, 488, 1, table(fr) + setting(se.id, live))}</g>`;
     // the chair (right front), its cushion, and the plushie on it
-    s += contact(296, 584, 56, 7) + `<g data-slot="chair" data-hop="chair">${g(296, 520, .8, chair(ch.id, cu))}</g>`;
-    s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="258" y="440" width="78" height="90" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>`;
+    s += contact(298, 582, 50, 6) + `<g data-slot="chair" data-hop="chair">${g(298, 528, .7, chair(ch.id, cu))}</g>`;
+    s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="253" y="440" width="86" height="99" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>`;
     // a fern in a pot at the front left, cropped by the edge, for depth
     s += `<g pointer-events="none">${g(-6, 612, 1.1, `<g class="${A}cv-sway">` + [-160, -140, -115, -90, -70, -45, -25].map((a) => fernFrond(64, a)).join("") + `</g>` + pot(50, 34))}</g>`;
     // the light from the upper left: two layered shafts, a pool on the floor
@@ -414,11 +573,19 @@
       { id: "weather", label: "Weather", options: WEATHER, tile: weatherTile, pickTitle: "What's it like outside?" },
       { id: "wall", label: "Low Wall", options: WALLS, tile: wallTile, pickTitle: "Pick the low wall" },
       { id: "tiles", label: "Floor", options: TILES, tile: tileTile, pickTitle: "Pick the floor tiles" },
+      // what you potted at the bench (set by the Potting Bench activity, not picked here)
+      { id: "potplant", label: "Potted Plant", hidden: true, options: [{ id: "none", name: "None" }].concat(POTPLANTS), tile: () => "" },
+      { id: "pot", label: "Pot", hidden: true, options: POTS, tile: () => "" },
     ],
     groups: [
       { id: "green", label: "Plants", slots: ["plants", "stuffy", "chair", "cushion", "setting"] },
       { id: "house", label: "Glass House", slots: ["frame", "lanterns", "weather", "wall", "tiles"] },
     ],
+    activities: [{
+      id: "potting", label: "Potting Bench", title: "Potting Bench", sub: "in the Conservatory",
+      icon: `<svg viewBox="0 0 24 24"><path d="M6,12 H18 L16,21 H8Z" fill="#b87048" ${S(1.8)}/><path d="M12,12 C11,8 8,6 6,6 C6,9 9,11 12,12 C13,8 16,5 19,5 C19,9 15,11 12,12Z" fill="#6e9a52" ${S(1.6)}/></svg>`,
+      pin: { x: 50, y: 99 }, open: openPotting,
+    }],
     talk: {
       stuffy: (api) => ["It's like summer in here.", "Listen... you can hear the leaves.", "Tea's still warm. Want some?", `${api.pick("stuffy").name} loves this chair.`,
         "I think the lemons are nearly ripe.", api.pick("weather").id === "rain" ? "I love the sound of rain on the glass." : "Mmm, the sun's lovely through the glass."],
