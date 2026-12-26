@@ -1453,7 +1453,7 @@
       // a proper wainscot: narrow bays between stiles, each with a small square panel over a taller one, a gilt bead round each
       const ph = h - r - 30, top = Math.round(ph * .34);
       for (let x = 6; x < w; x += 42) [[r + 18, top - 6], [r + 18 + top, ph - top - 4]].forEach(([py, hh]) => {
-        s += `<rect x="${x}" y="${py}" width="34" height="${hh}" rx="1.5" fill="${WAL.light}" stroke="${BRASS}" stroke-width="2"/><rect x="${x + 4}" y="${py + 4}" width="26" height="${hh - 8}" rx="1" fill="none" stroke="${BRASS2}" stroke-width="1"/>`;
+        if (hh > 2) s += `<rect x="${x}" y="${py}" width="34" height="${hh}" rx="1.5" fill="${WAL.light}" stroke="${BRASS}" stroke-width="2"/>` + (hh > 12 ? `<rect x="${x + 4}" y="${py + 4}" width="26" height="${hh - 8}" rx="1" fill="none" stroke="${BRASS2}" stroke-width="1"/>` : "");
       });
       return s + `<rect y="${r}" width="${w}" height="12" fill="${BRASS}" ${thin(1.6)}/><path d="M0,${r + 6} H${w}" stroke="${BRASS2}" stroke-width="1.4"/>`;
     }
