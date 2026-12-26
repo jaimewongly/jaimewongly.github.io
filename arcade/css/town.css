@@ -140,7 +140,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 /* game tiles */
 .grid { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; }
 .t { position: relative; }
-.t > a, .t.hop > button {
+.t > a {
   display: block; height: 100%; border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--cream);
   box-shadow: 0 3px 0 var(--ink); padding: 0 0 8px; text-align: left; width: 100%;
 }
@@ -154,20 +154,14 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .t .h svg { width: 19px; height: 19px; }
 .t .new { position: absolute; left: 6px; top: 6px; background: var(--mint); border: 2px solid var(--ink); border-radius: 999px; font-size: 10px; font-weight: 900; padding: 0 7px; }
 .t .new.upd { background: var(--yel); white-space: nowrap; }   /* a big update to a played game (games.js ARCADE_UPDATED) */
-.t.hop > button { border-style: dashed; box-shadow: none; background: #fff6e2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 10px; cursor: pointer; min-height: 130px; text-align: center; }
-.t.hop b { padding: 0; font-size: 13px; } .t.hop small { font-size: 10.5px; font-weight: 800; color: var(--soft); }
 
-/* "Go inside" a place's room (Jaime 2026-12-27): one card at the end of the games, the size of a game tile but plainly
-   not a game: a soft peach top with an arched wooden doorway looking into the room, then "Go inside" and the room's name */
-.t.room > a { background: #fff6e8; box-shadow: 0 3px 0 var(--ink); text-align: center; }
-.t.room .door { display: flex; align-items: flex-end; justify-content: center; height: 84px; background: #f8dfc4; border-bottom: 2.5px solid var(--ink); padding-top: 8px; }
-.grid.big .t.room .door { height: 92px; }
-.t.room .door img { width: 64px; height: 72px; object-fit: cover; object-position: 50% 45%; border: 3px solid #a8754a; border-bottom: 0;
-  border-radius: 32px 32px 0 0; box-shadow: 0 0 0 2px var(--ink); }
-.grid.big .t.room .door img { height: 80px; }
-.t.room b { padding: 6px 8px 0; color: var(--ink); }
-.t.room i { text-transform: none; letter-spacing: 0; font-size: 11px; padding: 1px 8px 0; }
-.t.room > a:active { transform: translateY(3px); box-shadow: none; }
+/* "Go inside" a place's room (Jaime 2026-12-27, round 2): a drawn door, not a game tile: no frame, no fill, no
+   shadow, but the same box (a transparent border) and the same text band as a game tile, so its height matches */
+.t.room > a { border-color: transparent; background: none; box-shadow: none; text-align: center; }
+.t.room .door { display: block; height: 86.5px; }
+.grid.big .t.room .door { height: 94.5px; }
+.t.room .door svg { display: block; width: 100%; height: 100%; }
+.t.room > a:active .door { transform: translateY(2px); }
 
 /* Edit town rows */
 .row { padding: 6px 0 4px; }

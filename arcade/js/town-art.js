@@ -2479,19 +2479,6 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   }
   const SPEED_BAND = 100;   // how much taller the phone town is for the Speedway's band
   const SPEEDWAY = { name: "Speedway", sub: "kart racing", game: "Toot Toot Rally", url: "../racer/", get looks() { return SPEED_LOOKS; } };
-  // (Jaime 2026-12-27) the Garage beside the Speedway: its room (room.html?b=speedway2), in one tap. A little brown
-  // workshop with a low roof (never a barn), a roll-up door, a tyre stack and a checkered flag.
-  const GARAGE = { name: "Garage", sub: "go inside" };
-  function garageArt() {
-    let slats = ""; for (let y = -21; y < 0; y += 4.2) slats += `<path d="M-15,${y.toFixed(1)} H15" stroke="#d9c29a" stroke-width="1.3"/>`;
-    return `<ellipse cx="0" cy="1" rx="38" ry="5" fill="#000" opacity=".08"/>
-    <path d="M-25,0 V-30 H25 V0Z" fill="#b07a4e" ${S}/><path d="M-25,-20 H-17 M17,-20 H25 M-25,-10 H-17 M17,-10 H25" stroke="#8f5f3a" stroke-width="1.3"/>
-    <path d="M-16,0 V-25 H16 V0Z" fill="${WALL}" ${S}/>${slats}<path d="M-4,-3 H4" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
-    <path d="M-31,-29 L-25,-40 H25 L31,-29Z" fill="#7a5236" ${S}/><path d="M-27,-33 H27" stroke="#9a6a44" stroke-width="1.4"/>
-    <rect x="-11" y="-38.5" width="22" height="7" rx="2" fill="${YEL}" ${S15}/><path d="M-7,-35 H7" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>
-    ${checker(27, -40, 14, 2.6)}
-    <ellipse cx="-33" cy="-3" rx="7" ry="3.4" fill="#5a5450" ${S15}/><ellipse cx="-33" cy="-8" rx="7" ry="3.4" fill="#5a5450" ${S15}/><ellipse cx="-33" cy="-8" rx="3" ry="1.4" fill="#8a837c"/>`;
-  }
   // the little kart that laps the oval, seen from above, pointing along +x
   const zoomKart = (body = "#ffc800", helm = CORAL) => `<rect x="-5.5" y="-4.4" width="3" height="2" rx=".8" fill="${INK}"/><rect x="2.5" y="-4.4" width="3" height="2" rx=".8" fill="${INK}"/>
     <rect x="-5.5" y="2.4" width="3" height="2" rx=".8" fill="${INK}"/><rect x="2.5" y="2.4" width="3" height="2" rx=".8" fill="${INK}"/>
@@ -2651,7 +2638,6 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       museum: { pos: [320, 566 + D, .86], shore: -35, sign: [320, 574 + D], tap: [264, 498 + D, 122, 114], island: [122, 568 + D], friend: [140, 572 + D], boat: [88, 632 + D] },
       // the Speedway: in its band on the left, above the lighthouse; the grass and trees to its right fill the band
       speedway: D ? { pos: [104, 591, 1], sign: [104, 594] } : null,
-      garage: D ? { pos: [272, 586, .95], sign: [272, 592] } : null,
       back(o) {
         const sp = !!o.spread, X0 = sp ? -400 : -4, X1 = sp ? 790 : 394;
         const hills = `M${X0},118 ${sp ? "Q-300,66 -200,104 Q-150,84 -90,104 Q-50,84 -4,118" : ""} Q60,62 128,112 Q195,58 262,112 Q330,64 394,118 ${sp ? "Q450,78 520,110 Q640,60 790,112" : ""} V150 H${X0}Z`;
@@ -2710,7 +2696,6 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       museum: { pos: [566, 570, .78], shore: -45, sign: [566, 578] },
       // the Speedway: on the meadow between the Cozy Cottage and the Fairground, just above the lower street
       speedway: speedwayOn() ? { pos: [266, 434, .8], sign: [266, 438] } : null,
-      garage: speedwayOn() ? { pos: [552, 404, .7], sign: [552, 410] } : null,   // right of the Fairground: by the Speedway there is no room
       back: () => `<rect x="${X0}" y="-400" width="${X1 - X0}" height="540" fill="#dff0fb"/>
   ${g(1010, 66, .9, balloonRide())}${cloud(300, 34, .8)}${cloud(640, 22, .6)}${cloud(930, 30, .7)}${cloud(60, 40, .6)}${cloud(-200, 20, .7)}${cloud(1250, 40, .6)}<g class="mv-float">${g(310, 62, .7, blimp())}</g>
   <path d="${hill}" fill="#b4dfa0" ${S}/><rect x="${X0}" y="130" width="${X1 - X0}" height="480" fill="${GRASS}"/>${scallop(X0, X1, 132)}${lawn(X0, X1, 146, 500, 34, 9, .2, clearOf(pos, sign, K, [[566 - 80, 470, 160, 120], ...(speedwayOn() ? [[266 - 90, 434 - 80, 180, 100]] : [])]))}${[[66, 244, 1.25], [380, 205, 1.25], [806, 212, 1.2]].map((b) => bed(...b)).join("")}
@@ -2824,7 +2809,6 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     // the Speedway (website only for now): o.speedway true / false forces it (tests); o.speedNew: its sign wears "New!"
     const sp = (o.speedway != null ? o.speedway : speedwayOn()) && L.speedway ? L.speedway : null;
     const SP = sp ? g(sp.pos[0], sp.pos[1], sp.pos[2] * K, speedDraw(pick, { move: !o.still })) : "";
-    const gar = sp && L.garage ? L.garage : null, GA = gar ? g(gar.pos[0], gar.pos[1], gar.pos[2] * K, garageArt()) : "";
     const feet = [L.friends.clock, mus && mus.friend ? mus.friend : L.friends.island, perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
     const friend = (i) => {
       const f = fr[i]; if (!f) return "";
@@ -2842,12 +2826,11 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${B("observatory")}${friend(2)}${B("castle")}${B("windmill")}
   ${B("booknook")}${B("bakery")}${B("clock")}
   ${B("cottage")}${B("fair")}${B("station")}
-  ${SP}${GA}
+  ${SP}
   ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => "", M)}
   ${[0, 1, 3, 4].map(friend).join("")}
   ${signs}${M ? `<g class="lb" transform="translate(${M.sign[0]} ${M.sign[1]}) scale(${K})">${sign(MUSEUM, null, false)}</g>` : ""}
-  ${sp ? `<g class="lb" transform="translate(${sp.sign[0]} ${sp.sign[1]}) scale(${K})">${sign(SPEEDWAY, null, false)}${o.speedNew ? newTag(signSize(SPEEDWAY, null).w / 2 + 6, -5) : ""}</g>` : ""}
-  ${gar ? `<g class="lb" transform="translate(${gar.sign[0]} ${gar.sign[1]}) scale(${K})">${sign(GARAGE, null, false)}</g>` : ""}
+  ${sp ? `<g class="lb" transform="translate(${sp.sign[0]} ${sp.sign[1]}) scale(${K})">${sign(SPEEDWAY, null, false)}${doorBadge(signSize(SPEEDWAY, null).w / 2 + 15, 16)}${o.speedNew ? newTag(signSize(SPEEDWAY, null).w / 2 + 6, -5) : ""}</g>` : ""}
   ${trainOn(L, o)}
   </svg>`;
   }
@@ -2881,15 +2864,17 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     return [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((n) => +n.toFixed(1));
   }
 
-  // where the Garage can be tapped ([x, y, w, h]), or null when the Speedway is not on show
+  // (Jaime 2026-12-27: the Garage isn't worth a building of its own) a small round door badge on the Speedway's sign,
+  // like a side button: it opens the Garage room. The Speedway itself still goes straight into the race.
+  const DOOR_ICON = `<path d="M-5.5,7 V-1.5 C-5.5,-8.5 5.5,-8.5 5.5,-1.5 V7Z" fill="#c48e58" ${S15}/><path d="M-2.2,6.5 V-1 M2.2,6.5 V-1" stroke="#9a6a44" stroke-width="1.1"/><circle cx="3.4" cy="2.6" r="1.1" fill="${INK}"/><path d="M-8,7 H8" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`;
+  const doorBadge = (x, y) => `<g transform="translate(${x.toFixed(1)} ${y})"><circle r="12.5" fill="${WOODL}" stroke="${INK}" stroke-width="2"/>${DOOR_ICON}</g>`;
+  // where the Garage badge can be tapped: a 48-unit square round the badge ([x, y, w, h]), or null without the Speedway
   function garageTap(layout) {
-    const L = layoutOf(layout), m = L.garage;
-    if (!m || !L.speedway || !speedwayOn()) return null;
-    const k = m.pos[2] * L.K, s = signSize(GARAGE, null), pad = 4;
-    const x0 = Math.min(m.pos[0] - 41 * k, m.sign[0] - s.w * L.K / 2), x1 = Math.max(m.pos[0] + 32 * k, m.sign[0] + s.w * L.K / 2);
-    const y0 = m.pos[1] - 56 * k, y1 = m.sign[1] + s.h * L.K;
-    return [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((n) => +n.toFixed(1));
+    const L = layoutOf(layout), m = L.speedway;
+    if (!m || !speedwayOn()) return null;
+    const cx = m.sign[0] + (signSize(SPEEDWAY, null).w / 2 + 15) * L.K, cy = m.sign[1] + 16 * L.K, r = 24;
+    return [cx - r, cy - r, 2 * r, 2 * r].map((n) => +n.toFixed(1));
   }
   window.TOWN_ART = { BUILDINGS, PLACES, ORDER, LAYOUTS, add, version, icon, draw, taps, spotlight, FONT, INK, museumOn, museumQ, museumTap, MUSEUM,
-    speedwayOn, speedwayTap, SPEEDWAY, garageTap, GARAGE };
+    speedwayOn, speedwayTap, SPEEDWAY, garageTap };
 })();
