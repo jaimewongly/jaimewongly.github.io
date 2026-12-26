@@ -165,7 +165,10 @@ window.KIT_ART = (() => {
     const ang = Math.atan2(s.ay, s.ax), along = Math.abs(Math.cos(ang)) > 0.7, L = along ? s.w : s.h, Wd = along ? s.h : s.w;
     ctx.save(); ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
     ctx.rotate(along ? (s.ax < 0 ? Math.PI : 0) : (s.ay < 0 ? -Math.PI / 2 : Math.PI / 2));
-    for (let x = -L / 2; x < L / 2 - 1; x += 96) { const w = Math.min(96, L / 2 - x); ctx.drawImage(SP.choc.ribbon.im, 0, 0, w, 28, x, -Wd / 2, w, Wd); }
+    // one repeating fill, not tiles side by side, so no seams show between the tiles
+    const pat = ribbon.pat || (ribbon.pat = ctx.createPattern(SP.choc.ribbon.im, 'repeat-x'));
+    ctx.scale(1, Wd / 28); ctx.translate(-L / 2, -14); ctx.fillStyle = pat; ctx.fillRect(0, 3, L, 22);
+    ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(L, 3); ctx.moveTo(0, 25); ctx.lineTo(L, 25); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke();
     ctx.restore();
   }
 
