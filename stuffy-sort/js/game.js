@@ -1,5 +1,7 @@
 // Stuffy Sort: the game. Honey oak bookcase with rules carved into each plank, four ghost seats per shelf,
 // a toy bin below. Tap a plushie then a seat (or drag). No timer, no move limit, free undo, gentle feedback.
+// Endless only (house rule, 2026-12-27: games that make their own puzzles have no numbered packs): each puzzle is made
+// fresh in the browser by js/engine.js (SHELF.generate, a few milliseconds; Hard about a tenth of a second at most).
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -78,29 +80,48 @@
   // ---------- puzzles ----------
   const LV = ["easy", "medium", "hard"];
   const FR = {}; SHELF.FRIENDS.forEach((f) => { FR[f.id] = f; });
-  function load(lv, i) {
-    const d = PACKS[lv][i];
+  // a fresh puzzle, kept in the save as { p: [friend, bow-tie colour], s: each shelf's rules, a: the answer }
+  function fresh(lv) {
+    for (let k = 0; k < 20; k++) {
+      const g = SHELF.generate(lv, (Math.random() * 2 ** 31) >>> 0, 1500);
+      if (g) return { p: g.plushies.map((x) => [x.id, x.tie]), s: g.shelves.map((sh) => sh.rules), a: g.solution.slice() };
+    }
+    return null;
+  }
+  // a saved puzzle is only used if it can still be drawn and answered
+  const okPuz = (d) => !!d && typeof d === "object" && Array.isArray(d.p) && Array.isArray(d.s) && Array.isArray(d.a) && d.p.length > 0 &&
+    d.a.length === d.p.length && d.p.every((x) => Array.isArray(x) && Object.hasOwn(FR, x[0]) && typeof x[1] === "string") &&
+    d.s.length > 0 && d.s.every((r) => Array.isArray(r) && r.every((q) => q && typeof q === "object" && typeof q.t === "string")) &&
+    d.a.every((v) => Number.isInteger(v) && v >= 0 && v < d.s.length) && (() => { try { return SHELF.isSolution(load("easy", d), d.a); } catch (e) { return false; } })();
+  function load(lv, d) {
     const plushies = d.p.map(([id, tie]) => Object.assign({}, FR[id], { tie }));
     return { level: lv, open: true, plushies, shelves: d.s.map((rules) => ({ cap: 4, rules })), solution: d.a.slice() };
   }
 
   // ---------- saved progress ----------
   const KEY = "stuffy-sort-v1";
-  const save = (() => { const b = { lv: "easy", idx: { easy: 0, medium: 0, hard: 0 }, solved: { easy: [], medium: [], hard: [] }, sound: true }; try { return Object.assign(b, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return b; } })();
+  const save = (() => { const b = { lv: "easy", cur: {}, count: {}, sound: true }; try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return Object.assign(b, o && typeof o === "object" && !Array.isArray(o) ? o : {}); } catch (e) { return b; } })();
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
   SND.on = save.sound !== false;
-  // the puzzle packs were remade with tighter shelves and mixed rules (2026-12-23): old puzzle numbers point at different
-  // puzzles now, so start the solved marks and places fresh once
-  if (save.packs !== 5) { save.idx = { easy: 0, medium: 0, hard: 0 }; save.solved = { easy: [], medium: [], hard: [] }; save.packs = 5; }
   if (save.picks !== 2) { delete save.winSound; delete save.winFx; save.picks = 2; }   // Jaime chose squeaks + heart wave: forget earlier lab tries
   if (save.winSound) SND.win = save.winSound;
   // a damaged save can't stop the game: anything unreadable goes back to the start
-  if (!save.idx || typeof save.idx !== "object") save.idx = {};
-  if (!save.solved || typeof save.solved !== "object") save.solved = {};
-  for (const lv of LV) {
-    if (!Number.isInteger(save.idx[lv])) save.idx[lv] = 0;
-    if (!Array.isArray(save.solved[lv])) save.solved[lv] = [];
+  const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
+  if (!LV.includes(save.lv)) save.lv = "easy";
+  for (const k of ["cur", "count"]) if (!isObj(save[k])) save[k] = {};
+  // endless only now (Jaime, 2026-12-27): an old save's puzzle numbers and solved marks are let go quietly; how many
+  // it solved stays, as the count the Arcade page reads
+  if ("idx" in save || "solved" in save || "packs" in save) {
+    const was = isObj(save.solved) ? save.solved : {};
+    for (const lv of LV) if (Array.isArray(was[lv]) && !(save.count[lv] > 0)) save.count[lv] = was[lv].length;
+    delete save.idx; delete save.solved; delete save.packs; delete save.owed;
   }
+  for (const lv of LV) {
+    if (!okPuz(save.cur[lv])) delete save.cur[lv];
+    if (!(Number.isInteger(save.count[lv]) && save.count[lv] >= 0)) save.count[lv] = 0;
+  }
+  if (save.owed && !(typeof save.owed === "string" && LV.includes(save.owed))) delete save.owed;
+  persist();
 
   // ---------- game state ----------
   let puz, place, seat, undoStack, sel = null, won = false, hintStep = null, hintLevel = 0;
@@ -571,17 +592,16 @@
   // ---------- the win ----------
   function win(demo) {
     won = true; sel = null; clearHint(); draw();
-    const lv = puz.level, i = save.idx[lv];
-    if (!demo && !save.solved[lv].includes(i)) save.solved[lv].push(i);
-    if (!demo) save.owed = lv + ':' + i;   // solved but not moved on from: coming back opens the next one
-    persist(); drawNum();
+    const lv = puz.level;
+    if (!demo) save.count[lv] = (save.count[lv] || 0) + 1;
+    if (!demo) save.owed = lv;   // solved but not moved on from: coming back opens a fresh one
+    persist();
     chipEls.forEach((row) => row.forEach((c) => c.classList.add("ok")));
     const F = WIN_FX[save.winFx] || WIN_FX.wave;
     if (!F.ownSound) play("win"); else buzz("medium", 0.1);   // the solve, clear of the last seat's own tap (a win sound carries its own beats)
     const wait = F.run() || 700;
     say("");
-    const left = PACKS[lv].length - save.solved[lv].length;
-    $("r-msg").textContent = left ? `Every plushie has the right seat. ${left} ${lv} puzzle${left === 1 ? "" : "s"} to go.` : `You've tucked in every ${lv} puzzle!`;
+    $("r-msg").textContent = "Every plushie has the right seat.";
     const run = RUN; setTimeout(() => { if (won && run === RUN) { $("ribbon").hidden = false; buzz("success"); } }, wait);
   }
   let RUN = 0;   // each new puzzle (or replay) stops the last win animation's timers
@@ -662,34 +682,22 @@
   };
 
   // ---------- start a puzzle ----------
-  function start(lv, i) {
+  // fresh: a new puzzle for this difficulty; otherwise its current one (a new one if it has none)
+  function start(lv, isNew) {
     delete save.owed;
-    save.lv = lv; save.idx[lv] = Math.max(0, Math.min(PACKS[lv].length - 1, i)); persist();
-    puz = load(lv, save.idx[lv]);
+    save.lv = lv;
+    if (isNew || !save.cur[lv]) { const d = fresh(lv) || fresh("easy"); if (d) save.cur[lv] = d; }
+    persist();
+    puz = load(lv, save.cur[lv]);
     place = puz.plushies.map(() => -1); seat = place.slice(); undoStack = []; sel = null; won = false;
     RUN++; $("ribbon").hidden = true; $("confetti").innerHTML = ""; stage.querySelectorAll(".fx").forEach((e) => e.remove());
-    clearHint(); build(); draw(); drawTabs(); drawNum();
-    say(lv === "easy" && save.idx.easy === 0 && !save.solved.easy.length ? "Tap a plushie, then tap a seat on a shelf that fits its rules." : "");
+    clearHint(); build(); draw(); drawTabs();
+    say(lv === "easy" && !LV.some((k) => save.count[k]) ? "Tap a plushie, then tap a seat on a shelf that fits its rules." : "");
   }
   function drawTabs() { document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.lv === save.lv))); }
-  function drawNum() {
-    const lv = save.lv, i = save.idx[lv], done = save.solved[lv].includes(i);
-    $("num").innerHTML = `${i + 1} / ${PACKS[lv].length}${done ? HOUSE_ICONS.svg("check") : ""}`;
-    $("num").setAttribute("aria-label", `Puzzle ${i + 1} of ${PACKS[lv].length}${done ? ", solved" : ""}`);
-    $("prev").disabled = i <= 0; $("nextp").disabled = i >= PACKS[lv].length - 1;
-  }
-  function nextUnsolved(lv, from) {
-    const n = PACKS[lv].length;
-    for (let k = 1; k <= n; k++) { const j = (from + k) % n; if (!save.solved[lv].includes(j)) return j; }
-    return (from + 1) % n;
-  }
 
   // ---------- buttons ----------
-  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { if (t.dataset.lv !== save.lv) start(t.dataset.lv, save.idx[t.dataset.lv]); }));
-  const arrow = (dir) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${dir < 0 ? "M12,4 L6,10 L12,16" : "M8,4 L14,10 L8,16"}" fill="none" stroke="${O}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  $("prev").innerHTML = arrow(-1); $("nextp").innerHTML = arrow(1);
-  $("prev").addEventListener("click", () => start(save.lv, save.idx[save.lv] - 1));
-  $("nextp").addEventListener("click", () => start(save.lv, save.idx[save.lv] + 1));
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { if (t.dataset.lv !== save.lv) start(t.dataset.lv); }));
   $("undo").addEventListener("click", () => {
     if (!undoStack.length || won) return;
     const u = undoStack.pop(); place = u.place; seat = u.seat; sel = null; clearHint(); buzz("light"); draw(); check(); say("");
@@ -700,8 +708,8 @@
     say("Everyone's back in the toy bin. Undo brings them back.");
   });
   $("hint").addEventListener("click", hint);
-  $("again").addEventListener("click", () => start(save.lv, save.idx[save.lv]));
-  $("next").addEventListener("click", () => start(save.lv, nextUnsolved(save.lv, save.idx[save.lv])));
+  $("again").addEventListener("click", () => start(save.lv));
+  $("next").addEventListener("click", () => start(save.lv, true));
   // Admire it: hide the card to look at the finished bookcase; the bubble offers the card back, or the next puzzle
   $("admire").addEventListener("click", () => {
     $("ribbon").hidden = true;
@@ -731,9 +739,8 @@
   });
 
   // ---------- go ----------
-  // left after a win (often on the card): on to the next puzzle, as the card's Next puzzle would have
-  { const lv = LV.includes(save.lv) ? save.lv : "easy", i = save.idx[lv] || 0;
-    start(lv, save.owed === lv + ":" + i ? nextUnsolved(lv, i) : i); }
+  // left after a win (often on the card): on to a fresh puzzle, as the card's Next puzzle would have
+  start(save.lv, save.owed === save.lv);
   requestAnimationFrame(fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   // In the iOS app the notch and home-bar insets arrive a moment after the page loads, with no resize event: the
@@ -748,8 +755,7 @@
   // demoWin plays a win on the current puzzle without counting it (used for recording the win)
   function demoWin(k) {
     if (k) save.winFx = k;
-    const lv = save.lv, i = save.idx[lv];
-    start(lv, i);
+    start(save.lv);
     const used = puz.shelves.map(() => 0);
     puz.solution.forEach((s, j) => { place[j] = s; seat[j] = used[s]++; });
     draw(); setTimeout(() => win(true), 380);

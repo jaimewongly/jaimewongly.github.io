@@ -557,7 +557,7 @@ window.ARCADE_GAMES = [
   // Stuffy Sort (2026-12-23): plushies onto a honey oak bookcase by the rules carved in each shelf; progress: puzzles solved
   { id: "stuffy-sort", name: "Stuffy Sort", url: "/stuffy-sort/", img: "img/stuffy-sort.jpg", blurb: "Tuck every plushie onto the right shelf, following the rules carved into each plank.", color: "#e8e6f4", tags: ["puzzle", "cozy"],
     read(s) {
-      const d = s.json("stuffy-sort-v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
+      const d = s.json("stuffy-sort-v1"), n = d && d.count ? s.vals(d.count).reduce((a, v) => a + (+v || 0), 0) : d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;   // endless count since 2026-12-27 (an unopened old save still has its solved lists)
       return { stats: [n && `${n} solved`] };
     } },
   // Sweet Sleuth (2026-12-23): a chocolate code-breaker at Pudding's shop; progress: boxes guessed, a game in progress
