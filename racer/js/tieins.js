@@ -17,6 +17,8 @@
 //     Snowy cottage (with its snowman) on the way home.
 //   Aloha Volcano Island: the museum aquarium's own sea turtle (arcade/js/museum-fish.js) on the black-sand beach and
 //     paddling in the shallows (js/scenery-volcano.js bakes it only while the island is raced), and Little Lagoons' crabs.
+//   Crystal Gem Mine: Sparkle Swap's own Gem Buddies (../sparkle-swap/js/gems.js), riding in the carts of gems, in the
+//     crossing carts and on the ore heap at Crystal Junction (js/scenery-mine.js draws them; its own gems if not read).
 // Rule (Jaime, 2026-12-25): no cast friends as roadside scenery (friends standing by the road look strange), and every
 // nod has to fit its course (no cookie stand in the Wild West).
 // The other games keep their drawings on window.ART too, so each file runs here against a stand-in window and only its
@@ -251,12 +253,21 @@ window.TIEINS = (() => {
     if (SEA.ready) SEA.ready(out);
   }
 
+  // ---------- Sparkle Swap: the Gem Buddies (little cut gems with faces), small, for the mine's carts ----------
+  const GEMS = { faces: null };
+  async function gemBuddies(GM) {
+    if (!GM || !GM.markup || !GM.KINDS) return;
+    const out = [];
+    for (const k of GM.KINDS) { const c = await img(GM.markup("faces", k), 64, 64); if (c) out.push(A.mips(c)); }
+    if (out.length) GEMS.faces = out;
+  }
+
   async function load(gameSP, WORLD_W) {
     const [LL, MP, TG, CS, TW, MF] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/town-art.js", "../arcade/js/museum-fish.js"].map(borrow));
-    const TH = await borrowTrain();
+    const TH = await borrowTrain(), GM = await borrow("../sparkle-swap/js/gems.js");
     await Promise.all([
       lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), tiles(TG && TG.ART).catch(() => {}),
-      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}),
+      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}), gemBuddies(GM && GM.GEMS).catch(() => {}),
     ]);
     if (window.SCENE && SCENE.vividAll && !/[?&]soft\b/.test(location.search)) {   // the same bolder colours as the rest
       const flat = {}; let n = 0;
@@ -298,5 +309,5 @@ window.TIEINS = (() => {
     return true;
   }
 
-  return { load, draw, SP, CAKES, SEA };
+  return { load, draw, SP, CAKES, SEA, GEMS };
 })();

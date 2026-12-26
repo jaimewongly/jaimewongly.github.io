@@ -8,7 +8,7 @@
   const TRACKS = window.TRACKS && window.TRACKS.length ? window.TRACKS : [TRACK];
   let T = TRACKS[0];
   const A = ART, SEG = T.SEG;
-  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE, jungle: window.JUNGLE || window.SCENE, treetop: window.TREETOP || window.SCENE, pasta: window.PASTA || window.SCENE, dessert: window.DESSERT || window.SCENE, farm: window.FARM || window.SCENE, volcano: window.VOLCANO || window.SCENE, pirate: window.PIRATE || window.SCENE, blossom: window.BLOSSOM || window.SCENE, sea: window.SEA || window.SCENE, snow: window.SNOWY || window.SCENE };
+  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE, jungle: window.JUNGLE || window.SCENE, treetop: window.TREETOP || window.SCENE, pasta: window.PASTA || window.SCENE, dessert: window.DESSERT || window.SCENE, farm: window.FARM || window.SCENE, volcano: window.VOLCANO || window.SCENE, pirate: window.PIRATE || window.SCENE, blossom: window.BLOSSOM || window.SCENE, sea: window.SEA || window.SCENE, mine: window.MINE || window.SCENE, snow: window.SNOWY || window.SCENE };
   if (window.FAIRGROUND) THEMES.fair = window.FAIRGROUND;   // the Fairground (js/scenery-fair.js)
   const J = window.JUMPS || null;   // airborne jumps (js/jumps.js): only tracks with T.jumps use them
   const TH = () => THEMES[T.theme] || SCENE;
@@ -112,7 +112,7 @@
     loadTheme(T.theme);   // the chosen track's world, ready for the menu and the race
   }
   // ---------- one world's pictures at a time ----------
-  const WORLD_BAKE = { harbour: "SEASIDE", west: "WEST", fair: "FAIRGROUND", mountain: "MOUNTAIN", jungle: "JUNGLE", sky: "SKYWORLD", treetop: "TREETOP", pasta: "PASTA", dessert: "DESSERT", farm: "FARM", volcano: "VOLCANO", pirate: "PIRATE", blossom: "BLOSSOM", sea: "SEA", snow: "SNOWY" };
+  const WORLD_BAKE = { harbour: "SEASIDE", west: "WEST", fair: "FAIRGROUND", mountain: "MOUNTAIN", jungle: "JUNGLE", sky: "SKYWORLD", treetop: "TREETOP", pasta: "PASTA", dessert: "DESSERT", farm: "FARM", volcano: "VOLCANO", pirate: "PIRATE", blossom: "BLOSSOM", sea: "SEA", mine: "MINE", snow: "SNOWY" };
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }

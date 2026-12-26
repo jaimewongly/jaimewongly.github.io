@@ -35,6 +35,7 @@ window.TREASURES = (() => {
     { id: "sakura", name: "Golden Sakura Blossoms", one: "golden sakura blossom", world: "Cherry Blossom Valley", tracks: ["blossom"], pitch: 1.08 },
     { id: "shell", name: "Golden Seashells", one: "golden seashell", world: "Under the Sea Tunnel", tracks: ["sea"], pitch: 1.08 },
     { id: "bell", name: "Golden Sleigh Bells", one: "golden sleigh bell", world: "Snowy Holiday Village", tracks: ["snow"], pitch: 1.16 },
+    { id: "gem", name: "Rainbow Gems", one: "rainbow gem", world: "Crystal Gem Mine", tracks: ["mine"], pitch: 1.24 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -361,9 +362,30 @@ window.TREASURES = (() => {
       for (const [x, y] of [[47, 38], [53, 38], [50, 41]]) { ell(g, x, y, 2.6, 2.6); g.fillStyle = "#ff6b6b"; g.fill(); outline(g, L * 0.4); }
     },
   };
+  ART.gem = function (g, L) {
+    // a rainbow gem: a plump brilliant cut seen from the side, its crown facets in five jewel colours (ruby, topaz,
+    // emerald, sapphire, amethyst), a pale table on top, the pavilion coming to a point, and a white sparkle
+    const all = [[16, 40], [30, 24], [70, 24], [84, 40], [50, 86]];
+    const COL = [["#f0606f", "#c8414f"], ["#ffcb3d", "#e3a21e"], ["#4cc386", "#2c9963"], ["#4f9bf0", "#2f70c6"], ["#a06ce0", "#7647b6"]];
+    const body = () => roundPoly(g, all, [3, 3, 3, 3, 4]);
+    body(); g.fillStyle = COL[0][0]; g.fill();
+    g.save(); body(); g.clip();
+    const xs = [16, 30, 43, 57, 70, 84];   // the pavilion: five long facets down to the point, each its own colour
+    for (let k = 0; k < 5; k++) { poly(g, [[xs[k], 40], [xs[k + 1], 40], [50, 88]]); g.fillStyle = COL[k][k % 2]; g.fill(); }
+    const tx = (x) => 30 + (x - 16) / 68 * 40;   // the crown: a band of lighter facets up to the table
+    for (let k = 0; k < 5; k++) { poly(g, [[xs[k], 40], [xs[k + 1], 40], [tx(xs[k + 1]), 24], [tx(xs[k]), 24]]); g.fillStyle = COL[(k + 2) % 5][0]; g.fill(); }
+    g.fillStyle = "rgba(255,255,255,.32)"; poly(g, [[16, 40], [30, 40], [50, 88]]); g.fill();
+    g.restore();
+    poly(g, [[36, 24], [64, 24], [60, 31], [40, 31]]); g.fillStyle = "#f3ecff"; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = L * 0.4; g.stroke();
+    g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = L * 0.42; g.beginPath(); g.moveTo(16, 40); g.lineTo(84, 40);
+    for (const x of [30, 43, 57, 70]) { g.moveTo(x, 40); g.lineTo(50, 86); }
+    for (const x of [30, 43, 57, 70]) { g.moveTo(x, 40); g.lineTo(tx(x), 24); } g.stroke();
+    body(); outline(g, L);
+    shine(g, 28, 36, 5, 2.6, -0.6); shine(g, 36, 52, 3, 7, 0.4);
+  };
   const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, bell: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], bell: [88, 16] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], gem: [84, 20], bell: [88, 16] };
 
   function draw(g, id, s, o) {
     o = o || {};
