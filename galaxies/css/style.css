@@ -89,16 +89,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .eye-blink { animation: blink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes blink { 0%, 93%, 100% { transform: scaleY(1) } 96% { transform: scaleY(.12) } }
 
-/* ---------- mode cards + option rows ---------- */
-.pm-modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: min(100%, 480px); margin: 10px auto 0; }
-.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 10px; text-align: left; cursor: pointer;
-  border: 2.5px solid var(--outline); border-radius: 16px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 #d3c2ad; }
-.pm-card .nm { padding-right: 20px; font-size: 16px; font-weight: 600; line-height: 1.25; display: flex; align-items: center; gap: 4px; }
-.pm-card .ds { font-size: 12px; color: var(--ink-soft); line-height: 1.2; }
-.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
-.pm-card.on .ds { color: #fff; opacity: .92; }
-.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 18px; height: 18px; border-radius: 50%;
-  background: #fff; color: var(--accent-deep); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+/* ---------- option rows (size and difficulty) ---------- */
 .optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 480px); margin: 8px auto 0; }
 .optrow .lb { flex: 0 0 70px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
 .tabs { display: flex; gap: 6px; justify-content: flex-start; margin: 0; flex-wrap: wrap; }
@@ -188,8 +179,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 .btn.ghost { background: var(--cream); color: var(--ink); min-height: 44px; min-width: 132px; padding: 0 16px; font-size: 16px; box-shadow: 0 3px 0 #d3c2ad; }
 .btn:disabled { opacity: .45; cursor: default; }
-.btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #d3c2ad; }
-.btn.primary:active:not(:disabled), .tab.active:active, .pm-card.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.btn:active:not(:disabled), .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #d3c2ad; }
+.btn.primary:active:not(:disabled), .tab.active:active { box-shadow: 0 1px 0 var(--accent-deep); }
 .tabs.small .tab.active:active { box-shadow: 0 1px 0 var(--accent-2-deep); }
 .hint { margin: 8px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; }
 
@@ -229,9 +220,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
-  .pm-card { padding: 5px 8px; }
-  .pm-card .nm { font-size: 14.5px; }
-  .pm-card .ds { font-size: 11px; }
   .tab { padding: 0 10px; font-size: 15px; min-height: 36px; }
   .status { margin: 8px 0 2px; gap: 6px; }
   .pill { font-size: 16px; padding: 1px 9px; min-height: 32px; }
@@ -240,7 +228,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hint { font-size: 13.5px; margin-top: 6px; }
   .board { border-width: 2.5px; border-radius: 14px; }
 }
-@media (max-height: 700px) { .hint { display: none; } .hf-tag, .pm-card .ds { display: none; } }   /* short phones: the board keeps its room */
+@media (max-height: 700px) { .hint { display: none; } .hf-tag { display: none; } }   /* short phones: the board keeps its room */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
@@ -260,10 +248,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
    choices and buttons grow with it ---------- */
 .side { display: contents; }   /* the two side groups only change the layout on an iPad on its side */
 @media (min-width: 700px) and (min-height: 700px) {
-  .pm-modes, .optrow { width: min(100%, 580px); }
-  .pm-card { padding: 8px 12px; }
-  .pm-card .nm { font-size: 19px; }
-  .pm-card .ds { font-size: 14px; }
+  .optrow { width: min(100%, 580px); }
   .optrow .lb { flex-basis: 86px; font-size: 16px; }
   .tab { min-height: 44px; padding: 0 16px; font-size: 18.5px; }
   .pill { font-size: 19px; min-height: 40px; padding: 2px 14px; }
@@ -289,7 +274,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .side-l { align-items: flex-end; }
   .side-r { align-items: flex-start; }
   .side-l > *, .side-r > * { width: min(100%, 340px); margin: 0; }
-  .side-l .pm-modes { grid-template-columns: 1fr; gap: 8px; }
+
   .side-l .optrow { flex-direction: column; align-items: flex-start; gap: 6px; }
   .side-l .optrow .lb { flex: none; }
   .side-l .status { justify-content: flex-start; flex-wrap: wrap; }
@@ -308,13 +293,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .controls { gap: 4px; flex-wrap: nowrap; }
   .controls .btn { padding: 0 6px; font-size: 14.5px; white-space: nowrap; }
 }
-/* the narrowest phones (320px): the three play cards fit the row, so the page isn't wider than the screen */
-@media (max-width: 345px) {
-  .pm-modes { gap: 5px; }
-  .pm-card { padding: 5px 6px; }
-  .pm-card .nm { font-size: 13.5px; gap: 3px; padding-right: 19px; }
-  .pm-card.on::after { right: 4px; }
-}
+
 /* short screens (a 320x568 phone, or any phone held sideways): the board keeps its smallest size, so the page
    scrolls down to the buttons instead of hiding them under the board or below the screen */
 @media (max-height: 620px) {
@@ -326,4 +305,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
 .tab { position: relative; }
 .tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
-.pm-card::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
+
