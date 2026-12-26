@@ -147,12 +147,14 @@
   ];
   // rugs: real woven rugs in muted, room-friendly tones (Jaime: the old ones were "an eyesore"). a field, b motif,
   // c second motif / guard, d border ground. style picks the weave: kilim, persian, braided, flatweave, oushak
+  // rugs: the shared kit's woven rugs in muted palettes for this room (pal: b border, g guard, f field, m motif,
+  // a accent, e light, fr fringe; braided cols: [colour, darker] x3)
   const RUGS = [
-    { id: "kilim", name: "Madder Kilim", style: "kilim", a: "#a8604a", b: "#56657a", c: "#c9a45a", d: "#e6dac0" },
-    { id: "indigo", name: "Indigo Persian", style: "persian", a: "#56657a", b: "#9a5a48", c: "#e6dac0", d: "#8a9aa8" },
-    { id: "sage", name: "Sage Braided", style: "braided", a: "#8a9a72", b: "#d9cfb2", c: "#6e7a55", d: "#b59a7a", oval: true },
-    { id: "ochre", name: "Ochre Flatweave", style: "flatweave", a: "#a8604a", b: "#7a5a42", c: "#e6dac0", d: "#c9a45a" },
-    { id: "rose", name: "Faded Rose Oushak", style: "oushak", a: "#c99a8c", b: "#ece2cc", c: "#7d8a62", d: "#a8706a" },
+    { id: "kilim", name: "Madder Kilim", style: "kilim", pal: { b: "#7e4a38", g: "#e0d2b0", f: "#a8604a", m: "#56657a", a: "#c9a45a", e: "#e6dac0", fr: "#e0d2b0" } },
+    { id: "indigo", name: "Indigo Medallion", style: "persian", motif: "lobed", pal: { b: "#7e4a38", g: "#e0d2b0", f: "#56657a", m: "#c4a066", a: "#a65e48", e: "#e6d8b8", fr: "#e0d2b0" } },
+    { id: "sage", name: "Sage Braided", style: "braided", cols: [["#8a9a72", "#6e7a55"], ["#d9cfb2", "#b9ae90"], ["#b59a7a", "#937a5c"]] },
+    { id: "ochre", name: "Ochre Runner", style: "runner", pal: { b: "#4f5f82", g: "#efe2c2", f: "#c9a45a", m: "#7a5a42", a: "#a8604a", e: "#f4ead0", fr: "#efe2c2" } },
+    { id: "rose", name: "Faded Rose", style: "persian", motif: "sun", pal: { b: "#7d8a62", g: "#ece2cc", f: "#c99a8c", m: "#ece2cc", a: "#a8706a", e: "#f4ead0", fr: "#e6dac0" } },
   ];
   const SNACKS = [
     { id: "cookies", name: "Milk and Cookies" }, { id: "berries", name: "Strawberries" }, { id: "cocoa", name: "Hot Cocoa" },
@@ -357,104 +359,15 @@
     return s;
   }
 
-  // ---------- the rug, flat on the floor in perspective: a trapezoid from (x0..x1 at y0) to (X0..X1 at y1) ----------
-  // Every motif is drawn in the rug's own flat space (RW x RD) and mapped onto the floor, so borders, medallions and
-  // diamonds all foreshorten correctly. A soft weft texture runs across; linen fringe on both short (left, right) ends.
-  function rug(o, api, x0 = 50, x1 = 334, y0 = 532, X0 = 14, X1 = 372, y1 = 602) {
-    const cl = api.uid("rc"), RW = 330, RD = 190, B = 26, G = 6;
-    const lerp = (a, b, t) => a + (b - a) * t;
-    const at = (x, y) => { const u = x / RW, v = y / RD; return [lerp(lerp(x0, x1, u), lerp(X0, X1, u), v), lerp(y0, y1, v)]; };
-    const fx = (q) => q.map((n) => n.toFixed(1)).join(",");
-    const P = (pts) => "M" + pts.map(([x, y]) => fx(at(x, y))).join(" L") + "Z";
-    const rect = (x, y, w, h) => P([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
-    const ring = (cx, cy, rx, ry, n = 36, lobe = 0) => P(Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2, k = 1 + lobe * Math.cos(t * 12); return [cx + rx * k * Math.cos(t), cy + ry * k * Math.sin(t)]; }));
-    const dia = (cx, cy, w, h) => P([[cx, cy - h], [cx + w, cy], [cx, cy + h], [cx - w, cy]]);
-    // a stepped (kilim) diamond: stair-stepped edges, k steps a side
-    const stepD = (cx, cy, w, h, k = 4) => {
-      const q = [];
-      for (let i = 0; i < k; i++) q.push([i * w / k, -h + i * h / k], [(i + 1) * w / k, -h + i * h / k]);
-      q.push([w, 0]);
-      const r = q.slice().reverse();
-      const all = [...q, ...r.slice(1).map(([x, y]) => [x, -y]), ...q.slice(1).map(([x, y]) => [-x, -y]), ...r.slice(1, -1).map(([x, y]) => [-x, y])];
-      return P(all.map(([x, y]) => [cx + x, cy + y]));
-    };
-    const fill = (d, c, extra = "") => `<path d="${d}" fill="${c}" ${extra}/>`;
-    const line = (pts, c, w = 1.4, op = 1) => `<path d="M${pts.map(([x, y]) => fx(at(x, y))).join(" L")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${op}" stroke-linejoin="round" stroke-linecap="round"/>`;
-    const leafAt = (x, y, ang, k, c) => { const t = ang * Math.PI / 180, ca = Math.cos(t), sa = Math.sin(t), pt = (a, b) => [x + a * ca - b * sa, y + a * sa + b * ca]; return fill(P([pt(0, 0), pt(4 * k, -3 * k), pt(9 * k, 0), pt(4 * k, 3 * k)]), c); };
-    if (o.style === "braided") {
-      // a braided oval: seven coils of plaited strands; each coil has slanted strand marks crossing it
-      const cx = RW / 2, cy = RD / 2, n = 7, cols = [o.c, o.a, o.b, o.d, o.a, o.c, o.b];
-      let s = fill(ring(cx, cy + 6, RW / 2, RD / 2, 48), "#5a3e2a", 'opacity=".16"');
-      for (let i = 0; i < n; i++) {
-        const f = 1 - i / n, m = Math.round(64 * f) + 10, w = 1 / n;
-        s += fill(ring(cx, cy, RW / 2 * f, RD / 2 * f, 48), cols[i], i === 0 ? S(1.8) : `stroke="#3a2a1a" stroke-opacity=".25" stroke-width="1.1"`);
-        for (let j = 0; j < m; j++) {
-          const t = j / m * Math.PI * 2, t2 = t + Math.PI * 1.4 / m, r1 = f - w * .15, r2 = f - w * .85;
-          s += line([[cx + RW / 2 * r1 * Math.cos(t), cy + RD / 2 * r1 * Math.sin(t)], [cx + RW / 2 * r2 * Math.cos(t2), cy + RD / 2 * r2 * Math.sin(t2)]], j % 2 ? "#fff3d6" : "#3a2a1a", 1.7, j % 2 ? .3 : .16);
-        }
-      }
-      return s + fill(ring(cx, cy, RW / 2 * .14, RD / 2 * .14, 24), o.d, `stroke="#3a2a1a" stroke-opacity=".25" stroke-width="1.1"`);
-    }
-    const shape = P([[0, 0], [RW, 0], [RW, RD], [0, RD]]);
-    const field = rect(B + G, B + G, RW - 2 * (B + G), RD - 2 * (B + G));
-    let s = fill(P([[-2, 8], [RW + 2, 8], [RW + 2, RD + 5], [-2, RD + 5]]), "#5a3e2a", 'opacity=".16"');
-    // fringe on both short ends, linen tassels under the rug's edge
-    for (let i = 0; i <= 14; i++) { const y = 6 + i * (RD - 12) / 14, [ax, ay] = at(0, y), [bx, by] = at(RW, y); s += `<path d="M${ax.toFixed(1)},${ay.toFixed(1)} l-7,${(i % 2) * 1.5} M${bx.toFixed(1)},${by.toFixed(1)} l7,${(i % 2) * 1.5}" stroke="${LINEN2}" stroke-width="1.8" stroke-linecap="round"/>`; }
-    s += `<defs><clipPath id="${cl}"><path d="${shape}"/></clipPath></defs><g clip-path="url(#${cl})">` + fill(shape, o.d);
-    if (o.style === "kilim") {
-      // border: cream ground with running rows of small stepped diamonds; an ochre guard stripe; a madder field
-      for (let x = 14; x < RW; x += 24) s += fill(stepD(x, B / 2, 7, 8, 3), x % 48 < 24 ? o.b : o.a) + fill(stepD(x, RD - B / 2, 7, 8, 3), x % 48 < 24 ? o.b : o.a);
-      for (let y = 46; y < RD - 36; y += 33) s += fill(stepD(B / 2, y, 7, 8, 3), o.b) + fill(stepD(RW - B / 2, y, 7, 8, 3), o.b);
-      s += fill(rect(B, B, RW - 2 * B, RD - 2 * B), o.c) + fill(field, o.a);
-      // three big stepped guls, each nested twice with a heart, little hooks at the points
-      [[RW * .25, o.b, o.c], [RW * .5, o.c, o.b], [RW * .75, o.b, o.c]].forEach(([x, c1, c2]) => {
-        s += fill(stepD(x, RD / 2, 38, 50, 5), o.d) + fill(stepD(x, RD / 2, 31, 41, 5), c1) + fill(stepD(x, RD / 2, 19, 26, 4), c2) + fill(stepD(x, RD / 2, 8, 11, 2), o.a);
-        [[0, -55], [0, 55], [-43, 0], [43, 0]].forEach(([dx, dy]) => { s += fill(rect(x + dx - 3, RD / 2 + dy - 4, 6, 8), c1); });
-      });
-      [RW * .375, RW * .625].forEach((x) => [RD * .3, RD * .7].forEach((y) => { s += fill(rect(x - 8, y - 2.5, 16, 5), o.d) + fill(rect(x - 2.5, y - 8, 5, 16), o.d); }));
-    } else if (o.style === "persian") {
-      // border: madder ground with a cream vine of rosettes, a blue-grey guard; an indigo field
-      s += fill(shape, o.b);
-      const vp = (h, f, len) => Array.from({ length: Math.round(len / 6) + 1 }, (_, i) => { const t = i * 6, w = Math.sin(t / 22 * Math.PI) * 5; return h ? [t, f + w] : [f + w, t]; });
-      s += line(vp(true, B / 2, RW), o.c, 1.6, .9) + line(vp(true, RD - B / 2, RW), o.c, 1.6, .9) + line(vp(false, B / 2, RD), o.c, 1.6, .9) + line(vp(false, RW - B / 2, RD), o.c, 1.6, .9);
-      const rosette = (x, y) => fill(dia(x, y, 3, 6), o.c) + fill(dia(x, y, 6, 3), o.c) + fill(dia(x, y, 2, 2), o.a);
-      for (let x = 22; x < RW; x += 44) s += rosette(x, B / 2) + rosette(x, RD - B / 2);
-      for (let y = 52; y < RD - 40; y += 43) s += rosette(B / 2, y) + rosette(RW - B / 2, y);
-      s += fill(rect(B - 2, B - 2, RW - 2 * B + 4, RD - 2 * B + 4), o.d) + fill(field, o.a);
-      const cx = RW / 2, cy = RD / 2;
-      [[B + G, B + G], [RW - B - G, B + G], [B + G, RD - B - G], [RW - B - G, RD - B - G]].forEach(([x, y]) => { s += fill(ring(x, y, 40, 30, 36, .05), o.c) + fill(ring(x, y, 28, 20, 36), o.b) + fill(ring(x, y, 14, 10, 24), o.d); });
-      s += [-1, 1].map((k) => fill(dia(cx + k * 72, cy, 14, 10), o.c) + fill(dia(cx + k * 72, cy, 6, 4), o.b)).join("");
-      s += fill(ring(cx, cy, 58, 46, 72, .06), o.c) + fill(ring(cx, cy, 48, 37, 72, .05), o.b) + fill(ring(cx, cy, 34, 26, 48), o.d) + fill(ring(cx, cy, 22, 17, 48, .08), o.c);
-      s += [0, 45, 90, 135, 180, 225, 270, 315].map((r) => { const t = r * Math.PI / 180; return fill(P([[cx, cy], [cx + Math.cos(t + .3) * 14, cy + Math.sin(t + .3) * 11], [cx + Math.cos(t) * 20, cy + Math.sin(t) * 15], [cx + Math.cos(t - .3) * 14, cy + Math.sin(t - .3) * 11]]), o.b); }).join("");
-      [[96, 60], [96, 130], [234, 60], [234, 130]].forEach(([x, y]) => { s += line([[x - 9, y + 6], [x, y], [x + 9, y + 6]], o.d, 1.6) + fill(dia(x, y - 3, 3, 5), o.d); });
-    } else if (o.style === "flatweave") {
-      // border: a running sawtooth band; an ochre field with a brown diamond lattice, madder stepped diamonds inside
-      s += fill(shape, o.b);
-      for (let x = 0; x < RW; x += 16) s += fill(P([[x, B - 4], [x + 8, 6], [x + 16, B - 4]]), o.d) + fill(P([[x, RD - B + 4], [x + 8, RD - 6], [x + 16, RD - B + 4]]), o.d);
-      for (let y = 22; y < RD - 30; y += 16) s += fill(P([[B - 4, y], [6, y + 8], [B - 4, y + 16]]), o.d) + fill(P([[RW - B + 4, y], [RW - 6, y + 8], [RW - B + 4, y + 16]]), o.d);
-      s += fill(rect(B - 2, B - 2, RW - 2 * B + 4, RD - 2 * B + 4), o.c) + `<g clip-path="url(#${cl}f)">` + fill(field, o.d);
-      const cw = 46, ch = 46;
-      for (let r = 0; r * ch <= RD; r++) for (let c = -1; c * cw <= RW + cw; c++) {
-        const x = c * cw + (r % 2 ? cw / 2 : 0) + B, y = r * ch + B + G;
-        s += fill(dia(x, y, cw / 2, ch / 2), "none", `stroke="${o.b}" stroke-width="2.2" stroke-linejoin="round"`) + fill(stepD(x, y, 11, 13, 3), o.a) + fill(dia(x, y, 3.5, 4.5), o.c);
-      }
-      s += `</g>`;
-      s = s.replace(`<defs><clipPath id="${cl}">`, `<defs><clipPath id="${cl}f"><path d="${field}"/></clipPath><clipPath id="${cl}">`);
-    } else {
-      // oushak: a sage border with a leafy vine, a dusty rose field, an open octagon medallion with a rose
-      s += fill(shape, o.c);
-      for (let x = 10; x < RW - 10; x += 22) s += line([[x, B / 2 + 4], [x + 11, B / 2 - 4], [x + 22, B / 2 + 4]], o.b, 1.4, .8) + leafAt(x + 11, B / 2 - 4, -30, 1, o.b) + line([[x, RD - B / 2 - 4], [x + 11, RD - B / 2 + 4], [x + 22, RD - B / 2 - 4]], o.b, 1.4, .8) + leafAt(x + 11, RD - B / 2 + 4, 30, 1, o.b);
-      for (let y = 34; y < RD - 40; y += 26) s += leafAt(B / 2 - 4, y, 90, 1, o.b) + leafAt(RW - B / 2 + 4, y, 90, 1, o.b);
-      s += fill(rect(B - 2, B - 2, RW - 2 * B + 4, RD - 2 * B + 4), o.d) + fill(field, o.a);
-      const cx = RW / 2, cy = RD / 2, oct = (r, rr) => P(Array.from({ length: 8 }, (_, i) => { const t = (i + .5) / 8 * Math.PI * 2; return [cx + Math.cos(t) * r, cy + Math.sin(t) * rr]; }));
-      s += fill(oct(64, 52), o.b) + fill(oct(54, 43), o.a) + fill(oct(30, 24), o.b);
-      s += [0, 90, 180, 270].map((r) => { const t = r * Math.PI / 180; return fill(ring(cx + Math.cos(t) * 9, cy + Math.sin(t) * 7, 9, 7, 20), o.d); }).join("") + fill(ring(cx, cy, 6, 5, 16), o.a) + leafAt(cx + 17, cy + 4, 20, 1.5, o.c) + leafAt(cx - 17, cy - 4, 200, 1.5, o.c);
-      [[78, 62], [252, 62], [78, 128], [252, 128]].forEach(([x, y], i) => { s += leafAt(x, y, i * 90 + 20, 1.6, o.c) + leafAt(x, y, i * 90 + 110, 1.6, o.c) + leafAt(x, y, i * 90 + 200, 1.6, o.c) + fill(ring(x, y, 4, 3, 12), o.d); });
-    }
-    // the weave: a soft weft texture across the whole rug, and a faint shade toward the far (bed) side
-    for (let y = 3; y < RD; y += 4.5) s += line([[0, y], [RW, y]], Math.round(y / 4.5) % 2 ? "#3a2a1a" : "#fff3d6", .8, Math.round(y / 4.5) % 2 ? .07 : .09);
-    s += fill(rect(0, 0, RW, RD * .2), "#3a2a1a", 'opacity=".06"') + `</g>` + fill(shape, "none", S(1.8));
-    return s;
+  // ---------- the rug: the shared woven rug kit (COZY_ROOMS.refined.rug, rooms11), so every room's rugs match ----------
+  // The rug lies on the floor as a trapezoid, x0..x1 along its far edge at y0 and X0..X1 along its near edge at y1.
+  // Each option picks the kit's weave (kilim, persian, runner, braided) and a muted palette for this room.
+  function rug(o, api, x0 = 50, x1 = 334, y0 = 532, X0 = 14, X1 = 372, y1 = 602, depth = 190) {
+    const K = R.refined && R.refined.rug;
+    if (!K) return "";
+    const cx = (x0 + x1 + X0 + X1) / 4, cy = (y0 + y1) / 2, wFar = x1 - x0, wNear = X1 - X0, h = y1 - y0;
+    if (o.style === "braided") return K({ style: "braided", cx, cy, rx: (wNear + wFar) / 4, ry: h / 2, cols: o.cols, n: 9 });
+    return K({ style: o.style, cx, cy, wFar, wNear, h, depth, bw: o.bw || 14, n: 3, motif: o.motif, pal: o.pal });
   }
 
   // the room's wallpaper drawer, shared so the Hamster Visit shows the same wall as the room
@@ -718,7 +631,7 @@
   const floorTile = (o, api) => { const id = api.uid("fc"); return `<defs><clipPath id="${id}"><rect x="6" y="6" width="68" height="68" rx="12"/></clipPath></defs><g clip-path="url(#${id})"><rect x="6" y="6" width="68" height="68" fill="#b9c4a0"/>` +
     `<rect x="6" y="30" width="68" height="44" fill="${o.a}"/><path d="M26,30 L18,74 M46,30 L48,74 M66,30 L78,74" stroke="${o.b}" stroke-width="2"/><path d="M26,30 L18,74 L48,74 L46,30Z" fill="${o.c}" opacity=".45"/><path d="M30,50 H46 M50,62 H70" stroke="${o.b}" stroke-width="1.6"/><rect x="2" y="25" width="76" height="6" fill="${WOOD.walnut[0]}" ${S(1.6)}/></g>` +
     `<rect x="6" y="6" width="68" height="68" rx="12" fill="none" ${S(2.2)}/>`; };
-  const rugTile = (o, api) => rug(o, api, 14, 66, 22, 6, 74, 62);
+  const rugTile = (o, api) => rug(o, api, 12, 68, 20, 6, 74, 62, 48);
   const snackTile = (o) => mute(snack(o.id, 40, 66, 1.12));
   const sockTile = (o) => sock(o, 12, 4, 1.7);
   const hamsterTile = (o) => hamster(o, 40, 66, 62);
