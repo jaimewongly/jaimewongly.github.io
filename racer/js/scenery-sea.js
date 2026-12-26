@@ -704,6 +704,48 @@ window.SEA = (() => {
       scallop(g, c, c + 28, 36, CREAM, CORALL, null, 3, 6);
     }, 1);
   }
+  // the dome hall's pearl lamps: a scalloped stone foot, a twisted gold post, a ring of little hanging shells, and an
+  // open scallop shell at the top cupping a great pearl (it glows live)
+  const PL = { w: 240, h: 1000, pearl: [120, 118, 46] };
+  function pearlLamp() {
+    return bake(PL.w, PL.h, (g) => {
+      shadow(g, 120, 992, 92, 7);
+      g.beginPath(); g.moveTo(40, 990); g.quadraticCurveTo(50, 920, 92, 900); g.lineTo(148, 900); g.quadraticCurveTo(190, 920, 200, 990); g.closePath(); fs(g, STONE, 6);
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(66 + k * 36, 960, 13, Math.PI, 0); g.strokeStyle = STONED; g.lineWidth = 4; g.stroke(); }
+      rr(g, 84, 884, 72, 26, 8); fs(g, GOLDD, 5);
+      rr(g, 104, 200, 32, 690, 12); fs(g, GOLD, 6);   // the post, a spiral of darker gold twisting up it
+      g.save(); rr(g, 104, 200, 32, 690, 12); g.clip(); g.strokeStyle = GOLDD; g.lineWidth = 9;
+      for (let y = 220; y < 900; y += 46) { g.beginPath(); g.moveTo(100, y + 24); g.lineTo(140, y - 6); g.stroke(); }
+      g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(108, 200, 7, 690); g.restore();
+      rr(g, 76, 470, 88, 22, 9); fs(g, GOLD, 5);   // the ring, its little shells on gold threads
+      for (const [x, l] of [[84, 54], [120, 70], [156, 54]]) { g.beginPath(); g.moveTo(x, 490); g.lineTo(x, 490 + l); g.strokeStyle = O; g.lineWidth = 3; g.stroke(); scallop(g, x, 490 + l + 22, 18, [CORALL, CREAM, PINK][(x / 36 | 0) % 3], "rgba(122,78,50,.45)", null, 3.5, 6); }
+      rr(g, 92, 196, 56, 24, 9); fs(g, GOLDD, 5);
+      scallop(g, 120, 196, 76, CORALL, CORAL, CREAM, 5, 9);   // the shell cupping the pearl
+      circ(g, PL.pearl[0], PL.pearl[1], PL.pearl[2]); fs(g, "#fff8ec", 6);
+      ell(g, PL.pearl[0] - 15, PL.pearl[1] - 16, 13, 8, -0.6); g.fillStyle = "#ffffff"; g.fill();
+      ell(g, PL.pearl[0] + 12, PL.pearl[1] + 16, 22, 12, -0.4); g.fillStyle = "rgba(255,190,200,.35)"; g.fill();
+    });
+  }
+  // a jellyfish: a round bell with a scalloped rim, a lighter heart inside, a sleepy little face, curly ribbons below
+  const JC = [[PINK, "#ffd1e3", PINKD], [LILAC, "#e4d8ff", LILACD], [ORANGE, "#ffe0b8", ORANGED]];
+  function jelly(v) {
+    const [c, l, d] = JC[v];
+    return bake(200, 280, (g) => {
+      for (let k = 0; k < 4; k++) {   // the ribbons
+        const x = 60 + k * 27; g.beginPath(); g.moveTo(x, 110); for (let y = 110; y < 270; y += 8) g.lineTo(x + Math.sin(y * 0.06 + k * 1.7) * (6 + (y - 110) * 0.05), y);
+        g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = k % 2 ? l : c; g.lineWidth = 4.5; g.stroke();
+      }
+      for (const x of [78, 124]) { g.beginPath(); g.moveTo(x, 112); g.quadraticCurveTo(x - 20, 170, x + 4, 210); g.quadraticCurveTo(x + 14, 160, x + 6, 112); g.closePath(); fs(g, l, 4); }
+      g.beginPath(); g.moveTo(14, 112); g.quadraticCurveTo(12, 16, 100, 14); g.quadraticCurveTo(188, 16, 186, 112);
+      for (let k = 7; k > 0; k--) g.quadraticCurveTo(14 + (k - 0.5) * 24.6, 132, 14 + (k - 1) * 24.6, 112);
+      g.closePath(); fs(g, c, 6);
+      g.save(); g.clip(); ell(g, 100, 70, 62, 42); g.fillStyle = l; g.fill(); ell(g, 60, 42, 20, 11, -0.6); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); g.restore();
+      for (const x of [80, 120]) { g.beginPath(); g.arc(x, 78, 6, 0.1 * Math.PI, 0.9 * Math.PI); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
+      for (const x of [66, 134]) { ell(g, x, 92, 10, 6); g.fillStyle = "rgba(255,120,140,.4)"; g.fill(); }
+      g.beginPath(); g.arc(100, 90, 7, 0.15 * Math.PI, 0.85 * Math.PI); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke();
+      g.beginPath(); g.moveTo(30, 104); g.quadraticCurveTo(100, 90, 170, 104); g.strokeStyle = d; g.lineWidth = 3; g.stroke();
+    });
+  }
   function urn(v) {   // a stone urn of corals on the dome hall's floor
     return bake(300, 320, (g) => {
       shadow(g, 150, 312, 110, 6);
@@ -851,7 +893,9 @@ window.SEA = (() => {
     const u = SUB.v;
     if (u < 1) drawDay(g, W, H, horizon, skyX, t, DPR);
     if (u > 0) { g.globalAlpha = u; drawSea(g, W, H, horizon, skyX, t, DPR); g.globalAlpha = 1; }
+    HERO.W = W; HERO.H = H; HERO.hz = horizon; HERO.sx = skyX; HERO.done = false;
   }
+  const HERO = { W: 0, H: 0, hz: 0, sx: 0, done: true };
   function drawDay(g, W, H, horizon, skyX, t, DPR) {
     g.drawImage(sky.day, 0, 0, sky.day.width, (horizon + 20) * DPR, -20, -20, W + 40, horizon + 20);
     const sr = H * 0.2, sunX = mod(W * 0.7 - skyX * 0.05, W * 1.6) - W * 0.3;
@@ -883,10 +927,11 @@ window.SEA = (() => {
     const sy = -sky.shh * 0.2 - d * sky.shh * 0.5, so = mod(-skyX * 0.2 + t * 14, sky.sw);
     g.globalAlpha = a0 * (0.9 - d * 0.35);
     for (let k = -1; k <= 1; k++) g.drawImage(sky.surf, so + k * sky.sw - sky.sw * 0.1, sy, sky.sw, sky.shh);
+    const bh = Math.min(sky.BH, (horizon + 30) / Math.cos(0.36));   // only down to the horizon: the sea floor covers the rest
     for (let i = 0; i < 5; i++) {
       const bx = mod(i * W * 0.29 + 60 - skyX * 0.08, W * 1.5) - W * 0.25, sw = Math.sin(t * 0.35 + i * 1.7) * 0.06;
       g.globalAlpha = a0 * (0.55 + 0.35 * Math.sin(t * 0.5 + i * 2.1)) * (1 - d * 0.45);
-      g.save(); g.translate(bx, -10); g.rotate(0.28 + sw); g.drawImage(sky.beam, -sky.BW / 2, 0, sky.BW, sky.BH); g.restore();
+      g.save(); g.translate(bx, -10); g.rotate(0.28 + sw); g.drawImage(sky.beam, 0, 0, sky.beam.width, sky.beam.height * bh / sky.BH, -sky.BW / 2, 0, sky.BW, bh); g.restore();
     }
     g.globalAlpha = a0;
     // far off in the blue: the whale pod gliding slowly by (steady, true slow parallax), manta rays, turtles, fish
@@ -902,11 +947,12 @@ window.SEA = (() => {
   function farLife(g, W, H, horizon, skyX, t, a0) {
     // the whale pod: a mother humpback, her calf at her side, a big one further off
     // each: [start, height, size, way, further off?, follows (the calf keeps beside her mother)]
-    const span = W * 2.6, pod = [[0.0, 0.4, 0.34, 1, 0], [0.0, 0.5, 0.16, 1, 0, 0.2], [0.5, 0.26, 0.22, -1, 1], [0.58, 0.3, 0.15, -1, 1, 0.14]];
+    const podA = 1 - heroOn();   // the far pod keeps out of the way while a whale moment is on
+    const span = W * 2.8, pod = [[0.0, 0.42, 0.4, 1, 0], [0.0, 0.52, 0.19, 1, 0, 0.2], [0.5, 0.26, 0.28, -1, 1], [0.58, 0.32, 0.17, -1, 1, 0.14], [0.8, 0.18, 0.22, 1, 1]];
     pod.forEach(([o, yk, sk, dir, far, fol], n) => {
       const x = mod(o * span + dir * t * W * 0.012 - skyX * 0.025, span) - W * 0.8 + (fol ? dir * W * fol * -0.6 : 0);
       const w = W * sk, y = horizon * yk + Math.sin(t * 0.4 + o * 9) * H * 0.012 + (1 - SUB.d) * H * 0.05 + (fol ? Math.sin(t * 0.7) * H * 0.008 : 0);
-      swim(g, farFriend("whale", far), x, y, w, dir, Math.sin(t * 0.5 + n * 1.3) * 0.04, a0 * 0.95);
+      if (podA > 0.01) swim(g, farFriend("whale", far), x, y, w, dir, Math.sin(t * 0.5 + n * 1.3) * 0.04, a0 * 0.95 * podA);
     });
     // manta rays far off, slow wingbeats
     for (let i = 0; i < 2; i++) {
@@ -921,6 +967,58 @@ window.SEA = (() => {
       const fx = mod(W * (0.3 + f * 0.5) + t * (18 + f * 6) - skyX * 0.07, W * 1.6) - W * 0.3, fy = horizon * (0.3 + f * 0.17);
       for (let b = 0; b < 9; b++) { const a = t * 0.8 + b * 0.7 + f, bx = fx + Math.cos(a) * H * 0.03 + b * H * 0.008, by = fy + Math.sin(a * 1.3) * H * 0.02; g.beginPath(); g.ellipse(bx, by, H * 0.007, H * 0.0035, 0, 0, TAU); g.fill(); }
     }
+  }
+  // THE WHALE MOMENTS (Jaime: "a giant whale swimming in the background, possibly a pod of whales"). Scripted by where
+  // you are on the lap, so they always happen and always last: in the kelp forest a humpback mother and her calf (and
+  // two more of the pod behind) come out of the far blue, small and bluish, growing as they near, and glide right over
+  // the glass, so big they fill the sky, slowing to keep pace above you before they sail off over the top. Up the long
+  // ramp a second pod swims slowly across the view, side on, big and clear. Drawn in the far blue (behind the glass,
+  // the reef and the kelp), with a parallax true to how near each one is.
+  // whale: [lag (part of the pass), from x, to x (screen widths from the middle, at the far start), height, size, calf?]
+  // the pass over the kelp: [lag, x far, x near (screen widths from the middle), y near (screen heights), size, calf?]
+  const POD_A = [[0, 0.1, 0.02, 0.3, 1, 0], [0.05, 0.18, 0.24, 0.45, 0.46, 1], [0.26, -0.18, -0.24, 0.24, 0.85, 0], [0.34, 0.24, 0.3, 0.36, 0.5, 1]];
+  const POD_B = [[0, 0.23, 0.33, 0], [0.05, 0.33, 0.15, 1], [0.22, 0.17, 0.27, 0], [0.3, 0.3, 0.12, 1]];   // [lag, y (screen heights), size (screen widths), calf]
+  let PASS = [];
+  const sm = (q) => q * q * (3 - 2 * q);
+  function heroOn() {   // 1 while a whale moment is on (eased at its ends), else 0
+    const R = window.__racer, me = R && R.player && R.player(); if (!me || !TR) return 0;
+    const zi = mod(me.z / TR.SEG, TR.N); let v = 0;
+    for (const P of PASS) { const p = (zi - P.a) / P.len; v = Math.max(v, clamp(Math.min(p + 0.15, 1.1 - p) / 0.12, 0, 1)); }
+    return v;
+  }
+  function heroWhales(g, W, H, horizon, skyX, t, a0) {
+    const R = window.__racer, me = R && R.player && R.player(); if (!me || !TR || !PASS.length) return;
+    const zi = mod(me.z / TR.SEG, TR.N), m = friend("whale"), fm = farFriend("whale", 0); if (!m) return;
+    for (const P of PASS) {
+      const p = (zi - P.a) / P.len; if (p < -0.05 || p > 1.05) continue;
+      if (P.kind === "over") for (const [lag, x0, x1, y1, s, calf] of POD_A) {
+        const q = (p - lag) / (1 - 0.34); if (q <= 0 || q > 1.2) continue;
+        // coming out of the far blue (small, bluish, just over the far reef), growing as they near, slowing to glide
+        // along above you, big, then sailing off over the top
+        const e = 1 - (1 - Math.min(q, 1)) ** 2.4, d = lerp(1, 0.2, e), out = Math.max(0, q - 0.86) / 0.34;
+        const w = W * 0.105 * s / d, par = Math.min(0.25, 0.025 / d);
+        const x = W * (0.5 + lerp(x0, x1, sm(e))) - out * W * 0.25 - skyX * par + Math.sin(t * 0.3 + lag * 9) * W * 0.01 * e;
+        const y = Math.min(horizon + 6 - w * 0.2, lerp(horizon - H * 0.3, H * y1, sm(e)) + Math.sin(t * 0.5 + lag * 7) * H * 0.012 * e) - out * out * H * 0.9;   // never down over the road
+        if (x + w < -20 || x - w > W + 20 || y + w * 0.45 < -10) continue;
+        const a = a0 * clamp(q / 0.12, 0, 1), far = clamp((d - 0.3) / 0.7, 0, 1) * 0.85;
+        whaleAt(g, m, fm, x, y, w, -1, Math.sin(t * 0.45 + lag * 5) * 0.035 - (calf ? 0.06 : 0.03) - out * 0.15, a, far, t + lag * 3, !calf);
+      } else for (const [lag, yk, s, calf] of POD_B) {   // across the view, side on, swimming right, rising a little
+        const q = (p - lag) / (1 - 0.3); if (q < 0 || q > 1) continue;
+        const w = W * s, x = lerp(-0.3, 1.3, q) * W - skyX * 0.08, y = H * yk - q * H * 0.06 + Math.sin(t * 0.5 + lag * 7) * H * 0.012;
+        const a = a0 * clamp(Math.min(q, 1 - q) / 0.05, 0, 1);
+        whaleAt(g, m, fm, x, y, w, 1, Math.sin(t * 0.45 + lag * 5) * 0.03 - 0.04, a, 0.2, t + lag * 3, !calf);
+      }
+    }
+  }
+  // one whale: her own colours, washed bluer the further she is; her tail beating slowly (a gentle squash of the body),
+  // a string of bubbles from her blowhole
+  function whaleAt(g, m, fm, x, y, w, dir, rot, a, far, t, puff) {
+    if (a <= 0.01 || w < 4) return;
+    g.save(); g.translate(x, y); g.scale(1, 1 + Math.sin(t * 1.1) * 0.018);
+    swim(g, m, 0, 0, w, dir, rot, a);
+    if (far > 0.02 && fm) swim(g, fm, 0, 0, w, dir, rot, a * far);
+    g.restore();
+    if (puff && BUB) bubbles(g, x - dir * w * 0.12, y - w * 0.3, w * 0.05, t * 0.6, 0.3, 6, w * 0.5, a * (1 - far));
   }
   function drawHaze(g, W, H, horizon) {
     if (!sky) return;
@@ -937,7 +1035,9 @@ window.SEA = (() => {
   const distStep = (scale) => clamp(Math.floor((CAMD / Math.max(1e-6, scale) - 1200) / 3400), 0, 9);
   const fogSet = (cols) => { const out = []; for (let a = 0; a < 2; a++) { out.push([]); for (let d = 0; d < 10; d++) out[a].push(cols.map((c) => rgb(mix(hex(c), FOG[a], Math.min(0.85, d / 9 * 0.9))))); } return out; };
   const SEABED = fogSet(["#ecdca8", "#e3d29c"]), FLOOR = fogSet(["#8fd6cf", "#86cec7"]), DFLOOR = fogSet(["#f2e8cc", "#eadfc0"]), TROAD = fogSet(["#d2dde0", "#c8d4d8"]),
-    TKERB = fogSet(["#ff8a7a", "#fffaf3"]), SILL = fogSet(["#e8f8f8", "#bfe0e4"]), TPAINT = fogSet(["#fffaf3", "#fffaf3"]), DAPPLE = fogSet(["#f6f0c8", "#b8d8dc"]), INLAY = fogSet([GOLD, GOLDD]);
+    TKERB = fogSet(["#ff8a7a", "#fffaf3"]), SILL = fogSet(["#e8f8f8", "#bfe0e4"]), TPAINT = fogSet(["#fffaf3", "#fffaf3"]), DAPPLE = fogSet(["#f6f0c8", "#b8d8dc"]), INLAY = fogSet([GOLD, GOLDD]),
+    GROUT = fogSet(["#66aea6", "#60a8a0"]), INSET = fogSet([CORALL, CREAM]), ROSE = fogSet(["#ffb8a8", "#f4a898"]), DTILE = fogSet(["#cdeee4", "#c4e8dd"]);
+  const DRINGS = [6.7, 5.6, 4.7, 3.6, 2.4];
   const PSAND = ["#f6e2b0", "#f0daa4"], PAVE = ["#f3e6cc", "#ecdcbe"], ROAD = ["#dcd2c8", "#d3c8bd"], KERB = ["#ff8a7a", "#fffaf3"], PAINT = "#fffaf3",
     SEA = ["#3fb5d8", "#38acd0"], FOAM = "#e6fbf8", VERGE = "#f2a6a0";
   function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
@@ -972,9 +1072,15 @@ window.SEA = (() => {
       }
       const dome = z === "dome";
       pair(g, x1, y1, w1, x2, y2, w2, 1.11, gw, (dome ? DFLOOR : FLOOR)[a][d][k5]);
+      if (d < 5 && !dome) {   // the walkway's sea-glass tiles: a joint every few pieces, a little shell or star inlaid now and then
+        if (i % 4 === 0) { const jh = Math.max(0.8, (y1 - y2) * 0.22); poly(g, x1 - w1 * gw, y1, x1 - w1 * 1.11, y1, x1 - w1 * 1.11, y1 - jh, x1 - w1 * gw, y1 - jh, GROUT[a][d][0]); poly(g, x1 + w1 * 1.11, y1, x1 + w1 * gw, y1, x1 + w1 * gw, y1 - jh, x1 + w1 * 1.11, y1 - jh, GROUT[a][d][0]); }
+        if (i % 5 === 2 && y1 - y2 > 1.5) { const u = 1.3 + mod(i * 0.618, 1) * (gw - 1.6); band(g, x1, y1, w1, x2, y2, w2, (i % 2) * 2 - 1, u, u + 0.16, INSET[a][d][(i >> 1) % 2]); }
+      }
       if (dome && s.du != null) {   // the gold rings inlaid in the dome hall's floor
         const dz = s.du * (TR.DOME.len * TR.SEG / 1300) / 2;
-        for (const R of [5.6, 4.7]) { if (Math.abs(dz) < R) { const xr = Math.sqrt(R * R - dz * dz); if (xr > 1.2) pair(g, x1, y1, w1, x2, y2, w2, xr - 0.1, xr + 0.1, INLAY[a][d][0]); } }
+        // the hall's floor is a great round mosaic: rings of cream and sea-glass tiles, gold lines between them
+        for (let k = 0; k < DRINGS.length; k++) { const R = DRINGS[k]; if (Math.abs(dz) < R) { const xr = Math.sqrt(R * R - dz * dz); if (xr > 1.15) pair(g, x1, y1, w1, x2, y2, w2, 1.11, Math.min(gw, xr), (k % 2 ? DFLOOR : DTILE)[a][d][k5]); } }
+        for (const [R, hw, col] of [[6.3, 0.08, INLAY], [5.6, 0.1, INLAY], [5.15, 0.18, ROSE], [4.7, 0.1, INLAY], [3.6, 0.07, INLAY], [2.4, 0.06, INLAY]]) { if (Math.abs(dz) < R) { const xr = Math.sqrt(R * R - dz * dz); if (xr > 1.2 && xr < gw) pair(g, x1, y1, w1, x2, y2, w2, xr - hw, xr + hw, col[a][d][0]); } }
       }
       if (d < 5 && !dome) { const q = Math.sin(i * 0.53 - now * 1.2); if (q > 0.55) pair(g, x1, y1, w1, x2, y2, w2, 1.3 + mod(i * 0.37, 0.8), 1.5 + mod(i * 0.37, 0.8), DAPPLE[a][d][1]); }
       pair(g, x1, y1, w1, x2, y2, w2, gw - 0.05, gw + 0.07, SILL[a][d][k5]);
@@ -1045,14 +1151,15 @@ window.SEA = (() => {
     buf[n++] = cx + hw; buf[n++] = sy - sh; buf[n++] = cx + hw; buf[n++] = sy;
     return { hw, sh, cr };
   }
-  function archPath(g, buf, rev) {
-    if (!rev) { g.moveTo(buf[0], buf[1]); for (let k = 1; k < PTS; k++) g.lineTo(buf[k * 2], buf[k * 2 + 1]); }
-    else for (let k = PTS - 1; k >= 0; k--) g.lineTo(buf[k * 2], buf[k * 2 + 1]);
+  function archPath(g, buf, rev, st) {   // st 2: every other point (far off, small: it still looks round, half the work)
+    const d = st || 1;
+    if (!rev) { g.moveTo(buf[0], buf[1]); for (let k = d; k < PTS; k += d) g.lineTo(buf[k * 2], buf[k * 2 + 1]); }
+    else for (let k = PTS - 1; k >= 0; k -= d) g.lineTo(buf[k * 2], buf[k * 2 + 1]);
   }
   const GLASS = [[150, 236, 240], [120, 200, 230]], GFAR = [[62, 150, 200], [40, 110, 170]];
   function ring(g, sp, sx, sy, ww, clip, t, DPR) {
     if (t !== ringT) { ringT = t; have = false; }
-    if (!sp.rib && !sp.gold && !sp.mouth && ww < 30) return;   // far off, only the ribs: fewer, still seamless bands
+    if (!sp.rib && !sp.gold && !sp.mouth && !sp.last && (ww < 30 || (ww < 120 && sp.n % 4))) return;   // further off, fewer rings (only the ribs when far): still seamless bands
     if (!sp.gold && !sp.mouth && ww < 9) return;   // very far: the haze has it
     if (clip != null && sy > clip + 1) { have = false; return; }   // its foot is behind a crest: start afresh in front of it
     const cw = g.canvas.width / DPR, chh = g.canvas.height / DPR, hz = Math.round(chh * 0.42);
@@ -1062,8 +1169,8 @@ window.SEA = (() => {
     const clipIt = clip < sy - 1;
     if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, cw + 40, clip + 20); g.clip(); }
     if (have && sy - sz.sh - sz.cr < chh + 50) {
-      const c = mix(GLASS[a], GFAR[a], f);
-      g.beginPath(); archPath(g, nearBuf, false); archPath(g, farBuf, true); g.closePath();
+      const c = mix(GLASS[a], GFAR[a], f), st = w1 < 70 ? 2 : 1;
+      g.beginPath(); archPath(g, nearBuf, false, st); archPath(g, farBuf, true, st); g.closePath();
       g.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${0.1 + f * 0.42})`; g.fill();
       // the reflections along the glass (and in the dome, the gold meridians)
       const lw = Math.max(0.8, w1 * 0.045);
@@ -1075,17 +1182,21 @@ window.SEA = (() => {
       else { g.strokeStyle = `rgba(240,255,255,${(0.5 - f * 0.3) * nf})`; g.lineWidth = lw; }
       g.stroke();
       }
-      if (sp.rib || sp.gold || sp.mouth || sp.last) {   // a frame rib: brown outline, pale metal (or gold in the dome)
-        const big = sp.gold || sp.mouth || sp.last;
-        g.beginPath(); archPath(g, nearBuf, false);
-        g.strokeStyle = O; g.lineWidth = Math.max(1.2, w1 * (big ? 0.14 : 0.075)); g.stroke();
-        g.strokeStyle = big || r > 1.2 ? GOLD : (f > 0.5 ? "#b8dce4" : "#eaf8f8"); g.lineWidth = Math.max(0.7, w1 * (big ? 0.09 : 0.042)); g.stroke();
-        if (w1 > 18) for (const k of [1, PTS - 2]) {   // little blue lamps at the rib's shoulders
-          const lx = nearBuf[k * 2], ly = nearBuf[k * 2 + 1], ls = w1 * 0.09;
-          g.fillStyle = "rgba(170,240,255,.35)"; g.beginPath(); g.arc(lx, ly, ls * 2.2, 0, TAU); g.fill();
-          g.fillStyle = "#e8ffff"; g.beginPath(); g.arc(lx, ly, ls * 0.7, 0, TAU); g.fill();
+      const big = sp.gold || sp.mouth || sp.last;
+      // a frame rib: brown outline, pale metal (or gold in the dome). Far off and thin, one stroke of the two blended
+      // (they'd be a pixel or so each anyway), and only every other rib when very far: the glass still reads as ribbed.
+      if ((sp.rib || big) && (big || r > 1.2 || w1 > 9 || sp.n % 12 === 0)) {
+        g.beginPath(); archPath(g, nearBuf, false, w1 < 70 ? 2 : 1);
+        if (!big && r <= 1.2 && w1 < 16) { g.strokeStyle = f > 0.5 ? "#8fa8b0" : "#b9c8c4"; g.lineWidth = 1.3; g.stroke(); }
+        else {
+          g.strokeStyle = O; g.lineWidth = Math.max(1.2, w1 * (big ? 0.14 : 0.075)); g.stroke();
+          g.strokeStyle = big || r > 1.2 ? GOLD : (f > 0.5 ? "#b8dce4" : "#eaf8f8"); g.lineWidth = Math.max(0.7, w1 * (big ? 0.09 : 0.042)); g.stroke();
         }
-        if (big && w1 > 4) for (let k = 2; k < PTS - 2; k += 2) { circ(g, nearBuf[k * 2], nearBuf[k * 2 + 1], Math.max(1, w1 * 0.05)); g.fillStyle = CREAM; g.fill(); }
+        if (w1 > 26) for (const k of [1, PTS - 2]) {   // little blue lamps at the rib's shoulders (a baked glow)
+          const lx = nearBuf[k * 2], ly = nearBuf[k * 2 + 1], ls = w1 * 0.09;
+          g.drawImage(LAMPG, lx - ls * 2.2, ly - ls * 2.2, ls * 4.4, ls * 4.4);
+        }
+        if (big && w1 > 4) { const rd = Math.max(1, w1 * 0.05); g.beginPath(); for (let k = 2; k < PTS - 2; k += 2) { g.moveTo(nearBuf[k * 2] + rd, nearBuf[k * 2 + 1]); g.arc(nearBuf[k * 2], nearBuf[k * 2 + 1], rd, 0, TAU); } g.fillStyle = CREAM; g.fill(); }
       }
     }
     if (clipIt) g.restore();
@@ -1101,7 +1212,7 @@ window.SEA = (() => {
   const bigFade = (sp, d0, d1) => Math.min(KIT().fade(sp), nearFade(sp, d0, d1));
   // how many pixels one world unit of height is, for a sprite drawn at width ww (its world width WW[kind])
   function vScale(g, ww, kind) { const cw = g.canvas.width / DPRn, chh = g.canvas.height / DPRn; return ww / WW[kind] * (chh * 0.58) / (cw / 2); }
-  let BUB = null, GLOW = null;
+  let BUB = null, GLOW = null, LAMPG = null;
   function bubbles(g, x, y, s, t, ph, n, rise, a) {   // a little stream of bubbles rising and wobbling
     for (let j = 0; j < n; j++) {
       const q = mod(t * 0.5 + j / n + ph, 1), r = s * (0.25 + (j % 3) * 0.15) * (0.6 + q * 0.6);
@@ -1125,7 +1236,12 @@ window.SEA = (() => {
   function special0(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
     DPRn = DPR;
-    if (k === "ring") { ring(g, sp, sx, sy, ww, clip, t, DPR); return true; }
+    if (k === "ring") {
+      // the whale moments go in just before the glass about half a second ahead: so only the nearest glass is over them
+      // (the far glass's deeper tint would wash them out), and they're over the far reef and the far kelp
+      if (!HERO.done && PASS.length && ahead(sp) <= 26) { HERO.done = true; if (SUB.v > 0.01) heroWhales(g, HERO.W, HERO.H, HERO.hz, HERO.sx, t, SUB.v); }
+      ring(g, sp, sx, sy, ww, clip, t, DPR); return true;
+    }
     if (k === "aquarium") {   // the grand front: its clock, its flags, bubbles rising in the doorway
       const a = bigFade(sp, 1, 7); if (a <= 0) return true;
       const h = ww * AQ.h / AQ.w, top = sy - h, u = ww / AQ.w;
@@ -1158,6 +1274,28 @@ window.SEA = (() => {
     if (k === "lamp") {   // its lamp glowing softly
       draw(SP.slamp, sx, sy, ww, clip);
       const h = ww * 520 / 120; if (ww > 6 && sy - h < clip) { const q = 0.5 + 0.5 * Math.sin(t * 2 + sp.ph); g.fillStyle = `rgba(255,240,170,${0.18 + q * 0.12})`; g.beginPath(); g.arc(sx, sy - h * (58 / 520), ww * 0.4, 0, TAU); g.fill(); }
+      return true;
+    }
+    if (k === "s_plamp") {   // the dome's pearl lamps: the pearl glowing, breathing softly
+      draw(SP.s_plamp, sx, sy, ww, clip);
+      const u = ww / PL.w, h = ww * PL.h / PL.w, py = sy - h + PL.pearl[1] * u; if (ww < 5 || py > clip) return true;
+      const q = 0.6 + 0.4 * Math.sin(t * 1.8 + sp.ph), r = PL.pearl[2] * u * (3.4 + q * 0.8);
+      g.globalAlpha = 0.55 + 0.35 * q; g.drawImage(LAMPG, sx - r, py - r, r * 2, r * 2); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "s_jellies") {   // a little bloom of jellyfish drifting up past the glass, pulsing as they swim
+      const L = sp.lift * vScale(g, ww, "s_jellies"); if (ww < 2) return true;
+      const n = sp.n || 5;
+      for (let j = 0; j < n; j++) {
+        const q = mod(t * 0.06 + j / n + sp.ph, 1), pulse = Math.sin(t * 2.4 + j * 1.9), jw = ww * (0.7 + (j % 3) * 0.22);
+        const x = sx + Math.sin(j * 2.4 + sp.ph * 6) * ww * 1.3 + Math.sin(t * 0.4 + j) * ww * 0.2, y = sy - L - q * ww * 3.2 + (j % 2) * ww * 0.5;
+        if (y - jw > clip) continue;
+        const a = clamp(Math.min(q, 1 - q) / 0.15, 0, 1); if (a <= 0.02) continue;
+        const m = SP["s_jelly" + ((j + sp.v) % 3)], jh = jw * 1.4;
+        g.globalAlpha = a * 0.5; g.drawImage(LAMPG, x - jw, y - jh * 0.55 - jw * 0.6, jw * 2, jw * 2);
+        g.globalAlpha = a * 0.92; g.drawImage(A.pick(m, jw * DPR), x - jw / 2 * (1 - pulse * 0.06), y - jh / 2 * (1 + pulse * 0.07), jw * (1 - pulse * 0.06), jh * (1 + pulse * 0.07));
+      }
+      g.globalAlpha = 1;
       return true;
     }
     if (k === "anem") {   // the anemone swaying, two clownfish darting in and out
@@ -1221,19 +1359,6 @@ window.SEA = (() => {
       const dx = Math.sin(t * 0.18 + sp.ph) * ww * 1.3, dir = Math.cos(t * 0.18 + sp.ph) > 0 ? 1 : -1;
       const m = friend("turtle"), stroke = 1 + Math.sin(t * 1.8 + sp.ph) * 0.04;
       g.save(); g.translate(sx + dx, y); g.scale(1, stroke); swim(g, m, 0, 0, ww, dir, Math.sin(t * 0.9 + sp.ph) * 0.06); g.restore();
-      return true;
-    }
-    if (k === "whale") {   // THE HUMPBACK AND HER CALF gliding right over the glass: you see them from far off, growing,
-      // then they sail overhead (steady: they swim slowly, so they keep to their spot in the sea)
-      const ah = ahead(sp), a = clamp((205 - ah) / 45, 0, 1); if (a <= 0) return true;
-      const L = sp.lift * vScale(g, ww, k), y = sy - L + Math.sin(t * 0.35 + sp.ph) * ww * 0.02;
-      if (ww < 3) return true;
-      const m = friend("whale"), rot = Math.sin(t * 0.45 + sp.ph) * 0.03, dx = Math.sin(t * 0.05 + sp.ph) * ww * 0.1;
-      const far = clamp((ah - 40) / 140, 0, 1) * 0.85, fm = farFriend("whale", 0);   // far off: bluer, fading to her own colours near
-      for (const [ox2, oy2, s2, r2] of [[0, 0, 1, rot], [ww * 0.42, ww * 0.22, 0.42, -rot * 1.5]]) {   // the mother, her calf close at her side
-        swim(g, m, sx + dx + ox2, y + oy2, ww * s2, 1, r2, a);
-        if (far > 0.02 && fm) swim(g, fm, sx + dx + ox2, y + oy2, ww * s2, 1, r2, a * far);
-      }
       return true;
     }
     if (k === "manta") {   // a manta ray sweeping past, slow wingbeats
@@ -1383,6 +1508,8 @@ window.SEA = (() => {
     AQSEG = -1; for (const sg of T.segs || []) if (sg.sprites.some((q) => q.kind === "aquarium")) { AQSEG = sg.i; break; }
     padAt = new Map();
     for (const p of T.pads || []) for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (padAt.get(i) || padAt.set(i, []).get(i)).push({ p, k }); }
+    const st = T.stretch || {};
+    PASS = st.kelp != null ? [{ kind: "over", a: st.kelp - 120, len: 300 }, { kind: "across", a: st.rise + 8, len: 175 }] : [];
   }
   function bakeAll(SP, WORLD_W) {
     const M = A.mips, K = KIT();
@@ -1398,12 +1525,14 @@ window.SEA = (() => {
     SP.slamp = M(lamp()); SP.fountain = M(fountain()); SP.lifering = M(lifering());
     SP.aqfront = M(aquarium()); SP.sclk = M(K.clockFace(110)); SP.sundoor = M(sunDoor());
     SP.anem = M(anemone()); SP.clamb = M(clamBase()); SP.claml = M(clamLid()); SP.chest = M(chest()); SP.wreck = M(wreck()); SP.anchor = M(anchor());
+    SP.s_plamp = M(pearlLamp()); for (let v = 0; v < 3; v++) SP["s_jelly" + v] = M(jelly(v));
     SP.octo = M(octopus()); SP.rarch = M(ruinArch()); SP.seahorse = M(seahorse()); SP.dolphin = M(dolphin()); SP.wheel = M(wheel()); SP.pfount = M(pearlFount());
     SP.welcome = M(signBoard("Seaside Aquarium", "down to the deep", 440, 320, (g) => { scallop(g, 52, 64, 26, CORALL, CORAL, null, 4, 6); scallop(g, 388, 64, 26, CORALL, CORAL, null, 4, 6); }));
     SP.dsign = M(signBoard("Down we go!", "round and round", 340, 300, (g) => scallop(g, 170, 34, 22, CORALL, CORAL, null, 4, 6)));
     SP.domesign = M(signBoard("Dome Hall", "look up!", 320, 300, (g) => scallop(g, 160, 34, 22, GOLD, GOLDD, null, 4, 6)));
     SP.usign = M(signBoard("Up to the sun!", "nearly there", 340, 300, null));
     SP.stw = A.bake(40, 40, (g) => { window.SCENE.parts.twinkle(g, 20, 20, 17); fs(g, "#fffbe6", 3); });
+    LAMPG = A.bake(48, 48, (g) => { circ(g, 24, 24, 23); g.fillStyle = "rgba(170,240,255,.35)"; g.fill(); circ(g, 24, 24, 7.3); g.fillStyle = "#e8ffff"; g.fill(); }, 1);
     BUB = A.bake(40, 40, (g) => { circ(g, 20, 20, 16); g.fillStyle = "rgba(220,250,255,.35)"; g.fill(); g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 3; g.stroke(); circ(g, 14, 14, 4); g.fillStyle = "#fff"; g.fill(); }, 1);
     STAND.turtle = M(standTurtle()); STAND.whale = M(standWhale());
     STAND.turtlefar = M(farCopy(STAND.turtle[0], "#3d8fbf", 0.5)); STAND.turtlefar2 = M(farCopy(STAND.turtle[0], "#2f79ad", 0.72));
@@ -1415,7 +1544,7 @@ window.SEA = (() => {
       rock0: 1900, rock1: 1900, rock2: 1900, kelp0: 955, kelp1: 955, kelp2: 955, shell0: 880, shell1: 880, anem: 900, clam: 3400, chest: 800,
       wreck: 9500, anchor: 900, octo: 900, column0: 1000, column1: 1000, rarch: 4200, seahorse: 300, school: 220, turtle: 1700, whale: 11000,
       manta: 3000, wshark: 6500, dolphins: 1500, chand: 2600, swirl: 380, orbit: 1900, pot0: 900, pot1: 900, pot2: 900, pfount: 1800,
-      dsign: 850, domesign: 800, usign: 850 });
+      dsign: 850, domesign: 800, usign: 850, s_plamp: 560, s_jellies: 560 });
     WW = WORLD_W; SPR = SP;
   }
 

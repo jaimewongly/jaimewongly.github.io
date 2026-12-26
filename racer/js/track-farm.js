@@ -68,7 +68,11 @@
   // the creek: it runs right across under the covered bridge, and alongside a little either end of it
   const BRIDGE = { a: at.bridge, len: at.rise - at.bridge };
   range(at.bridge, at.rise, (s) => { s.deck = true; s.zone = "cbridge"; s.wall = 1.25; });
-  range(at.bridge - 14, at.bridge, (s, i) => { s.creek = (at.bridge - i) / 14; });   // the bank, sloping down to the water
+  // THE MILLPOND before the bridge: the road runs out along a grassy causeway with the wide pond either side, where the
+  // pumpkin regatta is racing (it spills on under the causeway's culverts and away down the creek under the bridge)
+  const POND = { a: at.creek - 50, b: at.bridge };
+  range(POND.a, POND.a + 12, (s, i) => { s.creek = 1 - (i - POND.a + 1) / 12 * 0.88; });   // the bank, sloping down to the water
+  range(POND.a + 12, POND.b, (s) => { s.creek = 0.12; s.pond = true; });
   range(at.rise, at.rise + 14, (s, i) => { s.creek = (i - at.rise + 1) / 14; });
   range(at.barn, at.yard2, (s) => { s.wall = 1.4; });
   const BARN = { a: at.barn, len: at.yard2 - at.barn };
@@ -85,38 +89,58 @@
   S(BRIDGE.a, "cport", 0, { wide: true, seg: BRIDGE.a });
   // THE PUMPKIN REGATTA on the creek: giant hollowed-out pumpkin boats racing downstream, under the covered bridge
   // (they float right across the view and pass behind its portal), a finish line of bunting, the regatta sign
-  for (const [k, n] of [[2, 3], [5, 2]]) for (let j = 0; j < n; j++) S(BRIDGE.a + k, "pboat", 0, { lo: -18, hi: 18, v: 0.9 + j * 0.17 + k * 0.03, ph: j * 12 / n + k, col: (j + k) % 3, flag: (j * 2 + k) % 4, num: j + 1 + k });
-  for (const k of [6, 10]) S(BRIDGE.a - k, "pboat", 0, { lo: 2.6 + k * 0.45, hi: 20, v: 0.7 + k * 0.03, ph: k, col: k % 3, flag: k % 4, num: k });
+  for (const [k, n] of [[2, 3], [5, 2]]) for (let j = 0; j < n; j++) S(BRIDGE.a + k, "pboat", 0, { lo: -18, hi: 18, v: 0.9 + j * 0.17 + k * 0.03, ph: j * 12 / n + k, col: (j + k) % 3, flag: (j * 2 + k) % 4, num: j + 1 + k, s: 1.35 });
+  // out on the millpond, boat after boat, big and bright, racing across towards the culverts and on out the far side;
+  // lines of buoys mark the lanes, and the regatta's start dock with its bunting stands out on the water
+  let num = 3;
+  for (let i = POND.a + 16; i < POND.b - 2; i += 5) {
+    const k = i - POND.a;
+    S(i, "pboat", 0, { lo: -11, hi: -2.3, v: 0.55 + (k % 7) * 0.05, ph: (k * 2.3) % 8.7, col: k % 3, flag: k % 4, num: num++ % 9 + 1, s: 1.3 + (k % 3) * 0.12 });
+    S(i + 2, "pboat", 0, { lo: 2.3, hi: 11, v: 0.6 + (k % 5) * 0.05, ph: (k * 1.7) % 8.7, col: (k + 1) % 3, flag: (k + 2) % 4, num: num++ % 9 + 1, s: 1.3 + ((k + 1) % 3) * 0.12 });
+  }
+  for (let i = POND.a + 20; i < POND.b - 4; i += 12) S(i, "f_buoys", 0, { from: 2.5, to: 12, ph: i });
+  S(POND.a + 22, "f_dock", -5.2); S(POND.a + 58, "f_dock", 5.6);
+  for (let i = POND.a + 12; i < POND.b - 1; i += 3) for (const sd of [-1, 1]) if (rnd() < 0.55) S(i, "reeds", sd * (1.95 + rnd() * 0.2), { ph: rnd() * 6 });
   S(BRIDGE.a + 3, "finish", 4.4);
-  S(BRIDGE.a - 16, "regatta", -3.4);
+  S(POND.a + 4, "regatta", -3.2); S(BRIDGE.a - 30, "regatta", -2.9);
 
   // the corn maze: two rows of corn each side (the walls), the odd side alley that goes nowhere, a scarecrow at each turn
+  const CORNK = ["corn0", "corn1", "corn2", "f_corn3", "f_corn4", "corn0", "corn1", "corn2"];
   const alleys = [];
   for (let k = 0; k < 6; k++) { const t = turns[k]; alleys.push([t.a - 22, t.c > 0 ? 1 : -1]); }   // an opening on the far side, just before the turn
   const inAlley = (i, sd) => alleys.some(([a, s]) => s === sd && i >= a && i < a + 9);
-  for (let i = at.gate + 26; i < at.fields + 6; i++) {
-    for (const sd of [-1, 1]) {
+  // The walls are never even rows (Jaime: no vertical-stripe look): clumps of five different shapes at uneven spacing
+  // and depth, and now and then a gap in the near wall where something peeks out: a lantern on its post glowing in the
+  // corn's shade, or a scarecrow standing in it; tall sunflowers poke up over the corn here and there.
+  const gaps = [];
+  for (const sd of [-1, 1]) for (let i = at.gate + 40 + (sd > 0 ? 9 : 0); i < at.fields - 10; i += 26 + ((rnd() * 22) | 0)) if (!inAlley(i, sd) && !inAlley(i - 6, sd)) gaps.push([i, sd, rnd() < 0.6 ? "f_lantern" : "scarecrow"]);
+  const inGap = (i, sd) => gaps.some(([a, s]) => s === sd && i > a - 10 && i <= a + 1);
+  for (const sd of [-1, 1]) {
+    let next0 = at.gate + 26 + (sd > 0 ? 1 : 0), next1 = at.gate + 28;
+    for (let i = at.gate + 26; i < at.fields + 6; i++) {
       if (inAlley(i, sd)) {   // a side alley: the wall steps back, the alley's end wall of corn further out
-        if (i % 2 === 0) S(i, "corn" + ((i / 2 + (sd > 0 ? 1 : 0)) % 3 | 0), sd * 4.6, { ph: rnd() * 6, row: 2 });
+        if (i % 2 === 0) S(i, CORNK[(i / 2 + (sd > 0 ? 1 : 0)) % 5 | 0], sd * (4.5 + rnd() * 0.3), { ph: rnd() * 6, row: 2 });
         continue;
       }
-      if ((i + (sd > 0 ? 1 : 0)) % 3 === 0) S(i, "corn" + ((i * 7 + (sd > 0 ? 2 : 0)) % 3), sd * (1.92 + rnd() * 0.08), { ph: rnd() * 6, row: 0 });
-      else if ((i + (sd > 0 ? 3 : 0)) % 6 === 2) S(i, "corn" + ((i * 3 + 1) % 3), sd * 2.9, { ph: rnd() * 6, row: 1 });
+      if (i >= next0) { next0 = i + 2 + ((rnd() * 2.6) | 0); if (!inGap(i, sd)) S(i, CORNK[(rnd() * CORNK.length) | 0], sd * (1.86 + rnd() * 0.22), { ph: rnd() * 6, row: 0 }); }
+      if (i >= next1) { next1 = i + 4 + ((rnd() * 4) | 0); S(i, CORNK[(rnd() * CORNK.length) | 0], sd * (2.65 + rnd() * 0.5), { ph: rnd() * 6, row: 1 }); }
     }
   }
-  for (const [a, sd] of alleys) { S(a - 1, "corn" + (a % 3), sd * 3.2, { ph: 1, row: 1, end: true }); S(a + 9, "corn" + ((a + 1) % 3), sd * 3.2, { ph: 2, row: 1, end: true }); S(a + 4, "nope", sd * 3.9); }
+  for (const [i, sd, kind] of gaps) S(i, kind, sd * (kind === "scarecrow" ? 1.8 : 1.5), { ph: i * 0.7 });
+  for (let i = at.gate + 60; i < at.fields - 20; i += 30 + ((rnd() * 30) | 0)) { const sd = rnd() < 0.5 ? -1 : 1; if (!inAlley(i, sd)) S(i, "f_tallsun", sd * (2.25 + rnd() * 0.3), { ph: rnd() * 6 }); }
+  for (const [a, sd] of alleys) { S(a - 1, "corn" + (a % 3), sd * 3.2, { ph: 1, row: 1, end: true }); S(a + 9, "f_corn" + (3 + (a % 2)), sd * 3.2, { ph: 2, row: 1, end: true }); S(a + 4, "nope", sd * 3.9); }
   turns.forEach((t, k) => { const sd = t.c > 0 ? 1 : -1; S(t.a - 8, sd > 0 ? "scareR" : "scareL", -sd * 1.62, { ph: k * 1.7 }); });
   S(at.gate + 2, "mgate", 0, { wide: true, seg: at.gate + 2 });
   // glimpses over the corn: the windmill, the silo and the barn roof standing up beyond the walls
   S(at.maze + 70, "wpump", -7.5, { ph: 0.5, big: true }); S(at.maze + 250, "silo", 8.5); S(at.maze + 360, "wpump", 7, { ph: 2, big: true });
   // the corn field round the maze, seen from outside: rows of corn standing off the road
-  for (let i = at.orchard + 150; i < at.gate + 26; i += 2) for (const sd of [-1, 1]) S(i, "corn" + ((i / 2) % 3 | 0), sd * (i < at.gate ? 4.4 + rnd() * 2 : 2.4), { ph: rnd() * 6, row: 1 });
-  for (let i = at.fields + 6; i < at.fields + 60; i += 3) for (const sd of [-1, 1]) if (rnd() < 0.7) S(i, "corn" + ((i / 3) % 3 | 0), sd * (3 + (i - at.fields) * 0.06 + rnd()), { ph: rnd() * 6, row: 1 });
+  for (let i = at.orchard + 150; i < at.gate + 26; i += 2 + ((rnd() * 2) | 0)) for (const sd of [-1, 1]) S(i, CORNK[(rnd() * CORNK.length) | 0], sd * (i < at.gate ? 4.4 + rnd() * 2 : 2.3 + rnd() * 0.25), { ph: rnd() * 6, row: 1 });
+  for (let i = at.fields + 6; i < at.fields + 60; i += 3) for (const sd of [-1, 1]) if (rnd() < 0.7) S(i, CORNK[(rnd() * CORNK.length) | 0], sd * (3 + (i - at.fields) * 0.06 + rnd()), { ph: rnd() * 6, row: 1 });
 
   // the scatter: the world's things by the road, a little random so it never looks tiled
   for (let i = 0; i < N; i += 3) {
     const s = seg(i), z = s.zone;
-    if (s.deck || z === "maze" || z === "barn" || s.creek) continue;
+    if (s.deck || z === "maze" || z === "barn" || s.creek || s.pond) continue;
     for (const sd of [-1, 1]) {
       const r = rnd(), far = 2.8 + rnd() * 2.6;
       if (z === "orchard") { if (r < 0.62) S(i, "apple" + ((rnd() * 2) | 0), sd * (2.6 + rnd() * 2.4), { ph: rnd() * 6 }); else if (r < 0.75) S(i, "leaves", sd * (1.5 + rnd() * 0.6)); else if (r < 0.82) S(i, "crate", sd * (1.7 + rnd() * 0.5)); }
@@ -126,7 +150,7 @@
       else { if (r < 0.16) S(i, "sunf" + ((rnd() * 2) | 0), sd * (1.6 + rnd() * 0.3), { ph: rnd() * 6 }); else if (r < 0.3) S(i, "apple" + ((rnd() * 2) | 0), sd * far * 1.2, { ph: rnd() * 6 }); else if (r < 0.4) S(i, "leaves", sd * (1.5 + rnd() * 0.5)); else if (r < 0.46) S(i, "pumpkin" + ((rnd() * 3) | 0), sd * (1.6 + rnd() * 0.5)); }
     }
     // split-rail fences along the farmyard, the patch and the fields
-    if (i % 6 === 0 && (z === "yard" || z === "home" || z === "patch" || z === "fields")) for (const sd of [-1, 1]) S(i, "fence", sd * 2.25);
+    if (i % 6 === 0 && !(i >= POND.a - 6 && i < POND.b) && (z === "yard" || z === "home" || z === "patch" || z === "fields")) for (const sd of [-1, 1]) S(i, "fence", sd * 2.25);
   }
   // the farmyard: the farmhouse (clock, weathervane, chimney smoke), the hot cider stand, hay wagons, the windmill
   S(at.start + 64, "house", -4.6, { seg: at.start + 64 });

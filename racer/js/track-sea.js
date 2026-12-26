@@ -45,12 +45,12 @@
   mark("clam");   road(30, 50, 30, 2.4, 0);         //   round past the giant clam
   mark("dome");   road(20, 120, 20, -1.0, 0);       // THE GLASS DOME HALL
   mark("wreck");  road(30, 60, 30, 1.8, 0);         // past the old shipwreck
-  mark("ruins");  road(30, 60, 30, -2.6, 0); road(20, 40, 20, 0, 0);   // and the sunken ruins
-  mark("rise");   road(20, 200, 20, 1.4, 30);       // up the long ramp towards the shimmering surface
-  mark("beach");  road(40, 100, 40, -2.8, 0);       // out through the sunshine door, along the beach
+  mark("ruins");  road(30, 60, 30, -2.6, 0); road(20, 24, 20, 0, 0);   // and the sunken ruins
+  mark("rise");   road(20, 150, 20, 1.4, 30);       // up the long ramp towards the shimmering surface
+  mark("beach");  road(40, 76, 40, -2.8, 0);        // out through the sunshine door, along the beach
   const fixY = lastY();
   road(0, 40, 0, 0, -fixY / SEG);
-  mark("court");  road(0, 60, 0, 0, 0);
+  mark("court");  road(0, 44, 0, 0, 0);
   const N = segs.length, LEN = N * SEG;
   const START = 16;
 
@@ -173,14 +173,12 @@
     if (seg(i).zone === "dome") continue;
     S(i, "turtle", (rnd() - 0.5) * 2.6, { ph: rnd() * 6, lift: 3700 + rnd() * 1000, dir: rnd() < 0.5 ? -1 : 1 });
   }
-  // THE BIG SEA FRIENDS up close: the humpback and her calf gliding right over the glass (the kelp forest's hero moment),
-  // manta rays sweeping past, a whale shark cruising alongside, dolphins playing
-  S(at.kelp + 90, "whale", 0.6, { seg: at.kelp + 90, lift: 7400, ph: 0 });
-  S(at.rise + 150, "whale", -1.2, { seg: at.rise + 150, lift: 7000, ph: 2, calfOnly: false });
+  // THE BIG SEA FRIENDS up close: manta rays sweeping past, a whale shark cruising alongside, dolphins playing. (The whale
+  // pods' big moments, over the kelp forest and across the long ramp, are drawn in the far blue: js/scenery-sea.js.)
   for (const [i, x, l] of [[at.tunnel + 120, 5.2, 4200], [at.clam + 10, -5.8, 5200], [at.wreck + 140, 6.0, 4600], [at.spiral + 200, 5.0, 3000], [at.rise + 70, -5.4, 4400]]) S(i, "manta", x, { seg: i, lift: l, ph: i * 0.13 });
   S(at.ruins + 120, "wshark", 7.5, { seg: at.ruins + 120, lift: 2600, ph: 1 });
   S(at.tunnel + 80, "wshark", -8.0, { seg: at.tunnel + 80, lift: 3000, ph: 3 });
-  for (const [i, x, l] of [[at.spiral + 110, 5.6, 2600], [at.clam + 60, 6.0, 4800], [at.rise + 190, 5.0, 4200]]) S(i, "dolphins", x, { seg: i, lift: l, ph: i * 0.21 });
+  for (const [i, x, l] of [[at.spiral + 110, 5.6, 2600], [at.clam + 60, 6.0, 4800], [at.rise + 150, 5.0, 4200]]) S(i, "dolphins", x, { seg: i, lift: l, ph: i * 0.21 });
   // THE DOME HALL: the ship's-wheel chandelier, turtles circling the dome, a spiral of fish over it; coral planters
   // and the pearl fountains on its floor; the plaque at the door
   S(domeMid, "chand", 0, { seg: domeMid, lift: 6400 });
@@ -191,6 +189,12 @@
   S(domeMid, "pfount", 4.2, { seg: domeMid });
   S(domeMid - 6, "pfount", -4.2, { seg: domeMid - 6 });
   S(at.rise - 10, "usign", 1.8); S(at.rise - 10, "usign", -1.8);
+  // the dome's pearl lamps standing round its rim, and more coral urns along it
+  for (let k = 10; k < DOME.len - 6; k += 14) for (const sd of [-1, 1]) { const r = seg(at.dome + k).domeR; if (r > 1.25) S(at.dome + k + (sd > 0 ? 7 : 0), "s_plamp", sd * (2.55 * r - 0.45), { ph: k * 0.3 + sd }); }
+  for (const [k, x, v] of [[40, 3.5, 1], [72, -3.4, 0], [88, 3.6, 2], [118, -3.5, 2]]) S(at.dome + k, "pot" + v, x);
+  // blooms of jellyfish drifting up past the glass (the wreck, the ruins, the long ramp)
+  for (const [i, x, l, n] of [[at.wreck + 20, -3.8, 1500, 5], [at.ruins + 16, 4.0, 1800, 6], [at.ruins + 70, -4.3, 1300, 4], [at.ruins + 120, 3.8, 2200, 5],
+    [at.rise + 24, -3.9, 1700, 6], [at.rise + 76, 4.2, 2000, 5], [at.rise + 126, -4.0, 2400, 6]]) S(i, "s_jellies", x, { lift: l, n, ph: i * 0.37 % 1, v: i % 3 });
   // THE GLASS: a ring every 2 road pieces, a frame rib every 6 (the dome's first and last ribs gold); the sunshine door
   // at the top of the ramp. (Placed last on each piece, so the glass is drawn over what's outside it.)
   for (let i = at.spiral; i < at.beach; i += 2) {

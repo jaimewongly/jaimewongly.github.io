@@ -295,38 +295,101 @@ window.FARM = (() => {
     }, 1);
   }
 
-  // ---------- the corn: a clump of tall stalks, leaves arching, cobs in their husks, tassels on top ----------
+  // ---------- the corn: a clump of stalks, leaves arching and drooping, cobs in their husks, tassels on top ----------
+  // Never a row of even sticks (Jaime's no-stripes rule): every clump has stalks of very different heights and leans,
+  // a darker back layer for depth, a bushy mass of broad leaves at the foot hiding the stalks' bottoms, long leaves
+  // drooping across them, cobs and tassels at all heights, here and there a stalk broken over. Five shapes:
+  // 0-2 tall, 3 a lower ragged clump, 4 a gappy one with a flopped-over stalk.
+  const CORNV = [
+    { n: 6, top: [60, 330], spread: 1 }, { n: 7, top: [40, 260], spread: 1 }, { n: 5, top: [90, 380], spread: 1 },
+    { n: 6, top: [260, 520], spread: 0.9 }, { n: 4, top: [70, 470], spread: 1.1, flop: true }];
+  const CSTALK = [[CORN, CORNL], ["#c9b850", "#e6d880"], ["#d8b85a", "#f2d68a"], [CORNG, "#c8d470"]];
   function cornClump(v) {
-    return bake(500, 900, (g) => {
-      seed = 40 + v * 13;
-      ell(g, 250, 890, 230, 14); g.fillStyle = "rgba(90,60,20,.25)"; g.fill();
-      for (let k = 0; k < 7; k++) {
-        const back = k % 2 === 0, x = 50 + k * 66 + (rnd() - 0.5) * 24, top = 60 + rnd() * 110 + (back ? 0 : 50), lean = (rnd() - 0.5) * 40;
-        const cS = back ? CORND : CORN, cL = back ? CORN : CORNL;
-        g.beginPath(); g.moveTo(x, 900); g.quadraticCurveTo(x + lean * 0.3, (top + 900) / 2, x + lean, top);
-        g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = cS; g.lineWidth = 13; g.stroke();
-        for (let y = 820; y > top + 60; y -= 110) { const xx = x + lean * (1 - (y - top) / (900 - top)); g.beginPath(); g.moveTo(xx - 8, y); g.lineTo(xx + 8, y); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
-        for (let j = 0; j < 5; j++) {   // the leaves: long arching ribbons, alternating sides
-          const y = 800 - j * 130 - rnd() * 30; if (y < top + 30) break;
-          const s = (j + k) % 2 ? 1 : -1, xx = x + lean * (1 - (y - top) / (900 - top)), L = 110 + rnd() * 70, col = rnd() < 0.25 ? CORNG : (j % 2 ? cS : cL);
-          g.beginPath(); g.moveTo(xx, y); g.quadraticCurveTo(xx + s * L * 0.6, y - L * 0.9, xx + s * L * 1.2, y - L * 0.2 + rnd() * 30);
-          g.quadraticCurveTo(xx + s * L * 0.55, y - L * 0.55, xx, y + 22); g.closePath(); fs(g, col, 4.5);
-          g.beginPath(); g.moveTo(xx + s * 8, y); g.quadraticCurveTo(xx + s * L * 0.55, y - L * 0.7, xx + s * L * 1.1, y - L * 0.22); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 3; g.stroke();
+    const V = CORNV[v], Wd = 600, Hd = 1000, G = 990;
+    return bake(Wd, Hd, (g) => {
+      seed = 40 + v * 17;
+      ell(g, 300, G, 270, 14); g.fillStyle = "rgba(90,60,20,.25)"; g.fill();
+      const leaf = (x, y, s, L, col, droop, lw) => {   // a long ribbon leaf from (x, y) to side s; droop 0 arching up, 1 hanging down
+        const ex = x + s * L, ey = y - L * lerp(0.35, -0.75, droop);
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * L * 0.55, y - L * lerp(0.85, 0.15, droop), ex, ey);
+        g.quadraticCurveTo(x + s * L * 0.45, y - L * lerp(0.5, -0.05, droop) + 10, x, y + 26); g.closePath(); fs(g, col, lw);
+        g.beginPath(); g.moveTo(x + s * 8, y + 2); g.quadraticCurveTo(x + s * L * 0.5, y - L * lerp(0.68, 0.1, droop), ex - s * 8, ey + 3); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 3; g.stroke();
+      };
+      const stalks = [];
+      for (let k = 0; k < V.n * 2; k++) {   // the back layer first (darker, a little lower), then the front
+        const back = k < V.n, j = k % V.n, u = (j + 0.5) / V.n;
+        const x = clamp(300 + (u - 0.5) * 320 * V.spread + (rnd() - 0.5) * 50 + (back ? 30 : -10), 110, 490), top = lerp(V.top[0], V.top[1], rnd()) + (back ? 50 : 0);
+        const lean = clamp((rnd() - 0.5) * 80, 75 - x, 525 - x);   // the tassel stays well inside the picture
+        stalks.push({ back, x, top: clamp(top, 64, 760), lean, col: CSTALK[(rnd() * CSTALK.length) | 0], w: 12 + rnd() * 6, flop: V.flop && !back && j === 1 });
+      }
+      for (const st of stalks) {
+        const { x, top, lean, back, flop } = st, cS = back ? CORND : st.col[0], cL = back ? "#c9ae4e" : st.col[1];
+        const at = (y) => x + lean * Math.pow((G - y) / (G - top), 1.6);
+        g.beginPath(); g.moveTo(x, G);
+        if (flop) { const mid = (top + G) / 2 + 80; g.quadraticCurveTo(at(mid + 60), mid + 40, at(mid), mid); g.quadraticCurveTo(at(mid) + 60, mid - 40, at(mid) + 150, mid + 30); }
+        else g.quadraticCurveTo(at((top + G) / 2) - lean * 0.2, (top + G) / 2, at(top), top);
+        g.strokeStyle = O; g.lineWidth = st.w + 9; g.stroke(); g.strokeStyle = cS; g.lineWidth = st.w; g.stroke();
+        if (!flop) for (let y = G - 90 - rnd() * 40; y > top + 70; y -= 100 + rnd() * 50) { const xx = at(y); g.beginPath(); g.moveTo(xx - st.w * 0.6, y); g.lineTo(xx + st.w * 0.6, y); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
+        // leaves up the stalk: arching near the top, drooping lower down (autumn corn), alternating sides
+        const nL = 3 + ((rnd() * 3) | 0);
+        for (let i = 0; i < nL; i++) {
+          const y = lerp(G - 260, top + 60, (i + rnd() * 0.5) / nL); if (flop && y < (top + G) / 2) break;
+          const s = (i + (st.x > 300 ? 1 : 0)) % 2 ? 1 : -1, xx = at(y), L = 80 + rnd() * 60;
+          const sSafe = (xx + s * L > Wd - 14 || xx + s * L < 14) ? -s : s;
+          leaf(xx, y, sSafe, Math.min(L, sSafe > 0 ? Wd - 16 - xx : xx - 16), rnd() < 0.2 ? CORNG : (back ? CORND : (i % 2 ? cS : cL)), clamp(1 - (G - y) / 700 + rnd() * 0.3, 0, 1), 4.5);
         }
-        if (!back || rnd() < 0.4) {   // a cob in its husk
-          const y = 470 + rnd() * 200, xx = x + lean * (1 - (y - top) / (900 - top)), s = k % 2 ? -1 : 1;
-          g.save(); g.translate(xx + s * 14, y); g.rotate(s * 0.35);
+        if (!back && !flop && rnd() < 0.75) {   // a cob in its husk, some husks peeled back to show the kernels
+          const y = lerp(top + 120, G - 300, rnd()), xx = at(y), s = st.x > 300 ? -1 : 1, open = rnd() < 0.5;
+          g.save(); g.translate(xx + s * 14, y); g.rotate(s * (0.3 + rnd() * 0.25));
           ell(g, 0, -34, 18, 46); fs(g, COB, 5);
-          g.fillStyle = "#f2b630"; for (let r2 = -70; r2 < 0; r2 += 14) for (const dx of [-7, 3]) { circ(g, dx, r2, 3.5); g.fill(); }
-          g.beginPath(); g.moveTo(-20, 10); g.quadraticCurveTo(-26, -40, -4, -66); g.quadraticCurveTo(-8, -20, 0, 12); g.closePath(); fs(g, "#e8d79a", 4);
-          g.beginPath(); g.moveTo(20, 10); g.quadraticCurveTo(26, -40, 6, -62); g.quadraticCurveTo(10, -20, 0, 12); g.closePath(); fs(g, "#dcc98a", 4);
+          g.fillStyle = "#f2b630"; for (let r2 = -70; r2 < 0; r2 += 13) for (const dx of [-8, 0, 7]) { circ(g, dx, r2, 3.4); g.fill(); }
+          if (open) { for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(0, 12); g.quadraticCurveTo(sd * 40, -10, sd * 34, -46); g.quadraticCurveTo(sd * 22, -20, 0, 6); g.closePath(); fs(g, sd < 0 ? "#e8d79a" : "#dcc98a", 4); } }
+          else { g.beginPath(); g.moveTo(-20, 10); g.quadraticCurveTo(-26, -40, -4, -66); g.quadraticCurveTo(-8, -20, 0, 12); g.closePath(); fs(g, "#e8d79a", 4);
+            g.beginPath(); g.moveTo(20, 10); g.quadraticCurveTo(26, -40, 6, -62); g.quadraticCurveTo(10, -20, 0, 12); g.closePath(); fs(g, "#dcc98a", 4); }
           g.beginPath(); g.moveTo(0, -78); g.quadraticCurveTo(-6, -96, -14, -100); g.moveTo(0, -78); g.quadraticCurveTo(6, -98, 12, -102); g.strokeStyle = "#c98a52"; g.lineWidth = 4; g.stroke();
           g.restore();
         }
-        const tx = x + lean, ty = top;   // the tassel
-        for (let j = -2; j <= 2; j++) { g.beginPath(); g.moveTo(tx, ty + 10); g.quadraticCurveTo(tx + j * 10, ty - 30, tx + j * 22, ty - 40 + Math.abs(j) * 12); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#f2d07a"; g.lineWidth = 4; g.stroke(); }
+        if (!flop) {   // the tassel, a little fan of golden spikes
+          const tx = at(top), ty = top, nT = back ? 3 : 5;
+          for (let j = 0; j < nT; j++) { const q = j - (nT - 1) / 2; g.beginPath(); g.moveTo(tx, ty + 10); g.quadraticCurveTo(tx + q * 10, ty - 28, tx + q * 20, ty - 38 + Math.abs(q) * 11); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = back ? "#d8b860" : "#f2d07a"; g.lineWidth = 4; g.stroke(); }
+        } else { const ex = at((top + G) / 2) + 150, ey = (top + G) / 2 + 110; for (let j = -1; j <= 1; j++) { g.beginPath(); g.moveTo(ex, ey); g.quadraticCurveTo(ex + 20, ey + 10 + j * 8, ex + 34, ey + 24 + j * 12); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#f2d07a"; g.lineWidth = 4; g.stroke(); } }
       }
-      g.fillStyle = "rgba(90,60,20,.16)"; g.fillRect(0, 720, 500, 180);   // the shade at the foot of the wall
+      // the bushy foot: broad leaves in a mound, darker inside, so the stalks never stand out as bare sticks
+      for (let k = 0; k < 16; k++) {
+        const x = 60 + rnd() * 480, y = G - 30 - rnd() * 140, s = x > 300 ? 1 : -1, L = 70 + rnd() * 60;
+        leaf(x, y, (k % 3 === 0 ? -s : s), Math.min(L, (k % 3 === 0 ? -s : s) > 0 ? Wd - 16 - x : x - 16), [CORND, CORNG, "#c9ae4e", CORN][k % 4], 0.5 + rnd() * 0.5, 4.5);
+      }
+      const gr = g.createLinearGradient(0, G - 260, 0, G); gr.addColorStop(0, "rgba(90,60,20,0)"); gr.addColorStop(1, "rgba(90,60,20,.3)");
+      g.fillStyle = gr; g.globalCompositeOperation = "source-atop"; g.fillRect(0, G - 260, Wd, 260); g.globalCompositeOperation = "source-over";   // the shade at the foot of the wall
+    }, 1.4);
+  }
+  // a lantern on a post tucked into the corn: a rough post, a crook arm, the lantern hanging (it glows live)
+  const LP = { w: 220, h: 720, lamp: [150, 170, 34] };
+  function cornLantern() {
+    return bake(LP.w, LP.h, (g) => {
+      shadow(g, 70, 712, 60, 6);
+      g.beginPath(); g.moveTo(58, 712); g.lineTo(62, 110); g.lineTo(84, 110); g.lineTo(86, 712); g.closePath(); fs(g, WOOD, 6);
+      g.save(); g.beginPath(); g.rect(58, 110, 30, 602); g.clip(); g.fillStyle = WOODD; g.fillRect(76, 110, 12, 602); g.restore();
+      for (const y of [260, 470]) { g.beginPath(); g.moveTo(64, y); g.lineTo(80, y + 14); g.strokeStyle = WOODD; g.lineWidth = 3; g.stroke(); }
+      g.beginPath(); g.moveTo(72, 120); g.quadraticCurveTo(110, 80, 150, 96); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 8; g.stroke();
+      g.beginPath(); g.moveTo(150, 96); g.lineTo(150, 128); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      lantern(g, LP.lamp[0], 130, LP.lamp[2] * 1.6, 6);
+      for (let k = 0; k < 3; k++) maple(g, 40 + k * 40, 700, 13, [ORANGE, RUSSET, GOLDL][k], k * 2, 3);
+      pumpkin(g, 120, 676, 30, PCOLS[1], 5, true);
+    }, 1.4);
+  }
+  // a tall sunflower that's grown up over the corn: a long stalk, big leaves, two great nodding heads
+  function tallSun() {
+    return bake(340, 1200, (g) => {
+      g.beginPath(); g.moveTo(170, 1196); g.quadraticCurveTo(150, 700, 182, 230); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = "#7aa848"; g.lineWidth = 11; g.stroke();
+      g.beginPath(); g.moveTo(176, 420); g.quadraticCurveTo(110, 330, 96, 250); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = "#7aa848"; g.lineWidth = 8; g.stroke();
+      for (const [y, a, c] of [[980, -2.6, LEAF], [860, -0.5, "#9bbf5a"], [720, -2.8, LEAF], [600, -0.35, LEAF], [480, -2.5, "#9bbf5a"]]) leafShape(g, 166, y, 96, 34, a, c, 5);
+      for (const [x, y, r] of [[96, 210, 70], [196, 150, 92]]) {
+        for (let k = 0; k < 18; k++) { const a = k * Math.PI / 9; ell(g, x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78, r * 0.36, r * 0.14, a); fs(g, k % 2 ? SUN : "#ffb02a", 4.5); }
+        circ(g, x, y, r * 0.5); fs(g, SEED, 5.5);
+        g.fillStyle = "#5a3420"; for (let k = 0; k < 18; k++) { const a = k * 2.4, d = Math.sqrt(k / 18) * r * 0.42; circ(g, x + Math.cos(a) * d, y + Math.sin(a) * d, r * 0.045); g.fill(); }
+        ell(g, x - r * 0.18, y - r * 0.2, r * 0.14, r * 0.08, -0.6); g.fillStyle = "rgba(255,255,255,.3)"; g.fill();
+      }
     }, 1.4);
   }
   // ---------- by the road ----------
@@ -374,8 +437,8 @@ window.FARM = (() => {
       ell(g, 300, 270, 290, 30); fs(g, "#a8743e", 6);
       seed = 50 + v;
       g.strokeStyle = LEAFD; g.lineWidth = 6;
-      for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(30 + k * 120, 270); for (let j = 0; j < 4; j++) g.quadraticCurveTo(60 + k * 120 + j * 20, 240 - j * 6, 40 + k * 120 + j * 30, 262); g.stroke(); }
-      for (let k = 0; k < 7; k++) { const x = 30 + rnd() * 540, y = 230 + rnd() * 30; g.save(); g.translate(x, y); g.rotate((rnd() - 0.5) * 1.2); g.beginPath(); g.moveTo(0, 0); for (let j = 0; j < 5; j++) { const a = -Math.PI * (0.1 + j * 0.2); g.quadraticCurveTo(Math.cos(a - 0.2) * 50, Math.sin(a - 0.2) * 50, Math.cos(a) * 46, Math.sin(a) * 46); } g.closePath(); fs(g, k % 2 ? LEAF : "#9bbf5a", 4.5); g.restore(); }
+      for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(30 + k * 112, 270); for (let j = 0; j < 4; j++) g.quadraticCurveTo(60 + k * 112 + j * 20, 240 - j * 6, 40 + k * 112 + j * 30, 262); g.stroke(); }
+      for (let k = 0; k < 7; k++) { const x = 64 + rnd() * 472, y = 230 + rnd() * 30; g.save(); g.translate(x, y); g.rotate((rnd() - 0.5) * 1.2); g.beginPath(); g.moveTo(0, 0); for (let j = 0; j < 5; j++) { const a = -Math.PI * (0.1 + j * 0.2); g.quadraticCurveTo(Math.cos(a - 0.2) * 50, Math.sin(a - 0.2) * 50, Math.cos(a) * 46, Math.sin(a) * 46); } g.closePath(); fs(g, k % 2 ? LEAF : "#9bbf5a", 4.5); g.restore(); }
       const P = v ? [[140, 220, 66, 0], [330, 200, 92, 2], [490, 232, 48, 1], [240, 250, 34, 0]] : [[160, 200, 96, 0], [370, 226, 60, 1], [500, 240, 40, 2], [60, 250, 32, 0]];
       for (const [x, y, r, c] of P) pumpkin(g, x, y, r, PCOLS[c], 6, r > 50);
     }, 1.6);
@@ -443,7 +506,7 @@ window.FARM = (() => {
       pumpkin(g, 260, 112, 44, PCOLS[0], 6, true); pumpkin(g, 470, 96, 36, PCOLS[2], 5.5); pumpkin(g, 380, 70, 26, PCOLS[1], 5);
       rr(g, 70, 240, 620, 90, 10); fs(g, BARN, 7); g.save(); rr(g, 70, 240, 620, 90, 10); g.clip(); for (const y of [270, 300]) { g.beginPath(); g.moveTo(70, y); g.lineTo(690, y); g.strokeStyle = BARND; g.lineWidth = 5; g.stroke(); } g.restore();
       rr(g, 280, 256, 200, 50, 10); fs(g, TRIM, 5); words(g, "Hay rides", 380, 282, 180, 30, BARND);
-      rr(g, 650, 290, 110, 16, 6); fs(g, WOODD, 5);
+      rr(g, 650, 290, 96, 16, 6); fs(g, WOODD, 5);
       for (const x of [170, 590]) {
         const r = 96, cy = 470 - r;
         circ(g, x, cy, r); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = BARN; g.lineWidth = 14; g.stroke();
@@ -648,6 +711,40 @@ window.FARM = (() => {
       g.beginPath(); g.moveTo(560, 330); g.lineTo(560, sag(0.42) + 10); g.moveTo(740, 330); g.lineTo(740, sag(0.58) + 10); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
     }, 1.2);
   }
+  // a lane buoy on the millpond: a little round float, red and cream, with a knob on top
+  function buoy(v) {
+    return bake(100, 110, (g) => {
+      ell(g, 50, 92, 44, 12); g.fillStyle = "rgba(255,255,255,.5)"; g.fill();
+      circ(g, 50, 60, 36); fs(g, [BARN, PUMP][v], 5);
+      g.save(); circ(g, 50, 60, 36); g.clip(); g.fillStyle = CREAM; g.fillRect(0, 50, 100, 18); g.restore();
+      circ(g, 50, 60, 36); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      rr(g, 42, 12, 16, 22, 5); fs(g, GOLDL, 4); ell(g, 38, 44, 9, 6, -0.6); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+    });
+  }
+  // the regatta's start dock out on the pond: a plank deck on posts, a little hut with a flag, bunting, pumpkins, lanterns
+  function dock() {
+    return bake(1200, 720, (g) => {
+      for (const x of [90, 330, 570, 810, 1050]) { rr(g, x - 18, 460, 36, 240, 8); fs(g, WOODD, 6); }
+      ell(g, 600, 690, 560, 22); g.fillStyle = "rgba(255,255,255,.4)"; g.fill();
+      rr(g, 30, 440, 1140, 60, 10); fs(g, WOOD, 7);
+      for (let x = 90; x < 1150; x += 90) { g.beginPath(); g.moveTo(x, 446); g.lineTo(x, 494); g.strokeStyle = WOODD; g.lineWidth = 4; g.stroke(); }
+      // the judges' hut
+      rr(g, 700, 230, 300, 214, 10); fs(g, BARN, 7);
+      for (let y = 262; y < 440; y += 34) { g.beginPath(); g.moveTo(706, y); g.lineTo(994, y); g.strokeStyle = BARND; g.lineWidth = 3; g.stroke(); }
+      path(g, [[670, 240], [850, 120], [1030, 240]]); fs(g, "#8a5a36", 7);
+      rr(g, 760, 290, 80, 70, 8); fs(g, "#bfe3f2", 5); rr(g, 870, 300, 90, 144, 8); fs(g, CREAM, 5);
+      g.beginPath(); g.moveTo(850, 120); g.lineTo(850, 30); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      path(g, [[852, 32], [930, 52], [852, 76]]); fs(g, GOLDL, 5);
+      // bunting from a post on the left end over to the hut
+      rr(g, 60, 200, 26, 250, 8); fs(g, WOOD, 6); lantern(g, 73, 170, 30, 5);
+      const sag = (u) => 230 + Math.sin(u * Math.PI) * 50;
+      g.beginPath(); for (let u = 0; u <= 1.001; u += 0.05) g.lineTo(73 + u * 627, sag(u)); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      const cols = [PUMP, GOLDL, TEAL, CREAM, RUSSET];
+      for (let k = 0; k < 9; k++) { const u0 = (k + 0.12) / 9, u1 = (k + 0.88) / 9, um = (u0 + u1) / 2; path(g, [[73 + u0 * 627, sag(u0)], [73 + u1 * 627, sag(u1)], [73 + um * 627, sag(um) + 54]]); fs(g, cols[k % 5], 4); }
+      for (const [x, c, r] of [[200, 0, 46], [290, 2, 34], [420, 1, 52], [540, 0, 30]]) pumpkin(g, x, 440 - r * 0.8, r, PCOLS[c], 5, true);
+      rr(g, 600, 380, 80, 60, 8); fs(g, "#c99a62", 5); g.beginPath(); g.moveTo(600, 410); g.lineTo(680, 410); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+    }, 1.2);
+  }
   // the obstacles: a pumpkin rolling across (three colours), a hay bale on the road
   function rollPump(c) { return bake(220, 200, (g) => pumpkin(g, 110, 110, 82, PCOLS[c], 7, true)); }
   function roadBale() { return bake(340, 240, (g) => { shadow(g, 170, 230, 160, 9); bale(g, 20, 70, 300, 160, 7); }); }
@@ -821,6 +918,12 @@ window.FARM = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, 1.18, wx, "#c99a62");
       pair(g, x1, y1, w1, x2, y2, w2, wx, wx + 30, CREEK[mod(Math.floor(i / 3 - now * 4), 2)]);
       pair(g, x1, y1, w1, x2, y2, w2, wx, wx + o * 3, O);
+      if (s.pond) {   // the millpond: glints drifting, lily pads, the pond's rushes along the causeway's edge
+        if (mod(i, 4) === 1) pair(g, x1, y1, w1, x2, y2, w2, 3.4 + mod(i * 0.37 + now * 0.3, 6), 3.9 + mod(i * 0.37 + now * 0.3, 6), "rgba(255,255,255,.45)");
+        if (mod(i, 7) === 2) pair(g, x1, y1, w1, x2, y2, w2, 2.8 + mod(i * 0.61, 4), 3.3 + mod(i * 0.61, 4), "#7fb04e");
+        if (mod(i, 11) === 5) pair(g, x1, y1, w1, x2, y2, w2, 5.5 + mod(i * 0.29, 5), 6.2 + mod(i * 0.29, 5), "#8cbc58");
+        pair(g, x1, y1, w1, x2, y2, w2, 1.6, 1.9, i % 2 ? "#a8b45a" : "#9aa852");   // the causeway's grassy top
+      }
     } else if (z !== "maze") litter(g, x1, y1, w1, x2, y2, w2, i, W, z);
     if (z === "maze") pair(g, x1, y1, w1, x2, y2, w2, 1.2, 1.55, "rgba(90,60,20,.22)");   // the corn's shade on the ground
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, VERGE);
@@ -865,7 +968,15 @@ window.FARM = (() => {
     const k = sp.kind;
     DPRn = DPR;
     if (k === "bring" || k === "cring") { ring(g, sp, sx, sy, ww, clip, t, RING[k]); return true; }
-    if (k === "corn0" || k === "corn1" || k === "corn2") {
+    if (k === "f_lantern") {   // the lantern in the corn, flickering warm in the shade
+      draw(SP.f_lantern, sx, sy, ww, clip);
+      const u = ww / LP.w, h = ww * LP.h / LP.w, ly = sy - h + (130 + LP.lamp[2] * 1.6 * 0.6) * u; if (ww < 4 || ly > clip) return true;
+      const r = LP.lamp[2] * u * (3.2 + Math.sin(t * 7 + sp.ph) * 0.25 + Math.sin(t * 11.3 + sp.ph) * 0.15);
+      g.globalAlpha = 0.8; g.drawImage(GLOW, sx + (LP.lamp[0] - LP.w / 2) * u - r, ly - r, r * 2, r * 2); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "f_tallsun") { sway(g, SP.f_tallsun, sx, sy, ww, clip, Math.sin(t * 1.2 + sp.ph) * 0.05); return true; }
+    if (k === "corn0" || k === "corn1" || k === "corn2" || k === "f_corn3" || k === "f_corn4") {
       if (sx + ww < 0 || sx - ww > g.canvas.width / DPR) return true;
       if (sp.row && ww < 30 && !sp.end) return true;          // far off, the inner row is enough
       if (ww < 10 && (cornN++ % 2)) return true;              // and further still, every third clump (they overlap anyway)
@@ -917,8 +1028,23 @@ window.FARM = (() => {
       if (top < clip && ww > 6) KIT().smoke(g, sx + (CIDER.steam[0] - CIDER.w / 2) * u, top + CIDER.steam[1] * u, 40 * u, t * 1.4, sp.ph);
       return true;
     }
+    if (k === "f_buoys") {   // a lane line of buoys bobbing across the pond on each side, a rope between them
+      if (ww < 3) return true;
+      const hwp = ww * 1300 / 200, bw = ww, W = g.canvas.width / DPR;
+      for (const sd of [-1, 1]) {
+        let px = null, py = 0;
+        for (let x = sp.from; x <= sp.to; x += 1.1) {
+          const bx = sx + sd * x * hwp; if (bx < -bw || bx > W + bw) { px = null; continue; }
+          const by = sy + Math.sin(t * 2 + x * 1.3 + sp.ph) * bw * 0.08;
+          if (px != null) { g.beginPath(); g.moveTo(px, py - bw * 0.25); g.lineTo(bx, by - bw * 0.25); g.strokeStyle = "rgba(122,78,50,.7)"; g.lineWidth = Math.max(1, bw * 0.05); g.stroke(); }
+          if (by - bw * 1.1 < clip) g.drawImage(A.pick(SP["f_buoy" + ((x * 1.1 | 0) % 2)], bw * DPR), bx - bw / 2, by - bw * 1.1 * 0.84, bw, bw * 1.1);
+          px = bx; py = by;
+        }
+      }
+      return true;
+    }
     if (k === "pboat") {   // a pumpkin boat racing downstream: bobbing, its flag flapping, a splash at the bow, a wake behind
-      const span = sp.hi - sp.lo, q = mod(t * sp.v + sp.ph, span), x = sp.lo + q, hwp = ww * 1300 / 1400;
+      const span = sp.hi - sp.lo, q = mod(t * sp.v + sp.ph, span), x = sp.lo + q, hwp = ww * 1300 / 1400; ww *= sp.s || 1;
       let a = clamp(Math.min(q, span - q) / 1.5, 0, 1);
       if (sp.lo < 0) a *= clamp((Math.abs(x) - 2.6) / 0.6, 0, 1);   // under the bridge: it passes behind the portal
       if (a <= 0.01 || ww < 2) return true;
@@ -1064,6 +1190,7 @@ window.FARM = (() => {
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
     SP.barn = M(barnFront()); SP.cport = M(bridgePortal()); SP.mgate = M(mazeGate()); SP.house = M(house());
+    SP.f_corn3 = M(cornClump(3)); SP.f_corn4 = M(cornClump(4)); SP.f_lantern = M(cornLantern()); SP.f_tallsun = M(tallSun());
     for (let v = 0; v < 3; v++) { SP["corn" + v] = M(cornClump(v)); SP["pumpkin" + v] = M(single(v)); SP["rpump" + v] = M(rollPump(v)); SP["pboat" + v] = M(pumpBoat(v)); }
     for (let v = 0; v < 2; v++) { SP["apple" + v] = M(appleTree(v)); SP["patch" + v] = M(patch(v)); SP["sunf" + v] = M(sunflowers(v)); }
     SP.scareL = M(scarecrowSign(-1)); SP.scareR = M(scarecrowSign(1)); SP.scarecrow = M(scarecrow());
@@ -1071,7 +1198,7 @@ window.FARM = (() => {
     SP.fence = M(fence()); SP.wagon = M(wagon()); SP.cider = M(cider()); SP.wpump = M(pumpTower()); SP.wfan = M(pumpFan()); SP.silo = M(silo());
     SP.nope = M(nope()); SP.hay = M(hayPile()); SP.pumps = M(pumpsPile()); SP.rbale = M(roadBale()); SP.tractor = tractor();
     SP.fsign = M(signBoard("Harvest Farm", "pumpkins and apples", 440, 320, (g) => { pumpkin(g, 50, 52, 30, PCOLS[0], 4, true); pumpkin(g, 390, 52, 30, PCOLS[2], 4, true); }));
-    SP.finish = M(finishLine());
+    SP.finish = M(finishLine()); SP.f_buoy0 = M(buoy(0)); SP.f_buoy1 = M(buoy(1)); SP.f_dock = M(dock());
     SP.regatta = M(signBoard("Pumpkin Regatta", "the boats race to the bridge!", 460, 340, (g) => { pumpkin(g, 50, 56, 28, PCOLS[0], 4, true); pumpkin(g, 410, 56, 28, PCOLS[2], 4, true); }));
     SP.msign = M(signBoard("Corn Maze", "this way!", 360, 300, null));
     SP.bsign = M(signBoard("Big Red Barn", "drive right on in!", 420, 320, null));
@@ -1082,10 +1209,10 @@ window.FARM = (() => {
       else { c.translate(16, 16); c.rotate(0.6); c.beginPath(); c.moveTo(-13, 0); c.quadraticCurveTo(0, -9, 13, 0); c.quadraticCurveTo(0, 9, -13, 0); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = "rgba(122,78,50,.8)"; c.lineWidth = 1.4; c.stroke(); }
     }, 1));
     Object.assign(WORLD_W, { barn: 9000, bring: 1300, cring: 1300, cport: 6000, mgate: 6400, house: 6200,
-      corn0: 1700, corn1: 1700, corn2: 1700, pumpkin0: 520, pumpkin1: 520, pumpkin2: 520,
+      corn0: 1800, corn1: 1800, corn2: 1800, f_corn3: 1750, f_corn4: 1800, f_lantern: 720, f_tallsun: 1150, pumpkin0: 520, pumpkin1: 520, pumpkin2: 520,
       apple0: 2300, apple1: 2300, patch0: 1500, patch1: 1500, sunf0: 760, sunf1: 760, scareL: 1250, scareR: 1250, scarecrow: 1100,
       bales: 1100, roll: 900, shock: 900, leaves: 700, crate: 600, reeds: 600, fence: 1500, wagon: 2100, cider: 2300,
-      wpump: 1500, pboat: 1400, finish: 5200, regatta: 1200, silo: 1800, nope: 1000, hay: 950, pumps: 700, fsign: 1100, msign: 900, bsign: 1100 });
+      wpump: 1500, pboat: 1400, finish: 5200, f_buoys: 200, f_dock: 3600, regatta: 1200, silo: 1800, nope: 1000, hay: 950, pumps: 700, fsign: 1100, msign: 900, bsign: 1100 });
     SPR = SP;
   }
 

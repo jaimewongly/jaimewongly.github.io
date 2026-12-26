@@ -27,6 +27,7 @@ KNOWN = {
     "JUNGLE": {"sky#4": "the canopy fringe hangs from the top", "uproad": "road tiles", "rootramp": "the root spans the road", "tbranch*": "grows out of the trunk", "bark*": "bark panels"},
     "MINE": {"sky#8": "the stalactite fringe hangs from the top", "pillar*": "crystal column panels tile"},
     "SNOWY": {"hill*": "hillside panels tile side by side up the spiral"},
+    "SEA": {"sky#6": "the surface shimmer runs off the top of the sea", "sky#7": "a sunbeam falls from the surface", "wreck": "its sand mound spreads to the edges, 0.5%"},
 }
 def known(world, k):
     for pat, why in KNOWN.get(world, {}).items():
