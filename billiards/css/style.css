@@ -47,7 +47,7 @@ body {
 .btn.icon { width: 44px; height: 44px; padding: 0; border-radius: 50%; flex: none; }
 .btn.icon svg { width: 24px; height: 24px; display: block; }
 .btn[hidden] { display: none; }
-.btn:focus-visible, .chip:focus-visible, .lv:focus-visible, .pep-face:focus-visible { outline: 3px solid #f3c75e; outline-offset: 2px; }
+.btn:focus-visible, .chip:focus-visible, .lv:focus-visible { outline: 3px solid #f3c75e; outline-offset: 2px; }
 .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 0 0 12px; }
 .chip { font: 500 15px Fredoka, system-ui, sans-serif; color: var(--text); background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 5px 13px; min-height: 40px; cursor: pointer; box-shadow: 0 2px 0 var(--ledge); }
 .chip[aria-pressed="true"] { background: #cfe8dc; color: #2c5e52; box-shadow: 0 2px 0 #8fc2ae; font-weight: 600; }
@@ -60,11 +60,11 @@ body {
 .skip.on { visibility: visible; }
 .admire-back { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 12; background: var(--paper); border: 2.5px solid var(--ink); }
 
-/* "Table cleared!" "Nice shot!" */
-.sign { position: absolute; left: 50%; top: 22%; transform: translate(-50%, -50%) scale(.6); opacity: 0; z-index: 10; pointer-events: none; white-space: nowrap;
-  background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--wall-deep); padding: 6px 24px 8px; font-size: 30px; font-weight: 600; color: var(--title); transition: transform .18s cubic-bezier(.3,1.6,.5,1), opacity .12s; }
-.sign.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
+/* a trick shot's note, on a little plaque at the top of the table (it tucks away once you start aiming) */
+.note { position: absolute; left: 50%; top: 10px; transform: translate(-50%, -6px); opacity: 0; z-index: 8; pointer-events: none;
+  width: max-content; max-width: min(88%, 420px); text-align: center; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px;
+  box-shadow: 0 3px 0 var(--wall-deep); padding: 5px 14px 6px; font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--text); transition: opacity .25s, transform .25s; }
+.note.on { opacity: 1; transform: translate(-50%, 0); }
 /* the cards */
 .card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(90%, 340px); max-height: calc(100% - 16px); overflow: auto; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--wall-deep); padding: 14px 16px 14px; text-align: center; z-index: 11; }
 .card[hidden] { display: none; }
@@ -97,15 +97,6 @@ body {
 .lv .lv-stars { display: flex; gap: 1px; }
 .lv .lv-stars svg { width: 15px; height: 15px; }
 
-/* Pepper, the host, under the table */
-.host { width: 100%; max-width: 560px; display: flex; align-items: center; gap: 8px; min-height: 52px; }
-.pep-face { width: 52px; height: 52px; flex: none; border-radius: 50%; background: #f3e1c0; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--wall-deep); padding: 0; overflow: hidden; cursor: pointer; }
-.pep-face svg, .pep-face img { width: 100%; height: 100%; display: block; }
-.pep-face.hop { animation: hop .45s ease-out; }
-@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px); } }
-.bubble { position: relative; flex: 1; min-height: 44px; display: flex; align-items: center; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 16px; padding: 5px 13px; font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--text); }
-.bubble::before { content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; background: var(--paper); border-left: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: translateY(-50%) rotate(45deg); }
-
 /* ---- sheets ---- */
 dialog.sheet {
   border: 3px solid var(--ink); border-radius: 18px; background: var(--paper); color: var(--text); padding: 16px 20px 16px;
@@ -134,45 +125,44 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
 
 /* iPad and desktop: a roomier parlour */
 @media (min-width: 700px) and (min-height: 600px) {
-  .screen, .bar, .host { max-width: 760px; }
+  .screen, .bar { max-width: 760px; }
   .card { width: min(80%, 420px); padding: 18px 22px; } .card-title { font-size: 33px; } .card-sub { font-size: 17.5px; } .pill { font-size: 20px; }
-  .card .btn { font-size: 18px; min-height: 50px; } .skip { font-size: 16px; } .sign { font-size: 38px; }
+  .card .btn { font-size: 18px; min-height: 50px; } .skip { font-size: 16px; }
   .readout { font-size: 20px; padding: 5px 18px 5px 10px; } .readout .ri, .readout .ri svg { width: 26px; height: 26px; }
-  .bubble { font-size: 17px; min-height: 52px; } .pep-face { width: 60px; height: 60px; }
+  .note { font-size: 17px; }
   .pep-big { width: 140px; height: 148px; }
   .lv { font-size: 15px; min-height: 92px; } .lv b { font-size: 16px; } .lv .lv-balls svg { width: 22px; height: 22px; } .lv .lv-stars svg { width: 19px; height: 19px; }
 }
-@media (min-width: 1100px) and (min-height: 700px) { .screen, .bar, .host { max-width: 980px; } }
+@media (min-width: 1100px) and (min-height: 700px) { .screen, .bar { max-width: 980px; } }
 /* short phones: everything a little tighter, so the table keeps its size */
 @media (max-height: 700px) and (orientation: portrait) {
   .page { gap: 6px; }
   .readout { font-size: 15px; padding: 1px 11px 1px 6px; min-width: 92px; } .readout .ri, .readout .ri svg { width: 19px; height: 19px; }
   .btn.icon { width: 40px; height: 40px; }
-  .host { min-height: 44px; } .pep-face { width: 44px; height: 44px; } .bubble { min-height: 40px; font-size: 13.5px; padding: 3px 11px; }
+  .note { font-size: 13.5px; padding: 3px 11px 4px; }
   .card { padding: 10px 12px; } .card-title { font-size: 23px; } .card-sub { font-size: 14px; margin: 5px 0 9px; }
   .pep-big { width: 84px; height: 88px; } .chips { margin-bottom: 9px; }
   .lv { min-height: 66px; padding: 4px 3px; }
 }
-/* a phone held sideways: the title, the read-outs and Pepper stack beside the table, which takes the whole height */
+/* a phone held sideways: the title and the read-outs stack beside the table, which takes the whole height */
 @media (orientation: landscape) and (max-height: 520px) {
   .page { display: grid; grid-template-columns: minmax(184px, 0.75fr) minmax(300px, 2.4fr); grid-template-rows: auto auto 1fr; align-items: start; column-gap: 12px; row-gap: 10px; }
   .page > .hf { grid-column: 1; grid-row: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; max-width: none; }
   .page > .hf .hf-plate { order: -1; width: 100%; min-width: 0; padding: 6px 8px 8px; }
   .hf { --hf-size: clamp(16px, 2.3vw, 20px); --hf-size-wide: clamp(16px, 2.3vw, 20px); } .hf-tag { font-size: 10.5px; white-space: normal; }
   .hf-orn { left: -10px; top: -20px; width: 28px; height: 28px; }
-  .bar { grid-column: 1; grid-row: 2; flex-wrap: wrap; }
+  .bar { grid-column: 1; grid-row: 2; flex-direction: column; gap: 8px; }
   .readout { font-size: 15px; min-width: 88px; padding: 1px 10px 1px 6px; } .readout .ri, .readout .ri svg { width: 18px; height: 18px; }
   .btn.icon { width: 40px; height: 40px; }
-  .host { grid-column: 1; grid-row: 3; align-self: start; flex-direction: column; align-items: center; gap: 10px; }
-  .bubble { font-size: 13.5px; width: 100%; } .bubble::before { left: 50%; top: -9px; transform: translateX(-50%) rotate(135deg); }
+  .note { font-size: 13.5px; top: 6px; padding: 3px 11px 4px; }
   .screen { grid-column: 2; grid-row: 1 / span 3; max-width: none; height: 100%; }
   .card { padding: 8px 12px 10px; } .card-title { font-size: 22px; } .card-rule { margin: 3px auto 6px; } .card-sub { font-size: 14px; margin: 5px 0 8px; }
   .pep-big { display: none; }
   .levels { grid-template-columns: repeat(4, 1fr); gap: 6px; } .lv { min-height: 62px; padding: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card.pop, .bl-chain, .pep-face.hop, .bl-how-cue, .bl-how-hand { animation: none; }
+  .card.pop, .bl-chain, .bl-how-cue, .bl-how-hand { animation: none; }
   .bl-how-hand { transform: translate(6px, 2px); }
-  .sign { transition: none; }
+  .note { transition: none; }
 }
 @media (max-width: 340px) { .hf { --hf-size-tight: 19px; --hf-tag-tight: 9.5px; } .hf .hf-plate { padding-left: 6px !important; padding-right: 6px !important; } .hf-orn { left: -16px; top: -20px; width: 28px; height: 28px; } .readout { min-width: 0; } }

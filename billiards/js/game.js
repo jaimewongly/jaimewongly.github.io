@@ -43,59 +43,14 @@
       document.head.appendChild(s);
     });
   }
-  const PEP_FACE_VB = "8 2 184 184";   // her head circle in the baked drawing (replaced by the closet's own frame once it loads)
-  function bakedPepper() {
-    $("pepFace").innerHTML = `<img src="img/pepper-face.svg?v=bl1" alt="">`;
-    $("pepBig").innerHTML = `<img src="${A.PEPPER_IMG}" alt="">`;
-  }
-  async function livePepper() {
+  function bakedPepper() { $("pepBig").innerHTML = `<img src="${A.PEPPER_IMG}" alt="">`; }
+  function livePepper() {
     if (!VISIT) return;
-    try {
-      const full = VISIT.drawFriend("pepper", { viewBox: "-20 -40 240 290" });
-      if (full) $("pepBig").innerHTML = full;
-      let face = VISIT.drawFriend("pepper");
-      if (!face) return;
-      let vb = null;
-      try { vb = await VISIT.portrait("pepper", face); } catch (e) { vb = VISIT.faceBox("pepper"); }
-      if (vb) face = face.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`);
-      $("pepFace").innerHTML = face;
-    } catch (e) { /* the baked look stays */ }
+    try { const full = VISIT.drawFriend("pepper", { viewBox: "-20 -40 240 290" }); if (full) $("pepBig").innerHTML = full; } catch (e) { /* the baked look stays */ }
   }
 
-  // what Pepper says. She cheers softly and never scolds.
-  const LINES = {
-    hello: ["Break whenever you're ready.", "Take your time. The kettle's on.", "Press anywhere, pull back and let go.", "Fresh rack! Have a go."],
-    pot: ["Lovely!", "In it goes.", "Ooh, smooth.", "That's the one.", "Nicely done.", "Right in the middle of the pocket."],
-    two: ["Two at once!", "Look at you go!", "A double! Fancy."],
-    three: ["Three in one shot? Wow!", "A whole handful!"],
-    near: ["Nearly!", "So close.", "Good try.", "Ooh, it wobbled."],
-    back: ["The cue ball wanted a peek. Back on its spot!", "No harm done, it's back.", "Pop! Back on the spot it goes."],
-    oneLeft: ["Just the one left!", "Last ball. You've got this."],
-    respot: ["That one goes back where it was.", "Wrong ball, no worries. It's back."],
-    tip: ["Tip: see the little ring at the end of the dots? Make its yellow line point at a pocket.", "Tip: a gentle pull is easier to aim. Take it slow!",
-      "Tip: aim at where the ring touches the ball, not the middle of the ball.", "Tip: no rush at all. Pull back, wiggle until the yellow line meets a pocket."],
-    break: ["What a break!", "Crack! Lovely break."],
-    joke: [
-      "Why did the cue ball blush? It saw the 8 ball's spots.",
-      "I'd tell you a billiards joke, but I'd need a cue.",
-      "My favourite snack? Cue-cumber sandwiches.",
-      "Little secret: soft shots are easier to steer.",
-      "The little diamonds on the rails help you line up a bank.",
-      "I chalk my cue twice. Once for luck, once because 'chalk' is fun to say.",
-      "Why was the pool table so calm? It always kept its cushions handy.",
-      "My grandma could pot a ball from the armchair. Probably.",
-    ],
-  };
-  let sayT = 0;
-  function say(text, hold = 0) {
-    $("say").textContent = text;
-    sayT = hold;
-  }
-  function cheer(kind) {
-    const f = $("pepFace");
-    if (!reduced()) { f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop"); }
-    say(pick(LINES[kind]));
-  }
+  // a trick shot's little note, on a plaque at the top of the table; it tucks away once you start aiming
+  function note(text) { const n = $("note"); n.textContent = text || ""; n.classList.toggle("on", !!text); }
 
   // ---------------- the canvas and the view ----------------
   const stage = $("stage"), cv = $("cv"), cx = cv.getContext("2d"), sh = $("show"), sx = sh.getContext("2d");
@@ -184,9 +139,8 @@
   function showCard(id) { hideCards(); const c = $(id); c.hidden = false; c.scrollTop = 0; if (!reduced()) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } }
 
   function begin() {
-    hideCards(); phase = "aim"; aim.set = false; hud(); draw();
-    if (G.mode === "clear") say(G.shots ? "Welcome back! Carry on whenever you like." : pick(LINES.hello));
-    else say(LEVELS[G.lvl].line);
+    hideCards(); phase = "aim"; aim.set = false; hud(); draw(); G.pots = G.pots || [];
+    note(G.mode === "trick" ? LEVELS[G.lvl].line : "");
     keep();
   }
   function startClear(rack) { SAVE.rack = rack; persist(); newClear(rack); SND.rack(); begin(); }
@@ -194,7 +148,7 @@
 
   function menu() {
     endShow(true);
-    phase = "menu"; G = null; hud();
+    phase = "menu"; G = null; hud(); note("");
     $("rack6").setAttribute("aria-pressed", String(SAVE.rack === 6)); $("rack15").setAttribute("aria-pressed", String(SAVE.rack === 15));
     $("contBtn").hidden = !SAVE.cur;
     const b6 = SAVE.best.r6, b15 = SAVE.best.r15, bits = [];
@@ -203,7 +157,6 @@
     showCard("startCard");
     // a fresh rack waits on the table behind the card
     newClear(SAVE.rack); G.preview = true; hud(); draw();
-    say("Fancy a game? Pick one on the card.");
   }
   function levelsCard() {
     const box = $("levels"); box.innerHTML = "";
@@ -242,6 +195,7 @@
     SND.music.start();
     if (phase !== "aim") return;
     if (hold && !hold.start(e)) { endAim(true); return; }   // a real second finger cancels
+    note("");
     aim.on = true; aim.id = e.pointerId; aim.x0 = aim.x = e.offsetX; aim.y0 = aim.y = e.offsetY; aim.p = 0;
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
     e.preventDefault();
@@ -257,7 +211,6 @@
     aim.on = false;
     const q = pullInfo();
     if (cancel || q.len < MIN_PULL || phase !== "aim") {
-      if (!cancel && q.len < MIN_PULL && phase === "aim" && !G.shots) say("Press anywhere, pull back and let go.");
       aim.p = 0; return;
     }
     updateAim();
@@ -271,7 +224,7 @@
     G.shots++; G.shot = { potted: [], cue: false, first: null, p, t: 0, clicks: 0, rails: 0 };
     phase = "roll"; aim.p = 0;
     SND.cue(p); hud();
-    sayT = 0;
+    note("");
   }
 
   // ---------------- the rolling ----------------
@@ -286,7 +239,10 @@
       else if (e.t === "rail") { if (e.v > 40) SND.rail(e.v); }
       else if (e.t === "pot") {
         if (e.n === 0) { G.shot.cue = true; }
-        else { G.shot.potted.push(e.n); SND.pot(G.shot.potted.length - 1); pots++; }
+        else {
+          G.shot.potted.push(e.n); SND.pot(G.shot.potted.length - 1); pots++;
+          if (G.mode === "trick") { const b = G.balls.find((q) => q.n === e.n); if (b && b.t) (G.pots = G.pots || []).push({ n: e.n, pk: e.pk }); }
+        }
         const p = PHY.POCKETS[e.pk]; fx.push({ x: p.x, y: p.y, t: 0, cue: e.n === 0 });
       }
     }
@@ -313,22 +269,14 @@
     const good = G.mode === "clear" ? S.potted.length : S.potted.filter((n) => G.balls.find((q) => q.n === n).t).length;
     const done = G.mode === "clear" ? objLeft() === 0 : targetsLeft() === 0;
     if (done) { win(); return; }
-    G.dry = good ? 0 : G.dry + 1;
-    if (S.cue) { SND.back(); cheer("back"); }
-    else if (G.dry === 3 || G.dry === 7) say(pick(LINES.tip));
-    else if (G.mode === "trick" && back.length) say(pick(LINES.respot));
-    else if (good >= 3) cheer("three");
-    else if (good === 2) cheer("two");
-    else if (good === 1) {
-      if (G.mode === "clear" && objLeft() === 1) cheer("oneLeft"); else cheer("pot");
-    } else if (G.shots === 1 && G.mode === "clear" && S.clicks > 6) say(pick(LINES.break));
-    else if (Math.random() < 0.35) say(pick(LINES.near));
+    if (S.cue) SND.back();
     keep();
   }
 
   // ---------------- drawing ----------------
-  function drawBalls(c, list) {
+  function drawBalls(c, list, fade = 1) {
     const R = T.r * V.s;
+    if (fade <= 0) return;
     // dropping balls first (under the others), then the rest
     for (const b of list) {
       if (!b.on) continue;
@@ -336,7 +284,7 @@
       let s = 1, a = 1;
       if (b.sink) { s = 1 - 0.45 * b.sink; a = 1 - b.sink * 0.9; }
       if (b.pop) s = b.pop < 1 ? 0.4 + 0.6 * Math.sin(Math.min(1, b.pop) * Math.PI / 2) * (1 + 0.15 * Math.sin(b.pop * Math.PI)) : 1;
-      A.ball(c, b.n, X + (b.ox || 0), Y + (b.oy || 0), R, { s, a, ring: G && G.mode === "trick" && b.t && !b.sink, noShadow: !!b.sink });
+      A.ball(c, b.n, X + (b.ox || 0), Y + (b.oy || 0), R, { s, a: a * fade, ring: G && G.mode === "trick" && b.t && !b.sink, noShadow: !!b.sink });
     }
   }
   function drawGuide(c) {
@@ -413,16 +361,19 @@
     if (!G) return;
     if (phase === "aim" && aim.on && aim.p > 0) drawGuide(cx);
     const list = G.balls.slice().sort((a, b) => (b.sink ? 1 : 0) - (a.sink ? 1 : 0));
-    drawBalls(cx, list);
+    // on a trick-shot win the table clears away, so the potted balls have the felt to themselves
+    const fade = show && show.kind === "trick" ? clamp(1 - show.t / 0.4, 0, 1) : phase === "card" && G.mode === "trick" && G.trickRow ? 0 : 1;
+    drawBalls(cx, list, fade);
     drawFx(cx, lastDt);
     if (phase === "aim" && aim.on && aim.p > 0) drawCue(cx);
     if (show && show.kind === "clear") drawParade(cx);
+    if (show && show.kind === "trick") drawRow(cx);
     if (G.heart && phase === "card") heartBalls(cx);
+    if (G.trickRow && phase === "card" && G.mode === "trick") G.trickRow.forEach((b) => A.ball(cx, b.n, b.X, b.Y, T.r * V.s * 1.6));
   }
 
   // ---------------- the wins ----------------
   let show = null;
-  const sign = (text) => { $("sign").textContent = text; $("sign").classList.add("on"); };
   // the shape the parade balls make: a heart, upright on the screen whichever way the table lies
   function heartSpots(n) {
     // n spots spaced evenly along the heart's outline (leaving its inward dip at the top clear, so no two balls crowd),
@@ -446,8 +397,8 @@
 
   function win() {
     phase = "show"; aim.on = false;
-    delete SAVE.cur; hud();
-    const now = performance.now();
+    delete SAVE.cur; hud(); note("");
+    const now = performance.now(), rm = reduced();
     SND.music.rest(true);
     if (G.mode === "clear") {
       const key = "r" + G.rack, prev = SAVE.best[key];
@@ -459,17 +410,30 @@
         const pk = PHY.POCKETS[i % 6];
         return { n: i + 1, x0: pk.x, y0: pk.y, x: sp[0], y: sp[1], at: 0.35 + i * 0.2 };
       });
-      show = { kind: "clear", at: now, t: 0, beat: 0, parade, sung: 0, puffs: 0, conf: [],
-        beats: [[0, "medium"], [1.04, "light"], [2.08, "light"], [3.12, "light"], [4.16, "light"]], len: reduced() ? 4.2 : 7.6 };
+      show = { kind: "clear", at: now, t: 0, beat: 0, parade, sung: 0, puffs: 0, conf: [], fleck: [],
+        rings: rm ? [] : [0, 1, 2, 3, 4, 5].map((pk, i) => ({ pk, at: 0.05 + i * 0.05 })),
+        plaque: { title: "Table cleared!", sub: `Every ball, in ${G.shots} shot${G.shots === 1 ? "" : "s"}`, at: 0.15 },
+        beats: [[0, "medium"], [1.04, "light"], [2.08, "light"], [3.12, "light"], [4.16, "light"]], len: rm ? 4.2 : 7.6 };
       const cb = cueBall(); if (cb) cb.on = false;
-      sign("Table cleared!"); SND.show(); cheer("pot"); say("You cleared the whole table! Brilliant.");
+      SND.show();
     } else {
       const L = LEVELS[G.lvl], st = G.shots <= L.par ? 3 : G.shots <= L.par + 2 ? 2 : 1;
       G.stars = st; G.newBest = !SAVE.stars[L.id] || st > SAVE.stars[L.id];
       if (G.newBest) SAVE.stars[L.id] = st;
       persist();
-      show = { kind: "trick", at: now, t: 0, beat: 0, conf: [], puffs: 0, beats: [[0, "medium"]], len: reduced() ? 2.4 : 3.6 };
-      sign(st === 3 ? "Perfect shot!" : "Nice shot!"); SND.done(); cheer("pot");
+      // the potted targets come back out of their pockets and line up to take a bow
+      let pots = (G.pots || []).filter((q, i, a) => a.findIndex((z) => z.n === q.n) === i);
+      if (!pots.length) pots = L.balls.filter((q) => q[3]).map((q) => ({ n: q[0], pk: 2 }));
+      const R = T.r * V.s, n = pots.length, gap = Math.min(R * 4.2, (V.w * 0.86) / Math.max(1, n));
+      const row = pots.map((q, i) => ({ n: q.n, pk: q.pk, X: V.w / 2 + (i - (n - 1) / 2) * gap, Y: V.h * 0.64, at: 0.4 + i * 0.26 }));
+      const pk = [...new Set(pots.map((q) => q.pk))];
+      show = { kind: "trick", at: now, t: 0, beat: 0, conf: [], fleck: [], puffs: 0, row, landed: 0, popped: 0,
+        rings: rm ? [] : pk.flatMap((p) => [0, 1, 2].map((k) => ({ pk: p, at: 0.05 + k * 0.16 }))),
+        plaque: { title: L.name, sub: st === 3 ? "Perfect shot!" : st === 2 ? "Lovely shot!" : "Nice shot!", at: 0.15 },
+        starAt: [1.55, 2.0, 2.45], hopAt: [3.1, 4.3],
+        beats: [[0, "medium"]], len: rm ? 3.6 : 6.4 };
+      G.trickRow = row;
+      SND.done(); if (!rm) SND.sign();
     }
     keep();
   }
@@ -481,27 +445,39 @@
         s: 5 + Math.random() * 5, c: cols[i % cols.length], cube: i % 3 === 0, t: 0 });
     }
   }
+  // little brass diamonds that fly out and slow down (from a pocket's rings, or round a landing star)
+  function flecks(n, X, Y, sp0) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, sp = sp0 * (0.7 + Math.random() * 0.6);
+      show.fleck.push({ x: X, y: Y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, s: 3 + Math.random() * 2.5 });
+    }
+  }
   function updateShow(dt) {
-    const s = show; s.t += dt;
+    const s = show, rm = reduced(); s.t += dt;
     while (s.beat < s.beats.length && s.t >= s.beats[s.beat][0]) { SND.buzz(s.beats[s.beat][1]); s.beat++; }
     if (s.t > GRACE) $("skip").classList.add("on");
+    for (const r of s.rings) if (!r.fl && s.t >= r.at) { r.fl = true; const [X, Y] = map(PHY.POCKETS[r.pk].x, PHY.POCKETS[r.pk].y); flecks(7, X, Y, 170); }
     if (s.kind === "clear") {
       while (s.sung < s.parade.length && s.t >= s.parade[s.sung].at) { SND.sing(s.sung); s.sung++; }
       const puffAt = [3.7, 4.5, 5.3];
-      if (!reduced()) while (s.puffs < puffAt.length && s.t >= puffAt[s.puffs]) {
+      if (!rm) while (s.puffs < puffAt.length && s.t >= puffAt[s.puffs]) {
         SND.puff(); const X = V.w * [0.25, 0.75, 0.5][s.puffs], Y = V.h * 0.92; confetti(26, X, Y); s.puffs++;
       }
     } else {
-      // the stars pop in one by one on the trick-shot show
-      const at = [0.5, 0.85, 1.2];
-      while (s.puffs < 3 && s.t >= at[s.puffs]) {
-        if (s.puffs < G.stars) SND.star(s.puffs);
-        if (!reduced() && s.puffs < G.stars) confetti(10, V.w / 2 + (s.puffs - 1) * 52, V.h * 0.44);
-        s.puffs++;
+      while (s.popped < s.row.length && s.t >= s.row[s.popped].at) { SND.sing(s.popped + 2); s.popped++; }
+      // the stars land one by one, each with a chime and a little sparkle
+      while (s.landed < 3 && s.t >= s.starAt[s.landed] + (rm ? 0 : 0.28)) {
+        const i = s.landed;
+        if (i < G.stars) { SND.star(i); if (!rm) flecks(8, V.w / 2 + (i - 1) * starSize() * 1.2, V.h * 0.42, 120); }
+        s.landed++;
       }
+      if (!rm && s.puffs < 1 && s.t >= 2.9) { s.puffs = 1; SND.puff(); confetti(24, V.w * 0.2, V.h * 0.95); confetti(24, V.w * 0.8, V.h * 0.95); }
+      if (!rm) for (const h of s.hopAt) if (s.t >= h && s.t - dt < h) SND.respot();
     }
     for (const p of s.conf) { p.t += dt; p.vy += 520 * dt; p.vx *= 1 - 0.6 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; }
     s.conf = s.conf.filter((p) => p.y < V.h + 30 && p.t < 4);
+    for (const f of s.fleck) { f.t += dt; f.vx *= 1 - 3.2 * dt; f.vy *= 1 - 3.2 * dt; f.x += f.vx * dt; f.y += f.vy * dt; }
+    s.fleck = s.fleck.filter((f) => f.t < 0.9);
     if (s.t >= s.len) endShow();
   }
   function drawParade(c) {
@@ -516,10 +492,92 @@
       A.ball(c, p.n, X, Y, R, { a: reduced() ? clamp((s.t - p.at) / 0.3, 0, 1) : 1, s: reduced() ? 1 : 0.6 + 0.4 * Math.min(1, k * 2) });
     }
   }
+  // the trick-shot balls: out of the pocket, a roll across the felt to their places, then a hop or two to take a bow
+  function drawRow(c) {
+    const s = show, R = T.r * V.s, rm = reduced();
+    s.row.forEach((b, i) => {
+      if (s.t < b.at) return;
+      const [PX, PY] = map(PHY.POCKETS[b.pk].x, PHY.POCKETS[b.pk].y);
+      const k = rm ? 1 : clamp((s.t - b.at) / 0.8, 0, 1), e = 1 - Math.pow(1 - k, 3);
+      let X = lerp(PX, b.X, e), Y = lerp(PY, b.Y, e), sc = rm ? 1 : 0.55 + 0.45 * clamp(k * 3, 0, 1);
+      if (!rm) for (const h of s.hopAt) {
+        const q = (s.t - h - i * 0.11) / 0.42;
+        if (q > 0 && q < 1) { Y -= Math.sin(q * Math.PI) * R * 1.5; sc *= 1 + 0.06 * Math.sin(q * Math.PI); }
+      }
+      A.ball(c, b.n, X, Y, R * 1.6, { s: sc, a: rm ? clamp((s.t - b.at) / 0.3, 0, 1) : 1 });
+    });
+  }
+  const starSize = () => Math.min(68, V.w * 0.17, V.h * 0.15);
+  // a house star: flat gold, the one outline, a deeper facet on one side and a small shine
+  function niceStar(c, X, Y, r, on) {
+    const pts = [];
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.5 : r; pts.push([X + Math.cos(a) * rr, Y + Math.sin(a) * rr]); }
+    const path = () => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
+    c.save();
+    c.lineJoin = "round";
+    if (on) { c.fillStyle = "rgba(60,30,14,.18)"; c.translate(r * 0.06, r * 0.14); path(); c.fill(); c.translate(-r * 0.06, -r * 0.14); }
+    path(); c.fillStyle = on ? "#f6cd57" : "#efe3cf"; c.fill();
+    if (on) {
+      c.save(); path(); c.clip();
+      c.fillStyle = "#e3ad3c"; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + r * 1.2, Y - r * 0.15); c.lineTo(X + r * 1.2, Y + r * 1.2); c.lineTo(X - r * 0.35, Y + r * 1.2); c.closePath(); c.fill();
+      c.restore();
+      c.fillStyle = "#fff4cc"; c.beginPath(); c.ellipse(X - r * 0.2, Y - r * 0.3, r * 0.15, r * 0.085, -0.7, 0, Math.PI * 2); c.fill();
+    }
+    path(); c.lineWidth = Math.max(2, r * 0.13); c.strokeStyle = on ? A.O : "#cdb79a"; c.stroke();
+    c.restore();
+  }
+  // the shot's name on a cream plaque with rose ribbon tails
+  function plaque(c, P, t) {
+    const rm = reduced(), k = rm ? clamp(t / 0.3, 0, 1) : clamp(t / 0.45, 0, 1);
+    if (k <= 0) return;
+    const big = V.w > 700 && V.h > 560 ? 1.25 : V.h < 420 ? 0.82 : 1;
+    const fs = 27 * big, fs2 = 15 * big;
+    c.save();
+    c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`; const w1 = c.measureText(P.title).width;
+    c.font = `500 ${fs2}px Fredoka, system-ui, sans-serif`; const w2 = c.measureText(P.sub).width;
+    const w = Math.min(V.w * 0.84, Math.max(w1, w2) + 44 * big), h = fs * 1.2 + fs2 * 1.3 + 18 * big;
+    const X = V.w / 2, Y = Math.max(h / 2 + 10, V.h * 0.17);
+    // a drop and a little settle (or a calm fade)
+    const e = rm ? 1 : k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 7) * (1 - k) : 1;
+    c.globalAlpha = rm ? k : clamp(k * 3, 0, 1);
+    c.translate(X, Y - (rm ? 0 : (1 - Math.min(1, e)) * 46));
+    // ribbon tails
+    c.lineJoin = "round"; c.lineWidth = 2.6; c.strokeStyle = A.O;
+    for (const sd of [-1, 1]) {
+      const x0 = sd * (w / 2 - 10), x1 = sd * (w / 2 + 22 * big), y0 = -h * 0.12, y1 = h * 0.42;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0 + 6); c.lineTo(x1 - sd * 9 * big, (y0 + y1) / 2 + 4); c.lineTo(x1, y1 + 6); c.lineTo(x0, y1); c.closePath();
+      c.fillStyle = "#a86466"; c.fill(); c.stroke();
+    }
+    // the plaque
+    const rr = (x, y, ww, hh, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); };
+    c.fillStyle = "#74482d"; rr(-w / 2, -h / 2 + 4, w, h, 16); c.fill();
+    c.fillStyle = "#fffaf3"; rr(-w / 2, -h / 2, w, h, 16); c.fill(); c.lineWidth = 3; c.stroke();
+    c.strokeStyle = "#e2bb62"; c.lineWidth = 2; rr(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 11); c.stroke();
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillStyle = "#2f7466"; c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`; c.fillText(P.title, 0, -h / 2 + 9 * big + fs * 0.62, w - 30);
+    c.fillStyle = "#8a6a55"; c.font = `500 ${fs2}px Fredoka, system-ui, sans-serif`; c.fillText(P.sub, 0, h / 2 - 9 * big - fs2 * 0.6, w - 30);
+    c.restore();
+  }
   function drawShowLayer() {
     sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, sh.width, sh.height);
     if (!show) return;
     sx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+    const R = T.r * V.s;
+    // gold rings out of the pocket
+    for (const r of show.rings) {
+      const k = (show.t - r.at) / 0.9; if (k <= 0 || k >= 1) continue;
+      const [X, Y] = map(PHY.POCKETS[r.pk].x, PHY.POCKETS[r.pk].y), e = 1 - Math.pow(1 - k, 2);
+      sx.globalAlpha = 1 - k;
+      sx.beginPath(); sx.arc(X, Y, R * (1.1 + 3.6 * e), 0, Math.PI * 2);
+      sx.strokeStyle = A.O; sx.lineWidth = Math.max(3.5, R * 0.34); sx.stroke();
+      sx.strokeStyle = "#f6cd57"; sx.lineWidth = Math.max(2, R * 0.2); sx.stroke();
+    }
+    sx.globalAlpha = 1;
+    for (const f of show.fleck) {
+      sx.save(); sx.translate(f.x, f.y); sx.rotate(Math.PI / 4); sx.globalAlpha = clamp(1.4 - f.t / 0.65, 0, 1);
+      sx.fillStyle = "#f6cd57"; sx.strokeStyle = A.O; sx.lineWidth = 1.2;
+      sx.fillRect(-f.s / 2, -f.s / 2, f.s, f.s); sx.strokeRect(-f.s / 2, -f.s / 2, f.s, f.s); sx.restore();
+    }
     for (const p of show.conf) {
       sx.save(); sx.translate(p.x, p.y); sx.rotate(p.r); sx.globalAlpha = clamp(1.6 - p.t / 2.4, 0, 1);
       sx.fillStyle = p.c; sx.strokeStyle = A.O; sx.lineWidth = 1.4;
@@ -527,26 +585,26 @@
       else { sx.fillRect(-p.s * 0.7, -p.s * 0.35, p.s * 1.4, p.s * 0.7); }
       sx.restore();
     }
+    sx.globalAlpha = 1;
     if (show.kind === "trick") {
-      const n = Math.min(3, show.puffs), sz = Math.min(64, V.w * 0.16);
+      const sz = starSize(), rm = reduced();
       for (let i = 0; i < 3; i++) {
-        if (i >= n) continue;
-        const k = reduced() ? 1 : clamp((show.t - [0.5, 0.85, 1.2][i]) / 0.3, 0, 1);
-        const sc = k < 1 ? 0.4 + 0.75 * Math.sin(k * Math.PI / 2) : 1;
-        starAt(sx, V.w / 2 + (i - 1) * sz * 1.15, V.h * 0.44, sz * sc / 2, i < G.stars);
+        const t0 = show.starAt[i], q = (show.t - t0) / (rm ? 0.3 : 0.28);
+        if (q <= 0) continue;
+        const X = V.w / 2 + (i - 1) * sz * 1.2, Y0 = V.h * 0.42, on = i < G.stars;
+        let Y = Y0, sc = 1, a = 1;
+        if (rm) a = clamp(q, 0, 1);
+        else if (q < 1) { Y = Y0 - (1 - q * q) * sz * 1.4; a = clamp(q * 3, 0, 1); }   // falling in
+        else { const b = (show.t - t0 - 0.28) / 0.3; if (b < 1) sc = 1 + 0.16 * Math.sin(b * Math.PI) * (on ? 1 : 0.4); }   // a squash as it lands
+        sx.globalAlpha = a; niceStar(sx, X, Y, (sz / 2) * sc, on); sx.globalAlpha = 1;
       }
     }
-  }
-  function starAt(c, X, Y, r, on) {
-    c.beginPath();
-    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.46 : r; c.lineTo(X + Math.cos(a) * rr, Y + Math.sin(a) * rr); }
-    c.closePath(); c.fillStyle = on ? "#f6cd57" : "#efe3cf"; c.fill();
-    c.lineJoin = "round"; c.lineWidth = Math.max(2, r * 0.12); c.strokeStyle = on ? A.O : "#cdb79a"; c.stroke();
+    if (show.plaque) plaque(sx, show.plaque, show.t - show.plaque.at);
   }
   function endShow(quiet) {
     if (!show) return;
     const kind = show.kind; show = null;
-    $("skip").classList.remove("on"); $("sign").classList.remove("on");
+    $("skip").classList.remove("on");
     drawShowLayer();
     if (quiet) return;
     // the parade balls stay in their heart on the felt, behind the card, for "Admire it"
@@ -657,7 +715,6 @@
   $("yesBtn").addEventListener("click", () => startClear(G.rack));
   $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; $("admireBack").hidden = false; });
   $("admireBack").addEventListener("click", () => { $("admireBack").hidden = true; showCard("endCard"); });
-  $("pepFace").addEventListener("click", () => { cheer("joke"); });
   $("helpBtn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
   $("setBtn").addEventListener("click", () => {
     $("optSound").checked = SND.on; $("optMusic").checked = SND.music.on;
