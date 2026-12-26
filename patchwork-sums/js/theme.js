@@ -130,16 +130,13 @@
       { key: "master", name: "Matcha", diff: "Master", em: "whisk" },
     ],
 
-    // shown on a blend when none of its puzzles has a one-square cage
+    // shown on a blend whose puzzles never have a one-square cage
     noGivens: "No givens",
-    progressWord: "solved", // "3 / 12 solved"
     puzzleWord: "puzzle",   // "Play a new Mint puzzle"
     making: "Brewing a new puzzle…",
 
     winHeading: "Time for tea!",
     winText: (time) => `Every cage adds up. You finished in ${time}.`,
-    lastInLevel: " That's every puzzle in this blend!",
-    pickLevel: "Pick a blend",
     allDone: "All done!",
     howClose: "Let's play!",
     confetti: ["flower", "heart", "star", "sparkle", "flower", "heart", "sun"],  // house icon names

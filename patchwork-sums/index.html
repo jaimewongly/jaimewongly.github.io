@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 9 H24 C24 19 21 25 14.5 25 C8 25 5 19 5 9Z' fill='%23fffdf8' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M7.6 12.6 H21.4' fill='none' stroke='%23e0b040' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='14.5' cy='18.4' r='2.8' fill='%23ae4650'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=20261225clock" />
+  <link rel="stylesheet" href="css/style.css?v=20261227endless" />
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224" />
 </head>
 <body>
@@ -30,22 +30,14 @@
       <div class="hf-side hf-r"><button class="hf-btn" id="soundBtnMenu" aria-label="Sound on or off" title="Sound"></button></div>
     </header>
 
-    <!-- 1. how to play: two equal choices; 2. the blend (difficulty) both use; 3. the chosen one's own panel -->
-    <p class="ask" id="askLbl">How do you want to play?</p>
-    <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="askLbl">
-      <button class="pm-card" role="radio" data-m="levels"><span class="nm"><i data-hi="levels"></i> Levels</span><span class="ds">56 puzzles</span><span class="st" id="stLevels"></span></button>
-      <button class="pm-card" role="radio" data-m="endless"><span class="nm"><i data-hi="endless"></i> Endless</span><span class="ds">A new puzzle every time</span><span class="st" id="stEndless"></span></button>
-    </div>
-    <p class="ask" id="fabricLbl">Blend (difficulty)</p>
-    <nav class="levels" id="levels" aria-labelledby="fabricLbl"></nav>
-    <section class="panel" aria-labelledby="panelTitle">
-      <h2 class="panel-h"><span id="panelTitle"></span><span class="cnt" id="panelCnt"></span></h2>
-      <div class="picker" id="picker"></div>
-      <div id="endlessPanel" hidden>
+    <!-- the top: just the blend (the difficulty), like Little Constellations (endless only, 2026-12-27) -->
+    <nav class="levels" id="levels" aria-label="Blend (difficulty)"></nav>
+    <section class="panel" aria-label="Play">
+      <div id="endlessPanel">
         <div class="stats"><div class="stat"><b id="eSolved">0</b><i>solved</i></div><div class="stat"><b id="eBest">–</b><i>best time</i></div></div>
         <button class="endless" id="endlessBtn"><span id="endlessTitle">Play a new puzzle</span><span class="sub" id="endlessSub"></span></button>
         <button class="carry" id="carryBtn" hidden>Carry on with the one you started</button>
-        <p class="panel-note">Every Endless puzzle is brand new, with one answer you can reach by logic.</p>
+        <p class="panel-note">Every puzzle is brand new, with one answer you can reach by logic.</p>
       </div>
     </section>
 
@@ -127,14 +119,13 @@
 
   <script src="../house/js/house-kit.js?v=20261224b"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/puzzles.js?v=20261222"></script>
-  <script src="js/gen.js?v=20261222"></script>
-  <script src="js/theme.js?v=20261225glow"></script>
+  <script src="js/gen.js?v=20261227endless"></script>
+  <script src="js/theme.js?v=20261227endless"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261223hz"></script>
   <script src="js/sound.js?v=20261225quiet"></script>
   <script src="js/cuckoo.js?v=20261225clock"></script>
-  <script src="js/game.js?v=20261225glow"></script>
+  <script src="js/game.js?v=20261227endless"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
