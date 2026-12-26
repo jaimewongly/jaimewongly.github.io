@@ -100,8 +100,17 @@
   const leafP = (l, w) => `M0,0 C${w},${-l * .3} ${w},${-l * .75} 0,${-l} C${-w},${-l * .75} ${-w},${-l * .3} 0,0Z`;
   const leaf = (x, y, r, l, w, f, cls = "") => `<g transform="translate(${x} ${y}) rotate(${r})"><path class="${cls}" d="${leafP(l, w)}" fill="${f}" ${S(1.4)}/><path d="M0,-2 V${-l + 3}" stroke="${GD}" stroke-opacity=".5" stroke-width="1.1"/></g>`;
   // a pot: terracotta, a rim; w wide, h tall, foot at 0
-  const pot = (w, h, f = "#b87048", rim = "#c98a5a") => `<path d="M${-w / 2},${-h} L${-w / 2 + 5},0 H${w / 2 - 5} L${w / 2},${-h}Z" fill="${f}" ${S(1.8)}/><rect x="${-w / 2 - 3}" y="${-h - 8}" width="${w + 6}" height="9" rx="1.5" fill="${rim}" ${S(1.6)}/>` +
-    `<path d="M${w / 2 - 7},${-h + 2} L${w / 2 - 10},-2" stroke="${DIM}" stroke-opacity=".16" stroke-width="6"/>`;
+  // a pot: an overhanging lip (shadow under it), a body with a light side and a shade side, a foot band at the base;
+  // clay pots get a faint salt bloom under the lip, glazed ones (glaze true) a long highlight
+  const pot = (w, h, f = "#b87048", rim = "#c98a5a", glaze = false) => {
+    const t = w / 2, b = t - 5;
+    return `<path d="M${-t},${-h} L${-b},0 H${b} L${t},${-h}Z" fill="${f}" ${S(1.8)}/>` +
+      `<path d="M${t - 1},${-h} L${b - .5},-1 L${b - 7},-1 L${t - 8},${-h}Z" fill="${DIM}" opacity=".16"/><path d="M${-t + 4},${-h + 2} L${-b + 3},-2" stroke="#fff3d6" stroke-opacity="${glaze ? .5 : .22}" stroke-width="${glaze ? 3 : 2}" stroke-linecap="round"/>` +
+      `<path d="M${-b - .6},-5 H${b + .6}" stroke="${DIM}" stroke-opacity=".22" stroke-width="2.4"/>` +
+      (glaze ? "" : `<path d="M${-t + 3},${-h + 4} Q0,${-h + 6} ${t - 3},${-h + 4}" fill="none" stroke="#efe0c4" stroke-opacity=".35" stroke-width="1.6"/>`) +
+      `<path d="M${-t + 1},${-h + 1.5} H${t - 1}" stroke="${DIM}" stroke-opacity=".3" stroke-width="2.4"/>` +
+      `<rect x="${-t - 3}" y="${-h - 8}" width="${w + 6}" height="9" rx="2" fill="${rim}" ${S(1.6)}/><path d="M${-t - 1.5},${-h - 6} H${t + 1.5}" stroke="#fff3d6" stroke-opacity=".35" stroke-width="1.4"/>`;
+  };
   // ---------- foliage helpers: real leaves, never round blobs (Jaime hates circle foliage) ----------
   // leafy(cx, cy, rx, ry, fill, seed, dark): a far tree or bush as an uneven outline of pointed leaf tips
   function leafy(cx, cy, rx, ry, fill, seed = 1, dark) {
@@ -182,13 +191,13 @@
       `<path d="M0,-2 C-2,-20 0,-40 2,-56" fill="none" stroke="${GD}" stroke-width="1.4"/><path d="M-22,-24 l10,4 M-26,-38 l12,6 M22,-24 l-10,4 M24,-38 l-12,6 M-16,-50 l8,8 M16,-50 l-8,8" stroke="#e8f2ee" stroke-opacity=".0" stroke-width="3"/>` +
       `<path d="M-21,-20 l9,3 M-25,-36 l11,5 M21,-20 l-9,3 M24,-36 l-11,5" stroke="${GD}" stroke-width="3.4" stroke-linecap="round"/></g>`;
     return contact(0, 2, 34, 5) + [[-10, -50, -30, 1], [8, -60, 20, 1.1], [-2, -90, -5, 1.15], [20, -96, 40, .9], [-26, -84, -55, .9]].map(([x, y, r, k]) => `<path d="M0,-40 Q${x / 2},${(y - 40) / 2} ${x},${y}" fill="none" stroke="${G1}" stroke-width="2.4"/>`).join("") +
-      `<g class="${A}cv-sway">` + [[-10, -50, -30, 1], [8, -60, 20, 1.1], [-2, -90, -5, 1.15], [20, -96, 40, .9], [-26, -84, -55, .9]].map(([x, y, r, k]) => mleaf(x, y, r, k)).join("") + `</g>` + g(0, 0, 1, pot(54, 44, "#4f6688", "#6a7fa0"));
+      `<g class="${A}cv-sway">` + [[-10, -50, -30, 1], [8, -60, 20, 1.1], [-2, -90, -5, 1.15], [20, -96, 40, .9], [-26, -84, -55, .9]].map(([x, y, r, k]) => mleaf(x, y, r, k)).join("") + `</g>` + g(0, 0, 1, pot(54, 44, "#4f6688", "#6a7fa0", true));
   };
   const orchids = (A) => {
     const bloom = (x, y, f) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((r) => `<ellipse cx="0" cy="-5.5" rx="4" ry="6" fill="${f}" transform="rotate(${r})" ${S(1)}/>`).join("")}<circle r="2.6" fill="#d4a843" ${S(.9)}/></g>`;
     return contact(0, 2, 28, 4) + `<g class="${A}cv-sway"><path d="M-10,-40 C-16,-90 -6,-130 18,-140 M8,-40 C10,-80 26,-104 44,-108" fill="none" stroke="#6a7a4a" stroke-width="2"/>` +
       [[10, -138], [-2, -128], [-10, -112], [-14, -96], [30, -108], [42, -104], [20, -100]].map(([x, y], i) => bloom(x, y, i % 3 === 2 ? "#e6cc96" : i % 2 ? "#efe4cc" : "#c9a0b8")).join("") + `</g>` +
-      leaf(-6, -40, -70, 30, 9, G2) + leaf(6, -40, 70, 30, 9, G4) + leaf(0, -42, -20, 24, 8, G1) + g(0, 0, 1, pot(40, 38, "#e6dcc4", "#efe4cc"));
+      leaf(-6, -40, -70, 30, 9, G2) + leaf(6, -40, 70, 30, 9, G4) + leaf(0, -42, -20, 24, 8, G1) + g(0, 0, 1, pot(40, 38, "#e6dcc4", "#efe4cc", true));
   };
   // a hanging basket on a chain from the eave beam: x, the length of chain
   const basket = (x, len, kind, A) => {
@@ -335,7 +344,8 @@
     if (dusk) s += `<path d="M0,180 H${W} V${KNEE} H0Z" fill="#e8c49a" opacity=".6"/><circle cx="300" cy="230" r="24" fill="#f0d0a0" opacity=".8"/>`;
     // the garden outside: far trees, a hedge, the windmill's sails far off (the zone's own windmill)
     s += `<path d="M0,250 C40,226 70,240 100,230 C140,214 170,236 210,226 C250,214 300,232 330,222 C360,214 380,226 ${W},222 V${KNEE} H0Z" fill="${far}"/>` +
-      `<g transform="translate(300 214)"><path d="M-6,0 L-4,-30 H4 L6,0Z" fill="${dusk ? "#a89a8a" : "#e6dcc4"}" ${S(1.2)}/><g class="${A}cv-sails"><path d="M0,-30 L-16,-46 M0,-30 L16,-46 M0,-30 L-16,-14 M0,-30 L16,-14" stroke="${dusk ? "#7a6a5a" : "#a8743f"}" stroke-width="3"/></g></g>` +
+      `<g transform="translate(300 214)"><path d="M-7,0 L-4,-28 H4 L7,0Z" fill="${dusk ? "#a89a8a" : "#e6dcc4"}" ${S(1.2)}/><path d="M-5,-28 Q0,-35 5,-28Z" fill="${dusk ? "#7a6a5a" : "#a8743f"}" ${S(1)}/><path d="M-2,0 V-6 Q0,-8 2,-6 V0" fill="${dusk ? "#6a5a4a" : "#8a5a3a"}"/>` +
+        `<g class="${A}cv-sails">${[0, 90, 180, 270].map((r) => `<g transform="translate(0 -30) rotate(${r + 45})"><path d="M0,0 V-20" stroke="${dusk ? "#7a6a5a" : "#8a5a3a"}" stroke-width="1.6"/><rect x="0.8" y="-20" width="5" height="16" fill="${dusk ? "#c9bfb0" : "#efe4cc"}" opacity=".9" stroke="${dusk ? "#7a6a5a" : "#8a5a3a"}" stroke-width=".8"/><path d="M.8,-15 H5.8 M.8,-10 H5.8" stroke="${dusk ? "#7a6a5a" : "#8a5a3a"}" stroke-width=".6"/></g>`).join("")}</g></g>` +
       [[30, 220, 46, 1], [110, 238, 34, 2], [250, 236, 30, 3], [372, 210, 50, 4]].map(([x, y, r, k]) => leafy(x, y, r, r * .9, dusk ? "#5a6a50" : "#5d8a50", k) + leafy(x + r * .35, y + r * .3, r * .7, r * .6, dusk ? "#4f5e46" : "#4f7a45", k + 5, dusk ? "#44523c" : "#456b3c")).join("") +
       `<path d="M0,290 C30,276 60,284 90,278 C130,270 160,286 200,280 C240,272 280,288 320,280 C350,274 370,282 ${W},280 V${KNEE} H0Z" fill="${near}"/>`;
     if (!dusk) s += `<g class="${A}cv-cloud"><path d="M40,60 c0,-8 10,-10 14,-5 c3,-8 17,-7 17,1 c6,0 6,8 1,8 h-28 c-6,0 -6,-4 -4,-4z" fill="#f2f6f2"/><path d="M200,110 c0,-6 8,-8 11,-4 c2,-6 13,-5 13,1 c5,0 5,6 1,6 h-22 c-5,0 -5,-3 -3,-3z" fill="#f2f6f2"/></g>`;
@@ -381,22 +391,33 @@
     // the plant you potted at the bench (the activity), standing at the right end
     if (pt && pt.id !== "none") s += contact(284, 353, 18, 3) + `<g class="${A}cv-sway">${g(284, 352, .9, potted(pp.id, pt.id))}</g>`;
     // a seed tray of carrot tops
-    s += `<rect x="194" y="338" width="70" height="14" fill="#8a5a3a" ${S(1.6)}/><path d="M196,340 H262" stroke="#5a3e2a" stroke-width="3"/>` +
-      `<g class="${A}cv-sway">` + [202, 212, 222, 232, 242, 252, 258].map((x, i) => `<path d="M${x},340 C${x - 5},328 ${x - 8},322 ${x - 7},${314 - (i % 2) * 5} M${x},340 C${x + 3},328 ${x + 6},322 ${x + 8},${316 - (i % 3) * 4} M${x},340 V${316 - (i % 2) * 5}" fill="none" stroke="${i % 2 ? G2 : G3}" stroke-width="2.4" stroke-linecap="round"/>`).join("") + `</g>` +
-      [206, 226, 246].map((x) => `<path d="M${x - 5},339 C${x - 5},333 ${x + 5},333 ${x + 5},339Z" fill="#e8a33a" ${S(1.1)}/>`).join("");
+    s += `<path d="M194,352 V336 H264 V352Z" fill="#a8743f" ${S(1.6)}/><path d="M194,344 H264" stroke="#8a5a3a" stroke-width="1.4"/><path d="M212,336 V352 M246,336 V352" stroke="#c48e58" stroke-width="1.6"/>` +
+      `<path d="M196,338 C214,334 244,334 262,338" fill="#5a3e2a" ${S(1.2)}/>` +
+      [204, 218, 232, 246, 258].map((x, i) => `<path d="M${x - 4},338 C${x - 4},331 ${x + 4},331 ${x + 4},338Z" fill="#e8a33a" ${S(1.1)}/><path d="M${x - 3},335 H${x + 3}" stroke="#c4802a" stroke-width=".9"/>`).join("") +
+      `<g class="${A}cv-sway">` + [204, 218, 232, 246, 258].map((x, i) => [-16, 0, 14].map((a, j) => `<g transform="translate(${x} 332) rotate(${a + (i % 2 ? 4 : -4)})"><path d="M0,0 V${-18 - (j === 1 ? 6 : 0)}" stroke="${G1}" stroke-width="1.2"/>` +
+        [6, 11, 16].map((y) => `<path d="M0,${-y} l-4,-3 M0,${-y} l4,-3" stroke="${(i + j) % 2 ? G2 : G3}" stroke-width="2.2" stroke-linecap="round"/>`).join("") + `</g>`).join("")).join("") + `</g>`;
     // little pots of seedlings
     s += [[140, "#b87048"], [158, "#c98a5a"], [176, "#b87048"]].map(([x, f], i) => g(x, 352, 1, pot(14, 12, f, "#d9a070")) + `<path d="M${x},${332} C${x - 6},${326 - i * 2} ${x - 8},${324 - i * 2} ${x - 7},${320 - i * 2} M${x},332 C${x + 5},${326 - i} ${x + 8},${324 - i} ${x + 7},${321 - i}" fill="none" stroke="${G2}" stroke-width="1.8"/>` +
       leaf(x - 7, 322 - i * 2, -60, 8, 3.4, G3) + leaf(x + 7, 322 - i, 60, 8, 3.4, G2)).join("");
     // a trowel and seed packets
     s += `<path d="M110,350 L116,336" stroke="#8a5a3a" stroke-width="3"/><path d="M116,336 L121,324 C125,326 125,332 120,338Z" fill="#a8a8a2" ${S(1.2)}/>` +
-      `<g transform="rotate(-8 140 400)"><rect x="134" y="384" width="16" height="12" fill="#efe4cc" ${S(1.1)}/><circle cx="142" cy="390" r="3" fill="#e8a33a"/></g><rect x="156" y="384" width="16" height="12" fill="#c9d6c8" ${S(1.1)}/><circle cx="164" cy="390" r="3" fill="${G2}"/>` +
+      `<g transform="rotate(-8 140 400)"><rect x="132" y="380" width="18" height="16" fill="#efe4cc" ${S(1.1)}/><path d="M132,383 H150" stroke="#d8cbb0" stroke-width="1.4"/><path d="M138,385 L141,394 L144,385Z" fill="#e8a33a" ${S(.9)}/><path d="M141,385 l-2,-3 M141,385 l2,-3" stroke="${G2}" stroke-width="1.2"/></g>` +
+      `<rect x="155" y="381" width="18" height="15" fill="#c9d6c8" ${S(1.1)}/><path d="M155,384 H173" stroke="#a8b8a8" stroke-width="1.4"/>` + leaf(164, 394, 0, 9, 3.4, G2) +
       contact(214, 397, 30, 3) + `<rect x="190" y="372" width="48" height="24" fill="#a8743f" ${S(1.4)}/><path d="M190,380 H238 M190,388 H238" stroke="#8a5a3a" stroke-width="1.4"/><path d="M200,372 V396 M228,372 V396" stroke="#c48e58" stroke-width="2"/>` +
       `<path d="M196,372 L198,364 H212 L214,372Z M216,372 L218,362 H232 L234,372Z" fill="#b87048" ${S(1.2)}/><rect x="195" y="361" width="20" height="4" rx="1" fill="#c98a5a" ${S(1)}/><rect x="215" y="359" width="20" height="4" rx="1" fill="#c98a5a" ${S(1)}/>`;
     return s;
   }
   // a watering can on the floor (the Garden's own, in brass and copper)
-  const can = `<path d="M-20,0 L-18,-30 H18 L20,0Z" fill="#b87048" ${S(1.8)}/><path d="M-18,-22 H18" stroke="#9a5a38" stroke-width="2"/><path d="M18,-24 L42,-44 L46,-40 L22,-14" fill="#b87048" ${S(1.6)}/>` +
-    `<ellipse cx="45" cy="-43" rx="4" ry="6" transform="rotate(-40 45 -43)" fill="#c9a050" ${S(1.4)}/><path d="M-12,-30 C-12,-48 12,-48 12,-30" fill="none" stroke="#8a5a38" stroke-width="3.4"/><path d="M-14,-6 V-26" stroke="#d49a70" stroke-width="2.6" stroke-opacity=".7"/>`;
+  const can = `<path d="M-20,-1 C-24,-14 -22,-30 -16,-34 H16 C22,-30 24,-14 20,-1Z" fill="#b87048" ${S(1.8)}/>` +
+    `<path d="M10,-33 C16,-28 18,-14 15,-2 H20 C24,-14 22,-30 16,-34Z" fill="${DIM}" opacity=".16"/><path d="M-15,-28 C-18,-18 -17,-10 -15,-4" fill="none" stroke="#d49a70" stroke-width="2.6" stroke-opacity=".8" stroke-linecap="round"/>` +
+    `<path d="M-21,-16 H21" stroke="#9a5a38" stroke-width="2"/><path d="M-20,-1 H20" stroke="#9a5a38" stroke-width="2.6"/>` +
+    `<path d="M-16,-34 C-12,-40 12,-40 16,-34Z" fill="#c98a5a" ${S(1.5)}/><ellipse cx="-4" cy="-38" rx="6" ry="2.2" fill="#9a5a38" ${S(1.2)}/>` +
+    // the spout: from low on the body, long and thin, to the rose
+    `<path d="M18,-12 L44,-46 L47,-43 L22,-6Z" fill="#b87048" ${S(1.5)}/><path d="M20,-10 L45,-44" stroke="#d49a70" stroke-width="1" stroke-opacity=".8"/>` +
+    `<g transform="translate(47 -47) rotate(-38)"><path d="M-3,-2 H3 L6,-7 H-6Z" fill="#c9a050" ${S(1.2)}/><ellipse cx="0" cy="-7.5" rx="6.5" ry="2.4" fill="#e0c27a" ${S(1.2)}/><path d="M-3.5,-7.5 H3.5 M0,-9 V-6" stroke="#a8823a" stroke-width=".9"/></g>` +
+    // the handle arching over the top to the back, a double line for depth
+    `<path d="M-14,-36 C-14,-56 14,-58 16,-36" fill="none" ${S(5.6)}/><path d="M-14,-36 C-14,-56 14,-58 16,-36" fill="none" stroke="#b87048" stroke-width="3"/><path d="M-12,-40 C-11,-52 10,-54 13,-40" fill="none" stroke="#d49a70" stroke-width="1" stroke-opacity=".8"/>` +
+    `<path d="M-20,-24 C-30,-24 -30,-8 -20,-8" fill="none" ${S(5)}/><path d="M-20,-24 C-30,-24 -30,-8 -20,-8" fill="none" stroke="#b87048" stroke-width="2.4"/>`;
 
   // ---------- Potting Bench (the activity): pick a pot, scoop soil, plant, water; it grows, then sits on the bench ----------
   // Gentle: every tap moves it along, nothing can go wrong, no counts. The finished plant is saved (hidden slots pot and
@@ -414,12 +435,15 @@
   ];
   // a pot of soil, foot at 0,0, about 40 wide and 34 tall; soil 0 to 3 (how full)
   function potArt(p, soil = 3) {
+    const glaze = p.id === "blue" || p.id === "cream";
     let s = `<path d="M-20,-32 L-16,0 H16 L20,-32Z" fill="${p.f}" ${S(1.8)}/>`;
     if (p.id === "cream") s += `<path d="M-12,-30 L-10,-2 M-4,-30 V-2 M4,-30 V-2 M12,-30 L10,-2" stroke="#cfc3a6" stroke-width="1.6"/>`;
-    if (p.band) s += `<path d="M-18.5,-16 H18.5" stroke="${p.band}" stroke-width="3"/>`;
-    if (p.moss) s += `<path d="M-19,-26 C-14,-22 -10,-28 -4,-24 M6,-10 C10,-14 14,-8 17,-12" fill="none" stroke="#7d8f55" stroke-width="3" stroke-linecap="round"/>`;
-    s += `<path d="M10,-30 L8,-2" stroke="${DIM}" stroke-opacity=".16" stroke-width="6"/>`;
-    s += `<rect x="-23" y="-40" width="46" height="9" rx="1.5" fill="${p.rim}" ${S(1.6)}/>`;
+    if (p.band) s += `<path d="M-18.5,-16 H18.5" stroke="${p.band}" stroke-width="3"/><path d="M-18.2,-14.6 H18.2" stroke="#a8823a" stroke-width=".8"/>`;
+    if (p.moss) s += `<path d="M-19,-26 C-14,-22 -10,-28 -4,-24 M6,-10 C10,-14 14,-8 17,-12" fill="none" stroke="#7d8f55" stroke-width="3" stroke-linecap="round"/><path d="M-12,-14 l4,-2 M2,-24 l5,1" stroke="#8a8270" stroke-width="1"/>`;
+    s += `<path d="M19,-32 L15.5,-1 L9,-1 L12,-32Z" fill="${DIM}" opacity=".16"/><path d="M-15,-29 L-12.5,-3" stroke="#fff3d6" stroke-opacity="${glaze ? .55 : .22}" stroke-width="${glaze ? 3 : 2}" stroke-linecap="round"/>`;
+    if (!glaze) s += `<path d="M-17,-29 Q0,-27 17,-29" fill="none" stroke="#efe0c4" stroke-opacity=".35" stroke-width="1.6"/>`;
+    s += `<path d="M-16.4,-4.5 H16.4" stroke="${DIM}" stroke-opacity=".22" stroke-width="2.2"/><path d="M-19.5,-31 H19.5" stroke="${DIM}" stroke-opacity=".3" stroke-width="2.2"/>`;
+    s += `<rect x="-23" y="-40" width="46" height="9" rx="2" fill="${p.rim}" ${S(1.6)}/><path d="M-21.5,-38 H21.5" stroke="#fff3d6" stroke-opacity=".4" stroke-width="1.3"/>`;
     if (soil > 0) s += `<ellipse cx="0" cy="${-40 + (3 - soil) * 1.2}" rx="${15 + soil * 2}" ry="${2 + soil}" fill="#5a3e2a"/>` + (soil > 1 ? `<path d="M-9,-40.5 q2,-1.6 4,0 M4,-41.5 q2,-1.6 4,0" fill="none" stroke="#7a5a3e" stroke-width=".9" stroke-linecap="round"/>` : "");
     return s;
   }
@@ -488,7 +512,9 @@
       if (lnp.id !== "none") [[120, -190], [196, -206], [272, -190]].forEach(([x, y], i) => { s += `<path d="M${x},-420 V${y - 30}" stroke="#6a6a66" stroke-width="1.2"/>` + g(0, 0, 1, lantern(lnp.id, x, y, false)); });
       s += `<g transform="translate(40 -110) scale(1.4) translate(-40 -96)">${basket(40, 10, "fern", "")}</g><g transform="translate(350 -110) scale(1.4) translate(-350 -96)">${basket(350, 26, "ivy", "")}</g>`;
       s += `<g transform="translate(-30 170) rotate(28)">${frond(150, 70, "")}</g>`;
-      s += `<rect x="-300" y="232" width="990" height="7" fill="#a8743f" ${S(1.4)}/>` + [[150, "#b87048"], [176, "#c98a5a"], [232, "#e6dcc4"], [258, "#b87048"]].map(([x, f], i) => g(x, 232, .55, potShape(30, 24, f, "#d9a070") + leaf(0, -34, -40, 18, 6, G2) + leaf(0, -34, 30, 20, 6, G3) + (i % 2 ? leaf(0, -34, 0, 22, 6, G4) : ""))).join("");
+      s += `<rect x="-300" y="232" width="990" height="7" fill="#a8743f" ${S(1.4)}/>` + `<path d="M132,232 V220 H262 V232Z" fill="#a8743f" ${S(1.4)}/><path d="M132,226 H262" stroke="#8a5a3a" stroke-width="1.2"/><path d="M134,221.5 C170,219 224,219 260,221.5" fill="#5a3e2a" ${S(1)}/>` +
+        Array.from({ length: 9 }, (_, i) => { const x = 142 + i * 13.5, h = 10 + (i * 5) % 7; return `<path d="M${x},221 C${x - 1},${221 - h * .5} ${x + 1},${221 - h * .8} ${x},${221 - h}" fill="none" stroke="${G1}" stroke-width="1.3"/>` + leaf(x, 221 - h, -58, 8, 3.4, i % 2 ? G2 : G3) + leaf(x, 221 - h, 58, 8, 3.4, i % 2 ? G3 : G2); }).join("") +
+        [[-60, "#b87048"], [-20, "#c98a5a"], [420, "#e6dcc4"], [456, "#b87048"]].map(([x, f], i) => g(x, 232, .55, potShape(30, 24, f, "#d9a070") + leaf(0, -34, -40, 18, 6, G2) + leaf(0, -34, 30, 20, 6, G3) + (i % 2 ? leaf(0, -34, 0, 22, 6, G4) : ""))).join("");
       // the bench top (wide), the knee wall under it
       s += `<rect x="-300" y="${BENCH + 30}" width="990" height="400" fill="${wl.a}"/>` + (wl.id === "brick" ? Array.from({ length: 8 }, (_, r) => { const y = BENCH + 44 + r * 14; let b = `<path d="M-300,${y} H690" stroke="${wl.b}" stroke-width="1.6"/>`; for (let x = -300 + (r % 2) * 16; x < 690; x += 32) b += `<path d="M${x},${y} V${y + 14}" stroke="${wl.b}" stroke-width="1.4"/>`; return b; }).join("") : `<path d="M-300,${BENCH + 60} H690 M-300,${BENCH + 92} H690" stroke="${wl.b}" stroke-width="2"/>`) +
         `<rect x="-300" y="${BENCH}" width="990" height="24" fill="#a8743f" ${S(2)}/><path d="M-300,${BENCH + 4} H690" stroke="#c48e58" stroke-width="2.4"/><path d="M-300,${BENCH + 24} H690" stroke="#74482d" stroke-width="5"/>` +
@@ -635,7 +661,9 @@
   const plantTile = (o, api) => clip(api, "#dcece8", g(40, 74, .34, plantSet(o.id, "").L));
   const tileTile = (o, api) => clip(api, o.a, `<path d="M40,14 L66,40 L40,66 L14,40Z" fill="${o.b}"/>` + (o.id === "terracotta" ? `<path d="M6,40 H74 M40,6 V74" stroke="${o.c}" stroke-width="3"/>` : [[40, 27], [53, 40], [40, 53], [27, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${o.a}"/>`).join("") + `<circle cx="40" cy="40" r="5" fill="${o.c}"/>`));
   const chairTile = (o, api) => g(40, 50, .36, chair(o.id, api.pick("cushion")));
-  const cushionTile = (o) => `<path d="M10,46 C10,30 70,30 70,46 C70,60 10,60 10,46Z" fill="${o.a}" ${S(2)}/><path d="M16,50 C30,56 50,56 64,50" fill="none" stroke="${o.b}" stroke-width="3"/>`;
+  const cushionTile = (o) => `<path d="M12,20 C28,16 52,16 68,20 C72,34 72,48 68,62 C52,66 28,66 12,62 C8,48 8,34 12,20Z" fill="${o.a}" ${S(2)}/>` +
+    `<path d="M40,41 L18,24 M40,41 L62,24 M40,41 L18,58 M40,41 L62,58" stroke="${o.b}" stroke-width="1.8" stroke-linecap="round"/><path d="M14,22 C28,18.5 52,18.5 66,22" fill="none" stroke="#fff3d6" stroke-opacity=".4" stroke-width="2"/>` +
+    `<path d="M12,20 C28,16 52,16 68,20 C72,34 72,48 68,62 C52,66 28,66 12,62 C8,48 8,34 12,20Z" fill="none" stroke="${o.b}" stroke-width="1.4" stroke-dasharray="3 2" transform="translate(40 41) scale(.9) translate(-40 -41)"/><circle cx="40" cy="41" r="3.6" fill="${o.b}" ${S(1.2)}/>`;
   const settingTile = (o) => g(40, 54, 1, setting(o.id, false));
   const lanternTile = (o, api) => o.id === "none" ? clip(api, "#dcece8", `<path d="M40,6 V30" stroke="#6a6a66" stroke-width="2"/><circle cx="40" cy="34" r="4" fill="none" stroke="#6a6a66" stroke-width="2"/>`) : clip(api, "#dcece8", g(40, 0, 1.3, lantern(o.id, 0, 22, false)));
   const plushTile = (o, api) => `<svg x="-2" y="0" width="84" height="80" viewBox="-34 -50 268 306">${inner(api.plush(o.id))}</svg>`;
