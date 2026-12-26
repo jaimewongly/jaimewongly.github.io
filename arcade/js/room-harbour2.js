@@ -137,11 +137,10 @@
         s += `<rect x="${f1(px)}" y="${py}" width="${f1(ww)}" height="${ph}" fill="${o.pl}"/><path d="M${f1(px + ww)},${py} V${py + ph} H${f1(px)}" fill="none" stroke="${o.ps}" stroke-width="2.4"/><rect x="${f1(px + 4)}" y="${py + 4}" width="${f1(ww - 8)}" height="${Math.max(0, ph - 8)}" fill="${o.p}"/>`; }
       s += `<rect x="${x}" y="${top - 5}" width="${w}" height="8" fill="${o.pl}" ${S(1.8)}/><path d="M${x},${top + 2} H${x + w}" stroke="${o.ps}" stroke-width="2"/>`;
     } else {
-      // plaster: a few soft trowel patches, lighter and darker
-      [[.12, .18, .16, .05, "l"], [.62, .1, .2, .06, "l"], [.3, .5, .14, .05, "s"], [.8, .42, .12, .06, "s"], [.18, .78, .2, .05, "l"], [.55, .7, .16, .05, "s"]].forEach(([a, b, rw, rh, t]) => {
-        const cx = x + a * w, cy = y + b * h, rx = rw * w, ry = rh * h;
-        s += `<path d="M${f1(cx - rx)},${f1(cy)} C${f1(cx - rx * .6)},${f1(cy - ry * 1.4)} ${f1(cx + rx * .4)},${f1(cy - ry)} ${f1(cx + rx)},${f1(cy - ry * .2)} C${f1(cx + rx * .7)},${f1(cy + ry)} ${f1(cx - rx * .3)},${f1(cy + ry * 1.2)} ${f1(cx - rx)},${f1(cy)}Z" fill="${o[t]}" opacity=".6"/>`;
-      });
+      // plaster: brushed limewash, long soft streaks a shade lighter or darker, scaled to stay small on big walls
+      const n = Math.max(8, Math.round(w * h / 5200));
+      for (let k = 0; k < n; k++) { const cx = x + hash(k, 11) * w, cy = y + hash(k, 12) * h, rx = 26 + hash(k, 13) * 34, ry = 2.4 + hash(k, 14) * 2.6, t = hash(k, 15) > .5 ? "l" : "s";
+        s += `<path d="M${f1(cx - rx)},${f1(cy)} C${f1(cx - rx * .5)},${f1(cy - ry)} ${f1(cx + rx * .5)},${f1(cy - ry * 1.2)} ${f1(cx + rx)},${f1(cy - ry * .3)} C${f1(cx + rx * .4)},${f1(cy + ry)} ${f1(cx - rx * .4)},${f1(cy + ry * .8)} ${f1(cx - rx)},${f1(cy)}Z" fill="${o[t]}" opacity=".5"/>`; }
     }
     return s;
   }
@@ -300,10 +299,13 @@
       `<path d="M-8.5,-21 H8.5 M0,-29.5 V-12.5" stroke="${INK}" stroke-width="1.6"/><circle cx="-13" cy="-28" r="3" fill="#a8823a" ${S(1.6)}/><circle cx="13" cy="-28" r="3" fill="#a8823a" ${S(1.6)}/>`;
     if (id === "arch") return `<path d="M-21,0 C-22,-34 22,-34 21,0 H11 C11,-17 -11,-17 -11,0Z" fill="#a89a84" ${S(1.7)}/><path d="M-17,-18 L-10,-14 M10,-14 L17,-18 M-2,-26 V-20" stroke="#8f8270" stroke-width="2" stroke-linecap="round"/>` +
       `<path d="M-12,-26 C-6,-31 6,-31 12,-26" fill="none" stroke="#7d8f55" stroke-width="4" stroke-linecap="round"/>`;
-    // the little castle
-    const tw = (a) => `<path d="M${a},0 V-34 H${a + 4} V-30 H${a + 8} V-34 H${a + 12} V0Z" fill="#a8b0b4" ${S(1.6)}/><rect x="${a + 4.5}" y="-24" width="3.4" height="5.4" rx="1.5" fill="#4a3424"/>`;
-    return `<path d="M-7,0 V-23 H7 V0Z" fill="#d0d6d6" ${S(1.6)}/>` + tw(-18) + tw(6) + `<path d="M-4,0 V-7 C-4,-12 4,-12 4,-7 V0Z" fill="#4a3424"/>` +
-      `<path d="M12,-34 V-46" ${S(1.8)}/><path d="M12,-46 L22,-42.5 L12,-39Z" fill="#c98478" ${S(1.6)}/>`;
+    // the little castle: warm stone with block joints, arched windows, a plank door, moss at its foot
+    const tw = (a) => `<path d="M${a},0 V-34 H${a + 4} V-30 H${a + 8} V-34 H${a + 12} V0Z" fill="#c9b994" ${S(1.6)}/><path d="M${a + 8.4},-29.4 H${a + 11.4} V-.8 H${a + 8.4}Z" fill="#3a2a1a" opacity=".12"/>` +
+      `<path d="M${a + 1},-21 H${a + 11} M${a + 1},-12 H${a + 11} M${a + 6},-21 V-12 M${a + 3},-12 V-3 M${a + 9},-12 V-3" stroke="#a8977a" stroke-width=".9"/><path d="M${a + 4.4},-23.5 V-26.5 C${a + 4.4},-29 ${a + 7.8},-29 ${a + 7.8},-26.5 V-23.5Z" fill="#4a3424"/>`;
+    return `<path d="M-7,0 V-23 H7 V0Z" fill="#ddd0b0" ${S(1.6)}/><path d="M-6.4,-16 H6.4 M-6.4,-8 H6.4 M0,-23 V-16" stroke="#b3a27c" stroke-width=".9"/>` + tw(-18) + tw(6) +
+      `<path d="M-4,0 V-7 C-4,-12 4,-12 4,-7 V0Z" fill="#8a5a3a" ${S(1.2)}/><path d="M0,-10.8 V0 M-2.4,-9.4 V0 M2.4,-9.4 V0" stroke="#5a3e2a" stroke-width=".8"/>` +
+      `<path d="M-19,0 C-18,-3 -15,-4.4 -13,-2 C-12,-4.4 -8.6,-3.6 -8,0Z M8,0 C9,-3.4 12,-3.6 13.4,-1.4 C14.6,-3.6 17.6,-2.6 19,0Z" fill="#7d8f55" stroke="#5d7a45" stroke-width=".8"/>` +
+      `<path d="M12,-34 V-46" ${S(1.4)}/><path d="M12,-46 L22,-42.5 L12,-39Z" fill="#c98478" ${S(1.4)}/>`;
   }
   // the rope of the garland under the beam; ropeY gives its height at x
   const ROPE = "M-4,22 Q74,50 150,30 Q226,50 300,20";
@@ -631,24 +633,33 @@
     const stage = el.querySelector("#hf-stage");
     const ratio = stage.clientWidth ? stage.clientHeight / stage.clientWidth : 1;
     const TW = 320, TH = Math.round(Math.max(250, Math.min(680, 320 * ratio))), TOP = 26, SAND = TH - 40;
-    const kelp = (x, h, w, d) => `<g class="${red ? "" : "hf-sway"}" style="animation-delay:${d}s"><path d="M${x},${SAND} C${x - 6},${SAND - h * .3} ${x + 10},${SAND - h * .55} ${x},${SAND - h * .8} C${x - 4},${SAND - h * .9} ${x + 4},${SAND - h} ${x + 2},${SAND - h}" fill="none" stroke="#5d8a50" stroke-width="${w}" stroke-linecap="round"/></g>`;
-    const leafy = (x, n) => `<g class="${red ? "" : "hf-sway"}" style="animation-delay:-1.7s"><path d="M${x},${SAND} V${SAND - n * 15 - 10}" ${S(1.8)}/>` +
-      Array.from({ length: n }, (_, i) => { const y = SAND - 14 - i * 15, l = i % 2 ? 1 : -1; return `<ellipse cx="${x + l * 12}" cy="${y}" rx="13" ry="7.4" fill="#7d8f55" ${S(1.7)} transform="rotate(${l * 30} ${x + l * 12} ${y})"/>`; }).join("") + `</g>`;
+    const kelp = (x, h, w, d) => { const N = 9, P = (t, side) => { const cx = x + Math.sin(t * 5 + x * .1) * 12 * t, half = w * 1.7 * (1 - t * .75) * (t < .06 ? .6 : 1); return [f1(cx + side * half), f1(SAND - h * t)]; };
+      const L = [], Rr = []; for (let i = 0; i <= N; i++) { L.push(P(i / N, -1)); Rr.push(P(i / N, 1)); }
+      const tip = [f1(x + Math.sin(5 + x * .1) * 12), f1(SAND - h - 4)];
+      const d1 = `M${L.map((p) => p.join(",")).join(" L")} L${tip.join(",")} L${Rr.reverse().map((p) => p.join(",")).join(" L")}Z`;
+      const mid = Array.from({ length: N + 1 }, (_, i) => { const t = i / N; return `${f1(x + Math.sin(t * 5 + x * .1) * 12 * t)},${f1(SAND - h * t)}`; }).join(" L");
+      return `<g class="${red ? "" : "hf-sway"}" style="animation-delay:${d}s"><path d="${d1}" fill="#5d8a50" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/><path d="M${mid}" fill="none" stroke="#7d9a5a" stroke-width="1.4" stroke-linecap="round"/></g>`; };
+    const leafy = (x, n) => `<g class="${red ? "" : "hf-sway"}" style="animation-delay:-1.7s"><path d="M${x},${SAND} C${x - 3},${SAND - n * 6} ${x + 3},${SAND - n * 11} ${x},${SAND - n * 15 - 10}" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M${x},${SAND} C${x - 3},${SAND - n * 6} ${x + 3},${SAND - n * 11} ${x},${SAND - n * 15 - 10}" fill="none" stroke="#687a44" stroke-width="1.8" stroke-linecap="round"/>` +
+      Array.from({ length: n }, (_, i) => { const y = SAND - 14 - i * 15, l = i % 2 ? 1 : -1; return leafR(x, y, l > 0 ? -28 : 208, 1.6, i % 2 ? "#7d8f55" : "#687a44"); }).join("") + `</g>`;
     const coral = (x) => `<g class="${red ? "" : "hf-sway"}" style="animation-delay:-3s"><path d="M${x},${SAND} V${SAND - 22} M${x},${SAND - 14} L${x - 12},${SAND - 32} M${x},${SAND - 16} L${x + 12},${SAND - 36} M${x - 8},${SAND - 26} L${x - 16},${SAND - 30}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${x},${SAND} V${SAND - 22} M${x},${SAND - 14} L${x - 12},${SAND - 32} M${x},${SAND - 16} L${x + 12},${SAND - 36} M${x - 8},${SAND - 26} L${x - 16},${SAND - 30}" fill="none" stroke="#c98478" stroke-width="5" stroke-linecap="round"/></g>`;
-    const PEB = ["#c98478", "#7d97b5", "#e0bc63", "#a3b58e", "#f5ecd6"];
-    let peb = ""; for (let i = 0, x = 22; x < TW - 18; i++, x += 13) peb += `<ellipse data-peb="${x}" cx="${x}" cy="${SAND + 6 + (i % 2) * 6}" rx="7.4" ry="5" fill="${PEB[i % 5]}" ${S(1.6)}/>`;
+    const PEB = ["#c98478", "#66809e", "#d4a843", "#8a9c76", "#efe4cc"];
+    let peb = ""; for (let i = 0, x = 22; x < TW - 18; i++, x += 13) { const rx = 5.4 + hash(i, 3) * 2.8, cy = SAND + 6 + (i % 2) * 6 + hash(i, 4) * 2; peb += `<ellipse data-peb="${x}" cx="${x}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(rx * .66)}" fill="${PEB[i % 5]}" ${S(1.3)}/><path d="M${f1(x - rx * .5)},${f1(cy - rx * .24)} q${f1(rx * .3)},${f1(-rx * .3)} ${f1(rx * .6)},${f1(-rx * .3)}" fill="none" stroke="#fff8e8" stroke-width="1.1" stroke-linecap="round" opacity=".7" pointer-events="none"/>`; }
     const snail = `<g transform="translate(${TW - 22} ${SAND - 30})"><g class="${red ? "" : "hf-snail"}" style="--snail:0"><g transform="rotate(-90)"><path d="M-14,4 C-14,-2 8,-2 16,2 C18,4 16,7 12,7 H-12 C-15,7 -16,5 -14,4Z" fill="#ecd2a8" ${S(1.8)}/>` +
       `<path d="M11,1 L15,-6 M14,2 L19,-3" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/><circle cx="-2" cy="-6" r="10" fill="#c98a62" ${S(1.6)}/><path d="M-2,-6 C-2,-9 3,-9 3,-5 C3,0 -6,0 -7,-6 C-8,-12 2,-16 6,-10" fill="none" stroke="#9e5c38" stroke-width="1.8" stroke-linecap="round"/></g></g></g>`;
     let s = `<svg id="hf-svg" viewBox="0 0 ${TW} ${TH}" role="img" aria-label="The fish tank"><style>${RF_CSS}.hf-snail{animation-name:hf-snail}@keyframes hf-snail{from{transform:translateY(0)}to{transform:translateY(${-(SAND - TOP - 90)}px)}}</style>` +
       `<rect x="4" y="${TOP - 8}" width="${TW - 8}" height="${TH - TOP + 4}" rx="14" fill="#e8f2ee" ${S(1.8)}/>` +
-      `<g id="hf-water"><rect x="14" y="${TOP + 4}" width="${TW - 28}" height="${TH - TOP - 18}" fill="#a9cfd2"/><rect x="14" y="${TOP + (SAND - TOP) * .34}" width="${TW - 28}" height="${(SAND - TOP) * .66 + 20}" fill="#8fbcc2"/><rect x="14" y="${TOP + (SAND - TOP) * .68}" width="${TW - 28}" height="${(SAND - TOP) * .32 + 20}" fill="#8fb4bc"/></g>` +
+      `<g id="hf-water"><rect x="14" y="${TOP + 4}" width="${TW - 28}" height="${TH - TOP - 18}" fill="#a9cfd2"/>` + [[.34, "#9cc5ca"], [.68, "#8fb8be"]].map(([k, c], i) => { const y = TOP + (SAND - TOP) * k; return `<path d="M14,${f1(y)} C${TW * .3},${f1(y - 10 + i * 4)} ${TW * .6},${f1(y + 10 - i * 4)} ${TW - 14},${f1(y - 4)} V${TH - 14} H14Z" fill="${c}"/>`; }).join("") + `<path d="M14,${SAND - 30} C30,${SAND - 74} 64,${SAND - 86} 92,${SAND - 58} C110,${SAND - 92} 150,${SAND - 96} 168,${SAND - 50} C196,${SAND - 70} 222,${SAND - 64} 236,${SAND - 40} C258,${SAND - 80} 290,${SAND - 84} ${TW - 14},${SAND - 52} V${SAND} H14Z" fill="#7fa8ae" opacity=".55"/>` +
+      `<path d="M14,${TOP + 4} H${TW - 14} V${TOP + 10} C${TW * .7},${TOP + 13} ${TW * .3},${TOP + 7} 14,${TOP + 11}Z" fill="#cfe3e6" opacity=".7"/></g>` +
       lightShaft({ x: TW * .28, y: TOP + 4, w: TW * .16, h: 2 }, { x: TW * .42, y: SAND - 24, w: TW * .24, h: 24 }, red) + lightShaft({ x: TW * .6, y: TOP + 4, w: TW * .08, h: 2 }, { x: TW * .74, y: SAND - 24, w: TW * .12, h: 24 }, red) +
       kelp(34, (SAND - TOP) * .72, 8, -.4) + kelp(50, (SAND - TOP) * .46, 6, -2.2) + kelp(208, (SAND - TOP) * .3, 6, -3.1) + leafy(282, Math.max(3, Math.min(9, Math.round((SAND - TOP) / 60)))) + coral(244) +
-      `<path d="M14,${SAND - 4} C80,${SAND - 12} 220,${SAND - 6} ${TW - 14},${SAND - 12} V${TH - 14} H14Z" fill="#e0cfa8" ${S(1.8)}/>` + peb +
-      `<g transform="translate(104 ${SAND + 2}) scale(2.1)">${ornament(orn.id)}</g>` +
+      `<path d="M14,${SAND - 4} C80,${SAND - 12} 220,${SAND - 6} ${TW - 14},${SAND - 12} V${TH - 14} H14Z" fill="#e0cfa8" ${S(1.6)}/><path d="M14,${SAND + 2} C70,${SAND - 3} 150,${SAND + 3} 214,${SAND - 1} C250,${SAND - 3} 280,${SAND} ${TW - 14},${SAND - 4} V${TH - 14} H14Z" fill="#d6c294"/>` +
+      `<path d="M30,${SAND - 3} q8,-3 16,0 M176,${SAND - 5} q8,-3 16,0 M236,${SAND - 6} q6,-2.4 12,0" fill="none" stroke="#c4ae7e" stroke-width="1.3" stroke-linecap="round"/>` +
+      `<g transform="translate(172 ${SAND - 1})"><path d="M-6,0 C-7,-6 -3,-9 0,-9 C3,-9 7,-6 6,0Z" fill="#e2b3a8" stroke="${INK}" stroke-width="1.2"/><path d="M0,-8 V-1 M-3,-7 L-2,-1 M3,-7 L2,-1" stroke="#ad6a5f" stroke-width=".9"/></g>` + peb +
+      `<g transform="translate(104 ${SAND + 2}) scale(2.1)">${ornament(orn.id).replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${(w / 1.5).toFixed(2)}"`)}</g>` +
       (red ? "" : [0, 1.1, 2.2].map((d, i) => `<circle class="hf-bub" style="animation-delay:-${d}s" cx="${100 + i * 8}" cy="${SAND - 70}" r="${5 - i}" fill="#f5ecd6" fill-opacity=".85" stroke="${INK}" stroke-width="1.6"/>`).join("")) +
       snail + `<g id="hf-food"></g><g id="hf-fishes"></g><g id="hf-fx"></g>` +
-      `<path d="M24,${TOP + 16} L48,${TOP + 10}" stroke="#f5ecd6" stroke-width="4" stroke-linecap="round"/><rect x="0" y="${TOP - 16}" width="${TW}" height="14" rx="6" fill="#4f6688" ${S(1.6)}/></svg>`;
+      `<path d="M24,${TOP + 16} L48,${TOP + 10}" stroke="#f5ecd6" stroke-width="4" stroke-linecap="round"/><rect x="0" y="${TOP - 16}" width="${TW}" height="14" rx="6" fill="#74482d" ${S(1.6)}/><path d="M6,${TOP - 12} H${TW - 6}" stroke="#8a5a3a" stroke-width="2.4" stroke-linecap="round"/><rect x="${TW / 2 - 18}" y="${TOP - 21}" width="36" height="7" rx="3.5" fill="#c9a050" ${S(1.3)}/>` +
+      `<rect x="0" y="${TH - 14}" width="${TW}" height="12" rx="4" fill="#74482d" ${S(1.6)}/><path d="M6,${TH - 10} H${TW - 6}" stroke="#8a5a3a" stroke-width="2" stroke-linecap="round"/></svg>`;
     stage.innerHTML = s;
     const svg = stage.querySelector("svg"), food = svg.querySelector("#hf-food"), fx = svg.querySelector("#hf-fx"), box = svg.querySelector("#hf-fishes");
     const NS = "http://www.w3.org/2000/svg", timers = [], later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
