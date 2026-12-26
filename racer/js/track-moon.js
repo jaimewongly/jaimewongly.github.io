@@ -295,8 +295,7 @@
   const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
-  // cup: 5 ("Magic Nights", a placeholder name): Snowy Holiday Village adds that cup to js/cup.js; till then this track
-  // is in Single Race only (cup.js lists a cup's tracks by track.cup)
+  // cup: 5, Magic Nights (js/cup.js), the last race of the last cup
   const T = { id: "moon", theme: "moon", song: "moon", cup: 5, name: "Starry Moon Run", blurb: "Race round the rings in space",
     SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, jumps, gravity: 1900, push, BRIDGE, ALT,
     stretch: at, rock: { COL },

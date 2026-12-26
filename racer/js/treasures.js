@@ -34,6 +34,8 @@ window.TREASURES = (() => {
     { id: "doubloon", name: "Gold Doubloons", one: "gold doubloon", world: "Pirate Treasure Cove", tracks: ["pirate"], pitch: 1.03 },
     { id: "sakura", name: "Golden Sakura Blossoms", one: "golden sakura blossom", world: "Cherry Blossom Valley", tracks: ["blossom"], pitch: 1.08 },
     { id: "shell", name: "Golden Seashells", one: "golden seashell", world: "Under the Sea Tunnel", tracks: ["sea"], pitch: 1.08 },
+    { id: "bell", name: "Golden Sleigh Bells", one: "golden sleigh bell", world: "Snowy Holiday Village", tracks: ["snow"], pitch: 1.16 },
+    { id: "gem", name: "Rainbow Gems", one: "rainbow gem", world: "Crystal Gem Mine", tracks: ["mine"], pitch: 1.24 },
     { id: "moon", name: "Golden Moons", one: "golden moon", world: "Starry Moon Run", tracks: ["moon"], pitch: 1.13 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
@@ -334,6 +336,32 @@ window.TREASURES = (() => {
       g.beginPath(); g.moveTo(80, 82); g.quadraticCurveTo(70, 70, 56, 84); g.quadraticCurveTo(68, 88, 80, 82); g.closePath(); g.fillStyle = "#ffc2b5"; g.fill(); outline(g, L * 0.7);
       shine(g, 30, 36, 7, 3.6, -0.7); shine(g, 66, 30, 3.4, 2, 0.5);
     },
+    bell(g, L) {
+      // a pair of golden sleigh bells on a red ribbon bow: round bells, a band round each middle, the slot and the ball
+      const one = (cx, cy, r, rot) => {
+        g.save(); g.translate(cx, cy); g.rotate(rot);
+        const body = () => { g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.closePath(); };
+        body(); g.fillStyle = GOLD; g.fill();
+        shadeIn(g, body, GOLD_M, 0, 0, r * 0.4, r * 0.5, r * 0.9, r * 0.8);
+        body(); outline(g, L);
+        g.beginPath(); g.moveTo(-r, -r * 0.08); g.quadraticCurveTo(0, r * 0.16, r, -r * 0.08); g.strokeStyle = GOLD_D; g.lineWidth = L * 1.1; g.stroke();
+        g.beginPath(); g.moveTo(-r * 0.62, r * 0.42); g.quadraticCurveTo(0, r * 0.74, r * 0.62, r * 0.42); g.strokeStyle = O; g.lineWidth = L * 0.9; g.stroke();
+        ell(g, 0, r * 0.7, r * 0.15, r * 0.12); g.fillStyle = O; g.fill();
+        ell(g, 0, -r * 1.02, r * 0.22, r * 0.16); g.fillStyle = GOLD_D; g.fill(); outline(g, L * 0.6);
+        shine(g, -r * 0.42, -r * 0.42, r * 0.26, r * 0.14, -0.7);
+        g.restore();
+      };
+      one(33, 62, 21, -0.25); one(67, 62, 21, 0.25);
+      // the red ribbon bow on top, its tails hanging down between the bells
+      const R = "#e2524a", RD = "#b83c36";
+      g.beginPath(); g.moveTo(50, 30); g.quadraticCurveTo(44, 44, 40, 52); g.lineTo(46, 52); g.lineTo(50, 40); g.lineTo(54, 52); g.lineTo(60, 52); g.quadraticCurveTo(56, 44, 50, 30); g.closePath(); g.fillStyle = R; g.fill(); outline(g, L * 0.8);
+      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(50, 28); g.quadraticCurveTo(50 + s * 20, 8, 50 + s * 24, 24); g.quadraticCurveTo(50 + s * 20, 36, 50, 28); g.closePath(); g.fillStyle = R; g.fill(); outline(g, L * 0.8);
+        g.beginPath(); g.moveTo(50 + s * 6, 27); g.quadraticCurveTo(50 + s * 15, 20, 50 + s * 18, 25); g.strokeStyle = RD; g.lineWidth = L * 0.5; g.stroke(); }
+      ell(g, 50, 28, 6, 5); g.fillStyle = R; g.fill(); outline(g, L * 0.8);
+      // a holly sprig
+      for (const s of [-1, 1]) { ell(g, 50 + s * 9, 36, 7, 3.4, s * 0.5); g.fillStyle = "#3f9a6a"; g.fill(); outline(g, L * 0.5); }
+      for (const [x, y] of [[47, 38], [53, 38], [50, 41]]) { ell(g, x, y, 2.6, 2.6); g.fillStyle = "#ff6b6b"; g.fill(); outline(g, L * 0.4); }
+    },
     moon(g, L) {
       // a golden moon: a plump crescent with soft round craters, a sleepy smile of a curve along its inner edge
       const body = () => { g.beginPath(); g.arc(46, 52, 36, Math.PI * 0.32, Math.PI * 1.68); g.bezierCurveTo(52, 20, 36, 34, 38, 52); g.bezierCurveTo(40, 70, 56, 84, 69, 82); g.closePath(); };
@@ -346,9 +374,30 @@ window.TREASURES = (() => {
       shine(g, 28, 28, 6, 3, -0.8); shine(g, 16, 52, 2.6, 4.5, 0);
     },
   };
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, moon: 1 };
+  ART.gem = function (g, L) {
+    // a rainbow gem: a plump brilliant cut seen from the side, its crown facets in five jewel colours (ruby, topaz,
+    // emerald, sapphire, amethyst), a pale table on top, the pavilion coming to a point, and a white sparkle
+    const all = [[16, 40], [30, 24], [70, 24], [84, 40], [50, 86]];
+    const COL = [["#f0606f", "#c8414f"], ["#ffcb3d", "#e3a21e"], ["#4cc386", "#2c9963"], ["#4f9bf0", "#2f70c6"], ["#a06ce0", "#7647b6"]];
+    const body = () => roundPoly(g, all, [3, 3, 3, 3, 4]);
+    body(); g.fillStyle = COL[0][0]; g.fill();
+    g.save(); body(); g.clip();
+    const xs = [16, 30, 43, 57, 70, 84];   // the pavilion: five long facets down to the point, each its own colour
+    for (let k = 0; k < 5; k++) { poly(g, [[xs[k], 40], [xs[k + 1], 40], [50, 88]]); g.fillStyle = COL[k][k % 2]; g.fill(); }
+    const tx = (x) => 30 + (x - 16) / 68 * 40;   // the crown: a band of lighter facets up to the table
+    for (let k = 0; k < 5; k++) { poly(g, [[xs[k], 40], [xs[k + 1], 40], [tx(xs[k + 1]), 24], [tx(xs[k]), 24]]); g.fillStyle = COL[(k + 2) % 5][0]; g.fill(); }
+    g.fillStyle = "rgba(255,255,255,.32)"; poly(g, [[16, 40], [30, 40], [50, 88]]); g.fill();
+    g.restore();
+    poly(g, [[36, 24], [64, 24], [60, 31], [40, 31]]); g.fillStyle = "#f3ecff"; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = L * 0.4; g.stroke();
+    g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = L * 0.42; g.beginPath(); g.moveTo(16, 40); g.lineTo(84, 40);
+    for (const x of [30, 43, 57, 70]) { g.moveTo(x, 40); g.lineTo(50, 86); }
+    for (const x of [30, 43, 57, 70]) { g.moveTo(x, 40); g.lineTo(tx(x), 24); } g.stroke();
+    body(); outline(g, L);
+    shine(g, 28, 36, 5, 2.6, -0.6); shine(g, 36, 52, 3, 7, 0.4);
+  };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, bell: 1, moon: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], moon: [80, 22] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], gem: [84, 20], bell: [88, 16], moon: [80, 22] };
 
   function draw(g, id, s, o) {
     o = o || {};

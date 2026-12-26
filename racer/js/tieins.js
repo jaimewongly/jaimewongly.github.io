@@ -12,8 +12,13 @@
 //     the Cake Canyon (js/scenery-dessert.js bakes them only while Dessert Mountain is raced).
 //   Autumn Harvest Farm: the town's own Pumpkin house (with its scarecrow) and Pumpkin cottage (the arcade town's
 //     drawings, ../arcade/js/town-art.js), standing in the farmyard and by the pumpkin patch.
+//   Snowy Holiday Village: the arcade town's winter buildings (../arcade/js/town-art.js): the Gingerbread house bakery on
+//     the candy-cane lane, the Winter carousel by the village square, the Snowy igloo on the frozen lake's shore and the
+//     Snowy cottage (with its snowman) on the way home.
 //   Aloha Volcano Island: the museum aquarium's own sea turtle (arcade/js/museum-fish.js) on the black-sand beach and
 //     paddling in the shallows (js/scenery-volcano.js bakes it only while the island is raced), and Little Lagoons' crabs.
+//   Crystal Gem Mine: Sparkle Swap's own Gem Buddies (../sparkle-swap/js/gems.js), riding in the carts of gems, in the
+//     crossing carts and on the ore heap at Crystal Junction (js/scenery-mine.js draws them; its own gems if not read).
 // Rule (Jaime, 2026-12-25): no cast friends as roadside scenery (friends standing by the road look strange), and every
 // nod has to fit its course (no cookie stand in the Wild West).
 // The other games keep their drawings on window.ART too, so each file runs here against a stand-in window and only its
@@ -23,7 +28,7 @@ window.TIEINS = (() => {
   "use strict";
   const A = window.ART, O = A.O;
   const SP = {};   // the baked tie-in pictures (game.js's SP gets them too)
-  const WW = { ti_phouse: 3000, ti_pcot: 2000, ti_mole: 230, ti_pmole: 230, ti_gmole: 230, ti_tile: 400, ti_crab: 500, ti_star: 320, ti_isle: 2200 };   // moles: little critters, about a sweet's size;
+  const WW = { ti_phouse: 3000, ti_pcot: 2000, ti_ging: 3000, ti_wcar: 3400, ti_igloo: 2200, ti_scot: 3000, ti_mole: 230, ti_pmole: 230, ti_gmole: 230, ti_tile: 400, ti_crab: 500, ti_star: 320, ti_isle: 2200 };   // moles: little critters, about a sweet's size;
   const CAM_DEPTH = 1 / Math.tan((100 / 2) * Math.PI / 180);   // game.js K.fov 100
 
   // ---------- placing them by the road ----------
@@ -73,6 +78,14 @@ window.TIEINS = (() => {
     if (F && F.stretch) {   // the town's pumpkin houses on the farm: one in the farmyard on the way home, one by the patch
       put(F, F.stretch.home + 96, "ti_phouse", 3.7);
       put(F, F.stretch.patch + 116, "ti_pcot", -3.3);
+    }
+    const S = TR("snow");
+    if (S && S.stretch) {   // the town's winter buildings in the snowy village
+      const at = S.stretch;
+      put(S, at.lane + 44, "ti_ging", -3.9);
+      put(S, at.square + 150, "ti_wcar", -4.4);
+      put(S, at.shore + 12, "ti_igloo", 3.6);
+      put(S, at.home + 100, "ti_scot", 3.9);
     }
     const V = TR("volcano");
     if (V && V.stretch) {   // Aloha Volcano Island: Little Lagoons' crabs scuttling on the black sand, a sea star or two
@@ -212,9 +225,10 @@ window.TIEINS = (() => {
   // ---------- the arcade town: its Pumpkin house (scarecrow and all) and its Pumpkin cottage ----------
   async function town(TA) {
     if (!TA || !TA.icon) return;
-    for (const [key, place, id] of [["ti_phouse", "cottage", "pumpkin-house"], ["ti_pcot", "windmill", "pumpkin"]]) {
+    for (const [key, place, id] of [["ti_phouse", "cottage", "pumpkin-house"], ["ti_pcot", "windmill", "pumpkin"],
+      ["ti_ging", "bakery", "gingerbread"], ["ti_wcar", "fair", "winter-carousel"], ["ti_igloo", "observatory", "igloo"], ["ti_scot", "cottage", "snowy-cottage"]]) {
       let svg = ""; try { svg = TA.icon(place, id, 300); } catch (e) { svg = ""; }
-      const vb = /viewBox="([-\d.\s]+)"/.exec(svg); if (!vb || !/pumpkin/i.test(id)) continue;
+      const vb = /viewBox="([-\d.\s]+)"/.exec(svg); if (!vb) continue;
       const [, , bw, bh] = vb[1].trim().split(/\s+/).map(Number);
       const w = 300, h = Math.round(300 * bh / bw);
       svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ style="[^"]*"/, "").replace(/width="[^"]*" height="[^"]*"/, `width="${w}" height="${h}"`);
@@ -239,12 +253,21 @@ window.TIEINS = (() => {
     if (SEA.ready) SEA.ready(out);
   }
 
+  // ---------- Sparkle Swap: the Gem Buddies (little cut gems with faces), small, for the mine's carts ----------
+  const GEMS = { faces: null };
+  async function gemBuddies(GM) {
+    if (!GM || !GM.markup || !GM.KINDS) return;
+    const out = [];
+    for (const k of GM.KINDS) { const c = await img(GM.markup("faces", k), 64, 64); if (c) out.push(A.mips(c)); }
+    if (out.length) GEMS.faces = out;
+  }
+
   async function load(gameSP, WORLD_W) {
     const [LL, MP, TG, CS, TW, MF] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/town-art.js", "../arcade/js/museum-fish.js"].map(borrow));
-    const TH = await borrowTrain();
+    const TH = await borrowTrain(), GM = await borrow("../sparkle-swap/js/gems.js");
     await Promise.all([
       lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), tiles(TG && TG.ART).catch(() => {}),
-      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}),
+      train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}), gemBuddies(GM && GM.GEMS).catch(() => {}),
     ]);
     if (window.SCENE && SCENE.vividAll && !/[?&]soft\b/.test(location.search)) {   // the same bolder colours as the rest
       const flat = {}; let n = 0;
@@ -286,5 +309,5 @@ window.TIEINS = (() => {
     return true;
   }
 
-  return { load, draw, SP, CAKES, SEA };
+  return { load, draw, SP, CAKES, SEA, GEMS };
 })();
