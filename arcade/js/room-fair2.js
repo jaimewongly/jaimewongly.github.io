@@ -661,7 +661,7 @@
     s += `<rect x="${CX - 15}" y="${RIM + 14}" width="30" height="${DECK - RIM - 14}" fill="${cp.b}" ${S(2.4)}/>` +
       [0, 1, 2].map((i) => { const my = RIM + 36 + i * 62; return `<rect x="${CX - 9}" y="${my}" width="18" height="40" rx="9" fill="#b9d6d3" ${S(2)}/><rect x="${CX - 6}" y="${my + 3}" width="12" height="34" rx="6" fill="#cfe3e2" stroke="#9fc0bf" stroke-width="1"/>` +
         `<path d="M${CX - 3.4},${my + 12} V${my + 26}" stroke="#e9ddbe" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M${CX + 2.6},${my + 6.5} l.9,2.4 2.4,.9 -2.4,.9 -.9,2.4 -.9,-2.4 -2.4,-.9 2.4,-.9Z" fill="#e9ddbe"/>`; }).join("");
-    // the brass ring from the ride (the activity), hung on a hook on the centre column once you have caught it
+    // the brass ring, hung on a hook on the centre column: your keepsake from your first ringer at the Ring Toss
     if (api.pick("ring").id === "got") s += `<path d="M${CX},${RIM + 16} V${RIM + 26}" ${S(2.4)}/>` + brass(CX, RIM + 37, 9);
     // the deck, on a low wooden plinth that sits on the floor
     s += `<path d="M${CX - DR + 6},${DECK + 24} A${DR - 6},22 0 0 0 ${CX + DR - 6},${DECK + 24} V${DECK + 36} A${DR - 6},22 0 0 1 ${CX - DR + 6},${DECK + 36}Z" fill="${C.woodDark}" ${S(2.4)}/>`;
@@ -712,131 +712,294 @@
     return s;
   }
 
-  // ---------- the activity: ride the carousel and grab the brass ring (Jaime 2026-12-26: "ride the carousel, I'm
-  // curious to see how that one would look"). You ride your horse; the hall slides by. Once a turn the ring arm comes
-  // past: while it is in reach, tap "Grab the ring" (or the ring). Nothing can go wrong: until it is in reach the
-  // button just waits, and the ring comes round again every turn. Your ring then hangs on the carousel in the room.
+  // ---------- the activity: Ring Toss (Jaime 2026-12-27 picked it over a faster ring ride: "if it were me, I'd rather play
+  // ring toss"). A stall with two prize shelves and two rows of bottles under them: the back row's bottles win the clown
+  // plushies on the top shelf, the front row's win the fair treats on the shelf below. Pull back on your ring and let go
+  // to toss it (a dotted arc shows where it will go, and the prize it would win gives a little hop). A ring that lands
+  // drops over the bottle's neck and slides down to rest on its shoulder; a miss bounces off the counter and rolls
+  // away. Eight rings a round, then a long showy win (tap to skip) with your prizes, which you can put in your room.
+  // Gentle: no timer, no score, no fail screen (no prize at all and the clowns give you a treat anyway).
   const brass = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${INK}" stroke-width="${r * .55 + 2.6}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#c09f5e" stroke-width="${r * .55}"/>` +
     `<path d="M${x - r * .7},${y - r * .7} A${r},${r} 0 0 1 ${x + r * .2},${y - r}" fill="none" stroke="#dfd29e" stroke-width="${r * .22}" stroke-linecap="round"/>`;
-  const RING_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true">${brass(12, 12, 6.4)}</svg>`;
-  // a prize booth in the ride's hall: x, y its top left, w by h, standing on the floor at y + h
-  function rideStall(x, y, w, h) {
-    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#c3a380" ${S(2.6)}/><rect x="${x + 10}" y="${y + 12}" width="${w - 20}" height="${h - 24}" rx="3" fill="#dbc5a3" ${S(2)}/>`;
-    for (let bx = x + 22; bx < x + w - 12; bx += 13) s += `<path d="M${bx},${y + 13} V${y + h - 13}" stroke="#cbb89b" stroke-width="1.4"/>`;
-    s += [x - 5, x + w - 3].map((px) => `<rect x="${px}" y="${y - 18}" width="8" height="${h + 18}" rx="2" fill="${C.woodDark}" ${S(2)}/><rect x="${px - 2}" y="${y - 22}" width="12" height="6" rx="2" fill="${GOLD}" ${S(1.4)}/>`).join("");
-    s += `<path d="M${x + 12},${y + 116} l8,0 l-8,9Z M${x + w - 12},${y + 116} l-8,0 l8,9Z" fill="${C.woodDark}" ${S(1.2)}/>`;
-    const cy = y + h - 44;
-    s += `<rect x="${x - 6}" y="${cy}" width="${w + 12}" height="44" rx="3" fill="${C.wood}" ${S(2.4)}/><rect x="${x - 8}" y="${cy - 5}" width="${w + 16}" height="7" rx="2" fill="${C.woodLight}" ${S(2)}/>` +
-      `<rect x="${x + 4}" y="${cy + 8}" width="${w - 8}" height="28" rx="2" fill="none" stroke="${C.woodDark}" stroke-width="1.6"/>` +
-      `<rect x="${x + w / 2 - 24}" y="${cy + 14}" width="48" height="15" rx="2" fill="#f5ecd6" ${S(1.4)}/><text x="${x + w / 2}" y="${cy + 25}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-weight="700" letter-spacing="1" fill="#74482d">PRIZES</text>`;
-    return s;
+  // a toss ring seen in perspective: an ellipse rx by rx * .36; part "back" is its far half, "front" its near half
+  const RING_COLS = ["#b85a4a", "#d4a843", "#5e7590", "#7d8f55", "#8a5a7a", "#c47a52", "#4f7a78", "#a86a5c"];
+  function tossRing(x, y, rx, col, part) {
+    const ry = rx * .36, w = Math.max(3, rx * .3);
+    const arc = part === "back" ? `M${x - rx},${y} A${rx},${ry} 0 0 1 ${x + rx},${y}` : part === "front" ? `M${x - rx},${y} A${rx},${ry} 0 0 0 ${x + rx},${y}` : null;
+    if (arc) return `<path d="${arc}" fill="none" stroke="${INK}" stroke-width="${w + 2.8}" stroke-linecap="round"/><path d="${arc}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>` +
+      (part === "front" ? `<path d="M${x - rx * .55},${y + ry * .78} Q${x},${y + ry * 1.02} ${x + rx * .3},${y + ry * .92}" fill="none" stroke="#f5ecd6" stroke-width="${Math.max(1, w * .28)}" stroke-linecap="round" opacity=".6"/>` : "");
+    return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${INK}" stroke-width="${w + 2.8}"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${col}" stroke-width="${w}"/>` +
+      `<path d="M${x - rx * .55},${y + ry * .78} Q${x},${y + ry * 1.02} ${x + rx * .3},${y + ry * .92}" fill="none" stroke="#f5ecd6" stroke-width="${Math.max(1, w * .28)}" stroke-linecap="round" opacity=".6"/>`;
   }
-  function ride(host) {
-    const api = host.api, live = !host.reduced, rd = host.pick("riders"), cp = host.pick("canopy"), wl = host.pick("wall"), fl = host.pick("floor"),
-      bn = host.pick("bunting"), bl = host.pick("balloons"), cl = host.pick("clown");
-    const VW = 390, VH = 600, L = 1500, SPEED = 72, RX = 640, HX = 150, HY = 330, REACH = [120, 280];
-    const pW = api.uid("rw");
-    // the hall going by: one turn's worth (L wide), drawn twice so it wraps with no seam
-    const hall = (ox) => `<g transform="translate(${ox} 0)"><rect width="${L}" height="440" fill="url(#${pW})"/>${floorArt(fl, 0, 440, L, 560)}<rect y="428" width="${L}" height="12" fill="${C.woodLight}" ${S(2.4)}/>` +
-      buntingArt(bn, cp, 0, L, 70, 18, 20, null) +
-      archWindow(180, 150, 70, 410, api) + archWindow(480, 120, 80, 410, api) + archWindow(1360, 150, 70, 410, api) + lantern(280, 0, 60) + lantern(600, 0, 40) + lantern(1220, 0, 50) +
-      // the prize stall with your clown plushie, a balloon bunch, the pinball's backglass, the ring arm
-      rideStall(330, 230, 96, 210) +
-      `<rect x="334" y="336" width="88" height="10" rx="3" fill="${C.wood}" ${S(2.2)}/>${clownPlush(cl.id, 378, 338, 78)}` +
-      [0, 1, 2, 3, 4].map((i) => `<path d="M${322 + i * 22.4},214 h22.4 v8 q-11.2,16 -22.4,0Z" fill="${i % 2 ? "#e4d1ad" : "#d78a86"}" ${S(2.2)}/>`).join("") + `<rect x="316" y="206" width="124" height="10" rx="4" fill="#bf7871" ${S(2.4)}/>` +
-      `<path d="M100,440 L104,330" ${S(2)}/>${bunch(bl, 104, 400, null, 1.3)}` +
-      `<path d="M${RX + 175},212 V226" stroke="#4a4a48" stroke-width="1.6"/><ellipse cx="${RX + 175}" cy="300" rx="50" ry="70" fill="#c9a050" ${S(2.2)}/><ellipse cx="${RX + 175}" cy="300" rx="42" ry="62" fill="#a8823a" ${S(1.6)}/>` +
-      `<ellipse cx="${RX + 175}" cy="300" rx="36" ry="55" fill="#b9d6d3" ${S(1.6)}/><path d="M${RX + 152},282 C${RX + 156},262 ${RX + 166},250 ${RX + 178},246 M${RX + 150},300 C${RX + 152},292 ${RX + 154},286 ${RX + 158},280" fill="none" stroke="#e8f2ee" stroke-width="4" stroke-linecap="round"/>` +
-      [[0, -70], [0, 70], [-50, 0], [50, 0]].map(([dx, dy]) => `<circle cx="${RX + 175 + dx}" cy="${300 + dy}" r="6" fill="#d4a843" ${S(1.4)}/>`).join("") +
-      R.refined.lightShaft({ win: { x: 180, y: 220, w: 70, h: 190 }, patch: { x: 260, y: 446, w: 90, h: 40, skew: -20 }, reduced: true, shaft: .16, glow: .1 }) +
-      R.refined.lightShaft({ win: { x: 480, y: 200, w: 80, h: 210 }, patch: { x: 570, y: 446, w: 100, h: 40, skew: -20 }, reduced: true, shaft: .16, glow: .1 }) +
-      R.refined.lightShaft({ win: { x: 1360, y: 220, w: 70, h: 190 }, patch: { x: 1440, y: 446, w: 90, h: 40, skew: -20 }, reduced: true, shaft: .16, glow: .1 }) +
-      `<rect x="${RX + 40}" y="60" width="14" height="96" rx="4" fill="${C.wood}" ${S(2.4)}/><rect x="${RX + 33}" y="58" width="28" height="16" rx="3" fill="#c9a050" ${S(1.8)}/>` +
-      [[RX + 39, 66], [RX + 55, 66]].map(([bx, by]) => `<circle cx="${bx}" cy="${by}" r="2.2" fill="#a8823a" ${S(1)}/>`).join("") + `<path d="M${RX + 44},80 V146 M${RX + 50},80 V146" stroke="#a8743f" stroke-width="1.2"/>` +
-      `<rect x="${RX - 6}" y="143" width="14" height="14" rx="3" fill="#c9a050" ${S(1.6)}/><path d="M${RX + 47},150 H${RX + 4}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M${RX + 47},150 H${RX + 4}" fill="none" stroke="${GOLD}" stroke-width="6" stroke-linecap="round"/>` +
-      `<path d="M${RX},150 V160" ${S(2.4)}/>` +
-      // further round: the treat cart with its balloons, a balloon seller's stand, and a second prize stall
-      `<g transform="translate(930 -142)">${cartArt(host.pick("cart"))}${stand(host.pick("treat").id, 86, 484)}${treat(host.pick("treat").id, 86, 474, 1.3)}</g>${bunch(bl, 972, 344, null, 1)}` +
-      `<path d="M1132,442 L1138,428 H1172 L1178,442Z" fill="${C.wood}" ${S(2.2)}/><rect x="1150" y="306" width="10" height="124" rx="3" fill="${C.woodDark}" ${S(2.2)}/>` +
-      [330, 372, 412].map((ry) => `<rect x="1147" y="${ry}" width="16" height="6" rx="3" fill="${C.wood}" ${S(1.6)}/>`).join("") + `<circle cx="1155" cy="303" r="6" fill="${GOLD}" ${S(1.6)}/>` + `${bunch(BALLOONS[(BALLOONS.indexOf(bl) + 1) % BALLOONS.length], 1155, 304, null, 1.25)}` +
-      rideStall(1260, 250, 96, 190) +
-      [0, 1, 2, 3, 4].map((i) => `<path d="M${1252 + i * 22.4},234 h22.4 v8 q-11.2,16 -22.4,0Z" fill="${i % 2 ? "#e4d1ad" : "#8bafcb"}" ${S(2.2)}/>`).join("") + `<rect x="1246" y="226" width="124" height="10" rx="4" fill="#6f94b2" ${S(2.4)}/>` +
-      `<rect x="1264" y="350" width="88" height="10" rx="3" fill="${C.wood}" ${S(2.2)}/>${clownPlush(CLOWNS[(CLOWNS.indexOf(cl) + 2) % CLOWNS.length].id, 1308, 352, 72)}${prize("duckies", 1308, 391, null)}</g>`;
-    const ringAt = (x, y) => brass(x, y, 13);
-    // the canopy's edge across the top and the deck's edge across the bottom: they ride with you, so they stay put
-    let cn = "";
-    for (let i = 0; i < 6; i++) { const x0 = -10 + i * 70, m = x0 + 35; cn += `<path d="M${x0},24 H${x0 + 70} V34 Q${m},64 ${x0},34Z" fill="${i % 2 ? cp.a : cp.b}" ${S(2.4)}/>` + bulb(m, 38, 6, 1.3, live, i); }
-    // above the trim: the canopy's underside, its panels running up to the middle
-    cn = Array.from({ length: 12 }, (_, i) => { const x0 = -240 + i * 80; return `<path d="M${HX},-520 L${x0},0 L${x0 + 80},0Z" fill="${i % 2 ? cp.a : cp.b}" ${S(2.2)}/>`; }).join("") + cn;
-    cn += `<rect x="-6" y="-6" width="${VW + 12}" height="32" fill="${cp.trim}" ${S(2.4)}/>` + Array.from({ length: 9 }, (_, i) => bulb(10 + i * 46.2, 12, 5, 1.3, live, i + 1)).join("");
-    // the deck's painted edge with its gold studs, and nearer, the deck's own wooden boards you ride on
-    const deck = `<path d="M-10,462 Q195,442 400,462 V500 Q195,480 -10,500Z" fill="${cp.trim}" ${S(2.6)}/>` +
-      Array.from({ length: 8 }, (_, i) => `<circle cx="${20 + i * 50}" cy="${(484 - 10 * Math.sin((i + .5) / 8 * Math.PI)).toFixed(1)}" r="6" fill="${GOLD}" ${S(1.8)}/>`).join("") +
-      `<path d="M-10,500 Q195,480 400,500 V1040 H-10Z" fill="#caae88" ${S(2.4)}/>` +
-      Array.from({ length: 16 }, (_, i) => { const y = 534 + i * 36; return (i % 2 ? `<path d="M-10,${y - 36} Q195,${y - 56} 400,${y - 36} V${y} Q195,${y - 20} -10,${y}Z" fill="#bfa07a"/>` : "") + `<path d="M-10,${y} Q195,${y - 20} 400,${y}" fill="none" stroke="#b49270" stroke-width="2.4"/>`; }).join("") +
-      `<ellipse cx="${HX}" cy="512" rx="40" ry="8" fill="#b49270" opacity=".6"/><rect x="${HX - 10}" y="500" width="21" height="12" rx="4" fill="${GOLD}" ${S(2.2)}/>`;
-    const svg = `<svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:100%;touch-action:manipulation">` +
-      `<defs>${wallPattern(pW, wl)}<style>.rm-anim.fr-bulb{animation:fr-bulb 2.1s ease-in-out infinite}@keyframes fr-bulb{0%,30%{opacity:1}45%,85%{opacity:0}100%{opacity:1}}</style></defs>` +
-      `<g transform="translate(0 20)"><g id="fr-hall">${hall(0)}${hall(L)}</g>` +
-      `<rect x="-10" y="20" width="${VW + 20}" height="60" fill="#3a2a1a" opacity=".12"/><rect x="-10" y="20" width="${VW + 20}" height="24" fill="#3a2a1a" opacity=".08"/>` +
-      `<g id="fr-ring" style="cursor:pointer">${ringAt(0, 0)}</g>` + deck +
-      `<rect x="${HX - 4}" y="20" width="9" height="486" rx="4.5" fill="${GOLD}" ${S(2.4)}/>` +
-      `<g id="fr-me"><g transform="translate(${HX} ${HY}) scale(4.2)">${horse(rd.horses[0], api, .7)}</g></g>` +
-      `<g id="fr-got" opacity="0">${ringAt(HX, 150)}</g><g id="fr-pop"></g>` + cn + `</g></svg>`;
-    host.el.innerHTML = `<div class="fr-stage" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><div class="fr-box" style="box-sizing:border-box;border:3px solid ${INK};border-radius:22px;overflow:hidden;background:#e6d2b4">${svg}</div></div>` +
-      `<div style="display:flex;justify-content:center;padding-bottom:4px"><button type="button" class="rm-tab" id="fr-grab" style="height:48px;padding:0 26px;font-size:17px">Here it comes...</button></div>`;
-    // the picture keeps its shape: as big as the space under the top bar allows
-    const stage = host.el.querySelector(".fr-stage"), box = host.el.querySelector(".fr-box");
-    // the picture fills the space: on a tall phone the view grows taller (more canopy above, more deck below)
-    const fit = () => { const sw = stage.clientWidth, sh = stage.clientHeight; if (!sw || !sh) return;
-      const vh = Math.max(VH, Math.min(VH * 1.5, VW * sh / sw)), w = Math.min(sw, sh * VW / vh);
-      box.style.width = w + "px"; box.style.height = (w * vh / VW) + "px"; box.querySelector("svg").setAttribute("viewBox", `0 ${-(vh - VH) * .4} ${VW} ${vh}`); };
-    fit(); const ro = window.ResizeObserver ? new ResizeObserver(fit) : null; if (ro) ro.observe(stage); else addEventListener("resize", fit);
-    const $ = (id) => host.el.querySelector("#" + id), hallG = $("fr-hall"), ringG = $("fr-ring"), me = $("fr-me"), got = $("fr-got"), pop = $("fr-pop"), btn = $("fr-grab");
-    let off = live ? 0 : RX - 200, raf = 0, last = 0, holding = false, grabbing = false;
-    if (host.pick("ring").id === "got") got.setAttribute("opacity", "1");
-    const ringX = () => { let x = RX - off; while (x < -L / 2) x += L; return x; };
-    const inReach = () => !holding && !grabbing && ringX() > REACH[0] && ringX() < REACH[1];
-    function place(t) {
-      hallG.setAttribute("transform", `translate(${(-off).toFixed(1)} 0)`);
-      const bob = live ? Math.sin(t / 900) * 16 : 0;
-      me.setAttribute("transform", `translate(0 ${bob.toFixed(1)})`);
-      if (!grabbing) ringG.setAttribute("transform", `translate(${ringX().toFixed(1)} ${holding ? -200 : 173})`);
-      const r = inReach(); btn.classList.toggle("on", r); btn.textContent = r ? "Grab the ring!" : holding ? "Round again..." : "Here it comes...";
-      btn.style.opacity = r ? "1" : ".72";
+  // a glass bottle standing at (0, 0), k its size: a long neck with a lip, sloping shoulders, a paper label, a glint.
+  // NECK: where its neck starts (the lip's top), SHOULDER: where a ring that drops over it comes to rest
+  const BOTTLE_COLS = ["#6e8a5a", "#8a6a3a", "#5e7590", "#4f7a78"];
+  const NECK = -40, SHOULDER = -24;
+  const bottle = (c) => `<ellipse cx="0" cy="0" rx="12" ry="2.6" fill="#3a2a1a" opacity=".18"/>` +
+    `<path d="M-3.6,-38 V-28 C-3.6,-24 -10,-22 -10,-13 V-3 C-10,-.6 -8,.6 -5.6,.6 H5.6 C8,.6 10,-.6 10,-3 V-13 C10,-22 3.6,-24 3.6,-28 V-38Z" fill="${c}" ${S(1.8)}/>` +
+    `<rect x="-4.8" y="-41" width="9.6" height="4.4" rx="1.8" fill="${c}" ${S(1.5)}/>` +
+    `<rect x="-10" y="-15" width="20" height="8.4" fill="#efe4cc"/><path d="M-10,-15 H10 M-10,-6.6 H10" stroke="${INK}" stroke-width="1.1"/><path d="${starPath(0, -10.8, 2.8, .45)}" fill="#b8643e"/>` +
+    `<path d="M-6.4,-19 C-7,-16 -7,-6 -6.4,-3.4" fill="none" stroke="#f5ecd6" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M-1.6,-36 V-29" stroke="#f5ecd6" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>`;
+  const TOSS_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6,4 V8 C10.6,9.4 8,10 8,13 V20 C8,21 8.6,21.4 9.4,21.4 H14.6 C15.4,21.4 16,21 16,20 V13 C16,10 13.4,9.4 13.4,8 V4Z" fill="#6e8a5a" ${S(1.6)}/>` +
+    `<path d="M5.4,13 A6.6,2.4 0 0 1 18.6,13" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M5.4,13 A6.6,2.4 0 0 1 18.6,13" fill="none" stroke="#b85a4a" stroke-width="2.2" stroke-linecap="round"/>` +
+    `<path d="M5.4,13 A6.6,2.4 0 0 0 18.6,13" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M5.4,13 A6.6,2.4 0 0 0 18.6,13" fill="none" stroke="#b85a4a" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+
+  // a treat standing on a shelf top at y: cones in their little wooden holder, the rest on their own box, cup or paper
+  const onShelf = (id, x, y, k) => (id === "candyfloss" || id === "snowcone") ? `<g transform="translate(${x} ${y}) scale(${k})">${stand(id, 0, 0)}${treat(id, 0, -10.4, 1)}</g>` : treat(id, x, y, k);
+  function ringToss(host) {
+    const el = host.el, api = host.api, reduced = host.reduced, snd = host.sound;
+    const cp = host.pick("canopy"), cl = host.pick("clown"), tr = host.pick("treat");
+    const timers = [], later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+    const RINGS = 8, COLS = [78, 156, 234, 312];
+    // the prizes: four clown plushies (not the one already on your shelf) and four treats (not the one on your cart)
+    const others = (list, cur) => { const i = Math.max(0, list.indexOf(cur)); return [1, 2, 3, 4].map((d) => list[(i + d) % list.length]); };
+    const clowns = others(CLOWNS, cl), treats = others(TREATS, tr);
+    // the bottles: the back row (on a step) under the clowns, the front row under the treats
+    const ROWS = [{ y: 318, k: 1.14, prizes: clowns, slot: "clown", shelfY: 132 }, { y: 386, k: 1.36, prizes: treats, slot: "treat", shelfY: 238 }];
+    const bottles = [];
+    ROWS.forEach((r, ri) => COLS.forEach((x, i) => bottles.push({ ri, i, x, y: r.y, k: r.k, c: BOTTLE_COLS[(i + ri * 2) % 4], prize: r.prizes[i], slot: r.slot, rings: [] })));
+    const START = [195, 446], RX0 = 23;
+    let left = RINGS, flying = false, aim = null, drag = null, won = [], ended = false, skipShow = null;
+    const pat = api.uid("rt");
+
+    el.innerHTML = `<style>
+      .rt-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+      .rt-stage svg{display:block;border:3px solid ${INK};border-radius:22px;background:#7fa3a0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+      .rt-cap{margin:0;text-align:center;font-weight:900;font-size:15px;color:#9a6e50;min-height:2.6em;display:flex;align-items:center;justify-content:center;padding:0 8px}
+      .rt-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;height:54px}
+      .rt-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:50px;padding:0 16px;border-radius:16px;background:#f5ecd6;border:2.5px solid ${INK};box-shadow:0 3px 0 ${INK};font:inherit;font-size:15px;font-weight:900;color:${INK};cursor:pointer}
+      .rt-btn:active{transform:translateY(3px);box-shadow:none}
+      .rt-btn.on{background:#efd9a6}
+      .rt-btn svg{width:34px;height:34px}
+      .rt-hop{animation:rt-hop .5s ease-out}
+      @keyframes rt-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}}
+      .rt-cheer{animation:rt-cheer .6s ease-in-out 3}
+      @keyframes rt-cheer{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-12px) rotate(-5deg)}60%{transform:translateY(-4px) rotate(4deg)}}
+      .rt-pop{animation:rt-pop .5s cubic-bezier(.3,1.6,.5,1) both}
+      @keyframes rt-pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+      .rt-twinkle{animation:rt-tw 1.2s ease-in-out infinite}
+      @keyframes rt-tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+      @media (prefers-reduced-motion: reduce){.rt-hop,.rt-cheer,.rt-pop,.rt-twinkle{animation:none!important}}
+    </style>
+    <div class="rt-stage"><svg id="rt-svg" viewBox="0 0 390 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The ring toss stall: two shelves of prizes, two rows of bottles on the counter, your ring in front"></svg></div>
+    <p class="rt-cap" id="rt-cap" aria-live="polite">Pull back on your ring, aim, and let go to toss it.</p>
+    <div class="rt-row" id="rt-row"></div>`;
+    const $ = (id) => el.querySelector("#" + id), svg = $("rt-svg"), cap = $("rt-cap"), row = $("rt-row");
+
+    // ---- the stall (drawn once): the back wall, awning, sign, two shelves with their prizes, the counter ----
+    function stall() {
+      let s = `<defs><pattern id="${pat}" width="48" height="60" patternUnits="userSpaceOnUse"><rect width="48" height="60" fill="#7fa3a0"/><path d="M24,14 c-6,-7 -6,-12 0,-16 c6,4 6,9 0,16Z M0,44 c-6,-7 -6,-12 0,-16 c6,4 6,9 0,16Z M48,44 c-6,-7 -6,-12 0,-16 c6,4 6,9 0,16Z" fill="#739895"/></pattern></defs>`;
+      // the back wall goes up as far as a tall phone shows; the awning's canvas slopes up above its scallops
+      s += `<rect x="-10" y="-260" width="410" height="580" fill="url(#${pat})"/>`;
+      s += Array.from({ length: 8 }, (_, i) => `<path d="M${-30 + i * 56},-10 L${-60 + i * 62},-260 H${-2 + i * 62} L${26 + i * 56},-10Z" fill="${i % 2 ? cp.a : cp.b}" ${S(2)}/>`).join("");
+      s += `<rect x="-10" y="-14" width="410" height="12" fill="${cp.trim}" ${S(2.2)}/>`;
+      for (let i = 0; i < 9; i++) { const x0 = -8 + i * 46; s += `<path d="M${x0},-3 H${x0 + 46} V2 Q${x0 + 23},26 ${x0},2Z" fill="${i % 2 ? cp.a : cp.b}" ${S(2)}/>`; }
+      // two posts at the sides
+      s += [4, 372].map((x) => `<rect x="${x}" y="-4" width="14" height="330" fill="${C.woodDark}" ${S(2.2)}/><path d="M${x + 4},0 V322" stroke="#a8743f" stroke-width="2"/>`).join("");
+      // the sign, hung on two chains from the awning
+      s += `<path d="M132,10 V30 M258,10 V30" stroke="#6a6a66" stroke-width="2" stroke-dasharray="3 2"/><rect x="112" y="28" width="166" height="38" rx="9" fill="#efe4cc" ${S(2.2)}/>` +
+        `<rect x="118" y="34" width="154" height="26" rx="6" fill="none" stroke="${GOLD}" stroke-width="2"/><text x="195" y="53.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="700" letter-spacing="2.5" fill="#b8643e">RING TOSS</text>` +
+        [[124, 47], [266, 47]].map(([x, y]) => `<path d="${starPath(x, y, 4.4, .45)}" fill="${GOLD}" ${S(1)}/>`).join("");
+      // the shelves: each a plank on two brackets, the prizes standing ON it (feet on the plank top, a soft shadow),
+      // and the plank's front lip drawn in front of their feet
+      ROWS.forEach((r) => {
+        const y = r.shelfY;
+        s += [30, 360].map((x) => `<path d="M${x},${y + 8} V${y + 26} L${x + (x < 200 ? 14 : -14)},${y + 8}Z" fill="${C.woodDark}" ${S(1.6)}/>`).join("");
+        s += `<rect x="18" y="${y}" width="354" height="6" fill="#a8743f" ${S(1.8)}/>`;
+        r.prizes.forEach((p, i) => {
+          const x = COLS[i];
+          s += `<ellipse cx="${x}" cy="${y + 1.2}" rx="${r.slot === "clown" ? 20 : 22}" ry="2.6" fill="#3a2a1a" opacity=".22"/>`;
+          s += `<g id="rt-p${r.slot}${i}" style="transform-box:fill-box;transform-origin:50% 100%">` +
+            (r.slot === "clown" ? clownPlush(p.id, x, y + 3.4, 60) : onShelf(p.id, x, y + 1, 1.05)) + `</g>`;
+        });
+        s += `<rect x="16" y="${y + 3}" width="358" height="8" rx="2" fill="#c48e58" ${S(1.8)}/><path d="M20,${y + 5.4} H370" stroke="#d8a874" stroke-width="1.4"/>`;
+        // a rosette waits under each prize you win
+        r.prizes.forEach((p, i) => { s += `<g id="rt-w${r.slot}${i}"></g>`; });
+      });
+      // the counter: its top (receding), the step at the back for the far bottles, the front panel with gold studs
+      s += `<path d="M24,288 H366 L388,402 H2Z" fill="#e6cc96" ${S(2.2)}/><path d="M30,294 H360" stroke="#d8bf86" stroke-width="2"/>` +
+        `<path d="M44,296 H346 L350,322 H40Z" fill="#c48e58" ${S(2)}/><path d="M42,310 H348" stroke="#a8743f" stroke-width="1.4"/><path d="M40,322 H350 L351,326 H39Z" fill="#a8743f" ${S(1.2)}/>`;
+      s += `<path d="M2,402 H388 V480 H2Z" fill="#a8743f" ${S(2.2)}/><path d="M2,408 H388" stroke="#c48e58" stroke-width="3"/>` +
+        [30, 98, 166, 234, 302, 370].map((x) => `<circle cx="${x}" cy="436" r="4.2" fill="${GOLD}" ${S(1.3)}/>`).join("") + `<path d="M2,454 H388" stroke="#8a5a3a" stroke-width="2"/>`;
+      // a peg for your waiting rings, on the counter between two front bottles
+      s += `<ellipse cx="273" cy="394" rx="16" ry="3" fill="#3a2a1a" opacity=".2"/><rect x="269.5" y="348" width="7" height="46" rx="3" fill="#8a5a3a" ${S(1.6)}/><g id="rt-peg"></g>`;
+      return s;
     }
-    function tick(t) {
-      const dt = last ? Math.min(60, t - last) : 0; last = t;
-      off = (off + SPEED * dt / 1000) % L;
-      if (holding && ringX() > VW + 60) holding = false;   // a fresh ring on the arm, out of sight, for the next turn
-      place(t); raf = requestAnimationFrame(tick);
+    // each bottle as its own group, so a ring on it can sit behind and in front of its neck
+    const bottleG = (b) => `<g id="rt-b${b.ri}${b.i}" transform="translate(${b.x} ${b.y})"><g transform="scale(${b.k})">` +
+      b.rings.map((r) => tossRing(0, r.y, r.rx, r.col, "back")).join("") + bottle(b.c) + b.rings.map((r) => tossRing(0, r.y, r.rx, r.col, "front")).join("") + `</g></g>`;
+    // the cast cheering at the ends of the counter (two clowns that aren't prizes)
+    const fans = CLOWNS.filter((c) => !clowns.includes(c)).concat(CLOWNS).slice(0, 2);
+    function draw() {
+      svg.innerHTML = stall() + `<g id="rt-bottles">${bottles.map(bottleG).join("")}</g>` +
+        `<g id="rt-fanL" style="transform-box:fill-box;transform-origin:50% 100%">${clownPlush(fans[0].id, 32, 470, 72)}</g><g id="rt-fanR" style="transform-box:fill-box;transform-origin:50% 100%">${clownPlush(fans[1].id, 358, 470, 72)}</g>` +
+        `<g id="rt-aim"></g><g id="rt-hand"></g><g id="rt-fly"></g><g id="rt-fx"></g><g id="rt-show"></g>`;
+      pegRings(); handRing();
     }
-    function grab() {
-      if (!inReach()) return;
-      grabbing = true;
-      const x0 = ringX(), t0 = performance.now(), dur = live ? 520 : 0;
-      host.sound.notes([[523, 0, 1], [659, 1, 1], [784, 2, 1], [1047, 3, 2.5]], 300, { vol: .3 });
-      const land = () => {
-        grabbing = false; holding = true; got.setAttribute("opacity", "1");
-        host.setPick("ring", "got");
-        // a happy little burst: flat stars that pop out round the ring, then go
-        pop.innerHTML = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 - Math.PI / 2, x = HX + 52 * Math.cos(a), y = 150 + 46 * Math.sin(a); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="${GOLD}" stroke="${INK}" stroke-width="1"/>`; }).join("") +
-          [0, 1, 2, 3, 4, 5].map((i) => { const a = i * Math.PI / 3, x = HX + 46 * Math.cos(a), y = 150 + 40 * Math.sin(a), b = a + Math.PI / 6, sx = HX + 34 * Math.cos(b), sy = 150 + 30 * Math.sin(b);
-            return `<path d="${starPath(x, y, 10, .48)}" fill="${i % 2 ? GOLD : "#e8c46a"}" ${S(2)}/><path d="${starPath(x, y, 5, .5)}" fill="#e1d8a6"/>` +
-              `<path d="M${sx.toFixed(1)},${(sy - 6).toFixed(1)} l1.6,4.4 4.4,1.6 -4.4,1.6 -1.6,4.4 -1.6,-4.4 -4.4,-1.6 4.4,-1.6Z" fill="#e1d8a6" stroke="${INK}" stroke-width="1"/>`; }).join("");
-        setTimeout(() => { pop.innerHTML = ""; }, live ? 1200 : 2600);
-        host.say(got, ["You got the brass ring!", "Got it! It's going on your pole.", "Ding! A brass ring for you.", "Nice reach!", "One more turn for luck?"]);
+    // the waiting rings on their peg: every ring's far half, then the peg, then every ring's near half
+    function pegRings() {
+      const n = Math.max(0, left - 1), cs = Array.from({ length: n }, (_, i) => [390 - i * 5.2, RING_COLS[(RINGS - left + 1 + i) % RING_COLS.length]]);
+      $("rt-peg").innerHTML = cs.map(([y, c]) => tossRing(273, y, 14, c, "back")).join("") + `<rect x="269.5" y="348" width="7" height="46" rx="3" fill="#8a5a3a" ${S(1.6)}/>` +
+        cs.map(([y, c]) => tossRing(273, y, 14, c, "front")).join("");
+    }
+    function handRing(dx = 0, dy = 0) {
+      $("rt-hand").innerHTML = left > 0 && !flying && !ended ? tossRing(START[0] + dx, START[1] + dy, RX0, RING_COLS[(RINGS - left) % RING_COLS.length]) : "";
+    }
+
+    // ---- aiming: the drag (pull back) sets where the ring lands on the counter ----
+    const pt = (e) => { const m = svg.getScreenCTM(); if (!m) return [0, 0]; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return [p.x, p.y]; };
+    function target(dx, dy) {
+      const p = Math.max(0, Math.min(1.2, dy / 170));
+      return { x: Math.max(14, Math.min(376, START[0] - dx * 1.5)), y: 404 - p * 120, p };
+    }
+    function hitOf(t) {
+      let best = null, bd = 1e9;
+      bottles.forEach((b) => { const ax = Math.abs(t.x - b.x), ay = Math.abs(t.y - b.y); if (ax < 15 * b.k && ay < (b.ri ? 22 : 16)) { const d = ax + ay; if (d < bd) { bd = d; best = b; } } });
+      return best;
+    }
+    // where the flight ends: over the neck if it will land, else on the counter (or against the step at the back)
+    const endOf = (t, b) => b ? [b.x, b.y + NECK * b.k - 4] : [t.x, Math.max(t.y, 300)];
+    const scaleAt = (y) => .62 + .38 * Math.max(0, Math.min(1, (y - 300) / (START[1] - 300)));
+    function showAim(t) {
+      const b = hitOf(t), [ex, ey] = endOf(t, b), mx = (START[0] + ex) / 2, my = Math.min(START[1], ey) - 70 - t.p * 40;
+      let s = `<path d="M${START[0]},${START[1] - 6} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="#fffaf0" stroke-width="3.2" stroke-dasharray="1 9" stroke-linecap="round"/>` +
+        `<ellipse cx="${t.x.toFixed(1)}" cy="${Math.max(t.y, 300).toFixed(1)}" rx="${(13 * scaleAt(t.y)).toFixed(1)}" ry="${(4.6 * scaleAt(t.y)).toFixed(1)}" fill="none" stroke="#fffaf0" stroke-width="2" stroke-dasharray="3 3"/>`;
+      $("rt-aim").innerHTML = s;
+      if (b !== aim) { aim = b; if (b && !reduced) hop($(`rt-p${b.slot}${b.i}`)); }
+    }
+    const hop = (g) => { if (!g) return; g.classList.remove("rt-hop"); void g.getBBox(); g.classList.add("rt-hop"); };
+    svg.addEventListener("pointerdown", (e) => {
+      if (flying || ended || left <= 0) { if (skipShow) skipShow(); return; }
+      drag = { x0: pt(e)[0], y0: pt(e)[1] }; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+    });
+    svg.addEventListener("pointermove", (e) => {
+      if (!drag) return; const [x, y] = pt(e), dx = x - drag.x0, dy = y - drag.y0;
+      drag.dx = dx; drag.dy = dy;
+      handRing(Math.max(-30, Math.min(30, dx * .25)), Math.max(0, Math.min(18, dy * .12)));
+      if (Math.hypot(dx, dy) > 14 && dy > 0) { showAim(target(dx, dy)); cap.textContent = aim ? `Aiming for ${aim.prize.name}... let go!` : "Let go to toss!"; }
+      else { $("rt-aim").innerHTML = ""; aim = null; }
+    });
+    const release = () => {
+      if (!drag) return; const d = drag; drag = null; $("rt-aim").innerHTML = "";
+      if (!d.dy || d.dy < 14) { handRing(); cap.textContent = "Pull back (drag down) on your ring, then let go."; return; }
+      toss(target(d.dx, d.dy));
+    };
+    svg.addEventListener("pointerup", release); svg.addEventListener("pointercancel", () => { drag = null; $("rt-aim").innerHTML = ""; handRing(); });
+
+    // ---- the toss ----
+    function toss(t) {
+      const b = hitOf(t), col = RING_COLS[(RINGS - left) % RING_COLS.length];
+      flying = true; left--; handRing(); pegRings(); aim = null;
+      const [ex, ey] = endOf(t, b), mx = (START[0] + ex) / 2, my = Math.min(START[1], ey) - 70 - t.p * 40;
+      if (snd) snd.hush(0, .22, { freq: 900, q: .7, vol: .08 });
+      const fly = $("rt-fly"), dur = reduced ? 0 : 620, t0 = performance.now();
+      const at = (k) => [(1 - k) * (1 - k) * START[0] + 2 * (1 - k) * k * mx + k * k * ex, (1 - k) * (1 - k) * START[1] + 2 * (1 - k) * k * my + k * k * ey];
+      const step = (now) => {
+        const k = dur ? Math.min(1, (now - t0) / dur) : 1, [x, y] = at(k), sc = scaleAt(y);
+        fly.innerHTML = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(Math.sin(k * 9) * 8).toFixed(1)})">${tossRing(0, 0, RX0 * scaleAt(y), col)}</g>`;
+        if (k < 1) requestAnimationFrame(step); else { fly.innerHTML = ""; b ? land(b, col) : miss(t, col); }
       };
-      if (!dur) { land(); place(0); return; }
-      const fly = (t) => { const k = Math.min(1, (t - t0) / dur), e = k * (2 - k);
-        ringG.setAttribute("transform", `translate(${(x0 + (HX - x0) * e).toFixed(1)} ${(173 + (150 - 173) * e - 30 * Math.sin(k * Math.PI)).toFixed(1)})`);
-        if (k < 1) requestAnimationFrame(fly); else { ringG.setAttribute("transform", "translate(0 -200)"); land(); } };
-      requestAnimationFrame(fly);
+      requestAnimationFrame(step);
     }
-    btn.addEventListener("click", grab); ringG.addEventListener("click", grab);
-    place(0);
-    if (live) raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); if (ro) ro.disconnect(); };
+    // a landed ring: it drops over the neck and slides down to rest on the shoulder (on top of any ring already there)
+    function land(b, col) {
+      const r = { y: NECK - 2, rx: 9.4, col }, rest = SHOULDER - b.rings.length * 3.4;
+      b.rings.push(r);
+      const g = () => { const old = $(`rt-b${b.ri}${b.i}`); if (old) old.outerHTML = bottleG(b); };
+      const t0 = performance.now(), dur = reduced ? 0 : 380;
+      const slide = (now) => { const k = dur ? Math.min(1, (now - t0) / dur) : 1; r.y = NECK - 2 + (rest - NECK + 2) * (k * k); g(); if (k < 1) requestAnimationFrame(slide); else after(); };
+      requestAnimationFrame(slide);
+      const first = !won.some((w) => w.b === b);
+      const after = () => {
+        if (snd) { snd.tone(1175, 0, .12, { type: "triangle", vol: .16 }); snd.notes([[784, 1, 1], [988, 2, 1], [1175, 3, 2]], 300, { vol: .14 }); }
+        cheer();
+        if (first) {
+          if (host.pick("ring").id !== "got") host.setPick("ring", "got");
+          won.push({ b, prize: b.prize, slot: b.slot });
+          rosette(b); hop($(`rt-p${b.slot}${b.i}`));
+          cap.textContent = [`Ringer! You won ${b.prize.name}!`, `On the neck! ${b.prize.name} is yours!`, `Clink! ${b.prize.name} for you!`][won.length % 3];
+        } else cap.textContent = `Another one on that bottle! ${b.prize.name} is already yours.`;
+        next(900);
+      };
+    }
+    // a miss: it lands on the counter, bounces, tips up on its edge and rolls away off the side
+    function miss(t, col) {
+      const fx = $("rt-fx"), x0 = t.x, y0 = Math.max(t.y, 300), dir = x0 < 195 ? -1 : 1, sc = scaleAt(y0), t0 = performance.now(), dur = reduced ? 0 : 1500;
+      if (snd) { snd.tone(220, 0, .08, { type: "sine", vol: .14 }); snd.tone(196, .22, .07, { type: "sine", vol: .1 }); }
+      const step = (now) => {
+        const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+        const bounce = k < .3 ? Math.abs(Math.sin(k / .3 * Math.PI * 2)) * 16 * (1 - k / .3) : 0, roll = Math.max(0, (k - .25) / .75);
+        const x = x0 + dir * (k * 30 + roll * roll * 260), y = y0 - bounce, upright = Math.min(1, roll * 3), op = 1 - Math.max(0, (roll - .6) / .4);
+        const rx = RX0 * sc * (1 - upright * .62), ry = RX0 * sc * (.36 + upright * .5);
+        fx.innerHTML = `<g opacity="${op.toFixed(2)}" transform="translate(${x.toFixed(1)} ${(y - ry * upright).toFixed(1)})"><ellipse rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${INK}" stroke-width="${(RX0 * sc * .3 + 2.8).toFixed(1)}"/><ellipse rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(RX0 * sc * .3).toFixed(1)}"/></g>`;
+        if (k < 1) requestAnimationFrame(step); else { fx.innerHTML = ""; }
+      };
+      requestAnimationFrame(step);
+      cap.textContent = ["Boing! It bounced off. Try a little harder or softer.", "So close! It rolled away.", "Off it goes, rolling! Have another go."][left % 3];
+      next(reduced ? 600 : 1300);
+    }
+    const cheer = () => { if (reduced) return; ["rt-fanL", "rt-fanR"].forEach((id) => { const g = $(id); g.classList.remove("rt-cheer"); void g.getBBox(); g.classList.add("rt-cheer"); }); };
+    // a prize you have won gets a little rosette pinned to the shelf's lip under it (short ribbons, clear of the bottles)
+    function rosette(b) {
+      const y = ROWS[b.ri].shelfY + 7, x = COLS[b.i] + 22;
+      $(`rt-w${b.slot}${b.i}`).innerHTML = `<g class="${reduced ? "" : "rt-pop"}" style="transform-box:fill-box;transform-origin:50% 0%"><path d="M${x - 4},${y + 3} L${x - 6},${y + 13} L${x - 2.4},${y + 11} L${x},${y + 14} L${x + .6},${y + 4}Z M${x + 4},${y + 3} L${x + 6},${y + 13} L${x + 2.4},${y + 11} L${x + .6},${y + 4}Z" fill="#b85a4a" ${S(1.1)}/>` +
+        Array.from({ length: 10 }, (_, q) => { const a = q * Math.PI / 5; return `<circle cx="${(x + 5.4 * Math.cos(a)).toFixed(1)}" cy="${(y + 5.4 * Math.sin(a)).toFixed(1)}" r="2.3" fill="${GOLD}" ${S(.9)}/>`; }).join("") +
+        `<circle cx="${x}" cy="${y}" r="4.4" fill="#efe4cc" ${S(1.1)}/><path d="${starPath(x, y, 2.8, .45)}" fill="${GOLD}"/></g>`;
+    }
+    function next(ms) {
+      later(() => { flying = false; if (left > 0) { handRing(); if (left === 1) cap.textContent = "Last ring! Make it a good one."; } else show(); }, ms);
+    }
+
+    // ---- the win: every prize you won comes down to the counter on a ribbon board, the clowns cheer, a fanfare plays.
+    // It is long and showy; a tap skips to the end. Then: put a prize in your room, toss again, or go back. ----
+    function show() {
+      ended = true; handRing();
+      let prizes = won.slice();
+      if (!prizes.length) { const b = bottles.find((x) => x.ri === 1); prizes = [{ b, prize: b.prize, slot: "treat", gift: true }]; }
+      const g = $("rt-show"), n = prizes.length, w = Math.min(84, 330 / n), x0 = 195 - (n - 1) * w / 2;
+      const art = (p, x, y, s) => p.slot === "clown" ? clownPlush(p.prize.id, x, y, 56 * s) : onShelf(p.prize.id, x, y, s);
+      let s = `<rect x="-10" y="-270" width="410" height="760" fill="#3a2a1a" opacity=".32"/>` +
+        `<g class="${reduced ? "" : "rt-pop"}" style="transform-box:fill-box;transform-origin:50% 0%"><path d="M30,110 H360 L372,128 L360,146 H30 L18,128Z" fill="#b8643e" ${S(2.2)}/><path d="M36,116 H354" stroke="#d68a6a" stroke-width="1.6"/>` +
+        `<text x="195" y="135" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" letter-spacing="2" fill="#f5ecd6">${prizes[0].gift ? "A TREAT FOR TRYING!" : n > 1 ? "YOUR PRIZES!" : "YOUR PRIZE!"}</text></g>` +
+        `<rect x="20" y="168" width="350" height="128" rx="14" fill="#efe4cc" ${S(2.2)}/><rect x="28" y="176" width="334" height="112" rx="10" fill="none" stroke="${GOLD}" stroke-width="2"/><rect x="34" y="268" width="322" height="7" rx="3" fill="#c48e58" ${S(1.6)}/>`;
+      prizes.forEach((p, i) => { s += `<g id="rt-sp${i}" data-take="${i}" style="cursor:pointer" opacity="${reduced ? 1 : 0}"><rect x="${(x0 + i * w - w / 2).toFixed(1)}" y="180" width="${w.toFixed(1)}" height="92" fill="#efe4cc" opacity="0"/><ellipse cx="${(x0 + i * w).toFixed(1)}" cy="269" rx="${(w * .3).toFixed(1)}" ry="2.4" fill="#3a2a1a" opacity=".2"/>${art(p, +(x0 + i * w).toFixed(1), p.slot === "clown" ? 270 : 268, Math.min(1, w / 76))}</g>`; });
+      s += Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2, x = 195 + 178 * Math.cos(a), y = 232 + 98 * Math.sin(a); return `<g class="${reduced ? "" : "rt-twinkle"}" style="transform-box:fill-box;transform-origin:50% 50%;animation-delay:${(i * .12).toFixed(2)}s"><path d="${starPath(x, y, i % 2 ? 7 : 10, .45)}" fill="${i % 3 ? GOLD : "#efd9a6"}" ${S(1.2)}/></g>`; }).join("");
+      g.innerHTML = s;
+      cap.textContent = prizes[0].gift ? "No ringers this time, so the clowns give you a treat anyway!" : `You won ${n} prize${n > 1 ? "s" : ""}! Tap to skip.`;
+      // the fanfare, and each prize popping in, one after another
+      if (snd) snd.notes([[523, 0, 1], [659, 1, 1], [784, 2, 1], [1047, 3, 2], [784, 5, 1], [1047, 6, 3], [880, 10, 1], [988, 11, 1], [1047, 12, 1], [1319, 13, 4]], 220, { vol: .16 });
+      const pops = prizes.map((p, i) => later(() => { const e = $(`rt-sp${i}`); if (!e) return; e.setAttribute("opacity", "1"); e.classList.add("rt-pop"); e.style.transformBox = "fill-box"; e.style.transformOrigin = "50% 100%"; cheer(); if (snd) snd.tone(880 + i * 110, 0, .14, { vol: .12 }); }, reduced ? 0 : 900 + i * 650));
+      let done = false;
+      const finish = () => {
+        if (done) return; done = true; skipShow = null; pops.forEach(clearTimeout); prizes.forEach((p, i) => { const e = $(`rt-sp${i}`); if (e) e.setAttribute("opacity", "1"); });
+        cap.textContent = prizes[0].gift ? "A treat for trying! Tap it to put it on your cart." : n > 1 ? "Tap a prize to put it in your room." : "Tap your prize to put it in your room.";
+        row.innerHTML = `<button type="button" class="rt-btn" id="rt-again">Toss again</button>`;
+        takeFrom = prizes;
+        $("rt-again").addEventListener("click", restart);
+      };
+      skipShow = finish;
+      later(finish, reduced ? 400 : 900 + n * 650 + 2600);
+    }
+    // after the win: tap a prize on the board to put it in your room (a tick shows it's gone home)
+    let takeFrom = null;
+    svg.addEventListener("click", (e) => {
+      const t = takeFrom && e.target.closest && e.target.closest("[data-take]"); if (!t) return;
+      const i = +t.dataset.take, p = takeFrom[i], x = +(t.querySelector("rect").getAttribute("x")) + +(t.querySelector("rect").getAttribute("width")) / 2;
+      host.setPick(p.slot, p.prize.id);
+      takeFrom.forEach((q, k) => { const m = $(`rt-tk${k}`); if (m && q.slot === p.slot) m.remove(); });
+      t.insertAdjacentHTML("beforeend", `<g id="rt-tk${i}" class="${reduced ? "" : "rt-pop"}" style="transform-box:fill-box;transform-origin:50% 50%"><circle cx="${x}" cy="190" r="9" fill="#7d8f55" ${S(1.6)}/><path d="M${x - 4},190 l3,3 l5,-6" fill="none" stroke="#f5ecd6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+      cap.textContent = p.slot === "clown" ? `${p.prize.name} is on your top shelf now!` : `${p.prize.name} is on your treat cart now!`;
+      if (snd) snd.notes([[784, 0, 1], [1047, 1, 2]], 320, { vol: .14 });
+    });
+    function restart() {
+      takeFrom = null; left = RINGS; won = []; ended = false; flying = false; aim = null; row.innerHTML = "";
+      bottles.forEach((b) => { b.rings = []; });
+      draw(); cap.textContent = "Pull back on your ring, aim, and let go to toss it.";
+    }
+
+    draw();
+    host.fit(el.querySelector(".rt-stage"), svg, { w: 390, h: 470, maxH: 690 });
+    return () => timers.forEach(clearTimeout);
   }
 
   // ---------- picker tiles (viewBox 0 0 80 80) ----------
@@ -890,8 +1053,8 @@
       { id: "floor", label: "Floor", options: FLOORS, tile: floorTile },
       { id: "ring", label: "Brass Ring", hidden: true, options: [{ id: "none", name: "Not yet" }, { id: "got", name: "Brass Ring" }], tile: () => "" },
     ],
-    activities: [{ id: "ride", label: "Ride", title: "Ride the Carousel", sub: "in Carousel Hall", icon: RING_ICON, pin: { x: 38.5, y: 91.5 }, open: ride }],
-    talk: { clown: ["Honk honk! I'm the prize!", "You won me fair and square.", "Have you tried the brass ring?", "Best seat in the hall, up here.", "I can see the whole carousel from here!"] },
+    activities: [{ id: "toss", label: "Ring Toss", title: "Ring Toss", sub: "at Carousel Hall", icon: TOSS_ICON, pin: { x: 38.5, y: 91.5 }, open: ringToss }],
+    talk: { clown: ["Honk honk! I'm the prize!", "You won me fair and square.", "Have you tried the ring toss?", "Best seat in the hall, up here.", "I can see the whole carousel from here!"] },
     groups: [
       { id: "carousel", label: "Carousel", slots: ["riders", "canopy"] },
       { id: "stall", label: "Prize Stall", slots: ["clown", "shelf2", "shelf3"] },
