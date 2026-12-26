@@ -491,7 +491,7 @@
     G.svg.querySelectorAll(".wc.top, .wc.brim").forEach(w => {
       const d = +w.dataset.c * COL; last = Math.max(last, d);
       // a tank full to the lid borrows a wavy surface while it sloshes (scaled to the brim at rest)
-      if (w.classList.contains("brim")) { const r = w.firstElementChild; w.dataset.flat = w.innerHTML; w.innerHTML = A.surface(+r.getAttribute("x"), +r.getAttribute("y"), S); }
+      if (w.classList.contains("brim")) { const r = w.firstElementChild; w.dataset.flat = w.innerHTML; w.innerHTML = A.surface(+r.getAttribute("x"), +r.getAttribute("y"), S, r.getAttribute("fill")); }
       w.classList.add("slosh"); w.style.animationDelay = d + "ms";
     });
     showT.push(setTimeout(flatten, last + 1250));
