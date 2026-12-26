@@ -1,7 +1,6 @@
 // Big Top Meadow: a Tents (Tents and Trees) logic puzzle. UI, controls, saving and the win parade.
 (() => {
   "use strict";
-  const BANK = window.PUZZLES;
   const SIZES = [6, 8, 10, 12], DIFFS = ["easy", "medium", "hard"];
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const KEY = "circus-tents.v1";
@@ -11,30 +10,33 @@
   const $ = id => document.getElementById(id);
 
   // ---------- saved state ----------
-  const blank = () => ({ cur: { n: 6, diff: "easy" }, mode: "shows", games: {}, best: {}, solved: {}, endless: {}, opts: { auto: false, mistakes: true, sound: true }, seenHelp: false });
+  const blank = () => ({ cur: { n: 6, diff: "easy" }, games: {}, best: {}, endless: {}, opts: { auto: false, mistakes: true, sound: true }, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
   // a damaged save never stops the game: anything malformed is dropped
   const obj = o => !!o && typeof o === "object" && !Array.isArray(o);
-  for (const k of ["cur", "games", "best", "solved", "opts"]) if (!obj(S[k])) S[k] = blank()[k];
+  for (const k of ["cur", "games", "best", "endless", "opts"]) if (!obj(S[k])) S[k] = blank()[k];
   for (const k of Object.keys(S.games)) if (!obj(S.games[k])) delete S.games[k];
-  for (const k of Object.keys(S.solved)) if (!Array.isArray(S.solved[k])) delete S.solved[k];
   S.opts = Object.assign(blank().opts, S.opts);
-  if (S.mode !== "endless") S.mode = "shows";
-  if (!S.endless || typeof S.endless !== "object") S.endless = {};
+  // endless only now (Jaime, 2026-12-27: no ready-made shows in games that make their own puzzles): an old save's
+  // shows progress is let go quietly; its endless boards, best times and counts stay
+  {
+    let old = false;
+    for (const k of ["mode", "solved"]) if (k in S) { delete S[k]; old = true; }
+    for (const o of [S.games, S.best]) for (const k of Object.keys(o)) if (!k.startsWith("endless-")) { delete o[k]; old = true; }
+    if (old) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } }
+  }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.opts.sound);
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
   const key = (n, d) => n + "-" + d;
-  const list = (n, d) => BANK[key(n, d)];
-  // Endless mode keeps its own saved game, best times and count, under "endless-<size>-<diff>"
-  const endless = () => S.mode === "endless";
-  const gk = (n, d) => (endless() ? "endless-" : "") + key(n, d);
+  // each size and difficulty keeps its own saved game, best time and count, under "endless-<size>-<diff>"
+  const gk = (n, d) => "endless-" + key(n, d);
   const fresh = (n, d) => TentsGen.generate(n, d, (Math.random() * 4294967296) >>> 0).p;
 
   // ---------- current game ----------
-  let n, diff, idx, puz, tree, sol, rows, cols, grid, hist, elapsed, done, hintCount = 0;
+  let n, diff, puz, tree, sol, rows, cols, grid, hist, elapsed, done, hintCount = 0;
   let cells = [], focusIdx = 0, pending = [], prevOk = new Set(), prevErr = new Set(), lay = {};
   const orth = [], king = [];
 
@@ -48,24 +50,20 @@
     }
   }
 
-  // forceIdx: a curated puzzle number; in Endless, "same" replays this puzzle and "new" makes a fresh one
-  function loadGame(nn, dd, forceIdx) {
+  // force: "same" replays this puzzle and "new" makes a fresh one; with neither, a saved game carries on
+  function loadGame(nn, dd, force) {
     n = nn; diff = dd; S.cur = { n, diff };
     const k = gk(n, diff), saved = S.games[k];
     const usable = saved && !saved.done && typeof saved.grid === "string" && saved.grid.length === n * n &&
-      (endless() ? typeof saved.p === "string" && saved.p.length === n * n : list(n, diff)[saved.idx] === saved.p);
+      typeof saved.p === "string" && saved.p.length === n * n;
     const prevPuz = puz;
     grid = null;
-    if (forceIdx === undefined && usable) {
-      idx = saved.idx; puz = saved.p; grid = saved.grid.split("").map(Number); hist = saved.hist || []; elapsed = saved.time || 0; done = false; hintCount = saved.hints || 0;
-    } else if (endless()) {
-      idx = -1; hist = []; elapsed = 0; done = false; hintCount = 0;
-      puz = forceIdx === "same" && prevPuz && prevPuz.length === n * n ? prevPuz : fresh(n, diff);
+    if (force === undefined && usable) {
+      puz = saved.p; grid = saved.grid.split("").map(Number); hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; done = false; hintCount = saved.hints || 0;
     } else {
-      idx = forceIdx !== undefined ? forceIdx : nextUnsolved(n, diff, saved ? saved.idx : -1);
       hist = []; elapsed = 0; done = false; hintCount = 0;
+      puz = force === "same" && prevPuz && prevPuz.length === n * n ? prevPuz : fresh(n, diff);
     }
-    if (!endless()) puz = list(n, diff)[idx];
     tree = puz.split("").map(ch => ch === "T");
     sol = puz.split("").map(ch => ch === "A");
     rows = Array.from({ length: n }, (_, r) => sol.slice(r * n, r * n + n).filter(Boolean).length);
@@ -83,14 +81,8 @@
     setRunning(true);
   }
 
-  function nextUnsolved(nn, dd, after) {
-    const L = list(nn, dd).length, solved = new Set(S.solved[key(nn, dd)] || []);
-    for (let s = 1; s <= L; s++) { const i = (after + s + L) % L; if (!solved.has(i)) return i; }
-    return (after + 1 + L) % L;
-  }
-
   function persist() {
-    S.games[gk(n, diff)] = { idx, p: puz, grid: grid.join(""), hist: hist.slice(-300), time: Math.round(elapsed), done, hints: hintCount };
+    S.games[gk(n, diff)] = { p: puz, grid: grid.join(""), hist: hist.slice(-300), time: Math.round(elapsed), done, hints: hintCount };
     save();
   }
 
@@ -229,11 +221,9 @@
   function renderChrome() {
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
-    $("modes").innerHTML = [["shows", HOUSE_ICONS.svg("ticket") + " Shows", "480 ready-made"], ["endless", HOUSE_ICONS.svg("endless") + " Endless", "A new one every time"]].map(([m, label, ds]) =>
-      `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${label}</span><span class="ds">${ds}</span></button>`).join("");
     const b = S.best[gk(n, diff)];
     $("best").textContent = b ? fmt(b) : "–";
-    $("num").innerHTML = endless() ? `${HOUSE_ICONS.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `${idx + 1} of ${list(n, diff).length}`;
+    $("num").innerHTML = `${HOUSE_ICONS.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}`;
     $("undo-btn").disabled = !hist.length || done;
     $("hint-btn").disabled = done;
     showTime();
@@ -304,7 +294,7 @@
     afterChange(false);
   }
   function restart() {
-    if (done) { loadGame(n, diff, endless() ? "same" : idx); return; }
+    if (done) { loadGame(n, diff, "same"); return; }
     for (let i = 0; i < n * n; i++) if (grid[i] !== U) setCell(i, U, false);
     if (pending.length) { hist.push(pending); pending = []; SND.tick(); SND.buzz("light"); afterChange(false); }
   }
@@ -538,13 +528,11 @@
     const k = gk(n, diff);
     const prev = S.best[k], isBest = !prev || ms < prev;
     if (isBest) S.best[k] = ms;
-    if (endless()) S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
-    else S.solved[k] = Array.from(new Set([...(S.solved[k] || []), idx]));
+    S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
     persist();
     $("board").classList.add("won");
     renderAll(); renderChrome();
-    $("win-what").textContent = (endless() ? `${n}×${n} · ${DIFF_NAME[diff]} · endless show ${S.endless[key(n, diff)]}`
-      : `${n}×${n} · ${DIFF_NAME[diff]} · show ${idx + 1}`) + (hintCount ? ` · ${hintCount} hint${hintCount > 1 ? "s" : ""}` : "");
+    $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]} · endless show ${S.endless[key(n, diff)]}` + (hintCount ? ` · ${hintCount} hint${hintCount > 1 ? "s" : ""}` : "");
     $("win-time").innerHTML = HOUSE_ICONS.svg("timer") + " " + fmt(ms);
     $("win-best").innerHTML = isBest ? HOUSE_ICONS.svg("star") + (prev ? ` new best (was ${fmt(prev)})` : " your first time here!") : `best ${fmt(prev)}`;
     $("win-bear").innerHTML = ART.bear();
@@ -832,19 +820,15 @@
   // ---------- wiring ----------
   $("sizes").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b && +b.dataset.n !== n) { clearFx(); setRunning(false); loadGame(+b.dataset.n, diff); } });
   $("diffs").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b && b.dataset.d !== diff) { clearFx(); setRunning(false); loadGame(n, b.dataset.d); } });
-  $("modes").addEventListener("click", e => {
-    const b = e.target.closest("[data-m]");
-    if (b && b.dataset.m !== S.mode) { clearFx(); setRunning(false); S.mode = b.dataset.m; loadGame(n, diff); }
-  });
   $("undo-btn").addEventListener("click", undo);
   $("hint-btn").addEventListener("click", hint);
   $("restart-btn").addEventListener("click", () => { clearFx(); restart(); });
-  $("new-btn").addEventListener("click", () => { clearFx(); setRunning(false); loadGame(n, diff, endless() ? "new" : nextUnsolved(n, diff, idx)); });
+  $("new-btn").addEventListener("click", () => { clearFx(); setRunning(false); loadGame(n, diff, "new"); });
   $("help-btn").addEventListener("click", () => openModal($("help")));
   $("balloon-btn").addEventListener("click", releaseBalloons);
   $("settings-btn").addEventListener("click", () => openModal($("settings")));
   $("admire-btn").addEventListener("click", () => { $("win").hidden = true; driveOff(); });
-  $("next-btn").addEventListener("click", () => { $("win").hidden = true; clearFx(); loadGame(n, diff, endless() ? "new" : nextUnsolved(n, diff, idx)); });
+  $("next-btn").addEventListener("click", () => { $("win").hidden = true; clearFx(); loadGame(n, diff, "new"); });
   $("win").addEventListener("click", e => { if (e.target === $("win")) { $("win").hidden = true; driveOff(); } });
 
   function frame() {

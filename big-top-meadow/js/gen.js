@@ -1,5 +1,5 @@
-// Big Top Meadow: the puzzle generator for Endless mode.
-// A line-for-line port of tools/build_puzzles.py: random tree/tent layout, a human-style logic solver
+// Big Top Meadow: the puzzle generator (every show is made fresh, endless only since 2026-12-27).
+// A line-for-line port of the old Python builder that made the ready-made shows: random tree/tent layout, a human-style logic solver
 // graded Easy/Medium/Hard, and a separate exhaustive search that must find exactly one answer.
 // Works in a Web Worker (js/worker.js) and in a plain page (tools/check_gen.html).
 (function (root) {
