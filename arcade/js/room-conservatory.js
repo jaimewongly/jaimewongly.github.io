@@ -25,7 +25,8 @@
   const SUN = "#fff3d6", DIM = "#3a2a1a";
   const g = (x, y, k, s) => `<g transform="translate(${x} ${y})${k === 1 ? "" : ` scale(${k})`}">${s}</g>`;
   const inner = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, "");
-  const contact = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#5a3e2a" opacity=".16"/>`;
+  // contact shadows: the shared refined helper (rooms.js rooms8), with the same look drawn here if it is missing
+  const contact = (cx, cy, rx, ry) => R.refined ? R.refined.contactShadow({ cx, cy, rx, ry }) : `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#5a3e2a" opacity=".16"/>`;
   const G1 = "#4f7a45", G2 = "#6e9a52", G3 = "#97b872", G4 = "#5d8a50", GD = "#3f6338";
 
   // ---------- options ----------
