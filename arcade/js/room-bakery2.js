@@ -85,7 +85,10 @@
 
   // a shelf: its top surface (lit), its front edge, iron brackets and the dim under it
   function shelfPlank(o, x, y, w) {
-    return `<path d="M${x + 14},${y + 8} V${y + 24} H${x + 30} M${x + w - 14},${y + 8} V${y + 24} H${x + w - 30}" fill="none" stroke="#4a4a48" stroke-width="2.6" stroke-linejoin="round"/>` +
+    const br = (bx, d) => `<path d="M${bx},${y + 8} V${y + 28} M${bx},${y + 8.6} H${bx + d * 18}" fill="none" stroke="#4a4a48" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M${bx},${y + 25} C${bx + d * 4},${y + 17} ${bx + d * 10},${y + 11} ${bx + d * 16},${y + 9.5}" fill="none" stroke="#4a4a48" stroke-width="2" stroke-linecap="round"/><path d="M${bx + d * 7},${y + 15.5} c${d * -3},-1 ${d * -3},-5 0,-5" fill="none" stroke="#4a4a48" stroke-width="1.4" stroke-linecap="round"/>` +
+      `<circle cx="${bx}" cy="${y + 14}" r="1.1" fill="#8d98a2"/><circle cx="${bx}" cy="${y + 23}" r="1.1" fill="#8d98a2"/>`;
+    return br(x + 14, 1) + br(x + w - 14, -1) +
       dimP(`M${x},${y + 8} H${x + w} L${x + w - 4},${y + 16} H${x + 4}Z`, .14) +
       `<path d="M${x + 3},${y - 5} H${x + w - 3} L${x + w},${y} H${x}Z" fill="${o.l}" ${S(1.5)}/><rect x="${x}" y="${y}" width="${w}" height="8" rx="1" fill="${o.c}" ${S(1.7)}/><path d="M${x + 2},${y + 6} H${x + w - 2}" stroke="${o.d}" stroke-width="1.6"/>`;
   }
@@ -171,6 +174,61 @@
     return s + `<rect x="${x}" y="${y}" width="${w}" height="16" fill="#3a2a1a" opacity=".12"/>`;
   }
   // a kilim rug in perspective: a border, a field and a stepped medallion; c = { border, field, mid, edge }
+  // a recipe card pinned up by its corner: a red header with a little whisk, a drawn cupcake, two lines of handwriting;
+  // (x, y) its top-left, k its size (1 = 27 wide)
+  const recipeCard = (x, y, k = 1) => `<g transform="translate(${f1(x - 155 * k)} ${f1(y - 186 * k)}) scale(${k})">` + `<g transform="rotate(-4 168 204)"><path d="M155,186 H182 V222 L178,225 H155Z" fill="#f5ecd6" ${S(1.4)}/><path d="M182,222 L178,225 V222Z" fill="#d6c8a6" ${S(.9)}/>` +
+      `<rect x="155" y="186" width="27" height="8" fill="#b85a4a" ${S(1.1)}/><path d="M164,188 V192.5 M162.2,188.6 C162.2,187 165.8,187 165.8,188.6 C165.8,191 164,191.6 164,191.6 C164,191.6 162.2,191 162.2,188.6Z" fill="none" stroke="#f5ecd6" stroke-width=".9"/><path d="M168,190 H178" stroke="#f5ecd6" stroke-width="1.3" stroke-linecap="round"/>` +
+      `<path d="M159,206 L160.4,212 H165.6 L167,206Z" fill="#c98478" stroke="#8a5a3a" stroke-width=".9"/><path d="M158.6,206 C158,201 161,199.6 163,200.4 C165,199.6 168,201 167.4,206Z" fill="#efe4cc" stroke="#8a5a3a" stroke-width=".9"/><circle cx="163" cy="199.2" r="1.2" fill="#d9574a"/>` +
+      `<path d="M170,201 q2,-1.6 4,0 t4,0 M170,206 q2,-1.6 4,0 t3,0 M158,216.5 q2.5,-1.6 5,0 t5,0 t5,0 t4,0" fill="none" stroke="#8a7a62" stroke-width="1" stroke-linecap="round"/></g>` +
+      `<circle cx="157.6" cy="187.6" r="2.2" fill="#d9574a" ${S(.9)}/>` + `</g>`;
+  // ---------- window views (REFINED.md "Window views"): layered hills, real trees with trunks, grounded houses ----------
+  // a foliage mass with a scalloped edge (never a plain circle)
+  function lobe(cx, cy, rx, ry, fill, seed = 1, n = 11, extra = "") {
+    const pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 - Math.PI / 2, w = 1 + .1 * Math.sin(i * 2.7 + seed * 1.9) + .05 * Math.cos(i * 5.1 + seed); pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w * (Math.sin(a) > .5 ? .84 : 1)]); }
+    let d = `M${f1(pts[0][0])},${f1(pts[0][1])}`;
+    for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; d += ` Q${f1(mx + (mx - cx) * .2)},${f1(my + (my - cy) * .2)} ${f1(q[0])},${f1(q[1])}`; }
+    return `<path d="${d}Z" fill="${fill}"${extra}/>`;
+  }
+  // a tree standing on the ground at (x, y), h tall: a tapered, forked trunk and a crown of layered masses in four tones
+  // (dark at the back and underneath, light where the sun catches the top), a few leaf strokes, its shadow on the grass
+  const TREE_T = ["#3f6338", "#4f7a45", "#6e9a52", "#97b872"];
+  function viewTree(x, y, h, seed = 1, T = TREE_T, trunk = "#6a4630", lw = 1) {
+    const cw = h * .36, cy = y - h * .64;
+    let s = `<ellipse cx="${f1(x + h * .06)}" cy="${f1(y)}" rx="${f1(cw * .8)}" ry="${f1(Math.max(1, h * .045))}" fill="#3a2a1a" opacity=".16"/>`;
+    s += `<path d="M${f1(x - h * .055)},${f1(y)} C${f1(x - h * .03)},${f1(y - h * .2)} ${f1(x - h * .03)},${f1(y - h * .34)} ${f1(x - h * .02)},${f1(y - h * .5)} H${f1(x + h * .025)} C${f1(x + h * .03)},${f1(y - h * .34)} ${f1(x + h * .035)},${f1(y - h * .2)} ${f1(x + h * .06)},${f1(y)}Z" fill="${trunk}" stroke="${INK}" stroke-width="${lw}"/>` +
+      `<path d="M${f1(x)},${f1(y - h * .38)} L${f1(x - h * .13)},${f1(y - h * .56)} M${f1(x + h * .01)},${f1(y - h * .42)} L${f1(x + h * .12)},${f1(y - h * .6)}" stroke="${trunk}" stroke-width="${f1(Math.max(1, h * .03))}" stroke-linecap="round"/>`;
+    s += lobe(x + cw * .08, cy + h * .02, cw * 1.02, h * .3, T[0], seed, 13, ` stroke="${INK}" stroke-width="${lw}"`) +
+      lobe(x - cw * .32, cy + h * .02, cw * .62, h * .2, T[1], seed + 1, 10) + lobe(x + cw * .36, cy - h * .04, cw * .58, h * .2, T[1], seed + 2, 10) +
+      lobe(x - cw * .08, cy - h * .12, cw * .62, h * .17, T[2], seed + 3, 10) + lobe(x - cw * .3, cy - h * .17, cw * .3, h * .09, T[3], seed + 4, 8);
+    for (let i = 0; i < 4; i++) { const a = i * 2.4 + seed, lx = x + Math.cos(a) * cw * .55, ly = cy + h * .06 + Math.sin(a) * h * .1;
+      s += `<path d="M${f1(lx)},${f1(ly)} q${f1(cw * .12)},${f1(-h * .04)} ${f1(cw * .24)},${f1(-h * .01)}" fill="none" stroke="${T[0]}" stroke-width="${f1(Math.max(.8, h * .022))}" stroke-linecap="round"/>`; }
+    return s;
+  }
+  // a little house on the ground at (x, y): walls with a shade side, a pitched roof with its eave, a door and a window
+  function viewHouse(x, y, w, wall, roof, k = 1) {
+    const h = w * .72, rh = w * .5, l = x - w / 2, r = x + w / 2;
+    return `<path d="M${f1(l)},${f1(y)} V${f1(y - h)} L${f1(x)},${f1(y - h - rh)} L${f1(r)},${f1(y - h)} V${f1(y)}Z" fill="${wall}" stroke="${INK}" stroke-width="${k}"/>` +
+      `<path d="M${f1(x + w * .18)},${f1(y)} V${f1(y - h)} L${f1(r)},${f1(y - h)} V${f1(y)}Z" fill="#3a2a1a" opacity=".12"/>` +
+      `<path d="M${f1(l - w * .12)},${f1(y - h + 1)} L${f1(x)},${f1(y - h - rh - 1)} L${f1(r + w * .12)},${f1(y - h + 1)}" fill="none" stroke="${INK}" stroke-width="${f1(w * .2)}" stroke-linecap="round" stroke-linejoin="round"/><path d="M${f1(l - w * .12)},${f1(y - h + 1)} L${f1(x)},${f1(y - h - rh - 1)} L${f1(r + w * .12)},${f1(y - h + 1)}" fill="none" stroke="${roof}" stroke-width="${f1(w * .14)}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<rect x="${f1(x - w * .32)}" y="${f1(y - h * .62)}" width="${f1(w * .22)}" height="${f1(w * .2)}" fill="#e8d9a8" stroke="${INK}" stroke-width="${f1(k * .8)}"/><path d="M${f1(x - w * .21)},${f1(y - h * .62)} V${f1(y - h * .62 + w * .2)}" stroke="${INK}" stroke-width="${f1(k * .6)}"/>` +
+      `<path d="M${f1(x + w * .04)},${f1(y)} V${f1(y - h * .5)} H${f1(x + w * .26)} V${f1(y)}" fill="#8a5a3a" stroke="${INK}" stroke-width="${f1(k * .8)}"/>` +
+      `<path d="M${f1(l - 1)},${f1(y)} H${f1(r + 1)}" stroke="#4f7a45" stroke-width="${f1(k * 1.6)}" stroke-linecap="round"/>`;
+  }
+  // the town seen from a window, filling the box x, y, w, h (the sky drawn first by the caller): far hills with a row of
+  // little trees, a field hill with furrows and a hedgerow, the near hill with two cottages and a tree on it
+  function townView(x, y, w, h, seed = 1) {
+    const X = (u) => f1(x + u * w), Y = (v) => f1(y + v * h), k = Math.max(.7, w / 110);
+    let s = `<path d="M${X(0)},${Y(.56)} C${X(.18)},${Y(.46)} ${X(.36)},${Y(.48)} ${X(.52)},${Y(.53)} C${X(.68)},${Y(.45)} ${X(.86)},${Y(.45)} ${X(1)},${Y(.5)} V${Y(1)} H${X(0)}Z" fill="#b9cdb0"/>`;
+    [[.16, .5], [.24, .49], [.74, .48], [.84, .475], [.92, .485]].forEach(([u, v], i) => { s += viewTree(x + u * w, y + v * h, h * .12, seed + i, ["#86a57c", "#93b088", "#a3bd96", "#b5cba6"], "#8a7a62", .6 * k); });
+    s += `<path d="M${X(0)},${Y(.66)} C${X(.2)},${Y(.58)} ${X(.42)},${Y(.6)} ${X(.6)},${Y(.65)} C${X(.74)},${Y(.6)} ${X(.88)},${Y(.6)} ${X(1)},${Y(.62)} V${Y(1)} H${X(0)}Z" fill="#a3c08f"/>`;
+    for (let i = 1; i <= 4; i++) s += `<path d="M${X(0)},${Y(.66 + i * .04)} C${X(.25)},${Y(.6 + i * .045)} ${X(.5)},${Y(.63 + i * .04)} ${X(1)},${Y(.62 + i * .042)}" fill="none" stroke="#c0d6a6" stroke-width="${f1(k)}" opacity=".7"/>`;
+    for (let i = 0; i < 9; i++) { const u = .02 + i * .12, v = .655 - .04 * Math.sin(u * 3.2); s += lobe(x + u * w, y + v * h, w * .045, h * .022, i % 2 ? "#6e9a52" : "#5d8a50", seed + i, 8); }
+    s += `<path d="M${X(0)},${Y(.82)} C${X(.2)},${Y(.76)} ${X(.42)},${Y(.77)} ${X(.6)},${Y(.8)} C${X(.76)},${Y(.75)} ${X(.9)},${Y(.76)} ${X(1)},${Y(.78)} V${Y(1)} H${X(0)}Z" fill="#7fa865"/>` +
+      `<path d="M${X(.08)},${Y(1)} C${X(.2)},${Y(.92)} ${X(.36)},${Y(.86)} ${X(.5)},${Y(.8)}" fill="none" stroke="#d8c8a0" stroke-width="${f1(3 * k)}" stroke-linecap="round"/>`;
+    s += viewHouse(x + w * .22, y + h * .9, w * .2, "#e6d8b8", "#7c8791", k) + viewHouse(x + w * .76, y + h * .88, w * .24, "#efe4cc", "#b87048", k);
+    s += viewTree(x + w * .41, y + h * .86, h * .3, seed + 7, TREE_T, "#6a4630", k);
+    return s;
+  }
   // ---------- refined woven rugs: the shared COZY_ROOMS.refined.rug (rooms-base rooms11) ----------
   // rugW(o, cx, cy, wFar, wNear, h): o = { style: kilim | persian | runner, depth, bw, n, motif, pal }
   const rugW = (o, cx, cy, wf, wn, h) => RF.rug(Object.assign({}, o, { cx, cy, wFar: wf, wNear: wn, h }));
@@ -375,12 +433,19 @@
       let tex = "";
       if (brick) for (let y = 254, r = 0; y < 352; y += 13, r++) for (let x = 8 - (r % 2) * 12, c = 0; x < 150; x += 24, c++) { const v = hash(r, c); tex += `<rect x="${x + 1}" y="${y + 1}" width="22" height="11" rx="1.5" fill="${v > .7 ? o.l : v < .25 ? o.d : o.c}"/>`; }
       else [[30, 300, 14, 10], [58, 274, 16, 11], [96, 272, 17, 11], [126, 300, 13, 10], [24, 330, 12, 11], [50, 306, 15, 10], [110, 308, 15, 10], [134, 334, 10, 12], [78, 290, 14, 9]]
-        .forEach(([cx, cy, rx, ry], i) => { tex += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${i % 3 ? o.c : o.l}"/>`; });
+        .forEach(([cx, cy, rx, ry], i) => { // a fieldstone: an irregular, flat-faced shape with a mortar edge, never an oval
+          let d = ""; for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + i, w = .82 + .26 * hash(i + 2, k + 7); d += (k ? " L" : "M") + f1(cx + Math.cos(a) * rx * w) + "," + f1(cy + Math.sin(a) * ry * w); }
+          tex += `<path d="${d}Z" fill="${i % 3 ? o.c : o.l}" stroke="${o.d}" stroke-width="1.2" stroke-linejoin="round"/>`; });
       return `<defs><clipPath id="${id}"><path d="${D}"/></clipPath></defs>` +
-        `<rect x="68" y="226" width="22" height="30" fill="${o.d}" ${S(1.8)}/><rect x="64" y="220" width="30" height="8" rx="1.5" fill="${o.c}" ${S(1.6)}/>` +
+        `<rect x="68" y="226" width="22" height="30" fill="${o.d}" ${S(1.8)}/>` + [234, 242, 250].map((yy, i) => `<path d="M69,${yy} H89 M${i % 2 ? 74 : 79},${yy - 8} V${yy}" stroke="${o.c}" stroke-width="1.2" opacity=".8"/>`).join("") +
+        `<rect x="82" y="227" width="7" height="28" fill="#3a2a1a" opacity=".18"/><rect x="64" y="220" width="30" height="8" rx="1.5" fill="${o.c}" ${S(1.6)}/><path d="M66,223 H92" stroke="${o.l}" stroke-width="1.4" stroke-linecap="round"/><rect x="66" y="227.5" width="26" height="2" fill="#3a2a1a" opacity=".2"/>` +
         `<path d="${D}" fill="${o.m}"/><g clip-path="url(#${id})">${tex}<path d="M106,250 C140,262 150,300 150,352 H118 C118,310 112,276 96,256Z" fill="#3a2a1a" opacity=".16"/></g><path d="${D}" fill="none" ${S(2.2)}/>` +
         `<rect x="12" y="346" width="136" height="78" fill="${o.c}" ${S(2.2)}/><path d="M12,346 H148 V352 H12Z" fill="${o.l}" ${S(1.6)}/><rect x="120" y="352" width="28" height="72" fill="#3a2a1a" opacity=".14"/>` +
-        `<path d="M44,340 V312 C44,292 60,282 80,282 C100,282 116,292 116,312 V340Z" fill="#3a2a1a" ${S(1.8)}/><path d="M50,340 V316 C50,300 62,290 80,290" fill="none" stroke="#5a3e2a" stroke-width="3"/>` + fire(70, 338) +
+        // the mouth's arch of wedge bricks, then the dark mouth, the fire on a bed of embers
+        `<path d="M39,340 V312 C39,287 58,276 80,276 C102,276 121,287 121,312 V340" fill="none" stroke="${INK}" stroke-width="13"/><path d="M39,340 V312 C39,287 58,276 80,276 C102,276 121,287 121,312 V340" fill="none" stroke="${o.l}" stroke-width="10"/>` +
+        [-80, -55, -30, -5, 20, 45, 70].map((dg) => { const a = (dg - 90) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a); return `<path d="M${f1(80 + 36 * ca)},${f1(312 + 31 * sa)} L${f1(80 + 46 * ca)},${f1(312 + 40 * sa)}" stroke="${o.d}" stroke-width="1.3"/>`; }).join("") +
+        `<path d="M34,326 H44 M116,326 H126" stroke="${o.d}" stroke-width="1.3"/>` +
+        `<path d="M44,340 V312 C44,292 60,282 80,282 C100,282 116,292 116,312 V340Z" fill="#3a2a1a" ${S(1.8)}/><path d="M50,340 V316 C50,300 62,290 80,290" fill="none" stroke="#5a3e2a" stroke-width="3"/>` + fire(70, 338) + `<path d="M54,338 C56,333 62,332 66,335 C70,331 78,331 82,335 C86,332 94,332 98,337Z" fill="#8a3a2a"/><path d="M60,337 q3,-3 6,0 M76,336 q3,-3 6,0 M88,337 q3,-3 5,0" fill="none" stroke="#e8a33a" stroke-width="1.6" stroke-linecap="round"/>` +
         `<rect x="34" y="338" width="92" height="9" rx="1.5" fill="${o.m}" ${S(1.6)}/>` +
         `<path d="M40,424 V394 C40,380 120,380 120,394 V424Z" fill="#3a2a1a" ${S(1.8)}/>` +
         [[58, 412], [80, 412], [102, 412], [69, 398], [91, 398]].map(([lx, ly], i) => { const a = [20, 140, 260, 80, 200][i] * Math.PI / 180, cr = (r) => `${f1(lx + r * Math.cos(a))},${f1(ly + r * Math.sin(a))}`;
@@ -622,17 +687,13 @@
     s += frameR(152, 70, 30, 40, HONEY.c, "#e6d8b8", `<ellipse cx="164" cy="94" rx="6" ry="8" fill="#a3b58e" ${S(1.2)}/><ellipse cx="172" cy="96" rx="5" ry="6.5" fill="#d4a843" ${S(1.2)}/><path d="M164,86 l1,-4 M172,90 l2,-3" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`, true);
     s += `<path d="M167,70 L167,62" stroke="${INK}" stroke-width="1.2"/><circle cx="167" cy="61" r="1.8" fill="#c9a050"/>`;
     s += sign(150, 124, 36, 44);
-    s += `<path d="M154,186 H182 V222 H154Z" fill="#f5ecd6" ${S(1.4)}/><rect x="154" y="186" width="28" height="8" fill="#b85a4a" ${S(1.2)}/><circle cx="168" cy="184" r="2" fill="#4a4a48"/>` +
-      `<path d="M158,200 H178 M158,206 H178 M158,212 H172" stroke="#c9b994" stroke-width="1.4"/><rect x="171" y="203" width="6" height="5" fill="none" stroke="#d9574a" stroke-width="1.3"/>`;
+    // a recipe card pinned up by its corner (the same card hangs in Cupcake Time)
+    s += recipeCard(155, 186, 1);
 
     // the window: the town's hills, roofs and a drifting cloud; deep frame, a sill with herbs and a mug
     s += `<rect x="20" y="74" width="116" height="124" rx="2" fill="${FRAME.c}" ${S(2)}/><g clip-path="url(#${cw})"><rect x="30" y="84" width="96" height="104" fill="#cfe3e6"/>` +
       `<g class="${anim}rm-cloud"><path d="M36,110 c0,-7 9,-9 13,-4 c3,-7 15,-5 15,2 c5,0 6,7 1,7 h-26 c-5,0 -6,-5 -3,-5z" fill="#f5ecd6" ${S(1.3)}/></g>` +
-      `<path d="M30,150 C50,136 72,140 90,146 C104,140 116,138 126,142 V188 H30Z" fill="#9fbf98"/>` +
-      `<path d="M30,170 C48,160 66,162 80,168 C96,160 112,162 126,166 V188 H30Z" fill="${GR.mid}"/>` +
-      `<path d="M88,188 V164 L102,152 L116,164 V188Z" fill="#efe4cc" ${S(1.3)}/><path d="M85,166 L102,150 L119,166" fill="none" stroke="#b87048" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="172" width="8" height="10" fill="#7d97b5" ${S(1)}/>` +
-      `<path d="M40,188 V170 L52,160 L64,170 V188Z" fill="#e6d8b8" ${S(1.3)}/><path d="M37,172 L52,158 L67,172" fill="none" stroke="#7c8791" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="58" y="154" width="5" height="10" fill="#b87048" ${S(1)}/>` +
-      `<circle cx="76" cy="166" r="9" fill="${GR.deep}" ${S(1.2)}/><path d="M76,174 V184" stroke="${WOOD.d}" stroke-width="2"/>` +
+      townView(30, 84, 96, 104, 3) +
       `<path d="M30,84 H126 V89 H35 V188 H30Z" fill="${FRAME.d}"/></g>` +
       `<path d="M78,84 V188 M30,136 H126" stroke="${INK}" stroke-width="5"/><path d="M78,85 V187 M31,136 H125" stroke="${FRAME.c}" stroke-width="2.6"/>` +
       `<path d="M40,124 L56,96 M46,128 L52,118 M88,124 L102,98" stroke="#e8f2ee" stroke-width="2" stroke-linecap="round" opacity=".7"/>` +
@@ -659,7 +720,7 @@
     s += `<g data-slot="shelves">${shelfPlank(sv, 188, S1, 194)}${shelfPlank(sv, 188, S2, 194)}</g>`;
     s += pantryJar(204, S1 - 5, 18, 30, "#efe4cc", "#c49a6c", "wheat") + pantryJar(225, S1 - 5, 17, 24, "#e6d8b8", "#c9a050", "cube") + pantryJar(245, S1 - 5, 15, 28, "#8a5a3a", "#b87048", "bean");
     s += books(258, S1 - 5, [[8, 30, "#4f6688"], [7, 34, "#b85a4a"], [9, 28, "#7d8f55"], [8, 30, "#d4a843", -16]]);
-    s += bookFlat(304, S1 - 5, 32, 6, "#8a5a7a") + bookFlat(306, S1 - 11, 28, 6, "#7d97b5") + potPlant(320, S1 - 17, .62, "#c98a62");
+    s += bookFlat(302, S1 - 5, 34, 10, "#8a5a7a") + bookFlat(305, S1 - 15, 29, 9, "#4f6688") + `<path d="M330,${S1 - 15} V${S1 - 6} L332,${S1 - 8} L334,${S1 - 6} V${S1 - 15}Z" fill="#b85a4a" ${S(.9)}/>` + potPlant(319, S1 - 24, .62, "#c98a62");
     s += vine(368, S1 - 12, 96, 6, 1.05, 9) + potPlant(366, S1 - 5, .8, "#b87048");
     s += `<g data-slot="tins" data-hop="tins">${tinSet(tn, 222, S2 - 5, .35, 21)}</g>`;
     const steam = `<path class="rm-steam" d="M50,60 C38,44 58,32 46,14" fill="none" stroke="#efe4cc" stroke-width="9" stroke-linecap="round"/><path class="rm-steam b" d="M76,58 C64,42 84,30 72,12" fill="none" stroke="#efe4cc" stroke-width="9" stroke-linecap="round"/>`;
@@ -697,7 +758,8 @@
     s += shadowE(80, 424, 72, 6) + `<g data-slot="oven" data-hop="oven">${oven(ov, api, anim)}</g>`;
     s += `<g transform="rotate(-9 146 452)"><path d="M146,446 V318" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M146,446 V318" stroke="${HONEY.l}" stroke-width="4" stroke-linecap="round"/>` +
       `<path d="M124,404 C124,398 168,398 168,404 C170,432 164,452 158,456 H134 C128,452 122,432 124,404Z" fill="${HONEY.c}" ${S(1.8)}/>` +
-      `<path d="M130,420 C136,410 156,410 162,420 M134,436 C140,428 152,428 158,436" fill="none" stroke="#efe4cc" stroke-width="2.6" stroke-linecap="round" opacity=".55"/><path d="M146,402 V454" stroke="${HONEY.d}" stroke-width="1.4" opacity=".6"/></g>`;
+      `<path d="M132,406 C131,426 133,444 137,454 M140,403 C139,424 140,442 142,455 M152,403 C153,424 152,442 150,455 M160,406 C161,426 159,444 155,454" fill="none" stroke="${HONEY.d}" stroke-width="1.1" opacity=".55"/>` +
+      `<path d="M126,410 C124,428 128,446 134,455" fill="none" stroke="#3a2a1a" stroke-width="1.6" opacity=".2"/><path d="M128,452 Q146,460 164,452" fill="none" stroke="#3a2a1a" stroke-width="1.4" opacity=".22"/><circle cx="146" cy="324" r="1.6" fill="${INK}"/></g>`;
 
     // the display counter: a walnut counter with a glass front and three cake stands (tap a stand to change its cupcake)
     const CX = 162, CY = 288, CW = 218;
@@ -711,7 +773,8 @@
       `<path d="M${CX + 18},${CY + 48} L${CX + 32},${CY + 24} M${CX + 20},${CY + 62} L${CX + 26},${CY + 52} M${CX + CW - 60},${CY + 50} L${CX + CW - 46},${CY + 26}" stroke="#e8f2ee" stroke-width="2.4" stroke-linecap="round" opacity=".75" pointer-events="none"/>` +
       `<rect x="${CX + 10}" y="${CY + 18}" width="${CW - 20}" height="82" rx="2" fill="none" ${S(1.8)} pointer-events="none"/>` +
       `<path d="M${CX - 4},${CY} L${CX},${CY - 7} H${CX + CW} L${CX + CW + 4},${CY}Z" fill="${WOOD.l}" ${S(1.6)}/><rect x="${CX - 4}" y="${CY}" width="${CW + 8}" height="9" rx="1" fill="${WOOD.c}" ${S(1.8)}/>` +
-      [[CX + 12, CX + CW / 2 - 4], [CX + CW / 2 + 4, CX + CW - 12]].map(([a, b]) => `<rect x="${a}" y="${CY + 108}" width="${b - a}" height="26" rx="2" fill="${WOOD.d}" ${S(1.5)}/><rect x="${(a + b) / 2 - 10}" y="${CY + 119}" width="20" height="4" rx="2" fill="#c9a050" ${S(1.1)}/>`).join("") +
+      [[CX + 12, CX + CW / 2 - 4], [CX + CW / 2 + 4, CX + CW - 12]].map(([a, b]) => `<rect x="${a}" y="${CY + 108}" width="${b - a}" height="26" rx="2" fill="${WOOD.d}" ${S(1.5)}/><rect x="${a + 5}" y="${CY + 112}" width="${b - a - 10}" height="18" rx="1.5" fill="none" stroke="${WOOD.c}" stroke-width="1.6"/><path d="M${a + 6},${CY + 129} H${b - 6}" stroke="#3a2a1a" stroke-width="1.2" opacity=".25"/>` +
+        `<path d="M${(a + b) / 2 - 9},${CY + 118} H${(a + b) / 2 + 9} C${(a + b) / 2 + 9},${CY + 125} ${(a + b) / 2 - 9},${CY + 125} ${(a + b) / 2 - 9},${CY + 118}Z" fill="#c9a050" ${S(1.1)}/><path d="M${(a + b) / 2 - 6},${CY + 120} H${(a + b) / 2 + 6}" stroke="#8a6a2e" stroke-width=".9"/>`).join("") +
       `<rect x="${CX}" y="${426}" width="${CW}" height="6" fill="#4a3424"/>`;
     // a tea towel left over the counter's edge
     s += `<path d="M${CX - 2},${CY - 2} H${CX + 17} L${CX + 18},${CY + 34} C${CX + 13},${CY + 37} ${CX + 5},${CY + 36} ${CX - 2},${CY + 38}Z" fill="#efe4cc" ${S(1.5)}/><path d="M${CX - 1},${CY + 25} H${CX + 17.5} M${CX - 1},${CY + 29} H${CX + 17.5}" stroke="#b85a4a" stroke-width="1.8"/><path d="M${CX + 10},${CY + 2} V${CY + 34}" stroke="#3a2a1a" stroke-width="1.2" opacity=".12"/>`;
@@ -729,7 +792,12 @@
       `<path d="M106,${TY + 12} V${TY + 84}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M106,${TY + 12} V${TY + 84}" stroke="${HONEY.c}" stroke-width="3.6" stroke-linecap="round"/>` +
       `<path d="M38,${TY} V${TY + 7} C38,${TY + 16} 174,${TY + 16} 174,${TY + 7} V${TY}Z" fill="${HONEY.d}" ${S(1.8)}/><ellipse cx="106" cy="${TY}" rx="68" ry="11" fill="${HONEY.c}" ${S(1.9)}/><path d="M50,${TY - 2} C70,${TY - 8} 100,${TY - 9} 120,${TY - 8}" stroke="${HONEY.l}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     s += `<g data-slot="cake" data-hop="cake">${tableCake(tc, 86, TY + 2, 100)}</g>`;
-    s += `<rect x="128" y="${TY - 24}" width="34" height="22" rx="3" fill="#7d97b5" ${S(1.6)}/><path d="M134,${TY - 24} C134,${TY - 33} 156,${TY - 33} 156,${TY - 24}" fill="none" ${S(1.8)}/><path d="M128,${TY - 15} H162" ${S(1.3)}/><rect x="142" y="${TY - 18}" width="6" height="6" rx="1" fill="#c9a050" ${S(1.1)}/>`;
+    // Snug Lunch's lunch box: a domed lid with its seam, a leather handle on brass lugs, two straps with buckles, a catch, a label
+    s += shadowE(145, TY - 1, 19, 2.2, .2) + `<path d="M135,${TY - 25} C135,${TY - 35} 155,${TY - 35} 155,${TY - 25}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M135,${TY - 25} C135,${TY - 35} 155,${TY - 35} 155,${TY - 25}" fill="none" stroke="#8a5a3a" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<rect x="132.5" y="${TY - 27}" width="5" height="4" rx="1" fill="#c9a050" ${S(.9)}/><rect x="152.5" y="${TY - 27}" width="5" height="4" rx="1" fill="#c9a050" ${S(.9)}/>` +
+      `<rect x="127" y="${TY - 23}" width="36" height="22" rx="3" fill="#7d97b5" ${S(1.6)}/><path d="M127,${TY - 23} H163 V${TY - 16} H127Z" fill="#8aa3bf" ${S(1.2)}/><path d="M152,${TY - 22} H162 V${TY - 2} H152Z" fill="#3a2a1a" opacity=".12"/>` +
+      `<path d="M134,${TY - 23} V${TY - 1} M156,${TY - 23} V${TY - 1}" stroke="#8a5a3a" stroke-width="3.2"/><rect x="132" y="${TY - 13}" width="4" height="4" fill="none" stroke="#c9a050" stroke-width="1"/><rect x="154" y="${TY - 13}" width="4" height="4" fill="none" stroke="#c9a050" stroke-width="1"/>` +
+      `<rect x="142" y="${TY - 18}" width="6" height="5" rx="1" fill="#c9a050" ${S(1)}/><rect x="139" y="${TY - 11}" width="12" height="6" rx="1" fill="#efe4cc" stroke="#8a5a3a" stroke-width=".8"/><path d="M141,${TY - 8} q2,-1.2 4,0 t4,0" fill="none" stroke="#8a7a62" stroke-width=".8"/>`;
     // a burlap sack of flour, cropped by the frame: woven cloth, its neck gathered and tied with twine, a stencilled
     // wheat sheaf in a printed box, the gathered top frilled above the tie, a little flour spilt at its foot
     { const SB = `M334,${H + 4} C326,${H - 12} 326,${H - 38} 332,${H - 60} C334,${H - 70} 340,${H - 76} 346,${H - 80} H378 C384,${H - 76} 392,${H - 70} 394,${H - 60} C398,${H - 38} 398,${H - 12} 392,${H + 4}Z`, sc = api.uid("sack");
@@ -813,12 +881,12 @@
       if (roomy) {
         const wy = 40;
         s += `<rect x="16" y="${wy}" width="86" height="82" rx="2" fill="${FRAME.c}" ${S(2)}/><rect x="24" y="${wy + 8}" width="70" height="66" fill="#cfe3e6" ${S(1.4)}/>` +
-          `<path d="M24,${wy + 50} C40,${wy + 40} 60,${wy + 42} 94,${wy + 46} V${wy + 74} H24Z" fill="#9fbf98"/><path d="M24,${wy + 62} C44,${wy + 56} 70,${wy + 58} 94,${wy + 62} V${wy + 74} H24Z" fill="${GR.mid}"/>` +
+          `<defs><clipPath id="bk-win"><rect x="24" y="${wy + 8}" width="70" height="66"/></clipPath></defs><g clip-path="url(#bk-win)">${townView(24, wy + 8, 70, 66, 3)}</g>` +
           `<path d="M59,${wy + 8} V${wy + 74} M24,${wy + 41} H94" stroke="${INK}" stroke-width="4.4"/><path d="M59,${wy + 9} V${wy + 73} M25,${wy + 41} H93" stroke="${FRAME.c}" stroke-width="2.2"/>` +
           `<path d="M30,${wy + 36} L40,${wy + 16}" stroke="#e8f2ee" stroke-width="2" stroke-linecap="round" opacity=".7"/>` +
           `<path d="M12,${wy + 82} H106 L110,${wy + 89} H8Z" fill="${FRAME.l}" ${S(1.5)}/>` + awning(host.pick("awning") || AWNINGS[0], 14, 90, wy - 12) + potPlant(30, wy + 84, .7, "#b87048", "herb");
         // a little framed print, and a copper pan on a hook
-        s += frameR(124, wy + 6, 34, 42, HONEY.c, "#e6d8b8", `<ellipse cx="141" cy="${wy + 30}" rx="8" ry="10" fill="#c98478" ${S(1.2)}/><path d="M141,${wy + 20} l2,-5" stroke="${INK}" stroke-width="1.2"/>`) +
+        s += frameR(124, wy + 6, 34, 42, HONEY.c, "#e6d8b8", `<ellipse cx="137.6" cy="${wy + 31}" rx="7" ry="9" fill="#a3b58e" ${S(1.2)}/><ellipse cx="146.6" cy="${wy + 33}" rx="6" ry="7.6" fill="#d4a843" ${S(1.2)}/><path d="M137.6,${wy + 22} l1,-4 M146.6,${wy + 25.5} l2,-3" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`) +
           `<path d="M178,${wy - 20} V${wy}" stroke="#4a4a48" stroke-width="1.5"/><rect x="175" y="${wy - 2}" width="6" height="16" rx="2" fill="${WOOD.c}" ${S(1.3)}/><circle cx="178" cy="${wy + 28}" r="15" fill="#b87048" ${S(1.7)}/><circle cx="178" cy="${wy + 28}" r="10" fill="#9e5c38"/>`;
         const sy = wy + 56;
         s += shelfPlank(host.pick("shelves") || SHELVES[0], 194, sy, 100) + jar(214, sy - 5, "rainbow", "#c98478") + jar(244, sy - 5, "hearts", "#7d8f55") + jar(274, sy - 5, "stars", "#4f6688") + vine(288, sy + 4, 80, 5, 1, 8);
@@ -830,9 +898,8 @@
             `<path d="M32,${ry + 9} V${ry + 18}" stroke="#8d98a2" stroke-width="2.2"/><circle cx="32" cy="${ry + 30}" r="12" fill="#e6d8b8" stroke="#8d98a2" stroke-width="2.4"/><path d="M24,${ry + 26} H40 M22,${ry + 31} H42 M24,${ry + 36} H40 M28,${ry + 20} V${ry + 40} M33,${ry + 19} V${ry + 41} M38,${ry + 21} V${ry + 39}" stroke="#a9b2ba" stroke-width="1"/>` +
             `<path d="M64,${ry + 9} V${ry + 22}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M64,${ry + 9} V${ry + 22}" stroke="#c49a6c" stroke-width="2" stroke-linecap="round"/><path d="M64,${ry + 22} C56,${ry + 34} 58,${ry + 46} 64,${ry + 48} C70,${ry + 46} 72,${ry + 34} 64,${ry + 22}Z M64,${ry + 22} V${ry + 48} M60,${ry + 26} C57,${ry + 36} 60,${ry + 44} 64,${ry + 48} M68,${ry + 26} C71,${ry + 36} 68,${ry + 44} 64,${ry + 48}" fill="none" stroke="#8d98a2" stroke-width="1.5"/>` +
             `<path d="M96,${ry + 9} V${ry + 38}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M96,${ry + 9} V${ry + 38}" stroke="#d8a874" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="96" cy="${ry + 44}" rx="6" ry="8" fill="#d8a874" ${S(1.5)}/>`;
-          // a recipe card pinned under the shelf
-          s += `<g transform="rotate(3 238 ${wy + 128})"><rect x="214" y="${wy + 104}" width="48" height="40" rx="2" fill="#f5ecd6" ${S(1.4)}/><rect x="214" y="${wy + 104}" width="48" height="8" fill="#c98478" ${S(1.2)}/>` +
-            `<path d="M220,${wy + 120} H256 M220,${wy + 126} H250 M220,${wy + 132} H254 M220,${wy + 138} H244" stroke="#c9b994" stroke-width="1.4" stroke-linecap="round"/></g><circle cx="238" cy="${wy + 106}" r="2.8" fill="#4f6688" ${S(1.1)}/>`;
+          // the room's recipe card, pinned under the shelf
+          s += recipeCard(216, wy + 102, 1.5);
         }
         s += lightShaft({ x: 24, y: wy + 8, w: 70, h: 66 }, { x: 128, y: CT - 10, w: 124, h: 10, skew: -8 }, red);
       }
@@ -842,7 +909,7 @@
       s += `<rect x="1.5" y="${CT}" width="297" height="${VH - CT - 2}" rx="8" fill="${WOOD.c}" ${S(2)}/><path d="M3,${CT + 1} H297 V${CT + 16} H3Z" fill="${WOOD.l}"/>` +
         [24, 50, 78, 104, 132, 158, 186, 212, 240, 266].map((x, i) => `<path d="M${x},${CT + 2} V${CT + 15}" stroke="${WOOD.c}" stroke-width="1.2" opacity="${i % 3 ? .45 : .7}"/>`).join("") +
         `<path d="M3,${CT + 16} H297" ${S(1.6)}/><path d="M3,${CT + 18} H297" stroke="#3a2a1a" stroke-width="2.4" opacity=".14"/>` +
-        `<rect x="96" y="${CT + 26}" width="108" height="${Math.max(10, VH - CT - 38)}" rx="2" fill="${WOOD.d}" ${S(1.5)}/><rect x="138" y="${CT + 26 + Math.max(10, VH - CT - 38) / 2 - 2.5}" width="24" height="5" rx="2.5" fill="#c9a050" ${S(1.1)}/>` +
+        `<rect x="96" y="${CT + 26}" width="108" height="${Math.max(10, VH - CT - 38)}" rx="2" fill="${WOOD.d}" ${S(1.5)}/><rect x="101" y="${CT + 30}" width="98" height="${Math.max(4, VH - CT - 46)}" rx="1.5" fill="none" stroke="${WOOD.c}" stroke-width="1.6"/><rect x="138" y="${CT + 26 + Math.max(10, VH - CT - 38) / 2 - 2.5}" width="24" height="5" rx="2.5" fill="#c9a050" ${S(1.1)}/>` +
         `<path d="M14,${CT + 30} C40,${CT + 33} 64,${CT + 31} 84,${CT + 34} M216,${CT + 30} C240,${CT + 33} 262,${CT + 31} 286,${CT + 34}" stroke="${WOOD.d}" stroke-width="1.2" fill="none" opacity=".6"/>`;
       if (!a("frost")) s += `<g transform="translate(44 ${CT + 6}) rotate(-70)">${pipingBag(m.f.c)}</g>`;
       if (!a("sprinkles")) s += `<g transform="translate(262 ${CT + 6})">${shaker}</g>`;
