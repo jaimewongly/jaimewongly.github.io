@@ -224,9 +224,6 @@
       ${sil(bugAt.map(([id, x, y, w, r]) => img(BEETLE(id), x, y, w, { tf: `rotate(${r} ${x + w / 2} ${y + w / 2})` })).join(""), ".5")}
       <g class="mu-climb">${sil(img(BEETLE("stag"), 303, 452, 28), ".5")}</g>
     </g>`;
-    // a brass rope post, its rope unhooked and hanging: the rooms are open
-    const post = (x, y, k) => `<g transform="translate(${x} ${y})"><path d="M0,-34 C${k * 14},-30 ${k * 16},-12 ${k * 9},-2" fill="none" stroke="${INK}" stroke-width="5.6" stroke-linecap="round"/><path d="M0,-34 C${k * 14},-30 ${k * 16},-12 ${k * 9},-2" fill="none" stroke="#e8604e" stroke-width="3" stroke-linecap="round"/>
-      <ellipse cx="0" cy="0" rx="10" ry="3.6" fill="${BRASS}" ${S(2)}/><path d="M-2.4,0 V-36 H2.4 V0 Z" fill="${BRASS}" ${S(2)}/><circle cx="0" cy="-40" r="4.6" fill="${BRASS}" ${S(2)}/><circle cx="${k * 9}" cy="-2" r="2.4" fill="${BRASS}" ${S(1.4)}/></g>`;
     const star = (x, y) => `<path transform="translate(${x} ${y})" d="M0,-7 L2,-2.300 L7,-2 L3.200,1.300 L4.400,6.300 L0,3.700 L-4.400,6.300 L-3.200,1.300 L-7,-2 L-2,-2.300 Z" fill="#e0b04a" ${S(1.6)}/>`;
     const done = o.done || {};
 
@@ -236,32 +233,79 @@
       ${frame(cx - 31, 127, 62, 72, `<svg x="${cx - 31}" y="127" width="62" height="72" viewBox="0 2 100 116"><rect x="0" y="2" width="100" height="116" fill="${PEOPLE[name].mat}"/>${PEOPLE[name].draw()}</svg>`)}
       <rect x="${cx - 27}" y="217" width="54" height="17" rx="4.5" fill="${BRASS}" ${S(1.8)}/>${txt(cx, 229.6, name, 11.5)}
       <rect x="${cx - 46}" y="102" width="92" height="134" fill="transparent"/></g>`;
-    const diamonds = [[574, 60, 8, 0], [596, 72, 10, 36], [622, 86, 12, 0], [652, 102, 14, 51], [688, 120, 17, 0], [730, 140, 20, 70], [778, 162, 23, 0]].map(([y, w, h, off]) => {
-      let d = ""; for (let x = -w + off; x < 400 + w; x += w * 2) d += `M${x},${y} l${w / 2},${-h} l${w / 2},${h} l${-w / 2},${h} Z `;
-      return `<path d="${d}" fill="#ecdcbf"/>`;
-    }).join("");
     // The floor in front of the arches is as deep as the screen allows (o.end, the picture's bottom edge in its own
     // units): it shrinks before anything else, so the whole hall and its room buttons fit on a phone (Jaime,
-    // 2026-12-25: on an iPhone 11 the buttons were cut off). The red runner's stem, its gold diamonds and the rope
-    // posts follow the edge up.
-    const end = Math.round(Math.max(END_MIN, Math.min(END, o.end || END))), deep = (end - FLOOR) / (END - FLOOR);
-    const stemL = 151 - (end - 600) * 42.8 / 172, goldL = 158.6 - (end - 595) * 37.6 / 177;
-    const postK = 0.95 + 0.35 * Math.max(0, (deep - 0.33) / 0.67);
+    // 2026-12-25: on an iPhone 11 the buttons were cut off). Everything standing on it scales with its depth.
+    const end = Math.round(Math.max(END_MIN, Math.min(END, o.end || END))), deep = (end - FLOOR) / (END - FLOOR), D = end - FLOOR;
+    const kk = +(0.62 + 0.38 * deep).toFixed(3), at = (t) => FLOOR + t * D;
+    // ---- glow-up (Mr. Picky round 2, 2026-12-25): a marble floor, a short runner, and things to look at ----
+    // the marble: big cream slabs in perspective, a little rose inset where four corners meet, and a few soft veins
+    const VX = 195, VY = 330, sc = (y) => (y - VY) / (FLOOR - VY), fx = (xb, y) => VX + (xb - VX) * sc(y);
+    let tiles = "", insets = "";
+    const rows = [0, 0.2, 0.46, 0.8].map(at).filter((y) => y < end);
+    for (let xb = -116; xb <= 506; xb += 58) tiles += `M${fx(xb, FLOOR).toFixed(1)},${FLOOR} L${fx(xb, end + 4).toFixed(1)},${end + 4} `;
+    rows.slice(1).forEach((y) => { tiles += `M0,${y.toFixed(1)} H390 `; });
+    rows.slice(1).forEach((y, j) => { for (let xb = -116 + (j % 2 ? 58 : 0); xb <= 506; xb += 116) { const x = fx(xb, y), w = 5.5 * sc(y); insets += `M${x.toFixed(1)},${(y - w).toFixed(1)} l${w.toFixed(1)},${w.toFixed(1)} l${(-w).toFixed(1)},${w.toFixed(1)} l${(-w).toFixed(1)},${(-w).toFixed(1)} Z `; } });
+    const veins = [[30, .3, 1], [252, .62, -1], [120, .86, 1], [340, .14, -1]].filter(([, t]) => at(t) < end - 8).map(([x, t, k]) => { const y = at(t);
+      return `M${x},${y.toFixed(1)} q${12 * k},${4} ${22 * k},${-2} t${20 * k},${5}`; }).join(" ");
+    const marble = `<rect x="0" y="${FLOOR}" width="390" height="${D + 4}" fill="#f6eedf"/>
+      <path d="${tiles}" stroke="#e3d3b9" stroke-width="2"/><path d="${veins}" fill="none" stroke="#e8dcc8" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="${insets}" fill="#e8b4a8" ${S(1.4)}/>
+      <rect x="0" y="${FLOOR}" width="390" height="7" fill="#e6d6bc"/>`;
+    // the runner: just from the café's arch, a short way into the hall, with gold edging and a fringed end
+    const rEnd = at(0.42), rw0 = 44, rw1 = 52;
+    let fringe = ""; for (let x = 195 - rw1 + 5; x <= 195 + rw1 - 5; x += 6) fringe += `M${x},${(rEnd + 1).toFixed(1)} v${(4 * kk).toFixed(1)} `;
+    const runner = `<path d="M${195 - rw0},${FLOOR} H${195 + rw0} L${195 + rw1},${rEnd.toFixed(1)} H${195 - rw1} Z" fill="#e0564a" ${S(2.4)}/>
+      <path d="M${195 - rw0 + 6},${FLOOR + 2} L${195 - rw1 + 7},${(rEnd - 5).toFixed(1)} H${195 + rw1 - 7} L${195 + rw0 - 6},${FLOOR + 2}" fill="none" stroke="${GOLD}" stroke-width="2.6"/>
+      <path d="${fringe}" stroke="${GOLD}" stroke-width="2" stroke-linecap="round"/>`;
+    // a stone plinth (feet at 0,0) with something on top, and a little brass plate
+    const plinth = (x, y, top) => `<g transform="translate(${x} ${y.toFixed(1)}) scale(${(kk * 1.3).toFixed(3)})">
+      <ellipse cx="0" cy="1" rx="22" ry="4" fill="#000" opacity=".07"/>
+      <rect x="-19" y="-8" width="38" height="8" rx="2" fill="${STONE}" ${S(2.2)}/><rect x="-14" y="-38" width="28" height="30" fill="${STONE}" ${S(2.2)}/>
+      <path d="M-8,-36 V-10 M8,-36 V-10" stroke="#efdfc4" stroke-width="2.4"/>
+      <rect x="-20" y="-46" width="40" height="8" rx="2" fill="${STONE}" ${S(2.2)}/><rect x="-8" y="-28" width="16" height="8" rx="2" fill="${BRASS}" ${S(1.4)}/>
+      <g transform="translate(0 -46)">${top}</g></g>`;
+    const bowl = `<circle cx="0" cy="-15" r="15" fill="#bfe6f5" ${S(2.2)}/><path d="M-13.4,-21 Q0,-17 13.4,-21 A15 15 0 0 1 -13.4,-21 Z" fill="#e3f4fb"/>
+      <svg x="-11" y="-21" width="22" height="16.5" viewBox="-4 -3 128 96">${o.fish("goldfish")}</svg>
+      <ellipse cx="0" cy="-29" rx="9" ry="2.6" fill="#e3f4fb" ${S(1.8)}/><path d="M-9,-10 q-2,-6 0,-11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
+    const dome = `<ellipse cx="0" cy="-2" rx="15" ry="3.4" fill="${WOOD2}" ${S(2)}/>${img(BEETLE("golden"), -10, -24, 20)}
+      <path d="M-13,-3 C-13,-34 13,-34 13,-3" fill="#eef8f8" fill-opacity=".4" ${S(2)}/><path d="M-7,-24 q3,-4 7,-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="-29" r="2.4" fill="${GOLD}" ${S(1.4)}/>`;
+    const cakeU = o.cake && o.cake(1);
+    const cupcake = cakeU ? img(cakeU, -14, -28, 28)
+      : `<path d="M-10,-2 L-12,-14 H12 L10,-2 Z" fill="#f39a8b" ${S(2)}/><path d="M-13,-14 C-16,-22 -6,-26 0,-24 C6,-26 16,-22 13,-14 Z" fill="#fff1f4" ${S(2)}/><circle cx="0" cy="-27" r="3.2" fill="#e5534b" ${S(1.6)}/>`;
+    const palm = (x, y, k) => `<g transform="translate(${x} ${y.toFixed(1)}) scale(${(k * kk).toFixed(3)})">
+      <ellipse cx="0" cy="1" rx="18" ry="3.6" fill="#000" opacity=".07"/>
+      <path d="M-1.5,-30 C-3,-46 0,-62 4,-74" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M-1.5,-30 C-3,-46 0,-62 4,-74" fill="none" stroke="#b07a52" stroke-width="3" stroke-linecap="round"/>
+      ${[[-34, -62, -1], [-30, -80, -1], [34, -64, 1], [28, -84, 1], [2, -96, 0]].map(([tx, ty]) => `<path d="M4,-74 Q${((4 + tx) / 2).toFixed(1)},${(ty - 14).toFixed(1)} ${tx},${ty} Q${((4 + tx) / 2 + 2).toFixed(1)},${(ty - 2).toFixed(1)} 4,-74 Z" fill="#8fcf8a" ${S(2)}/>`).join("")}
+      <path d="M-13,-30 H13 L10,0 H-10 Z" fill="#e0905f" ${S(2.2)}/><rect x="-15" y="-34" width="30" height="7" rx="2" fill="#ec a47a" ${S(2.2)}/></g>`.replace("#ec a47a", "#eaa47a");
+    const bench = (x, y) => `<g transform="translate(${x} ${y.toFixed(1)}) scale(${(kk * 1.15).toFixed(3)})">
+      <ellipse cx="0" cy="1" rx="40" ry="4" fill="#000" opacity=".07"/>
+      <path d="M-30,0 V-14 M30,0 V-14" ${S(5)}/><path d="M-30,0 V-14 M30,0 V-14" stroke="${BRASS}" stroke-width="2.4"/>
+      <rect x="-38" y="-40" width="76" height="12" rx="4" fill="${WOOD2}" ${S(2.2)}/><path d="M-30,-28 V-20 M30,-28 V-20" ${S(3)}/>
+      <rect x="-40" y="-20" width="80" height="8" rx="3" fill="${WOOD}" ${S(2.2)}/></g>`;
+    // the ticket desk, with a friend behind it (museum.js seats them in #muHallDesk) and a cupcake under a dome on top
+    const dk = +(kk * 1.15).toFixed(3), dx = 340, dy = end - 6, deskH = 34 * dk, fh = 104 * dk;
+    const desk = `<g id="muHallDesk" data-x="${dx}" data-y="${(dy - deskH + 22 * dk).toFixed(1)}" data-h="${fh.toFixed(1)}"></g>
+      <g transform="translate(${dx} ${dy.toFixed(1)}) scale(${dk})">
+        <rect x="-37" y="-34" width="74" height="34" rx="3" fill="${WOOD2}" ${S(2.4)}/><path d="M-37,-27 H37" stroke="${BRASS}" stroke-width="2.2"/>
+        <rect x="-20" y="-20" width="40" height="13" rx="3" fill="${BRASS}" ${S(1.6)}/>${txt(0, -10.4, "TICKETS", 7.2)}
+        <rect x="-41" y="-40" width="82" height="8" rx="2.5" fill="${MARBLE}" ${S(2.2)}/>
+        <g transform="translate(-22 -40)"><ellipse cx="0" cy="-1" rx="13" ry="3" fill="${CREAM}" ${S(1.8)}/>${cupcake.replace(/-14, -28, 28/, "-11, -25, 22")}<path d="M-12,-2 C-12,-30 12,-30 12,-2" fill="#eef8f8" fill-opacity=".38" ${S(1.8)}/></g>
+        <g transform="translate(24 -40)"><path d="M-6,0 A6 6 0 0 1 6,0 Z" fill="${GOLD}" ${S(1.6)}/><circle cx="0" cy="-7.5" r="1.6" fill="${GOLD}" ${S(1.2)}/><rect x="-8" y="-1" width="16" height="2.6" rx="1" fill="${WOOD}" ${S(1.2)}/></g>
+      </g>`;
+    const floorThings = palm(20, end - 3, 1.35) + plinth(96, at(0.55), bowl) + plinth(290, at(0.55), dome) + bench(88, end - 5) + desk;
     const door = (a, room, label) => `<path class="mu-tap mu-door" data-room="${room}" role="button" tabindex="0" aria-label="${label}" d="${arch(a[0] - 7, a[1] + 7, ATOP - 7, FLOOR)}" fill="transparent"/>`;
 
     return `<svg class="mu-hall" viewBox="0 ${TOP} 390 ${end - TOP}" font-family='${FONT}' role="img" aria-label="The museum's entrance hall">
       <rect x="0" y="${TOP}" width="390" height="${FLOOR - TOP}" fill="${WALL}"/>
       <rect x="0" y="${TOP}" width="390" height="18" fill="${WOOD}"/><path d="M0,${TOP + 18} H390" ${S(2.5)}/><path d="M0,${TOP + 9} H112 M278,${TOP + 9} H390" stroke="${BRASS}" stroke-width="2.4"/>${txt(195, TOP + 12.6, "VERY SPECIAL THANKS", 9.5, { fill: "#f6dfae", ls: "1.6" })}
-      <rect x="0" y="${FLOOR}" width="390" height="${end - FLOOR}" fill="#f8efdc"/>${diamonds}
+      ${marble}
       ${surround(A1)}${surround(A2)}${surround(A3)}
       ${aqua}${cafe}${bugs}
       ${rim(A1)}${rim(A2)}${rim(A3)}
       <path d="M0,${FLOOR} H390" ${S(3)}/>
-      <!-- the red runner with its gold edging, a T: up the middle to the café, and one runner across the back in front of all three arches -->
-      <path d="M-6,561.500 H396 V600 H239 L${(390 - stemL).toFixed(1)},${end + 4} H${stemL.toFixed(1)} L151,600 H-6 Z" fill="#e0564a" ${S(2.6)}/><path d="M-6,566.500 H396 M-6,595 H158.600 L${goldL.toFixed(1)},${end + 4} M396,595 H231.400 L${(390 - goldL).toFixed(1)},${end + 4}" fill="none" stroke="${GOLD}" stroke-width="3.400" stroke-linejoin="round"/>
-      ${[[581, 8], [676, 13], [730, 17]].filter(([y, w]) => y + w * .5 < end - 6).map(([y, w]) => `<path d="M195,${y - w * .5} l${w},${w * .5} l${-w},${w * .5} l${-w},${-w * .5} Z" fill="${GOLD}" ${S(1.5)}/>`).join("")}
-      <!-- the rope posts stand at the front like an entrance, their ropes unhooked and hanging to the sides: open -->
-      <g transform="translate(78 ${end - 10}) scale(${postK.toFixed(2)})">${post(0, 0, -1)}</g><g transform="translate(312 ${end - 10}) scale(${postK.toFixed(2)})">${post(0, 0, 1)}</g>
+      ${runner}
+      ${floorThings}
       ${brassPlate(68, 262, 84, "Aquarium")}${brassPlate(195, 262, 60, "Café")}${brassPlate(322, 262, 74, "Bug Zoo")}
       ${done.aquarium ? star(110, 262) : ""}${done.cafe ? star(225, 262) : ""}${done.bugzoo ? star(359, 262) : ""}
       ${door(A1, "aquarium", "Go into the Aquarium")}${door(A2, "cafe", "Go into the Café")}${door(A3, "bugzoo", "Go into the Bug Zoo")}

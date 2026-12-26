@@ -69,9 +69,11 @@
     const k = box.w / 300;
     return [box.x + (m[0] + 50) * k, box.y + (m[1] + 40) * k];
   }
+  let desk = null;
   function seatGuest() {
     const c = $("muCafeGuest"); if (c) c.innerHTML = friendSvg(guest, A.stand(...A.CAFE.guest));
     const b = $("muCafeServer"); if (b) b.innerHTML = friendSvg(server, A.stand(...A.CAFE.server));
+    const hd = $("muHallDesk"); if (hd) hd.innerHTML = friendSvg(desk, A.stand(+hd.dataset.x, +hd.dataset.y, +hd.dataset.h));   // the hall's ticket desk
     const d = $("muCafeDrink"); if (d) { d.classList.toggle("mu-sip", !!guest); const m = guest && mouthOf(guest.id, A.stand(...A.CAFE.guest));
       // the drink's sip point (its straw tip, or the rim on the guest's side) is carried to the guest's mouth, and the
       // drink tips towards them about that point. Units: the table's own (the drink sits at 21,-4 on it, at .7 size).
@@ -91,7 +93,9 @@
         castReady = true; if (route.room === "lounge" && !route.all) drawRoom();   // the band can take the stage
         server = cast.find((f) => f.id === "rosie") || null;   // Rosie the teapot keeps the café: always her behind the counter
         const want = (/[?&]guest=([\w-]+)/.exec(location.search) || [])[1];   // ?guest=<id> seats one friend, for checking sizes
-        const others = cast.filter((f) => !server || f.id !== server.id); guest = others.find((f) => f.id === want) || pick(others) || null; seatGuest();
+        const others = cast.filter((f) => !server || f.id !== server.id); guest = others.find((f) => f.id === want) || pick(others) || null;
+        desk = others.find((f) => f.id === "mabel" && f !== guest) || others.find((f) => f.id === "capy" && f !== guest) || null;   // who keeps the ticket desk in the hall
+        seatGuest();
       }).catch(() => { /* the table stays set, with nobody at it */ });
     });
   }
