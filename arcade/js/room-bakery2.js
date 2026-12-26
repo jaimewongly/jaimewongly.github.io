@@ -54,11 +54,24 @@
   // a book lying flat: its left foot at x,y
   const bookFlat = (x, y, w, h, c, page = "#f5ecd6") => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><path d="M${x + 3},${y - h + 2} H${x + w - 1}" stroke="${page}" stroke-width="1.6"/>`;
   // a glass pantry jar on y: contents colour, lid colour, a paper label
-  const pantryJar = (x, y, w, h, fill, lid) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="3" fill="#b9d6d3" ${S(1.5)}/>` +
-    `<rect x="${x - w / 2 + 2}" y="${y - h * .66}" width="${w - 4}" height="${h * .66 - 2}" rx="2" fill="${fill}"/>` +
-    `<rect x="${x - w / 2 + 3}" y="${y - h * .5}" width="${w - 6}" height="${h * .26}" fill="#f5ecd6" ${S(1)}/>` +
-    `<path d="M${x - w / 2 + 3},${y - h + 4} V${y - h * .72}" stroke="#e8f2ee" stroke-width="1.6" stroke-linecap="round"/>` +
-    `<rect x="${x - w / 2 - 1}" y="${y - h - 5}" width="${w + 2}" height="6" rx="1.5" fill="${lid}" ${S(1.4)}/>`;
+  // a glass pantry jar on y: contents colour, lid colour, a paper label (mark: wheat, cube, bean or none = handwriting),
+  // twine tied under the lid and a knob on top
+  const pantryJar = (x, y, w, h, fill, lid, mark = "") => {
+    const lx = x - w / 2 + 3, lw = w - 6, ly = y - h * .52, lh = Math.max(6, h * .28), cx = x, cy = ly + lh / 2;
+    const ink = `stroke="#8a5a3a" stroke-width="1.1" stroke-linecap="round" fill="none"`;
+    const m = mark === "wheat" ? `<path d="M${cx},${f1(cy + 2.6)} V${f1(cy - 2.8)} M${cx},${f1(cy - .6)} l-1.8,-1.8 M${cx},${f1(cy - .6)} l1.8,-1.8 M${cx},${f1(cy + 1.6)} l-1.8,-1.8 M${cx},${f1(cy + 1.6)} l1.8,-1.8" ${ink}/>`
+      : mark === "cube" ? `<rect x="${f1(cx - 2.2)}" y="${f1(cy - 2.2)}" width="4.4" height="4.4" rx=".6" fill="#efe4cc" stroke="#8a5a3a" stroke-width="1"/>`
+      : mark === "bean" ? `<ellipse cx="${cx}" cy="${f1(cy)}" rx="2.8" ry="1.9" fill="#8a5a3a"/><path d="M${f1(cx - 1.8)},${f1(cy + .6)} Q${cx},${f1(cy - .6)} ${f1(cx + 1.8)},${f1(cy + .2)}" stroke="#d8a874" stroke-width=".9" fill="none"/>`
+      : `<path d="M${f1(lx + 2)},${f1(cy - 1)} H${f1(lx + lw - 2)} M${f1(lx + 2)},${f1(cy + 1.6)} H${f1(lx + lw - 4)}" ${ink}/>`;
+    return `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="3" fill="#b9d6d3" ${S(1.5)}/>` +
+      `<rect x="${x - w / 2 + 2}" y="${f1(y - h * .66)}" width="${w - 4}" height="${f1(h * .66 - 2)}" rx="2" fill="${fill}"/>` +
+      `<path d="M${x - w / 2 + 2},${f1(y - h * .66)} q${(w - 4) / 4},-1.6 ${(w - 4) / 2},0 t${(w - 4) / 2},0" fill="none" stroke="#3a2a1a" stroke-width="1" opacity=".2"/>` +
+      `<rect x="${f1(lx)}" y="${f1(ly)}" width="${f1(lw)}" height="${f1(lh)}" rx="1.2" fill="#f5ecd6" ${S(1)}/>${m}` +
+      `<path d="M${x - w / 2 + 3},${y - h + 4} V${f1(y - h * .72)}" stroke="#e8f2ee" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<rect x="${x - w / 2 - 1}" y="${y - h - 5}" width="${w + 2}" height="6" rx="1.5" fill="${lid}" ${S(1.4)}/>` +
+      `<path d="M${x - w / 2 + .5},${y - h + 2.4} H${x + w / 2 - .5}" stroke="#c9a050" stroke-width="1.4"/><path d="M${x + w / 2 - 3},${y - h + 2.4} l2,4 M${x + w / 2 - 3},${y - h + 2.4} l-1,4.4" stroke="#c9a050" stroke-width="1.1" stroke-linecap="round"/>` +
+      `<rect x="${f1(x - w * .15)}" y="${y - h - 8}" width="${f1(w * .3)}" height="3.6" rx="1.2" fill="${lid}" ${S(1.2)}/>`;
+  };
   // a picture frame (the art drawn inside the given box by the caller)
   const frameR = (x, y, w, h, wood, mat, art, oval) => oval
     ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${wood}" ${S(1.7)}/><ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 - 4}" ry="${h / 2 - 4}" fill="${mat}" ${S(1.2)}/>${art}`
@@ -85,6 +98,20 @@
       const m = (cx, cy, r) => `<g transform="translate(${cx} ${cy}) rotate(${r})"><path d="M0,6 C0,2 1,-1 3,-4" fill="none" stroke="${o.s}" stroke-width="1.3" stroke-linecap="round"/>` +
         `<path d="M0.5,2 C-3,0 -5,1 -6,3 C-3,4 -1,3.5 0.5,2Z M1.5,-1 C4,-3 6,-2 7,0 C4,1 2.5,0.5 1.5,-1Z" fill="${o.s}"/><path d="M3,-4 C1,-6 2,-9 4,-8.5 C5.5,-10 8,-8 6.5,-6 C7,-4 4.5,-3 3,-4Z" fill="${o.a}"/></g>`;
       s += `<defs><pattern id="${id}" x="${x}" y="${y}" width="40" height="40" patternUnits="userSpaceOnUse">${m(10, 11, -10)}${m(30, 31, 14)}</pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    } else if (o.kind === "wheat") {
+      const ear = (cx, cy, r) => { let g = `<path d="M0,10 C0,4 0,-2 0,-9" fill="none" stroke="${o.s}" stroke-width="1.3" stroke-linecap="round"/>`;
+        for (let i = 0; i < 4; i++) { const yy = -7 + i * 3.6; g += `<ellipse cx="-1.9" cy="${f1(yy)}" rx="2.4" ry="1.3" transform="rotate(-38 -1.9 ${f1(yy)})" fill="${o.a}"/><ellipse cx="1.9" cy="${f1(yy)}" rx="2.4" ry="1.3" transform="rotate(38 1.9 ${f1(yy)})" fill="${o.a}"/>`; }
+        return `<g transform="translate(${cx} ${cy}) rotate(${r})">${g}<ellipse cx="0" cy="-10.4" rx="1.3" ry="2.2" fill="${o.a}"/></g>`; };
+      s += `<defs><pattern id="${id}" x="${x}" y="${y}" width="48" height="52" patternUnits="userSpaceOnUse">${ear(12, 14, -8)}${ear(36, 40, 10)}</pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    } else if (o.kind === "dado") {
+      const top = y + h * .56, th = 13, tw = 26;
+      [[.14, .16, .16, .06, "l"], [.66, .1, .2, .07, "l"], [.4, .36, .14, .05, "s"]].forEach(([a, b, rw, rh, t]) => {
+        const cx = x + a * w, cy = y + b * h, rx = rw * w, ry = rh * h;
+        s += `<path d="M${f1(cx - rx)},${f1(cy)} C${f1(cx - rx * .6)},${f1(cy - ry * 1.4)} ${f1(cx + rx * .4)},${f1(cy - ry)} ${f1(cx + rx)},${f1(cy - ry * .2)} C${f1(cx + rx * .7)},${f1(cy + ry)} ${f1(cx - rx * .3)},${f1(cy + ry * 1.2)} ${f1(cx - rx)},${f1(cy)}Z" fill="${o[t]}" opacity=".6"/>`; });
+      s += `<rect x="${x}" y="${f1(top)}" width="${w}" height="${f1(y + h - top)}" fill="${o.tg}"/>`;
+      for (let r = 0, yy = top + 1; yy < y + h; r++, yy += th) for (let c = 0, xx = x - (r % 2) * tw / 2; xx < x + w; c++, xx += tw) { const v = hash(r + 7, c);
+        s += `<rect x="${f1(xx + 1)}" y="${f1(yy + 1)}" width="${tw - 2}" height="${th - 2}" rx="1.2" fill="${v > .78 ? o.tl : v < .2 ? o.ts : o.t}"/>`; }
+      s += `<rect x="${x}" y="${f1(top - 6)}" width="${w}" height="8" fill="${o.r}" ${S(1.8)}/><path d="M${x},${f1(top + 1)} H${x + w}" stroke="#3a2a1a" stroke-width="1.6" opacity=".2"/>`;
     } else if (o.kind === "tile") {
       for (let r = 0, yy = y; yy < y + h; r++, yy += 26) for (let c = 0, xx = x; xx < x + w; c++, xx += 26) { const v = hash(r, c); if (v > .62) s += `<rect x="${xx}" y="${yy}" width="26" height="26" fill="${v > .86 ? o.s : o.l}" opacity=".7"/>`; }
       for (let yy = y + 26; yy < y + h; yy += 26) s += `<path d="M${x},${yy} H${x + w}" stroke="${o.s}" stroke-width="1.5"/>`;
@@ -201,13 +228,14 @@
     { id: "butter", name: "Mustard", c: "#d4a843", d: "#b8902f", t: "#b8643e" }, { id: "sky", name: "Dusty Blue", c: "#7d97b5", d: "#66809e", t: "#efe4cc" },
     { id: "peach", name: "Rust", c: "#b8643e", d: "#9c5232", t: "#e8a33a" }, { id: "cream", name: "Linen", c: "#efe4cc", d: "#d6c8a6", t: "#d9574a" },
   ];
+  // walls for a bakery: warm limewash first (Jaime: the teal sprig didn't suit a bakery), then wheat, tiles, plaster, panels, brick
   const WALLS = [
-    { id: "teal", name: "Teal Sprig", kind: "sprig", b: "#7fa3a0", s: "#6a8e8b", l: "#94b6b2", a: "#d89a8f" },
-    { id: "olive", name: "Olive Panelling", kind: "panel", b: "#b9c4a0", s: "#a3af8b", l: "#cdd5b6", p: "#8f9a63", pl: "#a4ae78", ps: "#7b8653" },
-    { id: "sage", name: "Sage Damask", kind: "damask", b: "#b9c4a0", s: "#a3af8b", l: "#cdd5b6" },
-    { id: "ochre", name: "Ochre Plaster", kind: "plaster", b: "#d9b878", s: "#c4a263", l: "#e6cc96" },
+    { id: "lime", name: "Warm Limewash", kind: "plaster", b: "#d2b282", s: "#bd9b6b", l: "#e0c69a" },
+    { id: "wheat", name: "Wheat Ears", kind: "wheat", b: "#cdb083", s: "#a88a5a", a: "#b8935e" },
+    { id: "dado", name: "Tiles and Limewash", kind: "dado", b: "#d8bd92", s: "#c4a77a", l: "#e6d0a8", t: "#ece0c4", tl: "#f5ecd6", ts: "#dccfae", tg: "#b8a782", r: "#a8743f" },
+    { id: "ochre", name: "Ochre Plaster", kind: "plaster", b: "#d4ad68", s: "#bf9655", l: "#e2c286" },
+    { id: "olive", name: "Sage Panelling", kind: "panel", b: "#c9c4a0", s: "#b3ae8b", l: "#dbd6b6", p: "#8f9a63", pl: "#a4ae78", ps: "#7b8653" },
     { id: "brick", name: "Old Brick", kind: "brick", b: "#b8643e", s: "#9e5434", l: "#c98a6a", m: "#c9b994" },
-    { id: "tile", name: "Cream Tiles", kind: "tile", b: "#ece0c4", s: "#d0c19c", l: "#f5ecd6" },
   ];
   const FLOORS = [
     { id: "terra", name: "Terracotta", kind: "tiles", a: "#c87e5c", b: "#b86f4e", l: "#d99a78", s: "#9e5a3e" },
@@ -495,11 +523,13 @@
   const cupcakeArt = (m) => cupParts.liner(m.l) + cupParts.frost(m.f) + cupParts.sprinkles(m.p) + cupParts.topper(m.t);
 
   // a cake stand with a cupcake on it: its middle at x, the stand's foot on y; Two by Two's own cupcake drawing on it
+  // where each Two by Two cupcake drawing's liner ends (a share of the picture's height), measured from the art, so every one sits on its stand
+  const CAKE_FOOT = [.804, .933, .95, .912, .967, .963, .971, .971, .958, .954, .975];
   function stand(cake, x, y, k = 1, mine = "") {
     const u = cake && !cake.mine ? cakeUrl(cake.art) : "";
     return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-11,0 C-11,-5 -4,-7 -3.4,-13 H3.4 C4,-7 11,-5 11,0Z" fill="#efe4cc" ${S(1.6)}/>` +
       `<path d="M-27,-18 H27 L25,-13 H-25Z" fill="#efe4cc" ${S(1.6)}/><path d="M4,-13 H25 L27,-18 H18Z" fill="#3a2a1a" opacity=".1"/>` +
-      (u ? `<image href="${u}" x="-30" y="-76" width="60" height="60"/>` : cake && cake.mine ? `<g transform="translate(0 -18) scale(.86)">${mine}</g>` : "") + `</g>`;
+      (u ? `<ellipse cx="0" cy="-17.6" rx="15" ry="2" fill="#5a3e2a" opacity=".2"/><image href="${u}" x="-30" y="${f1(-17.4 - 60 * (CAKE_FOOT[cake.art] || .95))}" width="60" height="60"/>` : cake && cake.mine ? `<g transform="translate(0 -18) scale(.86)">${mine}</g>` : "") + `</g>`;
   }
   // Cake Stacks' own cakes (cake-stacks/js/art.js), a frosting colour per height
   const TABLECAKES = [
@@ -535,7 +565,7 @@
     // the ceiling beam, dried herbs and the copper things hanging from it
     s += `<rect x="-4" y="-2" width="${W + 8}" height="20" fill="${WOOD.c}" ${S(2)}/><rect x="-2" y="12" width="${W + 4}" height="5" fill="${WOOD.d}"/><path d="M20,6 H90 M140,8 H230 M280,5 H360" stroke="${WOOD.d}" stroke-width="1.4" stroke-linecap="round"/>`;
     // two bunches of drying herbs, tied with twine, hanging head down
-    [[158, 50, 0], [178, 42, 1]].forEach(([hx, len, i]) => {
+    [[156, 30, 0], [178, 26, 1]].forEach(([hx, len, i]) => {
       s += `<path d="M${hx},17 V28" stroke="#a8743f" stroke-width="1.4"/>`;
       for (let j = 0; j < 5; j++) {
         const ex = hx + (j - 2) * 4.2, ey = 28 + len - Math.abs(j - 2) * 4;
@@ -572,33 +602,51 @@
       `<rect x="30" y="84" width="96" height="104" fill="none" ${S(1.6)}/>`;
     s += `<path d="M14,198 H142 L148,206 H8Z" fill="${FRAME.l}" ${S(1.6)}/><rect x="8" y="206" width="140" height="7" rx="1" fill="${FRAME.c}" ${S(1.6)}/>` + dimP("M10,213 H146 L142,220 H14Z", .14);
     s += potPlant(44, 202, .85, "#b87048", "herb");
+    // a basket of fresh bread on the sill
+    s += shadowE(80, 203, 22, 2.2) + `<g transform="translate(${f1(80 - 286 * .58)} ${f1(203 - 470 * .58)}) scale(.58)">` + `<path d="M252,470 L256,446 H316 L320,470Z" fill="${HONEY.c}" ${S(1.7)}/><path d="M256,456 H318 M258,464 H318" stroke="${HONEY.d}" stroke-width="1.5"/>` +
+      `<g transform="rotate(-24 270 444)"><rect x="252" y="436" width="44" height="12" rx="6" fill="#d4a04e" ${S(1.5)}/><path d="M260,440 l4,4 M270,439 l4,4 M280,439 l4,4" stroke="#a8743f" stroke-width="1.5" stroke-linecap="round"/></g>` +
+      `<ellipse cx="300" cy="444" rx="15" ry="10" fill="#c98a52" ${S(1.5)}/><path d="M292,440 Q300,436 308,440" stroke="#8a5a3a" stroke-width="1.5" fill="none"/><path d="M252,446 H320" ${S(1.6)}/></g>`;
     s += `<path d="M110,202 V188 H124 V202Z" fill="#efe4cc" ${S(1.5)}/><path d="M110,193 H124" stroke="#4f6688" stroke-width="2.2"/><path d="M124,191 C130,191 130,199 124,199" fill="none" ${S(1.5)}/>`;
     // the curtains, tied back, stirring a little; the valance over them (tap to change it)
-    s += `<g class="${anim}rf-stir"><path d="M10,60 H30 C30,90 36,120 40,150 C34,170 30,196 26,214 H10Z" fill="url(#${pC})" ${S(1.7)}/><path d="M18,64 C18,110 22,160 18,212 M24,150 C26,180 22,200 22,212" fill="none" stroke="#3a2a1a" stroke-width="1.5" opacity=".14"/></g>` +
-      `<path d="M26,146 C32,150 38,152 44,150" fill="none" stroke="#b8643e" stroke-width="3" stroke-linecap="round"/>`;
-    s += `<g class="${anim}rf-stir"><path d="M148,60 H128 C128,90 122,120 118,150 C124,170 128,196 132,214 H148Z" fill="url(#${pC})" ${S(1.7)}/><path d="M140,64 C140,110 136,160 140,212" fill="none" stroke="#3a2a1a" stroke-width="1.5" opacity=".16"/></g>` +
-      `<path d="M132,146 C126,150 120,152 114,150" fill="none" stroke="#b8643e" stroke-width="3" stroke-linecap="round"/>`;
+    const tie = (x0, x1, hx) => `<path d="M${x0},145 C${x0 + (x1 - x0) * .3},141 ${x0 + (x1 - x0) * .7},141 ${x1},145 V152 C${x0 + (x1 - x0) * .7},148 ${x0 + (x1 - x0) * .3},148 ${x0},152Z" fill="#b8643e" ${S(1.2)}/>` +
+      `<path d="M${x0},148.5 C${x0 + (x1 - x0) * .4},145.5 ${x0 + (x1 - x0) * .6},145.5 ${x1},148.5" fill="none" stroke="#d48a62" stroke-width="1.1"/><circle cx="${hx}" cy="148.5" r="2.6" fill="#c9a050" ${S(1.1)}/>`;
+    s += `<g class="${anim}rf-stir"><path d="M10,60 H34 C33,92 28,124 22,148 C26,170 30,196 30,214 H10Z" fill="url(#${pC})" ${S(1.7)}/>` +
+      `<path d="M18,64 C18,100 16,128 15,145 M16,154 C18,180 20,200 20,212 M27,70 C26,100 22,128 20,145" fill="none" stroke="#3a2a1a" stroke-width="1.5" opacity=".14"/>${tie(8, 24, 8)}</g>`;
+    s += `<g class="${anim}rf-stir"><path d="M148,60 H124 C125,92 130,124 136,148 C132,170 130,196 132,214 H148Z" fill="url(#${pC})" ${S(1.7)}/>` +
+      `<path d="M140,64 C140,100 142,128 143,145 M142,154 C140,180 138,200 139,212 M131,70 C132,100 136,128 138,145" fill="none" stroke="#3a2a1a" stroke-width="1.6" opacity=".16"/>${tie(134, 150, 150)}</g>`;
     s += `<g data-slot="awning" data-hop="awning">${awning(aw)}</g>`;
 
     // the shelves: up top, jars, books and a trailing ivy; below, Rosie's tins (The Usual), the teapot (Spot of Tea),
     // the chocolates (Sweet Sleuth) and the cookie box (Cookie Box)
     const S1 = 116, S2 = 198;
     s += `<g data-slot="shelves">${shelfPlank(sv, 188, S1, 194)}${shelfPlank(sv, 188, S2, 194)}</g>`;
-    s += pantryJar(204, S1 - 5, 18, 30, "#efe4cc", "#c49a6c") + pantryJar(225, S1 - 5, 17, 24, "#d8c08e", "#c9a050") + pantryJar(245, S1 - 5, 15, 28, "#8a5a3a", "#b87048");
+    s += pantryJar(204, S1 - 5, 18, 30, "#efe4cc", "#c49a6c", "wheat") + pantryJar(225, S1 - 5, 17, 24, "#e6d8b8", "#c9a050", "cube") + pantryJar(245, S1 - 5, 15, 28, "#8a5a3a", "#b87048", "bean");
     s += books(258, S1 - 5, [[8, 30, "#4f6688"], [7, 34, "#b85a4a"], [9, 28, "#7d8f55"], [8, 30, "#d4a843", -16]]);
     s += bookFlat(304, S1 - 5, 32, 6, "#8a5a7a") + bookFlat(306, S1 - 11, 28, 6, "#7d97b5") + potPlant(320, S1 - 17, .62, "#c98a62");
     s += vine(368, S1 - 12, 96, 6, 1.05, 9) + potPlant(366, S1 - 5, .8, "#b87048");
-    s += `<g data-slot="tins" data-hop="tins">${tinSet(tn, 214, S2 - 5, .35, 22)}</g>`;
+    s += `<g data-slot="tins" data-hop="tins">${tinSet(tn, 222, S2 - 5, .35, 21)}</g>`;
     const steam = `<path class="rm-steam" d="M50,60 C38,44 58,32 46,14" fill="none" stroke="#efe4cc" stroke-width="9" stroke-linecap="round"/><path class="rm-steam b" d="M76,58 C64,42 84,30 72,12" fill="none" stroke="#efe4cc" stroke-width="9" stroke-linecap="round"/>`;
-    s += `<g data-slot="teapot" data-hop="teapot">${teapot(tp, pT, 272, S2 - 5, .24, steam)}</g>`;
-    const SY = S2 - 5;
-    s += `<rect x="304" y="${SY - 28}" width="28" height="20" rx="2" fill="#8a5a7a" ${S(1.5)}/><path d="M302,${SY} L304,${SY - 13} H334 L336,${SY}Z" fill="${WOOD.c}" ${S(1.6)}/>` +
-      [310, 319, 328].map((x, i) => `<circle cx="${x}" cy="${SY - 12}" r="4" fill="${["#5a3e2a", "#d8a874", "#8a5a3a"][i]}" ${S(1.2)}/>`).join("") + `<rect x="312" y="${SY - 22}" width="12" height="5" fill="#c9a050"/>`;
+    s += `<g data-slot="teapot" data-hop="teapot">${teapot(tp, pT, 279, S2 - 5, .24, steam)}</g>`;
+    const SY = S2 - 5, K0 = 307, T0 = 345;
+    // Sweet Sleuth's box of chocolates: the lid with its ribbon propped behind, three truffles in paper cups
+    s += `<g transform="rotate(-7 ${K0 + 15} ${SY - 10})"><rect x="${K0 + 1}" y="${SY - 36}" width="28" height="25" rx="2" fill="#8a5a7a" ${S(1.5)}/><rect x="${K0 + 4}" y="${SY - 33}" width="22" height="19" rx="1" fill="none" stroke="#a8879c" stroke-width="1.2"/>` +
+      `<path d="M${K0 + 15},${SY - 36} V${SY - 11} M${K0 + 1},${SY - 24} H${K0 + 29}" stroke="#d4a843" stroke-width="2.4"/>` +
+      `<path d="M${K0 + 15},${SY - 24} C${K0 + 9},${SY - 31} ${K0 + 7},${SY - 22} ${K0 + 15},${SY - 24} C${K0 + 23},${SY - 31} ${K0 + 25},${SY - 22} ${K0 + 15},${SY - 24}Z" fill="#d4a843" ${S(1.1)}/></g>` +
+      `<rect x="${K0}" y="${SY - 12}" width="30" height="4" fill="#5f3e50" ${S(1.3)}/>` +
+      [[K0 + 6, "#5a3e2a", "#d8a874"], [K0 + 15, "#d8a874", "#8a5a3a"], [K0 + 24, "#8a5a3a", "#efe4cc"]].map(([x, c, d]) =>
+        `<path d="M${x - 4.6},${SY - 11} L${x - 3.6},${SY - 7} H${x + 3.6} L${x + 4.6},${SY - 11}Z" fill="#c9b994" ${S(1)}/><path d="M${x - 4},${SY - 10.5} C${x - 4},${SY - 17.5} ${x + 4},${SY - 17.5} ${x + 4},${SY - 10.5}Z" fill="${c}" ${S(1.2)}/>` +
+        `<path d="M${x - 2.4},${SY - 14} q1.2,-1.4 2.4,0 t2.4,0" fill="none" stroke="${d}" stroke-width="1.1" stroke-linecap="round"/>`).join("") +
+      `<rect x="${K0}" y="${SY - 9}" width="30" height="9" rx="1" fill="#8a5a7a" ${S(1.5)}/><path d="M${K0 + 2},${SY - 4.5} H${K0 + 28}" stroke="#d4a843" stroke-width="1.4"/>` + shadowE(K0 + 15, SY, 16, 1.6);
+    // Cookie Box's tin: the round lid leaning on the wall behind, cookies peeking over the rim
     const cb = api.uid("cbox");
-    s += `<defs><clipPath id="${cb}"><rect x="340" y="${SY - 48}" width="28" height="30"/></clipPath></defs>` +
-      `<g clip-path="url(#${cb})"><g class="${anim}rm-peek"><circle cx="354" cy="${SY - 21}" r="9" fill="#c98a52" ${S(1.4)}/><path d="M350,${SY - 24} l1.5,1 M356,${SY - 20} l1.5,1" stroke="#5a3e2a" stroke-width="2" stroke-linecap="round"/></g></g>` +
-      `<rect x="340" y="${SY - 19}" width="28" height="19" rx="2" fill="#c98478" ${S(1.5)}/><path d="M342,${SY - 13} H366" stroke="#efe4cc" stroke-width="1.6"/>` +
-      `<path d="M340,${SY - 19} L334,${SY - 32} L360,${SY - 37} L368,${SY - 19}" fill="#ad6a5f" ${S(1.5)}/>`;
+    s += `<ellipse cx="${T0 + 19}" cy="${SY - 27}" rx="14" ry="12" fill="#66809e" ${S(1.5)}/><ellipse cx="${T0 + 19}" cy="${SY - 27}" rx="10" ry="8.4" fill="#7d97b5" stroke="#efe4cc" stroke-width="1.3"/>` +
+      `<path d="M${T0 + 19},${SY - 31.5} C${T0 + 22},${SY - 29} ${T0 + 22},${SY - 25} ${T0 + 19},${SY - 22.5} C${T0 + 16},${SY - 25} ${T0 + 16},${SY - 29} ${T0 + 19},${SY - 31.5}Z M${T0 + 14.5},${SY - 27} C${T0 + 17},${SY - 30} ${T0 + 21},${SY - 30} ${T0 + 23.5},${SY - 27} C${T0 + 21},${SY - 24} ${T0 + 17},${SY - 24} ${T0 + 14.5},${SY - 27}Z" fill="#efe4cc"/>` +
+      `<defs><clipPath id="${cb}"><rect x="${T0}" y="${SY - 44}" width="28" height="28"/></clipPath></defs>` +
+      `<g clip-path="url(#${cb})"><g class="${anim}rm-peek"><circle cx="${T0 + 9}" cy="${SY - 18}" r="7.5" fill="#c98a52" ${S(1.3)}/><circle cx="${T0 + 19}" cy="${SY - 20}" r="7.5" fill="#d4a04e" ${S(1.3)}/>` +
+      `<path d="M${T0 + 6},${SY - 21} l1.6,.8 M${T0 + 11},${SY - 18} l1.6,.8 M${T0 + 17},${SY - 23} l1.6,.8 M${T0 + 21},${SY - 19} l1.6,.8" stroke="#5a3e2a" stroke-width="2" stroke-linecap="round"/></g></g>` +
+      `<rect x="${T0}" y="${SY - 17}" width="28" height="17" rx="3" fill="#7d97b5" ${S(1.5)}/><rect x="${T0}" y="${SY - 17}" width="28" height="4" rx="1.5" fill="#66809e" ${S(1.2)}/>` +
+      `<path d="M${T0 + 2},${SY - 6} q2.3,-2.6 4.6,0 t4.6,0 t4.6,0 t4.6,0 t4.6,0" fill="none" stroke="#efe4cc" stroke-width="1.3"/>` +
+      `<path d="M${T0 + 22},${SY - 12} V${SY - 2}" stroke="#3a2a1a" stroke-width="3" opacity=".12"/>` + shadowE(T0 + 14, SY, 15, 1.6);
 
     // the apron on its peg (tap to change)
     s += `<g data-slot="apron" data-hop="apron"><g class="${anim}rm-sway">${apron(ap, pA, 364, 214, .7)}</g></g>`;
@@ -612,8 +660,7 @@
     s += shadowE(80, 424, 72, 6) + `<g data-slot="oven" data-hop="oven">${oven(ov, api, anim)}</g>`;
     s += `<g transform="rotate(-9 146 452)"><path d="M146,446 V318" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M146,446 V318" stroke="${HONEY.l}" stroke-width="4" stroke-linecap="round"/>` +
       `<path d="M124,404 C124,398 168,398 168,404 C170,432 164,452 158,456 H134 C128,452 122,432 124,404Z" fill="${HONEY.c}" ${S(1.8)}/>` +
-      `<circle cx="146" cy="424" r="17" fill="#d8a874" ${S(1.6)}/><circle cx="146" cy="424" r="13" fill="#b85a4a"/><circle cx="146" cy="424" r="10" fill="#ecd28a" opacity=".85"/>` +
-      `<circle cx="140" cy="420" r="3" fill="#b85a4a" ${S(1)}/><circle cx="152" cy="422" r="3" fill="#b85a4a" ${S(1)}/><circle cx="145" cy="430" r="3" fill="#b85a4a" ${S(1)}/>${leafR(148, 416, -30, .5, GR.mid)}</g>`;
+      `<path d="M130,420 C136,410 156,410 162,420 M134,436 C140,428 152,428 158,436" fill="none" stroke="#efe4cc" stroke-width="2.6" stroke-linecap="round" opacity=".55"/><path d="M146,402 V454" stroke="${HONEY.d}" stroke-width="1.4" opacity=".6"/></g>`;
 
     // the display counter: a walnut counter with a glass front and three cake stands (tap a stand to change its cupcake)
     const CX = 162, CY = 288, CW = 218;
@@ -630,7 +677,7 @@
       [[CX + 12, CX + CW / 2 - 4], [CX + CW / 2 + 4, CX + CW - 12]].map(([a, b]) => `<rect x="${a}" y="${CY + 108}" width="${b - a}" height="26" rx="2" fill="${WOOD.d}" ${S(1.5)}/><rect x="${(a + b) / 2 - 10}" y="${CY + 119}" width="20" height="4" rx="2" fill="#c9a050" ${S(1.1)}/>`).join("") +
       `<rect x="${CX}" y="${426}" width="${CW}" height="6" fill="#4a3424"/>`;
     // a tea towel left over the counter's edge
-    s += `<path d="M${CX + 6},${CY - 2} H${CX + 30} L${CX + 32},${CY + 40} C${CX + 24},${CY + 44} ${CX + 12},${CY + 42} ${CX + 6},${CY + 44}Z" fill="#efe4cc" ${S(1.5)}/><path d="M${CX + 7},${CY + 30} H${CX + 31} M${CX + 7},${CY + 34} H${CX + 31}" stroke="#b85a4a" stroke-width="1.8"/>`;
+    s += `<path d="M${CX - 2},${CY - 2} H${CX + 17} L${CX + 18},${CY + 34} C${CX + 13},${CY + 37} ${CX + 5},${CY + 36} ${CX - 2},${CY + 38}Z" fill="#efe4cc" ${S(1.5)}/><path d="M${CX - 1},${CY + 25} H${CX + 17.5} M${CX - 1},${CY + 29} H${CX + 17.5}" stroke="#b85a4a" stroke-width="1.8"/><path d="M${CX + 10},${CY + 2} V${CY + 34}" stroke="#3a2a1a" stroke-width="1.2" opacity=".12"/>`;
     // on the counter: the treat, a plushie keeping watch, the mixing bowl with its whisk going round
     s += `<g data-slot="treat" data-hop="treat">${treat(tr.id, 210, CY - 6, 1)}</g>`;
     s += `<svg x="236" y="${CY - 64}" width="52" height="62" viewBox="-34 -50 268 306" overflow="visible">${api.plush("lion").replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
@@ -646,10 +693,6 @@
       `<path d="M38,${TY} V${TY + 7} C38,${TY + 16} 174,${TY + 16} 174,${TY + 7} V${TY}Z" fill="${HONEY.d}" ${S(1.8)}/><ellipse cx="106" cy="${TY}" rx="68" ry="11" fill="${HONEY.c}" ${S(1.9)}/><path d="M50,${TY - 2} C70,${TY - 8} 100,${TY - 9} 120,${TY - 8}" stroke="${HONEY.l}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     s += `<g data-slot="cake" data-hop="cake">${tableCake(tc, 84, TY + 2, 84)}</g>`;
     s += `<rect x="128" y="${TY - 24}" width="34" height="22" rx="3" fill="#7d97b5" ${S(1.6)}/><path d="M134,${TY - 24} C134,${TY - 33} 156,${TY - 33} 156,${TY - 24}" fill="none" ${S(1.8)}/><path d="M128,${TY - 15} H162" ${S(1.3)}/><rect x="142" y="${TY - 18}" width="6" height="6" rx="1" fill="#c9a050" ${S(1.1)}/>`;
-    // a basket of bread by the counter, and a sack of flour in the corner
-    s += shadowE(286, 472, 34, 5) + `<path d="M252,470 L256,446 H316 L320,470Z" fill="${HONEY.c}" ${S(1.7)}/><path d="M256,456 H318 M258,464 H318" stroke="${HONEY.d}" stroke-width="1.5"/>` +
-      `<g transform="rotate(-24 270 444)"><rect x="252" y="436" width="44" height="12" rx="6" fill="#d4a04e" ${S(1.5)}/><path d="M260,440 l4,4 M270,439 l4,4 M280,439 l4,4" stroke="#a8743f" stroke-width="1.5" stroke-linecap="round"/></g>` +
-      `<ellipse cx="300" cy="444" rx="15" ry="10" fill="#c98a52" ${S(1.5)}/><path d="M292,440 Q300,436 308,440" stroke="#8a5a3a" stroke-width="1.5" fill="none"/><path d="M252,446 H320" ${S(1.6)}/>`;
     s += shadowE(366, 600, 44, 8, .2) + `<path d="M334,${H + 4} C326,${H - 12} 326,${H - 38} 332,${H - 60} C334,${H - 70} 340,${H - 76} 344,${H - 80} L336,${H - 90} H388 L380,${H - 80} C384,${H - 76} 392,${H - 70} 394,${H - 60} C398,${H - 38} 398,${H - 12} 392,${H + 4}Z" fill="#e6d8b8" ${S(1.9)}/>` +
       `<path d="M378,${H - 78} C384,${H - 60} 388,${H - 30} 384,${H + 4} H392 C398,${H - 12} 398,${H - 38} 394,${H - 60} C392,${H - 70} 386,${H - 76} 380,${H - 80}Z" fill="#3a2a1a" opacity=".12"/>` +
       `<path d="M340,${H - 80} H384" stroke="#b8643e" stroke-width="2.4"/><path d="M362,${H - 14} V${H - 50} M362,${H - 44} l-6,-6 M362,${H - 44} l6,-6 M362,${H - 34} l-6,-6 M362,${H - 34} l6,-6 M362,${H - 24} l-6,-6 M362,${H - 24} l6,-6" stroke="#b8643e" stroke-width="1.8" stroke-linecap="round"/>`;
@@ -719,7 +762,7 @@
       const a = (k) => (!red && pop === k);
       let s = `<svg viewBox="0 0 300 ${VH}" role="img" aria-label="Your cupcake">`;
       // the wall: the Bakery's own wall, a cream-tiled backsplash behind the counter, a window and a shelf of sprinkle jars when there is room
-      const wo = host.pick("wall"), tile = WALLS.find((w) => w.id === "tile");
+      const wo = host.pick("wall"), tile = { kind: "tile", b: "#ece0c4", s: "#d0c19c", l: "#f5ecd6" };
       s += `<defs><clipPath id="bk-clip"><rect x="1.5" y="1.5" width="297" height="${CT}" rx="10"/></clipPath></defs><g clip-path="url(#bk-clip)">${wallR(wo, "bk-wp", 0, 0, 300, CT + 2)}`;
       const by = Math.max(14, CT - 150);
       s += wallR(tile, "bk-tp", 0, by, 300, CT - by + 2) + `<path d="M0,${by} H300" ${S(1.8)}/>` + dimP(`M240,0 H300 V${CT} H252Z`, .12);
