@@ -326,7 +326,7 @@
   }
 
   // ---------- the garland under the beam: a string from x0 to x1, sagging ----------
-  function garland(id, x0 = 176, x1 = W + 6, y0 = 20, sag = 14, k = 1) {
+  function garland(id, x0 = 176, x1 = W + 6, y0 = 18, sag = 9, k = 1) {
     const mid = (x0 + x1) / 2, half = (x1 - x0) / 2, yAt = (x) => y0 + sag * (1 - Math.pow((x - mid) / half, 2));
     const pal = ["#c98478", "#d4a843", "#8fa07a", "#7d97b5", LINEN], str = `M${x0},${y0} Q${mid},${y0 + sag * 2} ${x1},${y0}`;
     let s = id === "leaves" ? `<path d="${str}" fill="none" stroke="#7d8a6a" stroke-width="${2.4 * k}"/>` : `<path d="${str}" fill="none" stroke="#6a4a34" stroke-width="${1.4 * k}"/>`;
@@ -372,6 +372,30 @@
   const MARK = `<svg viewBox="0 0 60 46" width="56" height="43" aria-hidden="true"><path d="M40,12 V4 H47 V18" fill="#a8743f" ${S(2)}/><path d="M6,22 L30,4 L54,22Z" fill="#b8643e" ${S(2.2)}/>` +
     `<rect x="11" y="21" width="38" height="21" rx="1" fill="#ece0c4" ${S(2.2)}/><path d="M25,42 V31 C25,27 35,27 35,31 V42" fill="#8a5a3a" ${S(2)}/><rect x="14.5" y="26" width="7" height="7" rx="1" fill="#cfe3e6" ${S(1.6)}/><rect x="38.5" y="26" width="7" height="7" rx="1" fill="#cfe3e6" ${S(1.6)}/></svg>`;
 
+  // leafy(cx, cy, rx, ry, fill, seed, dark): a far tree or bush as a LEAFY silhouette, never a round blob (Jaime hates
+  // circle foliage): an uneven outline of pointed leaf tips, with a few leaf strokes inside in a darker green
+  function leafy(cx, cy, rx, ry, fill, seed = 1, dark) {
+    const n = Math.max(9, Math.round((rx + ry) / 3)), pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2, wob = 1 + .12 * Math.sin(i * 2.7 + seed * 1.9) + .06 * Math.cos(i * 5.1 + seed);
+      const flat = Math.sin(a) > .55 ? .86 : 1;   // a flatter underside
+      pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob * flat]);
+    }
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      // dip in between the tips, toward the middle: each tip reads as a pointed leaf
+      const ix = mx + (cx - mx) * .16, iy = my + (cy - my) * .16;
+      d += ` Q${ix.toFixed(1)},${iy.toFixed(1)} ${q[0].toFixed(1)},${q[1].toFixed(1)}`;
+    }
+    let s = `<path d="${d}Z" fill="${fill}"/>`;
+    if (dark) for (let i = 0; i < Math.round(n / 3); i++) {
+      const a = i * 2.39 + seed, r = .55 * Math.sqrt((i + .5) / (n / 3)), x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r;
+      s += `<path d="M${x.toFixed(1)},${y.toFixed(1)} q${(rx * .12).toFixed(1)},${(-ry * .14).toFixed(1)} ${(rx * .24).toFixed(1)},${(-ry * .05).toFixed(1)}" fill="none" stroke="${dark}" stroke-width="${Math.max(1, rx / 14).toFixed(1)}" stroke-linecap="round"/>`;
+    }
+    return s;
+  }
+
   // ---------- small wall things that are not slots (the lived-in wall) ----------
   // a botanical print: a fern frond on old paper
   const botanical = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PAPER}"/><path d="M${x + w / 2},${y + h - 4} C${x + w / 2 - 2},${y + h * .6} ${x + w / 2 + 2},${y + h * .3} ${x + w / 2 + 1},${y + 5}" fill="none" stroke="#6e7a45" stroke-width="1.2"/>` +
@@ -379,7 +403,7 @@
     `<path d="M${x + 4},${y + h - 6} H${x + w - 4}" stroke="#a89a84" stroke-width="1"/>`;
   // a little landscape painting: hills, a path, a far tree
   const landscape = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d9e2d6"/><path d="M${x},${y + h * .6} Q${x + w * .3},${y + h * .35} ${x + w * .6},${y + h * .55} T${x + w},${y + h * .45} V${y + h} H${x}Z" fill="#9fbf98"/>` +
-    `<path d="M${x},${y + h * .8} Q${x + w * .5},${y + h * .62} ${x + w},${y + h * .78} V${y + h} H${x}Z" fill="#7d9a64"/><circle cx="${x + w * .72}" cy="${y + h * .42}" r="${h * .1}" fill="#5d7a4a"/><path d="M${x + w * .72},${y + h * .5} v${h * .08}" stroke="#5a4636" stroke-width="1.2"/>`;
+    `<path d="M${x},${y + h * .8} Q${x + w * .5},${y + h * .62} ${x + w},${y + h * .78} V${y + h} H${x}Z" fill="#7d9a64"/>${leafy(x + w * .72, y + h * .4, h * .11, h * .12, "#5d7a4a", 3)}<path d="M${x + w * .72},${y + h * .5} v${h * .08}" stroke="#5a4636" stroke-width="1.2"/>`;
   // an oval silhouette (a cut-paper portrait of a little bird)
   const silhouette = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PAPER}"/><path d="M${x + w * .3},${y + h * .7} C${x + w * .25},${y + h * .45} ${x + w * .45},${y + h * .3} ${x + w * .6},${y + h * .38} L${x + w * .78},${y + h * .34} L${x + w * .64},${y + h * .46} C${x + w * .68},${y + h * .62} ${x + w * .55},${y + h * .74} ${x + w * .3},${y + h * .7}Z" fill="#4a4a48"/><path d="M${x + w * .45},${y + h * .72} V${y + h * .82}" stroke="#4a4a48" stroke-width="1.2"/>`;
   // an embroidery hoop with a few stitched flowers
@@ -429,14 +453,14 @@
     // ---------- the ceiling beam, and the garland under it ----------
     s += `<rect x="0" y="0" width="${W}" height="16" fill="${w0}"/><rect x="0" y="12" width="${W}" height="4" fill="${w1}"/><path d="M0,16 H${W}" ${S(1.8)}/>` +
       `<path d="M40,6 H120 M180,8 H260 M300,5 H370" stroke="${w1}" stroke-width="1.4"/>`;
-    s += `<g data-slot="garland" data-hop="garland">${garland(ga.id)}</g>`;
+    s += `<g data-slot="garland" data-hop="garland">${garland(ga.id)}<circle cx="176" cy="18" r="2.6" fill="#c9a050" ${S(1.1)}/></g>`;
 
     // ---------- the window: deep frame, six panes, the view; the sill with a mug and a pot ----------
     s += `<rect x="46" y="64" width="116" height="180" fill="${LINEN}" ${S(2)}/><path d="M48,242 V66 H160" fill="none" stroke="#f8f0de" stroke-width="2.4"/>` +
       `<g clip-path="url(#${cw})"><rect x="58" y="76" width="92" height="156" fill="#cfe3e6"/>` +
       `<g class="${A}c2-cloud"><path d="M70,104 c0,-6 8,-8 11,-4 c2,-6 13,-5 13,1 c5,0 5,6 1,6 h-22 c-5,0 -5,-3 -3,-3z" fill="#eef4f0"/></g>` +
       `<path d="M58,168 Q86,150 112,162 T150,156 V232 H58Z" fill="#9fbf98"/><path d="M58,196 Q100,180 150,192 V232 H58Z" fill="#7d9a64"/>` +
-      `<circle cx="126" cy="150" r="13" fill="#5d7a4a"/><circle cx="116" cy="156" r="9" fill="#6e8a55"/><path d="M126,160 V176" stroke="#5a4636" stroke-width="2"/>` +
+      `<path d="M126,158 V176 M126,166 L120,160" stroke="#5a4636" stroke-width="2"/>` + leafy(118, 156, 10, 9, "#6e8a55", 2) + leafy(127, 148, 13, 12, "#5d7a4a", 5, "#4f6a40") +
       `<path d="M58,232 V76 H64 V226 H150 V232Z" fill="${DIM}" opacity=".12"/></g>` +
       `<path d="M150,76 V232 H58" fill="none" stroke="${LINEN2}" stroke-width="5"/><rect x="58" y="76" width="92" height="156" fill="none" ${S(1.8)}/>` +
       `<path d="M104,76 V232 M58,128 H150 M58,180 H150" stroke="${INK}" stroke-width="4.4"/><path d="M104,77 V231 M59,128 H149 M59,180 H149" stroke="${LINEN}" stroke-width="2.4"/>` +
@@ -459,22 +483,24 @@
         : `M${x1 - 10},58 C${x1 - 12},120 ${x1 - 14},170 ${tx},${tie} M${x1 - 22},58 C${x1 - 22},110 ${x1 - 20},160 ${tx - 4},${tie - 4} M${tx - 2},${tie + 6} C${x1 - 12},${tie + 40} ${x1 - 12},${tie + 66} ${x1 - 12},300`;
       return `<g class="${A}c2-sway${l ? "" : " r"}"><path d="${d}" fill="url(#${pC})" ${S(1.8)}/><path d="${d}" fill="${DIM}" opacity="${l ? .06 : .14}"/>` +
         `<path d="${fold}" fill="none" stroke="${DIM}" stroke-opacity=".22" stroke-width="2"/>` +
-        `<path d="M${tx - 12},${tie - 3} C${tx - 4},${tie + 2} ${tx + 4},${tie + 2} ${tx + 12},${tie - 3} L${tx + 12},${tie + 2} C${tx + 4},${tie + 7} ${tx - 4},${tie + 7} ${tx - 12},${tie + 2}Z" fill="#d4a843" ${S(1.4)}/>` +
-        `<path d="M${tx + (l ? 9 : -9)},${tie + 3} L${tx + (l ? 7 : -7)},${tie + 22} H${tx + (l ? 13 : -13)}Z" fill="#c4a263" ${S(1.2)}/></g>`;
+        // the tieback wraps the curtain's waist from edge to edge, hooked to the wall on the outer side; the tassel hangs from the hook
+        (() => { const a = l ? x0 - 4 : tx - 8, b = l ? tx + 8 : x1 + 4, m = (a + b) / 2, hx = l ? a : b;
+          return `<path d="M${a},${tie - 3} Q${m},${tie + 3} ${b},${tie - 3} L${b},${tie + 3} Q${m},${tie + 9} ${a},${tie + 3}Z" fill="#d4a843" ${S(1.4)}/>` +
+            `<circle cx="${hx}" cy="${tie}" r="3" fill="#c9a050" ${S(1.2)}/><path d="M${hx},${tie + 3} V${tie + 8}" stroke="#a8823a" stroke-width="1.4"/><path d="M${hx - 3},${tie + 8} L${hx},${tie + 24} L${hx + 3},${tie + 8}Z" fill="#c4a263" ${S(1.1)}/>`; })() + `</g>`;
     };
     s += `<g data-slot="curtains" data-hop="curtains">${panel(true)}${panel(false)}<rect x="22" y="51" width="164" height="5" rx="2.5" fill="#c9a050" ${S(1.6)}/>` +
       `<circle cx="22" cy="53.5" r="5" fill="#c9a050" ${S(1.4)}/><circle cx="186" cy="53.5" r="5" fill="#c9a050" ${S(1.4)}/></g>`;
 
     // ---------- the wall of mismatched frames ----------
     s += `<g data-slot="photo" data-hop="photo">${frame(fr.id, 196, 66, 64, 78, (x, y, w, h) => photo(ph, api, x, y, w, h))}</g>`;
-    s += frame("walnut", 272, 40, 40, 54, botanical) + frame("cameo", 324, 46, 38, 48, silhouette) + hoop(292, 126, 17) +
-      frame("gilt", 322, 110, 52, 40, landscape, true, .8);
+    s += frame("walnut", 272, 50, 40, 54, botanical) + frame("cameo", 324, 56, 38, 48, silhouette) + hoop(292, 134, 17) +
+      frame("gilt", 320, 120, 38, 34, landscape, true, .8);
     // a drawing pinned up with tape, a little crooked
     s += `<g transform="rotate(4 210 172)"><rect x="196" y="156" width="34" height="30" fill="${PAPER}" ${S(1.3)}/><path d="M202,178 Q206,166 212,172 T226,168 M204,170 l4,-6 l4,6 M216,164 a3,3 0 1 0 0.1,0" fill="none" stroke="#7d97b5" stroke-width="1.4" stroke-linecap="round"/>` +
       `<rect x="206" y="152" width="14" height="7" fill="#d4a843" opacity=".7"/></g>`;
 
     // ---------- the shelf: the glass play tube up to the beam, the hamster house, the hamster, books, the little picture ----------
-    s += `<path d="M366,178 V16" stroke="${INK}" stroke-width="12"/><path d="M366,178 V16" stroke="#cfe3e6" stroke-width="8.4"/><path d="M363,172 V20" stroke="#eef4f0" stroke-width="1.6"/>` +
+    s += `<path d="M366,182 V16" stroke="${INK}" stroke-width="12"/><path d="M366,182 V16" stroke="#cfe3e6" stroke-width="8.4"/><path d="M363,176 V20" stroke="#eef4f0" stroke-width="1.6"/>` +
       [40, 100, 160].map((y) => `<rect x="359" y="${y}" width="14" height="5" rx="1" fill="#c9a050" ${S(1.2)}/>`).join("");
     s += contact(310, 216, 70, 3) + `<rect x="238" y="206" width="146" height="6" fill="${w2}" ${S(1.6)}/><rect x="238" y="212" width="146" height="6" fill="${w0}" ${S(1.6)}/>` +
       `<path d="M252,218 V232 C252,236 258,236 262,232 M370,218 V232 C370,236 364,236 360,232" fill="none" stroke="#4a4a48" stroke-width="2.4" stroke-linecap="round"/>`;
@@ -482,7 +508,7 @@
     // books: two standing, one lying, a little jar
     s += `<rect x="282" y="172" width="8" height="34" fill="#7d8f55" ${S(1.3)}/><rect x="290" y="178" width="7" height="28" fill="#b85a4a" ${S(1.3)}/><g transform="rotate(14 300 206)"><rect x="297" y="176" width="7" height="30" fill="#4f6688" ${S(1.3)}/></g>` +
       `<path d="M284,180 H288 M292,186 H295" stroke="#e6cc96" stroke-width="1.2"/>`;
-    s += hamHouse(352, 206, 1.45) + `<g data-slot="hamster" data-hop="hamster" data-act="hamster"><g class="${A}c2-bob">${hamster(hm, 326, 206, 34, api)}</g></g>`;
+    s += hamHouse(366, 206, 1.45) + `<rect x="358" y="170" width="16" height="7" rx="1.5" fill="#c9a050" ${S(1.3)}/>` + `<g data-slot="hamster" data-hop="hamster" data-act="hamster"><g class="${A}c2-bob">${hamster(hm, 326, 206, 34, api)}</g></g>`;
     // ivy trailing from the shelf's front edge
     s += `<g class="${A}c2-leaf"><path d="M244,212 C240,228 246,244 240,262 C238,270 242,276 246,282" fill="none" stroke="#5d8a50" stroke-width="1.6"/>` +
       [[242, 224, 30], [245, 240, -30], [240, 256, 40], [244, 272, -20], [246, 282, 10]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0,0 C-5,-2 -6,-8 -1,-11 C3,-8 5,-3 0,0Z" fill="#6e9a52" ${S(1.1)}/></g>`).join("") + `</g>`;
@@ -501,12 +527,13 @@
     // ---------- the bed: headboard against the wall, the foot toward you ----------
     // the posts and the headboard panel (walnut), finials on top
     s += contact(246, 446, 100, 6);
-    s += `<g data-slot="sheets"><rect x="154" y="296" width="12" height="154" fill="${w0}" ${S(2)}/><rect x="326" y="296" width="12" height="154" fill="${w0}" ${S(2)}/>` +
-      `<path d="M156,298 V448 M328,298 V448" stroke="${w2}" stroke-width="2"/>` +
-      `<circle cx="160" cy="292" r="7" fill="${w0}" ${S(1.8)}/><circle cx="332" cy="292" r="7" fill="${w0}" ${S(1.8)}/><path d="M156,289 A4,4 0 0 1 162,286 M328,289 A4,4 0 0 1 334,286" fill="none" stroke="${w2}" stroke-width="1.6"/>` +
-      `<path d="M166,316 C210,298 282,298 326,316 V414 H166Z" fill="${w0}" ${S(2)}/><path d="M176,322 C214,308 278,308 316,322 V408 H176Z" fill="${w1}"/>` +
-      `<path d="M176,322 C214,308 278,308 316,322" fill="none" stroke="${w2}" stroke-width="1.6"/>` +
-      [196, 221, 246, 271, 296].map((x) => `<rect x="${x - 4}" y="${x === 246 ? 312 : x === 221 || x === 271 ? 314 : 318}" width="8" height="${x === 246 ? 96 : x === 221 || x === 271 ? 94 : 90}" fill="${w0}" ${S(1.2)}/><path d="M${x - 3},${x === 246 ? 314 : 318} V406" stroke="${w2}" stroke-width="1.2"/>`).join("") + `</g>`;
+    // the headboard: posts a little taller than the pillows, an arched walnut panel with spindles
+    s += `<g data-slot="sheets"><rect x="154" y="350" width="12" height="100" fill="${w0}" ${S(2)}/><rect x="326" y="350" width="12" height="100" fill="${w0}" ${S(2)}/>` +
+      `<path d="M156,352 V448 M328,352 V448" stroke="${w2}" stroke-width="2"/>` +
+      `<circle cx="160" cy="346" r="7" fill="${w0}" ${S(1.8)}/><circle cx="332" cy="346" r="7" fill="${w0}" ${S(1.8)}/><path d="M156,343 A4,4 0 0 1 162,340 M328,343 A4,4 0 0 1 334,340" fill="none" stroke="${w2}" stroke-width="1.6"/>` +
+      `<path d="M166,364 C210,352 282,352 326,364 V414 H166Z" fill="${w0}" ${S(2)}/><path d="M176,369 C214,360 278,360 316,369 V408 H176Z" fill="${w1}"/>` +
+      `<path d="M176,369 C214,360 278,360 316,369" fill="none" stroke="${w2}" stroke-width="1.6"/>` +
+      [196, 221, 246, 271, 296].map((x) => { const t = x === 246 ? 360 : x === 221 || x === 271 ? 361 : 364; return `<rect x="${x - 4}" y="${t}" width="8" height="${408 - t}" fill="${w0}" ${S(1.2)}/><path d="M${x - 3},${t + 2} V406" stroke="${w2}" stroke-width="1.2"/>`; }).join("") + `</g>`;
     // the pillows, then the quilt: the top lies flat (a trapezoid toward you), the front falls over the edge
     s += `<g data-slot="sheets"><path d="M172,424 C168,400 176,392 196,394 H238 C250,394 252,410 248,426Z" fill="${LINEN}" ${S(1.8)}/><path d="M174,418 C200,424 228,424 248,418 L248,426 H172Z" fill="${LINEN2}"/>` +
       `<path d="M244,426 C240,402 248,392 268,394 H306 C320,394 322,410 318,426Z" fill="#e6dcc4" ${S(1.8)}/><path d="M246,418 C270,424 296,424 318,418 L318,426 H246Z" fill="${LINEN2}"/>` +
@@ -523,9 +550,10 @@
     s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="196" y="363" width="94" height="108" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>` +
       `<path d="M220,466 C214,469 208,469 204,467 M266,466 C272,469 278,469 282,467" fill="none" stroke="${DIM}" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round" pointer-events="none"/>`;
     // the hat on the left bedpost's finial, swinging a little
-    s += `<g data-slot="hat" data-hop="hat"><g class="${A}c2-swing" style="transform-origin:160px 290px"><g transform="translate(160 298) rotate(-8) scale(.82)">${mute(hat(ht.id))}</g></g></g>`;
+    s += `<g data-slot="hat" data-hop="hat"><g class="${A}c2-swing" style="transform-origin:160px 344px"><g transform="translate(160 352) rotate(-8) scale(.82)">${mute(hat(ht.id))}</g></g></g>`;
 
     // ---------- the nightstand under the window: a lamp, the snack, the drawer with a sock ----------
+    s += `<g transform="translate(0 -64)">`;
     s += contact(84, 548, 46, 4) + `<rect x="40" y="440" width="88" height="7" fill="${o2}" ${S(1.8)}/><rect x="44" y="447" width="80" height="86" fill="${o0}" ${S(1.8)}/>` +
       `<rect x="44" y="447" width="9" height="86" fill="${o2}" opacity=".5"/><rect x="116" y="447" width="8" height="86" fill="${o1}" opacity=".6"/>` +
       `<rect x="52" y="456" width="62" height="28" fill="${o0}" ${S(1.4)}/><circle cx="83" cy="470" r="2.6" fill="#c9a050" ${S(1.1)}/>` +
@@ -535,7 +563,7 @@
     s += `<path d="M58,440 L60,422 H68 L70,440Z" fill="#c9a050" ${S(1.4)}/><path d="M64,422 V400" stroke="#a8823a" stroke-width="2"/><path d="M50,402 L54,382 H74 L78,402Z" fill="#d4a843" ${S(1.6)}/>` +
       `<path d="M56,384 L54,400 M62,383 V401 M68,383 V401 M74,384 L76,400" stroke="#b8902e" stroke-width="1.1"/>`;
     s += `<g data-slot="sock" data-hop="sock">${mute(sock(sk, 92, 482))}</g><path d="M52,484 H114" fill="none" ${S(1.4)}/>`;
-    s += `<g data-slot="snack" data-hop="snack">${mute(snack(sn.id, 100, 441, .82))}</g>`;
+    s += `<g data-slot="snack" data-hop="snack">${mute(snack(sn.id, 100, 441, .82))}</g></g>`;
 
     // ---------- the slippers, the corner, a tall plant ----------
     // slippers on the rug, one a little turned
