@@ -125,6 +125,19 @@
       }
     }
   }
+  // Mr. Picky round 1, a fuller cavern midground: timber prop sets with lanterns, the miners' tools, groves of tall
+  // glowing mushrooms, parked carts of gems, and great crystal formations further out, so every distance has something
+  const caveOK = (i) => { const s = seg(i), z = s.zone; return !s.deck && !s.lake && (z === "grotto" || z === "approach" || z === "works" || z === "sparkle"); };
+  for (let i = at.grotto + 8, n = 0; i < at.exit - 6; i += 26, n++) {
+    if (!caveOK(i)) continue;
+    const sd = n % 2 ? 1 : -1, s = seg(i);
+    S(i, "mn_tprop", sd > 0 && s.rail ? 2.45 : sd * 1.78, { ph: i * 0.7 });
+    if (n % 3 === 1) S(i + 11, "mn_tools", sd > 0 ? -2.3 : (seg(i + 11).rail ? 2.7 : 2.3));
+    if (n % 2 === 0) S(i + 5, "mn_mushg" + (n % 4 ? 1 : 0), -sd * (3.4 + rnd() * 2), { ph: rnd() * 6 });
+    if (n % 4 === 2) S(i + 17, "pcart", -2.5, { col: n % 3 });
+    S(i + 13, "bigx" + (n % 2), (n % 3 ? -1 : 1) * (6 + rnd() * 3.5), { ph: rnd() * 6 });
+    if (n % 2) S(i + 20, CAVE[n % 4], (n % 4 < 2 ? 1 : -1) * (4.2 + rnd() * 2.5), { ph: rnd() * 6 });
+  }
   // lantern posts along the cavern road (they sway a little), and pines + lamps outside
   for (let i = at.grotto; i < at.exit; i += 18) { const z = seg(i).zone; if (z === "geode" || z === "shaft" || seg(i).deck) continue; S(i, "lamp", seg(i).rail ? -1.55 : (i % 36 ? -1.55 : 1.55), { ph: i }); }
   // the mine camp: the office (its clock and bell), crates of gems, parked carts, the gem flume, the welcome sign
@@ -143,6 +156,7 @@
     if (k % 4 === 2) S(i, "lamp", 1.5, { ph: i });
     if (k % 5 === 3) S(i, "mush" + (k % 2), -1.45, { ph: i });
   }
+  for (let i = at.shaft + 4, n = 0; i < at.shore - 10; i += 14, n++) S(i, "mn_spire" + (n % 2), 3.6 + ((n * 7) % 5) * 1.1, { ph: n * 1.3 });   // crystal spires rising out of the depths
   S(at.shaft + 120, "dsign0", -1.55); S(at.shaft + 240, "dsign1", -1.55);   // how far down you are, by the column
   // THE UNDERGROUND LAKE: the trestle's legs and lanterns, the gates at each end, crystal islands on the water
   for (let k = 0; k <= TRESTLE.len; k += 4) { S(TRESTLE.a + k, "tleg", -1.14, { n: k }); S(TRESTLE.a + k, "tleg", 1.14, { n: k }); }
