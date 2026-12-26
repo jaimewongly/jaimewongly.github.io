@@ -662,7 +662,15 @@
     if (o.top === "scallop") { f += `<rect x="${SX - 3}" y="${top - 6}" width="${SW + 6}" height="9" fill="${o.wood}" ${LS(1.8)}/>`; for (let i = 0; i < 8; i++) f += `<path d="M${SX + 6 + i * (SW - 12) / 8},${top + 8} a${(SW - 12) / 16},${(SW - 12) / 16} 0 0 0 ${(SW - 12) / 8},0Z" fill="${o.wood}" stroke="${o.carve}" stroke-width="1.2"/>`; }
     return f;
   }
-  const upBook2 = (x, base, w, h, c, band) => `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${c}" ${LS(1.3)}/><path d="M${x + 2},${base - h + 6} H${x + w - 2} M${x + 2},${base - 8} H${x + w - 2}" stroke="${band}" stroke-width="1.6" opacity=".85"/><rect x="${x + w - 3}" y="${base - h}" width="3" height="${h}" fill="#3a2a1a" opacity=".12"/>`;
+  // a book standing on the shelf: a spine with a rounded head cap, raised bands, a title label with lettering marks, a light
+  // edge and a shaded edge; every third book gets a gilt ornament instead of the label so the rows aren't all alike
+  const upBook2 = (x, base, w, h, c, band) => { const v = Math.round(x) % 3, t = base - h;
+    return `<path d="M${x},${base} V${t + 2} Q${x + w / 2},${t - 1.4} ${x + w},${t + 2} V${base}Z" fill="${c}" ${LS(1.3)}/>` +
+      `<rect x="${x + 1.2}" y="${t + 3}" width="1.6" height="${h - 5}" fill="#fff6e0" opacity=".22"/><rect x="${x + w - 3}" y="${t + 2}" width="2.4" height="${h - 3}" fill="#3a2a1a" opacity=".16"/>` +
+      `<path d="M${x + 1},${t + 5} H${x + w - 1} M${x + 1},${t + 7.6} H${x + w - 1} M${x + 1},${base - 5} H${x + w - 1}" stroke="${band}" stroke-width="1.2" opacity=".9"/>` +
+      (v === 1 ? `<path d="M${x + w / 2},${t + h * .36} l${w * .26},${h * .08} l${-w * .26},${h * .08} l${-w * .26},${-h * .08}Z" fill="${band}" opacity=".9"/><circle cx="${x + w / 2}" cy="${t + h * .44}" r=".9" fill="${c}"/>`
+        : `<rect x="${x + 2.2}" y="${t + h * .3}" width="${w - 4.4}" height="${Math.min(12, h * .26)}" rx="1" fill="#efe4cc" opacity=".92"/>` +
+          `<path d="M${x + 3.6},${t + h * .3 + 3} H${x + w - 3.6} M${x + 4.4},${t + h * .3 + 6} H${x + w - 4.4}" stroke="#7a4e32" stroke-opacity=".55" stroke-width=".9"/>`); };
   // rugs (refined): a kilim first, then the shared rugs recoloured
   // every rug pick is the shared rug kit (REFINED.md "Rugs"): a woven rug lying flat in the room's perspective with border,
   // motifs, fringe on both ends, weave and its own shadow; the braided one is the kit's round rag rug. rx/ry are the old
@@ -799,7 +807,7 @@
         `<path d="M-400,240 H700 M-400,292 H700 M-400,346 H700" stroke="#a8743f" stroke-width="1.8"/>` + [[10, 214], [120, 222], [230, 216], [40, 266], [190, 272], [300, 262], [80, 318], [250, 322]].map(([x, y]) => `<path d="M${x},${y} c14,-4 28,-4 42,0 M${x + 8},${y + 6} c10,-3 20,-3 28,0" fill="none" stroke="#b07c48" stroke-width="1.3"/>`).join("") +
         `<path d="M60,${CY + 30} L76,200 H284 L300,${CY + 30}Z" fill="#efe4cc" ${S(1.8)}/><path d="M64,${CY + 20} L78,206 H282 L296,${CY + 20}" fill="none" stroke="#c98478" stroke-width="2" stroke-dasharray="4 3"/>` + Array.from({ length: 13 }, (_, k) => `<path d="M${78 + k * 17},${CY + 26} l3,-3 l3,3 l-3,3Z" fill="#7d97b5"/>`).join("") +
         // little cups hanging on hooks under the shelf, a pinned recipe card, a plate of biscuits and a spoon on the table
-        [[84, "#7d97b5"], [118, "#c98478"], [204, "#a3b58e"]].map(([x, c]) => `<path d="M${x},${SH + 12} v6 a3,3 0 1 1 -3,3" fill="none" stroke="#4a4a48" stroke-width="1.6"/>` +
+        [[84, "#7d97b5"], [118, "#c98478"], [161, "#d4a843"], [204, "#a3b58e"]].map(([x, c]) => `<path d="M${x},${SH + 12} v6 a3,3 0 1 1 -3,3" fill="none" stroke="#4a4a48" stroke-width="1.6"/>` +
           `<g transform="translate(${x - 1.5} ${SH + 24.6}) rotate(-84) translate(-13.4 -8.5)"><path d="M10,4.6 C16,4 16.4,13 9.4,12.4" fill="none" stroke="${INK}" stroke-width="3.6"/><path d="M10,4.6 C16,4 16.4,13 9.4,12.4" fill="none" stroke="${c}" stroke-width="1.6"/>` +
             `<path d="M-10,2 H10 C10,14 5,18 0,18 C-5,18 -10,14 -10,2Z" fill="${c}" ${S(1.5)}/><path d="M-10,2 H10" stroke="#efe4cc" stroke-width="1.6"/><path d="M-6,8 q3,-3 6,0 q3,3 6,0" fill="none" stroke="#efe4cc" stroke-opacity=".7" stroke-width="1"/></g>`).join("") +
         `<g transform="rotate(-4 40 -40)"><rect x="22" y="-60" width="40" height="30" fill="#f5ecd6" ${S(1.4)}/><rect x="22" y="-60" width="40" height="6" fill="#a3b58e"/><path d="M26,-57 H44" stroke="#efe4cc" stroke-width="1.4"/>` +
@@ -822,7 +830,7 @@
         `<g transform="translate(${CX} ${CY}) scale(1.18)" id="bn-cup">${bigCup(t, host.api.uid, full)}` +
         `<g class="bn-rip" id="bn-rip" style="transform-origin:-22px -59px"><ellipse cx="-22" cy="-59" rx="12" ry="3" fill="none" stroke="#fffaf0" stroke-width="2"/></g>` +
         `<g id="bn-cubes"></g>` +
-        `<g class="${host.reduced ? "" : "bn-steam2"}" id="bn-steam" style="opacity:${full ? 1 : 0}"><path d="M-12,-82 C-20,-92 -4,-100 -12,-112 M12,-82 C4,-92 20,-100 12,-112" fill="none" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/></g></g>` +
+        `<g class="${host.reduced ? "" : "bn-steam2"}" id="bn-steam" style="opacity:${full ? 1 : 0}"><path d="M-12,-84 C-19,-92 -5,-99 -11,-108 C-15,-113 -9,-118 -12,-122 M12,-84 C5,-92 19,-99 13,-108 C9,-113 15,-118 12,-122 M0,-88 C-5,-95 5,-100 0,-108" fill="none" stroke="#efe6d4" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g></g>` +
         `<path class="bn-stream" id="bn-stream" d="M150,160 C155,168 158,176 159,187" fill="none" stroke="${teaColour(t.tea, false)}" stroke-width="5" stroke-linecap="round"/>` +
         `<g transform="translate(100 236) scale(.9)"><g class="bn-pot" id="bn-pot">${refine(teapot)}</g></g></svg>`;
     }
@@ -880,7 +888,7 @@
       t[id] = !t[id]; stage(); tiles();
       if (!t[id]) { host.sound.tone(440, 0, .1, { vol: .15 }); return; }
       if (id === "sugar") {
-        $("bn-cubes").innerHTML = [-30, -14].map((x, i) => `<rect class="bn-cube" x="${x}" y="-130" width="12" height="12" rx="2.5" fill="#fffdf8" ${S(2)} style="transition-delay:${i * .18}s"/>`).join("");
+        $("bn-cubes").innerHTML = [-30, -14].map((x, i) => `<rect class="bn-cube" x="${x}" y="-130" width="12" height="12" rx="2.5" fill="#f5efe2" ${S(2)} style="transition-delay:${i * .18}s"/>`).join("");
         requestAnimationFrame(() => requestAnimationFrame(() => host.el.querySelectorAll(".bn-cube").forEach((c) => c.classList.add("in"))));
         later(() => { const r = $("bn-rip"); r.classList.remove("on"); void r.getBBox(); r.classList.add("on"); host.sound.tone(1320, 0, .09, { vol: .18 }); host.sound.tone(1560, .18, .09, { vol: .15 }); }, 520);
       } else host.sound.tone(id === "milk" ? 523 : id === "lemon" ? 880 : 784, 0, .2, { vol: .2 });
