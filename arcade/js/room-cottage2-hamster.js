@@ -105,7 +105,7 @@
       `<rect width="64" height="84" fill="${P.sage}"/>` +
       `<path d="M32,8 C40,18 46,24 46,34 C46,44 38,48 32,58 C26,48 18,44 18,34 C18,24 24,18 32,8Z M32,22 C36,28 38,31 38,35 C38,40 35,42 32,46 C29,42 26,40 26,35 C26,31 28,28 32,22Z" fill="${P.sageM}" fill-rule="evenodd"/>` +
       `<path d="M32,58 C30,66 26,70 20,72 M32,58 C34,66 38,70 44,72 M0,76 C6,72 10,72 14,76 C10,80 6,80 0,76Z M64,76 C58,72 54,72 50,76 C54,80 58,80 64,76Z" fill="${P.sageM}" stroke="${P.sageM}" stroke-width="2"/>` +
-      `<circle cx="0" cy="34" r="4" fill="${P.sageM}"/><circle cx="64" cy="34" r="4" fill="${P.sageM}"/></pattern></defs>`;
+      [0, 64].map((x) => `<path d="M${x},28 C${x + 4},32 ${x + 4},36 ${x},40 C${x - 4},36 ${x - 4},32 ${x},28Z" fill="${P.sageM}"/>`).join("") + `</pattern></defs>`;
     s += `<rect x="0" y="-260" width="390" height="460" fill="url(#${NS}dm)"/>`;
     // the panelling: four raised panels, light on their window (right) side, shade on the other
     s += `<rect x="0" y="200" width="390" height="120" fill="${P.oak}"/>`;
@@ -123,7 +123,8 @@
       // on the sill: a pot of marigolds and a little jar
       `<path d="M252,-12 L256,-34 H280 L284,-12Z" fill="${P.terra}" ${T(1.8)}/><path d="M254,-34 H282" ${T(1.8)}/>` +
       [[-120, 1.1], [-80, 1.2], [-40, 1.1], [-100, 1, P.deep], [-60, 1, P.deep]].map(([r, k, c]) => leaf(268, -36, r, k, c)).join("") +
-      [[258, -52], [270, -58], [281, -50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.4" fill="${P.marigold}" ${T(1.4)}/><circle cx="${x}" cy="${y}" r="1.8" fill="${P.terraS}"/>`).join("") +
+      [[258, -52], [270, -58], [281, -50]].map(([x, y]) => { let d = ""; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, a2 = (i + .5) * Math.PI / 5; d += `${i ? "L" : "M"}${(x + Math.cos(a) * 6.4).toFixed(1)},${(y + Math.sin(a) * 6.4).toFixed(1)} L${(x + Math.cos(a2) * 4.8).toFixed(1)},${(y + Math.sin(a2) * 4.8).toFixed(1)} `; }
+        return `<path d="${d}Z" fill="${P.marigold}" ${T(1.2)}/><path d="M${x - 3},${y - 1} Q${x},${y - 4} ${x + 3},${y - 1} Q${x},${y + 3} ${x - 3},${y - 1}Z" fill="#d48a2a"/><path d="M${x - 2},${y - 1} H${x + 2}" stroke="${P.terraS}" stroke-width="1.2"/>`; }).join("") +
       `<rect x="330" y="-32" width="18" height="20" rx="3" fill="${P.glass}" opacity=".9" ${T(1.6)}/><rect x="331" y="-38" width="16" height="7" rx="1.5" fill="${P.brass}" ${T(1.4)}/>`;
     // the light: a warm shaft in two layers from the window down and left to a sunlit patch on the shavings
     s += `<g class="${NS}-shaft"><path d="M242,-196 L242,-20 L90,392 L-20,392 L-20,330 Z" fill="${P.sun}" opacity=".2"/><path d="M242,-150 L242,-40 L150,392 L40,392 Z" fill="${P.sun}" opacity=".2"/>` +
@@ -139,10 +140,21 @@
     // a small shelf with seed jars: sunflower seeds, pumpkin seeds, millet; and a little book lying down
     s += `<rect x="128" y="0" width="96" height="9" rx="2" fill="${P.oak}" ${T(1.8)}/><path d="M130,9 H222" stroke="${P.oakS}" stroke-width="2.4"/>` +
       `<path d="M140,9 L144,26 M210,9 L206,26" ${T(1.8)}/><ellipse cx="176" cy="12" rx="44" ry="3" fill="${P.shadow}" opacity=".16"/>` +
-      [[146, "#6e625c", "#efe5d6"], [170, "#ece4bd", "#d6cc9c"], [194, "#e8c86a", "#d4a843"]].map(([x, f, d2]) => `<rect x="${x - 9}" y="-26" width="18" height="26" rx="4" fill="${P.glass}" opacity=".55" ${T(1.6)}/>` +
-        `<rect x="${x - 7}" y="-14" width="14" height="12" rx="2" fill="${f}"/><path d="M${x - 4},-11 V-4 M${x + 2},-12 V-5" stroke="${d2}" stroke-width="1.6" stroke-linecap="round"/>` +
-        `<rect x="${x - 10}" y="-32" width="20" height="7" rx="2" fill="${P.brass}" ${T(1.4)}/>`).join("") +
-      `<rect x="206" y="-8" width="16" height="8" rx="1.5" fill="${P.plum}" ${T(1.4)}/>`;
+      [[146, "sun"], [170, "pumpkin"], [194, "millet"]].map(([x, kind]) => {
+        // the seeds inside, as seeds (never dots): striped sunflower seeds, pale pumpkin seeds, short millet strokes
+        const fill = { sun: "#e6dcc4", pumpkin: "#efe8cc", millet: "#efd98a" }[kind];
+        let seeds = "";
+        if (kind === "sun") [[-4, -12, 20], [3, -11, -30], [-1, -6, 60], [5, -5, 10], [-5, -4, -40]].forEach(([dx, dy, r]) => { seeds += `<g transform="translate(${x + dx} ${dy}) rotate(${r})"><path d="M0,-3.4 C2,-2 2,2 0,3.4 C-2,2 -2,-2 0,-3.4Z" fill="#5e544e"/><path d="M0,-2.6 V2.6" stroke="#efe5d6" stroke-width=".8"/></g>`; });
+        else if (kind === "pumpkin") [[-4, -12, 30], [3, -12, -20], [0, -6, 80], [5, -5, 0], [-5, -5, -50]].forEach(([dx, dy, r]) => { seeds += `<g transform="translate(${x + dx} ${dy}) rotate(${r})"><path d="M0,-3.6 C2.4,-2 2.4,2 0,3.6 C-2.4,2 -2.4,-2 0,-3.6Z" fill="#f6f0d8" stroke="#c9bd8c" stroke-width=".8"/></g>`; });
+        else for (let i = 0; i < 9; i++) seeds += `<path d="M${x - 6 + (i % 3) * 5 + (i % 2)},${-13 + Math.floor(i / 3) * 4} l2,-.6" stroke="#c9a84a" stroke-width="1.6" stroke-linecap="round"/>`;
+        return `<rect x="${x - 9}" y="-26" width="18" height="26" rx="4" fill="${P.glass}" opacity=".55" ${T(1.6)}/><rect x="${x - 7}" y="-16" width="14" height="14" rx="2" fill="${fill}"/>${seeds}` +
+          `<path d="M${x - 9},-6 H${x + 9}" stroke="${P.gleam}" stroke-width="1" opacity=".6"/><path d="M${x - 5},-24 V-18" stroke="${P.gleam}" stroke-width="2" stroke-linecap="round" opacity=".8"/>` +
+          // the cloth top, gathered under a string, its frill hanging over the rim
+          `<path d="M${x - 11},-26 C${x - 12},-34 ${x + 12},-34 ${x + 11},-26 L${x + 12},-22 C${x + 6},-20 ${x - 6},-20 ${x - 12},-22Z" fill="${P.linen}" ${T(1.3)}/><path d="M${x - 10},-25.5 H${x + 10}" stroke="#a8823a" stroke-width="1.4"/>` +
+          `<path d="M${x + 9},-25.5 l3,3 M${x + 9},-25.5 l1,4" stroke="#a8823a" stroke-width="1.1" stroke-linecap="round"/>`;
+      }).join("") +
+      // a little wooden scoop resting by the jars
+      `<path d="M206,-2 C206,-8 220,-8 220,-2 Z" fill="${P.oakL}" ${T(1.3)}/><path d="M219,-4 L230,-9" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M219,-4 L230,-9" stroke="${P.oak}" stroke-width="1.8" stroke-linecap="round"/>`;
     // a hanging plant in a macrame sling, top left, spilling down
     s += `<path d="M54,-262 V-176 M54,-176 L38,-150 M54,-176 L70,-150" fill="none" stroke="${P.linen}" stroke-width="2.2"/><path d="M54,-262 V-176" stroke="${INK}" stroke-width="1" opacity=".4"/>` +
       `<path d="M34,-150 H74 L68,-124 C64,-118 44,-118 40,-124Z" fill="${P.terra}" ${T(1.8)}/><path d="M36,-142 H72" stroke="${P.terraS}" stroke-width="2"/>` +
@@ -181,7 +193,7 @@
     }
     // Hamster Tubes' own little house, in terracotta, with its contact shadow
     s += `<ellipse cx="62" cy="336" rx="40" ry="8" fill="${P.shadow}" opacity=".16"/>`;
-    if (typeof A.house === "function") s += `<g transform="translate(62 334) scale(3) translate(-20 -32.5)">${A.house(P.terra, true, 120).replace(/<g class="hm">[\s\S]*?<\/g>/, "")}</g>`;
+    if (typeof A.house === "function") s += `<g transform="translate(62 334) scale(3) translate(-20 -32.5)">${A.house("#dcbca0", true, 120).replace(/<g class="hm">[\s\S]*?<\/g>/, "")}</g>`;
     // a woven seagrass mat for it to sit on
     s += `<ellipse cx="205" cy="370" rx="104" ry="24" fill="${P.shadow}" opacity=".16"/><ellipse cx="205" cy="364" rx="100" ry="24" fill="${P.straw}" ${T(2)}/>` +
       `<ellipse cx="205" cy="364" rx="76" ry="17" fill="none" stroke="${P.strawS}" stroke-width="2"/><ellipse cx="205" cy="364" rx="50" ry="11" fill="none" stroke="${P.strawS}" stroke-width="2"/><ellipse cx="205" cy="364" rx="88" ry="20.5" fill="none" stroke="#e6cc96" stroke-width="1.6"/>`;
