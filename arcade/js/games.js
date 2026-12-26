@@ -377,10 +377,13 @@ window.ARCADE_GAMES = [
     blurb: "Fill the tanks to just the right level.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("fishtanks.v1") || {};
-      const n = s.size(d.done) + s.vals(d.endless).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0), times = s.vals(d.best).filter((t) => t > 0);
+      // endless only since 2026-12-27 (no ready-made levels): counts and best times live in d.endless per board
+      const ends = s.vals(d.endless).filter((e) => e && typeof e === "object");
+      const n = ends.reduce((a, e) => a + (Number(e.n) > 0 ? Number(e.n) : 0), 0), times = ends.map((e) => Number(e.best)).filter((t) => t > 0);
+      const prog = d.progress && typeof d.progress === "object" ? Object.keys(d.progress) : [];
       return {
         stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times))}`],
-        cont: s.size(d.progress) > 0,
+        cont: prog.some((k) => k.startsWith("endless-")),
       };
     },
   },
