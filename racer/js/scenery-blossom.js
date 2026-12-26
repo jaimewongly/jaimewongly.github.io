@@ -1191,22 +1191,34 @@ window.BLOSSOM = (() => {
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
     }, 1);
     const TAU = Math.PI * 2;
-    // the great snowy peak: a broad cone, a snowcap with a scalloped hem, ridges down its flanks, a pink blush of evening
-    const pw = W * 0.6, ph = horizon * 0.8;
+    // THE GREAT SNOWY PEAK (Jaime, round 2: more mountain, generous snow caps): a broad Fuji-style cone with a flat
+    // crater top, a big snowcap reaching half way down, its hem running down the gullies in long fingers, the shaded
+    // side bluer, ridges down its flanks, a pink blush of spring evening on the sunny side, a forested skirt at its foot
+    const pw = W * 0.78, ph = horizon * 0.88;
     const peak = A.bake(Math.ceil(pw * DPR), Math.ceil(ph * DPR), (c) => {
       c.scale(DPR, DPR); c.lineJoin = "round";
-      const cone = () => { c.beginPath(); c.moveTo(0, ph); c.quadraticCurveTo(pw * 0.32, ph * 0.56, pw * 0.465, ph * 0.04); c.lineTo(pw * 0.535, ph * 0.04); c.quadraticCurveTo(pw * 0.68, ph * 0.56, pw, ph); c.closePath(); };
-      cone(); c.fillStyle = "#a9b7e2"; c.fill();
+      const cone = () => { c.beginPath(); c.moveTo(0, ph); c.quadraticCurveTo(pw * 0.33, ph * 0.5, pw * 0.455, ph * 0.035); c.quadraticCurveTo(pw * 0.5, ph * 0.015, pw * 0.545, ph * 0.035); c.quadraticCurveTo(pw * 0.67, ph * 0.5, pw, ph); c.closePath(); };
+      cone(); c.fillStyle = "#8fa3dc"; c.fill();
       c.save(); cone(); c.clip();
-      c.beginPath(); c.moveTo(pw * 0.5, 0); c.quadraticCurveTo(pw * 0.66, ph * 0.5, pw, ph); c.lineTo(pw, 0); c.closePath(); c.fillStyle = "#97a6d6"; c.fill();
-      const hem = (x) => ph * 0.4 + Math.sin(x / pw * 40) * ph * 0.025 + Math.abs(x / pw - 0.5) * ph * 0.22;
-      c.beginPath(); c.moveTo(0, 0); c.lineTo(pw, 0); for (let x = pw; x >= 0; x -= pw / 60) c.lineTo(x, hem(x) + (Math.floor(x / (pw / 30)) % 2 ? ph * 0.04 : 0)); c.closePath(); c.fillStyle = "#fdfbff"; c.fill();
-      c.beginPath(); c.moveTo(pw * 0.5, 0); c.quadraticCurveTo(pw * 0.62, ph * 0.3, pw, ph * 0.6); c.lineTo(pw, 0); c.closePath(); c.fillStyle = "rgba(200,205,240,.55)"; c.fill();
-      c.strokeStyle = "rgba(120,125,180,.45)"; c.lineWidth = Math.max(1, pw * 0.004);
-      for (const [x0, x1] of [[0.47, 0.3], [0.5, 0.42], [0.53, 0.6], [0.55, 0.72]]) { c.beginPath(); c.moveTo(pw * x0, ph * 0.14); c.quadraticCurveTo(pw * (x0 + x1) / 2, ph * 0.5, pw * x1, ph * 0.9); c.stroke(); }
-      c.fillStyle = "rgba(255,190,210,.22)"; c.fillRect(0, 0, pw * 0.5, ph);
+      c.beginPath(); c.moveTo(pw * 0.5, 0); c.quadraticCurveTo(pw * 0.64, ph * 0.5, pw, ph); c.lineTo(pw, 0); c.closePath(); c.fillStyle = "#7d92cf"; c.fill();
+      c.fillStyle = "rgba(255,190,210,.2)"; c.fillRect(0, 0, pw * 0.5, ph);
+      // the snowcap: down to about half way, with long fingers of snow down the gullies
+      const hem = (x) => { const d = Math.abs(x / pw - 0.5); return ph * (0.4 + d * 0.32); };
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(pw, 0);
+      const NF = 15;
+      for (let k = NF; k >= 0; k--) {
+        const xa = pw * (0.2 + 0.6 * k / NF), xm = pw * (0.2 + 0.6 * (k - 0.5) / NF), long = (k * 7) % 3 === 0 ? 0.16 : (k % 2 ? 0.09 : 0.05);
+        c.lineTo(xa, hem(xa)); if (k > 0) c.lineTo(xm, hem(xm) + ph * long);
+      }
+      c.closePath(); c.fillStyle = "#fdfbff"; c.fill();
+      c.beginPath(); c.moveTo(pw * 0.5, 0); c.quadraticCurveTo(pw * 0.6, ph * 0.3, pw * 0.86, ph * 0.72); c.lineTo(pw, ph * 0.5); c.lineTo(pw, 0); c.closePath(); c.fillStyle = "rgba(170,185,235,.5)"; c.fill();   // the snow's shaded side
+      c.strokeStyle = "rgba(110,120,180,.4)"; c.lineWidth = Math.max(1, pw * 0.0035);
+      for (const [x0, x1] of [[0.47, 0.28], [0.49, 0.38], [0.515, 0.6], [0.53, 0.7], [0.545, 0.8]]) { c.beginPath(); c.moveTo(pw * x0, ph * 0.1); c.quadraticCurveTo(pw * (x0 + x1) / 2, ph * 0.5, pw * x1, ph * 0.92); c.stroke(); }
+      c.fillStyle = "rgba(255,255,255,.65)"; for (const [x0, y0, x1] of [[0.44, 0.12, 0.4], [0.47, 0.08, 0.45]]) { c.beginPath(); c.moveTo(pw * x0, ph * y0); c.lineTo(pw * (x0 + 0.012), ph * y0); c.lineTo(pw * x1, ph * 0.3); c.closePath(); c.fill(); }   // sunlit snow ridges
+      // the forested skirt: rounded blue-green treetops along its foot
+      c.fillStyle = "#86a9b8"; c.beginPath(); c.moveTo(0, ph); for (let x = 0; x <= pw; x += pw / 40) c.lineTo(x, ph * 0.88 - Math.abs(Math.sin(x / pw * 31)) * ph * 0.025 - Math.max(0, 0.06 - Math.abs(x / pw - 0.5) * 0.2) * ph); c.lineTo(pw, ph); c.closePath(); c.fill();
       c.restore();
-      cone(); c.strokeStyle = "rgba(110,90,140,.5)"; c.lineWidth = Math.max(1, pw * 0.004); c.stroke();
+      cone(); c.strokeStyle = "rgba(100,90,150,.55)"; c.lineWidth = Math.max(1, pw * 0.0035); c.stroke();
     }, 1);
     const layer = (top, fill, line, extra, lw) => A.bake(w * DPR, h * DPR, (c) => {
       c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
@@ -1215,8 +1227,29 @@ window.BLOSSOM = (() => {
       c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = lw || 2; c.stroke();
     }, 1);
     // far: lilac ridges with a fringe of tiny trees along their tops (scalloped)
-    const farTop = (x) => h * 0.5 - Math.abs(Math.sin(x / w * TAU * 2.5 + 0.7)) * h * 0.18 - Math.abs(Math.sin(x / w * TAU * 26)) * h * 0.008;
-    const far = layer(farTop, "#cdd0ef", "rgba(130,120,170,.45)", (c) => { c.fillStyle = "#c0c4ea"; c.fillRect(0, h * 0.6, w, h); });
+    // LAYERED BLUE RANGES behind the valley (Jaime, round 2): a far pale range and a nearer deeper one, jagged peaks
+    // with generous snow caps (their hems running down the gullies), the shaded faces bluer; they wrap, so tiles join
+    const range = (list, base) => {
+      const pk = list.map(([u, hh, ww]) => [u * w, h * hh, w * ww]);
+      const top = (x) => { let m = h * base; for (const [px2, hh, ww] of pk) for (const o of [-w, 0, w]) { const d = Math.abs(x - px2 - o) / ww; if (d < 1) m = Math.min(m, h * base - (h * base - hh) * (1 - d) * (1 - 0.25 * d) - Math.sin(x * 0.21 + px2) * h * 0.004); } return m; };
+      return { top, pk };
+    };
+    const snowy = (R, snow, shade) => (c) => {
+      for (const [px2, hh, ww] of R.pk) for (const o of [-w, 0, w]) {
+        const x0 = px2 + o; if (x0 + ww < 0 || x0 - ww > w) continue;
+        c.beginPath(); c.moveTo(x0, hh); c.lineTo(x0 + ww, h); c.lineTo(x0 + ww * 0.15, h); c.closePath(); c.fillStyle = shade; c.fill();   // the shaded face
+        const depth = (R.top(x0) - hh) + (h - hh) * 0.42;   // a big cap: down about four tenths of the peak
+        c.beginPath(); c.moveTo(x0 - ww * 0.7, hh - 4);
+        const n = 9; for (let k = 0; k <= n; k++) { const x = x0 - ww * 0.55 + ww * 1.1 * k / n, y = hh + depth * (0.55 + 0.45 * Math.cos((k / n - 0.5) * Math.PI)) * (k % 2 ? 1.25 : 0.85); c.lineTo(x, Math.max(R.top(x) + 2, y)); }
+        c.lineTo(x0 + ww * 0.7, hh - 4); c.closePath(); c.fillStyle = snow; c.fill();
+        c.beginPath(); c.moveTo(x0, hh); c.lineTo(x0 + ww * 0.5, hh + depth * 1.1); c.lineTo(x0 + ww * 0.2, hh + depth * 1.05); c.closePath(); c.fillStyle = "rgba(160,175,225,.45)"; c.fill();   // the cap's shaded side
+      }
+    };
+    const R1 = range([[0.04, 0.1, 0.12], [0.16, 0.2, 0.09], [0.27, 0.06, 0.13], [0.4, 0.16, 0.1], [0.52, 0.04, 0.12], [0.63, 0.18, 0.09], [0.74, 0.08, 0.12], [0.87, 0.14, 0.1], [0.96, 0.03, 0.08]], 0.62);
+    const far1 = layer(R1.top, "#c3d0f0", "rgba(110,120,180,.45)", snowy(R1, "#fbfcff", "#b2c1ea"));
+    const R2 = range([[0.1, 0.3, 0.1], [0.22, 0.38, 0.08], [0.34, 0.26, 0.11], [0.47, 0.36, 0.08], [0.58, 0.28, 0.1], [0.7, 0.33, 0.09], [0.81, 0.24, 0.1], [0.93, 0.34, 0.08]], 0.7);
+    const farTop = R2.top;
+    const far = layer(farTop, "#a4b6e6", "rgba(100,105,165,.55)", (c) => { snowy(R2, "#fdfdff", "#93a7dc")(c); c.fillStyle = "#98acdf"; c.fillRect(0, h * 0.66, w, h); });
     seed = 7;
     // mid: green hills dotted with blossom clouds, a tiny pagoda on one of them
     const humps = []; for (let x = -40; x < w + 80; x += 90 + rnd() * 80) humps.push([x, 80 + rnd() * 70, 0.16 + rnd() * 0.14]);
@@ -1256,7 +1289,7 @@ window.BLOSSOM = (() => {
       y0 = Math.max(0, Math.floor(y0 - 3)); y1 = Math.min(h, Math.ceil(y1 + 3));
       const out = A.mk(c.width, (y1 - y0) * DPR); out.getContext("2d").drawImage(c, 0, -y0 * DPR); return { img: out, y: y0, h: y1 - y0 };
     };
-    const layers = [crop(far, span(farTop), h), crop(mid, span(midTop) - h * 0.1, h), crop(near, Math.min(nearMin, span(nearTop)), h)];
+    const layers = [crop(far1, span(R1.top), h), crop(far, span(farTop), h), crop(mid, span(midTop) - h * 0.1, h), crop(near, Math.min(nearMin, span(nearTop)), h)];
     // the canopy's shade, for the top of the view in the tunnel
     const shade = A.bake(64, Math.max(8, Math.round(H * 0.5)), (c, sw, sh) => {
       const gr = c.createLinearGradient(0, 0, 0, sh); gr.addColorStop(0, "rgba(150,50,100,.26)"); gr.addColorStop(1, "rgba(150,50,100,0)"); c.fillStyle = gr; c.fillRect(0, 0, sw, sh);
@@ -1278,13 +1311,16 @@ window.BLOSSOM = (() => {
       const x = mod(i * W * 0.47 + 80 - skyX * sp + t * (3 + i), W + cw * 2) - cw;
       g.drawImage(cl.img, px(x, DPR), px(horizon * (0.06 + (i % 3) * 0.12), DPR), cl.img.width / DPR, cl.img.height / DPR);
     }
-    // the great snowy peak, far off and steady (barely moving as you turn)
-    const pkX = mod(W * 0.66 - skyX * 0.025, W * 2.6) - W * 0.8;
+    // the far pale range, then the great snowy peak in front of it, far off and steady (barely moving as you turn: it
+    // comes round again every so often, so it stands over the valley from most of the lap)
+    const hy = horizon - sky.h + 2;
+    const L0 = sky.layers[0], off0 = px(mod(-skyX * 0.018, sky.w), DPR);
+    for (let k = -1; k <= 1; k++) { const ox = off0 + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L0.img, ox, hy + L0.y, sky.w, L0.h); }
+    const pkX = mod(W * 0.62 - skyX * 0.025, W * 2.0) - W * 0.8;
     if (pkX < W && pkX + sky.pw > 0) g.drawImage(sky.peak, px(pkX, DPR), px(horizon - sky.ph + H * 0.03, DPR), sky.pw, sky.ph);
     KIT().birds(g, W, H, horizon, t, skyX, 2, "rgba(110,80,110,.6)");
-    const hy = horizon - sky.h + 2;
-    [0.08, 0.2, 0.4].forEach((sp, li) => {
-      const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR);
+    [0.06, 0.2, 0.4].forEach((sp, li0) => {
+      const li = li0 + 1, L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR);
       for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L.img, ox, hy + L.y, sky.w, L.h); }
     });
     g.fillStyle = "#a9d68a"; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
@@ -1402,6 +1438,33 @@ window.BLOSSOM = (() => {
       g.fill();
     }
   }
+  // THE STONE TEMPLE PATH (Jaime's round 2 wish: brick and stone roads with moss): up the shrine approach under the
+  // torii and round past the pagoda, the road is paved in big granite flagstones, laid staggered, each its own grey with
+  // a lighter worn top, moss growing green in the joints and a little clump of it at a corner here and there; a grey
+  // stone kerb instead of the painted one
+  const FLAG = ["#d3cdc1", "#c7c0b2", "#dcd7cc", "#bfb7a8", "#cbc5b9"], FLAGJ = "#9aa070", MOSSJ = "#8cc063", MOSSJL = "#b2dc86";
+  const quadP = (g, x1, y1, w1, x2, y2, w2, ua, ub, pa, pb) => { const xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb), ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb); g.moveTo(xa + ua * wa, ya); g.lineTo(xa + ub * wa, ya); g.lineTo(xb + ub * wb, yb); g.lineTo(xb + ua * wb, yb); g.closePath(); };
+  function flagstones(g, s, x1, y1, w1, x2, y2, w2) {
+    const dy = y1 - y2, i = s.i;
+    if (dy < 1.1 || w1 < 24) {
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, FLAG[i % 2 ? 0 : 4]);
+      if (i % 2 === 0) poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1, y1 - Math.max(0.5, dy * 0.22), x1 - w1, y1 - Math.max(0.5, dy * 0.22), FLAGJ);
+      return;
+    }
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, FLAGJ);
+    const gap = Math.max(0.007, 0.8 / w1), gp = Math.min(0.08, 0.6 / dy), off = (i % 2) * 0.25, n = 4;
+    for (let k = -1; k < n; k++) {
+      const ua = Math.max(-1, -1 + (k + off * 2) * 2 / n) + gap, ub = Math.min(1, -1 + (k + off * 2 + 1) * 2 / n) - gap; if (ub <= ua + gap) continue;
+      const hv = hsh(i, k + 11);
+      g.beginPath(); quadP(g, x1, y1, w1, x2, y2, w2, ua, ub, gp, 1 - gp); g.fillStyle = FLAG[(hv * FLAG.length) | 0]; g.fill();
+      if (dy > 2.5) { g.beginPath(); quadP(g, x1, y1, w1, x2, y2, w2, ua + (ub - ua) * 0.12, ub - (ub - ua) * 0.3, 0.4, 1 - gp * 1.6); g.fillStyle = "rgba(255,255,255,.2)"; g.fill(); }
+      if (dy > 4 && hv > 0.86) { g.beginPath(); g.moveTo(lerp(x1, x2, 0.2) + (ua + (ub - ua) * 0.3) * lerp(w1, w2, 0.2), lerp(y1, y2, 0.2)); g.lineTo(lerp(x1, x2, 0.6) + (ua + (ub - ua) * 0.55) * lerp(w1, w2, 0.6), lerp(y1, y2, 0.6)); g.strokeStyle = "rgba(110,100,90,.35)"; g.lineWidth = Math.max(0.8, w1 * 0.004); g.stroke(); }   // a hairline crack
+      if (hv < 0.55) {   // moss in its joints: along its near edge or its side, a clump at a corner
+        g.beginPath(); if (hv < 0.3) quadP(g, x1, y1, w1, x2, y2, w2, ua - gap, ub + gap, 0, gp * 1.7); else quadP(g, x1, y1, w1, x2, y2, w2, ub - gap * 0.6, ub + gap * 1.6, 0, 1); g.fillStyle = MOSSJ; g.fill();
+        if (dy > 3 && hv < 0.15) { g.beginPath(); flat(g, x1, y1, w1, x2, y2, w2, ua + 0.02, gp + 0.05, (ub - ua) * 0.1, 0.5); g.fillStyle = MOSSJL; g.fill(); }
+      }
+    }
+  }
   let padAt = new Map();
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone, k5 = Math.floor(i / 5) % 2;
@@ -1426,6 +1489,15 @@ window.BLOSSOM = (() => {
     groundBits(g, s, x1, y1, w1, x2, y2, w2, W, z);
     flecks(g, s, x1, y1, w1, x2, y2, w2, tun ? 7 : 3, false);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, VERGE[z] || "#a9d384");
+    if (s.stone) {   // the stone temple path: grey stone kerbs, granite flagstones, no paint
+      pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, ["#a9a397", "#c9c3b7"][Math.floor(i / 2) % 2]);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
+      flagstones(g, s, x1, y1, w1, x2, y2, w2);
+      drifts(g, s, x1, y1, w1, x2, y2, w2);
+      window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+      pads(g, s, x1, y1, w1, x2, y2, w2);
+      return;
+    }
     pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
     const startLine = i === START || i === START + 1;

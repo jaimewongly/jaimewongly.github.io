@@ -78,6 +78,8 @@
   range(at.bridge, at.stack, (s) => { s.deck = true; s.zone = "bridge"; s.wall = 1.22; });
   range(at.stack, at.beach, (s) => { s.wall = 1.34; });
   range(at.cave, at.cove, (s) => { s.wall = 1.5; });
+  // the mossy cobbled street (Jaime's round 2 wish): up through the pirate town, from the quay's end to the cliff top
+  range(at.docks + 60, at.cliff - 4, (s) => { s.cobble = true; });
   range(at.start, at.town, (s) => { s.wall = 1.7; }); range(at.home, N, (s) => { s.wall = 1.7; }); range(at.land, at.home, (s) => { s.wall = 1.5; });
 
   // ---------- the rope suspension bridge ----------
@@ -185,12 +187,19 @@
   for (let i = at.beach + 8; i < at.cave - 14; i += 20) S(i, "pxboat" + r3(), -(2.4 + 3 + rnd() * 3), { bob: rnd() * 6 });
   // THE TREASURE CAVE: its mouth in the cliff face, a ring of rock every 2 pieces, the treasure heaped up either side
   S(at.cave, "pxmouth", 0, { wide: true, seg: at.cave });
-  for (let i = at.cave + 2; i < at.cove; i += 2) S(i, "pxrib", 0, { wide: true, v: ((i - at.cave) / 2) % 3 === 0 ? 1 : 0, seg: i, last: i >= at.cove - 2 });
+  // (a craggy natural cave, Jaime round 2: the rings come at uneven spacing, each a different ragged shape, a little
+  // off-centre, so they never line up into the stripes of a built tunnel)
+  for (let i = at.cave + 2, n = 0; i < at.cove; n++) {
+    const v = n % 5 === 2 ? 1 : [0, 2, 0, 2, 2, 0, 0, 2][n % 8];
+    S(i, "pxrib", ((n * 7) % 5 - 2) * 0.05, { wide: true, v, seg: i, last: i >= at.cove - 3 });
+    i += [2, 3, 2, 2, 3, 2, 3][n % 7];
+  }
+  // the treasure heaps: four shapes and sizes, a chest between them, more heaped up behind
   for (let k = 0, i = at.cave + 9; i < at.cove - 6; k++, i += 5) {
-    const sd = k % 2 ? 1 : -1;
-    S(i, "pxhoard" + (k % 3), sd * (1.75 + (k % 2) * 0.25), { ph: k });
+    const sd = k % 2 ? 1 : -1, v = [0, 1, 2, 3, 1, 0, 3, 2][k % 8];
+    S(i, "pxhoard" + v, sd * (1.85 + (k % 3) * 0.2), { ph: k });
     if (k % 2 === 1) S(i + 2, "pxchest", -sd * 1.7, { ph: k });
-    if (k % 4 === 2) S(i + 3, "pxhoard" + ((k + 1) % 3), sd * (2.7 + (k % 3) * 0.3), { ph: k + 2 });
+    if (k % 3 === 2) S(i + 3, "pxhoard" + ((v + 2) % 4), sd * (2.9 + (k % 3) * 0.3), { ph: k + 2 });
   }
   for (let i = at.cave + 6; i < at.cove; i += 12) { S(i, "pxwlamp", -1.62, { ph: i }); S(i + 6, "pxwlamp", 1.62, { ph: i + 1 }); }
   S(at.cave - 10, "pxcsign", 1.85);
