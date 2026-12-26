@@ -70,6 +70,12 @@ const NOZZLE_Y = STAND - 118 + 68;                                     // where 
 const STICKS_HIT = { x: (STICK_CART.x0 + STICK_CART.x1) / 2, y: (STAND - SO.h + CART_Y + 42) / 2, w: STICK_CART.x1 - STICK_CART.x0, h: CART_Y + 42 - (STAND - SO.h) };
 const DRINKS_HIT = { x: DRINKS.x, y: (STAND - 118 + CART_Y + 42) / 2, w: DRINK_CART.x1 - DRINK_CART.x0, h: CART_Y + 42 - (STAND - 118) };
 const SIDE_PAD = 18;                                                   // how far past what's drawn a tap on them still counts
+// The breadstick cart's own ground (2026-12-27, Jaime: the inner plates were "almost impossible" to tap): the cart
+// and its plates sit just over the first toppings table's pizza board, whose taps used to win where the two
+// overlapped (the board's middle is nearer), so the bottom half of each plate went to the table. A tap anywhere on
+// the cart, its oven or its plates (down to STICKS_OWN.bottom, just below the biggest plates) is always for the
+// breadsticks; only past that does the table's board get it.
+const STICKS_OWN = { x0: STICK_CART.x0 - 6, x1: STICK_CART.x1 + 6, top: STAND - SO.h - 6, bottom: CART_Y + 54 };
 
 const BAKE_TIMES = [7, 4.5, 2.5, 1.6]; // by Hotter Ovens level
 let SMOKE_AFTER = 5;                 // seconds after done: starts smoking (twice as long with the Oven Timer)
@@ -141,7 +147,7 @@ class RushScene extends Phaser.Scene {
   preload() {
     // a look being tried on in the decor shop shows in the kitchen while it's open
     Object.keys(DECOR_PREVIEW).forEach(k => delete DECOR_PREVIEW[k]);
-    if (this.decorData && this.decorData.preview) DECOR_PREVIEW[this.decorData.cat] = this.decorData.preview;
+    if (this.decorData && this.decorData.preview) DECOR_PREVIEW[this.decorData.pcat || this.decorData.cat] = this.decorData.preview;
     PIZZA_ART.preload(this); PIZZA_CAST.preloadChef(this, 330 * Math.min(2.5, PIZZA_ART.RES));
     this.preloadDecor();
   }
@@ -161,15 +167,24 @@ class RushScene extends Phaser.Scene {
     add('sticks-' + cups.id, A.sticksPlate(cups), 64, 40);
     decorLook('bulbs').cols.forEach(c => add('bulb-c' + c.slice(1), A.bulb(c), 16, 22));
     // the open group's cards: each look shown in its place in a little corner of the kitchen
-    if (this.decorData) {
-      const G = DECOR.find(q => q.id === this.decorData.cat) || DECOR[0], V = A.CORNER_VIEW[G.id] || A.CORNER_VIEW.all;
-      const base = {}; DECOR.forEach(q => { base[q.id] = q.looks[0]; });
-      G.looks.forEach(l => {
-        let lion = null;
-        try { if (G.chef) lion = PIZZA_CAST.chefDressed(G.id === 'hat' ? l.id : 'toque', G.id === 'apron' ? l : null); } catch (e) { lion = null; }
-        add('cn-' + G.id + '-' + l.id, A.corner(Object.assign({}, base, { [G.id]: l }), G.id, lion), V[2] * 1.3, V[3] * 1.3);
-      });
-    }
+    if (this.decorData) this.decorCards(this.decorData.cat, add);
+    this.loadSvgs(rows);
+  }
+
+  // The pictures for one decor group's cards (each look in its place in a little corner of the kitchen).
+  decorCards(cat, add) {
+    const A = PIZZA_ART, G = DECOR.find(q => q.id === cat) || DECOR[0], V = A.CORNER_VIEW[G.id] || A.CORNER_VIEW.all;
+    const base = {}; DECOR.forEach(q => { base[q.id] = q.looks[0]; });
+    G.looks.forEach(l => {
+      const k = 'cn-' + G.id + '-' + l.id;
+      if (this.textures.exists(k)) return;
+      let lion = null;
+      try { if (G.chef) lion = PIZZA_CAST.chefDressed(G.id === 'hat' ? l.id : 'toque', G.id === 'apron' ? l : null); } catch (e) { lion = null; }
+      add(k, A.corner(Object.assign({}, base, { [G.id]: l }), G.id, lion), V[2] * 1.3, V[3] * 1.3);
+    });
+  }
+  loadSvgs(rows) {
+    const res = PIZZA_ART.RES;
     rows.forEach(([key, text, w, h]) => this.load.svg(key, URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' })), { width: Math.round(w * res), height: Math.round(h * res) }));
   }
 
@@ -948,7 +963,10 @@ class RushScene extends Phaser.Scene {
     // the side counters: each cart is one big thing to tap, with everything on it (the breadstick oven and its
     // row of plates; the drink machine and its cups)
     if (inR(DRINKS_HIT, SIDE_PAD)) add(DRINKS_HIT, 2, () => this.job('drink', {}, DRINKS.x, DRINKS.y));
-    if (this.hasSticks && inR(STICKS_HIT, SIDE_PAD)) add(STICKS_HIT, 2, () => this.job('sticks', {}, STICKS.x, STICKS.y));
+    if (this.hasSticks && inR(STICKS_HIT, SIDE_PAD)) {
+      add(STICKS_HIT, 2, () => this.job('sticks', {}, STICKS.x, STICKS.y));
+      if (x >= STICKS_OWN.x0 && x <= STICKS_OWN.x1 && y >= STICKS_OWN.top && y <= STICKS_OWN.bottom) found[found.length - 1].own = true;
+    }
     // the warming rack: its two bays, and all the corner around them (up to the shelf, out to the screen's edge)
     if (x >= SIDE_X - 4 && y >= 170 && y < PASS.foot) {
       const k = x < PASS.x ? 0 : 1;
@@ -982,10 +1000,13 @@ class RushScene extends Phaser.Scene {
           continue;
         }
       }
-      if (x >= t.x - 8 && x <= t.x + t.w + 8) add({ x: t.x + t.w / 2, y: t.y + 43, w: t.w, h: 106 }, 2, () => this.job('table', { t }, t.x + 44, t.y + 22));
+      if (x >= t.x - 8 && x <= t.x + t.w + 8) { add({ x: t.x + t.w / 2, y: t.y + 43, w: t.w, h: 106 }, 2, () => this.job('table', { t }, t.x + 44, t.y + 22)); found[found.length - 1].tbl = true; }
     }
     if (!found.length) return null;
     found.sort((a, b) => a.d - b.d || a.prio - b.prio || a.c - b.c);
+    // on the breadstick cart's own ground, the breadsticks win over the toppings table below it
+    const own = found.find(f => f.own);
+    if (own && (found[0].tbl || found[0].tub)) return own.make();
     // Forgiving toppings: tubs on a table with no pizza can't do anything, so a tap that lands on one of those
     // but is within TOP_REACH (about 30 px on a phone) of a tub on a table that has a pizza goes to that one.
     // "No pizza on this table!" is only for taps that are clearly on an empty table.
@@ -1371,33 +1392,53 @@ class RushScene extends Phaser.Scene {
   // buys it (and puts it in), or puts in one that's already bought. Lion's hat and apron show on Lion, who steps
   // into his kitchen while they're picked.
   openDecor(cat, preview) { this.scene.restart(Object.assign(this.restartData(), { decor: { cat, preview: preview || null } })); }
+  // Another group's tab (2026-12-27, Jaime: the whole kitchen was redrawn on every tab, so everything moving in
+  // it jumped back to its start): only the panel changes. The kitchen, its camera and whatever is moving in it
+  // carry on, and a look being tried on stays on (pcat: the group it's from) until another card is tapped.
+  decorTab(cat) {
+    const D = this.decorData;
+    if (!D || cat === D.cat || this.tabLoading) return;
+    const rows = []; this.decorCards(cat, (k, svg, w, h) => rows.push([k, svg, w, h]));
+    const show = () => {
+      this.tabLoading = false;
+      if (!this.sys.isActive() || this.decorData !== D) return;
+      this.decorData = { cat, preview: D.preview, pcat: D.preview ? (D.pcat || D.cat) : undefined };
+      if (this.decorO) this.decorO.destroy();
+      this.showDecor(true);
+    };
+    if (!rows.length) return show();
+    this.tabLoading = true;
+    this.loadSvgs(rows);
+    this.load.once('complete', show);
+    this.load.start();
+  }
   closeDecor() { this.clearPreview(); this.scene.restart(Object.assign(this.restartData(), { decor: undefined })); }
   clearPreview() { Object.keys(DECOR_PREVIEW).forEach(k => delete DECOR_PREVIEW[k]); }
 
-  showDecor() {
+  showDecor(again) {
     const D = this.decorData, G = DECOR.find(q => q.id === D.cat) || DECOR[0];
     const v = this.view, sf = this.safe, x0 = v.x + sf.l + 8, x1 = v.x + v.w - sf.r - 8, top = 432, bot = Math.min(v.y + v.h - sf.b - 6, 716);
-    const o = this.add.container(0, 0).setDepth(25);
+    const o = this.decorO = this.add.container(0, 0).setDepth(25);
     const g = this.add.graphics();
     drawCard(g, x0, top, x1 - x0, bot - top - 6, { r: 24, edge: '#c9b48c' });
     const block = this.add.zone((x0 + x1) / 2, (top + bot) / 2, x1 - x0, bot - top).setInteractive();
     block.on('pointerdown', (p, lx, ly, ev) => ev.stopPropagation());
     o.add([g, block]);
     // Lion steps into his kitchen (clear of the panel), to show off a hat or an apron too
-    this.chefC.setPosition(CHEF_X, LANE_Y); this.chef.x = CHEF_X; this.chef.y = LANE_Y;
+    if (!again) { this.chefC.setPosition(CHEF_X, LANE_Y); this.chef.x = CHEF_X; this.chef.y = LANE_Y; }
     // the group tabs, in two rows, with their full names
     const n = DECOR.length, per = Math.ceil(n / 2), gap = 8, cw = Math.min(190, (x1 - x0 - 24 - gap * (per - 1)) / per);
     DECOR.forEach((q, i) => {
       const r = i < per ? 0 : 1, k = r ? i - per : i, inRow = r ? n - per : per;
       const rx = (x0 + x1) / 2 - (inRow * cw + (inRow - 1) * gap) / 2;
       const b = addButton(this, rx + cw / 2 + k * (cw + gap), top + 30 + r * 46, cw, 40, q.name, { size: 19, kind: q.id === G.id ? 'go' : 'plain',
-        onClick: () => { if (q.id !== G.id) this.openDecor(q.id); } });
+        onClick: () => { if (q.id !== G.id) this.decorTab(q.id); } });
       o.add(b);
     });
     // the looks: a card each, with the look in its place in a corner of the kitchen
     const L = G.looks, m = L.length, cg = 14, cardW = Math.min(300, (x1 - x0 - 24 - cg * (m - 1)) / m), cy = top + 104, cardH = bot - top - 104 - 16;
     const cx0 = (x0 + x1) / 2 - (m * cardW + (m - 1) * cg) / 2;
-    const using = (Save.decorOn(G.id) || L[0].id), shown = D.preview || using;
+    const using = (Save.decorOn(G.id) || L[0].id), shown = (D.preview && (D.pcat || D.cat) === G.id ? D.preview : null) || using;
     const VW = (PIZZA_ART.CORNER_VIEW[G.id] || PIZZA_ART.CORNER_VIEW.all), asp = VW[2] / VW[3];
     L.forEach((look, i) => {
       const x = cx0 + i * (cardW + cg), own = Save.ownsDecor(G.id, look.id), on = look.id === using, trying = look.id === shown;
@@ -1433,7 +1474,7 @@ class RushScene extends Phaser.Scene {
       }
     });
     // a word on what's being tried on
-    if (D.preview) {
+    if (D.preview && !again) {
       const look = L.find(l => l.id === D.preview);
       this.hint.wrap = 0; this.hint.setDepth(26).setPosition(912, 352).setText('Trying on: ' + (look ? look.name : ''));
     }
