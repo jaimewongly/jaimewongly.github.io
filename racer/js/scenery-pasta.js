@@ -226,30 +226,54 @@ window.PASTA = (() => {
   }
 
   // ---------- by the road ----------
-  function lasagna(v) {   // a lasagna cliff: layers of pasta sheet, sauce, ricotta, spinach, melted cheese on top
-    return bake(600, 760, (g) => {
-      const top = v ? 120 : 70, L = v ? [[PASTA, 60], [SAUCE, 70], [PASTA, 50], ["#fff3df", 60], [SPIN, 34], [PASTA, 56], [SAUCE, 80], [PASTA, 60], ["#fff3df", 60]]
-        : [[PASTA, 54], [SAUCE, 84], [PASTA, 50], [SPIN, 40], ["#fff3df", 70], [PASTA, 60], [SAUCE, 70], [PASTA, 64], [SAUCED, 80]];
-      const path = () => { g.beginPath(); g.moveTo(20, 760); g.lineTo(40, top + 30); g.quadraticCurveTo(300, top - 20, 570, top + 20); g.lineTo(590, 760); g.closePath(); };
-      path(); g.fillStyle = PASTA; g.fill();
-      g.save(); path(); g.clip();
-      let y = top + 40;
-      for (const [col, h] of L) {
-        g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 600; x += 40) g.quadraticCurveTo(x + 20, y + ((x / 40) % 2 ? 10 : -10), x + 40, y);
-        g.lineTo(600, y + h); for (let x = 600; x >= 0; x -= 40) g.quadraticCurveTo(x - 20, y + h + ((x / 40) % 2 ? 8 : -8), x - 40, y + h);
-        g.closePath(); g.fillStyle = col; g.fill(); y += h;
+  // a lasagna cliff: a great cut slab of lasagna standing in the field: its cut face showing the layers (pasta sheet,
+  // meat sauce, ricotta, spinach), the face beside it in shade, melted cheese on top dripping over the edge, browned spots,
+  // a basil sprig. (Mr. Picky round 1: the old wall of panels read as vertical stripes; these stand apart like Cake
+  // Canyon's cakes, sky between them.) v 0 tall, v 1 low and broad; fl: the shaded face on the left (for the right side)
+  const LAYERS = [[PASTA, 34, "p"], [SAUCE, 58, "s"], [PASTA, 30, "p"], ["#fff3df", 40, "r"], [SPIN, 26, "g"], [PASTA, 34, "p"], [SAUCE, 60, "s"], [PASTA, 34, "p"], ["#fff3df", 42, "r"], [PASTA, 32, "p"], [SAUCE, 70, "s"], [PASTA, 34, "p"], [SAUCED, 200, "s"]];
+  const LAS = [{ x0: 40, x1: 470, top: 150, dx: 120, dy: 64 }, { x0: 30, x1: 520, top: 330, dx: 90, dy: 48 }];
+  function lasagna(v, fl) {
+    const L = LAS[v];
+    return bake(640, 720, (g) => {
+      if (fl) { g.translate(640, 0); g.scale(-1, 1); }
+      const { x0, x1, top, dx, dy } = L, bot = 712;
+      shadow(g, (x0 + x1 + dx) / 2, bot, (x1 - x0 + dx) * 0.55, 8);
+      const front = () => { g.beginPath(); g.rect(x0, top, x1 - x0, bot - top); };
+      const side = () => { g.beginPath(); g.moveTo(x1, top); g.lineTo(x1 + dx, top - dy); g.lineTo(x1 + dx, bot - dy * 0.35); g.lineTo(x1, bot); g.closePath(); };
+      seed = 131 + v * 17 + (fl ? 5 : 0);
+      // the layers on both faces (the side face's follow its slant, in shade)
+      for (const face of [0, 1]) {
+        g.save(); (face ? side : front)(); g.clip();
+        let y = top + 18;
+        for (const [col, h, kind] of LAYERS) {
+          if (y > bot) break;
+          const yy = (x, o) => y + o + Math.sin(x * 0.045 + y * 0.3 + v) * 5 - (face ? (x - x1) / dx * dy : 0);
+          const xa = face ? x1 : x0, xb = face ? x1 + dx : x1;
+          g.beginPath(); g.moveTo(xa, yy(xa, 0)); for (let x = xa; x <= xb; x += 12) g.lineTo(x, yy(x, 0)); for (let x = xb; x >= xa; x -= 12) g.lineTo(x, yy(x, h)); g.closePath(); g.fillStyle = col; g.fill();
+          if (!face) {
+            if (kind === "p") { g.beginPath(); for (let x = xa; x <= xb; x += 12) g.lineTo(x, yy(x, h * 0.45) + Math.sin(x * 0.35) * 2.5); g.strokeStyle = PASTAD; g.lineWidth = 3; g.stroke(); }
+            if (kind === "s") for (let k = 0; k < (xb - xa) / 40; k++) { const x = xa + rnd() * (xb - xa), y2 = yy(x, 10 + rnd() * Math.max(4, Math.min(h, 60) - 20)); if (k % 3) { circ(g, x, y2, 7 + rnd() * 7); g.fillStyle = k % 2 ? MEATD : MEAT; g.fill(); } else { circ(g, x, y2, 6 + rnd() * 4); g.strokeStyle = SAUCEL; g.lineWidth = 3; g.stroke(); } }
+            if (kind === "r") for (let k = 0; k < (xb - xa) / 34; k++) { const x = xa + rnd() * (xb - xa); ell(g, x, yy(x, 8 + rnd() * (h - 16)), 8 + rnd() * 6, 5 + rnd() * 3); g.fillStyle = k % 2 ? "#fffaf0" : "#f0dcbc"; g.fill(); }
+            if (kind === "g") for (let k = 0; k < (xb - xa) / 50; k++) { const x = xa + rnd() * (xb - xa); ell(g, x, yy(x, h * 0.5), 18, 6, (rnd() - 0.5) * 0.5); g.fillStyle = SPIND; g.fill(); }
+          }
+          g.beginPath(); for (let x = xa; x <= xb; x += 12) g.lineTo(x, yy(x, 0)); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 2.5; g.stroke();
+          y += h;
+        }
+        if (face) { g.fillStyle = "rgba(90,40,20,.24)"; g.fillRect(x1 - 4, 0, dx + 8, bot); }
+        g.restore();
       }
-      g.fillStyle = "rgba(120,60,30,.14)"; g.fillRect(440, 0, 160, 760);
-      g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(40, 0, 60, 760);
-      g.restore();
-      // the melted cheese on top, dripping down a little, browned spots
-      g.beginPath(); g.moveTo(34, top + 34); g.quadraticCurveTo(300, top - 30, 576, top + 22);
-      for (const [x, d] of [[520, 60], [430, 30], [340, 80], [250, 40], [160, 70], [80, 36]]) { g.lineTo(x + 24, top + 30); g.quadraticCurveTo(x, top + 30 + d * 1.6, x - 24, top + 34); }
-      g.closePath(); fs(g, CHEESE, 7);
-      for (const [x, y] of [[140, top + 8], [300, top - 2], [420, top + 6]]) { ell(g, x, y, 18, 8); g.fillStyle = "#e9a33a"; g.fill(); }
-      path(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      for (const a of [-2.2, -1.5, -0.8]) leafShape(g, v ? 420 : 200, top - 4, 60, 20, a, BASIL, 5);
-    });
+      front(); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); side(); g.stroke();
+      // the melted cheese on top, dripping over the front edge, browned spots
+      g.beginPath(); g.moveTo(x0 - 8, top + 4); g.lineTo(x0 + dx - 6, top - dy - 2); g.lineTo(x1 + dx + 6, top - dy - 2); g.lineTo(x1 + dx + 4, top - dy + 26);
+      g.quadraticCurveTo(x1 + dx * 0.5, top - dy * 0.5 + 60, x1 + 4, top + 34);
+      for (let x = x1; x > x0; x -= 46) { const d = 18 + ((x * 7 + v * 13) % 64); g.quadraticCurveTo(x - 8, top + 30 + d, x - 23, top + 30); g.quadraticCurveTo(x - 36, top + 22, x - 46, top + 28); }
+      g.lineTo(x0 - 8, top + 30); g.closePath(); fs(g, CHEESE, 7);
+      for (let k = 0; k < 7; k++) { const q = (k + 0.5) / 7, x = lerp(x0 + 30, x1 + dx - 30, q), y = top - dy * q * 0.8 + ((k % 2) * 10); ell(g, x, y, 16 + (k % 3) * 5, 6); g.fillStyle = k % 2 ? "#e9a33a" : "#d98c2c"; g.fill(); }
+      g.beginPath(); g.moveTo(x0 + 40, top - 6); g.lineTo(x0 + dx + 20, top - dy + 4); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 8; g.stroke();
+      const bx = v ? x0 + 140 : x1 - 80;
+      for (const a of [-2.2, -1.5, -0.8]) leafShape(g, bx, top - dy * 0.4, 58, 19, a, BASIL, 5);
+      if (v) meatball(g, x1 - 30, top - dy * 0.6, 34, 5);
+    }, 1.2);
   }
   function blanket(v) {   // a checked picnic blanket with a basket, bread, cheese, a jar of sauce
     const col = [CORAL, TEAL, GOLD][v];
@@ -463,6 +487,194 @@ window.PASTA = (() => {
     });
   }
 
+  // ---------- Mr. Picky round 1 (picky-f): a fuller picnic midground and two drying-rack arches ----------
+  // a tagliatelle ribbon hanging off a pole: a wavy flat noodle, its edges rippled, a ridge down the middle
+  function ribbon(g, x, y0, len, wid, col, dk, sw, ph) {
+    const pts = [];
+    for (let k = 0; k <= 12; k++) { const q = k / 12; pts.push([x + Math.sin(q * 5 + ph) * wid * 0.35 + sw * q * q, y0 + q * len]); }
+    g.beginPath(); pts.forEach(([px, py], n) => (n ? g.lineTo(px - wid / 2, py) : g.moveTo(px - wid / 2, py)));
+    for (let k = pts.length - 1; k >= 0; k--) g.lineTo(pts[k][0] + wid / 2, pts[k][1]);
+    g.closePath(); fs(g, col, Math.max(3, wid * 0.16));
+    g.beginPath(); pts.forEach(([px, py], n) => (n ? g.lineTo(px, py) : g.moveTo(px, py + 6))); g.strokeStyle = dk; g.lineWidth = Math.max(2, wid * 0.12); g.stroke();
+  }
+  // a ribbon draped over a pole: a U of noodle hanging between two points
+  function drape(g, xa, xb, y, sag, wid, col, dk) {
+    const path = () => { g.beginPath(); g.moveTo(xa, y); g.bezierCurveTo(xa - 6, y + sag * 1.3, xb + 6, y + sag * 1.3, xb, y); };
+    path(); g.strokeStyle = O; g.lineWidth = wid + 8; g.stroke();
+    path(); g.strokeStyle = col; g.lineWidth = wid; g.stroke();
+    path(); g.strokeStyle = dk; g.lineWidth = Math.max(2, wid * 0.14); g.stroke();
+  }
+  const NOOD = [[PASTA, PASTAD], [SPIN, SPIND], [TOMP, TOMPD], [PASTAL, PASTA]];
+  // THE PASTA DRYING RACK over the road (1400 x 1000, at 1; 2 frames, the ribbons swinging): two wooden A-frame ladders,
+  // a rolling-pin cross pole on top with fresh tagliatelle draped along it in three colours, longer ribbons hanging off
+  // the ladders' rungs, a "Fresh Pasta" board hanging in the middle, a basil sprig and a cherry tomato on each post
+  function rack(f) {
+    return bake(1400, 1000, (g) => {
+      const sw = f ? 10 : -10;
+      for (const x of [90, 1310]) {   // the A-frames: two splayed legs each, rungs between, ribbons on the rungs
+        ell(g, x, 990, 120, 9); g.fillStyle = "rgba(90,50,30,.16)"; g.fill();
+        for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + s * 72, 990); g.lineTo(x + s * 14, 140); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 22; g.stroke(); g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = 5; g.beginPath(); g.moveTo(x + s * 72 - 5, 980); g.lineTo(x + s * 14 - 5, 150); g.stroke(); }
+        for (const y of [380, 600, 820]) {
+          const hw = 14 + (y - 140) / 850 * 58;
+          g.beginPath(); g.moveTo(x - hw, y); g.lineTo(x + hw, y); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = WOODD; g.lineWidth = 12; g.stroke();
+          if (y < 800) for (let k = 0; k < 3; k++) { const [c, d] = NOOD[(k + y / 220 + (x > 700 ? 1 : 0)) % 4 | 0]; ribbon(g, x - hw * 0.7 + k * hw * 0.7, y + 4, 130 + k * 26, 22, c, d, sw * 0.6, k + y); }
+        }
+        for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(x - 20 + k * 2, 170 + k * 4); g.lineTo(x + 26 - k * 2, 176 + k * 4); g.strokeStyle = "rgba(120,70,40,.25)"; g.lineWidth = 2; g.stroke(); }
+        circ(g, x, 112, 34); fs(g, "#ff5a48", 6); ell(g, x - 11, 101, 10, 6, -0.5); g.fillStyle = "rgba(255,255,255,.5)"; g.fill();
+        for (const a of [-2.3, -1.6, -0.9]) leafShape(g, x, 82, 40, 13, a, BASIL, 4);
+      }
+      // the rolling-pin cross pole, its handles past the posts
+      rr(g, 40, 132, 1320, 40, 20); fs(g, BREADL, 7);
+      for (const x of [40, 1290]) { rr(g, x, 138, 70, 28, 14); fs(g, WOOD, 6); }
+      g.beginPath(); g.moveTo(120, 142); g.lineTo(1280, 142); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 6; g.stroke();
+      // the tagliatelle draped along the pole: U-loops in three colours, a few long tails
+      seed = 71 + f;
+      for (let k = 0; k < 15; k++) {
+        const xa = 150 + k * 74, [c, d] = NOOD[k % 4], sag = 70 + ((k * 37) % 5) * 22;
+        drape(g, xa, xa + 62, 168, sag, 18, c, d);
+      }
+      for (const [x, len, v] of [[200, 330, 0], [330, 250, 2], [1070, 260, 1], [1200, 340, 3]]) { const [c, d] = NOOD[v]; ribbon(g, x, 166, len, 24, c, d, sw, x); }
+      // the board hanging in the middle on two noodles
+      for (const x of [600, 800]) { g.beginPath(); g.moveTo(x, 170); g.lineTo(x + sw * 0.4, 290); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = PASTA; g.lineWidth = 5; g.stroke(); }
+      g.save(); g.translate(700 + sw * 0.4, 288); g.rotate(sw * 0.002);
+      rr(g, -170, 0, 340, 96, 22); fs(g, CREAM, 7);
+      g.save(); rr(g, -170, 0, 340, 96, 22); g.clip(); g.fillStyle = CORAL; g.fillRect(-170, 0, 340, 16); g.restore();
+      rr(g, -170, 0, 340, 96, 22); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      words(g, "Fresh Pasta", 0, 56, 290, 46, O);
+      g.restore();
+    }, 1);
+  }
+  // A GIANT FORK planted handle-down in a mound of parmesan, a great twirl of spaghetti round its tines, strands dangling,
+  // sauce dripping, a meatball on top (360 x 1000, at 1.5)
+  function fork() {
+    return bake(360, 1000, (g) => {
+      shadow(g, 180, 990, 150, 10);
+      // the handle (silver, a gold band), going down into the mound
+      rr(g, 160, 380, 40, 600, 18); fs(g, "#cfd3dc", 6);
+      g.fillStyle = "#a9afbd"; g.fillRect(184, 386, 12, 590); g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect(168, 400, 6, 560);
+      rr(g, 150, 540, 60, 30, 10); fs(g, GOLD, 5);
+      // the neck and the tines (mostly hidden in the twirl)
+      g.beginPath(); g.moveTo(150, 390); g.quadraticCurveTo(110, 330, 106, 250); g.lineTo(254, 250); g.quadraticCurveTo(250, 330, 210, 390); g.closePath(); fs(g, "#cfd3dc", 6);
+      for (const x of [112, 162, 212, 246]) { rr(g, x - 6, 70, 22, 190, 11); fs(g, "#dfe3ea", 5); }
+      // the twirl: loops of spaghetti wound round, back strands darker, front strands light
+      for (let k = 0; k < 16; k++) {
+        const y = 110 + k * 13, rx = 118 - Math.abs(k - 8) * 3, back = k % 2;
+        g.beginPath(); g.ellipse(180, y, rx, 26, (k % 3 - 1) * 0.06, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI);
+        g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = back ? PASTAD : PASTA; g.lineWidth = 9; g.stroke();
+      }
+      for (const [x, len] of [[80, 220], [250, 280], [150, 170], [290, 150]]) { g.beginPath(); g.moveTo(x, 280); g.bezierCurveTo(x - 20, 280 + len * 0.4, x + 30, 280 + len * 0.7, x + 4, 280 + len); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = PASTA; g.lineWidth = 9; g.stroke(); }
+      // sauce over the top, dripping, a meatball and a basil leaf
+      g.beginPath(); g.moveTo(70, 120); g.quadraticCurveTo(180, 40, 292, 118);
+      for (const [x, d] of [[270, 50], [220, 90], [170, 40], [120, 70], [86, 30]]) { g.lineTo(x + 14, 122); g.quadraticCurveTo(x, 122 + d * 1.4, x - 14, 124); }
+      g.closePath(); fs(g, SAUCE, 6);
+      meatball(g, 182, 66, 48, 5);
+      leafShape(g, 206, 44, 60, 19, -0.25, BASIL, 4.5);
+      // the mound of grated parmesan round its foot
+      g.beginPath(); g.moveTo(40, 992); g.quadraticCurveTo(80, 900, 180, 890); g.quadraticCurveTo(280, 900, 320, 992); g.closePath(); fs(g, CREAM, 6);
+      seed = 93; for (let k = 0; k < 26; k++) { const x = 70 + rnd() * 220, y = 910 + rnd() * 70; g.save(); g.translate(x, y); g.rotate(rnd() * 3); rr(g, -9, -2.5, 18, 5, 2.5); g.fillStyle = k % 3 ? "#f2dfa8" : "#fff6dc"; g.fill(); g.restore(); }
+    }, 1.5);
+  }
+  // a spaghetti bale lying in the field like a hay bale: the drum wound with noodles, a spiral on its end, a basil-ribbon
+  // tie, a meatball resting on top (380 x 270, at 1.5)
+  function bale() {
+    return bake(380, 270, (g) => {
+      shadow(g, 200, 258, 176, 10);
+      rr(g, 96, 36, 252, 214, 100); fs(g, PASTA, 7);
+      g.save(); rr(g, 96, 36, 252, 214, 100); g.clip();
+      for (let y = 50; y < 250; y += 14) { g.beginPath(); for (let x = 96; x <= 350; x += 12) g.lineTo(x, y + Math.sin(x * 0.09 + y) * 4); g.strokeStyle = y % 28 ? PASTAD : PASTAL; g.lineWidth = 3.5; g.stroke(); }
+      g.fillStyle = "rgba(120,60,30,.12)"; g.fillRect(96, 180, 260, 80);
+      g.restore();
+      rr(g, 96, 36, 252, 214, 100); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      rr(g, 236, 34, 30, 218, 12); fs(g, BASIL, 5);
+      ell(g, 104, 143, 72, 107); fs(g, PASTAL, 7);
+      g.beginPath(); for (let a = 0; a < Math.PI * 9; a += 0.15) { const q = a / (Math.PI * 9); g.lineTo(104 + Math.cos(a) * 66 * q, 143 + Math.sin(a) * 100 * q); } g.strokeStyle = PASTAD; g.lineWidth = 4; g.stroke();
+      meatball(g, 290, 40, 30, 4.5);
+    }, 1.5);
+  }
+  // a box grater by a heap of fresh-grated parmesan, a wedge of parmesan leaning on it (300 x 320, at 1.5)
+  function grater() {
+    return bake(300, 320, (g) => {
+      shadow(g, 150, 310, 136, 9);
+      g.beginPath(); g.moveTo(60, 300); g.lineTo(84, 60); g.lineTo(176, 60); g.lineTo(200, 300); g.closePath(); fs(g, "#d4d8e0", 7);
+      g.beginPath(); g.moveTo(176, 60); g.lineTo(206, 76); g.lineTo(226, 290); g.lineTo(200, 300); g.closePath(); fs(g, "#aab0bd", 6);
+      g.save(); g.beginPath(); g.moveTo(60, 300); g.lineTo(84, 60); g.lineTo(176, 60); g.lineTo(200, 300); g.closePath(); g.clip();
+      for (let y = 90; y < 290; y += 22) for (let x = 82; x < 196; x += 20) { ell(g, x + ((y / 22) % 2) * 10, y, 5, 3.4); g.fillStyle = "#7d8494"; g.fill(); ell(g, x + ((y / 22) % 2) * 10, y - 3, 5, 1.6); g.fillStyle = "#f4f6fa"; g.fill(); }
+      g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(88, 60, 10, 240);
+      g.restore();
+      rr(g, 96, 30, 70, 22, 11); fs(g, CORAL, 5); for (const x of [104, 158]) { rr(g, x - 5, 46, 10, 20, 4); fs(g, "#aab0bd", 3); }
+      // the heap of gratings and a few loose shreds, the wedge
+      g.beginPath(); g.moveTo(150, 306); g.quadraticCurveTo(200, 220, 250, 214); g.quadraticCurveTo(290, 230, 296, 306); g.closePath(); fs(g, "#fff3cf", 5);
+      seed = 17; for (let k = 0; k < 30; k++) { const x = 170 + rnd() * 120, y = 236 + rnd() * 66; g.save(); g.translate(x, y); g.rotate(rnd() * 3); rr(g, -8, -2, 16, 4, 2); g.fillStyle = k % 2 ? "#f2dfa8" : "#ffe9a8"; g.fill(); g.restore(); }
+      g.beginPath(); g.moveTo(20, 302); g.lineTo(70, 302); g.lineTo(70, 250); g.closePath(); fs(g, "#fff0c2", 5);
+      g.beginPath(); g.moveTo(20, 302); g.lineTo(70, 250); g.lineTo(76, 256); g.lineTo(28, 306); g.closePath(); fs(g, "#e8c27a", 4);
+    }, 1.5);
+  }
+  // garlic: three plump bulbs and a few loose cloves, papery lilac streaks (300 x 220, at 1.5)
+  function garlic() {
+    return bake(300, 220, (g) => {
+      shadow(g, 150, 212, 130, 8);
+      const bulb = (x, y, r) => {
+        for (const [dx, w] of [[-0.5, 0.55], [0.5, 0.55], [0, 0.62]]) { ell(g, x + dx * r * 0.7, y, r * w, r * 0.9); fs(g, "#fffaf0", 5); g.beginPath(); g.moveTo(x + dx * r * 0.7, y - r * 0.8); g.quadraticCurveTo(x + dx * r * 0.9, y, x + dx * r * 0.7, y + r * 0.85); g.strokeStyle = "#d8c3e6"; g.lineWidth = 3; g.stroke(); }
+        g.beginPath(); g.moveTo(x - r * 0.18, y - r * 0.85); g.quadraticCurveTo(x, y - r * 1.5, x + r * 0.1, y - r * 1.6); g.quadraticCurveTo(x + r * 0.06, y - r * 1.2, x + r * 0.18, y - r * 0.85); g.closePath(); fs(g, "#f4ead6", 4);
+        for (const dx of [-0.3, 0, 0.3]) { g.beginPath(); g.moveTo(x + dx * r, y + r * 0.88); g.lineTo(x + dx * r * 1.3, y + r * 1.02); g.strokeStyle = "#c9a876"; g.lineWidth = 3; g.stroke(); }
+      };
+      bulb(90, 140, 56); bulb(210, 146, 52); bulb(150, 110, 60);
+      for (const [x, y, a] of [[40, 196, 0.5], [260, 200, -0.4]]) { g.save(); g.translate(x, y); g.rotate(a); ell(g, 0, 0, 22, 12); fs(g, "#fffaf0", 4); g.restore(); }
+    }, 1.5);
+  }
+  // a wooden crate of ripe tomatoes, a leafy vine trailing out of it (320 x 250, at 1.5)
+  function crate() {
+    return bake(340, 250, (g) => {
+      shadow(g, 160, 242, 150, 9);
+      for (const [x, y, r] of [[80, 92, 34], [140, 80, 36], [204, 86, 34], [256, 98, 30], [112, 104, 30], [176, 106, 32], [230, 112, 28]]) {
+        circ(g, x, y, r); fs(g, "#ff5a48", 5); ell(g, x - r * 0.35, y - r * 0.35, r * 0.25, r * 0.15, -0.6); g.fillStyle = "rgba(255,255,255,.5)"; g.fill();
+        for (const a of [-2.2, -1.57, -0.9]) { g.beginPath(); g.moveTo(x, y - r + 2); g.lineTo(x + Math.cos(a) * 12, y - r + 2 + Math.sin(a) * 6); g.strokeStyle = BASILD; g.lineWidth = 4; g.stroke(); }
+      }
+      rr(g, 40, 110, 250, 130, 10); fs(g, WOOD, 7);
+      g.save(); rr(g, 40, 110, 250, 130, 10); g.clip();
+      for (const y of [150, 194]) { g.fillStyle = WOODD; g.fillRect(40, y, 250, 6); }
+      g.strokeStyle = "rgba(110,60,30,.35)"; g.lineWidth = 2.5; for (let y = 122; y < 236; y += 11) { g.beginPath(); g.moveTo(44, y); g.bezierCurveTo(120, y + 4, 200, y - 4, 286, y + 2); g.stroke(); }
+      g.restore();
+      for (const x of [52, 278]) { rr(g, x - 12, 110, 24, 130, 6); fs(g, WOODD, 5); for (const y of [124, 226]) { circ(g, x, y, 3.5); g.fillStyle = O; g.fill(); } }
+      rr(g, 110, 160, 110, 40, 8); fs(g, CREAM, 4); words(g, "Pomodoro", 165, 181, 96, 22, SAUCED);
+      g.beginPath(); g.moveTo(286, 150); g.bezierCurveTo(310, 180, 290, 214, 310, 236); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = BASILD; g.lineWidth = 4; g.stroke();
+      leafShape(g, 300, 196, 26, 10, 0.6, BASIL, 3); leafShape(g, 296, 172, 24, 9, -0.6, BASIL, 3);
+    }, 1.5);
+  }
+  // bits of picnic lying on the ground by the road (300 x 130, at 1.5): penne, a bow tie, basil leaves, a cherry tomato,
+  // curls of parmesan, a splash of sauce with a crumb of meatball; three mixes, scattered thick so the verge is never bare
+  function bits(v) {
+    return bake(300, 130, (g) => {
+      seed = 211 + v * 13;
+      if (v === 2) { ell(g, 150, 100, 92, 20); fs(g, SAUCE, 4); for (const [x, y, r] of [[52, 92, 9], [250, 104, 8], [200, 80, 6]]) { ell(g, x, y, r, r * 0.5); g.fillStyle = SAUCE; g.fill(); } ell(g, 130, 94, 30, 6); g.fillStyle = SAUCEL; g.fill(); meatball(g, 176, 92, 16, 3); }
+      for (let k = 0; k < 9; k++) { const x = 20 + rnd() * 260, y = 84 + rnd() * 36; g.save(); g.translate(x, y); g.rotate(rnd() * 3); rr(g, -9, -2.5, 18, 5, 2.5); g.fillStyle = k % 2 ? "#fff6dc" : "#f2dfa8"; g.fill(); g.restore(); }
+      if (v === 0) for (const [x, y, a] of [[70, 100, 0.3], [140, 112, -0.4], [214, 96, 1.2], [250, 116, 0.1]]) { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-26, -8); g.lineTo(22, -10); g.lineTo(28, 8); g.lineTo(-20, 10); g.closePath(); fs(g, PASTA, 3.5); for (let q = -14; q < 22; q += 8) { g.beginPath(); g.moveTo(q, -8); g.lineTo(q + 4, 8); g.strokeStyle = PASTAD; g.lineWidth = 2; g.stroke(); } ell(g, 24, -1, 4, 8); g.fillStyle = PASTAD; g.fill(); g.restore(); }
+      if (v === 1) {
+        for (const [x, y, a] of [[60, 108, -0.3], [230, 110, 2.6], [110, 118, 0.2]]) leafShape(g, x, y, 46, 16, a, BASIL, 3.5);
+        g.save(); g.translate(170, 100); g.rotate(-0.2); for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(sd * 14, -16, sd * 32, -12); g.lineTo(sd * 34, 14); g.quadraticCurveTo(sd * 14, 16, 0, 0); g.closePath(); fs(g, SPIN, 3.5); } circ(g, 0, 0, 7); fs(g, SPIND, 3); g.restore();
+        circ(g, 250, 92, 16); fs(g, "#ff5a48", 3.5); ell(g, 244, 86, 5, 3, -0.6); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+      }
+      if (v === 2) for (const [x, y, a] of [[60, 120, -0.5], [260, 86, 2.3]]) leafShape(g, x, y, 36, 13, a, BASILL, 3);
+    }, 1.5);
+  }
+  // a tall olive-oil bottle with a cork and a label, a jar of olives, a ravioli plate (300 x 380, at 1.5)
+  function oil() {
+    return bake(300, 380, (g) => {
+      shadow(g, 150, 372, 130, 8);
+      g.beginPath(); g.moveTo(80, 370); g.lineTo(70, 180); g.quadraticCurveTo(70, 130, 100, 110); g.lineTo(100, 54); g.lineTo(130, 54); g.lineTo(130, 110); g.quadraticCurveTo(160, 130, 160, 180); g.lineTo(150, 370); g.closePath(); fs(g, "#b8c94a", 7);
+      g.save(); g.beginPath(); g.moveTo(80, 370); g.lineTo(70, 180); g.quadraticCurveTo(70, 130, 100, 110); g.lineTo(100, 54); g.lineTo(130, 54); g.lineTo(130, 110); g.quadraticCurveTo(160, 130, 160, 180); g.lineTo(150, 370); g.closePath(); g.clip();
+      g.fillStyle = "#e8d35a"; g.fillRect(60, 200, 110, 180); g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(84, 120, 12, 240);
+      g.restore();
+      rr(g, 96, 30, 38, 30, 8); fs(g, WOOD, 5);
+      rr(g, 76, 230, 78, 74, 10); fs(g, CREAM, 4); circ(g, 115, 256, 13); fs(g, "#9bbf4a", 3); words(g, "Olio", 115, 286, 60, 20, O);
+      rr(g, 180, 270, 82, 98, 16); fs(g, "rgba(200,235,240,.85)", 6);
+      for (const [x, y] of [[200, 300], [230, 296], [214, 324], [244, 330], [204, 350], [234, 352]]) { ell(g, x, y, 12, 9); fs(g, "#6f8f3a", 3); }
+      rr(g, 176, 254, 90, 22, 8); fs(g, CORAL, 4);
+      ell(g, 64, 360, 50, 12); fs(g, CREAM, 4);
+      for (const [x, y] of [[44, 348], [78, 346], [60, 338]]) { rr(g, x - 16, y - 12, 32, 24, 6); fs(g, PASTAL, 3); g.beginPath(); rr(g, x - 10, y - 7, 20, 14, 4); g.strokeStyle = PASTAD; g.lineWidth = 2; g.stroke(); }
+    }, 1.5);
+  }
+
   // ---------- the far view: a bright sky, cheese hills, meatballs pattering down far off ----------
   let sky = null, now = 0, TR = null, WW = {}, SPR = null, DPRn = 1;
   function bakeSky(W, H, horizon, DPR) {
@@ -570,7 +782,7 @@ window.PASTA = (() => {
   // ---------- the road ----------
   // the ground is food too (Jaime: green grass looked odd in a food world): a creamy parmesan-and-polenta meadow with
   // crumbs, little pesto patches, breadstick verges; the cheese hills keep their brighter lemon yellow
-  const GRASS = ["#f8d27c", "#f2ca70"], CRUMB = ["#dfa64e", "#fff1c6", "#ffe39a"], PESTO = "#98c95c", CHEESEG = ["#ffe56a", "#fbdc5a"], ROAD = ["#d9cfc8", "#d0c5bd"], KERB = ["#f0574a", "#fffaf3"],
+  const GRASS = ["#f8d27c", "#f2ca70"], CRUMB = ["#dfa64e", "#fff1c6", "#ffe39a"], PESTO = "#98c95c", CHEESEG = ["#ffe56a", "#fbdc5a"], ROAD = ["#ddd0c3", "#d4c6b8"], KERB = ["#f0574a", "#fffaf3"],
     VERGE = "#e7a85a", PAINT = "#fffaf3", PLANK = ["#e2b077", "#d6a46a"], BEAM = "#a9784e", RIV = ["#e8503c", "#dd4733"], BANK = "#c99a62";
   function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
   function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
@@ -605,6 +817,57 @@ window.PASTA = (() => {
       g.fillStyle = CRUMB[k % 3]; g.fillRect(x - rw / 2, y2 + dy * 0.1, rw, rh);
     }
   }
+  // Mr. Picky round 1 (picky-f): the picnic ground's texture (it read as one flat yellow). Rows three pieces deep of
+  // colour-blocked patches (toasted polenta, pale parmesan, golden semolina), and on them tomato-sauce splashes, flecks
+  // of basil and parsley, curls of grated parmesan; the cheese hills get cheese tones and their holes. Patches stay
+  // inside their own piece (as js/scenery-volcano.js), stop short of the sauce river, and are skipped far off.
+  // (the patches are gathered by colour and filled once per colour per piece: far cheaper than a fill each)
+  const BATCH = new Map();
+  function qpoly(x1, y1, x2, y2, x3, y3, x4, y4, col) { let L = BATCH.get(col); if (!L) BATCH.set(col, (L = [])); L.push(x1, y1, x2, y2, x3, y3, x4, y4); }
+  function flush(g) { for (const [col, L] of BATCH) { if (!L.length) continue; g.fillStyle = col; g.beginPath(); for (let k = 0; k < L.length; k += 8) { g.moveTo(L[k], L[k + 1]); g.lineTo(L[k + 2], L[k + 3]); g.lineTo(L[k + 4], L[k + 5]); g.lineTo(L[k + 6], L[k + 7]); g.closePath(); } g.fill(); L.length = 0; } }
+  function quad(g, x1, y1, w1, x2, y2, w2, pa, pb, ua, ub, col) {
+    const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
+    qpoly(xa + ua * wa, ya, xa + ub * wa, ya, xb + ub * wb, yb, xb + ua * wb, yb, col);
+  }
+  const GTEX = {
+    meadow: { u0: 1.22, tones: ["#ffeab4", "#dc9f45", "#fff6dc", "#d4943e", "#ffe2a0", "#fff1cc", "#e3a850"], sparse: 0.36 },
+    cheese: { u0: 1.22, tones: ["#fff6b4", "#ebb52c", "#fffad2", "#e2a826", "#fff09a"], sparse: 0.36, holes: true },
+  };
+  const FLECK = ["#3fae55", "#2f9147", "#fff6dc", "#7fd46a", "#d99a48"];
+  function groundTex(g, s, x1, y1, w1, x2, y2, w2, W, P) {
+    const dy = y1 - y2; if (dy < 0.9) return;
+    const i = s.i, row = Math.floor(i / 3), ri = i % 3;
+    const uL = (x1 + 20) / Math.max(1, w1), uR = (W - x1 + 20) / Math.max(1, w1);
+    for (const sd of [-1, 1]) {
+      const rv = sd > 0 ? s.rivR : s.rivL, uMax = Math.min(sd < 0 ? uL : uR, 8, rv ? rv[0] - 0.2 : 99);
+      let u = P.u0 + hsh(row * 3.7 + sd) * 0.4, k = 0;
+      while (u < uMax && k < 9) {
+        const h = hsh(row * 13.1 + k * 7.7 + sd * 3.3), wid = (0.5 + h * 1.1) * (1 + u * 0.16), a = u, b = Math.min(u + wid, uMax);
+        u += wid; k++;
+        if (hsh(row * 5.3 + k * 2.1 + sd) < P.sparse) continue;
+        const ua = sd < 0 ? -b : a, ub = sd < 0 ? -a : b, sh = (q) => 0.25 + 0.75 * Math.sin(Math.PI * q);   // patches round off at their ends
+        const qa = ri / 3, qb = (ri + 1) / 3, inA = (b - a) * (1 - sh(qa)) * 0.5, inB = (b - a) * (1 - sh(qb)) * 0.5;
+        qpoly(x1 + (ua + inA) * w1, y1, x1 + (ub - inA) * w1, y1, x2 + (ub - inB) * w2, y2, x2 + (ua + inB) * w2, y2, P.tones[(h * 97 | 0) % P.tones.length]);
+        if (dy < 1.3) continue;
+        const c = (ua + ub) / 2, hw = (ub - ua) / 2;
+        if (P.holes) {   // a cheese hole: a darker oval, its lower lip lit
+          if (h > 0.6 && ri === 1) { const hr = Math.min(0.5, hw * 0.4); quad(g, x1, y1, w1, x2, y2, w2, 0.05, 0.95, c - hr, c + hr, CHEESEH); quad(g, x1, y1, w1, x2, y2, w2, 0.05, 0.3, c - hr * 0.75, c + hr * 0.75, "#fff0a0"); }
+          continue;
+        }
+        if (h > 0.8 && ri === 1) {   // a splash of tomato sauce: a blot, drops round it, a shine
+          const hr = Math.min(0.42, hw * 0.45);
+          quad(g, x1, y1, w1, x2, y2, w2, 0, 1, c - hr, c + hr, SAUCE);
+          quad(g, x1, y1, w1, x2, y2, w2, 0.3, 0.7, c - hr * 1.6, c - hr * 1.3, SAUCE);
+          quad(g, x1, y1, w1, x2, y2, w2, 0.2, 0.5, c + hr * 1.25, c + hr * 1.5, SAUCE);
+          quad(g, x1, y1, w1, x2, y2, w2, 0.55, 0.85, c - hr * 0.55, c - hr * 0.1, SAUCEL);
+        } else if (h > 0.3) for (let j = 0; j < 2; j++) {   // herb flecks and curls of grated parmesan
+          const q = hsh(row * 7 + k * 3 + j * 1.3 + ri), cc = lerp(ua, ub, 0.12 + q * 0.76), r2 = 0.03 + q * 0.03, pa = 0.1 + hsh(q * 91 + j) * 0.45;
+          quad(g, x1, y1, w1, x2, y2, w2, pa, pa + 0.4, cc - r2, cc + r2, FLECK[(j * 2 + k + row) % 5]);
+        }
+      }
+    }
+    flush(g);
+  }
   let padAt = new Map();
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone;
@@ -623,6 +886,7 @@ window.PASTA = (() => {
       return;
     }
     g.fillStyle = (z === "cheese" ? CHEESEG : GRASS)[Math.floor(i / 5) % 2]; g.fillRect(0, y2, W, y1 - y2);
+    groundTex(g, s, x1, y1, w1, x2, y2, w2, W, z === "cheese" ? GTEX.cheese : GTEX.meadow);
     if (z !== "cheese") crumbs(g, x1, y1, w1, x2, y2, w2, i, W);
     if (s.rivR) river(g, x1, y1, w1, x2, y2, w2, 1, s.rivR, i);
     if (s.rivL) river(g, x1, y1, w1, x2, y2, w2, -1, s.rivL, i);
@@ -737,9 +1001,23 @@ window.PASTA = (() => {
     g.drawImage(A.pick(cf, cw * DPRn), x0 + (WHEEL.x - 450) * u, sy - 150 * u + Math.sin(t * 3) * 4 * u, cw, 150 * u);
     if (clipIt) g.restore();
   }
+  // how far ahead of you a sprite's road piece is (negative: just behind); big pieces ease out over a few road pieces
+  function ahead(sp) {
+    const R = window.__racer, me = R && R.player && R.player(); if (!me || !TR || sp.seg == null) return 999;
+    const d = mod(sp.seg - TR.at(me.z).i, TR.N); return d > TR.N / 2 ? d - TR.N : d;
+  }
+  const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
+  const KIT = () => window.SCENE.kit;
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
     DPRn = DPR;
+    if (k.startsWith("pp_bits")) { if (ww > 7) draw(SP[k], sx, sy, ww, clip); return true; }   // far off they'd be specks: skip them
+    if (k === "pp_rack") {   // the drying rack over the road: its ribbons swinging, easing in from the haze and out as you pass under
+      const a = Math.min(KIT().fade(sp), nearFade(sp, 1, 7)); if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP["pp_rack" + [0, 1, 2, 1][mod(Math.floor(t * 3.2 + (sp.ph || 0)), 4)]], sx, sy, ww, clip); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "pp_fork") { const a = KIT().fade(sp); if (a <= 0) return true; g.globalAlpha = a; sway(g, SP.pp_fork, sx, sy, ww, clip, Math.sin(t * 0.8 + (sp.ph || 0)) * 0.012); g.globalAlpha = 1; return true; }
     if (k === "phang" || k === "panchor" || k === "ptower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
     if (k === "mill") { drawMill(g, sx, sy, ww, clip, t, draw); return true; }
     if (k === "pbunt") { draw(SP["pbunt_" + mod(Math.floor(t * 6 + sp.ph), 3)], sx, sy, ww, clip); return true; }
@@ -832,15 +1110,19 @@ window.PASTA = (() => {
     for (let f = 0; f < 3; f++) { SP["pour" + f] = M(pour(f)); SP["churn" + f] = M(churn(f)); SP["pbunt_" + f] = M(bunting(f)); }
     for (let f = 0; f < 4; f++) SP["bub" + f] = M(bubble(f));
     SP.ptower = M(ptower()); SP.panchor = M(panchor());
-    for (let v = 0; v < 2; v++) { SP["lasagna" + v] = M(lasagna(v)); SP["wedge" + v] = M(wedge(v)); }
+    for (let v = 0; v < 2; v++) { SP["lasagna" + v] = M(lasagna(v, false)); SP["lasagna" + v + "f"] = M(lasagna(v, true)); SP["wedge" + v] = M(wedge(v)); }
     for (let v = 0; v < 3; v++) { SP["blanket" + v] = M(blanket(v)); SP["bows" + v] = M(bows(v)); for (let f = 0; f < 3; f++) SP["fusilli" + v + "_" + f] = M(fusilli(v, f)); }
     SP.pot = M(pot()); SP.lamp = M(lamp()); SP.cwheel = M(cwheel()); SP.mmount = M(mount()); SP.mball = M(mball()); SP.mpile = M(mpile());
     SP.umbrella = M(umbrella()); SP.basil = M(basil()); SP.tomato = M(tomato()); SP.penne = M(penne());
     SP.psign = M(signBoard("Pasta Picnic", "this way!", 420, 320, (g) => { meatball(g, 52, 52, 30, 4); meatball(g, 368, 52, 30, 4); }));
     SP.msign = M(signBoard("Meatball", "shower ahead!", 320, 300, (g) => meatball(g, 160, 18, 22, 4)));
     SP.vsign = M(signBoard("Cheese Mill", "and the clock", 360, 300, null));
+    for (let f = 0; f < 3; f++) SP["pp_rack" + f] = M(rack(f));
+    for (let v = 0; v < 3; v++) SP["pp_bits" + v] = M(bits(v));
+    SP.pp_fork = M(fork()); SP.pp_bale = M(bale()); SP.pp_grater = M(grater()); SP.pp_garlic = M(garlic()); SP.pp_crate = M(crate()); SP.pp_oil = M(oil());
     SP.ppuff = A.puff();
-    Object.assign(WORLD_W, { mill: 10000, ptower: 4940, panchor: 1300, phang: 1300, lasagna0: 2300, lasagna1: 2300, blanket0: 1500, blanket1: 1500, blanket2: 1500,
+    Object.assign(WORLD_W, { pp_rack: 3900, pp_fork: 2300, pp_bale: 1150, pp_grater: 640, pp_garlic: 620, pp_crate: 914, pp_oil: 560, pp_bits0: 680, pp_bits1: 680, pp_bits2: 680,
+      mill: 10000, ptower: 4940, panchor: 1300, phang: 1300, lasagna0: 2400, lasagna1: 2600, lasagna0f: 2400, lasagna1f: 2600, blanket0: 1500, blanket1: 1500, blanket2: 1500,
       pot: 1700, lamp: 360, pbunt: 3300, psign: 1100, msign: 800, vsign: 900, cwheel: 1700, wedge0: 700, wedge1: 700, mmount: 9000, mpile: 800, umbrella: 1300,
       mbounce: 520, basil: 700, bows0: 640, bows1: 640, bows2: 640, tomato: 520, penne: 900, bubble: 420,
       fusilli0: 950, fusilli1: 880, fusilli2: 920 });
