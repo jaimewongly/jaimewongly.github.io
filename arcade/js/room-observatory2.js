@@ -58,11 +58,24 @@
   // a book lying flat: its left foot at x,y
   const bookFlat = (x, y, w, h, c, page = "#f5ecd6") => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><path d="M${x + 3},${y - h + 2} H${x + w - 1}" stroke="${page}" stroke-width="1.6"/>`;
   // a glass pantry jar on y: contents colour, lid colour, a paper label
-  const pantryJar = (x, y, w, h, fill, lid) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="3" fill="#b9d6d3" ${S(1.5)}/>` +
-    `<rect x="${x - w / 2 + 2}" y="${y - h * .66}" width="${w - 4}" height="${h * .66 - 2}" rx="2" fill="${fill}"/>` +
-    `<rect x="${x - w / 2 + 3}" y="${y - h * .5}" width="${w - 6}" height="${h * .26}" fill="#f5ecd6" ${S(1)}/>` +
-    `<path d="M${x - w / 2 + 3},${y - h + 4} V${y - h * .72}" stroke="#e8f2ee" stroke-width="1.6" stroke-linecap="round"/>` +
-    `<rect x="${x - w / 2 - 1}" y="${y - h - 5}" width="${w + 2}" height="6" rx="1.5" fill="${lid}" ${S(1.4)}/>`;
+  // a glass pantry jar on y: contents colour, lid colour, a paper label (mark: wheat, cube, bean or none = handwriting),
+  // twine tied under the lid and a knob on top
+  const pantryJar = (x, y, w, h, fill, lid, mark = "") => {
+    const lx = x - w / 2 + 3, lw = w - 6, ly = y - h * .52, lh = Math.max(6, h * .28), cx = x, cy = ly + lh / 2;
+    const ink = `stroke="#8a5a3a" stroke-width="1.1" stroke-linecap="round" fill="none"`;
+    const m = mark === "wheat" ? `<path d="M${cx},${f1(cy + 2.6)} V${f1(cy - 2.8)} M${cx},${f1(cy - .6)} l-1.8,-1.8 M${cx},${f1(cy - .6)} l1.8,-1.8 M${cx},${f1(cy + 1.6)} l-1.8,-1.8 M${cx},${f1(cy + 1.6)} l1.8,-1.8" ${ink}/>`
+      : mark === "cube" ? `<rect x="${f1(cx - 2.2)}" y="${f1(cy - 2.2)}" width="4.4" height="4.4" rx=".6" fill="#efe4cc" stroke="#8a5a3a" stroke-width="1"/>`
+      : mark === "bean" ? `<ellipse cx="${cx}" cy="${f1(cy)}" rx="2.8" ry="1.9" fill="#8a5a3a"/><path d="M${f1(cx - 1.8)},${f1(cy + .6)} Q${cx},${f1(cy - .6)} ${f1(cx + 1.8)},${f1(cy + .2)}" stroke="#d8a874" stroke-width=".9" fill="none"/>`
+      : `<path d="M${f1(lx + 2)},${f1(cy - 1)} H${f1(lx + lw - 2)} M${f1(lx + 2)},${f1(cy + 1.6)} H${f1(lx + lw - 4)}" ${ink}/>`;
+    return `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="3" fill="#b9d6d3" ${S(1.5)}/>` +
+      `<rect x="${x - w / 2 + 2}" y="${f1(y - h * .66)}" width="${w - 4}" height="${f1(h * .66 - 2)}" rx="2" fill="${fill}"/>` +
+      `<path d="M${x - w / 2 + 2},${f1(y - h * .66)} q${(w - 4) / 4},-1.6 ${(w - 4) / 2},0 t${(w - 4) / 2},0" fill="none" stroke="#3a2a1a" stroke-width="1" opacity=".2"/>` +
+      `<rect x="${f1(lx)}" y="${f1(ly)}" width="${f1(lw)}" height="${f1(lh)}" rx="1.2" fill="#f5ecd6" ${S(1)}/>${m}` +
+      `<path d="M${x - w / 2 + 3},${y - h + 4} V${f1(y - h * .72)}" stroke="#e8f2ee" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<rect x="${x - w / 2 - 1}" y="${y - h - 5}" width="${w + 2}" height="6" rx="1.5" fill="${lid}" ${S(1.4)}/>` +
+      `<path d="M${x - w / 2 + .5},${y - h + 2.4} H${x + w / 2 - .5}" stroke="#c9a050" stroke-width="1.4"/><path d="M${x + w / 2 - 3},${y - h + 2.4} l2,4 M${x + w / 2 - 3},${y - h + 2.4} l-1,4.4" stroke="#c9a050" stroke-width="1.1" stroke-linecap="round"/>` +
+      `<rect x="${f1(x - w * .15)}" y="${y - h - 8}" width="${f1(w * .3)}" height="3.6" rx="1.2" fill="${lid}" ${S(1.2)}/>`;
+  };
   // a picture frame (the art drawn inside the given box by the caller)
   const frameR = (x, y, w, h, wood, mat, art, oval) => oval
     ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${wood}" ${S(1.7)}/><ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 - 4}" ry="${h / 2 - 4}" fill="${mat}" ${S(1.2)}/>${art}`
@@ -89,6 +102,20 @@
       const m = (cx, cy, r) => `<g transform="translate(${cx} ${cy}) rotate(${r})"><path d="M0,6 C0,2 1,-1 3,-4" fill="none" stroke="${o.s}" stroke-width="1.3" stroke-linecap="round"/>` +
         `<path d="M0.5,2 C-3,0 -5,1 -6,3 C-3,4 -1,3.5 0.5,2Z M1.5,-1 C4,-3 6,-2 7,0 C4,1 2.5,0.5 1.5,-1Z" fill="${o.s}"/><path d="M3,-4 C1,-6 2,-9 4,-8.5 C5.5,-10 8,-8 6.5,-6 C7,-4 4.5,-3 3,-4Z" fill="${o.a}"/></g>`;
       s += `<defs><pattern id="${id}" x="${x}" y="${y}" width="40" height="40" patternUnits="userSpaceOnUse">${m(10, 11, -10)}${m(30, 31, 14)}</pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    } else if (o.kind === "wheat") {
+      const ear = (cx, cy, r) => { let g = `<path d="M0,10 C0,4 0,-2 0,-9" fill="none" stroke="${o.s}" stroke-width="1.3" stroke-linecap="round"/>`;
+        for (let i = 0; i < 4; i++) { const yy = -7 + i * 3.6; g += `<ellipse cx="-1.9" cy="${f1(yy)}" rx="2.4" ry="1.3" transform="rotate(-38 -1.9 ${f1(yy)})" fill="${o.a}"/><ellipse cx="1.9" cy="${f1(yy)}" rx="2.4" ry="1.3" transform="rotate(38 1.9 ${f1(yy)})" fill="${o.a}"/>`; }
+        return `<g transform="translate(${cx} ${cy}) rotate(${r})">${g}<ellipse cx="0" cy="-10.4" rx="1.3" ry="2.2" fill="${o.a}"/></g>`; };
+      s += `<defs><pattern id="${id}" x="${x}" y="${y}" width="48" height="52" patternUnits="userSpaceOnUse">${ear(12, 14, -8)}${ear(36, 40, 10)}</pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    } else if (o.kind === "dado") {
+      const top = y + h * .56, th = 13, tw = 26;
+      [[.14, .16, .16, .06, "l"], [.66, .1, .2, .07, "l"], [.4, .36, .14, .05, "s"]].forEach(([a, b, rw, rh, t]) => {
+        const cx = x + a * w, cy = y + b * h, rx = rw * w, ry = rh * h;
+        s += `<path d="M${f1(cx - rx)},${f1(cy)} C${f1(cx - rx * .6)},${f1(cy - ry * 1.4)} ${f1(cx + rx * .4)},${f1(cy - ry)} ${f1(cx + rx)},${f1(cy - ry * .2)} C${f1(cx + rx * .7)},${f1(cy + ry)} ${f1(cx - rx * .3)},${f1(cy + ry * 1.2)} ${f1(cx - rx)},${f1(cy)}Z" fill="${o[t]}" opacity=".6"/>`; });
+      s += `<rect x="${x}" y="${f1(top)}" width="${w}" height="${f1(y + h - top)}" fill="${o.tg}"/>`;
+      for (let r = 0, yy = top + 1; yy < y + h; r++, yy += th) for (let c = 0, xx = x - (r % 2) * tw / 2; xx < x + w; c++, xx += tw) { const v = hash(r + 7, c);
+        s += `<rect x="${f1(xx + 1)}" y="${f1(yy + 1)}" width="${tw - 2}" height="${th - 2}" rx="1.2" fill="${v > .78 ? o.tl : v < .2 ? o.ts : o.t}"/>`; }
+      s += `<rect x="${x}" y="${f1(top - 6)}" width="${w}" height="8" fill="${o.r}" ${S(1.8)}/><path d="M${x},${f1(top + 1)} H${x + w}" stroke="#3a2a1a" stroke-width="1.6" opacity=".2"/>`;
     } else if (o.kind === "tile") {
       for (let r = 0, yy = y; yy < y + h; r++, yy += 26) for (let c = 0, xx = x; xx < x + w; c++, xx += 26) { const v = hash(r, c); if (v > .62) s += `<rect x="${xx}" y="${yy}" width="26" height="26" fill="${v > .86 ? o.s : o.l}" opacity=".7"/>`; }
       for (let yy = y + 26; yy < y + h; yy += 26) s += `<path d="M${x},${yy} H${x + w}" stroke="${o.s}" stroke-width="1.5"/>`;
@@ -189,13 +216,31 @@
       st: [[-44, -78], [22, -78], [24, -12], [96, 34], [90, 62], [-10, 62], [-46, 62], [-46, 20], [-72, 40]],
       ln: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 0], [7, 8]] },
   ];
-  // the figure: faint art, threads, stars (they twinkle, each a little out of step)
+  // the figure, refined like an old star atlas: the faint engraved figure behind, fine threads, stars of three sizes,
+  // each with a soft flat halo (they twinkle, each a little out of step)
   function figure(f, st, dm, anim, k = 1, tw = true) {
-    const art = `<g fill="${dm.rib}" stroke="${dm.far}" stroke-width="1.8" stroke-linejoin="round" opacity=".7">${f.art}</g>`;
-    const ln = f.ln.map(([a, b]) => `<path d="M${f.st[a][0]},${f.st[a][1]} L${f.st[b][0]},${f.st[b][1]}" stroke="${st.line}" stroke-width="${2 / k}" stroke-linecap="round"/>`).join("");
-    const stars = f.st.map(([x, y], i) => { const r = (i % 3 === 0 ? 8.6 : 6.8) / Math.sqrt(k); const p = `<path d="${star(x, y, r, r * .48)}" fill="${st.star}" stroke="${INK}" stroke-width="${1.6 / Math.sqrt(k)}" stroke-linejoin="round"/>`;
-      return tw ? `<g class="${anim}ob-tw" style="animation-delay:${(-i * .53).toFixed(2)}s">${p}</g>` : p; }).join("");
+    const sketch = f.art.replace(/stroke-width="\d+(\.\d+)?"/g, `stroke-width="${(1.3 / k).toFixed(2)}"`);
+    const art = `<g fill="${dm.far}" fill-opacity=".1" stroke="${dm.far}" stroke-opacity=".5" stroke-width="${(1.3 / k).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${sketch}</g>`;
+    const ln = f.ln.map(([a, b]) => `<path d="M${f.st[a][0]},${f.st[a][1]} L${f.st[b][0]},${f.st[b][1]}" stroke="${st.line}" stroke-width="${(1.3 / k).toFixed(2)}" stroke-linecap="round" opacity=".8"/>`).join("");
+    const stars = f.st.map(([x, y], i) => {
+      const size = i === 0 ? 2 : hash(i, f.st.length) > .62 ? 2 : hash(i + 9, f.st.length) > .45 ? 1 : 0, r = [3.6, 5, 7][size] / Math.sqrt(k), q = Math.sqrt(k);
+      const halo = `<circle cx="${x}" cy="${y}" r="${f1(r * 1.8)}" fill="${st.star}" opacity=".16"/>`;
+      const shape = size === 0
+        ? `<path d="M${x},${f1(y - r * 1.3)} Q${x},${y} ${f1(x + r * 1.3)},${y} Q${x},${y} ${x},${f1(y + r * 1.3)} Q${x},${y} ${f1(x - r * 1.3)},${y} Q${x},${y} ${x},${f1(y - r * 1.3)}Z" fill="${st.star}" stroke="${INK}" stroke-width="${f1(1 / q)}" stroke-linejoin="round"/>`
+        : `<path d="${star(x, y, r, r * .46)}" fill="${st.star}" stroke="${INK}" stroke-width="${f1(1.2 / q)}" stroke-linejoin="round"/>`;
+      return halo + (tw ? `<g class="${anim}ob-tw" style="animation-delay:${(-i * .53).toFixed(2)}s">${shape}</g>` : shape); }).join("");
     return art + ln + stars;
+  }
+  // depth in the night sky, all flat tones: lighter bands toward the horizon, the Milky Way across, two faint nebula
+  // tints, and far dim stars (small four-point sparkles, not dots)
+  function SKY(dm) {
+    let s = `<path d="M0,180 C120,166 270,166 390,180 V300 H0Z" fill="${dm.far}" opacity=".08"/><path d="M0,228 C120,218 270,218 390,228 V300 H0Z" fill="${dm.far}" opacity=".08"/>`;
+    s += `<path d="M-20,250 C60,180 150,120 250,70 C300,46 350,30 410,22 L410,74 C350,84 300,102 252,124 C162,170 72,230 -20,304Z" fill="#f5ecd6" opacity=".06"/>` +
+      `<path d="M4,256 C80,198 160,146 250,98 C300,74 350,58 404,50 L404,64 C350,74 300,88 254,110 C166,154 86,208 10,268Z" fill="#f5ecd6" opacity=".07"/>`;
+    s += `<ellipse cx="92" cy="112" rx="62" ry="30" transform="rotate(-24 92 112)" fill="#c98478" opacity=".09"/><ellipse cx="312" cy="196" rx="56" ry="26" transform="rotate(-18 312 196)" fill="#7fa3a0" opacity=".1"/>`;
+    for (let k = 0; k < 30; k++) { const x = f1(10 + hash(k, 1) * 370), y = f1(20 + hash(k, 2) * 250), r = 1.8 + hash(k, 3) * 1.4;
+      s += `<path d="M${x},${f1(y - r)} Q${x},${y} ${f1(+x + r)},${y} Q${x},${y} ${x},${f1(+y + r)} Q${x},${y} ${f1(x - r)},${y} Q${x},${y} ${x},${f1(y - r)}Z" fill="#f5ecd6" opacity="${(.3 + hash(k, 4) * .3).toFixed(2)}"/>`; }
+    return s;
   }
 
   // ---------- options ----------
@@ -291,9 +336,9 @@
   // the rug on the floor (its middle at x, y)
   // the rug: a kilim with tonight's sky motif woven in the middle (moon, planet, star, comet or sun), laid flat
   const RUGC = {
-    moon: { border: "#4f6688", field: "#8a5a3a", mid: "#d4a843", edge: "#efe4cc", m: "#e8c46a" }, round: { border: "#b8643e", field: "#4f6688", mid: "#7fa3a0", edge: "#efe4cc", m: "#d98a6a" },
+    moon: { border: "#b8643e", field: "#2f3d5c", mid: "#7d97b5", edge: "#efe4cc", m: "#e8c46a" }, round: { border: "#b8643e", field: "#4f6688", mid: "#7fa3a0", edge: "#efe4cc", m: "#d98a6a" },
     star: { border: "#8a5a7a", field: "#c98478", mid: "#efe4cc", edge: "#4f6688", m: "#e8c46a" }, comet: { border: "#5d8a50", field: "#253048", mid: "#7d8f55", edge: "#efe4cc", m: "#e8c46a" },
-    sun: { border: "#b8643e", field: "#d4a843", mid: "#efe4cc", edge: "#8a5a3a", m: "#c8644e" },
+    sun: { border: "#4f6688", field: "#d4a843", mid: "#efe4cc", edge: "#efe4cc", m: "#c8644e" },
   };
   function rug(id, x, y) {
     const c = RUGC[id] || RUGC.moon;
@@ -306,14 +351,20 @@
     return kilim(x, y - 30, y + 30, 230, 262, Object.assign({ plain: true }, c)) +
       `<g transform="translate(${x} ${y}) scale(1.3 .5)">${m}</g>`;
   }
-  // Noon & Moon's sun, and Little Constellations' moon, as two cushions (each about 40 across)
+  // Noon & Moon's sun and Little Constellations' moon, as two soft stitched plushies (each about 40 across)
   const sunCushion = (x, y) => {
-    let r = ""; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; r += `<path d="M${(x + 17 * Math.cos(a - .25)).toFixed(1)},${(y + 17 * Math.sin(a - .25)).toFixed(1)} L${(x + 25 * Math.cos(a)).toFixed(1)},${(y + 25 * Math.sin(a)).toFixed(1)} L${(x + 17 * Math.cos(a + .25)).toFixed(1)},${(y + 17 * Math.sin(a + .25)).toFixed(1)}Z" fill="#d99a4a" ${S(1.6)}/>`; }
-    return r + `<circle cx="${x}" cy="${y}" r="18" fill="#e8c46a" ${S(1.8)}/><circle cx="${x - 6}" cy="${y - 2}" r="2.2" fill="${INK}"/><circle cx="${x + 6}" cy="${y - 2}" r="2.2" fill="${INK}"/>` +
-      `<path d="M${x - 4},${y + 4} Q${x},${y + 8} ${x + 4},${y + 4}" fill="none" ${S(1.6)}/><ellipse cx="${x - 11}" cy="${y + 4}" rx="3" ry="2" fill="#d89a8f"/><ellipse cx="${x + 11}" cy="${y + 4}" rx="3" ry="2" fill="#d89a8f"/>`;
+    let r = ""; for (let k = 0; k < 8; k++) { const a = k * 45 + 22.5;
+      r += `<g transform="rotate(${a})"><path d="M16,-6.5 C21,-6 26.5,-2.6 27,0 C26.5,2.6 21,6 16,6.5Z" fill="#d49a48" ${S(1.5)}/><path d="M19,0 H24" stroke="#a8743f" stroke-width="1" stroke-dasharray="1.6 1.4" stroke-linecap="round"/></g>`; }
+    return `<g transform="translate(${x} ${y})">${r}<circle r="18" fill="#e8c46a" ${S(1.7)}/><circle r="14.6" fill="none" stroke="#b8902f" stroke-width="1" stroke-dasharray="2.2 1.8"/>` +
+      `<path d="M-9,-1.5 q2.6,-2.8 5.2,0 M3.8,-1.5 q2.6,-2.8 5.2,0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/><path d="M-3,4 q3,3 6,0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>` +
+      `<ellipse cx="-10.5" cy="3.5" rx="3" ry="1.8" fill="#d89a8f"/><ellipse cx="10.5" cy="3.5" rx="3" ry="1.8" fill="#d89a8f"/><path d="M-12,-11 q3,-3 7,-3.6" fill="none" stroke="#f5e6b8" stroke-width="1.6" stroke-linecap="round"/></g>`;
   };
-  const moonCushion = (x, y) => g(x - 22, y - 22, .7, `<path d="M42.69 6.99A27.2 27.2 0 1 0 54.97 46.57A20.8 20.8 0 0 1 42.69 6.99Z" fill="#e8c46a" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>` +
-    `<g transform="scale(1.6)"><ellipse cx="6.6" cy="24.4" rx="2.1" ry="1.4" fill="#d89a8f"/><ellipse cx="16.3" cy="24.4" rx="2.1" ry="1.4" fill="#d89a8f"/><path d="M6.9 20.6Q8.5 22.6 10.1 20.6M12.8 20.6Q14.4 22.6 16 20.6M10.6 24.2Q11.45 25.2 12.3 24.2" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+  const MOONP = "M42.69 6.99A27.2 27.2 0 1 0 54.97 46.57A20.8 20.8 0 0 1 42.69 6.99Z";
+  const moonCushion = (x, y) => g(x - 22, y - 22, .7, `<path d="${MOONP}" fill="#efdca0" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
+    `<path d="${MOONP}" transform="translate(24 31) scale(.8) translate(-24 -31)" fill="none" stroke="#c9a050" stroke-width="1.4" stroke-dasharray="3 2.6"/>` +
+    `<path d="M14,22 q4,-4 9,-4" fill="none" stroke="#fbf1d0" stroke-width="2.2" stroke-linecap="round"/>` +
+    `<g transform="scale(1.6)"><ellipse cx="6.6" cy="24.4" rx="2.1" ry="1.4" fill="#d89a8f"/><ellipse cx="16.3" cy="24.4" rx="2.1" ry="1.4" fill="#d89a8f"/><path d="M6.9 20.6Q8.5 22.6 10.1 20.6M12.8 20.6Q14.4 22.6 16 20.6M10.6 24.2Q11.45 25.2 12.3 24.2" fill="none" stroke="${INK}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></g>` +
+    `<path d="${star(18, 50, 4.6, 2.2)}" fill="#a8879c" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`);
 
   const MARK = `<svg viewBox="0 0 60 46" width="56" height="43" aria-hidden="true"><path d="M10,42 V24 H50 V42Z" fill="#efe4cc" ${S(1.7)}/><path d="M8,25 C8,4 52,4 52,25Z" fill="#8796b4" ${S(1.8)}/>` +
     `<path d="M27,7 L33,7 L33,25 L27,25Z" fill="#2f3d5c" ${S(1.8)}/><path d="M34,14 L50,2" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M34,14 L50,2" stroke="#d4a843" stroke-width="3" stroke-linecap="round"/>` +
@@ -337,7 +388,7 @@
 
     // the glass dome: the night outside (the picked sky), the moon, faraway sparkles, tonight's constellation, and the
     // wooden frame of the dome over it all: two big ribs, a ring rail, the crown at the top
-    s += `<g data-slot="dome"><g clip-path="url(#${domeClip})"><rect width="${W}" height="${FOOT}" fill="${dm.sky}"/>` +
+    s += `<g data-slot="dome"><g clip-path="url(#${domeClip})"><rect width="${W}" height="${FOOT}" fill="${dm.sky}"/>${SKY(dm)}` +
       `<g transform="translate(252 14) scale(.72)"><path d="M42.69 6.99A27.2 27.2 0 1 0 54.97 46.57A20.8 20.8 0 0 1 42.69 6.99Z" fill="#f5e6b8" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>`;
     [[30, 190], [360, 200], [120, 270], [268, 272], [330, 70], [196, 24], [52, 248], [350, 262]].forEach(([x, y], k) => {
       const r = k % 2 ? 5 : 7;
@@ -364,15 +415,14 @@
     s += `<g data-say="globe"><rect x="70" y="${sy - 8}" width="24" height="8" rx="2.5" fill="${C.woodDark}" ${S(1.6)}/><circle cx="82" cy="${sy - 20}" r="13" fill="#dff1fb" ${S(1.7)}/>` +
       `<path d="M71,${sy - 14} C76,${sy - 11} 88,${sy - 11} 93,${sy - 14} L92,${sy - 9} H72Z" fill="#f5ecd6"/><path d="${star(82, sy - 23, 6, 3)}" fill="#9fb7cc" ${S(1.4)}/></g>`;
     s += `<path d="M106,${sy} L104,${sy - 16} H128 L126,${sy}Z" fill="#c98a62" ${S(1.7)}/>` +
-      `<path d="M110,${sy - 16} C104,${sy - 4} 108,${sy + 18} 102,${sy + 34} M122,${sy - 16} C130,${sy - 2} 124,${sy + 14} 130,${sy + 26}" fill="none" stroke="#5d8a50" stroke-width="3" stroke-linecap="round"/>` +
-      [[103, sy + 6, -30], [106, sy + 22, 20], [101, sy + 34, -20], [128, sy + 4, 30], [126, sy + 18, -20], [131, sy + 27, 20], [112, sy - 24, -20], [122, sy - 25, 25]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="#7d8f55" ${S(1.6)} transform="rotate(${r} ${x} ${y})"/>`).join("");
+      `<path d="M110,${sy - 16} C104,${sy - 4} 108,${sy + 18} 102,${sy + 34} M122,${sy - 16} C130,${sy - 2} 124,${sy + 14} 130,${sy + 26}" fill="none" stroke="#5d8a50" stroke-width="1.6" stroke-linecap="round"/>` +
+      [[103, sy + 6, -30], [106, sy + 22, 20], [101, sy + 34, -20], [128, sy + 4, 30], [126, sy + 18, -20], [131, sy + 27, 20], [112, sy - 24, -20], [122, sy - 25, 25]].map(([x, y, r], i) => { const c = ["#7d8f55", "#5d8a50", "#8a9a5a"][i % 3]; return x < 116 ? leafR(x + 5.5, y, 180 - r, .85, c) : leafR(x - 5.5, y, r, .85, c); }).join("");
 
     // refined: more on the wall: a moon-phase print, a small bookshelf with a brass globe, a hanging basket from the rail
-    s += frameR(268, 318, 50, 30, C.woodDark, "#253048", [0, 1, 2, 3, 4].map((i) => { const x = 276 + i * 8.5; return i === 2 ? `<circle cx="${x}" cy="333" r="3.4" fill="#f5e6b8"/>` : `<path d="M${x},329.6 A3.4,3.4 0 1 ${i < 2 ? 0 : 1} ${x},336.4 A${i % 2 ? 1.6 : 2.6},3.4 0 1 ${i < 2 ? 1 : 0} ${x},329.6Z" fill="#f5e6b8"/>`; }).join(""));
-    s += shelfPlank({ c: C.wood, d: C.woodDark, l: C.woodLight }, 270, 400, 108) +
-      books(276, 395, [[7, 28, "#4f6688"], [8, 32, "#b85a4a"], [6, 26, "#7d8f55"], [8, 30, "#d4a843"], [7, 24, "#8a5a7a", -16]]) +
-      bookFlat(330, 395, 30, 6, "#7d97b5") + `<circle cx="345" cy="377" r="10" fill="#7fa3a0" ${S(1.5)}/><path d="M337,373 C341,371 347,373 352,370 M336,381 C342,379 348,382 354,379" stroke="#7d8f55" stroke-width="2" fill="none"/><path d="M345,389 V395 M339,395 H351 M333,377 C333,368 357,368 357,377" fill="none" stroke="#c9a050" stroke-width="2"/>`;
-    s += `<path d="M110,${FOOT + 12} V${FOOT + 18}" stroke="#4a4a48" stroke-width="1.3"/>` + R.refined.hangingBasket({ x: 110, y: FOOT + 38, len: 54, k: .9, top: FOOT + 12 });
+    s += frameR(334, 316, 46, 28, C.woodDark, "#253048", [0, 1, 2, 3, 4].map((i) => { const x = 342 + i * 7.5; return i === 2 ? `<circle cx="${x}" cy="330" r="3.4" fill="#f5e6b8"/>` : `<path d="M${x},326.6 A3.4,3.4 0 1 ${i < 2 ? 0 : 1} ${x},333.4 A${i % 2 ? 1.6 : 2.6},3.4 0 1 ${i < 2 ? 1 : 0} ${x},326.6Z" fill="#f5e6b8"/>`; }).join(""));
+    s += shelfPlank({ c: C.wood, d: C.woodDark, l: C.woodLight }, 298, 400, 90) +
+      books(303, 395, [[7, 28, "#4f6688"], [8, 32, "#b85a4a"], [6, 26, "#7d8f55"], [8, 30, "#d4a843"], [7, 24, "#8a5a7a", -16]]) +
+      `<g transform="translate(26 0)">` + bookFlat(330, 395, 30, 6, "#7d97b5") + `<circle cx="345" cy="377" r="10" fill="#7fa3a0" ${S(1.5)}/><path d="M337,373 C341,371 347,373 352,370 M336,381 C342,379 348,382 354,379" stroke="#7d8f55" stroke-width="2" fill="none"/><path d="M345,389 V395 M339,395 H351 M333,377 C333,368 357,368 357,377" fill="none" stroke="#c9a050" stroke-width="2"/></g>`;
     // the desk against the wall: the open Star Chart book (Little Constellations) and the orrery
     const dx = 146, dt = 430;
     s += `<path d="M${dx + 8},${dt + 8} V${dt + 50} M${dx + 104},${dt + 8} V${dt + 50}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${dx + 8},${dt + 8} V${dt + 49} M${dx + 104},${dt + 8} V${dt + 49}" stroke="${C.woodDark}" stroke-width="4.6" stroke-linecap="round"/>` +
@@ -387,14 +437,15 @@
 
     // refined: moonlight through the glass, falling to the floor; a stack of books and a mug left by the rug; a fern
     s += lightShaft({ x: 170, y: 262, w: 120, h: 8 }, { x: 96, y: 504, w: 124, h: 62, skew: 30 }, api.reduced);
-    s += shadowE(266, 596, 24, 4) + bookFlat(244, 596, 44, 8, "#4f6688") + bookFlat(248, 588, 38, 7, "#b85a4a") + bookFlat(246, 581, 40, 7, "#7d8f55") +
-      shadowE(152, 512, 9, 3) + `<path d="M144,512 V497 H160 V512Z" fill="#efe4cc" ${S(1.5)}/><path d="M144,502 H160" stroke="#4f6688" stroke-width="2.2"/><path d="M160,500 C166,500 166,508 160,508" fill="none" ${S(1.5)}/>`;
-    s += R.refined.fern({ x: 16, y: 612, k: 1.6 });
+    // the mug left on the desk, by the star book
+    s += shadowE(219, 430, 9, 2) + `<path d="M212,430 V415 H226 V430Z" fill="#efe4cc" ${S(1.5)}/><path d="M212,420 H226" stroke="#4f6688" stroke-width="2.2"/><path d="M226,418 C232,418 232,426 226,426" fill="none" ${S(1.5)}/>`;
     s += `<g data-slot="rug" data-hop="rug">${rug(rg.id, 190, 556)}</g>`;
     const cx = 82, cy = 552, armed = ch.id === "arm" || ch.id === "wing";
     s += `<g data-slot="chair" data-hop="chair">${chair(ch, cx, cy)}</g>`;
     s += `<g data-slot="friend"><g data-hop="friend"><svg x="${cx - 52}" y="${cy - 156}" width="104" height="120" viewBox="-34 -50 268 306" overflow="visible">${api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g></g>`;
     s += `<g data-slot="chair">${armed ? sunCushion(cx - 40, cy - 74) : sunCushion(cx - 42, cy - 66)}<g class="${R0}ob-sway">${armed ? moonCushion(cx + 42, cy - 72) : moonCushion(cx + 44, cy - 64)}</g></g>`;
+    // a fern in the front corner, in front of the chair (never under its legs)
+    s += R.refined.fern({ x: 12, y: 616, k: 1.15 });
     s += `<g data-slot="scope" data-hop="scope" data-say="scope">${telescope(sc, 326, 574, .86)}</g>`;
     return s;
   }
