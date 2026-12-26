@@ -249,8 +249,32 @@ window.MOUNTAIN = (() => {
       g.save(); hill(); g.clip();
       g.beginPath(); g.moveTo(1000, 180); g.lineTo(1300, 180); g.lineTo(1340, 420); g.quadraticCurveTo(1150, 380, 960, 420); g.closePath(); g.fillStyle = ROCK; g.fill();
       g.beginPath(); g.moveTo(1000, 160); g.lineTo(1300, 160); g.lineTo(1300, 290); g.quadraticCurveTo(1150, 330, 1010, 280); g.closePath(); g.fillStyle = SNOW; g.fill();
+      // (audit 2026-12-25: the ski hill read as a flat green triangle with stamped trees) colour-blocked shading, ski runs
+      // winding down, and tiered pines of all sizes, sorted far to near, kept off the runs and the cable
+      g.beginPath(); g.moveTo(900, 330); g.lineTo(1040, 210); g.lineTo(1120, 230); g.lineTo(1190, 190); g.lineTo(1280, 260); g.quadraticCurveTo(1360, 600, 1400, 1000); g.lineTo(1080, 1000); g.quadraticCurveTo(1010, 640, 900, 330); g.closePath(); g.fillStyle = "#4f9468"; g.fill();
+      for (const [x, y, rx, ry] of [[300, 900, 260, 70], [560, 700, 200, 50], [760, 520, 150, 36], [150, 990, 200, 50]]) { g.beginPath(); g.ellipse(x, y, rx, ry, -0.62, 0, Math.PI * 2); g.fillStyle = "#79c08c"; g.fill(); }
+      const runs = [[[1100, 250], [980, 420], [1060, 560], [880, 720], [960, 880], [820, 1000]], [[1040, 240], [820, 420], [700, 600], [560, 760], [430, 1000]]];
+      const runY = (r, x) => { for (let j = 0; j < r.length - 1; j++) { const [ax, ay] = r[j], [bx, by] = r[j + 1]; if ((x - ax) * (x - bx) <= 0) return ay + (by - ay) * (x - ax) / ((bx - ax) || 1); } return -1e9; };
+      for (const r of runs) {
+        const trail = (w, col) => { g.beginPath(); g.moveTo(r[0][0], r[0][1]); for (let j = 1; j < r.length - 1; j++) { const mx = (r[j][0] + r[j + 1][0]) / 2, my = (r[j][1] + r[j + 1][1]) / 2; g.quadraticCurveTo(r[j][0], r[j][1], mx, my); } g.lineTo(r[r.length - 1][0], r[r.length - 1][1]); g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); };
+        trail(64, "#c7dcec"); trail(52, SNOW); trail(10, "rgba(255,255,255,.9)");
+        g.lineCap = "butt"; g.lineJoin = "miter";
+      }
       seed = 77;
-      for (let k = 0; k < 90; k++) { const x = rnd() * 1400, y = 300 + rnd() * 700; if (y < 1000 - x * 0.62 - 60 || Math.abs(y - (LIFT.y0 + (x - LIFT.x0) * (LIFT.y1 - LIFT.y0) / (LIFT.x1 - LIFT.x0))) < 50) continue; const h = 50 + rnd() * 40; g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 22, y + 10); g.lineTo(x + 22, y + 10); g.closePath(); g.fillStyle = rnd() < 0.5 ? PINE : PINED; g.fill(); g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = 3; g.stroke(); }
+      const T = [];
+      for (let k = 0; k < 170 && T.length < 70; k++) {
+        const x = rnd() * 1400, y = 300 + rnd() * 700, h = 34 + rnd() * rnd() * 110;
+        if (y < 1000 - x * 0.62 - 40 || Math.abs(y - (LIFT.y0 + (x - LIFT.x0) * (LIFT.y1 - LIFT.y0) / (LIFT.x1 - LIFT.x0))) < 60) continue;
+        if (runs.some((r) => Math.abs(y - runY(r, x)) < 60)) continue;
+        T.push([x, y, h, rnd()]);
+      }
+      T.sort((p, q) => p[1] - q[1]);
+      for (const [x, y, h, c] of T) {
+        const w = h * 0.42, d = c < 0.5 ? PINE : PINED;
+        rr(g, x - w * 0.12, y - h * 0.12, w * 0.24, h * 0.22, 2); g.fillStyle = "#8a5a3a"; g.fill();
+        for (let t2 = 0; t2 < 3; t2++) { const ty = y - h * 0.1 - t2 * h * 0.3, tw = w * (1 - t2 * 0.24); g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x - tw, ty); g.quadraticCurveTo(x, ty + h * 0.06, x + tw, ty); g.closePath(); g.fillStyle = d; g.fill(); g.strokeStyle = "rgba(60,40,30,.6)"; g.lineWidth = 2.5; g.stroke();
+          g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x - tw * 0.55, ty - h * 0.08); g.lineTo(x - tw * 0.1, ty - h * 0.06); g.closePath(); g.fillStyle = "rgba(255,255,255,.16)"; g.fill(); }
+      }
       g.restore();
       hill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
       // pylons along the cable
