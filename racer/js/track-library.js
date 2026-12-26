@@ -8,7 +8,7 @@
 // SPIRAL STAIRCASE round and round its column of books, out across the writing desk (THE INKWELL AND QUILL, the
 // spinning globe, the candle, pencils rolling and the eraser sliding), through THE TUNNEL in a great stack of books,
 // across THE GIANT OPEN BOOK, a bridge from the desk to the window sill, its pages fluttering and its pop-ups springing
-// up as you pass (the pop-up castle you drive through, the little pop-up dragon, pop-up trees), along the window sill
+// up as you pass (the pop-up castle you drive through, pop-up trees; the book dragon perched on it), along the window sill
 // (the great window, the starry night and the moon), down THE RULER to the floor and through THE GRANDFATHER CLOCK's
 // base, its pendulum swinging over your head, and home.
 // Drops: s.edgeL / s.edgeR = where the floor under you stops, in road half-widths (99: none that side); past it is the
@@ -163,13 +163,13 @@
   // THE TUNNEL: the great stack of books with the tunnel through it, then a frame of books every 2 pieces inside,
   // fireflies in little jars hanging from the lintels
   S(at.tunnel, "libmouth", 0, { wide: true, seg: at.tunnel });
-  for (let i = at.tunnel + 2; i < at.book; i += 2) S(i, "librib", 0, { wide: true, v: ((i - at.tunnel) / 2) % 4 === 1 ? 1 : 0, seg: i, ph: i });
+  for (let i = at.tunnel + 2; i < at.book; i += 2) S(i, "librib", 0, { wide: true, v: ((i - at.tunnel) / 2) % 2, seg: i, ph: i });
   // THE OPEN BOOK: pages fluttering up along its edges, pop-ups springing up as you come (trees, the castle you drive
   // through, the little dragon), the ribbon bookmark trailing over the edge, the gilt edges of the pages
   for (let i = at.book + 8; i < at.sill - 6; i += 18) { S(i, "libflut", -(2.6 + (i % 3) * 0.12), { ph: i * 0.7 }); S(i + 4, "libflut", 2.6 + (i % 2) * 0.15, { ph: i * 0.9 + 1 }); }
   for (const [k, x, v] of [[14, -2.3, 0], [22, 2.3, 1], [34, -2.4, 2], [76, 2.35, 0], [90, -2.3, 1], [104, 2.4, 2]]) S(at.book + k, "libptree" + v, x, { pop: 1, seg: at.book + k, ph: k });
   S(at.book + 58, "libpcastle", 0, { wide: true, pop: 1, seg: at.book + 58 });
-  S(at.book + 46, "libpdragon", 2.45, { pop: 1, seg: at.book + 46, ph: 0 });
+  S(at.book + 46, "libpdragon", 2.6, { seg: at.book + 46, ph: 0 });   // the book dragon, perched on the page
   S(at.book + 96, "libphouse", -2.45, { pop: 1, seg: at.book + 96 });
   S(at.book + 2, "libribbon", 2.9);
   S(at.tunnel - 10, "libbsign", 2.0);
