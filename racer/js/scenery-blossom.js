@@ -1637,8 +1637,11 @@ window.BLOSSOM = (() => {
     else { const kx = img.width / ARCH.w, ky = img.height / ARCH.h, u = w / ARCH.w; for (const [ax, ay, aw, ah] of ARCH_PARTS) g.drawImage(img, ax * kx, ay * ky, aw * kx, ah * ky, x0 + ax * u, y0 + ay * u, aw * u, ah * u); }
     if (cl) g.restore();
   }
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const FENCES = { vrail: { kinds: ["vrail"], W: 600, h: 232, pw: 42, post: VERM, cap: "flat", capC: GOLD, O: "#7a3a2a", every: 3, rails: [[183, 26, VERM, 0], [91, 26, VERM, 0], [14, 30, VERMD, 0]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR; frameStart(g, t);
     if (k === "arch0" || k === "arch1") {   // THE BLOSSOM TUNNEL: each arch eases out as you pass under it
       const d = ahead(sp); if (d > 84 && sp.n % 2) return true;   // far down the tunnel every other arch is plenty

@@ -1136,8 +1136,12 @@ window.DESSERT = (() => {
   function steam(g, x, y, s, t, ph, n) {   // steam curling up out of a mug or a pot, rising, swelling and fading
     for (let j = 0; j < (n || 3); j++) { const q = mod(t * 0.45 + j / (n || 3) + ph, 1); puffAt(g, x + Math.sin(q * 5 + j + ph) * s * 0.4, y - q * s * 3.2, s * (0.35 + q * 0.7), 0.85 * (1 - q)); }
   }
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const FENCES = { mfence: { kinds: ["mfence"], W: 900, h: 300, pw: 130, post: CREAM, cap: "round", capC: "#fff8fb", every: 3, rails: [[245, 22, PINKL, 40], [124, 22, PINKL, 40]] },
+    frail: { kinds: ["frail"], W: 900, h: 360, pw: 70, post: PINK, cap: "ball", capC: [LEMON, SKY], every: 3, rails: [[325, 36, CREAM, 40], [190, 36, CREAM, 40]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;
     if (k.startsWith("dp_bits")) { if (ww > 7) draw(SP[k], sx, sy, ww, clip); return true; }   // far off they'd be specks: skip them
     if (k === "dhang" || k === "danchor" || k === "dtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }

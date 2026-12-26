@@ -1222,8 +1222,12 @@ window.WEST = (() => {
     const d = mod(sp.seg - T.at(me.z).i, T.N); return d > T.N / 2 ? d - T.N : d;
   }
   const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const FENCES = { rail: { kinds: ["rail"], W: 1150, h: 383, pw: 84, post: WOOD, cap: null, every: 3, rails: [[260, 62, WOODL, 0], [130, 62, WOODL, 0]] },
+    brail: { kinds: ["brail"], W: 1150, h: 368, pw: 92, post: WOOD, cap: "round", capC: WOODL, every: 3, rails: [[300, 28, "#e7c48a", 150]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     if (k === "wbunt0" || k === "wbunt1") { draw(SP[k + "_" + mod(Math.floor(t * 6 + sp.ph), 3)], sx, sy, ww, clip); return true; }
     const KIT = window.SCENE.kit;
     if (k === "rockarch") {   // the red rock arch, its name board swinging on its chains

@@ -970,8 +970,12 @@ window.JUNGLE = (() => {
   // the big pieces you drive under fade out smoothly just before they'd sweep past the camera (no popping)
   const FADE = { vines0: 1, vines1: 1, rootgate: 1, crowngate: 1, tbranch0: 1, tbranch1: 1 };
   const UP_H = 0.42, TURN = 0.95;   // the next turn of the spiral, overhead on the bark (in bark-panel widths up)
+  // (fence sweep) the spiral's railing runs along the road's edge, post to post, a rope swag and a rail between
+  const FENCES = { jrail: { kinds: ["jrail"], W: 1150, h: 340, pw: 80, post: WOODD, cap: "round", capC: WOOD, every: 3, rails: [[290, 44, "#e7c48a", 60], [150, 46, WOOD, 0]] },
+    rope: { kinds: ["rope"], W: 1150, h: 450, pw: 84, post: BARKD, cap: "round", capC: BARKL, every: 3, rails: [[375, 24, "#e7c48a", 110], [200, 24, "#e7c48a", 110]] } };   // the rope bridge's sides
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
+    if (FENCES[k]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[k]);
     if (FADE[k]) {
       const Wv = g.canvas.width / DPR, f = clamp((Wv * 3.2 - ww) / (Wv * 1.4), 0, 1);
       if (f <= 0.01) return true;

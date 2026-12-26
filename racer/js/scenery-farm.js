@@ -1410,8 +1410,11 @@ window.FARM = (() => {
     if (clipIt) g.restore();
   }
   let cornN = 0;
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const FENCES = { fence: { kinds: ["fence"], W: 1500, h: 390, pw: 75, post: "#b58350", cap: null, every: 3, rails: [[300, 66, WOOD, 0], [160, 66, WOOD, 0]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;
     if (k === "bring" || k === "cring") { ring(g, sp, sx, sy, ww, clip, t, RING[k]); return true; }
     if (k === "f_lantern") {   // the lantern in the corn, flickering warm in the shade
