@@ -243,32 +243,9 @@
   // ---------- the rug ----------
   const RUGS = [
     { id: "kilim", name: "Kilim" }, { id: "persian", name: "Indigo Medallion" }, { id: "mossrug", name: "Moss Runner" },
-    { id: "braid", name: "Braided Rag" }, { id: "scallop", name: "Mustard Scallop" }, { id: "night", name: "Starry Night" },
+    { id: "braid", name: "Braided Rag" }, { id: "scallop", name: "Mustard Kilim" }, { id: "night", name: "Starry Night" },
   ];
-  function rug(id, cx, cy, rx, ry) {
-    if (id === "braid") return [["#ff9fb3", 1], ["#ffe08a", .82], ["#7fb6e8", .64], ["#a8dcbc", .46], ["#ffc2cf", .28]].map(([c, k], i) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx * k}" ry="${ry * k}" fill="${c}" ${i ? `stroke="${INK}" stroke-opacity=".35" stroke-width="2"` : S(2.6)}/>`).join("") +
-      `<ellipse cx="${cx}" cy="${cy}" rx="${rx * .91}" ry="${ry * .91}" fill="none" stroke="#fffdf8" stroke-width="2" stroke-dasharray="3 4"/>`;
-    if (id === "daisy") {
-      let d = ""; for (let i = 0; i < 14; i++) { const a = i * Math.PI * 2 / 14; d += daisy((cx + rx * .8 * Math.cos(a)).toFixed(1) * 1, (cy + ry * .74 * Math.sin(a)).toFixed(1) * 1, .95, "#fffdf8", "#ffd24d"); }
-      return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#9fd0a4" ${S(2.6)}/><ellipse cx="${cx}" cy="${cy}" rx="${rx * .56}" ry="${ry * .42}" fill="#c4e6c6"/>` + d;
-    }
-    if (id === "night") return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#5f6fc4" ${S(2.6)}/><ellipse cx="${cx}" cy="${cy}" rx="${rx - 12}" ry="${ry - 7}" fill="none" stroke="#ffe08a" stroke-width="2.4" stroke-dasharray="2 7" stroke-linecap="round"/>` +
-      [[-90, -6, 6], [-40, 8, 5], [0, -8, 7], [44, 6, 5], [92, -4, 6], [-118, 6, 4], [120, 8, 4]].map(([dx, dy, r]) => star(cx + dx, cy + dy, r, "#ffe08a")).join("") +
-      `<path d="M${cx + 64},${cy - 14} c-8,0 -12,6 -12,11 c0,7 7,11 13,9 c-5,-1 -9,-5 -9,-10 c0,-5 4,-9 8,-10Z" fill="#fff3c4" ${S(1.6)}/>`;
-    if (id === "scallop") {
-      let e = ""; const n = 22;
-      for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n; e += `<circle cx="${(cx + rx * .97 * Math.cos(a)).toFixed(1)}" cy="${(cy + ry * .94 * Math.sin(a)).toFixed(1)}" r="10" fill="#ffd46b" ${S(2.4)}/>`; }
-      return e + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#ffd46b"/><ellipse cx="${cx}" cy="${cy}" rx="${rx - 18}" ry="${ry - 10}" fill="#fff1d6" ${S(2)}/>` +
-        `<ellipse cx="${cx}" cy="${cy}" rx="${rx - 28}" ry="${ry - 15}" fill="none" stroke="#ffb3c4" stroke-width="2.4" stroke-dasharray="6 6"/>` +
-        [-56, 0, 56].map((dx) => heart(cx + dx, cy - 1, 1.2, "#ff9fb3")).join("");
-    }
-    if (id === "rose") {
-      const rose = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="#ff7f9c" ${S(1.6)}/><path d="M${x - 3},${y} a3,3 0 1 1 3,3" fill="none" stroke="#e5607f" stroke-width="1.6"/><path d="M${x + 7},${y + 2} q6,-2 9,3 q-6,2 -9,-3Z" fill="#7cc58f" ${S(1.2)}/>`;
-      return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff1d6" ${S(2.6)}/><ellipse cx="${cx}" cy="${cy}" rx="${rx - 10}" ry="${ry - 6}" fill="none" stroke="#ff9fb3" stroke-width="3"/>` +
-        [[-96, 0], [-50, -10], [-30, 10], [10, -6], [50, 9], [96, -2], [70, -12]].map(([dx, dy]) => rose(cx + dx, cy + dy)).join("");
-    }
-    return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#cdb8ef" ${S(2.6)}/><ellipse cx="${cx}" cy="${cy}" rx="${rx - 22}" ry="${ry - 9}" fill="none" stroke="#fffdf8" stroke-width="3" stroke-dasharray="8 7"/>`;
-  }
+
   // ---------- the book stack on the floor (its foot centred at x, standing on y) ----------
   const STACKS = [
     { id: "rainbow", name: "Rainbow Stack" }, { id: "tower", name: "Tall Tower" }, { id: "basket", name: "Book Basket" },
@@ -527,7 +504,7 @@
       `<path d="M${SX - 2},${FL + 4} H${SX + SW + 4} V${FL + 10} H${SX - 2}Z" ${SH(.16)}/>`;
 
     // ---- the rug, then the floor lamp and the armchair with the reading buddy ----
-    s += `<ellipse cx="216" cy="${FL + 44}" rx="150" ry="16" ${SH(.1)}/><g data-slot="rug" data-hop="rug">${rug2(rg.id, 214, 488, 170, 38)}</g>`;
+    s += `<g data-slot="rug" data-hop="rug">${rug2(rg.id, 214, 488, 170, 38)}</g>`;
     const LX = 172;
     s += `<g data-slot="lamp" data-hop="lamp"><path d="M${LX},${FL - 20} V262" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${LX},${FL - 22} V264" stroke="#c9a050" stroke-width="2.2"/>` +
       `<g class="${anim(api, "bn-chain")}"><path d="M${LX + 14},258 V280" stroke="${INK}" stroke-width="1.4"/><circle cx="${LX + 14}" cy="283" r="3.4" fill="#c9a050" ${LS(1.3)}/></g>` +
@@ -613,33 +590,21 @@
   }
   const upBook2 = (x, base, w, h, c, band) => `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${c}" ${LS(1.3)}/><path d="M${x + 2},${base - h + 6} H${x + w - 2} M${x + 2},${base - 8} H${x + w - 2}" stroke="${band}" stroke-width="1.6" opacity=".85"/><rect x="${x + w - 3}" y="${base - h}" width="3" height="${h}" fill="#3a2a1a" opacity=".12"/>`;
   // rugs (refined): a kilim first, then the shared rugs recoloured
-  function rug2(id, cx, cy, rx, ry) {
-    const KP = { kilim: ["#b85a4a", "#d4a843", "#4f6688", "#c96a5a", "#efe4cc"], persian: ["#4f6688", "#c9a050", "#b85a4a", "#4f6688", "#efe4cc"],
-      mossrug: ["#6a7a46", "#d9b878", "#7d8f55", "#b8643e", "#efe4cc"] };
-    if (KP[id]) {
-      const [c1, c2, c3, c4, c5] = KP[id], hw = rx, hh = ry;
-      const tq = (a, d) => `${cx - hw + a},${cy - hh + d}`;   // a point inset from the top-left
-      let s = Array.from({ length: 18 }, (_, i) => `<path d="M${cx - hw + 4 + i * (hw * 2 - 8) / 17},${cy - hh} v-4.4" stroke="#efe4cc" stroke-width="1.4" stroke-linecap="round"/>`).join("") +
-        `<path d="M${cx - hw},${cy - hh} H${cx + hw} L${cx + hw + 14},${cy + hh} H${cx - hw - 14}Z" fill="${c1}" ${LS(2)}/>` +
-        `<path d="M${cx - hw + 8},${cy - hh + 5} H${cx + hw - 8} L${cx + hw + 4},${cy + hh - 5} H${cx - hw - 4}Z" fill="${c2}"/>`;
-      // a running zigzag in the border band, top and bottom
-      const zig = (y0, x0, x1, c) => { let d = `M${x0},${y0}`; for (let x = x0, k = 0; x < x1; x += 6, k++) d += ` L${(x + 6).toFixed(1)},${y0 + (k % 2 ? 0 : -2.6)}`; return `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.3"/>`; };
-      s += zig(cy - hh + 8.6, cx - hw + 10, cx + hw - 10, c1) + zig(cy + hh - 6.4, cx - hw - 2, cx + hw + 2, c1);
-      s += `<path d="M${cx - hw + 15},${cy - hh + 11} H${cx + hw - 15} L${cx + hw - 6},${cy + hh - 11} H${cx - hw + 6}Z" fill="${c3}"/>` +
-        `<path d="M${cx - hw + 18},${cy - hh + 13} H${cx + hw - 18} L${cx + hw - 9},${cy + hh - 13} H${cx - hw + 9}Z" fill="none" stroke="${c5}" stroke-width="1" stroke-dasharray="2 2.4" opacity=".7"/>`;
-      // the stepped medallion with a hooked outline, an inner diamond and a centre
-      const step = (w, h, c) => `<path d="M${cx - w},${cy} L${cx - w + 6},${cy - h * .45} H${cx - w * .55} L${cx - w * .45},${cy - h} H${cx + w * .45} L${cx + w * .55},${cy - h * .45} H${cx + w - 6} L${cx + w},${cy} L${cx + w - 6},${cy + h * .45} H${cx + w * .55} L${cx + w * .45},${cy + h} H${cx - w * .45} L${cx - w * .55},${cy + h * .45} H${cx - w + 6}Z" fill="${c}"/>`;
-      s += step(56, hh - 14, c4) + step(40, hh - 19, c5) + `<path d="M${cx - 22},${cy} L${cx},${cy - hh + 25} L${cx + 22},${cy} L${cx},${cy + hh - 25}Z" fill="${c1}"/>` +
-        `<path d="M${cx - 8},${cy} L${cx},${cy - 4.6} L${cx + 8},${cy} L${cx},${cy + 4.6}Z" fill="${c2}"/>` +
-        [-1, 1].map((d) => `<path d="M${cx + d * 56},${cy} l${d * 6},-4 M${cx + d * 56},${cy} l${d * 6},4" stroke="${c4}" stroke-width="1.6"/>`).join("");
-      // the side motifs: hooked diamonds, and small crosses in the field
-      s += [-1, 1].map((d) => `<path d="M${cx + d * 94},${cy} l${d * 13},-11 l${d * 13},11 l${d * -13},11Z" fill="${c2}"/><path d="M${cx + d * 101},${cy} l${d * 6},-5 l${d * 6},5 l${d * -6},5Z" fill="${c1}"/>` +
-        `<path d="M${cx + d * 94},${cy} l${d * -4},-4 M${cx + d * 94},${cy} l${d * -4},4 M${cx + d * 120},${cy} l${d * 4},-4 M${cx + d * 120},${cy} l${d * 4},4" stroke="${c2}" stroke-width="1.6"/>`).join("") +
-        [[-74, -9], [-74, 9], [74, -9], [74, 9], [-138, 0], [138, 0]].map(([dx, dy]) => `<path d="M${cx + dx - 3},${cy + dy} h6 M${cx + dx},${cy + dy - 3} v6" stroke="${c5}" stroke-width="1.6"/>`).join("") +
-        Array.from({ length: 20 }, (_, i) => `<path d="M${cx - hw - 12 + i * ((hw + 12) * 2) / 19},${cy + hh} v5" stroke="#efe4cc" stroke-width="1.6" stroke-linecap="round"/>`).join("");
-      return s;
-    }
-    return refine(rug(id, cx, cy, rx, ry));
+  // every rug pick is the shared rug kit (REFINED.md "Rugs"): a woven rug lying flat in the room's perspective with border,
+  // motifs, fringe on both ends, weave and its own shadow; the braided one is the kit's round rag rug. rx/ry are the old
+  // half-width and half-height; tile = true draws it top-down for the picker.
+  const RUGK = (P) => ({
+    kilim: { style: "kilim", n: 3, pal: { b: "#7e4a38", g: "#e0d2b0", f: "#a65e48", m: "#c4a066", a: "#4f5f82", e: "#e6d8b8", fr: "#e0d2b0" } },
+    persian: { style: "persian", motif: "lobed", pal: P.navy },
+    mossrug: { style: "runner", pal: P.sage },
+    scallop: { style: "kilim", n: 3, pal: P.wheat },
+    night: { style: "persian", motif: "star", pal: { b: "#3f4c6a", g: "#d8c79c", f: "#2f3d5c", m: "#b8924e", a: "#8f4a3e", e: "#e8dcb8", fr: "#e0d2b0" } },
+  });
+  function rug2(id, cx, cy, rx, ry, tile) {
+    const K = R.refined, k = RUGK(K.P.rugs)[id];
+    if (!k) return K.rug({ style: "braided", cx, cy, rx: tile ? rx * .62 : rx * .86, ry: tile ? rx * .5 : ry * 1.05, n: tile ? 7 : 9 });
+    if (tile) return K.rug(Object.assign({ cx, cy, wNear: rx * 1.9, wFar: rx * 1.9, h: rx * 1.26, depth: rx * 1.26, bw: 14 }, k));
+    return K.rug(Object.assign({ cx, cy, wFar: rx * 2, wNear: rx * 2 + 28, h: ry * 2, depth: rx * 2 * .5, bw: 14 }, k));
   }
   const STYLE2 = `<style>.rm-anim.bq-stir{animation:bq-stir 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}` +
     `.rm-anim.bq-stir2{animation:bq-stir 8s ease-in-out -3s infinite;transform-box:fill-box;transform-origin:50% 0}` +
@@ -867,7 +832,7 @@
   const booksTile = (o) => `<rect x="6" y="64" width="68" height="8" rx="2" fill="${C.woodLight}" ${S(2.2)}/>` +
     [0, 1, 2, 3, 4, 5, 6, 7].map((i) => upBook(8 + i * 8, 64, 8, [40, 34, 44, 36, 42, 32, 46, 38][i], o.g[Math.floor(i / 2)][i % 2], o.band)).join("");
   const puzzleTile = (o) => `<g transform="translate(10 12) scale(1.65)">${refine(puzzleArt(o.id))}</g>`;
-  const rugTile = (o) => `<g transform="translate(40 42) scale(.25 .52) translate(-190 -556)">${rug2(o.id, 190, 556, 150, 32)}</g>`;
+  const rugTile = (o) => `<g transform="translate(40 42) scale(.25)">${rug2(o.id, 0, 0, 140, 32, true)}</g>`;
   const stackTile = (o) => `<g transform="translate(40 76) scale(.68) translate(-53 -584)">${refine(stack(o.id, 53, 584))}</g>`;
 
   R.add({
