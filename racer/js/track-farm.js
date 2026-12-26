@@ -5,11 +5,11 @@
 // pumpkin patch on the hillside (pumpkins roll down across the road: different spots every lap, a little busier each
 // time), an S through the apple orchard, then in under the hay-bale gate into THE CORN MAZE: tall corn walls close in on
 // both sides, sharp turns one after another, a scarecrow at every turn pointing the way, side alleys that go nowhere, the
-// windmill and the barn roof peeking over the corn. Out into the wheat fields (a tractor putters far off; two hay bales
-// make a gentle chicane), down to the creek and through the COVERED BRIDGE, then the long straight to THE BIG RED BARN:
-// it stands right across the road ahead, doors wide open, and you drive straight through it (lanterns, hay lofts), out
+// windmill and the hen house roof peeking over the corn. Out into the wheat fields (a tractor putters far off; two hay bales
+// make a gentle chicane), down to the creek and through the COVERED BRIDGE, then the long straight to HENNY'S HEN HOUSE:
+// it stands right across the road ahead, doors wide open, and you drive straight through it (lanterns, nest boxes of eggs), out
 // the back doors, round the haystacks and home.
-// Drive-throughs: the barn and the covered bridge are rings (js/scenery-farm.js draws each cross-section, far to near,
+// Drive-throughs: the hen house and the covered bridge are rings (js/scenery-farm.js draws each cross-section, far to near,
 // like the mountain tunnel), with a front sprite and an open back wall.
 (() => {
   "use strict";
@@ -47,8 +47,8 @@
   mark("creek");   road(20, 20, 20, 1.8, -4);      // down to the creek
   mark("bridge");  road(0, 60, 0, 0, 0);           // through the covered bridge
   mark("rise");    road(20, 30, 20, -2.0, 4);
-  mark("approach"); road(0, 150, 0, 0, 0);         // the long straight: the big red barn right across the road ahead
-  mark("barn");    road(0, 40, 0, 0, 0);           // through the barn
+  mark("approach"); road(0, 150, 0, 0, 0);         // the long straight: the hen house right across the road ahead
+  mark("barn");    road(0, 40, 0, 0, 0);           // through the hen house
   mark("yard2");   road(30, 40, 30, 3.4, 0);       // out the back, round the haystacks
   mark("home");    road(40, 100, 40, -2.6, 0);     // home past the orchard's end
   const fixY = lastY();
@@ -85,6 +85,7 @@
   S(BARN.a, "barn", 0, { wide: true, seg: BARN.a });
   for (const k of [6, 16, 26, 34]) { S(BARN.a + k, k % 20 === 6 ? "hay" : "bales", -1.34, { ph: k }); S(BARN.a + k + 4, k % 20 === 6 ? "bales" : "hay", 1.34, { ph: k + 1 }); }
   S(BARN.a + 20, "pumps", -1.3); S(BARN.a + 12, "pumps", 1.3);
+  for (const [k, x] of [[10, 1.36], [22, -1.36], [30, 1.36]]) S(BARN.a + k, "f_nests", x);   // nest boxes of eggs along the walls
   for (let k = 0; k <= BRIDGE.len; k++) S(BRIDGE.a + k, "cring", 0, { n: k, lamp: k % 6 === 3, exit: k === BRIDGE.len, toExit: BRIDGE.len - k, seg: BRIDGE.a });
   S(BRIDGE.a, "cport", 0, { wide: true, seg: BRIDGE.a });
   // THE PUMPKIN REGATTA on the creek: giant hollowed-out pumpkin boats racing downstream, under the covered bridge
@@ -131,7 +132,7 @@
   for (const [a, sd] of alleys) { S(a - 1, "corn" + (a % 3), sd * 3.2, { ph: 1, row: 1, end: true }); S(a + 9, "f_corn" + (3 + (a % 2)), sd * 3.2, { ph: 2, row: 1, end: true }); S(a + 4, "nope", sd * 3.9); }
   turns.forEach((t, k) => { const sd = t.c > 0 ? 1 : -1; S(t.a - 8, sd > 0 ? "scareR" : "scareL", -sd * 1.62, { ph: k * 1.7 }); });
   S(at.gate + 2, "mgate", 0, { wide: true, seg: at.gate + 2 });
-  // glimpses over the corn: the windmill, the silo and the barn roof standing up beyond the walls
+  // glimpses over the corn: the windmill and the silo standing up beyond the walls
   S(at.maze + 70, "wpump", -7.5, { ph: 0.5, big: true }); S(at.maze + 250, "silo", 8.5); S(at.maze + 360, "wpump", 7, { ph: 2, big: true });
   // the corn field round the maze, seen from outside: rows of corn standing off the road
   for (let i = at.orchard + 150; i < at.gate + 26; i += 2 + ((rnd() * 2) | 0)) for (const sd of [-1, 1]) S(i, CORNK[(rnd() * CORNK.length) | 0], sd * (i < at.gate ? 4.4 + rnd() * 2 : 2.3 + rnd() * 0.25), { ph: rnd() * 6, row: 1 });
@@ -161,7 +162,7 @@
   for (const [i, x] of [[at.start + 50, 2.4], [at.start + 76, -2.3], [at.home + 70, 2.5], [at.court + 30, -2.4]]) S(i, "pumpkin" + (i % 3), x);
   S(at.patch - 4, "fsign", -2.3); S(at.gate - 26, "msign", 2.3); S(at.approach + 20, "bsign", -2.2);
   for (const [i, x] of [[at.patch + 40, 2.8], [at.patch + 90, 3.4], [at.patch + 140, 2.9]]) S(i, "scarecrow", x, { ph: i });
-  // the barn straight: haystacks and pumpkins either side, the silo beside the barn
+  // the hen house straight: haystacks and pumpkins either side, the silo beside the hen house
   for (let k = 10; k < 150; k += 14) { S(at.approach + k, k % 28 ? "shock" : "bales", (k % 28 ? -1 : 1) * (2.6 + (k % 3) * 0.4)); S(at.approach + k + 7, "pumpkin" + (k % 3), (k % 28 ? 1 : -1) * 1.7); }
   S(at.barn - 4, "silo", 6.2);
   // bend signs on every proper bend outside the maze (the maze has its scarecrows)
@@ -275,7 +276,7 @@
     return target;
   }
 
-  // item parcels, treasures and boost pads (a line of them on the way out of the maze, and on the barn floor)
+  // item parcels, treasures and boost pads (a line of them on the way out of the maze, and on the hen house floor)
   const parcels = [];
   for (const i of [at.start + 104, at.orchard + 60, at.fields + 30, at.approach + 70]) for (const x of [-0.6, -0.2, 0.2, 0.6]) parcels.push({ seg: i, x, gone: 0 });
   const sweets = [];
@@ -288,7 +289,7 @@
   line(at.fields + 80, 5, -0.5, 0.5);       // through the chicane's open sides
   line(at.bridge + 15, 6, 0, 0);            // through the covered bridge
   line(at.approach + 100, 5, 0.45, 0.45);
-  line(at.barn + 8, 5, -0.3, -0.3);         // across the barn floor
+  line(at.barn + 8, 5, -0.3, -0.3);         // across the hen house floor
   line(at.home + 50, 5, 0.45, 0.45);
   const pads = [];
   for (const [k, x] of [[at.fields + 4, 0], [at.barn + 30, 0.4]]) pads.push({ seg: k, x, len: 4 });
