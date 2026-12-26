@@ -72,8 +72,13 @@
   for (let i = 0; i < N; i += 3) {
     const s = seg(i);
     if (s.deck) { if (i % 6 === 0) { S(i, "rail", -1.3); S(i, "rail", 1.3); } continue; }
-    // the rope fence along the road, both sides (posts and a sagging rope)
-    if (i % 6 === 0) { S(i, "rope", -2.25); S(i, "rope", 2.25); }
+    // (picky-g) no more rope fence hiding the sea: low white bollards and chain on the sea side; iron lamp posts with
+    // brass lanterns and flower tubs on the town side
+    for (const side of [-1, 1]) {
+      const sea = side < 0 ? s.seaL : s.seaR;
+      if (sea < 30) { if (i % 6 === 0) S(i, "hchain", side * 2.25); }
+      else if (i % 18 === 0) S(i, "hlamp", side * 2.3); else if (i % 18 === 9) S(i, "htub" + ((i / 9) % 2), side * 2.35);
+    }
     for (const side of [-1, 1]) {
       const sea = side < 0 ? s.seaL : s.seaR;
       if (sea < 30) {   // the beach side: marram grass, the odd sandcastle, and boats and buoys out on the water
@@ -86,7 +91,7 @@
         if (rnd() < 0.03) S(i, "buoy", side * (sea + 1 + rnd() * 2.5), { bob: rnd() * 6 });
       } else {   // the town side: seaside houses, trees, bushes and flowers
         if (i % 6 === 3 && rnd() < 0.14) S(i, rnd() < 0.7 ? "house" + Math.floor(rnd() * 3) : "hut" + Math.floor(rnd() * 4), side * (3.6 + rnd() * 1.2));
-        else if (rnd() < 0.42) S(i, rnd() < 0.62 ? "tree" + Math.floor(rnd() * 3) : "bush", side * (2.9 + rnd() * 2.6));
+        else if (rnd() < 0.42) S(i, rnd() < 0.62 ? ["htree0", "hpalm0", "hpalm1"][Math.floor(rnd() * 3)] : "htree1", side * (2.9 + rnd() * 2.6));
         if (rnd() < 0.14) S(i, "flowers" + Math.floor(rnd() * 3), side * (1.6 + rnd() * 0.25));
         if (rnd() < 0.05) S(i, "grass", side * (2.6 + rnd() * 0.6));
       }
@@ -133,6 +138,16 @@
   S(START, "gantry", 0, { wide: true });
   S(START + 30, "stall", 2.6);
   [300, 640, 1500, 1980].forEach((i, k) => { if (!seg(i).deck) S(i, "bunting" + (k % 2), 0, { wide: true }); });
+
+  // ---------- the Mr. Picky pass (picky-g): market stalls, nets, an anchor, the tower bridge, the helter-skelter ----------
+  for (const [i, x, v] of [[at.quay + 60, -3.3, 0], [at.quay + 150, 3.3, 2], [at.right + 30, -3.2, 1], [at.home + 20, 3.2, 1], [at.climb + 30, 3.3, 2], [at.sand + 90, -3.3, 0], [at.start + 75, 3.5, 1]])
+    S(i, "hstall" + v, x);
+  for (const [i, x] of [[at.quay + 30, 3.0], [at.down + 40, -2.9], [at.sweep + 60, -3.0], [at.home + 110, 3.1]]) S(i, "hnets", x);
+  seed = 77;   // a fuller town side: stalls, nets, crates, pots and tubs out past the houses
+  for (let i = 6; i < N; i += 15) for (const side of [-1, 1]) { const sg = seg(i); if (sg.deck || (side < 0 ? sg.seaL : sg.seaR) < 30 || rnd() > 0.55) continue; S(i, ["hstall0", "hstall1", "hstall2", "hnets", "crates", "pots", "htub0", "htub1"][Math.floor(rnd() * 8)], side * (4.6 + rnd() * 1.6)); }
+  S(at.home + 70, "hanchor", 2.8); S(at.quay + 20, "hanchor", -2.9);
+  S(at.deck + 40, "hbridge", 0, { wide: true, seg: at.deck + 40 });
+  { const i = at.sweep + 250, sea = seg(i).seaR; S(i, "helter", sea + 3.6, { seg: i }); for (let k = 0; k < 4; k++) S(i - 2 - k * 3, "pier", sea + 0.2 + k * 0.9); }
 
   // ---------- boost pads: bright arrow pads on the road ----------
   // on the good lines (the inside of a bend, the exit of the hairpin) and a few on the risky outside lines

@@ -50,12 +50,13 @@ window.TRACK = (() => {
   // stretches with their own look, so the lap has a rhythm: [from, to, what lines the road]
   const FENCE = [[30, 210], [380, 560], [1050, 1180], [1740, 1900]];   // cream picket fences instead of hedges
   const inR = (i, R) => R.some(([a, b]) => i >= a && i < b);
-  const treeKind = () => { const r = rnd(); return r < 0.18 ? "tree3" : r < 0.3 ? "tree4" : "tree" + Math.floor(rnd() * 3); };
+  // (picky-g) the garden's own scalloped trees: apple, blossom, round oak, a tall cypress (same dice as before, same places)
+  const treeKind = () => { const r = rnd(); return r < 0.18 ? "gt1" : r < 0.3 ? "gt0" : ["gt2", "gt0", "gt3"][Math.floor(rnd() * 3)]; };
   const GATE = 356;                     // the grand windmill, right over the road
   for (let i = 0; i < N; i += 3) {
-    if (i % 6 === 0 && Math.abs(i - GATE) > 3) { const k = inR(i, FENCE) ? "fence" : (i / 6) % 4 < 2 ? "hedge" : "hedgeB"; S(i, k, -2.25); S(i, k, 2.25); }
-    if (rnd() < 0.55) S(i, rnd() < 0.7 ? treeKind() : "bush", -(2.9 + rnd() * 2.4));
-    if (rnd() < 0.55) S(i, rnd() < 0.7 ? treeKind() : "bush", 2.9 + rnd() * 2.4);
+    if (i % 6 === 0 && Math.abs(i - GATE) > 3) { const k = inR(i, FENCE) ? "gwall" : (i / 6) % 4 < 2 ? "ghedge0" : "ghedge1"; S(i, k, -2.25); S(i, k, 2.25); }
+    if (rnd() < 0.55) S(i, rnd() < 0.7 ? treeKind() : "gbush", -(2.9 + rnd() * 2.4));
+    if (rnd() < 0.55) S(i, rnd() < 0.7 ? treeKind() : "gbush", 2.9 + rnd() * 2.4);
     if (rnd() < 0.07) S(i, "mushrooms", (rnd() < 0.5 ? -1 : 1) * (2.6 + rnd() * 0.3));
     if (rnd() < 0.18) S(i, "flowers" + Math.floor(rnd() * 3), (rnd() < 0.5 ? -1 : 1) * (1.6 + rnd() * 0.25));
     if (rnd() < 0.10) S(i, "tulips", (rnd() < 0.5 ? -1 : 1) * (1.55 + rnd() * 0.2));
@@ -67,7 +68,7 @@ window.TRACK = (() => {
   }
   // lanterns in pairs along the start straight, the sweeper and the run home; bunting over the road now and then
   for (let i = 0; i < N; i += 12) if (i < 120 || (i >= 820 && i < 1040) || i > 1960) { S(i, "lantern" + ((i / 12) % 2), -1.5); S(i + 6, "lantern" + ((i / 12 + 1) % 2), 1.5); }
-  [40, 170, 480, 860, 960, 1250, 1640, 2000].forEach((i, k) => S(i, "bunting" + (k % 2), 0, { wide: true }));
+  [40, 170, 480, 790, 1110, 1250, 1640, 2000].forEach((i, k) => S(i, "bunting" + (k % 2), 0, { wide: true }));
   // cottages, sunflowers and hay out in the fields
   for (const [i, x, k] of [[60, -3.6, "cottage0"], [230, 3.7, "cottage1"], [470, -3.8, "cottage1"], [640, 3.6, "cottage0"], [1000, 3.9, "cottage0"],
     [1160, -3.7, "cottage1"], [1460, -3.6, "cottage0"], [1820, 3.8, "cottage1"], [2030, -3.9, "cottage1"]]) S(i, k, x);
@@ -90,6 +91,25 @@ window.TRACK = (() => {
   S(1525, "greenhouse", 2.9);
   S(1570, "beetle1", 1.6); S(1200, "beetle0", -1.6); S(1300, "beetle2", 1.6);
   for (let k = 0; k < 6; k++) S(820 + k * 30, "flowers" + (k % 3), -1.62);
+  // ---------- the Mr. Picky pass (picky-g): a fuller garden ----------
+  // gravel paths beside the road on the start straight, the windmill straight and the run home
+  for (const [a, b] of [[0, 130], [212, 350], [1880, N]]) for (let i = a; i < b; i++) segs[i].path = true;
+  // THE ROSE PERGOLA over the long left sweeper: rose arches you drive under, paper lanterns swaying
+  for (let i = 832; i <= 1024; i += 12) S(i, "garch", 0, { wide: true, seg: i });
+  // the stream under the stone bridge, the old water mill turning beside it
+  const STREAM = [1054, 1074];
+  for (let i = STREAM[0]; i < STREAM[1]; i++) { segs[i].stream = i === STREAM[0] ? 1 : i === STREAM[1] - 1 ? 3 : 2; segs[i].sprites = segs[i].sprites.filter((sp) => sp.wide || /^chev/.test(sp.kind)); }
+  for (const i of [STREAM[0], STREAM[0] + 6, STREAM[1] - 7, STREAM[1] - 1]) { S(i, "gpar", -1.32); S(i, "gpar", 1.32); }
+  S(1064, "gmill", -4.6, { seg: 1064 });
+  // THE GOLDEN FOUNTAINS by the greenhouse hairpin and the wiggle
+  S(1490, "gfount", 3.7, { seg: 1490 }); S(1300, "gfount", -3.6, { seg: 1300 }); S(1780, "gfount", -3.5, { seg: 1780 });
+  // THE FLOWER CLOCK on the hillside
+  S(640, "fclock", 4.2, { seg: 640 });
+  // raised flower beds in the meadow, and a back row of trees for depth
+  [[100, -3.1], [200, 3.2], [420, -3.3], [520, 3.1], [760, -3.2], [1120, -3.1], [1230, 3.3], [1400, -3.2], [1700, 3.1], [1960, 3.2], [300, 3.4], [1560, -3.3]]
+    .forEach(([i, x], k) => S(i, "gbed" + (k % 2), x));
+  seed = 101;
+  for (let i = 4; i < N; i += 7) for (const sd of [-1, 1]) if (rnd() < 0.6 && !segs[i].stream) S(i, ["gt2", "gt0", "gt1", "gt3", "gbush"][Math.floor(rnd() * 5)], sd * (5.6 + rnd() * 3.2));
   // item parcels: a row across the road, three times a lap
   const parcels = [];
   for (const i of [150, 700, 1330]) for (const x of [-0.6, -0.2, 0.2, 0.6]) parcels.push({ seg: i, x, gone: 0 });
