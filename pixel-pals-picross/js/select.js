@@ -87,7 +87,7 @@ class SelectScene extends Phaser.Scene {
     const g = this.add.graphics();
     c.add(g);
     // the gallery wall (Mr. Picky's glow-up): a solved picture hangs in a gold frame with a brass name plate;
-    // one still to find is a canvas under a drape cloth with a paper size tag
+    // one still to find waits in a plain wooden frame (the old faint grid and "?") with a cream size card
     const { cols, rows } = puzzleSize(p);
     const area = cw * 0.7;
     const px = area / Math.max(cols, rows);
@@ -99,9 +99,17 @@ class SelectScene extends Phaser.Scene {
       drawGoldFrame(g, ax - t - m, ay - t - m, cols * px + 2 * (t + m), rows * px + 2 * (t + m), t);
       drawPixelArt(art, p, ax, ay, px);
     } else {
-      drawDrape(g, ax - 2, ay - 2, cols * px + 4, rows * px + 4, DRAPES[i % DRAPES.length]);
+      const t = Math.max(5, cw * 0.065), m = Math.max(3, cw * 0.03);
+      drawWoodFrame(g, ax - t - m, ay - t - m, cols * px + 2 * (t + m), rows * px + 2 * (t + m), t);
+      art.lineStyle(1, hex(THEME.grid), 1);
+      for (let k = 0; k <= cols; k++) art.lineBetween(ax + k * px, ay, ax + k * px, ay + rows * px);
+      for (let k = 0; k <= rows; k++) art.lineBetween(ax, ay + k * px, ax + cols * px, ay + k * px);
     }
     c.add(art);
+    if (!isSolved) {
+      c.add(addText(this, 0, ay + rows * px / 2, '?', area * 0.5, THEME.inkSoft, { fontStyle: '600' })
+        .setOrigin(0.5).setAlpha(0.55));
+    }
 
     const artBot = ay + rows * px + Math.max(5, cw * 0.065) + 3;
     const labelY = artBot + (ch / 2 - artBot) / 2;
@@ -110,17 +118,7 @@ class SelectScene extends Phaser.Scene {
       fontStyle: '600', align: 'center', wordWrap: { width: cw - 18 },
     }).setOrigin(0.5);
     const plate = this.add.graphics();
-    if (isSolved) {   // a brass plate under the frame
-      const pw = Math.min(cw - 6, t.width + 14), ph = t.height + 6;
-      plate.fillStyle(hex(THEME.shadow)).fillRoundedRect(-pw / 2, labelY - ph / 2 + 2, pw, ph, 4);
-      plate.fillStyle(0xf1d896).fillRoundedRect(-pw / 2, labelY - ph / 2, pw, ph, 4);
-      plate.lineStyle(1.5, GOLD.dark).strokeRoundedRect(-pw / 2, labelY - ph / 2, pw, ph, 4);
-      plate.fillStyle(GOLD.dark).fillCircle(-pw / 2 + 4, labelY, 1.3).fillCircle(pw / 2 - 4, labelY, 1.3);
-    } else {          // a paper tag on a string from the canvas corner
-      const th = t.height + 4, tw = t.width + th * 0.45 + 10, tx = -tw / 2;
-      drawTag(plate, tx, labelY - th / 2, tw, th, ax + cols * px * 0.86, ay + rows * px * 0.9);
-      t.setX(tx + th * 0.45 + (tw - th * 0.45) / 2);
-    }
+    drawPlate(plate, 0, labelY, Math.min(cw - 6, t.width + 14), t.height + 6, isSolved);   // a brass plate or a cream size card
     c.add([plate, t]);
 
     // Number badge.

@@ -208,8 +208,9 @@ class PlayScene extends Phaser.Scene {
     this.colDone = this.colClues.map(() => false);
   }
 
-  // The studio around the board (Mr. Picky's glow-up): an easel behind it, a ledge under it, and below, on the
-  // desk, a paint palette, a jar of brushes, a pencil cup and Mabel the painter. Art only: nothing here is tappable.
+  // The studio around the board (Mr. Picky's glow-up): an easel behind it, a ledge under it, and below, on a
+  // floorboard line, a little stool beside the easel's left leg with the palette and the brush jar on it, and Mabel the
+  // painter standing clear of the right leg. Nothing overlaps the legs. Art only: nothing here is tappable.
   buildStudio(x0, y0, bw, bh) {
     const { w } = viewSize(this);
     const foot = HUD.footTop(), top = this.headerH;
@@ -221,10 +222,24 @@ class PlayScene extends Phaser.Scene {
       const pts = [[xa - dx, ya - dy], [xa + dx, ya + dy], [xb + dx, yb + dy], [xb - dx, yb - dy]].map(([x, y]) => new Phaser.Math.Vector2(x, y));
       e.fillStyle(col).fillPoints(pts, true); e.lineStyle(2, hex(THEME.cardEdge)).strokePoints(pts, true);
     };
-    const bottom = foot + 30;
+    const gap = foot - (y0 + bh + 10), room = gap >= 52, floorY = foot - 6;
+    const bottom = room ? floorY : foot + 30, spread = room ? 0.2 : 0.36;
+    if (room) {                                                                // the floorboards the easel stands on
+      const f = this.add.graphics();
+      const vh = viewSize(this).h;
+      f.fillStyle(0xdcb88e).fillRect(0, floorY - 4, w, vh - floorY + 4);
+      f.lineStyle(2, hex(THEME.cardEdge)).lineBetween(0, floorY - 4, w, floorY - 4);
+      f.lineStyle(1.5, 0xc79f74, 1);
+      for (let k = 1, y = floorY - 4 + 14; y < vh; k++, y += 14 + k * 2) {   // boards a little wider as they come nearer
+        f.lineBetween(0, y, w, y);
+        for (let x = (k * 57) % 110; x < w; x += 110) f.lineBetween(x, y, x, Math.min(vh, y + 14 + (k + 1) * 2));
+      }
+      this.children.moveBelow(f, e);                                          // behind the legs
+      this.studio.push(f);
+    }
     leg(cx, legTop, cx, bottom, 10, WOOD.dark);                               // the back leg
-    leg(cx - bw * 0.12, legTop, cx - bw * 0.36, bottom, 12, WOOD.face);        // the front legs, splayed
-    leg(cx + bw * 0.12, legTop, cx + bw * 0.36, bottom, 12, WOOD.face);
+    leg(cx - bw * 0.12, legTop, cx - bw * spread, bottom, 12, WOOD.face);      // the front legs, splayed
+    leg(cx + bw * 0.12, legTop, cx + bw * spread, bottom, 12, WOOD.face);
     const mastTop = Math.max(top + 4, y0 - 30);
     if (y0 - mastTop > 8) {                                                    // the mast and its top clamp
       woodRect(e, cx - 5, mastTop, 10, y0 - mastTop + 6, 3);
@@ -235,19 +250,24 @@ class PlayScene extends Phaser.Scene {
     const ledge = this.add.graphics().setDepth(2);
     woodRect(ledge, x0 - 10, y0 + bh - 3, bw + 20, 11, 3);
     this.studio.push(ledge);
-    // the desk props, if there is room below the ledge
-    const gap = foot - (y0 + bh + 10);
-    if (gap >= 52) {
-      const s = Math.min(gap - 8, 86), by = foot - 6;
+    // the stool and Mabel, if there is room below the ledge: each in the clear space beside a leg
+    if (room) {
+      const s = Math.min(gap - 8, 86), by = floorY;
+      const legL = cx - bw * spread - 8, legR = cx + bw * spread + 8;          // the legs' outer edges at the floor
       const d = this.add.graphics().setDepth(2);
-      const L = Math.max(s * 0.7 + 4, x0 - 4), Rr = Math.min(w - 4, x0 + bw + 4);
-      drawPalette(d, L + s * 0.1, by, s * 0.85);
-      drawBrushJar(d, L + s * 0.95, by, s);
-      drawPencilCup(d, L + s * 1.5, by, s);
+      const sw = Math.min(s * 1.05, legL - 8), sx = Math.max(4 + sw / 2, legL - 4 - sw / 2), sh = s * 0.4, st = by - sh;
+      // a little wooden stool: two legs, a rung, a round-edged seat
+      woodRect(d, sx - sw * 0.38, st + 4, 7, sh - 4, 2); woodRect(d, sx + sw * 0.38 - 7, st + 4, 7, sh - 4, 2);
+      woodRect(d, sx - sw * 0.38, st + sh * 0.55, sw * 0.76, 5, 2);
+      woodRect(d, sx - sw / 2, st - 2, sw, 8, 3);
+      const ps = Math.min(s * 0.62, sw * 0.62);
+      drawPalette(d, sx - sw * 0.18, st - 1, ps * 0.85);
+      drawBrushJar(d, sx + sw * 0.3, st - 1, ps);
       this.studio.push(d);
+      const mh = s * 0.95, mw = mh * 220 / 256, mx = Math.min(w - 4 - mw / 2, Math.max(legR + mw / 2, x0 + bw - mw / 2));
       const place = () => {
-        const im = this.add.image(Rr - s * 0.42, by + 2, 'mabel').setOrigin(0.5, 1).setDepth(3);
-        im.setDisplaySize(s * 0.95 * 220 / 256, s * 0.95);
+        const im = this.add.image(mx, by + 2, 'mabel').setOrigin(0.5, 1).setDepth(3);
+        im.setDisplaySize(mw, mh);
         if (this.studioGone) im.setAlpha(0);
         this.studio.push(im);
         if (!calmMotion()) this.tweens.add({ targets: im, angle: { from: -2, to: 2 }, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
