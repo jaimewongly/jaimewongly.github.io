@@ -246,6 +246,14 @@ const PIZZA_CAST = (() => {
     if (!M) return (cache[key] = standIn('chef', mood, true));
     return (cache[key] = finish(M, mood, CHEF, { under: PIZZA_ART.apronStyled(M.bodyCx, o.apron), over: PIZZA_ART.hat(o.hat, M.bodyCx, M.headTop), noMark: true }));
   };
+  // Lion in a given hat and apron (for the decor shop's cards: a look on him before it's bought).
+  api.chefDressed = function (hat, apron, mood = 'happy') {
+    const key = 'chefD|' + mood + '|' + hat + '|' + (apron ? apron.id : 'cream');
+    if (cache[key]) return cache[key];
+    const M = V && measure('lion', true);
+    if (!M) return (cache[key] = standIn('chef', mood, true));
+    return (cache[key] = finish(M, mood, CHEF, { under: PIZZA_ART.apronStyled(M.bodyCx, apron), over: PIZZA_ART.hat(hat, M.bodyCx, M.headTop), noMark: true }));
+  };
   api.chefFur = '#ffcf7a';
   // The favourite friends pinned on the closet's Photo wall (up to five), as square photos for a string of
   // Polaroids: [{ id, svg }], framed on the face the way the closet's own Photo wall frames them.

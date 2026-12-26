@@ -133,7 +133,16 @@ class RushScene extends Phaser.Scene {
     add('cup-' + cups.id, A.cup(cups, true), 34, 48);
     add('sticks-' + cups.id, A.sticksPlate(cups), 64, 40);
     decorLook('bulbs').cols.forEach(c => add('bulb-c' + c.slice(1), A.bulb(c), 16, 22));
-    if (this.decorData) DECOR.forEach(G => G.looks.forEach(l => add('sw-' + G.id + '-' + l.id, A.decorSwatch(G.id, l), 100, 100)));
+    // the open group's cards: each look shown in its place in a little corner of the kitchen
+    if (this.decorData) {
+      const G = DECOR.find(q => q.id === this.decorData.cat) || DECOR[0], V = A.CORNER_VIEW[G.id] || A.CORNER_VIEW.all;
+      const base = {}; DECOR.forEach(q => { base[q.id] = q.looks[0]; });
+      G.looks.forEach(l => {
+        let lion = null;
+        try { if (G.chef) lion = PIZZA_CAST.chefDressed(G.id === 'hat' ? l.id : 'toque', G.id === 'apron' ? l : null); } catch (e) { lion = null; }
+        add('cn-' + G.id + '-' + l.id, A.corner(Object.assign({}, base, { [G.id]: l }), G.id, lion), V[2] * 1.3, V[3] * 1.3);
+      });
+    }
     rows.forEach(([key, text, w, h]) => this.load.svg(key, URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' })), { width: Math.round(w * res), height: Math.round(h * res) }));
   }
 
@@ -314,7 +323,8 @@ class RushScene extends Phaser.Scene {
     if (Save.has('lights')) this.drawFairyLights(false);
     if (Save.has('chairs')) this.drawRadio();
 
-    // An oven or table that isn't bought yet shows only between days, as a dashed slot (its price tag hangs inside).
+    // An oven or table that isn't bought yet shows only between days, as a pencil plan of it taped up in its place
+    // (its price tag hangs over it).
     const slot = (key, x, y, w, h, depth) => { if (up) this.add.image(x, y, key).setDisplaySize(w, h).setDepth(depth); };
     // ovens (a firebox with flames slides in underneath as they get hotter)
     const tier = Math.min(2, Save.level('ovenSpeed'));
@@ -332,7 +342,7 @@ class RushScene extends Phaser.Scene {
       if (i >= this.nMakers) {
         // until a board is bought for this place, kitchen things keep it: a mixing bowl, or tomatoes and flour
         // (the last place holds the how-to line on the first two days)
-        // (between days, the next place to buy shows as a dashed slot instead, with its price tag inside)
+        // (between days, the next place to buy shows as a pencil plan instead, with its price tag over it)
         if (up && i === this.nMakers) this.add.image(m.x, m.y, 'slot-maker').setDisplaySize(m.w, m.h).setDepth(1);
         else if (i === 1) this.add.image(m.x - 8, m.y + 46, 'bowl').setOrigin(0.5, 1).setDisplaySize(150, 104).setDepth(1);
         else if (up || this.dayN > 2) {
@@ -1299,36 +1309,42 @@ class RushScene extends Phaser.Scene {
     o.add([g, block]);
     // Lion steps into his kitchen (clear of the panel), to show off a hat or an apron too
     this.chefC.setPosition(OVENS[1].x, LANE_Y); this.chef.x = OVENS[1].x; this.chef.y = LANE_Y;
-    // the group chips
-    const n = DECOR.length, gap = 8, cw = Math.min(124, (x1 - x0 - 24 - gap * (n - 1)) / n);
+    // the group tabs, in two rows, with their full names
+    const n = DECOR.length, per = Math.ceil(n / 2), gap = 8, cw = Math.min(190, (x1 - x0 - 24 - gap * (per - 1)) / per);
     DECOR.forEach((q, i) => {
-      const b = addButton(this, x0 + 12 + cw / 2 + i * (cw + gap), top + 34, cw, 48, q.chip || q.name, { size: 18, kind: q.id === G.id ? 'go' : 'plain',
+      const r = i < per ? 0 : 1, k = r ? i - per : i, inRow = r ? n - per : per;
+      const rx = (x0 + x1) / 2 - (inRow * cw + (inRow - 1) * gap) / 2;
+      const b = addButton(this, rx + cw / 2 + k * (cw + gap), top + 30 + r * 46, cw, 40, q.name, { size: 19, kind: q.id === G.id ? 'go' : 'plain',
         onClick: () => { if (q.id !== G.id) this.openDecor(q.id); } });
       o.add(b);
     });
-    // the looks
-    const L = G.looks, m = L.length, cg = 14, cardW = Math.min(280, (x1 - x0 - 24 - cg * (m - 1)) / m), cardH = bot - top - 86 - 18;
-    const cx0 = (x0 + x1) / 2 - (m * cardW + (m - 1) * cg) / 2, cy = top + 72;
+    // the looks: a card each, with the look in its place in a corner of the kitchen
+    const L = G.looks, m = L.length, cg = 14, cardW = Math.min(300, (x1 - x0 - 24 - cg * (m - 1)) / m), cy = top + 104, cardH = bot - top - 104 - 16;
+    const cx0 = (x0 + x1) / 2 - (m * cardW + (m - 1) * cg) / 2;
     const using = (Save.decorOn(G.id) || L[0].id), shown = D.preview || using;
+    const VW = (PIZZA_ART.CORNER_VIEW[G.id] || PIZZA_ART.CORNER_VIEW.all), asp = VW[2] / VW[3];
     L.forEach((look, i) => {
       const x = cx0 + i * (cardW + cg), own = Save.ownsDecor(G.id, look.id), on = look.id === using, trying = look.id === shown;
       const cg2 = this.add.graphics();
       drawCard(cg2, x, cy, cardW, cardH, { r: 18, fill: trying ? '#fff3cf' : THEME.card, line: trying ? 5 : LINE });
+      const pw = Math.min(cardW - 18, (cardH - 62) * asp), ph = pw / asp, px = x + cardW / 2 - pw / 2, py = cy + 9;
       o.add(cg2);
-      const sw = Math.min(92, cardH - 20);
-      o.add(this.add.image(x + 12 + sw / 2, cy + cardH / 2, 'sw-' + G.id + '-' + look.id).setDisplaySize(sw, sw));
-      const tx = x + 22 + sw;
-      o.add(addText(this, tx, cy + 14, look.name, 21, THEME.ink, { fontStyle: '600', wordWrap: { width: x + cardW - tx - 8 } }));
+      o.add(this.add.image(px, py, 'cn-' + G.id + '-' + look.id).setOrigin(0, 0).setDisplaySize(pw, ph));
+      const fr = this.add.graphics();
+      fr.lineStyle(3, OLN).strokeRoundedRect(px, py, pw, ph, 8);
+      o.add(fr);
+      const bw = Math.min(124, cardW * 0.46), tx = x + 12, ty = py + ph + (cy + cardH - py - ph) / 2;
+      o.add(addText(this, tx, ty, look.name, 19, THEME.ink, { fontStyle: '600', wordWrap: { width: cardW - bw - 30 }, lineSpacing: -3 }).setOrigin(0, 0.5));
       // tap the card to try it on
       const z = this.add.zone(x + cardW / 2, cy + cardH / 2, cardW, cardH).setInteractive({ useHandCursor: true });
       z.on('pointerdown', (p, lx, ly, ev) => { ev.stopPropagation(); Sfx.click(); if (!trying) this.openDecor(G.id, look.id === using ? null : look.id); });
       o.add(z);
-      const bw = Math.min(140, x + cardW - tx - 12), bx = tx + bw / 2, by = cy + cardH - 32;
+      const bx = x + cardW - 10 - bw / 2, by = ty;
       if (on) o.add(addText(this, bx, by, 'In use', 21, THEME.greenInk, { fontStyle: '600' }).setOrigin(0.5));
-      else if (own) o.add(addButton(this, bx, by, bw, 46, 'Use', { size: 21, kind: 'go', onClick: () => { Save.useDecor(G.id, look.id); Sfx.yay(); this.openDecor(G.id); } }));
+      else if (own) o.add(addButton(this, bx, by, bw, 42, 'Use', { size: 21, kind: 'go', onClick: () => { Save.useDecor(G.id, look.id); Sfx.yay(); this.openDecor(G.id); } }));
       else {
         const afford = Save.coins >= look.price;
-        const b = addButton(this, bx, by, bw, 46, '', { size: 21, kind: afford ? 'warm' : 'off', onClick: () => {
+        const b = addButton(this, bx, by, bw, 42, '', { size: 21, kind: afford ? 'warm' : 'off', onClick: () => {
           if (!Save.buyDecor(G.id, look.id, look.price)) return;
           Sfx.coin(0); Sfx.coin(1); Sfx.yay();
           sparkleBurst(this, bx, by, 16, [THEME.sun, THEME.red, THEME.mint, THEME.card], 110);
