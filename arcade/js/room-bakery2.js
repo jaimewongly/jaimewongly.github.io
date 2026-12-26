@@ -23,18 +23,15 @@
   // ---------- the refined look (REFINED.md v1): earthy flat tones, the light from the window, thinner lines ----------
   const f1 = (n) => (+n).toFixed(1);
   const GR = { deep: "#4f7a45", mid: "#6e9a52", light: "#97b872", olive: "#8a9a4a", fern: "#5d8a50" };
-  const shadowE = (cx, cy, rx, ry, o = .18) => `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#5a3e2a" opacity="${o}" pointer-events="none"/>`;
+  const RF = R.refined;
+  const shadowE = (cx, cy, rx, ry, o = .18) => `<g pointer-events="none">${RF.contactShadow({ cx, cy, rx, ry, opacity: o })}</g>`;
+  const dimSide = (h, w = 90, foot = 70) => `<g pointer-events="none">${RF.dimCorner({ side: "right", w, foot, h }, 390)}</g>`;
   const dimP = (d, o = .1) => `<path d="${d}" fill="#3a2a1a" opacity="${o}" pointer-events="none"/>`;
   const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
   // one leaf: its stalk end at x,y, pointing along rot (degrees)
   const leafR = (x, y, rot, k, c) => `<path d="M0,0 C3,-4.5 9,-5.5 13,-1 C9,3 3,3.5 0,0Z" fill="${c}" ${S(1.1 / k)} transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)}) scale(${f1(k)})"/>`;
-  // a trailing stem from x,y falling len px, swaying sideways; leaves along it
-  function vine(x, y, len, sway, k = 1, n = 8) {
-    const pts = []; for (let i = 1; i <= n; i++) { const t = i / n; pts.push([x + Math.sin(t * 3.1) * sway, y + t * len]); }
-    let s = `<path d="M${x},${y}${pts.map(([a, b]) => ` L${f1(a)},${f1(b)}`).join("")}" fill="none" stroke="#5d8a50" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
-    pts.forEach(([a, b], i) => { s += leafR(a, b, i % 2 ? 35 : 145, k * (1 - i * .035), [GR.mid, GR.fern, GR.light, GR.olive][i % 4]); });
-    return s;
-  }
+  // a trailing stem from x,y falling len px (the base's ivy)
+  const vine = (x, y, len, sway, k = 1, n = 8) => RF.ivy({ x, y, len, dir: sway < 0 ? -1 : 1, leaves: n });
   // a plant in a terracotta pot, the pot's foot at x,y
   function potPlant(x, y, k = 1, pot = "#b87048", kind = "leafy") {
     let lv = "";
@@ -66,10 +63,9 @@
   const frameR = (x, y, w, h, wood, mat, art, oval) => oval
     ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${wood}" ${S(1.7)}/><ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 - 4}" ry="${h / 2 - 4}" fill="${mat}" ${S(1.2)}/>${art}`
     : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${wood}" ${S(1.7)}/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="${mat}" ${S(1.2)}/>${art}`;
-  // the light from the window: a shaft and the patch where it lands (drifts a few px, slowly; still when reduced)
-  const lightShaft = (shaft, patch, anim) => `<g class="${anim}rf-drift" pointer-events="none"><path d="${shaft}" fill="#fff3d6" opacity=".26"/><path d="${patch}" fill="#fff3d6" opacity=".4"/></g>`;
-  const RF_CSS = `.rm-anim.rf-drift{animation:rf-drift 11s ease-in-out infinite alternate}@keyframes rf-drift{to{transform:translateX(7px)}}` +
-    `.rm-anim.rf-stir{animation:rf-stir 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}@keyframes rf-stir{0%,100%{transform:skewX(0)}50%{transform:skewX(1.6deg)}}`;
+  // the light from the window (the base's lightShaft): win and patch boxes, still when reduced
+  const lightShaft = (win, patch, reduced) => `<g pointer-events="none">${RF.lightShaft({ win, patch, reduced, shaft: .24, glow: .36 })}</g>`;
+  const RF_CSS = `.rm-anim.rf-stir{animation:rf-stir 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}@keyframes rf-stir{0%,100%{transform:skewX(0)}50%{transform:skewX(1.6deg)}}`;
 
   // a shelf: its top surface (lit), its front edge, iron brackets and the dim under it
   function shelfPlank(o, x, y, w) {
@@ -540,7 +536,7 @@
 
     // the wall (tap it to change it), dimmer on the far side from the window
     s += `<g data-slot="wall">${wallR(wl, pW, 0, 0, W, FLOOR)}</g>`;
-    s += dimP(`M300,0 H${W} V${FLOOR} H320Z`, .12) + dimP(`M0,0 H${W} V30 H0Z`, .1);
+    s += dimSide(FLOOR) + dimP(`M0,0 H${W} V30 H0Z`, .1);
     // the ceiling beam, dried herbs and the copper things hanging from it
     s += `<rect x="-4" y="-2" width="${W + 8}" height="20" fill="${WOOD.c}" ${S(2)}/><rect x="-2" y="12" width="${W + 4}" height="5" fill="${WOOD.d}"/><path d="M20,6 H90 M140,8 H230 M280,5 H360" stroke="${WOOD.d}" stroke-width="1.4" stroke-linecap="round"/>`;
     // two bunches of drying herbs, tied with twine, hanging head down
@@ -646,7 +642,7 @@
     s += `<g data-slot="bowl" data-hop="bowl">${bowl(bw, 316, CY - 6, .9, anim + "rm-whisk")}</g>`;
 
     // the light from the window, falling across the room
-    s += lightShaft("M30,188 L126,86 L332,470 L236,532Z", "M175,430 L310,430 L332,470 L236,532Z", anim);
+    s += lightShaft({ x: 30, y: 86, w: 96, h: 102 }, { x: 226, y: 440, w: 118, h: 80, skew: -44 }, api.reduced);
 
     // the little table in front: a Cake Stacks cake (tap to change it) and the Snug Lunch lunch box
     const TY = 506;
@@ -744,7 +740,7 @@
           `<path d="M178,${wy - 20} V${wy}" stroke="#4a4a48" stroke-width="1.5"/><rect x="175" y="${wy - 2}" width="6" height="16" rx="2" fill="${WOOD.c}" ${S(1.3)}/><circle cx="178" cy="${wy + 28}" r="15" fill="#b87048" ${S(1.7)}/><circle cx="178" cy="${wy + 28}" r="10" fill="#9e5c38"/>`;
         const sy = wy + 56;
         s += shelfPlank(SHELVES[0], 194, sy, 100) + jar(214, sy - 5, "rainbow", "#c98478") + jar(244, sy - 5, "hearts", "#7d8f55") + jar(274, sy - 5, "stars", "#4f6688") + vine(288, sy + 4, 80, 5, 1, 8);
-        s += lightShaft(`M24,${wy + 74} L94,${wy + 8} L250,${CT} L120,${CT}Z`, `M120,${CT - 6} L250,${CT - 6} L256,${CT} H116Z`, red ? "" : "rm-anim ");
+        s += lightShaft({ x: 24, y: wy + 8, w: 70, h: 66 }, { x: 128, y: CT - 10, w: 124, h: 10, skew: -8 }, red);
       }
       s += `</g><rect x="1.5" y="1.5" width="297" height="${CT}" rx="10" fill="none" ${S(2)}/>`;
       // the counter, with the piping bag and the shaker resting on it while they aren't in use
