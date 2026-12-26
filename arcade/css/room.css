@@ -38,7 +38,26 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 
 /* ---------- the scene and the customise buttons ---------- */
 .rm-main { max-width: 620px; margin: 0 auto; padding: 0 10px 14px; }
-.rm-scene { display: flex; justify-content: center; }
+.rm-scene { display: flex; justify-content: center; position: relative; }
+/* talk (room-page.js say()): a cream speech bubble over a thing, the one outline, a tail pointing at the thing */
+.rm-say {
+  position: absolute; z-index: 6; max-width: min(230px, 70%); padding: 8px 11px 9px; border-radius: 16px; background: var(--cream);
+  border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 14.5px; font-weight: 900; line-height: 1.25; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; animation: rm-say-in .28s ease-out both; transition: opacity .25s, transform .25s;
+}
+.rm-say::after {
+  content: ""; position: absolute; left: calc(var(--tail, 50%) - 7px); width: 11px; height: 11px; background: var(--cream);
+  border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg);
+}
+.rm-say.up { transform-origin: var(--tail, 50%) 100%; } .rm-say.up::after { bottom: -8px; }
+.rm-say.down { transform-origin: var(--tail, 50%) 0; } .rm-say.down::after { top: -8px; transform: rotate(225deg); }
+.rm-say.bye { opacity: 0; transform: scale(.6); pointer-events: none; }
+.rm-say-pill {
+  padding: 4px 12px 5px; border-radius: 999px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 2px 0 var(--ink);
+  font-size: 12px; font-weight: 900; line-height: 1; cursor: pointer;
+}
+.rm-say-pill:active { transform: translateY(2px); box-shadow: none; }
+@keyframes rm-say-in { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .rm-scene svg {
   /* as wide as fits, and never taller than the screen leaves: --ar is the room's width / height (set by room-page.js) */
   display: block; width: 100%; height: auto; max-width: calc((100vh - var(--top) - var(--below)) * var(--ar, .65)); max-width: calc((100dvh - var(--top) - var(--below)) * var(--ar, .65));
@@ -132,5 +151,5 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .rm-hop { animation: rm-hop .5s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes rm-hop { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-12px) scale(.96, 1.05); } 60% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .rm-hop, .rm-card, .rm-scene svg * { animation: none !important; }
+  .rm-hop, .rm-card, .rm-say, .rm-scene svg * { animation: none !important; }
 }

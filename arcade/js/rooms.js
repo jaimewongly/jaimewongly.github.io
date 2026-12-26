@@ -10,6 +10,9 @@
  *   mark      (optional) a little SVG of the building for the top bar's right side
  *   slots     what can be customised: [{ id, label, options: [{ id, name, ... }], tile(opt, api) -> SVG string }]
  *             The first option is the default. tile() draws the option's picture in the picker (viewBox 0 0 80 80).
+ *   talk      (optional, a little something extra; not every room needs it) lines a thing says when tapped:
+ *             { "<key>": ["line", ...] } or { "<key>": (api) => [...] }. Mark the thing data-say="<key>" in draw().
+ *             A thing that is also a slot gets a "Change" pill in its bubble. COZY_ROOMS.say(el, lines) works too.
  *   draw(api) -> the scene's inner SVG (everything inside <svg viewBox>). Give a tappable part data-slot="<slot id>"
  *             and tapping it opens that slot's picker. data-hop on a part makes it do a little hop when its slot changes.
  *   groups    (optional) tabs over the buttons for a room with many slots: [{ id, label, slots: [slot ids] }]

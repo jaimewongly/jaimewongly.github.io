@@ -19,10 +19,10 @@
     const [w, h] = room.view || [390, 600];
     $("rm-scene").style.setProperty("--ar", (w / h).toFixed(4));
     $("rm-scene").innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${room.title}">${room.draw(api())}</svg>`;
-    $("rm-scene").querySelectorAll("[data-slot]").forEach((el) => {
-      el.style.cursor = "pointer";
-      el.addEventListener("click", () => openPicker(el.getAttribute("data-slot")));
-    });
+    // a tap on a thing: one that talks (data-say) says a line, with a "Change" pill when it is a slot too; otherwise a
+    // slot opens its picker. The innermost marked part wins.
+    $("rm-scene").querySelectorAll("[data-slot],[data-say]").forEach((el) => { el.style.cursor = "pointer"; });
+    if (talking && !document.contains(talking.anchor)) hush();
     if (hop) {
       $("rm-scene").querySelectorAll(`[data-hop="${hop}"]`).forEach((el) => { if (!reduced) el.classList.add("rm-hop"); });
       hop = null;
@@ -43,7 +43,65 @@
     $("rm-chips").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => openPicker(b.getAttribute("data-open"))));
   }
 
+  function sceneTap(e) {
+    const el = e.target.closest && e.target.closest("[data-say],[data-slot]");
+    if (!el || !$("rm-scene").contains(el)) { hush(); return; }
+    const key = el.getAttribute("data-say") || (el.closest("[data-say]") && el.closest("[data-say]").getAttribute("data-say"));
+    const slot = el.getAttribute("data-slot") || (el.closest("[data-slot]") && el.closest("[data-slot]").getAttribute("data-slot"));
+    if (key && room.talk && room.talk[key]) {
+      const t = room.talk[key], lines = typeof t === "function" ? t(api()) : t;
+      say(el.closest("[data-say]") || el, lines, { key, slot });
+      return;
+    }
+    if (slot) openPicker(slot);
+  }
+
+  // ---------- talk: a house-style speech bubble over a thing (Rosie's jokes in the museum cafe are the model) ----------
+  // say(anchor, lines, { key, slot }): one of the lines, never the same again until all have been said; it pops in,
+  // stays long enough to read, and tucks itself away. A tap on the thing again says the next line.
+  const said = {};   // key -> { order, i }
+  let talking = null;
+  function nextLine(key, lines) {
+    let st = said[key];
+    if (!st || st.n !== lines.length) {
+      const order = lines.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      st = said[key] = { order, i: 0, n: lines.length };
+    }
+    const line = lines[st.order[st.i % st.n]]; st.i++;
+    if (st.i >= st.n) delete said[key];   // all said: a fresh shuffle next time
+    return line;
+  }
+  function hush() {
+    if (!talking) return;
+    const t = talking; talking = null; clearTimeout(t.timer);
+    t.el.classList.add("bye"); setTimeout(() => t.el.remove(), reduced ? 0 : 260);
+  }
+  function say(anchor, lines, o = {}) {
+    if (!Array.isArray(lines) || !lines.length) return;
+    hush();
+    const key = o.key || "say", line = String(nextLine(key, lines)), sc = $("rm-scene");
+    const el = document.createElement("div");
+    el.className = "rm-say"; el.setAttribute("role", "status");
+    el.innerHTML = `<span class="rm-say-t"></span>` + (o.slot ? `<button type="button" class="rm-say-pill">Change</button>` : "");
+    el.querySelector(".rm-say-t").textContent = line;
+    sc.appendChild(el);
+    // above the thing, its tail pointing down at it; below it when there is no room above; kept inside the scene
+    const a = anchor.getBoundingClientRect(), s = sc.getBoundingClientRect(), bw = el.offsetWidth, bh = el.offsetHeight;
+    const cx = a.left + a.width / 2 - s.left, above = a.top - s.top - bh - 12 > 4;
+    const left = Math.max(6, Math.min(s.width - bw - 6, cx - bw / 2));
+    el.style.left = left + "px";
+    el.style.top = (above ? a.top - s.top - bh - 10 : a.bottom - s.top + 10) + "px";
+    el.style.setProperty("--tail", Math.max(14, Math.min(bw - 14, cx - left)) + "px");
+    el.classList.add(above ? "up" : "down");
+    if (o.slot) el.querySelector(".rm-say-pill").addEventListener("click", (e) => { e.stopPropagation(); hush(); openPicker(o.slot); });
+    el.addEventListener("click", (e) => { if (e.target === el || e.target.classList.contains("rm-say-t")) hush(); });
+    talking = { el, anchor, timer: setTimeout(hush, 2600 + line.length * 70) };
+  }
+  R.say = (anchor, lines, o) => say(anchor, lines, o);
+
   function openPicker(slotId) {
+    hush();
     const s = room.slots.find((x) => x.id === slotId);
     if (!s) return;
     if (!open) lastFocus = document.activeElement;
@@ -78,6 +136,7 @@
   $("rm-close").innerHTML = R.ICON.close;
   if (room.mark) $("rm-mark").innerHTML = room.mark;
   $("rm-close").addEventListener("click", closePicker);
+  $("rm-scene").addEventListener("click", sceneTap);
   $("rm-sheet").addEventListener("click", (e) => { if (e.target === $("rm-sheet")) closePicker(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePicker(); });
   document.body.classList.add("rm-loading");
