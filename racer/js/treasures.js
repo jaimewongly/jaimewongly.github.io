@@ -34,6 +34,7 @@ window.TREASURES = (() => {
     { id: "doubloon", name: "Gold Doubloons", one: "gold doubloon", world: "Pirate Treasure Cove", tracks: ["pirate"], pitch: 1.03 },
     { id: "sakura", name: "Golden Sakura Blossoms", one: "golden sakura blossom", world: "Cherry Blossom Valley", tracks: ["blossom"], pitch: 1.08 },
     { id: "shell", name: "Golden Seashells", one: "golden seashell", world: "Under the Sea Tunnel", tracks: ["sea"], pitch: 1.08 },
+    { id: "moon", name: "Golden Moons", one: "golden moon", world: "Starry Moon Run", tracks: ["moon"], pitch: 1.13 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -333,10 +334,21 @@ window.TREASURES = (() => {
       g.beginPath(); g.moveTo(80, 82); g.quadraticCurveTo(70, 70, 56, 84); g.quadraticCurveTo(68, 88, 80, 82); g.closePath(); g.fillStyle = "#ffc2b5"; g.fill(); outline(g, L * 0.7);
       shine(g, 30, 36, 7, 3.6, -0.7); shine(g, 66, 30, 3.4, 2, 0.5);
     },
+    moon(g, L) {
+      // a golden moon: a plump crescent with soft round craters, a sleepy smile of a curve along its inner edge
+      const body = () => { g.beginPath(); g.arc(46, 52, 36, Math.PI * 0.32, Math.PI * 1.68); g.bezierCurveTo(52, 20, 36, 34, 38, 52); g.bezierCurveTo(40, 70, 56, 84, 69, 82); g.closePath(); };
+      body(); g.fillStyle = GOLD; g.fill();
+      shadeIn(g, body, GOLD_M, 0, 0, 40, 76, 26, 14);
+      body(); outline(g, L);
+      g.save(); body(); g.clip();
+      for (const [x, y, r] of [[24, 42, 6], [22, 62, 4.5], [34, 76, 4], [33, 26, 3.4]]) { circ(g, x, y, r); g.fillStyle = GOLD_M; g.fill(); g.strokeStyle = GOLD_D; g.lineWidth = 2; g.stroke(); circ(g, x - r * 0.25, y - r * 0.25, r * 0.45); g.fillStyle = "rgba(255,246,200,.8)"; g.fill(); }
+      g.restore();
+      shine(g, 28, 28, 6, 3, -0.8); shine(g, 16, 52, 2.6, 4.5, 0);
+    },
   };
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1 };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, moon: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], moon: [80, 22] };
 
   function draw(g, id, s, o) {
     o = o || {};

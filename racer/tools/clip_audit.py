@@ -25,6 +25,7 @@ KNOWN = {
     "PASTA": {"penne": "a tube end", "pour*": "a sauce stream", "churn*": "the sauce river"},
     "DESSERT": {"mfence": "fence tiles", "frail": "rail tiles", "cake*": "cake wall panels tile side by side", "ctower": "clock tower tip, 2.5%"},
     "JUNGLE": {"sky#4": "the canopy fringe hangs from the top", "uproad": "road tiles", "rootramp": "the root spans the road", "tbranch*": "grows out of the trunk", "bark*": "bark panels"},
+    "MOON": {"m_hull*": "the space station's wall panels tile side by side"},
 }
 def known(world, k):
     for pat, why in KNOWN.get(world, {}).items():
