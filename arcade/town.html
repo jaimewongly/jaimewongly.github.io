@@ -112,5 +112,25 @@
   <script src="js/whatsnew.js?v=20261225spot1"></script>
   <script src="js/thanks-art.js?v=20261225web2"></script>
   <script src="js/town-board.js?v=20261225snd1"></script>
+  <script>
+  /* Keep the search hint whole on narrow phones: "Find a game…" when it fits, else "Find…" */
+  (function () {
+    var q = document.getElementById("q"); if (!q) return;
+    var ctx = document.createElement("canvas").getContext("2d");
+    var opts = ["Find a game\u2026", "Find\u2026"];
+    function fit() {
+      var cs = getComputedStyle(q);
+      ctx.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+      var room = q.clientWidth - 6;
+      for (var i = 0; i < opts.length; i++) {
+        if (ctx.measureText(opts[i]).width <= room || i === opts.length - 1) { q.placeholder = opts[i]; return; }
+      }
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    addEventListener("resize", fit);
+    addEventListener("orientationchange", function () { setTimeout(fit, 150); });
+  })();
+  </script>
 </body>
 </html>
