@@ -800,7 +800,8 @@
     $("winOwl").innerHTML = window.ART.owl("tada");
     $("winTitle").textContent = "Pot finished!";
     $("winText").textContent = `You solved “${M.raw.title}” in ${m ? `${m} min ` : ""}${s} sec` + (rv ? `, with ${rv} revealed letter${rv === 1 ? "" : "s"}.` : ", all by yourself!");
-    $("winNext").textContent = idx < MODELS.length - 1 ? "Next puzzle" : "All puzzles";
+    $("winNext").textContent = "Next puzzle";
+    $("winAllDone").hidden = !MODELS.every((m) => puzzleDone(m));
     setHint(`Solved! Tap any clue and press <b class="ib">${ICON.pot} Explain</b> to see how it works.`, true);
     $("toast").classList.remove("show");
     // the finished answers shine softly word by word in clue order (Across, then Down): a light warm tint
@@ -864,10 +865,17 @@
   }
   $("winAdmire").addEventListener("click", () => closeSheet("winBack"));
   $("winAll").addEventListener("click", () => { closeSheet("winBack"); showPicker(); });
+  // "Next puzzle" goes to the first unsolved puzzle after this one, wrapping round to earlier ones;
+  // with every puzzle solved it is simply the next one in order (so they can be played again)
+  function puzzleDone(m) { const st = loadAll()[m.raw.id]; return !!(st && st.done); }
+  function nextUnsolvedIdx(idx) {
+    const N = MODELS.length;
+    for (let k = 1; k <= N; k++) { const j = (idx + k) % N; if (!puzzleDone(MODELS[j])) return j; }
+    return (idx + 1) % N;
+  }
   $("winNext").addEventListener("click", () => {
     closeSheet("winBack");
-    const idx = MODELS.indexOf(M);
-    if (idx < MODELS.length - 1) openPuzzle(idx + 1); else showPicker();
+    openPuzzle(nextUnsolvedIdx(MODELS.indexOf(M)));
   });
 
   /* ---------------- layout ---------------- */

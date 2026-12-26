@@ -235,3 +235,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* every puzzle solved: a small, gentle line on the win card */
+p.all-done { margin: 2px auto 6px; color: #7a4e32; font-weight: 700; font-size: .95em; }
+p.all-done[hidden] { display: none; }

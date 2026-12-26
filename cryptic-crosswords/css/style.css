@@ -462,3 +462,6 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 }
 /* short screens: the plate sits close under its 26px (2026-12-23 house top spacing) so the tools still clear the keys */
 @media (max-height: 620px) { .top .hf { padding-top: 2px; } .top .hf-tag { display: none; } }
+/* every puzzle solved: a small, gentle line on the win card */
+p.all-done { margin: 2px auto 4px; color: #7a4e32; font-weight: 700; font-size: .95em; }
+p.all-done[hidden] { display: none; }

@@ -29,6 +29,13 @@
   // saved place: by level id from now on (older saves kept an index into the old lists)
   if (S.done["t-order"]) S.done.b10 = true;   // the old "One at a time" twist was Twin palms, one block at a time
   if (S.cur && !S.cur.id) S.cur = S.cur.set === "base" ? { id: "b" + S.cur.i } : null;
+  // "Next level" goes to the first level not yet done after this one, wrapping round to earlier ones (always an open
+  // one: every level before it is done); with every level done it is simply the next one (after the last, the list)
+  function nextUnsolved(i) {
+    const N = LV.base.length;
+    for (let k = 1; k <= N; k++) { const j = (i + k) % N; if (!S.done[LV.base[j].id]) return j; }
+    return i + 1;
+  }
   const unlocked = i => i === 0 || S.done[levelId("base", i - 1)] || S.done[levelId("base", i)];
 
   // ---------- the world ----------
@@ -545,7 +552,8 @@
       $("r-title").textContent = "Balanced!"; $("admire-btn").textContent = "Admire it"; $("ribbon").classList.remove("oops");
       $("r-art").innerHTML = ART.mascot();
       $("r-sub").innerHTML = `Level ${li + 1} · ${level.name}${splashes ? ` · ${splashes} ${splashes === 1 ? "splash" : "splashes"}` : " · no splashes"}${first ? "<br>New level done!" : ""}`;
-      const last = setName === "base" && li === LV.base.length - 1;
+      const last = nextUnsolved(li) >= LV.base.length;
+      if (LV.base.every(l => S.done[l.id])) $("r-sub").innerHTML += `<br><span class="all-done">You've finished them all!</span>`;
       $("next-btn").textContent = last ? "Pick a level" : "Next level";
       $("back-btn").textContent = $("next-btn").textContent;
       $("ribbon").classList.add("show"); SND.buzz("success");   // the very end of the party
@@ -578,7 +586,8 @@
   function hideRibbon() { $("ribbon").classList.remove("show", "oops"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
   function next() {
     hideRibbon();
-    if (li < LV.base.length - 1) loadLevel("base", li + 1); else openLevels();
+    const j = nextUnsolved(li);
+    if (j < LV.base.length) loadLevel("base", j); else openLevels();
   }
 
   // ---------- drawing ----------
@@ -850,7 +859,7 @@
   let ci = LV.base.findIndex(l => l.id === (S.cur || {}).id);
   // left after a win (often on the card): on to the next level, as the card's Next level would have; after the last, the list
   let toList = false;
-  if (ci >= 0 && S.owed === LV.base[ci].id) { if (ci < LV.base.length - 1 && unlocked(ci + 1)) ci++; else toList = ci === LV.base.length - 1; }
+  if (ci >= 0 && S.owed === LV.base[ci].id) { const j = nextUnsolved(ci); if (j < LV.base.length && unlocked(j)) ci = j; else toList = j >= LV.base.length; }
   // pick up where they were; if that's gone, the first level not yet done that's open
   const first = LV.base.findIndex((l, i) => !S.done[l.id] && unlocked(i));
   loadLevel("base", ci >= 0 && unlocked(ci) ? ci : Math.max(0, first));

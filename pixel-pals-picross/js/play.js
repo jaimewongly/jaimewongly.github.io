@@ -933,6 +933,6 @@ class PlayScene extends Phaser.Scene {
       const i = (this.index + k) % n;
       if (!Store.isSolved(PUZZLES[i].id)) return i;
     }
-    return this.index + 1 < n ? this.index + 1 : null;
+    return (this.index + 1) % n;   // every one solved: simply the next in order, so they can be played again
   }
 }
