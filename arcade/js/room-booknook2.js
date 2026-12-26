@@ -543,9 +543,19 @@
       books(SX + 8, 272, 3, [48, 56, 52, 44]) + flatBook(SX + 62, 260, 44, 10, bk.g[0][0], bk.band) + flatBook(SX + 66, 250, 36, 10, bk.g[2][1], bk.band) +
       flatBook(SX + 10, 342, 46, 10, bk.g[1][1], bk.band) + flatBook(SX + 14, 332, 40, 10, bk.g[3][0], bk.band) + flatBook(SX + 8, 322, 44, 10, bk.g[0][1], bk.band) + `</g>`;
     // Dim Sums' bamboo steamer on the top shelf, steaming
-    const dq = (x, y) => `<path d="M${x - 7},${y} C${x - 8},${y - 8} ${x + 8},${y - 8} ${x + 7},${y}Z" fill="#f5ecd6" ${LS(1.4)}/>`;
-    s += dq(SX + 78, 98) + dq(SX + 92, 98) + `<path d="M${SX + 68},112 V98 H${SX + 102} V112Z" fill="#c9a568" ${LS(1.6)}/><path d="M${SX + 68},105 H${SX + 102}" stroke="#a8823a" stroke-width="1.8"/>` +
-      `<g class="${anim(api, "bn-steam")}"><path d="M${SX + 80},88 C${SX + 76},82 ${SX + 84},78 ${SX + 80},72 M${SX + 92},88 C${SX + 88},82 ${SX + 96},78 ${SX + 92},72" fill="none" stroke="#f5ecd6" stroke-width="2.2" stroke-linecap="round"/></g>`;
+    // two round bamboo tiers with woven sides and binding rims, the top one open with three pleated dumplings peeping out,
+    // its domed woven lid leaning against the side, a contact shadow on the shelf, steam curling up
+    { const X = SX + 66, B = 112;
+      const dq = (x, y) => `<path d="M${x - 6.4},${y} C${x - 7},${y - 7} ${x - 2},${y - 9.6} ${x},${y - 9.6} C${x + 2},${y - 9.6} ${x + 7},${y - 7} ${x + 6.4},${y}Z" fill="#f2e8d2" ${LS(1.3)}/>` +
+        `<path d="M${x - 2.6},${y - 8.4} C${x - 2},${y - 5} ${x - 3},${y - 2.6} ${x - 3.6},${y - 1} M${x},${y - 9.4} V${y - 3} M${x + 2.6},${y - 8.4} C${x + 2},${y - 5} ${x + 3},${y - 2.6} ${x + 3.6},${y - 1}" fill="none" stroke="#c9b89a" stroke-width=".8"/><circle cx="${x}" cy="${y - 9.6}" r="1" fill="#d9c8a8"/>`;
+      const tier = (y, h) => `<rect x="${X}" y="${y}" width="30" height="${h}" rx="2.4" fill="#d4b072" ${LS(1.5)}/>` +
+        Array.from({ length: 7 }, (_, k) => `<path d="M${X + 3 + k * 4},${y + 2} V${y + h - 2}" stroke="#b08a4e" stroke-width=".8"/>`).join("") +
+        `<path d="M${X},${y + 2.2} H${X + 30} M${X},${y + h - 2.2} H${X + 30}" stroke="#a8823a" stroke-width="1.6"/><rect x="${X + 24}" y="${y + 1}" width="5" height="${h - 2}" fill="#3a2a1a" opacity=".12"/>`;
+      s += `<ellipse cx="${X + 18}" cy="${B + .6}" rx="22" ry="2.2" ${SH(.18)}/>` + dq(X + 8, B - 16) + dq(X + 15.5, B - 17.4) + dq(X + 23, B - 16) +
+        tier(B - 16, 8) + tier(B - 8, 8) +
+        `<g transform="rotate(14 ${X + 36} ${B})"><path d="M${X + 30},${B} C${X + 30},${B - 16} ${X + 42},${B - 16} ${X + 42},${B}Z" fill="#c9a568" ${LS(1.4)}/>` +
+        `<path d="M${X + 32},${B - 3} C${X + 33},${B - 10} ${X + 39},${B - 10} ${X + 40},${B - 3} M${X + 34},${B - 2} C${X + 35},${B - 7} ${X + 37},${B - 7} ${X + 38},${B - 2}" fill="none" stroke="#a8823a" stroke-width=".8"/><circle cx="${X + 36}" cy="${B - 12.6}" r="1.6" fill="#a8823a" ${LS(.8)}/></g>` +
+        `<g class="${anim(api, "bn-steam")}"><path d="M${X + 10},${B - 28} C${X + 6},${B - 34} ${X + 14},${B - 38} ${X + 10},${B - 44} M${X + 21},${B - 29} C${X + 17},${B - 35} ${X + 25},${B - 39} ${X + 21},${B - 45}" fill="none" stroke="#efe6d4" stroke-width="2" stroke-linecap="round" opacity=".85"/></g>`; }
     // a plant spilling over the third shelf, the caterpillar peeking out now and then, a jar and a little clock
     s += vine(SX + 86, 260, 72, -1) + vine(SX + 99, 260, 56, 1) + potPlant(SX + 92, 272, .7, "#b87048") + `<path d="M${SX + 86},260 C${SX + 84},262 ${SX + 85},266 ${SX + 86},270 M${SX + 99},260 C${SX + 101},262 ${SX + 100},266 ${SX + 99},270" fill="none" stroke="#4a6a3a" stroke-width="1.6"/>` +
       `<g class="${anim(api, "bn-peek")}"><circle cx="${SX + 98}" cy="246" r="3.6" fill="#97b872" ${LS(1.2)}/><circle cx="${SX + 103}" cy="243" r="4.2" fill="#8a9a4a" ${LS(1.2)}/><circle cx="${SX + 102.5}" cy="242" r="1" fill="${INK}"/><circle cx="${SX + 105}" cy="242" r="1" fill="${INK}"/></g>` +
