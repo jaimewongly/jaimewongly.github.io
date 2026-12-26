@@ -95,6 +95,7 @@
   const FRAMES = [
     { id: "wood", name: "Oak" }, { id: "gold", name: "Gold" }, { id: "hearts", name: "Sweetheart" },
     { id: "flowers", name: "Flowers" }, { id: "mint", name: "Painted Mint" }, { id: "snap", name: "Snapshot" },
+    { id: "ornate", name: "Gilded Scallops" }, { id: "cameo", name: "Oval Cameo" },
   ];
   // the little standing picture on the shelf: Pixel Pals pictures, a second photo, or a pressed flower
   const PICTURES = [
@@ -168,7 +169,24 @@
       return `<g transform="rotate(-4 ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h + q(12)}" rx="3" fill="#fffdf8" ${S(2.6)}/>${inner(x + b, y + b, w - 2 * b, h - 2 * b)}` +
         `<rect x="${x + b}" y="${y + b}" width="${w - 2 * b}" height="${h - 2 * b}" fill="none" ${S(1.8)}/><rect x="${x + w / 2 - q(18)}" y="${y - q(8)}" width="${q(36)}" height="${q(14)}" rx="2" fill="#ffc2cf" opacity=".9" transform="rotate(6 ${x + w / 2} ${y})"/></g>`;
     }
+    if (id === "cameo") {   // an oval cameo: a rosy oval frame with a little bow on top; the photo shows in the oval
+      const cx = x + w / 2, cy = y + h / 2, cid = R.uid("cam");
+      return hang + `<ellipse cx="${cx}" cy="${cy}" rx="${w / 2}" ry="${h / 2}" fill="#ffc2cf" ${S(2.6)}/>` +
+        `<defs><clipPath id="${cid}"><ellipse cx="${cx}" cy="${cy}" rx="${w / 2 - m}" ry="${h / 2 - m}"/></clipPath></defs><g clip-path="url(#${cid})">${inner(x + m, y + m, w - 2 * m, h - 2 * m)}</g>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${w / 2 - m}" ry="${h / 2 - m}" fill="none" ${S(2.2)}/><ellipse cx="${cx}" cy="${cy}" rx="${w / 2 - q(4)}" ry="${h / 2 - q(4)}" fill="none" stroke="#fffdf8" stroke-width="${q(1.8)}" stroke-dasharray="${q(2)} ${q(5)}" stroke-linecap="round"/>` +
+        `<path d="M${cx},${y + q(2)} C${cx - q(6)},${y - q(8)} ${cx - q(14)},${y - q(6)} ${cx - q(12)},${y + q(1)} C${cx - q(10)},${y + q(6)} ${cx - q(4)},${y + q(5)} ${cx},${y + q(2)}Z M${cx},${y + q(2)} C${cx + q(6)},${y - q(8)} ${cx + q(14)},${y - q(6)} ${cx + q(12)},${y + q(1)} C${cx + q(10)},${y + q(6)} ${cx + q(4)},${y + q(5)} ${cx},${y + q(2)}Z" fill="#ff7f9c" ${S(2)}/><circle cx="${cx}" cy="${y + q(2)}" r="${q(3)}" fill="#ff7f9c" ${S(1.8)}/>`;
+    }
     const pic = inner(x + m, y + m, w - 2 * m, h - 2 * m);
+    if (id === "ornate") {   // gilded scallops: a gold frame whose edge is all soft bumps, a gold bead at each corner
+      const r = q(4.4), bumps = [];
+      const nx = Math.max(3, Math.round(w / (r * 2.1))), ny = Math.max(3, Math.round(h / (r * 2.1)));
+      for (let i = 0; i <= nx; i++) { const bx = x + w * i / nx; bumps.push([bx, y], [bx, y + h]); }
+      for (let j = 1; j < ny; j++) { const by = y + h * j / ny; bumps.push([x, by], [x + w, by]); }
+      let s = hang + bumps.map(([bx, by]) => `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r}" fill="#f2c75a" ${S(2)}/>`).join("") +
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q(3)}" fill="#f2c75a"/>` + `<rect x="${x + q(3.6)}" y="${y + q(3.6)}" width="${w - q(7.2)}" height="${h - q(7.2)}" rx="2" fill="#ffe08a" stroke="#c9962e" stroke-width="${q(1.6)}"/>` + pic + win(2);
+      [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([cx, cy]) => { s += `<circle cx="${cx}" cy="${cy}" r="${q(5.6)}" fill="#ffe08a" ${S(2)}/><circle cx="${cx}" cy="${cy}" r="${q(2)}" fill="#c9962e"/>`; });
+      return s;
+    }
     if (id === "gold") {
       let s = hang + box("#f2c75a", 4) + `<rect x="${x + q(4)}" y="${y + q(4)}" width="${w - q(8)}" height="${h - q(8)}" rx="2" fill="none" stroke="#c9962e" stroke-width="2"/>` + pic + win(2);
       [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([cx, cy]) => { s += `<circle cx="${cx}" cy="${cy}" r="${q(7)}" fill="#f2c75a" ${S(2.2)}/><circle cx="${cx}" cy="${cy}" r="${q(2.4)}" fill="#c9962e"/>`; });
@@ -290,9 +308,11 @@
       `<path d="M-26,0 C-6,6 10,6 26,0" fill="none" stroke="${C.woodDark}" stroke-width="2"/>`);
   }
   // a Hamster Tubes hamster (its own drawing), its feet at (x, y), w wide; the game's art is loaded as this room's script
-  function hamster(o, x, y, w = 46) {
+  function hamster(o, x, y, w = 46, api) {
     const A = window.ART && typeof window.ART.hamster === "function" ? window.ART : null;
     if (!A) return "";
+    // the bow put on in the hamster visit (room-hamster.js) shows here too
+    if (api && window.HAMSTER_VISIT) return window.HAMSTER_VISIT.hamsterArt(o, x, y + w * 46 / 62 * .1, w, { bow: api.pick("hambow").id, col: api.pick("hambowc").id });
     const h = w * 46 / 62;
     return A.hamster(w, false, o.k).replace(/<svg class="ham" viewBox="-1 -2 62 46"/, `<svg x="${x - w / 2}" y="${y - h * .9}" width="${w}" height="${h}" viewBox="-1 -2 62 46"`);
   }
@@ -369,7 +389,7 @@
     // the little standing picture (a slot): leaning on a back stand, resting on the shelf
     s += `<g data-slot="picture" data-hop="picture"><path d="M248,182 L262,150" ${S(3)}/>${frame(sf.id, 234, sf.id === "snap" ? 134 : 138, 42, 44, (x, y, w, h) => picture(pc, api, x, y, w, h), false, .55)}</g>`;
     // Hamster Tubes' house and the picked hamster beside it, bobbing now and then
-    s += hamHouse(345, 182, 2) + `<g data-slot="hamster" data-hop="hamster"><g class="${live ? "rm-anim " : ""}rm-bob">${hamster(hm, 300, 182, 42)}</g></g>`;
+    s += hamHouse(345, 182, 2) + `<g data-slot="hamster" data-hop="hamster" data-act="hamster"><g class="${live ? "rm-anim " : ""}rm-bob">${hamster(hm, 300, 182, 42, api)}</g></g>`;
 
     // the photo on the wall (tap to change the friend; the frame has its own button)
     s += `<g data-slot="photo" data-hop="photo">${frame(fr.id, 268, 236, 92, 96, (x, y, w, h) => photo(ph, api, x, y, w, h))}</g>`;
@@ -436,7 +456,7 @@
 
   R.add({
     id: "cottage", title: "My Room", sub: "in the Cozy Cottage", building: "cottage", view: [W, H], mark: MARK,
-    needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2"], later: ["cast"],
+    needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2", "js/room-hamster.js?v=20261226ham1"], later: ["cast"],
     slots: [
       { id: "sheets", label: "Sheets", options: SHEETS, tile: sheetTile },
       { id: "stuffy", label: "Stuffy", options: STUFFIES, tile: plushTile, pickTitle: "Who sleeps on your bed?" },
@@ -445,7 +465,7 @@
       { id: "curtains", label: "Curtains", options: CURTAINS, tile: swatch },
       { id: "garland", label: "Garland", options: GARLANDS, tile: garlandTile },
       { id: "photo", label: "Photo", options: PHOTOS, tile: photoTile, pickTitle: "Whose photo is on the wall?" },
-      { id: "frame", label: "Frame", options: FRAMES, tile: frameTile, pickTitle: "Pick a photo frame" },
+      { id: "frame", label: "Friend Frame", options: FRAMES, tile: frameTile, pickTitle: "Pick your friend's frame" },
       { id: "picture", label: "Shelf Picture", options: PICTURES, tile: pictureTile, pickTitle: "Pick the shelf picture" },
       { id: "shelfframe", label: "Shelf Frame", options: FRAMES, tile: shelfFrameTile, pickTitle: "Pick the shelf picture's frame" },
       { id: "floor", label: "Floor", options: FLOORS, tile: floorTile },
@@ -454,6 +474,9 @@
       { id: "snack", label: "Snack", options: SNACKS, tile: snackTile, pickTitle: "Pick your bedtime snack" },
       { id: "sock", label: "Sock", options: SOCKS, tile: sockTile, pickTitle: "Which sock is peeking out?" },
       { id: "hamster", label: "Hamster", options: HAMSTERS, tile: hamsterTile, pickTitle: "Pick your hamster" },
+      // the hamster's bow, put on in the hamster visit (no button here; it is saved like any pick)
+      { id: "hambow", label: "Hamster Bow", hidden: true, options: [{ id: "none", name: "None" }, { id: "tie", name: "Bow Tie" }, { id: "bow", name: "Head Bow" }], tile: () => "" },
+      { id: "hambowc", label: "Bow Colour", hidden: true, options: ["rose", "red", "sky", "mint", "butter", "lilac"].map((id) => ({ id, name: id })), tile: () => "" },
     ],
     groups: [
       { id: "bed", label: "Bed", slots: ["sheets", "stuffy", "hat"] },
@@ -461,6 +484,13 @@
       { id: "things", label: "Floor and Things", slots: ["floor", "rug", "corner", "snack", "sock", "hamster"] },
     ],
     // a little something extra (Jaime: like Rosie's jokes): tap the plushie and it says something
+    // the activity: a visit with your hamster, all zoomed up (room-hamster.js). Tap the pill, or the hamster itself
+    activities: [{
+      id: "hamster", label: (api) => `Visit ${api.pick("hamster").name}`, title: "Hamster Visit", sub: (api) => `with ${api.pick("hamster").name}, in My Room`,
+      icon: `<svg viewBox="0 0 24 24"><path d="M12,20 C4,14 3,9 6,6.5 C8.5,4.5 11,5.5 12,8 C13,5.5 15.5,4.5 18,6.5 C21,9 20,14 12,20Z" fill="#ff9fb3" ${S(2)}/></svg>`,
+      pin: { x: 3, y: 97 },
+      open: (host) => window.HAMSTER_VISIT ? window.HAMSTER_VISIT.open(host, host.pick("hamster")) : null,
+    }],
     talk: {
       stuffy: (api) => {
         const n = api.pick("stuffy").name, out = ["Mmm... five more minutes.", "This is my favourite spot.", "Did somebody say bedtime story?",
