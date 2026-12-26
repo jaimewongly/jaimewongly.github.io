@@ -969,6 +969,8 @@ window.JUNGLE = (() => {
   }
   // the big pieces you drive under fade out smoothly just before they'd sweep past the camera (no popping)
   const FADE = { vines0: 1, vines1: 1, rootgate: 1, crowngate: 1, tbranch0: 1, tbranch1: 1 };
+  const BARKW = [{ kinds: ["bark0", "bark1", "bark2", "bark3", "bark4"], W: 2400, gap: 7, inset: 0, crop: [0.01, 0.99], up: (k) => SPJ["barkcol" + k[4]] }];
+  let SPJ = {};
   const UP_H = 0.42, TURN = 0.95;   // the next turn of the spiral, overhead on the bark (in bark-panel widths up)
   // (fence sweep) the spiral's railing runs along the road's edge, post to post, a rope swag and a rail between
   const FENCES = { jrail: { kinds: ["jrail"], W: 1150, h: 340, pw: 80, post: WOODD, cap: "round", capC: WOOD, every: 3, rails: [[290, 44, "#e7c48a", 60], [150, 46, WOOD, 0]] },
@@ -1010,6 +1012,18 @@ window.JUNGLE = (() => {
     if (k === "shelf") { if (sy - ww * 2.4 < clip) draw(SP.shelf, sx, sy - ww * 1.3, ww, clip == null ? null : clip); return true; }   // up on the bark
     if (k.length === 5 && k.startsWith("bark")) {
       if (ww < 3) return true;
+      // (r3-d3: the audit's "a stack of flat rectangles with a hard ground seam: cards, not a round trunk") the bark is
+      // laid along the road as one wall that curves round with the spiral, carried on up out of sight by its column
+      // art; the turns of the spiral overhead still pass along it
+      if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, BARKW)) {
+        const by = sy + ww * 0.02;
+        if (sp.up && !sp._mid) for (let n = 0; n < 4; n++) {
+          if (sp.climb > 0.84 - n * 0.16) break;
+          const uy = by - ww * (UP_H + n * TURN); if (uy < -ww * 0.1) break;
+          draw(SP.uproad, sx, uy, ww, clip); glows(g, GLOWS.uproad, sx, uy, ww, 600, 300, clip, t, sp.ph + n);
+        }
+        return true;
+      }
       const by = sy + ww * 0.02, top = by - ww * 1600 / 600;
       draw(SP[k], sx, by, ww, clip);
       if (top > 0) { const c = SP["barkcol" + k[4]], im = A.pick(c, ww * DPR); g.drawImage(im, sx - ww / 2, -2, ww, top + 3); }   // and on up, out of sight
@@ -1141,7 +1155,7 @@ window.JUNGLE = (() => {
     SPR = SP; SP.greattree = A.mips(greatTree());
     const M = A.mips;
     for (let v = 0; v < 3; v++) { SP["leaf" + v] = M(bigLeaf(v)); SP["jtree" + v] = M(jungleTree(v)); SP["jfalls_" + v] = M(falls(v)); }
-    for (let v = 0; v < 5; v++) { SP["bark" + v] = M(barkPanel(v)); SP["barkcol" + v] = M(barkCol(v)); }
+    for (let v = 0; v < 5; v++) { SP["bark" + v] = M(barkPanel(v)); SP["barkcol" + v] = M(barkCol(v)); } SPJ = SP;
     SP.uproad = M(upRoad()); SP.tbranch0 = M(treeBranch(0)); SP.tbranch1 = M(treeBranch(1)); SP.crowngate = M(crownGate()); SP.lpost = M(lampPost()); SP.hsign0 = M(heightSign(0)); SP.hsign1 = M(heightSign(1));
     for (let k = 0; k < 2; k++) { SP["canopy" + k] = M(canopy(k)); for (let f = 0; f < 3; f++) SP["vines" + k + "_" + f] = M(vines(k, f)); }
     SP.fern = M(fern()); SP.mush0 = M(mushrooms(0)); SP.mush1 = M(mushrooms(1)); SP.glowmush = M(glowMush()); SP.gflower = M(glowFlower()); SP.root = M(rootArt());
