@@ -80,7 +80,8 @@
   ];
   // the hall: wallpaper (big shapes, no stripes), floor, the bunting across the top
   const WALLS = [
-    { id: "teal", name: "Teal Stars", base: "#7fa3a0", a: "#739895", kind: "stars" },
+    { id: "teal", name: "Teal Diamonds", base: "#7fa3a0", a: "#739895", kind: "diamonds" },
+    { id: "tealstar", name: "Teal Stars", base: "#6a8e8b", a: "#62847f", kind: "stars" },
     { id: "sage", name: "Sage Diamonds", base: "#b9c4a0", a: "#aab68f", kind: "diamonds" },
     { id: "ochre", name: "Ochre Damask", base: "#d9b878", a: "#caa766", kind: "rosettes" },
     { id: "linen", name: "Linen Diamonds", base: "#ece0c4", a: "#e2d5b6", kind: "diamonds" },
@@ -269,10 +270,6 @@
       `<path d="M${x - 16},${y} H${x + 16} Q${x + 14},${y + 14} ${x},${y + 15} Q${x - 14},${y + 14} ${x - 16},${y}Z" fill="#b87048" ${S(1.8)}/><path d="M${x - 14},${y + 5} H${x + 14}" stroke="#8f5434" stroke-width="1.4"/>` +
       `<path d="M${x - 15},${y} q6,-12 15,-6 q9,-7 15,6Z" fill="#4f7a45" ${S(1.4)}/>`;
     s += basket(40, 120, 64);
-    // a pinned fair poster below the left window, half behind the balloons
-    s += `<g transform="rotate(-3 52 382)"><rect x="30" y="352" width="44" height="58" rx="2" fill="#efe4cc" ${S(1.6)}/><rect x="34" y="356" width="36" height="28" fill="#4f6688"/>` +
-      `<path d="M38,384 L52,362 L66,384Z" fill="#d9574a"/><path d="M52,362 V356" stroke="#4a4a48" stroke-width="1.2"/><path d="M36,392 H68 M40,399 H64" stroke="#8f8270" stroke-width="1.6"/>` +
-      `<circle cx="52" cy="354" r="2.2" fill="#c9a050" stroke="${INK}" stroke-width="1"/></g>`;
     // brass lanterns from the ceiling
     s += lantern(112, 0, 26) + lantern(222, 0, 18);
     // flat contact shadows under the carousel, the stall, the cart and the pinball
