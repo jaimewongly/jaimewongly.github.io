@@ -1590,7 +1590,10 @@ window.TWINKLE = (() => {
   function puffAt(g, x, y, r, a) { if (r < 0.5) return; g.globalAlpha = a; g.drawImage(PUFF, x - r, y - r * 0.87, r * 2, r * 1.75); g.globalAlpha = 1; }
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
   const FENCES = { cyrail: { kinds: ["cyrail"], W: 1300, h: 320, pw: 40, post: IRONL, cap: "ball", capC: GOLD, every: 3, rails: [[270, 28, "#8a92c8", 0], [150, 28, "#8a92c8", 0]] } };
+  // (r3-d3: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
+  const PICWALLS = [{ kinds: ["cypar"], W: 1300, gap: 5, inset: 0, crop: [0.01, 0.99] }, { kinds: ["cycore0", "cycore1"], W: 2300, gap: 4, inset: 0 }];
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, PICWALLS)) return true;   // the roof parapets
     const k = sp.kind;
     if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;

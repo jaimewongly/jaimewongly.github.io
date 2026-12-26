@@ -1309,7 +1309,10 @@ window.MINE = (() => {
     g.drawImage(A.pick(LANT, s * DPRn), -s * 0.5, L * 0.9, s, s * LANT[0].height / LANT[0].width);
     g.restore(); g.globalAlpha = 1;
   }
+  // (r3-d3: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
+  const PICWALLS = [{ kinds: ["pillar0", "pillar1", "pillar2"], W: 2400, gap: 7, inset: 700 }];
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, PICWALLS)) return true;   // the crystal column in the shaft
     const k = sp.kind;
     DPRn = DPR;
     if (k === "tring" || k === "gring") { ring(g, sp, sx, sy, ww, clip, t, k); return true; }

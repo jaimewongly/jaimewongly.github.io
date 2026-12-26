@@ -1705,7 +1705,10 @@ window.PIRATE = (() => {
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
   const PXF = { kinds: ["pxfence", "pxrail"], W: 1300, h: 390, pw: 56, post: WOODD, cap: "round", capC: WOOD, every: 3, rails: [[334, 26, "#e7c48a", 70], [174, 22, "#e7c48a", 50]] };
   const FENCES = { pxfence: PXF, pxrail: PXF };
+  // (r3-d3: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
+  const PICWALLS = [{ kinds: ["pxrockp0", "pxrockp1"], W: 2300, gap: 5, inset: 900, crop: [0.03, 0.97] }, { kinds: ["pxbulk0", "pxbulk1"], W: 1400, gap: 5, inset: 560, crop: [0.03, 0.97] }, { kinds: ["pxcliffw"], W: 5200, gap: 8, inset: 2000, crop: [0.04, 0.96] }];
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, PICWALLS)) return true;   // the harbour cliffs, the ship's bulwarks, the far cliff
     const k = sp.kind;
     if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;

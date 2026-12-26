@@ -1443,7 +1443,10 @@ window.SEA = (() => {
   // Seen from the promenade, the aquarium's front hides the deep beyond it (its doorway is painted with the tunnel's
   // blue): until you're close enough for the front to fade, nothing of the deep shows round its sides, then it fades in.
   let veil = 0, AQSEG = -1;
+  // (r3-d3: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
+  const PICWALLS = [{ kinds: ["pin0", "pin1", "pin2"], W: 2300, gap: 4, inset: 900 }];
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, PICWALLS)) return true;   // the reef wall up the spiral
     if (sp.deep && veil > 0 && sp.seg > AQSEG && sp.seg < AQSEG + 600) {
       if (veil >= 0.999) return true;
       const a0 = g.globalAlpha; g.globalAlpha = a0 * (1 - veil);

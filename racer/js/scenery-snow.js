@@ -1141,9 +1141,10 @@ window.SNOWY = (() => {
     });
     g.fillStyle = GROUND[0]; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
     drawBigTree(g, W, H, horizon, t, skyX);
-    hillYeti(g, W, H, horizon, t, skyX);
+    HYT = [t, skyX];   // (r3-d3: the hill Yeti is drawn after the haze (drawHaze), so he's crisp white like the sheet)
   }
-  function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.03, W + 40, sky.hh); }
+  let HYT = null;
+  function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.03, W + 40, sky.hh); if (HYT) { hillYeti(g, W, H, horizon, HYT[0], HYT[1]); HYT = null; } }
 
   // ---------- the road ----------
   const GROUND = ["#eef1fc", "#e6eafa"], ROAD = ["#cdc6da", "#c5bed4"], KERB = ["#e8513f", "#fffaf3"], PAINT = "#fffaf3",
