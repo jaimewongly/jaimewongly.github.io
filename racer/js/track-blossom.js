@@ -57,6 +57,8 @@
   zone(at.torii, at.temple, "torii"); zone(at.temple, at.falls, "temple"); zone(at.falls, at.terrace, "falls");
   zone(at.terrace, at.ridge, "terrace"); zone(at.ridge, at.descent, "ridge"); zone(at.descent, at.onsen, "descent");
   zone(at.onsen, at.home, "onsen");
+  // the stone temple path (Jaime's round 2 wish): granite flagstones with moss, up the shrine approach and round the temple
+  range(at.torii - 6, at.falls, (s) => { s.stone = true; });
   range(at.tunnel, at.pond, (s) => { s.wall = 1.42; });   // the trunks stand close by the road
   range(at.torii, at.temple, (s) => { s.wall = 1.36; });   // so do the torii posts
   // how far into the tunnel (0 at the mouths, 1 deep inside): the scenery dims the light and thickens the petals with it
@@ -104,6 +106,22 @@
         const w2 = sd > 0 ? s.watR : s.watL, r2 = rnd(), x2 = 6.8 + rnd() * 5.5;
         if (!(w2 && w2[1] > x2 - 2)) { if (r2 < 0.5) S(i, "btree" + r3(), sd * x2, { ph: rnd() * 6 }); else if (r2 < 0.68) S(i, "tea" + (rnd() < 0.5 ? 0 : 1), sd * x2); else if (r2 < 0.8) S(i, "bamboo", sd * x2, { ph: rnd() * 6 }); }
       }
+    }
+  }
+  // the fields filled in (round 2 note: they could be denser): a middle row of blossom trees, tea rows, azaleas and
+  // bamboo between the roadside and the far row, out over the hills
+  for (let i = 1; i < N; i += 4) {
+    const s = seg(i), z = s.zone;
+    if (!(z === "terrace" || z === "ridge" || z === "descent" || z === "onsen" || z === "temple" || z === "falls")) continue;
+    for (const sd of [-1, 1]) {
+      if (s.onsen && sd < 0) continue;
+      if (z === "falls" && sd < 0) continue;
+      const w = sd > 0 ? s.watR : s.watL, x = 4.2 + rnd() * 4.4, r = rnd();
+      if (w && w[0] < x + 1.5) continue;
+      if (r < 0.4) S(i, "btree" + r3(), sd * x, { ph: rnd() * 6 });
+      else if (r < 0.62) S(i, "tea" + (rnd() < 0.5 ? 0 : 1), sd * x);
+      else if (r < 0.82) S(i, "azalea" + (rnd() < 0.5 ? 0 : 1), sd * (x * 0.8));
+      else S(i, "bamboo", sd * x, { ph: rnd() * 6 });
     }
   }
   // ---------- THE BLOSSOM TUNNEL: an arch of cherry trees every 4 road pieces, both sides meeting overhead ----------
