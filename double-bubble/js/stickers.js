@@ -226,7 +226,17 @@
   const fish = {
     // ---- round 5 (Mr. Picky): the friends that never had a side view ----
     // the Little Lagoons starfish and turtle (drawn in art2.js), so the two games share them
-    "Starfish": (k) => lagoon("Starfish", k),
+    // STARFISH: the Little Lagoons shape (its outline, line for line at 2.5x), now with a deeper coral edge band, a soft
+    // centre, a ridge of cream bumps down each arm (each bump with a coral ring) and a few tiny pores between
+    "Starfish": (k) => { const d = "M17.9 3.3 Q22.2 2.7 22.7 8.8 Q23.2 14.8 28.6 12.0 Q34.0 9.3 35.8 13.2 Q37.7 17.2 32.1 19.5 Q26.5 21.9 30.8 26.1 Q35.1 30.4 31.9 33.4 Q28.7 36.3 24.8 31.7 Q20.8 27.2 18.1 32.6 Q15.3 38.0 11.5 35.9 Q7.7 33.8 10.9 28.6 Q14.0 23.4 8.0 22.5 Q2.0 21.5 2.9 17.3 Q3.7 13.0 9.6 14.4 Q15.5 15.8 14.5 9.8 Q13.5 3.8 17.9 3.3 Z".replace(/[\d.]+/g, (n) => f(n * 2.5));
+      const cx = 49.5, cy = 51, tips = [[45, 13], [87, 36], [78, 82], [29, 88], [10, 43]];
+      let bumps = "", pores = "";
+      tips.forEach(([tx, ty], j) => { [0.56, 0.72, 0.86].forEach((t, m) => { const x = cx + (tx - cx) * t, y = cy + (ty - cy) * t, r = 2.9 - m * 0.55;
+          bumps += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r + 1.3)}" fill="#f2826e"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#ffe3d4"/>`; });
+        const [ux, uy] = tips[(j + 1) % 5], mx = cx + ((tx + ux) / 2 - cx) * 0.55, my = cy + ((ty + uy) / 2 - cy) * 0.55;
+        pores += `<circle cx="${f(mx)}" cy="${f(my)}" r="1.3" fill="#f2826e"/>`; });
+      const i = inside(d, `<path d="${d}" fill="none" stroke="#f47e6c" style="stroke-width:9"/>` + `<circle cx="${cx}" cy="${cy}" r="17" fill="#ffb4a0"/>` + bumps + pores);
+      return svg(P(d, "#ff9f8a") + i.g + fface(cx, cy - 1.5, 7.5), k * 0.97, i.defs); },
     "Sea Turtle": (k) => lagoon("Sea Turtle", k),
     // a jellyfish: a spotty bell with a frilled hem and five wavy two-colour tentacles (no side curls)
     "Jellyfish": (k) => { const bell = `M20 52 C20 34 34 22 50 22 C66 22 80 34 80 52 C80 60 78 64 75 66 C71 70 66 70 62.5 66 C59 70 53.5 70 50 66 C46.5 70 41 70 37.5 66 C34 70 29 70 25 66 C22 64 20 60 20 52 Z`;
@@ -351,7 +361,7 @@
   // the side face: an eye with its highlight, a cheek under it, and the fish's own mouth at the snout (mx, my)
   function sface(ex, ey, mx, my, s = 1, mouth = "smile") {
     const m = mouth === "o" ? `<ellipse cx="${f(mx)}" cy="${f(my)}" rx="${f(2 * s)}" ry="${f(2.4 * s)}" fill="#e2766c" stroke="${O}" stroke-width="2"/>`
-      : mouth === "pout" ? P(`M${f(mx - 2.6 * s)} ${f(my - 2.4 * s)} Q${f(mx + 2.2 * s)} ${f(my - 3 * s)} ${f(mx + 2.4 * s)} ${f(my)} Q${f(mx + 2.2 * s)} ${f(my + 3 * s)} ${f(mx - 2.6 * s)} ${f(my + 2.4 * s)} Q${f(mx - 0.6 * s)} ${f(my)} ${f(mx - 2.6 * s)} ${f(my - 2.4 * s)} Z`, "#f29a8a", 2)
+      : mouth === "pout" ? L(`M${f(mx - 5.6 * s)} ${f(my - 0.4 * s)} Q${f(mx - 3 * s)} ${f(my + 2.6 * s)} ${f(mx - 0.6 * s)} ${f(my - 1 * s)}`, 2.4)
       : mouth === "w" ? wmouth(mx, my, 6.5 * s)
       : L(`M${f(mx - 3 * s)} ${f(my - 0.6 * s)} Q${f(mx)} ${f(my + 2.8 * s)} ${f(mx + 2.6 * s)} ${f(my - 1.6 * s)}`, 2.4);
     return eye(ex, ey, s) + cheek(ex - 3.4 * s, ey + 7 * s, 4.4 * s) + m;
@@ -408,7 +418,7 @@
       const df = finE(`M58 26 C57 19 52 15 46 15 C47 19 47 23 46 27 Z`, "#ffc24d", "#ffe7a6", 3.6, rays(53, 26, [[48, 17], [52, 16]], RY), 2.4);
       const pf = finE(pec(57, 57, 11), "#ffc24d", "#ffe7a6", 3.6, rays(57, 57, [[48, 66], [47, 63]], RY), 2.6);
       const spots = [[40, 36, 2.6], [50, 32, 2.2], [60, 34, 2.4], [34, 46, 2.2], [46, 42, 2], [66, 40, 1.8], [56, 44, 1.6], [38, 56, 1.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c98a3c"/>`).join("");
-      return build(k, [{ g: sp }, tl, df], b, "#ffd75e", D(`M22 62 Q54 76 88 60 L88 90 L22 90 Z`, "#fff6d6") + spots + gill(64, 48, 64, "#e6b040"), [pf], sface(70, 46, 82, 54, 1.05, "o")); },
+      return build(k, [{ g: sp }, tl, df], b, "#ffd75e", D(`M22 62 Q54 76 88 60 L88 90 L22 90 Z`, "#fff6d6") + gill(64, 48, 64, "#e6b040"), [pf], sface(70, 46, 82, 54, 1.05, "pout")); },
 
     // BETTA: a small rose body with flat scales; the veil tail, back and belly fins in two layers (deep rose under pale pink),
     // rays all through, pale frilled edges
@@ -478,7 +488,7 @@
   function whale6(k, o) {
     const b = `M8 56 C8 38 24 30 42 30 C60 30 70 40 76 50 C80 44 84 38 88 34 C92 31 96 34 94 38 L88 48 C92 46 96 48 95 52 C88 60 80 62 74 62 C66 72 52 78 38 78 C20 78 8 70 8 56 Z`;
     const marks = o.shark ? [[30, 40], [40, 36], [50, 38], [36, 47], [46, 45], [56, 44], [26, 50], [62, 38], [52, 51], [66, 46], [20, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9" fill="#eef4ff"/>`).join("") +
-        A(`M14 48 Q40 40 70 46 M18 56 Q42 50 72 54`, "#eef4ff", 1.4) + A(`M20 44 Q17 50 20 56 M25 43 Q22 50 25 57 M30 42 Q27 50 30 58`, "#4d5f88", 1.8)
+        A(`M14 48 Q40 40 70 46 M18 56 Q42 50 72 54`, "#eef4ff", 1.4) + A(`M33 43 Q30 50 33 57 M38 42 Q35 50 38 58 M43 41 Q40 50 43 59`, "#4d5f88", 1.8)
       : "";
     const i = inside(b, D(`M0 0 L100 0 L100 40 Q60 36 30 36 Q12 38 0 48 Z`, o.back) + D(`M4 60 Q38 74 72 60 L72 92 L4 92 Z`, "#fff3dc") +
       A(`M18 66 L19.5 72 M25 68.5 L26 75 M32 70 L32.5 77 M39 70.5 L39 77 M46 70 L45.5 76 M53 68.5 L52 74`, "#e2c79e", 1.5) + marks + A(`M85 39 L89 47 M88 50 L94 50`, "#3f5ea8", 1.4));
