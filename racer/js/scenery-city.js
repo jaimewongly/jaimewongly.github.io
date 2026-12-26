@@ -405,18 +405,108 @@ window.TWINKLE = (() => {
   }
   const lanternArt = (col) => bake(120, 160, (g) => paperLantern(g, 60, 4, 120, col, 5));
   // the parapet: a low brick wall with a stone coping and a string of fairy lights along the top (the bulbs glow live)
-  const PAR = { w: 1300, h: 420, bulbs: [] };
-  function parapet() {
-    PAR.bulbs = [];
+  // the parapet: a low brick wall with a stone coping, three looks taking turns along the roof edge (the bulbs glow live):
+  // 0 fairy lights strung between iron posts, a little pot on the coping; 1 a lower wall with a fairy-lit iron railing
+  // on top and a lantern; 2 a flower box along the coping, ivy trailing down the bricks. Every one: bricks of mixed
+  // shades, soot low down, coping stones with their joints, a drip shadow under the coping.
+  const PAR = { w: 1300, h: 420, bulbs: [] }, PARB = [[], [], []];
+  function brickWall(g, y0, sd) {
+    g.save(); rr(g, 0, y0, PAR.w, PAR.h - y0, 0); g.clip();
+    bricks(g, 0, y0, PAR.w, PAR.h - y0, 34, BRICK, BRICKL, BRICKD, 7, sd);
+    seed = sd + 5;   // a few rose and honey bricks, a patched one, soot towards the foot, a drip shadow under the coping
+    for (let k = 0; k < 16; k++) { const r = Math.floor(rnd() * 8), px = Math.floor(rnd() * 16) * 78 - (r % 2) * 39; g.fillStyle = [ROSEB, HONEY, "#b8604e", BRICKL][k % 4]; g.fillRect(px + 4, y0 + r * 34 + 4, 70, 26); }
+    const gr = g.createLinearGradient(0, PAR.h - 110, 0, PAR.h); gr.addColorStop(0, "rgba(40,30,80,0)"); gr.addColorStop(1, "rgba(40,30,80,.32)"); g.fillStyle = gr; g.fillRect(0, PAR.h - 110, PAR.w, 110);
+    g.fillStyle = "rgba(40,30,80,.22)"; g.fillRect(0, y0, PAR.w, 16);
+    g.restore();
+    g.strokeStyle = O; g.lineWidth = 8; g.beginPath(); g.moveTo(0, y0); g.lineTo(0, PAR.h); g.moveTo(PAR.w, y0); g.lineTo(PAR.w, PAR.h); g.stroke();
+  }
+  function coping(g, y, sd) {   // the stone coping: blocks with joints, a light top edge, a few weathered ones
+    rr(g, -10, y, PAR.w + 20, 52, 10); fs(g, STONE, 8);
+    g.save(); rr(g, -10, y, PAR.w + 20, 52, 10); g.clip(); seed = sd;
+    for (let x = 0; x < PAR.w; x += 162) { if (rnd() < 0.35) { g.fillStyle = "rgba(168,149,124,.4)"; g.fillRect(x, y, 162, 52); } g.fillStyle = STONEK; g.fillRect(x + 160, y, 5, 52); }
+    g.fillStyle = "rgba(255,255,255,.45)"; g.fillRect(0, y + 8, PAR.w, 8); g.fillStyle = "rgba(120,90,70,.28)"; g.fillRect(0, y + 38, PAR.w, 14);
+    g.restore(); rr(g, -10, y, PAR.w + 20, 52, 10); fs(g, null, 8);
+  }
+  function parapet(v) {
+    v = v || 0; const B = PARB[v]; B.length = 0;
     return bake(PAR.w, PAR.h, (g) => {
-      g.save(); rr(g, 0, 170, PAR.w, 250, 0); g.clip(); bricks(g, 0, 170, PAR.w, 250, 34, BRICK, BRICKL, BRICKD, 7, 81); g.fillStyle = "rgba(40,30,80,.18)"; g.fillRect(0, 330, PAR.w, 90); g.restore();
-      g.strokeStyle = O; g.lineWidth = 8; g.beginPath(); g.moveTo(0, 170); g.lineTo(0, 420); g.moveTo(PAR.w, 170); g.lineTo(PAR.w, 420); g.stroke();
-      rr(g, -10, 130, PAR.w + 20, 52, 10); fs(g, STONE, 8); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(0, 140, PAR.w, 8);
-      for (const x of [200, 650, 1100]) { rr(g, x - 16, 30, 32, 104, 8); fs(g, IRON, 6); }
-      lights(g, 184, 40, 666, 40, 52, 8, 16, 6, PAR.bulbs); lights(g, 634, 40, 1116, 40, 52, 8, 16, 6, PAR.bulbs);
-      lights(g, -30, 40, 216, 40, 30, 4, 16, 6, PAR.bulbs); lights(g, 1084, 40, 1330, 40, 30, 4, 16, 6, PAR.bulbs);
+      if (v === 1) {   // a lower wall, a fairy-lit iron railing on top, a lantern hanging off the middle post
+        brickWall(g, 262, 91); coping(g, 226, 92);
+        railing(g, 20, 86, 1260, 140, 18, 6, IRONL);
+        for (const x of [20, 650, 1280]) { rr(g, x - 18, 60, 36, 170, 8); fs(g, IRON, 6); circ(g, x, 54, 16); fs(g, GOLD, 5); }
+        lights(g, 20, 92, 650, 92, 46, 10, 15, 5, B); lights(g, 650, 92, 1280, 92, 46, 10, 15, 5, B);
+        rr(g, 300, 236, 120, 12, 4); fs(g, IRON, 4); paperLantern(g, 360, 150, 80, LANT_COLS[(v * 3) % 6], 4);
+        g.beginPath(); g.moveTo(360, 92); g.lineTo(360, 150); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      } else {
+        brickWall(g, 170, 81 + v * 7); coping(g, 130, 82 + v);
+        if (v === 2) {   // a flower box along the coping, ivy trailing down the bricks
+          for (const [x0, x1] of [[60, 600], [700, 1240]]) {
+            seed = 30 + x0; for (let x = x0 + 20; x < x1 - 10; x += 34) { circ(g, x, 96 - rnd() * 16, 26); fs(g, rnd() < 0.5 ? LEAF : LEAFD, 5); }
+            for (let x = x0 + 30; x < x1 - 20; x += 46) { const c = [ROSE, CREAM, "#ffd45e", CORAL, "#c6a8ff"][(x / 46 | 0) % 5]; circ(g, x + rnd() * 12, 74 + rnd() * 16, 14); fs(g, c, 4); circ(g, x + 6, 82, 5); g.fillStyle = "#ffb21a"; g.fill(); }
+            rr(g, x0, 100, x1 - x0, 44, 8); g.save(); rr(g, x0, 100, x1 - x0, 44, 8); g.clip(); g.fillStyle = WOOD; g.fillRect(x0, 100, x1 - x0, 44); g.fillStyle = WOODL; g.fillRect(x0, 100, x1 - x0, 12); for (let x = x0; x < x1; x += 90) { g.fillStyle = WOODD; g.fillRect(x, 100, 4, 44); } g.restore(); rr(g, x0, 100, x1 - x0, 44, 8); fs(g, null, 6);
+          }
+          seed = 44; for (const x0 of [180, 520, 930, 1150]) {   // the ivy: little scalloped leaves down a curling stem
+            const len = 110 + rnd() * 120; g.beginPath(); g.moveTo(x0, 180); g.quadraticCurveTo(x0 + 40, 180 + len * 0.5, x0 - 10, 180 + len); g.strokeStyle = LEAFD; g.lineWidth = 6; g.stroke();
+            for (let k = 0; k < 6; k++) { const q = k / 5, x = x0 + Math.sin(q * 3) * 26 - q * 10, y = 182 + q * len; ell(g, x + (k % 2 ? 14 : -14), y, 16, 11, k % 2 ? 0.5 : -0.5); fs(g, k % 2 ? LEAFL : LEAF, 4); }
+          }
+        } else {   // a little potted plant on the coping
+          rr(g, 400, 92, 70, 44, 8); fs(g, "#e48c6e", 6); for (const [x, y, r] of [[420, 78, 24], [450, 72, 22], [436, 58, 20]]) { circ(g, x, y, r); fs(g, LEAF, 5); } circ(g, 446, 62, 7); fs(g, ROSE, 3);
+          // a cast-iron rain hopper and downpipe
+          rr(g, 960, 182, 60, 40, 6); fs(g, IRON, 6); rr(g, 978, 220, 24, 200, 6); fs(g, IRONL, 6); for (const y of [280, 360]) { rr(g, 970, y, 40, 14, 4); fs(g, IRON, 4); }
+        }
+        for (const x of [200, 650, 1100]) { rr(g, x - 16, 30, 32, 104, 8); fs(g, IRON, 6); circ(g, x, 26, 12); fs(g, GOLD, 4); }
+        lights(g, 184, 40, 666, 40, 52, 8, 16, 6, B); lights(g, 634, 40, 1116, 40, 52, 8, 16, 6, B);
+        lights(g, -30, 40, 216, 40, 30, 4, 16, 6, B); lights(g, 1084, 40, 1330, 40, 30, 4, 16, 6, B);
+      }
+      if (!v) PAR.bulbs = B;
     }, 1);
   }
+  // ---------- rooftop clutter just inside the parapet ----------
+  // a cluster of terracotta pots: a fern, a flowering geranium, a little lemon tree
+  function roofPots() {
+    return bake(600, 420, (g) => {
+      shadow(g, 290, 410, 250, 12);
+      g.beginPath(); g.moveTo(130, 200); for (let k = 0; k < 9; k++) { const a = Math.PI * (1.05 + k * 0.11); g.quadraticCurveTo(130 + Math.cos(a - 0.05) * 150, 230 + Math.sin(a - 0.05) * 150, 130 + Math.cos(a) * 120, 250 + Math.sin(a) * 120); } g.strokeStyle = LEAFD; g.lineWidth = 6; g.stroke();
+      for (let k = 0; k < 9; k++) { const a = Math.PI * (1.05 + k * 0.11); ell(g, 130 + Math.cos(a) * 90, 250 + Math.sin(a) * 95, 34, 14, a); fs(g, k % 2 ? LEAF : LEAFL, 5); }
+      rr(g, 470 - 14, 120, 28, 200, 8); fs(g, WOODD, 5);
+      for (const [x, y, r] of [[470, 120, 74], [420, 150, 46], [520, 150, 46], [470, 70, 46]]) { circ(g, x, y, r); fs(g, LEAF, 6); }
+      for (const [x, y] of [[440, 110], [500, 130], [470, 80], [520, 168], [430, 170]]) { ell(g, x, y, 14, 12); fs(g, "#ffd84e", 4); }
+      for (const [x, w, h, c] of [[130, 170, 120, "#e48c6e"], [300, 150, 100, "#d97a5e"], [470, 150, 110, "#e8a07a"]]) {
+        g.beginPath(); g.moveTo(x - w / 2, 410 - h); g.lineTo(x + w / 2, 410 - h); g.lineTo(x + w * 0.38, 404); g.lineTo(x - w * 0.38, 404); g.closePath(); fs(g, c, 7);
+        rr(g, x - w / 2 - 8, 410 - h - 6, w + 16, 30, 8); fs(g, c, 6); g.fillStyle = "rgba(255,255,255,.22)"; g.fillRect(x - w / 2, 410 - h + 34, w, 10);
+      }
+      for (const [x, y] of [[270, 280], [300, 260], [330, 282], [285, 250], [318, 246]]) { circ(g, x, y, 22); fs(g, LEAFD, 5); }
+      for (const [x, y] of [[282, 240], [312, 236], [300, 220]]) { circ(g, x, y, 16); fs(g, CORAL, 4); circ(g, x, y, 5); g.fillStyle = "#ffd45e"; g.fill(); }
+    });
+  }
+  // a run of old pipes: an elbow up, a red valve wheel, a brass gauge, little feet
+  function roofPipe() {
+    return bake(900, 340, (g) => {
+      shadow(g, 450, 330, 420, 10);
+      for (const x of [140, 460, 760]) { rr(g, x - 20, 250, 40, 80, 6); fs(g, IRON, 6); }
+      rr(g, 40, 200, 700, 56, 26); fs(g, "#8a94c8", 8); g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(60, 210, 660, 10);
+      for (const x of [260, 560]) { rr(g, x - 14, 192, 28, 72, 8); fs(g, "#6a72a8", 6); }
+      rr(g, 690, 60, 56, 196, 26); fs(g, "#8a94c8", 8); rr(g, 670, 40, 96, 40, 12); fs(g, "#6a72a8", 7);
+      circ(g, 400, 160, 56); fs(g, null, 0); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = "#e0564a"; g.lineWidth = 12; g.stroke();
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(400 - Math.cos(a) * 54, 160 - Math.sin(a) * 54); g.lineTo(400 + Math.cos(a) * 54, 160 + Math.sin(a) * 54); g.strokeStyle = "#e0564a"; g.lineWidth = 8; g.stroke(); }
+      circ(g, 400, 160, 14); fs(g, GOLD, 5); rr(g, 390, 170, 20, 34, 4); fs(g, IRON, 4);
+      circ(g, 150, 160, 40); fs(g, GOLDL, 7); circ(g, 150, 160, 28); fs(g, CREAM, 4); g.beginPath(); g.moveTo(150, 160); g.lineTo(166, 142); g.strokeStyle = "#e0564a"; g.lineWidth = 4; g.stroke(); rr(g, 142, 196, 16, 10, 3); fs(g, GOLD, 3);
+    });
+  }
+  // a boxy rooftop fan unit: a slatted grille, a round fan (its blades turn live), a fairy-light string over it
+  const ACU = { w: 620, h: 460, fan: [400, 250, 120], bulbs: [] };
+  function roofFan() {
+    ACU.bulbs = [];
+    return bake(ACU.w, ACU.h, (g) => {
+      shadow(g, 310, 450, 290, 12);
+      rr(g, 40, 120, 540, 320, 22); fs(g, "#c9c4dc", 8); rr(g, 40, 120, 540, 40, 18); fs(g, "#e4e0f0", 6);
+      for (let y = 190; y < 420; y += 30) { rr(g, 80, y, 150, 14, 5); fs(g, "#a8a2c2", 3); }
+      circ(g, ACU.fan[0], ACU.fan[1], ACU.fan[2] + 20); fs(g, "#7a7498", 7); circ(g, ACU.fan[0], ACU.fan[1], ACU.fan[2]); fs(g, "#3a3a62", 5);
+      for (const x of [80, 540]) { rr(g, x - 20, 430, 40, 26, 6); fs(g, IRON, 5); }
+      lights(g, 30, 110, 590, 110, 40, 9, 14, 5, ACU.bulbs);
+    });
+  }
+  function fanBlades() { return bake(260, 260, (g) => { for (let k = 0; k < 4; k++) { g.save(); g.translate(130, 130); g.rotate(k * Math.PI / 2); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(70, -60, 112, -14); g.quadraticCurveTo(70, 20, 0, 0); g.closePath(); fs(g, "#b9b4d6", 6); g.restore(); } circ(g, 130, 130, 22); fs(g, GOLD, 6); }); }
   // the clock ring's inner rail: a low iron railing on a stone kerb, so the tower shows over it
   function ringRail() {
     return bake(1300, 300, (g) => {
@@ -881,115 +971,167 @@ window.TWINKLE = (() => {
   // =====================================================================================================================
   const FCOL = ["#ffd86a", "#ff7fa8", "#7ff0c8", "#7fc8ff", "#c79bff", "#ff9a5c", "#fff6d8", "#c8ff7a", "#ff5f6e"];
   const GOLDI = 0, ROSEI = 1, MINTI = 2, BLUEI = 3, VIOI = 4, ORAI = 5, WHITEI = 6, LIMEI = 7, REDI = 8;
-  let FG = null, FLARE = null;
-  const F = { parts: [], shells: [], flashes: [], lights: [], next: 1.2, salvo: 6, lastT: 0, lastRace: -1, state: null, big: 0, lap: 0, crown: 0 };
+  let FG = null, FV = null, FLARE = null, FSTAR = null;
+  // the show's own sparks: deeper, richer colours than the fairy bulbs (added up on the night sky, pale ones go white)
+  const FVC = ["#ffc21a", "#ff3d7a", "#1fe0a0", "#2f9bff", "#a35cff", "#ff7a1f", "#fff0c8", "#9cff2a", "#ff2f45"];
+  // Two layers of show: FAR bursts over the distant skyline (small, the towers in front of them, slow parallax) and NEAR
+  // bursts (huge, in front of the skyline, framing the road ahead left and right, quicker parallax). Spark positions are
+  // in each layer's own sky units (x: px across the sky strip, y: px up from the horizon).
+  const PF = [0.07, 0.13];
+  const F = { parts: [], shells: [], flashes: [], lights: [], next: 0.6, salvo: 5, lastT: 0, lastRace: -1, state: null, big: 0, lap: 0, prog: 0, crown: 0, side: 1, hz: 160, sky: 0, skyCol: 0 };
   function fwBake() {
-    FG = FCOL.map((c) => A.bake(32, 32, (g) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.22, c); gr.addColorStop(0.55, c + "66"); gr.addColorStop(1, c + "00"); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }, 1));
-    FLARE = A.bake(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,250,235,.9)"); gr.addColorStop(0.25, "rgba(255,240,210,.35)"); gr.addColorStop(1, "rgba(255,240,210,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }, 1);
+    FG = FCOL.map((c) => A.bake(32, 32, (g) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.1, "rgba(255,255,255,.85)"); gr.addColorStop(0.24, c); gr.addColorStop(0.5, c + "80"); gr.addColorStop(0.75, c + "26"); gr.addColorStop(1, c + "00"); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }, 1));
+    FV = FVC.map((c) => A.bake(32, 32, (g) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.08, "rgba(255,250,240,.8)"); gr.addColorStop(0.2, c); gr.addColorStop(0.45, c + "99"); gr.addColorStop(0.72, c + "2a"); gr.addColorStop(1, c + "00"); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }, 1));
+    FLARE = A.bake(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,250,235,.95)"); gr.addColorStop(0.18, "rgba(255,240,210,.55)"); gr.addColorStop(0.5, "rgba(255,230,200,.16)"); gr.addColorStop(1, "rgba(255,240,210,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }, 1);
+    // a four-point glint for the glitter (drawn at a few px, it twinkles)
+    FSTAR = A.bake(32, 32, (g) => { g.fillStyle = "#fffbe8"; g.beginPath(); g.moveTo(16, 0); g.quadraticCurveTo(18, 14, 32, 16); g.quadraticCurveTo(18, 18, 16, 32); g.quadraticCurveTo(14, 18, 0, 16); g.quadraticCurveTo(14, 14, 16, 0); g.fill(); }, 1);
   }
   const frnd = () => Math.random();
   const pick = (a) => a[(frnd() * a.length) | 0];
+  const CAP = RM ? 400 : 1150;
+  let CUR = 0;   // the layer the sparks being made now belong to
   // one spark: x, y in px (y up from the horizon), velocities in px a second
   function spark(x, y, vx, vy, col, max, o) {
-    const p = { x, y, vx, vy, col, max, life: 0, sz: (o && o.sz) || 1, drag: (o && o.drag) || 1.6, grav: (o && o.grav) || 1, kind: (o && o.kind) || 0, spin: (o && o.spin) || 0, split: (o && o.split) || 0, tx: x, ty: y };
+    const p = { x, y, vx, vy, col, max, life: 0, sz: (o && o.sz) || 1, drag: (o && o.drag) || 1.6, grav: (o && o.grav) || 1, kind: (o && o.kind) || 0, spin: (o && o.spin) || 0, split: (o && o.split) || 0, tx: x, ty: y, L: CUR, gl: (o && o.gl) || 0 };
     F.parts.push(p); return p;
   }
-  // a burst of a shape at (x, y): r is its size (px); col and c2 its two colours
-  function burst(type, x, y, r, col, c2, H) {
-    const cap = RM ? 300 : F.lap >= 2 || F.state === "finish" ? 760 : 560;
-    if (F.parts.length > cap) return;
-    const gr = H * 0.11;
-    const ring = (n, sp, cl, o) => { const a0 = frnd() * 6; for (let k = 0; k < n; k++) { const a = a0 + k * Math.PI * 2 / n, v = sp * (0.92 + frnd() * 0.16); spark(x, y, Math.cos(a) * v, Math.sin(a) * v, k % 3 === 2 && c2 != null ? c2 : cl, (o && o.max) || 1.6 + frnd() * 0.4, o); } };
+  // a burst of a shape at (x, y): r is its size (px); col and c2 its two colours; L its layer
+  function burst(type, x, y, r, col, c2, H, L) {
+    CUR = L || 0;
+    const room = CAP - F.parts.length; if (room < 40) return;
+    const dens = clamp(room / 380, 0.45, 1) * (CUR ? 1 : 0.65);   // fewer sparks per burst when the sky is already full
+    const N = (n) => Math.max(10, Math.round(n * dens));
+    const gr = H * 0.11, gl = RM ? 0 : CUR ? 0.005 : 0.002;
+    const ring = (n, sp, cl, o) => { n = N(n); const a0 = frnd() * 6; for (let k = 0; k < n; k++) { const a = a0 + k * Math.PI * 2 / n, v = sp * (0.92 + frnd() * 0.16); spark(x, y, Math.cos(a) * v, Math.sin(a) * v, k % 3 === 2 && c2 != null ? c2 : cl, (o && o.max) || 1.7 + frnd() * 0.5, Object.assign({ gl }, o)); } };
     const sp = r * 2.1;
-    if (type === "peony") ring(64, sp, col, { grav: gr, drag: 1.5 });
-    else if (type === "chrys") { ring(56, sp, col, { grav: gr, drag: 1.6, kind: 1, max: 2.0 }); ring(18, sp * 0.45, c2, { grav: gr, drag: 1.4, kind: 3, max: 1.8 }); }
-    else if (type === "willow") ring(46, sp * 0.95, GOLDI, { grav: gr * 1.5, drag: 1.9, kind: 1, max: 3.2, sz: 0.8 });
-    else if (type === "palm") { const a0 = frnd(); for (let k = 0; k < 9; k++) { const a = a0 + k * Math.PI * 2 / 9; for (let j = 0; j < 5; j++) { const v = sp * (0.55 + j * 0.12); spark(x, y, Math.cos(a) * v, Math.sin(a) * v, j === 4 ? col : GOLDI, 2.2, { grav: gr * 1.3, drag: 1.7, kind: 1, sz: 1.2 - j * 0.1 }); } } }
-    else if (type === "ring") { const tilt = (frnd() - 0.5) * 1.2, n = 48; for (let k = 0; k < n; k++) { const a = k * Math.PI * 2 / n, cx = Math.cos(a) * sp, cy = Math.sin(a) * sp * 0.45; spark(x, y, cx * Math.cos(tilt) - cy * Math.sin(tilt), cx * Math.sin(tilt) + cy * Math.cos(tilt), col, 1.7, { grav: gr * 0.6, drag: 1.4 }); } ring(10, sp * 0.15, c2, { grav: gr, drag: 1.2, max: 1.2 }); }
-    else if (type === "heart") { const n = 56; for (let k = 0; k < n; k++) { const t = k / n * Math.PI * 2, hx = 16 * Math.pow(Math.sin(t), 3), hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t); spark(x, y, hx * sp / 16, hy * sp / 16, k % 4 ? col : c2, 1.8, { grav: gr * 0.5, drag: 1.5 }); } }
-    else if (type === "star") { const n = 60, R0 = 1, R1 = 0.42; for (let k = 0; k < n; k++) { const q = k / n * 10, seg = Math.floor(q), f = q - seg, a0 = -Math.PI / 2 + seg * Math.PI / 5, a1 = a0 + Math.PI / 5, r0 = seg % 2 ? R1 : R0, r1 = seg % 2 ? R0 : R1;
-      const px = lerp(Math.cos(a0) * r0, Math.cos(a1) * r1, f), py = lerp(Math.sin(a0) * r0, Math.sin(a1) * r1, f); spark(x, y, px * sp, -py * sp, k % 5 ? col : WHITEI, 1.8, { grav: gr * 0.5, drag: 1.5 }); } }
-    else if (type === "cross") { const a0 = frnd(); for (let k = 0; k < 14; k++) { const a = a0 + k * Math.PI * 2 / 14; spark(x, y, Math.cos(a) * sp * 0.8, Math.sin(a) * sp * 0.8, col, 0.55, { grav: gr * 0.5, drag: 1.2, sz: 1.5, split: c2 == null ? col : c2 }); } }
-    else if (type === "spiral") { for (let arm = 0; arm < 6; arm++) for (let j = 0; j < 9; j++) { const a = arm * Math.PI / 3 + j * 0.18, v = sp * (0.3 + j * 0.085); spark(x, y, Math.cos(a) * v, Math.sin(a) * v, arm % 2 ? col : c2, 1.9, { grav: gr * 0.4, drag: 1.3, spin: 2.4, kind: 1 }); } }
-    else if (type === "crown") { ring(90, sp * 1.1, GOLDI, { grav: gr * 1.4, drag: 1.8, kind: 1, max: 3.6, sz: 1.1 }); ring(40, sp * 0.55, c2, { grav: gr, drag: 1.5, kind: 3, max: 2.4 }); }
-    else if (type === "double") { ring(56, sp, col, { grav: gr, drag: 1.5 }); ring(30, sp * 0.5, c2, { grav: gr, drag: 1.5, max: 1.4 }); }
-    F.flashes.push({ x, y, r: r * (type === "crown" ? 4.2 : 2.6), col, t: 0, max: type === "crown" ? 0.8 : 0.45 });
-    F.lights.push({ x, col, b: type === "crown" ? 1.6 : 1, fill: FCOL[col] });
-    if (F.lights.length > 8) F.lights.shift();
+    if (type === "peony") { ring(70, sp, col, { grav: gr, drag: 1.5 }); ring(22, sp * 0.55, c2, { grav: gr, drag: 1.5, max: 1.3 }); }
+    else if (type === "chrys") { ring(60, sp, col, { grav: gr, drag: 1.6, kind: 1, max: 2.1 }); ring(22, sp * 0.45, c2, { grav: gr, drag: 1.4, kind: 3, max: 1.9 }); }
+    else if (type === "willow") ring(56, sp * 0.95, GOLDI, { grav: gr * 1.5, drag: 1.9, kind: 1, max: 3.4, sz: 0.85, gl: gl * 2.5 });
+    else if (type === "palm") { const a0 = frnd(), arms = CUR ? 10 : 8; for (let k = 0; k < arms; k++) { const a = a0 + k * Math.PI * 2 / arms; for (let j = 0; j < 6; j++) { const v = sp * (0.5 + j * 0.11); spark(x, y, Math.cos(a) * v, Math.sin(a) * v, j === 5 ? col : GOLDI, 2.3, { grav: gr * 1.3, drag: 1.7, kind: 1, sz: 1.25 - j * 0.09, gl }); } } }
+    else if (type === "ring") { const tilt = (frnd() - 0.5) * 1.2, n = N(54); for (let k = 0; k < n; k++) { const a = k * Math.PI * 2 / n, cx = Math.cos(a) * sp, cy = Math.sin(a) * sp * 0.45; spark(x, y, cx * Math.cos(tilt) - cy * Math.sin(tilt), cx * Math.sin(tilt) + cy * Math.cos(tilt), col, 1.8, { grav: gr * 0.6, drag: 1.4 }); } ring(14, sp * 0.15, c2, { grav: gr, drag: 1.2, max: 1.2 }); }
+    else if (type === "heart") { const n = N(64); for (let k = 0; k < n; k++) { const t = k / n * Math.PI * 2, hx = 16 * Math.pow(Math.sin(t), 3), hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t); spark(x, y, hx * sp / 16, hy * sp / 16, k % 4 ? col : c2, 1.9, { grav: gr * 0.5, drag: 1.5 }); } }
+    else if (type === "star") { const n = N(70), R0 = 1, R1 = 0.42; for (let k = 0; k < n; k++) { const q = k / n * 10, seg = Math.floor(q), f = q - seg, a0 = -Math.PI / 2 + seg * Math.PI / 5, a1 = a0 + Math.PI / 5, r0 = seg % 2 ? R1 : R0, r1 = seg % 2 ? R0 : R1;
+      const px = lerp(Math.cos(a0) * r0, Math.cos(a1) * r1, f), py = lerp(Math.sin(a0) * r0, Math.sin(a1) * r1, f); spark(x, y, px * sp, -py * sp, k % 5 ? col : WHITEI, 1.9, { grav: gr * 0.5, drag: 1.5 }); } }
+    else if (type === "cross") { const a0 = frnd(), n = CUR ? 18 : 12; for (let k = 0; k < n; k++) { const a = a0 + k * Math.PI * 2 / n; spark(x, y, Math.cos(a) * sp * 0.8, Math.sin(a) * sp * 0.8, col, 0.6, { grav: gr * 0.5, drag: 1.2, sz: 1.5, split: c2 == null ? col : c2 }); } }
+    else if (type === "spiral") { for (let arm = 0; arm < 6; arm++) for (let j = 0; j < (CUR ? 11 : 8); j++) { const a = arm * Math.PI / 3 + j * 0.18, v = sp * (0.3 + j * 0.075); spark(x, y, Math.cos(a) * v, Math.sin(a) * v, arm % 2 ? col : c2, 2.0, { grav: gr * 0.4, drag: 1.3, spin: 2.4, kind: 1, gl }); } }
+    else if (type === "crown") { ring(96, sp * 1.1, GOLDI, { grav: gr * 1.4, drag: 1.8, kind: 1, max: 3.8, sz: 1.1, gl: gl * 3 }); ring(36, sp * 0.55, c2 === WHITEI ? ROSEI : c2, { grav: gr, drag: 1.5, kind: 3, max: 2.5 }); }
+    else if (type === "double") { ring(64, sp, col, { grav: gr, drag: 1.5 }); ring(36, sp * 0.5, c2, { grav: gr, drag: 1.5, max: 1.5 }); }
+    else if (type === "brocade") ring(64, sp * 1.02, pick([GOLDI, WHITEI, GOLDI]), { grav: gr * 1.2, drag: 1.7, kind: 1, max: 2.8, sz: 0.95, gl: gl * 3 });
+    const big = type === "crown" ? 1.6 : 1;
+    // the glowing halo round it: a white flash, then the colour hanging in the smoke a while
+    F.flashes.push({ x, y, r: r * (type === "crown" ? 4.6 : 3.2), col, t: 0, max: type === "crown" ? 0.9 : 0.55, L: CUR, glow: CUR ? 1.5 : 1.1 });
+    F.lights.push({ x, col, b: big * (CUR ? 1.2 : 0.8), fill: FCOL[col], k: PF[CUR] });
+    if (F.lights.length > 10) F.lights.shift();
+    if (CUR && !RM) { F.sky = Math.min(0.8, F.sky + 0.35 * big); F.skyCol = col; }   // the whole sky lights up a moment
   }
-  const TYPES = [["peony", "chrys", "willow", "ring", "heart", "star"], ["peony", "chrys", "willow", "ring", "heart", "star", "cross", "spiral", "palm"],
-    ["peony", "chrys", "willow", "ring", "heart", "star", "cross", "spiral", "palm", "double", "double", "cross"]];
-  function launch(x, W, H, type, big) {
+  const TYPES = [["peony", "chrys", "willow", "ring", "heart", "star", "brocade", "palm"], ["peony", "chrys", "willow", "ring", "heart", "star", "cross", "spiral", "palm", "brocade"],
+    ["peony", "chrys", "willow", "ring", "heart", "star", "cross", "spiral", "palm", "double", "double", "cross", "brocade"]];
+  // a shell for layer L: near ones frame the road (left or right of the middle, now and then right over it), far ones anywhere
+  function launch(L, W, H, type, big, frac) {
     type = type || pick(TYPES[Math.min(2, F.lap)]);
-    let col = (frnd() * FCOL.length) | 0, c2 = (col + 2 + ((frnd() * 5) | 0)) % FCOL.length;
+    let col = pick([GOLDI, ROSEI, MINTI, BLUEI, VIOI, ORAI, LIMEI, REDI]), c2 = pick([GOLDI, ROSEI, MINTI, BLUEI, VIOI, ORAI, WHITEI, LIMEI, REDI].filter((c) => c !== col));
     if (type === "heart") { col = pick([ROSEI, REDI, ROSEI]); c2 = WHITEI; } else if (type === "star") { col = pick([GOLDI, WHITEI, BLUEI]); c2 = WHITEI; }
-    const ht = H * (0.17 + frnd() * 0.22) * (big ? 1.15 : 1), r = H * (0.075 + frnd() * 0.06) * (big ? 1.7 : 1) * (F.lap >= 2 ? 1.15 : 1);
-    F.shells.push({ x, y: -H * 0.02, vx: (frnd() - 0.5) * W * 0.03, ht, T: 0.9 + frnd() * 0.4, t: 0, type, col, c2, r, big });
-  }
-  function fwStep(dt, W, H, SK) {
-    // the show: more often each lap, salvos on the final lap, the finish's giant burst and its finale after
-    const fin = F.state === "finish";
-    F.next -= dt; F.salvo -= dt;
-    const every = (RM ? 2.6 : 1) * (fin ? 0.16 : [0.5, 0.36, 0.22][Math.min(2, F.lap)]);
-    if (F.next <= 0) { F.next = every * (0.6 + frnd() * 0.8); launch(SK + W * (0.06 + frnd() * 0.88), W, H); if (!RM && (F.lap >= 2 || fin) && frnd() < 0.3) launch(SK + W * (0.06 + frnd() * 0.88), W, H); }
-    if (F.lap >= 2 && F.salvo <= 0 && !RM) {   // a salvo: a fan of shells right across the sky, then a golden crown
-      F.salvo = 7 + frnd() * 3; const n = 5 + ((frnd() * 3) | 0), ty = pick(["peony", "heart", "star", "ring", "chrys"]);
-      for (let k = 0; k < n; k++) launch(SK + W * (0.1 + 0.8 * k / (n - 1)), W, H, ty);
-      F.crown = 0.65;
+    if (frac == null) {
+      if (L) { F.side = -F.side; frac = frnd() < 0.22 ? 0.4 + frnd() * 0.2 : F.side < 0 ? 0.14 + frnd() * 0.22 : 0.64 + frnd() * 0.22; }
+      else frac = 0.04 + frnd() * 0.92;
     }
-    if (F.crown > 0) { F.crown -= dt; if (F.crown <= 0) launch(SK + W * 0.5, W, H, "crown", true); }
+    const x = lastSkyX * PF[L] + W * frac, hz = F.hz;
+    // where it bursts (px from the top of the view): near ones high and big, far ones lower, over the towers
+    const yb = L ? H * (0.16 + frnd() * 0.15) : H * (0.2 + frnd() * 0.14);
+    const ht = Math.max(H * 0.06, hz - yb) * (big ? 1.08 : 1);
+    const r = (L ? H * (0.12 + frnd() * 0.07) : H * (0.055 + frnd() * 0.04)) * (big ? 1.45 : 1) * (F.lap >= 2 ? 1.1 : 1);
+    F.shells.push({ x, y: -H * 0.02, vx: (frnd() - 0.5) * W * 0.03, ht, T: 0.85 + frnd() * 0.4, t: 0, type, col, c2, r, big, L });
+  }
+  function fwStep(dt, W, H) {
+    // the show: busy from the start, busier each lap, salvos all the way, a non-stop FINALE over the last stretch of the
+    // last lap, the finish line's giant burst and its encore after
+    const fin = F.state === "finish", finale = (F.lap >= 2 && F.prog > 0.72) || fin;
+    F.next -= dt; F.salvo -= dt; F.sky = Math.max(0, F.sky - dt * 2.4);
+    const every = (RM ? 2.6 : 1) * (finale ? 0.13 : [0.22, 0.19, 0.16][Math.min(2, F.lap)]);
+    if (F.next <= 0) {
+      F.next = every * (0.6 + frnd() * 0.8);
+      launch(frnd() < 0.5 ? 1 : 0, W, H);
+      if (!RM && (F.lap >= 1 || finale) && frnd() < 0.35) launch(0, W, H);
+    }
+    if (F.salvo <= 0 && !RM) {   // a salvo: a fan of shells right across the sky (near ones on the last lap), then a golden crown
+      F.salvo = finale ? 2.6 + frnd() : [9, 7.5, 6][Math.min(2, F.lap)] + frnd() * 2;
+      const n = (F.lap >= 2 ? 6 : 4) + ((frnd() * 3) | 0), ty = pick(["peony", "heart", "star", "ring", "chrys", "brocade"]), L = F.lap >= 1 || finale ? 1 : 0;
+      for (let k = 0; k < n; k++) launch(L, W, H, ty, false, 0.06 + 0.88 * k / (n - 1));
+      if (F.lap >= 1 || finale) F.crown = 0.7;
+    }
+    if (F.crown > 0) { F.crown -= dt; if (F.crown <= 0) launch(1, W, H, "crown", true, 0.5); }
     if (F.big > 0) {   // the finish line: a giant burst over the road, ringed by more
-      F.big = 0; const cx = SK + W * 0.5, cy = H * 0.3;
-      burst("crown", cx, cy, H * 0.16, GOLDI, ROSEI, H); burst("heart", cx, cy, H * 0.1, ROSEI, WHITEI, H); burst("ring", cx, cy, H * 0.14, WHITEI, MINTI, H);
-      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; burst(k % 2 ? "peony" : "star", cx + Math.cos(a) * W * 0.3, cy + Math.sin(a) * H * 0.12, H * 0.07, (k * 2 + 1) % FCOL.length, WHITEI, H); }
+      F.big = 0; const cx = lastSkyX * PF[1] + W * 0.5, cy = F.hz - H * 0.22;
+      burst("crown", cx, cy, H * 0.2, GOLDI, ROSEI, H, 1); burst("heart", cx, cy, H * 0.12, ROSEI, WHITEI, H, 1); burst("ring", cx, cy, H * 0.17, WHITEI, MINTI, H, 1);
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; burst(k % 2 ? "peony" : "star", cx + Math.cos(a) * W * 0.32, cy + Math.sin(a) * H * 0.14, H * 0.09, (k * 2 + 1) % FCOL.length, WHITEI, H, 1); }
     }
     for (let i = F.shells.length - 1; i >= 0; i--) {
       const s = F.shells[i]; s.t += dt; const q = Math.min(1, s.t / s.T);
       const ny = s.ht * (1 - (1 - q) * (1 - q)); s.x += s.vx * dt;
-      if (frnd() < 0.5) spark(s.x + (frnd() - 0.5) * 2, ny - 3, (frnd() - 0.5) * 20, -20 - frnd() * 30, GOLDI, 0.45, { grav: H * 0.05, drag: 2, sz: 0.55 });
+      CUR = s.L;
+      if (frnd() < (s.L ? 0.9 : 0.5)) spark(s.x + (frnd() - 0.5) * 2, ny - 3, (frnd() - 0.5) * 20, -20 - frnd() * 30, GOLDI, 0.5, { grav: H * 0.05, drag: 2, sz: 0.6 });
       s.y = ny;
-      if (q >= 1) { F.shells.splice(i, 1); burst(s.type, s.x, s.y, s.r, s.col, s.c2, H); }
+      if (q >= 1) { F.shells.splice(i, 1); burst(s.type, s.x, s.y, s.r, s.col, s.c2, H, s.L); }
     }
-    const P = F.parts;
+    const P = F.parts, room = F.parts.length < CAP * 0.5;
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i]; p.life += dt;
       if (p.life >= p.max) { P[i] = P[P.length - 1]; P.pop(); continue; }
       const k = Math.max(0, 1 - p.drag * dt); p.vx *= k; p.vy *= k; p.vy -= p.grav * dt;
       if (p.spin) { const c = Math.cos(p.spin * dt), s = Math.sin(p.spin * dt), vx = p.vx * c - p.vy * s; p.vy = p.vx * s + p.vy * c; p.vx = vx; }
       p.x += p.vx * dt; p.y += p.vy * dt;
-      const f = Math.min(1, dt * 7); p.tx += (p.x - p.tx) * f; p.ty += (p.y - p.ty) * f;
+      const f = Math.min(1, dt * 6); p.tx += (p.x - p.tx) * f; p.ty += (p.y - p.ty) * f;
+      if (p.gl && room && frnd() < p.gl) {   // glitter shed along its path: tiny glints that hang, twinkle and drift down
+        CUR = p.L; spark(p.x, p.y, p.vx * 0.05, p.vy * 0.05, frnd() < 0.5 ? WHITEI : p.col, 0.7 + frnd() * 0.7, { grav: H * 0.04, drag: 3, sz: 0.5, kind: 4 });
+      }
       if (p.split !== 0 && p.life > p.max * 0.95) {   // a crossette: it splits into a little cross of four
         const sp = Math.hypot(p.vx, p.vy) * 0.9 + H * 0.04, a0 = Math.atan2(p.vy, p.vx) + Math.PI / 4;
-        for (let j = 0; j < 4; j++) { const a = a0 + j * Math.PI / 2; spark(p.x, p.y, Math.cos(a) * sp, Math.sin(a) * sp, p.split, 1.1, { grav: H * 0.06, drag: 1.4, sz: 0.85 }); }
+        CUR = p.L; for (let j = 0; j < 4; j++) { const a = a0 + j * Math.PI / 2; spark(p.x, p.y, Math.cos(a) * sp, Math.sin(a) * sp, p.split, 1.1, { grav: H * 0.06, drag: 1.4, sz: 0.85 }); }
         p.split = 0; p.life = p.max;
       }
     }
-    for (let i = F.flashes.length - 1; i >= 0; i--) { const fl = F.flashes[i]; fl.t += dt; if (fl.t > fl.max) F.flashes.splice(i, 1); }
+    for (let i = F.flashes.length - 1; i >= 0; i--) { const fl = F.flashes[i]; fl.t += dt; if (fl.t > fl.max * 2.6) F.flashes.splice(i, 1); }
     F.lit = 0; for (const l of F.lights) { l.b = Math.max(0, l.b - dt * 0.6); if (l.b > 0.06) F.lit++; }
   }
-  function fwDraw(g, W, H, horizon, SK) {
+  // draw one layer of the show (additive, so where sparks cross they light each other up)
+  function fwDraw(g, W, H, horizon, L) {
+    const SK = lastSkyX * PF[L], base = horizon;
     g.save(); g.globalCompositeOperation = "lighter";
-    const base = horizon;
-    if (!RM) for (const fl of F.flashes) {   // the sky lighting up softly round a fresh burst
-      const q = fl.t / fl.max, a = (1 - q) * 0.5, r = fl.r * (1 + q * 0.4); if (a <= 0) continue;
-      g.globalAlpha = a; g.drawImage(FLARE, fl.x - SK - r, base - fl.y - r, r * 2, r * 2);
-      g.globalAlpha = a * 0.35; g.drawImage(FG[fl.col], fl.x - SK - r * 1.4, base - fl.y - r * 1.4, r * 2.8, r * 2.8);
+    let budget = L ? 1.1 : 0.7;   // (newest first, and only so much glow in all, so a busy sky never washes out white)
+    for (let i = F.flashes.length - 1; i >= 0 && budget > 0; i--) {   // the halo: a bright flash, then the burst's colour glowing softly in its smoke
+      const fl = F.flashes[i]; if (fl.L !== L) continue;
+      const q = fl.t / fl.max, x = fl.x - SK, y = base - fl.y;
+      if (q < 1 && !RM) { const a = Math.min(budget, (1 - q) * (L ? 0.5 : 0.32)), r = fl.r * (0.45 + q * 0.3); g.globalAlpha = a * 0.7; g.drawImage(FLARE, x - r * 0.6, y - r * 0.6, r * 1.2, r * 1.2); g.globalAlpha = a * 0.6; g.drawImage(FV[fl.col], x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4); budget -= a * 0.6; }
+      const q2 = fl.t / (fl.max * 2.6), a2 = Math.sin(Math.PI * Math.min(1, q2 * 1.6 + 0.1)) * (RM ? 0.1 : 0.15) * fl.glow, r2 = fl.r * 1.3;
+      if (a2 > 0.01) { g.globalAlpha = Math.min(1, a2); g.drawImage(FV[fl.col], x - r2, y - r2, r2 * 2, r2 * 2); budget -= a2 * 0.5; }
     }
-    const S = H * 0.019, many = F.parts.length > 320;
+    const S = H * (L ? 0.026 : 0.017), many = F.parts.length > 800;
     for (const p of F.parts) {
+      if (p.L !== L) continue;
       const q = p.life / p.max; let a = 1 - q * q;
-      if (p.kind === 3 && q > 0.5) a *= frnd() < 0.5 ? 1 : 0.15;   // crackle
-      if (a < 0.04) continue;
-      const s = S * p.sz * (0.55 + 0.45 * a), x = p.x - SK, y = base - p.y, img = FG[p.col];
-      if (x < -s || x > W + s || y < -s || y > H) continue;
-      g.globalAlpha = a; g.drawImage(img, x - s, y - s, s * 2, s * 2);
-      if (p.kind === 1 && !many) {   // a trail behind it (willows, chrysanthemums, palms)
-        const tx = p.tx - SK, ty = base - p.ty;
-        g.globalAlpha = a * 0.45; g.drawImage(img, tx - s * 0.75, ty - s * 0.75, s * 1.5, s * 1.5);
+      if (p.kind === 3 && q > 0.5 && !RM) a *= frnd() < 0.5 ? 1 : 0.15;   // crackle
+      if (a < 0.07) continue;
+      const x = p.x - SK, y = base - p.y;
+      if (p.kind === 4) {   // glitter: a little twinkling four-point glint
+        const tw = RM ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(p.life * 17 + p.tx)), s = S * 0.55 * tw;
+        if (x < -s || x > W + s || y < -s || y > H) continue;
+        g.globalAlpha = a * tw; g.drawImage(FSTAR, x - s, y - s, s * 2, s * 2); continue;
       }
+      const s = S * p.sz * (0.55 + 0.45 * a), img = FV[p.col];
+      if (x < -s * 3 || x > W + s * 3 || y < -s * 3 || y > H) continue;
+      if (p.kind === 1 && !many) {   // a glowing tail behind it (willows, chrysanthemums, palms, brocades)
+        const tx = p.tx - SK, ty = base - p.ty;
+        g.globalAlpha = a * 0.45; g.drawImage(img, (x + tx) / 2 - s * 0.75, (y + ty) / 2 - s * 0.75, s * 1.5, s * 1.5);
+      }
+      g.globalAlpha = a * 0.9; g.drawImage(img, x - s, y - s, s * 2, s * 2);
     }
-    for (const sh of F.shells) { const x = sh.x - SK, y = base - sh.y, s = S * 1.1; g.globalAlpha = 1; g.drawImage(FG[GOLDI], x - s, y - s, s * 2, s * 2); }
+    for (const sh of F.shells) { if (sh.L !== L) continue; const x = sh.x - SK, y = base - sh.y, s = S * 1.2; g.globalAlpha = 1; g.drawImage(FV[GOLDI], x - s, y - s, s * 2, s * 2); }
     g.restore();
+  }
+  // the whole sky glowing a moment in a big near burst's colour
+  function fwSkyFlash(g, W, horizon) {
+    if (F.sky < 0.02 || RM) return;
+    g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = F.sky * 0.06; g.fillStyle = FVC[F.skyCol]; g.fillRect(-20, -20, W + 40, horizon + 20); g.restore();
   }
 
   // ---------- the far view: the night sky, the moon, the skyline in three layers, the city or the river below ----------
@@ -1082,7 +1224,7 @@ window.TWINKLE = (() => {
     if (me && TR) {
       const s = TR.at(me.z); si = s.i; alt += (s.alt - alt) * 0.05;
       const wantR = s.seaL < 9 || s.seaR < 9 || s.zone === "quay" || s.zone === "bridge" ? 1 : 0; riv += (wantR - riv) * 0.04;
-      F.lap = clamp(Math.floor(Math.max(0, me.d) / TR.LEN), 0, 2);
+      F.lap = clamp(Math.floor(Math.max(0, me.d) / TR.LEN), 0, 2); F.prog = clamp(Math.max(0, me.d) / TR.LEN - F.lap, 0, 1);
       const at = TR.stretch;
       ctP = smooth((si - (at.clock - 80)) / 70) * (1 - smooth((si - at.spiral) / 34));   // the clock tower: there as you come, gone down the spiral
       ctIn = smooth((si - at.clock) / 40); ctOut = smooth((si - at.spiral + 6) / 34);
@@ -1111,9 +1253,12 @@ window.TWINKLE = (() => {
       g.globalAlpha = 1;
     };
     layer(0, 0.04);
-    if (st === "race" || st === "finish" || st === "count" || st === "results") fwStep(dt, W, H, SK);
-    fwDraw(g, W, H, horizon, SK);
+    F.hz = horizon;
+    if (st === "race" || st === "finish" || st === "count" || st === "results") fwStep(dt, W, H);
+    fwSkyFlash(g, W, horizon);
+    fwDraw(g, W, H, horizon, 0);
     layer(1, 0.1); layer(2, 0.2);
+    fwDraw(g, W, H, horizon, 1);
     // below the horizon: the city far below, or the river (with the skyline in it) when you're down by the water
     const off = px(mod(-skyX * 0.3, sky.w), DPR);
     for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(sky.below, ox, horizon - 1, sky.w, sky.hb); if (riv > 0.02) { g.globalAlpha = riv; g.drawImage(sky.refl, ox, horizon - 1, sky.w, sky.hb); g.globalAlpha = 1; } }
@@ -1125,8 +1270,8 @@ window.TWINKLE = (() => {
   function reflections(g, W, H, horizon, SK) {
     g.save(); g.globalCompositeOperation = "lighter";
     for (const l of F.lights) {
-      if (l.b < 0.05) continue; const x = l.x - SK; if (x < -40 || x > W + 40) continue;
-      for (let k = 0; k < 6; k++) { const y = horizon + 2 + k * sky.hb * 0.12, w = 6 + k * 3; g.globalAlpha = riv * Math.min(1, l.b) * 0.5 * (1 - k / 7); g.fillStyle = l.fill; g.fillRect(x - w / 2 + Math.sin(now * 3 + k * 1.7) * 4, y, w, sky.hb * 0.07); }
+      if (l.b < 0.05) continue; const x = l.x - lastSkyX * l.k; if (x < -40 || x > W + 40) continue;
+      for (let k = 0; k < 6; k++) { const y = horizon + 2 + k * sky.hb * 0.12, w = (6 + k * 3) * (l.k > 0.1 ? 1.8 : 1); g.globalAlpha = riv * Math.min(1, l.b) * 0.5 * (1 - k / 7); g.fillStyle = l.fill; g.fillRect(x - w / 2 + Math.sin(now * 3 + k * 1.7) * 4, y, w, sky.hb * 0.07); }
     }
     g.globalAlpha = riv * 0.35; g.fillStyle = "#fff4d0";
     for (let k = 0; k < 6; k++) { const w = 10 + k * 4; g.fillRect(sky.moonX - w / 2 + Math.sin(now * 2 + k) * 3, horizon + 3 + k * sky.hb * 0.13, w, sky.hb * 0.05); }
@@ -1135,10 +1280,10 @@ window.TWINKLE = (() => {
   // THE CLOCK TOWER, beside you all the way round its ring: ahead as you leave the skybridge, growing, then off to your
   // left as you circle it (it stays put while the skyline turns behind it), then gone as you start down the spiral
   function drawClockTower(g, W, H, horizon, t) {
-    // (so near and so tall that its spire runs off the top of the view; the clock sits just under the HUD, its feet
-    // down behind the ring's rail)
-    const sc = lerp(0.5, 1, ctIn), x = lerp(W * 0.3, W * 0.22, ctIn) - ctOut * W * 0.5, Ht = H * 1.1 * sc, Wt = Ht * CT.w / CT.h;
-    const top = horizon - H * lerp(0.0, 0.1, ctIn) - Ht * CT.clock[1] / CT.h, u = Wt / CT.w;
+    // (the whole tower reads: its star just inside the top of the view, between the HUD's corners; the clock face well
+    // below the HUD, its feet down behind the ring's rail)
+    const sc = lerp(0.5, 1, ctIn), x = lerp(W * 0.36, W * 0.31, ctIn) - ctOut * W * 0.5, Ht = H * 0.88 * sc, Wt = Ht * CT.w / CT.h;
+    const top = lerp(horizon - H * 0.02, Math.min(horizon - H * 0.03, H * 0.38), ctIn) - Ht * CT.clock[1] / CT.h, u = Wt / CT.w;
     g.globalAlpha = ctP;
     g.drawImage(A.pick(SPR.cytowerC, Wt * DPRn), x - Wt / 2, top, Wt, Ht);
     // the clock face: lit from inside, the real time
@@ -1192,10 +1337,9 @@ window.TWINKLE = (() => {
     if (i % 5 === 0) band(g, x1, y1, w1, x2, y2, w2, side, sea + 1.0 + (i % 3) * 1.1, sea + 1.25 + (i % 3) * 1.1, "rgba(150,170,255,.25)");
     const h = y1 - y2; if (h < 0.4 || (!F.lit && i % 2)) return;
     g.save(); g.globalCompositeOperation = "lighter";
-    const SK = (window.__racer && sky ? lastSkyX : 0) * 0.07;
     for (const l of F.lights) {
       if (l.b < 0.06) continue;
-      const x = l.x - SK + Math.sin(i * 1.3 + now * 4) * w1 * 0.05; if (side > 0 ? x < x1 + w1 * sea : x > x1 - w1 * sea) continue; if (x < -10 || x > W + 10) continue;
+      const x = l.x - lastSkyX * l.k + Math.sin(i * 1.3 + now * 4) * w1 * 0.05; if (side > 0 ? x < x1 + w1 * sea : x > x1 - w1 * sea) continue; if (x < -10 || x > W + 10) continue;
       const ww = Math.max(2, w1 * 0.1) * (0.6 + Math.min(1, l.b)); g.globalAlpha = Math.min(1, l.b) * 0.38; g.fillStyle = l.fill; g.fillRect(x - ww / 2, y2, ww, h + 0.6);
     }
     if (sky && i % 2 === 0) { const x = sky.moonX + Math.sin(i * 0.9 + now * 2.5) * w1 * 0.06; if (side > 0 ? x > x1 + w1 * sea : x < x1 - w1 * sea) { g.globalAlpha = 0.22; g.fillStyle = "#fff4d0"; g.fillRect(x - Math.max(2, w1 * 0.07), y2, Math.max(4, w1 * 0.14), h + 0.6); } }
@@ -1257,6 +1401,7 @@ window.TWINKLE = (() => {
       farLights(g, s, x1, y1, w1, -1, roof + 0.4, W); farLights(g, s, x1, y1, w1, 1, roof + 0.4, W);
       pair(g, x1, y1, w1, x2, y2, w2, 1.11, roof + 0.1, ROOFC[k5]);
       if (i % 6 === 0) pair(g, x1, y1, w1, x2, y2, w2, 1.11, roof + 0.1, "rgba(60,50,100,.18)");
+      roofBits(g, s, x1, y1, w1, x2, y2, w2, roof, W);
       pair(g, x1, y1, w1, x2, y2, w2, roof + 0.1, roof + 0.1 + o, O);
     } else {   // the waterfront and the far bank's streets: paving (or cobbles), the river one side
       const base = z === "quay" ? PAVE : COBB;
@@ -1272,10 +1417,48 @@ window.TWINKLE = (() => {
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
     if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
     if (TR && i === TR.stretch.lip) { poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, GOLD); return; }
+    roadBits(g, s, x1, y1, w1, x2, y2, w2, W);
     pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
     if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
     window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
     pads(g, s, x1, y1, w1, x2, y2, w2);
+  }
+  const hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  // the roof between the kerb and the parapet: gravel, a seam of tar, now and then a glass skylight glowing from below
+  // (a few tiny rects a piece, and only where the piece is tall enough on screen to show them)
+  function roofBits(g, s, x1, y1, w1, x2, y2, w2, roof, W) {
+    const i = s.i, dy = y1 - y2; if (dy < 0.6) return;
+    const L = mod(i, 46), side = Math.floor(i / 46) % 2 ? 1 : -1;
+    if (L >= 8 && L <= 13) {   // a long skylight: a dark frame, warm glass panes, a glazing bar down the middle
+      const a = 1.2, b = roof - 0.12;
+      band(g, x1, y1, w1, x2, y2, w2, side, a - 0.03, b + 0.03, STONED);
+      if (L > 8 && L < 13) { band(g, x1, y1, w1, x2, y2, w2, side, a, b, WIN); band(g, x1, y1, w1, x2, y2, w2, side, a + 0.04, a + 0.1, WINL);
+        band(g, x1, y1, w1, x2, y2, w2, side, (a + b) / 2 - 0.01, (a + b) / 2 + 0.01, IRON); }
+    }
+    if (dy < 1.4) return;
+    for (let k = 0; k < 7; k++) {   // gravel: light and dark chips
+      const q = hsh(i * 11 + k), sd = q < 0.5 ? -1 : 1, u = 1.14 + hsh(i * 13 + k) * (roof - 0.08 - 1.14), x = x1 + sd * w1 * u;
+      if (x < -3 || x > W + 3) continue;
+      const rw = Math.max(1, w1 * 0.012), rh = Math.max(1, Math.min(dy * 0.5, rw * 0.5));
+      g.fillStyle = k % 3 ? "rgba(60,50,100,.35)" : "rgba(220,215,240,.45)"; g.fillRect(x - rw / 2, y2 + dy * hsh(i + k * 3), rw, rh);
+    }
+    if (mod(i, 23) === 7) { const sd = i % 2 ? 1 : -1; band(g, x1, y1, w1, x2, y2, w2, sd, 1.3, 1.34, "rgba(40,36,80,.5)"); }   // a tar patch
+  }
+  // the road: asphalt flecks, a sealed crack wandering along, now and then a manhole cover
+  function roadBits(g, s, x1, y1, w1, x2, y2, w2, W) {
+    const i = s.i, dy = y1 - y2; if (dy < 1.2) return;
+    for (let k = 0; k < 6; k++) {
+      const u = (hsh(i * 7 + k) * 2 - 1) * 0.86, x = x1 + u * w1, rw = Math.max(1, w1 * 0.01), rh = Math.max(1, Math.min(dy * 0.45, rw * 0.45));
+      g.fillStyle = k % 2 ? "rgba(60,55,100,.28)" : "rgba(235,230,250,.22)"; g.fillRect(x - rw / 2, y2 + dy * hsh(i * 3 + k), rw, rh);
+    }
+    const c = mod(i, 90);
+    if (c < 18) { const u0 = 0.3 + 0.12 * Math.sin(i * 0.31), u1 = 0.3 + 0.12 * Math.sin((i + 1) * 0.31), sd = Math.floor(i / 90) % 2 ? 1 : -1, w = 0.008;
+      g.fillStyle = "rgba(50,44,90,.22)"; g.beginPath(); g.moveTo(x1 + sd * w1 * (u0 - w), y1); g.lineTo(x1 + sd * w1 * (u0 + w), y1); g.lineTo(x2 + sd * w2 * (u1 + w), y2); g.lineTo(x2 + sd * w2 * (u1 - w), y2); g.closePath(); g.fill(); }
+    if (mod(i, 37) === 18 && dy > 2) {   // a manhole cover (iron, a ring and a cross-hatch)
+      const u = i % 2 ? 0.42 : -0.42, cx = (x1 + x2) / 2 + u * (w1 + w2) / 2, cy = (y1 + y2) / 2, rx = (w1 + w2) / 2 * 0.13, ry = Math.max(1, dy * 0.42);
+      ell(g, cx, cy, rx, ry); g.fillStyle = "#5f5a85"; g.fill(); ell(g, cx, cy, rx * 0.78, ry * 0.78); g.fillStyle = "#6e6894"; g.fill();
+      g.fillStyle = "#5a5480"; for (let k = -2; k <= 2; k++) g.fillRect(cx + k * rx * 0.28 - Math.max(0.5, rx * 0.04), cy - ry * 0.6, Math.max(1, rx * 0.08), ry * 1.2);
+    }
   }
   // the boost pads: a navy pad, gold chevrons lighting up one after another
   function pads(g, s, x1, y1, w1, x2, y2, w2) {
@@ -1415,8 +1598,17 @@ window.TWINKLE = (() => {
       return true;
     }
     if (k === "cypar") {   // the parapet: its fairy lights twinkling (only close by, where you can see them)
-      draw(SP.cypar, sx, sy, ww, clip);
-      if (ww > 60) { const u = ww / PAR.w, top = sy - ww * PAR.h / PAR.w; if (top < clip) { const cl = KIT().clipTo(g, clip); twinkleBulbs(g, PAR.bulbs, sx - ww / 2, top, u, t, sx * 0.01, 26); if (cl) g.restore(); } }
+      const v = sp.v || 0; draw(SP[v ? "cypar" + v : "cypar"], sx, sy, ww, clip);
+      if (ww > 60) { const u = ww / PAR.w, top = sy - ww * PAR.h / PAR.w; if (top < clip) { const cl = KIT().clipTo(g, clip); twinkleBulbs(g, PARB[v], sx - ww / 2, top, u, t, sx * 0.01, 26); if (cl) g.restore(); } }
+      return true;
+    }
+    if (k === "cyfan") {   // the rooftop fan unit: its blades turning, its little string of lights twinkling
+      draw(SP.cyfan, sx, sy, ww, clip);
+      const u = ww / ACU.w, top = sy - ww * ACU.h / ACU.w; if (top >= clip || ww < 8) return true;
+      const cl = KIT().clipTo(g, clip), fr = ACU.fan[2] * u, fx = sx + (ACU.fan[0] - ACU.w / 2) * u, fy = top + ACU.fan[1] * u;
+      g.save(); g.translate(fx, fy); g.rotate(RM ? 0.3 : t * 5 + (sp.ph || 0)); g.drawImage(A.pick(SP.cyblades, fr * 2.1 * DPR), -fr * 1.05, -fr * 1.05, fr * 2.1, fr * 2.1); g.restore();
+      if (ww > 40) twinkleBulbs(g, ACU.bulbs, sx - ww / 2, top, u, t, sp.ph || 0, 22);
+      if (cl) g.restore();
       return true;
     }
     if (k === "cystring") {   // paper lanterns strung over the road: swaying, glowing; easing out overhead
@@ -1606,7 +1798,7 @@ window.TWINKLE = (() => {
 
   function setTrack(T) {
     TR = T; alt = 1; riv = 0; ctP = ctIn = ctOut = 0; flies.length = 0; garden = 0;
-    F.parts.length = 0; F.shells.length = 0; F.flashes.length = 0; F.lights.length = 0; F.next = 1.2; F.salvo = 6; F.lap = 0; F.big = 0; F.crown = 0; F.state = null; F.lastRace = -1;
+    F.parts.length = 0; F.shells.length = 0; F.flashes.length = 0; F.lights.length = 0; F.next = 0.6; F.salvo = 5; F.lap = 0; F.prog = 0; F.big = 0; F.crown = 0; F.state = null; F.lastRace = -1; F.sky = 0;
     padAt = new Map();
     for (const p of T.pads || []) for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (padAt.get(i) || padAt.set(i, []).get(i)).push({ p, k }); }
   }
@@ -1619,7 +1811,8 @@ window.TWINKLE = (() => {
     for (let c = 0; c < 6; c++) SP["cylant" + c] = at(0.7, () => lanternArt(LANT_COLS[c]));
     for (let c = 0; c < 4; c++) SP["cygond" + c] = at(0.7, () => gondola(["#ff8a9a", "#7fc8ff", "#ffd86a", "#8fe0c0"][c]));
     SP.cywtower = at(0.8, waterTower); SP.cychim = at(0.6, chimneys); SP.cyskylight = at(0.6, skylight); SP.cyplanter = at(0.6, planter); SP.cybench = at(0.6, bench);
-    SP.cylamp = at(0.6, lampPost); SP.cylpost = at(0.6, gardenPost); SP.cypar = at(0.8, parapet); SP.cyring = at(0.6, ringRail); SP.cyrail = at(0.6, spiralRail); SP.cyprom = at(0.6, promRail);
+    SP.cylamp = at(0.6, lampPost); SP.cylpost = at(0.6, gardenPost); SP.cypar = at(0.76, () => parapet(0)); SP.cypar1 = at(0.76, () => parapet(1)); SP.cypar2 = at(0.76, () => parapet(2));
+    SP.cypots = at(0.6, roofPots); SP.cypipe = at(0.55, roofPipe); SP.cyfan = at(0.6, roofFan); SP.cyblades = at(0.6, fanBlades); SP.cyring = at(0.6, ringRail); SP.cyrail = at(0.6, spiralRail); SP.cyprom = at(0.6, promRail);
     SP.cygate = at(0.75, gate); SP.cypergola = at(0.75, pergola); SP.cyhotel = at(0.75, hotelSign); SP.cybunting = at(0.7, bunting);
     SP.cytowerC = at(0.42, clockTower); SP.cydial = at(0.5, () => litDial(CT.clock[2])); SP.cybell = M(K.bellArt());
     SP.cywbase = at(0.7, wheelBase); SP.cywrim = at(0.7, wheelRim); SP.cystring = at(0.7, lanternString); SP.cybarge = at(0.55, barge);
@@ -1636,7 +1829,7 @@ window.TWINKLE = (() => {
     RESK = 1;
     Object.assign(WORLD_W, { cybldg0: 5200, cybldg1: 5200, cybldg2: 5200, cybldg3: 5200, cybldg4: 5200, cybldg5: 5200,
       cywtower: 1700, cychim: 760, cyvent: 520, cyskylight: 1000, cyplanter: 900, cytree0: 1100, cytree1: 1100, cybench: 900,
-      cylamp: 720, cylampg: 520, cypar: 1300, cyring: 1300, cycore0: 2300, cycore1: 2300, cyrail: 1300, cyprom: 1300,
+      cylamp: 720, cylampg: 520, cypar: 1300, cypots: 660, cypipe: 900, cyfan: 680, cyring: 1300, cycore0: 2300, cycore1: 2300, cyrail: 1300, cyprom: 1300,
       cygate: 6400, cypergola: 5200, cyshop0: 3600, cyshop1: 3600, cyshop2: 3600, cyhotel: 3400, cybunting: 5400,
       cyportal: 9000, cyrib: 4000, cystring: 6400, cywheel: 9000, cyware0: 4400, cyware1: 4400, cykiosk: 1300, cybarge: 3000,
       cytower: 5200, cyanchor: 1300, cyhang: 1300, cyviad: 2600, cyrailx: 6400,

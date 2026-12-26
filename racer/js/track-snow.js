@@ -83,6 +83,8 @@
   S(at.start + 40, "cocoa", 2.35, { ph: 0 }); S(at.start + 70, "snowman0", -2.1, { ph: 1 }); S(at.start + 82, "presents", 2.0);
   S(at.start + 28, "snowman1", 2.1, { ph: 2 }); S(at.start + 58, "sled", -2.0); S(at.start + 90, "tree1", -2.3, { ph: 3 });
   S(at.start + 6, "vsign", -2.2);
+  // carolers (tiny generic specks singing), more snowmen and presents round the village, lamps down to the lake
+  for (const [i, x] of [[at.start + 34, -2.35], [at.start + 76, 2.4], [at.square + 60, 2.5], [at.square + 170, 2.6], [at.home + 30, 2.4], [at.home + 64, -2.5], [at.down + 14, -2.4]]) S(i, "carolers", x, { ph: i });
   // THE TOY WORKSHOP CLOCK TOWER over the road (the hero at the end of the High Street)
   S(at.gate + 8, "clockgate", 0, { wide: true, seg: at.gate + 8 });
   for (const k of [2, 14]) { S(at.gate + k, "lamp", -1.4, { ph: k }); S(at.gate + k + 3, "lamp", 1.4, { ph: k + 1 }); }
@@ -101,12 +103,14 @@
     if (k % 3 === 0) S(i + 1, "lamp", -1.6, { ph: i });
   }
   // down to the lake: snowy pines, a sign
+  for (let i = at.down + 4; i < at.arch; i += 12) for (const sd of [-1, 1]) S(i + (sd > 0 ? 6 : 0), "lamp", sd * 1.62, { ph: i + sd });
+  for (const [k, x, v] of [[20, 2.3, "snowman0"], [40, -2.2, "sled"], [56, 2.4, "presents"], [66, -2.3, "snowman1"]]) S(at.down + k, v, x, { ph: k });
   for (let i = at.down; i < at.arch + 4; i += 3) for (const sd of [-1, 1]) if (rnd() < 0.6) S(i, "tree" + ((rnd() * 2) | 0), sd * (2.2 + rnd() * 3), { ph: rnd() * 6 });
   S(at.down + 30, "lsign", 2.2);
   // THE ICE-CRYSTAL ARCH at the edge of the lake
   S(at.arch + 10, "iarch", 0, { wide: true, seg: at.arch + 10 });
   // THE FROZEN LAKE: lantern poles marking the ice road, ice-fishing huts, skaters (js/scenery-snow.js)
-  for (let i = at.lake - 6; i < at.shore + 10; i += 7) for (const sd of [-1, 1]) S(i + (sd > 0 ? 3 : 0), "pole", sd * 1.55, { ph: i + sd });
+  for (let i = at.lake - 6; i < at.shore + 10; i += 7) for (const sd of [-1, 1]) S(i + (sd > 0 ? 3 : 0), "pole", sd * 1.55, { ph: i + sd, ice: seg(i + (sd > 0 ? 3 : 0)).ice > 0.5 });
   for (const [k, x] of [[14, -4.2], [46, 5.6], [78, -6.4], [104, 4.4], [120, -3.8]]) S(at.lake + k, "hut" + (k % 2), x, { ph: k });
   for (const [k, x] of [[8, 3.2], [30, -3.6], [52, 4.6], [70, -3.2], [92, 3.4], [112, -5.0]]) S(at.lake + k, "skaters", x, { ph: k });
   S(at.lake - 8, "isign", -2.2);
@@ -123,7 +127,9 @@
   }
   S(at.spiral + 110, "hsign0", 1.72); S(at.spiral + 230, "hsign1", 1.72);
   // THE HILLTOP: the lookout, the Yeti with his snowball pile, the sled run sign
-  S(at.top + 20, "yeti", 3.3, { ph: 0, seg: at.top + 20 }); S(at.top + 14, "balls", 2.25);
+  // (the Yeti himself stands up on the hill over you: js/scenery-snow.js draws him in the view as you reach the top)
+  S(at.top + 20, "balls", 2.2); S(at.top + 12, "balls", -2.6);
+  S(at.top + 6, "snowman1", 2.0, { ph: 4 }); S(at.top + 24, "presents", -2.1);
   S(at.top + 4, "ysign", -2.1); for (const k of [8, 28]) { S(at.top + k, "pole", -1.6, { ph: k }); S(at.top + k, "pole", 1.6, { ph: k + 1 }); }
   // THE SLED RUN and the way down: sleds, snowmen, pines, a rail
   for (let i = at.sled; i < at.home; i += 3) {
