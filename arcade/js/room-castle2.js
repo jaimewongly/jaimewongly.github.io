@@ -82,7 +82,7 @@
     { id: "heraldic", name: "Painted Heraldry", kind: "hall", style: "heraldic", base: "#8f4438" },
     { id: "blue", name: "Royal Blue Hangings", kind: "hall", style: "blue", base: "#3f5a86" },
     { id: "gilded", name: "Gilded Panelling", kind: "hall", style: "gilded", base: "#8a5a3a" },
-    { id: "mossy", name: "Mossy Stone", kind: "loose", base: "#8a9468", a: "#9aa477", b: "#6f7a52", c: "#8f9a6c" },
+    { id: "mossy", name: "Mossy Stone", kind: "hall", style: "moss", base: "#a39c8c" },
     { id: "grey", name: "Old Grey Stone", kind: "loose", base: "#b3b0a4", a: "#c2bfb3", b: "#9b978a", c: "#a8a598" },
   ];
   const CFLOORS = [
@@ -874,7 +874,7 @@
   }
 
   const plushSvg = (api, id) => api.plush(id).replace(/^<svg[^>]*>|<\/svg>$/g, "");
-  const KSCALE = { classic: 1.12, long: 1.08, baby: 1.06, wyvern: 1.1, feathered: 1.06 }, OX = { classic: 214, long: 208, baby: 200, wyvern: 214, feathered: 204 };
+  const KSCALE = { classic: 1.12, long: 1.08, baby: 1.06, wyvern: 1.1, feathered: 1.06 }, OX = { classic: 226, long: 208, baby: 200, wyvern: 214, feathered: 204 };
   const PLUSH_AT = { classic: [262, 0], long: [226, 4], baby: [246, 4], wyvern: [148, 4], feathered: [228, 4] };
 
   function draw(api) {
@@ -1028,7 +1028,7 @@
       if (kind === "classic" || kind === "wyvern") s += `<g transform="translate(262 262) scale(1.05)">${batWing(col, [-40, -40], [6, -90], [[6, -90], [62, -74], [90, -50], [100, -24], [94, -4]])}</g>`;
       if (kind === "baby") s += `<g transform="translate(270 256) scale(1)">${batWing(col, [-30, -30], [0, -64], [[0, -64], [40, -50], [58, -28], [54, -8]])}</g>`;
       if (bl && bl.id !== "none") {
-        const pid = api.uid("abp"), bd = "M168,214 C200,160 260,146 310,146 C360,146 400,180 412,214 Q400,234 382,218 Q366,236 348,220 Q330,238 312,222 Q294,240 276,224 Q258,240 240,226 Q222,242 204,228 Q186,240 168,214Z";
+        const pid = api.uid("abp"), bd = "M146,236 C156,182 218,141 300,141 C372,141 410,184 418,232 Q404,252 384,236 Q366,254 346,238 Q326,256 306,240 Q286,256 266,240 Q246,256 226,240 Q206,254 186,238 Q166,252 146,236Z";
         s += `<defs>${blanketPattern(bl, pid)}</defs><path d="${bd}" fill="url(#${pid})" ${S(2.6)}/>`;
       }
       return s;
@@ -1246,23 +1246,19 @@
   const mixHex = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
   const farCol = (col) => ({ ...col, mem: mixHex(col.mem, "#3a2a1a", .16), body: mixHex(col.body, "#3a2a1a", .14), dark: mixHex(col.dark, "#3a2a1a", .1) });
   const HEADS2 = {
-    // per-kind skulls: q muzzle length, dome back-of-skull height, st the rise of the forehead (the stop),
-    // ck a fuller cheek and jaw, dp a deeper muzzle (horse-like) or, negative, a finer one
-    classic: { q: .96, dome: 1.08, st: 4, ck: 3, dp: 0, horns: "curved", fin: 1 },
-    wyvern: { q: 1.06, dome: 1.02, st: 2, ck: 1, dp: -1, horns: "swept", fin: 1.15, nose: true, spikes: true },
-    long: { q: 1.06, dome: 1.06, st: 3, ck: 4, dp: 3, horns: "antlers", fin: 0, whiskers: true, mane: true, beard: true },
-    baby: { q: .64, dome: 1.2, st: 5, ck: 5, dp: 1, horns: "nubs", fin: .85, eye: 1.15 },
-    feathered: { q: 1, dome: 1.04, st: 3, ck: 1, dp: -2, horns: "feathers", fin: 0, brows: true },
+    classic: { q: 1, horns: "curved", fin: 1 },
+    wyvern: { q: 1.08, horns: "swept", fin: 1.15, nose: true, spikes: true },
+    long: { q: 1.1, horns: "antlers", fin: 0, whiskers: true, mane: true, beard: true },
+    baby: { q: .72, horns: "nubs", fin: .85, eye: 1.15, dome: 1.12 },
+    feathered: { q: 1.02, horns: "feathers", fin: 0, brows: true },
   };
   // Head-local: (0, 0) the middle of the skull; the nose tip near (-76, 0); the back of the skull near (44, -8).
   function profileHead(kind, col, live, m = 0) {
     const H = HEADS2[kind] || HEADS2.classic, q = H.q, X = (x) => f1(x < -12 ? -12 + (x + 12) * q : x), d = H.dome || 1, Y = (y) => f1(y * d);
-    const st = H.st || 0, ck = H.ck || 0, dp = H.dp || 0;
-    // the forehead rises in a soft stop above the eye, then the bridge runs down to the nose; the cheek and jaw are fuller
-    const skull = `M42,-8 C41,${Y(-26)} 31,${Y(-35)} 16,${Y(-37)} C4,${Y(-39)} -6,${f1(-35 - st)} -13,${f1(-29 - st)} C${X(-18)},${f1(-24 - st * .5)} ${X(-24)},-21 ${X(-32)},${-19 - dp} ` +
-      `C${X(-46)},${-16 - dp} ${X(-60)},${-12 - dp} ${X(-68)},${-9 - dp} C${X(-74)},${-7 - dp} ${X(-78)},-2 ${X(-76)},3 C${X(-74)},${7 + dp * .5} ${X(-69)},${9 + dp * .5} ${X(-62)},${9 + dp * .5} ` +
-      `C${X(-50)},${10 + ck * .3} ${X(-34)},${13 + ck * .6} -14,${15 + ck} C2,${17 + ck * 1.2} 16,${20 + ck} 26,${17 + ck * .6} C36,${14 + ck * .3} 44,6 42,-8Z`;
-    const jaw = `M${X(-64)},${8 + dp * .5} C${X(-50)},${10 + ck * .3} ${X(-34)},${13 + ck * .6} -14,${15 + ck} C2,${17 + ck * 1.2} 16,${20 + ck} 26,${17 + ck * .6} C18,${12 + ck * .4} 4,${9 + ck * .4} -14,${8 + ck * .4} C${X(-34)},6 ${X(-50)},5 ${X(-64)},${8 + dp * .5}Z`;
+    const skull = `M42,-8 C40,${Y(-24)} 30,${Y(-33)} 16,${Y(-35)} C4,${Y(-37)} -6,${Y(-34)} -12,${Y(-28)} C${X(-18)},-23 ${X(-24)},-21 ${X(-32)},-19 ` +
+      `C${X(-46)},-16 ${X(-60)},-12 ${X(-68)},-9 C${X(-74)},-7 ${X(-78)},-2 ${X(-76)},3 C${X(-74)},7 ${X(-69)},9 ${X(-62)},9 ` +
+      `C${X(-50)},10 ${X(-34)},13 -14,15 C2,17 16,20 26,17 C36,14 44,6 42,-8Z`;
+    const jaw = `M${X(-64)},8 C${X(-50)},10 ${X(-34)},13 -14,15 C2,17 16,20 26,17 C18,12 4,9 -14,8 C${X(-34)},6 ${X(-50)},5 ${X(-64)},8Z`;
     let back = "";
     // horns flow back from the crown, continuing the rise of the bridge; the far one a step darker and higher
     const horn = (x, y, len, lift, curl, fill) => `<path d="M${x},${y} C${f1(x + len * .35)},${f1(y - lift * .5)} ${f1(x + len * .7)},${f1(y - lift * .85)} ${f1(x + len)},${f1(y - lift - curl)} ` +
@@ -1412,7 +1408,7 @@
   const fleur = (x, y, f) => `<g transform="translate(${x} ${y})" fill="${f}"><path d="M0,-12 C5,-6 5,0 0,4 C-5,0 -5,-6 0,-12Z"/><path d="M-2,2 C-8,-2 -14,0 -12,-7 C-10,-2 -6,-2 -2,-1Z M2,2 C8,-2 14,0 12,-7 C10,-2 6,-2 2,-1Z"/>` +
     `<rect x="-7" y="3" width="14" height="3" rx="1"/><path d="M-3,6 L0,12 L3,6Z"/></g>`;
   const rosette = (x, y, c, line) => `<g transform="translate(${x} ${y})">` + [0, 45, 90, 135].map((a) => `<ellipse rx="9" ry="3.6" transform="rotate(${a})" fill="${c}" stroke="${line}" stroke-width="1.2"/>`).join("") + `<circle r="3.4" fill="${line}"/></g>`;
-  function hallWall(wl, h, w = W) {
+  function hallWallV3(wl, h, w = W) {
     if (wl.style === "royal") {
       let s = `<rect width="${w}" height="${h}" fill="#c9a676"/>` + ashlar(w, 60, h - 54, "#dcbf90", "#d4b483", "#b08a5c");
       // a carved frieze under the beam: a band of rosettes on a running vine, a moulding each side, a dentil row below
@@ -1455,6 +1451,124 @@
       return s + `<rect y="${r}" width="${w}" height="12" fill="${BRASS}" ${thin(1.6)}/><path d="M0,${r + 6} H${w}" stroke="${BRASS2}" stroke-width="1.4"/>`;
     }
     return looseWall(wl);
+  }
+
+  // ================= round 4 (Jaime 2026-12-27): a lower Classic with a neck, real bat wings, richer hangings, moss on stone =================
+  // a bat wing: the arm to the wrist (with its claw), finger spars radiating from the wrist, and between each spar tip the
+  // membrane scallops UP toward the wrist, so even folded it shows the bat-wing hem
+  function batWing(col, sh, wr, tips) {
+    const toward = (a, b, k) => [f1((a[0] + b[0]) / 2 + (wr[0] - (a[0] + b[0]) / 2) * k), f1((a[1] + b[1]) / 2 + (wr[1] - (a[1] + b[1]) / 2) * k)];
+    let d = `M${sh[0]},${sh[1]} L${wr[0]},${wr[1]} L${tips[0][0]},${tips[0][1]}`;
+    for (let i = 1; i < tips.length; i++) { const c = toward(tips[i - 1], tips[i], .32); d += ` Q${c[0]},${c[1]} ${tips[i][0]},${tips[i][1]}`; }
+    const cl = toward(tips[tips.length - 1], sh, .22); d += ` Q${cl[0]},${cl[1]} ${sh[0]},${sh[1]}Z`;
+    const id = "bw" + Math.round(Math.abs(sh[0] * 7 + wr[1] * 3 + tips[1][0] * 5 + tips.length));
+    const fingers = tips.slice(1).map((t) => `M${wr[0]},${wr[1]} Q${f1((wr[0] + t[0]) / 2 + 3)},${f1((wr[1] + t[1]) / 2 - 3)} ${t[0]},${t[1]}`).join(" ");
+    const arm = `M${sh[0]},${sh[1]} Q${f1((sh[0] + wr[0]) / 2 - 6)},${f1((sh[1] + wr[1]) / 2 - 4)} ${wr[0]},${wr[1]}`;
+    return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="${col.mem}"/>` +
+      `<g clip-path="url(#${id})"><path d="M${tips[0][0]},${tips[0][1] + 40} L${tips[tips.length - 1][0] + 40},${tips[tips.length - 1][1] + 60} L${sh[0] - 40},${sh[1] + 80}Z" fill="#3a2a1a" opacity=".1"/></g>` +
+      `<path d="${d}" fill="none" ${S(2.4)}/><path d="${fingers}" fill="none" stroke="${col.dark}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="${arm}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="${col.dark}" stroke-width="5.4" stroke-linecap="round"/>` +
+      `<path d="M${wr[0] - 3},${wr[1] - 1} C${wr[0] - 3},${wr[1] - 10} ${wr[0] + 2},${wr[1] - 15} ${wr[0] + 7},${wr[1] - 16} C${wr[0] + 6},${wr[1] - 10} ${wr[0] + 6},${wr[1] - 5} ${wr[0] + 5},${wr[1] + 1}Z" fill="#efe4cc" ${S(1.6)}/>`;
+  }
+
+  // the Classic, lower and leaner (the Wyvern's proportions), with a neck curving down from the shoulder to the resting head
+  const BODY4 = "M-104,0 C-110,-48 -62,-94 12,-96 C88,-98 132,-56 128,0Z";
+  const CLASSIC4 = [[-30, -80], [10, -126], [[10, -126], [70, -114], [104, -94], [120, -72], [116, -52]]];
+  DRAPES.classic = { top: [[-86, -54], [-62, -86], [-6, -104], [56, -102], [100, -80], [120, -46]], x0: -90, x1: 122, yb: -26 };
+  function classicBack(col, api) {
+    const pat = api.uid("sc"), clip = api.uid("bc"), far = offWing(CLASSIC4, 16, -12);
+    let s = batWing(farCol(col), far[0], far[1], far[2]) + `<defs>${scalePattern(pat, col)}<clipPath id="${clip}"><path d="${BODY4}"/></clipPath></defs>`;
+    s += curvePlates([[-104, 0], [-110, -48], [-62, -94], [12, -96]], [.5, .64, .78, .92], 18, 14, col.dark) + curvePlates([[12, -96], [88, -98], [132, -56], [128, 0]], [.1, .24, .38, .52, .66, .8], 18, 14, col.dark);
+    s += `<path d="${BODY4}" fill="${col.body}" ${S(2.4)}/><g clip-path="url(#${clip})"><rect x="-120" y="-110" width="260" height="110" fill="url(#${pat})"/>` +
+      `<path d="M-120,-30 C-50,-50 60,-54 140,-36 V0 H-120Z" fill="#3a2a1a" opacity=".1"/></g>` +
+      `<path d="M-101,-12 C-70,-28 80,-30 125,-12 L128,0 H-104Z" fill="${col.belly}" ${S(2)}/>` +
+      [-70, -42, -14, 14, 42, 70, 98].map((x) => `<path d="M${x},-25 q-3,12 0,24" fill="none" stroke="${col.scale}" stroke-width="1.6"/>`).join("");
+    // the neck: from the front of the shoulder, curving forward and down to where the head rests
+    const n = tube([[-102, -22], [-96, -46], [-78, -66], [-48, -80]], 36, 44, 10);
+    for (let i = 3; i < n.c.length - 2; i += 5) { const u = upSide(n, i), [nx, ny] = n.N[i], p = n.c[i], w = n.Wd[i]; s += plate(p[0] + nx * u * w * .42, p[1] + ny * u * w * .42, nx * u, ny * u, w * .4, w * .34, col.dark, 2); }
+    s += `<path d="${n.d}" fill="${col.body}" ${S(2.4)}/>` + tubeScales(n, col, 14, .1, .9) + `<path d="M-108,-20 C-104,-40 -92,-56 -74,-66" fill="none" stroke="${col.belly}" stroke-width="7" stroke-linecap="round" opacity=".9"/>`;
+    return s + batWing(col, CLASSIC4[0], CLASSIC4[1], CLASSIC4[2]);
+  }
+  function classicFront(col, live, coin) {
+    const t = tube([[118, -8], [140, 12], [130, 40], [92, 56], [32, 62], [-28, 58], [-70, 40]], 28, 8, 12);
+    let s = "";
+    for (let i = 4; i < t.c.length * .8; i += 6) { const u = upSide(t, i), [nx, ny] = t.N[i], p = t.c[i], w = t.Wd[i]; s += plate(p[0] + nx * u * w * .42, p[1] + ny * u * w * .42, nx * u, ny * u, w * .7, w * .5, col.dark, 2); }
+    s += `<path d="${t.d}" fill="${col.body}" ${S(2.4)}/>` + tubeBelly(t, col, .08, .96) + tubeScales(t, col, 15, .1, .9);
+    const e = t.c[t.c.length - 1], ang = Math.atan2(t.N[t.N.length - 1][3], t.N[t.N.length - 1][2]) * 180 / Math.PI;
+    s += `<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})"><g${anim(live, "rm-tailtip")}><path d="M-3,0 C5,-3 9,-10 7,-17 C17,-12 25,-6 31,0 C25,6 17,12 7,17 C9,10 5,3 -3,0Z" fill="${col.dark}" ${S(2.2)}/><path d="M4,0 H22" stroke="${col.mem}" stroke-width="1.6" stroke-linecap="round"/></g></g>`;
+    const tail = `<g${anim(live, "rm-tailcurl")} style="transform-origin:100px -20px">${s}</g>`;
+    const leg = paw(84, 2, col, 24, 11) + coin(112, 0, 0) + coin(128, 4, 1) + coin(120, 10, 2) + coin(138, -2, 2);
+    const head = `<g data-say="dragon"><g${anim(live, "rm-nod")} style="transform-origin:-110px 6px"><g transform="translate(-122 -16) rotate(-3)">${classicHead(col, live, MOOD)}</g></g></g>`;
+    return tail + leg + paw(-142, 12, col) + paw(-86, 12, col) + head;
+  }
+  // the Baby's little wings, as bat wings too
+  function babyBack(col, api) {
+    const pat = api.uid("bs"), clip = api.uid("bb");
+    const wing = (c, x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">${batWing(c, [0, 0], [16, -40], [[16, -40], [44, -36], [56, -20], [50, -4]])}</g>`;
+    let s = wing(farCol(col), 30, -96, -2) + `<defs>${scalePattern(pat, col, 28, 16)}<clipPath id="${clip}"><path d="${BABY2}"/></clipPath></defs>`;
+    s += curvePlates([[-80, 0], [-88, -40], [-62, -78], [-14, -90]], [.55, .72, .9], 18, 13, col.dark) + curvePlates([[-14, -90], [34, -102], [96, -100], [126, -64]], [.12, .3, .48, .66, .84], 18, 13, col.dark);
+    s += `<path d="${BABY2}" fill="${col.body}" ${S(2.4)}/><g clip-path="url(#${clip})"><rect x="-100" y="-130" width="260" height="130" fill="url(#${pat})"/>` +
+      `<path d="M-100,-34 C-30,-56 80,-60 160,-40 V0 H-100Z" fill="#3a2a1a" opacity=".1"/></g>` +
+      `<path d="M-74,-14 C-40,-34 100,-38 138,-14 L140,0 H-78Z" fill="${col.belly}" ${S(2)}/>` +
+      [-40, -10, 20, 50, 80, 108].map((x) => `<path d="M${x},-29 q-3,12 0,28" fill="none" stroke="${col.scale}" stroke-width="1.6"/>`).join("") + wing(col, 14, -88, -8);
+    return s;
+  }
+
+  // ---------- walls, round 4: richer blue hangings, and real moss on stone ----------
+  function hallWall(wl, h, w = W) {
+    if (wl.style === "blue") return blueHangings(h, w);
+    if (wl.style === "moss") return mossStone(h, w);
+    return hallWallV3(wl, h, w);
+  }
+  // deep blue drapes on a gilt pelmet: soft folds in light and shade, an embroidered gold border with a lozenge band,
+  // a gold fringe along the hem; the left drape is gathered back by a cord and tassel
+  function blueHangings(h, w) {
+    const B = "#3f5a86", LT = "#4f6c9c", DK = "#2f4570", G = BRASS;
+    let s = `<rect width="${w}" height="${h}" fill="#a89f90"/>` + ashlar(w, 20, h + 30, "#c2b9a8", "#b9b0a0", "#8f877a");
+    const b = h - 64;
+    const fringe = (x0, x1, y) => { let f = `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="5" fill="${G}" ${thin(1.2)}/>`; for (let x = x0 + 3; x < x1 - 1; x += 5) f += `<path d="M${x},${y + 5} v8" stroke="${G}" stroke-width="2.2" stroke-linecap="round"/>`; return f; };
+    const border = (x0, x1, y) => { let e = `<rect x="${x0}" y="${y - 14}" width="${x1 - x0}" height="14" fill="${G}"/>`; for (let x = x0 + 7; x < x1 - 4; x += 12) e += `<path d="M${x},${y - 12} l4,5 -4,5 -4,-5Z" fill="${DK}"/>`; return e + `<path d="M${x0},${y - 14} H${x1} M${x0},${y} H${x1}" stroke="#8f6e2c" stroke-width="1.2"/>`; };
+    // straight drapes (the middle one and the right one)
+    [[143, 104], [292, 110]].forEach(([x, pw]) => {
+      s += `<rect x="${x}" y="30" width="${pw}" height="${b - 30}" fill="${B}" ${thin(1.6)}/>`;
+      for (let fx = x + 6, k = 0; fx < x + pw - 6; fx += 16, k++) s += `<rect x="${fx}" y="32" width="7" height="${b - 34}" fill="${k % 2 ? DK : LT}" opacity=".85"/>`;
+      s += `<rect x="${x + 2}" y="32" width="7" height="${b - 34}" fill="${G}" opacity=".9"/><rect x="${x + pw - 9}" y="32" width="7" height="${b - 34}" fill="${G}" opacity=".9"/>`;
+      s += border(x, x + pw, b) + fringe(x, x + pw, b);
+    });
+    // the gathered drape on the left: its inner edge sweeps in to a cord, then flares out to the floor
+    const tx = 30, ty = Math.round(b * .55);
+    const dp = `M-6,30 H100 C100,${ty - 60} 72,${ty - 14} ${tx + 14},${ty} C${tx + 34},${ty + 30} 70,${b - 40} 84,${b} H-6Z`;
+    s += `<path d="${dp}" fill="${B}" ${thin(1.6)}/>`;
+    [[12, LT], [30, DK], [48, LT], [66, DK]].forEach(([fx, c]) => { s += `<path d="M${fx},32 C${fx + 4},${ty - 40} ${tx + 6},${ty - 10} ${tx + 6},${ty} C${tx + 6},${ty + 30} ${fx + 4},${b - 30} ${fx + 6},${b - 2}" fill="none" stroke="${c}" stroke-width="6" opacity=".85"/>`; });
+    s += border(-6, 84, b) + fringe(-6, 84, b);
+    s += `<path d="M${tx - 12},${ty - 4} C${tx},${ty + 8} ${tx + 24},${ty + 8} ${tx + 34},${ty - 6}" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/>` +
+      `<circle cx="${tx + 10}" cy="${ty + 5}" r="4.4" fill="${G}" ${thin(1.2)}/><path d="M${tx + 10},${ty + 9} l-5,16 h10Z" fill="${G}" ${thin(1.2)}/><path d="M${tx + 7},${ty + 18} h6" stroke="#8f6e2c" stroke-width="1.2"/>`;
+    // the pelmet, gilt-edged, with a scalloped lower edge
+    let pel = `M0,18 H${w} V36`; for (let x = w; x > 0; x -= 26) pel += ` Q${x - 13},46 ${x - 26},36`; pel += " Z";
+    s += `<path d="${pel}" fill="${DK}" ${thin(1.6)}/><path d="M0,24 H${w}" stroke="${G}" stroke-width="3"/>`;
+    for (let x = 13; x < w; x += 26) s += `<path d="M${x},41 l-3,8 h6Z" fill="${G}"/>`;
+    return s;
+  }
+  // warm grey stone with moss growing in the joints and over the top edges of some blocks
+  function mossStone(h, w) {
+    const rn = (i) => { const v = Math.sin(i * 91.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
+    let s = `<rect width="${w}" height="${h}" fill="#a39c8c"/>`, moss = "";
+    for (let r = 0, y = 14; y < h - 8; r++, y += 34) {
+      let x = -24 + (r % 2) * 30, i = 0;
+      while (x < w) {
+        const bw = [60, 52, 66, 56, 62][(r * 3 + i) % 5], k = r * 31 + i * 7;
+        s += `<rect x="${x}" y="${y}" width="${bw - 4}" height="30" rx="3" fill="${(r * 7 + i * 3) % 3 ? "#c2bbaa" : "#b9b1a0"}" stroke="#8f887a" stroke-width="1.3"/>`;
+        if (rn(k) < .42) {   // a cushion of moss along the block's top edge, spilling a little down its face
+          const mx = x + 6 + rn(k + 1) * (bw - 30), mw = 16 + rn(k + 2) * 22;
+          moss += `<path d="M${f1(mx)},${y + 2} C${f1(mx + 2)},${y - 5} ${f1(mx + mw * .3)},${y - 6} ${f1(mx + mw * .45)},${y - 2} C${f1(mx + mw * .6)},${y - 7} ${f1(mx + mw * .9)},${y - 5} ${f1(mx + mw)},${y + 1} ` +
+            `C${f1(mx + mw * .9)},${y + 6} ${f1(mx + mw * .7)},${y + 9} ${f1(mx + mw * .55)},${y + 5} C${f1(mx + mw * .4)},${y + 11} ${f1(mx + mw * .15)},${y + 8} ${f1(mx)},${y + 2}Z" fill="#7f9658" stroke="#627a44" stroke-width="1.1"/>` +
+            `<path d="M${f1(mx + mw * .2)},${y - 1} C${f1(mx + mw * .3)},${y - 4} ${f1(mx + mw * .45)},${y - 4} ${f1(mx + mw * .5)},${y - 1}" fill="none" stroke="#9cb06c" stroke-width="2" stroke-linecap="round"/>`;
+        }
+        if (rn(k + 5) < .3) moss += `<path d="M${x - 3},${y + 6} C${x - 1},${y + 14} ${x - 4},${y + 20} ${x - 2},${y + 28}" fill="none" stroke="#6f8a4c" stroke-width="3" stroke-linecap="round"/>`;
+        x += bw; i++;
+      }
+    }
+    return s + moss;
   }
 
   R.add({
