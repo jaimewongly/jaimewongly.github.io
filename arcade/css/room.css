@@ -1,0 +1,182 @@
+/* Cozy Arcade rooms (room.html?b=<id>): the shared page look. The museum's house look: one warm-brown outline, flat
+   fills, cream buttons with a hard shadow. No gradients, blur or glow. Phones first; sideways and iPad fit too. */
+html, body, button, a { touch-action: manipulation; }
+:root {
+  --ink: #7a4e32; --soft: #9a6e50; --cream: #fffdf8; --paper: #fbf1dd; --yel: #ffe08a; --rose: #ff7f9c;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif;
+  --top: calc(env(safe-area-inset-top) + 74px);   /* the top bar */
+  --below: 100px;                                 /* the buttons under the scene (and the group tabs, when there are any) */
+}
+body:has(.rm-tabs:not([hidden])) { --below: 146px; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); min-height: 100vh; min-height: 100dvh;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+
+/* ---------- top bar (as the museum's) ---------- */
+.rm-top {
+  position: sticky; top: 0; z-index: 5; background: var(--paper); display: flex; align-items: center; gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 10px + min(16px, env(safe-area-inset-top) * 100)) 12px 10px; max-width: 620px; margin: 0 auto;
+}
+.rm-back {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 14px 0 9px; border-radius: 22px;
+  background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 14.5px; font-weight: 900; white-space: nowrap;
+}
+.rm-back:active { transform: translateY(3px); box-shadow: none; }
+.rm-back span { display: inline-flex; align-items: center; }
+.rm-title { flex: 1; min-width: 0; text-align: center; }
+.rm-title h1 { margin: 0; font-size: 23px; line-height: 1.1; font-weight: 900; letter-spacing: -.2px; }
+.rm-title p { margin: 1px 0 0; font-size: 11.5px; font-weight: 800; color: var(--soft); line-height: 1.2; }
+.rm-mark { flex: none; width: 66px; min-height: 44px; display: flex; justify-content: flex-end; align-items: center; }
+.rm-mark svg { display: block; }
+
+/* ---------- the scene and the customise buttons ---------- */
+.rm-main { max-width: 620px; margin: 0 auto; padding: 0 10px 14px; }
+.rm-scene { display: flex; justify-content: center; position: relative; }
+/* talk (room-page.js say()): a cream speech bubble over a thing, the one outline, a tail pointing at the thing */
+.rm-say {
+  position: absolute; z-index: 6; max-width: min(230px, 70%); padding: 8px 11px 9px; border-radius: 16px; background: var(--cream);
+  border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 14.5px; font-weight: 900; line-height: 1.25; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; animation: rm-say-in .28s ease-out both; transition: opacity .25s, transform .25s;
+}
+.rm-say::after {
+  content: ""; position: absolute; left: calc(var(--tail, 50%) - 7px); width: 11px; height: 11px; background: var(--cream);
+  border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg);
+}
+.rm-say.up { transform-origin: var(--tail, 50%) 100%; } .rm-say.up::after { bottom: -8px; }
+.rm-say.down { transform-origin: var(--tail, 50%) 0; } .rm-say.down::after { top: -8px; transform: rotate(225deg); }
+.rm-say.bye { opacity: 0; transform: scale(.6); pointer-events: none; }
+.rm-say-pill {
+  padding: 4px 12px 5px; border-radius: 999px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 2px 0 var(--ink);
+  font-size: 12px; font-weight: 900; line-height: 1; cursor: pointer;
+}
+.rm-say-pill:active { transform: translateY(2px); box-shadow: none; }
+/* an activity's pill on the scene (rooms.js activities): a warm poppy pill with a cream ring and the hard shadow, its icon
+   in a cream circle with a marigold rim. Jaime (2026-12-26): the old pill was "a little too subtle", so it is bigger,
+   ringed in cream so it stands off any wall, gives a little bob now and then, and a soft cream glint crosses it.
+   A room may set --act-bg / --act-ring on .rm-scene to suit its palette. Reduced motion: still, with no bob or glint. */
+.rm-actpin {
+  position: absolute; z-index: 4; transform: translate(0, -100%); display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 17px 0 6px;
+  border-radius: 22px; background: var(--act-bg, #d9574a); color: var(--cream); border: 2.5px solid var(--ink);
+  box-shadow: 0 0 0 3px var(--act-ring, var(--cream)), 0 4px 0 3px var(--ink);
+  font-size: 16px; font-weight: 900; letter-spacing: .01em; white-space: nowrap; overflow: hidden; animation: rm-actpin 5s ease-in-out 1.5s infinite;
+}
+.rm-actpin::after {
+  content: ""; position: absolute; top: -4px; bottom: -4px; left: 0; width: 22px; background: rgba(255,250,240,.42); transform: translateX(-40px) skewX(-20deg);
+  animation: rm-actglint 5s ease-in-out 1.5s infinite; pointer-events: none;
+}
+.rm-actpin b { position: relative; z-index: 1; text-shadow: 0 1px 0 rgba(122,78,50,.45); }
+.rm-actpin-ic { position: relative; z-index: 1; display: inline-flex; width: 32px; height: 32px; border-radius: 50%; background: var(--cream); border: 2.5px solid #e8a33a; box-shadow: 0 0 0 1.5px var(--ink); align-items: center; justify-content: center; }
+.rm-actpin-ic svg { width: 22px; height: 22px; display: block; }
+.rm-actpin:active { transform: translate(0, calc(-100% + 3px)); box-shadow: 0 0 0 3px var(--act-ring, var(--cream)), 0 1px 0 3px var(--ink); }
+@keyframes rm-actpin { 0%, 84%, 100% { transform: translate(0, -100%); } 90% { transform: translate(0, calc(-100% - 5px)); } 95% { transform: translate(0, -100%); } }
+@keyframes rm-actglint { 0%, 62% { transform: translateX(-40px) skewX(-20deg); } 78%, 100% { transform: translateX(240px) skewX(-20deg); } }
+/* an activity's own screen: the room's main area is hidden and the activity fills what is under the top bar */
+.rm-act-on .rm-main { display: none; }
+.rm-act {
+  position: relative; max-width: 620px; margin: 0 auto; padding: 0 10px 12px; height: calc(100vh - var(--top)); height: calc(100dvh - var(--top));
+  display: flex; flex-direction: column; gap: 10px;
+}
+@keyframes rm-say-in { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.rm-scene svg {
+  /* as wide as fits, and never taller than the screen leaves: --ar is the room's width / height (set by room-page.js) */
+  display: block; width: 100%; height: auto; max-width: calc((100vh - var(--top) - var(--below)) * var(--ar, .65)); max-width: calc((100dvh - var(--top) - var(--below)) * var(--ar, .65));
+  border: 3px solid var(--ink); border-radius: 22px; background: var(--cream); user-select: none; -webkit-user-select: none;
+}
+.rm-loading .rm-scene svg { visibility: hidden; }
+/* the group tabs (rooms with many slots): a row of small pills over the buttons */
+.rm-tabs { display: flex; gap: 6px; padding: 10px 2px 0; overflow-x: auto; scrollbar-width: none; }
+.rm-tabs::-webkit-scrollbar { display: none; }
+.rm-tab {
+  flex: none; height: 36px; padding: 0 16px; border-radius: 18px; background: var(--cream); border: 2.5px solid var(--ink);
+  box-shadow: 0 2px 0 var(--ink); font-size: 14px; font-weight: 900; cursor: pointer;
+}
+.rm-tab.on { background: var(--yel); }
+.rm-tab:active { transform: translateY(2px); box-shadow: none; }
+.rm-chips {
+  display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: none;
+}
+.rm-chips::-webkit-scrollbar { display: none; }
+.rm-chip {
+  flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 6px; height: 60px; padding: 0 12px 0 6px;
+  border-radius: 18px; background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer; text-align: left;
+}
+.rm-chip:active { transform: translateY(3px); box-shadow: none; }
+.rm-chip-pic { width: 46px; height: 46px; display: block; }
+.rm-chip-pic svg, .rm-tile-pic svg { width: 100%; height: 100%; display: block; }
+.rm-chip-t { display: flex; flex-direction: column; line-height: 1.15; }
+.rm-chip-t b { font-size: 14px; font-weight: 900; }
+.rm-chip-t small { font-size: 11.5px; font-weight: 800; color: var(--soft); white-space: nowrap; }
+
+/* a tall phone has room for the buttons in rows of three under the scene */
+@media (orientation: portrait) and (min-height: 760px) and (max-width: 600px) {
+  :root { --below: 166px; }
+  body:has(.rm-tabs:not([hidden])) { --below: 212px; }
+  .rm-chips { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+  .rm-chip { min-width: 0; padding-right: 8px; }
+  .rm-chip-t { min-width: 0; }
+  .rm-chip-t small { overflow: hidden; text-overflow: ellipsis; }
+  .rm-chip-pic { width: 40px; height: 40px; flex: none; }
+}
+/* sideways phone: the scene on the left, the buttons in a column beside it */
+@media (orientation: landscape) and (max-height: 540px) {
+  :root { --top: calc(env(safe-area-inset-top) + 60px); }
+  .rm-top { padding-top: calc(env(safe-area-inset-top) + 6px); padding-bottom: 6px; max-width: none; }
+  .rm-main { max-width: none; display: flex; gap: 12px; align-items: flex-start; justify-content: flex-start; padding-left: max(16px, 6vw); padding-bottom: 0; }
+  .rm-scene svg { width: calc((100vh - var(--top) - 12px) * var(--ar, .65)); width: calc((100dvh - var(--top) - 12px) * var(--ar, .65)); max-width: 60vw; }
+  .rm-side { display: flex; flex-direction: column; min-width: 0; }
+  .rm-tabs { padding-top: 0; flex-wrap: wrap; max-width: 46vw; }
+  .rm-chips { flex-direction: column; overflow-x: visible; overflow-y: auto; padding: 0 4px 6px; max-height: calc(100dvh - var(--top) - 10px); }
+  .rm-tabs:not([hidden]) + .rm-chips { max-height: calc(100dvh - var(--top) - 56px); padding-top: 8px; }
+}
+
+/* ---------- the picker: a sheet from the bottom with a tile per option ---------- */
+.rm-sheet { position: fixed; inset: 0; z-index: 20; background: rgba(122, 78, 50, .12); display: flex; align-items: flex-end; justify-content: center; }
+.rm-card {
+  width: 100%; max-width: 520px; max-height: 70vh; max-height: 70dvh; overflow-y: auto; background: var(--paper);
+  border: 3px solid var(--ink); border-bottom: 0; border-radius: 26px 26px 0 0; padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+  animation: rm-up .22s ease-out;
+}
+@keyframes rm-up { from { transform: translateY(40px); opacity: 0; } }
+.rm-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.rm-card-top h2 { flex: 1; margin: 0 0 0 4px; font-size: 19px; font-weight: 900; }
+.rm-close {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer;
+}
+.rm-close:active { transform: translateY(3px); box-shadow: none; }
+/* one row of tiles that scrolls sideways: the sheet stays low, so the room above shows each pick as it is tapped */
+.rm-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: 98px; gap: 10px; overflow-x: auto; padding: 3px 3px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.rm-tiles::-webkit-scrollbar { display: none; }
+.rm-tile { scroll-snap-align: start; }
+.rm-tile {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 7px; border-radius: 18px; cursor: pointer;
+  background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
+}
+.rm-tile:active { transform: translateY(3px); box-shadow: none; }
+.rm-tile.on { background: var(--yel); outline: 3px solid var(--rose); outline-offset: 2px; }
+.rm-tile-pic { width: 72px; height: 72px; display: block; }
+.rm-tile-t { font-size: 12.5px; font-weight: 900; text-align: center; line-height: 1.15; }
+@media (orientation: landscape) and (max-height: 540px) {
+  /* sideways the picker is a panel on the right, so the room on the left stays in sight */
+  .rm-sheet { justify-content: flex-end; align-items: stretch; }
+  .rm-card { width: min(430px, 52vw); max-height: none; border: 3px solid var(--ink); border-right: 0; border-radius: 26px 0 0 26px;
+    padding: calc(env(safe-area-inset-top) + 10px) calc(12px + env(safe-area-inset-right)) 12px 12px; animation-name: rm-in; }
+  @keyframes rm-in { from { transform: translateX(40px); opacity: 0; } }
+  .rm-tiles { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, 1fr); overflow: visible; gap: 8px; }
+  .rm-tile-pic { width: 58px; height: 58px; }
+}
+
+/* ---------- little life: a hop when something is picked; the room's own loops ---------- */
+.rm-hop { animation: rm-hop .5s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes rm-hop { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-12px) scale(.96, 1.05); } 60% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rm-hop, .rm-card, .rm-say, .rm-actpin, .rm-scene svg *, .rm-act svg * { animation: none !important; }
+  .rm-actpin::after { display: none; }
+}
