@@ -7,7 +7,7 @@
 // towering on your right, the holiday market on your left). Down to the frozen lake, in under THE ICE-CRYSTAL ARCH and
 // out across THE ICE (a gentle slide: the karts drift a little wide, skaters out on the lake), under THE RAILWAY VIADUCT
 // (the steam train puffs across it), then THE SPIRAL up Yeti Hill (round and round the snowy hill, the village sinking
-// below you), the hilltop lookout where the friendly YETI rolls giant snowballs down the sled run (they roll across the
+// below you), the hilltop lookout where the grumpy YETI rolls giant snowballs down the sled run (they roll across the
 // road: a fair line is always open), down past the sleds and home past the toy workshop.
 // The ice: T.push (game.js's existing per-track sideways hook, as the Fairground's belts use) adds a gentle slide on the
 // lake's pieces (s.ice, 0 to 1): you drift a little to the outside of the bend and sway, so you steer a touch early.
@@ -62,6 +62,9 @@
   zone(at.down, at.arch, "down"); zone(at.arch, at.lake, "arch"); zone(at.lake, at.shore, "lake"); zone(at.shore, at.viaduct, "shore");
   zone(at.viaduct, at.climb, "viaduct"); zone(at.climb, at.spiral, "climb"); zone(at.spiral, at.top, "spiral"); zone(at.top, at.sled, "top");
   zone(at.sled, at.descent, "sled"); zone(at.descent, at.home, "descent"); zone(at.home, N, "home");
+  // (round 2) THE MARKET SQUARE is paved in old mossy cobbles, a dusting of snow in the joints (a road-surface variant
+  // for these segments only: js/scenery-snow.js draws it)
+  range(at.square + 6, at.down - 24, (s) => { s.cobble = true; });
   // the ice: full on the lake, easing in and out at the shores
   range(at.lake - 10, at.shore + 6, (s, i) => { s.ice = Math.max(0, Math.min(1, (i - at.lake + 10) / 12, (at.shore + 6 - i) / 10)); });
   // how high up (0 the village, 1 the hilltop): up the spiral by height, the top, then down the sled run

@@ -85,6 +85,8 @@
   range(at.bridge, at.elev, (s) => { s.seaL = 1.25; s.seaR = 1.25; });
   range(at.elev, at.elev + 60, (s, i) => { s.seaR = 2.8 + 22 * sm((i - at.elev) / 60); });
   range(at.spiral + 250, at.quay, (s, i) => { s.seaR = 2.8 + 20 * (1 - sm((i - at.spiral - 250) / 80)); });
+  // (round 2) THE OLD-TOWN WATERFRONT: the road along the quay is laid in old mossy cobbles (js/scenery-city.js)
+  range(at.quay + 4, at.bridge - 8, (s) => { s.cobble = true; });
   // the side walls: the parapets, the skybridge's glass, the spiral's rails, the bridge's railings
   range(0, N, (s) => { if (s.roof) s.wall = s.roof - 0.12; });
   range(at.sky, at.clock, (s) => { s.wall = 1.3; });

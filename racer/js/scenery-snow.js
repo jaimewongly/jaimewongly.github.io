@@ -1,6 +1,6 @@
 // Toot Toot Rally: the beauty layer for Snowy Holiday Village (js/track-snow.js), a cozy snowy village at twilight.
 // The sky: a twilight gradient (indigo to lilac to a peach glow on the horizon), stars twinkling, a crescent moon, the
-// NORTHERN LIGHTS rippling in green, teal and pink; the far view is the depth ladder: snowy lilac mountains (the friendly
+// NORTHERN LIGHTS flowing in soft ribbons of green, teal and pink; the far view is the depth ladder: snowy lilac mountains (the grumpy
 // YETI stomps along them now and then), snowy hills with a far village of lit windows, then a scalloped line of snowy
 // pines. Climbing Yeti Hill, the whole view sinks away below you.
 // The ground is snow (sparkling flecks), candy-cane kerbs, a lilac cobble road; the frozen lake is shining ice, the road
@@ -129,7 +129,7 @@ window.SNOWY = (() => {
   const PCOL = [PINE, PINED, PINEL];
   function pine(g, cx, base, h, w, lw, snow, lights, sd) {
     rr(g, cx - w * 0.07, base - h * 0.16, w * 0.14, h * 0.18, w * 0.03); fs(g, WOODD, lw);
-    for (let k = 0; k < 4; k++) {
+    for (let k = 3; k >= 0; k--) {   // the widest tier at the foot first, each narrower one above laid over it
       const top = base - h + h * (k / 4) * 0.62, bot = base - h * 0.1 - h * 0.62 * (1 - (k + 1) / 4);
       bough(g, cx, top, bot, w * (0.2 + 0.28 * (k + 1) / 4), PCOL, lw, snow);
     }
@@ -518,10 +518,14 @@ window.SNOWY = (() => {
   function poleArt() { return bake(200, 640, (g) => { rr(g, 86, 120, 24, 496, 8); fs(g, WOODD, 5); g.beginPath(); g.moveTo(98, 132); g.lineTo(150, 132); g.lineTo(150, 160); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); snowCap(g, [[80, 126], [116, 126]], 10, 3, 3); ell(g, 98, 618, 60, 12); fs(g, SNOW, 4); }, 1.5); }
   function hutArt(v) {
     return bake(520, 480, (g) => {
-      const col = v ? "#4f7fae" : RED;
+      const col = v ? "#5f8fbe" : "#c98d55";   // (no red barn boards: a honey-log ice-fishing cabin, or a blue-painted one)
       shadow(g, 260, 462, 220, 10);
       const box = () => rr(g, 90, 200, 340, 260, 10);
-      box(); g.save(); box(); g.clip(); g.fillStyle = col; g.fillRect(90, 200, 340, 260); g.strokeStyle = "rgba(0,0,40,.25)"; g.lineWidth = 5; for (let x = 120; x < 430; x += 40) { g.beginPath(); g.moveTo(x, 200); g.lineTo(x, 460); g.stroke(); } g.restore(); box(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      box(); g.save(); box(); g.clip(); g.fillStyle = col; g.fillRect(90, 200, 340, 260);
+        for (let y = 200, r = 0; y < 460; y += 36, r++) { rr(g, 84, y + 3, 352, 32, 15); g.fillStyle = r % 2 ? "rgba(255,240,210,.14)" : "rgba(60,30,10,.08)"; g.fill(); g.strokeStyle = "rgba(70,40,20,.4)"; g.lineWidth = 4; g.stroke();
+          g.beginPath(); g.moveTo(150 + r * 37 % 200, y + 14); g.lineTo(190 + r * 37 % 200, y + 14); g.strokeStyle = "rgba(70,40,20,.25)"; g.lineWidth = 3; g.stroke(); }
+        g.restore(); box(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+        for (let y = 218; y < 460; y += 36) for (const x of [92, 428]) { circ(g, x, y, 13); fs(g, v ? "#d9c3a0" : WOODL, 4); circ(g, x, y, 5); g.strokeStyle = WOODD; g.lineWidth = 2; g.stroke(); }   // log ends at the corners
       rr(g, 260, 320, 90, 140, 8); fs(g, WOODL, 6); win(g, 130, 260, 64, 60, 5);
       rr(g, 350, 100, 30, 70, 4); fs(g, "#4f4466", 5);
       path(g, [[60, 210], [260, 80], [460, 210]]); fs(g, "#6f5a8a", 8); snowCap(g, [[50, 212], [260, 76], [470, 212]], 26, 6, v + 2);
@@ -545,8 +549,15 @@ window.SNOWY = (() => {
       g.fillStyle = "rgba(120,130,200,.12)"; g.fillRect(HILL.w * 0.62, -10, HILL.w * 0.4, HH + 10);
       for (let y = 110 + rnd() * 40, k = 0; y < HH - 60; y += 95 + rnd() * 40, k++) {
         const pts = []; for (let x = -30; x <= HILL.w + 30; x += 46) pts.push([x, y + Math.sin(x * 0.013 + k * 1.9) * 16 + (rnd() - 0.5) * 10]);
-        g.beginPath(); pts.forEach(([x, yy], j) => (j ? g.lineTo(x, yy) : g.moveTo(x, yy))); for (let j = pts.length - 1; j >= 0; j--) g.lineTo(pts[j][0], pts[j][1] + 46 + Math.sin(j * 1.3 + k) * 8); g.closePath(); g.fillStyle = "rgba(150,160,220,.34)"; g.fill();
-        g.beginPath(); pts.forEach(([x, yy], j) => (j ? g.lineTo(x, yy) : g.moveTo(x, yy))); for (let j = pts.length - 1; j >= 0; j--) g.lineTo(pts[j][0], pts[j][1] + 16); g.closePath(); g.fillStyle = "rgba(150,160,220,.3)"; g.fill();
+        // under each snowy lip, a band of real rock: craggy stone blocks, colour-blocked, a deep shade under the lip,
+        // a ragged foot where the snow below drifts up against it (so up close the hill is rock and snow, not a flat slab)
+        const band = () => { g.beginPath(); pts.forEach(([x, yy], j) => (j ? g.lineTo(x, yy) : g.moveTo(x, yy))); for (let j = pts.length - 1; j >= 0; j--) g.lineTo(pts[j][0], pts[j][1] + 50 + Math.sin(j * 1.3 + k) * 10 + (j % 2) * 8); g.closePath(); };
+        band(); g.fillStyle = STONED; g.fill();
+        g.save(); band(); g.clip(); stones(g, -20, y - 30, HILL.w + 40, 100, 62, 24, [STONE, STONEL, "#aaa4c2", "#c1bcd6"], "#7d7598", 50 + k + v * 9);
+        g.fillStyle = "rgba(60,40,110,.28)"; g.fillRect(-20, y - 30, HILL.w + 40, 44); g.fillStyle = "rgba(60,40,110,.16)"; g.fillRect(HILL.w * 0.6, y - 30, HILL.w, 110); g.restore();
+        band(); g.strokeStyle = "rgba(122,78,50,.6)"; g.lineWidth = 4; g.stroke();
+        g.strokeStyle = "rgba(150,160,220,.55)"; g.lineWidth = 4;   // wind ripples in the snow slope below
+        for (let j = 0; j < 3; j++) { const x = 30 + rnd() * (HILL.w - 120), yy = y + 74 + rnd() * 34; g.beginPath(); g.moveTo(x, yy); g.quadraticCurveTo(x + 40, yy - 10, x + 90, yy + 2); g.stroke(); }
         for (let j = 0; j < 3; j++) if (rnd() < 0.7) { const x = 30 + rnd() * (HILL.w - 60), yy = y + 26 + Math.sin(x * 0.013 + k * 1.9) * 16, rw = 18 + rnd() * 22;   // rock teeth
           g.beginPath(); g.moveTo(x - rw, yy + 14); g.lineTo(x - rw * 0.5, yy - rw * 0.5); g.lineTo(x + rw * 0.3, yy - rw * 0.6); g.lineTo(x + rw, yy + 14); g.closePath(); fs(g, ["#aaa4c2", STONE, "#c1bcd6"][j], 4); }
         g.beginPath(); g.moveTo(pts[0][0], pts[0][1] + 6);
@@ -589,37 +600,99 @@ window.SNOWY = (() => {
     }, 1.4);
   }
   function railArt() { return bake(540, 220, (g) => { for (const x of [50, 490]) { rr(g, x - 18, 50, 36, 154, 10); fs(g, WOODD, 6); } for (const y of [90, 150]) { rr(g, 30, y, 480, 26, 12); fs(g, WOOD, 6); } snowCap(g, [[24, 92], [516, 92]], 14, 4, 7); for (const x of [50, 490]) snowCap(g, [[x - 26, 54], [x + 26, 54]], 14, 4, x); ell(g, 270, 208, 260, 10); fs(g, SNOW, 4); }, 1.5); }
-  // THE YETI: a cute fluffy house-style yeti, a cozy red scarf, a bobble hat, rosy cheeks, a big friendly smile.
-  // Frame 0 waves, frame 1 has both arms out front (pushing a snowball).
-  const YT = { w: 700, h: 900 };
-  function fur(g, cx, cy, rx, ry, n, col, lw) {   // a fluffy ellipse: scalloped tufts all round
+  // THE YETI: the mountain's grumpy guardian, big enough to be a little scary (Jaime: "a bit mean and scary", still the
+  // house style): a hulking shaggy body in cold blue-white fur, long curling ram horns, a heavy scowling brow over
+  // glowing ice-blue eyes, a roaring mouth with fangs, huge clawed paws. Frame 0 looms with both arms up, claws out;
+  // frame 1 has both arms out front (pushing a snowball). The eyes glow on top in the view (YT.eyes).
+  const YT = { w: 700, h: 900, eyes: [[286, 318], [414, 318]] };
+  const YF = "#eef2ff", YFS = "#cdd5f2", YFD = "#a6afd8", YSK = "#7d80b8", YSKD = "#5e5f98", CLAW = "#4a4466", HORN = "#e3d6bc", HORND = "#b09c7c";
+  function fur(g, cx, cy, rx, ry, n, col, lw) {   // a shaggy ellipse: pointed tufts all round
     g.beginPath();
-    for (let k = 0; k <= n; k++) { const a = k / n * Math.PI * 2, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry; if (!k) g.moveTo(x, y); else { const m = (k - 0.5) / n * Math.PI * 2; g.quadraticCurveTo(cx + Math.cos(m) * rx * 1.14, cy + Math.sin(m) * ry * 1.14, x, y); } }
+    for (let k = 0; k <= n; k++) {
+      const a = k / n * Math.PI * 2, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+      if (!k) { g.moveTo(x, y); continue; }
+      const m = (k - 0.45) / n * Math.PI * 2, c = (k - 0.8) / n * Math.PI * 2;
+      g.quadraticCurveTo(cx + Math.cos(c) * rx * 1.06, cy + Math.sin(c) * ry * 1.06, cx + Math.cos(m) * rx * 1.12, cy + Math.sin(m) * ry * 1.12);
+      g.quadraticCurveTo(cx + Math.cos((k - 0.2) / n * Math.PI * 2) * rx * 1.02, cy + Math.sin((k - 0.2) / n * Math.PI * 2) * ry * 1.02, x, y);
+    }
     g.closePath(); fs(g, col, lw);
   }
+  function claws(g, x, y, ang, len, lw) {   // three curved claws fanning out from a paw, pointing along ang
+    for (let k = -1; k <= 1; k++) {
+      const a = ang + k * 0.32, bx = x + Math.cos(a + Math.PI / 2) * k * len * 0.42, by = y + Math.sin(a + Math.PI / 2) * k * len * 0.42;
+      const tx = bx + Math.cos(a) * len, ty = by + Math.sin(a) * len, nx = Math.cos(a + Math.PI / 2) * len * 0.2, ny = Math.sin(a + Math.PI / 2) * len * 0.2;
+      g.beginPath(); g.moveTo(bx - nx, by - ny); g.quadraticCurveTo(bx + Math.cos(a) * len * 0.6 - nx * 0.6, by + Math.sin(a) * len * 0.6 - ny * 0.6, tx + nx * 0.6, ty + ny * 0.6);
+      g.quadraticCurveTo(bx + Math.cos(a) * len * 0.5 + nx * 0.5, by + Math.sin(a) * len * 0.5 + ny * 0.5, bx + nx, by + ny); g.closePath(); fs(g, CLAW, lw * 0.6);
+      g.beginPath(); g.moveTo(bx - nx * 0.3, by - ny * 0.3); g.quadraticCurveTo(bx + Math.cos(a) * len * 0.5 - nx * 0.4, by + Math.sin(a) * len * 0.5 - ny * 0.4, tx, ty); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = lw * 0.35; g.stroke();
+    }
+  }
+  function furLines(g, x0, y0, x1, y1, n, col, lw, sd) { seed = sd; g.strokeStyle = col; g.lineWidth = lw; for (let k = 0; k < n; k++) { const x = lerp(x0, x1, rnd()), y = lerp(y0, y1, rnd()); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 12, y + 18, x + 3, y + 36); g.stroke(); } }
   function yetiArt(f) {
     return bake(YT.w, YT.h, (g) => {
       const C = 350, lw = 9;
-      shadow(g, C, 876, 250, 14);
-      for (const s of [-1, 1]) { fur(g, C + s * 110, 832, 88, 44, 10, SNOW, lw); for (let k = 0; k < 3; k++) { ell(g, C + s * 110 + (k - 1) * 32, 856, 11, 8); g.fillStyle = "#b7c2ea"; g.fill(); } }
-      const arm = (s, ang) => { g.save(); g.translate(C + s * 190, 430); g.rotate(ang); fur(g, 0, 110, 58, 130, 12, SNOW, lw); ell(g, 0, 226, 54, 42); fs(g, "#d7defa", lw); g.restore(); };
-      if (f === 0) { arm(-1, 2.5); arm(1, -0.4); } else { arm(-1, 0.25); arm(1, -0.25); }
-      fur(g, C, 530, 240, 300, 22, SNOW, lw);
-      g.save(); ell(g, C, 530, 236, 296); g.clip(); ell(g, C + 90, 650, 220, 250); g.fillStyle = SNOWS; g.fill();
-      g.strokeStyle = "#c9d2f2"; g.lineWidth = 6; seed = 3; for (let k = 0; k < 26; k++) { const x = C - 190 + rnd() * 380, y = 320 + rnd() * 460; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 10, y + 16, x + 2, y + 32); g.stroke(); } g.restore();
-      ell(g, C, 620, 130, 140); g.fillStyle = "#eef1ff"; g.fill();
-      if (f === 1) { arm(-1, 0.25); arm(1, -0.25); }   // pushing: the arms come round in front
-      // little round horns, the face patch, big friendly eyes, rosy cheeks, a wide smile
-      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(C + s * 110, 260); g.quadraticCurveTo(C + s * 180, 200, C + s * 168, 140); g.quadraticCurveTo(C + s * 126, 196, C + s * 76, 236); g.closePath(); fs(g, "#ffe8c8", lw * 0.8); }
-      ell(g, C, 340, 146, 116); fs(g, "#c7cdf6", lw * 0.8);
-      for (const s of [-1, 1]) { ell(g, C + s * 58, 320, 22, 28); g.fillStyle = "#3a2e52"; g.fill(); circ(g, C + s * 58 - 8, 310, 9); g.fillStyle = "#fff"; g.fill(); circ(g, C + s * 58 + 7, 330, 4); g.fill();
-        ell(g, C + s * 100, 372, 26, 16); g.fillStyle = "rgba(255,130,160,.6)"; g.fill(); }
-      g.beginPath(); g.moveTo(C - 58, 380); g.quadraticCurveTo(C, 440, C + 58, 380); g.quadraticCurveTo(C, 404, C - 58, 380); g.closePath(); fs(g, "#7a4a6a", lw * 0.6);
-      ell(g, C, 408, 18, 9); g.fillStyle = "#ff9fb0"; g.fill();
-      ell(g, C, 354, 15, 10); g.fillStyle = "#8a7ab8"; g.fill();
-      rr(g, C - 176, 458, 352, 62, 30); fs(g, RED, lw * 0.8); g.save(); rr(g, C - 176, 458, 352, 62, 30); g.clip(); g.strokeStyle = REDD; g.lineWidth = 5; for (let x = C - 176; x < C + 176; x += 22) { g.beginPath(); g.moveTo(x, 458); g.lineTo(x + 8, 520); g.stroke(); } g.restore();
-      rr(g, C + 70, 496, 66, 160, 20); fs(g, RED, lw * 0.8); for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(C + 82 + k * 14, 652); g.lineTo(C + 80 + k * 14, 684); g.strokeStyle = GOLD; g.lineWidth = 7; g.stroke(); }
-      g.beginPath(); g.arc(C, 244, 88, Math.PI, 0); g.closePath(); fs(g, TEAL, lw * 0.8); rr(g, C - 98, 226, 196, 36, 16); fs(g, CREAM, lw * 0.8); fur(g, C, 140, 34, 32, 8, CREAM, lw * 0.7);
+      g.lineJoin = "round"; g.lineCap = "round";
+      shadow(g, C, 876, 270, 16);
+      // the horns: thick, ridged, sweeping up and out from the top of the head, the tips hooking back in
+      for (const s of [-1, 1]) {
+        g.beginPath(); g.moveTo(C + s * 40, 215); g.bezierCurveTo(C + s * 100, 140, C + s * 244, 150, C + s * 242, 52); g.bezierCurveTo(C + s * 242, 22, C + s * 208, 8, C + s * 182, 28);
+        g.bezierCurveTo(C + s * 194, 62, C + s * 176, 100, C + s * 142, 116); g.bezierCurveTo(C + s * 116, 130, C + s * 120, 168, C + s * 132, 212); g.closePath(); fs(g, HORN, lw);
+        g.save(); g.clip(); g.beginPath(); g.moveTo(C + s * 236, 52); g.bezierCurveTo(C + s * 230, 140, C + s * 120, 150, C + s * 60, 200); g.lineTo(C + s * 110, 220); g.bezierCurveTo(C + s * 150, 160, C + s * 250, 150, C + s * 260, 60); g.closePath(); g.fillStyle = "rgba(140,110,80,.28)"; g.fill(); g.restore();
+        g.strokeStyle = HORND; g.lineWidth = 5; for (let k = 0; k < 5; k++) { const q = 0.12 + k * 0.17, x = C + s * lerp(90, 222, q), y = lerp(180, 64, q * q); g.beginPath(); g.moveTo(x - s * 18, y - 14); g.quadraticCurveTo(x, y + 4, x + s * 16, y + 18); g.stroke(); }
+      }
+      // the feet: big and shaggy, claws out front
+      for (const s of [-1, 1]) { fur(g, C + s * 118, 826, 96, 48, 11, YF, lw); claws(g, C + s * 118 - 46, 858, Math.PI / 2 + 0.25, 30, lw); claws(g, C + s * 118 + 46, 858, Math.PI / 2 - 0.25, 30, lw); claws(g, C + s * 118, 864, Math.PI / 2, 32, lw); }
+      // an arm: shaggy, a big dark-palmed paw with long claws
+      const arm = (s, ang, front) => {
+        g.save(); g.translate(C + s * (front ? 200 : 172), 420); g.rotate(ang);
+        fur(g, 0, 110, 64, 136, 12, front ? YF : YFS, lw);
+        furLines(g, -36, 40, 30, 200, 6, YFD, 5, 30 + s * 3);
+        ell(g, 0, 232, 60, 46); fs(g, YSK, lw); ell(g, 0, 240, 30, 22); g.fillStyle = YSKD; g.fill();
+        claws(g, 0, 262, Math.PI / 2, 66, lw);
+        g.restore();
+      };
+      if (f === 0) { arm(-1, 2.72, false); arm(1, -2.72, false); }   // looming: arms raised high, claws spread
+      // the body: hunched, wide shoulders, a shaggy pale chest
+      fur(g, C, 540, 262, 300, 24, YF, lw);
+      g.save(); ell(g, C, 540, 258, 296); g.clip(); ell(g, C + 110, 660, 220, 260); g.fillStyle = YFS; g.fill();
+      ell(g, C + 170, 720, 140, 200); g.fillStyle = "rgba(120,130,190,.25)"; g.fill();
+      furLines(g, C - 220, 300, C + 220, 820, 40, YFS, 6, 3); furLines(g, C + 60, 420, C + 240, 820, 14, YFD, 5, 8); g.restore();
+      g.beginPath(); for (let k = 0; k <= 12; k++) { const a = k / 12 * Math.PI * 2, x = C - 10 + Math.cos(a) * 124, y = 646 + Math.sin(a) * 140; if (!k) g.moveTo(x, y); else { const m = (k - 0.5) / 12 * Math.PI * 2; g.quadraticCurveTo(C - 10 + Math.cos(m) * 140, 646 + Math.sin(m) * 158, x, y); } } g.closePath(); fs(g, "#f8faff", lw * 0.7);
+      furLines(g, C - 110, 540, C + 90, 760, 12, YFS, 5, 12);
+      for (const s of [-1, 1]) fur(g, C + s * 196, 380, 92, 72, 10, YF, lw);   // the hunched shoulders
+      if (f === 1) { arm(-1, 0.3, true); arm(1, -0.3, true); }   // pushing: the arms come round in front
+      // the head sunk low between the shoulders, its fur shaggy round the face
+      fur(g, C, 300, 168, 150, 18, YF, lw);
+      g.save(); ell(g, C, 300, 164, 146); g.clip(); ell(g, C + 90, 360, 150, 140); g.fillStyle = YFS; g.fill(); g.restore();
+      // the face: a dark blue-grey mask, the scowling brow, glowing ice eyes, the roaring mouth with its fangs
+      g.beginPath(); g.moveTo(C - 128, 270); g.quadraticCurveTo(C - 130, 220, C - 60, 236); g.quadraticCurveTo(C, 262, C + 60, 236); g.quadraticCurveTo(C + 130, 220, C + 128, 270);
+      g.quadraticCurveTo(C + 134, 420, C, 446); g.quadraticCurveTo(C - 134, 420, C - 128, 270); g.closePath(); fs(g, YSK, lw * 0.8);
+      g.save(); g.clip(); ell(g, C + 70, 380, 110, 90); g.fillStyle = "rgba(60,50,110,.22)"; g.fill(); g.restore();
+      for (const [ex, ey] of YT.eyes) {   // a cold glow round each eye
+        const gr = g.createRadialGradient(ex, ey, 0, ex, ey, 70); gr.addColorStop(0, "rgba(150,240,255,.85)"); gr.addColorStop(1, "rgba(150,240,255,0)"); g.fillStyle = gr; g.fillRect(ex - 70, ey - 70, 140, 140);
+      }
+      for (const s of [-1, 1]) {   // the eyes: narrowed and slanted (angry), an ice-blue glow, a slit pupil
+        const ex = C + s * 64, ey = 318;
+        g.beginPath(); g.moveTo(ex - s * 50, ey - 26); g.quadraticCurveTo(ex, ey - 24, ex + s * 46, ey + 4); g.quadraticCurveTo(ex + s * 6, ey + 38, ex - s * 42, ey + 10); g.closePath(); fs(g, "#bff6ff", lw * 0.7);
+        g.save(); g.clip(); ell(g, ex, ey + 6, 30, 16); g.fillStyle = "#7fe6ff"; g.fill(); g.restore();
+        ell(g, ex + s * 2, ey + 3, 8, 19); g.fillStyle = "#1f3566"; g.fill();
+        circ(g, ex - s * 18, ey - 8, 6); g.fillStyle = "#ffffff"; g.fill();
+      }
+      // the heavy brow: a shaggy ridge, angled down hard to the middle
+      g.beginPath(); g.moveTo(C - 140, 262); g.quadraticCurveTo(C - 90, 252, C - 16, 300); g.lineTo(C, 292); g.lineTo(C + 16, 300); g.quadraticCurveTo(C + 90, 252, C + 140, 262);
+      g.lineTo(C + 132, 238); g.lineTo(C + 110, 248); g.lineTo(C + 96, 226); g.lineTo(C + 70, 244); g.lineTo(C + 50, 228); g.quadraticCurveTo(C + 20, 254, C, 262); g.quadraticCurveTo(C - 20, 254, C - 50, 228);
+      g.lineTo(C - 70, 244); g.lineTo(C - 96, 226); g.lineTo(C - 110, 248); g.lineTo(C - 132, 238); g.closePath(); fs(g, "#5d5a96", lw * 0.8);
+      // the snout: a broad dark nose with flared nostrils, a scowl crease
+      g.beginPath(); g.moveTo(C - 34, 346); g.quadraticCurveTo(C, 330, C + 34, 346); g.quadraticCurveTo(C + 30, 372, C, 374); g.quadraticCurveTo(C - 30, 372, C - 34, 346); g.closePath(); fs(g, "#3a3458", lw * 0.6);
+      ell(g, C - 10, 344, 8, 4, -0.2); g.fillStyle = "rgba(255,255,255,.4)"; g.fill();
+      g.beginPath(); g.moveTo(C - 50, 296); g.quadraticCurveTo(C, 318, C + 50, 296); g.strokeStyle = YSKD; g.lineWidth = 5; g.stroke();
+      // the roaring mouth: wide open (a snarl when pushing), dark inside, a tongue, big fangs top and bottom
+      const mo = f === 0 ? 1 : 0.62, my = 388, mw = 82, mh = 62 * mo;
+      g.beginPath(); g.moveTo(C - mw, my); g.quadraticCurveTo(C, my - 18, C + mw, my); g.quadraticCurveTo(C + mw * 0.8, my + mh * 1.2, C, my + mh * 1.3); g.quadraticCurveTo(C - mw * 0.8, my + mh * 1.2, C - mw, my); g.closePath(); fs(g, "#3a1e3a", lw * 0.7);
+      g.save(); g.clip(); ell(g, C, my + mh * 1.2, mw * 0.55, mh * 0.45); g.fillStyle = "#c95a7a"; g.fill(); g.restore();
+      const fang = (x, y, l, dir) => { g.beginPath(); g.moveTo(x - 13, y); g.quadraticCurveTo(x - 4, y + dir * l * 0.6, x + 2, y + dir * l); g.quadraticCurveTo(x + 8, y + dir * l * 0.4, x + 13, y); g.closePath(); fs(g, "#fffdf2", 4); };
+      for (const s of [-1, 1]) { fang(C + s * 50, my - 6, 40, 1); fang(C + s * 22, my - 10, 18, 1); fang(C + s * 58, my + mh * 1.05, 30 + 8 * mo, -1); }
+      // frost on the fur: little ice crystals caught in it
+      seed = 41 + f; for (let k = 0; k < 10; k++) { const x = C - 200 + rnd() * 400, y = 460 + rnd() * 340; g.fillStyle = "rgba(190,240,255,.9)"; g.fillRect(x - 6, y - 1.5, 12, 3); g.fillRect(x - 1.5, y - 6, 3, 12); }
     }, 1.5);
   }
   function ballsArt() { return bake(620, 380, (g) => { shadow(g, 310, 366, 280, 12); for (const [x, y, r] of [[170, 270, 96], [440, 280, 86], [300, 170, 90]]) { circ(g, x, y, r); g.fillStyle = SNOW; g.fill(); g.save(); circ(g, x, y, r); g.clip(); ell(g, x + r * 0.4, y + r * 0.5, r, r * 0.7); g.fillStyle = SNOWS; g.fill(); g.restore(); circ(g, x, y, r); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x - r * 0.2 + k * r * 0.25, y - r * 0.1 + k * r * 0.2, r * 0.18, 0.4, 2.2); g.strokeStyle = SNOWD; g.lineWidth = 5; g.stroke(); } } }, 1.25); }
@@ -663,7 +736,7 @@ window.SNOWY = (() => {
   }
 
   // ---------- the far view: twilight, stars, the aurora, the moon, snowy mountains, far hills, the snowy pine line ----------
-  let sky = null, now = 0, TR = null, SPR = null, DPRn = 1, GLOWI = null, FLAKE = null;
+  let sky = null, now = 0, TR = null, SPR = null, DPRn = 1, GLOWI = null, GLOWC = null, FLAKE = null;
   function bakeSky(W, H, horizon, DPR) {
     const w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.3), PAD = Math.ceil(h * 0.3);
     const grad = A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => {
@@ -680,14 +753,44 @@ window.SNOWY = (() => {
       c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = 2; c.stroke();
     }, 1);
     const TAU = Math.PI * 2;
-    // far: jagged snowy mountains in lilac (they wrap: the last peak is the first), snow on their peaks, a shaded side
-    const peaks = [];
-    seed = 4; for (let x = 0; x < w - 60; x += 70 + rnd() * 90) peaks.push([x, h * (0.08 + rnd() * 0.2)]);
-    peaks.push([w, peaks[0][1]]);
-    const farTop = (x) => { x = mod(x, w); for (let k = 0; k < peaks.length - 1; k++) { const [x0, y0] = peaks[k], [x1, y1] = peaks[k + 1]; if (x >= x0 && x <= x1) { const m = (x0 + x1) / 2, ym = Math.max(y0, y1) + h * 0.1; return x < m ? lerp(y0, ym, (x - x0) / (m - x0)) : lerp(ym, y1, (x - m) / (x1 - m)); } } return h * 0.3; };
-    const far = layer(farTop, "#9b8fc8", "rgba(60,40,110,.55)", (c) => {
-      for (const [px, py] of peaks) for (const ox of [0, -w]) { const x = px + ox; c.beginPath(); c.moveTo(x - h * 0.12, py + h * 0.09); c.lineTo(x, py); c.lineTo(x + h * 0.12, py + h * 0.09); c.lineTo(x + h * 0.06, py + h * 0.07); c.lineTo(x, py + h * 0.11); c.lineTo(x - h * 0.06, py + h * 0.07); c.closePath(); c.fillStyle = "#f0eeff"; c.fill(); }
-      for (const [px, py] of peaks) { c.beginPath(); c.moveTo(px, py); c.lineTo(px + h * 0.4, h); c.lineTo(px + h * 0.1, h); c.closePath(); c.fillStyle = "rgba(60,40,120,.16)"; c.fill(); }
+    // far: a range of big snowy mountains in lilac (they wrap, so the tiles join), built like the Rocky Mountain peaks:
+    // each a proper mountain with a sunlit face and a shaded face, a ridge line down from the summit, a GENEROUS snow cap
+    // reaching far down its slopes in tongues along the gullies, rock ribs poking through the snow, shading on the snow
+    const PK = [[0.04, 0.085, 0.86], [0.13, 0.06, 0.62], [0.22, 0.09, 1], [0.33, 0.065, 0.7], [0.43, 0.08, 0.9], [0.53, 0.055, 0.6],
+      [0.62, 0.095, 0.96], [0.73, 0.06, 0.66], [0.82, 0.085, 0.84], [0.92, 0.06, 0.64]];
+    const pkAt = (x, k) => { const [c, half] = PK[k]; return (mod(x - c * w + w / 2, w) - w / 2) / (half * w); };   // -1..1 across peak k
+    const farP = (x) => { let best = 0, bk = 0; for (let k = 0; k < PK.length; k++) { const d = Math.abs(pkAt(x, k)); if (d < 1.15) { const v = PK[k][2] * Math.max(0, 1 - d) * (1 - d * 0.22); if (v > best) { best = v; bk = k; } } } return [best, bk]; };
+    const jag = (x) => (Math.abs(Math.sin(x * 0.083)) * 0.5 + Math.abs(Math.sin(x * 0.037 + 1.3)) * 0.5) * h * 0.022;
+    const farTop = (x) => h * 0.5 - farP(x)[0] * h * 0.46 + jag(x);
+    const snowY = (x) => {   // the snow line: well down every peak, with tongues of snow down the gullies and small teeth
+      const [v, k] = farP(x), d = pkAt(x, k), top = h * 0.5 - PK[k][2] * h * 0.46;
+      const tongues = Math.max(0, Math.sin(d * 9.5 + k * 1.3)) ** 2 * h * 0.07, teeth = (Math.floor(x / 7) % 2) * h * 0.012;
+      return Math.max(farTop(x) + h * 0.03, top + PK[k][2] * h * 0.25 + tongues + teeth + Math.sin(x * 0.05) * h * 0.01);
+    };
+    const far = layer(farTop, "#8c80bf", "rgba(60,40,110,.6)", (c) => {
+      for (let k = 0; k < PK.length; k++) for (const sh of [0, -w, w]) {   // each peak: its sunlit face (left of the summit)
+        const cx = PK[k][0] * w + sh, half = PK[k][1] * w, top = h * 0.5 - PK[k][2] * h * 0.46;
+        if (cx + half < 0 || cx - half * 1.3 > w) continue;
+        c.beginPath(); c.moveTo(cx, top); c.lineTo(cx - half * 0.1, top + (h - top) * 0.35); c.lineTo(cx + half * 0.05, h); c.lineTo(cx - half * 1.2, h); c.closePath(); c.fillStyle = "#a79bd6"; c.fill();
+        c.strokeStyle = "rgba(60,40,110,.22)"; c.lineWidth = 2;   // gullies down the rock
+        for (let j = -2; j <= 2; j++) { if (!j) continue; c.beginPath(); c.moveTo(cx + j * half * 0.16, top + h * 0.06 * Math.abs(j)); c.lineTo(cx + j * half * 0.42, h); c.stroke(); }
+      }
+      // the snow: everything above the snow line, white on the sunlit side
+      c.beginPath(); c.moveTo(0, -h); for (let x = 0; x <= w; x += 3) c.lineTo(x, snowY(x)); c.lineTo(w, -h); c.closePath(); c.fillStyle = "#f7f5ff"; c.fill();
+      c.beginPath(); for (let x = 0; x <= w; x += 3) c.lineTo(x, snowY(x)); c.strokeStyle = "rgba(90,70,150,.45)"; c.lineWidth = 1.6; c.stroke();
+      for (let k = 0; k < PK.length; k++) for (const sh of [0, -w, w]) {   // the shaded face: a soft lilac shade over rock and snow right of the summit
+        const cx = PK[k][0] * w + sh, half = PK[k][1] * w, top = h * 0.5 - PK[k][2] * h * 0.46;
+        if (cx + half * 1.3 < 0 || cx - half > w) continue;
+        c.beginPath(); c.moveTo(cx, top); c.lineTo(cx - half * 0.1, top + (h - top) * 0.35); c.lineTo(cx + half * 0.05, h); c.lineTo(cx + half * 1.3, h); c.closePath(); c.fillStyle = "rgba(80,60,150,.2)"; c.fill();
+        c.beginPath(); c.moveTo(cx, top); c.lineTo(cx - half * 0.1, top + (h - top) * 0.35); c.lineTo(cx + half * 0.05, h); c.strokeStyle = "rgba(70,50,130,.35)"; c.lineWidth = 1.6; c.stroke();   // the ridge line
+        seed = 31 + k; for (let j = 0; j < 4; j++) {   // rock ribs poking through the snow, a shaded side
+          const q = 0.25 + rnd() * 0.5, rx = cx + (rnd() - 0.5) * half * 0.9, ry = top + (snowY(rx) - top) * q, rw = half * (0.05 + rnd() * 0.05);
+          if (ry > snowY(rx) - 3 || ry < farTop(rx) + 3) continue;
+          c.beginPath(); c.moveTo(rx - rw, ry + rw * 1.6); c.lineTo(rx, ry - rw * 0.5); c.lineTo(rx + rw * 0.8, ry + rw * 1.4); c.closePath(); c.fillStyle = "#8c80bf"; c.fill(); c.strokeStyle = "rgba(60,40,110,.4)"; c.lineWidth = 1; c.stroke();
+        }
+      }
+      c.fillStyle = "rgba(255,255,255,.7)";   // sparkle on the snow
+      seed = 5; for (let k = 0; k < 40; k++) { const x = rnd() * w, y = farTop(x) + (snowY(x) - farTop(x)) * rnd(); c.fillRect(x - 1, y - 1, 2, 2); }
     });
     // mid: rolling snowy hills, a far village with lit windows and a little church, snowy pines dotted
     const midTop = (x) => h * 0.52 - Math.pow(Math.sin(x / w * TAU * 3 + 1) * 0.5 + 0.5, 1.4) * h * 0.18 - (Math.sin(x / w * TAU * 7) * 0.5 + 0.5) * h * 0.03;
@@ -714,7 +817,7 @@ window.SNOWY = (() => {
     for (let x = 6; x < w - 6; x += 12 + rnd() * 20) {
       const y = nearTop(x) + 4, s = h * (0.1 + rnd() * 0.1);
       nearMin = Math.min(nearMin, y - s * 1.1);
-      for (let k = 0; k < 3; k++) { const ty = y - s * (1 - k * 0.3), bw = s * (0.22 + k * 0.12); nc.beginPath(); nc.moveTo(x, ty - s * 0.05); nc.lineTo(x + bw, ty + s * 0.3); nc.lineTo(x - bw, ty + s * 0.3); nc.closePath(); nc.fillStyle = k % 2 ? "#3d8c74" : "#357f69"; nc.fill(); nc.strokeStyle = "rgba(40,50,80,.8)"; nc.lineWidth = 1.2; nc.stroke();
+      for (let k = 2; k >= 0; k--) { const ty = y - s * (1 - k * 0.3), bw = s * (0.22 + k * 0.12);   // the foot tier first, the top laid over nc.beginPath(); nc.moveTo(x, ty - s * 0.05); nc.lineTo(x + bw, ty + s * 0.3); nc.lineTo(x - bw, ty + s * 0.3); nc.closePath(); nc.fillStyle = k % 2 ? "#3d8c74" : "#357f69"; nc.fill(); nc.strokeStyle = "rgba(40,50,80,.8)"; nc.lineWidth = 1.2; nc.stroke();
         nc.beginPath(); nc.moveTo(x - bw * 0.5, ty + s * 0.12); nc.lineTo(x, ty - s * 0.05); nc.lineTo(x + bw * 0.5, ty + s * 0.12); nc.quadraticCurveTo(x, ty + s * 0.2, x - bw * 0.5, ty + s * 0.12); nc.fillStyle = "#fff"; nc.fill(); }
     }
     const hh = Math.round(H * 0.1), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
@@ -737,29 +840,38 @@ window.SNOWY = (() => {
     sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, moon };
   }
   const px = (v, DPR) => Math.round(v * DPR) / DPR;
-  // THE NORTHERN LIGHTS: three great curtains of light hanging across the sky, each a row of glowing rays (one baked
-  // soft ray, drawn stretched and added up) whose foot ripples along like folds of cloth, rays brightening and dimming in
-  // waves running along it; a bright hem at the foot, the colour fading up into the stars
-  let RAYS = null;
-  function bakeRays() {
-    RAYS = [["120,255,190", "200,255,225"], ["110,220,255", "200,245,255"], ["255,140,215", "255,210,240"]].map(([c, l]) => A.bake(16, 128, (x) => {
-      const gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(0.45, `rgba(${c},.35)`); gr.addColorStop(0.86, `rgba(${c},.8)`); gr.addColorStop(0.95, `rgba(${l},1)`); gr.addColorStop(1, `rgba(${c},0)`);
-      x.fillStyle = gr; x.fillRect(0, 0, 16, 128);
-      const hg = x.createLinearGradient(0, 0, 16, 0); hg.addColorStop(0, "rgba(0,0,0,1)"); hg.addColorStop(0.5, "rgba(0,0,0,0)"); hg.addColorStop(1, "rgba(0,0,0,1)");
-      x.globalCompositeOperation = "destination-out"; x.globalAlpha = 0.85; x.fillStyle = hg; x.fillRect(0, 0, 16, 128);
-    }, 1));
+  // THE NORTHERN LIGHTS: three soft ribbons of light flowing across the sky (Jaime: no vertical bands). Each ribbon is a
+  // long wavy curve, stroked in layers (wide and faint up to narrow and bright, the wide veils lifted so the light fades
+  // softly upward from a bright lower hem) and softened, baked once as a seamless strip; in the view the strips drift
+  // along, sway up and down and breathe, and a second fainter copy of each slides the other way, so the light ripples
+  const AUR = [["90,255,170", "180,255,215"], ["90,200,255", "170,235,255"], ["255,120,210", "255,190,235"]];
+  const AURL = [[0.34, 0.045, -0.15], [0.25, 0.06, -0.105], [0.17, 0.08, -0.065], [0.11, 0.1, -0.035], [0.065, 0.14, -0.015], [0.032, 0.22, -0.004], [0.012, 0.42, 0]];
+  let AURS = null;
+  function bakeAurora(W, horizon) {
+    const tw = Math.ceil(W * 1.6), th = horizon * 0.62, S = 0.5;
+    AURS = { key: W + "x" + horizon, tw, th, strips: AUR.map(([c, l], r) => A.bake(Math.ceil(tw * S), Math.ceil(th * S), (g) => {
+      g.scale(S, S); g.lineCap = "round"; g.lineJoin = "round"; try { g.filter = "blur(2px)"; } catch (e) {}
+      const foot = th * 0.62, amp = th * (0.11 + r * 0.02), TAU = Math.PI * 2, path = new Path2D();
+      for (let x = -60; x <= tw + 60; x += 12) {   // periodic over the strip, so the tiles join
+        const q = x / tw * TAU, y = foot + Math.sin(q * 2 + r * 1.3) * amp + Math.sin(q * 3 - r * 0.7) * amp * 0.45 + Math.sin(q * 7 + r) * amp * 0.1;
+        if (x === -60) path.moveTo(x, y); else path.lineTo(x, y);
+      }
+      const grad = (col) => { const gr = g.createLinearGradient(0, 0, tw, 0); for (let k = 0; k <= 8; k++) gr.addColorStop(k / 8, `rgba(${col},${(0.45 + 0.55 * (0.5 + 0.5 * Math.sin(k * TAU / 8 * 3 + r * 1.9))).toFixed(3)})`); return gr; };
+      const gc = grad(c), gl = grad(l);
+      g.globalCompositeOperation = "lighter";
+      AURL.forEach(([w, a, dy], li) => { g.save(); g.translate(0, dy * horizon); g.globalAlpha = Math.min(1, a * [1.7, 1.25, 1.4][r]); g.strokeStyle = li >= AURL.length - 2 ? gl : gc; g.lineWidth = w * horizon; g.stroke(path); g.restore(); });
+    }, 1)) };
   }
   function aurora(g, W, horizon, t, skyX) {
-    if (!RAYS) bakeRays();
-    const sp = RMS ? 0.3 : 1;
+    if (!AURS || AURS.key !== W + "x" + horizon) bakeAurora(W, horizon);
+    const sp = RMS ? 0.3 : 1, { tw, th, strips } = AURS;
     g.save(); g.globalCompositeOperation = "lighter";
     for (let r = 0; r < 3; r++) {
-      const n = 30, foot = horizon * (0.5 - r * 0.09), amp = horizon * (0.08 + r * 0.02), tall = horizon * (0.4 - r * 0.05), ph = t * (0.22 + r * 0.06) * sp + r * 2.3 - skyX * 0.0016, step = (W + 80) / n;
-      const Y = (k) => foot + Math.sin(k * 0.23 + ph) * amp + Math.sin(k * 0.09 - ph * 0.7 + r) * amp * 0.8;
-      for (let k = 0; k <= n; k++) {
-        const x = -40 + k * step, y = Y(k), wave = 0.5 + 0.5 * Math.sin(k * 0.5 - t * 1.6 * sp + r * 1.3), bright = (0.35 + 0.65 * wave) * (0.75 + 0.25 * Math.sin(k * 1.7 + r));
-        const h = tall * (0.7 + 0.45 * Math.sin(k * 0.31 + ph * 1.3) + 0.15 * wave);
-        g.globalAlpha = bright * [0.55, 0.42, 0.36][r]; g.drawImage(RAYS[r], x - step * 0.95, y - h, step * 1.9, h * 1.06);
+      const top = horizon * (0.5 - r * 0.12) - th * 0.62 + Math.sin(t * 0.23 * sp + r * 2) * horizon * 0.025, breathe = 1 + 0.06 * Math.sin(t * 0.31 * sp + r);
+      for (const [dir, al, sc] of [[1, 1, 1], [-0.6, 0.35, 0.9]]) {
+        const off = mod(t * (9 + r * 4) * sp * dir + skyX * 0.03 + r * 300, tw), h = th * breathe * sc, y = top + th * (1 - breathe * sc) * 0.62;
+        g.globalAlpha = al * (0.8 + 0.2 * Math.sin(t * 0.5 * sp + r * 1.7 + dir));
+        for (let x = -off; x < W; x += tw) g.drawImage(strips[r], x, y, tw, h);
       }
     }
     g.restore();
@@ -769,14 +881,14 @@ window.SNOWY = (() => {
     if (!SPR || !SPR.yeti || !TR) return;
     const R = window.__racer, me = R && R.player && R.player(), i = me ? TR.at(me.z).i : 0, st = TR.stretch;
     if (i >= st.climb - 40 && i < st.home) return;   // he's on the hilltop then (js/track-snow.js puts him there): one Yeti at a time
-    const per = 38, q = mod(t + 10, per) / 32; if (q > 1) return;
+    const per = 44, q = mod(t + 10, per) / 24; if (q > 1) return;   // (round 2: out a little over half the time, not nearly always)
     const hgt = H * 0.34, wid = hgt * YT.w / YT.h, x = off + lerp(-wid, sky.w + wid, q), stomp = Math.abs(Math.sin(t * 2.6)), y = hy + sky.h * 0.55 - hgt * (0.78 + stomp * 0.05);
     for (let k = -1; k <= 1; k++) { const sx = x + k * sky.w; if (sx < -wid || sx > W + wid) continue;
       g.save(); g.translate(sx, y + hgt); g.rotate(Math.sin(t * 2.6) * 0.05); g.globalAlpha = 0.9; g.drawImage(A.pick(SPR.yeti[Math.floor(t * 1.3) % 4 ? 1 : 0], wid * DPRn), -wid / 2, -hgt, wid, hgt); g.restore(); }
     g.globalAlpha = 1;
   }
   // THE YETI ON YETI HILL: as you near the top of the spiral he rises into view over the hill's crest on your right, big
-  // and friendly, waving, now and then pushing a giant snowball; he stays put on the screen (true parallax for
+  // and grumpy, looming with his claws up, eyes glowing, now and then pushing a giant snowball; he stays put on the screen (true parallax for
   // something that big and that far), and sinks back behind the hill as you start down the sled run
   const HY = { a: 0, t: 0 };
   function hillYeti(g, W, H, horizon, t, skyX) {
@@ -790,10 +902,18 @@ window.SNOWY = (() => {
     const f = Math.floor(t * 0.8) % 3 === 2 ? 1 : 0, bob = Math.abs(Math.sin(t * 2.2)) * hgt * 0.02, sq = 1 + Math.sin(t * 4.4) * 0.015;
     g.save(); g.beginPath(); g.rect(-20, -20, W + 40, horizon + 20 + H * 0.015); g.clip();
     g.globalAlpha = Math.min(1, q * 1.4);
-    g.drawImage(GLOWI, x - wid * 0.9, base - hgt * 1.05, wid * 1.8, hgt * 1.2);
+    g.drawImage(GLOWC, x - wid * 0.9, base - hgt * 1.05, wid * 1.8, hgt * 1.2);   // a cold blue glow round him
     g.translate(x, base); g.scale(1 / sq, sq); g.rotate(Math.sin(t * 1.1) * 0.03);
     g.drawImage(A.pick(SPR.yeti[f], wid * DPRn), -wid / 2, -hgt - bob, wid, hgt);
+    yetiEyes(g, -wid / 2, -hgt - bob, wid / YT.w, t, Math.min(1, q * 1.4));
     g.restore(); g.globalAlpha = 1;
+  }
+  // his eyes glow ice-blue, flaring now and then (a pulse of light over the baked eyes)
+  function yetiEyes(g, x0, y0, u, t, a) {
+    const q = 0.55 + 0.45 * Math.max(0, Math.sin(t * 1.7)) ** 3, r = 70 * u * (0.9 + 0.5 * q);
+    g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = a * (0.45 + 0.5 * q);
+    for (const [ex, ey] of YT.eyes) g.drawImage(GLOWC, x0 + ex * u - r, y0 + ey * u - r, r * 2, r * 2);
+    g.restore();
   }
   // THE GIANT HOLIDAY TREE: far off over the rooftops, it slides over and grows as you near the square, then towers on
   // the inside of the loop all the way round (it follows the road's bend, smoothed, so it stays steady), and eases away
@@ -975,6 +1095,7 @@ window.SNOWY = (() => {
     pair(g, x1, y1, w1, x2, y2, w2, 1.18, 1.22, SNOWS);
     pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
+    if (s.cobble) { cobbleRoad(g, s, x1, y1, w1, x2, y2, w2, o); return; }
     const startLine = i === START || i === START + 1;
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
     if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
@@ -982,6 +1103,35 @@ window.SNOWY = (() => {
     pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
     if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
     window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+    pads(g, s, x1, y1, w1, x2, y2, w2);
+  }
+  // (round 2) THE MOSSY COBBLES of the market square: rows of lilac-grey granite setts in a running bond, each with a lit
+  // top edge, moss creeping in the joints and soft snow caught in others (the house fancy brick road, snowy edition)
+  const SETT = ["#c9c1d8", "#bcb3cf", "#d4cde2", "#b2a9c7", "#c3bbd4"], JOINT = "#8f8aa6", MOSSC = ["#8fb06a", "#7c9e5c", "#a3c27a"];
+  function cobbleRoad(g, s, x1, y1, w1, x2, y2, w2, o) {
+    const i = s.i, dy = y1 - y2;
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, JOINT);
+    if (dy < 2.2) { poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, i % 2 ? "#c2bad3" : "#c8c0d8"); pads(g, s, x1, y1, w1, x2, y2, w2); return; }
+    const rows = dy > 16 ? 3 : dy > 7 ? 2 : 1, n = 9, P = (pc, u) => [lerp(x1, x2, pc) + u * lerp(w1, w2, pc), lerp(y1, y2, pc)];
+    const paths = SETT.map(() => new Path2D()), tops = new Path2D(), moss = new Path2D(), snow = new Path2D();
+    const quad = (pt, pa, pb, ua, ub) => { const a = P(pa, ua), b = P(pa, ub), c = P(pb, ub), d = P(pb, ua); pt.moveTo(a[0], a[1]); pt.lineTo(b[0], b[1]); pt.lineTo(c[0], c[1]); pt.lineTo(d[0], d[1]); pt.closePath(); };
+    for (let r = 0; r < rows; r++) {
+      const pa = r / rows, pb = (r + 1) / rows, gp = (pb - pa) * 0.12, off = ((i * rows + r) % 2) * 0.5, gu = 0.022;
+      for (let k = -1; k < n; k++) {
+        let ua = -1 + (k + off) * 2 / n, ub = ua + 2 / n; ua = Math.max(-1, ua) + gu * 0.5; ub = Math.min(1, ub) - gu * 0.5; if (ub <= ua) continue;
+        const hv = hsh(i * 31 + r * 7 + k);
+        quad(paths[(hv * SETT.length) | 0], pa + gp * 0.5, pb - gp * 0.5, ua, ub);
+        if (dy > 5) quad(tops, pb - gp * 0.5 - (pb - pa) * 0.22, pb - gp * 0.5, ua + gu * 0.3, ub - gu * 0.3);
+        if (dy > 4 && hv > 0.74) quad(moss, pa, pb, ub - gu * 0.2, ub + gu * 1.4);   // moss creeping in the joint beside it
+        if (dy > 4 && hv < 0.14) quad(moss, pb - gp * 1.2, pb + gp * 0.4, ua, ua + (ub - ua) * 0.6);
+        if (dy > 4 && hv > 0.4 && hv < 0.5) quad(snow, pa + gp * 0.5, pa + (pb - pa) * 0.4, ua, ua + (ub - ua) * 0.45);   // a little snow on the sett
+      }
+    }
+    paths.forEach((pt, k) => { g.fillStyle = SETT[k]; g.fill(pt); });
+    g.fillStyle = "rgba(255,255,255,.4)"; g.fill(tops);
+    g.fillStyle = MOSSC[i % 3]; g.fill(moss);
+    g.fillStyle = "rgba(255,255,255,.85)"; g.fill(snow);
+    if (mod(i, 7) === 2) pair(g, x1, y1, w1, x2, y2, w2, 0.92 - hsh(i) * 0.04, 0.99, "rgba(255,255,255,.75)");   // snow drifted in at the edge
     pads(g, s, x1, y1, w1, x2, y2, w2);
   }
   const PADC = [GOLD, "#7fe0f0", GOLD, PINK];
@@ -1099,12 +1249,12 @@ window.SNOWY = (() => {
       g.globalAlpha = 1;
       return true;
     }
-    if (k === "yeti") {   // the friendly Yeti on the hilltop: bobbing, waving, now and then a push (big: he eases away as you pass)
+    if (k === "yeti") {   // the grumpy Yeti on the hilltop: bobbing, waving, now and then a push (big: he eases away as you pass)
       const a = KIT().fade(sp) * nearFade(ww, W0, 0.75, 1.15); if (a <= 0) return true;
       const h = ww * YT.h / YT.w; if (sy - h > clip) return true;
       const f = Math.floor(t * 0.8) % 3 === 2 ? 1 : 0, bob = Math.abs(Math.sin(t * 2.2)) * h * 0.02, sq = 1 + Math.sin(t * 4.4) * 0.015;
       const cl = KIT().clipTo(g, clip); g.globalAlpha = a;
-      g.save(); g.translate(sx, sy); g.scale(1 / sq, sq); g.rotate(Math.sin(t * 1.1) * 0.03); g.drawImage(A.pick(SP.yeti[f], ww * DPR), -ww / 2, -h - bob, ww, h); g.restore();
+      g.save(); g.translate(sx, sy); g.scale(1 / sq, sq); g.rotate(Math.sin(t * 1.1) * 0.03); g.drawImage(A.pick(SP.yeti[f], ww * DPR), -ww / 2, -h - bob, ww, h); yetiEyes(g, -ww / 2, -h - bob, ww / YT.w, t, a); g.restore();
       g.globalAlpha = 1; if (cl) g.restore();
       return true;
     }
@@ -1282,6 +1432,7 @@ window.SNOWY = (() => {
     SP.ysign = M(signBoard("Yeti's Sled Run", "watch for snowballs!", 440, 320, CREAM));
     SP.sclk = M(KIT().clockFace(140));
     GLOWI = A.bake(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,226,150,.9)"); gr.addColorStop(1, "rgba(255,226,150,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }, 1);
+    GLOWC = A.bake(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(150,230,255,.9)"); gr.addColorStop(1, "rgba(150,230,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }, 1);
     FLAKE = A.bake(24, 24, (c) => { c.strokeStyle = "#ffffff"; c.lineWidth = 2; c.lineCap = "round"; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; c.beginPath(); c.moveTo(12 - Math.cos(a) * 9, 12 - Math.sin(a) * 9); c.lineTo(12 + Math.cos(a) * 9, 12 + Math.sin(a) * 9); c.stroke(); } }, 1);
     Object.assign(WORLD_W, { gh0: 3000, gh1: 3000, gh2: 3000, gh3: 3000, cot0: 3000, cot1: 3000, lights: WWL, lamp: 520, post: 520, cane: 420,
       tree0: 1600, tree1: 1600, snowman0: 760, snowman1: 760, sled: 720, presents: 820, cocoa: 2300, stall0: 2200, stall1: 2200, stall2: 2200,
