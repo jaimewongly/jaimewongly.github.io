@@ -10,7 +10,7 @@
   "carousel": [{"name": "light-show", "js": "__merry.show()", "shots": [0.5, 2, 5]}],
   "little-pinball": [{"name": "big-show", "query": "?test=goals&nohelp", "js": "__pb.goal('arrows')", "shots": [0.5, 2, 5]}],
   "galaxies": [{"name": "win", "js": "__monsters.solveIt()", "shots": [0.5, 3, 5]}],
-  "little-lagoons": [{"name": "win", "js": "document.querySelector('span.num').parentElement.click(); __lagoons.solveIt()", "shots": [0.5, 3.6, 5]}],
+  "little-lagoons": [{"name": "win", "js": "document.getElementById('endless-btn').click(); new Promise((ok) => { const t = setInterval(() => { if (__lagoons.solveIt()) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 3.6, 5]}],
   "cryptic-crosswords": [{"name": "win", "js": "document.querySelector('.pz-card').click(); __cryptic.solveIt()", "shots": [0.5, 3, 5.6]}],
   "patchwork-sums": [{"name": "win", "js": "document.querySelector('#picker .pk').click(); __patch.solveIt()", "shots": [0.5, 2, 5]}],
   "lantern-festival": [{"name": "win", "js": "__lanterns.solveIt()", "shots": [0.5, 2, 5]}],
