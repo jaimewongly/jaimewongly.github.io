@@ -250,6 +250,16 @@
   const rugW = (o, cx, cy, wf, wn, h) => RF.rug(Object.assign({}, o, { cx, cy, wFar: wf, wNear: wn, h }));
   // a round braided rag rug, cols = [colour, darker] pairs
   const braidRug = (cx, cy, rx, ry, cols, n = 9) => RF.rug({ style: "braided", cx, cy, rx, ry, cols, n });
+  // the rug under the little table (a slot): each option picks the kit's weave and a palette for this room
+  const RUGS = [
+    { id: "kilim", name: "Indigo Kilim", style: "kilim", n: 2, bw: 11, pal: { b: "#7e4a38", g: "#e0d2b0", f: "#5f6e82", m: "#c4a066", a: "#a65e48", e: "#e6d8b8", fr: "#e0d2b0" } },
+    { id: "medallion", name: "Madder Medallion", style: "persian", motif: "lobed", bw: 12, pal: { b: "#7e4a38", g: "#e0d2b0", f: "#a8604a", m: "#56657a", a: "#c9a45a", e: "#e6dac0", fr: "#e0d2b0" } },
+    { id: "braided", name: "Braided Rag Rug", style: "braided", cols: [["#c9a77a", "#a8875c"], ["#e0d4b8", "#c4b48e"], ["#b07060", "#8f5446"]] },
+    { id: "wheat", name: "Wheat Runner", style: "runner", bw: 10, pal: { b: "#3f4c6a", g: "#efe2c2", f: "#d6bf8a", m: "#4f5f82", a: "#9a5440", e: "#f4ead0", fr: "#efe2c2" } },
+    { id: "sage", name: "Sage Kilim", style: "kilim", n: 2, bw: 11, pal: { b: "#5e6e4a", g: "#e2d6b4", f: "#8fa07a", m: "#c79a5a", a: "#a4583e", e: "#ece0c0", fr: "#e2d6b4" } },
+  ];
+  const bakeRug = (o, cx, cy, wf, wn, h, depth = 150) => o.style === "braided" ? braidRug(cx, cy, (wf + wn) / 4, h / 2, o.cols, 9)
+    : rugW({ style: o.style, n: o.n || 3, bw: o.bw || 12, depth, motif: o.motif, pal: o.pal }, cx, cy, wf, wn, h);
   function kilim(cx, y0, y1, wTop, wBot, c) {
     const lerp = (t, side) => [cx + side * (wTop + (wBot - wTop) * t) / 2, y0 + (y1 - y0) * t];
     const quad = (t0, t1, inset, fill, extra = "") => {
@@ -471,9 +481,9 @@
             `<path d="M${cr(1.6)} L${cr(6.6)}" stroke="#8a5a3a" stroke-width="1.1" stroke-linecap="round"/><path d="M${lx - 8.4},${ly - 2} l-1.4,1 M${lx + 6},${ly - 7.6} l1,-1.4" stroke="#4a3424" stroke-width="1" stroke-linecap="round"/>`; }).join("");
     }
     return `<path d="M24,408 L22,424 M136,408 L138,424" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M24,408 L22,424 M136,408 L138,424" stroke="#4a4a48" stroke-width="2.4" stroke-linecap="round"/>` +
-      // a copper kettle on the hob
-      `<path d="M92,250 C88,232 124,232 120,250Z" fill="#b87048" ${S(1.6)}/><path d="M96,236 C98,224 114,224 116,236" fill="none" ${S(1.8)}/><path d="M120,246 L132,238" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M120,246 L132,238" stroke="#b87048" stroke-width="1.8" stroke-linecap="round"/><path d="M96,240 Q100,236 104,238" stroke="#d8a874" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
       `<path d="M14,262 L20,250 H140 L146,262Z" fill="${o.l}" ${S(1.8)}/><ellipse cx="50" cy="256" rx="14" ry="3" fill="#4a4a48"/><ellipse cx="106" cy="256" rx="14" ry="3" fill="#4a4a48"/>` +
+      // a copper kettle standing on the right burner (drawn over the hob, its foot on the burner)
+      `<g transform="translate(0 8)"><ellipse cx="106" cy="250" rx="13" ry="2.4" fill="#3a2a1a" opacity=".25"/><path d="M92,250 C88,232 124,232 120,250Z" fill="#b87048" ${S(1.6)}/><path d="M113,236 C118,240 119,246 117,250 H120 C122,244 120,238 116,235Z" fill="#3a2a1a" opacity=".14"/><path d="M96,236 C98,224 114,224 116,236" fill="none" ${S(1.8)}/><path d="M120,246 L132,238" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M120,246 L132,238" stroke="#b87048" stroke-width="1.8" stroke-linecap="round"/><path d="M96,240 Q100,236 104,238" stroke="#d8a874" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="106" cy="233.6" rx="5" ry="1.6" fill="#c98a5a" ${S(1.1)}/></g>` +
       `<rect x="14" y="262" width="132" height="148" rx="3" fill="${o.c}" ${S(2.2)}/><rect x="16" y="264" width="6" height="144" fill="${o.l}"/><rect x="132" y="264" width="12" height="144" fill="${o.d}"/>` +
       [40, 62, 84, 106].map((x) => `<circle cx="${x}" cy="274" r="3.4" fill="#c9a050" ${S(1.3)}/>`).join("") +
       `<rect x="30" y="284" width="100" height="5" rx="2.5" fill="#c9a050" ${S(1.4)}/>` +
@@ -553,10 +563,10 @@
 
   // ---------- the cupcakes, in the refined style (the activity's parts, and every flavour for the display case) ----------
   const LINERS = [
-    { id: "pink", name: "Madder", c: "#c98478", d: "#ad6a5f" }, { id: "mint", name: "Sage", c: "#a3b58e", d: "#8a9c76" }, { id: "butter", name: "Mustard", c: "#d4a843", d: "#b8902f" },
-    { id: "sky", name: "Dusty Blue", c: "#7d97b5", d: "#66809e" }, { id: "lilac", name: "Plum", c: "#a8879c", d: "#8a6a80" }, { id: "cocoa", name: "Walnut", c: "#8a5a3a", d: "#6e4630" },
+    { id: "pink", name: "Madder", c: "#c98478", d: "#ad6a5f", pat: "dot", pc: "#f5ecd6" }, { id: "mint", name: "Sage", c: "#a3b58e", d: "#8a9c76", pat: "flower", pc: "#f5ecd6" }, { id: "butter", name: "Mustard", c: "#d4a843", d: "#b8902f", pat: "heart", pc: "#b8643e" },
+    { id: "sky", name: "Dusty Blue", c: "#7d97b5", d: "#66809e", pat: "star", pc: "#f5ecd6" }, { id: "lilac", name: "Plum", c: "#a8879c", d: "#8a6a80", pat: "lace", pc: "#efe4cc" }, { id: "cocoa", name: "Walnut", c: "#8a5a3a", d: "#6e4630", pat: "diamond", pc: "#d4a843" },
   ];
-  const LX = { linen: { c: "#efe4cc", d: "#d0c19c" }, kraft: { c: "#c49a6c", d: "#a67c50" }, indigo: { c: "#4f6688", d: "#3e5374" } };
+  const LX = { linen: { c: "#efe4cc", d: "#d0c19c", pat: "dot", pc: "#c98478" }, kraft: { c: "#c49a6c", d: "#a67c50", pat: "stitch", pc: "#8a5a3a" }, indigo: { c: "#4f6688", d: "#3e5374", pat: "star", pc: "#ecd28a" } };
   const FROSTS = [
     { id: "vanilla", name: "Vanilla", c: "#f2e6c8", d: "#d8c8a0" }, { id: "strawberry", name: "Strawberry", c: "#e2a69a", d: "#c98478" }, { id: "chocolate", name: "Chocolate", c: "#8a5a3a", d: "#6e4630" },
     { id: "mint", name: "Mint", c: "#b9cfa6", d: "#97b080" }, { id: "lemon", name: "Lemon", c: "#ecd28a", d: "#d4b45e" }, { id: "blueberry", name: "Blueberry", c: "#a6b5d2", d: "#8396b8" },
@@ -594,6 +604,35 @@
       `<path d="M-10,-46 C-12,-55 -2,-60 2,-56 C8,-58 12,-52 9,-46 C3,-47 -4,-47 -10,-46Z" fill="${f.c}"/>` + sh("M-10,-46 C-10,-48 -8,-50 -6,-49 C-1,-48 4,-48 7,-49 C9,-49 9,-47 9,-46 C3,-47 -4,-47 -10,-46Z") +
         `<path d="M-6,-53 C-4,-55 -2,-55 -1,-54" ${hi}/><path d="M2,-56 C4,-60 1,-63 -1,-62" fill="none" ${SK(1.6)}/><path d="M-10,-46 C-12,-55 -2,-60 2,-56 C8,-58 12,-52 9,-46" fill="none" ${SK(1.8)}/>`];
   }
+  // a liner's little print, one motif in the middle of each pleat, two rows (offset), never stripes
+  function linerPrint(l) {
+    if (!l.pat) return "";
+    const c = l.pc, w = f1(.8 / CUPK * 1.6), at = (t, y) => { const hw = 23 - (y + 24) / 24 * 4; return -hw + t * 2 * hw; };
+    if (l.pat === "lace") { let d = ""; for (let i = 0; i < 9; i++) { const x = -21 + i * 5.25; d += `<path d="M${f1(x - 2.6)},-19 A2.6,2.6 0 0 0 ${f1(x + 2.6)},-19" fill="${c}"/><circle cx="${f1(x)}" cy="-19.6" r=".7" fill="${l.d}"/>`; } return `<path d="M-22.4,-19.6 H22.4" stroke="${c}" stroke-width="1.4"/>` + d; }
+    if (l.pat === "stitch") return `<path d="M-21.6,-15 H21.6 M-20.4,-7 H20.4" stroke="${c}" stroke-width="${f1(1.1 / CUPK * 1.6)}" stroke-dasharray="2.4 2" opacity=".8"/>`;
+    let out = "";
+    [[-17, 0], [-7, .5]].forEach(([y, off]) => {
+      for (let i = 0; i < 6; i++) {
+        const t = (i + .5 + off) / 6; if (t > .97) continue; const x = at(t, y);
+        if (l.pat === "dot") out += `<circle cx="${f1(x)}" cy="${y}" r="1.5" fill="${c}"/>`;
+        else if (l.pat === "flower") out += [0, 72, 144, 216, 288].map((a) => `<circle cx="${f1(x + 1.3 * Math.sin(a * Math.PI / 180))}" cy="${f1(y - 1.3 * Math.cos(a * Math.PI / 180))}" r=".85" fill="${c}"/>`).join("") + `<circle cx="${f1(x)}" cy="${y}" r=".6" fill="#e8a33a"/>`;
+        else if (l.pat === "heart") out += `<path d="M${f1(x)},${y + 1.8} C${f1(x - 3)},${y - .4} ${f1(x - 1.8)},${y - 2.8} ${f1(x)},${y - 1.3} C${f1(x + 1.8)},${y - 2.8} ${f1(x + 3)},${y - .4} ${f1(x)},${y + 1.8}Z" fill="${c}"/>`;
+        else if (l.pat === "star") out += `<path d="${starPath(x, y, 2.3)}" fill="${c}"/>`;
+        else if (l.pat === "diamond") out += `<path d="M${f1(x)},${y - 2.2} L${f1(x + 1.6)},${y} L${f1(x)},${y + 2.2} L${f1(x - 1.6)},${y}Z" fill="${c}" stroke="${l.d}" stroke-width="${w}"/>`;
+      }
+    });
+    return out;
+  }
+  // Racer's strawberry (racer/js/treasures.js), ported in flat tones: a plump berry, a shade side, pale seeds, a shine,
+  // its leafy cap and stem. In racer's 100 box, scaled onto the frosting (the tip at 0,-54)
+  const BERRY = (k = .26, y = -54) => `<g transform="translate(${f1(-50 * k)} ${f1(y - 90 * k)}) scale(${k})">` +
+    `<path d="M50,90 C26,82 12,58 17,41 C21,27 37,24 50,29 C63,24 79,27 83,41 C88,58 74,82 50,90Z" fill="#e0645a"/>` +
+    `<path d="M50,90 C74,82 88,58 83,41 C80,32 74,28 66,27 C76,42 76,68 50,90Z" fill="#c44e46"/>` +
+    `<path d="M50,90 C26,82 12,58 17,41 C21,27 37,24 50,29 C63,24 79,27 83,41 C88,58 74,82 50,90Z" fill="none" ${SK(1.5 / k)}/>` +
+    [[33, 44, -23], [50, 42, 0], [67, 44, 23], [27, 58, -29], [42, 56, -11], [58, 56, 11], [73, 58, 29], [36, 70, -17], [50, 70, 0], [64, 70, 17], [50, 82, 0]].map(([x, yy, a]) => `<ellipse cx="${x}" cy="${yy}" rx="2.6" ry="3.8" fill="#f2d98a" transform="rotate(${a} ${x} ${yy})" stroke="#b8643e" stroke-width="1.4"/>`).join("") +
+    `<ellipse cx="30" cy="42" rx="4.5" ry="8" fill="#fff3e6" opacity=".85" transform="rotate(29 30 42)"/>` +
+    [[36, 28, 13, 5.5, -20], [64, 28, 13, 5.5, 20], [44, 24, 5.5, 10, -29], [56, 24, 5.5, 10, 29]].map(([x, yy, rx, ry, a]) => `<ellipse cx="${x}" cy="${yy}" rx="${rx}" ry="${ry}" fill="#7fb86e" transform="rotate(${a} ${x} ${yy})" ${SK(1.2 / k)}/>`).join("") +
+    `<ellipse cx="50" cy="27" rx="9" ry="5" fill="#7fb86e"/><path d="M50,24 Q50,14 55,9" fill="none" stroke="${INK}" stroke-width="${f1(3.4 / k / CUPK)}" stroke-linecap="round"/><path d="M50,24 Q50,14 55,9" fill="none" stroke="#5f9a52" stroke-width="${f1(1.5 / k / CUPK)}" stroke-linecap="round"/></g>`;
   // the parts of a cupcake, standing on 0,0 (about 52 wide and 62 tall)
   const cupParts = {
     liner: (l) => {
@@ -601,8 +640,9 @@
         if (i % 2) pl += `<path d="M${f1(t0)},-23.5 L${f1(t1)},-23.5 L${f1(b1)},-.5 L${f1(b0)},-.5Z" fill="${l.d}" opacity=".55"/>`; }
       return `<path d="M-19,0 L-23,-24 H23 L19,0Z" fill="${l.c}"/>${pl}` +
         `<path d="M-14.7,-1 L-17.3,-23 M-8.3,-1 L-9.7,-23 M-2,-1 L-2.2,-23 M4.3,-1 L4.9,-23 M10.6,-1 L12.3,-23" stroke="${l.d}" stroke-width="${f1(1.1 / CUPK * 1.6)}" stroke-linecap="round" opacity=".7"/>` +
+        linerPrint(l) +
         `<path d="M10,-23.4 H22.6 L18.8,-.6 H8.8Z" fill="#3a2a1a" opacity=".12"/><path d="M-22.6,-21.5 H22.6" stroke="#fff8e8" stroke-width="${f1(1.4 / CUPK * 1.6)}" opacity=".35"/>` +
-        `<path d="M-19,0 L-23,-24 H23 L19,0Z" fill="none" ${SK(1.8)}/>`;
+        `<path d="M-19.4,-2.6 H19.4" stroke="${l.d}" stroke-width="${f1(2 / CUPK * 1.6)}" opacity=".8"/><path d="M-19,0 L-23,-24 H23 L19,0Z" fill="none" ${SK(1.8)}/>`;
     },
     frost: (f) => f.id === "muffin"
       ? `<path d="M-25,-22 C-28,-46 28,-46 25,-22 C14,-19 -14,-19 -25,-22Z" fill="#c98a52" ${SK(1.8)}/><path d="M-14,-34 l3,1 M2,-38 l3,1 M10,-30 l3,1 M-4,-28 l3,1" stroke="#8a5a3a" stroke-width="2" stroke-linecap="round"/><path d="M-19,-30 C-17,-37 -10,-40 -4,-41" fill="none" stroke="#d8a874" stroke-width="2.2" stroke-linecap="round"/>`
@@ -618,16 +658,32 @@
       }).join("");
     },
     topper: (t) => {
-      if (t.id === "strawberry") return `<path d="M0,-55 C7,-57 11,-62 10,-67 C9,-73 4,-74 0,-71 C-4,-74 -9,-73 -10,-67 C-11,-62 -7,-57 0,-55Z" fill="#c8453c" ${SK(1.5)}/><path d="M-5,-71 L-2,-74 L0,-70 L2,-74 L5,-71" fill="#6e9a52" ${SK(1.2)}/><path d="M-4,-64 l1,-1 M3,-66 l1,-1 M0,-60 l1,-1" stroke="#ecd28a" stroke-width="${f1(1.4 / CUPK)}" stroke-linecap="round"/>`;
-      if (t.id === "star") return `<path d="M0,-56 V-60" ${SK(1.5)}/><path d="${starPath(0, -66, 8)}" fill="#e8a33a" ${SK(1.5)}/>`;
-      if (t.id === "heart") return `<path d="M0,-55 C-9,-61 -7,-70 0,-66 C7,-70 9,-61 0,-55Z" fill="#d9574a" ${SK(1.5)}/>`;
-      if (t.id === "candle") return `<rect x="-2.6" y="-72" width="5.2" height="16" rx="1" fill="#8fb8d8" ${SK(1.3)}/><path d="M-2.6,-62 L2.6,-66" stroke="#f5ecd6" stroke-width="${f1(1.4 / CUPK)}"/><path d="M0,-73 C-3,-76 -1,-80 0,-82 C1,-80 3,-76 0,-73Z" fill="#e8a33a" ${SK(1.2)}/>`;
-      if (t.id === "flower") return [0, 72, 144, 216, 288].map((a) => `<ellipse cx="${(4.6 * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(-62 - 4.6 * Math.cos(a * Math.PI / 180)).toFixed(1)}" rx="3.4" ry="3.4" fill="#f5ecd6" ${SK(1.2)}/>`).join("") + `<circle cx="0" cy="-62" r="2.8" fill="#e8a33a" ${SK(1)}/>`;
+      const lw = (w) => f1(w / CUPK);
+      if (t.id === "strawberry") return BERRY(.26, -53);
+      // a sugar star on a little pick: a piped line round the inside, its lower right in shade
+      if (t.id === "star") return `<path d="M0,-55 V-60" ${SK(1.5)}/><path d="${starPath(0, -66, 8.6)}" fill="#e8a33a"/><path d="M0,-66 L8.2,-68.7 L4,-63.4 L5.1,-59 L0,-61.8Z" fill="#c9862a"/><path d="${starPath(0, -66, 8.6)}" fill="none" ${SK(1.5)}/>` +
+        `<path d="${starPath(0, -66, 5.2)}" fill="none" stroke="#f5ecd6" stroke-width="${lw(1.1)}" stroke-linejoin="round"/>`;
+      // a sugar heart: a shade side, a piped edge, a shine
+      if (t.id === "heart") return `<path d="M0,-54 C-10,-60 -8,-71 0,-66 C8,-71 10,-60 0,-54Z" fill="#d9574a"/><path d="M0,-54 C10,-60 8,-71 2,-68 C6,-64 5,-58 0,-54Z" fill="#b8453c"/><path d="M0,-54 C-10,-60 -8,-71 0,-66 C8,-71 10,-60 0,-54Z" fill="none" ${SK(1.5)}/>` +
+        `<path d="M0,-57 C-6.6,-61 -5.6,-67.6 0,-64.2 C5.6,-67.6 6.6,-61 0,-57Z" fill="none" stroke="#f2b3a8" stroke-width="${lw(1)}"/><path d="M-5,-65 C-4.6,-67 -3,-68 -1.6,-67.4" fill="none" stroke="#fff3e6" stroke-width="${lw(1.4)}" stroke-linecap="round"/>`;
+      // a birthday candle: twisted colour round it, a drip of wax, the wick, a flame with a bright heart (no glow)
+      if (t.id === "candle") return `<rect x="-2.8" y="-72" width="5.6" height="17" rx="1" fill="#efe4cc"/><path d="M-2.8,-58 L2.8,-61.4 V-58.6 L-2.8,-55.2Z M-2.8,-64 L2.8,-67.4 V-64.6 L-2.8,-61.2Z M-2.8,-70 L2.8,-72 V-70.6 L-2.8,-67.2Z" fill="#7d97b5"/>` +
+        `<path d="M-2.8,-72 H2.8 V-70 C2.8,-68.4 1.6,-68.4 1.6,-70 C1.6,-69 .4,-69 .4,-70.4" fill="#efe4cc"/><rect x="-2.8" y="-72" width="5.6" height="17" rx="1" fill="none" ${SK(1.3)}/><path d="M0,-72 V-74.6" stroke="${INK}" stroke-width="${lw(1.2)}" stroke-linecap="round"/>` +
+        `<path d="M0,-74 C-3.6,-76.4 -2.4,-81 0,-84 C2.4,-81 3.6,-76.4 0,-74Z" fill="#e8a33a" ${SK(1.2)}/><path d="M0,-75.6 C-1.4,-76.6 -1,-78.6 0,-80 C1,-78.6 1.4,-76.6 0,-75.6Z" fill="#f6e0a0"/>`;
+      // a sugar flower: five pointed petals, a gold middle, two little leaves under it
+      if (t.id === "flower") return leafR(-3, -57, -160, .8, GR.mid) + leafR(3, -57, -20, .8, GR.light) +
+        [0, 72, 144, 216, 288].map((a) => `<path d="M0,-62 C-3,-64 -3.4,-68 0,-70.4 C3.4,-68 3,-64 0,-62Z" fill="#f5ecd6" transform="rotate(${a} 0 -62)" ${SK(1.1)}/>`).join("") +
+        [36, 108, 180, 252, 324].map((a) => `<path d="M0,-62 L0,-66" stroke="#e2c9a8" stroke-width="${lw(.9)}" transform="rotate(${a - 36} 0 -62)"/>`).join("") + `<circle cx="0" cy="-62" r="2.4" fill="#e8a33a" ${SK(1)}/>`;
       if (t.id === "leaf") return leafR(-2, -56, -60, 1, GR.mid) + leafR(0, -56, -120, .8, GR.light);
-      if (t.id === "crown") return `<path d="M-9,-56 L-10,-68 L-5,-62 L0,-71 L5,-62 L10,-68 L9,-56Z" fill="#c9a050" ${SK(1.5)}/><circle cx="0" cy="-60" r="1.8" fill="#d9574a"/>`;
+      // a little gold crown: a band with a piped line and three jewels
+      if (t.id === "crown") return `<path d="M-9,-56 L-10,-68 L-5,-62 L0,-71 L5,-62 L10,-68 L9,-56Z" fill="#d4a843"/><path d="M4,-56 L5,-62 L10,-68 L9,-56Z" fill="#b8902f"/><path d="M-9,-56 L-10,-68 L-5,-62 L0,-71 L5,-62 L10,-68 L9,-56Z" fill="none" ${SK(1.5)}/>` +
+        `<path d="M-9,-59.4 H9" stroke="#f5ecd6" stroke-width="${lw(1)}"/><circle cx="0" cy="-63" r="1.7" fill="#d9574a" ${SK(.8)}/><circle cx="-10" cy="-68.6" r="1.2" fill="#7d97b5" ${SK(.7)}/><circle cx="10" cy="-68.6" r="1.2" fill="#7d97b5" ${SK(.7)}/>`;
       if (t.id === "horn") return `<path d="M-5,-55 L0,-76 L5,-55Z" fill="#f5ecd6" ${SK(1.5)}/><path d="M-3.6,-60 L3.4,-62 M-2.4,-65 L2.4,-67 M-1.2,-70 L1.2,-71" stroke="#e8a33a" stroke-width="${f1(1.4 / CUPK)}" stroke-linecap="round"/>`;
       if (t.id === "none") return "";
-      return `<path d="M0,-60 C2,-66 5,-69 9,-70" fill="none" stroke="#5d8a50" stroke-width="${f1(1.8 / CUPK)}" stroke-linecap="round"/><circle cx="0" cy="-58" r="5.2" fill="#c8453c" ${SK(1.5)}/><path d="M-3,-60 Q-2,-62 0,-62" stroke="#e2a69a" stroke-width="${f1(1.4 / CUPK)}" fill="none" stroke-linecap="round"/>`;
+      // a glacé cherry: a dimple where the stem goes in, a shade side, a shine, a stem with a little leaf
+      return `<path d="M.4,-62.6 C1.6,-67 4,-70 8.6,-72" fill="none" stroke="${INK}" stroke-width="${lw(3.2)}" stroke-linecap="round"/><path d="M.4,-62.6 C1.6,-67 4,-70 8.6,-72" fill="none" stroke="#6e9a52" stroke-width="${lw(1.5)}" stroke-linecap="round"/>` + leafR(5.4, -70.4, -40, .55, GR.mid) +
+        `<path d="M0,-62.4 C-4,-64.6 -7,-61 -6.6,-58 C-6.2,-54.6 -3.4,-52.6 0,-52.6 C3.4,-52.6 6.2,-54.6 6.6,-58 C7,-61 4,-64.6 0,-62.4Z" fill="#c8453c"/><path d="M0,-52.6 C3.4,-52.6 6.2,-54.6 6.6,-58 C6.8,-60 5.6,-62 4,-62.6 C5,-59 3.6,-54.6 0,-52.6Z" fill="#a8382f"/>` +
+        `<path d="M0,-62.4 C-4,-64.6 -7,-61 -6.6,-58 C-6.2,-54.6 -3.4,-52.6 0,-52.6 C3.4,-52.6 6.2,-54.6 6.6,-58 C7,-61 4,-64.6 0,-62.4Z" fill="none" ${SK(1.4)}/><path d="M-4.2,-59.4 C-4,-61 -3,-61.8 -2,-61.8" fill="none" stroke="#f2b3a8" stroke-width="${lw(1.4)}" stroke-linecap="round"/>`;
     },
   };
   function starPath(x, y, r) { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1); } return d + "Z"; }
@@ -636,12 +692,16 @@
 
   // a cake stand with a cupcake on it: its middle at x, the stand's foot on y; Two by Two's own cupcake drawing on it
   // where each Two by Two cupcake drawing's liner ends (a share of the picture's height), measured from the art, so every one sits on its stand
-  const CAKE_FOOT = [.804, .933, .95, .912, .967, .963, .971, .971, .958, .954, .975];
+  const CAKE_FOOT = [.804, .933, .95, .912, .967, .963, .971, .971, .958, .954, .975, .967, .958, .967];
+  // how wide each drawing's liner is (a share of the picture's width, measured just above its foot): every cupcake is
+  // scaled so its liner is LINER_W wide, so they all stand the same size on their stands (they were up to 20% apart)
+  const CAKE_LW = [.4375, .4542, .4625, .4708, .4792, .4875, .4625, .4875, .5042, .5042, .4292, .4958, .5208, .4708], LINER_W = 28;
   function stand(cake, x, y, k = 1, mine = "") {
     const u = cake && !cake.mine ? cakeUrl(cake.art) : "";
     return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-11,0 C-11,-5 -4,-7 -3.4,-13 H3.4 C4,-7 11,-5 11,0Z" fill="#efe4cc" ${S(1.6)}/>` +
       `<path d="M-27,-18 H27 L25,-13 H-25Z" fill="#efe4cc" ${S(1.6)}/><path d="M4,-13 H25 L27,-18 H18Z" fill="#3a2a1a" opacity=".1"/>` +
-      (u ? `<ellipse cx="0" cy="-17.6" rx="15" ry="2" fill="#5a3e2a" opacity=".2"/><image href="${u}" x="-30" y="${f1(-17.4 - 60 * (CAKE_FOOT[cake.art] || .95))}" width="60" height="60"/>` : cake && cake.mine ? `<g transform="translate(0 -18) scale(.86)">${mine}</g>` : "") + `</g>`;
+      (u ? (() => { const z = 60 * LINER_W / 60 / (CAKE_LW[cake.art] || .47); return `<ellipse cx="0" cy="-17.6" rx="15" ry="2" fill="#5a3e2a" opacity=".2"/><image href="${u}" x="${f1(-z / 2)}" y="${f1(-17.4 - z * (CAKE_FOOT[cake.art] || .95))}" width="${f1(z)}" height="${f1(z)}"/>`; })()
+        : cake && cake.mine ? `<ellipse cx="0" cy="-17.6" rx="15" ry="2" fill="#5a3e2a" opacity=".2"/><g transform="translate(0 -17.6) scale(.7)">${mine}</g>` : "") + `</g>`;
   }
   // Cake Stacks' showcase cakes, the big ones its win show reveals (cake-stacks/js/candle.js, CAKE_WIN.art), each on its
   // own cake stand: w = which flavour (Strawberry, Black Forest, Blueberry, Lemon, Honey Cake), n = tiers
@@ -718,9 +778,10 @@
     s += `<path d="M14,198 H142 L148,206 H8Z" fill="${FRAME.l}" ${S(1.6)}/><rect x="8" y="206" width="140" height="7" rx="1" fill="${FRAME.c}" ${S(1.6)}/>` + dimP("M10,213 H146 L142,220 H14Z", .14);
     s += potPlant(44, 202, .85, "#b87048", "herb");
     // a basket of fresh bread on the sill
-    s += shadowE(80, 203, 22, 2.2) + `<g transform="translate(${f1(80 - 286 * .58)} ${f1(203 - 470 * .58)}) scale(.58)">` + `<path d="M252,470 L256,446 H316 L320,470Z" fill="${HONEY.c}" ${S(1.7)}/><path d="M256,456 H318 M258,464 H318" stroke="${HONEY.d}" stroke-width="1.5"/>` +
+    s += shadowE(80, 203, 22, 2.2) + `<g transform="translate(${f1(80 - 286 * .58)} ${f1(203 - 470 * .58)}) scale(.58)">` +
       `<g transform="rotate(-24 270 444)"><rect x="252" y="436" width="44" height="12" rx="6" fill="#d4a04e" ${S(1.5)}/><path d="M260,440 l4,4 M270,439 l4,4 M280,439 l4,4" stroke="#a8743f" stroke-width="1.5" stroke-linecap="round"/></g>` +
-      `<ellipse cx="300" cy="444" rx="15" ry="10" fill="#c98a52" ${S(1.5)}/><path d="M292,440 Q300,436 308,440" stroke="#8a5a3a" stroke-width="1.5" fill="none"/><path d="M252,446 H320" ${S(1.6)}/></g>`;
+      `<ellipse cx="300" cy="444" rx="15" ry="10" fill="#c98a52" ${S(1.5)}/><path d="M292,440 Q300,436 308,440" stroke="#8a5a3a" stroke-width="1.5" fill="none"/>` +
+      `<path d="M252,470 L255,448 C274,451 298,451 317,448 L320,470Z" fill="${HONEY.c}" ${S(1.7)}/><path d="M256,458 H318 M258,465 H318" stroke="${HONEY.d}" stroke-width="1.5"/><path d="M262,451 V469 M276,452 V470 M290,452 V470 M304,451 V469" stroke="${HONEY.d}" stroke-width="1" opacity=".6"/></g>`;
     s += `<path d="M110,202 V188 H124 V202Z" fill="#efe4cc" ${S(1.5)}/><path d="M110,193 H124" stroke="#4f6688" stroke-width="2.2"/><path d="M124,191 C130,191 130,199 124,199" fill="none" ${S(1.5)}/>`;
     // the curtains, tied back, stirring a little; the valance over them (tap to change it)
     const tie = (x0, x1, hx) => `<path d="M${x0},145 C${x0 + (x1 - x0) * .3},141 ${x0 + (x1 - x0) * .7},141 ${x1},145 V152 C${x0 + (x1 - x0) * .7},148 ${x0 + (x1 - x0) * .3},148 ${x0},152Z" fill="#b8643e" ${S(1.2)}/>` +
@@ -764,12 +825,12 @@
       `<path d="M${T0 + 22},${SY - 12} V${SY - 2}" stroke="#3a2a1a" stroke-width="3" opacity=".12"/>` + shadowE(T0 + 14, SY, 15, 1.6);
 
     // the apron on its peg (tap to change)
-    s += `<g data-slot="apron" data-hop="apron"><g class="${anim}rm-sway">${apron(ap, pA, 360, 236, .7)}</g></g>`;
+    s += `<g data-slot="apron" data-hop="apron"><g class="${anim}rm-sway">${apron(ap, pA, 366, 207, .68)}</g></g>`;
 
     // the floor, the skirting
     s += `<g data-slot="floor">${floorR(fl, 0, FLOOR, W, H - FLOOR)}</g>`;
     s += `<rect x="-2" y="${FLOOR - 9}" width="${W + 4}" height="10" fill="${WOOD.c}" ${S(1.6)}/><path d="M0,${FLOOR - 7} H${W}" stroke="${WOOD.l}" stroke-width="1.6"/>`;
-    s += rugW({ style: "kilim", n: 2, bw: 11, depth: 150, pal: { b: "#7e4a38", g: "#e0d2b0", f: "#5f6e82", m: "#c4a066", a: "#a65e48", e: "#e6d8b8", fr: "#e0d2b0" } }, 108, 531, 168, 222, 114);
+    s += `<g data-slot="rug" data-hop="rug">${bakeRug(api.pick("rug"), 108, 531, 168, 222, 114)}</g>`;
 
     // the oven (tap to change it), and Sunny Slice's pizza peel leaning on it
     s += shadowE(80, 424, 72, 6) + `<g data-slot="oven" data-hop="oven">${oven(ov, api, anim)}</g>`;
@@ -1010,6 +1071,7 @@
   const potTile = (o, api) => teapot(o, api.uid("pt"), 41, 72, .34);
   const tinsTile = (o) => tinSet(o, 40, 66, .5, 24);
   const tcakeTile = (o) => tableCake(o, 40, 76, 78);
+  const rugTile = (o) => bakeRug(o, 40, 42, 52, 74, 52, 60);
 
   // three stands; options are read when asked, so they follow the cupcakes found (a getter)
   const standSlot = (n) => ({ id: `stand${n}`, label: ["Left Stand", "Middle Stand", "Right Stand"][n - 1], tile: cakeTile, pickTitle: "Pick a cupcake for this stand",
@@ -1051,6 +1113,7 @@
       { id: "wall", label: "Wall", options: WALLS, tile: wallTile, pickTitle: "Pick your wall" },
       { id: "floor", label: "Floor", options: FLOORS, tile: floorTile, pickTitle: "Pick your floor" },
       { id: "awning", label: "Valance", options: AWNINGS, tile: awningTile, pickTitle: "Pick the valance over the window" },
+      { id: "rug", label: "Rug", options: RUGS, tile: rugTile, pickTitle: "Pick your rug" },
       // the cupcake you decorate (the activity), saved as hidden picks
       { id: "dLiner", hidden: true, label: "Liner", options: LINERS, tile: () => "" }, { id: "dFrost", hidden: true, label: "Frosting", options: FROSTS, tile: () => "" },
       { id: "dSprinkle", hidden: true, label: "Sprinkles", options: SPRINKLES, tile: () => "" }, { id: "dTopper", hidden: true, label: "Topper", options: TOPPERS, tile: () => "" },
@@ -1060,7 +1123,7 @@
     groups: [
       { id: "display", label: "Display", slots: ["stand1", "stand2", "stand3", "cake", "treat"] },
       { id: "kitchen", label: "Kitchen", slots: ["oven", "teapot", "tins", "bowl", "apron"] },
-      { id: "room", label: "Room", slots: ["wall", "floor", "awning", "shelves"] },
+      { id: "room", label: "Room", slots: ["wall", "floor", "rug", "awning", "shelves"] },
     ],
     draw,
   });
