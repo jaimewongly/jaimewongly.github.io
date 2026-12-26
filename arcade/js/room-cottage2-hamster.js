@@ -120,13 +120,24 @@
     s += `<rect x="-4" y="192" width="398" height="12" fill="${P.walnut}" ${T(2)}/><path d="M-4,194 H394" stroke="${P.oakL}" stroke-width="2" opacity=".7"/>`;
     // the window, right: a walnut frame with depth, the hills outside, a sill
     s += `<rect x="232" y="-206" width="140" height="196" rx="4" fill="${P.walnut}" ${T(2.2)}/><rect x="242" y="-196" width="120" height="176" fill="${P.sky}"/>` +
-      `<path d="M242,-80 C270,-100 320,-90 362,-108 V-20 H242Z" fill="${P.hills}"/><path d="M242,-52 C290,-72 330,-56 362,-70 V-20 H242Z" fill="#86ab80"/>` +
-      `<path d="M262,-160 C272,-170 290,-168 294,-158 C304,-160 308,-148 298,-144 H260 C252,-146 254,-158 262,-160Z" fill="${P.paper}"/>` +
+      // the view, as in the bedroom's window: far blue-green hills with slim cypresses, a furrowed field, a hedge and fence, a tree
+      `<path d="M242,-96 C262,-112 292,-108 312,-104 C332,-114 350,-112 362,-108 V-20 H242Z" fill="#a9c3ae"/>` +
+      [[252, -98, 6], [260, -99, 5], [326, -106, 6], [336, -107, 7], [348, -105, 5]].map(([x, y, r]) => `<path d="M${x},${y} C${x - r * .7},${y - r * .8} ${x - r * .6},${y - r * 2.6} ${x},${y - r * 3.4} C${x + r * .6},${y - r * 2.6} ${x + r * .7},${y - r * .8} ${x},${y}Z" fill="#8aab90"/><path d="M${x},${y} C${x + r * .7},${y - r * .8} ${x + r * .6},${y - r * 2.6} ${x},${y - r * 3.4}Z" fill="#7a9a80"/>`).join("") +
+      `<path d="M242,-82 Q290,-98 330,-88 T362,-92 V-20 H242Z" fill="#a3bd8a"/>` + [-74, -66, -58].map((y, i) => `<path d="M242,${y} Q${296 + i * 6},${y - 10} 362,${y - 4}" fill="none" stroke="#8ea874" stroke-width="1.6" opacity=".8"/>`).join("") +
+      `<path d="M242,-50 C262,-56 290,-54 312,-52 C330,-56 348,-56 362,-53 V-42 H242Z" fill="#5f7d4c"/><path d="M242,-44 Q300,-50 362,-46 V-20 H242Z" fill="#7d9a64"/>` +
+      `<path d="M242,-40 L362,-44 M242,-33 L362,-37" stroke="#c4b294" stroke-width="2"/>` + [250, 274, 298, 322, 346].map((x, i) => `<path d="M${x},${-28 - i} V${-44 - i}" stroke="#a8977a" stroke-width="2.6" stroke-linecap="round"/>`).join("") +
+      // the tree: a forked trunk, a crown of small unoutlined leaves in three tones (lit upper left), its shadow
+      `<ellipse cx="334" cy="-56" rx="15" ry="2.4" fill="#3a2a1a" opacity=".18"/><path d="M333,-56 C334,-64 332,-68 334,-74 M334,-68 C338,-71 341,-73 343,-76 M333,-67 C329,-70 327,-72 325,-75" fill="none" stroke="#6a5240" stroke-width="2.6" stroke-linecap="round"/>` +
+      (() => { let t = `<path d="M318,-78 C316,-90 326,-98 334,-97 C344,-98 352,-90 350,-78 C346,-70 322,-70 318,-78Z" fill="#4f6a40"/>`, kk = 5; const rn = () => (kk = (kk * 9301 + 49297) % 233280) / 233280;
+        for (let i = 0; i < 34; i++) { const a = rn() * Math.PI * 2, d = Math.sqrt(rn()), x = 334 + Math.cos(a) * 15 * d, y = -84 + Math.sin(a) * 11 * d, lit = -(Math.cos(a) + Math.sin(a)) * .7 * d + (rn() - .5) * .4;
+          t += `<path d="M0,0 C1.6,-1.8 4.4,-1.8 6,0 C4.4,1.8 1.6,1.8 0,0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a * 57.3).toFixed(0)})" fill="${lit > .3 ? "#8fb46c" : lit > -.2 ? "#6e9a52" : "#4f7a45"}"/>`; }
+        return t; })() +
+      [[268, -168, 1], [326, -176, .8]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-16,4 C-20,4 -20,-3 -14,-3 C-14,-10 -5,-12 -1,-7 C2,-13 12,-12 13,-5 C19,-6 21,3 15,4Z" fill="#f2f5ef"/><path d="M-16,4 C-8,6 8,6 15,4 C12,1 -12,1 -16,4Z" fill="#d6e0dc"/></g>`).join("") +
       `<path d="M302,-196 V-20 M242,-108 H362" stroke="${P.walnut}" stroke-width="7"/><rect x="242" y="-196" width="120" height="176" fill="none" ${T(1.8)}/>` +
       `<path d="M248,-190 L266,-190 L248,-158Z" fill="${P.gleam}" opacity=".75"/>` +
       `<path d="M222,-12 H382 L376,4 H228Z" fill="${P.oakL}" ${T(2)}/><path d="M228,4 H376" stroke="${P.oakS}" stroke-width="2"/>` +
       // on the sill: a pot of marigolds and a little jar
-      `<path d="M252,-12 L256,-34 H280 L284,-12Z" fill="${P.terra}" ${T(1.8)}/><path d="M254,-34 H282" ${T(1.8)}/>` +
+      `<path d="M255,-12 L257,-32 H279 L281,-12Z" fill="${P.terra}" ${T(1.8)}/><path d="M279,-32 L281,-12 H275 L274,-32Z" fill="${P.dim}" opacity=".14"/><path d="M256,-17 H280" stroke="${P.terraS}" stroke-width="2" opacity=".6"/><rect x="253" y="-38" width="30" height="7" rx="2" fill="#e8a888" ${T(1.6)}/><path d="M255,-36 H281" stroke="${P.sun}" stroke-width="1.2" opacity=".5"/>` +
       [[-120, 1.1], [-80, 1.2], [-40, 1.1], [-100, 1, P.deep], [-60, 1, P.deep]].map(([r, k, c]) => leaf(268, -36, r, k, c)).join("") +
       [[258, -52], [270, -58], [281, -50]].map(([x, y]) => { let d = ""; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, a2 = (i + .5) * Math.PI / 5; d += `${i ? "L" : "M"}${(x + Math.cos(a) * 6.4).toFixed(1)},${(y + Math.sin(a) * 6.4).toFixed(1)} L${(x + Math.cos(a2) * 4.8).toFixed(1)},${(y + Math.sin(a2) * 4.8).toFixed(1)} `; }
         return `<path d="${d}Z" fill="${P.marigold}" ${T(1.2)}/><path d="M${x - 3},${y - 1} Q${x},${y - 4} ${x + 3},${y - 1} Q${x},${y + 3} ${x - 3},${y - 1}Z" fill="#d48a2a"/><path d="M${x - 2},${y - 1} H${x + 2}" stroke="${P.terraS}" stroke-width="1.2"/>`; }).join("") +
