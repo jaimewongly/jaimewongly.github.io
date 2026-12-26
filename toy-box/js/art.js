@@ -1,5 +1,5 @@
 // Tiki Getaway art: EVERYTHING the game looks like lives here (plus the page colours in css/style.css :root).
-// Theme: coconut and carved-wood blocks in a bamboo box, and one carved red-cedar tiki totem head that wants out through
+// Theme: coconut and carved-wood blocks in a bamboo box, and one fierce red tiki mask that wants out through
 // the gap in the side. House style: flat fills, warm-brown #7a4e32 outlines, no gradients, gloss or blur.
 (function () {
   "use strict";
@@ -29,10 +29,8 @@
       woods: ["#b07a48", "#e6cfa8", "#8a5a36", "#c9955e", "#a86f40"],
       grains: ["#7a4e2a", "#b89a70", "#5e3a1f", "#94683a", "#774a26"],
       grain: "#7a4e2a",
-      hero: "#c45a36",       // the tiki: red cedar, warm and torch-lit, so it stands out from the other woods
-      heroLite: "#e08a58",   // its paler crest and the bevel just inside its chiselled edge
-      grainHero: "#a2462a",  // its wood grain
-      carve: "#7c3020",      // its carved grooves, eye rims and chevrons
+      hero: "#d9553f",       // torch red
+      carve: "#9e3a2c",      // the mask's carved grooves, brows and nose
       bone: "#f4e6cf",       // horns, teeth, eyes
       mouth: "#4e2219",
       eye: "#3d2418",
@@ -119,78 +117,110 @@
 
   // ---------- the tiki masks: each drawn in a 120 x 60 block, facing the viewer ----------
   const ol = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round"`;
-  // Mr. Picky redraw (Jaime, 2026-12-26): the hero is a carved wooden tiki totem head, plainly an OBJECT and not a
-  // person: a chiselled, bevelled slab of red cedar with wood grain, a notched crest, big carved eyes in thick rims, a
-  // wide block-toothed mouth and geometric chevron bands. Six crests and eye carvings take turns, puzzle by puzzle.
-  const CRESTS = [
-    // 0: sawtooth crown
-    () => { let d = "M8 16L8 9"; for (let x = 8; x < 112; x += 13) d += `L${x + 6.5} 1.5L${x + 13} 9`; return d + "L112 16Z"; },
-    // 1: stepped crest (three tiers)
-    () => "M10 16V10H24V5H40V1H80V5H96V10H110V16Z",
-    // 2: castellated crest (block notches)
-    () => { let d = "M8 16V4"; for (let x = 8; x < 104; x += 13) d += `H${x + 7.5}V9H${x + 13}V4`; return d + "H112V16Z"; },
-    // 3: three tall leaf-blade points
-    () => "M10 16L16 9L28 12L40 2L52 11L60 -1L68 11L80 2L92 12L104 9L110 16Z",
-    // 4: arched crest with notches cut in its rim
-    () => "M8 16Q8 1 60 1Q112 1 112 16ZM24 6l3 5l3 -6.4M44 2.6l3 5l3 -5.2M70 2.4l3 5l3 -5M90 4.8l3 5l3 -6.2",
-    // 5: twin horns of carved wood with a notched bar between
-    () => "M8 16L4 1L22 9H98L116 1L112 16Z",
+  const zig = (x0, x1, y, dy, step) => { let d = `M${x0} ${y}`; for (let x = x0; x < x1; x += step) d += `L${f2(x + step / 2)} ${f2(y + dy)}L${f2(x + step)} ${y}`; return d; };
+  function teeth(x0, x1, y0, y1, step) {   // jagged teeth top and bottom in a mouth
+    const c = ART.colors;
+    return `<path d="${zig(x0, x1, y0, (y1 - y0) * 0.55, step)}Z" fill="${c.bone}" ${ol(1.2)}/>` +
+      `<path d="${zig(x0 + step / 2, x1 - step / 2, y1, -(y1 - y0) * 0.42, step)}Z" fill="${c.bone}" ${ol(1.2)}/>`;
+  }
+  const MASKS = [
+    // 0: horned grimace
+    () => {
+      const c = ART.colors;
+      let g = `<path d="M14 18C9 13 4 8 6 1C11 5 18 9 26 14Z" fill="${c.bone}" ${ol()}/><path d="M106 18C111 13 116 8 114 1C109 5 102 9 94 14Z" fill="${c.bone}" ${ol()}/>`;
+      g += `<rect x="3.5" y="11" width="113" height="45.5" rx="9" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += `<path d="M17 21V50M103 21V50M11 26V45M109 26V45M53 15.5h14" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
+      g += `<path d="M25 17L54 24L53 29L26 23Z" fill="${c.carve}" ${ol(1.6)}/><path d="M95 17L66 24L67 29L94 23Z" fill="${c.carve}" ${ol(1.6)}/>`;
+      g += `<g class="pupils"><path d="M29 25L52 30Q50 38 41 38Q31 37 29 25Z" fill="${c.bone}" ${ol(1.8)}/><circle cx="44" cy="32.5" r="3.2" fill="${c.eye}"/>`;
+      g += `<path d="M91 25L68 30Q70 38 79 38Q89 37 91 25Z" fill="${c.bone}" ${ol(1.8)}/><circle cx="76" cy="32.5" r="3.2" fill="${c.eye}"/></g>`;
+      g += `<path d="M60 24L69 41H51Z" fill="${c.carve}" ${ol(1.8)}/>`;
+      g += `<rect x="29" y="42.5" width="62" height="11" rx="3" fill="${c.mouth}" ${ol(2)}/>` + teeth(30, 90, 43.5, 52.5, 7.5);
+      return g;
+    },
+    // 1: spiked crown, round staring eyes, fangs
+    () => {
+      const c = ART.colors;
+      let g = `<path d="M3.5 52V19L13 4L23 15L35 2L47 15L60 0.5L73 15L85 2L97 15L107 4L116.5 19V52Q116.5 56.5 112 56.5H8Q3.5 56.5 3.5 52Z" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += `<path d="${zig(10, 110, 19, 4, 8)}" fill="none" stroke="${c.carve}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      g += `<g class="pupils">`;
+      for (const cx of [40, 80]) g += `<circle cx="${cx}" cy="32" r="8.5" fill="${c.bone}" ${ol(1.8)}/><circle cx="${cx}" cy="32" r="5" fill="none" stroke="${c.carve}" stroke-width="1.8"/><circle cx="${cx}" cy="32" r="2.4" fill="${c.eye}"/>`;
+      g += `</g><path d="M28 25L50 29M92 25L70 29" stroke="${c.carve}" stroke-width="4" stroke-linecap="round"/>`;
+      g += `<path d="M60 28L67.5 42H52.5Z" fill="${c.carve}" ${ol(1.8)}/>`;
+      g += `<path d="M30 44H90Q90 55 60 55Q30 55 30 44Z" fill="${c.mouth}" ${ol(2)}/>`;
+      g += `<path d="${zig(40, 80, 44.6, 4.5, 5)}Z" fill="${c.bone}" ${ol(1)}/>`;
+      g += `<path d="M33 44.6L36.5 53L40 44.6ZM80 44.6L83.5 53L87 44.6Z" fill="${c.bone}" ${ol(1.3)}/>`;
+      for (const x of [10, 104]) for (let y = 27; y < 52; y += 8) g += `<path d="M${x} ${y}l3 4l3 -4" fill="none" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      return g;
+    },
+    // 2: horn corners, heavy brow ridge, slit eyes, tongue out
+    () => {
+      const c = ART.colors;
+      let g = `<path d="M3.5 52V3L18 12H102L116.5 3V52Q116.5 56.5 112 56.5H8Q3.5 56.5 3.5 52Z" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += `<path d="M22 17Q60 31 98 17L98 23Q60 37 22 23Z" fill="${c.carve}" ${ol(1.8)}/>`;
+      g += `<g class="pupils"><path d="M27 27L50 32L31 35Z" fill="${c.bone}" ${ol(1.7)}/><path d="M93 27L70 32L89 35Z" fill="${c.bone}" ${ol(1.7)}/><circle cx="38" cy="31.5" r="2.2" fill="${c.eye}"/><circle cx="82" cy="31.5" r="2.2" fill="${c.eye}"/></g>`;
+      g += `<path d="M60 26L70 41Q60 44 50 41Z" fill="${c.carve}" ${ol(1.8)}/><path d="M55 40.5q-3 -1 -4 -3M65 40.5q3 -1 4 -3" fill="none" stroke="${O}" stroke-width="1.3" stroke-linecap="round"/>`;
+      g += `<rect x="25" y="43" width="70" height="11" rx="4" fill="${c.mouth}" ${ol(2)}/>` + teeth(26, 94, 44, 53, 8.5);
+      g += `<path d="M54 49H66V54Q60 58 54 54Z" fill="${c.flame}" ${ol(1.5)}/>`;
+      g += `<path d="M9 22H19M8 30H18M9 38H19M101 22H111M102 30H112M101 38H111" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
+      return g;
+    },
+    // 3: feathered chief: three carved feathers on top, square scowling eyes, striped band and cheeks
+    () => {
+      const c = ART.colors;
+      let g = `<path d="M40 14C36 8 37 3 41 0C46 4 47 9 46 14Z" fill="${c.leaf}" ${ol(1.6)}/><path d="M80 14C84 8 83 3 79 0C74 4 73 9 74 14Z" fill="${c.leaf}" ${ol(1.6)}/><path d="M56 13C54 7 56 2 60 -1C64 2 66 7 64 13Z" fill="${c.flame}" ${ol(1.6)}/>`;
+      g += `<rect x="3.5" y="12" width="113" height="44.5" rx="9" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += `<path d="M10 17H110" stroke="${c.carve}" stroke-width="2.4" stroke-linecap="round"/>`;
+      g += `<path d="M27 22L52 27V30L27 26Z" fill="${c.carve}" ${ol(1.5)}/><path d="M93 22L68 27V30L93 26Z" fill="${c.carve}" ${ol(1.5)}/>`;
+      g += `<g class="pupils"><rect x="31" y="29" width="18" height="9" rx="2" fill="${c.bone}" ${ol(1.7)}/><rect x="71" y="29" width="18" height="9" rx="2" fill="${c.bone}" ${ol(1.7)}/><rect x="42" y="31" width="5" height="5" rx="1" fill="${c.eye}"/><rect x="73" y="31" width="5" height="5" rx="1" fill="${c.eye}"/></g>`;
+      g += `<path d="M60 25L68 41H52Z" fill="${c.carve}" ${ol(1.8)}/>`;
+      g += `<rect x="30" y="43" width="60" height="10.5" rx="3" fill="${c.mouth}" ${ol(2)}/>` + teeth(31, 89, 44, 52.5, 7.25);
+      for (const x of [9, 101]) g += `<path d="M${x} 26h10M${x} 33h10M${x} 40h10M${x} 47h10" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
+      return g;
+    },
+    // 4: big-mouth roar: an arched head, tiny fierce eyes, a huge roaring mouth with fangs and a tongue
+    () => {
+      const c = ART.colors;
+      let g = `<path d="M3.5 52V24Q3.5 4 60 3Q116.5 4 116.5 24V52Q116.5 56.5 112 56.5H8Q3.5 56.5 3.5 52Z" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += `<path d="M22 11Q60 2 98 11" fill="none" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
+      g += `<path d="M30 15L53 22M90 15L67 22" stroke="${c.carve}" stroke-width="4.5" stroke-linecap="round"/>`;
+      g += `<g class="pupils"><circle cx="44" cy="25" r="4.6" fill="${c.bone}" ${ol(1.6)}/><circle cx="76" cy="25" r="4.6" fill="${c.bone}" ${ol(1.6)}/><circle cx="45" cy="25.5" r="2" fill="${c.eye}"/><circle cx="75" cy="25.5" r="2" fill="${c.eye}"/></g>`;
+      g += `<path d="M60 21L65.5 31H54.5Z" fill="${c.carve}" ${ol(1.6)}/>`;
+      g += `<path d="M20 33H100Q100 55 60 55Q20 55 20 33Z" fill="${c.mouth}" ${ol(2.2)}/>`;
+      g += `<path d="${zig(30, 90, 33.8, 5, 6)}Z" fill="${c.bone}" ${ol(1)}/><path d="M24 33.8L29 46L34 33.8ZM86 33.8L91 46L96 33.8Z" fill="${c.bone}" ${ol(1.3)}/>`;
+      g += `<path d="M44 53.5L48 47L52 53.5ZM68 53.5L72 47L76 53.5Z" fill="${c.bone}" ${ol(1.1)}/><path d="M52 50Q60 44 68 50Q60 54 52 50Z" fill="${c.flame}" ${ol(1.3)}/>`;
+      g += `<path d="M9 26q3 -3 6 0t-3 6M111 26q-3 -3 -6 0t3 6" fill="none" stroke="${c.carve}" stroke-width="2" stroke-linecap="round"/>`;
+      return g;
+    },
+    // 5: lightning and ram horns: horns curl at the sides, a bolt down the forehead, triangle eyes and fangs
+    () => {
+      const c = ART.colors;
+      let g = `<rect x="13" y="3.5" width="94" height="53" rx="9" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += `<path d="M14 16C4 12 1 24 6 30C10 35 17 31 14 26C12 23 8 25 9 27" fill="${c.bone}" ${ol(1.8)}/><path d="M106 16C116 12 119 24 114 30C110 35 103 31 106 26C108 23 112 25 111 27" fill="${c.bone}" ${ol(1.8)}/>`;
+      g += `<path d="M57 6L63 12L57 16L63 21" fill="none" stroke="${c.carve}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      g += `<path d="M24 17L54 22L52 26L25 21Z" fill="${c.carve}" ${ol(1.5)}/><path d="M96 17L66 22L68 26L95 21Z" fill="${c.carve}" ${ol(1.5)}/>`;
+      g += `<g class="pupils"><path d="M28 25L52 28L40 37Z" fill="${c.bone}" ${ol(1.7)}/><path d="M92 25L68 28L80 37Z" fill="${c.bone}" ${ol(1.7)}/><circle cx="42" cy="29.5" r="2.4" fill="${c.eye}"/><circle cx="78" cy="29.5" r="2.4" fill="${c.eye}"/></g>`;
+      g += `<path d="M60 25L68.5 41H51.5Z" fill="${c.carve}" ${ol(1.8)}/>`;
+      g += `<rect x="28" y="42.5" width="64" height="10.5" rx="3" fill="${c.mouth}" ${ol(2)}/>` + teeth(29, 91, 43.5, 52, 7.75);
+      g += `<path d="M31 43.5L34 51L37 43.5ZM83 43.5L86 51L89 43.5Z" fill="${c.bone}" ${ol(1.2)}/>`;
+      g += `<path d="M19 40v10M101 40v10M24 44v6M96 44v6" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
+      return g;
+    },
   ];
-  function crestBands(m) {   // carved chevrons running along the crest
-    const c = ART.colors;
-    let g = "";
-    for (let x = 22; x < 100; x += 12) g += `<path d="M${x} 13.2l4 -3.4l4 3.4" fill="none" stroke="${c.carve}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-    return m === 4 ? g.replace(/stroke-width="1.6"/g, 'stroke-width="1.4"') : g;
-  }
-  function eye(cx, cy, m) {   // a big carved eye: a thick rim cut into the wood, a bone inlay, a carved spiral or rings
-    const c = ART.colors;
-    let g = `<ellipse cx="${cx}" cy="${cy}" rx="13.5" ry="9.5" fill="${c.carve}" ${ol(1.8)}/>`;
-    g += `<ellipse cx="${cx}" cy="${cy}" rx="10" ry="6.4" fill="${c.bone}" ${ol(1.3)}/>`;
-    if (m % 2 === 0) {   // a carved spiral
-      g += `<path d="M${cx} ${cy}m0 0q3 -0.2 2.6 2.4q-0.8 3.2 -4.8 2.4q-4.4 -1.2 -3.4 -5.6q1.4 -4.6 6.8 -3.8q5.4 1 5 5.4" fill="none" stroke="${c.eye}" stroke-width="1.7" stroke-linecap="round"/>`;
-    } else {             // rings, like a growth-ring knot
-      g += `<ellipse cx="${cx}" cy="${cy}" rx="6" ry="4" fill="none" stroke="${c.carve}" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="2.4" fill="${c.eye}"/>`;
-    }
-    return g;
-  }
-  function tiki(m) {
-    const c = ART.colors;
-    // the crest, in a paler wood, behind the head
-    let g = `<path d="${CRESTS[m]().split("Z")[0]}Z" fill="${c.heroLite}" ${ol(2.4)}/>`;
-    if (m === 4) g += `<path d="${CRESTS[4]().split("Z")[1]}" fill="none" stroke="${c.carve}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-    else g += crestBands(m);
-    // the head: a chiselled slab with bevelled corners, a lighter bevel inside the edge, and wood grain
-    g += `<path d="M10 14.5H110L116.5 21V50L110 56.5H10L3.5 50V21Z" fill="${c.hero}" ${ol(2.8)}/>`;
-    g += `<path d="M11.5 18H108.5L113 22.5V48.5L108.5 53H11.5L7 48.5V22.5Z" fill="none" stroke="${c.heroLite}" stroke-width="1.4" opacity=".8"/>`;
-    g += `<path d="M9 27q12 -2 22 1M88 25q12 -2 23 0M8 42q10 2 16 0M98 44q8 -2 14 1M52 22q8 -1.6 16 0" fill="none" stroke="${c.grainHero}" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>`;
-    // a carved band of chevrons across the brow
-    g += `<path d="M24 19.6H96" stroke="${c.carve}" stroke-width="1.4" stroke-linecap="round"/>`;
-    for (let x = 30; x < 92; x += 8) g += `<path d="M${x} 21.4l4 2.6l4 -2.6" fill="none" stroke="${c.carve}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-    // the eyes, and a carved diamond between them (no nose: it's a carving, not a face)
-    g += `<g class="pupils">${eye(38, 33, m)}${eye(82, 33, m)}</g>`;
-    g += `<path d="M60 27l4.5 6l-4.5 6l-4.5 -6Z" fill="${c.heroLite}" ${ol(1.4)}/><path d="M60 30.6l1.8 2.4l-1.8 2.4l-1.8 -2.4Z" fill="${c.carve}"/>`;
-    // the cheeks: stacked carved chevrons
-    for (const x of [13, 101]) for (let y = 26; y < 50; y += 6.5) g += `<path d="M${x} ${y}l3 3.2l3 -3.2" fill="none" stroke="${c.carve}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-    // the mouth: a wide carved rectangle with block teeth top and bottom
-    g += `<rect x="27" y="43.5" width="66" height="10.5" rx="1.6" fill="${c.mouth}" ${ol(2)}/>`;
-    for (let x = 29.5; x < 90; x += 7.6) g += `<rect x="${f2(x)}" y="44.6" width="5.4" height="3.8" rx=".6" fill="${c.bone}" ${ol(0.9)}/><rect x="${f2(x + 1.6)}" y="49.4" width="5.4" height="3.6" rx=".6" fill="${c.bone}" ${ol(0.9)}/>`;
-    return g;
-  }
-  const MASKS = [0, 1, 2, 3, 4, 5].map((m) => () => tiki(m));
-  // a tall carved tiki totem for small spaces (the title plate), drawn in a 40 x 40 box
+  // a tall, long-faced tiki mask for small spaces (the title plate), drawn in a 40 x 40 box
   function tallMask() {
     const c = ART.colors, o = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round"`;
-    let g = `<path d="M11 9V3.5L14.4 6L17.2 1L20 5L22.8 1L25.6 6L29 3.5V9Z" fill="${c.heroLite}" ${o(1.3)}/>`;
-    g += `<path d="M12 8H28L30 10.5V37L28 39H12L10 37V10.5Z" fill="${c.hero}" ${o(1.6)}/>`;
-    g += `<path d="M13.6 12.2l1.6 1.4l1.6 -1.4l1.6 1.4l1.6 -1.4l1.6 1.4l1.6 -1.4l1.6 1.4l1.6 -1.4" fill="none" stroke="${c.carve}" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/>`;
-    for (const x of [15.6, 24.4]) g += `<ellipse cx="${x}" cy="18.5" rx="3.7" ry="3.1" fill="${c.carve}" ${o(1)}/><ellipse cx="${x}" cy="18.5" rx="2.4" ry="1.9" fill="${c.bone}"/><circle cx="${x}" cy="18.5" r=".95" fill="${c.eye}"/>`;
-    g += `<path d="M20 21.4l1.7 2.3l-1.7 2.3l-1.7 -2.3Z" fill="${c.heroLite}" ${o(0.8)}/>`;
-    g += `<rect x="13" y="28" width="14" height="7" rx=".8" fill="${c.mouth}" ${o(1.1)}/>`;
-    for (let x = 14; x < 26; x += 3) g += `<rect x="${x}" y="28.7" width="2.1" height="2.4" fill="${c.bone}"/><rect x="${x + 0.9}" y="31.9" width="2.1" height="2.4" fill="${c.bone}"/>`;
-    g += `<path d="M11.6 23v3M28.4 23v3M14 37.2h12" stroke="${c.carve}" stroke-width="1" stroke-linecap="round"/>`;
+    let g = `<path d="M12 9C9 7 7 4 7.5 0.5C10 2.5 13 4 16 5.5Z" fill="${c.bone}" ${o(1.3)}/><path d="M28 9C31 7 33 4 32.5 0.5C30 2.5 27 4 24 5.5Z" fill="${c.bone}" ${o(1.3)}/>`;
+    g += `<rect x="10" y="4" width="20" height="35" rx="4" fill="${c.hero}" ${o(1.6)}/>`;
+    g += `<path d="M12 10.5L20 13.5L28 10.5V13.5L20 16.5L12 13.5Z" fill="${c.carve}" ${o(1)}/>`;
+    g += `<path d="M12.6 15.6L18.8 17.6Q17.6 20.6 15.2 20.2Q12.8 19.4 12.6 15.6Z" fill="${c.bone}" ${o(1)}/><path d="M27.4 15.6L21.2 17.6Q22.4 20.6 24.8 20.2Q27.2 19.4 27.4 15.6Z" fill="${c.bone}" ${o(1)}/>`;
+    g += `<circle cx="16.3" cy="18.2" r="1.1" fill="${c.eye}"/><circle cx="23.7" cy="18.2" r="1.1" fill="${c.eye}"/>`;
+    g += `<path d="M20 16.5L23.6 27H16.4Z" fill="${c.carve}" ${o(1.1)}/>`;
+    g += `<rect x="12.5" y="28.5" width="15" height="7" rx="1.5" fill="${c.mouth}" ${o(1.2)}/>`;
+    g += `<path d="M13 29.1L14.7 32L16.4 29.1L18.1 32L19.8 29.1L21.5 32L23.2 29.1L24.9 32L26.6 29.1Z" fill="${c.bone}"/><path d="M14.7 35L16.4 32.6L18.1 35L19.8 32.6L21.5 35L23.2 32.6L24.9 35Z" fill="${c.bone}"/>`;
+    g += `<path d="M12.4 20.5v6M27.6 20.5v6M16 37.4h8" stroke="${c.carve}" stroke-width="1.2" stroke-linecap="round"/>`;
     return g;
   }
-  const EYES = [[[38, 33], [82, 33]]];   // every carving has its eyes in the same place
+  const EYES = [[[41, 33], [79, 33]], [[40, 32], [80, 32]], [[39, 31.5], [81, 31.5]], [[40, 33.5], [80, 33.5]], [[44, 25], [76, 25]], [[40, 30], [80, 30]]];
   // fire in the mask's eyes: hidden until the getaway (the page shows it), or always when lit
   function eyeFire(m, lit) {
     const c = ART.colors;
