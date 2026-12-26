@@ -579,7 +579,8 @@
     s += `<path d="M${CX - DR + 6},${DECK + 24} A${DR - 6},22 0 0 0 ${CX + DR - 6},${DECK + 24} V${DECK + 36} A${DR - 6},22 0 0 1 ${CX - DR + 6},${DECK + 36}Z" fill="${C.woodDark}" ${S(2.4)}/>`;
     s += `<path d="M${CX - DR},${DECK} A${DR},22 0 0 0 ${CX + DR},${DECK} V${DECK + 26} A${DR},22 0 0 1 ${CX - DR},${DECK + 26}Z" fill="${cp.trim}" ${S(2.6)}/>` +
       Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (0.12 + 0.76 * i / 8), x = CX - DR * Math.cos(a), y = DECK + 22 * Math.sin(a) + 13; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${GOLD}" ${S(1.8)}/>`; }).join("") +
-      `<ellipse cx="${CX}" cy="${DECK}" rx="${DR}" ry="22" fill="#caae88" ${S(2.6)}/><ellipse cx="${CX}" cy="${DECK}" rx="${DR - 26}" ry="15" fill="none" stroke="#b49270" stroke-width="2.4"/>`;
+      `<ellipse cx="${CX}" cy="${DECK}" rx="${DR}" ry="22" fill="#caae88" ${S(2.6)}/><ellipse cx="${CX}" cy="${DECK}" rx="${DR - 26}" ry="15" fill="none" stroke="#b49270" stroke-width="2.4"/>` +
+      Array.from({ length: 14 }, (_, i) => { const a = Math.PI * (i + .5) / 7; return `<path d="M${(CX + (DR - 26) * Math.cos(a)).toFixed(1)},${(DECK + 15 * Math.sin(a)).toFixed(1)} L${(CX + (DR - 3) * Math.cos(a)).toFixed(1)},${(DECK + 20.5 * Math.sin(a)).toFixed(1)}" stroke="#b49270" stroke-width="1.4" opacity=".75"/>`; }).join("");
     s += `<g data-slot="riders" data-hop="riders"><g transform="translate(${CX} 0)">` + Array.from({ length: NH }, (_, i) => rider(i, false)).join("") + `</g></g>`;
     // the roof, on top of the poles
     s += `<g data-slot="canopy" data-hop="canopy">${finial(cp, CX, TOP, api, 1)}${canopy(cp, CX, TOP, RIM, HALF, 1, !api.reduced)}</g>`;
@@ -606,6 +607,8 @@
     const PX = 238;
     s += `<g transform="translate(75 107.5) scale(.82)"><rect x="${PX - 2}" y="584" width="136" height="9" rx="3" fill="${C.wood}" ${S(2.4)}/>` + `<rect x="${PX + 8}" y="540" width="9" height="46" rx="3" fill="${C.woodDark}" ${S(2.2)}/><rect x="${PX + 112}" y="528" width="9" height="58" rx="3" fill="${C.woodDark}" ${S(2.2)}/>` +
       `<path d="M${PX},548 L${PX + 128},522 V546 L${PX},566Z" fill="#8a5a3a" ${S(2.6)}/><path d="M${PX},548 L${PX + 128},522 L${PX + 116},512 L${PX + 4},538Z" fill="#b9d6d3" ${S(2.4)}/>` +
+      `<path d="M${PX + 30},540 L${PX + 104},523 M${PX + 24},534 L${PX + 98},517" stroke="#9fc0bf" stroke-width="1.3"/><path d="M${PX + 12},542 l9,-4 M${PX + 10},536 l10,0" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M${PX + 12},542 l9,-4 M${PX + 10},536 l10,0" stroke="#c9a050" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M${PX + 92},521 l8,-6 l2,5Z" fill="#b85a4a" stroke="${INK}" stroke-width="1"/>` +
       `<circle cx="${PX + 40}" cy="${532}" r="6" fill="#b85a4a" ${S(1.8)}/><circle cx="${PX + 70}" cy="${526}" r="6" fill="#c9a050" ${S(1.8)}/><circle cx="${PX + 58}" cy="${537}" r="4.4" fill="#e9ddbe" ${S(1.8)}/>` +
       `<path d="M${PX - 8},553 H${PX + 2}" ${S(3)}/><circle cx="${PX - 10}" cy="553" r="4.5" fill="#b85a4a" ${S(1.8)}/><rect x="${PX + 22}" y="548" width="7" height="6" rx="2" fill="${GOLD}" ${S(1.6)}/>` +
       `<rect x="${PX + 102}" y="470" width="28" height="56" rx="5" fill="#8a5a3a" ${S(2.6)}/>` +
@@ -626,6 +629,18 @@
   const brass = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${INK}" stroke-width="${r * .55 + 2.6}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#c09f5e" stroke-width="${r * .55}"/>` +
     `<path d="M${x - r * .7},${y - r * .7} A${r},${r} 0 0 1 ${x + r * .2},${y - r}" fill="none" stroke="#dfd29e" stroke-width="${r * .22}" stroke-linecap="round"/>`;
   const RING_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true">${brass(12, 12, 6.4)}</svg>`;
+  // a prize booth in the ride's hall: x, y its top left, w by h, standing on the floor at y + h
+  function rideStall(x, y, w, h) {
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#c3a380" ${S(2.6)}/><rect x="${x + 10}" y="${y + 12}" width="${w - 20}" height="${h - 24}" rx="3" fill="#dbc5a3" ${S(2)}/>`;
+    for (let bx = x + 22; bx < x + w - 12; bx += 13) s += `<path d="M${bx},${y + 13} V${y + h - 13}" stroke="#cbb89b" stroke-width="1.4"/>`;
+    s += [x - 5, x + w - 3].map((px) => `<rect x="${px}" y="${y - 18}" width="8" height="${h + 18}" rx="2" fill="${C.woodDark}" ${S(2)}/><rect x="${px - 2}" y="${y - 22}" width="12" height="6" rx="2" fill="${GOLD}" ${S(1.4)}/>`).join("");
+    s += `<path d="M${x + 12},${y + 116} l8,0 l-8,9Z M${x + w - 12},${y + 116} l-8,0 l8,9Z" fill="${C.woodDark}" ${S(1.2)}/>`;
+    const cy = y + h - 44;
+    s += `<rect x="${x - 6}" y="${cy}" width="${w + 12}" height="44" rx="3" fill="${C.wood}" ${S(2.4)}/><rect x="${x - 8}" y="${cy - 5}" width="${w + 16}" height="7" rx="2" fill="${C.woodLight}" ${S(2)}/>` +
+      `<rect x="${x + 4}" y="${cy + 8}" width="${w - 8}" height="28" rx="2" fill="none" stroke="${C.woodDark}" stroke-width="1.6"/>` +
+      `<rect x="${x + w / 2 - 24}" y="${cy + 14}" width="48" height="15" rx="2" fill="#f5ecd6" ${S(1.4)}/><text x="${x + w / 2}" y="${cy + 25}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-weight="700" letter-spacing="1" fill="#74482d">PRIZES</text>`;
+    return s;
+  }
   function ride(host) {
     const api = host.api, live = !host.reduced, rd = host.pick("riders"), cp = host.pick("canopy"), wl = host.pick("wall"), fl = host.pick("floor"),
       bn = host.pick("bunting"), bl = host.pick("balloons"), cl = host.pick("clown");
@@ -636,7 +651,7 @@
       buntingArt(bn, cp, 0, L, 70, 18, 20, null) +
       archWindow(180, 150, 70, 410, api) + archWindow(480, 120, 80, 410, api) + archWindow(1360, 150, 70, 410, api) + lantern(280, 0, 60) + lantern(600, 0, 40) + lantern(1220, 0, 50) +
       // the prize stall with your clown plushie, a balloon bunch, the pinball's backglass, the ring arm
-      `<rect x="330" y="230" width="96" height="210" rx="6" fill="#c3a380" ${S(2.6)}/><rect x="340" y="242" width="76" height="186" rx="4" fill="#dbc5a3" ${S(2)}/>` +
+      rideStall(330, 230, 96, 210) +
       `<rect x="334" y="336" width="88" height="10" rx="3" fill="${C.wood}" ${S(2.2)}/>${clownPlush(cl.id, 378, 338, 78)}` +
       [0, 1, 2, 3, 4].map((i) => `<path d="M${322 + i * 22.4},214 h22.4 v8 q-11.2,16 -22.4,0Z" fill="${i % 2 ? "#e4d1ad" : "#d78a86"}" ${S(2.2)}/>`).join("") + `<rect x="316" y="206" width="124" height="10" rx="4" fill="#bf7871" ${S(2.4)}/>` +
       `<path d="M100,440 L104,330" ${S(2)}/>${bunch(bl, 104, 400, null, 1.3)}` +
@@ -646,14 +661,17 @@
       R.refined.lightShaft({ win: { x: 180, y: 220, w: 70, h: 190 }, patch: { x: 260, y: 446, w: 90, h: 40, skew: -20 }, reduced: true, shaft: .16, glow: .1 }) +
       R.refined.lightShaft({ win: { x: 480, y: 200, w: 80, h: 210 }, patch: { x: 570, y: 446, w: 100, h: 40, skew: -20 }, reduced: true, shaft: .16, glow: .1 }) +
       R.refined.lightShaft({ win: { x: 1360, y: 220, w: 70, h: 190 }, patch: { x: 1440, y: 446, w: 90, h: 40, skew: -20 }, reduced: true, shaft: .16, glow: .1 }) +
-      `<rect x="${RX + 40}" y="60" width="14" height="96" rx="4" fill="${C.wood}" ${S(2.4)}/><path d="M${RX + 47},150 H${RX + 4}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M${RX + 47},150 H${RX + 4}" fill="none" stroke="${GOLD}" stroke-width="6" stroke-linecap="round"/>` +
+      `<rect x="${RX + 40}" y="60" width="14" height="96" rx="4" fill="${C.wood}" ${S(2.4)}/><rect x="${RX + 33}" y="58" width="28" height="16" rx="3" fill="#c9a050" ${S(1.8)}/>` +
+      [[RX + 39, 66], [RX + 55, 66]].map(([bx, by]) => `<circle cx="${bx}" cy="${by}" r="2.2" fill="#a8823a" ${S(1)}/>`).join("") + `<path d="M${RX + 44},80 V146 M${RX + 50},80 V146" stroke="#a8743f" stroke-width="1.2"/>` +
+      `<rect x="${RX - 6}" y="143" width="14" height="14" rx="3" fill="#c9a050" ${S(1.6)}/><path d="M${RX + 47},150 H${RX + 4}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M${RX + 47},150 H${RX + 4}" fill="none" stroke="${GOLD}" stroke-width="6" stroke-linecap="round"/>` +
       `<path d="M${RX},150 V160" ${S(2.4)}/>` +
       // further round: the treat cart with its balloons, a balloon seller's stand, and a second prize stall
       `<g transform="translate(930 -142)">${cartArt(host.pick("cart"))}${stand(host.pick("treat").id, 86, 484)}${treat(host.pick("treat").id, 86, 474, 1.3)}</g>${bunch(bl, 972, 344, null, 1)}` +
-      `<rect x="1150" y="300" width="10" height="140" rx="4" fill="${C.woodDark}" ${S(2.2)}/><rect x="1128" y="430" width="54" height="12" rx="4" fill="${C.wood}" ${S(2.2)}/>${bunch(BALLOONS[(BALLOONS.indexOf(bl) + 1) % BALLOONS.length], 1155, 304, null, 1.25)}` +
-      `<rect x="1260" y="250" width="96" height="190" rx="6" fill="#c3a380" ${S(2.6)}/><rect x="1270" y="262" width="76" height="166" rx="4" fill="#dbc5a3" ${S(2)}/>` +
+      `<path d="M1132,442 L1138,428 H1172 L1178,442Z" fill="${C.wood}" ${S(2.2)}/><rect x="1150" y="306" width="10" height="124" rx="3" fill="${C.woodDark}" ${S(2.2)}/>` +
+      [330, 372, 412].map((ry) => `<rect x="1147" y="${ry}" width="16" height="6" rx="3" fill="${C.wood}" ${S(1.6)}/>`).join("") + `<circle cx="1155" cy="303" r="6" fill="${GOLD}" ${S(1.6)}/>` + `${bunch(BALLOONS[(BALLOONS.indexOf(bl) + 1) % BALLOONS.length], 1155, 304, null, 1.25)}` +
+      rideStall(1260, 250, 96, 190) +
       [0, 1, 2, 3, 4].map((i) => `<path d="M${1252 + i * 22.4},234 h22.4 v8 q-11.2,16 -22.4,0Z" fill="${i % 2 ? "#e4d1ad" : "#8bafcb"}" ${S(2.2)}/>`).join("") + `<rect x="1246" y="226" width="124" height="10" rx="4" fill="#6f94b2" ${S(2.4)}/>` +
-      `<rect x="1264" y="350" width="88" height="10" rx="3" fill="${C.wood}" ${S(2.2)}/>${clownPlush(CLOWNS[(CLOWNS.indexOf(cl) + 2) % CLOWNS.length].id, 1308, 352, 72)}${prize("duckies", 1308, 428, null)}</g>`;
+      `<rect x="1264" y="350" width="88" height="10" rx="3" fill="${C.wood}" ${S(2.2)}/>${clownPlush(CLOWNS[(CLOWNS.indexOf(cl) + 2) % CLOWNS.length].id, 1308, 352, 72)}${prize("duckies", 1308, 391, null)}</g>`;
     const ringAt = (x, y) => brass(x, y, 13);
     // the canopy's edge across the top and the deck's edge across the bottom: they ride with you, so they stay put
     let cn = "";
