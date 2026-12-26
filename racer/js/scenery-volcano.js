@@ -98,6 +98,8 @@ window.VOLCANO = (() => {
   // black lava rock texture inside a clip: strata ledges, pores, a lighter top edge, little cracks
   function rockTex(g, x, y, w, h, sd, glow) {
     seed = sd || 5;
+    // (round 2, Jaime: the rock's tops were hollow, the outline traced the sky) fill the whole shape first, a lit cap on top
+    g.fillStyle = ROCK; g.fillRect(x - 12, y - 12, w + 24, h + 24); g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(x - 12, y - 12, w + 24, h * 0.22 + 12);
     for (let yy = y + h * 0.22, k = 0; yy < y + h; yy += h * (0.18 + rnd() * 0.08), k++) {
       g.beginPath(); g.moveTo(x - 10, yy); for (let xx = x; xx <= x + w + 10; xx += w / 8) g.lineTo(xx, yy + (rnd() - 0.5) * h * 0.06);
       g.lineTo(x + w + 10, y + h + 10); g.lineTo(x - 10, y + h + 10); g.closePath(); g.fillStyle = k % 2 ? ROCKD : ROCK; g.fill();
@@ -794,10 +796,12 @@ window.VOLCANO = (() => {
     // mid: scalloped jungle hills, colour-blocked
     const humps = []; for (let x = -40; x < w + 80; x += 60 + rnd() * 60) humps.push([x, 44 + rnd() * 50, 0.2 + rnd() * 0.2]);
     const midTop = (x) => { let m = h * 0.84; for (const [hx, r, hh] of humps) { const d = (x - hx) / r; if (Math.abs(d) < 1) m = Math.min(m, h * 0.84 - Math.sqrt(1 - d * d) * h * hh); } return m; };
+    let midMin = h;   // (round 2) the crowns' real top, so the crop below never slices them flat
     const mid = A.bake(w * DPR, h * DPR, (c) => {
       c.scale(DPR, DPR); c.lineJoin = "round";
       for (const [hx, r, hh] of humps) {
-        const cy = h * 0.84 - h * hh * 0.4, rr2 = Math.max(r * 0.9, h * hh);
+        const cy = h * 0.84 - h * hh * 0.4, rr2 = Math.min(Math.max(r * 0.9, h * hh), (cy - 3) / 1.15);   // (round 2, Jaime: the crowns were cut flat along the canvas top)
+        midMin = Math.min(midMin, cy - rr2 * 1.15);
         scallop(c, hx, cy, rr2, 14, hx * 0.01); c.fillStyle = "#3f9a62"; c.fill(); c.strokeStyle = "rgba(122,78,50,.5)"; c.lineWidth = 1.6; c.stroke();
         scallop(c, hx - rr2 * 0.06, cy - rr2 * 0.14, rr2 * 0.8, 12, hx * 0.02); c.fillStyle = "#58b670"; c.fill();
         scallop(c, hx - rr2 * 0.16, cy - rr2 * 0.34, rr2 * 0.46, 9, hx * 0.03); c.fillStyle = "#86d488"; c.fill();
@@ -830,7 +834,7 @@ window.VOLCANO = (() => {
       y0 = Math.max(0, Math.floor(y0 - 3)); y1 = Math.min(h, Math.ceil(y1 + 3));
       const out = A.mk(c.width, (y1 - y0) * DPR); out.getContext("2d").drawImage(c, 0, -y0 * DPR); return { img: out, y: y0, h: y1 - y0 };
     };
-    const layers = [crop(far, span(isl, -1), h), crop(mid, span(midTop, -1) - h * 0.08, h), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
+    const layers = [crop(far, span(isl, -1), h), crop(mid, Math.min(midMin, span(midTop, -1)) - 2, h), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
     sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, sun: SC.sunArt(H * 0.36 * DPR / 200),
       clouds: [0, 1, 2, 3].map((k) => { const cw = W * [0.1, 0.13, 0.16, 0.22][k]; return { img: SC.cloudArt(k % 2, cw * DPR / 240), w: cw }; }) };
     bakeCaldera(W, H, horizon, DPR);

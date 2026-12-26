@@ -525,7 +525,7 @@ window.MINE = (() => {
   const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
   const mixc = (a, b, p) => [lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)];
   const RG = { t: -1, grp: null, have: false, prev: [], px: 0, py: 0, pw: 0, exit: null, seen: false, seenNext: false };
-  const buf = [], FAC = { lit: [], dk: [], ln: [], ag: [], pk: [] };
+  const buf = [], FAC = { ln: [], ag: [], pk: [], bk: [[], [], [], [], [], [], [], []] }, GTONE = [[236, 206, 255], [64, 30, 116], [190, 120, 240], [120, 96, 220]];
   const capW = (w) => Math.min(6, Math.max(1, w));   // outlines never drawn gigantic right by the camera
   function ring(g, sp, sx, sy, ww, clip, t, kind) {
     const cfg = RING[kind];
@@ -551,27 +551,29 @@ window.MINE = (() => {
       if (kind === "gring" && ww > 3) {   // Mr. Picky round 2 (Jaime): faceted crystal walls with real geode texture, cell by cell
         // every cell is cut into two crystal facets (one catching the light, one in shade), tones vary like a geode's lining,
         // agate banding runs through some cells, and here and there a crystal-lined pocket glints (dark hollow, druzy rim)
-        const cx = sx, cy = sy - 2500 * vk, fine = ww > 9, facets = ww > 4;
-        FAC.lit.length = 0; FAC.dk.length = 0; FAC.ln.length = 0; FAC.ag.length = 0; FAC.pk.length = 0;
-        for (let k = 0; k < P.length - 1; k++) {
+        // (frame cost) the band's flat fill is the cell's other half: each cell paints ONE opaque facet triangle over it,
+        // in its own lit or shaded geode tone, so the wall is painted about 1.5 times over, not 3; far rings keep the
+        // flat band (LOD), facet lines and agate only up close, pockets only right up close
+        const cx = sx, cy = sy - 2500 * vk, fine = ww > 9, facets = ww > 5;
+        FAC.ln.length = 0; FAC.ag.length = 0; FAC.pk.length = 0; for (const L of FAC.bk) L.length = 0;
+        if (facets) for (let k = 0; k < P.length - 1; k++) {
           const h = hsh(k * 3.1 + Math.floor((sp.n + k * 1.7) / 3) * 7.7), h2 = hsh(k * 5.3 + sp.n * 1.9), h3 = hsh(k * 7.7 + Math.floor(sp.n / 2) * 3.3 + 0.5);
-          const tone = h < 0.3 ? [236, 206, 255] : h < 0.55 ? [64, 30, 116] : h < 0.8 ? [190, 120, 240] : [120, 96, 220], amt = 0.18 + (h * 13 % 1) * 0.3;
-          const base = mixc(c, mixc(tone, cfg.far, f), amt);
           const ax = buf[k * 2], ay = buf[k * 2 + 1], bx = buf[k * 2 + 2], by = buf[k * 2 + 3], qx = RG.prev[k * 2 + 2], qy = RG.prev[k * 2 + 3], dx = RG.prev[k * 2], dy = RG.prev[k * 2 + 1];
-          g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineTo(qx, qy); g.lineTo(dx, dy); g.closePath(); g.fillStyle = rgb(base); g.fill();
-          // the facet: a triangle across the cell, lit or shaded (which diagonal, and which way, from the hash); batched below
-          if (facets) { const tri = (k + sp.n) % 2 ? [ax, ay, bx, by, qx, qy] : [bx, by, qx, qy, dx, dy]; (h2 < 0.5 ? FAC.lit : FAC.dk).push(tri); if (fine && h2 < 0.3) FAC.ln.push((k + sp.n) % 2 ? [ax, ay, qx, qy] : [bx, by, dx, dy]); }
+          const odd = (k + sp.n) % 2, ti = h < 0.3 ? 0 : h < 0.55 ? 1 : h < 0.8 ? 2 : 3;   // the facet goes in one of 8 colour buckets (4 geode tones x lit / shaded)
+          FAC.bk[ti * 2 + (h2 < 0.5 ? 0 : 1)].push(odd ? [ax, ay, bx, by, qx, qy] : [bx, by, qx, qy, dx, dy]);
+          if (fine && h2 < 0.3) FAC.ln.push(odd ? [ax, ay, qx, qy] : [bx, by, dx, dy]);
           // agate banding through a run of cells: fine bands of pale violet across the cell
           if (fine && h > 0.62 && h < 0.8) for (const q of [0.3, 0.5, 0.7]) FAC.ag.push([lerp(ax, dx, q), lerp(ay, dy, q), lerp(bx, qx, q), lerp(by, qy, q)]);
           // a crystal-lined pocket: a dark hollow, a rim of little crystal points round it pointing in, a glint inside
-          if (ww > 6 && h3 > 0.8 && sp.n % 2 === 0) FAC.pk.push([ax, ay, bx, by, qx, qy, dx, dy, k]);
+          if (ww > 12 && h3 > 0.8 && sp.n % 2 === 0) FAC.pk.push([ax, ay, bx, by, qx, qy, dx, dy, k]);
         }
-        if (facets) {
-          const tris = (L, col) => { if (!L.length) return; g.beginPath(); for (const T6 of L) { g.moveTo(T6[0], T6[1]); g.lineTo(T6[2], T6[3]); g.lineTo(T6[4], T6[5]); g.closePath(); } g.fillStyle = col; g.fill(); };
-          tris(FAC.lit, `rgba(250,232,255,${(0.3 * (1 - f)).toFixed(3)})`); tris(FAC.dk, "rgba(30,12,60,.24)");
-          if (FAC.ln.length) { g.beginPath(); for (const L4 of FAC.ln) { g.moveTo(L4[0], L4[1]); g.lineTo(L4[2], L4[3]); } g.strokeStyle = "rgba(255,240,255,.45)"; g.lineWidth = capW(ww * 0.012); g.stroke(); }
-          if (FAC.ag.length) { g.beginPath(); for (const L4 of FAC.ag) { g.moveTo(L4[0], L4[1]); g.lineTo(L4[2], L4[3]); } g.strokeStyle = "rgba(240,226,255,.42)"; g.lineWidth = capW(ww * 0.03); g.stroke(); }
+        for (let bi = 0; bi < 8; bi++) {   // one fill per bucket
+          const L = FAC.bk[bi]; if (!L.length) continue;
+          const base = mixc(c, mixc(GTONE[bi >> 1], cfg.far, f), 0.3), col = bi & 1 ? mixc(base, [30, 12, 60], 0.28) : mixc(base, mixc([250, 232, 255], cfg.far, f), 0.34);
+          g.beginPath(); for (const T6 of L) { g.moveTo(T6[0], T6[1]); g.lineTo(T6[2], T6[3]); g.lineTo(T6[4], T6[5]); g.closePath(); } g.fillStyle = rgb(col); g.fill();
         }
+        if (FAC.ln.length) { g.beginPath(); for (const L4 of FAC.ln) { g.moveTo(L4[0], L4[1]); g.lineTo(L4[2], L4[3]); } g.strokeStyle = "rgba(255,240,255,.45)"; g.lineWidth = capW(ww * 0.012); g.stroke(); }
+        if (FAC.ag.length) { g.beginPath(); for (const L4 of FAC.ag) { g.moveTo(L4[0], L4[1]); g.lineTo(L4[2], L4[3]); } g.strokeStyle = "rgba(240,226,255,.42)"; g.lineWidth = capW(ww * 0.03); g.stroke(); }
         for (const [ax, ay, bx, by, qx, qy, dx, dy, k] of FAC.pk) {
           const mx = (ax + bx + qx + dx) / 4, my = (ay + by + qy + dy) / 4, ins = 0.62, pk = [[ax, ay], [bx, by], [qx, qy], [dx, dy]].map(([x, y]) => [mx + (x - mx) * ins, my + (y - my) * ins]);
           g.beginPath(); pk.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = rgb(mixc([40, 16, 76], cfg.far, f * 0.7)); g.fill();
@@ -589,7 +591,7 @@ window.MINE = (() => {
           const tw = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(t * 2.2 + k * 1.3 + sp.n)), 4), r = Math.min(Math.abs(bx - ax) + Math.abs(by - ay), ww * 0.5) * 0.35;
           if (r > 1.5) { g.globalAlpha = a * tw; g.drawImage(TWINK, mx - r, my - r, r * 2, r * 2); g.globalAlpha = a; }
         }
-        if (ww > 7 && !sp.lamp) for (let k = 1 + (sp.n % 3); k < P.length - 1; k += 2) {   // little druzy points between the big ones
+        if (ww > 7 && !sp.lamp) for (let k = 1 + (sp.n % 3); k < P.length - 1; k += 3) {   // little druzy points between the big ones
           const bx = (buf[k * 2] + RG.prev[k * 2]) / 2, by = (buf[k * 2 + 1] + RG.prev[k * 2 + 1]) / 2, dx = cx - bx, dy = cy - by, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
           const len = L * (0.07 + ((k * 5 + sp.n) % 4) * 0.025), wd = ww * 0.07, C = [J.am, J.qz, J.ro, J.am, J.aq][(k * 3 + sp.n) % 5], px = -uy * wd, py = ux * wd, tx = bx + ux * len, ty = by + uy * len;
           g.beginPath(); g.moveTo(bx + px, by + py); g.lineTo(tx, ty); g.lineTo(bx - px, by - py); g.closePath(); g.fillStyle = rgb(mixc(hexc(C[0]), cfg.far, f * 0.8)); g.fill();
