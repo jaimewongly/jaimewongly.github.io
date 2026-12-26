@@ -310,3 +310,14 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 /* only upright screens tall enough have room for the counter under everything (phones on their side and iPads
    held sideways leave it out) */
 @media (max-height: 700px), (orientation: landscape) { body::after { display: none; } }
+
+/* ---------- Camel stands on a little wall shelf (2026-12-25, Jaime: "he needs to be slightly grounded") ----------
+   The shelf and his contact shadow belong to the hint button, so they sit under his feet on every screen; his bob,
+   hop, wave and peek now move only his drawing, so the shelf stays put. Tap area and hint behaviour unchanged. */
+.mabel-btn, .mabel-btn.cheer, .mabel-btn.waving, .mabel-btn.peek { position: relative; animation: none; }
+.mabel-btn > svg { position: relative; z-index: 1; transform-origin: 50% 100%; animation: bob 2.8s ease-in-out infinite; }
+.mabel-btn.cheer > svg { animation: hop .45s ease-in-out 5; }
+.mabel-btn.waving > svg { animation: wave-hi .5s ease-in-out infinite alternate; }
+.mabel-btn.peek > svg { animation: peek .5s ease-out; }
+.mabel-btn::after { content: ""; position: absolute; z-index: 0; left: -14%; width: 128%; bottom: -15%; height: 24%; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 22' stroke='%237a4e32' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M14 10 V19 L22 10 Z M66 10 V19 L58 10 Z' fill='%23a56f45' stroke-width='1.6'/%3E%3Crect x='2' y='4.5' width='76' height='6' rx='2' fill='%23c98d5e' stroke-width='1.8'/%3E%3Cpath d='M6 6.6 H40' stroke='%23dcab7e' stroke-width='1.3'/%3E%3Cellipse cx='40' cy='4.6' rx='19' ry='2.2' fill='%237a4e32' opacity='.22' stroke='none'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
