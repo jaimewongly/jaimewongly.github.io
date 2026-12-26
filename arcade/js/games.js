@@ -134,6 +134,10 @@ window.ARCADE_TOWN_TWINS = [
 ];
 
 window.ARCADE_ORDER = [
+  // Jaime, 2026-12-25: her favourites Snug Lunch, The Usual and Spot of Tea lead; Dim Sums (hard) goes last
+  "snug-lunch",
+  "the-usual",
+  "spot-of-tea",
   "hamster-tubes",
   "little-lagoons",
   "double-bubble",
@@ -161,7 +165,6 @@ window.ARCADE_ORDER = [
   "parcel-post",
   "cake-stacks",
   "masyu",
-  "kakuro",
   "stuffy-sort",
   "balance",
   "carrot-patch",
@@ -174,15 +177,13 @@ window.ARCADE_ORDER = [
   "chess-pals",
   "dress-up",
   "bath-time",
-  "snug-lunch",
   "beetle-match",
   "roly-poly-lanes",
   "teeny-golf",
   "little-pinball",
   "bonk-a-clown",
-  "spot-of-tea",
-  "the-usual",
   "mole-pop",
+  "kakuro",
   "lets-go-fishing",
   "moss-and-pip",
   "snack-snake",
