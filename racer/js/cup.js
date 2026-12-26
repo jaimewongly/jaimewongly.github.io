@@ -192,6 +192,37 @@ window.CUP = (() => {
       gemD(36, 138, 4, "#7f9cf5") + gemD(84, 138, 4, "#2fc6c0") + scal(44, 141.6, 4.6, "#ffc2b5", 0) + scal(76, 141.6, 4.6, "#ffe0a0", 0) + starfish(28, 138.4, 3.4, "#ff8a7a") + starfish(92, 138.4, 3.4, "#ffb21a"),
   };
 
+  // Cup 5, Magic Nights (Snowy Holiday Village, Giant Library, Twinkle City Rooftops, Starry Moon Run): a night-sky
+  // halo with fireworks bursting round it, a crescent moon and its star on top, a snowflake turning in the medal, a band
+  // of open book pages, star ornaments swinging from the handles, a little open book on the plinth.
+  const snowflake = (x, y, r, col) => `<g stroke-linecap="round">` + [0, 1, 2].map((k) => { const a = k * Math.PI / 3, dx = (Math.cos(a) * r).toFixed(1), dy = (Math.sin(a) * r).toFixed(1);
+    return `<path d="M${(x - dx).toFixed(1)} ${(y - dy).toFixed(1)}L${(x + +dx).toFixed(1)} ${(y + +dy).toFixed(1)}" stroke="${O}" stroke-width="${(r * 0.42).toFixed(1)}"/><path d="M${(x - dx).toFixed(1)} ${(y - dy).toFixed(1)}L${(x + +dx).toFixed(1)} ${(y + +dy).toFixed(1)}" stroke="${col}" stroke-width="${(r * 0.2).toFixed(1)}"/>`; }).join("") +
+    [0, 1, 2, 3, 4, 5].map((k) => { const a = k * Math.PI / 3, bx = x + Math.cos(a) * r * 0.62, by = y + Math.sin(a) * r * 0.62, l = r * 0.3;
+      return `<path d="M${(bx + Math.cos(a + 2.3) * l).toFixed(1)} ${(by + Math.sin(a + 2.3) * l).toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}L${(bx + Math.cos(a - 2.3) * l).toFixed(1)} ${(by + Math.sin(a - 2.3) * l).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(r * 0.16).toFixed(1)}"/>`; }).join("") +
+    `<circle cx="${x}" cy="${y}" r="${(r * 0.2).toFixed(1)}" fill="${col}" stroke="${O}" stroke-width="0.9"/></g>`;
+  const star5 = (x, y, r, col, cls) => `<path${cls ? ` class="${cls}"` : ""} d="` + Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; return (k ? "L" : "M") + (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1); }).join("") + `Z" fill="${col}" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  const burst = (x, y, r, col) => `<g class="tb-twinkle">` + Array.from({ length: 8 }, (_, k) => { const a = k * Math.PI / 4, x1 = (x + Math.cos(a) * r * 0.35).toFixed(1), y1 = (y + Math.sin(a) * r * 0.35).toFixed(1), x2 = (x + Math.cos(a) * r).toFixed(1), y2 = (y + Math.sin(a) * r).toFixed(1);
+    return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="1.1" fill="#fffaf3"/>`; }).join("") + `</g>`;
+  const MAGIC = {
+    gems: ["#7f8cf0", "#ffd45e", "#ff9fd0"],
+    back: () => `<circle cx="60" cy="60" r="66" fill="#3a3f8a" opacity=".28"/><circle cx="60" cy="60" r="58" fill="#c9c2f0" opacity=".3"/>` +
+      burst(14, 22, 9, "#ff9fd0") + burst(106, 26, 8, "#7fe0f0") + burst(10, 98, 7, "#ffd45e") + burst(110, 100, 8, "#b48ae8") +
+      `<g class="tb-spin">` + Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6 + 0.26, x = (60 + Math.cos(a) * 63).toFixed(1), y = (60 + Math.sin(a) * 63).toFixed(1);
+        return k % 3 === 0 ? snowflake(+x, +y, 4.6, "#eaf8ff") : star5(+x, +y, k % 3 === 1 ? 3.6 : 2.6, "#fff3b0"); }).join("") + `</g>`,
+    crest: () => `<path d="M53 22A11.5 11.5 0 1 0 64.6 4.4A9 9 0 1 1 53 22Z" fill="#fff4c4" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>` +
+      `<circle cx="55.2" cy="14" r="1.2" fill="#ffe08a"/><circle cx="57.6" cy="19" r="0.9" fill="#ffe08a"/>` + star5(73.4, 9.6, 5.6, "#ffd45e", "tb-twinkle"),
+    medal: () => `<circle cx="60" cy="61" r="12.6" fill="#353a82"/><circle cx="54" cy="55" r="0.9" fill="#fffaf3"/><circle cx="67" cy="68" r="0.8" fill="#fffaf3"/><circle cx="66" cy="54" r="0.7" fill="#fffaf3"/>` +
+      `<g class="tb-spin" style="transform-origin:60px 61px">${snowflake(60, 61, 9.4, "#eaf8ff")}</g>`,
+    band: () => `<path d="M20 47Q40 42 60 48Q80 42 100 47V57Q80 52 60 58Q40 52 20 57Z" fill="#fffaf3" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<path d="M60 48V58" stroke="${O}" stroke-width="1.3"/>` + [0, 1, 2].map((k) => `<path d="M${26 + k * 10} ${49.6 + k * 0.4}Q${31 + k * 10} ${48.6 + k * 0.3} ${35 + k * 10} ${49.2 + k * 0.5}M${65 + k * 10} ${49.2 + k * 0.5}Q${69 + k * 10} ${48.6 + k * 0.3} ${74 + k * 10} ${49.6 + k * 0.4}" fill="none" stroke="#a99ad8" stroke-width="1.2" stroke-linecap="round"/>`).join("") +
+      [0, 1, 2].map((k) => `<path d="M${26 + k * 10} ${53.4 + k * 0.4}Q${31 + k * 10} ${52.4 + k * 0.3} ${35 + k * 10} ${53 + k * 0.5}M${65 + k * 10} ${53 + k * 0.5}Q${69 + k * 10} ${52.4 + k * 0.3} ${74 + k * 10} ${53.4 + k * 0.4}" fill="none" stroke="#a99ad8" stroke-width="1.2" stroke-linecap="round"/>`).join("") +
+      `<path d="M58 57.4V62L60 60.6 62 62V57.4" fill="#e2524a" stroke="${O}" stroke-width="0.9" stroke-linejoin="round"/>`,
+    handle: (c, u) => `<g class="tb-swing" style="transform-origin:15px 70px"><path d="M15 70V75.6" stroke="${O}" stroke-width="1.4"/>${u.endsWith("l") ? star5(15, 81, 5.6, "#ffd45e") : snowflake(15, 81, 5.4, "#eaf8ff")}</g>`,
+    plinth: () => `<path d="M46 141.6Q53 138.6 60 141.6Q67 138.6 74 141.6V135.6Q67 132.6 60 135.6Q53 132.6 46 135.6Z" fill="#fffaf3" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>` +
+      `<path d="M60 135.6V141.6" stroke="${O}" stroke-width="1.1"/><path d="M46 141.6Q53 138.6 60 141.6Q67 138.6 74 141.6" fill="none" stroke="#5a4a9a" stroke-width="1.6"/>` +
+      star5(60, 129.6, 3.4, "#ffd45e", "tb-twinkle") + gemD(34, 138, 4, "#7f8cf0") + gemD(86, 138, 4, "#ff9fd0") + snowflake(25, 138.2, 3.4, "#eaf8ff") + snowflake(95, 138.2, 3.4, "#eaf8ff"),
+  };
+
   // Every cup: id (saved trophies use it), name, n (a track joins with track.cup = n), bg (its card colour) and trophy.
   // Cups 3 to 5 are planned ("Yummy and Cozy", "Treasure and Tides", "Magic Nights"): give each its own entry here with
   // a trophy object like SUNNY's (only the parts that differ; see "each cup's own trophy" above) and point its tracks at n.
@@ -201,6 +232,7 @@ window.CUP = (() => {
     // full: its Grand Prix opens once it has all 4 tracks (till then the card says so; Single Race has them already)
     { id: "yummy", name: "Yummy Cup", n: 3, bg: "#ffd9a8", trophy: YUMMY, full: true },
     { id: "tides", name: "Tides Cup", n: 4, bg: "#b4ece6", trophy: TIDES, full: true },
+    { id: "magic", name: "Magic Nights", n: 5, bg: "#d4cdf6", trophy: MAGIC, full: true },   // Snowy Holiday Village, Giant Library, Twinkle City Rooftops, Starry Moon Run
   ];
 
   // ---------- the friends' drawings ----------
@@ -472,7 +504,7 @@ window.CUP = (() => {
       q(".mw").innerHTML = shut ? "<span>The Grand Prix opens with 4 tracks</span>" : got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(def, m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
         : `<span>Win a trophy for ${name}</span>`;
     });
-    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1); document.querySelector(".mode-list").classList.toggle("cups4", live.length > 2); document.querySelector(".mode-list").classList.toggle("cups5", live.length > 3);
+    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1); document.querySelector(".mode-list").classList.toggle("cups4", live.length > 2); document.querySelector(".mode-list").classList.toggle("cups5", live.length > 3); document.querySelector(".mode-list").classList.toggle("cups6", live.length > 4);
     r.show("modes");
     if (!matchMedia("(pointer: coarse)").matches) $("mdCup").focus();
   }
