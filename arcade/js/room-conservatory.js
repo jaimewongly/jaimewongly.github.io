@@ -75,6 +75,8 @@
     { id: "paper", name: "Paper Lanterns" },
     { id: "brass", name: "Brass Lanterns" },
     { id: "globes", name: "Glass Globes" },
+    { id: "star", name: "Star Lanterns" },
+    { id: "lotus", name: "Lotus Lanterns" },
     { id: "none", name: "No Lanterns" },
   ];
   const STUFFIES = [
@@ -100,6 +102,61 @@
   // a pot: terracotta, a rim; w wide, h tall, foot at 0
   const pot = (w, h, f = "#b87048", rim = "#c98a5a") => `<path d="M${-w / 2},${-h} L${-w / 2 + 5},0 H${w / 2 - 5} L${w / 2},${-h}Z" fill="${f}" ${S(1.8)}/><rect x="${-w / 2 - 3}" y="${-h - 8}" width="${w + 6}" height="9" rx="1.5" fill="${rim}" ${S(1.6)}/>` +
     `<path d="M${w / 2 - 7},${-h + 2} L${w / 2 - 10},-2" stroke="${DIM}" stroke-opacity=".16" stroke-width="6"/>`;
+  // ---------- foliage helpers: real leaves, never round blobs (Jaime hates circle foliage) ----------
+  // leafy(cx, cy, rx, ry, fill, seed, dark): a far tree or bush as an uneven outline of pointed leaf tips
+  function leafy(cx, cy, rx, ry, fill, seed = 1, dark) {
+    const n = Math.max(9, Math.round((rx + ry) / 3)), pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2, wob = 1 + .12 * Math.sin(i * 2.7 + seed * 1.9) + .06 * Math.cos(i * 5.1 + seed);
+      pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob * (Math.sin(a) > .55 ? .86 : 1)]);
+    }
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      d += ` Q${(mx + (cx - mx) * .16).toFixed(1)},${(my + (cy - my) * .16).toFixed(1)} ${q[0].toFixed(1)},${q[1].toFixed(1)}`;
+    }
+    let s = `<path d="${d}Z" fill="${fill}"/>`;
+    if (dark) for (let i = 0; i < Math.round(n / 3); i++) {
+      const a = i * 2.39 + seed, r = .55 * Math.sqrt((i + .5) / (n / 3)), x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r;
+      s += `<path d="M${x.toFixed(1)},${y.toFixed(1)} q${(rx * .12).toFixed(1)},${(-ry * .14).toFixed(1)} ${(rx * .24).toFixed(1)},${(-ry * .05).toFixed(1)}" fill="none" stroke="${dark}" stroke-width="${Math.max(1, rx / 14).toFixed(1)}" stroke-linecap="round"/>`;
+    }
+    return s;
+  }
+  // a leaf cluster: many small pointed leaves around (cx, cy), the back ones darker, each pointing outward;
+  // r its reach, n how many, sz the leaf length
+  function cluster(cx, cy, r, n, sz, seed = 0, cols = [G1, G4, G2, G3]) {
+    let back = "", front = "";
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.39996 + seed, d = r * Math.sqrt((i + .6) / n), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .85;
+      const rot = (a * 180 / Math.PI) + 90 + Math.sin(i * 3.1) * 25, l = sz * (.8 + .4 * ((i * 7) % 5) / 5);
+      const lf = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"><path d="${leafP(l, l * .3)}" fill="${cols[(i * 3) % 4]}" ${S(1)}/><path d="M0,-1.5 V${(-l + 2.5).toFixed(1)}" stroke="${GD}" stroke-opacity=".35" stroke-width=".9"/></g>`;
+      if (i < n * .45) back += lf; else front += lf;
+    }
+    return back + front;
+  }
+  // a fern frond along +x, then turned by a: an arching rib with PAIRED leaflets that taper to the tip
+  function fernFrond(len, a) {
+    const P0 = [0, 0], P1 = [len * .5, -len * .2], P2 = [len, len * .12];
+    const at = (t) => [(1 - t) * (1 - t) * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0], (1 - t) * (1 - t) * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1]];
+    const tan = (t) => Math.atan2(2 * (1 - t) * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]), 2 * (1 - t) * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]));
+    let lo = "", hi = "";
+    const n = Math.max(7, Math.round(len / 6));
+    for (let i = 1; i <= n; i++) {
+      const t = i / (n + 1), [x, y] = at(t), th = tan(t) * 180 / Math.PI, l = (len * .2) * (1 - t * .8) + 2.5, w = l * .32;
+      lo += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(th + 90 + 58).toFixed(0)})"><path d="${leafP(l, w)}" fill="${G4}"/></g>`;
+      hi += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(th + 90 - 58).toFixed(0)})"><path d="${leafP(l, w)}" fill="${i % 2 ? G2 : G3}"/></g>`;
+    }
+    const tip = at(.98);
+    return `<g transform="rotate(${a})">${lo}<path d="M0,0 Q${P1[0].toFixed(1)},${P1[1].toFixed(1)} ${tip[0].toFixed(1)},${tip[1].toFixed(1)}" fill="none" stroke="${GD}" stroke-width="1.6"/>${hi}</g>`;
+  }
+  // the citrus tree: a trunk that forks into limbs, leaf clusters on each, fruit hanging on little stems among them
+  const citrusTree = (fruit, A) => {
+    const limbs = `<path d="M0,-44 C-2,-80 2,-104 0,-118 M0,-104 C-10,-114 -22,-122 -30,-134 M0,-112 C10,-124 22,-132 30,-140 M0,-118 C-2,-136 2,-152 4,-166 M-18,-122 C-26,-118 -34,-114 -40,-108 M16,-126 C26,-122 34,-116 38,-110" fill="none" stroke="#6a4a34" stroke-width="4" stroke-linecap="round"/><path d="M-3,-46 C-4,-80 0,-102 -2,-114" fill="none" stroke="#8a6a4a" stroke-width="1.4"/>`;
+    const C = [[-28, -140, 22, 34], [28, -146, 22, 34], [2, -170, 24, 38], [-38, -112, 16, 22], [36, -114, 16, 22], [0, -134, 20, 28]];
+    const fr = [[-24, -126], [20, -132], [36, -104], [-38, -100], [8, -150], [-8, -116]].map(([x, y]) => `<path d="M${x},${y - 9} V${y - 6}" stroke="#6a4a34" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="6.5" fill="${fruit}" ${S(1.3)}/><path d="M${x - 3},${y - 2.5} a3.5,3.5 0 0 1 3.5,-2" fill="none" stroke="#fff3d6" stroke-opacity=".65" stroke-width="1.4"/>` + leaf(x + 2, y - 8, 50, 8, 3, G2));
+    return contact(0, 2, 30, 5) + limbs + `<g class="${A}cv-sway">` + C.slice(0, 3).map(([x, y, r, n], i) => cluster(x, y, r, n, 15, i)).join("") + fr.slice(0, 3).join("") +
+      C.slice(3).map(([x, y, r, n], i) => cluster(x, y, r, n, 14, i + 4)).join("") + fr.slice(3).join("") + `</g>` + g(0, 0, 1, pot(50, 42, "#d9cdb2", "#e8dfca"));
+  };
   // a palm frond: a curved rib with leaflets
   function frond(len, ang, A) {
     // an arching rib; broad leaflets hang from both sides (a kentia palm)
@@ -115,24 +172,10 @@
   }
   const palm = (A) => contact(0, 2, 34, 5) + `<g class="${A}cv-sway" transform="translate(0 -96)">` + [[-74, 110], [-44, 140], [-16, 156], [12, 150], [40, 124], [66, 100], [-98, 84]].map(([a, l]) => frond(l, a, A)).join("") + `</g>` +
     `<path d="M-3,-40 C-6,-70 -4,-100 -2,-120 M3,-40 C3,-70 4,-100 2,-120" stroke="#7a5a3e" stroke-width="3"/>` + g(0, 0, 1, pot(56, 46));
-  const citrusTree = (fruit, A) => contact(0, 2, 30, 5) + `<path d="M0,-44 C-2,-80 2,-110 0,-130" stroke="#6a4a34" stroke-width="5"/><path d="M0,-100 L-18,-120 M0,-110 L20,-128" stroke="#6a4a34" stroke-width="3"/>` +
-    `<g class="${A}cv-sway">` + [[-30, -150, 34], [6, -168, 38], [32, -142, 30], [-8, -128, 32], [22, -116, 26], [-34, -116, 24]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${i % 2 ? G4 : G2}" ${S(1.6)}/>`).join("") +
-    [[-40, -150], [-22, -170], [4, -186], [22, -160], [40, -134], [-14, -132], [10, -122], [-30, -110], [30, -112]].map(([x, y], i) => leaf(x, y, i * 40 - 120, 14, 5, i % 2 ? G3 : G1)).join("") +
-    [[-26, -138], [14, -150], [32, -126], [-6, -168], [-36, -118], [18, -108]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${fruit}" ${S(1.4)}/><path d="M${x - 3},${y - 3} a4,4 0 0 1 4,-2" fill="none" stroke="#fff3d6" stroke-opacity=".6" stroke-width="1.6"/>`).join("") + `</g>` +
-    g(0, 0, 1, pot(50, 42, "#d9cdb2", "#e8dfca"));
   const treeFern = (A) => contact(0, 2, 32, 5) + `<path d="M-6,-40 C-8,-80 -4,-112 -2,-128 H6 C6,-110 8,-80 6,-40Z" fill="#7a5a3e" ${S(1.6)}/><path d="M-4,-60 h8 M-4,-80 h8 M-3,-100 h8" stroke="#5a4030" stroke-width="1.6"/>` +
     `<g class="${A}cv-sway" transform="translate(0 -126)">` + [-150, -120, -90, -60, -30, 0, 30, 60].map((a) => fernFrond(96, a + 90)).join("") + `</g>` + g(0, 0, 1, pot(54, 42));
-  // a fern frond lying along +x rotated by a
-  function fernFrond(len, a) {
-    let s = `<g transform="rotate(${a})"><path d="M0,0 Q${len * .5},${-len * .12} ${len},${len * .1}" fill="none" stroke="${G1}" stroke-width="1.8"/>`;
-    for (let i = 1; i < 11; i++) {
-      const t = i / 11, x = len * t, y = -len * .12 * 2 * t * (1 - t) * 2 + len * .1 * t * t, l = 14 * (1 - t * .6);
-      s += `<path d="M${x.toFixed(1)},${y.toFixed(1)} l${(l * .3).toFixed(1)},${(-l).toFixed(1)} M${x.toFixed(1)},${y.toFixed(1)} l${(l * .3).toFixed(1)},${(l * .9).toFixed(1)}" stroke="${i % 2 ? G2 : G4}" stroke-width="4" stroke-linecap="round"/>`;
-    }
-    return s + `</g>`;
-  }
-  const bostonFern = (A) => contact(0, 2, 30, 5) + `<g class="${A}cv-sway" transform="translate(0 -60)">` + [-170, -150, -125, -100, -80, -55, -30, -10].map((a) => fernFrond(70, a)).join("") + `</g>` +
-    `<path d="M-26,-50 H26 L22,-2 H-22Z" fill="#c9a050" ${S(1.6)}/><path d="M-30,-58 H30 V-48 H-30Z" fill="#a8823a" ${S(1.4)}/>` + contact(0, 2, 30, 4) +
+  const bostonFern = (A) => `<g class="${A}cv-sway" transform="translate(0 -60)">` + [-170, -150, -125, -100, -80, -55, -30, -10].map((a) => fernFrond(70, a)).join("") + `</g>` +
+    `<path d="M-26,-50 H26 L22,-2 H-22Z" fill="#c9a050" ${S(1.6)}/><path d="M-30,-58 H30 V-48 H-30Z" fill="#a8823a" ${S(1.4)}/>` + contact(0, 41, 30, 4) +
     `<path d="M-18,-2 L-22,40 M18,-2 L22,40 M0,-2 V40" stroke="#4a4a48" stroke-width="2.6"/><path d="M-20,20 H20" stroke="#4a4a48" stroke-width="1.8"/>`;
   const monstera = (A) => {
     const mleaf = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M0,0 C-26,-6 -34,-34 -18,-52 C-8,-62 10,-62 20,-50 C34,-32 26,-6 0,0Z" fill="${G4}" ${S(1.6)}/>` +
@@ -183,28 +226,46 @@
       `<rect x="${x - 2}" y="${y + 12}" width="4" height="8" fill="${lit ? "#e8a33a" : "#efe4cc"}"/>`;
     if (id === "globes") return glow + `<path d="M${x},${y - 30} V${y + 2}" stroke="#6a6a66" stroke-width="1.2"/><rect x="${x - 4}" y="${y}" width="8" height="5" fill="#a8823a" ${S(1.2)}/>` +
       `<circle cx="${x}" cy="${y + 15}" r="10" fill="${lit ? "#f6d890" : "#e2eee8"}" ${S(1.4)}/><path d="M${x - 5},${y + 10} a6,6 0 0 1 5,-3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>`;
+    if (id === "star") {
+      // a brass-framed star lantern with pierced points
+      const pts = Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8 - Math.PI / 2, r = i % 2 ? 6 : 14; return `${(x + Math.cos(a) * r).toFixed(1)},${(y + 16 + Math.sin(a) * r).toFixed(1)}`; }).join(" ");
+      return glow + `<path d="M${x},${y - 30} V${y + 2}" stroke="#6a6a66" stroke-width="1.2"/><polygon points="${pts}" fill="${lit ? "#f6d890" : "#e6cc96"}" ${S(1.4)}/><circle cx="${x}" cy="${y + 16}" r="4" fill="${lit ? "#e8a33a" : "#c9a050"}" ${S(1)}/>`;
+    }
+    if (id === "lotus") {
+      const f = lit ? "#f6d0b0" : "#e3b8b0";
+      return glow + `<path d="M${x},${y - 30} V${y + 2}" stroke="#6a4a34" stroke-width="1.2"/>` + [-50, -25, 0, 25, 50].map((r) => `<path transform="rotate(${r} ${x} ${y + 26})" d="M${x},${y + 26} C${x - 8},${y + 16} ${x - 6},${y + 6} ${x},${y + 2} C${x + 6},${y + 6} ${x + 8},${y + 16} ${x},${y + 26}Z" fill="${r ? f : "#efe4cc"}" ${S(1.2)}/>`).join("") +
+        `<path d="M${x - 12},${y + 26} Q${x},${y + 32} ${x + 12},${y + 26}" fill="${G2}" ${S(1.2)}/><path d="M${x},${y + 30} V${y + 38}" stroke="#d4a843" stroke-width="2"/>`;
+    }
     return "";
   }
 
   // ---------- the chair (seat top at about y 470, middle x 0) ----------
   function chair(id, cu) {
-    const wv = (d, f = "#c9a46a") => `<path d="${d}" fill="${f}" ${S(1.8)}/>`, weave = (x0, x1, y0, y1, st = 8) => {
-      let s = ""; for (let y = y0 + st; y < y1; y += st) s += `<path d="M${x0},${y} H${x1}" stroke="#a8823a" stroke-width="1.1"/>`;
-      return s;
-    };
-    const cushion = `<path d="M-40,-6 C-40,-16 40,-16 40,-6 C40,4 -40,4 -40,-6Z" fill="${cu.a}" ${S(1.6)}/><path d="M-36,-2 C-20,2 20,2 36,-2" fill="none" stroke="${cu.b}" stroke-width="2"/>`;
+    // rattan: a woven cane fill (its own pattern, so a picker tile can draw it too), cane-wrapped rims
+    const wid = R.uid("wv"), WV = `url(#${wid})`;
+    const defs = `<defs><pattern id="${wid}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#c9a46a"/>` +
+      `<path d="M0,2.5 H5 M5,7.5 H10" stroke="#dcbc84" stroke-width="3.2" stroke-linecap="round"/><path d="M7.5,0 V5 M2.5,5 V10" stroke="#b08a52" stroke-width="3.2" stroke-linecap="round"/>` +
+      `<path d="M0,2.5 H5 M5,7.5 H10 M7.5,0 V5 M2.5,5 V10" stroke="#8a6a3a" stroke-opacity=".35" stroke-width=".6"/></pattern></defs>`;
+    const cane = (d, w = 6) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#dcbc84" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="none" stroke="#b08a52" stroke-width="${w}" stroke-dasharray="1.6 3.4" stroke-linejoin="round"/>`;
+    const cushion = `<path d="M-40,-6 C-40,-17 40,-17 40,-6 C40,5 -40,5 -40,-6Z" fill="${cu.a}" ${S(1.6)}/><path d="M-36,-1 C-20,3 20,3 36,-1" fill="none" stroke="${cu.b}" stroke-width="2"/><path d="M-30,-11 C-10,-14 10,-14 30,-11" fill="none" stroke="#fff3d6" stroke-opacity=".35" stroke-width="2"/>`;
     if (id === "peacock") {
       const back = "M-14,-10 C-70,-30 -86,-120 -50,-170 C-30,-196 30,-196 50,-170 C86,-120 70,-30 14,-10Z";
-      let fan = ""; for (let a = -70; a <= 70; a += 14) fan += `<path d="M0,-30 L${(Math.sin(a * Math.PI / 180) * 70).toFixed(1)},${(-30 - Math.cos(a * Math.PI / 180) * 140).toFixed(1)}" stroke="#a8823a" stroke-width="1.4"/>`;
-      return wv(back) + fan + [-60, -100, -140].map((y) => `<path d="M${-56 - y * .1},${y} Q0,${y - 20} ${56 + y * .1},${y}" fill="none" stroke="#a8823a" stroke-width="1.2"/>`).join("") +
-        `<path d="${back}" fill="${DIM}" opacity=".08"/>` + `<path d="M-30,6 C-36,30 -32,56 -40,80 H40 C32,56 36,30 30,6Z" fill="#c9a46a" ${S(1.8)}/>` +
-        `<path d="M-34,40 Q0,30 34,40 M-36,62 Q0,52 36,62" fill="none" stroke="#a8823a" stroke-width="1.3"/><path d="M-30,6 C-36,30 -32,56 -40,80 H40 C32,56 36,30 30,6Z" fill="${DIM}" opacity=".12"/>` +
-        `<path d="M-46,-4 C-46,-14 46,-14 46,-4 L42,8 H-42Z" fill="#d8b47a" ${S(1.8)}/>` + cushion;
+      let fan = ""; for (let a = -66; a <= 66; a += 11) fan += `<path d="M0,-34 L${(Math.sin(a * Math.PI / 180) * 74).toFixed(1)},${(-34 - Math.cos(a * Math.PI / 180) * 142).toFixed(1)}" stroke="#a8823a" stroke-width="2.2"/>`;
+      // the open lattice of the fan: diamond holes between the ribs
+      let holes = ""; for (let r = 0; r < 3; r++) for (let a = -55; a <= 55; a += 22) { const rad = (a + (r % 2) * 11) * Math.PI / 180, d = 70 + r * 26, x = Math.sin(rad) * d * .55, y = -34 - Math.cos(rad) * d; holes += `<path d="M${x.toFixed(1)},${(y - 6).toFixed(1)} l4,6 l-4,6 l-4,-6Z" fill="#6a4a2a" opacity=".55"/>`; }
+      return defs + `<path d="${back}" fill="${WV}" ${S(1.8)}/>` + fan + holes + `<path d="${back}" fill="${DIM}" opacity=".08"/>` + cane(back, 6) +
+        // the back cushion, a little sunk into the fan
+        `<path d="M-30,-20 C-36,-60 -30,-96 0,-100 C30,-96 36,-60 30,-20Z" fill="${cu.a}" ${S(1.6)}/><path d="M-22,-30 C-26,-60 -20,-86 0,-90" fill="none" stroke="#fff3d6" stroke-opacity=".3" stroke-width="3"/><path d="M0,-96 V-24" stroke="${cu.b}" stroke-width="1.6"/>` +
+        // the hourglass base: a waist wrapped in cane, flaring to the floor
+        `<path d="M-32,6 C-14,22 -14,40 -34,80 H34 C14,40 14,22 32,6Z" fill="${WV}" ${S(1.8)}/><path d="M-32,6 C-14,22 -14,40 -34,80 H34 C14,40 14,22 32,6Z" fill="${DIM}" opacity=".12"/>` +
+        cane("M-17,32 H17", 7) + cane("M-34,80 H34", 5) +
+        `<path d="M-46,-4 C-46,-14 46,-14 46,-4 L42,8 H-42Z" fill="${WV}" ${S(1.8)}/>` + cane("M-44,7 H44", 5) + cushion;
     }
-    if (id === "wicker") return wv("M-52,-8 C-56,-60 -50,-100 -40,-108 H40 C50,-100 56,-60 52,-8Z") + weave(-50, 50, -106, -10) + `<path d="M-52,-8 C-56,-60 -50,-100 -40,-108 H40 C50,-100 56,-60 52,-8Z" fill="${DIM}" opacity=".1"/>` +
+    if (id === "wicker") return defs + `<path d="M-52,-8 C-56,-60 -50,-100 -40,-108 H40 C50,-100 56,-60 52,-8Z" fill="${WV}" ${S(1.8)}/>` + `<path d="M-52,-8 C-56,-60 -50,-100 -40,-108 H40 C50,-100 56,-60 52,-8Z" fill="${DIM}" opacity=".1"/>` + cane("M-52,-8 C-56,-60 -50,-100 -40,-108 H40 C50,-100 56,-60 52,-8", 5) +
       `<path d="M-30,-90 C-30,-96 30,-96 30,-90 V-20 H-30Z" fill="${cu.a}" ${S(1.6)}/><path d="M-22,-80 C-10,-76 10,-76 22,-80" fill="none" stroke="${cu.b}" stroke-width="2"/>` +
-      wv("M-64,-60 C-70,-60 -70,-46 -64,-44 V40 H-48 V-44 C-46,-52 -54,-60 -64,-60Z") + wv("M64,-60 C70,-60 70,-46 64,-44 V40 H48 V-44 C46,-52 54,-60 64,-60Z") +
-      wv("M-48,-4 H48 V50 C30,56 -30,56 -48,50Z") + weave(-46, 46, -2, 52, 9) + `<path d="M-48,-4 H48 V50 C30,56 -30,56 -48,50Z" fill="${DIM}" opacity=".12"/>` + cushion;
+      `<path d="M-64,-60 C-70,-60 -70,-46 -64,-44 V40 H-48 V-44 C-46,-52 -54,-60 -64,-60Z" fill="${WV}" ${S(1.8)}/><path d="M64,-60 C70,-60 70,-46 64,-44 V40 H48 V-44 C46,-52 54,-60 64,-60Z" fill="${WV}" ${S(1.8)}/>` + cane("M-66,-56 C-60,-58 -52,-56 -50,-46", 5) + cane("M66,-56 C60,-58 52,-56 50,-46", 5) +
+      `<path d="M-48,-4 H48 V50 C30,56 -30,56 -48,50Z" fill="${WV}" ${S(1.8)}/><path d="M-48,-4 H48 V50 C30,56 -30,56 -48,50Z" fill="${DIM}" opacity=".14"/>` + cane("M-48,50 C-30,56 30,56 48,50", 5) + cushion;
     if (id === "bistro") return `<path d="M-30,-6 C-34,-50 -30,-90 -20,-104 C-6,-114 6,-114 20,-104 C30,-90 34,-50 30,-6" fill="none" stroke="#4a4a48" stroke-width="4"/>` +
       `<path d="M-20,-96 C-10,-70 10,-70 20,-96 M-22,-60 C-8,-44 8,-44 22,-60 M0,-108 V-20" fill="none" stroke="#4a4a48" stroke-width="2.4"/><circle cx="-12" cy="-80" r="5" fill="none" stroke="#4a4a48" stroke-width="2"/><circle cx="12" cy="-80" r="5" fill="none" stroke="#4a4a48" stroke-width="2"/>` +
       `<ellipse cx="0" cy="-4" rx="40" ry="9" fill="#5a5a56" ${S(1.8)}/><path d="M-30,0 L-40,70 M30,0 L40,70 M-10,4 L-16,72 M10,4 L16,72" stroke="#4a4a48" stroke-width="3.2"/><path d="M-34,40 Q0,50 34,40" fill="none" stroke="#4a4a48" stroke-width="2"/>` + cushion;
@@ -216,9 +277,11 @@
   }
 
   // ---------- the tea table (top at y 0, middle x 0) and what is set on it ----------
-  const table = (fr) => contact(0, 96, 46, 6) + `<ellipse cx="0" cy="4" rx="50" ry="13" fill="${DIM}" opacity=".18"/><ellipse cx="0" cy="0" rx="50" ry="13" fill="${fr.a}" ${S(1.8)}/><path d="M-50,0 V5 C-50,22 50,22 50,5 V0" fill="${fr.b}" ${S(1.6)}/>` +
-    `<path d="M0,16 V80 M0,80 C-10,84 -24,88 -34,96 M0,80 C10,84 24,88 34,96 M0,80 V96" fill="none" stroke="${fr.b}" stroke-width="4"/><path d="M0,16 V80" stroke="${INK}" stroke-width="1" stroke-opacity=".3"/>` +
-    `<path d="M-8,40 C-20,46 -20,60 -8,62 M8,40 C20,46 20,60 8,62" fill="none" stroke="${fr.b}" stroke-width="2.4"/>`;
+  const table = (fr) => contact(0, 96, 46, 6) + `<ellipse cx="0" cy="4" rx="50" ry="13" fill="${DIM}" opacity=".18"/>` +
+    // three feet from the foot of the column, a turned column with a knop, then the top
+    `<path d="M-4,84 C-14,88 -26,90 -36,96 M4,84 C14,88 26,90 36,96 M0,86 V97" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M-4,84 C-14,88 -26,90 -36,96 M4,84 C14,88 26,90 36,96 M0,86 V97" fill="none" stroke="${fr.b}" stroke-width="4" stroke-linecap="round"/>` +
+    `<path d="M-4,16 H4 L5,84 H-5Z" fill="${fr.b}" ${S(1.4)}/><ellipse cx="0" cy="50" rx="8" ry="5" fill="${fr.a}" ${S(1.3)}/><rect x="-8" y="80" width="16" height="7" rx="2" fill="${fr.a}" ${S(1.3)}/>` +
+    `<ellipse cx="0" cy="0" rx="50" ry="13" fill="${fr.a}" ${S(1.8)}/><path d="M-50,0 V5 C-50,22 50,22 50,5 V0" fill="${fr.b}" ${S(1.6)}/><ellipse cx="0" cy="-1" rx="40" ry="9" fill="none" stroke="${fr.c}" stroke-width="1.4"/>`;
   function setting(id, A) {
     const cup = (x, f = "#efe4cc") => `<ellipse cx="${x}" cy="-1" rx="11" ry="3" fill="#e6dcc4" ${S(1.2)}/><path d="M${x - 7},-12 H${x + 7} L${x + 5},-3 H${x - 5}Z" fill="${f}" ${S(1.3)}/><path d="M${x + 6},-10 c5,0 5,6 0,6" fill="none" ${S(1.2)}/><path d="M${x - 4},-11 H${x + 4}" stroke="#7a5a3a" stroke-width="2"/>`;
     if (id === "tea") return cup(-30, "#e6dcc4") + cup(30, "#c9d6c8") + `<path d="M-14,-4 C-18,-24 18,-24 14,-4Z" fill="#7d97b5" ${S(1.6)}/><path d="M14,-14 C24,-16 24,-22 28,-24" fill="none" ${S(2)}/><path d="M-14,-16 C-22,-16 -22,-8 -14,-8" fill="none" ${S(1.6)}/>` +
@@ -273,7 +336,7 @@
     // the garden outside: far trees, a hedge, the windmill's sails far off (the zone's own windmill)
     s += `<path d="M0,250 C40,226 70,240 100,230 C140,214 170,236 210,226 C250,214 300,232 330,222 C360,214 380,226 ${W},222 V${KNEE} H0Z" fill="${far}"/>` +
       `<g transform="translate(300 214)"><path d="M-6,0 L-4,-30 H4 L6,0Z" fill="${dusk ? "#a89a8a" : "#e6dcc4"}" ${S(1.2)}/><g class="${A}cv-sails"><path d="M0,-30 L-16,-46 M0,-30 L16,-46 M0,-30 L-16,-14 M0,-30 L16,-14" stroke="${dusk ? "#7a6a5a" : "#a8743f"}" stroke-width="3"/></g></g>` +
-      [[30, 220, 46], [110, 238, 34], [250, 236, 30], [372, 210, 50]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${dusk ? "#5a6a50" : "#5d8a50"}"/><circle cx="${x + r * .4}" cy="${y + r * .3}" r="${r * .7}" fill="${dusk ? "#4f5e46" : "#4f7a45"}"/>`).join("") +
+      [[30, 220, 46, 1], [110, 238, 34, 2], [250, 236, 30, 3], [372, 210, 50, 4]].map(([x, y, r, k]) => leafy(x, y, r, r * .9, dusk ? "#5a6a50" : "#5d8a50", k) + leafy(x + r * .35, y + r * .3, r * .7, r * .6, dusk ? "#4f5e46" : "#4f7a45", k + 5, dusk ? "#44523c" : "#456b3c")).join("") +
       `<path d="M0,290 C30,276 60,284 90,278 C130,270 160,286 200,280 C240,272 280,288 320,280 C350,274 370,282 ${W},280 V${KNEE} H0Z" fill="${near}"/>`;
     if (!dusk) s += `<g class="${A}cv-cloud"><path d="M40,60 c0,-8 10,-10 14,-5 c3,-8 17,-7 17,1 c6,0 6,8 1,8 h-28 c-6,0 -6,-4 -4,-4z" fill="#f2f6f2"/><path d="M200,110 c0,-6 8,-8 11,-4 c2,-6 13,-5 13,1 c5,0 5,6 1,6 h-22 c-5,0 -5,-3 -3,-3z" fill="#f2f6f2"/></g>`;
     // the glass itself: a pale tint, a few gleams
@@ -327,7 +390,8 @@
     // a trowel and seed packets
     s += `<path d="M110,350 L116,336" stroke="#8a5a3a" stroke-width="3"/><path d="M116,336 L121,324 C125,326 125,332 120,338Z" fill="#a8a8a2" ${S(1.2)}/>` +
       `<g transform="rotate(-8 140 400)"><rect x="134" y="384" width="16" height="12" fill="#efe4cc" ${S(1.1)}/><circle cx="142" cy="390" r="3" fill="#e8a33a"/></g><rect x="156" y="384" width="16" height="12" fill="#c9d6c8" ${S(1.1)}/><circle cx="164" cy="390" r="3" fill="${G2}"/>` +
-      `<path d="M186,396 L196,374 H232 L240,396Z" fill="#b87048" ${S(1.4)}/><path d="M200,374 C202,366 226,366 228,374" fill="none" stroke="#c4a263" stroke-width="2.4"/>`;
+      contact(214, 397, 30, 3) + `<rect x="190" y="372" width="48" height="24" fill="#a8743f" ${S(1.4)}/><path d="M190,380 H238 M190,388 H238" stroke="#8a5a3a" stroke-width="1.4"/><path d="M200,372 V396 M228,372 V396" stroke="#c48e58" stroke-width="2"/>` +
+      `<path d="M196,372 L198,364 H212 L214,372Z M216,372 L218,362 H232 L234,372Z" fill="#b87048" ${S(1.2)}/><rect x="195" y="361" width="20" height="4" rx="1" fill="#c98a5a" ${S(1)}/><rect x="215" y="359" width="20" height="4" rx="1" fill="#c98a5a" ${S(1)}/>`;
     return s;
   }
   // a watering can on the floor (the Garden's own, in brass and copper)
@@ -356,7 +420,7 @@
     if (p.moss) s += `<path d="M-19,-26 C-14,-22 -10,-28 -4,-24 M6,-10 C10,-14 14,-8 17,-12" fill="none" stroke="#7d8f55" stroke-width="3" stroke-linecap="round"/>`;
     s += `<path d="M10,-30 L8,-2" stroke="${DIM}" stroke-opacity=".16" stroke-width="6"/>`;
     s += `<rect x="-23" y="-40" width="46" height="9" rx="1.5" fill="${p.rim}" ${S(1.6)}/>`;
-    if (soil > 0) s += `<ellipse cx="0" cy="${-40 + (3 - soil) * 1.2}" rx="${15 + soil * 2}" ry="${2 + soil}" fill="#5a3e2a"/>` + (soil > 1 ? `<circle cx="-6" cy="-40" r="1.6" fill="#7a5a3e"/><circle cx="7" cy="-41" r="1.4" fill="#7a5a3e"/>` : "");
+    if (soil > 0) s += `<ellipse cx="0" cy="${-40 + (3 - soil) * 1.2}" rx="${15 + soil * 2}" ry="${2 + soil}" fill="#5a3e2a"/>` + (soil > 1 ? `<path d="M-9,-40.5 q2,-1.6 4,0 M4,-41.5 q2,-1.6 4,0" fill="none" stroke="#7a5a3e" stroke-width=".9" stroke-linecap="round"/>` : "");
     return s;
   }
   // the plant in a pot, growing: stage 0 a seed, 1 a sprout, 2 young, 3 grown. Its base at 0,-40 (the soil)
@@ -374,8 +438,8 @@
       return sc(leaf(-2, 0, -70, 26, 8, G2) + leaf(2, 0, 70, 26, 8, G4) + `<path d="M0,-2 C-4,-30 4,-54 18,-62" fill="none" stroke="#6a7a4a" stroke-width="2"/>` +
         (stage === 3 ? bloom(18, -62, "#c9a0b8") + bloom(6, -54, "#efe4cc") + bloom(-1, -42, "#c9a0b8") : `<circle cx="16" cy="-60" r="3" fill="#c9a0b8"/>`));
     }
-    if (id === "lemon") return sc(`<path d="M0,0 C-1,-20 1,-36 0,-44" stroke="#6a4a34" stroke-width="3"/>` + [[-12, -48, 14], [10, -54, 15], [0, -64, 13]].map(([x, yy, r], i) => `<circle cx="${x}" cy="${yy}" r="${r}" fill="${i % 2 ? G4 : G2}" ${S(1.4)}/>`).join("") +
-      (stage === 3 ? `<circle cx="8" cy="-46" r="5.5" fill="#e6cc5a" ${S(1.2)}/><circle cx="-10" cy="-58" r="5" fill="#e6cc5a" ${S(1.2)}/>` : ""));
+    if (id === "lemon") return sc(`<path d="M0,0 C-1,-20 1,-36 0,-44 M0,-36 L-10,-46 M0,-40 L10,-52" fill="none" stroke="#6a4a34" stroke-width="3" stroke-linecap="round"/>` + cluster(-10, -50, 10, 12, 10, 1) + cluster(10, -56, 10, 12, 10, 2) + cluster(0, -64, 9, 10, 10, 3) +
+      (stage === 3 ? `<path d="M8,-52 V-48 M-10,-62 V-58" stroke="#6a4a34" stroke-width="1"/><circle cx="8" cy="-43" r="5" fill="#e6cc5a" ${S(1.2)}/><circle cx="-10" cy="-53" r="4.6" fill="#e6cc5a" ${S(1.2)}/>` : ""));
     return sc([0, 45, 90, 135, 180, 225, 270, 315].map((r) => `<g transform="translate(0 -8) rotate(${r})"><path d="M0,0 C-6,-6 -5,-16 0,-20 C5,-16 6,-6 0,0Z" fill="${r % 90 ? "#8fae9a" : "#a3c2a8"}" ${S(1.2)}/></g>`).join("") +
       [0, 60, 120, 180, 240, 300].map((r) => `<g transform="translate(0 -8) rotate(${r + 30})"><path d="M0,0 C-4,-4 -3,-10 0,-12 C3,-10 4,-4 0,0Z" fill="#b9d4bc" ${S(1)}/></g>`).join("") + (stage === 3 ? `<circle cx="0" cy="-30" r="3.4" fill="#d9574a" ${S(1)}/><path d="M0,-12 V-27" stroke="${G1}" stroke-width="1.4"/>` : ""));
   }
@@ -383,7 +447,7 @@
 
   const potShape = pot;   // (the activity keeps its chosen pot in a variable named pot)
   function openPotting(host) {
-    const api = host.api, reduced = host.reduced, snd = host.sound, timers = [], fr = host.pick("frame"), wl = host.pick("wall"), st = host.pick("stuffy");
+    const api = host.api, reduced = host.reduced, snd = host.sound, timers = [], fr = host.pick("frame"), wl = host.pick("wall"), lnp = host.pick("lanterns"), st = host.pick("stuffy");
     const later = (f, ms) => timers.push(setTimeout(f, reduced ? Math.min(ms, 120) : ms));
     let step = "pot", pot = null, soil = 0, plant = null, grown = 0, busy = false;
     host.el.innerHTML = `<style>.pb-hint{margin:6px 4px 0;text-align:center;font-size:15px;font-weight:900;color:var(--ink);min-height:20px}` +
@@ -407,7 +471,7 @@
       // the glass wall and the garden behind run tall and wide, so any screen shape shows more glass house, never a bare band
       let s = `<rect x="-300" y="-300" width="990" height="${BENCH + 300}" fill="#dcece8"/>` +
         `<path d="M-300,250 C-200,226 -100,240 0,230 C80,214 170,236 230,226 C300,214 380,232 450,222 C560,214 640,226 690,222 V${BENCH} H-300Z" fill="#9fbf98"/>` +
-        [[-120, 230, 50], [30, 236, 40], [240, 230, 34], [400, 220, 54], [560, 230, 44]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#5d8a50"/><circle cx="${x + r * .4}" cy="${y + r * .3}" r="${r * .7}" fill="#4f7a45"/>`).join("") +
+        [[-120, 230, 50], [30, 236, 40], [240, 230, 34], [400, 220, 54], [560, 230, 44]].map(([x, y, r], k) => leafy(x, y, r, r * .9, "#5d8a50", k + 1) + leafy(x + r * .35, y + r * .3, r * .7, r * .6, "#4f7a45", k + 6, "#456b3c")).join("") +
         `<path d="M-300,290 C-200,276 -60,284 60,278 C160,270 260,288 360,280 C460,274 560,282 690,280 V${BENCH} H-300Z" fill="#7d9a64"/><rect x="-300" y="-300" width="990" height="${BENCH + 300}" fill="#cfe3e6" opacity=".2"/>`;
       for (let x = -290; x < 690; x += 96) s += `<rect x="${x - 5}" y="-300" width="10" height="${BENCH + 300}" fill="${fr.a}" ${S(1.6)}/><path d="M${x + 3},-300 V${BENCH}" stroke="${fr.b}" stroke-width="2.4"/>` +
         `<path d="M${x + 5},40 A43,43 0 0 1 ${x + 91},40" fill="none" stroke="${fr.a}" stroke-width="6"/><path d="M${x + 5},236 H${x + 91}" stroke="${fr.a}" stroke-width="6"/>` +
@@ -415,27 +479,46 @@
       // jasmine along the top, a lantern
       s += `<path d="M-300,-10 C-100,4 100,-18 300,-4 C450,6 560,-12 690,-4" fill="none" stroke="${G1}" stroke-width="2.4"/>` + Array.from({ length: 40 }, (_, i) => leaf(-296 + i * 25, -6 + Math.sin(i) * 6, i * 47, 13, 5, i % 3 ? G2 : G3)).join("");
       // hanging from the roof: two ferns in baskets and a paper lantern; a shelf of little pots on the glass bar
-      s += basket(30, 10, "fern", "") + basket(360, -6, "ivy", "") + g(0, 0, 1, lantern("paper", 196, -40, false));
+      // the glass roof above (seen on tall screens): ribs rising to the ridge, an eave beam with brackets
+      for (let i = 0; i <= 10; i++) { const x = -300 + i * 96; s += `<path d="M${x},-96 L${(195 + (x - 195) * .4).toFixed(1)},-420" stroke="${fr.b}" stroke-width="7"/><path d="M${x},-96 L${(195 + (x - 195) * .4).toFixed(1)},-420" stroke="${fr.a}" stroke-width="4.4"/>`; }
+      s += `<path d="M-300,-210 Q195,-226 690,-210" fill="none" stroke="${fr.b}" stroke-width="5"/><path d="M-300,-210 Q195,-226 690,-210" fill="none" stroke="${fr.a}" stroke-width="3"/>` +
+        `<rect x="-300" y="-100" width="990" height="14" fill="${fr.a}" ${S(1.8)}/><path d="M-300,-88 H690" stroke="${fr.b}" stroke-width="3"/><path d="M-300,-98 H690" stroke="${fr.c}" stroke-width="1.6"/>` +
+        Array.from({ length: 11 }, (_, i) => -300 + i * 96).map((x) => `<path d="M${x - 16},-86 Q${x},-68 ${x + 16},-86" fill="none" stroke="${fr.a}" stroke-width="3"/>`).join("");
+      // the room's own lanterns hang from the roof (a tall screen shows them); then the hanging baskets, bigger, and a palm frond reaching in
+      if (lnp.id !== "none") [[120, -190], [196, -206], [272, -190]].forEach(([x, y], i) => { s += `<path d="M${x},-420 V${y - 30}" stroke="#6a6a66" stroke-width="1.2"/>` + g(0, 0, 1, lantern(lnp.id, x, y, false)); });
+      s += `<g transform="translate(40 -110) scale(1.4) translate(-40 -96)">${basket(40, 10, "fern", "")}</g><g transform="translate(350 -110) scale(1.4) translate(-350 -96)">${basket(350, 26, "ivy", "")}</g>`;
+      s += `<g transform="translate(-30 170) rotate(28)">${frond(150, 70, "")}</g>`;
       s += `<rect x="-300" y="232" width="990" height="7" fill="#a8743f" ${S(1.4)}/>` + [[150, "#b87048"], [176, "#c98a5a"], [232, "#e6dcc4"], [258, "#b87048"]].map(([x, f], i) => g(x, 232, .55, potShape(30, 24, f, "#d9a070") + leaf(0, -34, -40, 18, 6, G2) + leaf(0, -34, 30, 20, 6, G3) + (i % 2 ? leaf(0, -34, 0, 22, 6, G4) : ""))).join("");
       // the bench top (wide), the knee wall under it
-      s += `<rect x="-300" y="${BENCH + 30}" width="990" height="400" fill="${wl.a}"/><path d="M-300,${BENCH + 60} H690 M-300,${BENCH + 92} H690" stroke="${wl.b}" stroke-width="2"/>` +
+      s += `<rect x="-300" y="${BENCH + 30}" width="990" height="400" fill="${wl.a}"/>` + (wl.id === "brick" ? Array.from({ length: 8 }, (_, r) => { const y = BENCH + 44 + r * 14; let b = `<path d="M-300,${y} H690" stroke="${wl.b}" stroke-width="1.6"/>`; for (let x = -300 + (r % 2) * 16; x < 690; x += 32) b += `<path d="M${x},${y} V${y + 14}" stroke="${wl.b}" stroke-width="1.4"/>`; return b; }).join("") : `<path d="M-300,${BENCH + 60} H690 M-300,${BENCH + 92} H690" stroke="${wl.b}" stroke-width="2"/>`) +
         `<rect x="-300" y="${BENCH}" width="990" height="24" fill="#a8743f" ${S(2)}/><path d="M-300,${BENCH + 4} H690" stroke="#c48e58" stroke-width="2.4"/><path d="M-300,${BENCH + 24} H690" stroke="#74482d" stroke-width="5"/>` +
-        `<path d="M-300,${BENCH + 30} H690 V${BENCH + 44} H-300Z" fill="${DIM}" opacity=".14"/>`;
+        `<path d="M-300,${BENCH + 30} H690 V${BENCH + 44} H-300Z" fill="${DIM}" opacity=".14"/>` +
+        Array.from({ length: 9 }, (_, i) => -250 + i * 120).map((x) => `<path d="M${x},${BENCH + 2} V${BENCH + 22}" stroke="#8a5a3a" stroke-width="1.6"/>`).join("") +
+        `<path d="M-300,${BENCH + 9} C-100,${BENCH + 7} 200,${BENCH + 11} 690,${BENCH + 9}" fill="none" stroke="#b07a46" stroke-width="1.2"/>` +
+        `<ellipse cx="150" cy="${BENCH + 4}" rx="120" ry="7" fill="${SUN}" opacity=".3"/>`;
       // the soil sack (left), a seed tray behind, the plushie watching (right), the can
-      s += `<path d="M20,${BENCH} C14,${BENCH - 40} 22,${BENCH - 80} 36,${BENCH - 96} L104,${BENCH - 96} C118,${BENCH - 80} 126,${BENCH - 40} 120,${BENCH}Z" fill="#c4a882" ${S(2)}/>` +
+      const bur = R.uid("bur");
+      s += `<defs><pattern id="${bur}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#c4a882"/><path d="M0,1.5 H6 M0,4.5 H6" stroke="#b39672" stroke-width="1"/><path d="M1.5,0 V6 M4.5,0 V6" stroke="#d2b894" stroke-width=".8"/></pattern></defs>` +
+        `<path d="M20,${BENCH} C14,${BENCH - 40} 22,${BENCH - 80} 36,${BENCH - 96} L104,${BENCH - 96} C118,${BENCH - 80} 126,${BENCH - 40} 120,${BENCH}Z" fill="url(#${bur})" ${S(2)}/>` +
+        `<path d="M98,${BENCH - 92} C112,${BENCH - 70} 118,${BENCH - 40} 114,${BENCH - 2} H120 C126,${BENCH - 40} 118,${BENCH - 80} 104,${BENCH - 96}Z" fill="${DIM}" opacity=".16"/>` +
+        `<path d="M30,${BENCH - 86} C40,${BENCH - 60} 34,${BENCH - 30} 30,${BENCH - 4}" fill="none" stroke="#a88a62" stroke-width="1.8"/>` +
+        `<path d="M22,${BENCH - 6} H118" stroke="#8a6a46" stroke-width="1.4" stroke-dasharray="4 3"/>` +
         `<path d="M36,${BENCH - 96} C50,${BENCH - 110} 90,${BENCH - 110} 104,${BENCH - 96} C90,${BENCH - 88} 50,${BENCH - 88} 36,${BENCH - 96}Z" fill="#5a3e2a" ${S(1.6)}/>` +
+        `<path d="M50,${BENCH - 100} q4,-3 8,0 M66,${BENCH - 103} q4,-3 8,0 M82,${BENCH - 99} q4,-3 8,0" fill="none" stroke="#7a5a3e" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<path d="M126,${BENCH} C130,${BENCH - 5} 142,${BENCH - 5} 146,${BENCH}Z" fill="#5a3e2a"/>` +
         `<rect x="40" y="${BENCH - 66}" width="60" height="30" rx="3" fill="#efe4cc" ${S(1.4)}/><path d="M50,${BENCH - 46} C56,${BENCH - 60} 64,${BENCH - 60} 70,${BENCH - 46} M76,${BENCH - 46} C80,${BENCH - 56} 86,${BENCH - 56} 90,${BENCH - 46}" fill="none" stroke="${G2}" stroke-width="2.4"/>` +
         `<path d="M24,${BENCH - 20} C60,${BENCH - 12} 90,${BENCH - 14} 118,${BENCH - 24}" fill="none" stroke="#a88a62" stroke-width="2"/>` + contact(70, BENCH + 2, 54, 4) +
         `<g transform="rotate(-10 132 ${BENCH})"><rect x="122" y="${BENCH - 30}" width="22" height="30" fill="#c9d6c8" ${S(1.4)}/><circle cx="133" cy="${BENCH - 18}" r="5" fill="#e8a33a" ${S(1)}/><path d="M126,${BENCH - 6} H140" stroke="#7d8f55" stroke-width="1.6"/></g>` +
         `<rect x="-36" y="${BENCH - 34}" width="26" height="34" rx="4" fill="#cfe3e6" opacity=".8" ${S(1.6)}/><rect x="-38" y="${BENCH - 40}" width="30" height="7" rx="2" fill="#c9a050" ${S(1.4)}/><path d="M-32,${BENCH - 4} V${BENCH - 18} H-14 V${BENCH - 4}Z" fill="#c4a263"/>` +
         [0, 10, 20].map((d) => g(-90, BENCH - d, .9, `<path d="M-20,-14 L-16,0 H16 L20,-14Z" fill="#b87048" ${S(1.6)}/>`)).join("");
       s += `<g class="pb-tool" id="pb-tr" style="transform:${trHome}"><path d="M0,0 L18,-26" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M18,-26 L30,-46 C38,-44 40,-34 30,-28Z" fill="#a8a8a2" ${S(1.4)}/><g id="pb-scoop" opacity="0"><ellipse cx="31" cy="-37" rx="7" ry="4" fill="#5a3e2a"/></g></g>`;
-      s += `<g id="pb-pl"><svg x="246" y="${BENCH - 104}" width="90" height="104" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g>`;
+      s += contact(290, BENCH + 1, 34, 3) + contact(356, BENCH + 1, 32, 3) + `<g id="pb-pl"><svg x="246" y="${BENCH - 104}" width="90" height="104" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g>`;
       s += contact(PX, BENCH + 2, 56, 5) + `<g transform="translate(${PX} ${BENCH}) scale(${PK})"><g id="pb-pot"></g><g id="pb-plant"></g></g>`;
       s += `<g class="pb-tool" id="pb-can" style="transform:${canHome}"><g transform="scale(1.3)">${can}</g><g class="pb-drops" id="pb-drops" transform="translate(-66 -64)">` +
         [[0, 0], [-7, 9], [6, 13], [-2, 22]].map(([x, y], k) => `<g class="pb-d" style="animation-delay:${-k * .12}s"><ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.6" fill="#8fb8d8" ${S(1.2)}/></g>`).join("") + `</g></g>`;
-      // light from the upper left
-      s += `<path d="M-300,-300 L40,-300 L300,${BENCH} L120,${BENCH}Z" fill="${SUN}" opacity=".14" pointer-events="none"/>`;
+      // light from the upper left, in two layers; the right side in shade
+      s += `<g pointer-events="none"><path d="M-300,-300 L40,-300 L300,${BENCH} L120,${BENCH}Z" fill="${SUN}" opacity=".14"/><path d="M-200,-300 L-60,-300 L230,${BENCH} L160,${BENCH}Z" fill="${SUN}" opacity=".12"/>` +
+        `<path d="M360,-300 H690 V${BENCH + 430} H420Z" fill="${DIM}" opacity=".1"/></g>`;
       svg.innerHTML = s;
     }
     const pop = (el) => { if (reduced) return; el.setAttribute("class", ""); void el.getBoundingClientRect(); el.setAttribute("class", "pb-pop"); };
@@ -534,7 +617,7 @@
     // the watering can by the bench
     s += contact(200, 540, 30, 5) + g(196, 540, 1.05, can);
     // the tea table (left front) and its setting
-    s += `<g data-slot="setting" data-hop="setting">${g(118, 488, 1, table(fr) + setting(se.id, live))}</g>`;
+    s += `<g data-slot="setting" data-hop="setting">${g(112, 452, .96, table(fr) + setting(se.id, live))}</g>`;
     // the chair (right front), its cushion, and the plushie on it
     s += contact(298, 582, 50, 6) + `<g data-slot="chair" data-hop="chair">${g(298, 528, .7, chair(ch.id, cu))}</g>`;
     s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="253" y="440" width="86" height="99" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>`;
@@ -584,7 +667,7 @@
     activities: [{
       id: "potting", label: "Potting Bench", title: "Potting Bench", sub: "in the Conservatory",
       icon: `<svg viewBox="0 0 24 24"><path d="M6,12 H18 L16,21 H8Z" fill="#b87048" ${S(1.8)}/><path d="M12,12 C11,8 8,6 6,6 C6,9 9,11 12,12 C13,8 16,5 19,5 C19,9 15,11 12,12Z" fill="#6e9a52" ${S(1.6)}/></svg>`,
-      pin: { x: 50, y: 99 }, open: openPotting,
+      pin: { x: 3, y: 97 }, open: openPotting,
     }],
     talk: {
       stuffy: (api) => ["It's like summer in here.", "Listen... you can hear the leaves.", "Tea's still warm. Want some?", `${api.pick("stuffy").name} loves this chair.`,
