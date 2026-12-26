@@ -24,7 +24,10 @@ window.SEASIDE = (() => {
       shadow(g, 100, 252, 92, 7);
       rr(g, 30, 236, 140, 18, 5); fs(g, WOOD, 5);
       rr(g, 38, 112, 124, 128, 6); fs(g, wall, 7);
+      g.save(); rr(g, 38, 112, 124, 128, 6); g.clip(); g.strokeStyle = A.shade(wall, -0.14); g.lineWidth = 3; for (let x = 52; x < 162; x += 16) { g.beginPath(); g.moveTo(x, 112); g.lineTo(x, 240); g.stroke(); } g.restore();   // (picky-g) planks
       g.beginPath(); g.moveTo(20, 118); g.lineTo(100, 34); g.lineTo(180, 118); g.closePath(); fs(g, roof, 7);
+      g.save(); g.clip(); for (let r = 0; r < 4; r++) for (let x = 20 + (r % 2) * 10; x < 182; x += 20) { g.beginPath(); g.arc(x, 62 + r * 16, 10, 0, Math.PI); g.strokeStyle = A.shade(roof, -0.22); g.lineWidth = 3; g.stroke(); } g.restore();
+      g.beginPath(); g.moveTo(20, 118); g.lineTo(100, 34); g.lineTo(180, 118); g.closePath(); fs(g, null, 7);
       g.beginPath(); g.moveTo(34, 118); for (let i = 0; i < 6; i++) g.arc(45.5 + i * 22, 118, 11, Math.PI, 0, true); g.lineTo(166, 118); fs(g, CREAM, 4.5);
       circ(g, 100, 84, 13); fs(g, door, 5);
       g.beginPath(); g.moveTo(72, 238); g.lineTo(72, 172); g.arc(100, 172, 28, Math.PI, 0); g.lineTo(128, 238); g.closePath(); fs(g, door, 6);
@@ -39,7 +42,11 @@ window.SEASIDE = (() => {
       shadow(g, 150, 432, 136, 8);
       rr(g, 196, 40, 30, 70, 5); fs(g, WALL, 6); rr(g, 192, 34, 38, 14, 5); fs(g, CORAL, 5);
       rr(g, 40, 170, 220, 262, 8); fs(g, wall, 8);
+      g.save(); rr(g, 40, 170, 220, 262, 8); g.clip(); g.strokeStyle = A.shade(wall, -0.12); g.lineWidth = 3; for (let y = 186; y < 432; y += 18) { g.beginPath(); g.moveTo(40, y); g.lineTo(260, y); g.stroke(); } g.restore();   // (picky-g) clapboard
       g.beginPath(); g.moveTo(22, 180); g.lineTo(150, 40); g.lineTo(278, 180); g.closePath(); fs(g, roof, 8);
+      g.save(); g.beginPath(); g.moveTo(22, 180); g.lineTo(150, 40); g.lineTo(278, 180); g.closePath(); g.clip();   // (picky-g) scalloped roof tiles
+      for (let r = 0; r < 7; r++) for (let x = 14 + (r % 2) * 12; x < 290; x += 24) { g.beginPath(); g.arc(x, 66 + r * 19, 12, 0, Math.PI); g.strokeStyle = A.shade(roof, -0.22); g.lineWidth = 3; g.stroke(); }
+      g.restore(); g.beginPath(); g.moveTo(22, 180); g.lineTo(150, 40); g.lineTo(278, 180); g.closePath(); fs(g, null, 8);
       circ(g, 150, 130, 24); fs(g, SEAL, 6); g.beginPath(); g.moveTo(126, 130); g.lineTo(174, 130); g.moveTo(150, 106); g.lineTo(150, 154); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
       for (const [x, y] of [[66, 200], [184, 200], [66, 300], [184, 300]]) {
         if (y === 300 && x === 184) continue;
@@ -411,6 +418,180 @@ window.SEASIDE = (() => {
   }
   const pennantFrames = (col) => [0, 1, 2].map((f) => A.mips(window.SCENE.kit.pennant(col, f)));
 
+  // ---------- Mr. Picky pass (picky-g, 2026-12-25): the harbour brought up to the bar ----------
+  // New harbour art (keys start with h): palms and scalloped trees, iron lamp posts with brass lanterns swinging live,
+  // flower tubs, low white bollards with chains on the sea side (the water stays in view), market stalls with
+  // scalloped awnings, a fishing-net frame, a gold anchor monument, THE HARBOUR TOWER BRIDGE over the boardwalk
+  // (lanterns glowing) and THE HELTER-SKELTER on its pier out in the sea (a spiral slide, its flag flapping).
+  const P = () => window.SCENE.parts, sh = (h, k) => A.shade(h, k);
+  const stones = (g, x0, y0, w, h, rows, cols, sd) => {   // colour-blocked stone courses inside the current clip
+    seed = sd; const rh = h / rows;
+    for (let r = 0; r < rows; r++) { let x = x0 - (r % 2) * rh * 0.8; while (x < x0 + w) { const sw = rh * (1.5 + rnd() * 1.1); rr(g, x + 2, y0 + r * rh + 2, sw - 4, rh - 4, Math.min(8, rh * 0.25)); g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.fill(); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = 3; g.stroke(); g.beginPath(); g.moveTo(x + 8, y0 + r * rh + 6); g.lineTo(x + sw - 10, y0 + r * rh + 6); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2.5; g.stroke(); x += sw; } }
+  };
+  const STONEC = ["#efe3cf", "#e2d2b8", "#f5ead8", "#dccab0"];
+  function hPalm(v) {   // a palm: a ringed, curving trunk and a fan of scalloped-edged fronds, coconuts
+    return bake(380, 420, (g) => {
+      g.translate(30, 0); ell(g, 160, 410, 80, 9); g.fillStyle = "rgba(90,60,40,.13)"; g.fill();
+      const lean = v ? -40 : 46;
+      g.beginPath(); g.moveTo(140, 410); g.quadraticCurveTo(150 + lean * 0.2, 260, 160 + lean, 130); g.lineTo(180 + lean, 134); g.quadraticCurveTo(178 + lean * 0.2, 260, 176, 410); g.closePath(); fs(g, "#c99560", 6);
+      for (let k = 0; k < 11; k++) { const q = k / 11, y = 400 - q * 262, x = 158 + lean * q * q; g.beginPath(); g.moveTo(x - 16 + q * 4, y); g.quadraticCurveTo(x, y + 8, x + 18 - q * 4, y); g.strokeStyle = "#a9784e"; g.lineWidth = 4; g.stroke(); }
+      const cx = 170 + lean, cy = 124;
+      for (const [a, L] of [[-2.7, 130], [-2.2, 140], [-1.6, 120], [-1.0, 140], [-0.45, 130], [0.2, 110], [3.4, 108]]) {
+        const ex = cx + Math.cos(a) * L, ey = cy + Math.sin(a) * L * 0.7 + 40, mx = cx + Math.cos(a) * L * 0.5, my = cy + Math.sin(a) * L * 0.5 - 22;
+        g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(mx - 14, my - 18, ex, ey); g.quadraticCurveTo(mx + 14, my + 18, cx, cy); g.closePath(); fs(g, v ? "#6fbf6a" : "#7cc874", 5);
+        g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(mx, my, ex, ey); g.strokeStyle = "#4f9a4c"; g.lineWidth = 3; g.stroke();
+        for (let n = 1; n < 6; n++) { const q = n / 6, px2 = lerp(cx, ex, q), py2 = lerp(cy, ey, q) - Math.sin(q * Math.PI) * 18; g.beginPath(); g.moveTo(px2, py2); g.lineTo(px2 + 6, py2 + 14); g.strokeStyle = "#4f9a4c"; g.lineWidth = 2.5; g.stroke(); }
+      }
+      for (const [dx, dy] of [[-10, 10], [10, 12], [0, 20]]) { circ(g, cx + dx, cy + dy, 11); fs(g, "#a9784e", 4); }
+    }, 1.6);
+  }
+  function hTree(v) {   // a scalloped seaside tree (tamarisk green / a pink-blossomed one) on a barked trunk
+    return bake(300, 380, (g) => {
+      ell(g, 150, 368, 90, 10); g.fillStyle = "rgba(90,60,40,.13)"; g.fill();
+      const trunk = () => { g.beginPath(); g.moveTo(118, 372); g.quadraticCurveTo(134, 340, 136, 200); g.lineTo(164, 200); g.quadraticCurveTo(166, 340, 182, 372); g.closePath(); };
+      P().barked(g, trunk, 118, 182, 196, 374, "#b87a48", 6);
+      P().crown(g, [[150, 122, 78], [92, 162, 58], [208, 162, 58], [150, 190, 60], [110, 100, 46], [194, 102, 46]], v ? "#ffb3c7" : "#7fc98a", 6);
+      seed = 7 + v; for (let k = 0; k < 9; k++) { const a = rnd() * 6.28, r = 20 + rnd() * 64; const x = 150 + Math.cos(a) * r, y = 146 + Math.sin(a) * r * 0.6; if (v) { circ(g, x, y, 5); fs(g, CREAM, 2.5); } else { circ(g, x, y, 4); g.fillStyle = "#b4e486"; g.fill(); } }
+    }, 1.6);
+  }
+  function hLampPost() {   // a black-iron lamp post with a gold-tipped scroll arm (the lantern itself swings live)
+    return bake(140, 340, (g) => {
+      ell(g, 50, 332, 32, 6); g.fillStyle = "rgba(90,60,40,.14)"; g.fill();
+      rr(g, 30, 300, 40, 34, 8); fs(g, "#3f5560", 5);
+      g.beginPath(); g.moveTo(42, 300); g.lineTo(44, 60); g.lineTo(56, 60); g.lineTo(58, 300); g.closePath(); fs(g, "#4b6470", 5);
+      for (const y of [120, 220]) { rr(g, 38, y, 24, 12, 4); fs(g, "#f2c14e", 3.5); }
+      g.beginPath(); g.moveTo(50, 64); g.quadraticCurveTo(100, 30, 112, 60); g.arc(100, 64, 12, 0, Math.PI * 1.2); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = "#4b6470"; g.lineWidth = 5; g.stroke();
+      circ(g, 50, 52, 12); fs(g, "#f2c14e", 4);
+      blos(g, 50, 286, 9, PINK); blos(g, 36, 296, 7, YEL); blos(g, 64, 296, 7, CORAL);
+    });
+  }
+  function hLantern() {   // a brass ship's lantern, glass glowing
+    return bake(80, 120, (g) => {
+      ell(g, 40, 66, 36, 40); g.fillStyle = "rgba(255,236,170,.55)"; g.fill();
+      g.beginPath(); g.moveTo(40, 4); g.lineTo(40, 18); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(18, 34); g.lineTo(40, 14); g.lineTo(62, 34); g.closePath(); fs(g, "#f2c14e", 4);
+      rr(g, 20, 34, 40, 58, 6); fs(g, "#fff1b0", 4.5);
+      g.beginPath(); g.moveTo(30, 34); g.lineTo(30, 92); g.moveTo(50, 34); g.lineTo(50, 92); g.strokeStyle = "#c98a2e"; g.lineWidth = 3; g.stroke();
+      rr(g, 16, 90, 48, 12, 4); fs(g, "#f2c14e", 4); ell(g, 33, 52, 4, 9); g.fillStyle = "rgba(255,255,255,.8)"; g.fill();
+    });
+  }
+  function hTub(v) {   // a teal or coral flower tub, overflowing
+    return bake(200, 170, (g) => {
+      ell(g, 100, 162, 80, 7); g.fillStyle = "rgba(90,60,40,.13)"; g.fill();
+      P().crown(g, [[66, 86, 34], [134, 86, 34], [100, 70, 40]], "#7cc874", 5);
+      seed = 13 + v; for (let k = 0; k < 9; k++) blos(g, 46 + rnd() * 108, 52 + rnd() * 50, 9, [PINK, YEL, CORAL, CREAM, "#c7a6f0"][k % 5]);
+      g.beginPath(); g.moveTo(40, 100); g.lineTo(54, 162); g.lineTo(146, 162); g.lineTo(160, 100); g.closePath(); fs(g, v ? CORAL : TEAL, 6);
+      rr(g, 34, 96, 132, 18, 6); fs(g, v ? "#f6a99a" : "#9cdad2", 5); for (const x of [72, 100, 128]) { circ(g, x, 136, 6); fs(g, "#f2c14e", 3); }
+    });
+  }
+  function hChain() {   // two low white bollards with a sagging chain (low, so the sea stays in view)
+    return bake(300, 110, (g) => {
+      ell(g, 150, 102, 146, 6); g.fillStyle = "rgba(90,60,40,.12)"; g.fill();
+      g.beginPath(); g.moveTo(30, 52); g.quadraticCurveTo(150, 92, 270, 52); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#8fc6f0"; g.lineWidth = 4; g.setLineDash([8, 6]); g.stroke(); g.setLineDash([]);
+      for (const x of [30, 270]) { rr(g, x - 16, 40, 32, 62, 10); fs(g, CREAM, 5); ell(g, x, 40, 18, 8); fs(g, TEAL, 4); rr(g, x - 16, 66, 32, 8, 3); fs(g, TEAL, 3); }
+    });
+  }
+  function hStall(v) {   // 0 fish stall, 1 ice-cream cart, 2 flower stall: a wooden counter, a scalloped awning, goods
+    const aw = [TEAL, PINK, CORAL][v];
+    return bake(360, 340, (g) => {
+      ell(g, 180, 330, 160, 9); g.fillStyle = "rgba(90,60,40,.13)"; g.fill();
+      for (const x of [56, 304]) { rr(g, x - 8, 100, 16, 226, 5); fs(g, WOOD, 5); }
+      rr(g, 40, 220, 280, 106, 10); fs(g, WOODL, 7);
+      g.save(); rr(g, 40, 220, 280, 106, 10); g.clip(); g.strokeStyle = "rgba(169,120,78,.6)"; g.lineWidth = 3; for (let y = 246; y < 326; y += 26) { g.beginPath(); g.moveTo(40, y); g.lineTo(320, y); g.stroke(); } for (let k = 0; k < 9; k++) { g.beginPath(); g.moveTo(60 + k * 31, 226 + (k % 3) * 26); g.lineTo(60 + k * 31, 244 + (k % 3) * 26); g.stroke(); } g.restore();
+      // the awning: a solid colour with a scalloped gold-edged hem and a name board
+      g.beginPath(); g.moveTo(20, 116); g.lineTo(60, 52); g.lineTo(300, 52); g.lineTo(340, 116); g.closePath(); fs(g, aw, 7);
+      g.beginPath(); g.moveTo(20, 116); for (let k = 0; k < 8; k++) g.arc(40 + k * 40, 116, 20, Math.PI, 0, true); g.lineTo(340, 116); g.closePath(); fs(g, sh(aw, 0.3), 5);
+      g.beginPath(); g.moveTo(24, 118); g.lineTo(336, 118); g.strokeStyle = "#f2c14e"; g.lineWidth = 6; g.stroke();
+      rr(g, 120, 20, 120, 40, 12); fs(g, CREAM, 5); A.star(g, 180, 40, 13, 6); fs(g, "#f2c14e", 3);
+      if (v === 0) { for (let k = 0; k < 5; k++) { const x = 76 + k * 52; g.beginPath(); g.ellipse(x, 208, 22, 10, 0, 0, Math.PI * 2); fs(g, ["#9cc7ea", "#ffb8c8", "#bfe7e4"][k % 3], 3.5); g.beginPath(); g.moveTo(x + 20, 208); g.lineTo(x + 32, 200); g.lineTo(x + 32, 216); g.closePath(); fs(g, ["#9cc7ea", "#ffb8c8", "#bfe7e4"][k % 3], 3); circ(g, x - 12, 206, 2.5); g.fillStyle = O; g.fill(); } rr(g, 50, 214, 260, 10, 4); fs(g, "#dff3fa", 3); }
+      if (v === 1) { for (let k = 0; k < 4; k++) { const x = 90 + k * 60; g.beginPath(); g.moveTo(x - 16, 196); g.lineTo(x, 226); g.lineTo(x + 16, 196); g.closePath(); fs(g, "#e7b77c", 3.5); circ(g, x, 186, 18); fs(g, [PINK, CREAM, MINT, YEL][k], 4); circ(g, x + 4, 168, 5); fs(g, CORAL, 2.5); } for (const x of [110, 250]) { circ(g, x, 326, 18); fs(g, "#4b6470", 4); circ(g, x, 326, 6); fs(g, "#f2c14e", 2.5); } }
+      if (v === 2) for (let k = 0; k < 6; k++) { const x = 70 + k * 44; rr(g, x - 16, 194, 32, 30, 6); fs(g, [TEAL, YEL, CORAL][k % 3], 3.5); P().crown(g, [[x, 184, 18]], "#7cc874", 3); blos(g, x - 6, 178, 7, [PINK, YEL, CREAM, "#c7a6f0"][k % 4]); blos(g, x + 7, 186, 6, [CORAL, CREAM, PINK][k % 3]); }
+    }, 1.5);
+  }
+  function hNets() {   // fishing nets drying on a pole frame, cork floats and a coral buoy
+    return bake(360, 300, (g) => {
+      ell(g, 180, 292, 160, 8); g.fillStyle = "rgba(90,60,40,.13)"; g.fill();
+      for (const x of [40, 320]) { rr(g, x - 9, 40, 18, 254, 5); fs(g, "#b9865a", 5); }
+      rr(g, 24, 34, 312, 16, 5); fs(g, "#b9865a", 5);
+      g.beginPath(); g.moveTo(52, 50); g.quadraticCurveTo(80, 200, 70, 250); g.quadraticCurveTo(180, 290, 290, 250); g.quadraticCurveTo(280, 200, 308, 50); g.closePath(); g.fillStyle = "rgba(143,198,240,.35)"; g.fill();
+      g.save(); g.clip(); g.strokeStyle = "#5f8fb0"; g.lineWidth = 3; for (let k = -10; k < 22; k++) { g.beginPath(); g.moveTo(k * 22, 40); g.lineTo(k * 22 + 260, 300); g.stroke(); g.beginPath(); g.moveTo(k * 22 + 260, 40); g.lineTo(k * 22, 300); g.stroke(); } g.restore();
+      g.beginPath(); g.moveTo(52, 50); g.quadraticCurveTo(80, 200, 70, 250); g.quadraticCurveTo(180, 290, 290, 250); g.quadraticCurveTo(280, 200, 308, 50); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      for (let k = 0; k < 8; k++) { const x = 64 + k * 33; ell(g, x, 56, 10, 7); fs(g, "#e7c48a", 3.5); }
+      circ(g, 180, 250, 20); fs(g, CORAL, 5); rr(g, 162, 246, 36, 8, 3); fs(g, CREAM, 2.5);
+    }, 1.5);
+  }
+  function hAnchor() {   // a great gold anchor on a stone plinth with a coil of rope and a name plate
+    return bake(300, 420, (g) => {
+      ell(g, 150, 410, 120, 9); g.fillStyle = "rgba(90,60,40,.14)"; g.fill();
+      rr(g, 60, 320, 180, 92, 10); fs(g, "#e9dcc6", 7); g.save(); rr(g, 60, 320, 180, 92, 10); g.clip(); stones(g, 60, 320, 180, 92, 3, STONEC, 5); g.restore(); rr(g, 60, 320, 180, 92, 10); fs(g, null, 7);
+      rr(g, 48, 306, 204, 22, 8); fs(g, "#f7eedf", 6);
+      g.strokeStyle = O; g.lineWidth = 34; g.beginPath(); g.moveTo(150, 80); g.lineTo(150, 282); g.moveTo(96, 122); g.lineTo(204, 122); g.moveTo(66, 222); g.quadraticCurveTo(150, 330, 234, 222); g.stroke();
+      g.strokeStyle = GOLD; g.lineWidth = 22; g.stroke(); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 6; g.beginPath(); g.moveTo(144, 90); g.lineTo(144, 270); g.stroke();
+      for (const x of [66, 234]) { g.beginPath(); g.moveTo(x, 222); g.lineTo(x + (x < 150 ? -12 : 12), 196); g.lineTo(x + (x < 150 ? 22 : -22), 210); g.closePath(); fs(g, GOLDL, 5); }
+      circ(g, 150, 62, 24); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 12; g.stroke();
+      ell(g, 150, 298, 70, 14); fs(g, "#e7c48a", 5); ell(g, 150, 294, 40, 7); fs(g, "#c9a477", 3);
+      rr(g, 100, 350, 100, 34, 8); fs(g, TEAL, 4); A.star(g, 150, 367, 11, 5); fs(g, GOLDL, 2.5);
+    }, 1.5);
+  }
+  // THE HARBOUR TOWER BRIDGE: two stone towers either side of the boardwalk, teal spires with gold finials, an upper
+  // walkway of gold lattice between them, swagged chains, lanterns glowing live. 1700 x 1500, 1 px = 4 units.
+  const TB = { w: 1700, h: 1500, lamps: [[850, 470], [380, 760], [1320, 760], [600, 470], [1100, 470]] };
+  function towerBridge() {
+    return bake(TB.w, TB.h, (g) => {
+      const C = 850;
+      // the walkway: deep teal girder with a gold lattice, a scalloped gold hem
+      rr(g, 300, 360, 1100, 110, 14); fs(g, TEAL, 10);
+      g.save(); rr(g, 300, 360, 1100, 110, 14); g.clip(); g.strokeStyle = GOLD; g.lineWidth = 9;
+      for (let x = 300; x < 1420; x += 60) { g.beginPath(); g.moveTo(x, 372); g.lineTo(x + 60, 458); g.moveTo(x + 60, 372); g.lineTo(x, 458); g.stroke(); } g.restore(); rr(g, 300, 360, 1100, 110, 14); fs(g, null, 10);
+      rr(g, 290, 340, 1120, 30, 10); fs(g, GOLDL, 7);
+      g.beginPath(); g.moveTo(330, 470); for (let k = 0; k < 16; k++) g.arc(363 + k * 65, 470, 32.5, 0, Math.PI); g.lineTo(1370, 470); fs(g, GOLDL, 6);
+      rr(g, C - 200, 300, 400, 70, 22); fs(g, CORAL, 7); g.fillStyle = CREAM; g.font = "600 42px Fredoka, Nunito, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Harbour Bridge", C, 336);
+      for (const s of [-1, 1]) {
+        const x0 = C + s * 470, x1 = C + s * 700, l = Math.min(x0, x1), w = Math.abs(x1 - x0);
+        // the swagged chain from the tower top down to the shore
+        g.beginPath(); g.moveTo(C + s * 585, 250); g.quadraticCurveTo(C + s * 740, 620, C + s * 800, 900); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 9; g.stroke();
+        const body = () => { g.beginPath(); g.rect(l, 230, w, 1270); };
+        body(); g.save(); g.clip(); g.fillStyle = "#eee3d3"; g.fillRect(l, 230, w, 1270); stones(g, l, 230, w, 1270, 30, STONEC, 11 + s); g.restore(); body(); fs(g, null, 10);
+        // corner turrets in gold-trimmed stone, arched windows, a gold star roundel
+        for (const tx of [l, l + w - 40]) { rr(g, tx, 230, 40, 1270, 8); fs(g, "#e2d2b8", 6); }
+        for (const y of [560, 820, 1080]) { const wx = l + w / 2; g.beginPath(); g.moveTo(wx - 40, y + 120); g.lineTo(wx - 40, y + 40); g.arc(wx, y + 40, 40, Math.PI, 0); g.lineTo(wx + 40, y + 120); g.closePath(); fs(g, SEAL, 7); g.beginPath(); g.moveTo(wx, y); g.lineTo(wx, y + 120); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); rr(g, wx - 52, y + 118, 104, 16, 5); fs(g, WOOD, 5); }
+        circ(g, l + w / 2, 300, 46); fs(g, GOLDL, 7); A.star(g, l + w / 2, 300, 30, 13); fs(g, GOLD, 4);
+        rr(g, l - 16, 212, w + 32, 34, 10); fs(g, TEAL, 7);
+        g.beginPath(); g.moveTo(l - 20, 216); g.lineTo(l + w / 2, 30); g.lineTo(l + w + 20, 216); g.closePath(); fs(g, TEAL, 9);
+        g.save(); g.beginPath(); g.moveTo(l - 20, 216); g.lineTo(l + w / 2, 30); g.lineTo(l + w + 20, 216); g.closePath(); g.clip(); for (let r = 0; r < 7; r++) for (let x = l - 20 + (r % 2) * 16; x < l + w + 20; x += 32) { g.beginPath(); g.arc(x, 70 + r * 24, 16, 0, Math.PI); g.strokeStyle = "#5fb0a6"; g.lineWidth = 4; g.stroke(); } g.restore();
+        circ(g, l + w / 2, 30, 16); fs(g, GOLD, 5);
+        // the foot: a stone pier with foam
+        rr(g, l - 30, 1440, w + 60, 60, 10); fs(g, "#d9c8b2", 7);
+      }
+    }, 0.8);
+  }
+  // THE HELTER-SKELTER on its pier: a cream tower, a teal slide spiralling round it, a coral cap and a flag (live)
+  const HS2 = { w: 640, h: 1400, flag: [320, 92] };
+  function helter() {
+    return bake(HS2.w, HS2.h, (g) => {
+      for (const x of [90, 230, 410, 550]) { rr(g, x - 12, 1240, 24, 160, 6); fs(g, "#b9865a", 5); ell(g, x, 1396, 26, 6); g.strokeStyle = CREAM; g.lineWidth = 4; g.stroke(); }
+      rr(g, 40, 1210, 560, 40, 8); fs(g, WOOD, 7); g.strokeStyle = "#a9784e"; g.lineWidth = 3; for (let x = 70; x < 600; x += 40) { g.beginPath(); g.moveTo(x, 1214); g.lineTo(x, 1246); g.stroke(); }
+      const tw = (y) => 150 - (1210 - y) * 0.05;   // the tower narrows as it climbs
+      // the slide: four turns round the tower; each half-turn a band along the ellipse, dropping as it goes round
+      // (the back halves first, then the tower, then the front halves in teal with a gold rim)
+      const TURN = 230, band = (k, front) => {
+        const pts = [];
+        for (let n = 0; n <= 24; n++) { const q = n / 24, a = front ? Math.PI - q * Math.PI : q * Math.PI, yc = 300 + (k + (front ? 0.5 : 0) + q * 0.5) * TURN * 0.999, r = tw(yc) + 64; pts.push([320 - Math.cos(a) * r, yc + Math.sin(a) * 30 * (front ? 1 : -1)]); }
+        g.beginPath(); pts.forEach(([x, y], n) => (n ? g.lineTo(x, y) : g.moveTo(x, y))); for (let n = pts.length - 1; n >= 0; n--) g.lineTo(pts[n][0], pts[n][1] + 46); g.closePath();
+        fs(g, front ? TEAL : "#5fa69d", 6);
+        if (front) { g.beginPath(); pts.forEach(([x, y], n) => (n ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = GOLD; g.lineWidth = 8; g.stroke(); }
+      };
+      for (let k = 0; k < 4; k++) band(k, false);
+      g.beginPath(); g.moveTo(320 - tw(1210), 1210); g.lineTo(320 - tw(240), 240); g.lineTo(320 + tw(240), 240); g.lineTo(320 + tw(1210), 1210); g.closePath(); fs(g, CREAM, 8);
+      for (let k = 0; k < 4; k++) band(k, true);
+      for (const y of [420, 660, 900]) { circ(g, 320, y, 22); fs(g, SEAL, 5); }
+      g.beginPath(); g.moveTo(320 - tw(240) - 40, 250); g.quadraticCurveTo(320, 60, 320 + tw(240) + 40, 250); g.closePath(); fs(g, CORAL, 8);
+      g.beginPath(); g.moveTo(320 - tw(240) - 40, 250); for (let k = 0; k < 7; k++) g.arc(320 - tw(240) - 40 + (k + 0.5) * (2 * tw(240) + 80) / 7, 250, (2 * tw(240) + 80) / 14, Math.PI, 0, true); g.closePath(); fs(g, GOLDL, 5);
+      circ(g, 320, 110, 16); fs(g, GOLD, 5);
+      g.beginPath(); g.moveTo(320 - tw(1210) - 60, 1214); g.lineTo(320 + tw(1210) + 90, 1214); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+    }, 1);
+  }
+
   let sky = null, now = 0;
   function bakeSky(W, H, horizon, DPR) {
     const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.22);
@@ -488,7 +669,7 @@ window.SEASIDE = (() => {
   function drawHaze(g, W, H, horizon) { if (sky) g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); }
 
   // ---------- the road: sand, the sea, the boardwalk, the boost pads ----------
-  const GRASS = ["#9ed870", "#93cf65"], SAND = ["#f8dd9c", "#f3d48c"], SEA = ["#5cc6ec", "#6bcff2"], ROAD = ["#d3d2cc", "#cbcac3"],
+  const PAVE = ["#e6d8c0", "#e0d1b8"], GRASS = ["#9ed870", "#93cf65"], SAND = ["#f8dd9c", "#f3d48c"], SEA = ["#5cc6ec", "#6bcff2"], ROAD = ["#d3d2cc", "#cbcac3"],
     KERB = ["#f0574a", "#fffaf3"], VERGE = "#8ccb63", PAINT = "#fffaf3", PLANK = ["#dcaa70", "#d19e64"], BEAM = "#a9784e", CHECK = "#4b3b3a";
   function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
   function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
@@ -517,17 +698,24 @@ window.SEASIDE = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, 1.07, 1.07 + Math.max(0.6 / Math.max(1, w1), 0.014), O);
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PLANK[i % 2]);
       if (i % 2 === 0) poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), "#b98455");
+      // (picky-g) the grain: long thin lines down the planks, a knot now and then, nail heads at each joint
+      for (const u of [0.18, 0.47, 0.82]) pair(g, x1, y1, w1, x2, y2, w2, u - 0.006, u + 0.006, "rgba(122,70,36,.28)");
+      if (w1 > 30 && y1 - y2 > 1) { g.beginPath(); const sd = i % 2 ? 1 : -1; flatH(g, x1, y1, w1, x2, y2, w2, sd * (0.3 + hsh(i, 3) * 0.4), 0.5, 0.04); g.fillStyle = "rgba(122,70,36,.35)"; g.fill();
+        if (i % 2 === 0) { g.beginPath(); for (const u of [-0.9, -0.62, -0.32, 0.32, 0.62, 0.9]) flatH(g, x1, y1, w1, x2, y2, w2, u, 0.06, 0.012); g.fillStyle = "rgba(90,50,26,.55)"; g.fill(); } }
       if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.8)");
       sparkle(g, s, x1, y1, w1, -1, 1.5, W); sparkle(g, s, x1, y1, w1, 1, 1.5, W);
       pads(g, s, x1, y1, w1, x2, y2, w2);
       return;
     }
-    g.fillStyle = GRASS[Math.floor(i / 5) % 2]; g.fillRect(0, y2, W, y1 - y2);
+    g.fillStyle = PAVE[Math.floor(i / 5) % 2]; g.fillRect(0, y2, W, y1 - y2);   // (picky-g) the town side is a cobbled promenade
+    if (i % 2 === 0 && y1 - y2 > 1) pair(g, x1, y1, w1, x2, y2, w2, 1.2, 12, "rgba(170,110,60,.07)");   // paving joints
+    cobbles(g, s, x1, y1, w1, x2, y2, w2);
     for (const side of [-1, 1]) {
       const sea = side < 0 ? s.seaL : s.seaR;
       if (sea >= 50) continue;
       const sandEnd = Math.max(1.2, sea), far = side < 0 ? (x1 + 20) / Math.max(1, w1) + 2 : (W - x1 + 20) / Math.max(1, w1) + 2;
       band(g, x1, y1, w1, x2, y2, w2, side, 1.1, sandEnd + 0.05, SAND[Math.floor(i / 6) % 2]);
+      sandBits(g, s, x1, y1, w1, x2, y2, w2, side, sandEnd);
       if (sea < far) {
         band(g, x1, y1, w1, x2, y2, w2, side, sea, Math.max(sea + 0.1, far + 4), SEA[wave]);
         const lap = 0.1 + 0.08 * Math.sin(i * 0.35 + t * 2.6);   // foam lapping at the sand
@@ -537,7 +725,7 @@ window.SEASIDE = (() => {
       }
     }
     const o = Math.max(0.6 / Math.max(1, w1), 0.014);
-    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, VERGE);
+    pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, "#d9b47e");
     pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, SOFT);
     const startLine = i === START || i === START + 1;
@@ -547,6 +735,29 @@ window.SEASIDE = (() => {
     if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
     window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
     pads(g, s, x1, y1, w1, x2, y2, w2);
+  }
+  // (picky-g) ground texture: cobbles (two stones, a light top) and puddles on the promenade; ripples, shells and
+  // seaweed on the sand
+  const hsh = (i, k) => mod(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453, 1);
+  function flatH(g, x1, y1, w1, x2, y2, w2, u, pc, r, sq) {
+    const w = lerp(w1, w2, pc), rx = r * w, ry = Math.min(rx * (sq || 0.6), r * (y1 - y2) / 0.154), x = lerp(x1, x2, pc) + u * w, y = lerp(y1, y2, pc);
+    g.moveTo(x + rx, y); g.ellipse(x, y, rx, Math.max(0.4, ry), 0, 0, Math.PI * 2);
+  }
+  function cobbles(g, s, x1, y1, w1, x2, y2, w2) {
+    const dy = y1 - y2, i = s.i; if (dy < 0.35 || w1 < 6) return;
+    const L = []; if (w1 < 12) return; for (let k = 0; k < 16; k++) { if (hsh(i, k) > 0.85) continue; const sd = hsh(i, k + 40) < 0.5 ? -1 : 1, u = sd * (1.25 + Math.pow(hsh(i, k + 80), 1.2) * 4); if ((sd < 0 ? s.seaL : s.seaR) < 30) continue; L.push([u, hsh(i, k + 120), 0.035 + hsh(i, k + 160) * 0.035]); }
+    if (!L.length) return;
+    g.beginPath(); for (const [u, pc, r] of L) flatH(g, x1, y1, w1, x2, y2, w2, u, pc - 0.08, r * 1.1); g.fillStyle = "rgba(150,100,60,.24)"; g.fill();
+    g.beginPath(); for (const [u, pc, r] of L) flatH(g, x1, y1, w1, x2, y2, w2, u, pc, r); g.fillStyle = "#f1e6d2"; g.fill(); if (w1 > 50) { g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = Math.max(0.6, w1 * 0.004); g.stroke(); }
+    g.beginPath(); for (const [u, pc, r] of L) flatH(g, x1, y1, w1, x2, y2, w2, u - r * 0.2, pc + 0.12, r * 0.55); g.fillStyle = "#fbf5ea"; g.fill();
+    if (i % 23 === 0 && w1 > 20) { const sd = i % 2 ? 1 : -1; if ((sd < 0 ? s.seaL : s.seaR) >= 30) { g.beginPath(); flatH(g, x1, y1, w1, x2, y2, w2, sd * 2.2, 0.5, 0.42, 0.4); g.fillStyle = "#b7dff0"; g.fill(); g.beginPath(); flatH(g, x1, y1, w1, x2, y2, w2, sd * 2.1, 0.6, 0.14, 0.3); g.fillStyle = "rgba(255,255,255,.75)"; g.fill(); } }
+  }
+  function sandBits(g, s, x1, y1, w1, x2, y2, w2, side, end) {
+    const dy = y1 - y2, i = s.i; if (dy < 0.35 || w1 < 10 || end < 1.5) return;
+    if (w1 > 14) { g.beginPath(); for (let k = 0; k < 3; k++) { const u = side * (1.25 + hsh(i, k + 30) * (end - 1.4)), pc = hsh(i, k + 31), w = lerp(w1, w2, pc), x = lerp(x1, x2, pc) + u * w, y = lerp(y1, y2, pc), Lr = w * 0.14; g.moveTo(x - Lr, y); g.quadraticCurveTo(x, y - Math.max(0.6, dy * 0.5), x + Lr, y); } g.strokeStyle = "rgba(196,140,80,.38)"; g.lineWidth = Math.max(0.8, w1 * 0.008); g.stroke(); }
+    if (w1 > 40) { const L = []; for (let k = 0; k < 3; k++) if (hsh(i, k + 60) < 0.5) L.push([side * (1.25 + hsh(i, k + 61) * (end - 1.4)), hsh(i, k + 62)]);
+      g.beginPath(); for (const [u, pc] of L) flatH(g, x1, y1, w1, x2, y2, w2, u, pc, 0.035); g.fillStyle = CREAM; g.fill();
+      g.beginPath(); for (const [u, pc] of L) flatH(g, x1, y1, w1, x2, y2, w2, u + 0.012, pc + 0.1, 0.018); g.fillStyle = CORAL; g.fill(); }
   }
   // a twinkle that blinks on the water now and then
   function sparkle(g, s, x1, y1, w1, side, d, W) {
@@ -576,6 +787,12 @@ window.SEASIDE = (() => {
     }
   }
 
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  function ahead(sp) {
+    const R = window.__racer, me = R && R.player && R.player(); if (!me || sp.seg == null) return 999;
+    const T = R.T, d = mod(sp.seg - T.at(me.z).i, T.N); return d > T.N / 2 ? d - T.N : d;
+  }
+  const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
   // ---------- moving things by the road: bobbing boats and buoys, flapping pennants, the lighthouse lamp ----------
   // returns true if it drew the sprite itself
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
@@ -588,6 +805,31 @@ window.SEASIDE = (() => {
       return true;
     }
     const KIT = window.SCENE.kit;
+    // (picky-g) the new harbour pieces
+    if (k === "hpalm0" || k === "hpalm1" || k === "htree0" || k === "htree1") { if (sp.ph == null) sp.ph = (sp.x * 7.3) % 6.28; KIT.sway(g, SP[k], sx, sy, ww, clip, t, sp.ph, k[1] === "p" ? 0.035 : 0.014, draw); return true; }
+    if (k === "hlamp") {   // the lamp post, its brass lantern swinging gently on the arm
+      draw(SP.hlamp, sx, sy, ww, clip);
+      const h = ww * 340 / 140, u = ww / 140, top = sy - h; if (ww < 8 || top + 120 * u > clip) return true;
+      const lw = 52 * u; g.save(); g.translate(sx + 50 * u, top + 76 * u); g.rotate(Math.sin(t * 1.8 + sp.x * 3 + (sp.ph || 0)) * 0.14); g.drawImage(A.pick(SP.hlant, lw * 2), -lw / 2, -4 * u, lw, lw * 1.5); g.restore();
+      return true;
+    }
+    if (k === "hbridge") {   // the tower bridge: eases in, eases out overhead, its lanterns glow
+      const a = Math.min(KIT.fade(sp), nearFade(sp, 1, 6)); if (a <= 0) return true;
+      const h = ww * TB.h / TB.w, top = sy - h, u = ww / TB.w;
+      g.globalAlpha = a; draw(SP.hbridge, sx, sy, ww, clip);
+      const cl = KIT.clipTo(g, clip);
+      if (ww > 40) TB.lamps.forEach(([x, y], n) => { const lw = 70 * u, q = 0.5 + 0.5 * Math.sin(t * 2.2 + n); g.globalAlpha = a * (0.35 + 0.3 * q); g.fillStyle = "#fff1b0"; g.beginPath(); g.arc(sx + (x - TB.w / 2) * u, top + (y + 40) * u, lw * (0.9 + 0.2 * q), 0, Math.PI * 2); g.fill(); g.globalAlpha = a; g.drawImage(A.pick(SP.hlant, lw * 2), sx + (x - TB.w / 2) * u - lw / 2, top + y * u, lw, lw * 1.5); });
+      if (cl) g.restore(); g.globalAlpha = 1; return true;
+    }
+    if (k === "helter") {   // the helter-skelter: its flag flaps, a light runs down the slide
+      const a = KIT.fade(sp); if (a <= 0) return true;
+      const h = ww * HS2.h / HS2.w, top = sy - h, u = ww / HS2.w, b = Math.sin(t * 0.9) * ww * 0.004;
+      g.globalAlpha = a; draw(SP.helter, sx, sy + b, ww, clip);
+      const cl = KIT.clipTo(g, clip);
+      KIT.penAt(g, SP.hpen, Math.floor(t * 6), sx, top + HS2.flag[1] * u, u * 1.1);
+      if (ww > 24) { const q = mod(t * 0.25, 1), yc = 300 + q * 4 * 230 + 115, ang = q * 8 * Math.PI, r = (150 - (1210 - yc) * 0.05 + 64) * u; if (Math.sin(ang) > -0.2) { const r2 = 30 * u; g.drawImage(TW, sx - Math.cos(ang) * r - r2, top + yc * u + Math.sin(ang) * 30 * u - r2, r2 * 2, r2 * 2); } }
+      if (cl) g.restore(); g.globalAlpha = 1; return true;
+    }
     if (k === "glh") {   // the grand lighthouse: the lamp pulses, its beam sweeps round, the keeper's chimney smokes
       const a = KIT.fade(sp); if (a <= 0) return true;
       const h = ww * LH.h / LH.w, top = sy - h, u = ww / LH.w;
@@ -713,6 +955,13 @@ window.SEASIDE = (() => {
     SP.hpen = pennantFrames(TEAL); SP.hpen.forEach((m, f) => { SP["hpen" + f] = m; });
     SP.gullpost = M(gullPost()); SP.rope = M(rope(false)); SP.rail = M(rope(true)); SP.pots = M(pots()); SP.crates = M(crates());
     SP.grass = M(marram()); SP.lifebuoy = M(lifebuoy()); SP.bucket = M(bucket());
+    // (picky-g) the Mr. Picky pieces
+    SP.hpalm0 = M(hPalm(0)); SP.hpalm1 = M(hPalm(1)); SP.htree0 = M(hTree(0)); SP.htree1 = M(hTree(1));
+    SP.hlamp = M(hLampPost()); SP.hlant = M(hLantern()); SP.htub0 = M(hTub(0)); SP.htub1 = M(hTub(1)); SP.hchain = M(hChain());
+    for (let v = 0; v < 3; v++) SP["hstall" + v] = M(hStall(v));
+    SP.hnets = M(hNets()); SP.hanchor = M(hAnchor()); SP.hbridge = M(towerBridge()); SP.helter = M(helter());
+    Object.assign(WORLD_W, { hpalm0: 1480, hpalm1: 1480, htree0: 1150, htree1: 1150, hlamp: 430, htub0: 560, htub1: 560, hchain: 1150,
+      hstall0: 1350, hstall1: 1350, hstall2: 1350, hnets: 1300, hanchor: 900, hbridge: 6800, helter: 2600 });
     for (let v = 0; v < 3; v++) SP["parasol" + v] = M(parasol(v));
     [CORAL, TEAL, YEL].forEach((c, ci) => { for (let f = 0; f < 3; f++) SP["flag" + f + ci] = M(flagpole(c, f)); });
     Object.assign(WORLD_W, { hut0: 900, hut1: 900, hut2: 900, hut3: 900, house0: 1700, house1: 1700, house2: 1700, boat0: 1500, boat1: 1600, boat2: 900,
