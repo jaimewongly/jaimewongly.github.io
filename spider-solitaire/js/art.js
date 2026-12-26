@@ -374,9 +374,33 @@ window.Art = (() => {
         `<path d="M58,52 C44,52 36,62 36,72 C36,84 46,92 58,90 C48,88 42,80 42,71 C42,62 48,55 58,52 Z" fill="#ffe38f" ${ln(1.6)}/>`;
     },
     // Coral star (art pass, 2026-12-24): warm coral with a butter star in a cream scalloped badge, so the backs pop off the green felt
-    coralStar: () => ground('#f4705a') + clipIn(`<circle cx="18" cy="18" r="2" fill="#ffb5a3"/><circle cx="31" cy="18" r="2" fill="#ffb5a3"/><circle cx="44" cy="18" r="2" fill="#ffb5a3"/><circle cx="57" cy="18" r="2" fill="#ffb5a3"/><circle cx="70" cy="18" r="2" fill="#ffb5a3"/><circle cx="83" cy="18" r="2" fill="#ffb5a3"/><circle cx="24" cy="31" r="2" fill="#ffb5a3"/><circle cx="37" cy="31" r="2" fill="#ffb5a3"/><circle cx="50" cy="31" r="2" fill="#ffb5a3"/><circle cx="63" cy="31" r="2" fill="#ffb5a3"/><circle cx="76" cy="31" r="2" fill="#ffb5a3"/><circle cx="18" cy="44" r="2" fill="#ffb5a3"/><circle cx="31" cy="44" r="2" fill="#ffb5a3"/><circle cx="44" cy="44" r="2" fill="#ffb5a3"/><circle cx="57" cy="44" r="2" fill="#ffb5a3"/><circle cx="70" cy="44" r="2" fill="#ffb5a3"/><circle cx="83" cy="44" r="2" fill="#ffb5a3"/><circle cx="24" cy="57" r="2" fill="#ffb5a3"/><circle cx="76" cy="57" r="2" fill="#ffb5a3"/><circle cx="18" cy="70" r="2" fill="#ffb5a3"/><circle cx="83" cy="70" r="2" fill="#ffb5a3"/><circle cx="24" cy="83" r="2" fill="#ffb5a3"/><circle cx="76" cy="83" r="2" fill="#ffb5a3"/><circle cx="18" cy="96" r="2" fill="#ffb5a3"/><circle cx="31" cy="96" r="2" fill="#ffb5a3"/><circle cx="44" cy="96" r="2" fill="#ffb5a3"/><circle cx="57" cy="96" r="2" fill="#ffb5a3"/><circle cx="70" cy="96" r="2" fill="#ffb5a3"/><circle cx="83" cy="96" r="2" fill="#ffb5a3"/><circle cx="24" cy="109" r="2" fill="#ffb5a3"/><circle cx="37" cy="109" r="2" fill="#ffb5a3"/><circle cx="50" cy="109" r="2" fill="#ffb5a3"/><circle cx="63" cy="109" r="2" fill="#ffb5a3"/><circle cx="76" cy="109" r="2" fill="#ffb5a3"/><circle cx="18" cy="122" r="2" fill="#ffb5a3"/><circle cx="31" cy="122" r="2" fill="#ffb5a3"/><circle cx="44" cy="122" r="2" fill="#ffb5a3"/><circle cx="57" cy="122" r="2" fill="#ffb5a3"/><circle cx="70" cy="122" r="2" fill="#ffb5a3"/><circle cx="83" cy="122" r="2" fill="#ffb5a3"/>`) +
-      `<path d="${ring(27, 12, 0.13)}" transform="translate(50 70)" fill="#fffaf3" ${ln(1.8)}/>` +
-      `<path d="M50.00,54.00L54.82,64.37L66.17,65.75L57.80,73.53L59.99,84.75L50.00,79.20L40.01,84.75L42.20,73.53L33.83,65.75L45.18,64.37Z" fill="#ffc93c" ${ln(1.8)}/>`,
+    // Coral star (glow-up 2026-12-25): a richer back. A cream-threaded diamond trellis with tiny four-petal flowers at
+    // every crossing, butter stars in the corners, a dotted inner frame and the star in a double scalloped badge
+    coralStar: () => {
+      let lat = '', fl = '';
+      for (let k = -12; k <= 12; k++) { const a = k * 14; lat += `M${a - 70},-20 L${a + 70},160 M${a + 70},-20 L${a - 70},160 `; }
+      for (let n = 0; n <= 14; n++) for (let q = 0; q <= 16; q++) {
+        if ((n + q) % 2) continue;
+        const x = n * 7, y = q * 9;
+        if (x < 6 || x > 94 || y < 6 || y > 134) continue;
+        if (Math.hypot(x - 50, (y - 70) * 0.9) < 33) continue;
+        fl += `<g transform="translate(${x} ${y})"><circle cx="0" cy="-1.7" r="1.3"/><circle cx="1.7" cy="0" r="1.3"/><circle cx="0" cy="1.7" r="1.3"/><circle cx="-1.7" cy="0" r="1.3"/></g>`;
+      }
+      const cornerStar = (x, y) => `<path d="M0,-4.6 L1.35,-1.5 L4.6,-1.2 L2.1,1 L2.85,4.3 L0,2.6 L-2.85,4.3 L-2.1,1 L-4.6,-1.2 L-1.35,-1.5 Z" transform="translate(${x} ${y})" fill="#ffd36a" ${ln(1.1)}/>`;
+      return ground('#f06a55') + clipIn(
+        `<rect x="0" y="0" width="100" height="140" fill="#f4775f"/>` +
+        `<path d="${lat}" fill="none" stroke="#ffb09c" stroke-width="1.1" opacity=".85"/>` +
+        `<g fill="#ffe0d4">${fl}</g>` +
+        // soft shaded corners, like the back is printed on thick card
+        `<circle cx="7" cy="7" r="16" fill="#e45a47" opacity=".55"/><circle cx="93" cy="7" r="16" fill="#e45a47" opacity=".55"/><circle cx="7" cy="133" r="16" fill="#e45a47" opacity=".55"/><circle cx="93" cy="133" r="16" fill="#e45a47" opacity=".55"/>`) +
+        `<rect x="11.5" y="11.5" width="77" height="117" rx="4" fill="none" stroke="#fffaf3" stroke-width="1.3" stroke-dasharray="0.1 3.2" stroke-linecap="round" opacity=".95"/>` +
+        cornerStar(16, 16) + cornerStar(84, 16) + cornerStar(16, 124) + cornerStar(84, 124) +
+        `<path d="${ring(31, 14, 0.1)}" transform="translate(50 70)" fill="#ffd36a" ${ln(1.7)}/>` +
+        `<path d="${ring(27, 12, 0.13)}" transform="translate(50 70)" fill="#fffaf3" ${ln(1.8)}/>` +
+        `<circle cx="50" cy="70" r="19.5" fill="none" stroke="#f4775f" stroke-width="1.2" stroke-dasharray="0.1 3" stroke-linecap="round"/>` +
+        `<path d="M50.00,54.00L54.82,64.37L66.17,65.75L57.80,73.53L59.99,84.75L50.00,79.20L40.01,84.75L42.20,73.53L33.83,65.75L45.18,64.37Z" fill="#ffc93c" ${ln(1.8)}/>` +
+        `<path d="M46.2,63.2 L48.6,58.4" stroke="#fff3c4" stroke-width="1.8" stroke-linecap="round"/>`;
+    },
     // sweethearts: pink with rows of little hearts
     hearts: () => {
       let h = '';
@@ -683,6 +707,7 @@ window.Art = (() => {
     // face
     s += `<ellipse cx="-30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/><ellipse cx="30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/>`;
     if (pose === 'tada') s += `<path d="M-24,6 Q-18,-1 -12,6 M12,6 Q18,-1 24,6" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>`;
+    else if (pose === 'doze') s += `<path d="M-27,5 Q-19,12 -11,5 M11,5 Q19,12 27,5" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>`;   // asleep
     else if (V && V.bold) {
       // big eyes with two shines and two little lashes each
       for (const k of [-1, 1]) s += `<ellipse cx="${k * 19}" cy="5" rx="7" ry="9.6" fill="${O}"/><circle cx="${k * 19 + 2.2}" cy="1" r="2.3" fill="#fff"/><circle cx="${k * 19 - 2}" cy="9.4" r="1.2" fill="#fff"/>` +
@@ -708,6 +733,79 @@ window.Art = (() => {
   function lacey(pose = 'idle', v = 'a', look) {
     return `<svg viewBox="-92 -84 184 184" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="lacey ${pose}">${laceyBody(pose, v, look)}</svg>`;
   }
+
+  /* ---------- the card table's still life (glow-up 2026-12-25, Mr. Picky round 2): drawn under the deal, behind the cards ---------- */
+  const TL = (w = 2.2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  function teacup() {
+    return `<svg viewBox="0 0 120 92" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
+      `<ellipse cx="58" cy="76" rx="50" ry="12" fill="#5c8a4e" opacity=".22"/>` +
+      // saucer
+      `<ellipse cx="56" cy="70" rx="48" ry="13" fill="#fffaf3" ${TL()}/><ellipse cx="56" cy="68.5" rx="31" ry="7" fill="#f3e6f2" ${TL(1.6)}/>` +
+      `<path d="M14,72 Q56,86 98,72" fill="none" stroke="#c9b4e4" stroke-width="2" stroke-dasharray="0.1 5" stroke-linecap="round"/>` +
+      // cup and handle
+      `<path d="M83,38 C99,36 100,58 80,59" fill="none" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M83,38 C99,36 100,58 80,59" fill="none" stroke="#fffaf3" stroke-width="4.4" stroke-linecap="round"/>` +
+      `<path d="M27,32 H87 C87,52 78,68 57,68 C36,68 27,52 27,32 Z" fill="#fffaf3" ${TL()}/>` +
+      `<path d="M30.5,45 C40,49 74,49 84,45" fill="none" stroke="#ff9fb4" stroke-width="2.4" stroke-linecap="round"/>` +
+      pip('hearts', 57, 55, 9, '#ff9fb4', 1.2) +
+      // tea
+      `<ellipse cx="57" cy="32" rx="30" ry="6.5" fill="#d8955a" ${TL()}/><ellipse cx="50" cy="31" rx="10" ry="2.2" fill="#f2b97c"/>` +
+      `<path d="M33,40 C34,52 38,58 44,62" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>` +
+      // steam
+      `<g class="ss-steam" fill="none" stroke="#fffaf3" stroke-width="3.2" stroke-linecap="round" opacity=".85"><path d="M48,22 C42,15 54,10 47,2"/><path d="M63,22 C57,14 69,9 62,0"/></g>` +
+      `</svg>`;
+  }
+  function scorepad() {
+    let rows = '';
+    for (let k = 0; k < 5; k++) rows += `<path d="M18,${44 + k * 11} H76" stroke="#bcd3ec" stroke-width="1.4"/>`;
+    const tally = (x, y, n) => Array.from({ length: n }, (_, k) => `<path d="M${x + k * 4},${y} l-1,8"/>`).join('') + (n === 5 ? '' : '');
+    return `<svg viewBox="0 0 100 118" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
+      `<rect x="14" y="16" width="70" height="94" rx="5" fill="#5c8a4e" opacity=".22" transform="rotate(-6 50 60)"/>` +
+      `<g transform="rotate(-7 50 60)">` +
+      `<rect x="10" y="12" width="70" height="94" rx="5" fill="#f1e2c6" ${TL()}/>` +
+      `<rect x="8" y="10" width="70" height="94" rx="5" fill="#fffdf6" ${TL()}/>` +
+      `<rect x="8" y="10" width="70" height="17" rx="5" fill="#ffb8c8" ${TL()}/><path d="M8,22 H78 V27 H8 Z" fill="#ffb8c8"/><path d="M8,27 H78" ${TL()}/>` +
+      Array.from({ length: 6 }, (_, k) => `<circle cx="${17 + k * 11.2}" cy="13.5" r="2.4" fill="#fffaf3" ${TL(1.3)}/>`).join('') +
+      `<path d="M40,30 V100" stroke="#ffb8c8" stroke-width="1.4"/>` + rows +
+      `<g fill="none" stroke="#7a6aa8" stroke-width="2" stroke-linecap="round">` +
+      `<path d="M16,36 l3,-4 l3,4 M17,35 h4"/><path d="M47,32 c4,-2 7,2 3,5 c4,1 3,6 -2,5"/>` +
+      tally(20, 46, 4) + `<path d="M18,50 l16,-2"/>` + tally(47, 46, 3) +
+      tally(20, 57, 2) + tally(47, 57, 4) + `<path d="M45,61 l16,-2"/>` +
+      `<path d="M20,69 l4,6 l7,-10"/>` +
+      `</g>` +
+      pip('spades', 66, 96, 10, '#8f8bbb', 1.2) +
+      `</g>` +
+      // the pencil
+      `<g transform="rotate(32 70 70)">` +
+      `<rect x="64" y="22" width="11" height="66" rx="2" fill="#ffd36a" ${TL()}/><path d="M68.5,24 V86" stroke="#f5bf4f" stroke-width="2"/>` +
+      `<rect x="64" y="14" width="11" height="10" rx="2.5" fill="#ff9fb4" ${TL()}/><rect x="63.5" y="22" width="12" height="4" fill="#c9b4e4" ${TL(1.6)}/>` +
+      `<path d="M64,88 L69.5,102 L75,88 Z" fill="#f4dcb6" ${TL()}/><path d="M67.6,97 L69.5,102 L71.4,97 Z" fill="${O}"/>` +
+      `</g></svg>`;
+  }
+  function dozing() {
+    // Lacey asleep on a little round cushion, a drawn Z floating up
+    return `<svg viewBox="-110 -120 220 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
+      `<ellipse cx="0" cy="66" rx="96" ry="16" fill="#5c8a4e" opacity=".22"/>` +
+      `<path d="M-92,46 C-92,22 -60,16 0,16 C60,16 92,22 92,46 C92,70 60,76 0,76 C-60,76 -92,70 -92,46 Z" fill="#ffd0da" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>` +
+      `<path d="M-78,46 C-40,58 40,58 78,46" fill="none" stroke="#ff9fb4" stroke-width="4" stroke-dasharray="0.1 11" stroke-linecap="round"/>` +
+      `<circle cx="0" cy="54" r="5" fill="#ff9fb4" stroke="${O}" stroke-width="3"/>` +
+      `<g transform="translate(0 -10) scale(0.8)">${laceyBody('doze')}</g>` +
+      `<g class="ss-z" fill="none" stroke="#fffaf3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M44,-82 h16 l-16,18 h16"/><path d="M70,-108 h11 l-11,12 h11" stroke-width="5"/></g>` +
+      `</svg>`;
+  }
+  function cookies() {
+    // a little plate of suit-shaped shortbread with pink and lilac icing
+    const ck = (suit, x, y, r, ice) => pip(suit, x, y, 30, '#e9b877', 2.2, false, r) + pip(suit, x, y - 1, 19, ice, 0, false, r) +
+      `<circle cx="${x - 4}" cy="${y - 4}" r="1.6" fill="#fffaf3"/><circle cx="${x + 3}" cy="${y + 2}" r="1.3" fill="#fffaf3"/>`;
+    return `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
+      `<ellipse cx="62" cy="62" rx="54" ry="14" fill="#5c8a4e" opacity=".22"/>` +
+      `<ellipse cx="60" cy="54" rx="54" ry="20" fill="#fffaf3" ${TL()}/><ellipse cx="60" cy="52" rx="38" ry="12" fill="#eef5fb" ${TL(1.6)}/>` +
+      `<ellipse cx="60" cy="54" rx="47" ry="16.5" fill="none" stroke="#97c0e0" stroke-width="2.2" stroke-dasharray="0.1 6" stroke-linecap="round"/>` +
+      ck('diamonds', 60, 37, 4, '#ffd36a') + ck('hearts', 35, 47, -14, '#ffb8c8') + ck('spades', 85, 46, 12, '#c3b2ea') + ck('clubs', 60, 58, -6, '#ffb8c8') +
+      `</svg>`;
+  }
+  // the whole still life: the lamp's pool of light, the stitched felt edge, the teacup, the scorepad and Lacey
+  const tableScene = () => `<div class="ss-rail"></div><div class="ss-glow"></div><div class="ss-stitch"></div>` +
+    `<div class="ss-it ss-cookies">${cookies()}</div><div class="ss-it ss-cup">${teacup()}</div><div class="ss-it ss-pad">${scorepad()}</div><div class="ss-it ss-lacey">${dozing()}</div>`;
 
   /* ---------- small drawn UI icons (no emoji anywhere): 24 units, flat fills, brown outline ---------- */
   const IL = `stroke="${O}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"`;
@@ -744,5 +842,5 @@ window.Art = (() => {
   };
   const withColours = (deck, four) => Object.assign({}, deck, { colours: four ? COLOURS.four : COLOURS.classic, four });
 
-  return { BUDDY_TUNES, suitsWall, O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, BACK_NAMES, card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
+  return { BUDDY_TUNES, suitsWall, O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, BACK_NAMES, card, back, pip, lacey, laceyBody, tableScene, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
 })();
