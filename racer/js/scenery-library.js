@@ -1734,8 +1734,11 @@ window.LIBRARY = (() => {
     if (s > 0.995 && s < 1.005) { draw(m, sx, sy, ww, clip); return; }
     g.save(); g.translate(sx, sy); g.scale(1 + (1 - Math.min(1, s)) * 0.06, s); draw(m, 0, 0, ww, clip == null ? null : (clip - sy) / s); g.restore();
   }
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const FENCES = { librail: { kinds: ["librail"], W: 900, h: 1800, pw: 120, post: OAK, cap: "flat", capC: WAL, every: 3, rails: [[1800, 150, WAL, 0]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind, ph = sp.ph || 0;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;
     if (k === "libjar") {
       const v = sp.v || 0, m = SP["libjar" + v]; draw(m, sx, sy, ww, clip);

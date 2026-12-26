@@ -556,6 +556,68 @@ window.SCENE = (() => {
       }
       g.globalAlpha = 1;
     },
+    // fence: a roadside fence that runs ALONG the road (Jaime, fence sweep: the old fence pictures each faced you, so every
+    // piece stuck out sideways from the road like a little row of its own). The track's fence pieces are joined up, a
+    // point at every road piece between them, and each point draws its own bit of rail on to the next point (so they
+    // stack far to near with everything else), with a post every few pieces. st: { kinds, W (the kind's world width),
+    // h (post height), pw (post width), post, cap ("ball", "flat", "round" or a colour), capC, rails: [[height, thick,
+    // colour, sag]], every (pieces between posts), gap (most pieces between two fence pieces still joined) }.
+    fence(g, sp, sx, sy, ww, clip, st) {
+      const R = window.__racer, T = R && R.T; if (!T) return true;
+      if (st._T !== T) KIT.fenceIndex(T, st);
+      if (sp._seg == null) return true;
+      const s = T.segs[sp._seg], P = s.p1.screen, sc = P.scale; if (!sc || s.p1.camera.z <= 0) return true;
+      const u = ww / st.W, rw = R.K.roadW, x1 = P.x + u * sp.x * rw, y1 = P.y, O = st.O || "#7a4e32";
+      const hi = (c, f) => st.h - (c && c[3] ? c[3] * Math.sin(Math.PI * f) : 0);
+      const cl = clip != null && clip < y1 + 2;
+      if (cl) { g.save(); g.beginPath(); g.rect(-4000, -4000, 12000, 4000 + clip); g.clip(); }
+      const q = sp._nx;
+      if (q) {   // this point's bit of rail, on to the next point along the road
+        const n = T.segs[q._seg], Q = n.p1.screen, dz = n.p1.camera.z - s.p1.camera.z;
+        if (Q.scale && dz > 0 && dz < 200 * 1.6 * (q._seg - sp._seg + (q._seg < sp._seg ? T.N : 0))) {
+          const u2 = u * Q.scale / sc, x2 = Q.x + u2 * q.x * rw, y2 = Q.y;
+          if (Math.abs(x2 - x1) < 4000) for (const c of st.rails) {
+            const a1 = y1 - (c[0] - (c[3] ? c[3] * Math.sin(Math.PI * sp._f) : 0)) * u, a2 = y2 - (c[0] - (c[3] ? c[3] * Math.sin(Math.PI * q._g) : 0)) * u2;
+            const t1 = Math.max(0.6, c[1] * u), t2 = Math.max(0.6, c[1] * u2), o1 = Math.max(0.5, t1 * 0.3), o2 = Math.max(0.5, t2 * 0.3);
+            g.beginPath(); g.moveTo(x1, a1 - t1 / 2 - o1); g.lineTo(x2, a2 - t2 / 2 - o2); g.lineTo(x2, a2 + t2 / 2 + o2); g.lineTo(x1, a1 + t1 / 2 + o1); g.closePath(); g.fillStyle = O; g.fill();
+            g.beginPath(); g.moveTo(x1, a1 - t1 / 2); g.lineTo(x2, a2 - t2 / 2); g.lineTo(x2, a2 + t2 / 2); g.lineTo(x1, a1 + t1 / 2); g.closePath(); g.fillStyle = c[2]; g.fill();
+            if (t1 > 3) { g.beginPath(); g.moveTo(x1, a1 - t1 * 0.25); g.lineTo(x2, a2 - t2 * 0.25); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = Math.max(1, t1 * 0.18); g.stroke(); }
+          }
+        }
+      }
+      if (sp._post) {   // a post, standing at the road's edge
+        const w = Math.max(1, st.pw * u), h = st.h * u + (st.top || 0) * u, x = x1 - w / 2, y = y1 - h, ow = Math.max(1, w * 0.16);
+        if (h > 1) {
+          g.fillStyle = O; g.fillRect(x - ow, y - ow, w + ow * 2, h + ow);
+          g.fillStyle = st.post; g.fillRect(x, y, w, h);
+          if (w > 3) { g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(x + w * 0.14, y + w * 0.3, w * 0.2, h - w * 0.4); g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(x + w * 0.7, y, w * 0.3, h); }
+          if (st.cap) { const r = w * (st.cap === "ball" ? 0.75 : 0.62);
+            g.beginPath(); if (st.cap === "flat") g.rect(x - w * 0.18, y - w * 0.3, w * 1.36, w * 0.36); else g.arc(x1, y - (st.cap === "ball" ? r * 0.6 : 0), r, st.cap === "round" ? Math.PI : 0, Math.PI * 2);
+            g.fillStyle = Array.isArray(st.capC) ? st.capC[Math.floor(sp._seg / (st.every || 3)) % st.capC.length] : st.capC || st.post; g.fill(); g.strokeStyle = O; g.lineWidth = ow; g.stroke(); }
+        }
+      }
+      if (cl) g.restore();
+      return true;
+    },
+    fenceIndex(T, st) {
+      st._T = T; const N = T.N, K = new Set(st.kinds), every = st.every || 3, gap = st.gap || 14, pts = [[], []];
+      for (const s of T.segs) for (const sp of s.sprites) if (K.has(sp.kind) && !sp._mid) { sp._seg = s.i; sp._nx = null; sp._post = true; sp._f = 0; sp._g = 1; pts[sp.x < 0 ? 0 : 1].push(sp); }
+      for (const side of pts) {
+        side.sort((a, b) => a._seg - b._seg);
+        for (let k = 0; k < side.length; k++) {
+          const a = side[k], b = side[(k + 1) % side.length]; if (a === b) continue;
+          const d = mod(b._seg - a._seg, N); if (d === 0 || d > gap || Math.abs(a.x - b.x) > 0.8) continue;
+          // the points between: one on every road piece, a post every few, the rail sagging between posts if it's a rope
+          let prev = a, last = 0, span = d <= every ? d : every;
+          for (let j = 1; j < d; j++) {
+            const i = (a._seg + j) % N, post = j - last >= every && d - j >= 2, m = { kind: a.kind, x: lerp(a.x, b.x, j / d), _mid: true, _seg: i, _post: post, _nx: null };
+            m._f = (j - last) / span; m._g = post ? 1 : m._f; if (post) { last = j; span = Math.min(every, d - j); m._f = 0; }
+            T.segs[i].sprites.push(m); prev._nx = m; prev = m;
+          }
+          b._g = 1; prev._nx = b;
+        }
+      }
+    },
   };
 
   // ---------- the GRAND WINDMILL: the garden's showstopper, a great windmill you drive right through ----------

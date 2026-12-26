@@ -1157,8 +1157,11 @@ window.SNOWY = (() => {
   const HOUSE = { gh0: 1, gh1: 1, gh2: 1, gh3: 1, cot0: 1, cot1: 1 };
   const WWL = 4700;
   let W0 = 800;
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const FENCES = { rail: { kinds: ["rail"], W: 1250, h: 356, pw: 83, post: WOODD, cap: "round", capC: "#ffffff", every: 3, gap: 20, rails: [[233, 60, WOOD, 0], [95, 60, WOOD, 0]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind, W = g.canvas.width / DPR;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;
     if (HOUSE[k]) {
       const a = KIT().fade(sp); if (a <= 0) return true;

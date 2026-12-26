@@ -1586,8 +1586,11 @@ window.TWINKLE = (() => {
     }
   }
   function puffAt(g, x, y, r, a) { if (r < 0.5) return; g.globalAlpha = a; g.drawImage(PUFF, x - r, y - r * 0.87, r * 2, r * 1.75); g.globalAlpha = 1; }
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const FENCES = { cyrail: { kinds: ["cyrail"], W: 1300, h: 320, pw: 40, post: IRONL, cap: "ball", capC: GOLD, every: 3, rails: [[270, 28, "#8a92c8", 0], [150, 28, "#8a92c8", 0]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;
     if (k === "cyhang" || k === "cyanchor" || k === "cytower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
     if (k.startsWith("cybldg")) {   // a building past the parapet: windows coming and going, smoke, a blinking spire

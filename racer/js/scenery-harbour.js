@@ -795,8 +795,11 @@ window.SEASIDE = (() => {
   const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
   // ---------- moving things by the road: bobbing boats and buoys, flapping pennants, the lighthouse lamp ----------
   // returns true if it drew the sprite itself
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const FENCES = { rail: { kinds: ["rail"], W: 1150, h: 360, pw: 92, post: CREAM, cap: "round", every: 3, rails: [[275, 30, "#8fc6f0", 100]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     if (sp.bob != null) {
       const b = Math.sin(t * 1.7 + sp.bob) * ww * 0.025, r = Math.sin(t * 1.3 + sp.bob * 1.7) * 0.05;
       if (sy - ww * 1.2 > clip) return true;

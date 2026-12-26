@@ -1702,8 +1702,12 @@ window.PIRATE = (() => {
     if (ww < 20) { draw(m, sx, sy, ww, clip); return; }
     g.save(); g.translate(sx, sy); g.rotate(k); draw(m, 0, 0, ww, clip == null ? null : clip - sy); g.restore();
   }
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const PXF = { kinds: ["pxfence", "pxrail"], W: 1300, h: 390, pw: 56, post: WOODD, cap: "round", capC: WOOD, every: 3, rails: [[334, 26, "#e7c48a", 70], [174, 22, "#e7c48a", 50]] };
+  const FENCES = { pxfence: PXF, pxrail: PXF };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;
     if (k === "pxhang" || k === "pxanchor" || k === "pxtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
     if (sp.bob != null) {   // a boat bobbing and rocking

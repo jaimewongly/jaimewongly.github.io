@@ -94,7 +94,8 @@
   range(at.spiral, at.top, (s) => { s.zone = "trunk"; s.wood = true; s.wall = 1.3; });
   range(at.top, at.branch, (s) => { s.zone = "top"; s.wood = true; s.wall = 1.3; });
   range(at.branch, at.bridge, (s) => { s.zone = "branch"; s.wall = 1.25; });
-  range(GAP0, GAP1, (s) => { s.zone = "gap"; s.gap = true; });
+  // (Jaime: the gap between the two branches read as a hole in the road, a bug, so the branch now runs on across it;
+  // the little curl at the branch tip still gives you a hop, and the GAP0..GAP1 pieces are plain branch)
   range(at.bridge, at.last, (s) => { s.zone = "bridge"; s.deck = true; s.wall = 1.2; });
   range(at.last, at.drop, (s) => { s.zone = "branch"; s.wall = 1.25; });
   range(at.drop, at.slope, (s) => { s.zone = "drop"; });
@@ -114,7 +115,7 @@
     if (z === "trunk" || z === "top") {   // the bark wall on the inside (doors, lanterns, knot holes), a low rail outside
       // up: the next turn of the spiral passes overhead, along the bark above you (not on the last turn)
       if (i % 6 === 0) S(i, "bark" + PANELS[(i / 6) % PANELS.length], -2.05, { ph: i, up: z === "trunk" && s.climb < 0.84, climb: s.climb || 0 });
-      if (i % 6 === 0) S(i, "jrail", 1.4);
+      if (i % 6 === 0) S(i, "jrail", 1.05);   // (fence sweep: on the deck's edge, not out in the air)
       if (z === "top") { if (i % 12 === 6) { S(i, "lpost", 1.62, { ph: i }); S(i, "lpost", -1.55, { ph: i + 3 }); } if (i % 12 === 0) S(i, "canopy" + (i % 24 ? 0 : 1), -3.6 - rnd()); continue; }
       if (i % 24 === 9) S(i, rnd() < 0.5 ? "shelf" : "glowmush", -1.5);   // bracket fungi and glowing mushrooms on the trunk
       if (i % 45 === 24 && s.climb > 0.05 && s.climb < 0.95) S(i, "tbranch" + (Math.floor(i / 45) % 2), 0, { wide: true, ph: i });   // a great branch you pass under
@@ -126,7 +127,7 @@
       if (rnd() < 0.25) S(i, "twig", (rnd() < 0.5 ? -1 : 1) * 1.55);
       continue;
     }
-    if (z === "bridge") { if (i % 6 === 0) { S(i, "rope", -1.32); S(i, "rope", 1.32); } if (i % 12 === 0) S(i, "canopy" + (i % 2), (i % 24 ? -1 : 1) * (3 + rnd() * 2), { sunk: true }); continue; }
+    if (z === "bridge") { if (i % 6 === 0) { S(i, "rope", -1.03); S(i, "rope", 1.03); } if (i % 12 === 0) S(i, "canopy" + (i % 2), (i % 24 ? -1 : 1) * (3 + rnd() * 2), { sunk: true }); continue; }
     if (z === "drop") continue;
     if (z === "slope") {   // the mossy root: moss and mushrooms down its sides
       for (const side of [-1, 1]) if (rnd() < 0.3) S(i, pick(["mush0", "glowmush", "fern"]), side * (1.75 + rnd() * 0.5));

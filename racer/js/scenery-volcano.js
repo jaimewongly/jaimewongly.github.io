@@ -1395,8 +1395,11 @@ window.VOLCANO = (() => {
   }
   function puffAt(g, x, y, r, a) { g.globalAlpha = a; g.drawImage(SPR.vpuff, x - r, y - r * 0.87, r * 2, r * 1.75); g.globalAlpha = 1; }
   function steam(g, x, y, s, t, ph, n) { for (let j = 0; j < (n || 3); j++) { const q = mod(t * 0.4 + j / (n || 3) + ph, 1); puffAt(g, x + Math.sin(q * 5 + j + ph) * s * 0.4, y - q * s * 3.4, s * (0.35 + q * 0.75), 0.8 * (1 - q)); } }
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const FENCES = { vbrail: { kinds: ["vbrail"], W: 900, h: 380, pw: 65, post: BAMBD, cap: null, every: 3, rails: [[310, 50, BAMB, 0], [175, 50, BAMB, 0]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;
     if (k === "vtun") { ring(g, sp, sx, sy, ww, clip, t, DPR, false); return true; }
     if (k === "vportal") { ring(g, sp, sx, sy, ww, clip, t, DPR, true); return true; }

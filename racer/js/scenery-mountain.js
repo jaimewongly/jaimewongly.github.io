@@ -789,8 +789,11 @@ window.MOUNTAIN = (() => {
     if (pw > 2.5) { rr(g, sx - pw * 0.25, top + hp * 0.14, pw * 0.5, hp * 0.12, pw * 0.1); g.fillStyle = RED; g.fill(); }
     if (clipIt) g.restore();
   }
+  // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  const FENCES = { mrail: { kinds: ["mrail"], W: 1150, h: 368, pw: 92, post: LOGD, cap: "round", capC: WOODL, every: 3, rails: [[300, 28, "#e7c48a", 150]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
+    if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;
     if (k === "guard") { cableRail(g, sp, sx, sy, ww, clip, t); return true; }
     if (k === "tun") { ring(g, sp, sx, sy, ww, clip, t, DPR, false); return true; }
