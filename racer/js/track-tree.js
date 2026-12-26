@@ -146,6 +146,8 @@
       const r = rnd();
       if (r < 0.1) S(i, "tub" + (rnd() < 0.5 ? 0 : 1), side * (1.5 + rnd() * 0.3));
       else if (r < 0.16) S(i, "lpost", side * 1.6, { ph: rnd() * 6 });
+      else if (r < 0.24 && e > 2.6) S(i, "ttprops" + (i % 3), side * (1.75 + rnd() * (e - 2.4)));   // (Mr. Picky) crates, benches, birdhouses
+      else if (r < 0.28) S(i, "ttpin", side * 1.55, { ph: rnd() * 6 });                              // pinwheels, spinning
     }
   }
   const house = (i, x, v) => S(i, HOUSES[v % 3], Math.sign(x) * 2.55);
@@ -159,6 +161,12 @@
   S(at.start + 60, "trunk", -6.4); S(at.start + 20, "trunk", 7.2);
   S(at.plat2 + 20, "trunk", 5.6); S(at.pool + 50, "trunk", 6.8); S(at.nest + 40, "trunk", -6.2);
   S(at.reveal + 70, "trunk", 6.0); S(at.land + 30, "trunk", 6.4); S(at.home + 70, "trunk", 6.6);
+  // (Mr. Picky) the Lantern Gate over the way into the market, and far-off trees with treehouses out over the drop
+  S(at.market + 18, "ttgate", 0, { wide: true, seg: at.market + 18 });
+  for (let i = 8, k = 0; i < N; i += 46, k++) {
+    const s = seg(i); if (s.zone === "hollow" || (i > at.grand && i < at.grand + 280) || (i > at.spiral && i < at.pool && k % 2 === 0)) continue;
+    S(i, "ttfar" + (k % 2), (k % 2 ? 1 : -1) * (7 + (k % 3) * 0.8));
+  }
   // the Town Hall (a grand treehouse with a clock), the welcome sign
   S(at.start + 70, "hall", 4.9);
   S(at.walk1 - 14, "tsign", -2.3);
