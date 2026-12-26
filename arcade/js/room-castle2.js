@@ -590,9 +590,11 @@
   };
   // where the pieces sit: x, and how far down the front of the hoard (0 at its top, 1 at the floor)
   const SPOTS = [[46, .8], [112, .52], [168, .16], [236, .2], [300, .14], [206, .94], [286, .9], [354, .84]];
-  function hoardPieces(style, P, cs) {
+  function hoardPieces(style, P, cs, dk) {
     const kind = PIECES[style] || PIECES.gold;
-    return SPOTS.map(([x, v], i) => { const y = Math.round(P + 22 + v * (560 - P - 22)); return `<g transform="translate(${x} ${y}) scale(1.25) translate(${-x} ${-y})">${P_[kind[i]](x, y, cs, i)}</g>`; }).join("");
+    // (Picky) the serpents' tail tuft lies where the third piece sits, so for them it moves down to the front left
+    const spots = dk === "long" || dk === "feathered" ? SPOTS.map((p, i) => i === 2 ? [176, .9] : p) : SPOTS;
+    return spots.map(([x, v], i) => { const y = Math.round(P + 22 + v * (560 - P - 22)); return `<g transform="translate(${x} ${y}) scale(1.25) translate(${-x} ${-y})">${P_[kind[i]](x, y, cs, i)}</g>`; }).join("");
   }
   const twinkle = (x, y, delay) => `<path class="rm-anim rm-twinkle" style="transform-origin:${x}px ${y}px;animation-delay:${delay}s" d="M${x},${y - 10} L${x + 2.5},${y - 2.5} L${x + 10},${y} L${x + 2.5},${y + 2.5} L${x},${y + 10} L${x - 2.5},${y + 2.5} L${x - 10},${y} L${x - 2.5},${y - 2.5}Z" fill="#f5ecd6" ${S(1.8)}/>`;
 
@@ -634,7 +636,7 @@
       `<path d="M${l + 2},${t + 18} H${r - 2} M${l + 2},${t + 32} H${r - 2}" stroke="${grain}" stroke-width="1.6"/>` +
       `<path d="M${l + 24},${t + 10} c6,1 10,-1 16,0 M${l + 50},${t + 25} c5,1 9,-1 14,0 M${l + 6},${t + 39} c6,1 10,-1 16,0" fill="none" stroke="${grain}" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>` +
       strap(l + 14, t + 4, y) + strap(r - 14, t + 4, y) +
-      `<path d="M${l},${t + 12} V${t + 8} Q${l},${t + 4} ${l + 4},${t + 4} H${l + 8} M${r},${t + 12} V${t + 8} Q${r},${t + 4} ${r - 4},${t + 4} H${r - 8}" fill="none" stroke="${IRON}" stroke-width="3.4"/>` +
+      [[l, t + 4, 1, 1], [r, t + 4, -1, 1], [l, y, 1, -1], [r, y, -1, -1]].map(([cx, cy, sx, sy]) => `<path d="M${cx + sx * 1.2},${cy + sy * 1.2} h${sx * 9} l${-sx * 9},${sy * 9}Z" fill="${IRON}" ${thin(1.2)}/>` + rv(cx + sx * 4, cy + sy * 4)).join("") +
       `<rect x="${x - 8}" y="${t + 8}" width="16" height="19" rx="3" fill="${BRASS}" ${thin(1.6)}/><circle cx="${x}" cy="${t + 15}" r="2.4" fill="#3a2a1a"/><path d="M${x},${t + 16} l-1.6,6 h3.2Z" fill="#3a2a1a"/>`;
   }
 
@@ -907,7 +909,7 @@
     const front = kind === "long" ? longFront(col, live, coinAt(cs)) : kind === "baby" ? babyFront(col, live) : kind === "wyvern" ? wyvernFront(col, live, coinAt(cs)) : kind === "feathered" ? featheredFront(col, live, coinAt(cs)) : classicFront(col, live, coinAt(cs));
     s += `<g transform="translate(${ox} ${oy}) scale(${k})"><g${anim(live, "rm-breathe")} style="transform-origin:0px 0px"><g data-slot="colour" data-hop="colour">${back}</g>` +
       `<g data-slot="blanket" data-hop="blanket">${blanket(bl, kind, api)}</g></g></g>`;
-    s += `<g data-slot="hoard" data-hop="hoard">${mound(P, cs)}${hoardPieces(hs, P, cs)}</g>`;
+    s += `<g data-slot="hoard" data-hop="hoard">${mound(P, cs)}${hoardPieces(hs, P, cs, kind)}</g>`;
     if (live) s += twinkle(150, P + 34, 0) + twinkle(316, P + 52, 1.8);
     s += `<g data-slot="colour" data-hop="colour"><g transform="translate(${ox} ${oy}) scale(${k})">${front}</g></g>`;
     // the plushie keeping it company, tucked against its side
@@ -1056,7 +1058,7 @@
       s += stack(40, 392, 4) + stack(356, 404, 3) +
         `<circle cx="70" cy="414" r="15" fill="${CS.fills[1]}" stroke="${CS.line}" stroke-width="2.2"/><path d="M70,405 l2.6,5.4 6,.8 -4.4,4.2 1,6 -5.2,-2.8 -5.2,2.8 1,-6 -4.4,-4.2 6,-.8Z" fill="${CS.line}" opacity=".7"/>`;
       const kinds = PIECES[hs] || PIECES.gold;
-      s += [[150, 372, 2], [262, 392, 1], [214, 424, 4]].map(([x, y, i]) => `<g transform="translate(${x} ${y}) scale(1.5) translate(${-x} ${-y})">${P_[kinds[i]](x, y, CS, i)}</g>`).join("");
+      s += [[158, 408, 2], [262, 392, 1], [214, 424, 4]].map(([x, y, i]) => `<g transform="translate(${x} ${y}) scale(1.5) translate(${-x} ${-y})">${P_[kinds[i]](x, y, CS, i)}</g>`).join("");
       return s;
     }
     function tail() {
@@ -1390,7 +1392,7 @@
     s += `<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})"><g${anim(live, "rm-tailtip")}>${tip}</g></g>`;
     s = `<g${anim(live, "rm-tailcurl")} style="transform-origin:80px 40px">${s}</g>`;
     if (kind === "feathered") s = featherWing(col, -22, -80, -2, 1.08) + s;
-    s += coin(-70, 20, 0) + coin(-56, 26, 1) + coin(-86, 28, 2);
+    // (Picky: three loose coins hovered over the crown here; the heap has plenty)
     const hk = kind === "feathered" ? "featheredHead" : "longHead";
     s += `<g data-say="dragon"><g${anim(live, "rm-nod")} style="transform-origin:-110px 8px"><g transform="translate(-108 -10) rotate(-3)">${(hk === "longHead" ? longHead : featheredHead)(col, live, MOOD)}</g></g></g>`;
     return s;
