@@ -78,6 +78,7 @@
       if (r < 0.2) S(i, CACTI[Math.floor(rnd() * 5)], side * (2.5 + rnd() * 3.2));
       else if (r < 0.32) S(i, "sage", side * (2.3 + rnd() * 3));
       else if (r < 0.37) S(i, "rocks", side * (2.8 + rnd() * 3));
+      else if (r < 0.42) S(i, "wgcacti" + (i % 2), side * (3.6 + rnd() * 2.6));   // (Mr. Picky) cactus gardens in bloom
       if (rnd() < 0.05) S(i, "dflowers", side * (1.6 + rnd() * 0.3));
       if (i % 90 === side * 15 + 45) S(i, "mesa" + Math.floor(rnd() * 2), side * (8 + rnd() * 5));
     }
@@ -124,6 +125,22 @@
   const TRESTLE = { seg: at.trestle + 50, z: (at.trestle + 50) * SEG + SEG / 2, on: false, armed: true, c: 0, dir: 1, tooted: false };
   S(at.trestle + 50, "trestle", 0, { wide: true, ph: 0, tr: TRESTLE });
   for (let i = TRESTLE.seg - 100; i < TRESTLE.seg; i++) { const ss = seg(i).sprites; for (let k = ss.length - 1; k >= 0; k--) if (/^mesa/.test(ss[k].kind)) ss.splice(k, 1); }   // no far mesa in front of its tunnel mesa or the station bluff
+  // (Mr. Picky pass) two more hero pieces you drive under, the Big Boot, and a fuller midground all the way round
+  const P = (i, kind, x) => S(i, kind, x, { seg: ((i % N) + N) % N, ph: i * 0.61 });
+  P(at.bales + 6, "wgrodeo", 0);                                         // the RODEO GATE onto the ranch straight
+  P(at.home + 108, "wgwelcome", 0);                                      // the giant horseshoe arch into town
+  P(at.flats + 50, "wgboot", 5.2);                                       // the Big Boot boot store
+  P(at.bales + 60, "wgstand", -4.9); P(at.bales + 130, "wgstand", 4.9);  // the rodeo grandstands behind the arena fence
+  P(at.ranch + 75, "wgbarn", 4.6); P(at.mesa + 330, "wgbarn", -4.7);   // brown log stables (no red barns)
+  P(at.ranch + 15, "wgranch", -4.6); P(at.town2 + 70, "wgranch", -4.4);
+  P(at.flats + 95, "wgchapel", -4.4); P(at.home + 55, "wgchapel", -4.4);
+  P(at.climb + 50, "wgmine", -3.6); P(at.climb + 105, "wgmine", 3.6);
+  P(at.mesa + 110, "wgranch", -4.8); P(at.mesa + 200, "wgmine", -4.4); P(at.mesa + 270, "wgchapel", -4.6);   // the long sweeper
+  for (const [i, x] of [[at.flats + 80, 4.8], [at.mesa + 60, -4.6], [at.mesa + 345, 4.6], [at.down + 50, 4.2], [at.home + 30, -4.2]]) S(i, "pump", x);
+  for (const i0 of [at.start - 4, at.home + 128]) for (let k = 0; k < 6; k++) P(i0 + 10 + k * 12, "wglamp", (k % 2 ? -1 : 1) * 2.1);   // oil lanterns along main street
+  for (let i = at.canyon + 8; i < at.climb + 20; i += 26) P(i, "wglamp", ((i / 26) | 0) % 2 ? -2.15 : 2.15);
+  for (const i of [at.bridge - 8, at.down + 10]) { P(i, "wglamp", -1.75); P(i, "wglamp", 1.75); }
+  for (let i = at.home + 10; i < at.home + 100; i += 22) P(i, "wglamp", 2.0);
   // the gulch bridge's entrance posts
   S(at.bridge - 2, "bpost", -1.45); S(at.bridge - 2, "bpost", 1.45);
   S(at.down + 2, "bpost", -1.45); S(at.down + 2, "bpost", 1.45);

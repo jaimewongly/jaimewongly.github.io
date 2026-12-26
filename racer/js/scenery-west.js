@@ -155,7 +155,7 @@ window.WEST = (() => {
       boot(g, 150, 472, 0.5, BOOT, 4); boot(g, 168, 474, 0.5, BOOT, 4);
       rr(g, 344, 440, 96, 14, 5); fs(g, WOOD, 4.5); rr(g, 350, 454, 10, 18, 3); fs(g, WOOD, 3.5); rr(g, 424, 454, 10, 18, 3); fs(g, WOOD, 3.5);
       A.star(g, 260, 340, 13, 6); fs(g, YEL, 4);
-    });
+    }, 1.5);
   }
   function batDoor() {   // one swinging saloon door (its hinge on the left edge)
     return bake(50, 70, (g) => {
@@ -173,7 +173,7 @@ window.WEST = (() => {
       for (let i = 0; i < 4; i++) { rr(g, 82 + i * 27, 400, 20, 32, 6); fs(g, CREAM, 3.5); circ(g, 92 + i * 27, 420, 6); g.fillStyle = [CORAL, YEL, CACTL, PINK][i]; g.fill(); }
       barrelAt(g, 336, 412, 1); barrelAt(g, 386, 412, 1);
       rr(g, 438, 424, 46, 46, 5); fs(g, WOODL, 5); g.beginPath(); g.moveTo(444, 430); g.lineTo(478, 464); g.moveTo(478, 430); g.lineTo(444, 464); g.strokeStyle = WOODD; g.lineWidth = 4; g.stroke();
-    });
+    }, 1.5);
   }
   function bootshop() {   // the boot shop: a giant cowboy boot sign on the roof, boots in the window, a boot-shaped cactus pot
     return bake(520, 720, (g) => {
@@ -196,7 +196,7 @@ window.WEST = (() => {
       g.beginPath(); g.moveTo(368, 420); g.quadraticCurveTo(360, 396, 372, 388); g.quadraticCurveTo(384, 380, 396, 388); g.quadraticCurveTo(408, 400, 398, 420); g.closePath(); fs(g, CACT, 4.5);
       circ(g, 383, 384, 6); fs(g, PINK, 3);
       boot(g, 350, 472, 0.55, "#8fc6f0", 4.5);
-    });
+    }, 1.5);
   }
   function front(v) {   // the other shops: the post office, the sweet shop, the hotel, the bakery
     const sign = ["POST OFFICE", "SWEETS", "HOTEL", "BAKERY"][v], wall = ["#ffe6a8", "#ffd0dc", "#cfe0f6", "#ffe1c2"][v], trim = [CORAL, TEAL, BOOT, "#f3c25a"][v];
@@ -209,7 +209,7 @@ window.WEST = (() => {
       if (v === 0) { rr(g, 380, 440, 44, 30, 4); fs(g, "#ffd9a0", 4); g.beginPath(); g.moveTo(402, 440); g.lineTo(402, 470); g.strokeStyle = CORAL; g.lineWidth = 5; g.stroke(); }   // a parcel
       if (v === 1) for (let i = 0; i < 3; i++) { circ(g, 106 + i * 20, 402, 8); fs(g, [PINK, YEL, CACTL][i], 3); }
       if (v === 3) { ell(g, 126, 402, 26, 12); fs(g, "#f0c27a", 4); }
-    });
+    }, 1.5);
   }
   function hitch() {   // a hitching post with a water trough
     return bake(240, 150, (g) => {
@@ -236,8 +236,10 @@ window.WEST = (() => {
       for (let i = 0; i < 16; i++) {
         const x = 70 + i * 68, y = yAt(x), sw = [0, 7, -6][(f + i) % 3];
         g.beginPath(); g.moveTo(x - 24, y); g.lineTo(x + 24, yAt(x + 24)); g.lineTo(x + sw, y + 56); g.closePath(); fs(g, cols[i % 5], 4.5);
+        circ(g, x + sw * 0.3, y + 18, 5); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
       }
-    });
+      for (const x of [30, 1170]) { const lx = x + (x < 600 ? 40 : -40); g.beginPath(); g.moveTo(x, 96); g.lineTo(lx, 96); g.lineTo(lx, 112); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); hurricane(g, lx, 150, 46, 4); }   // a lantern on each post
+    }, 0.85);   // (Mr. Picky: 1020 px, it was 2400 at x2, six frames)
   }
   function townSign() {   // "Tumbleweed Gulch, pop. 8 friends"
     return bake(340, 260, (g) => {
@@ -262,7 +264,7 @@ window.WEST = (() => {
       circ(g, 180, 72, 12); fs(g, YEL, 4.5);
       rr(g, 300, 160, 10, 200, 3); fs(g, WOODL, 3.5);
       for (let y = 180; y < 350; y += 24) { g.beginPath(); g.moveTo(296, y); g.lineTo(314, y); g.strokeStyle = O; g.lineWidth = 3; g.stroke(); }
-    });
+    }, 1.5);
   }
 
   // ---------- the desert ----------
@@ -280,7 +282,7 @@ window.WEST = (() => {
       g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 4; for (const dx of [-10, 10]) { g.beginPath(); g.moveTo(120 + dx * s, base - h + 30 * s); g.lineTo(120 + dx * s, base - 10); g.stroke(); }
       g.beginPath(); g.moveTo(108, base - h + 40 * s); g.quadraticCurveTo(110, base - h + 18 * s, 118, base - h + 12 * s); g.strokeStyle = CACTL; g.lineWidth = 5; g.stroke();
       if (v === 1) for (const [dx, dy, c] of [[-14, 8, PINK], [12, 4, CREAM], [0, -4, PINK]]) { circ(g, 120 + dx, base - h + 8 + dy, 12); fs(g, c, 4); circ(g, 120 + dx, base - h + 8 + dy, 4); g.fillStyle = YEL; g.fill(); }
-    });
+    }, 1.5);
   }
   function barrelCactus() {   // round, ribbed, a crown of pink flowers
     return bake(170, 150, (g) => {
@@ -328,10 +330,13 @@ window.WEST = (() => {
       const shape = () => { g.beginPath(); g.moveTo(10, 496); g.quadraticCurveTo(50, 470, tl - 20, 380); g.lineTo(tl, top + 20); g.quadraticCurveTo(tl, top, tl + 20, top);
         g.lineTo(tr - 20, top); g.quadraticCurveTo(tr, top, tr, top + 20); g.lineTo(tr + 20, 380); g.quadraticCurveTo(w - 50, 470, w - 10, 496); g.closePath(); };
       shape(); g.fillStyle = RED; g.fill(); g.save(); g.clip();
-      for (const [y, c] of [[top + 60, REDL], [top + 140, "#f6c49a"], [top + 220, REDL], [top + 300, "#de7a55"]]) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 30) g.lineTo(x, y + Math.sin(x * 0.03 + y) * 6); g.lineTo(w, y + 34); for (let x = w; x >= 0; x -= 30) g.lineTo(x, y + 34 + Math.sin(x * 0.02 + y) * 5); g.closePath(); g.fillStyle = c; g.fill(); }
+      rockLayers(g, w, 500, top + 30, v + 3);
+      g.fillStyle = "rgba(255,236,200,.22)"; g.fillRect(tl - 30, top, 70, 500); g.fillStyle = "rgba(122,60,40,.16)"; g.fillRect(tr - 50, top, 90, 500);   // a lit flank, a shaded flank
       g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      for (const [x, r] of [[tl - 10, 30], [w * 0.5, 22], [tr + 20, 34]]) { g.beginPath(); g.moveTo(x - r, 496); g.quadraticCurveTo(x - r, 496 - r * 1.2, x, 496 - r * 1.2); g.quadraticCurveTo(x + r, 496 - r * 1.2, x + r, 496); g.closePath(); fs(g, "#f0a070", 6); }   // talus at the foot
+      scrub(g, tl + 120, top + 2, 1); scrub(g, tr - 160, top + 2, 0.8);
       for (const x of [tl + 60, tr - 90]) { g.beginPath(); g.moveTo(x, top); g.lineTo(x, top - 34); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = CACT; g.lineWidth = 8; g.stroke(); }
-    });
+    }, 1.3);
   }
   // a canyon wall chunk (three shapes): stepped, uneven rock with stripes, so a row of them reads as one wall
   function cliff(v) {
@@ -345,10 +350,12 @@ window.WEST = (() => {
           else g.quadraticCurveTo(x0 + (x1 - x0) * 0.2, Math.min(y0, y1) - 8, x1, y1); }
         g.lineTo(516, 640); g.closePath(); };
       shape(); g.fillStyle = v === 1 ? "#e08c66" : "#e69a72"; g.fill(); g.save(); g.clip();
-      for (let k = 0; k < 6; k++) { const y = 70 + k * 100 + v * 16; g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(260, y - 12 + k * 4, 520, y + 8); g.lineTo(520, y + 30); g.quadraticCurveTo(260, y + 18, 0, y + 26); g.closePath(); g.fillStyle = k % 2 ? "#f3c09a" : "#f0ad86"; g.fill(); }
-      for (const [x, y] of [[110, 330], [300, 420], [420, 300]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6, y + 70); g.strokeStyle = "rgba(122,78,50,.28)"; g.lineWidth = 5; g.stroke(); }
+      rockLayers(g, 520, 640, 40 + v * 16, v + 1);   // (Mr. Picky: ledges with lit lips and shaded under-edges, cracks, not stripes)
+      for (let k = 0; k < tops.length - 1; k++) { const [x0, y0] = tops[k], [x1] = tops[k + 1]; ell(g, (x0 + x1) / 2, y0 + 14, (x1 - x0) * 0.42, 12); g.fillStyle = "rgba(255,236,200,.4)"; g.fill(); }   // the lit tops of the steps
       g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-    });
+      for (let k = 1; k < tops.length - 1; k += 2) { const [x, y] = tops[k]; scrub(g, x + 20, y + 4, 0.9); }   // scrub on the ledges
+      for (const [x, r] of [[60 + v * 40, 34], [250, 26], [440 - v * 30, 40]]) { g.beginPath(); g.moveTo(x - r, 640); g.quadraticCurveTo(x - r, 640 - r * 1.3, x, 640 - r * 1.3); g.quadraticCurveTo(x + r, 640 - r * 1.3, x + r, 640); g.closePath(); fs(g, "#f0a070", 6); ell(g, x - r * 0.3, 640 - r * 0.9, r * 0.35, r * 0.18); g.fillStyle = "rgba(255,240,210,.45)"; g.fill(); }   // boulders at the foot
+    }, 1.5);
   }
   function rail() {   // a wooden rail fence, two rails on three posts
     return bake(300, 130, (g) => {
@@ -379,7 +386,7 @@ window.WEST = (() => {
       ell(g, 88, 130, 30, 70); fs(g, "#8a5a46", 6);
       wh(410, 76);
       g.beginPath(); g.moveTo(60, 260); g.lineTo(4, 300); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 5; g.stroke();
-    });
+    }, 1.4);
   }
   const baleAt = (g, x, y, w, h) => { rr(g, x, y, w, h, 18); fs(g, "#f6d27e", 6); g.strokeStyle = "#d9a94e"; g.lineWidth = 4; for (const yy of [y + h * 0.35, y + h * 0.65]) { g.beginPath(); g.moveTo(x + 10, yy); g.lineTo(x + w - 10, yy); g.stroke(); } g.strokeStyle = BOOT; g.lineWidth = 5; for (const xx of [x + w * 0.3, x + w * 0.7]) { g.beginPath(); g.moveTo(xx, y + 4); g.lineTo(xx, y + h - 4); g.stroke(); } };
   function stack() {   // hay bales stacked by the fence
@@ -404,7 +411,7 @@ window.WEST = (() => {
       g.beginPath(); g.moveTo(170, 140); g.lineTo(270, 150); g.lineTo(290, 100); g.lineTo(262, 172); g.lineTo(170, 162); g.closePath(); fs(g, CORAL, 6);
       rr(g, 120, 130, 60, 40, 8); fs(g, "#8d97a0", 6);
       rr(g, 30, 690, 120, 56, 8); fs(g, WOOD, 6); rr(g, 38, 690, 104, 14, 4); fs(g, "#8fd0f0", 4);
-    });
+    }, 1.5);
   }
   function vane() {   // the pump's wheel of blades
     return bake(280, 280, (g) => {
@@ -450,13 +457,13 @@ window.WEST = (() => {
         g.quadraticCurveTo(450, 6, 470, 6); g.lineTo(760, 6); g.quadraticCurveTo(790, 6, 800, 30); g.lineTo(860, 120); g.lineTo(1040, 120); g.quadraticCurveTo(1070, 120, 1090, 160);
         g.quadraticCurveTo(1180, 380, 1296, 446); g.closePath(); };
       shape(); g.fillStyle = RED; g.fill(); g.save(); g.clip();
-      for (const [y, c] of [[110, REDL], [190, "#f6c49a"], [270, REDL], [350, "#de7a55"]]) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 1300; x += 30) g.lineTo(x, y + Math.sin(x * 0.02 + y) * 6); g.lineTo(1300, y + 34); for (let x = 1300; x >= 0; x -= 30) g.lineTo(x, y + 34 + Math.sin(x * 0.015 + y) * 5); g.closePath(); g.fillStyle = c; g.fill(); }
+      rockLayers(g, 1300, 450, 70, 2);
       g.fillStyle = "rgba(122,78,50,.12)"; g.fillRect(0, 0, 30, 450);   // the cliff face, in a touch of shade
       g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
       // the tunnel mouth (x 60 to 230), its floor at the deck's rail
       g.beginPath(); g.moveTo(60, 301); g.lineTo(60, 230); g.arc(145, 230, 85, Math.PI, 0); g.lineTo(230, 301); g.closePath(); fs(g, "#5b3b30", 6);
       for (const x of [520, 640]) { g.beginPath(); g.moveTo(x, 6); g.lineTo(x, -24); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = CACT; g.lineWidth = 8; g.stroke(); }
-    });
+    }, 1);   // (Mr. Picky: 1300 px, it was 2600 at x2)
   }
   function portal() {   // the stone arch round the tunnel mouth: 1 px = 10 world units
     return bake(230, 160, (g) => {
@@ -478,7 +485,7 @@ window.WEST = (() => {
       windowBox(g, 128, 190, 66, 56, CORAL); windowBox(g, 326, 190, 66, 56, CORAL);
       g.beginPath(); g.moveTo(40, 132); g.lineTo(110, 70); g.lineTo(410, 70); g.lineTo(480, 132); g.closePath(); fs(g, CORAL, 7);
       rr(g, 150, 22, 220, 50, 10); fs(g, CREAM, 6); words(g, "GULCH STOP", 260, 47, 190, 32, BOOT);
-    });
+    }, 1.5);
   }
   function train() {   // a stand-in for the crossing train if Choo-Choo Circuit's own file can't be read: Baba's toy engine in its red, teal and yellow
     const RED = "#ff7a6b", TEA = "#3f9e90", YW = "#ffd36b", PLUM = "#4f4466";   // that game's colours (slitherlink/js/art.js)
@@ -569,7 +576,7 @@ window.WEST = (() => {
         ell(g, x, y, w, 15 + i * 2); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 4; g.fillStyle = i % 2 ? "rgba(246,210,150,.72)" : "rgba(255,230,190,.72)"; g.fill(); g.stroke();
       }
       for (let i = 0; i < 5; i++) { circ(g, 40 + ((i * 37 + f * 50) % 120), 340 - i * 60, 6); g.fillStyle = "rgba(201,149,96,.8)"; g.fill(); }
-    });
+    }, 1.2);
   }
   function hawk(g, flap) {   // a little hawk seen from below, gliding or flapping
     const wy = flap ? -16 : 2;
@@ -578,6 +585,426 @@ window.WEST = (() => {
     g.beginPath(); g.moveTo(-10, 10); g.lineTo(0, 30); g.lineTo(10, 10); g.closePath(); fs(g, "#a9784e", 4);
     ell(g, 0, 2, 12, 16); fs(g, "#f3e2c0", 5);
     circ(g, 0, -14, 10); fs(g, "#f3e2c0", 4.5);
+  }
+
+  // ---------- Mr. Picky pass (2026-12-25): a love letter to the Wild West ----------
+  // Two more hero pieces you drive under (the RODEO GATE on the ranch straight, the giant HORSESHOE welcome arch into
+  // town), the BIG BOOT roadside boot store, and a fuller midground: brown log stables with weathervanes, a log ranch house
+  // with chimney smoke, the rodeo grandstand with flags, a little chapel with its bell, the Lucky Strike mine with an ore
+  // cart of gold, oil-lantern posts that glow, cactus gardens in bloom, more windmill pumps. All new keys start "wg".
+  const STEEL = "#c9d2d8", IRON = "#8d97a0", STONE = "#e8d2b0", STONED = "#cdb08a", TEAD = "#3f9e90";
+  // wood grain: soft wavy lines along a plank (x, y, w, h), and a knot or two
+  function grain(g, x, y, w, h, k, vert) {
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.strokeStyle = "rgba(122,78,50,.28)"; g.lineWidth = Math.max(1.5, Math.min(w, h) * 0.05);
+    const n = 3, L = vert ? h : w, S = vert ? w : h;
+    for (let j = 1; j <= n; j++) { g.beginPath(); for (let p = 0; p <= 1.001; p += 0.1) { const a = p * L, b = S * j / (n + 1) + Math.sin(p * 7 + k + j) * S * 0.08; vert ? g.lineTo(x + b, y + a) : g.lineTo(x + a, y + b); } g.stroke(); }
+    const kx = vert ? x + w * 0.5 : x + w * (0.3 + ((k * 0.37) % 0.4)), ky = vert ? y + h * (0.3 + ((k * 0.37) % 0.4)) : y + h * 0.5;
+    ell(g, kx, ky, vert ? S * 0.12 : S * 0.2, vert ? S * 0.2 : S * 0.12); g.stroke();
+    g.restore();
+  }
+  // a log seen side on (horizontal), with bark grain and round cut ends
+  function logH(g, x, y, w, h, col) {
+    rr(g, x, y, w, h, h / 2); fs(g, col || WOOD, Math.max(4, h * 0.1)); grain(g, x + h * 0.3, y, w - h * 0.6, h, x * 0.01);
+    for (const ex of [x + h * 0.4, x + w - h * 0.4]) { ell(g, ex, y + h / 2, h * 0.34, h * 0.46); fs(g, WOODL, Math.max(3, h * 0.07)); ell(g, ex, y + h / 2, h * 0.14, h * 0.2); g.strokeStyle = WOODD; g.lineWidth = Math.max(2, h * 0.05); g.stroke(); }
+  }
+  // a log post (vertical) with bark grain, iron bands and a stone footing
+  function logV(g, x, y, w, h, bands) {
+    rr(g, x, y, w, h, w * 0.35); fs(g, WOOD, Math.max(5, w * 0.08)); grain(g, x, y + w * 0.3, w, h - w * 0.6, x * 0.013, true);
+    g.fillStyle = "rgba(255,240,200,.25)"; rr(g, x + w * 0.12, y + w * 0.3, w * 0.16, h - w * 0.6, w * 0.08); g.fill();
+    for (const by of bands || []) { rr(g, x - w * 0.06, y + by, w * 1.12, w * 0.22, w * 0.08); fs(g, IRON, Math.max(3, w * 0.06)); for (const bx of [x + w * 0.2, x + w * 0.8]) { circ(g, bx, y + by + w * 0.11, w * 0.04); g.fillStyle = O; g.fill(); } }
+  }
+  // the house oil lantern (a hurricane lantern): a wire bail, a tin cap, the glass globe lit gold, a tin base. Centre of
+  // the globe at x, y; s = its height (about 1.7 s tall overall)
+  function hurricane(g, x, y, s, lw) {
+    const L = lw || Math.max(2, s * 0.07);
+    g.beginPath(); g.arc(x, y - s * 0.55, s * 0.32, Math.PI, 0); g.strokeStyle = O; g.lineWidth = L; g.stroke();
+    rr(g, x - s * 0.34, y - s * 0.62, s * 0.68, s * 0.18, s * 0.08); fs(g, "#d35d4a", L);
+    g.beginPath(); g.moveTo(x - s * 0.2, y - s * 0.62); g.lineTo(x, y - s * 0.8); g.lineTo(x + s * 0.2, y - s * 0.62); g.closePath(); fs(g, "#d35d4a", L);
+    ell(g, x, y, s * 0.36, s * 0.46); fs(g, "#ffe6a0", L);
+    ell(g, x, y + s * 0.06, s * 0.2, s * 0.28); g.fillStyle = "#fff6cf"; g.fill();
+    ell(g, x, y + s * 0.12, s * 0.07, s * 0.12); g.fillStyle = "#ffb627"; g.fill();
+    g.beginPath(); g.moveTo(x - s * 0.44, y - s * 0.4); g.lineTo(x - s * 0.44, y + s * 0.42); g.moveTo(x + s * 0.44, y - s * 0.4); g.lineTo(x + s * 0.44, y + s * 0.42); g.strokeStyle = O; g.lineWidth = L * 0.9; g.stroke();
+    rr(g, x - s * 0.42, y + s * 0.38, s * 0.84, s * 0.2, s * 0.08); fs(g, "#d35d4a", L);
+    ell(g, x - s * 0.12, y - s * 0.16, s * 0.06, s * 0.14, 0.3); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
+  }
+  // a soft warm glow (a lantern lit), drawn live: it breathes a little, like a flame
+  function glowAt(g, x, y, r, t, ph) {
+    if (r < 1.5) return;
+    const q = 0.85 + 0.15 * Math.sin(t * 7 + ph) * Math.sin(t * 3.1 + ph * 2), rr2 = r * q;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rr2); gr.addColorStop(0, "rgba(255,236,160,.75)"); gr.addColorStop(0.4, "rgba(255,200,110,.3)"); gr.addColorStop(1, "rgba(255,180,90,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr2, 0, Math.PI * 2); g.fill();
+  }
+  function hlantArt() { return bake(80, 120, (g) => hurricane(g, 40, 70, 58, 4)); }   // 1 cell = 80 x 120; globe at (40, 70)
+  // a big gold horseshoe, open end up (for luck) or down (an arch): centre x, y, outer radius r, band b
+  function horseshoe(g, x, y, r, b, up, lw) {
+    const d = up ? -1 : 1, legs = r * 0.55;
+    g.beginPath(); const ri = r - b;
+    g.moveTo(x - r, y); g.arc(x, y, r, Math.PI, 0, !up ? false : true);
+    g.lineTo(x + r, y + d * legs); g.quadraticCurveTo(x + r + b * 0.15, y + d * (legs + b * 0.5), x + ri - b * 0.05, y + d * (legs + b * 0.35));
+    g.lineTo(x + ri, y); g.arc(x, y, ri, 0, Math.PI, !up ? true : false);
+    g.lineTo(x - ri + b * 0.05, y + d * (legs + b * 0.35)); g.quadraticCurveTo(x - r - b * 0.15, y + d * (legs + b * 0.5), x - r, y + d * legs); g.closePath();
+    fs(g, GOLD, lw);
+    g.beginPath(); g.arc(x, y, r - b / 2, Math.PI, 0, !up ? false : true); g.strokeStyle = "#d79a2c"; g.lineWidth = b * 0.14; g.stroke();   // the groove
+    for (let k = 0; k < 8; k++) { const a = Math.PI + (k + 0.5) / 8 * Math.PI, ax = x + Math.cos(a) * (r - b / 2), ay = y + (up ? -1 : 1) * Math.sin(a) * (r - b / 2); rr(g, ax - b * 0.09, ay - b * 0.13, b * 0.18, b * 0.26, b * 0.06); g.fillStyle = "#8a5a2a"; g.fill(); }
+    g.beginPath(); if (up) g.arc(x, y, r - b * 0.2, Math.PI * 0.6, Math.PI * 0.85); else g.arc(x, y, r - b * 0.2, Math.PI * 1.15, Math.PI * 1.45); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = b * 0.12; g.stroke();
+  }
+  function cactusPot(g, x, y, s) { rr(g, x - 22 * s, y - 30 * s, 44 * s, 30 * s, 8 * s); fs(g, "#e98a62", 4); rr(g, x - 12 * s, y - 78 * s, 24 * s, 52 * s, 12 * s); fs(g, CACT, 4); circ(g, x, y - 80 * s, 7 * s); fs(g, PINK, 3); }
+
+  // THE RODEO GATE: two great log posts with iron bands, a double log beam, the GULCH RODEO board crowned by a gold
+  // horseshoe, wagon wheels on the post tops, bunting under the beam; two oil lanterns and a HOWDY board hang live.
+  // 1600 x 1300 for 5400 world (posts at 1.65 road half-widths).
+  const RG = { w: 1600, h: 1300, lamps: [[430, 470], [1170, 470]], howdy: [800, 470] };
+  function rodeoGate() {
+    return bake(RG.w, RG.h, (g) => {
+      for (const x of [205, 1395]) shadow(g, x, 1290, 120, 12);
+      for (const x of [205, 1395]) { rr(g, x - 86, 1210, 172, 80, 14); fs(g, STONE, 7); for (const [dx, dy] of [[-40, 1240], [30, 1262], [10, 1228]]) { ell(g, x + dx, dy, 22, 9); g.strokeStyle = STONED; g.lineWidth = 4; g.stroke(); } }
+      for (const x of [205, 1395]) logV(g, x - 55, 250, 110, 980, [360, 700, 900]);
+      logH(g, 70, 340, 1460, 78); logH(g, 120, 418, 1360, 54, WOODL);
+      // the bunting under the beam
+      const yAt = (x) => 470 + Math.sin((x - 160) / 1280 * Math.PI) * 90;
+      g.beginPath(); for (let x = 160; x <= 1440; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      const cols = [CORAL, YEL, TEAL, PINK, BLUE, BOOT];
+      for (let i = 0; i < 16; i++) { const x = 205 + i * 78, y = yAt(x); if (Math.abs(x - 800) < 90) continue; g.beginPath(); g.moveTo(x - 28, y); g.lineTo(x + 28, yAt(x + 28)); g.lineTo(x, y + 64); g.closePath(); fs(g, cols[i % 6], 4.5); circ(g, x, y + 22, 6); g.fillStyle = "rgba(255,255,255,.7)"; g.fill(); }
+      // a lasso coiled round the left post, a lucky horseshoe nailed to the right
+      for (let k = 0; k < 3; k++) { ell(g, 205, 820 + k * 16, 70, 22); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 8; g.stroke(); }
+      horseshoe(g, 1395, 640, 46, 22, true, 4);
+      // the board, ropes to the beam, the gold horseshoe on top
+      for (const x of [560, 1040]) { g.beginPath(); g.moveTo(x, 340); g.lineTo(x, 300); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 6; g.stroke(); }
+      rr(g, 480, 150, 640, 170, 30); fs(g, "#a9784e", 10); rr(g, 504, 172, 592, 126, 20); fs(g, WOODL, 6); grain(g, 510, 176, 580, 118, 3);
+      words(g, "GULCH RODEO", 800, 236, 520, 76, BOOT);
+      for (const x of [534, 1066]) { A.star(g, x, 236, 26, 11); fs(g, GOLDL, 5); }
+      horseshoe(g, 800, 96, 92, 38, true, 7);
+      A.star(g, 800, 62, 20, 9); fs(g, CREAM, 4);
+      // wagon wheels standing on the post tops
+      for (const x of [205, 1395]) {
+        circ(g, x, 196, 92); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 15; g.stroke();
+        for (let i = 0; i < 6; i++) { const a = i * Math.PI / 6 + 0.2; g.beginPath(); g.moveTo(x + Math.cos(a) * 84, 196 + Math.sin(a) * 84); g.lineTo(x - Math.cos(a) * 84, 196 - Math.sin(a) * 84); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 5; g.stroke(); }
+        circ(g, x, 196, 20); fs(g, WOODD, 6);
+      }
+      // flowering barrel cacti and a hay bale at the feet
+      for (const x of [70, 1530]) { ell(g, x, 1250, 50, 44); fs(g, CACT, 6); circ(g, x, 1210, 12); fs(g, PINK, 4); circ(g, x - 22, 1218, 9); fs(g, YEL, 3.5); }
+      baleAt(g, 300, 1200, 130, 80); baleAt(g, 1170, 1200, 130, 80);
+    }, 0.85);
+  }
+  function howdyBoard() { return bake(300, 200, (g) => { for (const x of [70, 230]) { g.beginPath(); g.moveTo(x, 6); g.lineTo(x, 70); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); } rr(g, 20, 66, 260, 120, 22); fs(g, CORAL, 8); rr(g, 34, 80, 232, 92, 14); fs(g, CREAM, 5); words(g, "HOWDY!", 150, 126, 200, 54, BOOT); }); }
+
+  // THE HORSESHOE ARCH: a giant gold horseshoe standing over the road into town (legs on stone plinths), nail holes and
+  // its groove; WELCOME board swinging on chains under it (live); lanterns on the plinths glowing. 1500 x 1400, 5000 world.
+  const WA = { w: 1500, h: 1400, board: [750, 300], lamps: [[120, 1150], [1380, 1150]] };
+  function welcomeArch() {
+    return bake(WA.w, WA.h, (g) => {
+      for (const x of [120, 1380]) { shadow(g, x, 1392, 104, 12); rr(g, x - 100, 1230, 200, 160, 16); fs(g, STONE, 8); rr(g, x - 108, 1214, 216, 36, 12); fs(g, STONED, 6);
+        for (const [dx, dy, w] of [[-60, 1290, 50], [20, 1320, 64], [-10, 1360, 40], [60, 1270, 30]]) { rr(g, x + dx, dy, w, 22, 8); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 4; g.stroke(); }
+        rr(g, x - 6, 1080, 12, 140, 4); fs(g, IRON, 4); }
+      // the horseshoe, open end down: outer radius 680, band 150, centre (750, 720); legs run down to the plinths
+      const C = 750, CY = 730, R = 690, B = 150;
+      g.beginPath(); g.moveTo(C - R, 1220); g.lineTo(C - R, CY); g.arc(C, CY, R, Math.PI, 0); g.lineTo(C + R, 1220);
+      g.quadraticCurveTo(C + R - B / 2, 1250, C + R - B, 1220); g.lineTo(C + R - B, CY); g.arc(C, CY, R - B, 0, Math.PI, true); g.lineTo(C - R + B, 1220); g.quadraticCurveTo(C - R + B / 2, 1250, C - R, 1220); g.closePath(); fs(g, GOLD, 12);
+      g.beginPath(); g.moveTo(C - R + B / 2, 1200); g.lineTo(C - R + B / 2, CY); g.arc(C, CY, R - B / 2, Math.PI, 0); g.lineTo(C + R - B / 2, 1200); g.strokeStyle = "#d79a2c"; g.lineWidth = 22; g.stroke();
+      for (let k = 0; k < 9; k++) { const a = Math.PI + (k + 0.5) / 9 * Math.PI, ax = C + Math.cos(a) * (R - B / 2), ay = CY + Math.sin(a) * (R - B / 2); rr(g, ax - 14, ay - 20, 28, 40, 9); fs(g, "#8a5a2a", 4); }
+      for (const x of [C - R + B / 2, C + R - B / 2]) for (const y of [900, 1080]) { rr(g, x - 14, y - 20, 28, 40, 9); fs(g, "#8a5a2a", 4); }
+      g.beginPath(); g.arc(C, CY, R - 26, Math.PI * 1.12, Math.PI * 1.42); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 18; g.stroke();
+      g.beginPath(); g.moveTo(C - R + 22, 1160); g.lineTo(C - R + 22, CY + 40); g.stroke();
+      A.star(g, C, CY - R + B / 2, 46, 20); fs(g, CREAM, 6);
+      for (const x of [C - 120, C + 120]) { g.strokeStyle = O; g.lineWidth = 6; for (let y = CY - R + B + 6; y < 300; y += 30) { ell(g, x, y + 12, 9, 14); g.stroke(); } }
+      // cacti and flowers round the plinths
+      for (const [x, d] of [[120, 1], [1380, -1]]) { rr(g, x + d * 150 - 20, 1160, 40, 230, 20); fs(g, CACT, 6); rr(g, x + d * 150 - d * 60 - 14, 1220, 28, 80, 14); fs(g, CACT, 5); circ(g, x + d * 150, 1156, 13); fs(g, PINK, 4);
+        for (let k = 0; k < 4; k++) { circ(g, x - d * 40 + d * k * 30, 1384, 11); fs(g, [YEL, CORAL, PINK, "#ffb627"][k], 3.5); } }
+    }, 0.85);
+  }
+  function welcomeBoard() {
+    return bake(760, 270, (g) => {
+      rr(g, 20, 20, 720, 230, 34); fs(g, "#a9784e", 9); rr(g, 44, 42, 672, 186, 24); fs(g, WOODL, 6); grain(g, 50, 46, 660, 178, 7);
+      words(g, "WELCOME TO", 380, 88, 420, 44, SOFT); words(g, "TUMBLEWEED GULCH", 380, 162, 620, 70, BOOT);
+      for (const x of [86, 674]) { A.star(g, x, 135, 26, 11); fs(g, GOLDL, 5); }
+    });
+  }
+
+  // THE BIG BOOT: the boot store is a giant cowboy boot (a proper roadside attraction): tooled scrolls and a star inlay on
+  // the shaft, the pull straps, round windows, a door in the toe, BIG BOOT in gold, the welt stitched; a spur on the heel
+  // whose rowel turns (live). A boardwalk out front with barrels and a boot-shaped cactus pot. 1000 x 1150, 3400 world.
+  const BB = { w: 1000, h: 1150, rowel: [96, 1010, 62] };
+  function bigBoot() {
+    return bake(BB.w, BB.h, (g) => {
+      shadow(g, 520, 1136, 470, 14);
+      rr(g, 40, 1070, 920, 66, 10); fs(g, WOOD, 7);
+      g.strokeStyle = WOODD; g.lineWidth = 4; for (let x = 100; x < 940; x += 64) { g.beginPath(); g.moveTo(x, 1076); g.lineTo(x, 1130); g.stroke(); }
+      const s = 9, X0 = 104, Y0 = 1070;
+      g.save(); g.translate(X0, Y0); g.scale(s, s);
+      const L = 9 / s;
+      g.beginPath(); g.moveTo(6, -100); g.lineTo(10, -36); g.quadraticCurveTo(4, -14, 8, 0); g.lineTo(28, 0); g.lineTo(32, -6); g.lineTo(80, -6);
+      g.quadraticCurveTo(99, -6, 96, -14); g.quadraticCurveTo(84, -22, 62, -26); g.quadraticCurveTo(48, -30, 46, -46); g.lineTo(48, -100); g.quadraticCurveTo(27, -86, 6, -100); g.closePath(); fs(g, BOOT, L);
+      g.save(); g.clip();
+      g.beginPath(); g.moveTo(0, -60); g.quadraticCurveTo(27, -52, 50, -60); g.lineTo(50, -110); g.lineTo(0, -110); g.closePath(); g.fillStyle = TEAL; g.fill();   // the shaft, a teal top
+      g.beginPath(); g.moveTo(40, -40); g.quadraticCurveTo(60, -30, 100, -18); g.lineTo(100, 0); g.lineTo(40, 0); g.closePath(); g.fillStyle = BOOTL; g.fill();   // the toe cap
+      g.fillStyle = "rgba(255,240,210,.22)"; g.fillRect(8, -100, 6, 100);
+      g.restore();
+      g.beginPath(); g.moveTo(6, -100); g.lineTo(10, -36); g.quadraticCurveTo(4, -14, 8, 0); g.lineTo(28, 0); g.lineTo(32, -6); g.lineTo(80, -6);
+      g.quadraticCurveTo(99, -6, 96, -14); g.quadraticCurveTo(84, -22, 62, -26); g.quadraticCurveTo(48, -30, 46, -46); g.lineTo(48, -100); g.quadraticCurveTo(27, -86, 6, -100); g.closePath(); g.strokeStyle = O; g.lineWidth = L; g.stroke();
+      g.beginPath(); g.moveTo(0, -60); g.quadraticCurveTo(27, -52, 50, -60); g.moveTo(40, -40); g.quadraticCurveTo(60, -30, 96, -18); g.strokeStyle = O; g.lineWidth = L * 0.7; g.stroke();
+      rr(g, 8, -7, 22, 8, 2); fs(g, DARK, L * 0.8);   // the heel
+      // stitching: the scroll on the shaft, the welt
+      g.setLineDash([1.6, 1.4]); g.strokeStyle = YEL; g.lineWidth = L * 0.55;
+      g.beginPath(); g.moveTo(14, -92); g.bezierCurveTo(30, -84, 16, -74, 28, -68); g.moveTo(42, -92); g.bezierCurveTo(26, -84, 40, -74, 28, -68); g.stroke();
+      g.beginPath(); g.moveTo(10, -4); g.lineTo(82, -10); g.quadraticCurveTo(94, -11, 93, -14); g.stroke();
+      g.beginPath(); g.moveTo(52, -24); g.quadraticCurveTo(70, -18, 88, -16); g.stroke(); g.setLineDash([]);
+      for (const [x, d] of [[16, 1], [40, -1]]) { g.beginPath(); for (let a = 0; a < Math.PI * 3; a += 0.25) { const r = 0.6 + a * 0.9; g.lineTo(x + d * Math.cos(a) * r, -48 - Math.sin(a) * r); } g.strokeStyle = GOLDL; g.lineWidth = L * 0.6; g.stroke(); }
+      A.star(g, 27, -80, 6, 2.6); fs(g, GOLDL, L * 0.6);
+      // the pull straps
+      for (const x of [10, 42]) { rr(g, x - 2, -108, 6, 12, 2.5); fs(g, BOOTL, L * 0.6); }
+      g.restore();
+      // round windows on the shaft, the toe door, the sign
+      for (const [x, y] of [[238, 640], [306, 520]]) { circ(g, x, y, 36); fs(g, "#a8dcf0", 6); g.beginPath(); g.moveTo(x - 36, y); g.lineTo(x + 36, y); g.moveTo(x, y - 36); g.lineTo(x, y + 36); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
+      g.beginPath(); g.moveTo(616, 1018); g.lineTo(616, 900); g.arc(676, 900, 60, Math.PI, 0); g.lineTo(736, 1018); g.closePath(); fs(g, TEAL, 7); circ(g, 720, 960, 6); g.fillStyle = GOLD; g.fill();
+      rr(g, 136, 330, 300, 90, 18); fs(g, "#7a5545", 7); words(g, "BIG BOOT", 286, 377, 260, 56, GOLDL);
+      windowBox(g, 800, 940, 56, 50, CORAL);
+      // the spur strap round the heel (the rowel itself turns live)
+      g.beginPath(); g.moveTo(108, 1000); g.quadraticCurveTo(146, 980, 226, 990); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = STEEL; g.lineWidth = 10; g.stroke();
+      g.beginPath(); g.moveTo(116, 1004); g.lineTo(BB.rowel[0] + 10, BB.rowel[1]); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = STEEL; g.lineWidth = 7; g.stroke();
+      // on the boardwalk: barrels, a boot cactus pot, a lantern post, a little bench
+      barrelAt(g, 820, 1012, 1); barrelAt(g, 872, 1020, 0.9);
+      g.beginPath(); g.moveTo(560, 1068); g.quadraticCurveTo(550, 1040, 562, 1030); g.lineTo(566, 1000); g.lineTo(590, 1000); g.lineTo(590, 1040); g.quadraticCurveTo(612, 1044, 616, 1068); g.closePath(); fs(g, BOOTL, 4);
+      rr(g, 572, 950, 14, 52, 7); fs(g, CACT, 3.5); circ(g, 579, 948, 6); fs(g, PINK, 3);
+      rr(g, 476, 1036, 70, 12, 4); fs(g, WOOD, 4); rr(g, 482, 1048, 8, 20, 3); fs(g, WOOD, 3); rr(g, 532, 1048, 8, 20, 3); fs(g, WOOD, 3);
+    }, 1);
+  }
+  function rowelArt() { return bake(140, 140, (g) => { g.translate(70, 70); A.star(g, 0, 0, 62, 22); fs(g, STEEL, 5); circ(g, 0, 0, 14); fs(g, GOLD, 4); }); }
+
+  // a brown log stable (Jaime: no red barns, ever): honey-wood lap boards on a stone footing, a timber frame, a low
+  // cedar-shingle gable with a scalloped barge board, two arched brown half doors, a hay loft window, a lantern; the
+  // weathervane on the ridge turns (live). 720 x 640, 2700 world.
+  const BN = { w: 720, h: 640, vane: [360, 92] };
+  const HONEY = "#e6b77a", CEDAR = "#9a6a48", CEDARD = "#7f5438";
+  function stable() {
+    return bake(BN.w, BN.h, (g) => {
+      shadow(g, 360, 628, 340, 12);
+      const body = () => { g.beginPath(); g.moveTo(70, 610); g.lineTo(70, 300); g.lineTo(360, 150); g.lineTo(650, 300); g.lineTo(650, 610); g.closePath(); };
+      body(); g.fillStyle = HONEY; g.fill(); g.save(); body(); g.clip();
+      for (let y = 150; y < 610; y += 34) { g.fillStyle = "rgba(150,95,50,.22)"; g.fillRect(70, y + 26, 580, 8); g.fillStyle = "rgba(255,240,210,.22)"; g.fillRect(70, y, 580, 6); }   // lap boards (each board's shadowed lower lip)
+      grain(g, 80, 320, 560, 280, 4);
+      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      rr(g, 50, 600, 620, 30, 8); fs(g, STONE, 6); for (let x = 60; x < 660; x += 56) { rr(g, x, 604, 48, 22, 8); g.strokeStyle = STONED; g.lineWidth = 3; g.stroke(); }
+      for (const x of [62, 642]) { rr(g, x - 14, 290, 28, 320, 6); fs(g, CEDAR, 6); }   // the timber frame
+      rr(g, 60, 300, 600, 24, 6); fs(g, CEDAR, 6);
+      // the low gable roof: cedar shingles, a scalloped barge board
+      const roof = () => { g.beginPath(); g.moveTo(360, 110); g.lineTo(700, 312); g.lineTo(676, 336); g.lineTo(360, 156); g.lineTo(44, 336); g.lineTo(20, 312); g.closePath(); };
+      roof(); g.fillStyle = CEDAR; g.fill(); g.save(); roof(); g.clip(); for (let y = 100; y < 340; y += 22) for (let x = (y / 22) % 2 ? 0 : 20; x < 720; x += 40) { g.beginPath(); g.arc(x, y + 20, 20, 0, Math.PI); g.strokeStyle = CEDARD; g.lineWidth = 3; g.stroke(); } g.restore(); roof(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      for (let k = 0; k < 9; k++) for (const d of [-1, 1]) { const q = (k + 0.5) / 9, x = 360 + d * q * 310, y = 158 + q * 176; g.beginPath(); g.arc(x, y + 6, 10, 0, Math.PI); g.fillStyle = CEDARD; g.fill(); }
+      // the hay loft window
+      rr(g, 310, 196, 100, 84, 10); fs(g, CEDAR, 6); rr(g, 322, 208, 76, 62, 6); fs(g, "#6a4632", 4);
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(328 + k * 20, 270); g.quadraticCurveTo(332 + k * 20, 244, 324 + k * 20 + (k % 2 ? 12 : -4), 236); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = "#f6d27e"; g.lineWidth = 3.5; g.stroke(); }
+      // two arched half doors (split across the middle, like a stable's), brown, with iron hinges
+      for (const x of [200, 380]) {
+        g.beginPath(); g.moveTo(x, 600); g.lineTo(x, 430); g.arc(x + 70, 430, 70, Math.PI, 0); g.lineTo(x + 140, 600); g.closePath(); fs(g, CEDAR, 7);
+        g.save(); g.clip(); g.strokeStyle = CEDARD; g.lineWidth = 4; for (let xx = x + 28; xx < x + 140; xx += 28) { g.beginPath(); g.moveTo(xx, 350); g.lineTo(xx, 600); g.stroke(); } g.restore();
+        rr(g, x - 4, 494, 148, 16, 5); fs(g, WOODD, 4);
+        for (const y of [452, 560]) { rr(g, x + 8, y, 40, 10, 4); fs(g, IRON, 3); }
+      }
+      horseshoe(g, 360, 342, 22, 10, true, 3);
+      g.beginPath(); g.moveTo(600, 360); g.lineTo(600, 388); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); hurricane(g, 600, 416, 40, 4);
+      baleAt(g, 30, 550, 110, 66); baleAt(g, 590, 550, 110, 66);
+      rr(g, 354, 72, 12, 44, 4); fs(g, IRON, 4);
+    }, 1.1);
+  }
+  function vaneArt() { return bake(200, 80, (g) => { g.beginPath(); g.moveTo(20, 40); g.lineTo(170, 40); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = IRON; g.lineWidth = 5; g.stroke(); g.beginPath(); g.moveTo(190, 40); g.lineTo(160, 22); g.lineTo(160, 58); g.closePath(); fs(g, IRON, 4); g.beginPath(); g.moveTo(20, 40); g.lineTo(46, 14); g.lineTo(62, 14); g.lineTo(44, 40); g.lineTo(62, 66); g.lineTo(46, 66); g.closePath(); fs(g, GOLD, 4); A.star(g, 100, 40, 20, 8); fs(g, GOLDL, 4); }); }
+  // a log ranch house: round-ended logs, a shingle roof, a stone chimney (smoke live), a porch with a rocking chair and a
+  // lantern, flower boxes, a horseshoe over the door. 660 x 480, 2300 world.
+  const RH = { w: 660, h: 480, chim: [520, 70], lamp: [430, 300] };
+  function ranchHouse() {
+    return bake(RH.w, RH.h, (g) => {
+      shadow(g, 330, 470, 310, 10);
+      rr(g, 490, 70, 64, 230, 8); fs(g, STONE, 6); for (let y = 96; y < 290; y += 34) for (let x = 494 + ((y / 34) % 2) * 14; x < 550; x += 28) { rr(g, x, y, 24, 28, 6); g.strokeStyle = STONED; g.lineWidth = 3; g.stroke(); }
+      for (let k = 0; k < 7; k++) logH(g, 40, 190 + k * 36, 520, 38, k % 2 ? WOODL : WOOD);
+      g.beginPath(); g.moveTo(10, 210); g.lineTo(290, 70); g.lineTo(590, 210); g.lineTo(560, 220); g.lineTo(290, 98); g.lineTo(40, 220); g.closePath(); fs(g, CORAL, 7);
+      g.beginPath(); g.moveTo(40, 214); g.lineTo(290, 96); g.lineTo(560, 214); g.closePath(); fs(g, "#f7b98a", 6);
+      g.save(); g.clip(); g.strokeStyle = "rgba(122,60,40,.25)"; g.lineWidth = 4; for (let y = 120; y < 214; y += 22) { g.beginPath(); g.moveTo(0, y); g.lineTo(660, y); g.stroke(); } g.restore();
+      for (const x of [110, 470]) windowBox(g, x - 40, 270, 80, 70, TEAL);
+      for (const x of [110, 470]) { rr(g, x - 50, 344, 100, 24, 6); fs(g, WOODD, 4); for (let k = 0; k < 4; k++) { circ(g, x - 34 + k * 22, 340, 10); fs(g, [PINK, YEL, CORAL, CREAM][k], 3); } }
+      rr(g, 250, 280, 90, 168, [10, 10, 0, 0]); fs(g, "#8a5a46", 6); circ(g, 324, 368, 6); g.fillStyle = GOLD; g.fill();
+      horseshoe(g, 295, 262, 18, 8, true, 3);
+      // the porch: a roof on posts, a rocking chair, a lantern
+      for (const x of [30, 600]) { rr(g, x - 10, 226, 20, 226, 5); fs(g, WOODL, 4); }
+      rr(g, 10, 440, 620, 28, 6); fs(g, WOOD, 6); grain(g, 14, 442, 612, 24, 2);
+      g.beginPath(); g.moveTo(370, 444); g.quadraticCurveTo(400, 456, 440, 444); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = WOODD; g.lineWidth = 4; g.stroke();
+      rr(g, 380, 360, 50, 80, 8); fs(g, WOOD, 5); rr(g, 376, 400, 60, 14, 5); fs(g, CORAL, 4);
+      g.beginPath(); g.moveTo(RH.lamp[0], 230); g.lineTo(RH.lamp[0], 262); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); hurricane(g, RH.lamp[0], 290, 40, 4);
+    }, 1.1);
+  }
+  // the rodeo grandstand: five tiers of benches with cushions, a scalloped roof on posts, bunting on the front rail, the
+  // announcer's booth with its RODEO board; flags fly on the roof (live). 1400 x 520, 4800 world.
+  const GS = { w: 1400, h: 520, flags: [[120, 120], [500, 104], [900, 104], [1280, 120]] };
+  function grandstand() {
+    return bake(GS.w, GS.h, (g) => {
+      shadow(g, 700, 510, 680, 10);
+      for (let k = 0; k < 5; k++) { const y = 470 - k * 56, x0 = 60 + k * 20; rr(g, x0, y - 14, 1280 - k * 40, 22, 6); fs(g, WOODL, 5); grain(g, x0 + 10, y - 12, 1260 - k * 40, 18, k);
+        rr(g, x0, y + 8, 1280 - k * 40, 30, 4); fs(g, WOOD, 4);
+        for (let c = 0; c < 18; c++) { const cx = x0 + 50 + c * 66; if (cx > x0 + 1240 - k * 40) break; if ((c * 7 + k * 3) % 5 < 2) { rr(g, cx - 18, y - 26, 36, 14, 6); fs(g, [CORAL, TEAL, YEL, PINK, BLUE][(c + k) % 5], 3); } } }
+      for (let x = 80; x <= 1320; x += 155) { rr(g, x - 9, 150, 18, 350, 5); fs(g, WOODD, 4); }
+      g.beginPath(); g.moveTo(30, 170); g.lineTo(80, 110); g.lineTo(1320, 110); g.lineTo(1370, 170); g.closePath(); fs(g, CORAL, 7);
+      g.beginPath(); g.moveTo(30, 170); for (let i = 0; i < 24; i++) g.arc(58 + i * 56, 170, 28, Math.PI, 0, true); g.lineTo(1370, 170); fs(g, CREAM, 4);
+      rr(g, 600, 30, 200, 100, 12); fs(g, "#bfe3dc", 6); rr(g, 620, 48, 160, 50, 8); fs(g, "#a8dcf0", 4); words(g, "RODEO", 700, 116, 150, 30, BOOT);
+      g.beginPath(); g.moveTo(586, 40); g.lineTo(700, 10); g.lineTo(814, 40); g.closePath(); fs(g, TEAL, 5);
+      // the front rail with bunting
+      rr(g, 40, 488, 1320, 16, 6); fs(g, WOODD, 4);
+      const yAt = (x) => 490 + Math.sin(((x - 40) / 200) * Math.PI) * 16;
+      for (let x = 60; x < 1350; x += 50) { g.beginPath(); g.moveTo(x - 20, 492); g.lineTo(x + 20, 492); g.lineTo(x, yAt(x) + 14); g.closePath(); fs(g, [YEL, CORAL, TEAL, PINK][((x - 60) / 50) % 4], 3); }
+      horseshoe(g, 1340, 230, 26, 12, true, 3); horseshoe(g, 60, 230, 26, 12, true, 3);
+    }, 1);
+  }
+  // a little white chapel: clapboards, a round window, the steeple with its belfry (the bell swings, live) and a gold
+  // star, a picket fence and flowers. 520 x 760, 1800 world.
+  const CH = { w: 520, h: 760, bell: [260, 236] };
+  function chapel() {
+    return bake(CH.w, CH.h, (g) => {
+      shadow(g, 260, 750, 240, 9);
+      rr(g, 90, 380, 340, 360, 8); fs(g, CREAM, 8);
+      g.strokeStyle = "rgba(122,78,50,.16)"; g.lineWidth = 3; for (let y = 410; y < 736; y += 24) { g.beginPath(); g.moveTo(96, y); g.lineTo(424, y); g.stroke(); }
+      g.beginPath(); g.moveTo(60, 400); g.lineTo(260, 270); g.lineTo(460, 400); g.closePath(); fs(g, TEAL, 7);
+      rr(g, 200, 160, 120, 170, 6); fs(g, CREAM, 6); g.beginPath(); g.moveTo(214, 300); g.lineTo(214, 230); g.arc(260, 230, 46, Math.PI, 0); g.lineTo(306, 300); g.closePath(); fs(g, "#7a4e3a", 5);
+      g.beginPath(); g.moveTo(186, 166); g.lineTo(260, 40); g.lineTo(334, 166); g.closePath(); fs(g, CORAL, 7);
+      A.star(g, 260, 30, 22, 9); fs(g, GOLDL, 5);
+      circ(g, 260, 470, 46); fs(g, "#ffd0dc", 6); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.beginPath(); g.moveTo(260, 470); g.lineTo(260 + Math.cos(a) * 46, 470 + Math.sin(a) * 46); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); } circ(g, 260, 470, 12); fs(g, YEL, 3);
+      g.beginPath(); g.moveTo(210, 740); g.lineTo(210, 620); g.arc(260, 620, 50, Math.PI, 0); g.lineTo(310, 740); g.closePath(); fs(g, CORAL, 7); g.beginPath(); g.moveTo(260, 570); g.lineTo(260, 740); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      for (const x of [130, 390]) { rr(g, x - 26, 560, 52, 90, [26, 26, 4, 4]); fs(g, "#a8dcf0", 5); }
+      for (let x = 14; x < 510; x += 34) { if (x > 190 && x < 330) continue; g.beginPath(); g.moveTo(x, 750); g.lineTo(x, 700); g.lineTo(x + 10, 688); g.lineTo(x + 20, 700); g.lineTo(x + 20, 750); g.closePath(); fs(g, CREAM, 3.5); }
+      rr(g, 10, 716, 180, 10, 3); fs(g, CREAM, 3); rr(g, 330, 716, 180, 10, 3); fs(g, CREAM, 3);
+      for (let k = 0; k < 8; k++) { circ(g, 40 + k * 60 + (k > 3 ? 40 : 0), 742, 10); fs(g, [PINK, YEL, CORAL, "#c7a6f0"][k % 4], 3); }
+    }, 1.1);
+  }
+  // the Lucky Strike mine: a mound of layered red rock (ledges, cracks, scrub), a timber portal with a dark mouth and a
+  // lantern inside (glowing, live), rails out to an ore cart heaped with gold, a pickaxe. 820 x 560, 2700 world.
+  const MN = { w: 820, h: 560, lamp: [400, 330] };
+  function mine() {
+    return bake(MN.w, MN.h, (g) => {
+      shadow(g, 410, 550, 400, 10);
+      const mound = () => { g.beginPath(); g.moveTo(10, 556); g.quadraticCurveTo(30, 300, 170, 230); g.lineTo(250, 150); g.quadraticCurveTo(330, 90, 460, 110); g.lineTo(560, 170); g.quadraticCurveTo(720, 220, 770, 380); g.quadraticCurveTo(800, 470, 812, 556); g.closePath(); };
+      mound(); g.fillStyle = RED; g.fill(); g.save(); mound(); g.clip(); rockLayers(g, 820, 560, 140, 5);
+      g.restore(); mound(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      scrub(g, 220, 160, 1); scrub(g, 600, 200, 0.9); scrub(g, 720, 330, 0.8);
+      // the portal
+      g.beginPath(); g.moveTo(300, 556); g.lineTo(300, 330); g.quadraticCurveTo(400, 250, 500, 330); g.lineTo(500, 556); g.closePath(); fs(g, "#4a3028", 6);
+      for (const x of [280, 492]) { rr(g, x, 300, 28, 256, 6); fs(g, WOOD, 6); grain(g, x, 300, 28, 256, x, true); }
+      rr(g, 262, 280, 276, 34, 8); fs(g, WOOD, 6); grain(g, 262, 280, 276, 34, 5);
+      rr(g, 320, 210, 160, 56, 10); fs(g, WOODL, 5); words(g, "LUCKY STRIKE", 400, 238, 140, 22, BOOT);
+      g.beginPath(); g.moveTo(400, 314); g.lineTo(400, 300); g.strokeStyle = O; g.lineWidth = 3; g.stroke(); hurricane(g, MN.lamp[0], MN.lamp[1], 34, 3.5);
+      // the rails and the ore cart
+      for (const x of [360, 440]) { g.beginPath(); g.moveTo(x, 470); g.lineTo(x + (x - 400) * 2.6, 556); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = IRON; g.lineWidth = 4; g.stroke(); }
+      for (let k = 0; k < 4; k++) { const y = 480 + k * 22, hw = 50 + k * 34; rr(g, 400 - hw, y, hw * 2, 9, 3); fs(g, WOODD, 3); }
+      g.beginPath(); g.moveTo(300, 452); g.lineTo(316, 512); g.lineTo(484, 512); g.lineTo(500, 452); g.closePath(); fs(g, IRON, 6);
+      for (const [x, y, r] of [[340, 446, 22], [380, 436, 26], [424, 440, 24], [462, 448, 20], [400, 424, 18]]) { circ(g, x, y, r); fs(g, GOLD, 4); circ(g, x - r * 0.3, y - r * 0.3, r * 0.3); g.fillStyle = "#fff3b0"; g.fill(); }
+      g.beginPath(); g.moveTo(440, 420); g.lineTo(452, 398); g.lineTo(464, 420); g.lineTo(452, 434); g.closePath(); fs(g, "#8fd6f0", 3);
+      for (const x of [340, 460]) { circ(g, x, 518, 18); fs(g, "#5b4a46", 5); circ(g, x, 518, 6); fs(g, IRON, 2.5); }
+      g.beginPath(); g.moveTo(560, 552); g.lineTo(620, 420); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 7; g.stroke();
+      g.beginPath(); g.moveTo(584, 410); g.quadraticCurveTo(624, 396, 660, 430); g.lineTo(648, 438); g.quadraticCurveTo(622, 416, 590, 424); g.closePath(); fs(g, STEEL, 4);
+      barrelAt(g, 150, 490, 1); barrelAt(g, 204, 500, 0.85);
+    }, 1.0);
+  }
+  // layered sandstone for a rock face (inside a clip): ledges with a lit lip and a shaded under-edge (so a band reads as a
+  // step in the rock, not a stripe), cracks, pebbly patches and a few bright facets; top = where the first ledge starts
+  function rockLayers(g, w, h, top, k) {
+    const cols = ["#f4ad80", "#e98a62", "#f6c49a", "#de7a55", "#f0a070", "#e48a60"];
+    for (let j = 0; j < 7; j++) {
+      const y = top + j * (h - top) / 6.2, th = (h - top) / 7.5;
+      const edge = (x) => y + Math.sin(x * 0.013 + j * 2 + k) * th * 0.25 + Math.sin(x * 0.041 + j) * th * 0.1;
+      g.beginPath(); g.moveTo(0, edge(0)); for (let x = 0; x <= w; x += 20) g.lineTo(x, edge(x)); g.lineTo(w, edge(w) + th); for (let x = w; x >= 0; x -= 20) g.lineTo(x, edge(x) + th * (0.8 + 0.2 * Math.sin(x * 0.02 + j))); g.closePath(); g.fillStyle = cols[(j + k) % cols.length]; g.fill();
+      g.beginPath(); for (let x = 0; x <= w; x += 20) g.lineTo(x, edge(x)); g.strokeStyle = "rgba(255,236,200,.55)"; g.lineWidth = Math.max(3, th * 0.08); g.stroke();   // the lit lip
+      g.beginPath(); for (let x = 0; x <= w; x += 20) g.lineTo(x, edge(x) + Math.max(4, th * 0.1)); g.strokeStyle = "rgba(122,60,40,.32)"; g.lineWidth = Math.max(3, th * 0.12); g.stroke();   // its shadow
+    }
+    let sd = 11 + k * 7; const r = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
+    g.strokeStyle = "rgba(122,60,40,.42)"; g.lineWidth = Math.max(3, w * 0.006);
+    for (let n = 0; n < 7; n++) { const x = r() * w, y = top + r() * (h - top) * 0.8, l = 30 + r() * 70; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 20, y + l * 0.5); g.lineTo(x + (r() - 0.5) * 30, y + l); g.stroke(); }
+    for (let n = 0; n < 10; n++) { const x = r() * w, y = top + r() * (h - top); ell(g, x, y, 8 + r() * 14, 5 + r() * 6); g.fillStyle = n % 2 ? "rgba(255,240,210,.3)" : "rgba(122,60,40,.2)"; g.fill(); }
+  }
+  // a tuft of desert scrub growing out of a ledge
+  function scrub(g, x, y, s) { for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * 0.35; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * 14 * s, y + Math.sin(a) * 20 * s, x + Math.cos(a) * 26 * s, y + Math.sin(a) * 30 * s); g.strokeStyle = O; g.lineWidth = 8 * s; g.stroke(); g.strokeStyle = "#9ccf7a"; g.lineWidth = 4 * s; g.stroke(); } circ(g, x + 6 * s, y - 26 * s, 5 * s); g.fillStyle = YEL; g.fill(); }
+  // an oil-lantern post: a squared post, an iron crook, the lantern hanging (its glow is live). 220 x 560, 640 world
+  function lampPost() {
+    return bake(220, 560, (g) => {
+      shadow(g, 70, 552, 46, 6);
+      rr(g, 52, 70, 36, 484, 6); fs(g, WOOD, 5); grain(g, 52, 80, 36, 470, 3, true);
+      rr(g, 44, 520, 52, 34, 6); fs(g, STONE, 4);
+      g.beginPath(); g.moveTo(70, 90); g.quadraticCurveTo(70, 40, 130, 40); g.lineTo(170, 40); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = IRON; g.lineWidth = 5; g.stroke();
+      g.beginPath(); g.moveTo(170, 40); g.lineTo(170, 70); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      hurricane(g, 170, 120, 58, 4.5);
+      cactusPot(g, 120, 554, 0.8);
+    });
+  }
+  // a cactus garden: saguaros in bloom, barrel cacti, prickly pears, rocks and flowers, one cluster. 640 x 460, 2000 world
+  function cactusGarden(v) {
+    return bake(640, 460, (g) => {
+      shadow(g, 320, 450, 300, 9);
+      const sag = (x, y, s, fl) => { g.save(); g.translate(x, y); g.scale(s, s);
+        for (const [ax, ay, len] of [[-1, -150, 90], [1, -200, 80]]) { g.beginPath(); g.moveTo(0, ay); g.lineTo(ax * 50, ay); g.quadraticCurveTo(ax * 70, ay, ax * 70, ay - 20); g.lineTo(ax * 70, ay - len); g.strokeStyle = O; g.lineWidth = 48; g.stroke(); g.strokeStyle = CACT; g.lineWidth = 38; g.stroke(); g.strokeStyle = CACTL; g.lineWidth = 6; g.beginPath(); g.moveTo(ax * 64, ay - 20); g.lineTo(ax * 64, ay - len + 10); g.stroke(); if (fl) { circ(g, ax * 70, ay - len - 14, 13); fs(g, PINK, 4); circ(g, ax * 70, ay - len - 14, 4.5); g.fillStyle = YEL; g.fill(); } }
+        rr(g, -26, -320, 52, 320, 26); fs(g, CACT, 8); g.strokeStyle = "rgba(122,78,50,.3)"; g.lineWidth = 4; for (const dx of [-10, 10]) { g.beginPath(); g.moveTo(dx, -290); g.lineTo(dx, -12); g.stroke(); }
+        g.beginPath(); g.moveTo(-14, -280); g.quadraticCurveTo(-12, -300, -4, -306); g.strokeStyle = CACTL; g.lineWidth = 6; g.stroke();
+        if (fl) for (const [dx, c] of [[-14, PINK], [12, CREAM], [0, CORAL]]) { circ(g, dx, -322, 13); fs(g, c, 4); circ(g, dx, -322, 4.5); g.fillStyle = YEL; g.fill(); }
+        g.restore(); };
+      sag(200, 430, 1.1, true); sag(430, 440, 0.8, v === 0); sag(560, 446, 0.55, true);
+      g.beginPath(); g.moveTo(40, 446); g.quadraticCurveTo(50, 380, 120, 386); g.quadraticCurveTo(170, 360, 210, 410); g.quadraticCurveTo(250, 420, 250, 446); g.closePath(); fs(g, REDL, 6);
+      for (const [x, y] of [[320, 420], [96, 410]]) { ell(g, x, y, 46, 40); fs(g, CACT, 6); g.strokeStyle = "rgba(122,78,50,.3)"; g.lineWidth = 4; g.beginPath(); g.ellipse(x, y, 20, 38, 0, 0, Math.PI * 2); g.stroke(); circ(g, x - 14, y - 38, 10); fs(g, PINK, 3.5); circ(g, x + 12, y - 38, 10); fs(g, "#ff8fb0", 3.5); }
+      for (const [x, y, rx, ry] of [[520, 380, 34, 30], [560, 340, 26, 30], [490, 330, 24, 28]]) { ell(g, x, y, rx, ry); fs(g, CACTL, 5); for (let i = 0; i < 3; i++) { circ(g, x - 8 + i * 9, y - 4 + (i % 2) * 8, 2.6); g.fillStyle = "rgba(122,78,50,.5)"; g.fill(); } }
+      circ(g, 560, 304, 11); fs(g, YEL, 3.5);
+      for (let k = 0; k < 9; k++) { const x = 30 + k * 68, h = 20 + (k % 3) * 12; g.beginPath(); g.moveTo(x, 452); g.lineTo(x + 2, 452 - h); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); g.strokeStyle = "#8fcf7a"; g.lineWidth = 2.5; g.stroke(); circ(g, x + 2, 452 - h, 8); fs(g, [YEL, CORAL, "#ffb627", PINK, "#c7a6f0"][k % 5], 3); }
+    }, 1.1);
+  }
+
+  // ---------- the ground's texture: lying flat, fixed to its road piece (nothing swims) ----------
+  const hsh = (i, k) => mod(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453, 1);
+  function flat(g, x1, y1, w1, x2, y2, w2, u, pc, r, sq) {
+    const w = lerp(w1, w2, pc), rx = r * w, ry = Math.min(rx * (sq || 0.5), r * (y1 - y2) / 0.154);
+    g.moveTo(lerp(x1, x2, pc) + u * w + rx, lerp(y1, y2, pc)); g.ellipse(lerp(x1, x2, pc) + u * w, lerp(y1, y2, pc), rx, Math.max(0.4, ry), 0, 0, Math.PI * 2);
+  }
+  // sand ripples (a lit crest and a shaded trough), pebbles, red stones with a lit top, cracked-earth pans, scrub tufts
+  // and little flowers; in the canyon more stones; on main street wagon-wheel ruts and scattered straw
+  function groundBits(g, s, x1, y1, w1, x2, y2, w2, W) {
+    const dy = y1 - y2, i = s.i, z = s.zone, near = w1 > 60;
+    if (dy < 0.3 || w1 < 10) return;
+    if (z === "town") {   // wheel ruts either side of main street, a little straw
+      for (const a of [1.36, 1.86]) { pair(g, x1, y1, w1, x2, y2, w2, a, a + 0.05, "rgba(160,110,70,.22)"); pair(g, x1, y1, w1, x2, y2, w2, a + 0.05, a + 0.07, "rgba(255,240,210,.35)"); }
+      if (near && i % 3 === 0) { g.strokeStyle = "#e7c070"; g.lineWidth = Math.max(0.8, w1 * 0.006); g.beginPath();
+        for (let k = 0; k < 4; k++) { const sd = (k + i) % 2 ? 1 : -1, u = sd * (1.3 + hsh(i, k) * 1.1), pc = hsh(i, k + 1), w = lerp(w1, w2, pc), x = lerp(x1, x2, pc) + u * w, y = lerp(y1, y2, pc), l = w * 0.05; g.moveTo(x - l, y); g.lineTo(x + l, y - l * 0.3); } g.stroke(); }
+    }
+    // drifts of sand in two tones (colour-blocked, so the flats aren't one flat colour)
+    if (z !== "town") {
+      const D = [];
+      for (let k = 0; k < 2; k++) { if (hsh(i, k + 60) < 0.5) continue; const sd = hsh(i, k + 61) < 0.5 ? -1 : 1; D.push([sd * (1.6 + hsh(i, k + 62) * 6), hsh(i, k + 63), 0.35 + hsh(i, k + 64) * 0.7]); }
+      if (D.length) {
+        g.beginPath(); for (const [u, pc, r] of D) flat(g, x1, y1, w1, x2, y2, w2, u, pc, r, 0.35); g.fillStyle = z === "canyon" ? "#e49e6a" : "#efbd76"; g.fill();
+        g.beginPath(); for (const [u, pc, r] of D) flat(g, x1, y1, w1, x2, y2, w2, u - r * 0.2, pc + 0.2, r * 0.6, 0.3); g.fillStyle = z === "canyon" ? "#f2b884" : "#fbdca2"; g.fill();
+      }
+    }
+    // ripples: soft curved crests out in the sand
+    if (z !== "town" && i % 2 === 0) {
+      for (let k = 0; k < 3; k++) { if (hsh(i, k + 5) < 0.4) continue; const sd = hsh(i, k + 6) < 0.5 ? -1 : 1, u = sd * (1.5 + hsh(i, k + 7) * 5), pc = hsh(i, k + 8), r = 0.25 + hsh(i, k + 9) * 0.35;
+        const w = lerp(w1, w2, pc), x = lerp(x1, x2, pc) + u * w, y = lerp(y1, y2, pc), rx = r * w, ry = Math.max(0.5, Math.min(rx * 0.18, dy * 0.5));
+        if (x + rx < 0 || x - rx > W) continue;
+        g.beginPath(); g.ellipse(x, y, rx, ry, 0, Math.PI * 1.1, Math.PI * 1.9); g.strokeStyle = "rgba(255,246,220,.7)"; g.lineWidth = Math.max(0.7, dy * 0.12); g.stroke();
+        g.beginPath(); g.ellipse(x, y + ry * 0.7, rx * 0.9, ry, 0, Math.PI * 1.15, Math.PI * 1.85); g.strokeStyle = "rgba(190,130,80,.28)"; g.stroke(); }
+    }
+    // cracked-earth pans (now and then): a pale flat patch with crack lines
+    if (z !== "town" && i % 4 === 1 && hsh(i, 20) < 0.3) {
+      const sd = hsh(i, 21) < 0.5 ? -1 : 1, u = sd * (2 + hsh(i, 22) * 3.5), r = 0.45 + hsh(i, 23) * 0.4;
+      g.beginPath(); flat(g, x1, y1, w1, x2, y2, w2, u, 0.5, r, 0.4); g.fillStyle = "rgba(255,236,200,.6)"; g.fill();
+      if (w1 > 25) { const w = lerp(w1, w2, 0.5), cx = lerp(x1, x2, 0.5) + u * w, cy = lerp(y1, y2, 0.5), rx = r * w * 0.8, ry = Math.max(0.6, Math.min(rx * 0.3, dy * 0.9));
+        g.strokeStyle = "rgba(170,110,70,.35)"; g.lineWidth = Math.max(0.6, w1 * 0.004); g.beginPath();
+        for (let k = 0; k < 5; k++) { const a = k * 1.3 + hsh(i, k + 24), b = a + 1.1; g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * rx * 0.6, cy + Math.sin(a) * ry * 0.6); g.lineTo(cx + Math.cos(b) * rx, cy + Math.sin(b) * ry); } g.stroke(); }
+    }
+    // pebbles and red stones (more in the canyon), each with a shadow and a lit top
+    const nS = z === "canyon" ? 4 : 2, P = [];
+    for (let k = 0; k < nS; k++) { if (hsh(i, k + 30) < 0.45) continue; const sd = hsh(i, k + 31) < 0.5 ? -1 : 1; P.push([sd * (1.25 + Math.pow(hsh(i, k + 32), 1.5) * (z === "canyon" ? 1.3 : 4.5)), hsh(i, k + 33), 0.04 + hsh(i, k + 34) * 0.07]); }
+    if (P.length) {
+      g.beginPath(); for (const [u, pc, r] of P) flat(g, x1, y1, w1, x2, y2, w2, u + r * 0.3, pc - 0.1, r * 1.2); g.fillStyle = "rgba(120,70,40,.18)"; g.fill();
+      g.beginPath(); for (const [u, pc, r] of P) flat(g, x1, y1, w1, x2, y2, w2, u, pc, r, 0.75); g.fillStyle = z === "canyon" ? "#d9734f" : "#e8a070"; g.fill();
+      if (near) { g.beginPath(); for (const [u, pc, r] of P) flat(g, x1, y1, w1, x2, y2, w2, u - r * 0.25, pc + 0.15, r * 0.45, 0.6); g.fillStyle = "rgba(255,230,190,.7)"; g.fill(); }
+    }
+    // scrub tufts and little desert flowers, close up
+    if (near && z !== "town") {
+      g.strokeStyle = "#8fb85e"; g.lineWidth = Math.max(0.8, w1 * 0.006); g.beginPath(); const F = [];
+      for (let k = 0; k < 4; k++) { const sd = (k + i) % 2 ? -1 : 1, u = sd * (1.25 + hsh(i, k + 40) * 3.2), pc = hsh(i, k + 41), w = lerp(w1, w2, pc), x = lerp(x1, x2, pc) + u * w, y = lerp(y1, y2, pc), h = w * 0.035; if (x < -h || x > W + h) continue;
+        g.moveTo(x - h * 0.5, y); g.lineTo(x - h * 0.8, y - h); g.moveTo(x, y); g.lineTo(x, y - h * 1.3); g.moveTo(x + h * 0.5, y); g.lineTo(x + h * 0.9, y - h * 0.9); if (hsh(i, k + 42) < 0.4) F.push([x, y - h * 1.3, h * 0.28, k]); }
+      g.stroke();
+      for (const [x, y, r, k] of F) { g.beginPath(); g.arc(x, y, Math.max(0.8, r), 0, Math.PI * 2); g.fillStyle = [YEL, PINK, CORAL, "#c7a6f0"][k % 4]; g.fill(); }
+    }
   }
 
   // ---------- the far view: a warm sky and three rows of desert (the depth ladder: soft far, bold near) ----------
@@ -691,6 +1118,7 @@ window.WEST = (() => {
     }
     g.fillStyle = (s.zone === "canyon" ? CANYON : GROUND)[Math.floor(i / 5) % 2]; g.fillRect(0, y2, W, y1 - y2);
     if (s.zone === "town") pair(g, x1, y1, w1, x2, y2, w2, 1.18, 2.5, TOWN[Math.floor(i / 4) % 2]);   // main street's packed dirt
+    groundBits(g, s, x1, y1, w1, x2, y2, w2, W);   // (Mr. Picky: ripples, pebbles, cracked pans, scrub, ruts)
     const o = Math.max(0.6 / Math.max(1, w1), 0.014);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, VERGE);
     pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
@@ -721,6 +1149,12 @@ window.WEST = (() => {
   // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
   let PUFF = null;
   const TRESTLE_END = 16000, STATION_END = 12000, RAIL_H = 1391.5;   // the railway: the mesa face this far right of the road, the station bluff's edge this far left, and its rail height
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  function ahead(sp) {   // road pieces from you to sp.seg (negative once you're past)
+    const R = window.__racer, me = R && R.player && R.player(), T = R && R.T; if (!me || !T || sp.seg == null) return 999;
+    const d = mod(sp.seg - T.at(me.z).i, T.N); return d > T.N / 2 ? d - T.N : d;
+  }
+  const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
     if (k === "wbunt0" || k === "wbunt1") { draw(SP[k + "_" + mod(Math.floor(t * 6 + sp.ph), 3)], sx, sy, ww, clip); return true; }
@@ -732,6 +1166,46 @@ window.WEST = (() => {
       const cl = KIT.clipTo(g, clip);
       const bw = 560 * u * 0.9, bx = sx + (RA.board[0] - RA.w / 2) * u, by = top + (RA.board[1] - 30) * u;
       g.save(); g.translate(bx, by); g.rotate(Math.sin(t * 1.3) * 0.06); g.drawImage(A.pick(SP.archboard, bw * 1.5), -bw / 2, 0, bw, bw * 330 / 560); g.restore();
+      if (cl) g.restore(); g.globalAlpha = 1;
+      return true;
+    }
+    // (Mr. Picky) the new pieces: a baked picture plus its live bits, eased in from the haze, big ones eased out overhead
+    if (k.startsWith("wg")) {
+      const B = { wgrodeo: RG, wgwelcome: WA, wgboot: BB, wgbarn: BN, wgranch: RH, wgstand: GS, wgchapel: CH, wgmine: MN }[k] || { w: 220, h: 560 };
+      const big = k === "wgrodeo" || k === "wgwelcome";
+      const a = Math.min(KIT.fade(sp), big ? nearFade(sp, 1, 5) : 1); if (a <= 0) return true;
+      const u = ww / B.w, top = sy - B.h * u, X = (px) => sx + (px - B.w / 2) * u, Y = (py) => top + py * u;
+      g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip);
+      if (ww < 12 || top > clip) { g.globalAlpha = 1; return true; }
+      const cl = KIT.clipTo(g, clip), ph = sp.ph || sp.x || 0;
+      const hl = (gx, gy, f, rot) => { const im = A.pick(SP.wghl, 80 * f * DPR); g.save(); g.translate(gx, gy); if (rot) g.rotate(rot); g.drawImage(im, -40 * f, -70 * f, 80 * f, 120 * f); g.restore(); };
+      if (k === "wgrodeo") {
+        for (const [lx, ly] of RG.lamps) {   // the lanterns swing on short chains under the beam
+          const rot = Math.sin(t * 1.5 + lx) * 0.12, L = 50 * u, f = 1.1 * u;
+          g.save(); g.translate(X(lx), Y(ly)); g.rotate(rot); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L); g.strokeStyle = O; g.lineWidth = Math.max(0.8, 5 * u); g.stroke();
+          glowAt(g, 0, L + 70 * f, 120 * u, t, lx); hl(0, L + 70 * f, f); g.restore();
+        }
+        const bw = 300 * u; g.save(); g.translate(X(RG.howdy[0]), Y(RG.howdy[1])); g.rotate(Math.sin(t * 1.2 + 1) * 0.07); g.drawImage(A.pick(SP.wghowdy, bw * DPR), -bw / 2, 0, bw, bw * 200 / 300); g.restore();
+      } else if (k === "wgwelcome") {
+        const bw = 700 * u; g.save(); g.translate(X(WA.board[0]), Y(WA.board[1])); g.rotate(Math.sin(t * 1.1) * 0.05); g.drawImage(A.pick(SP.wgwboard, bw * DPR), -bw / 2, 0, bw, bw * 270 / 760); g.restore();
+        for (const [lx, ly] of WA.lamps) { glowAt(g, X(lx), Y(ly - 100), 160 * u, t, lx); hl(X(lx), Y(ly - 100), 1.3 * u); }
+      } else if (k === "wgboot") {
+        const r = BB.rowel[2] * u; g.save(); g.translate(X(BB.rowel[0]), Y(BB.rowel[1])); g.rotate(t * 2.2); g.drawImage(A.pick(SP.wgrowel, r * 2.3 * DPR), -r * 1.13, -r * 1.13, r * 2.26, r * 2.26); g.restore();
+      } else if (k === "wgbarn") {
+        const c = Math.cos(t * 0.6 + ph), vw = 200 * u * 0.9; g.save(); g.translate(X(BN.vane[0]), Y(BN.vane[1])); g.scale(Math.abs(c) < 0.15 ? 0.15 * Math.sign(c || 1) : c, 1); g.drawImage(A.pick(SP.wgvane, vw * DPR), -vw / 2, -vw * 0.2, vw, vw * 0.4); g.restore();
+      } else if (k === "wgranch") {
+        KIT.smoke(g, X(RH.chim[0]), Y(RH.chim[1]), 40 * u, t, ph); g.globalAlpha = a;
+        glowAt(g, X(RH.lamp[0]), Y(RH.lamp[1]), 80 * u, t, ph);
+      } else if (k === "wgstand") {
+        GS.flags.forEach(([fx, fy], j) => KIT.penAt(g, j % 2 ? SP.wgpen : SP.wpen, Math.floor(t * 6 + j), X(fx), Y(fy), u * 0.6));
+      } else if (k === "wgchapel") {
+        const bw = 70 * u, ring = mod(t + ph, 7) < 2 ? Math.sin(t * 6) * 0.45 * (1 - mod(t + ph, 7) / 2) : 0;
+        g.save(); g.translate(X(CH.bell[0]), Y(CH.bell[1] - 30)); g.rotate(ring); g.drawImage(A.pick(SP.wbell, bw * 2), -bw / 2, 0, bw, bw * 130 / 120); g.restore();
+      } else if (k === "wgmine") {
+        glowAt(g, X(MN.lamp[0]), Y(MN.lamp[1]), 90 * u, t, ph);
+      } else if (k === "wglamp") {
+        glowAt(g, X(170), Y(120), 110 * u, t, ph);
+      }
       if (cl) g.restore(); g.globalAlpha = 1;
       return true;
     }
@@ -964,6 +1438,13 @@ window.WEST = (() => {
       saguaro0: 620, saguaro1: 620, saguaro2: 620, cliff0: 1850, cliff1: 1850, cliff2: 1850, devil: 600,
       barrel: 360, prickly: 440, sage: 440, dflowers: 330, rocks: 640, mesa0: 4200, mesa1: 5600, rail: 1150, wheel: 420, wagon: 1500,
       stack: 760, pump: 1050, trestle: 4600, xsig: 560, bpost: 330, brail: 1150, weedfar: 480 });
+    // (Mr. Picky) the new pieces
+    SP.wgrodeo = M(rodeoGate()); SP.wghowdy = M(howdyBoard()); SP.wgwelcome = M(welcomeArch()); SP.wgwboard = M(welcomeBoard());
+    SP.wgboot = M(bigBoot()); SP.wgrowel = M(rowelArt()); SP.wgbarn = M(stable()); SP.wgvane = M(vaneArt()); SP.wgranch = M(ranchHouse());
+    SP.wgstand = M(grandstand()); SP.wgchapel = M(chapel()); SP.wgmine = M(mine()); SP.wglamp = M(lampPost()); SP.wghl = M(hlantArt());
+    SP.wgcacti0 = M(cactusGarden(0)); SP.wgcacti1 = M(cactusGarden(1));
+    SP.wgpen = [0, 1, 2].map((f) => M(window.SCENE.kit.pennant(TEAL, f)));
+    Object.assign(WORLD_W, { wgrodeo: 5400, wgwelcome: 5000, wgboot: 3400, wgbarn: 2700, wgranch: 2300, wgstand: 4800, wgchapel: 1800, wgmine: 2700, wglamp: 640, wgcacti0: 2000, wgcacti1: 2000 });
     for (const k in PADS) if (PADS[k][0] && WORLD_W[k]) WORLD_W[k] *= (PADS[k][1] + 2 * PADS[k][0]) / PADS[k][1];   // padded sides: same size art
     HAWK = [0, 1].map((f) => A.bake(140, 84, (g) => { g.translate(70, 44); hawk(g, f); }));
     GRAIN = A.bake(20, 20, (g) => { circ(g, 10, 10, 7); g.fillStyle = "#e9b878"; g.fill(); g.strokeStyle = "rgba(122,78,50,.4)"; g.lineWidth = 2; g.stroke(); });
