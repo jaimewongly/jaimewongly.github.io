@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Four's Company wall (glow-up 2026-12-25): warm cream with small gold four-petal flowers, set like bricks -->
+  <rect width="120" height="120" fill="#fbebd6"/>
+  <g id="m" fill="#f1cf8c" stroke="#e3b46a" stroke-width="1">
+    <path d="M30 22 C33 26 33 28 30 30 C27 28 27 26 30 22Z M30 38 C27 34 27 32 30 30 C33 32 33 34 30 38Z M22 30 C26 27 28 27 30 30 C28 33 26 33 22 30Z M38 30 C34 33 32 33 30 30 C32 27 34 27 38 30Z"/>
+    <circle cx="30" cy="30" r="1.8" fill="#e9a8b8" stroke="none"/>
+  </g>
+  <use href="#m" x="60" y="60"/>
+  <use href="#m" x="-60" y="60"/>
+  <g fill="#f3d9b4"><circle cx="90" cy="30" r="1.6"/><circle cx="30" cy="90" r="1.6"/></g>
+</svg>
