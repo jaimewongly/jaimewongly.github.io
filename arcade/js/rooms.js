@@ -13,6 +13,19 @@
  *   talk      (optional, a little something extra; not every room needs it) lines a thing says when tapped:
  *             { "<key>": ["line", ...] } or { "<key>": (api) => [...] }. Mark the thing data-say="<key>" in draw().
  *             A thing that is also a slot gets a "Change" pill in its bubble. COZY_ROOMS.say(el, lines) works too.
+ *   activities (optional; Jaime 2026-12-26: one per room, a small gentle mini game on its own screen)
+ *             [{ id, label, title, sub, icon, pin, open(host) }]. A pill on the scene ("label", with icon, an SVG in a
+ *             0 0 24 24 box) opens room.html?b=<room>&act=<id>: the same top bar ("title", "sub"), its Back goes to the
+ *             room. pin: where the pill sits on the scene, { x, y } in percent of the scene (default bottom left).
+ *             A thing in the scene marked data-act="<id>" opens it too.
+ *             open(host) builds the activity inside host.el and may return a clean-up function. host gives:
+ *               el, api (as draw's), room, pick(slotId), setPick(slotId, optId) (results are saved as picks),
+ *               say(anchor, lines), sound (COZY_ROOMS.sound), reduced, back() (to the room).
+ *             THE RULES: no needs, no hunger, no counters or scores, no fail states, no timers that run out, no
+ *             streaks, nothing that can go wrong. Everything is a gentle "do something nice and watch it happen".
+ *             Reduced motion: no spinning, no drifting; still show the happy result (a pose, a heart, a note).
+ *   slots[].hidden  a slot with hidden: true has no button (an activity's saved result, e.g. the hamster's bow);
+ *             it is saved and read like any pick.
  *   draw(api) -> the scene's inner SVG (everything inside <svg viewBox>). Give a tappable part data-slot="<slot id>"
  *             and tapping it opens that slot's picker. data-hop on a part makes it do a little hop when its slot changes.
  *   groups    (optional) tabs over the buttons for a room with many slots: [{ id, label, slots: [slot ids] }]
@@ -195,7 +208,8 @@
     } else if (o.kind === "carpet") {
       s += `<path d="M${x},${y + 10} H${x + w}" stroke="${o.b}" stroke-width="2.4" stroke-dasharray="6 6"/>`;
     } else {   // boards
-      for (let yy = y + 26, i = 0; yy < y + h; yy += 30, i++) s += `<path d="M${x},${yy} H${x + w} M${x + (i * 97 + 60) % w},${yy - 30} V${yy} M${x + (i * 97 + 250) % w},${yy - 30} V${yy}" stroke="${o.b}" stroke-width="2.4"/>`;
+      // the joins of each row start at the row above (the first row's at the floor line, never above it on the wall)
+      for (let yy = y + 26, i = 0; yy < y + h; yy += 30, i++) { const t = Math.max(y, yy - 30); s += `<path d="M${x},${yy} H${x + w} M${x + (i * 97 + 60) % w},${t} V${yy} M${x + (i * 97 + 250) % w},${t} V${yy}" stroke="${o.b}" stroke-width="2.4"/>`; }
     }
     return s;
   }
@@ -235,18 +249,63 @@
     return { id: o.id || "floor", label: o.label || "Floor", options: opts, pickTitle: o.pickTitle || "Pick your floor", tile: (opt) => cornerTile(o.wall || PLAIN_WALL, opt) };
   }
 
+  // ---------- sound (activities): the arcade's town sound switch, the house output chain, a few soft voices ----------
+  // localStorage "cozy.town.sound" ("0" = off), the speaker in the town's header. Made live, no audio files.
+  const sound = (() => {
+    const on = () => { try { return localStorage.getItem("cozy.town.sound") !== "0"; } catch (e) { return true; } };
+    let ac = null, master = null;
+    function ctx() {
+      if (!on()) return null;
+      try {
+        if (!ac) {
+          const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+          ac = new A(); master = ac.createGain(); master.gain.value = 0.3;
+          const comp = ac.createDynamicsCompressor(); comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+          const lim = ac.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+          master.connect(comp).connect(lim).connect(ac.destination);
+        }
+        if (ac.state === "suspended") ac.resume();
+        return ac;
+      } catch (e) { return null; }
+    }
+    // tone(freq, when (s from now), dur, { type, vol, slide }): one soft note with a quick rise and a gentle fall
+    function tone(f, at = 0, dur = 0.18, o = {}) {
+      const c = ctx(); if (!c) return;
+      const t = c.currentTime + at, osc = c.createOscillator(), g = c.createGain();
+      osc.type = o.type || "triangle"; osc.frequency.setValueAtTime(f, t);
+      if (o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || 0.35, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g).connect(master); osc.start(t); osc.stop(t + dur + 0.05);
+    }
+    // notes([[freq, beat, beats], ...], bpm, opts): a little tune
+    function notes(seq, bpm = 132, o = {}) { const b = 60 / bpm; seq.forEach(([f, at, len]) => f && tone(f, at * b, Math.max(0.08, (len || 1) * b * 0.9), o)); }
+    // soft noise (a scrub, a splash): dur seconds of filtered noise
+    function hush(at = 0, dur = 0.25, o = {}) {
+      const c = ctx(); if (!c) return;
+      const n = Math.ceil(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + at;
+      src.buffer = buf; f.type = "bandpass"; f.frequency.value = o.freq || 1800; f.Q.value = o.q || 0.8;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || 0.25, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + dur + 0.05);
+    }
+    return { on, ctx, tone, notes, hush };
+  })();
+
   const ICON = {
     back: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14,5 L7,12 L14,19" fill="none" ${S(3.2)}/></svg>`,
     town: `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3,21 V11 L8,6 L13,11 V21Z M13,21 V13 H21 V21Z" fill="#ffe08a" ${S(2)}/></svg>`,
+    room: `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3,21 V9 L12,3 L21,9 V21Z" fill="#ffc2cf" ${S(2)}/><path d="M9.5,21 V14 H14.5 V21" fill="#fffdf8" ${S(2)}/></svg>`,
     close: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6,6 L18,18 M18,6 L6,18" fill="none" ${S(3.2)}/></svg>`,
   };
 
   window.COZY_ROOMS = {
-    KEY, INK, C, S, ICON, uid, found, plush, cast, shelf, spot, wall, floor, wallSlot, floorSlot, WALLS, FLOORS,
+    KEY, INK, C, S, ICON, uid, found, plush, cast, shelf, spot, wall, floor, wallSlot, floorSlot, WALLS, FLOORS, sound,
     add(room) {
       if (!room || typeof room.id !== "string" || typeof room.draw !== "function") throw new Error("rooms: a room needs an id and a draw()");
       room.slots = Array.isArray(room.slots) ? room.slots : [];
       room.needs = Array.isArray(room.needs) ? room.needs : [];
+      room.activities = Array.isArray(room.activities) ? room.activities : [];
       rooms.set(room.id, room);
     },
     get: (id) => rooms.get(id) || null,

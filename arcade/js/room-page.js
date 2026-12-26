@@ -5,6 +5,10 @@
   const R = window.COZY_ROOMS, $ = (id) => document.getElementById(id);
   const want = (new URLSearchParams(location.search).get("b") || "").toLowerCase();
   const room = R.get(want) || R.get(R.ids()[0]);
+  // an activity (room.html?b=<room>&act=<id>): its own screen, Back goes to the room
+  const actWant = (new URLSearchParams(location.search).get("act") || "").toLowerCase();
+  const act = room.activities.find((a) => a.id === actWant) || null;
+  const roomUrl = `room.html?b=${encodeURIComponent(room.id)}`, actUrl = (id) => `${roomUrl}&act=${encodeURIComponent(id)}`;
   const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let open = null, hop = null, lastFocus = null;
   // groups of slots (optional): tabs over the buttons, so a room with many slots stays tidy
@@ -21,7 +25,15 @@
     $("rm-scene").innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${room.title}">${room.draw(api())}</svg>`;
     // a tap on a thing: one that talks (data-say) says a line, with a "Change" pill when it is a slot too; otherwise a
     // slot opens its picker. The innermost marked part wins.
-    $("rm-scene").querySelectorAll("[data-slot],[data-say]").forEach((el) => { el.style.cursor = "pointer"; });
+    $("rm-scene").querySelectorAll("[data-slot],[data-say],[data-act]").forEach((el) => { el.style.cursor = "pointer"; });
+    // the activities' pills, on the scene
+    room.activities.forEach((a) => {
+      const pin = a.pin || { x: 3, y: 96 }, el = document.createElement("a");
+      el.className = "rm-actpin"; el.href = actUrl(a.id); el.dataset.x = pin.x; el.dataset.y = pin.y;
+      el.innerHTML = `<span class="rm-actpin-ic" aria-hidden="true">${a.icon || ""}</span><b>${a.label}</b>`;
+      $("rm-scene").appendChild(el);
+    });
+    placePins();
     if (talking && !document.contains(talking.anchor)) hush();
     if (hop) {
       $("rm-scene").querySelectorAll(`[data-hop="${hop}"]`).forEach((el) => { if (!reduced) el.classList.add("rm-hop"); });
@@ -34,7 +46,7 @@
       $("rm-tabs").innerHTML = groups.map((g) => `<button type="button" class="rm-tab${g.id === group ? " on" : ""}" data-group="${g.id}" aria-pressed="${g.id === group}">${g.label}</button>`).join("");
       $("rm-tabs").querySelectorAll("[data-group]").forEach((b) => b.addEventListener("click", () => { group = b.getAttribute("data-group"); draw(); }));
     }
-    const shown = groups ? room.slots.filter((s) => (groups.find((g) => g.id === group) || groups[0]).slots.includes(s.id)) : room.slots;
+    const shown = (groups ? room.slots.filter((s) => (groups.find((g) => g.id === group) || groups[0]).slots.includes(s.id)) : room.slots).filter((s) => !s.hidden);
     $("rm-chips").innerHTML = shown.map((s) => {
       const o = R.pickOf(room, s);
       return `<button type="button" class="rm-chip" data-open="${s.id}"><span class="rm-chip-pic"><svg viewBox="0 0 80 80" aria-hidden="true">${s.tile(o, api())}</svg></span>` +
@@ -43,7 +55,20 @@
     $("rm-chips").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => openPicker(b.getAttribute("data-open"))));
   }
 
+  // pins sit on the scene's picture (which may be narrower than its box): pin x, y are percent of the picture
+  function placePins() {
+    const sv = $("rm-scene").querySelector("svg"); if (!sv) return;
+    const r = sv.getBoundingClientRect(), b = $("rm-scene").getBoundingClientRect();
+    $("rm-scene").querySelectorAll(".rm-actpin").forEach((el) => {
+      el.style.left = (r.left - b.left + r.width * el.dataset.x / 100) + "px";
+      el.style.top = (r.top - b.top + r.height * el.dataset.y / 100) + "px";
+    });
+  }
+  addEventListener("resize", placePins);
   function sceneTap(e) {
+    if (e.target.closest && e.target.closest(".rm-say,.rm-actpin")) return;
+    const ae = e.target.closest && e.target.closest("[data-act]");
+    if (ae && $("rm-scene").contains(ae) && room.activities.some((a) => a.id === ae.getAttribute("data-act"))) { location.href = actUrl(ae.getAttribute("data-act")); return; }
     const el = e.target.closest && e.target.closest("[data-say],[data-slot]");
     if (!el || !$("rm-scene").contains(el)) { hush(); return; }
     const key = el.getAttribute("data-say") || (el.closest("[data-say]") && el.closest("[data-say]").getAttribute("data-say"));
@@ -77,10 +102,10 @@
     const t = talking; talking = null; clearTimeout(t.timer);
     t.el.classList.add("bye"); setTimeout(() => t.el.remove(), reduced ? 0 : 260);
   }
-  function say(anchor, lines, o = {}) {
+  function say(anchor, lines, o = {}, box) {
     if (!Array.isArray(lines) || !lines.length) return;
     hush();
-    const key = o.key || "say", line = String(nextLine(key, lines)), sc = $("rm-scene");
+    const key = o.key || "say", line = String(nextLine(key, lines)), sc = box || $("rm-scene");
     const el = document.createElement("div");
     el.className = "rm-say"; el.setAttribute("role", "status");
     el.innerHTML = `<span class="rm-say-t"></span>` + (o.slot ? `<button type="button" class="rm-say-pill">Change</button>` : "");
@@ -96,7 +121,7 @@
     el.classList.add(above ? "up" : "down");
     if (o.slot) el.querySelector(".rm-say-pill").addEventListener("click", (e) => { e.stopPropagation(); hush(); openPicker(o.slot); });
     el.addEventListener("click", (e) => { if (e.target === el || e.target.classList.contains("rm-say-t")) hush(); });
-    talking = { el, anchor, timer: setTimeout(hush, 2600 + line.length * 70) };
+    talking = { el, anchor, timer: setTimeout(hush, o.stay || 2600 + line.length * 70) };
   }
   R.say = (anchor, lines, o) => say(anchor, lines, o);
 
@@ -128,11 +153,27 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
+  // ---------- an activity's screen ----------
+  function startActivity() {
+    document.body.classList.add("rm-act-on");
+    $("rm-act").hidden = false;
+    const host = {
+      el: $("rm-act"), room, api: api(), reduced, sound: R.sound,
+      pick: (slotId) => api().pick(slotId), setPick: (slotId, optId) => R.setPick(room, slotId, optId),
+      say: (anchor, lines, o) => say(anchor, lines, Object.assign({ key: "act" }, o || {}), $("rm-act")),
+      back: () => { location.href = roomUrl; },
+    };
+    let done = null;
+    try { done = act.open(host); } catch (e) { console.error(e); }
+    addEventListener("pagehide", () => { if (typeof done === "function") try { done(); } catch (e) { /* leaving anyway */ } });
+  }
+
   // ---------- boot ----------
-  document.title = `${room.title}: Cozy Arcade`;
-  $("rm-h").textContent = room.title;
-  $("rm-sub").textContent = room.sub || "";
-  $("rm-back-ic").innerHTML = R.ICON.back + R.ICON.town;
+  document.title = `${act ? act.title : room.title}: Cozy Arcade`;
+  $("rm-h").textContent = act ? act.title : room.title;
+  $("rm-sub").textContent = act ? (act.sub || room.title) : (room.sub || "");
+  $("rm-back-ic").innerHTML = R.ICON.back + (act ? R.ICON.room : R.ICON.town);
+  if (act) { $("rm-back").href = roomUrl; $("rm-back").querySelector("b").textContent = "Room"; }
   $("rm-close").innerHTML = R.ICON.close;
   if (room.mark) $("rm-mark").innerHTML = room.mark;
   $("rm-close").addEventListener("click", closePicker);
@@ -158,7 +199,9 @@
   // "cast": the Dress-Up Closet's character art (dress-up/js/cast.js, about 580 KB), for friends' photos.
   const L = Array.isArray(room.later) ? room.later : [];
   Promise.all(loads).then(() => {
-    document.body.classList.remove("rm-loading"); draw();
+    document.body.classList.remove("rm-loading");
+    if (act) { startActivity(); return; }
+    draw();
     const late = [];
     if ((L.includes("cast") || N.includes("cast")) && !window.CAST) late.push(addScript("../dress-up/js/cast.js?v=20261224snowpig"));
     if (late.length) Promise.all(late).then(() => { const was = open; draw(); if (was) openPicker(was); });

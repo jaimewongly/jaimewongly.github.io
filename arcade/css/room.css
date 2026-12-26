@@ -57,6 +57,23 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
   font-size: 12px; font-weight: 900; line-height: 1; cursor: pointer;
 }
 .rm-say-pill:active { transform: translateY(2px); box-shadow: none; }
+/* an activity's pill on the scene (rooms.js activities): a rose pill with the hard shadow, sitting on the scene */
+.rm-actpin {
+  position: absolute; z-index: 4; transform: translate(0, -100%); display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 13px 0 7px;
+  border-radius: 18px; background: var(--rose); color: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
+  font-size: 13.5px; font-weight: 900; white-space: nowrap; animation: rm-actpin 5s ease-in-out 1.5s infinite;
+}
+.rm-actpin b { text-shadow: 0 1px 0 rgba(122,78,50,.35); }
+.rm-actpin-ic { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: var(--cream); border: 2px solid var(--ink); align-items: center; justify-content: center; }
+.rm-actpin-ic svg { width: 18px; height: 18px; display: block; }
+.rm-actpin:active { transform: translate(0, calc(-100% + 3px)); box-shadow: none; }
+@keyframes rm-actpin { 0%, 84%, 100% { transform: translate(0, -100%); } 90% { transform: translate(0, calc(-100% - 5px)); } 95% { transform: translate(0, -100%); } }
+/* an activity's own screen: the room's main area is hidden and the activity fills what is under the top bar */
+.rm-act-on .rm-main { display: none; }
+.rm-act {
+  position: relative; max-width: 620px; margin: 0 auto; padding: 0 10px 12px; height: calc(100vh - var(--top)); height: calc(100dvh - var(--top));
+  display: flex; flex-direction: column; gap: 10px;
+}
 @keyframes rm-say-in { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .rm-scene svg {
   /* as wide as fits, and never taller than the screen leaves: --ar is the room's width / height (set by room-page.js) */
@@ -151,5 +168,5 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .rm-hop { animation: rm-hop .5s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes rm-hop { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-12px) scale(.96, 1.05); } 60% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .rm-hop, .rm-card, .rm-say, .rm-scene svg * { animation: none !important; }
+  .rm-hop, .rm-card, .rm-say, .rm-actpin, .rm-scene svg *, .rm-act svg * { animation: none !important; }
 }
