@@ -250,6 +250,72 @@ window.MINE = (() => {
   function tuft() { return bake(180, 120, (g) => { seed = 8; for (let k = 0; k < 9; k++) { const x = 30 + k * 15, h = 50 + rnd() * 50; g.beginPath(); g.moveTo(x, 116); g.quadraticCurveTo(x + (rnd() - 0.5) * 20, 116 - h * 0.6, x + (rnd() - 0.5) * 30, 116 - h); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = k % 2 ? "#7cbf6a" : "#93d07a"; g.lineWidth = 4; g.stroke(); } for (const [x, y, c] of [[50, 46, "#c8a6ff"], [120, 34, "#ff9fd8"], [150, 56, "#fff3a0"]]) { circ(g, x, y, 9); fs(g, c, 3); circ(g, x, y, 3); g.fillStyle = "#ffd45e"; g.fill(); } }, 1.5); }
   // the outside: pines (teal, colour-blocked tiers)
   function pine(v) { return bake(330, 680, (g) => { shadow(g, 165, 670, 110, 9); pineTree(g, 165, 670, 300, 600, 6, 14 + v, v ? ["#5aa585", "#41856a", "#8ccfa8"] : null); }, 1.5); }
+  // ---------- Mr. Picky round 1: a fuller cavern midground ----------
+  // a timber prop set: two posts and a cap beam with braces, wedges, an iron band, a lantern hanging (live) and a
+  // little crystal cluster growing at its foot (MP1.hook: where the lantern hangs)
+  const MP1 = { w: 520, h: 760, hook: [260, 150] };
+  function timberProp() {
+    return bake(MP1.w, MP1.h, (g) => {
+      shadow(g, 260, 748, 230, 10);
+      for (const x of [70, 410]) timber(g, x, 110, 44, 640, 6, WOOD);
+      timber(g, 40, 80, 440, 52, 6, LOG);
+      for (const s of [-1, 1]) { const x0 = 260 + s * 168, x1 = 260 + s * 60; g.beginPath(); g.moveTo(x0, 300); g.lineTo(x1, 132); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = LOGL; g.lineWidth = 14; g.stroke(); }
+      for (const x of [92, 432]) { rr(g, x - 30, 120, 60, 22, 6); fs(g, WOODD, 4); rr(g, x - 26, 420, 52, 16, 4); fs(g, STEELD, 4); circ(g, x - 12, 428, 3); g.fillStyle = STEEL; g.fill(); circ(g, x + 12, 428, 3); g.fill(); }
+      g.beginPath(); g.moveTo(260, 132); g.lineTo(260, MP1.hook[1]); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      rockLump(g, 92, 744, 70, 22, 5, 7, true); rockLump(g, 432, 744, 70, 22, 5, 8, true);
+      cluster(g, 428, 742, 80, J.aq, 44, 4, 5); cluster(g, 86, 744, 66, J.ro, 45, 3, 4);
+      for (let k = 0; k < 5; k++) gemChip(g, 160 + k * 50, 740, 11, JL[k], 2.5, k);
+    }, 1.2);
+  }
+  // a crystal spire rising out of the depths of the shaft: three tall glowing points, their feet fading into the dark
+  function spire(v) {
+    return bake(460, 1500, (g) => {
+      const C = v ? [J.aq, J.sa, J.qz] : [J.am, J.ro, J.qz];
+      crystal(g, 140, 1500, 120, 1050, -0.06, C[1], 7); crystal(g, 315, 1500, 104, 950, 0.04, C[2], 7); crystal(g, 235, 1500, 150, 1380, 0, C[0], 8);
+      for (let k = 0; k < 4; k++) crystal(g, 95 + k * 90, 1500, 36, 300 + (k % 2) * 160, (1.5 - k) * 0.08, C[k % 3], 5);
+      g.globalCompositeOperation = "destination-in";
+      const gr = g.createLinearGradient(0, 0, 0, 1500); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(0.55, "rgba(0,0,0,1)"); gr.addColorStop(0.95, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 460, 1500);
+      g.globalCompositeOperation = "source-over";
+    }, 0.8);
+  }
+  // the miners' tools: a barrel, a crate of gems, a pickaxe and a shovel leaning on them, a coil of rope, a sieve
+  function minerTools() {
+    return bake(560, 380, (g) => {
+      shadow(g, 280, 370, 250, 10);
+      g.beginPath(); g.moveTo(150, 370); g.lineTo(220, 120); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 8; g.stroke();   // the pickaxe
+      g.beginPath(); g.moveTo(150, 150); g.quadraticCurveTo(220, 100, 300, 140); g.lineTo(290, 152); g.quadraticCurveTo(222, 122, 158, 166); g.closePath(); fs(g, STEEL, 5);
+      g.beginPath(); g.moveTo(420, 370); g.lineTo(380, 110); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 7; g.stroke();   // the shovel
+      g.beginPath(); g.moveTo(360, 96); g.lineTo(400, 92); g.lineTo(396, 60); g.lineTo(364, 64); g.closePath(); fs(g, STEELD, 4);
+      rr(g, 40, 200, 150, 170, 40); fs(g, "#a8743e", 6);   // the barrel, its hoops and staves
+      g.save(); rr(g, 40, 200, 150, 170, 40); g.clip(); for (let x = 60; x < 190; x += 26) { g.beginPath(); g.moveTo(x, 200); g.lineTo(x, 370); g.strokeStyle = "rgba(110,60,30,.4)"; g.lineWidth = 3; g.stroke(); } g.restore();
+      for (const y of [228, 330]) { rr(g, 38, y, 154, 14, 5); fs(g, STEELD, 3); }
+      ell(g, 115, 206, 70, 14); fs(g, "#8d5a34", 4); gemHeap(g, 115, 206, 110, 30, 2.5, 13);
+      rr(g, 250, 250, 170, 120, 8); g.fillStyle = WOOD; g.fill(); g.save(); rr(g, 250, 250, 170, 120, 8); g.clip(); boards(g, 250, 250, 170, 120, 30, WOODD); g.restore();   // the crate
+      rr(g, 250, 250, 170, 120, 8); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); gemHeap(g, 335, 254, 150, 44, 2.5, 14);
+      for (let k = 0; k < 3; k++) { ell(g, 480, 340 - k * 12, 54 - k * 6, 18 - k * 2); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = "#e0c27a"; g.lineWidth = 5; g.stroke(); }   // a coil of rope
+      ell(g, 470, 250, 56, 16); fs(g, "#c9cbe0", 5); for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(470 + k * 18, 238); g.lineTo(470 + k * 18, 262); g.strokeStyle = "rgba(90,80,120,.6)"; g.lineWidth = 2; g.stroke(); }   // a sieve
+      for (let k = 0; k < 6; k++) gemChip(g, 60 + k * 85, 368, 12, JL[(k + 2) % 6], 2.5, k);
+    }, 1.5);
+  }
+  // a grove of tall glowing mushrooms: big domed caps with gills and spots, a ring of little ones round their feet
+  function mushGrove(v) {
+    return bake(720, 640, (g) => {
+      shadow(g, 360, 626, 320, 12);
+      const P = MC[v];
+      const list = [[360, 620, 120, 430, 0], [190, 624, 86, 300, 1], [540, 622, 96, 340, 1], [90, 628, 50, 150, 0], [640, 630, 54, 170, 0], [280, 630, 44, 120, 1], [460, 632, 40, 110, 0]];
+      for (const [x, y, r, h, c] of list) {
+        const C = P[c];
+        g.beginPath(); g.moveTo(x - r * 0.2, y); g.quadraticCurveTo(x - r * 0.12, y - h * 0.5, x - r * 0.16, y - h); g.lineTo(x + r * 0.16, y - h); g.quadraticCurveTo(x + r * 0.24, y - h * 0.5, x + r * 0.22, y); g.closePath(); fs(g, "#f4eee0", 5);
+        g.save(); g.clip(); g.fillStyle = "rgba(160,140,190,.25)"; g.fillRect(x + r * 0.05, y - h, r * 0.3, h); g.restore();
+        g.beginPath(); g.moveTo(x - r, y - h + 4); g.quadraticCurveTo(x - r * 1.02, y - h - r * 1.05, x, y - h - r * 1.05); g.quadraticCurveTo(x + r * 1.02, y - h - r * 1.05, x + r, y - h + 4); g.quadraticCurveTo(x, y - h + r * 0.32, x - r, y - h + 4); g.closePath();
+        g.fillStyle = C[0]; g.fill(); g.save(); g.clip(); ell(g, x + r * 0.5, y - h, r * 0.85, r * 0.7); g.fillStyle = C[1]; g.fill(); ell(g, x - r * 0.42, y - h - r * 0.66, r * 0.34, r * 0.16, -0.4); g.fillStyle = C[2]; g.fill(); g.restore();
+        g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(x + k * r * 0.12, y - h + r * 0.2); g.lineTo(x + k * r * 0.26, y - h + 2); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 2.5; g.stroke(); }
+        for (const [dx, dy, rs] of [[-0.5, -0.5, 0.12], [0.12, -0.78, 0.1], [0.55, -0.42, 0.1], [-0.12, -0.3, 0.08], [0.3, -0.2, 0.06]]) { circ(g, x + dx * r, y - h + dy * r, r * rs); g.fillStyle = "#fffaf3"; g.fill(); }
+      }
+      cluster(g, 360, 632, 90, v ? J.am : J.aq, 70 + v, 3, 4);
+    }, 1.1);
+  }
 
   // ---------- the camp: the mine office, crates, parked carts, the flume, lanterns, signs ----------
   const OF = { w: 1300, h: 1100, clock: [650, 455, 66], bell: [650, 236], chim: [935, 300], lamps: [[430, 760], [870, 760]] };
@@ -471,7 +537,7 @@ window.MINE = (() => {
     if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, g.canvas.width + 40, clip + 20); g.clip(); }
     g.globalAlpha = a;
     const f = clamp((1300 / Math.max(1e-3, vk) - 1500) / 32000, 0, 1) * 0.85;   // darker into the distance
-    const lit = kind === "tring" ? (sp.lamp ? 1 : mod(sp.n - 2, 5) === 1 || mod(sp.n - 2, 5) === 4 ? 0.55 : 0.3) : (sp.n % 2 ? 0.75 : 1);
+    const lit = kind === "tring" ? (sp.lamp ? 1 : mod(sp.n - 2, 5) === 1 || mod(sp.n - 2, 5) === 4 ? 0.55 : 0.3) : 0.92;
     let c = mixc(mixc(cfg.near, [40, 30, 80], 1 - lit), cfg.far, f);
     if (sp.toExit < 12) c = mixc(c, cfg.day, (1 - sp.toExit / 12) * 0.55);
     if (sp.exit) { RG.exit = { x: sx, y: sy - (kind === "gring" ? 2500 : 1600) * vk, r: hw * 1.1, kind }; RG.seenNext = true; }
@@ -480,6 +546,20 @@ window.MINE = (() => {
       for (let k = 0; k < P.length; k++) k ? g.lineTo(buf[k * 2], buf[k * 2 + 1]) : g.moveTo(buf[0], buf[1]);
       for (let k = P.length - 1; k >= 0; k--) g.lineTo(RG.prev[k * 2], RG.prev[k * 2 + 1]);
       g.closePath(); g.fillStyle = rgb(c); g.fill();
+      if (kind === "gring" && ww > 3) {   // Mr. Picky round 1: the geode's wall as a mosaic of druzy crystal, cell by cell
+        for (let k = 1; k < P.length - 2; k++) {
+          const h = hsh(k * 3.1 + Math.floor((sp.n + k * 1.7) / 4) * 7.7), tone = h < 0.4 ? [236, 206, 255] : h < 0.7 ? [64, 30, 116] : [190, 120, 240], amt = 0.1 + (h * 13 % 1) * 0.2;
+          g.beginPath(); g.moveTo(buf[k * 2], buf[k * 2 + 1]); g.lineTo(buf[k * 2 + 2], buf[k * 2 + 3]); g.lineTo(RG.prev[k * 2 + 2], RG.prev[k * 2 + 3]); g.lineTo(RG.prev[k * 2], RG.prev[k * 2 + 1]); g.closePath();
+          g.fillStyle = rgb(mixc(c, mixc(tone, cfg.far, f), amt)); g.fill();
+        }
+        if (ww > 7 && !sp.lamp) for (let k = 1 + (sp.n % 3); k < P.length - 1; k += 3) {   // little druzy points between the big ones
+          const bx = (buf[k * 2] + RG.prev[k * 2]) / 2, by = (buf[k * 2 + 1] + RG.prev[k * 2 + 1]) / 2, cx = sx, cy = sy - 2500 * vk, dx = cx - bx, dy = cy - by, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+          const len = L * (0.07 + ((k * 5 + sp.n) % 4) * 0.025), wd = ww * 0.07, C = [J.am, J.qz, J.ro, J.am, J.aq][(k * 3 + sp.n) % 5], px = -uy * wd, py = ux * wd, tx = bx + ux * len, ty = by + uy * len;
+          g.beginPath(); g.moveTo(bx + px, by + py); g.lineTo(tx, ty); g.lineTo(bx - px, by - py); g.closePath(); g.fillStyle = rgb(mixc(hexc(C[0]), cfg.far, f * 0.8)); g.fill();
+          g.beginPath(); g.moveTo(bx, by); g.lineTo(tx, ty); g.lineTo(bx + px, by + py); g.closePath(); g.fillStyle = rgb(mixc(hexc(C[2]), cfg.far, f * 0.8)); g.fill();
+          if (ww > 14) { g.beginPath(); g.moveTo(bx + px, by + py); g.lineTo(tx, ty); g.lineTo(bx - px, by - py); g.strokeStyle = O; g.lineWidth = capW(ww * 0.02); g.stroke(); }
+        }
+      }
       if (kind === "gring" && ww > 4) {   // the geode's rings of crystal: a lit rib along each, facet lines across the band
         g.beginPath(); for (let k = 1; k < P.length - 1; k++) k > 1 ? g.lineTo(buf[k * 2], buf[k * 2 + 1]) : g.moveTo(buf[2], buf[3]);
         g.strokeStyle = rgb(mixc([226, 196, 255], cfg.far, f)); g.lineWidth = capW(ww * 0.035); g.stroke();
@@ -518,6 +598,8 @@ window.MINE = (() => {
           g.beginPath(); g.moveTo(bx + px, by + py); g.lineTo(bx + px + ux * len * 0.72, by + py + uy * len * 0.72); g.lineTo(tx, ty); g.lineTo(bx - px + ux * len * 0.72, by - py + uy * len * 0.72); g.lineTo(bx - px, by - py); g.closePath();
           g.fillStyle = rgb(mixc(hexc(C[0]), cfg.far, f * 0.8)); g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
           g.beginPath(); g.moveTo(bx + px * 0.2, by + py * 0.2); g.lineTo(tx, ty); g.lineTo(bx + px, by + py); g.closePath(); g.fillStyle = rgb(mixc(hexc(C[2]), cfg.far, f * 0.8)); g.fill();
+          g.beginPath(); g.moveTo(bx - px * 0.35, by - py * 0.35); g.lineTo(tx, ty); g.lineTo(bx - px + ux * len * 0.72, by - py + uy * len * 0.72); g.lineTo(bx - px, by - py); g.closePath(); g.fillStyle = rgb(mixc(hexc(C[1]), cfg.far, f * 0.8)); g.fill();
+          if (ww > 10) { g.beginPath(); g.moveTo(bx + px * 0.2, by + py * 0.2); g.lineTo(tx, ty); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = capW(ww * 0.015); g.stroke(); }
           if (ww > 8 && (k + sp.n) % 4 === 0) { const r = ww * 0.3, q = 0.35 + 0.25 * Math.sin(t * 2 + k + sp.n); g.globalAlpha = a * q; g.drawImage(GLOWV, tx - r, ty - r, r * 2, r * 2); g.globalAlpha = a; }
         }
       }
@@ -545,7 +627,14 @@ window.MINE = (() => {
       seed = 9; for (let k = 0; k < 60; k++) { const a = rnd() * TAU, r = 0.6 + rnd() * 0.4; circ(g, C + Math.cos(a) * 880 * r, 820 + Math.sin(a) * 740 * r, 8 + rnd() * 18); g.fillStyle = rnd() < 0.5 ? "rgba(80,60,110,.35)" : "rgba(220,210,240,.35)"; g.fill(); }
       for (let k = 0; k < 14; k++) { const a = rnd() * TAU, r = 0.75 + rnd() * 0.2; circ(g, C + Math.cos(a) * 880 * r, 820 + Math.sin(a) * 740 * r, 14 + rnd() * 16); g.fillStyle = rnd() < 0.5 ? "#a8c890" : "#c9d99a"; g.fill(); }   // lichen
       // the cut face round the split: agate bands (white, lilac, pale blue), then the crystal lining
-      for (const [d, col] of [[150, "#5a4a7e"], [126, "#f4f0fb"], [104, "#c9b6ec"], [86, "#e8f2ff"], [66, "#b48ae6"], [48, "#f6efff"]]) { g.beginPath(); g.ellipse(C, HY, GD.rx + d, GD.ry + d, 0, 0, TAU); g.fillStyle = col; g.fill(); }
+      // (Mr. Picky round 1) the agate bands wave like real agate, each edged with a fine line, flecked and frosted
+      const wavy = (d, ph) => { g.beginPath(); for (let k = 0; k <= 120; k++) { const a = k / 120 * TAU, w = d + Math.sin(a * 5 + ph) * 9 + Math.sin(a * 13 + ph * 2) * 4; const x = C + Math.cos(a) * (GD.rx + w), y = HY + Math.sin(a) * (GD.ry + w); k ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
+      const AG = [[176, "#4e3f74"], [150, "#6a5592"], [132, "#f4f0fb"], [118, "#d8c6f2"], [104, "#b9a2e6"], [92, "#eef4ff"], [80, "#c7a2ee"], [66, "#9c6cd8"], [54, "#f6efff"], [44, "#dcc6fa"]];
+      AG.forEach(([d, col], n) => { wavy(d, n * 0.7); g.fillStyle = col; g.fill(); g.strokeStyle = n % 3 === 0 ? "rgba(70,40,110,.45)" : "rgba(255,255,255,.5)"; g.lineWidth = 3; g.stroke(); });
+      seed = 21; for (let k = 0; k < 160; k++) { const a = rnd() * TAU, d = 50 + rnd() * 120; circ(g, C + Math.cos(a) * (GD.rx + d), HY + Math.sin(a) * (GD.ry + d), 2 + rnd() * 4); g.fillStyle = rnd() < 0.5 ? "rgba(255,255,255,.75)" : "rgba(90,50,140,.35)"; g.fill(); }
+      // the rind: a pitted, lumpy skin, lit bumps along it
+      for (let k = 0; k < 40; k++) { const [x, y] = rind[k]; if (y > G - 30) continue; const a = k / 40 * TAU; circ(g, x - Math.cos(a) * 40, Math.min(G - 20, y - Math.sin(a) * 40), 46 + (k % 3) * 12); g.fillStyle = k % 2 ? "rgba(200,190,225,.35)" : "rgba(70,55,100,.25)"; g.fill(); }
+      for (let k = 0; k < 18; k++) { let x = C + (rnd() - 0.5) * 1500, y = 300 + rnd() * 1100; if (Math.hypot((x - C) / (GD.rx + 190), (y - HY) / (GD.ry + 190)) < 1) continue; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 3; j++) { x += (rnd() - 0.5) * 70; y += 20 + rnd() * 40; g.lineTo(x, y); } g.strokeStyle = "rgba(60,40,90,.4)"; g.lineWidth = 5; g.stroke(); }
       g.restore();
       g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); H(); g.fill(); g.restore();   // the split stays open
       // the crystal lining: amethyst points all round the hole, pointing in, light faces up
@@ -570,13 +659,35 @@ window.MINE = (() => {
   function pillar(v) {   // one tall panel of the crystal column: 600 x 1600, great facets, fracture lines, veins, ledges
     return bake(600, 1600, (g) => {
       const [C] = PC[v]; seed = 60 + v * 11;
-      g.fillStyle = C[0]; g.fillRect(0, 0, 600, 1600);
-      let x = 0; const facets = [];
-      while (x < 600) { const w = 90 + rnd() * 70; facets.push([x, w, (rnd() * 3) | 0]); x += w; }
-      for (const [x0, w, c] of facets) { g.fillStyle = [C[0], C[1], C[2]][c]; g.fillRect(x0, 0, w, 1600); g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(x0, 0, w * 0.18, 1600); g.strokeStyle = "rgba(70,40,120,.5)"; g.lineWidth = 6; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0, 1600); g.stroke(); }
-      g.fillStyle = "rgba(40,20,80,.2)"; g.fillRect(420, 0, 180, 1600);
-      g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 4;
-      for (let k = 0; k < 7; k++) { const y = 100 + rnd() * 1400; g.beginPath(); g.moveTo(rnd() * 200, y); g.lineTo(300 + rnd() * 300, y + (rnd() - 0.5) * 120); g.stroke(); }
+      // Mr. Picky round 1: no more full-height facet stripes. The column is a stack of crystal growths, each a pointed
+      // termination (a chevron) over the one below: a light face and a shaded face meeting at a ridge, growth lines
+      // echoing the point, phantom points glowing inside, sparkling inclusions and little clusters on the ledges.
+      g.fillStyle = C[1]; g.fillRect(0, 0, 600, 1600);
+      const bands = []; for (let y = -60; y < 1600;) { const bh = 120 + rnd() * 110; bands.push([y, bh]); y += bh; }
+      for (const [y, bh] of bands) {   // a crown of crystal points across the panel, each with a lit face and a shaded face
+        const pts = [[-20, y + 60 + rnd() * 50]]; let x = -20;
+        while (x < 620) { const pw = 120 + rnd() * 110, peak = [x + pw * (0.35 + rnd() * 0.3), y + rnd() * 24]; x += pw; pts.push(peak, [x, y + 55 + rnd() * 60]); }
+        const edge = (o) => { g.beginPath(); pts.forEach(([px, py], n) => (n ? g.lineTo(px, py + o) : g.moveTo(px, py + o))); };
+        edge(0); g.lineTo(640, 1610); g.lineTo(-20, 1610); g.closePath(); g.fillStyle = C[0]; g.fill();
+        g.save(); edge(0); g.lineTo(640, 1610); g.lineTo(-20, 1610); g.closePath(); g.clip();
+        for (let n = 1; n < pts.length - 1; n += 2) {
+          const [vx0, vy0] = pts[n - 1], [px, py] = pts[n], [vx1, vy1] = pts[n + 1], foot = y + bh + 140;
+          path(g, [[vx0, vy0], [px, py], [px - 8, foot], [vx0, foot]]); g.fillStyle = C[2]; g.globalAlpha = 0.62; g.fill(); g.globalAlpha = 1;   // the lit face
+          path(g, [[px, py], [vx1, vy1], [vx1, foot], [px + 8, foot]]); g.fillStyle = "rgba(48,20,104,.34)"; g.fill();   // the shaded face
+          g.beginPath(); g.moveTo(px, py); g.lineTo(px - 4, foot); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 5; g.stroke();   // the ridge
+          g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 3;   // growth lines echoing the point
+          for (let j = 1; j < 3; j++) { const o = j * bh * 0.3; g.beginPath(); g.moveTo(vx0, vy0 + o); g.lineTo(px, py + o); g.lineTo(vx1, vy1 + o); g.stroke(); }
+          if (rnd() < 0.5) { const gx = px + (rnd() - 0.5) * 60, gy = py + bh * 0.55, r0 = 46 + rnd() * 30;   // a phantom point glowing inside
+            const gr = g.createRadialGradient(gx, gy, 0, gx, gy, r0); gr.addColorStop(0, "rgba(255,246,255,.7)"); gr.addColorStop(1, "rgba(255,246,255,0)"); g.fillStyle = gr; g.fillRect(gx - r0, gy - r0, r0 * 2, r0 * 2);
+            g.beginPath(); g.moveTo(gx - 22, gy + 26); g.lineTo(gx, gy - 22); g.lineTo(gx + 22, gy + 26); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 3; g.stroke(); }
+        }
+        for (let j = 0; j < 7; j++) { circ(g, rnd() * 600, y + rnd() * bh, 2 + rnd() * 4); g.fillStyle = rnd() < 0.6 ? "rgba(255,255,255,.75)" : C[2]; g.fill(); }   // sparkling inclusions
+        g.restore();
+        edge(0); g.strokeStyle = "rgba(50,24,100,.7)"; g.lineWidth = 7; g.stroke();   // the points' outline, a lit lip under it
+        edge(9); g.strokeStyle = "rgba(255,240,255,.5)"; g.lineWidth = 4; g.stroke();
+      }
+      g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 3;
+      for (let k = 0; k < 5; k++) { const y = 100 + rnd() * 1400, x = rnd() * 400; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 60 + rnd() * 120, y + (rnd() - 0.5) * 50); g.lineTo(x + 110 + rnd() * 120, y + 20 + rnd() * 30); g.stroke(); }   // fine fracture lines
       vein(g, [[0, 400 + v * 120], [200, 360 + v * 80], [400, 430], [600, 380]], v === 1 ? [J.to, J.ru] : [J.sa, J.em, J.ro], 28, 3);
       for (let k = 0; k < 3; k++) { const y = 300 + k * 420 + rnd() * 100, x0 = 40 + rnd() * 300; rr(g, x0, y, 180, 26, 10); fs(g, "#c9b8f0", 5); crystal(g, x0 + 50, y + 4, 30, 70, -0.2, J.qz, 4); crystal(g, x0 + 110, y + 4, 26, 54, 0.3, JL[(k + v) % 6], 4); }
       if (v === 2) { g.beginPath(); g.moveTo(400, 1080); g.lineTo(450, 1080); g.lineTo(450, 1110); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); lanternArt(g, 450, 1110, 70, 6); }
@@ -964,6 +1075,60 @@ window.MINE = (() => {
   }
   let padAt = new Map();
   const SPECK = ["#c8a6ff", "#6ff2e6", "#ff9fd8", "#ffe08a", "#8fc0ff"];
+  // a patch on the ground between road widths ua..ub (signed, road half-widths), from pa to pb along the piece (0 near)
+  function quad(g, x1, y1, w1, x2, y2, w2, pa, pb, ua, ub, col) {
+    const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
+    poly(g, xa + ua * wa, ya, xa + ub * wa, ya, xb + ub * wb, yb, xb + ua * wb, yb, col);
+  }
+  // the ground's texture (Mr. Picky round 1: it read as one flat colour): rows of rock flagstones three pieces deep, each
+  // stone its own shade with a lit lip, gem gravel in the joints, glowing cracks in a few stones, puddles mirroring the
+  // crystals' colours. Day (the camp): loose patches of dirt, gravel and grass instead of paving.
+  const FLAGS = {
+    cave: { u0: 1.2, mortar: "#211b4e", stones: ["#4a4094", "#5b50b0", "#3b327e", "#655abc", "#4e43a2"], lit: "rgba(190,172,250,.34)", crack: true, pud: "#4a56c4", sparse: 0 },
+    geo: { u0: 1.2, mortar: "#3a2468", stones: ["#6a46a0", "#7a56b0", "#5e3c96", "#8662be"], lit: "rgba(240,215,255,.36)", crack: true, pud: "#8a62d8", sparse: 0 },
+    day: { u0: 1.25, stones: ["#cbbb9c", "#d3c5a9", "#c4b292", "#a8c088", "#b3cc90", "#d9cdb4"], lit: "rgba(255,250,235,.3)", crack: false, pud: null, sparse: 0.42 },
+  };
+  const CRACKC = [[111, 242, 230], [255, 159, 216], [200, 166, 255], [255, 224, 138]];
+  function floorTex(g, s, x1, y1, w1, x2, y2, w2, W, P) {
+    const dy = y1 - y2; if (dy < 1.1) return;
+    const i = s.i, row = Math.floor(i / 3), ri = i % 3, pa = ri === 0 ? Math.min(0.34, 1.4 / dy) : 0;   // the joint at each row's near edge
+    const uL = (x1 + 20) / Math.max(1, w1), uR = (W - x1 + 20) / Math.max(1, w1);
+    for (const sd of [-1, 1]) {
+      const uMax = Math.min(sd < 0 ? uL : uR, 11);
+      let u = P.u0 + hsh(row * 3.7 + sd) * 0.25, k = 0;
+      while (u < uMax && k < 16) {
+        const h = hsh(row * 13.1 + k * 7.7 + sd * 3.3), wid = (0.42 + h * 0.75) * (1 + u * 0.14), a = u + 0.08 + u * 0.006, b = Math.min(u + wid - 0.03, uMax);
+        u += wid; k++;
+        if (P.sparse && hsh(row * 5.3 + k * 2.1 + sd) < P.sparse) continue;
+        const ua = sd < 0 ? -b : a, ub = sd < 0 ? -a : b, col = P.stones[(h * 97 | 0) % P.stones.length];
+        quad(g, x1, y1, w1, x2, y2, w2, pa, 1, ua, ub, col);
+        if (ri === 0 && dy > 2.2) quad(g, x1, y1, w1, x2, y2, w2, pa, pa + (1 - pa) * 0.3, ua, ub, P.lit);
+        if (P.crack && h > 0.86 && dy > 1.6) {   // a glowing crack running along the stone
+          const m = (ua + ub) / 2 + (h - 0.93) * (ub - ua), C = CRACKC[(row + k) % 4], pul = 0.55 + 0.45 * Math.sin(now * 2.2 + row * 1.3 + k);
+          quad(g, x1, y1, w1, x2, y2, w2, pa, 1, m - 0.07, m + 0.07, `rgba(${C[0]},${C[1]},${C[2]},${(0.16 * pul).toFixed(3)})`);
+          quad(g, x1, y1, w1, x2, y2, w2, pa, 1, m - 0.018 + (ri - 1) * 0.02, m + 0.018 + (ri - 1) * 0.02, `rgba(${C[0]},${C[1]},${C[2]},${(0.5 + 0.45 * pul).toFixed(3)})`);
+        }
+      }
+      if (P.pud) {   // now and then a puddle across a row, mirroring the crystals' glow
+        const hp = hsh(row * 2.9 + sd * 1.7); if (hp < 0.84) continue;
+        const c0 = P.u0 + 0.6 + hsh(row * 4.1 + sd) * 2.4, hw = 0.35 + hsh(row * 6.3) * 0.4, sh = (q) => Math.pow(Math.max(0, Math.sin(Math.PI * q)), 0.6);
+        const qa = ri / 3, qb = (ri + 1) / 3, ha = hw * sh(qa), hb = hw * sh(qb), xa = x1, xb = x2;
+        const pd = (o, col) => poly(g, xa + sd * (c0 - ha * o) * w1, y1, xa + sd * (c0 + ha * o) * w1, y1, xb + sd * (c0 + hb * o) * w2, y2, xb + sd * (c0 - hb * o) * w2, y2, col);
+        pd(1.12, "rgba(26,20,60,.55)"); pd(1, P.pud);
+        const C = CRACKC[row % 4]; pd(0.34, `rgba(${C[0]},${C[1]},${C[2]},.55)`); pd(0.1, "rgba(255,255,255,.7)");
+      }
+    }
+  }
+  // the road's own texture: worn patches, a few chips of gem pressed into it (subtle, so the lines still read)
+  function roadTex(g, s, x1, y1, w1, x2, y2, w2, dark) {
+    const dy = y1 - y2; if (dy < 1.4) return;
+    const row = Math.floor(s.i / 3);
+    for (let k = 0; k < 3; k++) {
+      const h = hsh(row * 9.7 + k * 3.1), c = (h - 0.5) * 1.6, wd = 0.08 + hsh(row * 2.3 + k) * 0.22;
+      quad(g, x1, y1, w1, x2, y2, w2, 0, 1, c - wd, c + wd, k === 1 ? "rgba(255,255,255,.07)" : dark ? "rgba(40,24,90,.09)" : "rgba(110,90,60,.07)");
+    }
+    if (dy > 3) for (let k = 0; k < 2; k++) { const h = hsh(s.i * 3.3 + k * 1.9), c = (h - 0.5) * 1.7, r = 0.012 + h * 0.012; quad(g, x1, y1, w1, x2, y2, w2, 0.3, 0.6, c - r, c + r, dark ? SPECK[(s.i + k) % 5] : "#b9a88a"); }
+  }
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone;
     const o = Math.max(0.6 / Math.max(1, w1), 0.014);
@@ -993,7 +1158,7 @@ window.MINE = (() => {
     }
     const day = z === "camp" || z === "valley" || z === "out" || z === "fix" || z === "court", k5 = Math.floor(i / 5) % 2;
     const geo = z === "geode";
-    g.fillStyle = (day ? GROUND : geo ? GEOF : CFLOOR)[k5]; g.fillRect(0, y2, W, y1 - y2);
+    g.fillStyle = !day && !s.lake && z !== "shaft" && y1 - y2 >= 1.1 ? (geo ? FLAGS.geo : FLAGS.cave).mortar : (day ? GROUND : geo ? GEOF : CFLOOR)[k5]; g.fillRect(0, y2, W, y1 - y2);
     if (z === "shaft") {   // the drop on the outside of the spiral: down into the glowing dark
       band(g, x1, y1, w1, x2, y2, w2, 1, 1.24, Math.max(2, (W - x1 + 20) / Math.max(1, w1) + 2), VOID);
       if (y1 - y2 > 0.5) for (let k = 0; k < 3; k++) { const q = hsh(i * 3 + k), xx = x1 + w1 * (1.5 + q * 6); if (xx < W + 4) { g.fillStyle = SPECK[(i + k) % 5]; g.fillRect(xx, y2 + (y1 - y2) * 0.4, Math.max(1, w1 * 0.012), Math.max(1, (y1 - y2) * 0.5)); } }
@@ -1005,8 +1170,8 @@ window.MINE = (() => {
       const lap = 0.05 + 0.04 * Math.sin(i * 0.4 + now * 2);
       pair(g, x1, y1, w1, x2, y2, w2, 1.5 - lap * 0.4, 1.5 + lap, "rgba(220,230,255,.7)");
       if (mod(i, 3) === 1) pair(g, x1, y1, w1, x2, y2, w2, 2.4 + mod(i * 0.53, 4), 2.8 + mod(i * 0.53, 4), ["rgba(200,170,255,.4)", "rgba(120,240,240,.36)", "rgba(255,160,220,.36)"][i % 3]);
-    } else if (day) specks(g, x1, y1, w1, y2, i, W, ["#b8a88a", "#c9a6e8", "#9cc98a"], 4);
-    else specks(g, x1, y1, w1, y2, i, W, SPECK, 6);
+    } else if (day) { floorTex(g, s, x1, y1, w1, x2, y2, w2, W, FLAGS.day); specks(g, x1, y1, w1, y2, i, W, ["#b8a88a", "#c9a6e8", "#9cc98a"], 4); }
+    else { floorTex(g, s, x1, y1, w1, x2, y2, w2, W, geo ? FLAGS.geo : FLAGS.cave); specks(g, x1, y1, w1, y2, i, W, SPECK, 8); }
     if (s.rail) rails(g, s, x1, y1, w1, x2, y2, w2, s.rail);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, day ? VERGE : CVERGE);
     pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, (day ? KERB : CKERB)[Math.floor(i / 2) % 2]);
@@ -1014,6 +1179,7 @@ window.MINE = (() => {
     const startLine = i === START || i === START + 1;
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : (day ? ROAD : geo ? GROAD : CROAD)[Math.floor(i / 3) % 2]);
     if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
+    roadTex(g, s, x1, y1, w1, x2, y2, w2, !day);
     if (s.xrail) {   // a crossing: two rails right across the road, planks between them
       if (s.xrail === 2) poly(g, x1 - w1 * 1.1, y1, x1 + w1 * 1.1, y1, x2 + w2 * 1.1, y2, x2 - w2 * 1.1, y2, "#a87a50");
       else { const ya = lerp(y1, y2, 0.4), yb = lerp(y1, y2, 0.62), xa = lerp(x1, x2, 0.4), xb = lerp(x1, x2, 0.62), wa = lerp(w1, w2, 0.4), wb = lerp(w1, w2, 0.62);
@@ -1045,9 +1211,10 @@ window.MINE = (() => {
   // where each picture's glow and twinkles sit (image fractions: x, y, glow size in widths, colour)
   const GLW = { xtal0: [0.5, 0.45, 0.9, "v"], xtal1: [0.5, 0.45, 0.9, "c"], xtal2: [0.5, 0.45, 0.9, "c"], xtal3: [0.5, 0.45, 0.9, "p"],
     bigx0: [0.5, 0.45, 0.9, "v"], bigx1: [0.5, 0.45, 0.9, "c"], mush0: [0.5, 0.4, 1.0, "c"], mush1: [0.5, 0.4, 1.0, "p"], stalag1: [0.63, 0.25, 0.7, "c"],
-    isle0: [0.5, 0.33, 0.8, "v"], isle1: [0.5, 0.33, 0.8, "c"] };
+    isle0: [0.5, 0.33, 0.8, "v"], isle1: [0.5, 0.33, 0.8, "c"],
+    mn_spire0: [0.5, 0.3, 0.7, "v"], mn_spire1: [0.5, 0.3, 0.7, "c"], mn_mushg0: [0.5, 0.32, 0.8, "c"], mn_mushg1: [0.5, 0.32, 0.8, "p"] };
   const TWK = { xtal0: [[0.5, 0.15], [0.3, 0.42], [0.72, 0.38]], xtal1: [[0.5, 0.15], [0.3, 0.42], [0.72, 0.38]], xtal2: [[0.5, 0.15], [0.3, 0.42], [0.7, 0.4]], xtal3: [[0.5, 0.15], [0.3, 0.42], [0.72, 0.38]],
-    bigx0: [[0.5, 0.08], [0.33, 0.3], [0.68, 0.3], [0.2, 0.55]], bigx1: [[0.5, 0.08], [0.33, 0.3], [0.68, 0.3], [0.8, 0.55]], rock0: [[0.3, 0.6], [0.7, 0.55], [0.78, 0.25]], rock1: [[0.4, 0.62], [0.7, 0.3]],
+    bigx0: [[0.5, 0.08], [0.33, 0.3], [0.68, 0.3], [0.2, 0.55]], bigx1: [[0.5, 0.08], [0.33, 0.3], [0.68, 0.3], [0.8, 0.55]], mn_spire0: [[0.5, 0.06], [0.3, 0.32], [0.72, 0.38]], mn_spire1: [[0.5, 0.06], [0.3, 0.32], [0.72, 0.38]], rock0: [[0.3, 0.6], [0.7, 0.55], [0.78, 0.25]], rock1: [[0.4, 0.62], [0.7, 0.3]],
     isle0: [[0.5, 0.05], [0.32, 0.25]], isle1: [[0.5, 0.05], [0.68, 0.25]], pillar0: [[0.3, 0.3], [0.6, 0.6], [0.4, 0.85]], pillar1: [[0.5, 0.2], [0.25, 0.55], [0.7, 0.75]], pillar2: [[0.6, 0.35], [0.3, 0.6], [0.55, 0.9]],
     geode: [[0.38, 0.62], [0.62, 0.6], [0.5, 0.4], [0.3, 0.8], [0.7, 0.82]], crates: [[0.3, 0.45], [0.75, 0.6]], pcart0: [[0.4, 0.3]], pcart1: [[0.6, 0.3]], pcart2: [[0.5, 0.3]] };
   const glowOf = (c) => (c === "v" ? GLOWV : c === "c" ? GLOWC : c === "p" ? GLOWP : GLOW);
@@ -1111,6 +1278,14 @@ window.MINE = (() => {
       for (const [lx, ly] of OF.lamps) if (ww > 20) { const r = 80 * u, q = 0.5 + 0.15 * Math.sin(t * 5 + lx); g.globalAlpha = a * q; g.drawImage(GLOW, x0 + lx * u - r, top + (ly + 40) * u - r, r * 2, r * 2); g.globalAlpha = a; }
       if (cl) g.restore();
       g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "mn_tprop") {   // a timber prop set, its lantern swaying under the cap beam
+      draw(SP.mn_tprop, sx, sy, ww, clip);
+      if (ww < 6) return true;
+      const u = ww / MP1.w, top = sy - ww * MP1.h / MP1.w, x0 = sx - ww / 2;
+      if (top > clip) return true;
+      const cl = KIT().clipTo(g, clip); swingLantern(g, x0 + MP1.hook[0] * u, top + MP1.hook[1] * u, 80 * u, t, sp.ph || 0); if (cl) g.restore();
       return true;
     }
     if (k === "lamp" || k === "tlamp") {   // a lantern post: the lantern hangs off the arm and sways
@@ -1307,7 +1482,7 @@ window.MINE = (() => {
       if (wasExit && z === "out") flash = 1;
       wasExit = z === "exit"; flash = Math.max(0, flash - dt * 1.4);
       setMuffle(tun);
-      while (flies.length < 14) flies.push({ x: rand() * W, y: H * (0.3 + rand() * 0.4), ph: rand() * 6, v: 10 + rand() * 14 });
+      while (flies.length < 22) flies.push({ x: rand() * W, y: H * (0.3 + rand() * 0.4), ph: rand() * 6, v: 10 + rand() * 14 });
       for (const f of flies) { f.ph += dt; f.x += (Math.sin(f.ph * 0.7) * f.v - o.curve * o.speed * 90) * dt; f.y += Math.cos(f.ph * 0.9) * 8 * dt; if (f.x < -10) f.x += W + 20; if (f.x > W + 10) f.x -= W + 20; }
       while (motes.length < 12) motes.push({ x: rand() * W, y: rand() * H * 0.8, v: 6 + rand() * 10, ph: rand() * 6, c: (rand() * 5) | 0 });
       for (const m of motes) { m.ph += dt; m.y -= m.v * dt; m.x += (Math.sin(m.ph) * 8 - o.curve * o.speed * 110) * dt; if (m.y < -10 || m.x < -20 || m.x > W + 20) { m.y = H * (0.5 + rand() * 0.4); m.x = rand() * W; } }
@@ -1364,6 +1539,7 @@ window.MINE = (() => {
     for (let v = 0; v < 4; v++) { SP["xtal" + v] = M(xtal(v)); SP["fallx" + v] = M(fallXtal(v)); }
     for (let v = 0; v < 3; v++) { SP["pillar" + v] = M(pillar(v)); SP["rcart" + v] = M(cartArt(v, false)); SP["pcart" + v] = M(cartArt(v, true)); }
     for (let v = 0; v < 2; v++) { SP["bigx" + v] = M(bigX(v)); SP["stalag" + v] = M(stalag(v)); SP["mush" + v] = M(mush(v)); SP["rock" + v] = M(rock(v)); SP["pine" + v] = M(pine(v)); SP["isle" + v] = M(isle(v)); }
+    SP.mn_spire0 = M(spire(0)); SP.mn_spire1 = M(spire(1)); SP.mn_tprop = M(timberProp()); SP.mn_tools = M(minerTools()); SP.mn_mushg0 = M(mushGrove(0)); SP.mn_mushg1 = M(mushGrove(1));
     SP.boulder = M(boulder()); SP.tuft = M(tuft()); SP.crates = M(crates()); SP.flume = M(flumeArt()); SP.lamp = M(lampPost());
     SP.tleg = M(tLeg()); SP.xsig = M(signal()); SP.dsign0 = M(depthSign(0)); SP.dsign1 = M(depthSign(1));
     SP.wsign = M(signBoard("Crystal Gem Mine", "this way to the sparkle!", 460, 340, gemDeco));
@@ -1384,7 +1560,7 @@ window.MINE = (() => {
       wheel: 7000, elev: 4800, rtrestle: 30000, xtal0: 1000, xtal1: 1000, xtal2: 1000, xtal3: 1000, bigx0: 3200, bigx1: 3200,
       stalag0: 1300, stalag1: 1300, mush0: 620, mush1: 620, rock0: 2200, rock1: 1500, pine0: 2420, pine1: 2420, isle0: 3000, isle1: 3000,
       pillar0: 2400, pillar1: 2400, pillar2: 2400, boulder: 900, tuft: 520, crates: 1500, pcart: 1300, flume: 5200, lamp: 520, tlamp: 520,
-      rail: 1300, tleg: 700, xsig: 560, dsign0: 1200, dsign1: 1200, wsign: 1250, msign: 1100, gsign: 1100, lsign: 1150, csign: 1200, ssign: 1200, esign: 1100, xwarn: 1150 });
+      rail: 1300, tleg: 700, mn_tprop: 1500, mn_spire0: 2600, mn_spire1: 2600, mn_tools: 1000, mn_mushg0: 1500, mn_mushg1: 1500, xsig: 560, dsign0: 1200, dsign1: 1200, wsign: 1250, msign: 1100, gsign: 1100, lsign: 1150, csign: 1200, ssign: 1200, esign: 1100, xwarn: 1150 });
     SPR = SP;
   }
 

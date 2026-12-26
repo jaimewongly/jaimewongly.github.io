@@ -413,6 +413,31 @@ window.VOLCANO = (() => {
       for (const [x, y, r, c, d] of [[90, 170, 28, HIB, HIBD], [180, 100, 30, HIBP, "#e86a98"], [270, 160, 28, HIB, HIBD], [200, 210, 26, YEL, "#f0a020"], [130, 230, 22, HIBP, "#e86a98"]]) hibiscus(g, x, y, r, c, d, 4, x * 0.01);
     }, 1.5);
   }
+  // Mr. Picky round 1: tropical grass tufts (long arching blades in three greens, a few seed heads) and low flower
+  // patches (a leafy mound full of hibiscus and plumeria), scattered through the village and the grove
+  function grassTuft(v) {
+    return bake(340, 220, (g) => {
+      shadow(g, 170, 212, 130, 6);
+      seed = 61 + v;
+      const blades = []; for (let k = 0; k < 15; k++) { const u = k / 14 - 0.5; blades.push([170 + u * 150 + (rnd() - 0.5) * 16, u * 1.0 + (rnd() - 0.5) * 0.3, 110 + rnd() * 80 - Math.abs(u) * 60, k % 3]); }
+      blades.sort((a, b) => a[2] - b[2]);
+      for (const [x, lean, h, c] of blades) {
+        const tx = x + lean * h * 0.45, ty = 212 - h, cx = x + lean * h * 0.15, cy = 212 - h * 0.7;
+        g.beginPath(); g.moveTo(x - 9, 212); g.quadraticCurveTo(cx - 6, cy, tx, ty); g.quadraticCurveTo(cx + 6, cy, x + 9, 212); g.closePath();
+        g.fillStyle = [G1, G2, G3][c]; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+        g.beginPath(); g.moveTo(x, 210); g.quadraticCurveTo(cx, cy, tx, ty); g.strokeStyle = c === 2 ? G4 : "rgba(255,255,255,.25)"; g.lineWidth = 2.5; g.stroke();
+      }
+      if (v) for (const [x, y] of [[120, 40], [225, 30]]) { g.beginPath(); g.moveTo(x + 8, 200); g.quadraticCurveTo(x, 120, x, y + 30); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); g.strokeStyle = "#d9c27a"; g.lineWidth = 2.5; g.stroke(); ell(g, x, y + 16, 9, 22); fs(g, "#e8cf86", 3.5); }
+    }, 1.5);
+  }
+  function flowerPatch() {
+    return bake(420, 220, (g) => {
+      shadow(g, 210, 212, 190, 7);
+      crown(g, [[90, 176, 56], [190, 160, 66], [300, 170, 60], [362, 186, 40], [140, 194, 40], [250, 196, 44]], GREENS, 5);
+      for (const [x, y, r, c, d] of [[80, 150, 20, HIB, HIBD], [180, 118, 22, YEL, "#f0a020"], [290, 140, 20, HIBP, "#e86a98"], [360, 170, 16, HIB, HIBD], [230, 172, 16, HIB, HIBD]]) hibiscus(g, x, y, r, c, d, 3.5, x * 0.02);
+      for (const [x, y] of [[130, 168], [250, 128], [330, 190], [60, 190], [200, 192]]) plumeria(g, x, y, 14, x % 3 ? PLUM : PLUMP, 3, x * 0.03);
+    }, 1.5);
+  }
   function plumTree() {   // a plumeria tree (520 x 680, at 1.5): twisty grey branches, leaf rosettes, flower clusters
     return bake(520, 680, (g) => {
       shadow(g, 260, 670, 140, 9);
@@ -561,11 +586,31 @@ window.VOLCANO = (() => {
   const LF = { w: 1200, h: 1300, x0: 500, x1: 700, top: 200, foot: 1160 };
   function lavaFall() {
     return bake(LF.w, LF.h, (g) => {
-      for (const [x, y, w, h, sd] of [[40, 300, 500, 1000, 7], [660, 260, 500, 1040, 8], [180, 120, 360, 260, 9], [660, 100, 330, 240, 10]]) {
-        g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + 40); for (let xx = x; xx <= x + w; xx += w / 6) g.lineTo(xx, y + ((xx * 3 + sd * 17) % 60)); g.lineTo(x + w, y + h); g.closePath();
-        g.save(); g.clip(); rockTex(g, x, y, w, h, sd + 120, 2); g.restore();
-        g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + 40); for (let xx = x; xx <= x + w; xx += w / 6) g.lineTo(xx, y + ((xx * 3 + sd * 17) % 60)); g.lineTo(x + w, y + h); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
-      }
+      // (Mr. Picky round 1) columnar basalt, not boxes: tall six-sided columns with lit, mid and shaded faces, hex caps,
+      // joint cracks across them, lava glowing in the seams between; a lower row of stubby columns in front
+      seed = 123;
+      const seams = [];
+      const mass = (x0, x1, lo, hi, notch, front) => {
+        for (let x = x0; x < x1 - 40;) {
+          const w = Math.min(x1 - x, (front ? 100 : 74) + rnd() * 50), mid = x + w / 2, near = Math.abs(mid - notch) < 130;
+          const top = front ? lo + rnd() * (hi - lo) : near ? 120 + rnd() * 60 : lo + rnd() * (hi - lo), ch = w * 0.32;
+          const face = (a0, a1, col) => { g.beginPath(); g.moveTo(x + w * a0, top + ch * (a0 < 0.3 ? 0.5 + a0 : 1)); g.lineTo(x + w * a1, top + ch * (a1 > 0.7 ? 1.5 - a1 : 1)); g.lineTo(x + w * a1, LF.h + 10); g.lineTo(x + w * a0, LF.h + 10); g.closePath(); g.fillStyle = col; g.fill(); };
+          face(0, 0.25, ROCKL); face(0.25, 0.75, ROCK); face(0.75, 1, ROCKD);
+          g.save(); g.beginPath(); g.rect(x, top, w, LF.h); g.clip();
+          for (let y = top + ch + 90 + rnd() * 120; y < LF.h; y += 130 + rnd() * 120) { const t0 = (rnd() - 0.5) * 18; g.beginPath(); g.moveTo(x, y + t0); g.lineTo(x + w, y - t0); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); g.beginPath(); g.moveTo(x + 4, y + t0 + 6); g.lineTo(x + w - 4, y - t0 + 6); g.strokeStyle = "rgba(160,145,170,.45)"; g.lineWidth = 3; g.stroke(); }
+          for (let k = 0; k < 6; k++) { circ(g, x + rnd() * w, top + ch + rnd() * (LF.h - top), 2 + rnd() * 4); g.fillStyle = "rgba(25,18,30,.45)"; g.fill(); }
+          g.restore();
+          const cap = [[x, top + ch * 0.5], [x + w * 0.25, top], [x + w * 0.75, top], [x + w, top + ch * 0.5], [x + w * 0.75, top + ch], [x + w * 0.25, top + ch]];
+          g.beginPath(); cap.forEach(([px, py], n) => (n ? g.lineTo(px, py) : g.moveTo(px, py))); g.closePath(); g.fillStyle = ROCKE; g.fill(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+          g.beginPath(); g.moveTo(x + w * 0.25, top + ch); g.lineTo(x + w * 0.25, top + ch + 40); g.moveTo(x + w * 0.75, top + ch); g.lineTo(x + w * 0.75, top + ch + 40); g.strokeStyle = "rgba(30,20,35,.5)"; g.lineWidth = 3; g.stroke();
+          g.beginPath(); g.moveTo(x, top + ch * 0.5); g.lineTo(x, LF.h + 10); g.moveTo(x + w, top + ch * 0.5); g.lineTo(x + w, LF.h + 10); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+          if (rnd() < 0.45) { const y0 = top + ch + 30 + rnd() * 120; seams.push([x + w, y0, Math.min(160 + rnd() * 300, (front ? 1150 : 800) - y0)]); }
+          x += w;
+        }
+      };
+      mass(30, 520, 170, 380, 520, false); mass(680, 1170, 150, 360, 680, false);
+      mass(40, 470, 840, 980, -999, true); mass(730, 1160, 820, 960, -999, true);
+      for (const [x, y, len] of seams) { g.lineCap = "round"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3, y + len); g.strokeStyle = "rgba(255,120,40,.35)"; g.lineWidth = 16; g.stroke(); g.strokeStyle = LAVA; g.lineWidth = 6; g.stroke(); g.strokeStyle = LAVAL; g.lineWidth = 2; g.stroke(); }
       const sheet = () => { g.beginPath(); g.moveTo(LF.x0, LF.top); g.quadraticCurveTo(LF.x0 - 20, 700, LF.x0 - 50, LF.foot); g.lineTo(LF.x1 + 50, LF.foot); g.quadraticCurveTo(LF.x1 + 20, 700, LF.x1, LF.top); g.closePath(); };
       sheet(); fs(g, LAVA, 9);
       g.save(); sheet(); g.clip(); for (let k = 0; k < 6; k++) { const x = LF.x0 + 18 + k * 34; g.beginPath(); g.moveTo(x, LF.top); g.quadraticCurveTo(x - 10, 700, x - 30 + k * 10, LF.foot); g.strokeStyle = k % 2 ? LAVAL : LAVAD; g.lineWidth = k % 2 ? 12 : 18; g.stroke(); } g.restore();
@@ -588,30 +633,49 @@ window.VOLCANO = (() => {
   // ---------- the volcano far off (1400 x 1000, at 1) ----------
   // a broad cone in layered rock, jungle skirts round its foot, lava trickles glowing down the flank, the spiral road
   // wrapping round it with torch dots, the crater glowing (VF.crater: the crater; VF.trickles: their paths, live)
-  const VF = { w: 1400, h: 1000, crater: [700, 150, 150], trickles: [[[640, 170], [600, 360], [560, 560]], [[770, 170], [820, 330], [880, 470]]] };
+  // (Mr. Picky round 1: bigger and more majestic, Jaime's hero) 1600 x 1150: a tall stratovolcano with a smaller shoulder
+  // cone beside it, ridges and gullies fanning down from the jagged crater rim, jungle climbing the gullies, a ring of
+  // cloud round its middle, the spiral road with its torches, two lava rivers glowing down the flank
+  const VF = { w: 1600, h: 1150, crater: [800, 170, 160], trickles: [[[740, 186], [700, 400], [650, 610]], [[870, 186], [920, 360], [985, 520]]] };
   function volcanoFar() {
     return bake(VF.w, VF.h, (g) => {
-      const cone = () => { g.beginPath(); g.moveTo(0, 1000); g.quadraticCurveTo(300, 820, 470, 500); g.quadraticCurveTo(540, 300, 560, 150); g.lineTo(840, 150); g.quadraticCurveTo(860, 300, 930, 500); g.quadraticCurveTo(1100, 820, 1400, 1000); g.closePath(); };
-      cone(); g.fillStyle = "#544a5e"; g.fill();
+      const W = VF.w, H = VF.h;
+      // the shoulder cone (further back, a touch lighter)
+      const sh = () => { g.beginPath(); g.moveTo(1000, H); g.quadraticCurveTo(1150, 760, 1250, 600); g.lineTo(1330, 590); g.quadraticCurveTo(1450, 820, 1560, H); g.closePath(); };
+      sh(); g.fillStyle = "#6a5f76"; g.fill(); g.save(); sh(); g.clip(); for (let k = 0; k < 7; k++) { g.beginPath(); g.moveTo(1290, 600); g.lineTo(1080 + k * 90, H); g.strokeStyle = k % 2 ? "rgba(255,210,170,.2)" : "rgba(40,30,50,.2)"; g.lineWidth = 16; g.stroke(); } g.restore();
+      sh(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      const rim = [[650, 172], [690, 150], [720, 168], [760, 140], [800, 162], [845, 138], [880, 166], [915, 148], [950, 172]];
+      const cone = () => { g.beginPath(); g.moveTo(30, H); g.quadraticCurveTo(340, 980, 545, 600); g.quadraticCurveTo(630, 360, 650, 172); rim.forEach(([x, y]) => g.lineTo(x, y)); g.quadraticCurveTo(970, 360, 1055, 600); g.quadraticCurveTo(1260, 980, 1570, H); g.closePath(); };
+      cone(); g.fillStyle = "#564c60"; g.fill();
       g.save(); cone(); g.clip();
-      for (let k = 0; k < 9; k++) { const y = 200 + k * 95; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 1400; x += 70) g.lineTo(x, y + Math.sin(x * 0.02 + k) * 14); g.lineTo(1400, y + 60); g.lineTo(0, y + 60); g.closePath(); g.fillStyle = k % 2 ? "#4a4154" : "#5e5468"; g.fill(); }
-      g.fillStyle = "rgba(255,190,140,.16)"; g.fillRect(0, 0, 560, 1000);   // the sunset side
-      g.fillStyle = "rgba(30,20,40,.16)"; g.fillRect(860, 0, 600, 1000);
-      // the spiral road wrapping round the cone, with torch dots
-      for (let k = 0; k < 4; k++) {
-        const yL = 860 - k * 170, yR = yL - 120, xL = 200 + k * 85, xR = 1200 - k * 85;
-        g.beginPath(); g.moveTo(xL, yL); g.quadraticCurveTo(700, yL + 70, xR, yR); g.strokeStyle = "#d9cbbb"; g.lineWidth = 16 - k * 2; g.stroke();
-        for (let j = 1; j < 8; j++) { const u = j / 8, px = lerp(lerp(xL, 700, u), lerp(700, xR, u), u), py = lerp(lerp(yL, yL + 70, u), lerp(yL + 70, yR, u), u) - 12; circ(g, px, py, 5); g.fillStyle = "#ffd25a"; g.fill(); }
+      for (let k = 0; k < 11; k++) { const y = 230 + k * 85; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W; x += 70) g.lineTo(x, y + Math.sin(x * 0.02 + k) * 12); g.lineTo(W, y + 50); g.lineTo(0, y + 50); g.closePath(); g.fillStyle = k % 2 ? "rgba(40,30,50,.12)" : "rgba(255,240,230,.07)"; g.fill(); }
+      seed = 41;
+      for (let k = 0; k < 15; k++) {   // ridges and gullies fanning down from the rim: a lit side, a shaded side
+        const q = k / 14, tx = lerp(670, 930, q), bx = lerp(-60, 1660, q) + (rnd() - 0.5) * 60, mx = lerp(tx, bx, 0.45) + (rnd() - 0.5) * 30;
+        g.beginPath(); g.moveTo(tx, 180); g.quadraticCurveTo(mx, 600, bx, H); g.lineTo(bx + 46, H); g.quadraticCurveTo(mx + 18, 600, tx + 6, 180); g.closePath(); g.fillStyle = "rgba(255,220,190,.16)"; g.fill();
+        g.beginPath(); g.moveTo(tx + 6, 180); g.quadraticCurveTo(mx + 18, 600, bx + 46, H); g.strokeStyle = "rgba(30,20,40,.38)"; g.lineWidth = 5; g.stroke();
       }
-      // the tunnel mouth glowing up near the top
-      ell(g, 760, 260, 40, 30); g.fillStyle = "#ff9a3c"; g.fill();
+      g.fillStyle = "rgba(255,190,140,.16)"; g.fillRect(0, 0, 640, H);   // the sunset side
+      g.fillStyle = "rgba(30,20,40,.2)"; g.fillRect(960, 0, 700, H);
+      // the spiral road wrapping round the cone, with torch dots
+      for (let k = 0; k < 5; k++) {
+        const yL = 1020 - k * 165, yR = yL - 110, xL = 200 + k * 92, xR = 1400 - k * 92;
+        g.beginPath(); g.moveTo(xL, yL); g.quadraticCurveTo(800, yL + 70, xR, yR); g.strokeStyle = "rgba(40,28,40,.5)"; g.lineWidth = 22 - k * 2.6; g.stroke(); g.strokeStyle = "#ddcfbf"; g.lineWidth = 14 - k * 2; g.stroke();
+        for (let j = 1; j < 9; j++) { const u = j / 9, px = lerp(lerp(xL, 800, u), lerp(800, xR, u), u), py = lerp(lerp(yL, yL + 70, u), lerp(yL + 70, yR, u), u) - 11; circ(g, px, py, 5.5 - k * 0.5); g.fillStyle = "#ffd25a"; g.fill(); }
+      }
+      ell(g, 860, 300, 40, 28); g.fillStyle = "#ff9a3c"; g.fill(); ell(g, 860, 304, 22, 14); g.fillStyle = LAVAL; g.fill();   // the tunnel mouth glowing near the top
+      // jungle climbing the gullies, a scalloped skirt round the foot
+      seed = 43; const greens = [];
+      for (let k = 0; k < 26; k++) { const x = 170 + rnd() * 1260, d = Math.abs(x - 800) / 800, y = H - 40 - (1 - d) * (180 + rnd() * 160) - rnd() * 60; greens.push([x, y, 50 + rnd() * 50]); }
+      crown(g, greens, GREENS, 0);
       g.restore();
-      cone(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      // the crater rim and its glow
-      ell(g, 700, 150, 150, 30); fs(g, "#3a3140", 7); ell(g, 700, 154, 118, 18); g.fillStyle = LAVA; g.fill(); ell(g, 690, 152, 70, 9); g.fillStyle = LAVAL; g.fill();
-      for (const tr of VF.trickles) { g.beginPath(); tr.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = LAVAD; g.lineWidth = 12; g.stroke(); g.strokeStyle = LAVAL; g.lineWidth = 4; g.stroke(); }
-      // jungle skirts round the foot
-      crown(g, [[60, 950, 110], [220, 930, 120], [400, 960, 110], [1000, 960, 110], [1180, 930, 120], [1340, 950, 110], [560, 990, 80], [840, 990, 80]], GREENS, 7);
+      cone(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      crown(g, [[185, 1105, 95], [320, 1080, 115], [470, 1110, 105], [1130, 1110, 105], [1280, 1080, 115], [1415, 1105, 95], [640, 1130, 90], [960, 1130, 90], [800, 1140, 80]], GREENS, 7);
+      // the crater rim and its glow, lava rivers down the flank
+      ell(g, 800, 170, 160, 32); fs(g, "#3a3140", 7); ell(g, 800, 174, 126, 19); g.fillStyle = LAVA; g.fill(); ell(g, 790, 172, 74, 9); g.fillStyle = LAVAL; g.fill();
+      for (const tr of VF.trickles) { g.beginPath(); tr.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = "rgba(255,120,40,.35)"; g.lineWidth = 34; g.stroke(); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = LAVAD; g.lineWidth = 14; g.stroke(); g.strokeStyle = LAVAL; g.lineWidth = 5; g.stroke(); }
+      // a ring of cloud round its middle
+      for (const [x, y, r] of [[420, 640, 70], [520, 610, 90], [640, 630, 70], [1080, 600, 80], [1180, 625, 64], [980, 640, 56]]) { ell(g, x, y, r * 1.5, r * 0.62); g.fillStyle = "rgba(255,250,244,.82)"; g.fill(); g.strokeStyle = "rgba(160,130,150,.4)"; g.lineWidth = 3; g.stroke(); ell(g, x - r * 0.3, y - r * 0.2, r * 0.8, r * 0.3); g.fillStyle = "rgba(255,255,255,.7)"; g.fill(); }
     }, 1);
   }
 
@@ -814,7 +878,7 @@ window.VOLCANO = (() => {
     else if (i >= st.grove && i < st.home + 60) a = clamp((i - st.grove) / 80, 0, 1);
     else a = clamp((dA - 8) / 40, 0, 1);
     if (a <= 0.01) { FV.x = null; return; }
-    const th = horizon * (0.62 + 0.55 * Math.pow(clamp(1 - dA / 700, 0, 1), 2.2)), tx = mod(W * 0.62 - skyX * 0.05, W * 1.6) - W * 0.3;
+    const th = horizon * (0.9 + 0.5 * Math.pow(clamp(1 - dA / 700, 0, 1), 2.2)), tx = mod(W * 0.62 - skyX * 0.05, W * 1.6) - W * 0.3;
     const dt = clamp(t - FV.t, 0, 0.2); FV.t = t;
     if (FV.x == null || Math.abs(tx - FV.x) > W * 0.9 || dt === 0) { FV.x = tx; FV.h = th; }
     else { const k = Math.min(1, dt * 4); FV.x += (tx - FV.x) * k; FV.h += (th - FV.h) * k; }
@@ -864,6 +928,52 @@ window.VOLCANO = (() => {
     if (i % 6 === 0 && far > r[0] + 2.4) band(g, x1, y1, w1, x2, y2, w2, side, r[0] + 2 + (i % 5) * 0.7, r[0] + 2.3 + (i % 5) * 0.7, "rgba(255,255,255,.4)");
   }
   let padAt = new Map();
+  // Mr. Picky round 1: the ground's texture (the village grass read as one flat bright green). Rows three pieces deep
+  // of colour-blocked patches (lighter and darker grass, a few sandy bare spots), flower patches dotted with hibiscus
+  // red, plumeria cream and gold, a sandy footpath wandering in front of the huts; ripples and shells on the black sand;
+  // cinders on the lava rock. Patches stay inside their own piece, so nothing pokes over the road further on.
+  const hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  function quad(g, x1, y1, w1, x2, y2, w2, pa, pb, ua, ub, col) {
+    const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
+    poly(g, xa + ua * wa, ya, xa + ub * wa, ya, xb + ub * wb, yb, xb + ua * wb, yb, col);
+  }
+  const GTEX = {
+    grass: { u0: 1.2, tones: ["#8fe47a", "#52b246", "#9dea88", "#48a83f", "#7ad868", "#e9d49a", "#5fbf4e"], sparse: 0.3, flowers: true, path: "#f2d9a2" },
+    jungle: { u0: 1.2, tones: ["#66cf6c", "#3e9f4a", "#74d878", "#368f43"], sparse: 0.32, flowers: true },
+    bsand: { u0: 1.2, tones: ["#62576b", "#3a3242", "#6c6074", "#4d4455"], sparse: 0.36, shells: true },
+    rock: { u0: 1.2, tones: ["#564c5e", "#352e3c", "#5f5367", "#40384a"], sparse: 0.34 },
+  };
+  const FLW = ["#ff4d6a", "#fff3dc", "#ffd45e", "#ff8fb4"];
+  function groundTex(g, s, x1, y1, w1, x2, y2, w2, W, P, seaL) {
+    const dy = y1 - y2; if (dy < 1.1) return;
+    const i = s.i, row = Math.floor(i / 3), ri = i % 3;
+    const uL = Math.min((x1 + 20) / Math.max(1, w1), seaL ? seaL[0] - 0.05 : 14), uR = (W - x1 + 20) / Math.max(1, w1);
+    for (const sd of [-1, 1]) {
+      const uMax = Math.min(sd < 0 ? uL : uR, 12);
+      let u = P.u0 + hsh(row * 3.7 + sd) * 0.4, k = 0;
+      while (u < uMax && k < 14) {
+        const h = hsh(row * 13.1 + k * 7.7 + sd * 3.3), wid = (0.5 + h * 1.1) * (1 + u * 0.16), a = u, b = Math.min(u + wid, uMax);
+        u += wid; k++;
+        if (hsh(row * 5.3 + k * 2.1 + sd) < P.sparse) continue;
+        const ua = sd < 0 ? -b : a, ub = sd < 0 ? -a : b, sh = (q) => 0.25 + 0.75 * Math.sin(Math.PI * q);   // patches round off at their ends
+        const qa = ri / 3, qb = (ri + 1) / 3, inA = (b - a) * (1 - sh(qa)) * 0.5, inB = (b - a) * (1 - sh(qb)) * 0.5;
+        const col = P.tones[(h * 97 | 0) % P.tones.length];
+        poly(g, x1 + (ua + inA) * w1, y1, x1 + (ub - inA) * w1, y1, x2 + (ub - inB) * w2, y2, x2 + (ua + inB) * w2, y2, col);
+        if (P.flowers && h > 0.72 && dy > 2) for (let j = 0; j < 6; j++) {   // a flower patch: little blooms dotted over it
+          const q = hsh(row * 7 + k * 3 + j * 1.3 + ri), c = lerp(ua, ub, 0.12 + q * 0.76), r = 0.04 + q * 0.03;
+          quad(g, x1, y1, w1, x2, y2, w2, 0.2, 0.75, c - r, c + r, FLW[(j + k + row) % 4]);
+        }
+        if (P.shells && h > 0.75 && dy > 2) { const c = lerp(ua, ub, 0.3 + (h - 0.75) * 2); quad(g, x1, y1, w1, x2, y2, w2, 0.3, 0.7, c - 0.025, c + 0.025, h > 0.9 ? "#ffd8e0" : "#fff3dc"); }
+      }
+      if (P.shells && dy > 1.6 && ri === 1) { const c = sd * (P.u0 + 0.3 + hsh(row * 1.7) * 1.2); quad(g, x1, y1, w1, x2, y2, w2, 0, 0.35, c - 0.5, c + 0.5, "rgba(255,255,255,.08)"); }   // ripples in the sand
+    }
+    if (P.path && s.path) {   // the sandy footpath in front of the huts, wandering a little, a darker edge each side
+      const c = s.path + Math.sin(i * 0.05) * 0.35, c2 = s.path + Math.sin((i + 1) * 0.05) * 0.35, hw = 0.32;
+      poly(g, x1 + (c - hw - 0.06) * w1, y1, x1 + (c + hw + 0.06) * w1, y1, x2 + (c2 + hw + 0.06) * w2, y2, x2 + (c2 - hw - 0.06) * w2, y2, "#d8bf86");
+      poly(g, x1 + (c - hw) * w1, y1, x1 + (c + hw) * w1, y1, x2 + (c2 + hw) * w2, y2, x2 + (c2 - hw) * w2, y2, P.path);
+      if (dy > 2 && i % 4 === 0) quad(g, x1, y1, w1, x2, y2, w2, 0.3, 0.7, c + 0.1, c + 0.16, "#c9a36a");   // a pebble in it
+    }
+  }
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone, k5 = Math.floor(i / 5) % 2;
     const o = Math.max(0.6 / Math.max(1, w1), 0.014);
@@ -896,6 +1006,7 @@ window.VOLCANO = (() => {
     } else {
       const G = z === "beach" ? BSG : z === "point" || z === "descent" ? ROCKG : z === "jungle" || z === "foot" ? JUNG : GRASS;
       g.fillStyle = G[k5]; g.fillRect(0, y2, W, y1 - y2);
+      groundTex(g, s, x1, y1, w1, x2, y2, w2, W, z === "beach" ? GTEX.bsand : z === "point" || z === "descent" ? GTEX.rock : z === "jungle" || z === "foot" ? GTEX.jungle : GTEX.grass, s.seaL);
       if (s.seaL) {
         if (z !== "beach" && z !== "point") band(g, x1, y1, w1, x2, y2, w2, -1, 1.5, s.seaL[0], SANDG[Math.floor(i / 6) % 2]);   // golden sand down to the sea
         else if (i % 5 === 0) band(g, x1, y1, w1, x2, y2, w2, -1, 1.3 + (i % 3) * 0.3, 1.36 + (i % 3) * 0.3, "rgba(255,255,255,.35)");   // a glint on the black sand
@@ -1043,6 +1154,50 @@ window.VOLCANO = (() => {
     if (clipIt) g.restore();
     const tmp = farBuf; farBuf = nearBuf; nearBuf = tmp; have = true;
   }
+  // (Mr. Picky round 1) the tunnel mouth's rock face, baked: craggy blocks of black lava rock with lit lips, pores and
+  // strata, and real glowing fissures (tapered, bold, branching) instead of thin squiggles. 1400 x 700 spans the face's
+  // box: x from -4.4 to 4.4 arch half-widths, y from 1.7 arch heights up down to the ground (PF.cracks: u, v0, v1).
+  const PF = { w: 1400, h: 700, cracks: [[0.17, 0.47, 0.82], [0.32, 0.18, 0.4], [0.665, 0.12, 0.36], [0.8, 0.38, 0.8], [0.06, 0.62, 0.95], [0.93, 0.6, 0.95]] };
+  function fissure(g, pts, wmax, glowA) {
+    const L = [], R = [];
+    for (let k = 0; k < pts.length; k++) {
+      const q = k / (pts.length - 1), w = wmax * Math.pow(Math.sin(Math.PI * Math.min(0.97, Math.max(0.03, q))), 0.8);
+      const [ax, ay] = pts[Math.max(0, k - 1)], [bx, by] = pts[Math.min(pts.length - 1, k + 1)], d = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / d, ny = (bx - ax) / d;
+      L.push([pts[k][0] + nx * w, pts[k][1] + ny * w]); R.push([pts[k][0] - nx * w, pts[k][1] - ny * w]);
+    }
+    const shape = (f) => { g.beginPath(); L.forEach(([x, y], k) => { const [px, py] = pts[k]; const X = px + (x - px) * f, Y = py + (y - py) * f; k ? g.lineTo(X, Y) : g.moveTo(X, Y); }); for (let k = R.length - 1; k >= 0; k--) { const [px, py] = pts[k], [x, y] = R[k]; g.lineTo(px + (x - px) * f, py + (y - py) * f); } g.closePath(); };
+    g.globalAlpha = glowA; shape(3.2); g.fillStyle = "rgba(255,110,40,.5)"; g.fill(); g.globalAlpha = 1;
+    shape(1.35); g.fillStyle = "#2a1a1e"; g.fill();
+    shape(1); g.fillStyle = LAVAD; g.fill(); shape(0.62); g.fillStyle = LAVA; g.fill(); shape(0.26); g.fillStyle = LAVAL; g.fill();
+  }
+  function portalFace() {
+    return bake(PF.w, PF.h, (g) => {
+      g.fillStyle = ROCK; g.fillRect(0, 0, PF.w, PF.h);
+      seed = 171;
+      for (let y = -20, row = 0; y < PF.h; row++) {   // craggy blocks, row by row
+        const bh = 70 + rnd() * 60;
+        for (let x = -40 - (row % 2) * 70; x < PF.w;) {
+          const bw = 110 + rnd() * 170, pts = [];
+          for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, r = 0.86 + rnd() * 0.2; pts.push([x + bw / 2 + Math.cos(a) * bw * 0.5 * r, y + bh / 2 + Math.sin(a) * bh * 0.55 * r]); }
+          const tone = [ROCK, ROCKL, ROCKD, "#544a5c"][(rnd() * 4) | 0];
+          const blk = () => { g.beginPath(); pts.forEach(([px, py], n) => (n ? g.lineTo(px, py) : g.moveTo(px, py))); g.closePath(); };
+          blk(); g.fillStyle = tone; g.fill();
+          g.save(); blk(); g.clip(); g.fillStyle = "rgba(255,255,255,.1)"; g.fillRect(x, y, bw, bh * 0.28); g.fillStyle = "rgba(20,10,25,.22)"; g.fillRect(x + bw * 0.62, y, bw, bh);
+          for (let k = 0; k < 4; k++) { circ(g, x + rnd() * bw, y + rnd() * bh, 2 + rnd() * 5); g.fillStyle = "rgba(25,18,30,.5)"; g.fill(); }
+          g.restore();
+          blk(); g.strokeStyle = "rgba(24,14,26,.75)"; g.lineWidth = 5; g.stroke();
+          x += bw * 0.92;
+        }
+        y += bh * 0.86;
+      }
+      for (const [u, v0, v1] of PF.cracks) {   // the fissures, each with a little branch off its middle
+        const pts = []; let x = u * PF.w, y = v0 * PF.h; const n = 7;
+        for (let k = 0; k <= n; k++) { pts.push([x, y]); x += (rnd() - 0.5) * 38 + (u < 0.5 ? 4 : -4); y += (v1 - v0) * PF.h / n; }
+        fissure(g, pts, 14 + rnd() * 6, 0.8);
+        const m = pts[3], b = [[m[0], m[1]], [m[0] + 40 * (u < 0.5 ? 1 : -1), m[1] + 34], [m[0] + 70 * (u < 0.5 ? 1 : -1), m[1] + 80]]; fissure(g, b, 7, 0.6);
+      }
+    }, 1);
+  }
   // a tunnel mouth: a craggy black-rock face with glowing seams, ferns and flowers on the outer one, a carved tiki face
   // over the arch, a name plaque and two torches (their flames live)
   function drawPortal(g, sx, sy, sz, w1, cw, which) {
@@ -1058,18 +1213,22 @@ window.VOLCANO = (() => {
     g.lineTo(sx - hw * 1.1, sy - top * 1.6); g.lineTo(sx, sy - top * 1.45); g.lineTo(sx + hw * 1.1, sy - top * 1.7); g.lineTo(sx + hw * 2.2, sy - top * 1.2);
     g.lineTo(sx + hw * 3.2, sy - top * 1.25); g.lineTo(sx + hw * 4.4, sy + 2); g.closePath();
     archPath(g, nearBuf, true, true); g.closePath();
-    g.fillStyle = which === 1 ? "#4a4252" : "#3a3140"; g.fill("evenodd"); g.strokeStyle = O; g.lineWidth = L; g.stroke();
-    // strata and glowing seams down the face
-    g.lineWidth = Math.max(1, hw * 0.05); g.strokeStyle = "rgba(140,120,150,.35)"; g.beginPath();
-    for (const [dx, y] of [[-3.4, 0.5], [-2.4, 0.85], [1.6, 0.95], [2.8, 0.55]]) { g.moveTo(sx + dx * hw, sy - top * y); g.lineTo(sx + (dx + 0.9) * hw, sy - top * (y + 0.08)); }
-    g.stroke();
-    const pul = 0.6 + 0.4 * Math.sin(now * 2.4);
-    g.strokeStyle = `rgba(255,${120 + (pul * 50) | 0},50,${(pul * 0.6).toFixed(2)})`; g.lineWidth = Math.max(1, hw * 0.028); g.beginPath();
-    for (const [dx, y0, y1] of [[-2.9, 0.9, 0.3], [-1.6, 1.4, 1.05], [1.4, 1.5, 1.1], [2.6, 1.05, 0.35]]) {   // jagged cracks running down
-      g.moveTo(sx + dx * hw, sy - top * y0);
-      for (let n = 1; n <= 5; n++) g.lineTo(sx + (dx + (n % 2 ? 0.06 : -0.05) * (n % 3 + 1)) * hw, sy - top * lerp(y0, y1, n / 5));
+    g.fillStyle = which === 1 ? "#4a4252" : "#3a3140"; g.fill("evenodd");
+    // the face's texture: the baked craggy rock and its glowing fissures, clipped to the face, pulsing glow over the cracks
+    const fx0 = sx - hw * 4.4, fy0 = sy - top * 1.7, fw = hw * 8.8, fh = top * 1.7;
+    if (SPR && SPR.vo_pface && hw > 2) {
+      g.save(); g.clip("evenodd");
+      g.drawImage(A.pick(SPR.vo_pface, fw * DPRn), fx0, fy0, fw, fh);
+      if (which === 2) { g.fillStyle = "rgba(20,12,20,.25)"; g.fillRect(fx0, fy0, fw, fh); }
+      const pul = 0.5 + 0.5 * Math.sin(now * 2.4);
+      for (const [u, v0, v1] of PF.cracks) { const r = hw * 0.55; g.globalAlpha = 0.25 + 0.3 * pul; g.drawImage(GLOW, fx0 + u * fw - r, fy0 + (v0 + v1) / 2 * fh - r * 1.4, r * 2, r * 2.8); }
+      g.globalAlpha = 1; g.restore();
     }
-    g.stroke();
+    g.beginPath();
+    g.moveTo(sx - hw * 4.4, sy + 2); g.lineTo(sx - hw * 3.6, sy - top * 0.8); g.lineTo(sx - hw * 2.8, sy - top * 1.1); g.lineTo(sx - hw * 2.0, sy - top * 1.05);
+    g.lineTo(sx - hw * 1.1, sy - top * 1.6); g.lineTo(sx, sy - top * 1.45); g.lineTo(sx + hw * 1.1, sy - top * 1.7); g.lineTo(sx + hw * 2.2, sy - top * 1.2);
+    g.lineTo(sx + hw * 3.2, sy - top * 1.25); g.lineTo(sx + hw * 4.4, sy + 2); g.closePath();
+    archPath(g, nearBuf, true, true); g.closePath(); g.strokeStyle = O; g.lineWidth = L; g.stroke();
     // the rough stone arch round the mouth
     const outer = new Float32Array(nearBuf.length);
     arch(outer, sx, sy, w1 * 1.12, sz.cr / (CROWN - SH) * 1.06, 0);
@@ -1439,6 +1598,7 @@ window.VOLCANO = (() => {
     SP.wfall = M(waterfall()); SP.tgate = M(tikiGate()); SP.parch = M(palmArch()); SP.vbrail = M(bambooRail()); SP.vent = M(vent());
     SP.vtower = M(vtower()); SP.vanchor = M(vanchor()); SP.lfall = M(lavaFall()); SP.lflow = M(lavaCone()); SP.vfar = M(volcanoFar());
     SP.vcoco = M(coconut()); SP.tikihead = M(A.bake(220, 300, (g) => tikiFace(g, 110, 10, 200, 280, 0, 6), 1));
+    SP.vo_pface = M(portalFace()); SP.vo_tuft0 = M(grassTuft(0)); SP.vo_tuft1 = M(grassTuft(1)); SP.vo_fpatch = M(flowerPatch());
     SP.vflower = M(A.bake(60, 60, (g) => hibiscus(g, 30, 32, 24, HIB, HIBD, 3, 0.3)));
     bakeTurtles(SP);
     SP.alsign = M(signBoard("Aloha Volcano Island", "aloha, racers!", 460, 320, null));
@@ -1466,7 +1626,7 @@ window.VOLCANO = (() => {
       tiki0: 520, tiki1: 560, torch: 300, lei: 3300, rock0: 900, rock1: 900, vturtle: 950, wave: 2400, lhouse: 2800,
       vfern: 620, monst: 700, hibis: 700, plum: 1500, vjtree0: 2200, vjtree1: 2300, wfall: 11000, tgate: 6300, vwall0: 2300, vwall1: 2300, vbrail: 900,
       vent: 700, lrock0: 1000, lrock1: 1000, puffc: 3600, vtun: 1300, vportal: 1300, vtower: 4940, vanchor: 1300, vhang: 1300,
-      lfall: 9000, lbub: 900, lflow: 5000, parch: 6300,
+      lfall: 9000, lbub: 900, vo_tuft0: 560, vo_tuft1: 560, vo_fpatch: 820, lflow: 5000, parch: 6300,
       alsign: 1150, tusign: 1050, wfsign: 950, vssign: 950, hsign: 850, vtsign: 1000, vbsign: 950, vlsign: 1000, vcsign: 850 });
     WW = WORLD_W; SPR = SP;
   }

@@ -36,11 +36,12 @@
   const mark = (name) => { at[name] = segs.length; };
   mark("start");   road(0, 100, 0, 0, 0);           // the village on the beach: the start straight, the tiki clock tower
   mark("village"); road(30, 50, 30, 2.2, 0);        // an easy right past the surf shack
-  mark("beach");   road(30, 140, 30, -1.3, 0);      // the black-sand beach: the sea turtles, the reef, the surf
+  mark("beach");   road(30, 120, 30, -1.3, 0);      // the black-sand beach: the sea turtles, the reef, the surf (Mr. Picky round 1: 20 shorter,
+                                                    // and 30 off the spiral, for a ~100 s race)
   mark("point");   road(30, 50, 30, 3.0, 4);        // round the lava point, the lighthouse out on the rocks
   mark("jungle");  road(25, 40, 25, -2.8, 6); road(25, 40, 25, 2.8, 6);   // an S through the jungle, the waterfall pool
   mark("foot");    road(20, 40, 20, 0, 4);          // the volcano's foot: under the great tiki gate
-  mark("spiral");  road(30, 280, 30, -3.8, 40);     // THE SPIRAL: round the volcano's flank, climbing all the way
+  mark("spiral");  road(30, 250, 30, -3.8, 40);     // THE SPIRAL: round the volcano's flank, climbing all the way
   mark("tunnel");  road(10, 90, 10, 1.0, 0);        // the volcano tunnel: in through the cone wall
   mark("ledge");   road(0, 40, 0, 0, 0);            // out into the caldera, on a rock ledge
   mark("bridge");  road(0, 70, 0, 0, -1.6); road(0, 70, 0, 0, 1.6);   // the suspension bridge over the lava lake
@@ -144,7 +145,7 @@
   S(at.home + 90, "tiki0", 2.0); S(at.home + 50, "tiki1", -2.0);
   S(at.home + 130, "canoe", -3.0);
   // ---- the black-sand beach: sea turtles on the sand and in the shallows, the reef's surf, canoes, crabs (tieins) ----
-  for (const [k, sd] of [[18, 0], [44, 1], [70, 0], [100, 1], [128, 0], [156, 1], [184, 0]]) {
+  for (const [k, sd] of [[18, 0], [44, 1], [70, 0], [100, 1], [126, 0], [150, 1], [172, 0]]) {
     const i = at.beach + k, sea = seg(i).seaL[0];
     if (sd === 0) S(i, "vturtle", -(1.7 + (k % 3) * 0.2), { mode: "sand", ph: k * 0.37, dir: k % 2 ? 1 : -1 });
     else S(i, "vturtle", -(sea + 0.9 + (k % 3) * 0.6), { mode: "swim", ph: k * 0.53, dir: k % 4 ? -1 : 1 });
@@ -152,7 +153,7 @@
   for (const k of [10, 60, 110, 150]) S(at.beach + k, "vturtle", -(seg(at.beach + k).seaL[0] + 2.2), { mode: "swim", ph: k * 0.21, dir: 1 });
   S(at.beach + 8, "tusign", -1.85);
   for (let k = 0; k < 220; k += 26) S(at.beach - 10 + k, "wave", -(seg(at.beach - 10 + k).seaL[0] + 4.6 + (k % 3) * 0.6), { ph: k * 0.17 });   // surf breaking on the reef
-  for (const k of [30, 120, 190]) S(at.beach + k, "outrig", -(seg(at.beach + k).seaL[0] + 3.2), { ph: k * 0.1 });   // an outrigger canoe out on the water
+  for (const k of [30, 116, 168]) S(at.beach + k, "outrig", -(seg(at.beach + k).seaL[0] + 3.2), { ph: k * 0.1 });   // an outrigger canoe out on the water
   S(at.start + 50, "outrig", -7, { ph: 1 });
   // ---- the lava point: the lighthouse out on the rocks, the surf crashing round them ----
   S(at.point + 46, "lhouse", -(seg(at.point + 46).seaL[0] + 2.6), { seg: at.point + 46 });
@@ -198,6 +199,35 @@
   // ---- the palm grove: palm arches over the road ----
   for (const k of [20, 60, 100]) S(at.grove + k, "parch", 0, { wide: true, seg: at.grove + k, ph: k * 0.1 });
   S(at.grove + 4, "vcsign", 1.8);
+  // Mr. Picky round 1: the grass is never bare: tropical tufts and flower patches all through the village, the grove
+  // and the jungle, and a sandy footpath in front of the huts (js/scenery-volcano.js draws s.path)
+  range(at.start, at.village + 30, (s) => { s.path = 2.35; }); range(at.home + 10, N, (s) => { s.path = 2.35; });
+  for (let i = 0; i < N; i += 2) {
+    const s = seg(i), z = s.zone;
+    if (s.deck || s.tun || !(z === "village" || z === "grove" || z === "jungle" || z === "foot")) continue;
+    for (const sd of [-1, 1]) {
+      const r = rnd(), sea = sd < 0 && s.seaL && s.seaL[0] < 4 ? s.seaL[0] : 9;
+      const x = 1.42 + rnd() * Math.min(2.4, sea - 1.9);
+      if (x > sea - 0.4) continue;
+      if (r < 0.42) S(i, "vo_tuft" + (rnd() < 0.5 ? 0 : 1), sd * x, { ph: rnd() * 6 });
+      else if (r < 0.52 && sea > 4) S(i, "vo_fpatch", sd * (x + 0.3), { ph: rnd() * 6 });
+    }
+  }
+  // ...and the black-sand beach, the lava point and the lava fields get a fuller inland side (it read as empty dark sand)
+  for (let i = at.beach; i < at.jungle; i += 2) {
+    const r = rnd(), x = 1.5 + rnd() * 1.6;
+    if (r < 0.2) S(i, "rock" + (rnd() < 0.5 ? 0 : 1), x + 0.3);
+    else if (r < 0.36) S(i, "vfern", x, { ph: rnd() * 6 });
+    else if (r < 0.52) S(i, "vo_tuft" + (rnd() < 0.5 ? 0 : 1), x, { ph: rnd() * 6 });
+    else if (r < 0.62) palm(i, 2.2 + rnd() * 2.2);
+    else if (r < 0.68) S(i, "hibis", x + 0.2, { ph: rnd() * 6 });
+  }
+  for (let i = at.descent; i < at.grove; i += 3) for (const sd of [-1, 1]) {
+    const r = rnd();
+    if (r < 0.16) S(i, "lrock" + (rnd() < 0.5 ? 0 : 1), sd * (3.2 + rnd() * 3.5), { ph: rnd() * 6 });
+    else if (r < 0.22) S(i, "vent", sd * (2.6 + rnd() * 3), { ph: rnd() * 6 });
+    else if (r < 0.3) S(i, "vfern", sd * (1.6 + rnd() * 0.8), { ph: rnd() * 6 });
+  }
   // signs: bend chevrons on every proper bend (not in the tunnels, on the bridge or round the spiral)
   for (let i = 0; i < N; i++) {
     const c = segs[i].curve, p = segs[(i + N - 1) % N].curve, s6 = seg(i + 6);
