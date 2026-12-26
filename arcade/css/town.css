@@ -157,6 +157,15 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .t.hop > button { border-style: dashed; box-shadow: none; background: #fff6e2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 10px; cursor: pointer; min-height: 130px; text-align: center; }
 .t.hop b { padding: 0; font-size: 13px; } .t.hop small { font-size: 10.5px; font-weight: 800; color: var(--soft); }
 
+/* "Go inside" a place's room (rooms-all): a wide cream pill above the games, a drawn door, the room's name */
+.goin { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0 0 10px; padding: 6px 14px 6px 10px; border: 2.5px solid var(--ink); border-radius: 16px;
+  background: #fff6e2; box-shadow: 0 3px 0 var(--ink); color: var(--ink); text-decoration: none; }
+.goin span { flex: 1; min-width: 0; }
+.goin b { display: block; font-size: 14.5px; font-weight: 900; line-height: 1.1; }
+.goin small { display: block; font-size: 11px; font-weight: 800; color: var(--soft); margin-top: 1px; }
+.goin svg { flex: none; display: block; }
+.goin:active { transform: translateY(3px); box-shadow: none; }
+
 /* Edit town rows */
 .row { padding: 6px 0 4px; }
 .row h3 { margin: 0 0 6px; font-size: 15px; font-weight: 900; }

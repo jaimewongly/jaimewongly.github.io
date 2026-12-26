@@ -265,12 +265,24 @@
   const BRUSH = (px) => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><path d="M14,4 L20,10 L11,19 L5,13Z" fill="#bfe7e4" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><path d="M5,13 L3,21 L11,19" fill="#ffe08a" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>`;
   const nextStop = (id) => { const i = T.ORDER.indexOf(id); for (let k = 1; k <= T.ORDER.length; k++) { const n = T.ORDER[(i + k) % T.ORDER.length]; if (n !== "clock" && places[n].length) return n; } return null; };
 
+  // the rooms (room.html?b=<place>): a place with a room offers "Go inside" above its games (rooms-all wiring, 2026-12-26)
+  const ROOMS = { cottage: "My Room", castle: "Treasure Hall", booknook: "Reading Corner", station: "Waiting Room", bakery: "The Bakery",
+    harbour: "The Boathouse", fair: "Carousel Hall", observatory: "The Star Dome", windmill: "Conservatory", speedway: "The Garage" };
+  // which room a place opens, when it isn't the place's own id (Jaime 2026-12-26: by the Windmill it's the Conservatory).
+  // (rooms launch, Jaime 2026-12-27: "Let's put it all live") every building opens its refined room. The older
+  // house-style rooms stay in the repo, unlinked: deleting an entry here points a building back at its old room.
+  const ROOM_ID = { cottage: "cottage2", castle: "castle2", booknook: "booknook2", station: "station2", bakery: "bakery2", harbour: "harbour2",
+    fair: "fair2", observatory: "observatory2", windmill: "conservatory", speedway: "speedway2" };
+  const DOOR = `<svg viewBox="0 0 28 30" width="26" height="28" aria-hidden="true"><path d="M4,29 V12 C4,4 24,4 24,12 V29Z" fill="#f9dfb0" stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round"/>` +
+    `<path d="M8,29 V13 C8,8 20,8 20,13 V29Z" fill="#c48e58" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="20" r="1.6" fill="#7a4e32"/><path d="M2,29 H26" stroke="#7a4e32" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+  const goIn = (id) => (ROOMS[id] ? `<a class="goin" href="room.html?b=${ROOM_ID[id] || id}" aria-label="Go inside: ${esc(ROOMS[id])}">${DOOR}<span><b>Go inside</b><small>${esc(ROOMS[id])}</small></span>` +
+    `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : "");
   function placeBody(id) {
     if (id === "clock") return favBody();
     const p = T.PLACES[id], list = places[id];
     const hop = nextStop(id);
     return `<div class="sh">${T.icon(id, pick[id], 52, 52)}<div><h2 id="sheet-h">${esc(p.name)}</h2><p>${list.length} games · ${esc(p.sub)}</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
-      <ul class="grid">${list.map(tile).join("")}${wide() && hop ? `<li class="t hop"><button type="button" data-place="${hop}">${T.icon(hop, pick[hop], 44, 40)}<b>Next stop: ${esc(T.PLACES[hop].name)}</b><small>or ${verb()} any place on the map</small></button></li>` : ""}</ul>`;
+      ${goIn(id)}<ul class="grid">${list.map(tile).join("")}${wide() && hop ? `<li class="t hop"><button type="button" data-place="${hop}">${T.icon(hop, pick[hop], 44, 40)}<b>Next stop: ${esc(T.PLACES[hop].name)}</b><small>or ${verb()} any place on the map</small></button></li>` : ""}</ul>`;
   }
   function favBody() {
     const list = favGames();
