@@ -286,11 +286,13 @@ window.JUNGLE = (() => {
       const base = [BARK, "#a87248", "#b88052", "#aa744a", "#b27a4e"][v];
       g.fillStyle = base; g.fillRect(0, 0, 600, 1600);
       seed = 11 + v * 7;
-      g.fillStyle = "rgba(70,36,16,.14)"; g.fillRect(380, 0, 220, 1600);   // the trunk curving away into shade
+      // (Jaime: "a wall of short trees": no shaded side per panel any more, so the panels join into ONE trunk)
+      const gv = GROOVES[v] = [];
       for (let k = 0; k < 8; k++) {   // deep vertical grooves, with a lit ridge beside each one
         const x = 20 + k * 76 + rnd() * 26, ph = rnd() * 6;
+        gv.push([x + Math.sin(ph) * 14, 0]);
         g.beginPath(); g.moveTo(x, 0); for (let y = 0; y <= 1600; y += 40) g.lineTo(x + Math.sin(y / 170 + ph) * 14, y);
-        g.strokeStyle = BARKD; g.lineWidth = 12 + rnd() * 8; g.stroke();
+        g.strokeStyle = BARKD; g.lineWidth = gv[k][1] = 12 + rnd() * 8; g.stroke();
         g.beginPath(); g.moveTo(x + 15, 0); for (let y = 0; y <= 1600; y += 40) g.lineTo(x + 15 + Math.sin(y / 170 + ph) * 14, y);
         g.strokeStyle = BARKL; g.lineWidth = 5; g.stroke();
         for (let j = 0; j < 3; j++) { const y = 80 + rnd() * 1440, d = rnd() < 0.5 ? -1 : 1; g.beginPath(); g.moveTo(x + 8, y); g.lineTo(x + 34, y + d * 16); g.strokeStyle = "rgba(90,50,26,.45)"; g.lineWidth = 5; g.stroke(); }   // little slanting cracks between the grooves
@@ -321,6 +323,28 @@ window.JUNGLE = (() => {
       g.beginPath(); g.moveTo(0, 1600); for (let x = 0; x <= 600; x += 40) g.lineTo(x, 1548 + Math.sin(x / 50 + v) * 14); g.lineTo(600, 1600); g.closePath(); fs(g, MOSS, 0);
       for (let x = 20; x < 600; x += 46) { circ(g, x, 1552 + Math.sin(x / 50 + v) * 14, 14); g.fillStyle = MOSSD; g.fill(); }
     }, 1);
+  }
+  // THE GREAT TRUNK goes on up past the top of the screen (Jaime: "one tree you can't even see the top of"): above each
+  // bark panel, its grooves carry straight on up (drawn stretched, so only up-and-down things: grooves, lit ridges, long
+  // moss streaks, hanging vines, the odd root-vine climbing it)
+  const GROOVES = [];
+  function barkCol(v) {
+    return bake(600, 64, (g) => {
+      const base = [BARK, "#a87248", "#b88052", "#aa744a", "#b27a4e"][v];
+      g.fillStyle = base; g.fillRect(0, 0, 600, 400);
+      seed = 51 + v * 5;
+      for (const [x, lw] of GROOVES[v]) {
+        g.fillStyle = BARKD; g.fillRect(x - lw / 2, 0, lw, 400);
+        g.fillStyle = BARKL; g.fillRect(x + 15 - 2.5, 0, 5, 400);
+      }
+      for (let k = 0; k < 2; k++) {   // long moss streaks running down the bark
+        const x = 60 + rnd() * 480, w = 26 + rnd() * 30;
+        g.fillStyle = k ? MOSSD : MOSS; g.globalAlpha = 0.55; g.fillRect(x, 0, w, 400); g.globalAlpha = 1;
+        g.fillStyle = LEAFY; g.globalAlpha = 0.35; g.fillRect(x + w * 0.2, 0, w * 0.25, 400); g.globalAlpha = 1;
+      }
+      if (v % 2 === 0) { const x = 120 + rnd() * 360;   // a vine hanging down the trunk from far above
+        g.fillStyle = O; g.fillRect(x - 6, 0, 12, 400); g.fillStyle = v ? LEAF : LEAFL; g.fillRect(x - 3, 0, 6, 400); }
+    }, 0.5);
   }
   // the next turn of the spiral, passing over your head along the bark: the underside of its planks and beams, its railing,
   // lanterns hanging under it and a few vines (drawn over the bark panels, a turn's height above the road)
@@ -735,7 +759,7 @@ window.JUNGLE = (() => {
     if (hi > 0.02) { const off = px(mod(-skyX * 0.03, sky.w), DPR); g.globalAlpha = hi; for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(sky.hills, ox, horizon - sky.hlh + 2, sky.w, sky.hlh); } g.globalAlpha = 1; }
     // the tree rows sink as you climb (you're above the far trees in the canopy)
     // (art round 2: right down below the horizon by the top, so up there you look out OVER them)
-    const hy = horizon - sky.h + 2, sk = Math.pow(alt, 0.85) * sky.h;
+    const hy = horizon - sky.h + 2, sk = Math.pow(alt, 0.5) * sky.h;   // (sinking fast as soon as you start up the trunk: you're above them in no time)
     [0.08, 0.18, 0.36].forEach((sp, li) => {
       const L = sky.layers[li], off = px(mod(-skyX * sp, sky.w), DPR), dy = sk * (0.86 + li * 0.08);
       if (hy + dy >= horizon) return;   // sunk right out of sight
@@ -744,9 +768,9 @@ window.JUNGLE = (() => {
     const ground = rgb(mix(hex("#6fb85a"), hex("#cbe8d2"), clamp(alt * 2.5, 0, 1)));
     g.fillStyle = ground; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
     // up the tree: the treetops far below you (they show wherever there's only air beside the road), sinking as you climb
-    const da = clamp((alt - 0.12) * 4, 0, 1);
+    const da = clamp((alt - 0.03) * 6, 0, 1);
     if (da > 0.01) {
-      const e = Math.pow(alt, 0.85), END = [0.01, 0.1, 0.27, 0.48], SP_ = [0.04, 0.08, 0.15, 0.26];
+      const e = Math.pow(alt, 0.6), END = [0.01, 0.1, 0.27, 0.48], SP_ = [0.04, 0.08, 0.15, 0.26];
       g.globalAlpha = da;
       sky.down.forEach((L, k) => {
         const y = px(horizon + lerp(-H * 0.03 * (k + 1), H * END[k], e), DPR), off = px(mod(-skyX * SP_[k], sky.w), DPR);
@@ -764,8 +788,79 @@ window.JUNGLE = (() => {
     const fa = clamp(1 - alt * 1.6, 0, 1) * (1 - 0.92 * GTS.open);
     if (fa > 0.02) { const off = px(mod(-skyX * 0.5, sky.w), DPR), fy = -sky.fh * (1 - fa) * 0.9; for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(sky.fringe, ox, fy, sky.w, sky.fh); } }
     drawGreatTree(g, W, H, horizon, t, skyX);   // the great tree, towering over the jungle (the canopy opens up as you near it)
+    drawTrunk(g, W, H, horizon, t, DPR);   // up the spiral: the great trunk itself, filling the inside of the bend
   }
-  function drawHaze(g, W, H, horizon) { if (sky) { g.globalAlpha = 0.6 + (1 - alt) * 0.4; g.drawImage(sky.haze, -20, horizon - H * 0.07, W + 40, sky.hh); g.globalAlpha = 1; } }
+  // THE GREAT TRUNK, up close (Jaime: "one tree you can't even see the top of that you're driving beside", like the planet
+  // you circle filling one side of the screen). While you're on the spiral, one colossal round trunk fills the whole inside
+  // of the bend, from below the road to past the top of the screen: deep grooves that bunch up as it curves away round the
+  // bend (and slide towards you as you drive), moss streaks, vines, beetles' round windows, and the turns of the spiral
+  // road above you wrapping round it, one over another. Its far edge sits where the road ahead disappears round it.
+  const LIMB = { cx: 0, cy: 0, cw: 0, n: 0, x: null, y: 0, w: 0, a: 0 };
+  function drawTrunk(g, W, H, horizon, t, DPR) {
+    const R = window.__racer, me = R && R.player && R.player();
+    const seen = LIMB.n > 0; LIMB.n = 0;
+    if (!me || !TR) return;
+    const st = TR.stretch, i = TR.at(me.z).i;
+    const want = i >= st.spiral && i < st.top ? clamp((i - st.spiral - 4) / 22, 0, 1) * clamp((st.top - 4 - i) / 26, 0, 1) : 0;   // (gone by the crown's lookout)
+    LIMB.a += (want - LIMB.a) * 0.2; if (want === 0 && LIMB.a < 0.02) LIMB.a = 0;
+    if (LIMB.a <= 0) { LIMB.x = null; return; }
+    if (seen) { const tx = clamp(LIMB.cx + W * 0.17, W * 0.46, W * 0.6);
+      if (LIMB.x == null) { LIMB.x = tx; LIMB.y = LIMB.cy; LIMB.w = LIMB.cw; }
+      else { LIMB.x += (tx - LIMB.x) * 0.25; LIMB.y += (LIMB.cy - LIMB.y) * 0.25; LIMB.w += (LIMB.cw - LIMB.w) * 0.25; } }
+    if (LIMB.x == null) return;
+    const lx = LIMB.x, ly = LIMB.y, sF = Math.max(0.0015, LIMB.w / 1300), hz = ly - 1000 * sF;
+    g.globalAlpha = LIMB.a;
+    // the bark: a cylinder, its surface angle th (0 right beside you .. PI/2 its far edge), x = lx * sin(th)
+    g.fillStyle = BARK; g.fillRect(-2, -2, lx + 2, H + 4);
+    const gr = g.createLinearGradient(0, 0, lx, 0);
+    gr.addColorStop(0, "rgba(255,226,180,.10)"); gr.addColorStop(0.45, "rgba(90,50,24,0)"); gr.addColorStop(0.82, "rgba(70,36,16,.08)"); gr.addColorStop(1, "rgba(52,26,12,.3)");
+    const NG = 30, D = Math.PI / 2 / NG, ph = mod(me.z / 900, 1);   // the grooves slide out from its far edge towards you
+    for (let k = -1; k <= NG; k++) {
+      const th = (k + 1 - ph) * D; if (th <= 0 || th >= Math.PI / 2) continue;
+      const x = lx * Math.sin(th), c = Math.cos(th), id = Math.floor(me.z / 900) - k, hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5; return v - Math.floor(v); };
+      const gw = Math.max(1.5, (26 + hsh(id) * 18) * c * W / 844);
+      g.fillStyle = BARKD; g.fillRect(x - gw / 2, -2, gw, H + 4);
+      g.fillStyle = "#6e4428"; g.fillRect(x - gw / 2, -2, Math.max(1, gw * 0.3), H + 4);
+      g.fillStyle = BARKL; g.fillRect(x + gw * 0.6, -2, Math.max(1, gw * 0.4), H + 4);
+      if (hsh(id * 1.7) < 0.22) { const mw = (30 + hsh(id * 3.1) * 40) * c * W / 844; g.fillStyle = MOSS; g.globalAlpha = LIMB.a * 0.6; g.fillRect(x + gw, -2, mw, H + 4); g.fillStyle = LEAFY; g.globalAlpha = LIMB.a * 0.35; g.fillRect(x + gw + mw * 0.2, -2, mw * 0.25, H + 4); g.globalAlpha = LIMB.a; }
+      if (hsh(id * 2.3) < 0.14) { const vx = x + gw * 2.5; g.fillStyle = O; g.fillRect(vx - 4 * c, -2, Math.max(1.5, 8 * c), hz + (ly - hz) * 0.2); g.fillStyle = LEAF; g.fillRect(vx - 2 * c, -2, Math.max(1, 4 * c), hz + (ly - hz) * 0.2); }
+      if (hsh(id * 4.9) < 0.16) {   // a beetle's round window, lit from inside
+        const r = (20 + hsh(id * 5.3) * 10) * W / 844 * (0.6 + 0.4 * c), wy = H * (0.1 + hsh(id * 6.1) * 0.22);
+        g.beginPath(); g.ellipse(x + gw * 3, wy, r * c + 1, r, 0, 0, Math.PI * 2); g.fillStyle = "#5c3a26"; g.fill(); g.strokeStyle = O; g.lineWidth = 3 * c + 1; g.stroke();
+        g.beginPath(); g.ellipse(x + gw * 3, wy, r * 0.72 * c + 0.5, r * 0.72, 0, 0, Math.PI * 2); g.fillStyle = "#ffe08a"; g.fill();
+        g.fillStyle = WOODD; g.fillRect(x + gw * 3 - r * 0.72 * c, wy - 1.5, r * 1.44 * c, 3); g.fillRect(x + gw * 3 - 1.5 * c, wy - r * 0.72, 3 * c, r * 1.44);
+        const q = 0.75 + 0.25 * Math.sin(t * 2.4 + id), rad = r * 2.2 * q; g.globalAlpha = LIMB.a * 0.7; g.drawImage(LGLOW, x + gw * 3 - rad, wy - rad, rad * 2, rad * 2); g.globalAlpha = LIMB.a; }
+    }
+    g.fillStyle = gr; g.fillRect(-2, -2, lx + 2, H + 4);
+    // the turns of the spiral above you: each wraps round the trunk, low at its far edge and sweeping up towards you
+    const sAt = (x) => sF * (1 + 5 * Math.pow(1 - x / lx, 1.6));
+    for (let n = 0; n < 4; n++) {
+      if ((TR.at(me.z).climb || 0) > 0.84 - n * 0.16) break;
+      const Hw = 1008 + 2280 * n, pts = [];
+      for (let q = 0; q <= 16; q++) { const x = lx * (1 - q / 16), sc = sAt(x); pts.push([x, hz + (1000 - Hw) * sc, sc]); }
+      if (pts[0][1] < 0) break;
+      const deck = (k0, k1, col) => { g.beginPath(); pts.forEach(([x, y, sc], q) => (q ? g.lineTo(x, y + k0 * sc) : g.moveTo(x, y + k0 * sc))); for (let q = pts.length - 1; q >= 0; q--) g.lineTo(pts[q][0], pts[q][1] + k1 * pts[q][2]); g.closePath(); g.fillStyle = col; g.fill(); };
+      deck(0, 600, "rgba(52,26,12,.16)");   // its shadow on the bark
+      g.beginPath(); pts.forEach(([x, y, sc], q) => (q ? g.lineTo(x, y - 700 * sc) : g.moveTo(x, y - 700 * sc))); g.strokeStyle = O; g.lineWidth = Math.max(2, 18 * pts[8][2]); g.stroke();
+      g.strokeStyle = WOOD; g.lineWidth = Math.max(1.5, 12 * pts[8][2]); g.stroke();   // its railing
+      for (let q = 1; q < pts.length; q += 2) { const [x, y, sc] = pts[q]; g.fillStyle = WOODD; g.fillRect(x - 30 * sc, y - 720 * sc, 60 * sc, 600 * sc); g.strokeStyle = O; g.lineWidth = Math.max(1, 8 * sc); g.strokeRect(x - 30 * sc, y - 720 * sc, 60 * sc, 600 * sc); }
+      deck(-200, 220, "#a5744a"); deck(150, 280, BEAM0);
+      for (const k0 of [-200, 280]) { g.beginPath(); pts.forEach(([x, y, sc], q) => (q ? g.lineTo(x, y + k0 * sc) : g.moveTo(x, y + k0 * sc))); g.strokeStyle = O; g.lineWidth = Math.max(1.5, 10 * pts[8][2]); g.stroke(); }
+      for (let q = 1; q < pts.length; q += 2) { const [x, y, sc] = pts[q];
+        if (q % 4 === 1) { const yy = y + 600 * sc, rr2 = 130 * sc; g.fillStyle = O; g.fillRect(x - 6 * sc, y + 280 * sc, 12 * sc, 220 * sc); g.beginPath(); g.ellipse(x, yy, rr2, rr2 * 0.9, 0, 0, Math.PI * 2); g.fillStyle = LAMPC[(q + n) % 4]; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(1, 10 * sc); g.stroke();
+          const qq = 0.8 + 0.2 * Math.sin(t * 2.6 + q + n), rad = rr2 * 3.4 * qq; g.globalAlpha = LIMB.a * 0.75; g.drawImage(LGLOW, x - rad, yy - rad, rad * 2, rad * 2); g.globalAlpha = LIMB.a; } }
+    }
+    // its far edge: a dark rim where it curves out of sight, a lit line of bark along it
+    // (a knobbly edge: bark ridges and burls standing out against the sky, sliding round with the grooves)
+    const edge = (y) => lx + W * (0.006 * Math.sin(y / 23 + me.z / 700) + 0.01 * Math.max(0, Math.sin(y / 61 - me.z / 1300)) ** 3);
+    g.beginPath(); g.moveTo(lx - W * 0.03, -4); for (let y = -4; y <= H + 4; y += 6) g.lineTo(edge(y), y); g.lineTo(lx - W * 0.03, H + 4); g.closePath();
+    g.fillStyle = "#7a4c2e"; g.fill();
+    g.beginPath(); for (let y = -4; y <= H + 4; y += 6) (y < 0 ? g.moveTo(edge(y), y) : g.lineTo(edge(y), y)); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+    g.globalAlpha = 1;
+  }
+  function drawHaze(g, W, H, horizon) { if (sky) { g.globalAlpha = 0.6 + (1 - alt) * 0.4;
+    const x0 = LIMB.x == null ? -20 : lerp(-20, LIMB.x - 30, LIMB.a);   // (not over the great trunk: it's right beside you)
+    g.drawImage(sky.haze, 0, 0, sky.haze.width, sky.haze.height, x0, horizon - H * 0.07, W + 20 - x0, sky.hh); g.globalAlpha = 1; } }
 
   // ---------- the road ----------
   const FLOOR = ["#7cc65e", "#72bc56"], ROAD = ["#dcbf8e", "#d3b483"], KERB = ["#f0574a", "#fffaf3"], VERGE = "#5fae4e", PAINT = "#fffaf3",
@@ -860,6 +955,7 @@ window.JUNGLE = (() => {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone, k5 = Math.floor(i / 5) % 2;
     const o = Math.max(0.6 / Math.max(1, w1), 0.014);
     if (z === "trunk" || z === "top") {   // the spiral: the trunk's foot inside, a plank road, and outside NOTHING but air
+      if (w2 > 0.5 && (LIMB.n === 0 || x2 - w2 * 1.2 > LIMB.cx)) { LIMB.cx = x2 - w2 * 1.2; LIMB.cy = y2; LIMB.cw = w2; LIMB.n++; }   // where the road ahead bends out of sight round the trunk (the great trunk's far edge is just past it)
       // (art round 2: the treetops far below show through, js sky; just off the forest floor it's still ground)
       if (s.alt < 0.03) { g.fillStyle = FLOOR[k5]; g.fillRect(0, y2, W, y1 - y2); }
       else poly(g, -20, y1, x1 - w1 * 1.2, y1, x2 - w2 * 1.2, y2, -20, y2, "#7a4e30");
@@ -936,7 +1032,7 @@ window.JUNGLE = (() => {
   }
   // the big pieces you drive under fade out smoothly just before they'd sweep past the camera (no popping)
   const FADE = { vines0: 1, vines1: 1, rootgate: 1, crowngate: 1, tbranch0: 1, tbranch1: 1 };
-  const UP_H = 0.42;   // the next turn of the spiral, overhead on the bark (in bark-panel widths up)
+  const UP_H = 0.42, TURN = 0.95;   // the next turn of the spiral, overhead on the bark (in bark-panel widths up)
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
     if (FADE[k]) {
@@ -973,9 +1069,18 @@ window.JUNGLE = (() => {
     if (k === "shelf") { if (sy - ww * 2.4 < clip) draw(SP.shelf, sx, sy - ww * 1.3, ww, clip == null ? null : clip); return true; }   // up on the bark
     if (k.length === 5 && k.startsWith("bark")) {
       if (ww < 3) return true;
-      draw(SP[k], sx, sy + ww * 0.02, ww, clip);
-      if (GLOWS[k]) glows(g, GLOWS[k], sx, sy + ww * 0.02, ww, 600, 1600, clip, t, sp.ph);
-      if (sp.up) { const uy = sy + ww * 0.02 - ww * UP_H; draw(SP.uproad, sx, uy, ww, clip); glows(g, GLOWS.uproad, sx, uy, ww, 600, 300, clip, t, sp.ph); }
+      const by = sy + ww * 0.02, top = by - ww * 1600 / 600;
+      draw(SP[k], sx, by, ww, clip);
+      if (top > 0 && (ww > 40 || LIMB.a < 0.9)) { const c = SP["barkcol" + k[4]], im = A.pick(c, ww * DPR); g.drawImage(im, sx - ww / 2, -2, ww, top + 3); }   // and on up, out of sight
+      if (GLOWS[k]) glows(g, GLOWS[k], sx, by, ww, 600, 1600, clip, t, sp.ph);
+      if (sp.up) for (let n = 0; n < 4; n++) {   // the turns of the spiral above you, one over another, up and up
+        if (sp.climb > 0.84 - n * 0.16) break;
+        const uy = by - ww * (UP_H + n * TURN); if (uy < -ww * 0.1) break;
+        draw(SP.uproad, sx, uy, ww, clip); glows(g, GLOWS.uproad, sx, uy, ww, 600, 300, clip, t, sp.ph + n);
+      }
+      if (ww < 260) {   // the trunk rounding away from you into shade, further round the bend (its far edge darkest)
+        g.fillStyle = "#3e2414"; g.globalAlpha = 0.34 * clamp((260 - ww) / 230, 0, 1) ** 1.4;
+        g.fillRect(sx - ww / 2, -2, ww, Math.min(by, clip == null ? by : clip) + 2); g.globalAlpha = 1; }
       return true;
     }
     if (k === "canopy0" || k === "canopy1") {
@@ -1095,7 +1200,7 @@ window.JUNGLE = (() => {
     SPR = SP; SP.greattree = A.mips(greatTree());
     const M = A.mips;
     for (let v = 0; v < 3; v++) { SP["leaf" + v] = M(bigLeaf(v)); SP["jtree" + v] = M(jungleTree(v)); SP["jfalls_" + v] = M(falls(v)); }
-    for (let v = 0; v < 5; v++) SP["bark" + v] = M(barkPanel(v));
+    for (let v = 0; v < 5; v++) { SP["bark" + v] = M(barkPanel(v)); SP["barkcol" + v] = M(barkCol(v)); }
     SP.uproad = M(upRoad()); SP.tbranch0 = M(treeBranch(0)); SP.tbranch1 = M(treeBranch(1)); SP.crowngate = M(crownGate()); SP.lpost = M(lampPost()); SP.hsign0 = M(heightSign(0)); SP.hsign1 = M(heightSign(1));
     for (let k = 0; k < 2; k++) { SP["canopy" + k] = M(canopy(k)); for (let f = 0; f < 3; f++) SP["vines" + k + "_" + f] = M(vines(k, f)); }
     SP.fern = M(fern()); SP.mush0 = M(mushrooms(0)); SP.mush1 = M(mushrooms(1)); SP.glowmush = M(glowMush()); SP.gflower = M(glowFlower()); SP.root = M(rootArt());
