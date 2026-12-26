@@ -140,10 +140,9 @@
     if (vividOn) SCENE.vividAll(SP);
     for (const k in SP) markVivid(SP[k]);
     baked = true;
-    for (const tr of TRACKS) {   // the menu card pictures: bake each world in turn, take its card, let it go again
-      loadTheme(tr.theme); const th = THEMES[tr.theme];
-      try { CARD[tr.id] = th && th.card ? th.card(200, 112, SP).toDataURL() : ""; } catch (e) { CARD[tr.id] = ""; }
-    }
+    // the menu card pictures: a real in-game view of each course at its showpiece spot, baked once into img/cards/
+    // (racer/tools/card_shots.py; re-run it after an art pass). The old hand-drawn sketch (th.card) is only a fallback.
+    for (const tr of TRACKS) CARD[tr.id] = `img/cards/${tr.id}.webp`;
     loadTheme(T.theme);   // the chosen track's world, ready for the menu and the race
   }
   // ---------- one world's pictures at a time ----------
@@ -171,7 +170,17 @@
     }
     for (const k in fresh) markVivid(fresh[k]);
   }
-  const CARD = {};
+  const CARD = {}, SKETCH = {};
+  function sketchCard(id) {   // a picture file didn't load (offline before it was kept?): draw the world's little sketch instead
+    if (id in SKETCH) return SKETCH[id];
+    const tr = TRACKS.find((t) => t.id === id); let url = "";
+    if (tr) {
+      loadTheme(tr.theme); const th = THEMES[tr.theme];
+      try { url = th && th.card ? th.card(200, 112, SP).toDataURL() : ""; } catch (e) { url = ""; }
+      loadTheme(T.theme);
+    }
+    return (SKETCH[id] = url);
+  }
 
   // the friends' drawings: a face for menus, and the back of the head for the kart
   const FACE = {}, BACK = {};
@@ -1293,9 +1302,13 @@
   function openTracks() {
     show("tracks");
     $("trackList").innerHTML = TRACKS.map((tr) => `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === T.id}">` +
-      `<span class="pic">${CARD[tr.id] ? `<img alt="" src="${CARD[tr.id]}">` : ""}</span><span class="tn">${tr.name}</span>` +
+      `<span class="pic">${CARD[tr.id] ? `<img alt="" src="${CARD[tr.id]}" width="500" height="280" decoding="async">` : ""}</span><span class="tn">${tr.name}</span>` +
       `<span class="tb">${tr.blurb || ""}</span><span class="tt">${best[tr.id] ? "Best " + fmtTime(best[tr.id]) : "No time yet"}</span></button>`).join("");
     $("trackList").querySelectorAll(".trk").forEach((b) => b.addEventListener("click", () => { opts.track = b.dataset.id; save(); startRace(); }));
+    $("trackList").querySelectorAll(".trk .pic img").forEach((im) => im.addEventListener("error", () => {
+      const id = im.closest(".trk").dataset.id, url = sketchCard(id);
+      if (url) im.src = url; else im.remove();
+    }, { once: true }));
     const cur = $("trackList").querySelector('[aria-pressed="true"]'); if (cur && !coarse) cur.focus();
   }
   $("trBack").addEventListener("click", () => (window.CUP ? CUP.modes() : openMenu()));
