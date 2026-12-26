@@ -466,9 +466,7 @@
       `<rect x="${xx - 12}" y="224" width="24" height="9" rx="4.5" fill="#4a4a48" ${S(1.3)}/>` +
       `<g class="${anim(api, "bn2-lamp1")}"><circle cx="${xx - 6}" cy="228.5" r="3.2" fill="#d9574a"/></g><g class="${anim(api, "bn2-lamp2")}"><circle cx="${xx + 6}" cy="228.5" r="3.2" fill="#d9574a"/></g>`;
     // ---- a woven runner in front of the bench, and a pair of cowboy boots left on it ----
-    p += `<path d="M44,${FL + 46} H262 L276,${FL + 100} H30Z" fill="#b8643e" ${S(1.8)}/><path d="M54,${FL + 52} H252 L262,${FL + 94} H44Z" fill="#d9b878"/><path d="M64,${FL + 58} H242 L250,${FL + 88} H56Z" fill="#4f6688"/>` +
-      [0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${84 + i * 24},${FL + 73} l7,-7 l7,7 l-7,7Z" fill="${i % 2 ? "#d9b878" : "#c96a5a"}"/>`).join("") +
-      Array.from({ length: 14 }, (_, i) => `<path d="M${36 + i * 18},${FL + 100} v5" stroke="#efe4cc" stroke-width="1.6"/>`).join("");
+    p += keep(stRunner(153, FL + 73, 218, 246, 54));
     // cowboy boots: a shaft with a scalloped top and a V notch, a two-tone upper with a stitched flourish, a pull loop,
     // a pointed toe with a stitched toe cap, a slanted stacked heel and a sole edge
     const boot = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(1.12)">` +
@@ -881,6 +879,8 @@
     d += `<path d="M-10,140 C60,138 200,140 310,138 V160 H-10Z" fill="#4f6a52"/>` + [[24, 144], [130, 146], [232, 144], [286, 146]].map(([x, y]) => tuft(x, y, 1, "#6e8a52")).join("");
     return d;
   }
+  // the station's woven runner (the shared rug kit, REFINED.md "Rugs"): the waiting room and the carriage aisle use the same one
+  const stRunner = (cx, cy, wFar, wNear, h, depth) => R.refined.rug({ style: "runner", cx, cy, wFar, wNear, h, depth: depth || (wFar + wNear) / 2 * .4, bw: 9, pal: R.refined.P.rugs.navy });
   function piece(i, trip) {
     const x0 = i * SEG, g = (s) => `<g transform="translate(${x0} 0)">${s}</g>`;
     const ground = (c = "#9fd68f") => `<path d="M0,128 C80,120 200,124 300,126 V160 H0Z" fill="${c}"/><path d="M0,140 C80,136 200,138 300,140 V160 H0Z" fill="#3a2a1a" opacity=".06"/>` +
@@ -1085,8 +1085,7 @@
         `<path d="M260,378 C262,372 280,370 292,378Z" fill="#7d97b5" ${S(1.3)}/><path d="M264,376 C272,373 282,373 290,377" fill="none" stroke="#efe4cc" stroke-width="1" stroke-dasharray="2 1.6"/>` +
         `<path d="M250,402 L246,378 H306 L302,402Z" fill="#c99a5e" ${S(1.8)}/>` + [0, 1, 2].map((r) => Array.from({ length: 8 }, (_, c) => { const xx = 249 + c * 7 + (r % 2) * 3.5 + r * .6; return xx + 5 < 304 - r ? `<rect x="${xx.toFixed(1)}" y="${383 + r * 6}" width="5.4" height="4" rx="2" fill="${(r + c) % 2 ? "#b8864a" : "#dcb478"}"/>` : ""; }).join("")).join("") +
         `<rect x="244" y="376" width="64" height="5" rx="2.5" fill="#dcb478" ${S(1.4)}/>` + Array.from({ length: 11 }, (_, q) => `<path d="M${247 + q * 5.6},377 l2.2,3.4" stroke="#a8834f" stroke-width="1"/>`).join("") +
-        `<path d="M150,402 H210 L226,440 H134Z" fill="#b8643e" ${S(1.8)}/><path d="M156,405 H204 L218,437 H142Z" fill="#d4a843"/><path d="M160,408 H200 L212,434 H148Z" fill="#4f6688"/>` +
-        [[180, 414, 5], [176, 426, 6], [184, 426, 6], [180, 421, 3]].map(([x, y, r], q) => `<path d="M${x},${y - r} l${r},${r} l${-r},${r} l${-r},${-r}Z" fill="${q === 3 ? "#efe4cc" : "#b85a4a"}"/>`).join("") +
+        stRunner(180, 421, 60, 92, 38, 110) +
         `</svg>`) + `<button type="button" class="st-skip" id="st-skip">Skip ahead</button>`;
       host.fit($("st-stage"), $("st-stage").querySelector("svg"), { w: 360, h: 440, maxH: 630 });
       $("st-panel").innerHTML = `<p class="st-msg" id="st-msg">Off we go! Next stop: ${trip.place}</p>`;
