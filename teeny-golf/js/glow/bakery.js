@@ -42,6 +42,12 @@
     ctx.fillStyle = C.wheat; for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(2 + i * 4, s * 3, 3, 1.6, s * 0.5, 0, TAU); ctx.fill(); ctx.lineWidth = lw * 0.5; ctx.strokeStyle = OUT; ctx.stroke(); }
     ctx.restore();
   }
+  function basket(ctx, x, y, lw) {   // 44 x 36: a bread basket, drawn whole (the sprite's baguette tops are cut off by its own frame)
+    for (const [dx, a] of [[15, -0.38], [29, 0.42]]) { ctx.save(); ctx.translate(x + dx, y + 22); ctx.rotate(a); ctx.beginPath(); ctx.roundRect(-4, -20, 8, 23, 4); ctx.fillStyle = '#e3a452'; ctx.fill(); ink(ctx, lw); ctx.beginPath(); ctx.moveTo(-2, -15); ctx.lineTo(2, -17); ctx.moveTo(-2, -10); ctx.lineTo(2, -12); ctx.lineWidth = lw * 0.8; ctx.strokeStyle = '#fff6e0'; ctx.stroke(); ctx.restore(); }
+    circ(ctx, x + 22, y + 13, 7.5); ctx.fillStyle = '#f4c67e'; ctx.fill(); ink(ctx, lw);
+    ctx.beginPath(); ctx.moveTo(x + 2, y + 18); ctx.lineTo(x + 42, y + 18); ctx.lineTo(x + 37, y + 34); ctx.quadraticCurveTo(x + 22, y + 37, x + 7, y + 34); ctx.closePath(); ctx.fillStyle = '#d9a05c'; ctx.fill(); ink(ctx, lw);
+    ctx.strokeStyle = '#b97f3e'; ctx.lineWidth = lw * 0.7; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x + 8 + i * 8, y + 25); ctx.quadraticCurveTo(x + 11 + i * 8, y + 22, x + 14 + i * 8, y + 25); ctx.stroke(); }
+  }
   function dust(ctx, x, y, r, n) { ctx.fillStyle = 'rgba(255,250,241,.9)'; for (let i = 0; i < n; i++) { const a = r() * TAU, d = r() * 14; circ(ctx, x + Math.cos(a) * d * 1.4, y + Math.sin(a) * d, 0.8 + r() * 1.8); ctx.fill(); } }
 
   KIT_ART.glow.bakery = {
@@ -59,7 +65,7 @@
       // the kitchen things, biggest first, each where it fits; order varies per hole
       const S = (k, s, ax, ay) => (x, y) => api.sp(ctx, T, k, x + ax * s, y + ay * s, s);
       const big = [
-        [57, 31, S('loaf', 0.62, 45, 48)], [34, 40, S('flour-sack', 0.7, 24, 52)], [40, 30, S('bread-basket', 0.62, 32, 24)],
+        [57, 31, S('loaf', 0.62, 45, 48)], [34, 40, S('flour-sack', 0.7, 24, 52)], [44, 36, (x, y) => basket(ctx, x, y, lw)],
         [33, 27, S('egg-bowl', 0.75, 22, 18)], [60, 44, (x, y) => rack(ctx, x, y, lw, r)], [28, 31, S('mitt', 0.7, 20, 22)],
       ];
       for (let i = big.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [big[i], big[j]] = [big[j], big[i]]; }
@@ -79,10 +85,9 @@
       const path = (k) => { ctx.beginPath(); for (let i = 0; i <= 48; i++) { const a = (i / 48) * TAU, w = 1 - 0.05 * (0.5 + 0.5 * Math.sin(a * 6 + s.x)); ctx[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rx * w * k, cy + Math.sin(a) * ry * w * k); } ctx.closePath(); };
       if (!s.r) { ctx.beginPath(); ctx.rect(s.x, s.y, s.w, s.h); ctx.clip(); }
       path(1.04); ctx.fillStyle = 'rgba(255,250,241,.55)'; ctx.fill();   // the dusty edge
-      const g = ctx.createRadialGradient(cx - rx * 0.25, cy - ry * 0.3, 2, cx, cy, Math.max(rx, ry)); g.addColorStop(0, '#ffffff'); g.addColorStop(0.7, C.flour); g.addColorStop(1, C.flourLo);
-      path(0.94); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = px(1.2); ctx.strokeStyle = 'rgba(200,170,130,.55)'; ctx.stroke();
-      ctx.strokeStyle = 'rgba(214,190,150,.6)'; ctx.lineWidth = px(1.2);   // a few soft drifts across the top
-      for (let i = 0; i < 3; i++) { const yy = cy - ry * 0.35 + i * ry * 0.32; ctx.beginPath(); ctx.ellipse(cx + (r() - 0.5) * rx * 0.3, yy, rx * (0.5 - i * 0.1), ry * 0.12, 0, 3.4, 6.0); ctx.stroke(); }
+      const g = ctx.createRadialGradient(cx - rx * 0.25, cy - ry * 0.3, 2, cx, cy, Math.max(rx, ry)); g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, C.flour); g.addColorStop(1, '#f3e8d6');
+      path(0.94); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = px(1); ctx.strokeStyle = 'rgba(200,170,130,.3)'; ctx.stroke();
+      ctx.fillStyle = 'rgba(214,190,150,.45)'; for (let i = 0; i < 26; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 0.85; circ(ctx, cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d, 0.6 + r() * 0.8); ctx.fill(); }   // tiny specks
       ctx.fillStyle = 'rgba(255,255,255,.95)'; for (let i = 0; i < 18; i++) { const a = r() * TAU, d = 0.98 + r() * 0.1; circ(ctx, cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d, 0.8 + r() * 1.4); ctx.fill(); }
       ctx.restore();
       return true;
