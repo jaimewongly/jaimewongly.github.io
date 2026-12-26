@@ -207,24 +207,31 @@
   ];
 
   // the conductor: a black bear in a striped engineer's cap and a red ascot, head and shoulders, centred at x, chin at y
+  // the conductor: a black bear (house chibi) with round ears on top, a tan muzzle and a striped engineer's cap that sits
+  // on his crown BETWEEN his ears; blue jacket, red ascot, a waving paw
   function conductor(api, x, y) {
-    const F = "#4a3c3a", M = "#e8c79a";
+    const F = "#3e3432", M = "#d9b88a", IN = "#6e5a52";
     let cap = "";
-    for (let i = 0; i < 5; i++) cap += `<path d="M${x - 26 + i * 13},${y - 74} V${y - 54}" stroke="#fffdf8" stroke-width="4.5"/>`;
+    for (let i = 0; i < 4; i++) cap += `<path d="M${x - 12 + i * 8},${y - 70} V${y - 54}" stroke="#efe4cc" stroke-width="3.4"/>`;
     return `<path d="M${x - 40},${y + 46} C${x - 40},${y + 12} ${x - 24},${y + 2} ${x},${y + 2} C${x + 24},${y + 2} ${x + 40},${y + 12} ${x + 40},${y + 46}Z" fill="#3f5aa6" ${S(2.4)}/>` +
-      `<path d="M${x - 12},${y + 2} L${x},${y + 16} L${x + 12},${y + 2}" fill="#fffdf8" ${S(2)}/><path d="M${x - 11},${y + 4} C${x - 4},${y + 12} ${x + 4},${y + 12} ${x + 11},${y + 4} L${x + 6},${y + 26} L${x},${y + 18} L${x - 6},${y + 26}Z" fill="#e5534b" ${S(2)}/>` +
-      `<circle cx="${x - 12}" cy="${y + 30}" r="2.6" fill="#ffe08a" ${S(1.2)}/><circle cx="${x + 12}" cy="${y + 30}" r="2.6" fill="#ffe08a" ${S(1.2)}/>` +
-      `<circle cx="${x - 25}" cy="${y - 52}" r="10" fill="${F}" ${S(2.4)}/><circle cx="${x + 25}" cy="${y - 52}" r="10" fill="${F}" ${S(2.4)}/><circle cx="${x - 25}" cy="${y - 52}" r="4.5" fill="#8a6a62"/><circle cx="${x + 25}" cy="${y - 52}" r="4.5" fill="#8a6a62"/>` +
-      `<ellipse cx="${x}" cy="${y - 24}" rx="31" ry="27" fill="${F}" ${S(2.6)}/><ellipse cx="${x}" cy="${y - 14}" rx="14" ry="10" fill="${M}" ${S(2)}/><ellipse cx="${x}" cy="${y - 18}" rx="5" ry="3.6" fill="${INK}"/>` +
-      `<path d="M${x - 4},${y - 10} Q${x},${y - 6} ${x + 4},${y - 10}" fill="none" ${S(1.8)}/><circle cx="${x - 12}" cy="${y - 28}" r="3.4" fill="#fffdf8"/><circle cx="${x + 12}" cy="${y - 28}" r="3.4" fill="#fffdf8"/>` +
-      `<circle cx="${x - 12}" cy="${y - 28}" r="2.2" fill="${INK}"/><circle cx="${x + 12}" cy="${y - 28}" r="2.2" fill="${INK}"/><ellipse cx="${x - 21}" cy="${y - 16}" rx="5" ry="3" fill="#ff9fb3" opacity=".8"/><ellipse cx="${x + 21}" cy="${y - 16}" rx="5" ry="3" fill="#ff9fb3" opacity=".8"/>` +
-      // the striped engineer's cap with its peak
-      `<path d="M${x - 30},${y - 52} C${x - 32},${y - 78} ${x + 32},${y - 78} ${x + 30},${y - 52}Z" fill="#5f7fd0"/>${cap}<path d="M${x - 30},${y - 52} C${x - 32},${y - 78} ${x + 32},${y - 78} ${x + 30},${y - 52}Z" fill="none" ${S(2.4)}/>` +
-      `<path d="M${x - 32},${y - 52} C${x - 14},${y - 46} ${x + 14},${y - 46} ${x + 34},${y - 52} C${x + 30},${y - 44} ${x - 28},${y - 42} ${x - 32},${y - 52}Z" fill="#3f5aa6" ${S(2.2)}/>` +
+      `<path d="M${x - 12},${y + 2} L${x},${y + 16} L${x + 12},${y + 2}" fill="#f5ecd6" ${S(2)}/><path d="M${x - 11},${y + 4} C${x - 4},${y + 12} ${x + 4},${y + 12} ${x + 11},${y + 4} L${x + 6},${y + 26} L${x},${y + 18} L${x - 6},${y + 26}Z" fill="#c45a4a" ${S(2)}/>` +
+      `<circle cx="${x - 12}" cy="${y + 30}" r="2.6" fill="#c9a050" ${S(1.2)}/><circle cx="${x + 12}" cy="${y + 30}" r="2.6" fill="#c9a050" ${S(1.2)}/>` +
+      // round ears high on the sides of the head, drawn first so the head overlaps their bottoms
+      `<circle cx="${x - 27}" cy="${y - 46}" r="11" fill="${F}" ${S(2.4)}/><circle cx="${x + 27}" cy="${y - 46}" r="11" fill="${F}" ${S(2.4)}/><circle cx="${x - 27}" cy="${y - 46}" r="5.4" fill="${IN}"/><circle cx="${x + 27}" cy="${y - 46}" r="5.4" fill="${IN}"/>` +
+      `<ellipse cx="${x}" cy="${y - 24}" rx="34" ry="29" fill="${F}" ${S(2.6)}/>` +
+      // the muzzle and nose: a bear's broad tan snout
+      `<ellipse cx="${x}" cy="${y - 11}" rx="17" ry="12" fill="${M}" ${S(2)}/><path d="M${x - 6},${y - 17} C${x - 6},${y - 21} ${x + 6},${y - 21} ${x + 6},${y - 17} C${x + 6},${y - 13} ${x - 6},${y - 13} ${x - 6},${y - 17}Z" fill="${INK}"/>` +
+      `<path d="M${x},${y - 14} V${y - 9} M${x - 5},${y - 6} Q${x},${y - 3} ${x + 5},${y - 6}" fill="none" ${S(1.6)}/>` +
+      `<circle cx="${x - 13}" cy="${y - 29}" r="3.2" fill="${INK}"/><circle cx="${x + 13}" cy="${y - 29}" r="3.2" fill="${INK}"/><circle cx="${x - 12}" cy="${y - 30}" r="1.1" fill="#f5ecd6"/><circle cx="${x + 14}" cy="${y - 30}" r="1.1" fill="#f5ecd6"/>` +
+      `<ellipse cx="${x - 23}" cy="${y - 15}" rx="5" ry="3" fill="#c98478" opacity=".7"/><ellipse cx="${x + 23}" cy="${y - 15}" rx="5" ry="3" fill="#c98478" opacity=".7"/>` +
+      // the striped engineer's cap on his crown, between the ears, its peak forward
+      `<path d="M${x - 17},${y - 50} C${x - 19},${y - 72} ${x + 19},${y - 72} ${x + 17},${y - 50}Z" fill="#4f6688"/>${cap}<path d="M${x - 17},${y - 50} C${x - 19},${y - 72} ${x + 19},${y - 72} ${x + 17},${y - 50}Z" fill="none" ${S(2.2)}/>` +
+      `<path d="M${x - 19},${y - 50} C${x - 8},${y - 45} ${x + 8},${y - 45} ${x + 22},${y - 50} C${x + 20},${y - 43} ${x - 16},${y - 41} ${x - 19},${y - 50}Z" fill="#3e5272" ${S(2)}/>` +
       // a waving paw
       `<g class="${anim(api, "st-wave")}" style="transform-origin:${x + 30}px ${y + 30}px"><path d="M${x + 28},${y + 30} C${x + 34},${y + 18} ${x + 36},${y + 8} ${x + 34},${y - 2}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${x + 28},${y + 30} C${x + 34},${y + 18} ${x + 36},${y + 8} ${x + 34},${y - 2}" fill="none" stroke="#3f5aa6" stroke-width="8" stroke-linecap="round"/>` +
-      `<circle cx="${x + 34}" cy="${y - 6}" r="8" fill="${F}" ${S(2.2)}/><ellipse cx="${x + 34}" cy="${y - 5}" rx="4" ry="3.4" fill="#8a6a62"/></g>`;
+      `<circle cx="${x + 34}" cy="${y - 6}" r="8" fill="${F}" ${S(2.2)}/><ellipse cx="${x + 34}" cy="${y - 5}" rx="4" ry="3.4" fill="${IN}"/></g>`;
   }
+
 
   const MARK = `<svg viewBox="0 0 60 46" width="56" height="43" aria-hidden="true"><path d="M4,20 L30,6 L56,20Z" fill="#7fb6e8" ${S(2.4)}/><rect x="9" y="19" width="42" height="23" rx="2" fill="#fff1d6" ${S(2.4)}/>` +
     `<circle cx="30" cy="12.5" r="4" fill="#fffdf8" ${S(1.6)}/><path d="M24,42 V30 C24,26 36,26 36,30 V42" fill="#d99a5c" ${S(2.2)}/><rect x="12.5" y="25" width="8" height="8" rx="1.5" fill="#bfe6f5" ${S(1.8)}/><rect x="39.5" y="25" width="8" height="8" rx="1.5" fill="#bfe6f5" ${S(1.8)}/></svg>`;
@@ -323,7 +330,7 @@
 
     // ---- the ticket booth: walnut and brass, Choo-Choo Circuit's loop on its sign, the arched window with the conductor ----
     const loop = "M290,112 H356 C364,112 368,118 368,125 C368,132 364,138 356,138 H290 C282,138 278,132 278,125 C278,118 282,112 290,112Z";
-    p += `<g data-slot="booth" data-hop="booth"><path d="M270,96 V84 M376,96 V84" stroke="#4a4a48" stroke-width="2"/>` +
+    p += `<g data-slot="booth" data-hop="booth"><path d="M270,96 V16 M376,96 V16" stroke="#4a4a48" stroke-width="1.8"/><circle cx="270" cy="17" r="2.2" fill="#c9a050"/><circle cx="376" cy="17" r="2.2" fill="#c9a050"/>` +
       `<rect x="262" y="96" width="122" height="54" rx="3" fill="${bo.wood}" ${S(2.2)}/><rect x="267" y="101" width="112" height="44" rx="2" fill="#efe4cc" stroke="${bo.trim}" stroke-width="2.4"/>` +
       `<path d="${loop}" fill="none" stroke="#a89a84" stroke-width="6" stroke-linejoin="round"/><path d="${loop}" fill="none" stroke="#4a4a48" stroke-width="6" stroke-dasharray="1.6 4.6" stroke-linejoin="round"/>` +
       `<path d="${loop}" fill="none" stroke="#b85a4a" stroke-width="6" stroke-linecap="round" stroke-dasharray="12 130" class="${anim(api, "st-loop")}"/>` +
@@ -338,11 +345,11 @@
       `<path d="M282,286 V214 C282,190 300,178 323,178 C346,178 364,190 364,214 V286" fill="none" ${S(1.8)}/>` +
       `<path d="M276,292 V212 C276,186 297,172 323,172 C349,172 370,186 370,212 V292" fill="none" stroke="${bo.trim}" stroke-width="2.6"/>` +
       `<rect x="254" y="286" width="136" height="12" fill="${bo.trim}" ${S(1.8)}/><rect x="254" y="298" width="136" height="5" ${SH(.2)}/>` +
-      `<rect x="272" y="${FL - 24}" width="102" height="12" fill="none" stroke="${bo.line}" stroke-width="2"/>` +
-      `<g data-act="ride" transform="rotate(-8 292 282)"><rect x="278" y="275" width="28" height="12" rx="1" fill="#efe4cc" ${S(1.5)}/><rect x="278" y="275" width="8" height="12" fill="#b85a4a"/><path d="M286,275 V287" stroke="${INK}" stroke-width="1" stroke-dasharray="2 2"/></g>` +
+            `<g data-act="ride" transform="rotate(-8 292 282)"><rect x="278" y="275" width="28" height="12" rx="1" fill="#efe4cc" ${S(1.5)}/><rect x="278" y="275" width="8" height="12" fill="#b85a4a"/><path d="M286,275 V287" stroke="${INK}" stroke-width="1" stroke-dasharray="2 2"/></g>` +
       `<path d="M346,286 C346,276 360,276 360,286Z" fill="#c9a050" ${S(1.6)}/><circle cx="353" cy="274" r="2.2" fill="#c9a050" ${S(1.2)}/><rect x="343" y="285" width="20" height="3" fill="#74482d"/>` +
       potPlant(372, 286, .5, "#b87048") + `</g>`;
-    p += `<g data-slot="poster" data-hop="poster">@@POSTER@@</g>`;
+    p += `<rect x="272" y="308" width="102" height="108" fill="${bo.dark}" ${S(1.8)}/><rect x="276" y="312" width="94" height="100" fill="none" stroke="${bo.trim}" stroke-width="1.6" opacity=".8"/>` +
+      `<g data-slot="poster" data-hop="poster"><g transform="translate(283 316) scale(.92)">@@POSTER@@</g></g>`;
     // a trailing ivy from the booth's sign
     p += vine(380, 100, 70, 1) + vine(268, 100, 44, -1);
 
@@ -367,7 +374,7 @@
       `<path d="M66,${408 + BY} C62,${388 + BY} 72,${382 + BY} 86,${382 + BY} H218 C232,${382 + BY} 242,${388 + BY} 238,${408 + BY}Z" fill="${fab}" ${S(2)}/><path d="M72,${396 + BY} C110,${400 + BY} 194,${400 + BY} 232,${396 + BY}" fill="none" stroke="#3a2a1a" stroke-opacity=".2" stroke-width="1.8"/>` +
       `<circle cx="66" cy="${404 + BY}" r="3.6" fill="#c9a050" ${S(1.3)}/><circle cx="238" cy="${404 + BY}" r="3.6" fill="#c9a050" ${S(1.3)}/></g>`;
     const trip = TRIPS.find((t) => t.id === api.pick("trip").id) || TRIPS[0];
-    b += `<g transform="rotate(12 88 ${390 + BY})"><rect x="76" y="${382 + BY}" width="24" height="12" rx="1" fill="#efe4cc" ${S(1.5)}/><rect x="76" y="${382 + BY}" width="24" height="4" fill="${trip.band}"/><path d="M83,${382 + BY} V${394 + BY}" stroke="${INK}" stroke-width="1" stroke-dasharray="2 2"/></g>`;
+    b += `<g transform="translate(8 12) rotate(-6 88 ${390 + BY})"><rect x="76" y="${382 + BY}" width="24" height="12" rx="1" fill="#efe4cc" ${S(1.5)}/><rect x="76" y="${382 + BY}" width="24" height="4" fill="${trip.band}"/><path d="M83,${382 + BY} V${394 + BY}" stroke="${INK}" stroke-width="1" stroke-dasharray="2 2"/></g>`;
     // a folded newspaper left on the bench end
     b += `<g transform="rotate(-6 236 ${378 + BY})"><path d="M214,${384 + BY} L250,${380 + BY} L252,${394 + BY} L216,${398 + BY}Z" fill="#e6d8b8" ${S(1.4)}/><path d="M220,${386 + BY} H244 M220,${390 + BY} H240" stroke="#a89a84" stroke-width="1.4"/></g>`;
     R1.push(b);
@@ -389,9 +396,9 @@
     p += boot(178, FL + 82, -4) + boot(198, FL + 86, 8);
     // ---- the suitcase, an umbrella stand and parcels by the booth, a big fern cropped at the corner ----
     p += `<ellipse cx="116" cy="568" rx="48" ry="7" ${SH(.18)}/><g data-slot="bag" data-hop="bag">@@BAG@@</g>`;
-    p += `<ellipse cx="244" cy="${FL + 56}" rx="16" ry="4" ${SH(.18)}/><path d="M241,${FL - 18} V${FL - 46} C241,${FL - 56} 252,${FL - 56} 252,${FL - 46}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M241,${FL - 18} V${FL - 46} C241,${FL - 54} 252,${FL - 54} 252,${FL - 46}" fill="none" stroke="#8a5a3a" stroke-width="2.6" stroke-linecap="round"/>` +
+    p += `<g transform="translate(-218 0)"><ellipse cx="244" cy="${FL + 56}" rx="16" ry="4" ${SH(.18)}/><path d="M241,${FL - 18} V${FL - 46} C241,${FL - 56} 252,${FL - 56} 252,${FL - 46}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M241,${FL - 18} V${FL - 46} C241,${FL - 54} 252,${FL - 54} 252,${FL - 46}" fill="none" stroke="#8a5a3a" stroke-width="2.6" stroke-linecap="round"/>` +
       `<path d="M241,${FL - 20} C246,${FL - 10} 248,${FL + 4} 248,${FL + 14} H234 C234,${FL + 4} 236,${FL - 10} 241,${FL - 20}Z" fill="#4f6688" ${S(1.5)}/><path d="M241,${FL - 14} C242,${FL - 2} 241,${FL + 6} 240,${FL + 14}" stroke="#3e5272" stroke-width="1.4" fill="none"/>` +
-      `<rect x="230" y="${FL + 6}" width="28" height="48" rx="2" fill="#7b8653" ${S(1.8)}/><path d="M230,${FL + 16} H258 M230,${FL + 44} H258" stroke="#c9a050" stroke-width="2"/>`;
+      `<rect x="230" y="${FL + 6}" width="28" height="48" rx="2" fill="#7b8653" ${S(1.8)}/><path d="M230,${FL + 16} H258 M230,${FL + 44} H258" stroke="#c9a050" stroke-width="2"/></g>`;
     const parcel = (x, y, w, h, c, st) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${c}" ${S(1.8)}/><rect x="${x + w - 8}" y="${y}" width="8" height="${h}" ${SH(.12)}/><path d="M${x + w / 2},${y} V${y + h} M${x},${y + h / 2} H${x + w}" stroke="#efe4cc" stroke-width="2"/>` +
       `<path d="M${x + w / 2},${y} c-7,-7 -12,0 0,0 c7,-7 12,0 0,0" fill="none" stroke="#efe4cc" stroke-width="1.8"/><rect x="${x + w - 14}" y="${y + 4}" width="10" height="10" fill="${st}" stroke="#efe4cc" stroke-width="1.2" stroke-dasharray="2 1.4"/>`;
     p += `<ellipse cx="318" cy="566" rx="58" ry="7" ${SH(.18)}/>` + parcel(282, 520, 70, 44, "#c99a5e", "#d9574a") + parcel(290, 488, 54, 32, "#b89a74", "#4f6688") + parcel(300, 462, 34, 26, "#a8834f", "#6e9a52");
@@ -403,9 +410,9 @@
     R1.push(p);
     const bear = conductor(api, 323, 262);
     return R1.map(refine).join("")
-      .replace("@@TRAIN@@", refine(train(tr.id, api))).replace("@@BLIMP@@", refine(blimp(bl, 1.7))).replace("@@POSTER@@", refine(posterArt(po, 286, 316, api)))
+      .replace("@@TRAIN@@", refine(train(tr.id, api))).replace("@@BLIMP@@", refine(blimp(bl, 1.7))).replace("@@POSTER@@", refine(posterArt(po, 0, 0, api)))
       .replace("@@BAG@@", refine(suitcase(bg, 76, 566, api))).replace("@@BEAR@@", bear)
-      .replace("@@ART@@", art ? `<svg x="98" y="${234 + BY}" width="100" height="145" viewBox="0 -40 200 290" overflow="visible">${inner(art)}</svg>` : "")
+      .replace("@@ART@@", art ? `<svg x="98" y="${262 + BY}" width="100" height="145" viewBox="0 -40 200 290" overflow="visible">${inner(art)}</svg>` : "")
       .replace("@@PLUSH@@", inner(api.plush(api.pick("plush").id)));
   }
   const bigCloud = (x, y, k) => `<path d="M${x},${y} c${-2 * k},${-9 * k} ${8 * k},${-13 * k} ${13 * k},${-7 * k} c${2 * k},${-12 * k} ${19 * k},${-13 * k} ${21 * k},${-2 * k} c${8 * k},${-4 * k} ${15 * k},${4 * k} ${10 * k},${9 * k}Z" fill="#f5ecd6"/>` +
