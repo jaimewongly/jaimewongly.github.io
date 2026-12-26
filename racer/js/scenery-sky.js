@@ -1215,10 +1215,13 @@ window.SKYWORLD = (() => {
     for (const p of motes) { g.globalAlpha = 0.5 + 0.4 * Math.sin(p.ph * 2); g.drawImage(TWINK, p.x - p.s, p.y - p.s, p.s * 2, p.s * 2); }
     g.globalAlpha = 1;
     if (fog > 0.01) {   // the soft white-out
-      g.fillStyle = `rgba(250,252,255,${(0.78 * fog).toFixed(3)})`; g.fillRect(0, 0, W, H);
+      // (audit 2026-12-25: no white-out) a soft veil, thicker round the edges, the road ahead always showing through
+      const vg = g.createRadialGradient(W / 2, H * 0.55, H * 0.12, W / 2, H * 0.5, W * 0.62);
+      vg.addColorStop(0, `rgba(250,252,255,${(0.22 * fog).toFixed(3)})`); vg.addColorStop(0.55, `rgba(250,252,255,${(0.42 * fog).toFixed(3)})`); vg.addColorStop(1, `rgba(250,252,255,${(0.62 * fog).toFixed(3)})`);
+      g.fillStyle = vg; g.fillRect(0, 0, W, H);
       for (const w of wisps) {
         const s = W * w.s * (0.5 + w.d * 2), x = W / 2 + Math.cos(w.a) * w.d * W * 0.6, y = H * 0.45 + Math.sin(w.a) * w.d * H * 0.6;
-        g.globalAlpha = fog * Math.min(1, (1.4 - w.d) * 2) * 0.9; g.drawImage(SOFTB, x - s / 2, y - s / 2, s, s);
+        g.globalAlpha = fog * Math.min(1, (1.4 - w.d) * 2) * 0.6; g.drawImage(SOFTB, x - s / 2, y - s / 2, s, s);
       }
       g.globalAlpha = 1;
     }
