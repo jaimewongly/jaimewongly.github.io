@@ -43,7 +43,7 @@ window.TIEINS = (() => {
       [[1076, -1.85, "ti_mole"], [1086, -1.95, "ti_gmole"], [1098, -1.85, "ti_mole"]].forEach(([i, x, k]) => put(G, i, k, x));
       // a flower bed on the sweets straight (inside the picket fence) with Tile Garden tiles standing in it
       put(G, 1079, "ti_tile", 1.72, { v: 0 }); put(G, 1082, "ti_tile", 1.72, { v: 1 }); put(G, 1085, "ti_tile", 1.72, { v: 2 });
-      put(G, 1077, "flowers1", 2.2, { tie: 0 });   // the bed
+      // (round 2 tail: no flat flower-bed oval under them any more; the tiles stand in the grass)
     }
     const H = TR("harbour");
     if (H && H.stretch) {
