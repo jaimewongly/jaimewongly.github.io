@@ -276,9 +276,12 @@
     s += `<ellipse cx="166" cy="${392 + 42}" rx="140" ry="12" fill="#5a3e2a" opacity=".16"/><rect x="318" y="${FLOOR - 4}" width="72" height="10" fill="#5a3e2a" opacity=".16"/>` +
       `<ellipse cx="88" cy="588" rx="84" ry="8" fill="#5a3e2a" opacity=".16"/><ellipse cx="330" cy="590" rx="58" ry="6" fill="#5a3e2a" opacity=".16"/>`;
     // things lying about: a wicker basket of spare brass rings, and the sun from the left window on the boards
-    s += `<ellipse cx="206" cy="528" rx="26" ry="5" fill="#5a3e2a" opacity=".18"/>` +
-      [[-12, 0], [0, -4], [11, 1], [-5, -9], [6, -10]].map(([dx, dy]) => `<circle cx="${206 + dx}" cy="${500 + dy}" r="7.5" fill="none" stroke="${INK}" stroke-width="5"/><circle cx="${206 + dx}" cy="${500 + dy}" r="7.5" fill="none" stroke="#c9a050" stroke-width="2.6"/>`).join("") +
-      `<path d="M184,502 H228 L224,526 Q206,531 188,526Z" fill="#c48e58" ${S(1.8)}/><path d="M187,510 H225 M188,518 H224" stroke="#a8743f" stroke-width="1.4"/><path d="M196,503 V526 M206,503 V529 M216,503 V526" stroke="#a8743f" stroke-width="1.2"/>`;
+    s += `<g transform="translate(66 -30)"><ellipse cx="208" cy="531" rx="34" ry="5" fill="#5a3e2a" opacity=".2"/>` +
+      [[-10, 0], [2, -3], [13, 0]].map(([dx, dy]) => `<ellipse cx="${206 + dx}" cy="${498 + dy}" rx="9" ry="4" fill="none" stroke="${INK}" stroke-width="5"/><ellipse cx="${206 + dx}" cy="${498 + dy}" rx="9" ry="4" fill="none" stroke="#c9a050" stroke-width="2.6"/>`).join("") +
+      `<rect x="180" y="499" width="52" height="31" rx="2" fill="#c48e58" ${S(1.8)}/><path d="M180,509 H232 M180,520 H232" stroke="#a8743f" stroke-width="1.4"/>` +
+      `<rect x="180" y="499" width="7" height="31" fill="#a8743f" ${S(1.4)}/><rect x="225" y="499" width="7" height="31" fill="#a8743f" ${S(1.4)}/><rect x="180" y="499" width="52" height="4" fill="#d8a874" ${S(1.2)}/>` +
+      `<text x="206" y="519" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-weight="700" letter-spacing="1" fill="#74482d">RINGS</text>` +
+      `<g transform="rotate(-12 240 520)"><ellipse cx="240" cy="520" rx="5.5" ry="10" fill="none" stroke="${INK}" stroke-width="5"/><ellipse cx="240" cy="520" rx="5.5" ry="10" fill="none" stroke="#c9a050" stroke-width="2.6"/></g></g>`;
     return s;
   }
 
@@ -330,9 +333,17 @@
   }
 
   // ---------- the stall's prizes: what stands on the middle and bottom shelves (feet on y, middle at x) ----------
-  const pinArt = (x, y, k) => `<path d="M${x},${y - 34 * k} C${x - 6 * k},${y - 34 * k} ${x - 6 * k},${y - 24 * k} ${x - 3.4 * k},${y - 20 * k} C${x - 9 * k},${y - 12 * k} ${x - 9 * k},${y - 2 * k} ${x - 5 * k},${y} H${x + 5 * k} C${x + 9 * k},${y - 2 * k} ${x + 9 * k},${y - 12 * k} ${x + 3.4 * k},${y - 20 * k} C${x + 6 * k},${y - 24 * k} ${x + 6 * k},${y - 34 * k} ${x},${y - 34 * k}Z" fill="#e9ddbe" ${S(2)}/>` +
-    `<path d="M${x - 3.6 * k},${y - 22 * k} H${x + 3.6 * k}" stroke="#ba6b67" stroke-width="${3 * k}"/>`;
-  const ball = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S(2.2)}/><path d="M${x - r * .45},${y - r * .35} q${r * .18},${-r * .28} ${r * .45},${-r * .28}" fill="none" stroke="#e9ddbe" stroke-width="2.4" stroke-linecap="round"/>`;
+  const pinArt = (x, y, k) => {
+    const P = `M${x},${y - 34 * k} C${x - 6 * k},${y - 34 * k} ${x - 6 * k},${y - 24 * k} ${x - 3.4 * k},${y - 20 * k} C${x - 9 * k},${y - 12 * k} ${x - 9 * k},${y - 2 * k} ${x - 5 * k},${y} H${x + 5 * k} C${x + 9 * k},${y - 2 * k} ${x + 9 * k},${y - 12 * k} ${x + 3.4 * k},${y - 20 * k} C${x + 6 * k},${y - 24 * k} ${x + 6 * k},${y - 34 * k} ${x},${y - 34 * k}Z`;
+    return `<ellipse cx="${x}" cy="${y}" rx="${8 * k}" ry="${1.8 * k}" fill="#5a3e2a" opacity=".2"/><path d="${P}" fill="#efe4cc" ${S(2)}/>` +
+      `<path d="M${x + 2 * k},${y - 18 * k} C${x + 7 * k},${y - 12 * k} ${x + 7 * k},${y - 3 * k} ${x + 4 * k},${y - .5 * k} H${x + 1 * k} C${x + 3 * k},${y - 6 * k} ${x + 3 * k},${y - 13 * k} ${x + 2 * k},${y - 18 * k}Z" fill="#d9caa8"/>` +
+      `<path d="M${x - 3.8 * k},${y - 23 * k} H${x + 3.8 * k} M${x - 3.6 * k},${y - 19.6 * k} H${x + 3.6 * k}" stroke="#b85a4a" stroke-width="${1.8 * k}"/>` +
+      `<path d="M${x - 3 * k},${y - 31 * k} C${x - 4 * k},${y - 28 * k} ${x - 4 * k},${y - 26 * k} ${x - 3 * k},${y - 25 * k} M${x - 4.6 * k},${y - 15 * k} C${x - 6 * k},${y - 10 * k} ${x - 5.6 * k},${y - 6 * k} ${x - 4.4 * k},${y - 3 * k}" fill="none" stroke="#fffaf0" stroke-width="${1.6 * k}" stroke-linecap="round"/>`;
+  };
+  const ball = (x, y, r, f) => `<ellipse cx="${x}" cy="${y + r - 1}" rx="${r * .8}" ry="${r * .18}" fill="#5a3e2a" opacity=".2"/><circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S(2)}/>` +
+    `<path d="M${x - r * .92},${y + r * .3} A${r},${r} 0 0 0 ${x + r * .92},${y + r * .3} C${x + r * .4},${y + r * .62} ${x - r * .4},${y + r * .62} ${x - r * .92},${y + r * .3}Z" fill="#3a2a1a" opacity=".16"/>` +
+    `<path d="M${x - r * .98},${y - r * .1} C${x - r * .4},${y + r * .3} ${x + r * .4},${y + r * .3} ${x + r * .98},${y - r * .1}" fill="none" stroke="#f5ecd6" stroke-width="1.4" stroke-dasharray="2.4 2.2"/>` +
+    `<path d="M${x - r * .5},${y - r * .42} q${r * .18},${-r * .26} ${r * .45},${-r * .3}" fill="none" stroke="#fffaf0" stroke-width="2.2" stroke-linecap="round"/>`;
   function prize(id, x, y, api) {
     const live = api && !api.reduced ? "rm-anim " : "";
     if (id === "pins") return pinArt(x - 17, y, 1) + pinArt(x - 3, y, 1) + `<circle cx="${x + 17}" cy="${y - 11}" r="11" fill="#83a4c3" ${S(2.2)}/><circle cx="${x + 14}" cy="${y - 15}" r="1.9" fill="${INK}"/><circle cx="${x + 19}" cy="${y - 16}" r="1.9" fill="${INK}"/><circle cx="${x + 17}" cy="${y - 10}" r="1.9" fill="${INK}"/>`;
@@ -372,19 +383,26 @@
       c.motif === "carved" ? `<path d="M${x - 14},${y + 2} C${x - 8},${y - 9} ${x - 2},${y + 8} ${x + 4},${y - 3} C${x + 8},${y - 10} ${x + 14},${y - 2} ${x + 12},${y + 5}" fill="none" stroke="${C.woodDark}" stroke-width="3" stroke-linecap="round"/><circle cx="${x - 14}" cy="${y + 2}" r="2.8" fill="${C.woodDark}"/>` :
       `<path d="${starPath(x, y, 10)}" fill="#d7c186" ${S(1.8)}/>`;
     return `<path d="M146,500 L170,478" fill="none" stroke="${INK}" stroke-width="7.4" stroke-linecap="round"/><path d="M146,500 L170,478" fill="none" stroke="${C.wood}" stroke-width="3.6" stroke-linecap="round"/><rect x="163" y="470" width="16" height="9" rx="4" fill="#b8643e" ${S(2)} transform="rotate(-42 171 474)"/>` +
-      `<rect x="26" y="490" width="120" height="66" rx="8" fill="${c.body}" ${S(2.6)}/><rect x="34" y="500" width="104" height="44" rx="6" fill="${c.panel}" ${S(2)}/>` + motif(62, 522) + motif(110, 522) +
+      `<rect x="26" y="490" width="120" height="66" rx="8" fill="${c.body}" ${S(2.4)}/><path d="M30,494 V552" stroke="#fffaf0" stroke-width="2" opacity=".3"/><rect x="34" y="500" width="104" height="44" rx="6" fill="${c.panel}" ${S(2)}/>` +
+      `<rect x="39" y="505" width="94" height="34" rx="4" fill="none" stroke="#c9a050" stroke-width="2"/><rect x="42" y="508" width="88" height="28" rx="3" fill="none" stroke="#c9a050" stroke-width="1" opacity=".7"/>` +
+      `<text x="86" y="527" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="700" letter-spacing="1.5" fill="${c.body}">TREATS</text>` +
+      `<g transform="translate(49 512) scale(.45)">${motif(0, 0)}</g><g transform="translate(123 512) scale(.45)">${motif(0, 0)}</g><g transform="translate(49 532) scale(.45)">${motif(0, 0)}</g><g transform="translate(123 532) scale(.45)">${motif(0, 0)}</g>` +
       `<path d="M28,554 Q42,566 56,554 Q70,566 86,554 Q100,566 114,554 Q128,566 144,554 V556 H28Z" fill="${c.trim}" ${S(2)}/>` +
-      `<rect x="20" y="482" width="132" height="12" rx="5" fill="${C.wood}" ${S(2.4)}/><path d="M36,486 l6,-4 l6,4 l-6,4Z" fill="#b8643e" ${S(1.8)}/>` +
-      `<circle cx="48" cy="568" r="17" fill="${c.trim}" ${S(2.6)}/><circle cx="124" cy="568" r="17" fill="${c.trim}" ${S(2.6)}/>` +
-      `<path d="M48,553 V583 M33,568 H63 M124,553 V583 M109,568 H139" stroke="${INK}" stroke-width="2" opacity=".5"/>` +
-      `<circle cx="48" cy="568" r="5" fill="${GOLD}" ${S(2)}/><circle cx="124" cy="568" r="5" fill="${GOLD}" ${S(2)}/>`;
+      `<rect x="20" y="482" width="132" height="12" rx="5" fill="${C.wood}" ${S(2.4)}/><path d="M42,486 c-7,-6 -13,-2 -11,2 c2,4 7,2 11,-2Z M42,486 c7,-6 13,-2 11,2 c-2,4 -7,2 -11,-2Z" fill="#b85a4a" ${S(1.4)}/><path d="M41,487 l-4,8 M43,487 l4,8" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M41,487 l-4,8 M43,487 l4,8" stroke="#b85a4a" stroke-width="1.8" stroke-linecap="round"/><circle cx="42" cy="486" r="2.4" fill="#8f4a2c" ${S(1.2)}/>` +
+      [48, 124].map((wx) => `<circle cx="${wx}" cy="568" r="17" fill="#8a5a3a" ${S(2.2)}/><circle cx="${wx}" cy="568" r="13" fill="${c.trim}" ${S(1.4)}/>` +
+        Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${wx},568 L${(wx + Math.cos(a) * 12.5).toFixed(1)},${(568 + Math.sin(a) * 12.5).toFixed(1)}" stroke="#8a5a3a" stroke-width="2.2" stroke-linecap="round"/>`; }).join("") +
+        `<circle cx="${wx}" cy="568" r="4.6" fill="#c9a050" ${S(1.6)}/><circle cx="${wx}" cy="568" r="1.6" fill="#8a5a3a"/>`).join("");
   }
 
   // a treat (its middle at x, sitting on y)
   function treat(id, x, y, k = 1) {
     const g = (s) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
-    if (id === "candyfloss") return g(`<path d="M-6,-24 L0,0 L6,-24Z" fill="#98b9d3" ${S(2.2)}/><path d="M-3,-18 L3,-21 M-2,-12 L2.4,-14" stroke="#e9ddbe" stroke-width="2"/>` +
-      `<path d="M-18,-30 C-24,-40 -16,-52 -6,-50 C-4,-60 12,-60 14,-50 C24,-50 26,-36 18,-30 C14,-22 -12,-22 -18,-30Z" fill="#de9bad" ${S(2.4)}/><path d="M-8,-40 C-4,-44 2,-44 6,-40 M2,-32 C6,-35 10,-35 13,-32" fill="none" stroke="#d8899c" stroke-width="2.2" stroke-linecap="round"/>`);
+    if (id === "candyfloss") return g(`<path d="M-7,-25 L0,0 L7,-25Z" fill="#efe4cc" ${S(1.8)}/><path d="M-6.4,-22.6 L5.6,-25 L4.8,-21.6 L-5.4,-19.2Z M-4.2,-14.6 L3.8,-16.2 L3,-12.8 L-3.4,-11.4Z M-2.2,-6.8 L2,-7.6 L1.4,-4.6 L-1.4,-4.2Z" fill="#b85a4a"/>` +
+      `<path d="M-19,-30 C-26,-34 -26,-46 -17,-48 C-18,-58 -6,-62 0,-55 C5,-63 18,-60 17,-50 C26,-48 26,-35 18,-31 C12,-24 -12,-24 -19,-30Z" fill="#d9a0b0" ${S(1.8)}/>` +
+      `<path d="M-16,-35 C-20,-41 -15,-47 -9,-45 C-8,-53 2,-55 5,-48 C11,-52 17,-46 13,-40 C9,-34 -10,-30 -16,-35Z" fill="#e8bcc8"/>` +
+      `<path d="M-6,-50 C-3,-54 3,-54 5,-50 M-14,-38 C-11,-41 -7,-41 -5,-38 M6,-38 C9,-42 13,-41 14,-37" fill="none" stroke="#f5dde3" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M-12,-28 C-6,-26 6,-26 12,-28" fill="none" stroke="#c98a9c" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<path d="M18,-44 C23,-46 26,-43 24,-40 M-19,-46 C-24,-49 -27,-45 -25,-42 M3,-58 C5,-62 9,-62 10,-59" fill="none" stroke="#d9a0b0" stroke-width="1.4" stroke-linecap="round"/>`);
     if (id === "apple") return g(`<path d="M0,-30 V-52" stroke="#b49270" stroke-width="4" stroke-linecap="round"/><path d="M0,-30 V-52" fill="none" ${S(1.4)} opacity=".6"/>` +
       `<path d="M0,-30 C-10,-36 -22,-30 -20,-16 C-18,-4 -8,0 0,-3 C8,0 18,-4 20,-16 C22,-30 10,-36 0,-30Z" fill="#ba6b67" ${S(2.4)}/><path d="M-19,-14 C-12,-9 12,-9 19,-14 C18,-6 10,0 0,-3 C-10,0 -18,-6 -19,-14Z" fill="#a45a56" ${S(2)}/>` +
       `<path d="M-11,-25 C-9,-28 -6,-29 -3,-28" fill="none" stroke="#e9ddbe" stroke-width="2.6" stroke-linecap="round"/>`);
@@ -413,8 +431,9 @@
     if (b.shape === "heart") return `<path d="M${x},${y + r} C${x - r * 1.5},${y + r * .1} ${x - r * 1.05},${y - r * 1.15} ${x},${y - r * .45} C${x + r * 1.05},${y - r * 1.15} ${x + r * 1.5},${y + r * .1} ${x},${y + r}Z" fill="${col}" ${S(2.4)}/>` + knot +
       `<path d="M${x - r * .55},${y - r * .35} q${r * .15},-${r * .25} ${r * .4},-${r * .3}" fill="none" stroke="#e9ddbe" stroke-width="3" stroke-linecap="round"/>`;
     if (b.shape === "star") { let d = ""; for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + j * Math.PI / 5, q = j % 2 ? r * .55 : r * 1.12; d += (j ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${col}" ${S(2.4)}/>` + knot; }
-    return `<ellipse cx="${x}" cy="${y}" rx="${r * .88}" ry="${r}" fill="${col}" ${S(2.4)}/>` + knot +
-      `<path d="M${x - r * .45},${y - r * .45} q${r * .12},-${r * .25} ${r * .38},-${r * .3}" fill="none" stroke="#e9ddbe" stroke-width="3" stroke-linecap="round"/>`;
+    return `<path d="M${x},${(y + r).toFixed(1)} C${(x - r * 1.18).toFixed(1)},${(y + r * .3).toFixed(1)} ${(x - r * .98).toFixed(1)},${(y - r).toFixed(1)} ${x},${(y - r).toFixed(1)} C${(x + r * .98).toFixed(1)},${(y - r).toFixed(1)} ${(x + r * 1.18).toFixed(1)},${(y + r * .3).toFixed(1)} ${x},${(y + r).toFixed(1)}Z" fill="${col}" ${S(2)}/>` +
+      `<path d="M${(x + r * .3).toFixed(1)},${(y + r * .7).toFixed(1)} C${(x + r * .75).toFixed(1)},${(y + r * .3).toFixed(1)} ${(x + r * .82).toFixed(1)},${(y - r * .2).toFixed(1)} ${(x + r * .7).toFixed(1)},${(y - r * .5).toFixed(1)}" fill="none" stroke="#3a2a1a" stroke-width="${(r * .22).toFixed(1)}" stroke-linecap="round" opacity=".14"/>` + knot +
+      `<path d="M${(x - r * .5).toFixed(1)},${(y - r * .3).toFixed(1)} q${(r * .1).toFixed(1)},${(-r * .34).toFixed(1)} ${(r * .42).toFixed(1)},${(-r * .46).toFixed(1)}" fill="none" stroke="#fffaf0" stroke-width="2.6" stroke-linecap="round" opacity=".85"/><ellipse cx="${(x - r * .48).toFixed(1)}" cy="${(y + r * .05).toFixed(1)}" rx="${(r * .08).toFixed(1)}" ry="${(r * .13).toFixed(1)}" fill="#fffaf0" opacity=".7"/>`;
   }
   // the bunch: five balloons on strings to (ax, ay)
   function bunch(b, ax, ay, api, k = 1) {
@@ -511,7 +530,7 @@
     // ---- Little Pinball's machine (right front, a little smaller, on a low wooden stand so the Ride pill has room);
     // its backglass shows Big Top Meadow's tent and tree ----
     const PX = 238;
-    s += `<g transform="translate(80 107.5) scale(.82)"><rect x="${PX - 2}" y="584" width="136" height="9" rx="3" fill="${C.wood}" ${S(2.4)}/>` + `<rect x="${PX + 8}" y="540" width="9" height="46" rx="3" fill="${C.woodDark}" ${S(2.2)}/><rect x="${PX + 112}" y="528" width="9" height="58" rx="3" fill="${C.woodDark}" ${S(2.2)}/>` +
+    s += `<g transform="translate(70 107.5) scale(.82)"><rect x="${PX - 2}" y="584" width="136" height="9" rx="3" fill="${C.wood}" ${S(2.4)}/>` + `<rect x="${PX + 8}" y="540" width="9" height="46" rx="3" fill="${C.woodDark}" ${S(2.2)}/><rect x="${PX + 112}" y="528" width="9" height="58" rx="3" fill="${C.woodDark}" ${S(2.2)}/>` +
       `<path d="M${PX},548 L${PX + 128},522 V546 L${PX},566Z" fill="#8a5a3a" ${S(2.6)}/><path d="M${PX},548 L${PX + 128},522 L${PX + 116},512 L${PX + 4},538Z" fill="#b9d6d3" ${S(2.4)}/>` +
       `<circle cx="${PX + 40}" cy="${532}" r="6" fill="#b85a4a" ${S(1.8)}/><circle cx="${PX + 70}" cy="${526}" r="6" fill="#c9a050" ${S(1.8)}/><circle cx="${PX + 58}" cy="${537}" r="4.4" fill="#e9ddbe" ${S(1.8)}/>` +
       `<path d="M${PX - 8},553 H${PX + 2}" ${S(3)}/><circle cx="${PX - 10}" cy="553" r="4.5" fill="#b85a4a" ${S(1.8)}/><rect x="${PX + 22}" y="548" width="7" height="6" rx="2" fill="${GOLD}" ${S(1.6)}/>` +
@@ -663,7 +682,7 @@
       { id: "floor", label: "Floor", options: FLOORS, tile: floorTile },
       { id: "ring", label: "Brass Ring", hidden: true, options: [{ id: "none", name: "Not yet" }, { id: "got", name: "Brass Ring" }], tile: () => "" },
     ],
-    activities: [{ id: "ride", label: "Ride", title: "Ride the Carousel", sub: "in Carousel Hall", icon: RING_ICON, pin: { x: 35, y: 97.5 }, open: ride }],
+    activities: [{ id: "ride", label: "Ride", title: "Ride the Carousel", sub: "in Carousel Hall", icon: RING_ICON, pin: { x: 41, y: 91.5 }, open: ride }],
     talk: { clown: ["Honk honk! I'm the prize!", "You won me fair and square.", "Have you tried the brass ring?", "Best seat in the hall, up here.", "I can see the whole carousel from here!"] },
     groups: [
       { id: "carousel", label: "Carousel", slots: ["riders", "canopy"] },
