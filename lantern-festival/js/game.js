@@ -13,16 +13,23 @@
   // a damaged save never stops the game: anything malformed is dropped
   const obj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
   if (!obj(S)) S = {};
-  S.settings = Object.assign({ size: 7, diff: 'easy', mode: 'festival', marks: true, sound: true, seenHow: false }, obj(S.settings) ? S.settings : {});
-  if (S.settings.mode !== 'endless') S.settings.mode = 'festival';
+  S.settings = Object.assign({ size: 7, diff: 'easy', marks: true, sound: true, seenHow: false }, obj(S.settings) ? S.settings : {});
   if (!SIZES.includes(S.settings.size)) S.settings.size = 7;
   if (!DIFFS.includes(S.settings.diff)) S.settings.diff = 'easy';
-  for (const k of ['best', 'games', 'played', 'endless']) if (!obj(S[k])) S[k] = {};   // endless: Endless puzzles solved, per board
+  for (const k of ['best', 'games', 'endless']) if (!obj(S[k])) S[k] = {};   // endless: puzzles solved, per board
   for (const k of Object.keys(S.games)) {
     const g = S.games[k];
     if (!obj(g) || (g.p !== undefined && !(typeof g.p === 'string' && /^[.#0-4]+$/.test(g.p)))) delete S.games[k];
   }
-  for (const k of Object.keys(S.played)) if (!Array.isArray(S.played[k])) delete S.played[k];
+  // endless only now (Jaime, 2026-12-27: no ready-made sets in games that make their own puzzles): an old save's
+  // Festival progress is let go quietly; its endless boards, best times and counts stay
+  {
+    let old = false;
+    if ('mode' in S.settings) { delete S.settings.mode; old = true; }
+    if ('played' in S) { delete S.played; old = true; }
+    for (const o of [S.games, S.best]) for (const k of Object.keys(o)) if (!k.startsWith('endless-')) { delete o[k]; old = true; }
+    if (old) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } }
+  }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 
@@ -31,17 +38,7 @@
   let elapsed = 0, lastTick = 0;
   const N = () => p.n * p.n;
 
-  function pickIdx(k) {
-    const list = PUZZLES[k], played = (S.played[k] = S.played[k] || []);
-    let avail = list.map((_, i) => i).filter((i) => !played.includes(i));
-    if (!avail.length) { played.length = 0; avail = list.map((_, i) => i); }
-    const idx = avail[Math.floor(Math.random() * avail.length)];
-    played.push(idx);
-    return idx;
-  }
-
-  /* ---------- Endless: fresh puzzles from a Web Worker, one made ahead for each board ---------- */
-  const endless = () => S.settings.mode === 'endless';
+  /* ---------- fresh puzzles from a Web Worker, one made ahead for each board ---------- */
   const base = () => S.settings.size + '-' + S.settings.diff;
   const ready = {}, asked = {};
   let worker = null, wid = 0, waiting = null;
@@ -71,7 +68,7 @@
   function got(d) {
     const b = d.b || wanted[d.id]; delete wanted[d.id]; asked[b] = false;
     ready[b] = d.puzzle;
-    if (waiting === b && endless() && base() === b) { waiting = null; start(true); }
+    if (waiting === b && base() === b) { waiting = null; start(true); }
   }
   function take(b) { const q = ready[b]; ready[b] = null; ask(b); return q; }
 
@@ -80,26 +77,17 @@
     closeWin(); SND.stopWin();
     $('sky').innerHTML = ''; $('fx').innerHTML = '';
     const b = base();
-    key = (endless() ? 'endless-' : '') + b;
+    key = 'endless-' + b;
     let g = S.games[key];
-    if (endless()) {
-      const okSaved = g && !g.solved && typeof g.p === 'string' && g.p.length === S.settings.size ** 2;
-      if (fresh || !okSaved) {
-        const q = ready[b] ? take(b) : null;
-        if (!q) { waiting = b; ask(b); loading(true); return; }
-        g = S.games[key] = { p: q, m: '', ms: 0, solved: false };
-      } else ask(b);   // have the next one ready
-      loading(false);
-      game = g;
-      p = Akari.parse(g.p);
-    } else {
-      waiting = null; loading(false);
-      if (fresh || !g || g.solved || !PUZZLES[key][g.idx]) {
-        g = S.games[key] = { idx: pickIdx(key), m: '', ms: 0, solved: false };
-      }
-      game = g;
-      p = Akari.parse(PUZZLES[key][g.idx]);
-    }
+    const okSaved = g && !g.solved && typeof g.p === 'string' && g.p.length === S.settings.size ** 2;
+    if (fresh || !okSaved) {
+      const q = ready[b] ? take(b) : null;
+      if (!q) { waiting = b; ask(b); loading(true); return; }
+      g = S.games[key] = { p: q, m: '', ms: 0, solved: false };
+    } else ask(b);   // have the next one ready
+    loading(false);
+    game = g;
+    p = Akari.parse(g.p);
     undo = []; locked = false; lastPlaced = null;
     elapsed = g.ms || 0;
     const px = layout();
@@ -114,7 +102,7 @@
     const px2 = layout(); if (px2 !== px) board.setPx(px2);
   }
 
-  // while the first Endless puzzle for a board is being made
+  // while the first puzzle for a board is being made
   function loading(on) {
     $('making').hidden = !on;
     if (on) { locked = true; elapsed = 0; layout(); $('hintBtn').disabled = true; }
@@ -153,14 +141,11 @@
   // the header's web font can arrive after the first layout and change its height: measure once more then
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const px = layout(); if (board) board.setPx(px); });
 
-  /* ---------- top bar ---------- */
+  /* ---------- top bar: just the size and the difficulty (endless only, like Little Constellations) ---------- */
   function renderPickers() {
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
     $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
-    $('modes').innerHTML = [['festival', HOUSE_ICONS.svg('lantern') + ' Festival', '360 ready-made'], ['endless', HOUSE_ICONS.svg('endless') + ' Endless', 'A new one every time']].map(([m, t, ds]) =>
-      `<button class="pm-card${m === S.settings.mode ? ' on' : ''}" role="radio" data-mode="${m}" aria-checked="${m === S.settings.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join('');
   }
-  $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.mode === S.settings.mode) return; persist(); S.settings.mode = b.dataset.mode; start(false); });
   $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.size = +b.dataset.size; start(false); });
   $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.diff = b.dataset.diff; start(false); });
 
@@ -168,7 +153,7 @@
   function refresh() {
     const r = board.res;
     $('timer').textContent = fmt(elapsed);
-    $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + (endless() ? (S.best[key] ? ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : '');
+    $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + (S.best[key] ? ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1));
     $('left').textContent = game.solved ? 'Festival lit!' : r.dark === 0 ? 'Every square lit' : r.dark + (r.dark === 1 ? ' dark square' : ' dark squares');
     $('undoBtn').disabled = locked || !undo.length;
     $('restartBtn').disabled = locked;
@@ -423,7 +408,7 @@
     const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
-    if (endless()) S.endless[base()] = (S.endless[base()] || 0) + 1;
+    S.endless[base()] = (S.endless[base()] || 0) + 1;
     persist(); refresh();
     const n = p.n, last = lastPlaced ?? p.whites.find((i) => board.lamps[i]);
     const lr = (last / n) | 0, lc = last % n;
@@ -598,7 +583,7 @@
 
   function showWin(ms, isBest, prevBest) {
     $('winLantern').innerHTML = Art.lantern('joy', { sw: 0.05 });
-    $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]}${endless() ? ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}${game.hints ? ' · ' + game.hints + (game.hints === 1 ? ' hint' : ' hints') : ''}`;
+    $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · Endless ${S.endless[base()]} · ${fmt(ms)}${game.hints ? ' · ' + game.hints + (game.hints === 1 ? ' hint' : ' hints') : ''}`;
     $('winBest').innerHTML = isBest ? (prevBest ? HOUSE_ICONS.svg('star') + ' New best time!' : HOUSE_ICONS.svg('star') + ' Your first time on this board!') : 'Best ' + fmt(prevBest);
     disarmSkip();
     $('win').hidden = false; winOverBoard();

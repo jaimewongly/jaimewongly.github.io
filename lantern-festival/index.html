@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=20261224qct">
+  <link rel="stylesheet" href="css/style.css?v=20261227endless">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Lantern Festival: the same cream plate, hung on the night sky like a festival sign */
@@ -47,10 +47,9 @@
 
     <div class="side side-l">
     <div class="pickers">
-      <!-- how to play: two equal choices, then the options both use, each labelled -->
-      <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
-      <div class="optrow"><span class="lb" id="size-lbl">Size</span><div class="seg" id="sizes" role="group" aria-labelledby="size-lbl"></div></div>
-      <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><div class="seg" id="diffs" role="group" aria-labelledby="diff-lbl"></div></div>
+      <!-- the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27) -->
+      <div class="seg" id="sizes" role="group" aria-label="Board size"></div>
+      <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
     </div>
 
     <div class="status">
@@ -122,13 +121,12 @@
   <script src="../house/js/house-icons.js?v=20261224"></script>
   <script src="js/art.js?v=20261222dusk"></script>
   <script src="js/engine.js?v=20261223hint"></script>
-  <script src="js/puzzles.js?v=20261222"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261224win"></script>
   <script src="js/sound.js?v=20261224level"></script>
   <script src="js/board.js?v=20261222"></script>
   <script src="js/how.js?v=20261224line"></script>
-  <script src="js/game.js?v=20261224line"></script>
+  <script src="js/game.js?v=20261227endless"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
