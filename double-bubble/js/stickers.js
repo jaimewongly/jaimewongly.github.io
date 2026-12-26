@@ -399,7 +399,7 @@
       const d2 = finE(`M58 30 C60 22 68 19 74 22 C74 27 74 31 74 35 Z`, "#ff8a3d", TIP, 5, rays(66, 33, [[62, 22], [68, 20], [73, 25]], RY));
       const af = finE(`M44 72 C44 80 50 85 58 84 C58 80 58 76 57 72 Z`, "#ff8a3d", TIP, 4.4, rays(51, 72, [[48, 82], [54, 84]], RY));
       const pf = finE(pec(60, 59, 11), "#ff8a3d", TIP, 4, rays(60, 59, [[52, 69], [50, 65]], RY), 2.6);
-      return build(k, [tl, d1, d2, af], b, "#ff8a3d", D(`M18 62 Q56 80 92 60 L92 90 L18 90 Z`, "#ffa95c") + band(64, 8, 5) + band(44, 8, 3) + band(27, 6, 1.5), [pf], sface(75, 46, 86, 54)); },
+      return build(k, [tl, d1, d2, af], b, "#ff8a3d", D(`M18 62 Q56 80 92 60 L92 90 L18 90 Z`, "#ffa95c") + scales(26, 70, 34, 72, 3.8, "#ea6f22", 1.3) + band(64, 8, 5) + band(44, 8, 3) + band(27, 6, 1.5), [pf], sface(75, 46, 86, 54)); },
 
     // GOLDFISH: the fancy fantail Jaime chose, now with flat scales, a gill, a double tail with pale tips and rays, a pout
     "Goldfish": (k) => { const b = `M30 54 C30 39 44 31 58 31 C72 31 82 41 82 54 C82 67 72 76 58 76 C44 76 30 69 30 54 Z`, RY = "#f0882c";
@@ -418,7 +418,7 @@
       const df = finE(`M58 26 C57 19 52 15 46 15 C47 19 47 23 46 27 Z`, "#ffc24d", "#ffe7a6", 3.6, rays(53, 26, [[48, 17], [52, 16]], RY), 2.4);
       const pf = finE(pec(57, 57, 11), "#ffc24d", "#ffe7a6", 3.6, rays(57, 57, [[48, 66], [47, 63]], RY), 2.6);
       const spots = [[40, 36, 2.6], [50, 32, 2.2], [60, 34, 2.4], [34, 46, 2.2], [46, 42, 2], [66, 40, 1.8], [56, 44, 1.6], [38, 56, 1.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c98a3c"/>`).join("");
-      return build(k, [{ g: sp }, tl, df], b, "#ffd75e", D(`M22 62 Q54 76 88 60 L88 90 L22 90 Z`, "#fff6d6") + gill(64, 48, 64, "#e6b040"), [pf], sface(70, 46, 82, 54, 1.05, "pout")); },
+      return build(k, [{ g: sp }, tl, df], b, "#ffd75e", scales(32, 60, 30, 62, 4, "#efb43a", 1.4) + D(`M22 62 Q54 76 88 60 L88 90 L22 90 Z`, "#fff6d6") + gill(64, 48, 64, "#e6b040"), [pf], sface(70, 46, 82, 54, 1.05, "pout")); },
 
     // BETTA: a small rose body with flat scales; the veil tail, back and belly fins in two layers (deep rose under pale pink),
     // rays all through, pale frilled edges
