@@ -12,16 +12,16 @@ No timer, no lives, no score: a wrong pick just goes back. Rosie keeps the count
   take bounces ("No lemon for me, thanks!"). One tap of the sugar bowl drops in that friend's own number of cubes (one, two or three).
 - **The stand** turns as one piece, like a lazy Susan: drag or swipe it (it glides on a little after a flick), or use
   its two turn buttons. A tap picks the nearest chocolate facing the front. The wanted one usually starts round the back.
-  Look-alike chocolates (the same shell colour) can be on it any day; the near-twin cup (one more gold band) only from level 4.
-- **A day** is eight cups, then a closing-time show (about 9 seconds, tap to skip after 1.2 s) and a card.
+  Look-alike chocolates (the same shell colour) can be on it at any difficulty.
+- **Endless, at your difficulty** (no days or daily: house rule, 2026-12-27, games that make their own puzzles are endless
+  only). Pick Easy, Medium or Tricky and open the shop: eight friends, then a closing-time show (about 9 seconds, tap to skip after 1.2 s) and a card.
   Each friend sips, waves and goes home, so the show has no customers in it, and the tin cabinet is the stage: the
   Closed sign drops in and the shop dims for the night, the lamps pop on with warm pools of light, the tins dance in waves, all twelve lids pop in a cascade with fountains of
   tea leaves, the brass dragon kettle puffs steam rings while the tins bow, Rosie sneaks a chocolate, and a big
   tea-leaf confetti finale pours down over it all.
-  Days get gently trickier up to day 7: more tins (6, 9, then 12), closer look-alikes, and now and then a blend
-  (two tins in one bubble, both scooped into the one cup).
-- **Daily shop:** one fixed day per date, the same for everyone. Nothing is lost for skipping one.
-- **Slow afternoon:** friends keep coming at Easy, Medium or Tricky; leave whenever.
+  Open again brings a fresh eight. Easy is gentle for a first visit (six or nine tins, few look-alikes, no blends);
+  Medium and Tricky bring more tins (up to 12), closer look-alikes, and now and then a blend (two tins in one bubble,
+  both scooped into the one cup). Leave whenever: the eight in progress waits.
 - **The regulars' book:** each friend's favourite tea goes in the first time you serve it.
 - **Settings:** Sound, and "Just the tins", which skips the cup, toppings and treat (the cup comes over all made up).
 

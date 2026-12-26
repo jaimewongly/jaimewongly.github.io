@@ -17,36 +17,36 @@
   // ---------------- saved things (a damaged save never stops the game) ----------------
   const KEY = "theusual.v1", BANDS = ["easy", "medium", "tricky"];
   const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
-  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  function cleanRun(r, mode) {
+  // Endless only (Jaime, 2026-12-27: no levels or daily in games that make their own puzzles): pick Easy, Medium or
+  // Tricky and open the shop; eight friends at that difficulty, then closing time, then a fresh eight. runs.shop is the
+  // eight in progress: { mode: "shop", band, seed, i (cups done), friends (eight closet ids) }.
+  function cleanRun(r, band) {
     if (!isObj(r) || typeof r.seed !== "string" || r.seed.length > 60 || !Number.isInteger(r.i) || r.i < 0) return null;
-    const out = { mode, seed: r.seed, i: r.i };
-    if (mode === "slow") { out.band = BANDS.includes(r.band) ? r.band : "easy"; return r.i > 5000 ? null : out; }
-    if (r.i > 7 || !Array.isArray(r.friends) || r.friends.length !== 8 || !r.friends.every((id) => typeof id === "string" && REG[id])) return null;
-    out.friends = r.friends.slice();
-    if (mode === "day") { if (!Number.isInteger(r.day) || r.day < 1) return null; out.day = r.day; }
-    if (mode === "daily") { if (typeof r.date !== "string" || !/^\d{4}-\d\d-\d\d$/.test(r.date)) return null; out.date = r.date; }
-    return out;
+    const friends = Array.isArray(r.friends) && r.friends.length === 8 && r.friends.every((id) => typeof id === "string" && REG[id]) ? r.friends.slice() : null;
+    return { mode: "shop", band: BANDS.includes(r.band) ? r.band : band, seed: r.seed, i: r.i, friends };
   }
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     if (!isObj(s)) s = {};
     const o = isObj(s.opts) ? s.opts : {}, runs = isObj(s.runs) ? s.runs : {}, book = {};
     if (isObj(s.book)) for (const id of SHOP.IDS) if (s.book[id]) book[id] = 1;
+    const band = BANDS.includes(s.band) ? s.band : "easy";
+    // an old save's day number and Daily shop are let go quietly; a day half-served carries on as an eight at the
+    // picked difficulty, and so does a slow afternoon (from the cup it was on in its eight)
+    let shop = cleanRun(runs.shop, band);
+    if (shop && (shop.i > 7 || !shop.friends)) shop = null;
+    if (!shop) { const d = cleanRun(runs.day, band); if (d && d.i > 0 && d.i <= 7 && d.friends) shop = d; }
+    if (!shop) { const w = cleanRun(runs.slow, band); if (w && w.i % 8 > 0) shop = Object.assign(w, { i: w.i % 8, friends: null }); }
     return {
       v: 1,
-      day: Number.isInteger(s.day) && s.day >= 1 && s.day < 1e6 ? s.day : 1,   // the next day to open (days finished + 1)
       served: Number.isFinite(s.served) && s.served >= 0 ? Math.floor(s.served) : 0,
-      book, seenHelp: !!s.seenHelp,
-      band: BANDS.includes(s.band) ? s.band : "easy",
-      daily: isObj(s.daily) && typeof s.daily.date === "string" ? { date: s.daily.date.slice(0, 10), done: !!s.daily.done } : { date: "", done: false },
+      book, seenHelp: !!s.seenHelp, band,
       opts: { sound: o.sound !== false, tins: !!o.tins },
-      runs: { day: cleanRun(runs.day, "day"), daily: cleanRun(runs.daily, "daily"), slow: cleanRun(runs.slow, "slow") },
+      runs: { shop },
     };
   }
   const S = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: play on without saving */ } };
-  if (S.runs.day && S.runs.day.day !== S.day) S.runs.day = null;
   SND.set(S.opts.sound);
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
 
@@ -119,14 +119,9 @@
   // ---------------- the shop front ----------------
   const HELLOS = ["Welcome in! The kettle's on.", "Hello, dear! Who's thirsty today?", "Come in, come in. Mind the step!", "The tins are dusted and the cups are warm."];
   function renderMenu() {
-    const t = today();
-    if (S.runs.daily && S.runs.daily.date !== t) S.runs.daily = null;
-    const d = S.runs.day, dl = S.runs.daily, sl = S.runs.slow;
-    $("dayTitle").textContent = d && d.i > 0 ? "Carry on" : "Open the shop";
-    $("daySub").textContent = d && d.i > 0 ? `Day ${d.day} · cup ${d.i + 1} of 8` : `Day ${S.day} · eight cups, then closing time`;
-    $("dailySub").innerHTML = dl && dl.i > 0 ? `Carry on · cup ${dl.i + 1} of 8`
-      : S.daily.date === t && S.daily.done ? `${HOUSE_ICONS.svg("check")} Served today. Play it again any time.` : "Today's eight friends, the same for everyone.";
-    $("slowSub").textContent = sl && sl.i > 0 && sl.band === S.band ? `Carry on · ${sl.i} ${sl.i === 1 ? "cup" : "cups"} so far` : "Friends keep dropping by. Leave whenever you like.";
+    const r = S.runs.shop, on = !!r && r.i > 0 && r.band === S.band;
+    $("dayTitle").textContent = on ? "Carry on" : "Open the shop";
+    $("daySub").textContent = on ? `Cup ${r.i + 1} of 8` : "Eight friends, then closing time";
     document.querySelectorAll("#bands .chip").forEach((c) => c.setAttribute("aria-checked", String(c.dataset.band === S.band)));
     $("menuSay").textContent = rnd(HELLOS);
   }
@@ -137,11 +132,9 @@
     renderMenu(); window.scrollTo(0, 0);
   }
   document.querySelectorAll("#bands .chip").forEach((c) => c.addEventListener("click", () => { S.band = c.dataset.band; save(); SND.pick(); renderMenu(); }));
-  $("dayBtn").addEventListener("click", () => start("day"));
-  $("dailyBtn").addEventListener("click", () => start("daily"));
-  $("slowBtn").addEventListener("click", () => start("slow"));
+  $("dayBtn").addEventListener("click", () => start());
 
-  // ---------------- a run: a day, the daily, or a slow afternoon ----------------
+  // ---------------- a run: eight friends at the picked difficulty, then closing time ----------------
   let R = null, ord = null, phase = "menu", token = 0, starting = false;
   let found = [], landed = [], scooped = [], serveTimer = 0;
   // the brewing show's pauses: a tap on the shop hurries them (each one left gets cut short, and the rest run quick)
@@ -154,35 +147,29 @@
     if (hurried) return; hurried = true;
     naps.forEach((n) => { const left = n.end - performance.now(); if (left > 90) { clearTimeout(n.t); n.t = setTimeout(() => { naps = naps.filter((x) => x !== n); n.ok(); }, 90); } });
   }
-  const SLOW = {
-    easy: (i) => ({ level: [0, 1, 1, 0, 1, 2, 1, 1][i % 8], two: false }),
+  // how tricky each of the eight cups is (level 0 to 5: more tins, closer look-alikes) and which ask for a blend of two.
+  // Easy is gentle enough for a first visit: six or nine tins, few look-alikes and no blends.
+  const PLAN = {
+    easy: (i) => ({ level: [0, 0, 1, 0, 1, 1, 0, 1][i % 8], two: false }),
     medium: (i) => ({ level: [2, 3, 2, 3, 3, 2, 3, 4][i % 8], two: i % 8 === 5 }),
     tricky: (i) => ({ level: [4, 5, 4, 5, 5, 4, 5, 5][i % 8], two: i % 8 === 2 || i % 8 === 6 }),
   };
-  const planAt = (r, i) => (r.mode === "slow" ? SLOW[r.band](i) : (r.mode === "daily" ? SHOP.dailyPlan() : SHOP.dayPlan(r.day))[i]);
+  const planAt = (r, i) => (PLAN[r.band] || PLAN.easy)(i);
   function friendAt(r, i) {
     const pool = PALS.pool(), ok = (id) => pool.includes(id);
-    if (r.mode !== "slow") return ok(r.friends[i]) ? r.friends[i] : pool[i % pool.length];
-    const round = SHOP.guests(pool, r.seed + ":" + Math.floor(i / 8));
-    return round[i % 8];
+    return ok(r.friends[i]) ? r.friends[i] : pool[i % pool.length];
   }
-  async function start(mode) {
+  async function start() {
     if (starting) return; starting = true;
     SND.pick();
     await Promise.race([PALS.ready, wait(2500)]);
     starting = false;
     const pool = PALS.pool(); if (!pool.length) return;
-    let r = S.runs[mode];
-    if (mode === "daily" && r && r.date !== today()) r = null;
-    if (mode === "day" && r && r.day !== S.day) r = null;
-    if (mode === "slow" && r && r.band !== S.band) r = null;
-    if (!r) {
-      if (mode === "day") r = { mode, day: S.day, seed: "day:" + S.day, i: 0 };
-      else if (mode === "daily") r = { mode, date: today(), seed: "daily:" + today(), i: 0 };
-      else r = { mode, band: S.band, seed: "slow:" + Math.floor(Math.random() * 1e9).toString(36), i: 0 };
-      if (mode !== "slow") r.friends = SHOP.guests(pool, r.seed);
-    }
-    R = r; S.runs[mode] = r; save();
+    let r = S.runs.shop;
+    if (r && (r.band !== S.band || r.i > 7)) r = null;
+    if (!r) r = { mode: "shop", band: S.band, seed: "shop:" + Math.floor(Math.random() * 1e9).toString(36), i: 0 };
+    if (!r.friends) r.friends = SHOP.guests(pool, r.seed);
+    R = r; S.runs.shop = r; save();
     clearShow();
     $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing");
     window.scrollTo(0, 0); fit();
@@ -299,7 +286,6 @@
   }
   function renderPips() {
     const p = $("pips");
-    if (R.mode === "slow") { p.innerHTML = ART.pip(R.i ? "done" : "now") + `<span>${R.i} ${R.i === 1 ? "cup" : "cups"} served</span>`; p.setAttribute("aria-label", `${R.i} cups served`); return; }
     let h = ""; for (let i = 0; i < 8; i++) h += ART.pip(i < R.i ? "done" : i === R.i ? "now" : "todo");
     p.innerHTML = h; p.setAttribute("aria-label", R.i >= 8 ? "All eight cups served" : `Cup ${R.i + 1} of 8`);
   }
@@ -684,8 +670,8 @@
     // counted the moment it is served, so leaving now never loses the cup
     const fresh = [ord.friend, ord.plus].filter((id) => id && !S.book[id]); fresh.forEach((id) => { S.book[id] = 1; });
     newPages = newPages.concat(fresh);
-    S.served++; R.i++; S.runs[R.mode] = R;
-    const closing = R.mode !== "slow" && R.i >= 8;
+    S.served++; R.i++; S.runs.shop = R;
+    const closing = R.i >= 8;
     if (closing) finishRun();
     save(); renderPips();
     await wait(RM() ? 700 : 1500);
@@ -698,11 +684,8 @@
     nextOrder();
   }
   let newPages = [];
-  // the day is done: the next day is on offer from this moment, whatever happens to the closing-time show
-  function finishRun() {
-    if (R.mode === "day") { S.day = Math.max(S.day, R.day + 1); S.runs.day = null; }
-    if (R.mode === "daily") { S.daily = { date: R.date, done: true }; S.runs.daily = null; }
-  }
+  // the eight are done: a fresh eight is on offer from this moment, whatever happens to the closing-time show
+  function finishRun() { S.runs.shop = null; }
 
   // ---------------- the hint: which detail to look at (it never points at the answer) ----------------
   const LOOK = { lid: ["Look at the lid's colour.", ".t-lid"], band: ["Look at the stripe at the bottom.", ".t-band"], shape: ["Look at the label's shape.", ".t-label"], motif: ["Look at the little picture.", ".t-motif"], bow: ["Is there a bow?", ".t-bow"] };
@@ -850,7 +833,7 @@
     const names = [...new Set(newPages)].map((id) => PALS.name(id));
     const list = names.length > 4 ? names.slice(0, 3).join(", ") + " and " + (names.length - 3) + " more" : names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
     $("endTitle").textContent = "Lovely day!";
-    $("endSub").innerHTML = `<b>8 cups served.</b> ${run.mode === "daily" ? "Today's daily shop is done." : `Day ${run.day} is done.`}` + (names.length ? `<br>New in the regulars' book: ${esc(list)}.` : "");
+    $("endSub").innerHTML = `<b>8 cups served.</b>` + (names.length ? `<br>New in the regulars' book: ${esc(list)}.` : "");
     $("endCard").hidden = false; again($("endCard"), "show"); cardAt = performance.now();
     $("nextBtn").focus({ preventScroll: true });
   }
@@ -860,8 +843,8 @@
   const cardTap = (fn) => (e) => { if (performance.now() - cardAt < 350) return; fn(e); };   // the skipping tap never presses a card button
   $("admireBtn").addEventListener("click", cardTap(() => { $("endCard").hidden = true; $("miniNext").hidden = false; }));
   $("homeBtn").addEventListener("click", cardTap(showMenu));
-  $("nextBtn").addEventListener("click", cardTap(() => start("day")));
-  $("miniNext").addEventListener("click", () => start("day"));
+  $("nextBtn").addEventListener("click", cardTap(() => start()));
+  $("miniNext").addEventListener("click", () => start());
   $("shopBtn").addEventListener("click", showMenu);
 
   // ---------------- help, settings, the regulars' book ----------------
@@ -893,14 +876,14 @@
 
   // for the test robot: play by script (nothing here is used by the game itself)
   window.TEA_TEST = {
-    get state() { return { phase, mode: R && R.mode, i: R && R.i, day: S.day, two: !!(ord && ord.targets.length === 2), want: ord ? ord.shelf.want.slice() : [], found: found.slice(), tins: ord ? ord.shelf.tins.length : 0, k, showing, skipOK }; },
+    get state() { return { phase, mode: R && R.mode, i: R && R.i, band: R && R.band, two: !!(ord && ord.targets.length === 2), want: ord ? ord.shelf.want.slice() : [], found: found.slice(), tins: ord ? ord.shelf.tins.length : 0, k, showing, skipOK }; },
     tapRight() { if (!ord) return false; const j = found.indexOf(false); if (j < 0) return false; slotEl(ord.shelf.want[j]).click(); return true; },
     tapWrong() { if (!ord) return false; const i = ord.shelf.tins.findIndex((t, x) => !ord.shelf.want.includes(x)); slotEl(i).click(); return true; },
     jump(i) { if (R) { R.i = i; nextOrder(); } },
     get order() { return ord ? { friend: ord.friend, cup: ord.cup, cups: ord.rack.cups.slice(), cupWant: ord.rack.want, tops: Object.assign({}, ord.tops), treat: ord.treat, made: Object.assign({}, made), turn: st.turn, done: Object.assign({}, ord.done) } : null; },
     // where each chocolate is on screen right now, and whether it faces the front
     treats() { const m = st.svg.getScreenCTM(); return st.items.map((it) => { const q = new DOMPoint(it.x, it.y - 19 * it.s * 1.2).matrixTransform(m); return { kind: it.kind, z: +it.z.toFixed(2), x: q.x, y: q.y, want: it.ti === st.want[0] && it.i === st.want[1], gone: !!it.gone }; }); },
-    show() { if (R && R.mode !== "slow") { R.i = 8; finishRun(); save(); closingTime(); } },
+    show() { if (R) { R.i = 8; finishRun(); save(); closingTime(); } },
     say: (t) => say(t),
     save: S,
   };

@@ -58,7 +58,7 @@ body.docked .hf, body.docked.playing .hf { max-width: 100%; }
 .btn .hi, .btn svg { width: 22px; height: 22px; flex: none; }
 .btn.round { width: 44px; height: 44px; padding: 0; border-radius: 50%; border-width: 3px; flex: none; }
 .btn.round svg, .btn.round .hi { width: 25px; height: 25px; }
-.btn:focus-visible, .mode:focus-visible, .mode-go:focus-visible, .chip:focus-visible, .slot:focus-visible, .pal:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
+.btn:focus-visible, .mode:focus-visible, .chip:focus-visible, .slot:focus-visible, .pal:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
 
 /* ---------- the shop front (menu) ---------- */
 .menu { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 6px 14px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: safe center; gap: 11px; }
@@ -83,22 +83,20 @@ button.mode:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge
 .mode b { font-weight: 600; font-size: 18.5px; color: var(--ink); line-height: 1.15; }
 .mode small { font-size: 14px; color: var(--ink-soft); line-height: 1.25; }
 .mode small .hi { width: 15px; height: 15px; vertical-align: -2px; }
-.mode.slow { flex-direction: column; align-items: stretch; gap: 8px; cursor: default; padding-bottom: 12px; }
-.mode-go { display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font-size: 16px; min-height: 44px; }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; padding-left: 52px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--outline); background: var(--cream); box-shadow: 0 3px 0 var(--ledge); font-size: 15.5px; font-weight: 500; cursor: pointer; }
 .chip[aria-checked="true"] { background: var(--butter); box-shadow: 0 3px 0 #c99a2e; font-weight: 600; }
 .chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 .book-btn { align-self: center; }
 .book-btn .ic { display: inline-grid; } .book-btn .ic svg { width: 26px; height: 26px; }
-@media (max-width: 359px) { .chips { padding-left: 0; } .panel-pal { width: 96px; } .panel h2 { font-size: 18px; } .mode b { font-size: 17.5px; } }
+@media (max-width: 359px) { .panel-pal { width: 96px; } .panel h2 { font-size: 18px; } .mode b { font-size: 17.5px; } }
 /* a tall phone: a bigger Rosie card and roomier buttons, so the shop front fills the screen */
-@media (max-width: 699px) and (min-height: 700px) { .menu { gap: 14px; } .panel { padding: 14px 14px 14px 6px; } .panel-pal { width: 138px; height: 150px; } .panel-pal svg { width: 150px; height: 181px; bottom: -10px; }
-  .panel h2 { font-size: 23px; margin-bottom: 8px; } .say { font-size: 16.5px; padding: 9px 12px; } .mode { min-height: 74px; padding: 12px 14px; } .mode.main { min-height: 84px; } .mode.main b { font-size: 23px; } .mode small { font-size: 14.5px; } .book-btn { min-height: 48px; } }
+@media (max-width: 699px) and (min-height: 700px) { .menu { gap: 18px; } .menu::after { flex-basis: 10vh; } .chip { min-height: 46px; padding: 0 20px; font-size: 17px; } .panel { padding: 14px 14px 14px 6px; } .panel-pal { width: 138px; height: 150px; } .panel-pal svg { width: 150px; height: 181px; bottom: -10px; }
+  .panel h2 { font-size: 23px; margin-bottom: 8px; } .say { font-size: 16.5px; padding: 9px 12px; } .mode { min-height: 74px; padding: 12px 14px; } .mode.main { min-height: 96px; } .mode.main b { font-size: 24px; } .mode small { font-size: 15px; } .book-btn { min-height: 52px; } }
 @media (min-width: 700px) and (min-height: 700px) { .menu { max-width: 680px; gap: 16px; } .panel-pal { width: 170px; height: 176px; } .panel-pal svg { width: 180px; height: 217px; bottom: -12px; }
-  .panel h2 { font-size: 28px; } .say { font-size: 19px; padding: 10px 14px; } .mode { min-height: 86px; padding: 14px 18px; } .mode.main { min-height: 96px; } .mode b { font-size: 23px; } .mode.main b { font-size: 26px; } .mode small { font-size: 17px; } .mode-ic { width: 52px; height: 52px; } .mode-ic svg, .mode-ic .hi { width: 46px; height: 46px; } .chips { padding-left: 64px; } .chip { min-height: 44px; font-size: 17px; padding: 0 18px; } .book-btn { min-height: 50px; font-size: 18px; } }
+  .panel h2 { font-size: 28px; } .say { font-size: 19px; padding: 10px 14px; } .mode { min-height: 86px; padding: 14px 18px; } .mode.main { min-height: 96px; } .mode b { font-size: 23px; } .mode.main b { font-size: 26px; } .mode small { font-size: 17px; } .mode-ic { width: 52px; height: 52px; } .mode-ic svg, .mode-ic .hi { width: 46px; height: 46px; } .chip { min-height: 44px; font-size: 17px; padding: 0 18px; } .book-btn { min-height: 50px; font-size: 18px; } }
 @media (orientation: landscape) and (max-height: 520px) { .menu { max-width: 760px; display: grid; grid-template-columns: 1fr 1fr; align-items: start; align-content: safe center; justify-content: normal; } .menu::after { display: none; }
-  .panel { grid-row: span 2; } .book-btn { grid-column: 2; justify-self: center; } }
+  .panel { grid-row: span 3; } .book-btn { grid-column: 2; justify-self: center; } }
 
 /* ---------- the counter screen ---------- */
 .game { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: clip; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
