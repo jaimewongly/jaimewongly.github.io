@@ -468,7 +468,8 @@
     let s = `<path d="M-20,-32 L-16,0 H16 L20,-32Z" fill="${p.f}" ${S(1.8)}/>`;
     if (p.id === "cream") s += `<path d="M-12,-30 L-10,-2 M-4,-30 V-2 M4,-30 V-2 M12,-30 L10,-2" stroke="#cfc3a6" stroke-width="1.6"/>`;
     if (p.band) s += `<path d="M-18.5,-16 H18.5" stroke="${p.band}" stroke-width="3"/><path d="M-18.2,-14.6 H18.2" stroke="#a8823a" stroke-width=".8"/>`;
-    if (p.moss) s += `<path d="M-19,-26 C-14,-22 -10,-28 -4,-24 M6,-10 C10,-14 14,-8 17,-12" fill="none" stroke="#7d8f55" stroke-width="3" stroke-linecap="round"/><path d="M-12,-14 l4,-2 M2,-24 l5,1" stroke="#8a8270" stroke-width="1"/>`;
+    if (p.moss) s += [[-19.5, -30, 13, 7], [5, -14, 12, 6], [-17, -8, 8, 5]].map(([mx, my, mw, mh]) => `<path d="M${mx},${my} C${mx + mw * .15},${my - mh * .5} ${mx + mw * .4},${my - mh * .2} ${mx + mw * .5},${my - mh * .45} C${mx + mw * .65},${my - mh * .1} ${mx + mw * .85},${my - mh * .5} ${mx + mw},${my} C${mx + mw * .7},${my + mh * .55} ${mx + mw * .3},${my + mh * .55} ${mx},${my}Z" fill="#7d8f55"/>` +
+      `<path d="M${mx + mw * .1},${my - mh * .15} C${mx + mw * .3},${my - mh * .45} ${mx + mw * .6},${my - mh * .35} ${mx + mw * .8},${my - mh * .2}" fill="none" stroke="#a3b37a" stroke-width="1.2" stroke-linecap="round"/>`).join("") + `<path d="M-12,-14 l4,-2 M2,-24 l5,1" stroke="#8a8270" stroke-width="1"/>`;
     s += `<path d="M19,-32 L15.5,-1 L9,-1 L12,-32Z" fill="${DIM}" opacity=".16"/><path d="M-15,-29 L-12.5,-3" stroke="#fff3d6" stroke-opacity="${glaze ? .55 : .22}" stroke-width="${glaze ? 3 : 2}" stroke-linecap="round"/>`;
     if (!glaze) s += `<path d="M-17,-29 Q0,-27 17,-29" fill="none" stroke="#efe0c4" stroke-opacity=".35" stroke-width="1.6"/>`;
     s += `<path d="M-16.4,-4.5 H16.4" stroke="${DIM}" stroke-opacity=".22" stroke-width="2.2"/><path d="M-19.5,-31 H19.5" stroke="${DIM}" stroke-opacity=".3" stroke-width="2.2"/>`;
@@ -550,7 +551,7 @@
         `<path d="M-300,${BENCH + 30} H690 V${BENCH + 44} H-300Z" fill="${DIM}" opacity=".14"/>` +
         Array.from({ length: 9 }, (_, i) => -250 + i * 120).map((x) => `<path d="M${x},${BENCH + 2} V${BENCH + 22}" stroke="#8a5a3a" stroke-width="1.6"/>`).join("") +
         `<path d="M-300,${BENCH + 9} C-100,${BENCH + 7} 200,${BENCH + 11} 690,${BENCH + 9}" fill="none" stroke="#b07a46" stroke-width="1.2"/>` +
-        `<ellipse cx="150" cy="${BENCH + 4}" rx="120" ry="7" fill="${SUN}" opacity=".3"/>`;
+        `<path d="M40,${BENCH + 1} L250,${BENCH + 1} L272,${BENCH + 22} L64,${BENCH + 22}Z" fill="${SUN}" opacity=".22"/>`;
       // the soil sack (left), a seed tray behind, the plushie watching (right), the can
       const bur = R.uid("bur");
       s += `<defs><pattern id="${bur}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#c4a882"/><path d="M0,1.5 H6 M0,4.5 H6" stroke="#b39672" stroke-width="1"/><path d="M1.5,0 V6 M4.5,0 V6" stroke="#d2b894" stroke-width=".8"/></pattern></defs>` +
@@ -561,9 +562,9 @@
         `<path d="M36,${BENCH - 96} C50,${BENCH - 110} 90,${BENCH - 110} 104,${BENCH - 96} C90,${BENCH - 88} 50,${BENCH - 88} 36,${BENCH - 96}Z" fill="#5a3e2a" ${S(1.6)}/>` +
         `<path d="M50,${BENCH - 100} q4,-3 8,0 M66,${BENCH - 103} q4,-3 8,0 M82,${BENCH - 99} q4,-3 8,0" fill="none" stroke="#7a5a3e" stroke-width="1.8" stroke-linecap="round"/>` +
         `<path d="M126,${BENCH} C130,${BENCH - 5} 142,${BENCH - 5} 146,${BENCH}Z" fill="#5a3e2a"/>` +
-        `<rect x="40" y="${BENCH - 66}" width="60" height="30" rx="3" fill="#efe4cc" ${S(1.4)}/><path d="M50,${BENCH - 46} C56,${BENCH - 60} 64,${BENCH - 60} 70,${BENCH - 46} M76,${BENCH - 46} C80,${BENCH - 56} 86,${BENCH - 56} 90,${BENCH - 46}" fill="none" stroke="${G2}" stroke-width="2.4"/>` +
+        `<rect x="40" y="${BENCH - 66}" width="60" height="30" rx="3" fill="#efe4cc" ${S(1.4)}/><rect x="44" y="${BENCH - 62}" width="52" height="22" rx="2" fill="none" stroke="#a88a62" stroke-width="1" stroke-dasharray="3 2"/><path d="M58,${BENCH - 43} C57,${BENCH - 49} 59,${BENCH - 53} 58,${BENCH - 57}" fill="none" stroke="${G1}" stroke-width="1.6" stroke-linecap="round"/>${leaf(58, BENCH - 51, -62, 9, 3.6, G2)}${leaf(58, BENCH - 54, 58, 9, 3.6, G3)}<path d="M52,${BENCH - 43} H64" stroke="#8a6a46" stroke-width="1.6" stroke-linecap="round"/><path d="M70,${BENCH - 56} H90 M70,${BENCH - 50} H88 M70,${BENCH - 44} H84" stroke="#a88a62" stroke-width="2" stroke-linecap="round"/>` +
         `<path d="M24,${BENCH - 20} C60,${BENCH - 12} 90,${BENCH - 14} 118,${BENCH - 24}" fill="none" stroke="#a88a62" stroke-width="2"/>` + contact(70, BENCH + 2, 54, 4) +
-        `<g transform="translate(-128 0) rotate(8 132 ${BENCH})"><rect x="122" y="${BENCH - 30}" width="22" height="30" fill="#c9d6c8" ${S(1.4)}/><circle cx="133" cy="${BENCH - 18}" r="5" fill="#e8a33a" ${S(1)}/><path d="M126,${BENCH - 6} H140" stroke="#7d8f55" stroke-width="1.6"/></g>` +
+        `<g transform="translate(-108 0) rotate(8 132 ${BENCH})"><rect x="122" y="${BENCH - 30}" width="22" height="30" fill="#c9d6c8" ${S(1.4)}/><circle cx="133" cy="${BENCH - 18}" r="5" fill="#e8a33a" ${S(1)}/><path d="M126,${BENCH - 6} H140" stroke="#7d8f55" stroke-width="1.6"/></g>` +
         `<rect x="-36" y="${BENCH - 34}" width="26" height="34" rx="4" fill="#cfe3e6" opacity=".8" ${S(1.6)}/><rect x="-38" y="${BENCH - 40}" width="30" height="7" rx="2" fill="#c9a050" ${S(1.4)}/><path d="M-32,${BENCH - 4} V${BENCH - 18} H-14 V${BENCH - 4}Z" fill="#c4a263"/>` +
         [0, 10, 20].map((d) => g(-90, BENCH - d, .9, `<path d="M-20,-14 L-16,0 H16 L20,-14Z" fill="#b87048" ${S(1.6)}/>`)).join("");
       s += `<ellipse id="pb-trs" cx="132" cy="${BENCH + 1}" rx="30" ry="2.6" fill="#3a2a1a" opacity=".18"/>`;
