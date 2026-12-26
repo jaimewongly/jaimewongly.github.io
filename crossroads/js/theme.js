@@ -317,12 +317,11 @@ window.THEME = (() => {
     dot(ctx, x, y, r * 0.85, PAL.flowerMid);
   }
   const TOWN_ART = {
-    // a round tree: 30 wide, 44 tall
+    // a tree from the house tree set (../house/js/trees.js, glow-up 2026-12-25: no more lollipops): oaks, pines,
+    // poplars, apple, blossom and birch trees, picked from the lot's seed so each stays the same; 30 wide, 44 tall
     tree(ctx, r) {
-      ground(ctx, 11);
-      box(ctx, -3.2, -15, 6.4, 15, 3, TOWN.trunk, 2);
-      ctx.beginPath(); ctx.arc(0, -27, 15, 0, Math.PI * 2); shape(ctx, pickFrom(TOWN.leaf, r), 2.2);
-      dot(ctx, -5.5, -32, 2.4, TOWN.leafLite); dot(ctx, 4, -24, 1.9, TOWN.leafLite);
+      ground(ctx, 12);
+      ctx.save(); ctx.scale(0.9, 0.9); HOUSE_TREES.draw(ctx, HOUSE_TREES.pick((r * 13.7) % 1), r); ctx.restore();
     },
     // a cottage: 56 wide, 50 tall; the door is centred on the wall
     cottage(ctx, r) {
@@ -352,20 +351,38 @@ window.THEME = (() => {
       ovalLine(ctx, -9, -21, 6.5, 3.8, TOWN.pad, 1.5); ovalLine(ctx, 11, -13, 5.5, 3.2, TOWN.pad, 1.5);
       ctx.strokeStyle = "#fffaf3"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(-20, -13); ctx.quadraticCurveTo(-16, -16, -12, -13); ctx.moveTo(4, -25); ctx.quadraticCurveTo(8, -28, 12, -25); ctx.stroke();
+      // a lily flower on a pad, and reeds with cattails on the far bank (glow-up 2026-12-25)
+      flower(ctx, -9, -22, "#ffd2df", 1.9);
+      for (const [x, h, lean] of [[19, 15, 2], [23, 19, -1], [27, 13, 3], [-25, 12, -2], [-21, 16, 1]]) {
+        ctx.strokeStyle = "#5fae55"; ctx.lineWidth = 2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x, -21); ctx.quadraticCurveTo(x + lean * 0.4, -21 - h * 0.6, x + lean, -21 - h); ctx.stroke();
+        if (h > 14) { ctx.save(); ctx.translate(x + lean * 0.9, -21 - h + 3); ctx.rotate(lean * 0.06); rr(ctx, -2, -4.5, 4, 9, 2); shape(ctx, "#a8693f", 1.4); ctx.restore(); }
+      }
+      // two stepping stones at the near edge
+      ovalLine(ctx, -6, 0.5, 5, 2.4, "#efe6d4", 1.4); ovalLine(ctx, 6, 1, 4.2, 2, "#efe6d4", 1.4);
     },
     // a little flower garden: six planters, 62 wide, 40 tall
+    // (glow-up 2026-12-25: one curved bed edged with wood, mixed flowers on leafy stems, not six stamped boxes)
     garden(ctx, r) {
-      for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) {
-        const x = -31 + i * 21.5, y = -40 + j * 21.5;
-        box(ctx, x, y, 19, 19, 5, TOWN.soil, 1.8);
-        flower(ctx, x + 9.5, y + 9.5, TOWN.petals[(i + j * 2 + Math.floor(r * 4)) % 4], 3);
+      box(ctx, -31, -30, 62, 30, 12, TOWN.wood, 2.2);                      // the wooden edging
+      box(ctx, -27, -27, 54, 22, 9, TOWN.soil, 1.6);                       // the soil
+      let q = Math.floor(r * 1000) + 3;
+      const rn = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      const plants = [];
+      for (let k = 0; k < 9; k++) plants.push([-22 + k * 5.6 + (rn() - 0.5) * 2, -9 - (k % 2) * 6 - rn() * 3, 9 + rn() * 9, TOWN.petals[Math.floor(rn() * 4)]]);
+      plants.sort((a, b) => a[1] - b[1]);
+      for (const [x, y, h, col] of plants) {
+        ctx.strokeStyle = "#5fae55"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x, y + 4 - h); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(x - 2.6, y + 1 - h * 0.4, 3, 1.6, -0.5, 0, Math.PI * 2); ctx.fillStyle = "#7cc06a"; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x + 2.6, y + 2 - h * 0.55, 3, 1.6, 0.5, 0, Math.PI * 2); ctx.fill();
+        flower(ctx, x, y + 4 - h, col, 2.4);
       }
     },
     // a low round bush with a couple of blossoms, for the narrow strips between roads: 22 wide, 15 tall
     bush(ctx, r) {
-      ctx.beginPath(); ctx.ellipse(0, 0, 11, 14, 0, Math.PI, 0); ctx.closePath();
-      shape(ctx, pickFrom(TOWN.leaf, r), 2);
-      dot(ctx, -4, -5, 1.8, pickFrom(TOWN.petals, r)); dot(ctx, 4, -8, 1.8, pickFrom(TOWN.petals, r * 7 % 1));
+      ground(ctx, 10);
+      ctx.save(); ctx.scale(0.92, 0.92); HOUSE_TREES.draw(ctx, "shrub", r); ctx.restore();
     },
     // a park bench: 30 wide, 16 tall
     bench(ctx) {
