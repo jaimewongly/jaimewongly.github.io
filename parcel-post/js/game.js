@@ -226,14 +226,31 @@
   // one SVG: the kraft sheet, the squares, the parcels, the stamps, then the drag box on top
   function sheetSVG(N, C, P, st, opt = {}) {
     const W = N * C + P * 2;
-    let s = `<rect x="1.5" y="5" width="${W - 3}" height="${W - 3}" rx="${C * 0.3}" fill="${"#e3cdb4"}"/>`;
-    s += `<rect class="sheet-edge" x="1.5" y="1.5" width="${W - 3}" height="${W - 3}" rx="${C * 0.3}" fill="#f3dfc0" stroke="${O}" stroke-width="3"/>`;
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) s += `<rect x="${P + c * C + 1.5}" y="${P + r * C + 1.5}" width="${C - 3}" height="${C - 3}" rx="${C * 0.11}" fill="#fbf0dc"/>`;
+    // glow-up (2026-12-25): the sheet lies on the post office's wooden wrapping table, brown kraft paper with its
+    // squares marked, and the table's brass corner caps; the parcels wear printed wrapping paper (ART.paperDefs)
+    const pat = (opt.id || "pl") + "pp";
+    let s = ART.paperDefs(pat, C);
+    s += `<rect x="1.5" y="5" width="${W - 3}" height="${W - 3}" rx="${C * 0.3}" fill="#b98250"/>`;
+    s += `<rect class="sheet-edge" x="1.5" y="1.5" width="${W - 3}" height="${W - 3}" rx="${C * 0.3}" fill="#dfa86d" stroke="${O}" stroke-width="3"/>`;
+    // a little wood grain round the table's rim
+    const gr = [0.16, 0.5].map(f => `<path d="M${W * f},${P * 0.35} q${C * 0.6},${-P * 0.12} ${C * 1.2},0" stroke="#c98d52" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M${W * (f + 0.12)},${W - P * 0.4} q${C * 0.6},${P * 0.12} ${C * 1.2},0" stroke="#c98d52" stroke-width="1.6" fill="none" stroke-linecap="round"/>`).join("");
+    s += gr;
+    const ins = P * 0.42;
+    s += `<rect x="${ins}" y="${ins}" width="${W - 2 * ins}" height="${W - 2 * ins}" rx="${C * 0.16}" fill="#e9c999" stroke="#a8703f" stroke-width="1.6"/>`;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      s += `<rect x="${P + c * C + 1.5}" y="${P + r * C + 1.5}" width="${C - 3}" height="${C - 3}" rx="${C * 0.11}" fill="${(r * 7 + c * 3) % 5 ? "#f6e3c2" : "#f3debb"}"/>`;
+      if ((r * 5 + c * 3) % 4 === 0 && C >= 26) { const fx = P + c * C + C * (0.25 + ((r + c) % 3) * 0.17), fy = P + r * C + C * (0.3 + ((r * c) % 3) * 0.16);   // kraft fibres
+        s += `<path d="M${fx},${fy} l${C * 0.16},${C * 0.04}" stroke="#e5c89b" stroke-width="1.2" stroke-linecap="round"/>`; }
+    }
+    const cap = Math.max(10, C * 0.42);
+    [[0, 0, 0], [W, 0, 90], [W, W, 180], [0, W, 270]].forEach(([cx, cy, rot]) => {
+      s += `<g transform="translate(${cx},${cy}) rotate(${rot})"><path d="M3,${cap} V${C * 0.3 > 3 ? 3 + C * 0.12 : 3} Q3,3 ${3 + C * 0.12},3 H${cap} L${cap * 0.55},${cap * 0.55} Z" fill="#f3c85a" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><circle cx="${cap * 0.36}" cy="${cap * 0.36}" r="${Math.max(1.4, cap * 0.08)}" fill="#b98a2e"/></g>`;
+    });
     s += `<g id="${opt.id || "pl"}">`;
     st.parcels.forEach((p, i) => {
       const inside = st.clues.findIndex(([r, c]) => r >= p.r && r < p.r + p.h && c >= p.c && c < p.c + p.w);
       const stamp = inside >= 0 ? [st.clues[inside][0] - p.r, st.clues[inside][1] - p.c] : null;
-      s += `<g class="parcel${opt.fresh === i ? " wrap-in" : ""}" data-i="${i}">${ART.parcel(P + p.c * C, P + p.r * C, p.w, p.h, C, p.k, { stamp, bad: st.bad && st.bad.has(i), bow: st.bows && st.bows.has(i) })}</g>`;
+      s += `<g class="parcel${opt.fresh === i ? " wrap-in" : ""}" data-i="${i}">${ART.parcel(P + p.c * C, P + p.r * C, p.w, p.h, C, p.k, { stamp, bad: st.bad && st.bad.has(i), bow: st.bows && st.bows.has(i), pat })}</g>`;
     });
     s += `</g>`;
     st.clues.forEach(([r, c, k], i) => {
