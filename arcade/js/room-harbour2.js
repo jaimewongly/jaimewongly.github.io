@@ -181,6 +181,68 @@
     return s + `<rect x="${x}" y="${y}" width="${w}" height="16" fill="#3a2a1a" opacity=".12"/>`;
   }
   // a kilim rug in perspective: a border, a field and a stepped medallion; c = { border, field, mid, edge }
+  // ---------- refined woven rugs (Jaime: "the rugs are still an eyesore") ----------
+  // rugW(o, cx, cy, wFar, wNear, h): a rug lying flat on the floor in the room's perspective (far edge narrower), drawn
+  // in its own flat coordinates u, v (-1..1) so every border and motif is foreshortened with it.
+  // o: { style: kilim | persian | runner, depth (plan depth in px, default 0.62 x width), motif (persian medallion:
+  // lobed | crescent | sun | star), pal: { b border, g guard, f field, m motif, a accent, e light, fr fringe } }
+  function rugW(o, cx, cy, wf, wn, h) {
+    const c = o.pal, W2 = (wf + wn) / 4, D2 = (o.depth || (wf + wn) / 2 * .62) / 2;
+    const P = (u, v) => { const t = (v + 1) / 2, hw = (wf + (wn - wf) * t) / 2; return f1(cx + u * hw) + "," + f1(cy - h / 2 + t * h); };
+    const poly = (pts) => "M" + pts.map(([u, v]) => P(u, v)).join(" L") + "Z";
+    const quad = (u0, v0, u1, v1) => poly([[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+    const U = (px) => px / W2, V = (px) => px / D2;      // plan px to rug units
+    const dia = (u, v, r, fill, extra = "") => `<path d="${poly([[u, v - V(r)], [u + U(r), v], [u, v + V(r)], [u - U(r), v]])}" fill="${fill}"${extra}/>`;
+    // a stepped (hooked) diamond, the kilim's lozenge
+    const step = (u, v, r, fill) => { const q = r / 3, pts = [[0, -3], [1, -3], [1, -2], [2, -2], [2, -1], [3, -1], [3, 1], [2, 1], [2, 2], [1, 2], [1, 3], [-1, 3], [-1, 2], [-2, 2], [-2, 1], [-3, 1], [-3, -1], [-2, -1], [-2, -2], [-1, -2], [-1, -3]];
+      return `<path d="${poly(pts.map(([a, b]) => [u + U(a * q), v + V(b * q)]))}" fill="${fill}"/>`; };
+    let s = shadowE(cx, cy + h / 2 + 1, (wn / 2) * .96, 3.4, .16);
+    // fringe on the two short ends (near and far), knotted tassels
+    const fr = (v, dir) => { let g = ""; for (let i = 0; i <= 18; i++) { const u = -.92 + i * 1.84 / 18, p = P(u, v).split(",").map(Number);
+      g += `<path d="M${f1(p[0])},${f1(p[1])} l${f1((i % 2 ? .6 : -.6))},${f1(dir * (dir > 0 ? 6 : 3.2))}" stroke="${c.fr}" stroke-width="1.5" stroke-linecap="round"/>`; } return g; };
+    s += fr(-1, -1) + fr(1, 1);
+    const bU = U(o.bw || 12), bV = V(o.bw || 12), gU = U(3), gV = V(3);
+    s += `<path d="${quad(-1, -1, 1, 1)}" fill="${c.b}"/>`;
+    // the border motif, round the band
+    const bm = (u, v) => o.style === "persian" ? dia(u, v, 3.6, c.m) + dia(u, v, 1.6, c.e) : step(u, v, 4.2, c.a);
+    for (let i = 0; i < 13; i++) { const u = -1 + bU / 2 + (2 - bU) * (i + .5) / 13; s += bm(u, -1 + bV / 2) + bm(u, 1 - bV / 2); }
+    for (let i = 0; i < 5; i++) { const v = -1 + bV + (2 - 2 * bV) * (i + .5) / 5; s += bm(-1 + bU / 2, v) + bm(1 - bU / 2, v); }
+    s += `<path d="${quad(-1 + bU, -1 + bV, 1 - bU, 1 - bV)}" fill="${c.g}"/><path d="${quad(-1 + bU + gU, -1 + bV + gV, 1 - bU - gU, 1 - bV - gV)}" fill="${c.f}"/>`;
+    const fu = 1 - bU - gU, fv = 1 - bV - gV;
+    if (o.style === "persian") {
+      // corner spandrels, a lobed central medallion with its pendants, little flowers in the field
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { s += `<path d="${poly([[a * fu, b * fv], [a * (fu - U(30)), b * fv], [a * (fu - U(18)), b * (fv - V(8))], [a * (fu - U(8)), b * (fv - V(18))], [a * fu, b * (fv - V(30))]])}" fill="${c.m}"/>`; });
+      const R = 34, lob = (r, fill) => { const pts = []; for (let k = 0; k < 32; k++) { const ang = k / 32 * Math.PI * 2, rr = r * (1 + .1 * Math.cos(ang * 8)); pts.push([U(rr * Math.cos(ang)), V(rr * Math.sin(ang))]); } return `<path d="${poly(pts)}" fill="${fill}"/>`; };
+      s += dia(0, -V(R + 10), 8, c.m) + dia(0, V(R + 10), 8, c.m) + lob(R, c.m) + lob(R * .72, c.e) + lob(R * .52, c.a);
+      if (o.motif === "crescent") { const pts = []; for (let k = 0; k <= 20; k++) { const ang = -Math.PI / 2 + k / 20 * Math.PI; pts.push([U(-15 * Math.cos(ang) + 2), V(15 * Math.sin(ang))]); } for (let k = 20; k >= 0; k--) { const ang = -Math.PI / 2 + k / 20 * Math.PI; pts.push([U(-8 * Math.cos(ang) + 2), V(13 * Math.sin(ang))]); } s += `<path d="${poly(pts)}" fill="${c.e}"/>`; }
+      else if (o.motif === "sun" || o.motif === "star") { const n = o.motif === "sun" ? 12 : 5, pts = []; for (let k = 0; k < n * 2; k++) { const ang = -Math.PI / 2 + k * Math.PI / n, rr = k % 2 ? (o.motif === "sun" ? 11 : 7) : (o.motif === "sun" ? 16 : 17); pts.push([U(rr * Math.cos(ang)), V(rr * Math.sin(ang))]); } s += `<path d="${poly(pts)}" fill="${c.e}"/>`; }
+      else s += dia(0, 0, 10, c.e) + dia(0, 0, 5, c.m);
+      [[-.55, -.45], [.55, -.45], [-.55, .45], [.55, .45], [-.75, 0], [.75, 0]].forEach(([u, v]) => { s += dia(u * fu, v * fv, 5, c.a) + dia(u * fu, v * fv, 2, c.e); });
+    } else if (o.style === "runner") {
+      // a flatweave: three bands of small diamonds across, wavy lines between
+      [-.5, 0, .5].forEach((v, j) => { for (let i = 0; i < 9; i++) { const u = -fu + (2 * fu) * (i + .5) / 9; s += dia(u, v * fv, j === 1 ? 7 : 5, j === 1 ? c.m : c.a) + (j === 1 ? dia(u, v * fv, 3, c.e) : ""); } });
+      [-.25, .25].forEach((v) => { let pts = ""; for (let i = 0; i <= 24; i++) { const u = -fu + 2 * fu * i / 24; pts += (i ? " L" : "M") + P(u, v * fv + V(i % 2 ? 2 : -2)); } s += `<path d="${pts}" fill="none" stroke="${c.e}" stroke-width="1.4" stroke-linejoin="round"/>`; });
+    } else {
+      // kilim: three big stepped lozenges in a row, rows of small hooks above and below
+      const n = o.n || 3; for (let i = 0; i < n; i++) { const u = -fu + 2 * fu * (i + .5) / n, r = Math.min(26, W2 * fu / n * .8);
+        s += step(u, 0, r, c.m) + step(u, 0, r * .62, c.a) + step(u, 0, r * .3, c.e); }
+      [-.72, .72].forEach((v) => { for (let i = 0; i < 2 * n + 2; i++) { const u = -fu + 2 * fu * (i + .5) / (2 * n + 2); s += dia(u, v * fv, 4, c.m); } });
+    }
+    // the weave: faint weft lines across, and a soft shade on the far half
+    for (let k = 1; k < 14; k++) { const v = -1 + k * 2 / 14; s += `<path d="M${P(-1, v)} L${P(1, v)}" stroke="#3a2a1a" stroke-width=".9" opacity=".07"/>`; }
+    s += `<path d="${quad(-1, -1, 1, -.2)}" fill="#3a2a1a" opacity=".05"/><path d="${quad(-1, -1, 1, 1)}" fill="none" ${S(1.6)}/>`;
+    return s;
+  }
+  // a round braided rag rug lying on the floor: rounds of plait wound out from the middle, cols = [c, darker] pairs
+  function braidRug(cx, cy, rx, ry, cols, n = 9) {
+    let s = shadowE(cx, cy + ry * .25, rx * .98, ry * .9, .14);
+    const seq = [0, 0, 1, 2, 2, 1, 0, 2, 1, 0, 1];
+    for (let i = 0; i < n; i++) { const k = 1 - i / n, [c, d] = cols[seq[i % seq.length]], a = rx * k, b = ry * k, w = rx / n;
+      s += `<ellipse cx="${cx}" cy="${cy}" rx="${f1(a)}" ry="${f1(b)}" fill="${c}"${i === 0 ? ` ${S(1.6)}` : ""}/>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${f1(a - w / 2)}" ry="${f1(Math.max(.8, b - w / 2 * ry / rx))}" fill="none" stroke="${d}" stroke-width="${f1(w * .55)}" stroke-dasharray="${f1(w * .3)} ${f1(w * .36)}" opacity=".8"/>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${f1(a - w)}" ry="${f1(Math.max(.6, b - w * ry / rx))}" fill="none" stroke="#3a2a1a" stroke-width=".8" opacity=".18"/>`; }
+    return s + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" ${S(1.6)}/>`;
+  }
   function kilim(cx, y0, y1, wTop, wBot, c) {
     const lerp = (t, side) => [cx + side * (wTop + (wBot - wTop) * t) / 2, y0 + (y1 - y0) * t];
     const quad = (t0, t1, inset, fill, extra = "") => {
@@ -265,9 +327,12 @@
     { id: "star", name: "Big Starfish" }, { id: "fish", name: "Carved Fish" }, { id: "anchor", name: "Rope Anchor" },
   ];
   const RUGS = [
-    { id: "rag", name: "Rag Rug", kind: "rings", c: ["#9fb7cc", "#f5ecd6", "#c98478"] }, { id: "sunny", name: "Sunny Rag Rug", kind: "rings", c: ["#e0bc63", "#f5ecd6", "#c8644e"] },
-    { id: "rope", name: "Rope Coil", kind: "rope" }, { id: "waves", name: "Wave Mat", kind: "mat", c: "#7d97b5", d: "#f5ecd6", e: "#4f6688" },
-    { id: "sea", name: "Seafoam Mat", kind: "mat", c: "#a3b58e", d: "#f5ecd6", e: "#7d8f55" }, { id: "star", name: "Starfish Rug", kind: "star", c: "#cfe3e6", d: "#d98a6a" },
+    { id: "rag", name: "Rag Rug", kind: "rings", c: [["#8fa0b0", "#6f8296"], ["#e0d4b8", "#c4b48e"], ["#b07e70", "#946256"]] },
+    { id: "sunny", name: "Sunny Rag Rug", kind: "rings", c: [["#c4a066", "#a8844c"], ["#e0d4b8", "#c4b48e"], ["#a8664e", "#8c523e"]] },
+    { id: "rope", name: "Rope Coil", kind: "rope" },
+    { id: "waves", name: "Wave Runner", kind: "woven", rug: { style: "runner", pal: { b: "#4f6080", g: "#d8c8a0", f: "#7d90a8", m: "#e0d4b8", a: "#4f6080", e: "#e8ddc4", fr: "#e0d4b8" } } },
+    { id: "sea", name: "Seafoam Kilim", kind: "woven", rug: { style: "kilim", pal: { b: "#5d7055", g: "#e0d4b8", f: "#9aab8a", m: "#e8ddc4", a: "#b07e70", e: "#5d7055", fr: "#e0d4b8" } } },
+    { id: "star", name: "Starfish Rug", kind: "woven", rug: { style: "persian", motif: "star", pal: { b: "#7d90a8", g: "#e0d4b8", f: "#5f7a86", m: "#b07e70", a: "#d8b878", e: "#efe4cc", fr: "#e0d4b8" } } },
   ];
   const SEATS = [
     { id: "chest", name: "Window Chest", kind: "chest", c: C.wood, d: C.woodLight }, { id: "carved", name: "Carved Bench", kind: "carved", c: "#a8743f", d: "#74482d", e: "#c48e58" },
@@ -365,22 +430,13 @@
     return tiki("#8a5a3a", `<path d="M-14,-24 L-8,-34 L-2,-26 L4,-36 L10,-26 L16,-32 L14,-20" fill="#7d8f55" ${S(1.6)}/>`);
   }
   // the rug on the floor, its middle at x, y
-  function rug(o, x, y) {
-    if (o.kind === "rope") { let s = `<ellipse cx="${x}" cy="${y}" rx="122" ry="30" fill="#c4a26e" ${S(1.6)}/>`; for (let i = 1; i < 6; i++) s += `<ellipse cx="${x}" cy="${y}" rx="${122 - i * 20}" ry="${f1(30 - i * 4.9)}" fill="none" stroke="#a8834f" stroke-width="2.6"/><ellipse cx="${x}" cy="${y}" rx="${112 - i * 20}" ry="${f1(Math.max(1, 27.5 - i * 4.9))}" fill="none" stroke="#d8bf8e" stroke-width="3" stroke-dasharray="2 4"/>`; return s; }
-    if (o.kind === "mat") {
-      let s = `<path d="M${x - 104},${y - 24} H${x + 104} L${x + 122},${y + 26} H${x - 122}Z" fill="${o.c}" ${S(1.6)}/><path d="M${x - 92},${y - 16} H${x + 92} L${x + 106},${y + 18} H${x - 106}Z" fill="none" stroke="${o.d}" stroke-width="3"/>`;
-      for (const yy of [-4, 8]) s += `<path d="M${x - 80},${y + yy} q10,-6 20,0 q10,6 20,0 q10,-6 20,0 q10,6 20,0 q10,-6 20,0 q10,6 20,0 q10,-6 20,0 q10,6 20,0" fill="none" stroke="${o.d}" stroke-width="2.6" stroke-linecap="round"/>`;
-      for (let i = 0; i <= 12; i++) { const fx = x - 116 + i * 19.3; s += `<path d="M${f1(fx)},${y + 27} V${y + 34}" stroke="${o.e}" stroke-width="3" stroke-linecap="round"/>`; }
-      return s;
-    }
-    if (o.kind === "star") return `<ellipse cx="${x}" cy="${y}" rx="124" ry="30" fill="${o.c}" ${S(1.6)}/><g transform="translate(${x} ${y}) scale(1 .3)">${star(0, 0, 70, o.d, 2.4).replace("/>", ' vector-effect="non-scaling-stroke"/>')}</g><ellipse cx="${x}" cy="${y}" rx="124" ry="30" fill="none" ${S(1.6)}/>`;
-    // a braided rag rug: bands of plait wound round and round, three colours, a darker last round
-    let s = "", seq = [o.c[0], o.c[0], o.c[1], o.c[2], o.c[2], o.c[1], o.c[0], o.c[2], o.c[1]];
-    const dk = { "#9fb7cc": "#7d97b5", "#f5ecd6": "#d6c8a6", "#c98478": "#ad6a5f", "#e0bc63": "#c4a043", "#c8644e": "#a8523e" };
-    for (let i = 0; i < 9; i++) { const rx = 124 - i * 12.4, ry = 30 - i * 3.1, c = seq[i];
-      s += `<ellipse cx="${x}" cy="${y}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${c}"${i === 0 ? ` ${S(1.6)}` : ""}/>` +
-        `<ellipse cx="${x}" cy="${y}" rx="${f1(rx - 6.2)}" ry="${f1(Math.max(1, ry - 1.55))}" fill="none" stroke="${dk[c] || "#a8834f"}" stroke-width="3.6" stroke-dasharray="2.6 3.4" opacity=".75"/>`; }
-    return s + `<ellipse cx="${x}" cy="${y}" rx="124" ry="30" fill="none" ${S(1.6)}/>`;
+  function rug(o, x, y, flat) {
+    if (o.kind === "rings") return flat ? braidRug(x, y, 32, 30, o.c, 7) : braidRug(x, y, 124, 30, o.c);
+    if (o.kind === "rope") { let s = shadowE(x, y + 6, 120, 26, .14) + `<ellipse cx="${x}" cy="${y}" rx="${flat ? 32 : 122}" ry="${flat ? 30 : 30}" fill="#c4a26e" ${S(1.6)}/>`;
+      const n = flat ? 4 : 6; for (let i = 1; i < n; i++) { const k = 1 - i / n, a = (flat ? 32 : 122) * k, b = 30 * k;
+        s += `<ellipse cx="${x}" cy="${y}" rx="${f1(a)}" ry="${f1(b)}" fill="none" stroke="#a8834f" stroke-width="2.4"/><ellipse cx="${x}" cy="${y}" rx="${f1(a + (flat ? 3 : 9))}" ry="${f1(b + 2.2)}" fill="none" stroke="#d8bf8e" stroke-width="3" stroke-dasharray="2 4"/>`; }
+      return s; }
+    return flat ? rugW(Object.assign({ bw: 8, depth: 54 }, o.rug), x, y, 66, 66, 54) : rugW(Object.assign({ depth: 150 }, o.rug), x, y, 230, 262, 60);
   }
   // the seat against the wall: its top (where the friend sits) is at y 372, x from about 176 to 380
   function seat(o, api) {
@@ -498,9 +554,9 @@
     // leafy plant, a pink coral, the ornament you picked with bubbles rising from it, and the friend you picked swimming about
     const fu = fishUrl(fi.art);
     TANK += `<rect x="220" y="150" width="156" height="106" rx="8" fill="#e8f2ee" ${S(1.7)}/><g clip-path="url(#${ct})">` +
-      `<rect x="228" y="158" width="140" height="90" fill="#a9cfd2"/><rect x="228" y="186" width="140" height="62" fill="#8fbcc2"/><rect x="228" y="214" width="140" height="34" fill="#8fb4bc"/>` +
-      `<path d="M240,240 C236,222 246,210 240,190 C236,178 244,172 242,166 M248,240 C252,224 244,212 250,198" fill="none" stroke="#5d8a50" stroke-width="5" stroke-linecap="round"/>` +
-      `<path d="M350,240 V206" ${S(1.8)}/>` + [[343, 228, -30], [357, 220, 30], [343, 212, -30], [357, 206, 30]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="4.6" fill="#7d8f55" ${S(1.8)} transform="rotate(${r} ${x} ${y})"/>`).join("") +
+      `<rect x="228" y="158" width="140" height="90" fill="#a9cfd2"/><path d="M228,188 C260,182 300,194 368,186 V248 H228Z" fill="#9cc5ca"/><path d="M228,216 C262,212 310,222 368,214 V248 H228Z" fill="#8fb8be"/>` +
+      `<path d="M236,240 C232,222 242,210 236,190 C233,180 239,172 242,164 C245,172 241,180 244,190 C250,210 240,222 244,240Z" fill="#5d8a50" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><path d="M240,238 C238,222 244,206 240,180" fill="none" stroke="#7d9a5a" stroke-width="1"/><path d="M245,240 C249,226 241,212 247,198 C251,206 249,214 253,222 C255,230 251,236 253,240Z" fill="#5d8a50" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>` +
+      `<path d="M350,240 V206" ${S(1.8)}/>` + [[343, 228, -30], [357, 220, 30], [343, 212, -30], [357, 206, 30]].map(([x, y, r], i) => leafR(350, y, r < 0 ? 208 : -28, .95, i % 2 ? "#7d8f55" : "#687a44")).join("") +
       `<path d="M330,240 V230 M330,232 L324,222 M330,232 L337,220 M324,226 L319,222" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M330,240 V230 M330,232 L324,222 M330,232 L337,220 M324,226 L319,222" fill="none" stroke="#c98478" stroke-width="3.4" stroke-linecap="round"/>` +
       `<path d="M228,238 C260,233 320,236 368,233 V248 H228Z" fill="#e0cfa8" ${S(1.6)}/>` +
       [[236, 243, "#c98478"], [247, 245, "#7d97b5"], [258, 242, "#e0bc63"], [270, 245, "#a3b58e"], [282, 243, "#f5ecd6"], [294, 245, "#c98478"], [306, 242, "#7d97b5"], [318, 245, "#e0bc63"], [330, 243, "#a3b58e"], [342, 245, "#f5ecd6"], [354, 242, "#c98478"], [364, 245, "#7d97b5"]]
@@ -508,7 +564,7 @@
       `<g data-slot="ornament" data-hop="ornament"><g transform="translate(268 241)">${ornament(orn.id)}</g></g>` +
       [["", 266], ["b", 272], ["c", 262]].map(([k, x]) => `<circle class="${anim}rm-bub ${k}" cx="${x}" cy="208" r="3.2" fill="#f5ecd6" fill-opacity=".85" stroke="${INK}" stroke-width="1.4"/>`).join("") +
       `<g data-slot="tank" data-hop="tank"><g class="${anim}rm-swim">${fu ? `<image href="${fu}" x="282" y="164" width="60" height="60"/>` : ""}</g></g></g>` +
-      `<path d="M234,166 L248,162" stroke="#f5ecd6" stroke-width="3" stroke-linecap="round"/><rect x="216" y="144" width="164" height="10" rx="4" fill="#4f6688" ${S(1.8)}/>`;
+      `<path d="M234,166 L248,162" stroke="#f5ecd6" stroke-width="3" stroke-linecap="round"/><rect x="216" y="144" width="164" height="10" rx="4" fill="#74482d" ${S(1.6)}/><path d="M220,147.6 H376" stroke="#8a5a3a" stroke-width="2" stroke-linecap="round"/><rect x="286" y="140" width="24" height="5" rx="2.5" fill="#c9a050" ${S(1.1)}/>`;
 
 
     BLANKET += `<g data-slot="blanket" data-hop="blanket"><path d="M292,366 C310,360 350,360 372,364 C376,380 376,410 372,428 C362,432 354,424 344,430 C334,436 326,426 316,430 C306,434 298,426 294,428 C290,410 290,382 292,366Z" fill="url(#${pB})" ${S(1.6)}/>` +
@@ -755,7 +811,7 @@
   const ornTile = (o) => `<rect x="4" y="8" width="72" height="64" rx="10" fill="#8fbcc2" ${S(1.8)}/><path d="M5,60 H75 V62 C75,67 71,71 66,71 H14 C9,71 5,67 5,62Z" fill="#e0cfa8"/><g transform="translate(40 64) scale(1.25)">${ornament(o.id)}</g>`;
   const garTile = (o, api) => { const id = api.uid("gt"); return `<defs><clipPath id="${id}"><rect x="4" y="4" width="72" height="72" rx="14"/></clipPath></defs><g clip-path="url(#${id})"><rect x="4" y="4" width="72" height="72" fill="#b9d6d3"/><rect x="0" y="0" width="80" height="14" fill="${C.woodDark}"/><g transform="translate(-24 6) scale(.62)">${garland(o.id)}</g></g><rect x="4" y="4" width="72" height="72" rx="14" fill="none" ${S(1.8)}/>`; };
   const hangTile = (o) => `<g transform="translate(40 46) scale(.72)">${hanging(o.id)}</g>`;
-  const rugTile = (o) => `<g transform="translate(-17 -274) scale(.3 .6)">${rug(o, 190, 530)}</g>`;
+  const rugTile = (o) => rug(o, 40, 42, true);
   const seatTile = (o, api) => `<g transform="translate(-49 -80) scale(.32)">${seat(o, api)}</g>`;
   const tankTile = (o) => { const u = fishUrl(o.art); return `<rect x="4" y="8" width="72" height="64" rx="10" fill="#8fb4bc" ${S(1.8)}/>` + (u ? `<image href="${u}" x="8" y="8" width="64" height="64"/>` : ""); };
 
