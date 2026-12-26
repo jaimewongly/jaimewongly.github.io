@@ -48,6 +48,8 @@
   const pal = Q.get('pal') || 'felt';   // pastel felt is the default (Jaime, 2026-12-20); ?pal=lavender|cream|sky to compare
   if (pal && pal !== 'lavender') document.documentElement.classList.add('pal-' + pal);
   if (homeRow) { document.documentElement.classList.add('home-row'); $('mat').append($('donePile'), $('stock')); }
+  // the card table's still life under the deal: lamp light, a teacup, the scorepad and Lacey asleep (glow-up 2026-12-25)
+  $('scene').innerHTML = Art.tableScene();
   // drawn icons on the buttons (no emoji anywhere)
   document.querySelectorAll('[data-ic]').forEach((e) => { e.innerHTML = Art.icon(e.dataset.ic); });
   // the Hint bulb gives its little wiggle each time it's used
