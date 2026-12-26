@@ -9,6 +9,7 @@
 // The shadow stays on the road and shrinks as you go up. The camera swoops up and back a little so you see the flight,
 // then settles after a happy landing bounce, a dust puff and a soft thump. The friends jump too (the same code).
 // game.js calls: JUMPS.setTrack(T), JUMPS.step(k, T, dt) after each kart moves, JUMPS.grip(k), JUMPS.h(k), JUMPS.view(k).
+// A track may set T.gravity (world units/s/s) for floatier hops: Starry Moon Run uses low moon gravity.
 window.JUMPS = (() => {
   "use strict";
   const K = {
@@ -55,7 +56,7 @@ window.JUMPS = (() => {
       if (!k.air && tr.segs[cur].gap) launch(k, { power: 900 }, max, tr);   // rolled onto a gap: hop on over
     } else {
       const a = k.air;
-      a.t += dt; a.vy -= K.g * dt; a.wy += a.vy * dt;
+      a.t += dt; a.vy -= ((T && T.gravity) || K.g) * dt; a.wy += a.vy * dt;
       const ry = roadY(tr, k.z);
       if (tr.segs[cur].gap && a.wy < ry) { a.wy = ry; a.vy = Math.max(a.vy, 900); }   // a slowpoke over a gap: bounce on across
       if ((a.wy <= ry && a.vy <= 0 && !tr.segs[cur].gap) || a.t > 6) {   // touch down

@@ -37,6 +37,7 @@ window.TREASURES = (() => {
     { id: "bell", name: "Golden Sleigh Bells", one: "golden sleigh bell", world: "Snowy Holiday Village", tracks: ["snow"], pitch: 1.16 },
     { id: "sparkler", name: "Golden Sparklers", one: "golden sparkler", world: "Twinkle City Rooftops", tracks: ["city"], pitch: 1.13 },
     { id: "gem", name: "Rainbow Gems", one: "rainbow gem", world: "Crystal Gem Mine", tracks: ["mine"], pitch: 1.24 },
+    { id: "moon", name: "Golden Moons", one: "golden moon", world: "Starry Moon Run", tracks: ["moon"], pitch: 1.13 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -362,6 +363,17 @@ window.TREASURES = (() => {
       for (const s of [-1, 1]) { ell(g, 50 + s * 9, 36, 7, 3.4, s * 0.5); g.fillStyle = "#3f9a6a"; g.fill(); outline(g, L * 0.5); }
       for (const [x, y] of [[47, 38], [53, 38], [50, 41]]) { ell(g, x, y, 2.6, 2.6); g.fillStyle = "#ff6b6b"; g.fill(); outline(g, L * 0.4); }
     },
+    moon(g, L) {
+      // a golden moon: a plump crescent with soft round craters, a sleepy smile of a curve along its inner edge
+      const body = () => { g.beginPath(); g.arc(46, 52, 36, Math.PI * 0.32, Math.PI * 1.68); g.bezierCurveTo(52, 20, 36, 34, 38, 52); g.bezierCurveTo(40, 70, 56, 84, 69, 82); g.closePath(); };
+      body(); g.fillStyle = GOLD; g.fill();
+      shadeIn(g, body, GOLD_M, 0, 0, 40, 76, 26, 14);
+      body(); outline(g, L);
+      g.save(); body(); g.clip();
+      for (const [x, y, r] of [[24, 42, 6], [22, 62, 4.5], [34, 76, 4], [33, 26, 3.4]]) { circ(g, x, y, r); g.fillStyle = GOLD_M; g.fill(); g.strokeStyle = GOLD_D; g.lineWidth = 2; g.stroke(); circ(g, x - r * 0.25, y - r * 0.25, r * 0.45); g.fillStyle = "rgba(255,246,200,.8)"; g.fill(); }
+      g.restore();
+      shine(g, 28, 28, 6, 3, -0.8); shine(g, 16, 52, 2.6, 4.5, 0);
+    },
   };
   ART.gem = function (g, L) {
     // a rainbow gem: a plump brilliant cut seen from the side, its crown facets in five jewel colours (ruby, topaz,
@@ -397,9 +409,9 @@ window.TREASURES = (() => {
       shine(g, 52, 20, 4, 2.2, -0.6);
   };
   const lerpN = (a, b, q) => a + (b - a) * q;
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, bell: 1, sparkler: 1 };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, bell: 1, sparkler: 1, moon: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], gem: [84, 20], bell: [88, 16], sparkler: [16, 62] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], gem: [84, 20], bell: [88, 16], sparkler: [16, 62], moon: [80, 22] };
 
   function draw(g, id, s, o) {
     o = o || {};

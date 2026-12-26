@@ -8,7 +8,7 @@
   const TRACKS = window.TRACKS && window.TRACKS.length ? window.TRACKS : [TRACK];
   let T = TRACKS[0];
   const A = ART, SEG = T.SEG;
-  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE, jungle: window.JUNGLE || window.SCENE, treetop: window.TREETOP || window.SCENE, pasta: window.PASTA || window.SCENE, dessert: window.DESSERT || window.SCENE, farm: window.FARM || window.SCENE, volcano: window.VOLCANO || window.SCENE, pirate: window.PIRATE || window.SCENE, blossom: window.BLOSSOM || window.SCENE, sea: window.SEA || window.SCENE, mine: window.MINE || window.SCENE, snow: window.SNOWY || window.SCENE, city: window.TWINKLE || window.SCENE };
+  const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE, jungle: window.JUNGLE || window.SCENE, treetop: window.TREETOP || window.SCENE, pasta: window.PASTA || window.SCENE, dessert: window.DESSERT || window.SCENE, farm: window.FARM || window.SCENE, volcano: window.VOLCANO || window.SCENE, pirate: window.PIRATE || window.SCENE, blossom: window.BLOSSOM || window.SCENE, sea: window.SEA || window.SCENE, mine: window.MINE || window.SCENE, snow: window.SNOWY || window.SCENE, city: window.TWINKLE || window.SCENE, moon: window.MOON || window.SCENE };
   if (window.FAIRGROUND) THEMES.fair = window.FAIRGROUND;   // the Fairground (js/scenery-fair.js)
   const J = window.JUMPS || null;   // airborne jumps (js/jumps.js): only tracks with T.jumps use them
   const TH = () => THEMES[T.theme] || SCENE;
@@ -112,7 +112,7 @@
     loadTheme(T.theme);   // the chosen track's world, ready for the menu and the race
   }
   // ---------- one world's pictures at a time ----------
-  const WORLD_BAKE = { harbour: "SEASIDE", west: "WEST", fair: "FAIRGROUND", mountain: "MOUNTAIN", jungle: "JUNGLE", sky: "SKYWORLD", treetop: "TREETOP", pasta: "PASTA", dessert: "DESSERT", farm: "FARM", volcano: "VOLCANO", pirate: "PIRATE", blossom: "BLOSSOM", sea: "SEA", mine: "MINE", snow: "SNOWY", city: "TWINKLE" };
+  const WORLD_BAKE = { harbour: "SEASIDE", west: "WEST", fair: "FAIRGROUND", mountain: "MOUNTAIN", jungle: "JUNGLE", sky: "SKYWORLD", treetop: "TREETOP", pasta: "PASTA", dessert: "DESSERT", farm: "FARM", volcano: "VOLCANO", pirate: "PIRATE", blossom: "BLOSSOM", sea: "SEA", mine: "MINE", snow: "SNOWY", city: "TWINKLE", moon: "MOON" };
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }
@@ -157,7 +157,9 @@
   let blimpImg = null;
   async function loadBlimp() { const i = await A.svgImage(A.BLIMP, 800, 680); if (i) blimpImg = A.toCanvas(i, 400, 340); }
   // three views per kart: turned to show its left side, straight from behind, turned to show its right side
-  const kartArt = (f, own) => [-1, 0, 1].map((s) => A.mips(A.kart(BACK[f.id], f, own, s, s ? 1.5 : 2)));
+  // a world may dress every kart for its own race: theme.kartExtra(canvas, driver, friend, view) draws over each view as it's
+  // baked, after the driver (js/scenery-moon.js: a glass bubble space helmet on everyone for Starry Moon Run only)
+  const kartArt = (f, own) => [-1, 0, 1].map((s) => { const c = A.kart(BACK[f.id], f, own, s, s ? 1.5 : 2); if (TH().kartExtra) TH().kartExtra(c, BACK[f.id], f, s); return A.mips(c); });
   const loadClose = () => new Promise((ok) => {
     if (window.COZY_VISIT) return ok();
     const s = document.createElement("script"); s.src = "../dress-up/js/visit.js"; s.async = true;
