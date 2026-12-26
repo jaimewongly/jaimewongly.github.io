@@ -75,6 +75,7 @@
   function loadLevel(set, i) {
     setName = "base"; li = i;
     level = LV.base[i];
+    ART.setChapter(i >= LV.base.findIndex(l => l.id === "b10") ? 2 : 1, sky);   // the tall towers (from Twin palms on) get a golden afternoon sky
     S.cur = { id: level.id }; delete S.owed; save();
     Composite.clear(engine.world, false);
     engine.gravity.y = level.gravity;

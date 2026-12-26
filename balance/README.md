@@ -10,4 +10,4 @@ Play it at https://jaimewongly.github.io/balance/
 - `tools/check.js` proves every level can be won: it plays a recorded solution for each with the real physics, and can jiggle every placement to see how forgiving a level is. Its naive check drops every block unturned in tray order to make sure that does not win, and `tryLevel` tries out a draft level and times how long the tower rocks
 - Levels are plain data in `js/levels.js`, so a world or chapter can add its own twist
 
-Physics by [Matter.js](https://brm.io/matter-js/) 0.20.0 (MIT, kept in `js/vendor/`). Placeholder art: every picture is drawn in `js/art.js`, with colours at the top of `css/style.css`.
+Physics by [Matter.js](https://brm.io/matter-js/) 0.20.0 (MIT, kept in `js/vendor/`). Art: every picture is drawn in `js/art.js`, with colours at the top of `css/style.css`.

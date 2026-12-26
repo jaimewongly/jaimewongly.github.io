@@ -110,15 +110,216 @@ window.ART = (() => {
     return { minX, maxX, minY, maxY };
   }
 
-  // a block's look: stone (one of a few close greys), a whole coconut (the round pieces), ice, vanishing
-  // (dotted edge) or the gravity block (lilac, arrows)
+  // a block's look: stone (one of a few close greys), smooth river stones (the half circles), driftwood planks,
+  // a palm-trunk post (the tall piece), a whole coconut (the round pieces), dark basalt, ice, vanishing (dotted
+  // edge) or the gravity block (lilac, arrows). `seed` keeps each block's own chips, moss and grain.
   const GRAV = "#d9cdf7", GRAV_LINE = "#b6a5e6";
   const BASALT = "#8d8580", BASALT_LINE = "#a39b95";
-  function blockLook(b, i) {
-    if (b.k === "grav") return { fill: GRAV, line: GRAV_LINE, dashed: false, grav: true };
-    if ((SHAPES[b.k].r || SHAPES[b.k].balls) && !b.ice) return { fill: COCO.shell, line: COCO.fibre, dashed: !!b.vanish, coco: true };
-    if (b.heavy) return { fill: BASALT, line: BASALT_LINE, dashed: !!b.vanish, heavy: true };   // dark basalt: three times as heavy
-    return { fill: b.ice ? ICE : STONE[i % STONE.length], line: b.ice ? ICE_LINE : FLECK, dashed: !!b.vanish, ice: !!b.ice };
+  const DRIFT = ["#dcc9aa", "#d4c09f"], PALM = "#d3ab80", RIVER = ["#d3d6d0", "#cacec7"];
+  function blockLook(b, i = 0) {
+    const seed = i + 1;
+    if (b.k === "grav") return { fill: GRAV, line: GRAV_LINE, dashed: false, grav: true, seed };
+    if ((SHAPES[b.k].r || SHAPES[b.k].balls) && !b.ice) return { fill: COCO.shell, line: COCO.fibre, dashed: !!b.vanish, coco: true, seed };
+    if (b.heavy) return { fill: BASALT, line: BASALT_LINE, dashed: !!b.vanish, heavy: true, seed };   // dark basalt: three times as heavy
+    if (b.ice) return { fill: ICE, line: ICE_LINE, dashed: !!b.vanish, ice: true, seed };
+    if (b.k === "plank" || b.k === "long") return { fill: DRIFT[i % 2], line: "#b39878", dashed: !!b.vanish, wood: "drift", seed };
+    if (b.k === "tall") return { fill: PALM, line: "#a67f58", dashed: !!b.vanish, wood: "palm", seed };
+    if (SHAPES[b.k].half) return { fill: RIVER[i % 2], line: FLECK, dashed: !!b.vanish, river: true, seed };
+    return { fill: STONE[i % STONE.length], line: FLECK, dashed: !!b.vanish, seed };
+  }
+
+  // ---------- textures (Mr. Picky's glow-up): every mark is drawn inside the block's exact outline ----------
+  const rnd = s => { s = (Math.abs(Math.round(s)) % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+  const SHADES = new Map();
+  function shade(hex, f) {   // lighter (f > 0) or darker (f < 0), remembered
+    const key = hex + f; let v = SHADES.get(key);
+    if (!v) {
+      const n = parseInt(hex.slice(1), 16), m = c => Math.round(f < 0 ? c * (1 + f) : c + (255 - c) * f);
+      v = "#" + [n >> 16, (n >> 8) & 255, n & 255].map(c => m(c).toString(16).padStart(2, "0")).join(""); SHADES.set(key, v);
+    }
+    return v;
+  }
+  function inPoly(pts, x, y) {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  // where a block's marks go, worked out once per kind and seed (in the block's own unturned frame)
+  const MK = {};
+  function marks(k, seed) {
+    const key = k + "|" + seed; if (MK[key]) return MK[key];
+    const pts = outline(k), e = extent(k, 0), Wd = e.maxX - e.minX, Hd = e.maxY - e.minY;
+    const R = rnd(seed * 7919 + k.charCodeAt(0) * 131 + k.length * 17);
+    const inP = (x, y) => pts ? inPoly(pts, x, y) : Math.hypot(x, y) < (SHAPES[k].r || 0);
+    const ok = (x, y, m) => inP(x, y) && inP(x + m, y) && inP(x - m, y) && inP(x, y + m) && inP(x, y - m);
+    const pick = m => { for (let i = 0; i < 40; i++) { const x = e.minX + R() * Wd, y = e.minY + R() * Hd; if (ok(x, y, m)) return [x, y]; } return null; };
+    const strata = [];
+    const nS = Hd > 80 ? 2 : Hd > 34 || (Wd > 90 && Hd > 22) ? 1 : 0;
+    for (let i = 0; i < nS; i++) {
+      const yy = e.minY + Hd * (nS === 1 ? 0.48 + R() * 0.12 : 0.3 + 0.36 * i + R() * 0.08), line = [];
+      for (let x = e.minX - 6; x <= e.maxX + 14; x += 13) line.push([x, yy + (R() - 0.5) * 4]);
+      strata.push(line);
+    }
+    const chips = [], cracks = [];
+    if (pts) pts.forEach((p, i) => {
+      const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
+      const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);
+      if (la < 14 || lb < 14) return;
+      const ua = [(a[0] - p[0]) / la, (a[1] - p[1]) / la], ub = [(b[0] - p[0]) / lb, (b[1] - p[1]) / lb];
+      if (!inP(p[0] + (ua[0] + ub[0]) * 3, p[1] + (ua[1] + ub[1]) * 3)) return;   // a dent, not a corner
+      const r = R();
+      if (r < 0.32) chips.push([p, ua, ub, 5 + R() * 4]);
+      else if (r < 0.44 && !cracks.length) {
+        const d = [ua[0] + ub[0], ua[1] + ub[1]], dl = Math.hypot(...d) || 1, u = [d[0] / dl, d[1] / dl], n = [-u[1], u[0]], L = 12 + R() * 8;
+        cracks.push([[p[0] + u[0] * 2, p[1] + u[1] * 2], [p[0] + u[0] * L * 0.4 + n[0] * 3, p[1] + u[1] * L * 0.4 + n[1] * 3],
+          [p[0] + u[0] * L * 0.7 - n[0] * 1.5, p[1] + u[1] * L * 0.7 - n[1] * 1.5], [p[0] + u[0] * L, p[1] + u[1] * L]]);
+      }
+    });
+    const lichen = [], flecks = [];
+    for (let i = 0, n = Wd * Hd > 5000 ? 3 : 2; i < n; i++) { const q = pick(7); if (q) lichen.push([q[0], q[1], 2.6 + R() * 2.4, R() * 6]); }
+    for (let i = 0; i < 5; i++) { const q = pick(3); if (q) flecks.push([q[0], q[1], 1.3 + R() * 1.3]); }
+    const moss = [];
+    if (pts) pts.forEach((a, i) => {
+      const b = pts[(i + 1) % pts.length];
+      if (Math.abs(a[1] - b[1]) > 0.5 || Math.abs(a[0] - b[0]) < 28) return;
+      const mx = (a[0] + b[0]) / 2, y = a[1];
+      if (!inP(mx, y + 4) || inP(mx, y - 4) || R() > 0.62) return;
+      const lo = Math.min(a[0], b[0]), len = Math.abs(a[0] - b[0]), t0 = R() * 0.4, t1 = Math.min(1, t0 + 0.3 + R() * 0.3);
+      const x0 = lo + len * t0, x1 = lo + len * t1, bumps = [];
+      for (let x = x1; x > x0; x -= 7) bumps.push([x, 3 + R() * 4.5]);
+      moss.push({ y, x0, x1, bumps, dots: [0, 1, 2].map(() => [x0 + R() * (x1 - x0), y + 1.5 + R() * 2]) });
+    });
+    const knots = [R(), R()], facet = [];
+    const c = [e.minX + Wd * (0.36 + R() * 0.2), e.minY + Hd * (0.34 + R() * 0.2)];
+    const ring = [[e.minX, e.minY], [e.minX + Wd * (0.4 + R() * 0.2), e.minY], [e.maxX, e.minY], [e.maxX, e.minY + Hd * (0.4 + R() * 0.2)],
+      [e.maxX, e.maxY], [e.minX + Wd * (0.4 + R() * 0.2), e.maxY], [e.minX, e.maxY], [e.minX, e.minY + Hd * (0.4 + R() * 0.2)]];
+    ring.forEach((p, i) => facet.push([p, ring[(i + 1) % ring.length], (R() - 0.5) * 0.2]));
+    return (MK[key] = { e, Wd, Hd, strata, chips, cracks, lichen, flecks, moss, knots, facet, c });
+  }
+  const line = (ctx, pts) => { ctx.beginPath(); pts.forEach(([x, y], j) => j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); };
+  function lichenSpot(ctx, x, y, r, a) {   // a crusty patch of pale lichen: uneven lobes, a couple of darker specks
+    ctx.fillStyle = "#dfe0b8"; ctx.beginPath();
+    for (let j = 0; j < 7; j++) {
+      const b = a + j * 0.9, q = r * (0.42 + ((j * 37 + Math.round(a * 10)) % 5) * 0.1), px = x + Math.cos(b) * r * 0.55, py = y + Math.sin(b) * r * 0.4;
+      ctx.moveTo(px + q, py); ctx.ellipse(px, py, q, q * 0.8, 0, 0, Math.PI * 2);
+    }
+    ctx.fill(); ctx.fillStyle = "#c2c58e";
+    for (const [dx, dy] of [[-0.3, -0.1], [0.35, 0.15]]) { ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, r * 0.2, 0, Math.PI * 2); ctx.fill(); }
+  }
+  function mossTop(ctx, m) {   // a cushion of moss along a top edge
+    ctx.fillStyle = C.moss; ctx.beginPath(); ctx.moveTo(m.x0, m.y - 3); ctx.lineTo(m.x1, m.y - 3);
+    let px = m.x1;
+    for (const [x, h] of m.bumps) { const nx = Math.max(m.x0, x - 7); ctx.quadraticCurveTo((px + nx) / 2, m.y + h + 2, nx, m.y + 1.5); px = nx; }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = C.mossLite; for (const [x, y] of m.dots) { ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill(); }
+  }
+  // layered stone: a shaded underside, strata ledges, chipped corners, a hairline crack, flecks, lichen and moss
+  function stoneTex(ctx, k, look, lw) {
+    const s = SHAPES[k], m = marks(k, look.seed || 0), e = m.e, f = look.fill, dk = shade(f, -0.09), dk2 = shade(f, -0.24), lt = shade(f, 0.45);
+    ctx.fillStyle = dk; ctx.fillRect(e.minX - 2, e.maxY - Math.max(6, m.Hd * 0.2), m.Wd + 4, 40);
+    if (!s.carved) for (const L of m.strata) {
+      ctx.fillStyle = dk; ctx.beginPath(); L.forEach(([x, y], j) => j ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      for (let j = L.length - 1; j >= 0; j--) ctx.lineTo(L[j][0], L[j][1] + 5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = lt; ctx.lineWidth = lw * 0.6; line(ctx, L.map(([x, y]) => [x, y - 1.6])); ctx.stroke();
+      ctx.strokeStyle = dk2; ctx.lineWidth = lw * 0.5; line(ctx, L); ctx.stroke();
+    }
+    // one soft shine near the top edge
+    ctx.strokeStyle = SHINE; ctx.lineWidth = lw * 1.5; ctx.beginPath();
+    if (m.Wd >= m.Hd) { const yy = e.minY + Math.min(9, m.Hd * 0.25); ctx.moveTo(e.minX + m.Wd * 0.1, yy); ctx.lineTo(e.minX + m.Wd * 0.42, yy); }
+    else { const xx = e.minX + Math.min(9, m.Wd * 0.25); ctx.moveTo(xx, e.minY + m.Hd * 0.12); ctx.lineTo(xx, e.minY + m.Hd * 0.4); }
+    ctx.stroke();
+    for (const [p, ua, ub, z] of m.chips) {
+      ctx.fillStyle = dk2; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + ua[0] * z, p[1] + ua[1] * z); ctx.lineTo(p[0] + ub[0] * z, p[1] + ub[1] * z); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = lt; ctx.lineWidth = lw * 0.45; ctx.beginPath(); ctx.moveTo(p[0] + ua[0] * z, p[1] + ua[1] * z); ctx.lineTo(p[0] + ub[0] * z, p[1] + ub[1] * z); ctx.stroke();
+    }
+    ctx.strokeStyle = dk2; ctx.lineWidth = lw * 0.45; for (const c of m.cracks) { line(ctx, c); ctx.stroke(); }
+    ctx.fillStyle = dk2; for (const [x, y, r] of m.flecks) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+    m.lichen.slice(0, s.carved ? 1 : 3).forEach(([x, y, r, a]) => lichenSpot(ctx, x, y, r, a));
+    if (!s.carved) m.moss.forEach(q => mossTop(ctx, q));
+    if (s.carved) totemFace(ctx, e.minX + 6, e.minY, lw / 2.4);
+  }
+  // a smooth river stone (the half circles): a rim shade, ring marks and one white quartz band
+  function riverStone(ctx, k, look, lw) {
+    const s = SHAPES[k], pts = outline(k), yb = Math.max(...pts.map(p => p[1])), r = s.half, f = look.fill, m = marks(k, look.seed || 0);
+    ctx.strokeStyle = shade(f, -0.1); ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(0, yb, r, Math.PI * 1.5, Math.PI * 2.05); ctx.stroke();
+    ctx.fillStyle = shade(f, -0.1); ctx.fillRect(-r - 2, yb - 5, 2 * r + 4, 6);
+    ctx.strokeStyle = shade(f, -0.17); ctx.lineWidth = lw * 0.45;
+    for (const q of [0.36, 0.84]) { ctx.beginPath(); ctx.arc(0, yb, r * q, Math.PI * 1.04, Math.PI * 1.96); ctx.stroke(); }
+    ctx.strokeStyle = "#f4f1ea"; ctx.lineWidth = Math.max(lw * 1.2, r * 0.07); ctx.beginPath(); ctx.arc(0, yb, r * 0.6, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+    ctx.strokeStyle = shade(f, -0.2); ctx.lineWidth = lw * 0.35; ctx.beginPath(); ctx.arc(0, yb, r * 0.6 + r * 0.045, Math.PI * 1.06, Math.PI * 1.94); ctx.stroke();
+    ctx.strokeStyle = SHINE; ctx.lineWidth = lw * 1.5; ctx.beginPath(); ctx.arc(0, yb, r * 0.76, Math.PI * 1.16, Math.PI * 1.4); ctx.stroke();
+    ctx.fillStyle = shade(f, -0.2); for (const [x, y, q] of m.flecks.slice(0, 3)) { ctx.beginPath(); ctx.arc(x, y, q * 0.8, 0, Math.PI * 2); ctx.fill(); }
+  }
+  // a driftwood plank: silvery grain that bends round a knot, cut ends and nail holes
+  function driftwood(ctx, k, look, lw) {
+    const m = marks(k, look.seed || 0), e = m.e, f = look.fill, dk = shade(f, -0.16), dk2 = shade(f, -0.34), lt = shade(f, 0.5);
+    ctx.fillStyle = shade(f, -0.08); ctx.fillRect(e.minX - 2, e.maxY - 6, m.Wd + 4, 8);
+    const knots = m.knots.slice(0, m.Wd > 280 ? 2 : 1).map((q, i) => [e.minX + m.Wd * (m.Wd > 280 ? 0.18 + 0.42 * i + q * 0.22 : 0.3 + q * 0.4), e.minY + m.Hd * (0.42 + q * 0.16)]);
+    ctx.strokeStyle = dk; ctx.lineWidth = lw * 0.45;
+    [0.24, 0.5, 0.76].forEach((fy, n) => {
+      const y0 = e.minY + m.Hd * fy; ctx.beginPath();
+      for (let x = e.minX + 3; x <= e.maxX - 3; x += 6) {
+        let y = y0 + Math.sin(x * 0.045 + n * 2 + (look.seed || 0)) * 0.9;
+        for (const [kx, ky] of knots) y += 4.2 * Math.exp(-(((x - kx) / 13) ** 2)) * Math.sign(y0 - ky || 1);
+        x === e.minX + 3 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+    for (const [kx, ky] of knots) {
+      ctx.fillStyle = dk; ctx.beginPath(); ctx.ellipse(kx, ky, 5.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = dk2; ctx.beginPath(); ctx.ellipse(kx + 0.5, ky, 2.4, 1.4, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = lt; ctx.lineWidth = lw * 0.8; ctx.beginPath(); ctx.moveTo(e.minX + 8, e.minY + 2.6); ctx.lineTo(e.minX + m.Wd * 0.45, e.minY + 2.6); ctx.stroke();
+    ctx.strokeStyle = dk; ctx.lineWidth = lw * 0.45; ctx.beginPath();
+    for (const x of [e.minX + 6, e.maxX - 6]) { ctx.moveTo(x, e.minY + 3); ctx.lineTo(x, e.maxY - 3); }
+    ctx.stroke();
+    for (const x of [e.minX + 14, e.maxX - 14]) for (const y of [e.minY + m.Hd * 0.3, e.minY + m.Hd * 0.7]) {
+      ctx.fillStyle = dk2; ctx.beginPath(); ctx.arc(x, y, 1.9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = lt; ctx.beginPath(); ctx.arc(x - 0.6, y - 0.7, 0.7, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // the tall piece as a cut palm trunk: ring ridges, fibre ticks and a shaded side
+  function palmLog(ctx, k, look, lw) {
+    const m = marks(k, look.seed || 0), e = m.e, f = look.fill, dk = shade(f, -0.16), dk2 = shade(f, -0.3), lt = shade(f, 0.4);
+    ctx.fillStyle = shade(f, -0.1); ctx.fillRect(e.maxX - m.Wd * 0.26, e.minY - 2, m.Wd * 0.3, m.Hd + 4);
+    for (let y = e.minY + 9; y < e.maxY - 3; y += 13) {
+      ctx.strokeStyle = lt; ctx.lineWidth = lw * 0.5; ctx.beginPath(); ctx.moveTo(e.minX + 4, y - 2.6); ctx.quadraticCurveTo(e.minX + m.Wd * 0.45, y + 1.4, e.maxX - 8, y - 2.6); ctx.stroke();
+      ctx.strokeStyle = dk; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.moveTo(e.minX - 1, y); ctx.quadraticCurveTo(0, y + 4.5, e.maxX + 1, y); ctx.stroke();
+      ctx.strokeStyle = dk2; ctx.lineWidth = lw * 0.35; ctx.beginPath();
+      for (const x of [e.minX + 3, e.maxX - 4]) { ctx.moveTo(x, y + 3); ctx.lineTo(x + (x < 0 ? 2.5 : -2.5), y + 8); }
+      ctx.stroke();
+    }
+  }
+  // dark basalt: cut into facets of slightly different darks, with a few lit edges
+  function basalt(ctx, k, look, lw) {
+    const m = marks(k, look.seed || 0), f = look.fill, c = m.c;
+    for (const [a, b, d] of m.facet) {
+      ctx.fillStyle = shade(f, d); ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = shade(f, -0.28); ctx.lineWidth = lw * 0.4; ctx.beginPath();
+    for (const [a] of m.facet) { ctx.moveTo(c[0], c[1]); ctx.lineTo(a[0], a[1]); }
+    ctx.stroke();
+    ctx.strokeStyle = BASALT_LINE; ctx.lineWidth = lw * 0.6; ctx.beginPath();
+    ctx.moveTo(c[0], c[1]); ctx.lineTo(m.facet[0][0][0], m.facet[0][0][1]); ctx.moveTo(c[0], c[1]); ctx.lineTo(m.facet[1][0][0], m.facet[1][0][1]); ctx.stroke();
+    ctx.fillStyle = shade(f, 0.25); for (const [x, y, r] of m.flecks.slice(0, 3)) { ctx.beginPath(); ctx.arc(x, y, r * 0.7, 0, Math.PI * 2); ctx.fill(); }
+  }
+  function iceMarks(ctx, k, look, lw) {
+    const s = SHAPES[k], pts = outline(k);
+    ctx.strokeStyle = look.line; ctx.lineWidth = lw * 0.7;
+    if (!pts) { ctx.beginPath(); ctx.arc(0, 0, s.r * 0.55, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s.r * 0.2, 0, Math.PI * 2); ctx.stroke(); }
+    else if (s.half) { const yb = Math.max(...pts.map(p => p[1])); ctx.beginPath(); ctx.arc(0, yb, s.half * 0.55, Math.PI, 0); ctx.stroke(); }
+    else {
+      const e = extent(k, 0), Wd = e.maxX - e.minX, Hd = e.maxY - e.minY, long = Wd >= Hd;
+      ctx.beginPath();
+      for (const [a, b, off] of [[0.12, 0.42, 0.3], [0.5, 0.86, 0.68]]) {
+        if (long) { const yy = e.minY + Hd * off; ctx.moveTo(e.minX + Wd * a, yy); ctx.lineTo(e.minX + Wd * b, yy); }
+        else { const xx = e.minX + Wd * off; ctx.moveTo(xx, e.minY + Hd * a); ctx.lineTo(xx, e.minY + Hd * b); }
+      }
+      ctx.stroke();
+    }
   }
 
   // ---------- canvas drawing (world units; the caller scales) ----------
@@ -130,13 +331,23 @@ window.ART = (() => {
     ctx.moveTo(10, -18); ctx.lineTo(10, 16); ctx.moveTo(3, 9); ctx.lineTo(10, 16); ctx.lineTo(17, 9);
     ctx.stroke();
   }
-  function cocoMarks(ctx, r, lw) {   // a coconut's shine, fibre ticks and three little pores, around (0, 0)
+  function cocoMarks(ctx, r, lw, seed = 1) {   // a whole coconut: a shaded underside, husk fibres, a shine and three eyes
+    const R = rnd(seed * 31 + 7);
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = shade(COCO.shell, -0.17); ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, Math.PI * 2); ctx.arc(-r * 0.16, -r * 0.2, r * 0.92, 0, Math.PI * 2, true); ctx.fill();
+    ctx.lineWidth = lw * 0.42;
+    for (let i = 0; i < 20; i++) {
+      const a = R() * Math.PI * 2, d = r * (0.25 + R() * 0.68), x = Math.cos(a) * d, y = Math.sin(a) * d, ta = a + Math.PI / 2 + (R() - 0.5) * 0.9, L = r * (0.14 + R() * 0.12);
+      ctx.strokeStyle = i % 3 ? COCO.fibre : "#c4936a"; ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + Math.cos(ta) * L * 0.5 + Math.cos(a) * 1.5, y + Math.sin(ta) * L * 0.5 + Math.sin(a) * 1.5, x + Math.cos(ta) * L, y + Math.sin(ta) * L); ctx.stroke();
+    }
     ctx.strokeStyle = COCO.lite; ctx.lineWidth = lw * 1.4;
     ctx.beginPath(); ctx.arc(0, 0, r * 0.68, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
-    ctx.strokeStyle = COCO.fibre; ctx.lineWidth = lw * 0.55; ctx.beginPath();
-    for (const [dx, dy] of [[-.5, .2], [.45, .35], [.1, .62], [-.2, -.6], [.6, -.3]]) { ctx.moveTo(dx * r, dy * r); ctx.lineTo(dx * r + r * .15, dy * r + r * .09); }
-    ctx.stroke(); ctx.fillStyle = COCO.fibre;
-    for (const [dx, dy] of [[-.22, -.05], [.22, -.05], [0, .28]]) { ctx.beginPath(); ctx.arc(dx * r, dy * r, r * .1, 0, Math.PI * 2); ctx.fill(); }
+    for (const [dx, dy] of [[-.22, -.05], [.22, -.05], [0, .28]]) {
+      ctx.fillStyle = "#6e4527"; ctx.beginPath(); ctx.ellipse(dx * r, dy * r, r * .13, r * .115, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#4f2f1b"; ctx.beginPath(); ctx.arc(dx * r + r * .01, dy * r + r * .015, r * .07, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
   // the totem's carving (Jaime's pick, "Elder and little one"): a stern elder with a carved beard on top, and a
   // little face below that says "oh!". Drawn in the totem's own units, (0, 0) at the top left of its top block.
@@ -167,48 +378,32 @@ window.ART = (() => {
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = alpha;
     ctx.lineJoin = "round"; ctx.lineCap = "round";
     if (ballsOf(k)) {   // a coconut cluster: each nut drawn whole, back to front
-      for (const [bx, by, r] of ballsOf(k)) {
+      ballsOf(k).forEach(([bx, by, r], n) => {
         ctx.save(); ctx.translate(bx, by);
         ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = look.fill; ctx.fill();
-        if (look.coco) cocoMarks(ctx, r, lw);
+        if (look.coco) cocoMarks(ctx, r, lw, (look.seed || 1) * 3 + n);
         ctx.strokeStyle = O; ctx.lineWidth = lw; if (look.dashed) ctx.setLineDash([lw * 2.2, lw * 1.6]);
         ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      }
+      });
       ctx.restore(); return;
     }
     const s = SHAPES[k], pts = outline(k);
-    if (pts) pathPoly(ctx, pts); else { ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); }
-    ctx.fillStyle = look.fill; ctx.fill();
-    // a few drawn grain lines, kept inside the shape
-    ctx.save(); ctx.clip();
-    ctx.strokeStyle = look.line; ctx.lineWidth = lw * 0.7;
+    const body = () => { if (pts) pathPoly(ctx, pts); else { ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); } };
+    body(); ctx.fillStyle = look.fill; ctx.fill();
+    // the texture, kept inside the shape
+    ctx.save(); body(); ctx.clip();
     if (look.grav) { ctx.restore(); arrows(ctx, lw); ctx.save(); }
-    else if (look.coco) cocoMarks(ctx, s.r, lw);   // a whole coconut; it turns as it rolls
-    else if (!look.ice) {   // stone: one soft shine near the top edge and a few flecks
-      const e = extent(k, 0), Wd = e.maxX - e.minX, Hd = e.maxY - e.minY;
-      ctx.strokeStyle = SHINE; ctx.lineWidth = lw * 1.5; ctx.beginPath();
-      if (s.half) { const yb = Math.max(...pts.map(p => p[1])); ctx.arc(0, yb, s.half * 0.74, Math.PI * 1.18, Math.PI * 1.45); }
-      else if (Wd >= Hd) { const yy = e.minY + Math.min(9, Hd * 0.25); ctx.moveTo(e.minX + Wd * 0.1, yy); ctx.lineTo(e.minX + Wd * 0.42, yy); }
-      else { const xx = e.minX + Math.min(9, Wd * 0.25); ctx.moveTo(xx, e.minY + Hd * 0.12); ctx.lineTo(xx, e.minY + Hd * 0.4); }
-      ctx.stroke(); ctx.fillStyle = FLECK;
-      for (const [fx, fy, fr] of [[0.68, 0.62, 2.6], [0.3, 0.72, 2], [0.82, 0.35, 1.8]]) { ctx.beginPath(); ctx.arc(e.minX + Wd * fx, e.minY + Hd * fy, fr, 0, Math.PI * 2); ctx.fill(); }
-      if (s.carved) totemFace(ctx, e.minX + 6, e.minY, lw / 2.4);
-    }
-    else if (!pts) { ctx.beginPath(); ctx.arc(0, 0, s.r * 0.55, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s.r * 0.2, 0, Math.PI * 2); ctx.stroke(); }
-    else if (s.half) { const yb = Math.max(...pts.map(p => p[1])); ctx.beginPath(); ctx.arc(0, yb, s.half * 0.55, Math.PI, 0); ctx.stroke(); }
-    else {
-      const e = extent(k, 0), Wd = e.maxX - e.minX, Hd = e.maxY - e.minY, long = Wd >= Hd;
-      ctx.beginPath();
-      for (const [a, b, off] of [[0.12, 0.42, 0.3], [0.5, 0.86, 0.68]]) {
-        if (long) { const yy = e.minY + Hd * off; ctx.moveTo(e.minX + Wd * a, yy); ctx.lineTo(e.minX + Wd * b, yy); }
-        else { const xx = e.minX + Wd * off; ctx.moveTo(xx, e.minY + Hd * a); ctx.lineTo(xx, e.minY + Hd * b); }
-      }
-      ctx.stroke();
-    }
+    else if (look.coco) cocoMarks(ctx, s.r, lw, look.seed || 1);   // a whole coconut; it turns as it rolls
+    else if (look.ice) iceMarks(ctx, k, look, lw);
+    else if (look.wood === "drift") driftwood(ctx, k, look, lw);
+    else if (look.wood === "palm") palmLog(ctx, k, look, lw);
+    else if (look.heavy) basalt(ctx, k, look, lw);
+    else if (s.half) riverStone(ctx, k, look, lw);
+    else if (pts) stoneTex(ctx, k, look, lw);
     ctx.restore();
     ctx.strokeStyle = O; ctx.lineWidth = lw;
     if (look.dashed) ctx.setLineDash([lw * 2.2, lw * 1.6]);
-    if (pts) pathPoly(ctx, pts); else { ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); }
+    body();
     ctx.stroke();
     ctx.restore();
   }
@@ -226,7 +421,7 @@ window.ART = (() => {
         const m = hop && hop(h.cx);
         if (m) { ctx.save(); ctx.translate(h.cx, water + m.dy); ctx.scale(m.sx, m.sy); ctx.translate(-h.cx, -water); }
         if (m && m.feet) feet(ctx, h.cx, bot, h.S, m.kick || 0);
-        head(ctx, h.cx + jolt, top, h.S, bot, mood, false);   // (the moss cap is kept but off: under the pieces it read as a smudge)
+        head(ctx, h.cx + jolt, top, h.S, bot, mood, false, top, [6, 6, 0, 0], Math.round(h.cx));   // (the moss cap is kept but off: under the pieces it read as a smudge)
         if (m) ctx.restore();
       });
       return;
@@ -254,13 +449,17 @@ window.ART = (() => {
   // mood: "calm"; "worried" (the brow lifts a little in the middle); "happy" (shallower, softer sockets);
   // "oops" after a splash (the brow jumps up high and arches, the sockets go round, the mouth a small "o").
   // ft: where the face's features start (the giant head puts them near its chin); radii: the face's corners
-  function head(ctx, cx, top, S, bot, mood, moss, ft = top, radii = [6, 6, 0, 0]) {
+  function head(ctx, cx, top, S, bot, mood, moss, ft = top, radii = [6, 6, 0, 0], seed = 1) {
     const e = Math.round(S * 0.11), w = S / 2 - e, B = ft + 20, oops = mood === "oops", t = mood === "worried" ? 3 : 0, sh = mood === "happy" ? 7 : oops ? 13 : 10;
     ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
     for (const d of [-1, 1]) {   // long ears
       ctx.beginPath(); ctx.roundRect(d < 0 ? cx - w - e : cx + w, ft + 24, e, 44, d < 0 ? [3, 0, 0, 6] : [0, 3, 6, 0]);
       ctx.fillStyle = C.side; ctx.fill(); ctx.strokeStyle = O; ctx.lineWidth = 2.6; ctx.stroke();
       ctx.strokeStyle = C.seam; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(cx + d * (w + e / 2), ft + 32); ctx.lineTo(cx + d * (w + e / 2), ft + 58); ctx.stroke();
+      const ex = d < 0 ? cx - w - e : cx + w;   // a tuft of moss on each ear
+      ctx.fillStyle = C.moss; ctx.beginPath(); ctx.moveTo(ex - 1, ft + 28); ctx.quadraticCurveTo(ex + e / 2, ft + 19, ex + e + 1, ft + 28);
+      ctx.quadraticCurveTo(ex + e * 0.72, ft + 32, ex + e / 2, ft + 29.5); ctx.quadraticCurveTo(ex + e * 0.28, ft + 33, ex - 1, ft + 28); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = O; ctx.lineWidth = 1.6; ctx.stroke();
     }
     const face = () => { ctx.beginPath(); ctx.roundRect(cx - w, top, 2 * w, bot - top, radii); };
     face(); ctx.fillStyle = C.face; ctx.fill();
@@ -272,11 +471,31 @@ window.ART = (() => {
       const a = cx + d * w * 0.14, b = cx + d * w * 0.8;
       ctx.beginPath(); ctx.moveTo(a, B - t * 0.86); ctx.lineTo(b, B); ctx.bezierCurveTo(b, B + sh * 1.3, a, B + sh * 1.3, a, B - t * 0.86); ctx.fill();
     }
+    // weathered, carved stone (Mr. Picky): chisel pits, a hairline crack, lichen on the brow, moss low on the cheeks
+    const Rh = rnd(seed * 97 + 11);
+    ctx.fillStyle = C.seam;
+    for (let i = 0; i < 7; i++) { const px = cx - w * 0.9 + Rh() * w * 1.6, py = ft + 4 + Rh() * 92; if (Math.abs(px - cx) > 10 || py < B - 2) { ctx.beginPath(); ctx.arc(px, py, 0.9 + Rh() * 0.9, 0, Math.PI * 2); ctx.fill(); } }
+    const kx = cx + w * (Rh() * 0.9 - 0.7);
+    ctx.strokeStyle = C.seam; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(kx, top); ctx.lineTo(kx + 3, top + 6); ctx.lineTo(kx + 1, top + 11); ctx.lineTo(kx + 4, top + 16); ctx.stroke();
+    for (let i = 0; i < 2; i++) lichenSpot(ctx, cx + (i ? 1 : -1) * w * (0.3 + Rh() * 0.35), ft + 8 + Rh() * 4, 1.8 + Rh() * 1.2, Rh() * 6);
+    if (seed !== 3) for (const d of [-1, 1]) {   // (not on the giant overhead rock: scaled up, the clumps read as paint)
+      const x0 = d < 0 ? cx - w - 2 : cx + w + 2, y0 = ft + 70 + Rh() * 6, wd = (d < 0 ? 13 : 9) + Rh() * 4;
+      const yb = Math.min(bot, y0 + 30);   // a lumpy clump down by the waterline
+      ctx.fillStyle = d < 0 ? C.moss : "#8dbd6b"; ctx.beginPath(); ctx.moveTo(x0, y0 - 4);
+      ctx.quadraticCurveTo(x0 - d * wd * 0.9, y0 - 4, x0 - d * wd * 0.75, y0 + 5); ctx.quadraticCurveTo(x0 - d * wd * 1.15, y0 + 9, x0 - d * wd * 0.95, y0 + 16);
+      ctx.quadraticCurveTo(x0 - d * wd * 1.3, y0 + 22, x0 - d * wd * 1.1, yb); ctx.lineTo(x0, yb); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = C.mossLite;
+      for (const [fx, fy, fr] of [[0.4, 5, 1.6], [0.55, 13, 1.3]]) { ctx.beginPath(); ctx.arc(x0 - d * wd * fx, y0 + fy, fr, 0, Math.PI * 2); ctx.fill(); }
+    }
     const nl = 36, tw = Math.max(3, w * 0.1), bw = Math.max(8, w * 0.27), M = B + nl + 14, mw = w * 0.42;
     ctx.restore();
     ctx.strokeStyle = O; ctx.lineWidth = 3.4;                                                 // one brow line
     if (oops) { ctx.beginPath(); ctx.moveTo(cx - w - 1, B - 3); ctx.quadraticCurveTo(cx, B - 13, cx + w + 1, B - 3); ctx.stroke(); }
     else { ctx.beginPath(); ctx.moveTo(cx - w - 1, B); ctx.lineTo(cx, B - t); ctx.lineTo(cx + w + 1, B); ctx.stroke(); }
+    ctx.strokeStyle = C.seam; ctx.lineWidth = 1.6; ctx.beginPath();   // a carved groove above the brow
+    if (oops) { ctx.moveTo(cx - w + 3, B - 9); ctx.quadraticCurveTo(cx, B - 19, cx + w - 3, B - 9); }
+    else { ctx.moveTo(cx - w + 3, B - 6); ctx.lineTo(cx, B - 6 - t); ctx.lineTo(cx + w - 3, B - 6); }
+    ctx.stroke();
     ctx.beginPath();                                                                          // a long straight nose
     ctx.moveTo(cx - tw, B + 1); ctx.lineTo(cx + tw, B + 1); ctx.lineTo(cx + bw - 3, B + nl - 4);
     ctx.quadraticCurveTo(cx + bw + 3, B + nl, cx + bw - 2, B + nl + 4); ctx.lineTo(cx - bw + 2, B + nl + 4);
@@ -285,6 +504,9 @@ window.ART = (() => {
     ctx.strokeStyle = C.seam; ctx.lineWidth = 1.6; ctx.beginPath();
     ctx.moveTo(cx - bw + 3, B + nl + 2); ctx.quadraticCurveTo(cx - bw + 6, B + nl - 1, cx - bw + 9, B + nl + 2);
     ctx.moveTo(cx + bw - 9, B + nl + 2); ctx.quadraticCurveTo(cx + bw - 6, B + nl - 1, cx + bw - 3, B + nl + 2); ctx.stroke();
+    ctx.strokeStyle = C.seam; ctx.lineWidth = 1.6; ctx.beginPath();   // carved cheek lines and a chin groove
+    for (const d of [-1, 1]) { ctx.moveTo(cx + d * w * 0.6, B + sh + 6); ctx.quadraticCurveTo(cx + d * w * 0.74, B + nl, cx + d * w * 0.5, M - 3); }
+    ctx.moveTo(cx - mw * 0.6, M + 9); ctx.quadraticCurveTo(cx, M + 12.5, cx + mw * 0.6, M + 9); ctx.stroke();
     ctx.strokeStyle = O; ctx.lineWidth = 2.6; ctx.beginPath();                                // a thin pressed mouth
     if (oops) { ctx.ellipse(cx, M + 1, 3.6, 4.6, 0, 0, Math.PI * 2); ctx.fillStyle = C.hollow; ctx.fill(); }
     else if (mood === "happy") { ctx.moveTo(cx - mw, M - 1); ctx.quadraticCurveTo(cx, M + 4, cx + mw, M - 1); }
@@ -314,40 +536,77 @@ window.ART = (() => {
     }
     ctx.restore();
   }
-  // The sky behind the canvas: the sun, drifting clouds and gliding birds, as plain SVG moved only by CSS
-  // transforms, so the browser animates them smoothly on its own (no stepping when the game is busy).
-  // The game sets --s (pixels per world unit), --oy (where world y = 0 is, in px) and --w (the stage width).
-  // flat colour bands that warm toward the horizon (a sunny afternoon), one step at a time: no gradients
-  const SKY_BANDS = [[330, "#e3f3f1"], [400, "#ebf4e6"], [455, "#f4f1db"], [505, "#faebcf"], [550, "#fde4c1"]];
   function sunSVG() {   // the house sun (Noon & Moon's shape and face); the rays turn very slowly
     return `<g class="rays"><path d="M-10.21 -28.86L-3.73 -53.13Q0 -60 3.73 -53.13L10.21 -28.86ZM13.19 -27.63L34.94 -40.21Q42.43 -42.43 40.21 -34.94L27.63 -13.19ZM28.86 -10.21L53.13 -3.73Q60 0 53.13 3.73L28.86 10.21ZM27.63 13.19L40.21 34.94Q42.43 42.43 34.94 40.21L13.19 27.63ZM10.21 28.86L3.73 53.13Q0 60 -3.73 53.13L-10.21 28.86ZM-13.19 27.63L-34.94 40.21Q-42.43 42.43 -40.21 34.94L-27.63 13.19ZM-28.86 10.21L-53.13 3.73Q-60 0 -53.13 -3.73L-28.86 -10.21ZM-27.63 -13.19L-40.21 -34.94Q-42.43 -42.43 -34.94 -40.21L-13.19 -27.63Z" fill="#ffa94d" stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="0" cy="0" r="36.73" fill="#ffd45e" stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-61.22 -61.22) scale(3.06)"><ellipse cx="13.4" cy="23" rx="2.3" ry="1.5" fill="#ffb0c0"/><ellipse cx="26.6" cy="23" rx="2.3" ry="1.5" fill="#ffb0c0"/><ellipse cx="16.3" cy="19.34" rx="1.38" ry="2.68" fill="${O}"/><ellipse cx="23.7" cy="19.34" rx="1.38" ry="2.68" fill="${O}"/><path d="M18 22.8Q20 25 22 22.8" fill="none" stroke="${O}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   }
+  // The sky behind the canvas: the sun, two layers of drifting clouds, gliding birds and far bird specks, as plain
+  // SVG moved only by CSS transforms, so the browser animates them smoothly on its own (no stepping when the game is busy).
+  // The game sets --s (pixels per world unit), --oy (where world y = 0 is, in px) and --w (the stage width).
+  // A soft sky that deepens upwards and warms toward the horizon. Each chapter has its own (setChapter): a fresh
+  // blue morning for the first, a golden afternoon for the tall towers.
+  const SKIES = {
+    1: ["#a8d4e8", "#a8d4e8 0%, #bfe1ef 30%, #d6edf3 55%, #e6f4ee 74%, #f5f0d8 90%, #fde4c1 100%"],
+    2: ["#efc893", "#efc893 0%, #f4d6a6 30%, #f8e1ba 55%, #fbe2b8 74%, #fbd5a2 90%, #f9c78e 100%"],
+  };
+  let CH = 1;
+  function setChapter(n, skyEl) { CH = SKIES[n] ? n : 1; if (skyEl) skyEl.dataset.ch = CH; }
   function skyLayer() {
-    const cloudSVG = `<svg viewBox="-33 -30 66 32"><path d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="${C.cloud}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+    const cloudSVG = `<svg viewBox="-33 -30 66 32"><path d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="var(--cn)" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-22 -4H18" stroke="var(--cu)" stroke-width="3" stroke-linecap="round"/></svg>`;
+    const bankSVG = `<svg viewBox="-62 -20 124 22"><path d="M-60 0Q-58 -9 -44 -8Q-38 -17 -23 -13Q-13 -21 0 -15Q12 -21 23 -12Q40 -15 46 -6Q60 -7 60 0Z" fill="var(--cf)" stroke="var(--cs)" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
     const birdSVG = `<svg viewBox="-11 -7 22 9"><g class="wing"><path d="M-10 -2.6Q-5.4 -6.4 -1.2 -1.2Q0 0.4 1.2 -1.2Q5.4 -6.4 10 -2.6" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-0.4" r="1.7" fill="${O}"/></g></svg>`;
+    const speckSVG = `<svg viewBox="-11 -7 22 9"><path d="M-10 -2.6Q-5.4 -6.4 -1.2 -1.2Q0 0.4 1.2 -1.2Q5.4 -6.4 10 -2.6" fill="none" stroke="var(--sp)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const cloud = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 30 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="cloud">${cloudSVG}</div></div>`;
+    const bank = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 20 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="bank">${bankSVG}</div></div>`;
     const bird = (y, k, dur, delay, flap, p) => `<div class="it drift" style="--y:${y - 6 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="bob" style="animation-delay:${delay / 7}s"><div class="bird" style="animation-duration:${flap}s;animation-delay:${delay / 3}s">${birdSVG}</div></div></div>`;
+    const speck = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 6 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="bob" style="animation-delay:${delay / 5}s"><div class="speck">${speckSVG}</div></div></div>`;
+    const bands = n => `<div class="band c${n}" style="--y:-2600;--bh:1900;background:${SKIES[n][0]}"></div><div class="band c${n}" style="--y:-700;--bh:1320;background:linear-gradient(${SKIES[n][1]})"></div>`;
+    // big soft high clouds: a shaded back lobe, the cloud, and lit tops; a softer outline so they sit far back
+    const bigSVG = `<svg viewBox="-82 -52 164 56"><path d="M-62 0Q-70 -16 -50 -20Q-46 -38 -24 -34Q-14 -50 8 -42Q24 -52 40 -36Q62 -38 62 -18Q78 -12 70 0Z" fill="var(--cb)"/><path d="M-74 0Q-78 -14 -60 -15Q-58 -32 -36 -28Q-26 -46 -4 -38Q12 -48 28 -32Q50 -34 50 -14Q66 -12 64 0Z" fill="var(--cn)" stroke="var(--cs)" stroke-width="2" stroke-linejoin="round"/><path d="M-56 -18Q-50 -27 -38 -25M-24 -33Q-12 -43 2 -36M18 -35Q32 -38 40 -30" fill="none" stroke="var(--cl)" stroke-width="3.2" stroke-linecap="round"/><path d="M-66 -3H56" stroke="var(--cu)" stroke-width="4" stroke-linecap="round"/></svg>`;
+    const big = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 52 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="big">${bigSVG}</div></div>`;
+    // a hot-air balloon from the town, drifting far off
+    const balloonSVG = `<svg viewBox="-22 -30 44 64"><path d="M-6 17L-4.5 24M6 17L4.5 24" stroke="#b48a74" stroke-width="1.2"/><rect x="-5" y="23" width="10" height="7" rx="1.5" fill="#d2a477" stroke="#b48a74" stroke-width="1.4"/><path d="M0 -28C-24 -28 -24 2 -7 16H7C24 2 24 -28 0 -28Z" fill="#f3b8a2" stroke="#b48a74" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 -28C-9 -22 -9 4 -3.5 16H3.5C9 4 9 -22 0 -28Z" fill="#f8dcae"/><path d="M-12 -21Q-16 -10 -10 -1" fill="none" stroke="#fbe2d6" stroke-width="2.4" stroke-linecap="round"/><path d="M-7 16H7" stroke="#b48a74" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    const balloon = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 30 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="bob slow"><div class="balloon">${balloonSVG}</div></div></div>`;
+    const moonSVG = `<svg viewBox="-20 -20 40 40"><circle r="17" fill="#f3f7f7" stroke="var(--cs)" stroke-width="1.6"/><path d="M4 -16.5A17 17 0 0 1 4 16.5A13 17 0 0 0 4 -16.5Z" fill="#e2ecee"/><circle cx="-6" cy="-4" r="3" fill="#e4edef"/><circle cx="-2" cy="7" r="2" fill="#e4edef"/><circle cx="-9" cy="6" r="1.4" fill="#e4edef"/></svg>`;
     return `<style>
-#sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --cn: #ffffff; --cu: #e6f2f4; --cf: #f7fbfb; --cs: #b9d3d6; --sp: #8fa7ad; --cb: #dcecf2; --cl: #ffffff; background: #a8d4e8; }
+#sky[data-ch="2"] { --cn: #fffaf0; --cu: #fbe9cf; --cf: #fff5e4; --cs: #e3bf98; --sp: #b08b70; --cb: #f6dcb8; --cl: #fffdf6; background: #efc893; }
+#sky .big svg { display: block; width: calc(164px * var(--s, 1) * var(--k)); overflow: visible; }
+#sky .big { opacity: 0.92; }
+#sky .balloon svg { display: block; width: calc(44px * var(--s, 1) * var(--k)); overflow: visible; }
+#sky .balloon { opacity: 0.88; }
+#sky .bob.slow { animation-duration: 11s; }
+#sky .moon { width: calc(40px * var(--s, 1)); opacity: 0.75; }
+#sky .moon svg { display: block; width: 100%; }
 #sky .it { position: absolute; left: 0; top: calc(var(--oy, 0px) + var(--y) * var(--s, 1) * 1px); will-change: transform; }
-#sky .band { position: absolute; left: 0; right: 0; height: calc(400px * var(--s, 1)); top: calc(var(--oy, 0px) + var(--y) * var(--s, 1) * 1px); }
-#sky .sun { left: auto; right: calc(18px * var(--s, 1)); width: calc(130px * var(--s, 1)); }
+#sky .band { position: absolute; left: 0; right: 0; height: calc(var(--bh) * 1px * var(--s, 1) + 1px); top: calc(var(--oy, 0px) + var(--y) * var(--s, 1) * 1px); }
+#sky .c2, #sky[data-ch="2"] .c1 { display: none; }
+#sky[data-ch="2"] .c2 { display: block; }
+#sky .sun { --y: 150; left: auto; right: calc(18px * var(--s, 1)); width: calc(130px * var(--s, 1)); }
+#sky[data-ch="2"] .sun { --y: 236; right: calc(60px * var(--s, 1)); }
 #sky .sun svg { display: block; width: 100%; overflow: visible; }
 #sky .rays { transform-box: view-box; transform-origin: 0 0; animation: sky-spin 60s linear infinite; }
 #sky .cloud svg { display: block; width: calc(66px * var(--s, 1) * var(--k)); overflow: visible; }
+#sky .bank svg { display: block; width: calc(124px * var(--s, 1) * var(--k)); overflow: visible; }
 #sky .bird svg { display: block; width: calc(22px * var(--s, 1) * var(--k)); overflow: visible; }
+#sky .speck svg { display: block; width: calc(22px * var(--s, 1) * var(--k)); overflow: visible; }
 #sky .drift { animation: sky-drift linear infinite; }
 #sky .bob { animation: sky-bob 6.5s ease-in-out infinite alternate; }
 #sky .bird { transform-origin: 50% 90%; animation: sky-flap ease-in-out infinite; }
 @keyframes sky-spin { to { transform: rotate(36deg); } }
-@keyframes sky-drift { from { transform: translateX(calc(-80px * var(--s, 1))); } to { transform: translateX(calc(var(--w, 1000px) + 10px)); } }
+@keyframes sky-drift { from { transform: translateX(calc(-150px * var(--s, 1))); } to { transform: translateX(calc(var(--w, 1000px) + 10px)); } }
 @keyframes sky-bob { from { transform: translateY(calc(-7px * var(--s, 1))); } to { transform: translateY(calc(7px * var(--s, 1))); } }
 @keyframes sky-flap { 0%, 58% { transform: scaleY(1); } 63% { transform: scaleY(1.7); } 68% { transform: scaleY(0.5); } 73% { transform: scaleY(1.7); } 78% { transform: scaleY(0.5); } 83% { transform: scaleY(1.5); } 89%, 100% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { #sky * { animation: none !important; } #sky .drift { left: var(--p); } }
 </style>
-${SKY_BANDS.map(([y, c]) => `<div class="band" style="--y:${y};background:${c}"></div>`).join("")}
-<div class="it sun" style="--y:150"><svg viewBox="-65 -65 130 130">${sunSVG()}</svg></div>
+${bands(1)}${bands(2)}
+<div class="it sun"><svg viewBox="-65 -65 130 130">${sunSVG()}</svg></div>
+${bank(512, 1.1, 900, -300, "4%")}${bank(498, 0.8, 1100, -760, "40%")}${bank(526, 1.3, 800, -520, "66%")}${bank(470, 0.7, 1300, -100, "82%")}
+${speck(452, 0.42, 150, -40, "60%")}${speck(440, 0.36, 170, -46, "64%")}${speck(470, 0.4, 160, -110, "30%")}
+<div class="it moon c1" style="--y:22;left:40%">${moonSVG}</div>
+${big(-40, 1.4, 760, -500, "48%")}${big(78, 1.25, 640, -120, "-6%")}${big(170, 1.0, 560, -380, "62%")}
+${balloon(80, 1.15, 900, -560, "70%")}
 ${cloud(300, 1.1, 240, -70, "8%")}${cloud(236, 0.9, 320, -230, "52%")}
+${bird(214, 1.25, 110, -60, 10, "30%")}${bird(226, 1.1, 110, -58.6, 11, "36%")}
 ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340, 0.8, 70, -31, 8.2, "45%")}`;
   }
   // two stubby stone feet under a head (only seen when a head leaps out of the water to celebrate)
@@ -377,7 +636,7 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
     });
     // upside down (Jaime): crown towards the tower, chin up out of sight; mirrored so the shade stays on the right
     ctx.save(); ctx.translate(piece.x + jolt, bot); ctx.rotate(Math.PI); ctx.scale(-k, k);   // mirrored so the shade stays on the right, like the small heads
-    head(g, 0, 0, 80, (bot - top) / k, mood, false, 0, [10, 10, 0, 0]);
+    head(g, 0, 0, 80, (bot - top) / k, mood, false, 0, [10, 10, 0, 0], 3);
     ctx.restore();
   }
   // a little palm on the far island
@@ -401,25 +660,142 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
     ctx.quadraticCurveTo(x - r * .2, y + r * .2, x - r, y); ctx.quadraticCurveTo(x - r * .2, y - r * .2, x, y - r); ctx.fill();
   }
   const HORIZON = 600;
+  // the far scene on the horizon (Mr. Picky): a hazy volcano island with a lazy smoke puff, a lighthouse on its
+  // headland with a turning beam, and a sailboat drifting along. Far things get a softer outline, so they sit back.
+  const FAR = {
+    1: { sea: "#a9dfdc", isle: "#bfd8c5", isle2: "#a9cbb3", rock: "#cbc5bd", line: "#94806f" },
+    2: { sea: "#a8d9cd", isle: "#d3cfa9", isle2: "#bcc293", rock: "#d7c6b0", line: "#9c7c62" },
+  };
+  function volcano(ctx, F, vx, hz, t) {
+    const shape = () => {
+      ctx.beginPath(); ctx.moveTo(vx - 132, hz + 1);
+      ctx.quadraticCurveTo(vx - 96, hz - 15, vx - 62, hz - 22);
+      ctx.quadraticCurveTo(vx - 30, hz - 46, vx - 14, hz - 90);
+      ctx.quadraticCurveTo(vx - 10, hz - 96, vx - 3, hz - 95); ctx.quadraticCurveTo(vx + 4, hz - 91, vx + 11, hz - 96);
+      ctx.quadraticCurveTo(vx + 17, hz - 96, vx + 19, hz - 90);
+      ctx.quadraticCurveTo(vx + 40, hz - 46, vx + 80, hz - 24); ctx.quadraticCurveTo(vx + 112, hz - 12, vx + 142, hz + 1); ctx.closePath();
+    };
+    ctx.fillStyle = F.isle; shape(); ctx.fill();
+    ctx.save(); shape(); ctx.clip();
+    ctx.fillStyle = F.isle2; ctx.beginPath(); ctx.moveTo(vx - 150, hz + 4);
+    for (let x = vx - 150; x <= vx + 160; x += 10) ctx.lineTo(x, hz - 24 + Math.sin(x * 0.09) * 4 - Math.max(0, 40 - Math.abs(x - vx)) * 0.12);
+    ctx.lineTo(vx + 160, hz + 4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = shade(F.isle, -0.12); ctx.lineWidth = 1.6; ctx.beginPath();
+    ctx.moveTo(vx - 6, hz - 90); ctx.quadraticCurveTo(vx - 14, hz - 62, vx - 26, hz - 38);
+    ctx.moveTo(vx + 9, hz - 90); ctx.quadraticCurveTo(vx + 16, hz - 64, vx + 32, hz - 40);
+    ctx.moveTo(vx + 2, hz - 88); ctx.lineTo(vx + 2, hz - 70); ctx.stroke();
+    ctx.fillStyle = shade(F.isle2, -0.1);   // little far trees along the shore
+    for (const [x, r] of [[-104, 5], [-92, 6], [-80, 4.5], [84, 5], [96, 6.5], [110, 5]]) { ctx.beginPath(); ctx.arc(vx + x, hz - 13 - (x > 0 ? (110 - x) * 0.12 : (x + 132) * 0.1), r, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    ctx.strokeStyle = F.line; ctx.lineWidth = 2; shape(); ctx.stroke();
+    ctx.lineWidth = 1.4;   // a lazy smoke puff
+    for (let i = 0; i < 3; i++) {
+      const ph = t ? (t / 9000 + i / 3) % 1 : 0.15 + i * 0.3, r = 4.5 + ph * 7;
+      ctx.globalAlpha = Math.min(1, (1 - ph) * 1.6) * 0.9;
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(vx + 4 + ph * 18 + Math.sin(ph * 6) * 2, hz - 100 - ph * 40, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // far things drawn scaled up keep thin, hazy outlines: lineWidth is scaled back down on the way in
+  const thin = (ctx, f) => new Proxy(ctx, {
+    get: (o, n) => { const v = o[n]; return typeof v === "function" ? v.bind(o) : v; },
+    set: (o, n, v) => { o[n] = n === "lineWidth" ? v * f : v; return true; } });
+  // a second, more distant island on the left with a sea stack, behind the palm island
+  function farIsle(ctx, F, x0) {
+    const hz = HORIZON, a = x0 - 30, fill = shade(F.isle, 0.25);
+    ctx.fillStyle = fill; ctx.strokeStyle = F.line; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(a, hz + 1); ctx.quadraticCurveTo(a + 30, hz - 50, a + 75, hz - 58); ctx.quadraticCurveTo(a + 105, hz - 60, a + 125, hz - 40);
+    ctx.quadraticCurveTo(a + 150, hz - 52, a + 180, hz - 44); ctx.quadraticCurveTo(a + 215, hz - 30, a + 250, hz + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = shade(fill, -0.1); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(a + 70, hz - 54); ctx.quadraticCurveTo(a + 62, hz - 34, a + 48, hz - 18); ctx.moveTo(a + 165, hz - 44); ctx.quadraticCurveTo(a + 160, hz - 28, a + 150, hz - 14); ctx.stroke();
+    const sx = a + 268;   // the sea stack
+    ctx.fillStyle = shade(F.rock, 0.12); ctx.strokeStyle = F.line; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(sx - 12, hz + 1); ctx.lineTo(sx - 9, hz - 30); ctx.quadraticCurveTo(sx - 6, hz - 40, sx + 2, hz - 41); ctx.quadraticCurveTo(sx + 9, hz - 40, sx + 9, hz - 28); ctx.lineTo(sx + 13, hz + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = shade(F.isle2, 0.1); ctx.beginPath(); ctx.ellipse(sx, hz - 40, 8, 3, 0, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = shade(F.rock, -0.08); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(sx - 4, hz - 32); ctx.lineTo(sx - 6, hz - 14); ctx.moveTo(sx + 4, hz - 22); ctx.lineTo(sx + 6, hz - 6); ctx.stroke();
+  }
+  function lighthouse(ctx, F, lx, hz, t) {
+    ctx.fillStyle = F.rock; ctx.strokeStyle = F.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(lx - 28, hz + 1); ctx.quadraticCurveTo(lx - 24, hz - 11, lx - 12, hz - 14); ctx.lineTo(lx + 10, hz - 16);
+    ctx.quadraticCurveTo(lx + 25, hz - 11, lx + 30, hz + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = shade(F.rock, -0.15); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(lx - 14, hz - 6); ctx.lineTo(lx - 6, hz - 9); ctx.moveTo(lx + 14, hz - 4); ctx.lineTo(lx + 20, hz - 8); ctx.stroke();
+    const by = hz - 13, a = t ? t * 0.0011 : 0.7, c = Math.cos(a), front = Math.sin(a) >= 0, ly = by - 51;
+    const beam = () => {
+      const len = 100 * Math.abs(c), d = c < 0 ? -1 : 1;
+      ctx.fillStyle = CH === 2 ? "rgba(255, 238, 190, 0.55)" : "rgba(255, 246, 196, 0.6)";
+      ctx.beginPath(); ctx.moveTo(lx, ly - 2); ctx.lineTo(lx + d * len, ly - 9 - 4 * Math.abs(c)); ctx.lineTo(lx + d * len, ly + 7 + 4 * Math.abs(c)); ctx.lineTo(lx, ly + 2); ctx.closePath(); ctx.fill();
+    };
+    if (!front) beam();
+    ctx.strokeStyle = F.line; ctx.lineWidth = 2;
+    const tower = () => { ctx.beginPath(); ctx.moveTo(lx - 8, by); ctx.lineTo(lx - 5.5, by - 44); ctx.lineTo(lx + 5.5, by - 44); ctx.lineTo(lx + 8, by); ctx.closePath(); };
+    ctx.fillStyle = "#fbf6ec"; tower(); ctx.fill();
+    ctx.save(); tower(); ctx.clip(); ctx.fillStyle = "#e9e0d2"; ctx.fillRect(lx + 2.5, by - 46, 8, 48); ctx.restore();
+    tower(); ctx.stroke();
+    ctx.fillStyle = "#c98a6a"; ctx.beginPath(); ctx.moveTo(lx - 2.5, by); ctx.lineTo(lx - 2.5, by - 6); ctx.quadraticCurveTo(lx, by - 9, lx + 2.5, by - 6); ctx.lineTo(lx + 2.5, by); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = F.line; ctx.beginPath(); ctx.arc(lx, by - 27, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e57c62"; ctx.beginPath(); ctx.rect(lx - 8.5, by - 47.5, 17, 4); ctx.fill(); ctx.stroke();
+    const glow = Math.max(0, Math.sin(a));
+    ctx.fillStyle = `rgba(255, 238, 170, ${(0.25 + 0.5 * glow).toFixed(2)})`; ctx.beginPath(); ctx.arc(lx, ly, 6 + 5 * glow, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff0a8"; ctx.beginPath(); ctx.rect(lx - 4.5, by - 55.5, 9, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e57c62"; ctx.beginPath(); ctx.moveTo(lx - 7, by - 55.5); ctx.quadraticCurveTo(lx, by - 66, lx + 7, by - 55.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = F.line; ctx.beginPath(); ctx.arc(lx, by - 63, 1.4, 0, Math.PI * 2); ctx.fill();
+    if (front) beam();
+  }
+  function sailboat(ctx, x0, x1, t) {
+    const span = x1 - x0 + 220, x = t ? x1 + 110 - ((t * 0.01) % span) : x0 + (x1 - x0) * 0.7, y = HORIZON + 11 + (t ? Math.sin(t * 0.0016) * 1.1 : 0);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t ? Math.sin(t * 0.0012) * 0.035 : 0);
+    ctx.strokeStyle = O; ctx.lineWidth = 2;
+    ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.moveTo(3, -42); ctx.lineTo(3, -9); ctx.lineTo(18, -9); ctx.quadraticCurveTo(15, -27, 3, -42); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f6e1c0"; ctx.beginPath(); ctx.moveTo(0, -37); ctx.lineTo(0, -9); ctx.lineTo(-15, -9); ctx.quadraticCurveTo(-9, -22, 0, -37); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1.5, -6); ctx.lineTo(1.5, -45); ctx.stroke();
+    ctx.fillStyle = "#e57c62"; ctx.beginPath(); ctx.moveTo(1.5, -45); ctx.lineTo(9, -42.5); ctx.lineTo(1.5, -40); ctx.closePath(); ctx.fill(); ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.lineWidth = 2; ctx.fillStyle = "#c98d5e";
+    ctx.beginPath(); ctx.moveTo(-21, -7); ctx.lineTo(20, -7); ctx.quadraticCurveTo(17, 3, 9, 4); ctx.lineTo(-12, 4); ctx.quadraticCurveTo(-18, 1, -21, -7); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#f3e2bd"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-16, -3); ctx.lineTo(15, -3); ctx.stroke();
+    ctx.restore();
+  }
+  // the palm island's extras: little shells on the sand and a beetle climbing the right-hand palm
+  function shell(ctx, x, y, a) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    ctx.fillStyle = "#f7c9bd"; ctx.strokeStyle = O; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-4.5, 1.5); ctx.quadraticCurveTo(-5.5, -4, 0, -5.5); ctx.quadraticCurveTo(5.5, -4, 4.5, 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-1.6, 1.2); ctx.lineTo(-2, -3.5); ctx.moveTo(1.6, 1.2); ctx.lineTo(2, -3.5); ctx.stroke();
+    ctx.restore();
+  }
+  function beetle(ctx, x, y, a) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.strokeStyle = O; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(-1.5, -7); ctx.quadraticCurveTo(-3, -10, -4.5, -10.5); ctx.moveTo(1.5, -7); ctx.quadraticCurveTo(3, -10, 4.5, -10.5); ctx.stroke();
+    ctx.fillStyle = "#4a3a33"; ctx.beginPath(); ctx.arc(0, -5.5, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#4c9c8c"; ctx.beginPath(); ctx.ellipse(0, 0.5, 4.6, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(0, 6.4); ctx.stroke();
+    ctx.fillStyle = "#bfeee0"; ctx.beginPath(); ctx.ellipse(-2, -1.6, 1, 1.7, 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
   // Sunny lagoon: (behind the canvas) banded sky, smiling sun, clouds and gulls; here, a far sea with a horizon,
   // a palm island and twinkling glints; in front, teal water with drifting rows of crests and a turtle that
   // pops up now and then, well to the side of the play area
   function drawScene(ctx, x0, x1, H, water, t, front) {
     ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
     if (!front) {
-      ctx.fillStyle = C.water2; ctx.fillRect(x0 - 10, HORIZON, x1 - x0 + 20, water - HORIZON + 20);
+      const F = FAR[CH];
+      ctx.fillStyle = F.sea; ctx.fillRect(x0 - 10, HORIZON, x1 - x0 + 20, water - HORIZON + 20);
+      farIsle(ctx, F, x0);
+      const big = (fn, x, k) => { ctx.save(); ctx.translate(x, HORIZON); ctx.scale(k, k); fn(thin(ctx, 1.2 / k), F, 0, 0, t); ctx.restore(); };
+      big(volcano, 532, 1.6); big(lighthouse, 456, 1.6);
       const ix = x0 + 85;   // the island, at the left edge
       ctx.fillStyle = C.isle; ctx.strokeStyle = O; ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.moveTo(ix - 75, HORIZON + 1); ctx.quadraticCurveTo(ix - 45, HORIZON - 26, ix, HORIZON - 26); ctx.quadraticCurveTo(ix + 45, HORIZON - 26, ix + 75, HORIZON + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
       palm(ctx, ix - 22, HORIZON - 16, 62, -1); palm(ctx, ix + 16, HORIZON - 14, 76, 1);
       ctx.fillStyle = "#f3e2bd"; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(ix - 83, HORIZON + 1); ctx.quadraticCurveTo(ix, HORIZON - 9, ix + 83, HORIZON + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+      shell(ctx, ix - 50, HORIZON - 2.5, -0.3); shell(ctx, ix + 34, HORIZON - 3, 0.25); shell(ctx, ix + 62, HORIZON - 0.5, 0.5);
+      beetle(ctx, ix + 24.5, HORIZON - 52, 0.24);
       ctx.strokeStyle = O; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x0 - 10, HORIZON); ctx.lineTo(x1 + 10, HORIZON); ctx.stroke();
       ctx.fillStyle = "#ffffff";
       [[170, 622, 7, 0], [430, 628, 6, 1.7], [560, 642, 5, 3.1], [40, 640, 5, 4.4]].forEach(([x, y, r, ph]) => {
         const k = t ? 0.55 + 0.45 * Math.sin(t * 0.0021 + ph) : 1;
         if (x > x0 && x < x1) sparkle(ctx, x, y, r * k);
       });
+      sailboat(ctx, x0, x1, t);
       ctx.restore(); return;
     }
     const wave = x => water + Math.sin(x * 0.03 + t * 0.002) * 3;
@@ -478,23 +854,32 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
   // ---------- SVG for the tray ----------
   // px: pixels per world unit. The tray passes one shared value for every piece in a level, so the
   // thumbnails keep their true sizes against each other; the svg is then exactly that size.
+  // px: pixels per world unit. The tray passes one shared value for every piece in a level, so the
+  // thumbnails keep their true sizes against each other; the svg is then exactly that size. The picture
+  // inside is the very same textured block the scene draws, painted once on a small canvas and kept.
+  const THUMBS = new Map();
   function blockSVG(k, ang, look, size = 56, px = 0) {
     const s = SHAPES[k], pts = outline(k);
     const ext = pts ? Math.max(...pts.map(([x, y]) => Math.hypot(x, y))) : ballsOf(k) ? Math.max(...ballsOf(k).map(([x, y, r]) => Math.hypot(x, y) + r)) : s.r;
     const vb = ext * 2 + 10, sw = px ? 2.2 / px : Math.max(2.4, vb / size * 2.2);
-    const deg = ang * 180 / Math.PI;
     const e = extent(k, ang), p = sw;
-    const box = px ? `viewBox="${(e.minX - p).toFixed(1)} ${(e.minY - p).toFixed(1)} ${(e.maxX - e.minX + 2 * p).toFixed(1)} ${(e.maxY - e.minY + 2 * p).toFixed(1)}" width="${((e.maxX - e.minX + 2 * p) * px).toFixed(1)}" height="${((e.maxY - e.minY + 2 * p) * px).toFixed(1)}"`
-      : `viewBox="${-vb / 2} ${-vb / 2} ${vb} ${vb}"`;
-    if (ballsOf(k)) {
-      const balls = ballsOf(k).map(([bx, by, r]) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="${look.fill}" stroke="${O}" stroke-width="${sw.toFixed(2)}"/>` + [[-.22, -.05], [.22, -.05], [0, .28]].map(([dx, dy]) => `<circle cx="${(bx + dx * r).toFixed(1)}" cy="${(by + dy * r).toFixed(1)}" r="${(r * .1).toFixed(1)}" fill="${COCO.fibre}"/>`).join("")).join("");
-      return `<svg ${box} aria-hidden="true"><g transform="rotate(${deg.toFixed(1)})">${balls}</g></svg>`;
+    let bx, by, bw, bh, box;
+    if (px) {
+      bx = e.minX - p; by = e.minY - p; bw = e.maxX - e.minX + 2 * p; bh = e.maxY - e.minY + 2 * p;
+      box = `viewBox="${bx.toFixed(1)} ${by.toFixed(1)} ${bw.toFixed(1)} ${bh.toFixed(1)}" width="${(bw * px).toFixed(1)}" height="${(bh * px).toFixed(1)}"`;
+    } else { bx = by = -vb / 2; bw = bh = vb; box = `viewBox="${-vb / 2} ${-vb / 2} ${vb} ${vb}"`; }
+    const ppu = (px || size / vb) * 3;   // three canvas pixels per screen pixel: sharp on every phone
+    const key = [k, ang.toFixed(3), look.fill, look.dashed ? 1 : 0, look.seed || 0, ppu.toFixed(4), sw.toFixed(3)].join("|");
+    let url = THUMBS.get(key);
+    if (!url) {
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.ceil(bw * ppu)); c.height = Math.max(1, Math.ceil(bh * ppu));
+      const g = c.getContext("2d"); g.scale(ppu, ppu); g.translate(-bx, -by);
+      drawBlock(g, k, 0, 0, ang, look, 1, sw);
+      url = c.toDataURL("image/png"); THUMBS.set(key, url);
+      if (THUMBS.size > 240) THUMBS.delete(THUMBS.keys().next().value);
     }
-    const shape = pts ? `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}"` : `<circle r="${s.r}"`;
-    let mark = look.grav ? `<path d="M-10 18V-16M-17 -9L-10 -16L-3 -9M10 -18V16M3 9L10 16L17 9" fill="none" stroke="${O}" stroke-width="${(sw * 0.9).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>` : "";
-    if (look.coco) { const r = s.r; mark = `<path d="M${(-r * .62).toFixed(1)} ${(-r * .2).toFixed(1)}a${r * .68} ${r * .68} 0 0 1 ${(r * .42).toFixed(1)} ${(-r * .45).toFixed(1)}" fill="none" stroke="${COCO.lite}" stroke-width="${(sw * 1.4).toFixed(2)}" stroke-linecap="round"/>` + [[-.22, -.05], [.22, -.05], [0, .28]].map(([dx, dy]) => `<circle cx="${(dx * r).toFixed(1)}" cy="${(dy * r).toFixed(1)}" r="${(r * .1).toFixed(1)}" fill="${COCO.fibre}"/>`).join(""); }
-    else if (pts && !look.grav && !look.ice) { const e = extent(k, 0), Wd = e.maxX - e.minX, Hd = e.maxY - e.minY; mark = [[0.68, 0.62, 3.2], [0.3, 0.72, 2.6]].map(([fx, fy, fr]) => `<circle cx="${(e.minX + Wd * fx).toFixed(1)}" cy="${(e.minY + Hd * fy).toFixed(1)}" r="${fr}" fill="${FLECK}"/>`).join(""); }
-    return `<svg ${box} aria-hidden="true"><g transform="rotate(${deg.toFixed(1)})">${shape} fill="${look.fill}" stroke="${O}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round"${look.dashed ? ` stroke-dasharray="${(sw * 2).toFixed(1)} ${(sw * 1.5).toFixed(1)}"` : ""}/>${mark}</g></svg>`;
+    return `<svg ${box} aria-hidden="true"><image href="${url}" x="${bx.toFixed(2)}" y="${by.toFixed(2)}" width="${bw.toFixed(2)}" height="${bh.toFixed(2)}" preserveAspectRatio="none"/></svg>`;
   }
 
   // the little ornament on the title plate: two blocks balanced on a pebble
@@ -508,5 +893,5 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
     </g></svg>`;
   }
 
-  return { NAME, TAG, O, C, SHAPES, headsOf, outline, partsOf, ballsOf, extent, blockLook, drawBlock, drawStone, drawFoam, drawScene, skyLayer, blockSVG, mascot };
+  return { NAME, TAG, O, C, SHAPES, headsOf, outline, partsOf, ballsOf, extent, blockLook, drawBlock, drawStone, drawFoam, drawScene, skyLayer, setChapter, blockSVG, mascot };
 })();
