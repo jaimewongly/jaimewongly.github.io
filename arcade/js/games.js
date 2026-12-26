@@ -527,8 +527,9 @@ window.ARCADE_GAMES = [
     blurb: "Pair up the socks with Tumble the raccoon.", color: "#e6d2f3", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("sockdrawer.v1") || {};
-      const n = s.size(d.done) + s.size(d.daily) // Laundry days + daily puzzles
-        + s.vals(d.ends).reduce((t, e) => t + (Array.isArray(e) && Number(e[0]) > 0 ? Number(e[0]) : 0), 0); // Endless solves count too
+      // endless only since 2026-12-27: wins counts every drawer ever sorted (an older save: Laundry days, Daily and Endless)
+      const n = typeof d.wins === "number" ? d.wins : s.size(d.done) + s.size(d.daily)
+        + s.vals(d.ends).reduce((t, e) => t + (Array.isArray(e) && Number(e[0]) > 0 ? Number(e[0]) : 0), 0);
       const times = s.vals(d.best).filter((t) => t > 0);
       return {
         stats: [n && `🧦 ${n} drawer${n === 1 ? "" : "s"} sorted`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],

@@ -18,7 +18,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .top { display: flex; align-items: center; gap: 8px; min-height: 48px; }
 .top h1 { flex: 1; margin: 0; font-size: 30px; font-weight: 600; color: #b4669a; }
 .icon { width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 3px solid var(--o); box-shadow: 0 3px 0 var(--o); font-size: 21px; font-weight: 700; flex: none; display: flex; align-items: center; justify-content: center; padding: 0; }
-.icon:active, .ib:active, .btn:active, .mode:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--o); }
+.icon:active, .ib:active, .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--o); }
 .chip { font-size: 14px; font-weight: 600; background: var(--card); border: 2.5px solid var(--o); border-radius: 99px; padding: 4px 11px; white-space: nowrap; }
 #label { margin-right: auto; overflow: hidden; text-overflow: ellipsis; }
 .muted { opacity: .45; }
@@ -30,46 +30,22 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 #heroTumble { position: absolute; left: 50%; bottom: -6px; width: 118px; height: 136px; transform: translateX(-50%); }
 #heroTumble svg, .mascot svg, .ovMascot svg { width: 100%; height: 100%; display: block; }
 .welcome { text-align: center; font-size: 16.5px; line-height: 1.35; color: var(--soft); margin: 10px 4px 12px; }
-.ask { font-size: 15px; font-weight: 600; color: var(--soft); margin: 2px 2px 6px; }
-.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.mode { position: relative; text-align: left; background: var(--card); border: 3px solid var(--o); border-radius: 16px; box-shadow: 0 4px 0 var(--o); padding: 8px 8px 7px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.mode b { display: block; font-size: 15px; font-weight: 600; line-height: 1.15; }
-.mode b i { font-style: normal; display: block; font-size: 18px; line-height: 1.1; margin-bottom: 2px; }
-.mode span { font-size: 12px; line-height: 1.2; color: var(--soft); }
-.mode em { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--ink); margin-top: auto; padding-top: 3px; }
-.mode.on { background: var(--pink); color: #fff; }
-.mode.on span, .mode.on em { color: #fff; }
-.mode.on::after { content: var(--hi-check); position: absolute; top: -8px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #e0577f; border: 2.5px solid var(--o); font-size: 13px; font-weight: 700; line-height: 18px; text-align: center; }
-.mode:focus-visible, .pills button:focus-visible, .lv:focus-visible, .btn:focus-visible { outline: 3px solid #5aa9e6; outline-offset: 2px; }
-.opts { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
-.opts[hidden], .pbody[hidden], #levels[hidden], .btn[hidden] { display: none !important; }
-.optrow { display: flex; align-items: center; gap: 8px; }
-.ol { width: 72px; flex: none; font-size: 13.5px; font-weight: 600; color: var(--soft); }
-.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pills button:focus-visible, .btn:focus-visible { outline: 3px solid #5aa9e6; outline-offset: 2px; }
+.opts { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.btn[hidden] { display: none !important; }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .pills button { background: var(--card); border: 2.5px solid var(--o); border-radius: 99px; padding: 4px 13px; font-size: 15px; font-weight: 500; }
 .pills button.on { background: var(--pink); color: #fff; font-weight: 600; }
 .panel { margin-top: 12px; background: var(--card); border: 3px solid var(--o); border-radius: 20px; box-shadow: 0 4px 0 var(--o); padding: 10px 12px 14px; }
-.phead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 19px; font-weight: 600; margin: 0 2px 10px; }
-.phead small { font-size: 13.5px; font-weight: 500; color: var(--soft); }
 .pbody { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.stats.two { grid-template-columns: repeat(2, 1fr); }
-.stats.one { grid-template-columns: minmax(0, 200px); justify-content: center; }
 .stats div { border: 2.5px solid var(--o); border-radius: 14px; text-align: center; padding: 6px 4px; background: #fff; }
 .stats b { display: block; font-size: 20px; font-weight: 600; }
 .stats span { font-size: 12.5px; color: var(--soft); }
 .btn.wide { width: 100%; padding: 10px 16px; }
 .btn.ghost.wide { font-size: 16.5px; }
 .pnote { margin: 0; text-align: center; font-size: 13px; color: var(--soft); }
-.ddate { text-align: center; font-size: 17px; font-weight: 600; }
 .best { font-size: 13.5px; color: var(--soft); min-height: 1em; }
-#levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.lv { aspect-ratio: 1; border-radius: 14px; background: var(--card); border: 3px solid var(--o); box-shadow: 0 3px 0 var(--o); font-size: 17px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; position: relative; }
-.lv small { font-size: 10px; font-weight: 500; color: var(--soft); margin-top: -2px; }
-.lv.done { background: #e9f7ee; }
-.lv.done::after { content: var(--hi-check); position: absolute; top: -7px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #6fcf97; color: #fff; border: 2px solid var(--o); font-size: 12px; line-height: 16px; }
-.lv.locked { opacity: .45; }
-.lv.next { background: #ffe9f0; }
 .opt { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--soft); margin: 16px 2px 4px; }
 .opt input { width: 20px; height: 20px; accent-color: #ff8fb4; }
 
@@ -186,11 +162,7 @@ body:has(.win.admiring:not([hidden])) #play.snug.won .corner { visibility: visib
   .ovc { max-width: 400px; }
   .ovc p { font-size: 18px; }
   #howFrame svg { width: 200px; height: 200px; }
-  .mode b { font-size: 18px; }
-  .mode span { font-size: 14px; }
-  .mode em { font-size: 13px; }
   .welcome { font-size: 18.5px; }
-  .ask, .ol { font-size: 15.5px; }
   .pills button { font-size: 17px; padding: 6px 16px; }
 }
 @media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) {
@@ -199,13 +171,11 @@ body:has(.win.admiring:not([hidden])) #play.snug.won .corner { visibility: visib
   .win { padding-right: 348px; }
 }
 
-/* phones, upright: the menu fits the screen without the page scrolling; when the 30 Laundry days don't all fit,
-   that list scrolls inside its own card (same look, nothing shrinks) */
+/* phones, upright: the menu fits the screen without the page scrolling */
 @media (max-width: 699px) and (orientation: portrait) and (min-height: 640px) {
   #menu.screen { height: 100dvh; min-height: 0; }
   #menu .panel { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
   #menu .panel > * { flex: none; }
-  #menu #levels { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -4px -6px; padding: 2px 4px 8px; }
 }
 
 /* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their

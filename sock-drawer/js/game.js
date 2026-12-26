@@ -10,11 +10,11 @@
   // ---------- saved data ----------
   let save;
   try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { save = {}; }
-  save = Object.assign({ done: {}, best: {}, slots: {}, hl: true, sound: true, seenHow: false, size: 8, tier: 0, daily: {} }, save);
-  // a damaged save never stops the game: anything malformed is dropped
   const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
-  if (!isObj(save)) save = { done: {}, best: {}, slots: {}, hl: true, sound: true, seenHow: false, size: 8, tier: 0, daily: {} };
-  for (const k of ["done", "best", "slots", "daily"]) if (!isObj(save[k])) save[k] = {};
+  const fresh = () => ({ best: {}, slots: {}, hl: true, sound: true, seenHow: false, size: 8, tier: 0 });
+  save = isObj(save) ? Object.assign(fresh(), save) : fresh();
+  // a damaged save never stops the game: anything malformed is dropped
+  for (const k of ["best", "slots"]) if (!isObj(save[k])) save[k] = {};
   if (save.ends !== undefined && !isObj(save.ends)) delete save.ends;
   if (save.ends) for (const k of Object.keys(save.ends)) { const e = save.ends[k]; if (!Array.isArray(e) || e.length !== 2 || !e.every(Number.isFinite)) delete save.ends[k]; }
   if (![6, 8, 10].includes(save.size)) save.size = 8;
@@ -24,8 +24,22 @@
     const sl = save.slots[k];
     if (!isObj(sl) || typeof sl.st !== "string" || (k === "E" && !okPacked(sl.packed))) delete save.slots[k];
   }
-  if (save.dailyPuzzle && !(isObj(save.dailyPuzzle) && okPacked(save.dailyPuzzle.p))) delete save.dailyPuzzle;
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
+  // endless only now (Jaime, 2026-12-27: no Laundry days or Daily sock in games that make their own puzzles): an
+  // old save's level and daily progress and its mode are let go quietly. The endless basket, its counts and best
+  // times stay, and "wins" keeps every drawer ever sorted (Laundry days, Daily and Endless) for the arcade card.
+  {
+    let old = false;
+    if (typeof save.wins !== "number" || !(save.wins >= 0)) {
+      save.wins = (isObj(save.done) ? Object.keys(save.done).length : 0) + (isObj(save.daily) ? Object.keys(save.daily).length : 0)
+        + Object.values(save.ends || {}).reduce((t, e) => t + e[0], 0);
+      old = true;
+    }
+    for (const k of ["done", "daily", "dailyPuzzle", "mode"]) if (k in save) { delete save[k]; old = true; }
+    for (const k of Object.keys(save.slots)) if (k !== "E") { delete save.slots[k]; old = true; }
+    for (const k of Object.keys(save.best)) if (k[0] !== "E") { delete save.best[k]; old = true; }
+    if (old) store();
+  }
   AU.setOn(save.sound);
 
   // ---------- toast ----------
@@ -38,7 +52,6 @@
 
   const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const tumbleSvg = (mood, o) => A.tumble(mood, o);
-  const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
   // ---------- puzzles from the worker ----------
   let worker = null, wid = 0; const waiting = new Map();
@@ -70,7 +83,7 @@
   function startGame(o) {
     endWinShow(); document.querySelectorAll(".spray").forEach((l) => l.remove()); SD_WASH.stop();
     $("play").classList.remove("won"); $("winOv").hidden = true; $("winOv").classList.remove("admiring");
-    // o: { slot, kind, label, packed, idx }
+    // o: { slot, kind, label, packed, n, tier }
     const P = N.unpack36(o.packed), G = N.prep(P), saved = save.slots[o.slot];
     cur = { ...o, P, G, st: new Int8Array(G.N), hist: [], ms: 0, hints: 0, won: false, focus: null, prev: null, looks: null };
     const resume = saved && saved.r === o.packed.r && !saved.won && saved.st.length === G.N;
@@ -81,7 +94,7 @@
     cur.prev = analyse();
     show("play");
     $("label").textContent = o.label;
-    say(resume ? "Welcome back! Your socks are where you left them." : (o.kind === "level" && o.idx < 2 ? "Tip: a pair can stretch across two drawers. Each drawer just needs two socks." : opener()), "idle");
+    say(resume ? "Welcome back! Your socks are where you left them." : (save.wins < 2 ? "Tip: a pair can stretch across two drawers. Each drawer just needs two socks." : opener()), "idle");
     render(); sizeBoard(); resumeClock();
     persist();
   }
@@ -421,12 +434,11 @@
 
   function win() {
     cur.won = true; pauseClock();
-    const t = cur.ms, bk = cur.slot.startsWith("E") ? "E" + cur.n + "-" + cur.tier : cur.slot;
+    const t = cur.ms, bk = "E" + cur.n + "-" + cur.tier;
     const prevBest = save.best[bk];
     if (!prevBest || t < prevBest) save.best[bk] = t;
-    if (cur.kind === "level") save.done[cur.idx] = Math.min(save.done[cur.idx] || 1e12, t);
-    if (cur.kind === "daily") save.daily[cur.date] = t;
-    if (cur.kind === "endless") { save.ends = save.ends || {}; const e = save.ends[bk] || [0, 0]; save.ends[bk] = [e[0] + 1, e[1] + t]; }
+    save.ends = save.ends || {}; const e = save.ends[bk] || [0, 0]; save.ends[bk] = [e[0] + 1, e[1] + t];
+    save.wins = (save.wins || 0) + 1;   // every drawer ever sorted (read by the Arcade page)
     persist(); delete save.slots[cur.slot]; store();
     // every sock smiles
     const info = analyse();
@@ -447,12 +459,10 @@
       if (!cur || !cur.won) return;
       // How to play opened during the show: the card waits until it is closed
       if (!$("howOv").hidden) { winTimers.push(setTimeout(openCard, 300)); return; }
-      $("winTitle").textContent = cur.kind === "daily" ? "Daily sock sorted!" : "All paired up!";
       const bits = [fmt(t)];
       if (prevBest && t >= prevBest) bits.push("best " + fmt(prevBest)); else if (prevBest) bits.push("new best!");
       if (cur.hints) bits.push(cur.hints + (cur.hints === 1 ? " hint" : " hints"));
       $("winText").textContent = bits.join(" · ");
-      $("winNext").textContent = cur.kind === "level" ? (cur.idx < LEVELS.length - 1 ? "Next day" : "Endless basket") : cur.kind === "daily" ? "Endless basket" : "Next puzzle";
       $("winTumble").innerHTML = tumbleSvg("happy", { sockHat: true });
       $("winOv").classList.remove("admiring"); $("winOv").hidden = false; $("playLine").style.visibility = "hidden"; $("play").classList.add("won"); winOverBoard();
       // the surprise: a washing machine springs up under the card and bursts open in suds and socks (js/wash.js)
@@ -576,9 +586,7 @@
   $("barNext").onclick = () => $("winNext").click();
   $("winNext").onclick = () => {
     hideWin();
-    if (cur.kind === "level" && cur.idx < LEVELS.length - 1) playLevel(cur.idx + 1);
-    else if (cur.kind === "endless") playEndless(cur.n, cur.tier, true);
-    else { save.mode = "endless"; goMenu(); }
+    playEndless(cur.n, cur.tier, true);
   };
 
   // ---------- screens ----------
@@ -590,8 +598,6 @@
   function goMenu() { endWinShow(); persist(); pauseClock(); cur = null; show("menu"); drawMenu(); }
   $("back").onclick = goMenu;
 
-  function levelLabel(i) { return `Day ${i + 1} · ${LEVELS[i].n}×${LEVELS[i].n}`; }
-  function playLevel(i) { startGame({ slot: "L" + i, kind: "level", idx: i, label: levelLabel(i), packed: LEVELS[i], n: LEVELS[i].n, tier: LEVELS[i].t }); }
   async function playEndless(n, tier, fresh) {
     save.size = n; save.tier = tier; store();
     const s = save.slots.E;
@@ -606,30 +612,10 @@
     startGame({ slot: "E", kind: "endless", label: `${n}×${n} · ${TIER_NAMES[tier]}`, packed, n, tier });
     prefetch(n, tier);
   }
-  async function playDaily() {
-    const d = today();
-    let packed = save.dailyPuzzle && save.dailyPuzzle.d === d ? save.dailyPuzzle.p : null;
-    if (!packed) {
-      const wait = setTimeout(() => { $("waitTumble").innerHTML = tumbleSvg("happy", { basket: true }); $("waitOv").hidden = false; }, 120);
-      packed = await makePuzzle(8, 1, d);
-      clearTimeout(wait); $("waitOv").hidden = true;
-      save.dailyPuzzle = { d, p: packed }; store();
-    }
-    const nice = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" });
-    startGame({ slot: "D" + d, kind: "daily", date: d, label: `Daily · ${nice}`, packed, n: 8, tier: 1 });
-  }
-
   function drawMenu() {
     $("heroTumble").innerHTML = tumbleSvg("happy", { basket: true });
     const hl = $("heroLine"), HW = lineW(hl), q = HW / 390;
     hl.innerHTML = A.clothesline(HW, [{ x: 70 * q, pair: A.PAIRS[3] }, { x: 70 * q + 30, pair: A.PAIRS[3], flip: true }, { x: 318 * q - 30, pair: A.PAIRS[5] }, { x: 318 * q, pair: A.PAIRS[5], flip: true }]);
-    const firstOpen = LEVELS.findIndex((_, i) => !save.done[i]);
-    const reach = firstOpen < 0 ? LEVELS.length : firstOpen + 3;
-    $("levels").innerHTML = LEVELS.map((L, i) => {
-      const done = save.done[i], open = i < reach;
-      return `<button class="lv${done ? " done" : ""}${!open ? " locked" : ""}${i === firstOpen ? " next" : ""}" data-i="${i}" ${open ? "" : "disabled"} aria-label="Day ${i + 1}${done ? ", done" : ""}">${i + 1}<small>${done ? fmt(done) : L.n + "×" + L.n}</small></button>`;
-    }).join("");
-    $("levels").querySelectorAll(".lv").forEach((b) => { b.onclick = () => playLevel(+b.dataset.i); });
     $("optHl").checked = save.hl;
     drawSnd();
     drawPick();
@@ -638,61 +624,23 @@
   document.querySelectorAll(".snd").forEach((b) => b.onclick = () => { save.sound = !save.sound; AU.setOn(save.sound); store(); drawSnd(); if (save.sound) AU.play("tap"); });
   $("optHl").onchange = (e) => { save.hl = e.target.checked; store(); };
 
-  // ---------- mode cards + the picked mode's panel (Jaime's approved picker pattern) ----------
-  // Tapping a card only picks the mode; the panel below it has the grid or the Play button.
+  // ---------- the size and difficulty pills, then the Play button (endless only, like Little Constellations) ----------
   function drawPick() {
-    const m = save.mode || "levels";
-    document.querySelectorAll(".mode").forEach((b) => { const on = b.dataset.m === m; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
-    document.querySelectorAll("#panel [data-for]").forEach((el) => { el.hidden = el.dataset.for !== m; });
-    $("endlessOpts").hidden = m !== "endless";
-    // the cards' own little stats
-    const nDone = Object.keys(save.done).length, dd = save.daily[today()];
-    const eAll = Object.values(save.ends || {}), eN = eAll.reduce((a, e) => a + e[0], 0);
-    const eBestAll = Object.keys(save.best).filter((k) => k[0] === "E").map((k) => save.best[k]);
-    $("statLevels").textContent = `${nDone} sorted`;
-    $("statDaily").textContent = dd ? `Done today · ${fmt(dd)}` : "Today's is ready";
-    $("statEndless").textContent = eN ? `${eN} solved` + (eBestAll.length ? ` · best ${fmt(Math.min(...eBestAll))}` : "") : "Not played yet";
-    // the panel
-    if (m === "levels") {
-      $("panelTitle").innerHTML = HOUSE_ICONS.svg("basket") + " Laundry days";
-      $("panelNote").textContent = `${nDone} of ${LEVELS.length} sorted`;
-    } else if (m === "endless") {
-      const key = "E" + save.size + "-" + save.tier, e = (save.ends || {})[key], bt = save.best[key], s = save.slots.E;
-      $("segSize").querySelectorAll("button").forEach((b) => { const on = +b.dataset.v === save.size; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-      $("segTier").querySelectorAll("button").forEach((b) => { const on = +b.dataset.v === save.tier; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-      $("panelTitle").innerHTML = `${HOUSE_ICONS.svg("endless")} Endless · ${save.size}×${save.size} ${TIER_NAMES[save.tier]}`;
-      $("panelNote").textContent = "never runs out";
-      $("eSolved").textContent = e ? e[0] : 0;
-      $("eBest").textContent = bt ? fmt(bt) : "–";
-      $("eAvg").textContent = e && e[0] ? fmt(e[1] / e[0]) : "–";
-      const going = s && !s.won;
-      $("carryEndless").hidden = !going;
-      if (going) $("carryEndless").textContent = s.n === save.size && s.tier === save.tier ? "Carry on with the one you started" : `Carry on with your ${s.n}×${s.n} ${TIER_NAMES[s.tier]}`;
-    } else {
-      const nice = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-      const times = Object.values(save.daily).filter((t) => t > 0);
-      $("panelTitle").innerHTML = HOUSE_ICONS.svg("daily") + " Daily sock";
-      $("panelNote").textContent = "8×8 Tricky";
-      $("dDate").textContent = nice;
-      $("startDaily").textContent = dd ? `Done in ${fmt(dd)} · play again` : save.slots["D" + today()] ? "Carry on with today's puzzle" : "Play today's puzzle";
-      $("dBest").textContent = times.length ? fmt(Math.min(...times)) : "–";
-    }
-    if (m === "endless") prefetch(save.size, save.tier);
+    const key = "E" + save.size + "-" + save.tier, e = (save.ends || {})[key], bt = save.best[key], s = save.slots.E;
+    $("segSize").querySelectorAll("button").forEach((b) => { const on = +b.dataset.v === save.size; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $("segTier").querySelectorAll("button").forEach((b) => { const on = +b.dataset.v === save.tier; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $("eSolved").textContent = e ? e[0] : 0;
+    $("eBest").textContent = bt ? fmt(bt) : "–";
+    $("eAvg").textContent = e && e[0] ? fmt(e[1] / e[0]) : "–";
+    const going = s && !s.won;
+    $("carryEndless").hidden = !going;
+    if (going) $("carryEndless").textContent = s.n === save.size && s.tier === save.tier ? "Carry on with the one you started" : `Carry on with your ${s.n}×${s.n} ${TIER_NAMES[s.tier]}`;
+    prefetch(save.size, save.tier);
   }
-  function pickMode(m, focus) { save.mode = m; store(); AU.play("tap"); drawPick(); if (focus) document.querySelector(`.mode[data-m="${m}"]`).focus(); }
-  document.querySelectorAll(".mode").forEach((b) => {
-    b.onclick = () => pickMode(b.dataset.m);
-    b.onkeydown = (e) => { // arrow keys move between the radio cards
-      const order = ["levels", "daily", "endless"], k = order.indexOf(b.dataset.m);
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); pickMode(order[(k + 1) % 3], true); }
-      if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); pickMode(order[(k + 2) % 3], true); }
-    };
-  });
   $("segSize").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; save.size = +b.dataset.v; store(); drawPick(); };
   $("segTier").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; save.tier = +b.dataset.v; store(); drawPick(); };
   $("startEndless").onclick = () => playEndless(save.size, save.tier, true);
   $("carryEndless").onclick = () => { const s = save.slots.E; if (s) playEndless(s.n, s.tier, false); };
-  $("startDaily").onclick = playDaily;
 
   // ---------- ask ----------
   let askCb = null;
@@ -761,5 +709,7 @@
   show("menu");
   if (!save.seenHow) openHow();
   // let tests drive the game
-  window.SD_DEBUG = { get cur() { return cur; }, change: (list) => { const b = snapshot(); list.forEach(([i, v]) => { cur.st[i] = v; }); cur.hist.push(b); afterChange(); }, playLevel, playEndless, playDaily, analyse: () => analyse(), win: () => win(), save: () => save };
+  // playSeed(n, tier, seed): the same puzzle every time, made here at once (for the tools/ pages)
+  const playSeed = (n, tier, seed) => startGame({ slot: "E", kind: "endless", label: `${n}×${n} · ${TIER_NAMES[tier]}`, packed: N.pack36(N.generate(n, tier, seed)), n, tier });
+  window.SD_DEBUG = { get cur() { return cur; }, change: (list) => { const b = snapshot(); list.forEach(([i, v]) => { cur.st[i] = v; }); cur.hist.push(b); afterChange(); }, playEndless, playSeed, analyse: () => analyse(), win: () => win(), save: () => save };
 })();

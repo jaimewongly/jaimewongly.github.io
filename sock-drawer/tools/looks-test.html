@@ -9,8 +9,10 @@ f.onload = () => setTimeout(() => {
   w.localStorage.clear(); for (let k = 0; k < 3; k++) $("howNext").click();
   let rnd = 7; const R = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
   const errs = []; let checks = 0, maxPairs = 0;
-  for (let L = 0; L < w.LEVELS.length; L++) {
-    D.playLevel(L); const c = D.cur, n = c.P.n;
+  // 30 boards: ten each of 6x6, 8x8 and 10x10, the same ones every run
+  const BOARDS = [...Array(30).keys()].map((k) => [[6, 8, 10][Math.floor(k / 10)], k % 3, 1000 + k]);
+  for (let L = 0; L < BOARDS.length; L++) {
+    D.playSeed(...BOARDS[L]); const c = D.cur, n = c.P.n;
     // the planted pairs, shuffled
     const sol = c.P.sol, seen = new Set(), dom = [];
     for (let i = 0; i < n * n; i++) if (sol[i] && !seen.has(i)) { const j = [i + 1, i + n].find((j) => j < n * n && sol[j] && !seen.has(j) && (j !== i + 1 || i % n < n - 1)); seen.add(i); seen.add(j); dom.push([i, j]); }
@@ -33,6 +35,6 @@ f.onload = () => setTimeout(() => {
       if (R() < 0.15) { $("undo").click(); prev = new Map([...prev].filter(([id]) => D.cur.looks.has(id))); check("undo"); D.change([[a, 1], [b, 1]]); prev.delete(Math.min(a, b) + "-" + Math.max(a, b)); check("redo"); }
     });
   }
-  out.textContent = JSON.stringify({ levels: w.LEVELS.length, checks, maxPairs, errors: errs.slice(0, 20), errorCount: errs.length });
+  out.textContent = JSON.stringify({ boards: BOARDS.length, checks, maxPairs, errors: errs.slice(0, 20), errorCount: errs.length });
 }, 900);
 </script></body></html>
