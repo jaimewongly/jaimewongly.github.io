@@ -76,6 +76,9 @@
   range(at.rise, at.rise + 14, (s, i) => { s.creek = (i - at.rise + 1) / 14; });
   range(at.barn, at.yard2, (s) => { s.wall = 1.4; });
   const BARN = { a: at.barn, len: at.yard2 - at.barn };
+  // (round 2) the mossy cobbled lane: the last stretch of the straight, through the farm market up to the hen house door
+  const COBBLE = { a: at.approach + 66, b: at.barn };
+  range(COBBLE.a, COBBLE.b, (s) => { s.cobble = true; });
 
   // ---------- what's by the road ----------
   const S = (i, kind, x, o) => { const s = seg(i); s.sprites.push(Object.assign({ kind, x }, o || {})); return s; };
@@ -144,14 +147,20 @@
     if (s.deck || z === "maze" || z === "barn" || s.creek || s.pond) continue;
     for (const sd of [-1, 1]) {
       const r = rnd(), far = 2.8 + rnd() * 2.6;
-      if (z === "orchard") { if (r < 0.62) S(i, "apple" + ((rnd() * 2) | 0), sd * (2.6 + rnd() * 2.4), { ph: rnd() * 6 }); else if (r < 0.75) S(i, "leaves", sd * (1.5 + rnd() * 0.6)); else if (r < 0.82) S(i, "crate", sd * (1.7 + rnd() * 0.5)); }
-      else if (z === "patch") { if (r < 0.4 && sd > 0) S(i, "patch" + ((rnd() * 2) | 0), sd * (1.8 + rnd() * 2.6), { ph: rnd() * 6 }); else if (r < 0.55) S(i, "sunf" + ((rnd() * 2) | 0), sd * (1.6 + rnd() * 0.4), { ph: rnd() * 6 }); else if (r < 0.66) S(i, "leaves", sd * (1.5 + rnd() * 0.5)); else if (r < 0.72) S(i, "apple" + ((rnd() * 2) | 0), sd * far * 1.3, { ph: rnd() * 6 }); }
-      else if (z === "fields") { if (r < 0.2) S(i, "sunf" + ((rnd() * 2) | 0), sd * (1.6 + rnd() * 0.4), { ph: rnd() * 6 }); else if (r < 0.32) S(i, "shock", sd * far); else if (r < 0.4) S(i, "roll", sd * (far + 0.5)); else if (r < 0.46) S(i, "leaves", sd * (1.5 + rnd() * 0.5)); }
-      else if (z === "creek") { if (r < 0.3) S(i, "reeds", sd * (1.6 + rnd() * 0.6), { ph: rnd() * 6 }); else if (r < 0.5) S(i, "apple" + ((rnd() * 2) | 0), sd * far, { ph: rnd() * 6 }); }
-      else { if (r < 0.16) S(i, "sunf" + ((rnd() * 2) | 0), sd * (1.6 + rnd() * 0.3), { ph: rnd() * 6 }); else if (r < 0.3) S(i, "apple" + ((rnd() * 2) | 0), sd * far * 1.2, { ph: rnd() * 6 }); else if (r < 0.4) S(i, "leaves", sd * (1.5 + rnd() * 0.5)); else if (r < 0.46) S(i, "pumpkin" + ((rnd() * 3) | 0), sd * (1.6 + rnd() * 0.5)); }
+      if (s.cobble) { if (r < 0.2) S(i, "leaves", sd * (1.5 + rnd() * 0.4)); }
+      else if (z === "orchard") {   // (round 2) the orchard in tidy planted rows (a mass of random round crowns read as circles)
+        const row = i % 12, big = (i / 12 | 0) % 5 === 3;
+        if (row === 0) S(i, big ? "apple1" : "apple0", sd * 2.75, { ph: rnd() * 6 });
+        else if (row === 6) S(i, "apple0", sd * 4.7, { ph: rnd() * 6 });
+        else if (r < 0.12) S(i, "leaves", sd * (1.5 + rnd() * 0.6)); else if (r < 0.2) S(i, "crate", sd * (1.7 + rnd() * 0.4));
+      }
+      else if (z === "patch") { if (r < 0.4 && sd > 0) S(i, "patch" + ((rnd() * 2) | 0), sd * (1.8 + rnd() * 2.6), { ph: rnd() * 6 }); else if (r < 0.55) S(i, "sunf" + ((rnd() * 2) | 0), sd * (1.6 + rnd() * 0.4), { ph: rnd() * 6 }); else if (r < 0.66) S(i, "leaves", sd * (1.5 + rnd() * 0.5)); else if (r < 0.7) S(i, "apple0", sd * far * 1.3, { ph: rnd() * 6 }); }
+      else if (z === "fields") { if (r < 0.2) S(i, "sunf" + ((rnd() * 2) | 0), sd * (1.6 + rnd() * 0.4), { ph: rnd() * 6 }); else if (r < 0.32) S(i, "shock", sd * far); else if (r < 0.37) S(i, "bales", sd * (far + 0.5)); else if (r < 0.46) S(i, "leaves", sd * (1.5 + rnd() * 0.5)); }
+      else if (z === "creek") { if (r < 0.3) S(i, "reeds", sd * (1.6 + rnd() * 0.6), { ph: rnd() * 6 }); else if (r < 0.42) S(i, "apple1", sd * far, { ph: rnd() * 6 }); }
+      else { if (r < 0.16) S(i, "sunf" + ((rnd() * 2) | 0), sd * (1.6 + rnd() * 0.3), { ph: rnd() * 6 }); else if (r < 0.23) S(i, rnd() < 0.7 ? "apple0" : "shock", sd * far * 1.2, { ph: rnd() * 6 }); else if (r < 0.4) S(i, "leaves", sd * (1.5 + rnd() * 0.5)); else if (r < 0.46) S(i, "pumpkin" + ((rnd() * 3) | 0), sd * (1.6 + rnd() * 0.5)); }
     }
     // split-rail fences along the farmyard, the patch and the fields
-    if (i % 6 === 0 && !(i >= POND.a - 6 && i < POND.b) && (z === "yard" || z === "home" || z === "patch" || z === "fields")) for (const sd of [-1, 1]) S(i, "fence", sd * 2.25);
+    if (i % 6 === 0 && !s.cobble && !(i >= POND.a - 6 && i < POND.b) && (z === "yard" || z === "home" || z === "patch" || z === "fields")) for (const sd of [-1, 1]) S(i, "fence", sd * 2.25);
   }
   // the farmyard: the farmhouse (clock, weathervane, chimney smoke), the hot cider stand, hay wagons, the windmill
   S(at.start + 64, "house", -4.6, { seg: at.start + 64 });
@@ -163,8 +172,14 @@
   S(at.patch - 4, "fsign", -2.3); S(at.gate - 26, "msign", 2.3); S(at.approach + 20, "bsign", -2.2);
   for (const [i, x] of [[at.patch + 40, 2.8], [at.patch + 90, 3.4], [at.patch + 140, 2.9]]) S(i, "scarecrow", x, { ph: i });
   // the hen house straight: haystacks and pumpkins either side, the silo beside the hen house
-  for (let k = 10; k < 150; k += 14) { S(at.approach + k, k % 28 ? "shock" : "bales", (k % 28 ? -1 : 1) * (2.6 + (k % 3) * 0.4)); S(at.approach + k + 7, "pumpkin" + (k % 3), (k % 28 ? 1 : -1) * 1.7); }
+  for (let k = 10; k < 62; k += 14) { S(at.approach + k, k % 28 ? "shock" : "bales", (k % 28 ? -1 : 1) * (2.6 + (k % 3) * 0.4)); S(at.approach + k + 7, "pumpkin" + (k % 3), (k % 28 ? 1 : -1) * 1.7); }
   S(at.barn - 4, "silo", 6.2);
+  // the farm market along the cobbles: stalls of apples, pumpkins and pies, crates and pumpkin piles at the kerb, lamp posts
+  for (const [k, kind, x] of [[78, "f_stall0", -3.1], [96, "f_stall1", 3.1], [116, "f_stall1", -3.2], [132, "f_stall0", 3.2]]) S(at.approach + k, kind, x);
+  for (const [k, kind, x] of [[72, "pumps", 1.75], [86, "crate", -1.75], [104, "pumps", -1.8], [110, "crate", 1.75], [124, "bales", 2.4], [140, "pumps", -1.75]]) S(at.approach + k, kind, x);
+  for (let k = 68; k < 150; k += 16) for (const sd of [-1, 1]) S(at.approach + k + (sd > 0 ? 8 : 0), "f_lantern", sd * 1.42, { ph: k + sd });
+  // (round 2) big orange autumn trees back by the covered bridge and the millpond's banks
+  for (const [i, x] of [[at.rise + 6, -3.3], [at.rise + 9, 3.6], [at.rise + 18, -3.9], [at.rise + 22, 3.3], [POND.a - 6, 3.2], [POND.a - 2, -3.4], [POND.a + 3, 4.6]]) S(i, "f_bigtree", x, { ph: i });
   // bend signs on every proper bend outside the maze (the maze has its scarecrows)
   for (let i = 0; i < N; i++) {
     const c = segs[i].curve, p = segs[(i + N - 1) % N].curve, z = seg(i + 6).zone;
