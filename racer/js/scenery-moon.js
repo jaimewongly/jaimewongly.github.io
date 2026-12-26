@@ -633,7 +633,7 @@ window.MOON = (() => {
     // the ringed planet twice (round 2): far off, small, its rings tilted to show their face; and NEAR, for the ring road,
     // huge beside you with its rings seen almost edge-on (you are driving on them), its middle on the horizon
     const pr = Math.round(H * 0.15), PD = Math.min(DPR, 1990 / Math.round(pr * 3.64)), planet = A.bake(Math.round(pr * 3.64 * PD), Math.round(pr * 2.3 * PD), (c) => { c.scale(PD, PD); drawPlanet(c, pr * 1.82, pr * 1.15, pr); }, 1);
-    const pn = Math.round(H * 0.37), PN2 = Math.min(DPR, 1990 / Math.round(pn * 4.4)), planetN = A.bake(Math.round(pn * 4.4 * PN2), Math.round(pn * 2.36 * PN2), (c) => { c.scale(PN2, PN2); drawPlanet(c, pn * 2.2, pn * 1.18, pn, 0.07, -0.03, true); }, 1);
+    const pn = Math.round(H * 0.29), PN2 = Math.min(DPR, 1990 / Math.round(pn * 4.4)), planetN = A.bake(Math.round(pn * 4.4 * PN2), Math.round(pn * 2.6 * PN2), (c) => { c.scale(PN2, PN2); drawPlanet(c, pn * 2.2, pn * 1.3, pn, 0.13, -0.05, true); }, 1);
     const pk = Math.round(H * 0.05), pinkP = A.bake((pk * 4) * DPR, (pk * 3) * DPR, (c) => { c.scale(DPR, DPR); drawPinkPlanet(c, pk * 1.6, pk * 1.5, pk); }, 1);
     const wr = Math.round(H * 0.3), wheel = A.bake((wr * 2 + 20) * DPR, (wr * 2 + 20) * DPR, (c) => { c.scale(DPR, DPR); drawWheel(c, wr + 10, wr + 10, wr); }, 1);
     const tw = A.bake(40, 40, (c) => { twinkle(c, 20, 20, 17); c.fillStyle = "#fffbe6"; c.fill(); }, 1);
@@ -685,11 +685,14 @@ window.MOON = (() => {
       }
     };
     ringsDraw(false);
-    const rg = c.createRadialGradient(x, y, r * 0.95, x, y, r * 1.16); rg.addColorStop(0, "rgba(255,200,160,.42)"); rg.addColorStop(1, "rgba(255,200,160,0)");
-    c.fillStyle = rg; c.beginPath(); c.arc(x, y, r * 1.16, 0, TAU); c.fill();
+    const hr = near ? 1.28 : 1.16, rg = c.createRadialGradient(x, y, r * 0.95, x, y, r * hr); rg.addColorStop(0, near ? "rgba(255,214,170,.62)" : "rgba(255,200,160,.42)"); rg.addColorStop(1, "rgba(255,200,160,0)");
+    c.fillStyle = rg; c.beginPath(); c.arc(x, y, r * hr, 0, TAU); c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = "#ffcf9a"; c.fill();
     c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.translate(x, y); c.rotate(T);
-    for (const [v, h, col, wav] of [[-0.86, 0.1, "#ffc896", 2], [-0.72, 0.12, "#ffb37a", 3], [-0.5, 0.18, "#ffe0b0", 4], [-0.24, 0.1, "#f7a072", 5], [-0.08, 0.06, "#ffe9c8", 3], [0.06, 0.2, "#ffd8a6", 4], [0.32, 0.12, "#ff9f86", 5], [0.52, 0.16, "#ffe6bc", 3], [0.76, 0.14, "#f3b080", 4], [0.9, 0.08, "#ffc896", 2]]) {
+    const BANDS = near   // near (round 3): bolder bands, so the globe reads against the pale gold ring road
+      ? [[-0.86, 0.1, "#f3a878", 2], [-0.72, 0.12, "#e0805e", 3], [-0.5, 0.18, "#ffe0b0", 4], [-0.24, 0.1, "#d9694e", 5], [-0.08, 0.06, "#fff0d4", 3], [0.06, 0.2, "#f7b27e", 4], [0.32, 0.12, "#c95a4a", 5], [0.52, 0.16, "#ffd9a8", 3], [0.76, 0.14, "#e48a62", 4], [0.9, 0.08, "#f3a878", 2]]
+      : [[-0.86, 0.1, "#ffc896", 2], [-0.72, 0.12, "#ffb37a", 3], [-0.5, 0.18, "#ffe0b0", 4], [-0.24, 0.1, "#f7a072", 5], [-0.08, 0.06, "#ffe9c8", 3], [0.06, 0.2, "#ffd8a6", 4], [0.32, 0.12, "#ff9f86", 5], [0.52, 0.16, "#ffe6bc", 3], [0.76, 0.14, "#f3b080", 4], [0.9, 0.08, "#ffc896", 2]];
+    for (const [v, h, col, wav] of BANDS) {
       c.fillStyle = col; c.beginPath();
       for (let k = 0; k <= 40; k++) { const u = -1.2 + k * 0.06; c.lineTo(u * r, (v - h * 0.27) * r + Math.sin(u * wav * 3 + v * 9) * r * 0.012); }
       for (let k = 40; k >= 0; k--) { const u = -1.2 + k * 0.06; c.lineTo(u * r, (v + h * 0.27) * r + Math.sin(u * wav * 3 + v * 7 + 1) * r * 0.012); }
@@ -702,8 +705,9 @@ window.MOON = (() => {
     c.rotate(-T); c.translate(-x, -y);
     const pg = c.createRadialGradient(x - r * 0.3, y - r * 0.9, 0, x - r * 0.3, y - r * 0.9, r * 0.5); pg.addColorStop(0, "rgba(255,250,230,.5)"); pg.addColorStop(1, "rgba(255,250,230,0)"); c.fillStyle = pg; c.fillRect(x - r, y - r, r * 2, r);   // the glowing pole
     c.beginPath(); c.ellipse(x - r * 0.05, y + r * 0.18 * RK / 0.26, r * 1.6, r * 1.15 * RK, T, 0, Math.PI); c.fillStyle = "rgba(120,60,90,.16)"; c.fill();   // the rings' shadow across it
-    c.beginPath(); c.arc(x + r * 0.45, y + r * 0.3, r * 1.05, 0, TAU); c.fillStyle = "rgba(60,30,90,.25)"; c.fill();
+    c.beginPath(); c.arc(x + r * 0.45, y + r * 0.3, r * 1.05, 0, TAU); c.fillStyle = near ? "rgba(50,24,80,.36)" : "rgba(60,30,90,.25)"; c.fill();
     c.restore();
+    if (near) { c.beginPath(); c.arc(x, y, r * 0.975, Math.PI * 0.75, Math.PI * 1.85); c.strokeStyle = "rgba(255,246,222,.95)"; c.lineWidth = r * 0.035; c.lineCap = "round"; c.stroke(); }   // the bright lit limb
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = O; c.lineWidth = Math.max(2, r * 0.02); c.stroke();
     c.beginPath(); c.arc(x, y, r * 0.86, Math.PI * 1.08, Math.PI * 1.34); c.strokeStyle = "rgba(255,255,255,.65)"; c.lineWidth = r * 0.06; c.lineCap = "round"; c.stroke();
     ringsDraw(true);
@@ -781,7 +785,7 @@ window.MOON = (() => {
     // THE RINGED PLANET: far and small elsewhere; on the ring road (round 2) HUGE right beside the road, its middle on the
     // horizon and its rings running out flat along it, the very rings you're driving on (you're going round it, so it
     // stays put); its lower half shows below through the gaps between the rings
-    const plx = lerp(mod(W * 0.3 - skyX * 0.025, W * 2.4) - W * 0.5, W * 0.21, rv), ply = lerp(horizon * 0.46, horizon + sky.pn * 0.04, rv), prr = lerp(sky.pr, sky.pn, rv), xf = clamp((rv - 0.3) / 0.4, 0, 1);
+    const plx = lerp(mod(W * 0.3 - skyX * 0.025, W * 2.4) - W * 0.5, W * 0.27, rv), ply = lerp(horizon * 0.46, horizon - sky.pn * 0.24, rv), prr = lerp(sky.pr, sky.pn, rv), xf = clamp((rv - 0.3) / 0.4, 0, 1);
     if (xf < 1) { const k = prr / sky.pr, pw = sky.planet.width / sky.pd * k, ph = sky.planet.height / sky.pd * k; g.globalAlpha = 1 - xf; g.drawImage(sky.planet, plx - pw / 2, ply - ph / 2, pw, ph); }
     if (xf > 0) { const k = prr / sky.pn, pw = sky.planetN.width / sky.pdn * k, ph = sky.planetN.height / sky.pdn * k; g.globalAlpha = xf; g.drawImage(sky.planetN, plx - pw / 2, ply - ph / 2, pw, ph); }
     g.globalAlpha = 1;
