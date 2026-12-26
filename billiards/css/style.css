@@ -65,6 +65,12 @@ body {
   width: max-content; max-width: min(88%, 420px); text-align: center; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px;
   box-shadow: 0 3px 0 var(--wall-deep); padding: 5px 14px 6px; font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--text); transition: opacity .25s, transform .25s; }
 .note.on { opacity: 1; transform: translate(-50%, 0); }
+.note.low { top: auto; bottom: 10px; }
+/* the start card: the two ways to play alone side by side, the friend game the full width beneath */
+.start-card .card-btns { flex-wrap: wrap; }
+.start-card .card-btns .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+.start-card .card-btns #eightBtn { flex-basis: 100%; }
+@media (max-width: 350px) { .start-card .card-btns .btn { font-size: 15px; padding-left: 6px; padding-right: 6px; } }
 /* the cards */
 .card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(90%, 340px); max-height: calc(100% - 16px); overflow: auto; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--wall-deep); padding: 14px 16px 14px; text-align: center; z-index: 11; }
 .card[hidden] { display: none; }
@@ -103,7 +109,6 @@ body {
 .readout .ri.face { border-radius: 50%; overflow: hidden; background: #f3e1c0; border: 1.5px solid var(--ink); }
 .readout .ri.face svg, .readout .ri.face img { width: 100%; height: 100%; display: block; }
 .readout[hidden] { display: none; }
-#eightBtn { flex-basis: 100%; max-width: 260px; }
 .pals { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
 .pal { font: 500 14px/1.2 Fredoka, system-ui, sans-serif; color: var(--text); background: var(--cream); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ledge); padding: 7px 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; }
 .pal:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
@@ -183,7 +188,8 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
   .pep-big { display: none; }
   .levels { grid-template-columns: repeat(4, 1fr); gap: 6px; } .lv { min-height: 62px; padding: 3px; }
   .pals { flex-direction: row; } .pal { flex: 1 1 0; flex-direction: column; text-align: center; padding: 6px; gap: 4px; } .pal-txt { align-items: center; } .pal-blurb { display: none; }
-  .end-face { display: none; } #eightBtn { flex-basis: auto; }
+  .end-face { display: none; }
+  .start-card .card-btns { gap: 8px; } .start-card .card-btns .btn { min-height: 40px; padding-top: 5px; padding-bottom: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card.pop, .bl-chain, .bl-how-cue, .bl-how-hand { animation: none; }
