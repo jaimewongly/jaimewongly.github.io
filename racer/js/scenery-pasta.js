@@ -1024,7 +1024,8 @@ window.PASTA = (() => {
     if (k === "basil") { sway(g, SP.basil, sx, sy, ww, clip, Math.sin(t * 1.8 + sp.ph) * 0.12); return true; }
     if (k === "bows0" || k === "bows1" || k === "bows2") { sway(g, SP[k], sx, sy, ww, clip, Math.sin(t * 2.2 + sp.ph) * 0.16); return true; }
     if (k === "tomato") { sway(g, SP.tomato, sx, sy, ww, clip, Math.sin(t * 1.3 + sp.ph) * 0.05); return true; }
-    if (k === "fusilli0" || k === "fusilli1" || k === "fusilli2") { draw(SP[k + "_" + mod(Math.floor(t * 4 + sp.ph), 3)], sx, sy, ww, clip); return true; }
+    if (k === "fusilli0" || k === "fusilli1" || k === "fusilli2") {   // (audit: no stamped rows) each tree its own size, young ones to old giants
+      const z = 0.7 + mod(sp.ph * 1.618, 1) * 0.62; draw(SP[k + "_" + mod(Math.floor(t * 4 + sp.ph), 3)], sx, sy, ww * z, clip); return true; }
     if (k === "bubble") { const f = mod(Math.floor(t * 3 + sp.ph * 2), 6); if (f < 4) draw(SP["bub" + f], sx, sy, ww, clip); return true; }
     if (k === "mbounce") {   // a meatball bouncing on the spot by the road (squash on the ground, round in the air)
       const q = mod(t * 1.3 + sp.ph, 1), up = Math.sin(q * Math.PI), sq = q < 0.08 || q > 0.92 ? 0.82 : 1, b = ww * 0.9;

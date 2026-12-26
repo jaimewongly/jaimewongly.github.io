@@ -511,7 +511,7 @@ window.FAIRGROUND = (() => {
     seed = 31 + v * 17;
     return bake(1100, 460, (g) => {
       shadow(g, 550, 452, 540, 9);
-      const cols = [[CORAL, TEAL, YEL], [TEAL, PINK, BLUE], [YEL, CORAL, MINT]][v];
+      const cols = [[CORAL, TEAL, YEL], [TEAL, PINK, BLUE], [YEL, CORAL, MINT], [PINK, YEL, TEAL], [BLUE, MINT, CORAL], [MINT, CORAL, PINK]][v];
       for (let b = 0; b < 3; b++) {
         const x = 30 + b * 350, w = 320, c = cols[b];
         rr(g, x + 10, 150, 16, 290, 5); fs(g, c, 4.5); rr(g, x + w - 26, 150, 16, 290, 5); fs(g, c, 4.5);
@@ -523,11 +523,19 @@ window.FAIRGROUND = (() => {
         rr(g, x + 6, 330, w - 12, 100, 10); fs(g, c, 6); rr(g, x + 6, 330, w - 12, 18, [10, 10, 0, 0]); fs(g, CREAM, 4.5);
         for (let k = 0; k < 4; k++) { A.star(g, x + 60 + k * 66, 392, 12, 5); fs(g, CREAM, 3); }
         // a peaked canopy with a scalloped valance and a little flag
-        g.beginPath(); g.moveTo(x - 6, 150); g.lineTo(x + w / 2, 84); g.lineTo(x + w + 6, 150); g.closePath(); fs(g, c, 6);
-        g.save(); g.beginPath(); g.moveTo(x - 6, 150); g.lineTo(x + w / 2, 84); g.lineTo(x + w + 6, 150); g.closePath(); g.clip(); g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(x, 80, w / 2, 80); g.restore();
+        // (audit 2026-12-25: stamped rows) the canopy differs booth to booth: a peak, an onion dome, or a low scalloped awning
+        const cv = (b * 2 + v) % 3, top = cv === 0 ? 84 : cv === 1 ? 70 : 118;
+        const can = () => { g.beginPath(); g.moveTo(x - 6, 150);
+          if (cv === 0) g.lineTo(x + w / 2, 84);
+          else if (cv === 1) { g.bezierCurveTo(x - 6, 104, x + w / 2 - 70, 118, x + w / 2, 70); g.bezierCurveTo(x + w / 2 + 70, 118, x + w + 6, 104, x + w + 6, 150); }
+          else { g.quadraticCurveTo(x + w / 2, 104, x + w + 6, 150); }
+          g.lineTo(x + w + 6, 150); g.closePath(); };
+        can(); fs(g, c, 6);
+        g.save(); can(); g.clip(); g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(x, 60, w / 2, 100); g.fillStyle = "rgba(90,40,30,.10)"; g.fillRect(x, 138, w + 10, 14); g.restore();
         valance(g, x - 4, 146, w + 8, 18, 8, [CREAM, c, CREAM], 4.5);
-        g.beginPath(); g.moveTo(x + w / 2, 84); g.lineTo(x + w / 2, 50); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
-        g.beginPath(); g.moveTo(x + w / 2 + 2, 50); g.lineTo(x + w / 2 + 34, 58); g.lineTo(x + w / 2 + 2, 68); g.closePath(); fs(g, cols[(b + 1) % 3], 3);
+        g.beginPath(); g.moveTo(x + w / 2, top); g.lineTo(x + w / 2, top - 34); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+        if (cv === 1) { circ(g, x + w / 2, top - 36, 9); fs(g, GOLD, 3.5); }
+        else { g.beginPath(); g.moveTo(x + w / 2 + 2, top - 34); g.lineTo(x + w / 2 + 34, top - 26); g.lineTo(x + w / 2 + 2, top - 16); g.closePath(); fs(g, cols[(b + 1) % 3], 3); }
         for (let k = 0; k < 8; k++) { circ(g, x + 24 + k * 39, 180, 5); fs(g, k % 2 ? "#fff3b0" : CREAM, 2); }   // bulbs under the eaves
       }
       // lamp posts between the booths, a balloon bunch tied to each
@@ -985,7 +993,7 @@ window.FAIRGROUND = (() => {
     [YEL, CORAL, TEAL].forEach((c, ci) => { for (let f = 0; f < 3; f++) SP["f_pen" + ci + f] = M(pennant(c, f)); });
     SP.f_bigtop = M(bigtop());
     SP.f_gwframe = M(gwFrame()); SP.f_gwrim = M(gwRim()); [CORAL, TEAL, YEL, PINK].forEach((c, i) => { SP["f_gcab" + i] = M(gwCab(c)); });
-    for (let v = 0; v < 3; v++) SP["f_row" + v] = M(midway(v));
+    for (let v = 0; v < 6; v++) SP["f_row" + v] = M(midway(v));
     SP.f_lamp = M(fairLamp()); SP.f_bcart = M(balloonCart());
     SP.f_carousel = M(carouselBody()); SP.f_horse0 = M(horse(CREAM, TEAL)); SP.f_horse1 = M(horse(WOODL, CORAL));
     SP.f_helter = M(helter()); SP.f_floss = M(stall("floss")); SP.f_apples = M(stall("apples"));
@@ -998,7 +1006,7 @@ window.FAIRGROUND = (() => {
     onClowns = () => { if (SPR) bakeClownThings(SPR); };
     Object.assign(WORLD_W, { f_tent0: 1600, f_tent1: 1600, f_tent2: 1600, f_bigtop: 6200, f_carousel: 3300, f_helter: 1700, f_swing: 2600,
       f_floss: 950, f_apples: 950, f_coconut: 1200, f_ducks: 1350, f_rings: 1100, f_striker: 470, f_prizes: 1150, f_fortune: 680,
-      f_bonk: 1250, f_stilts: 520, f_stilts0: 520, f_stilts1: 520, f_bandstand: 1700, f_gwheel: GW, f_row0: 3600, f_row1: 3600, f_row2: 3600, f_lamp: 700, f_bcart: 900, f_lights0: 1150, f_lights1: 1150, f_lights00: 1150, f_lights01: 1150, f_lights10: 1150, f_lights11: 1150, f_balloons: 480 });
+      f_bonk: 1250, f_stilts: 520, f_stilts0: 520, f_stilts1: 520, f_bandstand: 1700, f_gwheel: GW, f_row0: 3600, f_row1: 3600, f_row2: 3600, f_row3: 3600, f_row4: 3600, f_row5: 3600, f_lamp: 700, f_bcart: 900, f_lights0: 1150, f_lights1: 1150, f_lights00: 1150, f_lights01: 1150, f_lights10: 1150, f_lights11: 1150, f_balloons: 480 });
     GLOW = glowArt();
     FLOAT = [CORAL, YEL, TEAL, PINK].map(floatBalloon);
     TW = A.bake(40, 40, (g) => { tw(g, 20, 20, 17); fs(g, CREAM, 3); });

@@ -38,16 +38,33 @@ window.ART = (() => {
   };
 
   // ---------- scenery ----------
+  // (audit 2026-12-25: 'those dang circle trees') a house-style tree: a tapered trunk with a root flare, bark grooves and a
+  // branch fork, and a layered, scalloped crown, a shaded underside, a lit body and bright tops on each puff, a few leaf ticks.
+  // Three kinds: a round oak, a tall oval, a wide apple-green tree (with a few little fruit).
   function tree(kind) {
-    const greens = [["#8fd18a", "#a9e0a0"], ["#7fc98a", "#9adba2"], ["#a3d67f", "#bde69c"]][kind % 3];
+    const k = kind % 3, C = [["#5fae6a", "#86cc85", "#b4e6a8"], ["#4fa06e", "#78c48c", "#a8e0b4"], ["#78b85a", "#a3d67f", "#cdeea6"]][k];
+    const P = [
+      [[60, 150, 44], [160, 150, 44], [110, 170, 46], [110, 110, 62], [72, 96, 40], [150, 96, 40], [110, 56, 40]],
+      [[80, 170, 38], [140, 170, 38], [110, 186, 40], [110, 132, 50], [84, 96, 38], [136, 96, 38], [110, 62, 42], [110, 30, 26]],
+      [[48, 160, 40], [172, 160, 40], [110, 176, 44], [80, 118, 50], [142, 118, 50], [110, 84, 48], [62, 92, 32], [160, 92, 32]],
+    ][k];
     return bake(220, 290, (g) => {
-      ell(g, 110, 280, 70, 9); g.fillStyle = "rgba(0,0,0,.10)"; g.fill();
-      rr(g, 96, 170, 28, 110, 8); fs(g, "#c98a52", 6);
-      g.beginPath(); g.arc(110, 110, 78, Math.PI * 0.85, Math.PI * 2.15); g.arc(150, 150, 50, -Math.PI * 0.4, Math.PI * 0.6);
-      g.arc(110, 170, 40, 0, Math.PI); g.arc(68, 150, 50, Math.PI * 0.4, Math.PI * 1.4); g.closePath();
-      fs(g, greens[0], 7);
-      ell(g, 84, 78, 22, 14, -0.5); g.fillStyle = greens[1]; g.fill();
-      ell(g, 140, 128, 10, 7, -0.3); g.fill();
+      ell(g, 110, 280, 72, 9); g.fillStyle = "rgba(60,40,20,.13)"; g.fill();
+      const trunk = () => { g.beginPath(); g.moveTo(98, 170); g.lineTo(122, 170); g.lineTo(126, 258); g.quadraticCurveTo(130, 274, 148, 280); g.lineTo(72, 280); g.quadraticCurveTo(90, 274, 94, 258); g.closePath(); };
+      trunk(); g.fillStyle = "#c98a52"; g.fill(); g.save(); g.clip();
+      g.fillStyle = "rgba(110,60,30,.28)"; g.fillRect(114, 160, 30, 130);
+      g.strokeStyle = "#a86e3f"; g.lineWidth = 3; for (const [x, y0, y1] of [[103, 190, 250], [111, 222, 276], [117, 184, 230]]) { g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 3, (y0 + y1) / 2, x - 1, y1); g.stroke(); }
+      g.restore(); trunk(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(110, 186); g.quadraticCurveTo(110 + sd * 16, 170, 110 + sd * 30, 150); g.strokeStyle = O; g.lineWidth = 11; g.stroke(); g.strokeStyle = "#c98a52"; g.lineWidth = 5; g.stroke(); }
+      // the crown: one outline round all the puffs, then dark, body and light layers
+      g.strokeStyle = O; g.lineWidth = 7; for (const [x, y, r] of P) { circ(g, x, y, r); g.stroke(); }
+      g.fillStyle = C[0]; for (const [x, y, r] of P) { circ(g, x, y, r); g.fill(); }
+      g.fillStyle = C[1]; for (const [x, y, r] of P) { circ(g, x - r * 0.08, y - r * 0.16, r * 0.84); g.fill(); }
+      g.fillStyle = C[2]; for (const [x, y, r] of P) { if (y > 150) continue; ell(g, x - r * 0.3, y - r * 0.42, r * 0.36, r * 0.2, -0.45); g.fill(); }
+      g.strokeStyle = C[0]; g.lineWidth = 3.5; g.lineCap = "round";
+      for (const [x, y, r] of P) { g.beginPath(); g.arc(x + r * 0.15, y + r * 0.2, r * 0.42, 0.3, 1.2); g.stroke(); }
+      g.lineCap = "butt";
+      if (k === 2) for (const [x, y] of [[74, 128], [146, 112], [118, 160], [96, 86], [160, 150]]) { circ(g, x, y, 7.5); fs(g, "#ff7a6b", 3); ell(g, x - 2, y - 3, 2.4, 1.5); g.fillStyle = "rgba(255,255,255,.75)"; g.fill(); }
     });
   }
   function bush() {
@@ -61,8 +78,19 @@ window.ART = (() => {
   function flowerBed(seed) {
     const cols = ["#ff9fb2", "#ffd45e", "#fffaf3", "#c7a6f0", "#ff7a6b"];
     return bake(300, 110, (g) => {
-      ell(g, 150, 70, 140, 34); fs(g, "#7fbf6e", 6);
+      // (audit 2026-12-25: flat green ovals) a raised bed: a ring of cream cobbles round the edge, dark soil, leafy clumps
+      // with a shaded underside and lit tops, then the flowers
+      ell(g, 150, 84, 146, 24); g.fillStyle = "rgba(60,40,20,.14)"; g.fill();
+      ell(g, 150, 76, 142, 30); fs(g, "#e9dcc4", 6);
+      for (let i = 0; i < 26; i++) { const a = Math.PI * (0.02 + i / 25 * 0.96), x = 150 + Math.cos(a) * 136, y = 78 + Math.sin(a) * 26; ell(g, x, y, 11, 7); fs(g, i % 3 ? "#f3e9d6" : "#ddcdb2", 2.5); }
+      ell(g, 150, 70, 128, 24); g.fillStyle = "#8a5f42"; g.fill();
       let s = seed * 97 + 13; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+      const cl = []; for (let i = 0; i < 14; i++) { const u = (i + 0.2 + rnd() * 0.6) / 14, x = 40 + u * 220; cl.push([x, 58 + (rnd() - 0.5) * 16, 15 + rnd() * 9 - Math.abs(u - 0.5) * 8]); }
+      cl.sort((p, q) => p[1] - q[1]);
+      g.strokeStyle = O; g.lineWidth = 4; for (const [x, y, r] of cl) { circ(g, x, y, r); g.stroke(); }
+      g.fillStyle = "#5fa85e"; for (const [x, y, r] of cl) { circ(g, x, y, r); g.fill(); }
+      g.fillStyle = "#7fc46f"; for (const [x, y, r] of cl) { circ(g, x - r * 0.1, y - r * 0.18, r * 0.8); g.fill(); }
+      g.fillStyle = "#a8de90"; for (const [x, y, r] of cl) { ell(g, x - r * 0.32, y - r * 0.45, r * 0.32, r * 0.18, -0.4); g.fill(); }
       for (let i = 0; i < 16; i++) {
         const a = rnd() * Math.PI * 2, rx = rnd(), x = 150 + Math.cos(a) * 118 * rx, y = 66 + Math.sin(a) * 24 * rx - 8;
         const c = cols[Math.floor(rnd() * cols.length)];

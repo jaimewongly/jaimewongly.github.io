@@ -294,7 +294,21 @@ window.SEASIDE = (() => {
     return bake(LH.w, LH.h, (g) => {
       // the rocks, with grass on top and foam round the foot
       g.beginPath(); g.moveTo(10, 2000); g.quadraticCurveTo(0, 1840, 120, 1800); g.quadraticCurveTo(220, 1700, 420, 1716); g.quadraticCurveTo(640, 1660, 820, 1730); g.quadraticCurveTo(990, 1760, 990, 2000); g.closePath(); fs(g, "#cfd8dc", 10);
-      for (const [x, y, rx] of [[150, 1880, 70], [420, 1820, 90], [760, 1860, 80], [300, 1950, 60], [620, 1950, 70]]) { ell(g, x, y, rx, rx * 0.36, -0.2); g.fillStyle = "#e6ecee"; g.fill(); }
+      { // (audit 2026-12-25: a flat grey blob) the headland is a heap of boulders: each its own grey, lit on top, shaded
+        // underneath, with cracks, moss in the gaps and sand drifted round the foot
+        const rock = () => { g.beginPath(); g.moveTo(10, 2000); g.quadraticCurveTo(0, 1840, 120, 1800); g.quadraticCurveTo(220, 1700, 420, 1716); g.quadraticCurveTo(640, 1660, 820, 1730); g.quadraticCurveTo(990, 1760, 990, 2000); g.closePath(); };
+        g.save(); rock(); g.clip();
+        const B = [[130, 1850, 130, 80, "#c3ccd1"], [380, 1790, 170, 90, "#d3dbdf"], [690, 1780, 170, 80, "#c9d2d6"], [900, 1860, 120, 90, "#bfc8cd"], [240, 1950, 150, 80, "#b9c3c8"], [540, 1920, 170, 90, "#c6cfd3"], [820, 1980, 150, 70, "#b5bfc4"], [40, 1980, 90, 60, "#bcc6cb"]];
+        for (const [x, y, rx, ry, c] of B) {
+          ell(g, x, y, rx, ry); fs(g, c, 6);
+          g.save(); ell(g, x, y, rx, ry); g.clip(); ell(g, x + rx * 0.2, y + ry * 0.55, rx, ry * 0.6); g.fillStyle = "rgba(70,90,110,.16)"; g.fill();
+          ell(g, x - rx * 0.3, y - ry * 0.5, rx * 0.42, ry * 0.2, -0.15); g.fillStyle = "rgba(255,255,255,.55)"; g.fill(); g.restore();
+          g.beginPath(); g.moveTo(x - rx * 0.1, y - ry * 0.3); g.lineTo(x + rx * 0.05, y); g.lineTo(x - rx * 0.06, y + ry * 0.28); g.strokeStyle = "rgba(80,90,100,.45)"; g.lineWidth = 4; g.stroke();
+        }
+        for (const [x, y] of [[250, 1880], [560, 1840], [800, 1880], [420, 1990]]) { ell(g, x, y, 34, 12); g.fillStyle = "#86c46c"; g.fill(); }
+        g.restore();
+        for (const [x, rx] of [[150, 60], [470, 80], [820, 70]]) { ell(g, x, 1994, rx, 14); g.fillStyle = "#e8cf98"; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 4; g.stroke(); }   // drifts of sand round its foot
+      }
       g.beginPath(); g.moveTo(90, 1810); g.quadraticCurveTo(300, 1700, 450, 1716); g.quadraticCurveTo(700, 1670, 860, 1740); g.lineTo(860, 1770); g.quadraticCurveTo(600, 1720, 450, 1752); g.quadraticCurveTo(250, 1760, 90, 1840); g.closePath(); fs(g, "#8fd06e", 7);
       for (const x of [140, 260, 700, 830]) { g.beginPath(); g.moveTo(x, 1790); g.quadraticCurveTo(x + 8, 1740, x - 8, 1716); g.strokeStyle = "#6fb86a"; g.lineWidth = 8; g.stroke(); }
       for (const [x, c] of [[200, PINK], [640, YEL], [760, CREAM]]) blos(g, x, 1740, 13, c);

@@ -1023,7 +1023,13 @@ window.DESSERT = (() => {
     if (z === "ramp") {   // the meringue ramp: white swirled meringue, a gold lip at the top
       const lip = TR && i === TR.stretch.lip;
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, lip ? GOLD : (i % 2 ? "#fffaf6" : "#f6ebe6"));
-      if (!lip) pair(g, x1, y1, w1, x2, y2, w2, 0.2 + (i % 3) * 0.15, 0.3 + (i % 3) * 0.15, "#f0dcd4");
+      if (!lip) {   // (audit 2026-12-25: washed out) piped ridges swaying side to side, toasted golden edges, a soft pink shade by the kerbs
+        pair(g, x1, y1, w1, x2, y2, w2, 0.78, 1, i % 2 ? "#f6e2da" : "#efd6cd");
+        const wv = Math.sin(i * 0.55) * 0.08;
+        pair(g, x1, y1, w1, x2, y2, w2, 0.2 + (i % 3) * 0.15 + wv, 0.3 + (i % 3) * 0.15 + wv, "#efd5ca");
+        if (i % 4 === 0) pair(g, x1, y1, w1, x2, y2, w2, 0.86, 0.95, "#f2cf9c");
+        if (i % 6 === 3) poly(g, x1 - w1 * 0.08, y1, x1 + w1 * 0.08, y1, x2 + w2 * 0.06, y2, x2 - w2 * 0.06, y2, "#f7dcc8");
+      }
       return;
     }
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
@@ -1192,8 +1198,8 @@ window.DESSERT = (() => {
     DPRn = DPR;
     if (k.startsWith("dp_bits")) { if (ww > 7) draw(SP[k], sx, sy, ww, clip); return true; }   // far off they'd be specks: skip them
     if (k === "dhang" || k === "danchor" || k === "dtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
-    if (k === "dp_arch") {   // the donut arch over the road: easing in from the haze, its cherry twinkling, out as you pass through
-      const a = Math.min(KIT().fade(sp), nearFade(sp, 1, 6)); if (a <= 0) return true;
+    if (k === "dp_arch") {   // the donut arch over the road: easing in from the haze, its cherry twinkling; solid all the way as you drive under it (no see-through fade near you)
+      const a = KIT().fade(sp); if (a <= 0) return true;
       g.globalAlpha = a; draw(SP["dp_arch" + (sp.v || 0)], sx, sy, ww, clip);
       const tw = SP.dtw, u = ww / DA.w, top = sy - ww * DA.h / DA.w;
       if (tw && ww > 60 && top < clip) { const cl = KIT().clipTo(g, clip); for (let j = 0; j < 3; j++) { const q = Math.sin(t * 1.9 + j * 2.1 + (sp.ph || 0)); if (q < 0.5) continue; const r = (40 + 70 * (q - 0.5)) * u, ang = Math.PI * (1.15 + j * 0.33); g.drawImage(tw, sx + Math.cos(ang) * (DA.R - 80) * u - r, top + (DA.cy + Math.sin(ang) * (DA.R - 80)) * u - r, r * 2, r * 2); } if (cl) g.restore(); }
