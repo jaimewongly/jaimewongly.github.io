@@ -33,18 +33,15 @@
   // ---------- the refined look (REFINED.md v1): earthy flat tones, the light from the window, thinner lines ----------
   const f1 = (n) => (+n).toFixed(1);
   const GR = { deep: "#4f7a45", mid: "#6e9a52", light: "#97b872", olive: "#8a9a4a", fern: "#5d8a50" };
-  const shadowE = (cx, cy, rx, ry, o = .18) => `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#5a3e2a" opacity="${o}" pointer-events="none"/>`;
+  const RF = R.refined;
+  const shadowE = (cx, cy, rx, ry, o = .18) => `<g pointer-events="none">${RF.contactShadow({ cx, cy, rx, ry, opacity: o })}</g>`;
+  const dimSide = (h, w = 90, foot = 70) => `<g pointer-events="none">${RF.dimCorner({ side: "right", w, foot, h }, 390)}</g>`;
   const dimP = (d, o = .1) => `<path d="${d}" fill="#3a2a1a" opacity="${o}" pointer-events="none"/>`;
   const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
   // one leaf: its stalk end at x,y, pointing along rot (degrees)
   const leafR = (x, y, rot, k, c) => `<path d="M0,0 C3,-4.5 9,-5.5 13,-1 C9,3 3,3.5 0,0Z" fill="${c}" ${S(1.1 / k)} transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)}) scale(${f1(k)})"/>`;
-  // a trailing stem from x,y falling len px, swaying sideways; leaves along it
-  function vine(x, y, len, sway, k = 1, n = 8) {
-    const pts = []; for (let i = 1; i <= n; i++) { const t = i / n; pts.push([x + Math.sin(t * 3.1) * sway, y + t * len]); }
-    let s = `<path d="M${x},${y}${pts.map(([a, b]) => ` L${f1(a)},${f1(b)}`).join("")}" fill="none" stroke="#5d8a50" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
-    pts.forEach(([a, b], i) => { s += leafR(a, b, i % 2 ? 35 : 145, k * (1 - i * .035), [GR.mid, GR.fern, GR.light, GR.olive][i % 4]); });
-    return s;
-  }
+  // a trailing stem from x,y falling len px (the base's ivy)
+  const vine = (x, y, len, sway, k = 1, n = 8) => RF.ivy({ x, y, len, dir: sway < 0 ? -1 : 1, leaves: n });
   // a plant in a terracotta pot, the pot's foot at x,y
   function potPlant(x, y, k = 1, pot = "#b87048", kind = "leafy") {
     let lv = "";
@@ -76,10 +73,9 @@
   const frameR = (x, y, w, h, wood, mat, art, oval) => oval
     ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${wood}" ${S(1.7)}/><ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 - 4}" ry="${h / 2 - 4}" fill="${mat}" ${S(1.2)}/>${art}`
     : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${wood}" ${S(1.7)}/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="${mat}" ${S(1.2)}/>${art}`;
-  // the light from the window: a shaft and the patch where it lands (drifts a few px, slowly; still when reduced)
-  const lightShaft = (shaft, patch, anim) => `<g class="${anim}rf-drift" pointer-events="none"><path d="${shaft}" fill="#fff3d6" opacity=".26"/><path d="${patch}" fill="#fff3d6" opacity=".4"/></g>`;
-  const RF_CSS = `.rm-anim.rf-drift{animation:rf-drift 11s ease-in-out infinite alternate}@keyframes rf-drift{to{transform:translateX(7px)}}` +
-    `.rm-anim.rf-stir{animation:rf-stir 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}@keyframes rf-stir{0%,100%{transform:skewX(0)}50%{transform:skewX(1.6deg)}}`;
+  // the light from the window (the base's lightShaft): win and patch boxes, still when reduced
+  const lightShaft = (win, patch, reduced) => `<g pointer-events="none">${RF.lightShaft({ win, patch, reduced, shaft: .24, glow: .36 })}</g>`;
+  const RF_CSS = `.rm-anim.rf-stir{animation:rf-stir 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}@keyframes rf-stir{0%,100%{transform:skewX(0)}50%{transform:skewX(1.6deg)}}`;
 
   // a shelf: its top surface (lit), its front edge, iron brackets and the dim under it
   function shelfPlank(o, x, y, w) {
@@ -519,7 +515,7 @@
       `<path d="M${bx + 30},${by - 2} L${bx + 48},${by - 50}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${bx + 30},${by - 2} L${bx + 48},${by - 50}" stroke="#e0bc63" stroke-width="2.6" stroke-linecap="round"/>` +
       `<path d="M${bx + 40},${by - 52} L${bx + 56},${by - 46} L${bx + 54},${by - 64} C${bx + 48},${by - 70} ${bx + 40},${by - 64} ${bx + 40},${by - 52}Z" fill="#7d97b5" ${S(1.7)}/>`;
     // refined: the light from the porthole, falling across the room to the floor; a fern in the corner
-    s += lightShaft("M50,186 L138,108 L372,462 L262,560Z", "M197,446 L361,446 L372,462 L262,560Z", anim);
+    s += lightShaft({ x: 58, y: 112, w: 80, h: 72 }, { x: 254, y: 452, w: 116, h: 84, skew: -48 }, api.reduced);
     s += potPlant(372, 612, 2.2, "#9e5c38");
     // something left out: an open book face down by the rug, and a mug of tea beside it
     s += shadowE(236, 478, 26, 4) + `<path d="M212,476 L222,462 L238,466 L254,462 L262,476 L238,480Z" fill="#4f6688" ${S(1.6)}/><path d="M238,466 V480" stroke="#3e5374" stroke-width="1.5"/><path d="M216,474 L224,464 L238,467" fill="none" stroke="#f5ecd6" stroke-width="1.6"/>` +
@@ -567,7 +563,7 @@
     let s = `<svg id="hf-svg" viewBox="0 0 ${TW} ${TH}" role="img" aria-label="The fish tank"><style>${RF_CSS}.hf-snail{animation-name:hf-snail}@keyframes hf-snail{from{transform:translateY(0)}to{transform:translateY(${-(SAND - TOP - 90)}px)}}</style>` +
       `<rect x="4" y="${TOP - 8}" width="${TW - 8}" height="${TH - TOP + 4}" rx="14" fill="#e8f2ee" ${S(1.8)}/>` +
       `<g id="hf-water"><rect x="14" y="${TOP + 4}" width="${TW - 28}" height="${TH - TOP - 18}" fill="#a9cfd2"/><rect x="14" y="${TOP + (SAND - TOP) * .34}" width="${TW - 28}" height="${(SAND - TOP) * .66 + 20}" fill="#8fbcc2"/><rect x="14" y="${TOP + (SAND - TOP) * .68}" width="${TW - 28}" height="${(SAND - TOP) * .32 + 20}" fill="#8fb4bc"/></g>` +
-      lightShaft(`M${f1(TW * .28)},${TOP + 4} L${f1(TW * .44)},${TOP + 4} L${f1(TW * .66)},${SAND} L${f1(TW * .42)},${SAND}Z`, `M${f1(TW * .6)},${TOP + 4} L${f1(TW * .68)},${TOP + 4} L${f1(TW * .86)},${SAND} L${f1(TW * .74)},${SAND}Z`, red ? "" : "rm-anim ") +
+      lightShaft({ x: TW * .28, y: TOP + 4, w: TW * .16, h: 2 }, { x: TW * .42, y: SAND - 24, w: TW * .24, h: 24 }, red) + lightShaft({ x: TW * .6, y: TOP + 4, w: TW * .08, h: 2 }, { x: TW * .74, y: SAND - 24, w: TW * .12, h: 24 }, red) +
       kelp(34, (SAND - TOP) * .72, 8, -.4) + kelp(50, (SAND - TOP) * .46, 6, -2.2) + kelp(208, (SAND - TOP) * .3, 6, -3.1) + leafy(282, Math.max(3, Math.min(9, Math.round((SAND - TOP) / 60)))) + coral(244) +
       `<path d="M14,${SAND - 4} C80,${SAND - 12} 220,${SAND - 6} ${TW - 14},${SAND - 12} V${TH - 14} H14Z" fill="#e0cfa8" ${S(1.8)}/>` + peb +
       `<g transform="translate(104 ${SAND + 2}) scale(2.1)">${ornament(orn.id)}</g>` +
