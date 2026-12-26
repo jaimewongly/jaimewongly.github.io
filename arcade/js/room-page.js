@@ -13,7 +13,7 @@
   const groupOf = (slotId) => (groups ? (groups.find((g) => g.slots.includes(slotId)) || groups[0]).id : null);
 
   const api = (extra) => Object.assign({ pick: (slotId) => { const s = room.slots.find((x) => x.id === slotId); return s ? R.pickOf(room, s) : null; },
-    uid: R.uid, plush: R.plush, cast: R.cast, shelf: R.shelf, spot: R.spot, found: R.found, reduced, INK: R.INK, C: R.C, S: R.S }, extra || {});
+    uid: R.uid, plush: R.plush, cast: R.cast, wall: R.wall, floor: R.floor, shelf: R.shelf, spot: R.spot, found: R.found, reduced, INK: R.INK, C: R.C, S: R.S }, extra || {});
 
   function draw() {
     const [w, h] = room.view || [390, 600];

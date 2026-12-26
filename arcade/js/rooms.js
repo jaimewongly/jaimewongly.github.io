@@ -30,6 +30,9 @@
  *   api.plush(castId, bow)   a Stuffy Sort plushie (cast id) as an SVG string, its own viewBox (-34 -50 268 306): wrap it in
  *                            <svg x y width height>. No bow colour = no bow tie (a plain plushie, no accessories).
  *   api.cast(castId)         a friend's own Dress-Up Closet art (needs/later "cast"), viewBox 0 -40 200 290; "" until loaded
+ *   api.wall(opt, x, y, w, h) / api.floor(opt, x, y, w, h)   draw the picked wall / floor (kinds: see "walls and floors")
+ *   EVERY ROOM has a wall slot and a floor slot: COZY_ROOMS.wallSlot({...}) and COZY_ROOMS.floorSlot({...}) make them
+ *   (ready lists COZY_ROOMS.WALLS / FLOORS, or your own options in your room's palette)
  *   api.shelf({...})         a wooden shelf with spots: real collected things, and soft empty spots for the rest
  *   api.spot(cx, baseY, w, h) one soft empty spot on its own
  *   api.found.beetles()      Beetle Match beetles found: [{ id, name, img }] (empty until beetles.json has loaded)
@@ -124,6 +127,111 @@
       `${s}</g>`;
   }
 
+  // ---------- walls and floors: every room has both as slots (Jaime, 2026-12-26: "wall and floor goes without saying") ----------
+  // An option is { id, name, kind, ...colours }. Make your own with your room's palette, or start from WALLS / FLOORS.
+  //   wall kinds:  paint   { base }                     a plain painted wall, a soft rail line near the top
+  //                paper   { base, a, motif, k }        wallpaper: motif dots | hearts | stars | flowers | leaves | diamonds;
+  //                                                     k spaces it out (default 2: sparse, so it stays a background)
+  //                panel   { base, panel, line }        paint above, wooden or painted panelling below (wainscot)
+  //                stone   { base, a, b }               rows of soft rounded stones (a fill, b edge) on base
+  //                brick   { base, a }                  brick rows (a) on mortar (base)
+  //   floor kinds: boards  { a, b }                     wooden boards (b: the joins)
+  //                tiles   { a, b }                     square tiles, one colour (b: grout). No two-colour checks.
+  //                flags   { a, b }                     flagstones of different widths (b: the gaps)
+  //                carpet  { a, b }                     wall-to-wall carpet with a soft stitched edge (b)
+  // Draw them with api.wall(opt, x, y, w, h) and api.floor(opt, x, y, w, h); make the slots with wallSlot / floorSlot.
+  const motif = (m, x, y, k, f) => {
+    if (m === "hearts") return `<path d="M${x},${y + 5 * k} C${x - 8 * k},${y - k} ${x - 5 * k},${y - 8 * k} ${x},${y - 4 * k} C${x + 5 * k},${y - 8 * k} ${x + 8 * k},${y - k} ${x},${y + 5 * k}Z" fill="${f}"/>`;
+    if (m === "stars") { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = (i % 2 ? 2.9 : 6) * k; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${f}" stroke="${f}" stroke-width="${1.4 * k}" stroke-linejoin="round"/>`; }
+    if (m === "flowers") { let s = ""; for (let i = 0; i < 5; i++) { const a = i * 1.2566; s += `<circle cx="${(x + 4.6 * k * Math.sin(a)).toFixed(1)}" cy="${(y - 4.6 * k * Math.cos(a)).toFixed(1)}" r="${2.9 * k}" fill="${f}"/>`; } return s; }
+    if (m === "leaves") return `<path d="M${x - 6 * k},${y + 3 * k} q${6 * k},${-9 * k} ${12 * k},${-6 * k} q${-5 * k},${8 * k} ${-12 * k},${6 * k}Z" fill="${f}"/>`;
+    if (m === "diamonds") return `<path d="M${x},${y - 7 * k} L${x + 5 * k},${y} L${x},${y + 7 * k} L${x - 5 * k},${y}Z" fill="${f}"/>`;
+    return `<circle cx="${x}" cy="${y}" r="${4.6 * k}" fill="${f}"/>`;
+  };
+  function wall(o, x, y, w, h) {
+    const k = o.k || 2, base = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.base}"/>`;
+    if (o.kind === "paper") {
+      const id = uid("wp"), t = 32 * k / 2;
+      return `<defs><pattern id="${id}" x="${x}" y="${y}" width="${t}" height="${t}" patternUnits="userSpaceOnUse">` +
+        `${motif(o.motif, t * .25, t * .28, k / 2, o.a)}${motif(o.motif, t * .75, t * .78, k / 2, o.a)}</pattern></defs>${base}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    }
+    if (o.kind === "panel") {
+      const top = y + h * .6, n = Math.max(2, Math.round(w / 70)), pw = w / n;
+      let s = base + `<rect x="${x}" y="${top}" width="${w}" height="${h - (top - y)}" fill="${o.panel}"/>`;
+      const ph = Math.min(h - (top - y) - 26, 120), py = top + Math.min(14, (h - (top - y)) * .25), ph2 = ph > 6 ? ph : (h - (top - y)) * .5;
+      for (let i = 0; i < n; i++) s += `<rect x="${x + i * pw + 8}" y="${py}" width="${pw - 16}" height="${ph2.toFixed(1)}" rx="5" fill="none" stroke="${o.line}" stroke-width="2.4"/>`;
+      return s + `<rect x="${x}" y="${top - 4}" width="${w}" height="8" fill="${o.line}" ${S(2)}/>`;
+    }
+    if (o.kind === "stone" || o.kind === "brick") {
+      const stone = o.kind === "stone", rh = stone ? 34 : 18, gap = stone ? 6 : 4;
+      let s = base;
+      for (let r = 0, yy = y + 4; yy < y + h; r++, yy += rh) {
+        let xx = x - (r % 2 ? (stone ? 28 : 22) : 6), i = 0;
+        while (xx < x + w) {
+          const bw = stone ? [52, 44, 60, 48, 56][(r * 3 + i) % 5] : 44;
+          s += `<rect x="${xx}" y="${yy}" width="${bw - gap}" height="${rh - gap}" rx="${stone ? 8 : 3}" fill="${o.a}"${stone ? ` stroke="${o.b}" stroke-width="2.4"` : ""}/>`;
+          xx += bw; i++;
+        }
+      }
+      return `<g>${s}</g>`;
+    }
+    // paint
+    return base + `<path d="M${x},${y + 30} H${x + w}" stroke="${INK}" stroke-width="2" opacity=".12"/>`;
+  }
+  function floor(o, x, y, w, h) {
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.a}"/>`;
+    if (o.kind === "tiles") {
+      for (let yy = y + 34; yy < y + h; yy += 34) s += `<path d="M${x},${yy} H${x + w}" stroke="${o.b}" stroke-width="3"/>`;
+      for (let xx = x + 30; xx < x + w; xx += 40) s += `<path d="M${xx},${y} V${y + h}" stroke="${o.b}" stroke-width="3"/>`;
+    } else if (o.kind === "flags") {
+      s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.b}"/>`;
+      for (let r = 0, yy = y + 3; yy < y + h; r++, yy += 36) {
+        let xx = x - (r % 2 ? 34 : 10), i = 0;
+        while (xx < x + w) { const bw = [70, 56, 84, 62][(r + i) % 4]; s += `<rect x="${xx}" y="${yy}" width="${bw - 5}" height="31" rx="7" fill="${o.a}"/>`; xx += bw; i++; }
+      }
+    } else if (o.kind === "carpet") {
+      s += `<path d="M${x},${y + 10} H${x + w}" stroke="${o.b}" stroke-width="2.4" stroke-dasharray="6 6"/>`;
+    } else {   // boards
+      for (let yy = y + 26, i = 0; yy < y + h; yy += 30, i++) s += `<path d="M${x},${yy} H${x + w} M${x + (i * 97 + 60) % w},${yy - 30} V${yy} M${x + (i * 97 + 250) % w},${yy - 30} V${yy}" stroke="${o.b}" stroke-width="2.4"/>`;
+    }
+    return s;
+  }
+  // picker tiles (viewBox 0 0 80 80): a little corner of a room, the wall above the floor
+  function cornerTile(wo, fo) {
+    const id = uid("ct");
+    return `<defs><clipPath id="${id}"><rect x="6" y="6" width="68" height="68" rx="14"/></clipPath></defs><g clip-path="url(#${id})">` +
+      `<g transform="translate(6 6) scale(.7)">${wall(wo, 0, 0, 98, 54)}</g><g transform="translate(6 46) scale(.7)">${floor(fo, 0, 0, 98, 42)}</g>` +
+      `<rect x="2" y="42" width="76" height="5" fill="${C.woodLight}" ${S(2)}/></g><rect x="6" y="6" width="68" height="68" rx="14" fill="none" ${S(2.6)}/>`;
+  }
+  const PLAIN_FLOOR = { kind: "boards", a: "#d9a066", b: "#c48a52" }, PLAIN_WALL = { kind: "paint", base: "#fff4e3" };
+  const WALLS = [
+    { id: "peach", name: "Peach Paint", kind: "paint", base: "#ffe7c7" },
+    { id: "mintleaf", name: "Mint Leaves", kind: "paper", base: "#e6f4e4", a: "#c8e6c6", motif: "leaves" },
+    { id: "skydots", name: "Sky Dots", kind: "paper", base: "#e2effa", a: "#f6fbff", motif: "dots" },
+    { id: "butterstar", name: "Butter Stars", kind: "paper", base: "#fff2cf", a: "#ffe3a0", motif: "stars" },
+    { id: "lilacflower", name: "Lilac Flowers", kind: "paper", base: "#efe6fa", a: "#fbf7ff", motif: "flowers" },
+    { id: "panel", name: "Cream Panels", kind: "panel", base: "#fff4e3", panel: "#f0c48a", line: "#d99a5c" },
+    { id: "stone", name: "Soft Stone", kind: "stone", base: "#efe7dc", a: "#e4d8c8", b: "#d3c3ae" },
+    { id: "brick", name: "Rosy Brick", kind: "brick", base: "#f3dccd", a: "#e9b9a2" },
+  ];
+  const FLOORS = [
+    { id: "honey", name: "Honey Oak", kind: "boards", a: "#d9a066", b: "#c48a52" }, { id: "maple", name: "Maple", kind: "boards", a: "#ebc794", b: "#d6ab72" },
+    { id: "cherry", name: "Cherry", kind: "boards", a: "#c07c52", b: "#a5653f" }, { id: "whitewash", name: "Whitewash", kind: "boards", a: "#efe2cf", b: "#d9c7ae" },
+    { id: "creamtile", name: "Cream Tiles", kind: "tiles", a: "#fbf1dd", b: "#e3d3b8" }, { id: "minttile", name: "Mint Tiles", kind: "tiles", a: "#cdebd8", b: "#a9d4b9" },
+    { id: "flags", name: "Flagstones", kind: "flags", a: "#e0d2bc", b: "#c4ab88" }, { id: "carpet", name: "Rose Carpet", kind: "carpet", a: "#f6c6cf", b: "#fbe3e8" },
+  ];
+  // the slots: wallSlot({ options, only, label, pickTitle, floor }) / floorSlot({ options, only, label, pickTitle, wall })
+  //   options: your own list (default WALLS / FLOORS); only: ids to keep from it; floor / wall: the option shown under /
+  //   over it in the tiles (pass the room's default so the tiles look like the room)
+  function wallSlot(o = {}) {
+    let opts = o.options || WALLS; if (o.only) opts = o.only.map((id) => opts.find((x) => x.id === id)).filter(Boolean);
+    return { id: o.id || "wall", label: o.label || "Wall", options: opts, pickTitle: o.pickTitle || "Pick your walls", tile: (opt) => cornerTile(opt, o.floor || PLAIN_FLOOR) };
+  }
+  function floorSlot(o = {}) {
+    let opts = o.options || FLOORS; if (o.only) opts = o.only.map((id) => opts.find((x) => x.id === id)).filter(Boolean);
+    return { id: o.id || "floor", label: o.label || "Floor", options: opts, pickTitle: o.pickTitle || "Pick your floor", tile: (opt) => cornerTile(o.wall || PLAIN_WALL, opt) };
+  }
+
   const ICON = {
     back: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14,5 L7,12 L14,19" fill="none" ${S(3.2)}/></svg>`,
     town: `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3,21 V11 L8,6 L13,11 V21Z M13,21 V13 H21 V21Z" fill="#ffe08a" ${S(2)}/></svg>`,
@@ -131,7 +239,7 @@
   };
 
   window.COZY_ROOMS = {
-    KEY, INK, C, S, ICON, uid, found, plush, cast, shelf, spot,
+    KEY, INK, C, S, ICON, uid, found, plush, cast, shelf, spot, wall, floor, wallSlot, floorSlot, WALLS, FLOORS,
     add(room) {
       if (!room || typeof room.id !== "string" || typeof room.draw !== "function") throw new Error("rooms: a room needs an id and a draw()");
       room.slots = Array.isArray(room.slots) ? room.slots : [];
