@@ -737,6 +737,11 @@
       const b = els.board.getBoundingClientRect(), h = els.hearts.getBoundingClientRect();
       return [b.right - 44, h.bottom + 14];
     };
+    // the words the glints keep off (the end panel's text, the solved bars, the title...), measured each frame
+    const words = () => [...document.querySelectorAll("#endPanel :is(.reveal-label, .reveal-title, h3, p, .share-grid, button), .group-bar, h2, .hearts-row")]
+      .map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    let boxes = [];
+    const onWords = (x, y, m) => boxes.some((r) => x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m);
     let [ax, ay] = anchor(), gl = [];
     const t0 = performance.now(), LIFE = 820;
     const step = (now) => {
@@ -755,11 +760,13 @@
       }
       tiles.innerHTML = h;
       // glints: lots of them, each a quick soft fade in and out (about 0.8 s), round the ball
+      if (s > 0.5) boxes = words();
       if (s > 0.5) for (let k = 0; k < 2; k++) if (gl.length < 16 && Math.random() < 0.22) {
-        const a = Math.random() * Math.PI * 2, d = R + 12 + Math.random() * 110;
-        gl.push({ x: Math.max(12, Math.min(innerWidth - 12, ax + Math.cos(a) * d * 1.3)), y: ay + Math.sin(a) * d * 0.7 + 30, z: 4 + Math.random() * 4.5, t: now });
+        const a = Math.random() * Math.PI * 2, d = R + 12 + Math.random() * 110, z = 4 + Math.random() * 4.5;
+        const x = Math.max(12, Math.min(innerWidth - 12, ax + Math.cos(a) * d * 1.3)), y = ay + Math.sin(a) * d * 0.7 + 30;
+        if (!onWords(x, y, z + 6)) gl.push({ x, y, z, t: now });   // never over the words: round the edges only
       }
-      gl = gl.filter((g) => now - g.t < LIFE);
+      gl = gl.filter((g) => now - g.t < LIFE && !onWords(g.x, g.y, g.z + 2));
       glints.innerHTML = gl.map((g) => { const k = (now - g.t) / LIFE, op = k < 0.35 ? k / 0.35 : k > 0.65 ? (1 - k) / 0.35 : 1;
         return `<path d="${star(g.x, g.y, g.z)}" fill="#fff6d8" stroke="${O}" stroke-width="1.2" opacity="${op.toFixed(2)}"/>`; }).join("");
       discoRaf = requestAnimationFrame(step);

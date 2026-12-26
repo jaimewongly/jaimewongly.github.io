@@ -251,14 +251,16 @@ main { max-width: 640px; margin: 0 auto; padding: 0 12px 40px; }
   border-radius: 99px;
   background: linear-gradient(90deg, var(--lv0), var(--lv1), var(--lv2), var(--lv3));
 }
-.unveil .reveal-label { animation: unveil .6s ease both; }
-.unveil .reveal-title { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) .35s both, shimmer 1.6s ease 1.2s 2; }
-h2.unveil { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) both; }
+/* the reveal fades and rises in, then leaves nothing behind (fill backwards only): no filter or transform stays on the
+   words, so iPhones draw them crisp (a kept blur(0) and scale left the title blurry on iOS Safari, 2026-12-27) */
+.unveil .reveal-label { animation: unveil .6s ease backwards; }
+.unveil .reveal-title { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) .35s backwards, shimmer 1.6s ease 1.2s 2; }
+h2.unveil { animation: unveil .8s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 /* the hidden title stamps in on the last lit bar */
-h2.stamp { animation: stamp .5s cubic-bezier(.3, .7, .4, 1) both; }
+h2.stamp { animation: stamp .5s cubic-bezier(.3, .7, .4, 1) backwards; }
 @keyframes stamp { 0% { opacity: 0; transform: scale(2.6) rotate(-7deg); } 55% { opacity: 1; transform: scale(.9) rotate(-2deg); } 78% { transform: scale(1.05) rotate(0); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes unveil { 0% { opacity: 0; filter: blur(8px); transform: scale(.7); } 100% { opacity: 1; filter: blur(0); transform: scale(1); } }
-@keyframes shimmer { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.06) rotate(-2deg); } 60% { transform: scale(1.06) rotate(2deg); } }
+@keyframes unveil { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes shimmer { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-3px) rotate(-2deg); } 60% { transform: translateY(-3px) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) {
   .unveil .reveal-label, .unveil .reveal-title, h2.unveil, h2.stamp, .tile.jump { animation: none; }
   .group-bar, .group-bar.lit { transition: none; }
