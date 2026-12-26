@@ -117,9 +117,18 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 #play.won .tools { visibility: hidden; }
 #play.snug #boardWrap { flex: none; margin-top: auto; }
 #play.snug .msg { margin-bottom: auto; }
+/* the laundry corner under Tumble's tip (glow-up 2026-12-25): only in the upright phone column, in its spare height */
+.corner { display: none; }
+#play.snug .corner { display: block; flex: 1 1 0; min-height: 0; max-height: 132px; width: 100%; margin: 0 0 4px; }
+#play.snug .msg { margin-bottom: 0; }
+#play.snug.won .corner { visibility: hidden; }
+body:has(.win.admiring:not([hidden])) #play.snug.won .corner { visibility: visible; }
+/* socks on the clothesline sway a little from their pegs */
+.sway { animation: sway 3.4s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 .hang { animation: hang .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes hang { 0% { transform: translateY(160px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ovMascot.up, .hang { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ovMascot.up, .hang, .sway { animation: none; } }
 /* the win surprise, the big wash (made in js/wash.js): over the win screen, never catching taps; it steps aside for Admire it */
 .wash { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; overflow: hidden; }
 .win.admiring .wash { display: none; }
