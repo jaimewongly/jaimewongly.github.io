@@ -20,12 +20,11 @@ for (const diff of ["easy", "medium", "hard"]) {
   const p = E.generate(diff, 7);
   console.log("  sample", p.r + "x" + p.c, "givens", JSON.stringify(p.givens), "\n   - " + p.text.join("\n   - "));
 }
-// the game's own seeds: Orders and a year of Dailies, every difficulty; no cookie may start in the box
+// the game's own seeds: the first 270 Orders, every difficulty; no cookie may start in the box
 {
   const keys = [];
   for (const d of ["easy", "medium", "hard"]) {
-    for (let o = 1; o <= 150; o++) keys.push([d, `order-${d}-${o}`]);
-    for (let day = 0; day < 365; day += 3) { const t = new Date(Date.UTC(2026, 11, 21) + day * 864e5).toISOString().slice(0, 10); keys.push([d, `daily-${t}-${d}`]); }
+    for (let o = 1; o <= 270; o++) keys.push([d, `order-${d}-${o}`]);
   }
   let given = 0, notUnique = 0, worst = 0, sum = 0, hardN = 0, hardClues = {};
   for (const [d, k] of keys) {

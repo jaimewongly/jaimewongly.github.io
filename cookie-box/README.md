@@ -4,8 +4,7 @@ A calm, untimed logic puzzle. A friend from the Cozy Arcade cast comes to the co
 
 Play it here: https://jaimewongly.github.io/cookie-box/
 
-- **Orders:** Easy (a row of 3 or 4), Medium (a 2 × 3 box) and Hard (a 3 × 3 tin). Every puzzle is made by `js/engine.js` and checked by trying every arrangement, so each box has exactly one answer.
-- **Daily:** one box a day for each difficulty.
+- **Orders:** endless, a new friend with a new order every time (no daily: house rule, 2026-12-27, games that make their own puzzles are endless only). Easy (a row of 3 or 4), Medium (a 2 × 3 box) and Hard (a 3 × 3 tin). Every puzzle is made by `js/engine.js` and checked by trying every arrangement, so each box has exactly one answer.
 - **Make your own:** no rules at all. Pack any box you like and give it to a friend: invite anyone from the friend sheet (tap the friend or "Invite a friend"), or use the arrows. Each friend has one favourite cookie; include it and they get extra happy. Then they eat the whole box, bite by bite, and keep the crumbs on their face.
 
 Drag cookies from the shelf into the box, or tap a cookie and then tap a spot. Undo, Restart and Hint are always there, and progress saves on the device. It plays offline too.

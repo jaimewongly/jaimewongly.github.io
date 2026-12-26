@@ -1,8 +1,8 @@
 // Cookie Box: friends bring order cards, you arrange the cookies so every clue is true.
-// Modes: Orders (a new friend every time), Daily, and Make your own (any box that fits counts).
+// Modes: Orders (a new friend every time, endless) and Make your own (any box that fits counts).
 (() => {
   "use strict";
-  const E = window.CookieEngine, ART = window.ART, HI = window.HOUSE_ICONS, FR = window.FRIENDS;
+  const E = window.CookieEngine, ART = window.ART, FR = window.FRIENDS;
   const $ = (id) => document.getElementById(id);
   const KEY = "cookiebox:v1";
   const DIFFS = ["easy", "medium", "hard"], DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
@@ -16,21 +16,25 @@
 
   // ---------- saved state ----------
   const blank = () => ({ mode: "orders", diff: "easy", size: "small", order: { easy: 1, medium: 1, hard: 1 }, served: { easy: 0, medium: 0, hard: 0 }, freeServed: 0,
-    games: {}, dailyDone: {}, opts: { sound: true, mistakes: true }, seenHelp: false });
+    games: {}, opts: { sound: true, mistakes: true }, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
-  if (!["orders", "daily", "free"].includes(S.mode)) S.mode = "orders";
+  if (!["orders", "free"].includes(S.mode)) S.mode = "orders";
   // a damaged save never stops the game: unknown settings go back to the defaults
   {
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v), B = blank();
     if (!DIFFS.includes(S.diff)) S.diff = B.diff;
     if (!SIZES.includes(S.size)) S.size = B.size;
-    for (const k of ["order", "served", "games", "dailyDone", "opts"]) if (!obj(S[k])) S[k] = B[k];
+    for (const k of ["order", "served", "games", "opts"]) if (!obj(S[k])) S[k] = B[k];
     for (const d of DIFFS) {
       if (!Number.isInteger(S.order[d]) || S.order[d] < 1) S.order[d] = 1;
       if (!Number.isFinite(S.served[d])) S.served[d] = 0;
     }
     if (!Number.isFinite(S.freeServed)) S.freeServed = 0;
+    // endless only (Jaime, 2026-12-27: no daily in games that make their own puzzles): an old save's Daily boxes
+    // and days done are let go quietly (a Daily on screen goes back to Orders); orders, counts and Make your own stay
+    delete S.dailyDone;
+    for (const k of Object.keys(S.games)) if (k.startsWith("daily-")) delete S.games[k];
   }
   // saves from before the 2026-12-22 cast change hold a friend's old place in the list: find the same friend again
   // (Clover's boxes go to Daisy; Cubby's and Lacey's to Tumble), and never keep a place that's off the end of the list
@@ -49,11 +53,7 @@
   SND.set(S.opts.sound);
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
-  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  // the day the Daily on screen belongs to. It is fixed when a game is loaded, so a Daily started before
-  // midnight and finished after it is still saved under the day it was dealt for.
-  let day = today();
-  const gameKey = () => (S.mode === "free" ? `free-${S.size}` : S.mode === "daily" ? `daily-${day}-${S.diff}` : `orders-${S.diff}`);
+  const gameKey = () => (S.mode === "free" ? `free-${S.size}` : `orders-${S.diff}`);
 
   // ---------- the current game ----------
   // puzzle modes: puz (from the engine), pos[cookie] = spot or -1 (on the shelf)
@@ -61,8 +61,8 @@
   let G = null, puz = null, pos = [], fp = null, box = [], hist = [], hints = 0, done = false, friend = 0, celebrating = false;
   // Make your own invites the whole cast, drawn whole (ears to feet) by the closet: the list comes from the closet's own
   // cast (js/visitors.js), so no friend can go missing. Until it's here, or if it can't be had, the friends with
-  // pictures stand in. A friend's place in Orders and Daily (OL) and in Make your own (FL) aren't the same.
-  // Orders and Daily: every friend places orders too (Jaime). The friends with pictures come first, in their old
+  // pictures stand in. A friend's place in Orders (OL) and in Make your own (FL) aren't the same.
+  // Orders: every friend places orders too (Jaime). The friends with pictures come first, in their old
   // places (so saves keep their friend), then the rest of the closet's cast once its list is here; those peek over the
   // order card in the closet's own drawing. A saved order remembers its friend by name as well.
   const cidOf = (F) => VISITORS.cidOf(F.name, F.cid);   // the closet id: the name in small letters, but Pudding's is still "snowball"
@@ -71,10 +71,9 @@
   const cur = () => (S.mode === "free" ? FL : OL)[friend] || OL[0];
   let statuses = [], sel = null;
 
-  function friendFor(seedKey) {
-    if (S.mode === "orders") return (S.order[S.diff] - 1 + DIFFS.indexOf(S.diff) * 4) % OL.length;
+  function friendFor() {
     if (S.mode === "free") return (((S.freeServed + 7) % FL.length) + FL.length) % FL.length;
-    return E.hash(seedKey) % OL.length;
+    return (S.order[S.diff] - 1 + DIFFS.indexOf(S.diff) * 4) % OL.length;
   }
 
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
@@ -85,7 +84,6 @@
   function prepareAhead() {
     for (const d of DIFFS) {
       if (!S.games[`orders-${d}`]) prepare(d, `order-${d}-${S.order[d]}`);
-      if (!S.games[`daily-${today()}-${d}`]) prepare(d, `daily-${today()}-${d}`);
     }
     prepare(S.diff, `order-${S.diff}-${S.order[S.diff] + 1}`);
   }
@@ -94,16 +92,8 @@
     $("mess").innerHTML = "";
     winTok++; endShow(); stopHearts(); SND.hush(); $("box").classList.remove("settled", "open");
     hideRibbon(); celebrating = false; sel = null;
-    day = today();
     const k = gameKey();
-    let saved = S.games[k];
-    // A Daily saved before days were stamped on them may really be yesterday's (one played past midnight
-    // used to be saved over the next day's). It is checked against today's puzzle; a wrong one is set aside.
-    if (S.mode === "daily" && saved && saved.puz && saved.day !== day) {
-      const sk = `daily-${day}-${S.diff}`, real = READY[sk] || (READY[sk] = E.generate(S.diff, E.hash(sk)));
-      if (JSON.stringify(real) === JSON.stringify(saved.puz)) saved.day = day;
-      else { saved = undefined; delete S.games[k]; delete S.dailyDone[`${day}-${S.diff}`]; }
-    }
+    const saved = S.games[k];
     // the page takes this mode's shape first, so the friend is sized for the counter they'll stand at
     document.body.classList.toggle("free", S.mode === "free"); $("card").hidden = S.mode === "free";
     askCast();
@@ -112,18 +102,17 @@
       else { const [r, c] = E.FREE_BOXES[S.size] || E.FREE_BOXES.small; fp = { r, c }; box = new Array(r * c).fill(null); hist = []; done = false; friend = friendFor(); }
       puz = null; G = E.geo(fp.r, fp.c);
     } else {
-      const daily = S.mode === "daily";
       // a puzzle saved before cookies stopped being pre-filled is made again, with no cookies in the box
       const oldGivens = saved && saved.puz && Object.keys(saved.puz.givens || {}).length > 0;
-      if (!fresh && saved && saved.puz && Array.isArray(saved.puz.cookies) && Array.isArray(saved.pos) && !oldGivens && (!saved.done || daily)) { puz = saved.puz; pos = saved.pos.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done; friend = ordAt(saved); }
+      if (!fresh && saved && saved.puz && Array.isArray(saved.puz.cookies) && Array.isArray(saved.pos) && !oldGivens && !saved.done) { puz = saved.puz; pos = saved.pos.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = false; friend = ordAt(saved); }
       else {
         // an order that was packed and then left before Next order (the page closed, or another tab picked): the next
         // order is waiting, not the same one over again (packing it twice counted twice)
-        if (!daily && !fresh && saved && saved.done) S.order[S.diff]++;
-        const seedKey = daily ? `daily-${day}-${S.diff}` : `order-${S.diff}-${S.order[S.diff]}`;
+        if (!fresh && saved && saved.done) S.order[S.diff]++;
+        const seedKey = `order-${S.diff}-${S.order[S.diff]}`;
         puz = READY[seedKey] || E.generate(S.diff, E.hash(seedKey)); delete READY[seedKey];
         pos = puz.cookies.map((_, i) => (puz.givens[i] !== undefined ? puz.givens[i] : -1));
-        hist = []; hints = 0; done = false; friend = friendFor(seedKey);
+        hist = []; hints = 0; done = false; friend = friendFor();
       }
       fp = null; G = E.geo(puz.r, puz.c);
     }
@@ -134,8 +123,7 @@
     renderChrome(); renderGive();
     document.documentElement.style.setProperty("--cell", "100px");
     fitBox();
-    if (done) { $("box").classList.add("closed"); setHint("Today's box is packed and tied. Come back tomorrow for a new one, or try Orders or Make your own.", true); showAdmire(); }
-    else if (S.mode === "free") setHint("Pack any box you like. Each friend has a favourite, if you'd like to treat them!");
+    if (S.mode === "free") setHint("Pack any box you like. Each friend has a favourite, if you'd like to treat them!");
     else {
       const g = Object.keys(puz.givens).length, left = puz.cookies.length - g;
       setHint(g ? `${g === 1 ? "One cookie" : (g === 2 ? "Two cookies" : "Three cookies")} came already in the box, on a pink doily. The other ${left} are on the shelf.`
@@ -162,8 +150,6 @@
     const k = gameKey();
     if (S.mode === "free") S.games[k] = { fp, box, hist: hist.slice(-100), friend, who: cur().cid, done };
     else S.games[k] = { puz, pos, hist: hist.slice(-100), hints, friend: ordWait ? -1 : friend, who: ordWait || cur().cid, done };
-    if (S.mode === "daily") S.games[k].day = day;
-    for (const key of Object.keys(S.games)) if (key.startsWith("daily-") && !key.startsWith(`daily-${day}`)) delete S.games[key];
     save();
   }
   addEventListener("pagehide", persist);
@@ -247,7 +233,6 @@
   // ---------- mode picker and options ----------
   const MODES = [
     { id: "orders", name: "Orders", ds: "Friends' orders", icon: () => ART.BOXICON },
-    { id: "daily", name: "Daily", ds: "Today's box", icon: () => HI.svg("daily") },
     { id: "free", name: "Make your own", ds: "Any box you like", icon: () => ART.HEART },
   ];
   function renderChrome() {
@@ -255,15 +240,15 @@
     const free = S.mode === "free";
     $("opt-lbl").textContent = free ? "Box" : "Difficulty";
     $("opts").innerHTML = (free ? SIZES : DIFFS).map((v) => `<button class="tab${(free ? S.size : S.diff) === v ? " active" : ""}" data-opt="${v}" aria-pressed="${(free ? S.size : S.diff) === v}">${free ? SIZE_NAME[v] : DIFF_NAME[v]}</button>`).join("");
-    $("card-meta").textContent = free ? `Make your own · ${SIZE_NAME[S.size]}` : S.mode === "daily" ? `Daily · ${DIFF_NAME[S.diff]}` : `${DIFF_NAME[S.diff]} · Order ${S.order[S.diff]}`;
+    $("card-meta").textContent = free ? `Make your own · ${SIZE_NAME[S.size]}` : DIFF_NAME[S.diff];
     $("restart-btn").textContent = free ? "Clear" : "Restart";
     $("new-btn").textContent = free ? "New order" : "New";
-    $("new-btn").hidden = S.mode === "daily" || free;
+    $("new-btn").hidden = free;
     $("hint-btn").hidden = free;
     $("invite-btn").hidden = !free;
     $("card").hidden = free;
     document.body.classList.toggle("free", free);
-    $("next-btn").textContent = $("back-btn").textContent = S.mode === "daily" ? "Play Orders" : "Next order";
+    $("next-btn").textContent = $("back-btn").textContent = "Next order";
   }
   $("modes").addEventListener("click", (e) => {
     const b = e.target.closest("[data-mode]"); if (!b || b.dataset.mode === S.mode) return;
@@ -772,8 +757,7 @@
   }
   function win() {
     done = true; celebrating = true; sel = null; renderSel();
-    if (S.mode === "daily") S.dailyDone[`${day}-${S.diff}`] = true;
-    else S.served[S.diff]++;
+    S.served[S.diff]++;
     persist(); renderAll();
     const F = cur();
     SND.win();
@@ -894,12 +878,11 @@
     SND.buzz("success");   // the very end of the show
     const Wh = fp && F.cid && VISITORS.whole(F.cid), L = !Wh && VISITORS.look(F.id, F.name);
     $("r-art").innerHTML = `<img src="${Wh ? Wh.src : L ? L.src : `img/friends/${F.id}.png`}" alt="">`;
-    $("r-title").textContent = fp ? "All gone!" : S.mode === "daily" ? "Today's box is packed!" : "Order packed!";
+    $("r-title").textContent = fp ? "All gone!" : "Order packed!";
     $("admire-btn").hidden = !!fp;
     if (fp) $("next-btn").textContent = $("back-btn").textContent = "Make another";
-    const n = fp ? S.freeServed : S.mode === "daily" ? 0 : S.served[S.diff];
+    const n = fp ? S.freeServed : S.served[S.diff];
     $("r-sub").textContent = fp ? `${F.name} ate every cookie${met ? " and " + wishOf().loved : ""}. ${n} ${n === 1 ? "box" : "boxes"} shared.`
-      : S.mode === "daily" ? `${F.name} loves it. A new daily box comes tomorrow.`
       : `${F.name} loves it. ${n} ${DIFF_NAME[S.diff].toLowerCase()} ${n === 1 ? "order" : "orders"} packed${hints ? `, with ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
     const r = $("box").getBoundingClientRect();
     $("ribbon").style.setProperty("--rx", Math.round(r.left + r.width / 2) + "px");
@@ -914,7 +897,6 @@
   $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); winTok++; unbite(); $("box").classList.remove("closed", "open"); showAdmire(); setHint("Take a look! Every clue is ticked.", false); });
   function next() {
     hideRibbon();
-    if (S.mode === "daily") { S.mode = "orders"; save(); loadGame(false); return; }
     if (S.mode === "orders") S.order[S.diff]++;
     delete S.games[gameKey()]; save(); loadGame(true);
   }
@@ -938,8 +920,7 @@
   $("opt-mistakes").addEventListener("change", (e) => { S.opts.mistakes = e.target.checked; save(); builtFor = null; renderAll(true); });
 
   // ---------- start ----------
-  // a solved daily from an earlier day is cleared by persist(); start where they left off
-  if (S.mode === "daily" && S.games[gameKey()] === undefined && S.dailyDone[`${today()}-${S.diff}`]) S.mode = "orders";
+  // start where they left off
   loadGame(false);
   // closet outfits arrive a moment after the page: dress whoever is at the counter (crumbs and all stay put)
   VISITORS.ready.then(() => { if (S.mode !== "free" && VISITORS.look(cur().id, cur().name)) placeFriend(); });
