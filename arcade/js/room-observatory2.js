@@ -49,14 +49,17 @@
   function books(x, y, list) {
     let s = "", xx = x;
     list.forEach(([w, h, c, lean]) => {
-      const b = `<rect x="0" y="${-h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><rect x="1" y="${-h + 4}" width="${w - 2}" height="2.2" fill="#3a2a1a" opacity=".24"/><rect x="1" y="-7" width="${w - 2}" height="2.2" fill="#3a2a1a" opacity=".24"/>`;
+      const b = `<rect x="0" y="${-h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><rect x="1" y="${-h + 3.4}" width="${w - 2}" height="2.4" fill="#3a2a1a" opacity=".24"/><rect x="1" y="-6.4" width="${w - 2}" height="2.4" fill="#3a2a1a" opacity=".24"/>` +
+        `<path d="M1,${-h + 4.6} H${w - 1} M1,-5.2 H${w - 1}" stroke="#d4a843" stroke-width=".9"/>` + (h > 20 ? `<rect x="1.6" y="${f1(-h * .62)}" width="${f1(w - 3.2)}" height="${f1(Math.min(7, h * .2))}" rx=".8" fill="#efe4cc" opacity=".85"/>` : "") + `<path d="M${f1(w * .62)},${-h + 1} V-1" stroke="#fff8e8" stroke-width=".9" opacity=".3"/>`;
       s += lean ? `<g transform="translate(${f1(xx + 2)} ${y}) rotate(${lean})">${b}</g>` : `<g transform="translate(${xx} ${y})">${b}</g>`;
       xx += w + (lean ? 6 : 0);
     });
     return s;
   }
   // a book lying flat: its left foot at x,y
-  const bookFlat = (x, y, w, h, c, page = "#f5ecd6") => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><path d="M${x + 3},${y - h + 2} H${x + w - 1}" stroke="${page}" stroke-width="1.6"/>`;
+  const bookFlat = (x, y, w, h, c, page = "#f5ecd6") => { const bd = Math.max(1.4, h * .2);
+    return `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1.2" fill="${c}" ${S(1.3)}/><rect x="${x + 3.4}" y="${f1(y - h + bd)}" width="${f1(w - 4.6)}" height="${f1(h - 2 * bd)}" fill="${page}"/>` +
+      `<path d="M${x + 4.4},${f1(y - h / 2)} H${f1(x + w - 1.8)}" stroke="#d6c8a6" stroke-width=".8"/><path d="M${x + 3.4},${y - h} V${y}" stroke="#3a2a1a" stroke-width="1.1" opacity=".28"/>`; };
   // a glass pantry jar on y: contents colour, lid colour, a paper label
   // a glass pantry jar on y: contents colour, lid colour, a paper label (mark: wheat, cube, bean or none = handwriting),
   // twine tied under the lid and a knob on top
@@ -217,9 +220,21 @@
   ];
   // the figure, refined like an old star atlas: the faint engraved figure behind, fine threads, stars of three sizes,
   // each with a soft flat halo (they twinkle, each a little out of step)
+  // the figures drawn like old star-atlas engravings (line drawings with a little hatching), where we have one
+  const ENGRAVE = { lion: (() => {
+    let mane = ""; const cx = -54, cy = -20, Rr = 38, n = 14;
+    for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2, am = (a0 + a1) / 2;
+      mane += (i ? " " : `M${f1(cx + Rr * Math.cos(a0))},${f1(cy + Rr * Math.sin(a0))}`) + ` Q${f1(cx + (Rr + 9) * Math.cos(am))},${f1(cy + (Rr + 9) * Math.sin(am))} ${f1(cx + Rr * Math.cos(a1))},${f1(cy + Rr * Math.sin(a1))}`; }
+    return `<path d="${mane}Z"/>` +
+      `<path d="M-28,8 C-8,-6 24,-10 50,-8 C74,-6 90,2 92,20 C93,32 86,38 78,38 H-6 C-18,38 -26,30 -28,8Z"/>` +
+      `<path d="M-21,30 C-21,42 -20,50 -22,56 H-10 C-11,50 -10,42 -8,34Z M-2,34 C-2,44 0,50 -2,56 H9 C8,50 9,42 11,34Z M50,34 C52,44 54,50 52,56 H63 C62,48 62,40 64,32Z M68,30 C72,40 74,50 72,56 H83 C83,46 83,36 81,28Z"/>` +
+      `<circle cx="-60" cy="-18" r="20"/><ellipse cx="-76" cy="-8" rx="11" ry="8"/><path d="M-50,-38 C-52,-46 -40,-46 -42,-36"/>` +
+      `<path d="M90,10 C104,0 104,-16 96,-26" fill="none"/><path d="M96,-26 C90,-30 92,-40 98,-41 C104,-38 104,-30 96,-26Z"/>` +
+      `<path d="M-68,-23 q3,-2 6,0 M-86,-11 l4,2 M-82,-3 q4,3 8,0 M-22,56 h12 M-2,56 h11 M52,56 h11 M72,56 h11 M-19,53 v3 M-14,53 v3 M0,53 v3 M5,53 v3 M55,53 v3 M60,53 v3 M75,53 v3 M80,53 v3" fill="none"/>` +
+      `<path d="M-26,-4 l6,4 M-24,-12 l7,3 M-28,5 l5,4 M-30,-30 l7,1 M-70,6 l5,5 M-84,-30 l6,3 M12,34 l4,3 M22,34 l4,3 M32,34 l4,3 M42,34 l4,3 M60,-4 l5,3 M70,-2 l5,3" fill="none" opacity=".6"/>`; })() };
   function figure(f, st, dm, anim, k = 1, tw = true) {
-    const sketch = f.art.replace(/stroke-width="\d+(\.\d+)?"/g, `stroke-width="${(1.3 / k).toFixed(2)}"`);
-    const art = `<g fill="${dm.far}" fill-opacity=".1" stroke="${dm.far}" stroke-opacity=".5" stroke-width="${(1.3 / k).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${sketch}</g>`;
+    const sketch = ENGRAVE[f.id] || f.art.replace(/stroke-width="\d+(\.\d+)?"/g, `stroke-width="${(1.3 / k).toFixed(2)}"`);
+    const art = `<g fill="${dm.far}" fill-opacity=".14" stroke="${dm.far}" stroke-opacity=".75" stroke-width="${(1.4 / k).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${sketch}</g>`;
     const ln = f.ln.map(([a, b]) => `<path d="M${f.st[a][0]},${f.st[a][1]} L${f.st[b][0]},${f.st[b][1]}" stroke="${st.line}" stroke-width="${(1.3 / k).toFixed(2)}" stroke-linecap="round" opacity=".8"/>`).join("");
     const stars = f.st.map(([x, y], i) => {
       const size = i === 0 ? 2 : hash(i, f.st.length) > .62 ? 2 : hash(i + 9, f.st.length) > .45 ? 1 : 0, r = [3.6, 5, 7][size] / Math.sqrt(k), q = Math.sqrt(k);
@@ -293,18 +308,32 @@
   // ---------- drawing bits ----------
   // the big telescope: a wooden tripod standing on the floor at (x, y), the mount at its top, the tube aimed up and to
   // the left at the dome (the eyepiece low on the right, where you'd look)
+  // the big telescope, refined: a wooden tripod with brass hinges and feet, a yoke mount with a lock knob, a tube with
+  // brass bands, a dew shield over the lens, a focuser and eyepiece at the low end, and a little finder scope on top
   function telescope(o, x, y, k = 1, aim = -124) {
-    const leg = (dx, dy) => `<path d="M0,-148 L${dx},${dy}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M0,-148 L${dx},${dy}" stroke="#a8743f" stroke-width="5" stroke-linecap="round"/>`;
+    const LL = "#c48e58";
+    const leg = (dx, dy) => { const at = (t) => [f1(dx * t), f1(-148 + (dy + 148) * t)];
+      return `<path d="M0,-148 L${dx},${dy}" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M0,-148 L${dx},${dy}" stroke="${LL}" stroke-width="4.4" stroke-linecap="round"/>` +
+        `<path d="M${at(.08).join(",")} L${at(.92).join(",")}" stroke="#a8743f" stroke-width="1.1" opacity=".6"/>` +
+        `<g transform="translate(${at(.42).join(" ")}) rotate(${f1(Math.atan2(dy + 148, dx) * 180 / Math.PI)})"><rect x="-4" y="-5.4" width="8" height="10.8" rx="1.6" fill="${o.b}" ${S(1.3)}/></g>` +
+        `<path d="M${at(.97).join(",")} L${dx},${dy + 4}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M${at(.97).join(",")} L${dx},${dy + 4}" stroke="${o.b}" stroke-width="3.6" stroke-linecap="round"/>`; };
+    const band = (bx, h) => `<rect x="${bx - 3}" y="${f1(-h - 1.6)}" width="6" height="${f1(2 * h + 3.2)}" rx="1.4" fill="${o.b}" ${S(1.4)}/><path d="M${bx - 1.2},${f1(-h)} V${f1(h)}" stroke="#f5e6b8" stroke-width="1" opacity=".6"/>`;
+    const hgt = (xx) => 12 + (xx + 46) / 158 * 6;
     const tube = `<g transform="rotate(${aim})">` +
-      `<rect x="-70" y="-6" width="26" height="12" rx="3" fill="${o.b}" ${S(1.7)}/><rect x="-84" y="-8" width="16" height="16" rx="4" fill="#4a3424" ${S(1.6)}/>` +
-      `<path d="M-46,-12 L118,-18 V18 L-46,12Z" fill="${o.a}" ${S(1.7)}/>` +
-      `<path d="M-14,-13 V13 M40,-15.5 V15.5 M84,-17 V17" stroke="${o.b}" stroke-width="5"/>` +
-      `<rect x="112" y="-25" width="34" height="50" rx="7" fill="${o.b}" ${S(1.7)}/><path d="M146,-19 V19" stroke="#253048" stroke-width="5"/>` +
-      `<path d="M10,-14 V-24 M54,-16 V-24" ${S(1.8)}/><rect x="0" y="-34" width="66" height="11" rx="5" fill="${o.a}" ${S(1.7)}/><rect x="64" y="-36" width="9" height="15" rx="3" fill="${o.b}" ${S(1.6)}/></g>`;
-    return g(x, y, k, leg(-46, 0) + leg(48, 0) + `<path d="M-30,-52 L30,-52" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-30,-52 L30,-52" stroke="#e2b483" stroke-width="3" stroke-linecap="round"/>` + leg(6, 8) +
-      `<rect x="-12" y="-170" width="24" height="26" rx="5" fill="${o.b}" ${S(1.8)}/>` +
-      `<g transform="translate(0 -176)">${tube}<circle r="12" fill="${o.a}" ${S(1.6)}/><circle r="5" fill="${o.b}" ${S(1.6)}/></g>`);
+      `<rect x="-90" y="-5" width="14" height="10" rx="2" fill="#5a3826" ${S(1.5)}/><rect x="-78" y="-7" width="16" height="14" rx="2" fill="${o.b}" ${S(1.5)}/>` +
+      `<rect x="-64" y="-9" width="20" height="18" rx="3" fill="${o.a}" ${S(1.6)}/><rect x="-58" y="9" width="6" height="9" rx="1.6" fill="${o.b}" ${S(1.2)}/><rect x="-58" y="-18" width="6" height="9" rx="1.6" fill="${o.b}" ${S(1.2)}/>` +
+      `<path d="M-46,-12 L112,-18 V18 L-46,12Z" fill="${o.a}" ${S(2)}/><path d="M-46,6 L112,9 V18 L-46,12Z" fill="#3a2a1a" opacity=".16"/><path d="M-40,-8.4 L106,-13.4" stroke="#f5e6b8" stroke-width="2" opacity=".55" stroke-linecap="round"/>` +
+      band(-30, hgt(-30)) + band(20, hgt(20)) + band(70, hgt(70)) + band(104, hgt(104)) +
+      `<path d="M110,-22 L148,-24 V24 L110,22Z" fill="${o.b}" ${S(1.9)}/><path d="M112,-20 L146,-21.6" stroke="#f5e6b8" stroke-width="1.4" opacity=".5"/>` +
+      `<ellipse cx="148" cy="0" rx="5" ry="24" fill="#2f3d5c" ${S(1.6)}/><path d="M147,-15 Q150,-8 149,-1" stroke="#a9c2d8" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
+      `<path d="M8,-14 V-25 M50,-16 V-27" ${S(1.6)}/><path d="M-4,-31 L60,-33.4 V-23.4 L-4,-25Z" fill="${o.a}" ${S(1.5)}/>${band(8, 4.4).replace(/y="[^"]*"/, 'y="-33.4"')}` +
+      `<rect x="58" y="-37" width="9" height="17" rx="2.4" fill="${o.b}" ${S(1.4)}/><rect x="-11" y="-31.6" width="8" height="7.6" rx="1.6" fill="#5a3826" ${S(1.2)}/></g>`;
+    return g(x, y, k, leg(-46, 0) + leg(48, 0) +
+      `<path d="M-23,-50 L0,-58 L23,-50 M0,-58 L4,-46" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M-23,-50 L0,-58 L23,-50 M0,-58 L4,-46" fill="none" stroke="${o.b}" stroke-width="1.8" stroke-linecap="round"/>` + leg(6, 8) +
+      `<rect x="-13" y="-170" width="26" height="26" rx="4" fill="${o.b}" ${S(1.8)}/><path d="M-9,-160 H9" stroke="#f5e6b8" stroke-width="1.2" opacity=".5"/>` +
+      `<g transform="translate(0 -176)">${tube}<circle r="11" fill="${o.a}" ${S(1.8)}/><circle r="5" fill="${o.b}" ${S(1.4)}/><path d="M-3,-3 L3,3" stroke="${INK}" stroke-width="1.2"/><rect x="10" y="-3" width="12" height="6" rx="2.4" fill="${o.b}" ${S(1.3)}/></g>`);
   }
+
   // the orrery on the desk (its foot at x, y): the sun on a stem, two planets going round on their rings
   function orrery(x, y, anim) {
     const ring = (rx, ry, c, r, dur) => `<ellipse cx="${x}" cy="${y - 40}" rx="${rx}" ry="${ry}" fill="none" stroke="${C.gold}" stroke-width="2.4"/>` +
@@ -354,12 +383,12 @@
   const sunCushion = (x, y) => {
     let r = ""; for (let k = 0; k < 8; k++) { const a = k * 45 + 22.5;
       r += `<g transform="rotate(${a})"><path d="M16,-6.5 C21,-6 26.5,-2.6 27,0 C26.5,2.6 21,6 16,6.5Z" fill="#d49a48" ${S(1.5)}/><path d="M19,0 H24" stroke="#a8743f" stroke-width="1" stroke-dasharray="1.6 1.4" stroke-linecap="round"/></g>`; }
-    return `<g transform="translate(${x} ${y})">${r}<circle r="18" fill="#e8c46a" ${S(1.7)}/><circle r="14.6" fill="none" stroke="#b8902f" stroke-width="1" stroke-dasharray="2.2 1.8"/>` +
+    return `<g transform="translate(${x} ${y}) scale(1.4)">${r}<circle r="18" fill="#e8c46a" ${S(1.7)}/><circle r="14.6" fill="none" stroke="#b8902f" stroke-width="1" stroke-dasharray="2.2 1.8"/>` +
       `<path d="M-9,-1.5 q2.6,-2.8 5.2,0 M3.8,-1.5 q2.6,-2.8 5.2,0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/><path d="M-3,4 q3,3 6,0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>` +
       `<ellipse cx="-10.5" cy="3.5" rx="3" ry="1.8" fill="#d89a8f"/><ellipse cx="10.5" cy="3.5" rx="3" ry="1.8" fill="#d89a8f"/><path d="M-12,-11 q3,-3 7,-3.6" fill="none" stroke="#f5e6b8" stroke-width="1.6" stroke-linecap="round"/></g>`;
   };
   const MOONP = "M42.69 6.99A27.2 27.2 0 1 0 54.97 46.57A20.8 20.8 0 0 1 42.69 6.99Z";
-  const moonCushion = (x, y) => g(x - 22, y - 22, .7, `<path d="${MOONP}" fill="#efdca0" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
+  const moonCushion = (x, y) => g(x - 30, y - 30, .97, `<path d="${MOONP}" fill="#efdca0" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
     `<path d="${MOONP}" transform="translate(24 31) scale(.8) translate(-24 -31)" fill="none" stroke="#c9a050" stroke-width="1.4" stroke-dasharray="3 2.6"/>` +
     `<path d="M14,22 q4,-4 9,-4" fill="none" stroke="#fbf1d0" stroke-width="2.2" stroke-linecap="round"/>` +
     `<g transform="scale(1.6)"><ellipse cx="6.6" cy="24.4" rx="2.1" ry="1.4" fill="#d89a8f"/><ellipse cx="16.3" cy="24.4" rx="2.1" ry="1.4" fill="#d89a8f"/><path d="M6.9 20.6Q8.5 22.6 10.1 20.6M12.8 20.6Q14.4 22.6 16 20.6M10.6 24.2Q11.45 25.2 12.3 24.2" fill="none" stroke="${INK}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></g>` +
@@ -442,7 +471,7 @@
     const cx = 82, cy = 552, armed = ch.id === "arm" || ch.id === "wing";
     s += `<g data-slot="chair" data-hop="chair">${chair(ch, cx, cy)}</g>`;
     s += `<g data-slot="friend"><g data-hop="friend"><svg x="${cx - 52}" y="${cy - 156}" width="104" height="120" viewBox="-34 -50 268 306" overflow="visible">${api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g></g>`;
-    s += `<g data-slot="chair">${armed ? sunCushion(cx - 40, cy - 74) : sunCushion(cx - 42, cy - 66)}<g class="${R0}ob-sway">${armed ? moonCushion(cx + 42, cy - 72) : moonCushion(cx + 44, cy - 64)}</g></g>`;
+    s += `<g data-slot="chair">${armed ? sunCushion(cx - 43, cy - 70) : sunCushion(cx - 43, cy - 62)}<g class="${R0}ob-sway">${armed ? moonCushion(cx + 52, cy - 70) : moonCushion(cx + 52, cy - 62)}</g></g>`;
     // a fern in the front corner, in front of the chair (never under its legs)
     s += R.refined.fern({ x: 12, y: 616, k: 1.15 });
     s += `<g data-slot="scope" data-hop="scope" data-say="scope">${telescope(sc, 326, 574, .86)}</g>`;
