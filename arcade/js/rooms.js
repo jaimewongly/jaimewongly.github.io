@@ -65,6 +65,12 @@
  *   COZY_ROOMS.refined       helpers for REFINED rooms (REFINED.md), each returning SVG: ivy({x,y,len,dir}),
  *                            fern({x,y,k,pot}), hangingBasket({x,y,len,k,top}), contactShadow({cx,cy,rx,ry,opacity}),
  *                            dimCorner({side,w,foot,h,top,opacity}, sceneW), lightShaft({win,patch,reduced,drift}); .P = colours
+ *                            rug({style,cx,cy,...}): a woven rug lying flat in the room's perspective, with border, motifs,
+ *                            fringe, weave and its own floor shadow. style "kilim" | "persian" | "runner": cx, cy (its middle),
+ *                            wNear, wFar (near/far edge widths), h (height on screen), depth (plan depth, sets how squashed
+ *                            the motifs are; a flat top-down picker tile wants depth ~ h), bw (border px), n (kilim lozenges),
+ *                            motif (persian centre: lobed | crescent | sun | star), pal (P.rugs.slate/sage/navy/wheat or your
+ *                            own { b, g, f, m, a, e, fr }). style "braided": cx, cy, rx, ry, cols ([colour, darker] x3), n rounds
  *
  * Saves: ONE key, "cozy.rooms.v1" = { v: 1, "<room id>": { "<slot id>": "<option id>" } }. Rooms only READ other
  * games' saves; they never write them. Collected things are shown, never counted (no "3 of 60", no streaks). */
@@ -325,6 +331,14 @@
     shadow: "#5a3e2a", dim: "#3a2a1a", sun: "#fff3d6", cord: "#4a4a48",
     greens: ["#4f7a45", "#6e9a52", "#97b872"], stem: "#5d8a50", fern: ["#5d8a50", "#6e9a52", "#4f7a45"],
     pot: "#b87048", potRim: "#c98a5e", potBand: "#8f5434",
+    // woven rug palettes: b border, g guard, f field, m motif, a accent, e light, fr fringe; braid = [colour, darker] x3
+    rugs: {
+      slate: { b: "#7e4a38", g: "#e0d2b0", f: "#5f6e82", m: "#c4a066", a: "#a65e48", e: "#e6d8b8", fr: "#e0d2b0" },
+      sage: { b: "#5e6e4a", g: "#e2d6b4", f: "#8fa07a", m: "#c79a5a", a: "#a4583e", e: "#ece0c0", fr: "#e2d6b4" },
+      navy: { b: "#7a3e36", g: "#d8c79c", f: "#2f3d5c", m: "#b8924e", a: "#8f4a3e", e: "#e8dcb8", fr: "#e0d2b0" },
+      wheat: { b: "#3f4c6a", g: "#efe2c2", f: "#d6bf8a", m: "#4f5f82", a: "#9a5440", e: "#f4ead0", fr: "#efe2c2" },
+      braid: [["#9aa6a0", "#7c8984"], ["#c9a77a", "#a8875c"], ["#b07060", "#8f5446"]],
+    },
   };
   const n1 = (v) => Math.round(v * 10) / 10;
   // ivy({ x, y, len, dir = 1, leaves = 6 }): a trailing stem hanging down from (x, y) by len; dir -1 mirrors it
@@ -388,7 +402,73 @@
     const inner = `<polygon points="${poly(hull)}" fill="${RP.sun}" opacity="${o.shaft || .22}"/><polygon points="${poly(pp)}" fill="${RP.sun}" opacity="${o.glow || .3}"/>`;
     return live ? `<style>@keyframes rr-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(${dr}px)}}.rm-anim.rr-drift{animation:rr-drift 9s ease-in-out infinite}</style><g class="rm-anim rr-drift">${inner}</g>` : `<g>${inner}</g>`;
   }
-  const refined = { P: RP, ivy, fern, hangingBasket, lightShaft, dimCorner, contactShadow };
+  // ---------- woven rugs (Jaime: "the rugs are still an eyesore"). rug(o) is the one to call; see the top comment.
+  const rugShadow = (cx, cy, rx, ry, op) => `<g pointer-events="none">${contactShadow({ cx, cy, rx, ry, opacity: op })}</g>`;
+  function rugW(o, cx, cy, wf, wn, h) {
+    const c = o.pal, W2 = (wf + wn) / 4, D2 = (o.depth || (wf + wn) / 2 * .62) / 2;
+    const P = (u, v) => { const t = (v + 1) / 2, hw = (wf + (wn - wf) * t) / 2; return n1(cx + u * hw) + "," + n1(cy - h / 2 + t * h); };
+    const poly = (pts) => "M" + pts.map(([u, v]) => P(u, v)).join(" L") + "Z";
+    const quad = (u0, v0, u1, v1) => poly([[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+    const U = (px) => px / W2, V = (px) => px / D2;      // plan px to rug units
+    const dia = (u, v, r, fill, extra = "") => `<path d="${poly([[u, v - V(r)], [u + U(r), v], [u, v + V(r)], [u - U(r), v]])}" fill="${fill}"${extra}/>`;
+    // a stepped (hooked) diamond, the kilim's lozenge
+    const step = (u, v, r, fill) => { const q = r / 3, pts = [[0, -3], [1, -3], [1, -2], [2, -2], [2, -1], [3, -1], [3, 1], [2, 1], [2, 2], [1, 2], [1, 3], [-1, 3], [-1, 2], [-2, 2], [-2, 1], [-3, 1], [-3, -1], [-2, -1], [-2, -2], [-1, -2], [-1, -3]];
+      return `<path d="${poly(pts.map(([a, b]) => [u + U(a * q), v + V(b * q)]))}" fill="${fill}"/>`; };
+    let s = rugShadow(cx, cy + h / 2 + 1, (wn / 2) * .96, 3.4, .16);
+    // fringe on the two short ends (near and far), knotted tassels
+    const fr = (v, dir) => { let g = ""; for (let i = 0; i <= 18; i++) { const u = -.92 + i * 1.84 / 18, p = P(u, v).split(",").map(Number);
+      g += `<path d="M${n1(p[0])},${n1(p[1])} l${n1((i % 2 ? .6 : -.6))},${n1(dir * (dir > 0 ? 6 : 3.2))}" stroke="${c.fr}" stroke-width="1.5" stroke-linecap="round"/>`; } return g; };
+    s += fr(-1, -1) + fr(1, 1);
+    const bU = U(o.bw || 12), bV = V(o.bw || 12), gU = U(3), gV = V(3);
+    s += `<path d="${quad(-1, -1, 1, 1)}" fill="${c.b}"/>`;
+    // the border motif, round the band
+    const bm = (u, v) => o.style === "persian" ? dia(u, v, 3.6, c.m) + dia(u, v, 1.6, c.e) : step(u, v, 4.2, c.a);
+    for (let i = 0; i < 13; i++) { const u = -1 + bU / 2 + (2 - bU) * (i + .5) / 13; s += bm(u, -1 + bV / 2) + bm(u, 1 - bV / 2); }
+    for (let i = 0; i < 5; i++) { const v = -1 + bV + (2 - 2 * bV) * (i + .5) / 5; s += bm(-1 + bU / 2, v) + bm(1 - bU / 2, v); }
+    s += `<path d="${quad(-1 + bU, -1 + bV, 1 - bU, 1 - bV)}" fill="${c.g}"/><path d="${quad(-1 + bU + gU, -1 + bV + gV, 1 - bU - gU, 1 - bV - gV)}" fill="${c.f}"/>`;
+    const fu = 1 - bU - gU, fv = 1 - bV - gV;
+    if (o.style === "persian") {
+      // corner spandrels, a lobed central medallion with its pendants, little flowers in the field
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { s += `<path d="${poly([[a * fu, b * fv], [a * (fu - U(30)), b * fv], [a * (fu - U(18)), b * (fv - V(8))], [a * (fu - U(8)), b * (fv - V(18))], [a * fu, b * (fv - V(30))]])}" fill="${c.m}"/>`; });
+      const R = 34, lob = (r, fill) => { const pts = []; for (let k = 0; k < 32; k++) { const ang = k / 32 * Math.PI * 2, rr = r * (1 + .1 * Math.cos(ang * 8)); pts.push([U(rr * Math.cos(ang)), V(rr * Math.sin(ang))]); } return `<path d="${poly(pts)}" fill="${fill}"/>`; };
+      s += dia(0, -V(R + 10), 8, c.m) + dia(0, V(R + 10), 8, c.m) + lob(R, c.m) + lob(R * .72, c.e) + lob(R * .52, c.a);
+      if (o.motif === "crescent") { const pts = []; for (let k = 0; k <= 20; k++) { const ang = -Math.PI / 2 + k / 20 * Math.PI; pts.push([U(-15 * Math.cos(ang) + 2), V(15 * Math.sin(ang))]); } for (let k = 20; k >= 0; k--) { const ang = -Math.PI / 2 + k / 20 * Math.PI; pts.push([U(-8 * Math.cos(ang) + 2), V(13 * Math.sin(ang))]); } s += `<path d="${poly(pts)}" fill="${c.e}"/>`; }
+      else if (o.motif === "sun" || o.motif === "star") { const n = o.motif === "sun" ? 12 : 5, pts = []; for (let k = 0; k < n * 2; k++) { const ang = -Math.PI / 2 + k * Math.PI / n, rr = k % 2 ? (o.motif === "sun" ? 11 : 7) : (o.motif === "sun" ? 16 : 17); pts.push([U(rr * Math.cos(ang)), V(rr * Math.sin(ang))]); } s += `<path d="${poly(pts)}" fill="${c.e}"/>`; }
+      else s += dia(0, 0, 10, c.e) + dia(0, 0, 5, c.m);
+      [[-.55, -.45], [.55, -.45], [-.55, .45], [.55, .45], [-.75, 0], [.75, 0]].forEach(([u, v]) => { s += dia(u * fu, v * fv, 5, c.a) + dia(u * fu, v * fv, 2, c.e); });
+    } else if (o.style === "runner") {
+      // a flatweave: three bands of small diamonds across, wavy lines between
+      [-.5, 0, .5].forEach((v, j) => { for (let i = 0; i < 9; i++) { const u = -fu + (2 * fu) * (i + .5) / 9; s += dia(u, v * fv, j === 1 ? 7 : 5, j === 1 ? c.m : c.a) + (j === 1 ? dia(u, v * fv, 3, c.e) : ""); } });
+      [-.25, .25].forEach((v) => { let pts = ""; for (let i = 0; i <= 24; i++) { const u = -fu + 2 * fu * i / 24; pts += (i ? " L" : "M") + P(u, v * fv + V(i % 2 ? 2 : -2)); } s += `<path d="${pts}" fill="none" stroke="${c.e}" stroke-width="1.4" stroke-linejoin="round"/>`; });
+    } else {
+      // kilim: three big stepped lozenges in a row, rows of small hooks above and below
+      const n = o.n || 3; for (let i = 0; i < n; i++) { const u = -fu + 2 * fu * (i + .5) / n, r = Math.min(26, W2 * fu / n * .8);
+        s += step(u, 0, r, c.m) + step(u, 0, r * .62, c.a) + step(u, 0, r * .3, c.e); }
+      [-.72, .72].forEach((v) => { for (let i = 0; i < 2 * n + 2; i++) { const u = -fu + 2 * fu * (i + .5) / (2 * n + 2); s += dia(u, v * fv, 4, c.m); } });
+    }
+    // the weave: faint weft lines across, and a soft shade on the far half
+    for (let k = 1; k < 14; k++) { const v = -1 + k * 2 / 14; s += `<path d="M${P(-1, v)} L${P(1, v)}" stroke="#3a2a1a" stroke-width=".9" opacity=".07"/>`; }
+    s += `<path d="${quad(-1, -1, 1, -.2)}" fill="#3a2a1a" opacity=".05"/><path d="${quad(-1, -1, 1, 1)}" fill="none" ${S(1.6)}/>`;
+    return s;
+  }
+  // a round braided rag rug lying on the floor: rounds of plait wound out from the middle, cols = [c, darker] pairs
+  function braidRug(cx, cy, rx, ry, cols, n = 9) {
+    let s = rugShadow(cx, cy + ry * .25, rx * .98, ry * .9, .14);
+    const seq = [0, 0, 1, 2, 2, 1, 0, 2, 1, 0, 1];
+    for (let i = 0; i < n; i++) { const k = 1 - i / n, [c, d] = cols[seq[i % seq.length]], a = rx * k, b = ry * k, w = rx / n;
+      s += `<ellipse cx="${cx}" cy="${cy}" rx="${n1(a)}" ry="${n1(b)}" fill="${c}"${i === 0 ? ` ${S(1.6)}` : ""}/>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${n1(a - w / 2)}" ry="${n1(Math.max(.8, b - w / 2 * ry / rx))}" fill="none" stroke="${d}" stroke-width="${n1(w * .55)}" stroke-dasharray="${n1(w * .3)} ${n1(w * .36)}" opacity=".8"/>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${n1(a - w)}" ry="${n1(Math.max(.6, b - w * ry / rx))}" fill="none" stroke="#3a2a1a" stroke-width=".8" opacity=".18"/>`; }
+    return s + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" ${S(1.6)}/>`;
+  }
+  // rug({ style, ... }): style "kilim" | "persian" | "runner" -> rugW, "braided" -> braidRug; missing colours come from
+  // P.rugs.slate (woven) or P.rugs.braid (braided)
+  function rug(o) {
+    if (o.style === "braided") return braidRug(o.cx, o.cy, o.rx, o.ry || o.rx * .32, o.cols || RP.rugs.braid, o.n || 9);
+    const wn = o.wNear || o.w || 200, wf = o.wFar || wn * .8;
+    return rugW(Object.assign({}, o, { pal: Object.assign({}, RP.rugs.slate, o.pal || {}) }), o.cx, o.cy, wf, wn, o.h || wn * .3);
+  }
+  const refined = { P: RP, ivy, fern, hangingBasket, lightShaft, dimCorner, contactShadow, rug };
 
   window.COZY_ROOMS = {
     KEY, INK, C, S, ICON, uid, found, plush, cast, shelf, spot, wall, floor, wallSlot, floorSlot, WALLS, FLOORS, sound, refined,
