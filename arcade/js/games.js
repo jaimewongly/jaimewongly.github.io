@@ -433,8 +433,8 @@ window.ARCADE_GAMES = [
     blurb: "Wrap the sheet into parcels, one stamp each.", color: "#b8d8f8", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("parcel-post.v1") || {};
-      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : Number(l) > 0 ? Number(l) : 0), 0) // sheets + Endless
-        + s.size(d.daily);
+      // endless only since 2026-12-27: wins counts every sheet ever wrapped (an older save: its sheets, Endless and Daily)
+      const n = typeof d.wins === "number" ? d.wins : s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : Number(l) > 0 ? Number(l) : 0), 0) + s.size(d.daily);
       const times = s.vals(d.best).filter((t) => t > 0);
       return {
         stats: [n && `📦 ${n} sheet${n === 1 ? "" : "s"} wrapped`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],

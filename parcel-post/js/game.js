@@ -3,25 +3,44 @@
   "use strict";
   const SIZES = [5, 7, 9, 12], DIFFS = ["easy", "medium", "hard"];
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
-  const SHEETS = 50; // numbered sheets per size and difficulty
   const KEY = "parcel-post.v1";
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = id => document.getElementById(id);
   const O = ART.O;
 
   // ---------- saved state ----------
-  const blank = () => ({ cur: { n: 5, diff: "easy" }, mode: "sheets", games: {}, best: {}, solved: {}, daily: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
+  const blank = () => ({ cur: { n: 5, diff: "easy" }, games: {}, best: {}, solved: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
-  S.opts = Object.assign(blank().opts, S.opts || {});
-  if (!["sheets", "endless", "daily"].includes(S.mode)) S.mode = "sheets";
-  ["games", "best", "solved", "daily"].forEach(k => { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+  if (!S || typeof S !== "object" || Array.isArray(S)) S = blank();
+  S.opts = Object.assign(blank().opts, S.opts && typeof S.opts === "object" ? S.opts : {});
+  ["games", "best", "solved"].forEach(k => { if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = {}; });
   if (!S.cur || !SIZES.includes(S.cur.n) || !DIFFS.includes(S.cur.diff)) S.cur = blank().cur;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
+  // endless only now (Jaime, 2026-12-27: no numbered sheets or daily in games that make their own puzzles): an old
+  // save's sheet and daily progress is let go quietly. Its endless sheets, counts and best times stay, a numbered
+  // sheet's best time joins the endless best for its size and difficulty, and every sheet ever wrapped still counts.
+  {
+    let old = false;
+    const count = l => Array.isArray(l) ? l.length : Number(l) > 0 ? Number(l) : 0;
+    if (typeof S.wins !== "number" || !(S.wins >= 0)) {
+      S.wins = Object.values(S.solved).reduce((a, l) => a + count(l), 0) + (S.daily && typeof S.daily === "object" ? Object.keys(S.daily).length : 0);
+      old = true;
+    }
+    for (const k of ["mode", "daily"]) if (k in S) { delete S[k]; old = true; }
+    for (const k of Object.keys(S.games)) if (!k.startsWith("endless-")) { delete S.games[k]; old = true; }
+    for (const k of Object.keys(S.solved)) if (!k.startsWith("endless-")) { delete S.solved[k]; old = true; }
+    for (const k of Object.keys(S.best)) {
+      if (k.startsWith("endless-")) continue;
+      const t = S.best[k], e = "endless-" + k;
+      if (/^\d+-(easy|medium|hard)$/.test(k) && Number(t) > 0 && !(S.best[e] > 0 && S.best[e] <= t)) S.best[e] = t;
+      delete S.best[k]; old = true;
+    }
+    if (old) save();
+  }
   SND.set(S.opts.sound);
 
   // ---------- making puzzles (in a Web Worker when we can) ----------
-  const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   let worker = null, reqId = 0;
   const waiting = new Map(), made = new Map();
   try {
@@ -39,29 +58,17 @@
     }
     return new Promise(res => setTimeout(() => res(done(ParcelGen.generate(n, diff, seed))), 20));
   }
-  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  // the daily sheet: 9x9, Medium on weekdays and Hard at the weekend
-  const dailySpec = () => { const wd = new Date().getDay(); return { n: 9, diff: wd === 0 || wd === 6 ? "hard" : "medium" }; };
 
   // ---------- current game ----------
-  let n, diff, idx, puz, parcels, hist, elapsed, done, gameKey, loadToken = 0;
-  // the day the Daily on screen belongs to: fixed when the sheet is loaded, so a sheet started before
-  // midnight and finished after it is still filed under the day it was dealt for
-  let dailyKey = null;
+  let n, diff, puz, parcels, hist, elapsed, done, gameKey, loadToken = 0;
   let clueAt = []; // cell -> clue index, or -1
   let cs = 48, pad = 8;
-  const mode = () => S.mode;
   const comboKey = () => n + "-" + diff;
-  function keyFor() {
-    if (mode() === "daily") return "daily-" + dailyKey;
-    return (mode() === "endless" ? "endless-" : "sheet-") + comboKey();
-  }
+  const keyFor = () => "endless-" + comboKey();
 
   async function loadGame(nn, dd, force) {
-    dailyKey = mode() === "daily" ? today() : null;
-    if (dailyKey) { const d = dailySpec(); nn = d.n; dd = d.diff; }
     n = nn; diff = dd;
-    if (mode() !== "daily") S.cur = { n, diff };
+    S.cur = { n, diff };
     gameKey = keyFor();
     const saved = S.games[gameKey];
     // a saved sheet is only used when it's whole, so a damaged save can't stop the game
@@ -75,28 +82,14 @@
     clearFx();
     $("win").hidden = true;
     if (usable && !(saved.done && force !== "keep")) {
-      idx = Number.isInteger(saved.idx) ? saved.idx : 0; puz = saved.p; parcels = saved.parcels; hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; done = !!saved.done;
+      puz = saved.p; parcels = saved.parcels; hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; done = !!saved.done;
     } else {
-      let seed;
-      if (dailyKey) { idx = 0; seed = hash("daily-" + dailyKey); }
-      else if (mode() === "endless") { idx = -1; seed = force === "same" && puz ? puz.seed : (Math.random() * 4294967296) >>> 0; }
-      else { idx = typeof force === "number" ? force : nextUnsolved(saved && Number.isInteger(saved.idx) ? saved.idx : -1); seed = hash("sheet-" + n + "-" + diff + "-" + idx); }
-      const day = dailyKey;
+      const seed = force === "same" && puz ? puz.seed : (Math.random() * 4294967296) >>> 0;
       $("loading").hidden = false;
       const p = await makePuzzle(n, diff, seed);
       if (token !== loadToken) return;
       $("loading").hidden = true;
       puz = p; parcels = []; hist = []; elapsed = 0; done = false;
-      const daily = day && S.daily[day];
-      if (whole(daily) && wraps(p, daily.parcels)) { parcels = daily.parcels; done = true; elapsed = daily.time || 0; }
-      else if (daily) {
-        // a result that doesn't fit today's sheet was filed under the wrong day (a Daily started before
-        // midnight and finished after). Hand it back to the day it was played for, and let today be played.
-        const same = JSON.stringify(daily.parcels);
-        const home = Object.keys(S.games).find(k => k.startsWith("daily-") && k !== "daily-" + day && S.games[k] && S.games[k].done && JSON.stringify(S.games[k].parcels) === same);
-        if (home && !S.daily[home.slice(6)]) S.daily[home.slice(6)] = daily;
-        delete S.daily[day];
-      }
     }
     $("loading").hidden = true;
     clueAt = Array(n * n).fill(-1);
@@ -127,15 +120,9 @@
     return true;
   }
 
-  function nextUnsolved(after) {
-    const solved = new Set(S.solved[comboKey()] || []);
-    for (let s = 1; s <= SHEETS; s++) { const i = (after + s + SHEETS) % SHEETS; if (!solved.has(i)) return i; }
-    return (after + 1 + SHEETS) % SHEETS;
-  }
-
   function persist() {
     if (!puz) return;
-    S.games[gameKey] = { idx, p: puz, parcels, hist: hist.slice(-200), time: Math.round(elapsed), done };
+    S.games[gameKey] = { p: puz, parcels, hist: hist.slice(-200), time: Math.round(elapsed), done };
     save();
   }
 
@@ -295,22 +282,13 @@
     b.setAttribute("aria-label", `Puzzle sheet, ${n} by ${n}, ${parcels.length} parcels wrapped`);
   }
 
+  // the top: just the size and the difficulty (endless only, like Little Constellations)
   function renderChrome() {
-    const daily = mode() === "daily";
-    $("modes").innerHTML = [["sheets", HOUSE_ICONS.svg("envelope") + " Sheets", "Ready-made"], ["endless", HOUSE_ICONS.svg("endless") + " Endless", "New every time"], ["daily", HOUSE_ICONS.svg("daily") + " Daily", S.daily[today()] ? "Done today " + HOUSE_ICONS.svg("check") : "One a day"]]
-      .map(([m, l, ds]) => `<button class="pm-card${mode() === m ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${mode() === m}"><span class="nm">${l}</span><span class="ds">${ds}</span></button>`).join("");
-    $("size-row").hidden = $("diff-row").hidden = daily;
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
-    $("diffs").innerHTML = DIFFS.map(d => {
-      const all = (S.solved[n + "-" + d] || []).length >= SHEETS;
-      return `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}${all && mode() === "sheets" ? '<span class="done"></span>' : ""}</button>`;
-    }).join("");
+    $("diffs").innerHTML = DIFFS.map(d => `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
     const bk = bestKey();
     $("best").textContent = S.best[bk] ? fmt(S.best[bk]) : "–";
-    if (daily) { $("num-lbl").textContent = "today"; $("num").textContent = `${n}×${n} ${DIFF_NAME[diff]}`; }
-    else if (mode() === "endless") { $("num-lbl").textContent = "wrapped"; $("num").textContent = String((S.solved["endless-" + comboKey()] || 0)); }
-    else { $("num-lbl").textContent = "sheet"; $("num").textContent = `${idx + 1} of ${SHEETS}`; }
-    $("new-btn").textContent = daily ? "Practice sheet" : "New sheet";
+    $("num").textContent = String(Number(S.solved[bk]) || 0);
     $("undo-btn").disabled = !hist.length || done;
     $("restart-btn").disabled = (!parcels.length && !hist.length) || done;
     const sb = $("sound-btn");
@@ -319,7 +297,7 @@
     sb.setAttribute("aria-label", S.opts.sound ? "Sound on" : "Sound off");
     sb.classList.toggle("muted", !S.opts.sound);
   }
-  const bestKey = () => mode() === "daily" ? "daily" : (mode() === "endless" ? "endless-" : "") + comboKey();
+  const bestKey = () => "endless-" + comboKey();
 
   // ---------- changing parcels ----------
   // pick a paper colour no neighbouring parcel uses
@@ -653,9 +631,8 @@
     const bk = bestKey(), prev = S.best[bk];
     const isBest = !prev || t < prev;
     if (isBest) S.best[bk] = t;
-    if (mode() === "sheets") { const L = S.solved[comboKey()] || (S.solved[comboKey()] = []); if (!L.includes(idx)) L.push(idx); }
-    else if (mode() === "endless") S.solved["endless-" + comboKey()] = (S.solved["endless-" + comboKey()] || 0) + 1;
-    else S.daily[dailyKey || today()] = { time: t, parcels };
+    S.solved[bk] = (Number(S.solved[bk]) || 0) + 1;
+    S.wins = (S.wins || 0) + 1;   // every sheet ever wrapped (read by the Arcade page)
     persist();
     renderChrome();
     showTime();
@@ -740,11 +717,9 @@
   const bowPiece = () => `<svg viewBox="-28 -21 56 44" xmlns="http://www.w3.org/2000/svg">${ART.bow(0, 0, 1)}</svg>`;
   function showCard(t, beat, first) {
     $("win-mabel").innerHTML = ART.camel("cheer", { happy: true });
-    $("win-title").textContent = mode() === "daily" ? "Today's sheet is wrapped!" : "All wrapped up!";
-    $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]}${mode() === "endless" ? " · Endless" : mode() === "daily" ? " · Daily" : ""}`;
+    $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]}`;
     $("win-time").textContent = fmt(t);
     $("win-best").innerHTML = beat ? HOUSE_ICONS.svg("star") + " New best time!" : first ? HOUSE_ICONS.svg("star") + " Your first one!" : "best " + fmt(S.best[bestKey()]);
-    $("next-btn").textContent = mode() === "daily" ? "Practice sheet →" : "Next sheet →";
     $("win").hidden = false;
     placeCard();
     $("next-btn").focus();
@@ -769,8 +744,7 @@
   $("win").addEventListener("click", e => { if (e.target === $("win")) admire(); });
   $("next-btn").addEventListener("click", () => {
     $("win").hidden = true;
-    if (mode() === "daily") { S.mode = "endless"; save(); loadGame(S.cur.n, S.cur.diff, "new"); return; }
-    loadGame(n, diff, mode() === "endless" ? "new" : nextUnsolved(idx));
+    loadGame(n, diff, "new");
   });
 
   // ---------- modals ----------
@@ -857,19 +831,9 @@
   // ---------- wiring ----------
   $("sizes").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b && +b.dataset.n !== n) loadGame(+b.dataset.n, diff); });
   $("diffs").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b && b.dataset.d !== diff) loadGame(n, b.dataset.d); });
-  $("modes").addEventListener("click", e => {
-    const b = e.target.closest("[data-m]");
-    if (!b || b.dataset.m === S.mode) return;
-    S.mode = b.dataset.m; save();
-    const c = S.cur && SIZES.includes(S.cur.n) && DIFFS.includes(S.cur.diff) ? S.cur : { n: 5, diff: "easy" };
-    loadGame(c.n, c.diff);
-  });
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", restart);
-  $("new-btn").addEventListener("click", () => {
-    if (mode() === "daily") { S.mode = "endless"; save(); loadGame(S.cur.n, S.cur.diff, "new"); return; }
-    loadGame(n, diff, mode() === "endless" ? "new" : nextUnsolved(idx));
-  });
+  $("new-btn").addEventListener("click", () => loadGame(n, diff, "new"));
   $("help-btn").addEventListener("click", () => openModal($("help")));
   $("settings-btn").addEventListener("click", () => openModal($("settings")));
 
