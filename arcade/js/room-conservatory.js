@@ -113,6 +113,26 @@
   };
   // ---------- foliage helpers: real leaves, never round blobs (Jaime hates circle foliage) ----------
   // leafy(cx, cy, rx, ry, fill, seed, dark): a far tree or bush as an uneven outline of pointed leaf tips
+  // bush(x, y, r, seed, dusk): a garden bush with depth: a dark back mass, the main mass, a shaded underside, two lit
+  // masses on the sun (upper left) side with leaf strokes, and a few single lit leaves on the edge. Never a flat blob.
+  function bush(x, y, r, seed, dusk) {
+    const t = dusk ? ["#3c4834", "#4f5e46", "#62704f", "#7d8a62"] : ["#3c5f36", "#4f7a45", "#679253", "#8fb46c"];
+    const lf = (lx, ly, ang, l, c) => `<path d="M0,0 C${(l * .3).toFixed(1)},${(-l * .3).toFixed(1)} ${(l * .7).toFixed(1)},${(-l * .3).toFixed(1)} ${l.toFixed(1)},0 C${(l * .7).toFixed(1)},${(l * .3).toFixed(1)} ${(l * .3).toFixed(1)},${(l * .3).toFixed(1)} 0,0Z" transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${ang.toFixed(0)})" fill="${c}"/>`;
+    // the silhouette (leaf-tipped, never round), with a darker back mass to its right for depth
+    let s = leafy(x + r * .3, y + r * .05, r * .85, r * .78, t[0], seed + 11) + leafy(x, y, r, r * .9, t[1], seed);
+    // leaves all over it, pointing outward: shade tones low and right, mid tones in the middle, lit tones upper left
+    let k = seed * 97 + 13;
+    const rnd = () => (k = (k * 9301 + 49297) % 233280) / 233280;
+    const n = Math.round(r * 1.5);
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * .82, lx = x + Math.cos(a) * r * d, ly = y + Math.sin(a) * r * .88 * d;
+      const light = -(Math.cos(a) * .7 + Math.sin(a) * .7) * d + (rnd() - .5) * .5;
+      const c = light > .35 ? t[3] : light > -.05 ? t[2] : light > -.4 ? t[1] : t[0];
+      s += lf(lx, ly, a * 57.3 + (rnd() - .5) * 50, Math.max(6, r * (.2 + rnd() * .1)), c);
+    }
+    // the ground under it: a soft shade where it meets the field
+    return `<path d="M${(x - r * .9).toFixed(1)},${(y + r * .78).toFixed(1)} Q${x},${(y + r * .98).toFixed(1)} ${(x + r * 1.1).toFixed(1)},${(y + r * .74).toFixed(1)}" fill="none" stroke="#3a2a1a" stroke-opacity=".18" stroke-width="${Math.max(3, r * .14).toFixed(1)}" stroke-linecap="round"/>` + s;
+  }
   function leafy(cx, cy, rx, ry, fill, seed = 1, dark) {
     const n = Math.max(9, Math.round((rx + ry) / 3)), pts = [];
     for (let i = 0; i < n; i++) {
@@ -222,27 +242,34 @@
   })[id] || { L: palm(A), Rt: citrusTree("#e8a33a", A), hang: "fern" };
 
   // ---------- the lanterns hanging from the roof ribs ----------
-  function lantern(id, x, y, lit) {
+  // an iron S-hook over a bar at (x, top): the lantern's string hangs from it
+  const hookAt = (x, top) => `<path d="M${x - 3.4},${top + 1.5} C${x - 3.4},${top - 4.5} ${x + 3.4},${top - 4.5} ${x + 3.4},${top + 1.5}" fill="none" stroke="#4a4a48" stroke-width="1.8" stroke-linecap="round"/>` +
+    `<path d="M${x + 3.4},${top + 1.5} C${x + 3.4},${top + 4} ${x},${top + 4} ${x},${top + 6}" fill="none" stroke="#4a4a48" stroke-width="1.5" stroke-linecap="round"/>`;
+  // lantern(id, x, y, lit, top): hung from a bar at y = top (default 30 above), its hook on the bar
+  function lantern(id, x, y, lit, top = y - 30) {
+    return hookAt(x, top) + lanternBody(id, x, y, lit, top + 5);
+  }
+  function lanternBody(id, x, y, lit, top) {
     const glow = lit ? `<circle cx="${x}" cy="${y + 14}" r="22" fill="${SUN}" opacity=".25"/>` : "";
     if (id === "paper") {
       const f = ["#d9574a", "#e8a33a", "#c98478"][Math.round(x) % 3];
-      return glow + `<path d="M${x},${y - 30} V${y}" stroke="#6a4a34" stroke-width="1.2"/><rect x="${x - 6}" y="${y - 2}" width="12" height="4" fill="#4a4a48"/>` +
+      return glow + `<path d="M${x},${top} V${y}" stroke="#6a4a34" stroke-width="1.2"/><rect x="${x - 6}" y="${y - 2}" width="12" height="4" fill="#4a4a48"/>` +
         `<ellipse cx="${x}" cy="${y + 14}" rx="13" ry="14" fill="${lit ? "#f0b860" : f}" ${S(1.6)}/><path d="M${x - 12},${y + 9} Q${x},${y + 5} ${x + 12},${y + 9} M${x - 12},${y + 19} Q${x},${y + 23} ${x + 12},${y + 19}" fill="none" stroke="${DIM}" stroke-opacity=".22" stroke-width="1.2"/>` +
         `<rect x="${x - 6}" y="${y + 27}" width="12" height="4" fill="#4a4a48"/><path d="M${x},${y + 31} V${y + 40}" stroke="#d4a843" stroke-width="2"/>`;
     }
-    if (id === "brass") return glow + `<path d="M${x},${y - 30} V${y}" stroke="#6a6a66" stroke-width="1.2"/><path d="M${x - 8},${y + 4} L${x},${y - 2} L${x + 8},${y + 4}Z" fill="#c9a050" ${S(1.4)}/>` +
+    if (id === "brass") return glow + `<path d="M${x},${top} V${y}" stroke="#6a6a66" stroke-width="1.2"/><path d="M${x - 8},${y + 4} L${x},${y - 2} L${x + 8},${y + 4}Z" fill="#c9a050" ${S(1.4)}/>` +
       `<rect x="${x - 8}" y="${y + 4}" width="16" height="20" fill="${lit ? "#f6d890" : "#e8f2ee"}" ${S(1.4)}/><path d="M${x},${y + 4} V${y + 24}" stroke="#a8823a" stroke-width="1.4"/><rect x="${x - 10}" y="${y + 24}" width="20" height="4" fill="#c9a050" ${S(1.4)}/>` +
       `<rect x="${x - 2}" y="${y + 12}" width="4" height="8" fill="${lit ? "#e8a33a" : "#efe4cc"}"/>`;
-    if (id === "globes") return glow + `<path d="M${x},${y - 30} V${y + 2}" stroke="#6a6a66" stroke-width="1.2"/><rect x="${x - 4}" y="${y}" width="8" height="5" fill="#a8823a" ${S(1.2)}/>` +
+    if (id === "globes") return glow + `<path d="M${x},${top} V${y + 2}" stroke="#6a6a66" stroke-width="1.2"/><rect x="${x - 4}" y="${y}" width="8" height="5" fill="#a8823a" ${S(1.2)}/>` +
       `<circle cx="${x}" cy="${y + 15}" r="10" fill="${lit ? "#f6d890" : "#e2eee8"}" ${S(1.4)}/><path d="M${x - 5},${y + 10} a6,6 0 0 1 5,-3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>`;
     if (id === "star") {
       // a brass-framed star lantern with pierced points
       const pts = Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8 - Math.PI / 2, r = i % 2 ? 6 : 14; return `${(x + Math.cos(a) * r).toFixed(1)},${(y + 16 + Math.sin(a) * r).toFixed(1)}`; }).join(" ");
-      return glow + `<path d="M${x},${y - 30} V${y + 2}" stroke="#6a6a66" stroke-width="1.2"/><polygon points="${pts}" fill="${lit ? "#f6d890" : "#e6cc96"}" ${S(1.4)}/><circle cx="${x}" cy="${y + 16}" r="4" fill="${lit ? "#e8a33a" : "#c9a050"}" ${S(1)}/>`;
+      return glow + `<path d="M${x},${top} V${y + 2}" stroke="#6a6a66" stroke-width="1.2"/><polygon points="${pts}" fill="${lit ? "#f6d890" : "#e6cc96"}" ${S(1.4)}/><circle cx="${x}" cy="${y + 16}" r="4" fill="${lit ? "#e8a33a" : "#c9a050"}" ${S(1)}/>`;
     }
     if (id === "lotus") {
       const f = lit ? "#f6d0b0" : "#e3b8b0";
-      return glow + `<path d="M${x},${y - 30} V${y + 2}" stroke="#6a4a34" stroke-width="1.2"/>` + [-50, -25, 0, 25, 50].map((r) => `<path transform="rotate(${r} ${x} ${y + 26})" d="M${x},${y + 26} C${x - 8},${y + 16} ${x - 6},${y + 6} ${x},${y + 2} C${x + 6},${y + 6} ${x + 8},${y + 16} ${x},${y + 26}Z" fill="${r ? f : "#efe4cc"}" ${S(1.2)}/>`).join("") +
+      return glow + `<path d="M${x},${top} V${y + 2}" stroke="#6a4a34" stroke-width="1.2"/>` + [-50, -25, 0, 25, 50].map((r) => `<path transform="rotate(${r} ${x} ${y + 26})" d="M${x},${y + 26} C${x - 8},${y + 16} ${x - 6},${y + 6} ${x},${y + 2} C${x + 6},${y + 6} ${x + 8},${y + 16} ${x},${y + 26}Z" fill="${r ? f : "#efe4cc"}" ${S(1.2)}/>`).join("") +
         `<path d="M${x - 12},${y + 26} Q${x},${y + 32} ${x + 12},${y + 26}" fill="${G2}" ${S(1.2)}/><path d="M${x},${y + 30} V${y + 38}" stroke="#d4a843" stroke-width="2"/>`;
     }
     return "";
@@ -338,15 +365,17 @@
 
   // ---------- the glass house ----------
   const MULL = [8, 72, 136, 195, 254, 318, 382];
+  const purY = (x) => { const t = x / 390; return 44 - 20 * t * (1 - t); };
   function glasshouse(fr, wl, wx, A) {
     const dusk = wx.id === "dusk", sky = dusk ? "#d9b8a8" : wx.id === "rain" ? "#c9d4d4" : "#dcece8", far = dusk ? "#8a8a78" : "#9fbf98", near = dusk ? "#6a7a5e" : "#7d9a64";
     let s = `<rect width="${W}" height="${KNEE}" fill="${sky}"/>`;
     if (dusk) s += `<path d="M0,180 H${W} V${KNEE} H0Z" fill="#e8c49a" opacity=".6"/><circle cx="300" cy="230" r="24" fill="#f0d0a0" opacity=".8"/>`;
     // the garden outside: far trees, a hedge, the windmill's sails far off (the zone's own windmill)
     s += `<path d="M0,250 C40,226 70,240 100,230 C140,214 170,236 210,226 C250,214 300,232 330,222 C360,214 380,226 ${W},222 V${KNEE} H0Z" fill="${far}"/>` +
-      `<g transform="translate(300 214)"><path d="M-7,0 L-4,-28 H4 L7,0Z" fill="${dusk ? "#a89a8a" : "#e6dcc4"}" ${S(1.2)}/><path d="M-5,-28 Q0,-35 5,-28Z" fill="${dusk ? "#7a6a5a" : "#a8743f"}" ${S(1)}/><path d="M-2,0 V-6 Q0,-8 2,-6 V0" fill="${dusk ? "#6a5a4a" : "#8a5a3a"}"/>` +
+      `<path d="M270,236 C282,222 318,222 330,236Z" fill="${dusk ? "#9a9a86" : "#b2cca8"}"/><path d="M298,232 C294,242 300,250 292,262 H306 C310,250 304,242 302,232Z" fill="${dusk ? "#b0a898" : "#d9cfb2"}" opacity=".85"/>` +
+      `<ellipse cx="300" cy="231" rx="11" ry="2.2" fill="#3a2a1a" opacity=".2"/><g transform="translate(300 230)"><rect x="-9" y="-2" width="18" height="3" rx="1" fill="${dusk ? "#7a6a5a" : "#a8743f"}"/><path d="M-7,0 L-4,-28 H4 L7,0Z" fill="${dusk ? "#a89a8a" : "#e6dcc4"}" ${S(1.2)}/><path d="M-5,-28 Q0,-35 5,-28Z" fill="${dusk ? "#7a6a5a" : "#a8743f"}" ${S(1)}/><path d="M-2,0 V-6 Q0,-8 2,-6 V0" fill="${dusk ? "#6a5a4a" : "#8a5a3a"}"/>` +
         `<g class="${A}cv-sails">${[0, 90, 180, 270].map((r) => `<g transform="translate(0 -30) rotate(${r + 45})"><path d="M0,0 V-20" stroke="${dusk ? "#7a6a5a" : "#8a5a3a"}" stroke-width="1.6"/><rect x="0.8" y="-20" width="5" height="16" fill="${dusk ? "#c9bfb0" : "#efe4cc"}" opacity=".9" stroke="${dusk ? "#7a6a5a" : "#8a5a3a"}" stroke-width=".8"/><path d="M.8,-15 H5.8 M.8,-10 H5.8" stroke="${dusk ? "#7a6a5a" : "#8a5a3a"}" stroke-width=".6"/></g>`).join("")}</g></g>` +
-      [[30, 220, 46, 1], [110, 238, 34, 2], [250, 236, 30, 3], [372, 210, 50, 4]].map(([x, y, r, k]) => leafy(x, y, r, r * .9, dusk ? "#5a6a50" : "#5d8a50", k) + leafy(x + r * .35, y + r * .3, r * .7, r * .6, dusk ? "#4f5e46" : "#4f7a45", k + 5, dusk ? "#44523c" : "#456b3c")).join("") +
+      [[30, 220, 46, 1], [110, 238, 34, 2], [250, 236, 30, 3], [372, 210, 50, 4]].map(([x, y, r, k]) => bush(x, y, r, k, dusk)).join("") +
       `<path d="M0,290 C30,276 60,284 90,278 C130,270 160,286 200,280 C240,272 280,288 320,280 C350,274 370,282 ${W},280 V${KNEE} H0Z" fill="${near}"/>`;
     if (!dusk) s += `<g class="${A}cv-cloud"><path d="M40,60 c0,-8 10,-10 14,-5 c3,-8 17,-7 17,1 c6,0 6,8 1,8 h-28 c-6,0 -6,-4 -4,-4z" fill="#f2f6f2"/><path d="M200,110 c0,-6 8,-8 11,-4 c2,-6 13,-5 13,1 c5,0 5,6 1,6 h-22 c-5,0 -5,-3 -3,-3z" fill="#f2f6f2"/></g>`;
     // the glass itself: a pale tint, a few gleams
@@ -471,7 +500,7 @@
 
   const potShape = pot;   // (the activity keeps its chosen pot in a variable named pot)
   function openPotting(host) {
-    const api = host.api, reduced = host.reduced, snd = host.sound, timers = [], fr = host.pick("frame"), wl = host.pick("wall"), lnp = host.pick("lanterns"), st = host.pick("stuffy");
+    const api = host.api, reduced = host.reduced, snd = host.sound, timers = [], fr = host.pick("frame"), wl = host.pick("wall"), lnp = host.pick("lanterns"), st = host.pick("stuffy"), wx = host.pick("weather") || { id: "sun" }, dusk = wx.id === "dusk";
     const later = (f, ms) => timers.push(setTimeout(f, reduced ? Math.min(ms, 120) : ms));
     let step = "pot", pot = null, soil = 0, plant = null, grown = 0, busy = false;
     host.el.innerHTML = `<style>.pb-hint{margin:6px 4px 0;text-align:center;font-size:15px;font-weight:900;color:var(--ink);min-height:20px}` +
@@ -490,13 +519,13 @@
       `<p class="pb-hint" id="pb-hint" aria-live="polite"></p><div class="pb-row"><div class="pb-box" id="pb-box"><svg class="pb-svg" id="pb-svg" role="img" aria-label="The potting bench, close up"></svg></div>` +
       `<div class="pb-opts" id="pb-opts" role="group" aria-label="Choices"></div></div>`;
     const $ = (id) => host.el.querySelector("#" + id), svg = $("pb-svg"), hint = (t) => { $("pb-hint").textContent = t; };
-    const BENCH = 380, PX = 195, PK = 2.6, canHome = "translate(352px,380px) rotate(0deg)", trHome = "translate(70px,360px) rotate(0deg)";
+    const BENCH = 380, PX = 195, PK = 2.6, canHome = "translate(352px,380px) rotate(0deg)", trHome = "translate(104px,377px) rotate(55deg)";
     function scene() {
       // the glass wall and the garden behind run tall and wide, so any screen shape shows more glass house, never a bare band
-      let s = `<rect x="-300" y="-300" width="990" height="${BENCH + 300}" fill="#dcece8"/>` +
-        `<path d="M-300,250 C-200,226 -100,240 0,230 C80,214 170,236 230,226 C300,214 380,232 450,222 C560,214 640,226 690,222 V${BENCH} H-300Z" fill="#9fbf98"/>` +
-        [[-120, 230, 50], [30, 236, 40], [240, 230, 34], [400, 220, 54], [560, 230, 44]].map(([x, y, r], k) => leafy(x, y, r, r * .9, "#5d8a50", k + 1) + leafy(x + r * .35, y + r * .3, r * .7, r * .6, "#4f7a45", k + 6, "#456b3c")).join("") +
-        `<path d="M-300,290 C-200,276 -60,284 60,278 C160,270 260,288 360,280 C460,274 560,282 690,280 V${BENCH} H-300Z" fill="#7d9a64"/><rect x="-300" y="-300" width="990" height="${BENCH + 300}" fill="#cfe3e6" opacity=".2"/>`;
+      let s = `<rect x="-300" y="-300" width="990" height="${BENCH + 300}" fill="${dusk ? "#d9b8a8" : wx.id === "rain" ? "#c9d4d4" : "#dcece8"}"/>` + (dusk ? `<path d="M-300,150 H690 V${BENCH} H-300Z" fill="#e8c49a" opacity=".6"/>` : "") +
+        `<path d="M-300,250 C-200,226 -100,240 0,230 C80,214 170,236 230,226 C300,214 380,232 450,222 C560,214 640,226 690,222 V${BENCH} H-300Z" fill="${dusk ? "#8a8a78" : "#9fbf98"}"/>` +
+        [[-120, 230, 50], [30, 236, 40], [240, 230, 34], [400, 220, 54], [560, 230, 44]].map(([x, y, r], k) => bush(x, y, r, k + 1, dusk)).join("") +
+        `<path d="M-300,290 C-200,276 -60,284 60,278 C160,270 260,288 360,280 C460,274 560,282 690,280 V${BENCH} H-300Z" fill="${dusk ? "#6a7a5e" : "#7d9a64"}"/>` + (wx.id === "rain" ? Array.from({ length: 40 }, (_, i) => `<path d="M${-280 + (i * 61) % 960},${-60 + (i * 41) % 300} v12" stroke="#f2f6f6" stroke-opacity=".8" stroke-width="1.8" stroke-linecap="round"/>`).join("") + `<rect x="-300" y="-300" width="990" height="${BENCH + 300}" fill="#8a9aa0" opacity=".12"/>` : "") + `<rect x="-300" y="-300" width="990" height="${BENCH + 300}" fill="#cfe3e6" opacity=".2"/>`;
       for (let x = -290; x < 690; x += 96) s += `<rect x="${x - 5}" y="-300" width="10" height="${BENCH + 300}" fill="${fr.a}" ${S(1.6)}/><path d="M${x + 3},-300 V${BENCH}" stroke="${fr.b}" stroke-width="2.4"/>` +
         `<path d="M${x + 5},40 A43,43 0 0 1 ${x + 91},40" fill="none" stroke="${fr.a}" stroke-width="6"/><path d="M${x + 5},236 H${x + 91}" stroke="${fr.a}" stroke-width="6"/>` +
         `<path d="M${x + 20},90 L${x + 36},70 M${x + 20},114 L${x + 48},80" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>`;
@@ -509,7 +538,7 @@
         `<rect x="-300" y="-100" width="990" height="14" fill="${fr.a}" ${S(1.8)}/><path d="M-300,-88 H690" stroke="${fr.b}" stroke-width="3"/><path d="M-300,-98 H690" stroke="${fr.c}" stroke-width="1.6"/>` +
         Array.from({ length: 11 }, (_, i) => -300 + i * 96).map((x) => `<path d="M${x - 16},-86 Q${x},-68 ${x + 16},-86" fill="none" stroke="${fr.a}" stroke-width="3"/>`).join("");
       // the room's own lanterns hang from the roof (a tall screen shows them); then the hanging baskets, bigger, and a palm frond reaching in
-      if (lnp.id !== "none") [[120, -190], [196, -206], [272, -190]].forEach(([x, y], i) => { s += `<path d="M${x},-420 V${y - 30}" stroke="#6a6a66" stroke-width="1.2"/>` + g(0, 0, 1, lantern(lnp.id, x, y, false)); });
+      if (lnp.id !== "none") [120, 196, 272].forEach((x, i) => { const t = (x + 300) / 990, by = -210 - 32 * t * (1 - t); s += lantern(lnp.id, x, by + 20 + (i % 2) * 6, dusk, by + 1); });
       s += `<g transform="translate(40 -110) scale(1.4) translate(-40 -96)">${basket(40, 10, "fern", "")}</g><g transform="translate(350 -110) scale(1.4) translate(-350 -96)">${basket(350, 26, "ivy", "")}</g>`;
       s += `<g transform="translate(-30 170) rotate(28)">${frond(150, 70, "")}</g>`;
       s += `<rect x="-300" y="232" width="990" height="7" fill="#a8743f" ${S(1.4)}/>` + `<path d="M132,232 V220 H262 V232Z" fill="#a8743f" ${S(1.4)}/><path d="M132,226 H262" stroke="#8a5a3a" stroke-width="1.2"/><path d="M134,221.5 C170,219 224,219 260,221.5" fill="#5a3e2a" ${S(1)}/>` +
@@ -534,11 +563,12 @@
         `<path d="M126,${BENCH} C130,${BENCH - 5} 142,${BENCH - 5} 146,${BENCH}Z" fill="#5a3e2a"/>` +
         `<rect x="40" y="${BENCH - 66}" width="60" height="30" rx="3" fill="#efe4cc" ${S(1.4)}/><path d="M50,${BENCH - 46} C56,${BENCH - 60} 64,${BENCH - 60} 70,${BENCH - 46} M76,${BENCH - 46} C80,${BENCH - 56} 86,${BENCH - 56} 90,${BENCH - 46}" fill="none" stroke="${G2}" stroke-width="2.4"/>` +
         `<path d="M24,${BENCH - 20} C60,${BENCH - 12} 90,${BENCH - 14} 118,${BENCH - 24}" fill="none" stroke="#a88a62" stroke-width="2"/>` + contact(70, BENCH + 2, 54, 4) +
-        `<g transform="rotate(-10 132 ${BENCH})"><rect x="122" y="${BENCH - 30}" width="22" height="30" fill="#c9d6c8" ${S(1.4)}/><circle cx="133" cy="${BENCH - 18}" r="5" fill="#e8a33a" ${S(1)}/><path d="M126,${BENCH - 6} H140" stroke="#7d8f55" stroke-width="1.6"/></g>` +
+        `<g transform="translate(-128 0) rotate(8 132 ${BENCH})"><rect x="122" y="${BENCH - 30}" width="22" height="30" fill="#c9d6c8" ${S(1.4)}/><circle cx="133" cy="${BENCH - 18}" r="5" fill="#e8a33a" ${S(1)}/><path d="M126,${BENCH - 6} H140" stroke="#7d8f55" stroke-width="1.6"/></g>` +
         `<rect x="-36" y="${BENCH - 34}" width="26" height="34" rx="4" fill="#cfe3e6" opacity=".8" ${S(1.6)}/><rect x="-38" y="${BENCH - 40}" width="30" height="7" rx="2" fill="#c9a050" ${S(1.4)}/><path d="M-32,${BENCH - 4} V${BENCH - 18} H-14 V${BENCH - 4}Z" fill="#c4a263"/>` +
         [0, 10, 20].map((d) => g(-90, BENCH - d, .9, `<path d="M-20,-14 L-16,0 H16 L20,-14Z" fill="#b87048" ${S(1.6)}/>`)).join("");
+      s += `<ellipse id="pb-trs" cx="132" cy="${BENCH + 1}" rx="30" ry="2.6" fill="#3a2a1a" opacity=".18"/>`;
       s += `<g class="pb-tool" id="pb-tr" style="transform:${trHome}"><path d="M0,0 L18,-26" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M18,-26 L30,-46 C38,-44 40,-34 30,-28Z" fill="#a8a8a2" ${S(1.4)}/><g id="pb-scoop" opacity="0"><ellipse cx="31" cy="-37" rx="7" ry="4" fill="#5a3e2a"/></g></g>`;
-      s += contact(290, BENCH + 1, 34, 3) + contact(356, BENCH + 1, 32, 3) + `<g id="pb-pl"><svg x="246" y="${BENCH - 104}" width="90" height="104" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g>`;
+      s += contact(290, BENCH + 1, 34, 3) + contact(356, BENCH + 1, 32, 3) + `<g id="pb-pl"><svg x="246" y="${BENCH - 96}" width="90" height="104" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g>`;
       s += contact(PX, BENCH + 2, 56, 5) + `<g transform="translate(${PX} ${BENCH}) scale(${PK})"><g id="pb-pot"></g><g id="pb-plant"></g></g>`;
       s += `<g class="pb-tool" id="pb-can" style="transform:${canHome}"><g transform="scale(1.3)">${can}</g><g class="pb-drops" id="pb-drops" transform="translate(-66 -64)">` +
         [[0, 0], [-7, 9], [6, 13], [-2, 22]].map(([x, y], k) => `<g class="pb-d" style="animation-delay:${-k * .12}s"><ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.6" fill="#8fb8d8" ${S(1.2)}/></g>`).join("") + `</g></g>`;
@@ -564,12 +594,12 @@
         done: "All potted! It's on your bench now." }[step]);
     }
     function scoop() {
-      busy = true; const tr = $("pb-tr");
+      busy = true; const tr = $("pb-tr"); $("pb-trs").setAttribute("opacity", "0");
       tr.style.transform = "translate(60px,300px) rotate(-10deg)"; $("pb-scoop").setAttribute("opacity", "1");
       snd.hush(0, .25, { freq: 900, vol: .12 });
       later(() => { tr.style.transform = `translate(${PX - 64}px,${BENCH - 110}px) rotate(70deg)`; }, 420);
       later(() => { $("pb-scoop").setAttribute("opacity", "0"); soil++; drawPot(true); snd.tone(440 + soil * 80, 0, .12); }, 900);
-      later(() => { tr.style.transform = trHome; busy = false; if (soil >= 3) { step = "plant"; opts(); } say(); }, 1250);
+      later(() => { tr.style.transform = trHome; $("pb-trs").setAttribute("opacity", ".18"); busy = false; if (soil >= 3) { step = "plant"; opts(); } say(); }, 1250);
     }
     function water() {
       busy = true; const c = $("pb-can"), d = $("pb-drops");
@@ -627,8 +657,8 @@
     // the hanging baskets from the eave beam
     s += `<g data-slot="plants">${basket(58, 26, set.hang, A)}${basket(334, 40, set.hang, A)}</g>`;
     // the lanterns from the roof ribs (Lantern Festival)
-    if (ln.id !== "none") s += `<g data-slot="lanterns" data-hop="lanterns">` + [[118, 58], [195, 44], [272, 58], [156, 70], [234, 70]].map(([x, y], i) => `<g class="${A}cv-swing" style="animation-delay:-${i * .9}s">${lantern(ln.id, x, y, lit)}</g>`).join("") + `</g>`;
-    else s += `<g data-slot="lanterns" data-hop="lanterns"><path d="M150,44 V60 M240,44 V60" stroke="#6a6a66" stroke-width="1.4"/><circle cx="150" cy="62" r="3" fill="none" stroke="#6a6a66" stroke-width="1.4"/><circle cx="240" cy="62" r="3" fill="none" stroke="#6a6a66" stroke-width="1.4"/></g>`;
+    if (ln.id !== "none") s += `<g data-slot="lanterns" data-hop="lanterns">` + [[118, 48], [156, 52], [195, 47], [234, 52], [272, 48]].map(([x, y], i) => `<g class="${A}cv-swing" style="animation-delay:-${i * .9}s">${lantern(ln.id, x, y, lit, purY(x) + 1)}</g>`).join("") + `</g>`;
+    else s += `<g data-slot="lanterns" data-hop="lanterns">${hookAt(150, purY(150) + 1)}${hookAt(240, purY(240) + 1)}<path d="M150,${purY(150) + 6} V59 M240,${purY(240) + 6} V59" stroke="#6a6a66" stroke-width="1.4"/><circle cx="150" cy="62" r="3" fill="none" stroke="#6a6a66" stroke-width="1.4"/><circle cx="240" cy="62" r="3" fill="none" stroke="#6a6a66" stroke-width="1.4"/></g>`;
     // the knee wall, and the potting bench against it (Carrot Patch)
     s += `<g data-slot="wall" data-hop="wall">${gh.knee}</g>` + `<g data-say="bench">${bench(A, P("pot"), P("potplant"))}</g>`;
     // the floor tiles (Tile Garden)
@@ -665,7 +695,7 @@
     `<path d="M40,41 L18,24 M40,41 L62,24 M40,41 L18,58 M40,41 L62,58" stroke="${o.b}" stroke-width="1.8" stroke-linecap="round"/><path d="M14,22 C28,18.5 52,18.5 66,22" fill="none" stroke="#fff3d6" stroke-opacity=".4" stroke-width="2"/>` +
     `<path d="M12,20 C28,16 52,16 68,20 C72,34 72,48 68,62 C52,66 28,66 12,62 C8,48 8,34 12,20Z" fill="none" stroke="${o.b}" stroke-width="1.4" stroke-dasharray="3 2" transform="translate(40 41) scale(.9) translate(-40 -41)"/><circle cx="40" cy="41" r="3.6" fill="${o.b}" ${S(1.2)}/>`;
   const settingTile = (o) => g(40, 54, 1, setting(o.id, false));
-  const lanternTile = (o, api) => o.id === "none" ? clip(api, "#dcece8", `<path d="M40,6 V30" stroke="#6a6a66" stroke-width="2"/><circle cx="40" cy="34" r="4" fill="none" stroke="#6a6a66" stroke-width="2"/>`) : clip(api, "#dcece8", g(40, 0, 1.3, lantern(o.id, 0, 22, false)));
+  const lanternTile = (o, api) => o.id === "none" ? clip(api, "#dcece8", `<rect x="0" y="2" width="80" height="5" fill="#7d9a94" ${S(1.2)}/>${hookAt(40, 6)}<path d="M40,12 V30" stroke="#6a6a66" stroke-width="2"/><circle cx="40" cy="34" r="4" fill="none" stroke="#6a6a66" stroke-width="2"/>`) : clip(api, "#dcece8", `<rect x="0" y="2" width="80" height="5" fill="#7d9a94" ${S(1.2)}/>` + g(40, 0, 1.3, lantern(o.id, 0, 24, false, 4.5)));
   const plushTile = (o, api) => `<svg x="-2" y="0" width="84" height="80" viewBox="-34 -50 268 306">${inner(api.plush(o.id))}</svg>`;
   const wallTile = (o, api) => clip(api, o.a, `<rect x="6" y="6" width="68" height="10" fill="${o.c}"/>` + (o.id === "brick" ? [28, 40, 52, 64].map((y, r) => `<path d="M6,${y} H74" stroke="${o.b}" stroke-width="2"/>` + [0, 1, 2].map((k) => `<path d="M${(r % 2) * 12 + 12 + k * 24},${y - 12} V${y}" stroke="${o.b}" stroke-width="2"/>`).join("")).join("") : `<rect x="16" y="26" width="48" height="38" fill="none" stroke="${o.b}" stroke-width="3"/>`));
   const weatherTile = (o, api) => clip(api, o.id === "dusk" ? "#d9b8a8" : o.id === "rain" ? "#c9d4d4" : "#dcece8", `<path d="M6,56 C26,46 46,58 74,48 V74 H6Z" fill="${o.id === "dusk" ? "#6a7a5e" : "#7d9a64"}"/>` +
