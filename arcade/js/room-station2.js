@@ -20,7 +20,7 @@
   // ---------- little shapes ----------
   const heart = (x, y, k, fill) => `<path d="M${x},${y + 5 * k} C${x - 8 * k},${y - 1 * k} ${x - 5 * k},${y - 8 * k} ${x},${y - 4 * k} C${x + 5 * k},${y - 8 * k} ${x + 8 * k},${y - 1 * k} ${x},${y + 5 * k}Z" fill="${fill}"/>`;
   const star = (x, y, r, fill, line) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${fill}" ${line ? S(line) : `stroke="${fill}" stroke-width="1.4" stroke-linejoin="round"`}/>`; };
-  const daisy = (x, y, k, petal, mid) => { let s = ""; for (let i = 0; i < 5; i++) { const a = i * 72 * Math.PI / 180; s += `<circle cx="${(x + 4.6 * k * Math.sin(a)).toFixed(1)}" cy="${(y - 4.6 * k * Math.cos(a)).toFixed(1)}" r="${2.9 * k}" fill="${petal}"/>`; } return s + `<circle cx="${x}" cy="${y}" r="${2.6 * k}" fill="${mid}"/>`; };
+  const daisy = (x, y, k, petal, mid) => { let s = ""; for (let i = 0; i < 5; i++) s += `<path d="M0,0 C${-2.6 * k},${-2.4 * k} ${-2.2 * k},${-6.4 * k} 0,${-7.6 * k} C${2.2 * k},${-6.4 * k} ${2.6 * k},${-2.4 * k} 0,0Z" fill="${petal}" transform="translate(${x} ${y}) rotate(${i * 72})"/>`; return s + `<circle cx="${x}" cy="${y}" r="${1.9 * k}" fill="${mid}"/>`; };
   const cloud = (x, y, k, fill = "#fffdf8") => `<path d="M${x},${y} c0,${-8 * k} ${10 * k},${-10 * k} ${14 * k},${-5 * k} c${3 * k},${-8 * k} ${16 * k},${-6 * k} ${16 * k},${2 * k} c${6 * k},0 ${7 * k},${8 * k} ${1 * k},${8 * k} h${-28 * k} c${-6 * k},0 ${-7 * k},${-5 * k} ${-3 * k},${-5 * k}z" fill="${fill}" ${S(2)}/>`;
   const moon = (x, y, r, fill) => `<path d="M${x + r * .3},${y - r} C${x - r * .9},${y - r} ${x - r * 1.2},${y + r * .9} ${x + r * .4},${y + r} C${x - r * .4},${y + r * .5} ${x - r * .5},${y - r * .5} ${x + r * .3},${y - r}Z" fill="${fill}" ${S(1.8)}/>`;
 
@@ -467,7 +467,8 @@
     if (i === 0) return g(ground() + tree(30, 128, .9) + tree(266, 128, 1.1, "#5fa877") + platform(150, "Station", "#7fb6e8"));
     if (i === 1) {   // fields, round hay bales and the town windmill
       let s = ground("#b9dc8a") + `<path d="M0,134 C100,130 200,132 300,134" fill="none" stroke="#a3c977" stroke-width="3"/>`;
-      s += [[40, 140], [80, 146], [214, 142]].map(([x, y]) => `<circle cx="${x}" cy="${y - 9}" r="10" fill="#f2c75a" ${S(2)}/><circle cx="${x}" cy="${y - 9}" r="4" fill="none" stroke="#d9a63a" stroke-width="2"/>`).join("");
+      s += [[40, 140], [80, 146], [214, 142]].map(([x, y]) => `<path d="M${x - 12},${y} V${y - 16} C${x - 12},${y - 21} ${x + 8},${y - 21} ${x + 8},${y - 16} V${y}Z" fill="#c9a050" ${S(1.6)}/><ellipse cx="${x + 8}" cy="${y - 8}" rx="6" ry="8.5" fill="#d9b878" ${S(1.6)}/>` +
+        `<path d="M${x + 8},${y - 8} m-3,0 a3,3.6 0 1 1 3,3.6 a4.6,5.6 0 1 0 -4.6,-5.6" fill="none" stroke="#a8823a" stroke-width="1.2"/><path d="M${x - 4},${y - 19} V${y}" stroke="#a8823a" stroke-width="1.2"/>`).join("");
       s += `<path d="M138,128 L144,74 H164 L170,128Z" fill="#fff1d6" ${S(2.2)}/><path d="M140,76 L154,62 L168,76Z" fill="#e5534b" ${S(2)}/><rect x="149" y="110" width="10" height="18" rx="2" fill="${C.wood}" ${S(1.6)}/>` +
         `<g transform="translate(154 80)">${[0, 90, 180, 270].map((a) => `<path d="M0,0 L-5,-34 H5Z" fill="#fffdf8" ${S(1.8)} transform="rotate(${a + 20})"/>`).join("")}<circle r="4" fill="#ffd24d" ${S(1.6)}/></g>`;
       return g(s + daisy(110, 140, .8, "#fffdf8", "#ffd24d") + daisy(250, 146, .8, "#ffc2cf", "#ffd24d"));
@@ -534,6 +535,8 @@
         `<rect x="40" y="62" width="220" height="266" rx="6" fill="${bo.wood}" ${S(2.8)}/><rect x="40" y="62" width="220" height="14" rx="6" fill="${bo.trim}" ${S(2.4)}/>` +
         [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<circle cx="${56 + i * 23.5}" cy="69" r="2.6" fill="${bo.dark}"/>`).join("") +
         `<rect x="56" y="244" width="84" height="70" rx="5" fill="none" stroke="${bo.line}" stroke-width="2.4"/><rect x="160" y="244" width="84" height="70" rx="5" fill="none" stroke="${bo.line}" stroke-width="2.4"/>` +
+        [[64, 256], [70, 282], [168, 262], [176, 292], [48, 120], [236, 160], [46, 220]].map(([x, y]) => `<path d="M${x},${y} c16,-4 34,-4 50,0 M${x + 10},${y + 7} c10,-2 20,-2 30,0" fill="none" stroke="#3a2a1a" stroke-opacity=".16" stroke-width="1.4"/>`).join("") +
+        [[48, 69], [252, 69], [40, 212], [260, 212]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#c9a050" ${S(1)}/>`).join("") +
         // the sign, hung from two chains so it reads clearly
         `<path d="M92,62 V50 M208,62 V50" ${S(2.4)}/><rect x="70" y="14" width="160" height="40" rx="7" fill="#fffdf8" ${S(2.6)}/><rect x="75" y="19" width="150" height="30" rx="5" fill="none" stroke="${bo.trim === "#fffdf8" || bo.trim === "#fff4e3" || bo.trim === "#fff1d6" ? bo.dark : bo.trim}" stroke-width="2.4"/>` +
         `<text x="150" y="41" text-anchor="middle" font-size="19" ${FONT} fill="${INK}" id="st-sign">TICKETS</text>` +
@@ -544,7 +547,8 @@
         R.refined.lightShaft({ win: { x: -60, y: -40, w: 120, h: 60 }, patch: { x: -40, y: 300, w: 140, h: 28, skew: 40 }, reduced: true, shaft: .14, glow: .2 }) +
         // the arched window with the conductor in it
         `<defs><clipPath id="${clip}"><path d="${arch}Z"/></clipPath></defs><path d="M68,210 V116 C68,84 106,68 150,68 C194,68 232,84 232,116 V210Z" fill="${bo.dark}" ${S(2.6)}/>` +
-        `<g clip-path="url(#${clip})"><rect x="70" y="70" width="160" height="140" fill="#fff3d6"/><rect x="88" y="112" width="18" height="26" rx="2" fill="#cdb8ef" ${S(1.6)}/><rect x="198" y="106" width="16" height="22" rx="2" fill="#a8dcbc" ${S(1.6)}/>` +
+        `<g clip-path="url(#${clip})"><rect x="70" y="70" width="160" height="140" fill="#fff3d6"/><rect x="80" y="100" width="34" height="44" fill="#8a5a3a" ${S(1.6)}/>` + [0, 1, 2].map((r) => [0, 1].map((c) => `<rect x="${83 + c * 15}" y="${103 + r * 14}" width="13" height="12" fill="#5a3a26"/><rect x="${85 + c * 15}" y="${108 + r * 14}" width="9" height="6" fill="${["#efe4cc", "#c98478", "#a3b58e", "#d4a843", "#7d97b5", "#efe4cc"][r * 2 + c]}"/>`).join("")).join("") + `` +
+        `<rect x="190" y="100" width="30" height="34" fill="#efe4cc" ${S(1.4)}/><rect x="190" y="100" width="30" height="7" fill="#b85a4a"/>` + [0, 1, 2, 3].map((r) => `<path d="M194,${112 + r * 5.6} H206 M209,${112 + r * 5.6} H216" stroke="#a89a84" stroke-width="1.4"/>`).join("") + `` +
         `<g data-say="bear" id="st-bear">${keep(conductor(api, 150, 178))}</g></g>` +
         `<path d="${arch}" fill="none" stroke="${bo.trim}" stroke-width="3.6"/><path d="${arch}" fill="none" ${S(2.2)}/><path d="M150,80 V206" stroke="${INK}" stroke-width="1.4" opacity=".18"/>` +
         // the counter: a little plant, the bell, the ticket slot
@@ -591,13 +595,20 @@
         `<defs>${pattern(seat, host.pick("cushion"))}<clipPath id="${win}"><rect x="14" y="-110" width="332" height="336" rx="24"/></clipPath></defs>` +
         `<rect x="-400" y="-400" width="1160" height="1300" fill="#b9c4a0"/><rect x="-400" y="240" width="1160" height="120" fill="#8a5a3a"/><path d="M-400,240 H760" stroke="${C.wood}" stroke-width="6"/>` +
         R.refined.lightShaft({ win: { x: 30, y: -60, w: 300, h: 40 }, patch: { x: 40, y: 330, w: 200, h: 40, skew: 30 }, reduced: true, shaft: .14, glow: .2 }) + `<rect x="-400" y="402" width="1160" height="500" fill="#74482d"/><path d="M-400,420 H760 M-400,436 H760" stroke="#b37b48" stroke-width="2.4"/>` +
-        [40, 320].map((x) => `<path d="M${x},-230 V-180" ${S(2.4)}/><path d="M${x - 15},-166 C${x - 15},-180 ${x + 15},-180 ${x + 15},-166Z" fill="#ffe08a" ${S(2.2)}/>`).join("") +
-        `<g transform="translate(232 -164) scale(.46)">${suitcase(bag, 0, 0, Object.assign({}, api, { reduced: true }))}</g><rect x="20" y="-134" width="320" height="8" rx="3" fill="#e0b04a" ${S(2)}/><path d="M40,-126 V-116 M320,-126 V-116" ${S(2.4)}/>` +
+        [40, 320].map((x) => `<path d="M${x},-400 V-186" stroke="#4a4a48" stroke-width="1.6"/><path d="M${x - 5},-186 H${x + 5} L${x + 4},-180 H${x - 4}Z" fill="#c9a050" ${S(1.4)}/>` +
+          `<path d="M${x - 4},-180 C${x - 6},-174 ${x - 14},-172 ${x - 15},-162 H${x + 15} C${x + 14},-172 ${x + 6},-174 ${x + 4},-180Z" fill="#efe0b0" ${S(1.6)}/><path d="M${x - 15},-162 H${x + 15}" stroke="#c9a050" stroke-width="2.4"/><path d="M${x - 8},-170 C${x - 6},-174 ${x - 4},-176 ${x - 2},-177" fill="none" stroke="#fffaf0" stroke-width="1.6" stroke-linecap="round"/>`).join("") +
+        `<g transform="translate(232 -164) scale(.46)">${suitcase(bag, 0, 0, Object.assign({}, api, { reduced: true }))}</g><rect x="20" y="-134" width="320" height="6" rx="3" fill="#c9a050" ${S(1.8)}/><path d="M24,-128 Q180,-112 336,-128" fill="none" stroke="#a8823a" stroke-width="1.4"/>` +
+        Array.from({ length: 16 }, (_, k) => `<path d="M${30 + k * 20},-128 L${40 + k * 20},-120 M${50 + k * 20},-128 L${40 + k * 20},-120" stroke="#a8823a" stroke-width="1"/>`).join("") + `<path d="M40,-128 V-116 M320,-128 V-116" stroke="#a8823a" stroke-width="2.4"/>` +
         `<g clip-path="url(#${win})"><rect x="14" y="-110" width="332" height="336" fill="${trip.id === "lanterns" ? "#cfe3e6" : trip.sky}" id="st-sky"/>` +
         `${bigCloud(40, -50, 1.3)}${bigCloud(220, -80, 1)}<g transform="translate(-45 -44) scale(1.5)"><g id="st-l0">${clouds}</g><g id="st-l1">${hills}</g><g class="st-fade" id="st-fade"><g id="st-l2">${mid}</g>` +
         `<rect x="0" y="158" width="300" height="22" fill="#8f8270"/><g id="st-l3">${near}</g></g></g></g>` +
         `<rect x="14" y="-110" width="332" height="336" rx="24" fill="none" stroke="#8a5a3a" stroke-width="12"/><rect x="8" y="-116" width="344" height="348" rx="29" fill="none" ${S(2.6)}/><rect x="20" y="-104" width="320" height="324" rx="18" fill="none" ${S(2.2)}/>` +
         `<rect x="6" y="226" width="348" height="10" rx="4" fill="${C.woodLight}" ${S(2.2)}/>` +
+        [[1, 0], [-1, 360]].map(([d, x0]) => `<path d="M${x0},-122 H${x0 + d * 34} C${x0 + d * 34},-40 ${x0 + d * 26},40 ${x0 + d * 18},90 C${x0 + d * 26},140 ${x0 + d * 32},190 ${x0 + d * 34},224 H${x0}Z" fill="#c98478" ${S(1.8)}/>` +
+          `<path d="M${x0 + d * 12},-118 C${x0 + d * 12},-40 ${x0 + d * 10},40 ${x0 + d * 9},90 C${x0 + d * 11},140 ${x0 + d * 13},190 ${x0 + d * 14},222 M${x0 + d * 24},-118 C${x0 + d * 24},-40 ${x0 + d * 18},40 ${x0 + d * 14},90 C${x0 + d * 20},140 ${x0 + d * 24},190 ${x0 + d * 26},222" fill="none" stroke="#b06a5e" stroke-width="1.4"/>` +
+          `<path d="M${x0},86 C${x0 + d * 8},96 ${x0 + d * 20},96 ${x0 + d * 26},86" fill="none" stroke="#7a4e32" stroke-width="5" stroke-linecap="round"/><path d="M${x0},86 C${x0 + d * 8},96 ${x0 + d * 20},96 ${x0 + d * 26},86" fill="none" stroke="#d4a843" stroke-width="2.6" stroke-linecap="round"/>`).join("") +
+        `<path d="M-4,-124 H364" stroke="#7a4e32" stroke-width="5" stroke-linecap="round"/><path d="M-4,-124 H364" stroke="#c9a050" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<rect x="170" y="214" width="20" height="7" rx="2" fill="#c9a050" ${S(1.3)}/><circle cx="180" cy="217.5" r="1.6" fill="#a8823a"/>` +
         // two facing seats with upholstered backs: the friend sits on the left one, the plushie on the right, both up at the table
         `<path d="M12,344 V262 C12,249 22,242 36,242 H116 C130,242 140,249 140,262 V344Z" fill="${fab}" ${S(2.4)}/>` +
         `<path d="M22,336 V266 C22,257 28,252 38,252 H114 C124,252 130,257 130,266 V336" fill="none" stroke="#3a2a1a" stroke-opacity=".16" stroke-width="2"/>` +
@@ -615,7 +626,7 @@
         // the seat cushions in front, the seat fronts, a basket under the right seat, a runner down the aisle
         `<rect x="4" y="340" width="144" height="22" rx="9" fill="${fab}" ${S(2.4)}/><rect x="212" y="340" width="144" height="22" rx="9" fill="${fab}" ${S(2.4)}/>` +
         `<rect x="10" y="362" width="132" height="40" fill="${C.woodDark}" ${S(2.2)}/><rect x="218" y="362" width="132" height="40" fill="${C.woodDark}" ${S(2.2)}/>` +
-        `<rect x="18" y="368" width="116" height="28" rx="2" fill="none" stroke="#3a2a1a" stroke-opacity=".2" stroke-width="2"/><rect x="226" y="368" width="116" height="28" rx="2" fill="none" stroke="#3a2a1a" stroke-opacity=".2" stroke-width="2"/>` +
+        `<rect x="18" y="368" width="116" height="28" rx="2" fill="none" stroke="#3a2a1a" stroke-opacity=".2" stroke-width="2"/>` + [[26, 378], [70, 388], [234, 376], [286, 388]].map(([x, y]) => `<path d="M${x},${y} c14,-3 28,-3 42,0" fill="none" stroke="#3a2a1a" stroke-opacity=".16" stroke-width="1.3"/>`).join("") + `<rect x="226" y="368" width="116" height="28" rx="2" fill="none" stroke="#3a2a1a" stroke-opacity=".2" stroke-width="2"/>` +
         `<path d="M250,402 L246,378 H306 L302,402Z" fill="#e8b46a" ${S(2)}/>` + [258, 270, 282, 294].map((x) => `<path d="M${x},380 V400" stroke="#c99a62" stroke-width="1.8"/>`).join("") + `<path d="M256,378 C256,366 296,366 296,378" fill="none" ${S(2)}/>` +
         `<path d="M150,402 H210 L226,440 H134Z" fill="#b8643e" ${S(1.8)}/><path d="M158,406 H202 L214,436 H146Z" fill="none" stroke="#e0b04a" stroke-width="2"/>` +
         `</svg>`) + `<button type="button" class="st-skip" id="st-skip">Skip ahead</button>`;
