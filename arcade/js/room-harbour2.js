@@ -24,7 +24,7 @@
   "use strict";
   const R = window.COZY_ROOMS, INK = R.INK, S = R.S;
   const C = { wood: "#a8743f", woodLight: "#c48e58", woodDark: "#74482d", gold: "#c9a050", soft: "#9a7a60" };
-  const ROOM = "harbour2", W = 390, H = 600, FLOOR = 446;
+  const ROOM = "harbour2", W = 390, H = 600, FLOOR = 404;
   const P = (d, fill, w = 2.4) => `<path d="${d}" fill="${fill}" ${S(w)}/>`;
   const star = (x, y, r, fill, w = 0) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .52 : r; d += (i ? "L" : "M") + f1(x + q * Math.cos(a)) + "," + f1(y + q * Math.sin(a)); } return w ? `<path d="${d}Z" fill="${fill}" ${S(w)}/>` : `<path d="${d}Z" fill="${fill}" stroke="${fill}" stroke-width="1.6" stroke-linejoin="round"/>`; };
   const scallop = (x, y, k, fill, line) => `<path d="M${x},${y + 5 * k} L${x - 7 * k},${y - 2 * k} C${x - 7 * k},${y - 8 * k} ${x + 7 * k},${y - 8 * k} ${x + 7 * k},${y - 2 * k}Z" fill="${fill}"/>` +
@@ -296,9 +296,13 @@
   // the wall hanging, its middle at 0,0, hung from a nail at 0,-42
   function hanging(id) {
     const nail = `<circle cx="0" cy="-42" r="3" fill="${C.gold}" ${S(1.6)}/>`, str = (y) => `<path d="M-12,${y} L0,-42 L12,${y}" fill="none" stroke="${C.soft}" stroke-width="2"/>`;
-    const tiki = (face, crown) => str(-30) + crown + `<path d="M-20,-22 C-20,-34 20,-34 20,-22 V24 C20,34 -20,34 -20,24Z" fill="${face}" ${S(1.8)}/>` +
-      `<rect x="-14" y="-12" width="11" height="9" rx="3" fill="#f5ecd6" ${S(1.6)}/><rect x="3" y="-12" width="11" height="9" rx="3" fill="#f5ecd6" ${S(1.6)}/><circle cx="-8.5" cy="-7.5" r="2.4" fill="${INK}"/><circle cx="8.5" cy="-7.5" r="2.4" fill="${INK}"/>` +
-      `<path d="M-3,0 L0,8 L3,0" fill="#74482d" ${S(1.8)}/><rect x="-11" y="12" width="22" height="9" rx="3" fill="#f5ecd6" ${S(1.6)}/><path d="M-5,12 V21 M0,12 V21 M5,12 V21" ${S(1.6)}/><path d="M-20,-2 H-26 M20,-2 H26" ${S(1.6)}/>` + nail;
+    // refined: a carved walnut mask, long and grooved, a leafy or sunny crown carved in (no grin, no white teeth)
+    const tiki = (face, crown) => str(-34) + crown + `<path d="M-17,-26 C-19,-36 19,-36 17,-26 L19,22 C18,34 10,40 0,40 C-10,40 -18,34 -19,22Z" fill="${face}" ${S(1.8)}/>` +
+      `<path d="M6,-32 C14,-30 17,-26 17,-20 L19,22 C18,32 12,38 4,39 C10,30 11,0 6,-32Z" fill="#3a2a1a" opacity=".2"/>` +
+      `<path d="M-14,-14 C-8,-19 -3,-18 -2,-14 M14,-14 C8,-19 3,-18 2,-14" fill="none" stroke="#4a3424" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<path d="M-12,-8 C-9,-11 -5,-11 -3,-8 C-5,-5 -9,-5 -12,-8Z M12,-8 C9,-11 5,-11 3,-8 C5,-5 9,-5 12,-8Z" fill="#4a3424"/>` +
+      `<path d="M0,-12 V6 M-4,8 C-2,10 2,10 4,8" fill="none" stroke="#4a3424" stroke-width="1.8" stroke-linecap="round"/><path d="M-8,18 H8 M-6,24 H6" stroke="#4a3424" stroke-width="1.8" stroke-linecap="round"/>` +
+      `<path d="M-17,0 C-21,2 -21,10 -18,12 M17,0 C21,2 21,10 18,12" fill="none" stroke="#4a3424" stroke-width="1.6"/>` + nail;
     if (id === "suntiki") {
       let rays = ""; for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6, c = Math.cos(a), sn = Math.sin(a); rays += `<path d="M${f1(16 * c - 5 * sn)},${f1(-20 + 16 * sn + 5 * c)} L${f1(32 * c)},${f1(-20 + 32 * sn)} L${f1(16 * c + 5 * sn)},${f1(-20 + 16 * sn - 5 * c)}Z" fill="#e0bc63" ${S(1.6)}/>`; }
       return tiki("#b87048", rays);
@@ -416,7 +420,7 @@
     const pB = api.uid("blank"), cw = api.uid("port"), ct = api.uid("tank"), anim = api.reduced ? "" : "rm-anim ";
     let s = `<defs>${pattern(pB, bl)}<clipPath id="${cw}"><circle cx="98" cy="150" r="60"/></clipPath><clipPath id="${ct}"><rect x="228" y="158" width="140" height="90" rx="4"/></clipPath>` +
       `<style>.rm-anim.rm-bob{animation:rm-hbob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}` +
-      `.rm-anim.rm-swing{animation:rm-hswing 4.4s ease-in-out infinite;transform-origin:206px 0}` +
+      `.rm-anim.rm-swing{animation:rm-hswing 4.4s ease-in-out infinite;transform-origin:36px 18px}` +
       `.rm-anim.rm-swim{animation:rm-hswim 7s ease-in-out infinite}.rm-anim.rm-ducky{animation:rm-hbob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}` +
       `.rm-anim.rm-bub{animation:rm-hbub 3s linear infinite}.rm-anim.rm-bub.b{animation-delay:-1s}.rm-anim.rm-bub.c{animation-delay:-2s}` +
       `.rm-anim.rm-peek{animation:rm-hpeek 5.5s ease-in-out infinite}.rm-anim.rm-gull{animation:rm-hgull 14s linear infinite}` +
@@ -425,17 +429,11 @@
       `@keyframes rm-hbub{0%{transform:translateY(0);opacity:0}15%{opacity:1}90%{opacity:1}100%{transform:translateY(-64px);opacity:0}}` +
       `@keyframes rm-hpeek{0%,40%,100%{transform:translateY(10px)}50%,85%{transform:translateY(0)}}@keyframes rm-hgull{from{transform:translateX(-140px)}to{transform:translateX(140px)}}</style></defs>`;
 
-    // the wall and the floor (tap them to change them), the beam under the ceiling, the garland on its rope, the rug
-    s += `<g data-slot="wall">${wallR(wl, api.uid("hw"), 0, 0, W, FLOOR)}</g>`;
-    s += `<g data-slot="floor">${api.floor(fl, 0, FLOOR, W, H - FLOOR)}</g><path d="M0,${FLOOR} H${W}" ${S(1.6)}/>`;
-    s += `<rect x="0" y="0" width="${W}" height="18" fill="${C.woodDark}" ${S(1.8)}/>`;
-    s += `<g data-slot="garland" data-hop="garland">${garland(ga.id)}</g>`;
-    s += `<g data-slot="rug" data-hop="rug">${rug(rg, 190, 530)}</g>`;
-
+    let PORT = "", TANK = "", BLANKET = "", TUB = "", BUCKET = "";
     // the porthole: brass ring with bolts, the harbour outside, the boat bobbing, Wobble Rock's stone head, a gull
-    s += `<circle cx="98" cy="150" r="74" fill="#c9a050" ${S(1.7)}/><circle cx="98" cy="150" r="64" fill="#a8823a" ${S(1.7)}/>`;
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; s += `<circle cx="${f1(98 + 69 * Math.cos(a))}" cy="${f1(150 + 69 * Math.sin(a))}" r="3" fill="#f5ecd6" ${S(1.6)}/>`; }
-    s += `<g clip-path="url(#${cw})"><rect x="30" y="80" width="140" height="140" fill="#cfe3e6"/>` +
+    PORT += `<circle cx="98" cy="150" r="74" fill="#c9a050" ${S(1.7)}/><circle cx="98" cy="150" r="64" fill="#a8823a" ${S(1.7)}/>`;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; PORT += `<circle cx="${f1(98 + 69 * Math.cos(a))}" cy="${f1(150 + 69 * Math.sin(a))}" r="3" fill="#f5ecd6" ${S(1.6)}/>`; }
+    PORT += `<g clip-path="url(#${cw})"><rect x="30" y="80" width="140" height="140" fill="#cfe3e6"/>` +
       `<path d="M40,112 c0,-8 10,-10 14,-5 c3,-8 16,-6 16,2 c6,0 7,8 1,8 h-28 c-6,0 -7,-5 -3,-5z" fill="#f5ecd6" ${S(1.6)}/>` +
       `<g class="${anim}rm-gull"><path d="M110,110 q5,-6 10,0 q5,-6 10,0" fill="none" ${S(1.7)}/></g>` +
       `<path d="M30,168 H170 V220 H30Z" fill="#6f9fb0"/><path d="M30,168 H170" ${S(1.7)}/>` +
@@ -446,20 +444,10 @@
       `<g data-slot="boat" data-hop="boat"><g class="${anim}rm-bob">${boat(bt.id, 76, 174, .95)}</g></g></g>` +
       `<circle cx="98" cy="150" r="60" fill="none" ${S(1.6)}/>`;
 
-    // the shell shelf under the porthole
-    s += `<path d="M42,256 L50,268 M154,256 L146,268" fill="none" ${S(1.8)}/><rect x="30" y="248" width="136" height="10" rx="3" fill="${C.wood}" ${S(1.8)}/>`;
-    s += `<g data-slot="shells" data-hop="shells">${shells(sh.id, 98, 249, 1)}</g>`;
-
-    // the lantern, hanging from the beam, swinging gently
-    s += `<g data-slot="lantern" data-hop="lantern"><g class="${anim}rm-swing">${lantern(la, 206, 18, 1)}</g></g>`;
-
-    // the wall hanging (Tiki Getaway's carved mask to start with)
-    s += `<g data-slot="hanging" data-hop="hanging"><g transform="translate(298 76)">${hanging(hg.id)}</g></g>`;
-
     // the fish tank on its cabinet, a proper home: the water deepening in three bands, coloured gravel, kelp and a round
     // leafy plant, a pink coral, the ornament you picked with bubbles rising from it, and the friend you picked swimming about
     const fu = fishUrl(fi.art);
-    s += `<rect x="220" y="150" width="156" height="106" rx="8" fill="#e8f2ee" ${S(1.7)}/><g clip-path="url(#${ct})">` +
+    TANK += `<rect x="220" y="150" width="156" height="106" rx="8" fill="#e8f2ee" ${S(1.7)}/><g clip-path="url(#${ct})">` +
       `<rect x="228" y="158" width="140" height="90" fill="#a9cfd2"/><rect x="228" y="186" width="140" height="62" fill="#8fbcc2"/><rect x="228" y="214" width="140" height="34" fill="#8fb4bc"/>` +
       `<path d="M240,240 C236,222 246,210 240,190 C236,178 244,172 242,166 M248,240 C252,224 244,212 250,198" fill="none" stroke="#5d8a50" stroke-width="5" stroke-linecap="round"/>` +
       `<path d="M350,240 V206" ${S(1.8)}/>` + [[343, 228, -30], [357, 220, 30], [343, 212, -30], [357, 206, 30]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="4.6" fill="#7d8f55" ${S(1.8)} transform="rotate(${r} ${x} ${y})"/>`).join("") +
@@ -471,58 +459,109 @@
       [["", 266], ["b", 272], ["c", 262]].map(([k, x]) => `<circle class="${anim}rm-bub ${k}" cx="${x}" cy="208" r="3.2" fill="#f5ecd6" fill-opacity=".85" stroke="${INK}" stroke-width="1.4"/>`).join("") +
       `<g data-slot="tank" data-hop="tank"><g class="${anim}rm-swim">${fu ? `<image href="${fu}" x="282" y="164" width="60" height="60"/>` : ""}</g></g></g>` +
       `<path d="M234,166 L248,162" stroke="#f5ecd6" stroke-width="3" stroke-linecap="round"/><rect x="216" y="144" width="164" height="10" rx="4" fill="#4f6688" ${S(1.8)}/>`;
-    s += `<path d="M240,266 L250,282 M356,266 L346,282" fill="none" ${S(1.8)}/><rect x="226" y="256" width="144" height="12" rx="3" fill="${C.wood}" ${S(1.8)}/>`;
 
-    // refined: a trailing plant hung from the beam, crossed oars, a lighthouse print, a brass barometer, a little shelf
-    // with books, a bottle with a ship in it and a jar of sea glass
-    s += `<path d="M178,18 V40 M170,40 L178,30 L186,40" stroke="#8f8270" stroke-width="1.3" fill="none"/>` + potPlant(178, 62, .95, "#b87048") +
-      vine(172, 54, 120, 7, 1, 10) + vine(184, 56, 84, -6, .95, 8);
-    s += `<g transform="rotate(28 362 92)"><rect x="359" y="24" width="6" height="128" rx="3" fill="${C.woodLight}" ${S(1.6)}/><path d="M356,138 C352,150 354,170 362,176 C370,170 372,150 368,138Z" fill="${C.woodLight}" ${S(1.6)}/></g>` +
-      `<g transform="rotate(-28 362 92)"><rect x="359" y="24" width="6" height="128" rx="3" fill="${C.wood}" ${S(1.6)}/><path d="M356,138 C352,150 354,170 362,176 C370,170 372,150 368,138Z" fill="${C.wood}" ${S(1.6)}/></g>` +
-      `<path d="M352,84 L372,100 M372,84 L352,100" stroke="#c4a26e" stroke-width="3" stroke-linecap="round"/>`;
-    s += frameR(116, 282, 44, 54, C.woodDark, "#cfe3e6", `<path d="M120,318 H156 V332 H120Z" fill="#6f9fb0"/><path d="M134,318 L136,296 H142 L144,318Z" fill="#efe4cc" ${S(1.1)}/><path d="M136,304 H142 M135,311 H143" stroke="#b85a4a" stroke-width="2.4"/><path d="M134,296 H144 L139,290Z" fill="#b85a4a" ${S(1)}/><path d="M120,322 c4,-2 8,-2 12,0" stroke="#cfe3e6" stroke-width="1.3" fill="none"/>`);
-    s += `<circle cx="138" cy="372" r="16" fill="#c9a050" ${S(1.7)}/><circle cx="138" cy="372" r="11" fill="#f5ecd6" ${S(1.2)}/><path d="M138,372 L144,364" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/><path d="M130,370 h3 M143,376 h3 M137,363 v3" stroke="#8f8270" stroke-width="1.2"/>`;
-    s += shelfPlank({ c: C.wood, d: C.woodDark, l: C.woodLight }, 226, 120, 104) +
-      books(232, 115, [[7, 26, "#4f6688"], [8, 30, "#b85a4a"], [6, 24, "#7d8f55"], [8, 26, "#d4a843", -14]]) +
-      `<path d="M268,115 C264,115 264,104 268,100 H300 C306,100 308,104 308,108 C308,112 306,115 300,115Z" fill="#b9d6d3" ${S(1.5)}/><path d="M308,104 H316 V111 H308" fill="#c49a6c" ${S(1.2)}/>` +
-      `<path d="M276,112 H298 L295,116 H279Z" fill="#8a5a3a"/><path d="M286,111 V100 M286,102 L294,108 H286 M286,104 L279,109 H286" fill="none" stroke="${INK}" stroke-width="1"/><path d="M272,104 C280,101 292,101 302,103" stroke="#e8f2ee" stroke-width="1.4" fill="none" stroke-linecap="round"/>` +
-      pantryJar(320, 115, 13, 18, "#8fb4bc", "#c49a6c");
-    // the seat (tap it to change it), the friend sitting on it and the blanket
-    s += `<g data-slot="seat" data-hop="seat">${seat(st, api)}</g>`;
-    s += `<g data-slot="friend" data-hop="friend"><svg x="178" y="238" width="122" height="140" viewBox="-34 -50 268 306" overflow="visible">${api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g>`;
-    s += `<g data-slot="blanket" data-hop="blanket"><path d="M292,366 C310,360 350,360 372,364 C376,380 376,410 372,428 C362,432 354,424 344,430 C334,436 326,426 316,430 C306,434 298,426 294,428 C290,410 290,382 292,366Z" fill="url(#${pB})" ${S(1.6)}/>` +
+
+    BLANKET += `<g data-slot="blanket" data-hop="blanket"><path d="M292,366 C310,360 350,360 372,364 C376,380 376,410 372,428 C362,432 354,424 344,430 C334,436 326,426 316,430 C306,434 298,426 294,428 C290,410 290,382 292,366Z" fill="url(#${pB})" ${S(1.6)}/>` +
       `<path d="M292,366 C310,360 350,360 372,364 L373,376 C350,372 312,372 291,378Z" fill="${bl.fold}" ${S(1.7)}/></g>`;
-
-    // the life ring on the wall by the porthole
-    s += `<g transform="translate(64 360)"><circle r="34" fill="#f5ecd6" ${S(1.6)}/><circle r="17" fill="#b9d6d3" ${S(1.8)}/>` +
-      [0, 90, 180, 270].map((a) => `<path d="M${f1(17 * Math.cos((a - 22) * Math.PI / 180))},${f1(17 * Math.sin((a - 22) * Math.PI / 180))} L${f1(34 * Math.cos((a - 22) * Math.PI / 180))},${f1(34 * Math.sin((a - 22) * Math.PI / 180))} A34,34 0 0 1 ${f1(34 * Math.cos((a + 22) * Math.PI / 180))},${f1(34 * Math.sin((a + 22) * Math.PI / 180))} L${f1(17 * Math.cos((a + 22) * Math.PI / 180))},${f1(17 * Math.sin((a + 22) * Math.PI / 180))} A17,17 0 0 0 ${f1(17 * Math.cos((a - 22) * Math.PI / 180))},${f1(17 * Math.sin((a - 22) * Math.PI / 180))}Z" fill="#c8644e" ${S(1.6)}/>`).join("") +
-      `<path d="M-30,-16 C-40,-26 -22,-44 0,-44 C22,-44 40,-26 30,-16" fill="none" stroke="#c4a26e" stroke-width="3.4" stroke-linecap="round"/><circle cx="0" cy="-44" r="3.4" fill="${C.woodDark}" ${S(1.8)}/></g>`;
-
     // Ducks Ahoy!: the washtub with the rubber duck bobbing in it
-    const tx = 74, ty = 520;
-    s += `<path d="M${tx - 44},${ty - 26} H${tx + 44} L${tx + 36},${ty + 10} C${tx + 20},${ty + 16} ${tx - 20},${ty + 16} ${tx - 36},${ty + 10}Z" fill="#8d98a2" ${S(1.6)}/>` +
-      `<path d="M${tx - 40},${ty - 10} C${tx - 20},${ty - 6} ${tx + 20},${ty - 6} ${tx + 40},${ty - 10}" fill="none" stroke="#7c8791" stroke-width="2.4"/>` +
+    const tx = 330, ty = 502;
+    TUB += `<path d="M${tx - 44},${ty - 26} H${tx + 44} L${tx + 36},${ty + 10} C${tx + 20},${ty + 16} ${tx - 20},${ty + 16} ${tx - 36},${ty + 10}Z" fill="#efe4cc" ${S(1.6)}/>` +
+      `<path d="M${tx - 40},${ty - 10} C${tx - 20},${ty - 6} ${tx + 20},${ty - 6} ${tx + 40},${ty - 10}" fill="none" stroke="#4f6688" stroke-width="2.4"/>` +
       `<g class="${anim}rm-ducky"><path d="M${tx - 14},${ty - 26} C${tx - 18},${ty - 34} ${tx - 12},${ty - 40} ${tx - 4},${ty - 36} C${tx},${ty - 42} ${tx + 10},${ty - 40} ${tx + 12},${ty - 32} C${tx + 16},${ty - 30} ${tx + 16},${ty - 26} ${tx + 14},${ty - 26}Z" fill="#d4a843" ${S(1.7)}/>` +
       `<circle cx="${tx + 6}" cy="${ty - 44}" r="8" fill="#d4a843" ${S(1.7)}/><path d="M${tx + 13},${ty - 45} C${tx + 19},${ty - 46} ${tx + 20},${ty - 41} ${tx + 14},${ty - 40}Z" fill="#d99a4a" ${S(1.8)}/><circle cx="${tx + 8}" cy="${ty - 46}" r="1.8" fill="${INK}"/><ellipse cx="${tx + 4}" cy="${ty - 41}" rx="2.4" ry="1.6" fill="#d89a8f"/></g>` +
       `<ellipse cx="${tx}" cy="${ty - 26}" rx="44" ry="7" fill="#9fb7cc" ${S(1.8)}/><path d="M${tx - 14},${ty - 26} C${tx - 6},${ty - 24} ${tx + 8},${ty - 24} ${tx + 14},${ty - 26}" fill="#d4a843"/>` +
       `<path d="M${tx - 14},${ty - 26} C${tx - 6},${ty - 24} ${tx + 8},${ty - 24} ${tx + 14},${ty - 26}" fill="none" ${S(1.8)}/>`;
 
+    TUB += `<ellipse cx="${tx + 22}" cy="${ty - 4}" rx="2.6" ry="1.8" fill="#4a4a48"/><ellipse cx="${tx - 26}" cy="${ty + 2}" rx="2" ry="1.4" fill="#4a4a48"/><path d="M${tx + 18},${ty - 22} C${tx + 30},${ty - 14} ${tx + 32},${ty} ${tx + 26},${ty + 12}" fill="none" stroke="#3a2a1a" stroke-width="5" opacity=".12"/>`;
     // Little Lagoons: a sand bucket and spade, a starfish peeking over the rim now and then
-    const bx = 318, by = 560, bk = api.uid("bucket");
-    s += `<defs><clipPath id="${bk}"><rect x="${bx - 30}" y="${by - 80}" width="60" height="48"/></clipPath></defs>` +
+    const bx = 352, by = 598, bk = api.uid("bucket");
+    BUCKET += `<defs><clipPath id="${bk}"><rect x="${bx - 30}" y="${by - 80}" width="60" height="48"/></clipPath></defs>` +
       `<g clip-path="url(#${bk})"><g class="${anim}rm-peek"><g transform="translate(${bx} ${by - 40})">${star(0, 0, 15, "#d98a6a", 2.2)}<circle cx="-4" cy="-1" r="1.8" fill="${INK}"/><circle cx="4" cy="-1" r="1.8" fill="${INK}"/></g></g></g>` +
       `<path d="M${bx - 26},${by - 34} H${bx + 26} L${bx + 20},${by} H${bx - 20}Z" fill="#c8644e" ${S(1.6)}/><path d="M${bx - 24},${by - 26} H${bx + 24}" stroke="#e0bc63" stroke-width="4"/>` +
       `<path d="M${bx - 26},${by - 34} C${bx - 26},${by - 62} ${bx + 26},${by - 62} ${bx + 26},${by - 34}" fill="none" ${S(1.8)}/>` +
       `<path d="M${bx + 30},${by - 2} L${bx + 48},${by - 50}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${bx + 30},${by - 2} L${bx + 48},${by - 50}" stroke="#e0bc63" stroke-width="2.6" stroke-linecap="round"/>` +
       `<path d="M${bx + 40},${by - 52} L${bx + 56},${by - 46} L${bx + 54},${by - 64} C${bx + 48},${by - 70} ${bx + 40},${by - 64} ${bx + 40},${by - 52}Z" fill="#7d97b5" ${S(1.7)}/>`;
-    // refined: the light from the porthole, falling across the room to the floor; a fern in the corner
-    s += lightShaft({ x: 58, y: 112, w: 80, h: 72 }, { x: 254, y: 452, w: 116, h: 84, skew: -48 }, api.reduced);
-    s += potPlant(372, 612, 2.2, "#9e5c38");
-    // something left out: an open book face down by the rug, and a mug of tea beside it
-    s += shadowE(236, 478, 26, 4) + `<path d="M212,476 L222,462 L238,466 L254,462 L262,476 L238,480Z" fill="#4f6688" ${S(1.6)}/><path d="M238,466 V480" stroke="#3e5374" stroke-width="1.5"/><path d="M216,474 L224,464 L238,467" fill="none" stroke="#f5ecd6" stroke-width="1.6"/>` +
-      shadowE(276, 478, 10, 3) + `<path d="M268,478 V462 H284 V478Z" fill="#efe4cc" ${S(1.5)}/><path d="M268,467 H284" stroke="#b85a4a" stroke-width="2.2"/><path d="M284,465 C290,465 290,473 284,473" fill="none" ${S(1.5)}/>`;
+    // ---------- the refined boathouse: a deep room, a porthole bay with the window seat, a chart table in front ----------
+    const WOODR = { c: "#8a5a3a", d: "#74482d", l: "#9e6c48" };
+    // the wall and the floor (tap them to change them), the skirting, the beam with nets and floats
+    s += `<g data-slot="wall">${wallR(wl, api.uid("hw"), 0, 0, W, FLOOR)}</g>`;
+    s += `<g data-slot="floor">${floorR(fl, 0, FLOOR, W, H - FLOOR)}</g><rect x="-2" y="${FLOOR - 9}" width="${W + 4}" height="10" fill="${C.wood}" ${S(1.6)}/><path d="M0,${FLOOR - 7} H${W}" stroke="${C.woodLight}" stroke-width="1.6"/>`;
+    // the bay: a deep arched alcove in the wall, its back dimmer, the left reveal lit, the right one in shade
+    const BX0 = 70, BX1 = 270, BTOP = 52;
+    const bay = `M${BX0},${FLOOR} V130 C${BX0},84 ${BX0 + 40},${BTOP} 170,${BTOP} C${BX1 - 40},${BTOP} ${BX1},84 ${BX1},130 V${FLOOR}Z`;
+    s += `<path d="${bay}" fill="#3a2a1a" opacity=".16"/>` +
+      `<path d="M${BX0},130 C${BX0},84 ${BX0 + 40},${BTOP} 170,${BTOP} L170,${BTOP + 10} C${BX0 + 46},${BTOP + 10} ${BX0 + 12},90 ${BX0 + 12},136 V${FLOOR - 8} L${BX0},${FLOOR}Z" fill="#fff3d6" opacity=".18"/>` +
+      `<path d="M${BX1},130 C${BX1},84 ${BX1 - 40},${BTOP} 170,${BTOP} L170,${BTOP + 10} C${BX1 - 46},${BTOP + 10} ${BX1 - 12},90 ${BX1 - 12},136 V${FLOOR - 8} L${BX1},${FLOOR}Z" fill="#3a2a1a" opacity=".14"/>` +
+      `<path d="${bay}" fill="none" stroke="${INK}" stroke-width="7.4"/><path d="${bay}" fill="none" stroke="${WOODR.c}" stroke-width="4"/>`;
+    s += dimSide(FLOOR, 84, 64);
+    // the porthole in the bay: the harbour outside, the boat bobbing, Wobble Rock's stone head, a gull
+    s += `<g transform="translate(72 4)">${PORT}</g>`;
+    // the deep sill under the porthole: the shells you picked
+    s += `<path d="M${BX0 + 14},242 H${BX1 - 14} L${BX1 - 8},250 H${BX0 + 8}Z" fill="${WOODR.l}" ${S(1.6)}/><rect x="${BX0 + 8}" y="250" width="${BX1 - BX0 - 16}" height="7" fill="${WOODR.c}" ${S(1.6)}/>` + dimP(`M${BX0 + 10},257 H${BX1 - 10} L${BX1 - 14},263 H${BX0 + 14}Z`, .14);
+    s += `<g data-slot="shells" data-hop="shells">${shells(sh.id, 170, 243, .9)}</g>`;
+    // the window seat in the bay (tap to change it), the friend on it and the blanket
+    s += shadowE(170, 404, 104, 6);
+    s += `<g transform="translate(-79 2.6) scale(.9)">` +
+      `<g data-slot="seat" data-hop="seat">${seat(st, api)}</g>` +
+      `<g data-slot="friend" data-hop="friend"><svg x="178" y="238" width="122" height="140" viewBox="-34 -50 268 306" overflow="visible">${api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g>` +
+      `${BLANKET}</g>`;
+    // the light from the porthole: from its sill down over the seat to the floor (never across the view outside)
+    s += lightShaft({ x: 124, y: 258, w: 92, h: 4 }, { x: 196, y: 444, w: 120, h: 70, skew: -40 }, api.reduced);
+
+    // the beam: nets and glass floats hanging from it, and the garland's rope across the room
+    s += `<rect x="-4" y="-2" width="${W + 8}" height="20" fill="${WOODR.c}" ${S(2)}/><rect x="-2" y="12" width="${W + 4}" height="5" fill="${WOODR.d}"/><path d="M30,6 H120 M200,8 H300" stroke="${WOODR.d}" stroke-width="1.4" stroke-linecap="round"/>`;
+    s += `<g data-slot="garland" data-hop="garland">${garland(ga.id)}</g>`;
+    // a fishing net draped in the right corner, two glass floats caught in it
+    { let net = ""; const top = (x) => 18 + (x - 300) * .1;
+      for (let i = 0; i <= 6; i++) { const x = 300 + i * 15; net += `<path d="M${x},${f1(top(x))} C${x + 6},50 ${x - 4},80 ${x + 4 + i * 2},${f1(96 - i * 6)}" fill="none" stroke="#c4a26e" stroke-width="1.3"/>`; }
+      for (let j = 0; j < 4; j++) net += `<path d="M300,${30 + j * 18} C330,${38 + j * 18} 360,${30 + j * 16} 392,${24 + j * 14}" fill="none" stroke="#c4a26e" stroke-width="1.3"/>`;
+      s += `<path d="M298,18 C320,60 350,100 392,98" fill="none" stroke="#a8834f" stroke-width="2.4"/>` + net +
+        [[322, 70, 11, "#8fb4bc"], [362, 58, 9, "#a3b58e"]].map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${S(1.5)}/><path d="M${x - r * .5},${y - r * .4} q${r * .3},${-r * .4} ${r * .7},${-r * .4}" stroke="#e8f2ee" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M${x - r},${y} H${x + r} M${x},${y - r} V${y + r}" stroke="#c4a26e" stroke-width="1.2"/>`).join(""); }
+
+    // the lantern, hanging from the beam on the left, swinging gently
+    s += `<g data-slot="lantern" data-hop="lantern"><g class="${anim}rm-swing">${lantern(la, 36, 18, .9)}</g></g>`;
+    // the weathered canvas life ring and the oars leaning in the corner
+    s += `<g transform="translate(36 160)"><path d="M-18,-30 L0,-40 L18,-30" fill="none" stroke="#a8834f" stroke-width="1.6"/><circle r="27" fill="#e6d8b8" ${S(1.8)}/><circle r="13" fill="${wl.b}" ${S(1.6)}/>` +
+      [0, 90, 180, 270].map((a) => { const r1 = (a - 20) * Math.PI / 180, r2 = (a + 20) * Math.PI / 180; return `<path d="M${f1(13.8 * Math.cos(r1))},${f1(13.8 * Math.sin(r1))} L${f1(26.4 * Math.cos(r1))},${f1(26.4 * Math.sin(r1))} A26.4,26.4 0 0 1 ${f1(26.4 * Math.cos(r2))},${f1(26.4 * Math.sin(r2))} L${f1(13.8 * Math.cos(r2))},${f1(13.8 * Math.sin(r2))} A13.8,13.8 0 0 0 ${f1(13.8 * Math.cos(r1))},${f1(13.8 * Math.sin(r1))}Z" fill="#b85a4a"/>`; }).join("") +
+      `<path d="M12,-12 C20,-4 21,8 14,18 C20,8 20,-2 12,-12Z" fill="#3a2a1a" opacity=".18"/><circle r="27" fill="none" ${S(1.8)}/><circle r="13" fill="none" ${S(1.6)}/>` +
+      [45, 135, 225, 315].map((a) => { const r = a * Math.PI / 180; return `<path d="M${f1(20 * Math.cos(r) - 4)},${f1(20 * Math.sin(r))} q4,-4 8,0" stroke="#c4a26e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`; }).join("") + `</g>`;
+    s += `<g transform="rotate(8 22 400)"><rect x="19" y="210" width="6" height="170" rx="3" fill="${C.woodLight}" ${S(1.5)}/><path d="M16,372 C12,384 14,402 22,408 C30,402 32,384 28,372Z" fill="${C.woodLight}" ${S(1.5)}/></g>` +
+      `<g transform="rotate(16 40 402)"><rect x="37" y="214" width="6" height="166" rx="3" fill="${C.wood}" ${S(1.5)}/><path d="M34,372 C30,384 32,402 40,408 C48,402 50,384 46,372Z" fill="${C.wood}" ${S(1.5)}/></g>`;
+
+    // the carved mask (or whatever hangs on the wall) over the fish tank, a hanging basket beside it
+    s += `<g data-slot="hanging" data-hop="hanging"><g transform="translate(336 94) scale(.78)">${hanging(hg.id)}</g></g>`;
+    s += R.refined.hangingBasket({ x: 290, y: 66, len: 56, k: .8, top: 18 });
+
+    // the fish tank on its walnut stand: the friend you picked, the ornament, plants and bubbles
+    s += shadowE(330, 414, 62, 5);
+    s += `<g transform="translate(118.8 61.7) scale(.72)">${TANK}</g>`;
+    s += `<path d="M278,316 V404 M382,316 V404" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M278,316 V404 M382,316 V404" stroke="${WOODR.d}" stroke-width="2.8" stroke-linecap="round"/>` +
+      `<rect x="272" y="246" width="116" height="10" rx="1" fill="${WOODR.l}" ${S(1.6)}/><rect x="274" y="256" width="112" height="64" fill="${WOODR.c}" ${S(1.8)}/>` +
+      `<rect x="280" y="262" width="48" height="52" fill="${WOODR.d}" ${S(1.3)}/><rect x="332" y="262" width="48" height="52" fill="${WOODR.d}" ${S(1.3)}/><circle cx="324" cy="288" r="2.6" fill="#c9a050"/><circle cx="336" cy="288" r="2.6" fill="#c9a050"/>` +
+      `<rect x="356" y="257" width="28" height="62" fill="#3a2a1a" opacity=".14"/>`;
+    s += R.refined.fern({ x: 262, y: 420, k: 1 });
+
+    // the rug in front of the seat
+    s += `<g data-slot="rug" data-hop="rug">${rug(rg, 178, 470)}</g>`;
+    // Ducks Ahoy!: the enamel washtub, the rubber duck bobbing in it
+    s += shadowE(330, 506, 46, 6) + TUB;
+    // a coil of rope, and Little Lagoons' bucket and spade
+    s += shadowE(250, 584, 34, 5) + [0, 1, 2, 3].map((i) => `<ellipse cx="250" cy="${578 - i * 4}" rx="${32 - i * 7}" ry="${9 - i * 1.6}" fill="${i % 2 ? "#c4a26e" : "#b3925e"}" ${S(1.4)}/>`).join("") + `<path d="M276,578 C290,586 300,590 312,588" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M276,578 C290,586 300,590 312,588" fill="none" stroke="#c4a26e" stroke-width="2.6" stroke-linecap="round"/>`;
+    s += shadowE(352, 600, 30, 5) + BUCKET;
+
+    // the chart table in front, cropped by the frame: a map with a compass rose, the brass lamp, a little boat model
+    const CT = 476;
+    s += shadowE(100, 604, 96, 6, .2) + `<path d="M24,${CT + 12} V${H + 6} M180,${CT + 12} V${H + 6}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M24,${CT + 12} V${H + 6} M180,${CT + 12} V${H + 6}" stroke="${WOODR.d}" stroke-width="3.6" stroke-linecap="round"/>` +
+      `<path d="M4,${CT} L12,${CT - 10} H196 L204,${CT}Z" fill="${WOODR.l}" ${S(1.8)}/><rect x="2" y="${CT}" width="204" height="14" fill="${WOODR.c}" ${S(1.8)}/><rect x="70" y="${CT + 3}" width="60" height="8" rx="1" fill="${WOODR.d}" ${S(1.2)}/><circle cx="100" cy="${CT + 7}" r="2" fill="#c9a050"/>`;
+    s += `<path d="M46,${CT - 2} L56,${CT - 12} H150 L144,${CT - 2}Z" fill="#e6d8b8" ${S(1.4)}/><path d="M66,${CT - 6} C80,${CT - 10} 96,${CT - 4} 110,${CT - 8}" fill="none" stroke="#7d97b5" stroke-width="1.4"/><path d="M118,${CT - 9} l6,0 M121,${CT - 12} v6" stroke="#b85a4a" stroke-width="1.4"/>` +
+      `<circle cx="134" cy="${CT - 7}" r="3.4" fill="none" stroke="#8a5a3a" stroke-width="1.1"/><path d="M134,${CT - 12} V${CT - 2} M129,${CT - 7} H139" stroke="#8a5a3a" stroke-width="1"/>`;
+    s += `<rect x="18" y="${CT - 14}" width="22" height="6" rx="2" fill="#c9a050" ${S(1.4)}/><path d="M29,${CT - 14} L36,${CT - 44} L24,${CT - 54}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M29,${CT - 14} L36,${CT - 44} L24,${CT - 54}" fill="none" stroke="#c9a050" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M10,${CT - 50} C12,${CT - 64} 36,${CT - 66} 40,${CT - 52} Z" fill="#5d8a50" ${S(1.5)}/><path d="M16,${CT - 52} H36" stroke="#4f7a45" stroke-width="1.4"/>`;
+    s += `<g transform="translate(176 ${CT - 8})"><path d="M-20,-6 H20 L14,2 H-14Z" fill="#8a5a3a" ${S(1.4)}/><path d="M-20,-6 H20" stroke="#b85a4a" stroke-width="2"/><path d="M0,-6 V-40" stroke="${INK}" stroke-width="1.6"/>` +
+      `<path d="M2,-38 C12,-30 14,-18 12,-9 H2Z" fill="#efe4cc" ${S(1.2)}/><path d="M-2,-34 C-10,-26 -12,-16 -10,-9 H-2Z" fill="#e6d8b8" ${S(1.2)}/><path d="M0,-40 l6,2 l-6,2" fill="#b85a4a"/><path d="M-6,2 V8 M6,2 V8 M-10,8 H10" stroke="${WOODR.d}" stroke-width="2"/></g>`;
     return s;
   }
+
 
 
   // ---------- the activity: feeding time at the fish tank ----------
