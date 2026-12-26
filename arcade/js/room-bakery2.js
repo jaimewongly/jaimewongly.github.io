@@ -45,14 +45,17 @@
   function books(x, y, list) {
     let s = "", xx = x;
     list.forEach(([w, h, c, lean]) => {
-      const b = `<rect x="0" y="${-h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><rect x="1" y="${-h + 4}" width="${w - 2}" height="2.2" fill="#3a2a1a" opacity=".24"/><rect x="1" y="-7" width="${w - 2}" height="2.2" fill="#3a2a1a" opacity=".24"/>`;
+      const b = `<rect x="0" y="${-h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><rect x="1" y="${-h + 3.4}" width="${w - 2}" height="2.4" fill="#3a2a1a" opacity=".24"/><rect x="1" y="-6.4" width="${w - 2}" height="2.4" fill="#3a2a1a" opacity=".24"/>` +
+        `<path d="M1,${-h + 4.6} H${w - 1} M1,-5.2 H${w - 1}" stroke="#d4a843" stroke-width=".9"/>` + (h > 20 ? `<rect x="1.6" y="${f1(-h * .62)}" width="${f1(w - 3.2)}" height="${f1(Math.min(7, h * .2))}" rx=".8" fill="#efe4cc" opacity=".85"/>` : "") + `<path d="M${f1(w * .62)},${-h + 1} V-1" stroke="#fff8e8" stroke-width=".9" opacity=".3"/>`;
       s += lean ? `<g transform="translate(${f1(xx + 2)} ${y}) rotate(${lean})">${b}</g>` : `<g transform="translate(${xx} ${y})">${b}</g>`;
       xx += w + (lean ? 6 : 0);
     });
     return s;
   }
   // a book lying flat: its left foot at x,y
-  const bookFlat = (x, y, w, h, c, page = "#f5ecd6") => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><path d="M${x + 3},${y - h + 2} H${x + w - 1}" stroke="${page}" stroke-width="1.6"/>`;
+  const bookFlat = (x, y, w, h, c, page = "#f5ecd6") => { const bd = Math.max(1.4, h * .2);
+    return `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1.2" fill="${c}" ${S(1.3)}/><rect x="${x + 3.4}" y="${f1(y - h + bd)}" width="${f1(w - 4.6)}" height="${f1(h - 2 * bd)}" fill="${page}"/>` +
+      `<path d="M${x + 4.4},${f1(y - h / 2)} H${f1(x + w - 1.8)}" stroke="#d6c8a6" stroke-width=".8"/><path d="M${x + 3.4},${y - h} V${y}" stroke="#3a2a1a" stroke-width="1.1" opacity=".28"/>`; };
   // a glass pantry jar on y: contents colour, lid colour, a paper label
   // a glass pantry jar on y: contents colour, lid colour, a paper label (mark: wheat, cube, bean or none = handwriting),
   // twine tied under the lid and a knob on top
@@ -372,7 +375,11 @@
         `<path d="M44,340 V312 C44,292 60,282 80,282 C100,282 116,292 116,312 V340Z" fill="#3a2a1a" ${S(1.8)}/><path d="M50,340 V316 C50,300 62,290 80,290" fill="none" stroke="#5a3e2a" stroke-width="3"/>` + fire(70, 338) +
         `<rect x="34" y="338" width="92" height="9" rx="1.5" fill="${o.m}" ${S(1.6)}/>` +
         `<path d="M40,424 V394 C40,380 120,380 120,394 V424Z" fill="#3a2a1a" ${S(1.8)}/>` +
-        [[58, 412], [80, 412], [102, 412], [69, 398], [91, 398]].map(([lx, ly]) => `<circle cx="${lx}" cy="${ly}" r="9" fill="#a8743f" ${S(1.5)}/><circle cx="${lx}" cy="${ly}" r="4" fill="none" stroke="#74482d" stroke-width="1.4"/>`).join("");
+        [[58, 412], [80, 412], [102, 412], [69, 398], [91, 398]].map(([lx, ly], i) => { const a = [20, 140, 260, 80, 200][i] * Math.PI / 180, cr = (r) => `${f1(lx + r * Math.cos(a))},${f1(ly + r * Math.sin(a))}`;
+          // a cut log end: rough bark round the edge, pale wood, growth rings slightly off centre, a crack
+          return `<path d="M${lx - 9.6},${ly} C${lx - 10},${ly - 6} ${lx - 5},${ly - 10.2} ${lx + .6},${ly - 9.8} C${lx + 6},${ly - 10} ${lx + 10.2},${ly - 5} ${lx + 9.6},${ly + .6} C${lx + 10},${ly + 6} ${lx + 5},${ly + 10} ${lx - .4},${ly + 9.8} C${lx - 6},${ly + 10.2} ${lx - 9.8},${ly + 5.4} ${lx - 9.6},${ly}Z" fill="#6e4630" ${S(1.5)}/>` +
+            `<circle cx="${lx}" cy="${ly}" r="7" fill="#d8a874"/><circle cx="${f1(lx + .8)}" cy="${f1(ly - .4)}" r="4.6" fill="none" stroke="#b8824e" stroke-width="1"/><circle cx="${f1(lx + 1.2)}" cy="${f1(ly - .6)}" r="2.2" fill="none" stroke="#b8824e" stroke-width="1"/>` +
+            `<path d="M${cr(1.6)} L${cr(6.6)}" stroke="#8a5a3a" stroke-width="1.1" stroke-linecap="round"/><path d="M${lx - 8.4},${ly - 2} l-1.4,1 M${lx + 6},${ly - 7.6} l1,-1.4" stroke="#4a3424" stroke-width="1" stroke-linecap="round"/>`; }).join("");
     }
     return `<path d="M24,408 L22,424 M136,408 L138,424" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M24,408 L22,424 M136,408 L138,424" stroke="#4a4a48" stroke-width="2.4" stroke-linecap="round"/>` +
       // a copper kettle on the hob
@@ -709,9 +716,20 @@
       `<path d="M38,${TY} V${TY + 7} C38,${TY + 16} 174,${TY + 16} 174,${TY + 7} V${TY}Z" fill="${HONEY.d}" ${S(1.8)}/><ellipse cx="106" cy="${TY}" rx="68" ry="11" fill="${HONEY.c}" ${S(1.9)}/><path d="M50,${TY - 2} C70,${TY - 8} 100,${TY - 9} 120,${TY - 8}" stroke="${HONEY.l}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     s += `<g data-slot="cake" data-hop="cake">${tableCake(tc, 84, TY + 2, 84)}</g>`;
     s += `<rect x="128" y="${TY - 24}" width="34" height="22" rx="3" fill="#7d97b5" ${S(1.6)}/><path d="M134,${TY - 24} C134,${TY - 33} 156,${TY - 33} 156,${TY - 24}" fill="none" ${S(1.8)}/><path d="M128,${TY - 15} H162" ${S(1.3)}/><rect x="142" y="${TY - 18}" width="6" height="6" rx="1" fill="#c9a050" ${S(1.1)}/>`;
-    s += shadowE(366, 600, 44, 8, .2) + `<path d="M334,${H + 4} C326,${H - 12} 326,${H - 38} 332,${H - 60} C334,${H - 70} 340,${H - 76} 344,${H - 80} L336,${H - 90} H388 L380,${H - 80} C384,${H - 76} 392,${H - 70} 394,${H - 60} C398,${H - 38} 398,${H - 12} 392,${H + 4}Z" fill="#e6d8b8" ${S(1.9)}/>` +
-      `<path d="M378,${H - 78} C384,${H - 60} 388,${H - 30} 384,${H + 4} H392 C398,${H - 12} 398,${H - 38} 394,${H - 60} C392,${H - 70} 386,${H - 76} 380,${H - 80}Z" fill="#3a2a1a" opacity=".12"/>` +
-      `<path d="M340,${H - 80} H384" stroke="#b8643e" stroke-width="2.4"/><path d="M362,${H - 14} V${H - 50} M362,${H - 44} l-6,-6 M362,${H - 44} l6,-6 M362,${H - 34} l-6,-6 M362,${H - 34} l6,-6 M362,${H - 24} l-6,-6 M362,${H - 24} l6,-6" stroke="#b8643e" stroke-width="1.8" stroke-linecap="round"/>`;
+    // a burlap sack of flour, cropped by the frame: woven cloth, its neck gathered and tied with twine, a stencilled
+    // wheat sheaf in a printed box, the gathered top frilled above the tie, a little flour spilt at its foot
+    { const SB = `M334,${H + 4} C326,${H - 12} 326,${H - 38} 332,${H - 60} C334,${H - 70} 340,${H - 76} 346,${H - 80} H378 C384,${H - 76} 392,${H - 70} 394,${H - 60} C398,${H - 38} 398,${H - 12} 392,${H + 4}Z`, sc = api.uid("sack");
+      s += `<ellipse cx="342" cy="${H - 2}" rx="20" ry="4" fill="#f5ecd6" opacity=".7"/>` + shadowE(366, 600, 44, 8, .2) +
+        `<defs><clipPath id="${sc}"><path d="${SB}"/></clipPath></defs><path d="${SB}" fill="#d8c49a" ${S(1.8)}/><g clip-path="url(#${sc})">` +
+        Array.from({ length: 12 }, (_, i) => `<path d="M326,${H - 76 + i * 7} H398" stroke="#c4ae7e" stroke-width="1" opacity=".55"/>`).join("") +
+        Array.from({ length: 11 }, (_, i) => `<path d="M${328 + i * 7},${H - 80} V${H + 4}" stroke="#e6d6b0" stroke-width="1" opacity=".5"/>`).join("") +
+        `<path d="M378,${H - 78} C384,${H - 60} 388,${H - 30} 384,${H + 4} H400 V${H - 80}Z" fill="#3a2a1a" opacity=".13"/></g>` +
+        `<rect x="344" y="${H - 52}" width="38" height="40" rx="2" fill="none" stroke="#b8643e" stroke-width="1.6" stroke-dasharray="4 2"/>` +
+        `<path d="M363,${H - 18} V${H - 44} M363,${H - 40} l-5,-5 M363,${H - 40} l5,-5 M363,${H - 32} l-5,-5 M363,${H - 32} l5,-5 M363,${H - 24} l-5,-5 M363,${H - 24} l5,-5 M358,${H - 18} h10" stroke="#b8643e" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<path d="M346,${H - 80} C342,${H - 86} 344,${H - 94} 350,${H - 96} C354,${H - 92} 356,${H - 98} 362,${H - 98} C366,${H - 94} 370,${H - 99} 375,${H - 96} C380,${H - 94} 382,${H - 86} 378,${H - 80}Z" fill="#d8c49a" ${S(1.6)}/>` +
+        `<path d="M352,${H - 82} C351,${H - 88} 353,${H - 92} 356,${H - 93} M366,${H - 82} C367,${H - 88} 366,${H - 92} 369,${H - 95}" fill="none" stroke="#b8a070" stroke-width="1.2" stroke-linecap="round"/>` +
+        `<path d="M342,${H - 81} C352,${H - 77} 372,${H - 77} 382,${H - 81}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M342,${H - 81} C352,${H - 77} 372,${H - 77} 382,${H - 81}" fill="none" stroke="#c9a050" stroke-width="2" stroke-linecap="round"/>` +
+        `<path d="M366,${H - 79} C362,${H - 86} 356,${H - 84} 358,${H - 78} C362,${H - 77} 364,${H - 78} 366,${H - 79} C370,${H - 86} 376,${H - 84} 374,${H - 78} C370,${H - 77} 368,${H - 78} 366,${H - 79}Z M366,${H - 79} l-4,10 M366,${H - 79} l3,10" fill="none" stroke="#c9a050" stroke-width="1.6" stroke-linecap="round"/>`; }
     return s;
   }
 
