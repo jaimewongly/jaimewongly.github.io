@@ -252,6 +252,25 @@ window.SND = (() => {
         [LN.C6, LN.E6, LN.G6].forEach((f) => v.bell({ at: 28 * B, f, vol: 0.055, parts: LINST.chime, len: 1.8, wet: 0.4 }));
       });
     },
+    // the parlour lights going down for a win show: a soft falling sweep and a hush of air
+    dim() {
+      lab(LV.win * 1.3, (v) => {
+        v.tone({ f: 660, to: 330, glide: 0.7, dur: 0.8, vol: 0.035, type: "sine", lp: 1600, attack: 0.05, wet: 0.4 });
+        v.noise({ filter: "lowpass", f: 1400, to: 300, glide: 0.8, dur: 0.9, vol: 0.03, attack: 0.15 });
+        v.bell({ at: 0.55, f: LN.C5, vol: 0.04, parts: LINST.celesta, len: 1.2, wet: 0.45 });
+      });
+    },
+    // the trophy rises: a bright fanfare up the chord, ringing on a held chord
+    fanfare() {
+      buzz("medium");
+      lab(LV.win, (v) => {
+        [[LN.C5, 0], [LN.E5, 0.1], [LN.G5, 0.2], [LN.C6, 0.3], [LN.E6, 0.42], [LN.G6, 0.54]].forEach(([f, t]) => v.bell({ at: t, f, vol: 0.06, parts: LINST.glock, len: 0.9, wet: 0.35 }));
+        [LN.C4, LN.G4, LN.E5].forEach((f) => v.tone({ at: 0.54, f, dur: 1.6, vol: 0.03, type: "triangle", lp: 1400, attack: 0.04, vib: [5, 1.5], wet: 0.3 }));
+        [LN.C6, LN.E6, LN.G6, LN.C7].forEach((f, i) => v.bell({ at: 0.66 + i * 0.03, f, vol: 0.045, parts: LINST.chime, len: 2.2, wet: 0.45 }));
+      });
+    },
+    // the gold frame settles round the scene: a warm low chime
+    frame() { lab(LV.win, (v) => { [LN.C4, LN.G4, LN.C5].forEach((f) => v.bell({ f, vol: 0.05, parts: LINST.chime, len: 1.8, wet: 0.45 })); v.bell({ at: 0.12, f: LN.E6, vol: 0.04, parts: LINST.celesta, len: 1.4, wet: 0.4 }); }); },
     music: null,
   };
 

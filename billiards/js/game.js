@@ -8,7 +8,8 @@
   const reduced = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const GRACE = 1.2;   // seconds before a tap may skip a show
+  const GRACE = 1.2;
+  const WINS = window.BL_WINS;   // seconds before a tap may skip a show
 
   // ---------------- saves ----------------
   const KEY = "billiards.v1";
@@ -62,11 +63,23 @@
 
   // a trick shot's little note, on a plaque at the top of the table; it tucks away once you start aiming
   let noteT = 0;
-  function note(text, secs = 0) { const n = $("note"); n.textContent = text || ""; n.classList.toggle("on", !!text); clearTimeout(noteT); if (text && secs) noteT = setTimeout(() => note(""), secs * 1000); }
+  function note(text, secs = 0) { const n = $("note"); n.textContent = text || ""; n.classList.toggle("on", !!text); noteFit(); clearTimeout(noteT); if (text && secs) noteT = setTimeout(() => note(""), secs * 1000); }
+  // the note sits at the top of the table, unless that would cover balls (the cue ball above all) and the bottom is clearer
+  function noteFit() {
+    const n = $("note");
+    if (!n.classList.contains("on") || !G) { n.classList.remove("low"); return; }
+    const h = n.offsetHeight + 14, w = n.offsetWidth, x0 = (V.w - w) / 2 - 8, x1 = (V.w + w) / 2 + 8, R = T.r * V.s;
+    const cost = (y0, y1) => G.balls.reduce((k, b) => {
+      if (!b.on) return k; const [X, Y] = map(b.x, b.y);
+      return X + R > x0 && X - R < x1 && Y + R > y0 && Y - R < y1 ? k + (b.n === 0 ? 5 : 1) : k;
+    }, 0);
+    const top = cost(0, h + 10), bot = cost(V.h - h - 10, V.h);
+    n.classList.toggle("low", bot < top);
+  }
 
   // the 8-ball friends' faces: the closet draws them in their saved outfits; baked looks until then
   const FACE = {};
-  E8.FRIENDS.forEach((f) => { FACE[f.id] = `<img src="img/${f.id}-face.svg?v=bl4" alt="">`; });
+  E8.FRIENDS.forEach((f) => { FACE[f.id] = `<img src="img/${f.id}-face.svg?v=bl5" alt="">`; });
   async function liveFaces() {
     if (!VISIT) return;
     for (const f of E8.FRIENDS) {
@@ -297,7 +310,7 @@
     if (drag.id != null && e.pointerId === drag.id) {
       const c = cueBall(), [x, y] = unmap(e.offsetX, e.offsetY), r = T.r;
       const nx = clamp(x, r, T.W - r), ny = clamp(y, r, T.H - r);
-      if (G.balls.every((b) => b === c || !b.on || Math.hypot(b.x - nx, b.y - ny) >= 2 * r + 1)) { c.x = nx; c.y = ny; }
+      if (G.balls.every((b) => b === c || !b.on || Math.hypot(b.x - nx, b.y - ny) >= 2 * r + 1)) { c.x = nx; c.y = ny; noteFit(); }
       return;
     }
     if (!aim.on || e.pointerId !== aim.id) return;
@@ -441,17 +454,16 @@
     const now = performance.now(), rm = reduced();
     SND.music.rest(true);
     if (G.won) {
-      // your win: the whole rack hops out of the pockets into a heart, as on a cleared table
+      // your win: the lights dim, the rack hops out of the pockets into a crown (the 8 on its top jewel), the cue ball
+      // takes a lap of honour, your friend pops up for a sporting bow, and a trophy rises with your names on it
+      cheerImg(F.id);
       for (const b of G.balls) b.on = false;
-      const parade = heartSpots(15).map((sp, i) => ({ n: i + 1, x0: PHY.POCKETS[i % 6].x, y0: PHY.POCKETS[i % 6].y, x: sp[0], y: sp[1], at: 0.35 + i * 0.2 }));
-      show = { kind: "clear", at: now, t: 0, beat: 0, parade, sung: 0, puffs: 0, conf: [], fleck: [],
-        rings: rm ? [] : [0, 1, 2, 3, 4, 5].map((pk, i) => ({ pk, at: 0.05 + i * 0.05 })),
-        plaque: { title: "You won!", sub: `A lovely game with ${F.name}`, at: 0.15 },
-        beats: [[0, "medium"], [1.04, "light"], [2.08, "light"], [3.12, "light"], [4.16, "light"]], len: rm ? 4.2 : 7.6 };
-      SND.show();
+      const parade = crownSpots().map((sp, i) => ({ n: sp[2], x0: PHY.POCKETS[i % 6].x, y0: PHY.POCKETS[i % 6].y, x: sp[0], y: sp[1], at: (rm ? 0.3 + i * 0.04 : 1.0 + i * 0.2) }));
+      show = grand("eight", now, rm, parade, { title: "You won!", sub: `A lovely game with ${F.name}` }, ["8-ball", `with ${F.name}`], F.id, "Well played!");
+      SND.dim(); if (!rm) setTimeout(() => show && show.kind === "eight" && SND.show(), 950); else SND.show();
     } else {
       // their win: a soft moment, then a friendly card and a rematch
-      show = { kind: "soft", at: now, t: 0, beat: 0, puffs: 0, conf: [], fleck: [], rings: [],
+      show = { kind: "soft", at: now, t: 0, rm, beat: 0, puffs: 0, conf: [], fleck: [], rings: [], twk: [], fired: new Set(), puffAt: [], fanAt: -1, frameAt: 1e9, twkFrom: 1e9,
         plaque: { title: "Good game!", sub: `${F.name} potted the 8`, at: 0.1 }, beats: [[0, "light"]], len: rm ? 1.8 : 2.6 };
       SND.sign();
     }
@@ -560,7 +572,11 @@
     drawFx(cx, lastDt);
     if ((phase === "aim" && aim.on && aim.p > 0) || (phase === "bot" && bot && bot.stage === "aim")) drawCue(cx);
     if (phase === "aim" && inHand() && !aim.on) handRing(cx);
-    if (show && show.kind === "clear") drawParade(cx);
+    if (show && show.kind === "eight") crownArt(cx, (show.t - (show.rm ? 0.2 : 0.8)) / 0.6);
+    if (!show && G.fin && G.fin.kind === "eight" && phase === "card") crownArt(cx, 1);
+    if (show && show.parade) drawParade(cx);
+    if (show && show.kind !== "soft") drawLap(cx, show, show.t);
+    if (!show && G.fin && phase === "card") drawLap(cx, G.fin, 1e3);
     if (show && show.kind === "trick") drawRow(cx);
     if (G.heart && phase === "card") heartBalls(cx);
     if (G.trickRow && phase === "card" && G.mode === "trick") G.trickRow.forEach((b) => A.ball(cx, b.n, b.X, b.Y, T.r * V.s * 1.6));
@@ -579,14 +595,15 @@
     }
     const acc = [0];
     for (let i = 1; i < curve.length; i++) acc.push(acc[i - 1] + Math.hypot(curve[i][0] - curve[i - 1][0], curve[i][1] - curve[i - 1][1]));
-    const per = acc[acc.length - 1], k = ((n - 1) * T.r * 2 * 1.4) / per, pts = [];
+    // (a lying-down table is only 500 high, so there the heart packs a little tighter and sits lower, clear of the plaque)
+    const per = acc[acc.length - 1], k = ((n - 1) * T.r * 2 * (V.portrait ? 1.4 : 1.2)) / per, pts = [];
     for (let j = 0; j < n; j++) {
       const want = (j / (n - 1)) * per;
       let i = 0; while (i < acc.length - 1 && acc[i] < want) i++;
       pts.push(curve[i]);
     }
     // upright on the screen, whichever way the table lies (+hy is up)
-    return pts.map(([hx, hy]) => (V.portrait ? [500 + (hy + 4) * k, 250 + hx * k] : [500 + hx * k, 250 - (hy + 4) * k]));
+    return pts.map(([hx, hy]) => (V.portrait ? [500 + (hy + 4) * k, 250 + hx * k] : [500 + hx * k, 250 - (hy + 1) * k]));
   }
 
   function win() {
@@ -599,17 +616,14 @@
       G.newBest = !prev || G.shots < prev;
       if (G.newBest) SAVE.best[key] = G.shots;
       SAVE.cleared++; persist();
-      const spots = heartSpots(15);
-      const parade = spots.map((sp, i) => {
+      const parade = heartSpots(15).map((sp, i) => {
         const pk = PHY.POCKETS[i % 6];
-        return { n: i + 1, x0: pk.x, y0: pk.y, x: sp[0], y: sp[1], at: 0.35 + i * 0.2 };
+        return { n: i + 1, x0: pk.x, y0: pk.y, x: sp[0], y: sp[1], at: rm ? 0.3 + i * 0.04 : 1.0 + i * 0.2 };
       });
-      show = { kind: "clear", at: now, t: 0, beat: 0, parade, sung: 0, puffs: 0, conf: [], fleck: [],
-        rings: rm ? [] : [0, 1, 2, 3, 4, 5].map((pk, i) => ({ pk, at: 0.05 + i * 0.05 })),
-        plaque: { title: "Table cleared!", sub: `Every ball, in ${G.shots} shot${G.shots === 1 ? "" : "s"}`, at: 0.15 },
-        beats: [[0, "medium"], [1.04, "light"], [2.08, "light"], [3.12, "light"], [4.16, "light"]], len: rm ? 4.2 : 7.6 };
+      show = grand("clear", now, rm, parade, { title: "Table cleared!", sub: `Every ball, in ${G.shots} shot${G.shots === 1 ? "" : "s"}` },
+        [`${G.shots} shot${G.shots === 1 ? "" : "s"}`, G.rack === 15 ? "Full rack" : "Little rack"], "pepper", "");
       const cb = cueBall(); if (cb) cb.on = false;
-      SND.show();
+      SND.dim(); if (!rm) setTimeout(() => show && show.kind === "clear" && SND.show(), 950); else SND.show();
     } else {
       const L = LEVELS[G.lvl], st = G.shots <= L.par ? 3 : G.shots <= L.par + 2 ? 2 : 1;
       G.stars = st; G.newBest = !SAVE.stars[L.id] || st > SAVE.stars[L.id];
@@ -619,26 +633,69 @@
       let pots = (G.pots || []).filter((q, i, a) => a.findIndex((z) => z.n === q.n) === i);
       if (!pots.length) pots = L.balls.filter((q) => q[3]).map((q) => ({ n: q[0], pk: 2 }));
       const R = T.r * V.s, n = pots.length, gap = Math.min(R * 4.2, (V.w * 0.86) / Math.max(1, n));
-      const row = pots.map((q, i) => ({ n: q.n, pk: q.pk, X: V.w / 2 + (i - (n - 1) / 2) * gap, Y: V.h * 0.64, at: 0.4 + i * 0.26 }));
+      const row = pots.map((q, i) => ({ n: q.n, pk: q.pk, X: V.w / 2 + (i - (n - 1) / 2) * gap, Y: V.h * 0.6, at: rm ? 0.3 : 0.9 + i * 0.26 }));
       const pk = [...new Set(pots.map((q) => q.pk))];
-      show = { kind: "trick", at: now, t: 0, beat: 0, conf: [], fleck: [], puffs: 0, row, landed: 0, popped: 0,
+      cheerImg("pepper");
+      show = { kind: "trick", at: now, t: 0, rm, beat: 0, conf: [], fleck: [], twk: [], puffs: 0, row, landed: 0, popped: 0, fired: new Set(),
         rings: rm ? [] : pk.flatMap((p) => [0, 1, 2].map((k) => ({ pk: p, at: 0.05 + k * 0.16 }))),
         plaque: { title: L.name, sub: st === 3 ? "Perfect shot!" : st === 2 ? "Lovely shot!" : "Nice shot!", at: 0.15 },
-        starAt: [1.55, 2.0, 2.45], hopAt: [3.1, 4.3],
-        beats: [[0, "medium"]], len: rm ? 3.6 : 6.4 };
+        starAt: rm ? [1.0, 1.15, 1.3] : [1.9, 2.35, 2.8], hopAt: rm ? [] : [3.9, 4.9],
+        fr: { id: "pepper", at: rm ? 1.2 : 3.1, hops: rm ? [] : [3.8, 4.3, 6.9], bows: [], cue: true },
+        lap: rm ? null : { at: 3.4, dur: 2.2, rest: 0.5 }, puffAt: rm ? [] : [4.6, 5.0], fanAt: rm ? -1 : 4.6,
+        frameAt: rm ? 1.6 : 5.6, twkFrom: rm ? 99 : 6.0,
+        beats: rm ? [[0, "medium"]] : [[0, "medium"], [3.1, "light"], [4.6, "medium"], [5.6, "light"]], len: rm ? 4.4 : 8.8 };
       G.trickRow = row;
       SND.done(); if (!rm) SND.sign();
     }
     keep();
   }
-  function confetti(n, X, Y) {
-    const cols = ["#6f9fd1", "#fffaf3", "#f2c14e", "#d65f4f", "#4f9b6b", "#8d6fbb", "#ee9147"];
-    for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 180 + Math.random() * 320;
-      show.conf.push({ x: X, y: Y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: Math.random() * 6, vr: (Math.random() - 0.5) * 8,
-        s: 5 + Math.random() * 5, c: cols[i % cols.length], cube: i % 3 === 0, t: 0 });
-    }
+  // the cleared-table and 8-ball shows share one timeline
+  function grand(kind, now, rm, parade, plaque, lines, who, says) {
+    return { kind, at: now, t: 0, rm, beat: 0, parade, sung: 0, puffs: 0, conf: [], fleck: [], twk: [], fired: new Set(),
+      rings: rm ? [] : [0, 1, 2, 3, 4, 5].map((pk, i) => ({ pk, at: 0.05 + i * 0.05 })),
+      plaque: { ...plaque, at: 0.15 },
+      lap: rm ? null : { at: 4.4, dur: 2.6, rest: 0.55 },
+      fr: { id: who, at: rm ? 1.0 : 5.1, hops: rm || kind === "eight" ? [] : [5.9, 6.4, 9.6], bows: rm || kind !== "eight" ? [] : [6.0, 8.6], cue: true, says, saysAt: rm ? 1.4 : 6.1 },
+      tr: { at: rm ? 1.2 : 6.0, lines, glint: rm ? -1 : 7.0 },
+      puffAt: rm ? [] : [7.4, 7.8, 8.2], fanAt: rm ? -1 : 6.0, frameAt: rm ? 1.6 : 8.4, twkFrom: rm ? 99 : 8.8,
+      beats: rm ? [[0, "medium"]] : [[0, "light"], [1.0, "medium"], [6.0, "medium"], [7.4, "light"], [8.4, "light"]], len: rm ? 5.0 : 11.6 };
   }
+  const CHEER = {};
+  function cheerImg(id) { if (!CHEER[id]) { const im = new Image(); im.src = `img/${id}-cheer.svg?v=bl5`; CHEER[id] = im; } return CHEER[id]; }
+  cheerImg("pepper");
+  // where things stand on the screen for the shows: the lamp's pool over the felt, the friend bottom left, the trophy right
+  function stageBits() {
+    const [ax, ay] = map(0, 0), [bx, by] = map(T.W, T.H);
+    const fx = Math.min(ax, bx), fy = Math.min(ay, by), fw = Math.abs(bx - ax), fh = Math.abs(by - ay);
+    const land = V.w > V.h * 1.15;
+    const fH = land ? Math.min(V.h * 0.56, V.w * 0.27) : Math.min(V.h * 0.36, V.w * 0.52);
+    return { spot: { x: fx + fw / 2, y: fy + fh / 2, rx: fw * 0.64, ry: fh * 0.64 }, land, fH,
+      fX: land ? fH * 0.46 + 6 : V.w * 0.23, fY: V.h - 2, tX: land ? V.w - fH * 0.4 - 6 : V.w * 0.78, tH: fH * 0.86, tY: V.h - 6 };
+  }
+  // the 8-ball crown, upright on the screen: a band of five, two sides rising to their points, two dips, the 8 on the
+  // middle point, and three jewels set in the band. Units are ball spacings.
+  const CROWN = [[0, 2.6, 8], [-2, 0, 1], [-1, 0, 2], [0, 0, 3], [1, 0, 4], [2, 0, 5], [-2.4, 1.05, 6], [-2.8, 2.15, 7], [2.4, 1.05, 9], [2.8, 2.15, 10],
+    [-1.4, 1.3, 11], [1.4, 1.3, 12], [-0.72, 0.98, 13], [0.72, 0.98, 14], [0, 1.6, 15]];
+  const upright = (hx, hy) => (V.portrait ? [500 + hy, 250 + hx] : [500 + hx, 250 - hy]);
+  // a flat gold crown under the 8-ball balls: the band, three points with jewel caps, so the shape reads at a glance
+  function crownArt(c, k) {
+    if (k <= 0) return;
+    const u = T.r * 2 * 1.4, P = (hx, hy) => map(...upright(hx * u, (hy - 1.3) * u)), R = T.r * V.s;
+    const outline = [[-2.55, -0.55], [2.55, -0.55], [2.55, 0.55], [2.85, 2.2], [1.4, 1.05], [0, 2.65], [-1.4, 1.05], [-2.85, 2.2], [-2.55, 0.55]];
+    c.save(); c.globalAlpha = clamp(k, 0, 1); c.lineJoin = "round";
+    const path = (pts) => { c.beginPath(); pts.forEach(([hx, hy], i) => { const [X, Y] = P(hx, hy); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.closePath(); };
+    c.fillStyle = "rgba(60,30,14,.2)"; c.save(); c.translate(R * 0.15, R * 0.35); path(outline); c.fill(); c.restore();
+    path(outline); c.fillStyle = "#e2bb62"; c.fill(); c.strokeStyle = A.O; c.lineWidth = Math.max(2.4, R * 0.22); c.stroke();
+    // the band, a shade deeper, with a bright edge along its top
+    path([[-2.55, -0.55], [2.55, -0.55], [2.55, 0.55], [-2.55, 0.55]]); c.fillStyle = "#c99a43"; c.fill(); c.stroke();
+    const [a1, b1] = P(-2.45, 0.42), [a2, b2] = P(2.45, 0.42);
+    c.strokeStyle = "#f1d58a"; c.lineWidth = Math.max(2, R * 0.16); c.beginPath(); c.moveTo(a1, b1); c.lineTo(a2, b2); c.stroke();
+    // the inside of the crown, a velvet red between the points
+    path([[-2.2, 0.7], [2.2, 0.7], [2.5, 1.75], [1.4, 1.2], [0, 2.2], [-1.4, 1.2], [-2.5, 1.75]]); c.fillStyle = "#a86466"; c.fill();
+    c.restore();
+  }
+  function crownSpots() { const k = T.r * 2 * 1.4; return CROWN.map(([hx, hy, n]) => [...upright(hx * k, (hy - 1.3) * k), n]); }
+  const once = (s, key, at, fn) => { if (s.t >= at && !s.fired.has(key)) { s.fired.add(key); fn(); } };
   // little brass diamonds that fly out and slow down (from a pocket's rings, or round a landing star)
   function flecks(n, X, Y, sp0) {
     for (let i = 0; i < n; i++) {
@@ -647,32 +704,74 @@
     }
   }
   function updateShow(dt) {
-    const s = show, rm = reduced(); s.t += dt;
+    const s = show, rm = s.rm; s.t += dt;
     while (s.beat < s.beats.length && s.t >= s.beats[s.beat][0]) { SND.buzz(s.beats[s.beat][1]); s.beat++; }
     if (s.t > GRACE) $("skip").classList.add("on");
     for (const r of s.rings) if (!r.fl && s.t >= r.at) { r.fl = true; const [X, Y] = map(PHY.POCKETS[r.pk].x, PHY.POCKETS[r.pk].y); flecks(7, X, Y, 170); }
-    if (s.kind === "clear") {
-      while (s.sung < s.parade.length && s.t >= s.parade[s.sung].at) { SND.sing(s.sung); s.sung++; }
-      const puffAt = [3.7, 4.5, 5.3];
-      if (!rm) while (s.puffs < puffAt.length && s.t >= puffAt[s.puffs]) {
-        SND.puff(); const X = V.w * [0.25, 0.75, 0.5][s.puffs], Y = V.h * 0.92; confetti(26, X, Y); s.puffs++;
-      }
+    const B = stageBits();
+    if (s.parade) {
+      while (s.sung < s.parade.length && s.t >= s.parade[s.sung].at) { if (!rm || s.sung % 5 === 0) SND.sing(s.sung); s.sung++; }
     } else if (s.kind === "trick") {
       while (s.popped < s.row.length && s.t >= s.row[s.popped].at) { SND.sing(s.popped + 2); s.popped++; }
-      // the stars land one by one, each with a chime and a little sparkle
+      // the stars land one by one on their walnut board, each with a chime and a little sparkle
       while (s.landed < 3 && s.t >= s.starAt[s.landed] + (rm ? 0 : 0.28)) {
         const i = s.landed;
-        if (i < G.stars) { SND.star(i); if (!rm) flecks(8, V.w / 2 + (i - 1) * starSize() * 1.2, V.h * 0.42, 120); }
+        if (i < G.stars) { SND.star(i); if (!rm) flecks(8, V.w / 2 + (i - 1) * starSize() * 1.2, starY(), 120); }
         s.landed++;
       }
-      if (!rm && s.puffs < 1 && s.t >= 2.9) { s.puffs = 1; SND.puff(); confetti(24, V.w * 0.2, V.h * 0.95); confetti(24, V.w * 0.8, V.h * 0.95); }
       if (!rm) for (const h of s.hopAt) if (s.t >= h && s.t - dt < h) SND.respot();
     }
-    for (const p of s.conf) { p.t += dt; p.vy += 520 * dt; p.vx *= 1 - 0.6 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; }
-    s.conf = s.conf.filter((p) => p.y < V.h + 30 && p.t < 4);
+    // the lap of honour: a soft knock at each cushion corner
+    if (s.lap) { const L = lapFn(); L.corners.forEach((e, i) => { const u = e < 0.5 ? Math.sqrt(e / 2) : 1 - Math.sqrt((1 - e) / 2); once(s, "lap" + i, s.lap.at + u * s.lap.dur, () => SND.rail(700)); }); }
+    if (s.fr) {
+      once(s, "fr", s.fr.at, () => { SND.sign(); if (!rm) WINS.burst(s.conf, 14, B.fX, B.fY - B.fH * 0.9, true); });
+      s.fr.hops.forEach((h, i) => once(s, "hop" + i, h, () => SND.respot()));
+      s.fr.bows.forEach((h, i) => once(s, "bow" + i, h + 0.3, () => SND.card()));
+    }
+    if (s.fanAt >= 0) once(s, "fan", s.fanAt, () => SND.fanfare());
+    s.puffAt.forEach((at, i) => once(s, "puff" + i, at, () => { SND.puff(); WINS.burst(s.conf, 26, V.w * [0.18, 0.82, 0.5][i % 3], V.h * 0.96, true); }));
+    once(s, "frame", s.frameAt, () => SND.frame());
+    // twinkles on the balls, now and then, once the scene has settled
+    if (s.t >= s.twkFrom && Math.random() < dt * 3) {
+      const pts = s.parade ? s.parade.map((p) => map(p.x, p.y)) : s.row.map((b) => [b.X, b.Y]);
+      const [X, Y] = pts[(Math.random() * pts.length) | 0], R = T.r * V.s * (s.row ? 1.6 : 1);
+      s.twk.push({ x: X + (Math.random() - 0.5) * R, y: Y - R * (0.3 + Math.random() * 0.5), t: 0, r: R * 0.55 });
+    }
+    for (const w of s.twk) w.t += dt / 0.9;
+    s.twk = s.twk.filter((w) => w.t < 1);
+    s.conf = WINS.step(s.conf, dt, V.h);
     for (const f of s.fleck) { f.t += dt; f.vx *= 1 - 3.2 * dt; f.vy *= 1 - 3.2 * dt; f.x += f.vx * dt; f.y += f.vy * dt; }
     s.fleck = s.fleck.filter((f) => f.t < 0.9);
     if (s.t >= s.len) endShow();
+  }
+  let lapCache = null;
+  function lapFn() { if (!lapCache || lapCache.r !== T.r) { lapCache = WINS.lapPath(T.r); lapCache.r = T.r; } return lapCache; }
+  // where the cue ball rests after its lap: the heart's or crown's middle, or under the trick-shot row
+  function lapRest(s) {
+    if (s.kind === "trick") { const [x, y] = unmap(V.w / 2, s.row[0].Y + T.r * V.s * 3.6); return [clamp(x, 60, T.W - 60), clamp(y, 60, T.H - 60)]; }
+    if (s.kind === "eight") return upright(0, -2.3 * T.r * 2 * 1.4);
+    return [T.W / 2, T.H / 2];
+  }
+  // the cue ball during and after its lap (table units), or null before it starts
+  function lapBall(s, t) {
+    const rest = lapRest(s);
+    if (!s.lap) return s.t >= (s.kind === "trick" ? 1.2 : 1.0) ? { p: rest, a: clamp((t - 1.0) / 0.4, 0, 1) } : null;
+    const L = lapFn(), u = (t - s.lap.at) / s.lap.dur;
+    if (u < 0) return null;
+    if (u <= 1) { const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; return { p: L(e), a: 1, u: e }; }
+    const k = clamp((t - s.lap.at - s.lap.dur) / s.lap.rest, 0, 1), e = 1 - Math.pow(1 - k, 2), [x0, y0] = L(1);
+    return { p: [lerp(x0, rest[0], e), lerp(y0, rest[1], e)], a: 1 };
+  }
+  function drawLap(c, s, t) {
+    const b = lapBall(s, t); if (!b) return;
+    const R = T.r * V.s;
+    // a short trail of chalk dots behind it on its lap
+    if (b.u !== undefined && b.u < 1) {
+      const L = lapFn();
+      for (let i = 6; i >= 1; i--) { const [X, Y] = map(...L(Math.max(0, b.u - i * 0.012))); c.fillStyle = `rgba(255,250,243,${0.5 - i * 0.07})`; c.beginPath(); c.arc(X, Y, R * (0.5 - i * 0.05), 0, Math.PI * 2); c.fill(); }
+    }
+    const [X, Y] = map(...b.p);
+    c.save(); c.globalAlpha = b.a; A.ball(c, 0, X, Y, R); c.restore();
   }
   function drawParade(c) {
     const s = show, R = T.r * V.s;
@@ -702,6 +801,23 @@
     });
   }
   const starSize = () => Math.min(68, V.w * 0.17, V.h * 0.15);
+  const starY = () => V.h * 0.4;
+  // the trick-shot stars sit on a walnut board with a brass edge
+  function starBoard(c, k) {
+    if (k <= 0) return;
+    const sz = starSize(), w = sz * 3.9, h = sz * 1.45, X = V.w / 2, Y = starY();
+    c.save(); c.globalAlpha = clamp(k * 2, 0, 1);
+    const e = show && !show.rm ? WINS.easeBack(k) : 1;
+    c.translate(X, Y); c.scale(e, e);
+    c.lineJoin = "round"; c.strokeStyle = A.O;
+    c.fillStyle = "rgba(60,30,14,.2)"; A.rr(c, -w / 2 + 3, -h / 2 + 6, w, h, h * 0.3); c.fill();
+    c.fillStyle = "#e2bb62"; A.rr(c, -w / 2, -h / 2, w, h, h * 0.3); c.fill(); c.lineWidth = 2.6; c.stroke();
+    c.fillStyle = "#74482d"; A.rr(c, -w / 2 + 6, -h / 2 + 6, w - 12, h - 12, h * 0.24); c.fill(); c.lineWidth = 1.8; c.stroke();
+    c.strokeStyle = "#8a5a3a"; c.lineWidth = 1.4;
+    for (const f of [0.28, 0.6]) { c.beginPath(); c.moveTo(-w / 2 + 14, -h / 2 + h * f); c.bezierCurveTo(-w * 0.1, -h / 2 + h * f - 5, w * 0.1, -h / 2 + h * f + 5, w / 2 - 14, -h / 2 + h * f); c.stroke(); }
+    c.fillStyle = "#a8823a"; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { c.beginPath(); c.arc(sx * (w / 2 - 12), sy * (h / 2 - 12), 2.4, 0, Math.PI * 2); c.fill(); }
+    c.restore();
+  }
   // a house star: flat gold, the one outline, a deeper facet on one side and a small shine
   function niceStar(c, X, Y, r, on) {
     const pts = [];
@@ -729,37 +845,123 @@
     c.save();
     c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`; const w1 = c.measureText(P.title).width;
     c.font = `500 ${fs2}px Fredoka, system-ui, sans-serif`; const w2 = c.measureText(P.sub).width;
-    const w = Math.min(V.w * 0.84, Math.max(w1, w2) + 44 * big), h = fs * 1.2 + fs2 * 1.3 + 18 * big;
+    const w = Math.min(V.w * 0.84, Math.max(w1, w2) + 64 * big), h = fs * 1.2 + fs2 * 1.3 + 24 * big;
     const X = V.w / 2, Y = Math.max(h / 2 + 10, V.h * 0.17);
     // a drop and a little settle (or a calm fade)
     const e = rm ? 1 : k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 7) * (1 - k) : 1;
     c.globalAlpha = rm ? k : clamp(k * 3, 0, 1);
     c.translate(X, Y - (rm ? 0 : (1 - Math.min(1, e)) * 46));
-    // ribbon tails
+    // ribbon tails, each with its fold tucked behind the board
     c.lineJoin = "round"; c.lineWidth = 2.6; c.strokeStyle = A.O;
     for (const sd of [-1, 1]) {
-      const x0 = sd * (w / 2 - 10), x1 = sd * (w / 2 + 22 * big), y0 = -h * 0.12, y1 = h * 0.42;
-      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0 + 6); c.lineTo(x1 - sd * 9 * big, (y0 + y1) / 2 + 4); c.lineTo(x1, y1 + 6); c.lineTo(x0, y1); c.closePath();
+      const x0 = sd * (w / 2 - 12), x1 = sd * (w / 2 + 26 * big), y0 = -h * 0.06, y1 = h * 0.5;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0 + 6); c.lineTo(x1 - sd * 10 * big, (y0 + y1) / 2 + 5); c.lineTo(x1, y1 + 8); c.lineTo(x0, y1); c.closePath();
       c.fillStyle = "#a86466"; c.fill(); c.stroke();
+      c.fillStyle = "#7f4547"; c.beginPath(); c.moveTo(sd * (w / 2 - 2), y1 - 2); c.lineTo(sd * (w / 2 + 10 * big), y1 + 3); c.lineTo(sd * (w / 2 - 2), y1 + 8); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = "#c98478"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x0 + sd * 8, y0 + 6); c.lineTo(x1 - sd * 4, y0 + 10); c.stroke();
+      c.strokeStyle = A.O; c.lineWidth = 2.6;
     }
-    // the plaque
+    // the board: a brass frame round a walnut panel, rivets at the corners
     const rr = (x, y, ww, hh, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); };
-    c.fillStyle = "#74482d"; rr(-w / 2, -h / 2 + 4, w, h, 16); c.fill();
-    c.fillStyle = "#fffaf3"; rr(-w / 2, -h / 2, w, h, 16); c.fill(); c.lineWidth = 3; c.stroke();
-    c.strokeStyle = "#e2bb62"; c.lineWidth = 2; rr(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 11); c.stroke();
+    c.fillStyle = "rgba(60,30,14,.25)"; rr(-w / 2 + 2, -h / 2 + 6, w, h, 16); c.fill();
+    c.fillStyle = "#e2bb62"; rr(-w / 2, -h / 2, w, h, 16); c.fill(); c.lineWidth = 3; c.stroke();
+    c.strokeStyle = "#f1d58a"; c.lineWidth = 2; c.beginPath(); c.moveTo(-w / 2 + 14, -h / 2 + 3.5); c.lineTo(w / 2 - 14, -h / 2 + 3.5); c.stroke();
+    c.fillStyle = "#74482d"; rr(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14, 11); c.fill(); c.strokeStyle = A.O; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = "#8a5a3a"; c.lineWidth = 1.4;
+    for (const f of [0.3, 0.72]) { const yy = -h / 2 + h * f; c.beginPath(); c.moveTo(-w / 2 + 16, yy); c.bezierCurveTo(-w * 0.15, yy - 4, w * 0.15, yy + 4, w / 2 - 16, yy); c.stroke(); }
+    c.fillStyle = "#a8823a"; for (const sx2 of [-1, 1]) for (const sy2 of [-1, 1]) { c.beginPath(); c.arc(sx2 * (w / 2 - 3.5), sy2 * (h / 2 - 3.5), 2.2, 0, Math.PI * 2); c.fill(); }
+    // a brass medallion with a star, set on the top edge
+    const mr = 13 * big;
+    c.fillStyle = "#e2bb62"; c.strokeStyle = A.O; c.lineWidth = 2.4; c.beginPath(); c.arc(0, -h / 2, mr, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = "#a8823a"; c.lineWidth = 1.4; c.beginPath(); c.arc(0, -h / 2, mr * 0.74, 0, Math.PI * 2); c.stroke();
+    niceStar(c, 0, -h / 2 + 0.5, mr * 0.62, true);
     c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillStyle = "#2f7466"; c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`; c.fillText(P.title, 0, -h / 2 + 9 * big + fs * 0.62, w - 30);
-    c.fillStyle = "#8a6a55"; c.font = `500 ${fs2}px Fredoka, system-ui, sans-serif`; c.fillText(P.sub, 0, h / 2 - 9 * big - fs2 * 0.6, w - 30);
+    const ty = -h / 2 + 11 * big + fs * 0.62;
+    c.fillStyle = "#fff4dc"; c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`; c.fillText(P.title, 0, ty, w - 40);
+    c.fillStyle = "#f1d58a"; c.font = `500 ${fs2}px Fredoka, system-ui, sans-serif`; c.fillText(P.sub, 0, h / 2 - 10 * big - fs2 * 0.6, w - 40);
+    // two little diamonds either side of the title
+    const tw = Math.min(w - 40, w1) / 2 + 12 * big;
+    c.fillStyle = "#e2bb62"; for (const sd of [-1, 1]) { const dx = sd * Math.min(tw, w / 2 - 14); c.beginPath(); c.moveTo(dx, ty - 5); c.lineTo(dx + 4, ty); c.lineTo(dx, ty + 5); c.lineTo(dx - 4, ty); c.closePath(); c.fill(); }
     c.restore();
+  }
+  // the parts of the show drawn over the table; fin = the finished scene (after the show, behind the card and for "Admire it")
+  function drawScene(c, s, t, fin) {
+    const B = stageBits(), rm = s.rm, R = T.r * V.s;
+    // the lights go down and the lamp's pool sweeps in from the lamp's corner onto the felt
+    const da = fin ? 1 : rm ? clamp(t / 0.6, 0, 1) : WINS.easeOut(t / 0.9);
+    const sk = fin || rm ? 1 : WINS.easeOut((t - 0.15) / 1.35);
+    const sp = { x: lerp(-V.w * 0.12, B.spot.x, sk), y: lerp(-V.h * 0.08, B.spot.y, sk), rx: lerp(B.spot.rx * 0.3, B.spot.rx, sk), ry: lerp(B.spot.rx * 0.3, B.spot.ry, sk) };
+    WINS.dim(c, V.w, V.h, sp, da);
+    if (s.kind === "trick") {
+      const bk = fin ? 1 : (t - s.starAt[0] + 0.5) / 0.4;
+      starBoard(c, bk);
+      const sz = starSize();
+      for (let i = 0; i < 3; i++) {
+        const t0 = s.starAt[i], q = fin ? 9 : (t - t0) / (rm ? 0.3 : 0.28);
+        if (q <= 0) continue;
+        const X = V.w / 2 + (i - 1) * sz * 1.2, Y0 = starY(), on = i < G.stars;
+        let Y = Y0, sc = 1, a = 1;
+        if (rm) a = clamp(q, 0, 1);
+        else if (q < 1) { Y = Y0 - (1 - q * q) * sz * 1.4; a = clamp(q * 3, 0, 1); }
+        else { const b = (t - t0 - 0.28) / 0.3; if (b < 1) sc = 1 + 0.16 * Math.sin(b * Math.PI) * (on ? 1 : 0.4); }
+        c.globalAlpha = a; niceStar(c, X, Y, (sz / 2) * sc * 0.9, on); c.globalAlpha = 1;
+      }
+    }
+    // the confetti falls behind the trophy and the friend, so it never covers a face or the words
+    for (const p of s.conf) WINS.bit(c, p);
+    // the brass trophy rises on its plinth
+    if (s.tr) {
+      const k = fin ? 1 : (t - s.tr.at) / (rm ? 0.5 : 0.8);
+      if (k > 0) {
+        c.save();
+        if (rm) c.globalAlpha = clamp(k, 0, 1);
+        const y = rm || fin ? B.tY : B.tY + (1 - WINS.easeBack(k)) * B.tH * 1.15;
+        WINS.trophy(c, B.tX, y, B.tH, s.tr.lines, fin || s.tr.glint < 0 ? -1 : (t - s.tr.glint) / 0.9);
+        c.restore();
+      }
+    }
+    // the friend pops up in a ta-da, hops for joy (or, after 8-ball, takes a sporting bow)
+    if (s.fr) {
+      const k = fin ? 1 : (t - s.fr.at) / (rm ? 0.5 : 0.7);
+      if (k > 0) {
+        let hop = 0, dip = 0;
+        if (!fin) {
+          for (const h of s.fr.hops) { const q = (t - h) / 0.42; if (q > 0 && q < 1) hop += Math.sin(q * Math.PI) * B.fH * 0.1; }
+          for (const h of s.fr.bows) { const q = (t - h) / 1.1; if (q > 0 && q < 1) dip = Math.sin(q * Math.PI); }
+        }
+        const lean = rm || fin ? 0 : Math.sin(t * 2.1) * 0.035 * clamp(k, 0, 1);
+        c.save();
+        if (rm) c.globalAlpha = clamp(k, 0, 1);
+        const y = rm || fin ? B.fY : B.fY + (1 - WINS.easeBack(k)) * B.fH * 1.1;
+        WINS.friend(c, CHEER[s.fr.id], B.fX, y, B.fH, { hop, lean, dip }, s.fr.cue);
+        c.restore();
+        if (s.fr.says && !fin) {
+          const bk = (t - s.fr.saysAt) / 0.35, gone = s.fr.saysAt + 3.2;
+          if (bk > 0 && t < gone + 0.3) {
+            c.save(); c.globalAlpha = clamp((gone + 0.3 - t) / 0.3, 0, 1);
+            WINS.bubble(c, B.fX + B.fH * 0.12, B.fY - B.fH * 0.98, s.fr.says, clamp(B.fH * 0.1, 16, 24), bk, V.w);
+            c.restore();
+          }
+        }
+      }
+    }
+    for (const w of s.twk) WINS.twinkle(c, w.x, w.y, w.r, w.t);
+    // and the gold frame closes in round it all
+    const fk = fin ? 1 : (t - s.frameAt) / (rm ? 0.6 : 0.8);
+    if (rm && !fin) { c.save(); c.globalAlpha = clamp(fk, 0, 1); WINS.frame(c, V.w, V.h, fk > 0 ? 1 : 0); c.restore(); }
+    else WINS.frame(c, V.w, V.h, fk);
   }
   function drawShowLayer() {
     sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, sh.width, sh.height);
-    if (!show) return;
+    const s = show || (G && G.fin && (phase === "card") ? G.fin : null);
+    if (!s) return;
     sx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
-    const R = T.r * V.s;
+    const R = T.r * V.s, fin = !show;
+    if (s.kind !== "soft") drawScene(sx, s, s.t, fin);
+    if (fin) return;
     // gold rings out of the pocket
-    for (const r of show.rings) {
-      const k = (show.t - r.at) / 0.9; if (k <= 0 || k >= 1) continue;
+    for (const r of s.rings) {
+      const k = (s.t - r.at) / 0.9; if (k <= 0 || k >= 1) continue;
       const [X, Y] = map(PHY.POCKETS[r.pk].x, PHY.POCKETS[r.pk].y), e = 1 - Math.pow(1 - k, 2);
       sx.globalAlpha = 1 - k;
       sx.beginPath(); sx.arc(X, Y, R * (1.1 + 3.6 * e), 0, Math.PI * 2);
@@ -767,42 +969,26 @@
       sx.strokeStyle = "#f6cd57"; sx.lineWidth = Math.max(2, R * 0.2); sx.stroke();
     }
     sx.globalAlpha = 1;
-    for (const f of show.fleck) {
+    for (const f of s.fleck) {
       sx.save(); sx.translate(f.x, f.y); sx.rotate(Math.PI / 4); sx.globalAlpha = clamp(1.4 - f.t / 0.65, 0, 1);
       sx.fillStyle = "#f6cd57"; sx.strokeStyle = A.O; sx.lineWidth = 1.2;
       sx.fillRect(-f.s / 2, -f.s / 2, f.s, f.s); sx.strokeRect(-f.s / 2, -f.s / 2, f.s, f.s); sx.restore();
     }
-    for (const p of show.conf) {
-      sx.save(); sx.translate(p.x, p.y); sx.rotate(p.r); sx.globalAlpha = clamp(1.6 - p.t / 2.4, 0, 1);
-      sx.fillStyle = p.c; sx.strokeStyle = A.O; sx.lineWidth = 1.4;
-      if (p.cube) { sx.fillRect(-p.s * 0.6, -p.s * 0.6, p.s * 1.2, p.s * 1.2); sx.strokeRect(-p.s * 0.6, -p.s * 0.6, p.s * 1.2, p.s * 1.2); }
-      else { sx.fillRect(-p.s * 0.7, -p.s * 0.35, p.s * 1.4, p.s * 0.7); }
-      sx.restore();
-    }
     sx.globalAlpha = 1;
-    if (show.kind === "trick") {
-      const sz = starSize(), rm = reduced();
-      for (let i = 0; i < 3; i++) {
-        const t0 = show.starAt[i], q = (show.t - t0) / (rm ? 0.3 : 0.28);
-        if (q <= 0) continue;
-        const X = V.w / 2 + (i - 1) * sz * 1.2, Y0 = V.h * 0.42, on = i < G.stars;
-        let Y = Y0, sc = 1, a = 1;
-        if (rm) a = clamp(q, 0, 1);
-        else if (q < 1) { Y = Y0 - (1 - q * q) * sz * 1.4; a = clamp(q * 3, 0, 1); }   // falling in
-        else { const b = (show.t - t0 - 0.28) / 0.3; if (b < 1) sc = 1 + 0.16 * Math.sin(b * Math.PI) * (on ? 1 : 0.4); }   // a squash as it lands
-        sx.globalAlpha = a; niceStar(sx, X, Y, (sz / 2) * sc, on); sx.globalAlpha = 1;
-      }
-    }
-    if (show.plaque) plaque(sx, show.plaque, show.t - show.plaque.at);
+    if (s.plaque) plaque(sx, s.plaque, s.t - s.plaque.at);
   }
   function endShow(quiet) {
     if (!show) return;
-    const kind = show.kind; show = null;
+    const fin = show; show = null;
     $("skip").classList.remove("on");
     drawShowLayer();
     if (quiet) return;
-    // the parade balls stay in their heart on the felt, behind the card, for "Admire it"
-    if (kind === "clear") G.heart = heartSpots(15);
+    // the finished scene stays behind the card, for "Admire it": the heart (or crown) of balls, the cue ball, the friend,
+    // the trophy and the frame
+    if (fin.kind !== "soft") {
+      G.fin = fin; fin.conf = []; fin.twk = []; fin.fleck = [];
+      if (fin.parade) G.heart = fin.parade.map((p) => [p.x, p.y, p.n]);
+    }
     phase = "card"; SND.music.rest(false);
     endCard();
   }
@@ -889,7 +1075,7 @@
   // after a win, the heart of balls stays on the felt behind the card ("Admire it")
   function heartBalls(c) {
     const R = T.r * V.s;
-    G.heart.forEach(([x, y], i) => { const [X, Y] = map(x, y); A.ball(c, i + 1, X, Y, R); });
+    G.heart.forEach(([x, y, n], i) => { const [X, Y] = map(x, y); A.ball(c, n || i + 1, X, Y, R); });
   }
 
   // ---------------- buttons and sheets ----------------
@@ -970,6 +1156,7 @@
       for (const b of G.balls) if (b.n > 0) b.on = false;
       win(); return true;
     };
+    window.__bl.note = note;
     window.__bl.startTrick = startTrick; window.__bl.startClear = startClear;
     // 8-ball: start a game (who breaks), or end one at once ("eight": you win, "eightLose": the friend wins)
     window.__bl.eight = (pal = "tumble", brk = "p") => { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); newEight(pal, brk); begin(); return true; };
