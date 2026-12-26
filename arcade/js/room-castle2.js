@@ -1246,19 +1246,23 @@
   const mixHex = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
   const farCol = (col) => ({ ...col, mem: mixHex(col.mem, "#3a2a1a", .16), body: mixHex(col.body, "#3a2a1a", .14), dark: mixHex(col.dark, "#3a2a1a", .1) });
   const HEADS2 = {
-    classic: { q: 1, horns: "curved", fin: 1 },
-    wyvern: { q: 1.08, horns: "swept", fin: 1.15, nose: true, spikes: true },
-    long: { q: 1.1, horns: "antlers", fin: 0, whiskers: true, mane: true, beard: true },
-    baby: { q: .72, horns: "nubs", fin: .85, eye: 1.15, dome: 1.12 },
-    feathered: { q: 1.02, horns: "feathers", fin: 0, brows: true },
+    // per-kind skulls: q muzzle length, dome back-of-skull height, st the rise of the forehead (the stop),
+    // ck a fuller cheek and jaw, dp a deeper muzzle (horse-like) or, negative, a finer one
+    classic: { q: .96, dome: 1.08, st: 4, ck: 3, dp: 0, horns: "curved", fin: 1 },
+    wyvern: { q: 1.06, dome: 1.02, st: 2, ck: 1, dp: -1, horns: "swept", fin: 1.15, nose: true, spikes: true },
+    long: { q: 1.06, dome: 1.06, st: 3, ck: 4, dp: 3, horns: "antlers", fin: 0, whiskers: true, mane: true, beard: true },
+    baby: { q: .64, dome: 1.2, st: 5, ck: 5, dp: 1, horns: "nubs", fin: .85, eye: 1.15 },
+    feathered: { q: 1, dome: 1.04, st: 3, ck: 1, dp: -2, horns: "feathers", fin: 0, brows: true },
   };
   // Head-local: (0, 0) the middle of the skull; the nose tip near (-76, 0); the back of the skull near (44, -8).
   function profileHead(kind, col, live, m = 0) {
     const H = HEADS2[kind] || HEADS2.classic, q = H.q, X = (x) => f1(x < -12 ? -12 + (x + 12) * q : x), d = H.dome || 1, Y = (y) => f1(y * d);
-    const skull = `M42,-8 C40,${Y(-24)} 30,${Y(-33)} 16,${Y(-35)} C4,${Y(-37)} -6,${Y(-34)} -12,${Y(-28)} C${X(-18)},-23 ${X(-24)},-21 ${X(-32)},-19 ` +
-      `C${X(-46)},-16 ${X(-60)},-12 ${X(-68)},-9 C${X(-74)},-7 ${X(-78)},-2 ${X(-76)},3 C${X(-74)},7 ${X(-69)},9 ${X(-62)},9 ` +
-      `C${X(-50)},10 ${X(-34)},13 -14,15 C2,17 16,20 26,17 C36,14 44,6 42,-8Z`;
-    const jaw = `M${X(-64)},8 C${X(-50)},10 ${X(-34)},13 -14,15 C2,17 16,20 26,17 C18,12 4,9 -14,8 C${X(-34)},6 ${X(-50)},5 ${X(-64)},8Z`;
+    const st = H.st || 0, ck = H.ck || 0, dp = H.dp || 0;
+    // the forehead rises in a soft stop above the eye, then the bridge runs down to the nose; the cheek and jaw are fuller
+    const skull = `M42,-8 C41,${Y(-26)} 31,${Y(-35)} 16,${Y(-37)} C4,${Y(-39)} -6,${f1(-35 - st)} -13,${f1(-29 - st)} C${X(-18)},${f1(-24 - st * .5)} ${X(-24)},-21 ${X(-32)},${-19 - dp} ` +
+      `C${X(-46)},${-16 - dp} ${X(-60)},${-12 - dp} ${X(-68)},${-9 - dp} C${X(-74)},${-7 - dp} ${X(-78)},-2 ${X(-76)},3 C${X(-74)},${7 + dp * .5} ${X(-69)},${9 + dp * .5} ${X(-62)},${9 + dp * .5} ` +
+      `C${X(-50)},${10 + ck * .3} ${X(-34)},${13 + ck * .6} -14,${15 + ck} C2,${17 + ck * 1.2} 16,${20 + ck} 26,${17 + ck * .6} C36,${14 + ck * .3} 44,6 42,-8Z`;
+    const jaw = `M${X(-64)},${8 + dp * .5} C${X(-50)},${10 + ck * .3} ${X(-34)},${13 + ck * .6} -14,${15 + ck} C2,${17 + ck * 1.2} 16,${20 + ck} 26,${17 + ck * .6} C18,${12 + ck * .4} 4,${9 + ck * .4} -14,${8 + ck * .4} C${X(-34)},6 ${X(-50)},5 ${X(-64)},${8 + dp * .5}Z`;
     let back = "";
     // horns flow back from the crown, continuing the rise of the bridge; the far one a step darker and higher
     const horn = (x, y, len, lift, curl, fill) => `<path d="M${x},${y} C${f1(x + len * .35)},${f1(y - lift * .5)} ${f1(x + len * .7)},${f1(y - lift * .85)} ${f1(x + len)},${f1(y - lift - curl)} ` +
@@ -1443,7 +1447,11 @@
       const r = Math.round(h * .68);
       let s = `<rect width="${w}" height="${h}" fill="#b3a68c"/>` + ashlar(w, 20, r, "#cdbf9f", "#c4b694", "#9c8f74");
       s += `<rect y="${r}" width="${w}" height="${h - r + 30}" fill="${WAL.base}"/>`;
-      for (let x = 8; x < w; x += 78) s += `<rect x="${x}" y="${r + 22}" width="66" height="${h - r - 34}" rx="2" fill="${WAL.light}" stroke="${BRASS}" stroke-width="2.4"/><rect x="${x + 6}" y="${r + 28}" width="54" height="${h - r - 46}" rx="1" fill="none" stroke="${BRASS2}" stroke-width="1.2"/>`;
+      // a proper wainscot: narrow bays between stiles, each with a small square panel over a taller one, a gilt bead round each
+      const ph = h - r - 30, top = Math.round(ph * .34);
+      for (let x = 6; x < w; x += 42) [[r + 18, top - 6], [r + 18 + top, ph - top - 4]].forEach(([py, hh]) => {
+        s += `<rect x="${x}" y="${py}" width="34" height="${hh}" rx="1.5" fill="${WAL.light}" stroke="${BRASS}" stroke-width="2"/><rect x="${x + 4}" y="${py + 4}" width="26" height="${hh - 8}" rx="1" fill="none" stroke="${BRASS2}" stroke-width="1"/>`;
+      });
       return s + `<rect y="${r}" width="${w}" height="12" fill="${BRASS}" ${thin(1.6)}/><path d="M0,${r + 6} H${w}" stroke="${BRASS2}" stroke-width="1.4"/>`;
     }
     return looseWall(wl);
