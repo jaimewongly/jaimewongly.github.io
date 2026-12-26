@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- iPhone home-screen app (and the App Store app): after the phone turns, WebKit can keep laying the page out at the
+       old width or height (the page sits wider than the screen, cut off on the right, or tiny). Setting the viewport
+       tag again makes it measure the screen afresh; then a resize tells the page to lay itself out again (2026-12-25). -->
+  <script>(function () {
+    var meta = document.querySelector('meta[name="viewport"]'); if (!meta) return;
+    var base = meta.getAttribute("content"), t = [];
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    window.__vpTruth = function () {   // the screen's own size the way it is held now (an iPhone app fills the screen)
+      var a = screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : typeof window.orientation === "number" ? window.orientation : null;
+      if (a == null) return null;
+      var s1 = Math.min(screen.width, screen.height), s2 = Math.max(screen.width, screen.height), land = Math.abs(a) % 180 === 90;
+      return land ? [s2, s1] : [s1, s2];
+    };
+    function kick() {
+      meta.setAttribute("content", base + ", maximum-scale=1");
+      setTimeout(function () { meta.setAttribute("content", base); }, 60);
+    }
+    function wrong() { var v = window.__vpTruth(), de = document.documentElement; return !!v && Math.min(screen.width, screen.height) < 600 && (Math.abs(de.clientWidth - v[0]) > 40); }
+    function turned() {
+      if (!ios) return;
+      kick();
+      t.forEach(clearTimeout);
+      t = [150, 400, 1000, 2000].map(function (ms) { return setTimeout(function () { if (wrong()) kick(); window.dispatchEvent(new Event("resize")); }, ms); });
+    }
+    addEventListener("orientationchange", turned);
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", turned);
+    addEventListener("pageshow", function () { if (ios && wrong()) turned(); });
+    if (ios) setTimeout(function () { if (wrong()) turned(); }, 300);
+  })();</script>
+  <title>My Room: Cozy Arcade</title>
+  <!-- Rooms: FIRST DRAFT, UNLISTED (Jaime, 2026-12-26). Nothing links here yet (not the town, not sw.js); it goes in a
+       later update. room.html?b=<building id>. How to add a room: the top comment of js/rooms.js. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbf1dd">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/room.css?v=20261226rooms1">
+</head>
+<body>
+  <header class="rm-top">
+    <a class="rm-back" id="rm-back" href="town.html"><span id="rm-back-ic"></span><b>Town</b></a>
+    <div class="rm-title"><h1 id="rm-h">My Room</h1><p id="rm-sub"></p></div>
+    <span class="rm-mark" id="rm-mark" aria-hidden="true"></span>
+  </header>
+  <main class="rm-main">
+    <div id="rm-scene" class="rm-scene"></div>
+    <nav id="rm-chips" class="rm-chips" aria-label="Make it yours"></nav>
+  </main>
+  <div id="rm-sheet" class="rm-sheet" hidden>
+    <div class="rm-card" role="dialog" aria-modal="true" aria-labelledby="rm-sheet-h">
+      <div class="rm-card-top"><h2 id="rm-sheet-h"></h2><button type="button" class="rm-close" id="rm-close" aria-label="Done"></button></div>
+      <div id="rm-tiles" class="rm-tiles"></div>
+    </div>
+  </div>
+  <!-- the shared base, then one file per room, then the page (which loads what each room needs) -->
+  <script src="js/rooms.js?v=20261226rooms1"></script>
+  <script src="js/room-cottage.js?v=20261226rooms1"></script>
+  <script src="js/room-page.js?v=20261226rooms1"></script>
+</body>
+</html>

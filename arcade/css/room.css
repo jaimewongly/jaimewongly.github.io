@@ -1,0 +1,121 @@
+/* Cozy Arcade rooms (room.html?b=<id>): the shared page look. The museum's house look: one warm-brown outline, flat
+   fills, cream buttons with a hard shadow. No gradients, blur or glow. Phones first; sideways and iPad fit too. */
+html, body, button, a { touch-action: manipulation; }
+:root {
+  --ink: #7a4e32; --soft: #9a6e50; --cream: #fffdf8; --paper: #fbf1dd; --yel: #ffe08a; --rose: #ff7f9c;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif;
+  --top: calc(env(safe-area-inset-top) + 74px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); min-height: 100vh; min-height: 100dvh;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+
+/* ---------- top bar (as the museum's) ---------- */
+.rm-top {
+  position: sticky; top: 0; z-index: 5; background: var(--paper); display: flex; align-items: center; gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 10px + min(16px, env(safe-area-inset-top) * 100)) 12px 10px; max-width: 620px; margin: 0 auto;
+}
+.rm-back {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 14px 0 9px; border-radius: 22px;
+  background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 14.5px; font-weight: 900; white-space: nowrap;
+}
+.rm-back:active { transform: translateY(3px); box-shadow: none; }
+.rm-back span { display: inline-flex; align-items: center; }
+.rm-title { flex: 1; min-width: 0; text-align: center; }
+.rm-title h1 { margin: 0; font-size: 23px; line-height: 1.1; font-weight: 900; letter-spacing: -.2px; }
+.rm-title p { margin: 1px 0 0; font-size: 11.5px; font-weight: 800; color: var(--soft); line-height: 1.2; }
+.rm-mark { flex: none; width: 66px; min-height: 44px; display: flex; justify-content: flex-end; align-items: center; }
+.rm-mark svg { display: block; }
+
+/* ---------- the scene and the customise buttons ---------- */
+.rm-main { max-width: 620px; margin: 0 auto; padding: 0 10px 14px; }
+.rm-scene { display: flex; justify-content: center; }
+.rm-scene svg {
+  /* as wide as fits, and never taller than the screen leaves: --ar is the room's width / height (set by room-page.js) */
+  display: block; width: 100%; height: auto; max-width: calc((100vh - var(--top) - 96px) * var(--ar, .65)); max-width: calc((100dvh - var(--top) - 96px) * var(--ar, .65));
+  border: 3px solid var(--ink); border-radius: 22px; background: var(--cream); user-select: none; -webkit-user-select: none;
+}
+.rm-loading .rm-scene svg { visibility: hidden; }
+.rm-chips {
+  display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: none;
+}
+.rm-chips::-webkit-scrollbar { display: none; }
+.rm-chip {
+  flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 6px; height: 60px; padding: 0 12px 0 6px;
+  border-radius: 18px; background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer; text-align: left;
+}
+.rm-chip:active { transform: translateY(3px); box-shadow: none; }
+.rm-chip-pic { width: 46px; height: 46px; display: block; }
+.rm-chip-pic svg, .rm-tile-pic svg { width: 100%; height: 100%; display: block; }
+.rm-chip-t { display: flex; flex-direction: column; line-height: 1.15; }
+.rm-chip-t b { font-size: 14px; font-weight: 900; }
+.rm-chip-t small { font-size: 11.5px; font-weight: 800; color: var(--soft); white-space: nowrap; }
+
+/* a tall phone has room for the buttons in rows of three under the scene */
+@media (orientation: portrait) and (min-height: 760px) and (max-width: 600px) {
+  :root { --top: calc(env(safe-area-inset-top) + 144px); }
+  .rm-chips { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+  .rm-chip { min-width: 0; padding-right: 8px; }
+  .rm-chip-t { min-width: 0; }
+  .rm-chip-t small { overflow: hidden; text-overflow: ellipsis; }
+  .rm-chip-pic { width: 40px; height: 40px; flex: none; }
+}
+/* sideways phone: the scene on the left, the buttons in a column beside it */
+@media (orientation: landscape) and (max-height: 540px) {
+  :root { --top: calc(env(safe-area-inset-top) + 60px); }
+  .rm-top { padding-top: calc(env(safe-area-inset-top) + 6px); padding-bottom: 6px; max-width: none; }
+  .rm-main { max-width: none; display: flex; gap: 12px; align-items: flex-start; justify-content: flex-start; padding-left: max(16px, 6vw); }
+  .rm-scene svg { width: calc((100vh - var(--top) - 12px) * var(--ar, .65)); width: calc((100dvh - var(--top) - 12px) * var(--ar, .65)); max-width: 60vw; }
+  .rm-chips { flex-direction: column; overflow-x: visible; overflow-y: auto; padding: 0 4px 6px; max-height: calc(100dvh - var(--top) - 6px); }
+}
+
+/* ---------- the picker: a sheet from the bottom with a tile per option ---------- */
+.rm-sheet { position: fixed; inset: 0; z-index: 20; background: rgba(122, 78, 50, .12); display: flex; align-items: flex-end; justify-content: center; }
+.rm-card {
+  width: 100%; max-width: 520px; max-height: 70vh; max-height: 70dvh; overflow-y: auto; background: var(--paper);
+  border: 3px solid var(--ink); border-bottom: 0; border-radius: 26px 26px 0 0; padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+  animation: rm-up .22s ease-out;
+}
+@keyframes rm-up { from { transform: translateY(40px); opacity: 0; } }
+.rm-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.rm-card-top h2 { flex: 1; margin: 0 0 0 4px; font-size: 19px; font-weight: 900; }
+.rm-close {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer;
+}
+.rm-close:active { transform: translateY(3px); box-shadow: none; }
+/* one row of tiles that scrolls sideways: the sheet stays low, so the room above shows each pick as it is tapped */
+.rm-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: 98px; gap: 10px; overflow-x: auto; padding: 3px 3px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.rm-tiles::-webkit-scrollbar { display: none; }
+.rm-tile { scroll-snap-align: start; }
+.rm-tile {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 7px; border-radius: 18px; cursor: pointer;
+  background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
+}
+.rm-tile:active { transform: translateY(3px); box-shadow: none; }
+.rm-tile.on { background: var(--yel); outline: 3px solid var(--rose); outline-offset: 2px; }
+.rm-tile-pic { width: 72px; height: 72px; display: block; }
+.rm-tile-t { font-size: 12.5px; font-weight: 900; text-align: center; line-height: 1.15; }
+@media (orientation: landscape) and (max-height: 540px) {
+  /* sideways the picker is a panel on the right, so the room on the left stays in sight */
+  .rm-sheet { justify-content: flex-end; align-items: stretch; }
+  .rm-card { width: min(430px, 52vw); max-height: none; border: 3px solid var(--ink); border-right: 0; border-radius: 26px 0 0 26px;
+    padding: calc(env(safe-area-inset-top) + 10px) calc(12px + env(safe-area-inset-right)) 12px 12px; animation-name: rm-in; }
+  @keyframes rm-in { from { transform: translateX(40px); opacity: 0; } }
+  .rm-tiles { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, 1fr); overflow: visible; gap: 8px; }
+  .rm-tile-pic { width: 58px; height: 58px; }
+}
+
+/* ---------- little life: a hop when something is picked; the room's own loops ---------- */
+.rm-hop { animation: rm-hop .5s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes rm-hop { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-12px) scale(.96, 1.05); } 60% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rm-hop, .rm-card, .rm-scene svg * { animation: none !important; }
+}
