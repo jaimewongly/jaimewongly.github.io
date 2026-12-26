@@ -207,6 +207,7 @@
       board.appendChild(d);
       cells.push(d);
     }
+    rimKey = "";
   }
 
   // Capy's tips on a fresh board: the rules, as How to play gives them
@@ -219,15 +220,29 @@
   function sizeBoard() {
     if (!P) return;
     const wrap = $("#board-wrap");
-    const gap = 3, pad = 16;
+    const gap = 3, pad = 16 + 26;   // (+26: room for the sandy shore drawn round the board, so it never runs off the screen)
     const cw = (wrap.clientWidth - pad - gap * (P.w - 1)) / P.w;
     const ch = (wrap.clientHeight - pad - gap * (P.h - 1)) / P.h;
     const max = parseFloat(getComputedStyle(wrap).getPropertyValue("--cell-max")) || 84;   // bigger on tablets (css)
     const size = Math.max(22, Math.min(max, Math.floor(Math.min(cw, ch))));
     // a solved board has no gaps, so its squares grow to keep the same outer size (as reveal() does)
     board.style.setProperty("--cell", (won ? Math.round(size + gap * (P.w - 1) / P.w) : size) + "px");
+    drawRim();
   }
   window.addEventListener("resize", sizeBoard);
+  // the lagoon's shore round the board (art.js): redrawn whenever the board's size changes, never touched by taps
+  let rimKey = "";
+  function drawRim() {
+    if (!P || !window.ART || !ART.rim) return;
+    const W = board.offsetWidth, H = board.offsetHeight, key = `${sid(P)}|${W}|${H}`;
+    let el = board.querySelector(".rim");
+    if (el && key === rimKey) return;
+    if (!el) { el = document.createElement("div"); el.className = "rim"; board.appendChild(el); }
+    rimKey = key;
+    const M = 14;
+    el.innerHTML = ART.rim(W, H, rand((P.w * 31 + P.h * 7 + (P.num || 0) * 13) | 0), M);
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => drawRim()).observe(board);
 
   function startTimer() {
     clearInterval(timerId);
