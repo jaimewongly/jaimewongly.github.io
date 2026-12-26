@@ -620,13 +620,13 @@ window.SCENE = (() => {
       if (cl) { g.save(); g.beginPath(); g.rect(-4000, -4000, 12000, 4000 + clip); g.clip(); }
       const H = st.h, hi1 = H * u1, vi = sp._v || 0;
       const col = (c) => (Array.isArray(c) ? c[vi % c.length] : c);
-      const face = col(st.face), top = col(st.top), dark = col(st.dark) || A.shade(face, -0.25);
+      const face = col(st.face), top = col(st.top), dark = col(st.dark) || (face ? A.shade(face, -0.25) : null);
       const q = sp._nx;
       if (q) {
         const n = T.segs[q._seg], Q = n.p1.screen, dz = n.p1.camera.z - s.p1.camera.z;
         if (Q.scale && dz > 0 && dz < 200 * 1.6 * (q._seg - sp._seg + (q._seg < sp._seg ? T.N : 0))) {
           const u2 = u1 * Q.scale / sc, x2 = Q.x + u2 * (q.x * rw + off), y2 = Q.y;
-          if (Math.abs(x2 - x1) < 4000 && (y1 - y2) > -2) KIT.wallStrip(g, st, sp, x1, y1, u1, x2, y2, u2, side, face, top, dark, O);
+          if (Math.abs(x2 - x1) < 4000 && (y1 - y2) > -2) (st.pic ? KIT.wallPic : KIT.wallStrip)(g, st, sp, x1, y1, u1, x2, y2, u2, side, face, top, dark, O);
         }
       }
       // the stretch from the road piece you're on: the game draws nothing there (its near end is behind you), so the
@@ -635,10 +635,10 @@ window.SCENE = (() => {
       const pp = sp._pp, ps = pp && T.segs[pp._seg];
       if (ps && ps.p1.screen.scale && Math.abs(s.p1.camera.z - ps.nz - 200) < 2 && ps.p1.camera.z < ps.p1.camera.z + 1 && ps.nz < ps.p1.camera.z - 1e-3) {
         const Z = ps.p1.screen, u0 = u1 * Z.scale / sc, x0 = Z.x + u0 * (pp.x * rw + off), y0 = Z.y;
-        if (Math.abs(x0 - x1) < 20000) KIT.wallStrip(g, st, pp, x0, y0, u0, x1, y1, u1, side, face, top, dark, O);
+        if (Math.abs(x0 - x1) < 20000) (st.pic ? KIT.wallPic : KIT.wallStrip)(g, st, pp, x0, y0, u0, x1, y1, u1, side, face, top, dark, O);
       }
       // where a run stops nearest you: its end, seen face-on (a rounded hedge end, a squared stone end)
-      if (!sp._pv && hi1 > 1.5) {
+      if (!sp._pv && hi1 > 1.5 && !st.pic) {
         const dd = st.d * u1, xo = x1 + side * dd, w = Math.abs(xo - x1);
         g.beginPath();
         if (st.style === "hedge") { g.moveTo(x1, y1); g.lineTo(x1, y1 - hi1 * 0.8); g.quadraticCurveTo(x1, y1 - hi1 * 1.06, (x1 + xo) / 2, y1 - hi1 * 1.06); g.quadraticCurveTo(xo, y1 - hi1 * 1.06, xo, y1 - hi1 * 0.8); g.lineTo(xo, y1); }
@@ -669,6 +669,35 @@ window.SCENE = (() => {
       g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
       if (!st.crown) { g.beginPath(); g.moveTo(x1 + d1, y1 - h1); g.lineTo(x2 + d2, y2 - h2); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.stroke(); }
     },
+    // picture walls for a world: runs = [{ kinds, W, gap, inset }...]; true if it drew the sprite (call it first thing in
+    // the world's special: SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, RUNS))
+    picWalls(g, sp, sx, sy, ww, clip, SP, DPR, runs) {
+      for (const st of runs) {
+        if (!st.set) { st.set = new Set(st.kinds); st.pic = (k) => SP[k]; st.h = 1; st.d = 0; st.every = 0; }
+        if (!st.set.has(sp.kind) || (st.xmax && Math.abs(sp.x) > st.xmax)) continue;
+        st.DPR = DPR; return KIT.wall(g, sp, sx, sy, ww, clip, st) !== false;
+      }
+      return false;
+    },
+    // the same, for a wall made of an existing picture (st.pic(kind) gives its mip list): the picture is laid along the
+    // road like wallpaper, column by thin column, each column in its own place and size, so the row of face-on cards
+    // becomes one wall running along the road's edge in perspective, with the picture's own art and top silhouette.
+    // Which picture shows changes only every picture-width along the road (st.kinds picked by a hash), where the
+    // pictures meet edge to edge as they were drawn to.
+    wallPic(g, st, sp, x1, y1, u1, x2, y2, u2) {
+      const W = st.W, L = 200, n = Math.max(1, Math.min(st.cols || 80, Math.ceil(Math.abs(x2 - x1) / 3))), s0 = sp._seg * L;
+      for (let c = 0; c < n; c++) {
+        const ta = c / n, tb = (c + 1) / n, xa = lerp(x1, x2, ta), xb = lerp(x1, x2, tb), ya = lerp(y1, y2, (ta + tb) / 2), us = lerp(u1, u2, (ta + tb) / 2);
+        const wa = s0 + ta * L, blk = Math.floor(wa / W), kind = st.kinds[st.one ? 0 : Math.floor(mod(Math.sin(blk * 12.9898 + 4.1) * 43758.5453, 1) * st.kinds.length)];
+        const m = st.pic(kind); if (!m) continue;
+        const hw = W * m[0].height / m[0].width, hpx = hw * us; if (hpx < 0.5) continue;
+        const im = A.pick(m, W * us * (st.DPR || 2)), iw = im.width, ih = im.height;
+        let fa = mod(wa / W, 1), fw = (tb - ta) * L / W; if (st.flip && sp.x > 0) fa = 1 - fa - fw;
+        const sx0 = Math.max(0, Math.min(iw - 1, fa * iw)), sw = Math.max(0.5, Math.min(iw - sx0, fw * iw));
+        const dx = Math.min(xa, xb), dw = Math.abs(xb - xa) + 0.7;
+        g.drawImage(im, sx0, 0, sw, ih, dx, ya - hpx * (st.anchor || 1), dw, hpx);
+      }
+    },
     wallPier(g, st, sp, x1, y1, u1, side, O) {
       const p = st.pier, w = p.w * u1, h = p.h * u1, x = x1 - w * 0.2 + (side > 0 ? 0 : -w * 0.6), y = y1 - h, dd = st.d * 1.1 * u1 * side;
       if (h < 2) return;
@@ -682,14 +711,14 @@ window.SCENE = (() => {
     },
     wallIndex(T, st) {
       const K0 = new Set(st.kinds), seen = new Set();   // one point a road piece a side: any more are left out of the run (drawn by it)
-      for (const s of T.segs) for (const sp of s.sprites) if (K0.has(sp.kind) && !(sp._mid && !sp._dup)) { const key = s.i * 2 + (sp.x < 0 ? 0 : 1); if (seen.has(key)) { sp._dup = true; sp._mid = true; } else { seen.add(key); sp._dup = false; if (sp._mid === true && sp._seg == null) sp._mid = false; } }
+      for (const s of T.segs) for (const sp of s.sprites) if (K0.has(sp.kind) && !(sp._mid && !sp._dup) && !(st.xmax && Math.abs(sp.x) > st.xmax)) { const key = s.i * 2 + (sp.x < 0 ? 0 : 1); if (seen.has(key)) { sp._dup = true; sp._mid = true; } else { seen.add(key); sp._dup = false; if (sp._mid === true && sp._seg == null) sp._mid = false; } }
       KIT.fenceIndex(T, st);
       const K = new Set(st.kinds);
       for (const s of T.segs) for (const sp of s.sprites) if (K.has(sp.kind)) { sp._v = st.kinds.indexOf(sp.kind); if (sp._nx) { sp._nx._pv = true; sp._nx._pp = sp; } }
     },
     fenceIndex(T, st) {
       st._T = T; const N = T.N, K = new Set(st.kinds), every = st.every || 3, gap = st.gap || 14, pts = [[], []];
-      for (const s of T.segs) for (const sp of s.sprites) if (K.has(sp.kind) && !sp._mid) { sp._seg = s.i; sp._nx = null; sp._post = true; sp._f = 0; sp._g = 1; pts[sp.x < 0 ? 0 : 1].push(sp); }
+      for (const s of T.segs) for (const sp of s.sprites) if (K.has(sp.kind) && !sp._mid && !(st.xmax && Math.abs(sp.x) > st.xmax)) { sp._seg = s.i; sp._nx = null; sp._post = true; sp._f = 0; sp._g = 1; pts[sp.x < 0 ? 0 : 1].push(sp); }
       for (const side of pts) {
         side.sort((a, b) => a._seg - b._seg);
         for (let k = 0; k < side.length; k++) {

@@ -1260,6 +1260,7 @@ window.SNOWY = (() => {
   let W0 = 800;
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
   const FENCES = { rail: { kinds: ["rail"], W: 1250, h: 356, pw: 83, post: WOODD, cap: "round", capC: "#ffffff", every: 3, gap: 20, rails: [[233, 60, WOOD, 0], [95, 60, WOOD, 0]] } };
+  const HILLW = { kinds: ["hill0", "hill1", "hill2", "hill3"], W: 2400, h: 1, d: 0, gap: 8, every: 0, inset: 1000, pic: null };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind, W = g.canvas.width / DPR;
     if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
@@ -1441,6 +1442,9 @@ window.SNOWY = (() => {
       if (q > 0.5 && top < clip) { const r = 130 * u; g.globalAlpha = (q - 0.5) * 1.4; g.drawImage(GLOWI, sx - 20 * u - r, top + 100 * u - r, r * 2, r * 2); g.globalAlpha = 1; }
       return true;
     }
+    // (r3-d2, the audit: the ice-cliff hillside panels up Yeti Hill read as face-on cards stepping side by side; now the
+    // same art is laid along the road as ONE hillside (SCENE.kit.wall, picture mode), so no fading needed near you)
+    if (k.startsWith("hill") && (HILLW.pic || (HILLW.pic = (q) => SP[q]), HILLW.DPR = DPR, SCENE.kit.wall(g, sp, sx, sy, ww, clip, HILLW) !== false)) return true;
     if (k.startsWith("hill")) {   // the hillside panels: the nearest ease out before they fill the view
       const a = nearFade(ww, W0, 0.9, 1.6); if (a <= 0) return true;
       g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip); g.globalAlpha = 1;

@@ -1008,7 +1008,10 @@ window.PASTA = (() => {
   }
   const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
   const KIT = () => window.SCENE.kit;
+  // (r3-d2: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
+  const PICWALLS = [{ kinds: ["lasagna0", "lasagna1", "lasagna0f", "lasagna1f"], W: 2500, gap: 15, inset: 900, xmax: 3.5 }]   // (the second row further back stays as pictures);
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, PICWALLS)) return true;   // the lasagna cliffs
     const k = sp.kind;
     DPRn = DPR;
     if (k.startsWith("pp_bits")) { if (ww > 7) draw(SP[k], sx, sy, ww, clip); return true; }   // far off they'd be specks: skip them
