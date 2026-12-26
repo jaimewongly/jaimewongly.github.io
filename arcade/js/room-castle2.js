@@ -268,7 +268,8 @@
     // the pearl, with the back claw resting on it
     const pearl = `<circle cx="62" cy="-12" r="17" fill="#f5ecd6" ${S(2.4)}/><path d="M54,-20 C58,-26 66,-26 70,-22" fill="none" stroke="#f5ecd6" stroke-width="3.4" stroke-linecap="round"/>` +
       `<path d="M52,-8 C56,-2 64,0 72,-4" fill="none" stroke="#e0c0b8" stroke-width="2.4" stroke-linecap="round"/>`;
-    return `<g${anim(live, "rm-drift")}>${cloud(-6, -180, 1.1)}${cloud(150, -150, .9)}</g>` + longTube(t, col) + pearl + longLeg(86, -40, -18, 6, col);
+    // (refined: no clouds indoors, they crowded the shelf)
+    return longTube(t, col) + pearl + longLeg(86, -40, -18, 6, col);
   }
   function longFront(col, live, coin) {
     // out of the coins at the front left, across the hoard and up the right side to the tail's flowing tuft
@@ -280,7 +281,7 @@
     s = `<g${anim(live, "rm-tailcurl")} style="transform-origin:60px 40px">${s}</g>`;
     s += coin(-74, 26, 0) + coin(-58, 32, 1) + coin(-90, 34, 2) + coin(-72, 38, 1) + coin(-52, 42, 0);
     // (the pearl is under the back claw, in longBack)
-    s += `<g data-say="dragon"><g${anim(live, "rm-nod")} style="transform-origin:-124px 10px"><g transform="translate(-122 -34) rotate(-4) scale(1.16)">${longHead(col, live, MOOD)}</g></g></g>`;
+    s += `<g data-say="dragon"><g${anim(live, "rm-nod")} style="transform-origin:-124px 10px"><g transform="translate(-100 -30) rotate(-4) scale(1.02)">${longHead(col, live, MOOD)}</g></g></g>`;
     return s;
   }
 
@@ -596,6 +597,8 @@
       `<path d="M${x + 8},${b - 26} V${y + 10} H${x + w - 8} V${b - 26}" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
       [.17, .5, .83].map((f) => `<circle cx="${x + w * f}" cy="${b - 1}" r="4" fill="${GOLD}" ${S(1.8)}/>`).join("") +
       `<g transform="translate(${cx} ${y + h * .44}) scale(2.1)">${emblem(t.id, t.em, 2.1)}</g></g>` +
+      // two iron hangers from the ceiling beam hold the rod
+      `<path d="M${x - 4},17 V${y - 4} M${x + w + 4},17 V${y - 4}" stroke="#4a4a48" stroke-width="2.4" stroke-linecap="round"/>` +
       `<rect x="${x - 10}" y="${y - 7}" width="${w + 20}" height="9" rx="4.5" fill="${C.woodDark}" ${S(2.2)}/><circle cx="${x - 10}" cy="${y - 2.5}" r="5.4" fill="${GOLD}" ${S(2)}/><circle cx="${x + w + 10}" cy="${y - 2.5}" r="5.4" fill="${GOLD}" ${S(2)}/>`;
   }
   function flame(x, y, k, live) {
@@ -698,7 +701,10 @@
   function frame(x, y, w, h, oval, wood, api) {
     const id = api.uid("fr"), r = oval ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}"` : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"`;
     const ir = oval ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 - 4}" ry="${h / 2 - 4}"` : `<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}"`;
-    return `<rect x="${x + 3}" y="${y + h - 1}" width="${w - 2}" height="3" fill="${SHADOW}" opacity=".14"/>${r} fill="${wood.base}" ${thin(1.8)}/>` +
+    // it hangs from a nail on a thin wire that meets the frame's top corners (or, for the oval, its top)
+    const cx = x + w / 2, wire = oval ? `M${cx - w * .3},${y + 5} L${cx},${y - 7} L${cx + w * .3},${y + 5}` : `M${x + 3},${y + 2} L${cx},${y - 8} L${x + w - 3},${y + 2}`;
+    return `<path d="${wire}" fill="none" stroke="#5a3e2a" stroke-width="1.2" stroke-linejoin="round"/><circle cx="${cx}" cy="${y - (oval ? 7 : 8)}" r="1.8" fill="#4a4a48"/>` +
+      `<rect x="${x + 3}" y="${y + h - 1}" width="${w - 2}" height="3" fill="${SHADOW}" opacity=".14"/>${r} fill="${wood.base}" ${thin(1.8)}/>` +
       `<defs><clipPath id="${id}">${ir}/></clipPath></defs><g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#cfe3e6"/>` +
       `<path d="M${x},${y + h * .62} C${x + w * .3},${y + h * .46} ${x + w * .6},${y + h * .5} ${x + w},${y + h * .58} V${y + h} H${x}Z" fill="#9fbf98"/>` +
       `<path d="M${x},${y + h * .78} C${x + w * .4},${y + h * .66} ${x + w * .7},${y + h * .72} ${x + w},${y + h * .74} V${y + h} H${x}Z" fill="#6e9a52"/>` +
@@ -706,7 +712,8 @@
   }
   // a round shield with a brass rim and a cross
   function shield(x, y, r) {
-    return `<ellipse cx="${x + 2}" cy="${y + r + 2}" rx="${r * .8}" ry="2.4" fill="${SHADOW}" opacity=".14"/><circle cx="${x}" cy="${y}" r="${r}" fill="${BRASS}" ${thin(1.8)}/>` +
+    return `<path d="M${x - r * .5},${y - r * .6} L${x},${y - r - 5} L${x + r * .5},${y - r * .6}" fill="none" stroke="#5a3e2a" stroke-width="1.2"/><circle cx="${x}" cy="${y - r - 5}" r="1.8" fill="#4a4a48"/>` +
+      `<ellipse cx="${x + 2}" cy="${y + r + 2}" rx="${r * .8}" ry="2.4" fill="${SHADOW}" opacity=".14"/><circle cx="${x}" cy="${y}" r="${r}" fill="${BRASS}" ${thin(1.8)}/>` +
       `<circle cx="${x}" cy="${y}" r="${r - 4}" fill="#b85a4a" stroke="${BRASS2}" stroke-width="1.4"/><path d="M${x - r + 5},${y} H${x + r - 5} M${x},${y - r + 5} V${y + r - 5}" stroke="${BRASS}" stroke-width="3"/>` +
       `<circle cx="${x}" cy="${y}" r="3.4" fill="${BRASS}" ${thin(1.2)}/><path d="M${x - r * .6},${y - r * .55} A${r - 6},${r - 6} 0 0 1 ${x + r * .1},${y - r + 6}" fill="none" stroke="#d9806a" stroke-width="1.6" stroke-linecap="round"/>`;
   }
@@ -833,7 +840,8 @@
 
   // ---------- picker tiles (viewBox 0 0 80 80) ----------
   const inBox = (vb, art) => `<svg x="2" y="2" width="76" height="76" viewBox="${vb}">${art}</svg>`;
-  const headOf = (kind, col) => (kind === "wyvern" ? inBox("-86 -96 172 172", wyvernHead(col, false)) : kind === "feathered" ? inBox("-80 -92 160 160", featheredHead(col, false)) : kind === "long" ? inBox("-100 -104 200 200", longHead(col, false)) : kind === "baby" ? inBox("-100 -96 200 200", babyHead(col, false)) : inBox("-82 -100 164 164", classicHead(col, false)));
+  // (refined) every head is a profile, facing left: one box fits them all
+  const headOf = (kind, col) => inBox("-80 -84 140 140", profileHead(kind, col, false));
   const kindTile = (o, api) => headOf(o.id, api.pick("colour"));
   const colourTile = (o, api) => headOf(api.pick("kind").id, o);
   function blanketTile(o, api) {
@@ -1018,6 +1026,112 @@
 
   const MURMURS = ["Zzz... mmm... my shiny coins...", "Mmm... five more minutes...", "Zzz... checkmate... zzz...", "Snnrk... is it breakfast?",
     "Zzz... the sparkliest gem... mine...", "Mmm... so warm and cozy...", "Zzz... hearts on hearts... zzz..."];
+
+  // ================= REFINED dragons (Jaime 2026-12-26: "Dragon is kind of ugly. He needs a couple rounds still") =================
+  // These declarations come last, so they replace the house-style heads and wings above (a later function declaration
+  // wins). Every dragon now sleeps with its head in a soft 3/4 profile, facing left: a long elegant snout resting on its
+  // paws, a closed eye with lashes under a brow ridge, horns swept back along the neck, an ear fin, a jaw line in the
+  // belly tone. Inner detail has no outline colour (REFINED.md): ridges, scale arcs and lashes are darker tones.
+  // Head-local: (0, 0) is the middle of the skull, the snout tip near (-66, 12), the back of the skull near (44, -4).
+  const HEADS = {
+    classic: { snout: 1, horns: "curved", fin: 1 },
+    wyvern: { snout: 1.06, horns: "swept", fin: 1.25, nose: true },
+    long: { snout: 1, horns: "antlers", fin: 0, whiskers: true, mane: true, beard: true },
+    baby: { snout: .72, horns: "nubs", fin: .8, eye: 1.25 },
+    feathered: { snout: 1, horns: "feathers", fin: 0, brows: true },
+  };
+  const shadeOf = (col) => col.dark;
+  function profileHead(kind, col, live, m = 0) {
+    const H = HEADS[kind] || HEADS.classic, q = H.snout, X = (x) => f1(x < 0 ? x * q : x), ek = H.eye || 1;
+    // a domed skull, a soft stop above the eye, a straight bridge tapering to a rounded nose with a nostril bump
+    const skull = `M44,-6 C42,-28 22,-40 0,-38 C-12,-37 -20,-31 ${X(-25)},-23 C${X(-36)},-18 ${X(-50)},-12 ${X(-60)},-5 C${X(-68)},1 ${X(-71)},9 ${X(-67)},16 ` +
+      `C${X(-63)},22 ${X(-55)},24 ${X(-46)},24 C${X(-30)},26 -8,34 12,32 C30,30 42,22 45,12 C47,4 47,-2 44,-6Z`;
+    const jaw = `M${X(-56)},24 C${X(-40)},33 -8,38 22,32 C33,28 40,21 43,13 C30,23 2,27 ${X(-20)},26 C${X(-36)},26 ${X(-48)},25 ${X(-56)},24Z`;
+    let back = "", front = "";
+    // the long dragon's mane, behind the head
+    if (H.mane) for (let i = 0; i < 5; i++) { const a = -1.1 + i * .5, nx = Math.cos(a), ny = Math.sin(a); back += plate(34 + nx * 8, 2 + ny * 18, nx, ny, 16, 18, col.mane, 1.8); }
+    // the ear fin, sweeping back
+    if (H.fin) back += `<g transform="translate(30 -10) scale(${H.fin})"><path d="M0,-4 C14,-12 30,-18 40,-16 C34,-8 28,2 10,8Z" fill="${col.mem}" ${S(2)}/><path d="M6,-2 C16,-8 26,-12 34,-13 M8,3 C16,0 22,-3 28,-6" fill="none" stroke="${col.dark}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+    // horns
+    const horn = (x, y, len, lift, fill) => `<path d="M${x},${y} C${x + len * .24},${y - lift * .8} ${x + len * .6},${y - lift} ${x + len},${y - lift * .9} C${x + len * .7},${y - lift * .6} ${x + len * .4},${y - lift * .3} ${x + 14},${y + 6}Z" fill="${fill}" ${S(2.2)}/>` +
+      [.34, .52, .7].map((t) => `<path d="M${f1(x + len * t)},${f1(y - lift * (.72 + t * .2))} l${f1(-3 + t * 2)},${f1(lift * .2)}" stroke="${col.dark}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`).join("");
+    // the far horn a step darker than the near one (both ivory-ish, so they read against the body)
+    if (H.horns === "curved") back += horn(2, -34, 60, 32, "#d9c39a") + horn(12, -30, 70, 28, col.belly);
+    if (H.horns === "swept") back += horn(0, -34, 80, 22, "#d9c39a") + horn(12, -30, 88, 16, col.belly);
+    if (H.horns === "nubs") back += horn(4, -30, 26, 20, col.belly) + horn(16, -26, 26, 16, col.belly);
+    if (H.horns === "antlers") {
+      const ant = (dx, c) => { const d = `M${6 + dx},-30 C${10 + dx},-50 ${22 + dx},-62 ${40 + dx},-72 M${18 + dx},-50 C${26 + dx},-52 ${34 + dx},-50 ${42 + dx},-44 M${28 + dx},-62 C${28 + dx},-70 ${30 + dx},-76 ${34 + dx},-82`;
+        return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4.4" stroke-linecap="round"/>`; };
+      back += ant(-6, col.dark) + ant(6, "#e6cc96");
+    }
+    if (H.horns === "feathers") for (let i = 0; i < 6; i++) { const a = -150 + i * 22; back += feather(14 + i * 6, -28 + i * 4, a + 90, i % 2 ? 34 : 42, i % 2 ? col.mane : col.mem, col.dark, 1.8); }
+    // the head itself, the jaw in the belly tone, a few scale arcs over the skull
+    let s = back + `<path d="${skull}" fill="${col.body}" ${S(2.4)}/><path d="${jaw}" fill="${col.belly}"/>` +
+      `<path d="M-2,-30 a6,6 0 0 1 12,0 M12,-26 a6,6 0 0 1 12,0 M24,-20 a6,6 0 0 1 11,0 M4,-22 a6,6 0 0 1 12,0" fill="none" stroke="${col.scale}" stroke-width="1.6" stroke-linecap="round"/>`;
+    // little ridge plates along the bridge of the snout
+
+    if (H.nose) s += `<path d="M${X(-50)},-10 C${X(-50)},-22 ${X(-44)},-28 ${X(-38)},-30 C${X(-38)},-22 ${X(-40)},-16 ${X(-42)},-10Z" fill="${col.belly}" ${S(1.8)}/>`;
+    // brow ridge, closed eye with lashes, blush, nostril
+    const ex = -6, ey = -11;
+    s += H.brows ? `<path d="M${ex - 16},${ey - 6} C${ex - 6},${ey - 18} ${ex + 10},${ey - 16} ${ex + 16},${ey - 8} C${ex + 6},${ey - 11} ${ex - 6},${ey - 10} ${ex - 16},${ey - 6}Z" fill="${col.mane}" ${S(1.6)}/>`
+      : `<path d="M${ex - 14},${ey - 7} C${ex - 6},${ey - 14} ${ex + 8},${ey - 14} ${ex + 14},${ey - 7}" fill="none" stroke="${col.dark}" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<path d="M${f1(ex - 10 * ek)},${ey} Q${ex},${f1(ey + 8 * ek)} ${f1(ex + 10 * ek)},${ey}" fill="none" ${S(2.4)}/>` +
+      [[-7, 4, -2], [0, 5.5, 0], [7, 4, 2]].map(([dx, l, sx]) => `<path d="M${f1(ex + dx * ek)},${f1(ey + (dx ? 4.6 : 6) * ek)} l${sx},${f1(l * ek * .7)}" ${S(1.6)}/>`).join("") +
+      `<ellipse cx="${ex + 4}" cy="${ey + 18}" rx="${8 + m * 1.5}" ry="${4.4 + m * .8}" fill="#c98478" opacity=".5"/>` +
+      `<path d="M${X(-64)},5 c2,-4 7,-4 8,0" fill="none" ${S(2)}/>`;
+    // the sleeping smile along the jaw: soft, happy, or an open dreamy grin
+    const a = [X(-62), 17], b = [X(-30), 21];
+    s += m >= 2 ? `<path d="M${a[0]},${a[1]} C${X(-50)},26 ${X(-38)},29 ${b[0]},${b[1] - 4} C${X(-40)},22 ${X(-52)},20 ${a[0]},${a[1]}Z" fill="#b85a4a" ${S(2)}/>`
+      : `<path d="M${a[0]},${a[1]} C${X(-50)},${21 + m * 2} ${X(-38)},${23 + m * 2} ${b[0]},${b[1] - m * 4}" fill="none" ${S(2.2)}/>`;
+    // whiskers and a beard for the long dragon
+    if (H.whiskers) {
+      const wd = (dy, len) => `M${X(-58)},${4 + dy} C${X(-74)},${dy} ${X(-84)},${14 + dy} ${f1(X(-92) - len)},${10 + dy}`;
+      s += `<g${anim(live, "rm-whisk")} style="transform-origin:${X(-58)}px 4px">` + [wd(0, 6), wd(6, 0)].map((d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col.mane}" stroke-width="2" stroke-linecap="round"/>`).join("") + `</g>`;
+    }
+    if (H.beard) s += `<path d="M${X(-40)},30 C${X(-40)},40 ${X(-34)},46 ${X(-26)},48 C${X(-26)},42 ${X(-24)},36 ${X(-22)},31Z" fill="${col.mane}" ${S(1.8)}/>`;
+    return s + front + smoke(f1(X(-60)), 0, live);
+  }
+  function classicHead(col, live, m = 0) { return profileHead("classic", col, live, m); }
+  function wyvernHead(col, live, m = 0) { return profileHead("wyvern", col, live, m); }
+  function longHead(col, live, m = 0) { return profileHead("long", col, live, m); }
+  function babyHead(col, live, m = 0) { return profileHead("baby", col, live, m); }
+  function featheredHead(col, live, m = 0) { return profileHead("feathered", col, live, m); }
+
+  // folded wings, refined: the arm in the dark tone, the fingers as thin dark lines (no outline), close together,
+  // lying back along the body; the skin in two tones (the lower panels in shade)
+  function batWing(col, sh, wr, tips) {
+    let d = `M${sh[0]},${sh[1]} L${wr[0]},${wr[1]}`;
+    tips.forEach((t, i) => { const p = i ? tips[i - 1] : wr; d += i ? ` Q${f1((p[0] + t[0]) / 2 + (t[1] - p[1]) * .14)},${f1((p[1] + t[1]) / 2 - (t[0] - p[0]) * .14)} ${t[0]},${t[1]}` : ` L${t[0]},${t[1]}`; });
+    d += ` Q${f1((tips[tips.length - 1][0] + sh[0]) / 2)},${f1((tips[tips.length - 1][1] + sh[1]) / 2 + 10)} ${sh[0]},${sh[1]}Z`;
+    const id = "bw" + Math.round(Math.abs(sh[0] * 7 + wr[1] * 3 + tips.length));
+    const fingers = tips.slice(1).map((t) => `M${wr[0]},${wr[1]} Q${f1((wr[0] + t[0]) / 2 + 4)},${f1((wr[1] + t[1]) / 2 - 4)} ${t[0]},${t[1]}`).join(" ");
+    const arm = `M${sh[0]},${sh[1]} Q${f1((sh[0] + wr[0]) / 2 - 6)},${f1((sh[1] + wr[1]) / 2 - 4)} ${wr[0]},${wr[1]}`;
+    return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="${col.mem}"/>` +
+      `<g clip-path="url(#${id})"><path d="M${tips[0][0]},${tips[0][1] + 40} L${tips[tips.length - 1][0] + 40},${tips[tips.length - 1][1] + 60} L${sh[0] - 40},${sh[1] + 80}Z" fill="#3a2a1a" opacity=".1"/></g>` +
+      `<path d="${d}" fill="none" ${S(2.4)}/><path d="${fingers}" fill="none" stroke="${col.dark}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="${arm}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="${col.dark}" stroke-width="5.4" stroke-linecap="round"/>` +
+      `<path d="M${wr[0] - 3},${wr[1] - 1} C${wr[0] - 3},${wr[1] - 10} ${wr[0] + 2},${wr[1] - 15} ${wr[0] + 7},${wr[1] - 16} C${wr[0] + 6},${wr[1] - 10} ${wr[0] + 6},${wr[1] - 5} ${wr[0] + 5},${wr[1] + 1}Z" fill="${col.belly}" ${S(1.6)}/>`;
+  }
+  // the Classic, refined: the same curled body, a flat shade on its lower side, belly plates, and a wing folded close
+  function classicBack(col, api) {
+    const pat = api.uid("sc"), clip = api.uid("bc");
+    let s = `<defs>${scalePattern(pat, col)}<clipPath id="${clip}"><path d="${BODY}"/></clipPath></defs>`;
+    s += curvePlates([[-125, 0], [-132, -62], [-72, -114], [8, -114]], [.32, .46, .6, .74, .88], 20, 16, col.dark) + curvePlates([[8, -114], [92, -114], [138, -62], [130, 0]], [.12, .26, .4, .54, .68, .82], 20, 16, col.dark);
+    s += `<path d="${BODY}" fill="${col.body}" ${S(2.4)}/><g clip-path="url(#${clip})"><rect x="-140" y="-120" width="280" height="120" fill="url(#${pat})"/>` +
+      `<path d="M-140,-34 C-60,-58 60,-62 140,-40 V0 H-140Z" fill="#3a2a1a" opacity=".1"/></g>` +
+      `<path d="M-121,-12 C-90,-30 70,-34 127,-14 L130,0 H-125Z" fill="${col.belly}" ${S(2)}/>` +
+      [-86, -58, -30, -2, 26, 54, 82].map((x) => `<path d="M${x},-27 q-3,12 0,26" fill="none" stroke="${col.scale}" stroke-width="1.6"/>`).join("");
+    s += batWing(col, [-40, -92], [6, -150], [[6, -150], [70, -132], [104, -108], [120, -84], [118, -64]]);
+    return s;
+  }
+  // the Wyvern's cloak wing and far wing go through batWing (above); its feet and tail stay
+  // a clear, simple old key on an iron peg: a round bow with a hole, a straight shaft, two square teeth
+  function keys(x, y) {
+    return `<circle cx="${x}" cy="${y - 4}" r="2.6" fill="#4a4a48"/><path d="M${x},${y - 2} V${y + 2}" stroke="#4a4a48" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<circle cx="${x}" cy="${y + 10}" r="8" fill="${BRASS}" ${thin(1.6)}/><circle cx="${x}" cy="${y + 10}" r="3.2" fill="#3a2a1a" opacity=".55"/>` +
+      `<rect x="${x - 2}" y="${y + 17}" width="4" height="24" rx="1" fill="${BRASS}" ${thin(1.4)}/>` +
+      `<path d="M${x + 2},${y + 33} h7 v3 h-3 v3 h4 v3 h-8Z" fill="${BRASS}" ${thin(1.4)}/>`;
+  }
 
   R.add({
     id: "castle2", title: "Treasure Hall", sub: "in the Castle", building: "castle", view: [W, H], mark: MARK, needs: ["plush"],
