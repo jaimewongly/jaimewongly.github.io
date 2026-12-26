@@ -572,6 +572,8 @@
     drawFx(cx, lastDt);
     if ((phase === "aim" && aim.on && aim.p > 0) || (phase === "bot" && bot && bot.stage === "aim")) drawCue(cx);
     if (phase === "aim" && inHand() && !aim.on) handRing(cx);
+    if (show && show.kind === "eight") crownArt(cx, (show.t - (show.rm ? 0.2 : 0.8)) / 0.6);
+    if (!show && G.fin && G.fin.kind === "eight" && phase === "card") crownArt(cx, 1);
     if (show && show.parade) drawParade(cx);
     if (show && show.kind !== "soft") drawLap(cx, show, show.t);
     if (!show && G.fin && phase === "card") drawLap(cx, G.fin, 1e3);
@@ -675,6 +677,23 @@
   const CROWN = [[0, 2.6, 8], [-2, 0, 1], [-1, 0, 2], [0, 0, 3], [1, 0, 4], [2, 0, 5], [-2.4, 1.05, 6], [-2.8, 2.15, 7], [2.4, 1.05, 9], [2.8, 2.15, 10],
     [-1.4, 1.3, 11], [1.4, 1.3, 12], [-0.72, 0.98, 13], [0.72, 0.98, 14], [0, 1.6, 15]];
   const upright = (hx, hy) => (V.portrait ? [500 + hy, 250 + hx] : [500 + hx, 250 - hy]);
+  // a flat gold crown under the 8-ball balls: the band, three points with jewel caps, so the shape reads at a glance
+  function crownArt(c, k) {
+    if (k <= 0) return;
+    const u = T.r * 2 * 1.4, P = (hx, hy) => map(...upright(hx * u, (hy - 1.3) * u)), R = T.r * V.s;
+    const outline = [[-2.55, -0.55], [2.55, -0.55], [2.55, 0.55], [2.85, 2.2], [1.4, 1.05], [0, 2.65], [-1.4, 1.05], [-2.85, 2.2], [-2.55, 0.55]];
+    c.save(); c.globalAlpha = clamp(k, 0, 1); c.lineJoin = "round";
+    const path = (pts) => { c.beginPath(); pts.forEach(([hx, hy], i) => { const [X, Y] = P(hx, hy); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.closePath(); };
+    c.fillStyle = "rgba(60,30,14,.2)"; c.save(); c.translate(R * 0.15, R * 0.35); path(outline); c.fill(); c.restore();
+    path(outline); c.fillStyle = "#e2bb62"; c.fill(); c.strokeStyle = A.O; c.lineWidth = Math.max(2.4, R * 0.22); c.stroke();
+    // the band, a shade deeper, with a bright edge along its top
+    path([[-2.55, -0.55], [2.55, -0.55], [2.55, 0.55], [-2.55, 0.55]]); c.fillStyle = "#c99a43"; c.fill(); c.stroke();
+    const [a1, b1] = P(-2.45, 0.42), [a2, b2] = P(2.45, 0.42);
+    c.strokeStyle = "#f1d58a"; c.lineWidth = Math.max(2, R * 0.16); c.beginPath(); c.moveTo(a1, b1); c.lineTo(a2, b2); c.stroke();
+    // the inside of the crown, a velvet red between the points
+    path([[-2.2, 0.7], [2.2, 0.7], [2.5, 1.75], [1.4, 1.2], [0, 2.2], [-1.4, 1.2], [-2.5, 1.75]]); c.fillStyle = "#a86466"; c.fill();
+    c.restore();
+  }
   function crownSpots() { const k = T.r * 2 * 1.4; return CROWN.map(([hx, hy, n]) => [...upright(hx * k, (hy - 1.3) * k), n]); }
   const once = (s, key, at, fn) => { if (s.t >= at && !s.fired.has(key)) { s.fired.add(key); fn(); } };
   // little brass diamonds that fly out and slow down (from a pocket's rings, or round a landing star)
@@ -826,27 +845,43 @@
     c.save();
     c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`; const w1 = c.measureText(P.title).width;
     c.font = `500 ${fs2}px Fredoka, system-ui, sans-serif`; const w2 = c.measureText(P.sub).width;
-    const w = Math.min(V.w * 0.84, Math.max(w1, w2) + 44 * big), h = fs * 1.2 + fs2 * 1.3 + 18 * big;
+    const w = Math.min(V.w * 0.84, Math.max(w1, w2) + 64 * big), h = fs * 1.2 + fs2 * 1.3 + 24 * big;
     const X = V.w / 2, Y = Math.max(h / 2 + 10, V.h * 0.17);
     // a drop and a little settle (or a calm fade)
     const e = rm ? 1 : k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 7) * (1 - k) : 1;
     c.globalAlpha = rm ? k : clamp(k * 3, 0, 1);
     c.translate(X, Y - (rm ? 0 : (1 - Math.min(1, e)) * 46));
-    // ribbon tails
+    // ribbon tails, each with its fold tucked behind the board
     c.lineJoin = "round"; c.lineWidth = 2.6; c.strokeStyle = A.O;
     for (const sd of [-1, 1]) {
-      const x0 = sd * (w / 2 - 10), x1 = sd * (w / 2 + 22 * big), y0 = -h * 0.12, y1 = h * 0.42;
-      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0 + 6); c.lineTo(x1 - sd * 9 * big, (y0 + y1) / 2 + 4); c.lineTo(x1, y1 + 6); c.lineTo(x0, y1); c.closePath();
+      const x0 = sd * (w / 2 - 12), x1 = sd * (w / 2 + 26 * big), y0 = -h * 0.06, y1 = h * 0.5;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0 + 6); c.lineTo(x1 - sd * 10 * big, (y0 + y1) / 2 + 5); c.lineTo(x1, y1 + 8); c.lineTo(x0, y1); c.closePath();
       c.fillStyle = "#a86466"; c.fill(); c.stroke();
+      c.fillStyle = "#7f4547"; c.beginPath(); c.moveTo(sd * (w / 2 - 2), y1 - 2); c.lineTo(sd * (w / 2 + 10 * big), y1 + 3); c.lineTo(sd * (w / 2 - 2), y1 + 8); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = "#c98478"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x0 + sd * 8, y0 + 6); c.lineTo(x1 - sd * 4, y0 + 10); c.stroke();
+      c.strokeStyle = A.O; c.lineWidth = 2.6;
     }
-    // the plaque
+    // the board: a brass frame round a walnut panel, rivets at the corners
     const rr = (x, y, ww, hh, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); };
-    c.fillStyle = "#74482d"; rr(-w / 2, -h / 2 + 4, w, h, 16); c.fill();
-    c.fillStyle = "#fffaf3"; rr(-w / 2, -h / 2, w, h, 16); c.fill(); c.lineWidth = 3; c.stroke();
-    c.strokeStyle = "#e2bb62"; c.lineWidth = 2; rr(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 11); c.stroke();
+    c.fillStyle = "rgba(60,30,14,.25)"; rr(-w / 2 + 2, -h / 2 + 6, w, h, 16); c.fill();
+    c.fillStyle = "#e2bb62"; rr(-w / 2, -h / 2, w, h, 16); c.fill(); c.lineWidth = 3; c.stroke();
+    c.strokeStyle = "#f1d58a"; c.lineWidth = 2; c.beginPath(); c.moveTo(-w / 2 + 14, -h / 2 + 3.5); c.lineTo(w / 2 - 14, -h / 2 + 3.5); c.stroke();
+    c.fillStyle = "#74482d"; rr(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14, 11); c.fill(); c.strokeStyle = A.O; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = "#8a5a3a"; c.lineWidth = 1.4;
+    for (const f of [0.3, 0.72]) { const yy = -h / 2 + h * f; c.beginPath(); c.moveTo(-w / 2 + 16, yy); c.bezierCurveTo(-w * 0.15, yy - 4, w * 0.15, yy + 4, w / 2 - 16, yy); c.stroke(); }
+    c.fillStyle = "#a8823a"; for (const sx2 of [-1, 1]) for (const sy2 of [-1, 1]) { c.beginPath(); c.arc(sx2 * (w / 2 - 3.5), sy2 * (h / 2 - 3.5), 2.2, 0, Math.PI * 2); c.fill(); }
+    // a brass medallion with a star, set on the top edge
+    const mr = 13 * big;
+    c.fillStyle = "#e2bb62"; c.strokeStyle = A.O; c.lineWidth = 2.4; c.beginPath(); c.arc(0, -h / 2, mr, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = "#a8823a"; c.lineWidth = 1.4; c.beginPath(); c.arc(0, -h / 2, mr * 0.74, 0, Math.PI * 2); c.stroke();
+    niceStar(c, 0, -h / 2 + 0.5, mr * 0.62, true);
     c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillStyle = "#2f7466"; c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`; c.fillText(P.title, 0, -h / 2 + 9 * big + fs * 0.62, w - 30);
-    c.fillStyle = "#8a6a55"; c.font = `500 ${fs2}px Fredoka, system-ui, sans-serif`; c.fillText(P.sub, 0, h / 2 - 9 * big - fs2 * 0.6, w - 30);
+    const ty = -h / 2 + 11 * big + fs * 0.62;
+    c.fillStyle = "#fff4dc"; c.font = `600 ${fs}px Fredoka, system-ui, sans-serif`; c.fillText(P.title, 0, ty, w - 40);
+    c.fillStyle = "#f1d58a"; c.font = `500 ${fs2}px Fredoka, system-ui, sans-serif`; c.fillText(P.sub, 0, h / 2 - 10 * big - fs2 * 0.6, w - 40);
+    // two little diamonds either side of the title
+    const tw = Math.min(w - 40, w1) / 2 + 12 * big;
+    c.fillStyle = "#e2bb62"; for (const sd of [-1, 1]) { const dx = sd * Math.min(tw, w / 2 - 14); c.beginPath(); c.moveTo(dx, ty - 5); c.lineTo(dx + 4, ty); c.lineTo(dx, ty + 5); c.lineTo(dx - 4, ty); c.closePath(); c.fill(); }
     c.restore();
   }
   // the parts of the show drawn over the table; fin = the finished scene (after the show, behind the card and for "Admire it")
@@ -872,6 +907,8 @@
         c.globalAlpha = a; niceStar(c, X, Y, (sz / 2) * sc * 0.9, on); c.globalAlpha = 1;
       }
     }
+    // the confetti falls behind the trophy and the friend, so it never covers a face or the words
+    for (const p of s.conf) WINS.bit(c, p);
     // the brass trophy rises on its plinth
     if (s.tr) {
       const k = fin ? 1 : (t - s.tr.at) / (rm ? 0.5 : 0.8);
@@ -908,7 +945,6 @@
         }
       }
     }
-    for (const p of s.conf) WINS.bit(c, p);
     for (const w of s.twk) WINS.twinkle(c, w.x, w.y, w.r, w.t);
     // and the gold frame closes in round it all
     const fk = fin ? 1 : (t - s.frameAt) / (rm ? 0.6 : 0.8);
