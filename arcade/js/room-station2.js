@@ -905,7 +905,7 @@
     if (id === "hills") return pine(-62, 160, 2.6, true) + pine(-30, 160, 3.4, true) + pine(2, 160, 2.4, true) + pine(22, 160, 1.6, true) +
       `<path d="M-90,160 C-70,148 -20,146 40,152 V160Z" fill="#efe4cc" ${S(1.4)}/>`;
     if (id === "lanterns") { const dk = (t) => t.replace(/#3e6238/g, "#24342e").replace(/#4f7a45/g, "#2e4436").replace(/#5d8a50/g, "#34503e").replace(/#6e9a52/g, "#3c5a44").replace(/#86ad66/g, "#46664c");
-      return dk(tree(-56, 150, 2.4, null, 3) + hedge("#2e4436", "#34503e", "#3c5a44")) + `<rect x="-36" y="56" width="40" height="96" fill="#5a4a4a" ${S(1.6)}/><path d="M-40,56 L-16,36 L8,56Z" fill="#3a2a30" ${S(1.6)}/>` +
+      return keep(dk(tree(-56, 150, 2.4, null, 3) + hedge("#2e4436", "#34503e", "#3c5a44")).replace(/#74482d/g, "#3a2a26").replace(/#8a5a3a/g, "#4a3430")) + `<rect x="-36" y="56" width="40" height="96" fill="#5a4a4a" ${S(1.6)}/><path d="M-40,56 L-16,36 L8,56Z" fill="#3a2a30" ${S(1.6)}/>` +
         [[-30, 66], [-14, 66], [-30, 92], [-14, 92], [-30, 118]].map(([x, y], q) => `<rect x="${x}" y="${y}" width="10" height="14" fill="${q % 3 ? "#ecd59a" : "#4a5674"}" ${S(1)}/>`).join(""); }
     return tree(-64, 150, 2.2, null, 1) + tree(-30, 154, 2.9, null, 2) + tree(4, 152, 1.9, null, 4) + hedge(G[1], G[2], G[3]);
   }
