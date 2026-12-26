@@ -406,12 +406,13 @@ body.playing { height: 100dvh; overflow: hidden; }
 .dresser-bg, .dresser-bg svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 /* the six cups sit inside the dresser's opening (x 10-126), each saucer right on its shelf (tops at y 78 and 136);
    the cells are the tap areas (39 x 50, invisible), the frame taps snap to the nearest cup */
-.cups { position: absolute; left: 9.5px; width: 112px; top: 28px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 50px 50px; row-gap: 8px; }
+.cups { position: absolute; left: 14.7px; width: 105.6px; top: 28px; bottom: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 50px 50px; row-gap: 8px; }
 .rcup { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; touch-action: manipulation; }
-/* the cups are drawn with a slimmer dresser saucer and a tight frame, so each is about half as big again as before and
-   still sits inside the opening (x 10-126) on its shelf: the cells are 37.3 apart so the first saucer starts at x 10 and
-   the last handle ends at x 126; a handle reaches over its neighbour's saucer, never into its neighbour's cup */
-.rcup .china { width: 46.6px; height: 30.3px; flex: none; margin-bottom: -0.7px; display: block; overflow: visible; transform-origin: 50% 100%; }
+/* the cups are drawn with a slimmer dresser saucer and a tight frame, so each is about 40% bigger than before and still
+   sits inside the opening (x 10-126) on its shelf with a margin: the cells are 35.2 apart (minmax(0, 1fr), so a cup
+   wider than its cell never stretches the grid), the first saucer starts about 5 in from the left wall and the last handle ends about 5 in from the right;
+   a handle reaches over its neighbour's saucer, never into its neighbour's cup */
+.rcup .china { width: 44px; height: 28.6px; flex: none; margin-bottom: -0.7px; display: block; overflow: visible; transform-origin: 50% 100%; }
 .rcup.gone .china { visibility: hidden; }
 .rcup.gone { cursor: default; }
 .rcup.hop .china { animation: tin-hop .34s ease-out; }
