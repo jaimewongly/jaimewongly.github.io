@@ -149,7 +149,7 @@
     SP.splat = A.mips(A.splat()); SP.star = A.sparkStar("#ffd45e"); SP.star2 = A.sparkStar("#ffad5c"); SP.star3 = A.sparkStar("#ff9fb2");
     SP.puff = A.puff(); SP.flag = A.flag();
     await breathe();
-    if (window.SCENE) SCENE.bake(SP, WORLD_W, T);   // the beauty layer: more scenery, the start arch, the sky (js/scenery.js)
+    if (window.SCENE) await SCENE.bake(SP, WORLD_W, T, breathe);   // the beauty layer: more scenery, the start arch, the sky (js/scenery.js)
     await breathe();
     // Each world's own pictures are baked only while that world is raced (all of them at once was over 1 GB:
     // an iPhone closes the page). The garden's beauty layer and the shared art above stay baked.
@@ -178,7 +178,7 @@
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }
-  function loadTheme(theme) {
+  function loadTheme(theme, later) {   // later: hand the colour lift back to do softly (raceReady)
     const want = theme && WORLD_BAKE[theme] && window[WORLD_BAKE[theme]] ? theme : null;
     if (want === loadedTheme) return;
     if (themeKeys) {   // let the last world go: put back anything it covered, drop the rest
@@ -194,6 +194,7 @@
     if (vividOn) {
       const todo = {};
       for (const k in fresh) { const v = fresh[k], list = (Array.isArray(v) ? v : [v]).filter((c) => c && c.getContext && !VIVID.has(c)); if (list.length) todo[k] = list; }
+      if (later) return { todo, fresh };
       SCENE.vividAll(todo);
     }
     for (const k in fresh) markVivid(fresh[k]);
@@ -232,6 +233,10 @@
   // a world may dress every kart for its own race: theme.kartExtra(canvas, driver, friend, view) draws over each view as it's
   // baked, after the driver (js/scenery-moon.js: a glass bubble space helmet on everyone for Starry Moon Run only)
   const kartArt = (f, own) => [-1, 0, 1].map((s) => { const c = A.kart(BACK[f.id], f, own, s, s ? 1.5 : 2); if (TH().kartExtra) TH().kartExtra(c, BACK[f.id], f, s); return A.mips(c); });
+  // made ahead by raceReady (a breath between karts), so the start line doesn't stop for them; one race's worth kept
+  let kartCache = new Map();
+  const kartKey = (f, own) => `${f.id}|${own ? 1 : 0}|${T.theme}`;
+  function kartViews(f, own) { const k = kartKey(f, own); let v = kartCache.get(k); if (!v) { v = kartArt(f, own); kartCache.set(k, v); } return v; }
   const loadClose = () => new Promise((ok) => {
     if (window.COZY_VISIT) return ok();
     const s = document.createElement("script"); s.src = "../dress-up/js/visit.js"; s.async = true;
@@ -260,21 +265,24 @@
 
   function newKart(f, i, isPlayer, own) {
     const row = Math.floor(i / 2), col = i % 2;
-    return { f, isPlayer, views: kartArt(f, own), d: -(260 + row * 520 + col * 160), z: 0, x: col ? 0.42 : -0.42, speed: 0, bx: 0,
+    return { f, isPlayer, views: kartViews(f, own), d: -(260 + row * 520 + col * 160), z: 0, x: col ? 0.42 : -0.42, speed: 0, bx: 0,
       lean: 0, top: 1, rubber: 1, sweets: 0, boostT: 0, boostM: 1, drift: { on: false, dir: 0, t: 0, stars: 0, hop: 0, arc: 0 }, latch: false,
       hit: null, item: null, itemT: 0, word: null, finished: false, finishT: 0, lastSeg: -1, bumpT: 0, padHit: null, padT: -9,
       ai: { lane: (Math.random() - 0.5) * 0.7, skill: 0.6, drifting: false, release: 2, phase: Math.random() * 6, dodge: 0 } };
   }
-  function setupRace() {
-    setTrack(opts.track);
-    const me = FRIENDS.find((f) => f.id === opts.pick) || FRIENDS[0];
-    // seven rivals picked from the rest of the cast, different every race
+  // the grid: seven rivals picked from the rest of the cast, different every race; the player starts sixth
+  let nextOrder = null;
+  function pickOrder(me) {
     let rivals = FRIENDS.filter((f) => f !== me);
     for (let i = rivals.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rivals[i], rivals[j]] = [rivals[j], rivals[i]]; }
     rivals.length = 7;
     rivals = cupRivals(me) || rivals;   // Grand Prix: the same seven friends all cup long (js/cup.js)
-    // the player starts sixth: there is work to do, and room to shine
-    const order = rivals.slice(0, 5).concat([me], rivals.slice(5));
+    return rivals.slice(0, 5).concat([me], rivals.slice(5));   // there is work to do, and room to shine
+  }
+  function setupRace() {
+    setTrack(opts.track);
+    const me = FRIENDS.find((f) => f.id === opts.pick) || FRIENDS[0];
+    const order = nextOrder || pickOrder(me); nextOrder = null;
     karts = order.map((f, i) => newKart(f, i, f === me, f === me ? opts.own : true));
     if (T.obstacles) T.obstacles.reset();   // Tumbleweed Gulch: fresh tumbleweed plans, the hay bales back in place
     player = karts.find((k) => k.isPlayer);
@@ -1243,13 +1251,48 @@
   // ---------- screens ----------
   let paused = false, auto = Q.has("auto") || Q.has("demo");
   function show(id) { document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.id !== id; }); document.body.dataset.screen = id || "race"; turnCheck(); }
-  function startRace() {
-    fit(true);   // measure afresh at the start line, however the phone was held while loading
+  // Before the countdown: this world's pictures, the colour lift, the eight karts and the world's own big pieces are made
+  // under the "Warming up the karts..." card, a breath between each. Made at the first frame instead, the countdown stood
+  // still for seconds on a phone (Jaime, 2026-12-25).
+  let readying = 0;
+  let tiesReady = null;
+  async function raceReady() {
+    show("loading"); state = "menu";
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));   // the card shows before the work starts
+    if (tiesReady) await tiesReady;
+    const want = TRACKS.find((t) => t.id === opts.track) || TRACKS[0];
+    if (baked) { const v = loadTheme(want.theme, true); if (v) { await breathe(); await vividSoftly(v.todo); for (const k in v.fresh) markVivid(v.fresh[k]); } }
+    setTrack(want.id);
+    await breathe();
+    const me = FRIENDS.find((f) => f.id === opts.pick) || FRIENDS[0];
+    nextOrder = pickOrder(me);
+    const keep = new Map();
+    for (const f of nextOrder) {
+      const own = f === me ? opts.own : true, k = kartKey(f, own);
+      keep.set(k, kartCache.get(k) || kartArt(f, own));
+      await breathe();
+    }
+    kartCache = keep;
+    if (TH().warm) await TH().warm(() => breathe());   // a world's own lazy pieces, a few at a time (js/scenery.js: the garden)
+  }
+  // now: start at once, the old way (the test robot and tools/card-shot.js step the race straight after calling it)
+  async function startRace(now) {
+    const my = ++readying;
+    fit(true);
     SND.unlock();
-    if (opts.steer === "tilt") askTilt();
+    if (opts.steer === "tilt") askTilt();   // asked while the tap is still fresh (iPhone wants that for tilt)
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // Space must drift, not press the button again
     MUSIC.hush();   // music: quiet for the countdown
-    setupRace(); state = "count"; stateT = 0; step.lastN = null; step.lap = null; paused = false; autoPaused = false;
+    if (!now) { try { await raceReady(); } catch (e) { /* draw it all at the start line instead, as before */ } }
+    if (my !== readying) return;   // tapped again (or back to the menu) while warming up: the newest wins
+    fit(true);   // measure afresh at the start line, however the phone was held while loading
+    setupRace();
+    if (!now) {   // one frame under the card: the sky and road pieces made now
+      try { render(); } catch (e) { /* the first real frame draws it */ }
+      await breathe();
+      if (my !== readying) return;
+    }
+    state = "count"; stateT = 0; step.lastN = null; step.lap = null; paused = false; autoPaused = false;
     tryLock(); show(null); syncSteerUI();
     banner(opts.steer === "tilt" ? "Hold your phone how you like it: that's straight" : opts.steer === "touch" ? "Hold the left or right side to steer" : "Arrow keys to steer, Space to drift", 2.6);
   }
@@ -1394,7 +1437,7 @@
   Object.defineProperty(api, "auto", { get: () => auto, set: (v) => { auto = !!v; } });
   Object.assign(api, {
     steps(n) { for (let i = 0; i < n; i++) step(); render(); },
-    start() { startRace(); },
+    start() { startRace(true); },
     info() { return { state, raceT, place: player ? rank(player) + 1 : 0, lap: player ? Math.floor(player.d / T.LEN) + 1 : 0, speed: player ? player.speed / K.max : 0, item: player && player.item, sweets: player && player.sweets, karts: karts.map((k) => ({ id: k.f.id, d: Math.round(k.d), x: +k.x.toFixed(2), hit: k.hit && k.hit.kind })) }; },
     drift() { return player ? { on: player.drift.on, dir: player.drift.dir, stars: player.drift.stars, hop: player.drift.hop, held: !!player.held, latch: !!player.latch, steer: readSteerPeek(), x: player.x, speed: player.speed / K.max } : null; },
     tilt, inp, calibrate: () => calibrate(),
@@ -1421,11 +1464,13 @@
     // one friend at a time with a breath between (all at once ran as one long stretch with no frame: 4 s on a slow phone)
     for (const f of FRIENDS) { await loadFriend(f); await breathe(); }
     await loadBlimp(); await breathe();
-    if (window.TIEINS) { await TIEINS.load(SP, WORLD_W).catch(() => {}); await breathe(); }
     $("snd").checked = opts.sound !== false;
     refitSoon();   // the phone may have turned while the karts were warming up (the bake holds the page up)
     requestAnimationFrame(frame);
     if (Q.get("track")) opts.track = Q.get("track");
+    // the pictures borrowed from other games (js/tieins.js) are only needed on the road: fetched once the menu is up
+    // (about 3 s sooner to the menu on a slow phone); a race waits for them in raceReady if they're not in yet
+    tiesReady = window.TIEINS ? new Promise((r) => setTimeout(r, 0)).then(() => TIEINS.load(SP, WORLD_W)).catch(() => {}) : Promise.resolve();
     if (Q.has("demo")) { startRace(); return; }
     openMenu();
   }

@@ -1145,22 +1145,41 @@ window.SCENE = (() => {
   // the garden's big pieces are baked only while the garden is raced (one world at a time, so a phone keeps its
   // memory): on first use, and let go again a few seconds after the garden stops being drawn
   let GH = null, ghUsed = 0;
+  // made in steps, so raceReady (game.js) can take a breath between them while "Warming up the karts..." shows
+  const GH_STEPS = [
+    (G) => { G.grandmill = A.mips(grandMill()); G.gsails = A.mips(grandSails()); G.clk = A.mips(KIT.clockFace(120)); },
+    (G) => { G.clocktower = A.mips(clockTower()); G.bell = A.mips(KIT.bellArt()); G.palmhouse = A.mips(palmHouse()); },
+    (G) => { for (let f = 0; f < 3; f++) G["pen" + f] = A.mips(KIT.pennant(CORAL, f)); },
+    // the Mr. Picky pass (picky-g): the garden's own trees, hedges, wall, beds and set pieces
+    (G) => { for (let v = 0; v < 4; v++) G["gt" + v] = A.mips(gTree(v)); },
+    (G) => { G.gbush = A.mips(gBush()); G.ghedge0 = A.mips(gHedge(0)); G.ghedge1 = A.mips(gHedge(1)); G.gwall = A.mips(gWall()); },
+    (G) => { G.gbed0 = A.mips(gBed(0)); G.gbed1 = A.mips(gBed(1)); G.gpar = A.mips(gParapet()); },
+    (G) => { G.garch = A.mips(gArch()); G.fclock = A.mips(flowerClock()); },
+    (G) => { G.gmill = A.mips(waterMill()); G.gfount = A.mips(gFountain()); G.gwheel = A.mips(gWheel()); },
+    (G) => { G.glamp = ["#ffcf9e", "#ffc2cf", "#ffe08a", "#bfe7e4"].map((c) => A.mips(gLamp(c))); },
+  ];
+  const ghSoft = () => new URLSearchParams(location.search).has("soft");
+  function ghDone(G) {
+    G.pen = [G.pen0, G.pen1, G.pen2];
+    GH = G;
+    const iv = setInterval(() => { if (performance.now() - ghUsed > 4000) { GH = null; clearInterval(iv); } }, 2000);
+    return GH;
+  }
   function heroes() {
     ghUsed = performance.now();
     if (GH) return GH;
-    GH = { grandmill: A.mips(grandMill()), gsails: A.mips(grandSails()), clk: A.mips(KIT.clockFace(120)),
-      clocktower: A.mips(clockTower()), bell: A.mips(KIT.bellArt()), palmhouse: A.mips(palmHouse()) };
-    for (let f = 0; f < 3; f++) GH["pen" + f] = A.mips(KIT.pennant(CORAL, f));
-    // the Mr. Picky pass (picky-g): the garden's own trees, hedges, wall, beds and set pieces
-    for (let v = 0; v < 4; v++) GH["gt" + v] = A.mips(gTree(v));
-    GH.gbush = A.mips(gBush()); GH.ghedge0 = A.mips(gHedge(0)); GH.ghedge1 = A.mips(gHedge(1)); GH.gwall = A.mips(gWall());
-    GH.gbed0 = A.mips(gBed(0)); GH.gbed1 = A.mips(gBed(1)); GH.gpar = A.mips(gParapet());
-    GH.garch = A.mips(gArch()); GH.fclock = A.mips(flowerClock()); GH.gmill = A.mips(waterMill()); GH.gfount = A.mips(gFountain()); GH.gwheel = A.mips(gWheel());
-    GH.glamp = ["#ffcf9e", "#ffc2cf", "#ffe08a", "#bfe7e4"].map((c) => A.mips(gLamp(c)));
-    if (!new URLSearchParams(location.search).has("soft")) vividAll(GH);
-    GH.pen = [GH.pen0, GH.pen1, GH.pen2];
-    const iv = setInterval(() => { if (performance.now() - ghUsed > 4000) { GH = null; clearInterval(iv); } }, 2000);
-    return GH;
+    const G = {}; GH_STEPS.forEach((f) => f(G));
+    if (!ghSoft()) vividAll(G);
+    return ghDone(G);
+  }
+  async function warmGarden(breathe) {
+    ghUsed = performance.now();
+    if (GH) return;
+    const G = {};
+    for (const f of GH_STEPS) { f(G); await breathe(); }
+    if (!ghSoft()) for (const k of Object.keys(G)) { vividAll({ [k]: G[k] }); await breathe(); }
+    if (!GH) ghDone(G);
+    ghUsed = performance.now();
   }
   const SWAY = { sunflowers: 0.06, tulips: 0.08, flowers0: 0.035, flowers1: 0.035, flowers2: 0.035, topi0: 0.015, topi1: 0.015 };
   const GSWAY = { gt0: 0.014, gt1: 0.016, gt2: 0.014, gt3: 0.01, gbush: 0.02 };
@@ -1337,20 +1356,29 @@ window.SCENE = (() => {
   }
 
   // ---------- bake everything (called once, from the game's own bake) ----------
-  function bakeAll(SP, WORLD_W, T) {
+  // breathe (game.js): a pause between pieces, so the page can draw a frame and follow a turn of the phone mid-bake
+  async function bakeAll(SP, WORLD_W, T, breathe = () => Promise.resolve()) {
     SP.topi0 = A.mips(topiary(0)); SP.topi1 = A.mips(topiary(1));
+    await breathe();
     Object.assign(WORLD_W, { grandmill: 7200, palmhouse: 5600, clocktower: 2100, topi0: 520, topi1: 520 });
     Object.assign(WORLD_W, { gt0: 1250, gt1: 1250, gt2: 1250, gt3: 1100, gbush: 980, ghedge0: 1180, ghedge1: 1180, gwall: 1180, gbed0: 1500, gbed1: 1500,
       gpar: 1150, garch: 6400, fclock: 5600, gmill: 4000, gfount: 2800 });
     const M = A.mips;
     SP.hedge = M(blossomHedge(0)); SP.hedgeB = M(blossomHedge(1));
+    await breathe();
     SP.fence = M(fence());
+    await breathe();
     SP.lantern0 = M(lantern("#ffcf9e")); SP.lantern1 = M(lantern("#ffc2cf"));
     SP.bunting0 = M(bunting(0)); SP.bunting1 = M(bunting(1));
+    await breathe();
     SP.cottage0 = M(cottage(0)); SP.cottage1 = M(cottage(1));
+    await breathe();
     SP.mushrooms = M(mushrooms()); SP.sunflowers = M(sunflowers()); SP.hay = M(hayBale());
+    await breathe();
     SP.tree3 = M(fancyTree(0)); SP.tree4 = M(fancyTree(1));
+    await breathe();
     SP.gantry = M(arch("Toot Toot Rally"));
+    await breathe();
     Object.assign(WORLD_W, { hedgeB: 1150, fence: 1150, lantern0: 330, lantern1: 330, bunting0: 3200, bunting1: 3200, cottage0: 1700, cottage1: 1700,
       mushrooms: 440, sunflowers: 620, hay: 640, tree3: 1000, tree4: 1000 });
     SKY.sails = smallSails();
@@ -1370,15 +1398,21 @@ window.SCENE = (() => {
     if (!c || !c.width || !c.height || c._vivid) return; c._vivid = 1;
     let im; const cg = c.getContext("2d");
     try { im = cg.getImageData(0, 0, c.width, c.height); } catch (e) { return; }
-    const d = im.data;
-    for (let i = 0; i < d.length; i += 4) {
+    const d = im.data, u = new Uint32Array(d.buffer, d.byteOffset, d.length >> 2);
+    // flat art: a pixel is very often the same colour as the one before it, so that one's answer is reused (same result)
+    let lastIn = -1, lastOut = 0;
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) {
       if (d[i + 3] === 0) continue;
+      const v = u[p];
+      if (v === lastIn) { u[p] = lastOut; continue; }
+      lastIn = v; lastOut = v;
       const r = d[i], gg = d[i + 1], b = d[i + 2];
       const mx = r > gg ? (r > b ? r : b) : (gg > b ? gg : b), mn = r < gg ? (r < b ? r : b) : (gg < b ? gg : b), ch = mx - mn, l = (mx + mn) >> 1;
       if (ch < 16 || l < 110) continue;
       const w = l > 170 ? 1 : (l - 110) / 60, s = 1 + 0.52 * w, dk = 1 - 0.07 * w * (ch > 60 ? 1 : ch / 60);
       const y = (r * 77 + gg * 150 + b * 29) >> 8;
       d[i] = (y + (r - y) * s) * dk; d[i + 1] = (y + (gg - y) * s) * dk; d[i + 2] = (y + (b - y) * s) * dk;
+      lastOut = u[p];
     }
     cg.putImageData(im, 0, 0);
   }
@@ -1400,6 +1434,6 @@ window.SCENE = (() => {
     }, 2);
   }
 
-  return { gardenArt: () => heroes(), bake: bakeAll, sky: drawSky, haze: drawHaze, segment, fx, glint, GRASS, checker, marks, vividAll, card, special, kit: KIT,
+  return { gardenArt: () => heroes(), warm: warmGarden, bake: bakeAll, sky: drawSky, haze: drawHaze, segment, fx, glint, GRASS, checker, marks, vividAll, card, special, kit: KIT,
     parts: { cloudArt, sunArt, twinkle, scallop, crown, barked }, setTrack() {} };
 })();
