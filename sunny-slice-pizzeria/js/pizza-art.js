@@ -497,18 +497,20 @@ const PIZZA_ART = {};
     if (full) s += R(3, 7, 28, 7, 3.5, look.cup, 3);
     return svg(34, 48, '0 0 34 48', s);
   };
-  // The breadstick oven: 132 x 96. A small tomato toaster-oven with a long window (the game bakes the sticks
-  // in it) and a timer knob. The window is (12,18) 82 x 44.
-  PIZZA_ART.stickOven = () => svg(132, 96, '0 0 132 96',
-    R(18, 86, 18, 8, 3, C.woodDark, 3) + R(96, 86, 18, 8, 3, C.woodDark, 3)
-    + R(3, 6, 126, 82, 16, C.tomato, 4)
-    + R(10, 16, 86, 50, 9, '#8d6f5e', 3.4)
-    + R(12, 72, 82, 8, 4, C.cream, 3)
-    + circ(112, 32, 11, C.butter, 3.4) + L('M112,32 L112,24', 3) + circ(112, 60, 7, C.cream, 3));
   // Breadsticks: one golden stick, 56 x 14 (the oven and the plates use it).
   const stick = (x, y, rot, k = 1, col = C.crust) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">`
     + R(-26, -5.5, 52, 11, 5.5, col, 2.8) + `<circle cx="-12" cy="-1" r="1.3" fill="${C.cream}"/><circle cx="2" cy="1" r="1.3" fill="${C.cream}"/><circle cx="15" cy="-1" r="1.3" fill="${C.cream}"/></g>`;
   PIZZA_ART.stickBody = stick;
+  // The breadstick oven: 132 x 96. A small tomato toaster-oven with a long window (the game bakes the sticks
+  // in it) and a timer knob. The window is (12,18) 82 x 44. (2026-12-25) Even when it's empty you can tell what
+  // it's for: three pale breadsticks of dough wait in the window, and its front plate has a golden breadstick on it.
+  PIZZA_ART.stickOven = () => svg(132, 96, '0 0 132 96',
+    R(18, 86, 18, 8, 3, C.woodDark, 3) + R(96, 86, 18, 8, 3, C.woodDark, 3)
+    + R(3, 6, 126, 82, 16, C.tomato, 4)
+    + R(10, 16, 86, 50, 9, '#8d6f5e', 3.4)
+    + `<g opacity=".5">${stick(53, 29, -3, 1.02, C.crustRaw)}${stick(53, 41, 2, 1.02, C.crustRaw)}${stick(53, 53, -1, 1.02, C.crustRaw)}</g>`
+    + R(9, 69, 88, 15, 7, C.cream, 3) + stick(53, 76.5, 0, 0.62)
+    + circ(112, 32, 11, C.butter, 3.4) + L('M112,32 L112,24', 3) + circ(112, 60, 7, C.cream, 3));
   // A plate of breadsticks: 64 x 40 (look: { plate, rim } from the decor shop).
   PIZZA_ART.sticksPlate = (look) => svg(64, 40, '0 0 64 40',
     ell(32, 26, 29, 11, look.plate, 3.2) + `<ellipse cx="32" cy="26" rx="21" ry="6.5" fill="none" stroke="${look.rim}" stroke-width="2.4"/>`
