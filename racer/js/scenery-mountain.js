@@ -969,7 +969,9 @@ window.MOUNTAIN = (() => {
     g.globalAlpha = 1;
     // inside the tunnel: a little darker, the lamps gliding past overhead, the exit glowing (more as you near it)
     if (dark > 0.01) {
-      if (inTun && exitArch && ringT >= 0) { const r = exitArch.r * 2.4; g.globalAlpha = 0.55 * clamp((200 - toOut) / 80, 0, 1); g.drawImage(BLOOM, exitArch.x - r, exitArch.y - r, r * 2, r * 2); g.globalAlpha = 1; }
+      if (inTun && exitArch && ringT >= 0) {   // the exit's glow: soft round the far opening, easing away as the opening grows (no grey-white wash over the tunnel at the end)
+        const r = exitArch.r * 2.4, big = clamp((W * 0.95 - r) / (W * 0.6), 0, 1); g.globalAlpha = 0.55 * clamp((200 - toOut) / 80, 0, 1) * big * big;
+        if (g.globalAlpha > 0.01) g.drawImage(BLOOM, exitArch.x - r, exitArch.y - r, r * 2, r * 2); g.globalAlpha = 1; }
       // (no more whole-screen pulse at each lamp: just a steady, gentle warm tint)
       g.globalAlpha = dark * 0.85; g.drawImage(VIGN, -2, -2, W + 4, H + 4); g.globalAlpha = 1;
       if (dark > 0.05) { g.fillStyle = `rgba(255,190,120,${(0.035 * dark).toFixed(3)})`; g.fillRect(0, 0, W, H); }
