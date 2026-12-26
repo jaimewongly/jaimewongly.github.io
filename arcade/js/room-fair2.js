@@ -661,7 +661,7 @@
     s += `<rect x="${CX - 15}" y="${RIM + 14}" width="30" height="${DECK - RIM - 14}" fill="${cp.b}" ${S(2.4)}/>` +
       [0, 1, 2].map((i) => { const my = RIM + 36 + i * 62; return `<rect x="${CX - 9}" y="${my}" width="18" height="40" rx="9" fill="#b9d6d3" ${S(2)}/><rect x="${CX - 6}" y="${my + 3}" width="12" height="34" rx="6" fill="#cfe3e2" stroke="#9fc0bf" stroke-width="1"/>` +
         `<path d="M${CX - 3.4},${my + 12} V${my + 26}" stroke="#e9ddbe" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M${CX + 2.6},${my + 6.5} l.9,2.4 2.4,.9 -2.4,.9 -.9,2.4 -.9,-2.4 -2.4,-.9 2.4,-.9Z" fill="#e9ddbe"/>`; }).join("");
-    // the brass ring from the ride (the activity), hung on a hook on the centre column once you have caught it
+    // the brass ring, hung on a hook on the centre column: your keepsake from your first ringer at the Ring Toss
     if (api.pick("ring").id === "got") s += `<path d="M${CX},${RIM + 16} V${RIM + 26}" ${S(2.4)}/>` + brass(CX, RIM + 37, 9);
     // the deck, on a low wooden plinth that sits on the floor
     s += `<path d="M${CX - DR + 6},${DECK + 24} A${DR - 6},22 0 0 0 ${CX + DR - 6},${DECK + 24} V${DECK + 36} A${DR - 6},22 0 0 1 ${CX - DR + 6},${DECK + 36}Z" fill="${C.woodDark}" ${S(2.4)}/>`;
@@ -914,6 +914,7 @@
         if (snd) { snd.tone(1175, 0, .12, { type: "triangle", vol: .16 }); snd.notes([[784, 1, 1], [988, 2, 1], [1175, 3, 2]], 300, { vol: .14 }); }
         cheer();
         if (first) {
+          if (host.pick("ring").id !== "got") host.setPick("ring", "got");
           won.push({ b, prize: b.prize, slot: b.slot });
           rosette(b); hop($(`rt-p${b.slot}${b.i}`));
           cap.textContent = [`Ringer! You won ${b.prize.name}!`, `On the neck! ${b.prize.name} is yours!`, `Clink! ${b.prize.name} for you!`][won.length % 3];
@@ -1053,7 +1054,7 @@
       { id: "ring", label: "Brass Ring", hidden: true, options: [{ id: "none", name: "Not yet" }, { id: "got", name: "Brass Ring" }], tile: () => "" },
     ],
     activities: [{ id: "toss", label: "Ring Toss", title: "Ring Toss", sub: "at Carousel Hall", icon: TOSS_ICON, pin: { x: 38.5, y: 91.5 }, open: ringToss }],
-    talk: { clown: ["Honk honk! I'm the prize!", "You won me fair and square.", "Have you tried the brass ring?", "Best seat in the hall, up here.", "I can see the whole carousel from here!"] },
+    talk: { clown: ["Honk honk! I'm the prize!", "You won me fair and square.", "Have you tried the ring toss?", "Best seat in the hall, up here.", "I can see the whole carousel from here!"] },
     groups: [
       { id: "carousel", label: "Carousel", slots: ["riders", "canopy"] },
       { id: "stall", label: "Prize Stall", slots: ["clown", "shelf2", "shelf3"] },
