@@ -601,7 +601,9 @@
   // mullions, a sill and a flower box, an arched door with a knob and a step
   const house = (x, y, w, h, wall, roof, k = 1) => {
     const rh = w * .48, ax = x + w / 2, chx = x + w * .68;
-    let b = `<rect x="${chx}" y="${y - h - rh * .9}" width="${w * .13}" height="${rh * .7}" fill="#a8603e" ${S(1.3)}/><rect x="${chx - 1}" y="${y - h - rh * .9 - 2.4}" width="${w * .13 + 2}" height="3" fill="#8a4a32" ${S(1)}/>` +
+    const sx = chx + w * .065, sy = y - h - rh * .9 - 3;
+    let b = `<path d="M${sx},${sy} C${sx - 3},${sy - 4} ${sx + 3},${sy - 7} ${sx},${sy - 11} C${sx - 2},${sy - 14} ${sx + 3},${sy - 16} ${sx + 1},${sy - 20}" fill="none" stroke="#efe4cc" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>` +
+      `<rect x="${chx}" y="${y - h - rh * .9}" width="${w * .13}" height="${rh * .7}" fill="#a8603e" ${S(1.3)}/><rect x="${chx - 1}" y="${y - h - rh * .9 - 2.4}" width="${w * .13 + 2}" height="3" fill="#8a4a32" ${S(1)}/>` +
       `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="${wall}" ${S(1.6)}/><rect x="${x + w - w * .2}" y="${y - h}" width="${w * .2}" height="${h}" fill="#3a2a1a" opacity=".1"/>` +
       `<path d="M${x - 4},${y - h + 1} L${ax},${y - h - rh} L${x + w + 4},${y - h + 1}Z" fill="${roof}" ${S(1.6)}/>`;
     for (let r = 1; r <= 2; r++) { const t = r / 3, yy = y - h - rh * t + 1, hx = (w / 2 + 4) * (1 - t); b += `<path d="M${(ax - hx).toFixed(1)},${yy.toFixed(1)} H${(ax + hx).toFixed(1)}" stroke="#3a2a1a" stroke-opacity=".22" stroke-width="1"/>`;
@@ -674,9 +676,211 @@
     [-8, -3, 2].map((q) => `<path d="M${x + q},${y - 17} V${y - 1}" stroke="#a8823a" stroke-width=".9" opacity=".7"/>`).join("") +
     `<ellipse cx="${x + 8}" cy="${y - 8}" rx="6" ry="8.4" fill="#d9b878" ${S(1.4)}/><path d="M${x + 8},${y - 8} m-1.6,0 a1.6,2 0 1 1 1.6,2 a3.4,4.2 0 1 0 -3.4,-4.2 a5,6.4 0 1 1 5,6.4" fill="none" stroke="#a8823a" stroke-width="1"/>` +
     `<path d="M${x - 14},${y} l-4,-3 M${x - 10},${y} l2,-4" stroke="#c9a050" stroke-width="1"/>`;
-  const platform = (x, name, band) => `<rect x="${x - 120}" y="140" width="240" height="18" fill="#efe2cf" ${S(2.2)}/><path d="M${x - 120},146 H${x + 120}" stroke="#ffd24d" stroke-width="3" stroke-dasharray="10 6"/>` +
-    `<path d="M${x - 30},140 V102 M${x + 30},140 V102" ${S(3)}/><rect x="${x - 52}" y="84" width="104" height="26" rx="5" fill="#fffdf8" ${S(2.4)}/><rect x="${x - 48}" y="88" width="104" height="5" fill="${band}" opacity="0"/>` +
-    `<text x="${x}" y="102" text-anchor="middle" font-size="13" ${FONT} fill="${INK}">${name}</text><rect x="${x - 52}" y="84" width="104" height="6" rx="3" fill="${band}"/>`;
+  const platform = (x, name, band) => `<rect x="0" y="147" width="300" height="11" fill="#d9c8ae" ${S(1.8)}/><path d="M0,150 H300" stroke="#d4a843" stroke-width="2" stroke-dasharray="8 5"/>` +
+    [30, 70, 110, 150, 190, 230, 270].map((q) => `<path d="M${q},151 V158" stroke="#3a2a1a" stroke-opacity=".15" stroke-width="1"/>`).join("") +
+    `<path d="M62,147 V126 M118,147 V126" stroke="${INK}" stroke-width="3.4"/><path d="M62,147 V126 M118,147 V126" stroke="#74482d" stroke-width="1.6"/>` +
+    `<rect x="50" y="108" width="80" height="21" rx="3" fill="#efe4cc" ${S(1.8)}/><rect x="50" y="108" width="80" height="5" rx="2.5" fill="${band}"/>` +
+    `<text x="90" y="125" text-anchor="middle" font-size="${name.length > 10 ? 9.4 : 10.6}" ${FONT} fill="${INK}">${name}</text>`;
+  // little things for the stops: a gull, a small sail, a reed tuft, a sparkle
+  const gull = (x, y, k = 1) => `<path d="M${x - 6 * k},${y} q${3 * k},${-3.4 * k} ${6 * k},0 q${3 * k},${-3.4 * k} ${6 * k},0" fill="none" stroke="#5a5048" stroke-width="1.2" stroke-linecap="round"/>`;
+  const sail = (x, y, k, c) => `<path d="M${x - 7 * k},${y} H${x + 7 * k} L${x + 5 * k},${y + 2.4 * k} H${x - 5 * k}Z" fill="#8a5a3a"/><path d="M${x},${y} V${y - 12 * k} L${x + 6 * k},${y - 1 * k}Z" fill="${c}"/><path d="M${x - .6},${y - 10 * k} L${x - 5 * k},${y - 1 * k} H${x - .6}Z" fill="#efe4cc"/>`;
+  const tuft = (x, y, k = 1, c = "#8fa06a") => `<path d="M${x},${y} q${-3 * k},${-6 * k} ${-6 * k},${-9 * k} M${x},${y} q${0},${-7 * k} ${1 * k},${-11 * k} M${x},${y} q${3 * k},${-5 * k} ${7 * k},${-8 * k}" fill="none" stroke="${c}" stroke-width="1.2" stroke-linecap="round"/>`;
+  const spark = (x, y, r, c = "#f5ecd6", cls = "") => `<path class="${cls}" d="M${x},${y - r} Q${x + r * .18},${y - r * .18} ${x + r},${y} Q${x + r * .18},${y + r * .18} ${x},${y + r} Q${x - r * .18},${y + r * .18} ${x - r},${y} Q${x - r * .18},${y - r * .18} ${x},${y - r}Z" fill="${c}"/>`;
+  // the seaside at golden afternoon: a low sun with its path on the water, a far headland with a cottage, two sails,
+  // gulls; a pier on posts with a lamp; a row of beach huts on the sand, a striped-free umbrella, deck chair, sandcastle,
+  // dune grass and shells
+  function seaside() {
+    let d = `<circle cx="196" cy="20" r="22" fill="#f0e2bc" opacity=".55"/><circle cx="196" cy="20" r="15" fill="#f3d894"/>` +
+      `<path d="M120,26 H170 M214,30 H262 M150,36 H190" stroke="#efe4cc" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>` +
+      bigCloud(60, -6, 1.2) + bigCloud(230, -24, .9) + gull(90, 30) + gull(104, 22, .8) + gull(240, 44, .7);
+    // the sea in bands, deeper at the horizon, and the sun's path on it
+    d += `<rect x="0" y="58" width="300" height="74" fill="#7d97b5"/><rect x="0" y="58" width="300" height="7" fill="#9fb3c4"/><rect x="0" y="65" width="300" height="16" fill="#8aa2bc"/>` +
+      [[60, 34], [66, 26], [72, 30], [79, 22], [86, 26], [94, 18], [102, 20], [110, 14], [118, 16]].map(([y, w], q) => `<path d="M${196 - w / 2 + (q % 2 ? 3 : -3)},${y} h${w}" stroke="#f3d894" stroke-width="${2.4 - q * .14}" stroke-linecap="round" opacity="${.9 - q * .05}"/>`).join("") +
+      [[30, 92, 18], [70, 100, 22], [140, 88, 14], [250, 96, 20], [120, 112, 26], [230, 116, 18]].map(([x, y, w]) => `<path d="M${x},${y} q${w / 4},-2 ${w / 2},0 t${w / 2},0" fill="none" stroke="#c9d6dc" stroke-width="1.1"/>`).join("");
+    // the far headland with a cottage and trees
+    d += `<path d="M-10,60 C10,46 40,40 70,44 C90,46 104,52 116,60Z" fill="#8f9f86" ${S(1.2)}/><path d="M70,44 C90,46 104,52 116,60 H86 C82,54 76,48 70,44Z" fill="#3a2a1a" opacity=".1"/>` +
+      `<rect x="48" y="40" width="9" height="7" fill="#efe4cc"/><path d="M47,40 L52.5,36 L58,40Z" fill="#b85a4a"/>` + leafy(30, 44, 6, 4, G[1], 2) + leafy(38, 43, 4, 3, G[2], 3) + leafy(24, 46, 4, 3, G[3], 5) + leafy(70, 43, 5, 3.4, G[1], 4) + leafy(78, 45, 4, 3, G[3], 6) + leafy(90, 49, 4, 2.6, G[2], 7) +
+      sail(118, 74, .9, "#d4a843") + sail(238, 82, .7, "#b85a4a");
+    // the pier: a planked deck on posts going out to sea, their reflections, a lamp post at the end
+    d += [28, 44, 60, 76, 92].map((x) => `<rect x="${x - 1.6}" y="104" width="3.2" height="18" fill="#5a3a26"/><path d="M${x},123 v6" stroke="#5a3a26" stroke-opacity=".3" stroke-width="2.4"/>`).join("") +
+      `<rect x="16" y="100" width="88" height="5" fill="#a8743f" ${S(1.2)}/><path d="M16,98 H104" stroke="#74482d" stroke-width="1.4"/>` + [20, 36, 52, 68, 84, 100].map((x) => `<path d="M${x},98 V100" stroke="#74482d" stroke-width="1.2"/>`).join("") +
+      `<path d="M98,98 V80" stroke="#4a4a48" stroke-width="1.6"/><path d="M95,80 H101 L100,76 H96Z" fill="#ecd59a" ${S(1)}/>`;
+    // the beach: wet sand at the waterline with foam, dry sand, dunes
+    d += `<path d="M0,124 C60,118 150,122 300,116 V160 H0Z" fill="#d8c090"/><path d="M0,124 C60,118 150,122 300,116" fill="none" stroke="#efe4cc" stroke-width="2.2"/>` +
+      `<path d="M0,130 C70,124 160,128 300,122 V160 H0Z" fill="#e8d4a8"/><path d="M180,140 C210,126 250,124 300,128 V160 H170Z" fill="#dcc596"/>`;
+    // beach huts in a row, each with a pitched roof, a door and plank walls
+    [[196, "#a3b58e", "#6e8a52"], [216, "#c98478", "#a8603e"], [236, "#7d97b5", "#4f6688"], [256, "#d4a843", "#a8823a"]].forEach(([x, wc, rc]) => {
+      d += `<rect x="${x}" y="110" width="17" height="18" fill="${wc}" ${S(1.3)}/>` + [4, 8.5, 13].map((q) => `<path d="M${x + q},112 V128" stroke="#3a2a1a" stroke-opacity=".12" stroke-width=".8"/>`).join("") +
+        `<path d="M${x - 2},110.6 L${x + 8.5},102 L${x + 19},110.6Z" fill="${rc}" ${S(1.3)}/><path d="M${x + 5},128 V119 C${x + 5},116 ${x + 12},116 ${x + 12},119 V128Z" fill="#efe4cc" ${S(.9)}/>` +
+        `<rect x="${x - 1}" y="128" width="19" height="2" fill="#a89a84"/>`;
+    });
+    // umbrella, deck chair, bucket and spade, a sandcastle with a flag, shells, dune grass
+    d += `<path d="M150,140 V114" stroke="#74482d" stroke-width="1.6"/><path d="M130,118 C134,104 166,104 170,118 ${[0, 1, 2, 3].map(() => "a5,3 0 0 1 -10,0").join(" ")}Z" fill="#b85a4a" ${S(1.3)}/>` +
+      `<path d="M150,105 C146,110 142,114 140,118 M150,105 C154,110 158,114 160,118" fill="none" stroke="#efe4cc" stroke-width="1.2"/><ellipse cx="150" cy="141" rx="18" ry="2.4" fill="#3a2a1a" opacity=".12"/>` +
+      `<path d="M160,142 L168,128 M168,128 H178 L172,142" fill="none" stroke="#74482d" stroke-width="1.4"/><path d="M168,129 L177,129 L173,138 L164,138Z" fill="#4f6688" opacity=".9"/>` +
+      `<g transform="translate(92 -2)">` +
+      `<path d="M110,142 L112,132 H130 L132,142Z" fill="#d8b884" ${S(1.2)}/><rect x="114" y="126" width="6" height="6" fill="#d8b884" ${S(1)}/><rect x="122" y="126" width="6" height="6" fill="#d8b884" ${S(1)}/><path d="M117,126 V118 l5,2 l-5,2" fill="#b85a4a" stroke="#4a4a48" stroke-width=".8"/>` +
+      `<path d="M116,142 V137 C116,135 120,135 120,137 V142Z" fill="#a8834f"/>` +
+      `</g><g transform="translate(140 -2)"><path d="M94,144 L92,136 H101 L99,144Z" fill="#d4a843" ${S(1)}/><path d="M92,136 C92,131 101,131 101,136" fill="none" stroke="#4a4a48" stroke-width=".9"/>` +
+      `</g>` +
+      `<path d="M140,144 c2,-3 5,-3 6,0Z M200,138 c1.4,-2.4 4,-2.4 5,0Z" fill="#efd9c4" ${S(.8)}/>` + tuft(182, 136) + tuft(190, 138, .8) + tuft(286, 134) + tuft(10, 140) + tuft(20, 142, .8);
+    return d;
+  }
+  // Snowy Peaks on a soft morning: three ranges of mountains (the far ones paler), snow caps with drips and shaded faces,
+  // a frozen lake holding their reflections, a pine forest on its far shore, a log cabin with smoke from its chimney,
+  // snowbanks and big snow-tipped pines in front, a sled, footprints, and snow sparkle
+  function peaks() {
+    const mtn = (x, y, w, h, c, sh, cap) => {
+      const L = x - w / 2, Rr = x + w / 2;
+      let m = `<path d="M${L},${y} L${x - w * .12},${y - h * .7} L${x},${y - h} L${x + w * .16},${y - h * .76} L${Rr},${y}Z" fill="${c}" ${S(1.3)}/>` +
+        `<path d="M${x},${y - h} L${x + w * .16},${y - h * .76} L${Rr},${y} H${x + w * .06} L${x + w * .02},${y - h * .5}Z" fill="${sh}"/>` +
+        `<path d="M${x - w * .2},${y - h * .5} L${x - w * .1},${y - h * .38} M${x + w * .1},${y - h * .4} L${x + w * .2},${y - h * .26}" stroke="#3a2a1a" stroke-opacity=".12" stroke-width="1"/>`;
+      if (cap) { const t = .34; m += `<path d="M${x - w * .12 * (1 - .15)},${y - h * .72} L${x},${y - h} L${x + w * .16 * .95},${y - h * .77} L${x + w * .1},${y - h * (1 - t) + 4} L${x + w * .05},${y - h * (1 - t) - 2} L${x},${y - h * (1 - t) + 5} L${x - w * .05},${y - h * (1 - t) - 1} L${x - w * .09},${y - h * (1 - t) + 3}Z" fill="#efe4cc" ${S(1)}/>` +
+        `<path d="M${x},${y - h} L${x + w * .16 * .95},${y - h * .77} L${x + w * .1},${y - h * (1 - t) + 4} L${x + w * .03},${y - h * .8}Z" fill="#c9d0dc"/>`; }
+      return m;
+    };
+    let d = `<circle cx="226" cy="6" r="13" fill="#f3e4b8" opacity=".8"/>` + bigCloud(50, 0, 1.1) + bigCloud(180, -24, .8) +
+      [[40, -30], [120, -10], [170, 12], [250, -4], [90, 24], [210, 30], [140, -34]].map(([x, y]) => spark(x, y, 2, "#efe4cc")).join("");
+    d += mtn(40, 92, 120, 46, "#b8c0d4", "#a8b0c6", true) + mtn(260, 92, 130, 52, "#b8c0d4", "#a8b0c6", true) +
+      mtn(110, 94, 150, 82, "#8f9fb8", "#7a8aa6", true) + mtn(210, 94, 120, 64, "#8f9fb8", "#7a8aa6", true) +
+      `<path d="M-10,96 C30,84 70,88 100,92 C140,86 200,84 240,90 C270,86 290,88 310,92 V100 H-10Z" fill="#6e8098"/>`;
+    // the forest on the far shore: rows of small pines in three tones
+    for (let q = 0; q < 26; q++) { const x = -4 + q * 12 + (q % 3) * 2, k = .32 + ((q * 7) % 5) * .03; d += pine(x, 100 - (q % 2) * 1.4, k, q % 3 === 0).replace(/#4f7a55/g, ["#3e6238", "#4f7a55", "#5d7a5a"][q % 3]); }
+    // the frozen lake: pale ice, the mountains' reflection, sheen lines
+    d += `<path d="M-10,100 H310 V118 C230,122 80,122 -10,118Z" fill="#c9d6dc"/>` +
+      `<g opacity=".35" transform="translate(0 200) scale(1 -1)">${mtn(110, 100, 150, 30, "#8f9fb8", "#7a8aa6")}${mtn(210, 100, 120, 24, "#8f9fb8", "#7a8aa6")}</g>` +
+      [[30, 106, 30], [120, 110, 46], [200, 105, 28], [250, 112, 34], [80, 114, 24]].map(([x, y, w]) => `<path d="M${x},${y} h${w}" stroke="#efe4cc" stroke-width="1.2" stroke-linecap="round"/>`).join("");
+    // the log cabin by the lake: stacked logs, a snowy roof, a lit window, a chimney with smoke curling up
+    const cx = 212, cy = 126;
+    d += `<path d="M-10,124 C30,116 80,120 120,124 C170,116 240,118 310,122 V160 H-10Z" fill="#efe4cc"/><path d="M60,130 C90,126 120,128 150,132 C120,134 90,134 60,130Z M200,136 C230,132 260,132 290,136 C260,138 230,138 200,136Z" fill="#c9d0dc"/>`;
+    d += `<rect x="${cx + 18}" y="${cy - 34}" width="6" height="12" fill="#8f8270" ${S(1.1)}/>` +
+      `<path d="M${cx + 21},${cy - 36} C${cx + 16},${cy - 42} ${cx + 26},${cy - 46} ${cx + 20},${cy - 52} C${cx + 15},${cy - 57} ${cx + 24},${cy - 62} ${cx + 19},${cy - 68}" fill="none" stroke="#efe4cc" stroke-width="3" stroke-linecap="round" opacity=".85"/>` +
+      `<rect x="${cx}" y="${cy - 18}" width="34" height="18" fill="#8a5a3a" ${S(1.4)}/>` + [0, 1, 2, 3].map((r) => `<path d="M${cx},${cy - 18 + r * 4.6 + 4.4} H${cx + 34}" stroke="#5a3a26" stroke-width="1"/>`).join("") +
+      [0, 1, 2, 3].map((r) => `<circle cx="${cx}" cy="${cy - 15.6 + r * 4.6}" r="2" fill="#c48e58" ${S(.8)}/><circle cx="${cx + 34}" cy="${cy - 15.6 + r * 4.6}" r="2" fill="#c48e58" ${S(.8)}/>`).join("") +
+      `<path d="M${cx - 4},${cy - 17} L${cx + 17},${cy - 32} L${cx + 38},${cy - 17}Z" fill="#74482d" ${S(1.4)}/><path d="M${cx - 5},${cy - 16} L${cx + 17},${cy - 33} L${cx + 39},${cy - 16} C${cx + 30},${cy - 19} ${cx + 4},${cy - 19} ${cx - 5},${cy - 16}Z" fill="#efe4cc" ${S(1.2)}/>` +
+      `<rect x="${cx + 5}" y="${cy - 13}" width="8" height="7" fill="#ecd59a" ${S(1)}/><path d="M${cx + 9},${cy - 13} V${cy - 6}" stroke="#5a3a26" stroke-width=".9"/><path d="M${cx + 20},${cy} V${cy - 11} H${cx + 28} V${cy}Z" fill="#5a3a26" ${S(1)}/>` +
+      `<path d="M${cx + 38},${cy} h10 v-5 h-10Z" fill="#a8743f" ${S(1)}/><path d="M${cx + 40},${cy - 5} v5 M${cx + 44},${cy - 5} v5" stroke="#74482d" stroke-width=".8"/>`;
+    // snowbanks in front, shadows in their hollows, footprints to the cabin, a sled leaning on a bank, big pines
+    d += 
+      [[150, 140], [160, 137], [170, 134], [180, 131], [190, 129], [200, 127]].map(([x, y], q) => `<ellipse cx="${x + (q % 2) * 3}" cy="${y}" rx="1.8" ry="1" fill="#c9d0dc"/>`).join("") +
+      `<g transform="rotate(-50 140 132)"><path d="M120,136 H156 C162,136 162,128 156,129" fill="none" stroke="${INK}" stroke-width="3"/><path d="M120,136 H156 C162,136 162,128 156,129" fill="none" stroke="#a89a84" stroke-width="1.4"/>` +
+        `<path d="M126,136 V132 M148,136 V132" stroke="#4a4a48" stroke-width="1.4"/><rect x="122" y="127" width="32" height="5" rx="1.4" fill="#b85a4a" ${S(1.2)}/>` + [130, 138, 146].map((x) => `<path d="M${x},127 V132" stroke="#8a3a2e" stroke-width=".9"/>`).join("") + `</g>` +
+      pine(52, 146, 1.2, true) + pine(70, 142, .85, true) + pine(262, 146, 1.15, true) + pine(246, 142, .8, true) +
+      [[60, 120], [100, 128], [176, 122], [240, 126], [290, 130], [120, 140], [10, 128]].map(([x, y]) => spark(x, y, 2.4, "#ffffff".replace("ffffff", "f5ecd6"))).join("");
+    return d;
+  }
+  // The Big Top at golden hour: a big wheel with its gondolas on an A-frame, a helter-skelter with its spiral slide,
+  // the big top with panels and a valance, a smaller tent, bunting strung between two poles, a balloon cart, a lemonade
+  // stall and a sweet stall with scalloped awnings, grass with a sandy path, warm evening clouds
+  function fairground() {
+    let d = `<circle cx="40" cy="30" r="14" fill="#f3d894" opacity=".9"/>` + bigCloud(150, -10, 1.2) + bigCloud(250, 20, .9).replace(/#f5ecd6/g, "#f3e0c4") + gull(200, 0, .7);
+    d += `<path d="M-10,104 C40,90 100,94 150,100 C200,92 260,92 310,100 V130 H-10Z" fill="#a3b58e"/>` + tree(14, 106, .7) + tree(290, 104, .8, G[2]);
+    // grass and a sandy path in front (drawn first, everything stands on it)
+    d += `<path d="M-10,130 C60,126 200,128 310,126 V160 H-10Z" fill="#8fa86e"/><path d="M110,160 C120,146 130,138 150,132 C170,138 182,148 190,160Z" fill="#d8c090"/>` +
+      tuft(20, 140) + tuft(60, 144, .8) + tuft(230, 142) + tuft(270, 146, .8) + daisy(36, 146, .6, "#efe4cc", "#d4a843") + daisy(250, 150, .6, "#c98478", "#d4a843");
+    // the big wheel
+    const wx = 92, wy = 44, wr = 38;
+    d += `<path d="M${wx},${wy} L${wx - 26},116 M${wx},${wy} L${wx + 26},116" stroke="${INK}" stroke-width="4.4"/><path d="M${wx},${wy} L${wx - 26},116 M${wx},${wy} L${wx + 26},116" stroke="#efe4cc" stroke-width="2.2"/>` +
+      `<path d="M${wx - 18},94 H${wx + 18}" stroke="#efe4cc" stroke-width="1.6"/>` +
+      Array.from({ length: 12 }, (_, q) => { const a = q * Math.PI / 6; return `<path d="M${wx},${wy} L${(wx + Math.cos(a) * wr).toFixed(1)},${(wy + Math.sin(a) * wr).toFixed(1)}" stroke="#d9c8ae" stroke-width="1.1"/>`; }).join("") +
+      `<circle cx="${wx}" cy="${wy}" r="${wr}" fill="none" stroke="${INK}" stroke-width="3.4"/><circle cx="${wx}" cy="${wy}" r="${wr}" fill="none" stroke="#b85a4a" stroke-width="1.8"/><circle cx="${wx}" cy="${wy}" r="${wr - 5}" fill="none" stroke="#d9c8ae" stroke-width="1"/>` +
+      Array.from({ length: 12 }, (_, q) => { const a = q * Math.PI / 6 + .26, x = wx + Math.cos(a) * wr, y = wy + Math.sin(a) * wr, c = ["#4f6688", "#d4a843", "#7d8f55", "#c98478"][q % 4];
+        return `<path d="M${x.toFixed(1)},${y.toFixed(1)} v3" stroke="#4a4a48" stroke-width="1"/><path d="M${(x - 4).toFixed(1)},${(y + 3).toFixed(1)} h8 l-1,5 h-6Z" fill="${c}" ${S(1)}/><path d="M${(x - 4.6).toFixed(1)},${(y + 3).toFixed(1)} h9.2" stroke="#efe4cc" stroke-width="1"/>`; }).join("") +
+      `<circle cx="${wx}" cy="${wy}" r="4" fill="#d4a843" ${S(1.2)}/>`;
+    // the helter-skelter: a tapering tower wound with its slide, a cone roof and a pennant
+    const hx = 170;
+    d += `<path d="M${hx - 12},120 L${hx - 8},46 H${hx + 8} L${hx + 12},120Z" fill="#efe4cc" ${S(1.4)}/>` +
+      [0, 1, 2, 3, 4].map((q) => `<path d="M${hx - 12 + q * .8},${110 - q * 14} C${hx - 4},${104 - q * 14} ${hx + 6},${102 - q * 14} ${hx + 12 - q * .8},${98 - q * 14} L${hx + 12 - q * .8},${102 - q * 14} C${hx + 6},${107 - q * 14} ${hx - 4},${109 - q * 14} ${hx - 12 + q * .8},${115 - q * 14}Z" fill="#b85a4a"/>`).join("") +
+      `<path d="M${hx - 11},46 L${hx},28 L${hx + 11},46Z" fill="#4f6688" ${S(1.3)}/><path d="M${hx},28 V20" stroke="#4a4a48" stroke-width="1"/><path d="M${hx},20 l7,2 l-7,2Z" fill="#d4a843"/><path d="M${hx - 3},120 V112 C${hx - 3},109 ${hx + 3},109 ${hx + 3},112 V120Z" fill="#5a3a26"/>`;
+    // the big top
+    const tx = 244, ty = 124;
+    d += `<path d="M${tx - 44},${ty} V${ty - 30} H${tx + 44} V${ty}Z" fill="#efe4cc" ${S(1.6)}/>` + [-33, -11, 11, 33].map((q) => `<rect x="${tx + q - 5.5}" y="${ty - 30}" width="11" height="30" fill="#b85a4a"/>`).join("") +
+      `<path d="M${tx - 9},${ty} V${ty - 16} C${tx - 9},${ty - 22} ${tx + 9},${ty - 22} ${tx + 9},${ty - 16} V${ty}Z" fill="#4a3a30" ${S(1.2)}/><path d="M${tx - 9},${ty - 16} L${tx - 3},${ty} M${tx + 9},${ty - 16} L${tx + 3},${ty}" stroke="#efe4cc" stroke-width="1.4"/>` +
+      `<path d="M${tx - 48},${ty - 30} L${tx},${ty - 66} L${tx + 48},${ty - 30}Z" fill="#efe4cc" ${S(1.6)}/>` + [-1, 1].map((sd) => `<path d="M${tx},${ty - 66} L${tx + sd * 24},${ty - 30} H${tx + sd * 36}Z M${tx},${ty - 66} L${tx + sd * 6},${ty - 30} H${tx + sd * 16}Z" fill="#b85a4a"/>`).join("") +
+      `<path d="M${tx - 48},${ty - 30} ${Array.from({ length: 12 }, () => "a4,4 0 0 0 8,0").join(" ")}" fill="#d4a843" ${S(1.2)}/>` +
+      `<path d="M${tx},${ty - 66} V${ty - 78}" stroke="#4a4a48" stroke-width="1.4"/><path d="M${tx},${ty - 78} l11,3 l-11,3Z" fill="#d4a843" ${S(1)}/><path d="M${tx - 48},${ty - 30} L${tx - 56},${ty} M${tx + 48},${ty - 30} L${tx + 56},${ty}" stroke="#74482d" stroke-width="1"/>`;
+    // bunting between two poles (tied at both ends)
+    d += `<path d="M126,120 V60 M206,120 V64" stroke="${INK}" stroke-width="3"/><path d="M126,120 V60 M206,120 V64" stroke="#a8743f" stroke-width="1.4"/><circle cx="126" cy="59" r="2" fill="#d4a843"/><circle cx="206" cy="63" r="2" fill="#d4a843"/>` +
+      `<path d="M126,62 C150,78 182,80 206,66" fill="none" stroke="#4a4a48" stroke-width="1"/>` +
+      [[134, 68], [144, 72.6], [154, 75.6], [164, 76.8], [174, 76.6], [184, 74.6], [194, 71]].map(([x, y], q) => `<path d="M${x - 3.4},${y} L${x + 3.4},${y} L${x},${y + 7}Z" fill="${["#b85a4a", "#d4a843", "#4f6688", "#7d8f55"][q % 4]}"/>`).join("");
+    // the stalls: a lemonade stall and a sweet stall, scalloped awnings on posts, a counter with jars
+    const stall = (x, c, goods) => `<path d="M${x},134 V112 M${x + 30},134 V112" stroke="#74482d" stroke-width="1.6"/><rect x="${x - 1}" y="122" width="32" height="12" fill="#c48e58" ${S(1.3)}/>` +
+      `<path d="M${x - 3},112 H${x + 33} V106 L${x + 15},100 L${x - 3},106Z" fill="${c}" ${S(1.3)}/><path d="M${x - 3},112 ${Array.from({ length: 6 }, () => "a3,3 0 0 0 6,0").join(" ")}" fill="#efe4cc" ${S(1)}/>` + goods;
+    d += stall(196, "#c98478", [202, 210, 218].map((x, q) => `<circle cx="${x}" cy="118" r="3.2" fill="${["#c98478", "#efe4cc", "#a3b58e"][q]}" ${S(.8)}/><path d="M${x},121 v3" stroke="#efe4cc" stroke-width="1"/>`).join(""));
+    // the balloon cart: a little cart with a wheel and balloons tied to it
+    d += `<g transform="translate(6 0)">` + `<rect x="136" y="128" width="20" height="8" fill="#4f6688" ${S(1.2)}/><circle cx="141" cy="137" r="2.6" fill="#5a3a26"/><circle cx="152" cy="137" r="2.6" fill="#5a3a26"/>` +
+      [[132, 100, "#b85a4a"], [142, 94, "#d4a843"], [152, 98, "#7d97b5"], [160, 104, "#a3b58e"]].map(([x, y, c]) => `<path d="M146,128 Q${(146 + x) / 2},${(128 + y) / 2 + 4} ${x},${y + 6}" fill="none" stroke="#4a4a48" stroke-width=".7"/><path d="M${x},${y - 6} C${x + 5},${y - 6} ${x + 5},${y + 3} ${x},${y + 6} C${x - 5},${y + 3} ${x - 5},${y - 6} ${x},${y - 6}Z" fill="${c}" ${S(1)}/><path d="M${x - 2},${y - 3} q1,-1.4 2,-1.6" stroke="#efe4cc" stroke-width=".9" fill="none"/>`).join("") + `</g>`;
+    return d;
+  }
+  // Castle Hill: blue ranges far off, the castle on its green hill, a road winding up between low stone walls, a village of
+  // cottages with smoke from their chimneys on the slope, woods at the hill's foot, and a river with a stone bridge in front
+  function castleHill() {
+    const smoke = (x, y) => `<path d="M${x},${y} C${x - 4},${y - 5} ${x + 4},${y - 9} ${x},${y - 14} C${x - 3},${y - 18} ${x + 3},${y - 21} ${x + 1},${y - 25}" fill="none" stroke="#efe4cc" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
+    let d = bigCloud(60, -20, 1.1) + bigCloud(230, -4, 1) + gull(150, -10, .8) + gull(162, -16, .6);
+    d += `<path d="M-10,80 L30,56 L60,70 L100,50 L140,72 L180,58 L220,74 L260,54 L310,76 V100 H-10Z" fill="#b8c0d4"/>` +
+      `<path d="M30,56 L60,70 L44,72Z M100,50 L140,72 L118,74Z M260,54 L310,76 L282,78Z" fill="#a8b0c6"/>` +
+      `<path d="M-10,96 C50,84 120,86 160,92 C220,84 270,86 310,92 V120 H-10Z" fill="#a3b58e"/>`;
+    // the hill and its castle
+    d += `<path d="M70,124 C96,70 150,44 186,44 C226,44 264,80 290,124Z" fill="#8fa86e" ${S(1.6)}/><path d="M186,44 C226,44 264,80 290,124 H250 C236,90 214,62 186,44Z" fill="#3a2a1a" opacity=".08"/>` +
+      `<path d="M132,90 C150,94 170,96 182,100" fill="none" stroke="#6e8a52" stroke-width="1" stroke-dasharray="3 3"/><path d="M110,108 C140,110 220,112 266,110" fill="none" stroke="#6e8a52" stroke-width="1" stroke-dasharray="3 3"/>` +
+      castle(150, 48, 1.05);
+    // the road up: a sandy track winding from the bridge to the gate, edged with a low stone wall
+    d += `<path d="M190,48 C200,60 172,66 176,78 C180,90 214,92 206,106 C200,116 160,116 150,130" fill="none" stroke="#d9c8ae" stroke-width="6" stroke-linecap="round"/>` +
+      `<path d="M193,50 C203,62 176,67 180,78 C184,89 218,92 210,106 C204,118 166,118 157,131" fill="none" stroke="#a89a84" stroke-width="1.4" stroke-dasharray="3 1.4"/>`;
+    // the village on the slope: cottages with smoke, trees between them
+    d += smoke(110, 82) + smoke(238, 86) + house(96, 104, 22, 16, "#efe4cc", "#b85a4a") + house(224, 108, 22, 16, "#e6d8b8", "#4f6688") + house(248, 118, 20, 14, "#efe4cc", "#6e8a52") +
+      tree(126, 108, .55) + tree(216, 112, .6, G[2]) + tree(270, 116, .6);
+    // woods at the foot of the hill
+    for (let q = 0; q < 9; q++) d += tree(-4 + q * 36 + (q % 2) * 8, 126 + (q % 2) * 2, .6 + (q % 3) * .12, [G[1], G[2], G[1]][q % 3], q * 1.7);
+    // the river in front: deeper in the middle, the bridge's reflection, ripples, reeds on its banks
+    d += `<path d="M-10,126 C60,124 200,128 310,124 V146 H-10Z" fill="#7d97b5"/><path d="M-10,126 C60,124 200,128 310,124" fill="none" stroke="#a9bfc4" stroke-width="2"/>` +
+      `<path d="M150,128 C164,138 196,138 210,128" fill="none" stroke="#a89a84" stroke-opacity=".5" stroke-width="3"/>` +
+      `<path d="M140,128 C152,112 208,112 220,128 H210 C202,118 158,118 150,128Z" fill="#d9c8ae" ${S(1.4)}/>` + stones(146, 114, 68, 12) + `<path d="M136,114 C156,106 204,106 224,114 V117 C204,109 156,109 136,117Z" fill="#cdb89a" ${S(1.2)}/>` +
+      [[30, 134, 20], [90, 138, 26], [240, 136, 22], [280, 140, 16]].map(([x, y, w]) => `<path d="M${x},${y} h${w}" stroke="#c9d6dc" stroke-width="1.2" stroke-linecap="round"/>`).join("") +
+      `<path d="M-10,144 C60,140 200,142 310,140 V160 H-10Z" fill="#8fa86e"/>` + [[24, 146], [130, 146], [232, 144], [286, 146]].map(([x, y]) => tuft(x, y, 1, "#6e8a52")).join("");
+    return d;
+  }
+  // Lantern Town at dusk: a crescent moon and stars, rooftops on the far bank with warm windows, a canal down the middle
+  // holding the lights' reflections, a humped bridge hung with lanterns, tall houses either side with lantern strings tied
+  // between their brackets, a little boat with its own lantern, fireflies over the water
+  function lanternTown() {
+    const W = "#ecd59a";
+    const lan = (x, y, c, k = 1) => `<path d="M${x},${y - 3 * k} V${y}" stroke="#4a4a48" stroke-width=".9"/><rect x="${x - 2.6 * k}" y="${y}" width="${5.2 * k}" height="${1.8 * k}" fill="#3a2a20"/>` +
+      `<path d="M${x - 4.6 * k},${y + 6.8 * k} C${x - 4.6 * k},${y + 1 * k} ${x + 4.6 * k},${y + 1 * k} ${x + 4.6 * k},${y + 6.8 * k} C${x + 4.6 * k},${y + 12.6 * k} ${x - 4.6 * k},${y + 12.6 * k} ${x - 4.6 * k},${y + 6.8 * k}Z" fill="${c}" ${S(1)}/>` +
+      `<path d="M${x - 1.8 * k},${y + 2 * k} C${x - 3 * k},${y + 5 * k} ${x - 3 * k},${y + 8.6 * k} ${x - 1.8 * k},${y + 11.6 * k} M${x + 1.8 * k},${y + 2 * k} C${x + 3 * k},${y + 5 * k} ${x + 3 * k},${y + 8.6 * k} ${x + 1.8 * k},${y + 11.6 * k}" fill="none" stroke="#3a2a1a" stroke-opacity=".3" stroke-width=".8"/>` +
+      `<rect x="${x - 2.6 * k}" y="${y + 11.8 * k}" width="${5.2 * k}" height="${1.8 * k}" fill="#3a2a20"/><path d="M${x},${y + 13.6 * k} V${y + 17 * k}" stroke="#b85a4a" stroke-width="1.2"/>`;
+    const tall = (x, y, w, h, c, roof, win = 2) => {
+      let b = `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="${c}" ${S(1.4)}/><path d="M${x - 3},${y - h} L${x + w / 2},${y - h - w * .5} L${x + w + 3},${y - h}Z" fill="${roof}" ${S(1.4)}/>` +
+        `<rect x="${x + w - w * .22}" y="${y - h}" width="${w * .22}" height="${h}" fill="#1e2438" opacity=".2"/>`;
+      for (let r = 0; r < 3; r++) for (let c2 = 0; c2 < win; c2++) { const wx = x + 4 + c2 * ((w - 8) / win) + 1, wy = y - h + 6 + r * (h - 10) / 3, ww = (w - 8) / win - 3, lit = (r + c2 + x) % 3 !== 0;
+        b += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${ww.toFixed(1)}" height="${((h - 10) / 3 - 4).toFixed(1)}" fill="${lit ? W : "#4a5674"}" ${S(.9)}/>`; }
+      return b + `<path d="M${x + w / 2 - 3},${y} V${y - 8} C${x + w / 2 - 3},${y - 11} ${x + w / 2 + 3},${y - 11} ${x + w / 2 + 3},${y - 8} V${y}Z" fill="#3a2a20"/>`;
+    };
+    let d = moon(232, 0, 10, "#efe0a8") + [[60, -30, 3], [100, -6, 2.4], [150, -36, 3], [190, 10, 2], [270, -20, 2.6], [40, 4, 2], [130, 20, 1.8], [210, -40, 2]].map(([x, y, r]) => spark(x, y, r, "#efe0a8")).join("") +
+      bigCloud(70, 28, 1).replace(/#f5ecd6/g, "#6a7896").replace(/#e6e0d0/g, "#5a6886").replace(/#dfe3d6/g, "#56647e");
+    // far rooftops across the water, a little clock tower among them
+    d += `<path d="M-10,96 V78 L6,70 L22,78 V74 L36,66 L50,74 V80 H62 V68 L72,60 L82,68 V82 L96,74 L110,82 V96Z" fill="#4a5674"/>` +
+      `<path d="M190,96 V80 L206,72 L222,80 V70 H232 V54 L238,46 L244,54 V70 H254 V78 L270,70 L286,78 L310,72 V96Z" fill="#4a5674"/><circle cx="238" cy="60" r="3" fill="${W}"/>` +
+      [[10, 82], [28, 80], [44, 76], [70, 74], [86, 86], [200, 84], [214, 86], [262, 80], [278, 84]].map(([x, y]) => `<rect x="${x}" y="${y}" width="3" height="4" fill="${W}"/>`).join("");
+    // the canal: dark water, reflections of the lights as broken streaks
+    d += `<path d="M-10,96 H310 V146 H-10Z" fill="#3e4f72"/>` + [[28, 98], [76, 98], [238, 98], [120, 112], [180, 112]].map(([x, y]) => [0, 1, 2, 3].map((q) => `<path d="M${x - 3 + (q % 2) * 2},${y + q * 5} h${6 - q}" stroke="${W}" stroke-width="1.4" stroke-linecap="round" opacity="${.7 - q * .14}"/>`).join("")).join("") +
+      [[40, 120, 18], [220, 126, 22], [140, 138, 26]].map(([x, y, w]) => `<path d="M${x},${y} h${w}" stroke="#6a7896" stroke-width="1.1" stroke-linecap="round"/>`).join("");
+    // the humped bridge with two lanterns on posts
+    d += `<path d="M96,118 C110,92 190,92 204,118 H190 C180,104 120,104 110,118Z" fill="#a89a84" ${S(1.4)}/>` + stones(104, 100, 92, 14, "#1e2438") +
+      `<path d="M92,102 C114,88 186,88 208,102 V105 C186,92 114,92 92,105Z" fill="#8f8270" ${S(1.2)}/>` +
+      `<path d="M110,118 C124,128 176,128 190,118" fill="none" stroke="#6a7896" stroke-width="2"/>` +
+      `<path d="M118,96 V82 M182,96 V82" stroke="#3a2a20" stroke-width="1.6"/>` + lan(118, 82, "#d4a843", .8) + lan(182, 82, "#d4a843", .8);
+    // tall houses on both banks, lantern strings tied between their brackets
+    d += tall(-6, 128, 34, 56, "#8a6a5a", "#5a3a34") + tall(30, 128, 26, 44, "#a8865e", "#4a5674", 2) + tall(240, 128, 30, 52, "#8a6a5a", "#4a5674") + tall(272, 128, 32, 60, "#a8865e", "#5a3a34");
+    d += `<path d="M58,90 h5 M240,86 h-5" stroke="#3a2a20" stroke-width="2"/><path d="M62,90 C110,112 190,110 236,86" fill="none" stroke="#4a4a48" stroke-width="1"/>` +
+      [[80, 98.4, "#b85a4a"], [100, 104, "#d4a843"], [120, 106.6, "#c98a44"], [140, 107.6, "#b85a4a"], [160, 107, "#d4a843"], [180, 104.8, "#c98a44"], [200, 100.6, "#b85a4a"], [220, 94, "#d4a843"]].map(([x, y, c]) => lan(x, y, c, .7)).join("");
+    // a boat on the canal with its lantern, fireflies over the water
+    d += `<g transform="translate(66 -2)">` + `<path d="M126,136 H170 L164,143 H132Z" fill="#74482d" ${S(1.2)}/><path d="M128,138 H168" stroke="#c48e58" stroke-width="1"/><path d="M162,136 V122" stroke="#4a4a48" stroke-width="1"/>` + lan(162, 122, "#d4a843", .6) + `</g>` +
+      [[70, 120], [86, 112], [214, 116], [230, 124], [150, 124], [196, 132], [56, 134]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="${W}" opacity=".35"/><circle cx="${x}" cy="${y}" r="1" fill="#f5e4a8"/>`).join("");
+    // the near bank
+    d += `<path d="M-10,140 C60,138 200,140 310,138 V160 H-10Z" fill="#4f6a52"/>` + [[24, 144], [130, 146], [232, 144], [286, 146]].map(([x, y]) => tuft(x, y, 1, "#6e8a52")).join("");
+    return d;
+  }
   function piece(i, trip) {
     const x0 = i * SEG, g = (s) => `<g transform="translate(${x0} 0)">${s}</g>`;
     const ground = (c = "#9fd68f") => `<path d="M0,128 C80,120 200,124 300,126 V160 H0Z" fill="${c}"/><path d="M0,140 C80,136 200,138 300,140 V160 H0Z" fill="#3a2a1a" opacity=".06"/>` +
@@ -710,6 +914,7 @@
       return g(`<rect x="0" y="112" width="300" height="48" fill="#7d97b5"/><path d="M0,122 C20,118 40,126 60,122 C80,118 100,126 120,122 C140,118 160,126 180,122 C200,118 220,126 240,122 C260,118 280,126 300,122" fill="none" stroke="#c9d6dc" stroke-width="1.8"/>` +
         `<path d="M80,132 q6,-3 12,0 M200,134 q6,-3 12,0 M130,140 q6,-3 12,0" fill="none" stroke="#c9d6dc" stroke-width="1.4"/>` + lighthouse(52, 112) + boat(168, 132) +
         `<path d="M220,138 H300 V144 H220Z" fill="#a8743f" ${S(1.6)}/>` + [228, 240, 252, 264, 276, 288].map((x) => `<path d="M${x},138 V144" stroke="#74482d" stroke-width=".9"/>`).join("") + [232, 256, 280].map((x) => `<rect x="${x - 2}" y="144" width="4" height="16" fill="#74482d" ${S(1.2)}/>`).join("") +
+        `<path d="M-1,104 C10,106 18,116 22,130 C26,140 30,150 34,160 H-1Z" fill="#9fd68f"/><path d="M301,110 C290,112 282,122 280,134 C278,144 276,152 274,160 H301Z" fill="#9fd68f"/><path d="M280,134 c4,-3 9,-2 12,2 M276,148 c4,-3 9,-2 12,2" fill="none" stroke="#8f8270" stroke-width="2"/>` +
         `<path d="M0,140 C40,136 80,138 110,140 V160 H0Z" fill="#e8d4a8"/><path d="M20,148 l3,-1 M60,146 l3,1 M90,150 l3,-1" stroke="#c9a568" stroke-width="1"/>`);
     }
     if (i === 4) {   // the river: a stone footbridge, reflections, reeds; a copse of trees either side; wild flowers in the grass
@@ -727,39 +932,11 @@
     }
     // the destination, with its own platform and sign
     let d = "";
-    if (trip.id === "sea") {   // the seaside: waves, sand, a scalloped beach umbrella, a deck chair, a bucket and spade
-      d = `<rect x="0" y="108" width="300" height="20" fill="#7d97b5"/><path d="M0,112 C30,108 60,116 90,112 C120,108 150,116 180,112 C210,108 240,116 270,112 C285,110 295,112 300,112" fill="none" stroke="#c9d6dc" stroke-width="1.8"/>` +
-        `<path d="M0,126 C80,120 200,124 300,124 V160 H0Z" fill="#e8d4a8"/><path d="M246,126 V92" stroke="#74482d" stroke-width="2"/>` +
-        `<path d="M222,98 C226,82 266,82 270,98 ${[0, 1, 2, 3].map(() => "a6,4 0 0 1 -12,0").join(" ")}Z" fill="#b85a4a" ${S(1.5)}/><path d="M246,84 C240,88 236,94 234,98 M246,84 C252,88 256,94 258,98" fill="none" stroke="#efe4cc" stroke-width="1.4"/><circle cx="246" cy="83" r="1.6" fill="#c9a050"/>` +
-        `<path d="M262,128 L272,112 M272,112 H284 L276,128" fill="none" stroke="#74482d" stroke-width="1.6"/><path d="M272,113 L283,113 L278,124 L267,124Z" fill="#4f6688" opacity=".85"/>` +
-        `<path d="M206,128 L204,118 H214 L212,128Z" fill="#d4a843" ${S(1.2)}/><path d="M204,118 C204,112 214,112 214,118" fill="none" stroke="#4a4a48" stroke-width="1"/><path d="M218,128 L222,112" stroke="#74482d" stroke-width="1.4"/><path d="M220.6,112 l2.8,0 l1,-5 l-4.6,-.4Z" fill="#7d97b5" ${S(.9)}/>`;
-    }
-    else if (trip.id === "hills") d = `<path d="M-10,128 L60,44 L120,110 L170,56 L240,128Z" fill="#8f9fb8" ${S(1.8)}/><path d="M60,44 L120,110 L90,128 L70,90Z M170,56 L240,128 H200 L182,90Z" fill="#3a2a1a" opacity=".12"/>` +
-      `<path d="M44,64 L60,44 L76,64 L70,61 L66,67 L61,61 L56,68 L51,62Z M156,72 L170,56 L184,72 L178,69 L174,74 L170,69 L165,75 L161,70Z" fill="#efe4cc" ${S(1.3)}/>` +
-      `<path d="M0,128 C80,122 200,124 300,126 V160 H0Z" fill="#efe4cc"/><path d="M30,140 q10,-3 20,0 M210,146 q10,-3 20,0" fill="none" stroke="#c9d6dc" stroke-width="1.4"/>` + pine(240, 130, 1.1, true) + pine(268, 132, .9, true) + pine(20, 132, .9, true);
-    else if (trip.id === "fair") {   // the fair: a big-top tent with its panels, scalloped valance and pennant; bunting on a cord
-      const tx = 240, ty = 128;
-      d = `<path d="M0,128 C80,122 200,124 300,126 V160 H0Z" fill="#a3b58e"/>` +
-        `<path d="M${tx - 44},${ty} V${ty - 30} H${tx + 44} V${ty}Z" fill="#efe4cc" ${S(1.6)}/>` + [-33, -11, 11, 33].map((q) => `<rect x="${tx + q - 5.5}" y="${ty - 30}" width="11" height="30" fill="#b85a4a"/>`).join("") +
-        `<path d="M${tx - 9},${ty} V${ty - 16} C${tx - 9},${ty - 22} ${tx + 9},${ty - 22} ${tx + 9},${ty - 16} V${ty}Z" fill="#4a3a30" ${S(1.2)}/><path d="M${tx - 9},${ty - 16} L${tx - 3},${ty} M${tx + 9},${ty - 16} L${tx + 3},${ty}" stroke="#efe4cc" stroke-width="1.4"/>` +
-        `<path d="M${tx - 48},${ty - 30} L${tx},${ty - 66} L${tx + 48},${ty - 30}Z" fill="#efe4cc" ${S(1.6)}/>` + [-1, 1].map((sd) => `<path d="M${tx},${ty - 66} L${tx + sd * 24},${ty - 30} H${tx + sd * 36}Z M${tx},${ty - 66} L${tx + sd * 6},${ty - 30} H${tx + sd * 16}Z" fill="#b85a4a"/>`).join("") +
-        `<path d="M${tx - 48},${ty - 30} ${Array.from({ length: 12 }, () => "a4,4 0 0 0 8,0").join(" ")}" fill="#d4a843" ${S(1.2)}/>` +
-        `<path d="M${tx},${ty - 66} V${ty - 78}" stroke="#4a4a48" stroke-width="1.4"/><path d="M${tx},${ty - 78} l11,3 l-11,3Z" fill="#d4a843" ${S(1)}/>` +
-        `<path d="M10,70 C40,82 70,82 100,70" fill="none" stroke="#4a4a48" stroke-width="1.2"/>` + [20, 40, 60, 80].map((x, k) => `<path d="M${x},${76 + (k % 2 ? 2 : 0)} l5,10 l5,-10Z" fill="${["#b85a4a", "#d4a843", "#4f6688", "#7d8f55"][k]}" ${S(1)}/>`).join("");
-    }
-    else if (trip.id === "castle") d = `<path d="M150,128 C170,70 290,70 310,128Z" fill="#a3b58e" ${S(1.8)}/><path d="M226,90 C222,104 214,116 206,128" fill="none" stroke="#d9c8ae" stroke-width="3"/>` + castle(186, 90, 1.1) +
-      `<path d="M0,128 C80,122 200,124 300,126 V160 H0Z" fill="#a3b58e"/>` + tree(30, 130, 1) + tree(290, 130, .8, "#5fa877");
-    else {   // Lantern Town at dusk: houses with lit windows, a string of paper lanterns between two posts, stars
-      const lan = (x, y, c) => `<path d="M${x},${y - 4} V${y}" stroke="#4a4a48" stroke-width="1"/><rect x="${x - 3.4}" y="${y}" width="6.8" height="2.4" fill="#4a3a30"/>` +
-        `<path d="M${x - 6},${y + 9} C${x - 6},${y + 1} ${x + 6},${y + 1} ${x + 6},${y + 9} C${x + 6},${y + 17} ${x - 6},${y + 17} ${x - 6},${y + 9}Z" fill="${c}" ${S(1.2)}/>` +
-        `<path d="M${x - 2.4},${y + 2.6} C${x - 4},${y + 7} ${x - 4},${y + 11} ${x - 2.4},${y + 15.4} M${x + 2.4},${y + 2.6} C${x + 4},${y + 7} ${x + 4},${y + 11} ${x + 2.4},${y + 15.4}" fill="none" stroke="#3a2a1a" stroke-opacity=".3" stroke-width=".9"/>` +
-        `<rect x="${x - 3.4}" y="${y + 15.6}" width="6.8" height="2.4" fill="#4a3a30"/><path d="M${x},${y + 18} V${y + 23}" stroke="#b85a4a" stroke-width="1.4"/>`;
-      d = `<path d="M0,128 C80,122 200,124 300,126 V160 H0Z" fill="#4f6a52"/>` + house(196, 130, 34, 24, "#e6d8b8", "#b85a4a") + house(240, 130, 30, 20, "#efd9b4", "#6a5a7a") +
-        `<rect x="200.8" y="111.8" width="9" height="9" fill="#ecd59a" opacity=".9"/><rect x="244.2" y="115.8" width="7.8" height="7.8" fill="#ecd59a" opacity=".9"/>` +
-        `<path d="M14,128 V52 M136,128 V52" stroke="#74482d" stroke-width="2.4"/><path d="M14,54 C46,72 104,72 136,54" fill="none" stroke="#4a4a48" stroke-width="1.2"/>` +
-        [[30, 61, "#c98a44"], [52, 66, "#d4a843"], [75, 68, "#b85a4a"], [98, 66, "#c98a44"], [120, 61, "#d4a843"]].map(([x, y, c]) => lan(x, y, c)).join("") +
-        star(170, 40, 3.4, "#ecd59a") + star(260, 24, 3.4, "#ecd59a") + star(220, 60, 2.6, "#ecd59a");
-    }
+    if (trip.id === "sea") d = seaside();
+    else if (trip.id === "hills") d = peaks();
+    else if (trip.id === "fair") d = fairground();
+    else if (trip.id === "castle") d = castleHill();
+    else d = lanternTown();
     return g(d + platform(150, trip.place, trip.band));
   }
   const ROUTE = 5;   // pieces before the destination
@@ -848,7 +1025,9 @@
           for (let rr = 1; rr < 5; rr++) hills += `<path d="M${o + x - rr},${y + 4 + rr * 4.6} L${o + x + w + rr},${y + rr * 4.4}" stroke="${rc}" stroke-width="1"/>`;
           hills += `<path d="M${o + x + w},${y} L${o + x + w + 4},${y + 22}" stroke="#4f7a45" stroke-width="2.4" stroke-linecap="round"/>`;
         });
-        hills += `<path d="M${o},110 C${o + 100},104 ${o + 300},104 ${o + 400},110" fill="none" stroke="#4f7a45" stroke-width="2.4"/>` +
+        hills += `<path d="M${o + 30},112 C${o + 60},104 ${o + 120},104 ${o + 150},112 C${o + 120},118 ${o + 60},118 ${o + 30},112Z M${o + 250},108 C${o + 270},102 ${o + 320},102 ${o + 340},108 C${o + 320},113 ${o + 270},113 ${o + 250},108Z" fill="#3a2a1a" opacity=".08"/>` +
+          `<path d="M${o + 20},72 c4,-8 16,-8 20,-2 c4,-6 16,-4 16,4Z M${o + 166},72 c4,-8 16,-8 20,-2 c4,-6 16,-4 16,4Z" fill="#efe4cc" opacity=".85"/>` + gull(o + 140, 40, .7) + gull(o + 152, 34, .55) +
+          `<path d="M${o},110 C${o + 100},104 ${o + 300},104 ${o + 400},110" fill="none" stroke="#4f7a45" stroke-width="2.4"/>` +
           [[60, 98], [240, 96], [370, 100]].map(([x, y], q) => leafy(o + x, y, 9, 6, G[1], q + k, G[0]) + leafy(o + x + 9, y + 2, 7, 5, G[2], q + 3, G[1]) + leafy(o + x - 8, y + 2, 6, 4.4, G[3], q + 5)).join("");
       }
       let clouds = ""; for (let k = 0; k < 3; k++) clouds += bigCloud(k * 360 + 30, 46, 1.5) + bigCloud(k * 360 + 210, 30, 1.1);
@@ -873,8 +1052,8 @@
         `<ellipse cx="251" cy="-134" rx="22" ry="2" fill="#3a2a1a" opacity=".2"/><g transform="translate(232 -134) scale(.46)">${suitcase(bag, 0, 0, Object.assign({}, api, { reduced: true }))}</g><rect x="20" y="-134" width="320" height="6" rx="3" fill="#c9a050" ${S(1.8)}/><path d="M24,-128 Q180,-112 336,-128" fill="none" stroke="#a8823a" stroke-width="1.4"/>` +
         Array.from({ length: 16 }, (_, k) => `<path d="M${30 + k * 20},-128 L${40 + k * 20},-120 M${50 + k * 20},-128 L${40 + k * 20},-120" stroke="#a8823a" stroke-width="1"/>`).join("") + `<path d="M40,-128 V-116 M320,-128 V-116" stroke="#a8823a" stroke-width="2.4"/>` +
         `<g clip-path="url(#${win})"><rect x="14" y="-110" width="332" height="336" fill="${trip.id === "lanterns" ? "#cfe3e6" : trip.sky}" id="st-sky"/>` +
-        `${bigCloud(40, -50, 1.3)}${bigCloud(220, -80, 1)}<g transform="translate(-45 -44) scale(1.5)"><g id="st-l0">${clouds}</g><g id="st-l1">${hills}</g><g class="st-fade" id="st-fade"><g id="st-l2">${mid}</g>` +
-        `<rect x="0" y="158" width="300" height="22" fill="#8f8270"/><g id="st-l3">${near}</g></g></g></g>` +
+        `${bigCloud(40, -50, 1.3)}${bigCloud(220, -80, 1)}<g transform="translate(-45 -44) scale(1.5)"><g id="st-l0">${clouds}</g><g id="st-l1">${hills}</g><rect x="-200" y="-200" width="1600" height="400" fill="#3e4f72" opacity="0" id="st-dusk"/><g class="st-fade" id="st-fade"><g id="st-l2">${mid}</g>` +
+        `<rect x="0" y="158" width="300" height="22" fill="#8f8270"/><g id="st-l3">${near}</g><rect x="-200" y="140" width="1600" height="60" fill="#3e4f72" opacity="0" id="st-dusk2"/></g></g></g>` +
         `<rect x="14" y="-110" width="332" height="336" rx="24" fill="none" stroke="#8a5a3a" stroke-width="12"/><rect x="8" y="-116" width="344" height="348" rx="29" fill="none" ${S(2.6)}/><rect x="20" y="-104" width="320" height="324" rx="18" fill="none" ${S(2.2)}/>` +
         `<rect x="6" y="226" width="348" height="10" rx="4" fill="${C.woodLight}" ${S(2.2)}/>` +
         [[1, 0], [-1, 360]].map(([d, x0]) => `<path d="M${x0},-122 H${x0 + d * 34} C${x0 + d * 34},-40 ${x0 + d * 26},40 ${x0 + d * 18},90 C${x0 + d * 26},140 ${x0 + d * 32},190 ${x0 + d * 34},224 H${x0}Z" fill="#c98478" ${S(1.8)}/>` +
@@ -915,7 +1094,7 @@
       const place = (p) => {
         L[0].setAttribute("transform", `translate(${-((p * .08) % 360)} 0)`); L[1].setAttribute("transform", `translate(${-((p * .3) % 400)} 0)`);
         L[2].setAttribute("transform", `translate(${-p} 0)`); L[3].setAttribute("transform", `translate(${-((p * 2.2) % 100)} 0)`);
-        if (trip.id === "lanterns") sky.setAttribute("fill", mixC("#cfe3e6", "#3e4f72", Math.max(0, Math.min(1, (p - (END - SEG * 1.4)) / (SEG * 1.4)))));
+        if (trip.id === "lanterns") { const dk = Math.max(0, Math.min(1, (p - (END - SEG * 1.4)) / (SEG * 1.4))); sky.setAttribute("fill", mixC("#cfe3e6", "#3e4f72", dk)); $("st-dusk").setAttribute("opacity", (dk * .78).toFixed(2)); $("st-dusk2").setAttribute("opacity", (dk * .45).toFixed(2)); }
       };
       host.sound.tone(880, 0, .45, { type: "sine", vol: .2, slide: 940 }); host.sound.tone(1108, .05, .4, { type: "sine", vol: .14 });
       let t0 = performance.now(), lastClack = 0, done = false;
