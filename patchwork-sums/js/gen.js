@@ -1,7 +1,7 @@
-// Patchwork Sums: the puzzle maker for Endless mode.
-// A line-for-line port of tools/killer.py (random grids and cages, the tiered human-style logic
-// solver, the independent answer counter) and tools/gen_puzzles.py (repair cages until the solver
-// finishes, then grade by the techniques it needed). Runs in Web Workers (js/worker.js).
+// Patchwork Sums: the puzzle maker (every puzzle is made fresh, endless only since 2026-12-27).
+// A line-for-line port of the old Python tools that made the ready-made puzzles (random grids and cages, the tiered
+// human-style logic solver, the independent answer counter; repair cages until the solver finishes, then grade by
+// the techniques it needed). Runs in Web Workers (js/worker.js).
 (function (root) {
   "use strict";
   const ALL = 0x3FE; // bits 1..9
@@ -369,7 +369,7 @@
     return found;
   }
 
-  // ---------- tools/gen_puzzles.py ----------
+  // ---------- making and grading ----------
   const PROFILES = {
     small: { 1: 1, 2: 6, 3: 4 },
     mid: { 2: 4, 3: 5, 4: 2 },
@@ -443,8 +443,8 @@
     return ok ? { grid, cages, s } : null;
   }
 
-  // Keep making puzzles until one grades as `level` (or `ms` runs out: null). Returns a puzzle in the
-  // js/puzzles.js shape. `also(level, puzzle)` is called for any other level found on the way, so
+  // Keep making puzzles until one grades as `level` (or `ms` runs out: null). Returns a puzzle
+  // { cages: [[sum, ...cells]], solution: 81 digits }. `also(level, puzzle)` is called for any other level found on the way, so
   // nothing good is wasted.
   function generate(level, seed, ms = 600000, also = null) {
     const rng = makeRng(seed), t0 = Date.now();
@@ -463,7 +463,7 @@
     return null;
   }
 
-  // re-grade a js/puzzles.js entry (for checks)
+  // re-grade a puzzle (for checks)
   function grade(p) {
     const cages = p.cages.map(([sum, ...cells]) => ({ sum, cells }));
     const s = new LogicSolver(cages), ok = s.solve();

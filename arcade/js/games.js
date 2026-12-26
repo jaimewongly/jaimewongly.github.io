@@ -338,11 +338,12 @@ window.ARCADE_GAMES = [
     id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg",
     blurb: "Killer Sudoku at a cozy tea table.", color: "#bfe6dd", tags: ["puzzle"],
     read(s) {
-      const done = s.vals(s.json("bento.done"));
-      const n = done.length + s.vals(s.json("bento.endless")).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0); // Endless solves count too
+      // endless only since 2026-12-27 (no ready-made puzzles): counts and best times live in bento.endless per blend
+      const ends = s.vals(s.json("bento.endless")).filter((e) => e && typeof e === "object");
+      const n = ends.reduce((a, e) => a + (Number(e.n) > 0 ? Number(e.n) : 0), 0), times = ends.map((e) => Number(e.best)).filter((t) => t > 0);
       return {
-        stats: [n && `${n} solved`, done.length && `Fastest ${s.time(Math.min(...done))}`],
-        cont: s.keys("bento.save-").length > 0,
+        stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times))}`],
+        cont: s.keys("bento.save-endless-").length > 0,
       };
     },
   },

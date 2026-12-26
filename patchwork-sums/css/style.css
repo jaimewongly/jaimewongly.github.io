@@ -48,27 +48,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 /* ---------------- menu ---------------- */
 #menu { max-width: 760px; margin: 0 auto; padding: 4px 16px 0; }
 
-/* mode cards: equal, side by side; picking one only switches the panel below */
-.ask { margin: 16px 4px 6px; font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
-.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 9px 12px 8px; text-align: left;
-  background: var(--paper); color: var(--text); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ledge);
-  font: inherit; cursor: pointer; transition: transform 0.12s; }
-.pm-card:hover { transform: translateY(-2px); }
-.pm-card .nm { padding-right: 26px; font-size: 1.1rem; font-weight: 600; color: var(--ink); }
-.pm-card .ds { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.2; }
-.pm-card .st { font-size: 0.8rem; font-weight: 600; color: var(--lacquer); margin-top: 4px; }
-.pm-card.on { background: var(--teal); box-shadow: 0 4px 0 var(--teal-dark); }
-.pm-card.on .ds { color: var(--text); }
-.pm-card.on .st { color: var(--ink); }
-.pm-card.on::after { content: var(--hi-check); position: absolute; top: 7px; right: 9px; width: 22px; height: 22px; border-radius: 50%;
-  background: var(--paper); display: grid; place-items: center; border: 2px solid var(--ink); }
-/* the chosen mode's own panel, with its own heading */
+/* the panel under the blends: the counts, the play button and Carry on */
 .panel { margin-top: 18px; padding: 12px 12px 14px; border: 2.5px solid var(--ink); border-radius: 22px; background: var(--paper); box-shadow: 0 4px 0 var(--ledge); }
-.panel-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 4px 4px; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
-.panel-h .cnt { font-size: 0.85rem; font-weight: 500; color: var(--ink-soft); }
-.panel .picker[hidden], #endlessPanel[hidden], .carry[hidden] { display: none; }
-#endlessPanel { margin-top: 8px; }
+.carry[hidden] { display: none; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat { background: var(--cream); border: 2.5px solid var(--ink); border-radius: 14px; padding: 8px 4px; text-align: center; }
 .stat b { display: block; font-size: 1.35rem; font-weight: 600; color: var(--digit); }
@@ -76,7 +58,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .carry { display: block; width: 100%; margin-top: 10px; min-height: 46px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--paper);
   font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ledge); }
 .panel-note { margin: 10px 4px 0; text-align: center; font-size: 0.85rem; color: var(--ink-soft); }
-.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+/* the top (endless only, 2026-12-27): the five blends, then the panel with the play button */
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 16px; }
 .level {
   background: var(--paper);
   border: 2.5px solid var(--ink);
@@ -91,7 +74,6 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .level .em { font-size: 2rem; line-height: 1.1; display: block; }
 .level .nm { font-weight: 600; font-size: 1.05rem; display: block; color: var(--ink); white-space: nowrap; }
 .level .df { font-size: 0.8rem; color: var(--ink-soft); display: block; }
-.level .pr { font-size: 0.8rem; display: block; margin-top: 2px; }
 .level .ng {
   display: inline-block; margin-top: 4px; padding: 1px 8px;
   border-radius: 999px; background: var(--ink); color: #fff;
@@ -111,40 +93,6 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .endless.waiting { cursor: progress; animation: brew-pulse 1.6s ease-in-out infinite; }
 @keyframes brew-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
 @media (prefers-reduced-motion: reduce) { .endless.waiting { animation: none; } }
-
-/* the puzzle picker: paper tiles, like pages of the puzzle book */
-.picker {
-  margin-top: 8px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 12px;
-}
-.pk {
-  position: relative;
-  aspect-ratio: 1;
-  border: 2.5px solid var(--ink);
-  border-radius: 14px;
-  background: var(--cream);
-  padding: 0;
-  box-shadow: 0 4px 0 var(--ledge);
-  transition: transform 0.12s;
-}
-.pk:hover { transform: translateY(-2px); }
-.pk .inner { display: none; }
-.pk .num {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-size: 1.7rem; font-weight: 600; color: var(--digit);
-}
-.pk .num small { font-size: 0.72rem; font-weight: 500; color: var(--ink-soft); }
-.pk.done { background: var(--same); box-shadow: 0 4px 0 #9ccdc2; }
-.pk.done::after {
-  content: var(--hi-check); position: absolute; top: -9px; right: -9px;
-  width: 26px; height: 26px; border-radius: 50%;
-  background: var(--paper); border: 2px solid var(--ink);
-  display: flex; align-items: center; justify-content: center;
-}
-.pk.started { background: var(--wood); box-shadow: 0 4px 0 #e2bf5a; }
 
 .menu-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
 
@@ -359,8 +307,7 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
   .levels .level .em { font-size: 1.3rem; }
   .levels .level .nm { font-size: 0.9rem; }
   .levels .level .df { font-size: 0.72rem; }
-  .levels .level .pr, .levels .level .ng { display: none; }
-  .picker { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 10px; }
+  .levels .level .ng { display: none; }
 }
 @media (max-width: 359px) {
   #play { padding-left: 8px; padding-right: 8px; }
@@ -435,8 +382,6 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
   --cuckoo-carve: #8f5a36; --cuckoo-carve-hi: #dba673; --cuckoo-scroll: #a86c42; --cuckoo-vine: #a86c42;
 }
 
-/* drawn house icons (no emoji in the game UI) */
-:root { --hi-check: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2215%22%20height%3D%2215%22%3E%3Cpath%20d%3D%22M5.4%2012.6l4.4%204.4%208.8-9.6%22%20fill%3D%22none%22%20stroke%3D%22%237a4e32%22%20stroke-width%3D%226.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5.4%2012.6l4.4%204.4%208.8-9.6%22%20fill%3D%22none%22%20stroke%3D%22%238fdc9a%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"); }
 
 /* House title plate and frame: the shared header on the menu and in a game, in the tea table's colours.
    The little teacup sits on the plate's corner. */
