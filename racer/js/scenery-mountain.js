@@ -564,7 +564,7 @@ window.MOUNTAIN = (() => {
   // and bright/dark ring bands strobed at speed: now a lamp every 24 pieces and a soft, low-contrast swell of warm light
   // under each, so nothing flashes; under 3 lamps a second even at full boost)
   const T_WALL = [74, 60, 70], T_LIT = [170, 116, 86], T_FAR = [38, 31, 40], T_DAY = [196, 210, 214], T_ROAD = [104, 92, 96], T_ROADL = [214, 168, 120];
-  const NL = 24, POOL = Array.from({ length: NL }, (_, p) => 0.36 + 0.2 * (0.5 + 0.5 * Math.cos(p / NL * Math.PI * 2)));
+  const NL = 24, POOL = Array.from({ length: NL }, (_, p) => 0.44 + 0.16 * (0.5 + 0.5 * Math.cos(p / NL * Math.PI * 2)));
   const tunRoad = [], tunFloor = [], tunKerb = [];
   for (let p = 0; p < NL; p++) {
     tunRoad.push([]); tunFloor.push([]); tunKerb.push([]);
@@ -667,7 +667,7 @@ window.MOUNTAIN = (() => {
     else { const L = PTS - 1; if (sub) g.moveTo(buf[L * 2], buf[L * 2 + 1]); for (let k = L; k >= 0; k--) g.lineTo(buf[k * 2], buf[k * 2 + 1]); }
   }
   function ringColour(sp, scale) {
-    const lit = sp.lamp ? 0.62 : 0.4 + 0.16 * (0.5 + 0.5 * Math.cos((sp.ph || 0) / NL * Math.PI * 2));   // a soft swell, no bands
+    const lit = sp.lamp ? 0.66 : 0.46 + 0.14 * (0.5 + 0.5 * Math.cos((sp.ph || 0) / NL * Math.PI * 2));   // a soft swell, no bands
     const f = clamp((CAMD / Math.max(1e-6, scale) - 1500) / 34000, 0, 1) * 0.85;
     let c = mix(mix(T_WALL, T_LIT, lit * 0.68), T_FAR, f);
     if (sp.toExit < 14) c = mix(c, T_DAY, (1 - sp.toExit / 14) * 0.75);

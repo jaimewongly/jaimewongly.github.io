@@ -1148,7 +1148,7 @@ window.VOLCANO = (() => {
   const T_WALL = [62, 46, 54], T_LIT = [210, 96, 48], T_FAR = [30, 20, 26], T_CAL = [255, 150, 80], T_DAY = [255, 236, 200];
   // (bgfix: the old 6-piece light pools and bright/dark ring bands strobed at speed, as in the mountain tunnel: now a
   // fall every 24 pieces and a soft, low-contrast swell of light along the floor, so nothing flashes)
-  const NL = 24, POOL = Array.from({ length: NL }, (_, p) => 0.36 + 0.2 * (0.5 + 0.5 * Math.cos(p / NL * Math.PI * 2)));
+  const NL = 24, POOL = Array.from({ length: NL }, (_, p) => 0.44 + 0.16 * (0.5 + 0.5 * Math.cos(p / NL * Math.PI * 2)));
   const tunRoad = [], tunFloor = [], tunKerb = [];
   for (let p = 0; p < NL; p++) {
     tunRoad.push([]); tunFloor.push([]); tunKerb.push([]);
@@ -1186,7 +1186,7 @@ window.VOLCANO = (() => {
     else { const L = PTS - 1; if (sub) g.moveTo(buf[L * 2], buf[L * 2 + 1]); for (let k = L; k >= 0; k--) g.lineTo(buf[k * 2], buf[k * 2 + 1]); }
   }
   function ringColour(sp, scale) {
-    const lit = sp.lamp ? 0.62 : 0.4 + 0.16 * (0.5 + 0.5 * Math.cos((sp.ph || 0) / NL * Math.PI * 2));   // a soft swell, no bands
+    const lit = sp.lamp ? 0.66 : 0.46 + 0.14 * (0.5 + 0.5 * Math.cos((sp.ph || 0) / NL * Math.PI * 2));   // a soft swell, no bands
     const f = clamp((CAMD / Math.max(1e-6, scale) - 1500) / 34000, 0, 1) * 0.85;
     let c = mix(mix(T_WALL, T_LIT, lit * 0.6), T_FAR, f);
     if (sp.toExit < 14) c = mix(c, sp.which === 1 ? T_CAL : T_DAY, (1 - sp.toExit / 14) * 0.7);
