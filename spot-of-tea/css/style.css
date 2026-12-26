@@ -36,7 +36,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.big { min-height: 50px; font-size: 19px; }
 .btn.wide { display: flex; width: 100%; margin: 0 0 10px; }
 .btn .hi, .btn svg { width: 22px; height: 22px; flex: none; }
-.btn:focus-visible, .mode:focus-visible, .size:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
+.btn:focus-visible, .size:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
 
 /* ---------- a picture of the shop ---------- */
 .pic { position: relative; width: var(--pw); aspect-ratio: 366 / 260; border: 3px solid var(--outline); border-radius: 16px; overflow: hidden; background: #fdf0d5;
@@ -66,14 +66,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .place[aria-pressed="true"] b { color: var(--title); }
 .place:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 .place:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
-.mode { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 14px; margin: 0 0 12px; border: 2.5px solid var(--outline); border-radius: 14px;
-  background: var(--cream); box-shadow: 0 3px 0 var(--ledge); }
-.mode:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
-.mode .hi { width: 30px; height: 30px; }
-.mode-t { flex: 1; display: grid; }
-.mode b { font-weight: 600; font-size: 18px; color: var(--title); }
-.mode small, .size small { font-size: 13.5px; color: var(--ink-soft); font-weight: 400; }
-.badge { font-size: 13.5px; font-weight: 500; background: #e3f3d6; color: var(--green-ink); border: 2px solid var(--outline); border-radius: 999px; padding: 1px 10px 2px; white-space: nowrap; }
+.size small { font-size: 13.5px; color: var(--ink-soft); font-weight: 400; }
 .pick-label { font-size: 15px; color: var(--ink); margin: 2px 2px 8px; font-weight: 500; }
 .pick-label .hi { width: 22px; height: 22px; }
 .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -85,11 +78,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* a tall phone: roomier cards, so the menu fills the screen and sits in the middle of it */
 @media (min-height: 760px) and (max-width: 699px) {
   #menu { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
-  .hero { margin-bottom: 14px; } .hello { margin-top: 14px; }
+  .hero { margin-bottom: 18px; } .hello { margin-top: 16px; }
   .hello .face { width: 54px; height: 54px; } .hello .bubble { font-size: 16.5px; padding: 10px 13px 11px; }
-  .mode { padding: 12px 16px; margin-bottom: 14px; } .mode b { font-size: 20px; } .mode small { font-size: 14.5px; }
-  .pick-label { font-size: 16px; margin-bottom: 10px; }
-  .size { padding: 13px 4px 11px; gap: 3px; } .size b { font-size: 19.5px; } .size small { font-size: 14.5px; }
+  .places { margin-bottom: 20px; }
+  .pick-label { font-size: 16px; margin-bottom: 12px; }
+  .size { padding: 17px 4px 15px; gap: 3px; } .size b { font-size: 19.5px; } .size small { font-size: 14.5px; }
   .place { width: 96px; } .place b { font-size: 14.5px; }
 }
 
@@ -201,13 +194,13 @@ body.playing { height: 100dvh; }
   .pips { gap: 3px; } .pips svg { width: 17px; height: 17px; }
   .bubble { font-size: 14px; padding: 6px 9px 7px; }
   .bot { gap: 7px; } .bot .btn { padding: 0 10px 0 7px; font-size: 15.5px; }
-  .size b { font-size: 16px; } .mode b { font-size: 17px; }
+  .size b { font-size: 16px; }
 }
 @media (max-height: 699px) {
   .hf .hf-tag { display: none; }
   /* the menu on a short phone: the scene cards stand in for Rosie's hello and the line above the sizes */
   #menu .hello, #menu .pick-label { display: none; }
-  .hero { margin-bottom: 10px; } .places { margin-bottom: 10px; } .place { width: 80px; } .mode { margin-bottom: 10px; padding: 7px 12px; }
+  .hero { margin-bottom: 10px; } .places { margin-bottom: 10px; } .place { width: 80px; }
   .hf { padding-bottom: 5px; }
   .tab { height: 18px; font-size: 12.5px; line-height: 14px; padding: 0 10px; border-width: 2px; }
   .tab.now span { font-size: 12px; }
