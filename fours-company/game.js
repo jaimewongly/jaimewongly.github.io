@@ -441,17 +441,41 @@
     });
   }
 
+  // the mistakes left are candle-lamps (glow-up 2026-12-25): all four always stand in a row, the lit ones are the
+  // mistakes you have left, and a wrong guess blows the last lit one out with a little puff of smoke
+  const LAMP = '<svg class="lamp" viewBox="0 0 20 28"><circle class="hl" cx="10" cy="10" r="9.5" fill="#ffe08a" opacity=".55"/>' +
+    '<path class="sm" d="M10 6 C8 4 12 2 10 0" fill="none" stroke="#b9a99a" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<path class="gl" d="M5 21 C3 15 4 9 7 6 L13 6 C16 9 17 15 15 21 Z" fill="#fff6dc" fill-opacity=".6" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<rect x="8" y="14" width="4" height="7" rx="1" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.1"/>' +
+    '<g class="fl"><path d="M10 14 C5.6 11.4 7 7 10 2.6 C13 7 14.4 11.4 10 14 Z" fill="#ff9a3c" stroke="#7a4e32" stroke-width="1.1" stroke-linejoin="round"/><path d="M10 12.6 C8.2 11.2 8.8 8.6 10 6.8 C11.2 8.6 11.8 11.2 10 12.6 Z" fill="#ffe27a"/></g>' +
+    '<path d="M3 21 L17 21 L15.5 24.5 L4.5 24.5 Z" fill="#e9b54c" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M6 24.5 L14 24.5 L15 27 L5 27 Z" fill="#c9922f" stroke="#7a4e32" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   function renderHearts(animateLoss) {
-    const left = MAX_MISTAKES - current.state.mistakes;
-    const heart = '<svg class="heart" viewBox="0 0 24 22"><path d="M12 20.5C5 15.5 1.5 12 1.5 7.2 1.5 4 4 1.5 7 1.5c2 0 3.8 1 5 2.8 1.2-1.8 3-2.8 5-2.8 3 0 5.5 2.5 5.5 5.7 0 4.8-3.5 8.3-10.5 13.3z"/></svg>';
+    const left = Math.max(0, MAX_MISTAKES - current.state.mistakes);
     if (animateLoss) {
-      const live = els.hearts.querySelectorAll(".heart:not(.gone)");
+      const live = els.hearts.querySelectorAll(".lamp:not(.out)");
       const last = live[live.length - 1];
-      if (last) last.classList.add("gone");
+      if (last) last.classList.add("out", "puff");
+      els.hearts.setAttribute("aria-label", `${left} mistakes left`);
       return;
     }
-    els.hearts.innerHTML = heart.repeat(Math.max(0, left));
+    els.hearts.innerHTML = Array.from({ length: MAX_MISTAKES }, (_, i) => LAMP.replace('class="lamp"', `class="lamp${i < left ? "" : " out"}"`)).join("");
     els.hearts.setAttribute("aria-label", `${left} mistakes left`);
+  }
+
+  // the bandstand: Lenteja hops on a found group and tips her head on a miss (scenery only)
+  function stageCue(kind) {
+    const f = document.querySelector("#stage .st-friend"), stage = $("stage");
+    if (!f || calm()) return;
+    f.classList.remove("cheer", "hmm"); void f.getBoundingClientRect(); f.classList.add(kind);
+    clearTimeout(stageCue.t); stageCue.t = setTimeout(() => { f.classList.remove(kind); stage.classList.remove("burst"); }, 1100);
+    if (kind === "cheer") stage.classList.add("burst");
+  }
+  // a new marquee sign's bulbs twinkle once as it lands
+  function twinkle(bar) {
+    if (!bar || calm()) return;
+    bar.classList.add("fresh");
+    setTimeout(() => bar.classList.remove("fresh"), 950);
   }
 
   function updateButtons() {
@@ -547,6 +571,7 @@
       st.mistakes++;
       writeSaves();
       renderHearts(true);
+      stageCue("hmm");
       if (best === 3) toast("So close!");
       else toast(st.mistakes >= MAX_MISTAKES ? "Oh no!" : "Not quite!");
       await wait(500);
@@ -584,7 +609,8 @@
     sfx.right(); buzz("light", 0.04);   // a group found (0.04: after the Submit tap's own buzz, if any)
     renderBoard(null);
     const bars = els.board.querySelectorAll(".group-bar");
-    if (!calm()) bars[bars.length - 1].style.animation = "";
+    if (!calm()) { bars[bars.length - 1].style.animation = ""; twinkle(bars[bars.length - 1]); }
+    stageCue("cheer");
     if (st.solved.length === 4) {
       st.result = "won";
       writeSaves();
@@ -613,6 +639,7 @@
       renderBoard(null);
       const bars = els.board.querySelectorAll(".group-bar");
       bars[bars.length - 1].style.animation = "";
+      twinkle(bars[bars.length - 1]);
       await wait(450);
     }
     st.result = "lost";

@@ -2,8 +2,8 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "fours-company-v";
-const CACHE = PREFIX + "22";
-const SHELL = [ "./", "../house/css/house-base.css", "game.js", "../house/css/house-frame.css", "../house/js/house-icons.js", "../house/js/house-kit.js", "img/little-squares.svg", "img/tall-blocks.svg", "index.html", "puzzles.json", "style.css", "../house/js/winfx.js", "winsound.js" ];
+const CACHE = PREFIX + "24";
+const SHELL = [ "./", "../house/css/house-base.css", "game.js", "../house/css/house-frame.css", "../house/js/house-icons.js", "../house/js/house-kit.js", "img/little-squares.svg", "img/tall-blocks.svg", "img/lenteja.svg", "img/wall.svg", "index.html", "puzzles.json", "style.css", "../house/js/winfx.js", "winsound.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
