@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=20261225glow">
+  <link rel="stylesheet" href="css/style.css?v=20261227endless">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Fish Tanks: teal title; the coral fish swims at the plate's corner and blows bubbles */
@@ -40,26 +40,19 @@
     <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
   </header>
 
-  <!-- puzzle picker -->
+  <!-- the menu -->
   <main id="menu" class="screen">
-    <!-- 1. how to play: two equal choices; 2. the options both use; 3. the chosen one's own panel -->
-    <p class="ask" id="askLbl">How do you want to play?</p>
-    <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="askLbl">
-      <button class="pm-card" role="radio" data-m="levels"><span class="nm"><i data-hi="levels"></i> Levels</span><span class="ds">240 ready-made puzzles</span><span class="st" id="stLevels"></span></button>
-      <button class="pm-card" role="radio" data-m="endless"><span class="nm"><i data-hi="endless"></i> Endless</span><span class="ds">A new puzzle every time</span><span class="st" id="stEndless"></span></button>
-    </div>
+    <!-- the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27) -->
     <div class="opts">
-      <div class="optrow"><span class="lb" id="sizeLbl">Size</span><div class="tabs" id="sizeTabs" role="tablist" aria-labelledby="sizeLbl"></div></div>
-      <div class="optrow"><span class="lb" id="diffLbl">Difficulty</span><div class="tabs small" id="diffTabs" role="tablist" aria-labelledby="diffLbl"></div></div>
+      <div class="tabs" id="sizeTabs" role="tablist" aria-label="Board size"></div>
+      <div class="tabs small" id="diffTabs" role="tablist" aria-label="Difficulty"></div>
     </div>
-    <section class="panel" aria-labelledby="panelTitle">
-      <h2 class="panel-h"><span id="panelTitle"></span><span class="cnt" id="menuNote"></span></h2>
-      <div class="list" id="list"></div>
-      <div id="endlessPanel" hidden>
+    <section class="panel" aria-label="Play">
+      <div id="endlessPanel">
         <div class="stats"><div class="stat"><b id="eSolved">0</b><i>solved</i></div><div class="stat"><b id="eBest">–</b><i>best time</i></div></div>
         <button class="big-play" id="endlessBtn"><span id="endlessTitle">Play a new puzzle</span><span class="sub" id="endlessSub"></span></button>
         <button class="carry" id="carryBtn" hidden>Carry on with the one you started</button>
-        <p class="panel-note">Every Endless puzzle is brand new, with one answer you can reach by logic.</p>
+        <p class="panel-note">Every puzzle is brand new, with one answer you can reach by logic.</p>
       </div>
     </section>
   </main>
@@ -67,7 +60,7 @@
   <!-- playing -->
   <main id="play" class="screen" hidden>
     <div class="bar">
-      <button class="icon-btn" id="backBtn" aria-label="Back to puzzles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="icon-btn" id="backBtn" aria-label="Back to the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="bar-title"><strong id="pTitle"></strong><span id="pSub"></span></div>
       <div class="timer" id="timer" aria-label="Time">0:00</div>
     </div>
@@ -130,9 +123,8 @@
 <script src="../house/js/winfx.js?v=20261224"></script>
 <script src="js/winsound.js?v=20261222w"></script>
 <script src="js/sound.js?v=20261224level"></script>
-<script src="js/puzzles.js?v=20261223"></script>
-<script src="js/gen.js?v=20261223"></script>
-<script src="js/game.js?v=20261225glow"></script>
+<script src="js/gen.js?v=20261227endless"></script>
+<script src="js/game.js?v=20261227endless"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

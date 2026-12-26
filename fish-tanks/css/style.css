@@ -64,30 +64,10 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); font-weight: 600; color: var(
 .tab.active { background: var(--teal); color: #fff; box-shadow: 0 3px 0 var(--teal-deep); }
 .tabs.small .tab { font-size: 15.5px; padding: 0 16px; }
 .tabs.small .tab.active { background: var(--water); color: var(--O); box-shadow: 0 3px 0 #5fbfcc; }
-/* mode cards: equal, side by side; picking one only switches the panel below */
-.ask { margin: 14px 4px 6px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
-.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 12px 9px; text-align: left;
-  border: 2.5px solid #c9e4e8; border-radius: 18px; background: rgba(255,255,255,.92); color: var(--ink); font: inherit; cursor: pointer;
-  box-shadow: 0 3px 0 rgba(122,78,50,.12); transition: transform .12s; }
-.pm-card:hover { transform: translateY(-2px); }
-.pm-card .nm { padding-right: 26px; font-size: 18px; font-weight: 600; color: var(--O); }
-.pm-card .ds { font-size: 13px; color: var(--ink-soft); line-height: 1.2; }
-.pm-card .st { font-size: 12.5px; font-weight: 600; color: var(--teal-deep); margin-top: 4px; }
-.pm-card.on { background: var(--teal); border-color: var(--teal-deep); box-shadow: 0 3px 0 var(--teal-deep); }
-.pm-card.on .nm, .pm-card.on .ds, .pm-card.on .st { color: #fff; }
-.pm-card.on::after { content: var(--hi-check); position: absolute; top: 7px; right: 9px; width: 22px; height: 22px; border-radius: 50%;
-  background: #fff; color: var(--teal-deep); font-size: 14px; font-weight: 700; display: grid; place-items: center; }
-/* options both modes use, each row labelled */
-.opts { display: grid; gap: 8px; margin-top: 12px; }
-.optrow { display: flex; align-items: center; gap: 8px; }
-.optrow .lb { flex: 0 0 72px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
-.optrow .tabs { margin: 0; justify-content: flex-start; gap: 6px; }
-.optrow .tab { min-height: 40px; padding: 0 13px; font-size: 15.5px; }
-/* the chosen mode's own panel, with its own heading */
-.panel { margin: 14px 0 20px; padding: 12px 12px 14px; border-radius: 22px; background: rgba(255,255,255,.55); border: 2.5px solid #c9e4e8; }
-.panel-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 4px 10px; font-size: 18px; font-weight: 600; color: var(--O); }
-.panel-h .cnt { font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+/* the top (endless only, 2026-12-27): the size tabs over the difficulty tabs, then the panel with the play button */
+.opts { display: grid; gap: 10px; margin-top: 16px; }
+.opts .tabs { margin: 0; }
+.panel { margin: 18px 0 20px; padding: 12px 12px 14px; border-radius: 22px; background: rgba(255,255,255,.55); border: 2.5px solid #c9e4e8; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat { background: #fff; border-radius: 14px; padding: 9px 4px; text-align: center; box-shadow: 0 2px 0 rgba(122,78,50,.1); }
 .stat b { display: block; font-size: 22px; font-weight: 600; color: var(--O); }
@@ -106,17 +86,6 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); font-weight: 600; color: var(
 .big-play.waiting { cursor: progress; animation: fill-pulse 1.6s ease-in-out infinite; }
 @keyframes fill-pulse { 0%,100% { opacity: 1 } 50% { opacity: .72 } }
 @media (prefers-reduced-motion: reduce) { .big-play.waiting { animation: none; } }
-.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; padding: 2px; }
-.list[hidden] { display: none; }
-.pz { position: relative; border: 0; border-radius: 18px; background: rgba(255,255,255,.88); min-height: 86px;
-  box-shadow: 0 3px 0 rgba(122,78,50,.13); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
-.pz:hover { transform: translateY(-2px); }
-.pz .n { font-size: 24px; font-weight: 600; color: var(--O); line-height: 1; }
-.pz .t { font-size: 13px; color: var(--ink-soft); }
-.pz .ic { width: 34px; height: 34px; }
-.pz.done { background: #e4f7f9; }
-.pz.next { outline: 3px solid var(--water); }
-.pz .busy { position: absolute; top: 7px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--water); border: 2px solid var(--O); }
 
 /* ---------- play ---------- */
 .bar { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
@@ -232,8 +201,6 @@ button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
   .top-btns { gap: 4px; }
   .tab { padding: 0 13px; font-size: 16px; }
   .tabs.small .tab { padding: 0 12px; font-size: 15px; }
-  .list { grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .pz { min-height: 76px; }
   #board { width: calc(100% - 20px); min-width: 0; }   /* a little sea either side, so the board isn't pressed to the screen edges */
   .tool, .mode button { padding: 0 12px; font-size: 15px; }
   .tools { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; max-width: 360px; margin: 0 auto; }
@@ -254,16 +221,7 @@ button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
   .tool, .mode button { min-height: 54px; padding: 0 22px; font-size: 19px; }
   .mode button { min-height: 48px; }
   .tool svg, .mode svg { width: 24px; height: 24px; }
-  .ask { font-size: 16px; }
-  .pm-card .nm { font-size: 21px; }
-  .pm-card .ds { font-size: 15px; }
-  .optrow .lb { font-size: 15.5px; flex-basis: 86px; }
-  .optrow .tab { min-height: 46px; font-size: 17.5px; padding: 0 16px; }
-  .panel-h { font-size: 21px; }
-  .list { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; }
-  .pz { min-height: 100px; }
-  .pz .n { font-size: 28px; }
-  .pz .t { font-size: 15px; }
+  .opts .tab { min-height: 46px; font-size: 17.5px; padding: 0 16px; }
   .win-card { width: min(640px, 100%); padding: 14px 18px; }
   .win-card h2 { font-size: 26px; }
   .win-card p { font-size: 17px; }
@@ -293,30 +251,14 @@ button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
   .board-svg .pour, .rise-bubble, .fountain { display: none; }
 }
 
-/* phones, upright: the menu fits the screen without the page scrolling; when the level list doesn't all fit, it scrolls
-   inside its own card (same look, nothing shrinks) */
-@media (max-width: 699px) and (orientation: portrait) and (min-height: 640px) {
-  #app:has(> #menu:not([hidden])) { height: 100dvh; }
-  #app:has(> #menu:not([hidden])) > #menu { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  #menu > * { flex: none; }
-  #menu > .panel { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; margin-bottom: 6px; }
-  #menu > .panel > * { flex: none; }
-  #menu > .panel > .list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-}
-
 /* ---------- art pass (2026-12-24): the house outline on every button, tab and tile, like the title plate ---------- */
 .icon-btn { border: 2.5px solid var(--O); background: var(--cream); color: var(--O); box-shadow: 0 3px 0 #bfe3e9; }
 .tab { border: 2px solid var(--O); background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #bfe3e9; }
 .tab.active { border-color: var(--O); }
-.pm-card { border-color: var(--O); background: var(--cream); box-shadow: 0 3px 0 #bfe3e9; }
-.pm-card.on { border-color: var(--O); }
 .panel { border-color: var(--O); background: rgba(255,250,243,.7); }
 .stat { border: 2px solid var(--O); background: var(--cream); box-shadow: 0 3px 0 #bfe3e9; }
 .carry { border-color: var(--O); background: var(--cream); }
 .big-play { border: 2.5px solid var(--O); }
-.pz { border: 2.5px solid var(--O); background: var(--cream); box-shadow: 0 3px 0 #bfe3e9; }
-.pz.done { background: #dff5f8; }
-.pz.next { outline: 0; background: #fff3c9; }
 .tool, .mode { border: 2.5px solid var(--O); background: var(--cream); box-shadow: 0 3px 0 #bfe3e9; }
 .mode button { border: 0; }
 .btn { border: 2.5px solid var(--O); background: var(--cream); box-shadow: 0 3px 0 #e3d3bf; }
