@@ -23,7 +23,7 @@ const BUBBLE = { x: 160, w: 192, h: 90 };                              // their 
 const COUNTER_X = 356, SIDE_X = 1132;                                  // the counter's left end, and where it turns down the side
 const LANE_Y = 420;                                                    // where the chef stands (his feet), between the counter and the tables
 const OVENS = [540, 776, 1012].map(x => ({ x, y: 181, w: 232, h: 150 }));
-const CHEF_X = OVENS[1].x + 26;                                         // where Lion stands (a little right of the middle oven: see the side counter)
+const CHEF_X = OVENS[1].x + 4;                                          // where Lion stands (under the middle oven: see the side counters)
 // dough stations, one under the other down the side counter
 // (each board is as wide as the counter allows and its three balls of dough sit BALL_GAP apart, so each
 // one is a full-size thing to tap on a phone: 100 stage units is about 50 px)
@@ -32,27 +32,44 @@ const BALL_GAP = 100, MAKER_ROW = 124;                                 // ...and
 const HELD_SEEN = 38, HELD_HIT = 52;                                   // a pizza in Lion's paws: how big it's drawn (its radius), and how far out a tap on it counts
 const TABLES = [360, 612, 864].map(x => ({ x, y: 426, w: 250, h: 264 }));
 const TOP_REACH = 60;                                                  // a near miss on a tub this far (about 30 px on a phone) still counts, when it's for a table with a pizza
-const TRASH = { x: 1082, y: 330, w: 64, h: 92 }, TRASH_PAD = 22;           // (its taps reach TRASH_PAD past the bin: 44 pt and more on a small phone)
+const TRASH = { x: 1090, y: 331, w: 68, h: 88 }, TRASH_PAD = 22;           // (its taps reach TRASH_PAD past the bin, as far as the drinks cart and the dough boards)
 // The warming rack, in the corner where the oven counter meets the dough counter: a little hot cupboard with
 // two bays where anything Lion carries can wait (rolled dough, a topped pizza, a baked one; not a burnt one).
 // Nothing changes on the rack: dough stays dough, and a baked pizza is out of the oven, so it never burns.
 const PASS = { x: 1268, y: 235, w: 256, h: 96, slots: [1210, 1326], foot: 289 };
 
-// The side counter: a little cart by the queue, with the drink machine on the left and the breadstick oven on
-// the right (the plates of breadsticks stack up on top of the oven). CART_TOP = where they stand.
-// (2026-12-25, Jaime: they were "a little small... it takes a moment to figure it out".) Everything on the cart is
-// drawn SIDE_K times its first size: it's laid out in the first design's units (cart top at y 400, the drink
-// machine's left edge at x 368) and SX / SY / SK carry those into the room. Lion stands a little to the right
-// (CHEF_X) so the pizza in his second paw stays clear of the bigger breadstick oven.
+// The side counters (2026-12-27, Jaime: the breadsticks were "really hard to click" with their plates stacked up
+// into the first pizza oven, so the drink machine moved over to the right, by the dough boards, and the plates now
+// sit beside the breadstick oven in a row, where they can be big).
+//   - by the queue, under the first pizza oven: a cart with the breadstick oven at its right end and its plates
+//     of breadsticks in a row on its left (two in front and, with three, one behind them in the middle);
+//   - on the right, between Lion and the bin by the dough boards: the drink machine on its own little cart.
+// Lion stands under the middle oven, so the pizzas in his paws stay clear of both carts.
+// Things stand on a cart with their feet at CART_TOP; SK and SY carry the first design's units (cart top at
+// y 400, drawn SIDE_K times bigger) into the room, for the carts' own heights.
 const SIDE_K = 1.16, CART_TOP = 414;
-const SX = (x) => 360 + (x - 368) * SIDE_K, SY = (y) => CART_TOP + (y - 400) * SIDE_K, SK = (n) => n * SIDE_K;
-const DRINKS = { x: SX(434), y: SY(341), w: SK(132), h: SK(118) };
-const STICKS = { x: SX(566), y: SY(334), w: SK(132), h: SK(132) };
-const STICK_WIN = { x: SX(510), y: SY(320), w: SK(86), h: SK(50) };   // the breadstick oven's window
+const SY = (y) => CART_TOP + (y - 400) * SIDE_K, SK = (n) => n * SIDE_K;
+const STAND = SY(401), CART_Y = 386;                                   // where the ovens' and the machine's feet are, and the carts' tops (40 deep)
+const STICK_CART = { x0: 360, x1: 636 }, DRINK_CART = { x0: 923, x1: 1053 };
+const SO = PIZZA_ART.STICK_OVEN;                                       // the breadstick oven's drawing: 102 x 116
+const STICKS = { x: STICK_CART.x1 - 2 - SO.w / 2, y: STAND - SO.h / 2, w: SO.w, h: SO.h };
+const STICK_WIN = { x: STICKS.x - SO.w / 2 + SO.win[0], y: STAND - SO.h + SO.win[1], w: SO.win[2], h: SO.win[3] };   // its window
+const STICK_KNOB = { x: STICKS.x - SO.w / 2 + SO.knob[0], y: STAND - SO.h + SO.knob[1], r: SO.knob[2] + 2 };       // its timer
+// the plates: in a row along the front of the cart, between the oven and the cart's left end, the first one by the
+// oven; whichever was filled last is handed out first, and each one is drawn over the one to its left. The fewer
+// plates the oven fills (the Plates upgrade), the bigger they are: one 96 x 60, two 88 x 55, three 80 x 50.
+const PLATE_ROW = { x0: STICK_CART.x0 + 2, x1: STICKS.x - SO.w / 2 + 2, y: CART_Y + 18 };
+const plateSpots = (n) => {
+  const w = [96, 88, 80][n - 1], h = w * 0.625, step = n > 1 ? (PLATE_ROW.x1 - PLATE_ROW.x0 - w) / (n - 1) : 0;
+  return [...Array(n)].map((_, i) => ({ x: n > 1 ? PLATE_ROW.x1 - w / 2 - i * step : (PLATE_ROW.x0 + PLATE_ROW.x1) / 2, y: PLATE_ROW.y + (h - 50) * 0.4, w, h }));
+};
+const DRINKS = { x: (DRINK_CART.x0 + DRINK_CART.x1) / 2, y: STAND - 59, w: 120, h: 118 };   // the drink machine (its kitchen drawing)
+const CUP_K = 1.12, CUP_BOT = STAND - 12, CUP_W = 34 * CUP_K, CUP_H = 48 * CUP_K;   // the cups, a little bigger than the machine's drawing; they stand on its drip tray
+const NOZZLE_Y = STAND - 118 + 68;                                     // where the lemonade comes out
+// What a tap on the side counters reaches: the whole of each cart and everything on it, and SIDE_PAD past that.
+const STICKS_HIT = { x: (STICK_CART.x0 + STICK_CART.x1) / 2, y: (STAND - SO.h + CART_Y + 42) / 2, w: STICK_CART.x1 - STICK_CART.x0, h: CART_Y + 42 - (STAND - SO.h) };
+const DRINKS_HIT = { x: DRINKS.x, y: (STAND - 118 + CART_Y + 42) / 2, w: DRINK_CART.x1 - DRINK_CART.x0, h: CART_Y + 42 - (STAND - 118) };
 const SIDE_PAD = 18;                                                   // how far past what's drawn a tap on them still counts
-// The plates of breadsticks stack on top of the breadstick oven (see draw: plate i sits at SY(290 - 13 i), SK(40) tall):
-// the top of a stack of n plates, and how far around the stack a tap still means the breadsticks
-const plateTop = (n) => SY(290 - (n - 1) * 13) - SK(20), PLATE_PAD = 14;
 
 const BAKE_TIMES = [7, 4.5, 2.5, 1.6]; // by Hotter Ovens level
 let SMOKE_AFTER = 5;                 // seconds after done: starts smoking (twice as long with the Oven Timer)
@@ -178,8 +195,9 @@ class RushScene extends Phaser.Scene {
     this.pourTime = POUR_TIMES[Math.min(2, Save.level('pour'))];
     this.nPlates = 1 + Math.min(2, Save.level('plates'));
     this.stickTime = STICK_TIMES[Math.min(2, Save.level('stickSpeed'))];
-    this.cups = PIZZA_ART.CUP_X[this.nCups].map(dx => ({ x: DRINKS.x + SK(dx), state: null, t: 0 }));   // state: null, 'pour' or 'ready'
+    this.cups = this.cupSpots(this.nCups).map(x => ({ x, state: null, t: 0 }));   // state: null, 'pour' or 'ready'
     this.stick = { baking: null, ready: 0 };
+    this.plates = plateSpots(this.nPlates);
     this.cupLook = decorLook('cups');
 
     // Game state.
@@ -401,15 +419,25 @@ class RushScene extends Phaser.Scene {
     });
   }
 
-  // The side counter: a little cart by the queue with the drink machine (one cup spot under each nozzle) and, from
-  // day 3, the breadstick oven (before then, a crate of tomatoes keeps its place). Both stand in front of the
-  // counter, behind the first topping table.
+  // The side counters: the cart by the queue with, from day 3, the breadstick oven and its plates (before then, a
+  // crate of tomatoes and a sack of flour keep their places), and the drink machine's cart on the right (one cup spot
+  // under each nozzle). They stand in front of the oven counter, behind the topping tables.
   buildSides() {
-    this.add.image((DRINKS.x + STICKS.x) / 2, SY(392), 'cart').setOrigin(0.5, 0).setDisplaySize(SK(272), SK(70)).setDepth(3.4);
-    this.drinkImg = this.add.image(DRINKS.x, SY(401), 'drinks-' + this.nCups).setOrigin(0.5, 1).setDisplaySize(SK(132), SK(118)).setDepth(3.5);
-    if (this.hasSticks || this.mode === 'upgrade') this.stickImg = this.add.image(STICKS.x, SY(401), 'stickoven').setOrigin(0.5, 1).setDisplaySize(SK(132), SK(96)).setDepth(3.5).setAlpha(this.hasSticks ? 1 : 0.45);
-    else this.add.image(STICKS.x, SY(402), 'crate').setOrigin(0.5, 1).setDisplaySize(SK(118), SK(82)).setDepth(3.5);
+    const cart = (key, c) => this.add.image((c.x0 + c.x1) / 2, CART_Y, key).setOrigin(0.5, 0).setDisplaySize(c.x1 - c.x0, 84).setDepth(3.4);
+    cart('cart-sticks', STICK_CART); cart('cart-drinks', DRINK_CART);
+    this.drinkImg = this.add.image(DRINKS.x, STAND, 'drinks-' + this.nCups + '-k').setOrigin(0.5, 1).setDisplaySize(DRINKS.w, DRINKS.h).setDepth(3.5);
+    this.drinkImg.bw = DRINKS.w; this.drinkImg.bh = DRINKS.h;
+    if (this.hasSticks || this.mode === 'upgrade') {
+      this.stickImg = this.add.image(STICKS.x, STAND, 'stickoven').setOrigin(0.5, 1).setDisplaySize(SO.w, SO.h).setDepth(3.5).setAlpha(this.hasSticks ? 1 : 0.45);
+      this.stickImg.bw = SO.w; this.stickImg.bh = SO.h;
+    } else {
+      this.add.image(STICKS.x - 4, STAND + 1, 'crate').setOrigin(0.5, 1).setDisplaySize(SK(108), SK(75)).setDepth(3.5);
+      this.add.image(PLATE_ROW.x0 + 40, STAND + 1, 'sack').setOrigin(0.5, 1).setDisplaySize(SK(56), SK(70)).setDepth(3.5);
+    }
   }
+
+  // Where the cups stand on the drink machine's drip tray (one under each nozzle), for 1, 2 or 3 cups.
+  cupSpots(n) { return PIZZA_ART.CUP_X[n].map(dx => DRINKS.x + dx); }
 
   // The favourite friends from the closet's Photo wall, as Polaroids pegged to a string that runs across the
   // top of the wall, from the left edge over the menu board and the door to the first oven (nothing pinned
@@ -530,8 +558,8 @@ class RushScene extends Phaser.Scene {
     // two upgrades (the breadstick oven's only once it's in the kitchen)
     const next = (ids) => ids.map(id => UPGRADES.find(q => q.id === id)).filter(u => Save.level(u.id) < u.prices.length)
       .sort((a, b) => a.prices[Save.level(a.id)] - b.prices[Save.level(b.id)])[0];
-    const dr = next(['cups', 'pour']); if (dr) tag(dr.id, DRINKS.x, SY(296), 0.86);
-    const sk = this.hasSticks && next(['plates', 'stickSpeed']); if (sk) tag(sk.id, STICKS.x, SY(296), 0.86);
+    const dr = next(['cups', 'pour']); if (dr) tag(dr.id, DRINKS.x, STAND - DRINKS.h + 14, 0.86);
+    const sk = this.hasSticks && next(['plates', 'stickSpeed']); if (sk) tag(sk.id, STICKS.x - 40, STAND - SO.h + 14, 0.86);
     if (this.nOvens < 3) tag('oven', OVENS[this.nOvens].x, OVENS[this.nOvens].y - 62);
     // speedy toppings: tied to the top edge of the first table, over its pizza board. A new table: in its empty place.
     tag('topSpeed', TABLES[0].x + 125, TABLES[0].y - 4);
@@ -549,9 +577,9 @@ class RushScene extends Phaser.Scene {
     if (!Save.has('lights')) { this.drawFairyLights(true); tag('lights', DOOR.x, 86, (this.favShots || []).length ? 0.82 : 1); }   // (a little smaller when photos hang either side of the door)
     // Lion waits on the mat, with the serving tray set out beside him
     if (tag('tray', 262, 270)) this.add.image(262, 404, 'icon-tray').setDisplaySize(84, 84).setDepth(3);
-    // one line of help, on the empty floor beside the Hotter Ovens tag
+    // one line of help, on the empty floor under the Hotter Ovens tag (Lion's spot, while he waits on the mat)
     this.hint.wrap = 0;
-    this.hint.setPosition(912, 352);
+    this.hint.setPosition(OVENS[1].x, 414);
     this.hint.setText('Tap a tag to upgrade.');
   }
 
@@ -849,8 +877,8 @@ class RushScene extends Phaser.Scene {
       const im = job.type === 'drink' ? this.drinkImg : this.stickImg;
       if (!im || CALM) return;
       if (im.tw) im.tw.stop();
-      im.setDisplaySize(SK(132) * 1.05, SK(job.type === 'drink' ? 118 : 96) * 0.93);
-      im.tw = this.tweens.add({ targets: im, displayWidth: SK(132), displayHeight: SK(job.type === 'drink' ? 118 : 96), duration: 180, ease: 'Back.Out' });
+      im.setDisplaySize(im.bw * 1.05, im.bh * 0.93);
+      im.tw = this.tweens.add({ targets: im, displayWidth: im.bw, displayHeight: im.bh, duration: 180, ease: 'Back.Out' });
       return;
     }
     const p = job.type === 'pickDough' ? this.cellOf(job.m, job.size).ready : job.type === 'table' ? job.t.pizza : job.type === 'putBack' ? job.p : job.type === 'pass' ? this.pass[job.k] : null;
@@ -881,20 +909,10 @@ class RushScene extends Phaser.Scene {
       add(o, 2, () => p ? this.job('takeOut', { o, p }, p.hit.x - p.hit.w / 2 + 17, o.y - 4) : this.job('oven', { o }, o.x - 46, o.y - 90));
     }
     if (inR(TRASH, TRASH_PAD)) add(TRASH, 2, () => this.job('trash', {}, TRASH.x, TRASH.y - 26));
-    // the side counter: the drink machine, and the breadstick oven with its plates (the whole of each one)
-    if (inR(DRINKS, SIDE_PAD)) add(DRINKS, 2, () => this.job('drink', {}, DRINKS.x, DRINKS.y));
-    // (2026-12-27, Jaime: "really hard to click the breadsticks because they're very near to the pizza machine".)
-    // The plates stack up on top of the breadstick oven, two and three of them reaching up in front of the
-    // bottom of the first pizza oven. So the breadstick oven's taps reach up to the top of its tallest stack,
-    // and a tap on the plates themselves (or just around them) always goes to the breadsticks, never the oven.
-    if (this.hasSticks) {
-      const top = Math.min(STICKS.y - STICKS.h / 2, plateTop(this.nPlates)), bot = STICKS.y + STICKS.h / 2;
-      const all = { x: STICKS.x, y: (top + bot) / 2, w: STICKS.w, h: bot - top };
-      const job = () => this.job('sticks', {}, STICKS.x, STICKS.y);
-      if (inR(all, SIDE_PAD)) add(all, 2, job);
-      const pl = { x: STICKS.x, y: (plateTop(this.nPlates) + STICKS.y - STICKS.h / 2) / 2, w: SK(64) + 2 * PLATE_PAD, h: STICKS.y - STICKS.h / 2 - plateTop(this.nPlates) + 2 * PLATE_PAD };
-      if (pl.h > 2 * PLATE_PAD && inR(pl, 0)) found.push({ d: 0, prio: 0, c: 0, make: job });
-    }
+    // the side counters: each cart is one big thing to tap, with everything on it (the breadstick oven and its
+    // row of plates; the drink machine and its cups)
+    if (inR(DRINKS_HIT, SIDE_PAD)) add(DRINKS_HIT, 2, () => this.job('drink', {}, DRINKS.x, DRINKS.y));
+    if (this.hasSticks && inR(STICKS_HIT, SIDE_PAD)) add(STICKS_HIT, 2, () => this.job('sticks', {}, STICKS.x, STICKS.y));
     // the warming rack: its two bays, and all the corner around them (up to the shelf, out to the screen's edge)
     if (x >= SIDE_X - 4 && y >= 170 && y < PASS.foot) {
       const k = x < PASS.x ? 0 : 1;
@@ -1176,11 +1194,12 @@ class RushScene extends Phaser.Scene {
       const cup = this.cups.find(q => q.state === 'ready');
       if (!cup) break;
       cup.state = null; c.got.drinks++; n++;
-      this.hop('cup-' + this.cupLook.id, cup.x, SY(380), SK(34), SK(48), tx, ty, n);
+      this.hop('cup-' + this.cupLook.id, cup.x, CUP_BOT - CUP_H / 2, CUP_W, CUP_H, tx, ty, n);
     }
     if (what.sticks) while (c.got.sticks < c.sticks && this.stick.ready > 0) {
       this.stick.ready--; c.got.sticks++; n++;
-      this.hop('sticks-' + this.cupLook.id, STICKS.x, SY(290 - this.stick.ready * 13), SK(64), SK(40), tx, ty, n);
+      const pl = this.plates[this.stick.ready];
+      this.hop('sticks-' + this.cupLook.id, pl.x, pl.y, pl.w, pl.h, tx, ty, n);
     }
     if (!n) return 0;
     this.chef.happyT = this.clock + 0.6;   // Lion gives a happy hop
@@ -1296,7 +1315,7 @@ class RushScene extends Phaser.Scene {
     o.add(addText(this, 640, 152, 'New at the pizzeria!', 44, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
     const rows = [
       ['drinks-1', 132, 118, 'A drink machine: tap it, and it fills a cup by itself.'],
-      ['stickoven', 132, 96, 'A breadstick oven (from day 3): tap it, and the\nbreadsticks bake and plate themselves. They never burn.'],
+      ['stickoven', 112, 116, 'A breadstick oven (from day 3): tap it, and the\nbreadsticks bake and plate themselves. They never burn.'],
       ['order', 0, 0, 'Orders can be up to three things now. Tap the\ncustomer to hand over everything that\'s ready.'],
       ['decor', 0, 0, 'More upgrades in the Shop, and a Decor shop between\ndays (tap Decorate) to make the pizzeria yours!'],
     ];
@@ -1884,12 +1903,12 @@ class RushScene extends Phaser.Scene {
 
     // The side counter. A cup being filled shows its lemonade rising under a little stream from its nozzle; a
     // full one has its lid and straw. The breadstick oven glows while it bakes (the sticks turn golden, with a
-    // timer on its knob), and the plates it fills stack up on top of it.
+    // timer on its knob), and the plates it fills wait in a row beside it.
     const look = this.cupLook, up = this.mode === 'upgrade', sd = this.dynSide;
     sd.clear();
     this.cups.forEach((q, i) => {
-      const cx = q.x, bot = SY(388), X = (lx) => cx + SK(lx - 17), Y = (ly) => bot + SK(ly - 48);
-      if (q.state === 'ready' || (up && i === 0)) { this.fx('cup' + i, 'cup-' + look.id, cx, bot - SK(24), 3.6).setDisplaySize(SK(34), SK(48)); return; }
+      const cx = q.x, bot = CUP_BOT, X = (lx) => cx + (lx - 17) * CUP_K, Y = (ly) => bot + (ly - 48) * CUP_K;
+      if (q.state === 'ready' || (up && i === 0)) { this.fx('cup' + i, 'cup-' + look.id, cx, bot - CUP_H / 2, 3.6).setDisplaySize(CUP_W, CUP_H); return; }
       if (q.state !== 'pour') return;
       const k = Math.min(1, q.t / this.pourTime), lvl = 46 - k * 33;
       const xl = (y) => 8 - 3 * (46 - y) / 34, xr = (y) => 26 + 3 * (46 - y) / 34;
@@ -1898,7 +1917,7 @@ class RushScene extends Phaser.Scene {
       f.fillStyle(hex(look.band)).fillPoints([{ x: X(6.4), y: Y(26) }, { x: X(27.6), y: Y(26) }, { x: X(27), y: Y(34) }, { x: X(7), y: Y(34) }], true);
       f.lineStyle(3.2, OLN).strokePoints([{ x: X(5), y: Y(12) }, { x: X(29), y: Y(12) }, { x: X(26), y: Y(46) }, { x: X(8), y: Y(46) }], true);
       // the stream, from the nozzle down into the cup
-      const ny = SY(350), wob = CALM ? 0 : Math.sin(this.clock * 30) * 0.8, sw = SK(2.6);
+      const ny = NOZZLE_Y, wob = CALM ? 0 : Math.sin(this.clock * 30) * 0.8, sw = 2.6 * CUP_K;
       f.fillStyle(hex(PIZZA_ART.LEMONADE)).fillRect(cx - sw + wob, ny, 2 * sw, Y(lvl) - ny);
       f.lineStyle(2, OLN).lineBetween(cx - sw + wob, ny, cx - sw + wob, Y(lvl)).lineBetween(cx + sw + wob, ny, cx + sw + wob, Y(lvl));
     });
@@ -1906,16 +1925,17 @@ class RushScene extends Phaser.Scene {
       const B = this.stick.baking, W = STICK_WIN;
       if (B) {
         const k = Math.min(1, B.t / B.total), col = lerpColor(hex(PIZZA_ART.C.crustRaw), hex(PIZZA_ART.C.crust), k);
-        sd.fillStyle(0xffcb62).fillRoundedRect(W.x, W.y, W.w, W.h, SK(9));
-        [[14, -3], [25, 2], [36, -1]].forEach(([yy, dx]) => {
-          sd.fillStyle(col).fillRoundedRect(W.x + SK(12 + dx), W.y + SK(yy - 5), W.w - SK(24), SK(10), SK(5));
-          sd.lineStyle(2.6, OLN).strokeRoundedRect(W.x + SK(12 + dx), W.y + SK(yy - 5), W.w - SK(24), SK(10), SK(5));
+        sd.fillStyle(0xffcb62).fillRoundedRect(W.x, W.y, W.w, W.h, 9);
+        [[13, -3], [26, 2], [39, -1]].forEach(([yy, dx]) => {
+          sd.fillStyle(col).fillRoundedRect(W.x + 14 + dx, W.y + yy - 5.5, W.w - 28, 11, 5.5);
+          sd.lineStyle(2.6, OLN).strokeRoundedRect(W.x + 14 + dx, W.y + yy - 5.5, W.w - 28, 11, 5.5);
         });
-        sd.lineStyle(3.4, OLN).strokeRoundedRect(W.x, W.y, W.w, W.h, SK(9));
-        dial(u, STICKS.x + SK(46), SY(336), SK(13), k, GREEN);
+        sd.lineStyle(3.4, OLN).strokeRoundedRect(W.x, W.y, W.w, W.h, 9);
+        dial(u, STICK_KNOB.x, STICK_KNOB.y, STICK_KNOB.r, k, GREEN);
       }
+      // the plates, in their row (each one over the one to its left)
       const shown = up ? 1 : this.stick.ready;
-      for (let i = 0; i < shown; i++) this.fx('plate' + i, 'sticks-' + look.id, STICKS.x + SK(i % 2 ? 4 : -4), SY(290 - i * 13), 3.6 + i * 0.01).setDisplaySize(SK(64), SK(40));
+      for (let i = 0; i < shown; i++) { const q = this.plates[i]; this.fx('plate' + i, 'sticks-' + look.id, q.x, q.y, 3.62 - i * 0.01).setDisplaySize(q.w, q.h); }
     }
 
     // tables

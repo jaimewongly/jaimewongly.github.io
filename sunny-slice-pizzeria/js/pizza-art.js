@@ -450,29 +450,33 @@ const PIZZA_ART = {};
     + `</g>`;
 
   // =====================================================================
-  // The side counter (version 2): the drink machine and the breadstick oven, on a little cart by the queue
+  // The side counters (version 3, 2026-12-27): the breadstick oven and its row of plates on a cart by the queue,
+  // and the drink machine on its own little cart on the right, by the dough boards
   // =====================================================================
-  // The cart they stand on: 272 x 70, a counter top and a front panel in the counter's woods.
-  PIZZA_ART.cart = () => svg(272, 70, '0 0 272 70',
-    R(10, 16, 252, 52, 8, C.wood) + L('M22,34 h228', 3, C.woodDark)
-    + R(2, 2, 268, 18, 7, C.woodLight));
+  // A cart: w x 84, a deep counter top (things stand on it in two rows) and a front panel in the counter's woods.
+  PIZZA_ART.cart = (w = 272) => svg(w, 84, `0 0 ${w} 84`,
+    R(10, 36, w - 20, 46, 8, C.wood) + L(`M22,58 h${w - 44}`, 3, C.woodDark)
+    + R(2, 2, w - 4, 40, 9, C.woodLight) + L(`M12,32 h${w - 24}`, 2.6, C.ledge));
   // Drink-machine spots: where each cup stands, from the machine's middle (1, 2 or 3 cups).
-  PIZZA_ART.CUP_X = { 1: [0], 2: [-25, 25], 3: [-38, 0, 38] };
-  // The drink machine: 132 x 118. A mint fountain with a cream face, a sign with a lemonade cup on it, one
-  // nozzle over each cup spot and a drip tray the cups stand on (their bottoms at y 106).
-  PIZZA_ART.drinkMachine = function (n = 1) {
-    const xs = PIZZA_ART.CUP_X[n].map(x => 66 + x);
-    let s = R(16, 60, 100, 48, 5, C.mintLight, 3.4)   // the back, behind the cups
-      + R(10, 4, 112, 70, 16, C.mint, 4)
-      + R(20, 12, 92, 30, 10, C.cream, 3.2)
+  // (2026-12-27: a little closer together, so the machine fits on its own cart by the dough boards.)
+  PIZZA_ART.CUP_X = { 1: [0], 2: [-24, 24], 3: [-35, 0, 35] };
+  // The drink machine: w x 118 (132 for the shop's pictures; 120 in the kitchen). A mint fountain with a cream
+  // face, a sign with a lemonade cup on it, one nozzle over each cup spot and a drip tray the cups stand on
+  // (their bottoms at y 106).
+  PIZZA_ART.drinkMachine = function (n = 1, w = 132) {
+    const m = w / 2, xs = PIZZA_ART.CUP_X[n].map(x => m + x), X = (x) => f(m + x - 66);
+    let s = R(16, 60, w - 32, 48, 5, C.mintLight, 3.4)   // the back, behind the cups
+      + R(10, 4, w - 20, 70, 16, C.mint, 4)
+      + R(20, 12, w - 40, 30, 10, C.cream, 3.2)
       // the sign: a lemonade with a straw, and three bubbles
+      + `<g transform="translate(${X(0)} 0)">`
       + P('M56,18 L76,18 L73,37 L59,37 Z', C.butter, 2.6) + L('M69,18 L74,11', 2.6) + R(55, 16, 22, 5, 2.5, C.cream, 2.4)
-      + circ(87, 24, 3, C.cream, 2.2) + circ(93, 32, 2.4, C.cream, 2.2) + circ(41, 27, 3, C.cream, 2.2) + circ(35, 34, 2.2, C.cream, 2.2)
-      + R(12, 48, 108, 12, 6, C.mintDark, 3.2);
+      + circ(87, 24, 3, C.cream, 2.2) + circ(93, 32, 2.4, C.cream, 2.2) + circ(41, 27, 3, C.cream, 2.2) + circ(35, 34, 2.2, C.cream, 2.2) + `</g>`
+      + R(12, 48, w - 24, 12, 6, C.mintDark, 3.2);
     xs.forEach(x => { s += R(x - 6, 56, 12, 12, 3, C.cream, 3); });
     // the drip tray, with its grille
-    s += R(2, 104, 128, 12, 6, C.cream, 3.4) + L('M16,110 h100', 2.6, C.ledge);
-    return svg(132, 118, '0 0 132 118', s);
+    s += R(2, 104, w - 4, 12, 6, C.cream, 3.4) + L(`M16,110 h${w - 32}`, 2.6, C.ledge);
+    return svg(w, 118, `0 0 ${w} 118`, s);
   };
   // A cup of lemonade: 34 x 48, the cup's colours from the decor shop (look: { cup, band }). full: with its lid
   // and straw (a cup being poured is painted live by the game: see RushScene.drawDynamic).
@@ -492,16 +496,18 @@ const PIZZA_ART = {};
   const stick = (x, y, rot, k = 1, col = C.crust) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">`
     + R(-26, -5.5, 52, 11, 5.5, col, 2.8) + `<circle cx="-12" cy="-1" r="1.3" fill="${C.cream}"/><circle cx="2" cy="1" r="1.3" fill="${C.cream}"/><circle cx="15" cy="-1" r="1.3" fill="${C.cream}"/></g>`;
   PIZZA_ART.stickBody = stick;
-  // The breadstick oven: 132 x 96. A small tomato toaster-oven with a long window (the game bakes the sticks
-  // in it) and a timer knob. The window is (12,18) 82 x 44. (2026-12-25) Even when it's empty you can tell what
-  // it's for: three pale breadsticks of dough wait in the window, and its front plate has a golden breadstick on it.
-  PIZZA_ART.stickOven = () => svg(132, 96, '0 0 132 96',
-    R(18, 86, 18, 8, 3, C.woodDark, 3) + R(96, 86, 18, 8, 3, C.woodDark, 3)
-    + R(3, 6, 126, 82, 16, C.tomato, 4)
-    + R(10, 16, 86, 50, 9, '#8d6f5e', 3.4)
-    + `<g opacity=".5">${stick(53, 29, -3, 1.02, C.crustRaw)}${stick(53, 41, 2, 1.02, C.crustRaw)}${stick(53, 53, -1, 1.02, C.crustRaw)}</g>`
-    + R(9, 69, 88, 15, 7, C.cream, 3) + stick(53, 76.5, 0, 0.62)
-    + circ(112, 32, 11, C.butter, 3.4) + L('M112,32 L112,24', 3) + circ(112, 60, 7, C.cream, 3));
+  // The breadstick oven: 112 x 116. A small tomato oven, taller than it is wide (so its plates fit in a row beside
+  // it), with a window the game bakes the sticks in, a timer knob and a name plate with a golden breadstick on it.
+  // (2026-12-25) Even when it's empty you can tell what it's for: three pale breadsticks of dough wait in the window.
+  // STICK_OVEN: its size, its window (x, y, w, h) and its knob (x, y, r), for the game's live drawing.
+  PIZZA_ART.STICK_OVEN = { w: 102, h: 116, win: [10, 16, 82, 52], knob: [28, 89, 12] };
+  PIZZA_ART.stickOven = () => svg(102, 116, '0 0 102 116',
+    R(14, 106, 18, 8, 3, C.woodDark, 3) + R(70, 106, 18, 8, 3, C.woodDark, 3)
+    + R(3, 4, 96, 104, 16, C.tomato, 4)
+    + R(10, 16, 82, 52, 9, '#8d6f5e', 3.4)
+    + `<g opacity=".5">${stick(51, 29, -3, 0.96, C.crustRaw)}${stick(51, 42, 2, 0.96, C.crustRaw)}${stick(51, 55, -1, 0.96, C.crustRaw)}</g>`
+    + circ(28, 89, 12, C.butter, 3.4) + L('M28,89 L28,80', 3)
+    + R(47, 80, 45, 18, 8, C.cream, 3) + stick(69.5, 89, 0, 0.6));
   // A plate of breadsticks: 64 x 40 (look: { plate, rim } from the decor shop).
   PIZZA_ART.sticksPlate = (look) => svg(64, 40, '0 0 64 40',
     ell(32, 26, 29, 11, look.plate, 3.2) + `<ellipse cx="32" cy="26" rx="21" ry="6.5" fill="none" stroke="${look.rim}" stroke-width="2.4"/>`
@@ -658,7 +664,7 @@ const PIZZA_ART = {};
       case 'cups': b = put(inner(PIZZA_ART.drinkMachine(2)), 132, 118, 0.62, 0, -2) + [-25, 25].map(x => `<g transform="translate(${f(50 + x * 0.62 - 10.5)} 47) scale(0.62)">${inner(PIZZA_ART.cup(PIZZA_ART.CUP_LOOK))}</g>`).join('') + badge('plus'); break;
       case 'pour': b = put(inner(PIZZA_ART.drinkMachine(1)), 132, 118, 0.62, 0, -2) + `<g transform="translate(39.5 47) scale(0.62)">${inner(PIZZA_ART.cup(PIZZA_ART.CUP_LOOK))}</g>` + badge('bolt'); break;
       case 'plates': b = put(inner(PIZZA_ART.sticksPlate(PIZZA_ART.CUP_LOOK)), 64, 40, 0.95, -10, 10) + put(inner(PIZZA_ART.sticksPlate(PIZZA_ART.CUP_LOOK)), 64, 40, 0.95, 8, -12) + badge('plus'); break;
-      case 'stickSpeed': b = put(inner(PIZZA_ART.stickOven()), 132, 96, 0.6, 0, -4) + `<g transform="translate(16 32)">${stick(28, 20, -4, 0.62)}${stick(30, 10, 3, 0.62)}</g>` + badge('bolt'); break;
+      case 'stickSpeed': b = put(inner(PIZZA_ART.stickOven()), 102, 116, 0.56, 0, -4) + `<g transform="translate(22 19)">${stick(28, 20, -4, 0.62)}${stick(30, 10, 3, 0.62)}</g>` + badge('bolt'); break;
       default: b = `<g transform="translate(50 50) scale(2.1)">${TOP[id](2.4)}</g>`;
     }
     return svg(100, 100, '0 0 100 100', b);
@@ -805,8 +811,8 @@ const PIZZA_ART = {};
     add('board', A.board(), 190, 140); add('shelf', A.shelf(), 170, 92); add('shelf-radio', A.shelf(true), 170, 92); add('shelf-space', A.shelf('space'), 170, 92); add('rug', A.rug(352, 446), 352, 446);
     add('radio', A.radio(), 160, 140); add('note', A.note(), 28, 32);
     [C.tomato, C.butter, C.mint, C.sky, '#f6a05a'].forEach((c, i) => add('bulb-' + i, A.bulb(c), 16, 22));
-    add('cart', A.cart(), 272, 70); add('stickoven', A.stickOven(), 132, 96);
-    [1, 2, 3].forEach(n => add('drinks-' + n, A.drinkMachine(n), 132, 118));
+    add('cart-sticks', A.cart(276), 276, 84); add('cart-drinks', A.cart(130), 130, 84); add('stickoven', A.stickOven(), 102, 116);
+    [1, 2, 3].forEach(n => { add('drinks-' + n, A.drinkMachine(n), 132, 118); add('drinks-' + n + '-k', A.drinkMachine(n, 120), 120, 118); });
     add('heart-full', A.heart(true), 28, 26); add('heart-empty', A.heart(false), 28, 26);
     add('coin', A.coin(), 40, 40); add('star-full', A.star(true), 56, 56); add('star-empty', A.star(false), 56, 56);
     add('smoke', A.smoke(), 26, 54); add('smoke-dark', A.smoke('#8d7f76'), 26, 54);
