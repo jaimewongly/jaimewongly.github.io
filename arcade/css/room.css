@@ -5,9 +5,9 @@ html, body, button, a { touch-action: manipulation; }
   --ink: #7a4e32; --soft: #9a6e50; --cream: #fffdf8; --paper: #fbf1dd; --yel: #ffe08a; --rose: #ff7f9c;
   --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif;
   --top: calc(env(safe-area-inset-top) + 74px);   /* the top bar */
-  --below: 96px;                                  /* the buttons under the scene (and the group tabs, when there are any) */
+  --below: 100px;                                 /* the buttons under the scene (and the group tabs, when there are any) */
 }
-body:has(.rm-tabs:not([hidden])) { --below: 142px; }
+body:has(.rm-tabs:not([hidden])) { --below: 146px; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -83,12 +83,12 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 @media (orientation: landscape) and (max-height: 540px) {
   :root { --top: calc(env(safe-area-inset-top) + 60px); }
   .rm-top { padding-top: calc(env(safe-area-inset-top) + 6px); padding-bottom: 6px; max-width: none; }
-  .rm-main { max-width: none; display: flex; gap: 12px; align-items: flex-start; justify-content: flex-start; padding-left: max(16px, 6vw); }
+  .rm-main { max-width: none; display: flex; gap: 12px; align-items: flex-start; justify-content: flex-start; padding-left: max(16px, 6vw); padding-bottom: 0; }
   .rm-scene svg { width: calc((100vh - var(--top) - 12px) * var(--ar, .65)); width: calc((100dvh - var(--top) - 12px) * var(--ar, .65)); max-width: 60vw; }
   .rm-side { display: flex; flex-direction: column; min-width: 0; }
   .rm-tabs { padding-top: 0; flex-wrap: wrap; max-width: 46vw; }
-  .rm-chips { flex-direction: column; overflow-x: visible; overflow-y: auto; padding: 0 4px 6px; max-height: calc(100dvh - var(--top) - 6px); }
-  .rm-tabs:not([hidden]) + .rm-chips { max-height: calc(100dvh - var(--top) - 52px); padding-top: 8px; }
+  .rm-chips { flex-direction: column; overflow-x: visible; overflow-y: auto; padding: 0 4px 6px; max-height: calc(100dvh - var(--top) - 10px); }
+  .rm-tabs:not([hidden]) + .rm-chips { max-height: calc(100dvh - var(--top) - 56px); padding-top: 8px; }
 }
 
 /* ---------- the picker: a sheet from the bottom with a tile per option ---------- */
