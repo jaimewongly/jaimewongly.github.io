@@ -7,11 +7,16 @@ window.ART = (() => {
   const WATER = "#8fdde6";        // flat aqua
   const WATER_LINE = "#3fa9ba";   // wavy surface line
   const CREST = "#d4f6f8";        // thin pale crest just under the surface line
-  const GLASS = "#f6fbfa";        // empty tank cell
-  const GLASS_TINTS = ["#eef8f6", "#f7f2fb", "#fdf5e8", "#f0f6e9", "#eaf3fb"];
+  const GLASS = "#eef8f8";        // empty tank cell
+  // (glow-up 2026-12-25) clear aquarium glass, faintly tinted tank to tank (no more cream boxes)
+  const GLASS_TINTS = ["#e8f6f7", "#eef1fa", "#eef7ee", "#f3f0f8", "#e6f1f8"];
+  // the water's colour deepens from the surface down (one gradient per board, across the whole board)
+  const W_TOP = "#b4ecf1", W_MID = "#8fdde6", W_BOT = "#64c6d6";
+  const GRAVEL = ["#e9b4a2", "#9fd0df", "#f4e6c8", "#c7b6e6", "#d9c6ad", "#a9dcb8"];
+  let boardN = 0;
   const GRID = "#d6e6e3";         // thin lines inside a tank
   const AIR = "#c6a58c";
-  const SAND = "#f6dba2";         // the strip of sand along every tank's floor
+  const SAND = "#efd7a2";         // the strip of sand along every tank's floor
   const SAND_LINE = "#e0bd7c";
   const WEED = "#7fd0a4", WEED_2 = "#5fbb8c";
   const WOOD = "#dba873", WOOD_DARK = "#c48d58";   // the shelf frame round all the tanks
@@ -79,11 +84,11 @@ window.ART = (() => {
   };
 
   // the top square of water with its wavy surface line (also lent to a lid-full tank while it sloshes at the win)
-  const surface = (x, y, S) => {
+  const surface = (x, y, S, fill = WATER) => {
     const top = y + S * 0.2;
     const w = wavePath(x - S * 0.25, x + S * 1.25, top, S);
     const body = wavePath(x, x + S, top, S);
-    return `<path d="${body} L${x + S} ${y + S + .5} L${x} ${y + S + .5} Z" fill="${WATER}"/>` +
+    return `<path d="${body} L${x + S} ${y + S + .5} L${x} ${y + S + .5} Z" fill="${fill}"/>` +
       `<svg x="${x}" y="${y}" width="${S}" height="${S}" viewBox="${x} ${y} ${S} ${S}" overflow="hidden"><g class="wave">` +
       `<path d="${w}" transform="translate(0 ${S * 0.07})" fill="none" stroke="${CREST}" stroke-width="${S * 0.05}" stroke-linecap="round"/>` +
       `<path d="${w}" fill="none" stroke="${WATER_LINE}" stroke-width="${S * 0.05}" stroke-linecap="round"/></g></svg>`;
@@ -101,6 +106,8 @@ window.ART = (() => {
     // a steady pick for each square's decoration: the same puzzle always gets the same plants and pebbles
     const pick = (r, c, k) => { let h = Math.imul(r + 11, 73856093) ^ Math.imul(c + 7, 19349663) ^ Math.imul(k + 3, 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
     let s = "";
+    const gid = "ftw" + (++boardN), WF = `url(#${gid})`;
+    s += `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${oy}" x2="0" y2="${oy + R * S}"><stop offset="0" stop-color="${W_TOP}"/><stop offset=".45" stop-color="${W_MID}"/><stop offset="1" stop-color="${W_BOT}"/></linearGradient></defs>`;
 
     // tank colouring (greedy, so neighbouring tanks get different tints)
     let tintOf = {};
@@ -135,17 +142,19 @@ window.ART = (() => {
       const lip = open ? " top" : tank(r - 1, c) !== regions[r][c] ? " brim" : "";
       s += `<g class="wc${lip}${d !== undefined ? " rise" : ""}" data-c="${c}"${d !== undefined ? ` style="animation-delay:${d}ms"` : ""}>`;
       if (open) {
-        s += surface(x, y, S);
+        s += surface(x, y, S, WF);
       } else {
-        s += `<rect x="${x}" y="${y}" width="${S + .5}" height="${S + .5}" fill="${WATER}"/>`;
-        // a couple of still bubbles in some of the deep squares
+        s += `<rect x="${x}" y="${y}" width="${S + .5}" height="${S + .5}" fill="${WF}"/>`;
+        // a couple of still bubbles in some of the deep squares, a strand of light now and then
         if (pick(r, c, 7) % 3 === 0)
-          s += `<circle cx="${x + S * 0.7}" cy="${y + S * 0.32}" r="${S * 0.055}" fill="${BUBBLE}"/><circle cx="${x + S * 0.58}" cy="${y + S * 0.52}" r="${S * 0.035}" fill="${BUBBLE}"/>`;
+          s += `<circle cx="${x + S * 0.7}" cy="${y + S * 0.32}" r="${S * 0.055}" fill="${BUBBLE}" stroke="#ffffff" stroke-width="${S * 0.012}"/><circle cx="${x + S * 0.58}" cy="${y + S * 0.52}" r="${S * 0.035}" fill="${BUBBLE}"/><circle cx="${x + S * 0.66}" cy="${y + S * 0.12}" r="${S * 0.025}" fill="${BUBBLE}"/>`;
+        else if (pick(r, c, 7) % 5 === 1)
+          s += `<path d="M${x + S * 0.2} ${y} L${x + S * 0.36} ${y + S}" stroke="#ffffff" stroke-opacity=".22" stroke-width="${S * 0.07}"/>`;
       }
       s += `</g>`;
     }
     (opts.drain || []).forEach(([r, c]) => {
-      s += `<rect class="wc drain" x="${ox + c * S}" y="${oy + r * S}" width="${S + .5}" height="${S + .5}" fill="${WATER}"/>`;
+      s += `<rect class="wc drain" x="${ox + c * S}" y="${oy + r * S}" width="${S + .5}" height="${S + .5}" fill="${WF}"/>`;
     });
 
     // thin lines inside tanks
