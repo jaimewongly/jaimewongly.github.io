@@ -130,8 +130,8 @@
       const c = light > .35 ? t[3] : light > -.05 ? t[2] : light > -.4 ? t[1] : t[0];
       s += lf(lx, ly, a * 57.3 + (rnd() - .5) * 50, Math.max(6, r * (.2 + rnd() * .1)), c);
     }
-    // the ground under it: a soft shade where it meets the field
-    return `<path d="M${(x - r * .9).toFixed(1)},${(y + r * .78).toFixed(1)} Q${x},${(y + r * .98).toFixed(1)} ${(x + r * 1.1).toFixed(1)},${(y + r * .74).toFixed(1)}" fill="none" stroke="#3a2a1a" stroke-opacity=".18" stroke-width="${Math.max(3, r * .14).toFixed(1)}" stroke-linecap="round"/>` + s;
+    // (no separate ground arc: it floated under the bushes as a stray grey line)
+    return s;
   }
   function leafy(cx, cy, rx, ry, fill, seed = 1, dark) {
     const n = Math.max(9, Math.round((rx + ry) / 3)), pts = [];
