@@ -373,23 +373,39 @@
       `.ga-hop{animation:ga-hop .9s ease-in-out 2}@keyframes ga-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}</style></defs>` +
       // the wall reaches well up and the floor well down, for tall screens (the view grows to fit, see fit())
       (wl.kind === "panel" || wl.kind === "paint" ? `<rect y="-420" width="${VW}" height="424" fill="${wl.base}"/>` + api.wall(wl, 0, 0, VW, 400) : api.wall(wl, 0, -420, VW, 820)) + api.floor(fo, 0, 400, VW, 640) + `<rect y="388" width="${VW}" height="12" fill="${C.woodDark}" ${S(2.4)}/>` +
-      // the wash bay: a hose reel on the wall and a bucket of suds
-      `<circle cx="70" cy="120" r="36" fill="#5fa09c" ${S(2.6)}/><circle cx="70" cy="120" r="24" fill="none" stroke="#4d8c87" stroke-width="6"/><circle cx="70" cy="120" r="8" fill="#d7cfc4" ${S(2)}/>` +
-      `<path d="M70,156 C70,220 40,250 36,320" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M70,156 C70,220 40,250 36,320" fill="none" stroke="#5fa09c" stroke-width="4" stroke-linecap="round"/>` +
+      // the wash bay: an iron hose reel with a brass hub on the wall, the green hose hanging down to the floor
+      `<rect x="62" y="70" width="16" height="16" rx="3" fill="#5e5c58" ${S(1.8)}/>` +
+      `<circle cx="70" cy="122" r="38" fill="#4a4a48" ${S(2.2)}/><circle cx="70" cy="122" r="30" fill="#5d8a50" ${S(1.6)}/>` +
+      [24, 18, 12].map((r) => `<circle cx="70" cy="122" r="${r}" fill="none" stroke="#4f7a45" stroke-width="2.2"/>`).join("") +
+      `<circle cx="70" cy="122" r="9" fill="#c9a050" ${S(1.8)}/><circle cx="70" cy="122" r="3" fill="#a8823a"/><path d="M108,122 H118 V132" fill="none" stroke="#5e5c58" stroke-width="5" stroke-linecap="round"/>` +
+      `<path d="M70,160 C70,220 36,300 38,384" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M70,160 C70,220 36,300 38,384" fill="none" stroke="#5d8a50" stroke-width="4.4" stroke-linecap="round"/>` +
+      `<rect x="32" y="380" width="22" height="10" rx="2" fill="#c9a050" ${S(1.6)}/>` +
       // a bucket of suds: a handle over the top, a rim with the soapy water inside, a band round the middle
-      `<path d="M266,498 C266,462 330,462 330,498" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M266,498 C266,462 330,462 330,498" fill="none" stroke="#b7c1ce" stroke-width="3" stroke-linecap="round"/>` +
-      `<path d="M262,498 L270,552 C270,558 326,558 326,552 L334,498Z" fill="#8bafcb" ${S(2.6)}/><path d="M265,520 C280,526 316,526 331,520" fill="none" stroke="#6f94b2" stroke-width="4"/>` +
-      `<ellipse cx="298" cy="498" rx="36" ry="9" fill="#b0cde5" ${S(2.4)}/><ellipse cx="298" cy="499" rx="29" ry="5.6" fill="#98b9d3"/>` + BUBBLE(282, 495, 8) + BUBBLE(298, 491, 10) + BUBBLE(314, 495, 7) + BUBBLE(306, 486, 6) +
-      `<circle cx="266" cy="498" r="3.6" fill="#b7c1ce" ${S(1.6)}/><circle cx="330" cy="498" r="3.6" fill="#b7c1ce" ${S(1.6)}/>` +
+      `<path d="M266,498 C266,462 330,462 330,498" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M266,498 C266,462 330,462 330,498" fill="none" stroke="#a9b3bb" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M262,498 L270,552 C270,558 326,558 326,552 L334,498Z" fill="#8d98a2" ${S(2.2)}/><path d="M265,520 C280,526 316,526 331,520" fill="none" stroke="#7c8791" stroke-width="4"/>` +
+      `<ellipse cx="298" cy="498" rx="36" ry="9" fill="#a9b3bb" ${S(2.4)}/><ellipse cx="298" cy="499" rx="29" ry="5.6" fill="#7d97b5"/>` + BUBBLE(282, 495, 8) + BUBBLE(298, 491, 10) + BUBBLE(314, 495, 7) + BUBBLE(306, 486, 6) +
+      `<circle cx="266" cy="498" r="3.6" fill="#a9b3bb" ${S(1.6)}/><circle cx="330" cy="498" r="3.6" fill="#a9b3bb" ${S(1.6)}/><path d="M274,530 V548 M298,532 V552 M322,530 V548" stroke="#7c8791" stroke-width="1.6"/>` +
       // high on the wall: bunting, and the wash bay's round sign (a kart in bubbles)
-      `<path d="M-4,-70 Q195,-40 394,-70" fill="none" ${S(2)}/>` + Array.from({ length: 11 }, (_, i) => { const x = 8 + i * 37.4, y = -70 + 30 * (1 - Math.pow((x - 195) / 199, 2)) * .5; return `<path d="M${x - 10},${y} L${x + 10},${y + 1} L${x},${y + 17}Z" fill="${[pt.body, "#d7c186", "#98b9d3", "#de9bad", "#8cbc9d"][i % 5]}" ${S(1.8)}/>`; }).join("") +
-      `<circle cx="195" cy="20" r="46" fill="#a5c8d5" ${S(2.8)}/><circle cx="195" cy="20" r="38" fill="none" stroke="${WHITE}" stroke-width="3"/>` +
-      `<g transform="translate(195 44) scale(.42)">${kart(pt, 0, 0, 1, api, false)}</g>` + BUBBLE(168, -2, 7) + BUBBLE(214, -8, 9) + BUBBLE(226, 10, 5) + BUBBLE(180, -14, 4) +
+      `<path d="M8,-70 Q195,-40 382,-70" fill="none" ${S(2)}/><circle cx="8" cy="-70" r="3.4" fill="#c9a050" ${S(1.4)}/><circle cx="382" cy="-70" r="3.4" fill="#c9a050" ${S(1.4)}/>` + Array.from({ length: 9 }, (_, i) => { const x = 45.4 + i * 37.4, y = -70 + 30 * (1 - Math.pow((x - 195) / 199, 2)) * .5; const at = (u) => -70 + 30 * (1 - Math.pow((u - 195) / 199, 2)) * .5; return `<path d="M${(x - 10).toFixed(1)},${at(x - 10).toFixed(1)} L${(x + 10).toFixed(1)},${at(x + 10).toFixed(1)} L${x.toFixed(1)},${(y + 17).toFixed(1)}Z" fill="${[pt.body, "#d7c186", "#98b9d3", "#de9bad", "#8cbc9d"][i % 5]}" ${S(1.8)}/>`; }).join("") +
+      `<path d="M146,78 V-12 A50,50 0 0 1 246,-12 V78Z" fill="#8a5a3a" ${S(2.2)}/>` +
+      `<path d="M154,78 V-12 A42,42 0 0 1 238,-12 V78Z" fill="#cfe3e6"/><path d="M154,40 C180,28 212,34 238,26 V78 H154Z" fill="#9fbf98"/><path d="M154,58 C186,50 210,56 238,50 V78 H154Z" fill="#6e9a52"/>` +
+      `<path d="M168,-22 c4,-6 12,-6 14,0 c6,-1 8,6 2,7 h-16 c-4,0 -4,-6 0,-7Z" fill="#f5ecd6"/>` +
+      `<path d="M154,78 V-12 A42,42 0 0 1 238,-12 V78Z" fill="none" stroke="#74482d" stroke-width="5"/><path d="M196,-54 V78 M154,12 H238 M154,46 H238" stroke="#74482d" stroke-width="3.4"/>` +
+      `<rect x="138" y="78" width="116" height="8" rx="2" fill="#9e6c48" ${S(1.8)}/><rect x="140" y="86" width="112" height="6" fill="#74482d" ${S(1.4)}/>` +
+      `<path d="M162,64 H180 L178,78 H164Z" fill="#b87048" ${S(1.5)}/><path d="M163,64 q4,-12 9,-4 q4,-10 9,4Z" fill="#6e9a52" ${S(1.3)}/>` +
+      `<path d="M214,66 H230 L228,78 H216Z" fill="#c98a5e" ${S(1.5)}/>` + R.refined.ivy({ x: 220, y: 70, len: 40 }) + R.refined.ivy({ x: 226, y: 70, len: 26, dir: -1 }) +
+      R.refined.lightShaft({ win: { x: 154, y: -30, w: 84, h: 100 }, patch: { x: 236, y: 420, w: 120, h: 40, skew: -20 }, reduced: !live, drift: 5, shaft: .18, glow: .08 }) +
+      `<rect x="286" y="-6" width="62" height="74" rx="3" fill="#8a5a3a" ${S(2)}/><rect x="293" y="1" width="48" height="60" fill="#efe4cc" ${S(1.4)}/>` +
+      `<circle cx="317" cy="22" r="9" fill="#d4a843" ${S(1.4)}/><path d="M295,50 C306,40 326,46 339,38 V59 H295Z" fill="#7d8f55" ${S(1.3)}/><path d="M296,54 C308,47 326,52 338,46" fill="none" stroke="#4a4a48" stroke-width="3"/>` +
+      R.refined.dimCorner({ side: "left", w: 70, foot: 30, h: 980, top: -420 }) +
       // a peg rail with the wash things hung up: a big yellow sponge and a soft chamois for the shine
+      `<g transform="translate(30 34)">` +
       `<rect x="196" y="96" width="132" height="14" rx="5" fill="${C.wood}" ${S(2.4)}/><circle cx="232" cy="103" r="4" fill="${C.woodDark}" ${S(1.6)}/><circle cx="292" cy="103" r="4" fill="${C.woodDark}" ${S(1.6)}/>` +
       `<path d="M232,106 V116" ${S(2)}/><rect x="212" y="114" width="40" height="30" rx="9" fill="#cfb670" ${S(2.4)}/><ellipse cx="224" cy="124" rx="3.4" ry="2.6" fill="#b89f58"/><ellipse cx="240" cy="132" rx="4" ry="3" fill="#b89f58"/><ellipse cx="236" cy="121" rx="2.6" ry="2" fill="#b89f58"/>` +
       `<path d="M292,106 V114" ${S(2)}/><path d="M276,114 H308 C310,130 306,146 310,158 C304,154 300,160 294,156 C288,160 284,154 278,158 C280,146 274,130 276,114Z" fill="#cdb994" ${S(2.4)}/><path d="M284,122 C286,134 284,144 286,152 M300,122 C298,134 300,144 299,152" fill="none" stroke="#b8a181" stroke-width="2" stroke-linecap="round"/>` +
-      `<ellipse cx="${KX}" cy="${KY + 6}" rx="190" ry="14" fill="#8bb6cb" opacity=".5"/>` +
+      `</g>` +
+      `<ellipse cx="${KX}" cy="${KY + 8}" rx="186" ry="15" fill="#4f6688" opacity=".22"/><ellipse cx="${KX}" cy="${KY + 6}" rx="150" ry="9" fill="#5a3e2a" opacity=".16"/>` +
+      `<rect x="60" y="500" width="46" height="16" rx="3" fill="#5e5c58" ${S(1.6)}/><path d="M68,503 V513 M76,503 V513 M84,503 V513 M92,503 V513 M100,503 V513" stroke="#4a4a48" stroke-width="2"/>` +
       `<g id="ga-kart"><g id="ga-kartin">${kart(pt, KX, KY, KK, api, false, rider)}<g id="ga-mud"></g><g id="ga-suds"></g><g id="ga-spark"></g></g></g><g id="ga-fx"></g></svg>`;
     host.el.innerHTML = `<div class="ga-stage" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><div class="ga-box" style="box-sizing:border-box;border:3px solid ${INK};border-radius:22px;overflow:hidden;background:#e6d2b4">${svg}</div></div>` +
       `<div style="display:flex;justify-content:center;gap:8px;padding-bottom:4px">` + TOOLS.map((t) => `<button type="button" class="rm-tab" data-tool="${t.id}" style="height:48px;padding:0 14px 0 6px;font-size:16px;display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true">${t.icon(15, 15)}</svg>${t.name}</button>`).join("") + `</div>`;
