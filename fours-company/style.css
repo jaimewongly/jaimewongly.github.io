@@ -488,15 +488,27 @@ html { background: url("img/wall.svg") 0 0 / 120px 120px repeat, #fbebd6; }
 .stage svg { display: block; width: 100%; height: auto; overflow: visible; }
 #picker:not([hidden]) ~ .stage { margin-top: 28px; }
 .st-bob, .st-note, .st-fl, .st-candle, .st-halo { transform-box: fill-box; }
-.st-bob { transform-origin: 50% 100%; animation: tapalong 1.05s ease-in-out infinite; }
+/* the band's tempo comes from music.js (--jazz-beat, about 0.58 s); Lenteja taps along and the notes drift only while
+   the music plays (html.jazz-on), and when she sings (html.jazz-sing) she bobs on the eighths and notes float from her */
+.st-bob { transform-origin: 50% 100%; animation: tapalong calc(var(--jazz-beat, .577s) * 2) ease-in-out infinite paused; }
+.jazz-on .st-bob { animation-play-state: running; }
+.st-sing, .st-vn { transform-box: fill-box; }
+.st-sing { transform-origin: 50% 100%; }
+.jazz-sing .st-sing { animation: sing var(--jazz-beat, .577s) ease-in-out infinite; }
+@keyframes sing { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-3px) scale(.98, 1.03); } 60% { transform: translateY(0) scale(1.02, .98); } }
+.st-vn { opacity: 0; }
+.jazz-sing .st-vn { animation: vox calc(var(--jazz-beat, .577s) * 3) ease-out infinite; }
+.jazz-sing .st-vn.v2 { animation-delay: var(--jazz-beat, .577s); } .jazz-sing .st-vn.v3 { animation-delay: calc(var(--jazz-beat, .577s) * 2); }
+@keyframes vox { 0% { opacity: 0; transform: translate(0, 4px) scale(.7) rotate(-8deg); } 20% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(0, -26px) scale(1) rotate(8deg); } }
 @keyframes tapalong { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2.5px) rotate(-2deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-2.5px) rotate(2deg); } }
 .st-friend { transform-box: fill-box; transform-origin: 50% 100%; }
 .st-friend.cheer { animation: cheer .75s cubic-bezier(.3, 1.4, .5, 1) 1; }
 @keyframes cheer { 0%, 100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-14px) scale(1.04); } 65% { transform: translateY(0) scale(.98, 1.02); } }
 .st-friend.hmm { animation: hmm 1s ease-in-out 1; }
 @keyframes hmm { 0%, 100% { transform: rotate(0); } 20%, 75% { transform: rotate(-7deg); } }
-.st-note { opacity: 0; animation: drift 4.2s ease-out infinite; }
-.st-note.n2 { animation-delay: 1.4s; } .st-note.n3 { animation-delay: 2.8s; }
+.st-note { opacity: 0; animation: drift calc(var(--jazz-beat, .577s) * 6) ease-out infinite paused; }
+.jazz-on .st-note, .stage.burst .st-note { animation-play-state: running; }
+.st-note.n2 { animation-delay: calc(var(--jazz-beat, .577s) * 2); } .st-note.n3 { animation-delay: calc(var(--jazz-beat, .577s) * 4); }
 .stage.burst .st-note { animation-duration: 1.4s; }
 @keyframes drift { 0% { opacity: 0; transform: translate(0, 6px) rotate(-6deg); } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -34px) rotate(8deg); } }
 .st-fl { animation: glowpulse 2.4s ease-in-out infinite; }
@@ -504,6 +516,6 @@ html { background: url("img/wall.svg") 0 0 / 120px 120px repeat, #fbebd6; }
 @keyframes glowpulse { 0%, 100% { opacity: .2; } 50% { opacity: .4; } }
 .st-candle { transform-origin: 50% 100%; animation: flicker 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .st-bob, .st-note, .st-fl, .st-candle, .st-friend.cheer, .st-friend.hmm, .lamp .fl, .lamp.out.puff .sm, .group-bar.fresh::before { animation: none; }
+  .st-bob, .st-note, .st-fl, .st-candle, .st-friend.cheer, .jazz-sing .st-sing, .jazz-sing .st-vn, .st-friend.hmm, .lamp .fl, .lamp.out.puff .sm, .group-bar.fresh::before { animation: none; }
   .st-note { opacity: 0; }
 }
