@@ -30,54 +30,170 @@ const DOUGH_TIME = { 1: 1.5, 2: 2.2, 4: 3 };   // seconds for the dough maker, b
 //   listed twice is ordered twice as often), tops = how many toppings (min, max), patience = seconds of
 //   waiting, goal = coins for three stars, rush = a crowd arrives halfway, critic = the food critic visits.
 const LEVEL_OFF = 16;
-const TUTOR_TIPS = ['Tap ¼ on the dough maker to start the first pizza!', 'Every tap happens right away: roll the next dough while one bakes!',
-  'An oven holds four quarters: bake two pizzas at once!', 'Whole pizzas pay the most, but take the longest.'];
+// The first four days bring the kitchen in a piece at a time (quicker than most cooking games do): day 1 is plain
+// pizzas and drinks, day 2 adds toppings, day 3 the breadsticks, and from day 4 orders can be up to three things.
+const TUTOR_TIPS = ['Tap ¼ on the dough maker for a pizza, and the drink machine for a drink!',
+  'New today: toppings! Set the dough on a table, then tap what they asked for.',
+  'New today: breadsticks! Tap the little oven: they plate themselves.',
+  'From today, an order can be up to three things. Tap the customer to hand over all that\'s ready!'];
 const DAY_TIPS = ['Happy customers in a row make a Hot Streak!', 'New toppings from the shop make orders pay more.',
-  'Keep an eye on the ovens: a burnt pizza goes in the bin.', 'Dough and pizzas can wait on the warming rack: nothing burns there.', 'A little busier than yesterday. You\'ve got this, Lion!'];
+  'Keep an eye on the ovens: a burnt pizza goes in the bin.', 'Dough and pizzas can wait on the warming rack: nothing burns there.', 'A little busier than yesterday. You\'ve got this, Lion!',
+  'Every tap happens right away: roll the next dough while one bakes!', 'An oven holds four quarters: bake two pizzas at once!',
+  'Pour drinks before they\'re asked for: a full cup waits happily.', 'Breadsticks never burn: keep the little oven going.'];
 const DAY_NAMES = ['Lunch Crowd', 'Rainy Day', 'Picnic Party', 'Market Day', 'Sunny Saturday', 'Movie Night', 'Game Night', 'Garden Party', 'Sleepover Supper', 'Harvest Fair'];
+
+// Drinks and breadsticks: what they pay, and how long they take (before upgrades).
+const DRINK_PRICE = 3, STICKS_PRICE = 4;
+const POUR_TIMES = [2.6, 1.8, 1.1];       // seconds to fill a cup, by Quick Pour level
+const STICK_TIMES = [6, 4.2, 2.8];        // seconds to bake a tray of breadsticks, by Speedy Breadsticks level
+
+// What a day's orders can hold, by the day you're on (n) and how busy it is (level):
+// drinks every day, toppings from day 2, breadsticks from day 3; up to two things on days 1-3, up to three after.
+function dayMenu(level, n) {
+  const L = Math.max(1, Math.round(level) || 1);
+  const items = n <= 3 ? [1, 2] : [1, 3];
+  // how often an order has 1, 2 or 3 things in it
+  const weights = n <= 3 ? [0.6, 0.4, 0] : L <= 7 ? [0.35, 0.4, 0.25] : [0.25, 0.4, 0.35];
+  return { drinks: true, toppings: n >= 2, sticks: n >= 3, items, weights, pizza: 0.8 };
+}
+
 function dayPlan(level, n) {
   const L = Math.max(1, Math.round(level) || 1), k = L - 1, r1 = (x) => Math.round(x * 10) / 10;
   n = n || L;
-  const mid = Math.max(5, 10 * Math.pow(0.945, k));
+  const menu = dayMenu(L, n);
+  // bigger orders come a little further apart
+  const items = menu.weights.reduce((a, w, i) => a + w * (i + 1), 0);
+  const mid = Math.max(5, 10 * Math.pow(0.945, k)) * (1 + 0.1 * (items - 1));
   const p = {
-    n, level: L,
+    n, level: L, menu,
     dur: Math.min(150, 75 + 5 * k),
     every: [r1(mid * 0.87), r1(mid * 1.13)],
     sizes: L === 1 ? [1] : L <= 3 ? [1, 2] : L <= 9 ? [1, 2, 4] : [1, 2, 2, 4, 4],
-    tops: L <= 2 ? [1, 1] : L <= 5 ? [1, 2] : L <= 9 ? [1, 3] : [2, 3],
+    tops: !menu.toppings ? [0, 0] : L <= 2 ? [1, 1] : L <= 5 ? [1, 2] : L <= 9 ? [1, 3] : [2, 3],
     patience: Math.round(Math.max(34, 64 * Math.pow(0.95, k))),
     rush: L >= 5 && L % 3 === 2,
     critic: L >= 10 && L % 5 === 0,
   };
   // the goal: a share of what a full day's customers would pay with good tips (most of it on day 1, a bit over
-  // half later on). An order pays its price (the size, plus one for each topping), about as much again as a tip
-  // when it's quick, and a little more on a Hot Streak.
-  const price = p.sizes.reduce((a, s) => a + SIZE_PRICE[s], 0) / p.sizes.length + (p.tops[0] + p.tops[1]) / 2;
+  // half later on). An order pays its price (a pizza's size and one for each topping, plus each drink and each
+  // plate of breadsticks), about as much again as a tip when it's quick, and a little more on a Hot Streak.
+  const pizza = p.sizes.reduce((a, s) => a + SIZE_PRICE[s], 0) / p.sizes.length + (p.tops[0] + p.tops[1]) / 2;
+  const pizzas = Math.min(1, menu.pizza), extras = items - pizzas, side = menu.sticks ? (DRINK_PRICE + STICKS_PRICE) / 2 : DRINK_PRICE;
+  const price = pizzas * pizza + extras * side;
   p.goal = Math.max(35, Math.round(p.dur / mid * (p.rush ? 1.1 : 1) * (price * 1.6 + 4) * Math.max(0.6, 0.8 - 0.02 * k) / 5) * 5);
-  p.title = L === 1 ? 'Grand Opening' : L === 2 ? 'Second Helpings' : p.critic && p.rush ? 'Big Cheese Day' : p.critic ? 'The Food Critic'
+  p.title = L === 1 && n === 1 ? 'Grand Opening' : n === 2 ? 'Second Helpings' : p.critic && p.rush ? 'Big Cheese Day' : p.critic ? 'The Food Critic'
     : p.rush ? (L % 2 ? 'Rush Hour' : 'Pizza Festival') : DAY_NAMES[n % DAY_NAMES.length];
-  p.tip = L <= 4 ? TUTOR_TIPS[L - 1] : p.critic ? 'A food critic visits today: impatient, but tips big!'
+  p.tip = n <= 4 ? TUTOR_TIPS[n - 1] : p.critic ? 'A food critic visits today: impatient, but tips big!'
     : p.rush ? 'Halfway through, a crowd arrives. Get ready!' : DAY_TIPS[n % DAY_TIPS.length];
   return p;
 }
 
 // Shop items. levels = how many times it can be bought; prices per level.
-// tab: 'kitchen' (equipment), 'decor' (cozy things for customers) or 'menu' (toppings).
+// tab: 'kitchen' (equipment), 'sides' (the drink machine and the breadstick oven), 'cozy' (cozy things for
+// customers) or 'menu' (toppings). (The ovens, dough boards and tables stop at three: the kitchen is full.)
 const UPGRADES = [
   { id: 'oven', tab: 'kitchen', name: 'More Ovens', icon: 'ovenplus', prices: [150, 400], desc: ['A second oven: bake more at once.', 'A third oven!'] },
-  { id: 'ovenSpeed', tab: 'kitchen', name: 'Hotter Ovens', icon: 'ovenspeed', prices: [120, 300], desc: ['Quick ovens: bake in 4.5 seconds.', 'Super ovens: bake in 2.5 seconds.'] },
+  { id: 'ovenSpeed', tab: 'kitchen', name: 'Hotter Ovens', icon: 'ovenspeed', prices: [120, 300, 700], desc: ['Quick ovens: bake in 4.5 seconds.', 'Super ovens: bake in 2.5 seconds.', 'Blazing ovens: bake in 1.6 seconds!'] },
+  { id: 'ovenBell', tab: 'kitchen', name: 'Oven Timer', icon: 'ovenbell', prices: [350], desc: ['A baked pizza waits twice as long before it burns.'] },
   { id: 'dough', tab: 'kitchen', name: 'More Dough Makers', icon: 'doughplus', prices: [120, 300], desc: ['A second dough maker.', 'A third dough maker!'] },
-  { id: 'doughSpeed', tab: 'kitchen', name: 'Speedy Dough', icon: 'doughspeed', prices: [100, 250], desc: ['Dough comes out 30% faster.', 'Dough comes out twice as fast.'] },
+  { id: 'doughSpeed', tab: 'kitchen', name: 'Speedy Dough', icon: 'doughspeed', prices: [100, 250, 550], desc: ['Dough comes out 30% faster.', 'Dough comes out twice as fast.', 'Dough comes out three times as fast!'] },
   { id: 'table', tab: 'kitchen', name: 'More Tables', icon: 'table', prices: [100, 250], desc: ['A second topping table.', 'A third topping table!'] },
-  { id: 'topSpeed', tab: 'kitchen', name: 'Speedy Toppings', icon: 'topspeed', prices: [90, 220], desc: ['Bigger scoops: topping is 35% faster.', 'Topping pro: topping is three times as fast.'] },
+  { id: 'topSpeed', tab: 'kitchen', name: 'Speedy Toppings', icon: 'topspeed', prices: [90, 220, 500], desc: ['Bigger scoops: topping is 35% faster.', 'Topping pro: topping is three times as fast.', 'Topping star: toppings land almost at once!'] },
   { id: 'tray', tab: 'kitchen', name: 'Serving Tray', icon: 'tray', prices: [200], desc: ['Carry two pizzas at once.'] },
-  { id: 'chairs', tab: 'decor', name: 'Cozy Radio', icon: 'radio', prices: [150], desc: ['Cozy tunes: a fuller band plays, and customers wait 20% longer.'] },
-  { id: 'lights', tab: 'decor', name: 'Fairy Lights', icon: 'lights', prices: [120], desc: ['Cozy decor: tips are 15% bigger.'] },
+  { id: 'cups', tab: 'sides', name: 'More Cups', icon: 'cups', prices: [150, 400], desc: ['A second cup under the drink machine.', 'A third cup!'] },
+  { id: 'pour', tab: 'sides', name: 'Quick Pour', icon: 'pour', prices: [120, 350], desc: ['Drinks pour 30% faster.', 'Drinks pour more than twice as fast.'] },
+  { id: 'plates', tab: 'sides', name: 'Breadstick Tray', icon: 'plates', prices: [180, 450], desc: ['A bigger tray: each bake fills two plates.', 'The biggest tray: each bake fills three plates!'] },
+  { id: 'stickSpeed', tab: 'sides', name: 'Speedy Breadsticks', icon: 'stickspeed', prices: [140, 380], desc: ['Breadsticks bake 30% faster.', 'Breadsticks bake twice as fast.'] },
+  { id: 'chairs', tab: 'cozy', name: 'Cozy Radio', icon: 'radio', prices: [150, 400], desc: ['Cozy tunes: a fuller band plays, and customers wait 20% longer.', 'Comfy tunes: customers wait 35% longer.'] },
+  { id: 'lights', tab: 'cozy', name: 'Fairy Lights', icon: 'lights', prices: [120, 450], desc: ['Cozy decor: tips are 15% bigger.', 'Twinkly decor: tips are 30% bigger.'] },
   { id: 'olive', tab: 'menu', name: 'Olives', icon: 'olive', prices: [80], topping: true, desc: ['New topping! Orders with it pay more.'] },
   { id: 'pepper', tab: 'menu', name: 'Green Peppers', icon: 'pepper', prices: [100], topping: true, desc: ['New topping! Orders with it pay more.'] },
   { id: 'pineapple', tab: 'menu', name: 'Pineapple', icon: 'pineapple', prices: [140], topping: true, desc: ['New topping! A fancy (and famous) choice.'] },
   { id: 'basil', tab: 'menu', name: 'Fresh Basil', icon: 'basil', prices: [180], topping: true, desc: ['New topping! The fanciest one.'] },
 ];
+
+// The decor shop: things that make the pizzeria yours. They only change how it looks (nothing plays any
+// differently), they're bought once with the day's coins, and anything bought can be swapped in and out freely.
+// The first look in each group is the one the pizzeria always had, and it's free.
+// look ids are short and stay the same forever (they're saved).
+const DECOR = [
+  { id: 'floor', name: 'Floor', chip: 'Floor', looks: [
+    { id: 'peach', name: 'Peach tiles', price: 0, floor: '#f9e4cb', line: '#f2d8ba', dot: '#eea698' },
+    { id: 'mint', name: 'Mint tiles', price: 250, floor: '#e2f1e2', line: '#cfe5cf', dot: '#9bd583' },
+    { id: 'sky', name: 'Sky tiles', price: 250, floor: '#e3eef8', line: '#d0e1f0', dot: '#9cc9ea' },
+    { id: 'lilac', name: 'Lilac tiles', price: 300, floor: '#efe6f6', line: '#e1d4ee', dot: '#c9a8e0' },
+  ] },
+  { id: 'wall', name: 'Walls', chip: 'Walls', looks: [
+    { id: 'butter', name: 'Butter', price: 0, wall: '#fdeccb', band: '#fff6e4', tile: '#ecd4a6' },
+    { id: 'rose', name: 'Rose', price: 300, wall: '#fbdcd6', band: '#fff0ec', tile: '#f1c2b8' },
+    { id: 'mint', name: 'Mint', price: 300, wall: '#dcefdf', band: '#f0faf1', tile: '#bfdcc4' },
+    { id: 'sky', name: 'Sky', price: 300, wall: '#dbe9f6', band: '#eff6fc', tile: '#bdd5ea' },
+  ] },
+  { id: 'rug', name: 'Rug', chip: 'Rug', looks: [
+    { id: 'sage', name: 'Sage rug', price: 0 },
+    { id: 'dots', name: 'Rosy dots', price: 200 },
+    { id: 'hearts', name: 'Sky hearts', price: 250 },
+    { id: 'flowers', name: 'Butter daisies', price: 300 },
+  ] },
+  { id: 'cloth', name: 'Counter cloth', chip: 'Cloth', looks: [
+    { id: 'none', name: 'Bare wood', price: 0 },
+    { id: 'tomato', name: 'Tomato scallops', price: 200 },
+    { id: 'mint', name: 'Mint dots', price: 250 },
+    { id: 'lace', name: 'Cream lace', price: 300 },
+  ] },
+  { id: 'board', name: 'Menu board', chip: 'Menu', looks: [
+    { id: 'chalk', name: 'Green chalk', price: 0 },
+    { id: 'navy', name: 'Night chalk', price: 200 },
+    { id: 'cream', name: 'Cream card', price: 250 },
+    { id: 'rose', name: 'Rose board', price: 250 },
+  ] },
+  { id: 'sign', name: 'Sign', chip: 'Sign', looks: [
+    { id: 'plain', name: 'Little sign', price: 0 },
+    { id: 'star', name: 'Gold star', price: 250 },
+    { id: 'slice', name: 'Pizza slice', price: 350 },
+    { id: 'heart', name: 'Big heart', price: 300 },
+  ] },
+  { id: 'plant', name: 'Plants', chip: 'Plants', looks: [
+    { id: 'basil', name: 'Basil pot', price: 0 },
+    { id: 'fern', name: 'Fern', price: 200 },
+    { id: 'tulips', name: 'Tulips', price: 250 },
+    { id: 'lemon', name: 'Lemon tree', price: 400 },
+  ] },
+  { id: 'bulbs', name: 'Light colours', chip: 'Lights', looks: [
+    { id: 'rainbow', name: 'Rainbow', price: 0, cols: ['#e5534b', '#ffd166', '#8fd3bd', '#9cc9ea', '#f6a05a'] },
+    { id: 'gold', name: 'Warm gold', price: 200, cols: ['#ffd166', '#f6c35a', '#ffe19a', '#f6a05a', '#ffd166'] },
+    { id: 'pastel', name: 'Pastels', price: 250, cols: ['#f8b3a6', '#c9a8e0', '#c9eadd', '#cfe3f6', '#ffe7a8'] },
+    { id: 'pizza', name: 'Pizza party', price: 250, cols: ['#e5534b', '#ffd466', '#6fbf73', '#ffd466', '#e5534b'] },
+  ] },
+  { id: 'cups', name: 'Cups & plates', chip: 'Cups', looks: [
+    { id: 'cream', name: 'Cream', price: 0, cup: '#fffaf3', band: '#e5534b', plate: '#fffaf3', rim: '#e5534b' },
+    { id: 'sky', name: 'Sky', price: 200, cup: '#d9ebf8', band: '#7fb0d6', plate: '#eef6fc', rim: '#7fb0d6' },
+    { id: 'mint', name: 'Mint', price: 200, cup: '#dcf1e6', band: '#72bea5', plate: '#effaf4', rim: '#72bea5' },
+    { id: 'gold', name: 'Gold rim', price: 350, cup: '#fff4d6', band: '#eeb23c', plate: '#fffaf0', rim: '#eeb23c' },
+  ] },
+  { id: 'hat', name: 'Lion\'s hat', chip: 'Hat', chef: true, looks: [
+    { id: 'toque', name: 'Chef\'s hat', price: 0 },
+    { id: 'tall', name: 'Tall star hat', price: 300 },
+    { id: 'beret', name: 'Beret', price: 300 },
+    { id: 'bandana', name: 'Bandana', price: 250 },
+    { id: 'cowboy', name: 'Cowboy hat', price: 400 },
+  ] },
+  { id: 'apron', name: 'Lion\'s apron', chip: 'Apron', chef: true, looks: [
+    { id: 'cream', name: 'Cream', price: 0, fill: '#fffaf3', trim: '#dfd2b6', heart: '#e5534b' },
+    { id: 'tomato', name: 'Tomato', price: 250, fill: '#f08a80', trim: '#c9433c', heart: '#fffaf3' },
+    { id: 'mint', name: 'Mint', price: 250, fill: '#c9eadd', trim: '#72bea5', heart: '#e5534b' },
+    { id: 'sky', name: 'Sky', price: 250, fill: '#cfe3f6', trim: '#7fb0d6', heart: '#ffd166' },
+    { id: 'denim', name: 'Denim', price: 350, fill: '#7f9fc6', trim: '#5f7fa8', heart: '#ffd166' },
+  ] },
+];
+// The look in use for a group (or the free first one), as its data. DECOR_PREVIEW holds a look being tried on in
+// the decor shop (shown, not bought).
+const DECOR_PREVIEW = {};
+function decorLook(group) {
+  const G = DECOR.find(g => g.id === group);
+  const id = DECOR_PREVIEW[group] || (typeof Save !== 'undefined' && Save.decorOn(group)) || G.looks[0].id;
+  return G.looks.find(l => l.id === id) || G.looks[0];
+}
 
 const HAPPY_LINES = ['Yum! Perfect!', 'Wow, just like I dreamed!', 'Best pizza in town!', 'Mmm, so cheesy!', 'You\'re a pizza star!'];
 const OK_LINES = ['Pretty tasty, thanks!', 'Yum, not bad at all!', 'Nice, thank you!', 'Mmm, good pizza!'];

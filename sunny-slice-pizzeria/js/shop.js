@@ -1,11 +1,15 @@
-// Spend coins on kitchen upgrades and new toppings.
+// Spend coins on kitchen upgrades, the side counter, cozy things and new toppings. (The decor shop, for looks,
+// is in the kitchen between days: the Decor tab here points the way.)
 
-const SHOP_TABS = [['kitchen', 'Kitchen'], ['decor', 'Decor'], ['menu', 'Toppings']];
+const SHOP_TABS = [['kitchen', 'Kitchen'], ['sides', 'Drinks & Sides'], ['cozy', 'Cozy'], ['menu', 'Toppings'], ['decor', 'Decor']];
 
 class ShopScene extends Phaser.Scene {
   constructor() { super('Shop'); }
 
-  init(data) { this.back = (data && data.back) || 'Title'; this.backData = data && data.backData; this.tab = (data && data.tab) || 'kitchen'; }
+  init(data) {
+    this.back = (data && data.back) || 'Title'; this.backData = data && data.backData;
+    this.tab = (data && data.tab) || 'kitchen';
+  }
   restartData() { return { back: this.back, backData: this.backData, tab: this.tab }; }
 
   // shop icons, drawn from the same art as the kitchen (js/pizza-art.js)
@@ -18,6 +22,12 @@ class ShopScene extends Phaser.Scene {
       const url = URL.createObjectURL(new Blob([PIZZA_ART.icon(u.id)], { type: 'image/svg+xml' }));
       this.load.svg(key, url, { width: Math.round(100 * R), height: Math.round(100 * R) });
     });
+    [['floor', 'mint'], ['rug', 'hearts'], ['sign', 'slice'], ['hat', 'cowboy'], ['plant', 'tulips']].forEach(([gid, lid]) => {
+      const key = 'sw-' + gid + '-' + lid;
+      if (this.textures.exists(key)) return;
+      const look = DECOR.find(q => q.id === gid).looks.find(l => l.id === lid);
+      this.load.svg(key, URL.createObjectURL(new Blob([PIZZA_ART.decorSwatch(gid, look)], { type: 'image/svg+xml' })), { width: Math.round(100 * R), height: Math.round(100 * R) });
+    });
   }
 
   create() {
@@ -29,10 +39,15 @@ class ShopScene extends Phaser.Scene {
 
     addButton(this, 84, 50, 138, 56, '‹ Back', { size: 26, onClick: () => goTo(this, this.back, this.backData) });
     this.pill = addCoinPill(this, W - 110, 50);
-    addText(this, portrait ? W / 2 : 340, portrait ? 130 : 50, 'Kitchen Shop', 48, THEME.ink, { fontStyle: '600' }).setOrigin(0.5);
+    addText(this, portrait ? W / 2 : 640, portrait ? 130 : 50, 'Kitchen Shop', 48, THEME.ink, { fontStyle: '600' }).setOrigin(0.5);
 
-    this.tabs = SHOP_TABS.map(([id, label], i) =>
-      addButton(this, (portrait ? W / 2 - 180 : 640) + i * (portrait ? 180 : 176), portrait ? 200 : 50, 164, 54, label, { size: 24, onClick: () => { this.tab = id; this.drawCards(); } }));
+    // the tabs, in a row under the heading
+    const tw = portrait ? [118, 150, 104, 124, 110] : [176, 230, 150, 176, 150], tg = portrait ? 8 : 14;
+    const tl = W / 2 - (tw.reduce((a, b) => a + b, 0) + tg * (tw.length - 1)) / 2;
+    this.tabs = SHOP_TABS.map(([id, label], i) => {
+      const x = tl + tw.slice(0, i).reduce((a, b) => a + b + tg, 0) + tw[i] / 2;
+      return addButton(this, x, portrait ? 200 : 124, tw[i], 54, label, { size: portrait ? 20 : 24, onClick: () => { this.tab = id; this.drawCards(); } });
+    });
     this.cards = this.add.container(0, 0);
     this.drawCards();
   }
@@ -41,9 +56,10 @@ class ShopScene extends Phaser.Scene {
     this.cards.removeAll(true);
     this.tabs.forEach((b, i) => { const on = SHOP_TABS[i][0] === this.tab; b.look(on ? 'go' : 'plain'); });
     const { portrait, W } = this;
+    if (this.tab === 'decor') return this.decorCard();
     const cols = portrait ? 2 : 3;
-    const cw = portrait ? 332 : 392, ch = portrait ? 196 : 180, gap = portrait ? 16 : 18;
-    const top = portrait ? 250 : 108;
+    const cw = portrait ? 332 : 392, ch = portrait ? 196 : 166, gap = portrait ? 16 : 14;
+    const top = portrait ? 250 : 168;
     const left = (W - (cols * cw + (cols - 1) * gap)) / 2;
     const list = UPGRADES.filter(u => u.tab === this.tab), odd = list.length % cols;
     list.forEach((u, i) => {
@@ -52,6 +68,24 @@ class ShopScene extends Phaser.Scene {
       const x = left + shift + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap);
       this.card(u, x, y, cw, ch);
     });
+  }
+
+  // The Decor tab: the decor shop is in the kitchen itself, between days, so the looks can be tried on in place.
+  decorCard() {
+    const { W, portrait } = this, w = portrait ? 620 : 760, h = 330, x = W / 2 - w / 2, y = portrait ? 270 : 196;
+    const g = this.add.graphics();
+    drawCard(g, x, y, w, h, { r: 24 });
+    this.cards.add(g);
+    const pics = [['floor', 'mint'], ['rug', 'hearts'], ['sign', 'slice'], ['hat', 'cowboy'], ['plant', 'tulips']];
+    pics.forEach(([gid, lid], i) => {
+      const k = 'sw-' + gid + '-' + lid;
+      if (this.textures.exists(k)) this.cards.add(this.add.image(W / 2 + (i - 2) * 118, y + 86, k).setDisplaySize(100, 100));
+    });
+    this.cards.add(addText(this, W / 2, y + 170, 'Make the pizzeria yours!', 32, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
+    this.cards.add(addText(this, W / 2, y + 214, 'Floors, walls, rugs, signs, plants, cups, and hats and aprons for Lion.\nTry them on in the kitchen, between days.', 20, THEME.ink, { align: 'center', lineSpacing: 3 }).setOrigin(0.5));
+    const run = Save.run();
+    this.cards.add(addButton(this, W / 2, y + h - 40, 300, 58, 'Decorate ›', { size: 26, kind: 'go',
+      onClick: () => goTo(this, 'Kitchen', { day: run.day, level: run.level, mode: 'upgrade', decor: { cat: 'floor', preview: null } }) }));
   }
 
   card(u, x, y, w, h) {
