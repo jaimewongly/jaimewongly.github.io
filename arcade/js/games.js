@@ -651,7 +651,11 @@ window.ARCADE_GAMES = [
       const b = d && d.best && typeof d.best === "object" ? d.best.r15 : 0;
       return { stats: [typeof b === "number" && b > 0 && `Best ${b} shots`, st && `${st} trick shot${st === 1 ? "" : "s"}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
-    read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
+    read(s) {   // endless only since 2026-12-27: puzzles served are counted in wins (an older save not yet opened: its orders and endless ones)
+      const d = s.json("cakestacks:v1") || {};
+      const n = d.wins != null ? +d.wins || 0 : s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) + s.vals(d.endless).reduce((a, v) => a + (+v || 0), 0);
+      return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] };
+    } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],
     read: (s) => (s.json("masyu-v1"), { stats: [] }) },
   { id: "slitherlink", name: "Choo-Choo Circuit", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Lay one loop of track around the numbers.", color: "#b5e3d3", tags: ["puzzle"],

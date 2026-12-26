@@ -6,7 +6,7 @@ Fill the counter with cakes 1 to N tiers tall, one of each size in every row and
 
 Play it at https://jaimewongly.github.io/cake-stacks/
 
-- Orders (50 numbered puzzles per size and difficulty), Daily and Endless
+- Endless only (house rule, 2026-12-27: games that make their own puzzles have no levels or daily): pick a size and a difficulty, and a fresh puzzle is baked every time
 - 4×4, 5×5 and 6×6, Easy, Medium and Hard; every puzzle is generated and checked by a solver to have exactly one answer
 - Notes, Undo, Hint, Restart; progress saves on the device and it plays offline
 
