@@ -571,7 +571,7 @@
     `<path d="M-16,-34 C-12,-40 12,-40 16,-34Z" fill="#c98a5a" ${S(1.5)}/><ellipse cx="-4" cy="-38" rx="6" ry="2.2" fill="#9a5a38" ${S(1.2)}/>` +
     // the spout: from low on the body, long and thin, to the rose
     `<path d="M18,-12 L44,-46 L47,-43 L22,-6Z" fill="#b87048" ${S(1.5)}/><path d="M20,-10 L45,-44" stroke="#d49a70" stroke-width="1" stroke-opacity=".8"/>` +
-    `<g transform="translate(46 -45) rotate(37)"><path d="M-3,-2 H3 L6,-7 H-6Z" fill="#c9a050" ${S(1.2)}/><ellipse cx="0" cy="-7.5" rx="6.5" ry="2.4" fill="#e0c27a" ${S(1.2)}/><path d="M-3.5,-7.5 H3.5 M0,-9 V-6" stroke="#a8823a" stroke-width=".9"/></g>` +
+    `<g transform="translate(43.8 -42.2) rotate(37)"><path d="M-3,-2 H3 L6,-7 H-6Z" fill="#c9a050" ${S(1.2)}/><ellipse cx="0" cy="-7.5" rx="6.5" ry="2.4" fill="#e0c27a" ${S(1.2)}/><path d="M-3.5,-7.5 H3.5 M0,-9 V-6" stroke="#a8823a" stroke-width=".9"/></g>` +
     // the handle arching over the top to the back, a double line for depth
     `<path d="M-14,-36 C-14,-56 14,-58 16,-36" fill="none" ${S(5.6)}/><path d="M-14,-36 C-14,-56 14,-58 16,-36" fill="none" stroke="#b87048" stroke-width="3"/><path d="M-12,-40 C-11,-52 10,-54 13,-40" fill="none" stroke="#d49a70" stroke-width="1" stroke-opacity=".8"/>` +
     `<path d="M-20,-24 C-30,-24 -30,-8 -20,-8" fill="none" ${S(5)}/><path d="M-20,-24 C-30,-24 -30,-8 -20,-8" fill="none" stroke="#b87048" stroke-width="2.4"/>`;
@@ -700,7 +700,7 @@
       // the pot, then the watering can (it faces the pot, so its spout points left; the plushie stands in front of it
       // while it waits on the bench), then the plushie
       s += contact(PX, BENCH + 2, 56, 5) + `<g transform="translate(${PX} ${BENCH}) scale(${PK})"><g id="pb-pot"></g><g id="pb-plant"></g></g>`;
-      s += contact(356, BENCH + 1, 32, 3) + `<g class="pb-tool" id="pb-can" style="transform:${canHome}"><g transform="scale(-1.3 1.3)">${can}</g><g class="pb-drops" id="pb-drops" transform="translate(-67 -69) rotate(40)">` +
+      s += contact(356, BENCH + 1, 32, 3) + `<g class="pb-tool" id="pb-can" style="transform:${canHome}"><g transform="scale(-1.3 1.3)">${can}</g><g class="pb-drops" id="pb-drops" transform="translate(-64 -65.4) rotate(40)">` +
         [[0, 2], [-5, 10], [5, 13], [-1, 21]].map(([x, y], k) => `<g class="pb-d" style="animation-delay:${-k * .12}s"><ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.6" fill="#8fb8d8" ${S(1.2)}/></g>`).join("") + `</g></g>`;
       s += contact(290, BENCH + 1, 34, 3) + `<g id="pb-pl"><svg x="246" y="${BENCH - 96}" width="90" height="104" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g>`;
       // light from the upper left, in two layers; the right side in shade
