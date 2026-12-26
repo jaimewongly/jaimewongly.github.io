@@ -8,8 +8,8 @@
  *   HOUSE_TREES.draw(ctx, kind, look)     -> draws on a canvas at the current transform (for games like Beep Beep Crossing)
  *   HOUSE_TREES.pick(r)                   -> a kind for a 0..1 random number, so a scene gets a natural mix
  *   opts (last argument of svg and draw, optional): { simple: true } draws the plainer map version (the arcade town,
- *   2026-12-25: "too detailed next to the buildings"): the same kinds and colours, but one simple crown, ONE light
- *   shade shape and no inner lines; { line: n } sets the outline width in the tree's own units (default 2.1).
+ *   2026-12-25: "too detailed next to the buildings"): the same kinds and colours, but one flat crown and outline
+ *   like the buildings (no shine, shade or inner lines; 2026-12-25 round 3); { line: n } sets the outline width in the tree's own units (default 2.1).
  *   Without opts everything draws exactly as before (Beep Beep Crossing keeps its trees).
  * look: 0..1 picks the colour family (and which side the fruit/blossoms sit), so neighbours differ.
  * Kinds: oak, pine, blossom, apple, poplar, birch, shrub. Shared by every game: keep it free of page logic. */
@@ -58,22 +58,20 @@
       ["M-6 -1.5 C-2 -3 3 -3 7 -1.8", null, 0, c[3]],
       ...[[-6, -6], [4, -9], [8, -4]].map(([x, y], k) => [petals(flip ? -x : x, y, 1.9), k === 1 ? "#ffd76e" : "#fff2f5", 0])],
   };
-  // the plainer map versions: one crown shape, one light shade, no inner lines (fruit and birch marks kept, fewer)
+  // the plainer map versions: one flat crown and outline, like the town's buildings (no shine or shade; apple keeps
+  // three fruits, birch two bark marks)
   const S_CROWN = "M-14 -20 C-18 -26 -14 -33 -8 -32 C-6 -41 8 -42 10 -33 C16 -33 19 -26 15 -20 C12 -15 -11 -15 -14 -20 Z";
-  const S_LIGHT = "M-10 -23.5 C-12 -27.5 -9 -30.5 -6 -29.5 C-5 -34.5 1 -36.5 4 -33.5 C-1 -32.5 -4 -29.5 -5 -25.5 C-7 -26.5 -9 -25.5 -10 -23.5 Z";
   const S_TRUNK = "M-3 0 V-17 H3 V0 Z";
   const SIMPLE = {
-    oak: (c) => [[S_TRUNK, TRUNK, 1], [S_CROWN, c[1], 1], [S_LIGHT, c[2], 0]],
+    oak: (c) => [[S_TRUNK, TRUNK, 1], [S_CROWN, c[1], 1]],
     apple: (c) => [...SIMPLE.oak(c), ...[[-7, -23], [6, -27], [1, -34]].map(([x, y]) => [fruit(x, y), "#f2826f", 0.7])],
-    blossom: (c) => [[S_TRUNK, TRUNK, 1], [S_CROWN, c[1], 1], [S_LIGHT, c[2], 0]],
-    birch: (c) => [["M-2.6 0 V-20 H2.6 V0 Z", BIRCH, 1], ["M-2.6 -7 h3 M-0.4 -13 h3", null, 0, O], [S_CROWN, c[1], 1], [S_LIGHT, c[2], 0]],
+    blossom: (c) => [[S_TRUNK, TRUNK, 1], [S_CROWN, c[1], 1]],
+    birch: (c) => [["M-2.6 0 V-20 H2.6 V0 Z", BIRCH, 1], ["M-2.6 -7 h3 M-0.4 -13 h3", null, 0, O], [S_CROWN, c[1], 1]],
     pine: (c) => [["M-2.6 0 V-9 H2.6 V0 Z", TRUNK, 1],
-      ["M0 -48 L8 -32 Q5.5 -30.6 3 -31 L10.5 -20 Q7 -18 4 -19 L13 -7 Q6.5 -4 0 -6 Q-6.5 -4 -13 -7 L-4 -19 Q-7 -18 -10.5 -20 L-3 -31 Q-5.5 -30.6 -8 -32 Z", c[1], 1],
-      ["M-0.5 -44 L-6 -32.6 Q-4 -31.6 -2 -31.8 L-8.6 -21 Q-5.6 -19.4 -2.6 -20 L-10 -8.6 Q-6 -6.6 -2 -7.2 Z", c[2], 0]],
+      ["M0 -48 L8 -32 Q5.5 -30.6 3 -31 L10.5 -20 Q7 -18 4 -19 L13 -7 Q6.5 -4 0 -6 Q-6.5 -4 -13 -7 L-4 -19 Q-7 -18 -10.5 -20 L-3 -31 Q-5.5 -30.6 -8 -32 Z", c[1], 1]],
     poplar: (c) => [["M-2.4 0 V-10 H2.4 V0 Z", TRUNK, 1],
-      ["M0 -50 C7 -45 9.5 -31 8.5 -20 C8 -13 4.5 -8.5 0 -8.5 C-4.5 -8.5 -8 -13 -8.5 -20 C-9.5 -31 -7 -45 0 -50 Z", c[1], 1],
-      ["M-1 -46 C-5 -42 -6.5 -33 -6 -24 C-5.6 -18 -4 -14 -2 -12.5 C-3.4 -20 -3.6 -32 -1 -46 Z", c[2], 0]],
-    shrub: (c) => [["M-12 0 C-14 -6 -9 -11 -4 -9.5 C-1 -14 8 -13 9 -8 C13 -8 15 -3 12 0 Z", c[1], 1], ["M-8 -5 C-9 -8 -6 -9 -4 -8 C-2 -11 2 -11 4 -9.5 C0 -9 -2 -7.5 -3 -5.5 Z", c[2], 0]],
+      ["M0 -50 C7 -45 9.5 -31 8.5 -20 C8 -13 4.5 -8.5 0 -8.5 C-4.5 -8.5 -8 -13 -8.5 -20 C-9.5 -31 -7 -45 0 -50 Z", c[1], 1]],
+    shrub: (c) => [["M-12 0 C-14 -6 -9 -11 -4 -9.5 C-1 -14 8 -13 9 -8 C13 -8 15 -3 12 0 Z", c[1], 1]],
   };
   function fruit(x, y) { return `M${x - 3} ${y} a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z`; }
   // a little five-petal flower as one path (petals as round lobes)
