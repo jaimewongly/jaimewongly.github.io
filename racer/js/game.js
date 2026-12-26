@@ -694,7 +694,7 @@
     k.doze = { t: 0, dur: K.sleepy.dur }; k.boostT = 0; k.word = { text: ITEMS.sleepy.word, t: 0, kind: "sleepy" };
     if (k.isPlayer) { SND.boing(); shake = 0.05; } else setTimeout(() => SND.giggle(), 300);
   }
-  const HAT_Y = 0.97;   // where a party hat sits: on the driver's head
+  const HAT_Y = 0.63;   // where a party hat sits: on the driver's head
   const HAT_COLS = ["#ff8296", "#8fc6f0", "#ffd45e", "#8fd18a", "#c7a6f2"];
   const JELLY_CAP = 12, JELLY_POP = 0.35;
   // ---------- dropped treasures: a hit (or the rescue blimp) pops a few out of your kart ----------
