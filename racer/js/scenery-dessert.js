@@ -1023,7 +1023,13 @@ window.DESSERT = (() => {
     if (z === "ramp") {   // the meringue ramp: white swirled meringue, a gold lip at the top
       const lip = TR && i === TR.stretch.lip;
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, lip ? GOLD : (i % 2 ? "#fffaf6" : "#f6ebe6"));
-      if (!lip) pair(g, x1, y1, w1, x2, y2, w2, 0.2 + (i % 3) * 0.15, 0.3 + (i % 3) * 0.15, "#f0dcd4");
+      if (!lip) {   // (audit 2026-12-25: washed out) piped ridges swaying side to side, toasted golden edges, a soft pink shade by the kerbs
+        pair(g, x1, y1, w1, x2, y2, w2, 0.78, 1, i % 2 ? "#f6e2da" : "#efd6cd");
+        const wv = Math.sin(i * 0.55) * 0.08;
+        pair(g, x1, y1, w1, x2, y2, w2, 0.2 + (i % 3) * 0.15 + wv, 0.3 + (i % 3) * 0.15 + wv, "#efd5ca");
+        if (i % 4 === 0) pair(g, x1, y1, w1, x2, y2, w2, 0.86, 0.95, "#f2cf9c");
+        if (i % 6 === 3) poly(g, x1 - w1 * 0.08, y1, x1 + w1 * 0.08, y1, x2 + w2 * 0.06, y2, x2 - w2 * 0.06, y2, "#f7dcc8");
+      }
       return;
     }
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
