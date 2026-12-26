@@ -170,13 +170,27 @@ class PlayScene extends Phaser.Scene {
 
   buildBoard() {
     const { cell, gx, gy, R, C } = this;
-    this.gCard = this.add.graphics();
     const m = 8;
     const x0 = gx - this.rowClueW - m, y0 = gy - this.colClueH - m;
     const bw = this.rowClueW + C * cell + m * 2, bh = this.colClueH + R * cell + m * 2;
-    this.gCard.fillStyle(hex(THEME.shadow)).fillRoundedRect(x0, y0 + 4, bw, bh, 16);
-    this.gCard.fillStyle(hex(THEME.card)).fillRoundedRect(x0, y0, bw, bh, 16);
-    this.gCard.lineStyle(2.5, hex(THEME.cardEdge)).strokeRoundedRect(x0, y0, bw, bh, 16);
+    this.buildStudio(x0, y0, bw, bh);
+    // the board is a canvas in a wooden frame on the easel, held by two clips (same footprint as the old card)
+    this.gCard = this.add.graphics();
+    const F = 5;
+    this.gCard.fillStyle(hex(THEME.shadow)).fillRoundedRect(x0, y0 + 4, bw, bh, 10);
+    woodRect(this.gCard, x0, y0, bw, bh, 10, false);
+    this.gCard.fillStyle(hex(THEME.card)).fillRoundedRect(x0 + F, y0 + F, bw - 2 * F, bh - 2 * F, 5);
+    this.gCard.fillStyle(0xefe2cf).fillRect(x0 + F, y0 + bh - F - 2, bw - 2 * F, 2);
+    this.gCard.lineStyle(1.5, 0xa56f45).strokeRoundedRect(x0 + F, y0 + F, bw - 2 * F, bh - 2 * F, 5);
+    this.gCard.lineStyle(2.5, hex(THEME.cardEdge)).strokeRoundedRect(x0, y0, bw, bh, 10);
+    for (const fx of [0.22, 0.78]) {
+      const cx = x0 + bw * fx;
+      this.gCard.fillStyle(0xd8d3cb).fillRoundedRect(cx - 9, y0 - 5, 18, 11, 3);
+      this.gCard.lineStyle(2, hex(THEME.cardEdge)).strokeRoundedRect(cx - 9, y0 - 5, 18, 11, 3);
+      this.gCard.fillStyle(0xf4f1ec).fillRect(cx - 6, y0 - 3, 8, 2);
+      this.gCard.fillStyle(0x9c948a).fillCircle(cx, y0 + 2.5, 1.6);
+    }
+    this.studio.push(this.gCard);
 
     this.gBands = this.add.graphics();
     this.gCells = this.add.graphics();
@@ -192,6 +206,54 @@ class PlayScene extends Phaser.Scene {
       }).setOrigin(0.5, 1));
     this.rowDone = this.rowClues.map(() => false);
     this.colDone = this.colClues.map(() => false);
+  }
+
+  // The studio around the board (Mr. Picky's glow-up): an easel behind it, a ledge under it, and below, on the
+  // desk, a paint palette, a jar of brushes, a pencil cup and Mabel the painter. Art only: nothing here is tappable.
+  buildStudio(x0, y0, bw, bh) {
+    const { w } = viewSize(this);
+    const foot = HUD.footTop(), top = this.headerH;
+    this.studio = [];
+    const e = this.add.graphics();
+    const cx = x0 + bw / 2, legTop = y0 + bh * 0.25;
+    const leg = (xa, ya, xb, yb, wd, col) => {
+      const a = Math.atan2(yb - ya, xb - xa) + Math.PI / 2, dx = Math.cos(a) * wd / 2, dy = Math.sin(a) * wd / 2;
+      const pts = [[xa - dx, ya - dy], [xa + dx, ya + dy], [xb + dx, yb + dy], [xb - dx, yb - dy]].map(([x, y]) => new Phaser.Math.Vector2(x, y));
+      e.fillStyle(col).fillPoints(pts, true); e.lineStyle(2, hex(THEME.cardEdge)).strokePoints(pts, true);
+    };
+    const bottom = foot + 30;
+    leg(cx, legTop, cx, bottom, 10, WOOD.dark);                               // the back leg
+    leg(cx - bw * 0.12, legTop, cx - bw * 0.36, bottom, 12, WOOD.face);        // the front legs, splayed
+    leg(cx + bw * 0.12, legTop, cx + bw * 0.36, bottom, 12, WOOD.face);
+    const mastTop = Math.max(top + 4, y0 - 30);
+    if (y0 - mastTop > 8) {                                                    // the mast and its top clamp
+      woodRect(e, cx - 5, mastTop, 10, y0 - mastTop + 6, 3);
+      woodRect(e, cx - 11, y0 - 8, 22, 9, 3);
+    }
+    this.studio.push(e);
+    // the ledge the canvas rests on (drawn over the board's bottom margin, in front)
+    const ledge = this.add.graphics().setDepth(2);
+    woodRect(ledge, x0 - 10, y0 + bh - 3, bw + 20, 11, 3);
+    this.studio.push(ledge);
+    // the desk props, if there is room below the ledge
+    const gap = foot - (y0 + bh + 10);
+    if (gap >= 52) {
+      const s = Math.min(gap - 8, 86), by = foot - 6;
+      const d = this.add.graphics().setDepth(2);
+      const L = Math.max(s * 0.7 + 4, x0 - 4), Rr = Math.min(w - 4, x0 + bw + 4);
+      drawPalette(d, L + s * 0.1, by, s * 0.85);
+      drawBrushJar(d, L + s * 0.95, by, s);
+      drawPencilCup(d, L + s * 1.5, by, s);
+      this.studio.push(d);
+      const place = () => {
+        const im = this.add.image(Rr - s * 0.42, by + 2, 'mabel').setOrigin(0.5, 1).setDepth(3);
+        im.setDisplaySize(s * 0.95 * 220 / 256, s * 0.95);
+        if (this.studioGone) im.setAlpha(0);
+        this.studio.push(im);
+        if (!calmMotion()) this.tweens.add({ targets: im, angle: { from: -2, to: 2 }, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      };
+      ensureMabel(this, place);
+    }
   }
 
   drawLines() {
@@ -213,8 +275,22 @@ class PlayScene extends Phaser.Scene {
     b.clear();
     // Board paper and soft stripes behind the clues so they're easy to follow.
     b.fillStyle(hex(THEME.board)).fillRect(gx, gy, C * cell, R * cell);
-    for (let r = 0; r < R; r++) if (r % 2) b.fillStyle(hex(THEME.band)).fillRect(gx - this.rowClueW, gy + r * cell, this.rowClueW, cell);
-    for (let c = 0; c < C; c++) if (c % 2) b.fillStyle(hex(THEME.band)).fillRect(gx + c * cell, gy - this.colClueH, cell, this.colClueH);
+    // each clue on its own little paper tab, pinned to the canvas (alternate tabs a shade apart, as the bands were)
+    const PINS = [THEME.accent, THEME.mint, THEME.sun], pr = Math.max(1.6, Math.min(3, cell * 0.08));
+    for (let c = 0; c < C; c++) {
+      const tx = gx + c * cell + 1.5, ty = gy - this.colClueH - 2, tw = cell - 3, th = this.colClueH - 1;
+      b.fillStyle(hex(THEME.shadow)).fillRect(tx + 1, ty + 2, tw, th);
+      b.fillStyle(c % 2 ? 0xf7ecde : 0xfffdf6).fillRect(tx, ty, tw, th);
+      b.lineStyle(1, 0xe0cdb5).strokeRect(tx, ty, tw, th);
+      b.fillStyle(hex(PINS[c % 3])).fillCircle(tx + tw / 2, ty + pr + 1, pr);
+    }
+    for (let r = 0; r < R; r++) {
+      const tx = gx - this.rowClueW - 2, ty = gy + r * cell + 1.5, tw = this.rowClueW - 1, th = cell - 3;
+      b.fillStyle(hex(THEME.shadow)).fillRect(tx + 1, ty + 2, tw, th);
+      b.fillStyle(r % 2 ? 0xf7ecde : 0xfffdf6).fillRect(tx, ty, tw, th);
+      b.lineStyle(1, 0xe0cdb5).strokeRect(tx, ty, tw, th);
+      b.fillStyle(hex(PINS[r % 3])).fillCircle(tx + pr + 1.5, ty + th / 2, pr);
+    }
     if (this.hover && !this.locked) {
       const { r, c } = this.hover;
       b.fillStyle(hex(THEME.hover), 0.8);
@@ -234,12 +310,28 @@ class PlayScene extends Phaser.Scene {
           const w = cell - inset * 2, rad = Math.min(5, cell * 0.2), ow = Math.max(1.5, Math.min(2, cell * 0.08)), ledge = Math.max(1.5, cell * 0.11);
           g.fillStyle(hex(THEME.tileEdge)).fillRoundedRect(x + inset, y + inset, w, w, rad);
           g.fillStyle(hex(THEME.tile)).fillRoundedRect(x + inset + ow, y + inset + ow, w - ow * 2, w - ow * 2 - ledge, Math.max(1, rad - ow));
+          // painted: two lighter brush strokes, a darker bristle line and a glint of wet paint
+          const fx = x + inset + ow, fy = y + inset + ow, fw = w - ow * 2, fh = w - ow * 2 - ledge, v = ((r * 31 + c * 17) % 7) / 7;
+          if (cell >= 12) {
+            g.fillStyle(0xae7a54, 0.95).fillRoundedRect(fx + fw * (0.1 + v * 0.06), fy + fh * (0.2 + v * 0.08), fw * 0.7, Math.max(1.5, fh * 0.13), Math.max(0.7, fh * 0.06));
+            g.fillStyle(0xa87350, 0.9).fillRoundedRect(fx + fw * 0.22, fy + fh * (0.58 + v * 0.06), fw * (0.62 - v * 0.1), Math.max(1.2, fh * 0.1), Math.max(0.6, fh * 0.05));
+            g.lineStyle(Math.max(1, cell * 0.035), 0x84573a, 0.7).lineBetween(fx + fw * 0.14, fy + fh * 0.46, fx + fw * (0.66 + v * 0.2), fy + fh * 0.46);
+          }
+          g.fillStyle(0xe0b48a, 0.95).fillCircle(fx + fw * 0.2, fy + fh * 0.2, Math.max(1, cell * 0.06));
         } else if (s === MARKED || s === WRONG) {
           if (s === WRONG) g.fillStyle(hex(THEME.wrongBg)).fillRect(x + 1, y + 1, cell - 2, cell - 2);
           const q = cell * 0.32;
-          g.lineStyle(Math.max(2, cell * 0.1), hex(s === WRONG ? THEME.wrong : THEME.xmark), 1);
-          g.lineBetween(x + q, y + q, x + cell - q, y + cell - q);
-          g.lineBetween(x + cell - q, y + q, x + q, y + cell - q);
+          if (s === WRONG) {
+            g.lineStyle(Math.max(2, cell * 0.1), hex(THEME.wrong), 1);
+            g.lineBetween(x + q, y + q, x + cell - q, y + cell - q);
+            g.lineBetween(x + cell - q, y + q, x + q, y + cell - q);
+          } else {   // a light pencil x: graphite, with a faint second pass
+            g.lineStyle(Math.max(1.4, cell * 0.065), 0xa29a93, 0.95);
+            g.lineBetween(x + q, y + q, x + cell - q, y + cell - q);
+            g.lineBetween(x + cell - q, y + q, x + q, y + cell - q);
+            g.lineStyle(Math.max(1, cell * 0.035), 0xa29a93, 0.4);
+            g.lineBetween(x + q + 1, y + q - 0.5, x + cell - q + 0.5, y + cell - q + 1);
+          }
         }
       }
     }
@@ -511,6 +603,10 @@ class PlayScene extends Phaser.Scene {
     else this.tweens.add({ targets: fade, alpha: 0, duration: 400 });
     HUD.hideFoot();
     this.drawBoard();
+    this.studioGone = true;
+    const studio = (this.studio || []).filter((o) => o !== this.gCard);
+    if (calm) studio.forEach((o) => o.setAlpha(0));
+    else this.tweens.add({ targets: studio, alpha: 0, duration: 500 });
 
     // Each square flips into its real colour in a diagonal wave.
     const pic = this.add.container(gx + C * cell / 2, gy + R * cell / 2).setDepth(10);
@@ -744,10 +840,8 @@ class PlayScene extends Phaser.Scene {
 
     HUD.setTitle(p.name);
 
-    const card = this.add.graphics().setDepth(8);
-    card.fillStyle(hex(THEME.shadow)).fillRoundedRect(cx - cardW / 2, cy - cardH / 2 + 5, cardW, cardH, 20);
-    card.fillStyle(hex(THEME.card)).fillRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
-    card.lineStyle(2.5, hex(THEME.cardEdge)).strokeRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
+    const card = this.add.graphics().setDepth(8);   // the finished picture hangs in a gold frame
+    drawGoldFrame(card, cx - cardW / 2, cy - cardH / 2, cardW, cardH, cardPad * 0.62);
 
     const calm = still || calmMotion();
     this.picHome = { cx, cy, S, scale: pic ? S / (Math.max(this.C, this.R) * this.cell) : 1 };
