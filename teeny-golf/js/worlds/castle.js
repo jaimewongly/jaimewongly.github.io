@@ -72,7 +72,7 @@
         course: rect(60, 60, 300, 582),
         tiles: G6.cells,
         bumpers: [shield(120, 290), shield(240, 290, 'red'), helmet(180, 470)],
-        decor: { back: [{ k: 'battlement', x: 180, y: 44, s: 1 }, { k: 'window', x: 30, y: 300, s: 0.6 }, { k: 'window', x: 330, y: 300, s: 0.6 }], glass: [G6.shape] } },
+        decor: { back: [{ k: 'battlement', x: 180, y: 44, s: 1 }, { k: 'window', x: 27, y: 318, s: 0.4 }, { k: 'window', x: 333, y: 318, s: 0.4 }], glass: [G6.shape] } },
 
       { name: 'Moat Walk', par: 4, tee: [96, 545], cup: [262, 104],
         tip: 'Two drawbridges! Cross one, then the other.',
