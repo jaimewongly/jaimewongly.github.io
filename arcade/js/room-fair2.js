@@ -80,6 +80,11 @@
   ];
   // the hall: wallpaper (big shapes, no stripes), floor, the bunting across the top
   const WALLS = [
+    { id: "giltochre", name: "Gilt Ochre Damask", base: "#c4954a", a: "#e0bd72", kind: "rosettes" },
+    { id: "peacock", name: "Peacock Teal", base: "#4f7f7c", a: "#c9a050", kind: "rosettes" },
+    { id: "claret", name: "Claret Damask", base: "#7e3b36", a: "#8c4740", kind: "rosettes" },
+    { id: "navy", name: "Navy Stars", base: "#3e5272", a: "#a8823a", kind: "stars" },
+    { id: "rosepanel", name: "Dusty Rose", base: "#c08a80", a: "#b57f75", kind: "diamonds" },
     { id: "olive", name: "Olive Damask", base: "#7b8653", a: "#717c4a", kind: "rosettes" },
     { id: "teal", name: "Teal Diamonds", base: "#7fa3a0", a: "#739895", kind: "diamonds" },
     { id: "tealstar", name: "Teal Stars", base: "#6a8e8b", a: "#62847f", kind: "stars" },
