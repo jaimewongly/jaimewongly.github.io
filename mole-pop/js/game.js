@@ -93,7 +93,7 @@
       h.x = left + c * (120 * S + gx) + 60 * S; h.y = top + row * sp; h.s = S;   // (x, y): the pit's centre, in stage px
       Object.assign(h.el.style, { left: (h.x - 60 * S).toFixed(1) + "px", top: (h.y - 140 * S).toFixed(1) + "px", width: (120 * S).toFixed(1) + "px", height: (170 * S).toFixed(1) + "px", zIndex: 2 + row });
     });
-    $("scene").innerHTML = A.scene(W, H, lawn, reduced());
+    $("scene").innerHTML = A.scene(W, H, lawn, reduced(), holes.map((h) => [h.x, h.y, h.s]));
     sails = $("scene").querySelector(".mp-sails");
     cv.width = Math.round(W * DPR()); cv.height = Math.round(H * DPR());
   }
