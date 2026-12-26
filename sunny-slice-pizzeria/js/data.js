@@ -118,19 +118,19 @@ const UPGRADES = [
 // look ids are short and stay the same forever (they're saved).
 const DECOR = [
   { id: 'floor', name: 'Floor', chip: 'Floor', looks: [
-    { id: 'peach', name: 'Peach tiles', price: 0, floor: '#f9e4cb', line: '#f2d8ba', dot: '#eea698' },
-    { id: 'mint', name: 'Mint tiles', price: 250, floor: '#e2f1e2', line: '#cfe5cf', dot: '#9bd583' },
-    { id: 'sky', name: 'Sky tiles', price: 250, floor: '#e3eef8', line: '#d0e1f0', dot: '#9cc9ea' },
-    { id: 'lilac', name: 'Lilac tiles', price: 300, floor: '#efe6f6', line: '#e1d4ee', dot: '#c9a8e0' },
+    { id: 'peach', name: 'Walnut tiles', price: 0, floor: '#b9845a', line: '#a3714b', dot: '#f3c86a' },
+    { id: 'mint', name: 'Mint tiles', price: 250, floor: '#86c39c', line: '#72ae88', dot: '#fff3dc' },
+    { id: 'sky', name: 'Sky tiles', price: 250, floor: '#86b3d8', line: '#729fc6', dot: '#fff3dc' },
+    { id: 'lilac', name: 'Lilac tiles', price: 300, floor: '#ad97cf', line: '#9a83be', dot: '#fff3dc' },
   ] },
   { id: 'wall', name: 'Walls', chip: 'Walls', looks: [
-    { id: 'butter', name: 'Butter', price: 0, wall: '#fdeccb', band: '#fff6e4', tile: '#ecd4a6' },
-    { id: 'rose', name: 'Rose', price: 300, wall: '#fbdcd6', band: '#fff0ec', tile: '#f1c2b8' },
-    { id: 'mint', name: 'Mint', price: 300, wall: '#dcefdf', band: '#f0faf1', tile: '#bfdcc4' },
-    { id: 'sky', name: 'Sky', price: 300, wall: '#dbe9f6', band: '#eff6fc', tile: '#bdd5ea' },
+    { id: 'butter', name: 'Sage tiles', price: 0, wall: '#9fcb9b', band: '#e4f1dc', tile: '#b8d9b0' },
+    { id: 'rose', name: 'Rose', price: 300, wall: '#eba79c', band: '#fbe6df', tile: '#eebcb1' },
+    { id: 'mint', name: 'Mint', price: 300, wall: '#8fd0bf', band: '#dff3ec', tile: '#acdccf' },
+    { id: 'sky', name: 'Sky', price: 300, wall: '#9cc3e6', band: '#e5f0fa', tile: '#b3cfea' },
   ] },
   { id: 'rug', name: 'Rug', chip: 'Rug', looks: [
-    { id: 'sage', name: 'Sage rug', price: 0 },
+    { id: 'sage', name: 'Apricot rug', price: 0 },
     { id: 'dots', name: 'Rosy dots', price: 200 },
     { id: 'hearts', name: 'Sky hearts', price: 250 },
     { id: 'flowers', name: 'Butter daisies', price: 300 },
