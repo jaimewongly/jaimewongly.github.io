@@ -682,7 +682,8 @@
     if (o.deco === "flowers") deco = [[-32, -36], [0, -24], [32, -36]].map(([x, y]) => `<path d="M${x - 13},${y + 4} c4,-5 9,-5 11,-1 c-4,4 -8,4 -11,1Z M${x + 13},${y + 4} c-4,-5 -9,-5 -11,-1 c4,4 8,4 11,1Z" fill="#6e9a52" opacity=".9"/>` + daisy(x, y, 1.25, o.a, "#d4a843")).join("");
     if (o.deco === "dots") deco = [[-38, -44], [-16, -32], [8, -42], [28, -28], [40, -46], [-4, -14], [-30, -20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${o.a}"/>`).join("");
     if (o.deco === "stars") deco = [[-32, -36, 7], [0, -22, 8], [32, -36, 7]].map(([x, y, r]) => star(x, y, r, o.a)).join("");
-    if (o.deco === "gold") deco = `<path d="M-50,-40 C-30,-34 30,-34 50,-40" fill="none" stroke="${o.a}" stroke-width="3"/>` + heart(0, -22, 1.2, "#c98478");
+    if (o.deco === "gold") deco = `<path d="M-50,-40 C-30,-34 30,-34 50,-40" fill="none" stroke="${o.a}" stroke-width="3"/>` + [-34, -22, -10, 10, 22, 34].map((x) => `<path d="M${x},-36 c-3,-4 -7,-4 -9,-2 c3,3 6,3 9,2Z M${x},-36 c3,-4 7,-4 9,-2 c-3,3 -6,3 -9,2Z" fill="${o.a}"/>`).join("") +
+      `<ellipse cx="0" cy="-24" rx="7" ry="8" fill="none" stroke="${o.a}" stroke-width="2.4"/><path d="M0,-28 l1.4,3 l3,.4 l-2.2,2 l.6,3 l-2.8,-1.5 l-2.8,1.5 l.6,-3 l-2.2,-2 l3,-.4Z" fill="${o.a}"/>`;
     let s = `<ellipse cx="0" cy="2" rx="86" ry="15" fill="${o.body}" ${S(2.8)}/><ellipse cx="0" cy="0" rx="50" ry="7" fill="none" stroke="${o.rim}" stroke-width="3"/><ellipse cx="0" cy="3" rx="78" ry="11.5" fill="none" stroke="${o.rim}" stroke-width="1.4" opacity=".8"/>` +
       `<path d="M48,-50 C82,-52 82,-14 42,-16" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M48,-50 C82,-52 82,-14 42,-16" fill="none" stroke="${o.body}" stroke-width="7" stroke-linecap="round"/>` +
       `<defs><clipPath id="${clip}"><path d="${body}"/></clipPath></defs><path d="${body}" fill="${o.body}"/><g clip-path="url(#${clip})">${deco}</g><path d="M-46,-50 C-46,-34 -36,-18 -24,-10" fill="none" stroke="#fffaf0" stroke-width="3.4" stroke-linecap="round" opacity=".5"/><path d="M-22,-1 C-14,3 14,3 22,-1 V2 C14,6 -14,6 -22,2Z" fill="${o.rim}" ${S(1.6)}/><path d="${body}" fill="none" ${S(2.8)}/>` +
@@ -761,12 +762,20 @@
         `<path d="M60,${CY + 30} L76,200 H284 L300,${CY + 30}Z" fill="#efe4cc" ${S(1.8)}/><path d="M64,${CY + 20} L78,206 H282 L296,${CY + 20}" fill="none" stroke="#c98478" stroke-width="2" stroke-dasharray="4 3"/>` + Array.from({ length: 13 }, (_, k) => `<path d="M${78 + k * 17},${CY + 26} l3,-3 l3,3 l-3,3Z" fill="#7d97b5"/>`).join("") +
         // little cups hanging on hooks under the shelf, a pinned recipe card, a plate of biscuits and a spoon on the table
         [[84, "#7d97b5"], [118, "#c98478"], [204, "#a3b58e"]].map(([x, c]) => `<path d="M${x},${SH + 12} v6 a3,3 0 1 1 -3,3" fill="none" stroke="#4a4a48" stroke-width="1.6"/>` +
-          `<g transform="translate(${x - 3} ${SH + 22}) rotate(8)"><path d="M-10,2 H10 C10,14 5,18 0,18 C-5,18 -10,14 -10,2Z" fill="${c}" ${S(1.5)}/><path d="M10,5 C15,5 15,12 9,12" fill="none" ${S(1.3)}/></g>`).join("") +
-        `<g transform="rotate(-4 40 -40)"><rect x="22" y="-60" width="40" height="30" fill="#f5ecd6" ${S(1.4)}/><path d="M28,-50 H56 M28,-44 H52 M28,-38 H48" stroke="#a89a84" stroke-width="1.4"/><circle cx="42" cy="-58" r="2.4" fill="#d9574a"/></g>` +
+          `<g transform="translate(${x - 1.5} ${SH + 24.6}) rotate(-84) translate(-13.4 -8.5)"><path d="M10,4.6 C16,4 16.4,13 9.4,12.4" fill="none" stroke="${INK}" stroke-width="3.6"/><path d="M10,4.6 C16,4 16.4,13 9.4,12.4" fill="none" stroke="${c}" stroke-width="1.6"/>` +
+            `<path d="M-10,2 H10 C10,14 5,18 0,18 C-5,18 -10,14 -10,2Z" fill="${c}" ${S(1.5)}/><path d="M-10,2 H10" stroke="#efe4cc" stroke-width="1.6"/><path d="M-6,8 q3,-3 6,0 q3,3 6,0" fill="none" stroke="#efe4cc" stroke-opacity=".7" stroke-width="1"/></g>`).join("") +
+        `<g transform="rotate(-4 40 -40)"><rect x="22" y="-60" width="40" height="30" fill="#f5ecd6" ${S(1.4)}/><rect x="22" y="-60" width="40" height="6" fill="#a3b58e"/><path d="M26,-57 H44" stroke="#efe4cc" stroke-width="1.4"/>` +
+          `<path d="M27,-40 C27,-47 37,-47 37,-40Z M37,-44 l4,-2 M27,-44 c-3,0 -3,3 0,3" fill="none" stroke="#8a5a3a" stroke-width="1"/><path d="M30,-48 h4" stroke="#8a5a3a" stroke-width="1"/>` +
+          `<path d="M42,-49 H58 M42,-45 H56 M42,-41 H58 M26,-36 H54" stroke="#a89a84" stroke-width="1.1"/><circle cx="56" cy="-33.4" r="1.4" fill="#c98478"/><circle cx="42" cy="-60" r="2.4" fill="#b85a4a" ${S(.9)}/></g>` +
         `<g transform="rotate(5 250 -40)"><rect x="232" y="-66" width="36" height="44" fill="#8a5a3a" ${S(1.6)}/><rect x="237" y="-61" width="26" height="34" fill="#cfe3e6"/><path d="M237,-36 C244,-44 252,-42 263,-48 V-27 H237Z" fill="#9fbf98"/><path d="M237,-30 C246,-34 254,-32 263,-36 V-27 H237Z" fill="#6e9a52"/></g>` +
         `<ellipse cx="44" cy="300" rx="34" ry="9" fill="#5a3e2a" opacity=".14"/><ellipse cx="44" cy="296" rx="34" ry="9" fill="#f5ecd6" ${S(1.6)}/><ellipse cx="44" cy="295" rx="24" ry="5.5" fill="none" stroke="#7d97b5" stroke-width="1.4"/>` +
-        `<ellipse cx="36" cy="292" rx="11" ry="5" fill="#d8a874" ${S(1.4)}/><path d="M30,291 h3 M36,293 h3 M38,290 h2" stroke="#a8743f" stroke-width="1.2"/><ellipse cx="52" cy="290" rx="11" ry="5" fill="#c48e58" ${S(1.4)}/><path d="M47,289 C50,287 54,287 57,289" fill="none" stroke="#8a5a3a" stroke-width="2.2"/>` +
-        `<g transform="rotate(-6 230 330)"><path d="M180,322 C196,314 214,316 230,322 C246,316 264,314 280,322 V346 C264,340 246,342 230,348 C214,342 196,340 180,346Z" fill="#f5ecd6" ${S(1.8)}/><path d="M230,322 V348" ${S(1.4)}/>` +
+        `<ellipse cx="36" cy="293" rx="11" ry="5" fill="#b8864a"/><ellipse cx="36" cy="292" rx="11" ry="5" fill="#d8ae70" ${S(1.3)}/>` + [[31, 291], [35, 290], [39, 291], [33, 293.4], [37, 293.6], [41, 293]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7" fill="#a8743f"/>`).join("") +
+        `<path d="M27,291.4 l1,1.2 M45,291.4 l-1,1.2" stroke="#b8864a" stroke-width=".9"/>` +
+        `<ellipse cx="53" cy="291" rx="11" ry="5" fill="#a8743f"/><ellipse cx="53" cy="290" rx="11" ry="5" fill="#d8a874" ${S(1.3)}/><path d="M53,291.4 c-1.6,-1.2 -3.4,-2.2 -2.4,-3.2 c.8,-.8 1.8,-.2 2.4,.4 c.6,-.6 1.6,-1.2 2.4,-.4 c1,1 -.8,2 -2.4,3.2Z" fill="#b85a4a" ${S(.8)}/>` +
+        `<circle cx="64" cy="298" r=".9" fill="#d8ae70"/><circle cx="24" cy="299" r=".8" fill="#d8ae70"/><circle cx="60" cy="300" r=".7" fill="#d8ae70"/>` +
+        `<g transform="rotate(-6 230 330)"><path d="M176,326 C194,318 214,320 230,326 C246,320 266,318 284,326 V351 C266,345 246,347 230,353 C214,347 194,345 176,351Z" fill="#7d8f55" ${S(1.6)}/>` +
+          `<path d="M178,324 C196,316 214,318 230,324 C246,318 264,316 282,324 V349 C264,343 246,345 230,351 C214,345 196,343 178,349Z" fill="#e6d8b8" ${S(1.2)}/><path d="M179,346 C196,341 214,343 230,349 M281,346 C264,341 246,343 230,349" fill="none" stroke="#c9b99a" stroke-width=".8"/>` +
+          `<path d="M180,322 C196,314 214,316 230,322 C246,316 264,314 280,322 V346 C264,340 246,342 230,348 C214,342 196,340 180,346Z" fill="#f5ecd6" ${S(1.8)}/><path d="M230,322 V348" ${S(1.4)}/>` +
           `<path d="M188,328 C200,324 212,324 222,328 M188,334 C200,330 212,330 222,334 M238,328 C248,324 260,324 272,328 M238,334 C248,330 260,330 272,334" fill="none" stroke="#a89a84" stroke-width="1.4"/><path d="M262,344 V360 L258,356 L254,361 V345" fill="#b85a4a" ${S(1.3)}/></g>` +
         `<path d="M250,286 L292,276" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M250,286 L292,276" stroke="#c9a050" stroke-width="2"/><ellipse cx="247" cy="287" rx="7" ry="4.4" transform="rotate(-14 247 287)" fill="#c9a050" ${S(1.4)}/>` +
         `<ellipse cx="${CX}" cy="${CY + 4}" rx="104" ry="13" fill="#5a3e2a" opacity=".16"/><ellipse cx="100" cy="240" rx="40" ry="7" fill="#5a3e2a" opacity=".14"/>` +
@@ -782,7 +791,7 @@
       $("bn-steps").innerHTML = [["tea", "Tea"], ["cup", "Teacup"], ["add", "Add"]].map(([id, l]) => `<button type="button" class="rm-tab${id === step ? " on" : ""}" data-step="${id}" aria-pressed="${id === step}">${l}</button>`).join("");
       $("bn-steps").querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => { step = b.getAttribute("data-step"); tiles(); }));
       const tile = (id, on, pic, name) => `<button type="button" class="rm-tile${on ? " on" : ""}" data-id="${id}" aria-pressed="${on}"><span class="rm-tile-pic"><svg viewBox="0 0 80 80" aria-hidden="true">${pic}</svg></span><span class="rm-tile-t">${name}</span></button>`;
-      const swatch = (tea) => `<g transform="translate(40 66) scale(.5)">${bigCup({ tea, cup: TEACUPS[1], milk: false }, host.api.uid)}</g>`;
+      const swatch = (tea) => `<g transform="translate(40 66) scale(.5)">${bigCup({ tea, cup: t.cup, milk: false }, host.api.uid)}</g>`;
       let h = "";
       if (step === "tea") h = TEAS.map((x) => tile(x.id, x.id === t.tea.id, swatch(x), x.name)).join("");
       if (step === "cup") h = TEACUPS.map((x) => tile(x.id, x.id === t.cup.id, `<g transform="translate(40 66) scale(.5)">${bigCup(Object.assign({}, t, { cup: x, lemon: false, mint: false }), host.api.uid)}</g>`, x.name)).join("");
@@ -791,10 +800,28 @@
       $("bn-row").querySelectorAll("[data-id]").forEach((b) => b.addEventListener("click", () => choose(b.getAttribute("data-id"))));
     }
     function addIcon(id) {
-      if (id === "milk") return `<path d="M26,26 H50 L56,34 V70 C56,74 52,76 48,76 H32 C28,76 24,74 24,70 V34Z" fill="#fffdf8" ${S(2.6)}/><path d="M24,46 H56" stroke="#7d97b5" stroke-width="5"/><path d="M50,26 L60,20 L62,26 L56,34" fill="#fffdf8" ${S(2.2)}/><path d="M24,40 C14,40 14,60 24,58" fill="none" ${S(3)}/>`;
-      if (id === "sugar") return `<rect x="16" y="40" width="26" height="26" rx="5" fill="#fffdf8" ${S(2.6)}/><rect x="38" y="30" width="26" height="26" rx="5" fill="#fffdf8" ${S(2.6)} transform="rotate(12 51 43)"/><circle cx="24" cy="50" r="1.6" fill="#e3d3b8"/><circle cx="33" cy="58" r="1.6" fill="#e3d3b8"/><circle cx="50" cy="40" r="1.6" fill="#e3d3b8"/>`;
-      if (id === "lemon") return `<circle cx="40" cy="44" r="26" fill="#e0c050" ${S(2.6)}/><circle cx="40" cy="44" r="19" fill="#efe0a0"/>` + [0, 1, 2, 3, 4, 5].map((i) => `<path d="M40,44 L${(40 + 18 * Math.cos(i * Math.PI / 3)).toFixed(1)},${(44 + 18 * Math.sin(i * Math.PI / 3)).toFixed(1)}" stroke="#f5c84a" stroke-width="2.4"/>`).join("");
-      return `<path d="M40,72 V30" ${S(3)}/><path d="M40,50 C26,48 18,36 20,26 C32,26 40,36 40,50Z M40,40 C54,38 62,26 60,16 C48,16 40,26 40,40Z M40,62 C54,60 62,50 60,40 C48,40 40,50 40,62Z" fill="#6e9a52" ${S(2.2)}/>`;
+      // a little cream jug: a pinched spout, a looped handle, a sprig painted on it, the cream showing at the top
+      if (id === "milk") return `<ellipse cx="40" cy="74" rx="20" ry="3.4" fill="#3a2a1a" opacity=".14"/>` +
+        `<path d="M24,38 C12,38 12,60 26,60" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M24,38 C12,38 12,60 26,60" fill="none" stroke="#efe4cc" stroke-width="3" stroke-linecap="round"/>` +
+        `<path d="M27,28 H51 L60,20 L58,30 C58,34 56,36 56,40 C60,50 58,66 52,72 C46,76 34,76 28,72 C22,66 20,50 24,40 C24,36 22,32 27,28Z" fill="#efe4cc" ${S(2.2)}/>` +
+        `<path d="M27,28 H51 L60,20 C56,26 52,30 40,30 C32,30 28,30 27,28Z" fill="#f5ecd6" ${S(1.4)}/><path d="M48,30 C52,40 54,54 50,68" fill="none" stroke="#3a2a1a" stroke-opacity=".1" stroke-width="5"/>` +
+        `<path d="M30,52 C34,48 38,48 40,52 M40,52 C42,46 46,44 50,46" fill="none" stroke="#6e9a52" stroke-width="1.4"/><circle cx="40" cy="50" r="2.4" fill="#c98478"/><circle cx="34" cy="48" r="1.6" fill="#c98478"/><path d="M24,40 C34,42 46,42 57,40" fill="none" stroke="#7d97b5" stroke-width="1.4"/>`;
+      // sugar cubes in a small bowl with silver tongs
+      if (id === "sugar") return `<ellipse cx="40" cy="72" rx="22" ry="3.4" fill="#3a2a1a" opacity=".14"/>` +
+        [[28, 36, -8], [44, 32, 10], [36, 26, 2]].map(([x, y, r]) => `<g transform="rotate(${r} ${x + 6} ${y + 6})"><rect x="${x}" y="${y}" width="13" height="13" rx="2" fill="#f5ecd6" ${S(1.6)}/><path d="M${x},${y + 4} L${x + 4},${y} H${x + 13} L${x + 9},${y + 4}Z" fill="#efe4cc"/>` +
+          `<circle cx="${x + 4}" cy="${y + 8}" r=".8" fill="#c9b99a"/><circle cx="${x + 9}" cy="${y + 10}" r=".8" fill="#c9b99a"/></g>`).join("") +
+        `<path d="M18,44 H62 C62,60 54,70 40,70 C26,70 18,60 18,44Z" fill="#7d97b5" ${S(2.2)}/><path d="M18,44 H62" stroke="#efe4cc" stroke-width="2"/><path d="M26,54 C32,58 48,58 54,54" fill="none" stroke="#efe4cc" stroke-width="1.4" stroke-dasharray="3 2.4"/>` +
+        `<path d="M58,20 L48,40 M64,22 L52,41" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><path d="M58,20 L48,40 M64,22 L52,41" stroke="#c9ccd0" stroke-width="1.6" stroke-linecap="round"/><path d="M58,20 C60,17 63,18 64,22" fill="none" stroke="#c9ccd0" stroke-width="1.6"/>`;
+      // a lemon slice: peel, pith, segments with their membranes, a couple of pips
+      if (id === "lemon") return `<ellipse cx="40" cy="74" rx="20" ry="3" fill="#3a2a1a" opacity=".14"/><circle cx="40" cy="44" r="26" fill="#d4b040" ${S(2.2)}/><circle cx="40" cy="44" r="22.4" fill="#f5ecd6"/>` +
+        [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a0 = i * Math.PI / 4 + .1, a1 = (i + 1) * Math.PI / 4 - .1, P = (a, r) => `${(40 + r * Math.cos(a)).toFixed(1)},${(44 + r * Math.sin(a)).toFixed(1)}`;
+          return `<path d="M${P((a0 + a1) / 2, 3)} L${P(a0, 20)} A20,20 0 0 1 ${P(a1, 20)}Z" fill="#ecd06a"/><path d="M${P((a0 + a1) / 2, 7)} L${P((a0 + a1) / 2, 16)}" stroke="#f5e4a8" stroke-width="1.2" opacity=".8"/>`; }).join("") +
+        `<ellipse cx="45" cy="38" rx="1.6" ry="2.6" transform="rotate(30 45 38)" fill="#efe4cc" ${S(.8)}/><ellipse cx="34" cy="50" rx="1.6" ry="2.6" transform="rotate(-40 34 50)" fill="#efe4cc" ${S(.8)}/>`;
+      // a sprig of mint: a stem with opposite pairs of serrated leaves, each with a midrib and veins
+      const ml = (x, y, a, k) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path d="M0,0 C3,-6 9,-8 14,-7 l2,-1 l0,2 l2,0 l-1,2 l2,1 l-2,1 C14,4 6,5 0,0Z" fill="#6e9a52" ${S(1.4 / k)}/><path d="M1,0 C6,-1 11,-2 17,-2" fill="none" stroke="#4a6a3a" stroke-width="${1 / k}"/>` +
+        [5, 9, 13].map((v) => `<path d="M${v},-1.2 l2,-3 M${v},-1 l2,3" stroke="#4a6a3a" stroke-opacity=".7" stroke-width="${.8 / k}"/>`).join("") + `</g>`;
+      return `<ellipse cx="40" cy="74" rx="16" ry="3" fill="#3a2a1a" opacity=".14"/><path d="M40,72 C41,60 39,44 40,24" fill="none" stroke="#4a6a3a" stroke-width="2.4" stroke-linecap="round"/>` +
+        ml(40, 60, -20, 1.3) + ml(40, 60, 200, 1.3) + ml(40, 44, -36, 1.1) + ml(40, 44, 216, 1.1) + ml(40, 30, -60, .9) + ml(40, 30, 240, .9) + ml(40, 24, -90, .8);
     }
     function pour() {
       pouring = true; stage(0); tiles();
