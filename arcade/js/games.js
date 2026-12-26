@@ -540,7 +540,11 @@ window.ARCADE_GAMES = [
   { id: "cookie-box", name: "Cookie Box", url: "/cookie-box/", img: "img/cookie-box.jpg", blurb: "Crack the clues, pack each friend's cookie box just right, and watch them munch!", color: "#f9cdd6", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("cookiebox:v1"), n = d && d.served ? s.vals(d.served).reduce((a, v) => a + (typeof v === "number" ? v : 0), 0) + (d.freeServed || 0) : 0; return { stats: [n && `${n} box${n === 1 ? "" : "es"} packed`] }; } },
   { id: "circuit-trace", name: "Circuit Trace", url: "/circuit-trace/", img: "img/circuit-trace.jpg", blurb: "Draw a copper trace between each pair of matching pads, filling every square.", color: "#b9dcc4", tags: ["puzzle"],
-    read: (s) => { const d = s.json("circuit-trace.v1"), n = d && d.levels ? s.vals(d.levels).filter(Boolean).length : 0; return { stats: [n && `${n} level${n === 1 ? "" : "s"} done`] }; } },
+    read(s) {   // endless only since 2026-12-27 (no Levels count)
+      const d = s.json("circuit-trace.v1") || {}, n = +d.wins || 0;
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return { stats: [n && `${n} board${n === 1 ? "" : "s"} powered`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`] };
+    } },
   { id: "hamster-tubes", name: "Hamster Tubes", url: "/hamster-tubes/", img: "img/hamster-tubes.jpg", blurb: "Turn the play tubes until every hamster house joins the snack bowl.", color: "#f3dca6", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("hamstertubes:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
 
