@@ -43,7 +43,7 @@ window.KIT_ART = (() => {
   // or 1.5 s pass, the board waits rather than flash stand-ins
   const LEFT = {}, WANT = {}, GRACE = 1500, sets = {};
   Object.entries(SETS).forEach(([w, set]) => { LEFT[w] = Object.keys(set).length; });
-  const landed = (w) => { if (--LEFT[w] === 0 && onReady) onReady(); };
+  const landed = (w) => { if (--LEFT[w] === 0 && onReady) onReady(w); };   // says which world landed: only that one needs a redraw
   // a small queue, a few pieces at a time, so the world you open jumps ahead of the background loading
   const Q = [], queued = {}; let busy = 0;
   function pump() {
@@ -64,7 +64,7 @@ window.KIT_ART = (() => {
   }
   function want(w) {
     if (!SETS[w]) return;
-    if (WANT[w] == null) { WANT[w] = performance.now(); setTimeout(() => { if (LEFT[w] > 0 && onReady) onReady(); }, GRACE + 50); }
+    if (WANT[w] == null) { WANT[w] = performance.now(); setTimeout(() => { if (LEFT[w] > 0 && onReady) onReady(w); }, GRACE + 50); }
     loadSet(w, true);
   }
   const waiting = (T) => LEFT[T.id] > 0 && (WANT[T.id] == null || performance.now() - WANT[T.id] < GRACE);
@@ -138,6 +138,7 @@ window.KIT_ART = (() => {
   function slowAndSlopes(ctx, h, T, px, clipped) {
     if (!clipped) { ctx.save(); poly(ctx, h.course); ctx.clip(); }
     for (const s of h.slow) {   // caramel, moss, sand...
+      if (G(T).slow && G(T).slow(ctx, s, px, T, API)) continue;
       if (T.id === 'choc' && has(T, 'caramel')) {   // the artist's caramel puddles, stretched to fit
         const big = s.r ? s.r > 30 : s.w > 70, k = big ? 'caramel' : 'caramel-small', P0 = SP[T.id][k];
         if (s.r) sp(ctx, T, k, s.x, s.y, (s.r * 2) / (P0.w * 0.92), 0, (s.r * 2) / (P0.h * 0.92));
@@ -234,14 +235,35 @@ window.KIT_ART = (() => {
   }
 
   // ---------------- the still layer ----------------
+  // ---- glow-ups: each world can bring its own setting and art in js/glow/<id>.js (KIT_ART.glow[id] = { ... }).
+  // Every hook is optional; a hook that returns true replaces the plain drawing of that piece. Art only: no hook
+  // changes a collision shape, a hole or a tip (golf glow-up, 2026-12-26).
+  //   setting(ctx, h, px, T, api)       under everything: the world around the course (whole 360 x 600 board)
+  //   props(h, props) -> props          the hole's edge props, replaced or varied per hole
+  //   prop(ctx, pr, px, T, api)         one prop drawn by hand
+  //   drop(ctx, dr, px, T, api)         a gap or water inside the course
+  //   slow(ctx, s, px, T, api)          a slow patch (caramel, moss, flour...)
+  //   block(ctx, b, px, T, api)         a wall bar
+  //   bumper(ctx, c, t, px, T, api)     a bumper (live layer)
+  //   over(ctx, h, px, T, api)          on top of the static layer
+  //   live(ctx, S, px, reduced, T, api) on top of the live layer (gentle movement in the setting)
+  const GLOW = {};
+  const G = (T) => GLOW[T.id] || {};
+  const API = { SP, OUT, TAU, poly, circ, rng, bbox, sp: (ctx, T, k, x, y, s, rot, sy) => sp(ctx, T, k, x, y, s, rot, sy), has: (T, k) => has(T, k) };
   function drawStatic(ctx, h, px, T) {
     if (waiting(T)) return;
+    if (G(T).setting) G(T).setting(ctx, h, px, T, API);
+    drawStatic0(ctx, h, px, T);
+    if (G(T).over) G(T).over(ctx, h, px, T, API);
+  }
+  function drawStatic0(ctx, h, px, T) {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const d = h.decor || {};
     for (const pr of d.back || []) sp(ctx, T, pr.k, pr.x, pr.y, pr.s || 1, pr.rot || 0);   // behind the course (battlements, windows)
     if (T.sprRail && has(T, 'rail-straight')) { floor(ctx, h, T, px); sprRails(ctx, h, T, px); }
     else { rails(ctx, h, T, px); floor(ctx, h, T, px); }
     for (const dr of h.drops) {   // water, a track bed, or a gap inside the course
+      if (G(T).drop && G(T).drop(ctx, dr, px, T, API)) continue;
       if (T.gap) {   // the treetop: cut the branch away so the leaves below show through
         ctx.save(); ctx.globalCompositeOperation = 'destination-out'; poly(ctx, dr); ctx.fill(); ctx.restore();
         continue;
@@ -329,7 +351,7 @@ window.KIT_ART = (() => {
       }
     }
     if (T.look && T.look.static) T.look.static(ctx, h, px, T, LOOK);
-    for (const pr of d.props || []) { ctx.save(); ctx.translate(pr.x, pr.y); if (pr.flip) ctx.scale(-1, 1); sp(ctx, T, pr.k, 0, 0, pr.s || 1, pr.rot || 0); ctx.restore(); }
+    for (const pr of (G(T).props ? G(T).props(h, d.props || []) : d.props || [])) { if (G(T).prop && G(T).prop(ctx, pr, px, T, API)) continue; ctx.save(); ctx.translate(pr.x, pr.y); if (pr.flip) ctx.scale(-1, 1); sp(ctx, T, pr.k, 0, 0, pr.s || 1, pr.rot || 0); ctx.restore(); }
     for (const gl of d.glass || []) {   // a diamond-lattice glass floor, clipped to its shape, with a 2-unit outline
       const P0 = SP[T.id] && SP[T.id].lattice; if (!P0) continue;
       ctx.save(); poly(ctx, gl); ctx.clip(); const b = bbox(gl);
@@ -337,7 +359,7 @@ window.KIT_ART = (() => {
       ctx.restore(); poly(ctx, gl); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
     }
     poly(ctx, h.course); ctx.strokeStyle = OUT; ctx.lineWidth = px(2); ctx.stroke();
-    for (const b of h.blocks) block(ctx, b, T, px);
+    for (const b of h.blocks) if (!(G(T).block && G(T).block(ctx, b, px, T, API))) block(ctx, b, T, px);
     for (const q of h.sugar || []) { if (T.id === 'bakery') { const P0 = SP[T.id] && SP[T.id][q.k]; if (P0) sp(ctx, T, q.k, q.x, q.y, (q.w + 4) / P0.w, 0, (q.h + 4) / P0.h); } else sp(ctx, T, q.k, q.x, q.y, q.k === 'sugar-cube' ? q.w / 24 : q.w / 50); }   // sugar cubes over their blocks
     if (d.lid) { const l = d.lid; if (!sp(ctx, T, 'lid', l[0] + l[2] / 2, l[1] + l[3] / 2, l[2] / 212, l[4] || 0, l[3] / 152)) lid(ctx, l, T, px); }
     if (!A().spr(ctx, 'tee', h.tee[0], h.tee[1], 0.68)) { ctx.beginPath(); ctx.roundRect(h.tee[0] - 17, h.tee[1] - 11, 34, 22, 7); ctx.fillStyle = T.floor2; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = T.plank; ctx.stroke(); }
@@ -433,6 +455,10 @@ window.KIT_ART = (() => {
   let cadSd = 1;   // which side of the cup the caddie stands (the rocket waits on the other)
   function drawLive(ctx, S, px, reduced, T) {
     if (waiting(T)) return;
+    drawLive0(ctx, S, px, reduced, T);
+    if (G(T).live) G(T).live(ctx, S, px, reduced, T, API);
+  }
+  function drawLive0(ctx, S, px, reduced, T) {
     const h = S.h, t = S.t; S0 = S; S0T = T;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const s of h.slopes) {
@@ -579,6 +605,7 @@ window.KIT_ART = (() => {
 
   const BSPR = { ringPost: 'ring-post', drum: 'drum', suitcase: 'suitcase', barrel: 'barrel', acorn: 'acorn', acornBig: 'acorn-big', lifering: 'lifering', bollard: 'bollard', crate: 'crate', turret: 'turret', helmet: 'helmet', teacup: 'teacup', cakeStand: 'cake-stand' };
   function bumper(ctx, c, t, T, px, reduced) {
+    if (G(T).bumper && G(T).bumper(ctx, c, t, px, T, API)) return;
     if (c.hidden) return;   // drawn by its mover (the carousel hub)
     if (c.pulse) c.r = c.r0 * (0.95 + 0.2 * Math.sin((t / c.pulse + (c.phase || 0)) * TAU));   // dough rises and falls, even while you aim
     const LB = T.look && T.look.bumpers && T.look.bumpers[c.kind];
@@ -841,5 +868,5 @@ window.KIT_ART = (() => {
     return true;
   }
 
-  return { THEMES, SP, LOOK, addWorld, get ready() { return ready; }, want, waiting: (wid) => waiting(THEMES[wid] || {}), set onReady(f) { onReady = f; }, sp: (ctx, wid, k, x, y, s, rot) => sp(ctx, THEMES[wid] || {}, k, x, y, s, rot), drawStatic, drawLive, token, poly, circ, OUT };
+  return { THEMES, SP, LOOK, addWorld, glow: GLOW, get ready() { return ready; }, want, waiting: (wid) => waiting(THEMES[wid] || {}), set onReady(f) { onReady = f; }, sp: (ctx, wid, k, x, y, s, rot) => sp(ctx, THEMES[wid] || {}, k, x, y, s, rot), drawStatic, drawLive, token, poly, circ, OUT };
 })();
