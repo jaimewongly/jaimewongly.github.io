@@ -155,6 +155,7 @@ window.KIT_ART = (() => {
     }
     for (const s of h.slopes) {
       if (s.belt) continue;   // conveyor belts scroll in the live layer
+      if (G(T).slope && G(T).slope(ctx, s, px, T, API)) continue;
       if (T.id === 'choc' && has(T, 'ribbon')) { ribbon(ctx, s, T); continue; }
       ctx.fillStyle = T.slope; ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 10); ctx.fill();
     }
@@ -246,6 +247,7 @@ window.KIT_ART = (() => {
   //   prop(ctx, pr, px, T, api)         one prop drawn by hand
   //   drop(ctx, dr, px, T, api)         a gap or water inside the course
   //   slow(ctx, s, px, T, api)          a slow patch (caramel, moss, flour...)
+  //   slope(ctx, s, px, T, api)         a slope's still drawing (shallows, ramps)
   //   block(ctx, b, px, T, api)         a wall bar
   //   bumper(ctx, c, t, px, T, api)     a bumper (live layer)
   //   over(ctx, h, px, T, api)          on top of the static layer
@@ -492,8 +494,8 @@ window.KIT_ART = (() => {
       if (T.id === 'choc' && has(T, 'ribbon')) continue;   // the ribbon's own arrows show the push
       if (has(T, 'wave')) {   // the harbour's wave chevrons drift the way the water pushes
         const ang = Math.atan2(s.ay, s.ax), o = reduced ? 0 : (t * 16) % 48;
-        ctx.save(); ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 10); ctx.clip();
-        ctx.fillStyle = 'rgba(143,200,238,.35)'; ctx.fillRect(s.x, s.y, s.w, s.h);
+        ctx.save(); ctx.beginPath(); ctx.rect(s.x, s.y, s.w, s.h); ctx.clip();   // square ends, so the shallows meet the rails
+        ctx.fillStyle = 'rgba(143,200,238,.25)'; ctx.fillRect(s.x, s.y, s.w, s.h);
         ctx.translate(s.x + s.w / 2, s.y + s.h / 2); ctx.rotate(ang);
         const R = Math.hypot(s.w, s.h) / 2 + 48;
         for (let gx = -R; gx < R; gx += 48) for (let gy = -R, row = 0; gy < R; gy += 34, row++) sp(ctx, T, 'wave', gx + o + (row % 2) * 24, gy, 0.8);
