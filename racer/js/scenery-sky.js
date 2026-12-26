@@ -1156,6 +1156,10 @@ window.SKYWORLD = (() => {
     const k = sp.kind;
     DPRn = DPR; frameStart(g, t);
     if (k === "hang" || k === "anchor" || k === "tower" || k === "rtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
+    if (k === "stree0" || k === "stree1" || k === "stree2") {   // (audit: no stamped rows) each tree its own size, and some face the other way
+      const hv = Math.sin(sp.x * 91.37) * 43758.5453, q = hv - Math.floor(hv), z = 0.72 + q * 0.6, w = ww * z;
+      if (q * 7 % 1 < 0.5) { draw(SP[k], sx, sy, w, clip); return true; }
+      g.save(); g.translate(sx, 0); g.scale(-1, 1); draw(SP[k], 0, sy, w, clip); g.restore(); return true; }
     if (k === "dpost" || k === "dtip") { drawbridge(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
     if (k === "spost") { skyRail(g, sp, sx, sy, ww, clip, draw, SP); return true; }
     if (sp.lift != null) {   // floating things: isles and balloons, bobbing gently
