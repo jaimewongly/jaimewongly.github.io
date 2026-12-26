@@ -1399,10 +1399,7 @@ window.VOLCANO = (() => {
   function steam(g, x, y, s, t, ph, n) { for (let j = 0; j < (n || 3); j++) { const q = mod(t * 0.4 + j / (n || 3) + ph, 1); puffAt(g, x + Math.sin(q * 5 + j + ph) * s * 0.4, y - q * s * 3.4, s * (0.35 + q * 0.75), 0.8 * (1 - q)); } }
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
   const FENCES = { vbrail: { kinds: ["vbrail"], W: 900, h: 380, pw: 65, post: BAMBD, cap: null, every: 3, rails: [[310, 50, BAMB, 0], [175, 50, BAMB, 0]] } };
-  // (r3-d3: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
-  const PICWALLS = [{ kinds: ["vwall0", "vwall1"], W: 2300, gap: 4, inset: 800, crop: [0.02, 0.98] }];
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
-    if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, PICWALLS)) return true;   // the lava-rock wall round the cone
     const k = sp.kind;
     if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR;
