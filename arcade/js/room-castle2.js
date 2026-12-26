@@ -939,7 +939,13 @@
       let s = `<defs>${scalePattern(pat, col, 30, 18)}<clipPath id="${pat}c"><path d="${d}"/></clipPath></defs>`;
       if (kind === "long" || kind === "feathered") for (let i = 0; i < 7; i++) { const a = Math.PI * (1.1 + i * .13), nx = Math.cos(a), ny = Math.sin(a); s += plate(300 + nx * 118, 300 + ny * 158, nx, ny, 26, 24, col.mane, 2.2); }
       else for (let i = 0; i < 6; i++) { const a = Math.PI * (1.12 + i * .14), nx = Math.cos(a), ny = Math.sin(a); s += plate(300 + nx * 118, 300 + ny * 158, nx, ny, 26, 20, col.dark, 2.2); }
-      s += `<path d="${d}" fill="${col.body}" ${S(2.8)}/><g clip-path="url(#${pat}c)"><rect x="100" y="130" width="330" height="200" fill="url(#${pat})"/></g>`;
+      // refined: a flat shade on the lower side, the belly in its own tone with plate lines, a wing folded close
+      s += `<path d="${d}" fill="${col.body}" ${S(2.8)}/><g clip-path="url(#${pat}c)"><rect x="100" y="130" width="330" height="200" fill="url(#${pat})"/>` +
+        `<path d="M100,250 C200,226 330,224 430,246 V340 H100Z" fill="#3a2a1a" opacity=".1"/>` +
+        `<path d="M100,296 C200,280 340,280 430,292 V340 H100Z" fill="${col.belly}" ${S(2.2)}/>` +
+        [150, 186, 222, 258, 294, 330, 366, 400].map((x) => `<path d="M${x},${f1(289 - Math.abs(x - 280) * .02)} q-3,16 0,34" fill="none" stroke="${col.scale}" stroke-width="1.8"/>`).join("") + `</g>`;
+      if (kind === "classic" || kind === "wyvern") s += `<g transform="translate(262 262) scale(1.05)">${batWing(col, [-40, -40], [6, -90], [[6, -90], [62, -74], [90, -50], [100, -24], [94, -4]])}</g>`;
+      if (kind === "baby") s += `<g transform="translate(270 256) scale(1)">${batWing(col, [-30, -30], [0, -64], [[0, -64], [40, -50], [58, -28], [54, -8]])}</g>`;
       if (bl && bl.id !== "none") {
         const pid = api.uid("abp"), bd = "M168,214 C200,160 260,146 310,146 C360,146 400,180 412,214 Q400,234 382,218 Q366,236 348,220 Q330,238 312,222 Q294,240 276,224 Q258,240 240,226 Q222,242 204,228 Q186,240 168,214Z";
         s += `<defs>${blanketPattern(bl, pid)}</defs><path d="${bd}" fill="url(#${pid})" ${S(2.6)}/>`;
@@ -951,6 +957,10 @@
       for (let x = 0; x <= 390; x += 6) d += ` L${x},${f1(312 - 4 * Math.abs(Math.sin((x + 3) / 10)))}`;
       let s = `<path d="${d} V430Z" fill="${COINS.gold.base}" ${S(2.6)}/>`;
       for (let r = 0, y = 330; y < 430; r++, y += 16) for (let x = 12 + (r % 2) * 14; x < 390; x += 30) s += `<ellipse cx="${x}" cy="${y}" rx="11" ry="5" fill="${COINS.gold.fills[(r + x) % 3]}" stroke="${COINS.gold.line}" stroke-width="2"/>`;
+      // a couple of neat coin stacks and one big star coin, sitting on the pile
+      const stack = (x, y, n) => { let t = ""; for (let i = n - 1; i >= 0; i--) t += `<ellipse cx="${x}" cy="${y - i * 7}" rx="16" ry="6" fill="${COINS.gold.fills[i % 3]}" stroke="${COINS.gold.line}" stroke-width="2"/>`; return `<path d="M${x - 16},${y} V${y - (n - 1) * 7} M${x + 16},${y} V${y - (n - 1) * 7}" stroke="${COINS.gold.line}" stroke-width="2"/>` + t; };
+      s += stack(40, 392, 4) + stack(356, 404, 3) +
+        `<circle cx="70" cy="414" r="15" fill="${COINS.gold.fills[1]}" stroke="${COINS.gold.line}" stroke-width="2.2"/><path d="M70,405 l2.6,5.4 6,.8 -4.4,4.2 1,6 -5.2,-2.8 -5.2,2.8 1,-6 -4.4,-4.2 6,-.8Z" fill="${COINS.gold.line}" opacity=".7"/>`;
       return s;
     }
     function tail() {
