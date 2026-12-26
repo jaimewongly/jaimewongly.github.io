@@ -591,8 +591,11 @@ window.ARCADE_GAMES = [
     } },
   { id: "balloon-heights", name: "Lofty", url: "/balloon-heights/", img: "img/balloon-heights.jpg", blurb: "Fly every balloon at its own height, so each wind gust blows toward the higher one.", color: "#dcf1e4", tags: ["puzzle", "cozy"],
     read(s) {
-      const d = s.json("balloonheights:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
-      const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.grid && g.puz && g.grid.some((v, i) => v && !g.puz.givens[i])));
+      // endless only since 2026-12-27: skies flown are counted in wins (an older save not yet opened: its levels and endless skies)
+      const d = s.json("balloonheights:v1") || {};
+      const n = d.wins != null ? +d.wins || 0 : s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) + s.vals(d.endless).reduce((a, v) => a + (+v || 0), 0);
+      const games = d.games && typeof d.games === "object" ? Object.keys(d.games).filter((k) => k.startsWith("endless-")).map((k) => d.games[k]) : [];
+      const going = games.some((g) => g && !g.done && Array.isArray(g.grid) && g.puz && Array.isArray(g.puz.givens) && g.grid.some((v, i) => v && !g.puz.givens[i]));
       return { stats: [n && `${n} flown`], cont: going };
     } },
 
