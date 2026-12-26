@@ -545,3 +545,6 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .demo-clue { font-style: normal; }
 .demo-tiles b.empty { background: #fff; color: transparent; }
 .burst i { position: absolute; bottom: -40px; width: 30px; height: 30px; animation: rise 2.4s ease-out forwards; }
+/* every puzzle solved: a small, gentle line on the win card */
+p.all-done { margin: 2px auto 4px; color: #7a4e32; font-weight: 700; font-size: .95em; }
+p.all-done[hidden] { display: none; }

@@ -188,3 +188,6 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3cdb4; borde
   .tb { height: 86px; min-width: 56px; border-radius: 16px; }
   .tray.many .tb { min-width: 52px; height: 70px; }
 }
+
+/* every level done: a small, gentle line on the win ribbon */
+.r-sub .all-done { font-weight: 700; color: #7a4e32; }
