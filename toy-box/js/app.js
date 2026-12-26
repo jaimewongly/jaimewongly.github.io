@@ -271,8 +271,8 @@
       $("win-next").textContent = "New puzzle";
     } else {
       $("win-best").textContent = newBest && prev != null ? "A new best for this level!" : (prev != null ? `Your best here: ${Math.min(prev, moves)} moves` : "");
-      $("win-next").textContent = "Next level";
-      $("win-all-done").hidden = !nextUnsolved().again;
+      const last = store.level[store.diff] >= L[store.diff].length - 1;
+      $("win-next").textContent = last ? "Pick a level" : "Next level";
     }
     say(perfect ? "Out in the fewest moves possible. Lovely!" : `It got away! Can you do it in ${fewest}? Tap Restart to try again.`);
     showTimers.push(setTimeout(() => { if (done) showCard(); }, reduced() ? 200 : 2500));
@@ -393,19 +393,8 @@
   function nextLevel() {
     const d = store.diff;
     if (endless()) { store.endless[d] = null; delete store.boards[lkey()]; save(); hideWin(); openEndless(); return; }
-    const nx = nextUnsolved();
-    store.diff = nx.d; store.level[nx.d] = nx.i; save(); openLevel();
-  }
-  // "Next level" goes to the first unsolved level after this one (wrapping round to earlier ones), then the first
-  // unsolved one in the harder (and then easier) boxes; with every level solved it is simply the next one in order.
-  // `again` says every level is solved.
-  function nextUnsolved() {
-    const d0 = store.diff, i0 = store.level[d0], di = DIFFS.indexOf(d0);
-    for (let s = 0; s < DIFFS.length; s++) {
-      const d = DIFFS[(di + s) % DIFFS.length], N = L[d].length;
-      for (let k = 0; k < N; k++) { const i = s ? k : (i0 + 1 + k) % N; if (store.best[`${d}-${i}`] == null) return { d, i, again: false }; }
-    }
-    return { d: d0, i: (i0 + 1) % L[d0].length, again: true };
+    if (store.level[d] >= L[d].length - 1) { hideWin(); openLevels(); return; }
+    store.level[d]++; save(); openLevel();
   }
   $("win-next").addEventListener("click", nextLevel);
   $("go-next").addEventListener("click", () => { SND.tap(); nextLevel(); });

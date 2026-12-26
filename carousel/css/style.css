@@ -262,6 +262,3 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tab { position: relative; }
 .tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
 .pm-card::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
-
-/* every level solved: a small, gentle line on the win ribbon */
-.r-sub .all-done { font-weight: 700; color: #7a4e32; }

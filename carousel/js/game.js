@@ -608,15 +608,7 @@
     show();
     $("r-stars").innerHTML = [1, 2, 3].map((i) => `<i data-hi="${i <= st ? "star" : "star-empty"}"></i>`).join("");
     $("r-sub").innerHTML = `${G0.spins} swipe${G0.spins === 1 ? "" : "s"}` + (G0.spins <= G0.par ? " · the fewest possible!" : ` · it can be done in ${G0.par}`);
-    $("next-btn").textContent = S.mode === "levels" && nextUnsolved(S.level) >= LEVELS.length ? "Play Endless" : "Next puzzle";
-    if (S.mode === "levels" && LEVELS.every((_, i) => S.stars[i])) $("r-sub").innerHTML += `<br><span class="all-done">You've finished them all!</span>`;
-  }
-  // "Next puzzle" goes to the first level not yet solved after this one, wrapping round to earlier ones; with every
-  // level solved it is simply the next one in order (after the last, Endless as before)
-  function nextUnsolved(i) {
-    const N = LEVELS.length;
-    for (let k = 1; k <= N; k++) { const j = (i + k) % N; if (!S.stars[j]) return j; }
-    return i + 1;
+    $("next-btn").textContent = S.mode === "levels" && S.level === LEVELS.length - 1 ? "Play Endless" : "Next puzzle";
   }
   // ---------- the circus FX layer: spotlights, confetti cannons and star fireworks, drawn flat on a canvas ----------
   const FX = (() => {
@@ -854,7 +846,7 @@
   function next() {
     hideRibbon(); showNext(false);
     delete S.games[gameKey()];
-    if (S.mode === "levels") { const j = nextUnsolved(S.level); if (j < LEVELS.length) S.level = j; else S.mode = "endless"; }
+    if (S.mode === "levels") { if (S.level < LEVELS.length - 1) S.level++; else S.mode = "endless"; }
     save();
     startFresh();
   }
