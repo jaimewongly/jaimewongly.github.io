@@ -9,7 +9,7 @@ TEA . TEACUP . TOPPINGS . TREAT sign lights the step to do now, and that step's 
 No timer, no lives, no score: a wrong pick just goes back. Rosie keeps the counter in her Strawberry patch pattern.
 
 - **The photo** ticks each step off as it is done. A wrong tin, cup or chocolate hops back; a topping a friend doesn't
-  take bounces ("No lemon for me, thanks!"). Each tap of the sugar bowl is one cube; a tap on the cup takes one back.
+  take bounces ("No lemon for me, thanks!"). One tap of the sugar bowl drops in that friend's own number of cubes (one, two or three).
 - **The stand** turns as one piece, like a lazy Susan: drag or swipe it (it glides on a little after a flick), or use
   its two turn buttons. A tap picks the nearest chocolate facing the front. The wanted one usually starts round the back.
   Look-alike chocolates (the same shell colour) can be on it any day; the near-twin cup (one more gold band) only from level 4.

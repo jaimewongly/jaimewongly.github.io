@@ -274,9 +274,20 @@
   const STEP_WORDS = ["tea", "teacup", "toppings", "treat"];
   const STEP_OF = { pick: "tea", cup: "teacup", tops: "toppings", treat: "treat" };
   let lineBase = "", lineN = 0;
+  // the friend's line always fits inside the bubble: one line, a touch smaller if it is long; a very long one wraps to
+  // two lines and the order photo gives up the room for it (the photo is never pushed out of the bubble, nor the text)
+  function fitLine() {
+    const l = $("line"), bub = $("bub"); if (!l || !bub) return;
+    l.style.fontSize = ""; bub.classList.remove("two-line");
+    const base = parseFloat(getComputedStyle(l).fontSize) || 14.5;
+    l.style.whiteSpace = "nowrap";
+    for (let f = base; f >= 12; f -= 0.5) { l.style.fontSize = f + "px"; if (l.scrollWidth <= l.clientWidth + 0.5) { l.style.whiteSpace = ""; return; } }
+    l.style.whiteSpace = ""; l.style.fontSize = ""; bub.classList.add("two-line");
+  }
+  const setLine = (t) => { $("line").textContent = t; fitLine(); };
   function say(text, ms) {
-    const n = ++lineN; $("line").textContent = text;
-    if (ms) setTimeout(() => { if (n === lineN) $("line").textContent = lineBase; }, ms); else lineBase = text;
+    const n = ++lineN; setLine(text);
+    if (ms) setTimeout(() => { if (n === lineN) setLine(lineBase); }, ms); else lineBase = text;
   }
   // the carved sign on the counter front: TEA . TEACUP . TOPPINGS . TREAT. The step to do now is gilt, the ones done
   // stay carved. It is a sign, not a button. The area for the step to do now gets a dashed butter panel.
@@ -300,7 +311,7 @@
   // the dresser's six cups (no order yet: the shop's own six)
   const SHOP_CUPS = ["wr", "wb", "pg", "sh", "br", "yb"];
   function renderRack(cups, gone) {
-    $("cups").innerHTML = cups.map((c, i) => `<button class="rcup${i === gone ? " gone" : ""}" data-i="${i}" aria-label="Cup ${i + 1}"${i === gone ? ' tabindex="-1"' : ""}>${ART.chinaSvg(c, { ry: 4.5 })}</button>`).join("");
+    $("cups").innerHTML = cups.map((c, i) => `<button class="rcup${i === gone ? " gone" : ""}" data-i="${i}" aria-label="Cup ${i + 1}"${i === gone ? ' tabindex="-1"' : ""}>${ART.chinaSvg(c, { ry: 4.5, rack: 1 })}</button>`).join("");
   }
   // the order photo in the friend's bubble, with a tick by each step that is done
   function renderPhoto() {
@@ -312,12 +323,13 @@
     clearTimeout(serveTimer);
     tray.classList.toggle("two", !!two);
     $("spot0").innerHTML = ""; $("spot1").innerHTML = ""; $("trayFx").innerHTML = ""; $("fly").innerHTML = "";
-    $("cup0").innerHTML = ""; $("cup0").className = "cupslot c0"; $("cupBtn").classList.remove("has-sugar");
+    $("cup0").innerHTML = ""; $("cup0").className = "cupslot c0"; sugarShown = 0;
     ring.classList.remove("on", "done"); kettle.classList.remove("tip", "sing"); $("rosie").classList.remove("pour");
     document.querySelectorAll("#floor .served-cup, #floor .pop-ic").forEach((e) => e.remove());
     if (!ord) { renderRack(SHOP_CUPS, -1); st.items.forEach((it) => { it.gone = false; it.g.style.visibility = ""; }); }
   }
   let made = null;   // what is on the tray so far: { tops: {...}, sugar }
+  let sugarShown = 0;   // how many of the sugar cubes have landed on the saucer so far (they drop in one after another)
   function nextOrder() {
     const tok = ++token;
     const p = planAt(R, R.i), friend = friendAt(R, R.i);
@@ -411,7 +423,7 @@
     phase = "brew"; ord.done.cup = true;
     const from = pt(b.querySelector("svg")); b.classList.add("gone"); b.setAttribute("tabindex", "-1");
     say(rnd(CUP_YES), 1600); again(pal, "yes"); SND.right(RM() ? 0 : 0.3);
-    await fly(ART.chinaSvg(ord.cup, { ry: 6 }), from, pt(slot), { cls: "cupf", s0: b.querySelector("svg").getBoundingClientRect().width / k / 52, s1: slot.offsetWidth / 52, hop: 30, dur: 420 });
+    await fly(ART.chinaSvg(ord.cup, { ry: 6 }), from, pt(slot), { cls: "cupf", s0: (b.querySelector("svg").getBoundingClientRect().width / k / 80) / (52 / 96), s1: slot.offsetWidth / 52, hop: 30, dur: 420 });
     if (tok !== token) return;
     slot.innerHTML = ART.chinaSvg(ord.cup, { ry: 6 }, "cup"); again(slot, "pop"); renderPhoto();
     brew(tok);
@@ -459,9 +471,8 @@
   function drawMade() {
     const c = $("cup0").querySelector("svg"); if (!c) return;
     ["lemon", "honey", "mint"].forEach((n) => { const g = c.querySelector(".tp-" + n); if (g) g.setAttribute("display", made[n] ? "inline" : "none"); });
-    c.querySelectorAll(".tp-sugar").forEach((g, i) => g.setAttribute("display", made.sugar > i ? "inline" : "none"));
+    c.querySelectorAll(".tp-sugar").forEach((g, i) => g.setAttribute("display", Math.min(made.sugar, sugarShown) > i ? "inline" : "none"));
     const l = c.querySelector(".c-liq"); if (l) l.style.fill = made.milk ? ART.mix(REG_CUP(0), "#fff3e0", 0.5) : REG_CUP(0);
-    $("cupBtn").classList.toggle("has-sugar", made.sugar > 0 && phase === "tops");
   }
 
   // ----- 3. TOPPINGS: the little dishes -----
@@ -471,28 +482,50 @@
     if (phase !== "tops") { if (phase === "pick" || phase === "cup" || phase === "treat") nudge(); return; }
     const want = ord.tops[name] || 0;
     if (!want) { again(b, "hop"); again(pal, "tilt"); SND.hmm(); say(name === "sugar" ? "No sugar for me, thanks!" : `No ${TOP_NAME[name]} for me, thanks!`, 1500); return; }
-    if (name === "sugar") { if (made.sugar >= 3) { again(b, "hop"); say("That's plenty of sugar!", 1400); return; } }
-    else if (made[name]) { again(b, "hop"); say("Got that one already!", 1200); return; }
+    if (made[name]) { again(b, "hop"); say("Got that one already!", 1200); return; }
     SND.tin(); again(b, "dip");
-    made[name] = name === "sugar" ? made.sugar + 1 : 1;
-    const slot = $("cup0"), to = pt(slot, name === "sugar" ? 0.86 : 0.46, name === "sugar" ? 0.86 : 0.3);
-    fly(ART.topBit(name), pt(b, 0.5, 0.45), to, { cls: "topf", hop: 40, dur: 360 }).then(() => {
+    const slot = $("cup0"), from = pt(b, 0.5, 0.45);
+    if (name === "sugar") return addSugar(want, slot, from);
+    made[name] = 1;
+    fly(ART.topBit(name), from, pt(slot, 0.46, 0.3), { cls: "topf", hop: 40, dur: 360 }).then(() => {
       if (!ord || phase !== "tops") return;
       drawMade(); again(slot, "pop"); SND.seat(Object.keys(made).indexOf(name) + 2);
-      if (name === "sugar" && made.sugar > want) say("Ooh, that's a lot of sugar!", 1600);
       topsCheck();
     });
   }
-  // a tap on the cup takes a sugar cube back off the saucer
-  $("cupBtn").addEventListener("click", () => {
-    if (phase !== "tops" || !made || made.sugar <= 0) return;
-    made.sugar--; SND.lid(1); drawMade(); again($("cup0"), "pop"); topsCheck();
-  });
+  // Sugar is ONE tap: the bowl drops in the friend's own number of cubes (one, two or three), one after another, each
+  // landing on the saucer with a little splash, and then the friend says how many (Jaime 2026-12-25: tapping a tiny
+  // cube twice was hard to see on a phone). Where each cube sits on the saucer, in the cup's own units (see ART.china).
+  const CUBE_AT = [[27, -6.4], [38.4, -6.4], [32.7, -17]];
+  function addSugar(n, slot, from) {
+    const tok = token; made.sugar = n;
+    for (let i = 0; i < n; i++) {
+      const [x, y] = CUBE_AT[i], to = pt(slot, (x + 48) / 96, (y + 5.4 + 64) / 72);
+      setTimeout(() => {
+        if (tok !== token || !ord || phase !== "tops") return;
+        fly(ART.topBit("sugar"), from, to, { cls: "topf", hop: 46 + i * 6, dur: 380 }).then(() => {
+          if (tok !== token || !ord || phase !== "tops") return;
+          sugarShown = i + 1; drawMade(); again(slot, "pop"); SND.seat(3 + i);
+          splash(to.x, to.y - 6);
+          if (sugarShown < n) return;
+          say(n === 1 ? "One sugar, lovely!" : n === 2 ? "Two sugars, lovely!" : "Three sugars, lovely!", 1300);
+          topsCheck();
+        });
+      }, RM() ? 0 : i * 190);
+    }
+  }
+  // a tiny splash where a cube lands: two cream drops hop out and a sparkle pops
+  function splash(x, y) {
+    if (RM()) return;
+    const host = $("fly"), el = document.createElement("span"); el.className = "splash"; el.style.left = x + "px"; el.style.top = y + "px";
+    el.innerHTML = `<i></i><i></i><i></i>`; host.appendChild(el); setTimeout(() => el.remove(), 650);
+    popIcon(host, "sparkle", x + 4, y - 22, 0);
+  }
   function topsCheck() {
     if (phase !== "tops") return;
-    const ok = ["lemon", "honey", "mint", "milk"].every((n) => !!made[n] === !!ord.tops[n]) && made.sugar === (ord.tops.sugar || 0);
+    const ok = ["lemon", "honey", "mint", "milk"].every((n) => !!made[n] === !!ord.tops[n]) && made.sugar === (ord.tops.sugar || 0) && sugarShown >= made.sugar;
     if (!ok) return;
-    ord.done.tops = true; renderPhoto(); $("cupBtn").classList.remove("has-sugar");
+    ord.done.tops = true; renderPhoto();
     say("Mmm, just how I like it!", 1500); again(pal, "yes"); SND.right(0);
     phase = "treat"; setSteps("treat");
   }
@@ -621,7 +654,7 @@
     phase = "ready"; setSteps("done");
     const slot = $("cup0");
     slot.innerHTML = ART.chinaSvg(ord.cup, { ry: 6, tea: REG_CUP(0), tops: ord.tops, treat: ord.treat }, "cup"); again(slot, "pop");
-    made = Object.assign({}, ord.tops); drawMade();
+    made = Object.assign({}, ord.tops); sugarShown = made.sugar || 0; drawMade();
     ord.done = { tea: true, cup: true, tops: true, treat: true }; renderPhoto();
     SND.done(0.05);
     serveTimer = setTimeout(() => { if (tok === token && phase === "ready") serve(); }, 420);
@@ -679,14 +712,13 @@
     SND.think();
     if (phase === "brew" || phase === "steep" || phase === "ready") { say("Just a moment...", 1500); return; }
     if (phase === "cup") {
-      const twin = ord.rack.cups.some((c) => c !== ord.cup && ART.cupBase(c) === ART.cupBase(ord.cup));
-      say(twin ? "Count the gold bands on the cup." : "Look at the cup's colour and pattern.", 2600); wig(".ph-china .ch-cup"); return;
+      say("Look at the cup's colour and pattern.", 2600); wig(".ph-china .ch-cup"); return;
     }
     if (phase === "tops") {
       const miss = ["milk", "lemon", "honey", "mint"].find((n) => ord.tops[n] && !made[n]);
       const sw = ord.tops.sugar || 0;
       if (miss) { say({ milk: "A splash of milk, please!", lemon: "A slice of lemon, please!", honey: "A drizzle of honey, please!", mint: "A mint leaf, please!" }[miss], 2600); wig(miss === "milk" ? ".ph-china .c-liq" : ".ph-china .tp-" + miss); return; }
-      say(made.sugar > sw ? "A little less sugar! Tap the cup to take one back." : `${sw === 1 ? "One sugar cube" : sw === 2 ? "Two sugar cubes" : "Three sugar cubes"}, please!`, 2600); wig(".ph-china .tp-sugar"); return;
+      say(`${sw === 1 ? "One sugar cube" : sw === 2 ? "Two sugar cubes" : "Three sugar cubes"}, please! Tap the sugar bowl.`, 2600); wig(".ph-china .tp-sugar"); return;
     }
     if (phase === "treat") { say(st.spun ? "Look at the chocolate's shape." : "Spin the stand round to see them all!", 2600); wig(".ph-china .c-treat"); return; }
     if (phase !== "pick") return;
@@ -869,6 +901,7 @@
     // where each chocolate is on screen right now, and whether it faces the front
     treats() { const m = st.svg.getScreenCTM(); return st.items.map((it) => { const q = new DOMPoint(it.x, it.y - 19 * it.s * 1.2).matrixTransform(m); return { kind: it.kind, z: +it.z.toFixed(2), x: q.x, y: q.y, want: it.ti === st.want[0] && it.i === st.want[1], gone: !!it.gone }; }); },
     show() { if (R && R.mode !== "slow") { R.i = 8; finishRun(); save(); closingTime(); } },
+    say: (t) => say(t),
     save: S,
   };
 })();

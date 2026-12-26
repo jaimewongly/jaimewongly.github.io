@@ -406,9 +406,12 @@ body.playing { height: 100dvh; overflow: hidden; }
 .dresser-bg, .dresser-bg svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 /* the six cups sit inside the dresser's opening (x 10-126), each saucer right on its shelf (tops at y 78 and 136);
    the cells are the tap areas (39 x 50, invisible), the frame taps snap to the nearest cup */
-.cups { position: absolute; left: 10px; right: 10px; top: 28px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 50px 50px; row-gap: 8px; }
+.cups { position: absolute; left: 9.5px; width: 112px; top: 28px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 50px 50px; row-gap: 8px; }
 .rcup { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; touch-action: manipulation; }
-.rcup .china { width: 38px; height: 28.5px; margin-bottom: -1.6px; display: block; overflow: visible; transform-origin: 50% 100%; }
+/* the cups are drawn with a slimmer dresser saucer and a tight frame, so each is about half as big again as before and
+   still sits inside the opening (x 10-126) on its shelf: the cells are 37.3 apart so the first saucer starts at x 10 and
+   the last handle ends at x 126; a handle reaches over its neighbour's saucer, never into its neighbour's cup */
+.rcup .china { width: 46.6px; height: 30.3px; flex: none; margin-bottom: -0.7px; display: block; overflow: visible; transform-origin: 50% 100%; }
 .rcup.gone .china { visibility: hidden; }
 .rcup.gone { cursor: default; }
 .rcup.hop .china { animation: tin-hop .34s ease-out; }
@@ -423,8 +426,6 @@ body.playing { height: 100dvh; overflow: hidden; }
 .spot.s0:empty::before { inset: 4px 2px 0; }
 .tray.two .spot { width: 28px; height: 32px; } .tray.two .spot.s0 { right: 26px; left: auto; } .tray.two .spot.s1 { right: 2px; left: auto; }
 .cupbtn { left: 2px; bottom: 7px; width: 66px; height: 54px; cursor: default; }
-.cupbtn.has-sugar { cursor: pointer; }
-.cupbtn.has-sugar::after { content: ""; position: absolute; inset: -6px -14px -8px -6px; }   /* a generous tap area for taking a cube back */
 .cupslot { left: 1px; bottom: 0; width: 64px; height: 48px; }
 .ring { width: 64px; height: 64px; margin-left: -32px; bottom: -4px; }
 .china { overflow: visible; }
@@ -450,6 +451,13 @@ body.playing { height: 100dvh; overflow: hidden; }
 .dish.dip .dish-art { animation: cup-pop .3s ease-out; }
 .dishes .ledge { position: absolute; left: 6px; right: 6px; bottom: 0; height: 8px; background: var(--oak); border: 2px solid var(--outline); border-radius: 3px; }
 .flyer.topf { left: -12px; top: -24px; width: 24px; height: 24px; }
+/* a sugar cube's splash as it lands: three cream drops hop out */
+.splash { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 6; }
+.splash i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fffaf3; border: 1.5px solid var(--outline); animation: splash-a .55s ease-out forwards; }
+.splash i:nth-child(2) { animation-name: splash-b; } .splash i:nth-child(3) { animation-name: splash-c; width: 5px; height: 5px; }
+@keyframes splash-a { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(-13px, -15px); opacity: 0; } }
+@keyframes splash-b { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(12px, -16px); opacity: 0; } }
+@keyframes splash-c { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(1px, -22px); opacity: 0; } }
 /* the step to do now: a dashed butter panel round its area (the rest just rest) */
 .zone { position: absolute; display: none; pointer-events: none; border: 3px dashed #d9a521; border-radius: 16px; }
 .zone::after { content: ""; position: absolute; inset: -6px; border-radius: 20px; border: 2px solid #f2d27a; }
@@ -469,6 +477,8 @@ body.playing { height: 100dvh; overflow: hidden; }
 .bub { gap: 2px; padding: 6px 6px 5px; }
 .want { height: 112px; width: 100%; }
 .want .photo-art { height: 112px; width: auto; max-width: 100%; display: block; overflow: visible; border: 2px solid var(--outline); border-radius: 10px; }
-.line { font-size: 14.5px; line-height: 17px; min-height: 17px; }
+.line { font-size: 14.5px; line-height: 17px; min-height: 17px; width: 100%; box-sizing: border-box; overflow: hidden; flex: none; }
+/* a line too long for one row (even a little smaller) wraps to two, and the photo gives up the room for it */
+.bub.two-line .want, .bub.two-line .want .photo-art { height: 94px; }
 .how .h-step svg { width: 48px; height: 48px; }
 @media (prefers-reduced-motion: reduce) { .rosie.pour svg, .zone.nudge, .rcup.hop .china, .dish.hop .dish-art, .dish.dip .dish-art { animation: none !important; } }
