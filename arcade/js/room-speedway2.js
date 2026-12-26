@@ -198,16 +198,24 @@
     if (id === "rack") return g(`<path d="M-36,0 L-30,-92 M36,0 L30,-92 M-34,-46 H34" fill="none" stroke="${INK}" stroke-width="7.4" stroke-linecap="round"/><path d="M-36,0 L-30,-92 M36,0 L30,-92 M-34,-46 H34" fill="none" stroke="#8791a0" stroke-width="4" stroke-linecap="round"/>` +
       wheel(0, -70, 22, p.trim, false, api) + wheel(0, -24, 22, p.trim, false, api));
     // the oak cabinet: two doors, a drawer, a little potted plant and the kart manual on top
-    return g(`<rect x="-44" y="-86" width="88" height="86" rx="5" fill="${C.wood}" ${S(2.6)}/><rect x="-38" y="-80" width="76" height="20" rx="3" fill="${C.woodLight}" ${S(2)}/><rect x="-8" y="-73" width="16" height="5" rx="2.5" fill="${GOLD}" ${S(1.4)}/>` +
-      `<rect x="-38" y="-54" width="36" height="48" rx="3" fill="${C.woodLight}" ${S(2)}/><rect x="2" y="-54" width="36" height="48" rx="3" fill="${C.woodLight}" ${S(2)}/><circle cx="-7" cy="-30" r="3" fill="${GOLD}" ${S(1.4)}/><circle cx="7" cy="-30" r="3" fill="${GOLD}" ${S(1.4)}/>` +
-      `<path d="M-30,-86 L-26,-104 H-10 L-6,-86Z" fill="#c08e77" ${S(2.2)}/><path d="M-18,-104 C-26,-116 -30,-120 -32,-126 C-24,-124 -20,-116 -18,-104 C-14,-118 -8,-124 -2,-126 C-6,-118 -12,-112 -18,-104Z" fill="#7aa477" ${S(2)}/>` +
-      `<rect x="6" y="-98" width="30" height="12" rx="2" fill="${p.body}" ${S(2)}/><path d="M10,-92 H32" stroke="${WHITE}" stroke-width="2" stroke-linecap="round"/>`);
+    return g(`<rect x="-46" y="-6" width="92" height="6" rx="1.5" fill="#8a5a3a" ${S(1.8)}/><rect x="-42" y="-2" width="8" height="4" fill="#74482d"/><rect x="34" y="-2" width="8" height="4" fill="#74482d"/>` +
+      `<rect x="-44" y="-88" width="88" height="82" rx="4" fill="${C.wood}" ${S(2.2)}/><rect x="-46" y="-92" width="92" height="7" rx="2" fill="#d8a874" ${S(1.8)}/>` +
+      `<rect x="-38" y="-80" width="76" height="18" rx="2.5" fill="${C.woodLight}" ${S(1.8)}/><rect x="-10" y="-76" width="20" height="9" rx="1.5" fill="#efe4cc" ${S(1.2)}/><path d="M-6,-72.5 H6" stroke="#a89a84" stroke-width="1.2"/><path d="M-6,-64.5 H6" stroke="#c9a050" stroke-width="2.6" stroke-linecap="round"/>` +
+      [-38, 2].map((dx) => `<rect x="${dx}" y="-56" width="36" height="46" rx="2.5" fill="${C.woodLight}" ${S(1.8)}/><rect x="${dx + 6}" y="-50" width="24" height="34" rx="2" fill="none" stroke="#a8743f" stroke-width="1.6"/><path d="M${dx + 10},-44 C${dx + 14},-38 ${dx + 12},-28 ${dx + 16},-22" fill="none" stroke="#c48e58" stroke-width="1.2"/>`).join("") +
+      `<circle cx="-7" cy="-33" r="2.6" fill="#c9a050" ${S(1.3)}/><circle cx="7" cy="-33" r="2.6" fill="#c9a050" ${S(1.3)}/>` +
+      R.refined.fern({ x: -20, y: -92, k: .72 }) +
+      `<path d="M4,-92 L8,-104 H38 L36,-92Z" fill="#efe4cc" ${S(1.6)}/><path d="M7,-95 H36 M8,-98.5 H36.6 M9,-102 H37.4" stroke="#dccfae" stroke-width="1"/>` +
+      `<path d="M2,-92 H37 L36,-89 H3Z" fill="${p.body}" ${S(1.4)}/><path d="M7,-104 L10,-108 H41 L38,-104Z" fill="${p.body}" ${S(1.6)}/><path d="M18,-106 H32" stroke="#f5ecd6" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<path d="M30,-104 V-96 l2,-2 2,2 V-104" fill="#c9a050" ${S(1)}/>`);
   }
   // the racing helmet, resting on the tyres (in the kart's paint)
-  const helmet = (p, x, y) => `<path d="M${x - 26},${y} C${x - 28},${y - 34} ${x + 22},${y - 40} ${x + 26},${y - 8} L${x + 26},${y}Z" fill="${p.body}" ${S(2.6)}/>` +
-    `<path d="M${x + 2},${y - 20} C${x + 12},${y - 24} ${x + 22},${y - 20} ${x + 26},${y - 10} L${x + 26},${y - 4} H${x + 4}Z" fill="#8bb6cb" ${S(2.2)}/>` +
-    `<path d="M${x - 22},${y - 14} C${x - 14},${y - 30} ${x + 2},${y - 34} ${x + 14},${y - 30}" fill="none" stroke="${p.trim}" stroke-width="5" stroke-linecap="round"/>` +
-    `<path d="M${x + 6},${y - 17} q6,-3 12,-1" fill="none" stroke="${WHITE}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const helmet = (p, x, y) => `<path d="M${x - 26},${y} C${x - 28},${y - 34} ${x + 22},${y - 40} ${x + 26},${y - 8} L${x + 26},${y}Z" fill="${p.body}" ${S(2.2)}/>` +
+    `<path d="M${x - 20},${y - 18} C${x - 16},${y - 30} ${x - 2},${y - 34} ${x + 8},${y - 32} C${x - 4},${y - 28} ${x - 14},${y - 22} ${x - 20},${y - 18}Z" fill="#fffaf0" opacity=".22"/>` +
+    `<path d="M${x - 22},${y - 12} C${x - 14},${y - 28} ${x + 2},${y - 33} ${x + 14},${y - 30}" fill="none" stroke="${p.trim}" stroke-width="4.4" stroke-linecap="round"/>` +
+    `<path d="M${x},${y - 22} C${x + 12},${y - 26} ${x + 22},${y - 22} ${x + 27},${y - 11} L${x + 27},${y - 3} H${x + 2}Z" fill="#4a4a48" ${S(1.8)}/>` +
+    `<path d="M${x + 4},${y - 19} C${x + 13},${y - 22} ${x + 20},${y - 19} ${x + 24},${y - 10} L${x + 24},${y - 6} H${x + 5}Z" fill="#7d97b5" ${S(1.2)}/>` +
+    `<path d="M${x + 8},${y - 16} q6,-3 11,-1" fill="none" stroke="#e8f2ee" stroke-width="2.2" stroke-linecap="round"/>` +
+    `<path d="M${x - 26},${y} H${x + 26} V${y - 4} H${x - 26}Z" fill="#4a4a48" ${S(1.4)}/><path d="M${x - 14},${y} C${x - 16},${y + 6} ${x - 6},${y + 7} ${x - 4},${y + 2}" fill="none" stroke="#4a4a48" stroke-width="2" stroke-linecap="round"/><rect x="${x - 7}" y="${y}" width="4" height="4" rx="1" fill="#c9a050" stroke="${INK}" stroke-width="1"/>`;
 
   // the little garage for the top bar
   const MARK = `<svg viewBox="0 0 60 46" width="56" height="43" aria-hidden="true"><path d="M4,18 L30,5 L56,18 V43 H4Z" fill="#caae88" ${S(2.4)}/>` +
@@ -250,8 +258,10 @@
     s += `<path d="M372,0 V30 M360,42 L372,28 L384,42" stroke="#4a4a48" stroke-width="1.3" fill="none"/>` + ivy(364, 46, 30) + ivy(380, 46, 36, -.9) +
       `<path d="M358,42 H386 Q384,54 372,55 Q360,54 358,42Z" fill="#b87048" ${S(1.6)}/><path d="M359,42 q5,-10 13,-5 q8,-6 13,5Z" fill="#4f7a45" ${S(1.3)}/>`;
     // a calendar pinned beside the poster, under the shelf's end
-    s += `<g transform="rotate(2 280 210)"><rect x="264" y="188" width="24" height="34" rx="1.5" fill="#efe4cc" ${S(1.5)}/><rect x="264" y="188" width="24" height="10" fill="#d9574a" ${S(1.3)}/>` +
-      `<path d="M268,204 H284 M268,210 H284 M268,216 H280" stroke="#a89a84" stroke-width="1.4"/></g>`;
+    s += `<g transform="rotate(2 280 210)"><path d="M276,180 V186" stroke="#4a4a48" stroke-width="1.3"/><rect x="264" y="188" width="24" height="34" rx="1.5" fill="#efe4cc" ${S(1.5)}/><rect x="264" y="188" width="24" height="9" fill="#d9574a" ${S(1.3)}/>` +
+      `<circle cx="270" cy="188" r="1.8" fill="none" stroke="#4a4a48" stroke-width="1.2"/><circle cx="282" cy="188" r="1.8" fill="none" stroke="#4a4a48" stroke-width="1.2"/>` +
+      [0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4].map((c) => `<rect x="${266.4 + c * 4}" y="${200 + r * 5}" width="2.6" height="2.6" fill="#a89a84"/>`).join("")).join("") +
+      `<circle cx="279.7" cy="206.3" r="3" fill="none" stroke="#d9574a" stroke-width="1.2"/></g>`;
     // a little fern on the bench (the trophy shelf stays clear)
 
     s += fern(376, 290, .62);
@@ -260,7 +270,8 @@
       `<path d="M${x + 1},${FLOOR - 32} H${x + 14} M${x + 3},${FLOOR - 24} q5,-4 10,0" fill="none" stroke="#c9a050" stroke-width="1.4"/><path d="M${x - 1},${FLOOR - 2} H${x + 30}" stroke="#74482d" stroke-width="2.6"/>`;
     s += `<ellipse cx="338" cy="${FLOOR}" rx="30" ry="4" fill="#5a3e2a" opacity=".2"/>` + boot(312) + boot(332);
     // a mug on the bench by the radio, steam none (it has gone cold: the radio's too good)
-    s += `<rect x="296" y="278" width="12" height="12" rx="2" fill="#4f6688" ${S(1.5)}/><path d="M308,281 c5,0 5,7 0,7" fill="none" ${S(1.4)}/>`;
+    s += `<path d="M308,281 c6,0 6,8 0,8" fill="none" ${S(2.6)}/><path d="M308,281 c6,0 6,8 0,8" fill="none" stroke="#4f6688" stroke-width="1.2"/><path d="M296,278 H308 V288 C308,291 296,291 296,288Z" fill="#4f6688" ${S(1.5)}/>` +
+      `<ellipse cx="302" cy="278" rx="6" ry="1.6" fill="#3e5272" ${S(1.2)}/><path d="M296,284 H308" stroke="#efe4cc" stroke-width="1.6"/>`;
     return s;
   }
 
@@ -308,7 +319,7 @@
     s += `<rect x="292" y="176" width="90" height="112" rx="5" fill="#c5ab8a" ${S(2.4)}/>`;
     for (let y = 190; y < 284; y += 22) for (let x = 304; x < 380; x += 22) s += `<circle cx="${x}" cy="${y}" r="3.6" fill="#aa9173"/>`;
     s += `<g transform="translate(56 0)"><path d="M306,190 V198" ${S(1.8)}/><path d="M298,198 C298,192 314,192 314,198 C314,204 310,206 309,207 V238 C309,242 303,242 303,238 V207 C302,206 298,204 298,198Z" fill="#b7c1ce" ${S(2)}/><path d="M303,194 V200 H309 V194" fill="#c5ab8a" ${S(1.6)}/><circle cx="306" cy="234" r="2" fill="#c5ab8a" ${S(1.2)}/></g>` +   // a wrench hanging
-      `<path d="M334,196 V204" ${S(1.8)}/><rect x="326" y="204" width="16" height="10" rx="3" fill="#ccad65" ${S(2)}/><rect x="331" y="214" width="6" height="30" rx="3" fill="#887f85" ${S(2)}/>` +   // a hammer
+      `<path d="M334,196 V204" ${S(1.8)}/><rect x="331" y="212" width="6" height="32" rx="2.5" fill="#c48e58" ${S(1.8)}/><path d="M333,216 V240" stroke="#a8743f" stroke-width="1.2"/><path d="M325,204 H340 C344,204 346,206 348,210 C344,209 342,210 340,212 H325Z" fill="#8d98a2" ${S(1.8)}/><path d="M344,207 L347,211" stroke="${INK}" stroke-width="1.2"/>` +   // a hammer
       `<g transform="translate(-56 0)"><path d="M362,196 V202" ${S(1.8)}/><rect x="357" y="202" width="10" height="24" rx="4" fill="${pt.body}" ${S(2)}/><rect x="360.5" y="226" width="3" height="20" rx="1.5" fill="#b7c1ce" ${S(1.6)}/></g>`;   // a screwdriver in the kart's paint
     // the bench
     s += `<rect x="288" y="290" width="100" height="12" rx="3" fill="${C.wood}" ${S(2.4)}/><rect x="296" y="302" width="9" height="${FLOOR - 302}" fill="${C.woodDark}" ${S(2.2)}/><rect x="371" y="302" width="9" height="${FLOOR - 302}" fill="${C.woodDark}" ${S(2.2)}/>` +
@@ -329,7 +340,9 @@
     s += `<rect x="${LX - 112}" y="${LY - 4}" width="224" height="12" rx="4" fill="#ccad65" ${S(2.4)}/><path d="M${LX - 90},${LY + 2} H${LX + 90}" stroke="#b79355" stroke-width="3" stroke-dasharray="10 8"/>` +
       `<rect x="${LX - 116}" y="${LY - 10}" width="24" height="24" rx="4" fill="#6f7885" ${S(2.2)}/><rect x="${LX + 92}" y="${LY - 10}" width="24" height="24" rx="4" fill="#6f7885" ${S(2.2)}/>`;
 
-    s += `<path d="M${LX - 100},${LY + 8} q8,-6 16,0 l-2,26 q-6,4 -12,0Z" fill="#c98478" ${S(1.5)}/>`;   // a rag over the lift arm
+    s += `<path d="M${LX - 104},${LY - 6} C${LX - 98},${LY - 9} ${LX - 88},${LY - 9} ${LX - 82},${LY - 6} L${LX - 80},${LY + 30} L${LX - 83},${LY + 27} L${LX - 86},${LY + 31} L${LX - 89},${LY + 27} L${LX - 92},${LY + 31} L${LX - 95},${LY + 27} L${LX - 98},${LY + 30} L${LX - 101},${LY + 26} L${LX - 104},${LY + 29}Z" fill="#c98478" ${S(1.5)}/>` +
+      `<path d="M${LX - 99},${LY - 4} C${LX - 98},${LY + 8} ${LX - 99},${LY + 18} ${LX - 98},${LY + 26} M${LX - 89},${LY - 4} C${LX - 88},${LY + 8} ${LX - 90},${LY + 18} ${LX - 89},${LY + 27}" fill="none" stroke="#a8604f" stroke-width="1.3"/>` +
+      `<path d="M${LX - 104},${LY + 18} H${LX - 81}" stroke="#efe4cc" stroke-width="2" opacity=".8"/>`;   // a shop rag folded over the lift arm
     s += `<ellipse cx="60" cy="592" rx="60" ry="7" fill="#5a3e2a" opacity=".16"/><ellipse cx="330" cy="588" rx="56" ry="8" fill="#5a3e2a" opacity=".16"/>`;
     // ---- the corner piece (front left) ----
     s += `<g data-slot="corner" data-hop="corner">${corner(co.id, 60, 590, pt, api)}</g>`;
