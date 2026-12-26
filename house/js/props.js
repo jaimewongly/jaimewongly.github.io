@@ -349,24 +349,27 @@
   const CHOC = { dark: ["#5e3624", "#48281a", "#7a4a32"], milk: ["#b07448", "#91593a", "#c98d5a"] };
   function chocolate(v, k) {
     if (v === 0) {
-      // a cocoa-dusted truffle sitting in a fluted gold paper cup
+      // a dark truffle sitting IN a fluted gold paper cup (2026-12-27: the cup's front is drawn over the truffle's foot,
+      // so the paper wraps all the way round it, with no chocolate showing between the pleats)
       const D = CHOC.dark, cy = -18.4, r = 12.6;
       const ball = blob(0, cy, r, r * .96, .03, 4);
-      let s = `<path d="M-14.6,-11.6 L-11.4,0 H11.4 L14.6,-11.6Z" fill="#c9a050"/>` +
-        `<path d="M5.6,-11.6 H14.6 L11.4,0 H4.4Z" fill="#a8823a"/>` +
-        `<path d="M-10.8,-10.6 L-8.6,-1 M-5.6,-10.6 L-4.6,-1 M0,-10.6 V-1 M5.6,-10.6 L4.6,-1 M10.8,-10.6 L8.6,-1" ${k.ink("#a8823a", 1)}/>` +
-        `<path d="M-14.6,-11.6 L-11.4,0 H11.4 L14.6,-11.6" fill="none" ${k.ol(1.4)}/>` +
-        `<path d="${ball}" fill="${D[0]}"/>` +
+      const RIM = "M-14.6,-12.6 Q-12.6,-10.4 -10.6,-12.4 Q-8.4,-10.2 -6,-12.2 Q-3.2,-10 0,-12 Q3.2,-10 6,-12.2 Q8.4,-10.2 10.6,-12.4 Q12.6,-10.4 14.6,-12.6";
+      const CUP = RIM + " L11.4,0 H-11.4Z";
+      let s = `<path d="${ball}" fill="${D[0]}"/>` +
         `<path d="${crescent(0, cy, r, r * .96, -30, 120, 1.3)}" fill="${D[1]}"/>` +
         `<path d="${crescent(0, cy, r * .86, r * .82, 190, 255, 1.5)}" fill="${D[2]}"/>` +
         // milk chocolate piped across the top in loops, and a gloss
         `<path d="M-8.4,-24.6 C-6.4,-29 -4.4,-23.2 -2.4,-27.2 C-.4,-31.2 1.6,-23.4 3.6,-27.4 C5.6,-31 7.4,-25 9,-27" fill="none" stroke="${O}" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>` +
         `<path d="M-8.4,-24.6 C-6.4,-29 -4.4,-23.2 -2.4,-27.2 C-.4,-31.2 1.6,-23.4 3.6,-27.4 C5.6,-31 7.4,-25 9,-27" ${k.ink("#c98d5a", 1.6)}/>` +
-        `<path d="M-9.4,-17 C-9.6,-19.4 -9,-21 -8,-22.2" ${k.ink(GLEAM, 1.1)} opacity=".55"/>`;
-      s += `<path d="${ball}" fill="none" ${k.ol(1.6)}/>` +
-        // the cup's frilled rim in front of the ball's foot
-        `<path d="M-14.6,-11.6 Q-12.6,-9.4 -10.6,-11.4 Q-8.4,-9.2 -6,-11.2 Q-3.2,-9 0,-11 Q3.2,-9 6,-11.2 Q8.4,-9.2 10.6,-11.4 Q12.6,-9.4 14.6,-11.6" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<path d="M-14.6,-11.6 Q-12.6,-9.4 -10.6,-11.4 Q-8.4,-9.2 -6,-11.2 Q-3.2,-9 0,-11 Q3.2,-9 6,-11.2 Q8.4,-9.2 10.6,-11.4 Q12.6,-9.4 14.6,-11.6" fill="none" stroke="#e0bd72" stroke-width="1.3" stroke-linecap="round"/>`;
+        `<path d="M-9.4,-17 C-9.6,-19.4 -9,-21 -8,-22.2" ${k.ink(GLEAM, 1.1)} opacity=".55"/>` +
+        `<path d="${ball}" fill="none" ${k.ol(1.6)}/>`;
+      // the cup's front: one continuous paper wall over the truffle's foot, pleats, a shaded right side and the frilled rim
+      s += `<path d="${CUP}" fill="#c9a050"/>` +
+        `<path d="M6,-12.2 Q8.4,-10.2 10.6,-12.4 Q12.6,-10.4 14.6,-12.6 L11.4,0 H4.6Z" fill="#a8823a"/>` +
+        `<path d="M-10.6,-11.2 L-8.6,-1 M-6,-10.8 L-4.6,-1 M0,-10.6 V-1 M6,-10.8 L4.6,-1 M10.6,-11.2 L8.6,-1" ${k.ink("#a8823a", 1)}/>` +
+        `<path d="M-13.2,-11.6 L-10.4,-1.6" ${k.ink("#e0bd72", 1)}/>` +
+        `<path d="${CUP}" fill="none" ${k.ol(1.4)}/>` +
+        `<path d="${RIM}" fill="none" stroke="#e0bd72" stroke-width="1" stroke-linecap="round" transform="translate(0 1.1)"/>`;
       return s;
     }
     if (v === 1) {
@@ -1035,97 +1038,72 @@
   });
 
   // ------------------------------------------------------------------ gems
-  // The faceless "Brilliant" cuts from sparkle-swap/js/gems.js (shapes, brilliantCut, stepCut), ported here as is,
-  // in that file's 40-unit top-down box, then moved into the prop box. Flat facet planes, light from the upper left.
+  // 2026-12-27 (Jaime: "we've gone back to an older version of the gems"): the gem is now the game's CURRENT art,
+  // Sparkle Swap's "Brilliant" set (CUTS.v21 + JEWEL2 in sparkle-swap/js/gems.js): the same cuts and colours the
+  // Gem buddies wear, without the faces. Its shapes, diamondCut and simpleCut are ported here as is, in that file's
+  // 40-unit top-down box, then moved into the prop box. Variants follow the game's KINDS order (variant n = gem n).
   const GP = (pts) => "M" + pts.map((p) => p[0].toFixed(2) + " " + p[1].toFixed(2)).join(" L") + " Z";
-  function sampleCubics(start, segs, per) {
-    const out = []; let p0 = start;
-    for (const [c1, c2, p1] of segs) {
-      for (let i = 0; i < per; i++) {
-        const t = i / per, u = 1 - t;
-        out.push([u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0], u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1]]);
-      }
-      p0 = p1;
-    }
-    return out;
-  }
-  const cubicPath = (start, segs) => "M" + start.join(" ") + segs.map(([a, b, c]) => " C" + [a, b, c].map((p) => p.join(" ")).join(", ")).join("") + " Z";
   function ring(cx, cy, rx, ry, n, rot) { const pts = []; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (rot || 0) + (i / n) * Math.PI * 2; pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } return pts; }
-  const heartStart = [20, 36.5], heartSegs = [[[9, 29], [3, 22], [3, 14.5]], [[3, 8.6], [7.3, 5], [12, 5]], [[15.6, 5], [18.6, 7], [20, 10.2]], [[21.4, 7], [24.4, 5], [28, 5]], [[32.7, 5], [37, 8.6], [37, 14.5]], [[37, 22], [31, 29], [20, 36.5]]];
-  const pearStart = [20, 3], pearSegs = [[[24.5, 9.5], [34, 15.5], [34, 24.5]], [[34, 32], [27.7, 37], [20, 37]], [[12.3, 37], [6, 32], [6, 24.5]], [[6, 15.5], [15.5, 9.5], [20, 3]]];
-  const marqStart = [20, 2.5], marqSegs = [[[30, 9], [33, 15], [33, 20]], [[33, 25], [30, 31], [20, 37.5]], [[10, 31], [7, 25], [7, 20]], [[7, 15], [10, 9], [20, 2.5]]];
-  const cushionPts = ring(20, 20, 17.5, 17.5, 12, Math.PI / 12).map(([x, y]) => [20 + Math.sign(x - 20) * Math.min(Math.abs(x - 20), 15.5), 20 + Math.sign(y - 20) * Math.min(Math.abs(y - 20), 15.5)]);
-  const SH = {
-    brilliant: { pts: ring(20, 20, 16.8, 16.8, 8, 0), path: "M20 3.2 A16.8 16.8 0 1 1 19.99 3.2 Z", c: [20, 20], sp: [13, 12.5], o: { table: .5, star: .76 } },
-    emerald8: { pts: [[13, 3.5], [27, 3.5], [33, 9.5], [33, 30.5], [27, 36.5], [13, 36.5], [7, 30.5], [7, 9.5]], c: [20, 20], sp: [14.5, 11.5], step: true },
-    cushion12: { pts: cushionPts, path: "M11 4.5 H29 Q35.5 4.5 35.5 11 V29 Q35.5 35.5 29 35.5 H11 Q4.5 35.5 4.5 29 V11 Q4.5 4.5 11 4.5 Z", c: [20, 20], sp: [12.5, 12.5], o: {} },
-    heart12: { pts: sampleCubics(heartStart, heartSegs, 2), path: cubicPath(heartStart, heartSegs), c: [20, 18.5], sp: [11.5, 12.5], o: { table: .5, star: .76 } },
-    pear12: { pts: sampleCubics(pearStart, pearSegs, 2), path: cubicPath(pearStart, pearSegs), c: [20, 24], sp: [16, 21], o: {} },
-    marquise12: { pts: sampleCubics(marqStart, marqSegs, 2), path: cubicPath(marqStart, marqSegs), c: [20, 20], sp: [17, 13], o: {} },
-  };
   const LIGHT = [-0.6, -0.8];
   const cen = (pts) => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
   function lit(pts, c) { const [mx, my] = cen(pts), dx = mx - c[0], dy = my - c[1], d = Math.hypot(dx, dy) || 1; return (dx * LIGHT[0] + dy * LIGHT[1]) / d; }
-  const tone = (t, v, steps) => { for (const [lim, i] of steps) if (v > lim) return t[i]; return t[steps[steps.length - 1][1] + 1] || t[4]; };
   const poly = (pts, fill) => `<path d="${GP(pts)}" fill="${fill}" stroke="${fill}" stroke-width="0.35" stroke-linejoin="round"/>`;
   const seams = (list, t) => `<g fill="none" stroke="${t[3]}" stroke-width="0.55" stroke-linejoin="round" opacity="0.5">${list.map((q) => `<path d="${GP(q)}"/>`).join("")}</g>`;
-  const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
   const scaleAbout = (pts, c, k, dy) => pts.map(([x, y]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k + (dy || 0)]);
-  function brilliantCut(s, t, o) {
-    const n = s.pts.length, c = s.c, ts = o.table || 0.5, ss = o.star || 0.74;
-    const Gp = s.pts, T = scaleAbout(Gp, c, ts, -0.4);
-    const S = Gp.map((p, i) => scaleAbout([lerp(p, Gp[(i + 1) % n], 0.5)], c, ss, -0.2)[0]);
-    let f = ""; const lines = [];
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n, h = (i - 1 + n) % n, mid = lerp(Gp[i], Gp[j], 0.5);
-      const g1 = [S[i], Gp[i], mid], g2 = [S[i], mid, Gp[j]], v = lit([S[i], mid], c);
-      f += poly(g1, v > 0.3 ? t[1] : v > -0.3 ? t[2] : t[3]);
-      f += poly(g2, v > 0.3 ? t[2] : v > -0.3 ? t[3] : t[4]);
-      const kite = [T[i], S[h], Gp[i], S[i]], vk = lit(kite, c);
-      f += poly(kite, vk > 0.35 ? t[1] : vk > -0.35 ? t[2] : t[3]);
-      const star = [T[i], S[i], T[j]], vs = lit(star, c);
-      f += poly(star, vs > -0.2 ? t[0] : t[1]);
-      lines.push(g1, g2, kite, star);
-    }
-    f += poly(T, t[0]);
-    f += poly(scaleAbout(T, cen(T), 0.62, -0.3), t[0]);
-    return f + seams(lines.concat([T]), t);
+  const SH = {
+    diamond: { pts: [[11, 6], [29, 6], [37.5, 15], [20, 36.5], [2.5, 15]], c: [20, 17], sp: [13, 10.5] },
+    square12: { pts: [[4.5, 4.5], [35.5, 4.5], [35.5, 35.5], [4.5, 35.5]], path: "M11 4.5 H29 Q35.5 4.5 35.5 11 V29 Q35.5 35.5 29 35.5 H11 Q4.5 35.5 4.5 29 V11 Q4.5 4.5 11 4.5 Z", c: [20, 20], sp: [12, 12] },
+    octagon8: { pts: ring(20, 20, 17.8, 17.8, 8, Math.PI / 8), c: [20, 20], sp: [12.5, 12.5] },
+    rhombus4: { pts: [[20, 2.5], [34.5, 20], [20, 37.5], [5.5, 20]], c: [20, 20], sp: [16.5, 13] },
+    trillion3: { pts: [[20, 4], [37, 34], [3, 34]], c: [20, 24], sp: [17.5, 22] },
+    round16: { pts: ring(20, 20, 16.8, 16.8, 10, 0), path: "M20 3.2 A16.8 16.8 0 1 1 19.99 3.2 Z", c: [20, 20], sp: [13, 12.5] },
+    hexagon6: { pts: [[11, 5], [29, 5], [37, 20], [29, 35], [11, 35], [3, 20]], c: [20, 20], sp: [12.5, 12.5] },
+  };
+  const gmix = (hex, to, k) => {
+    const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16);
+    const ch = (sh) => Math.round(((a >> sh) & 255) * (1 - k) + ((b >> sh) & 255) * k);
+    return "#" + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+  };
+  // the classic diamond: a crown of five planes above the girdle line, a pavilion of four below it
+  function diamondCut(s, t) {
+    const [TL, TR, R, Pt, L] = s.pts, TM = [20, 6], A = [11.5, 15], B = [28.5, 15], M = [20, 15];
+    const planes = [[[TL, L, A], 1], [[TL, A, TM], 0], [[TM, A, B], 0], [[TM, B, TR], 1], [[TR, B, R], 2], [[L, A, Pt], 2], [[A, M, Pt], 1], [[M, B, Pt], 3], [[B, R, Pt], 4]];
+    let f = "";
+    for (const [q, i] of planes) f += poly(q, t[i]);
+    f += poly([[17, 8.5], [23, 8.5], [24.6, 13.4], [15.4, 13.4]], t[0]);
+    return f + seams(planes.map((x) => x[0]).concat([[L, R]]), t);
   }
-  function stepCut(s, t, o) {
-    const c = s.c, rings = o.rings || [1, 0.8, 0.6];
-    const R = rings.map((k) => scaleAbout(s.pts, c, k, k < 1 ? -0.3 : 0));
-    let f = ""; const lines = [];
-    for (let r = 0; r < R.length - 1; r++) {
-      const A = R[r], B = R[r + 1], n = A.length;
-      for (let i = 0; i < n; i++) {
-        const j = (i + 1) % n, q = [A[i], A[j], B[j], B[i]];
-        f += poly(q, tone(t, lit(q, c) + r * 0.25, [[0.5, 1], [-0.05, 2], [-0.6, 3]]));
-        lines.push(q);
-      }
-    }
-    const T = R[R.length - 1];
-    f += poly(T, t[0]);
-    f += poly(scaleAbout(s.pts, c, rings[rings.length - 1] * 0.55, -0.3), t[1]);
-    return f + seams(lines.concat([T]), t);
+  // the simple cut: a lit side, a shaded side and a big flat table with one seam round it
+  function simpleCut(s, t, table) {
+    const Gp = s.pts, n = Gp.length, c = s.c;
+    let f = "";
+    for (let i = 0; i < n; i++) { const tri = [c, Gp[i], Gp[(i + 1) % n]], v = lit(tri, c); if (v > 0.25) f += poly(tri, t[1]); else if (v < -0.3) f += poly(tri, t[3]); }
+    const T = scaleAbout(Gp, c, table, -0.4);
+    f += poly(T, gmix(t[0], t[1], 0.55));
+    return f + seams([T], t);
   }
-  // the Royal tones of gems.js (its jewel tones deepened a touch): lightest (the table) to darkest; never pure white
+  // [name, shape, cut ("d" diamond / "p" simple), the game's five tones: lightest (table) to darkest]
+  // (the clear gem keeps the game's pure-white table and sparkle, or its sparkle vanishes)
   const GEMS = [
-    ["sapphire", "brilliant", ["#e1edfb", "#9fc8f0", "#5299e0", "#2a6cbc", "#1c4b8c"]],
-    ["emerald", "emerald8", ["#d3f0de", "#88d6ab", "#3cb37b", "#1f8757", "#135f3e"]],
-    ["ruby", "cushion12", ["#f9dde0", "#f096a6", "#e05265", "#b72f47", "#862036"]],
-    ["rose quartz", "heart12", ["#f9e3ef", "#f2b0d1", "#ec7ab4", "#c95593", "#9c3a6f"]],
-    ["amethyst", "pear12", ["#ebdffa", "#c0a0ec", "#9262d2", "#6a3ea8", "#4b267f"]],
-    ["topaz", "marquise12", ["#fbf1cc", "#f5dc84", "#f0bf36", "#cf9214", "#9f6a0c"]],
+    ["ruby", "square12", "p", ["#ffdfe2", "#ff9ead", "#f2566c", "#c8324b", "#93203a"]],
+    ["topaz", "rhombus4", "p", ["#fff7cf", "#ffe689", "#ffca38", "#e09f16", "#ae740d"]],
+    ["emerald", "octagon8", "p", ["#d7f8e4", "#8fe6b4", "#3ec383", "#209560", "#136a44"]],
+    ["sapphire diamond", "diamond", "d", ["#e6f3ff", "#a8d6ff", "#5aaaf6", "#2d78d4", "#1d539e"]],
+    ["amethyst", "trillion3", "p", ["#f0e2ff", "#caa8f6", "#9d67e1", "#7342b8", "#52288b"]],
+    ["clear crystal", "round16", "p", ["#ffffff", "#f4f2fc", "#dddbef", "#b8b4d6", "#8f8ab5"]],
+    ["amber", "hexagon6", "p", ["#ffe9d1", "#ffc488", "#ff9a42", "#da6f15", "#a64f0c"]],
   ];
   function sparkle(x, y, r, fill) { const q = r * 0.28; return `<path d="M${x} ${y - r} Q${x + q} ${y - q} ${x + r} ${y} Q${x + q} ${y + q} ${x} ${y + r} Q${x - q} ${y + q} ${x - r} ${y} Q${x - q} ${y - q} ${x} ${y - r} Z" fill="${fill}"/>`; }
+  let clipN = 0;   // each drawing gets its own clip id, so a page can hold many gems
   HOUSE_PROPS.add("gem", {
-    variants: 6, line: 1.6,
-    about: "a cut gem seen from above, flat facet planes lit from the upper left: sapphire round brilliant, emerald step cut, ruby cushion, rose heart, amethyst pear, topaz marquise",
-    source: "sparkle-swap/js/gems.js, the faceless Brilliant / Royal cuts (brilliantCut, stepCut), ported without clip paths",
+    variants: 7, line: 1.6,
+    about: "a cut gem seen from above, exactly as Sparkle Swap draws it (its Brilliant set, no faces): ruby square, topaz rhombus, emerald octagon, sapphire diamond, amethyst trillion, clear round, amber hexagon",
+    source: "sparkle-swap/js/gems.js SETS.v21 (cutGem with CUTS.v21 + JEWEL2: diamondCut and simpleCut), the faceless twin of the game's Gem buddies",
     draw(v, k) {
-      const [, shape, t] = GEMS[v], s = SH[shape], outline = s.path || GP(s.pts);
-      const facets = s.step ? stepCut(s, t, { rings: [1, 0.84, 0.68, 0.52] }) : brilliantCut(s, t, s.o);
-      return `<g transform="translate(-20 -39.6)"><path d="${outline}" fill="${t[2]}"/>${facets}<path d="${outline}" fill="none" ${k.ol()}/>${sparkle(s.sp[0], s.sp[1], 3.2, "#fffaf0")}</g>`;
+      const [, shape, cut, t] = GEMS[v], s = SH[shape], outline = s.path || GP(s.pts), id = "hpgem" + (++clipN);
+      const facets = cut === "d" ? diamondCut(s, t) : simpleCut(s, t, shape === "trillion3" ? 0.44 : shape === "rhombus4" ? 0.48 : 0.52);
+      return `<g transform="translate(-20 -39.6)"><defs><clipPath id="${id}"><path d="${outline}"/></clipPath></defs><path d="${outline}" fill="${t[2]}"/>` +
+        `<g clip-path="url(#${id})">${facets}</g><path d="${outline}" fill="none" ${k.ol()}/>${sparkle(s.sp[0], s.sp[1], 3.4, v === 5 ? "#ffffff" : "#fffaf0")}</g>`;
     },
   });
 })();
