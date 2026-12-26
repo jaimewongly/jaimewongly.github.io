@@ -13,6 +13,13 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   --tray: #f8e9cf;
   --green: #9bd583; --green-ledge: #7cc46a; --green-ink: #3d6b33;
 }
+/* the box liner (Jaime is choosing, 2026-12-25): a class on <html> picks it. liner-velvet (the default), liner-cocoa, liner-paper */
+html.liner-cocoa { --liner-base: #5e3a26; --liner: linear-gradient(118deg, transparent 0 34%, #6a4330 34% 47%, transparent 47% 53%, #6a4330 53% 56%, transparent 56%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M4 6 L8 4 M24 10 L29 9 M14 24 L18 26 M32 30 L36 28 M6 34 L10 35' stroke='%23553322' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 40px 40px, #5e3a26;
+  --ridge: #7c5138; --ridge-hi: #9a6c4e; --ridge-lo: #3b2417; --liner-num: #f3dcc0; }
+:root, html.liner-velvet { --liner-base: #8a2c33; --liner: linear-gradient(118deg, transparent 0 34%, #983a40 34% 47%, transparent 47% 53%, #983a40 53% 56%, transparent 56%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='2' cy='2' r='.9' fill='%237f272d'/%3E%3Ccircle cx='6' cy='6' r='.9' fill='%237f272d'/%3E%3C/svg%3E") 0 0 / 8px 8px, #8a2c33;
+  --ridge: #6c2027; --ridge-hi: #b0525a; --ridge-lo: #4a1419; --liner-num: #fbe1dc; }
+html.liner-paper { --liner-base: #b98252; --liner: linear-gradient(118deg, transparent 0 34%, #c48d5d 34% 47%, transparent 47% 53%, #c48d5d 53% 56%, transparent 56%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M15 5 C18 9 21 12 25 15 C21 18 18 21 15 25 C12 21 9 18 5 15 C9 12 12 9 15 5 Z' fill='none' stroke='%23c7915f' stroke-width='1.3'/%3E%3Cpath d='M15 7.4 C17.4 10.6 19.4 12.6 22.6 15' fill='none' stroke='%23d6a473' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='1.6' fill='%23ac7646'/%3E%3Ccircle cx='30' cy='0' r='1.6' fill='%23ac7646'/%3E%3Ccircle cx='0' cy='30' r='1.6' fill='%23ac7646'/%3E%3Ccircle cx='30' cy='30' r='1.6' fill='%23ac7646'/%3E%3C/svg%3E") 0 0 / 30px 30px, #b98252;
+  --ridge: #94613a; --ridge-hi: #dcae7f; --ridge-lo: #6f4527; --liner-num: #fff3e2; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
@@ -21,6 +28,10 @@ body {
   background: repeating-linear-gradient(90deg, #fbefdc 0 22px, #f6e2c4 22px 44px);
   -webkit-tap-highlight-color: transparent; overflow: hidden;
 }
+/* the page wallpaper (Jaime is choosing): the awning stripes stay unless a class on <html> picks another. wall-beans, wall-truffles, wall-damask */
+html.wall-beans body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg transform='translate(14 14) rotate(-25)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(46 24) rotate(30)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(24 48) rotate(70)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(56 56) rotate(-10)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 64px 64px, #fbefdc; }
+html.wall-truffles body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg transform='translate(16 18)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23dcbf9c'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23ecd7ba' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(52 50)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23e7d0b0'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23f3e3cc' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(54 14)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23efdcc0'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23e2c6a2' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(20 56)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23d8b994'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23e9d2b1' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 72px 72px, #fbefdc; }
+html.wall-damask body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='76'%3E%3Cg fill='%23f1dfc5'%3E%3Cpath d='M30 10 C35 18 40 22 40 30 C40 36 35 40 30 46 C25 40 20 36 20 30 C20 22 25 18 30 10 Z'/%3E%3Cpath d='M30 46 C34 52 36 56 33 62 C32 58 30 56 30 56 C30 56 28 58 27 62 C24 56 26 52 30 46 Z'/%3E%3Cpath d='M20 30 C14 26 9 28 8 33 C12 31 15 32 17 35 Z M40 30 C46 26 51 28 52 33 C48 31 45 32 43 35 Z'/%3E%3Ccircle cx='0' cy='0' r='4'/%3E%3Ccircle cx='60' cy='0' r='4'/%3E%3Ccircle cx='0' cy='76' r='4'/%3E%3Ccircle cx='60' cy='76' r='4'/%3E%3C/g%3E%3Cpath d='M30 18 C32.6 22 34.6 25 34.6 30 C34.6 33.5 32.6 36 30 39 C27.4 36 25.4 33.5 25.4 30 C25.4 25 27.4 22 30 18 Z' fill='%23e8d0ae'/%3E%3C/svg%3E") 0 0 / 60px 76px, #fbefdc; }
 button { font-family: inherit; color: inherit; cursor: pointer; }
 #app { max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
   padding-top: max(14px, calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100))); padding-bottom: max(10px, env(safe-area-inset-bottom)); }   /* title plate 26px below the notch; no notch, the old spacing (house rule, 2026-12-23) */
@@ -63,16 +74,18 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 /* the board: a chocolate box, one row per guess, a line between rows */
 /* the board hugs its rows (each up to 46px); on tall phones the spare height becomes wallpaper below the buttons */
-/* glow-up (2026-12-25): a real chocolate box. Its card wall round a gold foil liner, ridged card dividers between the rows,
+/* glow-up (2026-12-25): a real chocolate box. Its card wall round the box liner (a switchable choice, below), ridged card dividers between the rows,
    and the open lid with its ribbon standing up behind the top edge */
-.board { position: relative; flex: 0 1 auto; min-height: 0; margin: 14px 10px 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='44' viewBox='0 0 56 44'%3E%3Crect width='56' height='44' fill='%23edca76'/%3E%3Cpath d='M0 0 L14 0 L9 10 L0 7 Z M20 4 L33 0 L36 9 L26 14 Z M40 0 L56 0 L56 8 L46 12 Z M4 18 L15 14 L19 26 L8 28 Z M30 20 L42 16 L48 25 L37 30 Z M0 34 L9 31 L14 44 L0 44 Z M22 32 L33 34 L30 44 L19 44 Z M44 34 L56 30 L56 44 L46 44 Z' fill='%23f2d58a'/%3E%3Cpath d='M14 0 L20 4 L26 14 L19 26 L15 14 L9 10 Z M36 9 L46 12 L42 16 L30 20 L26 14 Z M48 25 L56 22 L56 30 L44 34 L37 30 Z M8 28 L19 26 L22 32 L14 44 L9 31 Z' fill='%23e6c26c'/%3E%3C/svg%3E") 0 0 / 56px 44px, #edca76;
+.board { position: relative; flex: 0 1 auto; min-height: 0; margin: 14px 10px 0; background: var(--liner);
   border: 3px solid var(--ink); border-radius: 16px; padding: 7px 8px; display: flex; flex-direction: column;
   box-shadow: inset 0 0 0 5px #c4834a, inset 0 0 0 6.5px #9c6236, 0 3px 0 #b07a4a; }
 .board::before { content: ""; position: absolute; z-index: -1; left: 14px; right: 14px; top: -12px; height: 40px; border: 3px solid var(--ink); border-radius: 12px 12px 6px 6px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='40' viewBox='0 0 44 40'%3E%3Crect x='16' y='0' width='12' height='40' fill='%23e0574b' stroke='%237a4e32' stroke-width='2'/%3E%3Cpath d='M19 2 V40' stroke='%23f08a7c' stroke-width='1.6'/%3E%3C/svg%3E") top -2px center / 44px 40px no-repeat, linear-gradient(#ecc08a, #ecc08a) top 3px left 6px / calc(100% - 12px) 2px no-repeat, #d9a066; }
 .row { flex: 1 1 46px; min-height: 0; max-height: 46px; display: flex; align-items: center; gap: 4px; padding: 0 2px;
   /* the divider: a raised card ridge, its lit top edge and its shadowed foot */
-  background: linear-gradient(#f0c48c, #f0c48c) bottom 3px left 0 / 100% 1.5px no-repeat, linear-gradient(#b5733e, #b5733e) bottom 1px left 0 / 100% 3px no-repeat, linear-gradient(#8f5a32, #8f5a32) bottom 0 left 0 / 100% 1px no-repeat; }
+  background: linear-gradient(var(--ridge-hi), var(--ridge-hi)) bottom 3px left 0 / 100% 1.5px no-repeat, linear-gradient(var(--ridge), var(--ridge)) bottom 1px left 0 / 100% 3px no-repeat, linear-gradient(var(--ridge-lo), var(--ridge-lo)) bottom 0 left 0 / 100% 1px no-repeat; }
+.row .n { color: var(--liner-num); }
+.row.cur .n { color: var(--ink); }
 .row:last-child, .row:has(+ .row.cur) { background: none; }
 .row.cur { background: #fdf0d6; border-radius: 10px; box-shadow: 0 0 0 2px #fffaf2, 0 0 0 3.5px #c99a4a; }
 .row .n { width: 14px; flex: none; font-size: 12px; font-weight: 600; text-align: center; opacity: 0.7; }
@@ -108,7 +121,8 @@ button.slot .tr { pointer-events: auto; }
 /* each chocolate is as big as the tray's width lets it be (js sets --n, the number of flavours) */
 .tray { --pmax: 64px; --smax: 68px; --pw: min(var(--pmax), calc((min(100vw, 480px) - 30px) / var(--n, 5))); --sw: min(var(--smax), calc(var(--pw) * 1.25)); }
 .pick { position: relative; border: 0; background: none; padding: 0; width: var(--pw); height: 70px; display: grid; place-items: center; border-radius: 10px; }
-.pick > svg:not(.cup):not(.cupf) { position: relative; width: var(--sw); height: var(--sw); display: block; transition: transform 0.12s; pointer-events: none; margin-top: calc(var(--sw) * -0.09); }
+/* the chocolate is often wider than its button: equal negative side margins keep it centred on its cup (a grid item that overflows would hang off to the right) */
+.pick > svg:not(.cup):not(.cupf) { position: relative; width: var(--sw); height: var(--sw); display: block; transition: transform 0.12s; pointer-events: none; margin: calc(var(--sw) * -0.09) calc((var(--pw) - var(--sw)) / 2) 0; }
 .pick .cup, .pick .cupf { position: absolute; left: 50%; bottom: 4px; width: calc(var(--sw) * 0.72); height: calc(var(--sw) * 0.32); transform: translateX(-50%); pointer-events: none; }
 .pick .cupf { z-index: 1; }
 .pick:active > svg { transform: scale(0.9); }
@@ -135,7 +149,7 @@ button.slot .tr { pointer-events: auto; }
 .c-art img { height: 104px; }
 .card h2 { margin: 4px 0 2px; font-size: 24px; color: #b5523f; }
 .card p { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); }
-.c-box { display: flex; justify-content: center; gap: 4px; margin: 0 auto 12px; padding: 7px 11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='44' viewBox='0 0 56 44'%3E%3Crect width='56' height='44' fill='%23edca76'/%3E%3Cpath d='M0 0 L14 0 L9 10 L0 7 Z M20 4 L33 0 L36 9 L26 14 Z M40 0 L56 0 L56 8 L46 12 Z M4 18 L15 14 L19 26 L8 28 Z M30 20 L42 16 L48 25 L37 30 Z M0 34 L9 31 L14 44 L0 44 Z M22 32 L33 34 L30 44 L19 44 Z M44 34 L56 30 L56 44 L46 44 Z' fill='%23f2d58a'/%3E%3Cpath d='M14 0 L20 4 L26 14 L19 26 L15 14 L9 10 Z M36 9 L46 12 L42 16 L30 20 L26 14 Z M48 25 L56 22 L56 30 L44 34 L37 30 Z M8 28 L19 26 L22 32 L14 44 L9 31 Z' fill='%23e6c26c'/%3E%3C/svg%3E") 0 0 / 56px 44px, #edca76; border: 2.5px solid var(--ink); border-radius: 14px; width: max-content; box-shadow: inset 0 0 0 4px #c4834a, inset 0 0 0 5.5px #9c6236; }
+.c-box { display: flex; justify-content: center; gap: 4px; margin: 0 auto 12px; padding: 7px 11px; background: var(--liner); border: 2.5px solid var(--ink); border-radius: 14px; width: max-content; box-shadow: inset 0 0 0 4px #c4834a, inset 0 0 0 5.5px #9c6236; }
 .c-box svg { width: 44px; height: 44px; display: block; }
 .c-btns { display: flex; gap: 10px; }
 
@@ -150,7 +164,7 @@ dialog#how ol { margin: 0 0 6px; padding-left: 20px; }
 .how-key { display: grid; gap: 6px; margin: 4px 0 10px; }
 .how-key div { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .how-key svg { width: 22px; height: 22px; flex: none; }
-.how-eg { display: flex; align-items: center; gap: 2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='44' viewBox='0 0 56 44'%3E%3Crect width='56' height='44' fill='%23edca76'/%3E%3Cpath d='M0 0 L14 0 L9 10 L0 7 Z M20 4 L33 0 L36 9 L26 14 Z M40 0 L56 0 L56 8 L46 12 Z M4 18 L15 14 L19 26 L8 28 Z M30 20 L42 16 L48 25 L37 30 Z M0 34 L9 31 L14 44 L0 44 Z M22 32 L33 34 L30 44 L19 44 Z M44 34 L56 30 L56 44 L46 44 Z' fill='%23f2d58a'/%3E%3Cpath d='M14 0 L20 4 L26 14 L19 26 L15 14 L9 10 Z M36 9 L46 12 L42 16 L30 20 L26 14 Z M48 25 L56 22 L56 30 L44 34 L37 30 Z M8 28 L19 26 L22 32 L14 44 L9 31 Z' fill='%23e6c26c'/%3E%3C/svg%3E") 0 0 / 56px 44px, #edca76; border: 2.5px solid var(--ink); border-radius: 12px; padding: 5px 9px; margin: 2px 0 4px; box-shadow: inset 0 0 0 3.5px #c4834a; }
+.how-eg { display: flex; align-items: center; gap: 2px; background: var(--liner); border: 2.5px solid var(--ink); border-radius: 12px; padding: 5px 9px; margin: 2px 0 4px; box-shadow: inset 0 0 0 3.5px #c4834a; }
 .how-eg .tr svg { width: 38px; height: 38px; display: block; }
 .how-eg .clues { margin-left: auto; width: 78px; }
 .how-eg-cap { font-size: 13px; margin: 0 0 8px; }

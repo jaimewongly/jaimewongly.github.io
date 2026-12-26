@@ -100,9 +100,10 @@
     let rim = "";
     for (let i = 0; i <= 120; i++) { const t = (i / 120) * Math.PI * 2, r = 1 + 0.045 * Math.abs(Math.cos(t * 11)); rim += (i ? "L" : "M") + (23 + Math.cos(t) * 21.2 * r).toFixed(1) + " " + (8 + Math.sin(t) * 6.6 * r).toFixed(1); }
     const back = `<svg class="cup" viewBox="0 0 46 22" preserveAspectRatio="none"><path class="rim" d="${rim}Z" fill="#fff4e2" stroke="${O}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>` +
-      `<ellipse cx="23" cy="8.6" rx="16" ry="4.3" fill="#e9bb4c" stroke="#b98a2e" stroke-width="1.2" vector-effect="non-scaling-stroke"/>` +
-      `<path d="M12 9.4 C14 11.4 19 12.4 23 12.4" fill="none" stroke="#c9952f" stroke-width="1.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
-      `<path d="M14.5 7.4 C17 6 21 5.4 24.5 5.5" fill="none" stroke="#fbe6a2" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+      // the inside is the same paper as the cup (Jaime: not a lemon tart), a shade deeper where the far wall shadows it, with its pleats
+      `<ellipse cx="23" cy="8.6" rx="16" ry="4.3" fill="#f4e2c2" stroke="#dcc29a" stroke-width="1.1" vector-effect="non-scaling-stroke"/>` +
+      `<path d="M8.4 7.6 C11 5.4 17 4.4 23 4.4 C29 4.4 35 5.4 37.6 7.6 C33 6.6 28 6.2 23 6.2 C18 6.2 13 6.6 8.4 7.6 Z" fill="#ead3ad"/>` +
+      `<path d="M12.5 6.2 L14.6 10.6 M17.6 5.2 L18.8 11.8 M23 4.9 V12.6 M28.4 5.2 L27.2 11.8 M33.5 6.2 L31.4 10.6" stroke="#e3caa1" stroke-width="1" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
     // the front wall: the rim's front edge down to a smaller base, pleated
     let pleats = "";
     for (let i = 1; i < 12; i++) {
@@ -119,10 +120,10 @@
   function secretSvg(open) {
     const lid = "#d9a066", rb = "#e0574b";
     if (open) {
-      // the opened box: the gold foil liner showing, a paper cup under each chocolate
+      // the opened box: the box liner showing, a paper cup under each chocolate
       const n = st.slots, w = 116, cw = (w - 8) / n;
       let s = `<svg viewBox="0 0 120 60" width="120" height="60"><rect x="2" y="12" width="116" height="44" rx="8" fill="${lid}" stroke="${O}" stroke-width="2.5"/>` +
-        `<rect x="6.5" y="16.5" width="107" height="35" rx="5" fill="#ecc871" stroke="#c4914a" stroke-width="1.6"/>`;
+        `<rect x="6.5" y="16.5" width="107" height="35" rx="5" style="fill: var(--liner-base)" stroke="#9c6236" stroke-width="1.6"/>`;
       st.secret.forEach((k, i) => {
         const cx = 6 + i * cw + cw / 2;
         s += `<ellipse cx="${cx}" cy="44.5" rx="${Math.min(13, cw / 2 - 1)}" ry="4.6" fill="#fff4e2" stroke="${O}" stroke-width="1.3"/>`;
