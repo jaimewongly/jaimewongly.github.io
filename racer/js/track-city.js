@@ -350,7 +350,7 @@
   const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
-  // cup 5 ("Magic Nights", placeholder): js/cup.js gets its Cup 5 entry from the Snowy Holiday Village branch
+  // cup 5 ("Magic Nights", js/cup.js id "magic"): Snowy Holiday Village, Giant Library, Twinkle City Rooftops, Starry Moon Run
   const T = { id: "city", theme: "city", song: "city", cup: 5, name: "Twinkle City Rooftops", blurb: "Fireworks over the rooftops",
     SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: Object.assign({ hop1: HOP1, hop2: HOP2, lip: LIP }, at), bridges: BR, jumps, gaps: true,
     obstacles: { list, reset, step, dodge, get passes() { return passes; } }, lights: LIGHTS,
