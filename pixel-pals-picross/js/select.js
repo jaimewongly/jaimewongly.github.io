@@ -74,9 +74,12 @@ class SelectScene extends Phaser.Scene {
 
     // The house frame sits over the top of the canvas: a strip of the same background covers cards scrolling under it.
     const strip = drawBackground(this).setDepth(100);
-    const maskShape = this.make.graphics({ add: false });
-    maskShape.fillStyle(0xffffff).fillRect(0, 0, w, top);
-    strip.setMask(maskShape.createGeometryMask());
+    if (strip.setCrop) strip.setCrop(0, 0, strip.width, Math.ceil(top * DPR));   // the same picture, cut to the strip
+    else {
+      const maskShape = this.make.graphics({ add: false });
+      maskShape.fillStyle(0xffffff).fillRect(0, 0, w, top);
+      strip.setMask(maskShape.createGeometryMask());
+    }
 
     this.setupScroll(y, h);
     if (data && data.scrollY) this.content.y = Phaser.Math.Clamp(data.scrollY, -this.maxScroll, 0);
@@ -85,7 +88,6 @@ class SelectScene extends Phaser.Scene {
   makeCard(p, i, cx, cy, cw, ch, isSolved) {
     const c = this.add.container(cx, cy);
     const g = this.add.graphics();
-    c.add(g);
     // the gallery wall (Mr. Picky's glow-up): a solved picture hangs in a gold frame with a brass name plate;
     // one still to find waits in a plain wooden frame (the old faint grid and "?") with a cream size card
     const { cols, rows } = puzzleSize(p);
@@ -105,9 +107,9 @@ class SelectScene extends Phaser.Scene {
       for (let k = 0; k <= cols; k++) art.lineBetween(ax + k * px, ay, ax + k * px, ay + rows * px);
       for (let k = 0; k <= rows; k++) art.lineBetween(ax, ay + k * px, ax + cols * px, ay + k * px);
     }
-    c.add(art);
+    const texts = [];
     if (!isSolved) {
-      c.add(addText(this, 0, ay + rows * px / 2, '?', area * 0.5, THEME.inkSoft, { fontStyle: '600' })
+      texts.push(addText(this, 0, ay + rows * px / 2, '?', area * 0.5, THEME.inkSoft, { fontStyle: '600' })
         .setOrigin(0.5).setAlpha(0.55));
     }
 
@@ -119,16 +121,16 @@ class SelectScene extends Phaser.Scene {
     }).setOrigin(0.5);
     const plate = this.add.graphics();
     drawPlate(plate, 0, labelY, Math.min(cw - 6, t.width + 14), t.height + 6, isSolved);   // a brass plate or a cream size card
-    c.add([plate, t]);
 
     // Number badge.
     const badge = this.add.graphics();
     const bx = -cw / 2 + 4, by = -ch / 2 + 4;
     badge.fillStyle(hex(isSolved ? THEME.mint : THEME.sun)).fillCircle(bx + 10, by + 10, 11);
     badge.lineStyle(1.5, hex(THEME.cardEdge)).strokeCircle(bx + 10, by + 10, 11);
-    c.add(badge);
-    c.add(addText(this, bx + 10, by + 10, String(i + 1), 12, THEME.ink, { fontStyle: '600' })
-      .setOrigin(0.5));
+    // the frame, picture, plate and badge never change: one kept picture per card (texts stay sharp on top)
+    const k = Math.round(cw * 100);
+    c.add(bakeGraphics(this, `pp-card-${p.id}-${isSolved ? 1 : 0}-${k}-${Math.round(ch * 100)}`, [g, art, plate, badge], -cw / 2 - 6, -ch / 2 - 6, cw + 12, ch + 12));
+    c.add(texts.concat([t, addText(this, bx + 10, by + 10, String(i + 1), 12, THEME.ink, { fontStyle: '600' }).setOrigin(0.5)]));
 
     c.setSize(cw, ch);
     c.setInteractive({ useHandCursor: true });

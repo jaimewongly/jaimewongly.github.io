@@ -244,9 +244,42 @@ function currentBackground() {
 
 function drawBackground(scene) {
   const { w, h } = viewSize(scene);
+  const bg = currentBackground();
   const g = scene.add.graphics();
-  currentBackground().draw(g, w, h);
-  return g;
+  bg.draw(g, w, h);
+  // the wall never moves: drawn once into a picture, kept for the next visit, instead of thousands of shapes every frame
+  return bakeGraphics(scene, `pp-bg-${bg.id}-${Math.round(w)}x${Math.round(h)}`, [g], 0, 0, w, h);
+}
+
+// Still drawings (the wall, a card's frame and picture) cost the phone nothing once they are a picture: draw the
+// shapes once onto a canvas at the screen's full sharpness (the browser smooths every edge, as before) and show
+// that one picture instead. Pictures are kept by name, so coming back to a screen reuses them.
+let bakeCam = null;
+function bakeGraphics(scene, key, list, x, y, w, h) {
+  const W = Math.ceil(w * DPR), H = Math.ceil(h * DPR);
+  const renderer = scene.sys.game.renderer;
+  const maxSide = renderer.getMaxTextureSize ? renderer.getMaxTextureSize() : 4096;
+  if (W < 1 || H < 1 || W > maxSide || H > maxSide || !list[0].renderCanvas) {   // too big to keep as one picture: leave the shapes
+    if (list.length === 1) return list[0];
+    const c = scene.add.container(0, 0, list); return c;
+  }
+  if (!scene.textures.exists(key)) {
+    const cv = document.createElement('canvas');   // drawn first, then handed over once (one upload to the graphics chip)
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    if (!bakeCam) bakeCam = new Phaser.Cameras.Scene2D.Camera(0, 0, W, H);
+    bakeCam.setScene(scene);
+    list.forEach((g) => {
+      const sx = g.x, sy = g.y;
+      g.setScale(DPR).setPosition(sx * DPR, sy * DPR);
+      bakeCam.scrollX = x * DPR; bakeCam.scrollY = y * DPR;
+      g.renderCanvas(renderer, g, bakeCam, null, ctx, false);
+      g.setScale(1).setPosition(sx, sy);
+    });
+    scene.textures.addCanvas(key, cv);
+  }
+  list.forEach((g) => g.destroy());
+  return scene.add.image(x, y, key).setOrigin(0).setScale(1 / DPR);
 }
 
 // A rounded, slightly bouncy button.
