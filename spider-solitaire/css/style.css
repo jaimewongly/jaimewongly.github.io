@@ -78,67 +78,18 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .status .timer[hidden] { display: none; }
 .status .right { margin-left: auto; }
 
-/* the table: soft green felt with a carved wooden rail (glow-up 2026-12-25, Mr. Picky round 2: the seal stamp that read as a hole
-   is gone; under the deal sits a little card-room still life, see .scene) */
+/* the table: a soft green quilted mat with a stitched edge */
+/* art pass (2026-12-24): a wooden rim round the felt and a big stitched star pressed into the middle */
 .mat { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1100px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cg fill='%23ffffff' fill-opacity='.16'%3E%3Ccircle cx='5' cy='7' r='1'/%3E%3Ccircle cx='27' cy='3' r='.8'/%3E%3Ccircle cx='40' cy='19' r='1'/%3E%3Ccircle cx='15' cy='25' r='.8'/%3E%3Ccircle cx='33' cy='37' r='1'/%3E%3Ccircle cx='8' cy='41' r='.8'/%3E%3C/g%3E%3Cg fill='%235a3a26' fill-opacity='.06'%3E%3Ccircle cx='20' cy='13' r='1'/%3E%3Ccircle cx='42' cy='6' r='.8'/%3E%3Ccircle cx='3' cy='30' r='1'/%3E%3Ccircle cx='24' cy='40' r='.9'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 46px 46px, var(--mat);
-  border: 3px solid var(--outline); border-radius: 22px; box-shadow: 0 4px 0 var(--mat-shadow); }   /* the rail is drawn inside the outline (::before) so it never crowds the score line or the buttons */
-/* the carved rail: warm wood with grain, a bevel highlight on top, a darker lip where it meets the felt */
-.mat::before { content: ""; position: absolute; inset: 0; border-radius: 19px; padding: 6px; pointer-events: none;
-  background: linear-gradient(#e2b585, #c99260 40%, #ab744b);
-  box-shadow: inset 0 1.5px 0 rgba(255, 236, 205, .75), inset 0 -1px 0 rgba(90, 50, 25, .35);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.mat::after { content: ""; position: absolute; inset: 5px; border-radius: 15px; pointer-events: none;   /* the felt's inner lip, a thin dark line under the rail */
-  box-shadow: 0 0 0 1.5px var(--outline), inset 0 3px 5px rgba(60, 40, 20, .16); }
-/* the still life under the deal: lamp light, a stitched felt edge, a teacup, the scorepad, Lacey dozing on her cushion.
-   It sits behind the cards (the board comes after it) and never takes a tap. */
-.scene { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 19px;
-  --sb: 14px; }   /* how far above the bottom edge the objects stand; the home row lifts them over its spots */
-.home-row .scene { --sb: calc(var(--pw-js, 40px) * 1.4 + 18px); }
-.ss-glow { position: absolute; left: 50%; top: 58%; width: 135%; aspect-ratio: 1.25; translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 240, 180, .55), rgba(255, 236, 170, .28) 55%, rgba(255, 236, 170, 0)); }
-.ss-rail { position: absolute; inset: 2.5px; border-radius: 17px; border: 1.2px solid rgba(110, 65, 35, .5); box-shadow: 0 0 0 1px rgba(255, 236, 205, .45), inset 0 0 0 1px rgba(255, 236, 205, .35); }   /* the carved groove along the rail */
-.ss-stitch { position: absolute; inset: 11px; border: 2px dashed rgba(255, 250, 238, .55); border-radius: 12px; }
-.ss-it { position: absolute; }
-.ss-it svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.ss-cup { left: 5%; bottom: calc(var(--sb) + 6px); width: clamp(64px, 19%, 150px); aspect-ratio: 120 / 92; }
-.ss-pad { right: 6%; bottom: calc(var(--sb) + 4px); width: clamp(54px, 15%, 118px); aspect-ratio: 100 / 118; }
-.ss-lacey { left: 50%; bottom: calc(var(--sb) + 2px); width: clamp(70px, 19%, 150px); aspect-ratio: 220 / 200; translate: -50% 0; }
-.ss-cookies { display: none; aspect-ratio: 120 / 80; }
-/* a tall phone table has the most felt to fill: bigger pieces, laid out as a little spread, with a plate of shortbread */
-@media (max-aspect-ratio: 4 / 5) {
-  .ss-cup { width: 27%; left: 4%; bottom: calc(var(--sb) + 30px); }
-  .ss-pad { width: 23%; right: 5%; bottom: calc(var(--sb) + 64px); }
-  .ss-lacey { width: 30%; left: 47%; bottom: calc(var(--sb) - 4px); }
-  .ss-cookies { display: block; width: 33%; left: 30%; bottom: calc(var(--sb) + 124px); }
-}
-/* a sideways phone: the spots and the stock stand left and right of the columns; Lacey naps in the free corner on the left,
-   the teacup sits in the free corner on the right */
-.home-side .ss-pad, .home-side .ss-cookies { display: none; }
-.home-side .ss-lacey { left: 1.5%; translate: none; bottom: 10px; width: min(12.5vw, 120px); }
-@media (max-width: 760px) { .home-side .ss-lacey { display: none; } }   /* a small phone sideways: no room left of the spots */
-.home-side .ss-cup { left: auto; right: 2%; bottom: auto; top: 14px; width: min(11vw, 110px); }
-/* a short table (landscape tablets, small windows): the objects would sit under the very first cards, so they shrink and sit lower */
-@media (max-height: 560px) { .ss-it { opacity: .9; } .ss-cup, .ss-lacey { width: clamp(52px, 12%, 110px); } .ss-pad { width: clamp(44px, 10%, 90px); } }
-.ss-steam { animation: ss-steam 3.6s ease-in-out infinite; }
-@keyframes ss-steam { 0%, 100% { opacity: .25; translate: 0 3px; } 50% { opacity: .9; translate: 0 -3px; } }
-.ss-z { animation: ss-z 4s ease-in-out infinite; transform-box: fill-box; }
-@keyframes ss-z { 0%, 100% { opacity: .3; translate: 0 6px; } 50% { opacity: 1; translate: 0 -4px; } }
-@media (prefers-reduced-motion: reduce) { .ss-steam, .ss-z { animation: none; } }
-/* at the win Lacey wakes up: the napping one slips away while the dancing one drops in, so there is only ever one of her */
-.ss-lacey { transition: opacity .35s ease; }
-body:has(.lacey-dance) .ss-lacey { opacity: 0; }
-.board { position: absolute; inset: 0; z-index: 1; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.slot { position: absolute; border: 2px dashed rgba(255, 250, 238, .95); border-radius: calc(var(--cw) * .09); background: rgba(255, 255, 255, .2);
-  box-shadow: 0 0 0 2px var(--slot), inset 0 0 0 2px var(--slot); }   /* embroidered: cream stitches on a darker felt band */
+  background: var(--mat) center 60% / min(56%, 320px) auto no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='%235a3a26' fill-opacity='.07'%3E%3Cpath fill-rule='evenodd' d='M201.0,100.0 200.3,103.3 198.3,106.4 195.5,109.4 192.7,112.2 190.4,114.9 189.3,117.8 189.3,120.8 190.3,124.2 191.9,127.9 193.3,131.7 193.9,135.3 193.3,138.7 191.4,141.4 188.3,143.6 184.7,145.3 181.0,146.8 177.8,148.4 175.7,150.6 174.5,153.4 174.2,156.9 174.2,160.9 174.1,164.9 173.2,168.6 171.4,171.4 168.6,173.2 164.9,174.1 160.9,174.2 156.9,174.2 153.4,174.5 150.6,175.7 148.4,177.8 146.8,181.0 145.3,184.7 143.6,188.3 141.4,191.4 138.7,193.3 135.3,193.9 131.7,193.3 127.9,191.9 124.2,190.3 120.8,189.3 117.8,189.3 114.9,190.4 112.2,192.7 109.4,195.5 106.4,198.3 103.3,200.3 100.0,201.0 96.7,200.3 93.6,198.3 90.6,195.5 87.8,192.7 85.1,190.4 82.2,189.3 79.2,189.3 75.8,190.3 72.1,191.9 68.3,193.3 64.7,193.9 61.3,193.3 58.6,191.4 56.4,188.3 54.7,184.7 53.3,181.0 51.6,177.8 49.4,175.7 46.6,174.5 43.1,174.2 39.1,174.2 35.1,174.1 31.4,173.2 28.6,171.4 26.8,168.6 25.9,164.9 25.8,160.9 25.8,156.9 25.5,153.4 24.3,150.6 22.2,148.4 19.0,146.8 15.3,145.3 11.7,143.6 8.6,141.4 6.7,138.7 6.1,135.3 6.7,131.7 8.1,127.9 9.7,124.2 10.7,120.8 10.7,117.8 9.6,114.9 7.3,112.2 4.5,109.4 1.7,106.4 -0.3,103.3 -1.0,100.0 -0.3,96.7 1.7,93.6 4.5,90.6 7.3,87.8 9.6,85.1 10.7,82.2 10.7,79.2 9.7,75.8 8.1,72.1 6.7,68.3 6.1,64.7 6.7,61.3 8.6,58.6 11.7,56.4 15.3,54.7 19.0,53.3 22.2,51.6 24.3,49.4 25.5,46.6 25.8,43.1 25.8,39.1 25.9,35.1 26.8,31.4 28.6,28.6 31.4,26.8 35.1,25.9 39.1,25.8 43.1,25.8 46.6,25.5 49.4,24.3 51.6,22.2 53.2,19.0 54.7,15.3 56.4,11.7 58.6,8.6 61.3,6.7 64.7,6.1 68.3,6.7 72.1,8.1 75.8,9.7 79.2,10.7 82.2,10.7 85.1,9.6 87.8,7.3 90.6,4.5 93.6,1.7 96.7,-0.3 100.0,-1.0 103.3,-0.3 106.4,1.7 109.4,4.5 112.2,7.3 114.9,9.6 117.8,10.7 120.8,10.7 124.2,9.7 127.9,8.1 131.7,6.7 135.3,6.1 138.7,6.7 141.4,8.6 143.6,11.7 145.3,15.3 146.8,19.0 148.4,22.2 150.6,24.3 153.4,25.5 156.9,25.8 160.9,25.8 164.9,25.9 168.6,26.8 171.4,28.6 173.2,31.4 174.1,35.1 174.2,39.1 174.2,43.1 174.5,46.6 175.7,49.4 177.8,51.6 181.0,53.2 184.7,54.7 188.3,56.4 191.4,58.6 193.3,61.3 193.9,64.7 193.3,68.3 191.9,72.1 190.3,75.8 189.3,79.2 189.3,82.2 190.4,85.1 192.7,87.8 195.5,90.6 198.3,93.6 200.3,96.7Z M100,26 a74,74 0 1 0 .01,0Z'/%3E%3Cpath d='M100.00,48.00L114.11,78.58L147.55,82.55L122.83,105.42L129.39,138.45L100.00,122.00L70.61,138.45L77.17,105.42L52.45,82.55L85.89,78.58Z'/%3E%3C/g%3E%3C/svg%3E");
+  border: 3px solid var(--outline); border-radius: 22px; box-shadow: inset 0 0 0 3px #b98a5e, inset 0 0 0 4.5px var(--outline), 0 4px 0 var(--mat-shadow); }   /* the rim sits inside the outline so it never crowds the score line or the buttons */
+.mat::before { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--mat-line); border-radius: 17px; pointer-events: none; }
+.board { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.slot { position: absolute; border: 2px dashed var(--slot); border-radius: calc(var(--cw) * .09); background: rgba(255, 255, 255, .25); }
 .slot.ok { border-color: var(--lav); background: rgba(255, 255, 255, .6); }
 .card { position: absolute; left: 0; top: 0; width: var(--cw); height: calc(var(--cw) * 1.4); will-change: transform;
   transition: transform .26s cubic-bezier(.25, .8, .3, 1); cursor: pointer; -webkit-touch-callout: none; }
 .card svg { width: 100%; height: 100%; display: block; overflow: visible; }
-/* a little paper grain on every card: soft fibres and specks (glow-up 2026-12-25) */
-.card::before { content: ""; position: absolute; inset: 2px; border-radius: calc(var(--cw) * .08); pointer-events: none; z-index: 1;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='%237a4e32' stroke-opacity='.07' stroke-width='.7' stroke-linecap='round'%3E%3Cpath d='M3 5 l4 1.2 M22 3 l3 -1 M31 14 l4 1 M9 19 l3 1.4 M18 27 l4 -.8 M33 31 l3 1.2 M5 34 l4 -1 M25 38 l3 .8'/%3E%3C/g%3E%3Cg fill='%237a4e32' fill-opacity='.06'%3E%3Ccircle cx='14' cy='9' r='.6'/%3E%3Ccircle cx='36' cy='6' r='.5'/%3E%3Ccircle cx='27' cy='21' r='.6'/%3E%3Ccircle cx='4' cy='25' r='.5'/%3E%3Ccircle cx='14' cy='36' r='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 40px 40px; }
 .card svg svg { overflow: hidden; }   /* a back's pattern stays inside its border (it was spilling onto the felt) */
 .card.lift { filter: drop-shadow(0 6px 0 rgba(122, 78, 50, .22)); }
 .card.drag { transition: none; }
@@ -149,7 +100,7 @@ body:has(.lacey-dance) .ss-lacey { opacity: 0; }
 .card.shake { animation: shake .35s ease; }
 @keyframes shake { 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
 .card.flip svg { animation: flip .28s ease; }
-@keyframes flip { 0% { transform: scale(.86); opacity: .6; } 60% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(1); } }   /* a pop, never a 2D flip (house rule) */
+@keyframes flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0.04); } 100% { transform: scaleX(1); } }
 
 /* under the table: finished runs on the left, the stock on the right, tools in the middle */
 .foot { width: 100%; max-width: 1100px; display: flex; align-items: center; gap: 8px; padding: 8px 4px 2px; }
@@ -289,10 +240,8 @@ html.pal-felt body, html.pal-cream body, html.pal-sky body { background-image: u
 
 /* ---------- the classic home row (round 2 option): finished runs bottom-left, stock bottom-right, inside the table ---------- */
 .home-row .mat .pile { position: absolute; z-index: 3; }
-/* a finished-run spot, embroidered into the felt (glow-up 2026-12-25): a darker felt band, cream running stitches, a stitched crown */
-.home-row .pile .empty.spot { border: 2px dashed rgba(255, 250, 238, .95); background: rgba(255, 255, 255, .18); box-shadow: 0 0 0 2px var(--slot), inset 0 0 0 2px var(--slot); }
-.home-row .pile .empty.spot::after { content: ""; position: absolute; inset: 20% 14%; opacity: .95;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 17 L3 7.5 L8.2 11.5 L12 5 L15.8 11.5 L21 7.5 L20 17 Z' fill='%23ffffff' fill-opacity='.18' stroke='%23fffaee' stroke-width='1.5' stroke-dasharray='1.6 1.3' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M5 20 H19' stroke='%23fffaee' stroke-width='1.5' stroke-dasharray='1.6 1.3' stroke-linecap='round'/%3E%3Ccircle cx='3' cy='6.6' r='1.2' fill='%23ffd36a'/%3E%3Ccircle cx='12' cy='4' r='1.3' fill='%23ffd36a'/%3E%3Ccircle cx='21' cy='6.6' r='1.2' fill='%23ffd36a'/%3E%3C/svg%3E") center / contain no-repeat; }
+.home-row .pile .empty.spot { border: 2px dashed var(--slot); background: rgba(255, 255, 255, .35); }
+.home-row .pile .empty.spot::after { content: ""; position: absolute; inset: 22% 18%; opacity: .55;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 17 L3 7.5 L8.2 11.5 L12 5 L15.8 11.5 L21 7.5 L20 17 Z M4.5 20 H19.5' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .home-row .foot { justify-content: center; }
 /* home row: JS sets --pw so the spots match the size a finished run flies in at */
