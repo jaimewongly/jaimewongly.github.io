@@ -36,6 +36,14 @@
     `<path d="M113 5 C104 0 94 2 86 9 C96 6 104 6 113 6 Z M113 5 C122 -1 133 1 140 8 C131 5 122 5 113 6 Z M113 5 C108 8 103 14 101 21 C106 15 110 11 113 6 Z M113 5 C120 9 125 15 127 22 C122 16 117 11 113 6 Z" fill="#b5dcca"/></svg>` +
     `<svg style="left:9vw;top:calc(var(--hz) - 16px);width:90px;height:18px" viewBox="0 0 90 18"><path d="M2 17 C24 6 60 4 88 17 Z" fill="#cfe9df"/></svg>`;
 
+  // a little sailboat bobbing out on the water (glow-up 2026-12-25), soft like the rest of the view
+  const boat =
+    `<svg class="hz-bob" style="left:5vw;top:calc(var(--hz) + 3vh);width:46px;height:40px;--dy:3px;--t:4.6s" viewBox="0 0 46 40">` +
+    `<g stroke="#9a7660" stroke-width="2" stroke-linejoin="round" opacity=".8">` +
+    `<path d="M22 4 V29" fill="none"/><path d="M24 6 C32 12 36 20 37 27 H24 Z" fill="#fffaf0"/><path d="M20 9 C15 14 12 21 11 27 H20 Z" fill="#ffd9c8"/>` +
+    `<path d="M5 29 H41 C39 35 34 37 23 37 C12 37 7 35 5 29 Z" fill="#f4a58a"/></g>` +
+    `<path d="M2 38 q5 -3 10 0 t10 0 t10 0 t10 0" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>`;
+
   const view = document.createElement("div");
   view.className = "horizon";
   view.setAttribute("aria-hidden", "true");
@@ -44,6 +52,6 @@
     island +
     band(0, "#d4eff2", 5, 260) + band(16, "#cbeaee", 7, 320, 7) + band(36, "#c3e6eb", 8, 380, 9) +
     `<svg style="left:-4%;top:90vh;width:108%;height:12vh" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMin slice"><path d="${waveBand(1700, 1000, 8, 6, 300)}" fill="#fbf0dc"/></svg>` +
-    gull(20, 12, 10, 5) + gull(25, 16, 7, 6) + gull(74, 9, 8, 5.5);
+    gull(20, 12, 10, 5) + gull(25, 16, 7, 6) + gull(74, 9, 8, 5.5) + boat;
   document.body.prepend(view);
 })();
