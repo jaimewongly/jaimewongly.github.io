@@ -579,10 +579,10 @@
     s += `<g data-slot="snack" data-hop="snack">${mute(snack(sn.id, 100, 441, .82))}</g></g>`;
 
     // ---------- the slippers, the corner, a tall plant ----------
-    // slippers on the rug, one a little turned
-    s += `<g transform="translate(332 590) rotate(-10)"><path d="M-14,1 C-14,-5 -6,-7 4,-7 C12,-7 15,-3 15,1 C15,5 8,6 0,6 C-8,6 -14,5 -14,1Z" fill="#efe4cc" ${S(1.4)}/><path d="M-12,1 C-12,-3 -6,-4 2,-4 C10,-4 13,-2 13,1" fill="none" stroke="#d8cbb0" stroke-width="1.2"/>` +
+    // slippers on the floorboards by the nightstand, one a little turned (fully in view, clear of the pill)
+    s += contact(26, 515, 16, 2.6) + contact(58, 521, 16, 2.6) + `<g transform="translate(26 510) rotate(-8)"><path d="M-14,1 C-14,-5 -6,-7 4,-7 C12,-7 15,-3 15,1 C15,5 8,6 0,6 C-8,6 -14,5 -14,1Z" fill="#efe4cc" ${S(1.4)}/><path d="M-12,1 C-12,-3 -6,-4 2,-4 C10,-4 13,-2 13,1" fill="none" stroke="#d8cbb0" stroke-width="1.2"/>` +
       `<path d="M0,-6.5 C8,-8 14,-5 15,0 C10,2 4,1 0,-6.5Z" fill="#c98478" ${S(1.3)}/><path d="M4,-6 L10,0 M8,-7 L13,-2" stroke="#a86a5c" stroke-width="1"/></g>` +
-      `<g transform="translate(362 592) rotate(8)"><path d="M-14,1 C-14,-5 -6,-7 4,-7 C12,-7 15,-3 15,1 C15,5 8,6 0,6 C-8,6 -14,5 -14,1Z" fill="#efe4cc" ${S(1.4)}/><path d="M-12,1 C-12,-3 -6,-4 2,-4 C10,-4 13,-2 13,1" fill="none" stroke="#d8cbb0" stroke-width="1.2"/>` +
+      `<g transform="translate(58 516) rotate(10)"><path d="M-14,1 C-14,-5 -6,-7 4,-7 C12,-7 15,-3 15,1 C15,5 8,6 0,6 C-8,6 -14,5 -14,1Z" fill="#efe4cc" ${S(1.4)}/><path d="M-12,1 C-12,-3 -6,-4 2,-4 C10,-4 13,-2 13,1" fill="none" stroke="#d8cbb0" stroke-width="1.2"/>` +
       `<path d="M0,-6.5 C8,-8 14,-5 15,0 C10,2 4,1 0,-6.5Z" fill="#c98478" ${S(1.3)}/><path d="M4,-6 L10,0 M8,-7 L13,-2" stroke="#a86a5c" stroke-width="1"/></g>`;
     // a tall plant in a basket at the right, by the foot of the bed (cropped by the edge)
     s += contact(380, 524, 24, 4) + `<g class="${A}c2-leaf">` + [[352, 360, -24], [372, 340, -8], [392, 350, 10], [364, 400, -36], [398, 396, 30], [382, 372, 4]].map(([x, y, r]) => `<path d="M380,500 Q${(380 + x) / 2},${(500 + y) / 2 + 10} ${x},${y}" fill="none" stroke="#4f7a45" stroke-width="2"/>` +
@@ -590,7 +590,7 @@
       `<path d="M358,522 L362,494 H398 L400,522Z" fill="#c4a263" ${S(1.6)}/><rect x="358" y="490" width="44" height="6" rx="2" fill="#b0904e" ${S(1.4)}/>` +
       [502, 509, 516].map((y, r) => Array.from({ length: 6 }, (_, k) => `<path d="M${360 + k * 7 + (r % 2) * 3.5},${y} h5" stroke="#a8823a" stroke-width="3" stroke-linecap="round"/>`).join("")).join("") + `<path d="M360,522 H400" stroke="#8a6a30" stroke-width="2"/>`;
     // the corner spot: the front left, standing on the floor
-    s += `<g data-slot="corner" data-hop="corner">${mute(corner(co.id, 64, 594))}</g>`;
+    s += `<g data-slot="corner" data-hop="corner">${mute(corner(co.id, 50, 574))}</g>`;
 
     // ---------- the light shaft from the window: flat warm light, drifting a little ----------
     s += `<g pointer-events="none"><g class="${A}c2-light"><path d="M58,80 L150,76 L330,600 L150,600Z" fill="${SUN}" opacity=".16"/><path d="M80,120 L150,110 L292,600 L190,600Z" fill="${SUN}" opacity=".16"/>` +
