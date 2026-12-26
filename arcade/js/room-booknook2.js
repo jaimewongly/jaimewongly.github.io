@@ -523,8 +523,9 @@
     });
     s += `<path d="M132,262 H146 V274 C146,277 143,277 139,277 C135,277 132,277 132,274Z" fill="#4f6688" ${LS(1.3)}/><path d="M146,265 C151,265 151,271 146,271" fill="none" ${LS(1.2)}/>` + potPlant(30, 276, .45, "#b87048");
     // the window seat: a built-in bench with a linen cushion, cushions and books on it
-    s += `<rect x="2" y="322" width="182" height="62" fill="#8a5a3a" ${LS(2.2)}/><rect x="10" y="334" width="78" height="42" rx="2" fill="none" stroke="#74482d" stroke-width="2"/><rect x="98" y="334" width="78" height="42" rx="2" fill="none" stroke="#74482d" stroke-width="2"/>` +
-      `<path d="M2,384 H184 V392 H2Z" fill="#74482d"/><path d="M0,310 C0,304 4,302 10,302 H178 C184,302 188,304 188,310 V324 H0Z" fill="#efe4cc" ${LS(2)}/><path d="M4,318 H184" stroke="#dccfae" stroke-width="2"/>`;
+    // (it stands right down on the floor, over the skirting: it used to stop short and float. Jaime)
+    s += `<rect x="2" y="322" width="182" height="${FL - 322}" fill="#8a5a3a" ${LS(2.2)}/><rect x="10" y="334" width="78" height="${FL - 356}" rx="2" fill="none" stroke="#74482d" stroke-width="2"/><rect x="98" y="334" width="78" height="${FL - 356}" rx="2" fill="none" stroke="#74482d" stroke-width="2"/>` +
+      `<path d="M3.2,${FL - 12} H182.8 V${FL - 1.2} H3.2Z" fill="#74482d"/><path d="M0,310 C0,304 4,302 10,302 H178 C184,302 188,304 188,310 V324 H0Z" fill="#efe4cc" ${LS(2)}/><path d="M4,318 H184" stroke="#dccfae" stroke-width="2"/>`;
     const pq = ["#c98478", "#a3b58e", "#d4a843", "#7d97b5"];   // Teatime Sums' patchwork cushion, in the nook's colours
     s += `<g transform="translate(0 6) rotate(-8 40 286)"><rect x="18" y="264" width="44" height="42" rx="7" fill="#efe4cc" ${LS(1.8)}/>` +
       [0, 1, 2, 3].map((i) => `<rect x="${21 + (i % 2) * 19}" y="${267 + Math.floor(i / 2) * 18}" width="19" height="18" fill="${pq[i]}"/>`).join("") +

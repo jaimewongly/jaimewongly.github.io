@@ -59,7 +59,7 @@
     $("rm-tabs").hidden = !groups;
     if (groups) {
       $("rm-tabs").innerHTML = groups.map((g) => `<button type="button" class="rm-tab${g.id === group ? " on" : ""}" data-group="${g.id}" aria-pressed="${g.id === group}">${g.label}</button>`).join("");
-      $("rm-tabs").querySelectorAll("[data-group]").forEach((b) => b.addEventListener("click", () => { group = b.getAttribute("data-group"); drawChips(); }));
+      $("rm-tabs").querySelectorAll("[data-group]").forEach((b) => b.addEventListener("click", () => { if (group !== b.getAttribute("data-group")) { group = b.getAttribute("data-group"); drawChips(); $("rm-chips").scrollLeft = 0; $("rm-chips").scrollTop = 0; } }));
     }
     const shown = (groups ? room.slots.filter((s) => (groups.find((g) => g.id === group) || groups[0]).slots.includes(s.id)) : room.slots).filter((s) => !s.hidden);
     $("rm-chips").innerHTML = shown.map((s) => {
@@ -185,6 +185,11 @@
     }));
     $("rm-sheet").hidden = false;
     document.body.classList.add("rm-sheet-open");
+    // each picker opens at its start (it used to keep the last picker's sideways scroll: Jaime), unless its current
+    // pick is further along, which is then brought just into sight
+    $("rm-tiles").scrollLeft = 0; $("rm-tiles").scrollTop = 0; $("rm-sheet").querySelector(".rm-card").scrollTop = 0;
+    const cu = $("rm-tiles").querySelector(".on");
+    if (cu) { const tr = $("rm-tiles").getBoundingClientRect(), cr = cu.getBoundingClientRect(); if (cr.right > tr.right) $("rm-tiles").scrollLeft = cr.right - tr.right + 8; }
     const on = $("rm-tiles").querySelector(".on") || $("rm-tiles").querySelector("button");
     if (on) on.focus({ preventScroll: true });
   }

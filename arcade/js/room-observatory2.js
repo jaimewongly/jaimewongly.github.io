@@ -759,8 +759,8 @@
     }
     // the reveal: the drawing fades in, the stars ring one by one, the threads shine, the name comes up on a ribbon
     function ribbon() {
-      const w = Math.max(150, f.name.length * 11 + 44), y = RAD - 36;
-      ribG.innerHTML = `<g class="sg-rib" style="transform:translateY(${red ? 0 : 24}px);opacity:${red ? 1 : 0}">` +
+      const w = Math.max(150, f.name.length * 11 + 44), y = -RAD - 6;   // over the top of the rim, clear of the stargazer's words
+      ribG.innerHTML = `<g class="sg-rib" style="transform:translateY(${red ? 0 : -20}px);opacity:${red ? 1 : 0}">` +
         `<path d="M${-w / 2 - 18},${y + 2} L${-w / 2 + 4},${y - 2} L${-w / 2 + 4},${y + 24} L${-w / 2 - 18},${y + 28} L${-w / 2 - 9},${y + 15}Z M${w / 2 + 18},${y + 2} L${w / 2 - 4},${y - 2} L${w / 2 - 4},${y + 24} L${w / 2 + 18},${y + 28} L${w / 2 + 9},${y + 15}Z" fill="${sc.b}" ${S(1.8)}/>` +
         `<rect x="${-w / 2}" y="${y - 8}" width="${w}" height="32" rx="8" fill="#fffdf8" ${S(2)}/>` +
         `<text x="0" y="${y + 14}" text-anchor="middle" font-family="ui-rounded, 'SF Pro Rounded', Nunito, 'Varela Round', 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="900" fill="${INK}">${f.name}</text></g>`;
