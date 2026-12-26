@@ -122,9 +122,7 @@
   function buildBoard() {
     const n = G.n, W = n * S, c = A.colors;
     board.setAttribute("viewBox", `0 0 ${W} ${W}`);
-    let grid = `<rect x="0" y="0" width="${W}" height="${W}" fill="${c.board}"/>`;
-    for (let k = 1; k < n; k++) grid += `<path d="M${k * S} 0V${W}M0 ${k * S}H${W}" stroke="${c.gridLine}" stroke-width="1.2"/>`;
-    for (let i = 0; i < n * n; i++) grid += `<circle cx="${cx(i)}" cy="${cy(i)}" r="2.2" fill="${c.dot}"/>`;
+    const grid = A.sky(W, S);   // the sky, map lines and scenery (glow-up 2026-12-25; was a flat grid with dots)
     board.innerHTML = `<g>${grid}</g><g id="l-rain"></g><g id="l-halo"></g><g id="l-lines"></g><g id="l-marks"></g><g id="l-beads"></g><g id="l-fx"></g><g id="l-blimp"></g>`;
     sailTok++;   // a new board stops any blimp that was sailing the old one
     clearTimeout(haloT); keepHalos = false;

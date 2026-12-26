@@ -6,21 +6,75 @@
   "use strict";
   const O = "#7a4e32";
 
-  // a puffy cloud centred on (x, y). s = scale (1 is about 26 x 14 units). sleepy = closed eyes and blushes
+  // a puffy cloud centred on (x, y). s = scale (1 is about 26 x 14 units). sleepy = closed eyes and blushes.
+  // Glow-up (2026-12-25): five round puffs on a flat base, with a soft shade along the bottom and a light lump on top.
   function cloud(x, y, s, fill, sleepy) {
     y += 1.75 * s;   // the shape sits a little high, so nudge it to look centred
     const f = (v) => +v.toFixed(2);
-    let g = `<path d="M${f(x - 9 * s)},${f(y + 5 * s)} C${f(x - 13 * s)},${f(y + 5 * s)} ${f(x - 13 * s)},${f(y - 2 * s)} ${f(x - 8 * s)},${f(y - 1.5 * s)} ` +
-      `C${f(x - 8 * s)},${f(y - 7 * s)} ${f(x - 1 * s)},${f(y - 8.5 * s)} ${f(x + 1.5 * s)},${f(y - 4.5 * s)} ` +
-      `C${f(x + 4 * s)},${f(y - 8.5 * s)} ${f(x + 11 * s)},${f(y - 6 * s)} ${f(x + 9 * s)},${f(y - 0.5 * s)} ` +
-      `C${f(x + 13 * s)},${f(y - 0.5 * s)} ${f(x + 13 * s)},${f(y + 5 * s)} ${f(x + 9 * s)},${f(y + 5 * s)} Z" ` +
-      `fill="${fill}" stroke="${O}" stroke-width="${f(1.7 * s)}" stroke-linejoin="round"/>`;
+    const P = (pts) => pts.map(([a, b]) => `${f(x + a * s)},${f(y + b * s)}`);
+    const [p0, c1, c2, p1, c3, c4, p2, c5, c6, p3, c7, c8, p4, c9, c10, p5, c11, c12, p6] = P([
+      [-9.5, 5.2], [-14, 5.2], [-14.2, -1.6], [-9.6, -1.4],
+      [-10.4, -6.4], [-4.6, -8.6], [-1.8, -5.2],
+      [0, -9.8], [7.4, -9.4], [7.2, -4.6],
+      [10.4, -6.4], [14.2, -2.6], [11.4, 0.4],
+      [14.6, 1.2], [13.8, 5.2], [9.8, 5.2],
+      [5, 6.1], [-5, 6.1], [-9.5, 5.2]]);
+    const body = `M${p0} C${c1} ${c2} ${p1} C${c3} ${c4} ${p2} C${c5} ${c6} ${p3} C${c7} ${c8} ${p4} C${c9} ${c10} ${p5} C${c11} ${c12} ${p6} Z`;
+    const shade = fill === ART.colors.lightBead ? "#e6eef7" : "#847ea3";
+    const lift = fill === ART.colors.lightBead ? "#ffffff" : "#b3aecb";
+    let g = `<path d="${body}" fill="${fill}"/>` +
+      `<path d="M${f(x - 11.6 * s)},${f(y + 3.2 * s)} Q${f(x)},${f(y + 6.8 * s)} ${f(x + 12 * s)},${f(y + 3.2 * s)} L${f(x + 10 * s)},${f(y + 5.2 * s)} Q${f(x)},${f(y + 6.4 * s)} ${f(x - 9.5 * s)},${f(y + 5.2 * s)} Z" fill="${shade}"/>` +
+      `<path d="M${f(x - 0.2 * s)},${f(y - 6.6 * s)} q${f(2.6 * s)},${f(-1.6 * s)} ${f(4.6 * s)},${f(0.2 * s)}" fill="none" stroke="${lift}" stroke-width="${f(1.5 * s)}" stroke-linecap="round"/>` +
+      `<path d="${body}" fill="none" stroke="${O}" stroke-width="${f(1.7 * s)}" stroke-linejoin="round"/>`;
     if (sleepy) {
       g += `<path d="M${f(x - 4.4 * s)},${f(y + 0.6 * s)} q${f(1.2 * s)},${f(1.3 * s)} ${f(2.4 * s)},0 M${f(x + 2 * s)},${f(y + 0.6 * s)} q${f(1.2 * s)},${f(1.3 * s)} ${f(2.4 * s)},0" ` +
         `fill="none" stroke="${O}" stroke-width="${f(0.65 * s)}" stroke-linecap="round"/>` +
         `<ellipse cx="${f(x - 6.2 * s)}" cy="${f(y + 2.8 * s)}" rx="${f(1.5 * s)}" ry="${f(0.9 * s)}" fill="#ffb0c0"/>` +
         `<ellipse cx="${f(x + 6.6 * s)}" cy="${f(y + 2.8 * s)}" rx="${f(1.5 * s)}" ry="${f(0.9 * s)}" fill="#ffb0c0"/>`;
     }
+    return g;
+  }
+
+  // a distant hot-air balloon (no outline, faded by the caller): envelope, a band, ropes and a basket
+  function balloon(x, y, s, a, b) {
+    const f = (v) => +v.toFixed(2);
+    return `<g transform="translate(${f(x)} ${f(y)}) scale(${s})">` +
+      `<path d="M0 -14 C9 -14 12 -6 9 1 C7 5 3 8 2 10 H-2 C-3 8 -7 5 -9 1 C-12 -6 -9 -14 0 -14 Z" fill="${a}"/>` +
+      `<path d="M-10.4 -3 Q0 0 10.4 -3 L9.4 1 Q0 3.6 -9.4 1 Z" fill="${b}"/>` +
+      `<path d="M-2 10 L-1.6 14 M2 10 L1.6 14" stroke="#b98a64" stroke-width=".8"/><rect x="-2.4" y="14" width="4.8" height="3.4" rx=".8" fill="#c98a52"/></g>`;
+  }
+
+  // the board's sky (glow-up 2026-12-25): W = board width in units (40 a cell), S = one cell.
+  // A sky going lighter towards the horizon, big soft cloud banks, faint map lines through the cell centres
+  // with a compass rose, two far-off hot-air balloons, the hills along the bottom with a windsock, and the
+  // blimp itself cruising far behind everything while you play (it hides when the real one sails the win).
+  function sky(W, S) {
+    const c = ART.colors, n = Math.round(W / S), f = (v) => +v.toFixed(1), k = W / 240;
+    let g = `<defs><linearGradient id="bb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d6f2"/><stop offset=".6" stop-color="#cfe8f6"/><stop offset="1" stop-color="#eef6f4"/></linearGradient></defs>` +
+      `<rect x="0" y="0" width="${W}" height="${W}" fill="url(#bb-sky)"/>`;
+    // soft cloud banks: wide puffy shapes, no outlines, white at low opacity
+    const bank = (x, y, w, o) => { const h = w * 0.28; return `<path d="M${f(x)} ${f(y)} q${f(w * .08)} ${f(-h)} ${f(w * .26)} ${f(-h * .55)} q${f(w * .12)} ${f(-h * .9)} ${f(w * .3)} ${f(-h * .35)} q${f(w * .2)} ${f(-h * .5)} ${f(w * .3)} ${f(h * .35)} q${f(w * .12)} ${f(h * .1)} ${f(w * .14)} ${f(h * .55)} Z" fill="#fff" opacity="${o}"/>`; };
+    g += bank(-W * .05, W * .2, W * .55, .5) + bank(W * .55, W * .34, W * .5, .42) + bank(W * .1, W * .58, W * .6, .38) + bank(W * .5, W * .8, W * .62, .5);
+    // map lines through the cell centres (where the path goes), faint and dashed, like a flight chart
+    let d = "";
+    for (let i = 0; i < n; i++) { const m = i * S + S / 2; d += `M${m} ${S * .2}V${W - S * .2}M${S * .2} ${m}H${W - S * .2}`; }
+    g += `<path d="${d}" stroke="${c.gridLine}" stroke-width="1.1" stroke-dasharray="3 4" stroke-linecap="round" fill="none" opacity=".85"/>`;
+    // the compass rose, very faint, in the top right corner
+    const cr = S * 0.62, cxr = W - S * .78, cyr = S * .78;
+    g += `<g opacity=".32" transform="translate(${f(cxr)} ${f(cyr)})"><circle r="${f(cr)}" fill="none" stroke="#6f9cc0" stroke-width="1.2"/>` +
+      `<path d="M0 ${f(-cr * 1.15)} L${f(cr * .2)} 0 L0 ${f(cr * 1.15)} L${f(-cr * .2)} 0 Z M${f(-cr * 1.15)} 0 L0 ${f(cr * .2)} L${f(cr * 1.15)} 0 L0 ${f(-cr * .2)} Z" fill="#6f9cc0"/>` +
+      `<path d="M0 ${f(-cr * 1.15)} L${f(cr * .2)} 0 L${f(-cr * .2)} 0 Z" fill="#e07a48"/></g>`;
+    // two far-off hot-air balloons
+    g += `<g opacity=".5">${balloon(W * .18, W * .36, k * 1.1, "#ffb8a4", "#ffe08a")}${balloon(W * .8, W * .55, k * .8, "#b9e3c6", "#fff3e4")}</g>`;
+    // the blimp, far away and slow
+    g += `<g id="bb-drift" opacity=".55"><g class="bb-drift"><g transform="translate(${f(W * .3)} ${f(W * .12)})">${blimp(k * 0.9, c.blimp)}</g></g></g>`;
+    // the hills along the bottom, with a windsock on the right-hand one
+    const hy = W - S * .45;
+    g += `<path d="M0 ${f(hy + S * .1)} Q${f(W * .2)} ${f(hy - S * .35)} ${f(W * .45)} ${f(hy + S * .05)} T${f(W)} ${f(hy - S * .15)} V${W} H0 Z" fill="#c7e6b0" opacity=".9"/>` +
+      `<path d="M0 ${f(hy + S * .3)} Q${f(W * .3)} ${f(hy + S * .05)} ${f(W * .6)} ${f(hy + S * .3)} T${f(W)} ${f(hy + S * .2)} V${W} H0 Z" fill="#addb95" opacity=".9"/>`;
+    const wx = W * .86, wy = hy - S * .1, ws = k;
+    g += `<g transform="translate(${f(wx)} ${f(wy)}) scale(${f(ws)})" opacity=".9"><path d="M0 0 V-22" stroke="#9a7458" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<g class="bb-sock"><path d="M0 -22 L14 -20 L13 -15 L0 -16 Z" fill="#ff9f87"/><path d="M5 -21.3 L9 -20.8 L8.6 -15.5 L5 -15.7 Z" fill="#fff3e4"/></g></g>`;
     return g;
   }
 
@@ -77,13 +131,16 @@
 
     // one cloud at (x, y), r = size (13 in a 40 cell). type 1 white cloud (straight), 2 rain cloud (turn)
     bead(type, x, y, r) {
-      const s = r / 11.6;
+      const s = (r / 11.6) * 1.22;   // glow-up: about a fifth bigger, filling the cell (bigger would spill over the trail)
       return cloud(x, y, s, type === 1 ? ART.colors.lightBead : ART.colors.darkBead, true);   // every cloud has a sleepy face
     },
     // the glow behind a happy or broken cloud
     halo(x, y, r, fill) {
       return `<circle cx="${x}" cy="${y}" r="${(r * 1.4).toFixed(1)}" fill="${fill}"/>`;   // a round glow that just fits the cell
     },
+
+    // the board's sky scene, under everything
+    sky(W, S) { return sky(W, S); },
 
     // the blimp that sails the finished loop, centred on (0, 0) facing right
     blimp(s = 1) { return blimp(s, ART.colors.blimp); },
