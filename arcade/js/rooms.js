@@ -62,6 +62,9 @@
  *   api.found.fish() / .cupcakes()  the museum's Two by Two finds (found ones only), via MUSEUM_DATA
  *   api.reduced              true when the player asked for less motion
  *   api.INK and api.C        the house outline colour and a few house colours
+ *   COZY_ROOMS.refined       helpers for REFINED rooms (REFINED.md), each returning SVG: ivy({x,y,len,dir}),
+ *                            fern({x,y,k,pot}), hangingBasket({x,y,len,k,top}), contactShadow({cx,cy,rx,ry,opacity}),
+ *                            dimCorner({side,w,foot,h,top,opacity}, sceneW), lightShaft({win,patch,reduced,drift}); .P = colours
  *
  * Saves: ONE key, "cozy.rooms.v1" = { v: 1, "<room id>": { "<slot id>": "<option id>" } }. Rooms only READ other
  * games' saves; they never write them. Collected things are shown, never counted (no "3 of 60", no streaks). */
@@ -305,8 +308,79 @@
     close: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6,6 L18,18 M18,6 L6,18" fill="none" ${S(3.2)}/></svg>`,
   };
 
+  // ---------- refined helpers (REFINED.md, the refined rooms' look). Each returns SVG markup; colours are REFINED.md's.
+  // Nothing here changes any room that does not call it. Options objects; all numbers are scene units.
+  const RP = {
+    shadow: "#5a3e2a", dim: "#3a2a1a", sun: "#fff3d6", cord: "#4a4a48",
+    greens: ["#4f7a45", "#6e9a52", "#97b872"], stem: "#5d8a50", fern: ["#5d8a50", "#6e9a52", "#4f7a45"],
+    pot: "#b87048", potRim: "#c98a5e", potBand: "#8f5434",
+  };
+  const n1 = (v) => Math.round(v * 10) / 10;
+  // ivy({ x, y, len, dir = 1, leaves = 6 }): a trailing stem hanging down from (x, y) by len; dir -1 mirrors it
+  function ivy(o) {
+    const x = o.x, y = o.y, len = o.len || 50, k = o.dir || 1, nl = o.leaves || 6;
+    let s = `<path d="M${x},${y} C${n1(x + 6 * k)},${n1(y + len * .3)} ${n1(x - 6 * k)},${n1(y + len * .65)} ${n1(x + 2 * k)},${n1(y + len)}" fill="none" stroke="${RP.stem}" stroke-width="1.6"/>`;
+    for (let i = 1; i <= nl; i++) {
+      const t = i / (nl + .4), yy = n1(y + len * t), xx = n1(x + Math.sin(t * 7) * 5 * k), sd = i % 2 ? 1 : -1;
+      s += `<path d="M${xx},${yy} q${n1(7 * sd * k)},${n1(-3 * Math.abs(k))} ${n1(9 * sd * k)},${n1(3 * Math.abs(k))} q${n1(-4 * sd * k)},${n1(4 * Math.abs(k))} ${n1(-9 * sd * k)},${n1(-3 * Math.abs(k))}Z" fill="${RP.greens[i % 3]}" stroke="${INK}" stroke-width="1.2"/>`;
+    }
+    return s;
+  }
+  // fern({ x, y, k = 1, pot = true }): a fern in a clay pot, the pot's foot on y (pot: false gives just the fronds, their base on y)
+  function fern(o) {
+    const x = o.x, k = o.k || 1, pot = o.pot !== false, y = o.y, b = pot ? y - 18 * k : y;
+    let s = pot ? contactShadow({ cx: x, cy: y + 1, rx: 18 * k, ry: 4 * k }) : "";
+    // five fronds fanned upward, each a leaf shape (two curves either side of its middle line)
+    s += [-162, -128, -90, -52, -18].map((deg, i) => {
+      const r = deg * Math.PI / 180, L = 30 * k, dx = Math.cos(r), dy = Math.sin(r), px = -dy * 7 * k, py = dx * 7 * k;
+      const tx = n1(x + dx * L), ty = n1(b + dy * L), mx = x + dx * L * .5, my = b + dy * L * .5;
+      return `<path d="M${x},${n1(b)} Q${n1(mx + px)},${n1(my + py)} ${tx},${ty} Q${n1(mx - px)},${n1(my - py)} ${x},${n1(b)}Z" fill="${RP.fern[i % 3]}" stroke="${INK}" stroke-width="1.3"/>` +
+        `<path d="M${x},${n1(b)} L${n1(x + dx * L * .85)},${n1(b + dy * L * .85)}" stroke="#3f6338" stroke-width="1.2" opacity=".55"/>`;
+    }).join("");
+    if (pot) s += `<path d="M${n1(x - 11 * k)},${n1(b)} H${n1(x + 11 * k)} L${n1(x + 8 * k)},${y} H${n1(x - 8 * k)}Z" fill="${RP.pot}" ${S(1.8)}/>` +
+      `<rect x="${n1(x - 12.5 * k)}" y="${n1(b - 3 * k)}" width="${n1(25 * k)}" height="${n1(5 * k)}" rx="1.5" fill="${RP.potRim}" ${S(1.6)}/>`;
+    return s;
+  }
+  // hangingBasket({ x, y, len = 50, k = 1, top = 0 }): a clay basket whose rim is at y, hung on cords from y = top, with
+  // three ivy stems spilling len down from it
+  function hangingBasket(o) {
+    const x = o.x, y = o.y, len = o.len || 50, k = o.k || 1, top = o.top || 0, w = 16 * k;
+    return `<path d="M${x},${top} V${n1(y - 16 * k)} M${n1(x - w + 2)},${y} L${x},${n1(y - 16 * k)} L${n1(x + w - 2)},${y}" stroke="${RP.cord}" stroke-width="1.3" fill="none"/>` +
+      ivy({ x: n1(x - w * .6), y: n1(y + 6 * k), len: len * .8 }) + ivy({ x: n1(x + w * .55), y: n1(y + 6 * k), len, dir: -.9 }) + ivy({ x, y: n1(y + 8 * k), len: len * .55 }) +
+      `<path d="M${n1(x - w)},${y} H${n1(x + w)} Q${n1(x + w * .88)},${n1(y + 14 * k)} ${x},${n1(y + 15 * k)} Q${n1(x - w * .88)},${n1(y + 14 * k)} ${n1(x - w)},${y}Z" fill="${RP.pot}" ${S(1.8)}/>` +
+      `<path d="M${n1(x - w + 2)},${n1(y + 5 * k)} H${n1(x + w - 2)}" stroke="${RP.potBand}" stroke-width="1.4"/><path d="M${n1(x - w + 1)},${y} q${n1(6 * k)},${n1(-12 * k)} ${n1(w - 1)},${n1(-6 * k)} q${n1(9 * k)},${n1(-7 * k)} ${n1(w - 1)},${n1(6 * k)}Z" fill="${RP.greens[0]}" ${S(1.4)}/>`;
+  }
+  // contactShadow({ cx, cy, rx, ry = rx / 7, opacity = .16 }): the flat shadow under a piece of furniture
+  function contactShadow(o) {
+    return `<ellipse cx="${n1(o.cx)}" cy="${n1(o.cy)}" rx="${n1(o.rx)}" ry="${n1(o.ry || o.rx / 7)}" fill="${RP.shadow}" opacity="${o.opacity || .16}"/>`;
+  }
+  // dimCorner({ side = "right", w = 80, foot = w / 2, h, top = 0, opacity = .12 }, sceneW): the shade side of the room away
+  // from the window, a flat band w wide at the top narrowing to foot at the bottom (h: its height, the scene's height)
+  function dimCorner(o, sceneW) {
+    const w = o.w || 80, f = o.foot == null ? w / 2 : o.foot, top = o.top || 0, h = o.h, W = sceneW || o.W || 390;
+    const d = (o.side || "right") === "left" ? `M0,${top} H${w} L${f},${top + h} H0Z` : `M${W - w},${top} H${W} V${top + h} H${W - f}Z`;
+    return `<path d="${d}" fill="${RP.dim}" opacity="${o.opacity || .12}"/>`;
+  }
+  // lightShaft({ win: { x, y, w, h }, patch: { x, y, w, h, skew = 0 }, reduced, drift = 6, shaft = .22, glow = .3 }):
+  // a flat sunbeam from the window box down to a patch of sun on the floor (the patch a parallelogram, its top edge
+  // skew to the right of its bottom edge), never a gradient. Unless reduced, it drifts a few units sideways over 9 s.
+  function lightShaft(o) {
+    const a = o.win, p = o.patch, sk = p.skew || 0;
+    const pp = [[p.x + sk, p.y], [p.x + p.w + sk, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]];
+    const pts = [[a.x, a.y], [a.x + a.w, a.y], [a.x + a.w, a.y + a.h], [a.x, a.y + a.h]].concat(pp).sort((u, v) => u[0] - v[0] || u[1] - v[1]);
+    const cross = (O, A, B) => (A[0] - O[0]) * (B[1] - O[1]) - (A[1] - O[1]) * (B[0] - O[0]);
+    const lo = [], hi = [];
+    for (const q of pts) { while (lo.length > 1 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+    for (const q of pts.slice().reverse()) { while (hi.length > 1 && cross(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+    const hull = lo.slice(0, -1).concat(hi.slice(0, -1)), poly = (l) => l.map((q) => `${n1(q[0])},${n1(q[1])}`).join(" ");
+    const dr = o.drift == null ? 6 : o.drift, live = !o.reduced && dr > 0;
+    const inner = `<polygon points="${poly(hull)}" fill="${RP.sun}" opacity="${o.shaft || .22}"/><polygon points="${poly(pp)}" fill="${RP.sun}" opacity="${o.glow || .3}"/>`;
+    return live ? `<style>@keyframes rr-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(${dr}px)}}.rm-anim.rr-drift{animation:rr-drift 9s ease-in-out infinite}</style><g class="rm-anim rr-drift">${inner}</g>` : `<g>${inner}</g>`;
+  }
+  const refined = { P: RP, ivy, fern, hangingBasket, lightShaft, dimCorner, contactShadow };
+
   window.COZY_ROOMS = {
-    KEY, INK, C, S, ICON, uid, found, plush, cast, shelf, spot, wall, floor, wallSlot, floorSlot, WALLS, FLOORS, sound,
+    KEY, INK, C, S, ICON, uid, found, plush, cast, shelf, spot, wall, floor, wallSlot, floorSlot, WALLS, FLOORS, sound, refined,
     add(room) {
       if (!room || typeof room.id !== "string" || typeof room.draw !== "function") throw new Error("rooms: a room needs an id and a draw()");
       room.slots = Array.isArray(room.slots) ? room.slots : [];
