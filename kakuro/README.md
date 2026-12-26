@@ -19,11 +19,10 @@ This is the placeholder build: plain cream-and-tan art while the theme, host fri
 - A clue turns green when its run is complete and right, and red if its run adds up to too much.
 - Keys: 1–9, Shift + number or N for notes, arrows, Tab to switch direction, Backspace, Ctrl+Z.
 
-## Modes
+## Puzzles
 
-- **Levels:** 48 puzzles from 6 × 6 Easy to 12 × 12 Hard.
-- **Endless:** a fresh puzzle each time, 6 × 6 to 12 × 12, Easy, Medium or Hard.
-- **Daily:** one 10 × 10 Medium a day, the same for everyone, with a streak.
+Endless only: a fresh puzzle each time, 6 × 6 to 12 × 12, Easy, Medium or Hard. The menu's top holds just
+those two pickers, then the Play button.
 
 Board sizes count the clue row and column (a 6 × 6 board has 5 × 5 squares to fill).
 
@@ -39,15 +38,14 @@ Board sizes count the clue row and column (a 6 × 6 board has 5 × 5 squares to 
 4. If it gets stuck, a search looks for a second answer and changes one square where the two differ,
    choosing the digit that leaves the fewest number sets. Repeat until it's unique and needs exactly the wanted techniques.
 
-Endless and Daily run this in a Web Worker (`js/worker.js`). Daily uses the date as the seed and no
-time limit, so the same date always gives the same puzzle. `tools/build.html` makes `js/levels.js`.
+This runs in a Web Worker (`js/worker.js`), and one puzzle is kept ready for each size and difficulty you use.
 
 ## Files
 
 - `index.html`, `css/style.css`: the page. Theme colours are the first block of `style.css`.
 - `js/art.js`: the display name, tagline and placeholder drawings (one place to re-theme).
-- `js/engine.js`: board, solver, generator, hints. `js/levels.js`: the Levels.
-- `js/game.js`: modes, saving, input, helper, hint, check, win.
+- `js/engine.js`: board, solver, generator, hints.
+- `js/game.js`: the menu, saving, input, helper, hint, check, win.
 - `js/sound.js`: sounds made with Web Audio. `js/house-kit.js`, `js/house-icons.js`, `css/house-frame.css`: shared house pieces.
 
 No build step: serve the folder from any web server.

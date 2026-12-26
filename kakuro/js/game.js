@@ -1,4 +1,4 @@
-/* Cross sums: modes, saving, the board, entering numbers and notes, the combination helper,
+/* Cross sums (endless only): saving, the board, entering numbers and notes, the combination helper,
    hints, Check and the win. The puzzle maths is in engine.js; names and drawings in art.js. */
 (function () {
   "use strict";
@@ -18,18 +18,12 @@
   const DIFFS = [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]];
   const DNAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const SIZES = [6, 8, 10, 12];
-  const DAILY = { n: 10, diff: "medium" };
-  const LEVELS = window.LEVELS;
 
   function fmt(s) {
     const m = Math.floor(s / 60), r = s % 60;
     if (m >= 60) return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0") + ":" + String(r).padStart(2, "0");
     return m + ":" + String(r).padStart(2, "0");
   }
-  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  // no days-in-a-row count any more (Jaime): an old save's count is dropped quietly
-  { const dd = store.get("daily", null); if (dd && typeof dd === "object" && "streak" in dd) { delete dd.streak; store.set("daily", dd); } }
-  const seedOf = (s) => { let h = 2166136261; for (const ch of "cross-sums " + s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const goodP = (p) => p && typeof p.text === "string" && p.text.length === p.n * p.n;
 
   // ---------- making puzzles in the background ----------
@@ -58,13 +52,13 @@
       w.postMessage(job.msg);
     }
   }
-  function makeHere({ n, diff, seed, daily }) {
+  function makeHere({ n, diff, seed }) {
     let g = null, s = seed >>> 0;
-    for (let t = 0; !g && t < 60; t++, s = (s + 7919) >>> 0) { K.DBG.deadline = daily ? 0 : Date.now() + 15000; g = K.generate(n, diff, s); }
+    for (let t = 0; !g && t < 60; t++, s = (s + 7919) >>> 0) { K.DBG.deadline = Date.now() + 15000; g = K.generate(n, diff, s); }
     return g;
   }
 
-  // Endless: one ready puzzle is kept for each size and difficulty you use
+  // Endless (the only way to play since 2026-12-27): one ready puzzle is kept for each size and difficulty you use
   let eSize = store.get("eSize", 8), eDiff = store.get("eDiff", "medium");
   if (!SIZES.includes(eSize)) eSize = 8;
   if (!DNAME[eDiff]) eDiff = "medium";
@@ -72,6 +66,19 @@
   const endlessAll = () => { const e = store.get("endless", {}); return e && typeof e === "object" ? e : {}; };
   const E = (k) => endlessAll()[k] || {};
   const setE = (k, v) => { const all = endlessAll(); all[k] = v; store.set("endless", all); };
+  // endless only now (Jaime, 2026-12-27: no levels or daily in games that make their own puzzles): an old save's
+  // levels, daily and mode are let go quietly. Endless puzzles, counts and best times stay, and "wins" keeps
+  // every puzzle ever solved (levels and endless) for the arcade card.
+  {
+    let keys = [];
+    try { keys = Object.keys(localStorage).filter((k) => /^kakuro\.(mode|done|daily|dailyPuzzle|save-level-.*|save-daily-.*)$/.test(k)); } catch (e) { /* blocked */ }
+    const w = store.get("wins", null);
+    if (typeof w !== "number" || !(w >= 0)) {
+      const done = store.get("done", {});
+      store.set("wins", Object.keys(done).length + Object.values(endlessAll()).reduce((a, e) => a + ((e && Number(e.n) > 0 && Number(e.n)) || 0), 0));
+    }
+    keys.forEach((k) => store.del(k.slice(7)));
+  }
   const stashAll = () => store.get("stash", {}) || {};
   const stash = (k) => { const l = stashAll()[k]; return Array.isArray(l) ? l.filter(goodP) : []; };
   const setStash = (k, list) => { const s = stashAll(); s[k] = list; store.set("stash", s); };
@@ -103,86 +110,18 @@
     fillStash(k);
   }
 
-  // Daily: made from the date, so it's the same for everyone
-  let dailyWait = false;
-  function openDaily() {
-    const day = today();
-    const dc = store.get("dailyPuzzle", null);
-    if (dc && dc.day === day && goodP(dc.p)) { start({ kind: "daily", key: "daily-" + day, day, n: dc.p.n, diff: DAILY.diff, text: dc.p.text }); return; }
-    if (dailyWait) return;
-    dailyWait = true; renderMenu();
-    ask({ n: DAILY.n, diff: DAILY.diff, seed: seedOf(day), daily: true }).then((p) => {
-      dailyWait = false;
-      if (goodP(p)) { store.set("dailyPuzzle", { day, p }); if (!$("menu").classList.contains("hidden")) openDaily(); }
-      else renderMenu();
-    });
-  }
-
-  // ---------- menu ----------
-  const levelsDone = () => store.get("done", {});
+  // ---------- menu: the size and difficulty on top, then the Play button ----------
   function renderMenu() {
-    const mode = store.get("mode", "levels");
-    document.querySelectorAll("#modes .pm-card").forEach((b) => { const on = b.dataset.m === mode; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-    const done = levelsDone();
-    const nDone = Object.keys(done).length;
-    $("stLevels").textContent = `${nDone} of ${LEVELS.length} solved`;
-    const eAll = Object.values(endlessAll()).reduce((a, e) => a + ((e && e.n) || 0), 0);
-    $("stEndless").textContent = eAll ? `${eAll} solved` : "Never runs out";
-    const dd = store.get("daily", {});
-    $("stDaily").textContent = dd.last === today() ? "Solved today" : "Today's is ready";
-
-    $("levelsPanel").hidden = mode !== "levels";
-    $("endlessPanel").hidden = mode !== "endless";
-    $("dailyPanel").hidden = mode !== "daily";
-    if (mode === "levels") {
-      $("panelTitle").innerHTML = `<i class="ds-food">${A.food(A.modeFood.levels, false)}</i> Levels`;
-      $("panelCnt").textContent = `${nDone} of ${LEVELS.length} solved`;
-      const box = $("levelGroups");
-      box.innerHTML = "";
-      DIFFS.forEach(([d, name]) => {
-        const idx = LEVELS.map((L, i) => (L.d === d ? i : -1)).filter((i) => i >= 0);
-        if (!idx.length) return;
-        const sz = [...new Set(idx.map((i) => LEVELS[i].n))];
-        const h = document.createElement("h3");
-        h.className = "lvgroup";
-        h.innerHTML = `${name} <small>${sz[0]} × ${sz[0]}${sz.length > 1 ? ` to ${sz[sz.length - 1]} × ${sz[sz.length - 1]}` : ""}</small>`;
-        box.appendChild(h);
-        const grid = document.createElement("div");
-        grid.className = "picker";
-        idx.forEach((i) => {
-          const L = LEVELS[i], b = document.createElement("button");
-          const t = done[i], sv = store.get("save-level-" + i, null);
-          b.className = "pk" + (t ? " done" : sv ? " started" : "");
-          b.setAttribute("aria-label", `Level ${i + 1}, ${L.n} by ${L.n}, ${DNAME[L.d]}` + (t ? ", solved" : ""));
-          b.innerHTML = `<span class="num">${i + 1}</span><span class="sz">${L.n} × ${L.n}</span>${t ? `<span class="tm">${fmt(t)}</span>` : sv ? `<span class="tm">started</span>` : ""}`;
-          b.onclick = () => startLevel(i);
-          grid.appendChild(b);
-        });
-        box.appendChild(grid);
-      });
-    } else if (mode === "endless") {
-      const k = eKey(eSize, eDiff), e = E(k), wait = waitingFor === k;
-      $("panelTitle").innerHTML = `<i class="ds-food">${A.food(A.modeFood.endless, false)}</i> Endless`;
-      $("panelCnt").textContent = `${eSize} × ${eSize} · ${DNAME[eDiff]}`;
-      seg($("sizes"), SIZES.map((n) => [n, `${n} × ${n}`]), eSize, (v) => { eSize = +v; store.set("eSize", eSize); renderMenu(); });
-      seg($("diffs"), DIFFS, eDiff, (v) => { eDiff = v; store.set("eDiff", eDiff); renderMenu(); });
-      $("eSolved").textContent = e.n || 0;
-      $("eBest").textContent = e.best ? fmt(e.best) : "–";
-      $("endlessBtn").classList.toggle("waiting", wait);
-      $("endlessTitle").textContent = wait ? A.making : "Play a new puzzle";
-      $("endlessSub").textContent = wait ? (eSize >= 10 && eDiff === "hard" ? "Big hard ones can take a few seconds" : "Just a moment") : "";
-      $("carryBtn").hidden = wait || !(goodP(e.cur) && store.get("save-endless-" + k, null));
-      fillStash(k);
-    } else {
-      $("panelTitle").innerHTML = `<i class="ds-food">${A.food(A.modeFood.daily, false)}</i> Daily`;
-      $("panelCnt").textContent = "";
-      $("dayDate").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-      $("dBest").textContent = dd.best ? fmt(dd.best) : "–";
-      const solved = dd.last === today(), started = store.get("save-daily-" + today(), null);
-      $("dailyBtn").classList.toggle("waiting", dailyWait);
-      $("dailyTitle").textContent = dailyWait ? A.making : solved ? "Play today's puzzle again" : started ? "Carry on with today's puzzle" : "Play today's puzzle";
-      $("dailySub").textContent = dailyWait ? "Just a moment" : solved ? `Solved in ${fmt(dd.todayTime || 0)}. A new one comes tomorrow.` : "";
-    }
+    const k = eKey(eSize, eDiff), e = E(k), wait = waitingFor === k;
+    seg($("sizes"), SIZES.map((n) => [n, `${n} × ${n}`]), eSize, (v) => { eSize = +v; store.set("eSize", eSize); renderMenu(); });
+    seg($("diffs"), DIFFS, eDiff, (v) => { eDiff = v; store.set("eDiff", eDiff); renderMenu(); });
+    $("eSolved").textContent = e.n || 0;
+    $("eBest").textContent = e.best ? fmt(e.best) : "–";
+    $("endlessBtn").classList.toggle("waiting", wait);
+    $("endlessTitle").textContent = wait ? A.making : "Play a new puzzle";
+    $("endlessSub").textContent = wait ? (eSize >= 10 && eDiff === "hard" ? "Big hard ones can take a few seconds" : "Just a moment") : "";
+    $("carryBtn").hidden = wait || !(goodP(e.cur) && store.get("save-endless-" + k, null));
+    fillStash(k);
     const snd = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
     $("soundBtnMenu").innerHTML = snd; $("soundBtn").innerHTML = snd;
   }
@@ -205,8 +144,6 @@
   const cellEls = [];
   let clueOf = {};   // clue square -> { a: run, d: run }
 
-  function startLevel(i) { const L = LEVELS[i]; start({ kind: "level", key: "level-" + i, idx: i, n: L.n, diff: L.d, text: L.s }); }
-
   function start(c) {
     cur = c; N = c.n;
     P = K.parse(N, c.text);
@@ -219,13 +156,13 @@
     undo = []; won = false; flags.clear(); hinted = -1;
     sel = ok && saved.s >= 0 && !P.black[saved.s] ? saved.s : P.white[0];
     dir = "a";
-    $("playTitle").textContent = c.kind === "level" ? `Level ${c.idx + 1}` : c.kind === "daily" ? "Daily puzzle" : `Endless ${(E(c.ek).n || 0) + 1}`;
+    $("playTitle").textContent = `Endless ${(E(c.ek).n || 0) + 1}`;
     $("meta").textContent = `${N} × ${N} · ${DNAME[c.diff]}`;
     $("menu").classList.add("hidden");
     $("play").classList.remove("hidden");
     $("winOverlay").classList.add("hidden");
     buildBoard($("board"), P, false);
-    setTip(c.kind === "level" && c.idx === 0 && !ok ? "Tap a clue to see which numbers can make it." : "Tap a square, then a number. Tap a clue to see its number sets.");
+    setTip(!store.get("wins", 0) && !ok ? "Tap a clue to see which numbers can make it." : "Tap a square, then a number. Tap a clue to see its number sets.");
     render();
     startTimer();
     window.scrollTo(0, 0);
@@ -497,33 +434,18 @@
     won = true;
     clearInterval(timerId);
     store.del("save-" + cur.key);
-    let extra = "";
-    if (cur.kind === "level") {
-      const done = levelsDone();
-      if (!done[cur.idx] || seconds < done[cur.idx]) done[cur.idx] = seconds;
-      store.set("done", done);
-    } else if (cur.kind === "endless") {
-      const e = E(cur.ek);
-      const best = !e.best || seconds < e.best;
-      if (best) e.best = seconds;
-      e.n = (e.n || 0) + 1; e.cur = null;
-      setE(cur.ek, e);
-      extra = best && e.n > 1 ? " Your best time yet!" : "";
-    } else {
-      const dd = store.get("daily", {});
-      if (dd.last !== cur.day) {
-        dd.last = cur.day; dd.todayTime = seconds;
-        if (!dd.best || seconds < dd.best) dd.best = seconds;
-        store.set("daily", dd);
-      }
-    }
+    const e = E(cur.ek);
+    const best = !e.best || seconds < e.best;
+    if (best) e.best = seconds;
+    e.n = (e.n || 0) + 1; e.cur = null;
+    setE(cur.ek, e);
+    store.set("wins", (Number(store.get("wins", 0)) || 0) + 1);   // every puzzle ever solved (read by the Arcade page)
+    const extra = best && e.n > 1 ? " Your best time yet!" : "";
     sel = -1; hinted = -1; flags.clear();
     render();
     $("board").classList.add("won");
     Sound.play("stitch");
     setTip("");
-    const nextLabel = cur.kind === "level" ? (cur.idx + 1 < LEVELS.length ? "Next level" : "Back to the menu") : cur.kind === "endless" ? "Next puzzle" : "Back to the menu";
-    $("nextBtn").textContent = nextLabel;
     $("winText").textContent = A.winText(fmt(seconds)) + extra;
     renderHelper();
     setTimeout(() => { if (won) { Sound.play("win"); rain(); } }, 900);
@@ -579,9 +501,7 @@
   }
   function next() {
     $("winOverlay").classList.add("hidden");
-    if (cur.kind === "level" && cur.idx + 1 < LEVELS.length) startLevel(cur.idx + 1);
-    else if (cur.kind === "endless") { const k = cur.ek; toMenu(); openEndless(k, true); }
-    else toMenu();
+    const k = cur.ek; toMenu(); openEndless(k, true);
   }
 
   // ---------- keys ----------
@@ -632,7 +552,6 @@
     document.querySelectorAll("[data-name]").forEach((e) => (e.textContent = A.name));
     document.querySelectorAll("[data-tag]").forEach((e) => (e.textContent = A.tag));
     document.querySelectorAll("[data-orn]").forEach((e) => (e.innerHTML = A.ornament()));
-    document.querySelectorAll(".pm-card[data-m]").forEach((c) => { const i = c.querySelector(".nm i"); if (i && A.modeFood) { i.removeAttribute("data-hi"); i.className = "ds-food"; i.innerHTML = A.food(A.modeFood[c.dataset.m], false); } });
     $("winTitle").textContent = A.winTitle;
     $("winArt").innerHTML = A.winArt();
     if ($("howHost")) $("howHost").innerHTML = A.howArt();
@@ -658,8 +577,6 @@
     $("nextBtn").onclick = next;
     $("endlessBtn").onclick = () => { if (waitingFor !== eKey(eSize, eDiff)) openEndless(eKey(eSize, eDiff), true); };
     $("carryBtn").onclick = () => openEndless(eKey(eSize, eDiff), false);
-    $("dailyBtn").onclick = openDaily;
-    document.querySelectorAll("#modes .pm-card").forEach((b) => b.onclick = () => { store.set("mode", b.dataset.m); renderMenu(); });
     $("howBtn").onclick = openHow;
     $("helpBtn2").onclick = openHow;
     $("howClose").onclick = closeHow;

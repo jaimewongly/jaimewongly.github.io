@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261224qb">
+  <link rel="stylesheet" href="css/style.css?v=20261227endless">
   <style>
     /* with the menu button the home header has four buttons: a touch smaller on phones so the plate keeps its one-line tag */
     @media (max-width: 420px) { #menu .hf .hf-btn, .hf:has(#menuBtn) .hf-btn { width: 38px; height: 38px; } .hf:has(#menuBtn) .hf-btn svg { width: 22px; height: 22px; } .hf:has(#menuBtn) .hf-side { gap: 5px; } .hf:has(#menuBtn) .hf-tag { white-space: nowrap; font-size: 10.5px; } }
@@ -35,33 +35,17 @@
       <div class="hf-side hf-r"><a class="hf-btn" id="menuBtn" href="menu.html" aria-label="The menu: every dish" title="The menu"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:28px;height:28px"><path d="M12 6.2 C9.6 4.6 6 4.4 2.6 5 V19 C6 18.4 9.6 18.6 12 20.2 C14.4 18.6 18 18.4 21.4 19 V5 C18 4.4 14.4 4.6 12 6.2 Z" fill="#fffaf0" stroke="#7a4e32" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.2 V20.2" stroke="#7a4e32" stroke-width="1.4"/><path d="M4.4 15 C4.2 12 5.6 10.2 7.4 10.2 C9.2 10.2 10.6 12 10.4 15 C10.2 16 4.6 16 4.4 15 Z" fill="#f0cf96" stroke="#7a4e32" stroke-width="1.2" stroke-linejoin="round"/><circle cx="7.4" cy="11.6" r="0.9" fill="#d9443a"/><path d="M14.2 9.6 H19.2 M14.2 12.6 H19.2 M14.2 15.6 H17.6" stroke="#cc9c5c" stroke-width="1.5" stroke-linecap="round"/></svg></a><button class="hf-btn" id="soundBtnMenu" aria-label="Sound on or off" title="Sound"></button></div>
     </header>
 
-    <p class="ask" id="askLbl">How do you want to play?</p>
-    <div class="pm-modes" id="modes" role="radiogroup" aria-labelledby="askLbl">
-      <button class="pm-card" role="radio" data-m="levels"><span class="nm"><i data-hi="levels"></i> Levels</span><span class="ds">Step by step, small to big</span><span class="st" id="stLevels"></span></button>
-      <button class="pm-card" role="radio" data-m="endless"><span class="nm"><i data-hi="endless"></i> Endless</span><span class="ds">A new puzzle every time</span><span class="st" id="stEndless"></span></button>
-      <button class="pm-card" role="radio" data-m="daily"><span class="nm"><i data-hi="daily"></i> Daily</span><span class="ds">One puzzle a day</span><span class="st" id="stDaily"></span></button>
+    <!-- the top: just the size and the difficulty (every puzzle is freshly made, like Little Constellations) -->
+    <div class="pickers">
+      <div class="seg" id="sizes" role="group" aria-label="Board size"></div>
+      <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
     </div>
 
-    <section class="panel" aria-labelledby="panelTitle">
-      <h2 class="panel-h"><span id="panelTitle"></span><span class="cnt" id="panelCnt"></span></h2>
-
-      <div id="levelsPanel"><div id="levelGroups"></div></div>
-
-      <div id="endlessPanel" hidden>
-        <div class="optrow"><span class="optlabel" id="sizeLbl">Size</span><div class="seg" id="sizes" role="group" aria-labelledby="sizeLbl"></div></div>
-        <div class="optrow"><span class="optlabel" id="diffLbl">Difficulty</span><div class="seg" id="diffs" role="group" aria-labelledby="diffLbl"></div></div>
-        <div class="stats"><div class="stat"><b id="eSolved">0</b><i>solved</i></div><div class="stat"><b id="eBest">–</b><i>best time</i></div></div>
-        <button class="bigbtn" id="endlessBtn"><span id="endlessTitle">Play a new puzzle</span><span class="sub" id="endlessSub"></span></button>
-        <button class="carry" id="carryBtn" hidden>Carry on with the one you started</button>
-        <p class="panel-note">Every puzzle is brand new, with one answer you can reach by logic.</p>
-      </div>
-
-      <div id="dailyPanel" hidden>
-        <p class="daydate" id="dayDate"></p>
-        <div class="stats one"><div class="stat"><b id="dBest">–</b><i>best time</i></div></div>
-        <button class="bigbtn" id="dailyBtn"><span id="dailyTitle">Play today's puzzle</span><span class="sub" id="dailySub"></span></button>
-        <p class="panel-note">A 10 × 10 medium puzzle, the same for everyone today.</p>
-      </div>
+    <section class="panel" aria-label="Play">
+      <div class="stats"><div class="stat"><b id="eSolved">0</b><i>solved</i></div><div class="stat"><b id="eBest">–</b><i>best time</i></div></div>
+      <button class="bigbtn" id="endlessBtn"><span id="endlessTitle">Play a new puzzle</span><span class="sub" id="endlessSub"></span></button>
+      <button class="carry" id="carryBtn" hidden>Carry on with the one you started</button>
+      <p class="panel-note">Every puzzle is brand new, with one answer you can reach by logic.</p>
     </section>
   </main>
 
@@ -133,11 +117,10 @@
   <script src="js/mascots.js?v=20261224nk"></script>
   <script src="js/dimsum.js?v=20261222d"></script>
   <script src="js/leelee.js?v=20261222brows"></script>
-  <script src="js/art.js?v=20261221m"></script>
-  <script src="js/engine.js?v=20261221a"></script>
-  <script src="js/levels.js?v=20261221a"></script>
+  <script src="js/art.js?v=20261227endless"></script>
+  <script src="js/engine.js?v=20261227endless"></script>
   <script src="js/sound.js?v=20261224level"></script>
-  <script src="js/game.js?v=20261224nohint"></script>
+  <script src="js/game.js?v=20261227endless"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

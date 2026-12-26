@@ -580,7 +580,9 @@ window.ARCADE_GAMES = [
     } },
   { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#e6efcf", tags: ["puzzle", "cozy"],
     read(s) {
-      const n = s.size(s.json("kakuro.done"));
+      // endless only since 2026-12-27: wins counts every puzzle ever solved (an older save: its levels and Endless)
+      const w = s.json("kakuro.wins");
+      const n = typeof w === "number" ? w : s.size(s.json("kakuro.done")) + s.vals(s.json("kakuro.endless")).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0);
       const going = s.keys("kakuro.save-").length > 0;
       return { stats: [n && `${n} solved`], cont: going };
     } },
