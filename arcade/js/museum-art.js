@@ -247,12 +247,11 @@
       if ((r + c) % 3 === 0) tiles += `<path d="M${cx - 10},${cy - 2} q5,3 9,1 t9,3" fill="none" stroke="#e2cda6" stroke-width="1.2" stroke-linecap="round"/>`;
       if (r % 2 === 0) mdots += `<circle cx="${cx + 19.5}" cy="${cy}" r="1.8" fill="${BRASS}"/>`; }
     const marble = `<rect x="0" y="${FLOOR}" width="390" height="${D + 4}" fill="#f5e8cf"/>${tiles}${mdots}`;
-    // the runner: just from the café's arch, a short way into the hall, with gold edging and a fringed end
-    const rEnd = at(0.42), rw0 = 44, rw1 = 52;
-    let fringe = ""; for (let x = 195 - rw1 + 5; x <= 195 + rw1 - 5; x += 6) fringe += `M${x},${(rEnd + 1).toFixed(1)} v${(4 * kk).toFixed(1)} `;
+    // the runner: from the café's arch all the way down the floor, with gold edging
+    const rEnd = end + 4, rw0 = 44, rw1 = 52;   // round 3: all the way down to the bottom edge (Jaime)
     const runner = `<path d="M${195 - rw0},${FLOOR} H${195 + rw0} L${195 + rw1},${rEnd.toFixed(1)} H${195 - rw1} Z" fill="#e0564a" ${S(2.4)}/>
       <path d="M${195 - rw0 + 6},${FLOOR + 2} L${195 - rw1 + 7},${(rEnd - 5).toFixed(1)} H${195 + rw1 - 7} L${195 + rw0 - 6},${FLOOR + 2}" fill="none" stroke="${GOLD}" stroke-width="2.6"/>
-      <path d="${fringe}" stroke="${GOLD}" stroke-width="2" stroke-linecap="round"/>`;
+`;
     // a gold statue on a brown wooden base, like a trophy (feet at 0,0): the figure is the real drawing turned to solid
     // gold by #muGold (defined in the hall picture below)
     const statue = (x, y, fig) => `<g transform="translate(${x} ${y.toFixed(1)}) scale(${(kk * 1.3).toFixed(3)})">
@@ -260,10 +259,9 @@
       <rect x="-19" y="-10" width="38" height="10" rx="2.5" fill="${WOOD}" ${S(2.2)}/><rect x="-15" y="-34" width="30" height="24" rx="2" fill="${WOOD2}" ${S(2.2)}/>
       <path d="M-15,-29 H15" stroke="#b98058" stroke-width="2"/><rect x="-9" y="-25" width="18" height="8" rx="2" fill="${BRASS}" ${S(1.4)}/>
       <rect x="-17" y="-40" width="34" height="7" rx="2" fill="${WOOD}" ${S(2.2)}/>
-      <path d="M-2,-40 V-46 H2 V-40 Z" fill="${GOLD}" ${S(1.4)}/><g transform="translate(0 -46)">${fig}</g></g>`;
-    const goldFish = `<g filter="url(#muGold)"><svg x="-22" y="-33" width="44" height="33" viewBox="-4 -3 128 96">${o.fish("goldfish")}</svg></g>
-      <path d="M-12,-24 q4,-4 9,-4" fill="none" stroke="#fff6d8" stroke-width="1.8" stroke-linecap="round"/>`;
-    const goldBeetle = `<g filter="url(#muGold)">${img(BEETLE("golden"), -16, -33, 32)}</g><path d="M-6,-25 q2,-3 6,-4" fill="none" stroke="#fff6d8" stroke-width="1.8" stroke-linecap="round"/>`;
+      <rect x="-12" y="-44" width="24" height="4.5" rx="1.6" fill="${GOLD}" ${S(1.6)}/><g class="mu-fig" transform="translate(0 -44)">${fig}</g></g>`;   // a small gold cap, the figure seated on it
+    const goldFish = `<g filter="url(#muGold)"><svg x="-22" y="-31.4" data-fig="fish" width="44" height="33" viewBox="-4 -3 128 96">${o.fish("goldfish")}</svg></g>`;
+    const goldBeetle = `<g filter="url(#muGold)" data-fig="beetle">${img(BEETLE("golden"), -16, -29.6, 32)}</g>`;
     // the gold posts and red velvet rope (Jaime's favourite from the old lobby), a tidy barrier along each side of the
     // floor with the way in left open at the runner
     const PH = 34 * kk * 1.2, post = (x, y) => { const k = kk * 1.2; return `<g transform="translate(${x} ${y.toFixed(1)}) scale(${k.toFixed(3)})">
@@ -279,7 +277,7 @@
     const door = (a, room, label) => `<path class="mu-tap mu-door" data-room="${room}" role="button" tabindex="0" aria-label="${label}" d="${arch(a[0] - 7, a[1] + 7, ATOP - 7, FLOOR)}" fill="transparent"/>`;
 
     return `<svg class="mu-hall" viewBox="0 ${TOP} 390 ${end - TOP}" font-family='${FONT}' role="img" aria-label="The museum's entrance hall">
-      <filter id="muGold" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues=".48 .86 1 1"/><feFuncG type="table" tableValues=".3 .6 .8 .94"/><feFuncB type="table" tableValues=".12 .22 .36 .62"/></feComponentTransfer></filter>
+      <filter id="muGold" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix in="SourceGraphic" type="saturate" values="0" result="g0"/><feComponentTransfer in="g0" result="gold"><feFuncR type="table" tableValues=".48 .86 1 1"/><feFuncG type="table" tableValues=".3 .6 .8 .94"/><feFuncB type="table" tableValues=".12 .22 .36 .62"/></feComponentTransfer><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="fat"/><feFlood flood-color="#7a4e32"/><feComposite in2="fat" operator="in" result="edge"/><feMerge><feMergeNode in="edge"/><feMergeNode in="gold"/></feMerge></filter>
       <rect x="0" y="${TOP}" width="390" height="${FLOOR - TOP}" fill="${WALL}"/>
       <rect x="0" y="${TOP}" width="390" height="18" fill="${WOOD}"/><path d="M0,${TOP + 18} H390" ${S(2.5)}/><path d="M0,${TOP + 9} H112 M278,${TOP + 9} H390" stroke="${BRASS}" stroke-width="2.4"/>${txt(195, TOP + 12.6, "VERY SPECIAL THANKS", 9.5, { fill: "#f6dfae", ls: "1.6" })}
       ${marble}
