@@ -456,7 +456,7 @@
 
   R.add({
     id: "cottage", title: "My Room", sub: "in the Cozy Cottage", building: "cottage", view: [W, H], mark: MARK,
-    needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2", "js/room-hamster.js?v=20261226ham1"], later: ["cast"],
+    needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2", "js/room-hamster.js?v=20261226ham2"], later: ["cast"],
     slots: [
       { id: "sheets", label: "Sheets", options: SHEETS, tile: sheetTile },
       { id: "stuffy", label: "Stuffy", options: STUFFIES, tile: plushTile, pickTitle: "Who sleeps on your bed?" },

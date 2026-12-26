@@ -91,9 +91,6 @@
     if (wp) s += `<defs><pattern id="${NS}wp" width="160" height="160" patternUnits="userSpaceOnUse"><image href="${wp}" width="160" height="160" opacity=".5"/></pattern></defs><rect x="0" y="-260" width="390" height="582" fill="url(#${NS}wp)"/>`;
     // the disco lights live on the wall (they only come out for a dance surprise)
     s += `<g id="${NS}lights"></g>`;
-    // the cage's wire roof, a soft arch of bars at the top (we are inside it)
-    s += `<path d="M-10,116 C40,22 350,22 400,116" fill="none" stroke="#d6c4ad" stroke-width="5"/>`;
-    for (let i = 0; i < 9; i++) { const x = 25 + i * 42.5, top = 116 - 94 * Math.sin(Math.PI * (x + 10) / 410) * .98; s += `<path d="M${x.toFixed(1)},${top.toFixed(1)} V-264" stroke="#d6c4ad" stroke-width="4"/>`; }
     // the play tube from the house up out of sight
     const tube = "M60,282 V250 C60,180 104,160 104,100 V-270";
     s += `<path d="${tube}" fill="none" stroke="${INK}" stroke-width="33" stroke-linecap="round"/><path d="${tube}" fill="none" stroke="#bfe6f5" stroke-width="27" stroke-linecap="round"/>` +
@@ -105,7 +102,7 @@
       [0, 45, 90, 135].map((a) => { const c = Math.cos(a * Math.PI / 180) * 45, n = Math.sin(a * Math.PI / 180) * 45; return `<path d="M${(320 + c).toFixed(1)},${(248 + n).toFixed(1)} L${(320 - c).toFixed(1)},${(248 - n).toFixed(1)}" stroke="#d9c7ae" stroke-width="3.4" stroke-linecap="round"/>`; }).join("") +
       `<circle cx="320" cy="248" r="7" fill="#ffe08a" ${S(2.4)}/></g>`;
     // the water bottle on the bars, top right
-    s += `<path d="M350,-270 V58 M380,-270 V58" ${S(3)}/><rect x="342" y="50" width="40" height="86" rx="14" fill="#e6f2fd" ${S(2.6)}/><path d="M344,92 H380 V122 C380,130 374,134 362,134 C350,134 344,130 344,122Z" fill="#9fcdf2"/>` +
+    s += `<path d="M350,58 C350,40 368,36 368,26 M376,58 C376,46 384,42 384,34" fill="none" ${S(3)}/><rect x="342" y="50" width="40" height="86" rx="14" fill="#e6f2fd" ${S(2.6)}/><path d="M344,92 H380 V122 C380,130 374,134 362,134 C350,134 344,130 344,122Z" fill="#9fcdf2"/>` +
       `<rect x="342" y="50" width="40" height="86" rx="14" fill="none" ${S(2.6)}/><path d="M353,62 V82" stroke="#fffdf8" stroke-width="4.5" stroke-linecap="round"/><rect x="355" y="134" width="14" height="9" rx="2" fill="#e8dccb" ${S(2)}/>` +
       `<path d="M362,143 L359,174" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M362,143 L359,174" stroke="#e8eef6" stroke-width="2.4" stroke-linecap="round"/>`;
     // the floor: wood shavings (big soft curls, never tiny dots), then the cage's mint tray at the front
@@ -114,14 +111,20 @@
     // each shaving a flat curled chip (a filled crescent), so they read as wood, never as little worms
     s += curls.map(([x, y, r], i) => `<path d="M${x - 13},${y + 3} C${x - 9},${y - 9} ${x + 9},${y - 9} ${x + 13},${y + 1} C${x + 6},${y - 3} ${x - 5},${y - 3} ${x - 13},${y + 3}Z" transform="rotate(${r} ${x} ${y}) translate(${x} ${y}) scale(1.45) translate(${-x} ${-y})" fill="${i % 3 ? "#e3b877" : "#cf9d58"}"/>` +
       `<path d="M${x - 9},${y - 1} C${x - 4},${y - 6} ${x + 4},${y - 6} ${x + 8},${y - 3}" transform="rotate(${r} ${x} ${y}) translate(${x} ${y}) scale(1.45) translate(${-x} ${-y})" fill="none" stroke="#fbe7c2" stroke-width="1.6" stroke-linecap="round"/>`).join("");
-    s += `<path d="M-4,420 H394 V474 H-4Z" fill="#9fdcb4" ${S(3)}/><path d="M-4,431 H394" stroke="#c4ecd2" stroke-width="4"/>`;
+    // the cage's tray: its front lip, a rounded mint rim with a soft shadow along the shavings above it
+    s += `<path d="M-4,414 H394 V422 H-4Z" fill="#c9a874" opacity=".45"/>` +
+      `<rect x="-6" y="420" width="402" height="60" rx="14" fill="#9fdcb4" ${S(3)}/><path d="M8,430 H382" stroke="#d2f1dd" stroke-width="5" stroke-linecap="round"/>` +
+      `<path d="M-6,452 H396" stroke="#7fc79a" stroke-width="3"/>`;
     // Hamster Tubes' own little house, bottom left (the tube comes out of its roof)
     if (typeof A.house === "function") s += `<g transform="translate(62 334) scale(3) translate(-20 -32.5)">${A.house(A.HOUSES[0], true, 120).replace(/<g class="hm">[\s\S]*?<\/g>/, "")}</g>`;
     // the cushion it sits on, middle
     s += `<ellipse cx="205" cy="366" rx="100" ry="25" fill="#ff9fb3" ${S(3)}/><path d="M120,360 C160,350 250,350 290,360" fill="none" stroke="#ffc2cf" stroke-width="5" stroke-linecap="round"/>` +
       [[107, 366], [303, 366]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#ffe08a" ${S(2.4)}/>`).join("");
     // the disco ball comes down here; then the hamster; then what happens in front of it
-    s += `<g id="${NS}disco"></g><g id="${NS}back"></g><g id="${NS}ham"><g id="${NS}pose"></g></g><g id="${NS}front"></g><g id="${NS}think"></g>`;
+    s += `<g id="${NS}disco"></g><g id="${NS}back"></g><g id="${NS}ham"><g id="${NS}pose"></g></g><g id="${NS}front"></g>`;
+    // the cage: just a few wire bars at each side, in front (the middle stays open so we can see in), on the tray
+    [6, 22, 368, 384].forEach((x) => { s += `<path d="M${x},-270 V424" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/><path d="M${x},-270 V424" stroke="#e6dccf" stroke-width="3" stroke-linecap="round"/>`; });
+    s += `<g id="${NS}think"></g>`;
     return s;
   }
 
