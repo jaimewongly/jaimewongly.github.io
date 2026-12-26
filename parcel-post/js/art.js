@@ -54,7 +54,12 @@
     const paper = opt.bad ? "#ffe0e4" : PAPERS[k % PAPERS.length];
     const ink = opt.bad ? "#e05a6c" : O;
     const sw = Math.max(1.8, Math.min(2.6, cs * 0.05));
-    let g = `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${rx}" fill="${paper}" stroke="${ink}" stroke-width="${sw}" ${opt.bad ? `stroke-dasharray="${cs * 0.14} ${cs * 0.1}"` : ""}/>`;
+    let g = `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${rx}" fill="${paper}"/>`;
+    // glow-up (2026-12-25): each paper has its own printed motif, a soft fold shade and a shine along the top
+    if (!opt.bad && opt.pat) g += `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${rx}" fill="url(#${opt.pat}${k % PAPERS.length})"/>`;
+    g += `<path d="M${X + rx},${Y + H - cs * 0.09} H${X + W - rx}" stroke="${opt.bad ? "#f6c2ca" : mix(paper, O, 0.14)}" stroke-width="${Math.max(2, cs * 0.07)}" stroke-linecap="round" opacity=".55"/>`;
+    g += `<path d="M${X + rx},${Y + cs * 0.07} H${X + Math.min(W - rx, W * 0.55)}" stroke="#fff" stroke-width="${Math.max(1.6, cs * 0.045)}" stroke-linecap="round" opacity=".6"/>`;
+    g += `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${rx}" fill="none" stroke="${ink}" stroke-width="${sw}" ${opt.bad ? `stroke-dasharray="${cs * 0.14} ${cs * 0.1}"` : ""}/>`;
     // the knot sits in the middle of a square: the centre square, moved off the stamp's square
     let kc = Math.floor((cols - 1) / 2), kr = Math.floor((rows - 1) / 2);
     const st = opt.stamp || [-9, -9];
@@ -65,8 +70,18 @@
     let cx = x + (kc + 0.5) * cs, cy = y + (kr + 0.5) * cs;
     const rib = opt.bad ? "#f6b9c3" : RIBBONS[k % RIBBONS.length];
     const rw = Math.max(2.2, cs * 0.07);
-    const band = (d) => `<path d="${d}" stroke="${rib}" stroke-width="${rw}" stroke-linecap="butt"/>`;
+    const band = (d) => `<path d="${d}" stroke="${rib}" stroke-width="${rw}" stroke-linecap="butt"/><path d="${d}" stroke="#fff" stroke-width="${Math.max(0.8, rw * 0.22)}" stroke-linecap="butt" opacity=".55"/>`;
     const tiny = cols === 1 && rows === 1;
+    // an address label on bigger parcels, in a corner square away from the stamp and the knot (the string runs over it)
+    if (!tiny && cols * rows >= 4 && cs >= 22) {
+      const spots = [[rows - 1, cols - 1], [rows - 1, 0], [0, cols - 1], [0, 0]];
+      const sp = spots.find(([r, c]) => !(r === st[0] && c === st[1]) && !(r === kr && c === kc) && c !== kc && r !== kr) || spots.find(([r, c]) => !(r === st[0] && c === st[1]) && !(r === kr && c === kc));
+      if (sp) {
+        const lx = x + (sp[1] + 0.5) * cs, ly = y + (sp[0] + 0.5) * cs, lw = cs * 0.62, lh = cs * 0.4, lsw = Math.max(1.2, sw * 0.6);
+        g += `<g transform="rotate(${(k % 3) * 3 - 3} ${lx} ${ly})"><rect x="${lx - lw / 2}" y="${ly - lh / 2}" width="${lw}" height="${lh}" rx="${cs * 0.05}" fill="#fffdf7" stroke="${ink}" stroke-width="${lsw}"/>` +
+          `<path d="M${lx - lw * 0.34},${ly - lh * 0.12} H${lx + lw * 0.3} M${lx - lw * 0.34},${ly + lh * 0.18} H${lx + lw * 0.12}" stroke="${mix(paper, O, 0.5)}" stroke-width="${Math.max(1, cs * 0.035)}" stroke-linecap="round"/></g>`;
+      }
+    }
     if (tiny) { cx = X + W - cs * 0.12; cy = Y + cs * 0.12; }
     else {
       const inset = sw * 0.5;
@@ -75,6 +90,25 @@
     }
     if (opt.bow) g += `<g class="bowpop">${bow(cx, cy, (tiny ? 0.5 : 0.78) * cs / 56 * (opt.bowScale || 1))}</g>`;
     return g;
+  }
+
+
+  // The printed wrapping paper: one small motif per paper colour (hearts, stars, envelopes, flowers, diamonds,
+  // moons, clovers, little parcels), in a deeper tone of the paper. id: a prefix unique to the SVG they go in.
+  function paperDefs(id, cs) {
+    const u = cs * 0.5, M = [
+      `<path d="M0,1.2 C-1.6,-0.6 -1.2,-2.4 0,-1.4 C1.2,-2.4 1.6,-0.6 0,1.2Z"/>`,
+      `<path d="M0,-2 L.6,-.6 L2,-.5 L.9,.4 L1.2,1.9 L0,1.1 L-1.2,1.9 L-.9,.4 L-2,-.5 L-.6,-.6Z"/>`,
+      `<rect x="-1.8" y="-1.2" width="3.6" height="2.4" rx=".4"/>`,
+      `<circle cx="0" cy="-1.1" r=".75"/><circle cx="1.05" cy="-.35" r=".75"/><circle cx=".65" cy=".9" r=".75"/><circle cx="-.65" cy=".9" r=".75"/><circle cx="-1.05" cy="-.35" r=".75"/>`,
+      `<path d="M0,-1.9 L1.3,0 L0,1.9 L-1.3,0Z"/>`,
+      `<path d="M.6,-1.8 A1.9,1.9 0 1 0 .6,1.8 A1.45,1.45 0 1 1 .6,-1.8Z"/>`,
+      `<circle cx="0" cy="-.85" r=".8"/><circle cx=".85" cy=".2" r=".8"/><circle cx="-.85" cy=".2" r=".8"/>`,
+      `<rect x="-1.5" y="-1.5" width="3" height="3" rx=".4"/>`,
+    ];
+    return `<defs>` + PAPERS.map((p, i) => `<pattern id="${id}${i}" patternUnits="userSpaceOnUse" width="${u}" height="${u}">` +
+      `<g fill="${mix(p, STAMPS[i], 0.5)}" opacity=".55"><g transform="translate(${u * 0.25},${u * 0.25}) scale(${u / 13})">${M[i]}</g>` +
+      `<g transform="translate(${u * 0.75},${u * 0.75}) scale(${u / 15}) rotate(${i * 20 - 15})">${M[i]}</g></g></pattern>`).join("") + `</defs>`;
   }
 
   // A perky two-loop bow, centred on the knot: see-through loops (the parcel shows through each one),
@@ -214,5 +248,5 @@
     return window.MASCOTS.build(spec, up ? "tada" : "idle", { vb: "0 0 200 250", mood: pose === "cheer" || opt.happy ? "happy" : "idle" });
   }
 
-  window.ART = { O, PAPERS, STAMPS, RIBBONS, mix, stamp, stampPath, parcel, bow, mouse, camel, postmark, envelope };
+  window.ART = { O, PAPERS, STAMPS, RIBBONS, mix, stamp, stampPath, parcel, paperDefs, bow, mouse, camel, postmark, envelope };
 })();

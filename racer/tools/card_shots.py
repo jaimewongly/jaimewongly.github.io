@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "smoke"))
 from cdp import Browser, find_browser
 from PIL import Image, ImageDraw
 
-# track id -> (how far round the lap 0..1, across the road -1..1): picked from --survey sheets, the landmark in view
+# track id -> (how far round the lap 0..1, across the road -1..1[, camera raised this many times]): picked from --survey sheets, the landmark in view
 SPOTS = {
     "garden": (0.120, 0.0),    # the big windmill gate ahead, windmills on the hills
     "harbour": (0.320, 0.0),   # onto the boardwalk: the harbour bridge, a sailboat, bunting
@@ -30,9 +30,9 @@ SPOTS = {
     "pirate": (0.760, 0.0),    # the pirate ship you drive through
     "sea": (0.180, 0.0),       # the glass tunnel, whales and a turtle overhead
     "mine": (0.312, 0.0),      # the giant geode ahead
-    "snow": (0.310, 0.0),      # the giant holiday tree, the ice arch, the yeti peeking over the hills
+    "snow": (0.290, 0.0),      # the giant holiday tree, the ice arch, the yeti peeking over the hills
     "city": (0.312, 0.0),      # the clock tower and the fireworks
-    "moon": (0.380, 0.0),      # the giant ringed planet beside the ring road
+    "moon": (0.345, 0.0, 3.0), # the giant ringed planet, its rings sweeping round it under the road (camera 3x higher)
     "library": (0.620, 0.0),   # across the giant open book to the pop-up castle and its dragon
 }
 VW, VH = 800, 560           # the game's view while capturing; the card is a 200:112 band of it (CROP_Y down), less bare road
@@ -50,15 +50,16 @@ def wait_ready(b):
     raise SystemExit("the racer did not load")
 
 
-def grab(b, idv, frac, x):
-    info = b.js(f"JSON.stringify(CARD_SHOT({json.dumps(idv)}, {frac}, {x}))", timeout=120)
+def grab(b, idv, frac, x, raise_=None):
+    o = json.dumps({"raise": raise_} if raise_ else {})
+    info = b.js(f"JSON.stringify(CARD_SHOT({json.dumps(idv)}, {frac}, {x}, {o}))", timeout=120)
     r = b.cmd("Page.captureScreenshot", format="png", clip=dict(x=0, y=CROP_Y, width=VW, height=CROP_H, scale=1))
     return Image.open(io.BytesIO(base64.b64decode(r["data"]))).convert("RGB"), json.loads(info)
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--port", type=int, default=9620); ap.add_argument("--only"); ap.add_argument("--survey")
-    ap.add_argument("--points", type=int, default=16); ap.add_argument("--x", type=float, default=0.0)
+    ap.add_argument("--points", type=int, default=16); ap.add_argument("--x", type=float, default=0.0); ap.add_argument("--raise", dest="raise_", type=float)
     ap.add_argument("--fracs", help="with --survey: these spots (0..1, comma-separated) instead of --points even ones, or JSON {id: [spots]}")
     a = ap.parse_args()
     plan = json.loads(a.fracs) if a.fracs and a.fracs.startswith("{") else None   # {"moon": [0.36, 0.38], ...}
@@ -83,12 +84,12 @@ def main():
                 tw, th, cols = 400, 224, 4; rows = -(-len(fr) // cols)
                 sheet = Image.new("RGB", (cols * tw, rows * (th + 18)), "#fff3e4"); dr = ImageDraw.Draw(sheet)
                 for i, f in enumerate(fr):
-                    im, info = grab(b, idv, f, a.x)
+                    im, info = grab(b, idv, f, a.x, a.raise_)
                     cx, cy = (i % cols) * tw, (i // cols) * (th + 18)
                     sheet.paste(im.resize((tw, th), Image.LANCZOS), (cx, cy + 18)); dr.text((cx + 4, cy + 3), f"{idv} {f:.3f} seg {info['seg']}/{info['N']}", fill="#7a4e32")
                 sheet.save(os.path.join(a.survey, f"{idv}{'-fine' if a.fracs else ''}.jpg"), quality=82); print("survey", idv)
             else:
-                f, x = SPOTS[idv]; im, info = grab(b, idv, f, x)
+                f, x, *more = SPOTS[idv]; im, info = grab(b, idv, f, x, more[0] if more else None)
                 p = os.path.join(out, idv + ".webp")
                 im.resize((OUT_W, OUT_H), Image.LANCZOS).save(p, "WEBP", quality=80, method=6)
                 print(f"{idv:<10} {f:.3f} x {x:+.2f}  seg {info['seg']}/{info['N']}  {os.path.getsize(p) // 1024} KB")

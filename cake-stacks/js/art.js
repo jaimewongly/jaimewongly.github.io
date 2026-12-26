@@ -1,6 +1,6 @@
 // Cake Stacks art: every picture in the game is drawn here, so a new theme drops in by replacing
 // this one file (and the colour variables at the top of css/style.css).
-// PLACEHOLDER ART: flat cream, the house brown outline, pastel fills, simple shapes.
+// Glow-up (2026-12-25, Mr. Picky): a bakery counter, lovingly drawn cakes.
 window.ART = (() => {
   "use strict";
   const NAME = "Cake Stacks";                     // the game's display name, used everywhere
@@ -10,21 +10,45 @@ window.ART = (() => {
   const FROST = ["", "#ffd6e0", "#ffe7a8", "#c9ecd2", "#cfe3ff", "#e5d4ff", "#ffd2b0", "#f6c9e8"];
   const SPONGE = "#f9e3c4";
 
-  // A cake `h` tiers tall out of `n`, standing on a plate, in a 40 x 40 box.
+  // A cake `h` tiers tall out of `n`, standing on a plate, in a 40 x 40 box (glow-up: the same tier sizes as ever, now
+  // with a crumbly sponge, a line of cream filling between the tiers, frosting that drips over each tier's edge,
+  // sprinkles on top and a glossy cherry with its stem, on a little cake plate with a lace edge).
+  const f2 = v => (+v).toFixed(2);
+  const SPR = ["#f58aa6", "#7fcfb7", "#8fb6ee", "#f6c75a", "#c3a6ee"];
   function cake(h, n) {
     const plateY = 35, top = 6, room = plateY - top, th = room / n;   // every tier is the same height
-    let s = `<ellipse cx="20" cy="${plateY + 0.6}" rx="16" ry="2.6" fill="#fffaf3" stroke="${O}" stroke-width="1.6"/>`;
+    // the plate: a paper doily with a scalloped lace edge peeking out under a cream plate
+    let d = `M2.6 ${plateY + 1}`;
+    for (let k = 1; k <= 9; k++) { const a = Math.PI * k / 9, x = 20 - Math.cos(a) * 17.4, y = plateY + 1 + Math.sin(a) * 3.2; d += ` A2.1 1.5 0 0 0 ${f2(x)} ${f2(y)}`; }
+    let s = `<path d="${d} Z" fill="#fff" stroke="#d9b9a0" stroke-width=".8"/>`;
+    s += `<ellipse cx="20" cy="${plateY + 0.6}" rx="15.2" ry="2.3" fill="#fffaf3" stroke="${O}" stroke-width="1.4"/>`;
     for (let t = 0; t < h; t++) {
       const w = 28 - t * (16 / Math.max(1, n - 1)) * 0.9;            // each tier a little narrower
-      const y = plateY - (t + 1) * th, x = 20 - w / 2;
-      s += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${th.toFixed(2)}" rx="${Math.min(2.4, th / 3).toFixed(2)}" fill="${SPONGE}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`;
-      // a frosting band along the top of each tier
-      const fh = Math.max(1.4, th * 0.38);
-      s += `<rect x="${(x + 0.75).toFixed(2)}" y="${(y + 0.75).toFixed(2)}" width="${(w - 1.5).toFixed(2)}" height="${fh.toFixed(2)}" rx="${Math.min(1.8, fh / 2).toFixed(2)}" fill="${FROST[h]}"/>`;
+      const y = plateY - (t + 1) * th, x = 20 - w / 2, r = Math.min(2.4, th / 3);
+      s += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(th)}" rx="${f2(r)}" fill="${SPONGE}"/>`;
+      // the sponge's crumb: a few soft darker crumbs and a baked shade along its bottom
+      s += `<rect x="${f2(x + 0.6)}" y="${f2(y + th * 0.74)}" width="${f2(w - 1.2)}" height="${f2(th * 0.24)}" rx="${f2(Math.min(1.6, th * 0.12))}" fill="#efcc9f"/>`;
+      if (th > 3.2) for (let k = 0; k < Math.max(2, Math.round(w / 6)); k++) { const cx = x + w * (0.14 + 0.72 * ((k * 0.618 + t * 0.37) % 1)), cy = y + th * (0.55 + 0.18 * ((k * 0.41 + t * 0.29) % 1));
+        s += `<ellipse cx="${f2(cx)}" cy="${f2(cy)}" rx="${f2(Math.max(0.35, th * 0.06))}" ry="${f2(Math.max(0.25, th * 0.04))}" fill="#e3b47e"/>`; }
+      // the cream filling under this tier (between it and the one below)
+      if (t > 0) s += `<rect x="${f2(x - 0.3)}" y="${f2(y + th - Math.max(0.9, th * 0.14))}" width="${f2(w + 0.6)}" height="${f2(Math.max(1.1, th * 0.17))}" rx="${f2(Math.max(0.5, th * 0.08))}" fill="#fffaf3" stroke="${O}" stroke-width=".7"/>`;
+      // the frosting: a band along the top with drips running down over the edge
+      const fh = Math.max(1.3, th * 0.3), m = Math.max(3, Math.round(w / 4.6)), d = (w - 1.2) / m;
+      let p = `M${f2(x + 0.6)} ${f2(y + r * 0.6)} Q${f2(x + 0.6)} ${f2(y + 0.6)} ${f2(x + r)} ${f2(y + 0.6)} H${f2(x + w - r)} Q${f2(x + w - 0.6)} ${f2(y + 0.6)} ${f2(x + w - 0.6)} ${f2(y + r * 0.6)} V${f2(y + fh)}`;
+      for (let k = m - 1; k >= 0; k--) { const L = [0.55, 0.1, 0.85, 0.25, 0.65][(k + t * 2) % 5] * th * 0.26 + Math.min(d * 0.5, th * 0.1), xa = x + 0.6 + (k + 1) * d, xb = x + 0.6 + k * d;
+        p += ` L${f2(xa)} ${f2(y + fh)} Q${f2(xa)} ${f2(y + fh + L)} ${f2((xa + xb) / 2)} ${f2(y + fh + L)} Q${f2(xb)} ${f2(y + fh + L)} ${f2(xb)} ${f2(y + fh)}`; }
+      p += " Z";
+      s += `<path d="${p}" fill="${FROST[h]}"/>`;
+      s += `<rect x="${f2(x + w * 0.16)}" y="${f2(y + 1.2)}" width="${f2(w * 0.3)}" height="${f2(Math.max(0.5, fh * 0.22))}" rx=".4" fill="#fff" opacity=".7"/>`;   // a shine on the frosting
+      s += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(th)}" rx="${f2(r)}" fill="none" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+      if (t === h - 1) for (let k = 0; k < Math.max(3, Math.round(w / 3.2)); k++) {   // sprinkles on the top tier
+        const sx = x + w * (0.12 + 0.76 * ((k * 0.618 + 0.2) % 1)), sy = y + Math.min(fh * 0.55, 1.2 + (k % 2) * 0.8), a = (k * 47) % 180 - 90;
+        s += `<rect x="${f2(sx - 0.9)}" y="${f2(sy - 0.3)}" width="1.8" height=".62" rx=".31" fill="${SPR[k % SPR.length]}" transform="rotate(${a} ${f2(sx)} ${f2(sy)})"/>`; }
     }
-    // a cherry on the very top
+    // a glossy cherry on the very top, with its stem
     const ty = plateY - h * th;
-    s += `<circle cx="20" cy="${(ty - 2.2).toFixed(2)}" r="2.4" fill="#ff8a9a" stroke="${O}" stroke-width="1.3"/>`;
+    s += `<path d="M20 ${f2(ty - 3.6)} q.8 -2.6 3 -3.4" fill="none" stroke="#6a9a4e" stroke-width="1" stroke-linecap="round"/>`;
+    s += `<circle cx="20" cy="${f2(ty - 2.2)}" r="2.5" fill="#ff7088" stroke="${O}" stroke-width="1.2"/><ellipse cx="19.1" cy="${f2(ty - 3)}" rx=".8" ry=".55" fill="#fff" opacity=".85"/>`;
     return `<svg class="pc" viewBox="0 0 40 40" aria-hidden="true">${s}</svg>`;
   }
 

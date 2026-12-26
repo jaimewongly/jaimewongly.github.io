@@ -63,9 +63,230 @@ window.ART = (() => {
     return true;
   }
 
+  // ---- the workshop round the course (glow-up 2026-12-25) --------------------------------------
+  // The hole sits on the clock maker's workbench. In the space the course leaves free: sawdust and wood shavings,
+  // a cuckoo clock and a tool rack where there is room, a pencil, a ruler, screws and a spring. Nothing here touches
+  // the course or its rails, so play is exactly the same.
+  const BENCH = { top: '#b9875a', groove: '#a77750', lip: '#9a6a44', dust: '#dcb27c', shaving: '#f6d9a2', shavingIn: '#e2b878',
+    steel: '#c9ccd6', steelDark: '#9aa0b0', pencil: '#f3c75e', pink: '#ff9fb8', paper: '#f6e3c0' };
+  function segDist(px0, py0, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px0 - ax) * dx + (py0 - ay) * dy) / L));
+    return Math.hypot(px0 - ax - dx * t, py0 - ay - dy * t);
+  }
+  function workshop(ctx, h, px) {
+    const C = h.course, inC = (x, y) => P().inPoly(C, x, y);
+    const near = (x, y) => { let d = 1e9; for (let i = 0; i < C.length; i++) { const a = C[i], b = C[(i + 1) % C.length]; d = Math.min(d, segDist(x, y, a[0], a[1], b[0], b[1])); } return d; };
+    const face = h.decor && h.decor.face, inFace = (x, y) => face && Math.hypot(x - face.x, y - face.y) < (face.bowl || face.r) + 16;
+    const taken = [];
+    const free = (x, y, m = 20) => x > 4 && y > 4 && x < 356 && y < 596 && !inC(x, y) && near(x, y) >= m && !inFace(x, y);
+    const fits = (x0, y0, x1, y1, m = 20) => {
+      if (taken.some((r) => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1])) return false;
+      for (let x = x0; x <= x1 + 0.1; x += Math.max(4, (x1 - x0) / 6)) for (let y = y0; y <= y1 + 0.1; y += Math.max(4, (y1 - y0) / 6)) if (!free(x, y, m)) return false;
+      taken.push([x0, y0, x1, y1]); return true;
+    };
+    let seed = 0; for (const ch of h.name || 'x') seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const lw = px(2);
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = OUT;
+    // the bench top: wide boards with a front lip at the bottom
+    ctx.beginPath(); ctx.roundRect(3, 3, 354, 594, 16); ctx.fillStyle = BENCH.top; ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = BENCH.groove; ctx.lineWidth = px(2);
+    for (let x = 60; x < 360; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 600); ctx.stroke(); }
+    for (let i = 0; i < 14; i++) { const x = 8 + rnd() * 344, y = 10 + rnd() * 560; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 3, y + 14, x, y + 26); ctx.stroke(); }
+    ctx.fillStyle = BENCH.lip; ctx.fillRect(0, 586, 360, 14);
+    ctx.restore();
+    ctx.beginPath(); ctx.roundRect(3, 3, 354, 594, 16); ctx.lineWidth = px(2.5); ctx.strokeStyle = OUT; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, 586); ctx.lineTo(356, 586); ctx.lineWidth = px(2); ctx.stroke();
+    // the big pieces first, each only where it fits
+    const spots = (w, hh) => { const out = []; for (let y = 8; y + hh < 592; y += 10) for (let x = 8; x + w < 352; x += 10) out.push([x, y]); return out; };
+    const place = (w, hh, draw, m) => { const s = spots(w, hh).filter(([x, y]) => fits(x, y, x + w, y + hh, m) && (taken.pop(), true));
+      if (!s.length) return null; const [x, y] = s[Math.floor(rnd() * s.length)]; fits(x, y, x + w, y + hh, m); draw(x, y); return [x, y]; };
+    // drawn bigger where the space allows (the First Tick's big corner), smaller in a narrow gap
+    const scaled = (k, f) => (x, y) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); f(0, 0, (n) => px(n) / k); ctx.restore(); };
+    for (const k of [1.7, 1.35, 1]) {
+      const at = place(58 * k, 104 * k, scaled(k, (x, y, pp) => cuckooClock(ctx, 29, 0, pp)));
+      if (at) { h._wallClock = { x: at[0] + 29 * k, y: at[1], k }; break; }
+    }
+    for (const k of [1.5, 1.2, 1]) if (place(86 * k, 60 * k, scaled(k, (x, y, pp) => toolRack(ctx, 0, 0, pp))) || place(46 * k, 112 * k, scaled(k, (x, y, pp) => toolRackTall(ctx, 0, 0, pp)))) break;
+    place(16, 120, (x, y) => ruler(ctx, x, y, px, true)) || place(120, 16, (x, y) => ruler(ctx, x, y, px, false));
+    place(10, 70, (x, y) => pencil(ctx, x + 5, y, px, true)) || place(70, 10, (x, y) => pencil(ctx, x, y + 5, px, false));
+    for (let k = 0; k < 2; k++) place(22, 14, (x, y) => spring(ctx, x, y, px));
+    for (let k = 0; k < 6; k++) place(10, 10, (x, y) => screw(ctx, x + 5, y + 5, px, rnd()), 16);
+    for (let k = 0; k < 18; k++) place(16, 12, (x, y) => shaving(ctx, x + 8, y + 6, px, rnd()), 15);
+    // sawdust everywhere off the course
+    ctx.fillStyle = BENCH.dust;
+    for (let k = 0; k < 420; k++) { const x = rnd() * 360, y = rnd() * 600; if (free(x, y, 17)) { ctx.beginPath(); ctx.arc(x, y, 0.8 + rnd() * 1.2, 0, TAU); ctx.fill(); } }
+    ctx.restore();
+  }
+  // on the floor of a hole with no clock face: the clock maker's pencil plan of a cuckoo clock, drawn faintly on the
+  // planks where nothing is in play, and a drift of sawdust along the rails. Floor art only: nothing to bump into.
+  function floorPlan(ctx, h, px) {
+    if (h.decor && h.decor.face) return;
+    const C = h.course;
+    const near = (x, y) => { let d = 1e9; for (let i = 0; i < C.length; i++) { const a = C[i], b = C[(i + 1) % C.length]; d = Math.min(d, segDist(x, y, a[0], a[1], b[0], b[1])); } return d; };
+    const clear = (x, y, R) => P().inPoly(C, x, y) && near(x, y) > R + 14 &&
+      Math.hypot(x - h.tee[0], y - h.tee[1]) > R + 34 && Math.hypot(x - h.cup[0], y - h.cup[1]) > R + 46 &&
+      (h.bumpers || []).every((c) => Math.hypot(x - c.x, y - c.y) > R + c.r + 22) &&
+      (h.slopes || []).every((q) => x + R < q.x || x - R > q.x + q.w || y + R < q.y || y - R > q.y + q.h) &&
+      (h.blocks || []).every((b) => { const xs = b.map((p) => p[0]), ys = b.map((p) => p[1]); return x + R < Math.min(...xs) - 10 || x - R > Math.max(...xs) + 10 || y + R < Math.min(...ys) - 10 || y - R > Math.max(...ys) + 10; }) &&
+      (h.movers || []).every((m) => m.type !== 'door' || Math.abs(y - m.ay) > R + 18);
+    let best = null;
+    for (const R of [52, 44, 36]) { for (let y = 80; y < 560 && !best; y += 8) for (let x = 60; x < 300; x += 8) if (clear(x, y, R)) { best = [x, y, R]; break; } if (best) break; }
+    ctx.save(); poly(ctx, h.course); ctx.clip();
+    // sawdust drifted along the rails
+    let seed = 7; for (const ch of h.name || 'x') seed = (seed * 33 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    ctx.fillStyle = '#d9b07a';
+    for (let k = 0; k < 900; k++) { const x = rnd() * 360, y = rnd() * 600, d = near(x, y); if (P().inPoly(C, x, y) && d < 13 + rnd() * 9 && Math.hypot(x - h.tee[0], y - h.tee[1]) > 24) { ctx.beginPath(); ctx.arc(x, y, 0.7 + rnd(), 0, TAU); ctx.fill(); } }
+    if (best) {
+      const [x, y, R] = best, k = R / 52;
+      ctx.translate(x, y); ctx.scale(k, k); ctx.strokeStyle = '#c99a62'; ctx.lineWidth = px(1.6) / k; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(-34, -14); ctx.lineTo(-8, -40); ctx.lineTo(18, -14); ctx.closePath(); ctx.stroke();   // roof
+      ctx.strokeRect(-28, -14, 40, 36);                                                                              // house
+      ctx.beginPath(); ctx.arc(-8, 4, 11, 0, TAU); ctx.stroke();                                                    // face
+      ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(-8, -3); ctx.moveTo(-8, 4); ctx.lineTo(-2, 7); ctx.stroke();
+      ctx.strokeRect(-12, -30, 8, 8);                                                                                // the bird's door
+      ctx.beginPath(); ctx.moveTo(-16, 22); ctx.lineTo(-16, 44); ctx.moveTo(0, 22); ctx.lineTo(0, 36); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-16, 48, 3.5, 6, 0, 0, TAU); ctx.ellipse(0, 40, 3.5, 6, 0, 0, TAU); ctx.stroke();
+      ctx.save(); ctx.translate(34, 18); cogPath(ctx, 14, 8); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.stroke(); ctx.restore();
+      // a measuring line with its little end ticks
+      ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(-34, -48); ctx.lineTo(18, -48); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(-34, -52); ctx.lineTo(-34, -44); ctx.moveTo(18, -52); ctx.lineTo(18, -44); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function shaving(ctx, x, y, px, r) {   // a curled wood shaving
+    ctx.save(); ctx.translate(x, y); ctx.rotate(r * TAU);
+    ctx.beginPath(); ctx.moveTo(-7, 2); ctx.bezierCurveTo(-7, -6, 6, -6, 6, 0); ctx.bezierCurveTo(6, 4, -1, 5, -1, 1); ctx.bezierCurveTo(-1, -1, 2, -1, 2, 0);
+    ctx.strokeStyle = OUT; ctx.lineWidth = px(1.4) + 3.2; ctx.stroke(); ctx.strokeStyle = BENCH.shaving; ctx.lineWidth = 3.2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-5.5, 0); ctx.bezierCurveTo(-5, -4, 3, -4.5, 4.5, -1); ctx.strokeStyle = BENCH.shavingIn; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
+  function screw(ctx, x, y, px, r) {
+    ctx.beginPath(); ctx.arc(x, y, 3.6, 0, TAU); ctx.fillStyle = BENCH.steel; ctx.fill(); ctx.lineWidth = px(1.4); ctx.strokeStyle = OUT; ctx.stroke();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(r * Math.PI); ctx.beginPath(); ctx.moveTo(-2.2, 0); ctx.lineTo(2.2, 0); ctx.lineWidth = px(1.3); ctx.stroke(); ctx.restore();
+  }
+  function spring(ctx, x, y, px) {   // a little clock spring, coiled
+    ctx.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, xx = x + 2 + t * 18, yy = y + 7 + Math.sin(t * TAU * 4) * 5; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+    ctx.strokeStyle = OUT; ctx.lineWidth = px(1.2) + 2.4; ctx.stroke(); ctx.strokeStyle = T.brass; ctx.lineWidth = 2.4; ctx.stroke();
+  }
+  function pencil(ctx, x, y, px, up) {
+    ctx.save(); ctx.translate(x, y); if (!up) ctx.rotate(-Math.PI / 2); ctx.lineWidth = px(1.8); ctx.strokeStyle = OUT;
+    ctx.beginPath(); ctx.roundRect(-4, 8, 8, 52, 1.5); ctx.fillStyle = BENCH.pencil; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(0, 0); ctx.lineTo(4, 8); ctx.closePath(); ctx.fillStyle = '#f6d9a2'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-1.3, 2.6); ctx.lineTo(0, 0); ctx.lineTo(1.3, 2.6); ctx.closePath(); ctx.fillStyle = OUT; ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-4, 60, 8, 8, 2); ctx.fillStyle = BENCH.pink; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(0, 56); ctx.strokeStyle = '#e0a83e'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.restore();
+  }
+  function ruler(ctx, x, y, px, up) {
+    ctx.save(); ctx.translate(x, y); if (!up) { ctx.rotate(-Math.PI / 2); ctx.translate(-16, 0); }
+    ctx.beginPath(); ctx.roundRect(0, 0, 16, 120, 2.5); ctx.fillStyle = BENCH.paper; ctx.fill(); ctx.lineWidth = px(1.8); ctx.strokeStyle = OUT; ctx.stroke();
+    ctx.lineWidth = px(1.2);
+    for (let i = 1; i < 20; i++) { const yy = i * 6; ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(i % 5 === 0 ? 8 : 4.5, yy); ctx.stroke(); }
+    ctx.restore();
+  }
+  // the clock maker's own cuckoo clock, hanging on the bench's back board: roof, carved leaves, a face, the bird's
+  // little door, two pine-cone weights on chains. (Its pendulum swings in drawLive.)
+  function cuckooClock(ctx, cx, y, px) {
+    ctx.save(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT;
+    // chains and pine-cone weights
+    ctx.beginPath(); ctx.moveTo(cx - 9, y + 52); ctx.lineTo(cx - 9, y + 82); ctx.moveTo(cx + 9, y + 52); ctx.lineTo(cx + 9, y + 74);
+    ctx.setLineDash([2, 2]); ctx.lineWidth = px(1.6); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = px(2);
+    for (const [wx, wy] of [[cx - 9, y + 92], [cx + 9, y + 84]]) {
+      ctx.beginPath(); ctx.ellipse(wx, wy, 5, 9, 0, 0, TAU); ctx.fillStyle = T.cone; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(wx - 3.5, wy - 3); ctx.quadraticCurveTo(wx, wy, wx + 3.5, wy - 3); ctx.moveTo(wx - 3.5, wy + 2); ctx.quadraticCurveTo(wx, wy + 5, wx + 3.5, wy + 2);
+      ctx.strokeStyle = T.coneLine; ctx.lineWidth = px(1.2); ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = px(2);
+    }
+    // house
+    ctx.beginPath(); ctx.roundRect(cx - 21, y + 18, 42, 38, 4); ctx.fillStyle = T.rail; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 29, y + 22); ctx.lineTo(cx, y + 2); ctx.lineTo(cx + 29, y + 22); ctx.closePath(); ctx.fillStyle = T.bgDeep; ctx.fill(); ctx.stroke();
+    leaf(ctx, cx - 22, y + 19, -0.6, 0.42, T.railHi, px(1.3)); leaf(ctx, cx + 22, y + 19, Math.PI + 0.6, 0.42, T.railHi, px(1.3));
+    // the bird's door, shut, with a heart
+    ctx.beginPath(); ctx.roundRect(cx - 5, y + 9, 10, 10, 2); ctx.fillStyle = T.railHi; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, y + 6, 1.8, 0, TAU); ctx.fillStyle = T.brass; ctx.fill();
+    // the face
+    ctx.beginPath(); ctx.arc(cx, y + 37, 12, 0, TAU); ctx.fillStyle = T.face; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = T.mark; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 9.5, y + 37 + Math.sin(a) * 9.5, i % 3 ? 0.8 : 1.3, 0, TAU); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(cx, y + 37); ctx.lineTo(cx, y + 29.5); ctx.moveTo(cx, y + 37); ctx.lineTo(cx + 5.5, y + 39); ctx.strokeStyle = OUT; ctx.lineWidth = px(1.8); ctx.stroke();
+    ctx.restore();
+  }
+  function wallPendulum(ctx, c, t, px, reduced) {
+    const a = reduced ? 0 : Math.sin(t * 2.6) * 0.32, k = c.k || 1;
+    ctx.save(); ctx.translate(c.x, c.y + 56 * k); ctx.scale(k, k); ctx.rotate(a); px = ((f) => (n) => f(n) / k)(px);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 30); ctx.strokeStyle = OUT; ctx.lineWidth = px(1.8) + 2; ctx.stroke(); ctx.strokeStyle = T.brass; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 33, 5.5, 0, TAU); ctx.fillStyle = T.brass; ctx.fill(); ctx.lineWidth = px(1.8); ctx.strokeStyle = OUT; ctx.stroke();
+    ctx.restore();
+  }
+  // a pegboard with a hammer, a little saw, a screwdriver and a pair of pliers
+  function toolRack(ctx, x, y, px) {
+    ctx.save(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT;
+    ctx.beginPath(); ctx.roundRect(x, y, 86, 60, 5); ctx.fillStyle = BENCH.paper; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e0c497'; for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.arc(x + 9 + i * 11.4, y + 9 + j * 14, 1.3, 0, TAU); ctx.fill(); }
+    tools(ctx, x, y, px, false);
+    ctx.restore();
+  }
+  function toolRackTall(ctx, x, y, px) {
+    ctx.save(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT;
+    ctx.beginPath(); ctx.roundRect(x, y, 46, 112, 5); ctx.fillStyle = BENCH.paper; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e0c497'; for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { ctx.beginPath(); ctx.arc(x + 8 + i * 10, y + 9 + j * 13.5, 1.3, 0, TAU); ctx.fill(); }
+    tools(ctx, x, y, px, true);
+    ctx.restore();
+  }
+  function tools(ctx, x, y, px, tall) {
+    const at = tall ? [[x + 13, y + 10], [x + 33, y + 10], [x + 13, y + 62], [x + 33, y + 62]] : [[x + 12, y + 8], [x + 31, y + 8], [x + 51, y + 8], [x + 71, y + 8]];
+    const L = tall ? 44 : 44;
+    // hammer
+    let [hx, hy] = at[0];
+    ctx.beginPath(); ctx.roundRect(hx - 2.5, hy + 6, 5, L - 6, 2); ctx.fillStyle = T.railHi; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(hx - 8, hy, 16, 8, 2); ctx.fillStyle = BENCH.steelDark; ctx.fill(); ctx.stroke();
+    // saw
+    [hx, hy] = at[1];
+    ctx.beginPath(); ctx.moveTo(hx - 6, hy + 12); ctx.lineTo(hx + 6, hy + 12); ctx.lineTo(hx + 4, hy + L); ctx.lineTo(hx - 6, hy + L - 6); ctx.closePath(); ctx.fillStyle = BENCH.steel; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(hx - 7, hy, 14, 13, 4); ctx.fillStyle = T.flag; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(hx - 3, hy + 3.5, 6, 5, 2); ctx.fillStyle = BENCH.paper; ctx.fill(); ctx.stroke();
+    // screwdriver
+    [hx, hy] = at[2];
+    ctx.beginPath(); ctx.roundRect(hx - 4, hy, 8, 18, 3); ctx.fillStyle = '#8fc8ee'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hx, hy + 18); ctx.lineTo(hx, hy + L - 2); ctx.strokeStyle = OUT; ctx.lineWidth = px(2) + 2.4; ctx.stroke(); ctx.strokeStyle = BENCH.steel; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.strokeStyle = OUT; ctx.lineWidth = px(2);
+    // pliers
+    [hx, hy] = at[3];
+    ctx.beginPath(); ctx.moveTo(hx - 2, hy); ctx.lineTo(hx - 1, hy + 14); ctx.lineTo(hx - 6, hy + L); ctx.moveTo(hx + 2, hy); ctx.lineTo(hx + 1, hy + 14); ctx.lineTo(hx + 6, hy + L);
+    ctx.lineWidth = px(2) + 3; ctx.stroke(); ctx.strokeStyle = BENCH.pink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(hx - 1, hy + 18); ctx.lineTo(hx - 6, hy + L); ctx.moveTo(hx + 1, hy + 18); ctx.lineTo(hx + 6, hy + L); ctx.stroke();
+    ctx.beginPath(); ctx.arc(hx, hy + 14, 2.2, 0, TAU); ctx.fillStyle = BENCH.steelDark; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = px(1.4); ctx.stroke();
+  }
+  // a block (a wall piece on the course) is drawn as a wooden batten with grain and nails; a long thin one is a ruler
+  function block(ctx, b, px) {
+    const xs = b.map((p) => p[0]), ys = b.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const w = x1 - x0, hh = y1 - y0, tall = hh > w;
+    poly(ctx, b); ctx.fillStyle = tall && hh > 200 ? BENCH.paper : T.blockTop; ctx.fill();
+    ctx.save(); poly(ctx, b); ctx.clip();
+    if (tall && hh > 200) {   // the long divider: a wooden ruler, inch marks along one side
+      ctx.strokeStyle = OUT; ctx.lineWidth = px(1.3);
+      for (let yy = y0 + 8, i = 0; yy < y1 - 4; yy += 8, i++) { ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x0 + (i % 4 === 0 ? w * 0.55 : w * 0.3), yy); ctx.stroke(); }
+    } else {
+      ctx.strokeStyle = T.rail; ctx.lineWidth = px(1.6);
+      for (let k = 1; k < 3; k++) {
+        ctx.beginPath();
+        if (tall) { const xx = x0 + (w * k) / 3; ctx.moveTo(xx, y0); ctx.bezierCurveTo(xx + 2, y0 + hh * 0.3, xx - 2, y0 + hh * 0.6, xx, y1); }
+        else { const yy = y0 + (hh * k) / 3; ctx.moveTo(x0, yy); ctx.bezierCurveTo(x0 + w * 0.3, yy + 1.6, x0 + w * 0.6, yy - 1.6, x1, yy); }
+        ctx.stroke();
+      }
+      ctx.fillStyle = BENCH.steelDark;
+      const nails = tall ? [[x0 + w / 2, y0 + 7], [x0 + w / 2, y1 - 7]] : [[x0 + 7, y0 + hh / 2], [x1 - 7, y0 + hh / 2]];
+      for (const [nx, ny] of nails) { ctx.beginPath(); ctx.arc(nx, ny, 1.8, 0, TAU); ctx.fill(); }
+    }
+    ctx.restore();
+    poly(ctx, b); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+  }
+
   // ---- the still parts of a hole, drawn once into a layer ---------------------------------------
   function drawStatic(ctx, h, px) {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    workshop(ctx, h, px);
     const face = h.decor && h.decor.face;
     // the cuckoo-clock roofline behind the top of a clock bowl
     // rails: outline, walnut, then the floor on top, then the inner line
@@ -98,6 +319,7 @@ window.ART = (() => {
     }
     // a clock bowl: the cream face fills the bowl, so the rail is its rim
     if (face && face.bowl && SPR.face) spr(ctx, 'face', face.x, face.y, face.bowl / 126);
+    ctx.restore(); floorPlan(ctx, h, px); ctx.save(); poly(ctx, h.course); ctx.clip();
     for (const s of h.slopes) { ctx.fillStyle = T.slope; ctx.fillRect(s.x, s.y, s.w, s.h); }
     ctx.restore();
     poly(ctx, h.course); ctx.strokeStyle = OUT; ctx.lineWidth = px(2); ctx.stroke();
@@ -114,9 +336,7 @@ window.ART = (() => {
         else { ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.fill(); }
       }
     }
-    for (const b of h.blocks) {
-      poly(ctx, b); ctx.fillStyle = T.block; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
-    }
+    for (const b of h.blocks) block(ctx, b, px);
     // tee mat
     if (spr(ctx, 'tee', h.tee[0], h.tee[1], 0.68)) {} else { ctx.beginPath(); ctx.roundRect(h.tee[0] - 17, h.tee[1] - 11, 34, 22, 7); ctx.fillStyle = T.floor2; ctx.fill();
     ctx.lineWidth = px(2); ctx.strokeStyle = T.plank; ctx.stroke(); }
@@ -130,6 +350,7 @@ window.ART = (() => {
   function drawLive(ctx, S, px, reduced) {
     const h = S.h, t = S.t, PH = P().PH;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (h._wallClock) wallPendulum(ctx, h._wallClock, t, px, reduced);
     // slope chevrons drift gently downhill
     for (const s of h.slopes) {
       const ang = Math.atan2(s.ay, s.ax), o = reduced ? 0 : ((t * 14) % 10) - 5;

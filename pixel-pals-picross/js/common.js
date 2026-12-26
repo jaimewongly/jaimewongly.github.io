@@ -75,6 +75,50 @@ function addText(scene, x, y, str, size, color, extra = {}) {
 // The choice is saved in the browser; the picker has a link to switch.
 const BACKGROUNDS = [
   {
+    // the artist's studio (Mr. Picky's glow-up, 2026-12-25): a warm, softly mottled plaster wall
+    id: 'studio', name: 'Artist\'s Studio', knock: '#f3e2c9',
+    // (pass 2): a soft plaster wall with a sunny window, a beam of daylight, a wainscot and a skirting board
+    draw(g, w, h) {
+      g.fillStyle(0xf3e2c9).fillRect(0, 0, w, h);
+      const rnd = new Phaser.Math.RandomDataGenerator(['studio']);
+      for (let i = 0; i < Math.round(w * h / 1800); i++) {
+        g.fillStyle(rnd.pick([0xf7e9d4, 0xeedac0, 0xf5e5cd]), 0.6);
+        g.fillEllipse(rnd.between(0, w), rnd.between(0, h), rnd.realInRange(10, 34), rnd.realInRange(6, 16));
+      }
+      for (let i = 0; i < Math.round(w * h / 22000); i++) {   // a few hairline plaster cracks
+        const x = rnd.between(0, w), y = rnd.between(0, h), a = rnd.realInRange(8, 16);
+        g.lineStyle(1, 0xe2cba9, 0.8).beginPath().moveTo(x, y).lineTo(x + a * 0.5, y + a * 0.4).lineTo(x + a * 0.6, y + a).strokePath();
+      }
+      // the window, high on the wall, with a beam of daylight falling across
+      const u = Math.max(0.8, Math.min(1.5, Math.min(w, h) / 390));
+      const ww = 92 * u, wh = 112 * u, wx = w - ww - Math.max(14, w * 0.06), wy = Math.max(70, h * 0.09);
+      g.fillStyle(0xfff7e6, 0.45).fillPoints([[wx, wy + wh], [wx + ww, wy + wh * 0.6], [wx + ww * 0.2 - w * 0.5, h * 0.92], [wx - w * 0.62, h * 0.8]]
+        .map(([x, y]) => new Phaser.Math.Vector2(x, y)), true);
+      g.fillStyle(0xe7d2b2).fillRoundedRect(wx - 7 * u, wy - 7 * u, ww + 14 * u, wh + 14 * u, 6 * u);
+      g.lineStyle(2, 0xc9a57f).strokeRoundedRect(wx - 7 * u, wy - 7 * u, ww + 14 * u, wh + 14 * u, 6 * u);
+      g.fillStyle(0xd8eef6).fillRect(wx, wy, ww, wh);
+      g.fillStyle(0xeaf6fa).fillRect(wx, wy + wh * 0.62, ww, wh * 0.38);
+      g.fillStyle(0xc8e3b0).fillEllipse(wx + ww * 0.3, wy + wh, ww * 0.9, wh * 0.36).fillEllipse(wx + ww * 0.85, wy + wh, ww * 0.8, wh * 0.26);
+      g.fillStyle(0xfffaf3).fillEllipse(wx + ww * 0.3, wy + wh * 0.26, ww * 0.34, wh * 0.1).fillEllipse(wx + ww * 0.42, wy + wh * 0.22, ww * 0.22, wh * 0.1);
+      g.lineStyle(5 * u, 0xe7d2b2).lineBetween(wx + ww / 2, wy, wx + ww / 2, wy + wh).lineBetween(wx, wy + wh * 0.5, wx + ww, wy + wh * 0.5);
+      g.lineStyle(2, 0xc9a57f).strokeRect(wx, wy, ww, wh);
+      g.fillStyle(0xe7d2b2).fillRoundedRect(wx - 12 * u, wy + wh + 4 * u, ww + 24 * u, 8 * u, 3 * u);
+      g.lineStyle(2, 0xc9a57f).strokeRoundedRect(wx - 12 * u, wy + wh + 4 * u, ww + 24 * u, 8 * u, 3 * u);
+      // the wainscot: soft panels under a chair rail, then the skirting board
+      const ry = Math.round(h * 0.74), sk = Math.round(h - 18 * u);
+      g.fillStyle(0xead4b3).fillRect(0, ry, w, h - ry);
+      const pn = Math.max(2, Math.round(w / 130)), pw = w / pn;
+      for (let k = 0; k < pn; k++) {
+        g.lineStyle(2, 0xdcc19b).strokeRoundedRect(k * pw + 12 * u, ry + 16 * u, pw - 24 * u, sk - ry - 30 * u, 4 * u);
+        g.lineStyle(1.5, 0xf3e2c9, 0.8).lineBetween(k * pw + 14 * u, sk - 12 * u, k * pw + pw - 14 * u, sk - 12 * u);
+      }
+      g.fillStyle(0xe0c49d).fillRect(0, ry - 3 * u, w, 9 * u);
+      g.lineStyle(2, 0xc9a57f).lineBetween(0, ry - 3 * u, w, ry - 3 * u).lineBetween(0, ry + 6 * u, w, ry + 6 * u);
+      g.fillStyle(0xd6b48a).fillRect(0, sk, w, h - sk);
+      g.lineStyle(2, 0xc09a6e).lineBetween(0, sk, w, sk);
+    },
+  },
+  {
     // the default since 2026-12-21 (Jaime's pick): calm graph paper a shade darker than the board, so the board stands out
     id: 'paper', name: 'Graph Paper', knock: '#f2e4cf',
     draw(g, w, h) {
@@ -338,4 +382,157 @@ function sparkleBurst(scene, x, y, count, colors, spread) {
       onComplete: () => g.destroy(),
     });
   }
+}
+
+// ---------- the artist's studio (Mr. Picky's glow-up, 2026-12-25) ----------
+// Drawn shapes shared by the picker and the puzzle screen: wood, a gold frame, a drape cloth, desk props and
+// Mabel the painter. Positions and tap areas never depend on them.
+const WOOD = { face: 0xc98d5e, lite: 0xdcab7e, dark: 0xa56f45, grain: 0x9a6640 };
+const GOLD = { face: 0xe2b65c, lite: 0xf7dd94, dark: 0xb98a35, boss: 0xf3cf7a };
+const spline = (pts, n = 24) => new Phaser.Curves.Spline(pts).getPoints(n);
+
+// a plank of wood with grain along its length
+function woodRect(g, x, y, w, h, r = 3, edge = true) {
+  const along = w >= h;
+  g.fillStyle(WOOD.face).fillRoundedRect(x, y, w, h, r);
+  g.lineStyle(Math.max(1, Math.min(w, h) * 0.12), WOOD.grain, 0.55);
+  const n = Math.min(w, h) > 9 ? 2 : 1;
+  for (let k = 1; k <= n; k++) {
+    const f = k / (n + 1);
+    if (along) g.lineBetween(x + w * 0.06, y + h * f, x + w * (0.55 + 0.3 * f), y + h * f);
+    else g.lineBetween(x + w * f, y + h * 0.06, x + w * f, y + h * (0.55 + 0.3 * f));
+  }
+  g.lineStyle(Math.max(1, Math.min(w, h) * 0.14), WOOD.lite, 0.8);
+  if (along) g.lineBetween(x + r + 1, y + Math.max(1.5, h * 0.18), x + w * 0.4, y + Math.max(1.5, h * 0.18));
+  else g.lineBetween(x + Math.max(1.5, w * 0.18), y + r + 1, x + Math.max(1.5, w * 0.18), y + h * 0.4);
+  if (edge) g.lineStyle(2, hex(THEME.cardEdge)).strokeRoundedRect(x, y, w, h, r);
+}
+
+// a gold picture frame with a cream mat; returns the opening
+function drawGoldFrame(g, x, y, w, h, t, shadow = true) {
+  if (shadow) g.fillStyle(hex(THEME.shadow)).fillRect(x, y + 4, w, h);
+  g.fillStyle(GOLD.face).fillRect(x, y, w, h);
+  g.lineStyle(Math.max(1, t * 0.16), GOLD.lite, 1);
+  g.lineBetween(x + t * 0.3, y + t * 0.3, x + w - t * 0.3, y + t * 0.3);
+  g.lineBetween(x + t * 0.3, y + t * 0.3, x + t * 0.3, y + h - t * 0.3);
+  g.lineStyle(Math.max(1, t * 0.14), GOLD.dark, 1).strokeRect(x + t * 0.55, y + t * 0.55, w - t * 1.1, h - t * 1.1);
+  const br = Math.max(1.6, t * 0.3);
+  for (const [bx, by] of [[x + t / 2, y + t / 2], [x + w - t / 2, y + t / 2], [x + t / 2, y + h - t / 2], [x + w - t / 2, y + h - t / 2]]) {
+    g.fillStyle(GOLD.boss).fillCircle(bx, by, br); g.lineStyle(1, GOLD.dark, 1).strokeCircle(bx, by, br);
+  }
+  g.lineStyle(2, hex(THEME.cardEdge)).strokeRect(x, y, w, h);
+  g.fillStyle(0xfffaf3).fillRect(x + t, y + t, w - 2 * t, h - 2 * t);
+  g.lineStyle(1.5, GOLD.dark, 1).strokeRect(x + t, y + t, w - 2 * t, h - 2 * t);
+  return { x: x + t, y: y + t, w: w - 2 * t, h: h - 2 * t };
+}
+
+// a plain wooden picture frame with a cream mat (an unsolved puzzle waits in it); returns the opening
+function drawWoodFrame(g, x, y, w, h, t) {
+  g.fillStyle(hex(THEME.shadow)).fillRect(x, y + 4, w, h);
+  g.fillStyle(WOOD.face).fillRect(x, y, w, h);
+  g.lineStyle(Math.max(1, t * 0.16), WOOD.lite, 1);
+  g.lineBetween(x + t * 0.3, y + t * 0.3, x + w - t * 0.3, y + t * 0.3);
+  g.lineBetween(x + t * 0.3, y + t * 0.3, x + t * 0.3, y + h - t * 0.3);
+  g.lineStyle(Math.max(1, t * 0.12), WOOD.grain, 0.6);
+  g.lineBetween(x + w * 0.2, y + h - t * 0.5, x + w * 0.62, y + h - t * 0.5);
+  g.lineBetween(x + w - t * 0.5, y + h * 0.25, x + w - t * 0.5, y + h * 0.6);
+  g.lineStyle(2, hex(THEME.cardEdge)).strokeRect(x, y, w, h);
+  g.fillStyle(hex(THEME.band)).fillRect(x + t, y + t, w - 2 * t, h - 2 * t);
+  g.lineStyle(1.5, WOOD.dark, 1).strokeRect(x + t, y + t, w - 2 * t, h - 2 * t);
+  return { x: x + t, y: y + t, w: w - 2 * t, h: h - 2 * t };
+}
+
+// a small name plate under a frame: brass for a found picture, cream card for one still to find
+function drawPlate(g, cx, cy, w, h, brass) {
+  g.fillStyle(hex(THEME.shadow)).fillRoundedRect(cx - w / 2, cy - h / 2 + 2, w, h, 4);
+  g.fillStyle(brass ? 0xf1d896 : 0xfffaf0).fillRoundedRect(cx - w / 2, cy - h / 2, w, h, 4);
+  g.lineStyle(1.5, brass ? GOLD.dark : hex(THEME.cardEdge)).strokeRoundedRect(cx - w / 2, cy - h / 2, w, h, 4);
+  g.fillStyle(brass ? GOLD.dark : WOOD.dark).fillCircle(cx - w / 2 + 4, cy, 1.3).fillCircle(cx + w / 2 - 4, cy, 1.3);
+}
+
+// desk props standing on a line: a paint palette, a jar of brushes and a pencil cup (s: their height)
+function drawPalette(g, cx, by, s) {
+  const w = s * 1.25, h = s * 0.62, y = by - h;
+  const pts = spline([cx - w * 0.5, y + h * 0.5, cx - w * 0.3, y + h * 0.02, cx + w * 0.2, y, cx + w * 0.5, y + h * 0.35, cx + w * 0.38, y + h * 0.8,
+    cx + w * 0.12, y + h * 0.72, cx, y + h, cx - w * 0.35, y + h * 0.95, cx - w * 0.5, y + h * 0.5], 48);
+  g.fillStyle(hex(THEME.shadow)).fillPoints(pts.map(p => new Phaser.Math.Vector2(p.x, p.y + 3)), true);
+  g.fillStyle(0xe8c49a).fillPoints(pts, true);
+  g.lineStyle(2, hex(THEME.cardEdge)).strokePoints(pts, true);
+  g.fillStyle(hex(THEME.bg)).fillEllipse(cx + w * 0.16, y + h * 0.5, w * 0.13, h * 0.2);
+  g.lineStyle(1.6, hex(THEME.cardEdge)).strokeEllipse(cx + w * 0.16, y + h * 0.5, w * 0.13, h * 0.2);
+  [[-0.32, 0.45, 0xec5f86], [-0.16, 0.24, 0xffd45e], [0.04, 0.2, 0x7bd3c3], [0.3, 0.32, 0x8fb8ee], [-0.22, 0.72, 0xb59be6]].forEach(([dx, dy, c]) => {
+    g.fillStyle(c).fillEllipse(cx + w * dx, y + h * dy, w * 0.13, h * 0.2);
+    g.fillStyle(0xffffff, 0.6).fillCircle(cx + w * dx - w * 0.02, y + h * dy - h * 0.03, Math.max(1, w * 0.016));
+  });
+}
+function drawBrushJar(g, cx, by, s) {
+  const w = s * 0.5, h = s * 0.55, y = by - h;
+  const brushes = [[-0.22, -0.95, 0xec5f86, -0.12], [0.02, -1.1, 0x7bd3c3, 0.02], [0.24, -0.9, 0xffd45e, 0.14]];
+  for (const [dx, len, tip, lean] of brushes) {
+    const x0 = cx + w * dx, x1 = x0 + lean * s, y1 = y + h * len * 0.9;
+    g.lineStyle(Math.max(2, s * 0.06), 0x8d5c3a, 1).lineBetween(x0, y + h * 0.4, x1, y1);
+    g.fillStyle(0xcfd3d6).fillRect(x1 - s * 0.035, y1 - s * 0.02, s * 0.07, s * 0.08);
+    g.fillStyle(tip).fillEllipse(x1, y1 - s * 0.06, s * 0.08, s * 0.14);
+    g.lineStyle(1.2, hex(THEME.cardEdge)).strokeEllipse(x1, y1 - s * 0.06, s * 0.08, s * 0.14);
+  }
+  g.fillStyle(hex(THEME.shadow)).fillRoundedRect(cx - w / 2, y + 3, w, h, w * 0.18);
+  g.fillStyle(0xdff1ef, 0.92).fillRoundedRect(cx - w / 2, y, w, h, w * 0.18);
+  g.fillStyle(0xb8dcd8, 0.9).fillRoundedRect(cx - w / 2 + 2, y + h * 0.5, w - 4, h * 0.48, w * 0.14);
+  g.lineStyle(Math.max(1.5, w * 0.08), 0xffffff, 0.8).lineBetween(cx - w * 0.3, y + h * 0.15, cx - w * 0.3, y + h * 0.45);
+  g.lineStyle(2, hex(THEME.cardEdge)).strokeRoundedRect(cx - w / 2, y, w, h, w * 0.18);
+  g.fillStyle(0xeef8f7).fillRoundedRect(cx - w / 2 - 2, y - 3, w + 4, 5, 2);
+  g.lineStyle(1.6, hex(THEME.cardEdge)).strokeRoundedRect(cx - w / 2 - 2, y - 3, w + 4, 5, 2);
+}
+// Mabel the mouse, Pixel Pals' painter: her own drawing (from Parcel Post) with a red beret and a paintbrush
+// instead of the postal cap and satchel. viewBox 0 0 220 250.
+function mabelPainterSVG() {
+  const O = '#7a4e32', FUR = '#efe3d6', INNER = '#ffbccb', SW = 5, UP = 6, HU = `transform="translate(0,-${UP})"`;
+  const earL = 'M58,72 C30,74 14,54 20,34 C26,14 52,8 68,22 C80,33 80,52 74,64 Z';
+  const earR = 'M142,72 C170,74 186,54 180,34 C174,14 148,8 132,22 C120,33 120,52 126,64 Z';
+  const head = 'M100,52 C146,52 172,74 172,112 C172,150 142,168 100,168 C58,168 28,150 28,112 C28,74 54,52 100,52 Z';
+  const body = 'M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z';
+  const armR = 'M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z';
+  const armL = 'M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z';
+  const tail = 'M60,214 C32,222 14,206 22,188 C26,178 16,170 8,176';
+  const parts = [[earL, 1], [earR, 1], [body], [armL], [armR], [head, 1]];
+  const P = ([d, up]) => `<path d="${d}"${up ? ' ' + HU : ''}/>`;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -6 220 256" width="440" height="512">`;
+  s += `<ellipse cx="100" cy="238" rx="52" ry="7" fill="#000" opacity=".08"/>`;
+  s += `<path d="${tail}" fill="none" stroke="${O}" stroke-width="${SW + 4.5}" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${INNER}" stroke-width="4.5" stroke-linecap="round"/>`;
+  // the brush, held up in her right paw, behind the paw
+  s += `<path d="M166,202 L196,124" stroke="${O}" stroke-width="10" stroke-linecap="round"/><path d="M166,202 L196,124" stroke="#a8724a" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<rect x="189" y="112" width="12" height="14" rx="2" transform="rotate(21 195 119)" fill="#cfd3d6" stroke="${O}" stroke-width="3"/>`;
+  s += `<path d="M198,112 C204,100 200,90 196,86 C190,92 188,102 192,110 Z" transform="rotate(21 195 105)" fill="#ec5f86" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
+  s += `<g stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" fill="${O}">` + parts.map(P).join('') + `</g>`;
+  s += `<g fill="${FUR}">` + parts.map(P).join('') + `</g>`;
+  s += `<g ${HU}><path d="M58,64 C40,64 30,52 34,40 C38,28 54,26 62,34 C68,41 68,54 64,60 Z" fill="${INNER}"/><path d="M142,64 C160,64 170,52 166,40 C162,28 146,26 138,34 C132,41 132,54 136,60 Z" fill="${INNER}"/></g>`;
+  // a painter's smock: a round belly bib with a couple of paint dabs
+  s += `<clipPath id="mbp"><path d="${body}"/></clipPath><g clip-path="url(#mbp)"><ellipse cx="100" cy="204" rx="26" ry="26" fill="#fffaf3"/>` +
+    `<circle cx="91" cy="200" r="4" fill="#7bd3c3"/><circle cx="108" cy="212" r="3.4" fill="#ffd45e"/><circle cx="104" cy="194" r="2.6" fill="#ec5f86"/></g>`;
+  s += `<path d="${head}" fill="${FUR}" ${HU}/>`;
+  s += `<clipPath id="mbo"><path d="M-60,-60 H260 V320 H-60 Z ${head.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${x},${+(y - UP).toFixed(1)}`)}" clip-rule="evenodd"/></clipPath><clipPath id="mbl"><rect x="-60" y="120" width="320" height="200"/></clipPath>`;
+  s += `<g clip-path="url(#mbo)"><g clip-path="url(#mbl)"><path d="${head}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round" ${HU}/></g></g>`;
+  s += `<g ${HU}>`;
+  s += [78, 122].map(x => `<ellipse cx="${x}" cy="86" rx="6.5" ry="3.6" fill="#fffaf2"/>`).join('');
+  s += `<path d="M74.02,106.19 L66.09,103.14 M125.98,106.19 L133.91,103.14" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>`;
+  s += `<ellipse cx="78" cy="112" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="78" cy="112" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="122" cy="112" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="122" cy="112" rx="5.33" ry="10.4" fill="${O}"/>`;
+  s += `<circle cx="79.82" cy="107.32" r="1.71" fill="#fff"/><circle cx="123.82" cy="107.32" r="1.71" fill="#fff"/>`;
+  s += `<ellipse cx="60" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/><ellipse cx="140" cy="132" rx="11" ry="6.5" fill="#ffb0c0"/>`;
+  s += `<path d="M94,122 Q100,118 106,122 Q104,128 100,130 Q96,128 94,122 Z" fill="#ff7f9c" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  s += `<path d="M91,134 Q95.5,139 100,134 Q104.5,139 109,134" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += `<path d="M48,122 L24,117 M45,130 L20,131 M152,122 L176,117 M155,130 L180,131" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+  s += `<circle cx="134" cy="146" r="3.2" fill="#8fb8ee"/>`;   // a dab of paint on her cheek
+  // a red beret, tipped to one side, with its little stalk
+  s += `<path d="M98,40 C102,30 108,30 108,38" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M98,40 C102,30 108,30 108,38" fill="none" stroke="#e2475f" stroke-width="3" stroke-linecap="round"/>`;
+  s += `<path d="M52,70 C46,50 74,36 104,38 C134,40 156,52 148,66 C140,76 64,80 52,70 Z" fill="#e2475f" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>`;
+  s += `<path d="M70,52 C84,44 104,43 118,46" fill="none" stroke="#f47b8d" stroke-width="4" stroke-linecap="round"/>`;
+  s += `</g></svg>`;
+  return s;
+}
+// her texture, made once per game
+function ensureMabel(scene, cb) {
+  if (scene.textures.exists('mabel')) { cb(); return; }
+  const done = () => { if (scene.sys && scene.sys.isActive()) cb(); };
+  scene.textures.once('addtexture-mabel', done);
+  if (!ensureMabel.asked) { ensureMabel.asked = true; scene.textures.addBase64('mabel', 'data:image/svg+xml;base64,' + btoa(mabelPainterSVG())); }
 }

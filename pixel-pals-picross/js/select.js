@@ -85,22 +85,22 @@ class SelectScene extends Phaser.Scene {
   makeCard(p, i, cx, cy, cw, ch, isSolved) {
     const c = this.add.container(cx, cy);
     const g = this.add.graphics();
-    const r = 16;
-    g.fillStyle(hex(THEME.shadow)).fillRoundedRect(-cw / 2, -ch / 2 + 4, cw, ch, r);
-    g.fillStyle(hex(THEME.card)).fillRoundedRect(-cw / 2, -ch / 2, cw, ch, r);
-    g.lineStyle(2, hex(THEME.cardEdge)).strokeRoundedRect(-cw / 2, -ch / 2, cw, ch, r);
     c.add(g);
-
+    // the gallery wall (Mr. Picky's glow-up): a solved picture hangs in a gold frame with a brass name plate;
+    // one still to find waits in a plain wooden frame (the old faint grid and "?") with a cream size card
     const { cols, rows } = puzzleSize(p);
     const area = cw * 0.7;
     const px = area / Math.max(cols, rows);
     const ax = -cols * px / 2, ay = -ch / 2 + cw * 0.12;
+    const fs = Math.max(11, Math.min(15, cw * 0.11));
     const art = this.add.graphics();
     if (isSolved) {
+      const t = Math.max(5, cw * 0.065), m = Math.max(3, cw * 0.03);
+      drawGoldFrame(g, ax - t - m, ay - t - m, cols * px + 2 * (t + m), rows * px + 2 * (t + m), t);
       drawPixelArt(art, p, ax, ay, px);
     } else {
-      // A faint empty grid with a question mark.
-      art.fillStyle(hex(THEME.band)).fillRoundedRect(ax - 3, ay - 3, cols * px + 6, rows * px + 6, 6);
+      const t = Math.max(5, cw * 0.065), m = Math.max(3, cw * 0.03);
+      drawWoodFrame(g, ax - t - m, ay - t - m, cols * px + 2 * (t + m), rows * px + 2 * (t + m), t);
       art.lineStyle(1, hex(THEME.grid), 1);
       for (let k = 0; k <= cols; k++) art.lineBetween(ax + k * px, ay, ax + k * px, ay + rows * px);
       for (let k = 0; k <= rows; k++) art.lineBetween(ax, ay + k * px, ax + cols * px, ay + k * px);
@@ -111,13 +111,15 @@ class SelectScene extends Phaser.Scene {
         .setOrigin(0.5).setAlpha(0.55));
     }
 
-    const labelY = ay + rows * px + (ch / 2 - (ay + rows * px)) / 2;
-    const fs = Math.max(11, Math.min(15, cw * 0.11));
+    const artBot = ay + rows * px + Math.max(5, cw * 0.065) + 3;
+    const labelY = artBot + (ch / 2 - artBot) / 2;
     const label = isSolved ? p.name : `${cols} × ${rows}`;
     const t = addText(this, 0, labelY, label, fs, isSolved ? THEME.ink : THEME.inkSoft, {
-      fontStyle: '600', align: 'center', wordWrap: { width: cw - 12 },
+      fontStyle: '600', align: 'center', wordWrap: { width: cw - 18 },
     }).setOrigin(0.5);
-    c.add(t);
+    const plate = this.add.graphics();
+    drawPlate(plate, 0, labelY, Math.min(cw - 6, t.width + 14), t.height + 6, isSolved);   // a brass plate or a cream size card
+    c.add([plate, t]);
 
     // Number badge.
     const badge = this.add.graphics();

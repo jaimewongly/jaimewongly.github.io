@@ -4,6 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#fdeccb">
+  <!-- iPhone home-screen app (and the App Store app): after the phone turns, WebKit can keep laying the page out at the
+       old width or height (the kitchen sits off-centre, cut off, or half empty). Setting the viewport tag again makes it
+       measure the screen afresh; then a resize tells the game to lay itself out again (the racer's fix, 2026-12-25). -->
+  <script>(function () {
+    var meta = document.querySelector('meta[name="viewport"]'); if (!meta) return;
+    var base = meta.getAttribute("content"), t = [];
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    window.__vpTruth = function () {   // the screen's own size the way it is held now (an iPhone app fills the screen)
+      var a = screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : typeof window.orientation === "number" ? window.orientation : null;
+      if (a == null) return null;
+      var s1 = Math.min(screen.width, screen.height), s2 = Math.max(screen.width, screen.height), land = Math.abs(a) % 180 === 90;
+      return land ? [s2, s1] : [s1, s2];
+    };
+    function kick() {
+      meta.setAttribute("content", base.replace(/,\s*maximum-scale=1/, "") + ", maximum-scale=1.0001");
+      setTimeout(function () { meta.setAttribute("content", base); }, 60);
+    }
+    function wrong() { var v = window.__vpTruth(), de = document.documentElement; return !!v && Math.min(screen.width, screen.height) < 600 && (Math.abs(de.clientWidth - v[0]) > 40); }
+    function turned() {
+      if (!ios) return;
+      kick();
+      t.forEach(clearTimeout);
+      t = [150, 400, 1000, 2000].map(function (ms) { return setTimeout(function () { if (wrong()) kick(); window.dispatchEvent(new Event("resize")); }, ms); });
+    }
+    addEventListener("orientationchange", turned);
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", turned);
+    addEventListener("pageshow", function () { if (ios && wrong()) turned(); });
+    if (ios) setTimeout(function () { if (wrong()) turned(); }, 300);
+  })();</script>
   <title>Sunny Slice Pizzeria</title>
   <meta name="description" content="A busy pizza-kitchen game. Customers line up, ovens beep, and you dash between dough, toppings and ovens to serve them all.">
   <meta property="og:type" content="website">
@@ -22,6 +51,8 @@
   <style>
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #fdeccb; }
     body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    /* the game fills the screen; its size is measured from this box, not from innerWidth (stale on iOS after a turn) */
+    #game { position: fixed; inset: 0; overflow: hidden; }
     #game canvas { display: block; touch-action: none; }
     #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #fdeccb; color: #7a4e32;
       flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
@@ -49,7 +80,7 @@
       #rotate .on-phone { display: none; }
       #rotate .on-pad { display: inline; }
     }
-    #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    #loading { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; text-align: center; padding: 20px; background: #fdeccb;
       font: 600 22px "Fredoka", "Trebuchet MS", sans-serif; color: #7a4e32; }
   </style>
 </head>
@@ -60,14 +91,14 @@
   <script src="../house/js/house-kit.js?v=20261224b"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <script src="js/core.js?v=20261225sides"></script>
-  <script src="js/data.js?v=20261225sides"></script>
-  <script src="js/pizza-art.js?v=20261225sides"></script>
-  <script src="js/pizza-cast.js?v=20261225sides"></script>
-  <script src="js/title.js?v=20261225sides"></script>
-  <script src="js/shop.js?v=20261225sides"></script>
-  <script src="js/rush.js?v=20261225sides"></script>
-  <script src="js/main.js?v=20261224buzz"></script>
+  <script src="js/core.js?v=20261225turn"></script>
+  <script src="js/data.js?v=20261225turn"></script>
+  <script src="js/pizza-art.js?v=20261225turn"></script>
+  <script src="js/pizza-cast.js?v=20261225turn"></script>
+  <script src="js/title.js?v=20261225turn"></script>
+  <script src="js/shop.js?v=20261225turn"></script>
+  <script src="js/rush.js?v=20261225turn"></script>
+  <script src="js/main.js?v=20261225turn"></script>
 <script>document.getElementById('rotatePhone').innerHTML = PIZZA_ART.sunny();</script>
 <script>if (/[?&]shot=/.test(location.search)) document.write('<script src="tools/shots.js"><\/script>');</script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

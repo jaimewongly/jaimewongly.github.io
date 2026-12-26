@@ -10,4 +10,4 @@ Play it at https://jaimewongly.github.io/cake-stacks/
 - 4×4, 5×5 and 6×6, Easy, Medium and Hard; every puzzle is generated and checked by a solver to have exactly one answer
 - Notes, Undo, Hint, Restart; progress saves on the device and it plays offline
 
-A café table: a butter awning, a lavender tablecloth with the customers' tags on its border, and sprinkles wallpaper. The cool board keeps the warm cakes easy to see, and pink on the board only ever means a mistake. Every picture is drawn in `js/art.js`, and the colours sit at the top of `css/style.css`.
+A bakery: a butter awning, a marble counter with a wooden rim and the customers' tags round its edge, little props in its corners (sprinkles jar, piping bag, whisk, cupcake), and a wall of drawn treats. The cakes have crumbly sponge, cream filling, dripping frosting, sprinkles and a cherry on a doily. The cool squares keep the warm cakes easy to see, and pink on the board only ever means a mistake. Every picture is drawn in `js/art.js`, and the colours sit at the top of `css/style.css`.

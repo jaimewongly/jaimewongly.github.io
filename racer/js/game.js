@@ -118,32 +118,60 @@
   const SP = {};
   const WORLD_W = { tree0: 1000, tree1: 1050, tree2: 950, bush: 900, flowers0: 1100, flowers1: 1100, flowers2: 1100, tulips: 520,
     beetle0: 560, beetle1: 560, beetle2: 560, chevL: 420, chevR: 420, hedge: 1150, windmill: 1700, gantry: 3200, stall: 1250, greenhouse: 1900, baba: 700 };
-  function bakeScenery() {
-    for (let i = 0; i < 3; i++) SP["tree" + i] = A.mips(A.tree(i));
+  // The bake is long (seconds on an older iPhone). Done in one go it held the page up: a phone turned during
+  // "Warming up the karts..." kept the old way round's layout, the card sat off in a corner and the race came up half
+  // blue until the bake let go (Jaime, 2026-12-25). So it now stops for breath between pieces: the page can lay itself out
+  // for the turn, the viewport fix and the re-measure get to run, and a frame is shown about every 40 ms.
+  let breathT = 0;
+  function breathe() {
+    const now = performance.now();
+    if (now - breathT < 40) return Promise.resolve();
+    return new Promise((r) => requestAnimationFrame(() => setTimeout(() => { breathT = performance.now(); fit(); r(); }, 0)));
+  }
+  async function bakeScenery() {
+    for (let i = 0; i < 3; i++) { SP["tree" + i] = A.mips(A.tree(i)); await breathe(); }
     SP.bush = A.mips(A.bush());
-    for (let i = 0; i < 3; i++) SP["flowers" + i] = A.mips(A.flowerBed(i + 1));
+    for (let i = 0; i < 3; i++) { SP["flowers" + i] = A.mips(A.flowerBed(i + 1)); await breathe(); }
     SP.tulips = A.mips(A.tulips());
     ["#8fd0c8", "#ff9a8f", "#c7a6f0"].forEach((c, i) => { SP["beetle" + i] = A.mips(A.beetleStatue(c)); });
+    await breathe();
     SP.chevL = A.mips(A.chevron(-1)); SP.chevR = A.mips(A.chevron(1));
     SP.hedge = A.mips(A.hedge());
+    await breathe();
     SP.windmill = A.mips(A.windmillTower()); SP.sails = A.windmillSails();
+    await breathe();
     SP.gantry = A.mips(A.gantry("Toot Toot Rally"));
-    SP.stall = A.mips(A.cupcakeStall()); SP.greenhouse = A.mips(A.greenhouse());
+    await breathe();
+    SP.stall = A.mips(A.cupcakeStall()); await breathe(); SP.greenhouse = A.mips(A.greenhouse());
+    await breathe();
     SP.cloud = A.cloud(); SP.parcel = A.mips(A.postBox());
     SP.pie = A.mips(A.pie()); SP.jelly = A.mips(A.jelly()); SP.fizz = A.mips(A.fizz()); SP.whistle = A.mips(A.whistle());
     SP.splat = A.mips(A.splat()); SP.star = A.sparkStar("#ffd45e"); SP.star2 = A.sparkStar("#ffad5c"); SP.star3 = A.sparkStar("#ff9fb2");
     SP.puff = A.puff(); SP.flag = A.flag();
+    await breathe();
     if (window.SCENE) SCENE.bake(SP, WORLD_W, T);   // the beauty layer: more scenery, the start arch, the sky (js/scenery.js)
+    await breathe();
     // Each world's own pictures are baked only while that world is raced (all of them at once was over 1 GB:
     // an iPhone closes the page). The garden's beauty layer and the shared art above stay baked.
     vividOn = !!(window.SCENE && SCENE.vividAll && !Q.has("soft"));
-    if (vividOn) SCENE.vividAll(SP);
+    if (vividOn) await vividSoftly(SP);
     for (const k in SP) markVivid(SP[k]);
     baked = true;
     // the menu card pictures: a real in-game view of each course at its showpiece spot, baked once into img/cards/
     // (racer/tools/card_shots.py; re-run it after an art pass). The old hand-drawn sketch (th.card) is only a fallback.
     for (const tr of TRACKS) CARD[tr.id] = `img/cards/${tr.id}.webp`;
+    await breathe();
     loadTheme(T.theme);   // the chosen track's world, ready for the menu and the race
+    await breathe();
+  }
+  // the colour lift, a few pictures at a time (it reads and writes every pixel)
+  async function vividSoftly(set) {
+    const keys = Object.keys(set);
+    for (let i = 0; i < keys.length; i += 4) {
+      const part = {}; keys.slice(i, i + 4).forEach((k) => { part[k] = set[k]; });
+      SCENE.vividAll(part);
+      await breathe();
+    }
   }
   // ---------- one world's pictures at a time ----------
   const WORLD_BAKE = { harbour: "SEASIDE", west: "WEST", fair: "FAIRGROUND", mountain: "MOUNTAIN", jungle: "JUNGLE", sky: "SKYWORLD", treetop: "TREETOP", pasta: "PASTA", dessert: "DESSERT", farm: "FARM", volcano: "VOLCANO", pirate: "PIRATE", blossom: "BLOSSOM", sea: "SEA", mine: "MINE", snow: "SNOWY", city: "TWINKLE", moon: "MOON", library: "LIBRARY" };
@@ -1216,6 +1244,7 @@
   let paused = false, auto = Q.has("auto") || Q.has("demo");
   function show(id) { document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.id !== id; }); document.body.dataset.screen = id || "race"; turnCheck(); }
   function startRace() {
+    fit(true);   // measure afresh at the start line, however the phone was held while loading
     SND.unlock();
     if (opts.steer === "tilt") askTilt();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // Space must drift, not press the button again
@@ -1332,6 +1361,8 @@
 
   // ---------- the loop: fixed 1/60 s steps, drawn every frame ----------
   let last = 0, acc = 0, perfN = 0, perfSum = 0;
+  const realNow = performance.now.bind(performance), sceneClock = { held: 0, at: 0 };
+  const sceneNow = () => realNow() - sceneClock.held - (sceneClock.at ? realNow() - sceneClock.at : 0);
   frame.n = 0;
   const api = { manual: false, stats: { got: 0, ow: 0 } };
   function frame(now) {
@@ -1342,7 +1373,11 @@
     if ((++frame.n & 31) === 0) fit();   // cheap: re-measure now and then, also on the menus and the results
     if (state === "menu" || state === "results" || !player) { if (player && state === "results") render(); return; }
     if (!paused) { acc += dt; let n = 0; while (acc >= DT && n++ < 6) { step(); acc -= DT; } if (n >= 6) acc = 0; }
-    render();
+    // paused: the whole view holds still. The scenery files animate from performance.now() (clouds, sails, water,
+    // critters), so while the road is drawn they read a clock that stops whenever the race is paused (Jaime, 2026-12-25)
+    if (paused && !sceneClock.at) sceneClock.at = realNow(); else if (!paused && sceneClock.at) { sceneClock.held += realNow() - sceneClock.at; sceneClock.at = 0; }
+    performance.now = sceneNow;
+    try { render(); } finally { performance.now = realNow; }
     engineSound();
     // quiet fallback for a slow phone: less sharpness if frames keep running long
     perfSum += performance.now() - t0; perfN++;
@@ -1380,10 +1415,13 @@
   async function boot() {
     fit(true); show("loading");
     try { await Promise.race([document.fonts.load("600 40px Fredoka"), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* the art falls back to a system font */ }
-    bakeScenery();
+    await bakeScenery();
     ["pie", "fizz", "jelly", "whistle"].forEach((k) => { itemIcons[k] = SP[k][0].toDataURL(); });
     await loadClose();
-    await Promise.all(FRIENDS.map(loadFriend).concat([loadBlimp(), window.TIEINS ? TIEINS.load(SP, WORLD_W).catch(() => {}) : null]));
+    // one friend at a time with a breath between (all at once ran as one long stretch with no frame: 4 s on a slow phone)
+    for (const f of FRIENDS) { await loadFriend(f); await breathe(); }
+    await loadBlimp(); await breathe();
+    if (window.TIEINS) { await TIEINS.load(SP, WORLD_W).catch(() => {}); await breathe(); }
     $("snd").checked = opts.sound !== false;
     refitSoon();   // the phone may have turned while the karts were warming up (the bake holds the page up)
     requestAnimationFrame(frame);
