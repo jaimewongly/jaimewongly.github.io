@@ -218,7 +218,7 @@ window.TBT_WIN = (() => {
     A(big, [{ translate: `${MX}px ${MY}px`, rotate: "-20deg" }, { translate: `${MX - 50}px ${MY - 80}px`, rotate: "-12deg", offset: 0.4 }, { translate: `${CX + 30}px ${CY + 30}px`, rotate: "8deg", offset: 0.75 }, { translate: `${CX}px ${CY + 6}px`, rotate: "0deg" }], TB, SWIM + 200, "ease-in-out");
     A(big, [{ scale: 0.15, opacity: 0 }, { scale: 0.4, opacity: 1, offset: 0.1 }, { scale: 1, opacity: 1 }], TB, SWIM + 200, "ease-out");
     // the crown comes up in a bubble, the bubble pops, the crown drops on with a bonk
-    const TCR = TB + SWIM + 250, RISE = 900, hx = CX, hy = CY + 6 - 0.26 * 128 - 13;   // the middle of the ball, resting on its top
+    const TCR = TB + SWIM + 250, RISE = 900, hx = CX + 0.17 * 128, hy = CY + 6 - 0.26 * 128 - 3;   // on the Rainbow Fish's head (he faces right, side-on), just in front of his back fin
     const cb = el("div", "position:absolute;left:0;top:0;width:54px;height:40px;margin:-20px 0 0 -27px", CROWN); inner.appendChild(cb);
     const bb = el("div", "position:absolute;left:0;top:0;margin:-39px 0 0 -39px", BUB(78)); inner.appendChild(bb);
     const path = [{ translate: `${MX}px ${MY - 10}px` }, { translate: `${MX + 60}px ${MY - 80}px`, offset: 0.35 }, { translate: `${hx + 40}px ${hy - 10}px`, offset: 0.7 }, { translate: `${hx}px ${hy - 34}px` }];
