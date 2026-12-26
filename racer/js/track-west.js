@@ -131,7 +131,7 @@
   P(at.home + 108, "wgwelcome", 0);                                      // the giant horseshoe arch into town
   P(at.flats + 50, "wgboot", 5.2);                                       // the Big Boot boot store
   P(at.bales + 60, "wgstand", -4.9); P(at.bales + 130, "wgstand", 4.9);  // the rodeo grandstands behind the arena fence
-  P(at.ranch + 75, "wgbarn", 4.6); P(at.mesa + 330, "wgbarn", -4.7);
+  P(at.ranch + 75, "wgbarn", 4.6); P(at.mesa + 330, "wgbarn", -4.7);   // brown log stables (no red barns)
   P(at.ranch + 15, "wgranch", -4.6); P(at.town2 + 70, "wgranch", -4.4);
   P(at.flats + 95, "wgchapel", -4.4); P(at.home + 55, "wgchapel", -4.4);
   P(at.climb + 50, "wgmine", -3.6); P(at.climb + 105, "wgmine", 3.6);

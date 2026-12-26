@@ -589,10 +589,10 @@ window.WEST = (() => {
 
   // ---------- Mr. Picky pass (2026-12-25): a love letter to the Wild West ----------
   // Two more hero pieces you drive under (the RODEO GATE on the ranch straight, the giant HORSESHOE welcome arch into
-  // town), the BIG BOOT roadside boot store, and a fuller midground: a red barn with its weathervane, a log ranch house
+  // town), the BIG BOOT roadside boot store, and a fuller midground: brown log stables with weathervanes, a log ranch house
   // with chimney smoke, the rodeo grandstand with flags, a little chapel with its bell, the Lucky Strike mine with an ore
   // cart of gold, oil-lantern posts that glow, cactus gardens in bloom, more windmill pumps. All new keys start "wg".
-  const STEEL = "#c9d2d8", IRON = "#8d97a0", STONE = "#e8d2b0", STONED = "#cdb08a", TEAD = "#3f9e90", BARN = "#e0604e", BARND = "#c24c3d";
+  const STEEL = "#c9d2d8", IRON = "#8d97a0", STONE = "#e8d2b0", STONED = "#cdb08a", TEAD = "#3f9e90";
   // wood grain: soft wavy lines along a plank (x, y, w, h), and a knot or two
   function grain(g, x, y, w, h, k, vert) {
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.strokeStyle = "rgba(122,78,50,.28)"; g.lineWidth = Math.max(1.5, Math.min(w, h) * 0.05);
@@ -770,27 +770,40 @@ window.WEST = (() => {
   }
   function rowelArt() { return bake(140, 140, (g) => { g.translate(70, 70); A.star(g, 0, 0, 62, 22); fs(g, STEEL, 5); circ(g, 0, 0, 14); fs(g, GOLD, 4); }); }
 
-  // a red barn: a gambrel roof with shingle rows, white trim, the big X doors, the hayloft with hay, a round window; the
-  // weathervane on top turns (live). 720 x 640, 2700 world.
-  const BN = { w: 720, h: 640, vane: [360, 70] };
-  function barn() {
+  // a brown log stable (Jaime: no red barns, ever): honey-wood lap boards on a stone footing, a timber frame, a low
+  // cedar-shingle gable with a scalloped barge board, two arched brown half doors, a hay loft window, a lantern; the
+  // weathervane on the ridge turns (live). 720 x 640, 2700 world.
+  const BN = { w: 720, h: 640, vane: [360, 92] };
+  const HONEY = "#e6b77a", CEDAR = "#9a6a48", CEDARD = "#7f5438";
+  function stable() {
     return bake(BN.w, BN.h, (g) => {
       shadow(g, 360, 628, 340, 12);
-      const body = () => { g.beginPath(); g.moveTo(80, 620); g.lineTo(80, 300); g.lineTo(150, 180); g.lineTo(360, 110); g.lineTo(570, 180); g.lineTo(640, 300); g.lineTo(640, 620); g.closePath(); };
-      body(); g.fillStyle = BARN; g.fill(); g.save(); body(); g.clip();
-      g.strokeStyle = "rgba(122,40,30,.28)"; g.lineWidth = 4; for (let y = 140; y < 620; y += 30) { g.beginPath(); g.moveTo(80, y); g.lineTo(640, y); g.stroke(); for (let x = 100 + ((y / 30) % 3) * 60; x < 640; x += 180) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 30); g.stroke(); } }
+      const body = () => { g.beginPath(); g.moveTo(70, 610); g.lineTo(70, 300); g.lineTo(360, 150); g.lineTo(650, 300); g.lineTo(650, 610); g.closePath(); };
+      body(); g.fillStyle = HONEY; g.fill(); g.save(); body(); g.clip();
+      for (let y = 150; y < 610; y += 34) { g.fillStyle = "rgba(150,95,50,.22)"; g.fillRect(70, y + 26, 580, 8); g.fillStyle = "rgba(255,240,210,.22)"; g.fillRect(70, y, 580, 6); }   // lap boards (each board's shadowed lower lip)
+      grain(g, 80, 320, 560, 280, 4);
       g.restore(); body(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
-      // the roof
-      for (const [d, x0] of [[-1, 360], [1, 360]]) { g.beginPath(); g.moveTo(x0, 92); g.lineTo(x0 + d * 228, 168); g.lineTo(x0 + d * 304, 300); g.lineTo(x0 + d * 278, 312); g.lineTo(x0 + d * 210, 196); g.lineTo(x0, 130); g.closePath(); fs(g, "#7a5545", 7); }
-      g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 4; for (const d of [-1, 1]) for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(360 + d * k * 60, 92 + k * 20 + 14); g.lineTo(360 + d * (k * 60 + 30), 102 + k * 20 + 14); g.stroke(); }
-      // trim, doors and hayloft
-      rr(g, 220, 400, 280, 220, 6); fs(g, CREAM, 7); for (const x of [224, 362]) { rr(g, x, 406, 134, 210, 4); fs(g, BARND, 5); g.beginPath(); g.moveTo(x + 8, 412); g.lineTo(x + 126, 610); g.moveTo(x + 126, 412); g.lineTo(x + 8, 610); g.strokeStyle = CREAM; g.lineWidth = 14; g.stroke(); g.strokeStyle = O; g.lineWidth = 3; }
-      rr(g, 290, 220, 140, 120, 8); fs(g, CREAM, 6); rr(g, 302, 232, 116, 96, 4); fs(g, "#7a4e3a", 5);
-      for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(306 + k * 20, 330); g.quadraticCurveTo(312 + k * 20, 296, 300 + k * 20 + (k % 2 ? 14 : -6), 286); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#f6d27e"; g.lineWidth = 4; g.stroke(); }
-      for (const x of [140, 580]) { rr(g, x - 34, 420, 68, 84, 6); fs(g, "#ffe39a", 6); g.beginPath(); g.moveTo(x, 420); g.lineTo(x, 504); g.moveTo(x - 34, 462); g.lineTo(x + 34, 462); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
-      circ(g, 360, 170, 26); fs(g, "#ffe39a", 5);
-      rr(g, 354, 50, 12, 64, 4); fs(g, IRON, 4);
-      baleAt(g, 40, 560, 110, 66); baleAt(g, 600, 560, 110, 66); horseshoe(g, 360, 380, 22, 10, true, 3);
+      rr(g, 50, 600, 620, 30, 8); fs(g, STONE, 6); for (let x = 60; x < 660; x += 56) { rr(g, x, 604, 48, 22, 8); g.strokeStyle = STONED; g.lineWidth = 3; g.stroke(); }
+      for (const x of [62, 642]) { rr(g, x - 14, 290, 28, 320, 6); fs(g, CEDAR, 6); }   // the timber frame
+      rr(g, 60, 300, 600, 24, 6); fs(g, CEDAR, 6);
+      // the low gable roof: cedar shingles, a scalloped barge board
+      const roof = () => { g.beginPath(); g.moveTo(360, 110); g.lineTo(700, 312); g.lineTo(676, 336); g.lineTo(360, 156); g.lineTo(44, 336); g.lineTo(20, 312); g.closePath(); };
+      roof(); g.fillStyle = CEDAR; g.fill(); g.save(); roof(); g.clip(); for (let y = 100; y < 340; y += 22) for (let x = (y / 22) % 2 ? 0 : 20; x < 720; x += 40) { g.beginPath(); g.arc(x, y + 20, 20, 0, Math.PI); g.strokeStyle = CEDARD; g.lineWidth = 3; g.stroke(); } g.restore(); roof(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      for (let k = 0; k < 9; k++) for (const d of [-1, 1]) { const q = (k + 0.5) / 9, x = 360 + d * q * 310, y = 158 + q * 176; g.beginPath(); g.arc(x, y + 6, 10, 0, Math.PI); g.fillStyle = CEDARD; g.fill(); }
+      // the hay loft window
+      rr(g, 310, 196, 100, 84, 10); fs(g, CEDAR, 6); rr(g, 322, 208, 76, 62, 6); fs(g, "#6a4632", 4);
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(328 + k * 20, 270); g.quadraticCurveTo(332 + k * 20, 244, 324 + k * 20 + (k % 2 ? 12 : -4), 236); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = "#f6d27e"; g.lineWidth = 3.5; g.stroke(); }
+      // two arched half doors (split across the middle, like a stable's), brown, with iron hinges
+      for (const x of [200, 380]) {
+        g.beginPath(); g.moveTo(x, 600); g.lineTo(x, 430); g.arc(x + 70, 430, 70, Math.PI, 0); g.lineTo(x + 140, 600); g.closePath(); fs(g, CEDAR, 7);
+        g.save(); g.clip(); g.strokeStyle = CEDARD; g.lineWidth = 4; for (let xx = x + 28; xx < x + 140; xx += 28) { g.beginPath(); g.moveTo(xx, 350); g.lineTo(xx, 600); g.stroke(); } g.restore();
+        rr(g, x - 4, 494, 148, 16, 5); fs(g, WOODD, 4);
+        for (const y of [452, 560]) { rr(g, x + 8, y, 40, 10, 4); fs(g, IRON, 3); }
+      }
+      horseshoe(g, 360, 342, 22, 10, true, 3);
+      g.beginPath(); g.moveTo(600, 360); g.lineTo(600, 388); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); hurricane(g, 600, 416, 40, 4);
+      baleAt(g, 30, 550, 110, 66); baleAt(g, 590, 550, 110, 66);
+      rr(g, 354, 72, 12, 44, 4); fs(g, IRON, 4);
     }, 1.1);
   }
   function vaneArt() { return bake(200, 80, (g) => { g.beginPath(); g.moveTo(20, 40); g.lineTo(170, 40); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = IRON; g.lineWidth = 5; g.stroke(); g.beginPath(); g.moveTo(190, 40); g.lineTo(160, 22); g.lineTo(160, 58); g.closePath(); fs(g, IRON, 4); g.beginPath(); g.moveTo(20, 40); g.lineTo(46, 14); g.lineTo(62, 14); g.lineTo(44, 40); g.lineTo(62, 66); g.lineTo(46, 66); g.closePath(); fs(g, GOLD, 4); A.star(g, 100, 40, 20, 8); fs(g, GOLDL, 4); }); }
@@ -1427,7 +1440,7 @@ window.WEST = (() => {
       stack: 760, pump: 1050, trestle: 4600, xsig: 560, bpost: 330, brail: 1150, weedfar: 480 });
     // (Mr. Picky) the new pieces
     SP.wgrodeo = M(rodeoGate()); SP.wghowdy = M(howdyBoard()); SP.wgwelcome = M(welcomeArch()); SP.wgwboard = M(welcomeBoard());
-    SP.wgboot = M(bigBoot()); SP.wgrowel = M(rowelArt()); SP.wgbarn = M(barn()); SP.wgvane = M(vaneArt()); SP.wgranch = M(ranchHouse());
+    SP.wgboot = M(bigBoot()); SP.wgrowel = M(rowelArt()); SP.wgbarn = M(stable()); SP.wgvane = M(vaneArt()); SP.wgranch = M(ranchHouse());
     SP.wgstand = M(grandstand()); SP.wgchapel = M(chapel()); SP.wgmine = M(mine()); SP.wglamp = M(lampPost()); SP.wghl = M(hlantArt());
     SP.wgcacti0 = M(cactusGarden(0)); SP.wgcacti1 = M(cactusGarden(1));
     SP.wgpen = [0, 1, 2].map((f) => M(window.SCENE.kit.pennant(TEAL, f)));
