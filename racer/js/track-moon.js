@@ -325,6 +325,7 @@
   // dice, so nothing else moves)
   {
     const L = at.approach - at.rings, TP = 44;
+    for (let i = at.rings - 50; i < at.rings; i++) seg(i).ringIn = 1.3 + (at.rings - i) * 0.5;   // (round 6) the ring's disc beside the ribbon as it joins the ring, its edge sweeping in
     for (let i = at.rings; i < at.approach; i++) {
       const j = i - at.rings, e = Math.min(j, L - 1 - j), q = Math.min(1, e / TP), U = 2.4 + 34 * Math.pow(1 - (q * q * (3 - 2 * q)), 2);
       const sg = seg(i); sg.pU = U;
