@@ -380,11 +380,9 @@
   const SH = (o = .1) => `fill="#3a2a1a" opacity="${o}"`;
   const leaf = (x, y, a, k, c) => `<path d="M0,0 C${3 * k},${-5 * k} ${9 * k},${-5 * k} ${12 * k},0 C${9 * k},${4 * k} ${3 * k},${4 * k} 0,0Z" fill="${c}" transform="translate(${x} ${y}) rotate(${a})"/>`;
   // a trailing vine: leaves along a gentle curve from (x, y) down by len
-  const vine = (x, y, len, side = 1, cols = ["#4f7a45", "#6e9a52", "#5d8a50"]) => {
-    let s = `<path d="M${x},${y} C${x + side * 10},${y + len * .35} ${x - side * 6},${y + len * .7} ${x + side * 4},${y + len}" fill="none" stroke="#4f7a45" stroke-width="1.4"/>`;
-    for (let i = 1; i <= Math.floor(len / 9); i++) { const t = i / Math.floor(len / 9), yy = y + len * t, xx = x + side * (10 * Math.sin(t * 3.1)) * .6; s += leaf(xx, yy, (i % 2 ? 30 : 150) + side * 10, .8, cols[i % 3]); }
-    return s;
-  };
+  // trailing stems: the rooms base's refined ivy (COZY_ROOMS.refined, REFINED.md's greens)
+  const vine = (x, y, len, side = 1) => R.refined.ivy({ x, y, len, dir: side, leaves: Math.max(4, Math.round(len / 10)) });
+
   const potPlant = (x, y, k, pot = "#b87048") => `<path d="M${x - 11 * k},${y - 16 * k} L${x - 8 * k},${y} H${x + 8 * k} L${x + 11 * k},${y - 16 * k}Z" fill="${pot}" ${LS(1.6)}/><rect x="${x - 12 * k}" y="${y - 19 * k}" width="${24 * k}" height="${5 * k}" rx="1.5" fill="${pot}" ${LS(1.4)}/>` +
     [[-8, -30, -120], [-2, -36, -95], [5, -33, -70], [9, -26, -40], [-11, -24, -150], [1, -28, -88]].map(([dx, dy, a], i) => leaf(x + dx * k, y + dy * k + 8 * k, a, 1.05 * k, ["#4f7a45", "#6e9a52", "#5d8a50"][i % 3])).join("");
   // a picture frame with a little scene
@@ -434,8 +432,7 @@
       `<g class="${anim(api, "bq-stir2")}"><path d="M174,52 C176,110 168,150 152,186 C158,220 164,250 170,286 H180 C184,220 180,120 180,52Z" fill="url(#${cur})" ${LS(1.8)}/><path d="M172,70 C172,110 166,150 158,186" fill="none" stroke="#c9b48c" stroke-width="1.6"/></g>` +
       `<path d="M24,184 C30,180 38,182 40,190 M162,184 C156,180 148,182 146,190" fill="none" stroke="#b8643e" stroke-width="3.4" stroke-linecap="round"/>`;
     // the hanging plant from the beam, spilling down past the window
-    s += `<path d="M132,16 V44 M126,16 L132,44 L138,16" fill="none" stroke="#8a5a3a" stroke-width="1.2"/><path d="M120,44 H144 L140,58 H124Z" fill="#b87048" ${LS(1.6)}/>` +
-      vine(124, 54, 90, -1) + vine(140, 54, 70, 1) + vine(132, 56, 50, 1) + [-8, 0, 8].map((d) => leaf(132 + d, 46, -90 + d * 6, 1, "#5d8a50")).join("");
+    s += R.refined.hangingBasket({ x: 132, y: 44, len: 90, top: 16 });
     // the sill: Sunny Stacks' letter tiles, a mug left there, a tiny pot
     s += `<rect x="16" y="276" width="154" height="9" rx="2" fill="#d8a874" ${LS(1.8)}/><rect x="16" y="285" width="154" height="5" fill="#a8743f"/>`;
     ["R", "E", "A", "D"].forEach((L, i) => {
@@ -455,7 +452,7 @@
       `<path d="M128,276 C136,268 146,268 152,272 C158,268 168,268 176,276 L174,279 C166,274 158,274 152,278 C146,274 138,274 130,279Z" fill="#f5ecd6" ${LS(1.3)}/>`;
 
     // ---- the light shaft from the window to a sunlit patch on the floor (it drifts a little) ----
-    s += `<g class="${anim(api, "bq-shaft")}"><path d="M44,168 L146,122 L300,500 L150,540Z" fill="#fff3d6" opacity=".2"/><ellipse cx="222" cy="520" rx="96" ry="24" fill="#fff3d6" opacity=".26"/></g>`;
+    s += R.refined.lightShaft({ win: { x: 40, y: 120, w: 106, h: 50 }, patch: { x: 150, y: 500, w: 150, h: 46, skew: 26 }, reduced: api.reduced, shaft: .2, glow: .26 });
 
     // ---- the bookshelf: a deep case with a lit side, Four's Company's books, things on its shelves ----
     const SX = 266, SW = 118, TOP = 34;
@@ -559,9 +556,9 @@
     }
     return refine(rug(id, cx, cy, rx, ry));
   }
-  const STYLE2 = `<style>.rm-anim.bq-shaft{animation:bq-shaft 11s ease-in-out infinite}.rm-anim.bq-stir{animation:bq-stir 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}` +
+  const STYLE2 = `<style>.rm-anim.bq-stir{animation:bq-stir 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}` +
     `.rm-anim.bq-stir2{animation:bq-stir 8s ease-in-out -3s infinite;transform-box:fill-box;transform-origin:50% 0}` +
-    `@keyframes bq-shaft{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}@keyframes bq-stir{0%,100%{transform:skewX(0)}50%{transform:skewX(1.2deg)}}</style>`;
+    `@keyframes bq-stir{0%,100%{transform:skewX(0)}50%{transform:skewX(1.2deg)}}</style>`;
 
   // ---------- the activity: make your own cup of tea (Jaime: "pick your tea... very nice tea tints that actually look like
   // meaningful teas... add cream if you want to, or sugar... lemon and mint... pick your teacup"). The finished cup sits on
