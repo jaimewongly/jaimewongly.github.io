@@ -1145,8 +1145,8 @@ window.DESSERT = (() => {
     DPRn = DPR;
     if (k.startsWith("dp_bits")) { if (ww > 7) draw(SP[k], sx, sy, ww, clip); return true; }   // far off they'd be specks: skip them
     if (k === "dhang" || k === "danchor" || k === "dtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
-    if (k === "dp_arch") {   // the donut arch over the road: easing in from the haze, its cherry twinkling, out as you pass through
-      const a = Math.min(KIT().fade(sp), nearFade(sp, 1, 6)); if (a <= 0) return true;
+    if (k === "dp_arch") {   // the donut arch over the road: easing in from the haze, its cherry twinkling; solid all the way as you drive under it (no see-through fade near you)
+      const a = KIT().fade(sp); if (a <= 0) return true;
       g.globalAlpha = a; draw(SP["dp_arch" + (sp.v || 0)], sx, sy, ww, clip);
       const tw = SP.dtw, u = ww / DA.w, top = sy - ww * DA.h / DA.w;
       if (tw && ww > 60 && top < clip) { const cl = KIT().clipTo(g, clip); for (let j = 0; j < 3; j++) { const q = Math.sin(t * 1.9 + j * 2.1 + (sp.ph || 0)); if (q < 0.5) continue; const r = (40 + 70 * (q - 0.5)) * u, ang = Math.PI * (1.15 + j * 0.33); g.drawImage(tw, sx + Math.cos(ang) * (DA.R - 80) * u - r, top + (DA.cy + Math.sin(ang) * (DA.R - 80)) * u - r, r * 2, r * 2); } if (cl) g.restore(); }
