@@ -47,11 +47,11 @@ class TitleScene extends Phaser.Scene {
   // The street: the pizzeria's plaster wall edge to edge, and the pavement the friends stand on.
   drawStreet(floor) {
     const v = this.view, A = PIZZA_ART.C, g = this.add.graphics(), x0 = v.x - 4, x1 = v.x + v.w + 4, bot = v.y + v.h + 4;
-    g.fillStyle(0xfbe3bc).fillRect(x0, v.y - 4, x1 - x0, floor - v.y + 4);
+    g.fillStyle(0xa9d0a0).fillRect(x0, v.y - 4, x1 - x0, floor - v.y + 4);
     // the pavement: big slabs, and the kerb
-    g.fillStyle(0xeedcc0).fillRect(x0, floor, x1 - x0, bot - floor);
-    g.fillStyle(0xe2cba8).fillRect(x0, floor, x1 - x0, 10);
-    g.lineStyle(2.5, 0xdcc29c);
+    g.fillStyle(0xd2a676).fillRect(x0, floor, x1 - x0, bot - floor);
+    g.fillStyle(0xbf8f62).fillRect(x0, floor, x1 - x0, 10);
+    g.lineStyle(2.5, 0xb48357);
     for (let x = Math.floor(x0 / 120) * 120; x < x1; x += 120) g.lineBetween(x, floor + 10, x - 20, bot);
     for (let y = floor + 62; y < bot; y += 70) g.lineBetween(x0, y, x1, y);
     g.lineStyle(LINE, OLN).lineBetween(x0, floor, x1, floor);
@@ -82,7 +82,7 @@ class TitleScene extends Phaser.Scene {
     if (!CALM) this.tweens.add({ targets: chef, y: chef.y - 6, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     // their shadows on the pavement
     const fl = this.add.graphics().setDepth(0.5);
-    fl.fillStyle(0xd9c09a, 0.7);
+    fl.fillStyle(0x9c6d45, 0.45);
     [[0, 150], [-196, 104], [196, 104]].forEach(([dx, rw]) => fl.fillEllipse(cx + dx, floor + 4, rw, 22));
     // the shop sign
     const lx = portrait ? W / 2 : 900, ly = portrait ? 800 : 214;

@@ -8,8 +8,8 @@ const FONT = '"Fredoka", "Trebuchet MS", "Segoe UI", sans-serif';
 
 // The arcade's house colours: one warm brown outline, cream cards, calm warm fills.
 const THEME = {
-  bg: '#fdeccb',
-  dot: '#f8dfb3',
+  bg: '#cfe6c6',
+  dot: '#bcdcb1',
   ink: '#7a4e32',
   inkSoft: '#a98263',
   ol: '#7a4e32',

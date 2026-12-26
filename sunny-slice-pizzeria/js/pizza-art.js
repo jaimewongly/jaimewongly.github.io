@@ -15,16 +15,16 @@ const PIZZA_ART = {};
   const OL = '#7a4e32';
   const C = PIZZA_ART.C = {
     ol: OL, cream: '#fffaf3', paper: '#fff4e3', ledge: '#dfd2b6', sand: '#f3e2c6',
-    wall: '#fdeccb', wallBand: '#fff6e4', tileLine: '#ecd4a6',
-    floor: '#f9e4cb', floorLine: '#f2d8ba',
-    wood: '#e8b77e', woodDark: '#c99560', woodLight: '#f9dfb0',
+    wall: '#9fcb9b', wallBand: '#e4f1dc', tileLine: '#b8d9b0',
+    floor: '#b9845a', floorLine: '#a3714b',
+    wood: '#d99a5c', woodDark: '#a86c3a', woodLight: '#f0c48a',
     tomato: '#e5534b', tomatoDark: '#c9433c', coral: '#ee8079', coralLight: '#f8b3a6',
     green: '#9bd583', greenDark: '#7cc46a', greenInk: '#3d6b33', basil: '#6fbf73',
     mint: '#8fd3bd', mintDark: '#72bea5', mintLight: '#c9eadd',
     butter: '#ffd166', butterDark: '#eeb23c', sky: '#9cc9ea', skyDark: '#7fb0d6',
     crustRaw: '#f8e8c8', crust: '#e9b36b', crustDark: '#d1924a',
     sauceRaw: '#ef8f72', sauce: '#e0583f', cheeseRaw: '#fff3c9', cheese: '#ffd466', cheeseSpot: '#f4ad4c',
-    blush: '#ffb0c0', rug: '#cfe3bf', rugDark: '#aacd97',
+    blush: '#ffb0c0', rug: '#f2c4a0', rugDark: '#e0a37c',
   };
   let n = 0;
   const uid = (p) => 'ss-' + p + (++n);

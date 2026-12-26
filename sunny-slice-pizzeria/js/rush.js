@@ -286,7 +286,7 @@ class RushScene extends Phaser.Scene {
     g.fillStyle(hex(A.wood)).fillRect(COUNTER_X, WALL_Y + 20, SIDE_X - COUNTER_X, 32);
     g.lineStyle(3, hex(A.woodDark)).lineBetween(COUNTER_X, WALL_Y + 20, SIDE_X, WALL_Y + 20);
     // ...and round the corner, the dough counter down the right side: its top, a ledge and a darker front panel
-    g.fillStyle(0xf3d6a6).fillRect(SIDE_X, WALL_Y + 20, x1 - SIDE_X, bottom - WALL_Y - 20);
+    g.fillStyle(0xe6b47a).fillRect(SIDE_X, WALL_Y + 20, x1 - SIDE_X, bottom - WALL_Y - 20);
     g.fillStyle(hex(A.wood)).fillRect(SIDE_X - 7, WALL_Y + 52, 7, bottom - WALL_Y - 52);
     g.lineStyle(LINE, OLN).lineBetween(x0, WALL_Y, x1, WALL_Y).lineBetween(COUNTER_X, WALL_Y + 52, SIDE_X - 7, WALL_Y + 52)
       .lineBetween(COUNTER_X, WALL_Y, COUNTER_X, WALL_Y + 52).lineBetween(SIDE_X - 7, WALL_Y + 52, SIDE_X - 7, bottom);
@@ -1482,8 +1482,8 @@ class RushScene extends Phaser.Scene {
       this.showO = null; later.forEach(e => e.remove(false)); tw.forEach(t => t.stop()); o.destroy();
     };
     const g = this.add.graphics();
-    g.fillStyle(0xfdeccb, 0.96).fillRect(v.x - 10 - ox, v.y - 10 - oy, v.w + 20, v.h + 20);
-    g.fillStyle(0xf8e2c8).fillRect(v.x - 10 - ox, 560, v.w + 20, v.h);
+    g.fillStyle(0xcfe6c6, 0.96).fillRect(v.x - 10 - ox, v.y - 10 - oy, v.w + 20, v.h + 20);
+    g.fillStyle(0xc99a6e).fillRect(v.x - 10 - ox, 560, v.w + 20, v.h);
     g.lineStyle(LINE, OLN).lineBetween(v.x - 10 - ox, 560, v.x + v.w + 10 - ox, 560);
     const zone = this.add.zone(640, 360, v.w + 40, v.h + 40).setInteractive();
     zone.on('pointerdown', (p, lx, ly, ev) => ev.stopPropagation());

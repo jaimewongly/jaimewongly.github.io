@@ -42,7 +42,7 @@ class ShopScene extends Phaser.Scene {
     const v = this.view, A = PIZZA_ART.C, g = this.add.graphics(), x0 = v.x - 4, x1 = v.x + v.w + 4, bot = v.y + v.h + 4;
     g.fillStyle(hex(A.wall)).fillRect(x0, v.y - 4, x1 - x0, bot - v.y + 4);
     // plaster flecks
-    g.fillStyle(0xf8dfb3);
+    g.fillStyle(0xb2d6ab);
     for (let i = 0; i < 70; i++) { const fx = x0 + ((i * 397) % 1000) / 1000 * (x1 - x0), fy = v.y + ((i * 613) % 1000) / 1000 * (v.h); g.fillCircle(fx, fy, 3 + (i % 3)); }
     // the wainscot along the bottom: a rail and offset tiles
     const wy = bot - (this.portrait ? 120 : 70);
