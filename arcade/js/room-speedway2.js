@@ -558,7 +558,24 @@
   const radioTile = (o) => radio(o, 40, 66, 1.05);
   const cornerTile = (o, api) => `<g transform="translate(40 76) scale(.52) translate(-40 -590)">${corner(o.id, 40, 590, PAINTS[0], api)}</g>`;
 
+  // the room's music (room-music.js plays it; Jaime 2026-12-27: "add some music to all of the special rooms"):
+  // an easygoing ukulele shuffle with someone whistling the tune, a soft bass and a shaker.
+  // G major, 4/4 at 92, swung; about 2 minutes
+  const MUSIC = {
+    bpm: 92, meter: 4, swing: 0.63, level: 0.47, echo: [1.2, 0.16], accLo: 48, pattern: "shuffle4",
+    inst: { lead: "whistle", alt: "uke", acc: "uke", bass: "bass" }, mix: { acc: 0.5, bass: 0.75 },
+    sections: {
+      A: { chords: "G G C G A7 D7 G,E7 A7,D7",
+        tune: "B4:0.5 D5:0.5 G5:1.5 E5:0.5 D5:1 | B4:1 A4:0.5 G4:1.5 r:1 | E5:0.5 G5:0.5 E5:1 C5:1 E5:1 | D5:3 r:1 | C#5:0.5 E5:0.5 A5:1.5 G5:0.5 E5:1 | F#5:1 D5:1 C5:1 A4:1 | B4:1 G4:1 G#4:1 B4:1 | A4:2 F#4:1 r:1" },
+      A2: { chords: "G G C G A7 D7 A7,D7 G",
+        tune: "B4:0.5 D5:0.5 G5:1.5 E5:0.5 D5:1 | B4:1 A4:0.5 G4:1.5 r:1 | E5:0.5 G5:0.5 E5:1 C5:1 E5:1 | D5:3 r:1 | C#5:0.5 E5:0.5 A5:1.5 G5:0.5 E5:1 | F#5:1 D5:1 C5:1 A4:1 | C#5:1 A4:1 C5:1 A4:1 | G4:2 r:2" },
+      B: { chords: "C C G E7 A7 D7 G D7",
+        tune: "G5:1.5 E5:0.5 C5:1 E5:1 | G5:2 A5:1 G5:1 | D5:1.5 B4:0.5 G4:2 | G#4:1 B4:1 D5:1 E5:1 | C#5:1.5 E5:0.5 A5:2 | F#5:1 E5:0.5 D5:0.5 C5:2 | B4:1 D5:1 G5:1 D5:1 | A4:2 r:2" },
+    },
+    form: [{ s: "A", shaker: true }, { s: "A2", shaker: true }, { s: "B", shaker: true }, { s: "A2", lead: "alt" }, { s: "B", shaker: true }, { s: "A2", shaker: true }],
+  };
   R.add({
+    music: MUSIC,
     id: "speedway2", title: "The Garage", sub: "at the Speedway", building: "speedway", view: [W, H], mark: MARK, needs: ["plush"],
     slots: [
       { id: "paint", label: "Kart", options: PAINTS, tile: paintTile, pickTitle: "Pick your kart's paint" },

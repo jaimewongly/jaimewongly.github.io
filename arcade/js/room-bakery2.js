@@ -1020,7 +1020,22 @@
     `<rect x="11" y="22" width="38" height="20" rx="1" fill="#efe4cc" ${S(1.8)}/><path d="M25,42 V30 H35 V42" fill="#8a5a3a" ${S(1.6)}/><rect x="14" y="27" width="8" height="8" fill="#cfe3e6" ${S(1.4)}/><rect x="38" y="27" width="8" height="8" fill="#cfe3e6" ${S(1.4)}/>` +
     `<path d="M11,22 C15,26 19,26 23,22 C27,26 33,26 37,22 C41,26 45,26 49,22" fill="#c98478" ${S(1.4)}/><rect x="38" y="2" width="6" height="9" fill="#8a5a3a" ${S(1.4)}/></svg>`;
 
+  // the room's music (room-music.js plays it; Jaime 2026-12-27: "add some music to all of the special rooms"):
+  // a bouncy pizzicato with a glockenspiel tune, like a kitchen clock ticking along.
+  // F major, 4/4 at 100; about 2 minutes
+  const MUSIC = {
+    bpm: 100, meter: 4, level: 0.64, echo: [1.2, 0.16], accLo: 48, pattern: "pizz4",
+    inst: { lead: "glock", alt: "pizz", acc: "pizz", bass: "pizz" }, mix: { acc: 0.45, bass: 0.7 },
+    sections: {
+      A: { chords: "F Dm Bb C7 F Dm Gm7,C7 F",
+        tune: "C5:0.5 F5:0.5 A5:0.5 F5:0.5 C6:1 A5:1 | D5:0.5 F5:0.5 A5:1 F5:1 r:1 | Bb4:0.5 D5:0.5 F5:0.5 D5:0.5 Bb5:1 F5:1 | G5:1 E5:1 C5:1 r:1 | A5:0.5 G5:0.5 F5:0.5 G5:0.5 A5:1 C6:1 | D6:1 A5:1 F5:1 r:1 | Bb5:1 G5:1 E5:1 C5:1 | F5:2 r:2" },
+      B: { chords: "Bb F C7 F Bb F G7 C7",
+        tune: "D6:0.5 C6:0.5 Bb5:1 F5:1 D5:1 | C6:0.5 A5:0.5 F5:1 C5:1 r:1 | E5:0.5 G5:0.5 Bb5:1 G5:0.5 E5:0.5 C5:1 | A5:2 r:2 | F5:0.5 Bb5:0.5 D6:1 Bb5:1 F5:1 | A5:0.5 C6:0.5 A5:1 F5:1 r:1 | B5:0.5 G5:0.5 D5:0.5 F5:0.5 B4:1 D5:1 | C5:1 E5:1 G5:1 r:1" },
+    },
+    form: [{ s: "A" }, { s: "A", lead: "alt" }, { s: "B" }, { s: "A" }, { s: "B", lead: "alt" }, { s: "A" }],
+  };
   R.add({
+    music: MUSIC,
     id: ROOM, title: "The Bakery", sub: "in the back kitchen", building: "bakery", view: [W, H], mark: MARK, needs: ["cupcakes", "plush", "ffart"],
     scripts: ["../cake-stacks/js/art.js?v=20261226rooms2", "../cake-stacks/js/candle.js?v=20261224thud"],
     slots: [

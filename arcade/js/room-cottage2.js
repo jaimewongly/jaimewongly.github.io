@@ -649,7 +649,24 @@
   const hamsterTile = (o) => hamster(o, 40, 66, 62);
   const cornerTile = (o) => `<g transform="translate(40 74) scale(${o.id === "fern" ? .82 : .95}) translate(-40 -74)">${mute(corner(o.id, o.id === "yarn" ? 46 : 40, 74))}</g>`;
 
+  // the room's music (room-music.js plays it; Jaime 2026-12-27: "add some music to all of the special rooms"):
+  // a soft lullaby on a felt piano, with quiet strings joining the second half.
+  // F major, 3/4 at 58; A, its second tune, B; about 2.5 minutes
+  const MUSIC = {
+    bpm: 58, meter: 3, level: 0.62, echo: [1.5, 0.2], accLo: 48, pattern: "lull3",
+    inst: { lead: "felt", acc: "felt", bass: "felt", pad: "strings" }, mix: { acc: 0.42, bass: 0.6, pad: 0.8 },
+    sections: {
+      A: { chords: "F Am Bb F Dm Gm C7 F",
+        tune: "A4:2 C5:1 | E5:2 C5:1 | D5:1 C5:1 Bb4:1 | A4:3 | F4:1 A4:1 D5:1 | D5:1.5 C5:0.5 Bb4:1 | C5:1 Bb4:1 G4:1 | F4:3" },
+      A2: { chords: "F Am Bb F Dm Gm C7 F",
+        tune: "A4:2 C5:1 | E5:2 C5:1 | D5:1 F5:1 D5:1 | C5:3 | Bb4:1 A4:1 D5:1 | Bb4:1.5 A4:0.5 G4:1 | E4:1 G4:1 Bb4:1 | A4:3" },
+      B: { chords: "Bb F Gm Dm Bb F Gm,C F",
+        tune: "F5:2 D5:1 | C5:2 A4:1 | Bb4:1 D5:1 G5:1 | F5:3 | D5:1 F5:1 D5:1 | C5:1.5 A4:0.5 F4:1 | G4:2 E4:1 | F4:3" },
+    },
+    form: [{ s: "A" }, { s: "A2" }, { s: "B", pad: true }, { s: "A2", pad: true }, { s: "B", bass: false }, { s: "A" }],
+  };
   R.add({
+    music: MUSIC,
     id: "cottage2", title: "My Room", sub: "in the Cottage", building: "cottage", view: [W, H], mark: MARK,
     needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2", "js/room-hamster.js?v=20261226ham1", "js/room-cottage2-hamster.js?v=20261226rf4"], later: ["cast"],
     slots: [
