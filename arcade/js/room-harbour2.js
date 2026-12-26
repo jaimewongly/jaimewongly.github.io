@@ -207,6 +207,18 @@
       `<rect x="${f1(x - 12.5 * k)}" y="${f1(b - 3 * k)}" width="${f1(25 * k)}" height="${f1(5 * k)}" rx="1.5" fill="${pot}" ${S(1.5)}/><path d="M${f1(x - 10.5 * k)},${f1(b - 1.6 * k)} H${f1(x + 2 * k)}" stroke="#d8a874" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`;
     return s;
   }
+  // a pebble lying at (x, y): an irregular rounded outline, flatter than tall, a shade side low on the right, a small
+  // highlight up on the left; sand (a colour) buries its foot in a little drift; attr goes on the pebble's shape
+  function pebbleR(x, y, rx, c, seed = 1, sand = "", attr = "") {
+    const ry = rx * (.56 + .14 * hash(seed, 31)), n = 8, pts = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, w = .86 + .22 * hash(seed + i, 37); pts.push([x + Math.cos(a) * rx * w, y + Math.sin(a) * ry * w * (Math.sin(a) > 0 ? .9 : 1)]); }
+    let d = ""; for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; d += (i ? " Q" : "M" + f1((pts[n - 1][0] + p[0]) / 2) + "," + f1((pts[n - 1][1] + p[1]) / 2) + " Q") + f1(p[0]) + "," + f1(p[1]) + " " + f1(m[0]) + "," + f1(m[1]); }
+    let s = `<path${attr} d="${d}Z" fill="${c}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<path d="M${f1(x + rx * .9)},${f1(y - ry * .1)} C${f1(x + rx * .8)},${f1(y + ry * .7)} ${f1(x - rx * .2)},${f1(y + ry * .95)} ${f1(x - rx * .7)},${f1(y + ry * .5)} C${f1(x - rx * .1)},${f1(y + ry * .55)} ${f1(x + rx * .55)},${f1(y + ry * .35)} ${f1(x + rx * .9)},${f1(y - ry * .1)}Z" fill="#3a2a1a" opacity=".18" pointer-events="none"/>` +
+      `<path d="M${f1(x - rx * .55)},${f1(y - ry * .2)} Q${f1(x - rx * .35)},${f1(y - ry * .62)} ${f1(x + rx * .05)},${f1(y - ry * .62)}" fill="none" stroke="#fff8e8" stroke-width="1.2" stroke-linecap="round" opacity=".75" pointer-events="none"/>`;
+    if (sand) s += `<path d="M${f1(x - rx * 1.25)},${f1(y + ry * .95)} C${f1(x - rx * .7)},${f1(y + ry * .2)} ${f1(x + rx * .6)},${f1(y + ry * .25)} ${f1(x + rx * 1.2)},${f1(y + ry * .95)}Z" fill="${sand}" pointer-events="none"/><path d="M${f1(x - rx * 1.1)},${f1(y + ry * .8)} C${f1(x - rx * .6)},${f1(y + ry * .28)} ${f1(x + rx * .5)},${f1(y + ry * .3)} ${f1(x + rx * 1.05)},${f1(y + ry * .8)}" fill="none" stroke="#b8a070" stroke-width=".9" opacity=".7" pointer-events="none"/>`;
+    return s;
+  }
   // ---------- window views (REFINED.md "Window views"): layered hills, real trees with trunks, grounded houses ----------
   // a foliage mass with a scalloped edge (never a plain circle)
   function lobe(cx, cy, rx, ry, fill, seed = 1, n = 11, extra = "") {
@@ -582,10 +594,12 @@
       `<rect x="228" y="158" width="140" height="90" fill="#a9cfd2"/><path d="M228,188 C260,182 300,194 368,186 V248 H228Z" fill="#9cc5ca"/><path d="M228,216 C262,212 310,222 368,214 V248 H228Z" fill="#8fb8be"/>` +
       `<path d="M236,240 C232,222 242,210 236,190 C233,180 239,172 242,164 C245,172 241,180 244,190 C250,210 240,222 244,240Z" fill="#5d8a50" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><path d="M240,238 C238,222 244,206 240,180" fill="none" stroke="#7d9a5a" stroke-width="1"/><path d="M245,240 C249,226 241,212 247,198 C251,206 249,214 253,222 C255,230 251,236 253,240Z" fill="#5d8a50" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>` +
       `<path d="M350,240 V206" ${S(1.8)}/>` + [[343, 228, -30], [357, 220, 30], [343, 212, -30], [357, 206, 30]].map(([x, y, r], i) => leafR(350, y, r < 0 ? 208 : -28, .95, i % 2 ? "#7d8f55" : "#687a44")).join("") +
-      `<path d="M330,240 V230 M330,232 L324,222 M330,232 L337,220 M324,226 L319,222" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M330,240 V230 M330,232 L324,222 M330,232 L337,220 M324,226 L319,222" fill="none" stroke="#c98478" stroke-width="3.4" stroke-linecap="round"/>` +
+      (() => { const arms = [[0, 0, 0, -7, 3.2], [0, -4, -5, -11, 2.6], [-5, -11, -7, -16, 2], [-5, -11, -2, -17, 1.8], [0, -6, 5, -13, 2.6], [5, -13, 3, -19, 2], [5, -13, 9, -17, 1.8], [0, -7, 1, -15, 2]];
+        const ln = (w, c) => arms.map(([x0, y0, x1, y1, ww]) => `<path d="M${330 + x0},${240 + y0} L${330 + x1},${240 + y1}" fill="none" stroke="${c}" stroke-width="${f1(ww + w)}" stroke-linecap="round"/>`).join("");
+        return ln(2.6, INK) + ln(0, "#c98478"); })() +
       `<path d="M228,238 C260,233 320,236 368,233 V248 H228Z" fill="#e0cfa8" ${S(1.6)}/>` +
       [[236, 243, "#c98478"], [247, 245, "#7d97b5"], [258, 242, "#e0bc63"], [270, 245, "#a3b58e"], [282, 243, "#f5ecd6"], [294, 245, "#c98478"], [306, 242, "#7d97b5"], [318, 245, "#e0bc63"], [330, 243, "#a3b58e"], [342, 245, "#f5ecd6"], [354, 242, "#c98478"], [364, 245, "#7d97b5"]]
-        .map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx="5.4" ry="3.6" fill="${c}" ${S(1.5)}/>`).join("") +
+        .map(([x, y, c], i) => pebbleR(x, y, 5.6, ["#b88070", "#6f8aa4", "#c9a457", "#8a9c76", "#e6dcc4"][i % 5], i + 3, i % 3 === 1 ? "#e0cfa8" : "")).join("") +
       `<g data-slot="ornament" data-hop="ornament"><g transform="translate(268 241)">${ornament(orn.id)}</g></g>` +
       [["", 266], ["b", 272], ["c", 262]].map(([k, x]) => `<circle class="${anim}rm-bub ${k}" cx="${x}" cy="208" r="3.2" fill="#f5ecd6" fill-opacity=".85" stroke="${INK}" stroke-width="1.4"/>`).join("") +
       `<g data-slot="tank" data-hop="tank"><g class="${anim}rm-swim">${fu ? `<image href="${fu}" x="282" y="164" width="60" height="60"/>` : ""}</g></g></g>` +
@@ -768,8 +782,8 @@
       let polyp = ""; arms.forEach(([x0, y0, x1, y1], i) => { for (let t = .35; t < 1; t += .3) polyp += `<path d="M${f1(x + x0 + (x1 - x0) * t - 1)},${f1(SAND + y0 + (y1 - y0) * t)} h2" stroke="#e2b3a8" stroke-width="1.1" stroke-linecap="round"/>`; });
       return `<g class="${red ? "" : "hf-sway"}" style="animation-delay:-3s">${line(3.4, INK)}${line(0, "#c98478")}<path d="M${x + 2},${SAND - 2} Q${x + 3},${SAND - 10} ${x + 2},${SAND - 18}" fill="none" stroke="#ad6a5f" stroke-width="2" stroke-linecap="round"/>${polyp}</g>`; };
     const coral = (x) => `<g class="${red ? "" : "hf-sway"}" style="animation-delay:-3s"><path d="M${x},${SAND} V${SAND - 22} M${x},${SAND - 14} L${x - 12},${SAND - 32} M${x},${SAND - 16} L${x + 12},${SAND - 36} M${x - 8},${SAND - 26} L${x - 16},${SAND - 30}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${x},${SAND} V${SAND - 22} M${x},${SAND - 14} L${x - 12},${SAND - 32} M${x},${SAND - 16} L${x + 12},${SAND - 36} M${x - 8},${SAND - 26} L${x - 16},${SAND - 30}" fill="none" stroke="#c98478" stroke-width="5" stroke-linecap="round"/></g>`;
-    const PEB = ["#c98478", "#66809e", "#d4a843", "#8a9c76", "#efe4cc"];
-    let peb = ""; for (let i = 0, x = 22; x < TW - 18; i++, x += 13) { const rx = 5.4 + hash(i, 3) * 2.8, cy = SAND + 6 + (i % 2) * 6 + hash(i, 4) * 2; peb += `<ellipse data-peb="${x}" cx="${x}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(rx * .66)}" fill="${PEB[i % 5]}" ${S(1.3)}/><path d="M${f1(x - rx * .5)},${f1(cy - rx * .24)} q${f1(rx * .3)},${f1(-rx * .3)} ${f1(rx * .6)},${f1(-rx * .3)}" fill="none" stroke="#fff8e8" stroke-width="1.1" stroke-linecap="round" opacity=".7" pointer-events="none"/>`; }
+    const PEB = ["#b88070", "#6f8aa4", "#c9a457", "#8a9c76", "#e6dcc4", "#a8a090"];
+    let peb = ""; for (let i = 0, x = 22; x < TW - 18; i++, x += 13) { const rx = 5.4 + hash(i, 3) * 2.8, cy = SAND + 6 + (i % 2) * 6 + hash(i, 4) * 2; peb += pebbleR(x, cy, rx, PEB[i % 5], i + 3, i % 3 === 1 ? "#d6c294" : "", ` data-peb="${x}"`); }
     const snail = `<g transform="translate(${TW - 22} ${SAND - 30})"><g class="${red ? "" : "hf-snail"}" style="--snail:0"><g transform="rotate(-90)"><path d="M-14,4 C-14,-2 8,-2 16,2 C18,4 16,7 12,7 H-12 C-15,7 -16,5 -14,4Z" fill="#ecd2a8" ${S(1.8)}/>` +
       `<path d="M11,1 L15,-6 M14,2 L19,-3" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/><circle cx="-2" cy="-6" r="10" fill="#c98a62" ${S(1.6)}/><path d="M-2,-6 C-2,-9 3,-9 3,-5 C3,0 -6,0 -7,-6 C-8,-12 2,-16 6,-10" fill="none" stroke="#9e5c38" stroke-width="1.8" stroke-linecap="round"/></g></g></g>`;
     let s = `<svg id="hf-svg" viewBox="0 0 ${TW} ${TH}" role="img" aria-label="The fish tank"><style>${RF_CSS}.hf-snail{animation-name:hf-snail}@keyframes hf-snail{from{transform:translateY(0)}to{transform:translateY(${-(SAND - TOP - 90)}px)}}</style>` +
