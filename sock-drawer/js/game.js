@@ -224,8 +224,11 @@
     const el = $("playLine"), W = lineW(el), slots = Math.max(4, Math.min(12, Math.floor(W / 66)));
     const list = info.pairs.slice(-slots), socks = [];
     list.forEach((g, k) => { const x = W * (k + 0.5) / slots, pr = lookOf(g); socks.push({ x: x - 15, pair: pr }, { x: x + 15, pair: pr, flip: true }); });
-    el.innerHTML = A.clothesline(W, socks);
+    // the free spots wait with a spare peg each (glow-up 2026-12-25)
+    const pegs = []; for (let k = list.length; k < slots; k++) pegs.push(W * (k + 0.5) / slots);
+    el.innerHTML = A.clothesline(W, socks, { pegs });
   }
+  $("corner").innerHTML = A.corner();
   function regionsGrid() {
     const n = cur.P.n, g = [];
     for (let r = 0; r < n; r++) g.push(cur.P.reg.slice(r * n, r * n + n));
@@ -243,6 +246,11 @@
     // phone column: Tumble's tip sits right under the board, and the spare height is shared
     // above the board and above the toolbar instead of leaving two big gaps
     if (getComputedStyle(play).display !== "grid" && h - s > 24) { play.classList.add("snug"); wrap.style.height = s + 4 + "px"; }
+    // the laundry corner (glow-up 2026-12-25) fills the spare height under Tumble's tip, and stays away when it would be tiny
+    const corner = $("corner"), pr = play.getBoundingClientRect(), mb = $("msg").getBoundingClientRect().bottom, tt = play.querySelector(".tools").getBoundingClientRect().top;
+    const ch = Math.min(132, tt - mb - 10);
+    corner.style.visibility = play.classList.contains("snug") && ch >= 56 ? "" : "hidden";
+    corner.style.height = Math.max(0, ch) + "px"; corner.style.top = (tt - pr.top - 4 - Math.max(0, ch)) + "px";
   }
   window.addEventListener("resize", () => { sizeBoard(); if (cur && !$("play").hidden) drawLine(cur.prev || analyse()); });
 
