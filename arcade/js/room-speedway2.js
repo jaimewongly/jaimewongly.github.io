@@ -101,9 +101,51 @@
   }
 
   // ---------- drawing bits ----------
-  const viewTree = (x, y, k = 1) => `<path d="M${x - 1.2 * k},${y} L${x - .8 * k},${y - 9 * k} H${x + .8 * k} L${x + 1.2 * k},${y}Z" fill="#6b4e36"/>` +
-    `<ellipse cx="${x}" cy="${y - 11 * k}" rx="${9 * k}" ry="${8 * k}" fill="#5d8a50"/><ellipse cx="${x + 2.6 * k}" cy="${y - 8.6 * k}" rx="${6 * k}" ry="${4.6 * k}" fill="#4f7a45"/>` +
-    `<ellipse cx="${x - 3 * k}" cy="${y - 14 * k}" rx="${4.2 * k}" ry="${3.2 * k}" fill="#7fa862"/>`;
+  // ---------- foliage (from room-conservatory.js: no circle blobs; pointed leaf tips, 3-4 greens) ----------
+  const LG1 = "#4f7a45", LG2 = "#6e9a52", LG3 = "#97b872", LG4 = "#5d8a50", LGD = "#3f6338";
+  const leafP = (l, w) => `M0,0 C${w},${-l * .3} ${w},${-l * .75} 0,${-l} C${-w},${-l * .75} ${-w},${-l * .3} 0,0Z`;
+  // leafy(cx, cy, rx, ry, fill, seed, dark): a far tree crown or bush as an uneven outline of pointed leaf tips
+  function leafy(cx, cy, rx, ry, fill, seed = 1, dark) {
+    const n = Math.max(9, Math.round((rx + ry) / 3)), pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2, wob = 1 + .12 * Math.sin(i * 2.7 + seed * 1.9) + .06 * Math.cos(i * 5.1 + seed);
+      pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob * (Math.sin(a) > .55 ? .86 : 1)]);
+    }
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      d += ` Q${(mx + (cx - mx) * .16).toFixed(1)},${(my + (cy - my) * .16).toFixed(1)} ${q[0].toFixed(1)},${q[1].toFixed(1)}`;
+    }
+    let s = `<path d="${d}Z" fill="${fill}"/>`;
+    if (dark) for (let i = 0; i < Math.round(n / 3); i++) {
+      const a = i * 2.39 + seed, r = .55 * Math.sqrt((i + .5) / (n / 3)), x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r;
+      s += `<path d="M${x.toFixed(1)},${y.toFixed(1)} q${(rx * .12).toFixed(1)},${(-ry * .14).toFixed(1)} ${(rx * .24).toFixed(1)},${(-ry * .05).toFixed(1)}" fill="none" stroke="${dark}" stroke-width="${Math.max(.6, rx / 14).toFixed(1)}" stroke-linecap="round"/>`;
+    }
+    return s;
+  }
+  // cluster(cx, cy, r, n, sz, seed, cols): many small pointed leaves round (cx, cy), the back ones darker, each pointing out
+  function cluster(cx, cy, r, n, sz, seed = 0, cols = [LG1, LG4, LG2, LG3]) {
+    let back = "", front = "";
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.39996 + seed, d = r * Math.sqrt((i + .6) / n), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .85;
+      const rot = (a * 180 / Math.PI) + 90 + Math.sin(i * 3.1) * 25, l = sz * (.8 + .4 * ((i * 7) % 5) / 5);
+      const lf = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"><path d="${leafP(l, l * .3)}" fill="${cols[(i * 3) % 4]}" ${S(1)}/><path d="M0,-1.5 V${(-l + 2.5).toFixed(1)}" stroke="${LGD}" stroke-opacity=".35" stroke-width=".9"/></g>`;
+      if (i < n * .45) back += lf; else front += lf;
+    }
+    return back + front;
+  }
+  // leafTree(x, y, k): a far tree, its trunk's foot on (x, y): the trunk forks into three branches, and three crowns of
+  // leaf-tipped foliage (dark at the back, mid, light on top) sit on the branch ends with the branches showing between
+  function leafTree(x, y, k = 1, seed = 1) {
+    const f = (n) => (n * k).toFixed(1), X = (n) => (x + n * k).toFixed(1), Y = (n) => (y - n * k).toFixed(1);
+    return `<path d="M${X(-1.5)},${y} C${X(-1.1)},${Y(5)} ${X(-.9)},${Y(8)} ${X(-.4)},${Y(11)} H${X(.4)} C${X(.9)},${Y(8)} ${X(1.1)},${Y(5)} ${X(1.5)},${y}Z" fill="#6b4e36"/>` +
+      `<path d="M${X(0)},${Y(7)} Q${X(-3)},${Y(9)} ${X(-6)},${Y(13)} M${X(.2)},${Y(8.5)} Q${X(3)},${Y(10)} ${X(6)},${Y(14)} M${X(0)},${Y(10)} V${Y(16)}" fill="none" stroke="#6b4e36" stroke-width="${f(1)}" stroke-linecap="round"/>` +
+      leafy(x, y - 17.5 * k, 6.6 * k, 5 * k, LG1, seed + 4) + leafy(x - 5.8 * k, y - 15.5 * k, 6 * k, 4.8 * k, LG1, seed) + leafy(x + 6 * k, y - 16 * k, 5.8 * k, 4.6 * k, LG4, seed + 2) +
+      leafy(x + .4 * k, y - 21 * k, 7 * k, 5.2 * k, LG2, seed + 1, LGD) + leafy(x - 2 * k, y - 23.2 * k, 3.6 * k, 2.6 * k, LG3, seed + 3) +
+      `<path d="M${X(-3)},${Y(12.6)} Q${X(-4.6)},${Y(14)} ${X(-5.6)},${Y(13)} M${X(3.4)},${Y(13)} Q${X(4.6)},${Y(14.6)} ${X(5.8)},${Y(13.6)}" fill="none" stroke="#6b4e36" stroke-width="${f(.8)}" stroke-linecap="round"/>` +
+      `<ellipse cx="${x}" cy="${(y + .4).toFixed(1)}" rx="${f(5)}" ry="${f(1)}" fill="#3f5a34" opacity=".35"/>`;
+  }
+  const viewTree = (x, y, k = 1) => leafTree(x, y, .95 * k, Math.round(x) % 7);
   const tufts = (pts, col = "#6e9a52") => pts.map(([x, y]) => `<path d="M${x - 2},${y} l1,-3.4 M${x},${y} l0,-4 M${x + 2},${y} l-1,-3.4" stroke="${col}" stroke-width="1.1" stroke-linecap="round"/>`).join("");
   const star = (x, y, r, fill, w = 2) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${fill}" ${S(w)}/>`; };
   const heart = (x, y, k, fill, w = 2) => `<path d="M${x},${y + 6 * k} C${x - 10 * k},${y - 1 * k} ${x - 6 * k},${y - 10 * k} ${x},${y - 4.6 * k} C${x + 6 * k},${y - 10 * k} ${x + 10 * k},${y - 1 * k} ${x},${y + 6 * k}Z" fill="${fill}" ${S(w)}/>`;
@@ -264,7 +306,7 @@
     s += `<circle cx="212" cy="34" r="17" fill="#8a5a3a" ${S(1.8)}/><circle cx="212" cy="34" r="12.5" fill="#f5ecd6" ${S(1.4)}/><path d="M212,34 V25 M212,34 L218,37" stroke="#4a4a48" stroke-width="1.8" stroke-linecap="round"/>`;
     // a hanging basket of ivy in the dim right corner
     s += `<path d="M372,0 V30 M360,42 L372,28 L384,42" stroke="#4a4a48" stroke-width="1.3" fill="none"/>` + ivy(364, 46, 30) + ivy(380, 46, 36, -.9) +
-      `<path d="M358,42 H386 Q384,54 372,55 Q360,54 358,42Z" fill="#b87048" ${S(1.6)}/><path d="M359,42 q5,-10 13,-5 q8,-6 13,5Z" fill="#4f7a45" ${S(1.3)}/>`;
+      `<path d="M358,42 H386 Q384,54 372,55 Q360,54 358,42Z" fill="#b87048" ${S(1.6)}/>` + cluster(372, 38, 12, 18, 7, 3);
     // a calendar pinned beside the poster, under the shelf's end
     s += `<g transform="rotate(2 280 210)"><path d="M276,180 V186" stroke="#4a4a48" stroke-width="1.3"/><rect x="264" y="188" width="24" height="34" rx="1.5" fill="#efe4cc" ${S(1.5)}/><rect x="264" y="188" width="24" height="9" fill="#d9574a" ${S(1.3)}/>` +
       `<circle cx="270" cy="188" r="1.8" fill="none" stroke="#4a4a48" stroke-width="1.2"/><circle cx="282" cy="188" r="1.8" fill="none" stroke="#4a4a48" stroke-width="1.2"/>` +
@@ -417,7 +459,7 @@
       `<path d="M168,-22 c4,-6 12,-6 14,0 c6,-1 8,6 2,7 h-16 c-4,0 -4,-6 0,-7Z" fill="#f5ecd6"/>` +
       `<path d="M154,78 V-12 A42,42 0 0 1 238,-12 V78Z" fill="none" stroke="#74482d" stroke-width="5"/><path d="M196,-54 V78 M154,12 H238 M154,46 H238" stroke="#74482d" stroke-width="3.4"/>` +
       `<rect x="138" y="78" width="116" height="8" rx="2" fill="#9e6c48" ${S(1.8)}/><rect x="140" y="86" width="112" height="6" fill="#74482d" ${S(1.4)}/>` +
-      `<path d="M162,64 H180 L178,78 H164Z" fill="#b87048" ${S(1.5)}/><path d="M163,64 q4,-12 9,-4 q4,-10 9,4Z" fill="#6e9a52" ${S(1.3)}/>` +
+      `<path d="M162,64 H180 L178,78 H164Z" fill="#b87048" ${S(1.5)}/>` + cluster(171, 60, 8, 11, 7, 1) +
       `<path d="M214,66 H230 L228,78 H216Z" fill="#c98a5e" ${S(1.5)}/>` + R.refined.ivy({ x: 220, y: 70, len: 40 }) + R.refined.ivy({ x: 226, y: 70, len: 26, dir: -1 }) +
       R.refined.lightShaft({ win: { x: 154, y: -30, w: 84, h: 100 }, patch: { x: 236, y: 420, w: 120, h: 40, skew: -20 }, reduced: !live, drift: 5, shaft: .18, glow: .08 }) +
       `<rect x="286" y="-6" width="62" height="74" rx="3" fill="#8a5a3a" ${S(2)}/><rect x="293" y="1" width="48" height="60" fill="#efe4cc" ${S(1.4)}/>` +
