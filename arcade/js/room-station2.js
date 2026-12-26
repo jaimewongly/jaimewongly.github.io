@@ -206,10 +206,53 @@
     { id: "moss", name: "Moss Tiles", kind: "tiles", a: "#a3b58e", b: "#8fa07a" },
   ];
 
+  // the framed route map on the booth (Jaime: "a framed route map or timetable board with real detail"): the line runs
+  // from the Station to the five stops; the poster pick's stop gets a pin flag in its colour
+  const STOPS = { sea: [64, 30], hills: [20, 22], fair: [30, 54], castle: [58, 60], lanterns: [16, 74], blimp: [70, 72] };
+  function routeMap(o, x, y) {
+    const st = [40, 86], pin = STOPS[o.id] || STOPS.sea;
+    let m = `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="84" height="100" fill="#8a5a3a" ${S(1.8)}/><rect x="4" y="4" width="76" height="92" fill="#efe4cc" ${S(1)}/>` +
+      `<rect x="4" y="4" width="76" height="12" fill="#4f6688"/><text x="42" y="13.4" text-anchor="middle" font-size="7.4" font-weight="900" font-family="ui-rounded, Nunito, system-ui, sans-serif" fill="#efe4cc" letter-spacing=".6">RAILWAY MAP</text>` +
+      // the sea on the right with a wave or two, the land's hills, a forest, a river
+      `<path d="M58,16 C70,30 64,44 78,52 L80,16Z" fill="#a9bfd2"/><path d="M66,26 q3,-2 6,0 M70,38 q3,-2 6,0" fill="none" stroke="#7d97b5" stroke-width="1"/>` +
+      `<path d="M8,34 C14,28 22,28 28,34" fill="none" stroke="#8fa07a" stroke-width="1.4"/><path d="M10,38 C16,32 26,32 32,38" fill="none" stroke="#a3b58e" stroke-width="1.2"/>` +
+      [[46, 40], [51, 43], [47, 46]].map(([a, b]) => `<path d="M${a},${b} l3,-6 l3,6Z" fill="#6e9a52"/>`).join("") +
+      `<path d="M8,64 C20,60 26,70 36,66 C46,62 50,74 60,72" fill="none" stroke="#a9bfd2" stroke-width="2"/>`;
+    // the track: a line of ties from the Station to every stop
+    const path = (a) => `M${st[0]},${st[1]} Q${(st[0] + a[0]) / 2 + 6},${(st[1] + a[1]) / 2} ${a[0]},${a[1]}`;
+    Object.keys(STOPS).forEach((k) => { m += `<path d="${path(STOPS[k])}" fill="none" stroke="#4a4a48" stroke-width="1.6"/><path d="${path(STOPS[k])}" fill="none" stroke="#efe4cc" stroke-width=".8" stroke-dasharray="1.5 2"/>`; });
+    Object.keys(STOPS).forEach((k) => { const [a, b] = STOPS[k]; m += `<circle cx="${a}" cy="${b}" r="2.6" fill="#f5ecd6" ${S(1)}/>`; });
+    m += `<rect x="${st[0] - 5}" y="${st[1] - 4}" width="10" height="7" fill="#b85a4a" ${S(1)}/>` +
+      `<circle cx="${pin[0]}" cy="${pin[1]}" r="5.6" fill="none" stroke="${o.band}" stroke-width="2.4"/>` + `<path d="M${pin[0]},${pin[1]} V${pin[1] - 11}" stroke="#4a4a48" stroke-width="1.2"/><path d="M${pin[0]},${pin[1] - 11} L${pin[0] + 8},${pin[1] - 8.5} L${pin[0]},${pin[1] - 6}Z" fill="${o.band}" ${S(.9)}/>` +
+      // a little compass rose and brass corner pins
+      `<g transform="translate(70 84)"><path d="M0,-6 L1.6,0 L0,6 L-1.6,0Z" fill="#b85a4a"/><path d="M-6,0 L0,1.6 L6,0 L0,-1.6Z" fill="#7a4e32"/></g>` +
+      [[4, 4], [80, 4], [4, 96], [80, 96]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="1.8" fill="#c9a050" ${S(.8)}/>`).join("") + `</g>`;
+    return m;
+  }
+  // the conductor: the house cast's bear (the Dress-Up Closet art Pudding wears), recoloured as a black bear with a tan
+  // muzzle and chest, wearing his striped engineer's cap between his ears, a navy collar and a red ascot; a waving paw.
+  // Until the cast art has loaded, the drawn bear below stands in.
+  const BEAR_FUR = { "#eef3f6": "#3e3432", "#fff": "#efe4cc", "#fdfcf7": "#d9b88a", "#ffc2cf": "#6e5a52", "#d6d6dc": "#5e5450", "#ffb0c0": "#b06a5e" };
+  function castBear(api, x, y) {
+    const art = api.cast && api.cast("snowball");
+    if (!art) return "";
+    y -= 10;   // up a little, so his chest and ascot clear the counter
+    const fur = inner(art).replace(/fill="(#[0-9a-fA-F]{3,6})"/g, (m, c) => BEAR_FUR[c.toLowerCase()] ? `fill="${BEAR_FUR[c.toLowerCase()]}"` : m);
+    const k = .56, tx = x - 81 * k, ty = y - 24 - 75 * k;
+    let cap = ""; for (let i = 0; i < 4; i++) cap += `<path d="M${x - 12 + i * 8},${ty + 9 * k * 1.8 - 2} V${ty + 26 * k}" stroke="#efe4cc" stroke-width="3"/>`;
+    const top = ty + 25 * k;   // the crown of his head
+    return `<g transform="translate(${tx} ${ty}) scale(${k})">${fur}</g>` +
+      `<path d="M${x - 17},${top + 7} C${x - 19},${top - 16} ${x + 19},${top - 16} ${x + 17},${top + 7}Z" fill="#4f6688"/>` +
+      [0, 1, 2, 3].map((i) => `<path d="M${x - 11 + i * 7.4},${top - 9} V${top + 6}" stroke="#efe4cc" stroke-width="2.8"/>`).join("") +
+      `<path d="M${x - 17},${top + 7} C${x - 19},${top - 16} ${x + 19},${top - 16} ${x + 17},${top + 7}Z" fill="none" ${S(2)}/>` +
+      `<path d="M${x - 19},${top + 7} C${x - 6},${top + 11} ${x + 8},${top + 11} ${x + 22},${top + 6} C${x + 20},${top + 13} ${x - 16},${top + 14} ${x - 19},${top + 7}Z" fill="#3e5272" ${S(1.8)}/>` +
+      `<path d="M${x - 8},${y + 8} C${x - 3},${y + 14} ${x + 3},${y + 14} ${x + 8},${y + 8} L${x + 5},${y + 25} L${x},${y + 19} L${x - 5},${y + 25}Z" fill="#c45a4a" ${S(1.6)}/>`;
+  }
   // the conductor: a black bear in a striped engineer's cap and a red ascot, head and shoulders, centred at x, chin at y
   // the conductor: a black bear (house chibi) with round ears on top, a tan muzzle and a striped engineer's cap that sits
   // on his crown BETWEEN his ears; blue jacket, red ascot, a waving paw
   function conductor(api, x, y) {
+    const cb = castBear(api, x, y); if (cb) return cb;
     const F = "#3e3432", M = "#d9b88a", IN = "#6e5a52";
     let cap = "";
     for (let i = 0; i < 4; i++) cap += `<path d="M${x - 12 + i * 8},${y - 70} V${y - 54}" stroke="#efe4cc" stroke-width="3.4"/>`;
@@ -286,6 +329,7 @@
     let s = `<defs>${pattern(pC, cu)}<clipPath id="${cw}"><rect x="30" y="56" width="196" height="186"/></clipPath>` +
       `<clipPath id="${boothWin}"><path d="M282,286 V214 C282,190 300,178 323,178 C346,178 364,190 364,214 V286Z"/></clipPath>${STYLE}${STYLE2}</defs>`;
     const R1 = [];   // refined parts are gathered here, then refined together; the characters go in by placeholder
+    R1.push(s);      // the defs first: the cushion pattern, the window clip and the room's styles
 
     // ---- the room: wall, its dim side, a tongue-and-groove dado, the ceiling beam, the floor ----
     let p = `<g data-slot="wall" data-hop="wall">${api.wall(wl, 0, 0, W, 300)}<rect y="300" width="${W}" height="${FL - 300}" fill="${wl.dado}" ${S(2.2)}/>` +
@@ -337,10 +381,18 @@
       `<rect x="314" y="118" width="18" height="12" fill="#efe4cc" ${S(1.3)}/><path d="M311,119 L323,112 L335,119Z" fill="#4f6688" ${S(1.3)}/><circle cx="298" cy="125" r="4.4" fill="#6e9a52" ${S(1.2)}/><circle cx="350" cy="125" r="4.4" fill="#4f7a45" ${S(1.2)}/>`;
     p += `<rect x="260" y="150" width="126" height="${FL - 150}" fill="${bo.wood}" ${S(2.2)}/><path d="M386,150 V${FL} H368 V150Z" ${SH(.14)}/><rect x="256" y="150" width="134" height="12" fill="${bo.trim}" ${S(1.8)}/>` +
       `<path d="M262,162 H386" stroke="#3a2a1a" stroke-opacity=".18" stroke-width="3"/>` +
+      // the booth's joinery: fluted pilasters at both edges, a fine grain, a kick plate with brass screws
+      [263, 375].map((x) => `<rect x="${x}" y="162" width="9" height="${FL - 174}" fill="${bo.dark}" fill-opacity=".35"/><path d="M${x + 3},170 V${FL - 12} M${x + 6},170 V${FL - 12}" stroke="#3a2a1a" stroke-opacity=".22" stroke-width="1"/>` +
+        `<rect x="${x - 1}" y="${FL - 12}" width="11" height="6" fill="${bo.trim}"/>`).join("") +
+      [290, 318, 352].map((x, i) => `<path d="M${x},${300} C${x + 2},${330 + i * 6} ${x - 2},${360} ${x + 1},${FL - 18}" fill="none" stroke="#3a2a1a" stroke-opacity=".1" stroke-width="1"/>`).join("") +
+      `<rect x="256" y="${FL - 6}" width="134" height="6" fill="${bo.dark}" ${S(1.8)}/>` +
+      [270, 323, 376].map((x) => `<circle cx="${x}" cy="${FL - 3}" r="1.4" fill="#c9a050" ${S(.8)}/>`).join("") +
       `<path d="M274,292 V212 C274,184 296,170 323,170 C350,170 372,184 372,212 V292Z" fill="${bo.dark}" ${S(2)}/>` +
       `<g clip-path="url(#${boothWin})"><rect x="270" y="170" width="110" height="130" fill="#e8d8b4"/><rect x="270" y="170" width="110" height="130" ${SH(.08)}/>` +
-      `<rect x="284" y="192" width="78" height="6" fill="#8a5a3a"/>` + [290, 300, 310, 336, 346].map((x, i) => `<rect x="${x}" y="${182 - i % 2 * 3}" width="8" height="${10 + i % 2 * 3}" fill="${["#4f6688", "#b85a4a", "#7d8f55", "#d4a843", "#8a5a7a"][i]}"/>`).join("") +
-      `<rect x="345" y="204" width="16" height="20" fill="#f5ecd6" stroke="#a89a84" stroke-width="1"/><path d="M348,210 H358 M348,214 H356 M348,218 H358" stroke="#a89a84" stroke-width="1"/>` +
+      `<rect x="284" y="184" width="30" height="40" fill="#8a5a3a" ${S(1.2)}/>` + [0, 1, 2].map((r) => [0, 1].map((c) => `<rect x="${286 + c * 14}" y="${186 + r * 12.6}" width="12" height="11" fill="#5a3a26"/>` +
+        `<rect x="${287.5 + c * 14}" y="${190 + r * 12.6}" width="9" height="7" fill="${["#efe4cc", "#c98478", "#a3b58e", "#d4a843", "#7d97b5", "#efe4cc"][r * 2 + c]}"/><path d="M${287.5 + c * 14},${192.5 + r * 12.6} h9" stroke="#3a2a1a" stroke-opacity=".25" stroke-width=".8"/>`).join("")).join("") +
+      `<rect x="334" y="186" width="26" height="34" fill="#f5ecd6" ${S(1.1)}/><rect x="334" y="186" width="26" height="6" fill="#4f6688"/><circle cx="347" cy="185" r="1.6" fill="#d9574a"/>` +
+      [0, 1, 2, 3].map((r) => `<path d="M337,${197 + r * 5.6} H347 M350,${197 + r * 5.6} H357" stroke="#a89a84" stroke-width="1.2"/>`).join("") +
       `<g data-say="conductor">@@BEAR@@</g></g>` +
       `<path d="M282,286 V214 C282,190 300,178 323,178 C346,178 364,190 364,214 V286" fill="none" ${S(1.8)}/>` +
       `<path d="M276,292 V212 C276,186 297,172 323,172 C349,172 370,186 370,212 V292" fill="none" stroke="${bo.trim}" stroke-width="2.6"/>` +
@@ -348,8 +400,8 @@
             `<g data-act="ride" transform="rotate(-8 292 282)"><rect x="278" y="275" width="28" height="12" rx="1" fill="#efe4cc" ${S(1.5)}/><rect x="278" y="275" width="8" height="12" fill="#b85a4a"/><path d="M286,275 V287" stroke="${INK}" stroke-width="1" stroke-dasharray="2 2"/></g>` +
       `<path d="M346,286 C346,276 360,276 360,286Z" fill="#c9a050" ${S(1.6)}/><circle cx="353" cy="274" r="2.2" fill="#c9a050" ${S(1.2)}/><rect x="343" y="285" width="20" height="3" fill="#74482d"/>` +
       potPlant(372, 286, .5, "#b87048") + `</g>`;
-    p += `<rect x="272" y="308" width="102" height="108" fill="${bo.dark}" ${S(1.8)}/><rect x="276" y="312" width="94" height="100" fill="none" stroke="${bo.trim}" stroke-width="1.6" opacity=".8"/>` +
-      `<g data-slot="poster" data-hop="poster"><g transform="translate(283 316) scale(.92)">@@POSTER@@</g></g>`;
+    p += `<rect x="272" y="306" width="102" height="110" fill="${bo.dark}" ${S(1.8)}/><rect x="276" y="310" width="94" height="102" fill="none" stroke="${bo.trim}" stroke-width="1.6" opacity=".8"/>` +
+      `<g data-slot="poster" data-hop="poster">${routeMap(po, 281, 314)}</g>`;
     // a trailing ivy from the booth's sign
     p += vine(380, 100, 70, 1) + vine(268, 100, 44, -1);
 
@@ -364,21 +416,26 @@
     let b = `<ellipse cx="152" cy="${FL + 24}" rx="110" ry="9" ${SH(.16)}/><g data-slot="cushion" data-hop="cushion">` +
       [0, 1, 2].map((i) => `<rect x="62" y="${338 + BY + i * 18}" width="180" height="12" rx="2" fill="#c48e58" ${S(1.8)}/><path d="M66,${343 + BY + i * 18} H238" stroke="#a8743f" stroke-width="1.4"/>`).join("") + `</g>`;
     R1.push(b);
+    // the seat plank, then the cushion lying on it (a plump pad with a piped edge and two tufts), drawn under the friend
+    R1.push(`<g data-slot="cushion" data-hop="cushion">` +
+      `<rect x="52" y="${404 + BY}" width="200" height="14" rx="2" fill="#d8a874" ${S(2)}/><rect x="52" y="${414 + BY}" width="200" height="4" fill="#a8743f"/>` +
+      `<path d="M66,${408 + BY} C62,${390 + BY} 72,${384 + BY} 86,${384 + BY} H218 C232,${384 + BY} 242,${390 + BY} 238,${408 + BY}Z" fill="${fab}" ${S(2)}/>` +
+      `<path d="M66,${408 + BY} C64,${402 + BY} 66,${400 + BY} 72,${400 + BY} H232 C238,${400 + BY} 240,${402 + BY} 238,${408 + BY}" fill="#3a2a1a" fill-opacity=".14"/>` +
+      `<circle cx="112" cy="${393 + BY}" r="1.6" fill="#3a2a1a" fill-opacity=".3"/><circle cx="192" cy="${393 + BY}" r="1.6" fill="#3a2a1a" fill-opacity=".3"/></g>` +
+      `<ellipse cx="148" cy="${398 + BY}" rx="34" ry="4" fill="#3a2a1a" opacity=".2"/>`);
     const art = api.cast(tv.id);
     R1.push(`<g data-slot="traveller"><g data-hop="traveller">` + (art ? `@@ART@@` : `<ellipse cx="148" cy="${360 + BY}" rx="34" ry="30" fill="#f5ecd6" fill-opacity=".45" stroke="${INK}" stroke-opacity=".28" stroke-width="2" stroke-dasharray="5 5"/>`) + `</g></g>`);
     b = `<g data-slot="cushion" data-hop="cushion">` +
       `<path d="M56,${334 + BY} V${470 + BY} M248,${334 + BY} V${470 + BY}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M56,${336 + BY} V${468 + BY} M248,${336 + BY} V${468 + BY}" stroke="#4a4a48" stroke-width="2.6"/>` +
       `<path d="M56,${410 + BY} C40,${410 + BY} 40,${386 + BY} 52,${384 + BY} M248,${410 + BY} C264,${410 + BY} 264,${386 + BY} 252,${384 + BY}" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M56,${410 + BY} C42,${410 + BY} 42,${388 + BY} 52,${386 + BY} M248,${410 + BY} C262,${410 + BY} 262,${388 + BY} 252,${386 + BY}" fill="none" stroke="#4a4a48" stroke-width="1.6"/>` +
       `<path d="M72,${470 + BY} V${420 + BY} M232,${470 + BY} V${420 + BY}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M72,${468 + BY} V${422 + BY} M232,${468 + BY} V${422 + BY}" stroke="#4a4a48" stroke-width="2"/>` +
-      `<rect x="52" y="${404 + BY}" width="200" height="14" rx="2" fill="#d8a874" ${S(2)}/><rect x="52" y="${414 + BY}" width="200" height="4" fill="#a8743f"/>` +
-      `<path d="M66,${408 + BY} C62,${388 + BY} 72,${382 + BY} 86,${382 + BY} H218 C232,${382 + BY} 242,${388 + BY} 238,${408 + BY}Z" fill="${fab}" ${S(2)}/><path d="M72,${396 + BY} C110,${400 + BY} 194,${400 + BY} 232,${396 + BY}" fill="none" stroke="#3a2a1a" stroke-opacity=".2" stroke-width="1.8"/>` +
-      `<circle cx="66" cy="${404 + BY}" r="3.6" fill="#c9a050" ${S(1.3)}/><circle cx="238" cy="${404 + BY}" r="3.6" fill="#c9a050" ${S(1.3)}/></g>`;
+      `</g>`;
     const trip = TRIPS.find((t) => t.id === api.pick("trip").id) || TRIPS[0];
     b += `<g transform="translate(8 12) rotate(-6 88 ${390 + BY})"><rect x="76" y="${382 + BY}" width="24" height="12" rx="1" fill="#efe4cc" ${S(1.5)}/><rect x="76" y="${382 + BY}" width="24" height="4" fill="${trip.band}"/><path d="M83,${382 + BY} V${394 + BY}" stroke="${INK}" stroke-width="1" stroke-dasharray="2 2"/></g>`;
     // a folded newspaper left on the bench end
     b += `<g transform="rotate(-6 236 ${378 + BY})"><path d="M214,${384 + BY} L250,${380 + BY} L252,${394 + BY} L216,${398 + BY}Z" fill="#e6d8b8" ${S(1.4)}/><path d="M220,${386 + BY} H244 M220,${390 + BY} H240" stroke="#a89a84" stroke-width="1.4"/></g>`;
     R1.push(b);
-    R1.push(`<g data-slot="plush"><g data-hop="plush"><svg x="190" y="${334 + BY}" width="50" height="57" viewBox="-34 -50 268 306" overflow="visible">@@PLUSH@@</svg></g></g>`);
+    R1.push(`<ellipse cx="215" cy="${396 + BY}" rx="16" ry="3" fill="#3a2a1a" opacity=".2"/><g data-slot="plush"><g data-hop="plush"><svg x="190" y="${343 + BY}" width="50" height="57" viewBox="-34 -50 268 306" overflow="visible">@@PLUSH@@</svg></g></g>`);
 
     // ---- Beep Beep Crossing's little model signal on the sill, its two lamps glowing in turn (a slow fade) ----
     const xx = 98;
@@ -412,7 +469,7 @@
     return R1.map(refine).join("")
       .replace("@@TRAIN@@", refine(train(tr.id, api))).replace("@@BLIMP@@", refine(blimp(bl, 1.7))).replace("@@POSTER@@", refine(posterArt(po, 0, 0, api)))
       .replace("@@BAG@@", refine(suitcase(bg, 76, 566, api))).replace("@@BEAR@@", bear)
-      .replace("@@ART@@", art ? `<svg x="98" y="${262 + BY}" width="100" height="145" viewBox="0 -40 200 290" overflow="visible">${inner(art)}</svg>` : "")
+      .replace("@@ART@@", art ? `<svg x="98" y="${282 + BY}" width="100" height="145" viewBox="0 -40 200 290" overflow="visible">${inner(art)}</svg>` : "")
       .replace("@@PLUSH@@", inner(api.plush(api.pick("plush").id)));
   }
   const bigCloud = (x, y, k) => `<path d="M${x},${y} c${-2 * k},${-9 * k} ${8 * k},${-13 * k} ${13 * k},${-7 * k} c${2 * k},${-12 * k} ${19 * k},${-13 * k} ${21 * k},${-2 * k} c${8 * k},${-4 * k} ${15 * k},${4 * k} ${10 * k},${9 * k}Z" fill="#f5ecd6"/>` +
@@ -426,7 +483,7 @@
   const still = (api) => Object.assign({}, api, { reduced: true });
   const trainTile = (o, api) => { const id = api.uid("tt"); return `<defs><clipPath id="${id}"><rect x="4" y="10" width="72" height="60" rx="10"/></clipPath></defs><rect x="4" y="10" width="72" height="60" rx="10" fill="#bfe6f5"/>` +
     `<g clip-path="url(#${id})"><rect x="4" y="56" width="72" height="14" fill="#f3e6cf"/><g transform="translate(-2 58) scale(.4)">${train(o.id, still(api))}</g></g><rect x="4" y="10" width="72" height="60" rx="10" fill="none" ${S(2.6)}/>`; };
-  const posterTile = (o, api) => `<g transform="translate(18 8) scale(.62)">${posterArt(o, 0, 0, api).replace(/<g transform="translate\(0 0\)">/, "<g>")}</g>`;
+  const posterTile = (o) => `<g transform="translate(14 6) scale(.62)">${routeMap(o, 0, 0)}</g>`;
   const cushionTile = (o, api) => { const id = api.uid("sw"); return `<defs>${pattern(id, o, 1.2)}</defs><path d="M8,58 C6,36 16,28 30,28 H50 C64,28 74,36 72,58Z" fill="url(#${id})" ${S(2.6)}/><rect x="4" y="56" width="72" height="12" rx="4" fill="${C.woodLight}" ${S(2.4)}/>`; };
   const bagTile = (o, api) => suitcase(o, 8, 76, still(api), .82);
   const friendTile = (o, api) => { const id = api.uid("ft"), art = api.cast(o.id);
@@ -685,7 +742,7 @@
       { id: "trip", label: "Trip", hidden: true, options: TRIPS.map((t) => ({ id: t.id, name: t.place })), tile: () => "" },
       { id: "cushion", label: "Cushion", options: CUSHIONS, tile: cushionTile, pickTitle: "Pick the bench cushion" },
       { id: "bag", label: "Suitcase", options: BAGS, tile: (o, api) => refine(bagTile(o, api)), pickTitle: "Pick your suitcase and tag" },
-      { id: "poster", label: "Poster", options: POSTERS, tile: (o, api) => refine(posterTile(o, api)), pickTitle: "Where shall we go?" },
+      { id: "poster", label: "Route Map", options: POSTERS, tile: (o, api) => refine(posterTile(o, api)), pickTitle: "Where shall we go?" },
     ],
     talk: {
       conductor: ["Next train in two minutes. Or maybe five.", "Tickets, please! Oh, you're just visiting. Hello!", "Mind the gap! It's a very small gap.",
