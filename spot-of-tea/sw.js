@@ -1,12 +1,13 @@
 /* Spot of Tea offline helper: keeps a copy of this game on the device so it plays with no internet.
  * It looks after this game's own folder (the shop is drawn in code, so there are no picture files), its font and the
- * shared house files. The friends and the truffles are baked into this folder, so nothing comes from another game.
+ * shared house files. The friends, the truffles, the karts and the cookies are baked into this folder, so nothing comes from another game.
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "spot-of-tea-v";
-const CACHE = PREFIX + "15";
+const CACHE = PREFIX + "16";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js",
   "js/sound.js", "js/rosie.js", "js/truffles.js", "js/friends.js", "js/hosts.js", "js/scene.js", "js/win.js", "js/game.js",
-  "js/place-castle.js", "js/place-observatory.js", "js/place-garden.js", "js/place-books.js", "js/place-aquarium.js" ];
+  "js/place-castle.js", "js/place-observatory.js", "js/place-garden.js", "js/place-books.js", "js/place-aquarium.js",
+  "js/karts.js", "js/place-kart.js", "js/cookies.js", "js/place-cookies.js", "js/place-chocolates.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
