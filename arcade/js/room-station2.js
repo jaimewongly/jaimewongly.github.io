@@ -562,7 +562,7 @@
       });
     }
     // ---- step 2: the ride ----
-    const friendArt = (a) => keep(`<svg x="26" y="222" width="100" height="145" viewBox="0 -40 200 290" overflow="visible">${inner(a)}</svg>`);
+    const friendArt = (a) => keep(`<svg x="36" y="186" width="116" height="168" viewBox="0 -40 200 290" overflow="visible">${inner(a)}</svg>`);
     function ride() {
       host.hush();   // the conductor's bubble stays at the window
       const tv = host.pick("traveller"), art = api.cast(tv.id), bag = host.pick("bag"), win = api.uid("rw"), seat = api.uid("seat");
@@ -580,10 +580,10 @@
       const fab = `url(#${seat})`;
       // the carriage: the big window is the hero; under it a little table with a teacup and your ticket, your friend on
       // one side and your plushie on the other, the seat a low band in front; the suitcase on the rack above
-      $("st-stage").innerHTML = refine(`<svg viewBox="0 0 360 380" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-label="The view from the train">` +
+      $("st-stage").innerHTML = refine(`<svg viewBox="0 0 360 440" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-label="The view from the train">` +
         `<defs>${pattern(seat, host.pick("cushion"))}<clipPath id="${win}"><rect x="14" y="-110" width="332" height="336" rx="24"/></clipPath></defs>` +
         `<rect x="-400" y="-400" width="1160" height="1300" fill="#b9c4a0"/><rect x="-400" y="240" width="1160" height="120" fill="#8a5a3a"/><path d="M-400,240 H760" stroke="${C.wood}" stroke-width="6"/>` +
-        R.refined.lightShaft({ win: { x: 30, y: -60, w: 300, h: 40 }, patch: { x: 40, y: 330, w: 200, h: 40, skew: 30 }, reduced: true, shaft: .14, glow: .2 }) + `<rect x="-400" y="374" width="1160" height="500" fill="#74482d"/><path d="M-400,404 H760 M-400,434 H760" stroke="#b37b48" stroke-width="2.4"/>` +
+        R.refined.lightShaft({ win: { x: 30, y: -60, w: 300, h: 40 }, patch: { x: 40, y: 330, w: 200, h: 40, skew: 30 }, reduced: true, shaft: .14, glow: .2 }) + `<rect x="-400" y="402" width="1160" height="500" fill="#74482d"/><path d="M-400,420 H760 M-400,436 H760" stroke="#b37b48" stroke-width="2.4"/>` +
         [40, 320].map((x) => `<path d="M${x},-230 V-180" ${S(2.4)}/><path d="M${x - 15},-166 C${x - 15},-180 ${x + 15},-180 ${x + 15},-166Z" fill="#ffe08a" ${S(2.2)}/>`).join("") +
         `<g transform="translate(232 -164) scale(.46)">${suitcase(bag, 0, 0, Object.assign({}, api, { reduced: true }))}</g><rect x="20" y="-134" width="320" height="8" rx="3" fill="#e0b04a" ${S(2)}/><path d="M40,-126 V-116 M320,-126 V-116" ${S(2.4)}/>` +
         `<g clip-path="url(#${win})"><rect x="14" y="-110" width="332" height="336" fill="${trip.id === "lanterns" ? "#cfe3e6" : trip.sky}" id="st-sky"/>` +
@@ -591,19 +591,28 @@
         `<rect x="0" y="158" width="300" height="22" fill="#8f8270"/><g id="st-l3">${near}</g></g></g></g>` +
         `<rect x="14" y="-110" width="332" height="336" rx="24" fill="none" stroke="#8a5a3a" stroke-width="12"/><rect x="8" y="-116" width="344" height="348" rx="29" fill="none" ${S(2.6)}/><rect x="20" y="-104" width="320" height="324" rx="18" fill="none" ${S(2.2)}/>` +
         `<rect x="6" y="226" width="348" height="10" rx="4" fill="${C.woodLight}" ${S(2.2)}/>` +
-        // the friend (left) and the plushie (right), the same cosy scale, either side of the table
-        `<g id="st-friend">${art ? friendArt(art) : ""}</g>` +
-        keep(`<svg x="248" y="248" width="76" height="87" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(host.pick("plush").id))}</svg>`) +
-        // the little table: a teacup and your ticket
-        `<path d="M180,270 V330" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M180,272 V328" stroke="${C.wood}" stroke-width="3"/>` +
-        `<path d="M134,262 H226 L222,274 H138Z" fill="${C.woodLight}" ${S(2.4)}/>` +
-        `<g transform="translate(158 262)"><path d="M-10,-16 H10 C10,-6 6,-1 0,-1 C-6,-1 -10,-6 -10,-16Z" fill="#ffc2cf" ${S(1.8)}/><path d="M9,-13 C15,-13 15,-6 8,-6" fill="none" ${S(1.8)}/><ellipse cx="0" cy="-16" rx="10" ry="2.4" fill="#b9733f" ${S(1.4)}/>` +
+        // two facing seats with upholstered backs: the friend sits on the left one, the plushie on the right, both up at the table
+        `<path d="M12,344 V262 C12,249 22,242 36,242 H116 C130,242 140,249 140,262 V344Z" fill="${fab}" ${S(2.4)}/>` +
+        `<path d="M22,336 V266 C22,257 28,252 38,252 H114 C124,252 130,257 130,266 V336" fill="none" stroke="#3a2a1a" stroke-opacity=".16" stroke-width="2"/>` +
+        `<path d="M220,344 V262 C220,249 230,242 244,242 H324 C338,242 348,249 348,262 V344Z" fill="${fab}" ${S(2.4)}/>` +
+        `<path d="M230,336 V266 C230,257 236,252 246,252 H322 C332,252 338,257 338,266 V336" fill="none" stroke="#3a2a1a" stroke-opacity=".16" stroke-width="2"/>` +
+        // the little table between them: a teacup and your ticket
+        `<path d="M180,306 V400" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M180,308 V398" stroke="${C.wood}" stroke-width="3"/>` +
+        `<path d="M128,296 H232 L228,310 H132Z" fill="${C.woodLight}" ${S(2.4)}/>` +
+        `<g transform="translate(164 296)"><path d="M-10,-16 H10 C10,-6 6,-1 0,-1 C-6,-1 -10,-6 -10,-16Z" fill="#ffc2cf" ${S(1.8)}/><path d="M9,-13 C15,-13 15,-6 8,-6" fill="none" ${S(1.8)}/><ellipse cx="0" cy="-16" rx="10" ry="2.4" fill="#b9733f" ${S(1.4)}/>` +
         `<path d="M-3,-22 C-6,-26 0,-28 -3,-32 M3,-22 C0,-26 6,-28 3,-32" fill="none" stroke="#d8c6b8" stroke-width="1.8" stroke-linecap="round"/></g>` +
-        `<g transform="translate(200 256) scale(.3)">${ticketArt(trip, 0, 0)}</g>` +
-        // the seat: a low band in front
-        `<path d="M-400,326 H760 V374 H-400Z" fill="${fab}" ${S(2.6)}/><path d="M-400,330 H760" stroke="#fffdf8" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>` +
+        `<g transform="translate(206 290) scale(.3)">${ticketArt(trip, 0, 0)}</g>` +
+        // the friend (their paws on the table edge) and the plushie, drawn over the seat backs
+        `<g id="st-friend">${art ? friendArt(art) : ""}</g>` +
+        keep(`<svg x="234" y="236" width="104" height="120" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(host.pick("plush").id))}</svg>`) +
+        // the seat cushions in front, the seat fronts, a basket under the right seat, a runner down the aisle
+        `<rect x="4" y="340" width="144" height="22" rx="9" fill="${fab}" ${S(2.4)}/><rect x="212" y="340" width="144" height="22" rx="9" fill="${fab}" ${S(2.4)}/>` +
+        `<rect x="10" y="362" width="132" height="40" fill="${C.woodDark}" ${S(2.2)}/><rect x="218" y="362" width="132" height="40" fill="${C.woodDark}" ${S(2.2)}/>` +
+        `<rect x="18" y="368" width="116" height="28" rx="2" fill="none" stroke="#3a2a1a" stroke-opacity=".2" stroke-width="2"/><rect x="226" y="368" width="116" height="28" rx="2" fill="none" stroke="#3a2a1a" stroke-opacity=".2" stroke-width="2"/>` +
+        `<path d="M250,402 L246,378 H306 L302,402Z" fill="#e8b46a" ${S(2)}/>` + [258, 270, 282, 294].map((x) => `<path d="M${x},380 V400" stroke="#c99a62" stroke-width="1.8"/>`).join("") + `<path d="M256,378 C256,366 296,366 296,378" fill="none" ${S(2)}/>` +
+        `<path d="M150,402 H210 L226,440 H134Z" fill="#b8643e" ${S(1.8)}/><path d="M158,406 H202 L214,436 H146Z" fill="none" stroke="#e0b04a" stroke-width="2"/>` +
         `</svg>`) + `<button type="button" class="st-skip" id="st-skip">Skip ahead</button>`;
-      host.fit($("st-stage"), $("st-stage").querySelector("svg"), { w: 360, h: 380, maxH: 570 });
+      host.fit($("st-stage"), $("st-stage").querySelector("svg"), { w: 360, h: 440, maxH: 630 });
       $("st-panel").innerHTML = `<p class="st-msg" id="st-msg">Off we go! Next stop: ${trip.place}</p>`;
       const L = [0, 1, 2, 3].map((k) => $("st-l" + k)), sky = $("st-sky"), END = ROUTE * SEG, T = 30000;
       const place = (p) => {
