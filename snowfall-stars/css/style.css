@@ -68,28 +68,11 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 button.primary, button[aria-pressed="true"] { background: var(--accent); }
 button:disabled { opacity: .45; cursor: default; transform: none; }
 
-.pickers { width: 100%; display: flex; flex-direction: column; gap: 7px; align-items: center; }
-/* how to play: three equal mode cards (shared picker pattern: Windows, Endless, Daily), then labelled option rows */
-.pm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(100%, 480px); }
-.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 12px; text-align: left; cursor: pointer;
-  border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); box-shadow: none; }
-.pm-card .nm { padding-right: 22px; font-size: 16px; font-weight: 600; line-height: 1.25; }
-.pm-card .ds { font-size: 12.5px; color: var(--muted); line-height: 1.2; font-weight: 500; }
-.pm-card .nm .hi { margin-right: 1px; }
-.pm-card.on { background: var(--accent); border-color: var(--outline); }
-.pm-card.on .ds { color: var(--text); opacity: .8; }
-.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 8px; width: 19px; height: 19px; border-radius: 50%;
-  background: var(--outline); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
-.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 420px); }
-.optrow[hidden] { display: none; }
-.optrow .lb { flex: 0 0 70px; font-size: 13px; font-weight: 600; color: var(--muted); }
-/* which window: a little stepper (Windows) or today's line (Daily) */
-.levelbar { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14.5px; font-weight: 600; min-height: 34px; }
-.levelbar button { width: 34px; height: 34px; padding: 0; font-size: 18px; line-height: 1; display: grid; place-items: center; }
-.levelbar .solved { color: var(--muted); font-weight: 500; font-size: 13.5px; }
-.levelbar .won { color: #2f8a5b; }
+/* the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27); two even pill
+   rows, the size above the difficulty, each button the same width */
+.pickers { width: min(100%, 420px); display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
 .seg { display: flex; gap: 4px; padding: 4px; background: var(--card); border: 2px solid var(--line); border-radius: 999px; }
-.seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 12px; font-size: 14.5px; }
+.seg button { flex: 1 1 0; border: 0; box-shadow: none; background: transparent; padding: 6px 4px; font-size: 14.5px; white-space: nowrap; }
 .seg button[aria-pressed="true"] { background: var(--accent); box-shadow: inset 0 0 0 2px var(--outline); }
 
 .status { width: 100%; max-width: var(--bw, 600px); display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); padding: 0 4px; }
@@ -97,6 +80,9 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .left { margin-left: auto; }
 
 .boardwrap { margin: 8px 0 6px; position: relative; width: var(--bw, 600px); height: var(--bw, 600px); }
+/* "Making a new window…": shows while the window itself is hidden */
+.making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 17px; font-weight: 600; visibility: visible; }
+.making[hidden] { display: none; }
 .board { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; overflow: visible; }
 .board:focus { outline: none; }
 .sbboard .cell .inner { transform-box: fill-box; transform-origin: center; }
@@ -180,45 +166,21 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
   .sub { font-size: 12px; }
   .logo { width: 39px; height: 46px; }
   button.icon { width: 36px; height: 36px; }
-  .seg button { padding: 5px 10px; font-size: 13.5px; }
+  .seg button { padding: 5px 2px; font-size: 13.5px; }
   body { background-size: auto 140px, auto; }
   .tools { gap: 6px; }
   .tools button { padding: 7px 11px; font-size: 13.5px; }
-  .pm-card .nm { font-size: 15px; }
-  .optrow .lb { flex-basis: 62px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }
 
-/* three mode cards on a phone: a touch smaller so each name and line fits */
-@media (max-width: 420px) {
-  .pm-modes { gap: 6px; }
-  .pm-card { padding: 6px 8px 7px; border-radius: 13px; }
-  .pm-card .nm { font-size: 14px; padding-right: 16px; }
-  .pm-card .ds { font-size: 11px; }
-  .pm-card.on::after { width: 16px; height: 16px; font-size: 10px; top: 5px; right: 5px; }
-}
-@media (max-width: 359px) {
-  .pm-card { padding: 6px 6px 7px; }
-  .pm-card .nm { font-size: 12.5px; padding-right: 15px; white-space: nowrap; }
-  .pm-card.on::after { width: 14px; height: 14px; font-size: 9px; top: 4px; right: 4px; }
-  .pm-card .ds { font-size: 10.5px; }
-}
-
 /* ---------- iPads: a bigger window (layout() in game.js), the pickers and buttons a little bigger beside it ---------- */
 @media (min-width: 700px) and (min-height: 700px) {
   .app { max-width: 860px; }
-  .pm-modes { width: min(100%, 580px); }
-  .optrow { width: min(100%, 520px); }
-  .pm-card .nm { font-size: 19px; }
-  .pm-card .ds { font-size: 14.5px; }
-  .optrow .lb { flex-basis: 84px; font-size: 15.5px; }
-  .seg button { font-size: 17px; padding: 8px 15px; }
-  .levelbar { font-size: 17px; }
-  .levelbar button { width: 42px; height: 42px; }
-  .levelbar .solved { font-size: 15.5px; }
+  .pickers { width: min(100%, 520px); }
+  .seg button { font-size: 17px; padding: 8px 6px; }
   .status { font-size: 16px; }
   .timer { font-size: 21px; }
   .tools button { font-size: 18px; padding: 10px 20px; }
@@ -236,23 +198,22 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 @media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) and (pointer: coarse) {
   .app {
     max-width: 1400px; min-height: 100dvh; display: grid; grid-template-columns: 460px auto; column-gap: 40px; row-gap: 12px;
-    justify-content: center; align-content: center; grid-template-rows: 1fr auto auto auto auto auto 1fr;
+    justify-content: center; align-content: center; grid-template-rows: 1fr auto auto auto auto 1fr;
   }
   .app > .hf { grid-column: 1; grid-row: 2; }
   .app > .pickers { grid-column: 1; grid-row: 3; }
-  .app > .levelbar { grid-column: 1; grid-row: 4; }
-  .app > .status { grid-column: 1; grid-row: 5; justify-self: center; max-width: 420px; }
-  .app > .tools { grid-column: 1; grid-row: 6; }
-  .app > .notes { grid-column: 1; grid-row: 7; align-self: start; }
+  .app > .status { grid-column: 1; grid-row: 4; justify-self: center; max-width: 420px; }
+  .app > .tools { grid-column: 1; grid-row: 5; }
+  .app > .notes { grid-column: 1; grid-row: 6; align-self: start; }
   .app > .boardwrap { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0; }
   body::before { -webkit-mask-image: none; mask-image: none; }
 }
 
 /* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
    edge, so each is about 40px to tap */
-.seg button, .levelbar button, .tools button { position: relative; }
+.seg button, .tools button { position: relative; }
 .seg button::after { content: ""; position: absolute; inset: -7px -1px; }
-.levelbar button::after, .tools button::after { content: ""; position: absolute; inset: -3px; }
+.tools button::after { content: ""; position: absolute; inset: -3px; }
 
 /* iPads held sideways: the round header buttons stay round in the narrow left column (they were squeezed to ovals) */
 @media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) and (pointer: coarse) {

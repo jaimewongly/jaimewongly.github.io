@@ -512,10 +512,12 @@ window.ARCADE_GAMES = [
       const d = s.json("snowfall-stars.v1") || {};
       const n = +d.wins || 0;
       const times = s.vals(d.best).filter((t) => t > 0);
+      // endless only since 2026-12-27: an old save's numbered or daily windows (not "endless#...") no longer count
+      const games = d.games && typeof d.games === "object" ? Object.keys(d.games).filter((k) => k.startsWith("endless#")).map((k) => d.games[k]) : [];
       return {
         stats: [n && `❄️ ${n} window${n === 1 ? "" : "s"} aglow`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
         // in progress = an unsolved board with at least one star or dot
-        cont: s.vals(d.games).some((g) => g && g.solved === false && typeof g.m === "string" && /[12]/.test(g.m)),
+        cont: games.some((g) => g && g.solved === false && typeof g.m === "string" && /[12]/.test(g.m)),
       };
     },
   },

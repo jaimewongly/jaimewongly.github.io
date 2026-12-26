@@ -5,10 +5,9 @@ one star in every row, every column and every colour patch (two on the big 10×1
 and stars never touch, not even corner to corner. Fill it and the whole window glows warm while snow falls,
 and Pudding the polar bear cheers.
 
-- 360 puzzles: 5×5, 6×6 and 8×8 with one star, 10×10 with two; easy, medium and hard.
-- Three ways to play: **Windows** (30 numbered windows for each size and level, played in order, with Continue),
-  **Endless** (a fresh window every time at any size and level, made in a Web Worker by the same generator as Daily
-  and checked to have exactly one answer; the next one is always made ahead) and **Daily** (one new 8×8 Medium a day, made from the date so everyone gets the same one, with a streak).
+- Endless only (house rule, 2026-12-27: games that make their own puzzles have no levels or daily): pick a size,
+  5×5, 6×6 and 8×8 with one star or 10×10 with two, and a difficulty, easy, medium or hard, and a fresh window is
+  made every time in a Web Worker and checked to have exactly one answer; the next one is always made ahead.
 - 💡 Hint first points out anything that can't be right (touching stars, a full line, a wrong star or dot),
   then places one star. The line under the board explains clashes and, after your first win, gives tips.
 - The win takes about 2 seconds; tap anywhere to skip to the card.
@@ -20,9 +19,6 @@ and Pudding the polar bear cheers.
   shared loudness standard (main sound about -32, measured with sound-lab's volume-check).
 
 ## Tools
-- `tools/build.html?count=30`: makes the puzzle bank (open in headless Chrome with `--dump-dom`).
-- `tools/verify.html`: re-grades every puzzle (solved at its level, not at the easier one).
-- `python tools/check_puzzles.py`: an independent brute-force check that each puzzle has one answer.
 - `tools/theme-options.html`: the three looks that were considered (winter frost was picked).
 - `tools/style-sheet.html` and `tools/sticker-art.js`: the earlier "Sticker Stars" look, kept for reference.
 - `tools/polish-options.html`: the polish round (Puffy stars and corner-drift frost were picked; the mascot, Pudding the polar bear, is `js/pom.js`; he took over from Pom the penguin).

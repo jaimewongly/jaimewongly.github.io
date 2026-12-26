@@ -1,4 +1,4 @@
-/* Snowfall Stars: makes Endless windows off the main thread, so the page never freezes.
+/* Snowfall Stars: makes fresh windows off the main thread, so the page never freezes.
    Every window it sends back was built by the generator (solvable by logic alone at the wanted
    difficulty) and then checked again by a full search: exactly one answer. */
 self.window = self;
