@@ -6,10 +6,11 @@
   --tile-edge: #eadccb;
   --pick: #5b4a6b;
   --pick-edge: #3d3049;
-  --lv0: #ffcf9e; --lv0-edge: #f0a868; /* Peach (easiest) */
-  --lv1: #b6e8c4; --lv1-edge: #7ccb94; /* Mint */
-  --lv2: #b5d8f7; --lv2-edge: #7fb4e6; /* Sky */
-  --lv3: #f7b2cc; --lv3-edge: #e57fa6; /* Berry (trickiest) */
+  /* the four group colours, deepened for the jazz club (Jaime, 2026-12-25): still orange, green, blue, pink */
+  --lv0: #f3bb72; --lv0-edge: #c98a35; /* Amber (easiest) */
+  --lv1: #aed3a6; --lv1-edge: #6f9f69; /* Sage */
+  --lv2: #a6c4e0; --lv2-edge: #6a8fb5; /* Dusty blue */
+  --lv3: #e9a8bb; --lv3-edge: #bf6e86; /* Rose (trickiest) */
   --gap: 10px;
   --tile-h: 82px;
 }
