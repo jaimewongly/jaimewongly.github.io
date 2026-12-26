@@ -181,6 +181,22 @@
       `<path d="M159,206 L160.4,212 H165.6 L167,206Z" fill="#c98478" stroke="#8a5a3a" stroke-width=".9"/><path d="M158.6,206 C158,201 161,199.6 163,200.4 C165,199.6 168,201 167.4,206Z" fill="#efe4cc" stroke="#8a5a3a" stroke-width=".9"/><circle cx="163" cy="199.2" r="1.2" fill="#d9574a"/>` +
       `<path d="M170,201 q2,-1.6 4,0 t4,0 M170,206 q2,-1.6 4,0 t3,0 M158,216.5 q2.5,-1.6 5,0 t5,0 t5,0 t4,0" fill="none" stroke="#8a7a62" stroke-width="1" stroke-linecap="round"/></g>` +
       `<circle cx="157.6" cy="187.6" r="2.2" fill="#d9574a" ${S(.9)}/>` + `</g>`;
+  // a fern in a clay pot, its foot on y: seven arching fronds, each a curved rib with paired leaflets that taper to the tip
+  function fernR(x, y, k = 1, pot = "#b87048") {
+    const b = y - 18 * k; let s = shadowE(x, y + 1, 18 * k, 3.6 * k, .18);
+    const frond = (deg, len, c, i) => { const a = deg * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux, droop = Math.abs(ux) * .55;
+      const at = (t) => [x + ux * len * t, b + uy * len * t + droop * len * t * t];
+      const [ex, ey] = at(1), [mx, my] = at(.5);
+      let g = `<path d="M${f1(x)},${f1(b)} Q${f1(mx + ux * 2)},${f1(my - 4 * k)} ${f1(ex)},${f1(ey)}" fill="none" stroke="#3f6338" stroke-width="${f1(1.3 * k)}" stroke-linecap="round"/>`;
+      for (let j = 1; j <= 7; j++) { const t = j / 8, [px, py] = at(t), L = (1 - t * .7) * 11 * k, sw = (1 - t) * .3 + .2;
+        [-1, 1].forEach((sd) => { const qx = px + (nx * sd + ux * .6) * L, qy = py + (ny * sd + uy * .6) * L + droop * L * .3, dx = qx - px, dy = qy - py, dl = Math.hypot(dx, dy) || 1, ox = -dy / dl * L * .3, oy = dx / dl * L * .3, cx = (px + qx) / 2, cy = (py + qy) / 2;
+          g += `<path d="M${f1(px)},${f1(py)} Q${f1(cx + ox)},${f1(cy + oy)} ${f1(qx)},${f1(qy)} Q${f1(cx - ox)},${f1(cy - oy)} ${f1(px)},${f1(py)}Z" fill="${c}" stroke="${INK}" stroke-width="${f1(.5 * k)}" stroke-linejoin="round"/>`; }); }
+      return g; };
+    [[-158, 30, "#4f7a45"], [-22, 30, "#4f7a45"], [-136, 34, "#5d8a50"], [-44, 34, "#5d8a50"], [-112, 36, "#6e9a52"], [-68, 36, "#6e9a52"], [-90, 32, "#7d9a5a"]].forEach(([d, l, c], i) => { s += frond(d, l * 1.15 * k, c, i); });
+    s += `<path d="M${f1(x - 11 * k)},${f1(b)} H${f1(x + 11 * k)} L${f1(x + 8 * k)},${y} H${f1(x - 8 * k)}Z" fill="${pot}" ${S(1.6)}/><path d="M${f1(x + 3 * k)},${f1(b + 1)} H${f1(x + 10 * k)} L${f1(x + 7.4 * k)},${f1(y - .6)} H${f1(x + 2.4 * k)}Z" fill="#3a2a1a" opacity=".14"/>` +
+      `<rect x="${f1(x - 12.5 * k)}" y="${f1(b - 3 * k)}" width="${f1(25 * k)}" height="${f1(5 * k)}" rx="1.5" fill="${pot}" ${S(1.5)}/><path d="M${f1(x - 10.5 * k)},${f1(b - 1.6 * k)} H${f1(x + 2 * k)}" stroke="#d8a874" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`;
+    return s;
+  }
   // ---------- window views (REFINED.md "Window views"): layered hills, real trees with trunks, grounded houses ----------
   // a foliage mass with a scalloped edge (never a plain circle)
   function lobe(cx, cy, rx, ry, fill, seed = 1, n = 11, extra = "") {
@@ -518,8 +534,9 @@
   // the mixing bowl with batter and a whisk; its middle at x, sitting on y
   function bowl(o, x, y, k = 1, anim = "") {
     return `<g transform="translate(${x} ${y}) scale(${k})"><g class="${anim}"><path d="M10,-30 L22,-62" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M10,-30 L22,-62" stroke="#c49a6c" stroke-width="2.4" stroke-linecap="round"/>` +
-      `<path d="M6,-24 C0,-36 4,-46 12,-40 M14,-26 C12,-40 20,-46 22,-36 M6,-24 C8,-34 16,-40 18,-32" fill="none" stroke="#8d98a2" stroke-width="2" stroke-linecap="round"/></g>` +
+      `<path d="M10.6,-31.6 L13.4,-38.8" stroke="${INK}" stroke-width="5.6" stroke-linecap="round"/><path d="M10.6,-31.6 L13.4,-38.8" stroke="#a9b2ba" stroke-width="3.4" stroke-linecap="round"/></g>` +
       `<ellipse cx="0" cy="-26" rx="32" ry="7" fill="${o.batter}" ${S(1.6)}/>` +
+      `<path d="M2,-28 C4,-32 18,-32 20,-28 M-2,-26 C2,-30.4 22,-30.4 24,-26" fill="none" stroke="#3a2a1a" stroke-width="1.1" opacity=".22" stroke-linecap="round"/><path d="M6,-30 l1.6,-2.4 M16,-30.4 l-1,-2.6" stroke="#8d98a2" stroke-width="1.6" stroke-linecap="round"/>` +
       `<path d="M-34,-27 C-34,-8 -18,0 0,0 C18,0 34,-8 34,-27 C30,-22 16,-19 0,-19 C-16,-19 -30,-22 -34,-27Z" fill="${o.c}" ${S(1.9)}/>` +
       `<path d="M14,-20 C24,-21 31,-24 34,-27 C34,-14 26,-4 12,-1Z" fill="#3a2a1a" opacity=".13"/><path d="M-28,-20 C-27,-12 -22,-7 -16,-4" fill="none" stroke="${o.l}" stroke-width="2.4" stroke-linecap="round"/>` +
       `<path d="M-30,-15 C-16,-10 16,-10 30,-15" fill="none" stroke="${o.band || o.d}" stroke-width="${o.band ? 3 : 2}" stroke-linecap="round"/></g>`;
@@ -747,7 +764,7 @@
       `<path d="M${T0 + 22},${SY - 12} V${SY - 2}" stroke="#3a2a1a" stroke-width="3" opacity=".12"/>` + shadowE(T0 + 14, SY, 15, 1.6);
 
     // the apron on its peg (tap to change)
-    s += `<g data-slot="apron" data-hop="apron"><g class="${anim}rm-sway">${apron(ap, pA, 364, 214, .7)}</g></g>`;
+    s += `<g data-slot="apron" data-hop="apron"><g class="${anim}rm-sway">${apron(ap, pA, 360, 236, .7)}</g></g>`;
 
     // the floor, the skirting
     s += `<g data-slot="floor">${floorR(fl, 0, FLOOR, W, H - FLOOR)}</g>`;
