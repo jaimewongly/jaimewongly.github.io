@@ -792,6 +792,9 @@ window.MOUNTAIN = (() => {
     if (clipIt) g.restore();
   }
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
+  // (r3-d2, Jaime: "the mountain wall, it's all a bunch of like flat images kind of lined up together") the cliff
+  // beside the road is the cliff art laid along the road as ONE rock face (SCENE.kit.picWalls); the overhang stays its picture
+  const ROCKP = [{ kinds: ["cwall0", "cwall1", "cwall2"], W: 1500, gap: 4, inset: 600, flip: true }];
   const FENCES = { mrail: { kinds: ["mrail"], W: 1150, h: 368, pw: 92, post: LOGD, cap: "round", capC: WOODL, every: 3, rails: [[300, 28, "#e7c48a", 150]] } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
@@ -817,6 +820,8 @@ window.MOUNTAIN = (() => {
       if (cy < clip && ww > 16) smoke(g, cx, cy, 34 * u, t, sp.x);
       return true;
     }
+    // (r3-d2 review: the drawn rock face streaked; the cliff is the old panel art laid along the road instead)
+    if (SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, ROCKP)) return true;
     if (k[0] === "c" && k.startsWith("cwall")) {   // the mountain wall; the overhang leans out over the road on either side
       const cw = g.canvas.width / DPR;
       if (sx - ww > cw || sx + ww < 0) return true;

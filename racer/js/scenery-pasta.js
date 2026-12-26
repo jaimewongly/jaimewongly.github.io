@@ -1122,7 +1122,8 @@ window.PASTA = (() => {
     SP.pp_fork = M(fork()); SP.pp_bale = M(bale()); SP.pp_grater = M(grater()); SP.pp_garlic = M(garlic()); SP.pp_crate = M(crate()); SP.pp_oil = M(oil());
     SP.ppuff = A.puff();
     Object.assign(WORLD_W, { pp_rack: 3900, pp_fork: 2300, pp_bale: 1150, pp_grater: 640, pp_garlic: 620, pp_crate: 914, pp_oil: 560, pp_bits0: 680, pp_bits1: 680, pp_bits2: 680,
-      mill: 10000, ptower: 4940, panchor: 1300, phang: 1300, lasagna0: 2400, lasagna1: 2600, lasagna0f: 2400, lasagna1f: 2600, blanket0: 1500, blanket1: 1500, blanket2: 1500,
+      mill: 10000, ptower: 4940, panchor: 1300, phang: 1300, lasagna0: 2000, lasagna1: 2200, lasagna0f: 2000, lasagna1f: 2200,   // (r3-d2 review: narrower, so each block stands clearly on its own with ground between)
+      blanket0: 1500, blanket1: 1500, blanket2: 1500,
       pot: 1700, lamp: 360, pbunt: 3300, psign: 1100, msign: 800, vsign: 900, cwheel: 1700, wedge0: 700, wedge1: 700, mmount: 9000, mpile: 800, umbrella: 1300,
       mbounce: 520, basil: 700, bows0: 640, bows1: 640, bows2: 640, tomato: 520, penne: 900, bubble: 420,
       fusilli0: 950, fusilli1: 880, fusilli2: 920 });

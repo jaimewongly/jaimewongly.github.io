@@ -1139,9 +1139,56 @@ window.DESSERT = (() => {
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
   const FENCES = { mfence: { kinds: ["mfence"], W: 900, h: 300, pw: 130, post: CREAM, cap: "round", capC: "#fff8fb", every: 3, rails: [[245, 22, PINKL, 40], [124, 22, PINKL, 40]] },
     frail: { kinds: ["frail"], W: 900, h: 360, pw: 70, post: PINK, cap: "ball", capC: [LEMON, SKY], every: 3, rails: [[325, 36, CREAM, 40], [190, 36, CREAM, 40]] } };
+  // (r3-d2, Jaime: "the cakes... it's all a bunch of like flat images kind of lined up together") the spiral's inside
+  // wall of cake as ONE continuous wall round the climb (SCENE.kit.wall): sponge with cream layers and jam, a piped
+  // cream border with berries, frosting dripping over the top; drawn piece to piece in the road's own perspective.
+  // (heights in world units from the ground: the old panel's px from its foot x 3.83)
+  const CKU = 2300 / 600, CKH = (y) => (800 - y) * CKU;
+  const hh = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
+  const CAKEW = { kinds: ["cake0", "cake1", "cake2"], W: 2300, h: CKH(30), d: 260, style: "cake", gap: 8, every: 0, inset: 900,
+    face: TIERS.map((T) => T.s[0]), top: TIERS.map((T) => T.top),
+    tex(g, st, sp, P, u1, u2, h1) {
+      const T = TIERS[sp._v || 0], q = (t, h) => P(t, h), e = st._e || 0, band = (ha, hb, col) => { const a = q(-e, ha), b = q(1 + e, ha), c = q(1 + e, hb), d = q(-e, hb);   // (a hair wider than the piece: no seams)
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fillStyle = col; g.fill(); };
+      // (r3-d2 review: where a stretch runs nearly toward the camera (its near end much bigger than its far end) the
+      // per-piece details stretched into streaks; there it is plain layers and a continuous piped band instead)
+      const skew = u1 / Math.max(1e-6, u2), flat = skew > 1.1, um = (u1 + u2) / 2;
+      const big = h1 > 60 && !flat;
+      if (flat) {
+        for (let y = 150; y < 800; y += 200) { band(CKH(y + 40), CKH(y), T.c); band(CKH(y + 54), CKH(y + 40), T.s[1]); }
+        const lw0 = Math.max(0.8, 5 * um);
+        for (const [y, r] of [[560, 30], [780, 26]]) { band(CKH(y + r), CKH(y - r), T.c === CREAM ? CREAM : PINKL);
+          for (const hy of [CKH(y + r), CKH(y - r)]) { const a2 = q(-e, hy), b2 = q(1 + e, hy); g.beginPath(); g.moveTo(a2[0], a2[1]); g.lineTo(b2[0], b2[1]); g.strokeStyle = O; g.lineWidth = lw0; g.stroke(); } }
+        band(CKH(30), CKH(66), T.top); return;
+      }
+      for (let y = 150; y < 800; y += 200) { band(CKH(y + 40), CKH(y), T.c); if (big) band(CKH(y + 8), CKH(y), "rgba(255,255,255,.35)"); band(CKH(y + 54), CKH(y + 40), T.s[1]); }
+      const lw = Math.max(0.8, 5 * um), r1 = (r) => r * CKU * um;
+      if (big) {   // the jam seeping down from a cream layer, now and then
+        for (let y = 150; y < 800; y += 200) if (hh(sp._seg * 3 + y) < 0.35) { const t = 0.3 + 0.4 * hh(sp._seg + y), [x, yy] = q(t, CKH(y + 38)), r = r1(10), l = r1(20 + 30 * hh(sp._seg * 7 + y)); g.beginPath(); g.moveTo(x - r, yy); g.quadraticCurveTo(x, yy + l * 2, x + r, yy); g.closePath(); g.fillStyle = T.berry; g.fill(); }
+        // the crumb
+        g.fillStyle = T.s[1]; for (let k = 0; k < 3; k++) { const [x, y] = q(hh(sp._seg * 5 + k), CKH(80 + hh(sp._seg * 9 + k) * 680)), r = r1(4); g.beginPath(); g.ellipse(x, y, r, r * 0.7, 0, 0, Math.PI * 2); g.fill(); }
+      }
+      // the piped cream borders: a continuous rope of cream along the wall (outlined along its edges), with a swirl a piece
+      // only where the piece is wide enough on screen for a round swirl (no squeezed ovals where the wall turns away)
+      const wpx = Math.abs(q(1, 0)[0] - q(0, 0)[0]);
+      for (const [y, r] of [[560, 30], [780, 26]]) {
+        band(CKH(y + r), CKH(y - r), T.c === CREAM ? CREAM : PINKL);
+        for (const hy of [CKH(y + r), CKH(y - r)]) { const a2 = q(-e, hy), b2 = q(1 + e, hy); g.beginPath(); g.moveTo(a2[0], a2[1]); g.lineTo(b2[0], b2[1]); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
+        const [x, yy] = q(0.5, CKH(y)), rr0 = r1(r) * 0.9;
+        if (rr0 > 3 && wpx > rr0 * 2.2) { g.beginPath(); g.arc(x, yy, rr0 * 0.55, 0, Math.PI * 1.5); g.strokeStyle = "rgba(160,100,90,.45)"; g.lineWidth = Math.max(0.8, 4 * um); g.stroke(); }
+      }
+      if (sp._seg % 2 === 0) { const [x, y] = q(0.5, CKH(524)), r = r1(24); if (r > 1.2) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = T.berry; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); } }
+      // the frosting over the top, one drip a piece (longer and shorter in turn)
+      band(CKH(30), CKH(66), T.top);
+      const dd = [90, 40, 120, 60, 100, 44, 80][sp._seg % 7], [x, y] = q(0.5, CKH(66)), [x2] = q(0.95, CKH(66)), r = Math.abs(x2 - x) * 0.6, l = r1(dd * 1.5);
+      g.beginPath(); g.moveTo(x - r, y - 1); g.lineTo(x - r, y + l * 0.5); g.quadraticCurveTo(x - r, y + l, x, y + l); g.quadraticCurveTo(x + r, y + l, x + r, y + l * 0.5); g.lineTo(x + r, y - 1); g.closePath(); g.fillStyle = T.top; g.fill();
+      if (big) { g.strokeStyle = O; g.lineWidth = lw; g.beginPath(); g.moveTo(x - r, y); g.lineTo(x - r, y + l * 0.5); g.quadraticCurveTo(x - r, y + l, x, y + l); g.quadraticCurveTo(x + r, y + l, x + r, y + l * 0.5); g.lineTo(x + r, y); g.stroke(); }
+      if (sp._seg % 3 === 0) { const [bx, by] = q(0.3, CKH(31)), r = r1(26); if (r > 1.5) { g.beginPath(); g.arc(bx, by, r, 0, Math.PI * 2); g.fillStyle = T.berry; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); } }
+    } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
     if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
+    if (sp.kind === "cake0" || sp.kind === "cake1" || sp.kind === "cake2") { if (window.SCENE.kit.wall(g, sp, sx, sy, ww, clip, CAKEW) !== false) return true; }
     DPRn = DPR;
     if (k.startsWith("dp_bits")) { if (ww > 7) draw(SP[k], sx, sy, ww, clip); return true; }   // far off they'd be specks: skip them
     if (k === "dhang" || k === "danchor" || k === "dtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }

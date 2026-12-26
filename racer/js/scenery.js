@@ -599,9 +599,132 @@ window.SCENE = (() => {
       if (cl) g.restore();
       return true;
     },
+    // wall: the fence kit's way for SOLID roadside runs (r3-d2, Jaime: the hedges, stone walls, cake walls and rock walls
+    // read as "a bunch of flat images lined up together"). The run's pieces are joined up like a fence's (a point on
+    // every road piece), and each point draws its own stretch of wall on to the next: a face along the road's edge, its
+    // top seen a little from above (a band set back from the road), a silhouette along the top (a hedge's scallops, a
+    // capstone, frosting, crags), the face's texture (leaves, stones, layers) drawn in the stretch's own perspective, a
+    // shadow at its foot, a rounded or squared end where a run stops, and piers now and then. A lone piece with no
+    // neighbours is left to its picture (returns false). st: { kinds, W (the kind's world width), h (height), d (depth
+    // of the top), style ("hedge" | "stone" | "cake" | "rock" | "books"), face: [colours by kind or one], top, dark,
+    // every (piece count between piers, 0 none), pier: { h, w, col, cap }, gap, O, fl (blossom colours), tex (fn) }.
+    // (inset: world units the wall stands nearer the road than its pieces' x, e.g. at a wide picture's road-side edge)
+    wall(g, sp, sx, sy, ww, clip, st) {
+      const R = window.__racer, T = R && R.T; if (!T) return true;
+      if (st._T !== T) KIT.wallIndex(T, st);
+      if (sp._seg == null || sp._dup) return true;
+      if (!sp._nx && !sp._pv) return false;   // a lone piece: its picture
+      const s = T.segs[sp._seg], P = s.p1.screen, sc = P.scale; if (!sc || s.p1.camera.z <= 0) return true;
+      const side = sp.x < 0 ? -1 : 1, off = -side * (st.inset || 0), u1 = ww / st.W, rw = R.K.roadW, x1 = P.x + u1 * (sp.x * rw + off), y1 = P.y, O = st.O || INK;
+      const cl = clip != null && clip < y1 + 2;
+      if (cl) { g.save(); g.beginPath(); g.rect(-4000, -4000, 12000, 4000 + clip); g.clip(); }
+      const H = st.h, hi1 = H * u1, vi = sp._v || 0;
+      const col = (c) => (Array.isArray(c) ? c[vi % c.length] : c);
+      const face = col(st.face), top = col(st.top), dark = col(st.dark) || (face ? A.shade(face, -0.25) : null);
+      const q = sp._nx;
+      if (q) {
+        const n = T.segs[q._seg], Q = n.p1.screen, dz = n.p1.camera.z - s.p1.camera.z;
+        if (Q.scale && dz > 0 && dz < 200 * 1.6 * (q._seg - sp._seg + (q._seg < sp._seg ? T.N : 0))) {
+          const u2 = u1 * Q.scale / sc, x2 = Q.x + u2 * (q.x * rw + off), y2 = Q.y;
+          if (Math.abs(x2 - x1) < 4000 && (y1 - y2) > -2) (st.pic ? KIT.wallPic : KIT.wallStrip)(g, st, sp, x1, y1, u1, x2, y2, u2, side, face, top, dark, O);
+        }
+      }
+      // the stretch from the road piece you're on: the game draws nothing there (its near end is behind you), so the
+      // first point ahead draws it too, from that piece's near end (pulled to the near plane), so the wall runs right up
+      // to the screen's edge instead of stopping short of you
+      const pp = sp._pp, ps = pp && T.segs[pp._seg];
+      if (ps && ps.p1.screen.scale && Math.abs(s.p1.camera.z - ps.nz - 200) < 2 && ps.p1.camera.z < ps.p1.camera.z + 1 && ps.nz < ps.p1.camera.z - 1e-3) {
+        const Z = ps.p1.screen, u0 = u1 * Z.scale / sc, x0 = Z.x + u0 * (pp.x * rw + off), y0 = Z.y;
+        if (Math.abs(x0 - x1) < 20000) (st.pic ? KIT.wallPic : KIT.wallStrip)(g, st, pp, x0, y0, u0, x1, y1, u1, side, face, top, dark, O);
+      }
+      // where a run stops nearest you: its end, seen face-on (a rounded hedge end, a squared stone end)
+      if (!sp._pv && hi1 > 1.5 && !st.pic) {
+        const dd = st.d * u1, xo = x1 + side * dd, w = Math.abs(xo - x1);
+        g.beginPath();
+        if (st.style === "hedge") { g.moveTo(x1, y1); g.lineTo(x1, y1 - hi1 * 0.8); g.quadraticCurveTo(x1, y1 - hi1 * 1.06, (x1 + xo) / 2, y1 - hi1 * 1.06); g.quadraticCurveTo(xo, y1 - hi1 * 1.06, xo, y1 - hi1 * 0.8); g.lineTo(xo, y1); }
+        else { g.moveTo(x1, y1); g.lineTo(x1, y1 - hi1); g.lineTo(xo, y1 - hi1); g.lineTo(xo, y1); }
+        g.closePath(); g.fillStyle = A.shade(face, -0.1); g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(1, 5 * u1); g.stroke();
+        if (st.endTex && w > 6) st.endTex(g, x1, xo, y1, hi1, u1, sp);
+      }
+      if (st.pier && (st.pierAt ? st.pierAt(sp) : st.every && sp._seg % st.every === 0)) KIT.wallPier(g, st, sp, x1, y1, u1, side, O);
+      if (cl) g.restore();
+      return true;
+    },
+    // one stretch of wall from (x1, y1) (near, px per unit u1) to (x2, y2) (far, u2)
+    wallStrip(g, st, sp, x1, y1, u1, x2, y2, u2, side, face, top, dark, O) {
+      const H = st.h, q = sp._nx || sp, h1 = H * u1 * (st.hf ? st.hf(sp) : 1), h2 = H * u2 * (st.hf ? st.hf(q) : 1), lw = Math.max(0.8, 5 * u1), d1 = st.d * u1 * side, d2 = st.d * u2 * side;
+      const P = (t, hw) => [lerp(x1, x2, t), lerp(y1, y2, t) - hw * lerp(u1, u2, t)];
+      // the top, seen from above: set back from the road's edge
+      g.beginPath(); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.lineTo(x2 + d2, y2 - h2); g.lineTo(x1 + d1, y1 - h1); g.closePath(); g.fillStyle = top; g.fill();
+      if (st.crown) st.crown(g, st, sp, P, x1, y1, u1, x2, y2, u2, side, h1, h2, d1, d2, O, lw);
+      // the face along the road
+      // (the face runs a hair past its far end, under the farther stretch's edge, so no hairline seams show; its own
+      // texture runs past both ends too, so a nearer stretch never cuts a line through the farther one's pattern)
+      { const e = 1.5 / Math.max(1.5, Math.abs(x2 - x1)), xe = x2 + (x2 - x1) * e, ye = y2 + (y2 - y1) * e, he = h2 + (h2 - h1) * e;
+        g.beginPath(); g.moveTo(x1, y1); g.lineTo(xe, ye); g.lineTo(xe, ye - he); g.lineTo(x1, y1 - h1); g.closePath(); g.fillStyle = face; g.fill(); }
+      if (h1 > 5 && st.tex) {
+        if (st.hf) { const ex = (x2 - x1) * 0.02; g.save(); g.beginPath(); g.moveTo(x1 - ex, y1 + 2); g.lineTo(x2 + ex, y2 + 2); g.lineTo(x2 + ex, y2 - h2); g.lineTo(x1 - ex, y1 - h1); g.closePath(); g.clip(); }   // (a hair wider: no seams between stretches)   // (a ragged top: the texture stays inside it)
+        st._e = 1.5 / Math.max(1.5, Math.abs(x2 - x1));   // (a pixel and a half of overlap, as a fraction of the stretch)
+        st.tex(g, st, sp, P, u1, u2, h1, face, dark, h2);
+        if (st.hf) g.restore();
+      }
+      // a shadow at its foot, the outline along the top and bottom
+      // its shadow lies on the GROUND at its foot, toward the road (never over the face: r3-d2 review)
+      { const s1 = 90 * u1 * side, s2 = 90 * u2 * side; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x2 - s2, y2 + s2 * 0.08 * side); g.lineTo(x1 - s1, y1 + s1 * 0.08 * side); g.closePath(); g.fillStyle = "rgba(60,35,20,.14)"; g.fill(); }
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      if (!st.crown) { g.beginPath(); g.moveTo(x1 + d1, y1 - h1); g.lineTo(x2 + d2, y2 - h2); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.stroke(); }
+    },
+    // picture walls for a world: runs = [{ kinds, W, gap, inset }...]; true if it drew the sprite (call it first thing in
+    // the world's special: SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, RUNS))
+    picWalls(g, sp, sx, sy, ww, clip, SP, DPR, runs) {
+      for (const st of runs) {
+        if (!st.set) { st.set = new Set(st.kinds); st.pic = (k) => SP[k]; st.h = 1; st.d = 0; st.every = 0; }
+        if (!st.set.has(sp.kind) || (st.xmax && Math.abs(sp.x) > st.xmax)) continue;
+        st.DPR = DPR; return KIT.wall(g, sp, sx, sy, ww, clip, st) !== false;
+      }
+      return false;
+    },
+    // the same, for a wall made of an existing picture (st.pic(kind) gives its mip list): the picture is laid along the
+    // road like wallpaper, column by thin column, each column in its own place and size, so the row of face-on cards
+    // becomes one wall running along the road's edge in perspective, with the picture's own art and top silhouette.
+    // Which picture shows changes only every picture-width along the road (st.kinds picked by a hash), where the
+    // pictures meet edge to edge as they were drawn to.
+    wallPic(g, st, sp, x1, y1, u1, x2, y2, u2) {
+      const W = st.W, L = 200, n = Math.max(1, Math.min(st.cols || 80, Math.ceil(Math.abs(x2 - x1) / 3))), s0 = sp._seg * L;
+      for (let c = 0; c < n; c++) {
+        const ta = c / n, tb = (c + 1) / n, xa = lerp(x1, x2, ta), xb = lerp(x1, x2, tb), ya = lerp(y1, y2, (ta + tb) / 2), us = lerp(u1, u2, (ta + tb) / 2);
+        const wa = s0 + ta * L, blk = Math.floor(wa / W), kind = st.kinds[st.one ? 0 : Math.floor(mod(Math.sin(blk * 12.9898 + 4.1) * 43758.5453, 1) * st.kinds.length)];
+        const m = st.pic(kind); if (!m) continue;
+        const hw = W * m[0].height / m[0].width, hpx = hw * us; if (hpx < 0.5) continue;
+        const im = A.pick(m, W * Math.max(u1, u2) * (st.DPR || 2)), iw = im.width, ih = im.height;
+        let fa = mod(wa / W, 1), fw = (tb - ta) * L / W; if (st.flip && sp.x > 0) fa = 1 - fa - fw;
+        if (st.crop) { const [c0, c1] = st.crop; fa = c0 + fa * (c1 - c0); fw *= c1 - c0; }   // (leave out the picture's own side outlines, so no card edges repeat along the wall)
+        const sx0 = Math.max(0, Math.min(iw - 1, fa * iw)), sw = Math.max(0.5, Math.min(iw - sx0, fw * iw));
+        const dx = Math.min(xa, xb), dw = Math.abs(xb - xa) + 0.7;
+        g.drawImage(im, sx0, 0, sw, ih, dx, ya - hpx * (st.anchor || 1), dw, hpx);
+      }
+    },
+    wallPier(g, st, sp, x1, y1, u1, side, O) {
+      const p = st.pier, w = p.w * u1, h = p.h * u1, x = x1 - w * 0.2 + (side > 0 ? 0 : -w * 0.6), y = y1 - h, dd = st.d * 1.1 * u1 * side;
+      if (h < 2) return;
+      const lw = Math.max(0.8, 5 * u1);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w + (side > 0 ? dd : 0), y); g.lineTo(x + w + (side > 0 ? dd : 0), y + h); g.lineTo(x + (side < 0 ? dd : 0), y + h); g.lineTo(x + (side < 0 ? dd : 0), y); g.closePath();
+      g.fillStyle = A.shade(p.col, -0.12); g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      g.fillStyle = p.col; g.fillRect(x, y, w, h); g.strokeRect(x, y, w, h);
+      if (h > 14) { g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(x + w * 0.12, y + h * 0.06, w * 0.16, h * 0.86); }
+      if (p.cap) { const cw = w * 1.3, chh = Math.max(1, h * 0.1); g.fillStyle = p.cap; g.fillRect(x - (cw - w) / 2, y - chh, cw, chh); g.strokeRect(x - (cw - w) / 2, y - chh, cw, chh);
+        if (p.ball) { g.beginPath(); g.arc(x + w / 2, y - chh - w * 0.32, w * 0.34, 0, Math.PI * 2); g.fillStyle = p.ball; g.fill(); g.stroke(); } }
+    },
+    wallIndex(T, st) {
+      const K0 = new Set(st.kinds), seen = new Set();   // one point a road piece a side: any more are left out of the run (drawn by it)
+      for (const s of T.segs) for (const sp of s.sprites) if (K0.has(sp.kind) && !(sp._mid && !sp._dup) && !(st.xmax && Math.abs(sp.x) > st.xmax)) { const key = s.i * 2 + (sp.x < 0 ? 0 : 1); if (seen.has(key)) { sp._dup = true; sp._mid = true; } else { seen.add(key); sp._dup = false; if (sp._mid === true && sp._seg == null) sp._mid = false; } }
+      KIT.fenceIndex(T, st);
+      const K = new Set(st.kinds);
+      for (const s of T.segs) for (const sp of s.sprites) if (K.has(sp.kind)) { sp._v = st.kinds.indexOf(sp.kind); if (sp._nx) { sp._nx._pv = true; sp._nx._pp = sp; } }
+    },
     fenceIndex(T, st) {
       st._T = T; const N = T.N, K = new Set(st.kinds), every = st.every || 3, gap = st.gap || 14, pts = [[], []];
-      for (const s of T.segs) for (const sp of s.sprites) if (K.has(sp.kind) && !sp._mid) { sp._seg = s.i; sp._nx = null; sp._post = true; sp._f = 0; sp._g = 1; pts[sp.x < 0 ? 0 : 1].push(sp); }
+      for (const s of T.segs) for (const sp of s.sprites) if (K.has(sp.kind) && !sp._mid && !(st.xmax && Math.abs(sp.x) > st.xmax)) { sp._seg = s.i; sp._nx = null; sp._post = true; sp._f = 0; sp._g = 1; pts[sp.x < 0 ? 0 : 1].push(sp); }
       for (const side of pts) {
         side.sort((a, b) => a._seg - b._seg);
         for (let k = 0; k < side.length; k++) {
@@ -916,10 +1039,22 @@ window.SCENE = (() => {
   }
   // THE FLOWER CLOCK: a great clock planted in flowers on the hillside, colour-blocked wedges, gold numerals,
   // a clipped hedge rim and a name board; the hands are drawn live. 1400 x 760, 1 px = 4 units.
-  const FC = { w: 1400, h: 760, c: [700, 400], rx: 600, ry: 270 };
+  // (r3-d2: Jaime: "a floaty clock that seems a little ungrounded". It now sits planted in a grassy bank that rises
+  // from the meadow, wider than the dial, so it reads as a clock laid on a hillside, not a disc in the air.)
+  const FC = { w: 1400, h: 760, c: [700, 380], rx: 560, ry: 250 };
   function flowerClock() {
     return bake(FC.w, FC.h, (g) => {
       const [cx, cy] = FC.c, rx = FC.rx, ry = FC.ry;
+      // the bank: a soft green rise, its foot the meadow's own green, tufts and a few flowers on it
+      g.beginPath(); g.moveTo(0, FC.h); g.bezierCurveTo(60, FC.h - 120, 140, cy - ry * 0.55, 380, cy - ry * 0.95); g.quadraticCurveTo(cx, cy - ry * 1.25, 1020, cy - ry * 0.95);
+      g.bezierCurveTo(1260, cy - ry * 0.55, 1340, FC.h - 120, FC.w, FC.h); g.closePath();
+      const bg = g.createLinearGradient(0, cy - ry, 0, FC.h); bg.addColorStop(0, "#8fd36a"); bg.addColorStop(1, GRASS[0]); g.fillStyle = bg; g.fill();
+      g.save(); g.clip(); g.fillStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.ellipse(cx - 260, cy - ry * 0.7, 360, 90, -0.12, 0, Math.PI * 2); g.fill(); g.restore();
+      g.beginPath(); g.moveTo(0, FC.h); g.bezierCurveTo(60, FC.h - 120, 140, cy - ry * 0.55, 380, cy - ry * 0.95); g.quadraticCurveTo(cx, cy - ry * 1.25, 1020, cy - ry * 0.95); g.bezierCurveTo(1260, cy - ry * 0.55, 1340, FC.h - 120, FC.w, FC.h);
+      g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      seed = 9; for (let k = 0; k < 26; k++) { const x = 80 + rnd() * 1240, y = cy - ry * 0.5 + rnd() * (FC.h - cy + ry * 0.4); if (Math.abs(x - cx) < rx * 0.9 && y < cy + ry + 80) continue;
+        g.beginPath(); g.moveTo(x - 10, y); g.lineTo(x - 4, y - 16); g.lineTo(x, y - 4); g.lineTo(x + 5, y - 18); g.lineTo(x + 10, y); g.strokeStyle = "#6fb655"; g.lineWidth = 4; g.stroke();
+        if (k % 3 === 0) blossom(g, x + 14, y - 10, 7, [PINK, YEL, CREAM][k % 3 === 0 ? (k / 3) % 3 : 0]); }
       ell(g, cx, cy + 40, rx + 60, ry + 40); g.fillStyle = "rgba(90,60,40,.12)"; g.fill();
       ell(g, cx, cy + 16, rx + 30, ry + 24); fs(g, "#a8774e", 8);
       const cols = ["#ff7f9c", "#ffd45e", "#f08a7a", CREAM, "#c7a6f0", "#9cc7ea"];
@@ -1035,8 +1170,57 @@ window.SCENE = (() => {
     const T = R.T, d = mod(sp.seg - T.at(me.z).i, T.N); return d > T.N / 2 ? d - T.N : d;
   }
   const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
+  // (r3-d2) the garden's hedges and stone walls as continuous runs along the road (KIT.wall), not pictures side by side
+  const wh = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const HEDGEC = ["#73bd6c", "#81c574"], HEDGEF = [[PINK, CORAL], [YEL, CREAM]];
+  const GWALLS = {
+    hedge: { kinds: ["ghedge0", "ghedge1"], W: 1180, h: 380, d: 200, style: "hedge", gap: 7, every: 0,
+      face: HEDGEC.map((c) => shd(c, -0.06)), top: HEDGEC.map((c) => shd(c, 0.04)),
+      crown(g, st, sp, P, x1, y1, u1, x2, y2, u2, side, h1, h2, d1, d2, O, lw) {   // the clipped scallops along the top
+        const c = HEDGEC[sp._v || 0], nb = 2, path = new Path2D(), rim = new Path2D();   // (outlined over the top only, so they merge into one edge)
+        for (let k = 0; k < nb; k++) { const t = (k + 0.25 + 0.5 * wh(sp._seg * 3 + k)) / nb, [x, y] = P(t, st.h), u = lerp(u1, u2, t), r = st.h * 0.3 * u * (0.9 + 0.2 * wh(sp._seg + k * 7));
+          path.moveTo(x + side * st.d * 0.4 * u + r, y); path.arc(x + side * st.d * 0.4 * u, y, r, 0, Math.PI * 2);
+          rim.moveTo(x + side * st.d * 0.4 * u - r, y); rim.arc(x + side * st.d * 0.4 * u, y, r, Math.PI, Math.PI * 2); }
+        g.strokeStyle = O; g.lineWidth = lw * 2; g.stroke(rim); g.fillStyle = c; g.fill(path);
+        if (h1 > 10) { for (let k = 0; k < nb; k++) { const t = (k + 0.25 + 0.5 * wh(sp._seg * 3 + k)) / nb, [x, y] = P(t, st.h), u = lerp(u1, u2, t), r = st.h * 0.3 * u; g.beginPath(); g.ellipse(x + side * st.d * 0.4 * u - r * 0.25, y - r * 0.4, r * 0.4, r * 0.22, -0.4, 0, Math.PI * 2); g.fillStyle = shd(c, 0.2); g.fill(); } }
+      },
+      tex(g, st, sp, P, u1, u2, h1, face, dark) {   // leafy arcs in rows, a few roses
+        if (h1 < 12) return;
+        g.strokeStyle = shd(HEDGEC[sp._v || 0], -0.24); g.lineWidth = Math.max(0.8, 3 * u1);
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { const t = (k + (r % 2) * 0.5 + 0.25) / 3; if (t > 1) continue; const [x, y] = P(t, st.h * (0.16 + r * 0.2)), rr0 = st.h * 0.09 * lerp(u1, u2, t);
+          g.beginPath(); g.arc(x, y, rr0, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); }
+        if (h1 > 14) for (let k = 0; k < 3; k++) { const hv = wh(sp._seg * 5 + k); if (hv > 0.75) continue; const t = (k + hv) / 3, br = st.h * 0.05 * lerp(u1, u2, t); if (br < 2.4) continue; const [x, y] = P(t, st.h * (0.25 + 0.55 * wh(sp._seg + k * 3))); blossom(g, x, y, br, HEDGEF[sp._v || 0][k % 2]); }
+      } },
+    wall: { kinds: ["gwall"], W: 1180, h: 360, d: 170, style: "stone", gap: 7, every: 18, pier: { w: 120, h: 470, col: "#efe3cf", cap: "#f7eedf" },
+      face: "#cdb998", top: "#f7eedf",
+      tex(g, st, sp, P, u1, u2, h1) {   // colour-blocked stones in three courses, a capstone, ivy now and then
+        const SC = ["#efe3cf", "#e2d2b8", "#f5ead8", "#dccab0"], gh = 0.035, gt = 0.03;
+        for (let r = 0; r < 3; r++) {
+          const h0 = st.h * (0.04 + r * 0.26), hA = h0 + st.h * 0.26, n = 3, off = (r % 2) * 0.5;
+          for (let k = -1; k < n; k++) {
+            let ta = (k + off + (wh(sp._seg * 11 + r * 3 + k) - 0.5) * 0.3) / n, tb = (k + 1 + off + (wh(sp._seg * 11 + r * 3 + k + 1) - 0.5) * 0.3) / n;
+            ta = Math.max(0, ta) + gt; tb = Math.min(1, tb) - gt; if (tb <= ta) continue;
+            const a = P(ta, h0 + st.h * gh), b = P(tb, h0 + st.h * gh), c = P(tb, hA - st.h * gh), d = P(ta, hA - st.h * gh);
+            g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fillStyle = SC[Math.floor(wh(sp._seg * 7 + r * 5 + k) * 4)]; g.fill();
+          }
+        }
+        const a = P(0, st.h * 0.84), b = P(1, st.h * 0.84), c = P(1, st.h), d = P(0, st.h);   // the capstone
+        g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fillStyle = "#f7eedf"; g.fill();
+        g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = Math.max(0.8, 3 * u1); g.stroke();
+        if (h1 > 12 && wh(sp._seg * 13) < 0.3) {   // ivy trailing down from the top
+          const t0 = 0.2 + 0.6 * wh(sp._seg * 17); g.fillStyle = "#86c97e"; g.strokeStyle = "#5fa85a"; g.lineWidth = Math.max(0.8, 3 * u1);
+          for (let k = 0; k < 5; k++) { const [x, y] = P(t0 + (k % 2) * 0.05, st.h * (0.9 - k * 0.15)), r = st.h * 0.05 * lerp(u1, u2, t0); g.beginPath(); g.ellipse(x, y, r * 1.5, r, 0.5, 0, Math.PI * 2); g.fill(); g.stroke(); }
+        }
+      } },
+  };
+  // (r3-d2 review: the stone bridge over the stream had four face-on parapet blocks a side with gaps: now one low
+  // parapet runs along each edge of the bridge, end to end, a pier with its lamp where each block stood)
+  GWALLS.par = Object.assign({}, GWALLS.wall, { kinds: ["gpar"], h: 300, d: 150, gap: 8, every: 0, pierAt: (sp) => !sp._mid,
+    pier: { w: 130, h: 400, col: "#efe3cf", cap: "#f7eedf", ball: YEL } });
   function gSpecial(g, sp, sx, sy, ww, clip, t, draw, k) {
     const G = heroes();
+    if (k === "gpar") { if (KIT.wall(g, sp, sx, sy, ww, clip, GWALLS.par) !== false) return true; }
+    if (k === "gwall" || k === "ghedge0" || k === "ghedge1") { if (KIT.wall(g, sp, sx, sy, ww, clip, k === "gwall" ? GWALLS.wall : GWALLS.hedge) !== false) return true; }
     if (GSWAY[k]) { if (sp.ph == null) sp.ph = (sp.x * 7.3) % 6.28; KIT.sway(g, G[k], sx, sy, ww, clip, t, sp.ph, GSWAY[k], draw); return true; }
     if (k === "garch") {   // the rose pergola: eases in from the haze and out overhead, its lanterns swaying
       const a = Math.min(KIT.fade(sp), nearFade(sp, 1, 5)); if (a <= 0) return true;

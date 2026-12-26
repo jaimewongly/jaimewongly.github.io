@@ -1152,7 +1152,10 @@ window.SKYWORLD = (() => {
 
   // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
   let RGLOW = null;
+  // (r3-d2: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
+  const PICWALLS = [{ kinds: ["cwall"], W: 1800, gap: 9, inset: 700 }];
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, PICWALLS)) return true;   // the castle walls
     const k = sp.kind;
     DPRn = DPR; frameStart(g, t);
     if (k === "hang" || k === "anchor" || k === "tower" || k === "rtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }

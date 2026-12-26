@@ -1225,7 +1225,10 @@ window.WEST = (() => {
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
   const FENCES = { rail: { kinds: ["rail"], W: 1150, h: 383, pw: 84, post: WOOD, cap: null, every: 3, rails: [[260, 62, WOODL, 0], [130, 62, WOODL, 0]] },
     brail: { kinds: ["brail"], W: 1150, h: 368, pw: 92, post: WOOD, cap: "round", capC: WOODL, every: 3, rails: [[300, 28, "#e7c48a", 150]] } };
+  // (r3-d2: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
+  const PICWALLS = [{ kinds: ["cliff0", "cliff1", "cliff2"], W: 1850, gap: 8, inset: 750, crop: [0.03, 0.97] }];
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, PICWALLS)) return true;   // the canyon walls
     const k = sp.kind;
     if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     if (k === "wbunt0" || k === "wbunt1") { draw(SP[k + "_" + mod(Math.floor(t * 6 + sp.ph), 3)], sx, sy, ww, clip); return true; }
