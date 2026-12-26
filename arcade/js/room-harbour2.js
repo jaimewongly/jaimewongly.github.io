@@ -64,11 +64,24 @@
   // a book lying flat: its left foot at x,y
   const bookFlat = (x, y, w, h, c, page = "#f5ecd6") => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1" fill="${c}" ${S(1.4)}/><path d="M${x + 3},${y - h + 2} H${x + w - 1}" stroke="${page}" stroke-width="1.6"/>`;
   // a glass pantry jar on y: contents colour, lid colour, a paper label
-  const pantryJar = (x, y, w, h, fill, lid) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="3" fill="#b9d6d3" ${S(1.5)}/>` +
-    `<rect x="${x - w / 2 + 2}" y="${y - h * .66}" width="${w - 4}" height="${h * .66 - 2}" rx="2" fill="${fill}"/>` +
-    `<rect x="${x - w / 2 + 3}" y="${y - h * .5}" width="${w - 6}" height="${h * .26}" fill="#f5ecd6" ${S(1)}/>` +
-    `<path d="M${x - w / 2 + 3},${y - h + 4} V${y - h * .72}" stroke="#e8f2ee" stroke-width="1.6" stroke-linecap="round"/>` +
-    `<rect x="${x - w / 2 - 1}" y="${y - h - 5}" width="${w + 2}" height="6" rx="1.5" fill="${lid}" ${S(1.4)}/>`;
+  // a glass pantry jar on y: contents colour, lid colour, a paper label (mark: wheat, cube, bean or none = handwriting),
+  // twine tied under the lid and a knob on top
+  const pantryJar = (x, y, w, h, fill, lid, mark = "") => {
+    const lx = x - w / 2 + 3, lw = w - 6, ly = y - h * .52, lh = Math.max(6, h * .28), cx = x, cy = ly + lh / 2;
+    const ink = `stroke="#8a5a3a" stroke-width="1.1" stroke-linecap="round" fill="none"`;
+    const m = mark === "wheat" ? `<path d="M${cx},${f1(cy + 2.6)} V${f1(cy - 2.8)} M${cx},${f1(cy - .6)} l-1.8,-1.8 M${cx},${f1(cy - .6)} l1.8,-1.8 M${cx},${f1(cy + 1.6)} l-1.8,-1.8 M${cx},${f1(cy + 1.6)} l1.8,-1.8" ${ink}/>`
+      : mark === "cube" ? `<rect x="${f1(cx - 2.2)}" y="${f1(cy - 2.2)}" width="4.4" height="4.4" rx=".6" fill="#efe4cc" stroke="#8a5a3a" stroke-width="1"/>`
+      : mark === "bean" ? `<ellipse cx="${cx}" cy="${f1(cy)}" rx="2.8" ry="1.9" fill="#8a5a3a"/><path d="M${f1(cx - 1.8)},${f1(cy + .6)} Q${cx},${f1(cy - .6)} ${f1(cx + 1.8)},${f1(cy + .2)}" stroke="#d8a874" stroke-width=".9" fill="none"/>`
+      : `<path d="M${f1(lx + 2)},${f1(cy - 1)} H${f1(lx + lw - 2)} M${f1(lx + 2)},${f1(cy + 1.6)} H${f1(lx + lw - 4)}" ${ink}/>`;
+    return `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="3" fill="#b9d6d3" ${S(1.5)}/>` +
+      `<rect x="${x - w / 2 + 2}" y="${f1(y - h * .66)}" width="${w - 4}" height="${f1(h * .66 - 2)}" rx="2" fill="${fill}"/>` +
+      `<path d="M${x - w / 2 + 2},${f1(y - h * .66)} q${(w - 4) / 4},-1.6 ${(w - 4) / 2},0 t${(w - 4) / 2},0" fill="none" stroke="#3a2a1a" stroke-width="1" opacity=".2"/>` +
+      `<rect x="${f1(lx)}" y="${f1(ly)}" width="${f1(lw)}" height="${f1(lh)}" rx="1.2" fill="#f5ecd6" ${S(1)}/>${m}` +
+      `<path d="M${x - w / 2 + 3},${y - h + 4} V${f1(y - h * .72)}" stroke="#e8f2ee" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<rect x="${x - w / 2 - 1}" y="${y - h - 5}" width="${w + 2}" height="6" rx="1.5" fill="${lid}" ${S(1.4)}/>` +
+      `<path d="M${x - w / 2 + .5},${y - h + 2.4} H${x + w / 2 - .5}" stroke="#c9a050" stroke-width="1.4"/><path d="M${x + w / 2 - 3},${y - h + 2.4} l2,4 M${x + w / 2 - 3},${y - h + 2.4} l-1,4.4" stroke="#c9a050" stroke-width="1.1" stroke-linecap="round"/>` +
+      `<rect x="${f1(x - w * .15)}" y="${y - h - 8}" width="${f1(w * .3)}" height="3.6" rx="1.2" fill="${lid}" ${S(1.2)}/>`;
+  };
   // a picture frame (the art drawn inside the given box by the caller)
   const frameR = (x, y, w, h, wood, mat, art, oval) => oval
     ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${wood}" ${S(1.7)}/><ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 - 4}" ry="${h / 2 - 4}" fill="${mat}" ${S(1.2)}/>${art}`
@@ -95,6 +108,20 @@
       const m = (cx, cy, r) => `<g transform="translate(${cx} ${cy}) rotate(${r})"><path d="M0,6 C0,2 1,-1 3,-4" fill="none" stroke="${o.s}" stroke-width="1.3" stroke-linecap="round"/>` +
         `<path d="M0.5,2 C-3,0 -5,1 -6,3 C-3,4 -1,3.5 0.5,2Z M1.5,-1 C4,-3 6,-2 7,0 C4,1 2.5,0.5 1.5,-1Z" fill="${o.s}"/><path d="M3,-4 C1,-6 2,-9 4,-8.5 C5.5,-10 8,-8 6.5,-6 C7,-4 4.5,-3 3,-4Z" fill="${o.a}"/></g>`;
       s += `<defs><pattern id="${id}" x="${x}" y="${y}" width="40" height="40" patternUnits="userSpaceOnUse">${m(10, 11, -10)}${m(30, 31, 14)}</pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    } else if (o.kind === "wheat") {
+      const ear = (cx, cy, r) => { let g = `<path d="M0,10 C0,4 0,-2 0,-9" fill="none" stroke="${o.s}" stroke-width="1.3" stroke-linecap="round"/>`;
+        for (let i = 0; i < 4; i++) { const yy = -7 + i * 3.6; g += `<ellipse cx="-1.9" cy="${f1(yy)}" rx="2.4" ry="1.3" transform="rotate(-38 -1.9 ${f1(yy)})" fill="${o.a}"/><ellipse cx="1.9" cy="${f1(yy)}" rx="2.4" ry="1.3" transform="rotate(38 1.9 ${f1(yy)})" fill="${o.a}"/>`; }
+        return `<g transform="translate(${cx} ${cy}) rotate(${r})">${g}<ellipse cx="0" cy="-10.4" rx="1.3" ry="2.2" fill="${o.a}"/></g>`; };
+      s += `<defs><pattern id="${id}" x="${x}" y="${y}" width="48" height="52" patternUnits="userSpaceOnUse">${ear(12, 14, -8)}${ear(36, 40, 10)}</pattern></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
+    } else if (o.kind === "dado") {
+      const top = y + h * .56, th = 13, tw = 26;
+      [[.14, .16, .16, .06, "l"], [.66, .1, .2, .07, "l"], [.4, .36, .14, .05, "s"]].forEach(([a, b, rw, rh, t]) => {
+        const cx = x + a * w, cy = y + b * h, rx = rw * w, ry = rh * h;
+        s += `<path d="M${f1(cx - rx)},${f1(cy)} C${f1(cx - rx * .6)},${f1(cy - ry * 1.4)} ${f1(cx + rx * .4)},${f1(cy - ry)} ${f1(cx + rx)},${f1(cy - ry * .2)} C${f1(cx + rx * .7)},${f1(cy + ry)} ${f1(cx - rx * .3)},${f1(cy + ry * 1.2)} ${f1(cx - rx)},${f1(cy)}Z" fill="${o[t]}" opacity=".6"/>`; });
+      s += `<rect x="${x}" y="${f1(top)}" width="${w}" height="${f1(y + h - top)}" fill="${o.tg}"/>`;
+      for (let r = 0, yy = top + 1; yy < y + h; r++, yy += th) for (let c = 0, xx = x - (r % 2) * tw / 2; xx < x + w; c++, xx += tw) { const v = hash(r + 7, c);
+        s += `<rect x="${f1(xx + 1)}" y="${f1(yy + 1)}" width="${tw - 2}" height="${th - 2}" rx="1.2" fill="${v > .78 ? o.tl : v < .2 ? o.ts : o.t}"/>`; }
+      s += `<rect x="${x}" y="${f1(top - 6)}" width="${w}" height="8" fill="${o.r}" ${S(1.8)}/><path d="M${x},${f1(top + 1)} H${x + w}" stroke="#3a2a1a" stroke-width="1.6" opacity=".2"/>`;
     } else if (o.kind === "tile") {
       for (let r = 0, yy = y; yy < y + h; r++, yy += 26) for (let c = 0, xx = x; xx < x + w; c++, xx += 26) { const v = hash(r, c); if (v > .62) s += `<rect x="${xx}" y="${yy}" width="26" height="26" fill="${v > .86 ? o.s : o.l}" opacity=".7"/>`; }
       for (let yy = y + 26; yy < y + h; yy += 26) s += `<path d="M${x},${yy} H${x + w}" stroke="${o.s}" stroke-width="1.5"/>`;
@@ -279,13 +306,17 @@
       `<path d="M12,-34 V-46" ${S(1.8)}/><path d="M12,-46 L22,-42.5 L12,-39Z" fill="#c98478" ${S(1.6)}/>`;
   }
   // the rope of the garland under the beam; ropeY gives its height at x
-  const ropeY = (x) => x < 200 ? 22 + 30 * (1 - Math.pow((x - 100) / 104, 2)) * .9 : 26 + 26 * (1 - Math.pow((x - 300) / 104, 2));
+  const ROPE = "M-4,22 Q74,50 150,30 Q226,50 300,20";
+  // the rope's height at x, worked out from its two curves (so the floats and flags sit right on it)
+  const ropeY = (x) => { const seg = x < 150 ? [-4, 22, 74, 50, 150, 30] : [150, 30, 226, 50, 300, 20]; let lo = 0, hi = 1;
+    for (let n = 0; n < 24; n++) { const t = (lo + hi) / 2, xt = (1 - t) * (1 - t) * seg[0] + 2 * t * (1 - t) * seg[2] + t * t * seg[4]; if (xt < x) lo = t; else hi = t; }
+    const t = (lo + hi) / 2; return (1 - t) * (1 - t) * seg[1] + 2 * t * (1 - t) * seg[3] + t * t * seg[5]; };
   const GC = ["#c8644e", "#e0bc63", "#7d97b5", "#7d8f55", "#c98478", "#f5ecd6"];
   function garland(id) {
-    let s = `<path d="M-4,22 Q100,52 200,26 Q300,52 394,22" fill="none" stroke="#c4a26e" stroke-width="4" stroke-linecap="round"/><path d="M-4,22 Q100,52 200,26 Q300,52 394,22" fill="none" ${S(1)} stroke-opacity=".5"/>`;
+    let s = `<path d="${ROPE}" fill="none" stroke="#c4a26e" stroke-width="4" stroke-linecap="round"/><path d="${ROPE}" fill="none" ${S(1)} stroke-opacity=".5"/>`;
     const at = (xs, f) => xs.forEach((x, i) => { s += f(x, f1(ropeY(x)), GC[i % GC.length], i); });
-    const six = [44, 96, 148, 252, 304, 356];
-    if (id === "flags") at([18, 52, 86, 120, 154, 246, 280, 314, 348, 378], (x, y, c) => `<path d="M${x - 11},${y} L${x + 11},${+y + 1} L${x},${+y + 20}Z" fill="${c}" ${S(1.6)}/>`);
+    const six = [64, 102, 140, 180, 220, 256];
+    if (id === "flags") at([62, 88, 114, 140, 166, 192, 218, 244, 270], (x, y, c) => `<path d="M${x - 11},${y} L${x + 11},${+y + 1} L${x},${+y + 20}Z" fill="${c}" ${S(1.6)}/>`);
     else if (id === "shells") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 6}" ${S(1.6)}/>` + `<g transform="translate(${x} ${+y + 16}) rotate(180)">${scallop(0, 0, 1.5, ["#e2b39a", "#efe4cc", "#e2b3a8"][six.indexOf(x) % 3], "#c98a6a")}</g>`);
     else if (id === "stars") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 5}" ${S(1.6)}/>` + star(x, +y + 15, 10, ["#d98a6a", "#e0bc63", "#d89a8f"][six.indexOf(x) % 3], 2));
     else if (id === "fish") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 6}" ${S(1.6)}/><g transform="translate(${x} ${+y + 14})"><path d="M8,0 L15,-6 V6Z" fill="${c}" ${S(1.8)}/><ellipse cx="0" cy="0" rx="10" ry="7" fill="${c}" ${S(1.6)}/><circle cx="-4.5" cy="-1.5" r="1.7" fill="${INK}"/></g>`);
@@ -463,16 +494,23 @@
 
     BLANKET += `<g data-slot="blanket" data-hop="blanket"><path d="M292,366 C310,360 350,360 372,364 C376,380 376,410 372,428 C362,432 354,424 344,430 C334,436 326,426 316,430 C306,434 298,426 294,428 C290,410 290,382 292,366Z" fill="url(#${pB})" ${S(1.6)}/>` +
       `<path d="M292,366 C310,360 350,360 372,364 L373,376 C350,372 312,372 291,378Z" fill="${bl.fold}" ${S(1.7)}/></g>`;
-    // Ducks Ahoy!: the washtub with the rubber duck bobbing in it
-    const tx = 330, ty = 502;
-    TUB += `<path d="M${tx - 44},${ty - 26} H${tx + 44} L${tx + 36},${ty + 10} C${tx + 20},${ty + 16} ${tx - 20},${ty + 16} ${tx - 36},${ty + 10}Z" fill="#efe4cc" ${S(1.6)}/>` +
-      `<path d="M${tx - 40},${ty - 10} C${tx - 20},${ty - 6} ${tx + 20},${ty - 6} ${tx + 40},${ty - 10}" fill="none" stroke="#4f6688" stroke-width="2.4"/>` +
-      `<g class="${anim}rm-ducky"><path d="M${tx - 14},${ty - 26} C${tx - 18},${ty - 34} ${tx - 12},${ty - 40} ${tx - 4},${ty - 36} C${tx},${ty - 42} ${tx + 10},${ty - 40} ${tx + 12},${ty - 32} C${tx + 16},${ty - 30} ${tx + 16},${ty - 26} ${tx + 14},${ty - 26}Z" fill="#d4a843" ${S(1.7)}/>` +
-      `<circle cx="${tx + 6}" cy="${ty - 44}" r="8" fill="#d4a843" ${S(1.7)}/><path d="M${tx + 13},${ty - 45} C${tx + 19},${ty - 46} ${tx + 20},${ty - 41} ${tx + 14},${ty - 40}Z" fill="#d99a4a" ${S(1.8)}/><circle cx="${tx + 8}" cy="${ty - 46}" r="1.8" fill="${INK}"/><ellipse cx="${tx + 4}" cy="${ty - 41}" rx="2.4" ry="1.6" fill="#d89a8f"/></g>` +
-      `<ellipse cx="${tx}" cy="${ty - 26}" rx="44" ry="7" fill="#9fb7cc" ${S(1.8)}/><path d="M${tx - 14},${ty - 26} C${tx - 6},${ty - 24} ${tx + 8},${ty - 24} ${tx + 14},${ty - 26}" fill="#d4a843"/>` +
-      `<path d="M${tx - 14},${ty - 26} C${tx - 6},${ty - 24} ${tx + 8},${ty - 24} ${tx + 14},${ty - 26}" fill="none" ${S(1.8)}/>`;
+    // Ducks Ahoy!: the cream enamel washtub with its handles; the rubber duck floats IN the water, the waterline across him
+    const tx = 330, ty = 502, WTR = "#8fb4bc", dk = 7;
+    TUB += `<path d="M${tx - 44},${ty - 20} c-8,0 -8,10 -1,10 M${tx + 44},${ty - 20} c8,0 8,10 1,10" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M${tx - 44},${ty - 20} c-8,0 -8,10 -1,10 M${tx + 44},${ty - 20} c8,0 8,10 1,10" fill="none" stroke="#c9b994" stroke-width="1.8" stroke-linecap="round"/>` +
+      `<path d="M${tx - 44},${ty - 26} H${tx + 44} L${tx + 36},${ty + 10} C${tx + 20},${ty + 16} ${tx - 20},${ty + 16} ${tx - 36},${ty + 10}Z" fill="#efe4cc" ${S(1.9)}/>` +
+      `<path d="M${tx + 22},${ty - 24} H${tx + 42} L${tx + 35},${ty + 9} C${tx + 30},${ty + 12} ${tx + 24},${ty + 13} ${tx + 18},${ty + 14}Z" fill="#3a2a1a" opacity=".1"/>` +
+      `<path d="M${tx - 41},${ty - 12} C${tx - 20},${ty - 8} ${tx + 20},${ty - 8} ${tx + 41},${ty - 12}" fill="none" stroke="#4f6688" stroke-width="2.6"/>` +
+      `<path d="M${tx - 31},${ty - 18} l3.4,-1.2 l1.2,2.6 l-3,1Z" fill="#7c8791" opacity=".5"/>` +
+      `<ellipse cx="${tx}" cy="${ty - 26}" rx="44" ry="7" fill="#d6c8a6" ${S(1.9)}/><ellipse cx="${tx}" cy="${ty - 25}" rx="40" ry="5.2" fill="${WTR}"/>` +
+      `<g class="${anim}rm-ducky"><path d="M${tx - 14},${ty - 26 + dk} C${tx - 18},${ty - 34 + dk} ${tx - 12},${ty - 40 + dk} ${tx - 4},${ty - 36 + dk} C${tx},${ty - 42 + dk} ${tx + 10},${ty - 40 + dk} ${tx + 12},${ty - 32 + dk} C${tx + 16},${ty - 30 + dk} ${tx + 16},${ty - 26 + dk} ${tx + 14},${ty - 26 + dk}Z" fill="#e8bd52" ${S(1.8)}/>` +
+      `<path d="M${tx - 9},${ty - 31 + dk} C${tx - 4},${ty - 28 + dk} ${tx + 2},${ty - 29 + dk} ${tx + 5},${ty - 33 + dk}" fill="none" stroke="#c99a38" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<circle cx="${tx + 6}" cy="${ty - 44 + dk}" r="8" fill="#e8bd52" ${S(1.8)}/><path d="M${tx + 13},${ty - 45 + dk} C${tx + 19},${ty - 46 + dk} ${tx + 20},${ty - 41 + dk} ${tx + 14},${ty - 40 + dk}Z" fill="#d8843e" ${S(1.4)}/>` +
+      `<circle cx="${tx + 8}" cy="${ty - 46 + dk}" r="1.6" fill="${INK}"/><ellipse cx="${tx + 4}" cy="${ty - 41 + dk}" rx="2.2" ry="1.4" fill="#d89a8f"/></g>` +
+      `<path d="M${tx - 40},${ty - 25} A40,5.2 0 0 0 ${tx + 40},${ty - 25}Z" fill="${WTR}"/>` +
+      `<path d="M${tx - 17},${ty - 24.6} C${tx - 6},${ty - 23} ${tx + 8},${ty - 23} ${tx + 18},${ty - 24.6}" fill="none" stroke="#b9d6d3" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<path d="M${tx - 30},${ty - 23.5} q4,-1.6 8,0 M${tx + 22},${ty - 23} q4,-1.6 8,0" fill="none" stroke="#b9d6d3" stroke-width="1.3" stroke-linecap="round"/>` +
+      `<path d="M${tx - 44},${ty - 26} A44,7 0 0 0 ${tx + 44},${ty - 26}" fill="none" ${S(1.9)}/>`;
 
-    TUB += `<ellipse cx="${tx + 22}" cy="${ty - 4}" rx="2.6" ry="1.8" fill="#4a4a48"/><ellipse cx="${tx - 26}" cy="${ty + 2}" rx="2" ry="1.4" fill="#4a4a48"/><path d="M${tx + 18},${ty - 22} C${tx + 30},${ty - 14} ${tx + 32},${ty} ${tx + 26},${ty + 12}" fill="none" stroke="#3a2a1a" stroke-width="5" opacity=".12"/>`;
     // Little Lagoons: a sand bucket and spade, a starfish peeking over the rim now and then
     const bx = 352, by = 598, bk = api.uid("bucket");
     BUCKET += `<defs><clipPath id="${bk}"><rect x="${bx - 30}" y="${by - 80}" width="60" height="48"/></clipPath></defs>` +
@@ -512,16 +550,16 @@
     s += `<rect x="-4" y="-2" width="${W + 8}" height="20" fill="${WOODR.c}" ${S(2)}/><rect x="-2" y="12" width="${W + 4}" height="5" fill="${WOODR.d}"/><path d="M30,6 H120 M200,8 H300" stroke="${WOODR.d}" stroke-width="1.4" stroke-linecap="round"/>`;
     s += `<g data-slot="garland" data-hop="garland">${garland(ga.id)}</g>`;
     // a fishing net draped in the right corner, two glass floats caught in it
-    { let net = ""; const top = (x) => 18 + (x - 300) * .1;
-      for (let i = 0; i <= 6; i++) { const x = 300 + i * 15; net += `<path d="M${x},${f1(top(x))} C${x + 6},50 ${x - 4},80 ${x + 4 + i * 2},${f1(96 - i * 6)}" fill="none" stroke="#c4a26e" stroke-width="1.3"/>`; }
-      for (let j = 0; j < 4; j++) net += `<path d="M300,${30 + j * 18} C330,${38 + j * 18} 360,${30 + j * 16} 392,${24 + j * 14}" fill="none" stroke="#c4a26e" stroke-width="1.3"/>`;
-      s += `<path d="M298,18 C320,60 350,100 392,98" fill="none" stroke="#a8834f" stroke-width="2.4"/>` + net +
-        [[322, 70, 11, "#8fb4bc"], [362, 58, 9, "#a3b58e"]].map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${S(1.5)}/><path d="M${x - r * .5},${y - r * .4} q${r * .3},${-r * .4} ${r * .7},${-r * .4}" stroke="#e8f2ee" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M${x - r},${y} H${x + r} M${x},${y - r} V${y + r}" stroke="#c4a26e" stroke-width="1.2"/>`).join(""); }
+    { let net = ""; const top = (x) => 18 + (x - 312) * .08;
+      for (let i = 0; i <= 6; i++) { const x = 312 + i * 13; net += `<path d="M${x},${f1(top(x))} C${x + 4},36 ${x - 3},50 ${x + 2 + i},${f1(60 - i * 2.6)}" fill="none" stroke="#c4a26e" stroke-width="1.3"/>`; }
+      for (let j = 0; j < 3; j++) net += `<path d="M312,${28 + j * 12} C336,${33 + j * 12} 364,${28 + j * 10} 392,${24 + j * 9}" fill="none" stroke="#c4a26e" stroke-width="1.3"/>`;
+      s += `<path d="M310,18 C326,50 354,64 392,46" fill="none" stroke="#a8834f" stroke-width="2.4"/>` + net +
+        [[332, 44, 9, "#8fb4bc"], [368, 38, 8, "#a3b58e"]].map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${S(1.5)}/><path d="M${x - r * .5},${y - r * .4} q${r * .3},${-r * .4} ${r * .7},${-r * .4}" stroke="#e8f2ee" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M${x - r},${y} H${x + r} M${x},${y - r} V${y + r}" stroke="#c4a26e" stroke-width="1.2"/>`).join(""); }
 
     // the lantern, hanging from the beam on the left, swinging gently
     s += `<g data-slot="lantern" data-hop="lantern"><g class="${anim}rm-swing">${lantern(la, 36, 18, .9)}</g></g>`;
     // the weathered canvas life ring and the oars leaning in the corner
-    s += `<g transform="translate(36 160)"><path d="M-18,-30 L0,-40 L18,-30" fill="none" stroke="#a8834f" stroke-width="1.6"/><circle r="27" fill="#e6d8b8" ${S(1.8)}/><circle r="13" fill="${wl.b}" ${S(1.6)}/>` +
+    s += `<g transform="translate(36 160)"><path d="M-18,-24 L0,-40 L18,-24" fill="none" stroke="#a8834f" stroke-width="1.6"/><circle cx="0" cy="-40" r="2.6" fill="#c9a050" ${S(1.2)}/><circle r="27" fill="#e6d8b8" ${S(1.8)}/><circle r="13" fill="${wl.b}" ${S(1.6)}/>` +
       [0, 90, 180, 270].map((a) => { const r1 = (a - 20) * Math.PI / 180, r2 = (a + 20) * Math.PI / 180; return `<path d="M${f1(13.8 * Math.cos(r1))},${f1(13.8 * Math.sin(r1))} L${f1(26.4 * Math.cos(r1))},${f1(26.4 * Math.sin(r1))} A26.4,26.4 0 0 1 ${f1(26.4 * Math.cos(r2))},${f1(26.4 * Math.sin(r2))} L${f1(13.8 * Math.cos(r2))},${f1(13.8 * Math.sin(r2))} A13.8,13.8 0 0 0 ${f1(13.8 * Math.cos(r1))},${f1(13.8 * Math.sin(r1))}Z" fill="#b85a4a"/>`; }).join("") +
       `<path d="M12,-12 C20,-4 21,8 14,18 C20,8 20,-2 12,-12Z" fill="#3a2a1a" opacity=".18"/><circle r="27" fill="none" ${S(1.8)}/><circle r="13" fill="none" ${S(1.6)}/>` +
       [45, 135, 225, 315].map((a) => { const r = a * Math.PI / 180; return `<path d="M${f1(20 * Math.cos(r) - 4)},${f1(20 * Math.sin(r))} q4,-4 8,0" stroke="#c4a26e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`; }).join("") + `</g>`;
@@ -529,8 +567,8 @@
       `<g transform="rotate(16 40 402)"><rect x="37" y="214" width="6" height="166" rx="3" fill="${C.wood}" ${S(1.5)}/><path d="M34,372 C30,384 32,402 40,408 C48,402 50,384 46,372Z" fill="${C.wood}" ${S(1.5)}/></g>`;
 
     // the carved mask (or whatever hangs on the wall) over the fish tank, a hanging basket beside it
-    s += `<g data-slot="hanging" data-hop="hanging"><g transform="translate(336 94) scale(.78)">${hanging(hg.id)}</g></g>`;
-    s += R.refined.hangingBasket({ x: 290, y: 66, len: 56, k: .8, top: 18 });
+    s += `<g data-slot="hanging" data-hop="hanging"><g transform="translate(342 114) scale(.72)">${hanging(hg.id)}</g></g>`;
+    s += R.refined.hangingBasket({ x: 288, y: 66, len: 56, k: .72, top: 18 });
 
     // the fish tank on its walnut stand: the friend you picked, the ornament, plants and bubbles
     s += shadowE(330, 414, 62, 5);
@@ -556,7 +594,8 @@
     s += `<path d="M46,${CT - 2} L56,${CT - 12} H150 L144,${CT - 2}Z" fill="#e6d8b8" ${S(1.4)}/><path d="M66,${CT - 6} C80,${CT - 10} 96,${CT - 4} 110,${CT - 8}" fill="none" stroke="#7d97b5" stroke-width="1.4"/><path d="M118,${CT - 9} l6,0 M121,${CT - 12} v6" stroke="#b85a4a" stroke-width="1.4"/>` +
       `<circle cx="134" cy="${CT - 7}" r="3.4" fill="none" stroke="#8a5a3a" stroke-width="1.1"/><path d="M134,${CT - 12} V${CT - 2} M129,${CT - 7} H139" stroke="#8a5a3a" stroke-width="1"/>`;
     s += `<rect x="18" y="${CT - 14}" width="22" height="6" rx="2" fill="#c9a050" ${S(1.4)}/><path d="M29,${CT - 14} L36,${CT - 44} L24,${CT - 54}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M29,${CT - 14} L36,${CT - 44} L24,${CT - 54}" fill="none" stroke="#c9a050" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<path d="M10,${CT - 50} C12,${CT - 64} 36,${CT - 66} 40,${CT - 52} Z" fill="#5d8a50" ${S(1.5)}/><path d="M16,${CT - 52} H36" stroke="#4f7a45" stroke-width="1.4"/>`;
+      `<circle cx="36" cy="${CT - 44}" r="2.8" fill="#c9a050" ${S(1.2)}/><circle cx="24" cy="${CT - 54}" r="2.6" fill="#c9a050" ${S(1.2)}/>` +
+      `<g transform="rotate(-14 24 ${CT - 54})"><path d="M14,${CT - 46} L18,${CT - 58} H32 L36,${CT - 46}Z" fill="#5d8a50" ${S(1.5)}/><path d="M18,${CT - 52} H33" stroke="#4f7a45" stroke-width="1.4"/><path d="M16,${CT - 46} C18,${CT - 42} 32,${CT - 42} 34,${CT - 46}" fill="#efe4cc" ${S(1.2)}/></g>`;
     s += `<g transform="translate(176 ${CT - 8})"><path d="M-20,-6 H20 L14,2 H-14Z" fill="#8a5a3a" ${S(1.4)}/><path d="M-20,-6 H20" stroke="#b85a4a" stroke-width="2"/><path d="M0,-6 V-40" stroke="${INK}" stroke-width="1.6"/>` +
       `<path d="M2,-38 C12,-30 14,-18 12,-9 H2Z" fill="#efe4cc" ${S(1.2)}/><path d="M-2,-34 C-10,-26 -12,-16 -10,-9 H-2Z" fill="#e6d8b8" ${S(1.2)}/><path d="M0,-40 l6,2 l-6,2" fill="#b85a4a"/><path d="M-6,2 V8 M6,2 V8 M-10,8 H10" stroke="${WOODR.d}" stroke-width="2"/></g>`;
     return s;
