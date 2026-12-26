@@ -31,6 +31,9 @@
       grain: "#7a4e2a",
       hero: "#d9553f",       // torch red
       carve: "#9e3a2c",      // the mask's carved grooves, brows and nose
+      bevel: "#b4402f",      // the carved bevel line just inside the mask's edge (2026-12-27 glow-up)
+      heroLite: "#e8775c",   // the bevel's sunlit top edge
+      woodGrain: "#c44b37",  // grain lines and chisel marks in the red wood
       bone: "#f4e6cf",       // horns, teeth, eyes
       mouth: "#4e2219",
       eye: "#3d2418",
@@ -123,12 +126,33 @@
     return `<path d="${zig(x0, x1, y0, (y1 - y0) * 0.55, step)}Z" fill="${c.bone}" ${ol(1.2)}/>` +
       `<path d="${zig(x0 + step / 2, x1 - step / 2, y1, -(y1 - y0) * 0.42, step)}Z" fill="${c.bone}" ${ol(1.2)}/>`;
   }
+  // the glow-up (2026-12-27): a carved bevel line just inside the mask's edge, with a lighter sunlit top edge, plus
+  // wood grain running down the face and a few chisel marks. Drawn right after the mask's body, so the face sits on top.
+  // shape(attrs) returns the body's own shape; it is shrunk about (cx, cy) by sx, sy to sit inside the edge.
+  // grain: [x0, x1, y0, y1] where the grain lines may run; chips: [x, y, flip] chisel marks
+  function glow(shape, cx, cy, sx, sy, grain, chips) {
+    const c = ART.colors;
+    const inset = (dx, dy) => `translate(${f2(cx + dx)} ${f2(cy + dy)}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`;
+    let g = "";
+    const [x0, x1, y0, y1] = grain;
+    for (let i = 0; i < 7; i++) {
+      const x = f2(x0 + (x1 - x0) * (i + 0.5) / 7 + ((i * 37) % 5 - 2) * 0.6), L = y1 - y0, a = 1.4 + (i % 3) * 0.7;
+      const t0 = y0 + ((i * 13) % 4), t1 = y1 - ((i * 7) % 5);
+      g += `<path d="M${x} ${t0}c${-a} ${f2((t1 - t0) * 0.3)} ${a} ${f2((t1 - t0) * 0.6)} 0 ${f2(t1 - t0)}" fill="none" stroke="${c.woodGrain}" stroke-width="1.2" stroke-linecap="round"/>`;
+    }
+    for (const [x, y, fl] of chips) g += `<path d="M${x} ${y}q${fl ? -2 : 2} 1.6 ${fl ? -4.5 : 4.5} 1.2" fill="none" stroke="${c.bevel}" stroke-width="1.3" stroke-linecap="round"/>`;
+    g += `<g transform="${inset(0.5, 0.6)}">${shape(`fill="none" stroke="${c.bevel}" stroke-width="1.5" stroke-linejoin="round"`)}</g>`;
+    return g;
+  }
+  const topLite = (d) => `<path d="${d}" fill="none" stroke="${ART.colors.heroLite}" stroke-width="1.6" stroke-linecap="round"/>`;
   const MASKS = [
     // 0: horned grimace
     () => {
       const c = ART.colors;
       let g = `<path d="M14 18C9 13 4 8 6 1C11 5 18 9 26 14Z" fill="${c.bone}" ${ol()}/><path d="M106 18C111 13 116 8 114 1C109 5 102 9 94 14Z" fill="${c.bone}" ${ol()}/>`;
       g += `<rect x="3.5" y="11" width="113" height="45.5" rx="9" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += glow((a) => `<rect x="3.5" y="11" width="113" height="45.5" rx="9" ${a}/>`, 60, 33.75, 0.93, 0.83, [22, 98, 15, 53], [[8, 17, 0], [109, 51, 1], [24, 52, 0], [96, 15, 1]]);
+      g += topLite("M14 14.6H106");
       g += `<path d="M17 21V50M103 21V50M11 26V45M109 26V45M53 15.5h14" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
       g += `<path d="M25 17L54 24L53 29L26 23Z" fill="${c.carve}" ${ol(1.6)}/><path d="M95 17L66 24L67 29L94 23Z" fill="${c.carve}" ${ol(1.6)}/>`;
       g += `<g class="pupils"><path d="M29 25L52 30Q50 38 41 38Q31 37 29 25Z" fill="${c.bone}" ${ol(1.8)}/><circle cx="44" cy="32.5" r="3.2" fill="${c.eye}"/>`;
@@ -141,6 +165,8 @@
     () => {
       const c = ART.colors;
       let g = `<path d="M3.5 52V19L13 4L23 15L35 2L47 15L60 0.5L73 15L85 2L97 15L107 4L116.5 19V52Q116.5 56.5 112 56.5H8Q3.5 56.5 3.5 52Z" fill="${c.hero}" ${ol(2.8)}/>`;
+      // the spiked crown can't simply be shrunk, so its bevel runs up the sides and along the bottom
+      g += glow((a) => `<path d="M7.5 21V50.5Q7.5 52.5 9.5 52.5H110.5Q112.5 52.5 112.5 50.5V21" ${a}/>`, 60, 30, 1, 1, [20, 100, 24, 53], [[21, 52, 0], [95, 52, 1]]);
       g += `<path d="${zig(10, 110, 19, 4, 8)}" fill="none" stroke="${c.carve}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
       g += `<g class="pupils">`;
       for (const cx of [40, 80]) g += `<circle cx="${cx}" cy="32" r="8.5" fill="${c.bone}" ${ol(1.8)}/><circle cx="${cx}" cy="32" r="5" fill="none" stroke="${c.carve}" stroke-width="1.8"/><circle cx="${cx}" cy="32" r="2.4" fill="${c.eye}"/>`;
@@ -156,6 +182,8 @@
     () => {
       const c = ART.colors;
       let g = `<path d="M3.5 52V3L18 12H102L116.5 3V52Q116.5 56.5 112 56.5H8Q3.5 56.5 3.5 52Z" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += glow((a) => `<path d="M3.5 52V3L18 12H102L116.5 3V52Q116.5 56.5 112 56.5H8Q3.5 56.5 3.5 52Z" ${a}/>`, 60, 31, 0.93, 0.84, [22, 98, 16, 53], [[8, 47, 0], [108, 47, 1], [60, 15, 0]]);
+      g += topLite("M18 15.4H102");
       g += `<path d="M22 17Q60 31 98 17L98 23Q60 37 22 23Z" fill="${c.carve}" ${ol(1.8)}/>`;
       g += `<g class="pupils"><path d="M27 27L50 32L31 35Z" fill="${c.bone}" ${ol(1.7)}/><path d="M93 27L70 32L89 35Z" fill="${c.bone}" ${ol(1.7)}/><circle cx="38" cy="31.5" r="2.2" fill="${c.eye}"/><circle cx="82" cy="31.5" r="2.2" fill="${c.eye}"/></g>`;
       g += `<path d="M60 26L70 41Q60 44 50 41Z" fill="${c.carve}" ${ol(1.8)}/><path d="M55 40.5q-3 -1 -4 -3M65 40.5q3 -1 4 -3" fill="none" stroke="${O}" stroke-width="1.3" stroke-linecap="round"/>`;
@@ -169,6 +197,7 @@
       const c = ART.colors;
       let g = `<path d="M40 14C36 8 37 3 41 0C46 4 47 9 46 14Z" fill="${c.leaf}" ${ol(1.6)}/><path d="M80 14C84 8 83 3 79 0C74 4 73 9 74 14Z" fill="${c.leaf}" ${ol(1.6)}/><path d="M56 13C54 7 56 2 60 -1C64 2 66 7 64 13Z" fill="${c.flame}" ${ol(1.6)}/>`;
       g += `<rect x="3.5" y="12" width="113" height="44.5" rx="9" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += glow((a) => `<rect x="3.5" y="12" width="113" height="44.5" rx="9" ${a}/>`, 60, 34.25, 0.93, 0.83, [22, 98, 20, 53], [[22, 50, 0], [95, 50, 1], [60, 21, 0]]);
       g += `<path d="M10 17H110" stroke="${c.carve}" stroke-width="2.4" stroke-linecap="round"/>`;
       g += `<path d="M27 22L52 27V30L27 26Z" fill="${c.carve}" ${ol(1.5)}/><path d="M93 22L68 27V30L93 26Z" fill="${c.carve}" ${ol(1.5)}/>`;
       g += `<g class="pupils"><rect x="31" y="29" width="18" height="9" rx="2" fill="${c.bone}" ${ol(1.7)}/><rect x="71" y="29" width="18" height="9" rx="2" fill="${c.bone}" ${ol(1.7)}/><rect x="42" y="31" width="5" height="5" rx="1" fill="${c.eye}"/><rect x="73" y="31" width="5" height="5" rx="1" fill="${c.eye}"/></g>`;
@@ -181,6 +210,7 @@
     () => {
       const c = ART.colors;
       let g = `<path d="M3.5 52V24Q3.5 4 60 3Q116.5 4 116.5 24V52Q116.5 56.5 112 56.5H8Q3.5 56.5 3.5 52Z" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += glow((a) => `<path d="M3.5 52V24Q3.5 4 60 3Q116.5 4 116.5 24V52Q116.5 56.5 112 56.5H8Q3.5 56.5 3.5 52Z" ${a}/>`, 60, 30, 0.93, 0.85, [18, 102, 13, 52], [[9, 40, 0], [107, 40, 1], [10, 48, 0], [106, 48, 1]]);
       g += `<path d="M22 11Q60 2 98 11" fill="none" stroke="${c.carve}" stroke-width="2.2" stroke-linecap="round"/>`;
       g += `<path d="M30 15L53 22M90 15L67 22" stroke="${c.carve}" stroke-width="4.5" stroke-linecap="round"/>`;
       g += `<g class="pupils"><circle cx="44" cy="25" r="4.6" fill="${c.bone}" ${ol(1.6)}/><circle cx="76" cy="25" r="4.6" fill="${c.bone}" ${ol(1.6)}/><circle cx="45" cy="25.5" r="2" fill="${c.eye}"/><circle cx="75" cy="25.5" r="2" fill="${c.eye}"/></g>`;
@@ -195,6 +225,8 @@
     () => {
       const c = ART.colors;
       let g = `<rect x="13" y="3.5" width="94" height="53" rx="9" fill="${c.hero}" ${ol(2.8)}/>`;
+      g += glow((a) => `<rect x="13" y="3.5" width="94" height="53" rx="9" ${a}/>`, 60, 30, 0.915, 0.855, [24, 96, 9, 53], [[17, 34, 0], [99, 34, 1], [70, 10, 0], [46, 10, 1]]);
+      g += topLite("M23 7.2H97");
       g += `<path d="M14 16C4 12 1 24 6 30C10 35 17 31 14 26C12 23 8 25 9 27" fill="${c.bone}" ${ol(1.8)}/><path d="M106 16C116 12 119 24 114 30C110 35 103 31 106 26C108 23 112 25 111 27" fill="${c.bone}" ${ol(1.8)}/>`;
       g += `<path d="M57 6L63 12L57 16L63 21" fill="none" stroke="${c.carve}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
       g += `<path d="M24 17L54 22L52 26L25 21Z" fill="${c.carve}" ${ol(1.5)}/><path d="M96 17L66 22L68 26L95 21Z" fill="${c.carve}" ${ol(1.5)}/>`;
@@ -211,6 +243,8 @@
     const c = ART.colors, o = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round"`;
     let g = `<path d="M12 9C9 7 7 4 7.5 0.5C10 2.5 13 4 16 5.5Z" fill="${c.bone}" ${o(1.3)}/><path d="M28 9C31 7 33 4 32.5 0.5C30 2.5 27 4 24 5.5Z" fill="${c.bone}" ${o(1.3)}/>`;
     g += `<rect x="10" y="4" width="20" height="35" rx="4" fill="${c.hero}" ${o(1.6)}/>`;
+    g += `<path d="M13 22.5c-.6 2 .6 4 0 6M27 22.5c.6 2 -.6 4 0 6M20 33.5v2.6" fill="none" stroke="${c.woodGrain}" stroke-width=".8" stroke-linecap="round"/>`;
+    g += `<rect x="11.6" y="5.6" width="16.8" height="31.8" rx="2.8" fill="none" stroke="${c.bevel}" stroke-width=".9"/><path d="M13 6.2H27" stroke="${c.heroLite}" stroke-width=".9" stroke-linecap="round"/>`;
     g += `<path d="M12 10.5L20 13.5L28 10.5V13.5L20 16.5L12 13.5Z" fill="${c.carve}" ${o(1)}/>`;
     g += `<path d="M12.6 15.6L18.8 17.6Q17.6 20.6 15.2 20.2Q12.8 19.4 12.6 15.6Z" fill="${c.bone}" ${o(1)}/><path d="M27.4 15.6L21.2 17.6Q22.4 20.6 24.8 20.2Q27.2 19.4 27.4 15.6Z" fill="${c.bone}" ${o(1)}/>`;
     g += `<circle cx="16.3" cy="18.2" r="1.1" fill="${c.eye}"/><circle cx="23.7" cy="18.2" r="1.1" fill="${c.eye}"/>`;
