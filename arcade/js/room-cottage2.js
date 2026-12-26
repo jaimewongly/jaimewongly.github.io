@@ -30,7 +30,8 @@
   const LINEN = "#efe4cc", LINEN2 = "#dccfae", PAPER = "#f5ecd6";
   const g = (x, y, k, s) => `<g transform="translate(${x} ${y})${k === 1 ? "" : ` scale(${k})`}">${s}</g>`;
   const inner = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, "");
-  const contact = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#5a3e2a" opacity=".16"/>`;
+  // contact shadows: the shared refined helper (rooms.js rooms8), with the same look drawn here if it is missing
+  const contact = (cx, cy, rx, ry) => R.refined ? R.refined.contactShadow({ cx, cy, rx, ry }) : `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#5a3e2a" opacity=".16"/>`;
 
   // the cottage's own small drawings (snack, hat, sock, corner things) are kept, their candy colours turned to the
   // refined palette
