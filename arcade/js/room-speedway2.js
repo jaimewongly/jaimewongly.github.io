@@ -599,11 +599,15 @@
     const NS = "http://www.w3.org/2000/svg", add = (g, html) => { const e = document.createElementNS(NS, "g"); e.innerHTML = html; g.appendChild(e); return e; };
     function reset() {
       done = false; sparks = 0; mudG.innerHTML = ""; sudsG.innerHTML = ""; sparkG.innerHTML = ""; suds = [];
-      // mud splats: a lumpy blob with a darker wet middle, a drip, and a few flicked specks round it
-      mud = MUD.map(([lx, ly], i) => { const [x, y] = ks(lx, ly), r = 12 + (i % 3) * 3;
-        const e = add(mudG, `<path d="M${x - r},${y + r * .1} C${x - r * 1.1},${y - r * .8} ${x - r * .3},${y - r * 1.1} ${x + r * .2},${y - r * .9} C${x + r * .9},${y - r * 1.1} ${x + r * 1.2},${y - r * .3} ${x + r * .9},${y + r * .3} C${x + r * .8},${y + r * .6} ${x + r * .3},${y + r * .6} ${x + r * .1},${y + r * 1.2} C${x - r * .1},${y + r * 1.4} ${x - r * .4},${y + r * 1.3} ${x - r * .3},${y + r * .8} C${x - r * .8},${y + r * .9} ${x - r * 1.1},${y + r * .6} ${x - r},${y + r * .1}Z" fill="#8f6f55" ${S(1.6)}/>` +
-          `<ellipse cx="${x - r * .1}" cy="${y - r * .15}" rx="${r * .5}" ry="${r * .35}" fill="#76583f"/><circle cx="${x - r * .45}" cy="${y - r * .45}" r="${r * .12}" fill="#a88a6c"/>` +
-          [[1.5, -.7, .22], [-1.45, -.5, .16], [1.25, .7, .14], [-.4, -1.45, .13]].map(([dx, dy, rr]) => `<circle cx="${(x + r * dx).toFixed(1)}" cy="${(y + r * dy).toFixed(1)}" r="${(r * rr).toFixed(1)}" fill="#8f6f55" ${S(1.1)}/>`).join(""));
+      // mud splashes (flicked up off the track): a flat, wide splatter in tan earth, scalloped edges, a damp middle, a few
+      // dried cracks, specks thrown sideways, and on some a blade of grass. Never a lumpy blob, never a drip.
+      mud = MUD.map(([lx, ly], i) => { const [x, y] = ks(lx, ly), r = 13 + (i % 3) * 3, f = (v) => v.toFixed(1);
+        let d = ""; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, q = (k % 2 ? .72 : 1) * (1 + .18 * Math.sin(k * 2.3 + i)); d += (k ? "L" : "M") + f(x + Math.cos(a) * r * 1.35 * q) + "," + f(y + Math.sin(a) * r * .62 * q); }
+        const e = add(mudG, `<path d="${d}Z" fill="#b49a72" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>` +
+          `<ellipse cx="${f(x - r * .1)}" cy="${f(y + r * .05)}" rx="${f(r * .7)}" ry="${f(r * .28)}" fill="#a3895f"/>` +
+          `<path d="M${f(x + r * .5)},${f(y - r * .3)} l${f(r * .25)},${f(r * .12)} l${f(r * .2)},${f(-r * .05)} M${f(x - r * .9)},${f(y + r * .1)} l${f(r * .22)},${f(-r * .1)} l${f(r * .12)},${f(r * .14)}" fill="none" stroke="#8a7356" stroke-width="1.1" stroke-linecap="round"/>` +
+          [[1.75, -.25, .15], [2.05, .05, .1], [-1.75, .2, .13], [-2.05, -.1, .08], [.6, -.75, .09]].map(([dx, dy, rr]) => `<ellipse cx="${f(x + r * dx)}" cy="${f(y + r * dy)}" rx="${f(r * rr * 1.4)}" ry="${f(r * rr)}" fill="#b49a72" stroke="${INK}" stroke-width=".9"/>`).join("") +
+          (i % 3 === 0 ? `<path d="M${f(x + r * .2)},${f(y + r * .1)} q${f(r * .15)},${f(-r * .5)} ${f(r * .5)},${f(-r * .7)} M${f(x + r * .3)},${f(y + r * .1)} q${f(-r * .05)},${f(-r * .45)} ${f(-r * .25)},${f(-r * .6)}" fill="none" stroke="#6e9a52" stroke-width="1.6" stroke-linecap="round"/>` : ""));
         return { x, y, e, hp: 3 }; });
     }
     function setTool(id) { tool = id; host.el.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === id)); }
@@ -613,12 +617,12 @@
       const now = performance.now(), noise = now - lastSound > 160; if (noise) lastSound = now;
       if (tool === "soap") {
         // the lather builds: the more suds already here, the bigger the new bubbles, over a soft foam patch
-        const near = suds.filter((b) => Math.hypot(b.x - x, b.y - y) < 30).length, k = Math.min(1.7, 1 + near * .12);
-        if (near < 6) {
+        const near = suds.filter((b) => Math.hypot(b.x - x, b.y - y) < 30).length, k = Math.min(1.4, 1 + near * .15);
+        if (near < 3 && suds.length < 44) {
         const r = (5 + Math.random() * 5) * k, ox = (Math.random() - .5) * 12, oy = (Math.random() - .5) * 8;
-        const e = add(sudsG, `<ellipse cx="${Math.round(x)}" cy="${Math.round(y + r * .4)}" rx="${Math.round(r * 1.7)}" ry="${Math.round(r * .9)}" fill="#f4efe4" fill-opacity=".85"/>` +
+        const e = add(sudsG, `<ellipse cx="${Math.round(x)}" cy="${Math.round(y + r * .4)}" rx="${Math.round(r * 1.7)}" ry="${Math.round(r * .9)}" fill="#f4efe4" fill-opacity=".45"/>` +
           BUBBLE(Math.round(x), Math.round(y), Math.round(r)) + BUBBLE(Math.round(x + ox + r * .9), Math.round(y + oy - r * .5), Math.max(3, Math.round(r * .5))));
-        suds.push({ x, y, e });
+        e.setAttribute("opacity", ".82"); suds.push({ x, y, e });
         if (live) { e.setAttribute("class", "ga-pop"); e.style.transformOrigin = `${x}px ${y}px`; }
         }
         // scrubbing: each pass over a mud splat rubs some of it off

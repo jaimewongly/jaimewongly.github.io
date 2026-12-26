@@ -265,11 +265,18 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) and (max-width: 1099px) and (orientation: landscape) {
   .hdr { gap: 10px; padding: 0 14px; }
   .title { font-size: 23px; }
-  .search { width: 46px; padding: 0; justify-content: center; cursor: pointer; transition: width .15s; }
+  .search { width: 46px; min-width: 46px; flex: 0 0 46px; padding: 0; justify-content: center; cursor: pointer; transition: width .15s, flex-basis .15s; }   /* (the wide rule's min-width kept it 160px wide, pushing Edit town off a 1024 screen) */
   .search input { width: 0; padding: 0; flex: 0 0 0; }
-  .search:focus-within { width: 230px; padding-left: 12px; justify-content: flex-start; }
+  .search:focus-within { width: 230px; flex-basis: 230px; padding-left: 12px; justify-content: flex-start; }
   .search:focus-within input { width: auto; flex: 1 1 auto; }
   .hb { padding: 0 11px; gap: 5px; font-size: 13px; }
+}
+/* the narrowest desktops (900-999): a touch tighter still, so the whole header row fits */
+@media (min-width: 900px) and (max-width: 999px) and (orientation: landscape) {
+  .hdr { gap: 7px; padding: 0 10px; }
+  .title { font-size: 21px; padding: 1px 10px 2px; }
+  .hb { padding: 0 8px; gap: 4px; font-size: 12px; }
+  .hb svg { width: 17px; height: 17px; }
 }
 
 /* ---------- gentle motion: transforms only, slow, nothing flashes; paused while hidden; none for reduced motion ---------- */
