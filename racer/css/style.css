@@ -83,6 +83,7 @@ body[data-steer="tilt"] .drift .ring b { font-size: 19px; }
 .screen { position: fixed; inset: 0; display: flex; background: rgba(122, 78, 50, .22); padding: max(8px, env(safe-area-inset-top)) var(--r) max(8px, env(safe-area-inset-bottom)) var(--l); box-sizing: border-box; overflow: auto; }
 .screen[hidden] { display: none; }
 #loading { background: #a9dcf2; }
+#loading:not([hidden]) { display: grid; place-items: center; }   /* centred by CSS alone: right the moment the phone turns, even mid-bake */
 .card { margin: auto; background: var(--cream); border: 3px solid var(--o); border-radius: 24px; box-shadow: 0 5px 0 var(--o); padding: 14px 18px; box-sizing: border-box; max-width: 100%; }
 .card h2 { margin: 0 0 8px; font-size: 22px; font-weight: 600; text-align: center; }
 .small-card { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-width: 260px; }
