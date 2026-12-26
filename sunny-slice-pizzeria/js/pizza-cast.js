@@ -236,13 +236,15 @@ const PIZZA_CAST = (() => {
     return (cache[key] = M ? finish(M, mood, BOX, critic ? { over: criticBits(M) } : null) : standIn(id, mood, false));
   };
   // Lion the chef. mood: wait (his everyday face), happy, meh (worried: something's about to burn) or sleep.
-  api.chefKey = (mood = 'wait') => 'chef-' + mood;
+  // He wears the hat and apron picked in the decor shop (a chef's hat and a cream apron to begin with).
+  const outfit = () => { try { return { hat: decorLook('hat').id, apron: decorLook('apron') }; } catch (e) { return { hat: 'toque', apron: null }; } };
+  api.chefKey = (mood = 'wait') => { const o = outfit(); return 'chef-' + mood + '-' + o.hat + '-' + (o.apron ? o.apron.id : 'cream'); };
   api.chef = function (mood = 'wait') {
-    const key = 'chef|' + mood;
+    const o = outfit(), key = 'chef|' + mood + '|' + o.hat + '|' + (o.apron ? o.apron.id : 'cream');
     if (cache[key]) return cache[key];
     const M = V && measure('lion', true);
     if (!M) return (cache[key] = standIn('chef', mood, true));
-    return (cache[key] = finish(M, mood, CHEF, { under: PIZZA_ART.apron(M.bodyCx), over: PIZZA_ART.toque(M.bodyCx, M.headTop), noMark: true }));
+    return (cache[key] = finish(M, mood, CHEF, { under: PIZZA_ART.apronStyled(M.bodyCx, o.apron), over: PIZZA_ART.hat(o.hat, M.bodyCx, M.headTop), noMark: true }));
   };
   api.chefFur = '#ffcf7a';
   // The favourite friends pinned on the closet's Photo wall (up to five), as square photos for a string of

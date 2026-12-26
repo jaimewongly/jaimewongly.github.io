@@ -35,7 +35,7 @@ function addChef(scene, x, y, scale, mood, hold) {
 class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
-  preload() { PIZZA_ART.preload(this); PIZZA_CAST.preloadChef(this, 330 * Math.min(2.5, PIZZA_ART.RES)); }
+  preload() { Object.keys(DECOR_PREVIEW).forEach(k => delete DECOR_PREVIEW[k]); PIZZA_ART.preload(this); PIZZA_CAST.preloadChef(this, 330 * Math.min(2.5, PIZZA_ART.RES)); }
 
   create() {
     const { portrait, W, H } = stageOf(this);

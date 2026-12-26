@@ -469,6 +469,10 @@ const Sfx = {
   meh() { const N = labVoice.N; this.lab('meh', (v) => v.tone({ f: N.A5, to: N.E5, glide: 0.25, dur: 0.3, vol: 0.07, type: 'triangle', lp: 2000, attack: 0.02, vib: [6, 8] })); },
   // Worried Bell: a little hurry-up bell, higher when it's getting worse
   beep(hi) { this.lab('beep', (v) => v.bell({ f: hi ? labVoice.N.F6 : labVoice.N.D6, vol: 0.06, parts: labVoice.INST.glock, len: 0.15 })); },
+  // the drink machine: a soft glug-glug as a cup starts to fill
+  pour() { [0, 0.11, 0.22].forEach((d, i) => this.tone(330 - i * 30, 0.09, { type: 'sine', vol: 0.06, delay: d, slideTo: 440 - i * 30 })); this.noise(0.3, 0.025, 0, 900); },
+  // a cup is full, or the breadsticks are on their plates: two little pops going up
+  ready() { this.tone(660, 0.06, { type: 'triangle', vol: 0.06 }); this.tone(880, 0.08, { type: 'triangle', vol: 0.06, delay: 0.07 }); },
   step() { this.tone(240 + Math.random() * 40, 0.04, { type: 'sine', vol: 0.025 }); },
   huff() { this.tone(300, 0.2, { type: 'sawtooth', vol: 0.03, slideTo: 150 }); },
   // Kitchen Party: a ching, a run, and a big bell chord
@@ -510,7 +514,43 @@ const Save = {
       delete up.shoes;
       try { this.write(); } catch (e) { /* storage is off: they're simply not in the shop */ }
     }
+    // Version 2 (2026-12-25) brought the drink machine, the breadstick oven, orders of up to three things and the
+    // decor shop. Nothing old changes: days, coins and upgrades stay just as they were. A pizzeria that was already
+    // open gets a little "New at the pizzeria!" note the next time it opens (see RushScene.showNews).
+    if (!(this.data.v >= 2)) {
+      const d = this.data, old = (d.run && d.run.day > 1) || d.coins > 0 || Object.keys(up).length > 0;
+      d.v = 2;
+      if (old) d.news = 1;
+      try { this.write(); } catch (e) { /* storage is off */ }
+    }
+    if (!this.data.decor || typeof this.data.decor !== 'object') this.data.decor = {};
+    const dc = this.data.decor;
+    if (!dc.own || typeof dc.own !== 'object') dc.own = {};
+    if (!dc.on || typeof dc.on !== 'object') dc.on = {};
     return this.data;
+  },
+  // The decor shop: own = { 'group.look': 1 } for what's been bought, on = { group: look } for what's in use.
+  // (Each group's first look is free and always owned.)
+  decorOn(group) { const d = this.data && this.data.decor; return d && d.on ? d.on[group] : undefined; },
+  ownsDecor(group, look) {
+    const G = DECOR.find(g => g.id === group);
+    return !!G && (G.looks[0].id === look || !!((this.data.decor || {}).own || {})[group + '.' + look]);
+  },
+  buyDecor(group, look, price) {
+    if (this.ownsDecor(group, look)) return true;
+    if (this.data.coins < price) return false;
+    this.data.coins -= price;
+    if (!this.data.decor) this.data.decor = { own: {}, on: {} };
+    this.data.decor.own[group + '.' + look] = 1;
+    this.data.decor.on[group] = look;
+    this.write();
+    return true;
+  },
+  useDecor(group, look) {
+    if (!this.ownsDecor(group, look)) return false;
+    this.data.decor.on[group] = look;
+    this.write();
+    return true;
   },
   write() { localStorage.setItem(this.key, JSON.stringify(this.data)); },
   get coins() { return this.data.coins; },
@@ -549,7 +589,7 @@ const Save = {
     this.write();
   },
   // Start over: a brand new pizzeria (day 1, no coins, nothing bought).
-  reset() { this.data = this.defaults(); this.write(); },
+  reset() { this.data = this.defaults(); this.data.v = 2; this.data.decor = { own: {}, on: {} }; this.write(); },
 };
 Save.load();
 

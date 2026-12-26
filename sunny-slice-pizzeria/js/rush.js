@@ -37,11 +37,18 @@ const TRASH = { x: 1082, y: 330, w: 64, h: 92 };
 // Nothing changes on the rack: dough stays dough, and a baked pizza is out of the oven, so it never burns.
 const PASS = { x: 1268, y: 235, w: 256, h: 96, slots: [1210, 1326], foot: 289 };
 
-const BAKE_TIMES = [7, 4.5, 2.5];      // by Hotter Ovens level
-const SMOKE_AFTER = 5;               // seconds after done: starts smoking
-const BURN_AFTER = 9;                // seconds after done: burnt
-const DOUGH_SPEED = [1, 0.7, 0.5];   // by Speedy Dough level
-const TOP_TIME = [0.45, 0.3, 0.15];  // seconds to sprinkle one topping, by Speedy Toppings level (the table does it: nothing else waits)
+// The side counter: a little cart by the queue, with the drink machine on the left and the breadstick oven on
+// the right (the plates of breadsticks stack up on top of the oven). CART_TOP = where they stand.
+const CART_TOP = 400;
+const DRINKS = { x: 434, y: CART_TOP - 59, w: 132, h: 118 };
+const STICKS = { x: 566, y: CART_TOP - 66, w: 132, h: 132 };
+const STICK_WIN = { x: 510, y: CART_TOP - 80, w: 86, h: 50 };          // the breadstick oven's window
+
+const BAKE_TIMES = [7, 4.5, 2.5, 1.6]; // by Hotter Ovens level
+let SMOKE_AFTER = 5;                 // seconds after done: starts smoking (twice as long with the Oven Timer)
+let BURN_AFTER = 9;                  // seconds after done: burnt (twice as long with the Oven Timer)
+const DOUGH_SPEED = [1, 0.7, 0.5, 0.34];   // by Speedy Dough level
+const TOP_TIME = [0.45, 0.3, 0.15, 0.07];  // seconds to sprinkle one topping, by Speedy Toppings level (the table does it: nothing else waits)
 const THINK_TIME = 1;
 const FLY_TIME = 0.17;               // seconds a pizza takes to hop from one place to the next (just for show: it never holds up a tap)
 const CHEF_SCALE = 0.7, CUST_SCALE = 0.6;   // stage pixels per drawing unit: the cast are all one house-body size
@@ -98,16 +105,41 @@ class RushScene extends Phaser.Scene {
     const run = Save.run();
     this.dayN = (data && data.day) || run.day;
     this.mode = (data && data.mode) || 'play';
+    this.decorData = (data && data.decor) || null;   // the decor shop is open (between days): { cat, preview }
     this.day = dayPlan((data && data.level) || (this.dayN === run.day ? run.level : this.dayN), this.dayN);
   }
 
-  restartData() { return { day: this.dayN, level: this.day.level, mode: this.mode }; }
+  restartData() { return { day: this.dayN, level: this.day.level, mode: this.mode, decor: this.decorData || undefined }; }
 
-  preload() { PIZZA_ART.preload(this); PIZZA_CAST.preloadChef(this, 330 * Math.min(2.5, PIZZA_ART.RES)); }
+  preload() {
+    // a look being tried on in the decor shop shows in the kitchen while it's open
+    Object.keys(DECOR_PREVIEW).forEach(k => delete DECOR_PREVIEW[k]);
+    if (this.decorData && this.decorData.preview) DECOR_PREVIEW[this.decorData.cat] = this.decorData.preview;
+    PIZZA_ART.preload(this); PIZZA_CAST.preloadChef(this, 330 * Math.min(2.5, PIZZA_ART.RES));
+    this.preloadDecor();
+  }
+
+  // The pictures the decor shop's looks need (only the ones in use), and its cards' pictures while it's open.
+  preloadDecor() {
+    const res = PIZZA_ART.RES, A = PIZZA_ART, rows = [];
+    const add = (k, svg, w, h) => { if (!this.textures.exists(k)) rows.push([k, svg, w, h]); };
+    const rug = decorLook('rug').id, board = decorLook('board').id, sign = decorLook('sign').id, cloth = decorLook('cloth').id;
+    const plant = decorLook('plant').id, cups = decorLook('cups');
+    if (rug !== 'sage') add('rug-' + rug, A.rugStyled(352, 446, rug), 352, 446);
+    if (board !== 'chalk') add('board-' + board, A.boardStyled(board), 190, 140);
+    if (sign !== 'plain') { add('sign-open-' + sign, A.signStyled(true, sign), 96, 64); add('sign-closed-' + sign, A.signStyled(false, sign), 96, 64); }
+    if (cloth !== 'none') add('cloth-' + cloth, A.cloth(SIDE_X - COUNTER_X, cloth), SIDE_X - COUNTER_X, 44);
+    if (plant !== 'basil') ['radio', 'space', 'none'].forEach(r => add('shelf-' + r + '-' + plant, A.shelf(r === 'none' ? false : r === 'radio' ? true : 'space', plant), 170, 92));
+    add('cup-' + cups.id, A.cup(cups, true), 34, 48);
+    add('sticks-' + cups.id, A.sticksPlate(cups), 64, 40);
+    decorLook('bulbs').cols.forEach(c => add('bulb-c' + c.slice(1), A.bulb(c), 16, 22));
+    if (this.decorData) DECOR.forEach(G => G.looks.forEach(l => add('sw-' + G.id + '-' + l.id, A.decorSwatch(G.id, l), 100, 100)));
+    rows.forEach(([key, text, w, h]) => this.load.svg(key, URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' })), { width: Math.round(w * res), height: Math.round(h * res) }));
+  }
 
   create() {
     this.fitRoom();
-    fadeIn(this);
+    if (!this.decorData) fadeIn(this);
 
     // What this kitchen owns, from the shop.
     this.nOvens = 1 + Save.level('oven');
@@ -117,9 +149,19 @@ class RushScene extends Phaser.Scene {
     this.doughSpeed = DOUGH_SPEED[Save.level('doughSpeed')];
     this.topTime = TOP_TIME[Save.level('topSpeed')];
     this.capacity = 1 + Save.level('tray');
-    this.patienceMul = Save.has('chairs') ? 1.2 : 1;
-    this.tipMul = Save.has('lights') ? 1.15 : 1;
+    this.patienceMul = [1, 1.2, 1.35][Math.min(2, Save.level('chairs'))];
+    this.tipMul = [1, 1.15, 1.3][Math.min(2, Save.level('lights'))];
+    SMOKE_AFTER = Save.has('ovenBell') ? 10 : 5; BURN_AFTER = Save.has('ovenBell') ? 18 : 9;
     this.menu = unlockedToppings();
+    // the side counter: the drink machine's cups, and the breadstick oven (from day 3) with its plates
+    this.hasSticks = this.day.menu.sticks;
+    this.nCups = 1 + Math.min(2, Save.level('cups'));
+    this.pourTime = POUR_TIMES[Math.min(2, Save.level('pour'))];
+    this.nPlates = 1 + Math.min(2, Save.level('plates'));
+    this.stickTime = STICK_TIMES[Math.min(2, Save.level('stickSpeed'))];
+    this.cups = PIZZA_ART.CUP_X[this.nCups].map(dx => ({ x: DRINKS.x + dx, state: null, t: 0 }));   // state: null, 'pour' or 'ready'
+    this.stick = { baking: null, ready: 0 };
+    this.cupLook = decorLook('cups');
 
     // Game state.
     this.time0 = 0;
@@ -156,6 +198,7 @@ class RushScene extends Phaser.Scene {
     this.dynBack = this.add.graphics().setDepth(2);
     this.dynMarks = this.add.graphics().setDepth(2.7);   // the marks on baking pizzas (over them)
     this.dynFront = this.add.graphics().setDepth(7);
+    this.dynSide = this.add.graphics().setDepth(3.55);   // the side counter's cups and breadstick window
     this.ui = this.add.graphics().setDepth(9);
     // the how-to line for the first days: on the side counter at the end of the dough counter, clear of Lion
     // (or pinned to the counter front, once all three boards are in)
@@ -168,7 +211,11 @@ class RushScene extends Phaser.Scene {
       if (!['p', 'P', 'Escape', ' '].includes(e.key) || this.mode !== 'play' || this.ended) return;
       if (this.menuO) this.resume(); else this.showMenu();
     });
-    if (this.mode === 'upgrade') this.buildUpgradeTags(); else this.showDayIntro();
+    if (this.decorData) this.showDecor();
+    else {
+      if (this.mode === 'upgrade') this.buildUpgradeTags(); else this.showDayIntro();
+      if (Save.data.news) this.showNews();
+    }
   }
 
   onResize() { this.fitRoom(); }
@@ -198,20 +245,22 @@ class RushScene extends Phaser.Scene {
   buildRoom() {
     const v = this.view, g = this.add.graphics().setDepth(0), A = PIZZA_ART.C, up = this.mode === 'upgrade';
     const x0 = v.x - 10, ww = v.w + 20, x1 = x0 + ww, bottom = v.y + v.h + 10;
+    // (the wall and floor colours come from the decor shop)
+    const WL = decorLook('wall'), FL = decorLook('floor');
     // Flat bands, edge to edge (so wide phones have no gaps). The wall, with a tiled wainscot under a rail:
-    g.fillStyle(hex(A.wall)).fillRect(x0, v.y - 10, ww, WALL_Y + 10 - v.y);
-    g.fillStyle(hex(A.wallBand)).fillRect(x0, 164, ww, WALL_Y - 164);
-    g.lineStyle(3, hex(A.tileLine)).lineBetween(x0, 210, x1, 210);
+    g.fillStyle(hex(WL.wall)).fillRect(x0, v.y - 10, ww, WALL_Y + 10 - v.y);
+    g.fillStyle(hex(WL.band)).fillRect(x0, 164, ww, WALL_Y - 164);
+    g.lineStyle(3, hex(WL.tile)).lineBetween(x0, 210, x1, 210);
     for (let r = 0; r < 2; r++) for (let x = Math.floor(x0 / 96) * 96 + (r ? 48 : 0); x < x1; x += 96) g.lineBetween(x, 167 + r * 45, x, 209 + r * 46);
     g.fillStyle(hex(A.woodLight)).fillRect(x0, 154, ww, 11);
     g.lineStyle(3, OLN).lineBetween(x0, 154, x1, 154).lineBetween(x0, 165, x1, 165);
     // the floor: big quiet tiles, with a little tomato diamond where every other set of corners meets
-    g.fillStyle(hex(A.floor)).fillRect(x0, WALL_Y, ww, bottom - WALL_Y);
-    g.lineStyle(2.5, hex(A.floorLine));
+    g.fillStyle(hex(FL.floor)).fillRect(x0, WALL_Y, ww, bottom - WALL_Y);
+    g.lineStyle(2.5, hex(FL.line));
     const T = 142, fx0 = Math.floor(x0 / T) * T + 20;
     for (let y = WALL_Y + T - 30; y < bottom; y += T) g.lineBetween(x0, y, x1, y);
     for (let x = fx0; x < x1; x += T) g.lineBetween(x, WALL_Y + 3, x, bottom);
-    g.fillStyle(0xeea698);
+    g.fillStyle(hex(FL.dot));
     for (let x = fx0, i = 0; x < x1; x += T, i++) for (let y = WALL_Y + T - 30, j = 0; y < bottom; y += T, j++) {
       if ((i + j) % 2) continue;
       g.fillPoints([{ x, y: y - 9 }, { x: x + 9, y }, { x, y: y + 9 }, { x: x - 9, y }], true);
@@ -233,23 +282,34 @@ class RushScene extends Phaser.Scene {
     const res = Math.min(2.5, PIZZA_ART.RES);
     try { this.favShots = PIZZA_CAST.favourites(Math.round(72 * res)); } catch (e) { this.favShots = []; }
     const pics = this.favShots.length > 0, sx = 212, sy = pics ? 198 : 132;
-    if (pics) this.add.image(100, 207, 'board').setDisplaySize(132, 97).setDepth(1);
-    else this.add.image(100, 174, 'board').setDisplaySize(160, 118).setDepth(1);
+    const board = decorLook('board').id, bkey = board === 'chalk' ? 'board' : 'board-' + board;
+    if (pics) this.add.image(100, 207, bkey).setDisplaySize(132, 97).setDepth(1);
+    else this.add.image(100, 174, bkey).setDisplaySize(160, 118).setDepth(1);
     this.add.image(DOOR.x, WALL_Y, 'door').setOrigin(0.5, 1).setDisplaySize(112, 163).setDepth(1);
-    this.signImg = this.add.image(sx, sy, 'sign-open').setDisplaySize(64, 39).setDepth(1).setVisible(!up);
-    this.doorSign = addText(this, sx, sy + 5, 'OPEN', 14, THEME.greenInk, { fontStyle: '600' }).setOrigin(0.5).setDepth(1).setVisible(!up);
-    this.add.image(4, 262, 'rug').setOrigin(0, 0).setDisplaySize(352, 446).setDepth(0.5);
+    // the OPEN sign (a fancier one from the decor shop is a little bigger); between days it says nothing, unless
+    // the decor shop is open, so the sign can be seen
+    this.signStyle = decorLook('sign').id;
+    const plainSign = this.signStyle === 'plain', showSign = !up || !!this.decorData;
+    this.signImg = this.add.image(sx, sy + (plainSign ? 0 : 4), plainSign ? 'sign-open' : 'sign-open-' + this.signStyle).setDisplaySize(plainSign ? 64 : 80, plainSign ? 39 : 53).setDepth(1.02).setVisible(showSign);
+    this.doorSign = addText(this, sx, sy + (plainSign ? 5 : 4 + PIZZA_ART.SIGN_TEXT_Y[this.signStyle]), 'OPEN', 14, THEME.greenInk, { fontStyle: '600' }).setOrigin(0.5).setDepth(1.03).setVisible(showSign);
+    const rug = decorLook('rug').id;
+    this.add.image(4, 262, rug === 'sage' ? 'rug' : 'rug-' + rug).setOrigin(0, 0).setDisplaySize(352, 446).setDepth(0.5);
+    // a cloth along the oven counter's front, from the decor shop
+    const cloth = decorLook('cloth').id;
+    if (cloth !== 'none') this.add.image(COUNTER_X, WALL_Y + 17, 'cloth-' + cloth).setOrigin(0, 0).setDisplaySize(SIDE_X - COUNTER_X, 44).setDepth(0.9);
     // the bin, on the floor at the end of the oven counter
     this.add.image(TRASH.x, TRASH.y, 'trash').setDisplaySize(60, 86).setDepth(1);
     // the tip jar, standing on the end of the counter: it fills up as the day's tips come in
     this.tips = 0;
     this.jar = this.add.image(385, WALL_Y + 17, 'jar-0').setOrigin(0.5, 1).setDisplaySize(42, 55).setDepth(2.4);
     // the corner by the dough counter: a shelf of jars (the Cozy Radio sits on it once it's bought), and pizza boxes below
-    this.add.image(1253, 140, Save.has('chairs') ? 'shelf-radio' : up ? 'shelf-space' : 'shelf').setDisplaySize(176, 95).setDepth(1);
+    const plant = decorLook('plant').id, shelf = Save.has('chairs') ? 'radio' : up ? 'space' : 'none';
+    this.add.image(1253, 140, plant !== 'basil' ? 'shelf-' + shelf + '-' + plant : shelf === 'none' ? 'shelf' : 'shelf-' + shelf).setDisplaySize(176, 95).setDepth(1);
     // the warming rack stands here, under the shelf (between days too: the price tags for this corner hang in
     // front of it)
     this.add.image(PASS.x, PASS.foot, 'warmer').setOrigin(0.5, 1).setDisplaySize(PASS.w, PASS.h).setDepth(1);
     this.drawPhotoString();
+    this.buildSides();
 
     if (Save.has('lights')) this.drawFairyLights(false);
     if (Save.has('chairs')) this.drawRadio();
@@ -321,6 +381,16 @@ class RushScene extends Phaser.Scene {
     });
   }
 
+  // The side counter: a little cart by the queue with the drink machine (one cup spot under each nozzle) and, from
+  // day 3, the breadstick oven (before then, a crate of tomatoes keeps its place). Both stand in front of the
+  // counter, behind the first topping table.
+  buildSides() {
+    this.add.image((DRINKS.x + STICKS.x) / 2, CART_TOP - 8, 'cart').setOrigin(0.5, 0).setDisplaySize(272, 70).setDepth(3.4);
+    this.drinkImg = this.add.image(DRINKS.x, CART_TOP + 1, 'drinks-' + this.nCups).setOrigin(0.5, 1).setDisplaySize(132, 118).setDepth(3.5);
+    if (this.hasSticks || this.mode === 'upgrade') this.stickImg = this.add.image(STICKS.x, CART_TOP + 1, 'stickoven').setOrigin(0.5, 1).setDisplaySize(132, 96).setDepth(3.5).setAlpha(this.hasSticks ? 1 : 0.45);
+    else this.add.image(STICKS.x, CART_TOP + 2, 'crate').setOrigin(0.5, 1).setDisplaySize(118, 82).setDepth(3.5);
+  }
+
   // The favourite friends from the closet's Photo wall, as Polaroids pegged to a string that runs across the
   // top of the wall, from the left edge over the menu board and the door to the first oven (nothing pinned
   // there: no string). Up to four hang at full size; a fifth makes them all a little smaller. They hang to
@@ -361,7 +431,7 @@ class RushScene extends Phaser.Scene {
   drawFairyLights(ghost) {
     const wire = this.add.graphics().setDepth(1.3).setAlpha(ghost ? 0.5 : 1);   // (in front of the door)
     const v = this.view, span = 236, y0 = 78;
-    const lo = OVENS[0].x - 122, hi = OVENS[this.nOvens - 1].x + 122;
+    const lo = OVENS[0].x - 122, hi = OVENS[this.nOvens - 1].x + 122, cols = decorLook('bulbs').cols;
     const starts = [];
     for (let x = lo - span; x > v.x - span; x -= span) starts.push(x);
     for (let x = hi; x < v.x + v.w; x += span) starts.push(x);
@@ -373,7 +443,7 @@ class RushScene extends Phaser.Scene {
       wire.lineStyle(3, OLN, 1).strokePoints(pts);
       [0.14, 0.32, 0.5, 0.68, 0.86].forEach(t => {
         const bx = x + span * t, by = y0 + sag * 4 * t * (1 - t) + 8;
-        bulbs.push(this.add.image(bx, by, ghost ? 'bulb-off' : 'bulb-' + (k++ % 5)).setDisplaySize(13, 18).setDepth(1.31).setAlpha(ghost ? 0.6 : 1));
+        bulbs.push(this.add.image(bx, by, ghost ? 'bulb-off' : 'bulb-c' + cols[k++ % 5].slice(1)).setDisplaySize(13, 18).setDepth(1.31).setAlpha(ghost ? 0.6 : 1));
       });
     });
     // the two hooks it's tied off on
@@ -433,8 +503,15 @@ class RushScene extends Phaser.Scene {
       if (afford && !CALM) this.tweens.add({ targets: c, angle: { from: -2.5, to: 2.5 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       return true;
     };
-    // hotter ovens: hung from the counter's edge, under the first oven. A new oven: in its empty place.
-    tag('ovenSpeed', 446, WALL_Y + 44);
+    // hotter ovens: hung from the counter's edge, under the middle oven (the side counter is under the first).
+    // A new oven: in its empty place.
+    tag('ovenSpeed', OVENS[1].x - 46, WALL_Y + 44);
+    // the side counter: one tag on the drink machine and one on the breadstick oven, for the cheaper of each one's
+    // two upgrades (the breadstick oven's only once it's in the kitchen)
+    const next = (ids) => ids.map(id => UPGRADES.find(q => q.id === id)).filter(u => Save.level(u.id) < u.prices.length)
+      .sort((a, b) => a.prices[Save.level(a.id)] - b.prices[Save.level(b.id)])[0];
+    const dr = next(['cups', 'pour']); if (dr) tag(dr.id, DRINKS.x, CART_TOP - 104, 0.86);
+    const sk = this.hasSticks && next(['plates', 'stickSpeed']); if (sk) tag(sk.id, STICKS.x, CART_TOP - 104, 0.86);
     if (this.nOvens < 3) tag('oven', OVENS[this.nOvens].x, OVENS[this.nOvens].y - 62);
     // speedy toppings: tied to the top edge of the first table, over its pizza board. A new table: in its empty place.
     tag('topSpeed', TABLES[0].x + 125, TABLES[0].y - 4);
@@ -454,8 +531,8 @@ class RushScene extends Phaser.Scene {
     if (tag('tray', 262, 270)) this.add.image(262, 404, 'icon-tray').setDisplaySize(84, 84).setDepth(3);
     // one line of help, on the empty floor beside the Hotter Ovens tag
     this.hint.wrap = 0;
-    this.hint.setPosition(760, 352);
-    this.hint.setText('Tap a tag to upgrade. More in the Shop.');
+    this.hint.setPosition(912, 352);
+    this.hint.setText('Tap a tag to upgrade.');
   }
 
   buyHere(u, price, x, y) {
@@ -546,22 +623,46 @@ class RushScene extends Phaser.Scene {
   }
 
   // What a customer wants, shown in their order bubble, with their patience hearts underneath.
+  // A pizza fills the top row (with its toppings beside it, big enough to read); drinks and plates of breadsticks
+  // go in the top row when there's no pizza, or beside the hearts when there is. Whatever has been handed over
+  // fades, with a green tick on it.
   orderView(c, x, y, hearts) {
-    const key = 'order' + c.id;
+    const key = 'order' + c.id, G = c.got || { pizza: false, drinks: 0, sticks: 0 };
+    const sig = (G.pizza ? 1 : 0) + ':' + G.drinks + ':' + G.sticks;
     let v = this.pviews.get(key);
+    if (v && v.sig !== sig) { v.c.destroy(); this.pviews.delete(key); v = null; }
     if (!v) {
-      const box = this.add.container(0, 0);
-      const base = this.add.image(c.size === 1 ? 38 : 34, c.size === 2 ? 23 : c.size === 1 ? 24 : 29, 'pizza-' + c.size + '-baked').setDisplaySize(c.size === 1 ? 64 : 54, c.size === 1 ? 64 : 54);
-      box.add(base);
-      c.tops.forEach((id, i) => box.add(this.add.image(86 + i * 41, 29, 'top-' + id).setDisplaySize(42, 42).setRotation(0.3)));
-      const hs = [0, 1, 2, 3, 4].map(i => this.add.image(27 + i * 27, 72, 'heart-full').setDisplaySize(25, 23.2));
+      const box = this.add.container(0, 0), pizza = c.pizza !== false;
+      const done = (im, on, tx, ty, ts) => { if (!on) return; im.setAlpha(0.38); box.add(this.add.image(tx, ty, 'tick').setDisplaySize(ts, ts)); };
+      if (pizza) {
+        const base = this.add.image(c.size === 1 ? 38 : 34, c.size === 2 ? 23 : c.size === 1 ? 24 : 29, 'pizza-' + c.size + '-baked').setDisplaySize(c.size === 1 ? 64 : 54, c.size === 1 ? 64 : 54);
+        box.add(base);
+        const tps = c.tops.map((id, i) => this.add.image(86 + i * 41, 29, 'top-' + id).setRotation(0.3).setDisplaySize(42, 42));
+        box.add(tps);
+        if (G.pizza) { tps.forEach(t => t.setAlpha(0.38)); done(base, true, 46, 36, 30); }
+      }
+      // the drinks and breadsticks, one picture each
+      const extras = [];
+      for (let i = 0; i < (c.drinks || 0); i++) extras.push(['cup-' + this.cupLook.id, 34, 48, i < G.drinks]);
+      for (let i = 0; i < (c.sticks || 0); i++) extras.push(['sticks-' + this.cupLook.id, 64, 40, i < G.sticks]);
+      const big = !pizza;
+      extras.forEach(([tex, w, h, got], i) => {
+        const s = (big ? 54 : 38) / Math.max(w, h);
+        const ex = big ? 38 + i * 58 : 22 + i * 38, ey = big ? 30 : 71;
+        const im = this.add.image(ex, ey, tex).setDisplaySize(w * s, h * s);
+        box.add(im); done(im, got, ex + 9, ey + 8, big ? 26 : 22);
+      });
+      // patience hearts: full size, or a little smaller beside a pizza order's drinks and breadsticks
+      const small = !big && extras.length > 0;
+      const hs = [0, 1, 2, 3, 4].map(i => this.add.image(small ? 93 + i * 20.5 : 27 + i * 27, 72, 'heart-full').setDisplaySize(small ? 20 : 25, small ? 18.6 : 23.2));
       box.add(hs);
-      v = { c: box, sig: '', hs, n: 5 };
+      v = { c: box, sig, hs, n: 5 };
       this.pviews.set(key, v);
+      v.n = -1;
     }
     if (v.n !== hearts) {
       // a heart pops as it empties
-      if (hearts < v.n && !CALM) { const h = v.hs[hearts]; if (h) this.tweens.add({ targets: h, scale: h.scale * 1.5, duration: 110, yoyo: true }); }
+      if (hearts < v.n && v.n >= 0 && !CALM) { const h = v.hs[hearts]; if (h) this.tweens.add({ targets: h, scale: h.scale * 1.5, duration: 110, yoyo: true }); }
       v.n = hearts; v.hs.forEach((h, i) => h.setTexture(i < hearts ? 'heart-full' : 'heart-empty'));
     }
     v.c.setPosition(x, y).setDepth(7.5).setVisible(true);
@@ -575,7 +676,7 @@ class RushScene extends Phaser.Scene {
     g.lineStyle(LINE, OLN).lineBetween(v.x - 10, 72, v.x + v.w + 10, 72);
     const up = this.mode === 'upgrade', dayName = 'Day ' + this.dayN;
     let lx = 132;
-    if (up) addButton(this, 68, 34, 112, 46, '‹ Home', { size: 23, onClick: () => goTo(this, 'Title') }).setDepth(11);
+    if (up) addButton(this, 68, 34, 112, 46, '‹ Home', { size: 23, onClick: () => { this.clearPreview(); goTo(this, 'Title'); } }).setDepth(11);
     else {
       // the pause button (it opens the menu): round, like the front page's buttons
       const pb = addButton(this, 42, 35, 62, 62, '', { round: true, onClick: () => this.showMenu() }).setDepth(11);
@@ -586,10 +687,12 @@ class RushScene extends Phaser.Scene {
     const label = up ? 'Get ready for ' + dayName : 'Day ' + this.dayN + ' · ' + this.day.title;
     this.dayLabel = addText(this, lx, 35, label, 25, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5).setDepth(9);
     if (up) {
-      addButton(this, 770, 34, 150, 46, 'Shop', { size: 23, kind: 'warm',
+      addButton(this, 590, 34, 130, 46, 'Shop', { size: 23, kind: 'warm',
         onClick: () => goTo(this, 'Shop', { back: 'Kitchen', backData: { day: this.dayN, level: this.day.level, mode: 'upgrade' } }) }).setDepth(11);
+      this.decorBtn = addButton(this, 760, 34, 180, 46, 'Decorate', { size: 23, kind: this.decorData ? 'go' : 'warm',
+        onClick: () => this.decorData ? this.closeDecor() : this.openDecor('floor') }).setDepth(11);
       addButton(this, 980, 34, 240, 46, 'Start ' + dayName + ' ›', { size: 23, kind: 'go',
-        onClick: () => goTo(this, 'Kitchen', { day: this.dayN, level: this.day.level }) }).setDepth(11);
+        onClick: () => { this.clearPreview(); goTo(this, 'Kitchen', { day: this.dayN, level: this.day.level }); } }).setDepth(11);
     }
     this.goalText = addText(this, 884, 35, '', 19, THEME.ink, { fontStyle: '600' }).setOrigin(0.5).setDepth(10);
     // the coins, in the same chip the front page uses
@@ -626,10 +729,20 @@ class RushScene extends Phaser.Scene {
     const size = Phaser.Utils.Array.GetRandom(this.day.sizes);
     const nTops = Math.min(this.menu.length, Phaser.Math.Between(this.day.tops[0], this.day.tops[1]));
     const tops = Phaser.Utils.Array.Shuffle(this.menu.slice()).slice(0, nTops).sort((a, b) => TOPPING_ORDER.indexOf(a) - TOPPING_ORDER.indexOf(b));
+    // The order: one, two or three things. Most have a pizza (never more than one); the rest are drinks and,
+    // from day 3, plates of breadsticks, in any mix (three drinks is fine). The food critic always wants a pizza.
+    const M = this.day.menu, wsum = M.weights.reduce((a, b) => a + b, 0);
+    let roll = Math.random() * wsum, k = 1;
+    for (let i = 0; i < M.weights.length; i++) { roll -= M.weights[i]; if (roll < 0) { k = i + 1; break; } }
+    const pizza = !!critic || Math.random() < M.pizza;
+    let drinks = 0, sticks = 0;
+    for (let i = pizza ? 1 : 0; i < k; i++) { if (this.hasSticks && Math.random() < 0.45) sticks++; else drinks++; }
     const c = {
-      id: this.nextId++, who, spot, size, tops, critic: !!critic,
+      id: this.nextId++, who, spot, size, tops, critic: !!critic, pizza, drinks, sticks,
+      got: { pizza: false, drinks: 0, sticks: 0 },   // what's been handed over so far
       state: 'walking', t: 0, waited: 0,
-      patience: this.day.patience * this.patienceMul * (critic ? 0.65 : 1),
+      // a bigger order gets a little more patience
+      patience: this.day.patience * this.patienceMul * (critic ? 0.65 : 1) * (1 + 0.2 * (k - 1)),
       mood: 'wait',
     };
     this.spots[spot] = c;
@@ -712,6 +825,14 @@ class RushScene extends Phaser.Scene {
         onComplete: () => { c.tw = this.tweens.add({ targets: b, y: c.y - 12, scaleX: c.sx, scaleY: c.sy, duration: 150, ease: 'Bounce.Out' }); } });
       return;
     }
+    if (job.type === 'drink' || job.type === 'sticks') {
+      const im = job.type === 'drink' ? this.drinkImg : this.stickImg;
+      if (!im || CALM) return;
+      if (im.tw) im.tw.stop();
+      im.setDisplaySize(132 * 1.05, (job.type === 'drink' ? 118 : 96) * 0.93);
+      im.tw = this.tweens.add({ targets: im, displayWidth: 132, displayHeight: job.type === 'drink' ? 118 : 96, duration: 180, ease: 'Back.Out' });
+      return;
+    }
     const p = job.type === 'pickDough' ? this.cellOf(job.m, job.size).ready : job.type === 'table' ? job.t.pizza : job.type === 'putBack' ? job.p : job.type === 'pass' ? this.pass[job.k] : null;
     if (p) p.popT = this.clock;
   }
@@ -740,6 +861,9 @@ class RushScene extends Phaser.Scene {
       add(o, 2, () => p ? this.job('takeOut', { o, p }, p.hit.x - p.hit.w / 2 + 17, o.y - 4) : this.job('oven', { o }, o.x - 46, o.y - 90));
     }
     if (inR(TRASH, 14)) add(TRASH, 2, () => this.job('trash', {}, TRASH.x, TRASH.y - 26));
+    // the side counter: the drink machine, and the breadstick oven with its plates (the whole of each one)
+    if (inR(DRINKS, 10)) add(DRINKS, 2, () => this.job('drink', {}, DRINKS.x, DRINKS.y));
+    if (this.hasSticks && inR(STICKS, 10)) add(STICKS, 2, () => this.job('sticks', {}, STICKS.x, STICKS.y));
     // the warming rack: its two bays, and all the corner around them (up to the shelf, out to the screen's edge)
     if (x >= SIDE_X - 4 && y >= 170 && y < PASS.foot) {
       const k = x < PASS.x ? 0 : 1;
@@ -916,25 +1040,47 @@ class RushScene extends Phaser.Scene {
         Sfx.swish(); Sfx.buzz('light');   // into the bin
         return 'done';
       }
+      case 'drink': {
+        // The drink machine. A tap fills the next empty cup by itself (nothing ever spills); once every cup is
+        // full, a tap hands one to whoever has waited longest for a drink.
+        const free = this.cups.find(q => !q.state);
+        if (free) { free.state = 'pour'; free.t = 0; Sfx.pour(); Sfx.buzz('light'); return 'done'; }
+        if (this.cups.some(q => q.state === 'ready')) {
+          const c = this.needer('drinks');
+          if (c) { this.deliver(c, { drinks: true }); return 'done'; }
+          return '~Every cup is full!';
+        }
+        return '~Still pouring!';
+      }
+      case 'sticks': {
+        // The breadstick oven. A tap bakes a tray: when it's done the breadsticks go onto plates by themselves (as
+        // many plates as the tray fills) and wait there; they never burn. With every plate full, a tap hands one
+        // to whoever has waited longest for breadsticks.
+        const S = this.stick;
+        if (S.baking) return '~Still baking!';
+        if (S.ready < this.nPlates) { S.baking = { t: 0, total: this.stickTime }; Sfx.sizzle(); Sfx.buzz('light'); return 'done'; }
+        const c = this.needer('sticks');
+        if (c) { this.deliver(c, { sticks: true }); return 'done'; }
+        return '~Every plate is full!';
+      }
       case 'serve': {
+        // A tap on a customer hands over everything of theirs that's ready: their pizza (from Lion's paws or
+        // straight off the warming rack), and their drinks and breadsticks straight from the side counter.
         const c = a.c;
         if (c.state !== 'waiting') return c.state === 'thinking' ? '~Still choosing!' : 'done';
-        // their pizza, from Lion's paws or straight off the warming rack
-        const good = (p) => p && this.matches(p, c) && p.cooked >= bt && !bakeLook(p, bt).burnt;
-        let match = H.find(good);
-        if (match) H.splice(H.indexOf(match), 1);
-        else { const k = this.pass.findIndex(good); if (k >= 0) { match = this.pass[k]; this.pass[k] = null; } }
-        if (!match) {
-          if (!H.length) return 'My paws are empty!';
+        const wantPizza = c.pizza && !c.got.pizza;
+        let refuse = null;
+        if (wantPizza && !this.findPizza(c) && H.length) {
           const p = H.find(q => this.matches(q, c)) || H[0];
           const L = bakeLook(p, bt);
-          this.customerSays(c, L.burnt ? 'Eww, burnt!' : p.cooked < bt ? 'It\'s not baked!' : 'That\'s not my order!');
-          Sfx.buzz('light');
-          return 'refused';
+          refuse = L.burnt ? 'Eww, burnt!' : p.cooked < bt ? 'It\'s not baked!' : 'That\'s not my order!';
         }
-        this.flyOff(match, SPOTS[c.spot].x + 44, SPOTS[c.spot].y - 62, 22);
-        this.chef.happyT = this.clock + 0.6;   // Lion gives a happy hop
-        this.servePizza(c, match);
+        if (this.deliver(c, { pizza: true, drinks: true, sticks: true })) return 'done';
+        if (refuse) { this.customerSays(c, refuse); Sfx.buzz('light'); return 'refused'; }
+        // nothing of theirs is ready yet: say what's missing
+        if (wantPizza) return 'My paws are empty!';
+        if (c.got.drinks < c.drinks) return this.cups.some(q => q.state === 'pour') ? '~Their drink is pouring!' : 'Tap the drink machine first!';
+        if (c.got.sticks < c.sticks) return this.stick.baking ? '~The breadsticks are baking!' : 'Bake some breadsticks first!';
         return 'done';
       }
     }
@@ -967,9 +1113,67 @@ class RushScene extends Phaser.Scene {
     return p.size === c.size && p.tops.length === c.tops.length && c.tops.every(t => p.tops.includes(t));
   }
 
-  servePizza(c, p) {
+  // A customer's pizza, ready to hand over: in Lion's paws, or on the warming rack.
+  findPizza(c) {
+    const bt = this.bakeTime, good = (p) => p && this.matches(p, c) && p.cooked >= bt && !bakeLook(p, bt).burnt;
+    const h = this.hands.find(good);
+    if (h) return { p: h, from: 'hands' };
+    const k = this.pass.findIndex(good);
+    return k >= 0 ? { p: this.pass[k], from: 'pass', k } : null;
+  }
+
+  // The waiting customer who has waited longest for a drink ('drinks') or breadsticks ('sticks').
+  needer(kind) {
+    return this.customers.filter(c => c.state === 'waiting' && c.got[kind] < c[kind]).sort((a, b) => b.waited / b.patience - a.waited / a.patience)[0] || null;
+  }
+
+  // Hand over what's ready of a customer's order (what: { pizza, drinks, sticks }). Each thing hops over to them
+  // and gets ticked off their bubble; when everything's there they pay and go. Something handed over cheers them
+  // up a little (their wait winds back a touch). Returns how many things went over.
+  deliver(c, what) {
+    const S = SPOTS[c.spot], tx = S.x + 44, ty = S.y - 62;
+    let n = 0;
+    if (what.pizza && c.pizza && !c.got.pizza) {
+      const f = this.findPizza(c);
+      if (f) {
+        if (f.from === 'hands') this.hands.splice(this.hands.indexOf(f.p), 1); else this.pass[f.k] = null;
+        this.flyOff(f.p, tx, ty, 22);
+        c.got.pizza = true; n++;
+      }
+    }
+    if (what.drinks) while (c.got.drinks < c.drinks) {
+      const cup = this.cups.find(q => q.state === 'ready');
+      if (!cup) break;
+      cup.state = null; c.got.drinks++; n++;
+      this.hop('cup-' + this.cupLook.id, cup.x, CART_TOP - 20, 34, 48, tx, ty, n);
+    }
+    if (what.sticks) while (c.got.sticks < c.sticks && this.stick.ready > 0) {
+      this.stick.ready--; c.got.sticks++; n++;
+      this.hop('sticks-' + this.cupLook.id, STICKS.x, CART_TOP - 110 - this.stick.ready * 13, 64, 40, tx, ty, n);
+    }
+    if (!n) return 0;
+    this.chef.happyT = this.clock + 0.6;   // Lion gives a happy hop
+    if (c.got.pizza === !!c.pizza && c.got.drinks >= c.drinks && c.got.sticks >= c.sticks) this.servePizza(c);
+    else {
+      c.waited = Math.max(0, c.waited - c.patience * 0.08);
+      Sfx.plop(2); Sfx.buzz('light');
+    }
+    return n;
+  }
+
+  // A drink or a plate of breadsticks hops from the side counter to a customer (just for show).
+  hop(tex, x, y, w, h, tx, ty, i) {
+    if (CALM) return;
+    const im = this.add.image(x, y, tex).setDisplaySize(w, h).setDepth(8.6);
+    this.tweens.add({ targets: im, x: tx + (i - 1) * 10, duration: 230, ease: 'Sine.InOut' });
+    this.tweens.add({ targets: im, y: Math.min(y, ty) - 40, duration: 115, ease: 'Sine.Out', yoyo: false, onComplete: () =>
+      this.tweens.add({ targets: im, y: ty, duration: 115, ease: 'Sine.In', onComplete: () => im.destroy() }) });
+  }
+
+  // The whole order is there: they pay and go.
+  servePizza(c) {
     const hearts = this.hearts(c);
-    const price = SIZE_PRICE[c.size] + c.tops.length;
+    const price = (c.pizza ? SIZE_PRICE[c.size] + c.tops.length : 0) + (c.drinks || 0) * DRINK_PRICE + (c.sticks || 0) * STICKS_PRICE;
     let tip = Math.round(price * (hearts / 5) * this.tipMul * (c.critic ? 2 : 1));
     if (hearts >= 3) this.streak++; else this.streak = 0;
     this.bestStreak = Math.max(this.bestStreak, this.streak);
@@ -991,7 +1195,6 @@ class RushScene extends Phaser.Scene {
     }
     if (tip > 0) this.tipInJar(S.x + 56, S.y - 64, tip);
     this.customerLeaves(c, true);
-    void p;
   }
 
   // A tip hops into the jar on the counter, and the jar fills up through the day (just for show).
@@ -1045,6 +1248,103 @@ class RushScene extends Phaser.Scene {
       size: 30, kind: 'go',
       onClick: () => { o.destroy(); this.paused = false; },
     }));
+  }
+
+  // A pizzeria that was open before version 2 (the drink machine, the breadsticks, bigger orders and the decor
+  // shop) gets this note once, the next time the kitchen opens. A tap anywhere puts it away.
+  showNews() {
+    Save.data.news = 0; Save.write();
+    const v = this.view, ox = v.x + v.w / 2 - 640, oy = v.y + v.h / 2 - 360;
+    const o = this.add.container(ox, oy).setDepth(30);
+    const g = this.add.graphics();
+    g.fillStyle(0xfffaf3, 0.62).fillRect(v.x - 10 - ox, v.y - 10 - oy, v.w + 20, v.h + 20);
+    drawCard(g, 640 - 380, 360 - 250, 760, 500, { r: 28, edge: '#c9b48c', ledge: 8 });
+    const zone = this.add.zone(640, 360, v.w + 40, v.h + 40).setInteractive();
+    zone.on('pointerdown', (p, lx, ly, ev) => { ev.stopPropagation(); Sfx.click(); o.destroy(); });
+    o.add([g, zone]);
+    o.add(addText(this, 640, 152, 'New at the pizzeria!', 44, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
+    const rows = [
+      ['drinks-1', 132, 118, 'A drink machine: tap it, and it fills a cup by itself.'],
+      ['stickoven', 132, 96, 'A breadstick oven (from day 3): tap it, and the\nbreadsticks bake and plate themselves. They never burn.'],
+      ['order', 0, 0, 'Orders can be up to three things now. Tap the\ncustomer to hand over everything that\'s ready.'],
+      ['decor', 0, 0, 'More upgrades in the Shop, and a Decor shop between\ndays (tap Decorate) to make the pizzeria yours!'],
+    ];
+    rows.forEach(([tex, w, h, str], i) => {
+      const y = 228 + i * 78, x = 356;
+      if (tex === 'order') { o.add(this.add.image(x - 22, y, 'pizza-2-baked').setDisplaySize(52, 52)); o.add(this.add.image(x + 18, y, 'cup-' + this.cupLook.id).setDisplaySize(30, 42)); o.add(this.add.image(x + 46, y + 4, 'sticks-' + this.cupLook.id).setDisplaySize(48, 30)); }
+      else if (tex === 'decor') { o.add(this.add.image(x - 14, y, 'sign-open').setDisplaySize(70, 43)); o.add(this.add.image(x + 30, y - 4, 'bulb-c' + decorLook('bulbs').cols[0].slice(1)).setDisplaySize(18, 25)); o.add(this.add.image(x + 46, y + 2, 'bulb-c' + decorLook('bulbs').cols[1].slice(1)).setDisplaySize(18, 25)); }
+      else { const k = 66 / Math.max(w, h); o.add(this.add.image(x, y, tex).setDisplaySize(w * k, h * k)); }
+      o.add(addText(this, 430, y, str, 21, THEME.ink, { lineSpacing: 2 }).setOrigin(0, 0.5));
+    });
+    o.add(addText(this, 640, 566, 'tap anywhere to carry on', 20, THEME.inkSoft).setOrigin(0.5));
+  }
+
+  // ---------- the decor shop (between days, in the kitchen itself) ----------
+  // A panel along the bottom of the screen: a chip for each group (floor, walls, rug...), and a card for each of
+  // that group's looks. A tap on a card tries the look on in the kitchen above (nothing is bought); its button
+  // buys it (and puts it in), or puts in one that's already bought. Lion's hat and apron show on Lion, who steps
+  // into his kitchen while they're picked.
+  openDecor(cat, preview) { this.scene.restart(Object.assign(this.restartData(), { decor: { cat, preview: preview || null } })); }
+  closeDecor() { this.clearPreview(); this.scene.restart(Object.assign(this.restartData(), { decor: undefined })); }
+  clearPreview() { Object.keys(DECOR_PREVIEW).forEach(k => delete DECOR_PREVIEW[k]); }
+
+  showDecor() {
+    const D = this.decorData, G = DECOR.find(q => q.id === D.cat) || DECOR[0];
+    const v = this.view, sf = this.safe, x0 = v.x + sf.l + 8, x1 = v.x + v.w - sf.r - 8, top = 432, bot = Math.min(v.y + v.h - sf.b - 6, 716);
+    const o = this.add.container(0, 0).setDepth(25);
+    const g = this.add.graphics();
+    drawCard(g, x0, top, x1 - x0, bot - top - 6, { r: 24, edge: '#c9b48c' });
+    const block = this.add.zone((x0 + x1) / 2, (top + bot) / 2, x1 - x0, bot - top).setInteractive();
+    block.on('pointerdown', (p, lx, ly, ev) => ev.stopPropagation());
+    o.add([g, block]);
+    // Lion steps into his kitchen (clear of the panel), to show off a hat or an apron too
+    this.chefC.setPosition(OVENS[1].x, LANE_Y); this.chef.x = OVENS[1].x; this.chef.y = LANE_Y;
+    // the group chips
+    const n = DECOR.length, gap = 8, cw = Math.min(124, (x1 - x0 - 24 - gap * (n - 1)) / n);
+    DECOR.forEach((q, i) => {
+      const b = addButton(this, x0 + 12 + cw / 2 + i * (cw + gap), top + 34, cw, 48, q.chip || q.name, { size: 18, kind: q.id === G.id ? 'go' : 'plain',
+        onClick: () => { if (q.id !== G.id) this.openDecor(q.id); } });
+      o.add(b);
+    });
+    // the looks
+    const L = G.looks, m = L.length, cg = 14, cardW = Math.min(280, (x1 - x0 - 24 - cg * (m - 1)) / m), cardH = bot - top - 86 - 18;
+    const cx0 = (x0 + x1) / 2 - (m * cardW + (m - 1) * cg) / 2, cy = top + 72;
+    const using = (Save.decorOn(G.id) || L[0].id), shown = D.preview || using;
+    L.forEach((look, i) => {
+      const x = cx0 + i * (cardW + cg), own = Save.ownsDecor(G.id, look.id), on = look.id === using, trying = look.id === shown;
+      const cg2 = this.add.graphics();
+      drawCard(cg2, x, cy, cardW, cardH, { r: 18, fill: trying ? '#fff3cf' : THEME.card, line: trying ? 5 : LINE });
+      o.add(cg2);
+      const sw = Math.min(92, cardH - 20);
+      o.add(this.add.image(x + 12 + sw / 2, cy + cardH / 2, 'sw-' + G.id + '-' + look.id).setDisplaySize(sw, sw));
+      const tx = x + 22 + sw;
+      o.add(addText(this, tx, cy + 14, look.name, 21, THEME.ink, { fontStyle: '600', wordWrap: { width: x + cardW - tx - 8 } }));
+      // tap the card to try it on
+      const z = this.add.zone(x + cardW / 2, cy + cardH / 2, cardW, cardH).setInteractive({ useHandCursor: true });
+      z.on('pointerdown', (p, lx, ly, ev) => { ev.stopPropagation(); Sfx.click(); if (!trying) this.openDecor(G.id, look.id === using ? null : look.id); });
+      o.add(z);
+      const bw = Math.min(140, x + cardW - tx - 12), bx = tx + bw / 2, by = cy + cardH - 32;
+      if (on) o.add(addText(this, bx, by, 'In use', 21, THEME.greenInk, { fontStyle: '600' }).setOrigin(0.5));
+      else if (own) o.add(addButton(this, bx, by, bw, 46, 'Use', { size: 21, kind: 'go', onClick: () => { Save.useDecor(G.id, look.id); Sfx.yay(); this.openDecor(G.id); } }));
+      else {
+        const afford = Save.coins >= look.price;
+        const b = addButton(this, bx, by, bw, 46, '', { size: 21, kind: afford ? 'warm' : 'off', onClick: () => {
+          if (!Save.buyDecor(G.id, look.id, look.price)) return;
+          Sfx.coin(0); Sfx.coin(1); Sfx.yay();
+          sparkleBurst(this, bx, by, 16, [THEME.sun, THEME.red, THEME.mint, THEME.card], 110);
+          this.time.delayedCall(380, () => this.openDecor(G.id));
+        } });
+        b.add(addCoin(this, -bw / 2 + 24, -1, 26));
+        b.label.setText(String(look.price)).setX(12);
+        if (!afford) b.enabled = false;
+        o.add(b);
+      }
+    });
+    // a word on what's being tried on
+    if (D.preview) {
+      const look = L.find(l => l.id === D.preview);
+      this.hint.wrap = 0; this.hint.setDepth(26).setPosition(912, 352).setText('Trying on: ' + (look ? look.name : ''));
+    }
   }
 
   showMenu() {
@@ -1278,7 +1578,7 @@ class RushScene extends Phaser.Scene {
     if (!this.doorClosed) {
       if (this.clock >= d.dur) {
         this.doorClosed = true;
-        this.signImg.setTexture('sign-closed'); this.doorSign.setText('CLOSED').setColor(THEME.card).setFontSize(14);
+        this.signImg.setTexture(this.signStyle === 'plain' ? 'sign-closed' : 'sign-closed-' + this.signStyle); this.doorSign.setText('CLOSED').setColor(THEME.card).setFontSize(this.signStyle === 'plain' ? 14 : 13);
         Sfx.bell();
       } else if (this.clock >= this.nextSpawn) {
         const critic = !this.criticDone && this.clock > d.dur * 0.35;
@@ -1340,6 +1640,11 @@ class RushScene extends Phaser.Scene {
       }
     }
 
+    // the drink machine fills its cups, and the breadstick oven bakes (neither ever spills or burns)
+    for (const q of this.cups) if (q.state === 'pour' && (q.t += dt) >= this.pourTime) { q.state = 'ready'; Sfx.ready(); }
+    const SB = this.stick.baking;
+    if (SB && (SB.t += dt) >= SB.total) { this.stick.baking = null; this.stick.ready = this.nPlates; Sfx.ready(); Sfx.buzz('light'); }
+
     // topping tables: a topping lands each time its sprinkling is done
     for (const t of this.tables) {
       const w = t.work[0];
@@ -1396,17 +1701,25 @@ class RushScene extends Phaser.Scene {
   }
 
   updateHint() {
-    if (this.dayN > 2) return;
+    if (this.dayN > 3) return;
     let h = '';
     const waiting = this.customers.some(c => c.state === 'waiting');
-    const H = this.hands;
+    const H = this.hands, W = this.customers.filter(c => c.state === 'waiting');
+    // the side counter first, when that's all someone is waiting for
+    const wantsDrink = W.some(c => c.got.drinks < c.drinks), wantsSticks = W.some(c => c.got.sticks < c.sticks);
+    const sideReady = W.some(c => (c.got.drinks < c.drinks && this.cups.some(q => q.state === 'ready')) || (c.got.sticks < c.sticks && this.stick.ready > 0));
+    if (sideReady && !H.some(p => p.cooked >= this.bakeTime)) h = 'Tap the customer to hand it over!';
+    else if (wantsDrink && !this.cups.some(q => q.state) && !H.length) h = 'Tap the drink machine: it pours by itself.';
+    else if (wantsSticks && !this.stick.baking && !this.stick.ready && !H.length) h = 'Tap the little oven to bake breadsticks.';
+    if (h) { if (this.hint.text !== h) this.hint.setText(h); return; }
+    if (this.dayN > 2) { if (this.hint.text) this.hint.setText(''); return; }
     const anyOven = this.ovens.some(o => o.pizzas.length);
     const doneOven = this.ovens.some(o => o.pizzas.some(p => p.cooked >= this.bakeTime));
     const table = this.tables[0].pizza;
     if (H.some(p => p.cooked >= this.bakeTime)) h = 'Tap the customer to serve their pizza!';
     else if (doneOven) h = 'Ding! Tap the pizza in the oven to take it out.';
     else if (H.some(p => p.cooked === 0 && p.tops.length)) h = 'Now tap the oven to bake it.';
-    else if (H.some(p => p.cooked === 0)) h = 'Tap a table to put the dough down.';
+    else if (H.some(p => p.cooked === 0)) h = this.day.tops[1] ? 'Tap a table to put the dough down.' : 'Now tap the oven to bake it.';
     else if (table && !table.tops.length) h = 'Tap the toppings the customer asked for.';
     else if (table) h = 'Tap the pizza to pick it up, then tap the oven.';
     else if (this.makers.some(m => m.cells.some(c => c.ready))) h = 'Tap the fresh dough to pick it up.';
@@ -1531,6 +1844,42 @@ class RushScene extends Phaser.Scene {
       const r = p.size === 1 ? 43 : p.size === 2 ? 39 : 29;
       this.pizzaView(p, p, PASS.slots[k] + (p.size === 1 ? -1 : 0), PASS.y + (p.size === 2 ? 3 : 0), r, bakeLook(p, bt), 2.5);
     });
+
+    // The side counter. A cup being filled shows its lemonade rising under a little stream from its nozzle; a
+    // full one has its lid and straw. The breadstick oven glows while it bakes (the sticks turn golden, with a
+    // timer on its knob), and the plates it fills stack up on top of it.
+    const look = this.cupLook, up = this.mode === 'upgrade', sd = this.dynSide;
+    sd.clear();
+    this.cups.forEach((q, i) => {
+      const cx = q.x, bot = CART_TOP - 12, X = (lx) => cx - 17 + lx, Y = (ly) => bot - 48 + ly;
+      if (q.state === 'ready' || (up && i === 0)) { this.fx('cup' + i, 'cup-' + look.id, cx, bot - 24, 3.6).setDisplaySize(34, 48); return; }
+      if (q.state !== 'pour') return;
+      const k = Math.min(1, q.t / this.pourTime), lvl = 46 - k * 33;
+      const xl = (y) => 8 - 3 * (46 - y) / 34, xr = (y) => 26 + 3 * (46 - y) / 34;
+      f.fillStyle(hex(PIZZA_ART.GLASS)).fillPoints([{ x: X(5), y: Y(12) }, { x: X(29), y: Y(12) }, { x: X(26), y: Y(46) }, { x: X(8), y: Y(46) }], true);
+      if (k > 0) f.fillStyle(hex(PIZZA_ART.LEMONADE)).fillPoints([{ x: X(xl(lvl)), y: Y(lvl) }, { x: X(xr(lvl)), y: Y(lvl) }, { x: X(26), y: Y(46) }, { x: X(8), y: Y(46) }], true);
+      f.fillStyle(hex(look.band)).fillPoints([{ x: X(6.4), y: Y(26) }, { x: X(27.6), y: Y(26) }, { x: X(27), y: Y(34) }, { x: X(7), y: Y(34) }], true);
+      f.lineStyle(3.2, OLN).strokePoints([{ x: X(5), y: Y(12) }, { x: X(29), y: Y(12) }, { x: X(26), y: Y(46) }, { x: X(8), y: Y(46) }], true);
+      // the stream, from the nozzle down into the cup
+      const ny = CART_TOP - 50, wob = CALM ? 0 : Math.sin(this.clock * 30) * 0.8;
+      f.fillStyle(hex(PIZZA_ART.LEMONADE)).fillRect(cx - 2.6 + wob, ny, 5.2, Y(lvl) - ny);
+      f.lineStyle(2, OLN).lineBetween(cx - 2.6 + wob, ny, cx - 2.6 + wob, Y(lvl)).lineBetween(cx + 2.6 + wob, ny, cx + 2.6 + wob, Y(lvl));
+    });
+    if (this.stickImg && this.hasSticks) {
+      const B = this.stick.baking, W = STICK_WIN;
+      if (B) {
+        const k = Math.min(1, B.t / B.total), col = lerpColor(hex(PIZZA_ART.C.crustRaw), hex(PIZZA_ART.C.crust), k);
+        sd.fillStyle(0xffcb62).fillRoundedRect(W.x, W.y, W.w, W.h, 9);
+        [[W.y + 14, -3], [W.y + 25, 2], [W.y + 36, -1]].forEach(([yy, dx]) => {
+          sd.fillStyle(col).fillRoundedRect(W.x + 12 + dx, yy - 5, W.w - 24, 10, 5);
+          sd.lineStyle(2.6, OLN).strokeRoundedRect(W.x + 12 + dx, yy - 5, W.w - 24, 10, 5);
+        });
+        sd.lineStyle(3.4, OLN).strokeRoundedRect(W.x, W.y, W.w, W.h, 9);
+        dial(u, STICKS.x + 46, CART_TOP - 64, 13, k, GREEN);
+      }
+      const shown = up ? 1 : this.stick.ready;
+      for (let i = 0; i < shown; i++) this.fx('plate' + i, 'sticks-' + look.id, STICKS.x + (i % 2 ? 4 : -4), CART_TOP - 110 - i * 13, 3.6 + i * 0.01).setDisplaySize(64, 40);
+    }
 
     // tables
     for (const t of this.tables) {
