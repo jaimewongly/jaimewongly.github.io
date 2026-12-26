@@ -313,8 +313,8 @@ window.ARCADE_GAMES = [
     blurb: "Match free tiles and clear the whole garden.", color: "#cfe8b8", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("tile-garden-v1") || {};
-      // gardens bloomed: each layout cleared, each daily garden, and every Endless garden
-      const n = s.vals(d.cleared).filter(Boolean).length + s.size(d.daily) + ((d.endless && Number(d.endless.n)) || 0);
+      // gardens bloomed: one count since endless only (2026-12-27); a save from before it counts as it used to
+      const n = typeof d.bloomed === "number" && d.bloomed > 0 ? Math.floor(d.bloomed) : "bloomed" in d ? 0 : s.vals(d.cleared).filter(Boolean).length + s.size(d.daily) + ((d.endless && Number(d.endless.n)) || 0);
       const times = s.vals(d.best).filter((t) => typeof t === "number" && t > 0);
       const g = d.game;
       return {

@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261224tail">
+  <link rel="stylesheet" href="css/style.css?v=20261227endless">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='9' y='7' width='24' height='30' rx='5' fill='%23e9d3b4' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='6' y='4' width='24' height='30' rx='5' fill='%23fffaf0' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ccircle cx='18' cy='18' r='6' fill='%23ff8fa6' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -32,13 +32,11 @@
 
   <div id="app">
     <div class="side">
-      <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
       <div class="optrow" id="layout-row"><span class="lb" id="layout-lbl">Garden</span><nav class="tabs" id="layouts" aria-labelledby="layout-lbl"></nav></div>
       <div class="status">
         <div class="pill timer" aria-label="Time"><i data-ic="clock"></i><span id="timer">0:00</span></div>
         <div class="pill" id="pairs-pill"><b id="pairs">0</b> <span class="lbl">pairs left</span></div>
         <div class="pill" id="best-pill"><span class="lbl">best</span> <b id="best">–</b></div>
-        <div class="pill" id="num-pill"><span class="lbl" id="num-lbl">deal</span> <b id="num">1</b></div>
       </div>
     </div>
 
@@ -126,7 +124,7 @@
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261224level"></script>
   <script src="js/sound.js?v=20261224level"></script>
-  <script src="js/game.js?v=20261224risk"></script>
+  <script src="js/game.js?v=20261227endless"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
