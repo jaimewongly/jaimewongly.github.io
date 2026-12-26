@@ -583,14 +583,29 @@
     }
     return o;
   }
-  // a tree: a tapering trunk that forks into two branches, a crown of four tones of leafy clumps (the back ones darker),
-  // light on the upper left, a soft shadow on the ground
   const G = ["#3e6238", "#4f7a45", "#5d8a50", "#6e9a52", "#86ad66"];
+  // a leaf cluster (the conservatory's cluster()): many small pointed leaves fanned round (cx, cy), the back ones darker,
+  // each pointing outward; r its reach, n how many, sz the leaf length
+  const leafP = (l, w) => `M0,0 C${w},${-l * .3} ${w},${-l * .75} 0,${-l} C${-w},${-l * .75} ${-w},${-l * .3} 0,0Z`;
+  function cluster(cx, cy, r, n, sz, seed = 0, cols = [G[1], G[4], G[2], G[3]]) {
+    let back = "", front = "";
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.39996 + seed, d = r * Math.sqrt((i + .6) / n), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .85;
+      const rot = (a * 180 / Math.PI) + 90 + Math.sin(i * 3.1) * 25, l = sz * (.8 + .4 * ((i * 7) % 5) / 5);
+      const lf = `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})" d="${leafP(l, l * .32)}" fill="${cols[(i * 3) % 4]}" stroke="${INK}" stroke-width="${Math.max(.5, sz / 9).toFixed(2)}"/>`;
+      if (i < n * .45) back += lf; else front += lf;
+    }
+    return back + front;
+  }
+  // a tree: a tapering trunk that forks into two limbs, an uneven crown of three leafy lobes (dark at the back, lighter to
+  // the upper left), fringed with clusters of pointed leaves so its edge is leaves, not a circle; a soft shadow on the ground
   const tree = (x, y, k = 1, c, seed = x * .13) => `<ellipse cx="${x}" cy="${y + 1}" rx="${14 * k}" ry="${2.4 * k}" fill="#3a2a1a" opacity=".16"/>` +
     `<path d="M${x - 2.2 * k},${y} C${x - 1.6 * k},${y - 8 * k} ${x - 1.4 * k},${y - 14 * k} ${x - 5 * k},${y - 20 * k} M${x + 2.2 * k},${y} C${x + 1.6 * k},${y - 8 * k} ${x + 1.6 * k},${y - 14 * k} ${x + 5 * k},${y - 22 * k}" fill="none" stroke="${INK}" stroke-width="${1.4}"/>` +
-    `<path d="M${x - 2.2 * k},${y} C${x - 1.6 * k},${y - 8 * k} ${x - 1.4 * k},${y - 14 * k} ${x - 5 * k},${y - 20 * k} L${x},${y - 16 * k} L${x + 5 * k},${y - 22 * k} C${x + 1.6 * k},${y - 14 * k} ${x + 1.6 * k},${y - 8 * k} ${x + 2.2 * k},${y}Z" fill="#74482d"/>` +
-    leafy(x, y - 27 * k, 15 * k, 12 * k, c || G[1], seed, null, 1.3) + leafy(x - 6 * k, y - 25 * k, 8 * k, 7 * k, G[2], seed + 1, G[0]) +
-    leafy(x + 5 * k, y - 31 * k, 9 * k, 7 * k, G[3], seed + 2, G[1]) + leafy(x - 3 * k, y - 34 * k, 6 * k, 5 * k, G[4], seed + 3, G[2]);
+    `<path d="M${x - 2.2 * k},${y} C${x - 1.6 * k},${y - 8 * k} ${x - 1.4 * k},${y - 14 * k} ${x - 5 * k},${y - 20 * k} L${x},${y - 16 * k} L${x + 5 * k},${y - 22 * k} C${x + 1.6 * k},${y - 14 * k} ${x + 1.6 * k},${y - 8 * k} ${x + 2.2 * k},${y}Z" fill="#74482d"/>` + +
+    leafy(x + 4 * k, y - 25 * k, 11 * k, 9 * k, G[0], seed, null, 1.2) + leafy(x - 7 * k, y - 24 * k, 9 * k, 7.5 * k, c || G[1], seed + 1, null, 1.2) + leafy(x - 1 * k, y - 33 * k, 10 * k, 8 * k, c || G[1], seed + 2, null, 1.2) +
+    cluster(x + 8 * k, y - 23 * k, 7 * k, 9, 6.4 * k, seed, [G[0], G[1], G[2], G[1]]) + cluster(x - 10 * k, y - 22 * k, 6 * k, 8, 6 * k, seed + 1, [G[1], G[2], G[3], G[2]]) +
+    leafy(x - 3 * k, y - 29 * k, 8 * k, 6.5 * k, G[2], seed + 3, G[1]) + cluster(x - 2 * k, y - 36 * k, 7 * k, 10, 6.4 * k, seed + 2, [G[2], G[4], G[3], G[3]]) +
+    leafy(x - 5 * k, y - 34 * k, 4.6 * k, 3.6 * k, G[4], seed + 4);
   // pines in three tiers, a little snow on each tier's tips when it's cold
   const pine = (x, y, k = 1, snow) => `<path d="M${x},${y} V${y - 6 * k}" stroke="#74482d" stroke-width="${2.4 * k}"/>` + [[0, 14, 14], [10, 11, 12], [19, 8, 11]].map(([dy, hw, h]) =>
     `<path d="M${x - hw * k},${y - (5 + dy) * k} L${x},${y - (5 + dy + h) * k} L${x + hw * k},${y - (5 + dy) * k} Q${x},${y - (2 + dy) * k} ${x - hw * k},${y - (5 + dy) * k}Z" fill="#4f7a55" ${S(1.4)}/>` +
@@ -697,7 +712,7 @@
       [[30, 92, 18], [70, 100, 22], [140, 88, 14], [250, 96, 20], [120, 112, 26], [230, 116, 18]].map(([x, y, w]) => `<path d="M${x},${y} q${w / 4},-2 ${w / 2},0 t${w / 2},0" fill="none" stroke="#c9d6dc" stroke-width="1.1"/>`).join("");
     // the far headland with a cottage and trees
     d += `<path d="M-10,60 C10,46 40,40 70,44 C90,46 104,52 116,60Z" fill="#8f9f86" ${S(1.2)}/><path d="M70,44 C90,46 104,52 116,60 H86 C82,54 76,48 70,44Z" fill="#3a2a1a" opacity=".1"/>` +
-      `<rect x="48" y="40" width="9" height="7" fill="#efe4cc"/><path d="M47,40 L52.5,36 L58,40Z" fill="#b85a4a"/>` + leafy(30, 44, 6, 4, G[1], 2) + leafy(38, 43, 4, 3, G[2], 3) + leafy(24, 46, 4, 3, G[3], 5) + leafy(70, 43, 5, 3.4, G[1], 4) + leafy(78, 45, 4, 3, G[3], 6) + leafy(90, 49, 4, 2.6, G[2], 7) +
+      `<rect x="48" y="40" width="9" height="7" fill="#efe4cc"/><path d="M47,40 L52.5,36 L58,40Z" fill="#b85a4a"/>` + tree(26, 48, .22, G[1], 2) + tree(34, 47, .28, G[2], 3) + tree(41, 48, .2, G[1], 5) + tree(70, 48, .24, G[2], 4) + tree(79, 49, .2, G[1], 6) + tree(89, 51, .18, G[2], 7) +
       sail(118, 74, .9, "#d4a843") + sail(238, 82, .7, "#b85a4a");
     // the pier: a planked deck on posts going out to sea, their reflections, a lamp post at the end
     d += [28, 44, 60, 76, 92].map((x) => `<rect x="${x - 1.6}" y="104" width="3.2" height="18" fill="#5a3a26"/><path d="M${x},123 v6" stroke="#5a3a26" stroke-opacity=".3" stroke-width="2.4"/>`).join("") +
@@ -1016,8 +1031,10 @@
       // fence posts and poppies flicking past
       let hills = ""; for (let k = 0; k < 3; k++) { const o = k * 400;
         hills += `<path d="M${o},92 C${o + 40},70 ${o + 100},62 ${o + 160},80 C${o + 220},58 ${o + 320},56 ${o + 400},92 V140 H${o}Z" fill="#a9bfc4"/>` +
-          `<path d="M${o + 120},74 C${o + 140},70 ${o + 156},74 ${o + 170},80 M${o + 280},64 C${o + 300},62 ${o + 320},66 ${o + 336},72" fill="none" stroke="#c9d6dc" stroke-width="1.4"/>` +
-          `<path d="M${o},104 C${o + 60},88 ${o + 130},90 ${o + 200},100 C${o + 270},88 ${o + 340},90 ${o + 400},104 V140 H${o}Z" fill="#a3b58e"/>`;
+          `<path d="M${o + 120},74 C${o + 140},70 ${o + 156},74 ${o + 170},80 M${o + 280},64 C${o + 300},62 ${o + 320},66 ${o + 336},72" fill="none" stroke="#c9d6dc" stroke-width="1.4"/>`;
+        hills += `<path d="M${o},90 C${o + 50},76 ${o + 120},74 ${o + 190},82 C${o + 260},72 ${o + 340},74 ${o + 400},90 V140 H${o}Z" fill="#7d9a7a"/>`;
+        for (let q = 0; q < 14; q++) hills += tree(o + 12 + q * 28.6 + (q % 2) * 7, 94 - Math.sin(((q * 28.6 + 12) / 400) * Math.PI * 2) * 5, .3 + (q % 3) * .04, ["#5d7a5a", "#4f7a45", "#6a8666"][q % 3], q + k * 3);
+        hills += `<path d="M${o},104 C${o + 60},88 ${o + 130},90 ${o + 200},100 C${o + 270},88 ${o + 340},90 ${o + 400},104 V140 H${o}Z" fill="#a3b58e"/>`;
         // the fields on the near ridge: patches of wheat, green crop and ploughed earth, each with its rows, edged by hedgerows
         const fields = [[10, 106, 70, "#d9c27e", "#c4a85e"], [80, 104, 64, "#8fa86e", "#7a9258"], [144, 106, 56, "#b89a74", "#9e8060"], [200, 102, 70, "#d9c27e", "#c4a85e"], [270, 100, 62, "#8fa86e", "#7a9258"], [332, 104, 68, "#b89a74", "#9e8060"]];
         fields.forEach(([x, y, w, c, rc], q) => {
@@ -1028,17 +1045,36 @@
         hills += `<path d="M${o + 30},112 C${o + 60},104 ${o + 120},104 ${o + 150},112 C${o + 120},118 ${o + 60},118 ${o + 30},112Z M${o + 250},108 C${o + 270},102 ${o + 320},102 ${o + 340},108 C${o + 320},113 ${o + 270},113 ${o + 250},108Z" fill="#3a2a1a" opacity=".08"/>` +
           `<path d="M${o + 20},72 c4,-8 16,-8 20,-2 c4,-6 16,-4 16,4Z M${o + 166},72 c4,-8 16,-8 20,-2 c4,-6 16,-4 16,4Z" fill="#efe4cc" opacity=".85"/>` + gull(o + 140, 40, .7) + gull(o + 152, 34, .55) +
           `<path d="M${o},110 C${o + 100},104 ${o + 300},104 ${o + 400},110" fill="none" stroke="#4f7a45" stroke-width="2.4"/>` +
-          [[60, 98], [240, 96], [370, 100]].map(([x, y], q) => leafy(o + x, y, 9, 6, G[1], q + k, G[0]) + leafy(o + x + 9, y + 2, 7, 5, G[2], q + 3, G[1]) + leafy(o + x - 8, y + 2, 6, 4.4, G[3], q + 5)).join("");
+          [[60, 108], [240, 106], [370, 110]].map(([x, y], q) => tree(o + x - 8, y, .36, G[1], q + k) + tree(o + x + 4, y + 1, .44, G[2], q + 3 + k) + tree(o + x + 15, y, .32, G[1], q + 5)).join("") +
+          // a farmhouse with smoke between the fields
+          house(o + 300, 106, 16, 11, "#efe4cc", "#b85a4a");
       }
-      let clouds = ""; for (let k = 0; k < 3; k++) clouds += bigCloud(k * 360 + 30, 46, 1.5) + bigCloud(k * 360 + 210, 30, 1.1);
+      // the slow layer: far blue ranges with snow on the high peaks and shade on their right faces, and a varied sky (big
+      // cumulus, small puffs, long wisps) above them
+      let clouds = ""; for (let k = 0; k < 3; k++) { const o = k * 360;
+        const pk = [[0, 60], [34, 30], [62, 44], [96, 6], [130, 36], [160, 18], [196, 48], [228, 12], [262, 34], [300, 0], [336, 40], [360, 60]];
+        clouds += `<path d="M${o},92 ${pk.map(([x, y]) => `L${o + x},${y}`).join(" ")} L${o + 360},92Z" fill="#b8c0d4"/>`;
+        pk.forEach(([x, y], q) => { if (q && q < pk.length - 1 && y < 46) { const [nx, ny] = pk[q + 1], [px, py] = pk[q - 1];
+          clouds += `<path d="M${o + x},${y} L${o + nx},${ny} L${o + x + 4},92 Z" fill="#a3abc2"/>`;
+          if (y < 24) { const t = .34, lx = x + (px - x) * t, ly = y + (py - y) * t, rx2 = x + (nx - x) * t, ry2 = y + (ny - y) * t;
+            clouds += `<path d="M${o + x},${y} L${o + rx2},${ry2} L${o + (x + rx2) / 2 + 1},${(y + ry2) / 2 + 4} L${o + x},${y + 8} L${o + (x + lx) / 2 - 1},${(y + ly) / 2 + 5} L${o + lx},${ly}Z" fill="#efe4cc"/>`; } } });
+        clouds += `<path d="M${o},80 C${o + 60},72 ${o + 120},78 ${o + 180},74 C${o + 240},70 ${o + 300},78 ${o + 360},80 V92 H${o}Z" fill="#9fb2bd"/>` +
+          bigCloud(o + 30, 18, 1.5) + bigCloud(o + 210, -6, 1.1) + bigCloud(o + 290, 26, .7) + bigCloud(o + 120, -24, .6) +
+          `<path d="M${o + 140},6 h46 M${o + 152},12 h30 M${o + 20},-16 h40 M${o + 30},-10 h24" stroke="#efe4cc" stroke-width="2" stroke-linecap="round" opacity=".8"/>`; }
       let near = ""; for (let k = 0; k < 6; k++) { const o = k * 100;
         const rose = (x, y) => `<path d="M${x - 6},${y + 3} c-3,-3 -1,-6 3,-5 M${x + 6},${y + 3} c3,-3 1,-6 -3,-5" fill="#6e9a52"/>` + [0, 72, 144, 216, 288].map((a) => `<ellipse cx="${x}" cy="${y - 2.4}" rx="1.9" ry="2.6" transform="rotate(${a} ${x} ${y})" fill="#c98478"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.1" fill="#d4a843"/>`;
         near += `<path d="M${o},180 C${o + 10},160 ${o + 30},156 ${o + 50},164 C${o + 66},152 ${o + 90},154 ${o + 100},170 V180Z" fill="#4f7a45"/>` +
           [[12, 170], [26, 163], [40, 168], [56, 160], [70, 165], [86, 162], [94, 172], [20, 176], [48, 175], [78, 174]].map(([dx, y], q) => `<path d="M${o + dx},${y} q3,-4 6,0 q-3,3 -6,0Z" fill="${q % 2 ? "#5d8a50" : "#6e9a52"}"/>`).join("") +
           `<path d="M${o + 50},157 H${o + 100} M${o + 50},166 H${o + 100}" stroke="${INK}" stroke-width="4"/><path d="M${o + 50},157 H${o + 100} M${o + 50},166 H${o + 100}" stroke="#a8743f" stroke-width="2"/>` +
           `<path d="M${o + 73},180 V150 L${o + 76},146 L${o + 79},150 V180Z" fill="#8a5a3a" ${S(1.2)}/><path d="M${o + 75},154 V176" stroke="#5a3a26" stroke-opacity=".4" stroke-width=".8"/>` +
-          rose(o + 30, 162) + rose(o + 62, 166);
+          rose(o + 30, 162) + rose(o + 62, 166) + daisy(o + 12, 172, .55, "#efe4cc", "#d4a843") + daisy(o + 88, 170, .5, "#e6c26a", "#a8743f");
       }
+      // telegraph poles flicking past, the wires sagging from pole to pole; they fade away as the train pulls in
+      let poles = ""; for (let k = 0; k < 6; k++) { const o = k * 100;
+        poles += `<path d="M${o + 20},152 V40" stroke="${INK}" stroke-width="5"/><path d="M${o + 20},152 V40" stroke="#8a6a4a" stroke-width="3"/><path d="M${o + 19},60 V148" stroke="#5a3a26" stroke-opacity=".35" stroke-width="1"/>` +
+          `<path d="M${o + 8},46 H${o + 32}" stroke="${INK}" stroke-width="4"/><path d="M${o + 8},46 H${o + 32}" stroke="#8a6a4a" stroke-width="2.2"/>` +
+          [10, 30].map((x) => `<rect x="${o + x - 1.4}" y="41.4" width="2.8" height="3.6" rx="1" fill="#e6d8b8" ${S(.8)}/>`).join("") +
+          `<path d="M${o + 10},42 Q${o + 60},54 ${o + 110},42 M${o + 30},42 Q${o + 80},53 ${o + 130},42" fill="none" stroke="#4a4a48" stroke-width="1"/>`; }
       let mid = ""; for (let i = 0; i <= ROUTE; i++) mid += piece(i, trip);
       const fab = `url(#${seat})`;
       // the carriage: the big window is the hero; under it a little table with a teacup and your ticket, your friend on
@@ -1049,11 +1085,14 @@
         R.refined.lightShaft({ win: { x: 30, y: -60, w: 300, h: 40 }, patch: { x: 40, y: 330, w: 200, h: 40, skew: 30 }, reduced: true, shaft: .14, glow: .2 }) + `<rect x="-400" y="402" width="1160" height="500" fill="#74482d"/><path d="M-400,420 H760 M-400,436 H760" stroke="#b37b48" stroke-width="2.4"/>` +
         [40, 320].map((x) => `<path d="M${x},-400 V-186" stroke="#4a4a48" stroke-width="1.6"/><path d="M${x - 5},-186 H${x + 5} L${x + 4},-180 H${x - 4}Z" fill="#c9a050" ${S(1.4)}/>` +
           `<path d="M${x - 4},-180 C${x - 6},-174 ${x - 14},-172 ${x - 15},-162 H${x + 15} C${x + 14},-172 ${x + 6},-174 ${x + 4},-180Z" fill="#efe0b0" ${S(1.6)}/><path d="M${x - 15},-162 H${x + 15}" stroke="#c9a050" stroke-width="2.4"/><path d="M${x - 8},-170 C${x - 6},-174 ${x - 4},-176 ${x - 2},-177" fill="none" stroke="#fffaf0" stroke-width="1.6" stroke-linecap="round"/>`).join("") +
-        `<ellipse cx="251" cy="-134" rx="22" ry="2" fill="#3a2a1a" opacity=".2"/><g transform="translate(232 -134) scale(.46)">${suitcase(bag, 0, 0, Object.assign({}, api, { reduced: true }))}</g><rect x="20" y="-134" width="320" height="6" rx="3" fill="#c9a050" ${S(1.8)}/><path d="M24,-128 Q180,-112 336,-128" fill="none" stroke="#a8823a" stroke-width="1.4"/>` +
-        Array.from({ length: 16 }, (_, k) => `<path d="M${30 + k * 20},-128 L${40 + k * 20},-120 M${50 + k * 20},-128 L${40 + k * 20},-120" stroke="#a8823a" stroke-width="1"/>`).join("") + `<path d="M40,-128 V-116 M320,-128 V-116" stroke="#a8823a" stroke-width="2.4"/>` +
-        `<g clip-path="url(#${win})"><rect x="14" y="-110" width="332" height="336" fill="${trip.id === "lanterns" ? "#cfe3e6" : trip.sky}" id="st-sky"/>` +
+        `<path d="M24,-150 H336" stroke="${INK}" stroke-width="5"/><path d="M24,-150 H336" stroke="#c9a050" stroke-width="2.6"/>` +
+        [40, 180, 320].map((x) => `<path d="M${x},-150 V-122 M${x},-128 L${x - 14},-150" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${x},-150 V-122 M${x},-128 L${x - 14},-150" fill="none" stroke="#c9a050" stroke-width="2.6" stroke-linecap="round"/><rect x="${x - 5}" y="-124" width="10" height="5" rx="1.6" fill="#a8823a" ${S(1.2)}/><circle cx="${x}" cy="-121.5" r="1.1" fill="#5a3a26"/>`).join("") +
+        `<path d="M26,-148 Q180,-120 334,-148" fill="none" stroke="#a8823a" stroke-width="1.2"/>` + Array.from({ length: 16 }, (_, k) => `<path d="M${30 + k * 19.5},-148 L${39 + k * 19.5},-${135 - Math.sin(k / 15 * Math.PI) * 9} M${49 + k * 19.5},-148 L${39 + k * 19.5},-${135 - Math.sin(k / 15 * Math.PI) * 9}" stroke="#a8823a" stroke-width="1"/>`).join("") +
+        `<ellipse cx="251" cy="-134" rx="22" ry="2" fill="#3a2a1a" opacity=".22"/><g transform="translate(232 -134) scale(.46)">${suitcase(bag, 0, 0, Object.assign({}, api, { reduced: true }))}</g>` +
+        `<rect x="20" y="-136" width="320" height="6" rx="3" fill="#c9a050" ${S(1.8)}/>` + [60, 120, 180, 240, 300].map((x) => `<path d="M${x},-136 v6" stroke="#a8823a" stroke-width="1.4"/>`).join("") +
+`<g clip-path="url(#${win})"><rect x="14" y="-110" width="332" height="336" fill="${trip.id === "lanterns" ? "#cfe3e6" : trip.sky}" id="st-sky"/>` +
         `${bigCloud(40, -50, 1.3)}${bigCloud(220, -80, 1)}<g transform="translate(-45 -44) scale(1.5)"><g id="st-l0">${clouds}</g><g id="st-l1">${hills}</g><rect x="-200" y="-200" width="1600" height="400" fill="#3e4f72" opacity="0" id="st-dusk"/><g class="st-fade" id="st-fade"><g id="st-l2">${mid}</g>` +
-        `<rect x="0" y="158" width="300" height="22" fill="#8f8270"/><g id="st-l3">${near}</g><rect x="-200" y="140" width="1600" height="60" fill="#3e4f72" opacity="0" id="st-dusk2"/></g></g></g>` +
+        `<rect x="0" y="158" width="300" height="22" fill="#8f8270"/><g id="st-l3">${near}</g><g id="st-poles">${poles}</g><rect x="-200" y="140" width="1600" height="60" fill="#3e4f72" opacity="0" id="st-dusk2"/></g></g></g>` +
         `<rect x="14" y="-110" width="332" height="336" rx="24" fill="none" stroke="#8a5a3a" stroke-width="12"/><rect x="8" y="-116" width="344" height="348" rx="29" fill="none" ${S(2.6)}/><rect x="20" y="-104" width="320" height="324" rx="18" fill="none" ${S(2.2)}/>` +
         `<rect x="6" y="226" width="348" height="10" rx="4" fill="${C.woodLight}" ${S(2.2)}/>` +
         [[1, 0], [-1, 360]].map(([d, x0]) => `<path d="M${x0},-122 H${x0 + d * 34} C${x0 + d * 34},-40 ${x0 + d * 26},40 ${x0 + d * 18},90 C${x0 + d * 26},140 ${x0 + d * 32},190 ${x0 + d * 34},224 H${x0}Z" fill="#c98478" ${S(1.8)}/>` +
@@ -1092,7 +1131,7 @@
       const L = [0, 1, 2, 3].map((k) => $("st-l" + k)), sky = $("st-sky"), END = ROUTE * SEG, T = 30000;
       const place = (p) => {
         L[0].setAttribute("transform", `translate(${-((p * .08) % 360)} 0)`); L[1].setAttribute("transform", `translate(${-((p * .3) % 400)} 0)`);
-        L[2].setAttribute("transform", `translate(${-p} 0)`); L[3].setAttribute("transform", `translate(${-((p * 2.2) % 100)} 0)`);
+        L[2].setAttribute("transform", `translate(${-p} 0)`); L[3].setAttribute("transform", `translate(${-((p * 2.2) % 100)} 0)`); const pl = $("st-poles"); pl.setAttribute("transform", L[3].getAttribute("transform")); pl.setAttribute("opacity", Math.max(0, Math.min(1, (END - SEG * .55 - p) / (SEG * .3))).toFixed(2));
         if (trip.id === "lanterns") { const dk = Math.max(0, Math.min(1, (p - (END - SEG * 1.4)) / (SEG * 1.4))); sky.setAttribute("fill", mixC("#cfe3e6", "#3e4f72", dk)); $("st-dusk").setAttribute("opacity", (dk * .78).toFixed(2)); $("st-dusk2").setAttribute("opacity", (dk * .45).toFixed(2)); }
       };
       host.sound.tone(880, 0, .45, { type: "sine", vol: .2, slide: 940 }); host.sound.tone(1108, .05, .4, { type: "sine", vol: .14 });
