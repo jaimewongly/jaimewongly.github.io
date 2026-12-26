@@ -116,7 +116,7 @@
   for (let i = 0; i < N; i += 11) for (const side of [-1, 1]) {
     if (busy.has(i)) continue;
     const r = rnd();
-    if (r < 0.62) S(i + (side > 0 ? 5 : 0), "f_row" + Math.floor(rnd() * 3), side * (3.5 + rnd() * 0.5));
+    if (r < 0.62) S(i + (side > 0 ? 5 : 0), "f_row" + Math.floor(rnd() * 6), side * (3.5 + rnd() * 0.5));   // six different booth rows (audit: no stamped look)
     else if (r < 0.8) S(i + (side > 0 ? 5 : 0), "f_bcart", side * (2.5 + rnd() * 0.3));
   }
   for (let i = 3; i < N; i += 12) if (!busy.has(i)) for (const side of [-1, 1]) S(i, "f_lamp", side * 1.95);
