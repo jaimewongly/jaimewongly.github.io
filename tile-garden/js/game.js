@@ -11,28 +11,41 @@
   const saved = (() => { try { const v = JSON.parse(localStorage.getItem(STORE)); return isObj(v) ? v : {}; } catch (e) { return {}; } })();
   const S = Object.assign({
     set: "garden", look: "ivory", shade: true, sound: true, seenHelp: false,
-    mode: "gardens", layout: "seedling", dealNo: {}, best: {}, cleared: {}, daily: {}, endless: { n: 0, base: (Math.random() * 1e9) | 0 },
+    layout: "seedling", dealNo: {}, best: {}, cleared: {}, bloomed: 0, base: (Math.random() * 1e9) | 0,
     game: null,
   }, saved);
   // a damaged save never stops the game: anything malformed goes back to its default
-  if (!["gardens", "daily", "endless"].includes(S.mode)) S.mode = "gardens";
   if (!D.ORDER.includes(S.layout)) S.layout = "seedling";
   if (!A.SETS[S.set]) S.set = "garden";
   if (!A.LOOKS[S.look]) S.look = "ivory";
-  for (const k of ["dealNo", "best", "cleared", "daily"]) if (!isObj(S[k])) S[k] = {};
-  if (!isObj(S.endless) || !Number.isInteger(S.endless.n) || S.endless.n < 0) S.endless = { n: 0, base: (Math.random() * 1e9) | 0 };
-  if (!Number.isFinite(S.endless.base)) S.endless.base = (Math.random() * 1e9) | 0;
+  for (const k of ["dealNo", "best", "cleared"]) if (!isObj(S[k])) S[k] = {};
   const G0 = S.game;
-  if (!isObj(G0) || ["kinds", "alive", "hist"].some(k => !Array.isArray(G0[k])) || (G0.start != null && !Array.isArray(G0.start)) || G0.alive.length !== G0.kinds.length) S.game = null;
+  if (!isObj(G0) || ["kinds", "alive", "hist"].some(k => !Array.isArray(G0[k])) || (G0.start != null && !Array.isArray(G0.start)) || G0.alive.length !== G0.kinds.length || !D.ORDER.includes(G0.layout)) S.game = null;
+  // endless only (Jaime, 2026-12-27: no daily in games that make their own puzzles): the four gardens are the only
+  // picker and every deal is a fresh random one. An old save lets its Daily and mode go quietly: a half-played Endless
+  // garden carries on as that layout's deal, a Daily one is dropped; best times, ticks and the bloomed count stay.
+  if ("mode" in S || "daily" in S || "endless" in S) {
+    const en = isObj(S.endless) ? S.endless : {}, n = Number.isInteger(en.n) && en.n > 0 ? en.n : 0;
+    if (!("bloomed" in saved)) S.bloomed = Object.values(S.cleared).filter(Boolean).length + (isObj(S.daily) ? Object.keys(S.daily).length : 0) + n;
+    if (Number.isFinite(en.base)) S.base = en.base;
+    const g = S.game;
+    if (g && g.mode === "daily") S.game = null;
+    else if (g && g.mode === "endless") {
+      if (g.won) S.game = null;
+      else { S.layout = g.layout; g.mode = "gardens"; g.key = g.layout + "-" + (S.dealNo[g.layout] || 1); }
+    }
+    delete S.mode; delete S.daily; delete S.endless; delete S.best.daily;
+  }
+  if (!Number.isFinite(S.bloomed) || S.bloomed < 0) S.bloomed = 0;
+  if (!Number.isFinite(S.base)) S.base = (Math.random() * 1e9) | 0;
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.sound);
 
   // ---------- the current garden ----------
-  let G = null;      // { key, mode, layout, seed, label, start, kinds, alive, hist, elapsed, shuffles, won }
+  let G = null;      // { key, mode, layout, seed, start, kinds, alive, hist, elapsed, shuffles, won }
   let pos = [], nb = null, sel = -1, hintPair = null, streak = 0, busy = false;
   let timerOn = false, timerT0 = 0, timerIv = 0;
 
-  const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
   const hash = (...xs) => { let h = 2166136261; for (const c of xs.join("|")) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   // deals draw from 60 kinds but use at most 36, so a smaller set (Garden Pips) shows each kind by its rank in this deal
@@ -48,28 +61,12 @@
   };
   const kindName = k => A.KINDS[S.set][vk(k)].name.toLowerCase();
 
-  // A Daily finished after midnight used to be filed under the new day, marking that day's garden done
-  // before it was played. If the saved garden shows that happened, its time goes back to its own day.
-  {
-    const g = S.game, t = String(today()), d = g && g.mode === "daily" && g.won && typeof g.key === "string" ? g.key.slice(6) : "";
-    if (d && d !== t && S.daily[t] != null && S.daily[d] == null) { S.daily[d] = S.daily[t]; delete S.daily[t]; save(); }
-  }
-
-  // which garden should the current mode show?
+  // the garden to show: the picked layout's next deal, a random one (this player's own base, so no two players share them)
   function target() {
-    if (S.mode === "daily") {
-      const t = today(), day = Math.floor(Date.UTC(Math.floor(t / 10000), Math.floor(t / 100) % 100 - 1, t % 100) / 864e5);
-      const id = D.ORDER[1 + day % 3]; // Butterfly, Flowerbed and Pagoda take turns
-      return { key: "daily-" + t, mode: "daily", layout: id, seed: hash("daily", t), label: "today" };
-    }
-    if (S.mode === "endless") {
-      const n = S.endless.n, id = D.ORDER[n % D.ORDER.length];
-      return { key: "endless-" + n, mode: "endless", layout: id, seed: hash("endless", S.endless.base, n), label: "#" + (n + 1) };
-    }
     const n = S.dealNo[S.layout] || 1;
-    return { key: S.layout + "-" + n, mode: "gardens", layout: S.layout, seed: hash(S.layout, n), label: n };
+    return { key: S.layout + "-" + n, mode: "gardens", layout: S.layout, seed: hash(S.layout, S.base, n) };
   }
-  const bestKey = () => (G.mode === "daily" ? "daily" : G.layout);
+  const bestKey = () => G.layout;
 
   function newGame(t, resume) {
     pos = D.layout(t.layout); nb = D.neighbours(pos);
@@ -256,13 +253,10 @@
     $("timer").parentNode.classList.toggle("done", G.won);
     const b = S.best[bestKey()];
     $("best").textContent = b != null ? fmt(b) : "–";
-    $("num-lbl").textContent = G.mode === "daily" ? "daily" : G.mode === "endless" ? "garden" : "deal";
-    $("num").textContent = G.mode === "daily" ? new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" }) : G.label;
     $("undo-btn").disabled = !G.hist.length || G.won;
     $("hint-btn").disabled = G.won;
     $("shuffle-btn").disabled = G.won || G.shuffles <= 0;
     $("shuffles").textContent = G.shuffles;
-    $("new-btn").textContent = G.mode === "daily" ? "Start over" : G.mode === "endless" && !G.won ? "Skip" : "New deal";
   }
 
   function undo() {
@@ -336,9 +330,7 @@
     say("A fresh start. " + HINT0);
   }
   function nextGarden() {
-    if (G.mode === "daily") return restart();
-    if (G.mode === "endless") { if (G.won) S.endless.n++; else S.endless.base = (S.endless.base + 7919) >>> 0; }
-    else S.dealNo[S.layout] = (S.dealNo[S.layout] || 1) + 1;
+    S.dealNo[S.layout] = (S.dealNo[S.layout] || 1) + 1;
     save(); newGame(target());
   }
 
@@ -353,11 +345,10 @@
   function winCard(isBest, prev) {
     if (G.owed) { delete G.owed; save(); }
     $("win-hazel").innerHTML = A.hazel("cheer", { happy: true });
-    $("win-title").textContent = G.mode === "daily" ? "Today's garden bloomed!" : "The garden bloomed!";
-    $("win-what").textContent = D.LAYOUTS[G.layout].name + (G.mode === "endless" ? ` · garden ${G.label}` : G.mode === "daily" ? " · daily garden" : ` · deal ${G.label}`);
+    $("win-title").textContent = "The garden bloomed!";
+    $("win-what").textContent = D.LAYOUTS[G.layout].name;
     $("win-time").textContent = fmt(G.elapsed);
     $("win-best").textContent = isBest ? (prev ? "A new best time!" : "Your first time on the board!") : `Best: ${fmt(prev)}`;
-    $("next-lbl").textContent = G.mode === "daily" ? "Play it again" : "Next garden";
     openModal("win", $("next-btn"));
     placeWinCard();
   }
@@ -373,9 +364,8 @@
     if (isBest) S.best[k] = secs;
     G.owed = { isBest, prev: prev || 0 };   // the card is owed until it shows (a reload mid-show brings it back)
     S.cleared[G.layout] = true;
-    // a Daily is filed under the day it was dealt for (its key), even when it's finished after midnight
-    if (G.mode === "daily") S.daily[G.key.startsWith("daily-") ? G.key.slice(6) : String(today())] = secs;
-    save(); updateUI(); renderLayouts(); renderModes();
+    S.bloomed++;   // read by the Arcade page
+    save(); updateUI(); renderLayouts();
     say("<b>Every tile picked!</b> Look at your garden bloom!", "yay");
     hazel.classList.add("cheer"); pose("cheer", 2600, { happy: true });
     setTimeout(() => hazel.classList.remove("cheer"), 2300);
@@ -505,27 +495,9 @@
   });
 
   // ---------- picker ----------
-  const MODES = [["gardens", "Gardens", "pick a layout"], ["daily", "Daily", "one a day"], ["endless", "Endless", "on and on"]];
-  function renderModes() {
-    const doneToday = S.daily[String(today())] != null;
-    $("modes").innerHTML = MODES.map(([id, nm, ds]) =>
-      `<button class="pm-card${S.mode === id ? " on" : ""}" role="radio" aria-checked="${S.mode === id}" data-mode="${id}">${S.mode === id ? `<span class="badge">${A.icon("check")}</span>` : ""}<span class="nm">${nm}</span><span class="ds">${id === "daily" && doneToday ? "done today" : id === "endless" && S.endless.n ? S.endless.n + " bloomed" : ds}</span></button>`).join("");
-    $("layout-row").hidden = S.mode !== "gardens";
-  }
   function renderLayouts() {
     $("layouts").innerHTML = D.ORDER.map(id => `<button class="tab" aria-pressed="${S.layout === id}" data-layout="${id}">${D.LAYOUTS[id].name}<small>${D.LAYOUTS[id].hint}</small>${S.cleared[id] ? `<span class="done" aria-label="cleared">${A.icon("check")}</span>` : ""}</button>`).join("");
   }
-  $("modes").addEventListener("click", e => {
-    const b = e.target.closest("[data-mode]"); if (!b || busy) return;
-    if (S.mode === b.dataset.mode) return;
-    stopTimer(); S.mode = b.dataset.mode; save(); renderModes(); newGame(target());
-  });
-  $("modes").addEventListener("keydown", e => {
-    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
-    const i = MODES.findIndex(m => m[0] === S.mode), j = (i + (e.key === "ArrowRight" ? 1 : MODES.length - 1)) % MODES.length;
-    $("modes").querySelector(`[data-mode="${MODES[j][0]}"]`).click();
-    $("modes").querySelector(`[data-mode="${MODES[j][0]}"]`).focus();
-  });
   $("layouts").addEventListener("click", e => {
     const b = e.target.closest("[data-layout]"); if (!b || busy) return;
     if (S.layout === b.dataset.layout) return;
@@ -612,9 +584,9 @@
   $("orn").innerHTML = A.ornament();
   $("edges").innerHTML = `<div class="vine l">${A.flourish("vine")}</div><div class="vine r">${A.flourish("vine")}</div><div class="sprig l">${A.flourish("sprig")}</div><div class="sprig r">${A.flourish("sprig")}</div>`;
   $("ground").style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(A.flourish("border"))}")`;
-  renderModes(); renderLayouts();
+  renderLayouts();
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search);
-  if (LOCAL && Q.has("layout")) { S.mode = "gardens"; S.layout = Q.get("layout"); S.game = null; S.seenHelp = true; renderModes(); renderLayouts(); }
+  if (LOCAL && Q.has("layout") && D.ORDER.includes(Q.get("layout"))) { S.layout = Q.get("layout"); S.game = null; S.seenHelp = true; renderLayouts(); }
   newGame(target(), S.game);
   if (!S.seenHelp) openModal("help", $("help").querySelector("[data-close]"));
 

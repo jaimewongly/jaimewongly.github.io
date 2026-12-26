@@ -40,16 +40,7 @@ button { font: inherit; color: inherit; }
 #app { max-width: 760px; margin: 0 auto; padding: 4px 8px max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .side { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 
-/* ---------- picker (house pattern: equal mode cards, then labelled option rows) ---------- */
-.pm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(100%, 440px); }
-.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 5px 9px; text-align: left; cursor: pointer;
-  border: 2.5px solid var(--o); border-radius: 14px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 var(--shadow); }
-.pm-card .nm { padding-right: 4px; font-size: 15.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
-.pm-card .ds { font-size: 12px; color: var(--soft); line-height: 1.2; }
-.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accentd); }
-.pm-card.on .ds { color: var(--ink); }
-.pm-card .badge { position: absolute; top: -9px; right: -8px; width: 21px; height: 21px; }
-.pm-card .badge .ic { width: 100%; height: 100%; display: block; }
+/* ---------- picker: just the garden layout (endless only, like Little Constellations) ---------- */
 .optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); }
 .optrow[hidden] { display: none; }
 .optrow .lb { flex: 0 0 58px; font-size: 13px; font-weight: 600; color: var(--soft); }
@@ -124,7 +115,7 @@ button { font: inherit; color: inherit; }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn .count { vertical-align: 1px; display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 2px; border-radius: 10px; background: #e9f5dc; border: 1.5px solid var(--o); font-size: 12.5px; font-weight: 600; }
 .btn.linkish { border: 0; box-shadow: none; background: none; color: var(--soft); text-decoration: underline; min-height: 36px; font-size: 14.5px; }
-.btn:focus-visible, .tab:focus-visible, .pm-card:focus-visible, .mascot-btn:focus-visible { outline: 3px solid #4f9a5b; outline-offset: 2px; }
+.btn:focus-visible, .tab:focus-visible, .mascot-btn:focus-visible { outline: 3px solid #4f9a5b; outline-offset: 2px; }
 
 /* ---------- Hazel and her speech bubble ---------- */
 .foot { width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 2px 4px 0; }
@@ -204,7 +195,7 @@ button { font: inherit; color: inherit; }
   .hf { max-width: 1120px; }
   #app { max-width: 1120px; display: grid; grid-template-columns: 320px auto; grid-template-areas: "side board" "foot board" ". ctrl"; grid-template-rows: auto 1fr auto; column-gap: 40px; row-gap: 10px; justify-content: center; align-items: start; padding-top: 10px; }
   .side { grid-area: side; align-items: stretch; gap: 12px; background: rgba(255,250,243,.85); border: 2.5px solid var(--line); border-radius: 20px; padding: 14px; }
-  .side .pm-modes, .side .optrow { width: 100%; }
+  .side .optrow { width: 100%; }
   .side .optrow { flex-direction: column; align-items: flex-start; gap: 4px; }
   .side .optrow .lb { flex: none; }
   .side .status { justify-content: flex-start; }
@@ -219,10 +210,6 @@ button { font: inherit; color: inherit; }
 @media (min-width: 700px) and (min-height: 700px) and (orientation: portrait), (min-width: 700px) and (min-height: 700px) and (max-width: 899px) {
   #app { gap: 12px; }
   .side { gap: 12px; }
-  .pm-modes { width: min(100%, 560px); gap: 10px; }
-  .pm-card { padding: 7px 12px; }
-  .pm-card .nm { font-size: 18.5px; }
-  .pm-card .ds { font-size: 14px; }
   .optrow { width: min(100%, 560px); }
   .optrow .lb { flex-basis: 70px; font-size: 15.5px; }
   .tab { font-size: 18px; padding: 3px 13px 4px; }
@@ -248,8 +235,6 @@ button { font: inherit; color: inherit; }
 }
 /* iPad lying down: a roomier picker beside the garden */
 @media (min-width: 1100px) and (min-height: 700px) and (orientation: landscape) {
-  .pm-card .nm { font-size: 17px; }
-  .pm-card .ds { font-size: 13px; }
   .tab { font-size: 16.5px; }
   .status { font-size: 16px; }
   .btn { font-size: 18px; padding: 6px 16px; }
