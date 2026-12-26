@@ -1,4 +1,5 @@
-// The front door: the shop sign, Lion the chef with a fresh pizza, and the way in.
+// The front door: the pizzeria from the street (an awning, the shop window with the wood-fired oven glowing
+// inside), Lion the chef with a fresh pizza and two regulars out front, the shop sign, and the way in.
 
 function stageOf(scene) {
   const portrait = isPortrait(scene);
@@ -35,20 +36,37 @@ function addChef(scene, x, y, scale, mood, hold) {
 class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
-  preload() { Object.keys(DECOR_PREVIEW).forEach(k => delete DECOR_PREVIEW[k]); PIZZA_ART.preload(this); PIZZA_CAST.preloadChef(this, 330 * Math.min(2.5, PIZZA_ART.RES)); }
+  preload() {
+    Object.keys(DECOR_PREVIEW).forEach(k => delete DECOR_PREVIEW[k]); PIZZA_ART.preload(this); PIZZA_CAST.preloadChef(this, 330 * Math.min(2.5, PIZZA_ART.RES));
+    const r = Math.min(2, PIZZA_ART.RES);
+    [['storefront', PIZZA_ART.storefront(), 700, 560], ['a-board', PIZZA_ART.aBoard(), 110, 150]].forEach(([k, text, w, h]) => {
+      if (!this.textures.exists(k)) this.load.svg(k, URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' })), { width: Math.round(w * r), height: Math.round(h * r) });
+    });
+  }
+
+  // The street: the pizzeria's plaster wall edge to edge, and the pavement the friends stand on.
+  drawStreet(floor) {
+    const v = this.view, A = PIZZA_ART.C, g = this.add.graphics(), x0 = v.x - 4, x1 = v.x + v.w + 4, bot = v.y + v.h + 4;
+    g.fillStyle(0xfbe3bc).fillRect(x0, v.y - 4, x1 - x0, floor - v.y + 4);
+    // the pavement: big slabs, and the kerb
+    g.fillStyle(0xeedcc0).fillRect(x0, floor, x1 - x0, bot - floor);
+    g.fillStyle(0xe2cba8).fillRect(x0, floor, x1 - x0, 10);
+    g.lineStyle(2.5, 0xdcc29c);
+    for (let x = Math.floor(x0 / 120) * 120; x < x1; x += 120) g.lineBetween(x, floor + 10, x - 20, bot);
+    for (let y = floor + 62; y < bot; y += 70) g.lineBetween(x0, y, x1, y);
+    g.lineStyle(LINE, OLN).lineBetween(x0, floor, x1, floor);
+  }
 
   create() {
     const { portrait, W, H } = stageOf(this);
     fitCamera(this, W, H);
     fadeIn(this);
-    drawWallpaper(this);
-
-    // the chef with a fresh pizza, in front of a flat sun, and two regulars dropping by
     const cx = portrait ? W / 2 : 330, floor = 640;
-    const g = this.add.graphics();
-    g.fillStyle(0xffe19a).fillCircle(cx, floor - 250, 236);
-    g.lineStyle(LINE, OLN).strokeCircle(cx, floor - 250, 236);
-    g.fillStyle(0xfff0c4).fillCircle(cx, floor - 250, 196);
+    this.drawStreet(floor);
+    // the shop front behind the friends: the awning, the window and the oven's glow
+    this.add.image(cx, floor + 17, 'storefront').setOrigin(0.5, 1).setDisplaySize(610, 488);
+    // a chalk A-board out on the pavement, sideways (where there's room beside the buttons)
+    if (!portrait) this.add.image(1196, floor + 34, 'a-board').setOrigin(0.5, 1).setDisplaySize(96, 131).setDepth(0.6);
     // the regulars: the closet's first two favourites, or Daisy and Leelee
     let pals = [];
     try { pals = (window.COZY_VISIT && window.COZY_VISIT.favourites()) || []; } catch (e) { pals = []; }
@@ -62,14 +80,20 @@ class TitleScene extends Phaser.Scene {
     if (pals[1]) pal(pals[1], 196, 'wow');
     const chef = addChef(this, cx, floor - 2, 1.22, 'happy', [4, ['pepperoni', 'basil', 'mushroom']]).setDepth(2);
     if (!CALM) this.tweens.add({ targets: chef, y: chef.y - 6, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    // the floorboard they stand on
+    // their shadows on the pavement
     const fl = this.add.graphics().setDepth(0.5);
-    fl.fillStyle(hex(THEME.wood)).fillRoundedRect(cx - 330, floor - 26, 660, 40, 16);
-    fl.lineStyle(LINE, OLN).strokeRoundedRect(cx - 330, floor - 26, 660, 40, 16);
-
+    fl.fillStyle(0xd9c09a, 0.7);
+    [[0, 150], [-196, 104], [196, 104]].forEach(([dx, rw]) => fl.fillEllipse(cx + dx, floor + 4, rw, 22));
     // the shop sign
     const lx = portrait ? W / 2 : 900, ly = portrait ? 800 : 214;
     const sg = this.add.graphics().setDepth(3);
+    if (!portrait) {
+      // an iron bracket from the wall, and the two chains the sign hangs by
+      sg.lineStyle(7, OLN).lineBetween(lx - 190, ly - 136, lx + 190, ly - 136);
+      sg.fillStyle(OLN).fillCircle(lx - 190, ly - 136, 8).fillCircle(lx + 190, ly - 136, 8);
+      sg.lineStyle(3.5, OLN);
+      [lx - 150, lx + 150].forEach(x => { for (let yy = ly - 134; yy < ly - 112; yy += 9) sg.strokeEllipse(x, yy + 4, 7, 10); });
+    }
     drawCard(sg, lx - 280, ly - 112, 560, 224, { r: 28 });
     const sunny = this.add.image(lx - 262, ly - 100, 'sunny').setDisplaySize(132, 132).setAngle(-14).setDepth(4);
     if (!CALM) this.tweens.add({ targets: sunny, angle: -8, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });

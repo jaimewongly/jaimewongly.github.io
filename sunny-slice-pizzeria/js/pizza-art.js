@@ -254,15 +254,6 @@ const PIZZA_ART = {};
       + `<path d="${d}" fill="${C.ledge}" transform="translate(0 4)" ${st(3.5)}/>`
       + P(d, on ? C.cream : '#f6ecda') + circ(75, 33, 4.6, C.wall, 3));
   };
-  // The slot for something not bought yet: a dashed outline round a faint picture of it.
-  PIZZA_ART.ghost = function (art, w, h, r = 16) {
-    return svg(w, h, `0 0 ${w} ${h}`,
-      `<g opacity=".2">${inner(art)}</g>`
-      + `<rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="${r}" fill="none" stroke="${OL}" stroke-opacity=".5" stroke-width="3.5" stroke-dasharray="11 10" stroke-linecap="round"/>`);
-  };
-  // An empty place for something not bought yet: just a dashed outline (its price tag hangs inside).
-  PIZZA_ART.slot = (w, h, r = 16) => svg(w, h, `0 0 ${w} ${h}`,
-    `<rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="${r}" fill="${C.cream}" fill-opacity=".45" stroke="${OL}" stroke-opacity=".55" stroke-width="3.5" stroke-dasharray="11 10" stroke-linecap="round"/>`);
   // The little green "+" that sits on an empty slot: 40 x 40
   PIZZA_ART.plus = () => svg(40, 40, '-20 -20 40 40', circ(0, 0, 16, C.green, 3.4) + L('M0,-7.5 L0,7.5 M-7.5,0 L7.5,0', 4.6));
 
@@ -673,6 +664,125 @@ const PIZZA_ART = {};
     return svg(100, 100, '0 0 100 100', b);
   };
 
+  // =====================================================================
+  // Shop and title art (2026-12-25 shop pass)
+  // =====================================================================
+  // A thing not bought yet, as a pencil plan of it on a sheet of paper taped to the wall: the item's own drawing
+  // with its colours taken out (just its lines, soft), fitted inside w x h. Its price tag hangs over it.
+  const pencil = (art) => inner(art).replace(/fill="(?!none)[^"]*"/g, 'fill="none"').replace(/stroke="[^"]*"/g, `stroke="${OL}"`);
+  PIZZA_ART.sketch = function (art, w, h, r = 16) {
+    const m = /viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/.exec(art), aw = m ? +m[3] : w, ah = m ? +m[4] : h;
+    const k = Math.min((w - 34) / aw, (h - 30) / ah), dx = (w - aw * k) / 2, dy = (h - ah * k) / 2 + 4;
+    const tape = (x, y, a) => `<rect x="${x - 17}" y="${y - 7}" width="34" height="14" rx="3" fill="#f6e3b0" opacity=".92" transform="rotate(${a} ${x} ${y})"/>`;
+    return svg(w, h, `0 0 ${w} ${h}`,
+      R(8, 9, w - 16, h - 14, r - 4, '#efe2c8', 0)                                    // its shadow on the wall
+      + R(6, 5, w - 12, h - 14, r - 4, '#fffdf8', 3, 'stroke-opacity=".55"')        // the sheet
+      + `<g opacity=".34" transform="translate(${f(dx)} ${f(dy)}) scale(${f(k)})">${pencil(art)}</g>`
+      + L(`M${f(w * 0.18)},${f(h - 22)} q8,-5 16,0 t16,0`, 2.4, OL, 'opacity=".3"')   // a pencil scribble, bottom left
+      + tape(26, 9, -8) + tape(w - 26, 9, 7));
+  };
+  PIZZA_ART.ghost = (art, w, h, r = 16) => PIZZA_ART.sketch(art, w, h, r);
+
+  // The pizzeria from the street, for the title: 700 x 560, the trio's floor at y 540, the middle at x 350.
+  // A tomato awning, a big shop window with the wood-fired oven glowing inside, a brick sill and two planters.
+  PIZZA_ART.storefront = function () {
+    const W = 700, FL = 540, cx = 350;
+    let s = '';
+    // the shop wall round the window: warm plaster, with a few bricks showing through
+    const brick = (x, y) => R(x, y, 34, 15, 4, '#f2c99a', 2.4, 'stroke-opacity=".45"');
+    // the window: a deep wood frame round a warm room
+    const wx0 = 56, wx1 = W - 56, wy0 = 112, wy1 = 404;
+    s += R(wx0 - 14, wy0 - 14, wx1 - wx0 + 28, wy1 - wy0 + 28, 16, C.woodDark, 4);
+    s += R(wx0, wy0, wx1 - wx0, wy1 - wy0, 8, '#f6c98e', 3.5);
+    // inside: the back wall's tiles, a shelf with jars on the left, a peel hung on the right
+    s += `<rect x="${wx0 + 2}" y="${wy1 - 96}" width="${wx1 - wx0 - 4}" height="94" fill="#f0b77c"/>` + L(`M${wx0 + 2},${wy1 - 96} L${wx1 - 2},${wy1 - 96}`, 3, '#d99a5e');
+    // the oven's glow: three soft rings of warm light behind the dome (flat, no blur)
+    s += circ(cx, 290, 214, '#f9d59d', 0) + circ(cx, 290, 172, '#fbe0a8', 0) + circ(cx, 290, 128, '#fdebc0', 0);
+    s += R(wx0 + 22, 174, 120, 10, 4, C.wood, 3) + R(wx0 + 30, 144, 24, 30, 6, C.cream, 3) + R(wx0 + 33, 137, 18, 8, 3, C.tomato, 2.6)
+      + R(wx0 + 62, 150, 22, 24, 6, '#f6a093', 3) + R(wx0 + 65, 143, 16, 8, 3, C.cream, 2.6)
+      + R(wx0 + 92, 138, 30, 36, 7, C.mintLight, 3) + R(wx0 + 95, 131, 24, 9, 3, C.mint, 2.6);
+    s += `<g transform="translate(${wx1 - 96} 132) rotate(14)">` + R(-7, 0, 14, 74, 6, C.woodDark, 3) + ell(0, 104, 34, 36, C.wood, 3.4) + '</g>';
+    // the wood-fired oven: a brick dome with a chimney, and the fire in its arched mouth
+    s += R(cx - 20, wy0 + 2, 40, 60, 6, '#c9634a', 3.5);
+    s += P(`M${cx - 176},${wy1 - 2} L${cx - 176},${300} C${cx - 176},${170} ${cx + 176},${170} ${cx + 176},${300} L${cx + 176},${wy1 - 2} Z`, '#dd7a55', 4);
+    [[cx - 120, 262], [cx + 70, 236], [cx - 30, 214], [cx + 118, 290], [cx - 150, 330], [cx + 140, 350]].forEach(([x, y]) => { s += R(x, y, 36, 15, 4, '#e99572', 2.4, 'stroke-opacity=".5"'); });
+    s += P(`M${cx - 86},${wy1 - 2} L${cx - 86},${322} A86,86 0 0 1 ${cx + 86},${322} L${cx + 86},${wy1 - 2} Z`, '#7b3f2e', 4);
+    s += P(`M${cx - 62},${wy1 - 4} C${cx - 70},${352} ${cx - 40},${330} ${cx - 34},${300} C${cx - 20},${322} ${cx - 8},${296} ${cx},${270} C${cx + 14},${300} ${cx + 30},${318} ${cx + 38},${300} C${cx + 52},${330} ${cx + 72},${356} ${cx + 62},${wy1 - 4} Z`, '#f58b3c', 3);
+    s += `<path d="M${cx - 40},${wy1 - 4} C${cx - 42},${362} ${cx - 20},${348} ${cx - 12},${326} C${cx},${344} ${cx + 12},${330} ${cx + 16},${318} C${cx + 30},${342} ${cx + 44},${364} ${cx + 40},${wy1 - 4} Z" fill="${C.butter}"/>`;
+    s += R(cx - 194, wy1 - 18, 388, 18, 6, '#c9634a', 3.5);
+    // the window bars (a transom across the top) and a little shine
+    s += L(`M${wx0 + 2},${wy0 + 52} L${wx1 - 2},${wy0 + 52}`, 6, C.woodDark) + L(`M${wx0 + 2},${wy0 + 52} L${wx1 - 2},${wy0 + 52}`, 2.4, C.wood);
+    s += L(`M${wx1 - 70},${wy0 + 34} L${wx1 - 46},${wy0 + 10} M${wx1 - 56},${wy0 + 44} L${wx1 - 22},${wy0 + 10}`, 5, '#fffaf3', 'opacity=".6"');
+    // the brick sill and the wall under it
+    s += R(wx0 - 24, wy1 + 12, wx1 - wx0 + 48, 20, 6, C.woodLight, 4);
+    for (let r = 0; r < 4; r++) for (let x = wx0 - 10 + (r % 2) * 22; x < wx1 - 20; x += 46) s += brick(x, wy1 + 44 + r * 23);
+    // planters either side of the door step, with basil and tomatoes
+    const planter = (x) => R(x - 46, FL - 54, 92, 54, 10, C.wood, 4) + L(`M${x - 46},${FL - 34} L${x + 46},${FL - 34}`, 3, C.woodDark)
+      + P(`M${x - 34},${FL - 54} C${x - 44},${FL - 78} ${x - 22},${FL - 92} ${x - 12},${FL - 70} C${x - 6},${FL - 96} ${x + 16},${FL - 96} ${x + 14},${FL - 68} C${x + 26},${FL - 88} ${x + 46},${FL - 74} ${x + 36},${FL - 54} Z`, C.basil, 3.4)
+      + circ(x - 16, FL - 64, 7, C.tomato, 2.8) + circ(x + 18, FL - 70, 7, C.tomato, 2.8);
+    s += planter(36) + planter(W - 36);
+    // the awning over the window: a tomato canopy with a scalloped edge and its words
+    let sc = '';
+    for (let i = 12; i > 0; i--) { const xa = 24 + (W - 48) * i / 12, xb = 24 + (W - 48) * (i - 1) / 12; sc += ` Q${f((xa + xb) / 2)},124 ${f(xb)},94`; }
+    s += P(`M44,10 L${W - 44},10 L${W - 24},94${sc} Z`, C.tomato, 4);
+    s += L(`M50,24 L${W - 50},24`, 3, C.coralLight, 'opacity=".8"');
+    s += R(30, 2, W - 60, 14, 7, C.woodDark, 4);
+    s += `<text x="${cx}" y="68" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="38" text-anchor="middle" fill="${C.cream}" letter-spacing="5">WOOD-FIRED PIZZA</text>`;
+    return svg(W, 560, `0 0 ${W} 560`, s);
+  };
+  // A little chalk A-board for the pavement: 110 x 150 (feet at the bottom).
+  PIZZA_ART.aBoard = () => svg(110, 150, '0 0 110 150',
+    L('M18,146 L34,8 M92,146 L76,8', 7, C.woodDark) + R(14, 18, 82, 100, 10, C.wood, 4) + R(22, 26, 66, 84, 6, '#5f9479', 3)
+    + `<text x="55" y="52" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="15" text-anchor="middle" fill="${C.cream}">TODAY</text>`
+    + `<g transform="translate(55 82) scale(0.22)">${PIZZA_ART.pizzaBody(4, true, 12)}</g>`
+    + L('M30,104 Q55,98 80,104', 2.4, C.cream, 'opacity=".7"'));
+
+  // ---------- the decor shop's mini kitchen corner ----------
+  // One small corner of the kitchen, 400 x 170, with each group's look in its place (looks: { group: look }).
+  // CORNER_VIEW is the part of it each group's swatch card shows. lion: a picture of Lion to stand in it (an svg).
+  PIZZA_ART.CORNER_VIEW = {
+    floor: [150, 98, 173, 72], wall: [96, 24, 216, 90], rug: [8, 100, 168, 70], cloth: [262, 70, 138, 58],
+    board: [2, 16, 180, 75], sign: [100, 28, 112, 47], plant: [176, 22, 120, 50], bulbs: [24, 0, 168, 70],
+    cups: [270, 34, 130, 54], hat: [174, 14, 152, 86], apron: [178, 66, 144, 100], all: [0, 0, 400, 170],
+  };
+  PIZZA_ART.corner = function (looks, focus = 'all', lion) {
+    const lk = (g) => looks[g] || {}, WL = lk('wall'), FLk = lk('floor');
+    const at = (art, x, y, k, ky = k) => `<g transform="translate(${x} ${y}) scale(${k} ${ky})">${inner(art)}</g>`;
+    let s = '';
+    // the wall, its tiled wainscot under a wooden rail, and the floor's quiet tiles
+    s += `<rect x="0" y="0" width="400" height="118" fill="${WL.wall || C.wall}"/>`;
+    s += `<rect x="0" y="86" width="400" height="32" fill="${WL.band || C.wallBand}"/>`;
+    s += L('M0,102 L400,102', 2, WL.tile || C.tileLine) + [0, 1].map(r => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => L(`M${i * 48 + (r ? 24 : 0)},${87 + r * 16} l0,14`, 2, WL.tile || C.tileLine)).join('')).join('');
+    s += `<rect x="0" y="80" width="400" height="6" fill="${C.woodLight}"/>` + L('M0,80 L400,80 M0,86 L400,86', 2.4);
+    s += `<rect x="0" y="118" width="400" height="52" fill="${FLk.floor || C.floor}"/>` + L('M0,118 L400,118', 3);
+    s += L('M0,150 L400,150', 2, FLk.line || C.floorLine) + [48, 132, 216, 300, 384].map(x => L(`M${x},119 L${x},170`, 2, FLk.line || C.floorLine)).join('');
+    s += [48, 216, 384].map(x => P(`M${x},144 L${x + 6},150 L${x},156 L${x - 6},150Z`, FLk.dot || '#eea698', 0)).join('') + P('M132,144 L138,150 L132,156 L126,150Z', FLk.dot || '#eea698', 0) + P('M300,144 L306,150 L300,156 L294,150Z', FLk.dot || '#eea698', 0);
+    // the fairy lights along the top
+    const cols = (lk('bulbs').cols) || ['#e5534b', '#ffd166', '#8fd3bd', '#9cc9ea', '#f6a05a'];
+    s += L('M0,6 Q50,20 100,8 Q150,20 200,8 Q250,20 300,8 Q350,20 400,6', 2.4);
+    [[22, 11], [62, 14], [122, 13], [162, 14], [222, 13], [262, 14], [322, 13], [362, 14]].forEach(([x, y], i) => { s += at(PIZZA_ART.bulb(cols[i % 5]), x - 8, y, 1.1); });
+    // the menu board, the door with its sign, and the shelf with the plant
+    s += at(lk('board').id && lk('board').id !== 'chalk' ? PIZZA_ART.boardStyled(lk('board').id) : PIZZA_ART.board(), 14, 26, 0.5);
+    s += at(PIZZA_ART.door(), 128, 38, 0.5, 0.5);
+    const sg = lk('sign').id || 'plain';
+    s += sg === 'plain' ? at(PIZZA_ART.sign(true), 136, 42, 0.46) : at(PIZZA_ART.signStyled(true, sg), 132, 40, 0.5);
+    s += `<text x="${sg === 'plain' ? 156 : 156}" y="${sg === 'plain' ? 57 : 58 + (PIZZA_ART.SIGN_TEXT_Y[sg] || 0) * 0.5}" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="8" text-anchor="middle" fill="${C.greenInk}">OPEN</text>`;
+    const pl = lk('plant').id || 'basil';
+    s += at(PIZZA_ART.shelf(false, pl === 'basil' ? 'basilpot' : pl), 196, 34, 0.5);
+    // the rug on the floor (seen from above, so a little squashed)
+    s += at(PIZZA_ART.rugStyled(352, 160, lk('rug').id || 'sage'), 20, 126, 0.42, 0.25);
+    // Lion, for his hat or apron
+    if (lion) s += lion.replace(/^<svg([^>]*)>/, (m0, a) => '<svg' + a.replace(/\s(width|height)="[^"]*"/g, '') + ' x="186" y="-2" width="128" height="169">');
+    // the counter on the right: its top, its front (with the cloth), the cups and a plate of breadsticks on it
+    s += R(290, 92, 116, 10, 3, C.woodLight, 3) + R(294, 102, 112, 44, 3, C.wood, 3) + L('M294,124 L406,124', 2.4, C.woodDark);
+    const cl = lk('cloth').id || 'none';
+    if (cl !== 'none') s += at(PIZZA_ART.cloth(220, cl), 294, 100, 0.5);
+    const cup = lk('cups').cup ? lk('cups') : PIZZA_ART.CUP_LOOK;
+    s += at(PIZZA_ART.sticksPlate(cup), 296, 66, 0.82) + at(PIZZA_ART.cup(cup), 352, 52, 0.84) + at(PIZZA_ART.cup(cup), 376, 54, 0.8);
+    const v = PIZZA_ART.CORNER_VIEW[focus] || PIZZA_ART.CORNER_VIEW.all;
+    return svg(Math.round(v[2] * 2), Math.round(v[3] * 2), v.join(' '), s);
+  };
+
   // Everything the kitchen needs, as [key, svg text, width, height] rows (the game loads them as pictures).
   PIZZA_ART.sheet = function () {
     const A = PIZZA_ART, rows = [];
@@ -686,7 +796,7 @@ const PIZZA_ART = {};
     add('ghost-radio', A.ghost(A.radio(), 160, 140, 22), 160, 140); add('tag', A.tag(true), 150, 104); add('tag-off', A.tag(false), 150, 104);
     add('pantry', A.pantry(false), 236, 150); add('warmer', A.warmer(), 256, 100); add('towel', A.towel(), 44, 46); add('cutter', A.cutter(), 34, 50);
     add('bulb-off', A.bulb(C.cream), 16, 22);
-    add('slot-oven', A.slot(232, 150, 18), 232, 150); add('slot-maker', A.slot(264, 108, 16), 264, 108); add('slot-table', A.slot(250, 271, 16), 250, 271);
+    add('slot-oven', A.sketch(A.oven(0), 232, 150, 18), 232, 150); add('slot-maker', A.sketch(A.maker(272, 100), 264, 108, 16), 264, 108); add('slot-table', A.sketch(A.table(), 250, 271, 16), 250, 271);
     add('steam', A.steam(), 26, 54); add('burnt-face', A.burntFace(), 44, 30); add('icon-tray', A.icon('tray'), 100, 100);
     [0, 1, 2, 3].forEach(l => add('jar-' + l, A.tipJar(l), 64, 84));
     [1, 2, 4].forEach(s => { add('sizebtn-' + s, A.sizeButton(s), 78, 72); add('pizza-' + s + '-raw', A.pizza(s, false), 120, 120); add('pizza-' + s + '-baked', A.pizza(s, true), 120, 120); });
