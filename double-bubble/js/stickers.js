@@ -314,7 +314,7 @@
     "Rainbow Fish": (k) => { const b = `M30 54 C30 39 44 31 58 31 C72 31 82 41 82 54 C82 67 72 76 58 76 C44 76 30 69 30 54 Z`;
       const R = ["#ffa9c0", "#ffc98a", "#ffe27a", "#aee99e", "#9fd8ff", "#c7b1ff"];
       const vband = (x0, x1, c) => D(`M${x0} 10 Q${x0 + 4} 54 ${x0} 95 L${x1} 95 Q${x1 + 4} 54 ${x1} 10 Z`, c);
-      const i = inside(b, D(`M20 10 L95 10 L95 95 L20 95 Z`, R[5]) + [30, 40, 49, 58, 67, 75].map((x, j) => vband(j ? x : 20, [40, 49, 58, 67, 75, 95][j], R[j])).join(""));
+      const i = inside(b, D(`M20 10 L95 10 L95 95 L20 95 Z`, R[5]) + [30, 40, 49, 58, 67, 75].map((x, j) => vband(j ? x : 20, [40, 49, 58, 67, 75, 95][j], R[j])).join("") + scales(36, 62, 38, 70, 4.2, "#ffffff", 1.4) + gill(68, 40, 66, "#ffffff", 2.2));
       // tail: the rainbow carries on outward from the body
       const tl = `M34 51 C26 38 16 32 6 34 C8 41 12 45 17 48 C11 50 9 54 10 58 C14 57 18 57 21 58 C15 63 11 69 8 76 C18 78 28 70 34 58 Z`;
       const ti = inside(tl, D(`M0 10 L40 10 L40 95 L0 95 Z`, R[0]) + [[0, 9, R[3]], [9, 18, R[2]], [18, 27, R[1]]].map(([x0, x1, c]) => D(`M${x0} 10 L${x1} 10 L${x1} 95 L${x0} 95 Z`, c)).join("") + A(`M32 52 L10 37 M31 54 L12 54 M32 56 L11 73`, "#f3b3c8", 1.2) + `<path d="${tl}" fill="none" stroke="#ff6f8a" style="stroke-width:6"/>`);
@@ -322,15 +322,18 @@
       const df = `M64 34 C62 23 53 16 42 15 C44 22 43 30 40 37 Z`;
       const di = inside(df, D(`M30 10 L70 10 L70 40 L30 40 Z`, R[4]) + D(`M30 22 L70 22 L70 40 L30 40 Z`, R[3]) + D(`M30 29 L70 29 L70 40 L30 40 Z`, R[2]) + A(`M60 33 L52 20 M53 34 L46 19 M46 36 L42 20`, "#a9cff0", 1.2) + `<path d="${df}" fill="none" stroke="#b07cf0" style="stroke-width:6"/>`);
       const af = rimmed(`M52 74 C50 81 45 85 38 86 C40 82 40 78 41 73 Z`, R[4], "#4fa3f0", 5, 2.6), pf = rimmed(pec(60, 63, 10), R[5], "#ff7fb0", 5, 2.6);
-      return svg(P(tl, R[0]) + ti.g + P(df, R[2], 3) + di.g + af.g + P(b, R[5]) + i.g + pf.g + face(69, 51, 1.05) + sparkle(14, 22, 4.4, "#fff3b8") + sparkle(88, 80, 3.6, "#fff3b8"), k, i.defs + ti.defs + di.defs + af.defs + pf.defs); },
+      return svg(P(tl, R[0]) + ti.g + P(df, R[2], 3) + di.g + af.g + P(b, R[5]) + i.g + pf.g + sface(72, 49, 82, 56, 1.05, "pout") + sparkle(14, 22, 4.4, "#fff3b8") + sparkle(88, 80, 3.6, "#fff3b8"), k, i.defs + ti.defs + di.defs + af.defs + pf.defs); },
     "Golden Koi": (k) => koi(k, { fin: "#ffc86a", ray: "#f29a3a",
       spots: P(`M20 52 C24 40 40 34 56 34 C72 34 82 42 86 52 C82 62 72 70 56 70 C40 70 24 64 20 52 Z`, "#ffd45e", 0) + D(`M18 62 Q54 72 90 58 L90 90 L18 90 Z`, "#ffe9a0") + sparkle(44, 44, 3.6, "#f2ad2c") + sparkle(33, 52, 2.6, "#f2ad2c") + sparkle(56, 52, 2.2, "#f2ad2c") + sparkle(60, 41, 2, "#f2ad2c"),
       top: sparkle(28, 24, 4.4, "#fff3b8") + sparkle(90, 72, 3.4, "#fff3b8") + sparkle(84, 24, 2.8, "#fff3b8") }),
     // grand: red body, flowing gold fins like a betta, a crown centred on the head
-    "Royal Fish": (k) => { const b = body(36, 86, 52, 34, 0.22), i = inside(b, D(`M30 62 Q60 72 92 58 L92 90 L30 90 Z`, "#ff9a8f"));
-      return svg(P(fan(40, 52, 32, 38), "#ffcf4d") + L(`M30 36 Q36 44 32 52 M30 68 Q36 60 32 52`, 2) +
-        P(`M46 40 C42 22 52 10 68 14 C64 20 64 30 64 38 Z`, "#ffcf4d", 3) + P(`M46 64 C40 80 48 94 64 90 C60 82 60 72 60 64 Z`, "#ffcf4d", 3) +
-        P(b, "#ff6b6b") + i.g + P(pec(66, 59, 10), "#ffcf4d", 2.6) + crown(CROWN_X, 37, 18) + sparkle(86, 22, 4.5, "#fff3b8") + sparkle(14, 18, 3.6, "#fff3b8") + face(73, 48), k, i.defs); },
+    "Royal Fish": (k) => { const b = body(36, 86, 52, 34, 0.22), RY = "#e8a62a", ED = "#fff0b0";
+      const tl = finE(fan(40, 52, 32, 38), "#ffcf4d", ED, 6, rays(40, 52, [[10, 22], [8, 34], [7, 46], [7, 58], [8, 70], [10, 82]], RY));
+      const df = finE(`M46 40 C42 22 52 10 68 14 C64 20 64 30 64 38 Z`, "#ffcf4d", ED, 5, rays(56, 38, [[52, 14], [58, 13], [64, 16]], RY));
+      const af = finE(`M46 64 C40 80 48 94 64 90 C60 82 60 72 60 64 Z`, "#ffcf4d", ED, 5, rays(54, 66, [[50, 88], [56, 90], [61, 87]], RY));
+      const pf = finE(pec(66, 59, 10), "#ffcf4d", ED, 4, rays(66, 59, [[57, 68], [56, 65]], RY), 2.6);
+      return build(k, [tl, df, af], b, "#ff6b6b", D(`M30 62 Q60 72 92 58 L92 90 L30 90 Z`, "#ff9a8f") + scales(42, 66, 34, 66, 3.8, "#e24f55", 1.3) + gill(70, 38, 64, "#e24f55", 2.2), [pf],
+        sface(74, 47, 85, 54, 1.05), crown(CROWN_X, 37, 18) + sparkle(86, 22, 4.5, "#fff3b8") + sparkle(14, 18, 3.6, "#fff3b8")); },
     // the top fish: long veil fins in lilac, gold sparkle tips, gold stars on a cream body
     "Starlight Fish": (k) => { const b = body(38, 86, 50, 30, 0.2), i = inside(b, star(52, 44, 4.4, "#ffd45e") + star(62, 56, 3.2, "#ffd45e") + star(46, 56, 2.6, "#ffd45e") + D(`M30 60 Q60 70 92 56 L92 90 L30 90 Z`, "#fff1cf"));
       const veil = `M42 44 C32 32 22 26 12 26 C16 32 14 37 19 41 C12 45 12 49 17 52 C12 55 12 59 19 63 C14 67 16 72 12 78 C22 78 32 72 42 58 Z`;
@@ -341,6 +344,150 @@
   };
 
   const CROWN_X = 61;
+  // ---------- round 6 (Mr. Picky x2, 2026-12-26): every sea friend drawn to the cupcakes' level of detail ----------
+  // Still the flat house style (flat fills, one brown outline, no gradients or glow), but rich: fin rays and fin edges in a
+  // second tone, flat scallop scales, each species' own markings, a gill line, an eye with a highlight and a mouth to suit.
+  const eye = (x, y, s = 1) => dot(x, y, 3.7 * s) + `<circle cx="${f(x + 1.3 * s)}" cy="${f(y - 1.4 * s)}" r="${f(1.25 * s)}" fill="#fff"/><circle cx="${f(x - 1.1 * s)}" cy="${f(y + 1.5 * s)}" r="${f(0.55 * s)}" fill="#fff"/>`;
+  // the side face: an eye with its highlight, a cheek under it, and the fish's own mouth at the snout (mx, my)
+  function sface(ex, ey, mx, my, s = 1, mouth = "smile") {
+    const m = mouth === "o" ? `<ellipse cx="${f(mx)}" cy="${f(my)}" rx="${f(2 * s)}" ry="${f(2.4 * s)}" fill="#e2766c" stroke="${O}" stroke-width="2"/>`
+      : mouth === "pout" ? P(`M${f(mx - 2.6 * s)} ${f(my - 2.4 * s)} Q${f(mx + 2.2 * s)} ${f(my - 3 * s)} ${f(mx + 2.4 * s)} ${f(my)} Q${f(mx + 2.2 * s)} ${f(my + 3 * s)} ${f(mx - 2.6 * s)} ${f(my + 2.4 * s)} Q${f(mx - 0.6 * s)} ${f(my)} ${f(mx - 2.6 * s)} ${f(my - 2.4 * s)} Z`, "#f29a8a", 2)
+      : mouth === "w" ? wmouth(mx, my, 6.5 * s)
+      : L(`M${f(mx - 3 * s)} ${f(my - 0.6 * s)} Q${f(mx)} ${f(my + 2.8 * s)} ${f(mx + 2.6 * s)} ${f(my - 1.6 * s)}`, 2.4);
+    return eye(ex, ey, s) + cheek(ex - 3.4 * s, ey + 7 * s, 4.4 * s) + m;
+  }
+  // the front face (starfish, jellyfish, turtle look at you): two eyes with highlights, cheeks, a smile
+  const fface = (cx, y, g = 9, s = 1) => eye(cx - g, y, s) + eye(cx + g, y, s) + cheek(cx - g - 4.6 * s, y + 6.4 * s, 4.4 * s) + cheek(cx + g + 4.6 * s, y + 6.4 * s, 4.4 * s) + smile(cx, y + 3.4 * s, 6 * s);
+  // a gill line: a soft arc just behind the head
+  const gill = (x, y0, y1, col, w = 2) => A(`M${f(x)} ${f(y0)} Q${f(x - 5.5)} ${f((y0 + y1) / 2)} ${f(x)} ${f(y1)}`, col, w);
+  // flat scallop scales, in rows, each one a little arc that opens toward the tail; drawn inside the body's clip
+  function scales(x0, x1, y0, y1, r, col, w = 1.4) {
+    let d = "", row = 0;
+    for (let y = y0; y <= y1; y += r * 1.5, row++) for (let x = x0 + (row % 2) * r; x <= x1; x += r * 2) d += `M${f(x + r * 0.2)} ${f(y - r)} Q${f(x - r * 0.95)} ${f(y)} ${f(x + r * 0.2)} ${f(y + r)} `;
+    return A(d, col, w);
+  }
+  // fin rays fanning from one point (x, y) out to a list of points
+  const rays = (x, y, pts, col, w = 1.3) => A(pts.map(([px, py]) => `M${f(x)} ${f(y)} L${f(px)} ${f(py)}`).join(" "), col, w);
+  // a fin: its fill, a second-tone edge band and rays (all clipped inside), then its outline
+  const finE = (d, fill, edge, ew, ray = "", w = 3) => { const i = inside(d, ray + `<path d="${d}" fill="none" stroke="${edge}" style="stroke-width:${ew}"/>`); return { defs: i.defs, g: P(d, fill, w) + i.g }; };
+  const g2 = (...parts) => ({ defs: parts.map((p) => p.defs || "").join(""), g: parts.map((p) => (typeof p === "string" ? p : p.g)).join("") });
+  const T2 = (d, w, fill) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w + 5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round"/>`;
+
+  // a whole fish from parts: back pieces (fins behind the body), the body (fill + clipped detail), front pieces, the face
+  function build(k, back, bodyD, bodyFill, detail, front, faceSvg, top = "") {
+    const bi = inside(bodyD, detail), all = g2(...back, { defs: bi.defs, g: P(bodyD, bodyFill) + bi.g }, ...front);
+    return svg(all.g + faceSvg + top, k, all.defs);
+  }
+
+  Object.assign(fish, {
+    // CLOWNFISH: orange, three white bands each edged in brown, every fin tipped in a dark second tone with rays
+    "Clownfish": (k) => { const b = `M22 52 C24 37 39 29 56 29 C73 29 85 40 87 52 C85 64 73 75 56 75 C39 75 24 67 22 52 Z`;
+      const TIP = "#8b5a42", RY = "#e2671c";
+      const band = (x, w, bl) => `<path d="M${x} 20 Q${x + bl} 52 ${x} 84 L${x + w} 84 Q${x + w + bl} 52 ${x + w} 20 Z" fill="#fffaf3" stroke="${O}" stroke-width="3"/>`;
+      const tl = finE(`M26 50 C18 38 10 34 4 36 C7 44 7 48 8 52 C7 56 7 60 4 68 C10 70 18 66 26 54 Z`, "#ff8a3d", TIP, 5, rays(26, 52, [[6, 38], [5, 46], [5, 52], [5, 58], [6, 66]], RY));
+      const d1 = finE(`M40 33 C40 24 46 18 54 18 C56 22 58 26 60 30 Z`, "#ff8a3d", TIP, 5, rays(50, 32, [[44, 20], [50, 18], [56, 21]], RY));
+      const d2 = finE(`M58 30 C60 22 68 19 74 22 C74 27 74 31 74 35 Z`, "#ff8a3d", TIP, 5, rays(66, 33, [[62, 22], [68, 20], [73, 25]], RY));
+      const af = finE(`M44 72 C44 80 50 85 58 84 C58 80 58 76 57 72 Z`, "#ff8a3d", TIP, 4.4, rays(51, 72, [[48, 82], [54, 84]], RY));
+      const pf = finE(pec(60, 59, 11), "#ff8a3d", TIP, 4, rays(60, 59, [[52, 69], [50, 65]], RY), 2.6);
+      return build(k, [tl, d1, d2, af], b, "#ff8a3d", D(`M18 62 Q56 80 92 60 L92 90 L18 90 Z`, "#ffa95c") + band(64, 8, 5) + band(44, 8, 3) + band(27, 6, 1.5), [pf], sface(75, 46, 86, 54)); },
+
+    // GOLDFISH: the fancy fantail Jaime chose, now with flat scales, a gill, a double tail with pale tips and rays, a pout
+    "Goldfish": (k) => { const b = `M30 54 C30 39 44 31 58 31 C72 31 82 41 82 54 C82 67 72 76 58 76 C44 76 30 69 30 54 Z`, RY = "#f0882c";
+      const back2 = finE(`M34 53 C26 42 20 36 12 36 C14 42 16 46 19 50 C15 52 14 55 15 58 C20 58 24 58 27 59 C22 64 19 70 18 76 C26 76 30 68 34 58 Z`, "#ff9e45", "#ffd9a0", 4);
+      const tl = finE(`M34 51 C26 38 16 32 6 34 C8 41 12 45 17 48 C11 50 9 54 10 58 C14 57 18 57 21 58 C15 63 11 69 8 76 C18 78 28 70 34 58 Z`, "#ffb45e", "#ffe6b8", 6, rays(33, 54, [[9, 36], [13, 46], [11, 55], [12, 66], [10, 74]], RY));
+      const df = finE(`M64 34 C62 23 53 16 42 15 C44 22 43 30 40 37 Z`, "#ffb45e", "#ffe6b8", 5, rays(56, 36, [[44, 17], [50, 18], [57, 22], [61, 27]], RY));
+      const af = finE(`M52 74 C50 81 45 85 38 86 C40 82 40 78 41 73 Z`, "#ffb45e", "#ffe6b8", 4, rays(48, 74, [[40, 84], [44, 83]], RY), 2.6);
+      const pf = finE(pec(62, 63, 11), "#ffb45e", "#ffe6b8", 4, rays(62, 63, [[53, 72], [52, 69]], RY), 2.6);
+      return build(k, [back2, tl, df, af], b, "#ff8f3a", D(`M26 66 Q56 78 86 62 L86 90 L26 90 Z`, "#ffc98a") + scales(36, 62, 38, 70, 4.2, "#ef7424") + gill(68, 40, 66, "#ef7424", 2.2), [pf], sface(72, 49, 82, 56, 1.05, "pout")); },
+
+    // PUFFERFISH: a round puffed body, spines in two tones, brown back spots, cream belly, small rayed fins, a little "o"
+    "Pufferfish": (k) => { let sp = ""; for (let i = 0; i < 17; i++) { const a = -Math.PI * 0.97 + i * (Math.PI * 1.94 / 16), x = 54 + Math.cos(a) * 29, y = 52 + Math.sin(a) * 27;
+        sp += P(`M${f(x + Math.cos(a + 1.6) * 3.2)} ${f(y + Math.sin(a + 1.6) * 3.2)} L${f(54 + Math.cos(a) * 37)} ${f(52 + Math.sin(a) * 35)} L${f(x + Math.cos(a - 1.6) * 3.2)} ${f(y + Math.sin(a - 1.6) * 3.2)} Z`, i % 2 ? "#fff0bd" : "#ffe08a", 2.4); }
+      const b = `M25 52 C25 30 40 24 54 24 C72 24 84 34 84 52 C84 70 72 80 54 80 C38 80 25 72 25 52 Z`, RY = "#e69a2a";
+      const tl = finE(fan(28, 52, 14, 13), "#ffc24d", "#ffe7a6", 4, rays(28, 52, [[16, 42], [15, 52], [16, 62]], RY));
+      const df = finE(`M58 26 C57 19 52 15 46 15 C47 19 47 23 46 27 Z`, "#ffc24d", "#ffe7a6", 3.6, rays(53, 26, [[48, 17], [52, 16]], RY), 2.4);
+      const pf = finE(pec(57, 57, 11), "#ffc24d", "#ffe7a6", 3.6, rays(57, 57, [[48, 66], [47, 63]], RY), 2.6);
+      const spots = [[40, 36, 2.6], [50, 32, 2.2], [60, 34, 2.4], [34, 46, 2.2], [46, 42, 2], [66, 40, 1.8], [56, 44, 1.6], [38, 56, 1.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c98a3c"/>`).join("");
+      return build(k, [{ g: sp }, tl, df], b, "#ffd75e", D(`M22 62 Q54 76 88 60 L88 90 L22 90 Z`, "#fff6d6") + spots + gill(64, 48, 64, "#e6b040"), [pf], sface(70, 46, 82, 54, 1.05, "o")); },
+
+    // BETTA: a small rose body with flat scales; the veil tail, back and belly fins in two layers (deep rose under pale pink),
+    // rays all through, pale frilled edges
+    "Betta": (k) => { const b = body(40, 86, 50, 28, 0.2), RY = "#d9507f";
+      const tlD = `M44 46 C34 30 22 22 8 22 C12 32 10 40 4 50 C10 60 12 70 8 80 C22 80 34 72 44 56 Z`;
+      const tl0 = finE(`M44 44 C34 26 20 16 4 16 C9 28 6 38 1 50 C6 62 9 72 4 84 C20 84 34 74 44 58 Z`, "#e45d8c", "#ffd0df", 5);
+      const tl = finE(tlD, "#ff8fb3", "#ffe3ec", 9, rays(44, 51, [[10, 24], [8, 34], [6, 44], [5, 52], [6, 60], [8, 70], [10, 78]], RY));
+      const df0 = finE(`M65 39 C60 26 50 14 32 10 C37 20 41 31 48 45 Z`, "#e45d8c", "#ffd0df", 5);
+      const df = finE(`M63 39.5 C59 29 50 20 35 16 C39 24 43 33 49 45 Z`, "#ff8fb3", "#ffe3ec", 7, rays(58, 42, [[38, 18], [44, 22], [50, 26], [56, 30]], RY));
+      const af0 = finE(`M65 61 C61 75 50 86 28 94 C33 84 40 70 47 55 Z`, "#e45d8c", "#ffd0df", 5);
+      const af = finE(`M63 60.5 C60 72 50 82 31 88 C35 80 41 68 48 55 Z`, "#ff8fb3", "#ffe3ec", 7, rays(58, 58, [[34, 86], [40, 80], [47, 72], [54, 66]], RY));
+      const vf = P(`M70 60 C69 68 66 76 61 83 C62 75 63 68 65 61 Z`, "#ffe3ec", 2.2);
+      const pf = finE(pec(70, 54, 8), "#ffd0df", "#ffe3ec", 3, "", 2.4);
+      return build(k, [tl0, tl, df0, df, af0, af], b, "#f7799f", D(`M36 58 Q60 66 92 54 L92 80 L36 80 Z`, "#ff9cb9") + scales(46, 68, 40, 60, 3.4, "#e0507f", 1.2) + gill(70, 41, 58, "#e0507f"), [{ g: vf }, pf], sface(76, 45, 85, 51, 0.95)); },
+
+    // SEA TURTLE, side-on and swimming: a high domed shell of plates with a pale rim, a cream belly, patterned flippers and an
+    // upright face at the front (Jaime: the top-down one's face read upside down)
+    "Sea Turtle": (k) => {
+      const shell = `M16 54 C16 34 32 22 50 22 C68 22 80 34 82 50 C70 56 30 58 16 54 Z`;
+      const belly = `M18 53 C32 59 68 58 82 50 C81 58 68 64 50 64 C34 64 22 60 18 53 Z`;
+      const head = `M76 46 C79 37 92 36 96 45 C99 54 92 61 83 59 C78 58 75 53 76 46 Z`;
+      const ff = `M60 58 C68 64 78 74 92 77 C89 70 80 60 70 55 Z`, bf = `M28 58 C24 64 16 68 8 68 C12 61 20 57 27 55 Z`, tail = `M17 52 L9 55 L17 57 Z`;
+      const skin = "#a5e0a0", patch = "#7cc98a";
+      const plates = `<path d="M50 24 L50 34 M36 28 L40 37 M64 28 L60 37 M40 37 L60 37 L64 48 M40 37 L36 48 M50 37 L50 52 M24 40 L36 48 L50 52 L64 48 L76 41" fill="none" stroke="#2f7f58" style="stroke-width:2"/>` +
+        D(`M18 50 Q50 58 82 48 L82 60 L18 60 Z`, "#8fd6a6") + A(`M26 52 L28 56 M36 54 L37 58 M46 55 L46 59 M56 55 L56 59 M66 53 L65 57 M74 51 L73 55`, "#2f7f58", 1.6);
+      const fpat = (pts) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${patch}"/>`).join("");
+      const ffI = inside(ff, fpat([[68, 60, 2.2], [76, 66, 2], [84, 72, 1.8]]) + A(`M64 59 L88 75`, "#7cc98a", 1.2)), bfI = inside(bf, fpat([[20, 62, 1.8], [13, 66, 1.4]]));
+      const hI = inside(head, fpat([[80, 40, 1.8], [80, 54, 1.6], [92, 56, 1.4]]));
+      const sI = inside(shell, plates), beI = inside(belly, A(`M30 58 Q50 63 72 57`, "#c4e6b8", 1.6));
+      return svg(P(tail, skin, 2.6) + P(bf, skin) + bfI.g + P(belly, "#e4f5d4") + beI.g + P(shell, "#4fae7c") + sI.g + P(head, skin) + hI.g + P(ff, skin) + ffI.g +
+        sface(87, 45, 95, 51, 0.95), k, ffI.defs + bfI.defs + hI.defs + sI.defs + beI.defs); },
+
+    // JELLYFISH: a spotty bell with a scalloped hem in a second tone, frilly oral arms in the middle, fine trailing tentacles
+    "Jellyfish": (k) => { const bell = `M20 50 C20 32 34 20 50 20 C66 20 80 32 80 50 C80 56 77 60 74 60 C71 64 66 64 63 60 C60 64 54 64 50 60 C46 64 40 64 37 60 C34 64 29 64 26 60 C23 60 20 56 20 50 Z`;
+      const fine = [26, 74].map((x, j) => A(`M${x} 60 C${x + (j ? 4 : -4)} 70 ${x + (j ? -3 : 3)} 80 ${x + (j ? 3 : -3)} 94`, "#ff9fc0", 1.6)).join("");
+      const arm = (x, c, s) => P(`M${x - 4} 60 C${x - 9} 70 ${x + 2} 76 ${x - 4} 86 C${x - 7} 92 ${x} 96 ${x + 3 * s} 98 C${x + 6} 92 ${x + 1} 88 ${x + 5} 82 C${x + 9} 74 ${x} 68 ${x + 4} 60 Z`, c, 2.6) + A(`M${x} 62 C${x - 3} 70 ${x + 3} 78 ${x} 88`, "#ff9fc0", 1.3);
+      const i = inside(bell, `<circle cx="34" cy="31" r="4" fill="#ffd3e2"/><circle cx="50" cy="26" r="3.2" fill="#ffd3e2"/><circle cx="66" cy="31" r="4" fill="#ffd3e2"/><circle cx="26" cy="44" r="2.6" fill="#ffd3e2"/><circle cx="74" cy="44" r="2.6" fill="#ffd3e2"/><circle cx="42" cy="22" r="1.6" fill="#ffe6ee"/><circle cx="58" cy="22" r="1.6" fill="#ffe6ee"/>` +
+        D(`M16 52 Q50 46 84 52 L84 66 L16 66 Z`, "#ff9fc0") + A(`M20 52 Q50 46.5 80 52`, "#fff3d6", 2.6));
+      return svg(fine + arm(36, "#ffd3e2", -1) + arm(50, "#fff3d6", 1) + arm(64, "#ffd3e2", 1) + P(bell, "#ffb3cf") + i.g + fface(50, 38, 9), k, i.defs); },
+
+    // WHALE: side-on, a darker back and a cream grooved belly, a fluke with a notch line, a two-tone flipper, a long smile, a spout of drops
+    "Whale": (k) => whale6(k, { body: "#5b80dc", back: "#4a6cc6", spout: true }),
+    // WHALE SHARK: the same gentle shape in blue-grey, a checker of pale spots and stripes, three gill slits, a wide smile
+    "Whale Shark": (k) => whale6(k, { body: "#7f95c4", back: "#6c82b2", shark: true }),
+
+    // KOI (kohaku, Jaime's pick): white with red patches, flat scales all over, whiskers, long rayed fins with pale edges
+    "Koi": (k) => koi6(k, { body: "#fffaf3", scale: "#ead6cc", patchC: "#f2604a", patchS: "#d9493a", fin: "#fff6ef", edge: "#ffffff", ray: "#f0cfc4",
+      patches: [`M58 30 L84 30 C84 38 81 42 76 42.5 C72 43 69 41 66 42 C62 43 59 41 58 38 Z`, `M30 30 L54 30 C56 36 55 42 51 46 C47 50 46 55 41 58 C37 60 33 58 31 54 C29 50 31 46 30 42 Z`, `M21 47 C23 44 27 44 28 47 C29 51 26 55 22 55 Z`] }),
+    // GOLDEN KOI: gold with orange fin tips and amber scales, his little crown back on (Jaime), and flat sparkles
+    "Golden Koi": (k) => koi6(k, { body: "#ffd45e", scale: "#f2ad2c", patchC: "#ffe9a0", belly: true, fin: "#ffc86a", edge: "#ff9f3a", ray: "#f29a3a",
+      top: crown(62, 37, 16, "#fff3b8") + sparkle(26, 22, 4.4, "#fff3b8") + sparkle(90, 74, 3.4, "#fff3b8") + sparkle(86, 22, 2.8, "#fff3b8") }),
+  });
+  // koi: long body, forked flowing tail, long low back fin, whiskers at the snout
+  function koi6(k, c) {
+    const b = `M18 52 C22 40 40 34 56 34 C72 34 82 42 87 52 C82 62 72 70 56 70 C40 70 22 64 18 52 Z`;
+    const tl = finE(`M22 50 C14 40 8 32 2 32 C4 42 5 47 8 52 C5 57 4 62 2 72 C8 72 14 64 22 54 Z`, c.fin, c.edge, 5, rays(21, 52, [[4, 35], [5, 44], [6, 52], [5, 60], [4, 69]], c.ray));
+    const df = finE(`M60 36 C56 28 46 24 30 25 C33 30 33 35 28 40 Z`, c.fin, c.edge, 4.4, rays(52, 37, [[34, 27], [40, 27], [46, 28], [53, 31]], c.ray));
+    const pf = finE(pec(62, 66, 12), c.fin, c.edge, 4, rays(62, 66, [[52, 77], [51, 73], [55, 78]], c.ray), 3);
+    const pf2 = finE(pec(68, 63, 10), c.fin, c.edge, 4, rays(68, 63, [[59, 72], [60, 74]], c.ray), 3);
+    const af = finE(`M36 66 C34 72 30 75 25 75 C27 71 27 68 27 65 Z`, c.fin, c.edge, 3.6, "", 2.6);
+    const patches = (c.patches || []).map((d) => D(d, c.patchC)).join("");
+    const detail = (c.belly ? D(`M14 62 Q54 72 90 58 L90 90 L14 90 Z`, c.patchC) : patches) + scales(24, 66, 38, 68, 3.6, c.scale, 1.3) + gill(72, 41, 62, c.scale, 2);
+    const whisk = A(`M86 54 C89 58 88 62 85 64 M84 55 C86 60 84 63 81 64`, "#c9a080", 1.6);
+    return build(k, [tl, df, af, pf], b, c.body, detail, [pf2, { g: whisk }], sface(76, 47, 86, 52, 1, "pout"), c.top || "");
+  }
+  // whale and whale shark: drawn facing left, turned to face right like every other friend; the face goes on after the turn
+  function whale6(k, o) {
+    const b = `M8 56 C8 38 24 30 42 30 C60 30 70 40 76 50 C80 44 84 38 88 34 C92 31 96 34 94 38 L88 48 C92 46 96 48 95 52 C88 60 80 62 74 62 C66 72 52 78 38 78 C20 78 8 70 8 56 Z`;
+    const marks = o.shark ? [[30, 40], [40, 36], [50, 38], [36, 47], [46, 45], [56, 44], [26, 50], [62, 38], [52, 51], [66, 46], [20, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9" fill="#eef4ff"/>`).join("") +
+        A(`M14 48 Q40 40 70 46 M18 56 Q42 50 72 54`, "#eef4ff", 1.4) + A(`M20 44 Q17 50 20 56 M25 43 Q22 50 25 57 M30 42 Q27 50 30 58`, "#4d5f88", 1.8)
+      : "";
+    const i = inside(b, D(`M0 0 L100 0 L100 40 Q60 36 30 36 Q12 38 0 48 Z`, o.back) + D(`M4 60 Q38 74 72 60 L72 92 L4 92 Z`, "#fff3dc") +
+      A(`M18 66 L19.5 72 M25 68.5 L26 75 M32 70 L32.5 77 M39 70.5 L39 77 M46 70 L45.5 76 M53 68.5 L52 74`, "#e2c79e", 1.5) + marks + A(`M85 39 L89 47 M88 50 L94 50`, "#3f5ea8", 1.4));
+    const flip = finE(`M50 63 C53 71 59 75 65 74 C61 70 60 66 60 61 Z`, o.body, "#9db8f2", 3.6, "", 3);
+    const drops = o.spout ? [[40, 13, 3.6], [32, 18, 2.8], [48, 18, 2.8]].map(([x, y, r]) => P(`M${x} ${y - r * 1.6} C${x + r} ${y - r * 0.2} ${x + r} ${y + r} ${x} ${y + r} C${x - r} ${y + r} ${x - r} ${y - r * 0.2} ${x} ${y - r * 1.6} Z`, "#d8f4ff", 2.6)).join("") + L("M40 27 L40 21", 2.6) : "";
+    const turned = `<g transform="translate(100 0) scale(-1 1)">${drops}${P(b, o.body)}${i.g}${flip.g}</g>`;
+    const smile6 = L(o.shark ? `M80 55 Q88 60 94 54` : `M78 56 Q86 60 92 55`, 2.4);
+    return svg(turned + eye(72, 47, 1.05) + cheek(68.5, 54.5, 4.6) + smile6, k, i.defs + flip.defs);
+  }
   // the chain, level 1 ("2") to level 14 ("16384")
   // round 5 (Mr. Picky, 2026-12-26): the Sea Friends line-up (names in themes.js), back to side views built on the old set Jaime chose
   // (fantail Goldfish, kohaku Koi, the all-colour fantail Rainbow Fish); the starfish and turtle are the Little Lagoons ones
