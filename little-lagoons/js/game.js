@@ -220,7 +220,7 @@
   function sizeBoard() {
     if (!P) return;
     const wrap = $("#board-wrap");
-    const gap = 3, pad = 16;
+    const gap = 3, pad = 16 + 26;   // (+26: room for the sandy shore drawn round the board, so it never runs off the screen)
     const cw = (wrap.clientWidth - pad - gap * (P.w - 1)) / P.w;
     const ch = (wrap.clientHeight - pad - gap * (P.h - 1)) / P.h;
     const max = parseFloat(getComputedStyle(wrap).getPropertyValue("--cell-max")) || 84;   // bigger on tablets (css)

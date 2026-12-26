@@ -38,7 +38,7 @@
 
   // a little sailboat bobbing out on the water (glow-up 2026-12-25), soft like the rest of the view
   const boat =
-    `<svg class="hz-bob" style="left:5vw;top:calc(var(--hz) + 3vh);width:46px;height:40px;--dy:3px;--t:4.6s" viewBox="0 0 46 40">` +
+    `<svg class="hz-bob hz-boat" style="left:5vw;top:calc(var(--hz) + 3vh);width:46px;height:40px;--dy:3px;--t:4.6s" viewBox="0 0 46 40">` +
     `<g stroke="#9a7660" stroke-width="2" stroke-linejoin="round" opacity=".8">` +
     `<path d="M22 4 V29" fill="none"/><path d="M24 6 C32 12 36 20 37 27 H24 Z" fill="#fffaf0"/><path d="M20 9 C15 14 12 21 11 27 H20 Z" fill="#ffd9c8"/>` +
     `<path d="M5 29 H41 C39 35 34 37 23 37 C12 37 7 35 5 29 Z" fill="#f4a58a"/></g>` +
