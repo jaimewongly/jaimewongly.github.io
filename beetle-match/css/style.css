@@ -136,7 +136,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card.walk .legs i { animation: leg .12s ease-in-out infinite alternate; }
 .card.walk .legs i:nth-child(even) { animation-delay: .06s; }
 .card.walk .cover { animation: waddle .24s ease-in-out infinite; }
-.card.wiggle .cover { animation: rustle .2s ease-in-out 3; }
+.card.wiggle .cover { animation: rustle .2s ease-in-out 2; }
 .card.landed .cover { animation: drop .24s ease-out; }
 #below { padding-top: 2px; }
 .controls { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 12px; }

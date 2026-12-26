@@ -484,14 +484,14 @@
     if (slow && ea && eb) {
       [ea, eb].forEach((n) => n.classList.add("wiggle"));
       SND.rustle(); SND.buzz("light");
-      await wait(600);
+      await wait(400);
       if (t !== token) return;
       [ea, eb].forEach((n) => { n.classList.remove("wiggle"); n.classList.add("walk"); });
       const [ax, ay] = spotXY(sa), [bx, by] = spotXY(sb), dx = bx - ax, dy = by - ay;
       // each walks a gentle curve, one on each side of the straight line, so they never hide each other
       const len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, bend = Math.min(cell * 0.7, len * 0.35);
       const path = (sx, sy, bnd) => [0, 0.25, 0.5, 0.75, 1].map((p) => ({ transform: `translate(${(sx * p + nx * bnd * Math.sin(p * Math.PI)).toFixed(1)}px, ${(sy * p + ny * bnd * Math.sin(p * Math.PI)).toFixed(1)}px)` }));
-      const dur = Math.min(1470, 870 + len * 1.47); // about 2/3 of the first version: it happens often, so it never keeps you waiting
+      const dur = Math.min(950, 560 + len * 0.95); // about 2/3 of the last version (Jaime, 2026-12-25): quick enough not to drag, still easy to follow
       SND.scuttle(dur / 1000);
       const an = [ea.animate(path(dx, dy, bend), { duration: dur, easing: "ease-in-out", fill: "forwards" }), eb.animate(path(-dx, -dy, bend), { duration: dur, easing: "ease-in-out", fill: "forwards" })];
       await Promise.all(an.map((x) => x.finished.catch(() => {})));
