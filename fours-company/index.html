@@ -30,7 +30,7 @@
     .hf .hf-dots b { border: 2px solid #7a4e32; box-sizing: border-box; }
     @keyframes hf-swap { 0%, 22% { transform: rotate(-8deg); } 28%, 47% { transform: rotate(82deg); } 53%, 72% { transform: rotate(172deg); } 78%, 97% { transform: rotate(262deg); } 100% { transform: rotate(352deg); } }
   </style>
-  <link rel="stylesheet" href="style.css?v=20261225jazz3">
+  <link rel="stylesheet" href="style.css?v=20261227band">
 </head>
 <body>
   <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -40,7 +40,7 @@
       <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
     </button><button class="icon-btn hf-btn" id="helpBtn" aria-label="How to play">?</button></div>
       <h1 class="hf-plate" id="logo"><span class="hf-name">Four's Company</span><span class="hf-tag">a cozy word-grouping puzzle</span><span class="hf-orn" aria-hidden="true"><span class="logo-dots hf-dots"><b></b><b></b><b></b><b></b></span></span></h1>
-      <div class="hf-side hf-r"><button class="icon-btn hf-btn" id="soundBtn" aria-label="Sound on or off"></button></div>
+      <div class="hf-side hf-r"><button class="icon-btn hf-btn" id="musicBtn" aria-label="Music on or off"></button><button class="icon-btn hf-btn" id="soundBtn" aria-label="Sound on or off"></button></div>
     </header>
 
   <main>
@@ -217,8 +217,14 @@
         <!-- Lenteja, in her heart glasses, tapping along -->
         <g class="st-friend"><g class="st-bob">
           <ellipse cx="200" cy="170" rx="30" ry="4" fill="#4b2a1c" opacity=".25" stroke="none"/>
-          <image href="img/lenteja.svg" x="158" y="48" width="84" height="117.6"/>
+          <g class="st-sing"><image href="img/lenteja.svg" x="158" y="48" width="84" height="117.6"/></g>
         </g></g>
+        <!-- while Lenteja sings (music.js), little notes float up from her -->
+        <g class="st-vox" fill="#f3c766" stroke-width="1.4">
+          <g class="st-vn v1"><g transform="translate(176 58) scale(.72)"><path d="M4 0 L4 -17 L11 -14 L11 -10 L4 -12.5" fill="none" stroke-width="2"/><ellipse cx="0" cy="0" rx="4.8" ry="3.6" transform="rotate(-20)"/></g></g>
+          <g class="st-vn v2"><g transform="translate(222 52) scale(.72)"><path d="M4 0 L4 -17 L11 -14 L11 -10 L4 -12.5" fill="none" stroke-width="2"/><ellipse cx="0" cy="0" rx="4.8" ry="3.6" transform="rotate(-20)"/></g></g>
+          <g class="st-vn v3"><g transform="translate(198 44) scale(.72)"><path d="M4 0 L4 -17 L11 -14 L11 -10 L4 -12.5" fill="none" stroke-width="2"/><ellipse cx="0" cy="0" rx="4.8" ry="3.6" transform="rotate(-20)"/></g></g>
+        </g>
 
         <!-- music notes that drift up from the band -->
         <g class="st-notes" fill="#f3c766" stroke-width="1.6">
@@ -258,7 +264,8 @@
   <script src="../house/js/house-icons.js?v=20261224"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="winsound.js?v=20261222jazz"></script>
-  <script src="game.js?v=20261225jazz2"></script>
+  <script src="music.js?v=20261227band"></script>
+  <script src="game.js?v=20261227band"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

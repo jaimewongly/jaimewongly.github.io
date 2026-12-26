@@ -19,6 +19,7 @@
     share: $("shareBtn"), again: $("againBtn"), more: $("moreBtn"),
     toast: $("toast"), help: $("help"), helpBtn: $("helpBtn"), helpClose: $("helpClose"), helpOk: $("helpOk"),
     sound: $("soundBtn"),
+    music: $("musicBtn"),
   };
 
   let puzzles = [];
@@ -231,7 +232,7 @@
     // Card Riffle: a quick riffle, like shuffling cards
     shuffle: () => lab("shuffle", (v) => { for (let i = 0; i < 7; i++) v.noise({ at: i * 0.028, f: 2200 + (i % 3) * 500, dur: 0.025, vol: 0.09, q: 2, attack: 0.001 }); }),
     // Click Together: four tiles snap into a row (from C5), then a celesta ting (G6)
-    right: () => lab("right", (v) => { [0, 0.06, 0.12, 0.18].forEach((at, i) => v.bell({ at, f: 523.25 * (1 + i * 0.12), vol: 0.06, parts: MARIMBA, wet: 0.05 })); v.bell({ at: 0.28, f: 1567.98, vol: 0.05, parts: CELESTA, wet: 0.4 }); }),
+    right: () => (window.FOURS_MUSIC && FOURS_MUSIC.duck(), lab("right", (v) => { [0, 0.06, 0.12, 0.18].forEach((at, i) => v.bell({ at, f: 523.25 * (1 + i * 0.12), vol: 0.06, parts: MARIMBA, wet: 0.05 })); v.bell({ at: 0.28, f: 1567.98, vol: 0.05, parts: CELESTA, wet: 0.4 }); })),   // the band dips under it (music.js)
     // Soft Boop (a house sound): a round little "boop" going down
     wrong: () => lab("wrong", (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: "triangle", lp: 1800, attack: 0.01 })),
     // the win: "Jazz Club Ta-Da", Jaime's Sound Lab pick (winsound.js), played into the master so mute applies
@@ -239,6 +240,7 @@
       // the jazz ta-da's strong beats: the bass walk, the vibes run, the final chord, then the settle
       [["light", 0.05], ["light", 0.71], ["medium", 1.37], ["success", 1.9]].forEach(([k, at]) => buzz(k, at));
       if (!soundOn) return;
+      if (window.FOURS_MUSIC) FOURS_MUSIC.win();   // the band fades out under the ta-da and comes back after
       try {
         audio = audio || new (window.AudioContext || window.webkitAudioContext)();
         if (!out) { out = audio.createGain(); out.gain.value = VOLUME; outChain(audio, out); }
@@ -262,6 +264,14 @@
       ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'
       : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
     els.sound.setAttribute("aria-pressed", String(soundOn));
+    drawMusicBtn();
+  }
+  // the band's own switch (music.js): a pair of eighth notes, crossed out when off; with Sound off it's off too
+  function drawMusicBtn() {
+    if (!els.music) return;
+    const on = soundOn && (!window.FOURS_MUSIC || FOURS_MUSIC.isOn());
+    els.music.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>' + (on ? "" : '<path d="M4 4l16 16"/>') + "</svg>";
+    els.music.setAttribute("aria-pressed", String(on));
   }
 
   /* ---------------- Toast ---------------- */
@@ -843,6 +853,15 @@
     localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off");
     drawSoundBtn();
     if (soundOn) sfx.tap();
+    if (window.FOURS_MUSIC) FOURS_MUSIC.soundChanged(soundOn);
+  });
+  if (els.music) els.music.addEventListener("click", () => {
+    if (!window.FOURS_MUSIC) return;
+    const on = !(soundOn && FOURS_MUSIC.isOn());
+    if (on && !soundOn) { soundOn = true; localStorage.setItem(SOUND_KEY, "on"); }   // music on brings the sound back too
+    FOURS_MUSIC.setOn(on);
+    drawSoundBtn();
+    if (on) FOURS_MUSIC.soundChanged(true);
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !els.help.hidden) closeHelp();

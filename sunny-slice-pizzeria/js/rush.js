@@ -32,7 +32,7 @@ const BALL_GAP = 100, MAKER_ROW = 124;                                 // ...and
 const HELD_SEEN = 38, HELD_HIT = 52;                                   // a pizza in Lion's paws: how big it's drawn (its radius), and how far out a tap on it counts
 const TABLES = [360, 612, 864].map(x => ({ x, y: 426, w: 250, h: 264 }));
 const TOP_REACH = 60;                                                  // a near miss on a tub this far (about 30 px on a phone) still counts, when it's for a table with a pizza
-const TRASH = { x: 1082, y: 330, w: 64, h: 92 };
+const TRASH = { x: 1082, y: 330, w: 64, h: 92 }, TRASH_PAD = 22;           // (its taps reach TRASH_PAD past the bin: 44 pt and more on a small phone)
 // The warming rack, in the corner where the oven counter meets the dough counter: a little hot cupboard with
 // two bays where anything Lion carries can wait (rolled dough, a topped pizza, a baked one; not a burnt one).
 // Nothing changes on the rack: dough stays dough, and a baked pizza is out of the oven, so it never burns.
@@ -50,6 +50,9 @@ const DRINKS = { x: SX(434), y: SY(341), w: SK(132), h: SK(118) };
 const STICKS = { x: SX(566), y: SY(334), w: SK(132), h: SK(132) };
 const STICK_WIN = { x: SX(510), y: SY(320), w: SK(86), h: SK(50) };   // the breadstick oven's window
 const SIDE_PAD = 18;                                                   // how far past what's drawn a tap on them still counts
+// The plates of breadsticks stack on top of the breadstick oven (see draw: plate i sits at SY(290 - 13 i), SK(40) tall):
+// the top of a stack of n plates, and how far around the stack a tap still means the breadsticks
+const plateTop = (n) => SY(290 - (n - 1) * 13) - SK(20), PLATE_PAD = 14;
 
 const BAKE_TIMES = [7, 4.5, 2.5, 1.6]; // by Hotter Ovens level
 let SMOKE_AFTER = 5;                 // seconds after done: starts smoking (twice as long with the Oven Timer)
@@ -877,10 +880,21 @@ class RushScene extends Phaser.Scene {
       const p = o.pizzas.find(q => q.hit && inR(q.hit, 0));
       add(o, 2, () => p ? this.job('takeOut', { o, p }, p.hit.x - p.hit.w / 2 + 17, o.y - 4) : this.job('oven', { o }, o.x - 46, o.y - 90));
     }
-    if (inR(TRASH, 14)) add(TRASH, 2, () => this.job('trash', {}, TRASH.x, TRASH.y - 26));
+    if (inR(TRASH, TRASH_PAD)) add(TRASH, 2, () => this.job('trash', {}, TRASH.x, TRASH.y - 26));
     // the side counter: the drink machine, and the breadstick oven with its plates (the whole of each one)
     if (inR(DRINKS, SIDE_PAD)) add(DRINKS, 2, () => this.job('drink', {}, DRINKS.x, DRINKS.y));
-    if (this.hasSticks && inR(STICKS, SIDE_PAD)) add(STICKS, 2, () => this.job('sticks', {}, STICKS.x, STICKS.y));
+    // (2026-12-27, Jaime: "really hard to click the breadsticks because they're very near to the pizza machine".)
+    // The plates stack up on top of the breadstick oven, two and three of them reaching up in front of the
+    // bottom of the first pizza oven. So the breadstick oven's taps reach up to the top of its tallest stack,
+    // and a tap on the plates themselves (or just around them) always goes to the breadsticks, never the oven.
+    if (this.hasSticks) {
+      const top = Math.min(STICKS.y - STICKS.h / 2, plateTop(this.nPlates)), bot = STICKS.y + STICKS.h / 2;
+      const all = { x: STICKS.x, y: (top + bot) / 2, w: STICKS.w, h: bot - top };
+      const job = () => this.job('sticks', {}, STICKS.x, STICKS.y);
+      if (inR(all, SIDE_PAD)) add(all, 2, job);
+      const pl = { x: STICKS.x, y: (plateTop(this.nPlates) + STICKS.y - STICKS.h / 2) / 2, w: SK(64) + 2 * PLATE_PAD, h: STICKS.y - STICKS.h / 2 - plateTop(this.nPlates) + 2 * PLATE_PAD };
+      if (pl.h > 2 * PLATE_PAD && inR(pl, 0)) found.push({ d: 0, prio: 0, c: 0, make: job });
+    }
     // the warming rack: its two bays, and all the corner around them (up to the shelf, out to the screen's edge)
     if (x >= SIDE_X - 4 && y >= 170 && y < PASS.foot) {
       const k = x < PASS.x ? 0 : 1;
