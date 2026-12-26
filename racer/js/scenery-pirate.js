@@ -1356,12 +1356,23 @@ window.PIRATE = (() => {
       sun: SC.sunArt(H * 0.4 * DPR / 200), clouds: [0, 1, 2, 3].map((k) => { const cw = W * [0.1, 0.14, 0.17, 0.23][k]; return { img: SC.cloudArt(k % 2, cw * DPR / 240), w: cw }; }) };
   }
   const px = (v, DPR) => Math.round(v * DPR) / DPR;
-  let inCave = false;
+  let inCave = false, skyDark = 0;
+  // how deep in the treasure cave a spot is (0 out in the daylight, 1 deep inside), by distance, smoothstepped: it eases
+  // in over the first CAVE_IN road pieces and back out over the last CAVE_OUT before the exit (Jaime, round 3: the
+  // darkness used to lift all at once, "like a black screen is lifted"), so the light changes gently
+  const CAVE_IN = 40, CAVE_OUT = 72;   // top speed is about 55 pieces a second: ~0.7 s in, ~1.3 s out
+  function caveDepth(z) {
+    if (!TR || !TR.stretch || TR.stretch.cove == null) return 0;
+    const i = ((z % TR.LEN) + TR.LEN) % TR.LEN / TR.SEG, din = i - TR.stretch.cave, dout = TR.stretch.cove - i;
+    if (din <= 0 || dout <= 0) return 0;
+    const p = clamp(Math.min(din / CAVE_IN, dout / CAVE_OUT), 0, 1);
+    return p * p * (3 - 2 * p);
+  }
   function drawSky(g, W, H, horizon, skyX, t, DPR) {
     now = performance.now() / 1000; DPRn = DPR;
     if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
     const R = window.__racer, me = R && R.player && R.player();
-    if (me && TR) { const s = TR.at(me.z); alt += (s.alt - alt) * 0.05; inCave = s.zone === "cave" && TR.at(me.z + 2600).zone === "cave" && TR.at(me.z - 1200).zone === "cave"; }
+    if (me && TR) { const s = TR.at(me.z); alt += (s.alt - alt) * 0.05; skyDark += (caveDepth(me.z) - skyDark) * 0.25; if (skyDark < 0.002) skyDark = 0; inCave = skyDark > 0.995; }
     if (inCave) { g.fillStyle = "#4a3026"; g.fillRect(-20, -20, W + 40, H + 40); return; }   // deep in the cave: rock all round
     g.drawImage(sky.grad, 0, 0, sky.grad.width, (horizon + 20) * DPR, -20, -20, W + 40, horizon + 20);
     const sr = H * 0.2, sunX = mod(W * 0.72 - skyX * 0.05, W * 1.6) - W * 0.3;
@@ -1386,6 +1397,7 @@ window.PIRATE = (() => {
       }
     });
     g.fillStyle = SEA[0]; g.fillRect(-20, horizon + sink * 1.2 - 1, W + 40, H - horizon + 20);
+    if (skyDark > 0) { g.globalAlpha = skyDark; g.fillStyle = "#4a3026"; g.fillRect(-20, -20, W + 40, H + 40); g.globalAlpha = 1; }   // the cave's dark easing in and out
   }
   // two tiny parrots as specks, flapping across now and then (red and green)
   function parrots(g, W, H, horizon, t, skyX) {
@@ -1397,7 +1409,7 @@ window.PIRATE = (() => {
       g.fillStyle = "#ffd45e"; g.fillRect(x + s * 0.8, y - s * 0.15, s * 0.35, s * 0.25);
     }
   }
-  function drawHaze(g, W, H, horizon) { if (sky && !inCave) g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); }
+  function drawHaze(g, W, H, horizon) { if (sky && !inCave) { g.globalAlpha = 1 - skyDark; g.drawImage(sky.haze, -20, horizon - H * 0.035, W + 40, sky.hh); g.globalAlpha = 1; } }
   const KIT = () => window.SCENE.kit;
 
   // ---------- the road ----------
@@ -1464,14 +1476,14 @@ window.PIRATE = (() => {
       blob(C, 0, -0.08, 1.1, "rgba(150,100,60,.22)"); blob(C, 0, 0, 1, "#f3dcb0"); blob(C, -0.2, 0.14, 0.55, "#fbecc9");
     }
   }
-  // THE MOSSY COBBLES (Jaime's round 2 wish: "feels so special and intentional"): the pirate town's street paved in
-  // rounded sandstone setts, two rows to a road piece, staggered, each its own warm shade with a sunlit top, moss
-  // growing green in the joints and creeping onto a stone here and there; stone kerbs instead of the painted ones
-  const COB = ["#e3c99c", "#d6b98a", "#ead6b0", "#cfae80", "#dcc093"], COBJ = "#a08a5c", MOSSC = "#86b85a", MOSSL2 = "#a9d47a";
+  // THE SANDY COBBLES (Jaime's round 2 wish: "feels so special and intentional"; round 3: sandy, no moss, for the
+  // pirate world): the pirate town's street paved in warm sand-coloured setts, two rows to a road piece, staggered,
+  // each its own shade (a few lighter and darker ones) with a sunlit top, pale sand in the joints; stone kerbs
+  const COB = ["#e2bf88", "#d6ae74", "#ebcd9c", "#c99c64", "#dcb77e", "#f0d8ad", "#c4955c"], COBJ = "#f4e3bf";
   const quadP = (g, x1, y1, w1, x2, y2, w2, ua, ub, pa, pb) => { const xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb), ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb); g.moveTo(xa + ua * wa, ya); g.lineTo(xa + ub * wa, ya); g.lineTo(xb + ub * wb, yb); g.lineTo(xb + ua * wb, yb); g.closePath(); };
   function cobbles(g, s, x1, y1, w1, x2, y2, w2) {
     const dy = y1 - y2, i = s.i;
-    if (dy < 1.2 || w1 < 24) {   // far off: the setts' average colour, a mossy joint now and then
+    if (dy < 1.2 || w1 < 24) {   // far off: the setts' average colour, a sandy joint now and then
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, COB[i % 2 ? 1 : 4]);
       if (i % 2 === 0) poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1, y1 - Math.max(0.5, dy * 0.25), x1 - w1, y1 - Math.max(0.5, dy * 0.25), COBJ);
       return;
@@ -1485,10 +1497,7 @@ window.PIRATE = (() => {
         const hv = hsh(i * 2 + r, k + 7);
         g.beginPath(); quadP(g, x1, y1, w1, x2, y2, w2, ua, ub, pa, pb); g.fillStyle = COB[(hv * COB.length) | 0]; g.fill();
         if (dy > 3) { g.beginPath(); quadP(g, x1, y1, w1, x2, y2, w2, ua + (ub - ua) * 0.15, ub - (ub - ua) * 0.25, pa + (pb - pa) * 0.45, pb - (pb - pa) * 0.1); g.fillStyle = "rgba(255,248,230,.32)"; g.fill(); }
-        if (hv < 0.6) {   // moss in this stone's joints: a green line along its near edge or its side, a tuft at a corner
-          g.beginPath(); if (hv < 0.32) quadP(g, x1, y1, w1, x2, y2, w2, ua - gap, ub + gap, pa - gp, pa + gp * 0.7); else quadP(g, x1, y1, w1, x2, y2, w2, ub - gap * 0.6, ub + gap * 1.6, pa - gp, pb + gp); g.fillStyle = MOSSC; g.fill();
-          if (dy > 3 && hv < 0.12) { g.beginPath(); flat(g, x1, y1, w1, x2, y2, w2, ua + 0.01, pa + 0.04, (ub - ua) * 0.1, 0.5); g.fillStyle = MOSSL2; g.fill(); }
-        }
+        if (dy > 3) { g.beginPath(); quadP(g, x1, y1, w1, x2, y2, w2, ua, ub, pa, pa + (pb - pa) * 0.16); g.fillStyle = "rgba(150,100,50,.18)"; g.fill(); }   // a soft shade along its near edge
       }
     }
   }
@@ -1982,7 +1991,7 @@ window.PIRATE = (() => {
     const cave = !!(ps && ps.zone === "cave");
     setMuffle(!!(o.live && cave));
     if (o.live) {
-      dark = clamp(dark + (cave ? dt * 2 : -dt * 2.5), 0, 1);
+      dark += (caveDepth(me ? me.z : 0) - dark) * Math.min(1, dt * 10); if (dark < 0.002) dark = 0;   // eased by distance, as the sky is
       const side = o.seaL < 3 ? -1 : o.seaR < 3 ? 1 : 0;
       if (side && o.speed > 0.3 && !cave) {
         sprayAcc += dt * 8;
@@ -2019,7 +2028,7 @@ window.PIRATE = (() => {
   }
 
   function setTrack(T) {
-    TR = T; alt = 0; spray.length = 0; motes.length = 0; dark = 0; inCave = false;
+    TR = T; alt = 0; spray.length = 0; motes.length = 0; dark = 0; inCave = false; skyDark = 0;
     padAt = new Map();
     for (const p of T.pads || []) for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (padAt.get(i) || padAt.set(i, []).get(i)).push({ p, k }); }
   }
