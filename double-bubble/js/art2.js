@@ -218,7 +218,7 @@
   const SET = LINEUP;
   const S = window.FF_STICKERS;
   if (S) {
-    S.fish = SET.map((f) => () => url(f()));
+    // round 5: the Sea Friends tiles are stickers.js's side views again (this set stays for reference)
     // small icons (mode tabs, the tank and bakery rows): the same picture with a slightly heavier line, so it does not go to a hairline
     S.mini = (u) => { const t = decodeURIComponent(u.slice(u.indexOf(",") + 1)); return url(thin(t, 1.5)); };
   }

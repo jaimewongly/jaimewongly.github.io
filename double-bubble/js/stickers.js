@@ -39,85 +39,108 @@
       D(`M${f(x - 2.2)} ${f(y - h * 0.35)} L${f(x)} ${f(y - h * 0.6)} L${f(x + 2.2)} ${f(y - h * 0.35)} L${f(x)} ${f(y - h * 0.1)} Z`, "#ff8fb4");
   };
 
-  // Wrap a drawing: scale k around its centre (52,48) so the chain grows, return an image URL.
-  function svg(inner, k, defs = "") {
-    k = ((0.9 + ((k - 0.56) / 0.39) * 0.2) * 1.08).toFixed(3); // the box below is 14% bigger, so tall toppers (leaf, candle, horn) are never cut off // level 1 about 0.82x, top level about 1.08x
-    const g = `<g transform="translate(50 47) scale(${k}) translate(-50 -50)">${inner}</g>`;
+  // Wrap a drawing so the chain grows (level 1 about 0.96x, the top about 1.29x; round 4 made every cake about 10% bigger) and
+  // return an image URL. ext = the drawing's top and bottom (its topper and its case): a tall cake is shrunk just enough that its
+  // candle, leaf or horn stays inside the box, and every cake is centred on its own height.
+  function svg(inner, k, defs = "", ext = [8, 92]) {
+    const [t0, t1] = ext;
+    k = Math.min((0.9 + ((k - 0.56) / 0.39) * 0.2) * 1.17, 111 / (t1 - t0)).toFixed(3);
+    const g = `<g transform="translate(50 43) scale(${k}) translate(-50 ${-(t0 + t1) / 2})">${inner}</g>`;
     const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7 -14 114 114"><defs>${defs}</defs>${g}</svg>`;
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
   }
   const clip = (d) => { const id = "c" + (++uid); return [`<clipPath id="${id}"><path d="${d}"/></clipPath>`, `clip-path="url(#${id})"`]; };
 
-  // ---------- cupcakes ----------
-  // pleated wrapper from y0 to y1
-  function wrapper(y0, y1, wt, wb, fill, pleat) {
-    const cx = 50;
-    const d = `M${cx - wt} ${y0} L${cx + wt} ${y0} L${cx + wb} ${y1} Q${cx} ${y1 + 3} ${cx - wb} ${y1} Z`;
-    let lines = "";
-    for (let i = 1; i < 5; i++) {
-      const t = i / 5, xt = cx - wt + 2 * wt * t, xb = cx - wb + 2 * wb * t;
-      lines += D(`M${f(xt - 1.8)} ${y0} L${f(xt + 1.8)} ${y0} L${f(xb + 1.3)} ${y1} L${f(xb - 1.3)} ${y1} Z`, pleat);
-    }
-    return P(d, fill) + lines + P(d, "none");
+  // ---------- cupcakes (round 4, Mr. Picky: bigger, two flat frosting tones, sprinkles ON the frosting, round chips) ----------
+  // a full, rounded case that sits wider than the frosting's foot, so the cake looks baked in it; soft pleat panels and a rim
+  function wrapper(fill, pleat, rim) {
+    const d = "M23 60 L77 60 L70 88 Q50 92 30 88 Z", [cd, cp] = clip(d);
+    let s = "";
+    for (let i = 1; i < 6; i += 2) { const t = (i + 0.5) / 6, xt = 23 + 54 * t, xb = 30 + 40 * t; s += D(`M${f(xt - 4.5)} 60 L${f(xt + 4.5)} 60 L${f(xb + 3.4)} 92 L${f(xb - 3.4)} 92 Z`, pleat); }
+    return { defs: cd, g: D(d, fill) + `<g ${cp}>${s}</g>` + P(d, "none") + P("M21 59.5 Q50 64 79 59.5 L79 63 Q50 67.5 21 63 Z", rim || pleat, 2.2) };
   }
   // soft-serve frosting: one silhouette with three rolls and a curl on top
-  const SWIRL = "M20 60 C13 59 14 46 25 46 C20 37 29 30 38 33 C37 24 45 19 52 18 C55 17 58 15 58 11 C65 16 66 25 62 31 C71 30 79 37 75 46 C86 46 87 59 80 60 Z";
-  const swirlLines = () => L("M25 46 Q50 55 75 46") + L("M38 33 Q50 40 62 31");
-  const cface = (y, s = 1, mouth = "smile") => dot(42, y, 3.1 * s) + dot(58, y, 3.1 * s) + cheek(36, y + 5, 4 * s) + cheek(64, y + 5, 4 * s) + (mouth === "w" ? wmouth(50, y + 3, 6 * s) : smile(50, y + 2.8, 5.2 * s));
-  // a cupcake: wrapper, frosting (flat colour or clipped bands), toppings, face
-  function cake({ wrap = "#ffd7a8", pleat = "#f5bd85", icing, bands, k, top = "", extra = "", under = "", dy = 0 }) {
-    let s = under + wrapper(58, 86, 25, 18, wrap, pleat);
-    let defs = "";
-    if (bands) {
-      const [cd, cp] = clip(SWIRL); defs = cd;
-      s += P(SWIRL, bands[0]) + `<g ${cp}>` + bands.map((c, i) => D(`M0 ${60 - i * 13} L100 ${60 - i * 13} L100 ${47 - i * 13} L0 ${47 - i * 13} Z`, c)).join("") + `</g>` + P(SWIRL, "none");
-    } else s += P(SWIRL, icing);
-    s += swirlLines() + extra + top + cface(70);
-    return svg(`<g transform="translate(0 ${dy})">${s}</g>`, k, defs);
+  const SWIRL = "M19 60 C11 59 12 45 24 45 C19 35 29 28 38 31 C37 21 46 16 53 15 C56 14 58 12 58 8 C66 13 67 22 63 29 C72 28 81 36 77 45 C89 45 90 59 81 60 Z";
+  const swirlLines = () => L("M24 45 Q50 54 76 45") + L("M38 31 Q50 38 63 29");
+  // two flat tones on every roll: a deeper band at its foot and a light crescent near its top (no gloss, no glow)
+  const tones = (hi, lo) => D("M10 60 Q50 66 90 60 L90 54 Q50 61 10 54 Z", lo) + D("M20 46 Q50 53 80 46 L80 42 Q50 48 20 42 Z", lo) + D("M33 32 Q50 37 66 30 L66 27 Q50 33 33 29 Z", lo) +
+    `<path d="M20 52 Q24 48 30 48 M31 39 Q35 35 41 35 M44 24 Q47 20 52 20" fill="none" stroke="${hi}" stroke-width="3.2" stroke-linecap="round"/>`;
+  const cface = (y, s = 1, mouth = "smile") => dot(42, y, 3.1 * s) + dot(58, y, 3.1 * s) + `<circle cx="43.1" cy="${f(y - 1.3)}" r="1" fill="#fff"/><circle cx="59.1" cy="${f(y - 1.3)}" r="1" fill="#fff"/>` +
+    cheek(35.5, y + 5, 4 * s) + cheek(64.5, y + 5, 4 * s) + (mouth === "w" ? wmouth(50, y + 3, 6 * s) : smile(50, y + 2.8, 5.2 * s));
+  // a cupcake: case, frosting (flat colour or one colour per roll), its two tones, things ON the frosting (clipped), toppers, face
+  function cake({ wrap = "#ffd7a8", pleat = "#f5bd85", rim, icing, bands, hi = "rgba(255,255,255,.7)", lo = "rgba(122,78,50,.10)", k, top = "", on = "", extra = "", under = "", dy = 0, ty = 7 }) {
+    const W = wrapper(wrap, pleat, rim), [cd, cp] = clip(SWIRL);
+    // one colour per roll: the bottom roll, the middle roll, then the top roll and its curl (a fourth colour, if given, is the curl alone)
+    const EDGE = [62, 46, 31, 16, -20];
+    const fill = bands ? bands.map((c, i) => D(`M0 ${EDGE[i]} L100 ${EDGE[i]} L100 ${bands.length === 3 && i === 2 ? -20 : EDGE[i + 1]} L0 ${bands.length === 3 && i === 2 ? -20 : EDGE[i + 1]} Z`, c)).join("") : "";
+    const s = under + W.g + D(SWIRL, bands ? bands[0] : icing) + `<g ${cp}>${fill}${tones(hi, lo)}${on}</g>` + P(SWIRL, "none") + swirlLines() + extra + top + cface(73);
+    return svg(`<g transform="translate(0 ${dy})">${s}</g>`, k, W.defs + cd, [ty + dy, 93 + dy]);
   }
-  const sprinkles = (list) => list.map(([x, y, a, c]) => `<rect x="${x - 3.2}" y="${y - 1.3}" width="6.4" height="2.6" rx="1.3" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join("");
-  const SPR = (c1, c2, c3, c4) => sprinkles([[30, 54, 20, c1], [44, 50, -30, c2], [62, 53, 40, c3], [70, 50, -10, c4], [48, 39, 60, c1], [40, 28, 10, c3], [58, 36, -40, c2]]);
+  // sprinkles sit on the frosting (they are drawn inside its clip), each with a hairline outline
+  const sprinkles = (list) => list.map(([x, y, a, c]) => `<rect x="${f(x - 3.4)}" y="${f(y - 1.4)}" width="6.8" height="2.8" rx="1.4" fill="${c}" stroke="${O}" stroke-width="0.9" transform="rotate(${a} ${x} ${y})"/>`).join("");
+  const SPOTS = [[28, 53, 20], [40, 50, -30], [54, 52, 40], [67, 50, -10], [74, 55, 60], [34, 41, 70], [47, 42, -50], [60, 40, 15], [42, 28, 10], [55, 30, -40], [50, 20, 60], [22, 56, -60]];
+  const SPR = (cols, only) => sprinkles(SPOTS.filter((p, i) => !only || only.includes(i)).map(([x, y, a], i) => [x, y, a, cols[i % cols.length]]));
+  const RAIN = ["#ff7f6b", "#5fb4f0", "#ffc83d", "#6fcf86", "#ff9fc2", "#b39cf0"];
+  // round chocolate chips with a hairline outline
+  const chips = (list, col = "#8a5a3c") => list.map(([x, y, r = 2.3]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${f(r * 0.8)}" fill="${col}" stroke="${O}" stroke-width="0.8"/>`).join("");
   const berry = (x, y, r, col) => P(`M${x - r} ${y} C${x - r} ${y - r * 1.25} ${x + r} ${y - r * 1.25} ${x + r} ${y} C${x + r} ${y + r * 1.15} ${x - r} ${y + r * 1.15} ${x - r} ${y} Z`, col, 2.4);
+  // a blueberry with its little star-shaped crown and a light dot
+  const blueberry = (x, y, r) => berry(x, y, r, "#5b78dc") + star(x, y - r * 0.15, r * 0.42, "#33479a", false) + `<circle cx="${f(x - r * 0.45)}" cy="${f(y - r * 0.5)}" r="${f(r * 0.2)}" fill="#c9d6ff"/>`;
   const cherry = (x, y, r = 6.5) => L(`M${x + 1} ${y - r + 1} Q${x + 3} ${y - r - 6} ${x + 8} ${y - r - 8}`, 2.4) + berry(x, y, r, "#ff6f8e") + sparkle(x - 2.2, y - 2.2, 1.9);
+  const flower = (x, y, r, petal, mid) => [0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * Math.PI * 2 - Math.PI / 2, px = f(x + Math.cos(a) * r), py = f(y + Math.sin(a) * r);
+    return `<ellipse cx="${px}" cy="${py}" rx="${f(r * 0.8)}" ry="${f(r * 0.6)}" fill="${petal}" stroke="${O}" stroke-width="1.8" transform="rotate(${f((a * 180) / Math.PI)} ${px} ${py})"/>`; }).join("") +
+    `<circle cx="${x}" cy="${y}" r="${f(r * 0.52)}" fill="${mid}" stroke="${O}" stroke-width="1.6"/>`;
+  const MUFFIN = "M15 61 C10 54 15 45 24 45 C23 35 35 30 42 35 C46 26 60 25 63 34 C71 30 82 36 77 45 C86 46 90 56 85 61 Z";
+  const DRIP = "M12 55 C13 49 18 47 24 47 C40 50 60 50 76 47 C82 47 87 49 88 55 C86 58 83 58 82 55 C81 61 76 61 75 55 C70 53 66 53 63 54 C63 61 56 62 56 55 C50 55 44 55 40 54 C40 60 33 60 33 54 C28 53 24 53 21 54 C20 59 14 59 12 55 Z";
 
   const cupcake = [
-    // 1 Plain Muffin: a little muffin top, no frosting yet
-    () => svg(wrapper(58, 86, 25, 18, "#ffe2b8", "#f6c98f") + P(`M15 60 C10 53 15 45 24 45 C23 35 35 30 42 35 C46 26 60 25 63 34 C71 30 82 36 77 45 C86 46 90 56 85 60 Z`, "#f4c27c") +
-      L("M24 45 Q30 50 38 46") + L("M62 46 Q70 50 77 45") +
-      D(`M33 52 l3.4 -2.4 l2.2 3.4 Z M47 41 l3.4 -2.4 l2.2 3.4 Z M60 52 l3.4 -2.4 l2.2 3.4 Z M68 43 l3.4 -2.4 l2.2 3.4 Z`, "#8a5a3c") + cface(70), 0.56),
-    // 2 Vanilla Swirl
-    () => cake({ wrap: "#c9ecd9", pleat: "#a6dcc0", icing: "#fff4d8", k: 0.62 }),
+    // 1 Plain Muffin: a golden muffin top with round chocolate chips, no frosting yet
+    () => { const W = wrapper("#ffe2b8", "#f6c98f", "#f9d3a0"), [cd, cp] = clip(MUFFIN);
+      return svg(W.g + D(MUFFIN, "#f4c27c") + `<g ${cp}>${D("M10 61 Q50 67 90 61 L90 55 Q50 62 10 55 Z", "#e6aa5e")}<path d="M24 50 Q27 46 32 46 M46 38 Q49 34 54 34" fill="none" stroke="#fcdca6" stroke-width="3.2" stroke-linecap="round"/>${chips([[33, 52], [47, 43], [60, 52], [69, 44], [40, 57, 2], [55, 38, 2]])}</g>` +
+        P(MUFFIN, "none") + L("M24 45 Q30 50 38 46") + L("M62 46 Q70 50 77 45") + cface(73), 0.56, W.defs + cd, [24, 93]); },
+    // 2 Vanilla Swirl: butter-ivory frosting (deeper than its tile), vanilla-bean specks and a little vanilla blossom on the curl
+    () => cake({ wrap: "#c9ecd9", pleat: "#a9dcc2", rim: "#b3e2ca", icing: "#fff0c4", hi: "#fffaf0", lo: "#f5dea0", k: 0.62, dy: 3,
+      on: [[30, 52], [44, 49], [60, 51], [70, 48], [38, 40], [55, 38], [46, 27], [58, 25], [26, 56], [64, 42]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.3" ry="0.7" fill="#9b6a45" transform="rotate(30 ${x} ${y})"/>`).join(""),
+      top: flower(58, 8, 5, "#fffaf3", "#ffd45e"), ty: -1 }),
     // 3 Strawberry Swirl
-    () => cake({ wrap: "#fff3d6", pleat: "#f6dfae", icing: "#ffb1c1", k: 0.66, dy: 4, top: P(`M46 6 C52 0 64 0 68 8 C70 16 62 24 56 25 C50 24 43 15 46 6 Z`, "#f2604a", 2.4) + P(`M50 5 L57 8 L64 4 L60 0 L57 3 L54 -1 Z`, "#7cc46a", 2) + D(`M52 12 l1.6 1.6 M60 11 l1.6 1.6 M56 18 l1.6 1.6`, "none").replace("/>", ' stroke="#fff3d6" stroke-width="1.8" stroke-linecap="round"/>') }),
-    // 4 Sprinkle Swirl
-    () => cake({ wrap: "#d8f2ff", pleat: "#b9e3fa", icing: "#fffaf0", k: 0.7, extra: SPR("#5fb4f0", "#ffc83d", "#6fcf86", "#ff7f6b") }),
-    // 5 Cherry Top
-    () => cake({ wrap: "#ffb3a3", pleat: "#f58f7c", icing: "#fffaf3", k: 0.74, dy: 4, top: cherry(55, 14) }),
-    // 6 Chocolate Swirl
-    () => cake({ wrap: "#fff1c9", pleat: "#f3dc98", icing: "#b97a56", k: 0.78, dy: 3, under: P(`M60 26 L70 2 L77 5 L67 29 Z`, "#f4c27c", 2.4) + L(`M66 14 L72 16.5 M63 21 L69 23.5 M69 7 L75 9.5`, 1.6), extra: L(`M27 52 q4 4 8 0 q4 -4 8 0 q4 4 8 0 q4 -4 8 0 q4 4 8 0 q4 -4 8 0`, 2).replace('stroke="#7a4e32"', 'stroke="#fffaf3"') }),
-    // 7 Mint Chocolate Chip
-    () => cake({ wrap: "#d9a982", pleat: "#c08d66", icing: "#b7ecd2", k: 0.8, dy: 3, top: P(`M56 12 C52 4 56 -4 66 -6 C70 2 66 10 58 13 Z`, "#7cc46a", 2.4) + L(`M58 11 L64 -1`, 1.6),
-      extra: D(`M31 52 l3.4 -2.4 l2.2 3.4 Z M46 49 l3.4 -2.4 l2.2 3.4 Z M63 51 l3.4 -2.4 l2.2 3.4 Z M54 40 l3.4 -2.4 l2.2 3.4 Z M40 38 l3.4 -2.4 l2.2 3.4 Z M50 26 l3 -2 l2 3 Z`, "#8a5a3c") }),
-    // 8 Lemon Star
-    () => cake({ wrap: "#fff6c4", pleat: "#f7e08f", icing: "#ffe68a", k: 0.84, dy: 5, top: star(56, 9, 9, "#ffd45e") }),
-    // 9 Blueberry Dream
-    () => cake({ wrap: "#fff3d6", pleat: "#f6dfae", icing: "#a9c8ff", k: 0.86, dy: 3,
-      top: berry(44, 32, 5, "#4f6fd8") + berry(60, 30, 5, "#4f6fd8") + berry(53, 15, 6, "#4f6fd8") + berry(34, 46, 4.4, "#4f6fd8") + berry(68, 45, 4.4, "#4f6fd8") }),
-    // 10 Rainbow Swirl: each roll a different pastel
-    () => cake({ wrap: "#c9ecd9", pleat: "#a6dcc0", bands: ["#ff9f8f", "#ffd76a", "#9ee0a4", "#8fd0ff"], k: 0.88 }),
-    // 11 Birthday Cupcake: a candle with a flame
-    () => cake({ wrap: "#b8e4ff", pleat: "#9cd3f7", icing: "#fffaf3", k: 0.9, dy: 6,
-      top: P(`M50 19 L50 7 L56 7 L56 19 Z`, "#ff8f6b", 2.6) + D(`M50 13 L56 10 L56 12.5 L50 15.5 Z`, "#fff") + P(`M53 5 C49 1 51 -4 53 -7 C55 -4 57 1 53 5 Z`, "#ffd45e", 2.4),
-      extra: SPR("#ff7f6b", "#5fb4f0", "#ffc83d", "#6fcf86") }),
-    // 12 Royal Cupcake: gold wrapper and a crown
-    () => cake({ wrap: "#ffd45e", pleat: "#f2bb3a", icing: "#ffb8dc", k: 0.92, dy: 7, top: crown(54, 17, 22) }),
+    () => cake({ wrap: "#fff3d6", pleat: "#f6dfae", rim: "#fbe9c2", icing: "#ffb1c1", hi: "#ffd6df", lo: "#f590a6", k: 0.66, dy: 5,
+      top: P(`M46 6 C52 0 64 0 68 8 C70 16 62 24 56 25 C50 24 43 15 46 6 Z`, "#f2604a", 2.4) + P(`M50 5 L57 8 L64 4 L60 0 L57 3 L54 -1 Z`, "#7cc46a", 2) +
+        [[52, 12], [60, 11], [56, 18], [63, 16], [50, 18]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.1" ry="1.5" fill="#fff3d6"/>`).join(""), ty: -2 }),
+    // 4 Sprinkle Swirl: twelve sprinkles in six colours, all on the frosting
+    () => cake({ wrap: "#d8f2ff", pleat: "#b9e3fa", rim: "#c6eafc", icing: "#fffaf0", hi: "#ffffff", lo: "#f0e2c8", k: 0.7, on: SPR(RAIN) }),
+    // 5 Cherry Top: cherry-cream frosting (pale pink, so it is not one more white cake) and a cherry
+    () => cake({ wrap: "#ffb3a3", pleat: "#f58f7c", rim: "#ffa190", icing: "#ffe3e6", hi: "#fff5f6", lo: "#f7c2c8", k: 0.74, dy: 5, top: cherry(55, 14), ty: -2 }),
+    // 6 Chocolate Swirl: a cream drizzle with two drips, and a wafer
+    () => cake({ wrap: "#fff1c9", pleat: "#f3dc98", rim: "#f8e6b0", icing: "#b97a56", hi: "#d29a74", lo: "#9c6040", k: 0.78, dy: 4,
+      ty: 1, under: P(`M60 26 L70 2 L77 5 L67 29 Z`, "#f4c27c", 2.4) + L(`M66 14 L72 16.5 M63 21 L69 23.5 M69 7 L75 9.5`, 1.6),
+      on: `<path d="M18 52 Q26 56 34 53 Q42 50 50 54 Q58 57 66 53 Q74 50 82 53" fill="none" stroke="#fffaf3" stroke-width="3.2" stroke-linecap="round"/>` +
+        `<path d="M40.5 52 C40 56 41 60 43 60 C45 60 46 56 45.5 53 Z M62.5 54.5 C62 58 63 61.5 65 61.5 C67 61.5 68 58 67.5 54 Z" fill="#fffaf3"/>` }),
+    // 7 Mint Chocolate Chip: round chips and a two-leaf mint sprig
+    () => cake({ wrap: "#d9a982", pleat: "#c08d66", rim: "#cf9c74", icing: "#b7ecd2", hi: "#dcf7ea", lo: "#93d9b8", k: 0.8, dy: 4,
+      top: P(`M56 12 C50 6 52 -2 60 -5 C64 2 62 8 57 12 Z`, "#7cc46a", 2.2) + P(`M57 12 C60 4 68 2 74 6 C70 12 64 14 57 12 Z`, "#93d67f", 2.2) + L(`M57 12 L61 0 M58 11 L69 7`, 1.4), ty: -7,
+      on: chips([[30, 53], [45, 50], [62, 52], [72, 48], [38, 41], [54, 39], [46, 28], [58, 30], [24, 56, 2]]) }),
+    // 8 Lemon Star: a white-and-lemon case so the rim shows against the yellow frosting
+    () => cake({ wrap: "#fffaf0", pleat: "#ffe07a", rim: "#ffd45e", icing: "#ffe68a", hi: "#fff6c8", lo: "#f6cf55", k: 0.84, dy: 6, top: star(56, 9, 9, "#ffd45e"), ty: -1 }),
+    // 9 Blueberry Dream: crowned blueberries, spaced out, three on top and three on the rolls
+    () => cake({ wrap: "#fff3d6", pleat: "#f6dfae", rim: "#fbe9c2", icing: "#a9c8ff", hi: "#d2e2ff", lo: "#88abf0", k: 0.86, dy: 4,
+      ty: 5, top: blueberry(53, 13, 6) + blueberry(43, 27, 5) + blueberry(63, 26, 5) + blueberry(30, 46, 4.6) + blueberry(70, 45, 4.6) + blueberry(50, 50, 4.6) }),
+    // 10 Rainbow Swirl: one colour per roll and a few white sprinkles
+    () => cake({ wrap: "#d8f2ff", pleat: "#b9e3fa", rim: "#c6eafc", bands: ["#ff9f8f", "#ffd76a", "#9ee0a4"], k: 0.88, dy: 2,
+      on: sprinkles([[32, 54, 20, "#fffaf3"], [60, 52, -30, "#fffaf3"], [44, 40, 50, "#fffaf3"], [58, 26, 10, "#fffaf3"]]) }),
+    // 11 Birthday Cupcake, the 2048 prize: gold-foil case, a pink drip over white frosting, confetti, a tall striped candle
+    () => cake({ wrap: "#ffd45e", pleat: "#f2bb3a", rim: "#ffe28a", icing: "#fffaf3", hi: "#ffffff", lo: "#efe2d0", k: 0.9, dy: 4, ty: -7,
+      on: SPR(["#5fb4f0", "#ffc83d", "#6fcf86", "#ff7f6b", "#b39cf0"], [5, 6, 7, 8, 9, 10]) + `<path d="${DRIP}" fill="#ff9fc2" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>` +
+        `<path d="M18 52 Q22 49.5 27 49.5" fill="none" stroke="#ffc6dc" stroke-width="2.6" stroke-linecap="round"/>`,
+      top: P("M50.5 16 L50.5 6 L57.5 6 L57.5 16 Z", "#ff8f6b") + D("M50.5 9.5 L57.5 6.5 L57.5 10 L50.5 13 Z", "#fffaf3") +
+        P("M54 4 C50 1 51.5 -3 54 -5.5 C56.5 -3 58 1 54 4 Z", "#ffc83d", 2.2) + D("M54 2 C52.8 0.6 53.2 -1.2 54 -2.4 C54.8 -1.2 55.2 0.6 54 2 Z", "#fff3c4") }),
+    // 12 Royal Cupcake: gold case and a crown
+    () => cake({ wrap: "#ffd45e", pleat: "#f2bb3a", rim: "#ffe28a", icing: "#ffb8dc", hi: "#ffd9ec", lo: "#f596c4", k: 0.92, dy: 9, top: crown(54, 17, 22), ty: 2 }),
     // 13 Galaxy Cupcake: deep violet frosting with stars
-    () => cake({ wrap: "#c9b5ff", pleat: "#b49cf5", icing: "#7f6bd6", k: 0.93,
-      extra: star(34, 52, 3.6, "#fff3b8", false) + star(62, 50, 3, "#fff3b8", false) + star(50, 42, 2.6, "#fff", false) + star(44, 27, 2.8, "#fff3b8", false) + star(68, 40, 2.2, "#fff", false),
-      top: sparkle(82, 18, 5, "#fff3b8") + sparkle(18, 28, 3.6, "#fff3b8") }),
-    // 14 Unicorn Cupcake: pastel bands, little ears and a golden horn
-    () => cake({ wrap: "#ffd6ec", pleat: "#ffbfdf", bands: ["#d8f2ff", "#ffd6ec", "#c9efe0", "#fff3c4"], k: 0.95, dy: 6,
-      under: "",
+    () => cake({ wrap: "#c9b5ff", pleat: "#b49cf5", rim: "#bba6fb", icing: "#7f6bd6", hi: "#9d8ce6", lo: "#6a56c0", k: 0.93, dy: 3,
+      on: star(34, 52, 3.6, "#fff3b8", false) + star(62, 50, 3, "#fff3b8", false) + star(50, 42, 2.6, "#fff", false) + star(44, 27, 2.8, "#fff3b8", false) + star(68, 40, 2.2, "#fff", false),
+      top: sparkle(82, 18, 5, "#fff3b8") + sparkle(18, 28, 3.6, "#fff3b8"), ty: 7 }),
+    // 14 Unicorn Cupcake: pastel rolls, little ears and a golden horn
+    () => cake({ wrap: "#ffd6ec", pleat: "#ffbfdf", rim: "#ffc9e5", bands: ["#d8f2ff", "#ffd6ec", "#c9efe0", "#fff3c4"], k: 0.95, dy: 8, ty: -4,
       top: P(`M31 38 C28 28 31 22 35 19 C38 25 40 31 41 37 Z`, "#fffaf3", 2.6) + D(`M33 34 C32 29 33 26 35 24 C36 28 37 31 38 34 Z`, "#ffb8c8") +
         P(`M69 36 C72 26 69 20 65 17 C62 23 60 29 59 35 Z`, "#fffaf3", 2.6) + D(`M67 32 C68 27 67 24 65 22 C64 26 63 29 62 32 Z`, "#ffb8c8") +
         P(`M51.5 15 L56 -3 L60.5 15 Z`, "#ffd45e", 2.6) + L(`M53 9 L59 6.5 M54.5 2.5 L58 1`, 1.8) }),
@@ -183,7 +206,39 @@
       i.g + P(pec(66, 63, 10), c.fin, 3) + (c.top || "") + face(71, 48), k, i.defs + ti.defs + di.defs);
   }
 
+  // ---- round 5 helpers ----
+  const C2 = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+  const tube = (d, w, fill) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w + 5.2}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round"/>`;
+  // the front face (two eyes, for the friends that look at you: starfish, turtle, jellyfish)
+  const face2 = (cx, y, g = 9) => dot(cx - g, y, 3.6) + dot(cx + g, y, 3.6) + C2(cx - g + 1.2, y - 1.4, 1.1, "#fff") + C2(cx + g + 1.2, y - 1.4, 1.1, "#fff") +
+    cheek(cx - g - 5, y + 6, 4.4) + cheek(cx + g + 5, y + 6, 4.4) + smile(cx, y + 3.4, 6);
+  // a Little Lagoons friend from art2.js (loaded after this file; the tiles are drawn later), at this tile's size
+  const lagoon = (name, k) => { const T = window.TBT_ART; if (!T) return ""; const t = T.A[T.A_NAMES.indexOf(name)]().replace(/scale\(([\d.]+)\)/, `scale(${k})`); return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t); };
+  // whale and whale shark: drawn facing left, then turned to face right like every other fish; the eye is added after the turn
+  function whale(k, o) {
+    const b = `M8 56 C8 38 24 30 42 30 C60 30 70 40 76 50 C80 44 84 38 88 34 C92 31 96 34 94 38 L88 48 C92 46 96 48 95 52 C88 60 80 62 74 62 C66 72 52 78 38 78 C20 78 8 70 8 56 Z`;
+    const i = inside(b, D(`M4 60 Q38 74 72 60 L72 92 L4 92 Z`, "#fff3dc") + `<path d="M22 68 L23 74 M31 70 L31.5 77 M40 70 L40 77 M49 69 L48.5 75" fill="none" stroke="#e7cfa8" stroke-width="1.6" stroke-linecap="round"/>` + (o.spot || "") +
+      `<ellipse cx="58" cy="42" rx="6" ry="3" fill="#ffffff" opacity=".22" transform="rotate(-20 58 42)"/>`);
+    const drops = o.spout ? [[40, 13, 3.6], [32, 18, 2.8], [48, 18, 2.8]].map(([x, y, r]) => P(`M${x} ${y - r * 1.6} C${x + r} ${y - r * 0.2} ${x + r} ${y + r} ${x} ${y + r} C${x - r} ${y + r} ${x - r} ${y - r * 0.2} ${x} ${y - r * 1.6} Z`, "#d8f4ff", 2.6)).join("") + L("M40 27 L40 21", 2.6) : "";
+    const flip = P(`M50 63 C53 71 59 75 65 74 C61 70 60 66 60 61 Z`, o.body, 3);
+    const turned = `<g transform="translate(100 0) scale(-1 1)">${drops}${P(b, o.body)}${i.g}${flip}</g>`;
+    return svg(turned + face(70, 47, 1.05, o.wide ? "w" : undefined), k, i.defs);
+  }
   const fish = {
+    // ---- round 5 (Mr. Picky): the friends that never had a side view ----
+    // the Little Lagoons starfish and turtle (drawn in art2.js), so the two games share them
+    "Starfish": (k) => lagoon("Starfish", k),
+    "Sea Turtle": (k) => lagoon("Sea Turtle", k),
+    // a jellyfish: a spotty bell with a frilled hem and five wavy two-colour tentacles (no side curls)
+    "Jellyfish": (k) => { const bell = `M20 52 C20 34 34 22 50 22 C66 22 80 34 80 52 C80 60 78 64 75 66 C71 70 66 70 62.5 66 C59 70 53.5 70 50 66 C46.5 70 41 70 37.5 66 C34 70 29 70 25 66 C22 64 20 60 20 52 Z`;
+      const i = inside(bell, C2(33, 33, 4, "#ffd3e2") + C2(50, 28, 3.2, "#ffd3e2") + C2(67, 33, 4, "#ffd3e2") + C2(25, 47, 2.6, "#ffd3e2") + C2(75, 47, 2.6, "#ffd3e2") + `<path d="M20 59 Q50 54 80 59" fill="none" stroke="#fff3d6" stroke-width="3" stroke-linecap="round"/>`);
+      const tent = [[29, "#ffd3e2"], [39.5, "#fff3d6"], [50, "#ffd3e2"], [60.5, "#fff3d6"], [71, "#ffd3e2"]].map(([x, c], j) => tube(`M${x} 64 C${x - 5} 72 ${x + 5} 78 ${x} 85 C${x - 4} 90 ${x + 4} 94 ${x + (j % 2 ? -3 : 3)} 98`, 4.4, c)).join("");
+      return svg(tent + P(bell, "#ffb3cf") + i.g + face2(50, 44), k, i.defs); },
+    // a whale, side-on: the tail joined on and curling up, a cream grooved belly, a brighter blue than his tile, a spout of drops
+    "Whale": (k) => whale(k, { body: "#5b80dc", spot: "", spout: true }),
+    // the whale shark: the same gentle shape in blue-grey, spotted, with a wide smile
+    "Whale Shark": (k) => whale(k, { body: "#7f95c4", spout: false, wide: true,
+      spot: [[30, 40], [40, 36], [50, 38], [36, 47], [46, 45], [56, 44], [26, 50], [62, 38], [52, 51]].map(([x, y]) => C2(x, y, 2, "#eef4ff")).join("") }),
     // a baby fish: big eye, round head tapering to a little round tail, soft fin fold along the back
     "Tiny Fry": (k) => { const b = `M28 53 C34 43 46 36 60 36 C73 36 82 44 82 53 C82 63 73 70 60 70 C46 70 34 63 28 53 Z`;
       const i = inside(b, D(`M24 60 Q56 72 88 58 L88 84 L24 84 Z`, "#ffe8d2") + blob(46, 46, 5, 3.6, -8, "#ffad80"));
@@ -247,31 +302,31 @@
         D(`M58 30 L84 30 C84 38 81 42 76 42.5 C72 43 69 41 66 42 C62 43 59 41 58 38 Z`, "#f2604a") +
         D(`M30 30 L54 30 C56 36 55 42 51 46 C47 50 46 55 41 58 C37 60 33 58 31 54 C29 50 31 46 30 42 Z`, "#f2604a") +
         D(`M21 47 C23 44 27 44 28 47 C29 51 26 55 22 55 Z`, "#f2604a") }),
-    // a betta: small body, huge flowing fins in the body colour with pale pink edges and rays
+    // a betta: small body, huge flowing fins in rose pink with pale edges and rays (round 5: rose, not violet, so the face reads)
     "Betta": (k) => { const b = body(40, 86, 50, 28, 0.2);
-      const tl = rimmed(`M44 46 C34 30 22 22 8 22 C12 32 10 40 4 50 C10 60 12 70 8 80 C22 80 34 72 44 56 Z`, "#9c7cff", "#ffaedb", 12);
-      const tr = A(`M42 48 L12 28 M41 50 L8 44 M41 52 L8 60 M42 54 L12 74`, "#8466ea");
-      const df = rimmed(`M63 39.5 C59 29 50 20 35 16 C39 24 43 33 49 45 Z`, "#9c7cff", "#ffaedb", 9);
-      const af = rimmed(`M63 60.5 C60 72 50 82 31 88 C35 80 41 68 48 55 Z`, "#9c7cff", "#ffaedb", 10);
-      const vf = P(`M70 60 C69 68 66 76 61 83 C62 75 63 68 65 61 Z`, "#ffaedb", 2.2);
-      return svg(tl.g + tr + df.g + af.g + P(b, "#8f6ae8") + vf + P(pec(68, 54, 7), "#ffaedb", 2.4) + face(73, 45), k, tl.defs + df.defs + af.defs); },
+      const tl = rimmed(`M44 46 C34 30 22 22 8 22 C12 32 10 40 4 50 C10 60 12 70 8 80 C22 80 34 72 44 56 Z`, "#ff8fb3", "#ffe3ec", 12);
+      const tr = A(`M42 48 L12 28 M41 50 L8 44 M41 52 L8 60 M42 54 L12 74`, "#e8689a");
+      const df = rimmed(`M63 39.5 C59 29 50 20 35 16 C39 24 43 33 49 45 Z`, "#ff8fb3", "#ffe3ec", 9);
+      const af = rimmed(`M63 60.5 C60 72 50 82 31 88 C35 80 41 68 48 55 Z`, "#ff8fb3", "#ffe3ec", 10);
+      const vf = P(`M70 60 C69 68 66 76 61 83 C62 75 63 68 65 61 Z`, "#ffe3ec", 2.2);
+      return svg(tl.g + tr + df.g + af.g + P(b, "#f7799f") + vf + P(pec(68, 54, 7), "#ffe3ec", 2.4) + face(73, 45), k, tl.defs + df.defs + af.defs); },
     // a deep-bodied rainbowfish: soft rainbow bands along the body, warm fins with red edges
     // the Goldfish's fantail shape in rainbow colours: bands from tail to nose, and fins striped to match
     "Rainbow Fish": (k) => { const b = `M30 54 C30 39 44 31 58 31 C72 31 82 41 82 54 C82 67 72 76 58 76 C44 76 30 69 30 54 Z`;
-      const R = ["#ffc2d4", "#ffd7a8", "#ffe39a", "#c4f0b8", "#b8e4ff", "#d9c8ff"];
+      const R = ["#ffa9c0", "#ffc98a", "#ffe27a", "#aee99e", "#9fd8ff", "#c7b1ff"];
       const vband = (x0, x1, c) => D(`M${x0} 10 Q${x0 + 4} 54 ${x0} 95 L${x1} 95 Q${x1 + 4} 54 ${x1} 10 Z`, c);
       const i = inside(b, D(`M20 10 L95 10 L95 95 L20 95 Z`, R[5]) + [30, 40, 49, 58, 67, 75].map((x, j) => vband(j ? x : 20, [40, 49, 58, 67, 75, 95][j], R[j])).join(""));
       // tail: the rainbow carries on outward from the body
       const tl = `M34 51 C26 38 16 32 6 34 C8 41 12 45 17 48 C11 50 9 54 10 58 C14 57 18 57 21 58 C15 63 11 69 8 76 C18 78 28 70 34 58 Z`;
-      const ti = inside(tl, D(`M0 10 L40 10 L40 95 L0 95 Z`, R[0]) + [[0, 9, R[3]], [9, 18, R[2]], [18, 27, R[1]]].map(([x0, x1, c]) => D(`M${x0} 10 L${x1} 10 L${x1} 95 L${x0} 95 Z`, c)).join("") + A(`M32 52 L10 37 M31 54 L12 54 M32 56 L11 73`, "#f3b3c8", 1.2) + `<path d="${tl}" fill="none" stroke="#ff6f8a" style="stroke-width:4.4"/>`);
+      const ti = inside(tl, D(`M0 10 L40 10 L40 95 L0 95 Z`, R[0]) + [[0, 9, R[3]], [9, 18, R[2]], [18, 27, R[1]]].map(([x0, x1, c]) => D(`M${x0} 10 L${x1} 10 L${x1} 95 L${x0} 95 Z`, c)).join("") + A(`M32 52 L10 37 M31 54 L12 54 M32 56 L11 73`, "#f3b3c8", 1.2) + `<path d="${tl}" fill="none" stroke="#ff6f8a" style="stroke-width:6"/>`);
       // tall back fin in stacked bands, with rays
       const df = `M64 34 C62 23 53 16 42 15 C44 22 43 30 40 37 Z`;
-      const di = inside(df, D(`M30 10 L70 10 L70 40 L30 40 Z`, R[4]) + D(`M30 22 L70 22 L70 40 L30 40 Z`, R[3]) + D(`M30 29 L70 29 L70 40 L30 40 Z`, R[2]) + A(`M60 33 L52 20 M53 34 L46 19 M46 36 L42 20`, "#a9cff0", 1.2) + `<path d="${df}" fill="none" stroke="#b07cf0" style="stroke-width:4.4"/>`);
-      const af = rimmed(`M52 74 C50 81 45 85 38 86 C40 82 40 78 41 73 Z`, R[4], "#4fa3f0", 3.6, 2.6), pf = rimmed(pec(60, 63, 10), R[5], "#ff7fb0", 3.6, 2.6);
-      return svg(P(tl, R[0]) + ti.g + P(df, R[2], 3) + di.g + af.g + P(b, R[5]) + i.g + pf.g + face(69, 51, 1.05), k, i.defs + ti.defs + di.defs + af.defs + pf.defs); },
-    "Golden Koi": (k) => koi(k, { fin: "#ffe592", ray: "#f2c75a",
+      const di = inside(df, D(`M30 10 L70 10 L70 40 L30 40 Z`, R[4]) + D(`M30 22 L70 22 L70 40 L30 40 Z`, R[3]) + D(`M30 29 L70 29 L70 40 L30 40 Z`, R[2]) + A(`M60 33 L52 20 M53 34 L46 19 M46 36 L42 20`, "#a9cff0", 1.2) + `<path d="${df}" fill="none" stroke="#b07cf0" style="stroke-width:6"/>`);
+      const af = rimmed(`M52 74 C50 81 45 85 38 86 C40 82 40 78 41 73 Z`, R[4], "#4fa3f0", 5, 2.6), pf = rimmed(pec(60, 63, 10), R[5], "#ff7fb0", 5, 2.6);
+      return svg(P(tl, R[0]) + ti.g + P(df, R[2], 3) + di.g + af.g + P(b, R[5]) + i.g + pf.g + face(69, 51, 1.05) + sparkle(14, 22, 4.4, "#fff3b8") + sparkle(88, 80, 3.6, "#fff3b8"), k, i.defs + ti.defs + di.defs + af.defs + pf.defs); },
+    "Golden Koi": (k) => koi(k, { fin: "#ffc86a", ray: "#f29a3a",
       spots: P(`M20 52 C24 40 40 34 56 34 C72 34 82 42 86 52 C82 62 72 70 56 70 C40 70 24 64 20 52 Z`, "#ffd45e", 0) + D(`M18 62 Q54 72 90 58 L90 90 L18 90 Z`, "#ffe9a0") + sparkle(44, 44, 3.6, "#f2ad2c") + sparkle(33, 52, 2.6, "#f2ad2c") + sparkle(56, 52, 2.2, "#f2ad2c") + sparkle(60, 41, 2, "#f2ad2c"),
-      top: crown(58, 38, 16, "#fff3b8") + sparkle(28, 24, 4) + sparkle(88, 72, 3) }),
+      top: sparkle(28, 24, 4.4, "#fff3b8") + sparkle(90, 72, 3.4, "#fff3b8") + sparkle(84, 24, 2.8, "#fff3b8") }),
     // grand: red body, flowing gold fins like a betta, a crown centred on the head
     "Royal Fish": (k) => { const b = body(36, 86, 52, 34, 0.22), i = inside(b, D(`M30 62 Q60 72 92 58 L92 90 L30 90 Z`, "#ff9a8f"));
       return svg(P(fan(40, 52, 32, 38), "#ffcf4d") + L(`M30 36 Q36 44 32 52 M30 68 Q36 60 32 52`, 2) +
@@ -288,10 +343,13 @@
 
   const CROWN_X = 61;
   // the chain, level 1 ("2") to level 14 ("16384")
-  const CHAIN = ["Tiny Fry", "Guppy", "Neon Tetra", "Goldfish", "Clownfish", "Blue Tang", "Pufferfish", "Sunfish", "Koi", "Betta", "Rainbow Fish", "Golden Koi", "Royal Fish", "Starlight Fish"];
+  // round 5 (Mr. Picky, 2026-12-26): the Sea Friends line-up (names in themes.js), back to side views built on the old set Jaime chose
+  // (fantail Goldfish, kohaku Koi, the all-colour fantail Rainbow Fish); the starfish and turtle are the Little Lagoons ones
+  const CHAIN = ["Starfish", "Clownfish", "Goldfish", "Pufferfish", "Betta", "Sea Turtle", "Jellyfish", "Whale", "Koi", "Golden Koi", "Rainbow Fish", "Whale Shark", "Royal Fish"];
+  // the first side-view set, kept for reference: "Tiny Fry", "Guppy", "Neon Tetra", "Blue Tang", "Sunfish", "Starlight Fish"
 
-  // fish grow up the chain: about 0.82x at level 1 to 1.08x at the top
-  const kAt = (i) => +(0.82 + (i / 13) * 0.26).toFixed(3);
+  // friends grow up the chain: 0.9x at level 1 to 1.06x at the top (round 5: about 10% bigger in the tile)
+  const kAt = (i) => +(0.9 + (i / 12) * 0.16).toFixed(3);
   // light shallows to deep ocean, one smooth step per level
   function bg(n) {
     const out = [];
