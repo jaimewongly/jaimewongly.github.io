@@ -317,6 +317,21 @@
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
   // cup: 5, Magic Nights (js/cup.js), the last race of the last cup
+  // (round 5, Jaime: the planet must be "nestled in the curve of the track", a thing you drive round, not a backdrop)
+  // THE GIANT PLANET as a world object: every ring-road piece carries a slice of its surface on the inside of the bend
+  // (drawn with the roadside things, far to near, so near road and karts go over it and it goes over the far road),
+  // U road half-widths from the centre line. Coming onto the ring the planet swings in from far off (U eases in), and
+  // eases away again as the road leaves it. Rocks and ice that would sit inside the planet are taken away (after the
+  // dice, so nothing else moves)
+  {
+    const L = at.approach - at.rings, TP = 44;
+    for (let i = at.rings; i < at.approach; i++) {
+      const j = i - at.rings, e = Math.min(j, L - 1 - j), q = Math.min(1, e / TP), U = 2.4 + 34 * Math.pow(1 - (q * q * (3 - 2 * q)), 2);
+      const sg = seg(i); sg.pU = U;
+      for (let k = sg.sprites.length - 1; k >= 0; k--) { const o = sg.sprites[k]; if (/^m_(rrock|ice)/.test(o.kind) && o.x < -(U - 0.3)) sg.sprites.splice(k, 1); }
+      sg.sprites.unshift({ kind: "m_pw", x: 0, seg: sg.i, U, a: Math.min(1, e / 10) });
+    }
+  }
   const T = { id: "moon", theme: "moon", song: "moon", cup: 5, name: "Starry Moon Run", blurb: "Race round the rings in space",
     SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, jumps, gravity: 1900, push, BRIDGE, ALT,
     stretch: at, rock: { COL },
