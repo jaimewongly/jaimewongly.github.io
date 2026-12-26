@@ -78,8 +78,19 @@ window.ART = (() => {
   function flowerBed(seed) {
     const cols = ["#ff9fb2", "#ffd45e", "#fffaf3", "#c7a6f0", "#ff7a6b"];
     return bake(300, 110, (g) => {
-      ell(g, 150, 70, 140, 34); fs(g, "#7fbf6e", 6);
+      // (audit 2026-12-25: flat green ovals) a raised bed: a ring of cream cobbles round the edge, dark soil, leafy clumps
+      // with a shaded underside and lit tops, then the flowers
+      ell(g, 150, 84, 146, 24); g.fillStyle = "rgba(60,40,20,.14)"; g.fill();
+      ell(g, 150, 76, 142, 30); fs(g, "#e9dcc4", 6);
+      for (let i = 0; i < 26; i++) { const a = Math.PI * (0.02 + i / 25 * 0.96), x = 150 + Math.cos(a) * 136, y = 78 + Math.sin(a) * 26; ell(g, x, y, 11, 7); fs(g, i % 3 ? "#f3e9d6" : "#ddcdb2", 2.5); }
+      ell(g, 150, 70, 128, 24); g.fillStyle = "#8a5f42"; g.fill();
       let s = seed * 97 + 13; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+      const cl = []; for (let i = 0; i < 14; i++) { const u = (i + 0.2 + rnd() * 0.6) / 14, x = 40 + u * 220; cl.push([x, 58 + (rnd() - 0.5) * 16, 15 + rnd() * 9 - Math.abs(u - 0.5) * 8]); }
+      cl.sort((p, q) => p[1] - q[1]);
+      g.strokeStyle = O; g.lineWidth = 4; for (const [x, y, r] of cl) { circ(g, x, y, r); g.stroke(); }
+      g.fillStyle = "#5fa85e"; for (const [x, y, r] of cl) { circ(g, x, y, r); g.fill(); }
+      g.fillStyle = "#7fc46f"; for (const [x, y, r] of cl) { circ(g, x - r * 0.1, y - r * 0.18, r * 0.8); g.fill(); }
+      g.fillStyle = "#a8de90"; for (const [x, y, r] of cl) { ell(g, x - r * 0.32, y - r * 0.45, r * 0.32, r * 0.18, -0.4); g.fill(); }
       for (let i = 0; i < 16; i++) {
         const a = rnd() * Math.PI * 2, rx = rnd(), x = 150 + Math.cos(a) * 118 * rx, y = 66 + Math.sin(a) * 24 * rx - 8;
         const c = cols[Math.floor(rnd() * cols.length)];
