@@ -403,6 +403,8 @@
     return live ? `<style>@keyframes rr-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(${dr}px)}}.rm-anim.rr-drift{animation:rr-drift 9s ease-in-out infinite}</style><g class="rm-anim rr-drift">${inner}</g>` : `<g>${inner}</g>`;
   }
   // ---------- woven rugs (Jaime: "the rugs are still an eyesore"). rug(o) is the one to call; see the top comment.
+  // a colour part way from one hex colour to another (t = 0..1), for woven motifs in a tone of the ground
+  const rugMix = (h1, h2, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(h1.substr(i, 2), 16) * (1 - t) + parseInt(h2.substr(i, 2), 16) * t).toString(16).padStart(2, "0")).join("");
   const rugShadow = (cx, cy, rx, ry, op) => `<g pointer-events="none">${contactShadow({ cx, cy, rx, ry, opacity: op })}</g>`;
   function rugW(o, cx, cy, wf, wn, h) {
     const c = o.pal, W2 = (wf + wn) / 4, D2 = (o.depth || (wf + wn) / 2 * .62) / 2;
@@ -428,8 +430,11 @@
     s += `<path d="${quad(-1 + bU, -1 + bV, 1 - bU, 1 - bV)}" fill="${c.g}"/><path d="${quad(-1 + bU + gU, -1 + bV + gV, 1 - bU - gU, 1 - bV - gV)}" fill="${c.f}"/>`;
     const fu = 1 - bU - gU, fv = 1 - bV - gV;
     if (o.style === "persian") {
-      // corner spandrels, a lobed central medallion with its pendants, little flowers in the field
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { s += `<path d="${poly([[a * fu, b * fv], [a * (fu - U(30)), b * fv], [a * (fu - U(18)), b * (fv - V(8))], [a * (fu - U(8)), b * (fv - V(18))], [a * fu, b * (fv - V(30))]])}" fill="${c.m}"/>`; });
+      // small stepped corner motifs woven in a medium tone of the border (never bright gold, which reads as a crescent in
+      // steep perspective), a lobed central medallion with its pendants, little flowers in the field
+      const cm = rugMix(c.b, c.g, .32);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const p = (du, dv) => [a * (fu - U(du)), b * (fv - V(dv))];
+        s += `<path d="${poly([p(0, 0), p(16, 0), p(16, 4), p(10, 4), p(10, 10), p(4, 10), p(4, 16), p(0, 16)])}" fill="${cm}"/>` + dia(a * (fu - U(5)), b * (fv - V(5)), 2.2, c.b); });
       const R = 34, lob = (r, fill) => { const pts = []; for (let k = 0; k < 32; k++) { const ang = k / 32 * Math.PI * 2, rr = r * (1 + .1 * Math.cos(ang * 8)); pts.push([U(rr * Math.cos(ang)), V(rr * Math.sin(ang))]); } return `<path d="${poly(pts)}" fill="${fill}"/>`; };
       s += dia(0, -V(R + 10), 8, c.m) + dia(0, V(R + 10), 8, c.m) + lob(R, c.m) + lob(R * .72, c.e) + lob(R * .52, c.a);
       if (o.motif === "crescent") { const pts = []; for (let k = 0; k <= 20; k++) { const ang = -Math.PI / 2 + k / 20 * Math.PI; pts.push([U(-15 * Math.cos(ang) + 2), V(15 * Math.sin(ang))]); } for (let k = 20; k >= 0; k--) { const ang = -Math.PI / 2 + k / 20 * Math.PI; pts.push([U(-8 * Math.cos(ang) + 2), V(13 * Math.sin(ang))]); } s += `<path d="${poly(pts)}" fill="${c.e}"/>`; }
