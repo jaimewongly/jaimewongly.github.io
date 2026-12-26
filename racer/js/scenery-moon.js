@@ -923,6 +923,10 @@ window.MOON = (() => {
   const RINGS = [[1.2, 1.9, "rgba(255,226,170,.92)"], [1.9, 2.7, "rgba(240,196,150,.9)"], [2.7, 2.95, "rgba(255,240,210,.55)"], [3.25, 4.6, "rgba(250,214,166,.88)"], [4.6, 5.3, "rgba(222,170,128,.86)"],
     [5.75, 7.6, "rgba(246,206,160,.82)"], [7.6, 8.1, "rgba(210,160,124,.8)"], [8.1, 11, "rgba(240,200,156,.6)"], [11.4, 14, "rgba(255,226,190,.4)"], [14.6, 19, "rgba(240,200,156,.3)"], [19.6, 26, "rgba(255,226,190,.2)"]];
   // the ring road itself (round 2): the ring's bright gold-cream band, ringlets along it, an icy edge
+  // (r3-d3) the same bands made solid over the disc's base colour, for the inside, where the disc is always under them,
+  // so each piece's band can overlap the next with no seam (a see-through band would double up or leave a hairline)
+  const RINGSO = RINGS.map(([a, b, c]) => { const m = c.match(/[\d.]+/g).map(Number), al = m[3], base = [0xe2, 0xb8, 0x90];
+    return [a, b, "#" + base.map((v, i) => Math.round(m[i] * al + v * (1 - al)).toString(16).padStart(2, "0")).join("")]; });
   const RINGU = "#e2b890", RINGR = ["#ffe4b4", "#fbdcaa"], ICEK = ["#eaf8ff", "#b8e2f5"],
     RINGROAD = [[0.12, 0.15, "rgba(230,170,110,.35)"], [0.42, 0.47, "rgba(255,248,230,.6)"], [0.58, 0.6, "rgba(230,170,110,.3)"], [0.72, 0.78, "rgba(246,200,150,.5)"]],
     RINGL = [[1.5, 1.53], [2.2, 2.24], [3.8, 3.84], [4.2, 4.23], [6.4, 6.45], [9.2, 9.26]];
@@ -934,7 +938,10 @@ window.MOON = (() => {
     g.fill();
   }
   function side(g, x1, y1, w1, x2, y2, w2, a, b, col, sd) {   // one side of the road only (sd -1 left, 1 right)
-    g.fillStyle = col; g.beginPath(); g.moveTo(x1 + sd * w1 * b, y1); g.lineTo(x1 + sd * w1 * a, y1); g.lineTo(x2 + sd * w2 * a, y2); g.lineTo(x2 + sd * w2 * b, y2); g.closePath(); g.fill();
+    // (r3-d3: the ring read as "square tiles": a hairline seam showed between every piece's bands) each band now runs
+    // a hair past the far end of its piece, so piece meets piece with no seam and the rings sweep round unbroken
+    const dy = (y1 - y2) > 0.5 && col[0] === "#" ? 0.9 : 0, f = dy / Math.max(1e-6, y1 - y2), X2 = x2 + (x2 - x1) * f, W2 = w2 + (w2 - w1) * f, Y2 = y2 - dy;
+    g.fillStyle = col; g.beginPath(); g.moveTo(x1 + sd * w1 * b, y1); g.lineTo(x1 + sd * w1 * a, y1); g.lineTo(X2 + sd * W2 * a, Y2); g.lineTo(X2 + sd * W2 * b, Y2); g.closePath(); g.fill();
   }
   // ---------- THE GIANT PLANET (round 5): a world object, nestled in the curve of the ring road ----------
   // Each ring-road piece carries a slice of the planet's surface (sprite m_pw, js/track-moon.js), drawn with the roadside
@@ -951,9 +958,12 @@ window.MOON = (() => {
     const KV = VIEW.k, pts = (P, i, k) => { const ph = pwPhi(k, i), h = PW_R * Math.sin(ph), d = P.U + PW_R * (1 - Math.cos(ph)); return [P.sx - d * P.w, P.sy - h * P.w * KV]; };
     const step = N.w < 2.5 ? 2 : 1, n = PW_PHI.length - 1;
     g.globalAlpha = a;
-    let f0 = pts(F, F.i, 0), n0 = pts(N, N.i, 0);
+    // (r3-d3: a hairline seam showed between every slice, so the planet and its bands read as tiles) each slice's far
+    // edge reaches a pixel past it, under the next slice, so the globe's bands run on unbroken
+    const fx = (f, nn) => { const dx = f[0] - nn[0], dy = f[1] - nn[1], L = Math.hypot(dx, dy); return L < 0.5 ? f : [f[0] + dx / L * 1.2, f[1] + dy / L * 1.2]; };
+    let f0 = fx(pts(F, F.i, 0), pts(N, N.i, 0)), n0 = pts(N, N.i, 0);
     for (let k = step; k <= n; k += step) {
-      const f1 = pts(F, F.i, k), n1 = pts(N, N.i, k);
+      const n1 = pts(N, N.i, k), f1 = fx(pts(F, F.i, k), n1);
       if (Math.max(f0[0], n0[0]) < -4 || Math.min(f1[0], n1[0]) > W + 4) { f0 = f1; n0 = n1; continue; }
       poly(g, n0[0], n0[1], f0[0], f0[1], f1[0], f1[1], n1[0], n1[1], PW_B[(k - 1) % PW_B.length]);
       if (k === 2) poly(g, n0[0], n0[1], f0[0], f0[1], f1[0], f1[1], n1[0], n1[1], "rgba(90,40,70,.35)");   // the rings' shadow
@@ -1067,7 +1077,7 @@ window.MOON = (() => {
     if (s.ringIn) {   // (round 6/7) coming onto the ring: its disc lies beside you on the inside, its outer edge a great arc
       const a0 = s.ringIn, e = (v) => v + 0.08 + v * 0.012;
       side(g, x1, y1, w1, x2, y2, w2, a0, 200, RINGU, -1);
-      for (const [a, b, col] of RINGS) if (b > a0) side(g, x1, y1, w1, x2, y2, w2, Math.max(a, a0), b, col, -1);
+      for (const [a, b, col] of RINGSO) if (b > a0) side(g, x1, y1, w1, x2, y2, w2, Math.max(a, a0), b, col, -1);
       if (a0 > 1.2) { side(g, x1, y1, w1, x2, y2, w2, a0, e(a0), "rgba(255,246,222,.9)", -1); side(g, x1, y1, w1, x2, y2, w2, a0 + 0.25 + a0 * 0.02, a0 + 0.31 + a0 * 0.025, "rgba(255,236,200,.5)", -1); }   // its bright edge, a ringlet inside
       if (s.ringOut) {   // ahead of where the edge crosses the road, the outer rings on the right too, out to the edge
         const r0 = s.ringOut;
