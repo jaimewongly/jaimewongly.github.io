@@ -127,11 +127,22 @@
   }
   // a friend's own character art from the Dress-Up Closet (window.CAST, loaded when a room lists "cast" in needs or
   // later), ids made unique; its own viewBox is 0 -40 200 290. "" until the art has loaded: draw a stand-in then.
+  // cast.js keeps swappable colours as @tokens@ and swappable parts as @MARKERS@ with their options in frags; the
+  // closet fills them from each friend's home options. CAST_HOME is those home picks (from dress-up/js/closet.js
+  // FRIENDS, home(p) of each piece; regenerate if a friend's usual look changes), so a friend shows their usual look:
+  // their own hat, scarf and held thing in their own colours. Without it, Rosie's teapot body drew black (fill="@pt@").
+  // Shared closet pieces (Tumble's overalls, from closet.js OUTFITS) are not drawn here. Anything still unfilled is cleared.
+  const CAST_HOME = {"tumble":{"f":{"ITEM":"hearts"},"c":{"ov":"#6f9fd8","ovp":"#5b88c2"}},"capy":{"f":{"HAT":"yuzu","NECK":"lei"},"c":{"l0":"#ffa3bd","l1":"#ef7396","l2":"#ff8466","l3":"#e0563c","l4":"#ffc94a","l5":"#f2a92c","l6":"#ee4e5c","l7":"#c23442"}},"baba":{"f":{"HAT":"own","NECK":"own","ITEM":"ticket"},"c":{"cap":"#7fa7d6","capb":"#5b7fb4","caps":"#fffaf3","badge":"#ffd166","nk":"#e5534b","nkd":"#d8433b"}},"skunky":{"f":{"HAT":"chef"}},"leelee":{"f":{"NECK":"own","ITEM":"hargow"},"c":{"bow":"#f5bf4f"}},"jingles":{"f":{"HAT":"own","NECK":"own"},"c":{"h1":"#4ecdc4","h2":"#ff6b6b","hb":"#ffd166","rf":"#ffd166","rfd":"#f2b43a"}},"daisy":{"f":{"NECK":"own","ITEM":"carrot"},"c":{"nk":"#e8504f"}},"snowball":{"f":{"NECK":"own"},"c":{"sc":"#ff7a6b","scs":"#fff4e8"}},"hazel":{"f":{"HAT":"own","ITEM":"acorn"},"c":{"hb":"#8fd47a","fl":"#ff9ab5"}},"lion":{"f":{"HAT":"chess","ITEM":"k"},"c":{"cr":"#ffd166","gem":"#ff8fb8"}},"pepper":{"f":{"HAT":"own","NECK":"own"},"c":{"nk":"#e5534b","nkd":"#d8433b"}},"pip":{"f":{"HAT":"own"},"c":{"ball":"#ff8070","band":"#fff4dc"}},"luigi":{"f":{"NECK":"own"},"c":{"bt":"#7fb6e8"}},"cheese":{"f":{"ITEM":"seed"}},"snowpig":{"f":{"NECK":"own","ITEM":"pinwheel"},"c":{"rb":"#ebb54a"}},"gator":{"f":{"ITEM":"b"}},"camel":{"f":{"BAG":"own","HAT":"own","BAGSTRAP":"own"},"c":{"bag":"#f7cf55","cap":"#8fbdf0","capd":"#6f9fd6"}},"rosie":{"f":{"PAT":"pink"},"c":{"pt":"#fff6ea","ld":"#f7b2cc","kn":"#fff6ea","pw":"#f7b2cc"}}};
   function cast(id) {
     const c = window.CAST && window.CAST[id], src = c && typeof c.svg === "string" ? c.svg : "";
     if (!src) return "";
+    const h = CAST_HOME[id] || {}, cols = Object.entries(h.c || {});
+    const tint = (g) => { for (const [t, col] of cols) g = g.split(`@${t}@`).join(col); return g; };
+    let s = tint(src);
+    for (const [m, key] of Object.entries(h.f || {})) s = s.split(`@${m}@`).join(tint((c.frags && c.frags[m] && c.frags[m][key]) || ""));
+    s = s.replace(/@[A-Z]+@/g, "").replace(/="@[A-Za-z0-9_]+@"/g, '="none"');
     const n = ++UID;
-    return src.replace(/id="([^"]+)"/g, `id="$1-c${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-c${n})`).replace(/href="#([^"]+)"/g, `href="#$1-c${n}"`)
+    return s.replace(/id="([^"]+)"/g, `id="$1-c${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-c${n})`).replace(/href="#([^"]+)"/g, `href="#$1-c${n}"`)
       .replace(/<svg /, '<svg aria-hidden="true" focusable="false" ');
   }
   // a soft empty spot: where something found will sit one day. Pale, dashed, no "?" and no count.
