@@ -1649,7 +1649,9 @@ window.VOLCANO = (() => {
     g.globalAlpha = 1;
     if (warm > 0.01) { g.fillStyle = `rgba(255,120,50,${(0.08 * warm).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     if (dark > 0.01) {   // in a tunnel: a darker edge, the lava light flaring as each fall goes by, the exit glowing
-      if (inTun && exitArch && ringT >= 0) { const r = exitArch.r * 2.4; g.globalAlpha = 0.55 * clamp((200 - toOut) / 80, 0, 1); g.drawImage(exitArch.which === 1 ? BLOOMC : BLOOM, exitArch.x - r, exitArch.y - r, r * 2, r * 2); g.globalAlpha = 1; }
+      if (inTun && exitArch && ringT >= 0) {   // the exit's glow: soft round the far opening, easing away as the opening grows (no flat orange or beige wash at the end)
+        const r = exitArch.r * 2.4, big = clamp((W * 0.95 - r) / (W * 0.6), 0, 1); g.globalAlpha = 0.55 * clamp((200 - toOut) / 80, 0, 1) * big * big;
+        if (g.globalAlpha > 0.01) g.drawImage(exitArch.which === 1 ? BLOOMC : BLOOM, exitArch.x - r, exitArch.y - r, r * 2, r * 2); g.globalAlpha = 1; }
       // (bgfix: no more whole-screen flare at each lava fall, which strobed at speed: a steady, gentle warm tint)
       g.globalAlpha = dark * 0.85; g.drawImage(VIGN, -2, -2, W + 4, H + 4); g.globalAlpha = 1;
       if (dark > 0.05) { g.fillStyle = `rgba(255,140,60,${(0.045 * dark).toFixed(3)})`; g.fillRect(0, 0, W, H); }
