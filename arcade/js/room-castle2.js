@@ -841,7 +841,10 @@
     const spine = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}" ${thin(2.2)}/>` +
       `<path d="M${x + 2},${y + 3.5} H${x + w - 3} M${x + 2},${y + h - 3.5} H${x + w - 3}" stroke="#3a2a1a" stroke-opacity=".25" stroke-width="1.6"/>` +
       [.62, .86].map((f) => `<path d="M${x + w * f},${y + 1.5} V${y + h - 1.5}" stroke="${BRASS}" stroke-width="2.2"/>`).join("") +
-      `<rect x="${x + w * .3}" y="${y + h * .3}" width="${w * .22}" height="${h * .4}" rx="1" fill="#efe4cc" ${thin(1.2)}/>`;
+      // a gilt title label with a border and two lines of lettering marks
+      `<rect x="${x + w * .28}" y="${y + h * .24}" width="${w * .26}" height="${h * .52}" rx="1.4" fill="${BRASS}" ${thin(1.2)}/>` +
+      `<rect x="${x + w * .28 + 1.8}" y="${y + h * .24 + 1.8}" width="${w * .26 - 3.6}" height="${h * .52 - 3.6}" rx=".8" fill="none" stroke="${BRASS2}" stroke-width="1"/>` +
+      `<path d="M${x + w * .32},${y + h * .43} h${w * .12} m${w * .02},0 h${w * .04} M${x + w * .33},${y + h * .58} h${w * .08} m${w * .02},0 h${w * .07}" stroke="#5a3e2a" stroke-width="1.4" stroke-linecap="round"/>`;
     return `<ellipse cx="34" cy="598" rx="52" ry="8" fill="${SHADOW}" opacity=".16"/>` + spine(-12, 576, 80, 21, "#4f6688") +
       `<rect x="-8" y="557" width="70" height="19" rx="2" fill="#b85a4a" ${thin(2.2)}/><rect x="-8" y="560" width="66" height="13" fill="#efe4cc"/>` +
       `<path d="M-8,564.5 H58 M-8,568.5 H58" stroke="#d6c7a2" stroke-width="1"/><path d="M58,560 C61,562 61,571 58,573" fill="none" stroke="#3a2a1a" stroke-opacity=".25" stroke-width="1.4"/>` +
@@ -1047,7 +1050,9 @@
     function draw() {
       // the wall reaches up to y = -200, for tall phones (host.fit grows the picture upward)
       const wallArt = wl.kind === "loose" ? `<g transform="translate(0 -400)">${looseWall(wl)}</g>` + looseWall(wl) : api.wall(wl, 0, -200, W, FLOOR + 200);
-      svg.innerHTML = wallArt + actDecor() + hump() + coins() + tail() + paws() + head() + `<g id="ca-fx"></g><g id="ca-dream"></g>`;
+      // (hub pick) the hall frames the close-up: the ceiling beam, the chosen lights and the tapestry fill the wall above it
+      const tp = host.pick("tapestry"), lt = host.pick("light").id, hall = `<g transform="translate(0 -200)">${beams(!reduced)}${tapestry(tp, 140, 34, 110, 160, !reduced)}</g><g transform="translate(0 -170)">${lights(lt, api, !reduced)}</g>`;
+      svg.innerHTML = wallArt + hall + actDecor() + hump() + coins() + tail() + paws() + head() + `<g id="ca-fx"></g><g id="ca-dream"></g>`;
       $("ca-head") && $("ca-head").addEventListener("click", stroke);
     }
     const fx = () => $("ca-fx");
