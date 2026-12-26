@@ -496,7 +496,7 @@ window.TREETOP = (() => {
       g.beginPath(); g.moveTo(0, 0); g.lineTo(880, 0); g.lineTo(880, 1000); g.lineTo(0, 1000); g.closePath(); hole();
       g.fillStyle = BARK; g.fill("evenodd");
       g.save(); g.beginPath(); g.rect(0, 0, 880, 1000); hole(); g.clip("evenodd"); bark(g, 0, 0, 880, 1000, out ? 9 : 2); g.restore();
-      g.beginPath(); hole(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      g.beginPath(); g.moveTo(180, 1000); g.lineTo(180, 760); g.arc(440, 760, 260, Math.PI, 0); g.lineTo(700, 1000); g.strokeStyle = O; g.lineWidth = 8; g.stroke();   // the rim only: no line across the floor
       g.beginPath(); g.arc(440, 760, 260, Math.PI, 0); g.arc(440, 760, 228, 0, Math.PI, true); g.closePath(); fs(g, WOODL, 5);
       rr(g, 300, 380, 280, 70, 20); fs(g, CREAM, 6); words(g, out ? "Mind the step!" : "Hollow Oak", 440, 415, 240, 38, O);
       for (const x of [120, 760]) lanternBaked(g, x, 520, 90, x < 400 ? 0 : 2);
@@ -507,7 +507,7 @@ window.TREETOP = (() => {
     return bake(880, 1000, (g) => {
       const hole = () => { g.moveTo(170, 1000); g.lineTo(170, 760); g.arc(440, 760, 270, Math.PI, 0); g.lineTo(710, 1000); g.closePath(); };
       g.beginPath(); g.rect(0, 0, 880, 1000); hole(); g.fillStyle = "#6f4630"; g.fill("evenodd");
-      g.beginPath(); hole(); g.strokeStyle = "#5a3826"; g.lineWidth = 10; g.stroke();
+      g.beginPath(); g.moveTo(170, 1000); g.lineTo(170, 760); g.arc(440, 760, 270, Math.PI, 0); g.lineTo(710, 1000); g.strokeStyle = "#5a3826"; g.lineWidth = 10; g.stroke();   // the rim only (a closed path drew a dark seam across the road)
       // (Mr. Picky) the inside of the trunk: growth rings round the opening, a few knots, shelf fungi, a little lit window
       g.save(); g.beginPath(); g.rect(0, 0, 880, 1000); hole(); g.clip("evenodd");
       for (let k = 1; k < 7; k++) { g.beginPath(); g.moveTo(170 - k * 26, 1000); g.lineTo(170 - k * 26, 760); g.arc(440, 760, 270 + k * 26, Math.PI, 0); g.lineTo(710 + k * 26, 1000); g.strokeStyle = k % 2 ? "rgba(140,90,55,.45)" : "rgba(60,35,20,.4)"; g.lineWidth = k % 2 ? 6 : 4; g.stroke(); }
