@@ -31,6 +31,9 @@ KNOWN = {
                 "cyrail": "spiral rail tiles", "cyviad": "viaduct arches tile", "cyrib*": "the glass tube's ribs reach the floor", "cybldg*": "the ground band under each building",
                 "cyrailx": "its piers stand on the ground", "cygate": "its piers stand on the ground", "cypergola": "its posts stand on the ground"},
     "MOON": {"m_hull*": "the space station's wall panels tile side by side"},
+    "BLOSSOM": {"bwall*": "the temple wall runs on past the frame, 5%"},
+    "PIRATE": {"pxrib*": "cave rib tiles", "pxbulk*": "ship bulwark tiles", "pxfalls": "the cliff runs on", "pxsails": "the yards run past the sails",
+               "pxlight": "the islet edge, 3-6%", "pxgang": "gangway rope rails run on", "pxwreck": "the wreck's bowsprit, 6%"},
 }
 def known(world, k):
     for pat, why in KNOWN.get(world, {}).items():

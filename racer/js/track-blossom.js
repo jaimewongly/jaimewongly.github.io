@@ -99,6 +99,11 @@
       else if (z === "terrace" || z === "descent" || z === "ridge") { if (r < 0.32) S(i, "btree" + r3(), sd * far, { ph: rnd() * 6 }); else if (r < 0.46) S(i, "azalea" + (rnd() < 0.5 ? 0 : 1), sd * (1.8 + rnd() * 1.2)); else if (r < 0.52) S(i, "bamboo", sd * (2.4 + rnd() * 1.5), { ph: rnd() * 6 }); }
       else if (z === "falls") { if (sd < 0) { if (r < 0.3) S(i, "bamboo", -(1.9 + rnd() * 2.2), { ph: rnd() * 6 }); else if (r < 0.52) S(i, "btree" + r3(), -(3.4 + rnd() * 2.5), { ph: rnd() * 6 }); else if (r < 0.62) S(i, "rocks", -(1.8 + rnd() * 0.6)); } }
       else { if (r < 0.34) S(i, "btree" + r3(), sd * far, { ph: rnd() * 6 }); else if (r < 0.5) S(i, "azalea" + (rnd() < 0.5 ? 0 : 1), sd * (1.9 + rnd() * 1.0)); else if (r < 0.56) S(i, "bamboo", sd * (2.6 + rnd() * 1.6), { ph: rnd() * 6 }); }
+      // a farther row out in the fields (so the valley never opens into an empty lawn): blossom trees, tea rows, bamboo
+      if (z !== "village" && z !== "lane" && z !== "court" && !(z === "falls" && sd < 0) && i % 6 === 0) {
+        const w2 = sd > 0 ? s.watR : s.watL, r2 = rnd(), x2 = 6.8 + rnd() * 5.5;
+        if (!(w2 && w2[1] > x2 - 2)) { if (r2 < 0.5) S(i, "btree" + r3(), sd * x2, { ph: rnd() * 6 }); else if (r2 < 0.68) S(i, "tea" + (rnd() < 0.5 ? 0 : 1), sd * x2); else if (r2 < 0.8) S(i, "bamboo", sd * x2, { ph: rnd() * 6 }); }
+      }
     }
   }
   // ---------- THE BLOSSOM TUNNEL: an arch of cherry trees every 4 road pieces, both sides meeting overhead ----------
@@ -160,6 +165,18 @@
     const c = segs[i].curve, p = segs[(i + N - 1) % N].curve, z = seg(i + 6).zone;
     if (Math.abs(c) >= 2.4 && Math.abs(p) < 2.4 && !seg(i + 6).deck && z !== "tunnel" && z !== "torii") for (let k = 0; k < 4; k++) S(i + 6 + k * 8, c > 0 ? "chevR" : "chevL", c > 0 ? -1.5 : 1.5);
   }
+  // ---------- the midground: the Golden Pavilion on the pond, walls, farmhouses, roadside shrines, gardens, tea ----------
+  S(at.isle + 48, "kinkaku", -7.0, { seg: at.isle + 48 });
+  S(at.pond + 2, "tglow", 0, { wide: true, seg: at.pond + 2 });   // daylight glowing at the tunnel's far end
+  const P = (k, kind, x, o) => S(k, kind, x, Object.assign({ seg: k, ph: k * 0.37 }, o || {}));
+  P(at.temple + 18, "zen", 3.7); P(at.temple + 46, "bwall1", -3.5); P(at.temple + 74, "hokora", 2.3);
+  P(at.falls + 10, "hokora", -2.4);
+  P(at.terrace + 18, "tea0", 3.1); P(at.terrace + 42, "minka", -6.0); P(at.terrace + 64, "tea1", -3.1); P(at.terrace + 84, "hokora", 2.4); P(at.terrace + 108, "tea0", 3.3); P(at.terrace + 130, "tea1", -3.2);
+  P(at.ridge + 14, "tea1", -3.1); P(at.ridge + 66, "minka", -5.8);
+  P(at.descent + 34, "tea0", -3.1); P(at.descent + 62, "minka", 5.9); P(at.descent + 92, "hokora", -2.4); P(at.descent + 122, "tea1", 3.1);
+  P(at.descent + 152, "hokora", 2.4); P(at.descent + 186, "minka", -5.9); P(at.descent + 214, "tea0", -3.2); P(at.descent + 246, "bwall0", 3.5);
+  P(at.onsen + 22, "bwall0", 3.4); P(at.onsen + 58, "bwall1", 3.4); P(at.onsen + 100, "zen", 3.8);
+  P(at.home + 140, "bwall0", 3.5);
   S(START, "gantry", 0, { wide: true });
 
   // ---------- obstacles: temari balls rolling across the terraces, drifts of fallen petals ----------

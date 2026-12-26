@@ -131,6 +131,12 @@
     if (k % 4 === 1) S(i + 3, "pxflag", sd * 1.7, { ph: k });
   }
   for (const k of [22, 58, 94, 128, 162]) S(at.town + k, "pxrbridge", 0, { wide: true, ph: k * 0.1, seg: at.town + k });
+  // the town's midground at the house feet: nets drying, barrels, crates and rope coils, more flags
+  for (let k = 0, i = at.town + 4; i < at.cliff - 4; k++, i += 9) {
+    const sd = k % 2 ? -1 : 1, r = k % 5;
+    S(i, r === 0 || r === 3 ? "pxnet" : r === 1 ? "pxbarrels" : r === 2 ? "pxcrates" : "pxcoil", sd * (r === 0 || r === 3 ? 2.25 : 1.95 + (k % 3) * 0.12));
+    if (k % 3 === 2) S(i + 4, "pxflag", -sd * 1.75, { ph: k * 0.7 });
+  }
   for (let i = at.town + 4; i < at.cliff; i += 12) { S(i, "pxlamp", -1.5, { ph: i * 0.37 }); S(i + 6, "pxlamp", 1.5, { ph: i * 0.21 }); }
   S(at.town - 8, "pxtsign", -1.8);
   S(at.start + 70, "pxmap", 1.85);   // the treasure map signboard
@@ -139,6 +145,13 @@
   // flowers on the left, THE CLOCK LIGHTHOUSE on its headland at the end
   for (let i = at.cliff; i < at.bridge; i += 4) S(i, "pxfence", 1.45);
   for (let i = at.cliff + 2; i < at.bridge - 4; i += 7) { const r = rnd(); if (r < 0.45) S(i, "pxpalm" + (rnd() < 0.5 ? 0 : 1), -(2.0 + rnd() * 2.4), { ph: rnd() * 6 }); else if (r < 0.75) S(i, "pxflowers", -(1.6 + rnd() * 0.6)); else S(i, "pxrock" + (rnd() < 0.5 ? 0 : 1), -(2.2 + rnd() * 1.5)); }
+  // the cliff top's midground on the left: a lookout hut, a cannon fort, nets and barrels, a farther row of palms,
+  // flowering bushes and boulders, so the headland is never an empty lawn
+  for (let i = at.cliff + 5; i < at.bridge - 20; i += 6) {
+    const r = rnd(), x = -(4.6 + rnd() * 4.5);
+    if (r < 0.45) S(i, "pxpalm" + (rnd() < 0.5 ? 0 : 1), x, { ph: rnd() * 6 }); else if (r < 0.7) S(i, "pxflowers", x * 0.8); else if (r < 0.85) S(i, "pxrock" + (rnd() < 0.5 ? 0 : 1), x);
+  }
+  for (const [k, kind, x] of [[18, "pxhouse1", -4.4], [46, "pxnet", -2.5], [52, "pxbarrels", -2.0], [70, "pxfort", -4.2], [104, "pxhouse2", -4.6], [122, "pxcrates", -2.0], [140, "pxflag", -1.75]]) S(at.cliff + k, kind, x, { seg: at.cliff + k, ph: k * 0.1 });
   S(at.cliff + 95, "pxfalls", 15, { seg: at.cliff + 95 });
   S(at.cliff + 20, "pxfsign", 1.8);
   S(at.bridge - 12, "pxlight", -3.4, { seg: at.bridge - 12 });
@@ -161,6 +174,9 @@
     else if (r < 0.5) S(i, "pxrock" + (rnd() < 0.5 ? 0 : 1), 2.4 + rnd() * 2);
     else if (r < 0.6) S(i, "pxshells", 1.6 + rnd() * 0.5);
   }
+  // the beach's midground on the right: a farther row of palms, fishing huts on stilts, nets drying, barrels and crates
+  for (let i = at.stack + 330; i < at.cave - 14; i += 6) { const r = rnd(), x = 5.4 + rnd() * 4; if (r < 0.5) S(i, "pxpalm" + (rnd() < 0.5 ? 0 : 1), x, { ph: rnd() * 6 }); else if (r < 0.7) S(i, "pxflowers", x * 0.7); else if (r < 0.8) S(i, "pxrock" + (rnd() < 0.5 ? 0 : 1), x); }
+  for (const [k, kind, x] of [[24, "pxhouse0", 5.2], [40, "pxnet", 2.6], [100, "pxbarrels", 2.1], [140, "pxhouse2", 5.0], [158, "pxnet", 2.6], [176, "pxcrates", 2.1], [214, "pxhouse1", 5.4], [226, "pxflag", 1.8]]) S(at.beach + k, kind, x, { seg: at.beach + k, ph: k * 0.1 });
   S(at.beach + 60, "pxwreck", -7.5, { seg: at.beach + 60 });
   S(at.beach + 70, "pxfort", 4.2, { seg: at.beach + 70, ph: 0 });
   S(at.beach + 190, "pxfort", 4.4, { seg: at.beach + 190, ph: 1.7 });
@@ -170,10 +186,11 @@
   // THE TREASURE CAVE: its mouth in the cliff face, a ring of rock every 2 pieces, the treasure heaped up either side
   S(at.cave, "pxmouth", 0, { wide: true, seg: at.cave });
   for (let i = at.cave + 2; i < at.cove; i += 2) S(i, "pxrib", 0, { wide: true, v: ((i - at.cave) / 2) % 3 === 0 ? 1 : 0, seg: i, last: i >= at.cove - 2 });
-  for (let k = 0, i = at.cave + 9; i < at.cove - 6; k++, i += 7) {
+  for (let k = 0, i = at.cave + 9; i < at.cove - 6; k++, i += 5) {
     const sd = k % 2 ? 1 : -1;
     S(i, "pxhoard" + (k % 3), sd * (1.75 + (k % 2) * 0.25), { ph: k });
-    if (k % 3 === 1) S(i + 3, "pxchest", -sd * 1.7, { ph: k });
+    if (k % 2 === 1) S(i + 2, "pxchest", -sd * 1.7, { ph: k });
+    if (k % 4 === 2) S(i + 3, "pxhoard" + ((k + 1) % 3), sd * (2.7 + (k % 3) * 0.3), { ph: k + 2 });
   }
   for (let i = at.cave + 6; i < at.cove; i += 12) { S(i, "pxwlamp", -1.62, { ph: i }); S(i + 6, "pxwlamp", 1.62, { ph: i + 1 }); }
   S(at.cave - 10, "pxcsign", 1.85);
