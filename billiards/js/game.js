@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const PHY = window.BL_PHY, A = window.BL_ART, SND = window.SND, LEVELS = window.BL_LEVELS, T = PHY.T;
+  const PHY = window.BL_PHY, A = window.BL_ART, SND = window.SND, LEVELS = window.BL_LEVELS, E8 = window.BL_EIGHT, T = PHY.T;
   const reduced = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -23,10 +23,21 @@
   if (!SAVE.stars || typeof SAVE.stars !== "object") SAVE.stars = {};
   for (const k of Object.keys(SAVE.stars)) if (![1, 2, 3].includes(SAVE.stars[k])) delete SAVE.stars[k];
   if (!(Number.isInteger(SAVE.cleared) && SAVE.cleared >= 0)) SAVE.cleared = 0;
-  const okCur = (c) => c && typeof c === "object" && (c.mode === "clear" || c.mode === "trick") && Number.isInteger(c.shots) && c.shots >= 0 && c.shots < 1e5
+  // 8-ball: who you play most, and how the games went (wins and losses only, no runs or streaks)
+  if (!SAVE.eight || typeof SAVE.eight !== "object") SAVE.eight = {};
+  if (!E8.FRIENDS.some((f) => f.id === SAVE.eight.pal)) SAVE.eight.pal = E8.FRIENDS[0].id;
+  if (SAVE.eight.brk !== "p" && SAVE.eight.brk !== "f") SAVE.eight.brk = "p";
+  if (!SAVE.eight.rec || typeof SAVE.eight.rec !== "object") SAVE.eight.rec = {};
+  for (const k of Object.keys(SAVE.eight.rec)) {
+    const r = SAVE.eight.rec[k];
+    if (!E8.FRIENDS.some((f) => f.id === k) || !r || !Number.isInteger(r.w) || !Number.isInteger(r.l) || r.w < 0 || r.l < 0) delete SAVE.eight.rec[k];
+  }
+  const okCur = (c) => c && typeof c === "object" && (c.mode === "clear" || c.mode === "trick" || c.mode === "eight") && Number.isInteger(c.shots) && c.shots >= 0 && c.shots < 1e5
     && Array.isArray(c.balls) && c.balls.length > 0 && c.balls.length <= 16
     && c.balls.every((b) => Array.isArray(b) && b.length === 3 && Number.isInteger(b[0]) && b[0] >= 0 && b[0] <= 15 && b.slice(1).every(Number.isFinite))
-    && c.balls.some((b) => b[0] === 0) && (c.mode === "clear" ? (c.rack === 6 || c.rack === 15) : (Number.isInteger(c.lvl) && c.lvl >= 0 && c.lvl < LEVELS.length));
+    && c.balls.some((b) => b[0] === 0) && (c.mode === "clear" ? (c.rack === 6 || c.rack === 15)
+      : c.mode === "eight" ? (E8.FRIENDS.some((f) => f.id === c.pal) && E8.okState(c.E))
+      : (Number.isInteger(c.lvl) && c.lvl >= 0 && c.lvl < LEVELS.length));
   if (!okCur(SAVE.cur)) delete SAVE.cur;
   SND.set(SAVE.sound); SND.music.set(SAVE.music);
   window.HOUSE_KIT && HOUSE_KIT.tapSound(() => SND.tap());
@@ -50,7 +61,26 @@
   }
 
   // a trick shot's little note, on a plaque at the top of the table; it tucks away once you start aiming
-  function note(text) { const n = $("note"); n.textContent = text || ""; n.classList.toggle("on", !!text); }
+  let noteT = 0;
+  function note(text, secs = 0) { const n = $("note"); n.textContent = text || ""; n.classList.toggle("on", !!text); clearTimeout(noteT); if (text && secs) noteT = setTimeout(() => note(""), secs * 1000); }
+
+  // the 8-ball friends' faces: the closet draws them in their saved outfits; baked looks until then
+  const FACE = {};
+  E8.FRIENDS.forEach((f) => { FACE[f.id] = `<img src="img/${f.id}-face.svg?v=bl4" alt="">`; });
+  async function liveFaces() {
+    if (!VISIT) return;
+    for (const f of E8.FRIENDS) {
+      try {
+        let face = VISIT.drawFriend(f.id); if (!face) continue;
+        let vb = null;
+        try { vb = await VISIT.portrait(f.id, face); } catch (e) { vb = VISIT.faceBox ? VISIT.faceBox(f.id) : null; }
+        if (vb) face = face.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`);
+        FACE[f.id] = face;
+      } catch (e) { /* the baked face stays */ }
+    }
+    if (G && G.mode === "eight") hud();
+    if (!$("palsCard").hidden) palsCard();
+  }
 
   // ---------------- the canvas and the view ----------------
   const stage = $("stage"), cv = $("cv"), cx = cv.getContext("2d"), sh = $("show"), sx = sh.getContext("2d");
@@ -108,8 +138,14 @@
     for (const [n, x, y, t] of L.balls) { const b = PHY.ball(n, x, y); b.t = !!t; balls.push(b); start[n] = [x, y]; }
     G = { mode: "trick", lvl: i, balls, shots: 0, start, dry: 0 };
   }
+  function newEight(pal, breaker) {
+    G = { mode: "eight", pal, balls: E8.rack(), shots: 0, E: E8.newState(breaker) };
+  }
   function restore(c) {
-    if (c.mode === "clear") G = { mode: "clear", rack: c.rack, balls: [], shots: c.shots, dry: 0 };
+    if (c.mode === "eight") {
+      newEight(c.pal, "p"); G.E = JSON.parse(JSON.stringify(c.E)); G.shots = c.shots;
+      for (const b of G.balls) b.on = false;
+    } else if (c.mode === "clear") G = { mode: "clear", rack: c.rack, balls: [], shots: c.shots, dry: 0 };
     else { newTrick(c.lvl); G.shots = c.shots; for (const b of G.balls) b.on = false; }
     for (const [n, x, y] of c.balls) {
       let b = G.balls.find((q) => q.n === n);
@@ -122,12 +158,35 @@
     if (!G || phase === "menu") return;
     if (phase === "card" || phase === "show") { delete SAVE.cur; persist(); return; }
     const balls = G.balls.filter((b) => b.on && !b.sink).map((b) => [b.n, Math.round(b.x * 10) / 10, Math.round(b.y * 10) / 10]);
-    if (phase === "roll") return;   // mid-shot: the last still table is already kept
-    SAVE.cur = G.mode === "clear" ? { mode: "clear", rack: G.rack, shots: G.shots, balls } : { mode: "trick", lvl: G.lvl, shots: G.shots, balls };
+    if (phase === "roll" || phase === "bot") return;   // mid-shot: the last still table is already kept
+    SAVE.cur = G.mode === "clear" ? { mode: "clear", rack: G.rack, shots: G.shots, balls }
+      : G.mode === "eight" ? { mode: "eight", pal: G.pal, shots: G.shots, balls, E: G.E }
+      : { mode: "trick", lvl: G.lvl, shots: G.shots, balls };
     persist();
   }
 
   function hud() {
+    const eight = !!(G && G.mode === "eight");
+    $("shotsPill").hidden = $("leftPill").hidden = eight;
+    $("youPill").hidden = $("palPill").hidden = !eight;
+    if (eight) {
+      // whose turn it is, and whose balls are whose: a ball of your kind and how many you have left
+      const F = E8.friend(G.pal), S = G.E;
+      const side = (who) => {
+        const g = S.groups[who], left = E8.leftOf(S, who, G.balls);
+        const icon = !g ? A.ICON_RACK : left === 0 ? A.ballSvg(8, 22) : A.ballSvg(g === "solids" ? 3 : 11, 22);
+        const txt = !g ? "" : left === 0 ? "the 8" : `${left} ${g === "solids" ? "solid" : "stripe"}${left === 1 ? "" : "s"}`;
+        return { icon, txt, label: !g ? "open table" : left === 0 ? "on the 8" : txt };
+      };
+      const a = side("p"), b = side("f"), mine = S.turn === "p" && phase !== "card" && phase !== "show";
+      $("youIcon").innerHTML = a.icon; $("youTxt").textContent = a.txt ? `You · ${a.txt}` : "You";
+      $("palFace").innerHTML = FACE[F.id]; $("palIcon").innerHTML = b.icon; $("palTxt").textContent = b.txt ? `${F.name} · ${b.txt}` : F.name;
+      $("youPill").classList.toggle("turn", mine); $("palPill").classList.toggle("turn", !mine && phase !== "card" && phase !== "show");
+      $("youPill").setAttribute("aria-label", `You, ${a.label}${mine ? ", your turn" : ""}`);
+      $("palPill").setAttribute("aria-label", `${F.name}, ${b.label}${!mine ? `, ${F.name}'s turn` : ""}`);
+      $("restartBtn").setAttribute("aria-label", "A new game"); $("restartBtn").title = "A new game";
+      return;
+    }
     $("shots").textContent = G ? `${G.shots} shot${G.shots === 1 ? "" : "s"}` : "0 shots";
     if (!G) { $("left").textContent = ""; return; }
     if (G.mode === "clear") $("left").textContent = `${objLeft()} to go`;
@@ -135,20 +194,29 @@
     $("restartBtn").setAttribute("aria-label", G.mode === "clear" ? "A fresh rack" : "Set this shot up again");
     $("restartBtn").title = $("restartBtn").getAttribute("aria-label");
   }
-  function hideCards() { ["startCard", "levelsCard", "endCard", "confirmCard"].forEach((id) => { $(id).hidden = true; }); $("admireBack").hidden = true; }
+  function hideCards() { ["startCard", "levelsCard", "palsCard", "endCard", "confirmCard"].forEach((id) => { $(id).hidden = true; }); $("admireBack").hidden = true; }
   function showCard(id) { hideCards(); const c = $(id); c.hidden = false; c.scrollTop = 0; if (!reduced()) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } }
 
   function begin() {
-    hideCards(); phase = "aim"; aim.set = false; hud(); draw(); G.pots = G.pots || [];
+    hideCards(); phase = "aim"; aim.set = false; bot = null; drag.id = null; hud(); draw(); G.pots = G.pots || [];
     note(G.mode === "trick" ? LEVELS[G.lvl].line : "");
+    if (G.mode === "eight") {
+      const F = E8.friend(G.pal);
+      if (G.E.turn === "f") { botGo(0.9); note(G.shots ? `${F.name}'s turn.` : `${F.name}: "${F.hello}" ${F.name} breaks.`, 3.2); }
+      else note(G.shots ? (G.E.bih ? "Ball in hand: drag the white ball anywhere, then shoot." : "Your turn.") : `${F.name}: "${F.hello}" You break!`, 3.6);
+    }
     keep();
+  }
+  function startEight(pal) {
+    SAVE.eight.pal = pal; const brk = SAVE.eight.brk; SAVE.eight.brk = brk === "p" ? "f" : "p"; persist();   // the break takes turns
+    newEight(pal, brk); SND.rack(); begin();
   }
   function startClear(rack) { SAVE.rack = rack; persist(); newClear(rack); SND.rack(); begin(); }
   function startTrick(i) { newTrick(i); SND.rack(); begin(); }
 
   function menu() {
     endShow(true);
-    phase = "menu"; G = null; hud(); note("");
+    phase = "menu"; G = null; bot = null; hud(); note("");
     $("rack6").setAttribute("aria-pressed", String(SAVE.rack === 6)); $("rack15").setAttribute("aria-pressed", String(SAVE.rack === 15));
     $("contBtn").hidden = !SAVE.cur;
     const b6 = SAVE.best.r6, b15 = SAVE.best.r15, bits = [];
@@ -172,6 +240,19 @@
     showCard("levelsCard");
   }
 
+  function palsCard() {
+    const box = $("pals"); box.innerHTML = "";
+    E8.FRIENDS.forEach((F) => {
+      const r = SAVE.eight.rec[F.id], b = document.createElement("button");
+      b.className = "pal"; b.setAttribute("aria-label", `Play 8-ball with ${F.name}, ${F.level}`);
+      b.innerHTML = `<span class="pal-face">${FACE[F.id]}</span><span class="pal-txt"><b>${F.name}</b><span class="pal-lv">${F.level}</span><span class="pal-blurb">${F.blurb}</span>`
+        + `<span class="pal-rec">${r && r.w + r.l ? `${r.w} won · ${r.l} lost` : "New friend"}</span></span>`;
+      b.addEventListener("click", () => startEight(F.id));
+      box.appendChild(b);
+    });
+    showCard("palsCard");
+  }
+
   // ---------------- aiming: press anywhere, pull back, let go ----------------
   const aim = { on: false, id: null, x0: 0, y0: 0, x: 0, y: 0, dx: 1, dy: 0, p: 0, set: false };   // dx, dy: shot direction in table units
   const MIN_PULL = 14;
@@ -191,9 +272,21 @@
   const speedOf = (p) => 220 + Math.pow(p, 1.6) * 3800;
 
   const hold = window.HOUSE_KIT && HOUSE_KIT.hold ? HOUSE_KIT.hold({ end: (cancel) => endAim(cancel) }) : null;
+  const drag = { id: null };
+  const inHand = () => !!(G && G.mode === "eight" && G.E.bih && G.E.turn === "p");
   cv.addEventListener("pointerdown", (e) => {
     SND.music.start();
     if (phase !== "aim") return;
+    // with the cue ball in hand, pressing on (or near) it picks it up
+    if (inHand() && drag.id == null && !aim.on) {
+      const c = cueBall(), [X, Y] = map(c.x, c.y);
+      if (Math.hypot(e.offsetX - X, e.offsetY - Y) < Math.max(T.r * V.s * 2.4, 30)) {
+        drag.id = e.pointerId; note("");
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
+        e.preventDefault(); return;
+      }
+    }
+    if (drag.id != null) return;
     if (hold && !hold.start(e)) { endAim(true); return; }   // a real second finger cancels
     note("");
     aim.on = true; aim.id = e.pointerId; aim.x0 = aim.x = e.offsetX; aim.y0 = aim.y = e.offsetY; aim.p = 0;
@@ -201,11 +294,18 @@
     e.preventDefault();
   });
   cv.addEventListener("pointermove", (e) => {
+    if (drag.id != null && e.pointerId === drag.id) {
+      const c = cueBall(), [x, y] = unmap(e.offsetX, e.offsetY), r = T.r;
+      const nx = clamp(x, r, T.W - r), ny = clamp(y, r, T.H - r);
+      if (G.balls.every((b) => b === c || !b.on || Math.hypot(b.x - nx, b.y - ny) >= 2 * r + 1)) { c.x = nx; c.y = ny; }
+      return;
+    }
     if (!aim.on || e.pointerId !== aim.id) return;
     aim.x = e.offsetX; aim.y = e.offsetY; updateAim();
   });
-  cv.addEventListener("pointerup", (e) => { if (aim.on && e.pointerId === aim.id) { hold && hold.clear(); endAim(false); } });
-  cv.addEventListener("pointercancel", (e) => { if (aim.on && e.pointerId === aim.id) { hold && hold.cancel(); endAim(true); } });
+  const drop = (e) => { if (drag.id != null && e.pointerId === drag.id) { drag.id = null; SND.tap(); keep(); return true; } return false; };
+  cv.addEventListener("pointerup", (e) => { if (drop(e)) return; if (aim.on && e.pointerId === aim.id) { hold && hold.clear(); endAim(false); } });
+  cv.addEventListener("pointercancel", (e) => { if (drop(e)) return; if (aim.on && e.pointerId === aim.id) { hold && hold.cancel(); endAim(true); } });
   function endAim(cancel) {
     if (!aim.on) return;
     aim.on = false;
@@ -218,10 +318,11 @@
   }
 
   function shoot(dx, dy, p) {
-    const c = cueBall(); if (!c || phase !== "aim") return;
+    const c = cueBall(); if (!c || (phase !== "aim" && phase !== "bot")) return;
     const v = speedOf(p);
     c.vx = dx * v; c.vy = dy * v;
     G.shots++; G.shot = { potted: [], cue: false, first: null, p, t: 0, clicks: 0, rails: 0 };
+    if (G.mode === "eight") { G.shot.tg = E8.targets(G.E, G.E.turn, G.balls); G.shot.who = G.E.turn; G.E.bih = false; drag.id = null; }
     phase = "roll"; aim.p = 0;
     SND.cue(p); hud();
     note("");
@@ -253,6 +354,7 @@
   }
   function settle() {
     const S = G.shot; phase = "aim";
+    if (G.mode === "eight") { settleEight(S); return; }
     // balls that must go back: the cue ball always; in trick shots, any ball without a gold ring
     const back = [];
     if (S.cue) back.push(0);
@@ -271,6 +373,89 @@
     if (done) { win(); return; }
     if (S.cue) SND.back();
     keep();
+  }
+
+  // ---------------- 8-ball: after each shot, and the friend's turn ----------------
+  function settleEight(S) {
+    const F = E8.friend(G.pal), who = S.who, you = who === "p";
+    const out = E8.resolve(G.E, G.balls, { first: S.first, potted: S.potted, cue: S.cue, tg: S.tg });
+    if (out.win) { win8(out.win); return; }
+    if (out.eightBack || S.cue) SND.respot();
+    hud();
+    // a few kind words, only when something needs saying
+    const msg = [];
+    if (out.foul) {
+      const why = out.foul === "scratch" ? (you ? "Your cue ball dropped in" : `${F.name}'s cue ball dropped in`)
+        : out.foul === "miss" ? (you ? "That one didn't touch a ball" : `${F.name}'s shot didn't touch a ball`)
+        : S.first === 8 ? (you ? "That touched the 8 first" : `${F.name} touched the 8 first`)
+        : (you ? `That touched one of ${F.name}'s balls first` : `${F.name} touched one of yours first`);
+      msg.push(you ? `${why}, so ${F.name} gets ball in hand.` : `${why}. Ball in hand for you: drag the white ball anywhere, then shoot.`);
+    }
+    if (out.eightBack) msg.push("The 8 went in early, so it pops back on its spot.");
+    if (out.assigned) msg.push(G.E.groups.p === "solids" ? `You're solids, ${F.name} is stripes.` : `You're stripes, ${F.name} is solids.`);
+    if (!msg.length) msg.push(G.E.turn !== who ? (G.E.turn === "p" ? "Your turn." : `${F.name}'s turn.`) : you ? "Go again!" : "");
+    note(msg.join(" "), out.foul || out.eightBack ? 5.5 : out.assigned ? 3.5 : 1.8);
+    keep();
+    if (G.E.turn === "f") botGo(out.foul || out.assigned || out.eightBack ? 1.8 : 0.8);
+  }
+  // the friend takes a moment, places the cue ball if it's in hand, lines up (the cue draws back) and shoots
+  let bot = null;
+  function botGo(delay) {
+    const F = E8.friend(G.pal);
+    phase = "bot"; aim.on = false; aim.p = 0;
+    bot = { t: -delay, stage: "think", think: F.think[0] + Math.random() * (F.think[1] - F.think[0]) };
+    hud();
+  }
+  function runBot(dt) {
+    if (!$("confirmCard").hidden || document.querySelector("dialog[open]")) return;   // a pause while you're busy
+    const B = bot, F = E8.friend(G.pal), c = cueBall(); B.t += dt;
+    if (B.stage === "think") {
+      if (B.t < B.think) return;
+      if (G.E.bih) { B.from = { x: c.x, y: c.y }; B.to = E8.place(G.E, "f", G.balls); B.stage = "place"; B.t = 0; return; }
+      B.stage = "plan";
+    }
+    if (B.stage === "place") {
+      const k = reduced() ? 1 : clamp(B.t / 0.6, 0, 1), e = 1 - Math.pow(1 - k, 3);
+      c.x = lerp(B.from.x, B.to.x, e); c.y = lerp(B.from.y, B.to.y, e);
+      if (k >= 1) { B.stage = "plan"; B.t = 0; SND.tap(); }
+      return;
+    }
+    if (B.stage === "plan") {
+      if (B.t < 0.35) return;
+      const ch = E8.choose(G.E, "f", G.balls, F);
+      B.p = ch.p; aim.dx = Math.cos(ch.ang * Math.PI / 180); aim.dy = Math.sin(ch.ang * Math.PI / 180);
+      B.stage = "aim"; B.t = 0;
+    }
+    if (B.stage === "aim") {
+      const k = clamp(B.t / 0.75, 0, 1);
+      aim.p = B.p * (1 - Math.pow(1 - k, 2));
+      if (B.t >= 1.0) { bot = null; shoot(aim.dx, aim.dy, B.p); }
+    }
+  }
+  function win8(who) {
+    const F = E8.friend(G.pal), rec = SAVE.eight.rec[F.id] || (SAVE.eight.rec[F.id] = { w: 0, l: 0 });
+    if (who === "p") rec.w++; else rec.l++;
+    G.won = who === "p"; bot = null;
+    phase = "show"; aim.on = false; drag.id = null;
+    delete SAVE.cur; persist(); note("");
+    const now = performance.now(), rm = reduced();
+    SND.music.rest(true);
+    if (G.won) {
+      // your win: the whole rack hops out of the pockets into a heart, as on a cleared table
+      for (const b of G.balls) b.on = false;
+      const parade = heartSpots(15).map((sp, i) => ({ n: i + 1, x0: PHY.POCKETS[i % 6].x, y0: PHY.POCKETS[i % 6].y, x: sp[0], y: sp[1], at: 0.35 + i * 0.2 }));
+      show = { kind: "clear", at: now, t: 0, beat: 0, parade, sung: 0, puffs: 0, conf: [], fleck: [],
+        rings: rm ? [] : [0, 1, 2, 3, 4, 5].map((pk, i) => ({ pk, at: 0.05 + i * 0.05 })),
+        plaque: { title: "You won!", sub: `A lovely game with ${F.name}`, at: 0.15 },
+        beats: [[0, "medium"], [1.04, "light"], [2.08, "light"], [3.12, "light"], [4.16, "light"]], len: rm ? 4.2 : 7.6 };
+      SND.show();
+    } else {
+      // their win: a soft moment, then a friendly card and a rematch
+      show = { kind: "soft", at: now, t: 0, beat: 0, puffs: 0, conf: [], fleck: [], rings: [],
+        plaque: { title: "Good game!", sub: `${F.name} potted the 8`, at: 0.1 }, beats: [[0, "light"]], len: rm ? 1.8 : 2.6 };
+      SND.sign();
+    }
+    hud(); keep();
   }
 
   // ---------------- drawing ----------------
@@ -342,6 +527,14 @@
     seg(0.86, 0.9, w, "#e2bb62");                    // a brass ring
     c.lineCap = "butt"; seg(0, 0.012, w * 0.72, "#6f9fd1");   // a blue chalked tip
   }
+  // the cue ball in hand: a soft dashed ring, slowly turning, says "pick me up"
+  function handRing(c) {
+    const cue = cueBall(); if (!cue) return;
+    const [X, Y] = map(cue.x, cue.y), R = T.r * V.s;
+    c.save(); c.setLineDash([R * 0.5, R * 0.36]); c.lineDashOffset = reduced() ? 0 : -performance.now() / 60;
+    c.lineWidth = Math.max(2, R * 0.18); c.strokeStyle = "rgba(255,250,243,.92)";
+    c.beginPath(); c.arc(X, Y, R * 1.75, 0, Math.PI * 2); c.stroke(); c.restore();
+  }
   function drawFx(c, dt) {
     for (let i = fx.length - 1; i >= 0; i--) {
       const f = fx[i]; f.t += dt;
@@ -365,7 +558,8 @@
     const fade = show && show.kind === "trick" ? clamp(1 - show.t / 0.4, 0, 1) : phase === "card" && G.mode === "trick" && G.trickRow ? 0 : 1;
     drawBalls(cx, list, fade);
     drawFx(cx, lastDt);
-    if (phase === "aim" && aim.on && aim.p > 0) drawCue(cx);
+    if ((phase === "aim" && aim.on && aim.p > 0) || (phase === "bot" && bot && bot.stage === "aim")) drawCue(cx);
+    if (phase === "aim" && inHand() && !aim.on) handRing(cx);
     if (show && show.kind === "clear") drawParade(cx);
     if (show && show.kind === "trick") drawRow(cx);
     if (G.heart && phase === "card") heartBalls(cx);
@@ -463,7 +657,7 @@
       if (!rm) while (s.puffs < puffAt.length && s.t >= puffAt[s.puffs]) {
         SND.puff(); const X = V.w * [0.25, 0.75, 0.5][s.puffs], Y = V.h * 0.92; confetti(26, X, Y); s.puffs++;
       }
-    } else {
+    } else if (s.kind === "trick") {
       while (s.popped < s.row.length && s.t >= s.row[s.popped].at) { SND.sing(s.popped + 2); s.popped++; }
       // the stars land one by one, each with a chime and a little sparkle
       while (s.landed < 3 && s.t >= s.starAt[s.landed] + (rm ? 0 : 0.28)) {
@@ -616,7 +810,16 @@
     const pills = $("endPills"), btns = $("endBtns"); pills.innerHTML = ""; btns.innerHTML = "";
     const pill = (t, cls = "") => { const p = document.createElement("span"); p.className = "pill " + cls; p.textContent = t; pills.appendChild(p); };
     const btn = (t, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = t; b.addEventListener("click", fn); btns.appendChild(b); };
-    if (G.mode === "clear") {
+    $("endFace").hidden = true; $("admireBtn").hidden = false;
+    if (G.mode === "eight") {
+      const F = E8.friend(G.pal);
+      $("endTitle").textContent = G.won ? "You won!" : "Good game!";
+      $("endStars").hidden = true;
+      $("endFace").hidden = false; $("endFace").innerHTML = FACE[F.id];
+      $("endSub").textContent = `${F.name}: "${G.won ? F.lose : F.win}"${G.won ? "" : " Rematch?"}`;
+      btn("Done", "", menu); btn("Rematch", "primary", () => startEight(F.id));
+      $("admireBtn").hidden = !G.won;
+    } else if (G.mode === "clear") {
       $("endTitle").textContent = "Table cleared!";
       $("endStars").hidden = true;
       pill(`${G.shots} shot${G.shots === 1 ? "" : "s"}`);
@@ -671,6 +874,7 @@
     lastDt = dt;
     if (G) for (const b of G.balls) if (b.pop) { b.pop += dt / 0.3; if (b.pop >= 1) b.pop = 0; }
     if (phase === "roll") roll(dt);
+    if (phase === "bot" && bot) runBot(dt);
     if (show) updateShow(dt);
     draw();
     drawShowLayer();
@@ -702,17 +906,23 @@
   $("rack15").addEventListener("click", () => setRack(15));
   $("clearBtn").addEventListener("click", () => startClear(SAVE.rack));
   $("trickBtn").addEventListener("click", levelsCard);
+  $("eightBtn").addEventListener("click", palsCard);
+  $("palsBack").addEventListener("click", menu);
   $("levelsBack").addEventListener("click", menu);
   $("contBtn").addEventListener("click", () => { if (SAVE.cur) { restore(SAVE.cur); begin(); } });
   $("restartBtn").addEventListener("click", () => {
     if (!G || G.preview || phase === "menu") { menu(); return; }
     if (phase === "show") { endShow(true); }
     if (G.mode === "trick") { startTrick(G.lvl); return; }
-    if (G.shots === 0 || phase === "card") { startClear(G.rack); return; }
-    if (phase === "aim" || phase === "roll") showCard("confirmCard");
+    const eight = G.mode === "eight";
+    if (G.shots === 0 || phase === "card") { if (eight) startEight(G.pal); else startClear(G.rack); return; }
+    $("confirmTitle").textContent = eight ? "A new game?" : "A fresh rack?";
+    $("confirmSub").textContent = eight ? "The balls go back in the triangle and this game starts over." : "The balls go back in the triangle and the shots start again.";
+    $("yesBtn").textContent = eight ? "New game" : "Fresh rack";
+    if (phase === "aim" || phase === "roll" || phase === "bot") showCard("confirmCard");
   });
   $("noBtn").addEventListener("click", () => { hideCards(); });
-  $("yesBtn").addEventListener("click", () => startClear(G.rack));
+  $("yesBtn").addEventListener("click", () => { if (G.mode === "eight") startEight(G.pal); else startClear(G.rack); });
   $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; $("admireBack").hidden = false; });
   $("admireBack").addEventListener("click", () => { $("admireBack").hidden = true; showCard("endCard"); });
   $("helpBtn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
@@ -754,12 +964,16 @@
     // win: clear the table at once, so the big show plays
     window.__bl.win = (mode = "clear") => {
       document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+      if (mode === "eight" || mode === "eightLose") { if (!(G && G.mode === "eight")) { newEight(SAVE.eight.pal, "p"); G.shots = 19; } hideCards(); phase = "aim"; win8(mode === "eight" ? "p" : "f"); return true; }
       if (mode === "clear") { newClear(15); G.shots = 23; } else { newTrick(0); G.shots = 1; }
       hideCards(); phase = "aim";
       for (const b of G.balls) if (b.n > 0) b.on = false;
       win(); return true;
     };
     window.__bl.startTrick = startTrick; window.__bl.startClear = startClear;
+    // 8-ball: start a game (who breaks), or end one at once ("eight": you win, "eightLose": the friend wins)
+    window.__bl.eight = (pal = "tumble", brk = "p") => { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); newEight(pal, brk); begin(); return true; };
+    Object.defineProperty(window.__bl, "bot", { get: () => bot });
     // aimAt: show the cue and the guide as if a finger were pulling back (for the picture captures)
     window.__bl.aimAt = (deg, p) => { aim.on = p > 0; aim.id = "pose"; aim.dx = Math.cos(deg * Math.PI / 180); aim.dy = Math.sin(deg * Math.PI / 180); aim.p = p; draw(); return true; };
   }
@@ -768,7 +982,7 @@
   bakedPepper();
   layout(); menu();
   if (document.fonts && document.fonts.load) document.fonts.load("600 20px Fredoka").then(() => layout()).catch(() => {});
-  loadVisit().then((v) => { VISIT = v; livePepper(); });
+  loadVisit().then((v) => { VISIT = v; livePepper(); liveFaces(); });
   if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); $("help").showModal(); }
   requestAnimationFrame(loop);
 })();

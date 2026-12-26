@@ -97,6 +97,28 @@ body {
 .lv .lv-stars { display: flex; gap: 1px; }
 .lv .lv-stars svg { width: 15px; height: 15px; }
 
+/* 8-ball: you and your friend in the bar; the one whose turn it is sits on gold */
+.readout.who { min-width: 0; padding: 3px 12px 3px 6px; gap: 5px; transition: background .2s, border-color .2s; }
+.readout.who.turn { background: #f9e3a1; border-color: var(--ink); box-shadow: 0 2px 0 var(--ledge); }
+.readout .ri.face { border-radius: 50%; overflow: hidden; background: #f3e1c0; border: 1.5px solid var(--ink); }
+.readout .ri.face svg, .readout .ri.face img { width: 100%; height: 100%; display: block; }
+.readout[hidden] { display: none; }
+#eightBtn { flex-basis: 100%; max-width: 260px; }
+.pals { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.pal { font: 500 14px/1.2 Fredoka, system-ui, sans-serif; color: var(--text); background: var(--cream); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ledge); padding: 7px 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; }
+.pal:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.pal:focus-visible { outline: 3px solid #f3c75e; outline-offset: 2px; }
+.pal-face { width: 54px; height: 54px; flex: none; border-radius: 50%; overflow: hidden; background: #f3e1c0; border: 2px solid var(--ink); }
+.pal-face svg, .pal-face img { width: 100%; height: 100%; display: block; }
+.pal-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pal-txt b { font-weight: 600; font-size: 17px; color: var(--ink); }
+.pal-lv { font-weight: 600; font-size: 13px; color: var(--title); }
+.pal-blurb { font-size: 13.5px; }
+.pal-rec { font-size: 12.5px; color: var(--soft); }
+.end-face { width: 76px; height: 76px; margin: 0 auto 8px; border-radius: 50%; overflow: hidden; background: #f3e1c0; border: 2.5px solid var(--ink); }
+.end-face svg, .end-face img { width: 100%; height: 100%; display: block; }
+.end-face[hidden] { display: none; }
+
 /* ---- sheets ---- */
 dialog.sheet {
   border: 3px solid var(--ink); border-radius: 18px; background: var(--paper); color: var(--text); padding: 16px 20px 16px;
@@ -143,6 +165,7 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
   .card { padding: 10px 12px; } .card-title { font-size: 23px; } .card-sub { font-size: 14px; margin: 5px 0 9px; }
   .pep-big { width: 84px; height: 88px; } .chips { margin-bottom: 9px; }
   .lv { min-height: 66px; padding: 4px 3px; }
+  .pal { padding: 5px 9px; } .pal-face { width: 44px; height: 44px; } .pal-blurb { display: none; } .end-face { width: 60px; height: 60px; }
 }
 /* a phone held sideways: the title and the read-outs stack beside the table, which takes the whole height */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -159,6 +182,8 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
   .card { padding: 8px 12px 10px; } .card-title { font-size: 22px; } .card-rule { margin: 3px auto 6px; } .card-sub { font-size: 14px; margin: 5px 0 8px; }
   .pep-big { display: none; }
   .levels { grid-template-columns: repeat(4, 1fr); gap: 6px; } .lv { min-height: 62px; padding: 3px; }
+  .pals { flex-direction: row; } .pal { flex: 1 1 0; flex-direction: column; text-align: center; padding: 6px; gap: 4px; } .pal-txt { align-items: center; } .pal-blurb { display: none; }
+  .end-face { display: none; } #eightBtn { flex-basis: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card.pop, .bl-chain, .bl-how-cue, .bl-how-hand { animation: none; }

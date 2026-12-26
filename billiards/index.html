@@ -10,19 +10,19 @@
   <meta property="og:title" content="Pocket Parlour · a cozy billiards game">
   <meta property="og:description" content="A cozy billiards table in Pepper's parlour: pull back, let go, and clear the table at your own pace.">
   <meta property="og:url" content="https://jaimewongly.github.io/billiards/">
-  <meta property="og:image" content="https://jaimewongly.github.io/billiards/og-image.jpg?v=bl3">
+  <meta property="og:image" content="https://jaimewongly.github.io/billiards/og-image.jpg?v=bl4">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Pocket Parlour · a cozy billiards game">
   <meta name="twitter:description" content="A cozy billiards table in Pepper's parlour: pull back, let go, and clear the table at your own pace.">
-  <meta name="twitter:image" content="https://jaimewongly.github.io/billiards/og-image.jpg?v=bl3">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/billiards/og-image.jpg?v=bl4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=bl3">
+  <link rel="stylesheet" href="css/style.css?v=bl4">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%234b3a32' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%23fffaf3'/%3E%3Ctext x='12' y='12.6' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif' font-weight='700' font-size='7' fill='%235a4636'%3E8%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -35,6 +35,8 @@
 
     <div class="bar" aria-live="off">
       <div class="readout" id="shotsPill"><span class="ri" id="shotsIcon"></span><span id="shots">0 shots</span></div>
+      <div class="readout who" id="youPill" role="status" hidden><span class="ri" id="youIcon"></span><span id="youTxt">You</span></div>
+      <div class="readout who" id="palPill" role="status" hidden><span class="ri face" id="palFace"></span><span id="palTxt"></span><span class="ri" id="palIcon"></span></div>
       <div class="readout" id="leftPill"><span class="ri" id="leftIcon"></span><span id="left">15 to go</span></div>
       <button class="btn icon" id="restartBtn" aria-label="Set up again" title="Set up again"></button>
     </div>
@@ -59,6 +61,7 @@
           <div class="card-btns">
             <button class="btn primary" id="clearBtn">Clear the table</button>
             <button class="btn" id="trickBtn">Trick shots</button>
+            <button class="btn" id="eightBtn">8-ball with a friend</button>
           </div>
           <button class="btn quiet" id="contBtn" hidden>Carry on</button>
           <div class="best-line" id="bestLine" hidden></div>
@@ -71,9 +74,17 @@
           <div class="card-btns"><button class="btn" id="levelsBack">Back</button></div>
         </div>
 
+        <div class="card pals-card" id="palsCard" role="dialog" aria-labelledby="palsTitle" hidden>
+          <div class="card-title" id="palsTitle">8-ball with a friend</div>
+          <div class="card-rule"></div>
+          <div class="pals" id="pals"></div>
+          <div class="card-btns"><button class="btn" id="palsBack">Back</button></div>
+        </div>
+
         <div class="card end-card" id="endCard" role="dialog" aria-labelledby="endTitle" hidden>
           <div class="card-title" id="endTitle">Table cleared!</div>
           <div class="card-rule"></div>
+          <div class="end-face" id="endFace" aria-hidden="true" hidden></div>
           <div class="stars" id="endStars" hidden></div>
           <div class="pills" id="endPills"></div>
           <div class="card-sub" id="endSub"></div>
@@ -84,7 +95,7 @@
         <div class="card confirm-card" id="confirmCard" role="dialog" aria-labelledby="confirmTitle" hidden>
           <div class="card-title" id="confirmTitle">A fresh rack?</div>
           <div class="card-rule"></div>
-          <p class="card-sub">The balls go back in the triangle and the shots start again.</p>
+          <p class="card-sub" id="confirmSub">The balls go back in the triangle and the shots start again.</p>
           <div class="card-btns"><button class="btn" id="noBtn">Keep playing</button><button class="btn primary" id="yesBtn">Fresh rack</button></div>
         </div>
       </div>
@@ -102,6 +113,7 @@
     <p class="how-more">Press anywhere on the table and pull back, like a slingshot: the cue lines up behind the cue ball and the dotted line shows where it will go, right up to its first bounce. Pull further for a harder shot, then let go.</p>
     <p class="how-more">Clear the table: pot every ball, in any order, in as many shots as you like. If the cue ball drops in, it just pops back on its spot.</p>
     <p class="how-more">Trick shots: pot the balls with the gold rings. Anything else that drops goes back where it was.</p>
+    <p class="how-more">8-ball with a friend: take turns. The first ball potted makes that kind yours (solids or stripes). Pot one of yours and you go again. Clear your kind, then pot the 8 to win. If the cue ball drops in, or a shot touches the wrong ball first, the other player gets ball in hand: they place the white ball anywhere. And the 8 going in early? It just pops back on its spot.</p>
     <p class="small-print">To cancel a shot, slide back to where you started before letting go. On a keyboard: the arrow keys aim, Up and Down set the strength, and Space shoots.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
   </dialog>
@@ -116,11 +128,12 @@
 
   <script src="../house/js/house-kit.js?v=20261224b"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/sound.js?v=bl3"></script>
-  <script src="js/physics.js?v=bl3"></script>
-  <script src="js/levels.js?v=bl3"></script>
-  <script src="js/art.js?v=bl3"></script>
-  <script src="js/game.js?v=bl3"></script>
+  <script src="js/sound.js?v=bl4"></script>
+  <script src="js/physics.js?v=bl4"></script>
+  <script src="js/levels.js?v=bl4"></script>
+  <script src="js/eight.js?v=bl4"></script>
+  <script src="js/art.js?v=bl4"></script>
+  <script src="js/game.js?v=bl4"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

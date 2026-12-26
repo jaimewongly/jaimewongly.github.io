@@ -3,10 +3,10 @@
  * drawings (../dress-up/js/visit.js), so Pepper shows in her saved outfit offline too. When online it always
  * fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "billiards-v";
-const CACHE = PREFIX + "3";
+const CACHE = PREFIX + "4";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css",
-  "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js", "js/physics.js", "js/levels.js", "js/art.js", "js/game.js",
-  "img/pepper.svg", "img/pepper-face.svg", "img/damask.svg", "../dress-up/js/visit.js" ];
+  "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js", "js/physics.js", "js/levels.js", "js/eight.js", "js/art.js", "js/game.js",
+  "img/pepper.svg", "img/pepper-face.svg", "img/tumble-face.svg", "img/hazel-face.svg", "img/leelee-face.svg", "img/damask.svg", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
