@@ -254,7 +254,7 @@
 `;
     // a gold statue on a brown wooden base, like a trophy (feet at 0,0): the figure is the real drawing turned to solid
     // gold by #muGold (defined in the hall picture below)
-    const statue = (x, y, fig) => `<g transform="translate(${x} ${y.toFixed(1)}) scale(${(kk * 1.3).toFixed(3)})">
+    const statue = (x, y, fig, k = kk * 1.3) => `<g transform="translate(${x} ${y.toFixed(1)}) scale(${k.toFixed(3)})">
       <ellipse cx="0" cy="1" rx="22" ry="4" fill="#000" opacity=".08"/>
       <rect x="-19" y="-10" width="38" height="10" rx="2.5" fill="${WOOD}" ${S(2.2)}/><rect x="-15" y="-34" width="30" height="24" rx="2" fill="${WOOD2}" ${S(2.2)}/>
       <path d="M-15,-29 H15" stroke="#b98058" stroke-width="2"/><rect x="-9" y="-25" width="18" height="8" rx="2" fill="${BRASS}" ${S(1.4)}/>
@@ -272,8 +272,15 @@
       return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${(6.4 * kk).toFixed(2)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#d9453c" stroke-width="${(3.6 * kk).toFixed(2)}" stroke-linecap="round"/>`; };
     const line = (pts) => { let r = "", p = ""; pts.forEach((q, i) => { if (i) r += rope(pts[i - 1], q); }); pts.forEach((q) => { p += post(q[0], q[1]); }); return r + p; };
     const fy = end - 8, by = at(0.36);
-    const ropes = line([[14, fy], [62, fy], [110, fy], [146, by + (fy - by) * .45]]) + line([[376, fy], [328, fy], [280, fy], [244, by + (fy - by) * .45]]);
-    const floorThings = statue(92, at(0.5), goldFish) + statue(298, at(0.5), goldBeetle) + ropes;
+    // round 4 (Jaime): each statue stands down on the floor, tucked into the corner its rope makes, so the rope reads as
+    // guarding it and the statues no longer stand in front of the side arches. A statue is about 77 units tall at
+    // scale 1: on a shallow floor it shrinks to fit below the arches. (STRAIGHT: the plain straight-rope version.)
+    const STRAIGHT = false, inner = STRAIGHT ? fy : by + (fy - by) * .45;
+    const ropes = line([[14, fy], [62, fy], [110, fy], [146, inner]]) + line([[376, fy], [328, fy], [280, fy], [244, inner]]);
+    const sy = fy - 9 * kk, sk = Math.min(kk * 1.3, (sy - FLOOR - 6) / 77);
+    const statues = STRAIGHT ? statue(92, at(0.5), goldFish) + statue(298, at(0.5), goldBeetle)
+      : statue(90, sy, goldFish, sk) + statue(300, sy, goldBeetle, sk);
+    const floorThings = statues + ropes;
     const door = (a, room, label) => `<path class="mu-tap mu-door" data-room="${room}" role="button" tabindex="0" aria-label="${label}" d="${arch(a[0] - 7, a[1] + 7, ATOP - 7, FLOOR)}" fill="transparent"/>`;
 
     return `<svg class="mu-hall" viewBox="0 ${TOP} 390 ${end - TOP}" font-family='${FONT}' role="img" aria-label="The museum's entrance hall">
