@@ -34,7 +34,8 @@
   const pts = (a) => a.map((p) => f1(p[0]) + "," + f1(p[1])).join(" L");
 
   // ---------- the slots ----------
-  const KINDS = [{ id: "classic", name: "Classic Dragon" }, { id: "long", name: "Long Dragon" }, { id: "baby", name: "Baby Dragon" }];
+  const KINDS = [{ id: "classic", name: "Classic Dragon" }, { id: "long", name: "Long Dragon" }, { id: "baby", name: "Baby Dragon" },
+    { id: "wyvern", name: "Wyvern" }, { id: "feathered", name: "Feathered Serpent" }];
   // body, dark (plates, wing arms), mem (wing skin, fins), belly, scale (the scallop lines), mane (the Long dragon's mane)
   const COLOURS = [
     { id: "copper", name: "Copper", body: "#c47a52", dark: "#8f4a2c", mem: "#e0b08a", belly: "#efe4cc", scale: "#ad6844", mane: "#d4a843" },
@@ -316,11 +317,113 @@
     return tail + foot + paw(-138, 14, col, 18, 11) + paw(-70, 16, col, 18, 11) + head;
   }
 
+  // ---------- the Wyvern: two legs, its big wings wrapped round it like a cloak ----------
+  const WYV = "M-96,0 C-100,-72 -36,-122 30,-122 C98,-122 134,-72 128,0Z";
+  function wyvernHead(col, live, m = 0) {
+    // long horns swept back, a nose horn, ear frills, a row of little spikes over the brow
+    const horn = (k) => `<g transform="scale(${k} 1)"><path d="M18,-22 C34,-40 58,-48 84,-46 C66,-40 50,-30 34,-12Z" fill="${col.belly}" ${S(2.4)}/>` +
+      `<path d="M36,-32 C38,-28 40,-26 44,-25 M52,-38 C53,-34 55,-32 58,-31" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" opacity=".55"/></g>`;
+    const frill = (k) => `<g transform="scale(${k} 1)"><path d="M42,-4 C60,-14 74,-10 80,-2 C70,0 64,8 60,14 C54,8 48,6 42,6Z" fill="${col.mem}" ${S(2.2)}/><path d="M48,0 C58,-4 66,-4 72,-2" fill="none" stroke="${col.dark}" stroke-width="2" stroke-linecap="round"/></g>`;
+    return frill(-1) + frill(1) + horn(-1) + horn(1) + [-16, 0, 16].map((x) => plate(x, -30 - (x ? 0 : 3), x * .03, -1, 11, 11, col.dark, 2)).join("") +
+      `<path d="M-48,-2 C-48,-30 -26,-40 0,-40 C26,-40 48,-30 48,-2 C48,22 28,38 0,38 C-28,38 -48,22 -48,-2Z" fill="${col.body}" ${S(2.6)}/>` +
+      `<path d="M-12,-26 a6,6 0 0 1 12,0 a6,6 0 0 1 12,0" fill="none" stroke="${col.scale}" stroke-width="2.2" stroke-linecap="round"/>` +
+      sleepyEyes(22, -8) + blush(36, 8, 7.5 + m * 1.5, 4.6 + m) +
+      `<path d="M-28,16 C-28,4 28,4 28,16 C28,32 -28,32 -28,16Z" fill="${col.belly}" ${S(2.2)}/><path d="M-4,6 C-2,-2 2,-2 4,6Z" fill="${col.belly}" ${S(1.8)}/>` +
+      `<path d="M-10,12 c-3,-3 1,-6 4,-3 M10,12 c3,-3 -1,-6 -4,-3" fill="none" ${S(2.2)}/>${mouth(23, 8, m)}` + smoke(9, 6, live);
+  }
+  // one bat wing: the arm along its top from the shoulder to the wrist (with a thumb claw), fingers down to a scalloped hem
+  function batWing(col, sh, wr, tips) {
+    let d = `M${sh[0]},${sh[1]} L${wr[0]},${wr[1]}`;
+    tips.forEach((t, i) => { const p = i ? tips[i - 1] : wr; d += i ? ` Q${f1((p[0] + t[0]) / 2 + (t[1] - p[1]) * .18)},${f1((p[1] + t[1]) / 2 - (t[0] - p[0]) * .18)} ${t[0]},${t[1]}` : ` L${t[0]},${t[1]}`; });
+    d += ` Q${f1((tips[tips.length - 1][0] + sh[0]) / 2)},${f1((tips[tips.length - 1][1] + sh[1]) / 2 + 10)} ${sh[0]},${sh[1]}Z`;
+    const fingers = tips.slice(1).map((t) => `M${wr[0]},${wr[1]} L${t[0]},${t[1]}`).join(" "), arm = `M${sh[0]},${sh[1]} L${wr[0]},${wr[1]}`;
+    return `<path d="${d}" fill="${col.mem}" ${S(2.6)}/><path d="${fingers}" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="${fingers}" fill="none" stroke="${col.dark}" stroke-width="3.2" stroke-linecap="round"/>` +
+      `<path d="${arm}" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="${col.dark}" stroke-width="6" stroke-linecap="round"/>` +
+      `<path d="M${wr[0] - 3},${wr[1] - 1} C${wr[0] - 4},${wr[1] - 12} ${wr[0] + 2},${wr[1] - 18} ${wr[0] + 8},${wr[1] - 18} C${wr[0] + 6},${wr[1] - 12} ${wr[0] + 6},${wr[1] - 6} ${wr[0] + 5},${wr[1] + 1}Z" fill="${col.belly}" ${S(2)}/>`;
+  }
+  function wyvernBack(col, api) {
+    const pat = api.uid("ws"), clip = api.uid("wc");
+    // the far wing, raised a little behind the body
+    let s = batWing(col, [40, -112], [86, -162], [[86, -162], [146, -140], [156, -94], [134, -60]]);
+    s += `<defs>${scalePattern(pat, col)}<clipPath id="${clip}"><path d="${WYV}"/></clipPath></defs>`;
+    s += curvePlates([[-96, 0], [-100, -72], [-36, -122], [30, -122]], [.4, .54, .68, .82, .95], 20, 16, col.dark) + curvePlates([[30, -122], [98, -122], [134, -72], [128, 0]], [.1, .24, .38], 20, 16, col.dark);
+    s += `<path d="${WYV}" fill="${col.body}" ${S(2.6)}/><g clip-path="url(#${clip})"><rect x="-110" y="-130" width="250" height="130" fill="url(#${pat})"/></g>`;
+    return s;
+  }
+  // in front of the hoard: the tail with its spade tip, the two feet, the near wing wrapped over like a cloak, the head
+  function wyvernFront(col, live, coin) {
+    const t = tube([[120, -24], [150, -2], [146, 30], [108, 50], [56, 58]], 26, 9, 12);
+    let s = `<path d="${t.d}" fill="${col.body}" ${S(2.6)}/>` + tubeBelly(t, col, .08, .96) + tubeScales(t, col, 15, .1, .85);
+    const e = t.c[t.c.length - 1], ang = Math.atan2(t.N[t.N.length - 1][3], t.N[t.N.length - 1][2]) * 180 / Math.PI;
+    s += `<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})"><g${anim(live, "rm-tailtip")}><path d="M-2,0 C4,-10 14,-16 26,-14 C22,-6 22,6 26,14 C14,16 4,10 -2,0Z" fill="${col.dark}" ${S(2.2)}/></g></g>`;
+    const tail = `<g${anim(live, "rm-tailcurl")} style="transform-origin:110px -20px">${s}</g>`;
+    // talons: three long claws
+    const foot = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="22" ry="12" fill="${col.body}" ${S(2.4)}/>` + [-12, 0, 12].map((d) => `<path d="M${x + d - 4},${y + 8} C${x + d - 3},${y + 18} ${x + d + 3},${y + 18} ${x + d + 5},${y + 9}" fill="${col.belly}" ${S(1.8)}/>`).join("");
+    // the near wing wraps the lower front of the body like a cloak (the back, its plates and a blanket show above it)
+    const cloak = batWing(col, [-60, -66], [-26, -100], [[-26, -100], [52, -90], [110, -58], [100, 2], [30, 8], [-50, 4]]);
+    const head = `<g data-say="dragon"><g${anim(live, "rm-nod")} style="transform-origin:-104px 0px"><g transform="translate(-104 -40) rotate(-6)">${wyvernHead(col, live, MOOD)}</g></g></g>`;
+    return tail + cloak + foot(-16, 6) + foot(58, 8) + coin(-40, 10, 1) + coin(-28, 16, 2) + head;
+  }
+
+  // ---------- the Feathered Serpent: a coiled serpent with a feather crest, feathered wings and a feather fan tail ----------
+  // one feather: from its quill (x, y) pointing at angle a (degrees), length l
+  const feather = (x, y, a, l, fill, spine, sw = 2) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})"><path d="M0,0 C${f1(l * .25)},${f1(-l * .2)} ${f1(l * .8)},${f1(-l * .16)} ${l},0 C${f1(l * .8)},${f1(l * .16)} ${f1(l * .25)},${f1(l * .2)} 0,0Z" fill="${fill}" ${S(sw)}/>` +
+    `<path d="M2,0 H${f1(l * .82)}" stroke="${spine}" stroke-width="1.8" stroke-linecap="round"/></g>`;
+  function featherCrest(col) {
+    let s = "";
+    for (let i = 0; i < 7; i++) { const a = -150 + i * 20, r = i % 2 ? 30 : 38; s += feather(Math.cos(a * Math.PI / 180) * 18, -10 + Math.sin(a * Math.PI / 180) * 18, a, r, i % 2 ? col.mane : col.mem, col.dark); }
+    return s;
+  }
+  function featheredHead(col, live, m = 0) {
+    return featherCrest(col) +
+      `<path d="M-46,0 C-46,-28 -24,-38 0,-38 C24,-38 46,-28 46,0 C46,24 26,36 0,36 C-26,36 -46,24 -46,0Z" fill="${col.body}" ${S(2.6)}/>` +
+      // feather "brows" over the closed eyes, and a soft scale cap
+      `<path d="M-40,-14 C-34,-26 -18,-26 -10,-18 C-20,-20 -30,-18 -40,-14Z M40,-14 C34,-26 18,-26 10,-18 C20,-20 30,-18 40,-14Z" fill="${col.mane}" ${S(2)}/>` +
+      `<path d="M-12,-28 a6,6 0 0 1 12,0 a6,6 0 0 1 12,0" fill="none" stroke="${col.scale}" stroke-width="2.2" stroke-linecap="round"/>` +
+      sleepyEyes(22, -6) + blush(35, 9, 7.5 + m * 1.5, 4.6 + m) +
+      `<path d="M-26,18 C-26,6 26,6 26,18 C26,32 -26,32 -26,18Z" fill="${col.belly}" ${S(2.2)}/><path d="M-9,13 c-3,-3 1,-6 4,-3 M9,13 c3,-3 -1,-6 -4,-3" fill="none" ${S(2.2)}/>${mouth(24, 8, m)}` + smoke(9, 7, live);
+  }
+  // a folded feathered wing: rows of feathers lying back along it, longest at the tip
+  function featherWing(col, x, y, a, k) {
+    let s = `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">`;
+    [[0, 64, col.dark], [8, 52, col.mem], [16, 40, col.mane]].forEach(([dy, l, f], row) => {
+      for (let i = 5; i >= 0; i--) s += feather(i * 14 - 6, dy - i * 4 + row * 2, -12 + i * 2, l - i * 3, f, row ? col.dark : col.mem, 2 / k);
+    });
+    s += `<path d="M-10,4 C10,-12 50,-24 80,-22" fill="none" stroke="${INK}" stroke-width="${f1(9 / k)}" stroke-linecap="round"/><path d="M-10,4 C10,-12 50,-24 80,-22" fill="none" stroke="${col.body}" stroke-width="${f1(5 / k)}" stroke-linecap="round"/>`;
+    return s + "</g>";
+  }
+  const FEATH_COIL = [[-112, -6], [-104, -56], [-56, -96], [16, -106], [84, -86], [122, -44], [126, 4]];
+  function featherTube(t, col) {
+    let s = "";
+    for (let i = 3; i < t.c.length - 1; i += 6) { const u = upSide(t, i), [nx, ny] = t.N[i], p = t.c[i], w = t.Wd[i]; s += plate(p[0] + nx * u * w * .42, p[1] + ny * u * w * .42, nx * u, ny * u, w * .44, w * .4, col.mane, 2); }
+    return s + `<path d="${t.d}" fill="${col.body}" ${S(2.6)}/>` + tubeBelly(t, col) + tubeScales(t, col, 15, .02, .98);
+  }
+  function featheredBack(col, live) {
+    const t = tube(FEATH_COIL, 44, 36, 12);
+    // the far wing raised behind (the near wing, folded along the top of the coil, is in front, over any blanket)
+    return featherWing(col, 40, -116, -34, .95) + featherTube(t, col);
+  }
+  function featheredFront(col, live, coin) {
+    const t = tube([[-72, 30], [-20, 54], [58, 60], [118, 44], [144, 12], [146, -20]], 34, 14, 12);
+    let s = featherTube(t, col);
+    const wing = featherWing(col, -46, -96, 6, 1.12);
+    const e = t.c[t.c.length - 1], ang = Math.atan2(t.N[t.N.length - 1][3], t.N[t.N.length - 1][2]) * 180 / Math.PI;
+    // the tail: a fan of long feathers
+    let fan = ""; [-46, -24, -2, 20, 42].forEach((a, i) => { fan += feather(0, 0, a, i % 2 ? 46 : 56, i % 2 ? col.mane : col.mem, col.dark); });
+    s += `<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})"><g${anim(live, "rm-tailtip")}>${fan}</g></g>`;
+    s = `<g${anim(live, "rm-tailcurl")} style="transform-origin:60px 40px">${s}</g>`;
+    s = wing + s + coin(-76, 26, 0) + coin(-60, 32, 1) + coin(-92, 34, 2) + coin(-74, 38, 1) + coin(-54, 42, 0);
+    s += `<g data-say="dragon"><g${anim(live, "rm-nod")} style="transform-origin:-120px 10px"><g transform="translate(-120 -36) rotate(-4) scale(1.08)">${featheredHead(col, live, MOOD)}</g></g></g>`;
+    return s;
+  }
+
   // ---------- the blanket, over the dragon's back (it rises and falls with the breath) ----------
   const DRAPES = {
     classic: { top: [[-98, -64], [-80, -110], [-20, -130], [50, -126], [100, -100], [120, -60]], x0: -100, x1: 122, yb: -34 },
     long: { top: [[-84, -100], [-56, -148], [8, -166], [66, -140], [98, -96]], x0: -86, x1: 100, yb: -90 },
     baby: { top: [[-66, -108], [-24, -146], [40, -152], [104, -134], [144, -88]], x0: -70, x1: 146, yb: -40 },
+    wyvern: { top: [[-62, -100], [-14, -126], [50, -128], [104, -108], [130, -70]], x0: -64, x1: 132, yb: -46 },
+    feathered: { top: [[-94, -70], [-50, -112], [16, -124], [84, -104], [128, -60]], x0: -96, x1: 130, yb: -34 },
   };
   function blanketPattern(b, pid) {
     let pat;
@@ -683,8 +786,8 @@
   }
 
   const plushSvg = (api, id) => api.plush(id).replace(/^<svg[^>]*>|<\/svg>$/g, "");
-  const KSCALE = { classic: 1.12, long: 1.08, baby: 1.06 }, OX = { classic: 214, long: 208, baby: 200 };
-  const PLUSH_AT = { classic: [262, 0], long: [226, 4], baby: [246, 4] };
+  const KSCALE = { classic: 1.12, long: 1.08, baby: 1.06, wyvern: 1.1, feathered: 1.06 }, OX = { classic: 214, long: 208, baby: 200, wyvern: 214, feathered: 204 };
+  const PLUSH_AT = { classic: [262, 0], long: [226, 4], baby: [246, 4], wyvern: [148, 4], feathered: [228, 4] };
 
   function draw(api) {
     const kind = api.pick("kind").id, col = api.pick("colour"), bl = api.pick("blanket"), pl = api.pick("plush");
@@ -712,8 +815,8 @@
     s += beams(live) + `<g data-slot="light" data-hop="light">${lights(lt, api, live)}</g>` + wallDecor(api, live, lt);
     s += `<g data-slot="tapestry" data-hop="tapestry">${tapestry(tp, 140, 34, 110, 160, live)}</g>`;
     // the dragon's back half (with its blanket), the hoard in front of it, then its front half
-    const back = kind === "long" ? longBack(col, live) : kind === "baby" ? babyBack(col, api) : classicBack(col, api);
-    const front = kind === "long" ? longFront(col, live, coinAt(cs)) : kind === "baby" ? babyFront(col, live) : classicFront(col, live, coinAt(cs));
+    const back = kind === "long" ? longBack(col, live) : kind === "baby" ? babyBack(col, api) : kind === "wyvern" ? wyvernBack(col, api) : kind === "feathered" ? featheredBack(col, live) : classicBack(col, api);
+    const front = kind === "long" ? longFront(col, live, coinAt(cs)) : kind === "baby" ? babyFront(col, live) : kind === "wyvern" ? wyvernFront(col, live, coinAt(cs)) : kind === "feathered" ? featheredFront(col, live, coinAt(cs)) : classicFront(col, live, coinAt(cs));
     s += `<g transform="translate(${ox} ${oy}) scale(${k})"><g${anim(live, "rm-breathe")} style="transform-origin:0px 0px"><g data-slot="colour" data-hop="colour">${back}</g>` +
       `<g data-slot="blanket" data-hop="blanket">${blanket(bl, kind, api)}</g></g></g>`;
     s += `<g data-slot="hoard" data-hop="hoard">${mound(P, cs)}${hoardPieces(hs, P, cs)}</g>`;
@@ -730,7 +833,7 @@
 
   // ---------- picker tiles (viewBox 0 0 80 80) ----------
   const inBox = (vb, art) => `<svg x="2" y="2" width="76" height="76" viewBox="${vb}">${art}</svg>`;
-  const headOf = (kind, col) => (kind === "long" ? inBox("-100 -104 200 200", longHead(col, false)) : kind === "baby" ? inBox("-100 -96 200 200", babyHead(col, false)) : inBox("-82 -100 164 164", classicHead(col, false)));
+  const headOf = (kind, col) => (kind === "wyvern" ? inBox("-86 -96 172 172", wyvernHead(col, false)) : kind === "feathered" ? inBox("-80 -92 160 160", featheredHead(col, false)) : kind === "long" ? inBox("-100 -104 200 200", longHead(col, false)) : kind === "baby" ? inBox("-100 -96 200 200", babyHead(col, false)) : inBox("-82 -100 164 164", classicHead(col, false)));
   const kindTile = (o, api) => headOf(o.id, api.pick("colour"));
   const colourTile = (o, api) => headOf(api.pick("kind").id, o);
   function blanketTile(o, api) {
@@ -794,7 +897,7 @@
     const kind = host.pick("kind").id, col = host.pick("colour"), bl = host.pick("blanket"), wl = host.pick("wall");
     let mood = host.pick("mood").id === "happy" ? 1 : 0, strokes = 0, dreamAt = Math.floor(Math.random() * DREAMS.length), humming = false;
     const timers = [], later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
-    const headFn = kind === "long" ? longHead : kind === "baby" ? babyHead : classicHead;
+    const headFn = kind === "long" ? longHead : kind === "baby" ? babyHead : kind === "wyvern" ? wyvernHead : kind === "feathered" ? featheredHead : classicHead;
     const pat = api.uid("asc");
     el.innerHTML = `<style>
       .ca-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
@@ -826,7 +929,7 @@
     function hump() {
       const d = "M120,330 C110,210 200,140 300,140 C380,140 430,220 420,330Z";
       let s = `<defs>${scalePattern(pat, col, 30, 18)}<clipPath id="${pat}c"><path d="${d}"/></clipPath></defs>`;
-      if (kind === "long") for (let i = 0; i < 7; i++) { const a = Math.PI * (1.1 + i * .13), nx = Math.cos(a), ny = Math.sin(a); s += plate(300 + nx * 118, 300 + ny * 158, nx, ny, 26, 24, col.mane, 2.2); }
+      if (kind === "long" || kind === "feathered") for (let i = 0; i < 7; i++) { const a = Math.PI * (1.1 + i * .13), nx = Math.cos(a), ny = Math.sin(a); s += plate(300 + nx * 118, 300 + ny * 158, nx, ny, 26, 24, col.mane, 2.2); }
       else for (let i = 0; i < 6; i++) { const a = Math.PI * (1.12 + i * .14), nx = Math.cos(a), ny = Math.sin(a); s += plate(300 + nx * 118, 300 + ny * 158, nx, ny, 26, 20, col.dark, 2.2); }
       s += `<path d="${d}" fill="${col.body}" ${S(2.8)}/><g clip-path="url(#${pat}c)"><rect x="100" y="130" width="330" height="200" fill="url(#${pat})"/></g>`;
       if (bl && bl.id !== "none") {
@@ -846,10 +949,11 @@
       const t = tube([[400, 300], [352, 318], [320, 352], [334, 384]], 30, 12, 10);
       const e = t.c[t.c.length - 1], ang = Math.atan2(t.N[t.N.length - 1][3], t.N[t.N.length - 1][2]) * 180 / Math.PI;
       const tip = kind === "long" ? `<path d="M-4,-4 C8,-26 26,-24 36,-10 C28,-14 22,-10 24,-4 C34,-4 42,4 40,14 C32,6 22,6 18,10 C22,18 18,26 10,28 C10,18 2,10 -4,6Z" fill="${col.mane}" ${S(2.2)}/>`
+        : kind === "feathered" ? [-46, -24, -2, 20, 42].map((a, i) => feather(0, 0, a, i % 2 ? 46 : 56, i % 2 ? col.mane : col.mem, col.dark)).join("")
         : `<path d="M-3,0 C4,-14 16,-16 26,0 C16,16 4,14 -3,0Z" fill="${col.dark}" ${S(2.2)}/>`;
       return `<g id="ca-tail" style="transform-origin:352px 318px"><path d="${t.d}" fill="${col.body}" ${S(2.6)}/>${tubeBelly(t, col, .1, .95)}<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})">${tip}</g></g>`;
     }
-    function paws() { return `<g transform="translate(110 318) scale(1.6)">${paw(0, 0, col)}</g><g transform="translate(226 320) scale(1.6)">${paw(0, 0, col)}</g>`; }
+    function paws() { if (kind === "feathered") return ""; return `<g transform="translate(110 318) scale(1.6)">${paw(0, 0, col)}</g><g transform="translate(226 320) scale(1.6)">${paw(0, 0, col)}</g>`; }
     function head() { return `<g id="ca-head" style="transform-origin:165px 300px;cursor:pointer"><g class="${reduced ? "" : "ca-breathe"}" style="transform-origin:165px 300px"><g transform="translate(165 232) scale(1.7)">${headFn(col, false, mood)}</g></g></g>`; }
     function draw() {
       // the wall reaches up to y = -200, for tall phones (host.fit grows the picture upward)
@@ -937,7 +1041,7 @@
       { id: "hall", label: "Hall", slots: ["tapestry", "light", "wall", "floor"] },
     ],
     activities: [{ id: "dreams", label: "Sweet dreams", title: "Sweet Dreams", sub: "in the Treasure Hall", icon: ICON_MOON, pin: { x: 30, y: 98 }, open: sweetDreams }],
-    talk: { dragon: (api) => (api.pick("kind").id === "long" ? MURMURS.concat(["Mmm... my pearl... so round...", "Zzz... floating on the clouds..."]) : MURMURS) },
+    talk: { dragon: (api) => { const k = api.pick("kind").id; return k === "long" ? MURMURS.concat(["Mmm... my pearl... so round...", "Zzz... floating on the clouds..."]) : k === "wyvern" ? MURMURS.concat(["Zzz... wrapped up... snug as a bug...", "Mmm... my wings are a blanket..."]) : k === "feathered" ? MURMURS.concat(["Mmm... soft feathers... zzz...", "Zzz... gliding over the treetops..."]) : MURMURS; } },
     draw,
   });
 })();
