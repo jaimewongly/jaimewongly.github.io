@@ -59,31 +59,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes wave-l { 0%,100% { transform: rotate(0) } 50% { transform: rotate(-14deg) } }
 @keyframes wave-r { 0%,100% { transform: rotate(0) } 50% { transform: rotate(12deg) } }
 
-/* mode cards: equal, side by side; picking one only switches the panel below */
-.ask { margin: 0 4px 6px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
-.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 4px; }
-.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 9px 12px 8px; text-align: left;
-  border: 3px solid var(--line); border-radius: 14px; background: var(--cream); color: var(--ink); font-family: inherit; cursor: pointer;
-  box-shadow: 0 4px 0 var(--line); transition: transform .12s; }
-.pm-card:hover { transform: translateY(-2px); }
-.pm-card .nm { padding-right: 26px; font-size: 18px; font-weight: 600; }
-.pm-card .ds { font-size: 13px; color: var(--ink-soft); line-height: 1.2; }
-.pm-card .st { font-size: 12.5px; font-weight: 600; color: var(--sea-deep); margin-top: 4px; }
-.pm-card.on { background: var(--sea-2); }
-.pm-card.on .nm, .pm-card.on .ds, .pm-card.on .st { color: #fff; }
-.pm-card.on::after { content: var(--hi-check); position: absolute; top: 7px; right: 9px; width: 22px; height: 22px; border-radius: 50%;
-  background: #fff; border: 2.5px solid var(--line); box-sizing: border-box; color: var(--line); font-size: 14px; font-weight: 700; display: grid; place-items: center; }
-/* the option both modes use, labelled */
-.optrow { display: flex; align-items: center; gap: 8px; margin: 12px 4px 0; }
-.optrow .lb { flex: 0 0 72px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
-.optrow .tabs { margin: 0; justify-content: flex-start; gap: 6px; }
-.optrow .tab { padding: 6px 15px; font-size: 16px; }
-/* the chosen mode's own panel, with its own heading */
-.panel { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 12px 4px 0; padding: 10px 8px 0; border-radius: 22px;
+/* the home screen (endless only, 2026-12-27): the difficulty tabs, then one panel with the counts and the play button */
+.panel { flex: none; display: flex; flex-direction: column; margin: 4px 4px auto; padding: 12px 8px 0; border-radius: 22px;
   background: var(--cream); border: 3px solid var(--line); }
-.panel-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 6px 8px; font-size: 18px; font-weight: 600; }
-.panel-h .cnt { font-size: 14px; font-weight: 500; color: var(--ink-soft); }
-.panel.short { flex: none; margin-bottom: auto; }
 .endless-panel { padding: 0 4px 12px; overflow-y: auto; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat { background: var(--cream); border: 3px solid var(--line); border-radius: 14px; padding: 9px 4px; text-align: center; box-shadow: 0 3px 0 var(--line); }
@@ -91,9 +69,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .stat i { font-style: normal; font-size: 13px; color: var(--ink-soft); }
 .carry { display: block; width: 100%; margin-top: 10px; min-height: 46px; border: 3px solid var(--line); border-radius: 16px; background: var(--cream);
   font-family: inherit; font-size: 16px; font-weight: 600; color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--line); }
-.levels[hidden], .endless-panel[hidden], .carry[hidden] { display: none; }
+.carry[hidden] { display: none; }
 .panel-note { margin: 10px 4px 0; text-align: center; font-size: 13.5px; color: var(--ink-soft); }
-.tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+.tabs { display: flex; gap: 8px; justify-content: center; margin: 4px 0 14px; }
 .tab { border: 3px solid var(--line); background: var(--cream); padding: 9px 20px; border-radius: 999px; font-size: 18px;
   font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 var(--line); }
 .tab.active { background: var(--sea-2); color: #fff; }
@@ -109,23 +87,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .endless.waiting { cursor: progress; animation: tide 1.6s ease-in-out infinite; }
 @keyframes tide { 0%,100% { opacity: 1 } 50% { opacity: .72 } }
 @media (prefers-reduced-motion: reduce) { .endless.waiting { animation: none; } }
-.levels { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 12px; align-content: start; padding: 4px 4px 12px; }
-.level { position: relative; border: 3px solid var(--line); background: var(--card); border-radius: 14px; padding: 10px 6px 8px;
-  box-shadow: 0 3px 0 var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px;
-  transition: transform .12s; }
-.level:hover { transform: translateY(-2px); }
-.level:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
-.level .num { font-size: 22px; font-weight: 600; }
-.level .size { font-size: 13px; color: var(--ink-soft); }
-.level .mini { width: 56px; height: 56px; border: 2px solid var(--line); border-radius: 6px; overflow: hidden; display: grid; gap: 1px; background: #ecd9bf; }
-.level .mini i { background: var(--sand); }
-.level .mini i.s { background: var(--sea); }
-.level .mini i.l { background: var(--land); }
-.level .badge { position: absolute; top: -6px; right: -6px; width: 30px; height: 30px; }
-.level.inprog .num::after { content: "…"; color: var(--sea-2); }
-
-.home-foot { display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 8px; color: var(--ink-soft); }   /* How to play lives on the ? button */
 .pill { border: 3px solid var(--line); background: var(--coral); color: #fff; font-weight: 600; font-size: 18px; padding: 8px 22px;
   border-radius: 999px; box-shadow: 0 4px 0 var(--line); }
 .pill:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--line); }
@@ -226,8 +187,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cell.bad.dot::after { background: var(--bad); border-radius: 50%; box-shadow: 0 0 0 2px var(--line); width: calc(var(--cell) * .28); height: calc(var(--cell) * .28); }
 #board.won .cell.land { background-image: none; }
 #board.won .cell.clue { background-image: none; }
-/* the puzzle list's little maps: lagoon water between sand squares, a sandy frame */
-.level .mini { background: #5fb8c9; border-color: var(--line); box-shadow: 0 0 0 3px #f4dcab, 0 0 0 4.5px var(--line); }
 /* the sailboat only shows where there's open water beside the content (never behind the phone's menu) */
 @media (max-width: 600px) and (orientation: portrait) { .horizon .hz-boat { display: none; } }
 
@@ -285,8 +244,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (max-width: 480px) {
   .mascot { width: 64px; height: 52px; }
-  .levels { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
-  .level .mini { width: 48px; height: 48px; }
   .tool { min-width: 56px; }
 }
 
@@ -302,17 +259,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .toolbar { gap: 12px; }
   .tool { min-height: 60px; min-width: 80px; flex-basis: 104px; font-size: 17px; }
   .tool svg { width: 28px; height: 28px; }
-  .ask { font-size: 16px; }
-  .pm-card .nm { font-size: 21px; }
-  .pm-card .ds { font-size: 15px; }
-  .optrow .lb { font-size: 15.5px; flex-basis: 86px; }
-  .optrow .tab { font-size: 18px; padding: 8px 20px; }
-  .panel-h { font-size: 21px; }
-  .home-foot { font-size: 17px; }
-  .levels { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-  .level .num { font-size: 26px; }
-  .level .size { font-size: 15px; }
-  .level .mini { width: 70px; height: 70px; }
+  .tab { font-size: 20px; padding: 10px 26px; }
+  .stat b { font-size: 26px; }
+  .stat i, .panel-note { font-size: 15.5px; }
   .win-card h2 { font-size: 30px; }
   .win-card p { font-size: 18px; }
 }
@@ -332,17 +281,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 359px) {
   .play-head { gap: 6px; }
   .play-title { padding: 4px 10px 6px; font-size: 19px; }
-  .optrow .tabs { gap: 4px; }
-  .optrow .tab { padding: 6px 10px; }   /* Easy, Medium, Hard fit beside their label (Hard ran off the screen) */
 }
 
-/* a phone held sideways: too short for everything on one screen (the level list was a sliver and the board ran under
+/* a phone held sideways: too short for everything on one screen (the board ran under
    the header and Capy's tip), so the page scrolls and the board gets a screen's height of its own, like Hamster Tubes */
 @media (orientation: landscape) and (max-height: 500px) {
   html { overflow-x: hidden; overflow-y: auto; }
   body { overflow: clip; height: auto; min-height: 100%; }
   #app, .screen { height: auto; min-height: 100dvh; }
-  .panel { flex: none; }
-  .levels, .endless-panel { overflow: visible; }
+  .endless-panel { overflow: visible; }
   #board-wrap { flex: none; height: calc(100dvh - 24px); }
 }

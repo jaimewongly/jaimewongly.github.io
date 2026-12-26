@@ -39,45 +39,34 @@ and on the hour its bird springs out with a burst of stars.
 - Keyboard: `1`–`9` to fill, `Shift`+number or `N` for notes, arrow keys to move, `Backspace` to erase,
   `Ctrl+Z` to undo.
 
-Progress and best times are saved in your browser. A link like `#hard-3` opens that puzzle directly.
+Pick a blend and play: every puzzle is made fresh in your browser, a new one every time (endless only, house
+rule 2026-12-27: games that make their own puzzles have no ready-made puzzles). Each blend keeps its own puzzle in
+progress, best time and count, saved in your browser.
 
 ## How the puzzles are made
 
-All the puzzles are original and were made by the tools in [`tools/`](tools):
+All the puzzles are original, made by [`js/gen.js`](js/gen.js) in Web Workers (`js/worker.js`):
 
-1. [`killer.py`](tools/killer.py) fills a random solved sudoku, then cuts it into random cages
-   (no repeated number inside a cage).
+1. It fills a random solved sudoku, then cuts it into random cages (no repeated number inside a cage).
 2. A logic solver works through the puzzle the way a person would, with no guessing: single
    candidates, cage combinations, locked candidates, pairs and triples, X-wings, and the 45 rule
-   over one or several rows, columns and boxes. If it gets stuck, the generator re-cuts the cages
+   over one or several rows, columns and boxes. If it gets stuck, the maker re-cuts the cages
    around the stuck squares and tries again.
 3. Each puzzle is graded by the hardest tricks it needed, then checked again by a separate
    backtracking search that confirms it has exactly one answer.
 
+Easy to Hard take a few seconds at most; Expert and Master can take up to half a minute, so the game keeps one or
+two made ahead and saved for the blend you pick and any you've played, and three workers race when you're waiting.
+`tools/check_gen.html` times fresh ones and re-grades each:
+
 ```
-python tools/gen_puzzles.py      # make a fresh set (writes js/puzzles.js)
-python tools/check_puzzles.py    # re-check every puzzle
+msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=2"
 ```
 
 The names, words, mascot and table scene of the theme are all in [`js/theme.js`](js/theme.js), and the
 colours are in `css/style.css` (the variables at the top). The cuckoo clock win is one self-contained
 piece, [`js/cuckoo.js`](js/cuckoo.js), coloured by `--cuckoo-*` variables. The game can be re-themed without
 touching the game code. Saved progress uses `bento.` storage keys; keep those so nobody loses progress.
-
-## Endless mode
-
-Each blend has an **∞ Endless** button that makes a brand-new puzzle every time. `js/gen.js` is a
-line-for-line port of `tools/killer.py` and `tools/gen_puzzles.py`: the same cage repair, the same
-tiered logic solver and grading, and the same independent answer count (it grades all 56 curated
-puzzles the same). Web Workers (`js/worker.js`) make them: Easy to Hard take a few seconds at most;
-Expert and Master can take up to half a minute, so the game keeps one or two made ahead and saved
-for the blend you pick and any you've played in Endless, and three workers race when you're
-waiting. Endless keeps its own saved game, best time and count. Check the port with
-`tools/check_gen.html`:
-
-```
-msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=2"
-```
 
 ## Running it locally
 

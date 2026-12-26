@@ -3,7 +3,7 @@
   "use strict";
 
   const T = window.THEME;
-  const LEVELS = T.levels.filter((L) => (window.PUZZLES[L.key] || []).length);
+  const LEVELS = T.levels;
   const $ = (id) => document.getElementById(id);
   const store = {
     // the "bento." prefix is only a storage key; keep it even if the game is renamed
@@ -11,6 +11,15 @@
     set(k, v) { try { localStorage.setItem("bento." + k, JSON.stringify(v)); } catch (e) { /* full or blocked */ } },
     del(k) { try { localStorage.removeItem("bento." + k); } catch (e) { /* ignore */ } },
   };
+  // endless only now (Jaime, 2026-12-27: no ready-made puzzles in games that make their own): an old save's numbered
+  // puzzles, solved times, mode and last puzzle are let go quietly; its endless boards, best times and counts stay
+  try {
+    for (const k of ["done", "mode", "last"]) store.del(k);
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("bento.save-") && !k.startsWith("bento.save-endless-")) localStorage.removeItem(k);
+    }
+  } catch (e) { /* storage blocked: nothing to tidy */ }
 
   // ---------- geometry ----------
   const rowOf = (i) => Math.floor(i / 9);
@@ -28,7 +37,7 @@
   // ---------- state ----------
   let level = store.get("level", "easy");
   if (!LEVELS.some((x) => x.key === level)) level = "easy";   // a damaged save never stops the game
-  let cur = null; // { level, idx, cages: [{sum, cells}], cageOf: [], solution: [] }
+  let cur = null; // { level, cages: [{sum, cells}], cageOf: [], solution: [] }
   let vals = new Array(81).fill(0);
   let notes = new Array(81).fill(0);
   let undo = [];
@@ -42,22 +51,19 @@
 
   const cellEls = [];
 
-  // ---------- menu ----------
-  function progress() { const d = store.get("done", {}); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; }
-  function key(lv, idx) { return lv + "-" + idx; }
-  // where the current puzzle saves: curated ones by number, Endless ones by level
-  const sk = () => (cur.endless ? "endless-" + cur.level : key(cur.level, cur.idx));
+  // where the current puzzle saves: one board in progress per blend
+  const sk = () => "endless-" + cur.level;
 
-  // ---------- Endless: a fresh puzzle every time ----------
-  // Web Workers run the same maker and checks as tools/gen_puzzles.py (logic-only solve graded by the
-  // techniques it needs, plus an independent answer count). A few are kept ready and saved, for the
-  // level picked on the menu and for any level played in Endless before.
+  // ---------- a fresh puzzle every time ----------
+  // Web Workers run the maker and its checks (js/gen.js: a logic-only solve graded by the techniques it needs, plus
+  // an independent answer count). A few are kept ready and saved, for the blend picked on the menu and for any
+  // blend played before.
   const WANT = { easy: 1, medium: 1, hard: 1, expert: 2, master: 1 };
   const goodP = (p) => p && Array.isArray(p.cages) && typeof p.solution === "string" && p.solution.length === 81 && /^[1-9]+$/.test(p.solution);
-  const endlessAll = () => { const e = store.get("endless", {}); return e && typeof e === "object" ? e : {}; };
+  const endlessAll = () => { const e = store.get("endless", {}); return e && typeof e === "object" && !Array.isArray(e) ? e : {}; };
   const E = (lv) => { const e = endlessAll()[lv]; return e && typeof e === "object" ? e : {}; };
   const setE = (lv, v) => { const all = endlessAll(); all[lv] = v; store.set("endless", all); };
-  const stashAll = () => { const s = store.get("stash", {}); return s && typeof s === "object" ? s : {}; };
+  const stashAll = () => { const s = store.get("stash", {}); return s && typeof s === "object" && !Array.isArray(s) ? s : {}; };
   const stash = (lv) => (Array.isArray(stashAll()[lv]) ? stashAll()[lv] : []).filter(goodP);
   const setStash = (lv, list) => { const s = stashAll(); s[lv] = list; store.set("stash", s); };
   const pool = {}, busy = {};
@@ -72,7 +78,7 @@
       while (busy[lv] < racing && stash(lv).length + busy[lv] < WANT[lv] + (racing - 1)) {
         let w = pool[lv].find((x) => !x.busy);
         if (!w) {
-          try { w = new Worker("js/worker.js?v=20261221"); w.onmessage = (e) => { if (!e.data.extra) w.busy = false; made(e.data); }; }
+          try { w = new Worker("js/worker.js?v=20261227endless"); w.onmessage = (e) => { if (!e.data.extra) w.busy = false; made(e.data); }; }
           catch (e) { w = null; }
           if (w) pool[lv].push(w);
         }
@@ -114,7 +120,7 @@
       setE(lv, e);
       fill();
     }
-    startPuzzle(lv, -1, e.cur);
+    startPuzzle(lv, e.cur);
   }
 
   function fmt(s) {
@@ -123,46 +129,22 @@
     return m + ":" + String(r).padStart(2, "0");
   }
 
+  // the menu: just the blend (the difficulty) to pick, then play (endless only, like Little Constellations)
   function renderMenu() {
-    const done = progress();
-    const endless = store.get("mode", "levels") === "endless";
-    document.querySelectorAll("#modes .pm-card").forEach((b) => { const on = (b.dataset.m === "endless") === endless; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-    const eAll = Object.values(endlessAll()).reduce((a, e) => a + ((e && e.n) || 0), 0);
-    $("stLevels").textContent = `${Object.keys(done).length} ${T.progressWord}`;
-    $("stEndless").textContent = eAll ? `${eAll} ${T.progressWord}` : "Never runs out";
     const lv = $("levels");
     lv.innerHTML = "";
     LEVELS.forEach((L) => {
-      const list = window.PUZZLES[L.key] || [];
-      const n = list.filter((_, i) => done[key(L.key, i)]).length;
-      const noGivens = list.every((p) => p.cages.every((c) => c.length > 2));
+      // from Chamomile up the maker never leaves a one-square cage (js/gen.js classify), so the grid starts empty
+      const noGivens = L.key !== "easy";
       const b = document.createElement("button");
       b.className = "level" + (L.key === level ? " on" : "");
-      const en = E(L.key).n || 0;
-      b.innerHTML = `<span class="em">${T.icon(L.em)}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span><span class="pr">${endless ? `${HOUSE_ICONS.svg("endless")} ${en} ${T.progressWord}` : `${n} / ${list.length} ${T.progressWord}`}</span>${noGivens ? `<span class="ng">${T.noGivens}</span>` : ""}`;
+      b.innerHTML = `<span class="em">${T.icon(L.em)}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span>${noGivens ? `<span class="ng">${T.noGivens}</span>` : ""}`;
       b.setAttribute("aria-pressed", L.key === level);
       b.onclick = () => { level = L.key; store.set("level", level); renderMenu(); };
       lv.appendChild(b);
     });
-    const pk = $("picker");
-    pk.innerHTML = "";
-    (window.PUZZLES[level] || []).forEach((_, i) => {
-      const b = document.createElement("button");
-      const d = done[key(level, i)];
-      const sv = store.get("save-" + key(level, i), null);
-      const saved = sv && sv.id === window.PUZZLES[level][i].solution.slice(0, 27);
-      b.className = "pk" + (d ? " done" : saved ? " started" : "");
-      b.setAttribute("aria-label", `Puzzle ${i + 1}` + (d ? ", solved" : ""));
-      b.innerHTML = `<div class="inner"><span></span><span></span><span></span></div><div class="num">${i + 1}${d ? `<small>${fmt(d)}</small>` : saved ? "<small>in progress</small>" : ""}</div>`;
-      b.onclick = () => startPuzzle(level, i);
-      pk.appendChild(b);
-    });
     $("soundBtnMenu").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
     document.querySelectorAll(".scene-menu").forEach((el) => { el.innerHTML = T.scene(level); });   // the chosen blend's tin on the counter
-    const L = LEVELS.find((x) => x.key === level), list = window.PUZZLES[level] || [];
-    $("panelTitle").innerHTML = `${endless ? HOUSE_ICONS.svg("endless") + " Endless" : "Levels"} · ${L ? L.name : ""}`;
-    $("panelCnt").textContent = endless ? "never runs out" : `${list.filter((_, i) => done[key(level, i)]).length} of ${list.length} ${T.progressWord}`;
-    pk.hidden = endless; $("endlessPanel").hidden = !endless;
     renderEndless();
   }
 
@@ -318,13 +300,12 @@
   }
 
   // ---------- starting / saving ----------
-  // idx: the puzzle's number in the curated list, or -1 with `endless` = the Endless puzzle to play
-  function startPuzzle(lv, idx, endless = null) {
-    const raw = endless || window.PUZZLES[lv][idx];
+  // raw: the puzzle to play in blend lv
+  function startPuzzle(lv, raw) {
     const cages = raw.cages.map((c) => ({ sum: c[0], cells: c.slice(1) }));
     const cageOf = new Array(81);
     cages.forEach((cg, k) => cg.cells.forEach((c) => (cageOf[c] = k)));
-    cur = { level: lv, idx, cages, cageOf, solution: raw.solution.split("").map(Number), endless: !!endless };
+    cur = { level: lv, cages, cageOf, solution: raw.solution.split("").map(Number) };
     let saved = store.get("save-" + sk(), null);
     if (saved && saved.id !== raw.solution.slice(0, 27)) saved = null; // puzzle changed since
     if (saved && !(Array.isArray(saved.v) && saved.v.length === 81 && Array.isArray(saved.n) && saved.n.length === 81)) saved = null; // damaged
@@ -339,15 +320,14 @@
     Sound.stopWin();
     sel = saved && saved.s != null ? saved.s : 40;
     const L = LEVELS.find((x) => x.key === lv);
-    $("playTitle").innerHTML = endless ? `${T.icon(L.em)} ${L.name} ${HOUSE_ICONS.svg("endless")} ${(E(lv).n || 0) + 1}` : `${T.icon(L.em)} ${L.name} #${idx + 1}`;
+    $("playTitle").innerHTML = `${T.icon(L.em)} ${L.name} ${HOUSE_ICONS.svg("endless")} ${(E(lv).n || 0) + 1}`;
     // the win card shows the theme mascot (set in applyTheme)
     $("menu").classList.add("hidden");
     $("play").classList.remove("hidden");
     buildBoard();
     render();
     startTimer();
-    if (!endless) store.set("last", [lv, idx]);
-    history.replaceState(null, "", "#" + (endless ? "endless-" + lv : key(lv, idx + 1)));
+    history.replaceState(null, "", "#endless-" + lv);
   }
 
   function save() {
@@ -515,19 +495,10 @@
     won = true;
     clearInterval(timerId);
     clearTimeout(flagTimer); flags.clear(); tip = "";
-    let firstBest = false;
-    if (cur.endless) {
-      const e = E(cur.level);
-      firstBest = !e.best || seconds < e.best;
-      if (firstBest) e.best = seconds;
-      e.n = (e.n || 0) + 1; e.cur = null;
-      setE(cur.level, e);
-    } else {
-      const done = progress();
-      const k = key(cur.level, cur.idx);
-      if (!done[k] || seconds < done[k]) done[k] = seconds;
-      store.set("done", done);
-    }
+    const e = E(cur.level), firstBest = !e.best || seconds < e.best;
+    if (firstBest) e.best = seconds;
+    e.n = (e.n || 0) + 1; e.cur = null;
+    setE(cur.level, e);
     store.del("save-" + sk());
     sel = null;
     render();
@@ -541,10 +512,7 @@
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let chimed = false;
     const chime = () => { if (!chimed) { chimed = true; Sound.play("win"); } };
-    const list = window.PUZZLES[cur.level];
-    const more = cur.endless || cur.idx + 1 < list.length;
-    $("winText").textContent = T.winText(fmt(seconds)) + (cur.endless ? ` Endless puzzle ${E(cur.level).n}${firstBest ? ", your best yet!" : "."}` : more ? "" : T.lastInLevel);
-    $("nextBtn").textContent = more ? "Next puzzle" : T.pickLevel;
+    $("winText").textContent = T.winText(fmt(seconds)) + ` Endless puzzle ${E(cur.level).n}${firstBest ? ", your best yet!" : "."}`;
     renderHelper();
     const openCard = () => {
       endWinShow();
@@ -995,13 +963,10 @@
     $("admireBtn").onclick = () => $("winOverlay").classList.add("hidden");
     $("nextBtn").onclick = () => {
       $("winOverlay").classList.add("hidden");
-      const list = window.PUZZLES[cur.level];
-      if (cur.endless) { openEndless(cur.level, true); if (waitingFor) toMenu(); }
-      else if (cur.idx + 1 < list.length) startPuzzle(cur.level, cur.idx + 1); else toMenu();
+      openEndless(cur.level, true); if (waitingFor) toMenu();
     };
     $("endlessBtn").onclick = () => { if (waitingFor !== level) openEndless(level, true); };
     $("carryBtn").onclick = () => openEndless(level, false);
-    document.querySelectorAll("#modes .pm-card").forEach((b) => b.onclick = () => { store.set("mode", b.dataset.m); renderMenu(); });
     const openHow = () => { $("howOverlay").classList.remove("hidden"); $("howOverlay").querySelector(".card").scrollTop = 0; };
     $("howBtn").onclick = openHow;
     $("helpBtn2").onclick = openHow;
@@ -1025,11 +990,9 @@
     window.addEventListener("pagehide", save);
     document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 
-    // a link like #easy-3 opens that puzzle directly
-    const m = /^#([a-z]+)-(\d+)$/.exec(location.hash);
+    // a link like #endless-easy carries on with that blend's puzzle in progress
     const me = /^#endless-([a-z]+)$/.exec(location.hash);
-    if (m && window.PUZZLES[m[1]] && window.PUZZLES[m[1]][+m[2] - 1]) { level = m[1]; startPuzzle(m[1], +m[2] - 1); }
-    else if (me && LEVELS.some((x) => x.key === me[1]) && goodP(E(me[1]).cur)) { level = me[1]; openEndless(me[1], false); }
+    if (me && LEVELS.some((x) => x.key === me[1]) && goodP(E(me[1]).cur)) { level = me[1]; openEndless(me[1], false); }
     else renderMenu();
     setTimeout(fill, 2500);   // make the next puzzles once the page has settled
     if (!store.get("seenHow", false)) openHow();

@@ -184,14 +184,7 @@ window.SHOP = (() => {
   }
 
   // ---------- who comes by, and how tricky each cup is ----------
-  const levelAt = (base, i) => Math.max(0, Math.min(5, Math.floor(base * 0.7 + i * 0.35)));
-  // a day of eight cups: each day starts a little easier than it ends, and days rise gently up to day 7
-  function dayPlan(day) {
-    const base = Math.min(Math.max(1, day | 0) - 1, 6), plan = [];
-    for (let i = 0; i < 8; i++) plan.push({ level: levelAt(base, i), two: day >= 5 ? i === 3 || i === 6 : day >= 3 ? i === 5 : false });
-    return plan;
-  }
-  const dailyPlan = () => dayPlan(4);
+  // how tricky each cup is: PLAN in game.js (Easy, Medium or Tricky)
   // eight different friends from the pool (fewer in the pool: they come round again)
   function guests(pool, seed, n = 8) {
     const r = rng(seed + ":guests"); let out = [];
@@ -213,5 +206,5 @@ window.SHOP = (() => {
     return shuffle(r, out);
   }
 
-  return { LIDS, SHAPES, MOTIFS, REG, IDS, CUP_KEYS, SHELL, rack, stand, key, diffs, hash, rng, pick, shuffle, shelf, hintAttr, dayPlan, dailyPlan, levelAt, guests, order, display };
+  return { LIDS, SHAPES, MOTIFS, REG, IDS, CUP_KEYS, SHELL, rack, stand, key, diffs, hash, rng, pick, shuffle, shelf, hintAttr, guests, order, display };
 })();

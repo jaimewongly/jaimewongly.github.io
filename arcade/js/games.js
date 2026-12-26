@@ -313,8 +313,8 @@ window.ARCADE_GAMES = [
     blurb: "Match free tiles and clear the whole garden.", color: "#cfe8b8", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("tile-garden-v1") || {};
-      // gardens bloomed: each layout cleared, each daily garden, and every Endless garden
-      const n = s.vals(d.cleared).filter(Boolean).length + s.size(d.daily) + ((d.endless && Number(d.endless.n)) || 0);
+      // gardens bloomed: one count since endless only (2026-12-27); a save from before it counts as it used to
+      const n = typeof d.bloomed === "number" && d.bloomed > 0 ? Math.floor(d.bloomed) : "bloomed" in d ? 0 : s.vals(d.cleared).filter(Boolean).length + s.size(d.daily) + ((d.endless && Number(d.endless.n)) || 0);
       const times = s.vals(d.best).filter((t) => typeof t === "number" && t > 0);
       const g = d.game;
       return {
@@ -338,11 +338,12 @@ window.ARCADE_GAMES = [
     id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg",
     blurb: "Killer Sudoku at a cozy tea table.", color: "#bfe6dd", tags: ["puzzle"],
     read(s) {
-      const done = s.vals(s.json("bento.done"));
-      const n = done.length + s.vals(s.json("bento.endless")).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0); // Endless solves count too
+      // endless only since 2026-12-27 (no ready-made puzzles): counts and best times live in bento.endless per blend
+      const ends = s.vals(s.json("bento.endless")).filter((e) => e && typeof e === "object");
+      const n = ends.reduce((a, e) => a + (Number(e.n) > 0 ? Number(e.n) : 0), 0), times = ends.map((e) => Number(e.best)).filter((t) => t > 0);
       return {
-        stats: [n && `${n} solved`, done.length && `Fastest ${s.time(Math.min(...done))}`],
-        cont: s.keys("bento.save-").length > 0,
+        stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times))}`],
+        cont: s.keys("bento.save-endless-").length > 0,
       };
     },
   },
@@ -351,8 +352,9 @@ window.ARCADE_GAMES = [
     blurb: "Islands-and-pools logic puzzles.", color: "#9fdad0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("little-lagoons-v1") || {};
-      const n = s.size(d.solved) + s.vals(d.endless).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0); // Endless lagoons count too
-      return { stats: [n && `${n} solved`], cont: s.size(d.prog) > 0 };
+      const n = s.vals(d.endless).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0); // endless only since 2026-12-27 (no ready-made levels)
+      const prog = d.prog && typeof d.prog === "object" ? Object.keys(d.prog) : [];
+      return { stats: [n && `${n} solved`], cont: prog.some((k) => k.startsWith("endless-")) };
     },
   },
   {
@@ -376,10 +378,13 @@ window.ARCADE_GAMES = [
     blurb: "Fill the tanks to just the right level.", color: "#a8dcf0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("fishtanks.v1") || {};
-      const n = s.size(d.done) + s.vals(d.endless).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0), times = s.vals(d.best).filter((t) => t > 0);
+      // endless only since 2026-12-27 (no ready-made levels): counts and best times live in d.endless per board
+      const ends = s.vals(d.endless).filter((e) => e && typeof e === "object");
+      const n = ends.reduce((a, e) => a + (Number(e.n) > 0 ? Number(e.n) : 0), 0), times = ends.map((e) => Number(e.best)).filter((t) => t > 0);
+      const prog = d.progress && typeof d.progress === "object" ? Object.keys(d.progress) : [];
       return {
         stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times))}`],
-        cont: s.size(d.progress) > 0,
+        cont: prog.some((k) => k.startsWith("endless-")),
       };
     },
   },
@@ -388,8 +393,7 @@ window.ARCADE_GAMES = [
     blurb: "Balance suns and moons on the grid.", color: "#ffe08a", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("sunmoon:v1") || {};
-      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0)
-        + s.vals(d.endless).reduce((a, c) => a + (Number(c) > 0 ? Number(c) : 0), 0); // Endless solves count too
+      const n = s.vals(d.endless).reduce((a, c) => a + (Number(c) > 0 ? Number(c) : 0), 0); // endless only since 2026-12-27 (no ready-made sets)
       const times = s.vals(d.best).filter((t) => t > 0);
       return {
         stats: [n && `${n} solved`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
@@ -449,8 +453,7 @@ window.ARCADE_GAMES = [
     blurb: "Pitch a striped little big-top next to every tree.", color: "#ffb8b0", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("circus-tents.v1") || {};
-      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0)
-        + s.vals(d.endless).reduce((a, c) => a + (Number(c) > 0 ? Number(c) : 0), 0); // Endless solves count too
+      const n = s.vals(d.endless).reduce((a, c) => a + (Number(c) > 0 ? Number(c) : 0), 0); // endless only since 2026-12-27 (no ready-made shows)
       const times = s.vals(d.best).filter((t) => t > 0);
       return {
         stats: [n && `🎪 ${n} show${n === 1 ? "" : "s"} pitched`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
@@ -556,14 +559,14 @@ window.ARCADE_GAMES = [
   // ---------- launched by the hub (2026-12-22) ----------
   { id: "carousel", name: "Merry Rounds", url: "/carousel/", img: "img/carousel.jpg", blurb: "Slide the bands and rays of a rainbow carousel until every band is one colour.", color: "#e3f1fb", tags: ["puzzle", "cozy"],
     read(s) {
-      const d = s.json("merry-rounds:v2"), n = d && d.stars ? s.vals(d.stars).filter((v) => v > 0).length : 0;
+      const d = s.json("merry-rounds:v2"), n = d && d.endless ? s.vals(d.endless).reduce((a, e) => a + ((e && +e.solved) || 0), 0) : 0;   // endless only since 2026-12-27
       const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.hist && g.hist.length));
       return { stats: [n && `${n} solved`], cont: going };
     } },
   // Stuffy Sort (2026-12-23): plushies onto a honey oak bookcase by the rules carved in each shelf; progress: puzzles solved
   { id: "stuffy-sort", name: "Stuffy Sort", url: "/stuffy-sort/", img: "img/stuffy-sort.jpg", blurb: "Tuck every plushie onto the right shelf, following the rules carved into each plank.", color: "#e8e6f4", tags: ["puzzle", "cozy"],
     read(s) {
-      const d = s.json("stuffy-sort-v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
+      const d = s.json("stuffy-sort-v1"), n = d && d.count ? s.vals(d.count).reduce((a, v) => a + (+v || 0), 0) : d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;   // endless count since 2026-12-27 (an unopened old save still has its solved lists)
       return { stats: [n && `${n} solved`] };
     } },
   // Sweet Sleuth (2026-12-23): a chocolate code-breaker at Pudding's shop; progress: boxes guessed, a game in progress
@@ -638,10 +641,10 @@ window.ARCADE_GAMES = [
   { id: "spot-of-tea", name: "Spot of Tea", url: "/spot-of-tea/", img: "img/spot-of-tea.jpg", blurb: "Rosie's tea shop is in a muddle: spot what changed between the two pictures and tap it back into place.", color: "#d3dfb8", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("spotoftea.v1"), n = d && typeof d.count === "number" && d.count > 0 ? Math.floor(d.count) : 0;
       return { stats: [n && `${n} shop${n === 1 ? "" : "s"} tidied`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
-  // The Usual, Please (launched 2026-12-25). Rosie keeps the tea counter in her Strawberry patch, and is on the cover. Saves in theusual.v1: served = cups served, runs.day / runs.daily = the day in progress (i = cups done).
+  // The Usual, Please (launched 2026-12-25). Rosie keeps the tea counter in her Strawberry patch, and is on the cover. Saves in theusual.v1: served = cups served, runs.shop = the eight in progress (i = cups done; endless only since 2026-12-27, older saves had runs.day / runs.slow).
   { id: "the-usual", name: "The Usual, Please", url: "/the-usual/", img: "img/the-usual.jpg", blurb: "Find each friend's favourite tea tin on Rosie's shelf of look-alikes, then scoop, pour and steep.", color: "#f3dc9c", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("theusual.v1"), n = d && typeof d.served === "number" && d.served > 0 ? Math.floor(d.served) : 0, r = d && d.runs && typeof d.runs === "object" ? d.runs : {};
-      return { stats: [n && `${n} cup${n === 1 ? "" : "s"} served`], cont: [r.day, r.daily].some((x) => x && typeof x === "object" && x.i > 0) }; } },
+      return { stats: [n && `${n} cup${n === 1 ? "" : "s"} served`], cont: [r.shop, r.day, r.slow].some((x) => x && typeof x === "object" && x.i % 8 > 0) }; } },
   // Mole Pop (launched 2026-12-25). Moles pop up in a garden by the windmill; Daisy pops up too, with her carrot, and is the one
   // NOT to pop. No visiting friend in the game (Jaime, 2026-12-25). Cover buddy: Hazel in her own sun hat and the closet's
   // butter flower neckerchief, holding a little watering can. Saves in molepop.v1: best = top score, cur = the round in progress.

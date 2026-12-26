@@ -10,25 +10,26 @@
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
   const NS = "http://www.w3.org/2000/svg";
-  const DIFFS = ["easy", "medium", "hard"], LABEL = { easy: "Easy", medium: "Medium", hard: "Hard", daily: "Daily" };
+  const DIFFS = ["easy", "medium", "hard"], LABEL = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
   // ---------- the save (one key, prefix "spotoftea.") ----------
   // The tea shop keeps the save's first fields (best, cur), so a save from before the scenes plays on as it was. Each
   // other scene has its own best times and its own half-tidied puzzle in places[id]; pick is the scene on the menu.
   const KEY = "spotoftea.v1", ID = /^[a-z][a-z0-9-]{0,23}$/;
+  // endless only (Jaime, 2026-12-27: no daily in games that make their own puzzles): a half-tidied Daily from an old
+  // save carries on as an ordinary puzzle (its seed still makes the same muddle); the Daily's best and day are let go
   const readCur = (c) => (isObj(c) && (c.mode === "daily" || c.mode === "endless") && DIFFS.includes(c.diff) && typeof c.seed === "string" && c.seed.length < 60 && Array.isArray(c.found)
-    ? { mode: c.mode, diff: c.diff, seed: c.seed, found: c.found.filter((x) => typeof x === "string" && ID.test(x)).slice(0, 16), ms: Math.max(0, +c.ms || 0), gen: typeof c.gen === "number" ? c.gen : 1 } : null);
+    ? { mode: "endless", diff: c.diff, seed: c.seed, found: c.found.filter((x) => typeof x === "string" && ID.test(x)).slice(0, 16), ms: Math.max(0, +c.ms || 0), gen: typeof c.gen === "number" ? c.gen : 1 } : null);
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     if (!isObj(s)) s = {};
     const num = (v) => (typeof v === "number" && isFinite(v) && v >= 0 ? v : 0);
-    const out = { v: 1, sound: s.sound !== false, seenHelp: !!s.seenHelp, count: Math.floor(num(s.count)), best: {}, daily: null, last: null, cur: null, pick: "shop", places: {} };
-    const bests = (b) => { const o = {}; if (isObj(b)) for (const k of DIFFS.concat("daily")) if (num(b[k]) > 0) o[k] = num(b[k]); return o; };
+    const out = { v: 1, sound: s.sound !== false, seenHelp: !!s.seenHelp, count: Math.floor(num(s.count)), best: {}, last: null, cur: null, pick: "shop", places: {} };
+    const bests = (b) => { const o = {}; if (isObj(b)) for (const k of DIFFS) if (num(b[k]) > 0) o[k] = num(b[k]); return o; };
     out.best = bests(s.best);
     if (typeof s.pick === "string" && T.SCENES[s.pick]) out.pick = s.pick;
     if (isObj(s.places)) for (const id of T.ORDER) if (id !== "shop" && isObj(s.places[id])) out.places[id] = { best: bests(s.places[id].best), cur: readCur(s.places[id].cur) };
-    if (isObj(s.daily) && typeof s.daily.date === "string") out.daily = { date: s.daily.date.slice(0, 10), ms: num(s.daily.ms) };
     if (typeof s.last === "string" && ID.test(s.last)) out.last = s.last;
     out.cur = readCur(s.cur);
     return out;
@@ -41,9 +42,6 @@
   SND.set(S.sound);
   window.HOUSE_KIT && HOUSE_KIT.tapSound(() => SND.tap());
 
-  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  // the Daily takes the scenes in turn, a new one each day, starting with the tea shop on 2026-12-25
-  const dailyScene = (t) => { const [y, m, d] = t.split("-").map(Number), n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 25)) / 864e5); return T.ORDER[((n % T.ORDER.length) + T.ORDER.length) % T.ORDER.length]; };
   const fmt = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
   // Nobody visits after hours, so the shop pictures have no friend in them. Lenteja, the game's home friend, sits at
@@ -89,13 +87,8 @@
   // the title plate's tagline names the place: "tidy up the castle hall"; the shop keeps its own words
   function setTag(id) { const t = document.querySelector(".hf-tag"), sc = T.SCENES[id]; if (t) t.textContent = id === "shop" || !sc ? "tidy up Rosie's tea shop" : `tidy up ${sc.tag || sc.the}`; }
   function drawMenu() {
-    const t = today(), d = new Date(), me = slot(S.pick), ds = dailyScene(t);
+    const me = slot(S.pick);
     $("contBtn").hidden = !me.cur;
-    const doneToday = !!S.daily && S.daily.date === t;
-    const wide = window.innerWidth >= 370;
-    $("dailySub").textContent = d.toLocaleDateString(undefined, wide ? { weekday: "long", day: "numeric", month: "long" } : { weekday: "short", day: "numeric", month: "short" }) + " · " + SC(ds).short;
-    $("dailyDone").hidden = !doneToday;
-    if (doneToday) $("dailyDone").textContent = "Tidied in " + fmt(S.daily.ms);
     $("sizes").innerHTML = DIFFS.map((k) => `<button class="size" data-diff="${k}"><b>${LABEL[k]}</b><small>${T.SIZES[k]} things</small><span class="best">${me.best[k] ? "Best " + fmt(me.best[k]) : ""}</span></button>`).join("");
     const sc = SC(S.pick);
     $("helloSay").textContent = me.cur ? (S.pick === "shop" ? "Welcome back! The shop's still in a bit of a muddle." : `Welcome back! ${cap(sc.the)} is still in a bit of a muddle.`)
@@ -172,7 +165,7 @@
     $("picA").classList.add("play"); $("picB").classList.add("play"); $("hintBtn").disabled = false;
     for (const id of G.found) ring(id, false);
     $("tabB").classList.remove("done"); $("tabB").innerHTML = `<b>Now</b><span>tap what changed</span>`;
-    $("kind").textContent = G.mode === "daily" ? "Daily" : LABEL[G.diff];
+    $("kind").textContent = LABEL[G.diff];
     pips();
   }
   // the cups along the top: one fills for every find, and the newest pops as it fills
@@ -282,10 +275,9 @@
   // ---------- the win ----------
   function win() {
     const ms = elapsed(); G.t0 = 0; G.ms = ms; G.won = true; clearHint(); clearTimeout(idleT);
-    const me = slot(G.scene), key = G.mode === "daily" ? "daily" : G.diff, old = me.best[key] || 0;
+    const me = slot(G.scene), key = G.diff, old = me.best[key] || 0;
     G.newBest = !old || ms < old; if (G.newBest) me.best[key] = Math.round(ms);
     S.count++; me.cur = null;   // saved as solved straight away: coming back always offers a fresh puzzle
-    if (G.mode === "daily") S.daily = { date: G.seed, ms: Math.round(ms) };
     save();
     $("tabB").classList.add("done"); $("tabB").innerHTML = "<b>All tidy!</b>";
     $("picA").classList.remove("play"); $("picB").classList.remove("play"); $("hintBtn").disabled = true;
@@ -296,8 +288,8 @@
     if (!G || !G.won) return;
     $("endArt").innerHTML = HOST.card(G.scene);
     $("endTitle").textContent = "All tidy!";
-    const best = slot(G.scene).best[G.mode === "daily" ? "daily" : G.diff];
-    $("endSub").textContent = (G.mode === "daily" ? `Today's ${G.scene === "shop" ? "shop" : SC(G.scene).word || "puzzle"}, tidied in ` : "Tidied in ") + fmt(G.ms) + (G.newBest || !best ? "." : ". Your best is " + fmt(best) + ".");
+    const best = slot(G.scene).best[G.diff];
+    $("endSub").textContent = "Tidied in " + fmt(G.ms) + (G.newBest || !best ? "." : ". Your best is " + fmt(best) + ".");
     $("miniNext").hidden = true; $("endCard").hidden = false;
     dock();
     $("nextBtn").focus({ preventScroll: true });
@@ -324,7 +316,7 @@
   function undock() { const wrap = $("wrapB"); wrap.style.transform = ""; $("endCard").classList.remove("docked"); $("endCard").style.left = $("endCard").style.top = ""; }
   function hideCard() { $("endCard").hidden = true; $("miniNext").hidden = true; undock(); }
   const freshSeed = () => Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36);
-  function next() { const d = G && G.mode === "endless" ? G.diff : "medium", sc = G ? G.scene : S.pick; SND.pick(); start("endless", d, freshSeed(), null, sc); }
+  function next() { const d = G ? G.diff : "medium", sc = G ? G.scene : S.pick; SND.pick(); start("endless", d, freshSeed(), null, sc); }
 
   // ---------- fitting the two pictures to the screen ----------
   // stacked on a phone; side by side when that makes them bigger (a phone held sideways, an iPad)
@@ -380,10 +372,6 @@
   $("hintBtn").addEventListener("click", hint);
   $("menuBtn").addEventListener("click", showMenu);
   $("contBtn").addEventListener("click", () => { const c = slot(S.pick).cur; if (c) { SND.pick(); start(c.mode, c.diff, c.seed, c, S.pick); } });
-  $("dailyBtn").addEventListener("click", () => {
-    const t = today(), ds = dailyScene(t), c = slot(ds).cur; SND.pick();
-    if (c && c.mode === "daily" && c.seed === t) start(c.mode, c.diff, c.seed, c, ds); else start("daily", "medium", t, null, ds);
-  });
   $("sizes").addEventListener("click", (e) => { const b = e.target.closest(".size"); if (b) { SND.pick(); start("endless", b.dataset.diff, freshSeed(), null, S.pick); } });
   $("places").addEventListener("click", (e) => {
     const b = e.target.closest(".place"); if (!b || b.dataset.scene === S.pick) return;
@@ -438,6 +426,5 @@
     spots(which = "B") { const r = $("pic" + which).querySelector("svg.scene").getBoundingClientRect(), k = r.width / T.W; return G.puz.changes.filter((c) => !G.found.has(c.id)).map((c) => { const h = G.hits[c.id]; return { id: c.id, x: r.left + h.cx * k, y: r.top + h.cy * k, w: (h.x1 - h.x0) * k, h: (h.y1 - h.y0) * k }; }); },
     solveIt(leave = 0) { if (!G) return; const un = G.puz.changes.filter((c) => !G.found.has(c.id)); for (const c of un.slice(0, Math.max(0, un.length - leave))) found(c); },
     async demo(diff = "medium", seed = "demo", scene = "shop") { await start("endless", diff, seed, null, scene); this.solveIt(); },
-    dailyScene,
   };
 })();

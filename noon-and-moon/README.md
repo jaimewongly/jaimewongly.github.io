@@ -8,15 +8,16 @@ Fill every square with a sun or a moon:
 - every row and column has as many suns as moons
 - no two rows are the same, and no two columns are the same
 
-Four sizes (6×6, 8×8, 10×10, 12×12), each in Easy, Medium and Hard. Every puzzle has exactly one answer
-and can be solved by logic alone, with no guessing needed.
+Endless only (house rule, 2026-12-27: games that make their own puzzles have no ready-made sets): pick a size,
+6×6, 8×8, 10×10 or 12×12, and a difficulty, Easy to Hard, and a brand-new puzzle is made in your browser every
+time. Every puzzle has exactly one answer and can be solved by logic alone, with no guessing needed.
 
 ## Playing
 
 - Tap a square to cycle sun → moon → empty. Long-press or right-click to go the other way.
 - Keyboard: arrow keys move, `S` sun, `M` moon, `Space` cycles, `Backspace` clears, `Ctrl+Z` undoes.
 - Rule breaks are gently highlighted (this can be turned off in Settings).
-- Your progress, timer and best times are saved in the browser.
+- Your progress, timer, and best times and a count per size and difficulty are saved in the browser.
 - Soft sounds made with the Web Audio API (`js/sound.js`, no sound files): a warm ting for a sun, a low bloop for a
   moon, a tick to clear or undo, a gentle boop when a rule break appears, a chime when a row or column is finished
   correctly, and a twinkly dusk-to-dawn sweep when you win. Sound can be turned off in Settings.
@@ -34,21 +35,10 @@ and can be solved by logic alone, with no guessing needed.
 
    The solver only ever makes certain moves: it never guesses, tries things out or backtracks. So every
    puzzle can be solved by logic alone, one sure move at a time.
-3. Keep the puzzle only if it actually needs its difficulty's hardest technique.
+3. Keep the puzzle only if it actually needs its difficulty's hardest technique, and an exhaustive search
+   finds exactly one answer.
 
-`tools/build.html` generates the bank in `js/puzzles.js` (50 puzzles per size and difficulty) and double-checks
-every puzzle with an exhaustive search that must find exactly one solution (6x6 and 8x8 also with plain brute force). Run it headless:
-
-```
-msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/build.html?count=50"
-```
-
-## Endless mode
-
-Tap **∞ Endless** for a brand-new puzzle every time. The game runs `Binairo.generate` from
-`js/engine.js` with the same checks as `tools/build.html` (solves at its level, not at the easier
-one, exactly one answer by exhaustive search). Even 12×12 Hard takes well under a second. Endless
-keeps its own saved game, best times and count.
+The game runs this in the page (`Binairo.generate`); even 12×12 Hard takes well under a second.
 
 ## Art
 

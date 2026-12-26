@@ -1,6 +1,6 @@
-// Fish Tanks: the puzzle maker for Endless mode.
-// A line-for-line port of tools/aquarium.py (tanks, the graded logic solver, the brute-force answer
-// counter, random tanks and water levels) and of the search in tools/generate.py.
+// Fish Tanks: the puzzle maker (every puzzle is made fresh, endless only since 2026-12-27).
+// A line-for-line port of the old Python tools that made the ready-made levels (tanks, the graded logic solver,
+// the brute-force answer counter, random tanks and water levels, and the search).
 // Runs in a Web Worker (js/worker.js).
 (function (root) {
   "use strict";
@@ -228,12 +228,12 @@
     };
   }
 
-  // ---------- the search (tools/generate.py) ----------
+  // ---------- the search ----------
   const SIZES = { 6: 4.5, 8: 5.0, 10: 5.5, 12: 6.0 };
   const WANT = { easy: (t) => t === 0, medium: (t) => t === 1, hard: (t) => t >= 2 };
 
-  // Search for `ms` (at least until one is found) and keep the one with the most harder steps, like
-  // the curated set does with a longer budget. Returns { r, rows, cols } as in js/puzzles.js.
+  // Search for `ms` (at least until one is found) and keep the one with the most harder steps.
+  // Returns { r: tank letters row by row, rows, cols: water counts }.
   function generate(N, diff, seed, ms = 700) {
     const rnd = rng(seed), avg = SIZES[N], t0 = Date.now();
     let best = null;
@@ -254,7 +254,7 @@
     return best.p;
   }
 
-  // grade a puzzles.js entry (for checks)
+  // grade a puzzle (for checks)
   function grade(N, p) {
     const reg = Array.from({ length: N }, (_, r) => p.r.slice(r * N, r * N + N).split(""));
     const b = new Board(reg), tg = b.targets(p.rows, p.cols), res = solve(b, tg);

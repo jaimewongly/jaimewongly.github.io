@@ -1,6 +1,8 @@
 // Tiki Getaway: the game screen. Slide the wooden blocks along their length so the tiki mask gets out
-// through the gap in the right-hand side of the box. Levels come from js/levels.js (made and checked
-// by tools/make-levels.html): every one is solvable, and each knows its fewest possible moves.
+// through the gap in the right-hand side of the box. Endless only (house rule, 2026-12-27: games that make their
+// own puzzles have no levels): every puzzle is carved fresh by a Web Worker (js/maker.js), is solvable, and knows
+// its fewest possible moves. js/levels.js is a bank of ready-carved puzzles (made and checked by
+// tools/make-levels.html), only there so a board opens at once while the next one is being carved.
 (function () {
   "use strict";
   const T = window.TOYBOX, A = window.ART, L = window.LEVELS;
@@ -12,39 +14,36 @@
 
   // ---------- saved progress ----------
   const KEY = "toy-box-v1";
-  const store = Object.assign({ diff: "easy", level: { easy: 0, medium: 0, hard: 0 }, best: {}, boards: {}, sound: true, seenHow: false,
-    mode: "levels", endless: { easy: null, medium: null, hard: null }, endlessNext: { easy: null, medium: null, hard: null }, endlessDone: { easy: 0, medium: 0, hard: 0 } },
-    (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+  const store = Object.assign({ diff: "easy", boards: {}, sound: true, seenHow: false,
+    endless: { easy: null, medium: null, hard: null }, endlessNext: { easy: null, medium: null, hard: null }, endlessDone: { easy: 0, medium: 0, hard: 0 } },
+    (() => { try { const o = JSON.parse(localStorage.getItem(KEY)); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   // a damaged save never stops the game: anything that isn't the right shape goes back to its fresh value
   {
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!DIFFS.includes(store.diff)) store.diff = "easy";
-    if (store.mode !== "endless") store.mode = "levels";
-    for (const k of ["level", "best", "boards", "endless", "endlessNext", "endlessDone"]) if (!obj(store[k])) store[k] = {};
+    for (const k of ["boards", "endless", "endlessNext", "endlessDone"]) if (!obj(store[k])) store[k] = {};
     const okPuz = (q) => obj(q) && typeof q.str === "string" && q.str.length === N * N && Number.isInteger(q.best) && q.str.includes("x");
     for (const d of DIFFS) {
-      if (!Number.isInteger(store.level[d])) store.level[d] = 0;
       if (!okPuz(store.endless[d])) store.endless[d] = null;
       if (!okPuz(store.endlessNext[d])) store.endlessNext[d] = null;
+      if (!Number.isInteger(store.endlessDone[d])) store.endlessDone[d] = 0;
     }
+    // endless only now (Jaime, 2026-12-27): an old save's level progress, level boards and fewest-move stars are let
+    // go quietly; its endless boards and counts stay
+    let old = false;
+    for (const k of ["mode", "level", "best"]) if (k in store) { delete store[k]; old = true; }
+    for (const k of Object.keys(store.boards)) if (!k.startsWith("e-") || !obj(store.boards[k])) { delete store.boards[k]; old = true; }
+    if ("owed" in store && !(typeof store.owed === "string" && store.owed.startsWith("e-"))) { delete store.owed; old = true; }
+    if (old) save();
   }
-  const endless = () => store.mode === "endless";
-  const lkey = (d = store.diff, i = store.level[d]) => (endless() ? `e-${d}` : `${d}-${i}`);
+  const lkey = (d = store.diff) => `e-${d}`;
 
-  // ---------- the current level ----------
+  // ---------- the current puzzle ----------
   let blocks, start, fewest, pos, moves = 0, hist = [], done = false;
 
-  function openLevel() {
-    if (endless()) { openEndless(); return; }
-    const d = store.diff, i = Math.max(0, Math.min(store.level[d] || 0, L[d].length - 1));
-    store.level[d] = i;
-    const [str, best] = L[d][i];
-    loadBoard(str, best);
-  }
   function loadBoard(str, best) {
     if (store.owed) { delete store.owed; save(); }
-    $("loading").hidden = true;
     blocks = T.parse(str); start = blocks.map((b) => b.pos); fewest = best;
     const saved = store.boards[lkey()];
     if (saved && Array.isArray(saved.pos) && saved.pos.length === blocks.length && T.occupancyOk(blocks, saved.pos)) {
@@ -55,7 +54,7 @@
     build(); updateBars(); defaultHint();
   }
 
-  // ---------- endless: a fresh puzzle every time, carved by a Web Worker (js/maker.js) ----------
+  // ---------- a fresh puzzle every time, carved by a Web Worker (js/maker.js) ----------
   let maker = null, makerId = 0;
   const waiting = new Map();   // request id -> callback
   function carve(d, cb) {
@@ -70,7 +69,7 @@
       maker.postMessage({ id, diff: d, seed });
     } catch (e) { cb(fallback(d)); }
   }
-  // if the worker can't run, pick one of the made levels at random (still solvable, still rated)
+  // if the worker can't run (or nothing is carved yet), one from the ready-carved bank (still solvable, still rated)
   function fallback(d) { const [str, best] = L[d][Math.floor(Math.random() * L[d].length)]; return { diff: d, str, best }; }
   const asked = { easy: false, medium: false, hard: false };
   function prefetch(d) {   // carve the next one quietly while this one is being played
@@ -78,23 +77,16 @@
     asked[d] = true;
     carve(d, (r) => { asked[d] = false; store.endlessNext[d] = { str: r.str, best: r.best }; save(); });
   }
-  function openEndless() {
+  // the next one is carved quietly while this one is played. Carving can take several seconds (Hard, on a phone), so
+  // if none is ready yet, a board from the ready-carved bank opens at once instead of a wait
+  function openPuzzle() {
     const d = store.diff;
-    if (!store.endless[d] && store.endlessNext[d]) { store.endless[d] = store.endlessNext[d]; store.endlessNext[d] = null; save(); }
+    if (!store.endless[d]) {
+      const q = store.endlessNext[d] || fallback(d);
+      store.endless[d] = { str: q.str, best: q.best }; store.endlessNext[d] = null; save();
+    }
     const cur = store.endless[d];
-    if (cur) { loadBoard(cur.str, cur.best); prefetch(d); return; }
-    $("loading").hidden = false; updateBars();
-    asked[d] = true;
-    // Hard puzzles can take a while to carve on a phone: if this one is slow, start on one of the
-    // made levels straight away and keep the carved one for next time.
-    let settled = false;
-    const use = (r) => { store.endless[d] = { str: r.str, best: r.best }; save(); if (endless() && store.diff === d) openEndless(); };
-    const timer = setTimeout(() => { if (!settled) { settled = true; use(fallback(d)); } }, 2500);
-    carve(d, (r) => {
-      asked[d] = false;
-      if (settled) { if (!store.endlessNext[d]) { store.endlessNext[d] = { str: r.str, best: r.best }; save(); } return; }
-      settled = true; clearTimeout(timer); use(r);
-    });
+    loadBoard(cur.str, cur.best); prefetch(d);
   }
   function persist() {
     if (done || (!moves && !hist.length)) delete store.boards[lkey()];
@@ -113,7 +105,7 @@
   }
   function build() {
     const size = N * S;
-    A.mask = (endless() ? store.endlessDone[store.diff] || 0 : store.level[store.diff] || 0) % A.MASKS;   // the hero wears a different carved mask from level to level
+    A.mask = (store.endlessDone[store.diff] || 0) % A.MASKS;   // the hero wears a different carved mask from puzzle to puzzle
     board.setAttribute("viewBox", `${-W} ${-W} ${size + 2 * W} ${size + 2 * W}`);
     let g = `<g>${A.box(N, T.EXIT_ROW)}${A.exitArrow(N, T.EXIT_ROW)}</g><g id="blocks">`;
     blocks.forEach((b, k) => {
@@ -194,18 +186,15 @@
   }
 
   // ---------- undo, restart, hint ----------
-  // while an Endless puzzle is being carved, the last board is still under the "carving" cover: hands off it
-  const carving = () => !$("loading").hidden;
   $("undo-btn").addEventListener("click", () => {
-    if (done || carving() || !hist.length) return;
+    if (done || !hist.length) return;
     const h = hist.pop();
     if (h[0] === "restart") { pos = h[1].slice(); moves = h[2]; blocks.forEach((b, k) => place(k, pos[k])); }
     else { const [k, from] = h; pos[k] = from; moves = Math.max(0, moves - 1); place(k, from); }
     SND.tick(); clearHint(); persist(); updateStatus(); defaultHint();
   });
   $("restart-btn").addEventListener("click", () => {
-    if (carving()) return;
-    if (done) {   // play a finished level again from the start
+    if (done) {   // play a finished puzzle again from the start
       pos = start.slice(); moves = 0; hist = []; done = false;
       hideWin(); $("board-wrap").classList.remove("won");
       build(); SND.tick(); persist(); updateStatus();
@@ -225,7 +214,7 @@
     board.querySelectorAll(".hint-ring, .hint-arrow").forEach((n) => n.remove());
   }
   $("hint-btn").addEventListener("click", () => {
-    if (done || carving()) return;
+    if (done) return;
     clearHint();
     const s = T.solve(blocks, pos);
     if (!s || !s.moves.length) { say("Hmm, no way out from here. Try Undo or Restart."); return; }
@@ -242,10 +231,8 @@
   // ---------- winning ----------
   function win() {
     done = true;
-    const key = lkey(), prev = endless() ? null : store.best[key];
-    const newBest = prev == null || moves < prev;
-    if (endless()) store.endlessDone[store.diff] = (store.endlessDone[store.diff] || 0) + 1;
-    else if (newBest) store.best[key] = moves;
+    const key = lkey();
+    store.endlessDone[store.diff] = (store.endlessDone[store.diff] || 0) + 1;
     delete store.boards[key];
     store.owed = key;   // solved but not moved on from: coming back opens the next one (see the start)
     save(); updateBars();
@@ -265,15 +252,8 @@
     SND.out();
     const perfect = moves === fewest;
     $("win-moves").textContent = perfect ? `Perfect! You got out in ${moves} moves.` : `You got out in ${moves} moves.`;   // the fewest possible is already shown above the board
-    if (endless()) {
-      const n = store.endlessDone[store.diff];
-      $("win-best").textContent = `${n} endless ${DIFF_NAME[store.diff].toLowerCase()} puzzle${n === 1 ? "" : "s"} solved`;
-      $("win-next").textContent = "New puzzle";
-    } else {
-      $("win-best").textContent = newBest && prev != null ? "A new best for this level!" : (prev != null ? `Your best here: ${Math.min(prev, moves)} moves` : "");
-      const last = store.level[store.diff] >= L[store.diff].length - 1;
-      $("win-next").textContent = last ? "Pick a level" : "Next level";
-    }
+    const n = store.endlessDone[store.diff];
+    $("win-best").textContent = `${n} endless ${DIFF_NAME[store.diff].toLowerCase()} puzzle${n === 1 ? "" : "s"} solved`;
     say(perfect ? "Out in the fewest moves possible. Lovely!" : `It got away! Can you do it in ${fewest}? Tap Restart to try again.`);
     showTimers.push(setTimeout(() => { if (done) showCard(); }, reduced() ? 200 : 2500));
   }
@@ -390,77 +370,30 @@
   }
   function hideWin() { endShow(); fxStop(); $("win").hidden = true; }
   $("admire-btn").addEventListener("click", () => { hideWin(); if (done) say("Tap the board when you're ready for the next one."); });
-  function nextLevel() {
-    const d = store.diff;
-    if (endless()) { store.endless[d] = null; delete store.boards[lkey()]; save(); hideWin(); openEndless(); return; }
-    if (store.level[d] >= L[d].length - 1) { hideWin(); openLevels(); return; }
-    store.level[d]++; save(); openLevel();
+  function nextPuzzle() {
+    store.endless[store.diff] = null; delete store.boards[lkey()]; save(); hideWin(); openPuzzle();
   }
-  $("win-next").addEventListener("click", nextLevel);
-  $("go-next").addEventListener("click", () => { SND.tap(); nextLevel(); });
+  $("win-next").addEventListener("click", nextPuzzle);
+  $("go-next").addEventListener("click", () => { SND.tap(); nextPuzzle(); });
 
-  // ---------- bars, pickers ----------
-  const doneCount = (d) => L[d].reduce((n, _, i) => n + (store.best[`${d}-${i}`] != null ? 1 : 0), 0);
+  // ---------- the difficulty picker (endless only, like Little Constellations) ----------
   function updateBars() {
-    const E = endless();
-    $("modes").innerHTML = [["levels", "Levels"], ["endless", "Endless"]].map(([m, t]) =>
-      `<button class="mode${store.mode === m ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${store.mode === m}">${t}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map((d) => `<button class="pm-card${d === store.diff ? " on" : ""}" role="radio" data-d="${d}" aria-checked="${d === store.diff}">` +
-      `<span class="nm">${DIFF_NAME[d]}</span><span class="ds">${E ? `${store.endlessDone[d] || 0} solved` : `${doneCount(d)} of ${L[d].length} done`}</span></button>`).join("");
-    const d = store.diff, i = store.level[d], b = E ? null : store.best[lkey()];
-    document.querySelector(".levelrow").classList.toggle("endless", E);
-    $("level-btn").disabled = E;
-    $("level-name").textContent = E ? `Endless · ${DIFF_NAME[d]} · Puzzle ${(store.endlessDone[d] || 0) + (done ? 0 : 1)}` : `Level ${i + 1} · ${DIFF_NAME[d]}`;
-    $("prev-btn").disabled = i <= 0;
-    $("next-btn").disabled = i >= L[d].length - 1;
-    $("go-next").textContent = E ? "New puzzle" : i >= L[d].length - 1 ? "All levels" : "Next level";
-    $("best-pill").hidden = E;
-    $("best").textContent = b != null ? b : "–";
-    $("best-pill").title = "Your best for this level";
-    $("best-pill").classList.toggle("match", b != null && b === fewest);
+      `<span class="nm">${DIFF_NAME[d]}</span><span class="ds">${store.endlessDone[d] || 0} solved</span></button>`).join("");
     updateStatus();
   }
   function updateStatus() {
     if (!blocks) return;
     $("moves").textContent = moves;
     $("fewest").textContent = fewest;
-    const busy = carving();
-    $("undo-btn").disabled = done || busy || !hist.length;
-    $("restart-btn").disabled = busy || (!done && !moves && pos.every((p, k) => p === start[k]));
-    $("hint-btn").disabled = done || busy;
+    $("undo-btn").disabled = done || !hist.length;
+    $("restart-btn").disabled = !done && !moves && pos.every((p, k) => p === start[k]);
+    $("hint-btn").disabled = done;
   }
-  $("modes").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-m]");
-    if (!t || t.dataset.m === store.mode) return;
-    store.mode = t.dataset.m; save(); SND.tap(); openLevel();
-  });
   $("diffs").addEventListener("click", (e) => {
     const t = e.target.closest("[data-d]");
     if (!t || t.dataset.d === store.diff) return;
-    store.diff = t.dataset.d; save(); SND.tap(); openLevel();
-  });
-  $("prev-btn").addEventListener("click", () => { if (store.level[store.diff] > 0) { store.level[store.diff]--; save(); SND.tap(); openLevel(); } });
-  $("next-btn").addEventListener("click", () => { if (store.level[store.diff] < L[store.diff].length - 1) { store.level[store.diff]++; save(); SND.tap(); openLevel(); } });
-
-  function openLevels() {
-    const d = store.diff;
-    $("levels-title").textContent = `${DIFF_NAME[d]} levels`;
-    $("levels-sub").textContent = `${doneCount(d)} of ${L[d].length} done. A star means you matched the fewest possible moves.`;
-    $("level-grid").innerHTML = L[d].map(([, best], i) => {
-      const b = store.best[`${d}-${i}`];
-      const cls = b == null ? "" : b <= best ? " perfect" : " done";
-      const label = `Level ${i + 1}${b == null ? "" : b <= best ? ", done in the fewest moves" : ", done"}`;
-      return `<button class="lv${cls}${i === store.level[d] ? " cur" : ""}" data-i="${i}" aria-label="${label}">${i + 1}</button>`;
-    }).join("");
-    $("levels").showModal();
-    const cur = $("level-grid").querySelector(".cur");
-    if (cur) cur.scrollIntoView({ block: "center" });
-  }
-  $("level-btn").addEventListener("click", () => { if (endless()) return; SND.tap(); openLevels(); });
-  $("level-grid").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-i]");
-    if (!t) return;
-    store.level[store.diff] = +t.dataset.i; save(); $("levels").close(); openLevel();
+    store.diff = t.dataset.d; save(); SND.tap(); openPuzzle();
   });
 
   // ---------- the friendly hint line ----------
@@ -514,20 +447,12 @@
   $("how-pic").innerHTML = howPic();
   SND.set(store.sound);
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
-  // left after a win (often on the card): the finished one is counted already, so open the next one, as the card's
-  // Next level / New puzzle would have; after the last level, the level list
-  let toList = false;
-  if (store.owed && store.owed === lkey()) {
-    const d = store.diff;
-    if (endless()) store.endless[d] = null;
-    else if (store.level[d] < L[d].length - 1) store.level[d]++;
-    else toList = true;
-    delete store.owed; save();
-  }
-  openLevel();
-  if (toList && store.seenHow) openLevels();
+  // left after a win (often on the card): the finished one is counted already, so open a fresh one, as the card's
+  // New puzzle would have
+  if (store.owed && store.owed === lkey()) { store.endless[store.diff] = null; delete store.owed; save(); }
+  openPuzzle();
   if (!store.seenHow) { $("help").showModal(); $("help").scrollTop = 0; }
-  window.TOYBOX_APP = { get pos() { return pos; }, get blocks() { return blocks; }, get moves() { return moves; }, get done() { return done; }, get fewest() { return fewest; }, get fx() { return fxParts.length; }, store, openLevel };   // for testing
+  window.TOYBOX_APP = { get pos() { return pos; }, get blocks() { return blocks; }, get moves() { return moves; }, get done() { return done; }, get fewest() { return fewest; }, get fx() { return fxParts.length; }, store, openLevel: openPuzzle };   // for testing (openLevel: the name the smoke robot's hook uses)
   // for the test robot, on this computer only: play the win show of the open level
-  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__toybox = { win() { if (done || !blocks.length) return false; win(); return true; } };
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__toybox = { win() { if (done || !blocks || !blocks.length) return false; win(); return true; } };
 })();

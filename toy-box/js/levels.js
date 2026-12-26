@@ -1,4 +1,5 @@
-// Toy Box levels: made and checked by tools/make-levels.html. Each is [board, fewest moves].
+// Tiki Getaway's ready-carved bank (no longer shown as levels): a board opens from here at once when the Web Worker
+// hasn't carved one yet. Made and checked by tools/make-levels.html. Each is [board, fewest moves].
 // Board: 36 characters row by row. "." empty, "x" the red block, other letters wooden blocks.
 window.LEVELS = {
   easy: [

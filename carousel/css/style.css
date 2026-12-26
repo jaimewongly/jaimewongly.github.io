@@ -49,26 +49,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bob { animation: bob 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 @keyframes bob { 0%,100% { transform: translateY(1.5px) } 50% { transform: translateY(-2.5px) } }
 
-/* ---------- mode cards + option rows ---------- */
-.pm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 420px); margin: 10px auto 0; }
-.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 10px; text-align: left; cursor: pointer;
-  border: 2.5px solid var(--outline); border-radius: 16px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 #e0cbb0; }
-.pm-card .nm { padding-right: 20px; font-size: 16px; font-weight: 600; line-height: 1.25; display: flex; align-items: center; gap: 5px; }
-.pm-card .ds { font-size: 12.5px; color: var(--ink-soft); line-height: 1.2; }
-.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
-.pm-card.on .ds { color: #fff; opacity: .92; }
-.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 18px; height: 18px; border-radius: 50%;
-  background: #fff; display: grid; place-items: center; }
+/* ---------- the difficulty tabs (endless only: nothing else at the top) ---------- */
 .optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 420px); margin: 8px auto 0; }
-.optrow .lb { flex: 0 0 72px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+.optrow.diffrow { justify-content: center; margin-top: 10px; }
 .tabs { display: flex; gap: 6px; justify-content: flex-start; margin: 0; flex-wrap: wrap; }
 .tab { border: 2px solid var(--outline); background: var(--cream); min-height: 38px; padding: 0 13px; border-radius: 999px;
   font-size: 16px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e0cbb0; }
 .tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 .tabs.small .tab.active { background: var(--accent-2); box-shadow: 0 3px 0 var(--accent-2-deep); }
-.tab.lvpick { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 600; }
-.tab.lvpick .of { font-weight: 400; color: var(--ink-soft); }
-.mini-stars { display: inline-flex; gap: 1px; font-size: 13px; }
 
 .status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 2px; }
 .pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
@@ -147,8 +135,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 .btn.ghost { background: var(--cream); color: var(--ink); min-width: 132px; padding: 0 16px; font-size: 16px; }
 .btn:disabled { opacity: .45; cursor: default; }
-.btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0cbb0; }
-.btn.primary:active:not(:disabled), .tab.active:active, .pm-card.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.btn:active:not(:disabled), .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0cbb0; }
+.btn.primary:active:not(:disabled), .tab.active:active { box-shadow: 0 1px 0 var(--accent-deep); }
 .tabs.small .tab.active:active { box-shadow: 0 1px 0 var(--accent-2-deep); }
 .hint { margin: 8px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 400px; min-height: 2.6em; line-height: 1.3; }
 .hint b { color: var(--ink); font-weight: 600; }
@@ -185,18 +173,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
 .toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
-.lv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 7px; }
-.lv { border: 2.5px solid #e8d2b8; background: #fff; border-radius: 14px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 3px 0; }
-.lv b { font-size: 17px; font-weight: 600; }
-.lv .mini-stars { font-size: 11px; }
-.lv.cur { border-color: var(--accent); box-shadow: 0 2px 0 var(--accent-deep); }
-.lv.done { background: #fff8e4; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
-  .pm-card { padding: 5px 9px; }
-  .pm-card .nm { font-size: 15px; }
-  .pm-card .ds { font-size: 11.5px; }
   .tab { padding: 0 11px; font-size: 15px; min-height: 36px; }
   .status { margin: 8px 0 2px; gap: 6px; }
   .pill { font-size: 16px; padding: 1px 9px; min-height: 32px; }
@@ -207,30 +186,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .mvrow { gap: 8px; }
   .mv { width: 42px; }
 }
-@media (max-height: 680px) { .hint { display: none; } .pm-card .ds { display: none; } }
+@media (max-height: 680px) { .hint { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .ribbon, .ribbon.show { transition: opacity .3s !important; transform: translate(-50%, -50%); }
 }
 
-/* the shared house icon set draws Endless in lilac; here it goes coral like the buttons */
-.hi-endless [stroke="#c7a6f0"] { stroke: #ff9f8a; }
-.hi-endless [fill="#c7a6f0"] { fill: #ff9f8a; }
-#levels { width: min(430px, calc(100% - 24px)); }
 
 /* the awning starts below the notch; behind the notch is just its plain coral band (2026-12-23) */
 .bgx::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #ec9480; opacity: .85; }
-/* Levels: the level button stands on its own, centred, with no extra "Level" label beside it */
-.optrow.lvrow { justify-content: center; }
 
 /* ---------- iPad (2026-12-23): bigger cards, read-outs and buttons beside the bigger ring. Not on an 820-tall
    iPad lying down, where every pixel of height goes to the ring ---------- */
 @media (min-width: 700px) and (min-height: 1000px) {
-  .pm-modes, .optrow { width: min(100%, 520px); }
-  .pm-card { padding: 8px 13px; }
-  .pm-card .nm { font-size: 19px; }
-  .pm-card .ds { font-size: 14.5px; }
+  .optrow { width: min(100%, 520px); }
   .tab { min-height: 44px; font-size: 18.5px; padding: 0 16px; }
   .status { gap: 12px; margin-top: 14px; }
   .pill { min-height: 40px; font-size: 20px; padding: 2px 15px; }
@@ -261,4 +231,3 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
 .tab { position: relative; }
 .tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
-.pm-card::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }

@@ -38,7 +38,7 @@ const OPTS = [
   { n: 4, title: "4 · Dawn horizon (my idea)", text: `Two soft flat hill bands along the bottom, a pale sun just peeking up behind them, and a faint crescent moon with a few stars in the top corner.<br>
      <span class="good">✓ The most "scene"-like; the sun rising and the moon setting is the whole game in one picture.</span><br><span class="bad">✗ Busiest of the four; the bands sit behind the buttons and the bottom of the board on a phone.</span>` },
 ];
-localStorage.setItem("sunmoon:v1", JSON.stringify({ cur: { n: 8, diff: "medium" }, games: {}, best: {}, solved: {}, opts: { mistakes: true, sound: false }, seenHelp: true }));
+localStorage.setItem("sunmoon:v1", JSON.stringify({ cur: { n: 8, diff: "medium" }, games: {}, best: {}, opts: { mistakes: true, sound: false }, seenHelp: true }));
 const out = document.getElementById("out");
 OPTS.forEach(o => {
   const div = document.createElement("div");
@@ -64,7 +64,8 @@ function dress(f, n) {
   }
   // a puzzle in progress
   const cells = [...d.querySelectorAll(".cell")];
-  const g = w.Binairo.decode(w.PUZZLES["8-medium"][0]), sol = w.Binairo.solve(g, 8, 2).grid;
+  // the board's own fresh puzzle, read from its given squares
+  const g = cells.map(c => !c.classList.contains("given") ? -1 : c.classList.contains("s") ? 0 : 1), sol = w.Binairo.solve(g, 8, 3).grid;
   const tap = el => { const o = { bubbles: true, pointerId: 1, pointerType: "mouse", button: 0 }; el.dispatchEvent(new w.PointerEvent("pointerdown", o)); el.dispatchEvent(new w.PointerEvent("pointerup", o)); };
   const val = c => c.classList.contains("s") ? 0 : c.classList.contains("m") ? 1 : -1;
   cells.forEach((c, i) => {

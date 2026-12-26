@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224e">
-  <link rel="stylesheet" href="css/style.css?v=20261225l">
+  <link rel="stylesheet" href="css/style.css?v=20261227endless">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -42,16 +42,12 @@
         <div class="say" id="menuSay"></div>
       </div>
     </section>
-    <button class="mode main" id="dayBtn"><span class="mode-ic" id="dayIc" aria-hidden="true"></span><span class="mode-tx"><b id="dayTitle">Open the shop</b><small id="daySub"></small></span></button>
-    <button class="mode" id="dailyBtn"><span class="mode-ic" aria-hidden="true"><i data-hi="daily"></i></span><span class="mode-tx"><b>Daily shop</b><small id="dailySub"></small></span></button>
-    <div class="mode slow">
-      <button class="mode-go" id="slowBtn"><span class="mode-ic" aria-hidden="true"><i data-hi="endless"></i></span><span class="mode-tx"><b>Slow afternoon</b><small id="slowSub">Friends keep dropping by. Leave whenever you like.</small></span></button>
-      <div class="chips" id="bands" role="radiogroup" aria-label="How tricky">
-        <button class="chip" role="radio" data-band="easy">Easy</button>
-        <button class="chip" role="radio" data-band="medium">Medium</button>
-        <button class="chip" role="radio" data-band="tricky">Tricky</button>
-      </div>
+    <div class="chips" id="bands" role="radiogroup" aria-label="How tricky">
+      <button class="chip" role="radio" data-band="easy">Easy</button>
+      <button class="chip" role="radio" data-band="medium">Medium</button>
+      <button class="chip" role="radio" data-band="tricky">Tricky</button>
     </div>
+    <button class="mode main" id="dayBtn"><span class="mode-ic" id="dayIc" aria-hidden="true"></span><span class="mode-tx"><b id="dayTitle">Open the shop</b><small id="daySub"></small></span></button>
     <button class="btn book-btn" id="bookBtn"><span class="ic" id="bookIc" aria-hidden="true"></span> The regulars' book</button>
   </main>
 
@@ -99,11 +95,11 @@
         <div class="end-btns">
           <button class="btn" id="admireBtn">Admire it</button>
           <button class="btn" id="homeBtn">Home</button>
-          <button class="btn primary" id="nextBtn">Another day</button>
+          <button class="btn primary" id="nextBtn">Open again</button>
         </div>
       </div>
     </div>
-    <button class="btn primary mini-next" id="miniNext" hidden>Another day</button>
+    <button class="btn primary mini-next" id="miniNext" hidden>Open again</button>
     <div class="skip" id="skip" hidden>Tap to skip</div>
   </main>
 
@@ -115,7 +111,7 @@
       <li><b>Tea:</b> find the tin's twin on the shelf. <b>Teacup:</b> pick their cup from the dresser. Rosie scoops, pours and steeps it for you.</li>
       <li><b>Toppings:</b> tap the little dishes (one tap of the sugar bowl drops in just the right number of cubes). <b>Treat:</b> spin the stand round and tap their chocolate.</li>
     </ol>
-    <p class="small-print">Picked the wrong one? It just goes back: there are no lives and no timer. The <b>Hint</b> bulb tells you what to look at. Later on a friend may ask for a blend of two teas. A day is eight cups, then closing time.</p>
+    <p class="small-print">Picked the wrong one? It just goes back: there are no lives and no timer. The <b>Hint</b> bulb tells you what to look at. On Medium and Tricky a friend may ask for a blend of two teas. Eight friends, then closing time, then the shop opens again.</p>
     <form method="dialog"><button class="btn primary">Kettle's on</button></form>
   </dialog>
 
@@ -138,12 +134,12 @@
   <script src="../house/js/house-icons.js?v=20261224"></script>
   <script src="js/name.js?v=20261225l"></script>
   <script src="js/sound.js?v=20261225l"></script>
-  <script src="js/shop.js?v=20261225l"></script>
+  <script src="js/shop.js?v=20261227endless"></script>
   <script src="js/truffles.js?v=20261225l"></script>
   <script src="js/art.js?v=20261225l"></script>
   <script src="js/baked.js?v=20261225l"></script>
   <script src="js/friends.js?v=20261225l"></script>
-  <script src="js/game.js?v=20261225l"></script>
+  <script src="js/game.js?v=20261227endless"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
