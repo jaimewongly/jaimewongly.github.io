@@ -37,7 +37,8 @@
       stages: [{ score: 0, road: 0, lane: 0 }, { score: 0, road: 1, lane: 0 }, { score: 8, road: 1, lane: 1 }, { score: 20, road: 0, lane: 1 }],
       speedUp: (score) => 1 + Math.min(1.5, score * 0.013),
       // the same top speed as ever, reached about twice as slowly (it used to hit the wall at ~90 s for everyone)
-      spawnGap: (score, lanes) => Math.max(0.3, 1.9 * Math.pow(0.993, score)) / (1 + 0.25 * (lanes - 2)),
+      // busy from the start (Jaime, 2026-12-26: one or two cars at a time was no fun): it opens at 1.15 s, not 1.9 s, same top
+      spawnGap: (score, lanes) => Math.max(0.3, 1.15 * Math.pow(0.994, score)) / (1 + 0.25 * (lanes - 2)),
     },
     town: {
       name: "Busy town", desc: "New roads and crossings open as you go",
@@ -45,7 +46,7 @@
         { axis: "v", at: 0.8, lanes: 1 }, { axis: "h", at: 0.82, lanes: 1 }, { axis: "v", at: 0.2, lanes: 1 }],
       stages: [0, 0, 10, 24, 42, 64].map((score, road) => ({ score, road, lane: 0 })),
       speedUp: (score) => 1 + Math.min(1.1, score * 0.009),
-      spawnGap: (score, lanes) => Math.max(0.5, 2.1 * Math.pow(0.994, score)) / (1 + 0.14 * (lanes - 2)),   // gentler ramp, same top
+      spawnGap: (score, lanes) => Math.max(0.5, 1.5 * Math.pow(0.995, score)) / (1 + 0.14 * (lanes - 2)),   // busy from the start too, gentler ramp, same top
     },
   };
   // Drivers are cautious: they cruise slowly and wait at each crossing until you rush them through
@@ -56,7 +57,9 @@
   // The relief valve: a lane with two drivers already waiting gets no new arrivals, and every driver
   // waiting anywhere stretches the gap before the next arrival a little, so a jam can drain instead of
   // feeding itself.
-  const QUEUE_FULL = 2, BACK_OFF = 0.3;
+  const QUEUE_FULL = 2, BACK_OFF = 0.15;
+  // a round opens with a little rush hour: the first few vehicles roll in quickly from different sides
+  const OPENING = 4, OPENING_GAP = 0.55, WARM_UP = 2.4;
   let L = LAYOUTS[S.layout];
   const hw = (r) => 34 * r.lanes;                       // half a road's width
   const FOOTPATH = 8;
@@ -80,6 +83,7 @@
   }
 
   // ---------- the round ----------
+  let opening = 0;
   let state = "ready", score = 0, stage = 0, cars = [], nextId = 1, spawnIn = 1, clock = 0, crash = null, paused = false;
   let laneAge = [];  // seconds since each road's lanes opened (-1: not yet)
   function setLayout() {
@@ -93,12 +97,15 @@
     sizeTown(true);
     setLayout();
     stopShow(); SND.stopNewBest(); NEWBEST.stop();
-    score = 0; cars = []; spawnIn = 0.6; clock = 0; crash = null;
+    score = 0; cars = []; spawnIn = 0.15; clock = 0; crash = null; opening = OPENING;
     state = "play";
     hideCard(); $("look-btn").hidden = true; $("pause-btn").hidden = false;
     paused = false; $("pause-btn").textContent = "Pause";
     hud();
     setHint("Swipe a waiting vehicle the way it’s driving to rush it through.");
+    // the town is already going when the round starts: the opening traffic has had WARM_UP seconds to roll in,
+    // so the first vehicles reach their lines within a couple of seconds (nobody is at a line yet, so nothing can bump)
+    for (let i = 0; i < WARM_UP * 60 && state === "play"; i++) step(1 / 60);
   }
 
   const roadPos = (r) => r.at * (r.axis === "v" ? W : H);
@@ -192,9 +199,10 @@
     }
     spawnIn -= dt;
     if (spawnIn <= 0) {
-      spawn();
+      const came = spawn();
       const waiting = cars.filter((c) => c.atLine || c.stopped).length;
-      spawnIn = (1 + BACK_OFF * waiting) * L.spawnGap(score, openLanes()) * (0.75 + Math.random() * 0.5);
+      if (came && opening > 0) { opening--; spawnIn = OPENING_GAP * (0.8 + Math.random() * 0.4); }
+      else spawnIn = (1 + BACK_OFF * waiting) * L.spawnGap(score, openLanes()) * (0.75 + Math.random() * 0.5);
     }
     const wait = patience(score);
     // front vehicles first in every lane, so the ones behind always know where the one ahead ends up
