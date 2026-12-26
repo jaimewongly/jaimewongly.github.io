@@ -37,10 +37,15 @@
     driftDead: 0.22, driftGrace: 0.25, driftLate: 0.5, hop: 0.26,
     stars: [0.8, 1.6, 2.6],
     boost: [{ t: 0.7, m: 1.2 }, { t: 1.1, m: 1.28 }, { t: 1.7, m: 1.36 }],
-    sweet: 0.01, sweetsMax: 10,
+    sweet: 0.006, sweetsMax: 10,   // each treasure: +0.6% top speed (was 1%: ten of them made the leaders untouchable)
     kartW: 380, laps: 3,
-    rubberAhead: 0.06, rubberBehind: 0.08,
+    rubberAhead: 0.03, rubberBehind: 0.05,
     pad: { t: 1.0, m: 1.3 },
+    tailwind: { t: 3.4, m: 1.2 },   // the Tailwind: a long, steady push, and a gentle pull onto the leader's line
+    sleepy: { dur: 1.9, m: 0.78 },  // the Sleepy Cloud: the leader dozes for a moment (no spin, nothing dropped)
+    // fair play for you: after a hit, a short grace where nothing else can hit you; and at most two hits from friends in
+    // any 15 s. The friends hold an item a little while before they use it, and leave you be just after the start.
+    hitGrace: 3.5, hitCap: 2, hitWin: 15, botHold: [1.4, 4.6], startCalm: 9,
     whistle: { t: 1.4, m: 1.38 },   // the Toot Toot Whistle item: a strong burst, like a 3-star drift boost (1.7 s x1.36) but snappier
     drop: 3,                // treasures that pop out of your kart when you're hit or need the blimp (none at 0)   // a boost pad on the road: how long, how much (a 2-star drift boost is 1.1 s x1.28)
     tilt: { dead: 3, lock: { gentle: 34, normal: 24, twitchy: 15 }, smooth: 0.06, follow: 16 },   // smooth: the sensor low-pass (s); follow: how fast the wheel follows
@@ -146,6 +151,10 @@
     await breathe();
     SP.cloud = A.cloud(); SP.parcel = A.mips(A.postBox());
     SP.pie = A.mips(A.pie()); SP.jelly = A.mips(A.jelly()); SP.fizz = A.mips(A.fizz()); SP.whistle = A.mips(A.whistle());
+    SP.tailwind = A.mips(A.tailwind()); SP.sleepy = A.mips(A.sleepy()); SP.popper = A.mips(A.popper()); SP.duck = A.mips(A.duck());
+    SP.hats = HAT_COLS.map((c) => A.mips(A.partyHat(c)));
+    SP.leafBit = A.toCanvas(null, 2, 2); { const c = document.createElement("canvas"); c.width = 40; c.height = 30; const q = c.getContext("2d"); q.fillStyle = "#f29a4a"; q.strokeStyle = A.O; q.lineWidth = 3; q.beginPath(); q.ellipse(20, 15, 16, 9, 0.3, 0, Math.PI * 2); q.fill(); q.stroke(); q.beginPath(); q.moveTo(6, 18); q.lineTo(34, 12); q.strokeStyle = "#c9672e"; q.lineWidth = 2; q.stroke(); SP.leafBit = c; }
+    SP.conf = ["#ff8296", "#8fc6f0", "#ffd45e", "#8fd18a"].map((col) => { const c = document.createElement("canvas"); c.width = 24; c.height = 16; const q = c.getContext("2d"); q.fillStyle = col; q.fillRect(2, 2, 20, 12); q.strokeStyle = A.O; q.lineWidth = 2; q.strokeRect(2, 2, 20, 12); return c; });
     SP.splat = A.mips(A.splat()); SP.star = A.sparkStar("#ffd45e"); SP.star2 = A.sparkStar("#ffad5c"); SP.star3 = A.sparkStar("#ff9fb2");
     SP.puff = A.puff(); SP.flag = A.flag();
     await breathe();
@@ -249,10 +258,27 @@
   let camX = 0, skyX = 0, shake = 0, creamT = 0, creamBlobs = [], blimp = null, stuckT = 0, revT = 0, wrongT = 0;
   const segParcels = new Map(), segSweets = new Map(), segPads = new Map();
   let TRZ = TREASURES.KINDS[0];
+  // a few lines of treasures out wide on calm straights, off the line the friends drive, for you to go and get
+  function wideSweets(tr) {
+    if (tr.wideDone) return; tr.wideDone = true;
+    const busy = new Set();
+    for (const p of tr.parcels) for (let k = -10; k <= 10; k++) busy.add(mod(p.seg + k, tr.N));
+    for (const p of tr.pads || []) for (let k = -10; k <= 10 + p.len; k++) busy.add(mod(p.seg + k, tr.N));
+    for (const j of tr.jumps || []) for (let k = -30; k <= 40; k++) busy.add(mod(j.seg + k, tr.N));
+    for (const w of tr.sweets) for (let k = -12; k <= 12; k++) busy.add(mod(w.seg + k, tr.N));
+    const calm = (i) => { for (let k = 0; k < 24; k++) { const q = mod(i + k, tr.N), sg = tr.at(q * tr.SEG); if (busy.has(q) || Math.abs(sg.curve) > 0.7 || sg.stream || sg.gap || sg.deck) return false; } return true; };
+    let made = 0, side = 1;
+    for (let n = 0; n < 4 && made < 3; n++) {
+      const want = Math.floor(tr.N * (0.18 + n * 0.22));
+      for (let d = 0; d < tr.N * 0.2; d += 3) { const i = mod(want + d, tr.N); if (i > tr.N - 40 || i < 40) continue;
+        if (calm(i)) { for (let k = 0; k < 5; k++) tr.sweets.push({ seg: i + k * 5, x: side * 0.74, col: k % 4, taken: false, wide: true }); side = -side; made++; break; } }
+    }
+  }
   function setTrack(id) {
     T = TRACKS.find((t) => t.id === id) || TRACKS[0];
     segParcels.clear(); segSweets.clear(); segPads.clear();
     T.parcels.forEach((p) => { (segParcels.get(p.seg) || segParcels.set(p.seg, []).get(p.seg)).push(p); });
+    wideSweets(T);
     T.sweets.forEach((s) => { (segSweets.get(s.seg) || segSweets.set(s.seg, []).get(s.seg)).push(s); });
     (T.pads || []).forEach((p) => { for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (segPads.get(i) || segPads.set(i, []).get(i)).push(p); } });
     if (baked) loadTheme(T.theme);
@@ -270,14 +296,14 @@
       hit: null, item: null, itemT: 0, word: null, finished: false, finishT: 0, lastSeg: -1, bumpT: 0, padHit: null, padT: -9,
       ai: { lane: (Math.random() - 0.5) * 0.7, skill: 0.6, drifting: false, release: 2, phase: Math.random() * 6, dodge: 0 } };
   }
-  // the grid: seven rivals picked from the rest of the cast, different every race; the player starts sixth
+  // the grid: seven rivals picked from the rest of the cast, different every race; the player starts fourth
   let nextOrder = null;
   function pickOrder(me) {
     let rivals = FRIENDS.filter((f) => f !== me);
     for (let i = rivals.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rivals[i], rivals[j]] = [rivals[j], rivals[i]]; }
     rivals.length = 7;
     rivals = cupRivals(me) || rivals;   // Grand Prix: the same seven friends all cup long (js/cup.js)
-    return rivals.slice(0, 5).concat([me], rivals.slice(5));   // there is work to do, and room to shine
+    return rivals.slice(0, 3).concat([me], rivals.slice(3));   // three to catch, and four to keep behind
   }
   function setupRace() {
     setTrack(opts.track);
@@ -288,7 +314,7 @@
     player = karts.find((k) => k.isPlayer);
     karts.forEach((k, i) => {
       if (k.isPlayer) return;
-      k.top = 0.955 + (i < 3 ? 0.03 : 0.012) + Math.random() * 0.012;   // the front of the grid is a little quicker
+      k.top = 0.955 + (i < 3 ? 0.022 : 0.014) + Math.random() * 0.012;   // the front of the grid is a little quicker
       k.ai.skill = 0.55 + Math.random() * 0.4 + (i < 3 ? 0.1 : 0);
       k.ai.release = k.ai.skill > 0.8 ? 2.7 : 1.7;
       k.ai.sweetEvery = 9 + Math.random() * 4; k.ai.sweetNext = k.ai.sweetEvery;   // (only a catch-up top-up: they collect real treasures)
@@ -419,6 +445,11 @@
     const seg = T.at(k.z), base = K.max;
     let top = base * k.top * (1 + K.sweet * k.sweets) * k.rubber;
     if (k.hit) { const p = k.hit.t / k.hit.dur; top *= 0.35 + 0.65 * p * p; }
+    if (k.doze) { k.doze.t += dt; top *= K.sleepy.m; if (k.doze.t >= k.doze.dur) k.doze = null; }
+    if (k.windT > 0) {   // the Tailwind carries you gently towards the leader's line
+      k.windT -= dt; let lead = null; for (const o of karts) if (o !== k && o.d > k.d && (!lead || o.d > lead.d)) lead = o;
+      if (lead) k.x += clamp(lead.x - k.x, -0.5 * dt, 0.5 * dt);
+    }
     if (Math.abs(k.x) > 1.02 && !k.air) top *= K.offRoad;
     if (k.boostT > 0) { k.boostT -= dt; top *= k.boostM; }
     let reversing = false;
@@ -511,7 +542,7 @@
     {   // treasures: a friend often edges over for a line of treasures just ahead (the sharper drivers more often)
       const cur = Math.floor(k.z / SEG); let tx = null;
       for (let n = 3; n < 18 && tx == null; n++) { const ss = segSweets.get((cur + n) % T.N); if (ss) for (const w of ss) if (!w.taken && Math.abs(w.x - target) < 0.6) { tx = w.x; break; } }
-      if (tx == null) ai.sweetGo = null; else { if (ai.sweetGo == null) ai.sweetGo = Math.random() < 0.3 + 0.4 * ai.skill; if (ai.sweetGo) target = lerp(target, tx, 0.8); }
+      if (tx == null) ai.sweetGo = null; else { if (ai.sweetGo == null) ai.sweetGo = Math.random() < 0.15 + 0.22 * ai.skill; if (ai.sweetGo) target = lerp(target, tx, 0.8); }
     }
     if (T.obstacles) target = T.obstacles.dodge(k, target);   // steer round tumbleweeds and hay bales (most of the time)
     target = clamp(target + Math.sin(raceT * 0.6 + ai.phase) * (ai.padGo && T.pads.length ? 0.04 : 0.12), -0.85, 0.85);
@@ -529,15 +560,22 @@
   }
   function aiItems(k, dt) {
     if (!k.item) return; k.itemT += dt;
+    if (k.ai.holdFor == null) k.ai.holdFor = K.botHold[0] + Math.random() * (K.botHold[1] - K.botHold[0]) + (Math.random() < 0.25 ? 4 + Math.random() * 5 : 0);
+    if (k.itemT < k.ai.holdFor) return;
+    // the first seconds of a race, a pie, fizz or jelly is never used while you're in the bunch close by
+    if (k.item !== "whistle" && k.item !== "tailwind" && raceT < K.startCalm && Math.abs(k.d - player.d) < 2600) return;
+    if (k.item === "popper" || k.item === "duck") { useItem(k); return; }
+    if (k.item === "tailwind") { if (!k.air && !k.hit && Math.random() < dt * 1.5) useItem(k); return; }
+    if (k.item === "sleepy") { if (rank(k) > 0 && Math.random() < dt * 1.2) useItem(k); else if (k.itemT > 14) { k.item = null; k.ai.holdFor = null; } return; }
     if (k.item === "whistle") {   // the whistle: blown on a clear straight (never mid-bend, never in the air)
       const here = T.at(k.z), ahead = T.at(k.z + 22 * SEG);
-      if ((!k.air && !k.hit && Math.abs(here.curve) < 0.5 && Math.abs(ahead.curve) < 0.9 && Math.random() < dt * 1.2) || k.itemT > 10) useItem(k);
+      if ((!k.air && !k.hit && Math.abs(here.curve) < 0.5 && Math.abs(ahead.curve) < 0.9 && Math.random() < dt * 1.2) || k.itemT > 14) useItem(k);
     } else if (k.item === "jelly") {
       const behind = karts.some((o) => o !== k && k.d - o.d > 0 && k.d - o.d < 1400);
-      if ((behind && Math.random() < dt * 1.6) || k.itemT > 7) useItem(k);
+      if ((behind && Math.random() < dt * 0.8) || k.itemT > 16) useItem(k);
     } else {
       const tgt = targetAhead(k, 5200);
-      if ((tgt && Math.abs(tgt.x - k.x) < 0.9 && Math.random() < dt * 1.3) || k.itemT > 9) useItem(k);
+      if ((tgt && Math.abs(tgt.x - k.x) < 0.9 && Math.random() < dt * 0.7) || k.itemT > 16) useItem(k);
     }
   }
 
@@ -547,24 +585,62 @@
     fizz: { name: "Fizzy Pop", word: "Pop!" },
     jelly: { name: "Jelly Wobble", word: "Boing!" },
     whistle: { name: "Toot Toot Whistle", word: "Toot toot!" },   // a speed boost: a toot, a puff of steam and away you go
+    tailwind: { name: "Tailwind", word: "Whoosh!" },   // a catch-up: a long, steady breeze at your back that carries you onto the leader's line
+    sleepy: { name: "Sleepy Cloud", word: "Zzz..." },   // a catch-up: a little cloud floats up to the leader, who dozes for a moment
+    popper: { name: "Party Popper", word: "Hooray!" },   // just for fun: confetti, and party hats for everyone near you
+    duck: { name: "Rubber Duck", word: "Squeak!" },   // just for fun: a duck rides on your bonnet for a lap and squeaks
     weed: { name: "Tumbleweed", word: "Boing!" },   // not an item: a tumbleweed on Tumbleweed Gulch (js/track-west.js)
   };
+  const ITEM_KEYS = ["pie", "jelly", "fizz", "whistle", "tailwind", "sleepy", "popper", "duck"];
   function rollItem(k) {
-    // the place you're in sets the odds: the leaders mostly get jellies and pies, the back of the pack fizzy pops and
-    // whistles (a whistle for 1st or 2nd is rare)
-    const r = rank(k), w = r <= 1 ? { pie: 4, jelly: 5, fizz: 1, whistle: 0.3 } : r >= 6 ? { pie: 2.5, jelly: 1, fizz: 5, whistle: 4.5 }
-      : r >= 4 ? { pie: 3.5, jelly: 2, fizz: 3.5, whistle: 2.5 } : { pie: 4, jelly: 3, fizz: 3, whistle: 1.2 };
-    let s = Math.random() * (w.pie + w.jelly + w.fizz + w.whistle);
-    for (const key of ["pie", "jelly", "fizz", "whistle"]) { if ((s -= w[key]) < 0) return key; }
+    // the place you're in sets the odds: the leaders mostly get jellies and pies and the odd bit of silliness; the further
+    // back, the better the help (whistles, Tailwinds, the Sleepy Cloud). A fun item never turns up far behind.
+    const r = rank(k), far = leaderGap(k) > T.LEN * 0.12;
+    const w = r === 0 ? { pie: 3, jelly: 5, fizz: 0.6, whistle: 0.2, tailwind: 0, sleepy: 0, popper: 0.7, duck: 0.7 }
+      : r <= 2 ? { pie: 4, jelly: 3, fizz: 2, whistle: 1.2, tailwind: 0.6, sleepy: 0.5, popper: 0.5, duck: 0.5 }
+      : r <= 4 ? { pie: 3, jelly: 1.5, fizz: 3, whistle: 2.5, tailwind: 1.8, sleepy: 1.2, popper: 0.35, duck: 0.35 }
+      : { pie: 2, jelly: 0.6, fizz: 3.5, whistle: 3.5, tailwind: 3.5, sleepy: 2.2, popper: 0, duck: 0 };
+    if (far) { w.tailwind += 2; w.sleepy += 1.5; w.jelly *= 0.5; w.popper = 0; w.duck = 0; }
+    let s = Math.random() * ITEM_KEYS.reduce((a, key) => a + w[key], 0);
+    for (const key of ITEM_KEYS) { if ((s -= w[key]) < 0) return key; }
     return "pie";
   }
+  function leaderGap(k) { let best = -1e9; for (const o of karts) if (o !== k) best = Math.max(best, o.d); return best - k.d; }
   function targetAhead(k, range) {
     let best = null, bd = range;
     for (const o of karts) { if (o === k || o.finished && !o.isPlayer && false) continue; const dd = o.d - k.d; if (dd > 120 && dd < bd) { bd = dd; best = o; } }
     return best;
   }
   function useItem(k) {
-    const it = k.item; if (!it) return; k.item = null; k.itemT = 0;
+    const it = k.item; if (!it) return;
+    if (!k.isPlayer) (api.stats.botUse || (api.stats.botUse = [])).push(k.itemT);
+    k.item = null; k.itemT = 0; k.ai.holdFor = null;
+    if (it === "tailwind") {   // a long, steady breeze: a boost like a drift's, but longer, and you drift onto the leader's line
+      const b = K.tailwind;
+      k.boostM = k.boostT > 0 ? Math.max(k.boostM, b.m) : b.m; k.boostT = Math.max(k.boostT, b.t);
+      k.speed = Math.max(k.speed, K.max * k.top); k.windT = b.t;
+      if (!k.isPlayer) k.word = { text: ITEMS.tailwind.word, t: 0, kind: "tailwind" };
+      if (k.isPlayer) { SND.whistle(); buzz(25); hud.item(null); for (let i = 0; i < 10; i++) leafAt(); }
+      return;
+    }
+    if (it === "sleepy") {   // the cloud floats off up the road to whoever's leading
+      let lead = null; for (const o of karts) if (o !== k && !o.finished && (!lead || o.d > lead.d)) lead = o;
+      if (lead && lead.d > k.d) shots.push({ kind: "sleepy", owner: k, d: k.d + 200, x: k.x, t: 0, h: 0, target: lead, v: Math.max(k.speed, 0) + 9000, life: 9 });
+      if (k.isPlayer) { SND.throwIt(); hud.item(null); }
+      return;
+    }
+    if (it === "popper") {   // confetti, and a paper party hat for everyone close by, for the rest of the lap
+      const lap = Math.floor(k.d / T.LEN);
+      for (const o of karts) if (Math.abs(o.d - k.d) < 5200) { o.hat = { until: Math.max((Math.floor(o.d / T.LEN) + 1) * T.LEN, o.d + T.LEN * 0.5), col: HAT_COLS[karts.indexOf(o) % HAT_COLS.length], at: raceT }; }
+      k.word = { text: ITEMS.popper.word, t: 0, kind: "popper" };
+      if (k.isPlayer) { SND.parcel(); SND.star(3); buzz(20); hud.item(null); for (let i = 0; i < 26; i++) confettiAt(); }
+      void lap; return;
+    }
+    if (it === "duck") {   // a rubber duck rides on your bonnet for a lap
+      k.duck = { until: k.d + T.LEN, at: raceT };
+      if (k.isPlayer) { SND.squeak(); hud.item(null); }
+      return;
+    }
     if (it === "whistle") {   // the same boost as a pad or a drift (boostT / boostM), so jumps and the hedges work as always
       const b = K.whistle;
       k.boostM = k.boostT > 0 ? Math.max(k.boostM, b.m) : b.m; k.boostT = Math.max(k.boostT, b.t);
@@ -588,14 +664,21 @@
     }
     if (k.isPlayer) { (it === "fizz" ? SND.fizzLaunch : SND.throwIt)(); hud.item(null); }
   }
+  // can a friend's item hit you right now? not in the grace after a hit, nor past two hits in the last 15 s
+  function safe(k) {
+    if (!k.isPlayer || !k.hits) return false;
+    const recent = k.hits.filter((t) => raceT - t < K.hitWin);
+    return (recent.length && raceT - recent[recent.length - 1] < K.hitGrace) || recent.length >= K.hitCap;
+  }
   function hitKart(k, kind, by) {
     if (k.finished && k.isPlayer) return;
+    if (k.isPlayer && kind !== "weed") (k.hits || (k.hits = [])).push(raceT);
     if (k.drift.on) { endDrift(k, false); if (k.held) k.latch = true; }
     dropTreasures(k);   // a wipe-out shakes a few treasures loose
     // a hit on you is shorter and stays on your kart (no screen splat, no banner); friends get the full silly show
     const dur = kind === "pie" ? 2.6 : kind === "fizz" ? 2.3 : kind === "weed" ? 1.4 : 2.1;
     k.hit = { kind, t: 0, dur: k.isPlayer ? dur * 0.6 : dur, seed: Math.random() * 6 };
-    k.speed *= kind === "weed" ? 0.62 : 0.4; k.boostT = 0; k.whistleT = 0;
+    k.speed *= kind === "weed" ? 0.62 : 0.4; k.boostT = 0; k.whistleT = 0; k.windT = 0;
     k.word = { text: ITEMS[kind].word, t: 0 };
     ({ pie: SND.splat, fizz: SND.pop, jelly: SND.boing, weed: SND.boing })[kind]();
     if (by && by.isPlayer && !k.isPlayer) api.stats.got++;
@@ -606,6 +689,13 @@
       if (kind === "pie") { creamT = 2.4; creamBlobs = Array.from({ length: 6 }, () => ({ x: Math.random(), y: Math.random() * 0.7, s: 0.5 + Math.random() * 0.6, r: Math.random() * 6 })); } }
     else { setTimeout(() => SND.giggle(), 380); if (by && by.isPlayer) buzz(30); }
   }
+  // the Sleepy Cloud lands: a gentle doze (slower for a moment, a "Zzz"), no spin, nothing dropped
+  function doze(k) {
+    k.doze = { t: 0, dur: K.sleepy.dur }; k.boostT = 0; k.word = { text: ITEMS.sleepy.word, t: 0, kind: "sleepy" };
+    if (k.isPlayer) { SND.boing(); shake = 0.05; } else setTimeout(() => SND.giggle(), 300);
+  }
+  const HAT_Y = 0.63;   // where a party hat sits: on the driver's head
+  const HAT_COLS = ["#ff8296", "#8fc6f0", "#ffd45e", "#8fd18a", "#c7a6f2"];
   const JELLY_CAP = 12, JELLY_POP = 0.35;
   // ---------- dropped treasures: a hit (or the rescue blimp) pops a few out of your kart ----------
   // They arc out ahead and to the sides, land on the road with a little bounce, and anyone can drive through them
@@ -647,20 +737,22 @@
       if (s.kind === "jelly") {
         if (s.pop != null) { s.pop -= dt; if (s.pop <= 0) shots.splice(i, 1); continue; }   // popping (the cap): no more hits
         for (const k of karts) {
-          if (k.hit || (k === s.owner && s.t < 1.5) || (k.isPlayer && blimp) || (J && J.h(k) > 120)) continue;   // flying over it
+          if (k.hit || (k === s.owner && s.t < 1.5) || (k.isPlayer && blimp) || (J && J.h(k) > 120) || safe(k)) continue;   // flying over it (or your grace)
           if (Math.abs(lapGap(k.d, s.d)) < 160 && Math.abs(k.x - s.x) < 0.27) { hitKart(k, "jelly", s.owner); shots.splice(i, 1); break; }
         }
         continue;
       }
       s.d += s.v * dt;
-      if (s.target && (s.target.d < s.d - 500)) s.target = null;
+      if (s.target && s.kind !== "sleepy" && (s.target.d < s.d - 500)) s.target = null;
       if (!s.target && s.kind === "fizz") s.target = targetAhead({ d: s.d, x: s.x }, 6000);
       if (s.target) { const rate = s.kind === "pie" ? 2.4 : 3.2; s.x += clamp(s.target.x - s.x, -rate * dt, rate * dt); }
-      if (s.kind === "pie") { s.h = Math.sin(Math.PI * Math.min(1, s.t / s.life)) * 900; }
+      if (s.kind === "sleepy") { s.h = 900 + Math.sin(s.t * 3) * 80; if (s.target) s.x += clamp(s.target.x - s.x, -2 * dt, 2 * dt); if (!s.target || s.target.finished) s.t = s.life + 1; }
+      else if (s.kind === "pie") { s.h = Math.sin(Math.PI * Math.min(1, s.t / s.life)) * 900; }
       else s.h = 120 + Math.sin(s.t * 18) * 30;
       let done = s.t > s.life;
       for (const k of karts) {
-        if (k === s.owner || k.hit || (k.isPlayer && blimp)) continue;
+        if (k === s.owner || k.hit || (k.isPlayer && blimp) || (s.kind === "sleepy" ? k !== s.target : false) || safe(k)) continue;
+        if (s.kind === "sleepy") { if (Math.abs(k.d - s.d) < 420) { doze(k); done = true; break; } continue; }
         if (Math.abs(k.d - s.d) < 340 && Math.abs(k.x - s.x) < 0.33 && (s.kind !== "pie" || s.t > s.life * 0.6)) { hitKart(k, s.kind, s.owner); done = true; break; }
       }
       if (done) shots.splice(i, 1);
@@ -709,7 +801,7 @@
         const s = dx >= 0 ? 1 : -1; p.bx = -s * 1.1; q.bx = s * 1.1;
         const back = dd > 0 ? p : q, front = dd > 0 ? q : p;
         if (back.speed > front.speed) back.speed = front.speed * 0.97;
-        if ((p.isPlayer || q.isPlayer) && performance.now() - (bumps.last || 0) > 400) { bumps.last = performance.now(); SND.bump(); }
+        if ((p.isPlayer || q.isPlayer) && performance.now() - (bumps.last || 0) > 400) { bumps.last = performance.now(); SND.bump(); if (player.duck) { player.duck.sq = raceT; SND.squeak(); } }
       }
     }
   }
@@ -744,6 +836,9 @@
       // the friends collect real treasures off the road now; one far behind you gets a gentle top-up now and then
       if (!k.isPlayer && raceT > k.ai.sweetNext) { k.ai.sweetNext = raceT + k.ai.sweetEvery; if (k.sweets < 5 && k.d < player.d - T.LEN * 0.2) k.sweets++; }
       if (k.whistleT > 0) k.whistleT -= DT;
+      if (k.hat && k.d >= k.hat.until) k.hat = null;
+      if (k.duck && k.d >= k.duck.until) k.duck = null;
+      if (k.isPlayer && k.duck && k.boostT > 0 && !k.duck.boosting) { k.duck.boosting = true; k.duck.sq = raceT; SND.squeak(); } else if (k.duck && k.boostT <= 0) k.duck.boosting = false;
       if (k.isPlayer && blimp) continue;
       if (k.isPlayer && !k.finished && !auto) {
         drive(k, steerIn, inp.kDrift || inp.bDrift || inp.zDrift != null, DT, false);
@@ -813,6 +908,16 @@
       t: 0, life: 0.45 + Math.random() * 0.25, size: w * (0.1 + Math.random() * 0.07), rot: 0, vr: 0 });
     for (let i = 0; i < 6; i++) puffAt();
   }
+  function leafAt() {   // the Tailwind: autumn leaves swirl past your kart
+    const w = K.kartW / K.camH * W / 2, sd = Math.random() < 0.5 ? -1 : 1;
+    parts.push({ img: SP.leafBit, x: W / 2 + playerScreenDX() + sd * w * (0.3 + Math.random() * 0.4), y: H - w * (0.2 + Math.random() * 0.5), vx: sd * (60 + Math.random() * 120), vy: -(140 + Math.random() * 200), g: 120,
+      t: 0, life: 0.8 + Math.random() * 0.5, size: w * (0.1 + Math.random() * 0.06), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 8 });
+  }
+  function confettiAt() {   // the Party Popper: a bang of paper confetti over your kart
+    const w = K.kartW / K.camH * W / 2, a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 220 + Math.random() * 320;
+    parts.push({ img: SP.conf[(Math.random() * SP.conf.length) | 0], x: W / 2 + playerScreenDX(), y: H - w * 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 380,
+      t: 0, life: 1.1 + Math.random() * 0.6, size: w * (0.05 + Math.random() * 0.03), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12 });
+  }
   function padBurst() {   // twinkly stars fly up off the pad round your kart
     const w = K.kartW / K.camH * W / 2, imgs = [SP.star, SP.star2, SP.star3];
     for (let i = 0; i < 14; i++) {
@@ -842,6 +947,7 @@
       SND.driftOn(dr.stars);
     } else SND.driftOff();
     if (player && player.boostT > 0 && Math.random() < dt * 30) puffAt();
+    if (player && player.windT > 0 && Math.random() < dt * 12) leafAt();
     if (player && player.whistleT > 0 && Math.random() < dt * 16) {   // little steam puffs while the whistle boost lasts
       const w = K.kartW / K.camH * W / 2, h = w * A.KH / A.KW;
       parts.push({ img: SP.puff, x: W / 2 + playerScreenDX() + (Math.random() - 0.5) * w * 0.3, y: H - h * 0.8, vx: (Math.random() - 0.5) * 50, vy: -(80 + Math.random() * 50), g: 0, t: 0, life: 0.4, size: w * (0.07 + Math.random() * 0.05), rot: 0, vr: 0 });
@@ -941,8 +1047,14 @@
       if (sy - pose.lift - h * 1.2 >= clipY) return;
       g.save(); g.beginPath(); g.rect(-W, -H, W * 3, clipY + H); g.clip();
     }
+    if (k.hat && raceT - k.hat.at < 0.5) pose.lift += Math.sin((raceT - k.hat.at) / 0.5 * Math.PI) * h * 0.18;   // a happy little hop
+    if (k.doze) rot += Math.sin(k.doze.t * 3) * 0.04;   // a sleepy sway
     g.save(); g.translate(sx + slide, sy - pose.lift - h * 0.45); g.rotate(rot); g.scale(pose.sx, pose.sy); g.translate(0, h * 0.45);
     g.drawImage(img, -w / 2, -h, w, h);
+    if (k.hat && w > 10) { const hw = w * 0.2, m = SP.hats[HAT_COLS.indexOf(k.hat.col)] || SP.hats[0], hh = hw * m[0].height / m[0].width;
+      g.save(); g.translate(w * 0.03, -h * HAT_Y); g.rotate(-0.18); g.drawImage(A.pick(m, hw * DPR), -hw / 2, -hh, hw, hh); g.restore(); }
+    if (k.duck && w > 10) { const dw = w * 0.24, m = SP.duck, dh = dw * m[0].height / m[0].width, sq = k.duck.sq && raceT - k.duck.sq < 0.3 ? 1 + Math.sin((raceT - k.duck.sq) / 0.3 * Math.PI) * 0.18 : 1;
+      g.save(); g.translate(-w * 0.27, -h * 0.4); g.rotate(Math.sin(raceT * 7) * 0.08); g.scale(2 - sq, sq); g.drawImage(A.pick(m, dw * DPR), -dw / 2, -dh, dw, dh); g.restore(); }
     const hit = k.hit;
     if (hit && hit.kind === "pie") {   // cream on top, and little stars going round
       const a = Math.min(1, (hit.dur - hit.t) / 0.4);
@@ -972,7 +1084,7 @@
     }
     if (cut) g.restore();
   }
-  const WORD_COL = { jelly: "#ffc2d1", pie: "#fffaf3", fizz: "#d9f1ff", whistle: "#ffe08a" };
+  const WORD_COL = { jelly: "#ffc2d1", pie: "#fffaf3", fizz: "#d9f1ff", whistle: "#ffe08a", tailwind: "#ffd2a6", sleepy: "#dfe6fb", popper: "#ffe08a", duck: "#fff2b8" };
   function drawLoose(o, sx, sy, sc, clip, t) {   // a dropped treasure: the world's own sprite, arcing out, then bobbing and blinking away
     const ww = 200 * sc, lift = o.h * sc * (H - horizon) / (W / 2), left = LOOSE_LIFE - o.t;
     let a = left < 1.2 ? (Math.sin(o.t * 22) > -0.2 ? 1 : 0.35) * Math.min(1, left / 0.4) : 1;
@@ -985,7 +1097,7 @@
     g.globalAlpha = 1;
   }
   function drawShot(s, sx, sy, scale) {
-    const m = SP[s.kind], ww = (s.kind === "jelly" ? 330 : s.kind === "pie" ? 300 : 170) * scale * W / 2;
+    const m = SP[s.kind], ww = (s.kind === "jelly" ? 330 : s.kind === "pie" ? 300 : s.kind === "sleepy" ? 380 : 170) * scale * W / 2;
     const lift = s.h * scale * (H - horizon);
     if (s.kind !== "jelly") { g.fillStyle = "rgba(60,40,30,.15)"; g.beginPath(); g.ellipse(sx, sy, ww * 0.4, ww * 0.08, 0, 0, Math.PI * 2); g.fill(); }
     if (s.kind === "jelly" && s.pop != null) {   // the oldest jelly past the cap: it swells, fades and a puff bursts out
@@ -1459,7 +1571,7 @@
     fit(true); show("loading");
     try { await Promise.race([document.fonts.load("600 40px Fredoka"), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* the art falls back to a system font */ }
     await bakeScenery();
-    ["pie", "fizz", "jelly", "whistle"].forEach((k) => { itemIcons[k] = SP[k][0].toDataURL(); });
+    ["pie", "fizz", "jelly", "whistle", "tailwind", "sleepy", "popper", "duck"].forEach((k) => { itemIcons[k] = SP[k][0].toDataURL(); });
     await loadClose();
     // one friend at a time with a breath between (all at once ran as one long stretch with no frame: 4 s on a slow phone)
     for (const f of FRIENDS) { await loadFriend(f); await breathe(); }

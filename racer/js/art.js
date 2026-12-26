@@ -316,6 +316,91 @@ window.ART = (() => {
       rr(g, 54, 164, 32, 10, 5); fs(g, BR, 5);
     });
   }
+  function tailwind() {   // the Tailwind: a big autumn leaf riding a curl of breeze
+    return bake(170, 150, (g) => {
+      // the breeze: two cream swirls behind the leaf
+      g.lineCap = "round";
+      for (const [y, r, x0] of [[40, 22, 14], [112, 18, 24]]) {
+        g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + 70, y); g.arc(x0 + 70, y - r, r, Math.PI / 2, -Math.PI * 0.9, true);
+        g.strokeStyle = O; g.lineWidth = 13; g.stroke(); g.strokeStyle = "#fffaf3"; g.lineWidth = 6.5; g.stroke();
+      }
+      // the leaf: a maple-ish leaf in warm orange, tilted as if flying
+      g.save(); g.translate(104, 82); g.rotate(-0.5);
+      g.beginPath();
+      const pts = [[0, -52], [12, -30], [34, -38], [28, -14], [50, -6], [28, 6], [36, 28], [12, 20], [4, 44], [-4, 44], [-12, 20], [-36, 28], [-28, 6], [-50, -6], [-28, -14], [-34, -38], [-12, -30]];
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); fs(g, "#f29a4a", 6);
+      g.beginPath(); g.moveTo(0, 44); g.lineTo(0, -40); g.moveTo(0, 4); g.lineTo(26, -10); g.moveTo(0, 4); g.lineTo(-26, -10); g.moveTo(0, 18); g.lineTo(20, 18); g.moveTo(0, 18); g.lineTo(-20, 18);
+      g.strokeStyle = "#c9672e"; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(0, 44); g.lineTo(2, 60); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      ell(g, -16, -20, 7, 4, -0.6); g.fillStyle = "#ffc58a"; g.fill();
+      g.restore();
+    });
+  }
+  function sleepy() {   // the Sleepy Cloud: a soft little cloud with closed eyes, a nightcap and a "z"
+    return bake(170, 140, (g) => {
+      g.beginPath(); g.arc(52, 84, 30, Math.PI * 0.5, Math.PI * 1.5); g.arc(80, 52, 32, Math.PI, Math.PI * 1.85); g.arc(118, 70, 28, Math.PI * 1.3, Math.PI * 0.5); g.closePath();
+      fs(g, "#eef1fb", 6);
+      ell(g, 70, 52, 12, 6, -0.4); g.fillStyle = "#fff"; g.fill();
+      // closed, sleepy eyes and a calm smile, pink cheeks
+      g.strokeStyle = O; g.lineWidth = 4.5; g.lineCap = "round";
+      g.beginPath(); g.arc(70, 82, 8, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+      g.beginPath(); g.arc(104, 82, 8, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+      g.beginPath(); g.arc(87, 96, 6, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+      ell(g, 60, 96, 7, 4.5); g.fillStyle = "#ffb0c0"; g.fill(); ell(g, 114, 96, 7, 4.5); g.fill();
+      // the nightcap, flopped over, with its bobble
+      g.beginPath(); g.moveTo(64, 34); g.quadraticCurveTo(84, 0, 120, 12); g.quadraticCurveTo(132, 22, 126, 34); g.quadraticCurveTo(110, 22, 102, 40); g.closePath(); fs(g, "#7d97b5", 5);
+      rr(g, 58, 30, 50, 12, 6); fs(g, "#fffaf3", 4.5);
+      circ(g, 128, 36, 8); fs(g, "#fffaf3", 4.5);
+      // a "z"
+      g.beginPath(); g.moveTo(140, 66); g.lineTo(156, 66); g.lineTo(140, 84); g.lineTo(156, 84);
+      g.strokeStyle = O; g.lineWidth = 9; g.lineJoin = "round"; g.stroke(); g.strokeStyle = "#cfd9f4"; g.lineWidth = 4; g.stroke();
+    });
+  }
+  function popper() {   // the Party Popper: a striped paper cone, a burst of streamers and confetti out of the top
+    return bake(150, 170, (g) => {
+      // streamers
+      const st = [["#ff6b7a", -0.9], ["#ffd45e", -0.35], ["#8fc6f0", 0.2], ["#8fd18a", 0.75]];
+      for (const [c, a] of st) {
+        g.beginPath(); g.moveTo(75, 70);
+        g.bezierCurveTo(75 + Math.sin(a) * 30 - 14, 50, 75 + Math.sin(a) * 50 + 14, 30, 75 + Math.sin(a) * 66, 8);
+        g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = c; g.lineWidth = 4.5; g.stroke();
+      }
+      for (const [x, y, c] of [[30, 30, "#ff9fb2"], [120, 22, "#ffd45e"], [104, 56, "#8fc6f0"], [42, 60, "#8fd18a"], [88, 12, "#ff6b7a"]]) { rr(g, x - 5, y - 5, 10, 10, 2); fs(g, c, 3); }
+      // the cone, point down, with its candy stripes and a gold rim
+      g.save(); g.beginPath(); g.moveTo(44, 78); g.lineTo(106, 78); g.lineTo(80, 162); g.lineTo(70, 162); g.closePath(); g.fillStyle = "#fffaf3"; g.fill(); g.clip();
+      g.fillStyle = "#ff8296"; for (let i = -2; i < 6; i++) { g.beginPath(); g.moveTo(30 + i * 26, 70); g.lineTo(46 + i * 26, 70); g.lineTo(16 + i * 26, 170); g.lineTo(0 + i * 26, 170); g.closePath(); g.fill(); }
+      g.restore();
+      g.beginPath(); g.moveTo(44, 78); g.lineTo(106, 78); g.lineTo(80, 162); g.lineTo(70, 162); g.closePath(); fs(g, null, 6);
+      ell(g, 75, 78, 33, 8); fs(g, "#ffcf4d", 5);
+      ell(g, 75, 78, 22, 4); g.fillStyle = "#8a5a3a"; g.fill();
+    });
+  }
+  function duck() {   // the Rubber Duck: a squeaky yellow duck with an orange bill and a little shine
+    return bake(160, 140, (g) => {
+      ell(g, 82, 130, 58, 7); g.fillStyle = "rgba(0,0,0,.1)"; g.fill();
+      // the body, its tail flicked up behind
+      g.beginPath(); g.moveTo(22, 74); g.quadraticCurveTo(14, 54, 30, 60); g.quadraticCurveTo(44, 70, 60, 72); g.quadraticCurveTo(110, 62, 136, 88); g.quadraticCurveTo(142, 126, 84, 126); g.quadraticCurveTo(26, 126, 22, 74); g.closePath(); fs(g, "#ffd45e", 6);
+      // the wing
+      g.beginPath(); g.moveTo(56, 90); g.quadraticCurveTo(86, 80, 104, 96); g.quadraticCurveTo(88, 112, 60, 104); g.closePath(); fs(g, "#f2bc3a", 4.5);
+      // the head
+      circ(g, 106, 48, 30); fs(g, "#ffd45e", 6);
+      // the bill
+      g.beginPath(); g.moveTo(130, 48); g.quadraticCurveTo(156, 44, 156, 56); g.quadraticCurveTo(150, 66, 130, 62); g.closePath(); fs(g, "#ff9a3c", 5);
+      g.beginPath(); g.moveTo(132, 56); g.lineTo(152, 56); g.strokeStyle = "#d9772a"; g.lineWidth = 3; g.stroke();
+      // the eye, a cheek, a shine
+      circ(g, 112, 40, 5.5); g.fillStyle = O; g.fill(); circ(g, 113.5, 38.5, 1.8); g.fillStyle = "#fff"; g.fill();
+      ell(g, 118, 56, 6, 3.5); g.fillStyle = "#ffb0a0"; g.fill();
+      ell(g, 94, 32, 8, 4.5, -0.6); g.fillStyle = "#fff2b8"; g.fill();
+    });
+  }
+  function partyHat(col) {   // a little paper party hat (for every racer after a Party Popper), with a pom-pom and dots
+    return bake(60, 80, (g) => {
+      g.beginPath(); g.moveTo(8, 72); g.lineTo(30, 12); g.lineTo(52, 72); g.quadraticCurveTo(30, 80, 8, 72); g.closePath(); fs(g, col, 4.5);
+      for (const [x, y] of [[24, 54], [36, 60], [30, 38], [22, 66], [40, 44]]) { circ(g, x, y, 3); g.fillStyle = "#fffaf3"; g.fill(); }
+      circ(g, 30, 12, 8); fs(g, "#fffaf3", 4);
+      ell(g, 30, 73, 23, 5); fs(g, "#ffd45e", 3.5);
+    });
+  }
   function splat() {   // cream on a friend's head after a pie
     return bake(200, 130, (g) => {
       g.beginPath(); g.moveTo(14, 70);
@@ -715,5 +800,5 @@ window.ART = (() => {
     '<path d="M-3 19 Q-3 23 0 23 Q3 23 3 19" fill="none" stroke="#7a4e32" stroke-width="1.4" stroke-linecap="round"/></svg>';
 
   return { O, mk, bake, mips, pick, shade, star, rr, fs, circ, ell, tree, bush, flowerBed, tulips, beetleStatue, chevron, hedge, windmillTower, windmillSails,
-    gantry, cupcakeStall, cloud, postBox, sweet, greenhouse, pie, jelly, fizz, whistle, splat, sparkStar, puff, flag, kart, KW, KH, svgImage, toCanvas, BLIMP, EMBLEMS, CAST, backView };
+    gantry, cupcakeStall, cloud, postBox, sweet, greenhouse, pie, jelly, fizz, whistle, tailwind, sleepy, popper, duck, partyHat, splat, sparkStar, puff, flag, kart, KW, KH, svgImage, toCanvas, BLIMP, EMBLEMS, CAST, backView };
 })();
