@@ -58,6 +58,11 @@
   ];
   // walls and floors, in the garage's own palette (drawn by the shared base: api.wall / api.floor)
   const WALLS = [
+    { id: "tbrick", name: "Whitewashed Brick", kind: "brick", base: "#dccfae", a: "#cfc09c" },
+    { id: "redbrick", name: "Warm Red Brick", kind: "brick", base: "#b0603e", a: "#9e5436" },
+    { id: "honey", name: "Honey Boards", kind: "panel", base: "#c48e58", panel: "#b37e4b", line: "#8a5a3a" },
+    { id: "slate", name: "Slate Panels", kind: "panel", base: "#7c8791", panel: "#6e7983", line: "#5a6470" },
+    { id: "limewash", name: "Ochre Limewash", kind: "paint", base: "#d4ae6c" },
     { id: "pbrick", name: "Painted Brick", kind: "brick", base: "#a3af8b", a: "#93a07c" },
     { id: "olive", name: "Olive Panels", kind: "panel", base: "#8f9a63", panel: "#7b8653", line: "#6a7446" },
     { id: "teal", name: "Teal Panelling", kind: "panel", base: "#7fa3a0", panel: "#6a8e8b", line: "#587a77" },
@@ -65,7 +70,6 @@
     { id: "sage", name: "Sage Plaster", kind: "paint", base: "#b9c4a0" },
     { id: "stone", name: "Fieldstone", kind: "stone", base: "#a89a84", a: "#9a8c76", b: "#8f8270" },
     { id: "ochre", name: "Ochre Plaster", kind: "paint", base: "#d9b878" },
-    { id: "tbrick", name: "Whitewashed Brick", kind: "brick", base: "#dccfae", a: "#cfc09c" },
   ];
   const FLOORS = [
     { id: "oak", name: "Honey Oak", kind: "boards", a: "#c48e58", b: "#a8743f" },
