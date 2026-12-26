@@ -25,6 +25,7 @@ KNOWN = {
     "PASTA": {"penne": "a tube end", "pour*": "a sauce stream", "churn*": "the sauce river"},
     "DESSERT": {"mfence": "fence tiles", "frail": "rail tiles", "cake*": "cake wall panels tile side by side", "ctower": "clock tower tip, 2.5%"},
     "JUNGLE": {"sky#4": "the canopy fringe hangs from the top", "uproad": "road tiles", "rootramp": "the root spans the road", "tbranch*": "grows out of the trunk", "bark*": "bark panels"},
+    "MINE": {"sky#8": "the stalactite fringe hangs from the top", "pillar*": "crystal column panels tile"},
     "TWINKLE": {"cyportal*": "the skybridge towers' wall faces", "cyring": "ring rail tiles", "cyprom": "promenade rail tiles", "cypar": "parapet tiles",
                 "cyrail": "spiral rail tiles", "cyviad": "viaduct arches tile", "cyrib*": "the glass tube's ribs reach the floor", "cybldg*": "the ground band under each building",
                 "cyrailx": "its piers stand on the ground", "cygate": "its piers stand on the ground", "cypergola": "its posts stand on the ground"},
