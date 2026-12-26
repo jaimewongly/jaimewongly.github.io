@@ -289,7 +289,7 @@
   function hamHouse(x, y, k) {
     const A = window.ART && typeof window.ART.house === "function" ? window.ART : null;
     if (!A) return "";
-    return `<g transform="translate(${x} ${y}) scale(${k}) translate(-20 -32.5)">${A.house(A.HOUSES[0], true, 40 * k).replace(/<g class="hm">[\s\S]*?<\/g>/, "")}</g>`;
+    return `<g transform="translate(${x} ${y}) scale(${k}) translate(-20 -32.5)">${A.house("#dcbca0", true, 40 * k).replace(/<g class="hm">[\s\S]*?<\/g>/, "")}</g>`;
   }
 
 
@@ -412,6 +412,17 @@
     `<path d="M${cx - 6},${cy + 8} C${cx - 5},${cy} ${cx - 4},${cy - 4} ${cx - 6},${cy - 7} M${cx + 4},${cy + 8} C${cx + 4},${cy + 2} ${cx + 5},${cy - 1} ${cx + 7},${cy - 3}" fill="none" stroke="#6e9a52" stroke-width="1.3"/>` +
     `<circle cx="${cx - 6}" cy="${cy - 7}" r="3.2" fill="#c98478"/><circle cx="${cx + 7}" cy="${cy - 3}" r="2.8" fill="#d4a843"/><circle cx="${cx}" cy="${cy + 1}" r="2.4" fill="#7d97b5"/>`;
 
+  // ---------- books (strict Picky: real thickness, big page blocks, spine bands) ----------
+  // a standing book, its spine toward you: x, the shelf y, w wide, h tall
+  const spineBook = (x, y, w, h, f, band = "#e6cc96") => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1" fill="${f}" ${S(1.3)}/>` +
+    `<path d="M${x + 1},${y - h + 3.5} H${x + w - 1} M${x + 1},${y - 3.5} H${x + w - 1}" stroke="${band}" stroke-width="1.3"/><rect x="${x + 1.5}" y="${y - h * .62}" width="${w - 3}" height="${h * .2}" rx=".6" fill="${PAPER}" opacity=".9"/>` +
+    `<path d="M${x + w - 1.6},${y - h + 1} V${y - 1}" stroke="${DIM}" stroke-opacity=".18" stroke-width="1.6"/>`;
+  // a book lying on its side, seen from the front: cover boards, a big cream page block, the rounded spine at one end, a ribbon
+  const flatBook = (x, y, w, h, f, ribbon) => `<path d="M${x + 3},${y - h} H${x + w} V${y} H${x + 3} C${x - 1},${y} ${x - 1},${y - h} ${x + 3},${y - h}Z" fill="${f}" ${S(1.3)}/>` +
+    `<rect x="${x + 4}" y="${y - h + 1.8}" width="${w - 5.5}" height="${h - 3.6}" fill="${PAPER}"/>` +
+    Array.from({ length: Math.max(1, Math.floor(h / 3) - 1) }, (_, i) => `<path d="M${x + 5},${(y - h + 1.8 + (i + 1) * (h - 3.6) / Math.floor(h / 3)).toFixed(1)} H${x + w - 2}" stroke="#d8cbb0" stroke-width=".8"/>`).join("") +
+    `<path d="M${x + 4},${y - h + 1.8} V${y - 1.8}" stroke="${DIM}" stroke-opacity=".2" stroke-width="1.4"/>` + (ribbon ? `<path d="M${x + w - 8},${y - 1} V${y + 6} l2,-1.6 l2,1.6 V${y - 1}" fill="${ribbon}" ${S(.9)}/>` : "");
+
   function draw(api) {
     const P = (id) => api.pick(id);
     const sh = P("sheets"), st = P("stuffy"), cu = P("curtains"), sn = P("snack"), ph = P("photo"), fr = P("frame");
@@ -467,10 +478,10 @@
       `<path d="M64,120 L76,84 L84,84 L72,120Z M110,120 L120,92 L125,92 L115,120Z" fill="#f2f6f0" opacity=".55"/>`;
     s += `<rect x="38" y="242" width="132" height="8" fill="${LINEN}" ${S(1.8)}/><rect x="40" y="250" width="128" height="5" fill="${LINEN2}" ${S(1.4)}/>`;
     // on the sill: a dusty blue mug, a terracotta pot with a trailing plant spilling over the edge
-    s += `<path d="M66,242 V230 H80 V242Z" fill="#7d97b5" ${S(1.6)}/><path d="M80,233 C86,233 86,240 80,240" fill="none" ${S(1.6)}/>` +
+    s += `<path d="M66,242 V231 H80 V242Z" fill="#7d97b5" ${S(1.6)}/><ellipse cx="73" cy="231" rx="7" ry="1.8" fill="#5f7a9c" ${S(1.2)}/><path d="M66,236 H80" stroke="#efe4cc" stroke-width="1.6"/><path d="M80,233.5 C87,233 87,241 80,240.5" fill="none" ${S(2.6)}/><path d="M80,233.5 C87,233 87,241 80,240.5" fill="none" stroke="#7d97b5" stroke-width="1.2"/>` +
       `<path d="M126,242 L124,226 H144 L142,242Z" fill="#b87048" ${S(1.6)}/><rect x="122" y="223" width="24" height="5" rx="1" fill="#c98a5a" ${S(1.4)}/>` +
       `<g class="${A}c2-leaf"><path d="M134,224 C128,214 124,210 118,208 M134,224 C138,212 144,208 150,207 M134,224 V210" fill="none" stroke="#5d8a50" stroke-width="1.6"/>` +
-      [[118, 208, -30], [150, 207, 30], [134, 208, 0], [126, 214, -50], [143, 213, 50]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0,0 C-4,-3 -4,-8 0,-10 C4,-8 4,-3 0,0Z" fill="#6e9a52" ${S(1.1)}/></g>`).join("") + `</g>` +
+      [[118, 208, -30, 1], [150, 207, 30, 1], [134, 208, 0, 1.1], [126, 214, -50, .9], [143, 213, 50, .9], [122, 202, -15, .8], [146, 200, 20, .8], [130, 218, -70, .8], [138, 218, 70, .8]].map(([x, y, r, k], i) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M0,0 C-6,-3 -6,-10 0,-13 C6,-10 6,-3 0,0Z" fill="${i % 2 ? "#6e9a52" : "#5d8a50"}" ${S(1.1)}/><path d="M0,-1 V-11" stroke="#4f7a45" stroke-width=".9"/></g>`).join("") + `</g>` +
       `<path d="M144,236 C152,244 154,256 150,270 C148,280 152,288 156,294" fill="none" stroke="#5d8a50" stroke-width="1.6"/>` +
       [[150, 252, 40], [151, 268, -30], [152, 284, 30], [156, 294, -10]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0,0 C-4,-3 -4,-8 0,-10 C4,-8 4,-3 0,0Z" fill="#7d9a5a" ${S(1.1)}/></g>`).join("");
 
@@ -504,10 +515,10 @@
       [40, 100, 160].map((y) => `<rect x="359" y="${y}" width="14" height="5" rx="1" fill="#c9a050" ${S(1.2)}/>`).join("");
     s += contact(310, 216, 70, 3) + `<rect x="238" y="206" width="146" height="6" fill="${w2}" ${S(1.6)}/><rect x="238" y="212" width="146" height="6" fill="${w0}" ${S(1.6)}/>` +
       `<path d="M252,218 V232 C252,236 258,236 262,232 M370,218 V232 C370,236 364,236 360,232" fill="none" stroke="#4a4a48" stroke-width="2.4" stroke-linecap="round"/>`;
-    s += `<g data-slot="picture" data-hop="picture"><path d="M254,206 L266,176" stroke="${w1}" stroke-width="2"/>${frame(sf.id, 242, 166, 34, 40, (x, y, w, h) => picture(pc, api, x, y, w, h), false, .5)}</g>`;
+    s += `<g data-slot="picture" data-hop="picture">${flatBook(238, 206, 42, 8, "#8a5a7a", "#c9a050")}<path d="M254,198 L266,168" stroke="${w1}" stroke-width="2"/>${frame(sf.id, 242, 158, 34, 40, (x, y, w, h) => picture(pc, api, x, y, w, h), false, .5)}</g>`;
     // books: two standing, one lying, a little jar
-    s += `<rect x="282" y="172" width="8" height="34" fill="#7d8f55" ${S(1.3)}/><rect x="290" y="178" width="7" height="28" fill="#b85a4a" ${S(1.3)}/><g transform="rotate(14 300 206)"><rect x="297" y="176" width="7" height="30" fill="#4f6688" ${S(1.3)}/></g>` +
-      `<path d="M284,180 H288 M292,186 H295" stroke="#e6cc96" stroke-width="1.2"/>`;
+    s += spineBook(281, 206, 8, 34, "#7d8f55") + spineBook(289, 206, 7, 29, "#b85a4a") + `<g transform="rotate(14 300 206)">${spineBook(297, 206, 7, 30, "#4f6688")}</g>` +
+      "";
     s += hamHouse(366, 206, 1.45) + `<rect x="358" y="170" width="16" height="7" rx="1.5" fill="#c9a050" ${S(1.3)}/>` + `<g data-slot="hamster" data-hop="hamster" data-act="hamster"><g class="${A}c2-bob">${hamster(hm, 326, 206, 34, api)}</g></g>`;
     // ivy trailing from the shelf's front edge
     s += `<g class="${A}c2-leaf"><path d="M244,212 C240,228 246,244 240,262 C238,270 242,276 246,282" fill="none" stroke="#5d8a50" stroke-width="1.6"/>` +
@@ -518,7 +529,8 @@
       `<path d="M296,253 V255 M296,269 V271 M287,262 H289 M303,262 H305" stroke="#8a7a68" stroke-width="1.4"/><path d="M296,262 V256 M296,262 L301,265" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
     // a peg rail on the right wall: a cardigan and a cloth bag hanging
     s += `<rect x="336" y="262" width="54" height="7" fill="${w0}" ${S(1.6)}/><circle cx="350" cy="266" r="2.4" fill="#c9a050"/><circle cx="376" cy="266" r="2.4" fill="#c9a050"/>` +
-      `<path d="M342,268 C338,290 340,312 336,330 H364 C360,312 362,290 358,268 Z" fill="#8f9a63" ${S(1.6)}/><path d="M350,268 V330" stroke="#7b8653" stroke-width="1.6"/><path d="M344,276 C340,296 340,316 338,328" fill="none" stroke="#a4ae78" stroke-width="1.6"/>` +
+      `<path d="M342,268 C338,290 340,312 336,330 H364 C360,312 362,290 358,268 Z" fill="#8f9a63" ${S(1.6)}/><path d="M343,269 L350,290 L357,269" fill="#7b8653" ${S(1.2)}/><path d="M350,290 V330" stroke="#6a7546" stroke-width="2.4"/>` +
+      `<rect x="339" y="312" width="9" height="8" rx="1" fill="#7b8653" ${S(1)}/><path d="M337,325 H363" stroke="#6a7546" stroke-width="2"/><path d="M344,276 C340,296 340,316 338,324" fill="none" stroke="#a4ae78" stroke-width="1.6"/>` +
       `<path d="M370,268 L366,300 H390 V276 C386,270 380,268 376,268" fill="#d9c7a2" ${S(1.6)}/><path d="M371,269 C368,256 384,256 382,269" fill="none" ${S(1.4)}/>${g(378, 288, .5, `<circle r="7" fill="#c98478"/><circle cx="9" cy="3" r="5" fill="#d4a843"/>`)}`;
 
     // ---------- the rug on the floor, partly under the bed and the nightstand ----------
@@ -547,6 +559,7 @@
     s += `<path d="M126,548 H366 L372,574 H120Z" fill="${DIM}" opacity=".1"/>` + contact(246, 572, 128, 7) + `<rect x="126" y="534" width="240" height="13" fill="${w0}" ${S(1.8)}/><path d="M128,537 H364" stroke="${w2}" stroke-width="1.4"/>` +
       `<rect x="130" y="547" width="11" height="22" fill="${w1}" ${S(1.6)}/><rect x="351" y="547" width="11" height="22" fill="${w1}" ${S(1.6)}/>`;
     // the plushie on the quilt, by the pillows (Stuffy Sort)
+    s += `<ellipse cx="243" cy="468" rx="34" ry="4" fill="#5a3e2a" opacity=".16" pointer-events="none"/>`;
     s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="196" y="363" width="94" height="108" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>` +
       `<path d="M220,466 C214,469 208,469 204,467 M266,466 C272,469 278,469 282,467" fill="none" stroke="${DIM}" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round" pointer-events="none"/>`;
     // the hat on the left bedpost's finial, swinging a little
@@ -558,21 +571,24 @@
       `<rect x="44" y="447" width="9" height="86" fill="${o2}" opacity=".5"/><rect x="116" y="447" width="8" height="86" fill="${o1}" opacity=".6"/>` +
       `<rect x="52" y="456" width="62" height="28" fill="${o0}" ${S(1.4)}/><circle cx="83" cy="470" r="2.6" fill="#c9a050" ${S(1.1)}/>` +
       `<rect x="52" y="492" width="62" height="34" fill="${DIM}" opacity=".22"/><rect x="52" y="492" width="62" height="34" fill="none" ${S(1.4)}/>` +
-      `<rect x="58" y="506" width="22" height="20" fill="#7d8f55" ${S(1.2)}/><rect x="80" y="510" width="24" height="16" fill="#b8643e" ${S(1.2)}/>` +
+      flatBook(56, 526, 50, 9, "#7d8f55", "#b85a4a") + flatBook(60, 517, 42, 8, "#b8643e") + flatBook(57, 509, 36, 7, "#4f6688") +
       `<rect x="46" y="533" width="8" height="12" fill="${o1}" ${S(1.4)}/><rect x="114" y="533" width="8" height="12" fill="${o1}" ${S(1.4)}/>`;
-    s += `<path d="M58,440 L60,422 H68 L70,440Z" fill="#c9a050" ${S(1.4)}/><path d="M64,422 V400" stroke="#a8823a" stroke-width="2"/><path d="M50,402 L54,382 H74 L78,402Z" fill="#d4a843" ${S(1.6)}/>` +
+    s += `<ellipse cx="64" cy="439" rx="10" ry="2.6" fill="#a8823a" ${S(1.3)}/><path d="M60,437 C58,432 62,428 62,424 H66 C66,428 70,432 68,437Z" fill="#c9a050" ${S(1.3)}/><path d="M64,424 V400" stroke="#a8823a" stroke-width="2.2"/><ellipse cx="64" cy="412" rx="3" ry="2" fill="#c9a050" ${S(1)}/><path d="M50,402 L54,382 H74 L78,402Z" fill="#d4a843" ${S(1.6)}/>` +
       `<path d="M56,384 L54,400 M62,383 V401 M68,383 V401 M74,384 L76,400" stroke="#b8902e" stroke-width="1.1"/>`;
     s += `<g data-slot="sock" data-hop="sock">${mute(sock(sk, 92, 482))}</g><path d="M52,484 H114" fill="none" ${S(1.4)}/>`;
     s += `<g data-slot="snack" data-hop="snack">${mute(snack(sn.id, 100, 441, .82))}</g></g>`;
 
     // ---------- the slippers, the corner, a tall plant ----------
     // slippers on the rug, one a little turned
-    s += `<g transform="translate(300 592) rotate(-6)"><ellipse cx="0" cy="0" rx="13" ry="6" fill="#c98478" ${S(1.4)}/><path d="M-4,-5 C2,-8 10,-5 12,-1 C6,1 0,0 -4,-5Z" fill="#a86a5c"/></g>` +
-      `<g transform="translate(326 594) rotate(12)"><ellipse cx="0" cy="0" rx="13" ry="6" fill="#c98478" ${S(1.4)}/><path d="M-4,-5 C2,-8 10,-5 12,-1 C6,1 0,0 -4,-5Z" fill="#a86a5c"/></g>`;
+    s += `<g transform="translate(332 590) rotate(-10)"><path d="M-14,1 C-14,-5 -6,-7 4,-7 C12,-7 15,-3 15,1 C15,5 8,6 0,6 C-8,6 -14,5 -14,1Z" fill="#efe4cc" ${S(1.4)}/><path d="M-12,1 C-12,-3 -6,-4 2,-4 C10,-4 13,-2 13,1" fill="none" stroke="#d8cbb0" stroke-width="1.2"/>` +
+      `<path d="M0,-6.5 C8,-8 14,-5 15,0 C10,2 4,1 0,-6.5Z" fill="#c98478" ${S(1.3)}/><path d="M4,-6 L10,0 M8,-7 L13,-2" stroke="#a86a5c" stroke-width="1"/></g>` +
+      `<g transform="translate(362 592) rotate(8)"><path d="M-14,1 C-14,-5 -6,-7 4,-7 C12,-7 15,-3 15,1 C15,5 8,6 0,6 C-8,6 -14,5 -14,1Z" fill="#efe4cc" ${S(1.4)}/><path d="M-12,1 C-12,-3 -6,-4 2,-4 C10,-4 13,-2 13,1" fill="none" stroke="#d8cbb0" stroke-width="1.2"/>` +
+      `<path d="M0,-6.5 C8,-8 14,-5 15,0 C10,2 4,1 0,-6.5Z" fill="#c98478" ${S(1.3)}/><path d="M4,-6 L10,0 M8,-7 L13,-2" stroke="#a86a5c" stroke-width="1"/></g>`;
     // a tall plant in a basket at the right, by the foot of the bed (cropped by the edge)
     s += contact(380, 524, 24, 4) + `<g class="${A}c2-leaf">` + [[352, 360, -24], [372, 340, -8], [392, 350, 10], [364, 400, -36], [398, 396, 30], [382, 372, 4]].map(([x, y, r]) => `<path d="M380,500 Q${(380 + x) / 2},${(500 + y) / 2 + 10} ${x},${y}" fill="none" stroke="#4f7a45" stroke-width="2"/>` +
       `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0,0 C-12,8 -12,30 0,40 C12,30 12,8 0,0Z" fill="${r % 2 ? "#6e9a52" : "#5d8a50"}" ${S(1.4)}/><path d="M0,4 V36" stroke="#4f7a45" stroke-width="1.2"/></g>`).join("") + `</g>` +
-      `<path d="M358,522 L362,494 H398 L400,522Z" fill="#c4a263" ${S(1.6)}/><path d="M361,502 H399 M360,512 H400" stroke="#a8823a" stroke-width="1.4"/>`;
+      `<path d="M358,522 L362,494 H398 L400,522Z" fill="#c4a263" ${S(1.6)}/><rect x="358" y="490" width="44" height="6" rx="2" fill="#b0904e" ${S(1.4)}/>` +
+      [502, 509, 516].map((y, r) => Array.from({ length: 6 }, (_, k) => `<path d="M${360 + k * 7 + (r % 2) * 3.5},${y} h5" stroke="#a8823a" stroke-width="3" stroke-linecap="round"/>`).join("")).join("") + `<path d="M360,522 H400" stroke="#8a6a30" stroke-width="2"/>`;
     // the corner spot: the front left, standing on the floor
     s += `<g data-slot="corner" data-hop="corner">${mute(corner(co.id, 64, 594))}</g>`;
 
