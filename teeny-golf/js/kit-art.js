@@ -249,7 +249,31 @@ window.KIT_ART = (() => {
   //   live(ctx, S, px, reduced, T, api) on top of the live layer (gentle movement in the setting)
   const GLOW = {};
   const G = (T) => GLOW[T.id] || {};
-  const API = { SP, OUT, TAU, poly, circ, rng, bbox, sp: (ctx, T, k, x, y, s, rot, sy) => sp(ctx, T, k, x, y, s, rot, sy), has: (T, k) => has(T, k) };
+  // layout(h): helpers for placing setting props only where the course leaves room (as the Cuckoo Workshop does):
+  //   free(x, y, m)        off the course, at least m from its edge (rails included), inside the board
+  //   fits(x0, y0, x1, y1, m)  a free box, not over anything placed already (it is then marked taken)
+  //   place(w, hh, draw, m)    a random free spot for a w x hh piece; draw(x, y) there; null if none fits
+  //   rnd()                a random number seeded by the hole's name, so each hole keeps its own layout
+  function segD(x, y, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)); return Math.hypot(x - ax - dx * t, y - ay - dy * t); }
+  function layout(h, keep) {
+    const C = h.course, taken = [], avoid = keep || [];
+    const near = (x, y) => { let d = 1e9; for (let i = 0; i < C.length; i++) { const a = C[i], b = C[(i + 1) % C.length]; d = Math.min(d, segD(x, y, a[0], a[1], b[0], b[1])); } return d; };
+    const free = (x, y, m = 18) => x > 6 && y > 6 && x < 354 && y < 594 && !P().inPoly(C, x, y) && near(x, y) >= m && !avoid.some(([ax, ay, r]) => Math.hypot(x - ax, y - ay) < r);
+    const fits = (x0, y0, x1, y1, m = 18) => {
+      if (taken.some((r) => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1])) return false;
+      for (let x = x0; x <= x1 + 0.1; x += Math.max(4, (x1 - x0) / 6)) for (let y = y0; y <= y1 + 0.1; y += Math.max(4, (y1 - y0) / 6)) if (!free(x, y, m)) return false;
+      taken.push([x0, y0, x1, y1]); return true;
+    };
+    let seed = 7; for (const ch of h.name || 'x') seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const place = (w, hh, draw, m = 18) => {
+      const spots = []; for (let y = 8; y + hh < 592; y += 8) for (let x = 8; x + w < 352; x += 8) spots.push([x, y]);
+      for (let n = 0; n < 400 && spots.length; n++) { const i = Math.floor(rnd() * spots.length), [x, y] = spots[i]; spots.splice(i, 1); if (fits(x, y, x + w, y + hh, m)) { draw(x, y); return [x, y]; } }
+      return null;
+    };
+    return { free, fits, place, rnd, near, taken };
+  }
+  const API = { SP, OUT, TAU, poly, circ, rng, bbox, layout, inPoly: (C, x, y) => P().inPoly(C, x, y), sp: (ctx, T, k, x, y, s, rot, sy) => sp(ctx, T, k, x, y, s, rot, sy), has: (T, k) => has(T, k) };
   function drawStatic(ctx, h, px, T) {
     if (waiting(T)) return;
     if (G(T).setting) G(T).setting(ctx, h, px, T, API);

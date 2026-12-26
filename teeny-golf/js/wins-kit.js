@@ -124,12 +124,27 @@ window.WINS_KIT = (() => {
       },
       draw(ctx, W, H, t, st) {
         const T = st.T, k = Math.min(W / 300, 1.6), y = H * 0.64;
-        // the sign
+        // the platform the tokens hop onto (glow-up: paving slabs, a stone kerb and a lamp at each end; same place and size)
+        const pw = Math.min(W - 24, 420), py = y - 92 * k, px0 = W / 2 - pw / 2, pt = py - 62 * k, ph = 92 * k;
+        for (const lx of [px0 + 16 * k, px0 + pw - 16 * k]) {   // the lamps stand behind it, clear of the tokens
+          ctx.beginPath(); ctx.arc(lx, pt - 44 * k, 12 * k, 0, TAU); ctx.fillStyle = 'rgba(255,233,160,.5)'; ctx.fill();
+          ctx.beginPath(); ctx.roundRect(lx - 2.5 * k, pt - 38 * k, 5 * k, 44 * k, 2); ctx.fillStyle = '#5f6470'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(lx - 7 * k, pt - 50 * k); ctx.lineTo(lx + 7 * k, pt - 50 * k); ctx.lineTo(lx + 5 * k, pt - 38 * k); ctx.lineTo(lx - 5 * k, pt - 38 * k); ctx.closePath(); ctx.fillStyle = '#ffe9a6'; ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(lx - 9 * k, pt - 50 * k); ctx.lineTo(lx, pt - 57 * k); ctx.lineTo(lx + 9 * k, pt - 50 * k); ctx.closePath(); ctx.fillStyle = '#5f6470'; ctx.fill(); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.roundRect(px0, pt, pw, ph, 14); ctx.fillStyle = '#f1e5d0'; ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.roundRect(px0, pt, pw, ph, 14); ctx.clip();
+        ctx.strokeStyle = '#e2d2b4'; ctx.lineWidth = 2;
+        for (let r = 0, yy = pt + 22 * k; yy < py + 10 * k; r++, yy += 22 * k) { ctx.beginPath(); ctx.moveTo(px0, yy); ctx.lineTo(px0 + pw, yy); ctx.stroke(); }
+        for (let r = 0, yy = pt; yy < py + 10 * k; r++, yy += 22 * k) for (let xx = px0 + (r % 2 ? 22 : 0) * k; xx < px0 + pw; xx += 44 * k) { ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx, Math.min(yy + 22 * k, py + 10 * k)); ctx.stroke(); }
+        ctx.fillStyle = '#d9c3a0'; ctx.fillRect(px0, py + 10 * k, pw, 20 * k);   // the kerb
+        ctx.strokeStyle = '#c4ab84'; for (let xx = px0 + 30 * k; xx < px0 + pw; xx += 30 * k) { ctx.beginPath(); ctx.moveTo(xx, py + 10 * k); ctx.lineTo(xx, py + 30 * k); ctx.stroke(); }
+        ctx.restore();
+        ctx.beginPath(); ctx.moveTo(px0, py + 10 * k); ctx.lineTo(px0 + pw, py + 10 * k); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(px0, pt, pw, ph, 14); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.setLineDash([3, 8]); ctx.beginPath(); ctx.moveTo(px0 + 14, py + 20 * k); ctx.lineTo(px0 + pw - 14, py + 20 * k); ctx.strokeStyle = '#efc15a'; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]);
+        // the sign, now in front of the platform so its post shows
         st.sign(W / 2, H * 0.07 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(170, W * 0.42));
-        // the platform the tokens hop onto
-        const pw = Math.min(W - 24, 420), py = y - 92 * k;
-        ctx.beginPath(); ctx.roundRect(W / 2 - pw / 2, py - 62 * k, pw, 92 * k, 14); ctx.fillStyle = '#f1e5d0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
-        ctx.setLineDash([3, 8]); ctx.beginPath(); ctx.moveTo(W / 2 - pw / 2 + 14, py + 20 * k); ctx.lineTo(W / 2 + pw / 2 - 14, py + 20 * k); ctx.strokeStyle = '#efc15a'; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]);
         // the track across the screen
         const tr = K() && K().SP.train && K().SP.train.track;
         ctx.save(); ctx.translate(0, y); ctx.scale(k, k);
