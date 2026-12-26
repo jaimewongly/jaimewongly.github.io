@@ -646,7 +646,7 @@
     s += `<g data-slot="bowl" data-hop="bowl">${bowl(bw, 316, CY - 6, .9, anim + "rm-whisk")}</g>`;
 
     // the light from the window, falling across the room
-    s += lightShaft("M30,188 L126,86 L332,470 L236,532Z", "M222,540 L330,468 L366,486 L262,560Z", anim);
+    s += lightShaft("M30,188 L126,86 L332,470 L236,532Z", "M175,430 L310,430 L332,470 L236,532Z", anim);
 
     // the little table in front: a Cake Stacks cake (tap to change it) and the Snug Lunch lunch box
     const TY = 506;
