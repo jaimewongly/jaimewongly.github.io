@@ -947,27 +947,6 @@ window.MOON = (() => {
   const PW_PHI = [0, 0.012, 0.03, 0.06, 0.1, 0.15, 0.21, 0.28, 0.36, 0.45, 0.55, 0.66, 0.78, 0.91, 1.05, 1.2, 1.36, 1.46, 1.54];
   const PW = { t: -1, seg: -1, sx: 0, sy: 0, w: 0, U: 0 };
   function pwPhi(k, i) { return k === 0 ? 0 : PW_PHI[k] + 0.012 * Math.sin(i * 0.045 + k * 1.7) + 0.008 * Math.sin(i * 0.11 + k * 0.6); }
-  // (audit 2026-12-25) the planet's far end in view: the wall's last slice would end in a flat cut, so the planet's
-  // surface rounds off there, each band sweeping down and on round the bend as a dome (the planet carrying on round)
-  function planetCap(g, F, N, a, W) {
-    const KV = VIEW.k, n = PW_PHI.length - 1, P = [], E = 1.6;
-    for (let k = 0; k <= n; k++) {
-      const ph = pwPhi(k, F.i), h = PW_R * Math.sin(ph), dF = F.U + PW_R * (1 - Math.cos(ph)), dN = N.U + PW_R * (1 - Math.cos(ph));
-      const fx = F.sx - dF * F.w, fy = F.sy - h * F.w * KV, nx = N.sx - dN * N.w, ny = N.sy - h * N.w * KV;
-      let vx = fx - nx, vy = fy - ny; const L = Math.hypot(vx, vy) || 1; vx /= L; vy /= L;
-      const e = E * PW_R * F.w * Math.cos(ph);
-      P.push([fx, fy, fx + vx * e, fy + vy * e * 0.35]);
-    }
-    if (Math.max(...P.map((q) => Math.max(q[0], q[2]))) < -4 || Math.min(...P.map((q) => Math.min(q[0], q[2]))) > W + 4) return;
-    g.globalAlpha = a;
-    for (let k = 1; k <= n; k++) {   // each band from the cut edge out along the dome, its outer edge a smooth curve
-      const [ax, ay, bx, by] = P[k - 1], [cx, cy, dx, dy] = P[k];
-      g.fillStyle = PW_B[(k - 1) % PW_B.length]; g.beginPath(); g.moveTo(ax, ay); g.lineTo(cx, cy); g.lineTo(dx, dy); g.lineTo(bx, by); g.closePath(); g.fill();
-    }
-    g.strokeStyle = O; g.lineWidth = Math.max(1, N.w * 0.06); g.lineJoin = "round"; g.beginPath();
-    for (let k = 0; k <= n; k++) { const q = P[k]; k ? g.lineTo(q[2], q[3]) : g.moveTo(q[2], q[3]); }
-    g.stroke(); g.globalAlpha = 1;
-  }
   function planetWall(g, F, N, a, W) {
     const KV = VIEW.k, pts = (P, i, k) => { const ph = pwPhi(k, i), h = PW_R * Math.sin(ph), d = P.U + PW_R * (1 - Math.cos(ph)); return [P.sx - d * P.w, P.sy - h * P.w * KV]; };
     const step = N.w < 2.5 ? 2 : 1, n = PW_PHI.length - 1;
@@ -1250,8 +1229,7 @@ window.MOON = (() => {
     DPRn = DPR;
     if (k === "m_pw") {   // a slice of the giant planet (between this piece and the one just beyond it, met just before)
       const N = { sx, sy, w: ww, U: sp.U, i: sp.seg };
-      if (PW.t === t && PW.seg === sp.seg + 1 && VIEW.k) { if (PW.cap) { PW.cap = false; planetCap(g, PW, N, sp.a, g.canvas.width / DPR); } planetWall(g, PW, N, sp.a, g.canvas.width / DPR); }
-      if (PW.t !== t) PW.cap = true;   // the farthest slice in view: round the planet off there (no flat cut-off end)
+      if (PW.t === t && PW.seg === sp.seg + 1 && VIEW.k) planetWall(g, PW, N, sp.a, g.canvas.width / DPR);
       PW.t = t; PW.seg = sp.seg; PW.sx = sx; PW.sy = sy; PW.w = ww; PW.U = sp.U; PW.i = sp.seg;
       return true;
     }
