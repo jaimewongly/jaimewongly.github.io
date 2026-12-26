@@ -236,7 +236,7 @@
         boosts: [bar(270, 410, -PI / 2, { c: 2, note: 6 })],
         movers: [metro(302, 338, 66, { base: PI, amp: 0.42, period: 3 }), record(150, 220, 64, 0.9)],
         bumpers: [drum(260, 250), drum(270, 130), drum(90, 120)],
-        decor: { rugs: [rug(180, 520, 1.2)], props: [{ k: 'stand', x: 332, y: 470, s: 0.85 }] } },
+        decor: { rugs: [rug(236, 546, 0.85)], props: [{ k: 'stand', x: 332, y: 470, s: 0.85 }] } },   // the rug sits clear of the keys (golf audit: it hid under them)
     ],
   };
 })();

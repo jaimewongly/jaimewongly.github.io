@@ -211,23 +211,42 @@
     if (id === 'play') requestAnimationFrame(resize); else requestAnimationFrame(sizeMap);
   }
 
+  // a phone held sideways lays the map out sideways too (img/ui/world-map-wide.svg is the same map turned a quarter
+  // turn): the signs run left to right and the map scrolls across, so several show at once (golf audit, 2026-12-26)
+  const SIDEWAYS = window.matchMedia('(orientation: landscape) and (max-height: 540px)');
   function sizeMap() {
     const wrap = $('mapWrap'), box = $('mapBox');
     if ($('map').hidden) return;
+    const side = SIDEWAYS.matches, inn = $('worlds');
+    box.classList.toggle('wide', side);
+    inn.querySelectorAll('.sign').forEach((b) => {
+      const x = +b.dataset.x, y = +b.dataset.y;
+      b.style.left = (side ? y : x) + 'px'; b.style.top = (side ? 360 - x : y) - 84 + 'px';
+    });
+    let sizer = box.querySelector('.map-sizer');
+    if (!sizer) { sizer = document.createElement('div'); sizer.className = 'map-sizer'; box.appendChild(sizer); }
+    const here = inn.querySelector('.here');
+    if (side) {
+      const availH = wrap.clientHeight - 10, availW = wrap.clientWidth - 6;
+      const k = Math.max(0.5, Math.min((availH - 6) / 360, 1.2)), full = MAP_H * k, scrolls = full + 6 > availW;
+      sizer.style.height = '1px'; sizer.style.width = full + (scrolls ? 18 : 0) + 'px';
+      box.style.height = 360 * k + 6 + 'px'; box.style.width = (scrolls ? availW : full + 6) + 'px';
+      box.style.backgroundSize = `${full}px 100%`; box.classList.toggle('scrolls', scrolls);
+      inn.style.transform = `scale(${k})`; inn.style.height = '360px'; inn.style.width = MAP_H + 'px';
+      if (here && scrolls && sizeMap.scrolled !== 'side') { sizeMap.scrolled = 'side'; box.scrollLeft = Math.max(0, (parseFloat(here.style.left)) * k - availW / 2); }
+      return;
+    }
     // the whole map fits when it can; a long map fits the width and scrolls inside its own frame (rounded, with a
     // bottom edge and a little room under the last sign), opening at the world you're on. Fit-all only when the map
     // stays near full size: on an iPad in portrait it shrank to about two-thirds, with 9 px labels (fit audit, 2026-12-25)
     const avail = wrap.clientHeight - 10;
     const fit = Math.min((wrap.clientWidth - 6) / 360, (avail - 4) / MAP_H, 1.35), wide = Math.min((wrap.clientWidth - 6) / 360, 1.35);
     const k = Math.max(0.3, fit < 0.85 ? Math.min(wide, 1) : fit), full = MAP_H * k, scrolls = full + 6 > avail;
-    let sizer = box.querySelector('.map-sizer');
-    if (!sizer) { sizer = document.createElement('div'); sizer.className = 'map-sizer'; box.appendChild(sizer); }
-    sizer.style.height = full + (scrolls ? 18 : 0) + 'px';
+    sizer.style.width = ''; sizer.style.height = full + (scrolls ? 18 : 0) + 'px';
     box.style.width = 360 * k + 6 + 'px'; box.style.height = (scrolls ? avail : full + 6) + 'px';
     box.style.backgroundSize = `100% ${full}px`; box.classList.toggle('scrolls', scrolls);
-    $('worlds').style.transform = `scale(${k})`; $('worlds').style.height = MAP_H + 'px';
-    const here = $('worlds').querySelector('.here');
-    if (here && scrolls && !sizeMap.scrolled) { sizeMap.scrolled = true; box.scrollTop = Math.max(0, (parseFloat(here.style.top) + 60) * k - avail / 2); }
+    inn.style.transform = `scale(${k})`; inn.style.height = MAP_H + 'px'; inn.style.width = '';
+    if (here && scrolls && sizeMap.scrolled !== 'tall') { sizeMap.scrolled = 'tall'; box.scrollTop = Math.max(0, (parseFloat(here.style.top) + 60) * k - avail / 2); }
   }
   window.addEventListener('resize', sizeMap);
   // In the iOS app the notch and home-bar insets arrive a moment after load with no resize event, and the map was
@@ -257,7 +276,7 @@
       const b = document.createElement(ready ? 'button' : 'div');
       b.className = 'sign' + (ready ? (m.id === curWorld() ? ' here' : '') : ' soon'); b.setAttribute('role', 'listitem');
       const [x, y] = MAP_POS[i];
-      b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
+      b.dataset.x = x; b.dataset.y = y; b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
       const fresh = ready && OLD_HAND && NEW_WORLDS.includes(m.id) && !went(m.id);
@@ -629,7 +648,8 @@
   if (SAVE.sound === false) SND.set(false);
   if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
   ART.onReady = () => { if (S.h) resize(); };
-  if (window.KIT_ART) KIT_ART.onReady = () => { if (S.h) resize(); };
+  // only the world on screen redraws when its pieces land (every background world landing redrew the hole, 35 ms each)
+  if (window.KIT_ART) KIT_ART.onReady = (w) => { if (S.h && (!w || w === S.wid)) resize(); };
   buildMap(); show('map');
   loadVisit().then((v) => {
     VISIT = v;

@@ -13,6 +13,9 @@ body {
   /* the artist's carved walnut wall, with its sparse leaf sprigs (flat, no stripes) */
   background-image: url("../img/clock/wall.svg?v=tg26"); background-size: 100% auto; background-repeat: repeat-y; background-position: center top;
 }
+/* held sideways, each wallpaper is sized to the screen's height and repeats across, so its shelves, steamers and
+   plushies keep a sensible size (fitted to the width they were blown up two and a half times, golf audit 2026-12-26) */
+@media (orientation: landscape) { body { background-size: auto 100%; background-repeat: repeat-x; background-position: center top; } }
 .page {
   height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; align-items: center;
   padding: max(26px, calc(env(safe-area-inset-top) + 26px)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
@@ -67,6 +70,10 @@ body {
 /* a long map scrolls inside its frame; the map art scrolls with it */
 .map-box.scrolls { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; background-attachment: local; -webkit-overflow-scrolling: touch; }
 .map-sizer { width: 1px; pointer-events: none; }
+/* sideways phone: the map runs left to right and scrolls across (js/game.js sizeMap) */
+.map-box.wide { background-image: url("../img/ui/world-map-wide.svg?v=tg31"); }
+.map-box.wide.scrolls { overflow-x: auto; overflow-y: hidden; }
+.map-box.wide .map-sizer { height: 1px; }
 .map-in { position: absolute; left: 0; top: 0; width: 360px; height: 1360px; transform-origin: 0 0; }
 .sign { position: absolute; width: 140px; margin-left: -70px; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; font: 600 13px/1.1 Fredoka, system-ui, sans-serif; color: var(--ink); cursor: pointer; }
 .sign img { width: 72px; height: 88px; display: block; transition: transform .15s; }
@@ -253,6 +260,19 @@ body.w-fair { --wall: #62bcb1; --wall-deep: #4ea69b; background-image: url("../i
 }
 @media (orientation: portrait) and (max-width: 359px) {
   .hf-side { gap: 5px; }
+}
+/* a phone held sideways, on the map: the header and Capy stack on the left, the sideways map takes the rest */
+@media (orientation: landscape) and (max-height: 540px) {
+  .page:has(> #map:not([hidden])) {
+    display: grid; grid-template-columns: minmax(220px, 34%) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 12px;
+    align-items: start; padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .page:has(> #map:not([hidden])) > .hf { grid-column: 1; grid-row: 1; padding: 0 0 4px; gap: 5px; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .page:has(> #map:not([hidden])) > :not(.hf):not(#map) { grid-column: 1 / -1; }
+  #map:not([hidden]) { display: contents; }
+  #map > .host { grid-column: 1; grid-row: 2; margin: 8px 0 0; align-self: start; }
+  #map > .host .host-face { width: 60px; height: 60px; }
+  #map > .map-wrap { grid-column: 2; grid-row: 1 / -1; height: 100%; align-items: center; padding-bottom: 0; }
 }
 /* a phone held sideways: the hole takes the whole height on the left, everything else stacks on the right */
 @media (orientation: landscape) and (max-height: 540px) {
