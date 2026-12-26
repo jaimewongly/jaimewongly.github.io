@@ -1657,7 +1657,7 @@ window.FARM = (() => {
       const za = me && TR ? TR.at(me.z - 840 + 1400).zone : "";   // the chick cloud bursts just as you reach the door
       if (za === "barn" && prevZone && prevZone !== "barn" && CHICKS) startFlurry(W, H);
       prevZone = za;
-      inBarn = clamp(inBarn + (zc === "barn" || zc === "cbridge" ? dt * 2.5 : -dt * 2.5), 0, 1);
+      inBarn = clamp(inBarn + (zc === "barn" || zc === "cbridge" ? dt * 2.5 : -dt * 7), 0, 1);   // (audit) out in the open the indoor hush and sunbeams clear quickly (no lingering grey veil)
       inMaze = clamp(inMaze + (zc === "maze" ? dt : -dt), 0, 1);
       const want = zc === "barn" || zc === "cbridge" ? 6 : 24;
       while (leaves.length < want) leaves.push({ x: rand() * W, y: -rand() * H, v: 24 + rand() * 30, ph: rand() * 6, s: H * (0.018 + rand() * 0.014), r: rand() * 6, spin: (rand() - 0.5) * 4, c: (rand() * 4) | 0 });
@@ -1670,9 +1670,11 @@ window.FARM = (() => {
       while (flies.length < 12) flies.push({ x: rand() * W, y: H * (0.45 + rand() * 0.3), ph: rand() * 6, v: 10 + rand() * 14 });
       for (const f of flies) { f.ph += dt; f.x += (Math.sin(f.ph * 0.7) * f.v - o.curve * o.speed * 90) * dt; f.y += Math.cos(f.ph * 0.9) * 8 * dt; if (f.x < -10) f.x += W + 20; if (f.x > W + 10) f.x -= W + 20; }
     }
-    if (inBarn > 0.01) {   // inside: a warm hush, sunbeams slanting through the boards, dust motes in them
+    const ib = inBarn * (RG.exit ? clamp((W * 1.2 - RG.exit.r * 2.2) / (W * 0.8), 0, 1) : 1);   // (audit) the hush lifts as the far doorway opens up round you
+    if (ib > 0.01) {   // inside: a warm hush, sunbeams slanting through the boards, dust motes in them
+      const inBarn = ib;
       g.fillStyle = `rgba(60,25,10,${(0.2 * inBarn).toFixed(3)})`; g.fillRect(0, 0, W, H);
-      if (RG.exit) { const r = RG.exit.r * 2.2; g.globalAlpha = 0.45 * inBarn; g.drawImage(GLOW, RG.exit.x - r, RG.exit.y - r, r * 2, r * 2); g.globalAlpha = 1; }
+      if (RG.exit) { const r = RG.exit.r * 2.2, big = clamp((W * 0.95 - r) / (W * 0.6), 0, 1); g.globalAlpha = 0.45 * inBarn * big * big; if (g.globalAlpha > 0.01) g.drawImage(GLOW, RG.exit.x - r, RG.exit.y - r, r * 2, r * 2); g.globalAlpha = 1; }   // the doorway's glow eases away as it grows
       g.fillStyle = `rgba(255,228,160,${(0.12 * inBarn).toFixed(3)})`;
       for (let k = 0; k < 3; k++) { const x = W * (0.12 + k * 0.32) + Math.sin(now * 0.3 + k) * W * 0.02; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + W * 0.07, 0); g.lineTo(x + W * 0.2, H); g.lineTo(x + W * 0.1, H); g.closePath(); g.fill(); }
       g.fillStyle = `rgba(255,240,200,${(0.6 * inBarn).toFixed(3)})`;
