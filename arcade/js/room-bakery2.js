@@ -561,17 +561,21 @@
       `<path d="M-27,-18 H27 L25,-13 H-25Z" fill="#efe4cc" ${S(1.6)}/><path d="M4,-13 H25 L27,-18 H18Z" fill="#3a2a1a" opacity=".1"/>` +
       (u ? `<ellipse cx="0" cy="-17.6" rx="15" ry="2" fill="#5a3e2a" opacity=".2"/><image href="${u}" x="-30" y="${f1(-17.4 - 60 * (CAKE_FOOT[cake.art] || .95))}" width="60" height="60"/>` : cake && cake.mine ? `<g transform="translate(0 -18) scale(.86)">${mine}</g>` : "") + `</g>`;
   }
-  // Cake Stacks' own cakes (cake-stacks/js/art.js), a frosting colour per height
+  // Cake Stacks' showcase cakes, the big ones its win show reveals (cake-stacks/js/candle.js, CAKE_WIN.art), each on its
+  // own cake stand: w = which flavour (Strawberry, Black Forest, Blueberry, Lemon, Honey Cake), n = tiers
   const TABLECAKES = [
-    { id: "c3", name: "Mint Three-Tier", h: 3 }, { id: "c1", name: "Pink Layer Cake", h: 1 }, { id: "c2", name: "Butter Two-Tier", h: 2 },
-    { id: "c4", name: "Blue Four-Tier", h: 4 }, { id: "c5", name: "Lilac Five-Tier", h: 5 }, { id: "c6", name: "Peach Six-Tier", h: 6 },
+    { id: "grand", name: "Grand Strawberry", w: 0, n: 4 }, { id: "forest", name: "Black Forest", w: 1, n: 4 },
+    { id: "honey", name: "Honey Cake", w: 4, n: 4 }, { id: "blueberry", name: "Blueberry", w: 2, n: 3 },
+    { id: "lemon", name: "Lemon", w: 3, n: 3 }, { id: "strawberry", name: "Strawberry", w: 0, n: 3 },
   ];
-  // a Cake Stacks cake: its own drawing (40 x 40, the plate at the bottom) placed with its plate's foot on y
+  // a showcase cake (its drawing 37 x 44, the stand's foot at 43.2) placed with the stand's foot on y, size tall
   function tableCake(o, x, y, size) {
-    const A = window.ART, svg = A && typeof A.cake === "function" ? A.cake(o.h, Math.max(o.h, 1)) : "";
+    const W = window.CAKE_WIN, svg = W && typeof W.art === "function" ? W.art(o.w, o.n) : "";
     if (!svg) return `<ellipse cx="${x}" cy="${y - 3}" rx="${size * .4}" ry="${size * .08}" fill="#efe4cc" ${S(1.6)}/>`;
-    return `<svg x="${x - size / 2}" y="${y - size * .97}" width="${size}" height="${size}" viewBox="0 0 40 40" overflow="visible">${svg.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
+    const w = size * 37 / 44;
+    return shadowE(x, y - 1, w * .26, 2.6, .2) + `<svg x="${f1(x - w / 2)}" y="${f1(y - size * 43.2 / 44)}" width="${f1(w)}" height="${size}" viewBox="1.5 0 37 44" overflow="visible">${svg.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
   }
+
 
   function draw(api) {
     CUPK = 1;
@@ -610,7 +614,9 @@
     s += hook(244, 26) + `<rect x="241" y="24" width="6" height="16" rx="2" fill="${WOOD.c}" ${S(1.3)}/><circle cx="244" cy="54" r="15" fill="#b87048" ${S(1.8)}/><circle cx="244" cy="54" r="10" fill="#9e5c38"/><path d="M234,48 Q237,43 242,42" stroke="#d8a874" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     s += `<path d="M276,17 L282,32 M304,17 L298,32" stroke="#4a4a48" stroke-width="1.3"/><rect x="270" y="31" width="40" height="9" rx="4.5" fill="${HONEY.l}" ${S(1.5)}/><rect x="263" y="33.5" width="8" height="4" rx="2" fill="${HONEY.d}" ${S(1.2)}/><rect x="309" y="33.5" width="8" height="4" rx="2" fill="${HONEY.d}" ${S(1.2)}/>`;
     s += hook(330, 28) + `<path d="M330,28 V40" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M330,28 V40" stroke="${HONEY.c}" stroke-width="1.6"/><path d="M326,40 C318,52 324,64 330,64 C336,64 342,52 334,40Z" fill="none" stroke="#8d98a2" stroke-width="1.8"/><path d="M330,40 V64 M326,41 C322,52 326,60 330,64 M334,41 C338,52 334,60 330,64" fill="none" stroke="#8d98a2" stroke-width="1.4"/>`;
-    s += hook(360, 34) + `<path d="M360,58 C348,50 350,38 360,43 C370,38 372,50 360,58Z" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/><path d="M360,58 C348,50 350,38 360,43 C370,38 372,50 360,58Z" fill="none" stroke="#b87048" stroke-width="2" stroke-linejoin="round"/>`;
+    // a copper wire heart, hung by its dip from a little ring on the cord
+    { const HP = "M360,51 C348,43 350,31 360,36 C370,31 372,43 360,51Z";
+      s += hook(360, 33) + `<circle cx="360" cy="34.4" r="1.7" fill="none" stroke="#4a4a48" stroke-width="1.3"/><path d="${HP}" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/><path d="${HP}" fill="none" stroke="#b87048" stroke-width="2" stroke-linejoin="round"/>`; }
 
     // between the window and the shelves: an oval picture of pears, the chalkboard, a calendar
     s += frameR(152, 70, 30, 40, HONEY.c, "#e6d8b8", `<ellipse cx="164" cy="94" rx="6" ry="8" fill="#a3b58e" ${S(1.2)}/><ellipse cx="172" cy="96" rx="5" ry="6.5" fill="#d4a843" ${S(1.2)}/><path d="M164,86 l1,-4 M172,90 l2,-3" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`, true);
@@ -722,7 +728,7 @@
     s += shadowE(106, 586, 62, 6, .22) + `<path d="M62,${TY + 10} L56,${TY + 80} M150,${TY + 10} L156,${TY + 80}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M62,${TY + 10} L56,${TY + 80} M150,${TY + 10} L156,${TY + 80}" stroke="${HONEY.d}" stroke-width="3" stroke-linecap="round"/>` +
       `<path d="M106,${TY + 12} V${TY + 84}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M106,${TY + 12} V${TY + 84}" stroke="${HONEY.c}" stroke-width="3.6" stroke-linecap="round"/>` +
       `<path d="M38,${TY} V${TY + 7} C38,${TY + 16} 174,${TY + 16} 174,${TY + 7} V${TY}Z" fill="${HONEY.d}" ${S(1.8)}/><ellipse cx="106" cy="${TY}" rx="68" ry="11" fill="${HONEY.c}" ${S(1.9)}/><path d="M50,${TY - 2} C70,${TY - 8} 100,${TY - 9} 120,${TY - 8}" stroke="${HONEY.l}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-    s += `<g data-slot="cake" data-hop="cake">${tableCake(tc, 84, TY + 2, 84)}</g>`;
+    s += `<g data-slot="cake" data-hop="cake">${tableCake(tc, 86, TY + 2, 100)}</g>`;
     s += `<rect x="128" y="${TY - 24}" width="34" height="22" rx="3" fill="#7d97b5" ${S(1.6)}/><path d="M134,${TY - 24} C134,${TY - 33} 156,${TY - 33} 156,${TY - 24}" fill="none" ${S(1.8)}/><path d="M128,${TY - 15} H162" ${S(1.3)}/><rect x="142" y="${TY - 18}" width="6" height="6" rx="1" fill="#c9a050" ${S(1.1)}/>`;
     // a burlap sack of flour, cropped by the frame: woven cloth, its neck gathered and tied with twine, a stencilled
     // wheat sheaf in a printed box, the gathered top frilled above the tie, a little flour spilt at its foot
@@ -932,7 +938,7 @@
 
   R.add({
     id: ROOM, title: "The Bakery", sub: "in the back kitchen", building: "bakery", view: [W, H], mark: MARK, needs: ["cupcakes", "plush", "ffart"],
-    scripts: ["../cake-stacks/js/art.js?v=20261226rooms2"],
+    scripts: ["../cake-stacks/js/art.js?v=20261226rooms2", "../cake-stacks/js/candle.js?v=20261224thud"],
     slots: [
       standSlot(1), standSlot(2), standSlot(3),
       { id: "treat", label: "Counter Treat", options: TREATS, tile: treatTile, pickTitle: "What's fresh on the counter?" },
