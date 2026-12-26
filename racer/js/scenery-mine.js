@@ -515,15 +515,17 @@ window.MINE = (() => {
   // one just beyond it. Heights in world units (ww / 1300 px a unit), widths in ww (the road's half-width there).
   const GEO = [];
   for (let k = 0; k <= 14; k++) { const a = -0.22 + (Math.PI + 0.44) * k / 14; GEO.push([Math.cos(a), 2500 + Math.sin(a) * 3000]); }
+  // (Jaime round 2: the geode's lower walls were one tall flat purple plane each side) they rise in four bulging courses
+  const GWALL = [[1.035, 430], [0.985, 880], [1.03, 1360]];
   const RING = {
     tring: { TW: 2.05, pts: [[-1, 0], [-1, 2300], [-0.82, 2900], [-0.36, 3250], [0.36, 3250], [0.82, 2900], [1, 2300], [1, 0]],
       near: [104, 86, 160], far: [26, 20, 52], day: [210, 200, 236], cap: 2600 },
-    gring: { TW: 2.5, pts: [[1, 0]].concat(GEO, [[-1, 0]]), near: [134, 82, 196], far: [44, 24, 78], day: [200, 170, 240] },
+    gring: { TW: 2.5, pts: [[1, 0]].concat(GWALL, GEO, GWALL.map(([x, h]) => [-x, h]).reverse(), [[-1, 0]]), near: [134, 82, 196], far: [44, 24, 78], day: [200, 170, 240] },
   };
   const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
   const mixc = (a, b, p) => [lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)];
   const RG = { t: -1, grp: null, have: false, prev: [], px: 0, py: 0, pw: 0, exit: null, seen: false, seenNext: false };
-  const buf = [];
+  const buf = [], FAC = { ln: [], ag: [], pk: [], bk: [[], [], [], [], [], [], [], []] }, GTONE = [[236, 206, 255], [64, 30, 116], [190, 120, 240], [120, 96, 220]];
   const capW = (w) => Math.min(6, Math.max(1, w));   // outlines never drawn gigantic right by the camera
   function ring(g, sp, sx, sy, ww, clip, t, kind) {
     const cfg = RING[kind];
@@ -546,14 +548,51 @@ window.MINE = (() => {
       for (let k = 0; k < P.length; k++) k ? g.lineTo(buf[k * 2], buf[k * 2 + 1]) : g.moveTo(buf[0], buf[1]);
       for (let k = P.length - 1; k >= 0; k--) g.lineTo(RG.prev[k * 2], RG.prev[k * 2 + 1]);
       g.closePath(); g.fillStyle = rgb(c); g.fill();
-      if (kind === "gring" && ww > 3) {   // Mr. Picky round 1: the geode's wall as a mosaic of druzy crystal, cell by cell
-        for (let k = 1; k < P.length - 2; k++) {
-          const h = hsh(k * 3.1 + Math.floor((sp.n + k * 1.7) / 4) * 7.7), tone = h < 0.4 ? [236, 206, 255] : h < 0.7 ? [64, 30, 116] : [190, 120, 240], amt = 0.1 + (h * 13 % 1) * 0.2;
-          g.beginPath(); g.moveTo(buf[k * 2], buf[k * 2 + 1]); g.lineTo(buf[k * 2 + 2], buf[k * 2 + 3]); g.lineTo(RG.prev[k * 2 + 2], RG.prev[k * 2 + 3]); g.lineTo(RG.prev[k * 2], RG.prev[k * 2 + 1]); g.closePath();
-          g.fillStyle = rgb(mixc(c, mixc(tone, cfg.far, f), amt)); g.fill();
+      if (kind === "gring" && ww > 3) {   // Mr. Picky round 2 (Jaime): faceted crystal walls with real geode texture, cell by cell
+        // every cell is cut into two crystal facets (one catching the light, one in shade), tones vary like a geode's lining,
+        // agate banding runs through some cells, and here and there a crystal-lined pocket glints (dark hollow, druzy rim)
+        // (frame cost) the band's flat fill is the cell's other half: each cell paints ONE opaque facet triangle over it,
+        // in its own lit or shaded geode tone, so the wall is painted about 1.5 times over, not 3; far rings keep the
+        // flat band (LOD), facet lines and agate only up close, pockets only right up close
+        const cx = sx, cy = sy - 2500 * vk, fine = ww > 9, facets = ww > 5;
+        FAC.ln.length = 0; FAC.ag.length = 0; FAC.pk.length = 0; for (const L of FAC.bk) L.length = 0;
+        if (facets) for (let k = 0; k < P.length - 1; k++) {
+          const h = hsh(k * 3.1 + Math.floor((sp.n + k * 1.7) / 3) * 7.7), h2 = hsh(k * 5.3 + sp.n * 1.9), h3 = hsh(k * 7.7 + Math.floor(sp.n / 2) * 3.3 + 0.5);
+          const ax = buf[k * 2], ay = buf[k * 2 + 1], bx = buf[k * 2 + 2], by = buf[k * 2 + 3], qx = RG.prev[k * 2 + 2], qy = RG.prev[k * 2 + 3], dx = RG.prev[k * 2], dy = RG.prev[k * 2 + 1];
+          const odd = (k + sp.n) % 2, ti = h < 0.3 ? 0 : h < 0.55 ? 1 : h < 0.8 ? 2 : 3;   // the facet goes in one of 8 colour buckets (4 geode tones x lit / shaded)
+          FAC.bk[ti * 2 + (h2 < 0.5 ? 0 : 1)].push(odd ? [ax, ay, bx, by, qx, qy] : [bx, by, qx, qy, dx, dy]);
+          if (fine && h2 < 0.3) FAC.ln.push(odd ? [ax, ay, qx, qy] : [bx, by, dx, dy]);
+          // agate banding through a run of cells: fine bands of pale violet across the cell
+          if (fine && h > 0.62 && h < 0.8) for (const q of [0.3, 0.5, 0.7]) FAC.ag.push([lerp(ax, dx, q), lerp(ay, dy, q), lerp(bx, qx, q), lerp(by, qy, q)]);
+          // a crystal-lined pocket: a dark hollow, a rim of little crystal points round it pointing in, a glint inside
+          if (ww > 12 && h3 > 0.8 && sp.n % 2 === 0) FAC.pk.push([ax, ay, bx, by, qx, qy, dx, dy, k]);
+        }
+        for (let bi = 0; bi < 8; bi++) {   // one fill per bucket
+          const L = FAC.bk[bi]; if (!L.length) continue;
+          const base = mixc(c, mixc(GTONE[bi >> 1], cfg.far, f), 0.3), col = bi & 1 ? mixc(base, [30, 12, 60], 0.28) : mixc(base, mixc([250, 232, 255], cfg.far, f), 0.34);
+          g.beginPath(); for (const T6 of L) { g.moveTo(T6[0], T6[1]); g.lineTo(T6[2], T6[3]); g.lineTo(T6[4], T6[5]); g.closePath(); } g.fillStyle = rgb(col); g.fill();
+        }
+        if (FAC.ln.length) { g.beginPath(); for (const L4 of FAC.ln) { g.moveTo(L4[0], L4[1]); g.lineTo(L4[2], L4[3]); } g.strokeStyle = "rgba(255,240,255,.45)"; g.lineWidth = capW(ww * 0.012); g.stroke(); }
+        if (FAC.ag.length) { g.beginPath(); for (const L4 of FAC.ag) { g.moveTo(L4[0], L4[1]); g.lineTo(L4[2], L4[3]); } g.strokeStyle = "rgba(240,226,255,.42)"; g.lineWidth = capW(ww * 0.03); g.stroke(); }
+        for (const [ax, ay, bx, by, qx, qy, dx, dy, k] of FAC.pk) {
+          const mx = (ax + bx + qx + dx) / 4, my = (ay + by + qy + dy) / 4, ins = 0.62, pk = [[ax, ay], [bx, by], [qx, qy], [dx, dy]].map(([x, y]) => [mx + (x - mx) * ins, my + (y - my) * ins]);
+          g.beginPath(); pk.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = rgb(mixc([40, 16, 76], cfg.far, f * 0.7)); g.fill();
+          if (fine) { g.strokeStyle = O; g.lineWidth = capW(ww * 0.018); g.stroke(); }
+          const C = [J.am, J.aq, J.ro, J.qz, J.sa][(k + sp.n) % 5];
+          for (let side = 0; side < 2; side++) {
+            g.beginPath();
+            for (let j = side; j < 8; j += 2) {
+              const e = j / 8 * 4, e0 = Math.floor(e), ef = e - e0, [x0, y0] = pk[e0], [x1, y1] = pk[(e0 + 1) % 4], bxx = lerp(x0, x1, ef), byy = lerp(y0, y1, ef);
+              const tx = lerp(bxx, mx, 0.5 + (j % 3) * 0.1), ty = lerp(byy, my, 0.5 + (j % 3) * 0.1);
+              g.moveTo(bxx + (x1 - x0) * 0.06, byy + (y1 - y0) * 0.06); g.lineTo(tx, ty); g.lineTo(bxx - (x1 - x0) * 0.06, byy - (y1 - y0) * 0.06); g.closePath();
+            }
+            g.fillStyle = rgb(mixc(hexc(C[side ? 2 : 0]), cfg.far, f * 0.8)); g.fill();
+          }
+          const tw = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(t * 2.2 + k * 1.3 + sp.n)), 4), r = Math.min(Math.abs(bx - ax) + Math.abs(by - ay), ww * 0.5) * 0.35;
+          if (r > 1.5) { g.globalAlpha = a * tw; g.drawImage(TWINK, mx - r, my - r, r * 2, r * 2); g.globalAlpha = a; }
         }
         if (ww > 7 && !sp.lamp) for (let k = 1 + (sp.n % 3); k < P.length - 1; k += 3) {   // little druzy points between the big ones
-          const bx = (buf[k * 2] + RG.prev[k * 2]) / 2, by = (buf[k * 2 + 1] + RG.prev[k * 2 + 1]) / 2, cx = sx, cy = sy - 2500 * vk, dx = cx - bx, dy = cy - by, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+          const bx = (buf[k * 2] + RG.prev[k * 2]) / 2, by = (buf[k * 2 + 1] + RG.prev[k * 2 + 1]) / 2, dx = cx - bx, dy = cy - by, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
           const len = L * (0.07 + ((k * 5 + sp.n) % 4) * 0.025), wd = ww * 0.07, C = [J.am, J.qz, J.ro, J.am, J.aq][(k * 3 + sp.n) % 5], px = -uy * wd, py = ux * wd, tx = bx + ux * len, ty = by + uy * len;
           g.beginPath(); g.moveTo(bx + px, by + py); g.lineTo(tx, ty); g.lineTo(bx - px, by - py); g.closePath(); g.fillStyle = rgb(mixc(hexc(C[0]), cfg.far, f * 0.8)); g.fill();
           g.beginPath(); g.moveTo(bx, by); g.lineTo(tx, ty); g.lineTo(bx + px, by + py); g.closePath(); g.fillStyle = rgb(mixc(hexc(C[2]), cfg.far, f * 0.8)); g.fill();
@@ -591,7 +630,7 @@ window.MINE = (() => {
       } else {   // the geode: huge crystal points round the ring, glowing
         const n = P.length - 2;
         for (let k = 1; k <= n; k += 1) {
-          if ((k + sp.n) % 2) continue;
+          if ((k + sp.n) % 2 || k < 2 || k > n - 1) continue;   // (not right down at the foot of the walls)
           const bx = buf[k * 2], by = buf[k * 2 + 1], cx = sx, cy = sy - 2500 * vk, dx = cx - bx, dy = cy - by, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
           const len = L * (0.22 + ((k * 7 + sp.n) % 5) * 0.05), wd = ww * 0.16, C = [J.am, J.qz, J.ro, J.am, J.sa][(k + sp.n) % 5];
           const tx = bx + ux * len, ty = by + uy * len, px = -uy * wd, py = ux * wd;
@@ -672,8 +711,8 @@ window.MINE = (() => {
         g.save(); edge(0); g.lineTo(640, 1610); g.lineTo(-20, 1610); g.closePath(); g.clip();
         for (let n = 1; n < pts.length - 1; n += 2) {
           const [vx0, vy0] = pts[n - 1], [px, py] = pts[n], [vx1, vy1] = pts[n + 1], foot = y + bh + 140;
-          path(g, [[vx0, vy0], [px, py], [px - 8, foot], [vx0, foot]]); g.fillStyle = C[2]; g.globalAlpha = 0.62; g.fill(); g.globalAlpha = 1;   // the lit face
-          path(g, [[px, py], [vx1, vy1], [vx1, foot], [px + 8, foot]]); g.fillStyle = "rgba(48,20,104,.34)"; g.fill();   // the shaded face
+          path(g, [[vx0, vy0], [px, py], [px - 8, foot], [vx0, foot]]); g.fillStyle = C[2]; g.globalAlpha = 0.78; g.fill(); g.globalAlpha = 1;   // the lit face
+          path(g, [[px, py], [vx1, vy1], [vx1, foot], [px + 8, foot]]); g.fillStyle = "rgba(48,20,104,.46)"; g.fill();   // the shaded face
           g.beginPath(); g.moveTo(px, py); g.lineTo(px - 4, foot); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 5; g.stroke();   // the ridge
           g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 3;   // growth lines echoing the point
           for (let j = 1; j < 3; j++) { const o = j * bh * 0.3; g.beginPath(); g.moveTo(vx0, vy0 + o); g.lineTo(px, py + o); g.lineTo(vx1, vy1 + o); g.stroke(); }
@@ -689,6 +728,16 @@ window.MINE = (() => {
       g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 3;
       for (let k = 0; k < 5; k++) { const y = 100 + rnd() * 1400, x = rnd() * 400; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 60 + rnd() * 120, y + (rnd() - 0.5) * 50); g.lineTo(x + 110 + rnd() * 120, y + 20 + rnd() * 30); g.stroke(); }   // fine fracture lines
       vein(g, [[0, 400 + v * 120], [200, 360 + v * 80], [400, 430], [600, 380]], v === 1 ? [J.to, J.ru] : [J.sa, J.em, J.ro], 28, 3);
+      // (round 2, Jaime: geode texture on the purple walls) crystal-lined pockets: a banded agate rim round a dark hollow,
+      // a ring of little crystal points growing inward, a glint at the heart
+      for (let k = 0; k < 2; k++) {
+        const px = 140 + rnd() * 320, py = 520 + k * 560 + rnd() * 200, rx = 70 + rnd() * 30, ry = 54 + rnd() * 20;
+        for (const [d, col] of [[30, "#e9dcff"], [22, "#a88ae6"], [14, "#f6f0ff"], [7, "#7a5ac8"]]) { ell(g, px, py, rx + d, ry + d); g.fillStyle = col; g.fill(); }
+        ell(g, px, py, rx, ry); g.fillStyle = "#2a1650"; g.fill(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        for (let j = 0; j < 14; j++) { const a = j / 14 * TAU, bx = px + Math.cos(a) * rx * 0.96, by = py + Math.sin(a) * ry * 0.96, C2 = [J.am, J.qz, J.ro, J.aq][(j + k + v) % 4];
+          g.save(); g.translate(bx, by); g.rotate(a - Math.PI / 2); g.beginPath(); g.moveTo(-10, 0); g.lineTo(0, 26 + (j % 3) * 8); g.lineTo(10, 0); g.closePath(); g.fillStyle = C2[j % 2 ? 2 : 0]; g.fill(); g.strokeStyle = "rgba(40,20,80,.6)"; g.lineWidth = 2; g.stroke(); g.restore(); }
+        const gr = g.createRadialGradient(px, py, 0, px, py, rx * 0.5); gr.addColorStop(0, "rgba(255,240,255,.8)"); gr.addColorStop(1, "rgba(255,240,255,0)"); g.fillStyle = gr; g.fillRect(px - rx, py - ry, rx * 2, ry * 2);
+      }
       for (let k = 0; k < 3; k++) { const y = 300 + k * 420 + rnd() * 100, x0 = 40 + rnd() * 300; rr(g, x0, y, 180, 26, 10); fs(g, "#c9b8f0", 5); crystal(g, x0 + 50, y + 4, 30, 70, -0.2, J.qz, 4); crystal(g, x0 + 110, y + 4, 26, 54, 0.3, JL[(k + v) % 6], 4); }
       if (v === 2) { g.beginPath(); g.moveTo(400, 1080); g.lineTo(450, 1080); g.lineTo(450, 1110); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); lanternArt(g, 450, 1110, 70, 6); }
       g.beginPath(); g.moveTo(0, 1600); for (let x = 0; x <= 600; x += 40) g.lineTo(x, 1556 + Math.sin(x / 40 + v) * 12); g.lineTo(600, 1600); g.closePath(); fs(g, "#5b4a92", 0);
@@ -1129,6 +1178,26 @@ window.MINE = (() => {
     }
     if (dy > 3) for (let k = 0; k < 2; k++) { const h = hsh(s.i * 3.3 + k * 1.9), c = (h - 0.5) * 1.7, r = 0.012 + h * 0.012; quad(g, x1, y1, w1, x2, y2, w2, 0.3, 0.6, c - r, c + r, dark ? SPECK[(s.i + k) % 5] : "#b9a88a"); }
   }
+  // (round 2) the sparkle cave's road is laid in stone flags: a running bond of lilac-grey flagstones, each its own shade
+  // with a lit near lip, glowing moss in the joints (teal-green, a few cyan specks), a gem pressed in here and there
+  const FLAGR = ["#b3a8c9", "#a89cc0", "#c1b6d6", "#9d92b8", "#b9b0cc"], MOSSJ = ["#5fae86", "#73c294", "#4f9c78"];
+  function flagRoad(g, s, x1, y1, w1, x2, y2, w2) {
+    const dy = y1 - y2, i = s.i, row = Math.floor(i / 2), ri = i % 2;   // a row of flags is two road pieces long
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, "#5d5378");   // the joints
+    if (dy < 1.1) { poly(g, x1 - w1 * 0.97, y1, x1 + w1 * 0.97, y1, x2 + w2 * 0.97, y2, x2 - w2 * 0.97, y2, FLAGR[row % 2]); return; }
+    const pa = ri ? 0 : Math.min(0.3, 1.4 / dy), ju = Math.max(0.018, 0.9 / Math.max(1, w1));   // the joint at the row's near edge; across
+    let u = -1 + hsh(row * 2.3) * 0.35 - 0.35, k = 0;
+    while (u < 1 && k < 9) {
+      const h = hsh(row * 11.3 + k * 4.1), wd = 0.4 + h * 0.32, a = Math.max(-1, u + ju), b = Math.min(1, u + wd - ju); u += wd; k++;
+      if (b <= a) continue;
+      quad(g, x1, y1, w1, x2, y2, w2, pa, 1, a, b, FLAGR[(h * 53 | 0) % FLAGR.length]);
+      if (dy > 2) { if (!ri) quad(g, x1, y1, w1, x2, y2, w2, pa, pa + (1 - pa) * 0.4, a, b, "rgba(255,250,255,.2)"); else quad(g, x1, y1, w1, x2, y2, w2, 0.7, 1, a, b, "rgba(50,36,80,.13)"); }
+      if (!ri && h > 0.45 && dy > 1.6) { const m = lerp(a, b, hsh(row * 3.7 + k)), r = Math.min(0.16, (b - a) * 0.45); quad(g, x1, y1, w1, x2, y2, w2, 0, Math.min(1, pa * 1.6), m - r, m + r, MOSSJ[k % 3]); }   // moss creeping along the cross joint
+      if (h < 0.45 && dy > 1.6) quad(g, x1, y1, w1, x2, y2, w2, pa, Math.min(1, 0.45 + h * 1.3), b - ju * 0.5, b + ju * 2.5, MOSSJ[(k + 1) % 3]);   // moss up a long joint
+      if (ri && h > 0.88 && dy > 3) { const m = (a + b) / 2, r = 0.035; quad(g, x1, y1, w1, x2, y2, w2, 0.2, 0.6, m - r, m + r, SPECK[(row + k) % 5]); }   // a gem chip pressed in
+    }
+    if (dy > 2.2 && i % 3 === 0) { const m = (hsh(i * 9.1) - 0.5) * 1.6; g.fillStyle = "rgba(150,255,230,.85)"; const x = x1 + m * w1, y = y1 - dy * 0.1, r = Math.max(1, Math.min(3, dy * 0.15)); g.fillRect(x - r, y - r, r * 2, r * 2); }   // a moss glow speck
+  }
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone;
     const o = Math.max(0.6 / Math.max(1, w1), 0.014);
@@ -1179,7 +1248,7 @@ window.MINE = (() => {
     const startLine = i === START || i === START + 1;
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : (day ? ROAD : geo ? GROAD : CROAD)[Math.floor(i / 3) % 2]);
     if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
-    roadTex(g, s, x1, y1, w1, x2, y2, w2, !day);
+    if (z === "sparkle") flagRoad(g, s, x1, y1, w1, x2, y2, w2); else roadTex(g, s, x1, y1, w1, x2, y2, w2, !day);
     if (s.xrail) {   // a crossing: two rails right across the road, planks between them
       if (s.xrail === 2) poly(g, x1 - w1 * 1.1, y1, x1 + w1 * 1.1, y1, x2 + w2 * 1.1, y2, x2 - w2 * 1.1, y2, "#a87a50");
       else { const ya = lerp(y1, y2, 0.4), yb = lerp(y1, y2, 0.62), xa = lerp(x1, x2, 0.4), xb = lerp(x1, x2, 0.62), wa = lerp(w1, w2, 0.4), wb = lerp(w1, w2, 0.62);
