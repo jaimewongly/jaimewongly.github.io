@@ -17,7 +17,7 @@
   // ---------- little shapes ----------
   const heart = (x, y, k, fill) => `<path d="M${x},${y + 5 * k} C${x - 8 * k},${y - 1 * k} ${x - 5 * k},${y - 8 * k} ${x},${y - 4 * k} C${x + 5 * k},${y - 8 * k} ${x + 8 * k},${y - 1 * k} ${x},${y + 5 * k}Z" fill="${fill}"/>`;
   const star = (x, y, r, fill) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${fill}" stroke="${fill}" stroke-width="1.4" stroke-linejoin="round"/>`; };
-  const daisy = (x, y, k, petal, mid) => { let s = ""; for (let i = 0; i < 5; i++) { const a = i * 72 * Math.PI / 180; s += `<circle cx="${(x + 4.6 * k * Math.sin(a)).toFixed(1)}" cy="${(y - 4.6 * k * Math.cos(a)).toFixed(1)}" r="${2.9 * k}" fill="${petal}"/>`; } return s + `<circle cx="${x}" cy="${y}" r="${2.6 * k}" fill="${mid}"/>`; };
+  const daisy = (x, y, k, petal, mid) => { let s = ""; for (let i = 0; i < 5; i++) s += `<path d="M0,0 C${-2.6 * k},${-2.4 * k} ${-2.2 * k},${-6.4 * k} 0,${-7.6 * k} C${2.2 * k},${-6.4 * k} ${2.6 * k},${-2.4 * k} 0,0Z" fill="${petal}" transform="translate(${x} ${y}) rotate(${i * 72})"/>`; return s + `<circle cx="${x}" cy="${y}" r="${1.9 * k}" fill="${mid}"/>`; };
   const cloud = (x, y, k, fill = "#fffdf8") => `<path d="M${x},${y} c0,${-8 * k} ${10 * k},${-10 * k} ${14 * k},${-5 * k} c${3 * k},${-8 * k} ${16 * k},${-6 * k} ${16 * k},${2 * k} c${6 * k},0 ${7 * k},${8 * k} ${1 * k},${8 * k} h${-28 * k} c${-6 * k},0 ${-7 * k},${-5 * k} ${-3 * k},${-5 * k}z" fill="${fill}" ${S(2)}/>`;
 
   // ---------- chair fabric patterns ----------
@@ -597,13 +597,13 @@
     const body = "M-56,-60 H56 C56,-24 34,0 0,0 C-34,0 -56,-24 -56,-60Z";
     let deco = "";
     if (o.deco === "hearts") deco = [[-30, -34], [0, -22], [30, -34]].map(([x, y]) => heart(x, y, 1.5, o.a)).join("");
-    if (o.deco === "flowers") deco = [[-32, -36], [0, -24], [32, -36]].map(([x, y]) => daisy(x, y, 1.2, o.a, "#d4a843")).join("");
+    if (o.deco === "flowers") deco = [[-32, -36], [0, -24], [32, -36]].map(([x, y]) => `<path d="M${x - 13},${y + 4} c4,-5 9,-5 11,-1 c-4,4 -8,4 -11,1Z M${x + 13},${y + 4} c-4,-5 -9,-5 -11,-1 c4,4 8,4 11,1Z" fill="#6e9a52" opacity=".9"/>` + daisy(x, y, 1.25, o.a, "#d4a843")).join("");
     if (o.deco === "dots") deco = [[-38, -44], [-16, -32], [8, -42], [28, -28], [40, -46], [-4, -14], [-30, -20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${o.a}"/>`).join("");
     if (o.deco === "stars") deco = [[-32, -36, 7], [0, -22, 8], [32, -36, 7]].map(([x, y, r]) => star(x, y, r, o.a)).join("");
     if (o.deco === "gold") deco = `<path d="M-50,-40 C-30,-34 30,-34 50,-40" fill="none" stroke="${o.a}" stroke-width="3"/>` + heart(0, -22, 1.2, "#c98478");
-    let s = `<ellipse cx="0" cy="2" rx="86" ry="15" fill="${o.body}" ${S(2.8)}/><ellipse cx="0" cy="0" rx="50" ry="7" fill="none" stroke="${o.rim}" stroke-width="3"/>` +
+    let s = `<ellipse cx="0" cy="2" rx="86" ry="15" fill="${o.body}" ${S(2.8)}/><ellipse cx="0" cy="0" rx="50" ry="7" fill="none" stroke="${o.rim}" stroke-width="3"/><ellipse cx="0" cy="3" rx="78" ry="11.5" fill="none" stroke="${o.rim}" stroke-width="1.4" opacity=".8"/>` +
       `<path d="M48,-50 C82,-52 82,-14 42,-16" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M48,-50 C82,-52 82,-14 42,-16" fill="none" stroke="${o.body}" stroke-width="7" stroke-linecap="round"/>` +
-      `<defs><clipPath id="${clip}"><path d="${body}"/></clipPath></defs><path d="${body}" fill="${o.body}"/><g clip-path="url(#${clip})">${deco}</g><path d="${body}" fill="none" ${S(2.8)}/>` +
+      `<defs><clipPath id="${clip}"><path d="${body}"/></clipPath></defs><path d="${body}" fill="${o.body}"/><g clip-path="url(#${clip})">${deco}</g><path d="M-46,-50 C-46,-34 -36,-18 -24,-10" fill="none" stroke="#fffaf0" stroke-width="3.4" stroke-linecap="round" opacity=".5"/><path d="M-22,-1 C-14,3 14,3 22,-1 V2 C14,6 -14,6 -22,2Z" fill="${o.rim}" ${S(1.6)}/><path d="${body}" fill="none" ${S(2.8)}/>` +
       // the cup's inside, then the tea filling it
       `<ellipse cx="0" cy="-60" rx="56" ry="11" fill="#f3e6d2" ${S(2.6)}/>` +
       `<g class="bn-level" style="transform-origin:0 -60px;transform:scale(${full})"><ellipse cx="0" cy="-60" rx="51" ry="8.5" fill="${col}"/>`;
@@ -629,10 +629,18 @@
     { id: "mintleaf", label: "Mint", hidden: true, options: YESNO, tile: () => "" },
   ];
   // the little teapot that pours, its spout tip at (0,0) when tipped
-  const teapot = `<g transform="translate(-74 -6)"><path d="M54,-8 C66,-12 70,-20 76,-30 L80,-27 C76,-14 68,-2 56,2Z" fill="#ff9fb3" ${S(2.4)}/>` +
-    `<path d="M-14,-30 C-30,-30 -30,-2 -12,-4" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M-14,-30 C-30,-30 -30,-2 -12,-4" fill="none" stroke="#ff9fb3" stroke-width="5" stroke-linecap="round"/>` +
-    `<path d="M-14,-24 C-14,-50 54,-50 54,-24 C54,6 -14,6 -14,-24Z" fill="#ffc2cf" ${S(2.6)}/><path d="M-6,-40 C8,-48 32,-48 46,-40" fill="none" stroke="#fffdf8" stroke-width="3"/>` +
-    `<ellipse cx="20" cy="-43" rx="18" ry="5" fill="#ff9fb3" ${S(2.2)}/><circle cx="20" cy="-50" r="5" fill="#ffe08a" ${S(2)}/>` + heart(20, -20, 1.3, "#fffdf8") + `</g>`;
+  const teapot = `<g transform="translate(-74 -6)">` +
+    // the handle and the spout behind the body
+    `<path d="M-10,-34 C-34,-36 -34,-4 -10,-8" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M-10,-34 C-34,-36 -34,-4 -10,-8" fill="none" stroke="#8fa07a" stroke-width="4.6" stroke-linecap="round"/>` +
+    `<path d="M48,-10 C62,-12 68,-20 74,-30 L76,-33 L82,-31 L79,-27 C72,-14 64,-2 50,2Z" fill="#a3b58e" ${S(2)}/><path d="M74,-31 L80,-30" stroke="#8fa07a" stroke-width="1.6"/>` +
+    // the body: base, the shade side away from the window, a light strip toward it, the painted band
+    `<path d="M-12,-2 C-20,-14 -20,-36 -2,-44 H42 C60,-36 60,-14 52,-2Z" fill="#a3b58e" ${S(2.2)}/><path d="M30,-44 H42 C60,-36 60,-14 52,-2 H34 C44,-14 44,-34 30,-44Z" fill="#3a2a1a" opacity=".1"/>` +
+    `<path d="M-8,-12 C-13,-22 -12,-34 -2,-40" fill="none" stroke="#c4d4b0" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M-17,-24 H57" stroke="#efe4cc" stroke-width="7"/><path d="M-17,-24 H57" stroke="#7a4e32" stroke-width="1" opacity=".25" stroke-dasharray="0"/>` +
+    [0, 1, 2, 3].map((k) => `<path d="M${-4 + k * 16},-24 c3,-3 7,-3 9,0 c-3,3 -7,3 -9,0Z" fill="#6e9a52"/><circle cx="${6 + k * 16}" cy="-24" r="1.6" fill="#c96a5a"/>`).join("") +
+    `<rect x="-6" y="-3" width="52" height="5" rx="1.5" fill="#8fa07a" ${S(1.6)}/>` +
+    // the lid and its acorn knob
+    `<path d="M2,-44 C4,-54 36,-54 38,-44Z" fill="#b9c8a4" ${S(2)}/><path d="M16,-53 C14,-60 26,-60 24,-53Z" fill="#8a5a3a" ${S(1.6)}/><path d="M15,-56 H25" stroke="#74482d" stroke-width="1.4"/></g>`;
   const TEA_CSS = `<style>.bn-tea{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.bn-stage{position:relative;flex:1;min-height:120px;border:3px solid #7a4e32;border-radius:22px;background:#b9c4a0;overflow:hidden}` +
     `.bn-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}.bn-panel{display:flex;flex-direction:column;gap:6px;min-height:0}` +
     `.bn-steps{display:flex;gap:6px}.bn-row{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 6px;scrollbar-width:none}.bn-row::-webkit-scrollbar{display:none}.bn-row .rm-tile{flex:none;width:92px}` +
@@ -659,22 +667,23 @@
         [-360, -300, -240, -180, -120, -60, 0, 60, 120, 180, 240, 300, 360, 420, 480, 540, 600].map((x, c) => [-560, -500, -440, -380, -320, -260, -200, -140, -80, -20, 40, 100, 160].map((y, r) =>
           `<path d="M${x + (r % 2) * 30},${y} q6,-9 12,-6 q-5,8 -12,6Z" fill="#a8b490"/>`).join("")).join("") +
         `<path d="M240,-600 H700 V200 H200Z" fill="#3a2a1a" opacity=".08"/><path d="M-400,-200 L-40,-600 L200,200 L-60,200Z" fill="#fff3d6" opacity=".24"/>` +
-        `<rect x="30" y="${SH}" width="240" height="8" fill="#8a5a3a" ${S(2)}/><rect x="32" y="${SH + 8}" width="236" height="4" fill="#74482d"/><path d="M58,${SH + 12} L66,${SH + 24} M242,${SH + 12} L234,${SH + 24}" ${S(2.4)}/>` +
+        `<rect x="30" y="${SH}" width="240" height="8" fill="#8a5a3a" ${S(2)}/><rect x="32" y="${SH + 8}" width="236" height="4" fill="#74482d"/><path d="M58,${SH + 12} L66,${SH + 24} M242,${SH + 12} L234,${SH + 24}" ${S(2.4)}/><path d="M40,${SH + 4} c20,-2 40,-2 60,0 M150,${SH + 4} c24,-2 48,-2 72,0" fill="none" stroke="#74482d" stroke-width="1.2"/>` + [60, 240].map((x) => `<circle cx="${x}" cy="${SH + 14}" r="2" fill="#c9a050" ${S(1)}/>`).join("") +
         TEAS.map((x, i) => { const tx = 44 + i * 27.5, h = [34, 28, 36, 30, 34, 28, 32, 30][i]; return `<rect x="${tx}" y="${SH - h}" width="22" height="${h}" rx="2" fill="${x.tint}" ${S(1.8)}/><rect x="${tx + 17}" y="${SH - h}" width="5" height="${h}" fill="#3a2a1a" opacity=".14"/>` +
-          `<rect x="${tx - 1.5}" y="${SH - h - 5}" width="25" height="6" rx="1.5" fill="#c9a050" ${S(1.5)}/><rect x="${tx + 4}" y="${SH - h + 9}" width="14" height="10" rx="1" fill="#f5ecd6" ${S(1.2)}/><path d="M${tx + 7},${SH - h + 14} H${tx + 15}" stroke="${x.tint}" stroke-width="1.4"/>`; }).join("") +
+          `<rect x="${tx - 1.5}" y="${SH - h - 5}" width="25" height="6" rx="1.5" fill="#c9a050" ${S(1.5)}/><rect x="${tx + 4}" y="${SH - h + 9}" width="14" height="10" rx="1" fill="#f5ecd6" ${S(1.2)}/><path d="M${tx + 8},${SH - h + 16} c2,-4 5,-4 6,-1 c-2,2 -4,2 -6,1Z" fill="${x.tint}"/><path d="M${tx + 8},${SH - h + 16} H${tx + 14}" stroke="${x.tint}" stroke-width="1"/><rect x="${tx}" y="${SH - h + 4}" width="22" height="1.6" fill="#3a2a1a" opacity=".18"/>`; }).join("") +
         `<path d="M266,${SH + 2} C276,${SH + 40} 262,${SH + 80} 272,${SH + 120}" fill="none" stroke="#4f7a45" stroke-width="1.4"/>` +
         [[268, 74, 30], [272, 92, 150], [266, 110, 40], [270, 128, 160], [272, 146, 30], [268, 166, 150]].map(([x, y, a], i) => `<path d="M0,0 C3,-5 9,-5 12,0 C9,4 3,4 0,0Z" fill="${["#4f7a45", "#6e9a52", "#5d8a50"][i % 3]}" transform="translate(${x} ${y}) rotate(${a})"/>`).join("") +
-        `<path d="M14,${SH - 2} C8,${SH - 30} 30,${SH - 34} 26,${SH - 4}" fill="#5d8a50"/><path d="M8,${SH} L10,${SH - 10} H30 L32,${SH}Z" fill="#b87048" ${S(1.6)}/>` +
+        R.refined.fern({ x: 20, y: SH, k: .7 }) +
         // the table: oak with a front edge, a linen runner under the cup, the window light pooled on it
-        `<rect x="-400" y="196" width="1100" height="600" fill="#c48e58" ${S(2.2)}/><rect x="-400" y="196" width="1100" height="7" fill="#d8a874"/><path d="M-400,236 H700 M-400,290 H700" stroke="#a8743f" stroke-width="1.6"/>` +
-        `<path d="M60,${CY + 30} L76,200 H284 L300,${CY + 30}Z" fill="#efe4cc" ${S(1.8)}/><path d="M64,${CY + 20} L78,206 H282 L296,${CY + 20}" fill="none" stroke="#dccfae" stroke-width="2"/>` +
+        `<rect x="-400" y="196" width="1100" height="600" fill="#c48e58" ${S(2.2)}/><rect x="-400" y="196" width="1100" height="7" fill="#d8a874"/>` +
+        `<path d="M-400,240 H700 M-400,292 H700 M-400,346 H700" stroke="#a8743f" stroke-width="1.8"/>` + [[10, 214], [120, 222], [230, 216], [40, 266], [190, 272], [300, 262], [80, 318], [250, 322]].map(([x, y]) => `<path d="M${x},${y} c14,-4 28,-4 42,0 M${x + 8},${y + 6} c10,-3 20,-3 28,0" fill="none" stroke="#b07c48" stroke-width="1.3"/>`).join("") +
+        `<path d="M60,${CY + 30} L76,200 H284 L300,${CY + 30}Z" fill="#efe4cc" ${S(1.8)}/><path d="M64,${CY + 20} L78,206 H282 L296,${CY + 20}" fill="none" stroke="#c98478" stroke-width="2" stroke-dasharray="4 3"/>` + Array.from({ length: 13 }, (_, k) => `<path d="M${78 + k * 17},${CY + 26} l3,-3 l3,3 l-3,3Z" fill="#7d97b5"/>`).join("") +
         // little cups hanging on hooks under the shelf, a pinned recipe card, a plate of biscuits and a spoon on the table
         [[84, "#7d97b5"], [118, "#c98478"], [204, "#a3b58e"]].map(([x, c]) => `<path d="M${x},${SH + 12} v6 a3,3 0 1 1 -3,3" fill="none" stroke="#4a4a48" stroke-width="1.6"/>` +
           `<g transform="translate(${x - 3} ${SH + 22}) rotate(8)"><path d="M-10,2 H10 C10,14 5,18 0,18 C-5,18 -10,14 -10,2Z" fill="${c}" ${S(1.5)}/><path d="M10,5 C15,5 15,12 9,12" fill="none" ${S(1.3)}/></g>`).join("") +
         `<g transform="rotate(-4 40 -40)"><rect x="22" y="-60" width="40" height="30" fill="#f5ecd6" ${S(1.4)}/><path d="M28,-50 H56 M28,-44 H52 M28,-38 H48" stroke="#a89a84" stroke-width="1.4"/><circle cx="42" cy="-58" r="2.4" fill="#d9574a"/></g>` +
         `<g transform="rotate(5 250 -40)"><rect x="232" y="-66" width="36" height="44" fill="#8a5a3a" ${S(1.6)}/><rect x="237" y="-61" width="26" height="34" fill="#cfe3e6"/><path d="M237,-36 C244,-44 252,-42 263,-48 V-27 H237Z" fill="#9fbf98"/><path d="M237,-30 C246,-34 254,-32 263,-36 V-27 H237Z" fill="#6e9a52"/></g>` +
         `<ellipse cx="44" cy="300" rx="34" ry="9" fill="#5a3e2a" opacity=".14"/><ellipse cx="44" cy="296" rx="34" ry="9" fill="#f5ecd6" ${S(1.6)}/><ellipse cx="44" cy="295" rx="24" ry="5.5" fill="none" stroke="#7d97b5" stroke-width="1.4"/>` +
-        `<ellipse cx="36" cy="292" rx="11" ry="5" fill="#d8a874" ${S(1.4)}/><ellipse cx="52" cy="290" rx="11" ry="5" fill="#c48e58" ${S(1.4)}/><circle cx="52" cy="289" r="1.6" fill="#8a5a3a"/>` +
+        `<ellipse cx="36" cy="292" rx="11" ry="5" fill="#d8a874" ${S(1.4)}/><path d="M30,291 h3 M36,293 h3 M38,290 h2" stroke="#a8743f" stroke-width="1.2"/><ellipse cx="52" cy="290" rx="11" ry="5" fill="#c48e58" ${S(1.4)}/><path d="M47,289 C50,287 54,287 57,289" fill="none" stroke="#8a5a3a" stroke-width="2.2"/>` +
         `<g transform="rotate(-6 230 330)"><path d="M180,322 C196,314 214,316 230,322 C246,316 264,314 280,322 V346 C264,340 246,342 230,348 C214,342 196,340 180,346Z" fill="#f5ecd6" ${S(1.8)}/><path d="M230,322 V348" ${S(1.4)}/>` +
           `<path d="M188,328 C200,324 212,324 222,328 M188,334 C200,330 212,330 222,334 M238,328 C248,324 260,324 272,328 M238,334 C248,330 260,330 272,334" fill="none" stroke="#a89a84" stroke-width="1.4"/><path d="M262,344 V360 L258,356 L254,361 V345" fill="#b85a4a" ${S(1.3)}/></g>` +
         `<path d="M250,286 L292,276" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M250,286 L292,276" stroke="#c9a050" stroke-width="2"/><ellipse cx="247" cy="287" rx="7" ry="4.4" transform="rotate(-14 247 287)" fill="#c9a050" ${S(1.4)}/>` +
