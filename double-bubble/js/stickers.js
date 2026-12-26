@@ -52,12 +52,12 @@
   const clip = (d) => { const id = "c" + (++uid); return [`<clipPath id="${id}"><path d="${d}"/></clipPath>`, `clip-path="url(#${id})"`]; };
 
   // ---------- cupcakes (round 4, Mr. Picky: bigger, two flat frosting tones, sprinkles ON the frosting, round chips) ----------
-  // a full, rounded case that sits wider than the frosting's foot, so the cake looks baked in it; soft pleat panels and a rim
-  function wrapper(fill, pleat, rim) {
+  // a full, rounded case that sits wider than the frosting's foot, so the cake looks baked in it; soft pleat panels (no rim line)
+  function wrapper(fill, pleat) {
     const d = "M23 60 L77 60 L70 88 Q50 92 30 88 Z", [cd, cp] = clip(d);
     let s = "";
     for (let i = 1; i < 6; i += 2) { const t = (i + 0.5) / 6, xt = 23 + 54 * t, xb = 30 + 40 * t; s += D(`M${f(xt - 4.5)} 60 L${f(xt + 4.5)} 60 L${f(xb + 3.4)} 92 L${f(xb - 3.4)} 92 Z`, pleat); }
-    return { defs: cd, g: D(d, fill) + `<g ${cp}>${s}</g>` + P(d, "none") + P("M21 59.5 Q50 64 79 59.5 L79 63 Q50 67.5 21 63 Z", rim || pleat, 2.2) };
+    return { defs: cd, g: D(d, fill) + `<g ${cp}>${s}</g>` + P(d, "none") };
   }
   // soft-serve frosting: one silhouette with three rolls and a curl on top
   const SWIRL = "M19 60 C11 59 12 45 24 45 C19 35 29 28 38 31 C37 21 46 16 53 15 C56 14 58 12 58 8 C66 13 67 22 63 29 C72 28 81 36 77 45 C89 45 90 59 81 60 Z";
@@ -68,8 +68,8 @@
   const cface = (y, s = 1, mouth = "smile") => dot(42, y, 3.1 * s) + dot(58, y, 3.1 * s) + `<circle cx="43.1" cy="${f(y - 1.3)}" r="1" fill="#fff"/><circle cx="59.1" cy="${f(y - 1.3)}" r="1" fill="#fff"/>` +
     cheek(35.5, y + 5, 4 * s) + cheek(64.5, y + 5, 4 * s) + (mouth === "w" ? wmouth(50, y + 3, 6 * s) : smile(50, y + 2.8, 5.2 * s));
   // a cupcake: case, frosting (flat colour or one colour per roll), its two tones, things ON the frosting (clipped), toppers, face
-  function cake({ wrap = "#ffd7a8", pleat = "#f5bd85", rim, icing, bands, hi = "rgba(255,255,255,.7)", lo = "rgba(122,78,50,.10)", k, top = "", on = "", extra = "", under = "", dy = 0, ty = 7 }) {
-    const W = wrapper(wrap, pleat, rim), [cd, cp] = clip(SWIRL);
+  function cake({ wrap = "#ffd7a8", pleat = "#f5bd85", icing, bands, hi = "rgba(255,255,255,.7)", lo = "rgba(122,78,50,.10)", k, top = "", on = "", extra = "", under = "", dy = 0, ty = 7 }) {
+    const W = wrapper(wrap, pleat), [cd, cp] = clip(SWIRL);
     // one colour per roll: the bottom roll, the middle roll, then the top roll and its curl (a fourth colour, if given, is the curl alone)
     const EDGE = [62, 46, 31, 16, -20];
     const fill = bands ? bands.map((c, i) => D(`M0 ${EDGE[i]} L100 ${EDGE[i]} L100 ${bands.length === 3 && i === 2 ? -20 : EDGE[i + 1]} L0 ${bands.length === 3 && i === 2 ? -20 : EDGE[i + 1]} Z`, c)).join("") : "";
@@ -91,56 +91,55 @@
     return `<ellipse cx="${px}" cy="${py}" rx="${f(r * 0.8)}" ry="${f(r * 0.6)}" fill="${petal}" stroke="${O}" stroke-width="1.8" transform="rotate(${f((a * 180) / Math.PI)} ${px} ${py})"/>`; }).join("") +
     `<circle cx="${x}" cy="${y}" r="${f(r * 0.52)}" fill="${mid}" stroke="${O}" stroke-width="1.6"/>`;
   const MUFFIN = "M15 61 C10 54 15 45 24 45 C23 35 35 30 42 35 C46 26 60 25 63 34 C71 30 82 36 77 45 C86 46 90 56 85 61 Z";
-  const DRIP = "M12 55 C13 49 18 47 24 47 C40 50 60 50 76 47 C82 47 87 49 88 55 C86 58 83 58 82 55 C81 61 76 61 75 55 C70 53 66 53 63 54 C63 61 56 62 56 55 C50 55 44 55 40 54 C40 60 33 60 33 54 C28 53 24 53 21 54 C20 59 14 59 12 55 Z";
 
   const cupcake = [
     // 1 Plain Muffin: a golden muffin top with round chocolate chips, no frosting yet
-    () => { const W = wrapper("#ffe2b8", "#f6c98f", "#f9d3a0"), [cd, cp] = clip(MUFFIN);
+    () => { const W = wrapper("#ffe2b8", "#f6c98f"), [cd, cp] = clip(MUFFIN);
       return svg(W.g + D(MUFFIN, "#f4c27c") + `<g ${cp}>${D("M10 61 Q50 67 90 61 L90 55 Q50 62 10 55 Z", "#e6aa5e")}<path d="M24 50 Q27 46 32 46 M46 38 Q49 34 54 34" fill="none" stroke="#fcdca6" stroke-width="3.2" stroke-linecap="round"/>${chips([[33, 52], [47, 43], [60, 52], [69, 44], [40, 57, 2], [55, 38, 2]])}</g>` +
         P(MUFFIN, "none") + L("M24 45 Q30 50 38 46") + L("M62 46 Q70 50 77 45") + cface(73), 0.56, W.defs + cd, [24, 93]); },
     // 2 Vanilla Swirl: butter-ivory frosting (deeper than its tile), vanilla-bean specks and a little vanilla blossom on the curl
-    () => cake({ wrap: "#c9ecd9", pleat: "#a9dcc2", rim: "#b3e2ca", icing: "#fff0c4", hi: "#fffaf0", lo: "#f5dea0", k: 0.62, dy: 3,
+    () => cake({ wrap: "#c9ecd9", pleat: "#a9dcc2", icing: "#fff0c4", hi: "#fffaf0", lo: "#f5dea0", k: 0.62, dy: 3,
       on: [[30, 52], [44, 49], [60, 51], [70, 48], [38, 40], [55, 38], [46, 27], [58, 25], [26, 56], [64, 42]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.3" ry="0.7" fill="#9b6a45" transform="rotate(30 ${x} ${y})"/>`).join(""),
       top: flower(58, 8, 5, "#fffaf3", "#ffd45e"), ty: -1 }),
     // 3 Strawberry Swirl
-    () => cake({ wrap: "#fff3d6", pleat: "#f6dfae", rim: "#fbe9c2", icing: "#ffb1c1", hi: "#ffd6df", lo: "#f590a6", k: 0.66, dy: 5,
+    () => cake({ wrap: "#fff3d6", pleat: "#f6dfae", icing: "#ffb1c1", hi: "#ffd6df", lo: "#f590a6", k: 0.66, dy: 5,
       top: P(`M46 6 C52 0 64 0 68 8 C70 16 62 24 56 25 C50 24 43 15 46 6 Z`, "#f2604a", 2.4) + P(`M50 5 L57 8 L64 4 L60 0 L57 3 L54 -1 Z`, "#7cc46a", 2) +
         [[52, 12], [60, 11], [56, 18], [63, 16], [50, 18]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.1" ry="1.5" fill="#fff3d6"/>`).join(""), ty: -2 }),
     // 4 Sprinkle Swirl: twelve sprinkles in six colours, all on the frosting
-    () => cake({ wrap: "#d8f2ff", pleat: "#b9e3fa", rim: "#c6eafc", icing: "#fffaf0", hi: "#ffffff", lo: "#f0e2c8", k: 0.7, on: SPR(RAIN) }),
+    () => cake({ wrap: "#d8f2ff", pleat: "#b9e3fa", icing: "#fffaf0", hi: "#ffffff", lo: "#f0e2c8", k: 0.7, on: SPR(RAIN) }),
     // 5 Cherry Top: cherry-cream frosting (pale pink, so it is not one more white cake) and a cherry
-    () => cake({ wrap: "#ffb3a3", pleat: "#f58f7c", rim: "#ffa190", icing: "#ffe3e6", hi: "#fff5f6", lo: "#f7c2c8", k: 0.74, dy: 5, top: cherry(55, 14), ty: -2 }),
+    () => cake({ wrap: "#ffb3a3", pleat: "#f58f7c", icing: "#ffe3e6", hi: "#fff5f6", lo: "#f7c2c8", k: 0.74, dy: 5, top: cherry(55, 14), ty: -2 }),
     // 6 Chocolate Swirl: a cream drizzle with two drips, and a wafer
-    () => cake({ wrap: "#fff1c9", pleat: "#f3dc98", rim: "#f8e6b0", icing: "#b97a56", hi: "#d29a74", lo: "#9c6040", k: 0.78, dy: 4,
+    () => cake({ wrap: "#fff1c9", pleat: "#f3dc98", icing: "#b97a56", hi: "#d29a74", lo: "#9c6040", k: 0.78, dy: 4,
       ty: 1, under: P(`M60 26 L70 2 L77 5 L67 29 Z`, "#f4c27c", 2.4) + L(`M66 14 L72 16.5 M63 21 L69 23.5 M69 7 L75 9.5`, 1.6),
       on: `<path d="M18 52 Q26 56 34 53 Q42 50 50 54 Q58 57 66 53 Q74 50 82 53" fill="none" stroke="#fffaf3" stroke-width="3.2" stroke-linecap="round"/>` +
         `<path d="M40.5 52 C40 56 41 60 43 60 C45 60 46 56 45.5 53 Z M62.5 54.5 C62 58 63 61.5 65 61.5 C67 61.5 68 58 67.5 54 Z" fill="#fffaf3"/>` }),
     // 7 Mint Chocolate Chip: round chips and a two-leaf mint sprig
-    () => cake({ wrap: "#d9a982", pleat: "#c08d66", rim: "#cf9c74", icing: "#b7ecd2", hi: "#dcf7ea", lo: "#93d9b8", k: 0.8, dy: 4,
+    () => cake({ wrap: "#d9a982", pleat: "#c08d66", icing: "#b7ecd2", hi: "#dcf7ea", lo: "#93d9b8", k: 0.8, dy: 4,
       top: P(`M56 12 C50 6 52 -2 60 -5 C64 2 62 8 57 12 Z`, "#7cc46a", 2.2) + P(`M57 12 C60 4 68 2 74 6 C70 12 64 14 57 12 Z`, "#93d67f", 2.2) + L(`M57 12 L61 0 M58 11 L69 7`, 1.4), ty: -7,
       on: chips([[30, 53], [45, 50], [62, 52], [72, 48], [38, 41], [54, 39], [46, 28], [58, 30], [24, 56, 2]]) }),
-    // 8 Lemon Star: a white-and-lemon case so the rim shows against the yellow frosting
-    () => cake({ wrap: "#fffaf0", pleat: "#ffe07a", rim: "#ffd45e", icing: "#ffe68a", hi: "#fff6c8", lo: "#f6cf55", k: 0.84, dy: 6, top: star(56, 9, 9, "#ffd45e"), ty: -1 }),
+    // 8 Lemon Star: a white case with lemon pleats, so the case stands apart from the yellow frosting
+    () => cake({ wrap: "#fffaf0", pleat: "#ffe07a", icing: "#ffe68a", hi: "#fff6c8", lo: "#f6cf55", k: 0.84, dy: 6, top: star(56, 9, 9, "#ffd45e"), ty: -1 }),
     // 9 Blueberry Dream: crowned blueberries, spaced out, three on top and three on the rolls
-    () => cake({ wrap: "#fff3d6", pleat: "#f6dfae", rim: "#fbe9c2", icing: "#a9c8ff", hi: "#d2e2ff", lo: "#88abf0", k: 0.86, dy: 4,
+    () => cake({ wrap: "#fff3d6", pleat: "#f6dfae", icing: "#a9c8ff", hi: "#d2e2ff", lo: "#88abf0", k: 0.86, dy: 4,
       ty: 5, top: blueberry(53, 13, 6) + blueberry(43, 27, 5) + blueberry(63, 26, 5) + blueberry(30, 46, 4.6) + blueberry(70, 45, 4.6) + blueberry(50, 50, 4.6) }),
     // 10 Rainbow Swirl: one colour per roll and a few white sprinkles
-    () => cake({ wrap: "#d8f2ff", pleat: "#b9e3fa", rim: "#c6eafc", bands: ["#ff9f8f", "#ffd76a", "#9ee0a4"], k: 0.88, dy: 2,
+    () => cake({ wrap: "#d8f2ff", pleat: "#b9e3fa", bands: ["#ff9f8f", "#ffd76a", "#9ee0a4"], k: 0.88, dy: 2,
       on: sprinkles([[32, 54, 20, "#fffaf3"], [60, 52, -30, "#fffaf3"], [44, 40, 50, "#fffaf3"], [58, 26, 10, "#fffaf3"]]) }),
-    // 11 Birthday Cupcake, the 2048 prize: gold-foil case, a pink drip over white frosting, confetti, a tall striped candle
-    () => cake({ wrap: "#ffd45e", pleat: "#f2bb3a", rim: "#ffe28a", icing: "#fffaf3", hi: "#ffffff", lo: "#efe2d0", k: 0.9, dy: 4, ty: -7,
-      on: SPR(["#5fb4f0", "#ffc83d", "#6fcf86", "#ff7f6b", "#b39cf0"], [5, 6, 7, 8, 9, 10]) + `<path d="${DRIP}" fill="#ff9fc2" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>` +
-        `<path d="M18 52 Q22 49.5 27 49.5" fill="none" stroke="#ffc6dc" stroke-width="2.6" stroke-linecap="round"/>`,
-      top: P("M50.5 16 L50.5 6 L57.5 6 L57.5 16 Z", "#ff8f6b") + D("M50.5 9.5 L57.5 6.5 L57.5 10 L50.5 13 Z", "#fffaf3") +
-        P("M54 4 C50 1 51.5 -3 54 -5.5 C56.5 -3 58 1 54 4 Z", "#ffc83d", 2.2) + D("M54 2 C52.8 0.6 53.2 -1.2 54 -2.4 C54.8 -1.2 55.2 0.6 54 2 Z", "#fff3c4") }),
+    // 11 Birthday Cupcake, the 2048 prize: its own colours (white frosting, a sky-blue case) with confetti on the lower rolls, and
+    // the candle as the star: tall and thick, two cream stripes, a wick and a big flat flame (no glow)
+    () => cake({ wrap: "#b8e4ff", pleat: "#9cd3f7", icing: "#fffaf3", hi: "#ffffff", lo: "#efe2d0", k: 0.9, dy: 2, ty: -15,
+      on: SPR(["#ff7f6b", "#5fb4f0", "#ffc83d", "#6fcf86", "#ff9fc2"], [0, 1, 2, 3, 4, 5, 6, 7, 11]),
+      top: P("M48.5 21 L48.5 3 Q54 1 59.5 3 L59.5 21 Z", "#ff8f6b") + D("M48.5 8 L59.5 3.5 L59.5 8 L48.5 12.5 Z M48.5 16 L59.5 11.5 L59.5 16 L48.5 20.5 Z", "#fffaf3") +
+        L("M54 2.2 L54 -1.5", 2) + P("M54 0 C47 -4 49 -11 54 -15 C59 -11 61 -4 54 0 Z", "#ffc83d", 2.4) + D("M54 -2.6 C51.6 -4.6 52.4 -8 54 -10 C55.6 -8 56.4 -4.6 54 -2.6 Z", "#fff3c4") }),
     // 12 Royal Cupcake: gold case and a crown
-    () => cake({ wrap: "#ffd45e", pleat: "#f2bb3a", rim: "#ffe28a", icing: "#ffb8dc", hi: "#ffd9ec", lo: "#f596c4", k: 0.92, dy: 9, top: crown(54, 17, 22), ty: 2 }),
+    () => cake({ wrap: "#ffd45e", pleat: "#f2bb3a", icing: "#ffb8dc", hi: "#ffd9ec", lo: "#f596c4", k: 0.92, dy: 9, top: crown(54, 17, 22), ty: 2 }),
     // 13 Galaxy Cupcake: deep violet frosting with stars
-    () => cake({ wrap: "#c9b5ff", pleat: "#b49cf5", rim: "#bba6fb", icing: "#7f6bd6", hi: "#9d8ce6", lo: "#6a56c0", k: 0.93, dy: 3,
+    () => cake({ wrap: "#c9b5ff", pleat: "#b49cf5", icing: "#7f6bd6", hi: "#9d8ce6", lo: "#6a56c0", k: 0.93, dy: 3,
       on: star(34, 52, 3.6, "#fff3b8", false) + star(62, 50, 3, "#fff3b8", false) + star(50, 42, 2.6, "#fff", false) + star(44, 27, 2.8, "#fff3b8", false) + star(68, 40, 2.2, "#fff", false),
       top: sparkle(82, 18, 5, "#fff3b8") + sparkle(18, 28, 3.6, "#fff3b8"), ty: 7 }),
     // 14 Unicorn Cupcake: pastel rolls, little ears and a golden horn
-    () => cake({ wrap: "#ffd6ec", pleat: "#ffbfdf", rim: "#ffc9e5", bands: ["#d8f2ff", "#ffd6ec", "#c9efe0", "#fff3c4"], k: 0.95, dy: 8, ty: -4,
+    () => cake({ wrap: "#ffd6ec", pleat: "#ffbfdf", bands: ["#d8f2ff", "#ffd6ec", "#c9efe0", "#fff3c4"], k: 0.95, dy: 8, ty: -4,
       top: P(`M31 38 C28 28 31 22 35 19 C38 25 40 31 41 37 Z`, "#fffaf3", 2.6) + D(`M33 34 C32 29 33 26 35 24 C36 28 37 31 38 34 Z`, "#ffb8c8") +
         P(`M69 36 C72 26 69 20 65 17 C62 23 60 29 59 35 Z`, "#fffaf3", 2.6) + D(`M67 32 C68 27 67 24 65 22 C64 26 63 29 62 32 Z`, "#ffb8c8") +
         P(`M51.5 15 L56 -3 L60.5 15 Z`, "#ffd45e", 2.6) + L(`M53 9 L59 6.5 M54.5 2.5 L58 1`, 1.8) }),
