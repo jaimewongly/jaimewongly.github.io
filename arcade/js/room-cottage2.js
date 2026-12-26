@@ -282,13 +282,21 @@
       `<path d="M-6,-10 L22,-40 M0,-8 L30,-34" ${S(2.6)}/><circle cx="22" cy="-40" r="3" fill="#ffe08a" ${S(1.6)}/><circle cx="30" cy="-34" r="3" fill="#ffe08a" ${S(1.6)}/><path d="M4,-8 C8,-10 6,-14 10,-16" fill="none" stroke="#cdb8ef" stroke-width="2"/>`);
     if (id === "books") return g(`<rect x="-30" y="-12" width="56" height="12" rx="3" fill="#7fb6e8" ${S(2.2)}/><rect x="-26" y="-24" width="50" height="12" rx="3" fill="#ffd46b" ${S(2.2)}/><rect x="-32" y="-36" width="54" height="12" rx="3" fill="#ff9fb3" ${S(2.2)}/>` +
       `<path d="M20,-12 V0 M18,-24 V-12 M16,-36 V-24" stroke="${INK}" stroke-width="1.6" opacity=".45"/>` + `<g transform="translate(-6 -36)">${heart(0, -6, 1, "#e5747f")}</g>` + `<path d="M8,-36 V-48 L12,-44 L16,-48 V-36" fill="#e5747f" ${S(1.6)}/>`);
-    // the Yarn Paws yarn basket
-    return g(`<path d="M-26,0 C-26,-20 26,-20 26,0 C26,10 -26,10 -26,0Z" fill="#e0a25a" ${S(2.4)}/>` +
-      `<circle cx="-12" cy="-20" r="11" fill="#7fb6e8" ${S(2.2)}/><path d="M-20,-26 C-14,-20 -10,-16 -4,-14 M-18,-16 C-14,-22 -8,-24 -2,-24" fill="none" stroke="#5f97cf" stroke-width="1.8"/>` +
-      `<circle cx="10" cy="-22" r="12" fill="#ff9fb3" ${S(2.2)}/><path d="M1,-28 C7,-22 12,-18 19,-16 M2,-17 C8,-24 14,-27 21,-26" fill="none" stroke="#e57d96" stroke-width="1.8"/>` +
-      `<path d="M-8,-35 L6,-52 M-2,-33 L14,-48" ${S(2.6)}/><circle cx="6" cy="-52" r="3" fill="#ffe08a" ${S(1.6)}/><circle cx="14" cy="-48" r="3" fill="#ffe08a" ${S(1.6)}/>` +
-      `<path d="M-28,-6 C-36,-2 -40,4 -26,6 C-46,10 -76,2 -90,8" fill="none" stroke="#ff9fb3" stroke-width="2.6" stroke-linecap="round"/>` +
-      `<path d="M-26,0 C-6,6 10,6 26,0" fill="none" stroke="${C.woodDark}" stroke-width="2"/>`);
+    // the Yarn Paws yarn basket: woven wicker with a rolled rim, two balls of yarn wound in crossing strands, a pair of
+    // knitting needles with knobs, and a strand trailing out over the rim to the floor
+    const ball = (bx, by, r, c, d, l) => { const id = R.uid("yb"); return `<clipPath id="${id}"><circle cx="${bx}" cy="${by}" r="${r}"/></clipPath><circle cx="${bx}" cy="${by}" r="${r}" fill="${c}" ${S(2)}/>` +
+      `<g clip-path="url(#${id})" fill="none" stroke-linecap="round">` + [[-.9, -.2, .4], [-.5, .9, .1], [.2, -1, -.6]].map(([ax, ay, k], i) => [-.5, 0, .5].map((o) =>
+        `<path d="M${(bx + ax * r * 1.2 + o * r * .6).toFixed(1)},${(by + ay * r * 1.2).toFixed(1)} Q${(bx + k * r + o * r * .6).toFixed(1)},${by} ${(bx - ax * r * 1.2 + o * r * .6).toFixed(1)},${(by - ay * r * 1.2).toFixed(1)}" stroke="${i === 1 ? l : d}" stroke-width="1.4"/>`).join("")).join("") +
+      `<path d="M${bx - r * .55},${by - r * .5} C${bx - r * .3},${by - r * .8} ${bx + r * .1},${by - r * .85} ${bx + r * .4},${by - r * .7}" stroke="#fff3d6" stroke-opacity=".5" stroke-width="2"/></g>`; };
+    const weave = Array.from({ length: 3 }, (_, r) => Array.from({ length: 7 }, (_, k) => { const x = -21 + k * 7 + (r % 2) * 3.5, y = -10 + r * 4.6; return `<path d="M${x},${y} c1.6,-1.4 3.6,-1.4 5,0" fill="none" stroke="#a8743f" stroke-width="1.6" stroke-linecap="round"/>`; }).join("")).join("");
+    return g(`<ellipse cx="0" cy="-15" rx="25" ry="5" fill="#8a5a3a"/>` +
+      `<path d="M-6,-36 L8,-56 M0,-34 L18,-50" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M-6,-36 L8,-56 M0,-34 L18,-50" stroke="#d8a874" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<path d="M7,-55 a3,3 0 1 1 2,-1.6" fill="#c9a050" ${S(1.2)}/><path d="M17,-49 a3,3 0 1 1 2,-1.6" fill="#c9a050" ${S(1.2)}/>` +
+      ball(-10, -22, 11, "#7d97b5", "#5f7a9c", "#a3b8cc") + ball(10, -24, 12, "#c98478", "#a86a5c", "#e3b0a8") +
+      `<path d="M-26,-14 L-22,2 C-10,6 10,6 22,2 L26,-14 C14,-10 -14,-10 -26,-14Z" fill="#c48e58" ${S(2.2)}/>${weave}` +
+      `<path d="M-24,-6 C-10,-3 10,-3 24,-6" fill="none" stroke="#a8743f" stroke-width="1.2"/><path d="M-12,-11 V3 M0,-10 V4.5 M12,-11 V3" stroke="#a8743f" stroke-width="1.2" opacity=".7"/>` +
+      `<path d="M-27,-14 C-14,-9 14,-9 27,-14" fill="none" stroke="#d8a874" stroke-width="4.6" stroke-linecap="round"/><path d="M-27,-14 C-14,-9 14,-9 27,-14" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".6"/>` +
+      `<path d="M20,-14 C30,-10 32,-2 28,2 C24,6 34,8 46,6" fill="none" stroke="#a86a5c" stroke-width="2.2" stroke-linecap="round"/><path d="M20,-14 C30,-10 32,-2 28,2 C24,6 34,8 46,6" fill="none" stroke="#c98478" stroke-width="1.2" stroke-linecap="round"/>`);
   }
   // a Hamster Tubes hamster (its own drawing), its feet at (x, y), w wide; the game's art is loaded as this room's script
   function hamster(o, x, y, w = 46, api) {
@@ -445,7 +453,7 @@
       `@keyframes c2-cloud{from{transform:translateX(-40px)}to{transform:translateX(120px)}}</style></defs>`;
 
     // ---------- the wall (tap to change it): wallpaper above oak panelling; a narrow side wall on the left ----------
-    s += `<rect data-slot="wall" width="${W}" height="${FLOOR}" fill="url(#${pW})"/>`;
+    s += `<rect data-slot="wall" width="${W}" height="${FLOOR + 16}" fill="url(#${pW})"/>`;
     s += `<path d="M0,0 L22,18 V${FLOOR - 8} L0,${FLOOR + 14}Z" fill="${DIM}" opacity=".16" pointer-events="none"/>`;
     // the far corner shade (away from the window), soft and flat
     s += `<path d="M290,0 H${W} V${FLOOR} H336Z" fill="${DIM}" opacity=".12" pointer-events="none"/>`;
@@ -479,7 +487,7 @@
       `<g class="${A}c2-cloud">${[[74, 100, 1], [124, 88, .8]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-16,4 C-20,4 -20,-3 -14,-3 C-14,-10 -5,-12 -1,-7 C2,-13 12,-12 13,-5 C19,-6 21,3 15,4Z" fill="#f2f5ef"/><path d="M-16,4 C-8,6 8,6 15,4 C12,1 -12,1 -16,4Z" fill="#d6e0dc"/></g>`).join("")}</g>` +
       // far hills in blue-green with a line of far trees, a middle field with furrows, a hedge row and a fence, the near meadow
       `<path d="M58,150 C74,138 92,142 106,146 C120,138 136,136 150,142 V232 H58Z" fill="#a9c3ae"/>` +
-      [[64, 147, 5], [72, 145, 4], [114, 142, 5], [122, 140, 6], [131, 139, 4], [142, 141, 5]].map(([x, y, r], i) => leafy(x, y, r, r * 1.1, "#8aab90", i + 3)).join("") +
+      [[64, 150, 5], [70, 149, 4], [114, 146, 5], [121, 145, 6], [130, 144, 4], [142, 146, 5]].map(([x, y, r]) => `<path d="M${x},${y} C${x - r * .7},${y - r * .8} ${x - r * .6},${y - r * 2.6} ${x},${y - r * 3.4} C${x + r * .6},${y - r * 2.6} ${x + r * .7},${y - r * .8} ${x},${y}Z" fill="#8aab90"/><path d="M${x},${y} C${x + r * .7},${y - r * .8} ${x + r * .6},${y - r * 2.6} ${x},${y - r * 3.4}Z" fill="#7a9a80"/>`).join("") +
       `<path d="M58,162 Q88,150 116,158 T150,154 V232 H58Z" fill="#a3bd8a"/>` +
       [168, 175, 183, 192].map((y, i) => `<path d="M58,${y} Q${96 + i * 4},${y - 8 + i} 150,${y - 4}" fill="none" stroke="#8ea874" stroke-width="1.3" opacity=".8"/>`).join("") +
       `<path d="M58,196 C70,190 84,192 96,194 C110,190 130,190 150,193 V202 H58Z" fill="#5f7d4c"/>` +
@@ -600,10 +608,14 @@
 
     // ---------- the slippers, the corner, a tall plant ----------
     // slippers on the floorboards by the nightstand, one a little turned (fully in view, clear of the pill)
-    s += contact(26, 515, 16, 2.6) + contact(58, 521, 16, 2.6) + `<g transform="translate(26 510) rotate(-8)"><path d="M-14,1 C-14,-5 -6,-7 4,-7 C12,-7 15,-3 15,1 C15,5 8,6 0,6 C-8,6 -14,5 -14,1Z" fill="#efe4cc" ${S(1.4)}/><path d="M-12,1 C-12,-3 -6,-4 2,-4 C10,-4 13,-2 13,1" fill="none" stroke="#d8cbb0" stroke-width="1.2"/>` +
-      `<path d="M0,-6.5 C8,-8 14,-5 15,0 C10,2 4,1 0,-6.5Z" fill="#c98478" ${S(1.3)}/><path d="M4,-6 L10,0 M8,-7 L13,-2" stroke="#a86a5c" stroke-width="1"/></g>` +
-      `<g transform="translate(58 516) rotate(10)"><path d="M-14,1 C-14,-5 -6,-7 4,-7 C12,-7 15,-3 15,1 C15,5 8,6 0,6 C-8,6 -14,5 -14,1Z" fill="#efe4cc" ${S(1.4)}/><path d="M-12,1 C-12,-3 -6,-4 2,-4 C10,-4 13,-2 13,1" fill="none" stroke="#d8cbb0" stroke-width="1.2"/>` +
-      `<path d="M0,-6.5 C8,-8 14,-5 15,0 C10,2 4,1 0,-6.5Z" fill="#c98478" ${S(1.3)}/><path d="M4,-6 L10,0 M8,-7 L13,-2" stroke="#a86a5c" stroke-width="1"/></g>`;
+    const slipper = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})">` +
+      `<path d="M-16,4 C-16,-4 -8,-7 4,-7 C14,-7 18,-2 18,3 C18,8 10,10 0,10 C-10,10 -16,8 -16,4Z" fill="#c9b99a" ${S(1.4)}/>` +
+      `<path d="M-16,2 C-16,-6 -8,-9 4,-9 C14,-9 18,-4 18,1 C18,6 10,8 0,8 C-10,8 -16,6 -16,2Z" fill="#efe4cc" ${S(1.4)}/>` +
+      `<path d="M-13,1 C-13,-4 -7,-5 -3,-4 C0,-3 0,3 -3,4 C-7,5 -13,5 -13,1Z" fill="#8a6a5a" ${S(1.1)}/><path d="M-11,3 C-8,4 -5,4 -3,3" fill="none" stroke="#e6cfc2" stroke-width="1.2"/>` +
+      `<path d="M1,-8.6 C11,-9.6 18,-5 18,1 C18,5 12,7.6 4,7.6 C1,4 0,-3 1,-8.6Z" fill="#c98478" ${S(1.3)}/>` +
+      `<path d="M5,-7 C7,-4 7,-1 5,2 C7,4 7,6 6,7.4 M11,-7.6 C13,-4 13,-1 11,2 C13,4 13,5.6 12,6.8" fill="none" stroke="#a86a5c" stroke-width="1.1" stroke-linecap="round"/>` +
+      `<path d="M2,-7 C6,-8 12,-8 15,-5" fill="none" stroke="#e3b0a8" stroke-width="1.2" stroke-linecap="round"/></g>`;
+    s += contact(84, 503, 18, 2.6) + contact(116, 507, 18, 2.6) + slipper(82, 496, -6) + slipper(114, 500, 8);
     // a tall plant in a basket at the right, by the foot of the bed (cropped by the edge)
     s += contact(380, 524, 24, 4) + `<g class="${A}c2-leaf">` + [[352, 360, -24], [372, 340, -8], [392, 350, 10], [364, 400, -36], [398, 396, 30], [382, 372, 4]].map(([x, y, r]) => `<path d="M380,500 Q${(380 + x) / 2},${(500 + y) / 2 + 10} ${x},${y}" fill="none" stroke="#4f7a45" stroke-width="2"/>` +
       `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0,0 C-12,8 -12,30 0,40 C12,30 12,8 0,0Z" fill="${r % 2 ? "#6e9a52" : "#5d8a50"}" ${S(1.4)}/><path d="M0,4 V36" stroke="#4f7a45" stroke-width="1.2"/></g>`).join("") + `</g>` +
@@ -639,7 +651,7 @@
 
   R.add({
     id: "cottage2", title: "My Room", sub: "Cottage, refined study", building: "cottage", view: [W, H], mark: MARK,
-    needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2", "js/room-hamster.js?v=20261226ham1", "js/room-cottage2-hamster.js?v=20261226rf2"], later: ["cast"],
+    needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2", "js/room-hamster.js?v=20261226ham1", "js/room-cottage2-hamster.js?v=20261226rf3"], later: ["cast"],
     slots: [
       { id: "sheets", label: "Quilt", options: SHEETS, tile: sheetTile, pickTitle: "Pick your quilt" },
       { id: "stuffy", label: "Stuffy", options: STUFFIES, tile: plushTile, pickTitle: "Who sleeps on your bed?" },

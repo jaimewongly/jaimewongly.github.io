@@ -175,7 +175,7 @@
     const tube = "M60,282 V250 C60,180 104,160 104,100 V-270";
     s += `<path d="${tube}" fill="none" stroke="${INK}" stroke-width="29" stroke-linecap="round"/><path d="${tube}" fill="none" stroke="${P.glass}" stroke-width="25" stroke-linecap="round"/>` +
       `<path d="M52,226 C54,186 84,166 92,124 V-200" fill="none" stroke="${P.gleam}" stroke-width="4" stroke-linecap="round" opacity=".9"/>` +
-      [[60, 212], [100, 132], [104, 30], [104, -90]].map(([x, y]) => `<path d="M${x - 14},${y} H${x + 14}" stroke="${P.brassS}" stroke-width="3"/>`).join("");
+      [[100, 132], [104, 30], [104, -90]].map(([x, y]) => `<path d="M${x - 14},${y} H${x + 14}" stroke="${P.brassS}" stroke-width="3"/>`).join("");
     // the wooden wheel on an iron stand
     s += `<ellipse cx="320" cy="336" rx="40" ry="7" fill="${P.shadow}" opacity=".16"/><path d="M300,330 L320,248 L340,330" fill="none" stroke="${P.iron}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<g id="${NS}wheel"><circle cx="320" cy="248" r="58" fill="none" stroke="${INK}" stroke-width="12"/><circle cx="320" cy="248" r="58" fill="none" stroke="${P.oak}" stroke-width="8.6"/>` +
@@ -199,6 +199,8 @@
     // Hamster Tubes' own little house, in terracotta, with its contact shadow
     s += `<ellipse cx="62" cy="336" rx="40" ry="8" fill="${P.shadow}" opacity=".16"/>`;
     if (typeof A.house === "function") s += `<g transform="translate(62 334) scale(3) translate(-20 -32.5)">${A.house("#dcbca0", true, 120).replace(/<g class="hm">[\s\S]*?<\/g>/, "")}</g>`;
+    // the tube plugs into the house roof through a brass collar (it used to vanish into the roof)
+    s += `<rect x="44" y="261" width="32" height="10" rx="3" fill="${P.brass}" ${T(1.8)}/><path d="M46,264 H74" stroke="${P.sun}" stroke-width="1.4" opacity=".7"/>`;
     // a woven seagrass mat for it to sit on
     s += `<ellipse cx="205" cy="370" rx="104" ry="24" fill="${P.shadow}" opacity=".16"/><ellipse cx="205" cy="364" rx="100" ry="24" fill="${P.straw}" ${T(2)}/>` +
       `<ellipse cx="205" cy="364" rx="76" ry="17" fill="none" stroke="${P.strawS}" stroke-width="2"/><ellipse cx="205" cy="364" rx="50" ry="11" fill="none" stroke="${P.strawS}" stroke-width="2"/><ellipse cx="205" cy="364" rx="88" ry="20.5" fill="none" stroke="#e6cc96" stroke-width="1.6"/>`;
