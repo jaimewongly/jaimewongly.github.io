@@ -113,7 +113,7 @@
     const s = seg(i), z = s.zone;
     if (z === "trunk" || z === "top") {   // the bark wall on the inside (doors, lanterns, knot holes), a low rail outside
       // up: the next turn of the spiral passes overhead, along the bark above you (not on the last turn)
-      if (i % 6 === 0) S(i, "bark" + PANELS[(i / 6) % PANELS.length], -2.05, { ph: i, up: z === "trunk" && s.climb < 0.84 });
+      if (i % 6 === 0) S(i, "bark" + PANELS[(i / 6) % PANELS.length], -2.05, { ph: i, up: z === "trunk" && s.climb < 0.84, climb: s.climb || 0 });
       if (i % 6 === 0) S(i, "jrail", 1.4);
       if (z === "top") { if (i % 12 === 6) { S(i, "lpost", 1.62, { ph: i }); S(i, "lpost", -1.55, { ph: i + 3 }); } if (i % 12 === 0) S(i, "canopy" + (i % 24 ? 0 : 1), -3.6 - rnd()); continue; }
       if (i % 24 === 9) S(i, rnd() < 0.5 ? "shelf" : "glowmush", -1.5);   // bracket fungi and glowing mushrooms on the trunk
