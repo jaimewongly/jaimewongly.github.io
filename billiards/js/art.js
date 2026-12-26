@@ -30,8 +30,10 @@ window.BL_ART = (() => {
       ctx.beginPath(); ctx.ellipse(X + r * 0.16, Y + r * 0.26, r * 1.0, r * 0.92, 0, 0, Math.PI * 2); ctx.fill();
     }
     if (o.ring) {
-      ctx.fillStyle = "#ffe7a3"; ctx.strokeStyle = O; ctx.lineWidth = Math.max(1.2, r * 0.1);
-      ctx.beginPath(); ctx.arc(X, Y, r * 1.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // a trick-shot target: a gold ring round the ball, the felt showing in between
+      ctx.beginPath(); ctx.arc(X, Y, r * 1.52, 0, Math.PI * 2);
+      ctx.strokeStyle = O; ctx.lineWidth = Math.max(3, r * 0.36); ctx.stroke();
+      ctx.strokeStyle = "#f6cd57"; ctx.lineWidth = Math.max(1.6, r * 0.2); ctx.stroke();
     }
     const lw = Math.max(1.3, r * 0.14);
     ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2);
@@ -238,7 +240,7 @@ window.BL_ART = (() => {
     const fit = (room2, size) => Math.min(z, (room2 - 6) / size);
     if (portrait) {
       const zl = fit(Math.min(mL, mR), 190);
-      if (zl > z * 0.4) {
+      if (zl > z * 0.6) {
         pouf(ctx, mL / 2, T + 130 * z, zl);
         armchair(ctx, mL / 2 - 6 * zl, B - 170 * z, zl, -Math.PI / 2);
         sideTable(ctx, w - mR / 2, (T + B) / 2 + 40 * z, zl);
@@ -248,7 +250,7 @@ window.BL_ART = (() => {
       plant(ctx, 6 * z, h - 4 * z, z * 0.9, 1.1);
     } else {
       const zt = fit(Math.min(mT, mB), 190);
-      if (zt > z * 0.4) {
+      if (zt > z * 0.6) {
         pouf(ctx, L + 140 * z, mT / 2, zt);
         cueRack(ctx, (L + R) / 2 + 240 * z, mT / 2, zt, Math.PI / 2);
         armchair(ctx, L + 260 * z, h - mB / 2 + 6 * zt, zt, Math.PI);
@@ -288,8 +290,8 @@ window.BL_ART = (() => {
     const b = (x, y, n, r = 8) => { const c = ballColour(n), st = striped(n);
       return `<circle cx="${x}" cy="${y}" r="${r}" fill="${st ? "#fffaf3" : c}" stroke="${O}" stroke-width="1.8"/>` + (n ? `<circle cx="${x}" cy="${y}" r="${r * 0.46}" fill="#fffaf3"/>` : ""); };
     if (i === 1) return `<svg viewBox="0 0 120 80">${felt}${b(40, 46, 0)}<path d="M40 46 L96 30" stroke="#fffaf3" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round"/>
-      <path d="M33 48 L14 54" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M33 48 L14 54" stroke="#f1dcb2" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="18" cy="62" r="6" fill="#ffd9c4" stroke="${O}" stroke-width="2"/><path d="M26 62 l-6 0 M24 58 l-4 4 4 4" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-160 22 62)"/></svg>`;
+      <g class="bl-how-cue"><path d="M33 48 L6 56.5" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M33 48 L6 56.5" stroke="#f1dcb2" stroke-width="2.6" stroke-linecap="round"/><path d="M33 48 L31 48.6" stroke="#6f9fd1" stroke-width="2.6"/></g>
+      <g class="bl-how-hand"><circle cx="60" cy="64" r="6.5" fill="#ffd9c4" stroke="${O}" stroke-width="2"/><path d="M70 61 L84 57" stroke="#fffaf3" stroke-width="2.4" stroke-linecap="round"/><path d="M84 57 l-4.4 -2.6 M84 57 l-3 3.8" stroke="#fffaf3" stroke-width="2.2" stroke-linecap="round"/></g></svg>`;
     if (i === 2) return `<svg viewBox="0 0 120 80">${felt}<circle cx="112" cy="8" r="9" fill="${PAL.pocket}" stroke="${O}" stroke-width="2"/>${b(36, 58, 0)}<path d="M44 54 L80 34" stroke="#fffaf3" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round"/>${b(88, 30, 3)}<path d="M94 24 L106 12" stroke="#ffe7a3" stroke-width="2.4" stroke-linecap="round"/></svg>`;
     return `<svg viewBox="0 0 120 80">${felt}<circle cx="8" cy="8" r="9" fill="${PAL.pocket}" stroke="${O}" stroke-width="2"/>${b(30, 40, 0, 8)}<path d="M30 40 m-12 0 a12 12 0 1 1 24 0" fill="none" stroke="#ffe7a3" stroke-width="2.4" stroke-linecap="round"/>
       <path d="M60 22 l6 -4 M60 58 l6 4" stroke="#fffaf3" stroke-width="2" stroke-linecap="round"/>${b(84, 40, 5)}${b(100, 30, 11)}</svg>`;

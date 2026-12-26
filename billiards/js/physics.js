@@ -83,7 +83,16 @@ window.BL_PHY = (() => {
       if (!b.on || b.sink) continue;
       const pk = captured(b);
       if (pk >= 0) { b.pk = pk; b.sink = 0.0001; ev.push({ t: "pot", n: b.n, pk, v: Math.hypot(b.vx, b.vy) }); continue; }
-      if (inMouth(b)) continue;
+      if (inMouth(b)) {
+        // a slow ball resting over a pocket's lip drops in (forgiving: it never sits half off the felt)
+        const off = b.x < r || b.x > T.W - r || b.y < r || b.y > T.H - r;
+        if (off && Math.hypot(b.vx, b.vy) < 70) {
+          let best = 0, bd = 1e9;
+          POCKETS.forEach((p, i) => { const d = Math.hypot(b.x - p.x, b.y - p.y); if (d < bd) { bd = d; best = i; } });
+          b.pk = best; b.sink = 0.0001; ev.push({ t: "pot", n: b.n, pk: best, v: 0 });
+        }
+        continue;
+      }
       let hit = 0;
       if (b.x < r) { b.x = r; if (b.vx < 0) { hit = -b.vx; b.vx = -b.vx * T.eRail; b.vy *= 1 - T.railFric; } }
       else if (b.x > T.W - r) { b.x = T.W - r; if (b.vx > 0) { hit = b.vx; b.vx = -b.vx * T.eRail; b.vy *= 1 - T.railFric; } }

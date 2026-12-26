@@ -72,6 +72,8 @@
     back: ["The cue ball wanted a peek. Back on its spot!", "No harm done, it's back.", "Pop! Back on the spot it goes."],
     oneLeft: ["Just the one left!", "Last ball. You've got this."],
     respot: ["That one goes back where it was.", "Wrong ball, no worries. It's back."],
+    tip: ["Tip: see the little ring at the end of the dots? Make its yellow line point at a pocket.", "Tip: a gentle pull is easier to aim. Take it slow!",
+      "Tip: aim at where the ring touches the ball, not the middle of the ball.", "Tip: no rush at all. Pull back, wiggle until the yellow line meets a pocket."],
     break: ["What a break!", "Crack! Lovely break."],
     joke: [
       "Why did the cue ball blush? It saw the 8 ball's spots.",
@@ -142,17 +144,17 @@
   function newClear(rack) {
     const balls = PHY.rack(rack);
     balls.unshift(PHY.ball(0, PHY.HEAD.x, PHY.HEAD.y));
-    G = { mode: "clear", rack, balls, shots: 0 };
+    G = { mode: "clear", rack, balls, shots: 0, dry: 0 };
   }
   function newTrick(i) {
     const L = LEVELS[i];
     const balls = [PHY.ball(0, L.cue[0], L.cue[1])];
     const start = { 0: L.cue.slice() };
     for (const [n, x, y, t] of L.balls) { const b = PHY.ball(n, x, y); b.t = !!t; balls.push(b); start[n] = [x, y]; }
-    G = { mode: "trick", lvl: i, balls, shots: 0, start };
+    G = { mode: "trick", lvl: i, balls, shots: 0, start, dry: 0 };
   }
   function restore(c) {
-    if (c.mode === "clear") G = { mode: "clear", rack: c.rack, balls: [], shots: c.shots };
+    if (c.mode === "clear") G = { mode: "clear", rack: c.rack, balls: [], shots: c.shots, dry: 0 };
     else { newTrick(c.lvl); G.shots = c.shots; for (const b of G.balls) b.on = false; }
     for (const [n, x, y] of c.balls) {
       let b = G.balls.find((q) => q.n === n);
@@ -311,7 +313,9 @@
     const good = G.mode === "clear" ? S.potted.length : S.potted.filter((n) => G.balls.find((q) => q.n === n).t).length;
     const done = G.mode === "clear" ? objLeft() === 0 : targetsLeft() === 0;
     if (done) { win(); return; }
+    G.dry = good ? 0 : G.dry + 1;
     if (S.cue) { SND.back(); cheer("back"); }
+    else if (G.dry === 3 || G.dry === 7) say(pick(LINES.tip));
     else if (G.mode === "trick" && back.length) say(pick(LINES.respot));
     else if (good >= 3) cheer("three");
     else if (good === 2) cheer("two");
@@ -421,23 +425,25 @@
   const sign = (text) => { $("sign").textContent = text; $("sign").classList.add("on"); };
   // the shape the parade balls make: a heart, upright on the screen whichever way the table lies
   function heartSpots(n) {
-    // n spots spaced evenly along the heart's outline, sized so the balls sit a little apart
-    const curve = [];
+    // n spots spaced evenly along the heart's outline (leaving its inward dip at the top clear, so no two balls crowd),
+    // the point at the bottom getting a ball of its own, and sized so the balls sit a little apart
+    const E = 0.56, curve = [];
     for (let i = 0; i <= 600; i++) {
-      const t = (i / 600) * Math.PI * 2;
+      const t = E + (i / 600) * (Math.PI * 2 - 2 * E);
       curve.push([16 * Math.pow(Math.sin(t), 3), 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)]);
     }
     const acc = [0];
     for (let i = 1; i < curve.length; i++) acc.push(acc[i - 1] + Math.hypot(curve[i][0] - curve[i - 1][0], curve[i][1] - curve[i - 1][1]));
-    const per = acc[acc.length - 1], k = (n * T.r * 2 * 1.45) / per, pts = [];
+    const per = acc[acc.length - 1], k = ((n - 1) * T.r * 2 * 1.4) / per, pts = [];
     for (let j = 0; j < n; j++) {
-      const want = (j / n) * per;
-      let i = 1; while (i < acc.length - 1 && acc[i] < want) i++;
+      const want = (j / (n - 1)) * per;
+      let i = 0; while (i < acc.length - 1 && acc[i] < want) i++;
       pts.push(curve[i]);
     }
     // upright on the screen, whichever way the table lies (+hy is up)
-    return pts.map(([hx, hy]) => (V.portrait ? [500 + (hy + 2.5) * k, 250 + hx * k] : [500 + hx * k, 250 - (hy + 2.5) * k]));
+    return pts.map(([hx, hy]) => (V.portrait ? [500 + (hy + 4) * k, 250 + hx * k] : [500 + hx * k, 250 - (hy + 4) * k]));
   }
+
   function win() {
     phase = "show"; aim.on = false;
     delete SAVE.cur; hud();
@@ -628,8 +634,14 @@
   $("shotsIcon").innerHTML = A.ICON_CUE; $("leftIcon").innerHTML = A.ICON_RACK; $("restartBtn").innerHTML = A.ICON_RESTART;
   $("orn").innerHTML = A.ORN;
   $("howCards").querySelectorAll("[data-how]").forEach((f) => { f.innerHTML = A.howto(+f.dataset.how); });
-  $("rack6").addEventListener("click", () => { SAVE.rack = 6; persist(); menu(); });
-  $("rack15").addEventListener("click", () => { SAVE.rack = 15; persist(); menu(); });
+  // the rack chips just pick (no new card): the rack behind the card changes to match
+  function setRack(n) {
+    SAVE.rack = n; persist();
+    $("rack6").setAttribute("aria-pressed", String(n === 6)); $("rack15").setAttribute("aria-pressed", String(n === 15));
+    newClear(n); G.preview = true; hud(); draw();
+  }
+  $("rack6").addEventListener("click", () => setRack(6));
+  $("rack15").addEventListener("click", () => setRack(15));
   $("clearBtn").addEventListener("click", () => startClear(SAVE.rack));
   $("trickBtn").addEventListener("click", levelsCard);
   $("levelsBack").addEventListener("click", menu);
@@ -691,6 +703,8 @@
       win(); return true;
     };
     window.__bl.startTrick = startTrick; window.__bl.startClear = startClear;
+    // aimAt: show the cue and the guide as if a finger were pulling back (for the picture captures)
+    window.__bl.aimAt = (deg, p) => { aim.on = p > 0; aim.id = "pose"; aim.dx = Math.cos(deg * Math.PI / 180); aim.dy = Math.sin(deg * Math.PI / 180); aim.p = p; draw(); return true; };
   }
 
   // ---------------- off we go ----------------
