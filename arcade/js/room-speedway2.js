@@ -352,7 +352,7 @@
       `<path d="M104,206 V172" ${S(2.6)}/><path d="M104,172 H124 V186 H104Z" fill="${WHITE}" ${S(2)}/><path d="M104,172 h5 v4.7 h-5z M114,172 h5 v4.7 h-5z M109,176.7 h5 v4.7 h-5z M119,176.7 h5 v4.7 h-5z M104,181.4 h5 v4.6 h-5z M114,181.4 h5 v4.6 h-5z" fill="${INK}"/>` +
       `<path d="M38,104 c0,-8 10,-10 14,-5 c3,-8 16,-6 16,2 c6,0 7,8 1,8 h-28 c-6,0 -7,-5 -3,-5z" fill="${WHITE}" ${S(2)}/>`;
     // the door itself, rolled most of the way up
-    s += `<rect x="20" y="68" width="112" height="46" fill="#b7c1ce" ${S(2.2)}/><path d="M20,80 H132 M20,92 H132 M20,104 H132" stroke="${INK}" stroke-width="1.8" opacity=".55"/><rect x="66" y="108" width="20" height="6" rx="3" fill="#887f85" ${S(1.6)}/>`;
+    s += `<rect x="20" y="68" width="112" height="46" fill="#b7c1ce" ${S(2.2)}/><path d="M20,80 H132 M20,92 H132 M20,104 H132" stroke="${INK}" stroke-width="1.8" opacity=".55"/><path d="M21,82.4 H131 M21,94.4 H131 M21,106.4 H131 M21,70.4 H131" stroke="#e4eaf0" stroke-width="1.4" opacity=".8"/><rect x="20" y="111" width="112" height="3.4" fill="#4a4a48"/><rect x="66" y="108" width="20" height="6" rx="3" fill="#887f85" ${S(1.6)}/>`;
     // bunting over the door
     const fl = [pt.body, "#d7c186", "#98b9d3", "#de9bad", "#8cbc9d"];
     s += `<path d="M8,48 Q76,70 144,48" fill="none" ${S(2)}/><circle cx="8" cy="48" r="3" fill="#c9a050" ${S(1.3)}/><circle cx="144" cy="48" r="3" fill="#c9a050" ${S(1.3)}/>`;
@@ -471,8 +471,11 @@
       `<path d="M162,64 H180 L178,78 H164Z" fill="#b87048" ${S(1.5)}/>` + cluster(171, 60, 8, 11, 7, 1) +
       `<path d="M214,66 H230 L228,78 H216Z" fill="#c98a5e" ${S(1.5)}/>` + R.refined.ivy({ x: 220, y: 70, len: 40 }) + R.refined.ivy({ x: 226, y: 70, len: 26, dir: -1 }) +
       R.refined.lightShaft({ win: { x: 154, y: -30, w: 84, h: 100 }, patch: { x: 236, y: 420, w: 120, h: 40, skew: -20 }, reduced: !live, drift: 5, shaft: .18, glow: .08 }) +
-      `<rect x="286" y="-6" width="62" height="74" rx="3" fill="#8a5a3a" ${S(2)}/><rect x="293" y="1" width="48" height="60" fill="#efe4cc" ${S(1.4)}/>` +
-      `<circle cx="317" cy="22" r="9" fill="#d4a843" ${S(1.4)}/><path d="M295,50 C306,40 326,46 339,38 V59 H295Z" fill="#7d8f55" ${S(1.3)}/><path d="M296,54 C308,47 326,52 338,46" fill="none" stroke="#4a4a48" stroke-width="3"/>` +
+      `<path d="M296,-5 L317,-20 L338,-5" fill="none" stroke="#4a4a48" stroke-width="1.3"/><circle cx="317" cy="-20" r="2.2" fill="#a9b3bb" ${S(1)}/><rect x="286" y="-6" width="62" height="74" rx="3" fill="#8a5a3a" ${S(2)}/><rect x="290" y="-2" width="54" height="66" fill="#f5ecd6" ${S(1)}/><rect x="295" y="3" width="44" height="56" fill="#cfe3e6" ${S(1.2)}/>` +
+      `` + Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${(317 + Math.cos(a) * 9).toFixed(1)},${(20 + Math.sin(a) * 9).toFixed(1)} L${(317 + Math.cos(a) * 12.5).toFixed(1)},${(20 + Math.sin(a) * 12.5).toFixed(1)}" stroke="#d4a843" stroke-width="1.6" stroke-linecap="round"/>`; }).join("") +
+      `<circle cx="317" cy="20" r="6.4" fill="#d4a843" ${S(1.2)}/><path d="M295,44 Q312,32 339,40 V59 H295Z" fill="#a9bf94"/>` + leafTree(331, 41, .55, 2) +
+      `<path d="M300,46 V36" stroke="#5a3e2a" stroke-width="1"/><path d="M300,36 h6 v4 h-6Z" fill="#fffdf8" stroke="#5a3e2a" stroke-width=".8"/><path d="M300,36 h2 v2 h-2Z M304,36 h2 v2 h-2Z M302,38 h2 v2 h-2Z" fill="#4a4a48"/>` +
+      `<path d="M295,50 C306,40 326,46 339,38 V59 H295Z" fill="#7d8f55" ${S(1.3)}/><path d="M296,54 C308,47 326,52 338,46" fill="none" stroke="#4a4a48" stroke-width="3"/>` +
       R.refined.dimCorner({ side: "left", w: 70, foot: 30, h: 980, top: -420 }) +
       // a peg rail with the wash things hung up: a big yellow sponge and a soft chamois for the shine
       `<g transform="translate(30 34)">` +
