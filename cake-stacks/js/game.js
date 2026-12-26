@@ -143,7 +143,8 @@
         else if (C === n + 1 && R > 0 && R <= n) k = n + R - 1;
         else if (R === n + 1 && C > 0 && C <= n) k = 2 * n + C - 1;
         else if (C === 0 && R > 0 && R <= n) k = 3 * n + R - 1;
-        el.className = "clue" + (k >= 0 ? " " + SIDES[Math.floor(k / n)] : "");
+        const corner = k < 0 ? (R === 0 ? (C === 0 ? 0 : 1) : (C === 0 ? 2 : 3)) : -1;   // the counter's corners hold little props
+        el.className = "clue" + (k >= 0 ? " " + SIDES[Math.floor(k / n)] : " corner c" + corner);
         if (k >= 0) { clueEls[k] = el; el.dataset.k = k; }
       }
       el.style.gridArea = `${R + 1} / ${C + 1}`;
