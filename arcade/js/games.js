@@ -42,6 +42,7 @@ window.ARCADE_ADDED = {
   // Toot Toot Rally: not in ARCADE_GAMES yet (website town only, at the Speedway; the app gets it in its first update).
   // The town's notice board announces it from this date (town.js SPEED).
   "racer": "2026-12-25",
+  "billiards": "2026-12-26",
 };
 
 // UPDATED: a big update to a game players already know (Jaime, 2026-12-25: "almost as big as a new game").
@@ -93,7 +94,7 @@ window.ARCADE_KIND = {
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
   "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
   "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "roly-poly-lanes": "Bowling", "teeny-golf": "Mini golf", "little-pinball": "Pinball", "bonk-a-clown": "Knockdown booth",
-  "spot-of-tea": "Spot the difference", "the-usual": "Find the twin", "mole-pop": "Pop-up tapping",
+  "spot-of-tea": "Spot the difference", "the-usual": "Find the twin", "mole-pop": "Pop-up tapping", "billiards": "Billiards",
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -106,6 +107,7 @@ window.ARCADE_PLACE = {
   "beetle-match": "windmill",   // Jaime's "windmill section" idea for beetles
   "teeny-golf": "windmill",   // a windmill is the classic mini golf hole
   "mole-pop": "windmill",   // Jaime, 2026-12-25: the moles pop up in a garden by the windmill
+  "billiards": "cottage",   // Pocket Parlour: a billiards table in Pepper's parlour
   "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
   "patchwork-sums": "booknook", "kakuro": "booknook",
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
@@ -176,6 +178,7 @@ window.ARCADE_ORDER = [
   "spider-solitaire",
   "chess-pals",
   "dress-up",
+  "billiards",
   "bath-time",
   "lantern-festival",
   "big-top-meadow",
@@ -632,6 +635,13 @@ window.ARCADE_GAMES = [
   { id: "mole-pop", name: "Mole Pop", url: "/mole-pop/", img: "img/mole-pop.jpg", blurb: "Moles keep popping up in the garden by the windmill: tap them before they duck, and leave Daisy be.", color: "#fde4d6", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("molepop.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
       return { stats: [b && `Best ${b.toLocaleString("en")}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
+  // Pocket Parlour (billiards; built 2026-12-26, launched 2026-12-27 on Jaime's yes). A cozy billiards table
+  // in Pepper's parlour: Clear the table (a little rack of 6 or the full 15) and twelve trick shots. Pepper hosts and is the cover
+  // buddy, with a cue held upright. Saves in billiards.v1: best = { r6, r15: fewest shots }, stars[shot id] = 1..3, cur = the table in progress.
+  { id: "billiards", name: "Pocket Parlour", url: "/billiards/", img: "img/billiards.jpg", blurb: "Pull back, let go and clear the table at your own pace in Pepper's cozy parlour, or try a dozen gentle trick shots.", color: "#e9d6c0", tags: ["cozy", "action"],
+    read: (s) => { const d = s.json("billiards.v1"), st = d && d.stars && typeof d.stars === "object" ? s.vals(d.stars).filter((v) => v === 1 || v === 2 || v === 3).length : 0;
+      const b = d && d.best && typeof d.best === "object" ? d.best.r15 : 0;
+      return { stats: [typeof b === "number" && b > 0 && `Best ${b} shots`, st && `${st} trick shot${st === 1 ? "" : "s"}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
     read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],
