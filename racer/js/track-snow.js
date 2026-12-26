@@ -62,7 +62,7 @@
   zone(at.down, at.arch, "down"); zone(at.arch, at.lake, "arch"); zone(at.lake, at.shore, "lake"); zone(at.shore, at.viaduct, "shore");
   zone(at.viaduct, at.climb, "viaduct"); zone(at.climb, at.spiral, "climb"); zone(at.spiral, at.top, "spiral"); zone(at.top, at.sled, "top");
   zone(at.sled, at.descent, "sled"); zone(at.descent, at.home, "descent"); zone(at.home, N, "home");
-  // (round 2) THE MARKET SQUARE is paved in old mossy cobbles, a dusting of snow in the joints (a road-surface variant
+  // THE MARKET SQUARE is paved in frosty cobbles, snow packed in the joints (r3-d: no moss; a road-surface variant
   // for these segments only: js/scenery-snow.js draws it)
   range(at.square + 6, at.down - 24, (s) => { s.cobble = true; });
   // the ice: full on the lake, easing in and out at the shores
