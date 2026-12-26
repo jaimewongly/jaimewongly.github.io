@@ -1151,7 +1151,45 @@ window.DESSERT = (() => {
   // (heights in world units from the ground: the old panel's px from its foot x 3.83)
   const CKU = 2300 / 600, CKH = (y) => (800 - y) * CKU;
   const hh = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
-  const CAKEW = { kinds: ["cake0", "cake1", "cake2"], W: 2300, h: CKH(30), d: 260, style: "cake", gap: 8, every: 0, inset: 900,
+  const CAKEW = {
+    // (r3-d3) the cake's detail, at a scale that never streaks: thin layer lines along each layer's edges, round crumb
+    // holes and berry bits, short sprinkles: round or short marks placed IN the piece, sized by its middle (never stretched)
+    // (r3-d3: Jaime: up close the cakes were "a wall of brown") the piped borders are back as ropes of round cream
+    // swirls like the old art: how many swirls a piece is set by how long the piece is ON SCREEN, so they always
+    // overlap into one rope, each one round (sized by the wall's height there), never squeezed or stretched
+    rope(g, q, y, r, u1, u2, col, lw) {
+      const a = q(0, CKH(y)), b = q(1, CKH(y)), len = Math.hypot(b[0] - a[0], b[1] - a[1]), rm = r * CKU * Math.max(u1, u2);
+      if (rm < 1.2) return;
+      const n = Math.min(70, Math.max(1, Math.ceil(len / (rm * 1.3))));
+      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, [x, yy] = q(t, CKH(y)), rr = r * CKU * lerp(u1, u2, t);
+        g.beginPath(); g.arc(x, yy, rr, 0, Math.PI * 2); g.fillStyle = col; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+        if (rr > 4) { g.beginPath(); g.arc(x + rr * 0.08, yy + rr * 0.05, rr * 0.5, 0.4, Math.PI * 1.7); g.strokeStyle = "rgba(160,100,90,.5)"; g.lineWidth = Math.max(0.7, lw * 0.7); g.stroke(); } }
+    },
+    cherries(g, sp, q, u1, u2, T, lw) {   // cherries sat on the upper rope and along the top, round, sized by height
+      for (const [y, ry, m] of [[524, 24, 2], [31, 26, 3]]) { const a = q(0, CKH(y)), b = q(1, CKH(y)), len = Math.abs(b[0] - a[0]), rm = ry * CKU * Math.max(u1, u2), n = Math.max(1, Math.min(6, Math.round(len / (rm * 6))));
+        if (n === 1 && sp._seg % m) continue;
+        for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, [x, yy] = q(t, CKH(y)), r = ry * CKU * lerp(u1, u2, t); if (r < 1.2) continue;
+          g.beginPath(); g.arc(x, yy, r, 0, Math.PI * 2); g.fillStyle = T.berry; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+          if (r > 4) { g.beginPath(); g.arc(x - r * 0.35, yy - r * 0.35, r * 0.25, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); } } }
+    },
+    drips(g, sp, q, u1, u2, T, lw) {   // frosting drips hanging from the top, each one round-ended and sized by height (never by the piece's width)
+      const a = q(0, CKH(66)), b = q(1, CKH(66)), len = Math.abs(b[0] - a[0]), rm = 34 * CKU * Math.max(u1, u2), n = Math.max(1, Math.min(8, Math.round(len / (rm * 3.2))));
+      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, [x, y] = q(t, CKH(66)), r = 34 * CKU * lerp(u1, u2, t), l = r * [2.6, 1.3, 3.4, 1.8, 2.9, 1.2, 2.2][(sp._seg * 3 + k) % 7]; if (r < 1) continue;
+        g.beginPath(); g.moveTo(x - r, y - 1); g.lineTo(x - r, y + l - r); g.arc(x, y + l - r, r, Math.PI, 0, true); g.lineTo(x + r, y - 1); g.closePath(); g.fillStyle = T.top; g.fill();
+        if (r > 2.5) { g.beginPath(); g.moveTo(x - r, y + 1); g.lineTo(x - r, y + l - r); g.arc(x, y + l - r, r, Math.PI, 0, true); g.lineTo(x + r, y + 1); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); } }
+    },
+    detail(g, sp, q, um, lw, T) {
+      const n = sp._seg, e = 0.004;
+      g.strokeStyle = "rgba(90,50,40,.42)"; g.lineWidth = Math.max(0.8, 5 * um);
+      for (let y = 150; y < 800; y += 200) for (const o of [0, 54]) { const a = q(-e, CKH(y + o)), b = q(1 + e, CKH(y + o)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+      const r0 = (r) => r * CKU * um;
+      for (let k = 0; k < 16; k++) { const t = hh(n * 13 + k), h = CKH(90 + hh(n * 17 + k * 3) * 660), [x, y] = q(t, h), r = r0(4 + 7 * hh(n + k * 7)); if (r < 0.8) continue;
+        g.beginPath(); g.ellipse(x, y, r, r * 0.7, 0, 0, Math.PI * 2); g.fillStyle = k % 4 ? "rgba(90,50,40,.22)" : "rgba(255,255,255,.4)"; g.fill(); }
+      const SPR = ["#ff7fa8", "#7fd0ff", "#ffd86b", "#9be38d", "#c49bff"];
+      for (let k = 0; k < 6; k++) { const t = hh(n * 29 + k * 5), h = CKH(120 + hh(n * 31 + k) * 600), [x, y] = q(t, h), l = r0(12), a = hh(n * 7 + k * 11) * Math.PI; if (l < 1) continue;
+        g.strokeStyle = SPR[(n + k) % 5]; g.lineWidth = Math.max(0.8, l * 0.45); g.beginPath(); g.moveTo(x - Math.cos(a) * l, y - Math.sin(a) * l); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    },
+    kinds: ["cake0", "cake1", "cake2"], W: 2300, h: CKH(30), d: 260, style: "cake", gap: 8, every: 0, inset: 900,
     face: TIERS.map((T) => T.s[0]), top: TIERS.map((T) => T.top),
     tex(g, st, sp, P, u1, u2, h1) {
       const T = TIERS[sp._v || 0], q = (t, h) => P(t, h), e = st._e || 0, band = (ha, hb, col) => { const a = q(-e, ha), b = q(1 + e, ha), c = q(1 + e, hb), d = q(-e, hb);   // (a hair wider than the piece: no seams)
@@ -1163,12 +1201,14 @@ window.DESSERT = (() => {
       if (flat) {
         for (let y = 150; y < 800; y += 200) { band(CKH(y + 40), CKH(y), T.c); band(CKH(y + 54), CKH(y + 40), T.s[1]); }
         const lw0 = Math.max(0.8, 5 * um);
-        for (const [y, r] of [[560, 30], [780, 26]]) { band(CKH(y + r), CKH(y - r), T.c === CREAM ? CREAM : PINKL);
-          for (const hy of [CKH(y + r), CKH(y - r)]) { const a2 = q(-e, hy), b2 = q(1 + e, hy); g.beginPath(); g.moveTo(a2[0], a2[1]); g.lineTo(b2[0], b2[1]); g.strokeStyle = O; g.lineWidth = lw0; g.stroke(); } }
-        band(CKH(30), CKH(66), T.top); return;
+        CAKEW.detail(g, sp, q, um, lw0, T);
+        for (const [y, r] of [[560, 30], [780, 26]]) { band(CKH(y + r * 0.6), CKH(y - r * 0.6), T.c === CREAM ? CREAM : PINKL); CAKEW.rope(g, q, y, r, u1, u2, T.c === CREAM ? CREAM : PINKL, lw0); }
+        CAKEW.cherries(g, sp, q, u1, u2, T, lw0);
+        band(CKH(30), CKH(66), T.top); CAKEW.drips(g, sp, q, u1, u2, T, lw0); return;
       }
       for (let y = 150; y < 800; y += 200) { band(CKH(y + 40), CKH(y), T.c); if (big) band(CKH(y + 8), CKH(y), "rgba(255,255,255,.35)"); band(CKH(y + 54), CKH(y + 40), T.s[1]); }
       const lw = Math.max(0.8, 5 * um), r1 = (r) => r * CKU * um;
+      if (big) CAKEW.detail(g, sp, q, um, lw, T);
       if (big) {   // the jam seeping down from a cream layer, now and then
         for (let y = 150; y < 800; y += 200) if (hh(sp._seg * 3 + y) < 0.35) { const t = 0.3 + 0.4 * hh(sp._seg + y), [x, yy] = q(t, CKH(y + 38)), r = r1(10), l = r1(20 + 30 * hh(sp._seg * 7 + y)); g.beginPath(); g.moveTo(x - r, yy); g.quadraticCurveTo(x, yy + l * 2, x + r, yy); g.closePath(); g.fillStyle = T.berry; g.fill(); }
         // the crumb
@@ -1178,18 +1218,12 @@ window.DESSERT = (() => {
       // only where the piece is wide enough on screen for a round swirl (no squeezed ovals where the wall turns away)
       const wpx = Math.abs(q(1, 0)[0] - q(0, 0)[0]);
       for (const [y, r] of [[560, 30], [780, 26]]) {
-        band(CKH(y + r), CKH(y - r), T.c === CREAM ? CREAM : PINKL);
-        for (const hy of [CKH(y + r), CKH(y - r)]) { const a2 = q(-e, hy), b2 = q(1 + e, hy); g.beginPath(); g.moveTo(a2[0], a2[1]); g.lineTo(b2[0], b2[1]); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
-        const [x, yy] = q(0.5, CKH(y)), rr0 = r1(r) * 0.9;
-        if (rr0 > 3 && wpx > rr0 * 2.2) { g.beginPath(); g.arc(x, yy, rr0 * 0.55, 0, Math.PI * 1.5); g.strokeStyle = "rgba(160,100,90,.45)"; g.lineWidth = Math.max(0.8, 4 * um); g.stroke(); }
+        band(CKH(y + r * 0.6), CKH(y - r * 0.6), T.c === CREAM ? CREAM : PINKL); CAKEW.rope(g, q, y, r, u1, u2, T.c === CREAM ? CREAM : PINKL, lw);
       }
-      if (sp._seg % 2 === 0) { const [x, y] = q(0.5, CKH(524)), r = r1(24); if (r > 1.2) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = T.berry; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); } }
+      CAKEW.cherries(g, sp, q, u1, u2, T, lw);
       // the frosting over the top, one drip a piece (longer and shorter in turn)
       band(CKH(30), CKH(66), T.top);
-      const dd = [90, 40, 120, 60, 100, 44, 80][sp._seg % 7], [x, y] = q(0.5, CKH(66)), [x2] = q(0.95, CKH(66)), r = Math.abs(x2 - x) * 0.6, l = r1(dd * 1.5);
-      g.beginPath(); g.moveTo(x - r, y - 1); g.lineTo(x - r, y + l * 0.5); g.quadraticCurveTo(x - r, y + l, x, y + l); g.quadraticCurveTo(x + r, y + l, x + r, y + l * 0.5); g.lineTo(x + r, y - 1); g.closePath(); g.fillStyle = T.top; g.fill();
-      if (big) { g.strokeStyle = O; g.lineWidth = lw; g.beginPath(); g.moveTo(x - r, y); g.lineTo(x - r, y + l * 0.5); g.quadraticCurveTo(x - r, y + l, x, y + l); g.quadraticCurveTo(x + r, y + l, x + r, y + l * 0.5); g.lineTo(x + r, y); g.stroke(); }
-      if (sp._seg % 3 === 0) { const [bx, by] = q(0.3, CKH(31)), r = r1(26); if (r > 1.5) { g.beginPath(); g.arc(bx, by, r, 0, Math.PI * 2); g.fillStyle = T.berry; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); } }
+      CAKEW.drips(g, sp, q, u1, u2, T, lw);
     } };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;

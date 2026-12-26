@@ -99,6 +99,11 @@ window.TRACK = (() => {
   const STREAM = [1054, 1074];
   for (let i = STREAM[0]; i < STREAM[1]; i++) { segs[i].stream = i === STREAM[0] ? 1 : i === STREAM[1] - 1 ? 3 : 2; segs[i].sprites = segs[i].sprites.filter((sp) => sp.wide || /^chev/.test(sp.kind)); }
   for (const i of [STREAM[0], STREAM[0] + 6, STREAM[1] - 7, STREAM[1] - 1]) { S(i, "gpar", -1.32); S(i, "gpar", 1.32); }
+  // (r3-d3: Jaime: where the bridge met the wall it looked offset and you couldn't tell the bridge was ending) the
+  // parapet's wing walls now splay out from each end of the bridge to the line of the garden wall, a lamp pier where
+  // they meet it, so the run reads: hedge / wall, a pier, the wing, the bridge's end pier, over the stream, and back
+  for (const i of [STREAM[0] - 4, STREAM[1]]) segs[i].sprites = segs[i].sprites.filter((sp) => sp.kind !== "gwall");
+  for (const sd of [-1, 1]) for (const [i, x, kink] of [[STREAM[0] - 8, 2.25], [STREAM[0] - 4, 1.9, 1], [STREAM[1] + 2, 1.8, 1], [STREAM[1] + 5, 2.25]]) S(i, "gpar", sd * x, kink ? { kink: 1 } : null);
   S(1064, "gmill", -4.6, { seg: 1064 });
   // THE GOLDEN FOUNTAINS by the greenhouse hairpin and the wiggle
   S(1490, "gfount", 3.7, { seg: 1490 }); S(1300, "gfount", -3.6, { seg: 1300 }); S(1780, "gfount", -3.5, { seg: 1780 });
