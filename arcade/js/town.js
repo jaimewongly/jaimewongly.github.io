@@ -173,7 +173,6 @@
   const buzz = (k) => { try { if (window.cozyHaptic) window.cozyHaptic(k); } catch (x) { /* fine */ } };
   // the town's sounds (js/town-sound.js): each place its own, soft UI sounds; it follows the town's sound switch
   const snd = (k) => { try { if (window.TOWN_SOUND) window.TOWN_SOUND.play(k); } catch (x) { /* sound is a nice-to-have */ } };
-  const verb = () => (matchMedia("(hover: hover) and (pointer: fine)").matches ? "click" : "tap");   // a touch iPad taps
   let open = null;   // the place picked on desktop: its sign goes pink and it sits lit in a pale spotlight
   let view = null;   // what the map was last drawn with: { layout, viewBox, aspect }
   function counts() { const c = {}; T.ORDER.forEach((id) => { c[id] = places[id].length; }); return c; }
@@ -181,11 +180,11 @@
     const r = T.taps(layout, pick, counts());
     // the museum is not a place with games; its tap opens museum.html
     const m = T.museumTap ? T.museumTap(layout) : null, sp = T.speedwayTap ? T.speedwayTap(layout) : null;
-    const gr = T.garageTap ? T.garageTap(layout) : null;   // the Garage beside the Speedway: its room, in one tap
+    const gr = T.garageTap ? T.garageTap(layout) : null;   // the door badge on the Speedway's sign: the Garage room, in one tap
     return `<g class="taps">${T.ORDER.map((id) => {
       const p = T.PLACES[id], [x, y, w, h] = r[id], n = id === "clock" ? "" : `, ${places[id].length} games`;
       return `<rect class="tap" data-place="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="16" role="button" tabindex="0" aria-label="${esc(p.name)}: ${esc(p.sub)}${n}"/>`;
-    }).join("")}${m ? `<rect class="tap" data-museum x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.MUSEUM.name)}: ${esc(T.MUSEUM.sub)}"/>` : ""}${sp ? `<rect class="tap" data-speedway x="${sp[0]}" y="${sp[1]}" width="${sp[2]}" height="${sp[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.SPEEDWAY.name)}: play ${esc(T.SPEEDWAY.game)}, the kart racing game${played(SPEED) ? "" : ", new"}"/>` : ""}${gr ? `<rect class="tap" data-garage x="${gr[0]}" y="${gr[1]}" width="${gr[2]}" height="${gr[3]}" rx="12" role="button" tabindex="0" aria-label="The Garage: go inside"/>` : ""}</g>`;
+    }).join("")}${m ? `<rect class="tap" data-museum x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.MUSEUM.name)}: ${esc(T.MUSEUM.sub)}"/>` : ""}${sp ? `<rect class="tap" data-speedway x="${sp[0]}" y="${sp[1]}" width="${sp[2]}" height="${sp[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.SPEEDWAY.name)}: play ${esc(T.SPEEDWAY.game)}, the kart racing game${played(SPEED) ? "" : ", new"}"/>` : ""}${gr ? `<rect class="tap" data-garage x="${gr[0]}" y="${gr[1]}" width="${gr[2]}" height="${gr[3]}" rx="24" role="button" tabindex="0" aria-label="Go inside: The Garage"/>` : ""}</g>`;
   }
   // the phone town's scale: full width if the Harbour's sign (y 612) fits above the bar, else smaller down to SMIN.
   // Uses the height at load (and at each width change), not every Safari toolbar wobble while scrolling.
@@ -264,7 +263,6 @@
   const X = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6,6 L18,18 M18,6 L6,18" stroke="#7a4e32" stroke-width="3" stroke-linecap="round"/></svg>`;
   const CHECK = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5,12 L10,17 L19,7" fill="none" stroke="#7a4e32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const BRUSH = (px) => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><path d="M14,4 L20,10 L11,19 L5,13Z" fill="#bfe7e4" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><path d="M5,13 L3,21 L11,19" fill="#ffe08a" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>`;
-  const nextStop = (id) => { const i = T.ORDER.indexOf(id); for (let k = 1; k <= T.ORDER.length; k++) { const n = T.ORDER[(i + k) % T.ORDER.length]; if (n !== "clock" && places[n].length) return n; } return null; };
 
   // the rooms (room.html?b=<place>): a place with a room offers "Go inside" above its games (rooms-all wiring, 2026-12-26)
   const ROOMS = { cottage: "My Room", castle: "Treasure Hall", booknook: "Reading Corner", station: "Waiting Room", bakery: "The Bakery",
@@ -275,17 +273,33 @@
   const ROOM_ID = { cottage: "cottage2", castle: "castle2", booknook: "booknook2", station: "station2", bakery: "bakery2", harbour: "harbour2",
     fair: "fair2", observatory: "observatory2", windmill: "conservatory", speedway: "speedway2" };
   // (Jaime 2026-12-27: most people come to play, so going inside must not get in the way) a place's room is one card
-  // at the END of its game grid, the size of a game tile but clearly not a game: an arched doorway looking into the
-  // room (a picture of it, img/rooms/<room>.jpg), on a soft accent, "Go inside" and the room's name
-  const roomCard = (id) => (ROOMS[id] ? `<li class="t room"><a href="room.html?b=${ROOM_ID[id] || id}" data-room="${ROOM_ID[id] || id}" aria-label="Go inside: ${esc(ROOMS[id])}">` +
-    `<span class="door"><img src="img/rooms/${ROOM_ID[id] || id}.jpg?v=1" alt="" loading="lazy" decoding="async" width="240" height="240"></span>` +
-    `<b>Go inside</b><i>${esc(ROOMS[id])}</i></a></li>` : "");
+  // at the END of its game grid: a drawn wooden door, with no game-tile frame, over exactly the same text band as a
+  // game tile ("Go inside" and the room's name). (Round 3, Jaime picked the simple one: "with the other tiles having so
+  // much going on, it's actually nicer for the door to be a bit simpler") A closed arched door with a round glowing
+  // window, light under it and a mat, drawn to fill the whole picture area so door + text = a game tile's height.
+  const DI = "#7a4e32", WD = "#c48e58", WD2 = "#a8754a", WD3 = "#9a6a44", BR = "#e0b552", GLOW = "#ffe08a";
+  // a round-topped arch: straight sides, an elliptical top ry tall (wide doors stay low and friendly)
+  const ARCH = (x0, x1, top, bot, ry) => { const r = (x1 - x0) / 2; return `M${x0},${bot} V${top + ry} A${r},${ry} 0 0 1 ${x1},${top + ry} V${bot}Z`; };
+  function doorArt(rid) {
+    const id = "dc-" + rid, leaf = ARCH(26, 134, 10, 85, 30), pane = (x) => `<rect x="${x}" y="58" width="32" height="20" rx="2.5" fill="none" stroke="${WD3}" stroke-width="1.5"/>`;
+    return `<svg viewBox="0 0 160 88" preserveAspectRatio="xMidYMax meet" aria-hidden="true">` +
+      `<path d="${ARCH(14, 146, 1.5, 85, 38)}" fill="${WD2}" stroke="${DI}" stroke-width="2.2" stroke-linejoin="round"/>` +
+      `<path d="${leaf}" fill="${WD}" stroke="${DI}" stroke-width="2"/>` +
+      `<clipPath id="${id}"><path d="${leaf}"/></clipPath><g clip-path="url(#${id})"><path d="M44,8 V86 M62,8 V86 M98,8 V86 M116,8 V86" stroke="${WD3}" stroke-width="1.4"/></g>` +
+      `<path d="M80,11 V85" stroke="${DI}" stroke-width="1.8"/>` +
+      `<circle cx="80" cy="32" r="15" fill="${GLOW}" stroke="${DI}" stroke-width="1.9"/><path d="M80,17 V47 M65,32 H95" stroke="${WD2}" stroke-width="2.2"/>` +
+      pane(38) + pane(90) +
+      `<circle cx="73" cy="64" r="3.2" fill="${BR}" stroke="${DI}" stroke-width="1.5"/><circle cx="87" cy="64" r="3.2" fill="${BR}" stroke="${DI}" stroke-width="1.5"/>` +
+      `<path d="M28,82.6 H132" stroke="${GLOW}" stroke-width="2.6"/><path d="M48,85 H112 L107,87.5 H53Z" fill="#c9a25a" stroke="${DI}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+  }
+  const roomCard = (id) => { if (!ROOMS[id]) return ""; const rid = ROOM_ID[id] || id;
+    return `<li class="t room"><a href="room.html?b=${rid}" data-room="${rid}" aria-label="Go inside: ${esc(ROOMS[id])}"><span class="door">${doorArt(rid)}</span>` +
+      `<b>Go inside</b><i>${esc(ROOMS[id])}</i></a></li>`; };
   function placeBody(id) {
     if (id === "clock") return favBody();
     const p = T.PLACES[id], list = places[id];
-    const hop = nextStop(id);
     return `<div class="sh">${T.icon(id, pick[id], 52, 52)}<div><h2 id="sheet-h">${esc(p.name)}</h2><p>${list.length} games · ${esc(p.sub)}</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
-      <ul class="grid">${list.map(tile).join("")}${roomCard(id)}${wide() && hop ? `<li class="t hop"><button type="button" data-place="${hop}">${T.icon(hop, pick[hop], 44, 40)}<b>Next stop: ${esc(T.PLACES[hop].name)}</b><small>or ${verb()} any place on the map</small></button></li>` : ""}</ul>`;
+      <ul class="grid">${list.map(tile).join("")}${roomCard(id)}</ul>`;
   }
   function favBody() {
     const list = favGames();
