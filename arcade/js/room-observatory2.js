@@ -281,8 +281,11 @@
     { id: "plum", name: "Plum", a: "#a8879c", b: "#8a6a80" }, { id: "copper", name: "Copper", a: "#b87048", b: "#9e5c38" },
   ];
   const CHAIRS = [
-    { id: "arm", name: "Armchair", a: "#c98478", b: "#ad6a5f" }, { id: "rocker", name: "Rocking Chair", a: "#c48e58", b: "#8a5a3a" },
-    { id: "lounge", name: "Stargazing Lounger", a: "#a8879c", b: "#8a6a80" }, { id: "bean", name: "Beanbag", a: "#7d8f55", b: "#687a44" }, { id: "wing", name: "Wingback", a: "#4f6688", b: "#3e5374" },
+    { id: "arm", name: "Midnight Velvet", uph: true, kind: "tufted", base: "#2f3d5c", a: "#24304a", arm: "#3e4e72", pipe: "#c4a066" },
+    { id: "wing", name: "Starry Wingback", uph: true, kind: "stars", base: "#34466a", a: "#d4a843", b: "#e6d8b8", arm: "#45597e", pipe: "#d4a843" },
+    { id: "rose", name: "Dusty Rose Velvet", uph: true, kind: "tufted", base: "#b8766c", a: "#9a5e56", arm: "#c98478", pipe: "#efe4cc" },
+    { id: "rocker", name: "Rocking Chair", a: "#c48e58", b: "#8a5a3a" },
+    { id: "lounge", name: "Stargazing Lounger", a: "#a8879c", b: "#8a6a80" }, { id: "bean", name: "Beanbag", a: "#7d8f55", b: "#687a44" },
   ];
   const RUGS = [
     { id: "moon", name: "Crescent Moon" }, { id: "round", name: "Round Planet" }, { id: "star", name: "Big Star" },
@@ -359,12 +362,67 @@
       `<path d="M${x - 50},${y - 128} C${x - 50},${y - 146} ${x + 50},${y - 146} ${x + 50},${y - 128} V${y - 50} H${x - 50}Z" fill="${o.a}" ${S(1.6)}/>` +
       `<path d="M${x - 36},${y - 126} V${y - 56} M${x - 12},${y - 132} V${y - 56} M${x + 12},${y - 132} V${y - 56} M${x + 36},${y - 126} V${y - 56}" stroke="${o.b}" stroke-width="3"/>` +
       `<rect x="${x - 58}" y="${y - 58}" width="116" height="16" rx="6" fill="#efe4cc" ${S(1.8)}/>`;
-    const wing = o.id === "wing";
-    return `<rect x="${x - 54}" y="${y - 8}" width="10" height="12" rx="3" fill="#8a5a3a" ${S(1.6)}/><rect x="${x + 44}" y="${y - 8}" width="10" height="12" rx="3" fill="#8a5a3a" ${S(1.6)}/>` +
-      `<path d="M${x - 48},${y - 48} V${wing ? y - 136 : y - 124} C${x - 48},${y - 150} ${x + 48},${y - 150} ${x + 48},${wing ? y - 136 : y - 124} V${y - 48}Z" fill="${o.a}" ${S(1.7)}/>` +
-      (wing ? `<path d="M${x - 48},${y - 128} C${x - 74},${y - 128} ${x - 74},${y - 84} ${x - 60},${y - 60} M${x + 48},${y - 128} C${x + 74},${y - 128} ${x + 74},${y - 84} ${x + 60},${y - 60}" fill="${o.a}" ${S(1.6)}/>` : "") +
-      `<rect x="${x - 56}" y="${y - 60}" width="112" height="52" rx="12" fill="${o.a}" ${S(1.7)}/><rect x="${x - 42}" y="${y - 62}" width="84" height="18" rx="8" fill="${o.b}" ${S(1.8)}/>` +
-      `<path d="M${x - 70},${y - 8} V${y - 76} C${x - 70},${y - 90} ${x - 46},${y - 90} ${x - 46},${y - 76} V${y - 8}Z M${x + 46},${y - 8} V${y - 76} C${x + 46},${y - 90} ${x + 70},${y - 90} ${x + 70},${y - 76} V${y - 8}Z" fill="${o.a}" ${S(1.7)}/>`;
+    return chairUph(o, x, y);
+  }
+  // the upholstered chairs, at the Reading Corner's level: a wing chair whose fabric has its own pattern, piped
+  // edges, a deep-buttoned back, a plump seat cushion, rolled arms with scrolled fronts, brass nailheads along the
+  // apron and the arm fronts, and turned walnut legs with brass cups. Seat top at y - 52 (the friend sits there).
+  let chairN = 0;
+  function chairPattern(id, o) {
+    const open = (sz) => `<pattern id="${id}" width="${sz}" height="${sz}" patternUnits="userSpaceOnUse"><rect width="${sz}" height="${sz}" fill="${o.base}"/>`;
+    if (o.kind === "stars") {
+      // a starry chintz: a gold five-point star and a four-point twinkle, set on a half-drop
+      const tw = (x, y, r) => `<path d="M${x},${y - r} Q${x + r * .22},${y - r * .22} ${x + r},${y} Q${x + r * .22},${y + r * .22} ${x},${y + r} Q${x - r * .22},${y + r * .22} ${x - r},${y} Q${x - r * .22},${y - r * .22} ${x},${y - r}Z" fill="${o.b}"/>`;
+      return open(26) + `<path d="${star(7, 7, 4.4, 2)}" fill="${o.a}"/><path d="${star(20, 20, 4.4, 2)}" fill="${o.a}"/>` + tw(20, 6, 2.8) + tw(6, 19, 2.8) + `</pattern>`;
+    }
+    // deep-buttoned velvet: the diamond pleats between the buttons, each button with its dimple
+    return open(20) + `<path d="M0,0 L10,10 L20,0 M0,20 L10,10 L20,20" stroke="${o.a}" stroke-width="1.3" fill="none"/>` +
+      [[10, 10], [0, 0], [20, 0], [0, 20], [20, 20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="${o.a}"/><circle cx="${x - .6}" cy="${y - .6}" r=".9" fill="${o.arm}"/>`).join("") + `</pattern>`;
+  }
+  function chairUph(o, x, y) {
+    const id = "obch" + (chairN++), F = `url(#${id})`, P = o.pipe, L = "#5a3c28", LH = "#8a5e40", B = "#d4a843", BD = "#8a6a2e";
+    const r = (n) => (+n).toFixed(1);
+    // a turned leg: a collar, a swelling, a taper to a brass cup on the floor
+    const leg = (lx, top, foot, k = 1) => `<path d="M${r(lx - 5 * k)},${top} H${r(lx + 5 * k)} L${r(lx + 4 * k)},${top + 3} C${r(lx + 6 * k)},${top + 5} ${r(lx + 4.4 * k)},${foot - 6} ${r(lx + 2.6 * k)},${foot - 3} H${r(lx - 2.6 * k)} C${r(lx - 4.4 * k)},${foot - 6} ${r(lx - 6 * k)},${top + 5} ${r(lx - 4 * k)},${top + 3}Z" fill="${L}" ${S(1.4)}/>` +
+      `<path d="M${r(lx - 1.6 * k)},${top + 4} V${foot - 5}" stroke="${LH}" stroke-width="1.2" stroke-linecap="round"/><rect x="${r(lx - 3.2 * k)}" y="${foot - 3.4}" width="${r(6.4 * k)}" height="3.6" rx="1" fill="${B}" ${S(1)}/>`;
+    const studs = (pts) => pts.map(([sx, sy]) => `<circle cx="${r(sx)}" cy="${r(sy)}" r="1.5" fill="${B}" stroke="${BD}" stroke-width=".7"/>`).join("");
+    let s = `<defs>${chairPattern(id, o)}</defs>`;
+    // the back legs, half hidden
+    s += leg(x - 40, y - 14, y - 1, .8) + leg(x + 40, y - 14, y - 1, .8);
+    // the wings, curving forward from the back's shoulders down to the arms
+    const wingL = `M${x - 44},${y - 128} C${x - 62},${y - 132} ${x - 74},${y - 116} ${x - 72},${y - 92} L${x - 70},${y - 80} H${x - 46}Z`;
+    const wingR = `M${x + 44},${y - 128} C${x + 62},${y - 132} ${x + 74},${y - 116} ${x + 72},${y - 92} L${x + 70},${y - 80} H${x + 46}Z`;
+    s += `<path d="${wingL}" fill="${F}" ${S(1.7)}/><path d="${wingR}" fill="${F}" ${S(1.7)}/><path d="${wingR}" fill="#1e1a2a" opacity=".16"/>` +
+      `<path d="M${x - 46},${y - 125} C${x - 60},${y - 127} ${x - 69},${y - 114} ${x - 68},${y - 94}" fill="none" stroke="${P}" stroke-width="1.4" opacity=".8"/><path d="M${x + 46},${y - 125} C${x + 60},${y - 127} ${x + 69},${y - 114} ${x + 68},${y - 94}" fill="none" stroke="${P}" stroke-width="1.4" opacity=".55"/>`;
+    // the back: a camel crest, deep-buttoned, piped round its edge, the far side in shade, a velvet sheen
+    const back = `M${x - 46},${y - 54} V${y - 124} C${x - 46},${y - 140} ${x - 30},${y - 146} ${x - 16},${y - 144} C${x - 8},${y - 152} ${x + 8},${y - 152} ${x + 16},${y - 144} C${x + 30},${y - 146} ${x + 46},${y - 140} ${x + 46},${y - 124} V${y - 54}Z`;
+    s += `<path d="${back}" fill="${F}" ${S(1.8)}/>` +
+      `<path d="M${x + 14},${y - 143} C${x + 30},${y - 145} ${x + 46},${y - 140} ${x + 46},${y - 124} V${y - 54} H${x + 22} C${x + 26},${y - 90} ${x + 24},${y - 124} ${x + 14},${y - 143}Z" fill="#1e1a2a" opacity=".14"/>` +
+      `<path d="M${x - 41},${y - 58} V${y - 123} C${x - 41},${y - 135} ${x - 28},${y - 141} ${x - 15},${y - 139} C${x - 7},${y - 146} ${x + 7},${y - 146} ${x + 15},${y - 139} C${x + 28},${y - 141} ${x + 41},${y - 135} ${x + 41},${y - 123} V${y - 58}" fill="none" stroke="${P}" stroke-width="1.6" opacity=".85"/>` +
+      `<path d="M${x - 34},${y - 128} C${x - 36},${y - 110} ${x - 35},${y - 92} ${x - 32},${y - 76}" fill="none" stroke="#fff3d6" stroke-width="3" opacity=".16" stroke-linecap="round"/>`;
+    // the seat cushion: a plump top, a boxed front with piping along both edges
+    s += `<path d="M${x - 50},${y - 52} C${x - 50},${y - 62} ${x - 44},${y - 64} ${x - 36},${y - 64} H${x + 36} C${x + 44},${y - 64} ${x + 50},${y - 62} ${x + 50},${y - 52}Z" fill="${o.arm}" ${S(1.6)}/>` +
+      `<rect x="${x - 51}" y="${y - 53}" width="102" height="15" rx="4" fill="${F}" ${S(1.6)}/><path d="M${x - 49},${y - 50.5} H${x + 49} M${x - 49},${y - 40.5} H${x + 49}" stroke="${P}" stroke-width="1.3" opacity=".8"/>` +
+      `<path d="M${x + 24},${y - 52} H${x + 50} V${y - 39} H${x + 24}Z" fill="#1e1a2a" opacity=".1"/>`;
+    // the apron under the seat, nailheads along its foot
+    s += `<rect x="${x - 54}" y="${y - 38}" width="108" height="26" rx="3" fill="${F}" ${S(1.7)}/><path d="M${x + 22},${y - 37} H${x + 53} V${y - 13} H${x + 22}Z" fill="#1e1a2a" opacity=".14"/>` +
+      studs(Array.from({ length: 15 }, (_, i) => [x - 49 + i * 7, y - 17]));
+    // the rolled arms: the arm's side, its top rolling outward, a scrolled front panel with nailheads round it
+    const arm = (sd) => {
+      const ax = x + sd * 60, o1 = x + sd * 50, o2 = x + sd * 72;
+      let a = `<path d="M${o1},${y - 12} V${y - 80} C${o1},${y - 88} ${o2},${y - 90} ${o2 + sd * 2},${y - 80} V${y - 12}Z" fill="${F}" ${S(1.7)}/>`;
+      // the front scroll: a rounded face, piped, with its curl
+      a += `<path d="M${ax - 10},${y - 12} V${y - 76} C${ax - 10},${y - 86} ${ax + 10},${y - 86} ${ax + 10},${y - 76} V${y - 12}Z" fill="${o.arm}" ${S(1.6)}/>` +
+        `<path d="M${ax - 7},${y - 15} V${y - 75} C${ax - 7},${y - 82} ${ax + 7},${y - 82} ${ax + 7},${y - 75} V${y - 15}" fill="none" stroke="${P}" stroke-width="1.2" opacity=".8"/>` +
+        `<path d="M${ax},${y - 77} m-4.4,0 a4.4,4.4 0 1,1 8.8,0 a3,3 0 1,1 -6,0.6" fill="none" stroke="${o.a}" stroke-width="1.6" stroke-linecap="round"/>` +
+        studs(Array.from({ length: 8 }, (_, i) => [ax + sd * -10.5, y - 70 + i * 7.6]));
+      if (sd > 0) a += `<path d="M${ax},${y - 84} C${ax + 8},${y - 84} ${ax + 10},${y - 78} ${ax + 10},${y - 74} V${y - 12} H${ax + 2} Z" fill="#1e1a2a" opacity=".12"/>`;
+      return a;
+    };
+    s += arm(-1) + arm(1);
+    // the front legs
+    s += leg(x - 50, y - 12, y + 3) + leg(x + 50, y - 12, y + 3);
+    return s;
   }
   // the rug on the floor (its middle at x, y)
   // the rug: refined woven rugs in night-sky colours that stand off the walnut boards; flat = seen from above (the picker)
@@ -469,7 +527,7 @@
     // the mug left on the desk, by the star book
     s += shadowE(219, 430, 9, 2) + `<path d="M212,430 V415 H226 V430Z" fill="#efe4cc" ${S(1.5)}/><path d="M212,420 H226" stroke="#4f6688" stroke-width="2.2"/><path d="M226,418 C232,418 232,426 226,426" fill="none" ${S(1.5)}/>`;
     s += `<g data-slot="rug" data-hop="rug">${rug(rg.id, 190, 556)}</g>`;
-    const cx = 82, cy = 552, armed = ch.id === "arm" || ch.id === "wing";
+    const cx = 82, cy = 552, armed = !!ch.uph;
     s += shadowE(cx, cy + 1, 62, 4.6, .2) + shadowE(286, 575, 7, 2.2, .22) + shadowE(367, 575, 7, 2.2, .22) + shadowE(331, 581, 7, 2.2, .22);
     s += `<g data-slot="chair" data-hop="chair">${chair(ch, cx, cy)}</g>`;
     s += `<g data-slot="friend"><g data-hop="friend"><svg x="${cx - 52}" y="${cy - 156}" width="104" height="120" viewBox="-34 -50 268 306" overflow="visible">${api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g></g>`;
