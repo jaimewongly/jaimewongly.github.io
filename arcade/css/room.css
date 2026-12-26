@@ -57,17 +57,26 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
   font-size: 12px; font-weight: 900; line-height: 1; cursor: pointer;
 }
 .rm-say-pill:active { transform: translateY(2px); box-shadow: none; }
-/* an activity's pill on the scene (rooms.js activities): a rose pill with the hard shadow, sitting on the scene */
+/* an activity's pill on the scene (rooms.js activities): a warm poppy pill with a cream ring and the hard shadow, its icon
+   in a cream circle with a marigold rim. Jaime (2026-12-26): the old pill was "a little too subtle", so it is bigger,
+   ringed in cream so it stands off any wall, gives a little bob now and then, and a soft cream glint crosses it.
+   A room may set --act-bg / --act-ring on .rm-scene to suit its palette. Reduced motion: still, with no bob or glint. */
 .rm-actpin {
-  position: absolute; z-index: 4; transform: translate(0, -100%); display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 13px 0 7px;
-  border-radius: 18px; background: var(--rose); color: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
-  font-size: 13.5px; font-weight: 900; white-space: nowrap; animation: rm-actpin 5s ease-in-out 1.5s infinite;
+  position: absolute; z-index: 4; transform: translate(0, -100%); display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 17px 0 6px;
+  border-radius: 22px; background: var(--act-bg, #d9574a); color: var(--cream); border: 2.5px solid var(--ink);
+  box-shadow: 0 0 0 3px var(--act-ring, var(--cream)), 0 4px 0 3px var(--ink);
+  font-size: 16px; font-weight: 900; letter-spacing: .01em; white-space: nowrap; overflow: hidden; animation: rm-actpin 5s ease-in-out 1.5s infinite;
 }
-.rm-actpin b { text-shadow: 0 1px 0 rgba(122,78,50,.35); }
-.rm-actpin-ic { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: var(--cream); border: 2px solid var(--ink); align-items: center; justify-content: center; }
-.rm-actpin-ic svg { width: 18px; height: 18px; display: block; }
-.rm-actpin:active { transform: translate(0, calc(-100% + 3px)); box-shadow: none; }
+.rm-actpin::after {
+  content: ""; position: absolute; top: -4px; bottom: -4px; left: 0; width: 22px; background: rgba(255,250,240,.42); transform: translateX(-40px) skewX(-20deg);
+  animation: rm-actglint 5s ease-in-out 1.5s infinite; pointer-events: none;
+}
+.rm-actpin b { position: relative; z-index: 1; text-shadow: 0 1px 0 rgba(122,78,50,.45); }
+.rm-actpin-ic { position: relative; z-index: 1; display: inline-flex; width: 32px; height: 32px; border-radius: 50%; background: var(--cream); border: 2.5px solid #e8a33a; box-shadow: 0 0 0 1.5px var(--ink); align-items: center; justify-content: center; }
+.rm-actpin-ic svg { width: 22px; height: 22px; display: block; }
+.rm-actpin:active { transform: translate(0, calc(-100% + 3px)); box-shadow: 0 0 0 3px var(--act-ring, var(--cream)), 0 1px 0 3px var(--ink); }
 @keyframes rm-actpin { 0%, 84%, 100% { transform: translate(0, -100%); } 90% { transform: translate(0, calc(-100% - 5px)); } 95% { transform: translate(0, -100%); } }
+@keyframes rm-actglint { 0%, 62% { transform: translateX(-40px) skewX(-20deg); } 78%, 100% { transform: translateX(240px) skewX(-20deg); } }
 /* an activity's own screen: the room's main area is hidden and the activity fills what is under the top bar */
 .rm-act-on .rm-main { display: none; }
 .rm-act {
@@ -169,4 +178,5 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 @keyframes rm-hop { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-12px) scale(.96, 1.05); } 60% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .rm-hop, .rm-card, .rm-say, .rm-actpin, .rm-scene svg *, .rm-act svg * { animation: none !important; }
+  .rm-actpin::after { display: none; }
 }
