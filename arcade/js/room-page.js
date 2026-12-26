@@ -19,7 +19,19 @@
   const api = (extra) => Object.assign({ pick: (slotId) => { const s = room.slots.find((x) => x.id === slotId); return s ? R.pickOf(room, s) : null; },
     uid: R.uid, plush: R.plush, cast: R.cast, wall: R.wall, floor: R.floor, shelf: R.shelf, spot: R.spot, found: R.found, reduced, INK: R.INK, C: R.C, S: R.S }, extra || {});
 
-  function draw() {
+  // draw(): the scene and the buttons. A tab only redraws the buttons (drawChips); a pick redraws the scene too, and
+  // its running animations carry on where they were (keepTime), so nothing snaps back to the start (Jaime).
+  function draw() { drawScene(); drawChips(); }
+  const T0 = performance.now();
+  function keepTime() {
+    const ms = performance.now() - T0, sv = $("rm-scene").querySelector("svg");
+    if (sv && sv.setCurrentTime) { try { sv.setCurrentTime(ms / 1000); } catch (e) { /* no SMIL clock */ } }
+    if ($("rm-scene").getAnimations) $("rm-scene").getAnimations({ subtree: true }).forEach((a) => {
+      if (a.animationName === "rm-hop") return;   // the picked thing's hop starts now
+      try { a.currentTime = ms; } catch (e) { /* leave it */ }
+    });
+  }
+  function drawScene() {
     const [w, h] = room.view || [390, 600];
     $("rm-scene").style.setProperty("--ar", (w / h).toFixed(4));
     $("rm-scene").innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${room.title}">${room.draw(api())}</svg>`;
@@ -38,12 +50,16 @@
       $("rm-scene").querySelectorAll(`[data-hop="${hop}"]`).forEach((el) => { if (!reduced) el.classList.add("rm-hop"); });
       hop = null;
     }
+    keepTime();
+    placePins();
+  }
+  function drawChips() {
     // the group tabs (when the room has groups), then the customise buttons of the open group, one per slot, each
     // with the current pick's little picture
     $("rm-tabs").hidden = !groups;
     if (groups) {
       $("rm-tabs").innerHTML = groups.map((g) => `<button type="button" class="rm-tab${g.id === group ? " on" : ""}" data-group="${g.id}" aria-pressed="${g.id === group}">${g.label}</button>`).join("");
-      $("rm-tabs").querySelectorAll("[data-group]").forEach((b) => b.addEventListener("click", () => { group = b.getAttribute("data-group"); draw(); }));
+      $("rm-tabs").querySelectorAll("[data-group]").forEach((b) => b.addEventListener("click", () => { group = b.getAttribute("data-group"); drawChips(); }));
     }
     const shown = (groups ? room.slots.filter((s) => (groups.find((g) => g.id === group) || groups[0]).slots.includes(s.id)) : room.slots).filter((s) => !s.hidden);
     $("rm-chips").innerHTML = shown.map((s) => {
@@ -153,13 +169,16 @@
     if (!s) return;
     if (!open) lastFocus = document.activeElement;
     open = slotId;
-    if (groups && groupOf(slotId) !== group) { group = groupOf(slotId); draw(); }
+    if (groups && groupOf(slotId) !== group) { group = groupOf(slotId); drawChips(); }
     const cur = R.pickOf(room, s);
     $("rm-sheet-h").textContent = s.pickTitle || `Pick your ${s.label.toLowerCase()}`;
     $("rm-tiles").innerHTML = s.options.map((o) => `<button type="button" class="rm-tile${o.id === cur.id ? " on" : ""}" data-opt="${o.id}" aria-label="${o.name}" aria-pressed="${o.id === cur.id}">` +
       `<span class="rm-tile-pic"><svg viewBox="0 0 80 80" aria-hidden="true">${s.tile(o, api())}</svg></span><span class="rm-tile-t">${o.name}</span></button>`).join("");
     $("rm-tiles").querySelectorAll("[data-opt]").forEach((b) => b.addEventListener("click", () => {
-      const id = b.getAttribute("data-opt");
+      const id = b.getAttribute("data-opt"), o = s.options.find((x) => x.id === id);
+      // an option may stand for something not made yet: opens() names the activity that makes it (e.g. My Own Tea)
+      const go = o && typeof o.opens === "function" ? o.opens(api()) : null;
+      if (go && room.activities.some((a) => a.id === go)) { location.href = actUrl(go); return; }
       if (id === R.pickOf(room, s).id) return;
       R.setPick(room, s.id, id); hop = s.id; draw();
       $("rm-tiles").querySelectorAll("[data-opt]").forEach((t) => { const on = t.getAttribute("data-opt") === id; t.classList.toggle("on", on); t.setAttribute("aria-pressed", on); });

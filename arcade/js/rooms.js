@@ -9,7 +9,9 @@
  *   view      [w, h] of the scene's viewBox. Draw for a 390-wide phone; the page scales it to fit.
  *   mark      (optional) a little SVG of the building for the top bar's right side
  *   slots     what can be customised: [{ id, label, options: [{ id, name, ... }], tile(opt, api) -> SVG string }]
- *             The first option is the default. tile() draws the option's picture in the picker (viewBox 0 0 80 80).
+ *             The first option is the default (or the one marked default: true). tile() draws the option's picture in
+ *             the picker (viewBox 0 0 80 80). An option with opens(api) -> activity id (or null) opens that activity
+ *             instead of being picked, while it returns one (e.g. My Own Tea before any tea is made).
  *   talk      (optional, a little something extra; not every room needs it) lines a thing says when tapped:
  *             { "<key>": ["line", ...] } or { "<key>": (api) => [...] }. Mark the thing data-say="<key>" in draw().
  *             A thing that is also a slot gets a "Change" pill in its bubble. COZY_ROOMS.say(el, lines) works too.
@@ -93,7 +95,7 @@
   function writeAll(all) { try { all.v = 1; localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* private mode: picks last this visit */ } }
   function pickOf(room, slot) {
     const mine = readAll()[room.id], id = mine && typeof mine === "object" ? mine[slot.id] : null;
-    return slot.options.find((o) => o.id === id) || slot.options[0];
+    return slot.options.find((o) => o.id === id) || slot.options.find((o) => o.default) || slot.options[0];
   }
   function setPick(room, slotId, optId) {
     const slot = room.slots.find((s) => s.id === slotId);

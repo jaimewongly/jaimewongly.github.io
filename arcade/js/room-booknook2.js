@@ -84,10 +84,13 @@
   }
 
   // ---------- the cup on the side table ----------
+  // "My Own Tea" (the cup made in Make Tea) comes first, so it is seen beside the Make Tea pill (Jaime); the Rosy
+  // Teacup stays the room's first look (default). Before any tea is made, its tile says so and opens Make Tea.
+  const madeTea = () => { try { const a = JSON.parse(localStorage.getItem("cozy.rooms.v1") || "{}").booknook2; return !!(a && a.tea); } catch (e) { return false; } };
   const CUPS = [
-    { id: "teacup", name: "Rosy Teacup" }, { id: "cocoa", name: "Cocoa" }, { id: "milk", name: "Strawberry Milk" },
+    { id: "mine", get name() { return madeTea() ? "My Own Tea" : "Make Tea to fill it"; }, opens: () => (madeTea() ? null : "tea") },
+    { id: "teacup", name: "Rosy Teacup", default: true }, { id: "cocoa", name: "Cocoa" }, { id: "milk", name: "Strawberry Milk" },
     { id: "lemon", name: "Lemon Tea" }, { id: "latte", name: "Heart Latte" }, { id: "matcha", name: "Matcha Bowl" },
-    { id: "mine", name: "My Own Tea" },
   ];
   // a cup standing on y, centred at x; its steam rises when motion is allowed
   function cup(id, x, y, k, api) {
@@ -99,7 +102,8 @@
       // the tea-bag tag over the rim (Teacup Cryptics)
       `<path d="M-10,-27 C-14,-24 -18,-20 -19,-14" fill="none" stroke="${INK}" stroke-width="1.6"/><rect x="-25" y="-15" width="12" height="11" rx="2" fill="#ffe08a" ${S(1.8)} transform="rotate(-8 -19 -10)"/>` + steam());
     // the cup you made yourself (the Make Tea activity), from the hidden tea picks
-    if (id === "mine") return g(`<g transform="scale(.29)">${bigCup(teaOf(api.pick), api.uid)}</g>` + steam(0, -30));
+    // (as big as the other cups: Jaime). Before any tea is made it stands empty, with no steam.
+    if (id === "mine") return g(`<g transform="scale(.36)">${bigCup(teaOf(api.pick), api.uid, madeTea() ? 1 : 0)}</g>` + (madeTea() ? steam(0, -28) : ""));
     if (id === "cocoa") return g(`<path d="M-15,-34 H15 V-6 C15,0 10,1 0,1 C-10,1 -15,0 -15,-6Z" fill="#a9d4f5" ${S(2.4)}/><path d="M15,-27 C25,-27 25,-12 15,-13" fill="none" ${S(3)}/>` +
       `<ellipse cx="0" cy="-34" rx="15" ry="3.5" fill="#9a6040" ${S(2.2)}/><rect x="-8" y="-41" width="8" height="8" rx="2.5" fill="#fffdf8" ${S(1.8)}/><rect x="1" y="-40" width="8" height="8" rx="2.5" fill="#ffd3dd" ${S(1.8)}/>` +
       star(0, -18, 6.5, "#fffdf8") + steam(0, -44));
@@ -916,7 +920,10 @@
   const still = (api) => Object.assign({}, api, { reduced: true });
   const fabricTile = (o, api) => { const id = api.uid("sw"); return `<defs>${pattern(id, o, 1.25)}</defs><path d="M12,70 V30 C12,14 24,8 40,8 C56,8 68,14 68,30 V70Z" fill="url(#${id})" ${S(2.6)}/><rect x="6" y="48" width="68" height="24" rx="10" fill="url(#${id})" ${S(2.6)}/>`; };
   const lampTile = (o) => refine(`<path d="M40,60 V77" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M40,60 V77" stroke="#f2c75a" stroke-width="2.6"/>` + shade(o.id, 40, 60, .8));
-  const cupTile = (o, api) => refine(cup(o.id, 40, 72, 1.15, still(api)));
+  // My Own Tea's tile is marked as special: a little rose ribbon tag with a teapot on it, in the top corner
+  const teaTag = `<g transform="translate(60 4)"><path d="M-2,0 H16 V22 L7,17 L-2,22Z" fill="#d9574a" ${S(1.8)}/>` +
+    `<path d="M2,10 C2,6 12,6 12,10 C12,13 10,14 7,14 C4,14 2,13 2,10Z M12,9 C15,8 15,11 12,12 M2,9 L0,7 M7,6 V4.6" fill="#fffdf8" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+  const cupTile = (o, api) => refine(cup(o.id, 40, 72, 1.15, still(api))) + (o.id === "mine" ? teaTag : "");
   const viewTile = (o, api) => { const id = api.uid("vw"); return `<defs><clipPath id="${id}"><path d="M10,74 V30 C10,14 24,6 40,6 C56,6 70,14 70,30 V74Z"/></clipPath></defs>` +
     `<g clip-path="url(#${id})"><g transform="translate(-4 -6) scale(.8 .62)">${refine(view(o.id, still(api)))}</g></g><path d="M10,74 V30 C10,14 24,6 40,6 C56,6 70,14 70,30 V74Z" fill="none" ${S(2.6)}/>`; };
   const plushTile = (o, api) => `<svg x="-2" y="0" width="84" height="80" viewBox="-34 -50 268 306">${plushSvg(api, o.id)}</svg>`;
