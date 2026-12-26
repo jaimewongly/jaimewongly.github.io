@@ -101,6 +101,10 @@
   }
 
   // ---------- drawing bits ----------
+  const viewTree = (x, y, k = 1) => `<path d="M${x - 1.2 * k},${y} L${x - .8 * k},${y - 9 * k} H${x + .8 * k} L${x + 1.2 * k},${y}Z" fill="#6b4e36"/>` +
+    `<ellipse cx="${x}" cy="${y - 11 * k}" rx="${9 * k}" ry="${8 * k}" fill="#5d8a50"/><ellipse cx="${x + 2.6 * k}" cy="${y - 8.6 * k}" rx="${6 * k}" ry="${4.6 * k}" fill="#4f7a45"/>` +
+    `<ellipse cx="${x - 3 * k}" cy="${y - 14 * k}" rx="${4.2 * k}" ry="${3.2 * k}" fill="#7fa862"/>`;
+  const tufts = (pts, col = "#6e9a52") => pts.map(([x, y]) => `<path d="M${x - 2},${y} l1,-3.4 M${x},${y} l0,-4 M${x + 2},${y} l-1,-3.4" stroke="${col}" stroke-width="1.1" stroke-linecap="round"/>`).join("");
   const star = (x, y, r, fill, w = 2) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${fill}" ${S(w)}/>`; };
   const heart = (x, y, k, fill, w = 2) => `<path d="M${x},${y + 6 * k} C${x - 10 * k},${y - 1 * k} ${x - 6 * k},${y - 10 * k} ${x},${y - 4.6 * k} C${x + 6 * k},${y - 10 * k} ${x + 10 * k},${y - 1 * k} ${x},${y + 6 * k}Z" fill="${fill}" ${S(w)}/>`;
   // a cup's emblem (the poster picture, and the little picture on its trophy), centred on x, y, about 2r across
@@ -152,7 +156,7 @@
   }
   // the poster for a cup, in a frame of washi tape
   function poster(p, x, y, w, h) {
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${p.bg}" ${S(2.6)}/>` +
+    return `<rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="5" fill="#8a5a3a" ${S(2)}/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${p.bg}" ${S(2.6)}/>` +
       `<path d="M${x + 8},${y + h - 30} C${x + w * .3},${y + h - 50} ${x + w * .7},${y + h - 18} ${x + w - 8},${y + h - 34}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>` +
       `<path d="M${x + 8},${y + h - 30} C${x + w * .3},${y + h - 50} ${x + w * .7},${y + h - 18} ${x + w - 8},${y + h - 34}" fill="none" stroke="#887f85" stroke-width="7" stroke-linecap="round"/>` +
       `<path d="M${x + 8},${y + h - 30} C${x + w * .3},${y + h - 50} ${x + w * .7},${y + h - 18} ${x + w - 8},${y + h - 34}" fill="none" stroke="${WHITE}" stroke-width="1.6" stroke-dasharray="5 5"/>` +
@@ -249,7 +253,7 @@
   function workshopBits() {
     let s = "";
     // a broom leaning between the door and the poster
-    s += `<g transform="translate(-118 0)"><path d="M150,262 L146,${FLOOR - 26}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M150,262 L146,${FLOOR - 26}" stroke="#c48e58" stroke-width="2.6" stroke-linecap="round"/>` +
+    s += `<g transform="translate(-118 0)"><ellipse cx="146" cy="${FLOOR - 3}" rx="22" ry="3.4" fill="#5a3e2a" opacity=".22"/><path d="M150,262 L146,${FLOOR - 26}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M150,262 L146,${FLOOR - 26}" stroke="#c48e58" stroke-width="2.6" stroke-linecap="round"/>` +
       `<path d="M136,${FLOOR - 30} H158 L164,${FLOOR - 4} H128Z" fill="#d4a843" ${S(1.8)}/><path d="M138,${FLOOR - 22} L134,${FLOOR - 4} M146,${FLOOR - 22} L145,${FLOOR - 4} M154,${FLOOR - 22} L157,${FLOOR - 4}" stroke="#a8823a" stroke-width="1.4"/>` +
       `<rect x="135" y="${FLOOR - 33}" width="24" height="6" rx="2" fill="#b85a4a" ${S(1.5)}/></g>`;
     // a green garden hose coiled on a hook between the door and the poster
@@ -297,7 +301,8 @@
     s += workshopLight();
     // the roll-up door on the left: open a little, the sunny track outside, a chequered flag and bunting
     s += `<rect x="12" y="60" width="128" height="188" rx="4" fill="${C.woodLight}" ${S(2.6)}/><rect x="20" y="68" width="112" height="180" fill="#a5c8d5" ${S(2)}/>` +
-      `<path d="M20,196 C50,186 96,188 132,194 V248 H20Z" fill="#96b88d" ${S(2)}/><path d="M20,226 C56,214 96,218 132,222 V248 H20Z" fill="#887f85" ${S(2)}/>` +
+      `<path d="M20,186 Q66,164 132,180 V200 H20Z" fill="#b5cfa0"/>` + viewTree(38, 192, 1) + viewTree(62, 190, .8) +
+      `<path d="M20,196 C50,186 96,188 132,194 V248 H20Z" fill="#96b88d" ${S(2)}/>` + tufts([[30, 206], [52, 202], [78, 204], [118, 206]], "#7fb06e") + `<path d="M20,226 C56,214 96,218 132,222 V248 H20Z" fill="#887f85" ${S(2)}/>` +
       `<path d="M28,226 C56,216 92,219 124,222" fill="none" stroke="${WHITE}" stroke-width="2" stroke-dasharray="7 6"/>` +
       `<path d="M104,206 V172" ${S(2.6)}/><path d="M104,172 H124 V186 H104Z" fill="${WHITE}" ${S(2)}/><path d="M104,172 h5 v4.7 h-5z M114,172 h5 v4.7 h-5z M109,176.7 h5 v4.7 h-5z M119,176.7 h5 v4.7 h-5z M104,181.4 h5 v4.6 h-5z M114,181.4 h5 v4.6 h-5z" fill="${INK}"/>` +
       `<path d="M38,104 c0,-8 10,-10 14,-5 c3,-8 16,-6 16,2 c6,0 7,8 1,8 h-28 c-6,0 -7,-5 -3,-5z" fill="${WHITE}" ${S(2)}/>`;
@@ -371,7 +376,9 @@
   // nothing can go wrong. When the mud is gone and the kart sparkles, it gives a happy toot toot.
   const DROP = (x, y, k = 1) => `<path d="M${x},${y - 9 * k} C${x + 6 * k},${y - 2 * k} ${x + 6 * k},${y + 5 * k} ${x},${y + 5 * k} C${x - 6 * k},${y + 5 * k} ${x - 6 * k},${y - 2 * k} ${x},${y - 9 * k}Z" fill="#8bb6cb" ${S(1.8 * k)}/>`;
   const BUBBLE = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${WHITE}" fill-opacity=".92" ${S(1.8)}/><path d="M${x - r * .5},${y - r * .2} a${r * .55},${r * .55} 0 0 1 ${r * .45},${-r * .4}" fill="none" stroke="#98b9d3" stroke-width="${Math.max(1.4, r * .22)}" stroke-linecap="round"/>`;
-  const SPARK = (x, y, r, f = "#e1d8a6") => `<path d="M${x},${y - r} Q${x + r * .18},${y - r * .18} ${x + r},${y} Q${x + r * .18},${y + r * .18} ${x},${y + r} Q${x - r * .18},${y + r * .18} ${x - r},${y} Q${x - r * .18},${y - r * .18} ${x},${y - r}Z" fill="${f}" ${S(1.6)}/>`;
+  const SPARK = (x, y, r, f = "#e1d8a6") => `<path d="M${x},${y - r} Q${x + r * .18},${y - r * .18} ${x + r},${y} Q${x + r * .18},${y + r * .18} ${x},${y + r} Q${x - r * .18},${y + r * .18} ${x - r},${y} Q${x - r * .18},${y - r * .18} ${x},${y - r}Z" fill="${f}" ${S(1.6)}/>` +
+    `<path d="M${x},${y - r * .45} Q${x + r * .08},${y - r * .08} ${x + r * .45},${y} Q${x + r * .08},${y + r * .08} ${x},${y + r * .45} Q${x - r * .08},${y + r * .08} ${x - r * .45},${y} Q${x - r * .08},${y - r * .08} ${x},${y - r * .45}Z" fill="#e9ddbe"/>` +
+    `<circle cx="${x + r * .85}" cy="${y - r * .85}" r="${Math.max(1.2, r * .16)}" fill="#e9ddbe" ${S(1)}/>`;
   const WASH_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="13" r="6" fill="#e9ddbe" ${S(1.8)}/><circle cx="16.5" cy="8.5" r="4" fill="#e9ddbe" ${S(1.6)}/><path d="M6.5,12 a3,3 0 0 1 2.4,-2.4" fill="none" stroke="#98b9d3" stroke-width="1.6" stroke-linecap="round"/></svg>`;
   const TOOLS = [
     { id: "soap", name: "Soap", icon: (x, y) => BUBBLE(x - 3, y + 2, 6) + BUBBLE(x + 5, y - 4, 4) },
@@ -395,8 +402,9 @@
       `<circle cx="70" cy="122" r="38" fill="#4a4a48" ${S(2.2)}/><circle cx="70" cy="122" r="30" fill="#5d8a50" ${S(1.6)}/>` +
       [24, 18, 12].map((r) => `<circle cx="70" cy="122" r="${r}" fill="none" stroke="#4f7a45" stroke-width="2.2"/>`).join("") +
       `<circle cx="70" cy="122" r="9" fill="#c9a050" ${S(1.8)}/><circle cx="70" cy="122" r="3" fill="#a8823a"/><path d="M108,122 H118 V132" fill="none" stroke="#5e5c58" stroke-width="5" stroke-linecap="round"/>` +
-      `<path d="M70,160 C70,220 36,300 38,384" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M70,160 C70,220 36,300 38,384" fill="none" stroke="#5d8a50" stroke-width="4.4" stroke-linecap="round"/>` +
-      `<rect x="32" y="380" width="22" height="10" rx="2" fill="#c9a050" ${S(1.6)}/>` +
+      `<path d="M70,160 C70,220 32,330 40,412" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M70,160 C70,220 32,330 40,412" fill="none" stroke="#5d8a50" stroke-width="4.4" stroke-linecap="round"/>` +
+      `<ellipse cx="56" cy="424" rx="30" ry="4" fill="#5a3e2a" opacity=".2"/><rect x="34" y="408" width="14" height="10" rx="2" fill="#c9a050" ${S(1.6)}/><path d="M37,408 V418 M45,408 V418" stroke="#a8823a" stroke-width="1.2"/>` +
+      `<path d="M48,409 H74 C79,409 80,416 75,417 H48Z" fill="#7c8791" ${S(1.6)}/><path d="M74,410 H84 V416 H76" fill="#5e5c58" ${S(1.4)}/><path d="M56,417 C56,423 62,425 66,422 L64,417" fill="#5e5c58" ${S(1.4)}/><path d="M52,411.5 H70" stroke="#a9b3bb" stroke-width="1.4" stroke-linecap="round"/>` +
       // a bucket of suds: a handle over the top, a rim with the soapy water inside, a band round the middle
       `<path d="M266,498 C266,462 330,462 330,498" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M266,498 C266,462 330,462 330,498" fill="none" stroke="#a9b3bb" stroke-width="3" stroke-linecap="round"/>` +
       `<path d="M262,498 L270,552 C270,558 326,558 326,552 L334,498Z" fill="#8d98a2" ${S(2.2)}/><path d="M265,520 C280,526 316,526 331,520" fill="none" stroke="#7c8791" stroke-width="4"/>` +
@@ -405,7 +413,7 @@
       // high on the wall: bunting, and the wash bay's round sign (a kart in bubbles)
       `<path d="M8,-70 Q195,-40 382,-70" fill="none" ${S(2)}/><circle cx="8" cy="-70" r="3.4" fill="#c9a050" ${S(1.4)}/><circle cx="382" cy="-70" r="3.4" fill="#c9a050" ${S(1.4)}/>` + Array.from({ length: 9 }, (_, i) => { const x = 45.4 + i * 37.4, y = -70 + 30 * (1 - Math.pow((x - 195) / 199, 2)) * .5; const at = (u) => -70 + 30 * (1 - Math.pow((u - 195) / 199, 2)) * .5; return `<path d="M${(x - 10).toFixed(1)},${at(x - 10).toFixed(1)} L${(x + 10).toFixed(1)},${at(x + 10).toFixed(1)} L${x.toFixed(1)},${(y + 17).toFixed(1)}Z" fill="${[pt.body, "#d7c186", "#98b9d3", "#de9bad", "#8cbc9d"][i % 5]}" ${S(1.8)}/>`; }).join("") +
       `<path d="M146,78 V-12 A50,50 0 0 1 246,-12 V78Z" fill="#8a5a3a" ${S(2.2)}/>` +
-      `<path d="M154,78 V-12 A42,42 0 0 1 238,-12 V78Z" fill="#cfe3e6"/><path d="M154,40 C180,28 212,34 238,26 V78 H154Z" fill="#9fbf98"/><path d="M154,58 C186,50 210,56 238,50 V78 H154Z" fill="#6e9a52"/>` +
+      `<path d="M154,78 V-12 A42,42 0 0 1 238,-12 V78Z" fill="#cfe3e6"/><path d="M154,30 Q196,10 238,20 V78 H154Z" fill="#b5c9a6"/>` + viewTree(176, 36, 1) + viewTree(214, 32, .8) + `<path d="M154,40 C180,28 212,34 238,26 V78 H154Z" fill="#9fbf98"/><path d="M154,58 C186,50 210,56 238,50 V78 H154Z" fill="#6e9a52"/>` + tufts([[162, 66], [182, 64], [204, 66], [226, 62]], "#55803f") +
       `<path d="M168,-22 c4,-6 12,-6 14,0 c6,-1 8,6 2,7 h-16 c-4,0 -4,-6 0,-7Z" fill="#f5ecd6"/>` +
       `<path d="M154,78 V-12 A42,42 0 0 1 238,-12 V78Z" fill="none" stroke="#74482d" stroke-width="5"/><path d="M196,-54 V78 M154,12 H238 M154,46 H238" stroke="#74482d" stroke-width="3.4"/>` +
       `<rect x="138" y="78" width="116" height="8" rx="2" fill="#9e6c48" ${S(1.8)}/><rect x="140" y="86" width="112" height="6" fill="#74482d" ${S(1.4)}/>` +
@@ -419,9 +427,10 @@
       `<g transform="translate(30 34)">` +
       `<rect x="196" y="96" width="132" height="14" rx="5" fill="${C.wood}" ${S(2.4)}/><circle cx="232" cy="103" r="4" fill="${C.woodDark}" ${S(1.6)}/><circle cx="292" cy="103" r="4" fill="${C.woodDark}" ${S(1.6)}/>` +
       `<path d="M232,106 V116" ${S(2)}/><rect x="212" y="114" width="40" height="30" rx="9" fill="#cfb670" ${S(2.4)}/><ellipse cx="224" cy="124" rx="3.4" ry="2.6" fill="#b89f58"/><ellipse cx="240" cy="132" rx="4" ry="3" fill="#b89f58"/><ellipse cx="236" cy="121" rx="2.6" ry="2" fill="#b89f58"/>` +
-      `<path d="M292,106 V114" ${S(2)}/><path d="M276,114 H308 C310,130 306,146 310,158 C304,154 300,160 294,156 C288,160 284,154 278,158 C280,146 274,130 276,114Z" fill="#cdb994" ${S(2.4)}/><path d="M284,122 C286,134 284,144 286,152 M300,122 C298,134 300,144 299,152" fill="none" stroke="#b8a181" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M292,106 V114" ${S(2)}/><path d="M276,114 H308 C310,130 306,146 310,158 C304,154 300,160 294,156 C288,160 284,154 278,158 C280,146 274,130 276,114Z" fill="#cdb994" ${S(2.4)}/><path d="M284,122 C286,134 284,144 286,152 M300,122 C298,134 300,144 299,152 M292,118 C291,128 293,138 292,148" fill="none" stroke="#b8a181" stroke-width="2" stroke-linecap="round"/>` +
       `</g>` +
-      `<ellipse cx="${KX}" cy="${KY + 8}" rx="186" ry="15" fill="#4f6688" opacity=".22"/><ellipse cx="${KX}" cy="${KY + 6}" rx="150" ry="9" fill="#5a3e2a" opacity=".16"/>` +
+      `<path d="M${KX - 186},${KY + 8} C${KX - 180},${KY - 4} ${KX - 120},${KY - 8} ${KX - 60},${KY - 5} C${KX - 20},${KY - 10} ${KX + 40},${KY - 6} ${KX + 90},${KY - 7} C${KX + 150},${KY - 8} ${KX + 192},${KY - 2} ${KX + 186},${KY + 9} C${KX + 196},${KY + 18} ${KX + 140},${KY + 26} ${KX + 80},${KY + 22} C${KX + 30},${KY + 27} ${KX - 40},${KY + 24} ${KX - 100},${KY + 23} C${KX - 150},${KY + 25} ${KX - 196},${KY + 18} ${KX - 186},${KY + 8}Z" fill="#4f6688" opacity=".22"/>` +
+      `<path d="M${KX - 150},${KY + 15} q20,-4 40,-1 M${KX + 110},${KY + 16} q18,-3 34,0" fill="none" stroke="#fffdf8" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><path d="M${KX - 60},${KY + 20} q10,-2 20,0" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round" opacity=".45"/><ellipse cx="${KX}" cy="${KY + 6}" rx="150" ry="9" fill="#5a3e2a" opacity=".16"/>` +
       `<rect x="60" y="500" width="46" height="16" rx="3" fill="#5e5c58" ${S(1.6)}/><path d="M68,503 V513 M76,503 V513 M84,503 V513 M92,503 V513 M100,503 V513" stroke="#4a4a48" stroke-width="2"/>` +
       `<g id="ga-kart"><g id="ga-kartin">${kart(pt, KX, KY, KK, api, false, rider)}<g id="ga-mud"></g><g id="ga-suds"></g><g id="ga-spark"></g></g></g><g id="ga-fx"></g></svg>`;
     host.el.innerHTML = `<div class="ga-stage" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><div class="ga-box" style="box-sizing:border-box;border:3px solid ${INK};border-radius:22px;overflow:hidden;background:#e6d2b4">${svg}</div></div>` +
@@ -468,7 +477,8 @@
     function finish() {
       done = true;
       host.sound.notes([[523, 0, .8], [523, 1, .8], [784, 2, 2]], 240, { type: "square", vol: .12 });
-      if (live) { kin.setAttribute("class", "ga-hop"); setTimeout(() => kin.removeAttribute("class"), 1900); }
+      if (live) { kin.setAttribute("class", "ga-hop"); const gl = add(sparkG, `<path d="M${KX + 40},${KY - 96} h16 l-30,58 h-16Z M${KX + 66},${KY - 96} h7 l-30,58 h-7Z" fill="#e9ddbe" opacity=".5"/>`);
+        setTimeout(() => { kin.removeAttribute("class"); gl.remove(); }, 1900); }
       host.say(kin, ["Squeaky clean! Toot toot!", "Sparkly! Ready to race.", "Ooh, I can see myself in it!", "Best wash in town.", "Shiny as a gold cup!"]);
       const again = document.createElement("button"); again.type = "button"; again.className = "rm-tab"; again.textContent = "Wash again";
       again.style.cssText = "position:absolute;left:50%;transform:translateX(-50%);bottom:72px;height:44px;padding:0 20px;font-size:15px";
