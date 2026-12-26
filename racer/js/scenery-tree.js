@@ -962,7 +962,10 @@ window.TREETOP = (() => {
   const nearFade = (sp, d0, d1) => clamp((ahead(sp) - d0) / (d1 - d0), 0, 1);
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
   const FENCES = { fence: { kinds: ["fence"], W: 900, h: 348, pw: 56, post: BARK, cap: null, every: 3, rails: [[284, 50, WOODD, 0], [155, 40, WOODD, 0]] } };
+  // (r3-d3: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
+  const PICWALLS = [{ kinds: ["bark0", "bark1"], W: 1400, gap: 5, inset: 600, crop: [0.02, 0.98] }];
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, PICWALLS)) return true;   // the great trunk
     const k = sp.kind;
     if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);
     DPRn = DPR; frameStart(g, t);
