@@ -116,6 +116,52 @@
       `<ellipse cx="0" cy="-22" rx="24" ry="5" fill="#8fc26a" ${S(2.2)}/><path d="M30,-2 V-30" ${S(3)}/><path d="M24,-2 C24,-14 36,-14 36,-2Z" fill="#f0c48a" ${S(2)}/>` + steam(-4, -30));
   }
 
+  // refined trees for the window views (the station's port of the conservatory leafy()/cluster()): forked trunks, uneven
+  // leafy crowns fringed with pointed leaves in four tones, never circles
+  // a soft leafy outline (the conservatory's leafyT()): a wobbling ring of points joined by inward curves; dark: a few leaf strokes
+  function leafyT(cx, cy, rx, ry, fill, seed = 1, dark, line) {
+    const n = Math.max(9, Math.round((rx + ry) / 3)), pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2, wob = 1 + .12 * Math.sin(i * 2.7 + seed * 1.9) + .06 * Math.cos(i * 5.1 + seed);
+      pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob * (Math.sin(a) > .55 ? .86 : 1)]);
+    }
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      d += ` Q${(mx + (cx - mx) * .16).toFixed(1)},${(my + (cy - my) * .16).toFixed(1)} ${q[0].toFixed(1)},${q[1].toFixed(1)}`; }
+    let o = `<path d="${d}Z" fill="${fill}"${line ? ` stroke="${INK}" stroke-width="${line}"` : ""}/>`;
+    if (dark) for (let i = 0; i < Math.round(n / 3); i++) {
+      const a = i * 2.39 + seed, r = .55 * Math.sqrt((i + .5) / (n / 3)), x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r;
+      o += `<path d="M${x.toFixed(1)},${y.toFixed(1)} q${(rx * .12).toFixed(1)},${(-ry * .14).toFixed(1)} ${(rx * .24).toFixed(1)},${(-ry * .05).toFixed(1)}" fill="none" stroke="${dark}" stroke-width="${Math.max(1, rx / 14).toFixed(1)}" stroke-linecap="round"/>`;
+    }
+    return o;
+  }
+  const GT = ["#3e6238", "#4f7a45", "#5d8a50", "#6e9a52", "#86ad66"];
+  // a leaf cluster (the conservatory's clusterT()): many small pointed leaves fanned round (cx, cy), the back ones darker,
+  // each pointing outward; r its reach, n how many, sz the leaf length
+  const leafPT = (l, w) => `M0,0 C${w},${-l * .3} ${w},${-l * .75} 0,${-l} C${-w},${-l * .75} ${-w},${-l * .3} 0,0Z`;
+  function clusterT(cx, cy, r, n, sz, seed = 0, cols = [GT[1], GT[4], GT[2], GT[3]]) {
+    let back = "", front = "";
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.39996 + seed, d = r * Math.sqrt((i + .6) / n), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .85;
+      const rot = (a * 180 / Math.PI) + 90 + Math.sin(i * 3.1) * 25, l = sz * (.8 + .4 * ((i * 7) % 5) / 5);
+      const lf = `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})" d="${leafPT(l, l * .32)}" fill="${cols[(i * 3) % 4]}" stroke="${INK}" stroke-width="${Math.max(.5, sz / 9).toFixed(2)}"/>`;
+      if (i < n * .45) back += lf; else front += lf;
+    }
+    return back + front;
+  }
+  // a tree: a tapering trunk that forks into two limbs, an uneven crown of three leafy lobes (dark at the back, lighter to
+  // the upper left), fringed with clusters of pointed leaves so its edge is leaves, not a circle; a soft shadow on the ground
+  const treeT = (x, y, k = 1, c, seed = x * .13, m = Math.max(1, k / 1.1), n = (v) => Math.round(v * m * m), z = (v) => v * k / m) => `<ellipse cx="${x}" cy="${y + 1}" rx="${14 * k}" ry="${2.4 * k}" fill="#3a2a1a" opacity=".16"/>` +
+    `<path d="M${x - 2.2 * k},${y} C${x - 1.6 * k},${y - 8 * k} ${x - 1.4 * k},${y - 14 * k} ${x - 5 * k},${y - 20 * k} M${x + 2.2 * k},${y} C${x + 1.6 * k},${y - 8 * k} ${x + 1.6 * k},${y - 14 * k} ${x + 5 * k},${y - 22 * k}" fill="none" stroke="${INK}" stroke-width="${1.4}"/>` +
+    `<path d="M${x - 2.2 * k},${y} C${x - 1.6 * k},${y - 8 * k} ${x - 1.4 * k},${y - 14 * k} ${x - 5 * k},${y - 20 * k} L${x},${y - 16 * k} L${x + 5 * k},${y - 22 * k} C${x + 1.6 * k},${y - 14 * k} ${x + 1.6 * k},${y - 8 * k} ${x + 2.2 * k},${y}Z" fill="#74482d"/>` + +
+    leafyT(x + 4 * k, y - 25 * k, 11 * k, 9 * k, GT[0], seed, null, 1.2) + leafyT(x - 7 * k, y - 24 * k, 9 * k, 7.5 * k, c || GT[1], seed + 1, null, 1.2) + leafyT(x - 1 * k, y - 33 * k, 10 * k, 8 * k, c || GT[1], seed + 2, null, 1.2) +
+    clusterT(x + 8 * k, y - 23 * k, 7 * k, n(9), z(6.4), seed, [GT[0], GT[1], GT[2], GT[1]]) + clusterT(x - 10 * k, y - 22 * k, 6 * k, n(8), z(6), seed + 1, [GT[1], GT[2], GT[3], GT[2]]) +
+    leafyT(x - 3 * k, y - 29 * k, 8 * k, 6.5 * k, GT[2], seed + 3, GT[1]) + clusterT(x - 2 * k, y - 36 * k, 7 * k, n(10), z(6.4), seed + 2, [GT[2], GT[4], GT[3], GT[3]]) +
+    leafyT(x - 5 * k, y - 34 * k, 4.6 * k, 3.6 * k, GT[4], seed + 4);
+  // pines in three tiers, a little snow on each tier's tips when it's cold
+  const pineT = (x, y, k = 1, snow) => `<path d="M${x},${y} V${y - 6 * k}" stroke="#74482d" stroke-width="${2.4 * k}"/>` + [[0, 14, 14], [10, 11, 12], [19, 8, 11]].map(([dy, hw, h]) =>
+    `<path d="M${x - hw * k},${y - (5 + dy) * k} L${x},${y - (5 + dy + h) * k} L${x + hw * k},${y - (5 + dy) * k} Q${x},${y - (2 + dy) * k} ${x - hw * k},${y - (5 + dy) * k}Z" fill="#4f7a55" ${S(1.4)}/>` +
+    (snow ? `<path d="M${x - hw * .45 * k},${y - (5 + dy + h * .55) * k} L${x},${y - (5 + dy + h) * k} L${x + hw * .45 * k},${y - (5 + dy + h * .55) * k} L${x + hw * .2 * k},${y - (5 + dy + h * .45) * k} L${x},${y - (5 + dy + h * .6) * k} L${x - hw * .2 * k},${y - (5 + dy + h * .45) * k}Z" fill="#f5ecd6"/>` : "")).join("");
   // ---------- the window view (drawn in a 110 x 138 box at 0,0) ----------
   const VIEWS = [
     { id: "sunny", name: "Green Hills" }, { id: "rain", name: "Rainy Day" }, { id: "snow", name: "Snowfall" },
@@ -127,7 +173,7 @@
     if (id === "rain") {
       const drops = (dy) => Array.from({ length: 12 }, (_, i) => `<path d="M${6 + (i * 37) % 104},${(i * 23) % 100 + dy} l-3,9" stroke="#fffdf8" stroke-width="2.6" stroke-linecap="round"/>`).join("");
       return `<rect width="110" height="138" fill="#a9bed6"/>${cloud(10, 26, 1.1, "#e3e8ef")}${cloud(58, 18, 1.2, "#eef1f5")}` +
-        `<path d="M0,104 C30,94 70,98 110,102 V138 H0Z" fill="#7fb38a" ${S(2)}/><ellipse cx="68" cy="122" rx="22" ry="5" fill="#bcd2e8" ${S(1.6)}/>` +
+        treeT(18, 104, .8, null, 3) + treeT(98, 104, .55, GT[2], 6) + `<path d="M0,104 C30,94 70,98 110,102 V138 H0Z" fill="#7fb38a" ${S(2)}/><ellipse cx="68" cy="122" rx="22" ry="5" fill="#bcd2e8" ${S(1.6)}/>` +
         // a duck bobbing in the puddle
         `<g class="${anim(api, "bn-bob")}"><path d="M56,120 C56,112 64,110 70,114 C72,106 82,106 82,113 C86,113 88,115 84,117 C82,123 74,124 66,123 C60,123 56,123 56,120Z" fill="#ffe08a" ${S(1.8)}/><circle cx="77" cy="111" r="1.6" fill="${INK}"/></g>` +
         falling(api, "bn-rain", drops);
@@ -135,30 +181,32 @@
     if (id === "snow") {
       const flakes = (dy) => Array.from({ length: 11 }, (_, i) => `<circle cx="${8 + (i * 41) % 98}" cy="${(i * 29) % 100 + dy}" r="3.2" fill="#fffdf8" ${S(1.2)}/>`).join("");
       return `<rect width="110" height="138" fill="#c7d9ef"/><path d="M0,100 C30,88 74,94 110,98 V138 H0Z" fill="#fffdf8" ${S(2)}/>` +
-        `<path d="M22,100 L34,72 L46,100Z M18,86 L34,58 L50,86Z" fill="#5fa877" ${S(2)}/><path d="M27,71 L34,64 L41,71" fill="none" stroke="#fffdf8" stroke-width="3" stroke-linecap="round"/>` +
+        pineT(22, 100, 1.5, true) + pineT(44, 98, 1.05, true) + pineT(100, 96, .8, true) +
         // a snowman with a carrot nose and a scarf
         `<circle cx="80" cy="104" r="11" fill="#fffdf8" ${S(2)}/><circle cx="80" cy="86" r="8" fill="#fffdf8" ${S(2)}/><path d="M80,87 l8,2 l-8,1Z" fill="#f2994a" ${S(1.2)}/><circle cx="77" cy="84" r="1.5" fill="${INK}"/><circle cx="83" cy="84" r="1.5" fill="${INK}"/>` +
         `<path d="M72,93 C76,96 84,96 88,93 L88,97 C84,99 76,99 72,97Z" fill="#ff7f9c" ${S(1.4)}/>` + falling(api, "bn-snow", flakes);
     }
     if (id === "night") {
+      const nt = (t) => t.replace(/#3e6238/g, "#23382e").replace(/#4f7a45/g, "#2c4538").replace(/#5d8a50/g, "#34503f").replace(/#6e9a52/g, "#3d5c47").replace(/#86ad66/g, "#4a6a52").replace(/#74482d/g, "#3a2a26");
       const st = [[16, 18], [44, 34], [92, 14], [70, 60], [24, 60], [98, 70]].map(([x, y], i) => star(x, y, i % 2 ? 4.5 : 6, "#ffe08a")).join("");
       const ff = [[22, 100], [58, 90], [92, 106], [40, 118]].map(([x, y], i) => `<g class="${anim(api, "bn-fly f" + i)}"><circle cx="${x}" cy="${y}" r="3.6" fill="#fff36b" ${S(1.4)}/></g>`).join("");
       return `<rect width="110" height="138" fill="#4e5a9c"/>${st}<path d="M72,22 C60,22 54,32 54,40 C54,50 62,58 74,56 C66,54 60,48 60,40 C60,32 65,25 72,22Z" fill="#ffe9a8" ${S(2)}/>` +
-        `<path d="M0,96 C30,86 74,92 110,94 V138 H0Z" fill="#3e7a62" ${S(2)}/>` + ff;
+        `<path d="M0,96 C30,86 74,92 110,94 V138 H0Z" fill="#3e7a62" ${S(2)}/>` + nt(treeT(22, 98, .9, null, 2) + treeT(96, 96, .6, null, 5)) + ff;
     }
     if (id === "autumn") {
+      // autumn trees: the same refined tree, its greens turned to rust, amber and gold
+      const au = (t, alt) => t.replace(/#3e6238/g, alt ? "#8a5a2e" : "#8a3e2e").replace(/#4f7a45/g, alt ? "#b8862e" : "#a8503a").replace(/#5d8a50/g, alt ? "#c9a050" : "#c06a3e").replace(/#6e9a52/g, alt ? "#d4b060" : "#d08a4a").replace(/#86ad66/g, alt ? "#e6c87a" : "#e0a860");
       const leaves = (dy) => Array.from({ length: 6 }, (_, i) => `<path d="M${10 + i * 18},${(i * 31) % 90 + dy} q5,-6 10,-1 q-5,6 -10,1Z" fill="${["#f2994a", "#e5534b", "#ffd24d"][i % 3]}" ${S(1.2)}/>`).join("");
       return `<rect width="110" height="138" fill="#ffe3b8"/>${cloud(54, 26, 1)}<path d="M0,104 C30,96 72,100 110,102 V138 H0Z" fill="#d9b45c" ${S(2)}/>` +
-        `<path d="M30,104 V70" ${S(4)}/><circle cx="30" cy="58" r="20" fill="#f2994a" ${S(2)}/><circle cx="18" cy="68" r="11" fill="#e5534b" ${S(2)}/>` +
-        `<path d="M86,104 V80" ${S(4)}/><circle cx="86" cy="70" r="15" fill="#ffd24d" ${S(2)}/>` +
+        au(treeT(30, 106, 1.25, null, 3)) + au(treeT(86, 106, .9, null, 6), 1) +
         `<circle cx="62" cy="114" r="9" fill="#f2994a" ${S(2)}/><path d="M62,105 v-5" ${S(2.4)}/><path d="M57,107 C57,114 57,118 59,122 M67,107 C67,114 67,118 65,122" fill="none" stroke="#d97a2e" stroke-width="1.6"/>` +
         falling(api, "bn-leaves", leaves);
     }
     if (id === "blossom") {
       const petals = (dy) => Array.from({ length: 8 }, (_, i) => `<ellipse cx="${10 + (i * 29) % 96}" cy="${(i * 19) % 90 + dy}" rx="3.8" ry="2.8" fill="#ffc2cf" ${S(1.2)}/>`).join("");
-      const bl = [[26, 40, 18], [50, 30, 18], [40, 56, 16], [16, 58, 12], [62, 50, 12]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd3dd" ${S(2)}/>`).join("");
+      const pk = (t) => t.replace(/#3e6238/g, "#c98a96").replace(/#4f7a45/g, "#dba0aa").replace(/#5d8a50/g, "#e6b4bc").replace(/#6e9a52/g, "#efc6cc").replace(/#86ad66/g, "#f5dade");
       return `<rect width="110" height="138" fill="#d8eefc"/><path d="M0,102 C30,94 72,98 110,100 V138 H0Z" fill="#9fd68f" ${S(2)}/>` +
-        `<path d="M40,104 C40,88 38,76 34,64 M40,84 C46,76 52,70 58,66" fill="none" ${S(4)}/>${bl}` + daisy(84, 114, .9, "#fffdf8", "#ffd24d") + daisy(20, 120, .8, "#fffdf8", "#ffd24d") +
+        pk(treeT(40, 106, 1.3, null, 4)) + daisy(84, 114, .9, "#fffdf8", "#ffd24d") + daisy(20, 120, .8, "#fffdf8", "#ffd24d") +
         falling(api, "bn-petals", petals);
     }
     // sunny (refined): green hills rolling away under big summer clouds, a lane to a far cottage, poppies in the grass
@@ -168,7 +216,7 @@
       `<g class="${anim(api, "bn-drift")}">${cl(14, 40, 1.1)}${cl(60, 24, .8)}</g>` +
       `<path d="M0,84 C20,74 40,72 60,78 C76,70 96,70 110,76 V138 H0Z" fill="#9fbf98"/>` +
       `<path d="M0,96 C26,86 50,88 70,94 C86,88 100,88 110,92 V138 H0Z" fill="#7d9f6a"/>` +
-      `<path d="M70,92 C70,86 74,84 77,86 C79,82 85,82 86,87 C89,86 91,90 88,92Z" fill="#4f7a45"/><path d="M20,90 C20,84 25,82 28,85 C31,82 36,84 34,89Z" fill="#5d8a50"/>` +
+      treeT(26, 92, .3, null, 2) + treeT(78, 93, .36, null, 4) + treeT(88, 94, .26, GT[2], 6) +
       `<rect x="52" y="84" width="9" height="6" fill="#efe4cc"/><path d="M50.5,84.5 L56.5,80 L62.5,84.5Z" fill="#b85a4a"/>` +
       `<path d="M0,112 C30,100 60,102 110,108 V138 H0Z" fill="#6e9a52"/><path d="M0,112 C30,100 60,102 110,108 V112 C60,106 30,104 0,116Z" fill="#97b872"/>` +
       `<path d="M58,90 C54,100 44,110 40,138 H56 C58,118 60,100 58,90Z" fill="#e6cc96"/>` +
@@ -714,7 +762,7 @@
         // the nook's own wall, whichever the room has picked
         host.api.wall(host.pick("wall"), -400, -600, 1100, 800) +
         `<path d="M240,-600 H700 V200 H200Z" fill="#3a2a1a" opacity=".08"/><path d="M-400,-200 L-40,-600 L200,200 L-60,200Z" fill="#fff3d6" opacity=".24"/>` +
-        `<rect x="30" y="${SH}" width="240" height="8" fill="#8a5a3a" ${S(2)}/><rect x="32" y="${SH + 8}" width="236" height="4" fill="#74482d"/><path d="M58,${SH + 12} L66,${SH + 24} M242,${SH + 12} L234,${SH + 24}" ${S(2.4)}/><path d="M40,${SH + 4} c20,-2 40,-2 60,0 M150,${SH + 4} c24,-2 48,-2 72,0" fill="none" stroke="#74482d" stroke-width="1.2"/>` + [60, 240].map((x) => `<circle cx="${x}" cy="${SH + 14}" r="2" fill="#c9a050" ${S(1)}/>`).join("") +
+        `<rect x="-2" y="${SH}" width="272" height="8" fill="#8a5a3a" ${S(2)}/><rect x="0" y="${SH + 8}" width="268" height="4" fill="#74482d"/><path d="M34,${SH + 12} L42,${SH + 24} M242,${SH + 12} L234,${SH + 24}" ${S(2.4)}/><path d="M40,${SH + 4} c20,-2 40,-2 60,0 M150,${SH + 4} c24,-2 48,-2 72,0" fill="none" stroke="#74482d" stroke-width="1.2"/>` + [60, 240].map((x) => `<circle cx="${x}" cy="${SH + 14}" r="2" fill="#c9a050" ${S(1)}/>`).join("") +
         TEAS.map((x, i) => { const tx = 44 + i * 27.5, h = [34, 28, 36, 30, 34, 28, 32, 30][i]; return `<rect x="${tx}" y="${SH - h}" width="22" height="${h}" rx="2" fill="${x.tint}" ${S(1.8)}/><rect x="${tx + 17}" y="${SH - h}" width="5" height="${h}" fill="#3a2a1a" opacity=".14"/>` +
           `<rect x="${tx - 1.5}" y="${SH - h - 5}" width="25" height="6" rx="1.5" fill="#c9a050" ${S(1.5)}/><rect x="${tx + 4}" y="${SH - h + 9}" width="14" height="10" rx="1" fill="#f5ecd6" ${S(1.2)}/><path d="M${tx + 8},${SH - h + 16} c2,-4 5,-4 6,-1 c-2,2 -4,2 -6,1Z" fill="${x.tint}"/><path d="M${tx + 8},${SH - h + 16} H${tx + 14}" stroke="${x.tint}" stroke-width="1"/><rect x="${tx}" y="${SH - h + 4}" width="22" height="1.6" fill="#3a2a1a" opacity=".18"/>`; }).join("") +
         `<path d="M266,${SH + 2} C276,${SH + 40} 262,${SH + 80} 272,${SH + 120}" fill="none" stroke="#4f7a45" stroke-width="1.4"/>` +
@@ -731,7 +779,8 @@
         `<g transform="rotate(-4 40 -40)"><rect x="22" y="-60" width="40" height="30" fill="#f5ecd6" ${S(1.4)}/><rect x="22" y="-60" width="40" height="6" fill="#a3b58e"/><path d="M26,-57 H44" stroke="#efe4cc" stroke-width="1.4"/>` +
           `<path d="M27,-40 C27,-47 37,-47 37,-40Z M37,-44 l4,-2 M27,-44 c-3,0 -3,3 0,3" fill="none" stroke="#8a5a3a" stroke-width="1"/><path d="M30,-48 h4" stroke="#8a5a3a" stroke-width="1"/>` +
           `<path d="M42,-49 H58 M42,-45 H56 M42,-41 H58 M26,-36 H54" stroke="#a89a84" stroke-width="1.1"/><circle cx="56" cy="-33.4" r="1.4" fill="#c98478"/><circle cx="42" cy="-60" r="2.4" fill="#b85a4a" ${S(.9)}/></g>` +
-        `<g transform="rotate(5 250 -40)"><rect x="232" y="-66" width="36" height="44" fill="#8a5a3a" ${S(1.6)}/><rect x="237" y="-61" width="26" height="34" fill="#cfe3e6"/><path d="M237,-36 C244,-44 252,-42 263,-48 V-27 H237Z" fill="#9fbf98"/><path d="M237,-30 C246,-34 254,-32 263,-36 V-27 H237Z" fill="#6e9a52"/></g>` +
+        `<path d="M234,-44 L250,-62 L266,-44" fill="none" stroke="#4a4a48" stroke-width="1.1"/><circle cx="250" cy="-62" r="2" fill="#c9a050" ${S(.9)}/>` +
+        `<g transform="rotate(3 250 -32) translate(0 12)"><rect x="232" y="-66" width="36" height="44" fill="#8a5a3a" ${S(1.6)}/><rect x="237" y="-61" width="26" height="34" fill="#cfe3e6"/><path d="M237,-36 C244,-44 252,-42 263,-48 V-27 H237Z" fill="#9fbf98"/><path d="M237,-30 C246,-34 254,-32 263,-36 V-27 H237Z" fill="#6e9a52"/></g>` +
         `<ellipse cx="44" cy="300" rx="34" ry="9" fill="#5a3e2a" opacity=".14"/><ellipse cx="44" cy="296" rx="34" ry="9" fill="#f5ecd6" ${S(1.6)}/><ellipse cx="44" cy="295" rx="24" ry="5.5" fill="none" stroke="#7d97b5" stroke-width="1.4"/>` +
         `<ellipse cx="36" cy="293" rx="11" ry="5" fill="#b8864a"/><ellipse cx="36" cy="292" rx="11" ry="5" fill="#d8ae70" ${S(1.3)}/>` + [[31, 291], [35, 290], [39, 291], [33, 293.4], [37, 293.6], [41, 293]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7" fill="#a8743f"/>`).join("") +
         `<path d="M27,291.4 l1,1.2 M45,291.4 l-1,1.2" stroke="#b8864a" stroke-width=".9"/>` +
