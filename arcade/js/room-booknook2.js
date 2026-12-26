@@ -174,17 +174,33 @@
       const drops = (dy) => Array.from({ length: 12 }, (_, i) => `<path d="M${6 + (i * 37) % 104},${(i * 23) % 100 + dy} l-3,9" stroke="#fffdf8" stroke-width="2.6" stroke-linecap="round"/>`).join("");
       return `<rect width="110" height="138" fill="#a9bed6"/>${cloud(10, 26, 1.1, "#e3e8ef")}${cloud(58, 18, 1.2, "#eef1f5")}` +
         treeT(18, 104, .8, null, 3) + treeT(98, 104, .55, GT[2], 6) + `<path d="M0,104 C30,94 70,98 110,102 V138 H0Z" fill="#7fb38a" ${S(2)}/><ellipse cx="68" cy="122" rx="22" ry="5" fill="#bcd2e8" ${S(1.6)}/>` +
-        // a duck bobbing in the puddle
-        `<g class="${anim(api, "bn-bob")}"><path d="M56,120 C56,112 64,110 70,114 C72,106 82,106 82,113 C86,113 88,115 84,117 C82,123 74,124 66,123 C60,123 56,123 56,120Z" fill="#ffe08a" ${S(1.8)}/><circle cx="77" cy="111" r="1.6" fill="${INK}"/></g>` +
+        // a duck bobbing in the puddle: a plump body with a folded wing and a tail flick, a two-tone beak, an eye with a glint,
+        // its reflection and ripple rings in the water
+        `<path d="M50,123 C56,121 80,121 88,123" fill="none" stroke="#e6eef4" stroke-width="1.1"/><path d="M48,126 C58,124.4 80,124.4 92,126" fill="none" stroke="#e6eef4" stroke-opacity=".6" stroke-width="1"/>` +
+        `<g class="${anim(api, "bn-bob")}"><path d="M58,121 C58,126 80,126 82,121Z" fill="#e8c86a" opacity=".35"/>` +
+        `<path d="M56,120 C55,115 58,112 62,113 L60,110 L65,112.6 C67,111 70,111 72,112 C71,107 73,104 77,104 C81,104 83,107 83,110 C87,110.6 89,112 88,113.4 C86,114.4 84,114.4 83,114 C83,117 81,120 78,121.4 C72,123.4 61,123.4 56,120Z" fill="#ecca62" ${S(1.4)}/>` +
+        `<path d="M62,116 C66,113 73,113 76,116.4 C72,119 66,119 62,116Z" fill="#d8ac46" ${S(.9)}/><path d="M65,116 c2,-1 5,-1 7,0" stroke="#b88a34" stroke-width=".7" fill="none"/>` +
+        `<path d="M83,110 C86,110.4 89,111.6 88.4,113.2 C86.4,114 84.6,113.8 83,113.4Z" fill="#d9813a" ${S(1)}/><path d="M83.4,112 H88" stroke="#a8582a" stroke-width=".6"/>` +
+        `<ellipse cx="79" cy="108.4" rx="1.2" ry="1.4" fill="#3a3436"/><circle cx="79.4" cy="107.9" r=".45" fill="#fff"/><ellipse cx="80.4" cy="111.4" rx="1.4" ry=".8" fill="#e8a8a8" opacity=".7"/></g>` +
         falling(api, "bn-rain", drops);
     }
     if (id === "snow") {
       const flakes = (dy) => Array.from({ length: 11 }, (_, i) => `<circle cx="${8 + (i * 41) % 98}" cy="${(i * 29) % 100 + dy}" r="3.2" fill="#fffdf8" ${S(1.2)}/>`).join("");
       return `<rect width="110" height="138" fill="#c7d9ef"/><path d="M0,100 C30,88 74,94 110,98 V138 H0Z" fill="#fffdf8" ${S(2)}/>` +
         pineT(22, 100, 1.5, true) + pineT(44, 98, 1.05, true) + pineT(100, 96, .8, true) +
-        // a snowman with a carrot nose and a scarf
-        `<circle cx="80" cy="104" r="11" fill="#fffdf8" ${S(2)}/><circle cx="80" cy="86" r="8" fill="#fffdf8" ${S(2)}/><path d="M80,87 l8,2 l-8,1Z" fill="#f2994a" ${S(1.2)}/><circle cx="77" cy="84" r="1.5" fill="${INK}"/><circle cx="83" cy="84" r="1.5" fill="${INK}"/>` +
-        `<path d="M72,93 C76,96 84,96 88,93 L88,97 C84,99 76,99 72,97Z" fill="#ff7f9c" ${S(1.4)}/>` + falling(api, "bn-snow", flakes);
+        // a snowman: two packed snowballs shaded on their right, a contact shadow, twig arms with little fingers, coal buttons,
+        // a knitted scarf with a fringed tail, a bobble hat, a ridged carrot nose, cast-style eyes and rosy cheeks
+        `<ellipse cx="80" cy="115" rx="14" ry="2.6" fill="#7d97b5" opacity=".3"/>` +
+        `<path d="M64,98 L56,92 M58,93 l-3,-3 M58,93 l-1,-4 M96,98 L104,90 M102,92 l3,-3 M102,92 l1,-4" fill="none" stroke="#5a3a26" stroke-width="1.4" stroke-linecap="round"/>` +
+        `<ellipse cx="80" cy="104" rx="12" ry="11" fill="#f5efe2" ${S(1.6)}/><path d="M86,95 C92,99 93,108 88,113 C84,115 80,115 76,114 C84,112 89,104 86,95Z" fill="#cfd8e2"/>` +
+        [100, 106].map((y) => `<circle cx="80" cy="${y}" r="1.4" fill="#3a3436"/>`).join("") +
+        `<ellipse cx="80" cy="86" rx="8.6" ry="8" fill="#f5efe2" ${S(1.6)}/><path d="M84,79.6 C88,82 89,88 86,92 C83,94 80,94 77,93.6 C82,92 86,86 84,79.6Z" fill="#cfd8e2"/>` +
+        `<path d="M71,92 C75,95 85,95 89,92 L89,95.4 C85,98 75,98 71,95.4Z" fill="#b85a4a" ${S(1.2)}/><path d="M84,95 L86,104 L82,104.6 L81,96Z" fill="#b85a4a" ${S(1.1)}/>` +
+        `<path d="M73,93.4 v2.2 M76,94 v2.4 M79,94.4 v2.4 M82,94.4 v2.4 M85,94 v2.4 M82.4,103.4 l.4,2 M84.6,103 l.6,2" stroke="#efe4cc" stroke-width=".8"/>` +
+        `<path d="M72,80 C72,71 88,71 88,80Z" fill="#4f6688" ${S(1.3)}/><rect x="71" y="78.6" width="18" height="3.4" rx="1.6" fill="#efe4cc" ${S(1)}/><circle cx="80" cy="71" r="2.4" fill="#efe4cc" ${S(1)}/>` +
+        `<path d="M80,87 L88.6,88.6 L80,89.6Z" fill="#d97a3a" ${S(1)}/><path d="M83,87.6 v1.6 M85.6,88 v1" stroke="#a8582a" stroke-width=".6"/>` +
+        `<ellipse cx="76.6" cy="84.6" rx="1.2" ry="1.5" fill="#3a3436"/><ellipse cx="83" cy="84.6" rx="1.2" ry="1.5" fill="#3a3436"/><circle cx="77" cy="84" r=".45" fill="#fff"/><circle cx="83.4" cy="84" r=".45" fill="#fff"/>` +
+        `<ellipse cx="74.6" cy="88" rx="1.6" ry="1" fill="#e8a8a8" opacity=".8"/><ellipse cx="85.4" cy="88" rx="1.6" ry="1" fill="#e8a8a8" opacity=".8"/>` + falling(api, "bn-snow", flakes);
     }
     if (id === "night") {
       const nt = (t) => t.replace(/#3e6238/g, "#23382e").replace(/#4f7a45/g, "#2c4538").replace(/#5d8a50/g, "#34503f").replace(/#6e9a52/g, "#3d5c47").replace(/#86ad66/g, "#4a6a52").replace(/#74482d/g, "#3a2a26");
@@ -611,7 +627,17 @@
     }
     s += `<path d="M12,${FL + 42} H78 V${FL + 46} H12Z" ${SH(.16)}/>` +
       [0, 1, 2, 3, 4].map((i) => upBook(16 + i * 12, FL + 10, 10, 14 + [6, 10, 4, 12, 8][i], ["#7d8f55", "#b8643e", "#4f6688", "#d4a843", "#8a5a7a"][i], i === 3 ? "#8a5a3a" : "#d4a843")).join("") +
-      `<rect x="12" y="${FL + 8}" width="66" height="34" fill="#a89a84" ${LS(1.8)}/><path d="M12,${FL + 20} H78 M12,${FL + 31} H78" stroke="#8f8270" stroke-width="1.6"/>` + [16, 74].map((x) => [FL + 14, FL + 25, FL + 36].map((y) => `<circle cx="${x}" cy="${y}" r="1" fill="#5a4a3a"/>`).join("")).join("") +
+      // the crate: three pine slats with gaps and grain, corner posts, nail heads, a stencilled BOOKS, rope handles knotted
+      // through the end posts
+      [0, 1, 2].map((r) => { const y = FL + 8 + r * 11.6; return `<rect x="12" y="${y}" width="66" height="10.4" fill="${["#c9a274", "#bf966a", "#c49c6e"][r]}" ${LS(1.6)}/>` +
+        `<path d="M16,${y + 3} C30,${y + 1.6} 44,${y + 4.4} 58,${y + 2.6} C64,${y + 2} 70,${y + 3.4} 74,${y + 3} M18,${y + 7} C28,${y + 6} 40,${y + 8} 52,${y + 6.6} M56,${y + 7.6} c3,-1.6 7,-1.6 9,0 c-2,1.4 -6,1.4 -9,0Z" fill="none" stroke="#8a6a44" stroke-opacity=".55" stroke-width=".8"/>` +
+        `<path d="M12,${y + 10.4} H78" stroke="#5a4030" stroke-opacity=".45" stroke-width="1.2"/>`; }).join("") +
+      [12, 72].map((x) => `<rect x="${x}" y="${FL + 7}" width="6" height="36" fill="#a8835a" ${LS(1.5)}/><path d="M${x + 3},${FL + 9} V${FL + 41}" stroke="#8a6a44" stroke-opacity=".5" stroke-width=".8"/>` +
+        [FL + 12, FL + 24, FL + 36].map((y) => `<circle cx="${x + 3}" cy="${y}" r="1.1" fill="#4a3a2e"/>`).join("")).join("") +
+      `<text x="45" y="${FL + 29.4}" text-anchor="middle" font-family="ui-rounded, Nunito, system-ui, sans-serif" font-weight="900" font-size="9" letter-spacing="1.2" fill="#5a4030" opacity=".55">BOOKS</text>` +
+      `<path d="M28,${FL + 30.6} h2 M60,${FL + 30.6} h2" stroke="#5a4030" stroke-opacity=".4" stroke-width="1"/>` +
+      [[12, -1], [78, 1]].map(([x, d]) => `<path d="M${x},${FL + 18} C${x + d * 9},${FL + 17} ${x + d * 9},${FL + 31} ${x},${FL + 30}" fill="none" stroke="${INK}" stroke-width="4.2"/><path d="M${x},${FL + 18} C${x + d * 9},${FL + 17} ${x + d * 9},${FL + 31} ${x},${FL + 30}" fill="none" stroke="#d9c08a" stroke-width="2.4" stroke-dasharray="2 1.2"/>` +
+        `<circle cx="${x + d * 1.4}" cy="${FL + 18}" r="1.9" fill="#d9c08a" ${LS(1)}/><circle cx="${x + d * 1.4}" cy="${FL + 30}" r="1.9" fill="#d9c08a" ${LS(1)}/>`).join("") +
       `<path d="M71,${FL + 8} H78 V${FL + 42} H71Z" ${SH(.12)}/>`;
     s += `<ellipse cx="62" cy="592" rx="58" ry="7" ${SH(.16)}/><g data-slot="stack" data-hop="stack">${refine(stack(st.id, 62, 592))}</g>`;
     s += `<g transform="translate(372 604)">` + [[-6, -150, -100, 2.6], [-26, -140, -125, 2.4], [8, -138, -75, 2.3], [-44, -116, -150, 2.3], [-20, -112, -112, 2.6],
