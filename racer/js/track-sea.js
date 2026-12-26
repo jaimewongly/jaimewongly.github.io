@@ -163,13 +163,31 @@
   for (const [i, x, v] of [[at.tunnel + 66, -3.0, 0], [at.tunnel + 110, 3.05, 1], [at.kelp + 120, 3.0, 2], [at.wreck + 120, -3.05, 3], [at.start + 50, -2.6, 1], [at.beach + 56, -2.7, 2]])
     S(i, "ti_star", x, { tie: 1, v, rot: (i % 3 - 1) * 0.35, ph: i * 0.618 % 6 });
   // fish: little schools swirling outside the glass at every height
-  for (let i = at.spiral + 20; i < at.beach - 20; i += 34) {
+  for (let i = at.spiral + 20; i < at.beach - 20; i += 24) {
     if (seg(i).zone === "dome") continue;
-    const sd = (i / 34 | 0) % 2 ? 1 : -1;
-    S(i, "school", sd * (3.6 + rnd() * 2.2), { ph: rnd() * 6, lift: 1300 + rnd() * 2600, c: (rnd() * 4) | 0, n: 7 + ((rnd() * 6) | 0) });
+    const sd = (i / 24 | 0) % 2 ? 1 : -1;
+    S(i, "school", sd * (3.6 + rnd() * 2.6), { ph: rnd() * 6, lift: 1100 + rnd() * 2900, c: (rnd() * 5) | 0, n: 8 + ((rnd() * 7) | 0) });
+  }
+  // round 2 (Jaime: "more fish than just whales"): long ribbons of fish streaming past the glass, rays gliding over the
+  // sand, more seahorses, octopuses, crabs and sea stars, sea grass all along
+  for (let i = at.spiral + 50; i < at.beach - 30; i += 70) {
+    if (seg(i).zone === "dome") continue;
+    const sd = (i / 70 | 0) % 2 ? -1 : 1;
+    S(i, "s_stream", sd * (3.4 + rnd() * 1.6), { ph: rnd(), lift: 1500 + rnd() * 1800, c: (rnd() * 5) | 0, n: 15 + ((rnd() * 6) | 0), dir: rnd() < 0.5 ? -1 : 1 });
+  }
+  for (const [i, x, v] of [[at.tunnel + 34, 4.0, 0], [at.tunnel + 160, -4.4, 1], [at.kelp + 50, 4.6, 0], [at.clam + 44, 3.9, 1], [at.wreck + 50, -4.2, 0], [at.wreck + 104, 4.4, 1],
+    [at.ruins + 50, -4.0, 1], [at.ruins + 140, 4.2, 0], [at.rise + 50, -4.3, 0], [at.rise + 110, 4.1, 1], [at.spiral + 150, 4.2, 1]]) S(i, "s_ray", x, { v, ph: i * 0.37, lift: 160 + (i % 4) * 90 });
+  for (const [i, x] of [[at.tunnel + 60, 3.0], [at.tunnel + 116, -3.0], [at.clam + 90, 3.05], [at.wreck + 10, -3.0], [at.ruins + 100, 3.0], [at.rise + 140, 3.05]]) S(i, "seahorse", x, { ph: i * 0.7, lift: 700 + (i % 3) * 350 });
+  for (const [i, x] of [[at.kelp + 20, 3.6], [at.clam + 76, 3.7], [at.wreck + 126, -3.5], [at.rise + 100, -3.6]]) S(i, "octo", x, { ph: i * 0.3 });
+  for (const [i, x] of [[at.tunnel + 10, -3.0], [at.tunnel + 90, 3.0], [at.kelp + 60, -3.0], [at.kelp + 140, 3.05], [at.clam + 60, 3.0], [at.wreck + 84, -3.0], [at.ruins + 12, 3.05], [at.ruins + 160, -3.0], [at.rise + 76, 3.0], [at.rise + 130, -3.05]])
+    S(i, "ti_crab", x, { tie: 1, ph: i * 0.618 % 6 });
+  for (const [i, x, v] of [[at.tunnel + 136, -3.0, 2], [at.clam + 36, 3.0, 0], [at.ruins + 66, 3.05, 1], [at.rise + 16, -3.0, 3]]) S(i, "ti_star", x, { tie: 1, v, rot: (i % 3 - 1) * 0.35, ph: i * 0.618 % 6 });
+  for (let i = at.spiral + 8; i < at.beach - 4; i += 5) {
+    const z = seg(i).zone; if (z === "dome" || (z === "spiral" && i % 10)) continue;
+    for (const sd of [-1, 1]) { if (z === "spiral" && sd < 0) continue; if (rnd() < 0.4) S(i, "s_grass" + (rnd() < 0.5 ? 0 : 1), sd * (2.85 + rnd() * 1.8), { ph: rnd() * 6 }); }
   }
   // SEA TURTLES gliding over the glass (Jaime's favourites), all the way along
-  for (let i = at.spiral + 40; i < at.beach - 20; i += 38 + ((rnd() * 18) | 0)) {
+  for (let i = at.spiral + 30; i < at.beach - 20; i += 24 + ((rnd() * 14) | 0)) {
     if (seg(i).zone === "dome") continue;
     S(i, "turtle", (rnd() - 0.5) * 2.6, { ph: rnd() * 6, lift: 3700 + rnd() * 1000, dir: rnd() < 0.5 ? -1 : 1 });
   }
@@ -185,13 +203,23 @@
   S(domeMid + 30, "swirl", 0, { seg: domeMid + 30, lift: 10400 });
   for (let k = 0; k < 3; k++) S(domeMid, "orbit", 0, { seg: domeMid, ph: k * Math.PI * 2 / 3, lift: 9600 + k * 800, k });
   S(at.dome - 16, "domesign", 1.75); S(at.dome - 16, "domesign", -1.75);
-  for (const [k, x, v] of [[24, -3.0, 0], [24, 3.0, 1], [56, -4.6, 2], [104, 4.6, 0], [136, -3.0, 1], [136, 3.0, 2]]) S(at.dome + k, "pot" + v, x);
-  S(domeMid, "pfount", 4.2, { seg: domeMid });
-  S(domeMid - 6, "pfount", -4.2, { seg: domeMid - 6 });
+  for (const [k, x, v] of [[24, -3.0, 0], [24, 3.0, 1], [136, -3.0, 1], [136, 3.0, 2]]) S(at.dome + k, "pot" + v, x);
+  // (round 2: no fountains underwater: the pearl fountains are now two giant bubbler clams, puffing streams of bubbles up
+  // the glass, the old sunken Seahorse King on his plinth, coral towers and glowing anemones round the hall)
+  S(domeMid + 4, "clam", 3.3, { seg: domeMid + 4, puff: true, ph: 0.1 });
+  S(domeMid - 40, "clam", -3.3, { seg: domeMid - 40, puff: true, ph: 0.6 });
+  S(domeMid - 8, "s_statue", -3.5, { seg: domeMid - 8, ph: 1 });
+  for (const [k, x, v] of [[30, 4.7, 0], [70, -5.2, 1], [110, 5.0, 1], [136, -4.6, 0]]) S(at.dome + k, "s_tower", x, { seg: at.dome + k, v });
+  for (const [k, x, v] of [[16, -2.2, 1], [44, 2.3, 2], [64, -2.3, 2], [96, 2.2, 1], [124, -2.25, 1], [148, 2.2, 2]]) S(at.dome + k, "s_glow", x, { v, ph: k * 0.4 });
+  // FLOODLIGHTS set into the hall's floor along the road, beams up the glass (Jaime loves how grand the hall feels)
+  for (let k = 6; k < DOME.len - 2; k += 16) for (const sd of [-1, 1]) S(at.dome + k, "s_flood", sd * 1.42, { ph: k * 0.7 + sd, tall: 0.8 });
+  for (let k = 14; k < DOME.len - 10; k += 20) for (const sd of [-1, 1]) { const r = seg(at.dome + k).domeR; if (r > 1.3) S(at.dome + k, "s_flood", sd * (2.55 * r - 0.9), { ph: k * 0.3, tall: 0.7 + r * 0.45 }); }
+  // and a few along the glass tunnel's walkway, lighting up its ribs
+  for (let i = at.tunnel + 8; i < at.rise; i += 18) { if (seg(i).zone === "dome") continue; S(i, "s_flood", ((i / 18 | 0) % 2 ? 1 : -1) * 1.9, { ph: i * 0.2, tall: 0.55 }); }
   S(at.rise - 10, "usign", 1.8); S(at.rise - 10, "usign", -1.8);
   // the dome's pearl lamps standing round its rim, and more coral urns along it
   for (let k = 10; k < DOME.len - 6; k += 14) for (const sd of [-1, 1]) { const r = seg(at.dome + k).domeR; if (r > 1.25) S(at.dome + k + (sd > 0 ? 7 : 0), "s_plamp", sd * (2.55 * r - 0.45), { ph: k * 0.3 + sd }); }
-  for (const [k, x, v] of [[40, 3.5, 1], [72, -3.4, 0], [88, 3.6, 2], [118, -3.5, 2]]) S(at.dome + k, "pot" + v, x);
+  for (const [k, x, v] of [[40, 3.5, 1], [88, 3.6, 2], [118, -3.5, 2]]) S(at.dome + k, "pot" + v, x);
   // blooms of jellyfish drifting up past the glass (the wreck, the ruins, the long ramp)
   for (const [i, x, l, n] of [[at.wreck + 20, -3.8, 1500, 5], [at.ruins + 16, 4.0, 1800, 6], [at.ruins + 70, -4.3, 1300, 4], [at.ruins + 120, 3.8, 2200, 5],
     [at.rise + 24, -3.9, 1700, 6], [at.rise + 76, 4.2, 2000, 5], [at.rise + 126, -4.0, 2400, 6]]) S(i, "s_jellies", x, { lift: l, n, ph: i * 0.37 % 1, v: i % 3 });
