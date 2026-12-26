@@ -3,7 +3,7 @@
  * shared house files. The friends and the truffles are baked into this folder, so nothing comes from another game.
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "spot-of-tea-v";
-const CACHE = PREFIX + "14";
+const CACHE = PREFIX + "15";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js",
   "js/sound.js", "js/rosie.js", "js/truffles.js", "js/friends.js", "js/hosts.js", "js/scene.js", "js/win.js", "js/game.js",
   "js/place-castle.js", "js/place-observatory.js", "js/place-garden.js", "js/place-books.js", "js/place-aquarium.js" ];

@@ -390,9 +390,9 @@
     SND.pick(); S.pick = b.dataset.scene; save(); drawHero(); drawMenu();
   });
   $("nextBtn").addEventListener("click", next);
+  $("endMenuBtn").addEventListener("click", showMenu);   // the win card goes back to this game's menu, like the other games
   $("miniNext").addEventListener("click", next);
   $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; undock(); $("miniNext").hidden = false; say(...LINE.tidy()); });
-  $("arcadeBtn").href = (window.HOUSE_KIT && HOUSE_KIT.ARCADE) || "../arcade/";
 
   // how to play: two tiny shelves; one tin changed colour, a tap puts it right. Reduced motion shows the last step.
   function drawHow() {
