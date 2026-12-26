@@ -154,10 +154,13 @@
   S(at.descent + 120, "m_neb", 0, { wide: true, seg: at.descent + 120, v: 1 });
   // THE RINGS: the ring's own rocks and ice chunks floating and tumbling all round, at every distance
   for (let i = at.rings; i < at.approach; i += 2) {
+    // (round 3: fewer rocks on the inside of the bend, the planet's side, so the planet can be seen; the same dice are
+    // thrown either way, so everything else on the course stays where it was)
+    const S2 = (keep, ...a) => (keep ? S(...a) : null);
     for (const sd of [-1, 1]) {
-      if (rnd() < 0.34) S(i, "m_rrock" + r3(), sd * (1.9 + rnd() * 1.8), { ph: rnd() * 6, lift: 80 + rnd() * 400 });
+      if (rnd() < 0.34) S2(sd > 0 || i % 4 === 0, i, "m_rrock" + r3(), sd * (1.9 + rnd() * 1.8), { ph: rnd() * 6, lift: 80 + rnd() * 400 });
       if (rnd() < 0.24) S(i, "m_ice" + (rnd() < 0.5 ? 0 : 1), sd * (2.4 + rnd() * 4), { ph: rnd() * 6, lift: 120 + rnd() * 900 });
-      if (rnd() < 0.12) S(i, "m_rrock" + r3(), sd * (6 + rnd() * 7), { ph: rnd() * 6, lift: rnd() * 1400 });
+      if (rnd() < 0.12) S2(sd > 0, i, "m_rrock" + r3(), sd * (6 + rnd() * 7), { ph: rnd() * 6, lift: rnd() * 1400 });
     }
     if (i % 12 === 0) { S(i, "m_lant" + ((i / 12) % 4), -1.85, { ph: i, lift: 520 }); S(i + 6, "m_lant" + ((i / 12 + 2) % 4), 1.85, { ph: i + 6, lift: 520 }); }
   }

@@ -806,27 +806,80 @@ window.LIBRARY = (() => {
   const PC = { w: 1700, h: 1300, x0: 400, x1: 1300, spring: 760 };
   function popCastle() {
     return bake(PC.w, PC.h, (g) => {
-      // the back layer: two far towers and a keep (lighter paper)
+      // Mr. Picky round 3 (Jaime: the towers were basically textureless): still card, but printed with real detail:
+      // stone courses (staggered, a few stones tinted, curving round the round towers), arched windows with sills and
+      // shutters, arrow slits, a corbelled band under each roof, cone roofs printed with rows of scalloped shingles and
+      // a ridge cap, each card piece casting a little shadow on the one behind, each tower folded down its middle
+      const cut = (path, fill, lw) => { g.save(); g.translate(9, 8); path(); g.fillStyle = "rgba(90,55,35,.26)"; g.fill(); g.restore(); paper(g, path, fill, lw); };
+      const stones = (path, x0, x1, y0, y1, rh, bw, round, ink) => {   // printed stone courses inside a piece
+        g.save(); path(); g.clip(); const cx = (x0 + x1) / 2, hw = (x1 - x0) / 2;
+        for (let r = 0, y = y0; y < y1; r++, y += rh) {
+          const bend = (x) => round ? Math.sqrt(Math.max(0, 1 - ((x - cx) / hw) ** 2)) * rh * 0.35 : 0;
+          for (let x = x0 - (r % 2) * bw / 2, n = 0; x < x1; x += bw, n++) {   // a few stones a shade lighter or darker
+            const t = (r * 7 + n * 3) % 9; if (t > 1) continue;
+            g.beginPath(); g.moveTo(x + 4, y + bend(x) + 4); g.lineTo(x + bw - 4, y + bend(x + bw) + 4); g.lineTo(x + bw - 4, y + rh + bend(x + bw) - 4); g.lineTo(x + 4, y + rh + bend(x) - 4); g.closePath(); g.fillStyle = t ? "rgba(255,255,255,.28)" : "rgba(150,120,90,.18)"; g.fill();
+          }
+          g.beginPath(); for (let x = x0; x <= x1; x += 10) g.lineTo(x, y + bend(x)); g.strokeStyle = ink; g.lineWidth = 3.5; g.stroke();
+          for (let x = x0 - (r % 2) * bw / 2 + bw; x < x1; x += bw) { g.beginPath(); g.moveTo(x, y + bend(x)); g.lineTo(x, y + rh + bend(x)); g.stroke(); }
+        }
+        g.restore();
+      };
+      const roof = (x, base, top, hw, col, dark) => {   // a cone roof printed with rows of scalloped shingles and a ridge cap
+        const path = () => { g.beginPath(); g.moveTo(x - hw, base); g.quadraticCurveTo(x - hw * 0.35, base - (base - top) * 0.55, x, top); g.quadraticCurveTo(x + hw * 0.35, base - (base - top) * 0.55, x + hw, base); g.quadraticCurveTo(x, base + 30, x - hw, base); g.closePath(); };
+        cut(path, col, 7);
+        g.save(); path(); g.clip();
+        for (let r = 0, y = base + 10; y > top + 20; r++, y -= 34) {
+          const w = hw * Math.sqrt((y - top) / (base - top)) * 1.05, n = Math.max(3, Math.round(w / 20));
+          g.beginPath(); for (let k = 0; k <= n; k++) { const sx = x - w + (2 * w) * k / n + (r % 2 ? w / n : 0); g.moveTo(sx + w / n, y); g.arc(sx, y, w / n, 0, Math.PI); }
+          g.strokeStyle = dark; g.lineWidth = 3.5; g.stroke();
+        }
+        g.fillStyle = "rgba(40,20,40,.16)"; g.fillRect(x, top, hw + 20, base - top + 40);   // the shaded half
+        g.restore();
+        g.beginPath(); g.moveTo(x - hw, base); g.quadraticCurveTo(x, base + 30, x + hw, base); g.strokeStyle = GOLD; g.lineWidth = 8; g.stroke();
+      };
+      const arched = (x, y, w, h, shut) => {   // an arched window: dark frame, lit glass with panes, a stone sill, shutters
+        if (shut) for (const d of [-1, 1]) { rr(g, x + d * (w / 2 + 14) - 12, y + h * 0.25, 24, h * 0.75, 4); fs(g, shut, 4); }
+        g.beginPath(); g.moveTo(x - w / 2, y + h); g.lineTo(x - w / 2, y + w / 2); g.arc(x, y + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w / 2, y + h); g.closePath(); fs(g, "#5a4a6a", 6);
+        g.beginPath(); g.moveTo(x - w / 2 + 8, y + h); g.lineTo(x - w / 2 + 8, y + w / 2); g.arc(x, y + w / 2, w / 2 - 8, Math.PI, 0); g.lineTo(x + w / 2 - 8, y + h); g.closePath(); g.fillStyle = PAP.yel; g.fill();
+        g.strokeStyle = "rgba(122,78,50,.7)"; g.lineWidth = 3.5; g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x, y + h); g.moveTo(x - w / 2 + 8, y + h * 0.6); g.lineTo(x + w / 2 - 8, y + h * 0.6); g.stroke();
+        rr(g, x - w / 2 - 12, y + h - 4, w + 24, 16, 4); fs(g, PAP.stoned, 4);
+      };
+      const slit = (x, y, h) => { rr(g, x - 7, y, 14, h, 6); g.fillStyle = "#4a3a5a"; g.fill(); g.fillRect(x - 16, y + h * 0.42, 32, 9); };
+      const fold = (x, top, bot, w) => { g.save(); g.fillStyle = "rgba(70,40,30,.14)"; g.fillRect(x, top, w, bot - top); g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(x - 3, top, 5, bot - top); g.restore(); };
+      const pennant = (x, top, col) => { rr(g, x - 4, top - 80, 8, 90, 4); g.fillStyle = O; g.fill(); g.beginPath(); g.moveTo(x + 4, top - 78); g.lineTo(x + 100, top - 56); g.lineTo(x + 60, top - 44); g.lineTo(x + 100, top - 30); g.lineTo(x + 4, top - 24); g.closePath(); fs(g, col, 4); };
+      // the back layer: two far towers and a keep (lighter card)
       for (const [x, w, top] of [[420, 180, 300], [1280, 180, 300], [850, 300, 180]]) {
-        paper(g, () => { rr(g, x - w / 2, top + 120, w, 900 - top, 6); }, PAP.stoned, 6);
-        paper(g, () => { g.beginPath(); g.moveTo(x - w / 2 - 20, top + 124); g.lineTo(x, top - 20); g.lineTo(x + w / 2 + 20, top + 124); g.closePath(); }, PAP.lilac, 6);
-        rr(g, x - 3, top - 70, 6, 60, 3); g.fillStyle = O; g.fill(); g.beginPath(); g.moveTo(x + 3, top - 70); g.lineTo(x + 60, top - 52); g.lineTo(x + 3, top - 36); g.closePath(); fs(g, PAP.yel, 4);
-        circ(g, x, top + 220, 22); fs(g, PAP.yel, 4);
+        const body = () => { rr(g, x - w / 2, top + 120, w, 900 - top, 6); };
+        cut(body, PAP.stoned, 6);
+        stones(body, x - w / 2, x + w / 2, top + 140, 1000, 46, 60, true, "rgba(140,110,85,.4)");
+        g.save(); body(); g.clip(); fold(x, top + 120, 1100, w / 2); g.restore();
+        rr(g, x - w / 2 - 6, top + 120, w + 12, 26, 6); fs(g, PAP.stone, 5);   // the corbel band
+        for (let k = 0; k < Math.floor(w / 30); k++) { g.beginPath(); g.arc(x - w / 2 + 15 + k * 30, top + 146, 11, 0, Math.PI); g.strokeStyle = "rgba(140,110,85,.6)"; g.lineWidth = 3; g.stroke(); }
+        roof(x, top + 124, top - 20, w / 2 + 22, PAP.lilac, "rgba(90,60,140,.35)");
+        pennant(x, top - 10, PAP.yel);
+        arched(x, top + 190, w > 200 ? 70 : 50, w > 200 ? 100 : 76, null);
+        if (w > 200) { slit(x - 90, top + 230, 60); slit(x + 90, top + 230, 60); }
       }
-      // the gate wall with its crenellations and the arch (cut out)
+      // the gate wall with its crenellations (each merlon lit on top, shaded on its side) and the arch (cut out)
       const wall = () => { g.beginPath(); g.moveTo(200, PC.h - 10); g.lineTo(200, 560); for (let k = 0; k < 10; k++) { const x = 200 + k * 130; g.lineTo(x, 520); g.lineTo(x + 65, 520); g.lineTo(x + 65, 560); g.lineTo(x + 130, 560); } g.lineTo(1500, PC.h - 10); g.closePath(); };
-      paper(g, wall, PAP.stone, 7);
-      g.save(); wall(); g.clip(); g.strokeStyle = "rgba(160,130,100,.4)"; g.lineWidth = 4;
-      for (let r = 0; r < 12; r++) { const y = 600 + r * 60; g.beginPath(); g.moveTo(200, y); g.lineTo(1500, y); g.stroke(); for (let x = 200 + (r % 2) * 50; x < 1500; x += 100) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 60); g.stroke(); } }
+      cut(wall, PAP.stone, 7);
+      stones(wall, 200, 1500, 580, PC.h, 60, 100, false, "rgba(160,130,100,.45)");
+      g.save(); wall(); g.clip();
+      for (let k = 0; k < 10; k++) { const x = 200 + k * 130; g.fillStyle = "rgba(255,255,255,.45)"; g.fillRect(x, 520, 65, 8); g.fillStyle = "rgba(120,90,70,.22)"; g.fillRect(x + 50, 520, 15, 40); }
+      g.fillStyle = "rgba(120,90,70,.2)"; g.fillRect(200, 560, 1300, 14);   // the walk's shadow under the battlements
       g.restore();
       // the round towers either side
       for (const x of [230, 1470]) {
-        paper(g, () => { rr(g, x - 140, 420, 280, PC.h - 430, 10); }, PAP.stone, 7);
-        g.save(); rr(g, x - 140, 420, 280, PC.h - 430, 10); g.clip(); g.fillStyle = "rgba(160,130,100,.22)"; g.fillRect(x + 50, 420, 100, 900); g.restore();
-        paper(g, () => { g.beginPath(); g.moveTo(x - 170, 430); g.quadraticCurveTo(x - 60, 300, x, 120); g.quadraticCurveTo(x + 60, 300, x + 170, 430); g.closePath(); }, x < 800 ? PAP.blue : PAP.rose, 7);
-        for (const y of [560, 800]) { g.beginPath(); g.moveTo(x - 30, y + 80); g.lineTo(x - 30, y + 30); g.arc(x, y + 30, 30, Math.PI, 0); g.lineTo(x + 30, y + 80); g.closePath(); fs(g, PAP.yel, 5); }
-        rr(g, x - 4, 40, 8, 90, 4); g.fillStyle = O; g.fill();
-        g.beginPath(); g.moveTo(x + 4, 44); g.lineTo(x + 100, 70); g.lineTo(x + 60, 84); g.lineTo(x + 100, 100); g.lineTo(x + 4, 106); g.closePath(); fs(g, x < 800 ? PAP.red : PAP.sky, 4);
+        const body = () => { rr(g, x - 140, 420, 280, PC.h - 430, 10); };
+        cut(body, PAP.stone, 7);
+        stones(body, x - 140, x + 140, 470, PC.h, 54, 70, true, "rgba(150,120,95,.45)");
+        g.save(); body(); g.clip(); fold(x, 420, PC.h, 140); g.restore();
+        rr(g, x - 152, 430, 304, 34, 8); fs(g, PAP.stone, 6);   // the corbel band, its little arches
+        for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(x - 136 + k * 34, 464, 13, 0, Math.PI); g.strokeStyle = "rgba(150,120,95,.7)"; g.lineWidth = 3.5; g.stroke(); }
+        roof(x, 436, 120, 172, x < 800 ? PAP.blue : PAP.rose, x < 800 ? "rgba(40,50,110,.4)" : "rgba(150,50,70,.35)");
+        arched(x, 540, 64, 110, x < 800 ? PAP.red : PAP.sky);
+        slit(x, 780, 80); arched(x, 960, 64, 100, null);
+        pennant(x, 120, x < 800 ? PAP.red : PAP.sky);
       }
       // the gate's carved arch (gold paper), a little banner over it
       g.beginPath(); g.moveTo(PC.x0 - 40, PC.h); g.lineTo(PC.x0 - 40, PC.spring); g.ellipse(850, PC.spring, (PC.x1 - PC.x0) / 2 + 40, 250, 0, Math.PI, 0); g.lineTo(PC.x1 + 40, PC.h); g.closePath(); fs(g, PAP.yel, 7);
