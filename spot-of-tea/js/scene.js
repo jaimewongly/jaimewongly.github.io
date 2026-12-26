@@ -1,6 +1,6 @@
 // Spot of Tea: Rosie's tea shop after closing time, built from parts, and the seeded puzzle maker.
 // A shop is a list of items (a part, a place, its colours). A puzzle is a shop plus N changes; the same seed always
-// makes the same puzzle, so the Daily is just the date. Drawing space: 366 x 260 (about 1px per unit on a 390 phone).
+// makes the same puzzle. Drawing space: 366 x 260 (about 1px per unit on a 390 phone).
 // The look is the "tea merchant" palette (2026-12-24): navy, soft burgundy, antique gold and bottle green on walnut.
 //
 // Fairness rules (design note + Mr. Picky's critiques), all checked by tools/check.html:
@@ -705,7 +705,7 @@
   // Every scene uses the same 366 x 260 drawing space, the same parts registry P and the same puzzle maker.
   // For the game: short (the scene card's name), the (how the host says it), rosie (where the host stands: x, y, w, h as
   // in ROSIE) and rosieBox, host (who looks after it and their lines; see hosts.js), and win (the win show's
-  // showpieces; see win.js). ORDER is the picker's order, and the Daily's turn: the tea shop first.
+  // showpieces; see win.js). ORDER is the picker's order: the tea shop first.
   const SCENES = {
     shop: { id: "shop", name: "Rosie's tea shop", short: "Tea shop", the: "the shop", layout: shop, fixed: FIXED, regions: REGION, draw: drawShop,
       keepOff: (it, hb) => it.region === "floor" && overlap(hb, TABLE_BOX), rosie: ROSIE, rosieBox: ROSIE_BOX },
