@@ -51,7 +51,7 @@
   // Drivers are cautious: they cruise slowly and wait at each crossing until you rush them through
   // with a swipe. Left waiting too long, they lose patience and set off by themselves, looking or not.
   const BASE_SPEED = 52;      // a calm cruise
-  const RUSH = 6.5;           // a rushed vehicle goes this many times faster, all the way out of town
+  const RUSH = 9;             // a rushed vehicle goes this many times faster, all the way out of town (6.5 felt slow: Jaime, 2026-12-25)
   const patience = (score) => 6 - Math.min(2.4, score * 0.02);   // never less than 3.6 s
   // The relief valve: a lane with two drivers already waiting gets no new arrivals, and every driver
   // waiting anywhere stretches the gap before the next arrival a little, so a jam can drain instead of
@@ -225,7 +225,7 @@
         const d = (o.pos - v.pos) * v.dir - (o.L + v.L) / 2;
         if (d > -4 && d < gap) { gap = d; ahead = o; }
       }
-      const acc = v.rush ? (v.heavy ? 420 : 1100) : v.heavy ? 100 : 220, brake = v.heavy ? 260 : 520;
+      const acc = v.rush ? (v.heavy ? 700 : 1800) : v.heavy ? 100 : 220, brake = v.heavy ? 260 : 520;
       if (ahead) {
         // the fastest speed from which it can still stop 8 behind the one ahead (with room to spare)
         // in an up-and-down lane the lower vehicle's body is drawn rising over the one above it, so keep that much more room
