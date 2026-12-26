@@ -309,6 +309,7 @@
     stopWin();
     if (window.TwoBits) TwoBits.stop();
     boardEl.classList.remove("settled");
+    boardEl.dataset.diff = diff;   // the bed's wood: a painted window box, a backyard bed or allotment sleepers (art only)
     build();
     layout();
     hideRibbon();
@@ -327,7 +328,7 @@
       const r = (i / st.cols) | 0, c = i % st.cols;
       const b = document.createElement("button");
       const h = ((i * 2654435761) >>> 0) % 7;
-      b.className = "cell v" + (h % 4) + ((r + c) % 2 ? " alt" : "");
+      b.className = "cell v" + (h % 4) + " p" + h + ((r + c) % 2 ? " alt" : "");   // p0..p6: which leafy top the plot has (art only)
       b.dataset.i = i;
       b.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}: grass`);
       const t = document.createElement("span");
@@ -343,7 +344,8 @@
     if (!st) return;
     // a phone on its side scrolls the whole page (see style.css): size by the screen, not the grown board box
     const scrolls = matchMedia("(max-height: 480px) and (orientation: landscape)").matches;
-    const W = wrap.clientWidth - (matchMedia("(min-width: 700px)").matches ? 40 : 8), H = scrolls ? innerHeight - 18 : wrap.clientHeight - 18;
+    const RIM = 10;   // the bed's wooden rim (glow-up 2026-12-25): 5 more pixels a side than the old edge
+    const W = wrap.clientWidth - (matchMedia("(min-width: 700px)").matches ? 40 : 8) - RIM, H = (scrolls ? innerHeight - 18 : wrap.clientHeight - 18) - RIM;
     let s = Math.floor(Math.min(W / st.cols, H / st.rows));
     s = Math.max(44, Math.min(matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 116 : 58, s));   // iPad: the patch fills the screen
     boardEl.style.setProperty("--cell", s + "px");
