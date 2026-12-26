@@ -1215,7 +1215,7 @@ window.SCENE = (() => {
   };
   // (r3-d2 review: the stone bridge over the stream had four face-on parapet blocks a side with gaps: now one low
   // parapet runs along each edge of the bridge, end to end, a pier with its lamp where each block stood)
-  GWALLS.par = Object.assign({}, GWALLS.wall, { kinds: ["gpar"], h: 300, d: 150, gap: 8, every: 0, pierAt: (sp) => !sp._mid,
+  GWALLS.par = Object.assign({}, GWALLS.wall, { kinds: ["gpar"], h: 300, d: 150, gap: 8, every: 0, pierAt: (sp) => !sp._mid && !sp.kink,
     pier: { w: 130, h: 400, col: "#efe3cf", cap: "#f7eedf", ball: YEL } });
   function gSpecial(g, sp, sx, sy, ww, clip, t, draw, k) {
     const G = heroes();

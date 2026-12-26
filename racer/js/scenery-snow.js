@@ -610,7 +610,7 @@ window.SNOWY = (() => {
   //   1 "chibi": a big round head on a shorter, rounder body, short curled horns (closest to the cast's proportions)
   //   2 "shaggy": a long fringe of fur hanging over the brow, goat horns sweeping back
   // Frame 0 winds up, a snowball held high; frame 1 has just thrown it (js: hillYeti / fx throw them).
-  const YETI_V = 1;
+  const YETI_V = 3;   // (r3-d3: Jaime's pick: the ape look with look 0's curling ram horns)
   const YV = [
     { step: 70, tuft: 30, horn: "ram", face: 1, fy: 300, fringe: false,
       body: [[350, 120], [440, 136], [505, 200], [585, 268], [635, 365], [645, 480], [620, 610], [580, 720], [566, 800], [580, 858], [470, 876], [418, 856], [396, 790], [350, 772]] },
@@ -679,6 +679,15 @@ window.SNOWY = (() => {
       const lockP = (x, y, len, w, bend) => { const q = new Path2D(); q.moveTo(x - w / 2, y); q.quadraticCurveTo(x - w * 0.45 + bend * 0.3, y + len * 0.6, x + bend, y + len); q.quadraticCurveTo(x + w * 0.45 + bend * 0.4, y + len * 0.55, x + w / 2, y); q.closePath(); return q; };
       g.lineJoin = "round"; g.lineCap = "round";
       shadow(g, C, 884, 250, 14);
+      // (r3-d3) the curling RAM horns of look 0, behind the head: ridged, shaded, darker at the base
+      const hT = 138, horn = (s) => { const q = new Path2D();
+        q.moveTo(C + s * 50, hT + 60); q.bezierCurveTo(C + s * 80, hT - 40, C + s * 200, hT - 70, C + s * 250, hT - 10); q.bezierCurveTo(C + s * 290, hT + 40, C + s * 270, hT + 110, C + s * 228, hT + 120);
+        q.bezierCurveTo(C + s * 216, hT + 100, C + s * 236, hT + 60, C + s * 220, hT + 30); q.bezierCurveTo(C + s * 196, hT - 10, C + s * 160, hT + 10, C + s * 150, hT + 64); q.closePath(); return q; };
+      for (const s of [-1, 1]) { const q = horn(s); g.fillStyle = HORN; g.fill(q); g.save(); g.clip(q);
+        const hg = g.createLinearGradient(C + s * 60, hT + 50, C + s * 250, hT + 100); hg.addColorStop(0, HORNB); hg.addColorStop(0.3, HORN); hg.addColorStop(0.75, "#f6ecd8"); hg.addColorStop(1, HORN); g.fillStyle = hg; g.fillRect(C - 320, hT - 120, 640, 280);
+        g.strokeStyle = HORND; g.lineWidth = 5;
+        for (let k = 0; k < 8; k++) { const a = -2.3 + k * 0.42, cx = C + s * 205, cy = hT + 40, x = cx + s * Math.cos(a) * 70, y = cy + Math.sin(a) * 70; g.beginPath(); g.moveTo(x - s * Math.cos(a) * 34, y - Math.sin(a) * 34); g.lineTo(x + s * Math.cos(a) * 34, y + Math.sin(a) * 34); g.stroke(); }
+        g.restore(); g.strokeStyle = O; g.lineWidth = lw; g.stroke(q); }
       const body = new Path2D(); body.moveTo(C - 150, 300); body.bezierCurveTo(C - 250, 300, C - 262, 420, C - 220, 520); body.bezierCurveTo(C - 200, 600, C - 190, 680, C - 160, 720);
       body.lineTo(C + 160, 720); body.bezierCurveTo(C + 190, 680, C + 200, 600, C + 220, 520); body.bezierCurveTo(C + 262, 420, C + 250, 300, C + 150, 300); body.bezierCurveTo(C + 90, 250, C - 90, 250, C - 150, 300); body.closePath(); P.push(body);
       const head = new Path2D(); head.ellipse(C, 250, 118, 112, 0, 0, Math.PI * 2); P.push(head);
@@ -1323,7 +1332,7 @@ window.SNOWY = (() => {
   // along the road: tall ice facets catching the light by turns, cracks, a snow cap over a ragged crest, icicles)
   const ih = (n) => { const x = Math.sin(n * 71.3 + 2.9) * 43758.5453; return x - Math.floor(x); };
   const ICEF = ["#cfeefa", "#b4e0f3", "#e2f6fd", "#a6d6ee", "#c4e8f7"];
-  const HILLW = { kinds: ["hill0", "hill1", "hill2", "hill3"], W: 2400, h: 3000, d: 300, gap: 8, every: 0, inset: 1000, face: ICE, top: SNOW,
+  const HILLW = { kinds: ["hill0", "hill1", "hill2", "hill3"], W: 2400, h: 1500, d: 300, gap: 8, every: 0, inset: 1000, face: ICE, top: SNOW,
     hf: (sp) => 0.82 + 0.3 * ih(sp._seg) + 0.12 * Math.sin(sp._seg * 0.17),
     crown(g, st, sp, P, x1, y1, u1, x2, y2, u2, side, h1, h2, d1, d2, O, lw) {   // the snow cap on the crest
       const c1 = Math.min(h1, 260 * u1), c2 = Math.min(h2, 260 * u2);
@@ -1334,17 +1343,35 @@ window.SNOWY = (() => {
       const n = sp._seg, e = st._e || 0, H = st.h * 1.5, f1 = st.hf(sp), f2 = st.hf(sp._nx || sp), lw = Math.max(0.8, 4 * u1);
       // the ice's tone drifts smoothly along the road (big soft facets in light and shade, never stripes): a gradient
       // across each piece from its tone at one end to the next's
-      const tone = (x) => 0.5 + 0.3 * Math.sin(x * 0.29) + 0.2 * Math.sin(x * 0.71 + 1.3), mix = (v) => { const A2 = [207, 238, 250], B2 = [150, 205, 232]; return "rgb(" + A2.map((c, i) => Math.round(lerp(B2[i], c, v))).join(",") + ")"; };
+      const tone = (x) => 0.5 + 0.3 * Math.sin(x * 0.29) + 0.2 * Math.sin(x * 0.71 + 1.3), mix = (v) => { const A2 = [222, 242, 250], B2 = [160, 196, 230]; return "rgb(" + A2.map((c, i) => Math.round(lerp(B2[i], c, v))).join(",") + ")"; };
       const a = P(-e, 0), b = P(1 + e, 0), tA = P(-e, H), tB = P(1 + e, H), gr = g.createLinearGradient(a[0], 0, b[0] + 0.01, 0);
       gr.addColorStop(0, mix(tone(n - e))); gr.addColorStop(1, mix(tone(n + 1 + e)));
       g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(tB[0], tB[1]); g.lineTo(tA[0], tA[1]); g.closePath(); g.fillStyle = gr; g.fill();
       const sl = 0.5, mA = P(0.55, 0), mB = P(0.2, H);
+      // (r3-d3) strata: soft bands running ALONG the cliff (they read well even edge-on), their heights drifting
+      // smoothly from piece to piece so they join; pale frost, lavender shade, a teal vein
+      const SB = [[220, 130, "rgba(150,140,210,.34)"], [560, 90, "rgba(255,255,255,.55)"], [860, 120, "rgba(70,150,190,.26)"], [1110, 80, "rgba(255,255,255,.45)"]];
+      for (const [hb, th, col] of SB) { const hy = (x) => hb + 120 * Math.sin(x * 0.37 + hb) + 60 * Math.sin(x * 0.91 + hb * 0.01), ty = (x) => th * (0.7 + 0.5 * (0.5 + 0.5 * Math.sin(x * 0.53 + hb)));
+        const pa = P(-e, hy(n - e)), pb = P(1 + e, hy(n + 1 + e)), pc = P(1 + e, hy(n + 1 + e) + ty(n + 1 + e)), pd = P(-e, hy(n - e) + ty(n - e));
+        g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.lineTo(pc[0], pc[1]); g.lineTo(pd[0], pd[1]); g.closePath(); g.fillStyle = col; g.fill(); }
+      const fp = (pts, col, ol) => { g.beginPath(); pts.forEach(([t, h], i) => { const p = P(t, h); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.fillStyle = col; g.fill(); if (ol) { g.strokeStyle = ol; g.lineWidth = lw * 0.7; g.stroke(); } };
       if (h1 > 30) {
+        // (r3-d3) facets: slanted ice planes inside the piece (never a whole-piece band), some lit pale, some shaded
+        // lavender or deep teal, so the face isn't one flat blue
+        const FC = ["rgba(255,255,255,.6)", "rgba(140,128,210,.42)", "rgba(60,140,190,.34)", "rgba(255,255,255,.45)"];
+        for (let k = 0; k < 3; k++) { const t0 = 0.05 + 0.6 * ih(n * 3 + k), w = 0.18 + 0.2 * ih(n * 5 + k), hb = 120 + ih(n * 13 + k) * 700, ht = hb + 300 + ih(n * 17 + k) * 500, sk = (ih(n + k * 7) - 0.5) * 0.3;
+          fp([[t0, hb], [t0 + w, hb + 120], [t0 + w + sk, ht], [t0 + w * 0.4 + sk, ht + 200]], FC[(n + k) % 4], "rgba(70,110,160,.35)"); }
+        // snow ledges: little white shelves where snow caught on the face
+        for (let k = 0; k < 2; k++) { if (ih(n * 19 + k) > 0.6) continue; const t0 = 0.1 + 0.55 * ih(n * 23 + k), w = 0.2 + 0.15 * ih(n * 29 + k), h0 = 350 + ih(n * 31 + k) * 700;
+          fp([[t0, h0], [t0 + w, h0 + 30], [t0 + w * 0.8, h0 + 110], [t0 + w * 0.2, h0 + 120]], SNOW, "rgba(90,110,150,.5)"); }
+        // a second, branching crack
+        if (ih(n * 37) < 0.3) { const t = 0.15 + 0.6 * ih(n * 41), h0 = 200 + ih(n * 43) * 500, p = P(t, h0), q = P(t - 0.06, h0 + 300), r = P(t + 0.03, h0 + 560), s2 = P(t + 0.1, h0 + 380);
+          g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.moveTo(q[0], q[1]); g.lineTo(s2[0], s2[1]); g.strokeStyle = ICED; g.lineWidth = lw * 0.9; g.stroke(); }
         if (n % 4 === 1) { g.beginPath(); g.moveTo(mA[0], mA[1]); g.lineTo(mB[0], mB[1]); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = lw * 1.4; g.stroke(); }   // a lit facet edge now and then
-        if (ih(n * 7) < 0.35) { const t = 0.2 + 0.6 * ih(n * 5), h0 = 600 + ih(n * 9) * 1400, p = P(t, h0), q = P(t + 0.1, h0 - 260), r = P(t + 0.02, h0 - 520);   // a crack
+        if (ih(n * 7) < 0.35) { const t = 0.2 + 0.6 * ih(n * 5), h0 = 500 + ih(n * 9) * 600, p = P(t, h0), q = P(t + 0.1, h0 - 260), r = P(t + 0.02, h0 - 520);   // a crack
           g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.strokeStyle = ICED; g.lineWidth = lw; g.stroke(); }
         // icicles under the snow cap
-        for (let k = 0; k < 3; k++) { const t = (k + 0.5) / 3, hc = st.h * lerp(f1, f2, t) - 230, len = 120 + 160 * ih(n * 11 + k), p = P(t - 0.06, hc), q = P(t + 0.06, hc), r = P(t, hc - len);
+        for (let k = 0; k < 4; k++) { const t = (k + 0.3 + 0.4 * ih(n * 47 + k)) / 4, hc = st.h * lerp(f1, f2, t) - 230, len = 120 + 260 * ih(n * 11 + k), p = P(t - 0.06, hc), q = P(t + 0.06, hc), r = P(t, hc - len);
           g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.closePath(); g.fillStyle = ICEL; g.fill(); }
       }
       { const p = P(-e, 0), q = P(1 + e, 0), r = P(1 + e, 140), s2 = P(-e, 140); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.lineTo(s2[0], s2[1]); g.closePath(); g.fillStyle = SNOW; g.fill(); }   // a snowdrift along its foot
