@@ -1,6 +1,6 @@
 // Toot Toot Rally: the beauty layer for Autumn Harvest Farm (js/track-farm.js), a golden-hour farm in harvest colours.
 // The sky: a low golden-hour sun in a peach and honey sky, birds as specks; the far view is the depth ladder: warm
-// plum-brown and rust hills far off with copses, rolling golden fields with crop rows (a little red tractor putters along them, puffing; little hen houses,
+// soft-ochre and rust hills far off with copses, rolling golden fields with crop rows (a little red tractor putters along them, puffing; little hen houses,
 // silos and wind pumps stand on them), then a scalloped autumn tree line in pumpkin, russet and gold.
 // The ground is golden stubble with fallen leaves (it's autumn), dirt between the corn in the maze, plank floors in the
 // hen house and on the covered bridge, a blue creek under it.
@@ -1053,7 +1053,7 @@ window.FARM = (() => {
     const farTop = (x) => h * 0.42 - (Math.sin(x / w * TAU * 2 + 0.4) * 0.5 + 0.5) * h * 0.24 - (Math.sin(x / w * TAU * 6) * 0.5 + 0.5) * h * 0.06;
     const frontTop = (x) => h * 0.5 - (Math.sin(x / w * TAU * 3 + 2.1) * 0.5 + 0.5) * h * 0.15 - (Math.sin(x / w * TAU * 8 + 0.7) * 0.5 + 0.5) * h * 0.03;
     seed = 3;
-    // (round 2) the far hills in warm autumn tones, no lavender (Jaime): a plum-brown range behind, a rust-and-ochre range in
+    // (round 2) the far hills in warm autumn tones, no lavender (Jaime): a hazy soft-ochre range behind, a rust-and-ochre range in
     // front with a quilt of stubble fields, copses of little trees in clumps and along stretches of the crest (never an even
     // fringe of bumps: that read as stitches)
     let farMin = h;
@@ -1075,11 +1075,11 @@ window.FARM = (() => {
         if (extra) { c.save(); c.clip(); extra(); c.restore(); }
         c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = 1.6; c.stroke();
       };
-      ridge(farTop, "#c4907e", "rgba(110,60,50,.4)", () => {
+      ridge(farTop, "#e0ad7c", "rgba(130,72,40,.38)", () => {   // (hub) a warm hazy soft-ochre range, nothing that reads lavender
         c.beginPath(); for (let x = 0; x <= w; x += 4) c.lineTo(x, farTop(x) + h * 0.035); for (let x = w; x >= 0; x -= 4) c.lineTo(x, farTop(x) + h * 0.075); c.closePath(); c.fillStyle = "rgba(255,214,170,.3)"; c.fill();
-        for (let x = 20; x < w; x += 90 + rnd() * 140) copse(c, farTop, x, 3 + ((rnd() * 6) | 0), h * 0.022, ["#a46e64", "#9a6460", "#b07a62"], false);
+        for (let x = 20; x < w; x += 90 + rnd() * 140) copse(c, farTop, x, 3 + ((rnd() * 6) | 0), h * 0.022, ["#c48a5a", "#b97f56", "#cf9660"], false);
       });
-      for (let x = 30; x < w; x += 160 + rnd() * 220) copse(c, farTop, x, 6 + ((rnd() * 8) | 0), h * 0.024, ["#a46e64", "#9a6460"], true);   // stretches of woods along the crest
+      for (let x = 30; x < w; x += 160 + rnd() * 220) copse(c, farTop, x, 6 + ((rnd() * 8) | 0), h * 0.024, ["#c48a5a", "#b97f56"], true);   // stretches of woods along the crest
       ridge(frontTop, "#d9935a", "rgba(122,60,40,.5)", () => {
         for (let k = 0; k < 14; k++) {   // the quilt of fields on the slope: ochre, rust and gold patches with furrow lines
           const x0 = k * w / 14 + rnd() * 20, x1 = x0 + w / 14 * (0.8 + rnd() * 0.5), y0 = frontTop((x0 + x1) / 2) + h * (0.03 + rnd() * 0.04), y1 = y0 + h * (0.06 + rnd() * 0.06);
@@ -1538,33 +1538,39 @@ window.FARM = (() => {
   const RMF = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
   // (round 2, Jaime's idea) THE CHICK CLOUD: as you drive in through the hen house door, a flurry of chicks flutters up and
   // feathers drift down, filling the view for about a second, then it clears. Reduced motion: a few, drifting gently.
-  function startFlurry(W, H) {
-    const P = [], cx = W / 2, cy = H * 0.46, nC = RMF ? 7 : 26, nF = RMF ? 10 : 36;
-    for (let k = 0; k < nC; k++) { const a = rand() * Math.PI * 2, d = 0.15 + rand() * 0.6, sp = RMF ? 0.04 : 0.5 + rand() * 0.9;
-      P.push({ c: 1, x: cx + Math.cos(a) * W * 0.32 * d, y: cy + Math.sin(a) * H * 0.3 * d, vx: Math.cos(a) * W * sp, vy: Math.sin(a) * H * sp - H * 0.25, s: H * (0.045 + rand() * 0.035), g: RMF ? 0.3 : 2.0 + rand() * 1.4, ph: rand() * 6, f: rand() < 0.5 ? 1 : -1, d: rand() * 0.1, k: (rand() * 2) | 0 }); }
-    for (let k = 0; k < nF; k++) P.push({ c: 0, x: rand() * W, y: -H * 0.1 + rand() * H * 0.8, vx: (rand() - 0.5) * W * 0.25, vy: H * (0.08 + rand() * 0.2), s: H * (0.025 + rand() * 0.035), g: RMF ? 0.1 : 0.7 + rand() * 0.8, ph: rand() * 6, r: rand() * 6, spin: (rand() - 0.5) * 5, d: rand() * 0.2, k: (rand() * 3) | 0 });
-    flurry = { t: 0, P, dur: RMF ? 1.1 : 1.25 };
+  function startFlurry(W, H) {   // (hub) a real white-out: ~3x the chicks and feathers, the near ones big, all over the screen
+    const P = [], cx = W / 2, cy = H * 0.46, nC = RMF ? 8 : 64, nF = RMF ? 12 : 96;
+    for (let k = 0; k < nC; k++) {
+      const a = rand() * Math.PI * 2, d = Math.sqrt(rand()), near = rand() < 0.35, sp = RMF ? 0.04 : 0.35 + rand() * 0.8;
+      P.push({ c: 1, x: cx + Math.cos(a) * W * 0.62 * d, y: cy + Math.sin(a) * H * 0.62 * d, vx: Math.cos(a) * W * sp, vy: Math.sin(a) * H * sp - H * 0.3, s: H * (near ? 0.09 + rand() * 0.07 : 0.04 + rand() * 0.04), g: RMF ? 0.3 : 1.2 + rand() * 1.2, ph: rand() * 6, f: rand() < 0.5 ? 1 : -1, d: rand() * 0.16, k: (rand() * 2) | 0 });
+    }
+    for (let k = 0; k < nF; k++) P.push({ c: 0, x: rand() * W, y: -H * 0.15 + rand() * H * 1.05, vx: (rand() - 0.5) * W * 0.35, vy: H * (0.08 + rand() * 0.22), s: H * (0.025 + rand() * 0.05), g: RMF ? 0.1 : 0.7 + rand() * 0.8, ph: rand() * 6, r: rand() * 6, spin: (rand() - 0.5) * 5, d: rand() * 0.18, k: (rand() * 3) | 0 });
+    P.sort((p, q) => p.s - q.s);   // small (far) ones first, the big near ones over them
+    flurry = { t: 0, P, dur: RMF ? 1.1 : 0.9 };
   }
   function drawFlurry(g, W, H, dt) {
-    const F = flurry; F.t += dt; if (F.t > F.dur + 0.4) { flurry = null; return; }
-    const out = clamp((F.dur + 0.4 - F.t) / 0.45, 0, 1);
-    const puff = Math.sin(clamp(F.t / F.dur, 0, 1) * Math.PI) * (RMF ? 0.1 : 0.22);   // a warm haze of straw dust kicked up
+    const F = flurry; F.t += dt; if (F.t > F.dur + 0.45) { flurry = null; return; }
+    const out = clamp((F.dur + 0.45 - F.t) / 0.45, 0, 1);
+    const puff = Math.sin(clamp(F.t / F.dur, 0, 1) * Math.PI) * (RMF ? 0.1 : 0.34);   // a warm haze of straw dust kicked up
     if (puff > 0.005) { g.fillStyle = `rgba(255,236,190,${(puff * out).toFixed(3)})`; g.fillRect(0, 0, W, H); }
+    const T0 = g.getTransform();
     for (const p of F.P) {
       const lt = F.t - p.d; if (lt < 0) continue;
-      const fin = clamp(lt / 0.15, 0, 1) * out;
+      const fin = clamp(lt / 0.12, 0, 1) * out;
       if (p.c) {   // a chick: bursting out and up past you, growing as it passes, wings flapping
         const grow = RMF ? 1 : 1 + lt * p.g;
         p.x += p.vx * dt; p.y += p.vy * dt; p.vy += H * 0.35 * dt;
-        const s = p.s * grow, flap = Math.sin(now * 28 + p.ph) > 0 ? 0 : 1, im = CHICKS[p.k * 2 + flap];
-        g.globalAlpha = fin; g.save(); g.translate(p.x, p.y + Math.sin(now * 9 + p.ph) * s * 0.15); g.scale(p.f, 1);
-        g.drawImage(im, -s, -s, s * 2, s * 2); g.restore();
+        const s = p.s * grow * 1.5, flap = Math.sin(now * 28 + p.ph) > 0 ? 0 : 1, im = CHICKS[p.k * 2 + flap];
+        if (p.x < -s || p.x > W + s || p.y < -s || p.y > H + s) continue;
+        g.globalAlpha = fin; g.setTransform(T0); g.translate(p.x, p.y + Math.sin(now * 9 + p.ph) * s * 0.1); g.scale(p.f, 1);
+        g.drawImage(im, -s, -s, s * 2, s * 2);
       } else {     // a feather: drifting down, rocking side to side
         p.ph += dt * p.g * 3; p.r += p.spin * dt * 0.4; p.y += p.vy * dt; p.x += (p.vx + Math.sin(p.ph) * W * 0.06) * dt;
         const s = p.s * (RMF ? 1 : 1 + lt * p.g * 0.5);
-        g.globalAlpha = fin * 0.95; g.save(); g.translate(p.x, p.y); g.rotate(p.r + Math.sin(p.ph) * 0.5); g.drawImage(FEATHERS[p.k], -s, -s, s * 2, s * 2); g.restore();
+        g.globalAlpha = fin * 0.95; g.setTransform(T0); g.translate(p.x, p.y); g.rotate(p.r + Math.sin(p.ph) * 0.5); g.drawImage(FEATHERS[p.k], -s, -s, s * 2, s * 2);
       }
     }
+    g.setTransform(T0);
     g.globalAlpha = 1;
   }
   function fx(g, o) {
@@ -1609,7 +1615,7 @@ window.FARM = (() => {
     return A.bake(w, h, (g) => {
       const gr = g.createLinearGradient(0, 0, 0, h * 0.55); gr.addColorStop(0, "#7fb6e6"); gr.addColorStop(0.7, "#ffd9a6"); gr.addColorStop(1, "#ffbf7e"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       circ(g, w * 0.8, h * 0.36, h * 0.14); g.fillStyle = "#ffd86a"; g.fill();
-      g.fillStyle = "#c4907e"; g.beginPath(); g.moveTo(0, h * 0.5); g.quadraticCurveTo(w * 0.3, h * 0.32, w * 0.6, h * 0.44); g.quadraticCurveTo(w * 0.8, h * 0.36, w, h * 0.44); g.lineTo(w, h * 0.55); g.lineTo(0, h * 0.55); g.fill();
+      g.fillStyle = "#e0ad7c"; g.beginPath(); g.moveTo(0, h * 0.5); g.quadraticCurveTo(w * 0.3, h * 0.32, w * 0.6, h * 0.44); g.quadraticCurveTo(w * 0.8, h * 0.36, w, h * 0.44); g.lineTo(w, h * 0.55); g.lineTo(0, h * 0.55); g.fill();
       g.fillStyle = GROUND[0]; g.fillRect(0, h * 0.52, w, h * 0.48);
       const b = SP.barn[0], bw = w * 0.5, bh = bw * b.height / b.width; g.drawImage(b, w * 0.5 - bw / 2, h * 0.64 - bh, bw, bh);
       g.fillStyle = KERB[0]; g.beginPath(); g.moveTo(w * 0.45, h * 0.64); g.lineTo(w * 0.55, h * 0.64); g.lineTo(w * 0.95, h); g.lineTo(w * 0.05, h); g.fill();
@@ -1645,7 +1651,8 @@ window.FARM = (() => {
     SP.fclk = M(KIT().clockFace(120)); 
     GLOW = A.bake(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,226,150,.9)"); gr.addColorStop(1, "rgba(255,226,150,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }, 1);
     // the chick cloud's chicks (two colours, wings up / wings down) and feathers (cream, white, a golden fluff)
-    const flyChick = (col, up) => A.bake(80, 80, (c) => {
+    const flyChick = (col, up) => A.bake(120, 120, (c) => {   // (hub) a 20 px margin all round so the flapping wings are never cut
+      c.translate(20, 20);
       for (const sd of [-1, 1]) { c.save(); c.translate(40 + sd * 18, 40); c.rotate(sd * (up ? -0.9 : 0.35)); c.beginPath(); c.ellipse(sd * 12, 0, 15, 8, 0, 0, Math.PI * 2); c.fillStyle = col[1]; c.fill(); c.strokeStyle = O; c.lineWidth = 3; c.stroke(); c.restore(); }
       c.save(); c.translate(40, 40); c.scale(0.9, 0.9); c.translate(-40, -40);
       for (const sx of [-6, 6]) { c.beginPath(); c.moveTo(40 + sx, 52); c.lineTo(40 + sx, 62); c.strokeStyle = ORANGE; c.lineWidth = 3; c.stroke(); }
