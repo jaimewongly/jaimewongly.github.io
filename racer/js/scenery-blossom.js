@@ -395,7 +395,7 @@ window.BLOSSOM = (() => {
       // lily pads on the water
       for (const [x, y, s] of [[420, 730, 1], [900, 760, 1.2], [1100, 690, 0.8], [300, 690, 0.8]]) { g.beginPath(); g.ellipse(x, y, 56 * s, 16 * s, 0, 0.3, Math.PI * 2); g.lineTo(x, y); g.closePath(); fs(g, "#7fc56e", 4); }
       circ(g, 900, 744, 14); fs(g, "#ff9fc0", 4);
-    }, 1);
+    }, 0.85);
   }
   // a little island in the pond: a cloud-pruned pine, a stone lantern, rocks and a tiny vermilion shrine (1100 x 800, 1x)
   function isleArt() {
@@ -592,7 +592,7 @@ window.BLOSSOM = (() => {
       rr(g, 1180, 470, 220, 70, 12); fs(g, INK, 6); rr(g, 1190, 480, 200, 50, 8); g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke(); words(g, "Blossom Tea", 1290, 506, 180, 34, GOLDL);
       // blossom trees at both ends
       bloomCloud(g, [[118, 920, 92], [124, 790, 76], [1482, 920, 92], [1476, 800, 76]], BLOOM[1], 6, 91);
-    }, 1);
+    }, 0.85);
   }
   // a stand-in teacup, in case The Usual's own cup can't be read (offline before it was kept)
   function cupFallback() {
@@ -727,7 +727,7 @@ window.BLOSSOM = (() => {
       // a stone lantern by the pool
       rr(g, 1380, 1100, 50, 120, 8); fs(g, STONE, 5); rr(g, 1360, 1060, 90, 46, 10); fs(g, STONEL, 5); rr(g, 1388, 1070, 34, 26, 6); fs(g, "#ffe39a", 4);
       g.beginPath(); g.moveTo(1336, 1062); g.quadraticCurveTo(1405, 1010, 1474, 1062); g.closePath(); fs(g, STONE, 5);
-    }, 1);
+    }, 0.85);
   }
   // the thatched mill with its water wheel (the wheel turns live; water spills off the flume live)
   const MILL = { w: 1200, h: 900, hub: [300, 600], r: 250, spill: [306, 330] };
@@ -792,13 +792,25 @@ window.BLOSSOM = (() => {
         g.beginPath(); for (let x = 0; x <= 1500; x += 20) g.lineTo(x, flat(x)); g.strokeStyle = "#7fb35e"; g.lineWidth = 6; g.stroke();
         for (let j = 0; j < 4; j++) { const x = 100 + rnd() * 1300, y = flat(x) + 14; if (y < 700) { ell(g, x, y, 14, 8); fs(g, STONE, 3); } }
       }
+      // rows of young rice dotted over the water paddies, a stone stair climbing straight up the hill through every
+      // step (with a little lantern halfway), and blossom trees standing on the banks: the steps never read as stripes
+      for (let k = 0; k < n; k++) {
+        if (!((k + v) % 2)) continue;
+        const top = (x) => lvl(x, 1 - k / n) + 2, flat = (x) => lvl(x, 1 - (k + 0.7) / n);
+        g.fillStyle = "#7fbf6a";
+        for (let x = 40; x < 1460; x += 34) { const y0 = top(x), y1 = flat(x); if (y1 - y0 < 18) continue; for (let y = y0 + 8; y < y1 - 6; y += 14) { rr(g, x + ((y / 14) % 2) * 17, y, 4, 8, 2); g.fill(); } }
+      }
+      const sx0 = v ? 520 : 960;
+      for (let y = 700; y > hill(sx0) + 20; y -= 26) { const wd = 70 - (700 - y) * 0.03; rr(g, sx0 - wd / 2, y - 22, wd, 22, 5); fs(g, (y / 26) % 2 < 1 ? STONE : STONEL, 3); }
+      rr(g, sx0 + 46, lvl(sx0, 0.5) - 70, 22, 70, 5); fs(g, STONE, 3); rr(g, sx0 + 38, lvl(sx0, 0.5) - 96, 38, 30, 6); fs(g, "#ffe39a", 3);
       g.restore();
+      for (let k = 1; k < n; k++) { const x = (v ? 1100 : 340) + (k % 2) * 160, y = lvl(x, 1 - (k + 0.7) / n) + 4; if (y > hill(x) + 30 && y < 700) { bough(g, [[x, y], [x + 4, y - 40], [x - 2, y - 70]], 14, 8, 4); bloomCloud(g, [[x, y - 92, 38], [x - 30, y - 76, 26], [x + 30, y - 78, 26]], BLOOM[(k + v) % 3], 4, 41 + k); } }
       outline(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
       // blossom trees along the top, a tiny thatched farmhouse
       const tx = v ? 900 : 600, ty = hill(tx);
       bloomCloud(g, [[tx - 260, hill(tx - 260) - 26, 56], [tx - 150, hill(tx - 150) - 34, 50], [tx + 230, hill(tx + 230) - 26, 56]], BLOOM[v], 6, 33 + v);
       rr(g, tx - 60, ty - 62, 120, 62, 4); fs(g, PLASTER, 5); g.beginPath(); g.moveTo(tx - 80, ty - 52); g.lineTo(tx, ty - 110); g.lineTo(tx + 80, ty - 52); g.closePath(); fs(g, THATCH, 5); rr(g, tx - 14, ty - 44, 28, 44, 3); fs(g, "#5a3a32", 4);
-    }, 1);
+    }, 0.8);
   }
   // the tea bench on the ridge: a red parasol over a red-clothed bench (the cups and kettle on it drawn live)
   const ND = { w: 800, h: 900, seat: 600 };
@@ -860,7 +872,242 @@ window.BLOSSOM = (() => {
       circ(g, 650, 400, 40); fs(g, GOLD, 5); flower(g, 650, 400, 28, GOLDL, GOLDD);
       for (const x of [260, 1040]) chochin(g, x, 820, 60, 86, "#ff6f5e", 5);
       bloomCloud(g, [[140, 720, 86], [1170, 720, 86], [130, 590, 70]], BLOOM[2], 6, 61);
-    }, 1);
+    }, 0.85);
+  }
+  // ---------- THE GOLDEN PAVILION on its mirror pond (1600 x 1800, baked at 0.8): three storeys, the upper two clad
+  // in gold leaf with carved panels, dark shingle roofs sweeping up at the eaves, a gold phoenix on the top; its
+  // reflection lying in the pond under it, broken by ripples. Glints run over the gold live.
+  const KK = { w: 1600, h: 1800, wl: 1360, glints: [[560, 860], [1040, 840], [700, 560], [900, 600], [800, 190], [640, 800], [960, 800], [470, 1120]] };
+  const SHING = "#6d5b5a", SHINGD = "#544546", SHINGL = "#8f7d7a";
+  function goldWall(g, x, y, w, h, lw, cols) {   // a gold-leaf wall: carved panels between gold pillars, a shine across
+    rr(g, x, y, w, h, 4); fs(g, GOLD, lw);
+    g.save(); rr(g, x, y, w, h, 4); g.clip();
+    const pw = w / cols;
+    for (let c = 0; c < cols; c++) {
+      const px0 = x + c * pw;
+      rr(g, px0 + pw * 0.14, y + h * 0.12, pw * 0.72, h * 0.76, 6); g.fillStyle = GOLDL; g.fill(); g.strokeStyle = GOLDD; g.lineWidth = lw * 0.6; g.stroke();
+      rr(g, px0 + pw * 0.26, y + h * 0.24, pw * 0.48, h * 0.52, 4); g.strokeStyle = GOLDD; g.lineWidth = lw * 0.45; g.stroke();
+      g.beginPath(); const cx = px0 + pw / 2, cy = y + h / 2, d = Math.min(pw, h) * 0.14; g.moveTo(cx, cy - d); g.lineTo(cx + d, cy); g.lineTo(cx, cy + d); g.lineTo(cx - d, cy); g.closePath(); g.fillStyle = GOLDD; g.fill();
+      rr(g, px0 - 8, y, 16, h, 4); g.fillStyle = GOLDD; g.fill();
+    }
+    g.fillStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.moveTo(x + w * 0.1, y); g.lineTo(x + w * 0.22, y); g.lineTo(x + w * 0.12, y + h); g.lineTo(x, y + h); g.closePath(); g.fill();
+    g.fillStyle = "rgba(170,100,20,.16)"; g.fillRect(x + w * 0.78, y, w * 0.22, h);
+    g.restore(); rr(g, x, y, w, h, 4); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  function railing(g, x, y, w, lw, col, dk) {
+    rr(g, x, y, w, 16, 5); fs(g, col, lw * 0.7);
+    for (let k = 0; k <= Math.round(w / 46); k++) { rr(g, x + k * w / Math.round(w / 46) - 5, y + 14, 10, 34, 3); fs(g, dk, 3); }
+    rr(g, x, y + 44, w, 12, 4); fs(g, col, lw * 0.6);
+  }
+  function pavilionBody(g, lw) {
+    const cx = 800, wl = KK.wl;
+    // the ground floor: natural wood and white plaster on posts over the water, shutters propped open, a veranda
+    for (let k = 0; k <= 8; k++) { const x = 380 + k * 105; rr(g, x - 10, wl - 70, 20, 80, 4); fs(g, DARKW, 4); }
+    rr(g, 340, wl - 90, 920, 30, 6); fs(g, WOOD, lw);
+    rr(g, 400, wl - 330, 800, 244, 4); fs(g, PLASTER, lw);
+    for (let k = 0; k < 5; k++) { const x = 420 + k * 160; shoji(g, x, wl - 300, 120, 196, 4, 3, 4); }
+    for (let k = 0; k <= 5; k++) { rr(g, 400 + k * 160 - 12, wl - 330, 24, 244, 4); fs(g, DARKW, 4); }
+    railing(g, 360, wl - 150, 880, lw, WOOD, DARKW);
+    // roof 1
+    roof(g, cx, wl - 330, 1180, 110, 30, SHING, SHINGD, SHINGL, lw);
+    // the second floor in gold, with its balcony
+    goldWall(g, 470, wl - 610, 660, 200, lw, 5);
+    railing(g, 430, wl - 470, 740, lw, GOLD, GOLDD);
+    rr(g, 450, wl - 420, 700, 20, 6); fs(g, GOLDD, lw * 0.7);
+    roof(g, cx, wl - 610, 1020, 120, 34, SHING, SHINGD, SHINGL, lw);
+    // the top floor in gold, with bell-shaped windows
+    goldWall(g, 610, wl - 880, 380, 200, lw, 3);
+    for (const x of [680, 800, 920]) { g.beginPath(); g.moveTo(x - 30, wl - 700); g.lineTo(x - 30, wl - 790); g.bezierCurveTo(x - 30, wl - 830, x - 12, wl - 836, x, wl - 852); g.bezierCurveTo(x + 12, wl - 836, x + 30, wl - 830, x + 30, wl - 790); g.lineTo(x + 30, wl - 700); g.closePath(); fs(g, "#5a3a2a", lw * 0.7); g.beginPath(); g.moveTo(x, wl - 846); g.lineTo(x, wl - 700); g.strokeStyle = GOLDD; g.lineWidth = 4; g.stroke(); }
+    railing(g, 580, wl - 740, 440, lw, GOLD, GOLDD);
+    // the top roof: steep, sweeping up, a gold spire base
+    roof(g, cx, wl - 880, 700, 200, 46, SHING, SHINGD, SHINGL, lw);
+    rr(g, cx - 40, wl - 1110, 80, 40, 10); fs(g, GOLDD, lw);
+    // the gold phoenix on top: a round body, a crest, wings lifted, three long tail plumes curling up behind
+    const px0 = 800, py0 = wl - 1170;
+    g.save(); g.translate(px0, py0);
+    for (const [a, l] of [[-0.5, 1], [-0.85, 0.85], [-0.2, 0.75]]) { g.beginPath(); g.moveTo(-10, 0); g.bezierCurveTo(-60 * l, -30 + a * 40, -120 * l, -80 * l + a * 30, -90 * l, -150 * l); g.bezierCurveTo(-70 * l, -110 * l, -40, -40, 12, -6); g.closePath(); fs(g, GOLDL, 5); }
+    g.beginPath(); g.ellipse(0, 0, 46, 30, -0.2, 0, Math.PI * 2); fs(g, GOLD, 5);
+    g.beginPath(); g.moveTo(-6, -14); g.quadraticCurveTo(40, -110, 80, -90); g.quadraticCurveTo(50, -50, 20, -4); g.closePath(); fs(g, GOLDL, 5);
+    g.beginPath(); g.moveTo(30, -14); g.quadraticCurveTo(62, -40, 66, -66); g.quadraticCurveTo(86, -60, 80, -40); g.quadraticCurveTo(70, -20, 44, -8); g.closePath(); fs(g, GOLD, 5);
+    circ(g, 70, -62, 4); g.fillStyle = O; g.fill();
+    g.beginPath(); g.moveTo(80, -58); g.lineTo(96, -54); g.lineTo(80, -50); g.closePath(); fs(g, GOLDD, 3);
+    g.restore();
+    rr(g, cx - 8, wl - 1150, 16, 50, 4); fs(g, GOLDD, 4);
+  }
+  function kinkaku() {
+    return bake(KK.w, KK.h, (g) => {
+      const lw = 7, wl = KK.wl;
+      // the reflection: the pavilion upside down and softened, lying on the real pond below the ground line (the
+      // sprite is drawn lowered so its base meets the water), broken into bands of ripple
+      g.save(); g.beginPath(); g.rect(0, wl, 1600, 1800 - wl); g.clip();
+      g.globalAlpha = 0.34; g.translate(0, wl * 2 - 6); g.scale(1, -1); pavilionBody(g, lw);
+      g.restore();
+      g.save(); g.globalCompositeOperation = "destination-out";
+      for (let y = wl + 30, k = 0; y < 1800; y += 26 + k * 5, k++) g.fillRect(0, y, 1600, 5 + k * 1.6);
+      const fade = g.createLinearGradient(0, wl, 0, 1800); fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, "rgba(0,0,0,1)"); g.fillStyle = fade; g.fillRect(0, wl, 1600, 1800 - wl);
+      g.restore();
+      g.save();
+      g.strokeStyle = WATERL; g.lineWidth = 6; seed = 81; for (let k = 0; k < 14; k++) { const x = 300 + rnd() * 1000, y = wl + 30 + rnd() * 300; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 70 + rnd() * 60, y); g.stroke(); }
+      // the stone footing along the water's edge
+      rr(g, 330, wl - 20, 940, 34, 12); fs(g, STONED, 5);
+      // the banks: mossy rocks, a cloud-pruned pine on the left, a blossom tree on the right, lily pads
+      for (const [x, w, h] of [[150, 200, 110], [300, 160, 80], [1300, 220, 110], [1460, 200, 130], [520, 90, 40]]) rock(g, x, wl + 30, w, h, 5, x % 3 === 0);
+      bough(g, bez([200, wl], [170, wl - 160], [300, wl - 260], [240, wl - 420], 7), 40, 18, 6);
+      for (const [x, y, w] of [[240, wl - 440, 130], [150, wl - 330, 100], [330, wl - 300, 96]]) { g.beginPath(); g.ellipse(x, y, w, w * 0.36, 0, 0, Math.PI * 2); fs(g, PINED, 6); g.beginPath(); g.ellipse(x - 8, y - 8, w * 0.84, w * 0.26, 0, 0, Math.PI * 2); g.fillStyle = PINE; g.fill(); g.strokeStyle = PINEL; g.lineWidth = 4; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x - w * 0.5 + k * w * 0.32, y - 4, w * 0.12, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); } }
+      bough(g, bez([1420, wl], [1430, wl - 140], [1380, wl - 220], [1400, wl - 320], 6), 44, 20, 6);
+      bloomCloud(g, [[1400, wl - 420, 120], [1300, wl - 360, 90], [1500, wl - 350, 86], [1420, wl - 520, 80]], BLOOM[0], 6, 87);
+      for (const [x, y, s] of [[420, wl + 300, 1], [1100, wl + 360, 1.3], [1240, wl + 220, 0.8], [700, wl + 420, 1.1]]) { g.beginPath(); g.ellipse(x, y, 60 * s, 17 * s, 0, 0.3, Math.PI * 2); g.lineTo(x, y); g.closePath(); fs(g, "#7fc56e", 4); }
+      circ(g, 1100, wl + 344, 16); fs(g, "#ff9fc0", 4);
+      g.restore();
+      // the pavilion itself
+      pavilionBody(g, lw);
+    }, 0.72);
+  }
+
+  // ---------- the midground: a tile-capped plaster wall with blossom spilling over, a thatched farmhouse, a little
+  // roadside shrine, a raked-gravel garden, rows of round tea bushes ----------
+  // the earthen wall (tsuiji): a stone footing, plaster, a little tiled roof along its top; v1 has a roofed gate
+  function wallArt(v) {
+    return bake(1400, 700, (g) => {
+      const lw = 6;
+      shadow(g, 700, 694, 680, 8);
+      // blossom over the wall behind it
+      bough(g, bez([v ? 1100 : 300, 420], [v ? 1080 : 320, 300], [v ? 1120 : 280, 240], [v ? 1060 : 360, 170], 5), 40, 16, lw);
+      bloomCloud(g, v ? [[1100, 200, 120], [960, 250, 96], [1250, 240, 100]] : [[300, 190, 120], [170, 250, 96], [460, 240, 100], [600, 280, 70]], BLOOM[v ? 1 : 0], lw, 91 + v);
+      // the footing: rounded stones in courses
+      rr(g, 20, 590, 1360, 104, 8); fs(g, STONED, lw);
+      g.save(); rr(g, 20, 590, 1360, 104, 8); g.clip();
+      for (let r = 0; r < 2; r++) for (let x = 20 - (r % 2) * 50; x < 1380; x += 100) { rr(g, x + 4, 594 + r * 52, 92, 46, 16); g.fillStyle = r ? STONE : STONEL; g.fill(); g.strokeStyle = "rgba(90,70,60,.35)"; g.lineWidth = 3; g.stroke(); }
+      g.restore(); rr(g, 20, 590, 1360, 104, 8); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      // the plaster, with a dark timber post now and then and a weathered warm wash low down
+      rr(g, 40, 380, 1320, 214, 4); fs(g, PLASTER, lw);
+      g.save(); rr(g, 40, 380, 1320, 214, 4); g.clip(); g.fillStyle = "rgba(230,190,140,.25)"; g.fillRect(40, 540, 1320, 60);
+      for (let k = 0; k < 5; k++) { ell(g, 160 + k * 270, 470 + (k % 2) * 30, 50, 16); g.fillStyle = "rgba(230,200,160,.22)"; g.fill(); }
+      g.restore();
+      for (const x of [40, 690, 1330]) { rr(g, x - (x > 1300 ? 0 : 0), 380, 30, 214, 4); fs(g, DARKW, 5); }
+      // a round window with a lattice (v0), a gate with a little roof and studded doors (v1)
+      if (v) {
+        rr(g, 560, 300, 300, 300, 4); fs(g, DARKW, lw);
+        rr(g, 580, 330, 260, 270, 4); fs(g, "#a0683e", lw * 0.8);
+        g.beginPath(); g.moveTo(710, 330); g.lineTo(710, 600); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        for (let r = 0; r < 4; r++) for (const x of [620, 670, 750, 800]) { circ(g, x, 370 + r * 60, 7); fs(g, GOLD, 2.5); }
+        roof(g, 710, 310, 440, 120, 24, TILE, TILED, TILEL, lw);
+      } else {
+        circ(g, 1000, 480, 66); fs(g, SHOJI, lw); g.save(); circ(g, 1000, 480, 66); g.clip(); g.strokeStyle = WOODD; g.lineWidth = 5; g.beginPath(); for (let k = -3; k <= 3; k++) { g.moveTo(1000 + k * 20, 400); g.lineTo(1000 + k * 20, 560); } g.moveTo(920, 480); g.lineTo(1080, 480); g.stroke(); g.restore(); circ(g, 1000, 480, 66); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      }
+      // the little tiled roof along the top
+      roof(g, 700, 388, 1330, 70, 8, TILE, TILED, TILEL, lw);
+      // azaleas at its foot
+      seed = 33 + v;
+      for (let k = 0; k < 6; k++) { const x = 90 + k * 245 + rnd() * 40; if (v && x > 520 && x < 900) continue; puffs(g, [[x, 650, 46], [x + 40, 662, 36], [x - 38, 664, 32]], LEAFD, 5); puffs(g, [[x - 4, 642, 34], [x + 34, 656, 24]], LEAF); for (let j = 0; j < 4; j++) flower(g, x - 30 + j * 22, 640 + (j % 2) * 14, 11, j % 2 ? "#ffd0e3" : "#ff6fa8"); }
+    }, 0.8);
+  }
+  // a thatched farmhouse (minka): a deep hipped thatch roof in layered scallops, a smoke gable, timber and plaster,
+  // a veranda, a water barrel, a vegetable bed and a blossom tree (smoke curls from the gable live, at MK.smoke)
+  const MK = { w: 1300, h: 1000, smoke: [650, 150] };
+  function minka() {
+    return bake(MK.w, MK.h, (g) => {
+      const lw = 7;
+      shadow(g, 650, 992, 600, 12);
+      // the blossom tree behind on the right
+      bough(g, bez([1110, 760], [1120, 620], [1080, 540], [1120, 430], 6), 46, 20, lw);
+      bloomCloud(g, [[1110, 380, 112], [1000, 440, 86], [1190, 450, 70]], BLOOM[2], 6, 63);
+      // the walls: plaster panels between timber posts, shoji, the dark doorway with a noren
+      rr(g, 200, 560, 900, 330, 4); fs(g, PLASTER, lw);
+      for (const x of [200, 400, 650, 900, 1070]) { rr(g, x, 560, 30, 330, 4); fs(g, DARKW, 5); }
+      rr(g, 200, 640, 900, 20, 3); fs(g, DARKW, 4);
+      shoji(g, 240, 680, 150, 180, 4, 3, 3); shoji(g, 930, 680, 130, 180, 4, 3, 3);
+      rr(g, 430, 670, 210, 220, 4); fs(g, "#5a3a32", lw);
+      noren(g, 438, 676, 194, 110, INDIGO, 5, (x, y, s) => flower(g, x, y, s, CREAM));
+      rr(g, 680, 680, 200, 180, 4); fs(g, "#f3dcb4", 5); g.strokeStyle = DARKW; g.lineWidth = 4; g.beginPath(); for (let k = 1; k < 8; k++) { g.moveTo(680 + k * 25, 680); g.lineTo(680 + k * 25, 860); } g.moveTo(680, 770); g.lineTo(880, 770); g.stroke();
+      // the veranda
+      rr(g, 170, 880, 960, 34, 6); fs(g, WOOD, lw); for (const x of [190, 640, 1100]) { rr(g, x, 910, 20, 60, 4); fs(g, DARKW, 4); }
+      rr(g, 470, 912, 140, 40, 6); fs(g, STONE, 5);
+      // the thatch: a hipped roof, layered in rows of scallops (each row a shade, a lighter lip), a ridge with its cap
+      const roofP = () => { g.beginPath(); g.moveTo(90, 600); g.lineTo(330, 210); g.lineTo(970, 210); g.lineTo(1210, 600); g.quadraticCurveTo(650, 640, 90, 600); g.closePath(); };
+      roofP(); g.fillStyle = THATCH; g.fill();
+      g.save(); roofP(); g.clip();
+      for (let r = 0; r < 7; r++) {
+        const y = 250 + r * 54, sc = 30;
+        g.beginPath(); for (let x = 60 + (r % 2) * sc; x < 1260; x += sc * 2) { g.moveTo(x - sc, y); g.quadraticCurveTo(x, y + 40, x + sc, y); }
+        g.strokeStyle = THATCHD; g.lineWidth = 5; g.stroke();
+        g.fillStyle = r % 2 ? "rgba(255,240,200,.18)" : "rgba(160,120,50,.12)"; g.fillRect(0, y, 1300, 54);
+      }
+      g.fillStyle = "rgba(255,250,230,.22)"; g.beginPath(); g.moveTo(330, 210); g.lineTo(520, 210); g.lineTo(260, 600); g.lineTo(90, 600); g.closePath(); g.fill();
+      g.restore();
+      roofP(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      g.beginPath(); g.moveTo(90, 600); g.quadraticCurveTo(650, 640, 1210, 600); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = THATCHD; g.lineWidth = 12; g.stroke();
+      // the smoke gable on top: a little triangle of dark timber, the ridge cap with its crossed logs
+      g.beginPath(); g.moveTo(540, 220); g.lineTo(650, 130); g.lineTo(760, 220); g.closePath(); fs(g, DARKW, lw);
+      g.beginPath(); g.moveTo(580, 214); g.lineTo(650, 158); g.lineTo(720, 214); g.closePath(); fs(g, "#3d2a26", 4);
+      rr(g, 300, 196, 700, 34, 12); fs(g, "#7f9c6a", lw);
+      for (let k = 0; k < 6; k++) { const x = 360 + k * 116; g.beginPath(); g.moveTo(x - 24, 176); g.lineTo(x + 24, 236); g.moveTo(x + 24, 176); g.lineTo(x - 24, 236); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 7; g.stroke(); }
+      // a water barrel, a vegetable bed with round cabbages, a lantern by the step
+      g.beginPath(); g.moveTo(1150, 980); g.lineTo(1140, 880); g.lineTo(1250, 880); g.lineTo(1240, 980); g.closePath(); fs(g, WOOD, 5); for (const y of [905, 955]) { g.beginPath(); g.moveTo(1144, y); g.lineTo(1246, y); g.strokeStyle = DARKW; g.lineWidth = 6; g.stroke(); } ell(g, 1195, 880, 56, 12); fs(g, WATER, 4);
+      rr(g, 20, 930, 200, 54, 12); fs(g, "#b58a66", 5);
+      for (let k = 0; k < 4; k++) { circ(g, 50 + k * 46, 936, 22); fs(g, k % 2 ? LEAFL : LEAF, 4); circ(g, 50 + k * 46, 932, 9); g.fillStyle = "#d4efb0"; g.fill(); }
+      chochin(g, 470, 620, 44, 62, "#ff6f5e", 4);
+    }, 0.8);
+  }
+  // a little roadside shrine (hokora): a stone plinth, a tiny wooden house with a copper roof, a twisted rope with
+  // zig-zag paper streamers, offering cups and flowers, a tiny torii in front
+  function hokora() {
+    return bake(440, 560, (g) => {
+      const lw = 5;
+      shadow(g, 220, 552, 190, 8);
+      rr(g, 70, 470, 300, 84, 10); fs(g, STONED, lw); rr(g, 100, 430, 240, 50, 10); fs(g, STONE, lw);
+      rr(g, 130, 250, 180, 186, 6); fs(g, WOOD, lw);
+      rr(g, 160, 290, 120, 140, 4); fs(g, "#5a3a32", lw * 0.8);
+      rr(g, 196, 330, 48, 70, 20); fs(g, "#f3dcb4", 4); circ(g, 220, 350, 12); fs(g, GOLD, 3);
+      roof(g, 220, 254, 300, 110, 20, COPPER, COPPERD, COPPERL, lw);
+      g.beginPath(); g.moveTo(130, 268); g.quadraticCurveTo(220, 296, 310, 268); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = THATCH; g.lineWidth = 8; g.stroke();
+      for (const x of [160, 220, 280]) { g.beginPath(); g.moveTo(x, 282); g.lineTo(x + 10, 296); g.lineTo(x - 4, 310); g.lineTo(x + 8, 326); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = CREAM; g.lineWidth = 5; g.stroke(); }
+      for (const x of [150, 290]) { rr(g, x - 14, 412, 28, 24, 6); fs(g, CREAM, 3.5); }
+      for (const x of [96, 344]) { rr(g, x - 16, 380, 32, 92, 6); fs(g, "#5f7fa6", 4); puffs(g, [[x, 372, 20], [x - 14, 380, 14], [x + 14, 380, 14]], LEAF, 3.5); flower(g, x - 6, 366, 11, "#ff6fa8"); flower(g, x + 10, 376, 9, "#ffd0e3"); }
+      // the tiny torii in front
+      for (const x of [140, 300]) { rr(g, x - 9, 500, 18, 54, 4); fs(g, VERM, 3.5); }
+      rr(g, 116, 496, 208, 14, 4); fs(g, INK, 3.5); rr(g, 128, 512, 184, 10, 3); fs(g, VERM, 3);
+    }, 1.1);
+  }
+  // a raked-gravel garden: a low bamboo fence edge, gravel raked in rings round mossy rocks and in long lines,
+  // a little cloud-pruned pine (1400 x 520, 0.8)
+  function zenArt() {
+    return bake(1400, 520, (g) => {
+      const lw = 6;
+      const bed = () => { g.beginPath(); g.ellipse(700, 380, 680, 120, 0, 0, Math.PI * 2); };
+      bed(); g.fillStyle = "#f2ead8"; g.fill();
+      g.save(); bed(); g.clip();
+      g.strokeStyle = "#d9ceb6"; g.lineWidth = 5; for (let y = 280; y < 520; y += 18) { g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(400, y - 8, 1000, y + 8, 1400, y); g.stroke(); }
+      for (const [x, y, r] of [[420, 380, 1], [930, 400, 1.2]]) for (let k = 1; k < 5; k++) { g.beginPath(); g.ellipse(x, y, 90 * r + k * 30, (26 * r + k * 10), 0, 0, Math.PI * 2); g.fillStyle = "#f2ead8"; g.fill(); g.strokeStyle = "#d9ceb6"; g.lineWidth = 5; g.stroke(); }
+      g.restore(); bed(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      for (const [x, y, r] of [[420, 380, 1], [930, 400, 1.2]]) { g.beginPath(); g.ellipse(x, y, 90 * r, 26 * r, 0, 0, Math.PI * 2); fs(g, MOSS, 5); rock(g, x + 10, y + 6, 120 * r, 110 * r, 5, true); }
+      rock(g, 640, 410, 70, 50, 5, false);
+      // the little pine
+      bough(g, bez([1200, 380], [1170, 300], [1240, 250], [1200, 180], 6), 26, 12, 5);
+      for (const [x, y, w] of [[1200, 170, 90], [1130, 230, 66], [1260, 240, 62]]) { g.beginPath(); g.ellipse(x, y, w, w * 0.36, 0, 0, Math.PI * 2); fs(g, PINED, 5); g.beginPath(); g.ellipse(x - 6, y - 6, w * 0.8, w * 0.24, 0, 0, Math.PI * 2); g.fillStyle = PINE; g.fill(); }
+      // the low bamboo fence along the front: posts and two rails tied with black cord
+      for (let k = 0; k < 9; k++) { const x = 110 + k * 147, y = 470 + Math.sin(k / 8 * Math.PI) * 30; rr(g, x - 9, y - 70, 18, 80, 6); fs(g, "#bfa560", 4); }
+      for (const dy of [-56, -28]) { g.beginPath(); for (let k = 0; k <= 8; k++) { const x = 110 + k * 147, y = 470 + Math.sin(k / 8 * Math.PI) * 30 + dy; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = "#cfb874"; g.lineWidth = 9; g.stroke(); }
+    }, 0.8);
+  }
+  // a row of round tea bushes: each one scalloped and colour-blocked (deep under, mid, a bright new-leaf top)
+  function teaRow(v) {
+    return bake(1300, 380, (g) => {
+      const lw = 6;
+      shadow(g, 650, 372, 630, 10);
+      seed = 71 + v * 4;
+      for (let k = 0; k < 5; k++) {
+        const x = 190 + k * 230 + (rnd() - 0.5) * 20, y = 300, r = 112 + rnd() * 14;
+        const ring = (cx, cy, rr2, n) => { const out = []; for (let j = 0; j <= n; j++) { const a = Math.PI + j / n * Math.PI; out.push([cx + Math.cos(a) * rr2, cy + Math.sin(a) * rr2 * 0.7, rr2 * 0.3]); } return out; };
+        const dome = ring(x, y, r, 8).concat([[x, y - r * 0.2, r * 0.7], [x - r * 0.5, y, r * 0.45], [x + r * 0.5, y, r * 0.45]]);
+        puffs(g, dome, "#4f9a57", lw);
+        puffs(g, ring(x - 8, y - 12, r * 0.84, 7).concat([[x - 6, y - r * 0.24, r * 0.56]]), v ? "#6fb865" : "#62ad5e");
+        puffs(g, ring(x - 18, y - 30, r * 0.56, 6), v ? "#9fd67e" : "#8fcf74");
+        for (let j = 0; j < 6; j++) { const a = Math.PI * (1.15 + j * 0.14); ell(g, x + Math.cos(a) * r * 0.6, y - 30 + Math.sin(a) * r * 0.42, 10, 6, a); g.fillStyle = "#d4f2a8"; g.fill(); }
+      }
+      rr(g, 20, 330, 1260, 44, 14); fs(g, "#c9a37a", 5);
+      if (v) { rr(g, 1180, 230, 12, 110, 4); fs(g, WOODD, 3.5); g.beginPath(); g.ellipse(1186, 232, 64, 18, 0, 0, Math.PI * 2); fs(g, THATCH, 4); g.beginPath(); g.moveTo(1140, 230); g.quadraticCurveTo(1186, 170, 1232, 230); g.closePath(); fs(g, THATCH, 4); }
+    }, 0.9);
   }
   // a wooden signboard on two posts, under a little vermilion roof beam
   function signBoard(a, b, w, h, deco) {
@@ -1087,6 +1334,74 @@ window.BLOSSOM = (() => {
       g.fillStyle = PCOL[(s.i + c * 2) % 4]; g.fill();
     }
   }
+  // ---------- the ground's texture: lying flat on the ground, fixed to their road piece ----------
+  // hsh(i, k): a steady 0..1 for road piece i, item k (so nothing flickers or swims)
+  const hsh = (i, k) => mod(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453, 1);
+  // a flat oval on the ground at u road half-widths out, pc of the way along the piece, r half-widths across
+  function flat(g, x1, y1, w1, x2, y2, w2, u, pc, r, sq) {
+    const w = lerp(w1, w2, pc), rx = r * w, ry = Math.min(rx * (sq || 0.62), r * (y1 - y2) / 0.154);
+    g.moveTo(lerp(x1, x2, pc) + u * w + rx, lerp(y1, y2, pc)); g.ellipse(lerp(x1, x2, pc) + u * w, lerp(y1, y2, pc), rx, Math.max(0.4, ry), 0, 0, Math.PI * 2);
+  }
+  const wetAt = (s, u) => { const w = u > 0 ? s.watR : s.watL; return w && Math.abs(u) > w[0] - 0.2; };
+  // the grass: clover and moss patches (two-tone), petal drifts with a deeper pink under-edge, little white and gold
+  // flowers, tufts; a stepping-stone path wandering along one side; on the gravel: raked lines and moss-edged stones
+  function groundBits(g, s, x1, y1, w1, x2, y2, w2, W, z) {
+    const dy = y1 - y2, i = s.i;
+    if (dy < 0.35 || w1 < 6) return;
+    const grass = GROUND[z] === GRASS, gravel = GROUND[z] === GRAVEL, near = w1 > 60;
+    if (gravel) {   // raked gravel: soft ridges running along beside the road (they meet at the far end, like a rake drew them)
+      for (const a of [1.42, 1.72, 2.02, 2.32, 2.62]) pair(g, x1, y1, w1, x2, y2, w2, a, a + 0.035, "rgba(255,250,235,.55)");
+      for (const a of [1.46, 1.76, 2.06, 2.36, 2.66]) pair(g, x1, y1, w1, x2, y2, w2, a, a + 0.02, "rgba(160,130,95,.16)");
+    }
+    // moss and clover patches: a darker under-colour, a lighter top
+    const nP = grass ? 3 : 1, P = [];
+    for (let k = 0; k < nP; k++) { if (hsh(i, k) < (grass ? 0.55 : 0.75)) continue; const sd = hsh(i, k + 7) < 0.5 ? -1 : 1, u = sd * (1.3 + hsh(i, k + 3) * 5.5); if (!wetAt(s, u)) P.push([u, hsh(i, k + 11), 0.16 + hsh(i, k + 5) * 0.3]); }
+    if (P.length) {
+      g.beginPath(); for (const [u, pc, r] of P) flat(g, x1, y1, w1, x2, y2, w2, u, pc, r); g.fillStyle = grass ? "#acd889" : "#cfd8a8"; g.fill();
+      g.beginPath(); for (const [u, pc, r] of P) flat(g, x1, y1, w1, x2, y2, w2, u - r * 0.15, pc + 0.1, r * 0.62); g.fillStyle = grass ? "#d4efb0" : "#b6d38f"; g.fill();
+    }
+    // petal drifts: a heap of pink with its shaded under-edge (the depth), mostly near the verge and round the trees
+    const D = [];
+    for (let k = 0; k < 2; k++) { if (hsh(i, k + 20) < 0.62) continue; const sd = hsh(i, k + 21) < 0.5 ? -1 : 1, u = sd * (1.24 + Math.pow(hsh(i, k + 22), 2) * 4.2); if (!wetAt(s, u)) D.push([u, hsh(i, k + 23), 0.12 + hsh(i, k + 24) * 0.22]); }
+    if (D.length) {
+      g.beginPath(); for (const [u, pc, r] of D) flat(g, x1, y1, w1, x2, y2, w2, u, pc - 0.12, r * 1.05); g.fillStyle = "#e898b2"; g.fill();
+      g.beginPath(); for (const [u, pc, r] of D) flat(g, x1, y1, w1, x2, y2, w2, u, pc, r); g.fillStyle = "#ffc3d5"; g.fill();
+      g.beginPath(); for (const [u, pc, r] of D) flat(g, x1, y1, w1, x2, y2, w2, u - r * 0.25, pc + 0.18, r * 0.5); g.fillStyle = "#ffe4ec"; g.fill();
+    }
+    // little flowers (white and gold) dotted in the grass, and tufts close up
+    if (grass && near) {
+      g.beginPath();
+      for (let k = 0; k < 4; k++) { const sd = (k + i) % 2 ? 1 : -1, u = sd * (1.3 + hsh(i, k + 30) * 4), pc = hsh(i, k + 31); if (wetAt(s, u)) continue; const w = lerp(w1, w2, pc), x = lerp(x1, x2, pc) + u * w, y = lerp(y1, y2, pc), r = Math.max(0.8, w * 0.012); if (x < -r || x > W + r) continue; g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); g.moveTo(x + r * 3.2, y + r * 0.4); g.arc(x + r * 2.2, y + r * 0.4, r, 0, Math.PI * 2); }
+      g.fillStyle = "#fffdf4"; g.fill();
+      g.strokeStyle = "#7fb35e"; g.lineWidth = Math.max(0.8, w1 * 0.006); g.beginPath();
+      for (let k = 0; k < 5; k++) { const sd = (k + i) % 2 ? -1 : 1, u = sd * (1.25 + hsh(i, k + 40) * 3.6), pc = hsh(i, k + 41); if (wetAt(s, u)) continue; const w = lerp(w1, w2, pc), x = lerp(x1, x2, pc) + u * w, y = lerp(y1, y2, pc), h = w * 0.035; if (x < -h || x > W + h) continue; g.moveTo(x - h * 0.5, y); g.lineTo(x - h * 0.7, y - h); g.moveTo(x, y); g.lineTo(x, y - h * 1.3); g.moveTo(x + h * 0.5, y); g.lineTo(x + h * 0.8, y - h * 0.9); }
+      g.stroke();
+    }
+    // a stepping-stone path wandering along beside the road (both sides take turns), and lone stones on the gravel
+    if ((grass || gravel) && i % 2 === 0) {
+      const sd = Math.floor(i / 160) % 2 ? 1 : -1, u = sd * (gravel ? 1.55 + 0.25 * Math.sin(i * 0.11) : 2.2 + 0.7 * Math.sin(i * 0.045)), r = 0.11 + hsh(i, 50) * 0.04;
+      if (!wetAt(s, u) && !(grass && hsh(Math.floor(i / 40), 51) < 0.35)) {
+        g.beginPath(); flat(g, x1, y1, w1, x2, y2, w2, u, 0.3, r * 1.12); g.fillStyle = O; g.fill();
+        g.beginPath(); flat(g, x1, y1, w1, x2, y2, w2, u, 0.36, r); g.fillStyle = STONE; g.fill();
+        g.beginPath(); flat(g, x1, y1, w1, x2, y2, w2, u - r * 0.2, 0.48, r * 0.55); g.fillStyle = STONEL; g.fill();
+        if (near) { g.beginPath(); flat(g, x1, y1, w1, x2, y2, w2, u + r * 0.7, 0.3, r * 0.35); g.fillStyle = MOSS; g.fill(); }
+      }
+    }
+  }
+  // the road: dressed stone paving (ishidatami) - soft joints across, staggered joints along, never stripes
+  function paving(g, s, x1, y1, w1, x2, y2, w2) {
+    const dy = y1 - y2; if (dy < 1.6 || w1 < 40) return;
+    const i = s.i, lw = Math.max(0.6, dy * 0.05);
+    g.strokeStyle = "rgba(140,110,90,.16)"; g.lineWidth = lw; g.beginPath();
+    g.moveTo(x1 - w1 * 0.98, y1); g.lineTo(x1 + w1 * 0.98, y1);
+    for (let u = -1 + (i % 3) * 0.24 + 0.16; u < 0.98; u += 0.72) { if (Math.abs(Math.abs(u) - 0.666) < 0.05) continue; g.moveTo(x1 + u * w1, y1); g.lineTo(x2 + u * w2, y2); }
+    g.stroke();
+    if (w1 > 120) {   // a lighter worn top on a few stones
+      g.fillStyle = "rgba(255,248,235,.22)"; g.beginPath();
+      for (let k = 0; k < 2; k++) { const u = -0.8 + hsh(i, k + 60) * 1.6; flat(g, x1, y1, w1, x2, y2, w2, u, 0.5, 0.1, 0.5); }
+      g.fill();
+    }
+  }
   let padAt = new Map();
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone, k5 = Math.floor(i / 5) % 2;
@@ -1108,6 +1423,7 @@ window.BLOSSOM = (() => {
     g.fillStyle = G[k5]; g.fillRect(0, y2, W, y1 - y2);
     if (s.watR) water(g, x1, y1, w1, x2, y2, w2, 1, s.watR, i);
     if (s.watL) water(g, x1, y1, w1, x2, y2, w2, -1, s.watL, i);
+    groundBits(g, s, x1, y1, w1, x2, y2, w2, W, z);
     flecks(g, s, x1, y1, w1, x2, y2, w2, tun ? 7 : 3, false);
     pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, VERGE[z] || "#a9d384");
     pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
@@ -1115,6 +1431,7 @@ window.BLOSSOM = (() => {
     const startLine = i === START || i === START + 1;
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : (tun ? TROAD : ROAD)[Math.floor(i / 3) % 2]);
     if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
+    paving(g, s, x1, y1, w1, x2, y2, w2);
     pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
     if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
     if (tun) {
@@ -1266,6 +1583,35 @@ window.BLOSSOM = (() => {
         if (cl) g.restore();
       }
       g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "tglow") {   // the far end of the blossom tunnel: daylight glowing through the last arch
+      const d = ahead(sp); if (d < 2 || ww < 2) return true;
+      const a = clamp((d - 2) / 10, 0, 1), h = ww * ARCH.h / ARCH.w, cx = sx, cy = sy - h * 0.34, r = ww * 0.62;
+      const q = 0.9 + 0.1 * Math.sin(t * 1.3);
+      g.globalAlpha = a * 0.75 * q; g.drawImage(SPR.bsun, cx - r * 1.5, cy - r * 1.1, r * 3, r * 2.2);
+      g.globalAlpha = a * q; g.drawImage(SPR.bsun, cx - r * 0.75, cy - r * 0.6, r * 1.5, r * 1.2);
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "kinkaku") {   // the Golden Pavilion: glints running over its gold, the phoenix catching the sun
+      const a = Math.min(KIT().fade(sp), nearFade(sp, 2, 14)); if (a <= 0 || sy - ww * 0.6 > clip) return true;
+      const u = ww / KK.w; sy += (KK.h - KK.wl) * u; const h = ww * KK.h / KK.w, top = sy - h;
+      g.globalAlpha = a; draw(SP.kinkaku, sx, sy, ww, null);
+      if (ww > 24) {
+        const cl = KIT().clipTo(g, clip);
+        KK.glints.forEach(([gx, gy], j) => { const q = Math.sin(t * 1.6 + j * 2.1); if (q < 0.4) return; const r = (30 + 70 * (q - 0.4)) * u; g.drawImage(SPR.btw, sx + (gx - KK.w / 2) * u - r, top + gy * u - r, r * 2, r * 2); });
+        for (let j = 0; j < 4; j++) { const q = mod(t * 0.15 + j / 4, 1), x = sx + (-560 + q * 1120) * u, y = top + (KK.wl + 60 + (j % 2) * 90) * u; g.globalAlpha = a * Math.sin(q * Math.PI) * 0.8; g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(1, 6 * u); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 70 * u, y); g.stroke(); }
+        if (cl) g.restore();
+      }
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "minka") {   // the farmhouse: smoke curling from its gable
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      const h = ww * MK.h / MK.w, u = ww / MK.w;
+      g.globalAlpha = a; draw(SP.minka, sx, sy, ww, clip); g.globalAlpha = 1;
+      if (ww > 20 && sy - h + MK.smoke[1] * u < clip) KIT().smoke(g, sx + (MK.smoke[0] - MK.w / 2) * u, sy - h + MK.smoke[1] * u, ww * 0.035, t, sp.ph || 0);
       return true;
     }
     if (k === "torii" || k === "toriiG") {
@@ -1545,6 +1891,9 @@ window.BLOSSOM = (() => {
     SP.bchoch = M(bake(120, 170, (g) => chochin(g, 60, 92, 100, 130, "#ff6f5e", 5), 1.5));
     SP.dango = M(dangoStall()); SP.falls = M(fallsArt()); SP.mill = M(millArt()); SP.bwheel = M(wheelArt());
     SP.nodate = M(nodate()); SP.bath = M(bathHouse());
+    SP.kinkaku = M(kinkaku()); SP.minka = M(minka()); SP.hokora = M(hokora()); SP.zen = M(zenArt());
+    for (let v = 0; v < 2; v++) { SP["bwall" + v] = M(wallArt(v)); SP["tea" + v] = M(teaRow(v)); }
+    SP.bsun = A.bake(128, 96, (g) => { const gr = g.createRadialGradient(64, 48, 2, 64, 48, 60); gr.addColorStop(0, "rgba(255,255,248,1)"); gr.addColorStop(0.35, "rgba(255,248,226,.75)"); gr.addColorStop(0.7, "rgba(255,226,236,.3)"); gr.addColorStop(1, "rgba(255,226,236,0)"); g.save(); g.scale(1, 0.75); g.translate(0, 16); g.fillStyle = gr; g.fillRect(0, -20, 128, 136); g.restore(); }, 1);
     const fl = (g) => { flower(g, 40, 34, 22, "#ffb3cb"); }, fr = (g, w) => { flower(g, w - 40, 34, 22, "#ffd6e3"); };
     SP.vsign = M(signBoard("Cherry Blossom Valley", "this way!", 460, 320, (g) => { fl(g); fr(g, 460); }));
     SP.tsign = M(signBoard("Blossom Tunnel", "petals ahead", 380, 300, null));
@@ -1562,7 +1911,7 @@ window.BLOSSOM = (() => {
     Object.assign(WORLD_W, { arch0: 4600, arch1: 4600, torii: 4400, toriiG: 5600, lstring: 1300, pagoda: 4400, belfry: 2600, teahouse: 3800, dango: 2000,
       machi0: 2100, machi1: 2100, tlant: 420, btree0: 1700, btree1: 1650, btree2: 1750, azalea0: 1140, azalea1: 1140, bamboo: 790, lily0: 520, lily1: 520, koi: 700,
       rocks: 760, stones: 1300, moon: 5200, isle: 3200, vrail: 600, vpost: 320, falls: 9000, mill: 4200, terr0: 6500, terr1: 6500, nodate: 1500,
-      spring0: 2800, spring1: 2800, bath: 4000, bflag0: 1100, bflag1: 1100, bflag2: 1100,
+      spring0: 2800, spring1: 2800, bath: 4000, kinkaku: 7600, minka: 4300, hokora: 950, zen: 3600, bwall0: 3600, bwall1: 3600, tea0: 3000, tea1: 3000, tglow: 4600, bflag0: 1100, bflag1: 1100, bflag2: 1100,
       vsign: 1150, tsign: 950, psign: 850, ssign: 900, rsign: 950, msign: 800, osign: 900 });
     WW = WORLD_W; SPR = SP;
   }
