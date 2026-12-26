@@ -266,10 +266,23 @@
     `<path d="M150,146 H108 L118,184 L120,244 H150Z" fill="#3e5272" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
     [196, 214].map((v) => `<circle cx="73" cy="${v}" r="4.2" fill="#d4a843" stroke="${INK}" stroke-width="2.4"/>`).join("") +
     `<path d="M121,200 h16" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`;
+  // his own uniform, so he is clearly not Baba (who wears Choo-Choo Circuit's striped cap and side-knotted neckerchief):
+  // a navy peaked conductor's cap with a brass band and badge, and a red ascot tied at the front, its ends on his waistcoat
+  const CAP_CROWN = "M52,82 C48,52 70,32 100,32 C130,32 152,52 148,82 Z";
+  const CAP = `<path d="${CAP_CROWN}" fill="#34405e" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
+    `<path d="M54,70 C80,64 120,64 146,70 L147,80 C120,74 80,74 53,80Z" fill="#d4a843" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M48,82 Q100,72 152,82 Q156,94 142,94 Q100,86 58,94 Q44,94 48,82 Z" fill="#232a3e" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
+    `<path d="M100,44 L106,52 L100,60 L94,52Z" fill="#e0c060" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  const ASCOT = `<path d="M64,150 Q100,166 136,150 L134,166 Q100,180 66,166 Z" fill="#c8453c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
+    `<path d="M94,176 L84,210 Q92,216 100,208 Q108,216 116,210 L106,176Z" fill="#c8453c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
+    `<ellipse cx="100" cy="176" rx="9" ry="7.5" fill="#a8372f" stroke="${INK}" stroke-width="3.6"/>`;
   function conductor(api, cx, top, k = .5) {
     const K = window.MASCOTS, base = K && K.A && K.A.conductor;
     if (!base || !K.build) return "";
-    const art = K.build(Object.assign({}, base, { body: VEST }), "idle", { mood: "happy" });
+    // a proper black bear here (Jaime 2026-12-27; the kit's own fur is a faded blue-black close to Baba's purple):
+    // charcoal-black fur, a lighter charcoal belly, tan inner ears and brows to match his tan muzzle
+    const art = K.build(Object.assign({}, base, { body: VEST, fur: "#3b3538", belly: "#5d5558", hat: CAP, neck: ASCOT, item: base.item }), "idle", { mood: "happy" })
+      .replace(/#c9b3cc/gi, "#c9a27a");
     // the cap's top is at y 24 in the kit's own units (viewBox 0 -40 200 290)
     return `<svg x="${(cx - 100 * k).toFixed(1)}" y="${(top - 64 * k).toFixed(1)}" width="${200 * k}" height="${290 * k}" viewBox="0 -40 200 290" overflow="visible">${inner(art)}</svg>`;
   }
@@ -506,7 +519,7 @@
     // hanging fern on the clock's beam hook, spilling down
     p += R.refined.hangingBasket({ x: 206, y: 32, len: 70, k: .8, top: 16 });
     R1.push(p);
-    const bear = conductor(api, 323, 180, .5);
+    const bear = conductor(api, 323, 187, .5);
     return R1.map(refine).join("")
       .replace("@@TRAIN@@", refine(train(tr.id, api))).replace("@@BLIMP@@", refine(blimp(bl, 1.7))).replace("@@POSTER@@", refine(posterArt(po, 0, 0, api)))
       .replace("@@BAG@@", refine(suitcase(bg, 76, 566, api))).replace("@@BEAR@@", bear)
@@ -534,11 +547,11 @@
   const blimpTile = (o) => `<rect x="4" y="10" width="72" height="60" rx="10" fill="#bfe6f5"/>${cloud(10, 60, .55)}<g transform="translate(42 38) rotate(-4)">${blimp(o, 1.9)}</g><rect x="4" y="10" width="72" height="60" rx="10" fill="none" ${S(2.6)}/>`;
   const boothTile = (o, api) => `<rect x="12" y="8" width="56" height="68" rx="4" fill="${o.wood}" ${S(2.6)}/><rect x="12" y="8" width="56" height="10" rx="4" fill="${o.trim}" ${S(2.2)}/>` +
     `<path d="M20,52 V34 C20,24 30,20 40,20 C50,20 60,24 60,34 V52Z" fill="${o.dark}" ${S(2.2)}/><path d="M24,52 V35 C24,27 32,24 40,24 C48,24 56,27 56,35 V52" fill="#fff3d6" stroke="${o.trim}" stroke-width="2.6"/>` +
-    (api ? keep(conductor(still(api), 40, 28, .16)) : "") + `<rect x="8" y="50" width="64" height="8" rx="3" fill="${o.trim}" ${S(2.2)}/>`;
+    (api ? ((c) => `<defs><clipPath id="${c}"><rect x="20" y="16" width="40" height="38"/></clipPath></defs><g clip-path="url(#${c})">${keep(conductor(still(api), 40, 30.5, .16))}</g>`)(api.uid("bt")) : "") + `<rect x="8" y="50" width="64" height="8" rx="3" fill="${o.trim}" ${S(2.2)}/>`;
 
   // ---------- the activity: get a ticket and ride (Jaime: "buy a ticket and ride... a beautiful scene that you drive
   // past"). The conductor bear prints your ticket, then you sit in the carriage while the country rolls past the window:
-  // our station, then four stops in your ticket's own country (THEMES), then wherever your ticket says.
+  // our station, then two stops in your ticket's own country (THEMES), then wherever your ticket says.
   // No timers that run out, nothing to get wrong; the last trip's ticket waits on the bench in the room. ----------
   const TRIPS = [
     { id: "sea", place: "Seaside", band: "#7fb6e8", sky: "#cfe3e6", hello: "Smell that sea air! Mind the seagulls." },
@@ -906,7 +919,7 @@
   }
   // ---------- every ticket has its own journey (Jaime 2026-12-27: five rides looked "pretty much the same till the very
   // end"). Each trip has its own sky and time of day, its own far layer, middle hills and the bank flicking past by the
-  // line, and its own four stops between the station and the arrival. Every piece's ground meets its neighbours' at y 128
+  // line, and its own two stops between the station and the arrival. Every piece's ground meets its neighbours' at y 128
   // at both edges (no steps at the joins), and everything stands on the ground. ----------
   const gnd = (c, tufts = [], tc = "#4f7a45") => `<path d="M0,128 C70,122 220,122 300,128 V160 H0Z" fill="${c}"/><path d="M0,142 C80,138 220,138 300,142 V160 H0Z" fill="#3a2a1a" opacity=".06"/>` +
     tufts.map(([x, y]) => `<path d="M${x},${y} l-2,-4 M${x},${y} l0,-5 M${x},${y} l2.4,-4" stroke="${tc}" stroke-width="1"/>`).join("");
@@ -989,18 +1002,6 @@
       [192, 204, 216, 228, 240].map((x) => `<path d="M${x},138 V142" stroke="#74482d" stroke-width=".8"/>`).join("");
     return d;
   }
-  // SEA: the salt marsh: pools among the grass, a boardwalk on posts across them, reeds, a rowing boat pulled up on the mud
-  function saltMarsh(T) {
-    let d = gnd(T.gnd, [[12, 140], [290, 142]]);
-    d += [[70, 140, 46, 6], [168, 136, 54, 7], [244, 146, 30, 4]].map(([x, y, w, h]) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="#8aa2bc"/><path d="M${x - w * .6},${y - h * .3} h${w * .4} M${x + w * .1},${y + h * .2} h${w * .3}" stroke="#c9d6dc" stroke-width="1" stroke-linecap="round"/>`).join("");
-    d += [40, 70, 100, 130, 160, 190, 220].map((x) => post(x, 132, 142, 2.6, "#74482d")).join("") + `<path d="M30,129 H232 V133 H30Z" fill="#c48e58" ${S(1.2)}/>` +
-      [44, 58, 72, 86, 100, 114, 128, 142, 156, 170, 184, 198, 212, 226].map((x) => `<path d="M${x},129 V133" stroke="#8a5a3a" stroke-width=".7"/>`).join("") +
-      `<path d="M30,133 L24,138 M232,133 L238,138" stroke="#c48e58" stroke-width="3"/>`;
-    d += reed(14, 136) + reed(118, 146, 1.1) + reed(126, 148, .8) + reed(210, 142) + reed(262, 140, 1.2) + reed(272, 142, .9) + reed(60, 150, .9);
-    d += `<g transform="rotate(-6 268 152)"><path d="M248,148 H288 C286,154 280,157 266,157 C254,157 250,153 248,148Z" fill="#4f6688" ${S(1.3)}/><path d="M250,151 H286" stroke="#efe4cc" stroke-width="1.2"/></g>` +
-      `<path d="M238,152 l22,-6 M262,153 l20,-4" stroke="#a8743f" stroke-width="1.6" stroke-linecap="round"/>` + gull(92, 92, .8) + gull(104, 86, .6);
-    return d;
-  }
   // HILLS: the pine wood: pines in three depths, a stacked log pile, a woodsman's hut with a snowy roof, a frozen pond
   function pineWood(T) {
     let d = gnd(T.gnd);
@@ -1013,19 +1014,6 @@
     d += [[118, 134], [126, 134], [122, 128.6], [134, 134], [130, 128.6], [126, 123.2]].map(([x, y]) => `<circle cx="${x}" cy="${y - 3}" r="3.4" fill="#a8743f" ${S(1)}/><circle cx="${x}" cy="${y - 3}" r="1.4" fill="none" stroke="#74482d" stroke-width=".7"/>`).join("") +
       `<path d="M113,121 C120,117 132,117 139,121" fill="none" stroke="#f5ecd6" stroke-width="2.4" stroke-linecap="round"/>`;
     d += pine(36, 146, 1.4, true) + pine(268, 148, 1.3, true) + pine(150, 150, .9, true);
-    return d;
-  }
-  // HILLS: the mountain stream: a little waterfall off the rocks into a pool, a log footbridge with a rail, snowy banks
-  function stream(T) {
-    let d = gnd(T.gnd);
-    // the crag: two snow-capped rocks with pines on top, the waterfall dropping between them into the pool
-    d += pine(118, 96, .7, true) + pine(184, 94, .8, true) + rock(124, 134, 48, 40, "#a8b0c6") + rock(176, 134, 50, 42, "#9aa4bc") +
-      `<path d="M104,104 C110,94 124,92 134,96 C128,98 118,100 104,104Z M158,96 C166,90 184,90 196,100 C184,98 170,98 158,96Z" fill="#f5ecd6" ${S(1)}/>` +
-      `<path d="M143,98 C143,112 141,124 136,136 H164 C159,124 157,112 157,98Z" fill="#c9d6dc" ${S(1.2)}/><path d="M146,100 V132 M150,100 V134 M154,100 V132" stroke="#efe4cc" stroke-width="1.2"/>` +
-      `<path d="M100,160 C106,146 118,138 130,136 H166 C180,138 194,146 200,160Z" fill="#9fb2bd"/><path d="M122,146 h16 M154,150 h22 M134,154 h12" stroke="#efe4cc" stroke-width="1.2" stroke-linecap="round"/>`;
-    d += [112, 188].map((x) => post(x, 132, 148, 3.4, "#74482d")).join("") + `<path d="M104,144 H196" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M104,144 H196" stroke="#a8743f" stroke-width="3.6" stroke-linecap="round"/>` +
-      [112, 188].map((x) => post(x, 126, 144, 2.4, "#74482d")).join("") + `<path d="M112,128 H188" stroke="${INK}" stroke-width="3"/><path d="M112,128 H188" stroke="#a8743f" stroke-width="1.4"/>`;
-    d += pine(40, 132, 1.2, true) + pine(66, 130, .9, true) + pine(240, 132, 1.3, true) + pine(268, 130, .9, true);
     return d;
   }
   // HILLS: the alpine hamlet: chalets with deep snowy eaves, a lamp post, a sledge at the foot of a run, a snow friend
@@ -1043,34 +1031,6 @@
   const fieldsPiece = (T) => gnd(T.gnd, [[20, 138], [180, 150], [272, 146]]) + `<path d="M0,136 C100,132 200,132 300,136" fill="none" stroke="#a3c977" stroke-width="3"/>` +
     [[40, 142], [80, 148], [218, 144]].map(([x, y]) => bale(x, y)).join("") + windmill(154, 130) +
     `<path d="M118,136 L122,124 M118,136 L128,125 M190,134 L194,123 M190,134 L200,124" stroke="#6e9a52" stroke-width="1.2"/>` + daisy(110, 142, .8, "#fffdf8", "#ffd24d") + daisy(256, 148, .8, "#ffc2cf", "#ffd24d");
-  // FAIR: a sunflower field behind a low wattle fence, a scarecrow-free field (just flowers), a bench and a signpost
-  function sunflowers(T) {
-    let d = gnd(T.gnd);
-    for (let r = 0; r < 3; r++) for (let q = 0; q < 14; q++) { const x = 10 + q * 21 + (r % 2) * 10, y = 116 + r * 8; d += sunflower(x, y, 14 + r * 3 + (q % 3), .6 + r * .14); }
-    d += [0, 60, 120, 180, 240, 300].map((x) => post(x, 132, 146, 3, "#8a5a3a")).join("") + `<path d="M0,136 H300 M0,141 H300" stroke="${INK}" stroke-width="3"/><path d="M0,136 H300 M0,141 H300" stroke="#c99a5e" stroke-width="1.4"/>`;
-    d += post(222, 116, 148, 3.4) + `<path d="M224,118 H248 L254,122 L248,126 H224Z" fill="#efe4cc" ${S(1.2)}/><text x="238" y="124.6" text-anchor="middle" font-size="5.6" ${FONT} fill="${INK}">FAIR</text>`;
-    return d;
-  }
-  // FAIR (and CASTLE without its clock tower): the arcade town; the grass is drawn under the houses with no tufts there
-  function townPiece(T, opts = {}) {
-    const clock = (x, y) => `<rect x="${x}" y="${y - 58}" width="22" height="58" fill="#e6d8b8" ${S(1.6)}/>` + stones(x, y - 58, 22, 58) + `<rect x="${x + 16}" y="${y - 58}" width="6" height="58" fill="#3a2a1a" opacity=".1"/>` +
-      `<path d="M${x - 3},${y - 58} L${x + 11},${y - 78} L${x + 25},${y - 58}Z" fill="#4f6688" ${S(1.6)}/><path d="M${x + 4},${y - 68} H${x + 18} M${x + 1},${y - 63} H${x + 21}" stroke="#3a2a1a" stroke-opacity=".2" stroke-width="1"/>` +
-      `<path d="M${x + 11},${y - 78} V${y - 84}" stroke="#4a4a48" stroke-width="1.2"/><circle cx="${x + 11}" cy="${y - 85}" r="1.6" fill="#c9a050"/>` +
-      `<circle cx="${x + 11}" cy="${y - 44}" r="7.6" fill="#efe4cc" ${S(1.4)}/><circle cx="${x + 11}" cy="${y - 44}" r="9" fill="none" stroke="#c9a050" stroke-width="1.4"/>` +
-      `<path d="M${x + 11},${y - 44} V${y - 49} M${x + 11},${y - 44} L${x + 14.4},${y - 42.6}" stroke="#4a3a30" stroke-width="1.2" stroke-linecap="round"/>` +
-      `<path d="M${x + 7},${y} V${y - 10} C${x + 7},${y - 14} ${x + 15},${y - 14} ${x + 15},${y - 10} V${y}Z" fill="#8a5a3a" ${S(1.1)}/>`;
-    const bakery = (x, y) => house(x, y, 40, 30, "#efd9b4", "#a8603e") +
-      `<path d="M${x - 2},${y - 22} H${x + 42} V${y - 18} ${Array.from({ length: 8 }, () => `a2.75,2.75 0 0 1 -5.5,0`).join(" ")}Z" fill="#b85a4a" ${S(1.3)}/>` +
-      `<path d="M${x + 6},${y - 22} V${y - 26}" stroke="#4a4a48" stroke-width="1"/><ellipse cx="${x + 6}" cy="${y - 28.6}" rx="4.4" ry="2.6" fill="#c98a44" ${S(1)}/>`;
-    let d = "";
-    // the castle up on its own hill behind the town, its walls set down into the hilltop (a grassy rise covers its foot)
-    if (opts.castle) d += `<path d="M150,128 C168,96 246,90 290,128Z" fill="#a3b58e" ${S(1.6)}/>` + castle(196, 104, .62) +
-      `<path d="M182,106 C200,100 232,100 252,106 C246,112 190,112 182,106Z" fill="#a3b58e"/><path d="M200,110 C206,116 214,122 222,128" fill="none" stroke="#d9c8ae" stroke-width="2.4"/>`;
-    d += gnd(T.gnd, [[64, 150], [194, 148], [292, 150]]);
-    d += house(14, 134, 34, 26, "#efe4cc", "#c98478") + (opts.clock ? clock(62, 134) + bakery(100, 134) : house(62, 134, 28, 22, "#e6d8b8", "#4f6688") + bakery(100, 134)) +
-      house(156, 134, 30, 22, "#dfe3dc", "#6e8a52") + tree(204, 134, .8, T.leaf) + house(236, 134, 34, 24, "#efe4cc", "#b85a4a") + tree(290, 134, .7, T.leaf2);
-    return d;
-  }
   // FAIR: the way to the fair: bunting strung between two tall poles (tied at both ends), a little ticket kiosk, a
   // candy-floss cart, a signpost; the big top's flag just showing over the trees
   function fairWay(T) {
@@ -1111,17 +1071,6 @@
       [[44, 148, "#efe4cc"], [80, 144, "#c98478"], [222, 150, "#d4a843"], [254, 144, "#efe4cc"], [288, 152, "#c98478"]].map(([x, y, c]) => daisy(x, y, .7, c, "#d4a843")).join("");
     return r;
   }
-  // CASTLE: the orchard below the castle: apple trees in rows with a ladder, baskets of apples, a dry-stone wall
-  // LANTERNS: the same orchard at sunset (its own colours)
-  function orchard(T) {
-    let d = gnd(T.gnd, [[20, 152], [150, 152], [280, 152]]);
-    const appleTree = (x, y, k) => tree(x, y, k, T.leaf) + [[-6, -26], [4, -30], [-2, -20], [8, -22], [-9, -32]].map(([a, b]) => `<circle cx="${x + a * k}" cy="${y + b * k}" r="${1.6 * k}" fill="${T.fruit}" ${S(.6)}/>`).join("");
-    for (let q = 0; q < 6; q++) d += appleTree(20 + q * 52, 122, .62);
-    for (let q = 0; q < 5; q++) d += appleTree(44 + q * 56, 136, .9);
-    d += `<path d="M178,140 L188,104 M188,140 L196,106" stroke="#a8743f" stroke-width="1.6"/>` + [0, 1, 2, 3].map((r) => `<path d="M${180 + r * 2.2},${132 - r * 8.6} H${189 + r * 1.9}" stroke="#a8743f" stroke-width="1.3"/>`).join("") +
-      [[150, 146], [218, 148]].map(([x, y]) => `<path d="M${x - 8},${y} L${x - 9},${y - 8} H${x + 9} L${x + 8},${y}Z" fill="#c99a5e" ${S(1.1)}/>` + [-5, 0, 5, -2.4, 2.4].map((a, i) => `<circle cx="${x + a}" cy="${y - 9 - (i > 2 ? 2.4 : 0)}" r="2.2" fill="${T.fruit}" ${S(.6)}/>`).join("")).join("");
-    return d;
-  }
   // LANTERNS: the canal: a lock with its two black-and-white beams (the gates), a narrowboat waiting, a lock-keeper's cottage
   function canal(T) {
     let d = gnd(T.gnd) + `<path d="M20,160 C30,146 40,138 56,136 H244 C260,138 270,146 280,160Z" fill="#5a6a86"/><path d="M56,136 H244" stroke="#8a96aa" stroke-width="2"/>` +
@@ -1140,32 +1089,6 @@
     d += `<rect x="190" y="130" width="40" height="4" fill="#a8743f" ${S(1)}/><path d="M194,134 V142 M226,134 V142" stroke="#74482d" stroke-width="1.6"/>` +
       [200, 212].map((x) => `<path d="M${x - 4},130 C${x - 5},124 ${x + 5},124 ${x + 4},130" fill="none" stroke="#c99a5e" stroke-width="1"/><path d="M${x},124 V130" stroke="#c99a5e" stroke-width=".8"/>`).join("") + tree(270, 134, .9, T.leaf, 5);
     return d;
-  }
-  // SEA: the clifftop meadow: sea pinks in the grass, a coastguard's white cottage, a flagpole with its flag, a bench,
-  // the sea showing beyond the edge of the land
-  function clifftop(T) {
-    let d = `<path d="M0,128 C40,118 90,112 140,112 C200,112 260,118 300,128 V160 H0Z" fill="${T.gnd}"/><path d="M0,142 C80,138 220,138 300,142 V160 H0Z" fill="#3a2a1a" opacity=".06"/>`;
-    d += house(70, 116, 34, 24, "#efe4cc", "#4f6688") + `<rect x="66" y="114" width="42" height="3" fill="#a89a84"/>`;
-    d += `<path d="M150,114 V70" stroke="${INK}" stroke-width="3"/><path d="M150,114 V70" stroke="#efe4cc" stroke-width="1.4"/><circle cx="150" cy="69" r="2" fill="#d4a843" ${S(.8)}/>` +
-      `<path d="M151,72 C158,70 164,74 172,72 V84 C164,86 158,82 151,84Z" fill="#4f6688" ${S(1)}/><path d="M152,78 C158,76 164,80 171,78" fill="none" stroke="#efe4cc" stroke-width="1.6"/>`;
-    d += `<rect x="196" y="122" width="34" height="4" rx="1" fill="#a8743f" ${S(1)}/><rect x="196" y="114" width="34" height="3.4" rx="1" fill="#a8743f" ${S(1)}/><path d="M200,126 V132 M226,126 V132 M200,117 V122 M226,117 V122" stroke="#74482d" stroke-width="1.6"/>`;
-    d += [[20, 140], [40, 146], [120, 138], [178, 144], [250, 140], [270, 148], [290, 142]].map(([x, y]) => `<path d="M${x},${y} v-5" stroke="#6e8a52" stroke-width="1"/>` + [0, 72, 144, 216, 288].map((a) => `<ellipse cx="${x}" cy="${y - 6.4}" rx="1.1" ry="1.6" transform="rotate(${a} ${x} ${y - 5})" fill="#d39a8c"/>`).join("")).join("") +
-      tuft(56, 146) + tuft(140, 150) + tuft(230, 150);
-    return d;
-  }
-  // HILLS: the little mountain chapel: a bell tower with its bell, a deep snowy roof, an arched door with a wreath, a
-  // lamp, pines all round
-  function chapel(T) {
-    let d = gnd(T.gnd);
-    d += pine(40, 130, 1.1, true) + pine(70, 126, .8, true) + pine(250, 128, 1.2, true) + pine(280, 130, .9, true);
-    d += `<rect x="110" y="104" width="60" height="32" fill="#efe4cc" ${S(1.4)}/><rect x="170" y="80" width="22" height="56" fill="#e6d8b8" ${S(1.4)}/>` +
-      `<path d="M168,80 L181,62 L194,80Z" fill="#74482d" ${S(1.3)}/><path d="M167,81 L181,61 L195,81 C188,78 174,78 167,81Z" fill="#f5ecd6" ${S(1)}/><path d="M181,61 V54 M178,57 H184" stroke="#c9a050" stroke-width="1.4"/>` +
-      `<path d="M175,96 V90 C175,85 187,85 187,90 V96Z" fill="#4a3a30"/><path d="M178,94 C178,89 184,89 184,94Z" fill="#d4a843" ${S(.8)}/>` +
-      `<path d="M104,105 L140,84 L176,105Z" fill="#74482d" ${S(1.4)}/><path d="M103,106 L140,83 L177,106 C162,102 120,102 103,106Z" fill="#f5ecd6" ${S(1.2)}/>` +
-      `<path d="M134,136 V122 C134,116 146,116 146,122 V136Z" fill="#8a5a3a" ${S(1.2)}/><circle cx="140" cy="114" r="4" fill="none" stroke="#4f7a55" stroke-width="2.4"/><circle cx="140" cy="117.4" r="1.2" fill="#b85a4a"/>` +
-      [118, 156].map((x) => `<path d="M${x},126 V116 C${x},112 ${x + 8},112 ${x + 8},116 V126Z" fill="#ecd59a" ${S(1)}/>`).join("") +
-      `<path d="M206,140 V114" stroke="${INK}" stroke-width="3"/><path d="M206,140 V114" stroke="#4a4a48" stroke-width="1.6"/><path d="M202,114 H210 L209,108 H203Z" fill="#ecd59a" ${S(1)}/><path d="M201,108 L206,104 L211,108Z" fill="#4a4a48"/>`;
-    return d + pine(14, 152, 1.3, true) + pine(296, 152, 1.2, true);
   }
 
   // ---- the moving layers behind and in front of the stops, one look per trip ----
@@ -1202,7 +1125,7 @@
   }
   const THEMES = {
     // the coast on a bright morning turning golden: the open sea on the horizon with sails and an island, sand dunes with
-    // marram grass and cottages, a rope fence through the dune grass by the line; fishing village, salt marsh, harbour, clifftop
+    // marram grass and cottages, a rope fence through the dune grass by the line; the fishing village and the harbour
     sea: { gnd: "#a3b58e", leaf: G[1], leaf2: G[2], sky: ["#d4e6ea", "#efe0c4"], cloud: null, poles: false,
       far: (o) => skyClouds(o) + `<rect x="${o}" y="66" width="360" height="40" fill="#8aa2bc"/><rect x="${o}" y="66" width="360" height="5" fill="#9fb3c4"/>` +
         `<path d="M${o + 236},68 C${o + 250},56 ${o + 284},54 ${o + 300},68Z" fill="#8f9f86" ${S(1)}/><rect x="${o + 262}" y="52" width="4" height="9" fill="#efe4cc"/><path d="M${o + 261},52 h6 l-3,-3Z" fill="#b85a4a"/>` +
@@ -1216,9 +1139,9 @@
       near: (o) => `<path d="M${o},166 C${o + 20},158 ${o + 40},157 ${o + 50},161 C${o + 64},156 ${o + 86},158 ${o + 100},166 V180 H${o}Z" fill="#d8c090"/>` +
         post(o + 25, 148, 166, 3.4, "#a8743f") + post(o + 75, 148, 164, 3.4, "#a8743f") + `<path d="M${o + 25},152 Q${o + 50},160 ${o + 75},152 Q${o + 100},160 ${o + 125},152" fill="none" stroke="#a89a84" stroke-width="1.6"/>` +
         tuft(o + 10, 164, 1.2) + tuft(o + 46, 160, 1) + tuft(o + 60, 160, 1.3) + tuft(o + 92, 164, 1.1) + `<path d="M${o + 34},170 c2,-3 5,-3 6,0Z" fill="#efd9c4" ${S(.8)}/>`,
-      stops: [fishVillage, saltMarsh, harbour, clifftop] },
+      stops: [fishVillage, harbour] },
     // up into the snow on a cold clear morning, flakes falling: tall white ranges, pine-clad foothills, a log fence through
-    // the snowbanks; the pine wood, the mountain stream, the chapel, the alpine hamlet
+    // the snowbanks; the pine wood and the alpine hamlet
     hills: { gnd: "#efe4cc", leaf: G[1], leaf2: G[2], sky: ["#c9d8e0", "#e4ecee"], poles: false, snow: true,
       far: (o) => skyClouds(o) + ranges(o, "#c4cbdc", "#aab2c8", "#9fb2bd", 1.25, 40),
       mid: (o) => { let h = `<path d="M${o},96 C${o + 50},80 ${o + 120},78 ${o + 190},88 C${o + 260},76 ${o + 340},78 ${o + 400},96 V140 H${o}Z" fill="#5d7a6a"/>`;
@@ -1230,9 +1153,9 @@
         post(o + 20, 146, 166, 4.4, "#8a5a3a") + post(o + 70, 146, 164, 4.4, "#8a5a3a") +
         `<path d="M${o + 18},151 H${o + 120} M${o + 18},159 H${o + 120}" stroke="${INK}" stroke-width="4.4"/><path d="M${o + 18},151 H${o + 120} M${o + 18},159 H${o + 120}" stroke="#a8743f" stroke-width="2.4"/>` +
         `<path d="M${o + 17},146 C${o + 19},143 ${o + 22},143 ${o + 23},146Z M${o + 67},146 C${o + 69},143 ${o + 72},143 ${o + 73},146Z" fill="#f5ecd6"/>` + pine(o + 46, 166, .7, true),
-      stops: [pineWood, stream, chapel, hamlet] },
+      stops: [pineWood, hamlet] },
     // a warm golden afternoon: soft hills with hot-air balloons drifting over, the patchwork fields, the hedgerow with roses
-    // and a rail fence, telegraph poles; the windmill fields, the sunflowers, the arcade town, the way to the fair
+    // and a rail fence, telegraph poles; the windmill fields and the way to the fair
     fair: { gnd: "#a3b58e", leaf: G[1], leaf2: "#5fa877", sky: ["#f2e0c4", "#efcfae"], poles: true,
       far: (o) => skyClouds(o, warm) + `<path d="M${o},92 C${o + 50},70 ${o + 110},66 ${o + 170},80 C${o + 230},64 ${o + 310},62 ${o + 360},92Z" fill="#c9b89a"/>` +
         `<path d="M${o},92 C${o + 70},80 ${o + 140},82 ${o + 200},88 C${o + 260},80 ${o + 320},82 ${o + 360},92Z" fill="#b8a888"/>` +
@@ -1244,10 +1167,10 @@
         `<path d="M${o + 23},152 H${o + 127} M${o + 23},160 H${o + 127}" stroke="${INK}" stroke-width="4"/><path d="M${o + 23},152 H${o + 127} M${o + 23},160 H${o + 127}" stroke="#a8743f" stroke-width="2"/>` +
         [[40, 164], [88, 168]].map(([x, y]) => [0, 72, 144, 216, 288].map((a) => `<ellipse cx="${o + x}" cy="${y - 2.4}" rx="1.9" ry="2.6" transform="rotate(${a} ${o + x} ${y})" fill="#c98478"/>`).join("") + `<circle cx="${o + x}" cy="${y}" r="1.4" fill="#d4a843"/>`).join("") +
         daisy(o + 12, 172, .55, "#efe4cc", "#d4a843") + daisy(o + 60, 170, .5, "#e6c26a", "#a8743f"),
-      stops: [fieldsPiece, sunflowers, (T) => townPiece(T, { clock: true }), fairWay] },
-    // a misty green morning: the blue ranges, wooded hills with a far-off tower, a dry-stone wall with ferns; the woods,
-    // the river bridge, the village under the castle, the orchard
-    castle: { gnd: "#9fb87a", leaf: G[1], leaf2: G[2], fruit: "#b85a4a", sky: ["#dfe9e6", "#e6ece2"], poles: false,
+      stops: [fieldsPiece, fairWay] },
+    // a misty green morning: the blue ranges, wooded hills with a far-off tower, a dry-stone wall with ferns; the woods and
+    // the river bridge
+    castle: { gnd: "#9fb87a", leaf: G[1], leaf2: G[2], sky: ["#dfe9e6", "#e6ece2"], poles: false,
       far: (o) => skyClouds(o) + ranges(o, "#b0b8d0", "#9ea6c0", "#9aaab6", .9, 18),
       mid: (o) => { let h = `<path d="M${o},92 C${o + 60},74 ${o + 130},72 ${o + 200},84 C${o + 270},70 ${o + 340},72 ${o + 400},92 V140 H${o}Z" fill="#7d9a7a"/>` +
           `<path d="M${o + 262},76 V62 H${o + 272} V76Z" fill="#a89a84" ${S(1)}/><path d="M${o + 261},62 h12 v-3 h-2 v2 h-2 v-2 h-2 v2 h-2 v-2 h-2 v2 h-2Z" fill="#a89a84"/><path d="M${o + 267},59 V52" stroke="#4a4a48" stroke-width=".8"/><path d="M${o + 267},52 l5,1.6 l-5,1.6Z" fill="#b85a4a"/>`;
@@ -1258,11 +1181,11 @@
       near: (o) => `<path d="M${o},162 C${o + 30},158 ${o + 70},158 ${o + 100},162 V180 H${o}Z" fill="#6e9a52"/>` +
         `<path d="M${o},158 H${o + 100} V168 H${o}Z" fill="#a89a84" ${S(1.4)}/>` + [0, 1].map((r) => Array.from({ length: 6 }, (_, c) => `<path d="M${o + c * 18 + r * 9},${158 + r * 5} h16" stroke="#3a2a1a" stroke-opacity=".2" stroke-width="1"/><path d="M${o + c * 18 + r * 9},${158 + r * 5} v5" stroke="#3a2a1a" stroke-opacity=".16" stroke-width="1"/>`).join("")).join("") +
         `<path d="M${o},157 H${o + 100}" stroke="#8f8270" stroke-width="3"/>` + [20, 70].map((x) => `<path d="M${o + x},168 c-6,-6 -12,-8 -16,-6 M${o + x},168 c-2,-8 -1,-14 2,-18 M${o + x},168 c6,-6 12,-6 15,-3" fill="none" stroke="#5d8a50" stroke-width="2" stroke-linecap="round"/>`).join(""),
-      stops: [woods, riverPiece, (T) => townPiece(T, { castle: true }), orchard] },
+      stops: [woods, riverPiece] },
     // sunset turning to dusk: low rose clouds, purple hills with a town's first lights, dusky meadows and cottages with lit
-    // windows, reeds by the ditch, telegraph poles with paper lanterns on their wires; the orchard, the canal lock, the
-    // lantern-maker's yard, the town at dusk
-    lanterns: { gnd: "#7d8f68", leaf: "#4f6a4a", leaf2: "#5a7656", fruit: "#c98a44", sky: ["#f0cdb4", "#3e4f72"], poles: true, dusk: true,
+    // windows, reeds by the ditch, telegraph poles with paper lanterns on their wires; the canal lock
+    // and the lantern-maker's yard
+    lanterns: { gnd: "#7d8f68", leaf: "#4f6a4a", leaf2: "#5a7656", sky: ["#f0cdb4", "#3e4f72"], poles: true, dusk: true,
       far: (o) => skyClouds(o, dusky) + `<path d="M${o},92 C${o + 60},54 ${o + 120},52 ${o + 180},70 C${o + 240},50 ${o + 310},48 ${o + 360},92Z" fill="#9a8aa6"/>` +
         `<path d="M${o + 228},72 V62 L${o + 234},58 L${o + 240},62 V66 H${o + 246} V54 L${o + 250},50 L${o + 254},54 V72Z" fill="#7a6a8a"/>` + [[232, 64], [248, 58], [250, 64]].map(([x, y]) => `<rect x="${o + x}" y="${y}" width="2" height="2.4" fill="#ecd59a"/>`).join(""),
       mid: (o) => { let h = `<path d="M${o},96 C${o + 60},82 ${o + 130},80 ${o + 200},90 C${o + 270},80 ${o + 340},82 ${o + 400},96 V140 H${o}Z" fill="#6e7a62"/>`;
@@ -1272,7 +1195,7 @@
       near: (o) => `<path d="M${o},166 C${o + 30},160 ${o + 70},160 ${o + 100},166 V180 H${o}Z" fill="#3e5a40"/>` +
         reed(o + 14, 168, 1.2, "#5a7656") + reed(o + 40, 166, 1, "#5a7656") + reed(o + 66, 168, 1.3, "#5a7656") + reed(o + 88, 167, .9, "#5a7656") +
         [[28, 152], [78, 146]].map(([x, y]) => `<circle cx="${o + x}" cy="${y}" r="1.2" fill="#f5e4a8"/>`).join(""),
-      stops: [orchard, canal, lanternYard, (T) => townPiece(T).replace(/#a9c4cc/g, "#ecd59a")] },
+      stops: [canal, lanternYard] },
   };
   // telegraph poles every 100, standing in the bank (their feet go down behind it), the wires sagging from pole to pole;
   // on the way to Lantern Town paper lanterns hang from the wires
@@ -1303,7 +1226,7 @@
     else d = lanternTown();
     return g(d + edge(trip.id) + platform(150, trip.place, trip.band, "end"));
   }
-  const ROUTE = 5;   // pieces before the destination
+  const ROUTE = 3;   // pieces before the destination: the station and the route's two stops (Jaime: rides were too long)
   const RIDE_CSS = `<style>.st-ride{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.st-stage{position:relative;flex:1;min-height:140px;border:3px solid #7a4e32;border-radius:22px;background:#fff1d6;overflow:hidden}` +
     `.st-stage{display:flex;align-items:flex-end;justify-content:center}.st-stage svg{position:relative;flex:none;width:100%;height:100%;display:block}.st-panel{display:flex;flex-direction:column;gap:8px}.st-row{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 6px;scrollbar-width:none}.st-row::-webkit-scrollbar{display:none}` +
     `.st-row .rm-tile{flex:none;width:92px}.st-msg{margin:0;text-align:center;font-weight:900;font-size:16px;line-height:1.3;min-height:21px}` +
@@ -1349,7 +1272,7 @@
         `<defs><clipPath id="${clip}"><path d="${arch}Z"/></clipPath></defs><path d="M68,210 V116 C68,84 106,68 150,68 C194,68 232,84 232,116 V210Z" fill="${bo.dark}" ${S(2.6)}/>` +
         `<g clip-path="url(#${clip})"><rect x="70" y="70" width="160" height="140" fill="#fff3d6"/><rect x="80" y="100" width="34" height="44" fill="#8a5a3a" ${S(1.6)}/>` + [0, 1, 2].map((r) => [0, 1].map((c) => `<rect x="${83 + c * 15}" y="${103 + r * 14}" width="13" height="12" fill="#5a3a26"/><rect x="${85 + c * 15}" y="${108 + r * 14}" width="9" height="6" fill="${["#efe4cc", "#c98478", "#a3b58e", "#d4a843", "#7d97b5", "#efe4cc"][r * 2 + c]}"/>`).join("")).join("") + `` +
         `<rect x="190" y="100" width="30" height="34" fill="#efe4cc" ${S(1.4)}/><rect x="190" y="100" width="30" height="7" fill="#b85a4a"/>` + [0, 1, 2, 3].map((r) => `<path d="M194,${112 + r * 5.6} H206 M209,${112 + r * 5.6} H216" stroke="#a89a84" stroke-width="1.4"/>`).join("") + `` +
-        `<g data-say="bear" id="st-bear">${keep(conductor(api, 150, 92, .62))}</g></g>` +
+        `<g data-say="bear" id="st-bear">${keep(conductor(api, 150, 99, .62))}</g></g>` +
         `<path d="${arch}" fill="none" stroke="${bo.trim}" stroke-width="3.6"/><path d="${arch}" fill="none" ${S(2.2)}/>` +
         // the counter: a little plant, the bell, the ticket slot
         `<rect x="30" y="204" width="240" height="16" rx="4" fill="${bo.trim}" ${S(2.6)}/><rect x="118" y="220" width="64" height="7" rx="3" fill="${INK}" opacity=".55"/>` +
@@ -1437,7 +1360,7 @@
         `</svg>`) + `<button type="button" class="st-skip" id="st-skip">Skip ahead</button>`;
       host.fit($("st-stage"), $("st-stage").querySelector("svg"), { w: 360, h: 440, maxH: 630 });
       $("st-panel").innerHTML = `<p class="st-msg" id="st-msg">Off we go! Next stop: ${trip.place}</p>`;
-      const L = [0, 1, 2, 3].map((k) => $("st-l" + k)), sky = $("st-sky"), END = ROUTE * SEG, T = 30000;
+      const L = [0, 1, 2, 3].map((k) => $("st-l" + k)), sky = $("st-sky"), END = ROUTE * SEG, T = 17000;
       const place = (p) => {
         L[0].setAttribute("transform", `translate(${-((p * .08) % 360)} 0)`); L[1].setAttribute("transform", `translate(${-((p * .3) % 400)} 0)`);
         L[2].setAttribute("transform", `translate(${-p} 0)`); L[3].setAttribute("transform", `translate(${-((p * 2.2) % 100)} 0)`); const pl = $("st-poles"); pl.setAttribute("transform", L[3].getAttribute("transform")); pl.setAttribute("opacity", Math.max(0, Math.min(1, (END - SEG * .55 - p) / (SEG * .3))).toFixed(2));
