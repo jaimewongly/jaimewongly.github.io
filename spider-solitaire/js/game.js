@@ -48,6 +48,8 @@
   const pal = Q.get('pal') || 'felt';   // pastel felt is the default (Jaime, 2026-12-20); ?pal=lavender|cream|sky to compare
   if (pal && pal !== 'lavender') document.documentElement.classList.add('pal-' + pal);
   if (homeRow) { document.documentElement.classList.add('home-row'); $('mat').append($('donePile'), $('stock')); }
+  // Lacey napping on her cushion under the deal
+  $('scene').innerHTML = Art.tableScene();
   // drawn icons on the buttons (no emoji anywhere)
   document.querySelectorAll('[data-ic]').forEach((e) => { e.innerHTML = Art.icon(e.dataset.ic); });
   // the Hint bulb gives its little wiggle each time it's used
@@ -106,7 +108,7 @@
   function persist() { if (!g) return; S.games[gkey] = { g, ms: Math.round(ms) }; save(); }
 
   /* ---------- layout: card size from the table's width and height ---------- */
-  let cw = 60, gap = 7, x0 = 0, top0 = 0, H = 400, side = false, sideStep = 0;
+  let cw = 60, gap = 7, x0 = 0, top0 = 0, H = 400, side = false, sideStep = 0, pk = 0.7;   // pk: a home spot's size, as a share of a card
   function layout() {
     // the table's inside (clientWidth/Height leave out its border), where the cards are placed,
     // so the ten columns sit centred and the last one never runs under the right-hand frame
@@ -117,11 +119,23 @@
     document.documentElement.classList.toggle('home-side', side);
     // narrow screens (phones, Split View) spend less on gaps so the cards themselves get the room
     // (2026-12-20: slimmer gaps and edges on tablets too, so the cards get every pixel the ten columns allow)
-    const tight = m.width < 560, gr = tight ? 0.05 : 0.045;
-    const pad = tight ? 5 : Math.max(6, Math.min(14, m.width * 0.009));
-    // the classic home row (round 2 option): the eight finished-run spots and the stock sit inside the table, along the bottom
-    const rowH = homeRow && !side ? 0.7 * 1.4 + 0.18 : 0, sideW = side ? 3 * 0.7 + 0.1 + 2 * 0.2 + 0.3 : 0;
-    cw = Math.min((m.width - 2 * pad) / (10 + 9 * gr + 0.05 + sideW), 116, (m.height - 2 * pad) / (3.4 + rowH));
+    // (2026-12-25, Jaime: bigger cards) slimmer gaps everywhere, so the ten columns get every pixel the width allows
+    const tight = m.width < 560, gr = 0.035;
+    const pad = tight ? 5 : Math.max(6, Math.min(10, m.width * 0.007));
+    const CAP = 128, W2 = m.width - 2 * pad, H2 = m.height - 2 * pad, cols = 10 + 9 * gr + 0.05;
+    const clamp = (lo, hi, v) => Math.max(lo, Math.min(hi, v));
+    if (side) {
+      // the spots and the stock stand beside the columns: the height decides the cards, so the spots take what width is left
+      const cH = Math.min(CAP, H2 / 3.4);
+      pk = clamp(0.7, 0.85, (W2 / cH - cols - 0.8) / 3);
+      cw = Math.min(W2 / (cols + 3 * pk + 0.8), cH);
+    } else if (homeRow) {
+      // the classic home row: the eight finished-run spots and the stock along the bottom, at full card size (Jaime, 2026-12-25)
+      // unless the table is too short for that: then the spots give way first, down to the old 0.7, before the cards shrink
+      const cW = Math.min(CAP, W2 / cols);
+      pk = clamp(0.7, 1, (H2 / cW - 3.58) / 1.4);
+      cw = Math.min(cW, H2 / (3.4 + pk * 1.4 + 0.18));
+    } else cw = Math.min(CAP, W2 / cols, H2 / 3.4);
     cw = Math.max(24, Math.floor(cw));
     gap = Math.max(2, Math.floor(cw * gr));
     x0 = Math.round((m.width - (10 * cw + 9 * gap)) / 2); top0 = pad; H = m.height;
@@ -190,8 +204,9 @@
     slots.forEach((s, c) => s.classList.remove('ok', 'hint'));
     renderPiles();
   }
-  const pw = () => (homeRow ? Math.max(22, Math.round(cw * 0.7)) : Math.min(cw, 56));
-  const homeGap = () => Math.max(3, Math.round(pw() * 0.12));
+  const pw = () => (homeRow ? Math.max(22, Math.round(cw * pk)) : Math.min(cw, 56));
+  // along the bottom the spots line up under the columns; beside them (sideways) they keep their own small gap
+  const homeGap = () => (side ? Math.max(3, Math.round(pw() * 0.12)) : pk >= 1 ? gap : Math.max(3, Math.round(pw() * 0.12)));
   // where finished run n sits inside the finished-runs pile, [x, y]
   const doneOff = (n) => (side ? [(n % 2) * (pw() + homeGap()), Math.floor(n / 2) * sideStep] : [homeRow ? n * (pw() + homeGap()) : n * Math.min(10, pw() * 0.22), 0]);
   function setFace(el, card) {

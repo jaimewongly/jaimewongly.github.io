@@ -683,6 +683,7 @@ window.Art = (() => {
     // face
     s += `<ellipse cx="-30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/><ellipse cx="30" cy="22" rx="9" ry="5.6" fill="${BLUSH}"/>`;
     if (pose === 'tada') s += `<path d="M-24,6 Q-18,-1 -12,6 M12,6 Q18,-1 24,6" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>`;
+    else if (pose === 'doze') s += `<path d="M-27,5 Q-19,12 -11,5 M11,5 Q19,12 27,5" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>`;   // asleep
     else if (V && V.bold) {
       // big eyes with two shines and two little lashes each
       for (const k of [-1, 1]) s += `<ellipse cx="${k * 19}" cy="5" rx="7" ry="9.6" fill="${O}"/><circle cx="${k * 19 + 2.2}" cy="1" r="2.3" fill="#fff"/><circle cx="${k * 19 - 2}" cy="9.4" r="1.2" fill="#fff"/>` +
@@ -708,6 +709,21 @@ window.Art = (() => {
   function lacey(pose = 'idle', v = 'a', look) {
     return `<svg viewBox="-92 -84 184 184" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="lacey ${pose}">${laceyBody(pose, v, look)}</svg>`;
   }
+
+  /* ---------- Lacey napping on her cushion under the deal (Jaime's pick from the 2026-12-25 glow-up) ---------- */
+  const TL = (w = 2.2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  function dozing() {
+    // Lacey asleep on a little round cushion, a drawn Z floating up
+    return `<svg viewBox="-110 -120 220 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
+      `<ellipse cx="0" cy="66" rx="96" ry="16" fill="#5c8a4e" opacity=".22"/>` +
+      `<path d="M-92,46 C-92,22 -60,16 0,16 C60,16 92,22 92,46 C92,70 60,76 0,76 C-60,76 -92,70 -92,46 Z" fill="#ffd0da" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>` +
+      `<path d="M-78,46 C-40,58 40,58 78,46" fill="none" stroke="#ff9fb4" stroke-width="4" stroke-dasharray="0.1 11" stroke-linecap="round"/>` +
+      `<circle cx="0" cy="54" r="5" fill="#ff9fb4" stroke="${O}" stroke-width="3"/>` +
+      `<g transform="translate(0 -10) scale(0.8)">${laceyBody('doze')}</g>` +
+      `<g class="ss-z" fill="none" stroke="#fffaf3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M44,-82 h16 l-16,18 h16"/><path d="M70,-108 h11 l-11,12 h11" stroke-width="5"/></g>` +
+      `</svg>`;
+  }
+  const tableScene = () => `<div class="ss-it ss-lacey">${dozing()}</div>`;
 
   /* ---------- small drawn UI icons (no emoji anywhere): 24 units, flat fills, brown outline ---------- */
   const IL = `stroke="${O}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"`;
@@ -744,5 +760,5 @@ window.Art = (() => {
   };
   const withColours = (deck, four) => Object.assign({}, deck, { colours: four ? COLOURS.four : COLOURS.classic, four });
 
-  return { BUDDY_TUNES, suitsWall, O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, BACK_NAMES, card, back, pip, lacey, laceyBody, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
+  return { BUDDY_TUNES, suitsWall, O, SUITS, RANKS, COLOURS, KINDS, DECKS, BACKS: SHOWN_BACKS, BACK_NAMES, card, back, pip, lacey, laceyBody, tableScene, mix, withColours, svg, icon, suitIcon, ICONS: Object.keys(ICONS) };
 })();
