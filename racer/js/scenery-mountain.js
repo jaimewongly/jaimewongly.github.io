@@ -244,36 +244,59 @@ window.MOUNTAIN = (() => {
   const LIFT = { x0: 230, y0: 770, x1: 1170, y1: 170 };
   function gondolaHill() {
     return bake(1400, 1000, (g) => {
-      const hill = () => { g.beginPath(); g.moveTo(0, 1000); g.quadraticCurveTo(200, 860, 420, 720); g.quadraticCurveTo(700, 520, 900, 330); g.lineTo(1040, 210); g.lineTo(1120, 230); g.lineTo(1190, 190); g.lineTo(1280, 260); g.quadraticCurveTo(1360, 600, 1400, 1000); g.closePath(); };
-      hill(); g.fillStyle = "#5fa877"; g.fill();
+      // (audit-fix2 2026-12-25, Jaime: 'plain green with a bunch of trees put on top') a real ski hill: a rounded hill
+      // with terraced contour bands and a shaded side, a snowy top, ski runs as snow trails winding down between the
+      // trees, pines grounded with little shadows and sized for distance (small up high, big at the foot)
+      const SX = 1150, SY = 170;   // the summit, where the top station sits
+      const hillAt = (f) => { const P = (x, y) => [SX + (x - SX) * f, SY + (y - SY) * f];
+        g.beginPath(); let q = P(0, 1000); g.moveTo(q[0], q[1]);
+        const C = [[[160, 880], [360, 760]], [[620, 600], [800, 420]], [[960, 230], [SX, 150]], [[1290, 140], [1330, 330]], [[1370, 520], [1400, 1000]]];
+        for (const [c, e] of C) { const cc = P(c[0], c[1]), ee = P(e[0], e[1]); g.quadraticCurveTo(cc[0], cc[1], ee[0], ee[1]); }
+        g.closePath(); };
+      const hill = () => hillAt(1);
+      hill(); g.fillStyle = "#5c9f70"; g.fill();
       g.save(); hill(); g.clip();
-      g.beginPath(); g.moveTo(1000, 180); g.lineTo(1300, 180); g.lineTo(1340, 420); g.quadraticCurveTo(1150, 380, 960, 420); g.closePath(); g.fillStyle = ROCK; g.fill();
-      g.beginPath(); g.moveTo(1000, 160); g.lineTo(1300, 160); g.lineTo(1300, 290); g.quadraticCurveTo(1150, 330, 1010, 280); g.closePath(); g.fillStyle = SNOW; g.fill();
-      // (audit 2026-12-25: the ski hill read as a flat green triangle with stamped trees) colour-blocked shading, ski runs
-      // winding down, and tiered pines of all sizes, sorted far to near, kept off the runs and the cable
-      g.beginPath(); g.moveTo(900, 330); g.lineTo(1040, 210); g.lineTo(1120, 230); g.lineTo(1190, 190); g.lineTo(1280, 260); g.quadraticCurveTo(1360, 600, 1400, 1000); g.lineTo(1080, 1000); g.quadraticCurveTo(1010, 640, 900, 330); g.closePath(); g.fillStyle = "#4f9468"; g.fill();
-      for (const [x, y, rx, ry] of [[300, 900, 260, 70], [560, 700, 200, 50], [760, 520, 150, 36], [150, 990, 200, 50]]) { g.beginPath(); g.ellipse(x, y, rx, ry, -0.62, 0, Math.PI * 2); g.fillStyle = "#79c08c"; g.fill(); }
-      const runs = [[[1100, 250], [980, 420], [1060, 560], [880, 720], [960, 880], [820, 1000]], [[1040, 240], [820, 420], [700, 600], [560, 760], [430, 1000]]];
+      // contour bands, lighter towards the top
+      const BANDS = ["#66aa79", "#72b683", "#80c28f", "#8fcd9b"];
+      BANDS.forEach((c, k) => { hillAt(0.86 - k * 0.15); g.fillStyle = c; g.fill(); });
+      // the shaded side, away from the sun
+      g.beginPath(); g.moveTo(SX, SY); g.quadraticCurveTo(1180, 600, 1120, 1000); g.lineTo(1420, 1000); g.lineTo(1420, 0); g.closePath(); g.fillStyle = "rgba(40,70,60,.2)"; g.fill();
+      // the snowy top, its lower edge drifting in soft scallops, blue shade on the far side
+      g.beginPath(); g.moveTo(760, 470);
+      for (let k = 0; k <= 10; k++) { const t = k / 10, x = 760 + t * 640, y = 470 - Math.sin(t * Math.PI) * 120 + 40 * t + (k % 2 ? 26 : 0); g.lineTo(x, y); }
+      g.lineTo(1400, 0); g.lineTo(760, 0); g.closePath(); g.fillStyle = SNOW; g.fill();
+      g.beginPath(); g.moveTo(SX, SY - 20); g.quadraticCurveTo(1190, 330, 1170, 460); g.lineTo(1420, 520); g.lineTo(1420, 0); g.closePath(); g.fillStyle = "rgba(150,180,215,.35)"; g.fill();
+      for (const [x, y, w] of [[900, 360, 60], [1010, 300, 80], [1250, 280, 50]]) { g.beginPath(); g.ellipse(x, y, w, w * 0.18, -0.3, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,.8)"; g.fill(); }
+      // the ski runs: snow trails from the top down between the trees, wider as they come down towards you
+      const runs = [[[1110, 260], [990, 420], [1070, 560], [900, 720], [980, 880], [840, 1010]], [[1060, 250], [850, 420], [720, 600], [580, 770], [440, 1010]]];
       const runY = (r, x) => { for (let j = 0; j < r.length - 1; j++) { const [ax, ay] = r[j], [bx, by] = r[j + 1]; if ((x - ax) * (x - bx) <= 0) return ay + (by - ay) * (x - ax) / ((bx - ax) || 1); } return -1e9; };
-      for (const r of runs) {
-        const trail = (w, col) => { g.beginPath(); g.moveTo(r[0][0], r[0][1]); for (let j = 1; j < r.length - 1; j++) { const mx = (r[j][0] + r[j + 1][0]) / 2, my = (r[j][1] + r[j + 1][1]) / 2; g.quadraticCurveTo(r[j][0], r[j][1], mx, my); } g.lineTo(r[r.length - 1][0], r[r.length - 1][1]); g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); };
-        trail(64, "#c7dcec"); trail(52, SNOW); trail(10, "rgba(255,255,255,.9)");
-        g.lineCap = "butt"; g.lineJoin = "miter";
+      for (const r of runs) {   // one smooth trail each: a blue-grey edge, the snow, a bright groomed line down the middle
+        const trail = () => { g.beginPath(); g.moveTo(r[0][0], r[0][1]); for (let j = 1; j < r.length - 1; j++) { const mx = (r[j][0] + r[j + 1][0]) / 2, my = (r[j][1] + r[j + 1][1]) / 2; g.quadraticCurveTo(r[j][0], r[j][1], mx, my); } g.lineTo(r[r.length - 1][0], r[r.length - 1][1]); };
+        g.lineCap = "round"; g.lineJoin = "round";
+        for (const [col, w] of [["#b5cde2", 50], [SNOW, 40], ["rgba(255,255,255,.95)", 8]]) { trail(); g.strokeStyle = col; g.lineWidth = w; g.stroke(); }
+        g.lineJoin = "miter";
       }
+      g.lineCap = "butt";
+      // pines: grounded, each with a little shadow, sized by how near the foot of the hill they stand
       seed = 77;
       const T = [];
-      for (let k = 0; k < 170 && T.length < 70; k++) {
-        const x = rnd() * 1400, y = 300 + rnd() * 700, h = 34 + rnd() * rnd() * 110;
-        if (y < 1000 - x * 0.62 - 40 || Math.abs(y - (LIFT.y0 + (x - LIFT.x0) * (LIFT.y1 - LIFT.y0) / (LIFT.x1 - LIFT.x0))) < 60) continue;
-        if (runs.some((r) => Math.abs(y - runY(r, x)) < 60)) continue;
+      for (let k = 0; k < 260 && T.length < 85; k++) {
+        const x = rnd() * 1400, y = 420 + rnd() * 600, near = (y - 420) / 600, h = (26 + near * 70) * (0.75 + rnd() * 0.5);
+        if (y < 1000 - x * 0.62 - 20 || Math.abs(y - (LIFT.y0 + (x - LIFT.x0) * (LIFT.y1 - LIFT.y0) / (LIFT.x1 - LIFT.x0))) < 50 + near * 30) continue;
+        if (runs.some((r) => Math.abs(y - runY(r, x)) < 40 + near * 45)) continue;
+        if (x > 120 && x < 360 && y > 690) continue;   // the bottom station's yard
         T.push([x, y, h, rnd()]);
       }
       T.sort((p, q) => p[1] - q[1]);
       for (const [x, y, h, c] of T) {
-        const w = h * 0.42, d = c < 0.5 ? PINE : PINED;
-        rr(g, x - w * 0.12, y - h * 0.12, w * 0.24, h * 0.22, 2); g.fillStyle = "#8a5a3a"; g.fill();
-        for (let t2 = 0; t2 < 3; t2++) { const ty = y - h * 0.1 - t2 * h * 0.3, tw = w * (1 - t2 * 0.24); g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x - tw, ty); g.quadraticCurveTo(x, ty + h * 0.06, x + tw, ty); g.closePath(); g.fillStyle = d; g.fill(); g.strokeStyle = "rgba(60,40,30,.6)"; g.lineWidth = 2.5; g.stroke();
-          g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x - tw * 0.55, ty - h * 0.08); g.lineTo(x - tw * 0.1, ty - h * 0.06); g.closePath(); g.fillStyle = "rgba(255,255,255,.16)"; g.fill(); }
+        const w = h * 0.42, d = c < 0.5 ? PINE : PINED, snowy = y < 560;
+        g.beginPath(); g.ellipse(x + w * 0.5, y + h * 0.04, w * 0.95, h * 0.07, 0, 0, Math.PI * 2); g.fillStyle = "rgba(30,60,45,.28)"; g.fill();
+        rr(g, x - w * 0.12, y - h * 0.12, w * 0.24, h * 0.18, 2); g.fillStyle = "#8a5a3a"; g.fill();
+        for (let t2 = 0; t2 < 3; t2++) { const ty = y - h * 0.1 - t2 * h * 0.3, tw = w * (1 - t2 * 0.24);
+          g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x - tw, ty); g.quadraticCurveTo(x, ty + h * 0.06, x + tw, ty); g.closePath(); g.fillStyle = d; g.fill(); g.strokeStyle = "rgba(60,40,30,.6)"; g.lineWidth = 2.5; g.stroke();
+          g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x + tw * 0.6, ty - h * 0.04); g.lineTo(x + tw * 0.05, ty - h * 0.02); g.closePath(); g.fillStyle = "rgba(20,50,40,.22)"; g.fill();
+          if (snowy || t2 === 2) { g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x - tw * 0.4, ty - h * 0.24); g.quadraticCurveTo(x, ty - h * 0.2, x + tw * 0.4, ty - h * 0.24); g.closePath(); g.fillStyle = "rgba(255,255,255,.85)"; g.fill(); }
+        }
       }
       g.restore();
       hill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
