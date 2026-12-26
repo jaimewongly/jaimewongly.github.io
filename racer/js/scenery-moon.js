@@ -457,20 +457,7 @@ window.MOON = (() => {
       g.beginPath(); g.arc(260, 260, 180, Math.PI * 1.12, Math.PI * 1.38); g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 20; g.lineCap = "round"; g.stroke();
     }, 1.4);
   }
-  const HULLC = [[HULL, METD, "#ffe9a8"], ["#e4dcf2", "#c8bede", "#bfefff"], ["#dcd6ee", "#bdb6d6", "#ffd1e6"]];
-  function hullPanel(v) {   // the station tower's wall: plates, rivets, round windows lit up, a pipe, a light strip
-    const [c, d, lit] = HULLC[v];
-    return bake(700, 1300, (g) => {
-      g.fillStyle = c; g.fillRect(0, 0, 700, 1300);
-      g.strokeStyle = d; g.lineWidth = 8;
-      for (let y = 0; y <= 1300; y += 260) { g.beginPath(); g.moveTo(0, y); g.lineTo(700, y); g.stroke(); rivets(g, 30, 670, y + 22, 11, 6, d); rivets(g, 30, 670, y - 22, 11, 6, d); }
-      for (const x of [233, 466]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 1300); g.stroke(); }
-      for (let r = 0; r < 5; r++) for (let k = 0; k < 3; k++) if ((r + k + v) % 4 !== 1) porthole(g, 116 + k * 233, 130 + r * 260, 52, (r * 3 + k + v) % 3 === 0);
-      rr(g, 440, 0, 34, 1300, 14); fs(g, METDD, 0); g.fillStyle = GOLD; g.fillRect(450, 0, 14, 1300);
-      for (let y = 60; y < 1300; y += 130) { rr(g, 430, y, 54, 26, 10); fs(g, METD, 4); }
-      g.fillStyle = "rgba(90,70,150,.12)"; g.fillRect(560, 0, 140, 1300);
-    }, 0.8);
-  }
+  const HULLC = [[HULL, METD, "#ffe9a8"], ["#e4dcf2", "#c8bede", "#bfefff"], ["#dcd6ee", "#bdb6d6", "#ffd1e6"]];   // the wall's plate tints (drawn live, hullWall)
   function railPost() {   // the spiral ramp's rail post: a short post with a glowing bulb (the glow is live)
     return bake(130, 420, (g) => { rr(g, 50, 90, 30, 320, 10); fs(g, METD, 5); rr(g, 30, 380, 70, 30, 10); fs(g, METDD, 5); circ(g, 65, 70, 34); fs(g, PINKL, 6); circ(g, 58, 62, 10); g.fillStyle = "#fff"; g.fill(); }, 2);
   }
@@ -641,46 +628,80 @@ window.MOON = (() => {
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hzh * DPR);
     }, 1);
     // the big things in the sky, baked at their size on screen
-    const er = Math.round(H * 0.16), earth = A.bake((er * 2 + 24) * DPR, (er * 2 + 24) * DPR, (c) => { c.scale(DPR, DPR); drawEarth(c, er + 12, er + 12, er); }, 1);
-    const pr = Math.round(H * 0.5), planet = A.bake(Math.round(pr * 3.4) * DPR, Math.round(pr * 2.3) * DPR, (c) => { c.scale(DPR, DPR); drawPlanet(c, pr * 1.7, pr * 1.15, pr); }, 1);
+    const er = Math.round(H * 0.21), earth = A.bake(Math.round(er * 2.6) * DPR, Math.round(er * 2.6) * DPR, (c) => { c.scale(DPR, DPR); drawEarth(c, er * 1.3, er * 1.3, er); }, 1);
+    const pr = Math.round(H * 0.5), PD = Math.min(DPR, 1990 / Math.round(pr * 3.64)), planet = A.bake(Math.round(pr * 3.64 * PD), Math.round(pr * 2.3 * PD), (c) => { c.scale(PD, PD); drawPlanet(c, pr * 1.82, pr * 1.15, pr); }, 1);
     const pk = Math.round(H * 0.05), pinkP = A.bake((pk * 4) * DPR, (pk * 3) * DPR, (c) => { c.scale(DPR, DPR); drawPinkPlanet(c, pk * 1.6, pk * 1.5, pk); }, 1);
     const wr = Math.round(H * 0.3), wheel = A.bake((wr * 2 + 20) * DPR, (wr * 2 + 20) * DPR, (c) => { c.scale(DPR, DPR); drawWheel(c, wr + 10, wr + 10, wr); }, 1);
     const tw = A.bake(40, 40, (c) => { twinkle(c, 20, 20, 17); c.fillStyle = "#fffbe6"; c.fill(); }, 1);
-    sky = { key: W + "x" + H + "x" + DPR, back, near, sw, sh, hills, hw, hh, hTop, haze, hzh, earth, er, planet, pr, pinkP, pk, wheel, wr, tw };
+    sky = { key: W + "x" + H + "x" + DPR, back, near, sw, sh, hills, hw, hh, hTop, haze, hzh, earth, er, planet, pr, pd: PD, pinkP, pk, wheel, wr, tw };
   }
-  function drawEarth(c, x, y, r) {   // EARTH: blue seas, cream-green lands, white clouds, a soft glow
-    const rg = c.createRadialGradient(x, y, r * 0.9, x, y, r * 1.12); rg.addColorStop(0, "rgba(150,210,255,.5)"); rg.addColorStop(1, "rgba(150,210,255,0)");
-    c.fillStyle = rg; c.beginPath(); c.arc(x, y, r * 1.12, 0, TAU); c.fill();
+  function drawEarth(c, x, y, r) {   // EARTH (Mr. Picky pass: the moon run's hero in the sky): a wide soft blue halo, blue
+    // seas with lighter shallows round the coasts, green and cream lands with mountains, swirls of white cloud, the ice
+    // caps, the night side with little warm town lights, a bright rim of air
+    const rg = c.createRadialGradient(x, y, r * 0.92, x, y, r * 1.3); rg.addColorStop(0, "rgba(150,210,255,.55)"); rg.addColorStop(0.4, "rgba(150,210,255,.2)"); rg.addColorStop(1, "rgba(150,210,255,0)");
+    c.fillStyle = rg; c.beginPath(); c.arc(x, y, r * 1.3, 0, TAU); c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = "#4fa8e8"; c.fill();
     c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
-    const land = (pts, col) => { c.beginPath(); pts.forEach(([u, v], n) => { const px = x + u * r, py = y + v * r; n ? c.lineTo(px, py) : c.moveTo(px, py); }); c.closePath(); c.fillStyle = col; c.fill(); };
-    land([[-0.7, -0.5], [-0.3, -0.7], [0, -0.45], [-0.1, -0.1], [-0.45, 0.1], [-0.6, -0.1]], "#8fd39a");
-    land([[0.2, -0.2], [0.6, -0.35], [0.75, 0.1], [0.45, 0.5], [0.2, 0.35]], "#a6dc8e");
-    land([[-0.4, 0.45], [-0.1, 0.4], [0, 0.7], [-0.35, 0.8]], "#e8d8a0");
-    c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = r * 0.08; c.lineCap = "round";
-    for (const [u, v, w] of [[-0.5, -0.25, 0.5], [0.1, 0.15, 0.6], [-0.2, 0.6, 0.4], [0.3, -0.6, 0.35]]) { c.beginPath(); c.moveTo(x + (u - w / 2) * r, y + v * r); c.quadraticCurveTo(x + u * r, y + (v - 0.08) * r, x + (u + w / 2) * r, y + v * r); c.stroke(); }
-    c.beginPath(); c.arc(x + r * 0.5, y + r * 0.35, r * 1.05, 0, TAU); c.fillStyle = "rgba(20,20,70,.3)"; c.fill();   // night side
+    c.fillStyle = "#3f94dc"; c.beginPath(); c.arc(x + r * 0.2, y + r * 0.25, r * 0.95, 0, TAU); c.fill();
+    const blob = (pts, col, line) => { c.beginPath(); pts.forEach(([u, v], n) => { const px = x + u * r, py = y + v * r; if (!n) c.moveTo(px, py); else { const [pu, pv] = pts[n - 1]; c.quadraticCurveTo(x + pu * r, y + pv * r, (px + x + pu * r) / 2, (py + y + pv * r) / 2); } }); c.closePath(); c.fillStyle = col; c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = r * 0.05; c.stroke(); } };
+    const lands = [
+      [[[-0.78, -0.48], [-0.42, -0.74], [-0.02, -0.52], [0.04, -0.2], [-0.12, -0.04], [-0.42, 0.12], [-0.64, -0.08], [-0.8, -0.3]], "#8fd39a"],
+      [[[0.18, -0.24], [0.5, -0.42], [0.8, -0.12], [0.74, 0.18], [0.5, 0.56], [0.24, 0.42], [0.16, 0.1]], "#a6dc8e"],
+      [[[-0.46, 0.42], [-0.14, 0.36], [0.02, 0.62], [-0.2, 0.84], [-0.44, 0.74]], "#e8d8a0"]];
+    for (const [pts] of lands) blob(pts, "rgba(140,220,240,.55)", "rgba(140,220,240,.55)");   // the shallows round each coast
+    for (const [pts, col] of lands) blob(pts, col);
+    for (const [u, v, w] of [[-0.42, -0.4, 0.16], [0.52, 0.0, 0.14], [-0.6, -0.16, 0.1]]) { c.beginPath(); c.moveTo(x + (u - w) * r, y + (v + w * 0.5) * r); c.lineTo(x + u * r, y + (v - w * 0.4) * r); c.lineTo(x + (u + w) * r, y + (v + w * 0.5) * r); c.closePath(); c.fillStyle = "#6fb87e"; c.fill(); c.beginPath(); c.moveTo(x + (u - w * 0.3) * r, y + (v - w * 0.1) * r); c.lineTo(x + u * r, y + (v - w * 0.4) * r); c.lineTo(x + (u + w * 0.3) * r, y + (v - w * 0.1) * r); c.closePath(); c.fillStyle = "#ffffff"; c.fill(); }
+    for (const [u, v, w] of [[0.36, 0.12, 0.12], [-0.3, 0.6, 0.08]]) { c.beginPath(); c.ellipse(x + u * r, y + v * r, w * r, w * r * 0.6, 0.4, 0, TAU); c.fillStyle = "#c9e89a"; c.fill(); }
+    c.fillStyle = "#f4fbff"; c.beginPath(); c.ellipse(x, y - r * 0.98, r * 0.5, r * 0.16, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x + r * 0.1, y + r * 0.99, r * 0.42, r * 0.12, 0, 0, TAU); c.fill();   // the ice caps
+    c.strokeStyle = "rgba(255,255,255,.92)"; c.lineCap = "round";
+    for (const [u, v, w, lw] of [[-0.5, -0.25, 0.5, 0.08], [0.1, 0.15, 0.6, 0.08], [-0.2, 0.6, 0.4, 0.07], [0.3, -0.6, 0.35, 0.06], [0.55, 0.42, 0.3, 0.05], [-0.7, 0.3, 0.26, 0.05]]) { c.lineWidth = r * lw; c.beginPath(); c.moveTo(x + (u - w / 2) * r, y + v * r); c.quadraticCurveTo(x + u * r, y + (v - 0.08) * r, x + (u + w / 2) * r, y + v * r); c.stroke(); }
+    for (const [u, v, rr0] of [[0.62, -0.3, 0.13], [-0.05, 0.38, 0.1]]) { c.lineWidth = r * 0.045; c.beginPath(); c.arc(x + u * r, y + v * r, rr0 * r, 0.3, 5.2); c.stroke(); c.beginPath(); c.arc(x + u * r, y + v * r, rr0 * r * 0.5, 2, 6.8); c.stroke(); }   // swirls of storm cloud
+    c.beginPath(); c.arc(x + r * 0.55, y + r * 0.4, r * 1.05, 0, TAU); c.fillStyle = "rgba(20,20,70,.34)"; c.fill();   // night side
+    for (const [u, v] of [[0.5, 0.45], [0.3, 0.62], [0.62, 0.2], [0.12, 0.74], [0.44, 0.3]]) { c.beginPath(); c.arc(x + u * r, y + v * r, r * 0.022, 0, TAU); c.fillStyle = "rgba(255,226,140,.9)"; c.fill(); }   // town lights
     c.restore();
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = O; c.lineWidth = Math.max(2, r * 0.035); c.stroke();
-    c.beginPath(); c.arc(x, y, r * 0.8, Math.PI * 1.1, Math.PI * 1.4); c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = r * 0.09; c.stroke();
+    c.beginPath(); c.arc(x, y, r * 0.985, Math.PI * 0.9, Math.PI * 1.75); c.strokeStyle = "rgba(200,240,255,.85)"; c.lineWidth = r * 0.045; c.stroke();   // the rim of air on the lit side
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = O; c.lineWidth = Math.max(2, r * 0.03); c.stroke();
+    c.beginPath(); c.arc(x, y, r * 0.8, Math.PI * 1.1, Math.PI * 1.4); c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = r * 0.08; c.stroke();
   }
-  function drawPlanet(c, x, y, r) {   // THE RINGED PLANET: peach and gold bands, tilted rings (back half behind, front half over)
-    const ringPath = (k0, k1, front) => { c.beginPath(); c.ellipse(x, y, r * k1, r * k1 * 0.26, -0.18, front ? 0 : Math.PI, front ? Math.PI : TAU); c.ellipse(x, y, r * k0, r * k0 * 0.26, -0.18, front ? Math.PI : TAU, front ? 0 : Math.PI, true); c.closePath(); };
-    const rings = [[1.22, 1.42, "rgba(255,226,170,.9)"], [1.46, 1.62, "rgba(236,190,140,.85)"], [1.68, 1.72, "rgba(255,240,210,.6)"]];
-    for (const [a, b, col] of rings) { ringPath(a, b, false); c.fillStyle = col; c.fill(); }
-    const rg = c.createRadialGradient(x, y, r * 0.95, x, y, r * 1.12); rg.addColorStop(0, "rgba(255,200,160,.35)"); rg.addColorStop(1, "rgba(255,200,160,0)");
-    c.fillStyle = rg; c.beginPath(); c.arc(x, y, r * 1.12, 0, TAU); c.fill();
+  function drawPlanet(c, x, y, r) {   // THE RINGED PLANET (Mr. Picky pass: a glorious hero): peach and gold bands with wavy
+    // edges and little swirls, two storm spots, a glowing pole; many fine tilted rings with gaps (back half behind, front
+    // half over), their edges lit, sparkles of ice in them
+    const T = -0.18, ringPath = (k0, k1, front) => { c.beginPath(); c.ellipse(x, y, r * k1, r * k1 * 0.26, T, front ? 0 : Math.PI, front ? Math.PI : TAU); c.ellipse(x, y, r * k0, r * k0 * 0.26, T, front ? Math.PI : TAU, front ? 0 : Math.PI, true); c.closePath(); };
+    const rings = [[1.18, 1.26, "rgba(255,240,210,.5)"], [1.26, 1.42, "rgba(255,226,170,.92)"], [1.42, 1.47, "rgba(230,180,130,.75)"], [1.47, 1.6, "rgba(246,200,150,.88)"],
+      [1.64, 1.7, "rgba(255,240,215,.7)"], [1.7, 1.74, "rgba(220,170,130,.6)"], [1.76, 1.8, "rgba(255,236,200,.45)"]];
+    const ringsDraw = (front) => {
+      for (const [a, b, col] of rings) { ringPath(a, b, front); c.fillStyle = col; c.fill(); }
+      for (const k of [1.26, 1.47, 1.64]) { c.beginPath(); c.ellipse(x, y, r * k, r * k * 0.26, T, front ? 0 : Math.PI, front ? Math.PI : TAU); c.strokeStyle = "rgba(255,250,235,.7)"; c.lineWidth = Math.max(1, r * 0.008); c.stroke(); }
+      for (let n = 0; n < 26; n++) {   // ice sparkles in the rings
+        const th = (front ? 0.15 : Math.PI + 0.15) + (n * 0.618 % 1) * (Math.PI - 0.3), k = 1.24 + ((n * 0.37) % 1) * 0.5;
+        const px = x + Math.cos(th) * r * k * Math.cos(T) - Math.sin(th) * r * k * 0.26 * Math.sin(T), py = y + Math.cos(th) * r * k * Math.sin(T) + Math.sin(th) * r * k * 0.26 * Math.cos(T);
+        c.fillStyle = n % 3 ? "rgba(255,255,255,.85)" : "rgba(200,240,255,.9)"; c.beginPath(); c.arc(px, py, Math.max(0.8, r * (n % 4 ? 0.006 : 0.011)), 0, TAU); c.fill();
+      }
+    };
+    ringsDraw(false);
+    const rg = c.createRadialGradient(x, y, r * 0.95, x, y, r * 1.16); rg.addColorStop(0, "rgba(255,200,160,.42)"); rg.addColorStop(1, "rgba(255,200,160,0)");
+    c.fillStyle = rg; c.beginPath(); c.arc(x, y, r * 1.16, 0, TAU); c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = "#ffcf9a"; c.fill();
-    c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.translate(x, y); c.rotate(-0.18);
-    for (const [v, h, col] of [[-0.75, 0.12, "#ffb37a"], [-0.5, 0.18, "#ffe0b0"], [-0.22, 0.1, "#f7a072"], [0.02, 0.2, "#ffd8a6"], [0.3, 0.12, "#ff9f86"], [0.52, 0.16, "#ffe6bc"], [0.78, 0.14, "#f3b080"]]) { c.fillStyle = col; c.beginPath(); c.ellipse(0, v * r, r * 1.2, h * r * 0.55, 0, 0, TAU); c.fill(); }
-    c.beginPath(); c.ellipse(r * 0.3, r * 0.12, r * 0.16, r * 0.08, 0, 0, TAU); c.fillStyle = "#f08a72"; c.fill();   // a storm spot
-    c.rotate(0.18); c.translate(-x, -y);
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.translate(x, y); c.rotate(T);
+    for (const [v, h, col, wav] of [[-0.86, 0.1, "#ffc896", 2], [-0.72, 0.12, "#ffb37a", 3], [-0.5, 0.18, "#ffe0b0", 4], [-0.24, 0.1, "#f7a072", 5], [-0.08, 0.06, "#ffe9c8", 3], [0.06, 0.2, "#ffd8a6", 4], [0.32, 0.12, "#ff9f86", 5], [0.52, 0.16, "#ffe6bc", 3], [0.76, 0.14, "#f3b080", 4], [0.9, 0.08, "#ffc896", 2]]) {
+      c.fillStyle = col; c.beginPath();
+      for (let k = 0; k <= 40; k++) { const u = -1.2 + k * 0.06; c.lineTo(u * r, (v - h * 0.27) * r + Math.sin(u * wav * 3 + v * 9) * r * 0.012); }
+      for (let k = 40; k >= 0; k--) { const u = -1.2 + k * 0.06; c.lineTo(u * r, (v + h * 0.27) * r + Math.sin(u * wav * 3 + v * 7 + 1) * r * 0.012); }
+      c.closePath(); c.fill();
+    }
+    for (const [u, v, a, b, col] of [[0.3, 0.12, 0.16, 0.08, "#f08a72"], [-0.42, -0.36, 0.1, 0.05, "#fff0d4"], [0.55, 0.52, 0.07, 0.035, "#f7a072"]]) {   // storm spots, each with a swirl
+      c.beginPath(); c.ellipse(u * r, v * r, a * r, b * r, 0, 0, TAU); c.fillStyle = col; c.fill();
+      c.beginPath(); c.ellipse(u * r, v * r, a * r * 0.6, b * r * 0.55, 0, 0.4, 5); c.strokeStyle = "rgba(255,250,240,.6)"; c.lineWidth = Math.max(1, r * 0.01); c.stroke();
+    }
+    c.rotate(-T); c.translate(-x, -y);
+    const pg = c.createRadialGradient(x - r * 0.3, y - r * 0.9, 0, x - r * 0.3, y - r * 0.9, r * 0.5); pg.addColorStop(0, "rgba(255,250,230,.5)"); pg.addColorStop(1, "rgba(255,250,230,0)"); c.fillStyle = pg; c.fillRect(x - r, y - r, r * 2, r);   // the glowing pole
+    c.beginPath(); c.ellipse(x - r * 0.05, y + r * 0.18, r * 1.6, r * 0.3, T, 0, Math.PI); c.fillStyle = "rgba(120,60,90,.16)"; c.fill();   // the rings' shadow across it
     c.beginPath(); c.arc(x + r * 0.45, y + r * 0.3, r * 1.05, 0, TAU); c.fillStyle = "rgba(60,30,90,.25)"; c.fill();
     c.restore();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = O; c.lineWidth = Math.max(2, r * 0.02); c.stroke();
     c.beginPath(); c.arc(x, y, r * 0.86, Math.PI * 1.08, Math.PI * 1.34); c.strokeStyle = "rgba(255,255,255,.65)"; c.lineWidth = r * 0.06; c.lineCap = "round"; c.stroke();
-    for (const [a, b, col] of rings) { ringPath(a, b, true); c.fillStyle = col; c.fill(); }
-    c.beginPath(); c.ellipse(x, y, r * 1.72, r * 1.72 * 0.26, -0.18, 0, Math.PI); c.strokeStyle = "rgba(122,78,50,.55)"; c.lineWidth = Math.max(1.5, r * 0.012); c.stroke();
+    ringsDraw(true);
+    c.beginPath(); c.ellipse(x, y, r * 1.8, r * 1.8 * 0.26, T, 0, Math.PI); c.strokeStyle = "rgba(122,78,50,.55)"; c.lineWidth = Math.max(1.5, r * 0.012); c.stroke();
   }
   function drawPinkPlanet(c, x, y, r) {   // a little far pink planet and its tiny moon
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = "#ff9fc4"; c.fill();
@@ -701,7 +722,7 @@ window.MOON = (() => {
   const px = (v, DPR) => Math.round(v * DPR) / DPR;
   let shoot = [];
   function drawSky(g, W, H, horizon, skyX, t, DPR) {
-    now = performance.now() / 1000; DPRn = DPR;
+    now = performance.now() / 1000; DPRn = DPR; VIEW.k = (H - horizon) / (W / 2);
     if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
     const f = here(), sp = f.space, lift = 1 - f.mb;   // lift: how far the moon has sunk away below (out among the rings and the station)
     // the stars all round (below the horizon too: out in space there's nothing under the ribbon but more stars)
@@ -747,11 +768,11 @@ window.MOON = (() => {
     // THE BEETLE CONSTELLATION, drawing itself on the way home (steady, high on the right)
     if (f.cn > 0.01) constellation(g, W * 0.68, horizon * 0.12, H * 0.42, f.cons, f.cn);
     // EARTH, rising over the moon as the race begins (and riding high out in space)
-    const rise = sm(t / 14), ex = mod(W * 0.26 - skyX * 0.02, W * 2) - W * 0.35, ey = lerp(horizon + sky.er * 0.3, horizon * 0.42, rise) - sp * horizon * 0.12;
-    g.drawImage(sky.earth, px(ex - sky.er - 12, DPR), px(ey - sky.er - 12, DPR), sky.earth.width / DPR, sky.earth.height / DPR);
+    const rise = sm(t / 12), ex = mod(W * 0.7 - skyX * 0.02, W * 1.6) - W * 0.3, ey = lerp(horizon + sky.er * 0.3, horizon * 0.42, rise) - sp * horizon * 0.12;
+    g.drawImage(sky.earth, px(ex - sky.er * 1.3, DPR), px(ey - sky.er * 1.3, DPR), sky.earth.width / DPR, sky.earth.height / DPR);
     // THE RINGED PLANET: far and small elsewhere; on the ring road, huge and steady beside you (you're going round it)
-    const rv = sm(f.ring), plx = lerp(mod(W * 0.62 - skyX * 0.025, W * 2.4) - W * 0.5, W * 0.12, rv), ply = lerp(horizon * 0.3, horizon * 0.62, rv), psc = lerp(0.18, 1, rv);
-    const pw = sky.planet.width / DPR * psc, ph = sky.planet.height / DPR * psc;
+    const rv = sm(f.ring), plx = lerp(mod(W * 0.3 - skyX * 0.025, W * 2.4) - W * 0.5, W * 0.12, rv), ply = lerp(horizon * 0.46, horizon * 0.66, rv), psc = lerp(0.3, 1, rv);
+    const pw = sky.planet.width / sky.pd * psc, ph = sky.planet.height / sky.pd * psc;
     g.drawImage(sky.planet, plx - pw / 2, ply - ph / 2, pw, ph);
     // the moon's horizon (sinking away below as you climb into space, rising back as you come home)
     if (lift < 0.999) {
@@ -805,6 +826,7 @@ window.MOON = (() => {
     if (fl === "moon" || fl === "ast") {
       g.fillStyle = (fl === "ast" ? ASTG : DUST)[Math.floor(i / 5) % 2]; g.fillRect(0, y2, W, y1 - y2);
       if (!far && fl === "moon" && i % 7 < 2) pair(g, x1, y1, w1, x2, y2, w2, 1.6 + mod(i * 0.37, 2), 2.4 + mod(i * 0.37, 2), DUSTL);   // footprint-soft dust ripples
+      if (!far && fl === "moon") dust(g, i, x1, y1, w1, x2, y2, w2, y1 - y2);
       pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.18, VERGE);
       pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, KERB[Math.floor(i / 2) % 2]);
       pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
@@ -823,6 +845,7 @@ window.MOON = (() => {
       if (!far && i % 4 === 0) { const u = 1.4 + mod(i * 0.61, 9); pair(g, x1, y1, w1, x2, y2, w2, u, u + 0.12, "rgba(255,255,255,.55)"); }
     }
     if (fl === "deck") {   // the spiral ramp: a metal deck with an edge beam and lights under the rail
+      if (s.zone === "spiral" && VIEW.k) hullWall(g, s, x1, y1, w1, x2, y2, w2, W);
       pair(g, x1, y1, w1, x2, y2, w2, 1.12, 1.32, "#5a4f8a");
       if (!far && i % 3 === 0) pair(g, x1, y1, w1, x2, y2, w2, 1.18, 1.24, "#ffe9a8");
       pair(g, x1, y1, w1, x2, y2, w2, 1, 1.12, DECKK[Math.floor(i / 2) % 2]);
@@ -856,6 +879,70 @@ window.MOON = (() => {
     if (q > 0.4) pair(g, x1, y1, w1, x2, y2, w2, 0.25 + mod(i * 0.29, 0.5), 0.33 + mod(i * 0.29, 0.5), "rgba(255,214,110,.6)");
     if (k3 === 0) poly(g, x1 - w1 * 0.025, y1, x1 + w1 * 0.025, y1, x2 + w2 * 0.025, y2, x2 - w2 * 0.025, y2, GOLD);
     pads(g, s, x1, y1, w1, x2, y2, w2); ramp(g, s, x1, y1, w1, x2, y2, w2);
+  }
+  // THE STATION'S WALL beside the spiral ramp (Mr. Picky pass: drawn as one continuous curved wall, road piece by road
+  // piece, instead of flat panels that showed steps between them up close): hull plates in three tints, a darker base,
+  // seams with rivets, a gold light strip, round windows (some lit warm, some blue glass), its top edge; only near (far
+  // round the spiral it would float as a strip), easing in
+  const VIEW = { k: 0, me: -1, t: -1 };
+  function hullWall(g, s, x1, y1, w1, x2, y2, w2, W) {
+    if (VIEW.t !== now) { VIEW.t = now; const R = window.__racer, me = R && R.player && R.player(); VIEW.me = me && TR ? TR.at(me.z).i : -1; }
+    if (VIEW.me < 0) return;
+    let d = mod(s.i - VIEW.me, TR.N); if (d > TR.N / 2) d -= TR.N;
+    if (d < -2 || d > 92) return;
+    const U = 2.25, Hw = 4300, k = VIEW.k / 1300, bx1 = x1 + U * w1, bx2 = x2 + U * w2, h1 = Hw * w1 * k, h2 = Hw * w2 * k;
+    if (bx1 > W + 40 && bx2 > W + 40) return;
+    const j = s.i - TR.stretch.spiral, a = clamp((92 - d) / 30, 0, 1);
+    const Y1 = (f) => y1 - h1 * f, Y2 = (f) => y2 - h2 * f;
+    const face = (f0, f1, col) => poly(g, bx1, Y1(f0), bx2, Y2(f0), bx2, Y2(f1), bx1, Y1(f1), col);
+    g.globalAlpha = a;
+    face(0, 1, HULLC[Math.floor(j / 6) % 3][0]);
+    face(0, 0.06, METDD); face(0.06, 0.075, METD);
+    for (const f of [0.27, 0.53, 0.79]) face(f - 0.007, f + 0.007, METD);
+    face(0.44, 0.458, GOLD);
+    const dx = Math.abs(bx1 - bx2), seamW = Math.max(1, w1 * 0.006);
+    if (j % 6 === 0) { g.strokeStyle = METD; g.lineWidth = seamW * 1.4; g.beginPath(); g.moveTo(bx1, Y1(0.06)); g.lineTo(bx1, Y1(1)); g.stroke(); }
+    if (dx > 3) {
+      const xm = (bx1 + bx2) / 2, ym = (f) => (Y1(f) + Y2(f)) / 2, sc = (h1 + h2) / 2 / Hw;
+      for (const f of [0.27, 0.53, 0.79]) for (const e of [-0.02, 0.02]) { g.fillStyle = METDD; g.beginPath(); g.ellipse(xm, ym(f + e), Math.max(0.6, dx * 0.06), Math.max(0.6, 26 * sc), 0, 0, TAU); g.fill(); }
+      if (j % 2 === 1) for (const [f, row] of [[0.18, 0], [0.36, 1], [0.66, 2]]) {
+        const rx = dx * 0.46, ry = 210 * sc, cy = ym(f), lit = (j + row * 2) % 5 < 2;
+        g.beginPath(); g.ellipse(xm, cy, rx, ry, 0, 0, TAU); g.fillStyle = METD; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.8, ry * 0.12); g.stroke();
+        g.beginPath(); g.ellipse(xm, cy, rx * 0.72, ry * 0.72, 0, 0, TAU); g.fillStyle = lit ? "#ffe9a8" : "#7fd0f0"; g.fill();
+        if (ry > 4) { g.beginPath(); g.ellipse(xm - rx * 0.2, cy - ry * 0.26, rx * 0.2, ry * 0.14, 0, 0, TAU); g.fillStyle = "rgba(255,255,255,.85)"; g.fill(); }
+        if (lit && ry > 3) glow(g, xm, cy, ry * 1.5, "#ffe9a8", 0.18 * a);
+      }
+    }
+    g.strokeStyle = O; g.lineWidth = Math.max(1, w1 * 0.006); g.beginPath(); g.moveTo(bx1, Y1(1)); g.lineTo(bx2, Y2(1)); g.stroke();
+    g.globalAlpha = 1;
+  }
+  // THE MOON'S DUST, road piece by road piece (Mr. Picky pass): a rover's twin wheel tracks wandering beside the road,
+  // little pits and craters of several sizes (a shaded bowl, a lit rim), scattered pebbles, crystal glints twinkling
+  function dust(g, i, x1, y1, w1, x2, y2, w2, dh) {
+    const q = (ua, ub, ua2, ub2, col) => poly(g, x1 + ua * w1, y1, x1 + ub * w1, y1, x2 + ub2 * w2, y2, x2 + ua2 * w2, y2, col);
+    for (const [sd, base, f] of [[-1, 1.7, 0.043], [1, 2.3, 0.031]]) {   // the rover tracks (a pair of wheel ruts with tread marks)
+      const u = (k) => base + Math.sin(k * f + sd) * 0.45 + Math.sin(k * f * 2.7) * 0.12, a = u(i), b = u(i + 1);
+      for (const off of [0, 0.3]) {
+        q(sd * (a + off), sd * (a + off + 0.1), sd * (b + off), sd * (b + off + 0.1), "rgba(140,126,180,.62)");
+        if (dh > 2.2 && i % 2 === 0) poly(g, x1 + sd * (a + off) * w1, y1, x1 + sd * (a + off + 0.1) * w1, y1, x1 + sd * (a + off + 0.1) * w1, y1 - Math.max(0.5, dh * 0.18), x1 + sd * (a + off) * w1, y1 - Math.max(0.5, dh * 0.18), "rgba(130,116,170,.4)");
+      }
+    }
+    const xm = (x1 + x2) / 2, ym = (y1 + y2) / 2, wm = (w1 + w2) / 2;
+    const pit = (u, r) => {   // a little crater lying in the dust, kept inside this road piece
+      const rx = r * wm, ry = Math.min(dh * 0.48, rx * 0.32); if (ry < 0.6) return;
+      const cx = xm + u * wm;
+      g.beginPath(); g.ellipse(cx, ym, rx * 1.18, ry * 1.18, 0, 0, TAU); g.fillStyle = DUSTL; g.fill();
+      g.beginPath(); g.ellipse(cx, ym, rx, ry, 0, 0, TAU); g.fillStyle = "#a99fc4"; g.fill();
+      g.beginPath(); g.ellipse(cx, ym + ry * 0.2, rx * 0.8, ry * 0.7, 0, 0, TAU); g.fillStyle = "#b6acd0"; g.fill();
+      if (rx > 4) { g.beginPath(); g.ellipse(cx, ym, rx, ry, 0, Math.PI * 1.05, Math.PI * 1.95); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = Math.max(0.8, ry * 0.14); g.stroke(); }
+    };
+    const h = (k) => mod(i * 0.6180339 * k, 1);
+    if (i % 5 === 2) pit((h(1) < 0.5 ? -1 : 1) * (1.45 + h(2) * 3.6), 0.1 + h(3) * 0.16);
+    if (i % 11 === 7) pit((h(4) < 0.5 ? -1 : 1) * (2.6 + h(5) * 4), 0.26 + h(6) * 0.22);
+    if (dh > 1.2) for (let n = 0; n < 3; n++) { const u = (h(7 + n) < 0.5 ? -1 : 1) * (1.3 + h(10 + n) * 5); g.fillStyle = n % 2 ? "#9d93bb" : "#b0a6cc"; g.beginPath(); g.ellipse(xm + u * wm, ym, Math.max(0.6, wm * 0.025), Math.max(0.4, Math.min(dh * 0.3, wm * 0.012)), 0, 0, TAU); g.fill(); }   // pebbles
+    if (i % 7 === 3 && sky) {   // a crystal glint, twinkling now and then
+      const tw = Math.sin(now * 2.6 + i * 1.7); if (tw > 0.2) { const u = (h(13) < 0.5 ? -1 : 1) * (1.5 + h(14) * 4), r = wm * 0.05 * (tw - 0.2) + 1; g.globalAlpha = 0.9; g.drawImage(sky.tw, xm + u * wm - r, ym - r * 1.2, r * 2, r * 2); g.globalAlpha = 1; }
+    }
   }
   // a launch ramp, painted on the road: a gold wedge across it, chevrons lighting up towards the lip, a lilac lip
   let rampAt = new Map();
@@ -1046,10 +1133,6 @@ window.MOON = (() => {
       g.globalAlpha = 1;
       return true;
     }
-    if (k.startsWith("m_hull")) {   // the station's wall: only near (far round the spiral it would float as a strip)
-      const a = clamp((90 - ahead(sp)) / 30, 0, 1); if (a <= 0) return true;
-      g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip); g.globalAlpha = 1; return true;
-    }
     if (k === "m_wing") { const L = sp.lift * vScale(g, ww, k), y = sy - L; if (ww < 2 || y - ww > clip) return true; spin(g, SP.m_wing, sx, y, ww, Math.sin(t * 0.15 + sp.ph) * 0.2, 1e9); return true; }
     if (k === "m_crys0" || k === "m_crys1") {   // a crystal cluster, its glow pulsing
       draw(SP[k], sx, sy, ww, clip);
@@ -1179,8 +1262,23 @@ window.MOON = (() => {
   function kartExtra(c, back, f, view) {
     const res = c.width / A.KW, g = c.getContext("2d"), s = view || 0;
     const F0 = back ? fit(back, f.id) : { cx: 130, rx: 84, ry: 120 }, cx = F0.cx - s * 11, rx = F0.rx, ry = F0.ry;
+    // where something of the kart pokes out through the glass (Baba's smokestack, Camel's parcel, a tail): find it now,
+    // before the glass is drawn, so a little gold seal ring can go round it there (it reads as a port made for it)
+    const ports = [];
+    try {
+      const d = g.getImageData(0, 0, c.width, c.height).data, a = (x, y) => { const X = Math.round(x * res), Y = Math.round(y * res); return X < 0 || Y < 0 || X >= c.width || Y >= c.height ? 0 : d[(Y * c.width + X) * 4 + 3]; };
+      let run = null;
+      for (let q = 0; q <= 90; q++) {
+        const th = Math.PI + 0.1 + q / 90 * (Math.PI - 0.2), co = Math.cos(th), si = Math.sin(th);
+        const hit = a(cx + (rx + 6) * co, COLLAR + (ry + 6) * si) > 150 && a(cx + (rx - 6) * co, COLLAR + (ry - 6) * si) > 150 && a(cx + rx * co, COLLAR + ry * si) > 150;
+        if (hit) { if (!run) run = [th, th]; else run[1] = th; } else if (run) { ports.push(run); run = null; }
+      }
+      if (run) ports.push(run);
+      for (let n = ports.length - 1; n > 0; n--) if (ports[n][0] - ports[n - 1][1] < 0.14) { ports[n - 1][1] = ports[n][1]; ports.splice(n, 1); }   // one ring for one thing
+      for (let n = ports.length - 1; n >= 0; n--) { const [t0, t1] = ports[n]; if (t1 - t0 > 0.5 || t1 - t0 < 0.06 || t1 < Math.PI + 0.3 || t0 > TAU - 0.3) ports.splice(n, 1); }   // only a thing poking up through it, not a long brush along the side
+    } catch (e) { /* a picture we can't read: no ports */ }
     g.save(); g.setTransform(res, 0, 0, res, 0, 0); g.lineJoin = "round"; g.lineCap = "round";
-    const domeP = () => { g.beginPath(); g.ellipse(cx, COLLAR, rx, ry, 0, Math.PI, TAU); g.closePath(); };
+    const domeP =() => { g.beginPath(); g.ellipse(cx, COLLAR, rx, ry, 0, Math.PI, TAU); g.closePath(); };
     // the glass: a faint blue tint, a pale rim inside, the outline
     domeP(); g.fillStyle = "rgba(200,236,255,.2)"; g.fill();
     g.save(); domeP(); g.clip();
@@ -1192,6 +1290,13 @@ window.MOON = (() => {
     g.beginPath(); g.ellipse(cx, COLLAR, rx * 0.8, ry * 0.84, 0, Math.PI + 0.32, Math.PI + 1.02); g.strokeStyle = "rgba(255,255,255,.88)"; g.lineWidth = 9; g.stroke();
     const da = Math.PI + 1.24; circ(g, cx + Math.cos(da) * rx * 0.8, COLLAR + Math.sin(da) * ry * 0.84, 4.6); g.fillStyle = "rgba(255,255,255,.95)"; g.fill();
     g.beginPath(); g.ellipse(cx, COLLAR, rx * 0.84, ry * 0.86, 0, TAU - 0.95, TAU - 0.3); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 4.5; g.stroke();
+    // the seal rings round whatever pokes out through the glass: a gold ring with little studs
+    for (const [t0, t1] of ports) {
+      const pad = 0.07, a0 = t0 - pad, a1 = t1 + pad;
+      g.beginPath(); g.ellipse(cx, COLLAR, rx, ry, 0, a0, a1); g.strokeStyle = O; g.lineWidth = 13; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 7.5; g.stroke();
+      g.beginPath(); g.ellipse(cx, COLLAR, rx + 1.5, ry + 1.5, 0, a0 + 0.02, a1 - 0.02); g.strokeStyle = GOLDL; g.lineWidth = 2; g.stroke();
+      for (const th of [a0 + 0.02, a1 - 0.02]) { circ(g, cx + rx * Math.cos(th), COLLAR + ry * Math.sin(th), 3.4); g.fillStyle = GOLDD; g.fill(); g.strokeStyle = O; g.lineWidth = 1.5; g.stroke(); }
+    }
     // the ring collar: a slim silver ring with gold studs, clamped to the kart
     rr(g, cx - rx - 7, COLLAR - 8, rx * 2 + 14, 16, 8); g.fillStyle = "#e4e0f2"; g.fill(); g.strokeStyle = O; g.lineWidth = 3.6; g.stroke();
     g.beginPath(); g.moveTo(cx - rx + 2, COLLAR - 3); g.lineTo(cx + rx - 2, COLLAR - 3); g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 2.6; g.stroke();
@@ -1256,9 +1361,10 @@ window.MOON = (() => {
     const M = A.mips, K = KIT();
     for (let v = 0; v < 3; v++) {
       SP["m_dome" + v] = M(dome(v)); SP["m_crater" + v] = M(crater(v)); SP["m_boulder" + v] = M(boulder(v)); SP["m_rockl" + v] = M(rockl(v));
-      SP["m_flag" + v] = M(flag(v)); SP["m_rrock" + v] = M(spaceRock(v)); SP["m_hull" + v] = M(hullPanel(v)); SP["m_aster" + v] = M(asterRock(v));
+      SP["m_flag" + v] = M(flag(v)); SP["m_rrock" + v] = M(spaceRock(v)); SP["m_aster" + v] = M(asterRock(v));
     }
     for (let v = 0; v < 4; v++) SP["m_lant" + v] = M(lantern(v));
+    for (let v = 0; v < 3; v++) SP["m_cratS" + v] = SP["m_crater" + v];   // the same craters, small, close by the road
     for (let v = 0; v < 2; v++) { SP["m_ice" + v] = M(iceChunk(v)); SP["m_crys" + v] = M(crystal(v)); }
     SP.m_hab = M(hab()); SP.m_solar = M(solar()); SP.m_dishb = M(dishBase()); SP.m_dishh = M(dishHead()); SP.m_dish = SP.m_dishb; SP.m_mast = M(mast());
     SP.m_lamp = M(lamp()); SP.m_rover = M(rover()); SP.m_crates = M(crates()); SP.m_pad = M(pad());
@@ -1278,11 +1384,11 @@ window.MOON = (() => {
     SP.m_smoke = A.bake(60, 60, (c) => { circ(c, 30, 30, 24); c.fillStyle = "rgba(255,253,248,.95)"; c.fill(); c.strokeStyle = "rgba(122,78,50,.35)"; c.lineWidth = 3; c.stroke(); });
     const B = borrow(); for (let v = 0; v < TOWN.length; v++) if (B.town[v]) SP["m_town" + v] = B.town[v];
     Object.assign(WORLD_W, { m_dome0: 2700, m_dome1: 2000, m_dome2: 3300, m_hab: 3200, m_solar: 2500, m_dish: 1500, m_mast: 760, m_lamp: 360,
-      m_flag0: 560, m_flag1: 560, m_flag2: 560, m_crater0: 2400, m_crater1: 2000, m_crater2: 2600, m_boulder0: 1500, m_boulder1: 1300, m_boulder2: 1700,
+      m_flag0: 560, m_flag1: 560, m_flag2: 560, m_cratS0: 800, m_cratS1: 640, m_cratS2: 1000, m_crater0: 2400, m_crater1: 2000, m_crater2: 2600, m_boulder0: 1500, m_boulder1: 1300, m_boulder2: 1700,
       m_rockl0: 520, m_rockl1: 520, m_rockl2: 520, m_rover: 1100, m_crates: 1000, m_pad: 2400, m_rocket: 2600, m_beetle: 700, m_gate: 7400,
       m_town0: 2600, m_town1: 2600, m_town2: 2600, m_town3: 2600, m_town4: 2600, m_pylon: 520, m_lant0: 640, m_lant1: 640, m_lant2: 640, m_lant3: 640,
       m_sat: 900, m_rrock0: 900, m_rrock1: 760, m_rrock2: 1000, m_ice0: 560, m_ice1: 620, m_neb: 9200, m_moonlet: 1500, m_well: 1300,
-      m_hull0: 2300, m_hull1: 2300, m_hull2: 2300, m_post: 300, m_wing: 3200, m_dock: 8000, m_bhang: 4940,
+      m_post: 300, m_wing: 3200, m_dock: 8000, m_bhang: 4940,
       m_aster0: 1600, m_aster1: 1400, m_aster2: 1800, m_crys0: 820, m_crys1: 820,
       m_sign0: 1100, m_sign1: 900, m_sign2: 860, m_sign3: 900, m_sign4: 900, m_sign5: 900 });
     WW = WORLD_W; SPR = SP;

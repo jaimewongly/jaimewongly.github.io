@@ -116,6 +116,24 @@
   S(at.rings - 12, "m_sign2", 1.85); S(at.spiral - 12, "m_sign3", -1.85); S(at.bridge + 6, "m_sign4", 1.8); S(at.descent - 4, "m_sign5", -1.8);
   // the crater field: craters right by the road (the rims you hop), dust, boulders
   for (const [k, x, v] of [[30, -2.4, 0], [36, 2.6, 1], [90, -2.5, 2], [96, 2.4, 0], [120, 3.0, 1]]) S(at.crater + k, "m_crater" + v, x);
+  // a fuller midground on the moon (Mr. Picky pass): small craters close by the road, flags planted here and there,
+  // little rovers out exploring, antenna masts, moon lamps along the crater field, star lanterns floating low, a landing
+  // pad and crates out at the far camp
+  let seed2 = 7; const rn2 = () => ((seed2 = (seed2 * 9301 + 49297) % 233280) / 233280);   // its own dice, so the rest of the course stays put
+  for (let i = 0; i < N; i += 4) {
+    const s = seg(i);
+    if (s.floor !== "moon" || Math.abs(i - START) < 6 || Math.abs(i - (at.gate + 50)) < 10) continue;
+    if (rn2() < 0.55) S(i, "m_cratS" + ((rn2() * 3) | 0), (rn2() < 0.5 ? -1 : 1) * (1.75 + rn2() * 1.4));
+  }
+  for (const [k, x, v] of [[12, 2.3, 0], [58, -2.2, 1], [100, 2.5, 2], [138, -2.4, 0]]) S(at.crater + k, "m_flag" + v, x, { ph: k });
+  for (const [k, x] of [[48, 3.4], [112, -3.6], [72, 5.5]]) S(at.crater + k, "m_rover", x, { ph: k * 0.3 });
+  for (const [k, x] of [[20, -4.4], [82, 4.6], [146, -5.2]]) S(at.crater + k, "m_mast", x, { ph: k });
+  for (let k = 6; k < 150; k += 20) { S(at.crater + k, "m_lamp", -1.55, { ph: k }); S(at.crater + k + 10, "m_lamp", 1.55, { ph: k + 10 }); }
+  for (const [k, x, v, l] of [[26, -2.6, 0, 700], [64, 2.8, 2, 900], [94, -3.2, 1, 600], [128, 2.6, 3, 800]]) S(at.crater + k, "m_lant" + v, x, { ph: k, lift: l });
+  for (const [i, x, v, l] of [[at.start + 26, 2.4, 1, 900], [at.start + 70, -2.5, 3, 800], [at.gate + 10, -2.6, 0, 1000], [at.home + 14, 2.5, 2, 900], [at.touch + 20, -2.6, 1, 800]]) S(i, "m_lant" + v, x, { ph: i, lift: l });
+  S(at.crater + 60, "m_pad", -6.2, { ph: 3 }); S(at.crater + 66, "m_crates", -4.6); S(at.crater + 124, "m_dome1", 6.8); S(at.crater + 40, "m_solar", 6.2);
+  for (const [i, x] of [[at.touch + 10, 3.2], [at.home + 52, -3.0], [at.gate + 80, 3.0]]) S(i, "m_rover", x, { ph: i * 0.17 });
+  for (const [i, x, v] of [[at.gate + 40, 2.2, 2], [at.touch + 34, 2.1, 0], [at.home + 4, -2.2, 2]]) S(i, "m_flag" + v, x, { ph: i });
   // the launch ramp: the moon's surface falling away, light pylons either side as the road turns to starlight
   for (let k = 20; k < 150; k += 10) { S(at.lift + k, "m_pylon", -1.75, { ph: k }); S(at.lift + k, "m_pylon", 1.75, { ph: k + 5 }); }
 
@@ -145,7 +163,7 @@
   }
   // the station: its tower wall going by on your right all the way up the spiral (windows, panels, lights), rail lights
   // on the open side, solar wings and modules further out; the docking ring at the top (you drive through it)
-  range(at.spiral, at.dock, (s, i) => { if ((i - at.spiral) % 3 === 0) S(i, "m_hull" + (((i - at.spiral) / 3 | 0) % 3), 3.1); });
+  // (the tower wall itself is drawn with the road, js/scenery-moon.js hullWall)
   for (let i = at.spiral - 10; i < at.bridge + 4; i += 6) S(i, "m_post", -1.6, { ph: i });
   range(at.spiral + 10, at.dock, (s, i) => {
     if (i % 26 === 0) S(i, "m_wing", -(5 + rnd() * 3), { ph: rnd() * 6, lift: rnd() * 1800 - 600 });
