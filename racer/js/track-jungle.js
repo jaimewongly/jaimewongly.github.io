@@ -132,7 +132,12 @@
     if (z === "slope") {   // the mossy root: moss and mushrooms down its sides
       for (const side of [-1, 1]) if (rnd() < 0.3) S(i, pick(["mush0", "glowmush", "fern"]), side * (1.75 + rnd() * 0.5));
       if (i % 9 === 0) S(i, pick(LEAVES), (rnd() < 0.5 ? -1 : 1) * (3.2 + rnd() * 2));
-      if (i % 12 === 0) for (const side of [-1, 1]) S(i, pick(BIG), side * (2.9 + rnd() * 1.6));   // tall trees: you fly past their crowns
+      if (i % 12 === 0) for (const side of [-1, 1]) {   // tall trees: you fly past their crowns
+        // (audit 2026-12-25: no stamped double row) each side keeps its own loose rhythm: some gaps, staggered pieces, a wider spread
+        const kk = pick(BIG), xx = 2.9 + rnd() * 1.6, hv = Math.sin((i + side * 37) * 12.9898) * 43758.5453, q = hv - Math.floor(hv);
+        if (q < 0.22) continue;
+        S(i + (side > 0 ? 6 : 0) + Math.floor(q * 4), kk, side * (xx + q * q * 3.2));
+      }
       continue;
     }
     // the forest floor: big jungle trees, giant leaves, ferns, mushrooms, glowing flowers by the kerb
