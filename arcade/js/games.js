@@ -550,7 +550,7 @@ window.ARCADE_GAMES = [
   // ---------- launched by the hub (2026-12-22) ----------
   { id: "carousel", name: "Merry Rounds", url: "/carousel/", img: "img/carousel.jpg", blurb: "Slide the bands and rays of a rainbow carousel until every band is one colour.", color: "#e3f1fb", tags: ["puzzle", "cozy"],
     read(s) {
-      const d = s.json("merry-rounds:v2"), n = d && d.stars ? s.vals(d.stars).filter((v) => v > 0).length : 0;
+      const d = s.json("merry-rounds:v2"), n = d && d.endless ? s.vals(d.endless).reduce((a, e) => a + ((e && +e.solved) || 0), 0) : 0;   // endless only since 2026-12-27
       const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.hist && g.hist.length));
       return { stats: [n && `${n} solved`], cont: going };
     } },

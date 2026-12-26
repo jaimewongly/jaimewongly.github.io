@@ -1,7 +1,8 @@
-// The game (Rainbow loop): drawing the rainbow, swiping bands and rays, undo, hints, levels, Endless, saving, the win.
+// The game (Rainbow loop): drawing the rainbow, swiping bands and rays, undo, hints, saving, the win. Endless only
+// (house rule, 2026-12-27: games that make their own puzzles have no levels): a fresh puzzle every time, by difficulty.
 (() => {
   "use strict";
-  const E = window.CarouselEngine, TH = window.THEME, LEVELS = window.LEVELS;
+  const E = window.CarouselEngine, TH = window.THEME;
   const $ = (id) => document.getElementById(id);
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const O = "#7a4e32";
@@ -9,7 +10,9 @@
   const KEY = "merry-rounds:v2";
   const G = 50;                          // one band's width in board units
   const DIFFS = {
-    easy: { name: "Easy", shape: "rb3x5", lo: 2, hi: 3 },
+    // Easy teaches a newcomer (it took over from the old levels' gentle start): the smallest rainbow, 3 bands of 4,
+    // at 2 or 3 swipes, and the very first puzzle of all just 1 or 2
+    easy: { name: "Easy", shape: "rb3x4", lo: 2, hi: 3, first: [1, 2] },
     medium: { name: "Medium", shape: "rb3x6", lo: 4, hi: 5 },
     hard: { name: "Hard", shape: "rb4x5", lo: 6, hi: 8 },
   };
@@ -24,18 +27,24 @@
   $("favicon").href = TH.favicon;
 
   // ---------- saved state ----------
-  const blank = () => ({ mode: "levels", diff: "easy", level: 0, games: {}, stars: {}, endless: {}, opts: { sound: true }, seenHelp: false });
-  let S;
-  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
-  S.opts = Object.assign(blank().opts, S.opts || {});
-  if (!["levels", "endless"].includes(S.mode)) S.mode = "levels";
-  if (!DIFFS[S.diff]) S.diff = "easy";
-  if (!(S.level >= 0 && S.level < LEVELS.length)) S.level = 0;
-  S.level = Math.floor(S.level);
-  // a damaged save: start those parts fresh, and drop any saved puzzle that can't be drawn
+  const blank = () => ({ diff: "easy", games: {}, endless: {}, opts: { sound: true }, seenHelp: false });
   const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
-  for (const k of ["games", "stars", "endless"]) if (!isObj(S[k])) S[k] = {};
+  let S;
+  try { const o = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), isObj(o) ? o : {}); } catch { S = blank(); }
+  S.opts = Object.assign(blank().opts, isObj(S.opts) ? S.opts : {});
+  if (!Object.hasOwn(DIFFS, S.diff)) S.diff = "easy";
+  // a damaged save: start those parts fresh, and drop any saved puzzle that can't be drawn
+  for (const k of ["games", "endless"]) if (!isObj(S[k])) S[k] = {};
   for (const [k, g] of Object.entries(S.games)) if (!isObj(g) || !/^rb\dx\d$/.test(g.shape) || typeof g.start !== "string" || !Array.isArray(g.hist)) delete S.games[k];
+  for (const [k, e] of Object.entries(S.endless)) if (!isObj(e) || !(e.solved >= 0)) delete S.endless[k];
+  // endless only now (Jaime, 2026-12-27): an old save's level progress, level boards and level stars are let go
+  // quietly; its endless boards and counts stay
+  {
+    let old = false;
+    for (const k of ["mode", "level", "stars"]) if (k in S) { delete S[k]; old = true; }
+    for (const k of Object.keys(S.games)) if (!k.startsWith("E-")) { delete S.games[k]; old = true; }
+    if (old) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private browsing */ } }
+  }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private browsing: play on without saving */ } };
   SND.set(S.opts.sound);
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
@@ -272,11 +281,11 @@
   let picked = null;         // the spot of the horse picked by a tap (for the arrow buttons)
   const svg = $("svg");
 
-  const gameKey = () => (S.mode === "levels" ? "L" + S.level : "E-" + S.diff);
+  const gameKey = () => "E-" + S.diff;
+  const solvedAll = () => Object.values(S.endless).reduce((a, e) => a + (e.solved || 0), 0);
   function puzzleFor() {
-    if (S.mode === "levels") { const L = LEVELS[S.level]; return { shape: L.shape, start: L.start, par: L.par }; }
-    const D = DIFFS[S.diff];
-    for (let seed = (Math.random() * 2 ** 31) | 0; ; seed = (seed + 7919) >>> 0) { const p = E.generate(D.shape, D.lo, D.hi, seed); if (p) return p; }
+    const D = DIFFS[S.diff], [lo, hi] = D.first && !solvedAll() ? D.first : [D.lo, D.hi];
+    for (let seed = (Math.random() * 2 ** 31) | 0; ; seed = (seed + 7919) >>> 0) { const p = E.generate(D.shape, lo, hi, seed); if (p) return p; }
   }
   let lastDone = [];
   function load(fresh) {
@@ -305,14 +314,13 @@
   function updateStatus() {
     $("spins").textContent = G0.spins;
     $("par").textContent = G0.par;
-    $("num-lbl").textContent = S.mode === "levels" ? "level" : "completed";
-    $("num").textContent = S.mode === "levels" ? S.level + 1 : (S.endless[S.diff] ? S.endless[S.diff].solved : 0);
+    $("num").textContent = S.endless[S.diff] ? S.endless[S.diff].solved : 0;
     $("undo-btn").disabled = !G0.hist.length || G0.done;
     $("restart-btn").disabled = !G0.hist.length;
     $("hint-btn").disabled = !!G0.done;
     $("spins-pill").classList.toggle("over", G0.spins > G0.par && !G0.done);
     document.querySelectorAll(".mv").forEach((b) => { b.disabled = picked == null || !!G0.done; });
-    renderModes();
+    renderPickers();
   }
   function say(t) { $("hint").innerHTML = t; }
   const TIPS = [
@@ -324,7 +332,7 @@
   ];
   function tip() {
     if (G0.done) { say("A rainbow of horses! Tap <b>Next</b> for another."); return; }
-    const i = S.mode === "levels" ? Math.min(S.level, TIPS.length - 1) : 1 + (G0.start.charCodeAt(1) % 4);
+    const i = !solvedAll() ? 0 : 1 + (G0.start.charCodeAt(1) % 4);   // a newcomer's first puzzle: how a ray moves
     say(TIPS[i]);
   }
 
@@ -601,14 +609,12 @@
     G0.done = true;
     pick(null);
     const st = stars();
-    if (S.mode === "levels") S.stars[S.level] = Math.max(S.stars[S.level] || 0, st);
-    else { const e = S.endless[S.diff] || (S.endless[S.diff] = { solved: 0, three: 0 }); e.solved++; if (st === 3) e.three++; }
+    const e = S.endless[S.diff] || (S.endless[S.diff] = { solved: 0, three: 0 }); e.solved++; if (st === 3) e.three = (e.three || 0) + 1;
     $("board").classList.add("won");
     say("A rainbow of horses! Tap <b>Next</b> for another.");
     show();
     $("r-stars").innerHTML = [1, 2, 3].map((i) => `<i data-hi="${i <= st ? "star" : "star-empty"}"></i>`).join("");
     $("r-sub").innerHTML = `${G0.spins} swipe${G0.spins === 1 ? "" : "s"}` + (G0.spins <= G0.par ? " · the fewest possible!" : ` · it can be done in ${G0.par}`);
-    $("next-btn").textContent = S.mode === "levels" && S.level === LEVELS.length - 1 ? "Play Endless" : "Next puzzle";
   }
   // ---------- the circus FX layer: spotlights, confetti cannons and star fireworks, drawn flat on a canvas ----------
   const FX = (() => {
@@ -846,65 +852,30 @@
   function next() {
     hideRibbon(); showNext(false);
     delete S.games[gameKey()];
-    if (S.mode === "levels") { if (S.level < LEVELS.length - 1) S.level++; else S.mode = "endless"; }
     save();
     startFresh();
   }
   $("next-btn").addEventListener("click", next);
   $("new-btn").addEventListener("click", () => {
     if (G0.done) { next(); return; }
-    if (S.mode === "levels") { openLevels(); return; }
     delete S.games[gameKey()]; save(); startFresh();
   });
   function startFresh() {
-    if (S.mode === "endless" && S.diff === "hard") {
+    if (S.diff === "hard") {
       $("board").classList.add("busy");
       setTimeout(() => { load(true); $("board").classList.remove("busy"); }, 40);
     } else load(true);
   }
 
-  // ---------- modes: Levels and Endless (house picker: equal cards, then that mode's options) ----------
-  const starStr = (n) => `<span class="mini-stars">${[1, 2, 3].map((i) => `<i data-hi="${i <= n ? "star" : "star-empty"}"></i>`).join("")}</span>`;
-  function renderModes() {
-    const sol = Object.keys(S.stars).length, e = S.endless[S.diff];
-    const cards = [
-      { id: "levels", icon: "levels", nm: "Levels", ds: `${sol} of ${LEVELS.length} done` },
-      { id: "endless", icon: "endless", nm: "Endless", ds: e && e.solved ? `${e.solved} solved` : "a new one every time" },
-    ];
-    $("modes").innerHTML = cards.map((c) => `<button class="pm-card${S.mode === c.id ? " on" : ""}" role="radio" aria-checked="${S.mode === c.id}" data-mode="${c.id}"><span class="nm"><i data-hi="${c.icon}"></i> ${c.nm}</span><span class="ds">${c.ds}</span></button>`).join("");
-    $("diff-row").hidden = S.mode !== "endless";
-    $("level-row").hidden = S.mode !== "levels";
-    $("diffs").innerHTML = Object.entries(DIFFS).map(([k, d]) => `<button class="tab${S.diff === k ? " active" : ""}" data-diff="${k}">${d.name}</button>`).join("");
-    $("level-btn").innerHTML = `Level ${S.level + 1} <span class="of">of ${LEVELS.length}</span> ${starStr(S.stars[S.level] || 0)}`;
-    $("new-btn").innerHTML = G0 && G0.done ? (S.mode === "levels" ? "Next level" : "Next puzzle") : S.mode === "levels" ? "Levels" : "New puzzle";
+  // ---------- the difficulty tabs (endless only, like Little Constellations) ----------
+  function renderPickers() {
+    $("diffs").innerHTML = Object.entries(DIFFS).map(([k, d]) => `<button class="tab${S.diff === k ? " active" : ""}" data-diff="${k}" aria-pressed="${S.diff === k}">${d.name}</button>`).join("");
+    $("new-btn").innerHTML = G0 && G0.done ? "Next puzzle" : "New puzzle";
   }
-  $("modes").addEventListener("click", (e) => {
-    const b = e.target.closest(".pm-card"); if (!b || busy || S.mode === b.dataset.mode) return;
-    S.mode = b.dataset.mode; save();
-    if (S.games[gameKey()]) load(false); else startFresh();
-  });
   $("diffs").addEventListener("click", (e) => {
     const b = e.target.closest(".tab"); if (!b || busy || S.diff === b.dataset.diff) return;
     S.diff = b.dataset.diff; save();
     if (S.games[gameKey()]) load(false); else startFresh();
-  });
-  $("level-btn").addEventListener("click", openLevels);
-  function openLevels() {
-    const names = (sh) => { const [R, C] = sh.slice(2).split("x"); return `${R} bands of ${C} horses`; };
-    let html = "", last = "";
-    LEVELS.forEach((L, i) => {
-      if (L.shape !== last) { html += `${last ? "</div>" : ""}<h3>${names(L.shape)}</h3><div class="lv-grid">`; last = L.shape; }
-      const st = S.stars[i] || 0;
-      html += `<button class="lv${i === S.level ? " cur" : ""}${st ? " done" : ""}" data-lv="${i}"><b>${i + 1}</b>${starStr(st)}</button>`;
-    });
-    $("lv-list").innerHTML = html + "</div>";
-    $("levels").showModal();
-  }
-  $("lv-list").addEventListener("click", (e) => {
-    const b = e.target.closest(".lv"); if (!b) return;
-    $("levels").close();
-    S.level = +b.dataset.lv; S.mode = "levels"; save();
-    load(false);
   });
 
   // ---------- help: a little rainbow that solves itself in two swipes, over and over ----------
