@@ -177,7 +177,13 @@
     return ts.map((t) => { const p = cub(a, b, c, d, t), q = cub(a, b, c, d, t + .01), tx = q[0] - p[0], ty = q[1] - p[1], l = Math.hypot(tx, ty); return plate(p[0], p[1] + 3, ty / l, -tx / l, w, h, fill); }).join("");
   }
   const claws = (x, y, col, n = 3, gap = 9) => Array.from({ length: n }, (_, i) => { const d = (i - (n - 1) / 2) * gap; return `<path d="M${x + d - 4},${y} Q${x + d},${y + 7} ${x + d + 4},${y}" fill="${col.belly}" ${S(1.8)}/>`; }).join("");
-  const paw = (x, y, col, rx = 21, ry = 12) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${col.body}" ${S(2.4)}/>` + claws(x, y + ry - 3, col);
+  // (strict Picky) a paw, not a dome: the foot's top, then three round toes in a row along the front, each with a claw
+  const paw = (x, y, col, rx = 21, ry = 12) => {
+    const f = (v) => f1(v), tr = rx * .36, ty = y + ry * .5;
+    return `<ellipse cx="${x}" cy="${f(y - ry * .1)}" rx="${rx}" ry="${f(ry * .9)}" fill="${col.body}" ${S(2.4)}/>` +
+      [-1, 0, 1].map((k) => `<ellipse cx="${f(x + k * rx * .62)}" cy="${f(ty + Math.abs(k) * -1)}" rx="${f(tr)}" ry="${f(ry * .5)}" fill="${col.body}" ${S(2)}/>`).join("") +
+      claws(x, f(ty + ry * .42), col, 3, f(rx * .62));
+  };
 
   // ---------- the Classic dragon ----------
   const BODY = "M-125,0 C-132,-62 -72,-114 8,-114 C92,-114 138,-62 130,0Z";
@@ -215,7 +221,7 @@
     for (let i = 4; i < t.c.length * .8; i += 6) { const u = upSide(t, i), [nx, ny] = t.N[i], p = t.c[i], w = t.Wd[i]; s += plate(p[0] + nx * u * w * .42, p[1] + ny * u * w * .42, nx * u, ny * u, w * .7, w * .5, col.dark, 2); }
     s += `<path d="${t.d}" fill="${col.body}" ${S(2.6)}/>` + tubeBelly(t, col, .08, .96) + tubeScales(t, col, 15, .1, .9);
     const e = t.c[t.c.length - 1], ang = Math.atan2(t.N[t.N.length - 1][3], t.N[t.N.length - 1][2]) * 180 / Math.PI;
-    s += `<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})"><g${anim(live, "rm-tailtip")}><path d="M-3,0 C4,-14 16,-16 26,0 C16,16 4,14 -3,0Z" fill="${col.dark}" ${S(2.2)}/><path d="M2,0 H18" stroke="${INK}" stroke-width="1.8" opacity=".45" stroke-linecap="round"/></g></g>`;
+    s += `<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})"><g${anim(live, "rm-tailtip")}><path d="M-3,0 C5,-3 9,-10 7,-17 C17,-12 25,-6 31,0 C25,6 17,12 7,17 C9,10 5,3 -3,0Z" fill="${col.dark}" ${S(2.2)}/><path d="M4,0 H22" stroke="${col.mem}" stroke-width="1.6" stroke-linecap="round"/></g></g>`;
     const tail = `<g${anim(live, "rm-tailcurl")} style="transform-origin:100px -20px">${s}</g>`;
     // the back foot peeking out under the body, and a heap of coins where the tail comes out from behind it
     const leg = paw(84, 2, col, 24, 11) + coin(112, 0, 0) + coin(128, 4, 1) + coin(120, 10, 2) + coin(138, -2, 2);
@@ -266,8 +272,11 @@
   function longBack(col, live) {
     const t = tube(LONG_ARCH, 42, 32, 12);
     // the pearl, with the back claw resting on it
-    const pearl = `<circle cx="62" cy="-12" r="17" fill="#f5ecd6" ${S(2.4)}/><path d="M54,-20 C58,-26 66,-26 70,-22" fill="none" stroke="#f5ecd6" stroke-width="3.4" stroke-linecap="round"/>` +
-      `<path d="M52,-8 C56,-2 64,0 72,-4" fill="none" stroke="#e0c0b8" stroke-width="2.4" stroke-linecap="round"/>`;
+    // (strict Picky) the dragon's flaming pearl: three flat flame tongues behind it, a pearly ball with a shaded side and a sheen
+    const pearl = `<path d="M50,-22 C44,-36 50,-46 58,-52 C58,-42 64,-38 66,-30 C70,-40 78,-42 84,-40 C78,-34 80,-24 76,-14Z" fill="#e8a33a" ${S(2)}/>` +
+      `<path d="M56,-24 C54,-32 58,-38 62,-42 C62,-34 66,-32 66,-26Z" fill="#f2c870"/>` +
+      `<circle cx="62" cy="-12" r="17" fill="#efe6e4" ${S(2.4)}/><path d="M70,-26 C80,-18 80,-2 66,4 C74,-4 76,-16 70,-26Z" fill="#d9c8cc"/>` +
+      `<path d="M52,-18 C54,-24 60,-27 66,-26" fill="none" stroke="#fbf7f2" stroke-width="3" stroke-linecap="round"/>`;
     // (refined: no clouds indoors, they crowded the shelf)
     return longTube(t, col) + pearl + longLeg(86, -40, -18, 6, col);
   }
@@ -482,12 +491,38 @@
     let d = "M8,580";
     for (let x = 8; x <= 384; x += 4) d += ` L${x},${f1(top(x, P) + 2 - 3.2 * Math.abs(Math.sin((x + 3) / 8.5)))}`;
     let s = `<path d="${d} L384,580Z" fill="${cs.base}" ${S(2.6)}/>`;
-    for (let r = 0, y = P + 14; y < 570; r++, y += 13) {
-      for (let x = 14 + (r % 2 ? 12 : 0) + ((r * 7) % 5); x < 384; x += 25) {
-        if (y < top(x, P) + 9) continue;
-        s += `<ellipse cx="${x}" cy="${y}" rx="8.5" ry="3.8" fill="${cs.fills[(r + x) % 3]}" stroke="${cs.line}" stroke-width="1.8"/>`;
+    // (strict Picky) a real heap: overlapping coins of mixed sizes at angles, each with a rim; some stand on edge.
+    // Back rows first, so the nearer coins overlap them. A fixed seed keeps it the same on every visit.
+    const rn = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+    let i = 0;
+    for (let y = P + 9; y < 576; y += 7.5) {
+      for (let x = 4 + rn(i++) * 12; x < 390; x += 13 + rn(i++) * 9) {
+        const yy = y + rn(i++) * 5 - 2.5;
+        if (yy < top(x, P) + 6) continue;
+        const r = 5.5 + rn(i++) * 4.5 + (yy - P) * .012, a = f1(rn(i++) * 44 - 22), f = cs.fills[Math.floor(rn(i++) * 3)], X = f1(x), Y = f1(yy);
+        if (rn(i++) < .06) s += `<g transform="rotate(${f1(a * .5)} ${X} ${Y})"><ellipse cx="${X}" cy="${f1(yy - r * .9)}" rx="${f1(r * .82)}" ry="${f1(r)}" fill="${f}" stroke="${cs.line}" stroke-width="1.5"/>` +
+          `<ellipse cx="${X}" cy="${f1(yy - r * .9)}" rx="${f1(r * .5)}" ry="${f1(r * .62)}" fill="none" stroke="${cs.line}" stroke-width="1.1" opacity=".7"/></g>`;
+        else s += `<g transform="rotate(${a} ${X} ${Y})"><ellipse cx="${X}" cy="${Y}" rx="${f1(r)}" ry="${f1(r * .42)}" fill="${f}" stroke="${cs.line}" stroke-width="1.5"/>` +
+          `<ellipse cx="${X}" cy="${f1(yy - .3)}" rx="${f1(r * .6)}" ry="${f1(r * .24)}" fill="none" stroke="${cs.line}" stroke-width="1.1" opacity=".7"/></g>`;
       }
     }
+    // a gold chain draped over the heap with a jewel on its end, a rolled-up scroll tied with a ribbon, loose jewels
+    const chain = (x0, y0, cx, cy, x1, y1) => {
+      let c = "";
+      for (let t = 0, n = 0; t <= 1.001; t += .07, n++) {
+        const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+        const dx = 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx), dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy), ang = f1(Math.atan2(dy, dx) * 180 / Math.PI);
+        c += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="4.4" ry="${n % 2 ? 1.2 : 2.6}" transform="rotate(${ang} ${f1(x)} ${f1(y)})" fill="none" stroke="${INK}" stroke-width="3.4"/>` +
+          `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="4.4" ry="${n % 2 ? 1.2 : 2.6}" transform="rotate(${ang} ${f1(x)} ${f1(y)})" fill="none" stroke="${GOLD}" stroke-width="1.6"/>`;
+      }
+      return c + gem(x1 + 3, y1 + 6, .62, "#b85a4a", 1);
+    };
+    const scroll = (x, y, a) => `<g transform="rotate(${a} ${x} ${y})"><rect x="${x - 17}" y="${y - 6}" width="34" height="12" fill="#efe4cc" ${thin(1.6)}/>` +
+      `<path d="M${x - 12},${y - 2} H${x + 12} M${x - 12},${y + 2} H${x + 6}" stroke="#b9a37a" stroke-width="1.2"/>` +
+      `<ellipse cx="${x - 17}" cy="${y}" rx="3.4" ry="7" fill="#e2d3ae" ${thin(1.6)}/><ellipse cx="${x + 17}" cy="${y}" rx="3.4" ry="7" fill="#e2d3ae" ${thin(1.6)}/>` +
+      `<path d="M${x - 1.5},${y - 6.5} V${y + 6.5}" stroke="#b85a4a" stroke-width="3.2"/><path d="M${x - 1},${y + 6} l-4,7 M${x - 1},${y + 6} l3,7" stroke="#b85a4a" stroke-width="2.2" stroke-linecap="round"/></g>`;
+    s += chain(62, P + 64, 96, P + 84, 132, P + 70) + scroll(156, P + 100, -8) +
+      gem(74, P + 70, .7, "#7d97b5", 0) + gem(322, P + 74, .66, "#97b872", 2) + gem(200, P + 118, .7, "#b08aa2", 0) + gem(292, P + 112, .62, "#e8a33a", 1);
     return s;
   }
   const coinAt = (cs) => (x, y, i) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="4.4" fill="${cs.fills[i % 3]}" ${S(1.8)}/><ellipse cx="${x}" cy="${y - .6}" rx="5.6" ry="2.2" fill="none" stroke="${cs.line}" stroke-width="1.6"/>`;
@@ -532,7 +567,7 @@
     },
   };
   const PIECES = {
-    gold: ["stack", "coin", "stack", "coin", "stack", "coin", "stack", "coin"],
+    gold: ["stack", "crown", "goblet", "coin", "stack", "coin", "stack", "coin"],
     gems: ["gem", "gem", "stack", "gem", "gem", "gem", "coin", "gem"],
     royal: ["crown", "goblet", "coin", "crown", "goblet", "stack", "goblet", "crown"],
     chess: ["king", "pawn", "knight", "stack", "pawn", "king", "knight", "pawn"],
@@ -572,11 +607,21 @@
     }
     // the chest of Sparkle Swap gems
     const l = x - 40, r = x + 40, t = y - 46;
-    return `<path d="M${l + 2},${t - 18} C${l + 2},${t - 36} ${r - 2},${t - 36} ${r - 2},${t - 18} L${r - 6},${t} H${l + 6}Z" fill="#b9804d" ${S(2.6)}/><path d="M${l + 8},${t - 6} C${l + 12},${t - 24} ${r - 12},${t - 24} ${r - 8},${t - 6}" fill="none" stroke="${GOLD}" stroke-width="3"/>` +
+    // (strict Picky) an oak chest: plank seams and grain on the box and the domed lid, two iron straps with rivets,
+    // iron corner caps, a brass lock plate with a keyhole; the gems spill over the open lip
+    const IRON = "#4a4a48", grain = "#8a5a36", rv = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="1.9" fill="${BRASS}" ${thin(1)}/>`;
+    const strap = (sx, y0, y1) => `<rect x="${sx - 4.5}" y="${y0}" width="9" height="${y1 - y0}" fill="${IRON}" ${thin(1.4)}/>` + rv(sx, y0 + 5) + rv(sx, (y0 + y1) / 2) + rv(sx, y1 - 5);
+    return `<path d="M${l + 2},${t - 18} C${l + 2},${t - 36} ${r - 2},${t - 36} ${r - 2},${t - 18} L${r - 6},${t} H${l + 6}Z" fill="#b9804d" ${S(2.4)}/>` +
+      `<path d="M${l + 5},${t - 10} C${x - 16},${t - 16} ${x + 16},${t - 16} ${r - 5},${t - 10} M${l + 4},${t - 20} C${x - 16},${t - 30} ${x + 16},${t - 30} ${r - 4},${t - 20}" fill="none" stroke="${grain}" stroke-width="1.4" opacity=".7"/>` +
+      `<path d="M${l + 14},${t - 26} C${l + 13},${t - 18} ${l + 14},${t - 8} ${l + 16},${t}" fill="none" stroke="${IRON}" stroke-width="7"/><path d="M${r - 14},${t - 26} C${r - 13},${t - 18} ${r - 14},${t - 8} ${r - 16},${t}" fill="none" stroke="${IRON}" stroke-width="7"/>` +
       `<path d="M${l + 6},${t + 2} C${x - 14},${t - 6} ${x + 14},${t - 6} ${r - 6},${t + 2}Z" fill="${INK}"/>` +
       gem(l + 16, t + 2, 1, "#b85a4a", 0) + gem(x - 6, t - 2, 1.1, "#7d97b5", 1) + gem(x + 12, t, 1, "#97b872", 2) + gem(r - 10, t + 3, .9, "#e0b552", 0) +
-      `<rect x="${l}" y="${t + 4}" width="80" height="42" rx="6" fill="#b9804d" ${S(2.6)}/><path d="M${l},${t + 18} H${r}" stroke="${GOLD}" stroke-width="4"/>` +
-      `<rect x="${x - 7}" y="${t + 12}" width="14" height="15" rx="3" fill="${GOLD}" ${S(2)}/><circle cx="${x}" cy="${t + 19}" r="2.2" fill="${INK}"/><path d="M${l + 12},${t + 4} V${y} M${r - 12},${t + 4} V${y}" stroke="${GOLD2}" stroke-width="3"/>`;
+      `<rect x="${l}" y="${t + 4}" width="80" height="42" rx="4" fill="#b9804d" ${S(2.4)}/>` +
+      `<path d="M${l + 2},${t + 18} H${r - 2} M${l + 2},${t + 32} H${r - 2}" stroke="${grain}" stroke-width="1.6"/>` +
+      `<path d="M${l + 24},${t + 10} c6,1 10,-1 16,0 M${l + 50},${t + 25} c5,1 9,-1 14,0 M${l + 6},${t + 39} c6,1 10,-1 16,0" fill="none" stroke="${grain}" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>` +
+      strap(l + 14, t + 4, y) + strap(r - 14, t + 4, y) +
+      `<path d="M${l},${t + 12} V${t + 8} Q${l},${t + 4} ${l + 4},${t + 4} H${l + 8} M${r},${t + 12} V${t + 8} Q${r},${t + 4} ${r - 4},${t + 4} H${r - 8}" fill="none" stroke="${IRON}" stroke-width="3.4"/>` +
+      `<rect x="${x - 8}" y="${t + 8}" width="16" height="19" rx="3" fill="${BRASS}" ${thin(1.6)}/><circle cx="${x}" cy="${t + 15}" r="2.4" fill="#3a2a1a"/><path d="M${x},${t + 16} l-1.6,6 h3.2Z" fill="#3a2a1a"/>`;
   }
 
   // ---------- the hall: tapestry, lights ----------
@@ -718,6 +763,14 @@
       `<circle cx="${x}" cy="${y}" r="3.4" fill="${BRASS}" ${thin(1.2)}/><path d="M${x - r * .6},${y - r * .55} A${r - 6},${r - 6} 0 0 1 ${x + r * .1},${y - r + 6}" fill="none" stroke="#d9806a" stroke-width="1.6" stroke-linecap="round"/>`;
   }
   // books on a shelf: x is the left edge, y the shelf top; standing [w, h, colour] and leaning
+  // a book lying flat, its page end toward us: a thin cover board top and bottom, a deep page block between,
+  // spine bands on the left end (x, y: its bottom-left)
+  function lyingBook(x, y, w, h, c) {
+    return `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1.4" fill="${c}" ${thin(1.6)}/>` +
+      `<rect x="${x + w * .22}" y="${y - h + 1.8}" width="${w * .78 - 1.6}" height="${h - 3.6}" fill="#efe4cc"/>` +
+      `<path d="M${x + w * .22},${y - h / 2} H${x + w - 2}" stroke="#d6c7a2" stroke-width="1"/>` +
+      `<path d="M${x + 3},${y - h} V${y} M${x + w * .14},${y - h} V${y}" stroke="${BRASS2}" stroke-width="1.4"/>`;
+  }
   function book(x, y, w, h, c, lean = 0) {
     return `<g transform="rotate(${lean} ${x} ${y})"><rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1.4" fill="${c}" ${thin(1.6)}/>` +
       `<path d="M${x + 1.5},${y - h + 5} H${x + w - 1.5} M${x + 1.5},${y - 6} H${x + w - 1.5}" stroke="#3a2a1a" stroke-opacity=".22" stroke-width="1.4"/></g>`;
@@ -726,10 +779,13 @@
     const y = 262, x0 = 92, x1 = 298;
     let s = `<rect x="${x0 + 4}" y="${y + 9}" width="${x1 - x0 - 8}" height="7" fill="#3a2a1a" opacity=".1"/>`;
     // standing books, one leaning, a lying stack with a candle on it, a jar, an hourglass, a pot with a trailing fern
-    [[0, 9, 30, "#7d97b5"], [9, 7, 26, "#b85a4a"], [16, 10, 32, "#7d8f55"], [26, 8, 28, "#d4a843"]].forEach(([dx, w, h, c]) => { s += book(x0 + 8 + dx, y, w, h, c); });
+    [[0, 9, 30, "#7d97b5"], [9, 7, 26, "#b85a4a"], [16, 10, 32, "#7d8f55"], [26, 8, 28, "#d4a843"]].forEach(([dx, w, h, c]) => {
+      // each spine: two raised bands and a small title label
+      s += book(x0 + 8 + dx, y, w, h, c) + `<rect x="${x0 + 9.5 + dx}" y="${y - h * .62}" width="${w - 3}" height="${h * .18}" rx=".8" fill="#efe4cc" opacity=".85"/>`;
+    });
     s += book(x0 + 46, y, 8, 27, "#8a5a7a", -14);
-    s += `<rect x="${x0 + 64}" y="${y - 8}" width="34" height="8" rx="1.4" fill="#4f6688" ${thin(1.6)}/><rect x="${x0 + 67}" y="${y - 15}" width="30" height="7" rx="1.4" fill="#c98478" ${thin(1.6)}/>` +
-      `<path d="M${x0 + 96},${y - 6} H${x0 + 66} M${x0 + 95},${y - 13} H${x0 + 69}" stroke="#efe4cc" stroke-width="1.2"/>`;
+    // two books lying flat: the cover boards top and bottom, the cream page block filling most of the end
+    s += lyingBook(x0 + 64, y, 34, 9, "#4f6688") + lyingBook(x0 + 67, y - 9, 30, 7, "#c98478");
     // a brass candlestick on the books, its flame a flat teardrop
     const cx = x0 + 82, cy = y - 15;
     s += `<path d="M${cx - 7},${cy} h14 l-3,-4 h-8Z" fill="${BRASS}" ${thin(1.4)}/><rect x="${cx - 3}" y="${cy - 18}" width="6" height="14" fill="#f5ecd6" ${thin(1.4)}/>` +
@@ -737,7 +793,9 @@
     // a glass jar of buttons and an hourglass
     const jx = x0 + 120;
     s += `<rect x="${jx}" y="${y - 22}" width="18" height="22" rx="4" fill="#b9d6d3" ${thin(1.6)}/><rect x="${jx - 1}" y="${y - 26}" width="20" height="5" rx="1.5" fill="${OAK.base}" ${thin(1.4)}/>` +
-      `<path d="M${jx + 3},${y - 4} h12 v-7 c-4,-3 -8,2 -12,-1Z" fill="#c98478" opacity=".8"/><path d="M${jx + 4},${y - 18} v8" stroke="#e8f2ee" stroke-width="2" stroke-linecap="round"/>`;
+      // a glass jar of gold coins: a little stack of coin edges inside, a paper label, a glint on the glass
+      [0, 1, 2, 3].map((k) => `<ellipse cx="${jx + 9}" cy="${y - 4 - k * 3.4}" rx="6" ry="2" fill="${k % 2 ? GOLD : "#e2c06a"}" stroke="${GOLD2}" stroke-width="1"/>`).join("") +
+      `<rect x="${jx + 3}" y="${y - 19}" width="12" height="5" rx="1" fill="#efe4cc" ${thin(1)}/><path d="M${jx + 3.5},${y - 21} v4" stroke="#e8f2ee" stroke-width="2" stroke-linecap="round"/>`;
     const hx = x0 + 150;
     s += `<rect x="${hx - 9}" y="${y - 4}" width="18" height="4" fill="${WAL.base}" ${thin(1.4)}/><rect x="${hx - 9}" y="${y - 30}" width="18" height="4" fill="${WAL.base}" ${thin(1.4)}/>` +
       `<path d="M${hx - 6},${y - 26} C${hx - 6},${y - 18} ${hx + 6},${y - 12} ${hx + 6},${y - 4} H${hx - 6} C${hx - 6},${y - 12} ${hx + 6},${y - 18} ${hx + 6},${y - 26}Z" fill="#e8f2ee" ${thin(1.4)}/>` +
@@ -778,10 +836,16 @@
   }
   // the foreground corner: old books with a candle, cropped by the frame (the layered depth)
   function bookStack(live) {
-    return `<ellipse cx="34" cy="598" rx="52" ry="8" fill="${SHADOW}" opacity=".16"/>` +
-      `<rect x="-12" y="576" width="78" height="20" rx="2" fill="#4f6688" ${thin(2.2)}/><path d="M-10,590 H62" stroke="#efe4cc" stroke-width="1.6"/>` +
-      `<rect x="-6" y="558" width="68" height="18" rx="2" fill="#b85a4a" ${thin(2.2)}/><path d="M56,563 V571 M-4,567 H54" stroke="#3a2a1a" stroke-opacity=".22" stroke-width="1.6"/>` +
-      `<rect x="-14" y="542" width="62" height="16" rx="2" fill="#7d8f55" ${thin(2.2)}/><path d="M42,546 V554" stroke="${BRASS}" stroke-width="2"/>` +
+    // three old books, each a little offset. The bottom one shows its spine (raised bands, a title label), the middle one its
+    // page end (a deep cream block between the boards), the top one its spine, with a ribbon bookmark hanging out.
+    const spine = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}" ${thin(2.2)}/>` +
+      `<path d="M${x + 2},${y + 3.5} H${x + w - 3} M${x + 2},${y + h - 3.5} H${x + w - 3}" stroke="#3a2a1a" stroke-opacity=".25" stroke-width="1.6"/>` +
+      [.62, .86].map((f) => `<path d="M${x + w * f},${y + 1.5} V${y + h - 1.5}" stroke="${BRASS}" stroke-width="2.2"/>`).join("") +
+      `<rect x="${x + w * .3}" y="${y + h * .3}" width="${w * .22}" height="${h * .4}" rx="1" fill="#efe4cc" ${thin(1.2)}/>`;
+    return `<ellipse cx="34" cy="598" rx="52" ry="8" fill="${SHADOW}" opacity=".16"/>` + spine(-12, 576, 80, 21, "#4f6688") +
+      `<rect x="-8" y="557" width="70" height="19" rx="2" fill="#b85a4a" ${thin(2.2)}/><rect x="-8" y="560" width="66" height="13" fill="#efe4cc"/>` +
+      `<path d="M-8,564.5 H58 M-8,568.5 H58" stroke="#d6c7a2" stroke-width="1"/><path d="M58,560 C61,562 61,571 58,573" fill="none" stroke="#3a2a1a" stroke-opacity=".25" stroke-width="1.4"/>` +
+      spine(-14, 539, 64, 18, "#7d8f55") + `<path d="M40,557 C42,564 40,570 44,576" fill="none" stroke="#c98478" stroke-width="3" stroke-linecap="round"/>` +
       `<path d="M14,542 h20 l-4,-5 h-12Z" fill="${BRASS}" ${thin(1.6)}/><rect x="19" y="514" width="10" height="24" fill="#f5ecd6" ${thin(1.6)}/><path d="M21,520 c2,4 0,7 2,10" fill="none" stroke="#dccfae" stroke-width="1.6"/>` +
       `<g${anim(live, "rm-flick")} style="transform-origin:24px 514px"><path d="M24,496 C30,504 30,511 24,513 C18,511 18,504 24,496Z" fill="#e8a33a" ${thin(1.4)}/><path d="M24,503 C27,507 27,510 24,511 C21,510 21,507 24,503Z" fill="#fff3d6"/></g>`;
   }
@@ -831,7 +895,7 @@
     s += `<g data-slot="colour" data-hop="colour"><g transform="translate(${ox} ${oy}) scale(${k})">${front}</g></g>`;
     // the plushie keeping it company, tucked against its side
     const [px, pdy] = PLUSH_AT[kind] || PLUSH_AT.classic;
-    s += `<g data-slot="plush" data-hop="plush"><svg x="${px - 34}" y="${P - 34 + pdy}" width="68" height="78" viewBox="-34 -50 268 306" overflow="visible">${plushSvg(api, pl.id)}</svg></g>`;
+    s += `<g data-slot="plush" data-hop="plush"><ellipse cx="${px}" cy="${P + 57 + pdy}" rx="26" ry="4.6" fill="${SHADOW}" opacity=".22"/><svg x="${px - 34}" y="${P - 34 + pdy}" width="68" height="78" viewBox="-34 -50 268 306" overflow="visible">${plushSvg(api, pl.id)}</svg></g>`;
     const ca = coinAt(cs);
     s += shaft(lt, live) + ca(300, 594, 2) + bookStack(live);
     s += `<g data-slot="treasure" data-hop="treasure">${treasure(tr, col, 346, 590, live)}</g>`;
@@ -956,7 +1020,14 @@
       let d = "M0,430 V318";
       for (let x = 0; x <= 390; x += 6) d += ` L${x},${f1(312 - 4 * Math.abs(Math.sin((x + 3) / 10)))}`;
       let s = `<path d="${d} V430Z" fill="${COINS.gold.base}" ${S(2.6)}/>`;
-      for (let r = 0, y = 330; y < 430; r++, y += 16) for (let x = 12 + (r % 2) * 14; x < 390; x += 30) s += `<ellipse cx="${x}" cy="${y}" rx="11" ry="5" fill="${COINS.gold.fills[(r + x) % 3]}" stroke="${COINS.gold.line}" stroke-width="2"/>`;
+      // the same real heap as the room: overlapping coins of mixed sizes at angles, each with a rim
+      const cg = COINS.gold, rn = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+      for (let i = 0, y = 322; y < 436; y += 10) for (let x = 2 + rn(i++) * 14; x < 392; x += 18 + rn(i++) * 10) {
+        const yy = f1(y + rn(i++) * 6 - 3), r = 8 + rn(i++) * 6, a = f1(rn(i++) * 40 - 20), X = f1(x);
+        s += `<g transform="rotate(${a} ${X} ${yy})"><ellipse cx="${X}" cy="${yy}" rx="${f1(r)}" ry="${f1(r * .42)}" fill="${cg.fills[Math.floor(rn(i++) * 3)]}" stroke="${cg.line}" stroke-width="1.8"/>` +
+          `<ellipse cx="${X}" cy="${yy}" rx="${f1(r * .6)}" ry="${f1(r * .24)}" fill="none" stroke="${cg.line}" stroke-width="1.3" opacity=".7"/></g>`;
+      }
+      s += gem(120, 404, 1, "#7d97b5", 0) + gem(300, 418, .9, "#b85a4a", 1);
       // a couple of neat coin stacks and one big star coin, sitting on the pile
       const stack = (x, y, n) => { let t = ""; for (let i = n - 1; i >= 0; i--) t += `<ellipse cx="${x}" cy="${y - i * 7}" rx="16" ry="6" fill="${COINS.gold.fills[i % 3]}" stroke="${COINS.gold.line}" stroke-width="2"/>`; return `<path d="M${x - 16},${y} V${y - (n - 1) * 7} M${x + 16},${y} V${y - (n - 1) * 7}" stroke="${COINS.gold.line}" stroke-width="2"/>` + t; };
       s += stack(40, 392, 4) + stack(356, 404, 3) +
@@ -968,7 +1039,7 @@
       const e = t.c[t.c.length - 1], ang = Math.atan2(t.N[t.N.length - 1][3], t.N[t.N.length - 1][2]) * 180 / Math.PI;
       const tip = kind === "long" ? `<path d="M-4,-4 C8,-26 26,-24 36,-10 C28,-14 22,-10 24,-4 C34,-4 42,4 40,14 C32,6 22,6 18,10 C22,18 18,26 10,28 C10,18 2,10 -4,6Z" fill="${col.mane}" ${S(2.2)}/>`
         : kind === "feathered" ? [-46, -24, -2, 20, 42].map((a, i) => feather(0, 0, a, i % 2 ? 46 : 56, i % 2 ? col.mane : col.mem, col.dark)).join("")
-        : `<path d="M-3,0 C4,-14 16,-16 26,0 C16,16 4,14 -3,0Z" fill="${col.dark}" ${S(2.2)}/>`;
+        : `<path d="M-3,0 C5,-3 9,-10 7,-17 C17,-12 25,-6 31,0 C25,6 17,12 7,17 C9,10 5,3 -3,0Z" fill="${col.dark}" ${S(2.2)}/><path d="M4,0 H22" stroke="${col.mem}" stroke-width="1.6" stroke-linecap="round"/>`;
       return `<g id="ca-tail" style="transform-origin:352px 318px"><path d="${t.d}" fill="${col.body}" ${S(2.6)}/>${tubeBelly(t, col, .1, .95)}<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})">${tip}</g></g>`;
     }
     function paws() { if (kind === "feathered") return ""; return `<g transform="translate(110 318) scale(1.6)">${paw(0, 0, col)}</g><g transform="translate(226 320) scale(1.6)">${paw(0, 0, col)}</g>`; }
@@ -1131,7 +1202,7 @@
       `<path d="M-140,-34 C-60,-58 60,-62 140,-40 V0 H-140Z" fill="#3a2a1a" opacity=".1"/></g>` +
       `<path d="M-121,-12 C-90,-30 70,-34 127,-14 L130,0 H-125Z" fill="${col.belly}" ${S(2)}/>` +
       [-86, -58, -30, -2, 26, 54, 82].map((x) => `<path d="M${x},-27 q-3,12 0,26" fill="none" stroke="${col.scale}" stroke-width="1.6"/>`).join("");
-    s += batWing(col, [-40, -92], [6, -150], [[6, -150], [70, -132], [104, -108], [120, -84], [118, -64]]);
+    s += batWing(col, [-40, -92], [4, -140], [[4, -140], [68, -126], [104, -104], [120, -82], [118, -64]]);
     return s;
   }
   // the Wyvern's cloak wing and far wing go through batWing (above); its feet and tail stay
