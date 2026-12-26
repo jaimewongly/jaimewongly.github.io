@@ -17,6 +17,11 @@
 // Big friends of the sea come from the arcade's own Aquarium (the museum's sea-friend specimens, arcade/js/museum-
 // fish.js: the turtle, the whale, the whale shark and the fish), read like js/tieins.js does; if that file can't be
 // read, simple stand-ins of our own swim instead.
+// ROUND 2 (Jaime's notes): the glass's ribs are drawn again over every whale and sea friend outside it (so they read
+// beyond the glass); more friends (ribbons of fish, rays on the sand, more turtles, seahorses, octopuses, crabs); the
+// dome hall's fountains are now bubbler clams, the sunken Seahorse King, coral towers and glowing anemones, with
+// floodlights in its floor beaming up the glass and a sea-glass mosaic road with moss in its joints; sea grass and sand
+// ripples on the sea floor, far silhouettes of a wreck and ruins, the far reef's corals sitting clearly on their ridge.
 // Same house look as the other tracks: flat fills, the chunky brown outline, big pieces baked once (the biggest at 1x,
 // none over 2000 px). Big pieces near the camera fade out smoothly rather than popping.
 window.SEA = (() => {
@@ -144,7 +149,7 @@ window.SEA = (() => {
   const FLIPPED = new WeakMap();   // mirror copies (facing right), made the first time they're needed
   function flipped(c) { let f = FLIPPED.get(c); if (!f) { f = A.mk(c.width, c.height); const x = f.getContext("2d"); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); FLIPPED.set(c, f); } return f; }
   function swim(g, m, x, y, w, dir, rot, a) {
-    if (!m || w < 2) return;
+    if (!m || w < 2 || x + w < -10 || x - w > g.canvas.width / DPRn + 10) return;   // (off the view: skipped)
     const im = A.pick(m, w * DPRn), h = w * m[0].height / m[0].width;
     if (w < 40 || !rot) {   // small or level: no transform needed
       const a0 = g.globalAlpha; if (a != null && a < 1) g.globalAlpha = a;
@@ -506,17 +511,21 @@ window.SEA = (() => {
       g.beginPath(); g.moveTo(30, 196); g.quadraticCurveTo(100, 150, 190, 200); g.quadraticCurveTo(110, 220, 30, 196); fs(g, "#ffb0b8", 5);
     });
   }
-  function anemone() {   // an anemone: a round base, a mop of swaying tentacles (clownfish dart about it live)
+  // anemone colours: [tentacle, tentacle light, tip, base, base lines]: 0 lilac, 1 glowing sea-green, 2 glowing coral-pink
+  const ANC = [["#c9a0ff", "#e0c4ff", PINK, "#ff9a8a", CORALD], ["#5fd8c8", "#a8f4e4", "#fff3a0", "#6fb0d8", "#4a88b8"], ["#ff9fb8", "#ffd0dc", "#fff6c0", "#c98ad8", "#a06ab8"]];
+  function anemone(v) {   // an anemone: a round base, a mop of swaying tentacles (clownfish dart about it live)
+    const [tc, tl, tip, bc, bl] = ANC[v || 0];
     return bake(300, 260, (g) => { g.translate(148, 256); g.scale(0.8, 0.92); g.translate(-150, -256);
       shadow(g, 150, 252, 120, 7);
       for (let k = 0; k < 22; k++) {
         const a = -Math.PI + 0.15 + k / 21 * (Math.PI - 0.3), L = 110 + (k % 3) * 18, x = 150 + Math.cos(a) * 30, y = 190;
         g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * L * 0.6 + Math.sin(k) * 14, y + Math.sin(a) * L * 0.6, x + Math.cos(a) * L, y + Math.sin(a) * L * 0.95);
-        g.strokeStyle = O; g.lineWidth = 17; g.stroke(); g.strokeStyle = k % 2 ? "#c9a0ff" : "#e0c4ff"; g.lineWidth = 10; g.stroke();
-        circ(g, x + Math.cos(a) * L, y + Math.sin(a) * L * 0.95, 8); fs(g, PINK, 3.5);
+        g.strokeStyle = O; g.lineWidth = 17; g.stroke(); g.strokeStyle = k % 2 ? tc : tl; g.lineWidth = 10; g.stroke();
+        circ(g, x + Math.cos(a) * L, y + Math.sin(a) * L * 0.95, 8); fs(g, tip, 3.5);
       }
-      g.beginPath(); g.moveTo(80, 254); g.quadraticCurveTo(70, 190, 150, 184); g.quadraticCurveTo(230, 190, 220, 254); g.closePath(); fs(g, "#ff9a8a", 6);
-      for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(95 + k * 28, 250); g.lineTo(100 + k * 26, 200); g.strokeStyle = CORALD; g.lineWidth = 3.5; g.stroke(); }
+      g.beginPath(); g.moveTo(80, 254); g.quadraticCurveTo(70, 190, 150, 184); g.quadraticCurveTo(230, 190, 220, 254); g.closePath(); fs(g, bc, 6);
+      for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(95 + k * 28, 250); g.lineTo(100 + k * 26, 200); g.strokeStyle = bl; g.lineWidth = 3.5; g.stroke(); }
+      for (let k = 0; k < 6; k++) { circ(g, 96 + k * 22, 232 - (k % 2) * 10, 4.5); g.fillStyle = "rgba(255,255,255,.35)"; g.fill(); }
     });
   }
   // the giant clam: the bottom shell with its pearl (baked), and its lid (drawn live, opening and closing)
@@ -756,17 +765,6 @@ window.SEA = (() => {
       for (let k = 0; k < 3; k++) scallop(g, 105 + k * 45, 240, 16, CREAM, "rgba(122,78,50,.4)", null, 3, 5);
     });
   }
-  function pearlFount() {   // the pearl fountain: a great scallop shell basin, a pearl on a coral stem (jets drawn live)
-    return bake(520, 460, (g) => {
-      shadow(g, 260, 450, 230, 9);
-      g.beginPath(); g.moveTo(30, 330); g.quadraticCurveTo(260, 300, 490, 330); g.lineTo(460, 440); g.lineTo(60, 440); g.closePath(); fs(g, CORALL, 7);
-      for (let k = 0; k < 9; k++) { g.beginPath(); g.moveTo(60 + k * 50, 336); g.lineTo(80 + k * 45, 438); g.strokeStyle = CORAL; g.lineWidth = 5; g.stroke(); }
-      ell(g, 260, 330, 230, 26); fs(g, "#7fd8e8", 6);
-      rr(g, 240, 200, 40, 130, 14); fs(g, GOLD, 6);
-      scallop(g, 260, 210, 70, CREAM, CORALL, null, 5, 8);
-      circ(g, 260, 150, 46); fs(g, "#fff6fa", 6); ell(g, 246, 136, 14, 9, -0.6); g.fillStyle = "#fff"; g.fill();
-    }, 1.5);
-  }
   // the coral pinnacle's wall (the spiral ramp): tiers of reef rock with ledges, corals and sponges for the depth
   const PINC = [[["#e9b9a0", "#f6d4c0", "#cf9a80"], [PINK, YEL, ORANGE, AQUA]], [["#b9a6c8", "#d4c4e0", "#9a86ac"], [LILAC, CORAL, PINK, "#9fd8ff"]], [["#8f9cc0", "#aeb8d8", "#7280a8"], [PURP, "#6fd0e0", "#ff9fc4", "#c9a0ff"]]];
   function pinPanel(v) {
@@ -774,6 +772,16 @@ window.SEA = (() => {
     return bake(700, 1300, (g) => {
       g.fillStyle = c; g.fillRect(0, 0, 700, 1300);
       seed = 51 + v * 13;
+      // (round 2: the face is no longer flat) knobbly rock nodules with lit tops, crevices, holes and barnacles
+      for (let k = 0; k < 46; k++) {
+        const x = rnd() * 700, y = rnd() * 1300, r = 30 + rnd() * 40, sh = rnd() < 0.5;
+        bumpy(g, x, y + r * 0.4, r, r * 0.8, 6, 0.12, k + v * 50, false); g.fillStyle = sh ? l : d; g.globalAlpha = 0.55; g.fill(); g.globalAlpha = 1;
+        g.strokeStyle = "rgba(122,78,50,.22)"; g.lineWidth = 3; g.stroke();
+        if (sh) { g.beginPath(); g.arc(x, y + r * 0.4, r * 0.7, Math.PI * 1.15, Math.PI * 1.6); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 4; g.stroke(); }
+      }
+      for (let k = 0; k < 5; k++) { const x0 = 60 + k * 140 + rnd() * 40; g.beginPath(); for (let y = 0; y <= 1300; y += 40) g.lineTo(x0 + Math.sin(y * 0.02 + k) * 14 + (rnd() - 0.5) * 8, y); g.strokeStyle = d; g.lineWidth = 6; g.stroke(); g.strokeStyle = "rgba(122,78,50,.25)"; g.lineWidth = 2; g.stroke(); }
+      for (let k = 0; k < 9; k++) { const x = 40 + rnd() * 620, y = 40 + rnd() * 1220, r = 12 + rnd() * 14; ell(g, x, y, r * 1.3, r); g.fillStyle = "rgba(60,40,70,.45)"; g.fill(); g.strokeStyle = l; g.lineWidth = 4; g.stroke(); }
+      for (let k = 0; k < 7; k++) { const x = 40 + rnd() * 620, y = 40 + rnd() * 1220; for (let j = 0; j < 5; j++) { const bx = x + (j % 3) * 14 - 14, by = y + (j > 2 ? 12 : 0); circ(g, bx, by, 6); g.fillStyle = CREAM; g.fill(); g.strokeStyle = "rgba(122,78,50,.4)"; g.lineWidth = 2; g.stroke(); circ(g, bx, by, 2); g.fillStyle = d; g.fill(); } }
       for (let k = 0; k < 7; k++) {   // ledges: a lip of lighter rock with a shadow under it, then a bumpy face
         const y = 80 + k * 180 + rnd() * 40;
         g.beginPath(); g.moveTo(-10, y); for (let x = -10; x <= 720; x += 50) g.quadraticCurveTo(x + 25, y - 18 - rnd() * 14, x + 50, y + (rnd() - 0.5) * 16); g.lineTo(710, y + 40); g.lineTo(-10, y + 40); g.closePath(); g.fillStyle = d; g.fill();
@@ -787,6 +795,118 @@ window.SEA = (() => {
         }
       }
     }, 1);
+  }
+
+
+  // ---------- round 2: more friends of the sea and a richer sea floor ----------
+  // a stingray gliding low over the sand, seen from just above: a wide rounded diamond, freckles, eyes on top, a long
+  // whip of a tail with a little curl. 0 sandy and freckled, 1 blue-spotted
+  const RAYC = [["#d8c49a", "#efe0bc", "#b89c6e", "#a98a5a"], ["#7fa8d8", "#b4d0f0", "#5a86bf", "#3fd0ff"]];
+  function ray(v) {
+    const [c, l, d, sp] = RAYC[v];
+    return bake(460, 280, (g) => {
+      g.beginPath(); g.moveTo(330, 150); g.quadraticCurveTo(400, 150, 452, 120); g.quadraticCurveTo(440, 140, 452, 160); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = d; g.lineWidth = 4; g.stroke();
+      const body = () => { g.beginPath(); g.moveTo(40, 150); g.quadraticCurveTo(70, 70, 170, 40); g.quadraticCurveTo(250, 18, 300, 70); g.quadraticCurveTo(360, 120, 344, 150); g.quadraticCurveTo(360, 184, 300, 230); g.quadraticCurveTo(250, 282, 170, 260); g.quadraticCurveTo(70, 230, 40, 150); g.closePath(); };
+      body(); fs(g, c, 7);
+      g.save(); body(); g.clip();
+      ell(g, 200, 150, 120, 70); g.fillStyle = l; g.fill();
+      for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(120 + k * 34, 70 + Math.abs(k - 2.5) * 10); g.quadraticCurveTo(110 + k * 34, 150, 120 + k * 34, 230 - Math.abs(k - 2.5) * 10); g.strokeStyle = "rgba(122,78,50,.14)"; g.lineWidth = 4; g.stroke(); }
+      seed = 71 + v; for (let k = 0; k < 22; k++) { const a = rnd() * TAU, r = rnd(); circ(g, 200 + Math.cos(a) * r * 140, 150 + Math.sin(a) * r * 90, 5 + rnd() * 6); g.fillStyle = sp; g.fill(); }
+      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      for (const y of [124, 176]) { ell(g, 126, y, 16, 12); fs(g, l, 4); ell(g, 122, y, 6, 8); g.fillStyle = O; g.fill(); circ(g, 120, y - 3, 2.2); g.fillStyle = "#fff"; g.fill(); }
+      ell(g, 96, 150, 10, 6); g.fillStyle = "#ffb0c0"; g.fill();
+    }, 1);
+  }
+  // a coral tower: a tall knobbly column of reef rock grown all over with plate corals, brain corals, tube sponges and
+  // branching tips, a sea star on it, sea grass round its foot
+  function coralTower(v) {
+    const [c, l, d] = PINC[v % 3][0], cs = PINC[v % 3][1];
+    return bake(520, 1200, (g) => {
+      shadow(g, 260, 1190, 210, 9);
+      const col = () => { g.beginPath(); g.moveTo(90, 1192); g.quadraticCurveTo(120, 900, 150, 700); g.quadraticCurveTo(170, 420, 200, 230); g.quadraticCurveTo(260, 180, 320, 230); g.quadraticCurveTo(350, 420, 370, 700); g.quadraticCurveTo(400, 900, 430, 1192); g.closePath(); };
+      col(); fs(g, c, 8);
+      g.save(); col(); g.clip();
+      seed = 23 + v;
+      for (let y = 300; y < 1190; y += 90) { g.beginPath(); g.moveTo(60, y); for (let x = 60; x <= 460; x += 40) g.quadraticCurveTo(x + 20, y - 12 - rnd() * 10, x + 40, y + (rnd() - 0.5) * 10); g.strokeStyle = l; g.lineWidth = 8; g.stroke(); g.strokeStyle = d; g.lineWidth = 3; g.stroke(); }
+      for (let k = 0; k < 26; k++) { circ(g, 120 + rnd() * 280, 260 + rnd() * 920, 6 + rnd() * 9); g.fillStyle = d; g.fill(); }
+      ell(g, 220, 600, 26, 300); g.fillStyle = "rgba(255,255,255,.14)"; g.fill();
+      g.restore();
+      // plate corals jutting out either side, brain corals and sponges on the ledges
+      for (const [x, y, w, sd] of [[130, 1000, 110, -1], [390, 880, 110, 1], [150, 720, 100, -1], [370, 560, 100, 1], [185, 420, 90, -1], [340, 330, 80, 1]]) {
+        const cc = cs[(x + y) % 4];
+        g.beginPath(); g.ellipse(x + sd * w * 0.3, y, w * 0.6, 22, sd * 0.12, 0, TAU); fs(g, cc, 6);
+        g.beginPath(); g.ellipse(x + sd * w * 0.3, y - 5, w * 0.45, 10, sd * 0.12, Math.PI, TAU); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 4; g.stroke();
+        for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x + sd * w * 0.3 + k * w * 0.1, y + 4); g.lineTo(x + sd * w * 0.3 + k * w * 0.18, y + 18); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 3; g.stroke(); }
+      }
+      for (const [x, y, r, k] of [[250, 1130, 60, 0], [330, 1060, 44, 1], [200, 820, 46, 2], [300, 660, 40, 0], [240, 480, 38, 1]]) {
+        const cc = cs[(k + 1) % 4];
+        if (k === 0) { bumpy(g, x, y, r, r * 0.9, 6, 0.1, x, true); fs(g, cc, 5); g.save(); bumpy(g, x, y, r, r * 0.9, 6, 0.1, x, true); g.clip(); for (let j = 0; j < 4; j++) { g.beginPath(); for (let xx = x - r; xx <= x + r; xx += 6) g.lineTo(xx, y - r * 0.75 + j * r * 0.2 + Math.sin(xx * 0.2 + j) * 3); g.strokeStyle = "rgba(122,78,50,.3)"; g.lineWidth = 3; g.stroke(); } g.restore(); }
+        else if (k === 1) { for (let b = 0; b < 3; b++) { rr(g, x - r * 0.6 + b * r * 0.42, y - r * (1.1 + b * 0.25), r * 0.36, r * (1.1 + b * 0.25), r * 0.16); fs(g, cc, 5); ell(g, x - r * 0.42 + b * r * 0.42, y - r * (1.05 + b * 0.25), r * 0.12, r * 0.06); g.fillStyle = O; g.fill(); } }
+        else { for (let b = -1; b <= 1; b++) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + b * r * 0.8, y - r * 0.7, x + b * r * 0.6, y - r * 1.4); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = cc; g.lineWidth = 8; g.stroke(); circ(g, x + b * r * 0.6, y - r * 1.4, 7); fs(g, CREAM, 3); } }
+      }
+      // the top: a crown of branching coral
+      const br = (x, y, a, L, w, dd) => { const ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.strokeStyle = O; g.lineWidth = w + 8; g.stroke(); g.strokeStyle = cs[0]; g.lineWidth = w; g.stroke(); if (dd > 0) { br(ex, ey, a - 0.5, L * 0.72, w * 0.75, dd - 1); br(ex, ey, a + 0.45, L * 0.7, w * 0.75, dd - 1); } else { circ(g, ex, ey, w * 0.6); fs(g, CREAM, 3.5); } };
+      br(260, 240, -Math.PI / 2, 70, 26, 3); br(215, 250, -Math.PI / 2 - 0.6, 50, 20, 2); br(305, 250, -Math.PI / 2 + 0.6, 50, 20, 2);
+      // a sea star, and sea grass round the foot
+      g.save(); g.translate(330, 760); g.rotate(0.3); g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 14 : 34; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); fs(g, ORANGE, 5); circ(g, 0, 0, 5); g.fillStyle = YEL; g.fill(); g.restore();
+      for (let k = 0; k < 9; k++) { const x = 70 + k * 48; g.beginPath(); g.moveTo(x, 1192); g.quadraticCurveTo(x - 16, 1130, x + 6 + (k % 3 - 1) * 14, 1070 - (k % 2) * 40); g.strokeStyle = O; g.lineWidth = 11; g.stroke(); g.strokeStyle = k % 2 ? KELP : KELPL; g.lineWidth = 5; g.stroke(); }
+    }, 0.8);
+  }
+  // the sunken statue: the old Seahorse King in sea-green stone on a carved plinth, a gold crown still on, barnacles,
+  // corals and a crack or two; kelp at its foot
+  function statue() {
+    return bake(700, 1300, (g) => {
+      shadow(g, 350, 1290, 300, 10);
+      const ST = "#c6dcd2", STD = "#98b8ac", STL = "#e2f0ea";
+      // the plinth: three stepped blocks, a carved wave band, cracks and moss
+      for (const [y, w, hh] of [[1200, 600, 90], [1110, 500, 100], [1030, 420, 86]]) { rr(g, 350 - w / 2, y, w, hh, 10); fs(g, ST, 7); g.beginPath(); g.moveTo(350 - w / 2 + 14, y + 12); g.lineTo(350 + w / 2 - 14, y + 12); g.strokeStyle = STL; g.lineWidth = 5; g.stroke(); }
+      g.save(); rr(g, 100, 1110, 500, 100, 10); g.clip(); g.beginPath(); g.moveTo(100, 1170); for (let k = 0; k < 10; k++) { const x = 100 + k * 50; g.quadraticCurveTo(x + 12, 1130, x + 25, 1150); g.quadraticCurveTo(x + 38, 1172, x + 50, 1150); } g.strokeStyle = STD; g.lineWidth = 7; g.stroke(); g.restore();
+      g.beginPath(); g.moveTo(180, 1200); g.lineTo(200, 1232); g.lineTo(190, 1260); g.lineTo(214, 1290); g.strokeStyle = STD; g.lineWidth = 5; g.stroke();
+      for (const [x, y] of [[90, 1200], [130, 1206], [560, 1204], [610, 1200], [400, 1032], [440, 1030]]) { ell(g, x, y, 22, 9); g.fillStyle = KELP; g.fill(); }
+      // the seahorse: curled tail on the plinth, his belly ridges carved, a proud snout
+      g.lineJoin = "round"; g.lineCap = "round";
+      g.beginPath(); g.moveTo(380, 1030); g.quadraticCurveTo(470, 1020, 470, 950); g.quadraticCurveTo(470, 890, 410, 900); g.quadraticCurveTo(372, 910, 386, 950); g.strokeStyle = O; g.lineWidth = 56; g.stroke(); g.strokeStyle = ST; g.lineWidth = 42; g.stroke();
+      const bodyP = () => { g.beginPath(); g.moveTo(330, 260); g.quadraticCurveTo(470, 300, 450, 520); g.quadraticCurveTo(440, 760, 390, 960); g.quadraticCurveTo(330, 850, 300, 700); g.quadraticCurveTo(270, 560, 290, 430); g.quadraticCurveTo(240, 360, 330, 260); g.closePath(); };
+      bodyP(); fs(g, ST, 9);
+      g.save(); bodyP(); g.clip();
+      for (let k = 0; k < 11; k++) { const y = 380 + k * 52; g.beginPath(); g.moveTo(280, y); g.quadraticCurveTo(380, y + 22, 470, y - 6); g.strokeStyle = STD; g.lineWidth = 6; g.stroke(); }
+      ell(g, 330, 500, 26, 200); g.fillStyle = "rgba(255,255,255,.22)"; g.fill();
+      g.beginPath(); g.moveTo(420, 560); g.lineTo(400, 610); g.lineTo(420, 650); g.lineTo(402, 700); g.strokeStyle = "#7f9f94"; g.lineWidth = 5; g.stroke();
+      g.restore();
+      // the back fin, a frill
+      g.beginPath(); g.moveTo(448, 430); g.quadraticCurveTo(540, 460, 520, 560); g.quadraticCurveTo(480, 540, 446, 560); g.closePath(); fs(g, STL, 6);
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(452, 450 + k * 26); g.lineTo(510 - k * 4, 480 + k * 22); g.strokeStyle = STD; g.lineWidth = 4; g.stroke(); }
+      // the head and snout
+      circ(g, 330, 220, 92); fs(g, ST, 9);
+      g.beginPath(); g.moveTo(250, 190); g.lineTo(120, 214); g.quadraticCurveTo(104, 236, 122, 254); g.lineTo(256, 252); g.closePath(); fs(g, ST, 8);
+      rr(g, 104, 206, 30, 54, 12); fs(g, STD, 6);
+      ell(g, 322, 206, 16, 20); fs(g, STL, 5); ell(g, 318, 208, 7, 11); g.fillStyle = "#5f7f76"; g.fill();
+      g.beginPath(); g.arc(330, 210, 40, 1.9, 2.7); g.strokeStyle = STD; g.lineWidth = 5; g.stroke();
+      // his gold crown, still shining
+      g.beginPath(); g.moveTo(262, 140); g.lineTo(270, 70); g.lineTo(300, 110); g.lineTo(330, 52); g.lineTo(360, 110); g.lineTo(390, 70); g.lineTo(398, 140); g.closePath(); fs(g, GOLD, 7);
+      rr(g, 256, 128, 148, 26, 8); fs(g, GOLDD, 5);
+      for (const [x, y, cc] of [[270, 72, "#ff5f7e"], [330, 54, "#5fd0ff"], [390, 72, "#7fe08a"]]) { circ(g, x, y, 10); fs(g, cc, 4); }
+      circ(g, 330, 141, 8); fs(g, "#ff5f7e", 3);
+      g.beginPath(); g.moveTo(280, 98); g.lineTo(290, 120); g.strokeStyle = GOLDL; g.lineWidth = 5; g.stroke();
+      // barnacles, corals and anemones grown on him
+      for (const [x, y, r, cc] of [[300, 330, 14, CREAM], [430, 640, 12, CREAM], [380, 820, 10, CREAM], [300, 610, 26, PINK], [440, 800, 24, ORANGE], [390, 300, 18, LILAC]]) { if (cc === CREAM) { circ(g, x, y, r); fs(g, cc, 4); circ(g, x, y, r * 0.4); g.fillStyle = STD; g.fill(); } else { bumpy(g, x, y, r * 1.4, r * 1.3, 5, 0.14, x, true); fs(g, cc, 5); } }
+      // kelp at his foot
+      for (let k = 0; k < 6; k++) { const x = 120 + k * 92; g.beginPath(); g.moveTo(x, 1290); g.quadraticCurveTo(x - 26, 1180, x + 8, 1050 - (k % 2) * 80); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = k % 2 ? KELP : KELPD; g.lineWidth = 7; g.stroke();
+        for (let j = 0; j < 3; j++) { const y = 1230 - j * 60 - (k % 2) * 20; ell(g, x + (j % 2 ? 16 : -16), y, 16, 7, j % 2 ? -0.5 : 0.5); fs(g, KELPL, 3); } }
+    },0.8);
+  }
+  // sea grass: a tuft of long ribbon blades, two greens, a pebble or a little shell at its foot
+  function grass(v) {
+    return bake(300, 260, (g) => {
+      shadow(g, 150, 254, 110, 6);
+      seed = 5 + v * 7;
+      for (let k = 0; k < 11; k++) {
+        const x = 50 + k * 20 + (rnd() - 0.5) * 10, h = 120 + rnd() * 110, lean = (k - 5) * 7 + (rnd() - 0.5) * 30;
+        g.beginPath(); g.moveTo(x - 5, 256); g.quadraticCurveTo(x + lean * 0.3 - 8, 256 - h * 0.6, x + lean, 256 - h); g.quadraticCurveTo(x + lean * 0.3 + 6, 256 - h * 0.55, x + 6, 256); g.closePath();
+        fs(g, [KELP, "#69b34e", KELPL, "#8fcf6a"][(k + v) % 4], 3.5);
+      }
+      for (const [x, cc] of [[70, ROCKL], [230, v ? CORALL : PINK]]) { ell(g, x, 250, 18, 10); fs(g, cc, 3.5); }
+    }, 1.25);
   }
 
   // ---------- the backdrops (baked to the screen, like the other tracks' skies) ----------
@@ -816,20 +936,51 @@ window.SEA = (() => {
     const far = layer(farTop, "#3b8fbc", "rgba(40,90,140,.35)", (c) => {
       for (let k = 0; k < 12; k++) { const x = (k + 0.3) * w / 12, y = farTop(x); c.beginPath(); c.moveTo(x, y + 4); c.quadraticCurveTo(x - 14, y - h * 0.12, x + 4, y - h * 0.2); c.strokeStyle = "rgba(50,110,160,.7)"; c.lineWidth = 5; c.stroke(); }
     });
+    {   // far off in the blue (round 2): the silhouettes of an old wreck, sunken ruins and a rock arch on the far reef
+      const fc = far.getContext("2d"); fc.setTransform(DPR, 0, 0, DPR, 0, 0); fc.lineJoin = "round"; fc.lineCap = "round";
+      const FC = "#3b8fbc", FL = "rgba(120,190,220,.45)";
+      const shipAt = (x) => { const y = farTop(x) + h * 0.04, s2 = h * 0.1; fc.save(); fc.translate(x, y); fc.rotate(-0.1);
+        fc.beginPath(); fc.moveTo(-s2 * 1.6, -s2 * 0.5); fc.lineTo(s2 * 1.5, -s2 * 0.6); fc.quadraticCurveTo(s2 * 1.3, s2 * 0.2, s2 * 0.9, s2 * 0.4); fc.lineTo(-s2 * 1.0, s2 * 0.4); fc.quadraticCurveTo(-s2 * 1.5, 0, -s2 * 1.6, -s2 * 0.5); fc.closePath(); fc.fillStyle = FC; fc.fill(); fc.strokeStyle = FL; fc.lineWidth = 1.5; fc.stroke();
+        fc.fillRect(-s2 * 0.5, -s2 * 2.2, s2 * 0.12, s2 * 1.7); fc.fillRect(s2 * 0.5, -s2 * 1.5, s2 * 0.1, s2 * 1.0);
+        fc.beginPath(); fc.moveTo(-s2 * 0.4, -s2 * 2.0); fc.quadraticCurveTo(s2 * 0.3, -s2 * 1.6, s2 * 0.1, -s2 * 0.9); fc.lineTo(-s2 * 0.4, -s2 * 1.1); fc.closePath(); fc.fill(); fc.stroke();
+        fc.restore(); };
+      const ruinAt = (x) => { const y = farTop(x) + h * 0.03, s2 = h * 0.08; fc.fillStyle = FC; fc.strokeStyle = FL; fc.lineWidth = 1.5;
+        for (const dx of [-1.6, -0.6, 0.6, 1.6]) { const tall = dx === 1.6 ? 1.1 : 2; fc.beginPath(); fc.rect(x + dx * s2 - s2 * 0.2, y - s2 * tall, s2 * 0.4, s2 * tall); fc.fill(); fc.stroke(); }
+        fc.beginPath(); fc.rect(x - s2 * 1.95, y - s2 * 2.25, s2 * 2.9, s2 * 0.3); fc.fill(); fc.stroke();
+        fc.beginPath(); fc.moveTo(x - s2 * 1.2, y - s2 * 2.25); fc.lineTo(x - s2 * 0.5, y - s2 * 2.9); fc.lineTo(x + s2 * 0.4, y - s2 * 2.25); fc.closePath(); fc.fill(); fc.stroke(); };
+      const archAt = (x) => { const y = farTop(x) + h * 0.05, s2 = h * 0.12; fc.beginPath(); fc.moveTo(x - s2 * 1.2, y); fc.quadraticCurveTo(x - s2 * 1.3, y - s2 * 1.8, x, y - s2 * 1.9); fc.quadraticCurveTo(x + s2 * 1.3, y - s2 * 1.8, x + s2 * 1.2, y);
+        fc.lineTo(x + s2 * 0.6, y); fc.quadraticCurveTo(x + s2 * 0.6, y - s2 * 1.2, x, y - s2 * 1.25); fc.quadraticCurveTo(x - s2 * 0.6, y - s2 * 1.2, x - s2 * 0.6, y); fc.closePath(); fc.fillStyle = FC; fc.fill(); fc.strokeStyle = FL; fc.lineWidth = 1.5; fc.stroke(); };
+      shipAt(w * 0.27); ruinAt(w * 0.68); archAt(w * 0.48); ruinAt(w * 0.1); archAt(w * 0.88);
+    }
     // mid: coral heads and fans, muted by the water (the depth ladder)
     const midTop = (x) => h * 0.76 - (Math.sin(x / w * TAU * 4 + 1.2) * 0.5 + 0.5) * h * 0.1;
     const mid = A.bake(w * DPR, h * DPR, (c) => {
+      // (round 2: every coral sits clearly ON the reef's ridge, outlined, and the ridge has a rim and texture of its own,
+      // so nothing seems to float; the old lilac fan wedges, which read as stray quarter-circles, are now lacy sea fans)
       c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
-      c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 4) c.lineTo(x, midTop(x)); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = "#58a8c4"; c.fill();
-      const cols = ["#8fa8d8", "#c49ac8", "#a8b8a0", "#d4a8a8", "#90c0c8"];
-      for (let x = 10; x < w; x += 30 + rnd() * 40) {
-        const y = midTop(x) + 4, s = h * (0.05 + rnd() * 0.07), k = (rnd() * 4) | 0, col = cols[(rnd() * 5) | 0];
-        c.fillStyle = col; c.strokeStyle = "rgba(40,80,110,.5)"; c.lineWidth = 1.6;
-        if (k === 0) { c.beginPath(); c.ellipse(x, y, s * 1.1, s * 0.8, 0, Math.PI, 0); c.fill(); c.stroke(); }
-        else if (k === 1) { for (let b = -2; b <= 2; b++) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + b * s * 0.3, y - s, x + b * s * 0.5, y - s * 1.6); c.strokeStyle = col; c.lineWidth = s * 0.22; c.stroke(); } }
-        else if (k === 2) { c.beginPath(); c.moveTo(x, y); for (let a = -2.6; a <= -0.5; a += 0.35) c.lineTo(x + Math.cos(a) * s * 1.5, y + Math.sin(a) * s * 1.7); c.closePath(); c.fill(); c.stroke(); }
-        else { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - s * 0.4, y - s, x + s * 0.2, y - s * 2.2); c.strokeStyle = "#5f9a7a"; c.lineWidth = s * 0.18; c.stroke(); }
+      const items = [];
+      for (let x = 10; x < w; x += 26 + rnd() * 34) items.push([x, h * (0.05 + rnd() * 0.07), (rnd() * 5) | 0, (rnd() * 5) | 0]);
+      const cols = ["#8fa8d8", "#c49ac8", "#a8b8a0", "#d4a8a8", "#90c0c8"], ln = "rgba(40,80,110,.55)";
+      for (const [x, s2, k, ci] of items) {   // behind the ridge's rim: the corals' bodies, their feet tucked into the ridge
+        const y = midTop(x) + s2 * 0.15, col = cols[ci];
+        c.fillStyle = col; c.strokeStyle = ln; c.lineWidth = 1.6;
+        if (k === 0) { c.beginPath(); c.ellipse(x, y, s2 * 1.1, s2 * 0.85, 0, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.ellipse(x, y, s2 * 0.7, s2 * 0.5, 0, Math.PI * 1.1, Math.PI * 1.9); c.strokeStyle = "rgba(40,80,110,.3)"; c.stroke(); }
+        else if (k === 1) { for (let b = -2; b <= 2; b++) { c.beginPath(); c.moveTo(x + b * 2, y); c.quadraticCurveTo(x + b * s2 * 0.3, y - s2, x + b * s2 * 0.5, y - s2 * 1.6); c.strokeStyle = ln; c.lineWidth = s2 * 0.22 + 2; c.stroke(); c.strokeStyle = col; c.lineWidth = s2 * 0.22; c.stroke(); } }
+        else if (k === 2) {   // a lacy sea fan on a little stem
+          c.strokeStyle = col; c.lineWidth = Math.max(1.2, s2 * 0.08);
+          for (let b = 0; b < 7; b++) { const a = -Math.PI + 0.4 + b / 6 * (Math.PI - 0.8); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * s2 * 1.4, y - s2 * 0.3 + Math.sin(a) * s2 * 1.5); c.stroke(); }
+          for (const r of [0.6, 1.0, 1.35]) { c.beginPath(); for (let b = 0; b < 7; b++) { const a = -Math.PI + 0.4 + b / 6 * (Math.PI - 0.8), px2 = x + Math.cos(a) * s2 * r, py2 = y - s2 * 0.3 * r / 1.4 + Math.sin(a) * s2 * r * 1.07; b ? c.lineTo(px2, py2) : c.moveTo(px2, py2); } c.stroke(); }
+        } else if (k === 3) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - s2 * 0.4, y - s2, x + s2 * 0.2, y - s2 * 2.2); c.strokeStyle = "#5f9a7a"; c.lineWidth = s2 * 0.18; c.stroke(); }
+        else { for (let b = 0; b < 3; b++) { c.beginPath(); c.rect(x - s2 * 0.5 + b * s2 * 0.36, y - s2 * (0.8 + b * 0.25), s2 * 0.28, s2 * (0.8 + b * 0.25)); c.fillStyle = col; c.fill(); c.strokeStyle = ln; c.lineWidth = 1.4; c.stroke(); } }
       }
+      // the ridge itself, over the corals' feet: a sandy reef bank with a rim, darker below, pebbles and holes
+      c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 4) c.lineTo(x, midTop(x)); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = "#5ca6bd"; c.fill();
+      c.save(); c.clip();
+      c.fillStyle = "#4f98b2"; for (let x = 0; x < w; x += 4) c.fillRect(x, midTop(x) + h * 0.05, 4, h);
+      for (let k = 0; k < 60; k++) { const x = rnd() * w, y = midTop(x) + h * (0.02 + rnd() * 0.08); c.beginPath(); c.ellipse(x, y, 3 + rnd() * 5, 2 + rnd() * 2, 0, 0, TAU); c.fillStyle = k % 2 ? "#4a8faa" : "#78b8c8"; c.fill(); }
+      c.restore();
+      c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, midTop(x)); c.strokeStyle = "#88c4d0"; c.lineWidth = 3; c.stroke();
+      c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, midTop(x) - 1.5); c.strokeStyle = "rgba(40,80,110,.5)"; c.lineWidth = 1.4; c.stroke();
     }, 1);
     // near: a sandy rise with bright little corals and sea grass
     const nearTop = (x) => h * 0.9 + Math.sin(x / w * TAU * 5 + 2) * h * 0.03 + Math.sin(x / w * TAU * 13) * h * 0.01;
@@ -844,7 +995,7 @@ window.SEA = (() => {
       else if (k === 1) { for (let b = -1; b <= 1; b++) { nc.beginPath(); nc.moveTo(x + b * 3, y); nc.quadraticCurveTo(x + b * s * 0.6, y - s, x + b * s * 0.4, y - s * 2); nc.strokeStyle = O; nc.lineWidth = 4; nc.stroke(); nc.strokeStyle = KELP; nc.lineWidth = 2; nc.stroke(); } }
       else { nc.beginPath(); nc.moveTo(x - s, y); nc.lineTo(x, y - s * 1.6); nc.lineTo(x + s, y); nc.closePath(); nc.fillStyle = [ORANGE, "#9fd8ff", PINK][(rnd() * 3) | 0]; nc.fill(); nc.stroke(); }
     }
-    const seaLayers = [crop(far, span(farTop, -1) - h * 0.22, h), crop(mid, span(midTop, -1) - h * 0.2, h), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
+    const seaLayers = [crop(far, span(farTop, -1) - h * 0.3, h), crop(mid, span(midTop, -1) - h * 0.3, h), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
     // the water's surface far overhead: a bright wavy band with light patches (scrolled live)
     const sw = Math.round(W * 1.2), shh = Math.round(H * 0.16);
     const surf = A.bake(sw * DPR, shh * DPR, (c) => {
@@ -887,7 +1038,7 @@ window.SEA = (() => {
     if (SUB.v < 0.001) SUB.v = 0; if (SUB.v > 0.999) SUB.v = 1;
   }
   function drawSky(g, W, H, horizon, skyX, t, DPR) {
-    now = performance.now() / 1000; DPRn = DPR;
+    now = performance.now() / 1000; DPRn = DPR; RIBS.length = 0; ribN = 0;
     if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
     ease();
     const u = SUB.v;
@@ -1019,6 +1170,7 @@ window.SEA = (() => {
     if (far > 0.02 && fm) swim(g, fm, 0, 0, w, dir, rot, a * far);
     g.restore();
     if (puff && BUB) bubbles(g, x - dir * w * 0.12, y - w * 0.3, w * 0.05, t * 0.6, 0.3, 6, w * 0.5, a * (1 - far));
+    overRibs(g, x - w * 0.62, y - w * 0.5, x + w * 0.62, y + w * 0.42);   // the far glass's ribs over her: she's outside
   }
   function drawHaze(g, W, H, horizon) {
     if (!sky) return;
@@ -1036,7 +1188,8 @@ window.SEA = (() => {
   const fogSet = (cols) => { const out = []; for (let a = 0; a < 2; a++) { out.push([]); for (let d = 0; d < 10; d++) out[a].push(cols.map((c) => rgb(mix(hex(c), FOG[a], Math.min(0.85, d / 9 * 0.9))))); } return out; };
   const SEABED = fogSet(["#ecdca8", "#e3d29c"]), FLOOR = fogSet(["#8fd6cf", "#86cec7"]), DFLOOR = fogSet(["#f2e8cc", "#eadfc0"]), TROAD = fogSet(["#d2dde0", "#c8d4d8"]),
     TKERB = fogSet(["#ff8a7a", "#fffaf3"]), SILL = fogSet(["#e8f8f8", "#bfe0e4"]), TPAINT = fogSet(["#fffaf3", "#fffaf3"]), DAPPLE = fogSet(["#f6f0c8", "#b8d8dc"]), INLAY = fogSet([GOLD, GOLDD]),
-    GROUT = fogSet(["#66aea6", "#60a8a0"]), INSET = fogSet([CORALL, CREAM]), ROSE = fogSet(["#ffb8a8", "#f4a898"]), DTILE = fogSet(["#cdeee4", "#c4e8dd"]);
+    GROUT = fogSet(["#66aea6", "#60a8a0"]), MOSSG = fogSet(["#7fb46e", "#9fcb78"]), RIPPLE = fogSet(["#d8c48e", "#f8ecc4"]),
+    MTILE = fogSet(["#d4eee8", "#eeeedc", "#c6e6ea", "#e0e0ee"]), MJOINT = fogSet(["#8cb49c", "#8fbf7a"]), INSET = fogSet([CORALL, CREAM]), ROSE = fogSet(["#ffb8a8", "#f4a898"]), DTILE = fogSet(["#cdeee4", "#c4e8dd"]);
   const DRINGS = [6.7, 5.6, 4.7, 3.6, 2.4];
   const PSAND = ["#f6e2b0", "#f0daa4"], PAVE = ["#f3e6cc", "#ecdcbe"], ROAD = ["#dcd2c8", "#d3c8bd"], KERB = ["#ff8a7a", "#fffaf3"], PAINT = "#fffaf3",
     SEA = ["#3fb5d8", "#38acd0"], FOAM = "#e6fbf8", VERGE = "#f2a6a0";
@@ -1046,6 +1199,30 @@ window.SEA = (() => {
     g.moveTo(x1 - w1 * b, y1); g.lineTo(x1 - w1 * a, y1); g.lineTo(x2 - w2 * a, y2); g.lineTo(x2 - w2 * b, y2); g.closePath();
     g.moveTo(x1 + w1 * b, y1); g.lineTo(x1 + w1 * a, y1); g.lineTo(x2 + w2 * a, y2); g.lineTo(x2 + w2 * b, y2); g.closePath();
     g.fill();
+  }
+  function strip(g, x1, y1, w1, x2, y2, w2, a, b, col) { poly(g, x1 + w1 * a, y1, x1 + w1 * b, y1, x2 + w2 * b, y2, x2 + w2 * a, y2, col); }
+  // THE DOME HALL'S MOSAIC ROAD (round 2, Jaime's fancy roads): sea-glass tiles in four soft colours, every row shifted
+  // half a tile, green algae and moss in the joints, a tuft of moss here and there where the joints meet
+  function mosaic(g, i, a, d, x1, y1, w1, x2, y2, w2) {
+    const hgt = y1 - y2;
+    poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, MTILE[a][d][i % 2 ? 1 : 0]);
+    if (d >= 5 || hgt < 0.9) return;
+    const tw = 1 / 6, off = i % 2 ? tw / 2 : 0;
+    const q = (u0, u1) => { g.moveTo(x1 + w1 * u0, y1); g.lineTo(x1 + w1 * u1, y1); g.lineTo(x2 + w2 * u1, y2); g.lineTo(x2 + w2 * u0, y2); g.closePath(); };
+    if (d < 3) for (let c = 2; c < 4; c++) {   // a few tiles in the other two colours (one fill per colour)
+      g.beginPath(); let any = false;
+      for (let u = -1 - off, n = 0; u < 1; u += tw, n++) if ((i * 7 + n * 13) % 9 === c) { q(Math.max(-1, u), Math.min(1, u + tw)); any = true; }
+      if (any) { g.fillStyle = MTILE[a][d][c]; g.fill(); }
+    }
+    const jw = Math.max(0.012, 0.7 / Math.max(1, w1)), jh = Math.max(0.7, hgt * 0.14);
+    g.beginPath(); g.moveTo(x1 - w1, y1); g.lineTo(x1 + w1, y1); g.lineTo(x1 + w1, y1 - jh); g.lineTo(x1 - w1, y1 - jh); g.closePath();
+    if (hgt > 1.6) for (let u = -1 - off + tw; u < 1; u += tw) if (u > -1) q(u - jw, u + jw);
+    g.fillStyle = MJOINT[a][d][0]; g.fill();
+    if (d < 2 && hgt > 3) {   // tufts of moss where the joints meet
+      g.beginPath(); let any = false;
+      for (let u = -1 - off + tw, n = 0; u < 1; u += tw, n++) if (u > -1 && (i * 5 + n * 3) % 7 === 0) { const mw = jw * 3.2; g.moveTo(x1 + w1 * (u - mw), y1); g.lineTo(x1 + w1 * (u + mw), y1); g.lineTo(x1 + w1 * (u + mw * 0.5), y1 - jh * 2.2); g.lineTo(x1 + w1 * (u - mw * 0.5), y1 - jh * 2.2); g.closePath(); any = true; }
+      if (any) { g.fillStyle = MOSSG[a][d][1]; g.fill(); }
+    }
   }
   function band(g, x1, y1, w1, x2, y2, w2, side, a, b, col) {
     g.fillStyle = col; g.beginPath();
@@ -1059,6 +1236,9 @@ window.SEA = (() => {
     if (s.tube) {
       const d = distStep(p1.scale), a = s.alt > 0.5 ? 1 : 0, gw = TW * s.domeR;
       g.fillStyle = SEABED[a][d][k5]; g.fillRect(0, y2, W, y1 - y2);
+      if (d < 3 && i % 2 === 0 && y1 - y2 >= 1) for (let k = 0; k < 2; k++) {   // ripples in the sand beyond the glass
+        const u = gw + 0.5 + k * 1.1 + 0.3 * Math.sin(i * 0.19 + k * 1.7); pair(g, x1, y1, w1, x2, y2, w2, u, u + 0.1, RIPPLE[a][d][(i >> 1) % 2]);
+      }
       if (y1 - y2 < 3) {   // far off (a sliver of a piece): just the floor (its pale edge is the glass's foot) and the road
         const fl = (z === "dome" ? DFLOOR : FLOOR)[a][d][k5], e = gw + 0.07;
         poly(g, x1 - w1 * e, y1, x1 + w1 * e, y1, x2 + w2 * e, y2, x2 - w2 * e, y2, SILL[a][d][k5]);
@@ -1073,7 +1253,7 @@ window.SEA = (() => {
       const dome = z === "dome";
       pair(g, x1, y1, w1, x2, y2, w2, 1.11, gw, (dome ? DFLOOR : FLOOR)[a][d][k5]);
       if (d < 5 && !dome) {   // the walkway's sea-glass tiles: a joint every few pieces, a little shell or star inlaid now and then
-        if (i % 4 === 0) { const jh = Math.max(0.8, (y1 - y2) * 0.22); poly(g, x1 - w1 * gw, y1, x1 - w1 * 1.11, y1, x1 - w1 * 1.11, y1 - jh, x1 - w1 * gw, y1 - jh, GROUT[a][d][0]); poly(g, x1 + w1 * 1.11, y1, x1 + w1 * gw, y1, x1 + w1 * gw, y1 - jh, x1 + w1 * 1.11, y1 - jh, GROUT[a][d][0]); }
+        if (i % 4 === 0) { const jh = Math.max(0.8, (y1 - y2) * 0.22), jc = (i % 12 === 0 ? MOSSG : GROUT)[a][d][0]; poly(g, x1 - w1 * gw, y1, x1 - w1 * 1.11, y1, x1 - w1 * 1.11, y1 - jh, x1 - w1 * gw, y1 - jh, jc); poly(g, x1 + w1 * 1.11, y1, x1 + w1 * gw, y1, x1 + w1 * gw, y1 - jh, x1 + w1 * 1.11, y1 - jh, jc); }
         if (i % 5 === 2 && y1 - y2 > 1.5) { const u = 1.3 + mod(i * 0.618, 1) * (gw - 1.6); band(g, x1, y1, w1, x2, y2, w2, (i % 2) * 2 - 1, u, u + 0.16, INSET[a][d][(i >> 1) % 2]); }
       }
       if (dome && s.du != null) {   // the gold rings inlaid in the dome hall's floor
@@ -1087,10 +1267,13 @@ window.SEA = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, gw + 0.07, gw + 0.07 + o * 1.4, O);
       pair(g, x1, y1, w1, x2, y2, w2, 1, 1.11, TKERB[a][d][Math.floor(i / 2) % 2]);
       pair(g, x1, y1, w1, x2, y2, w2, 1.11, 1.11 + o, O);
-      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, TROAD[a][d][Math.floor(i / 3) % 2]);
+      if (dome) mosaic(g, i, a, d, x1, y1, w1, x2, y2, w2);
+      else poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, TROAD[a][d][Math.floor(i / 3) % 2]);
       if (d < 3) { const q = Math.sin(i * 0.77 + now * 2.1); if (q > 0.5) pair(g, x1, y1, w1, x2, y2, w2, 0.2 + mod(i * 0.29, 0.5), 0.36 + mod(i * 0.29, 0.5), "rgba(255,255,240,.18)"); }
-      pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, TPAINT[a][d][0]);
-      if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, TPAINT[a][d][0]);
+      if (!dome) {
+        pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, TPAINT[a][d][0]);
+        if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, TPAINT[a][d][0]);
+      }
       pads(g, s, x1, y1, w1, x2, y2, w2);
       return;
     }
@@ -1156,6 +1339,32 @@ window.SEA = (() => {
     if (!rev) { g.moveTo(buf[0], buf[1]); for (let k = d; k < PTS; k += d) g.lineTo(buf[k * 2], buf[k * 2 + 1]); }
     else for (let k = PTS - 1; k >= 0; k -= d) g.lineTo(buf[k * 2], buf[k * 2 + 1]);
   }
+  // THE GLASS OVER THE SEA FRIENDS (Jaime: the whales must read OUTSIDE the tunnel). Every rib drawn this frame is kept
+  // (far to near); a sea friend drawn later (so nearer, or a whale moment) has the ribs that cross it stroked again over
+  // it, so the glass's frame always shows over a friend swimming outside it, never under it.
+  const RIBP = [], RIBS = []; let ribN = 0;
+  for (let k = 0; k < 90; k++) RIBP.push({ pts: new Float32Array(PTS * 2), x0: 0, y0: 0, x1: 0, y1: 0, full: 0, ow: 0, ic: "", iw: 0, clip: 0, st: 1 });
+  function keepRib(full, ow, ic, iw, clip, st) {
+    if (ribN >= RIBP.length) return;
+    const R = RIBP[ribN++], p = R.pts; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let k = 0; k < PTS * 2; k += 2) { const x = nearBuf[k], y = nearBuf[k + 1]; p[k] = x; p[k + 1] = y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    R.x0 = x0 - ow; R.y0 = y0 - ow; R.x1 = x1 + ow; R.y1 = y1 + ow; R.full = full; R.ow = ow; R.ic = ic; R.iw = iw; R.clip = clip == null ? 1e9 : clip; R.st = st;
+    RIBS.push(R);
+  }
+  function overRibs(g, x0, y0, x1, y1) {   // stroke the kept ribs again inside this box (a friend just drawn there)
+    if (!RIBS.length || x1 - x0 < 14 || x1 < 0 || x0 > g.canvas.width / DPRn) return;   // (a tiny far friend: the far glass is a haze there anyway)
+    let on = false;
+    for (const R of RIBS) {
+      if (R.x1 < x0 || R.x0 > x1 || R.y1 < y0 || R.y0 > y1) continue;
+      if (!on) { on = true; g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); g.lineJoin = "round"; g.lineCap = "round"; }
+      const cut = R.clip < y1; if (cut) { g.save(); g.beginPath(); g.rect(-20, -20, 9999, R.clip + 20); g.clip(); }
+      const p = R.pts; g.beginPath(); g.moveTo(p[0], p[1]); for (let k = R.st; k < PTS; k += R.st) g.lineTo(p[k * 2], p[k * 2 + 1]);
+      if (R.full) { g.strokeStyle = O; g.lineWidth = R.ow; g.stroke(); }
+      g.strokeStyle = R.ic; g.lineWidth = R.iw; g.stroke();
+      if (cut) g.restore();
+    }
+    if (on) g.restore();
+  }
   const GLASS = [[150, 236, 240], [120, 200, 230]], GFAR = [[62, 150, 200], [40, 110, 170]];
   function ring(g, sp, sx, sy, ww, clip, t, DPR) {
     if (t !== ringT) { ringT = t; have = false; }
@@ -1187,10 +1396,12 @@ window.SEA = (() => {
       // (they'd be a pixel or so each anyway), and only every other rib when very far: the glass still reads as ribbed.
       if ((sp.rib || big) && (big || r > 1.2 || w1 > 9 || sp.n % 12 === 0)) {
         g.beginPath(); archPath(g, nearBuf, false, w1 < 70 ? 2 : 1);
-        if (!big && r <= 1.2 && w1 < 16) { g.strokeStyle = f > 0.5 ? "#8fa8b0" : "#b9c8c4"; g.lineWidth = 1.3; g.stroke(); }
+        if (!big && r <= 1.2 && w1 < 16) { g.strokeStyle = f > 0.5 ? "#8fa8b0" : "#b9c8c4"; g.lineWidth = 1.3; g.stroke(); keepRib(0, 0, g.strokeStyle, 1.3, clip, w1 < 70 ? 2 : 1); }
         else {
-          g.strokeStyle = O; g.lineWidth = Math.max(1.2, w1 * (big ? 0.14 : 0.075)); g.stroke();
-          g.strokeStyle = big || r > 1.2 ? GOLD : (f > 0.5 ? "#b8dce4" : "#eaf8f8"); g.lineWidth = Math.max(0.7, w1 * (big ? 0.09 : 0.042)); g.stroke();
+          const ow = Math.max(1.2, w1 * (big ? 0.14 : 0.075)), ic = big || r > 1.2 ? GOLD : (f > 0.5 ? "#b8dce4" : "#eaf8f8"), iw = Math.max(0.7, w1 * (big ? 0.09 : 0.042));
+          g.strokeStyle = O; g.lineWidth = ow; g.stroke();
+          g.strokeStyle = ic; g.lineWidth = iw; g.stroke();
+          keepRib(1, ow, ic, iw, clip, w1 < 70 ? 2 : 1);
         }
         if (w1 > 26) for (const k of [1, PTS - 2]) {   // little blue lamps at the rib's shoulders (a baked glow)
           const lx = nearBuf[k * 2], ly = nearBuf[k * 2 + 1], ls = w1 * 0.09;
@@ -1212,7 +1423,7 @@ window.SEA = (() => {
   const bigFade = (sp, d0, d1) => Math.min(KIT().fade(sp), nearFade(sp, d0, d1));
   // how many pixels one world unit of height is, for a sprite drawn at width ww (its world width WW[kind])
   function vScale(g, ww, kind) { const cw = g.canvas.width / DPRn, chh = g.canvas.height / DPRn; return ww / WW[kind] * (chh * 0.58) / (cw / 2); }
-  let BUB = null, GLOW = null, LAMPG = null;
+  let BUB = null, GLOW = null, LAMPG = null, FLOODB = null; const GLOWS = [];
   function bubbles(g, x, y, s, t, ph, n, rise, a) {   // a little stream of bubbles rising and wobbling
     for (let j = 0; j < n; j++) {
       const q = mod(t * 0.5 + j / n + ph, 1), r = s * (0.25 + (j % 3) * 0.15) * (0.6 + q * 0.6);
@@ -1296,6 +1507,7 @@ window.SEA = (() => {
         g.globalAlpha = a * 0.92; g.drawImage(A.pick(m, jw * DPR), x - jw / 2 * (1 - pulse * 0.06), y - jh / 2 * (1 + pulse * 0.07), jw * (1 - pulse * 0.06), jh * (1 + pulse * 0.07));
       }
       g.globalAlpha = 1;
+      overRibs(g, sx - ww * 2.4, sy - L - ww * 4, sx + ww * 2.4, sy - L + ww * 1.6);
       return true;
     }
     if (k === "anem") {   // the anemone swaying, two clownfish darting in and out
@@ -1318,6 +1530,11 @@ window.SEA = (() => {
       const rimY = top + lerp(478, 336, open) * u, sq = lerp(0.32, 0.72, open);   // the lid: its rim lifting over the pearl
       g.drawImage(A.pick(lid, ww * DPR), sx - ww / 2, rimY - lh * sq * 0.97, ww, lh * sq);
       if (ww > 30) bubbles(g, sx + 120 * u, top + 380 * u, 30 * u, t, 0.3, 4, 500 * u, a);
+      if (sp.puff && ww > 20) {   // the dome hall's bubbler clams: puff! a great stream of bubbles every few seconds
+        const q = mod(t * 0.3 + sp.ph, 1), pw = q < 0.45 ? Math.sin(q / 0.45 * Math.PI) : 0;
+        bubbles(g, pxs, pys - pr * u, 60 * u, t * 1.4, sp.ph, 9, 2600 * u, a * 0.9);
+        if (pw > 0.02) { bubbles(g, pxs - 40 * u, pys - pr * u, 110 * u * (0.6 + pw), t * 2.2, sp.ph + 0.3, 14, 3600 * u * pw, a * pw); bubbles(g, pxs + 50 * u, pys - pr * u, 90 * u * (0.6 + pw), t * 2.6, sp.ph + 0.7, 10, 3000 * u * pw, a * pw); }
+      }
       if (cl) g.restore(); g.globalAlpha = 1;
       return true;
     }
@@ -1359,6 +1576,7 @@ window.SEA = (() => {
       const dx = Math.sin(t * 0.18 + sp.ph) * ww * 1.3, dir = Math.cos(t * 0.18 + sp.ph) > 0 ? 1 : -1;
       const m = friend("turtle"), stroke = 1 + Math.sin(t * 1.8 + sp.ph) * 0.04;
       g.save(); g.translate(sx + dx, y); g.scale(1, stroke); swim(g, m, 0, 0, ww, dir, Math.sin(t * 0.9 + sp.ph) * 0.06); g.restore();
+      overRibs(g, sx + dx - ww * 0.6, y - ww * 0.45, sx + dx + ww * 0.6, y + ww * 0.45);
       return true;
     }
     if (k === "manta") {   // a manta ray sweeping past, slow wingbeats
@@ -1366,13 +1584,16 @@ window.SEA = (() => {
       if (ww < 2 || y - ww > clip) return true;
       const f = Math.floor(t * 1.8 + sp.ph) % 4, m = SP["manta" + [0, 1, 2, 1][f]], h = ww * 280 / 520;
       g.drawImage(A.pick(m, ww * DPR), sx + dx - ww / 2, y - h / 2, ww, h);
+      overRibs(g, sx + dx - ww / 2, y - h / 2, sx + dx + ww / 2, y + h / 2);
       return true;
     }
     if (k === "wshark") {   // a whale shark cruising slowly by (spotted, gentle, mouth closed in a smile)
       const L = sp.lift * vScale(g, ww, k), y = sy - L + Math.sin(t * 0.5 + sp.ph) * ww * 0.03;
       if (ww < 3 || y - ww > clip) return true;
       const a = bigFade(sp, -8, 2); if (a <= 0) return true;
-      swim(g, friend("whaleshark"), sx + Math.sin(t * 0.1 + sp.ph) * ww * 0.2, y, ww, sp.x > 0 ? -1 : 1, Math.sin(t * 0.6 + sp.ph) * 0.03, a);
+      const wx = sx + Math.sin(t * 0.1 + sp.ph) * ww * 0.2;
+      swim(g, friend("whaleshark"), wx, y, ww, sp.x > 0 ? -1 : 1, Math.sin(t * 0.6 + sp.ph) * 0.03, a);
+      overRibs(g, wx - ww * 0.55, y - ww * 0.42, wx + ww * 0.55, y + ww * 0.42);
       return true;
     }
     if (k === "dolphins") {   // three dolphins playing: diving and rising one after another
@@ -1382,6 +1603,7 @@ window.SEA = (() => {
         const y = sy - L + dy + j * ww * 0.15; if (y - ww > clip) continue;
         g.save(); g.translate(sx + dx, y); g.rotate(-Math.cos(q) * 0.35); g.scale(-1, 1); const h = ww * 200 / 360; g.drawImage(A.pick(SP.dolphin, ww * DPR), -ww / 2, -h / 2, ww, h); g.restore();
       }
+      overRibs(g, sx - ww * 3.6, sy - L - ww, sx + ww * 3.6, sy - L + ww * 1.1);
       return true;
     }
     if (k === "chand") {   // the ship's-wheel chandelier, hanging on a gold chain from the dome's top, turning slowly
@@ -1397,6 +1619,7 @@ window.SEA = (() => {
       if (ww < 2) return true;
       const x = sx + Math.cos(a) * ww * 4.2, y = sy - L + depth * ww * 0.35;
       g.globalAlpha = 0.65 + 0.35 * (depth * 0.5 + 0.5); swim(g, friend("turtle"), x, y, ww * sc, -Math.sin(a) < 0 ? -1 : 1, Math.cos(a) * 0.15); g.globalAlpha = 1;
+      overRibs(g, x - ww * sc * 0.6, y - ww * sc * 0.45, x + ww * sc * 0.6, y + ww * sc * 0.45);
       return true;
     }
     if (k === "swirl") {   // a great spiral of fish swirling up over the dome
@@ -1407,13 +1630,51 @@ window.SEA = (() => {
       }
       return true;
     }
-    if (k === "pfount") {   // the pearl fountain: little jets leaping round the pearl
-      draw(SP.pfount, sx, sy, ww, clip);
-      const h = ww * 460 / 520, u = ww / 520; if (ww < 10 || sy - h > clip) return true;
+    if (k === "s_ray") {   // a stingray gliding low over the sand, its wings rippling
+      const L = (sp.lift || 200) * vScale(g, ww, k), dx = Math.sin(t * 0.16 + sp.ph) * ww * 1.6, dir = Math.cos(t * 0.16 + sp.ph) > 0 ? 1 : -1;
+      const y = sy - L + Math.sin(t * 0.9 + sp.ph) * ww * 0.05; if (ww < 2 || y - ww > clip) return true;
+      const m = SP["s_ray" + (sp.v || 0)], h = ww * 280 / 460, wv = 1 + Math.sin(t * 2.2 + sp.ph) * 0.08;
       const cl = KIT().clipTo(g, clip);
-      g.strokeStyle = "rgba(200,245,255,.85)"; g.lineWidth = Math.max(1, 9 * u); g.lineCap = "round";
-      for (let j = 0; j < 4; j++) { const sd = j < 2 ? -1 : 1, rr2 = j % 2 ? 1 : 0.6, hh2 = (150 + 30 * Math.sin(t * 3 + j)) * u; g.beginPath(); g.moveTo(sx + sd * 60 * u, sy - h + 150 * u); g.quadraticCurveTo(sx + sd * 140 * rr2 * u, sy - h + 150 * u - hh2, sx + sd * 210 * rr2 * u, sy - h + 330 * u); g.stroke(); }
+      g.save(); g.translate(sx + dx, y); if (dir > 0) g.scale(-1, 1); g.scale(1, wv); g.drawImage(A.pick(m, ww * DPR), -ww / 2, -h / 2, ww, h); g.restore();
       if (cl) g.restore();
+      overRibs(g, sx + dx - ww * 0.55, y - h * 0.6, sx + dx + ww * 0.55, y + h * 0.6);
+      return true;
+    }
+    if (k === "s_tower" || k === "s_statue") {   // the dome hall's coral towers and the Seahorse King: they fade as you near
+      const a = nearFade(sp, 1, 6); if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP[k + (k === "s_tower" ? sp.v || 0 : "")], sx, sy, ww, clip); g.globalAlpha = 1;
+      if (k === "s_statue" && SP.stw && ww > 20) { const h = ww * 1300 / 700, qq = Math.sin(t * 1.7 + sp.ph); if (qq > 0.3 && sy - h * 0.94 < clip) { const s2 = ww * 0.12 * (qq - 0.3); g.drawImage(SP.stw, sx - ww * 0.03 - s2 / 2, sy - h * 0.95 - s2 / 2, s2, s2); } }
+      return true;
+    }
+    if (k === "s_grass0" || k === "s_grass1") { if (ww < 25) return false; KIT().sway(g, SP[k], sx, sy, ww, clip, t * 0.9, sp.ph || 0, 0.07, draw); return true; }
+    if (k === "s_glow") {   // a glowing anemone: a soft light breathing round it, the tips twinkling
+      const h = ww * 260 / 300, v = sp.v || 1, q = 0.5 + 0.5 * Math.sin(t * 1.6 + sp.ph);
+      if (ww > 4 && sy - h * 0.5 < clip) { const r = ww * (0.75 + q * 0.12); g.globalAlpha = 0.5 + 0.3 * q; g.drawImage(GLOWS[v], sx - r, sy - h * 0.55 - r, r * 2, r * 2); g.globalAlpha = 1; }
+      KIT().sway(g, SP["anem" + v], sx, sy, ww, clip, t, sp.ph, 0.05, draw);
+      return true;
+    }
+    if (k === "s_flood") {   // a floodlight set into the floor: a brass rim, a bright lens, a beam up the glass
+      if (ww < 1 || sy > clip + 2) return true;
+      const rx = ww * 0.5, ry = Math.max(0.6, rx * 0.3), Hb = 6200 * vScale(g, ww, k) * (sp.tall || 1), bw = Hb * 0.34, sd = sp.x > 0 ? 1 : 0;
+      const cl = sy + ry * 1.3 > clip && KIT().clipTo(g, clip);
+      if (rx > 1.5) { g.fillStyle = O; g.beginPath(); g.ellipse(sx, sy, rx * 1.18, ry * 1.25, 0, 0, TAU); g.fill(); g.fillStyle = GOLDD; g.beginPath(); g.ellipse(sx, sy, rx, ry, 0, 0, TAU); g.fill(); }
+      g.fillStyle = "#fffbe0"; g.beginPath(); g.ellipse(sx, sy, rx * 0.72, ry * 0.68, 0, 0, TAU); g.fill();
+      if (cl) g.restore();
+      const q = 0.8 + 0.2 * Math.sin(t * 1.3 + sp.ph);   // the beam leans a little out towards the glass (baked leaning, no transform)
+      if (ww > 1.5) { g.globalAlpha = 0.62 * q; g.drawImage(FLOODB[sd], sx - bw * (sd ? 0.2 : 0.8), sy - Hb, bw, Hb); }
+      if (rx > 1) { const r = rx * 2.4; g.globalAlpha = 0.6 * q; g.drawImage(LAMPG, sx - r, sy - r * 0.5, r * 2, r); }
+      g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "s_stream") {   // a long ribbon of fish streaming past outside the glass, waving as it goes
+      const L = sp.lift * vScale(g, ww, k), cy = sy - L; if (ww < 1 || cy - ww * 2 > clip) return true;
+      const n = sp.n || 22, span = ww * 14, dir = sp.dir || 1, c0 = FISHES[sp.c % 5], c1 = FISHES[(sp.c + 2) % 5];
+      for (let j = 0; j < n; j++) {
+        const q = mod(t * 0.045 + j / n + sp.ph, 1), x = sx + dir * (q - 0.5) * span, y = cy + Math.sin(q * TAU * 1.6 + t * 0.8) * ww * 1.1 + ((j * 7) % 5 - 2) * ww * 0.22;
+        if (y > clip) continue;
+        const a = clamp(Math.min(q, 1 - q) / 0.12, 0, 1); if (a < 0.03) continue;
+        swim(g, friend(j % 3 ? c0 : c1), x, y, ww * (0.85 + (j % 3) * 0.12), dir, Math.cos(q * TAU * 1.6 + t * 0.8) * 0.25, a);
+      }
       return true;
     }
     return false;
@@ -1524,9 +1785,17 @@ window.SEA = (() => {
     for (let v = 0; v < 6; v++) SP["coral" + v] = M(coral(v));
     SP.slamp = M(lamp()); SP.fountain = M(fountain()); SP.lifering = M(lifering());
     SP.aqfront = M(aquarium()); SP.sclk = M(K.clockFace(110)); SP.sundoor = M(sunDoor());
-    SP.anem = M(anemone()); SP.clamb = M(clamBase()); SP.claml = M(clamLid()); SP.chest = M(chest()); SP.wreck = M(wreck()); SP.anchor = M(anchor());
+    for (let v = 0; v < 3; v++) SP["anem" + (v || "")] = M(anemone(v));
+    for (let v = 0; v < 2; v++) { SP["s_ray" + v] = M(ray(v)); SP["s_grass" + v] = M(grass(v)); }
+    for (let v = 0; v < 2; v++) SP["s_tower" + v] = M(coralTower(v));
+    SP.s_statue = M(statue());
+    FLOODB = [0, 1].map((sd) => A.bake(64, 192, (g) => {   // a soft beam, its foot narrow (0 leaning left, 1 leaning right)
+      const gr = g.createLinearGradient(0, 192, 0, 0); gr.addColorStop(0, "rgba(255,250,215,.95)"); gr.addColorStop(0.25, "rgba(240,255,250,.45)"); gr.addColorStop(1, "rgba(220,250,255,0)");
+      const fx = sd ? 13 : 51; g.fillStyle = gr; g.beginPath(); g.moveTo(fx - 3, 192); g.lineTo(fx + 3, 192); g.lineTo(sd ? 64 : 34, 0); g.lineTo(sd ? 30 : 0, 0); g.closePath(); g.fill();
+    }, 1));
+    for (const [v, c] of [[1, "120,255,220"], [2, "255,170,210"]]) GLOWS[v] = A.bake(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, `rgba(${c},.75)`); gr.addColorStop(0.5, `rgba(${c},.28)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }, 1); SP.clamb = M(clamBase()); SP.claml = M(clamLid()); SP.chest = M(chest()); SP.wreck = M(wreck()); SP.anchor = M(anchor());
     SP.s_plamp = M(pearlLamp()); for (let v = 0; v < 3; v++) SP["s_jelly" + v] = M(jelly(v));
-    SP.octo = M(octopus()); SP.rarch = M(ruinArch()); SP.seahorse = M(seahorse()); SP.dolphin = M(dolphin()); SP.wheel = M(wheel()); SP.pfount = M(pearlFount());
+    SP.octo = M(octopus()); SP.rarch = M(ruinArch()); SP.seahorse = M(seahorse()); SP.dolphin = M(dolphin()); SP.wheel = M(wheel());
     SP.welcome = M(signBoard("Seaside Aquarium", "down to the deep", 440, 320, (g) => { scallop(g, 52, 64, 26, CORALL, CORAL, null, 4, 6); scallop(g, 388, 64, 26, CORALL, CORAL, null, 4, 6); }));
     SP.dsign = M(signBoard("Down we go!", "round and round", 340, 300, (g) => scallop(g, 170, 34, 22, CORALL, CORAL, null, 4, 6)));
     SP.domesign = M(signBoard("Dome Hall", "look up!", 320, 300, (g) => scallop(g, 160, 34, 22, GOLD, GOLDD, null, 4, 6)));
@@ -1542,9 +1811,10 @@ window.SEA = (() => {
       sbunt: 3300, fountain: 2200, welcome: 1100, lifering: 380, aquarium: 5800, flagp: 520, sundoor: 9200, ring: 1300,
       pin0: 2300, pin1: 2300, pin2: 2300, coral0: 1000, coral1: 1100, coral2: 1000, coral3: 1050, coral4: 1000, coral5: 1100, fan0: 1100, fan1: 1100,
       rock0: 1900, rock1: 1900, rock2: 1900, kelp0: 955, kelp1: 955, kelp2: 955, shell0: 880, shell1: 880, anem: 900, clam: 3400, chest: 800,
-      wreck: 9500, anchor: 900, octo: 900, column0: 1000, column1: 1000, rarch: 4200, seahorse: 300, school: 220, turtle: 1700, whale: 11000,
-      manta: 3000, wshark: 6500, dolphins: 1500, chand: 2600, swirl: 380, orbit: 1900, pot0: 900, pot1: 900, pot2: 900, pfount: 1800,
-      dsign: 850, domesign: 800, usign: 850, s_plamp: 560, s_jellies: 560 });
+      wreck: 9500, anchor: 900, octo: 900, column0: 1000, column1: 1000, rarch: 4200, seahorse: 300, school: 280, turtle: 1700, whale: 11000,
+      manta: 3000, wshark: 6500, dolphins: 1500, chand: 2600, swirl: 380, orbit: 1900, pot0: 900, pot1: 900, pot2: 900,
+      dsign: 850, domesign: 800, usign: 850, s_plamp: 560, s_jellies: 560,
+      s_ray: 1300, s_tower: 1500, s_statue: 2200, s_grass0: 700, s_grass1: 700, s_glow: 950, s_flood: 260, s_stream: 320 });
     WW = WORLD_W; SPR = SP;
   }
 
