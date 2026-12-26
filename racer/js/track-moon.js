@@ -325,7 +325,18 @@
   // dice, so nothing else moves)
   {
     const L = at.approach - at.rings, TP = 44;
-    for (let i = at.rings - 50; i < at.rings; i++) seg(i).ringIn = 1.3 + (at.rings - i) * 0.5;   // (round 6) the ring's disc beside the ribbon as it joins the ring, its edge sweeping in
+    // (round 7, Jaime: the ring's edge should "curve around and then angle off screen", not run in as a flat line, and no
+    // empty space between road and planet): the ribbon runs out ONTO the ring's disc well before the ring road. The disc's
+    // outer edge is a great arc: it comes in from off the bottom left, crosses under the road (RX pieces before the
+    // ring), and sweeps away round to the right ahead; inside it, everything between the road and the planet is ring
+    {
+      const RX = 120;
+      for (let i = at.rings - RX * 2.2; i < at.rings; i++) {
+        const q = (at.rings - i) / RX, sg = seg(i);
+        if (q <= 1) { sg.ringIn = 1.15; sg.ringOut = 1.15 + 60 * (1 - q) * (1 - q); }
+        else sg.ringIn = 1.15 + 14 * (q - 1) + 60 * Math.pow(q - 1, 3);   // gently at first, so the edge runs off the bottom left of the view
+      }
+    }
     for (let i = at.rings; i < at.approach; i++) {
       const j = i - at.rings, e = Math.min(j, L - 1 - j), q = Math.min(1, e / TP), U = 2.4 + 34 * Math.pow(1 - (q * q * (3 - 2 * q)), 2);
       const sg = seg(i); sg.pU = U;

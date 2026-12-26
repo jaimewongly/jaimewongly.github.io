@@ -1053,10 +1053,16 @@ window.MOON = (() => {
       return;
     }
     // THE RIBBON OF STARLIGHT: a soft glow either side, glowing kerbs, a cream-lilac road with gold sparkles down it
-    if (s.ringIn) {   // (round 6) coming onto the ring: its disc already lies beside you on the inside, its edge sweeping in
-      const a0 = s.ringIn; side(g, x1, y1, w1, x2, y2, w2, a0, 60, RINGU, -1);
+    if (s.ringIn) {   // (round 6/7) coming onto the ring: its disc lies beside you on the inside, its outer edge a great arc
+      const a0 = s.ringIn, e = (v) => v + 0.08 + v * 0.012;
+      side(g, x1, y1, w1, x2, y2, w2, a0, 200, RINGU, -1);
       for (const [a, b, col] of RINGS) if (b > a0) side(g, x1, y1, w1, x2, y2, w2, Math.max(a, a0), b, col, -1);
-      side(g, x1, y1, w1, x2, y2, w2, a0, a0 + 0.12, "rgba(255,246,222,.8)", -1);   // its bright edge
+      if (a0 > 1.2) { side(g, x1, y1, w1, x2, y2, w2, a0, e(a0), "rgba(255,246,222,.9)", -1); side(g, x1, y1, w1, x2, y2, w2, a0 + 0.25 + a0 * 0.02, a0 + 0.31 + a0 * 0.025, "rgba(255,236,200,.5)", -1); }   // its bright edge, a ringlet inside
+      if (s.ringOut) {   // ahead of where the edge crosses the road, the outer rings on the right too, out to the edge
+        const r0 = s.ringOut;
+        for (const [a, b, col] of RINGS) if (a < r0) side(g, x1, y1, w1, x2, y2, w2, a, Math.min(b, r0), col, 1);
+        if (r0 > 1.3) side(g, x1, y1, w1, x2, y2, w2, r0 - 0.08 - r0 * 0.012, r0, "rgba(255,246,222,.9)", 1);
+      }
     }
     pair(g, x1, y1, w1, x2, y2, w2, 1.1, 1.55, "rgba(255,190,240,.14)");
     pair(g, x1, y1, w1, x2, y2, w2, 1.1, 1.26, "rgba(255,210,250,.22)");
