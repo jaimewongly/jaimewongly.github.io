@@ -132,7 +132,7 @@
       },
     },
     Baba: {
-      mat: MAT, line: "Chess Tester Extraordinaire.",
+      mat: MAT, line: "Chess Tester and Resident Grandmaster.",
       outfit: ["crew", "#f39a4b", "#d97c30"],   // the orange round-neck sweater
       draw(v) {
         const c = { ...this, ...v };
