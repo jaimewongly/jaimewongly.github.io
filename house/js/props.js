@@ -355,9 +355,7 @@
       const ball = blob(0, cy, r, r * .96, .03, 4);
       const RIM = "M-14.6,-12.6 Q-12.6,-10.4 -10.6,-12.4 Q-8.4,-10.2 -6,-12.2 Q-3.2,-10 0,-12 Q3.2,-10 6,-12.2 Q8.4,-10.2 10.6,-12.4 Q12.6,-10.4 14.6,-12.6";
       const CUP = RIM + " L11.4,0 H-11.4Z";
-      // the cup's back wall, seen just above the rim either side of the truffle
-      let s = `<path d="M-14.6,-12.6 Q-13,-15.4 -10.6,-14.6 L10.6,-14.6 Q13,-15.4 14.6,-12.6Z" fill="#a8823a" ${k.ol(1.2)}/>` +
-        `<path d="${ball}" fill="${D[0]}"/>` +
+      let s = `<path d="${ball}" fill="${D[0]}"/>` +
         `<path d="${crescent(0, cy, r, r * .96, -30, 120, 1.3)}" fill="${D[1]}"/>` +
         `<path d="${crescent(0, cy, r * .86, r * .82, 190, 255, 1.5)}" fill="${D[2]}"/>` +
         // milk chocolate piped across the top in loops, and a gloss
@@ -1149,14 +1147,14 @@
     return f + seams([T], t);
   }
   // [name, shape, cut ("d" diamond / "p" simple), the game's five tones: lightest (table) to darkest]
-  // (the clear gem's pure-white table is the house paper-white #fffaf0 here)
+  // (the clear gem keeps the game's pure-white table and sparkle, or its sparkle vanishes)
   const GEMS = [
     ["ruby", "square12", "p", ["#ffdfe2", "#ff9ead", "#f2566c", "#c8324b", "#93203a"]],
     ["topaz", "rhombus4", "p", ["#fff7cf", "#ffe689", "#ffca38", "#e09f16", "#ae740d"]],
     ["emerald", "octagon8", "p", ["#d7f8e4", "#8fe6b4", "#3ec383", "#209560", "#136a44"]],
     ["sapphire diamond", "diamond", "d", ["#e6f3ff", "#a8d6ff", "#5aaaf6", "#2d78d4", "#1d539e"]],
     ["amethyst", "trillion3", "p", ["#f0e2ff", "#caa8f6", "#9d67e1", "#7342b8", "#52288b"]],
-    ["clear crystal", "round16", "p", ["#fffaf0", "#f4f2fc", "#dddbef", "#b8b4d6", "#8f8ab5"]],
+    ["clear crystal", "round16", "p", ["#ffffff", "#f4f2fc", "#dddbef", "#b8b4d6", "#8f8ab5"]],
     ["amber", "hexagon6", "p", ["#ffe9d1", "#ffc488", "#ff9a42", "#da6f15", "#a64f0c"]],
   ];
   function sparkle(x, y, r, fill) { const q = r * 0.28; return `<path d="M${x} ${y - r} Q${x + q} ${y - q} ${x + r} ${y} Q${x + q} ${y + q} ${x} ${y + r} Q${x - q} ${y + q} ${x - r} ${y} Q${x - q} ${y - q} ${x} ${y - r} Z" fill="${fill}"/>`; }
@@ -1169,7 +1167,7 @@
       const [, shape, cut, t] = GEMS[v], s = SH[shape], outline = s.path || GP(s.pts), id = "hpgem" + (++clipN);
       const facets = cut === "d" ? diamondCut(s, t) : simpleCut(s, t, shape === "trillion3" ? 0.44 : shape === "rhombus4" ? 0.48 : 0.52);
       return `<g transform="translate(-20 -39.6)"><defs><clipPath id="${id}"><path d="${outline}"/></clipPath></defs><path d="${outline}" fill="${t[2]}"/>` +
-        `<g clip-path="url(#${id})">${facets}</g><path d="${outline}" fill="none" ${k.ol()}/>${sparkle(s.sp[0], s.sp[1], 3.4, "#fffaf0")}</g>`;
+        `<g clip-path="url(#${id})">${facets}</g><path d="${outline}" fill="none" ${k.ol()}/>${sparkle(s.sp[0], s.sp[1], 3.4, v === 5 ? "#ffffff" : "#fffaf0")}</g>`;
     },
   });
 })();
