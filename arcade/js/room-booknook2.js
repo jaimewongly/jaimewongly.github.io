@@ -590,8 +590,11 @@
       `<path d="M71,${FL + 8} H78 V${FL + 42} H71Z" ${SH(.12)}/>`;
     s += `<ellipse cx="62" cy="592" rx="58" ry="7" ${SH(.16)}/><g data-slot="stack" data-hop="stack">${refine(stack(st.id, 62, 592))}</g>`;
     s += `<g transform="translate(372 604)">` + [[-6, -150, -100, 2.6], [-26, -140, -125, 2.4], [8, -138, -75, 2.3], [-44, -116, -150, 2.3], [-20, -112, -112, 2.6],
-      [4, -110, -88, 2.4], [-52, -86, -168, 2.0], [-34, -92, -138, 2.2], [14, -96, -62, 2.0], [-12, -88, -100, 2.2]].map(([x, y, a, k], i) =>
-      `<g transform="translate(${x} ${y + 40}) rotate(${a})"><path d="M0,0 C${4 * k},${-6 * k} ${12 * k},${-6 * k} ${16 * k},0 C${12 * k},${5 * k} ${4 * k},${5 * k} 0,0Z" fill="${["#4f7a45", "#5d8a50", "#6e9a52"][i % 3]}" ${LS(1.4)}/><path d="M0,0 H${14 * k}" stroke="#3e6238" stroke-width="1.2"/></g>`).join("") +
+      [4, -110, -88, 2.4], [-52, -86, -168, 2.0], [-34, -92, -138, 2.2], [14, -96, -62, 2.0], [-12, -88, -100, 2.2]].map(([x, y, a, k], i) => { const px = -9 + (i % 3 - 1) * 5, py = -46; return `<path d="M${px},${py} Q${(px + x) / 2 + 0},${(py + y + 40) / 2 + 6} ${x},${y + 40}" fill="none" stroke="#4a6a3a" stroke-width="2"/>` +
+      `<g transform="translate(${x} ${y + 40}) rotate(${a})"><path d="M0,0 C${4 * k},${-7 * k} ${12 * k},${-7 * k} ${17 * k},0 C${12 * k},${6 * k} ${4 * k},${6 * k} 0,0Z" fill="${["#4f7a45", "#5d8a50", "#6e9a52"][i % 3]}" ${LS(1.4)}/>` +
+      `<path d="M${1 * k},0 Q${8 * k},${-.8 * k} ${16 * k},0" fill="none" stroke="#3e6238" stroke-width="1.1"/>` +
+      [4, 7.5, 11].map((v) => `<path d="M${v * k},${-.3 * k} l${2.4 * k},${-3.4 * k} M${v * k},${-.1 * k} l${2.4 * k},${3.2 * k}" stroke="#3e6238" stroke-opacity=".7" stroke-width=".8"/>`).join("") +
+      `<path d="M${3 * k},${-2.6 * k} C${7 * k},${-4.4 * k} ${11 * k},${-4.4 * k} ${14 * k},${-2.4 * k}" fill="none" stroke="#a3c07e" stroke-opacity=".45" stroke-width="1"/></g>`; }).join("") +
       `<path d="M-34,0 L-30,-40 H6 L10,0Z" fill="#b87048" ${LS(2)}/><path d="M-36,-44 H12 V-36 H-36Z" fill="#a8603e" ${LS(1.6)}/><path d="M-30,-30 H4" stroke="#9e5232" stroke-width="1.6"/></g>`;
     return s.replace("@@PLUSH@@", plushSvg(api, pl.id));
   }
