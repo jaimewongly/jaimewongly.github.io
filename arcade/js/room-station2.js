@@ -259,14 +259,19 @@
     const fur = inner(art).replace(/fill="(#[0-9a-fA-F]{3,6})"/g, (m, c) => BEAR_FUR[c.toLowerCase()] ? `fill="${BEAR_FUR[c.toLowerCase()]}"` : m);
     const CXA = 98, tx = x - CXA * k, ty = y - 125 * k;   // CXA: the middle of the cast bear art (measured)
     // all in the art's own units: a navy conductor's jacket with lapels and brass buttons, a red ascot, the striped cap
-    const wear = `<path d="M50,134 C40,150 38,172 44,190 H120 C126,172 124,150 114,134 C98,127 66,127 50,134Z" fill="#3e5272" ${S(3.6)}/>` +
-      `<path d="M64,131 L82,160 L100,131" fill="none" stroke="#2e3e58" stroke-width="5"/><path d="M82,160 V190" stroke="#2e3e58" stroke-width="2.4"/>` +
-      [166, 180].map((v) => `<circle cx="88" cy="${v}" r="3.6" fill="#c9a050" ${S(2)}/>`).join("") +
-      `<path d="M70,130 C76,138 88,138 94,130 L90,154 L82,146 L74,154Z" fill="#c45a4a" ${S(3)}/><circle cx="82" cy="136" r="4" fill="#a8463a"/>` +
-      `<path d="M46,44 C42,4 122,4 118,44Z" fill="#4f6688"/>` + [0, 1, 2, 3, 4].map((q) => `<path d="M${56 + q * 13},${q === 0 || q === 4 ? 22 : 12} V44" stroke="#efe4cc" stroke-width="5.4"/>`).join("") +
+    // the jacket follows the cast bear's own body (neck at y 158, shoulders 66..134, hem 232, arms out to the sides,
+    // head 46..162 centred on x 100): a navy body with sleeves over the tops of his arms, lapels in a V from the collar,
+    // the red ascot knotted at his neck, brass buttons down the front
+    const body = `<path d="M68,158 C56,182 54,208 58,232 H142 C146,208 144,182 132,158 C118,152 82,152 68,158Z" fill="#3e5272" ${S(3.6)}/>` +
+      `<path d="M74,160 C60,160 48,170 40,182 L54,194 C58,186 64,180 72,176Z M126,160 C140,160 152,170 160,182 L146,194 C142,186 136,180 128,176Z" fill="#3e5272" ${S(3.2)}/>` +
+      `<path d="M41,181 L55,193 M159,181 L145,193" stroke="#c9a050" stroke-width="3"/>` +
+      `<path d="M84,157 L100,190 L116,157" fill="none" stroke="#2e3e58" stroke-width="5"/><path d="M100,190 V232" stroke="#2e3e58" stroke-width="2.4"/>` +
+      [200, 216].map((v) => `<circle cx="106" cy="${v}" r="3.6" fill="#c9a050" ${S(2)}/>`).join("") +
+      `<path d="M86,156 C92,165 108,165 114,156 L110,182 L100,173 L90,182Z" fill="#c45a4a" ${S(3)}/><circle cx="100" cy="163" r="4.4" fill="#a8463a" ${S(2)}/>`;
+    const wear = `<path d="M46,44 C42,4 122,4 118,44Z" fill="#4f6688"/>` + [0, 1, 2, 3, 4].map((q) => `<path d="M${56 + q * 13},${q === 0 || q === 4 ? 22 : 12} V44" stroke="#efe4cc" stroke-width="5.4"/>`).join("") +
       `<path d="M46,44 C42,4 122,4 118,44Z" fill="none" ${S(3.6)}/>` +
       `<path d="M40,44 C60,52 104,52 132,42 C130,54 64,58 40,44Z" fill="#3e5272" ${S(3.2)}/><circle cx="82" cy="10" r="4" fill="#4f6688" ${S(2.4)}/>`;
-    return `<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k})">${fur}<g transform="translate(${CXA - 82} 0)">${wear}</g></g>`;
+    return `<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k})">${fur}${body}<g transform="translate(${CXA - 82} 0)">${wear}</g></g>`;
   }
 
   // the conductor: a black bear in a striped engineer's cap and a red ascot, head and shoulders, centred at x, chin at y
@@ -365,10 +370,16 @@
     p += `<g data-slot="train" data-hop="train"><g clip-path="url(#${cw})">` +
       `<rect x="30" y="56" width="196" height="186" fill="#cfe3e6"/><rect x="30" y="120" width="196" height="40" fill="#dbe9e6"/>` +
       `<g class="${anim(api, "bn2-drift")}">${bigCloud(44, 104, 1.2)}${bigCloud(150, 84, .9)}</g>` +
+      // layered country beyond the platform: a far blue ridge, a nearer hill with fields and hedgerows, a cottage with
+      // smoke, real trees with trunks (no blobs), every distant thing standing on its ground
+      `<path d="M30,160 C60,146 90,142 120,150 C150,138 196,140 226,150 V242 H30Z" fill="#b3c4c4"/><path d="M120,150 C150,138 196,140 226,150 V160 H120Z" fill="#a3b6b8"/>` +
       `<path d="M30,172 C60,156 100,154 130,162 C160,150 200,150 226,158 V242 H30Z" fill="#9fbf98"/>` +
+      [[34, 168, 40, "#d9c27e", "#c4a85e"], [84, 162, 44, "#8fa86e", "#7a9258"], [140, 160, 40, "#b89a74", "#9e8060"], [184, 158, 42, "#d9c27e", "#c4a85e"]].map(([x, y, w, c, rc]) =>
+        `<path d="M${x},${y + 3} L${x + w},${y} L${x + w + 2},${y + 14} L${x - 2},${y + 16}Z" fill="${c}"/>` + [1, 2, 3].map((r) => `<path d="M${x - r * .6},${y + 3 + r * 3.6} L${x + w + r * .6},${y + r * 3.4}" stroke="${rc}" stroke-width=".9"/>`).join("") +
+        `<path d="M${x + w},${y} L${x + w + 2},${y + 14}" stroke="#4f7a45" stroke-width="1.8" stroke-linecap="round"/>`).join("") +
       `<path d="M30,184 C70,172 120,176 160,182 C190,176 210,176 226,180 V242 H30Z" fill="#7d9f6a"/>` +
-      `<path d="M150,180 C150,170 156,166 162,170 C165,162 176,164 176,172 C182,170 186,178 180,182Z" fill="#4f7a45"/><path d="M54,182 C54,174 60,172 64,176 C68,170 76,174 72,182Z" fill="#5d8a50"/>` +
-      `<path d="M96,176 V168 L103,163 L110,168 V176Z" fill="#efe4cc"/><path d="M94,169 L103,161 L112,169Z" fill="#b85a4a"/>` +
+      `<path d="M30,186 C80,180 150,182 226,184" fill="none" stroke="#4f7a45" stroke-width="2.4"/>` +
+      house(100, 184, 15, 10, "#efe4cc", "#b85a4a") + tree(60, 188, .42, null, 2) + tree(150, 186, .5, null, 3) + tree(170, 188, .36, G[2], 5) + tree(212, 188, .44, null, 7) +
       `<path d="M30,194 H226 V200 H30Z" fill="#8f8270"/><path d="M30,200 H226" stroke="#4a4a48" stroke-width="1.8"/>` +
       `<g class="${anim(api, "st-train")}"><g transform="translate(40 199) scale(.72)">@@TRAIN@@</g></g>` +
       `<rect x="30" y="206" width="196" height="36" fill="#bdb09a"/><path d="M30,206 H226" stroke="#7a4e32" stroke-width="2"/><path d="M30,211 H226" stroke="#e8d870" stroke-width="2.4" stroke-dasharray="12 8" opacity=".8"/>` +
@@ -703,7 +714,7 @@
   // gulls; a pier on posts with a lamp; a row of beach huts on the sand, a striped-free umbrella, deck chair, sandcastle,
   // dune grass and shells
   function seaside() {
-    let d = `<circle cx="196" cy="20" r="22" fill="#f0e2bc" opacity=".55"/><circle cx="196" cy="20" r="15" fill="#f3d894"/>` +
+    let d = `<circle cx="196" cy="20" r="15" fill="#f3d894" ${S(1.2)}/>` +
       `<path d="M120,26 H170 M214,30 H262 M150,36 H190" stroke="#efe4cc" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>` +
       bigCloud(60, -6, 1.2) + bigCloud(230, -24, .9) + gull(90, 30) + gull(104, 22, .8) + gull(240, 44, .7);
     // the sea in bands, deeper at the horizon, and the sun's path on it
@@ -752,7 +763,7 @@
         `<path d="M${x},${y - h} L${x + w * .16 * .95},${y - h * .77} L${x + w * .1},${y - h * (1 - t) + 4} L${x + w * .03},${y - h * .8}Z" fill="#c9d0dc"/>`; }
       return m;
     };
-    let d = `<circle cx="226" cy="6" r="13" fill="#f3e4b8" opacity=".8"/>` + bigCloud(50, 0, 1.1) + bigCloud(180, -24, .8) +
+    let d = `<circle cx="226" cy="6" r="13" fill="#f3e4b8" ${S(1.2)}/>` + bigCloud(50, 0, 1.1) + bigCloud(180, -24, .8) +
       [[40, -30], [120, -10], [170, 12], [250, -4], [90, 24], [210, 30], [140, -34]].map(([x, y]) => spark(x, y, 2, "#efe4cc")).join("");
     d += mtn(40, 92, 120, 46, "#b8c0d4", "#a8b0c6", true) + mtn(260, 92, 130, 52, "#b8c0d4", "#a8b0c6", true) +
       mtn(110, 94, 150, 82, "#8f9fb8", "#7a8aa6", true) + mtn(210, 94, 120, 64, "#8f9fb8", "#7a8aa6", true) +
@@ -786,7 +797,7 @@
   // the big top with panels and a valance, a smaller tent, bunting strung between two poles, a balloon cart, a lemonade
   // stall and a sweet stall with scalloped awnings, grass with a sandy path, warm evening clouds
   function fairground() {
-    let d = `<circle cx="40" cy="30" r="14" fill="#f3d894" opacity=".9"/>` + bigCloud(150, -10, 1.2) + bigCloud(250, 20, .9).replace(/#f5ecd6/g, "#f3e0c4") + gull(200, 0, .7);
+    let d = `<circle cx="40" cy="30" r="14" fill="#f3d894" ${S(1.2)}/>` + bigCloud(150, -10, 1.2) + bigCloud(250, 20, .9).replace(/#f5ecd6/g, "#f3e0c4") + gull(200, 0, .7);
     d += `<path d="M-10,104 C40,90 100,94 150,100 C200,92 260,92 310,100 V130 H-10Z" fill="#a3b58e"/>` + tree(14, 106, .7) + tree(290, 104, .8, G[2]);
     // grass and a sandy path in front (drawn first, everything stands on it)
     d += `<path d="M-10,130 C60,126 200,128 310,126 V160 H-10Z" fill="#8fa86e"/><path d="M110,160 C120,146 130,138 150,132 C170,138 182,148 190,160Z" fill="#d8c090"/>` +
