@@ -38,8 +38,6 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
   border: 2px solid var(--line); background: var(--surface); box-shadow: var(--shadow);
   font-weight: 700; font-size: 1.1rem; display: inline-flex; align-items: center; gap: 6px; justify-content: center;
 }
-.chart-btn { font-size: 0.95rem; font-weight: 600; }
-.chart-btn svg { width: 20px; height: 20px; fill: var(--accent); stroke: var(--outline); stroke-width: 1.6; stroke-linejoin: round; }
 .sound-btn { padding: 0; width: 44px; }
 .sound-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sound-btn .spk { fill: var(--text); }
@@ -60,8 +58,6 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 .status { display: flex; align-items: baseline; gap: 14px; min-height: 22px; font-size: 0.95rem; color: var(--muted); }
 .timer { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); font-size: 1.15rem; }
 .group-note { margin-left: auto; }
-.name-again { margin-left: auto; min-height: 36px; padding: 4px 14px; font-size: 0.92rem; align-self: center; }
-.name-again[hidden] { display: none; }
 
 /* ---------- board ---------- */
 #board-wrap {
@@ -178,54 +174,17 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 .win-thumb .thumb-star { fill: var(--island-done-fill); stroke: var(--outline); stroke-linejoin: round; }
 .win-thumb .mascot { position: absolute; right: -34px; top: -14px; width: 54px; height: 54px; transform: rotate(8deg); }
 @media (max-height: 700px) { .win-thumb, #win-thumb svg { width: 110px; height: 110px; } }
-.naming { margin-top: 14px; padding: 12px; border-radius: 16px; background: var(--surface-2); text-align: left; }
-.naming label { font-weight: 600; font-size: 0.95rem; }
-.name-row { display: flex; gap: 8px; margin-top: 6px; }
-.name-row input {
-  flex: 1; min-width: 0; width: 0; height: 44px; padding: 0 12px; border-radius: 12px;   /* width 0: the box grows to fill the row, but never widens the card past a 320 px screen */
-  border: 2px solid var(--line); background: var(--bg-deep); font-size: 1.05rem;
-}
-.name-row input:focus { outline: none; border-color: var(--accent); }
-.name-row input::placeholder { color: var(--muted); opacity: 0.8; }
-.dice { padding: 0; width: 48px; font-size: 1.3rem; }
-.link-btn { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 10px 2px 0; min-height: 34px; font-size: 0.9rem; }
 
-/* ---------- star chart ---------- */
-#chart-screen { max-width: 900px; margin: 0 auto; align-items: stretch; }
-.chart-head { display: flex; align-items: center; gap: 12px; }
-.chart-title h2 { margin: 0; font-weight: 600; font-size: 1.5rem; }
-.switch { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.95rem; min-height: 44px; cursor: pointer; }
-.switch input { width: 22px; height: 22px; accent-color: var(--accent); }
-.chart-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.chart-item {
-  background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 8px; text-align: center;
-  display: flex; flex-direction: column; gap: 4px;
-}
-.chart-item svg { width: 100%; aspect-ratio: 1; border-radius: 10px; display: block; background: var(--board-bands); }
-.chart-item .thumb-line { stroke: var(--bridge-color); stroke-linecap: round; }
-.chart-item .thumb-glow { stroke: var(--bridge-lit-glow); opacity: 0.35; stroke-linecap: round; }
-.chart-item .thumb-star { fill: var(--island-done-fill); stroke: var(--outline); stroke-linejoin: round; }
-.chart-name {
-  background: none; border: 0; padding: 4px 2px; min-height: 36px; font-weight: 600; font-size: 0.98rem; line-height: 1.2;
-  color: var(--text); border-radius: 8px;
-}
-.chart-name.unnamed { color: var(--muted); font-weight: 400; font-style: italic; }
-.chart-name .pencil { font-size: 0.8em; margin-left: 6px; font-style: normal; opacity: 0.85; }
-.chart-name:hover .pencil, .chart-name:focus-visible .pencil { opacity: 1; }
-.chart-meta { color: var(--muted); font-size: 0.82rem; }
-.chart-empty { text-align: center; color: var(--muted); margin-top: 30px; line-height: 1.5; }
 
 @media (max-width: 520px) {
   #app { padding-left: 8px; padding-right: 8px; }
   .seg { flex-basis: 100%; }
-  .chart-btn span { display: none; }
   .title-row { gap: 4px; }
   h1 { font-size: 1.2rem; line-height: 1.05; }
   .tag { font-size: 0.76rem; line-height: 1.2; margin-top: 2px; white-space: nowrap; }
   .mascot { width: 40px; height: 40px; }
   .tools { display: grid; grid-template-columns: repeat(5, auto); gap: 5px; justify-content: stretch; }
   .tool { padding: 0 2px; font-size: 0.9rem; white-space: nowrap; }
-  .chart-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 369px) { .tag { white-space: normal; } }
@@ -258,7 +217,6 @@ html .hf { --hf-size-tight: clamp(15px, calc((100vw - 228px) / 9.4), 17px); --hf
   .seg button { min-height: 46px; font-size: 1.1rem; }
   .status { font-size: 1.08rem; }
   .timer { font-size: 1.3rem; }
-  .chart-btn { font-size: 1.05rem; min-height: 48px; }
   .tool { min-height: 52px; padding: 0 22px; font-size: 1.15rem; }
   .tools { gap: 10px; }
   .hint-slot { height: 34px; }
@@ -266,7 +224,6 @@ html .hf { --hf-size-tight: clamp(15px, calc((100vw - 228px) / 9.4), 17px); --hf
   .card { width: min(100%, 440px); }
   .card.how { width: min(100%, 480px); font-size: 1.05rem; }
   .win-thumb, #win-thumb svg { width: 190px; height: 190px; }
-  .chart-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
 }
 
 /* House outline standard (2026-12-21): island stars have a 2 px outline on screen at every board size */

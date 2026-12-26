@@ -1,5 +1,5 @@
 /* Little Constellations (a Hashi bridges puzzle): board drawing, input, timer, saving,
-   the win moment and the Star Chart. */
+   and the win moment. */
 (function () {
   'use strict';
   const SVG = 'http://www.w3.org/2000/svg';
@@ -13,10 +13,10 @@
   function loadStore() {
     try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
   }
-  const store = Object.assign({ size: 9, diff: 'easy', showGroup: false, suggestNames: true, sound: true, games: {}, best: {}, chart: [] }, loadStore());
+  const store = Object.assign({ size: 9, diff: 'easy', showGroup: false, sound: true, games: {}, best: {} }, loadStore());
   function saveStore() { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch { /* full or blocked */ } }
-  // a damaged save never stops the game: unknown settings go back to the defaults, and a saved puzzle or
-  // Star Chart entry that can't be drawn is left out
+  // a damaged save never stops the game: unknown settings go back to the defaults, and a saved puzzle
+  // that can't be drawn is left out
   {
     const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
     if (![7, 9, 11, 13].includes(store.size)) store.size = 9;
@@ -32,11 +32,14 @@
       if (!Array.isArray(sg.undo)) sg.undo = [];
       if (!Number.isFinite(sg.elapsed)) sg.elapsed = 0;
     }
-    store.chart = Array.isArray(store.chart) ? store.chart.filter((e) => obj(e) && okPuzzle(e.puzzle) && Array.isArray(e.counts)) : [];
+    // the Star Chart gallery and its naming were retired (Jaime, 2026-12-26): their old saved data is dropped
+    const old = 'chart' in store || 'suggestNames' in store;
+    delete store.chart; delete store.suggestNames;
+    if (old) saveStore();
   }
 
   /* ---------- game state ---------- */
-  let game = null;   // { key, puzzle, counts, undo, elapsed, solved, seed, chartId }
+  let game = null;   // { key, puzzle, counts, undo, elapsed, solved, seed, winId }
   let g = null;      // Hashi graph
   let runStart = null;
   let focus = null;  // island for "show group"
@@ -53,7 +56,7 @@
   const modalOpen = () => [...document.querySelectorAll('.modal')].some((m) => !m.hidden);
   function pauseTimer() { if (runStart && game) { game.elapsed += performance.now() - runStart; runStart = null; } }
   function resumeTimer() {
-    if (!runStart && game && !game.solved && document.visibilityState === 'visible' && !modalOpen() && $('chart-screen').hidden) runStart = performance.now();
+    if (!runStart && game && !game.solved && document.visibilityState === 'visible' && !modalOpen()) runStart = performance.now();
   }
   let shown = '';
   setInterval(() => { const t = fmt(elapsed()); if (t !== shown) { shown = t; $('timer').textContent = t; } }, 250);
@@ -91,7 +94,9 @@
   }
 
   let loadingFor = null;
+  let splitGroup = null, splitTimer = 0, wasSplit = false;   // see checkSplit()
   async function newGame() {
+    splitGroup = null; wasSplit = false; clearTimeout(splitTimer);
     const key = keyOf(), size = store.size, diff = store.diff;
     const seed = (Math.random() * 2 ** 32) >>> 0;
     pauseTimer();
@@ -148,7 +153,7 @@
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = '';
     const pad = 10;
-    const boxes = [...document.querySelectorAll('.top, #board-wrap, .tools, .chart-head, .switch')]
+    const boxes = [...document.querySelectorAll('.top, #board-wrap, .tools')]
       .map((e) => e.getBoundingClientRect()).filter((r) => r.width)
       .map((r) => ({ l: r.left - pad, r: r.right + pad, t: r.top - pad, b: r.bottom + pad }));
     const covered = (x, y) => boxes.some((b) => x > b.l && x < b.r && y > b.t && y < b.b);
@@ -214,12 +219,14 @@
   function render() {
     const sums = islandSums();
     let inGroup = null;
-    if (store.showGroup && !game.solved && game.puzzle.islands.length) {
+    if (splitGroup && !game.solved) {
+      inGroup = splitGroup;   // "so close": the stray little group lights up, the rest dims, for a moment
+      $('group-note').textContent = '';
+    } else if (store.showGroup && !game.solved && game.puzzle.islands.length) {
       const from = focus != null ? focus : largestGroupStart();
       inGroup = new Set(Hashi.groupOf(g, game.counts, from));
       $('group-note').textContent = `Group: ${inGroup.size} of ${game.puzzle.islands.length}`;
     } else $('group-note').textContent = '';
-    syncNameAgain();
 
     g.edges.forEach((e, k) => {
       const grp = bridgeEls[k];
@@ -288,7 +295,27 @@
   function afterMove() {
     render();
     if (Hashi.checkCounts(g, game.counts)) win();
+    else checkSplit();
     persist();
+  }
+
+  // Every star has its lines, none cross, but the lines make more than one group: Hashi wants a single
+  // constellation, so the puzzle isn't done. Say so gently (never a mistake) and light the smaller group(s).
+  function checkSplit() {
+    const sums = islandSums();
+    const full = game.puzzle.islands.every((s, i) => sums[i] === s.n)
+      && !g.edges.some((e) => game.counts[e.id] > 0 && e.cross.some((c) => game.counts[c] > 0));
+    const split = full && Hashi.connectedCount(g, game.counts, 0) < game.puzzle.islands.length;
+    if (split && !wasSplit) {
+      const main = new Set(Hashi.groupOf(g, game.counts, largestGroupStart()));
+      splitGroup = new Set(game.puzzle.islands.map((s, i) => i).filter((i) => !main.has(i)));
+      toast('So close! Join every star into one group.');
+      Sfx.hint();
+      clearTimeout(splitTimer);
+      splitTimer = setTimeout(() => { splitGroup = null; if (game && !game.solved) render(); }, 2600);
+      render();
+    } else if (!split && splitGroup) { splitGroup = null; clearTimeout(splitTimer); render(); }
+    wasSplit = split;
   }
 
   function undo() {
@@ -493,16 +520,12 @@
     const isBest = !prev || t < prev;
     if (isBest) store.best[game.key] = t;
 
-    // add to the Star Chart (named with a suggestion unless naming is off)
+    // what the win card shows (and which win its show belongs to)
     const entry = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      date: Date.now(), size: game.puzzle.w, diff: store.diff, ms: Math.round(t),
-      name: store.suggestNames ? StarNames.random() : '',
-      puzzle: game.puzzle, counts: game.counts.slice(), hints: game.hints || 0,
+      date: Date.now(), ms: Math.round(t), puzzle: game.puzzle, counts: game.counts.slice(), hints: game.hints || 0,
     };
-    store.chart.unshift(entry);
-    if (store.chart.length > 400) store.chart.length = 400;
-    game.chartId = entry.id;
+    game.winId = entry.id;
     persist();
 
     render();
@@ -515,7 +538,7 @@
     fillWinCard(entry, isBest
       ? (prev ? 'A new best time!' : `Your first ${game.puzzle.w}×${game.puzzle.h} ${DIFF_NAME[store.diff]} solve!`)
       : `Best: ${fmt(prev)}`);
-    const toCard = () => { stopShow(); if (game.chartId === entry.id) { showWinCard(); Sfx.chime(); Sfx.buzz('success'); } };   // success: the very end of the win show
+    const toCard = () => { stopShow(); if (game.winId === entry.id) { showWinCard(); Sfx.chime(); Sfx.buzz('success'); } };   // success: the very end of the win show
     if (!anim) {   // reduced motion: no shower, lines lit at once, the card soon after
       setTimeout(toCard, 900);
       return;
@@ -535,15 +558,12 @@
     timers.push(setTimeout(toCard, start + SHOWER_PEAK));
   }
 
-  // The win card. Only its own buttons close it (never a click outside), and the
-  // "✨ Name it" button under the board reopens it while the solved puzzle is showing.
+  // The win card. Only its own buttons close it (never a click outside).
   function fillWinCard(entry, bestText) {
     const n = entry.hints || 0;
     $('win-time').textContent = `Time: ${fmt(entry.ms)}` + (n ? ` · ${n} ${n === 1 ? 'hint' : 'hints'}` : '');
     $('win-best').textContent = bestText;
     $('win-thumb').innerHTML = thumbSVG(entry);
-    $('name-input').value = entry.name;
-    $('name-input').placeholder = 'Type a name';
   }
   // the win card sits in the middle of the board, kept on screen
   function cardOverBoard(card, board) {
@@ -560,44 +580,8 @@
   const winOverBoard = () => cardOverBoard($('win-modal').querySelector('.win-card'), $('board'));
   addEventListener("resize", winOverBoard);
 
-  function showWinCard() { $('win-modal').hidden = false; winOverBoard(); $('win-new-btn').focus(); syncNameAgain(); }
-  function closeWinCard() { $('win-modal').hidden = true; syncNameAgain(); }
-  function syncNameAgain() {
-    const e = game && game.solved && game.chartId ? chartEntry(game.chartId) : null;
-    const show = !!e && $('win-modal').hidden && $('chart-screen').hidden;
-    $('name-again').hidden = !show;
-    if (show) $('name-again').innerHTML = HOUSE_ICONS.svg(e.name ? 'pencil' : 'sparkle') + (e.name ? ' Rename' : ' Name it');
-  }
-  $('name-again').onclick = () => {
-    const e = chartEntry(game.chartId);
-    if (!e) return;
-    const b = store.best[game.key];
-    fillWinCard(e, b ? `Best: ${fmt(b)}` : '');
-    showWinCard();
-    $('name-input').focus();
-    $('name-input').select();
-  };
-
-  function chartEntry(id) { return store.chart.find((e) => e.id === id); }
-  function setName(id, name) {
-    const e = chartEntry(id);
-    if (!e) return;
-    e.name = name.trim().slice(0, 40);
-    saveStore();
-  }
-  $('name-input').addEventListener('input', () => { if (game && game.chartId) setName(game.chartId, $('name-input').value); });
-  $('name-input').addEventListener('change', () => { if ($('name-input').value.trim()) Sfx.chime(); });
-  $('name-input').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); $('name-input').blur(); } });
-  $('reroll-btn').onclick = () => {
-    $('name-input').value = StarNames.random();
-    if (game.chartId) setName(game.chartId, $('name-input').value);
-    Sfx.chime();
-  };
-  $('no-name-btn').onclick = () => {
-    $('name-input').value = '';
-    if (game.chartId) setName(game.chartId, '');
-  };
-
+  function showWinCard() { $('win-modal').hidden = false; winOverBoard(); $('win-new-btn').focus(); }
+  function closeWinCard() { $('win-modal').hidden = true; }
   function updateBest() {
     const b = store.best[keyOf()];
     $('best').textContent = b ? `Best ${fmt(b)}` : '';
@@ -720,7 +704,7 @@
   window.addEventListener('blur', () => dropStale());
   board.addEventListener('contextmenu', (ev) => ev.preventDefault());
 
-  /* ---------- Star Chart ---------- */
+  /* ---------- the win card's little picture ---------- */
   function thumbSVG(entry) {
     const p = entry.puzzle, pad = 0.6;
     const gr = Hashi.buildGraph(p);
@@ -742,65 +726,6 @@
     });
     return s + '</svg>';
   }
-
-  function renderChart() {
-    const grid = $('chart-grid');
-    grid.innerHTML = '';
-    const n = store.chart.length;
-    $('chart-count').textContent = n ? `${n} constellation${n === 1 ? '' : 's'}` : '';
-    $('chart-empty').hidden = n > 0;
-    $('suggest-names').checked = store.suggestNames;
-    for (const e of store.chart) {
-      const item = document.createElement('div');
-      item.className = 'chart-item';
-      const d = new Date(e.date);
-      item.innerHTML = thumbSVG(e) +
-        `<button class="chart-name${e.name ? '' : ' unnamed'}" aria-label="Rename"></button>
-         <div class="chart-meta">${e.size}×${e.size} ${DIFF_NAME[e.diff] || ''} · ${fmt(e.ms)}<br>${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>`;
-      const btn = item.querySelector('.chart-name');
-      btn.textContent = e.name || 'Unnamed';
-      btn.insertAdjacentHTML('beforeend', '<span class="pencil" aria-hidden="true">' + HOUSE_ICONS.svg('pencil') + '</span>');
-      btn.setAttribute('aria-label', `Rename ${e.name || 'unnamed constellation'}`);
-      btn.title = 'Rename';
-      btn.onclick = () => openRename(e.id);
-      grid.appendChild(item);
-    }
-  }
-  function openChart() {
-    pauseTimer(); persist();
-    document.querySelectorAll('.modal').forEach((m) => { m.hidden = true; });
-    renderChart();
-    $('play-screen').hidden = true;
-    $('chart-screen').hidden = false;
-    window.scrollTo(0, 0);
-    drawPageSky();
-  }
-  function closeChart() {
-    $('chart-screen').hidden = true;
-    $('play-screen').hidden = false;
-    fitBoard();
-    resumeTimer();
-    syncNameAgain();
-    drawPageSky();
-  }
-  let renaming = null;
-  function openRename(id) {
-    renaming = id;
-    $('rename-input').value = (chartEntry(id) || {}).name || '';
-    $('rename-modal').hidden = false;
-    $('rename-input').focus();
-  }
-  $('rename-reroll').onclick = () => { $('rename-input').value = StarNames.random(); Sfx.chime(); };
-  $('rename-cancel').onclick = () => { $('rename-modal').hidden = true; };
-  $('rename-save').onclick = () => {
-    setName(renaming, $('rename-input').value); $('rename-modal').hidden = true; renderChart();
-    if ($('rename-input').value.trim()) Sfx.chime();
-  };
-  $('rename-input').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') $('rename-save').click(); });
-  $('suggest-names').onchange = () => { store.suggestNames = $('suggest-names').checked; saveStore(); };
-  $('chart-btn').onclick = openChart;
-  $('win-chart-btn').onclick = openChart;
-  $('chart-back').onclick = closeChart;
 
   /* ---------- buttons ---------- */
   function ask(text, yes) {
@@ -835,14 +760,11 @@
   function closeHow() { $('how-modal').hidden = true; resumeTimer(); }
   $('how-btn').onclick = openHow;
   // A tap anywhere on the how-to, its Got it button, the card or around it, closes it (one handler, so the
-  // timer resumes once). The win, rename and confirm cards stay open until one of their buttons is pressed,
-  // so a slipped tap can't lose a name.
+  // timer resumes once). The win and confirm cards stay open until one of their buttons is pressed.
   $('how-modal').addEventListener('click', closeHow);
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') {
-      if (ev.target.tagName === 'INPUT' && ev.target.type === 'text') { ev.target.blur(); return; }
       if (!$('confirm-modal').hidden) $('confirm-no').click();
-      else if (!$('rename-modal').hidden) $('rename-cancel').click();
       else if (!$('win-modal').hidden) closeWinCard();
       else if (!$('how-modal').hidden) closeHow();
     }
@@ -865,7 +787,6 @@
 
   $('mascot').innerHTML = Theme.moon('sleepy');
   $('win-mascot').innerHTML = Theme.moon('happy');
-  $('chart-mascot').innerHTML = Theme.moon('sleepy');
 
   // fonts change text metrics; redraw once they're in
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (game) Theme.onChange(); });
@@ -874,7 +795,7 @@
   if (!store.seenHow) { openHow(); store.seenHow = true; saveStore(); }
 
   // for testing in the console
-  window.HashiApp = { get game() { return game; }, get graph() { return g; }, cycle, hint, undo, store, renderChart };
+  window.HashiApp = { get game() { return game; }, get graph() { return g; }, cycle, hint, undo, store };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sfx.tap());
