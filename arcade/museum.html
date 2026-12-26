@@ -3,6 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- iPhone home-screen app (and the App Store app): after the phone turns, WebKit can keep laying the page out at the
+       old width or height (the page sits wider than the screen, cut off on the right, or tiny). Setting the viewport
+       tag again makes it measure the screen afresh; then a resize tells the page to lay itself out again (2026-12-25). -->
+  <script>(function () {
+    var meta = document.querySelector('meta[name="viewport"]'); if (!meta) return;
+    var base = meta.getAttribute("content"), t = [];
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    window.__vpTruth = function () {   // the screen's own size the way it is held now (an iPhone app fills the screen)
+      var a = screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : typeof window.orientation === "number" ? window.orientation : null;
+      if (a == null) return null;
+      var s1 = Math.min(screen.width, screen.height), s2 = Math.max(screen.width, screen.height), land = Math.abs(a) % 180 === 90;
+      return land ? [s2, s1] : [s1, s2];
+    };
+    function kick() {
+      meta.setAttribute("content", base + ", maximum-scale=1");
+      setTimeout(function () { meta.setAttribute("content", base); }, 60);
+    }
+    function wrong() { var v = window.__vpTruth(), de = document.documentElement; return !!v && Math.min(screen.width, screen.height) < 600 && (Math.abs(de.clientWidth - v[0]) > 40); }
+    function turned() {
+      if (!ios) return;
+      kick();
+      t.forEach(clearTimeout);
+      t = [150, 400, 1000, 2000].map(function (ms) { return setTimeout(function () { if (wrong()) kick(); window.dispatchEvent(new Event("resize")); }, ms); });
+    }
+    addEventListener("orientationchange", turned);
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", turned);
+    addEventListener("pageshow", function () { if (ios && wrong()) turned(); });
+    if (ios) setTimeout(function () { if (wrong()) turned(); }, 300);
+  })();</script>
   <title>Cozy Arcade Museum</title>
   <!-- The museum: open on the website and in the app alike (Jaime, 2026-12-25; it was app only before). -->
   <meta name="theme-color" content="#fbf1dd">
@@ -48,6 +77,6 @@
   <script src="js/museum-backs.js?v=20261225aud2"></script>
   <script src="js/museum-lounge.js?v=20261225aud2"></script>
   <script src="js/museum-music.js?v=20261225jazz1"></script>
-  <script src="js/museum.js?v=20261225aud2"></script>
+  <script src="js/museum.js?v=20261225rot1"></script>
 </body>
 </html>

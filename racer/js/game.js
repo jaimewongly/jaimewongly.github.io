@@ -70,14 +70,49 @@
   // ---------- canvas ----------
   const cv = $("road"), g = cv.getContext("2d");
   let W = 0, H = 0, DPR = 1, horizon = 0, dprCap = 1.5, pitch = 0;   // pitch: the camera tips down a little in a jump (px)
-  function fit() {
-    W = innerWidth; H = innerHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, dprCap);
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    cv.style.width = W + "px"; cv.style.height = H + "px";
-    horizon = Math.round(H * 0.42);
+  // the screen's real size, from the page's own layout (the canvas is sized by CSS to fill the screen). On an iPhone
+  // (the installed app, and the App Store app) innerWidth and innerHeight can keep the OLD way round for a while after the
+  // phone turns, even after a refresh, while the page itself is laid out right: sizing by them left half the race blue
+  // (Jaime, 2026-12-25). So measure the layout box, with the root element's size as the fallback.
+  function measure() {
+    const r = cv.getBoundingClientRect(), de = document.documentElement;
+    let w = r.width, h = r.height;
+    if (!(w > 0 && h > 0)) { w = de.clientWidth || innerWidth; h = de.clientHeight || innerHeight; }
+    return [Math.round(w), Math.round(h)];
   }
-  addEventListener("resize", fit);
+  function fit(force) {
+    const [w, h] = measure(), d = Math.min(window.devicePixelRatio || 1, dprCap);
+    if (!force && w === W && h === H && d === DPR) { turnCheck(); return; }
+    W = w; H = h; DPR = d;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    horizon = Math.round(H * 0.42);
+    turnCheck();
+  }
+  // after a turn the size can settle late (and a long bake can hold the page up through the turn): measure now and twice more
+  let fitTimers = [];
+  function refitSoon() { fit(); fitTimers.forEach(clearTimeout); fitTimers = [120, 300, 1000].map((ms) => setTimeout(() => fit(), ms)); }
+  addEventListener("resize", refitSoon);
+  addEventListener("orientationchange", refitSoon);
+  addEventListener("pageshow", refitSoon);
+  if (window.visualViewport) visualViewport.addEventListener("resize", refitSoon);
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", refitSoon);
+  // upright on a phone: races, the results and the Grand Prix screens ask to be turned sideways (iOS cannot lock the
+  // way round from a web page). A race under the card is paused, and it carries on by itself once the phone is sideways.
+  const TURN_SCREENS = ["race", "pauseCard", "results", "standings", "cupShow"];
+  let autoPaused = false, turnT = 0;
+  function upright() { return coarse && H > W; }
+  function turnCheck() {
+    if (!document.body) return;
+    const ask = upright() && TURN_SCREENS.includes(document.body.dataset.screen || "");
+    document.body.classList.toggle("turn-ask", ask);
+    if (typeof pause !== "function") return;
+    if (ask && !paused && (state === "race" || state === "count" || state === "finish")) { pause(true); autoPaused = true; }
+    clearTimeout(turnT);
+    if (!ask && autoPaused) turnT = setTimeout(() => {
+      if (autoPaused && !upright() && paused) { autoPaused = false; pause(false); banner("Off we go!", 1.2, "yay"); } else autoPaused = false;
+    }, 500);
+  }
+  function tryLock() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch (e) { /* iOS: not supported */ } }
 
   // ---------- baked art ----------
   const SP = {};
@@ -276,7 +311,7 @@
   function screenAngle(gx) {
     let a = screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : typeof window.orientation === "number" ? window.orientation : null;
     if (a != null) { a = mod(a + 180, 360) - 180; if (a === -180) a = 180; }
-    const land = innerWidth > innerHeight;
+    const land = W > H;
     if (!land) { tilt.side = 0; return a == null ? 0 : a; }
     // in landscape gravity runs along the phone's long side: -x for "top to the left", +x for "top to the right"
     if (Math.abs(gx) > 0.5) tilt.side = gx < 0 ? 90 : -90;   // gravity is clear: trust it
@@ -1170,14 +1205,14 @@
 
   // ---------- screens ----------
   let paused = false, auto = Q.has("auto") || Q.has("demo");
-  function show(id) { document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.id !== id; }); document.body.dataset.screen = id || "race"; }
+  function show(id) { document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.id !== id; }); document.body.dataset.screen = id || "race"; turnCheck(); }
   function startRace() {
     SND.unlock();
     if (opts.steer === "tilt") askTilt();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // Space must drift, not press the button again
     MUSIC.hush();   // music: quiet for the countdown
-    setupRace(); state = "count"; stateT = 0; step.lastN = null; step.lap = null; paused = false;
-    show(null); syncSteerUI();
+    setupRace(); state = "count"; stateT = 0; step.lastN = null; step.lap = null; paused = false; autoPaused = false;
+    tryLock(); show(null); syncSteerUI();
     banner(opts.steer === "tilt" ? "Hold your phone how you like it: that's straight" : opts.steer === "touch" ? "Hold the left or right side to steer" : "Arrow keys to steer, Space to drift", 2.6);
   }
   function finishRace() {
@@ -1214,7 +1249,7 @@
   }
   function togglePause() { pause(!paused); }
   $("pauseBtn").addEventListener("click", () => pause(true));
-  $("goOn").addEventListener("click", () => pause(false));
+  $("goOn").addEventListener("click", () => { autoPaused = false; pause(false); });
   $("straight").addEventListener("click", () => { calibrate(); pause(false); banner("Straightened up!", 1.2); });
   $("again").addEventListener("click", () => startRace());
   $("toMenu").addEventListener("click", () => { if (cupOn()) { window.CUP.askQuit("pauseCard"); return; } state = "menu"; paused = false; SND.engineOff(); openMenu(); });
@@ -1284,12 +1319,14 @@
 
   // ---------- the loop: fixed 1/60 s steps, drawn every frame ----------
   let last = 0, acc = 0, perfN = 0, perfSum = 0;
+  frame.n = 0;
   const api = { manual: false, stats: { got: 0, ow: 0 } };
   function frame(now) {
     requestAnimationFrame(frame);
     if (api.manual) return;
     const t0 = performance.now();
     if (!last) last = now; let dt = (now - last) / 1000; last = now; dt = Math.min(dt, 0.1);
+    if ((++frame.n & 31) === 0) fit();   // cheap: re-measure now and then, also on the menus and the results
     if (state === "menu" || state === "results" || !player) { if (player && state === "results") render(); return; }
     if (!paused) { acc += dt; let n = 0; while (acc >= DT && n++ < 6) { step(); acc -= DT; } if (n >= 6) acc = 0; }
     render();
@@ -1328,13 +1365,14 @@
 
   // ---------- start up ----------
   async function boot() {
-    fit(); show("loading");
+    fit(true); show("loading");
     try { await Promise.race([document.fonts.load("600 40px Fredoka"), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* the art falls back to a system font */ }
     bakeScenery();
     ["pie", "fizz", "jelly", "whistle"].forEach((k) => { itemIcons[k] = SP[k][0].toDataURL(); });
     await loadClose();
     await Promise.all(FRIENDS.map(loadFriend).concat([loadBlimp(), window.TIEINS ? TIEINS.load(SP, WORLD_W).catch(() => {}) : null]));
     $("snd").checked = opts.sound !== false;
+    refitSoon();   // the phone may have turned while the karts were warming up (the bake holds the page up)
     requestAnimationFrame(frame);
     if (Q.get("track")) opts.track = Q.get("track");
     if (Q.has("demo")) { startRace(); return; }

@@ -3,6 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <!-- iPhone home-screen app (and the App Store app): after the phone turns, WebKit can keep laying the page out at the
+       old width or height (the page sits wider than the screen, cut off on the right, or tiny). Setting the viewport
+       tag again makes it measure the screen afresh; then a resize tells the page to lay itself out again (2026-12-25). -->
+  <script>(function () {
+    var meta = document.querySelector('meta[name="viewport"]'); if (!meta) return;
+    var base = meta.getAttribute("content"), t = [];
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    window.__vpTruth = function () {   // the screen's own size the way it is held now (an iPhone app fills the screen)
+      var a = screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : typeof window.orientation === "number" ? window.orientation : null;
+      if (a == null) return null;
+      var s1 = Math.min(screen.width, screen.height), s2 = Math.max(screen.width, screen.height), land = Math.abs(a) % 180 === 90;
+      return land ? [s2, s1] : [s1, s2];
+    };
+    function kick() {
+      meta.setAttribute("content", base + ", maximum-scale=1");
+      setTimeout(function () { meta.setAttribute("content", base); }, 60);
+    }
+    function wrong() { var v = window.__vpTruth(), de = document.documentElement; return !!v && Math.min(screen.width, screen.height) < 600 && (Math.abs(de.clientWidth - v[0]) > 40); }
+    function turned() {
+      if (!ios) return;
+      kick();
+      t.forEach(clearTimeout);
+      t = [150, 400, 1000, 2000].map(function (ms) { return setTimeout(function () { if (wrong()) kick(); window.dispatchEvent(new Event("resize")); }, ms); });
+    }
+    addEventListener("orientationchange", turned);
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", turned);
+    addEventListener("pageshow", function () { if (ios && wrong()) turned(); });
+    if (ios) setTimeout(function () { if (wrong()) turned(); }, 300);
+  })();</script>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#a9dcf2">
   <title>Toot Toot Rally · a kart race</title>
@@ -11,8 +40,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=tr113">
-  <link rel="stylesheet" href="css/cup.css?v=tr113">
+  <link rel="stylesheet" href="css/style.css?v=tr114">
+  <link rel="stylesheet" href="css/cup.css?v=tr114">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='9' width='18' height='9' rx='4' fill='%238fc6f0' stroke='%237a4e32' stroke-width='1.8'/%3E%3Ccircle cx='7' cy='18' r='3' fill='%235b4b4f' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='17' cy='18' r='3' fill='%235b4b4f' stroke='%237a4e32' stroke-width='1.6'/%3E%3Cpath d='M12 3.5l1.5 3 3.3.5-2.4 2.3.6 3.2-3-1.6-3 1.6.6-3.2-2.4-2.3 3.3-.5Z' fill='%23ffd45e' stroke='%237a4e32' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body data-screen="loading">
@@ -164,7 +193,12 @@
 
   <section class="screen" id="loading"><div class="card small-card"><h2>Warming up the karts...</h2></div></section>
 
-  <div id="rotate"><div class="rot-card"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="18" width="44" height="28" rx="6" fill="#fffaf3" stroke="#7a4e32" stroke-width="3.5"/><circle cx="48" cy="32" r="2.4" fill="#7a4e32"/><path d="M20 10 a16 16 0 0 1 24 0" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round"/><path d="M44 4 l1 7 -7 -1" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Turn your phone sideways to race</span></div></div>
+  <div id="rotate" role="dialog" aria-label="Turn your phone sideways"><div class="rot-card"><svg viewBox="0 0 120 128" aria-hidden="true">
+    <g class="rot-phone"><rect x="38" y="24" width="44" height="80" rx="9" fill="#fffaf3" stroke="#7a4e32" stroke-width="4"/><rect x="44" y="34" width="32" height="56" rx="4" fill="#a9dcf2" stroke="#7a4e32" stroke-width="2.5"/>
+      <path d="M44 78 L76 78 L76 90 L44 90Z" fill="#8fdc9a" stroke="none"/><path d="M54 90 L58 66 L62 66 L66 90Z" fill="#e8d6b8" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="60" cy="97" r="2.6" fill="#7a4e32"/><rect x="54" y="28" width="12" height="2.6" rx="1.3" fill="#7a4e32"/></g>
+    <g class="rot-arrow" fill="none" stroke="#7a4e32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M96 40 A44 44 0 0 1 100 86"/><path d="M92 80 L100 88 L107 79"/></g>
+  </svg><span>Turn your phone sideways to race</span><small>The race waits for you.</small></div></div>
 
   <dialog id="help" class="sheet" aria-labelledby="helpTitle">
     <h2 id="helpTitle">How to play</h2>
@@ -177,74 +211,93 @@
     <p class="how-more">Parcels pop open with a Cream Pie, a Fizzy Pop, a Jelly Wobble or a Toot Toot Whistle. Tap Item to throw it at the friend ahead (a jelly drops behind you; the whistle gives you a burst of speed). Steer round a red jelly with a "!" over it: it makes you bounce. Each world has its own treasure on the road (strawberries, pearls, gold nuggets, golden tickets, gold maple leaves, gold stars...): each one nudges your top speed up a little, up to 10 a race. A bump from an item knocks a few loose: grab them back before they fade!</p>
     <p class="how-more">Bumped a hedge? You bounce back. Stopped? Hold Drift to back up. Really stuck? Pepper's blimp comes to lift you back on the road.</p>
     <p class="how-more">Grand Prix: race every track of the cup with the same seven friends. Every place earns points (15 for first, down to 1 for eighth), and the top three at the end win a gold, silver or bronze trophy.</p>
-    <p class="small-print">On a keyboard: arrows or A and D steer, Space or Shift drifts, X or the up arrow uses your item, Esc pauses. Three laps of the track. On Seaside Harbour, drive over the bright arrow pads for a free whoosh. On Tumbleweed Gulch, steer round the rolling tumbleweeds and the hay bales. At the Fairground, moving belts carry you sideways the way their arrows point: steer against them, and the spinning carousel turntable sways you one way, then back. On Rocky Mountain Trek, climb the switchbacks and race through the railway tunnel. In Treetop City, watch for the market baskets swinging across the lane: they only bonk you when they swing low. At the Pasta Picnic it rains meatballs: watch for a shadow growing on the road and steer round it before the meatball lands and rolls. On Dessert Mountain, spiral up the giant layer cake, fly off the meringue ramp at the top, and on the way down steer round the rolling gumballs and the sticky chocolate puddles. At Autumn Harvest Farm, find your way through the corn maze (the scarecrows point the way), steer round the pumpkins rolling across the road, watch the pumpkin boats race under the covered bridge, and drive right through Henny's hen house. On Aloha Volcano Island, spiral up the volcano and drive right through it, over the lava bridge, then steer round the lava bubbles at the road's edge and the coconuts rolling through the palm grove. In Pirate Treasure Cove, steer round the barrels rolling across the docks and the ship's deck, watch for a water ball's shadow on the beach before it splashes down, and drive right through the pirate ship and jump off its bow. In Cherry Blossom Valley, drive through the long blossom tunnel and over the arched bridge, and steer round the rolling temari balls and the soft petal drifts, which slow you down. In Under the Sea Tunnel, watch the bubble vents on the road: a vent fizzes and glows just before it bursts, and its bubble column gives you a little sideways nudge. In the Crystal Gem Mine, drive right through the giant geode and spiral down the crystal shaft, wait for the gap when the mine carts roll across the road (the signals flash when they come), and steer round the shadows where sparkly crystals drop from the ceiling. In Snowy Holiday Village, drive round the giant holiday tree, steer a little early on the slippery frozen lake (the ice slides you gently sideways), spiral up Yeti Hill and steer round the friendly Yeti's snowballs rolling across the sled run. On Twinkle City Rooftops, keep your speed up to jump the alleys between the buildings, steer round the rolling rain barrels, and dodge the sweeping searchlights: their bright glow dazzles you and slows you down. On Starry Moon Run everyone races in a glass bubble space helmet: hop off the moon ramps in low gravity, steer round the space rocks drifting across the ribbon road, and lean against the gentle pull of the little moons by the ring road. In the Giant Library, find the gap in each row of dominoes, steer round the pencils rolling across the desk and the eraser sliding to and fro, race across the giant open book through its pop-ups, and drive right through the grandfather clock.</p>
+    <p class="small-print">On a keyboard: arrows or A and D steer, Space or Shift drifts, X or the up arrow uses your item, Esc pauses. Three laps of the track.</p>
+    <details class="tips"><summary>Tips for each track</summary><ul>
+      <li><b>Seaside Harbour</b> Drive over the bright arrow pads for a free whoosh.</li>
+      <li><b>Tumbleweed Gulch</b> Steer round the rolling tumbleweeds and the hay bales.</li>
+      <li><b>Fairground</b> Moving belts carry you sideways the way their arrows point: steer against them, and the spinning carousel turntable sways you one way, then back.</li>
+      <li><b>Rocky Mountain Trek</b> Climb the switchbacks and race through the railway tunnel.</li>
+      <li><b>Treetop City</b> Watch for the market baskets swinging across the lane: they only bonk you when they swing low.</li>
+      <li><b>Pasta Picnic</b> It rains meatballs: watch for a shadow growing on the road and steer round it before the meatball lands and rolls.</li>
+      <li><b>Dessert Mountain</b> Spiral up the giant layer cake, fly off the meringue ramp at the top, and on the way down steer round the rolling gumballs and the sticky chocolate puddles.</li>
+      <li><b>Autumn Harvest Farm</b> Find your way through the corn maze (the scarecrows point the way), steer round the pumpkins rolling across the road, watch the pumpkin boats race under the covered bridge, and drive right through Henny's hen house.</li>
+      <li><b>Aloha Volcano Island</b> Spiral up the volcano and drive right through it, over the lava bridge, then steer round the lava bubbles at the road's edge and the coconuts rolling through the palm grove.</li>
+      <li><b>Pirate Treasure Cove</b> Steer round the barrels rolling across the docks and the ship's deck, watch for a water ball's shadow on the beach before it splashes down, and drive right through the pirate ship and jump off its bow.</li>
+      <li><b>Cherry Blossom Valley</b> Drive through the long blossom tunnel and over the arched bridge, and steer round the rolling temari balls and the soft petal drifts, which slow you down.</li>
+      <li><b>Under the Sea Tunnel</b> Watch the bubble vents on the road: a vent fizzes and glows just before it bursts, and its bubble column gives you a little sideways nudge.</li>
+      <li><b>Crystal Gem Mine</b> Drive right through the giant geode and spiral down the crystal shaft, wait for the gap when the mine carts roll across the road (the signals flash when they come), and steer round the shadows where sparkly crystals drop from the ceiling.</li>
+      <li><b>Snowy Holiday Village</b> Drive round the giant holiday tree, steer a little early on the slippery frozen lake (the ice slides you gently sideways), spiral up Yeti Hill and steer round the friendly Yeti's snowballs rolling across the sled run.</li>
+      <li><b>Twinkle City Rooftops</b> Keep your speed up to jump the alleys between the buildings, steer round the rolling rain barrels, and dodge the sweeping searchlights: their bright glow dazzles you and slows you down.</li>
+      <li>On Starry Moon Run everyone races in a glass bubble space helmet: hop off the moon ramps in low gravity, steer round the space rocks drifting across the ribbon road, and lean against the gentle pull of the little moons by the ring road.</li>
+      <li><b>Giant Library</b> Find the gap in each row of dominoes, steer round the pencils rolling across the desk and the eraser sliding to and fro, race across the giant open book through its pop-ups, and drive right through the grandfather clock.</li>
+    </ul></details>
     <form method="dialog"><button class="btn primary">Let's race</button></form>
   </dialog>
 
   <script src="../house/js/house-kit.js?v=20261224b" data-wake-hint="off"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/sound.js?v=tr113"></script>
-  <script src="js/music.js?v=tr113"></script>
-  <script src="js/music-fair.js?v=tr113"></script>
-  <script src="js/music-mountain.js?v=tr113"></script>
-  <script src="js/music-sky.js?v=tr113"></script>
-  <script src="js/music-tree.js?v=tr113"></script>
-  <script src="js/music-pasta.js?v=tr113"></script>
-  <script src="js/music-farm.js?v=tr113"></script>
-  <script src="js/music-dessert.js?v=tr113"></script>
-  <script src="js/music-volcano.js?v=tr113"></script>
-  <script src="js/music-pirate.js?v=tr113"></script>
-  <script src="js/music-blossom.js?v=tr113"></script>
-  <script src="js/music-sea.js?v=tr113"></script>
-  <script src="js/music-mine.js?v=tr113"></script>
-  <script src="js/music-snow.js?v=tr113"></script>
-  <script src="js/music-city.js?v=tr113"></script>
-  <script src="js/music-moon.js?v=tr113"></script>
-  <script src="js/music-library.js?v=tr113"></script>
-  <script src="js/art.js?v=tr113"></script>
-  <script src="js/treasures.js?v=tr113"></script>
-  <script src="js/scenery.js?v=tr113"></script>
-  <script src="js/scenery-harbour.js?v=tr113"></script>
-  <script src="js/scenery-west.js?v=tr113"></script>
-  <script src="js/scenery-fair.js?v=tr113"></script>
-  <script src="js/scenery-mountain.js?v=tr113"></script>
-  <script src="js/scenery-sky.js?v=tr113"></script>
-  <script src="js/scenery-tree.js?v=tr113"></script>
-  <script src="js/scenery-pasta.js?v=tr113"></script>
-  <script src="js/scenery-farm.js?v=tr113"></script>
-  <script src="js/scenery-dessert.js?v=tr113"></script>
-  <script src="js/scenery-volcano.js?v=tr113"></script>
-  <script src="js/scenery-pirate.js?v=tr113"></script>
-  <script src="js/scenery-blossom.js?v=tr113"></script>
-  <script src="js/scenery-sea.js?v=tr113"></script>
-  <script src="js/scenery-mine.js?v=tr113"></script>
-  <script src="js/scenery-snow.js?v=tr113"></script>
-  <script src="js/scenery-city.js?v=tr113"></script>
-  <script src="js/scenery-moon.js?v=tr113"></script>
-  <script src="js/scenery-library.js?v=tr113"></script>
-  <script src="js/track.js?v=tr113"></script>
-  <script src="js/track-harbour.js?v=tr113"></script>
-  <script src="js/track-west.js?v=tr113"></script>
-  <script src="js/music-jungle.js?v=tr113"></script><script src="js/jumps.js?v=tr113"></script><script src="js/scenery-jungle.js?v=tr113"></script><script src="js/track-jungle.js?v=tr113"></script>
-  <script src="js/track-fair.js?v=tr113"></script>
-  <script src="js/track-mountain.js?v=tr113"></script>
-  <script src="js/track-sky.js?v=tr113"></script>
-  <script src="js/track-tree.js?v=tr113"></script>
-  <script src="js/track-pasta.js?v=tr113"></script>
-  <script src="js/track-farm.js?v=tr113"></script>
-  <script src="js/track-dessert.js?v=tr113"></script>
-  <script src="js/track-sea.js?v=tr113"></script>
-  <script src="js/track-volcano.js?v=tr113"></script>
-  <script src="js/track-pirate.js?v=tr113"></script>
-  <script src="js/track-blossom.js?v=tr113"></script>
-  <script src="js/track-mine.js?v=tr113"></script>
-  <script src="js/track-snow.js?v=tr113"></script>
-  <script src="js/track-library.js?v=tr113"></script>
-  <script src="js/track-city.js?v=tr113"></script>
-  <script src="js/track-moon.js?v=tr113"></script>
-  <script src="js/tieins.js?v=tr113"></script>
-  <script src="js/game.js?v=tr113"></script>
-  <script src="js/cup.js?v=tr113"></script>
+  <script src="js/sound.js?v=tr114"></script>
+  <script src="js/music.js?v=tr114"></script>
+  <script src="js/music-fair.js?v=tr114"></script>
+  <script src="js/music-mountain.js?v=tr114"></script>
+  <script src="js/music-sky.js?v=tr114"></script>
+  <script src="js/music-tree.js?v=tr114"></script>
+  <script src="js/music-pasta.js?v=tr114"></script>
+  <script src="js/music-farm.js?v=tr114"></script>
+  <script src="js/music-dessert.js?v=tr114"></script>
+  <script src="js/music-volcano.js?v=tr114"></script>
+  <script src="js/music-pirate.js?v=tr114"></script>
+  <script src="js/music-blossom.js?v=tr114"></script>
+  <script src="js/music-sea.js?v=tr114"></script>
+  <script src="js/music-mine.js?v=tr114"></script>
+  <script src="js/music-snow.js?v=tr114"></script>
+  <script src="js/music-city.js?v=tr114"></script>
+  <script src="js/music-moon.js?v=tr114"></script>
+  <script src="js/music-library.js?v=tr114"></script>
+  <script src="js/art.js?v=tr114"></script>
+  <script src="js/treasures.js?v=tr114"></script>
+  <script src="js/scenery.js?v=tr114"></script>
+  <script src="js/scenery-harbour.js?v=tr114"></script>
+  <script src="js/scenery-west.js?v=tr114"></script>
+  <script src="js/scenery-fair.js?v=tr114"></script>
+  <script src="js/scenery-mountain.js?v=tr114"></script>
+  <script src="js/scenery-sky.js?v=tr114"></script>
+  <script src="js/scenery-tree.js?v=tr114"></script>
+  <script src="js/scenery-pasta.js?v=tr114"></script>
+  <script src="js/scenery-farm.js?v=tr114"></script>
+  <script src="js/scenery-dessert.js?v=tr114"></script>
+  <script src="js/scenery-volcano.js?v=tr114"></script>
+  <script src="js/scenery-pirate.js?v=tr114"></script>
+  <script src="js/scenery-blossom.js?v=tr114"></script>
+  <script src="js/scenery-sea.js?v=tr114"></script>
+  <script src="js/scenery-mine.js?v=tr114"></script>
+  <script src="js/scenery-snow.js?v=tr114"></script>
+  <script src="js/scenery-city.js?v=tr114"></script>
+  <script src="js/scenery-moon.js?v=tr114"></script>
+  <script src="js/scenery-library.js?v=tr114"></script>
+  <script src="js/track.js?v=tr114"></script>
+  <script src="js/track-harbour.js?v=tr114"></script>
+  <script src="js/track-west.js?v=tr114"></script>
+  <script src="js/music-jungle.js?v=tr114"></script><script src="js/jumps.js?v=tr114"></script><script src="js/scenery-jungle.js?v=tr114"></script><script src="js/track-jungle.js?v=tr114"></script>
+  <script src="js/track-fair.js?v=tr114"></script>
+  <script src="js/track-mountain.js?v=tr114"></script>
+  <script src="js/track-sky.js?v=tr114"></script>
+  <script src="js/track-tree.js?v=tr114"></script>
+  <script src="js/track-pasta.js?v=tr114"></script>
+  <script src="js/track-farm.js?v=tr114"></script>
+  <script src="js/track-dessert.js?v=tr114"></script>
+  <script src="js/track-sea.js?v=tr114"></script>
+  <script src="js/track-volcano.js?v=tr114"></script>
+  <script src="js/track-pirate.js?v=tr114"></script>
+  <script src="js/track-blossom.js?v=tr114"></script>
+  <script src="js/track-mine.js?v=tr114"></script>
+  <script src="js/track-snow.js?v=tr114"></script>
+  <script src="js/track-library.js?v=tr114"></script>
+  <script src="js/track-city.js?v=tr114"></script>
+  <script src="js/track-moon.js?v=tr114"></script>
+  <script src="js/tieins.js?v=tr114"></script>
+  <script src="js/game.js?v=tr114"></script>
+  <script src="js/cup.js?v=tr114"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

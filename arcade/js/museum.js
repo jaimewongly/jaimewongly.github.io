@@ -203,18 +203,20 @@
   // How far down the hall picture may go (in its own units) so it and the room buttons fit on the screen, above
   // the home bar. Only the floor gives way, down to a set least depth; below that (the smallest phones) the page
   // simply scrolls, as before.
+  // the layout's own size (an iPhone app can keep innerWidth/innerHeight the old way round after a turn)
+  const VW = () => document.documentElement.clientWidth || window.innerWidth, VH = () => document.documentElement.clientHeight || window.innerHeight;
   function hallEnd() {
     const H = A.HALL; if (!H) return 0;
     const art = $("mu-hall-art"), w = art.clientWidth; if (!w) return H.END;
     const top = art.getBoundingClientRect().top + window.scrollY, cards = $("mu-cards").offsetHeight;
     const pad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
-    const room = window.innerHeight - top - cards - pad - 6;   // 6: the picture's top and bottom lines
+    const room = VH() - top - cards - pad - 6;   // 6: the picture's top and bottom lines
     return H.TOP + room * H.W / w;
   }
-  let fitW = window.innerWidth, fitH = window.innerHeight, fitT = 0;
+  let fitW = VW(), fitH = VH(), fitT = 0;
   addEventListener("resize", () => {   // a turn of the phone, or a new window size (not the toolbar sliding on a scroll)
-    if (Math.abs(window.innerWidth - fitW) < 2 && Math.abs(window.innerHeight - fitH) < 120) return;
-    fitW = window.innerWidth; fitH = window.innerHeight; clearTimeout(fitT);
+    if (Math.abs(VW() - fitW) < 2 && Math.abs(VH() - fitH) < 120) return;
+    fitW = VW(); fitH = VH(); clearTimeout(fitT);
     fitT = setTimeout(() => { if (!route.room && !card) { const y = window.scrollY; drawHall(); window.scrollTo(0, y); } }, 150);
   });
 

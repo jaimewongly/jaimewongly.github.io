@@ -8,6 +8,11 @@
  * arcade.townseen (Town was opened, so the List's future "New!" badge on the toggle can go). */
 (function () {
   "use strict";
+  // the screen's size from the page's own layout: on an iPhone (the installed app, the App Store app) innerWidth and
+  // innerHeight can keep the OLD way round after a turn, even after a refresh: a stale sideways 844 width sent the
+  // upright town into the tablet layout, tiny with an empty band below (Jaime's recording, 2026-12-25)
+  const VW = () => document.documentElement.clientWidth || window.innerWidth;
+  const VH = () => document.documentElement.clientHeight || window.innerHeight;
   // The first-open tip is a bubble under the List button with a ring round it (Jaime picked tip A, 2026-12-23).
 
   const T = window.TOWN_ART, IC = window.ARCADE_ICON || {};
@@ -185,14 +190,14 @@
   // Uses the height at load (and at each width change), not every Safari toolbar wobble while scrolling.
   // (the Speedway's band makes the phone town 100 taller on the website: TOWN_ART.LAYOUTS.phone.H and .harbourY)
   const SMIN = 0.66, PH = T.LAYOUTS.phone.H || 652, HARBOUR_Y = T.LAYOUTS.phone.harbourY || 624;   // the Harbour sign plus a small gap
-  let phoneH = innerHeight, phoneW = innerWidth;
+  let phoneH = VH(), phoneW = VW();
   function phoneScale() {
     const hdr = document.querySelector(".hdr"), bar = $("bar");
     // the installed app on iPhone can report its sideways height in innerHeight after a game was played sideways,
     // even after a refresh, while the page itself is laid out upright: so take the page's own height when that is taller
     const H = Math.max(phoneH, document.documentElement.clientHeight || 0);
     const room = H - (hdr ? hdr.offsetHeight : 116) - (bar ? bar.offsetHeight : 62);
-    return Math.min(innerWidth / 390, Math.max(SMIN, room / HARBOUR_Y));
+    return Math.min(VW() / 390, Math.max(SMIN, room / HARBOUR_Y));
   }
   // ---------- gentle motion (Jaime, 2026-12-23): windmill sails turn, chimney puffs drift up and fade, the toy
   // train drives round, the blimp floats. CSS transforms only (town.css), paused while the tab is hidden, and all
@@ -221,26 +226,26 @@
     svg.querySelectorAll('path[d^="M0,0 q-5,-4 -1,-8"]').forEach((p) => { const host = p.parentNode; if (host && host.tagName === "g" && !host.closest(".mv-puff,.mv-train")) wrap(host, "mv-puff", `${-(n++ * 1.3) % 6}s`); });
   }
   function render() {
-    const isWide = wide(), mid = !isWide && innerWidth > 500;
+    const isWide = wide(), mid = !isWide && VW() > 500;
     const layout = isWide ? "wide" : "phone", L = T.LAYOUTS[layout];
     const lit = isWide ? open : spotPlace;
     // phones: if the Harbour would sit under the Keep playing bar on first load, draw the town a little smaller (never
     // below SMIN, so the signs stay readable) with scenery either side, so at least part of the Harbour shows
-    const phone = !isWide && !mid, s = phone ? phoneScale() : 1, shrink = phone && s < innerWidth / 390 - 0.005;
+    const phone = !isWide && !mid, s = phone ? phoneScale() : 1, shrink = phone && s < VW() / 390 - 0.005;
     // the train runs from just off the left of what's shown to just off the right
     let trainRange = null;
-    if (isWide) { const sx = Math.min(innerWidth / 1100, ($("map").clientHeight || innerHeight - 76) / 622), vw = innerWidth / sx; trainRange = [550 - vw / 2 - 40, 550 + vw / 2 + 110]; }
-    else if (mid || shrink) { const m = $("map"), vw = mid ? Math.min(1150, PH * (m.clientWidth || innerWidth) / (m.clientHeight || PH)) : innerWidth / s; trainRange = [195 - vw / 2 - 40, 195 + vw / 2 + 110]; }
+    if (isWide) { const sx = Math.min(VW() / 1100, ($("map").clientHeight || VH() - 76) / 622), vw = VW() / sx; trainRange = [550 - vw / 2 - 40, 550 + vw / 2 + 110]; }
+    else if (mid || shrink) { const m = $("map"), vw = mid ? Math.min(1150, PH * (m.clientWidth || VW()) / (m.clientHeight || PH)) : VW() / s; trainRange = [195 - vw / 2 - 40, 195 + vw / 2 + 110]; }
     else trainRange = [-40, 500];
     let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), ink: INK_TEST, on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange, speedNew: !played(SPEED) });
     let vb = L.viewBox, aspect = L.aspect || "xMinYMin slice";
     if (shrink) {
-      const vw = innerWidth / s;
+      const vw = VW() / s;
       vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} ${PH}`; aspect = "xMidYMin meet";
       svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace(/preserveAspectRatio="[^"]*"/, `preserveAspectRatio="${aspect}"`);
     }
     if (mid) {   // tablets: the phone town centred, as much scenery either side as the window shows
-      const m = $("map"), W = m.clientWidth || innerWidth, H = m.clientHeight || PH, vw = Math.min(1150, PH * W / H);
+      const m = $("map"), W = m.clientWidth || VW(), H = m.clientHeight || PH, vw = Math.min(1150, PH * W / H);
       vb = `${(195 - vw / 2).toFixed(1)} 0 ${vw.toFixed(1)} ${PH}`; aspect = "xMidYMid meet";
       svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace(/preserveAspectRatio="[^"]*"/, `preserveAspectRatio="${aspect}"`);
     }
@@ -469,20 +474,20 @@
   $("q").addEventListener("input", search);
   $("q-clear").addEventListener("click", () => { snd("close"); $("q").value = ""; search(); $("q").focus(); });
   let wasWide = wide();
-  let rT = 0, drawnW = innerWidth;   // the width the map was last laid out for
+  let rT = 0, drawnW = VW();   // the width the map was last laid out for
   // a phone turned sideways (in the racer, say) and back upright: lay the map out again for the width it has now
-  const relayout = () => { drawnW = innerWidth; render(); };
+  const relayout = () => { drawnW = VW(); render(); };
   addEventListener("resize", () => {
     const w = wide();
-    if (w !== wasWide) { wasWide = w; drawnW = innerWidth; closeSheet(); open = null; render(); showPanel(); return; }
-    if (!w && innerWidth > 500) { clearTimeout(rT); rT = setTimeout(relayout, 120); }
-    else if (!w && (innerWidth !== phoneW || innerWidth !== drawnW)) { phoneW = innerWidth; phoneH = innerHeight; clearTimeout(rT); rT = setTimeout(relayout, 120); }
+    if (w !== wasWide) { wasWide = w; drawnW = VW(); closeSheet(); open = null; render(); showPanel(); return; }
+    if (!w && VW() > 500) { clearTimeout(rT); rT = setTimeout(relayout, 120); }
+    else if (!w && (VW() !== phoneW || VW() !== drawnW)) { phoneW = VW(); phoneH = VH(); clearTimeout(rT); rT = setTimeout(relayout, 120); }
     // the height jumped by far more than a toolbar wobble: the installed app on iPhone can start with its sideways
     // height after a game was played sideways, then put it right a moment later (Jaime, 2026-12-25)
-    else if (!w && Math.abs(innerHeight - phoneH) > 140) { phoneH = innerHeight; clearTimeout(rT); rT = setTimeout(relayout, 120); }
+    else if (!w && Math.abs(VH() - phoneH) > 140) { phoneH = VH(); clearTimeout(rT); rT = setTimeout(relayout, 120); }
   });
   // and check again shortly after load, in case that correction came without a resize event
-  const recheck = () => { if (!wide() && innerWidth <= 500 && Math.abs(innerHeight - phoneH) > 140) { phoneH = innerHeight; phoneW = innerWidth; relayout(); } };
+  const recheck = () => { if (!wide() && VW() <= 500 && Math.abs(VH() - phoneH) > 140) { phoneH = VH(); phoneW = VW(); relayout(); } };
   setTimeout(recheck, 400); setTimeout(recheck, 1200);
   document.addEventListener("visibilitychange", () => document.body.classList.toggle("still", document.hidden));
   // a game opened from here and then Back: the page may come from the back-forward cache
@@ -491,8 +496,8 @@
     Object.assign(tapped, obj("arcade.played")); bar();
     // it may have been laid out sideways before the game was opened and come back upright (Jaime, 2026-12-25)
     const w = wide();
-    if (w !== wasWide) { wasWide = w; drawnW = innerWidth; closeSheet(); open = null; render(); showPanel(); }
-    else if (!w && innerWidth !== drawnW) { if (innerWidth <= 500) { phoneW = innerWidth; phoneH = innerHeight; } relayout(); }
+    if (w !== wasWide) { wasWide = w; drawnW = VW(); closeSheet(); open = null; render(); showPanel(); }
+    else if (!w && VW() !== drawnW) { if (VW() <= 500) { phoneW = VW(); phoneH = VH(); } relayout(); }
     setTimeout(recheck, 400);
   });
 
