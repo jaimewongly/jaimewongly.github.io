@@ -1,6 +1,6 @@
-// Little Lagoons: the puzzle maker for Endless mode.
-// A line-for-line port of tools/nurikabe.py (the logic solver and the brute-force answer count) and
-// tools/generate.py (random board, then nudge it until the solver can finish it at the wanted level).
+// Little Lagoons: the puzzle maker (every lagoon is made fresh, endless only since 2026-12-27).
+// A line-for-line port of the old Python tools that made the ready-made levels: the logic solver and the brute-force
+// answer count, and the maker (random board, then nudge it until the solver can finish it at the wanted level).
 // Sets of cells are BigInt bitmasks, like the Python ints. Runs in a Web Worker (js/worker.js).
 (function (root) {
   "use strict";
@@ -224,7 +224,7 @@
     return found;
   }
 
-  // ---------- the generator (tools/generate.py) ----------
+  // ---------- the generator ----------
   // (width, height, max island size, land share, solver level needed)
   const PLAN = {
     Easy: [[5, 5, 5, [0.36, 0.44], 1], [6, 6, 6, [0.36, 0.44], 1]],
@@ -347,7 +347,7 @@
     return null;
   }
 
-  // A full Endless puzzle in the same shape as js/puzzles.js entries, or null if `ms` ran out.
+  // A full puzzle { difficulty, w, h, clues, solution } (rows of text), or null if `ms` ran out.
   function generate(diff, seed, ms = 600000) {
     const rng = makeRng(seed);
     const [w, h, maxIsland, share, lvl] = rng.choice(PLAN[diff]);
@@ -370,7 +370,7 @@
     }
   }
 
-  // read a puzzles.js entry back into a clue map (for checks)
+  // read a puzzle's clue rows back into a clue map (for checks)
   function cluesOf(p) {
     const m = new Map();
     for (let r = 0; r < p.h; r++) for (let c = 0; c < p.w; c++) { const ch = p.clues[r][c]; if (ch !== ".") m.set(r * p.w + c, parseInt(ch, 36)); }

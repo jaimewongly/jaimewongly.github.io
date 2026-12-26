@@ -1,26 +1,26 @@
 (function () {
   "use strict";
   const $ = (s) => document.querySelector(s);
-  const PUZ = window.PUZZLES;
   const EMPTY = 0, SEA = 1, DOT = 2;
   const SAVE_KEY = "little-lagoons-v1";
 
   // ---------- saving ----------
-  let save = { solved: {}, prog: {}, checks: true };
-  try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { /* fresh start */ }
-  for (const k of ["solved", "prog"]) if (!save[k] || typeof save[k] !== "object") save[k] = {};   // a damaged save never stops the game
-  // Endless: per difficulty { n: lagoons found, best: seconds, cur: the puzzle being played }; stash: puzzles made ahead
-  if (!save.endless || typeof save.endless !== "object") save.endless = {};
-  if (!save.stash || typeof save.stash !== "object") save.stash = {};
+  let save = { prog: {}, checks: true };
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && typeof s === "object" && !Array.isArray(s)) Object.assign(save, s); } catch (e) { /* fresh start */ }
+  // a damaged save never stops the game. Per difficulty, endless: { n: lagoons found, best: seconds, cur: the puzzle
+  // being played }; prog: its squares so far; stash: puzzles made ahead
+  for (const k of ["prog", "endless", "stash"]) if (!save[k] || typeof save[k] !== "object" || Array.isArray(save[k])) save[k] = {};
+  // endless only now (Jaime, 2026-12-27: no ready-made levels in games that make their own puzzles): an old save's
+  // levels progress is let go quietly; its endless lagoons, best times and counts stay
+  {
+    let old = false;
+    for (const k of ["solved", "mode"]) if (k in save) { delete save[k]; old = true; }
+    for (const k of Object.keys(save.prog)) if (!/^endless-(Easy|Medium|Hard)$/.test(k)) { delete save.prog[k]; old = true; }
+    if (old) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } }
+  }
   const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
 
   // ---------- puzzle helpers ----------
-  const byDiff = { Easy: [], Medium: [], Hard: [] };
-  PUZ.forEach((p, id) => {
-    p.id = id;
-    p.num = byDiff[p.difficulty].push(p);
-    prep(p);
-  });
   function prep(p) {
     p.clueAt = [];
     p.sol = [];
@@ -31,8 +31,8 @@
     }
     return p;
   }
-  // where a puzzle's progress is saved: curated ones by number, Endless ones by difficulty
-  const sid = (p) => (p.endless ? "endless-" + p.difficulty : p.id);
+  // where a puzzle's progress is saved: one board in progress per difficulty
+  const sid = (p) => "endless-" + p.difficulty;
   const goodPuzzle = (p, d) => p && p.difficulty === d && Array.isArray(p.clues) && Array.isArray(p.solution) &&
     p.clues.length === p.h && p.solution.length === p.h && p.clues.every((r) => typeof r === "string" && r.length === p.w);
   const neighbours = (p, i) => {
@@ -49,7 +49,7 @@
     return () => ((x = (x * 9301 + 49297) % 233280) / 233280);
   }
 
-  // ---------- home screen ----------
+  // ---------- home screen: just the difficulty, then the play button (endless only, like Little Constellations) ----------
   let diff = "Easy";
   $("#home-mascot").innerHTML = ART.crab("happy");
   // Capy the capybara hosts: he peeks up beside the tips, and waves on the win card
@@ -57,50 +57,13 @@
   $("#win-mascot").innerHTML = MASCOTS.build(MASCOTS.A.capy, "tada", { vb: "-10 0 220 250", mood: "happy" });
 
   function renderHome() {
-    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.diff === diff));
-    const endless = save.mode === "endless";
-    document.querySelectorAll("#modes .pm-card").forEach((b) => { const on = b.dataset.m === save.mode; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-    const eAll = Object.values(save.endless).reduce((a, e) => a + ((e && e.n) || 0), 0);
-    $("#st-levels").textContent = `${Object.keys(save.solved).length} found`;
-    $("#st-endless").textContent = eAll ? `${eAll} found` : "Never runs out";
-    $("#panel-title").innerHTML = (endless ? HOUSE_ICONS.svg("endless") + " Endless · " : "Levels · ") + diff;
-    const inDiff = byDiff[diff].filter((p) => save.solved[p.id] != null).length;
-    $("#panel-cnt").textContent = endless ? "never runs out" : `${inDiff} of ${byDiff[diff].length} found`;
-    $("#levels").hidden = endless; $("#endless-panel").hidden = !endless;
-    $(".panel").classList.toggle("short", endless);   // Endless needs no scrolling room
-    const box = $("#levels");
-    box.innerHTML = "";
-    byDiff[diff].forEach((p) => {
-      const b = document.createElement("button");
-      b.className = "level";
-      const solved = save.solved[p.id] != null;
-      if (!solved && save.prog[p.id]) b.classList.add("inprog");
-      const mini = document.createElement("div");
-      mini.className = "mini";
-      mini.style.gridTemplateColumns = `repeat(${p.w}, 1fr)`;
-      for (let i = 0; i < p.w * p.h; i++) {
-        const cell = document.createElement("i");
-        if (solved) cell.className = p.sol[i] === SEA ? "s" : "l";
-        else if (p.clueAt[i]) cell.className = "l";
-        mini.appendChild(cell);
-      }
-      b.innerHTML = `<span class="num">${p.num}</span>`;
-      b.appendChild(mini);
-      b.insertAdjacentHTML("beforeend", `<span class="size">${p.w} × ${p.h}${solved ? " · " + fmtTime(save.solved[p.id]) : ""}</span>`);
-      if (solved) b.insertAdjacentHTML("beforeend", `<span class="badge">${ART.shell}</span>`);
-      b.addEventListener("click", () => openPuzzle(p.id));
-      box.appendChild(b);
-    });
+    document.querySelectorAll(".tab").forEach((t) => { const on = t.dataset.diff === diff; t.classList.toggle("active", on); t.setAttribute("aria-pressed", on); });
     renderEndless();
-    const done = Object.keys(save.solved).length;
-    $("#progress-note").textContent = done ? `${done} of ${PUZ.length} lagoons found` : `${PUZ.length} puzzles to explore`;
   }
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { diff = t.dataset.diff; renderHome(); }));
-  if (save.mode !== "endless") save.mode = "levels";
-  document.querySelectorAll("#modes .pm-card").forEach((b) => b.addEventListener("click", () => { save.mode = b.dataset.m; persist(); renderHome(); }));
 
-  // ---------- Endless: a fresh lagoon every time ----------
-  // A Web Worker runs the same maker and checks as tools/generate.py and keeps a few puzzles ready.
+  // ---------- a fresh lagoon every time ----------
+  // A Web Worker runs the maker and its checks (js/gen.js) and keeps a few puzzles ready.
   const WANT = { Easy: 1, Medium: 1, Hard: 2 };
   // Workers per difficulty, so a slow Hard never holds up an Easy. While Jaime is waiting for one,
   // three race (how long a Hard takes varies a lot from seed to seed) and the first one wins.
@@ -114,7 +77,7 @@
       while (busy[d] < racing && stash(d).length + busy[d] < WANT[d] + (racing - 1)) {
         let w = pool[d].find((x) => !x.busy);
         if (!w) {
-          try { w = new Worker("js/worker.js?v=20261221"); w.onmessage = (e) => { w.busy = false; made(e.data); }; }
+          try { w = new Worker("js/worker.js?v=20261227endless"); w.onmessage = (e) => { w.busy = false; made(e.data); }; }
           catch (e) { w = null; }
           if (w) pool[d].push(w);
         }
@@ -155,7 +118,7 @@
       fill();
     }
     const p = prep(Object.assign({}, e.cur));
-    p.endless = true; p.id = 1000 + (e.n || 0); p.num = (e.n || 0) + 1;
+    p.id = 1000 + (e.n || 0); p.num = (e.n || 0) + 1;
     openPuzzle(p);
   }
   $("#endless-btn").addEventListener("click", () => { if (waitingFor !== diff) openEndless(diff, true); });
@@ -171,8 +134,8 @@
   let P = null, grid = [], cells = [], undo = [], redo = [], won = false, seconds = 0, hints = 0, timerId = null;
   const board = $("#board");
 
-  function openPuzzle(id) {
-    P = typeof id === "object" ? id : PUZ[id];
+  function openPuzzle(p) {
+    P = p;
     diff = P.difficulty;
     const prog = save.prog[sid(P)];
     grid = P.clueAt.map((v) => (v ? DOT : EMPTY));
@@ -182,8 +145,8 @@
     hints = prog ? prog.h || 0 : 0;
     undo = []; redo = []; won = false;
     stopShow(); stopWin();
-    $("#play-name").textContent = P.endless ? `Endless ${P.difficulty}` : `${P.difficulty} ${P.num}`;
-    $("#play-sub").innerHTML = `${P.w} × ${P.h}` + (P.endless ? ` · ${HOUSE_ICONS.svg("endless")} ${P.num}` : "");
+    $("#play-name").textContent = `Endless ${P.difficulty}`;
+    $("#play-sub").innerHTML = `${P.w} × ${P.h} · ${HOUSE_ICONS.svg("endless")} ${P.num}`;
     buildBoard();
     show("play");
     sizeBoard();
@@ -350,7 +313,7 @@
     else if (grid.some((v) => v === SEA)) {
       const left = grid.filter((v, i) => v === EMPTY).length;
       st.textContent = left ? `${left} square${left === 1 ? "" : "s"} still blank.` : "Hmm, every square is filled but something's not quite right.";
-    } else st.textContent = Object.keys(save.solved).length ? TIPS[(P.num || 0) % TIPS.length] : "Tap a square to make it sea. Tap again for an island dot.";
+    } else st.textContent = Object.values(save.endless).some((e) => e && e.n > 0) ? TIPS[(P.num || 0) % TIPS.length] : "Tap a square to make it sea. Tap again for an island dot.";
     if (isSolved()) win();
   }
 
@@ -513,15 +476,9 @@
   function win() {
     won = true;
     clearInterval(timerId);
-    let firstBest = false;
-    if (P.endless) {
-      const e = E(P.difficulty);
-      firstBest = e.best == null || seconds < e.best;
-      e.n = (e.n || 0) + 1; e.best = e.best == null ? seconds : Math.min(e.best, seconds); e.cur = null;
-    } else {
-      const best = save.solved[P.id];
-      save.solved[P.id] = best == null ? seconds : Math.min(best, seconds);
-    }
+    const e = E(P.difficulty);
+    const firstBest = e.best == null || seconds < e.best;
+    e.n = (e.n || 0) + 1; e.best = e.best == null ? seconds : Math.min(e.best, seconds); e.cur = null;
     delete save.prog[sid(P)];
     persist();
     sound("win");
@@ -539,8 +496,7 @@
     ];
     $("#win-title").textContent = ["Lagoon found!", "Island time!", "You did it!"][P.id % 3];
     $("#win-text").textContent = `${lines[P.id % lines.length]} Solved in ${fmtTime(seconds)}${hints ? ` with ${hints} hint${hints > 1 ? "s" : ""}` : ""}.` +
-      (P.endless ? ` Endless ${P.difficulty} lagoon ${P.num}${firstBest ? ", your best yet!" : "."}` : "");
-    $("#win-next").textContent = P.endless ? "Next lagoon" : P.id < PUZ.length - 1 ? "Next puzzle" : "All puzzles";
+      ` Endless ${P.difficulty} lagoon ${P.num}${firstBest ? ", your best yet!" : "."}`;
     if (calm) { showCard(); return; }
     // the islands rise, the decorations pop up and flowers float up off the lagoon; the card follows.
     // A tap or key during the show skips straight to the card.
@@ -801,9 +757,8 @@
   function nextPuzzle() {
     stopWin();
     $("#win").hidden = true;
-    if (P.endless) { openEndless(P.difficulty, true); if (waitingFor) goHome(); }
-    else if (P.id < PUZ.length - 1) openPuzzle(P.id + 1);
-    else goHome();
+    openEndless(P.difficulty, true);
+    if (waitingFor) goHome();
   }
   $("#win-next").addEventListener("click", nextPuzzle);
   $("#win-look").addEventListener("click", () => { $("#win").hidden = true; });

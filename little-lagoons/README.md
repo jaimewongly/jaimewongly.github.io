@@ -23,38 +23,27 @@ island square: as soon as the sea is exactly right, you win.
 - **Hint** points out a square you got wrong, or fills in one blank square for you.
 - **Undo / Redo** (also `Ctrl+Z` / `Ctrl+Y`) and **Restart**.
 
-Progress, solved puzzles and best times are saved in your browser.
+Pick a difficulty and play: every lagoon is made fresh in your browser, a new one every time (endless only,
+house rule 2026-12-27: games that make their own puzzles have no ready-made levels). Easy is 5 x 5 or 6 x 6,
+Medium 7 x 7 or 8 x 8, Hard 9 x 9 or 10 x 10. Each difficulty keeps its own board in progress, best time and
+count, saved in your browser.
 
 ## The puzzles
 
-There are 46 puzzles: Easy (5 x 5 and 6 x 6), Medium (7 x 7 and 8 x 8) and Hard (9 x 9 and 10 x 10).
-They are all original, made by a generator written for this game:
+They are all original, made by `js/gen.js`, run in Web Workers (`js/worker.js`):
 
-- [`tools/generate.py`](tools/generate.py) makes a random finished board, puts one number in each
-  island, and then keeps nudging the board until the logic solver can solve it from the numbers alone.
-- [`tools/nurikabe.py`](tools/nurikabe.py) is the logic solver. It only makes deductions that are
-  always true, so when it fills in the whole board, that answer is the **only** answer and the
-  puzzle never needs guessing. A separate brute-force search double-checks every puzzle has exactly
-  one solution.
+- It makes a random finished board, puts one number in each island, and then keeps nudging the board until
+  its logic solver can solve it from the numbers alone.
+- The solver only makes deductions that are always true, so when it fills in the whole board, that answer is
+  the **only** answer and the puzzle never needs guessing. A separate brute-force search double-checks every
+  puzzle has exactly one solution.
 - Difficulty is graded by how much reasoning the solver needed: Easy puzzles fall to simple steps,
   Medium ones need you to think about keeping the sea connected, and Hard ones need you to think about
   how two neighbouring islands can (and can't) fit together.
 
-To make a fresh set (the 10 x 10s take a few minutes):
-
-```
-python tools/generate.py --seed 7
-```
-
-## Endless mode
-
-The **∞ Endless** button on each difficulty makes a brand-new lagoon every time. `js/gen.js` is a
-line-for-line port of `tools/nurikabe.py` and `tools/generate.py` (same solver levels, same
-one-answer brute-force check), run in Web Workers (`js/worker.js`). Easy and Medium take a moment;
-Hard can take up to a minute, so the game keeps one Easy, one Medium and two Hard puzzles made
-ahead and saved, and only the very first Hard has to wait (three workers race for it).
-Endless keeps its own saved game, best time and count. `tools/check_gen.html` checks the port
-agrees with the Python on all 46 curated puzzles and times fresh ones:
+Easy and Medium take a moment; Hard can take up to a minute, so the game keeps one Easy, one Medium and two
+Hard puzzles made ahead and saved, and only the very first Hard has to wait (three workers race for it).
+`tools/check_gen.html` times fresh ones and re-checks each:
 
 ```
 msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=3"
