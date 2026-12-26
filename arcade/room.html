@@ -38,7 +38,7 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#fbf1dd">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/room.css?v=20261226rooms1">
+  <link rel="stylesheet" href="css/room.css?v=20261226rooms2">
 </head>
 <body>
   <header class="rm-top">
@@ -48,7 +48,10 @@
   </header>
   <main class="rm-main">
     <div id="rm-scene" class="rm-scene"></div>
-    <nav id="rm-chips" class="rm-chips" aria-label="Make it yours"></nav>
+    <div class="rm-side">
+      <div id="rm-tabs" class="rm-tabs" role="group" aria-label="What to change" hidden></div>
+      <nav id="rm-chips" class="rm-chips" aria-label="Make it yours"></nav>
+    </div>
   </main>
   <div id="rm-sheet" class="rm-sheet" hidden>
     <div class="rm-card" role="dialog" aria-modal="true" aria-labelledby="rm-sheet-h">
@@ -57,8 +60,8 @@
     </div>
   </div>
   <!-- the shared base, then one file per room, then the page (which loads what each room needs) -->
-  <script src="js/rooms.js?v=20261226rooms1"></script>
-  <script src="js/room-cottage.js?v=20261226rooms1"></script>
-  <script src="js/room-page.js?v=20261226rooms1"></script>
+  <script src="js/rooms.js?v=20261226rooms2"></script>
+  <script src="js/room-cottage.js?v=20261226rooms2"></script>
+  <script src="js/room-page.js?v=20261226rooms2"></script>
 </body>
 </html>

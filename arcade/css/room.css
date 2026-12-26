@@ -4,8 +4,10 @@ html, body, button, a { touch-action: manipulation; }
 :root {
   --ink: #7a4e32; --soft: #9a6e50; --cream: #fffdf8; --paper: #fbf1dd; --yel: #ffe08a; --rose: #ff7f9c;
   --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif;
-  --top: calc(env(safe-area-inset-top) + 74px);
+  --top: calc(env(safe-area-inset-top) + 74px);   /* the top bar */
+  --below: 96px;                                  /* the buttons under the scene (and the group tabs, when there are any) */
 }
+body:has(.rm-tabs:not([hidden])) { --below: 142px; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -39,10 +41,19 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .rm-scene { display: flex; justify-content: center; }
 .rm-scene svg {
   /* as wide as fits, and never taller than the screen leaves: --ar is the room's width / height (set by room-page.js) */
-  display: block; width: 100%; height: auto; max-width: calc((100vh - var(--top) - 96px) * var(--ar, .65)); max-width: calc((100dvh - var(--top) - 96px) * var(--ar, .65));
+  display: block; width: 100%; height: auto; max-width: calc((100vh - var(--top) - var(--below)) * var(--ar, .65)); max-width: calc((100dvh - var(--top) - var(--below)) * var(--ar, .65));
   border: 3px solid var(--ink); border-radius: 22px; background: var(--cream); user-select: none; -webkit-user-select: none;
 }
 .rm-loading .rm-scene svg { visibility: hidden; }
+/* the group tabs (rooms with many slots): a row of small pills over the buttons */
+.rm-tabs { display: flex; gap: 6px; padding: 10px 2px 0; overflow-x: auto; scrollbar-width: none; }
+.rm-tabs::-webkit-scrollbar { display: none; }
+.rm-tab {
+  flex: none; height: 36px; padding: 0 16px; border-radius: 18px; background: var(--cream); border: 2.5px solid var(--ink);
+  box-shadow: 0 2px 0 var(--ink); font-size: 14px; font-weight: 900; cursor: pointer;
+}
+.rm-tab.on { background: var(--yel); }
+.rm-tab:active { transform: translateY(2px); box-shadow: none; }
 .rm-chips {
   display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: none;
 }
@@ -60,7 +71,8 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 
 /* a tall phone has room for the buttons in rows of three under the scene */
 @media (orientation: portrait) and (min-height: 760px) and (max-width: 600px) {
-  :root { --top: calc(env(safe-area-inset-top) + 144px); }
+  :root { --below: 166px; }
+  body:has(.rm-tabs:not([hidden])) { --below: 212px; }
   .rm-chips { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
   .rm-chip { min-width: 0; padding-right: 8px; }
   .rm-chip-t { min-width: 0; }
@@ -73,7 +85,10 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
   .rm-top { padding-top: calc(env(safe-area-inset-top) + 6px); padding-bottom: 6px; max-width: none; }
   .rm-main { max-width: none; display: flex; gap: 12px; align-items: flex-start; justify-content: flex-start; padding-left: max(16px, 6vw); }
   .rm-scene svg { width: calc((100vh - var(--top) - 12px) * var(--ar, .65)); width: calc((100dvh - var(--top) - 12px) * var(--ar, .65)); max-width: 60vw; }
+  .rm-side { display: flex; flex-direction: column; min-width: 0; }
+  .rm-tabs { padding-top: 0; flex-wrap: wrap; max-width: 46vw; }
   .rm-chips { flex-direction: column; overflow-x: visible; overflow-y: auto; padding: 0 4px 6px; max-height: calc(100dvh - var(--top) - 6px); }
+  .rm-tabs:not([hidden]) + .rm-chips { max-height: calc(100dvh - var(--top) - 52px); padding-top: 8px; }
 }
 
 /* ---------- the picker: a sheet from the bottom with a tile per option ---------- */
