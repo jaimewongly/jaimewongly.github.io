@@ -1,6 +1,6 @@
 /* Cross sums engine: the board, a logic solver that rates puzzles by the techniques they need,
    a search that counts answers, the puzzle maker and the hint finder.
-   Runs in the page, in the Web Worker (worker.js) and in tools/build.html. No DOM here.
+   Runs in the page and in the Web Worker (worker.js). No DOM here.
 
    A board is n x n squares. The top row and left column are always clue squares.
    Puzzle text: n*n characters, row by row: "#" for a clue (dark) square, 1-9 for a white square's answer.

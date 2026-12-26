@@ -25,7 +25,7 @@
     .hf .hf-orn { left: -24px; top: -26px; width: 40px; height: 34px; }
     .hf .hf-orn svg { width: 40px; height: 34px; display: block; overflow: visible; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261225glow">
+  <link rel="stylesheet" href="css/style.css?v=20261227endless">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -39,14 +39,13 @@
     </header>
 
     <div class="side side-l">
-    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
     <div class="optrow"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav><span class="wallart wallart-a" aria-hidden="true"></span></div>
     <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
 
     <div class="status">
       <div class="pill" title="Time"><span class="lbl"><i data-hi="timer"></i></span><b id="time">0:00</b></div>
       <div class="pill best" id="best-pill"><span class="lbl">best</span><b id="best">–</b></div>
-      <div class="pill num"><span class="lbl" id="num-lbl">puzzle</span><b id="num">1</b></div>
+      <div class="pill num"><span class="lbl" id="num-lbl">solved</span><b id="num">0</b></div>
     </div>
     </div>
 
@@ -107,7 +106,7 @@
   <script src="js/winsound.js?v=20261224win"></script>
   <script src="js/sound.js?v=20261224level"></script>
   <script src="js/engine.js?v=20261221h"></script>
-  <script src="js/game.js?v=20261225glow"></script>
+  <script src="js/game.js?v=20261227endless"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

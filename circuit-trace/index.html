@@ -28,7 +28,7 @@
     .hf-orn { animation: hf-bob 3.6s ease-in-out infinite; width: 36px; height: 36px; left: -22px; top: -22px; }
     .hf-orn svg { width: 100%; height: 100%; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261224qa">
+  <link rel="stylesheet" href="css/style.css?v=20261227endless">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='8' fill='%232f6f4d' stroke='%237a4e32' stroke-width='2.4'/%3E%3Cpath d='M12 13v8h16v7' fill='none' stroke='%237a4e32' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 13v8h16v7' fill='none' stroke='%23f39a55' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%23f6c955' stroke='%237a4e32' stroke-width='1.8'/%3E%3Ccircle cx='28' cy='29' r='5' fill='%23f6c955' stroke='%237a4e32' stroke-width='1.8'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -40,15 +40,8 @@
     </header>
 
     <div class="pickers">
-      <div class="modecards" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
-      <div class="optrow" id="sizeRow"><span class="optlabel" id="sizeLbl">Size</span><div class="seg" id="sizes" role="group" aria-labelledby="sizeLbl"></div></div>
-      <div class="optrow" id="diffRow"><span class="optlabel" id="diffLbl">Difficulty</span><div class="seg" id="diffs" role="group" aria-labelledby="diffLbl"></div></div>
-      <div class="optrow levelbar" id="levelbar" hidden>
-        <span class="optlabel">Level</span>
-        <button class="icon small" id="prevLevel" aria-label="Previous level">&lsaquo;</button>
-        <button class="levelname" id="levelName" aria-label="All levels"></button>
-        <button class="icon small" id="nextLevel" aria-label="Next level">&rsaquo;</button>
-      </div>
+      <div class="seg" id="sizes" role="group" aria-label="Board size"></div>
+      <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
     </div>
 
     <div class="status">
@@ -103,15 +96,6 @@
     </div>
   </div>
 
-  <!-- levels -->
-  <div class="overlay" id="levels" hidden>
-    <div class="dialog levels" role="dialog" aria-modal="true" aria-labelledby="levTitle">
-      <h2 id="levTitle">Levels</h2>
-      <div class="levgrid" id="levGrid"></div>
-      <div class="row"><button id="levClose" class="primary">Close</button></div>
-    </div>
-  </div>
-
   <!-- win -->
   <div class="overlay soft" id="win" hidden>
     <div class="dialog wincard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
@@ -130,13 +114,12 @@
   <script src="../house/js/house-icons.js?v=20261224"></script>
   <script src="js/engine.js?v=20261221e"></script>
   <script src="js/art.js?v=20261221e"></script>
-  <script src="js/levels.js?v=20261221e"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261221w"></script>
   <script src="js/sound.js?v=20261224level"></script>
   <script src="js/board.js?v=20261222glow"></script>
   <script src="js/how.js?v=20261223ipad"></script>
-  <script src="js/game.js?v=20261224risk"></script>
+  <script src="js/game.js?v=20261227endless"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

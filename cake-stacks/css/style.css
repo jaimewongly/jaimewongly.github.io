@@ -57,20 +57,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #app > .hf { padding-top: max(12px, min(26px, env(safe-area-inset-top) * 100)); }   /* no notch: the old spacing */
 @media (min-width: 700px) { #app > .hf { padding-top: max(22px, min(26px, env(safe-area-inset-top) * 100)); } }
 
-/* ---------- mode cards (compact picker pattern) + labelled options ---------- */
-.pm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(100%, 460px); margin: 6px auto 0; }
-.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 5px 10px; text-align: left; cursor: pointer;
-  border: 2.5px solid var(--outline); border-radius: 14px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 #e3c4a8; min-height: 44px; }
-.pm-card .nm { display: flex; align-items: center; gap: 4px; padding-right: 20px; font-size: 15.5px; font-weight: 600; line-height: 1.25; }
-.pm-card .nm svg { width: 17px; height: 17px; flex: none; }
-.pm-card .ds { font-size: 12px; color: var(--ink-soft); line-height: 1.2; }
-.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
-.pm-card.on .ds { color: #fff; opacity: .92; }
-.pm-card.on::after { content: ""; position: absolute; top: 6px; right: 7px; width: 17px; height: 17px; border-radius: 50%;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23c84f6c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
-.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 460px); margin: 6px auto 0; }
-.optrow .lb { flex: 0 0 66px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
-.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+/* ---------- the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27) ---------- */
+.optrow { display: flex; align-items: center; justify-content: center; width: min(100%, 460px); margin: 6px auto 0; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 0; }
 .tab { border: 2px solid var(--outline); background: var(--cream); min-height: 36px; padding: 0 12px; border-radius: 999px;
   font-size: 15.5px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e3c4a8; }
 .tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
@@ -161,8 +150,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .key.tool .k { font-size: 12.5px; font-weight: 500; color: var(--ink-soft); margin-top: 2px; }
 .key.tool.on { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 .key.tool.on .k { color: #fff; }
-.key:active, .btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3c4a8; }
-.btn.primary:active:not(:disabled), .tab.active:active, .pm-card.on:active, .key.tool.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.key:active, .btn:active:not(:disabled), .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3c4a8; }
+.btn.primary:active:not(:disabled), .tab.active:active, .key.tool.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
 .pad.notes-on .key:not(.tool) { border-style: dashed; }
 
 /* ---------- controls ---------- */
@@ -221,10 +210,6 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
   .hf { padding-bottom: 4px; }
-  .pm-card { padding: 4px 8px; }
-  .pm-card .nm { font-size: 14.5px; }
-  .pm-card .ds { font-size: 11px; }
-  .optrow .lb { flex-basis: 62px; font-size: 13px; }
   .tab { min-height: 34px; padding: 0 10px; font-size: 15px; }
   .pill { font-size: 15px; padding: 0 9px; min-height: 30px; }
   .btn { padding: 0 10px; font-size: 15.5px; gap: 4px; }
@@ -234,7 +219,6 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 }
 @media (max-height: 700px) {
   .hf-tag { display: none; }
-  .pm-card .ds { display: none; }
 }
 @media (max-height: 620px) { .hint { display: none; } }
 
@@ -248,13 +232,8 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 .hf .hf-orn.cheer svg { animation: cheer .5s ease-out 3; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes cheer { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-8px); } }
 
-/* ---------- very narrow phones (320px): the mode cards and the buttons fit in one row without spilling off the sides ---------- */
+/* ---------- very narrow phones (320px): the buttons fit in one row without spilling off the sides ---------- */
 @media (max-width: 360px) {
-  .pm-modes { gap: 4px; }
-  .pm-card { min-width: 0; padding: 4px 6px; }
-  .pm-card .nm { font-size: 13.5px; gap: 3px; padding-right: 15px; }
-  .pm-card .nm svg { width: 15px; height: 15px; }
-  .pm-card.on::after { right: 5px; }
   .controls { gap: 3px; flex-wrap: nowrap; }
   .controls .btn { padding: 0 5px; font-size: 14px; }
 }
@@ -270,12 +249,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 /* ---------- iPad (2026-12-23): the counter grows to fill the screen (game.js lets the squares grow past the
    phone cap here) and the pickers, tray and buttons grow with it, so nothing looks tiny beside a big board ---------- */
 @media (min-width: 700px) and (min-height: 700px) {
-  .pm-modes, .optrow { width: min(100%, 560px); }
-  .pm-card { min-height: 52px; padding: 6px 12px; }
-  .pm-card .nm { font-size: 18px; }
-  .pm-card .nm svg { width: 20px; height: 20px; }
-  .pm-card .ds { font-size: 14px; }
-  .optrow .lb { flex-basis: 84px; font-size: 16px; }
+  .optrow { width: min(100%, 560px); }
   .tab { min-height: 42px; padding: 0 15px; font-size: 18px; }
   .pill { font-size: 18.5px; min-height: 38px; padding: 1px 13px; }
   .pill .lbl { font-size: 16px; }
@@ -308,9 +282,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   .side-l { align-items: flex-end; }
   .side-r { align-items: flex-start; }
   .side-l > *, .side-r > * { width: min(100%, 340px); margin: 0; }
-  .side-l .pm-modes { grid-template-columns: 1fr; gap: 8px; }
-  .side-l .optrow { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .side-l .optrow .lb { flex: none; }
+  .side-l .optrow, .side-l .tabs { justify-content: flex-start; }
   .side-l .status { justify-content: flex-start; }
   .board-wrap { grid-column: 2; grid-row: 2; }
   .side-r .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

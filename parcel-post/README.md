@@ -16,9 +16,7 @@ Camel, the delivery camel, keeps you company. Tap him for a hint.
   - Ctrl+Z undoes
 
 ## What's inside
-- **✉ Sheets:** 50 numbered sheets for each size (5×5, 7×7, 9×9, 12×12) and difficulty (Easy, Medium, Hard).
-- **∞ Endless:** a fresh sheet every time.
-- **☀ Daily:** one new 9×9 sheet each day (Hard at the weekend).
+- **Endless sheets:** a fresh sheet every time, in four sizes (5×5, 7×7, 9×9, 12×12) and three difficulties (Easy, Medium, Hard). The top of the screen holds just those two pickers.
 - **Fair puzzles:** every sheet is made in the browser (in a Web Worker) and checked by a logic solver. Each has exactly one answer, reachable without guessing. The difficulty comes from the hardest step the solver needed:
   - **Easy:** a stamp with only one fit
   - **Medium:** a square only one stamp can reach, or squares every option of a stamp shares
@@ -28,7 +26,7 @@ Camel, the delivery camel, keeps you company. Tap him for a hint.
   - a "?" on any stamp with no room left
   - hints from Camel
   - an animated how-to
-- **Progress:** undo, restart, a timer, best times and saved progress.
+- **Progress:** undo, restart, a timer, best times, a count of sheets wrapped and saved progress.
 - **Sound** made with Web Audio, with a mute button.
 
 ## Files

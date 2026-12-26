@@ -17,8 +17,6 @@ window.ART = (function () {
       `<svg x="0" y="17" width="44" height="44" viewBox="0 0 60 60">${D.inner("bao")}</svg>` +
       `<svg x="32" y="14" width="44" height="44" viewBox="0 0 60 60">${D.inner("siumai")}</svg>` +
       `<svg x="15" y="0" width="46" height="46" viewBox="0 0 60 60">${D.inner("hargow")}</svg></svg>`,
-    // the mode cards: one dim sum each
-    modeFood: { levels: "hargow", endless: "steamer", daily: "tart" },
     // the win card: Leelee cheering with her chopsticks
     winArt: () => L.svg("a", "tada", { vb: "0 20 210 230" }),
     // how to play: Leelee says hello

@@ -30,7 +30,7 @@ f.onload = () => setTimeout(() => {
   const w = f.contentWindow, D = w.SD_DEBUG, $ = (id) => w.document.getElementById(id);
   w.localStorage.clear();
   for (let k = 0; k < 3; k++) $("howNext").click();
-  D.playLevel(5);
+  D.playSeed(6, 1, 5);
   const c = D.cur, n = c.P.n, socks = c.P.sol.map((v, i) => v ? i : -1).filter((i) => i >= 0);
   D.change(socks.slice(0, 8).map((i) => [i, 1]).concat([3, 7, 14].filter((i) => !c.P.sol[i]).map((i) => [i, 2])));
   const svg = $("board").cloneNode(true);

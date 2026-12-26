@@ -40,9 +40,6 @@ button { font-family: inherit; }
 h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.05; white-space: nowrap; color: var(--pink); }
 .sub { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
 .hbtns { display: flex; gap: 6px; }
-button.icon { width: 40px; height: 40px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 18px; font-weight: 700; }
-button.icon svg { width: 22px; height: 22px; }
-button.icon.small { width: 34px; height: 34px; font-size: 22px; line-height: 1; }
 
 button {
   background: var(--btn); color: var(--outline); border: 2px solid var(--outline);
@@ -57,33 +54,12 @@ button.primary { background: var(--pink-soft); }
 button.pink { background: #fff1c4; }
 button:disabled { opacity: .45; cursor: default; }
 
+/* the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27); two even pill
+   rows, the size above the difficulty, each button the same width */
 .pickers { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
-/* mode cards: three equal choices side by side; the picked one is filled pink with a tick */
-.modecards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-button.modecard {
-  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
-  border-radius: 14px; padding: 7px 10px 8px; text-align: left; background: var(--card);
-}
-.mc-name { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
-.mc-icon { font-size: 14px; line-height: 1; }
-.mc-desc { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-button.modecard[aria-checked="true"] { background: var(--pink); color: #fff; }
-button.modecard[aria-checked="true"] .mc-desc { color: #d6f1e2; }
-button.modecard[aria-checked="true"]::after {
-  content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 19px; height: 19px; border-radius: 50%;
-  background: #fff; color: var(--pink); font-size: 12px; font-weight: 700; display: grid; place-items: center;
-}
-/* option rows, each with a small label at the start */
-.optrow { display: flex; align-items: center; gap: 10px; }
-.optrow[hidden] { display: none; }
-.optlabel { width: 74px; flex: none; font-size: 13px; font-weight: 600; color: var(--muted); }
 .seg { display: flex; gap: 3px; padding: 3px; background: #f1eedd; border: 2px solid var(--btn-lip); border-radius: 999px; }
-.seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 11px; font-size: 14.5px; }
+.seg button { flex: 1 1 0; border: 0; box-shadow: none; background: transparent; padding: 6px 4px; font-size: 14.5px; white-space: nowrap; }
 .seg button[aria-pressed="true"] { background: var(--butter); box-shadow: inset 0 0 0 2px var(--outline); }
-.levelbar { gap: 6px; justify-content: center; }
-/* the pill already says "Level 3 · 5×5 Easy", so this label is only for screen readers */
-.levelbar .optlabel { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.levelname { min-width: 150px; white-space: nowrap; }
 
 .making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 17px; z-index: 1; }
 .making[hidden] { display: none; }
@@ -174,14 +150,6 @@ button.modecard[aria-checked="true"]::after {
 .howdots i { width: 9px; height: 9px; border-radius: 50%; background: #dfe3d2; }
 .howdots i.on { background: var(--pink); }
 
-.levels { width: min(480px, 100%); }
-.levgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
-.levgrid button { padding: 8px 0; font-size: 15px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.levgrid button small { font-size: 11px; color: var(--muted); font-weight: 500; }
-.levgrid button.done { background: #dff2e4; }
-.levgrid button.here { background: var(--butter); }
-.levgroup { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 6px 0 -2px; font-weight: 600; }
-
 .wincard { text-align: center; }
 .winart { display: flex; justify-content: center; align-items: flex-end; gap: 2px; margin: -4px auto 4px; padding: 10px 14px 6px; background: var(--frame); border: 2.5px solid var(--outline); border-radius: 14px; width: max-content; }
 .winart .friend { width: 48px; height: 60px; overflow: visible; }
@@ -193,19 +161,12 @@ button.modecard[aria-checked="true"]::after {
   h1 { font-size: 23px; }
   .sub { font-size: 12px; }
   .logo { width: 40px; height: 40px; }
-  button.icon { width: 36px; height: 36px; }
-  .seg button { padding: 5px 8px; font-size: 13.5px; }
-  .optlabel { width: 60px; font-size: 12px; }
-  button.modecard { padding: 6px 8px 7px; border-radius: 12px; }
-  .mc-name { font-size: 14px; }
-  .mc-desc { font-size: 11px; }
-  button.modecard[aria-checked="true"]::after { width: 16px; height: 16px; font-size: 10px; top: 5px; right: 5px; }
+  .seg button { padding: 5px 2px; font-size: 13.5px; }
   .tools button { padding: 7px 12px; font-size: 14px; }
   .frame { padding: calc(7px + var(--crew)) 7px 24px; border-radius: 14px; }
   .boardwrap { width: calc(var(--bw, 340px) + 14px); height: calc(var(--bw, 340px) + 37px + var(--crew)); }
   .crew { left: 7px; right: 7px; }
   :root { --crew: 74px; }
-  .levelname { padding: 7px 11px; font-size: 14.5px; }
   .silkline { left: 24px; right: 24px; font-size: 9.5px; }
   .status { max-width: calc(var(--bw, 340px) + 14px); }
 }
@@ -233,13 +194,7 @@ button.modecard[aria-checked="true"]::after {
 @media (min-width: 700px) and (min-height: 700px) and (orientation: portrait) {
   .app { max-width: 880px; gap: 12px; }
   .pickers { max-width: 600px; gap: 10px; }
-  button.modecard { padding: 9px 13px 10px; border-radius: 16px; }
-  .mc-name { font-size: 19px; }
-  .mc-desc { font-size: 14px; }
-  .optlabel { width: 92px; font-size: 16px; }
-  .seg button { padding: 8px 15px; font-size: 17.5px; }
-  .levelname { font-size: 18px; padding: 10px 20px; min-width: 190px; }
-  button.icon.small { width: 42px; height: 42px; font-size: 26px; }
+  .seg button { padding: 8px 6px; font-size: 17.5px; }
   .status { font-size: 16.5px; }
   .timer { font-size: 21px; }
   .tools { gap: 10px; }
@@ -265,18 +220,12 @@ html body {
 .hint { width: fit-content; margin-left: auto; margin-right: auto; background: #f4f1e4; border-radius: 10px; padding: 2px 10px; }
 @media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) { .hint { margin-left: 0; } }
 
-/* very narrow phones (320): keep the picked mode's name clear of its tick */
-@media (max-width: 359px) {
-  .mc-name { font-size: 13px; padding-right: 13px; }
-}
-
 /* the smallest phones: all six board sizes fit on the row (10×10 was cut off the edge) */
 @media (max-width: 359px) {
-  .optrow { gap: 6px; }
-  .optlabel { width: 52px; }
   .seg { gap: 2px; }
-  .seg button { padding: 5px 5px; font-size: 12.5px; }
+  .seg button { padding: 5px 1px; font-size: 12.5px; }
 }
 /* small buttons look the same, but an unseen margin makes each one at least 40px to tap */
-.levelbar button, .tools button { position: relative; }
-.levelbar button::after, .tools button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+.seg button, .tools button { position: relative; }
+.seg button::after { content: ""; position: absolute; inset: -7px -1px; }
+.tools button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }

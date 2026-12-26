@@ -54,16 +54,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chug { animation: chug 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes chug { 0%,100% { transform: translateY(0) } 12% { transform: translateY(-1.5px) } 24% { transform: translateY(0) } 36% { transform: translateY(-1px) } 48% { transform: translateY(0) } }
 
-/* ---------- mode cards + option rows ---------- */
-.pm-modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: min(100%, 480px); margin: 10px auto 0; }
-.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 10px; text-align: left; cursor: pointer;
-  border: 2.5px solid var(--outline); border-radius: 16px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 #d3c2ad; }
-.pm-card .nm { padding-right: 20px; font-size: 16px; font-weight: 600; line-height: 1.25; display: flex; align-items: center; gap: 4px; }
-.pm-card .ds { font-size: 12px; color: var(--ink-soft); line-height: 1.2; }
-.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
-.pm-card.on .ds { color: #fff; opacity: .92; }
-.pm-card.on::after { content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 18px; height: 18px; border-radius: 50%;
-  background: #fff; color: var(--accent-deep); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+/* ---------- option rows (size and difficulty) ---------- */
 .optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 480px); margin: 8px auto 0; }
 .optrow .lb { flex: 0 0 70px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
 .tabs { display: flex; gap: 6px; justify-content: flex-start; margin: 0; flex-wrap: wrap; }
@@ -138,8 +129,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--ink-soft); min-height: 36px; padding: 0 10px; font-size: 15px; border-color: transparent; }
 .btn.ghost:active:not(:disabled) { box-shadow: none; }
 .btn:disabled { opacity: .45; cursor: default; }
-.btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #d3c2ad; }
-.btn.primary:active:not(:disabled), .tab.active:active, .pm-card.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.btn:active:not(:disabled), .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #d3c2ad; }
+.btn.primary:active:not(:disabled), .tab.active:active { box-shadow: 0 1px 0 var(--accent-deep); }
 .tabs.small .tab.active:active { box-shadow: 0 1px 0 var(--accent-2-deep); }
 .hint { margin: 8px auto 0; color: var(--ink); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; }
 
@@ -182,9 +173,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
-  .pm-card { padding: 5px 8px; }
-  .pm-card .nm { font-size: 14.5px; }
-  .pm-card .ds { font-size: 11px; }
   .tab { padding: 0 10px; font-size: 15px; min-height: 36px; }
   .status { margin: 8px 0 2px; gap: 6px; }
   .pill { font-size: 16px; padding: 1px 9px; min-height: 32px; }
@@ -205,12 +193,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 @media (max-height: 700px) { .hint { display: none; } }
 
-/* ---------- iPads: a bigger board (fitBoard in game.js), and the cards, tabs and buttons a little bigger beside it ---------- */
+/* ---------- iPads: a bigger board (fitBoard in game.js), and the tabs and buttons a little bigger beside it ---------- */
 @media (min-width: 700px) and (min-height: 700px) {
-  .pm-modes, .optrow { width: min(100%, 580px); }
-  .pm-card { padding: 8px 12px; }
-  .pm-card .nm { font-size: 19px; }
-  .pm-card .ds { font-size: 14px; }
+  .optrow { width: min(100%, 580px); }
   .optrow .lb { flex-basis: 84px; font-size: 16px; }
   .tab { font-size: 18px; min-height: 44px; padding: 0 16px; }
   .pill { font-size: 19px; min-height: 40px; }
@@ -233,8 +218,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #app > .hf { grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr); padding-left: 0; padding-right: 0; }
   #app > .hf .hf-btn { flex: none; }
   #app > .hf .hf-name { font-size: 25px; }
-  #app > .pm-modes { grid-column: 1; grid-row: 3; }
-  #app > .opts { grid-column: 1; grid-row: 4; }
+  #app > .opts { grid-column: 1; grid-row: 3 / 5; }
   #app > .status { grid-column: 1; grid-row: 5; margin-top: 16px; }
   #app > .controls { grid-column: 1; grid-row: 6; margin-top: 14px; }
   #app > .hint { grid-column: 1; grid-row: 7; }
@@ -249,13 +233,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- after the lap: the engine drives off, and the big one parks on the card (Jaime) ---------- */
 .fly { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
 .big-train { position: absolute; left: 50%; bottom: calc(100% + 2.5px); transform: translateX(-50%); pointer-events: none; overflow: visible; display: block; }
-/* the narrowest phones (320px): the three play cards fit the row, so the page isn't wider than the screen */
-@media (max-width: 345px) {
-  .pm-modes { gap: 5px; }
-  .pm-card { padding: 5px 6px; }
-  .pm-card .nm { font-size: 13.5px; gap: 3px; padding-right: 19px; }
-  .pm-card.on::after { right: 4px; }
-}
+
 /* short screens (a 320x568 phone, or any phone held sideways): the board keeps its smallest size, so the page
    scrolls down to the buttons instead of hiding them under the board or below the screen */
 @media (max-height: 620px) {

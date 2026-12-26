@@ -433,8 +433,8 @@ window.ARCADE_GAMES = [
     blurb: "Wrap the sheet into parcels, one stamp each.", color: "#b8d8f8", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("parcel-post.v1") || {};
-      const n = s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : Number(l) > 0 ? Number(l) : 0), 0) // sheets + Endless
-        + s.size(d.daily);
+      // endless only since 2026-12-27: wins counts every sheet ever wrapped (an older save: its sheets, Endless and Daily)
+      const n = typeof d.wins === "number" ? d.wins : s.vals(d.solved).reduce((a, l) => a + (Array.isArray(l) ? l.length : Number(l) > 0 ? Number(l) : 0), 0) + s.size(d.daily);
       const times = s.vals(d.best).filter((t) => t > 0);
       return {
         stats: [n && `📦 ${n} sheet${n === 1 ? "" : "s"} wrapped`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
@@ -512,10 +512,12 @@ window.ARCADE_GAMES = [
       const d = s.json("snowfall-stars.v1") || {};
       const n = +d.wins || 0;
       const times = s.vals(d.best).filter((t) => t > 0);
+      // endless only since 2026-12-27: an old save's numbered or daily windows (not "endless#...") no longer count
+      const games = d.games && typeof d.games === "object" ? Object.keys(d.games).filter((k) => k.startsWith("endless#")).map((k) => d.games[k]) : [];
       return {
         stats: [n && `❄️ ${n} window${n === 1 ? "" : "s"} aglow`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
         // in progress = an unsolved board with at least one star or dot
-        cont: s.vals(d.games).some((g) => g && g.solved === false && typeof g.m === "string" && /[12]/.test(g.m)),
+        cont: games.some((g) => g && g.solved === false && typeof g.m === "string" && /[12]/.test(g.m)),
       };
     },
   },
@@ -525,8 +527,9 @@ window.ARCADE_GAMES = [
     blurb: "Pair up the socks with Tumble the raccoon.", color: "#e6d2f3", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("sockdrawer.v1") || {};
-      const n = s.size(d.done) + s.size(d.daily) // Laundry days + daily puzzles
-        + s.vals(d.ends).reduce((t, e) => t + (Array.isArray(e) && Number(e[0]) > 0 ? Number(e[0]) : 0), 0); // Endless solves count too
+      // endless only since 2026-12-27: wins counts every drawer ever sorted (an older save: Laundry days, Daily and Endless)
+      const n = typeof d.wins === "number" ? d.wins : s.size(d.done) + s.size(d.daily)
+        + s.vals(d.ends).reduce((t, e) => t + (Array.isArray(e) && Number(e[0]) > 0 ? Number(e[0]) : 0), 0);
       const times = s.vals(d.best).filter((t) => t > 0);
       return {
         stats: [n && `🧦 ${n} drawer${n === 1 ? "" : "s"} sorted`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
@@ -540,9 +543,15 @@ window.ARCADE_GAMES = [
   { id: "cookie-box", name: "Cookie Box", url: "/cookie-box/", img: "img/cookie-box.jpg", blurb: "Crack the clues, pack each friend's cookie box just right, and watch them munch!", color: "#f9cdd6", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("cookiebox:v1"), n = d && d.served ? s.vals(d.served).reduce((a, v) => a + (typeof v === "number" ? v : 0), 0) + (d.freeServed || 0) : 0; return { stats: [n && `${n} box${n === 1 ? "" : "es"} packed`] }; } },
   { id: "circuit-trace", name: "Circuit Trace", url: "/circuit-trace/", img: "img/circuit-trace.jpg", blurb: "Draw a copper trace between each pair of matching pads, filling every square.", color: "#b9dcc4", tags: ["puzzle"],
-    read: (s) => { const d = s.json("circuit-trace.v1"), n = d && d.levels ? s.vals(d.levels).filter(Boolean).length : 0; return { stats: [n && `${n} level${n === 1 ? "" : "s"} done`] }; } },
+    read(s) {   // endless only since 2026-12-27 (no Levels count)
+      const d = s.json("circuit-trace.v1") || {}, n = +d.wins || 0;
+      const times = s.vals(d.best).filter((t) => t > 0);
+      return { stats: [n && `${n} board${n === 1 ? "" : "s"} powered`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`] };
+    } },
   { id: "hamster-tubes", name: "Hamster Tubes", url: "/hamster-tubes/", img: "img/hamster-tubes.jpg", blurb: "Turn the play tubes until every hamster house joins the snack bowl.", color: "#f3dca6", tags: ["puzzle", "cozy"],
-    read: (s) => { const d = s.json("hamstertubes:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
+    // endless only since 2026-12-27: wins counts every puzzle solved (an old save's levels were folded in)
+    read: (s) => { const d = s.json("hamstertubes:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
+      return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
 
   // ---------- launched by the hub (2026-12-22) ----------
   { id: "carousel", name: "Merry Rounds", url: "/carousel/", img: "img/carousel.jpg", blurb: "Slide the bands and rays of a rainbow carousel until every band is one colour.", color: "#e3f1fb", tags: ["puzzle", "cozy"],
@@ -572,7 +581,9 @@ window.ARCADE_GAMES = [
     } },
   { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#e6efcf", tags: ["puzzle", "cozy"],
     read(s) {
-      const n = s.size(s.json("kakuro.done"));
+      // endless only since 2026-12-27: wins counts every puzzle ever solved (an older save: its levels and Endless)
+      const w = s.json("kakuro.wins");
+      const n = typeof w === "number" ? w : s.size(s.json("kakuro.done")) + s.vals(s.json("kakuro.endless")).reduce((a, e) => a + (e && Number(e.n) > 0 ? Number(e.n) : 0), 0);
       const going = s.keys("kakuro.save-").length > 0;
       return { stats: [n && `${n} solved`], cont: going };
     } },
@@ -585,8 +596,11 @@ window.ARCADE_GAMES = [
     } },
   { id: "balloon-heights", name: "Lofty", url: "/balloon-heights/", img: "img/balloon-heights.jpg", blurb: "Fly every balloon at its own height, so each wind gust blows toward the higher one.", color: "#dcf1e4", tags: ["puzzle", "cozy"],
     read(s) {
-      const d = s.json("balloonheights:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
-      const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.grid && g.puz && g.grid.some((v, i) => v && !g.puz.givens[i])));
+      // endless only since 2026-12-27: skies flown are counted in wins (an older save not yet opened: its levels and endless skies)
+      const d = s.json("balloonheights:v1") || {};
+      const n = d.wins != null ? +d.wins || 0 : s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) + s.vals(d.endless).reduce((a, v) => a + (+v || 0), 0);
+      const games = d.games && typeof d.games === "object" ? Object.keys(d.games).filter((k) => k.startsWith("endless-")).map((k) => d.games[k]) : [];
+      const going = games.some((g) => g && !g.done && Array.isArray(g.grid) && g.puz && Array.isArray(g.puz.givens) && g.grid.some((v, i) => v && !g.puz.givens[i]));
       return { stats: [n && `${n} flown`], cont: going };
     } },
 
@@ -642,15 +656,23 @@ window.ARCADE_GAMES = [
       const b = d && d.best && typeof d.best === "object" ? d.best.r15 : 0;
       return { stats: [typeof b === "number" && b > 0 && `Best ${b} shots`, st && `${st} trick shot${st === 1 ? "" : "s"}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
-    read: (s) => { const d = s.json("cakestacks:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] }; } },
+    read(s) {   // endless only since 2026-12-27: puzzles served are counted in wins (an older save not yet opened: its orders and endless ones)
+      const d = s.json("cakestacks:v1") || {};
+      const n = d.wins != null ? +d.wins || 0 : s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) + s.vals(d.endless).reduce((a, v) => a + (+v || 0), 0);
+      return { stats: [n && `${n} order${n === 1 ? "" : "s"} served`] };
+    } },
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],
     read: (s) => (s.json("masyu-v1"), { stats: [] }) },
   { id: "slitherlink", name: "Choo-Choo Circuit", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Lay one loop of track around the numbers.", color: "#b5e3d3", tags: ["puzzle"],
-    read: (s) => { const d = s.json("slitherlink:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
+    // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
+    read: (s) => { const d = s.json("slitherlink:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
+      return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
   { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#b8e3a0", tags: ["action"],
     read: (s) => { const d = s.json("crossroads:v1"), b = d && d.bests ? Math.max(0, ...s.vals(d.bests).filter((x) => typeof x === "number")) : 0; return { stats: [b && `Best ${b}`] }; } },
   { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into one-eyed monsters that match when spun round.", color: "#d9cdf0", tags: ["puzzle"],
-    read: (s) => { const d = s.json("galaxies:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
+    // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
+    read: (s) => { const d = s.json("galaxies:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
+      return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
   { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", blurb: "Stack the stones on the stone heads in the sea and hold steady.", color: "#a9dedb", tags: ["action"],
     read: (s) => (s.json("balance:v1"), { stats: [] }) },
   { id: "toy-box", name: "Tiki Getaway", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the carved blocks so the fierce little tiki mask can make its getaway.", color: "#8fa883", tags: ["puzzle"],

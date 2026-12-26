@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=20261225camel">
+  <link rel="stylesheet" href="css/style.css?v=20261227endless">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     .hf { --hf-title: #e0574b; } /* Parcel Post: its own red title on the house plate */
@@ -38,16 +38,15 @@
   </header>
 
   <div id="app">
-    <!-- how to play: three equal choices, then the options they use, each labelled -->
+    <!-- the top: just the size and the difficulty (every sheet is freshly made, like Little Constellations) -->
     <div class="side">
-    <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
-    <div class="optrow" id="size-row"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav></div>
-    <div class="optrow" id="diff-row"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
+    <nav class="tabs" id="sizes" aria-label="Sheet size"></nav>
+    <nav class="tabs small" id="diffs" aria-label="Difficulty"></nav>
 
     <div class="status">
       <div class="pill timer" id="timer" aria-label="Time"><i data-hi="timer"></i> 0:00</div>
       <div class="pill" id="best-pill"><span class="lbl">best</span> <b id="best">–</b></div>
-      <div class="pill" id="num-pill"><span class="lbl" id="num-lbl">sheet</span> <b id="num">1</b></div>
+      <div class="pill" id="num-pill"><span class="lbl">wrapped</span> <b id="num">0</b></div>
     </div>
     </div>
 
@@ -86,7 +85,7 @@
         <li>Each parcel holds <b>exactly one stamp</b>, and the stamp's number is the parcel's <b>size</b> in squares.</li>
         <li>Wrap <b>every square</b> to finish. <b>Tap</b> a parcel to unwrap it.</li>
       </ol>
-      <p class="small-print">Every sheet has exactly one answer, and you can always reach it by logic alone. No guessing needed. <b><i data-hi="endless"></i> Endless</b> makes a brand-new sheet every time, and <b><i data-hi="daily"></i> Daily</b> has one new sheet each day.</p>
+      <p class="small-print">Every sheet has exactly one answer, and you can always reach it by logic alone. No guessing needed. <b>New sheet</b> makes a brand-new one every time.</p>
       <button class="btn primary" data-close>Let's wrap!</button>
     </div>
   </div>
@@ -122,7 +121,7 @@
   <script src="js/art.js?v=20261225glow"></script>
   <script src="js/gen.js?v=1"></script>
   <script src="js/sound.js?v=20261224level"></script>
-  <script src="js/game.js?v=20261225glow"></script>
+  <script src="js/game.js?v=20261227endless"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

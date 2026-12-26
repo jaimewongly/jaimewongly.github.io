@@ -56,20 +56,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (min-width: 700px) { #app { padding-top: max(4px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
 .hf-btn svg { width: 22px; height: 22px; }
 
-/* ---------- mode cards (compact picker pattern) + labelled options ---------- */
-.pm-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(100%, 460px); margin: 6px auto 0; }
-.pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 5px 10px; text-align: left; cursor: pointer;
-  border: 2.5px solid var(--outline); border-radius: 14px; background: var(--cream); color: var(--ink); font: inherit; box-shadow: 0 3px 0 #e3c4a8; min-height: 44px; }
-.pm-card .nm { display: flex; align-items: center; gap: 4px; padding-right: 20px; font-size: 15.5px; font-weight: 600; line-height: 1.25; }
-.pm-card .nm svg { width: 17px; height: 17px; flex: none; }
-.pm-card .ds { font-size: 12px; color: var(--ink-soft); line-height: 1.2; }
-.pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
-.pm-card.on .ds { color: #fff; opacity: .92; }
-.pm-card.on::after { content: ""; position: absolute; top: 6px; right: 7px; width: 17px; height: 17px; border-radius: 50%;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%2325796e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
-.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 460px); margin: 6px auto 0; }
-.optrow .lb { flex: 0 0 66px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
-.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+/* ---------- the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27) ---------- */
+.optrow { display: flex; align-items: center; justify-content: center; width: min(100%, 460px); margin: 6px auto 0; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 0; }
 .tab { border: 2px solid var(--outline); background: var(--cream); min-height: 36px; padding: 0 11px; border-radius: 999px;
   font-size: 15.5px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e3c4a8; }
 .tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
@@ -145,8 +134,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .key.tool .k { font-size: 12px; font-weight: 500; color: var(--ink-soft); margin-top: 2px; }
 .key.tool.on { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 .key.tool.on .k { color: #fff; }
-.key:active, .btn:active:not(:disabled), .tab:active, .pm-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3c4a8; }
-.btn.primary:active:not(:disabled), .tab.active:active, .pm-card.on:active, .key.tool.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.key:active, .btn:active:not(:disabled), .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3c4a8; }
+.btn.primary:active:not(:disabled), .tab.active:active, .key.tool.on:active { box-shadow: 0 1px 0 var(--accent-deep); }
 .pad.notes-on .key:not(.tool) { border-style: dashed; }
 .key:not(.tool) { touch-action: none; }
 /* dragging a balloon from the tray: it follows the finger, and the square under it lights up */
@@ -233,10 +222,6 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
   .hf { padding-top: 10px; padding-bottom: 4px; }
-  .pm-card { padding: 4px 8px; }
-  .pm-card .nm { font-size: 14.5px; }
-  .pm-card .ds { font-size: 11px; }
-  .optrow .lb { flex-basis: 62px; font-size: 13px; }
   .tab { min-height: 34px; padding: 0 9px; font-size: 15px; }
   .pill { font-size: 15px; padding: 0 8px; min-height: 30px; }
   .btn { padding: 0 7px; font-size: 14.5px; gap: 3px; min-height: 42px; }
@@ -247,12 +232,10 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   .key { min-height: 50px; }
   .status { margin: 6px 0 0; }
   .optrow { margin-top: 5px; }
-  .pm-card .ds { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .controls { margin-top: 6px; }
 }
 @media (max-height: 700px) {
   .hf-tag { display: none; }
-  .pm-card .ds { display: none; }
 }
 @media (max-height: 780px) { .host { width: 66px; height: 114px; margin: -8px -3px -8px -2px; } }
 @media (max-height: 620px) { .foot { display: none; } }
@@ -275,13 +258,8 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 @keyframes storm-sway { from { transform: translateX(calc(var(--s) * -1)) rotate(-5deg); } to { transform: translateX(var(--s)) rotate(5deg); } }
 .storm.go { transition: opacity .3s; opacity: 0; }
 
-/* ---------- very narrow phones (320px): the mode cards and the button row fit without spilling off the sides ---------- */
+/* ---------- very narrow phones (320px): the button row fits without spilling off the sides ---------- */
 @media (max-width: 360px) {
-  .pm-modes { gap: 4px; }
-  .pm-card { min-width: 0; padding: 4px 6px; }
-  .pm-card .nm { font-size: 13.5px; gap: 3px; padding-right: 15px; }
-  .pm-card .nm svg { width: 15px; height: 15px; }
-  .pm-card.on::after { right: 5px; }
   .controls { gap: 3px; }
   .controls .btn { padding: 0 4px; font-size: 14px; }
 }
@@ -296,13 +274,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 
 /* ---------- iPad (2026-12-23): the sky grows to fill the screen, and the buttons grow with it ---------- */
 @media (min-width: 700px) and (min-height: 700px) {
-  .pm-modes, .optrow { width: min(100%, 600px); }
-  .pm-modes { gap: 8px; }
-  .pm-card { padding: 7px 12px; min-height: 54px; }
-  .pm-card .nm { font-size: 18px; }
-  .pm-card .nm svg { width: 20px; height: 20px; }
-  .pm-card .ds { font-size: 14px; }
-  .optrow .lb { flex-basis: 84px; font-size: 16px; }
+  .optrow { width: min(100%, 600px); }
   .tab { min-height: 42px; padding: 0 14px; font-size: 18px; }
   .pill { font-size: 19px; min-height: 38px; padding: 1px 13px; }
   .pill .lbl { font-size: 16px; }
@@ -327,14 +299,12 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 /* iPad upright (2026-12-23, Jaime: the sky should fill most of the width): Size and Difficulty share one row,
    The host is a little smaller and the gaps are tighter, so the sky gets the height to be about 85% of the screen's width */
 @media (min-width: 700px) and (min-height: 700px) and (orientation: portrait) {
-  #app { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto; }
+  #app { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto; }
   #app > * { grid-column: 1 / -1; }
   #app > .optrow { grid-column: 1; width: auto; justify-self: end; margin-top: 8px; }
   #app > .optrow ~ .optrow { grid-column: 2; justify-self: start; }
-  #app > .optrow .lb { flex-basis: auto; }
   .status { margin: 5px 0 0; }
   .board-wrap { padding: 2px 0; }
-  .pm-card { padding: 5px 12px; min-height: 50px; }
   .key { min-height: 58px; }
   .controls { margin-top: 8px; }
   .btn { min-height: 48px; }
@@ -344,17 +314,16 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 /* iPad on its side: the sky on the left, everything you press in a column on the right */
 @media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
   #app { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) 500px; column-gap: 28px; padding-left: 24px; padding-right: 24px;
-    grid-template-rows: auto 1fr repeat(7, auto) 1fr; }
+    grid-template-rows: auto 1fr repeat(6, auto) 1fr; }
   #app > .hf { grid-column: 1 / -1; grid-row: 1; }
   #app > .board-wrap { grid-column: 1; grid-row: 2 / -1; }
-  #app > .pm-modes { grid-column: 2; grid-row: 3; }
-  #app > .optrow { grid-column: 2; grid-row: 4; }
-  #app > .optrow ~ .optrow { grid-row: 5; }
-  #app > .status { grid-column: 2; grid-row: 6; margin-top: 14px; }
-  #app > .pad { grid-column: 2; grid-row: 7; margin-top: 14px; }
-  #app > .controls { grid-column: 2; grid-row: 8; }
-  #app > .foot { grid-column: 2; grid-row: 9; margin-top: 14px; }
-  .pm-modes, .optrow, .pad, .foot { width: 100%; }
+  #app > .optrow { grid-column: 2; grid-row: 3; }
+  #app > .optrow ~ .optrow { grid-row: 4; }
+  #app > .status { grid-column: 2; grid-row: 5; margin-top: 14px; }
+  #app > .pad { grid-column: 2; grid-row: 6; margin-top: 14px; }
+  #app > .controls { grid-column: 2; grid-row: 7; }
+  #app > .foot { grid-column: 2; grid-row: 8; margin-top: 14px; }
+  .optrow, .pad, .foot { width: 100%; }
   .btn { padding: 0 12px; font-size: 18px; }
 }
 /* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */

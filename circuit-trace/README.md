@@ -20,28 +20,26 @@ Chip, the little chip, gives friendly hints.
 - Dragging through another trace cuts it; back off and it comes back.
 - Keyboard: arrows move, Space picks up and puts down a trace end, Delete clears a trace, Ctrl+Z undoes.
 
-## Modes
+## Play
 
-- **Levels:** 60 hand-checked puzzles, 5×5 up to 10×10, Easy to Hard.
-- **Endless:** fresh puzzles made in your browser, 5×5 to 10×10, three difficulties.
-- **Daily:** one 8×8 Medium puzzle a day, the same for everyone.
-
-Each mode has undo, restart, hints, a timer, best times and saved progress.
+Endless only (house rule, 2026-12-27: games that make their own puzzles have no levels or daily): pick a size,
+5×5 to 10×10, and a difficulty, Easy to Hard, and fresh puzzles are made in your browser, a new one every time.
+Undo, restart, hints, a timer, best times per size and difficulty, and saved progress.
 
 ## How the puzzles are made
 
-The puzzle engine, solver, levels and drag controls come from
+The puzzle engine, solver and drag controls come from
 [Yarn Paws](https://github.com/jaimewongly/yarn-paws) (copied, not shared). `js/engine.js` lays
 random paths that cover the board, then a solver keeps only boards with exactly **one** answer
 that fills every square, with no long dull corridors, rated by how many real choices it needs.
-Endless runs this in a Web Worker (`js/worker.js`), so the page never freezes.
+It runs in a Web Worker (`js/worker.js`), so the page never freezes.
 
 ## Files
 
 - `index.html`, `css/style.css`: the page.
 - `js/art.js`: pads, traces and the component friends (all drawn in code; every colour lives here).
 - `js/board.js`: the board canvas and animations (pad pops, sparks and the power-on glow).
-- `js/game.js`: modes, saving, drag controls, hints, win.
+- `js/game.js`: the size and difficulty pickers, saving, drag controls, hints, win.
 - `js/how.js`: the animated how-to-play.
 - `js/sound.js`: sounds made with Web Audio (no sound files).
 

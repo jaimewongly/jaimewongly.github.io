@@ -1,10 +1,10 @@
-// The game: board drawing, painting by drag, undo, hints, modes, saving and the win moment.
+// The game: board drawing, painting by drag, undo, hints, saving and the win moment. Endless only (Jaime,
+// 2026-12-27): every puzzle is a fresh one at the chosen size and difficulty, like Little Constellations.
 (() => {
   "use strict";
   const X = window.Galaxies, TH = window.THEME;
   const SIZES = [5, 7, 10], DIFFS = ["easy", "medium", "hard"];
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
-  const PER_LEVEL = 200;            // numbered puzzles for each size and difficulty
   const KEY = "galaxies:v1";
   const U = 10, M = 3;              // board units: one square is 10, with a little frame round the outside
   const NCOL = TH.colours.length, NTEX = TH.textures.length;
@@ -20,15 +20,28 @@
   $("favicon").href = TH.favicon;
 
   // ---------- saved state ----------
-  const blank = () => ({ cur: { n: 5, diff: "easy" }, mode: "levels", games: {}, best: {}, solved: {}, endless: {}, daily: {},
+  const blank = () => ({ cur: { n: 5, diff: "easy" }, games: {}, best: {}, endless: {},
     opts: { mistakes: true, sound: true, mirror: false }, seenHelp: false, v: 2 });
   let S;
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
   try { const raw = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), isObj(raw) ? raw : {}); } catch { S = blank(); }
-  for (const k of ["cur", "games", "best", "solved", "endless", "daily"]) if (!isObj(S[k])) S[k] = blank()[k];   // a damaged save can't stop the game
-  S.opts = Object.assign(blank().opts, S.opts || {});
+  for (const k of ["cur", "games", "best", "endless"]) if (!isObj(S[k])) S[k] = blank()[k];   // a damaged save can't stop the game
+  S.opts = Object.assign(blank().opts, isObj(S.opts) ? S.opts : {});
   if ((S.v || 1) < 2) { S.opts.mirror = false; S.v = 2; }   // the mirror helper is now off unless you switch it on
-  if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
+  // An old save (with numbered puzzles and a Daily) lets them go quietly: its endless boards, endless best times and
+  // counts stay, and everything it ever solved is kept as one wins count for the arcade card.
+  if (!Number.isFinite(S.wins) || S.wins < 0) {
+    let w = 0;
+    try {
+      if (isObj(S.solved)) Object.values(S.solved).forEach(v => { if (Array.isArray(v)) w += v.length; });
+      Object.values(S.endless).forEach(v => { if (Number.isFinite(v) && v > 0) w += v; });
+      if (isObj(S.daily)) w += Object.values(S.daily).filter(Boolean).length;
+    } catch { /* a damaged old save: start the count afresh */ }
+    S.wins = w;
+  }
+  delete S.mode; delete S.solved; delete S.daily;
+  Object.keys(S.games).forEach(k => { if (!k.startsWith("E-")) delete S.games[k]; });
+  Object.keys(S.best).forEach(k => { if (!k.startsWith("endless-")) delete S.best[k]; });
   if (!SIZES.includes(S.cur.n)) S.cur.n = 5;
   if (!DIFFS.includes(S.cur.diff)) S.cur.diff = "easy";
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private browsing: play on without saving */ } };
@@ -37,60 +50,37 @@
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
   const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const sd = (n, d) => n + "-" + d;
-  // the day the Daily on screen belongs to. It is fixed when a game is loaded, so a Daily started before
-  // midnight and finished after it is still saved under the day it was dealt for.
-  let day = today();
-  const gameKey = (n, d) => S.mode === "levels" ? `L-${sd(n, d)}` : S.mode === "daily" ? `D-${day}-${sd(n, d)}` : `E-${sd(n, d)}`;
-  const bestKey = (n, d) => `${S.mode}-${sd(n, d)}`;
+  const gameKey = (n, d) => `E-${sd(n, d)}`;
+  const bestKey = (n, d) => `endless-${sd(n, d)}`;
 
   // ---------- the current game ----------
   let n, diff, G, P, sol, own, coreOf, col, tex, hist, done, busy = false, hintsUsed;
   let el = {};
 
-  // Puzzle 1 of 5x5 Easy is hand-picked to teach: a 3 by 3 monster with its eye in the middle of a square,
+  // A new player's very first puzzle (5x5 Easy) is hand-picked to teach: a 3 by 3 monster with its eye in the middle of a square,
   // and straight monsters whose eyes sit on lines. Checked: plain logic solves it and it has one answer.
   const TEACH = { dots: [{ x: 3, y: 3 }, { x: 5, y: 9 }, { x: 4, y: 7 }, { x: 9, y: 4 }, { x: 7, y: 3 }],
     solution: "0004300043000432222311111".split("").map(Number) };
   const isTeach = g => g && g.teach;
-  function makeFor(mode, nn, dd, idx) {
-    if (mode === "levels" && nn === 5 && dd === "easy" && idx === 0) return Object.assign({ teach: true }, TEACH);
-    let seed = mode === "levels" ? hashStr(`lv-${nn}-${dd}-${idx}`)
-      : mode === "daily" ? hashStr(`day-${day}-${nn}-${dd}`)
-      : (Math.random() * 2 ** 31) | 0;
+  function makeFor(nn, dd, first) {
+    if (first && nn === 5 && dd === "easy") return Object.assign({ teach: true }, TEACH);
+    let seed = (Math.random() * 2 ** 31) | 0;
     for (;;) { const pz = X.generate(nn, nn, dd, seed); if (pz) return pz; seed = (seed + 7919) >>> 0; }
   }
 
-  function nextUnsolved(nn, dd, after) {
-    const solved = new Set(S.solved[sd(nn, dd)] || []);
-    for (let s = 1; s <= PER_LEVEL; s++) { const i = (after + s + PER_LEVEL) % PER_LEVEL; if (!solved.has(i)) return i; }
-    return (after + 1 + PER_LEVEL) % PER_LEVEL;
-  }
-
-  // open the game for this mode, size and difficulty: carry on a saved one, or make the next puzzle
+  // open the game for this size and difficulty: carry on a saved one, or make a fresh puzzle
   function loadGame(nn, dd, fresh) {
     n = nn; diff = dd; S.cur = { n, diff };
-    day = today();
     const k = gameKey(n, diff), saved = S.games[k];
-    const carry = !fresh && isObj(saved) && Array.isArray(saved.sol) && saved.sol.length === n * n && Array.isArray(saved.dots) && saved.dots.length > 0 && !(saved.done && S.mode !== "daily");
-    // A Daily saved before days were stamped on them may really be yesterday's (one played past midnight
-    // used to be saved over the next day's). It is checked against today's puzzle before it's carried on.
-    const check = carry && S.mode === "daily" && saved.day !== day;
+    const carry = !fresh && isObj(saved) && Array.isArray(saved.sol) && saved.sol.length === n * n && Array.isArray(saved.dots) && saved.dots.length > 0 && !saved.done;
     hideRibbon(); stopEyeRain();
-    if (carry && !check) return start(saved);
+    if (carry) return start(saved);
     busy = true; $("board").classList.add("busy");
     setTimeout(() => {   // let the "making a puzzle" note paint first
-      let idx = -1;
-      if (S.mode === "levels") idx = nextUnsolved(n, diff, saved && Number.isInteger(saved.idx) ? saved.idx : -1);
-      const pz = makeFor(S.mode, n, diff, idx);
+      const pz = makeFor(n, diff, !fresh && !S.wins);
       busy = false; $("board").classList.remove("busy");
-      if (check) {
-        if (JSON.stringify(pz.dots) === JSON.stringify(saved.dots)) { saved.day = day; return start(saved); }
-        delete S.games[k];
-        if (!Object.keys(S.games).some(key => key.startsWith(`D-${day}-`) && S.games[key] && S.games[key].done)) delete S.daily[day];
-      }
-      start({ idx, dots: pz.dots, sol: pz.solution, own: null, hist: [], time: 0, done: false, hints: 0, teach: !!pz.teach, day: S.mode === "daily" ? day : undefined });
+      start({ idx: -1, dots: pz.dots, sol: pz.solution, own: null, hist: [], time: 0, done: false, hints: 0, teach: !!pz.teach });
     }, 30);
   }
 
@@ -124,8 +114,6 @@
     if (!G) return;
     Object.assign(G, { own: Array.from(own), hist: hist.slice(-400), time: Math.round(elapsed), done, hints: hintsUsed });
     S.games[gameKey(n, diff)] = G;
-    const keep = `D-${day}-`;   // tidy old daily puzzles away
-    Object.keys(S.games).forEach(key => { if (key.startsWith("D-") && !key.startsWith(keep)) delete S.games[key]; });
     save();
   }
 
@@ -584,9 +572,8 @@
     done = true; tipOverride = ""; clearTimeout(tipTimer);
     const bk = bestKey(n, diff), prevBest = S.best[bk], newBest = !prevBest || elapsed < prevBest;
     if (newBest) S.best[bk] = Math.round(elapsed);
-    if (S.mode === "levels") { const s = new Set(S.solved[sd(n, diff)] || []); s.add(G.idx); S.solved[sd(n, diff)] = [...s]; }
-    if (S.mode === "endless") S.endless[sd(n, diff)] = (S.endless[sd(n, diff)] || 0) + 1;
-    if (S.mode === "daily") S.daily[day] = true;
+    S.endless[sd(n, diff)] = (S.endless[sd(n, diff)] || 0) + 1;
+    S.wins = (S.wins || 0) + 1;
     persist();
     family = [...new Set(col)].slice(0, 3);   // for the portrait on the wall (shown from the next puzzle on; not saved)
     SND.win();
@@ -630,7 +617,6 @@
     if (newBest) sub += ` <span class="nb">New best!</span>`;
     $("r-title").textContent = TH.words.winTitle;
     $("r-sub").innerHTML = sub;
-    $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
     if (instant) return;
     if (newBest) $("best-pill").classList.add("new-best");
     const toCard = () => { stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); SND.buzz("success", show ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };
@@ -761,32 +747,17 @@
   window.addEventListener("resize", () => { if ($("ribbon").classList.contains("show")) placeRibbon(); });
   window.addEventListener("scroll", () => { if ($("ribbon").classList.contains("show")) placeRibbon(); }, { passive: true });
 
-  // ---------- mode, size and difficulty pickers ----------
+  // ---------- size and difficulty pickers ----------
   function renderChrome() {
-    const solvedCount = (S.solved[sd(n, diff)] || []).length;
-    const modes = [
-      ["levels", "levels", "Puzzles", `${solvedCount} of ${PER_LEVEL} solved`],
-      ["daily", "daily", "Daily", S.daily[today()] ? "Today's: solved" : "Today's puzzle"],
-      ["endless", "endless", "Endless", "A new one every time"],
-    ];
-    $("modes").innerHTML = modes.map(([m, icon, t, ds]) =>
-      `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${HOUSE_ICONS.svg(icon)} ${t}</span><span class="ds">${ds}</span></button>`).join("");
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}">${DIFF_NAME[d]}</button>`).join("");
     const best = S.best[bestKey(n, diff)];
     $("best").textContent = best ? fmt(best) : "–";
     $("best-pill").classList.remove("new-best");
-    if (S.mode === "levels") { $("num-lbl").textContent = "puzzle"; $("num").textContent = `${G.idx + 1} / ${PER_LEVEL}`; }
-    else if (S.mode === "daily") { $("num-lbl").textContent = "daily"; $("num").textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
-    else { $("num-lbl").textContent = "solved"; $("num").innerHTML = `${HOUSE_ICONS.svg("endless")} ${S.endless[sd(n, diff)] || 0}`; }
-    $("new-btn").textContent = S.mode === "daily" ? "Try again" : done ? "Next puzzle" : "New puzzle";
-    $("new-btn").hidden = S.mode === "daily" && !done;
+    $("num").innerHTML = `${HOUSE_ICONS.svg("endless")} ${S.endless[sd(n, diff)] || 0}`;
+    $("new-btn").textContent = done ? "Next puzzle" : "New puzzle";
   }
 
-  $("modes").addEventListener("click", ev => {
-    const b = ev.target.closest("[data-m]"); if (!b || busy || b.dataset.m === S.mode) return;
-    persist(); S.mode = b.dataset.m; SND.tap(); loadGame(n, diff);
-  });
   $("sizes").addEventListener("click", ev => {
     const b = ev.target.closest("[data-n]"); if (!b || busy || +b.dataset.n === n) return;
     persist(); SND.tap(); loadGame(+b.dataset.n, diff);
@@ -799,17 +770,10 @@
   function next() {
     if (busy) return;
     SND.tap();
-    if (S.mode === "daily") {
-      if (!done) return;
-      G.own = null; G.hist = []; G.time = 0; G.done = false; G.hints = 0; hideRibbon(); start(G); return;   // replay today's
-    }
     loadGame(n, diff, true);
   }
   $("new-btn").addEventListener("click", next);
-  $("next-btn").addEventListener("click", () => {
-    if (S.mode === "daily") { persist(); S.mode = "endless"; hideRibbon(); loadGame(n, diff); return; }
-    next();
-  });
+  $("next-btn").addEventListener("click", next);
   $("admire-btn").addEventListener("click", () => { SND.tap(); hideRibbon(); });
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", restart);

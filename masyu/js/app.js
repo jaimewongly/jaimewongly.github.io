@@ -1,35 +1,31 @@
 // Breezy Blimp (a Masyu puzzle): the game screen. Draw one loop through the cell centres that passes every cloud.
+// Endless only (Jaime, 2026-12-27): a fresh puzzle every time at the chosen size and difficulty, no Daily.
 (function () {
   "use strict";
   const M = window.MASYU, A = window.ART, $ = (id) => document.getElementById(id);
   const S = 40, R = 13;   // board units: one cell, bead radius
   const SIZES = [6, 8, 10], DIFFS = ["easy", "medium", "hard"];
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
-  const DAILY = { n: 8, diff: "medium" };
   const STORE = "masyu-v1";
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- saved things ----------
-  const DEFAULTS = { mode: "endless", n: 6, diff: "easy", sound: true, mistakes: true, seenHow: false, games: {}, best: {}, daily: {} };
+  const DEFAULTS = { n: 6, diff: "easy", sound: true, mistakes: true, seenHow: false, games: {}, best: {} };
   let store;
-  try { store = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch (e) { store = Object.assign({}, DEFAULTS); }
   const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-  for (const k of ["games", "best", "daily"]) if (!isObj(store[k])) store[k] = {};   // a damaged save can't stop the game
+  try { const raw = JSON.parse(localStorage.getItem(STORE) || "{}"); store = Object.assign({}, DEFAULTS, isObj(raw) ? raw : {}); } catch (e) { store = Object.assign({}, DEFAULTS); }
+  for (const k of ["games", "best"]) if (!isObj(store[k])) store[k] = {};   // a damaged save can't stop the game
+  // An old save's Daily is let go quietly (its mode, its days and its puzzle); endless boards and best times stay.
+  delete store.mode; delete store.daily; delete store.best.daily;
+  for (const k of Object.keys(store.games)) if (!k.startsWith("e-")) delete store.games[k];
   if (!SIZES.includes(store.n)) store.n = 6;
   if (!DIFFS.includes(store.diff)) store.diff = "easy";
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* private mode */ } };
 
   const pad = (x) => String(x).padStart(2, "0");
-  const dateStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const today = () => dateStr(new Date());
-  const dailySeed = () => { const d = new Date(); return (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) * 2654435761 >>> 0; };
   const fmt = (ms) => { const s = Math.floor(ms / 1000); return s >= 3600 ? `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`; };
-  const keyFor = () => (store.mode === "daily" ? "d-" + today() : `e-${store.n}-${store.diff}`);
-  const bestKey = () => (store.mode === "daily" ? "daily" : `${store.n}-${store.diff}`);
-
-  // A Daily finished after midnight used to be filed under the new day, marking that day's puzzle done
-  // before it was played. A day marked done with no finished puzzle saved for it is put right here.
-  { const t = today(), g = store.games["d-" + t]; if (store.daily[t] != null && !(isObj(g) && g.done)) delete store.daily[t]; }
+  const keyFor = () => `e-${store.n}-${store.diff}`;
+  const bestKey = () => `${store.n}-${store.diff}`;
 
   // ---------- game state ----------
   // G.edges: 0 nothing, 1 line, 2 "no line" mark
@@ -71,8 +67,6 @@
     if (!G) return;
     if (runFrom) { G.time += performance.now() - runFrom; runFrom = performance.now(); }
     store.games[GKEY] = G;
-    // keep only the newest few finished endless boards and old dailies out of storage
-    for (const k of Object.keys(store.games)) if (k.startsWith("d-") && k !== "d-" + today() && k !== GKEY) delete store.games[k];
     save();
   }
 
@@ -80,14 +74,14 @@
   async function openGame(fresh) {
     persist(); stopClock(); SND.stopWin();
     const token = ++openToken, key = keyFor();
-    const { n, diff } = store.mode === "daily" ? DAILY : store;
+    const { n, diff } = store;
     // a saved puzzle is only reopened when it's whole and the right size
     const g0 = store.games[key], N = n * n, E = M.grid(n).E;
     const saved = isObj(g0) && g0.n === n && Array.isArray(g0.beads) && g0.beads.length === N && Array.isArray(g0.solution) && g0.solution.length === E ? g0 : null;
     hideWin();
-    if (saved && !fresh && (store.mode === "daily" || !saved.done)) { if (typeof saved.time !== "number") saved.time = 0; setGame(key, saved); return; }
+    if (saved && !fresh && !saved.done) { if (typeof saved.time !== "number") saved.time = 0; setGame(key, saved); return; }
     showLoading(true);
-    const p = await makePuzzle(n, diff, store.mode === "daily" ? dailySeed() : null);
+    const p = await makePuzzle(n, diff, null);
     if (token !== openToken) return;   // picked something else meanwhile
     showLoading(false);
     if (!p) { say("Hmm, that one didn't string together. Tap New puzzle to try again."); return; }
@@ -101,7 +95,7 @@
     showLoading(false);
     buildBoard(); refresh(true); updateBars();
     $("board-wrap").classList.toggle("won", !!G.done);
-    if (G.done) { rainbow(true); sail(false); say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : "Solved! Tap New puzzle for another."); }
+    if (G.done) { rainbow(true); sail(false); say("Solved! Tap New puzzle for another."); }
     else if (G.started) { startClock(); defaultHint(); }
     else defaultHint();
     showTime();
@@ -379,16 +373,14 @@
     const prevBest = store.best[bk];
     const newBest = !prevBest || t < prevBest;
     if (newBest) store.best[bk] = t;
-    // a Daily is filed under the day it was dealt for (GKEY), even when it's finished after midnight
-    if (store.mode === "daily") store.daily[GKEY.startsWith("d-") ? GKEY.slice(2) : today()] = Math.round(t);
     keepHalos = !reduced();   // the green circles stay just long enough to shrink away (see shrinkHalos)
     persist(); refresh(true); updateBars();
     $("board-wrap").classList.add("won");
     const lap = celebrate();
-    say(store.mode === "daily" ? "Today's puzzle is done. Come back tomorrow for a new one!" : `Solved! Every ${A.words.bead} is on the ${A.words.loop}.`);
+    say(`Solved! Every ${A.words.bead} is on the ${A.words.loop}.`);
     $("win-time").textContent = `Time: ${fmt(t)}`;
     $("win-best").textContent = newBest ? (prevBest ? "A new best time!" : "Your first one at this size!") : `Best: ${fmt(prevBest)}`;
-    $("win-new").textContent = store.mode === "daily" ? "Play Endless" : "New puzzle";
+
     // the card comes up once the rainbow has drawn, the blimp has sailed its first lap and the last cloud
     // has settled back; a tap or key during the show brings it at once, rainbow whole and the blimp parked
     const showCard = () => { disarmSkip(); clearTimeout(cardT); if (G && G.done) { SND.win(0.1); $("win").hidden = false; } };
@@ -417,7 +409,7 @@
   $("admire-btn").addEventListener("click", hideWin);
   $("win-new").addEventListener("click", () => {
     hideWin();
-    if (store.mode === "daily") { store.mode = "endless"; save(); updateBars(); openGame(false); } else openGame(true);
+    openGame(true);
   });
 
   // the cells of the finished loop, in order, starting where the blimp can head off to the right
@@ -557,17 +549,9 @@
 
   // ---------- pickers and bars ----------
   function updateBars() {
-    const daily = store.mode === "daily";
-    $("modes").innerHTML = [
-      ["endless", HOUSE_ICONS.svg("endless") + " Endless", "A new puzzle every time"],
-      ["daily", HOUSE_ICONS.svg("daily") + " Daily", store.daily[today()] != null ? "Today's is done" : "Today's puzzle"],
-    ].map(([m, t, ds]) => `<button class="pm-card${m === store.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === store.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
+
     $("sizes").innerHTML = SIZES.map((n) => `<button class="tab${n === store.n ? " active" : ""}" data-n="${n}" aria-pressed="${n === store.n}">${n}×${n}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map((d) => `<button class="tab${d === store.diff ? " active" : ""}" data-d="${d}" aria-pressed="${d === store.diff}">${DIFF_NAME[d]}</button>`).join("");
-    $("size-row").hidden = $("diff-row").hidden = daily;
-    $("daily-row").hidden = !daily;
-    $("daily-info").textContent = `Today's puzzle · ${DAILY.n}×${DAILY.n} ${DIFF_NAME[DAILY.diff]}`;
-    $("new-btn").hidden = daily;
     const b = store.best[bestKey()];
     $("best").textContent = b ? fmt(b) : "–";
     lockTools();
@@ -577,7 +561,7 @@
     $("undo-btn").disabled = done || !undo.length;
     $("restart-btn").disabled = $("hint-btn").disabled = done;
   }
-  $("modes").addEventListener("click", (e) => { const t = e.target.closest("[data-m]"); if (t && t.dataset.m !== store.mode) { persist(); store.mode = t.dataset.m; save(); updateBars(); openGame(false); } });
+
   $("sizes").addEventListener("click", (e) => { const t = e.target.closest("[data-n]"); if (t && +t.dataset.n !== store.n) { persist(); store.n = +t.dataset.n; save(); updateBars(); openGame(false); } });
   $("diffs").addEventListener("click", (e) => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== store.diff) { persist(); store.diff = t.dataset.d; save(); updateBars(); openGame(false); } });
 

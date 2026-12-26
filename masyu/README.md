@@ -9,7 +9,7 @@ Draw one loop through the middles of the squares that passes through every cloud
 Plain HTML, CSS and JavaScript. No build step: open `index.html` through any web server.
 
 ## Playing
-- **Endless** (6×6, 8×8, 10×10; Easy, Medium, Hard) and **Daily** (one 8×8 Medium puzzle a day, with a streak).
+- **Endless only** (2026-12-27, like Little Constellations): a fresh puzzle every time at 6×6, 8×8 or 10×10 and Easy, Medium or Hard; the top holds just those two pickers.
 - Drag from square to square to draw. Drag over a line, or back the way you came, to rub it out.
 - Tap between two squares to cycle: line, "no line here" mark, empty.
 - Undo, Restart (undoable), Hint (points out a wrong line, or adds one correct piece), timer and best times.

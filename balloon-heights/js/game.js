@@ -1,10 +1,10 @@
 // Lofty: an inequality Latin-square logic puzzle. Board, number pad, notes, hints, check, saving and the win.
+// Endless only, like Little Constellations: pick a size and a difficulty and a fresh sky is made every time.
 (() => {
   "use strict";
   const HT = window.Heights, ART = window.ART, HI = window.HOUSE_ICONS;
   const SIZES = [4, 5, 6, 7], DIFFS = ["easy", "medium", "hard"];
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
-  const LEVELS = 50;                       // numbered levels for each size and difficulty
   const KEY = "balloonheights:v1";
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = id => document.getElementById(id);
@@ -13,26 +13,40 @@
   $("game-tag").textContent = ART.TAG;
 
   // ---------- saved state ----------
-  const blank = () => ({ cur: { n: 4, diff: "easy" }, mode: "levels", games: {}, best: {}, solved: {}, endless: {}, daily: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
+  const blank = () => ({ cur: { n: 4, diff: "easy" }, games: {}, best: {}, endless: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
   let S;
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
   try { const raw = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), isObj(raw) ? raw : {}); } catch { S = blank(); }
-  for (const k of ["games", "best", "solved", "endless", "daily"]) if (!isObj(S[k])) S[k] = {};   // a damaged save can't stop the game
-  if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
+  for (const k of ["games", "best", "endless"]) if (!isObj(S[k])) S[k] = {};   // a damaged save can't stop the game
+  // endless only now (Jaime, 2026-12-27: no levels or daily in games that make their own puzzles): an old save's
+  // level and daily progress is let go quietly; its endless skies and counts stay, every sky it flew is kept in the
+  // wins count (read by the Arcade), and a level best time carries over as the best for that size and difficulty
+  {
+    let old = false;
+    const vals = o => (isObj(o) ? Object.values(o) : []);
+    if (!Number.isFinite(S.wins) || S.wins < 0) {
+      S.wins = vals(S.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) + vals(S.daily).filter(v => v === true).length +
+        vals(S.endless).reduce((a, v) => a + (Number.isFinite(v) && v > 0 ? v : 0), 0);
+      old = true;
+    }
+    for (const k of Object.keys(S.best)) {
+      if (k.startsWith("endless-")) continue;
+      const t = S.best[k], e = "endless-" + k;
+      if (/^\d+-(easy|medium|hard)$/.test(k) && t > 0 && !(S.best[e] > 0 && S.best[e] <= t)) S.best[e] = t;
+      delete S.best[k]; old = true;
+    }
+    for (const k of Object.keys(S.games)) if (!k.startsWith("endless-")) { delete S.games[k]; old = true; }
+    for (const k of ["mode", "solved", "daily"]) if (k in S) { delete S[k]; old = true; }
+    if (old) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } }
+  }
   S.opts = Object.assign({ mistakes: true, sound: true }, isObj(S.opts) ? S.opts : {});
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.opts.sound);
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
   const key = (n, d) => n + "-" + d;
-  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-  // the day the Daily on screen belongs to. It is fixed when a game is loaded, so a Daily started before
-  // midnight and finished after it is still saved under the day it was dealt for.
-  let day = today();
-  const gk = () => S.mode === "daily" ? `daily-${day}-${key(n, diff)}` : S.mode === "endless" ? `endless-${key(n, diff)}` : key(n, diff);
-  const bestKey = () => (S.mode === "levels" ? "" : S.mode + "-") + key(n, diff);
-  const dailyKey = () => day + "-" + key(n, diff);
+  const gk = () => `endless-${key(n, diff)}`;
+  const bestKey = gk;
 
   // ---------- making puzzles (in a worker when the browser has one) ----------
   let worker = null, jobId = 0, useWorker = true;
@@ -52,39 +66,29 @@
   }
 
   // ---------- the current game ----------
-  let n = 4, diff = "easy", idx = 0, seed = 0, puz = null, grid = [], notes = [], hist = [], elapsed = 0, done = false, hints = 0;
+  let n = 4, diff = "easy", seed = 0, puz = null, grid = [], notes = [], hist = [], elapsed = 0, done = false, hints = 0;
   let pick = -1, notesMode = false, celebrating = false, loadTicket = 0;
   let cells = [], hEls = [], vEls = [], offTimer = 0;
 
   async function loadGame(nn, dd, fresh) {
     n = nn; diff = dd; S.cur = { n, diff };
-    day = today();
     const ticket = ++loadTicket;
     // a saved game is only used when it's whole (a damaged one is set aside and a fresh sky made)
     const N = nn * nn, arr = (v, len) => Array.isArray(v) && v.length === len;
     const whole = g => isObj(g) && isObj(g.puz) && g.puz.n === nn && arr(g.puz.givens, N) && arr(g.puz.sol, N) &&
       arr(g.puz.hs, nn * (nn - 1)) && arr(g.puz.vs, nn * (nn - 1)) && arr(g.grid, N) && (g.done || arr(g.notes, N));
-    let saved = whole(S.games[gk()]) ? S.games[gk()] : null;
-    // a Daily filed under the wrong day (one finished after midnight used to land on the next day) is set
-    // aside, so today's can be played
-    if (S.mode === "daily" && saved && Number.isInteger(saved.seed) && saved.seed !== hash(`daily-${day}-${n}-${diff}`)) { saved = null; delete S.games[gk()]; delete S.daily[dailyKey()]; }
+    const saved = whole(S.games[gk()]) ? S.games[gk()] : null;
     hideRibbon(); SND.hush();
     if (!fresh && saved && !saved.done && saved.puz && saved.puz.n === n) {
-      ({ idx, seed, puz } = saved); if (!Number.isInteger(idx)) idx = 0; grid = saved.grid.slice(); notes = saved.notes.slice(); hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; hints = saved.hints || 0; done = false;
+      ({ seed, puz } = saved); grid = saved.grid.slice(); notes = saved.notes.slice(); hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; hints = saved.hints || 0; done = false;
     } else {
-      if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done && Number.isInteger(saved.idx) ? saved.idx : -1); seed = hash(`balloon-${n}-${diff}-${idx}`); }
-      else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${day}-${n}-${diff}`); }
-      else { idx = 0; seed = (Math.random() * 4294967296) >>> 0; }
-      // a solved daily stays solved for the day: show it finished
-      if (S.mode === "daily" && saved && saved.done && !fresh) { ({ puz } = saved); grid = saved.grid.slice(); notes = grid.map(() => 0); hist = []; elapsed = saved.time || 0; hints = saved.hints || 0; done = true; }
-      else {
-        $("board-wrap").classList.add("busy");
-        renderChrome();
-        const p = await make(n, diff, seed);
-        if (ticket !== loadTicket) return;           // they picked something else while it was made
-        $("board-wrap").classList.remove("busy");
-        puz = p; grid = puz.givens.slice(); notes = grid.map(() => 0); hist = []; elapsed = 0; hints = 0; done = false;
-      }
+      seed = (Math.random() * 4294967296) >>> 0;
+      $("board-wrap").classList.add("busy");
+      renderChrome();
+      const p = await make(n, diff, seed);
+      if (ticket !== loadTicket) return;           // they picked something else while it was made
+      $("board-wrap").classList.remove("busy");
+      puz = p; grid = puz.givens.slice(); notes = grid.map(() => 0); hist = []; elapsed = 0; hints = 0; done = false;
     }
     pick = -1; celebrating = false;
     persist();
@@ -92,21 +96,12 @@
     renderAll();
     renderChrome();
     startTimer();
-    if (done) { $("board").classList.add("won"); setHint("Today's sky is all flown. Come back tomorrow for a new one, or try Levels or Endless.", true); }
-    else setHint(TIPS[0]);
-  }
-
-  function nextUnsolved(after) {
-    const solved = new Set(S.solved[key(n, diff)] || []);
-    for (let s = 1; s <= LEVELS; s++) { const i = (after + s + LEVELS) % LEVELS; if (!solved.has(i)) return i; }
-    return (after + 1 + LEVELS) % LEVELS;
+    setHint(TIPS[0]);
   }
 
   function persist() {
     if (!puz) return;
-    S.games[gk()] = { idx, seed, puz, grid, notes, hist: hist.slice(-200), time: Math.round(elapsed), hints, done };
-    // keep only today's daily games
-    for (const k of Object.keys(S.games)) if (k.startsWith("daily-") && !k.startsWith(`daily-${day}`)) delete S.games[k];
+    S.games[gk()] = { seed, puz, grid, notes, hist: hist.slice(-200), time: Math.round(elapsed), hints, done };
     save();
   }
 
@@ -581,9 +576,8 @@
     clearOff();
     const bk = bestKey(), prev = S.best[bk], t = Math.round(elapsed), isBest = !prev || t < prev;
     if (isBest) S.best[bk] = t;
-    if (S.mode === "endless") S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
-    else if (S.mode === "levels") S.solved[key(n, diff)] = [...new Set([...(S.solved[key(n, diff)] || []), idx])];
-    else S.daily[dailyKey()] = true;
+    S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
+    S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     pick = -1;
     persist();
     celebrate(() => showRibbon(t, isBest, !prev));
@@ -674,13 +668,10 @@
 
   function showRibbon(t, isBest, first) {
     $("r-art").innerHTML = ART.win();
-    const what = S.mode === "daily" ? "Today's sky" : S.mode === "endless" ? `Endless ${S.endless[key(n, diff)]}` : `Level ${idx + 1}`;
-    $("r-sub").innerHTML = `${what} · ${n}×${n} ${DIFF_NAME[diff]} · ${fmt(t)}${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}` +
+    $("r-sub").innerHTML = `${n}×${n} ${DIFF_NAME[diff]} · Endless ${S.endless[key(n, diff)]} · ${fmt(t)}${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}` +
       (isBest ? `<br><span class="nb">${first ? "First flight!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[bestKey()])}`);
     renderChrome();
     $("best-pill").classList.toggle("new-best", isBest);
-    $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
-    $("back-btn").textContent = $("next-btn").textContent;
     $("ribbon").classList.add("show");
     SND.buzz("success");   // the very end of the win: the card comes up
     $("back-btn").classList.remove("show");
@@ -701,26 +692,17 @@
   function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); $("host").classList.remove("cheer"); }
   function next() {
     hideRibbon();
-    if (S.mode === "daily") { S.mode = "endless"; renderChrome(); }
-    loadGame(n, diff, S.mode === "levels" ? nextUnsolved(idx) : true);
+    loadGame(n, diff, true);
   }
 
-  // ---------- chrome ----------
+  // ---------- chrome: the top holds just the size and the difficulty (endless only, like Little Constellations) ----------
   function renderChrome() {
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
-    const solved = (S.solved[key(n, diff)] || []).length;
-    $("modes").innerHTML = [
-      ["levels", HI.svg("levels") + "Levels", `${solved} of ${LEVELS} flown`],
-      ["daily", HI.svg("daily") + "Daily", S.daily[dailyKey()] ? "Today's is flown" : "Today's sky"],
-      ["endless", HI.svg("endless") + "Endless", "A fresh sky each time"],
-    ].map(([m, t, ds]) => `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
     const best = S.best[bestKey()];
     $("best").textContent = best ? fmt(best) : "–";
     $("best-pill").classList.remove("new-best");
-    $("num").innerHTML = S.mode === "daily" ? `${HI.svg("daily")} ${new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" })}`
-      : S.mode === "endless" ? `${HI.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}` : `Level ${idx + 1}`;
-    $("new-btn").hidden = S.mode === "daily";
+    $("num").innerHTML = `${HI.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}`;
     soundIcon();
   }
   function soundIcon() {
@@ -733,12 +715,11 @@
 
   $("sizes").addEventListener("click", e => { const t = e.target.closest("[data-n]"); if (t && +t.dataset.n !== n) { persist(); loadGame(+t.dataset.n, diff); } });
   $("diffs").addEventListener("click", e => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== diff) { persist(); loadGame(n, t.dataset.d); } });
-  $("modes").addEventListener("click", e => { const t = e.target.closest("[data-m]"); if (t && t.dataset.m !== S.mode) { persist(); S.mode = t.dataset.m; loadGame(n, diff); } });
   $("undo-btn").addEventListener("click", undo);
   $("hint-btn").addEventListener("click", hint);
   $("check-btn").addEventListener("click", check);
   $("restart-btn").addEventListener("click", restart);
-  $("new-btn").addEventListener("click", () => { persist(); loadGame(n, diff, S.mode === "levels" ? nextUnsolved(idx) : true); });
+  $("new-btn").addEventListener("click", () => { persist(); loadGame(n, diff, true); });
   $("next-btn").addEventListener("click", next);
   $("back-btn").addEventListener("click", next);
   $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
