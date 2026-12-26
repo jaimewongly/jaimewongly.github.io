@@ -277,6 +277,12 @@
     `<path d="M8,29 V13 C8,8 20,8 20,13 V29Z" fill="#c48e58" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="20" r="1.6" fill="#7a4e32"/><path d="M2,29 H26" stroke="#7a4e32" stroke-width="2.2" stroke-linecap="round"/></svg>`;
   const goIn = (id) => (ROOMS[id] ? `<a class="goin" href="room.html?b=${ROOM_ID[id] || id}" aria-label="Go inside: ${esc(ROOMS[id])}">${DOOR}<span><b>Go inside</b><small>${esc(ROOMS[id])}</small></span>` +
     `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : "");
+  // (rooms launch) the Speedway opens a small sheet: race in Toot Toot Rally, or go inside the Garage
+  const CHEV = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  function speedwayBody() {
+    return `<div class="sh">${T.icon("speedway", pick.speedway, 52, 52)}<div><h2 id="sheet-h">Speedway</h2><p>${esc(SPEED.name)} · the Garage</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
+      <a class="goin" href="${SPEED.url}" data-speedgo aria-label="Play ${esc(SPEED.name)}">${T.icon("speedway", pick.speedway, 26, 28)}<span><b>Play</b><small>${esc(SPEED.name)}</small></span>${CHEV}</a>${goIn("speedway")}`;
+  }
   function placeBody(id) {
     if (id === "clock") return favBody();
     const p = T.PLACES[id], list = places[id];
@@ -320,7 +326,7 @@
     lastFocus = document.activeElement;
     const s = $("sheet");
     s.className = "sheet " + kind + (kind === "edit" && arg ? " only" : "");
-    s.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="sheet-in">${kind === "place" ? placeBody(arg) : kind === "favs" ? favBody() : editBody(arg)}</div>`;
+    s.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="sheet-in">${kind === "place" ? placeBody(arg) : kind === "speedway" ? speedwayBody() : kind === "favs" ? favBody() : editBody(arg)}</div>`;
     s.hidden = false; $("dim").hidden = false;
     document.body.classList.add("sheet-open");
     spotPlace = kind === "edit" && arg ? arg : null;
@@ -339,7 +345,7 @@
   function refreshSheet() {
     if (!$("sheet").hidden && sheetKind) {
       const st = $("sheet").querySelector(".sheet-in").scrollTop;
-      $("sheet").querySelector(".sheet-in").innerHTML = sheetKind === "place" ? placeBody(sheetArg) : sheetKind === "favs" ? favBody() : editBody(sheetArg);
+      $("sheet").querySelector(".sheet-in").innerHTML = sheetKind === "place" ? placeBody(sheetArg) : sheetKind === "speedway" ? speedwayBody() : sheetKind === "favs" ? favBody() : editBody(sheetArg);
       $("sheet").querySelector(".sheet-in").scrollTop = st;
       if (sheetKind === "edit" && !sheetArg) followTabs();
     }
@@ -459,7 +465,8 @@
       header(); if (sheetKind === "favs" || (wide() && open === "clock")) refreshSheet();
       return;
     }
-    if (el.closest("[data-speedway]")) { e.preventDefault(); buzz("select"); snd("game"); tapped.racer = Date.now(); put("arcade.played", tapped); location.href = SPEED.url; return; }
+    if (el.closest("[data-speedway]")) { e.preventDefault(); buzz("select"); snd("open"); openSheet("speedway", null); return; }
+    if (el.closest("[data-speedgo]")) { e.preventDefault(); buzz("select"); snd("game"); tapped.racer = Date.now(); put("arcade.played", tapped); location.href = SPEED.url; return; }
     if (el.closest("[data-museum]")) { e.preventDefault(); if (!T.museumOn()) return; buzz("select"); snd("museum"); location.href = "museum.html" + T.museumQ(); return; }
     const tap = el.closest(".tap, [data-place]");
     if (tap) { e.preventDefault(); buzz("select"); const id = tap.dataset.place; snd(T.PLACES[id] ? id : "open"); openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
@@ -705,7 +712,7 @@
   if (boardUp) put("arcade.towntip", raw("arcade.towntip") || String(Date.now()));   // the board stands in for the first tip
   put("arcade.townseen", raw("arcade.townseen") || String(Date.now()));
   setupTip(); header(); bar(); render(); showPanel(); dressFavourites();
-  if (q.get("open")) { const id = q.get("open"); if (id === "edit") openSheet("edit", null); else if (id === "favs") openSheet(wide() ? "place" : "favs", "clock"); else if (T.PLACES[id]) openSheet("place", id); }
+  if (q.get("open")) { const id = q.get("open"); if (id === "speedway" && T.speedwayOn && T.speedwayOn()) openSheet("speedway", null); else if (id === "edit") openSheet("edit", null); else if (id === "favs") openSheet(wide() ? "place" : "favs", "clock"); else if (T.PLACES[id]) openSheet("place", id); }
   if (q.get("swap") && T.PLACES[q.get("swap")]) openSheet("edit", q.get("swap"));
 
   // ---------- the offline copy ----------
