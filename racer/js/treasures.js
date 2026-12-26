@@ -32,6 +32,7 @@ window.TREASURES = (() => {
     { id: "pumpkin", name: "Golden Pumpkins", one: "golden pumpkin", world: "Autumn Harvest Farm", tracks: ["farm"], pitch: 0.97 },
     { id: "pineapple", name: "Golden Pineapples", one: "golden pineapple", world: "Aloha Volcano Island", tracks: ["volcano"], pitch: 0.98 },
     { id: "doubloon", name: "Gold Doubloons", one: "gold doubloon", world: "Pirate Treasure Cove", tracks: ["pirate"], pitch: 1.03 },
+    { id: "quill", name: "Golden Quills", one: "golden quill", world: "Giant Library", tracks: ["library"], pitch: 1.08 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -299,10 +300,23 @@ window.TREASURES = (() => {
       g.beginPath(); g.moveTo(50, 37); g.bezierCurveTo(46, 31, 39, 34, 42, 39); g.lineTo(50, 45); g.lineTo(58, 39); g.bezierCurveTo(61, 34, 54, 31, 50, 37); g.closePath(); g.fillStyle = "#ff8a8a"; g.fill(); g.strokeStyle = O; g.lineWidth = 2; g.stroke();
       shine(g, 32, 34, 7, 3.6, -0.6); shine(g, 66, 70, 3, 1.6, -0.6);
     },
+    quill(g, L) {
+      // a golden quill: a plump feather leaning to the right, two little splits in its vane, a pale gold shaft and a nib
+      g.save(); g.translate(51, 45); g.rotate(0.55);
+      const vane = () => { g.beginPath(); g.moveTo(0, 30); g.bezierCurveTo(-23, 12, -21, -27, 2, -45); g.bezierCurveTo(23, -27, 21, 12, 0, 30); g.closePath(); };
+      vane(); g.fillStyle = GOLD; g.fill(); shadeIn(g, vane, GOLD_M, 0, 0, 15, 2, 12, 42);
+      g.strokeStyle = GOLD_D; g.lineWidth = 2.4;
+      for (const [y, d] of [[-30, 1], [-14, -1], [4, 1], [14, -1]]) { g.beginPath(); g.moveTo(d * 1.5, y); g.quadraticCurveTo(d * 8, y + 3, d * 14, y + 9); g.stroke(); }
+      vane(); outline(g, L);
+      g.beginPath(); g.moveTo(2, -41); g.quadraticCurveTo(0, 0, 0, 43); g.strokeStyle = O; g.lineWidth = L + 2.8; g.stroke(); g.strokeStyle = GOLD_L; g.lineWidth = 2.8; g.stroke();
+      g.beginPath(); g.moveTo(-4.4, 41); g.lineTo(4.4, 41); g.lineTo(0, 53); g.closePath(); g.fillStyle = GOLD_D; g.fill(); outline(g, L * 0.7);
+      shine(g, -8, -16, 3.6, 7, 0.15);
+      g.restore();
+    },
   };
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1 };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, quill: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], quill: [22, 26] };
 
   function draw(g, id, s, o) {
     o = o || {};

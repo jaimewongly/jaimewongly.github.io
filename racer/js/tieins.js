@@ -239,12 +239,35 @@ window.TIEINS = (() => {
     if (SEA.ready) SEA.ready(out);
   }
 
+  // ---------- Spot of Tea: Rosie's china (her yellow kettle, the brass dragon kettle, a teacup, a tea tin) ----------
+  // For the Giant Library's reading nook (js/scenery-library.js bakes them into its own canvases while it's the world
+  // being raced). scene.js and the book nook's parts (place-books.js) run together against one stand-in window (with a
+  // stand-in for hosts.js's one helper the book nook asks for while it sets its scene up).
+  const TEA = { imgs: null, ready: null };
+  async function teaSet() {
+    let src; try { src = await Promise.all(["../spot-of-tea/js/scene.js", "../spot-of-tea/js/place-books.js"].map((u) => fetch(u).then((r) => (r.ok ? r.text() : null)))); } catch (e) { return; }
+    if (!src[0] || !src[1]) return;
+    const win = { TEA_HOST: { boxTop: (y) => y } }; try { new Function("window", src[0])(win); new Function("window", src[1])(win); } catch (e) { return; }
+    const TS = win.TEA_SCENE; if (!TS || !TS.P || !TS.P.kettle || !TS.P.bcup || !TS.P.tin || !TS.art || !TS.art.dragonPot) return;
+    const P = TS.P, out = {};
+    const pics = { kettle: [() => P.kettle.draw({ c: "butter" }), [-31, -41, 24, 1]], dragon: [() => TS.art.dragonPot(), [-47, -51, 29, 2]],
+      cup: [() => P.bcup.draw({}), [-15, -22, 17, 2]], tin: [() => P.tin.draw({ c: "sky", m: "leaf" }), [-15, -38, 15, 1]] };
+    for (const name in pics) {
+      const [fn, [x0, y0, x1, y1]] = pics[name]; let inner; try { inner = fn(); } catch (e) { continue; }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}">${inner}</svg>`;
+      const im = await A.svgImage(svg, (x1 - x0) * 8, (y1 - y0) * 8); if (im) out[name] = im;
+    }
+    TEA.imgs = out;
+    if (TEA.ready) TEA.ready(out);
+  }
+
   async function load(gameSP, WORLD_W) {
     const [LL, MP, TG, CS, TW, MF] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/town-art.js", "../arcade/js/museum-fish.js"].map(borrow));
     const TH = await borrowTrain();
     await Promise.all([
       lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), tiles(TG && TG.ART).catch(() => {}),
       train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}),
+      teaSet().catch(() => {}),
     ]);
     if (window.SCENE && SCENE.vividAll && !/[?&]soft\b/.test(location.search)) {   // the same bolder colours as the rest
       const flat = {}; let n = 0;
@@ -286,5 +309,5 @@ window.TIEINS = (() => {
     return true;
   }
 
-  return { load, draw, SP, CAKES, SEA };
+  return { load, draw, SP, CAKES, SEA, TEA };
 })();

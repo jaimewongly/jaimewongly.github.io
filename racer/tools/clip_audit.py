@@ -24,6 +24,8 @@ KNOWN = {
                 "branch": "branch tiles", "hall": "1-3%", "liftbasket": "hangs on its rope"},
     "PASTA": {"penne": "a tube end", "pour*": "a sauce stream", "churn*": "the sauce river"},
     "DESSERT": {"mfence": "fence tiles", "frail": "rail tiles", "cake*": "cake wall panels tile side by side", "ctower": "clock tower tip, 2.5%"},
+    "LIBRARY": {"libshelf*": "bookcase panels tile side by side", "libcol*": "the stair's column panels tile", "libpane*": "window bays tile side by side",
+                "librib*": "the tunnel's book walls run on past the view", "librail": "the handrail runs on to the next baluster"},
     "JUNGLE": {"sky#4": "the canopy fringe hangs from the top", "uproad": "road tiles", "rootramp": "the root spans the road", "tbranch*": "grows out of the trunk", "bark*": "bark panels"},
 }
 def known(world, k):
