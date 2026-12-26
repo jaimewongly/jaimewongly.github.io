@@ -117,6 +117,24 @@
     // marshmallow fences along the village and the hills
     if (i % 6 === 0 && (z === "village" || z === "gumdrop")) for (const sd of [-1, 1]) if (!near(sd)) S(i, "mfence", sd * 2.25);
   }
+  // Mr. Picky round 1 (picky-f): a fuller sweet midground: cake-pop bouquets, cookie stacks, donut stacks, chocolate
+  // blocks and piped frosting rosettes growing out of the ground; sweet bits (sprinkles, crumbs, a dropped macaron,
+  // jelly beans) thick on the verge; and two giant donut arches over the road (the gumdrop hills, the snowy slopes)
+  let seed2 = 91; const rn = () => ((seed2 = (seed2 * 9301 + 49297) % 233280) / 233280);
+  const PROPS = { village: ["dp_pops", "dp_rose0", "dp_donuts", "dp_rose2"], gumdrop: ["dp_pops", "dp_donuts", "dp_rose0", "dp_rose3", "dp_cookies"], river: ["dp_chocs", "dp_cookies", "dp_chocs"],
+    foot: ["dp_pops", "dp_cookies", "dp_rose1", "dp_donuts"], summit: ["dp_rose1", "dp_rose2"], ski: ["dp_rose1", "dp_rose3"], slopes: ["dp_rose1", "dp_rose2", "dp_rose3", "dp_cookies", "dp_donuts", "dp_pops"] };
+  for (let i = 4; i < N; i += 7) {
+    const s = seg(i), L = PROPS[s.zone]; if (!L || s.deck) continue;
+    for (const sd of [-1, 1]) {
+      const rv = sd > 0 ? s.rivR : s.rivL; if ((rv && rv[0] < 9) || rn() < 0.42) continue;
+      S(i + ((rn() * 5) | 0), L[(rn() * L.length) | 0], sd * (2.55 + rn() * 2.2));
+    }
+  }
+  for (let i = 1; i < N; i += 2) {
+    const s = seg(i), z = s.zone; if (s.deck || z === "spiral" || z === "ramp" || (i < START + 4 && i > START - 4)) continue;
+    for (const sd of [-1, 1]) { const rv = sd > 0 ? s.rivR : s.rivL; if ((rv && rv[0] < 3.2) || rn() < 0.55) continue; S(i, "dp_bits" + ((rn() * 3) | 0), sd * (1.34 + rn() * 1.1)); }
+  }
+  for (const [i, v, ph] of [[at.gumdrop + 64, 0, 0], [at.slopes + 236, 1, 2]]) S(i, "dp_arch", 0, { wide: true, seg: i, v, ph });
   // THE CAKE CANYON (was the wafer-cookie canyon): Cake Stacks' five win cakes, big, on their stands, taking turns either
   // side of the S, with wafer stacks between and further back, and sky between them all (scenery-dessert.js draws them)
   S(at.wafer - 8, "ksign", -1.8);

@@ -474,21 +474,28 @@ window.DESSERT = (() => {
   function cakePanel(v) {
     const T = TIERS[v];
     return padBake(null, 0, 14, 600, 800, (g) => {
-      g.fillStyle = T.s[0]; g.fillRect(20, 40, 560, 760);
-      for (let y = 150, k = 0; y < 800; y += 200, k++) { g.fillStyle = T.c; g.fillRect(20, y, 560, 40); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(20, y, 560, 8); g.fillStyle = T.s[1]; g.fillRect(20, y + 40, 560, 14); }
-      seed = 77 + v; for (let k = 0; k < 36; k++) { const x = 40 + rnd() * 520, y = 60 + rnd() * 720; circ(g, x, y, 4 + rnd() * 4); g.fillStyle = T.s[1]; g.fill(); }   // the sponge's crumb
-      g.fillStyle = "rgba(90,40,30,.1)"; g.fillRect(430, 40, 150, 760);
-      g.beginPath(); g.rect(20, 40, 560, 760); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // (Mr. Picky round 1: the panels read as flat blocks side by side, so they run edge to edge now, no side outlines
+      // or side shading; the cream layers wave a little, the sponge has crumb holes and berry bits, jam seeps down)
+      g.fillStyle = T.s[0]; g.fillRect(0, 40, 600, 760);
+      const wv = (x, y) => y + Math.sin(x * 0.021 + y * 0.01 + v) * 7;
+      for (let y = 150; y < 800; y += 200) {
+        const band = (o, h, col) => { g.beginPath(); for (let x = 0; x <= 600; x += 20) g.lineTo(x, wv(x, y + o)); for (let x = 600; x >= 0; x -= 20) g.lineTo(x, wv(x, y + o + h)); g.closePath(); g.fillStyle = col; g.fill(); };
+        band(0, 40, T.c); band(0, 8, "rgba(255,255,255,.35)"); band(40, 14, T.s[1]);
+        for (const x of [70, 250, 430, 560]) { const xx = x + ((y * 3 + v * 40) % 60); g.beginPath(); g.moveTo(xx - 10, wv(xx, y + 38)); g.quadraticCurveTo(xx, wv(xx, y + 80), xx + 10, wv(xx, y + 38)); g.closePath(); g.fillStyle = T.berry; g.fill(); }
+      }
+      seed = 77 + v; for (let k = 0; k < 60; k++) { const x = rnd() * 600, y = 60 + rnd() * 720; ell(g, x, y, 3 + rnd() * 5, 2 + rnd() * 4); g.fillStyle = k % 4 ? T.s[1] : "rgba(255,255,255,.3)"; g.fill(); }   // the sponge's crumb
+      g.beginPath(); g.moveTo(0, 800); g.lineTo(600, 800); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
       // a piped cream border with berries along the wall at eye height, and another where it meets the road
       for (const [y, r] of [[560, 30], [780, 26]]) {
-        for (let x = 30; x <= 580; x += r * 1.5) { circ(g, x, y, r); fs(g, T.c === CREAM ? CREAM : PINKL, 5); g.beginPath(); g.arc(x, y, r * 0.5, 0, Math.PI * 1.5); g.strokeStyle = "rgba(160,100,90,.4)"; g.lineWidth = 4; g.stroke(); }
+        for (let x = 0; x <= 600; x += r * 1.5) { circ(g, x, y, r); fs(g, T.c === CREAM ? CREAM : PINKL, 5); g.beginPath(); g.arc(x, y, r * 0.5, 0, Math.PI * 1.5); g.strokeStyle = "rgba(160,100,90,.4)"; g.lineWidth = 4; g.stroke(); }
       }
       for (const x of [90, 300, 510]) { circ(g, x, 524, 24); fs(g, T.berry, 5); ell(g, x - 8, 516, 7, 4, -0.6); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }
-      g.save(); g.beginPath(); g.rect(20, 240, 560, 280); g.clip(); sprinkles(g, 20, 250, 560, 260, 18, 20, 60 + v); g.restore();
+      g.save(); g.beginPath(); g.rect(0, 240, 600, 280); g.clip(); sprinkles(g, 0, 250, 600, 260, 18, 20, 60 + v); g.restore();
       // the frosting on top, dripping down; berries and sprinkles sitting in it
-      g.beginPath(); g.moveTo(10, 30); g.lineTo(590, 30);
+      g.beginPath(); g.moveTo(0, 30); g.lineTo(600, 30);
       for (const [x, d] of [[560, 90], [470, 40], [380, 120], [290, 60], [200, 100], [110, 44], [40, 80]]) { g.lineTo(x + 26, 66); g.quadraticCurveTo(x, 66 + d * 1.5, x - 26, 66); }
-      g.lineTo(10, 66); g.closePath(); fs(g, T.top, 7);
+      g.lineTo(0, 66); g.closePath(); g.fillStyle = T.top; g.fill();
+      g.beginPath(); g.moveTo(0, 30); g.lineTo(600, 30); g.moveTo(600, 66); for (const [x, d] of [[560, 90], [470, 40], [380, 120], [290, 60], [200, 100], [110, 44], [40, 80]]) { g.lineTo(x + 26, 66); g.quadraticCurveTo(x, 66 + d * 1.5, x - 26, 66); } g.lineTo(0, 66); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
       for (const x of [120, 300, 480]) { circ(g, x, 31, 26); fs(g, T.berry, 5); ell(g, x - 8, 23, 7, 4, -0.6); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }
       g.save(); g.beginPath(); g.rect(10, 30, 580, 36); g.clip(); sprinkles(g, 20, 30, 560, 36, 14, 18, 90 + v); g.restore();
     }, 1.2);
@@ -603,6 +610,127 @@ window.DESSERT = (() => {
       for (let k = 0; k < 5; k++) { circ(g, 360 + k * 45, 340 - (k % 2) * 10, 34); fs(g, CREAM, 5); }
       cherry(g, CF.c[0], CF.c[1] + 40, CF.r, 8);
     }, 1);
+  }
+
+  // ---------- Mr. Picky round 1 (picky-f): the donut arch, and a fuller sweet midground ----------
+  // THE DONUT ARCH (1560 x 800, at 1): a giant glazed donut half sunk in the frosting, the road running through its hole;
+  // the dough toasted at its edges, the glaze dripping, sprinkles all over it, a cherry on the top (v 1: chocolate glaze)
+  const DA = { w: 1560, h: 800, cx: 780, cy: 790, R: 660, r: 390 };
+  function donutArch(v) {
+    const { cx, cy, R, r } = DA, GL = v ? [CHOC, CHOCD, CHOCL] : [PINK, PINKD, PINKL];
+    return bake(DA.w, DA.h, (g) => {
+      const ring = (ro, ri) => { g.beginPath(); g.arc(cx, cy, ro, Math.PI, 0); g.lineTo(cx + ri, cy); g.arc(cx, cy, ri, 0, Math.PI, true); g.closePath(); };
+      ring(R, r); g.fillStyle = "#f2b36a"; g.fill();
+      g.save(); ring(R, r); g.clip();
+      ring(R, R - 40); g.fillStyle = "#e09a52"; g.fill();   // toasted outer edge
+      ring(r + 34, r); g.fillStyle = "#cf8644"; g.fill();   // the hole's inner wall
+      ring(r + 40, r + 34); g.fillStyle = "rgba(255,240,210,.5)"; g.fill();
+      g.restore();
+      ring(R, r); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      // the glaze: a wavy outer edge with drips, a wavy inner edge
+      const N = 120, outR = (a) => R - 46 + Math.sin(a * 23) * 8 + Math.max(0, Math.sin(a * 9 + 1)) ** 6 * 34, inR = (a) => r + 54 + Math.sin(a * 19 + 2) * 7;
+      g.beginPath();
+      for (let k = 0; k <= N; k++) { const a = Math.PI + k / N * Math.PI, rr0 = outR(a); g.lineTo(cx + Math.cos(a) * rr0, cy + Math.sin(a) * rr0); }
+      for (let k = N; k >= 0; k--) { const a = Math.PI + k / N * Math.PI, rr0 = inR(a); g.lineTo(cx + Math.cos(a) * rr0, cy + Math.sin(a) * rr0); }
+      g.closePath(); fs(g, GL[0], 7);
+      g.save(); g.clip();
+      g.beginPath(); g.arc(cx, cy, (R + r) / 2 + 40, Math.PI * 1.12, Math.PI * 1.42); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 26; g.stroke();
+      g.beginPath(); g.arc(cx, cy, (R + r) / 2 - 40, Math.PI * 1.55, Math.PI * 1.85); g.strokeStyle = GL[1]; g.lineWidth = 18; g.stroke();
+      seed = 51 + v;
+      for (let k = 0; k < 150; k++) { const a = Math.PI + rnd() * Math.PI, d = r + 60 + rnd() * (R - r - 110), px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d, ang = rnd() * Math.PI; g.save(); g.translate(px, py); g.rotate(ang); rr(g, -13, -4.5, 26, 9, 4.5); g.fillStyle = SPR_COLS[k % 6]; g.fill(); g.restore(); }
+      g.restore();
+      cherry(g, cx + 40, cy - R + 12, 40, 6);
+      for (const s of [-1, 1]) { const x = cx + s * (R + 4), y = cy - 6; ell(g, x, y, 70, 14); fs(g, FROST, 5); }   // frosting banked round its feet
+    }, 0.8);
+  }
+  // cake pops: a bouquet on sticks in a striped cup... a polka-dot cup (260 x 420, at 1.5)
+  function pops() {
+    return bake(260, 420, (g) => {
+      shadow(g, 130, 412, 100, 8);
+      const P = [[70, 120, PINK, PINKD], [130, 80, CHOCL, CHOC], [190, 116, SKY, "#62b4e0"], [100, 170, LEMON, "#f0c040"], [166, 168, LILAC, LILACD]];
+      for (const [x, y] of P) { g.beginPath(); g.moveTo(x, y + 30); g.lineTo(130 + (x - 130) * 0.3, 330); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = CREAM; g.lineWidth = 5; g.stroke(); }
+      for (const [x, y, c, d] of P) {
+        circ(g, x, y, 36); g.fillStyle = c; g.fill();
+        g.save(); circ(g, x, y, 36); g.clip(); ell(g, x + 14, y + 16, 34, 30); g.fillStyle = d; g.fill(); sprinkles(g, x - 30, y - 34, 60, 30, 8, 12, x); g.restore();
+        circ(g, x, y, 36); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        ell(g, x - 12, y - 14, 9, 5, -0.6); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
+      }
+      g.beginPath(); g.moveTo(66, 300); g.lineTo(194, 300); g.lineTo(178, 410); g.lineTo(82, 410); g.closePath(); fs(g, CREAM, 6);
+      g.save(); g.beginPath(); g.moveTo(66, 300); g.lineTo(194, 300); g.lineTo(178, 410); g.lineTo(82, 410); g.closePath(); g.clip();
+      for (const [x, y] of [[90, 326], [140, 330], [176, 324], [112, 366], [160, 372], [96, 398], [140, 400]]) { circ(g, x, y, 9); g.fillStyle = PINK; g.fill(); }
+      g.restore();
+      rr(g, 58, 292, 144, 20, 8); fs(g, PINKD, 5);
+    }, 1.25);
+  }
+  // a stack of giant cookies, chocolate chips, one leaning against the stack with a bite out of it (360 x 300, at 1.5)
+  function cookies() {
+    return bake(360, 300, (g) => {
+      shadow(g, 180, 290, 160, 9);
+      const ck = (x, y, rx, ry, col, dk) => {
+        ell(g, x, y + ry * 0.5, rx, ry); fs(g, dk, 6); ell(g, x, y, rx, ry); fs(g, col, 6);
+        seed = (x * 7 + y) | 0; for (let k = 0; k < 9; k++) { const a = rnd() * 6.28, d = rnd() * 0.75; ell(g, x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d, 9, 6); g.fillStyle = CHOCD; g.fill(); }
+        for (let k = 0; k < 6; k++) { const a = rnd() * 6.28, d = rnd() * 0.8; circ(g, x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d, 3); g.fillStyle = "rgba(255,245,220,.6)"; g.fill(); }
+      };
+      ck(150, 250, 120, 30, BISC, BISCD); ck(150, 206, 116, 28, CHOCL, CHOC); ck(150, 164, 112, 28, BISC, BISCD); ck(150, 124, 108, 26, BISCL, BISC);
+      g.save(); g.translate(286, 190); g.rotate(0.3);
+      g.beginPath(); g.arc(0, 0, 70, -1.2, 4.6); g.arc(-16, -64, 22, 0.9, -1.9, true); g.closePath(); fs(g, BISC, 6);
+      seed = 5; for (let k = 0; k < 8; k++) { const a = rnd() * 6.28, d = rnd() * 50; ell(g, Math.cos(a) * d, Math.sin(a) * d, 9, 7); g.fillStyle = CHOCD; g.fill(); }
+      g.restore();
+    }, 1.25);
+  }
+  // a stack of glazed donuts with sprinkles, a cream filling peeking out (300 x 300, at 1.5)
+  function donuts() {
+    return bake(300, 300, (g) => {
+      shadow(g, 150, 290, 130, 9);
+      const dn = (y, rx, ry, gl, gd, sd) => {
+        ell(g, 150, y + 10, rx, ry); fs(g, "#e09a52", 6);
+        g.beginPath(); for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 2, w = 1 + Math.max(0, Math.sin(a * 5 + sd)) ** 4 * 0.12 * (Math.sin(a) > 0 ? 1 : 0); g.lineTo(150 + Math.cos(a) * rx * 0.94, y + Math.sin(a) * ry * 0.86 * w); } g.closePath(); fs(g, gl, 5);
+        g.save(); ell(g, 150, y, rx * 0.9, ry * 0.8); g.clip(); sprinkles(g, 150 - rx, y - ry, rx * 2, ry * 2, 14, 12, sd); g.restore();
+        ell(g, 150, y - 2, rx * 0.3, ry * 0.3); fs(g, "#cf8644", 4); ell(g, 136, y - ry * 0.45, rx * 0.22, ry * 0.12); g.fillStyle = "rgba(255,255,255,.45)"; g.fill();
+      };
+      dn(244, 120, 40, LILAC, LILACD, 3); dn(186, 112, 38, PINK, PINKD, 9); dn(130, 104, 36, LEMON, "#f0c040", 17);
+    }, 1.25);
+  }
+  // broken chocolate-bar blocks, one bar half in its gold-foil wrapper (380 x 260, at 1.5)
+  function chocs() {
+    return bake(380, 260, (g) => {
+      shadow(g, 190, 250, 170, 9);
+      const block = (x, y, w, h, a) => {
+        g.save(); g.translate(x, y); g.rotate(a);
+        rr(g, -w / 2, -h, w, h, 10); fs(g, CHOC, 6);
+        for (let gx = 0; gx < 3; gx++) for (let gy = 0; gy < 2; gy++) { const cw = (w - 20) / 3, ch = (h - 20) / 2; rr(g, -w / 2 + 10 + gx * cw + 3, -h + 10 + gy * ch + 3, cw - 6, ch - 6, 6); fs(g, CHOCL, 3); rr(g, -w / 2 + 10 + gx * cw + 9, -h + 10 + gy * ch + 9, cw - 18, ch - 18, 4); g.fillStyle = CHOC; g.fill(); }
+        g.restore();
+      };
+      block(110, 244, 160, 110, -0.04); block(270, 246, 150, 104, 0.05); block(196, 150, 140, 96, 0.12);
+      g.save(); g.translate(300, 140); g.rotate(-0.25);
+      rr(g, -40, -30, 80, 120, 8); fs(g, GOLD, 5); rr(g, -46, 24, 92, 60, 8); fs(g, PINK, 5); words(g, "Choc", 0, 54, 70, 24, CREAM);
+      g.restore();
+    }, 1.25);
+  }
+  // a piped frosting rosette growing out of the frosting ground, a cherry and sprinkles on top (300 x 300, at 1.5)
+  const SWIRLC = [[PINKL, PINK], [FROST, "#f3d8cc"], ["#dff3ff", SKY], ["#efe2ff", LILAC]];
+  function rosette(v) {
+    const [c, d] = SWIRLC[v];
+    return bake(300, 300, (g) => {
+      shadow(g, 150, 290, 130, 9);
+      for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI, x = 150 + Math.cos(a) * 110, y = 266 - Math.sin(a) * 18; g.beginPath(); g.moveTo(x - 30, y + 18); g.quadraticCurveTo(x - 26, y - 30, x, y - 36); g.quadraticCurveTo(x + 26, y - 30, x + 30, y + 18); g.closePath(); fs(g, c, 5); g.beginPath(); g.moveTo(x - 8, y + 8); g.lineTo(x - 4, y - 24); g.strokeStyle = d; g.lineWidth = 4; g.stroke(); }
+      swirl(g, 150, 250, 200, 170, c, d, 6, 3);
+      g.save(); g.beginPath(); g.moveTo(56, 246); g.quadraticCurveTo(48, 182, 150, 182); g.quadraticCurveTo(252, 182, 244, 246); g.closePath(); g.clip(); sprinkles(g, 60, 186, 180, 60, 10, 14, 31 + v); g.restore();
+      cherry(g, 156, 74, 22, 4);
+    }, 1.25);
+  }
+  // sweet bits lying on the frosting by the road (300 x 130, at 1.5): sprinkles, cookie crumbs and a chocolate chip or two,
+  // a dropped macaron, a jelly bean, a cherry; three mixes, scattered thick so the verge is never bare
+  function dbits(v) {
+    return bake(300, 130, (g) => {
+      seed = 301 + v * 11;
+      if (v === 1) { ell(g, 150, 104, 80, 16); fs(g, FROST, 3.5); for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(150, 100 - k * 9, 64 - k * 18, 12 - k * 2, 0, Math.PI, 0); g.strokeStyle = "#f3d8cc"; g.lineWidth = 3; g.stroke(); } }
+      for (let k = 0; k < 12; k++) { const x = 16 + rnd() * 268, y = 86 + rnd() * 36; g.save(); g.translate(x, y); g.rotate(rnd() * 3); rr(g, -8, -2.6, 16, 5.2, 2.6); g.fillStyle = SPR_COLS[k % 6]; g.fill(); g.restore(); }
+      for (let k = 0; k < 6; k++) { const x = 20 + rnd() * 260, y = 96 + rnd() * 26; g.beginPath(); g.moveTo(x - 7, y + 4); g.lineTo(x - 2, y - 6); g.lineTo(x + 7, y - 2); g.lineTo(x + 5, y + 5); g.closePath(); fs(g, k % 2 ? BISC : BISCD, 2.5); }
+      if (v === 0) { for (const [x, y] of [[90, 104], [210, 112]]) { g.beginPath(); g.moveTo(x - 9, y + 6); g.quadraticCurveTo(x, y - 16, x + 9, y + 6); g.closePath(); fs(g, CHOCD, 3); } ell(g, 150, 96, 30, 12); fs(g, PINK, 4); rr(g, 122, 98, 56, 8, 4); fs(g, CREAM, 3); ell(g, 150, 108, 30, 10); fs(g, PINK, 4); }
+      if (v === 1) cherry(g, 236, 92, 16, 3);
+      if (v === 2) { for (const [x, y, c] of [[70, 106, LEMON], [120, 114, LILAC], [180, 100, SKY], [236, 112, ORANGE]]) { g.save(); g.translate(x, y); g.rotate(x * 0.03); ell(g, 0, 0, 15, 9); fs(g, c, 3); ell(g, -5, -3, 4, 2); g.fillStyle = "rgba(255,255,255,.7)"; g.fill(); g.restore(); } }
+    }, 1.25);
   }
 
   // ---------- the far view: a pastel sky, frosting peaks, gumdrop hills, the cake mountain ----------
@@ -793,6 +921,59 @@ window.DESSERT = (() => {
       g.fillStyle = SPR_COLS[(s.i * 3 + k) % 5]; g.fillRect(x - L / 2, y - Math.max(0.8, (y1 - y2) * 0.25), L, Math.max(0.8, (y1 - y2) * 0.35));
     }
   }
+  // Mr. Picky round 1 (picky-f): the ground's texture (it read as flat pink, custard and white). Rows three pieces deep
+  // of colour-blocked frosting patches in each zone's sweet colours, and on them piped frosting rosettes, sprinkles,
+  // cookie crumbs and chocolate chips (the crumb and wafer banks), sugar sparkles on the snow. Patches stay inside their
+  // own piece (as js/scenery-volcano.js), stop short of the chocolate river, and are skipped far off.
+  // (the patches are gathered by colour and filled once per colour per piece: far cheaper than a fill each)
+  const BATCH = new Map();
+  function qpoly(x1, y1, x2, y2, x3, y3, x4, y4, col) { let L = BATCH.get(col); if (!L) BATCH.set(col, (L = [])); L.push(x1, y1, x2, y2, x3, y3, x4, y4); }
+  function flush(g) { for (const [col, L] of BATCH) { if (!L.length) continue; g.fillStyle = col; g.beginPath(); for (let k = 0; k < L.length; k += 8) { g.moveTo(L[k], L[k + 1]); g.lineTo(L[k + 2], L[k + 3]); g.lineTo(L[k + 4], L[k + 5]); g.lineTo(L[k + 6], L[k + 7]); g.closePath(); } g.fill(); L.length = 0; } }
+  function quad(g, x1, y1, w1, x2, y2, w2, pa, pb, ua, ub, col) {
+    const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
+    qpoly(xa + ua * wa, ya, xa + ub * wa, ya, xb + ub * wb, yb, xb + ua * wb, yb, col);
+  }
+  const hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  const FT = {
+    pink: { tones: ["#ffd6e4", "#ff9fbf", "#ffe6ee", "#f78fb2", "#ffc0d6", "#fff2f6"], rose: "#ffeef4", roseD: "#f27aa8" },
+    custard: { tones: ["#fff0bc", "#f5c766", "#fff7d8", "#efbd58", "#ffe39a"], rose: "#fffaf0", roseD: "#e8b04a" },
+    crumb: { tones: ["#f7d3a0", "#d9a062", "#fbe2bc", "#cf9456", "#efc48a"], crumbs: true },
+    foot: { tones: ["#fde6d0", "#ecc09a", "#fff1e4", "#e6b48c"], rose: "#fffaf3", roseD: "#e6b48c" },
+    snow: { tones: ["#ffffff", "#ffe3ee", "#fff5e6", "#efe2ff", "#e2f3ff", "#ffeaf3"], rose: "#ffffff", roseD: "#f0c8d8", sugar: true },
+  };
+  const FTZ = { village: FT.pink, gumdrop: FT.custard, river: FT.crumb, wafer: FT.crumb, foot: FT.foot, summit: FT.snow, ski: FT.snow, slopes: FT.snow };
+  function groundTex(g, s, x1, y1, w1, x2, y2, w2, W, P) {
+    const dy = y1 - y2; if (dy < 0.9) return;
+    const i = s.i, row = Math.floor(i / 3), ri = i % 3;
+    const uL = (x1 + 20) / Math.max(1, w1), uR = (W - x1 + 20) / Math.max(1, w1);
+    for (const sd of [-1, 1]) {
+      const rv = sd > 0 ? s.rivR : s.rivL, uMax = Math.min(sd < 0 ? uL : uR, 8, rv ? rv[0] - 0.2 : 99);
+      let u = 1.22 + hsh(row * 3.7 + sd) * 0.4, k = 0;
+      while (u < uMax && k < 9) {
+        const h = hsh(row * 13.1 + k * 7.7 + sd * 3.3), wid = (0.5 + h * 1.1) * (1 + u * 0.16), a = u, b = Math.min(u + wid, uMax);
+        u += wid; k++;
+        if (hsh(row * 5.3 + k * 2.1 + sd) < 0.36) continue;
+        const ua = sd < 0 ? -b : a, ub = sd < 0 ? -a : b, sh = (q) => 0.25 + 0.75 * Math.sin(Math.PI * q);
+        const qa = ri / 3, qb = (ri + 1) / 3, inA = (b - a) * (1 - sh(qa)) * 0.5, inB = (b - a) * (1 - sh(qb)) * 0.5;
+        qpoly(x1 + (ua + inA) * w1, y1, x1 + (ub - inA) * w1, y1, x2 + (ub - inB) * w2, y2, x2 + (ua + inB) * w2, y2, P.tones[(h * 97 | 0) % P.tones.length]);
+        if (dy < 1.3) continue;
+        const c = (ua + ub) / 2, hw = (ub - ua) / 2;
+        if (P.rose && h > 0.8 && ri === 1) {   // a piped frosting rosette: a ring, a lighter middle, a dot on top
+          const hr = Math.min(0.4, hw * 0.45);
+          quad(g, x1, y1, w1, x2, y2, w2, 0, 1, c - hr, c + hr, P.roseD);
+          quad(g, x1, y1, w1, x2, y2, w2, 0.1, 0.9, c - hr * 0.78, c + hr * 0.78, P.rose);
+          quad(g, x1, y1, w1, x2, y2, w2, 0.35, 0.65, c - hr * 0.3, c + hr * 0.3, P.roseD);
+        } else if (P.crumbs && h > 0.7) for (let j = 0; j < 3; j++) {   // cookie crumbs and chocolate chips
+          const q = hsh(row * 9 + k * 5 + j * 1.7 + ri), cc = lerp(ua, ub, 0.12 + q * 0.76), r2 = 0.04 + q * 0.04, pa = 0.1 + hsh(q * 77 + j) * 0.45;
+          quad(g, x1, y1, w1, x2, y2, w2, pa, pa + 0.4, cc - r2, cc + r2, j === 0 ? CHOCD : j === 1 ? BISCD : BISCL);
+        } else if (h > 0.25) for (let j = 0; j < 2; j++) {   // sprinkles (and sugar sparkles on the snow)
+          const q = hsh(row * 7 + k * 3 + j * 1.3 + ri), cc = lerp(ua, ub, 0.12 + q * 0.76), r2 = 0.03 + q * 0.03, pa = 0.1 + hsh(q * 91 + j) * 0.45;
+          quad(g, x1, y1, w1, x2, y2, w2, pa, pa + 0.35, cc - r2, cc + r2, P.sugar && j ? "#ffffff" : SPR_COLS[(j * 2 + k + row) % 5]);
+        }
+      }
+    }
+    flush(g);
+  }
   let padAt = new Map();
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone, k5 = Math.floor(i / 5) % 2;
@@ -826,6 +1007,7 @@ window.DESSERT = (() => {
     }
     const G = GROUND[z] || PINKG;
     g.fillStyle = G[k5]; g.fillRect(0, y2, W, y1 - y2);
+    if (FTZ[z]) groundTex(g, s, x1, y1, w1, x2, y2, w2, W, FTZ[z]);
     if (z === "slopes" || z === "ski" || z === "summit" || z === "village") groundSprinkles(g, s, x1, y1, w1, x2, y2, w2);
     if (s.rivR) river(g, x1, y1, w1, x2, y2, w2, 1, s.rivR, i);
     if (s.rivL) river(g, x1, y1, w1, x2, y2, w2, -1, s.rivL, i);
@@ -952,7 +1134,16 @@ window.DESSERT = (() => {
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
     DPRn = DPR;
+    if (k.startsWith("dp_bits")) { if (ww > 7) draw(SP[k], sx, sy, ww, clip); return true; }   // far off they'd be specks: skip them
     if (k === "dhang" || k === "danchor" || k === "dtower") { cable(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
+    if (k === "dp_arch") {   // the donut arch over the road: easing in from the haze, its cherry twinkling, out as you pass through
+      const a = Math.min(KIT().fade(sp), nearFade(sp, 1, 6)); if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP["dp_arch" + (sp.v || 0)], sx, sy, ww, clip);
+      const tw = SP.dtw, u = ww / DA.w, top = sy - ww * DA.h / DA.w;
+      if (tw && ww > 60 && top < clip) { const cl = KIT().clipTo(g, clip); for (let j = 0; j < 3; j++) { const q = Math.sin(t * 1.9 + j * 2.1 + (sp.ph || 0)); if (q < 0.5) continue; const r = (40 + 70 * (q - 0.5)) * u, ang = Math.PI * (1.15 + j * 0.33); g.drawImage(tw, sx + Math.cos(ang) * (DA.R - 80) * u - r, top + (DA.cy + Math.sin(ang) * (DA.R - 80)) * u - r, r * 2, r * 2); } if (cl) g.restore(); }
+      g.globalAlpha = 1;
+      return true;
+    }
     if (k === "ctower") {   // the clock tower: the real time on its clock, the bell swinging, a pennant on top
       const a = KIT().fade(sp); if (a <= 0) return true;
       const h = ww * CT.h / CT.w, top = sy - h, u = ww / CT.w;
@@ -1178,9 +1369,15 @@ window.DESSERT = (() => {
     SP.rsign = M(signBoard("Chocolate River", "and the falls", 380, 300, null));
     SP.jsign = M(signBoard("Meringue jump!", "hold on tight", 340, 300, null));
     SP.gsign = M(signBoard("Gumballs", "rolling ahead!", 320, 300, (g) => { circ(g, 160, 26, 20); fs(g, RED, 4); }));
+    SP.dp_arch0 = M(donutArch(0)); SP.dp_arch1 = M(donutArch(1));
+    SP.dp_pops = M(pops()); SP.dp_cookies = M(cookies()); SP.dp_donuts = M(donuts()); SP.dp_chocs = M(chocs());
+    for (let v = 0; v < 4; v++) SP["dp_rose" + v] = M(rosette(v));
+    for (let v = 0; v < 3; v++) SP["dp_bits" + v] = M(dbits(v));
     SP.ppuff = A.puff();
     SP.dtw = A.bake(40, 40, (g) => { window.SCENE.parts.twinkle(g, 20, 20, 17); fs(g, "#fffbe6", 3); });
-    Object.assign(WORLD_W, { chouse0: 2000, chouse1: 2000, chouse2: 2000, ctower: 2100, clamp: 420, dbunt: 3300, flag0: 520, flag1: 520, flag2: 520, topflag: 700, dsign: 1100,
+    Object.assign(WORLD_W, { dp_arch: 6900, dp_pops: 640, dp_cookies: 900, dp_donuts: 760, dp_chocs: 900, dp_rose0: 720, dp_rose1: 720, dp_rose2: 720, dp_rose3: 720,
+      dp_bits0: 680, dp_bits1: 680, dp_bits2: 680,
+      chouse0: 2000, chouse1: 2000, chouse2: 2000, ctower: 2100, clamp: 420, dbunt: 3300, flag0: 520, flag1: 520, flag2: 520, topflag: 700, dsign: 1100,
       gum0: 900, gum1: 900, gum2: 900, lolly0: 900, lolly1: 840, lolly2: 880, cane: 420, cone0: 1000, cone1: 960, cone2: 1020, mfence: 900,
       lwmill: 2400, mallow: 520, cocoa: 1467, falls: 11000, rsign: 900, wafer0: 2300, wafer1: 2300,
       dtower: 4940, danchor: 1300, dhang: 1300, cake0: 2300, cake1: 2300, cake2: 2300, frail: 900, cloudp: 3600, tsign1: 1100, tsign2: 1100, csign: 850,

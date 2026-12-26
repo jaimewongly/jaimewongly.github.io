@@ -110,8 +110,34 @@
     // penne fences along the meadow and the hills
     if (i % 6 === 0 && (z === "meadow" || z === "cheese" || z === "flowers")) for (const sd of [-1, 1]) if (!near(sd)) S(i, "penne", sd * 2.25);
   }
-  // the lasagna cliffs: layered walls both sides (sheets, sauce, ricotta, a basil sprig on top)
-  for (let i = at.cliffs; i < at.reveal; i += 2) { S(i, "lasagna" + ((i / 2) % 2 | 0), -2.5); S(i + 1, "lasagna" + ((i / 2 + 1) % 2 | 0), 2.5); }
+  // Mr. Picky round 1 (picky-f): a fuller picnic midground: spaghetti bales lying in the cheese fields like hay bales,
+  // crates of tomatoes, box graters by heaps of parmesan, garlic and olive oil by the blankets; giant forks twirled with
+  // spaghetti standing out in the fields; and two pasta drying racks over the road (the cheese hills and the grove)
+  let seed2 = 77; const rn = () => ((seed2 = (seed2 * 9301 + 49297) % 233280) / 233280);
+  const PROPS = { meadow: ["pp_oil", "pp_garlic", "pp_crate", "pp_grater"], cheese: ["pp_bale", "pp_bale", "pp_crate", "pp_grater"], grove: ["pp_garlic", "pp_crate", "pp_bale"],
+    rain: ["pp_crate", "pp_bale", "pp_grater"], flowers: ["pp_bale", "pp_crate", "pp_garlic", "pp_oil"], valley: ["pp_garlic", "pp_crate", "pp_oil"] };
+  for (let i = 4; i < N; i += 7) {
+    const s = seg(i), L = PROPS[s.zone]; if (!L || s.deck) continue;
+    for (const sd of [-1, 1]) {
+      const rv = sd > 0 ? s.rivR : s.rivL; if (rv && rv[0] < 9) continue;
+      if (rn() < 0.4) continue;
+      const kind = L[(rn() * L.length) | 0], x = sd * (kind === "pp_bale" ? 3.0 + rn() * 3.6 : 2.55 + rn() * 1.5);
+      S(i + ((rn() * 5) | 0), kind, x);
+    }
+  }
+  for (let i = 1; i < N; i += 2) {   // bits of picnic on the verge: penne, bow ties, basil, parmesan curls, sauce splashes
+    const s = seg(i); if (s.deck || i < START + 4 && i > START - 4) continue;
+    for (const sd of [-1, 1]) { const rv = sd > 0 ? s.rivR : s.rivL; if ((rv && rv[0] < 3.2) || rn() < 0.55) continue; S(i, "pp_bits" + ((rn() * 3) | 0), sd * (1.34 + rn() * 1.1)); }
+  }
+  for (const [i, x] of [[at.hills + 100, -6.6], [at.hills + 330, 7.2], [at.grove + 40, 6.4], [at.grove + 170, -6.8], [at.rain + 60, -6.2], [at.far + 96, 5.8], [at.picnic + 40, -6.4]]) S(i, "pp_fork", x, { seg: i, ph: i * 0.1 });
+  for (const [i, ph] of [[at.hills + 64, 0], [at.grove + 104, 2]]) S(i, "pp_rack", 0, { wide: true, seg: i, ph });
+  // the lasagna cliffs: great cut slabs of lasagna standing either side, tall and low by turns, a second row further
+  // back, sky between them (Mr. Picky round 1: the old wall of panels every 2 pieces read as vertical stripes)
+  for (let k = 0, i = at.cliffs - 4; i < at.reveal - 4; k++, i += 7) {
+    const sd = k % 2 ? 1 : -1, v = (k >> 1) % 2;
+    S(i, "lasagna" + v + (sd > 0 ? "f" : ""), sd * (2.45 + (k % 3) * 0.2));
+    if (k % 2 === 0) S(i + 3, "lasagna" + (1 - v) + (sd > 0 ? "" : "f"), -sd * (4.4 + (k % 4) * 0.5));
+  }
   // the picnic: blankets with baskets, a giant pasta pot steaming away, breadstick lamps, bunting over the road
   for (const [k, x, v] of [[30, -3.2, 0], [62, 3.4, 1], [88, -3.6, 2], [20, 3.3, 2]]) S(at.start + k, "blanket" + v, x);
   for (const [k, x, v] of [[30, 3.6, 0], [60, -3.4, 1], [100, 3.8, 2]]) S(at.home + k, "blanket" + v, x);
