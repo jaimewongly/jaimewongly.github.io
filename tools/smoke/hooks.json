@@ -19,5 +19,6 @@
   "snug-lunch": [{"name": "win", "js": "BENTO.startGame({pack:'breakfast',band:'medium',i:0}); BENTO.fill(99)", "shots": [2, 5, 8]}],
   "spot-of-tea": [{"name": "win", "js": "__tea.demo('medium', 'smoke')", "shots": [3, 6, 9]}],
   "the-usual": [{"name": "closing-show", "js": "document.getElementById('dayBtn').click(); new Promise((ok) => { const t = setInterval(() => { if (TEA_TEST.state.mode) { clearInterval(t); TEA_TEST.show(); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 6000); })", "shots": [2, 5, 9.5]}],
-  "mole-pop": [{"name": "end-show", "js": "__mp.finish(640)", "shots": [0.5, 2, 5]}]
+  "mole-pop": [{"name": "end-show", "js": "__mp.finish(640)", "shots": [0.5, 2, 5]}],
+  "billiards": [{"name": "table-cleared", "js": "__bl.win('clear')", "shots": [0.5, 3, 6]}]
 }
