@@ -1031,7 +1031,7 @@ window.SEA = (() => {
     const R = window.__racer, me = R && R.player && R.player();
     const tn = performance.now() / 1000, dt = clamp(tn - SUB.last, 0, 0.1); SUB.last = tn;
     if (!me || !TR) return;
-    const s = TR.at(me.z), want = s.sub, k = 1 - Math.exp(-dt * 3.2);
+    const s = TR.at(me.z), want = s.sub, k = 1 - Math.exp(-dt * (want < SUB.v ? 9 : 3.2));   // out of the sea quickly (it's done by the time you're through the door)
     const ah = AQSEG - s.i; veil = AQSEG >= 0 && ah >= 0 && ah < 300 && !s.sub ? clamp((ah - 1) / 6, 0, 1) : 0;
     if (Math.abs(want - SUB.v) > 0.5 && dt === 0) SUB.v = want;
     SUB.v += (want - SUB.v) * k; SUB.d += (s.alt - SUB.d) * (1 - Math.exp(-dt * 2));
@@ -1043,7 +1043,15 @@ window.SEA = (() => {
     ease();
     const u = SUB.v;
     if (u < 1) drawDay(g, W, H, horizon, skyX, t, DPR);
-    if (u > 0) { g.globalAlpha = u; drawSea(g, W, H, horizon, skyX, t, DPR); g.globalAlpha = 1; }
+    if (u >= 1) drawSea(g, W, H, horizon, skyX, t, DPR);
+    else if (u > 0) {   // (audit 2026-12-25: no see-through crossfade, no ghost whales over the beach) the sea stays solid and
+      // its edge sweeps: in from the top as you go under, back up and away as you come out, a wavy foam line along it
+      const e = (horizon + 24) * u * u * (3 - 2 * u) - 4, wv = (x) => e + Math.sin(x / W * 9 + t * 2.2) * 5 + Math.sin(x / W * 23 - t * 1.4) * 2;
+      g.save(); g.beginPath(); g.moveTo(-20, -20); g.lineTo(W + 20, -20); for (let x = W + 20; x >= -20; x -= 12) g.lineTo(x, wv(x)); g.closePath(); g.clip();
+      drawSea(g, W, H, horizon, skyX, t, DPR); g.restore();
+      g.beginPath(); for (let x = -20; x <= W + 20; x += 12) x > -20 ? g.lineTo(x, wv(x)) : g.moveTo(x, wv(x));
+      g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 4; g.lineCap = "round"; g.stroke(); g.strokeStyle = "rgba(60,150,190,.5)"; g.lineWidth = 1.5; g.stroke();
+    }
     HERO.W = W; HERO.H = H; HERO.hz = horizon; HERO.sx = skyX; HERO.done = false;
   }
   const HERO = { W: 0, H: 0, hz: 0, sx: 0, done: true };
@@ -1086,7 +1094,7 @@ window.SEA = (() => {
     }
     g.globalAlpha = a0;
     // far off in the blue: the whale pod gliding slowly by (steady, true slow parallax), manta rays, turtles, fish
-    farLife(g, W, H, horizon, skyX, t, a0);
+    if (SUB.v >= 1) farLife(g, W, H, horizon, skyX, t, a0);   // (not while the sea's edge is sweeping over: no ghost whales over the beach)
     const sink = (1 - d) * sky.h * 0.55, hy = horizon - sky.h + 2;
     [0.06, 0.14, 0.3].forEach((sp, li) => {
       const L = sky.seaLayers[li], off = px(mod(-skyX * sp, sky.w), DPR), dy = sink * (0.4 + li * 0.35);
@@ -1450,7 +1458,7 @@ window.SEA = (() => {
     if (k === "ring") {
       // the whale moments go in just before the glass about half a second ahead: so only the nearest glass is over them
       // (the far glass's deeper tint would wash them out), and they're over the far reef and the far kelp
-      if (!HERO.done && PASS.length && ahead(sp) <= 26) { HERO.done = true; if (SUB.v > 0.01) heroWhales(g, HERO.W, HERO.H, HERO.hz, HERO.sx, t, SUB.v); }
+      if (!HERO.done && PASS.length && ahead(sp) <= 26) { HERO.done = true; if (SUB.v > 0.99) heroWhales(g, HERO.W, HERO.H, HERO.hz, HERO.sx, t, 1); }   // only while fully under the sea: never a see-through whale
       ring(g, sp, sx, sy, ww, clip, t, DPR); return true;
     }
     if (k === "aquarium") {   // the grand front: its clock, its flags, bubbles rising in the doorway
