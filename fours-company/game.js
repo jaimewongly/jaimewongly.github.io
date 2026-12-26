@@ -1,13 +1,13 @@
 /* Four's Company: a word-grouping puzzle game.
    Puzzles live in puzzles.json. Groups are listed easiest first:
-   the 1st group is Peach, 2nd Mint, 3rd Sky, 4th Berry. */
+   the 1st group is Amber, 2nd Sage, 3rd Blue, 4th Rose. */
 (function () {
   "use strict";
 
   const SAVE_KEY = "fours-company-progress-v1";
   const SOUND_KEY = "fours-company-sound";
   const MAX_MISTAKES = 4;
-  const LEVEL_NAMES = ["Peach", "Mint", "Sky", "Berry"];
+  const LEVEL_NAMES = ["Amber", "Sage", "Blue", "Rose"];
   const LEVEL_EMOJI = ["🟧", "🟩", "🟦", "🟥"];
 
   const $ = (id) => document.getElementById(id);
