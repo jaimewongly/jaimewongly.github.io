@@ -1,0 +1,35 @@
+/* (glow-up, Mr. Picky round 2) Little Constellations: a stargazing hill. The Milky Way and the hill scene are in
+   js/scene.js; here: their layout, the board's sky made a little see-through, the stars' glow, the thread lines.
+   Layout, sizes and hit areas are unchanged. */
+.lc-scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.lc-scene svg { position: absolute; display: block; overflow: visible; }
+.lc-milky { inset: 0; width: 100%; height: 100%; }
+.lc-hill { left: 0; bottom: 0; width: 100%; height: 230px; }
+@media (min-width: 700px) and (min-height: 700px) { .lc-hill { height: 250px; } }
+/* phones on their side: the page scrolls and the board covers the bottom, so just the Milky Way */
+@media (max-height: 520px) { .lc-hill { display: none; } }
+
+/* the board: the same night bands, a little see-through, with a soft starlit rim instead of a hard card edge */
+#board { background: linear-gradient(180deg, rgba(48, 45, 85, 0.78), rgba(69, 58, 102, 0.72) 50%, rgba(92, 69, 109, 0.7));
+  box-shadow: 0 0 0 2px rgba(150, 140, 210, 0.55), 0 0 22px rgba(190, 180, 255, 0.18), 0 10px 30px rgba(0, 0, 0, 0.22); }
+
+/* each star's own soft glow, breathing */
+.island-glow { fill: url(#halo-grad); opacity: 0.32; pointer-events: none; }
+.island.done .island-glow { opacity: 0.5; }
+.island.dim .island-glow { opacity: 0.05; }
+@media (prefers-reduced-motion: no-preference) {
+  .island-glow { animation: lc-breathe 4s ease-in-out infinite; }
+  .lc-tw { animation: twinkle 3.2s ease-in-out infinite alternate; }
+  .lc-fly { animation: lc-blink 3.4s ease-in-out infinite; }
+  .lc-lamp { animation: lc-blink 5s ease-in-out infinite; }
+}
+@keyframes lc-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.island-glow { transform-box: fill-box; transform-origin: center; }
+@keyframes lc-blink { 0%, 100% { opacity: 0.25; } 45%, 60% { opacity: 1; } }
+
+/* the lines: a fine bright thread down each, with beads of light */
+.bridge .thread { stroke: #fffef6; opacity: 0.85; stroke-linecap: round; pointer-events: none; }
+.bridge .bead { fill: #fffef6; opacity: 0.9; pointer-events: none; }
+.bridge.flash .thread, .bridge.flash .bead { opacity: 0.3; }
+/* tall tablets: the button row runs right across the bottom, so the picnic would hide behind it; keep the moon and hill */
+@media (min-width: 700px) and (orientation: portrait) { .lc-picnic { display: none; } }

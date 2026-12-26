@@ -48,6 +48,9 @@
     // One island: halo (shown when done), chubby star, big number.
     drawIsland(g, cx, cy, n, geo) {
       el('circle', { class: 'island-halo', cx, cy, r: geo.haloR }, g);
+      // (glow-up) every star has its own soft glow, breathing gently (each at its own pace, set from where it sits)
+      const gl = el('circle', { class: 'island-glow', cx, cy: cy + 0.03, r: geo.islandR * 1.25 }, g);
+      gl.style.animationDelay = (-((cx * 1.7 + cy * 2.3) % 4)).toFixed(2) + 's';
       el('path', {
         class: 'island-shape', d: starPath(cx, cy + 0.03, geo.islandR, geo.islandInner),
         'stroke-width': geo.islandStroke, 'stroke-linejoin': 'round',
@@ -69,12 +72,13 @@
       }, g);
       const offs = count === 1 ? [0] : [-geo.bridgeGap / 2, geo.bridgeGap / 2];
       for (const o of offs) {
-        el('line', {
-          class: 'core',
-          x1: horiz ? x1 : x1 + o, x2: horiz ? x2 : x2 + o,
-          y1: horiz ? y1 + o : y1, y2: horiz ? y2 + o : y2,
-          'stroke-width': geo.bridgeW,
-        }, g);
+        const L = { x1: horiz ? x1 : x1 + o, x2: horiz ? x2 : x2 + o, y1: horiz ? y1 + o : y1, y2: horiz ? y2 + o : y2 };
+        el('line', Object.assign({ class: 'core', 'stroke-width': geo.bridgeW }, L), g);
+        // (glow-up) a fine bright thread down the middle of each line, with little beads of light along it, so the
+        // lines read as drawn threads of starlight
+        el('line', Object.assign({ class: 'thread', 'stroke-width': geo.bridgeW * 0.34 }, L), g);
+        const len = Math.hypot(L.x2 - L.x1, L.y2 - L.y1), n = Math.max(0, Math.floor(len / 0.9));
+        for (let k = 1; k <= n; k++) { const t = (k - 0.5 + 0.5) / (n + 1); el('circle', { class: 'bead', cx: (L.x1 + (L.x2 - L.x1) * t).toFixed(3), cy: (L.y1 + (L.y2 - L.y1) * t).toFixed(3), r: (geo.bridgeW * 0.62).toFixed(3) }, g); }
       }
     },
 
