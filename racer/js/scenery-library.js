@@ -375,7 +375,7 @@ window.LIBRARY = (() => {
   }
   // THE TEA TABLE (900 x 640, for 3000 world): a round walnut table, its cream cloth with a scalloped lace edge, a plate
   // of cookies (choc chip, jam thumbprints), a little cake stand of macarons; Spot of Tea's own china sits on it live
-  const TT = { w: 900, h: 640, top: 300, items: [["kettle", 250, 300, 230], ["dragon", 660, 300, 220], ["cup", 410, 300, 120], ["cup", 520, 300, 120], ["tin", 770, 300, 110]] };
+  const TT = { w: 900, h: 640, top: 300, items: [["kettle", 250, 300, 230], ["dragon", 660, 300, 220], ["cup", 410, 300, 120], ["cup", 520, 300, 120]] };
   function cookie(g, x, y, r, kind) {
     circ(g, x, y, r); fs(g, kind === 1 ? "#e9b77a" : "#dba467", Math.max(2, r * 0.12));
     if (kind === 1) { circ(g, x, y, r * 0.38); fs(g, "#d8434f", Math.max(1.5, r * 0.08)); circ(g, x - r * 0.12, y - r * 0.12, r * 0.1); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }
@@ -1564,7 +1564,7 @@ window.LIBRARY = (() => {
   }
   // Spot of Tea's own china (js/tieins.js reads it): baked into this world's canvases while it's the world being raced
   function teaChina(SP, imgs) {
-    for (const name of ["kettle", "dragon", "cup", "tin"]) { const im = imgs[name]; if (!im || !im.width) continue; SP["libt" + name] = A.mips(A.toCanvas(im, 260, 260 * im.height / im.width)); }
+    for (const name of ["kettle", "dragon", "cup"]) { const im = imgs[name]; if (!im || !im.width) continue; SP["libt" + name] = A.mips(A.toCanvas(im, 260, 260 * im.height / im.width)); }
   }
   let GLOW = null, TWK = null, FLY = null, SHADE = null, VIGN = null;
   function bakeAll(SP, WORLD_W) {

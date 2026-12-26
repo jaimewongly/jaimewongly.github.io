@@ -27,6 +27,8 @@ KNOWN = {
     "LIBRARY": {"libshelf*": "bookcase panels tile side by side", "libcol*": "the stair's column panels tile", "libpane*": "window bays tile side by side",
                 "librib*": "the tunnel's book walls run on past the view", "librail": "the handrail runs on to the next baluster"},
     "JUNGLE": {"sky#4": "the canopy fringe hangs from the top", "uproad": "road tiles", "rootramp": "the root spans the road", "tbranch*": "grows out of the trunk", "bark*": "bark panels"},
+    "MINE": {"sky#8": "the stalactite fringe hangs from the top", "pillar*": "crystal column panels tile"},
+    "SNOWY": {"hill*": "hillside panels tile side by side up the spiral"},
 }
 def known(world, k):
     for pat, why in KNOWN.get(world, {}).items():

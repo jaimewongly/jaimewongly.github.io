@@ -1,4 +1,4 @@
-// Toot Toot Rally: Giant Library (a track of Cup 5, "Magic Nights", placeholder), a cozy library at night, lit by
+// Toot Toot Rally: Giant Library (a track of Cup 5, "Magic Nights"), a cozy library at night, lit by
 // lamplight, and you are tiny: the shelves tower like cliffs, the desk is a canyon and the books are bridges.
 // Built like the other tracks (js/track.js, js/track-pirate.js): a long list of short road pieces with a bend and a
 // height each, and a zone, so js/scenery-library.js knows what to draw there.
@@ -342,7 +342,7 @@
   const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
-  // cup 5 ("Magic Nights", placeholder): js/cup.js gets its Cup 5 entry from the Snowy Holiday Village branch (racer-t17)
+  // cup 5, "Magic Nights" (js/cup.js), after Snowy Holiday Village
   const T = { id: "library", theme: "library", song: "library", cup: 5, name: "Giant Library", blurb: "Race across a giant open book",
     SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: at, TOP,
     obstacles: { list, reset, step, dodge, get passes() { return passes; } },
