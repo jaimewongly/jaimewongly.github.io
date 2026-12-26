@@ -633,7 +633,10 @@ window.MOON = (() => {
     // the ringed planet twice (round 2): far off, small, its rings tilted to show their face; and NEAR, for the ring road,
     // huge beside you with its rings seen almost edge-on (you are driving on them), its middle on the horizon
     const pr = Math.round(H * 0.15), PD = Math.min(DPR, 1990 / Math.round(pr * 3.64)), planet = A.bake(Math.round(pr * 3.64 * PD), Math.round(pr * 2.3 * PD), (c) => { c.scale(PD, PD); drawPlanet(c, pr * 1.82, pr * 1.15, pr); }, 1);
-    const pn = Math.round(H * 0.29), PN2 = Math.min(DPR, 1990 / Math.round(pn * 4.4)), planetN = A.bake(Math.round(pn * 4.4 * PN2), Math.round(pn * 2.6 * PN2), (c) => { c.scale(PN2, PN2); drawPlanet(c, pn * 2.2, pn * 1.3, pn, 0.13, -0.05, true); }, 1);
+    // (round 4, Jaime: "we're on a ringed planet looking at another ringed planet"): on the ring road the planet you are
+    // driving round is ENORMOUS: only its vast curved limb shows, filling the inside of the bend and rising past the top
+    // of the view. Baked once as one big globe (no rings round it: you're on them), drawn cropped
+    const pn = Math.round(H * 1.35), PN2 = Math.min(DPR, 1990 / Math.round(pn * 2.2)), planetN = A.bake(Math.round(pn * 2.2 * PN2), Math.round(pn * 2.2 * PN2), (c) => { c.scale(PN2, PN2); drawGiant(c, pn * 1.1, pn * 1.1, pn); }, 1);
     const pk = Math.round(H * 0.05), pinkP = A.bake((pk * 4) * DPR, (pk * 3) * DPR, (c) => { c.scale(DPR, DPR); drawPinkPlanet(c, pk * 1.6, pk * 1.5, pk); }, 1);
     const wr = Math.round(H * 0.3), wheel = A.bake((wr * 2 + 20) * DPR, (wr * 2 + 20) * DPR, (c) => { c.scale(DPR, DPR); drawWheel(c, wr + 10, wr + 10, wr); }, 1);
     const tw = A.bake(40, 40, (c) => { twinkle(c, 20, 20, 17); c.fillStyle = "#fffbe6"; c.fill(); }, 1);
@@ -713,6 +716,49 @@ window.MOON = (() => {
     ringsDraw(true);
     c.beginPath(); c.ellipse(x, y, r * 1.8, r * 1.8 * RK, T, 0, Math.PI); c.strokeStyle = "rgba(122,78,50,.55)"; c.lineWidth = Math.max(1.5, r * 0.012); c.stroke();
   }
+  // THE GIANT PLANET seen from its own rings (round 4): the same peach-and-gold world as the far one, close: many wavy
+  // bands with swirls along their edges, great storms (the visible part is the upper right, so they sit there), the
+  // rings' shadow cast across it just above the equator, the night side's terminator sweeping soft across it, the lit
+  // limb glowing with atmosphere, a chunky outline
+  function drawGiant(c, x, y, r) {
+    const rg = c.createRadialGradient(x, y, r * 0.97, x, y, r * 1.09); rg.addColorStop(0, "rgba(255,214,170,.7)"); rg.addColorStop(1, "rgba(255,200,160,0)");
+    c.fillStyle = rg; c.beginPath(); c.arc(x, y, r * 1.09, 0, TAU); c.fill();   // the atmosphere's glow
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+    c.fillStyle = "#ffcf9a"; c.fillRect(x - r, y - r, r * 2, r * 2);
+    c.translate(x, y); c.rotate(-0.06);
+    const cols = ["#ee9a6a", "#ffe0b0", "#d2694c", "#fff0d4", "#f0a070", "#c45848", "#ffd9a8", "#dc7a56", "#ffe6bc", "#b8524a", "#f7b886", "#ffe9c8"];
+    let v = -1.05, k = 0;
+    while (v < 1.05) {   // the bands, thinner near the pole, each with wavy edges
+      const h = 0.05 + ((k * 0.37) % 1) * 0.07, wav = 2 + (k % 4), col = cols[k % cols.length];
+      c.fillStyle = col; c.beginPath();
+      for (let q = 0; q <= 60; q++) { const u = -1.1 + q * 0.037; c.lineTo(u * r, v * r + Math.sin(u * wav * 4 + k * 1.7) * r * 0.008); }
+      for (let q = 60; q >= 0; q--) { const u = -1.1 + q * 0.037; c.lineTo(u * r, (v + h) * r + Math.sin(u * wav * 4 + k * 2.3 + 1) * r * 0.008); }
+      c.closePath(); c.fill();
+      if (k % 2) { c.strokeStyle = "rgba(255,248,232,.35)"; c.lineWidth = Math.max(1, r * 0.004); c.beginPath(); for (let q = 0; q <= 60; q++) { const u = -1.1 + q * 0.037; c.lineTo(u * r, (v + h * 0.5) * r + Math.sin(u * 9 + k) * r * 0.006); } c.stroke(); }
+      for (let n = 0; n < 4; n++) {   // little curls along the band edge
+        const u = ((n * 0.29 + k * 0.17) % 1) * 1.6 - 0.4, cy = v * r;
+        c.beginPath(); c.arc(u * r, cy, r * 0.012, 0.3, 5.2); c.strokeStyle = "rgba(255,250,240,.5)"; c.lineWidth = Math.max(1, r * 0.003); c.stroke();
+      }
+      v += h; k++;
+    }
+    for (const [u, w, a, b, col] of [[0.62, -0.42, 0.13, 0.06, "#f08a72"], [0.8, -0.18, 0.07, 0.034, "#fff0d4"], [0.5, -0.62, 0.06, 0.028, "#f7a072"], [0.86, -0.5, 0.045, 0.022, "#c95a4a"]]) {   // storms, each with a swirl
+      c.beginPath(); c.ellipse(u * r, w * r, a * r * 1.25, b * r * 1.4, 0, 0, TAU); c.fillStyle = "rgba(255,240,220,.35)"; c.fill();
+      c.beginPath(); c.ellipse(u * r, w * r, a * r, b * r, 0, 0, TAU); c.fillStyle = col; c.fill();
+      c.beginPath(); c.ellipse(u * r, w * r, a * r * 0.62, b * r * 0.55, 0, 0.4, 5); c.strokeStyle = "rgba(255,250,240,.65)"; c.lineWidth = Math.max(1, r * 0.004); c.stroke();
+      c.beginPath(); c.ellipse(u * r, w * r, a * r * 0.3, b * r * 0.26, 0, 1, 5.8); c.stroke();
+    }
+    c.fillStyle = "rgba(110,50,80,.3)"; c.fillRect(-r * 1.2, -r * 0.1, r * 2.4, r * 0.06);   // the rings' shadow across it
+    c.fillStyle = "rgba(110,50,80,.16)"; c.fillRect(-r * 1.2, -r * 0.16, r * 2.4, r * 0.04);
+    c.rotate(0.06); c.translate(-x, -y);
+    for (let n = 0; n < 5; n++) {   // the night side: a soft terminator sweeping across (darker toward the lower left)
+      c.beginPath(); c.arc(x - r * (0.55 + n * 0.05), y + r * (0.28 + n * 0.03), r * (1.08 - n * 0.02), 0, TAU); c.fillStyle = "rgba(48,22,80,.075)"; c.fill();
+    }
+    const pg = c.createRadialGradient(x + r * 0.55, y - r * 0.6, 0, x + r * 0.55, y - r * 0.6, r * 0.6); pg.addColorStop(0, "rgba(255,250,230,.35)"); pg.addColorStop(1, "rgba(255,250,230,0)"); c.fillStyle = pg; c.fillRect(x, y - r, r, r);   // sunlit
+    c.restore();
+    c.beginPath(); c.arc(x, y, r * 0.985, -Math.PI * 0.62, Math.PI * 0.08); c.strokeStyle = "rgba(255,246,222,.9)"; c.lineWidth = r * 0.018; c.lineCap = "round"; c.stroke();   // the bright lit limb
+    c.beginPath(); c.arc(x, y, r * 0.955, -Math.PI * 0.5, -Math.PI * 0.2); c.strokeStyle = "rgba(255,255,255,.45)"; c.lineWidth = r * 0.012; c.stroke();
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = O; c.lineWidth = Math.max(3, r * 0.008); c.stroke();
+  }
   function drawPinkPlanet(c, x, y, r) {   // a little far pink planet and its tiny moon
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = "#ff9fc4"; c.fill();
     c.save(); c.clip(); c.fillStyle = "#ffc8dc"; c.fillRect(x - r, y - r * 0.4, r * 2, r * 0.3); c.fillStyle = "#f07aa8"; c.fillRect(x - r, y + r * 0.2, r * 2, r * 0.25); c.restore();
@@ -785,9 +831,20 @@ window.MOON = (() => {
     // THE RINGED PLANET: far and small elsewhere; on the ring road (round 2) HUGE right beside the road, its middle on the
     // horizon and its rings running out flat along it, the very rings you're driving on (you're going round it, so it
     // stays put); its lower half shows below through the gaps between the rings
-    const plx = lerp(mod(W * 0.3 - skyX * 0.025, W * 2.4) - W * 0.5, W * 0.27, rv), ply = lerp(horizon * 0.46, horizon - sky.pn * 0.24, rv), prr = lerp(sky.pr, sky.pn, rv), xf = clamp((rv - 0.3) / 0.4, 0, 1);
-    if (xf < 1) { const k = prr / sky.pr, pw = sky.planet.width / sky.pd * k, ph = sky.planet.height / sky.pd * k; g.globalAlpha = 1 - xf; g.drawImage(sky.planet, plx - pw / 2, ply - ph / 2, pw, ph); }
-    if (xf > 0) { const k = prr / sky.pn, pw = sky.planetN.width / sky.pdn * k, ph = sky.planetN.height / sky.pdn * k; g.globalAlpha = xf; g.drawImage(sky.planetN, plx - pw / 2, ply - ph / 2, pw, ph); }
+    // (round 4) the far one keeps to its own steady parallax (it only wraps far off screen) and fades as you come onto the
+    // ring road; there the GIANT one rises in from the left and stays put on the inside of the bend: its centre below the
+    // ring plane and off the left edge, so only its vast curved limb shows, up past the top of the view. Its place is a
+    // smooth function of how far onto the ring road you are (no wrapping, no jumps)
+    const far = 1 - sm(clamp(rv / 0.5, 0, 1));
+    if (far > 0.002) { const plx = mod(W * 0.3 - skyX * 0.025, W * 2.4) - W * 0.5, ply = horizon * 0.46, pw = sky.planet.width / sky.pd, ph = sky.planet.height / sky.pd; g.globalAlpha = far; g.drawImage(sky.planet, plx - pw / 2, ply - ph / 2, pw, ph); }
+    if (rv > 0.002) {
+      const R = sky.pn, e = sm(rv), cx = lerp(-R * 1.15, -R * 0.28, e), cy = lerp(horizon + R * 0.7, horizon + R * 0.3, e), sz = sky.planetN.width / sky.pdn;
+      g.globalAlpha = sm(clamp(rv / 0.35, 0, 1));
+      g.drawImage(sky.planetN, cx - sz / 2, cy - sz / 2, sz, sz);
+      // the rings you're on, seen edge-on: bright ringlets running from the planet's limb out along the ring plane
+      const ry = horizon - 1;
+      for (const [dy, lw, col] of [[-2.5, 2.2, "rgba(255,236,200,.75)"], [0, 3.2, "rgba(255,246,222,.9)"], [2.6, 1.6, "rgba(230,190,150,.6)"]]) { g.fillStyle = col; g.fillRect(-10, ry + dy - lw / 2, W + 20, lw); }
+    }
     g.globalAlpha = 1;
     // the moon's horizon (sinking away below as you climb into space, rising back as you come home)
     if (lift < 0.999) {
