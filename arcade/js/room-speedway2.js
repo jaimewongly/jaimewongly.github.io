@@ -58,12 +58,14 @@
   ];
   // walls and floors, in the garage's own palette (drawn by the shared base: api.wall / api.floor)
   const WALLS = [
-    { id: "olive", name: "Olive Panelling", kind: "panel", base: "#8f9a63", panel: "#7b8653", line: "#6a7446" },
+    { id: "pbrick", name: "Painted Brick", kind: "brick", base: "#a3af8b", a: "#93a07c" },
+    { id: "olive", name: "Olive Panels", kind: "panel", base: "#8f9a63", panel: "#7b8653", line: "#6a7446" },
     { id: "teal", name: "Teal Panelling", kind: "panel", base: "#7fa3a0", panel: "#6a8e8b", line: "#587a77" },
     { id: "brick", name: "Old Brick", kind: "brick", base: "#b8745a", a: "#a3634b" },
     { id: "sage", name: "Sage Plaster", kind: "paint", base: "#b9c4a0" },
     { id: "stone", name: "Fieldstone", kind: "stone", base: "#a89a84", a: "#9a8c76", b: "#8f8270" },
     { id: "ochre", name: "Ochre Plaster", kind: "paint", base: "#d9b878" },
+    { id: "tbrick", name: "Whitewashed Brick", kind: "brick", base: "#dccfae", a: "#cfc09c" },
   ];
   const FLOORS = [
     { id: "oak", name: "Honey Oak", kind: "boards", a: "#c48e58", b: "#a8743f" },
@@ -229,7 +231,7 @@
       `<rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="#3a2a1a" opacity=".05"/>` +
       // afternoon sun through the half-open door: a shaft down to a bright patch on the floor
       `<path d="M20,114 L132,114 L292,${FLOOR + 120} L120,${FLOOR + 120}Z" fill="#fff3d6" opacity=".22"/>` +
-      `<path d="M96,${FLOOR + 40} L232,${FLOOR + 40} L284,${FLOOR + 118} L124,${FLOOR + 118}Z" fill="#fff3d6" opacity=".3"/>`;
+``;
   }
   // lived-in bits that sit in front of the wall: a broom, a hook with a canvas apron and cap, a calendar, plants
   function workshopBits() {
@@ -245,13 +247,13 @@
     // a round wall clock above the poster
     s += `<circle cx="212" cy="34" r="17" fill="#8a5a3a" ${S(1.8)}/><circle cx="212" cy="34" r="12.5" fill="#f5ecd6" ${S(1.4)}/><path d="M212,34 V25 M212,34 L218,37" stroke="#4a4a48" stroke-width="1.8" stroke-linecap="round"/>`;
     // a hanging basket of ivy in the dim right corner
-    s += `<path d="M372,0 V30 M360,42 L372,28 L384,42" stroke="#4a4a48" stroke-width="1.3" fill="none"/>` + ivy(364, 46, 44) + ivy(380, 46, 54, -.9) +
+    s += `<path d="M372,0 V30 M360,42 L372,28 L384,42" stroke="#4a4a48" stroke-width="1.3" fill="none"/>` + ivy(364, 46, 30) + ivy(380, 46, 36, -.9) +
       `<path d="M358,42 H386 Q384,54 372,55 Q360,54 358,42Z" fill="#b87048" ${S(1.6)}/><path d="M359,42 q5,-10 13,-5 q8,-6 13,5Z" fill="#4f7a45" ${S(1.3)}/>`;
     // a calendar pinned beside the poster, under the shelf's end
     s += `<g transform="rotate(2 280 210)"><rect x="264" y="188" width="24" height="34" rx="1.5" fill="#efe4cc" ${S(1.5)}/><rect x="264" y="188" width="24" height="10" fill="#d9574a" ${S(1.3)}/>` +
       `<path d="M268,204 H284 M268,210 H284 M268,216 H280" stroke="#a89a84" stroke-width="1.4"/></g>`;
-    // ivy spilling from a pot on the trophy shelf's left end, and a little fern on the bench
-    s += ivy(274, 132, 52) + `<path d="M268,122 H282 L280,136 H270Z" fill="#b87048" ${S(1.5)}/><path d="M267,122 q4,-8 8,-3 q4,-6 8,3Z" fill="#6e9a52" ${S(1.3)}/>`;
+    // a little fern on the bench (the trophy shelf stays clear)
+
     s += fern(376, 290, .62);
     // a pair of worn cowboy boots stood under the bench
     const boot = (x) => `<path d="M${x},${FLOOR - 40} H${x + 15} L${x + 16},${FLOOR - 14} C${x + 24},${FLOOR - 12} ${x + 30},${FLOOR - 8} ${x + 30},${FLOOR - 2} H${x - 1} Z" fill="#8a5a3a" ${S(1.6)}/>` +
@@ -288,8 +290,8 @@
     s += `<rect x="20" y="68" width="112" height="46" fill="#b7c1ce" ${S(2.2)}/><path d="M20,80 H132 M20,92 H132 M20,104 H132" stroke="${INK}" stroke-width="1.8" opacity=".55"/><rect x="66" y="108" width="20" height="6" rx="3" fill="#887f85" ${S(1.6)}/>`;
     // bunting over the door
     const fl = [pt.body, "#d7c186", "#98b9d3", "#de9bad", "#8cbc9d"];
-    s += `<path d="M8,48 Q76,70 144,48" fill="none" ${S(2)}/>`;
-    for (let i = 0; i < 6; i++) { const x = 18 + i * 23, y = 48 + 18 * (1 - Math.pow((x - 76) / 68, 2)) * .62; s += `<g class="${anim}ga-flut${i % 2 ? " d1" : ""}"><path d="M${x - 8},${y} L${x + 8},${y + 1} L${x},${y + 15}Z" fill="${fl[i % 5]}" ${S(1.8)}/></g>`; }
+    s += `<path d="M8,48 Q76,70 144,48" fill="none" ${S(2)}/><circle cx="8" cy="48" r="3" fill="#c9a050" ${S(1.3)}/><circle cx="144" cy="48" r="3" fill="#c9a050" ${S(1.3)}/>`;
+    for (let i = 0; i < 6; i++) { const x = 18 + i * 23, y = 48 + 18 * (1 - Math.pow((x - 76) / 68, 2)) * .62; s += `<g class="${anim}ga-flut${i % 2 ? " d1" : ""}"><path d="M${x - 8},${(48 + 18 * (1 - Math.pow((x - 84) / 68, 2)) * .62).toFixed(1)} L${x + 8},${(48 + 18 * (1 - Math.pow((x - 68) / 68, 2)) * .62).toFixed(1)} L${x},${y + 15}Z" fill="${fl[i % 5]}" ${S(1.8)}/></g>`; }
 
     // the poster (tap to change)
     s += `<g data-slot="poster" data-hop="poster">${poster(po, 166, 66, 92, 124)}</g>`;
