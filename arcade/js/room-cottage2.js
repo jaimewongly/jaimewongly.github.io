@@ -650,7 +650,7 @@
   const cornerTile = (o) => `<g transform="translate(40 74) scale(${o.id === "fern" ? .82 : .95}) translate(-40 -74)">${mute(corner(o.id, o.id === "yarn" ? 46 : 40, 74))}</g>`;
 
   R.add({
-    id: "cottage2", title: "My Room", sub: "Cottage, refined study", building: "cottage", view: [W, H], mark: MARK,
+    id: "cottage2", title: "My Room", sub: "in the Cottage", building: "cottage", view: [W, H], mark: MARK,
     needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2", "js/room-hamster.js?v=20261226ham1", "js/room-cottage2-hamster.js?v=20261226rf4"], later: ["cast"],
     slots: [
       { id: "sheets", label: "Quilt", options: SHEETS, tile: sheetTile, pickTitle: "Pick your quilt" },

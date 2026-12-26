@@ -559,7 +559,7 @@
   const cornerTile = (o, api) => `<g transform="translate(40 76) scale(.52) translate(-40 -590)">${corner(o.id, 40, 590, PAINTS[0], api)}</g>`;
 
   R.add({
-    id: "speedway2", title: "The Garage", sub: "refined, at the Speedway", building: "speedway", view: [W, H], mark: MARK, needs: ["plush"],
+    id: "speedway2", title: "The Garage", sub: "at the Speedway", building: "speedway", view: [W, H], mark: MARK, needs: ["plush"],
     slots: [
       { id: "paint", label: "Kart", options: PAINTS, tile: paintTile, pickTitle: "Pick your kart's paint" },
       { id: "poster", label: "Poster", options: POSTERS, tile: posterTile, pickTitle: "Pick a race poster" },

@@ -768,7 +768,7 @@
   const cartTile = (o) => `<g transform="translate(-4 -248) scale(.56)">${cartArt(o)}</g>`;
 
   R.add({
-    id: "fair2", title: "Carousel Hall", sub: "refined, at the Fair", building: "fair", view: [W, H], mark: MARK, needs: [],
+    id: "fair2", title: "Carousel Hall", sub: "at the Fair", building: "fair", view: [W, H], mark: MARK, needs: [],
     slots: [
       { id: "riders", label: "Riders", options: RIDERS, tile: ridersTile, pickTitle: "Pick the carousel's riders" },
       { id: "canopy", label: "Canopy", options: CANOPIES, tile: canopyTile, pickTitle: "Pick the carousel's canopy" },
