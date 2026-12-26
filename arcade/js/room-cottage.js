@@ -99,8 +99,8 @@
   // the little standing picture on the shelf: Pixel Pals pictures, a second photo, or a pressed flower
   const PICTURES = [
     { id: "heart", name: "Pixel Heart", px: "heart" }, { id: "mushroom", name: "Pixel Mushroom", px: "mushroom" },
-    { id: "ember", name: "Pixel Ember", px: "ember" }, { id: "lion", name: "Lion's Photo", photo: { id: "lion", bg: "#ffe3a3" } },
-    { id: "pressed", name: "Pressed Flower" }, { id: "sunset", name: "Little Painting" },
+    { id: "strawberry", name: "Pixel Strawberry", px: "strawberry" }, { id: "cottage", name: "Pixel Cottage", px: "cottage" },
+    { id: "pressed", name: "Pressed Flower" }, { id: "sunset", name: "Little Painting" }, { id: "lion", name: "Lion's Photo", photo: { id: "lion", bg: "#ffe3a3" } },
   ];
   const FLOORS = [
     { id: "honey", name: "Honey Oak", a: "#d9a066", b: "#c48a52" }, { id: "maple", name: "Maple", a: "#ebc794", b: "#d6ab72" },
@@ -156,47 +156,50 @@
       `<circle cx="-6" cy="-12" r="3.4" fill="#e5534b" ${S(1.6)}/><circle cx="7" cy="-12" r="3" fill="#e5534b" ${S(1.6)}/><circle cx="1" cy="-21" r="2.6" fill="#e5534b" ${S(1.6)}/><path d="M-12,-9 l2,-3 M5,-19 l3,-1" stroke="#6fbf6a" stroke-width="2.4" stroke-linecap="round"/>`);
   }
 
-  // a photo frame around (x, y, w, h); the photo itself is drawn inside by the caller. nail: hang it from a nail
-  function frame(id, x, y, w, h, inner, nail = true) {
-    const m = 9;
-    const box = (f, rx = 6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${S(2.6)}/>`;
-    const win = (rx = 3) => `<rect x="${x + m}" y="${y + m}" width="${w - 2 * m}" height="${h - 2 * m}" rx="${rx}" fill="none" ${S(2.2)}/>`;
+  // a photo frame around (x, y, w, h); the photo itself is drawn inside by the caller. nail: hang it from a nail.
+  // k sizes the frame's border and trims (1 for the wall photo; about .55 for the little one on the shelf)
+  function frame(id, x, y, w, h, inner, nail = true, k = 1) {
+    const m = 9 * k, q = (n) => +(n * k).toFixed(2);
+    const box = (f, rx = 6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q(rx)}" fill="${f}" ${S(2.6)}/>`;
+    const win = (rx = 3) => `<rect x="${x + m}" y="${y + m}" width="${w - 2 * m}" height="${h - 2 * m}" rx="${q(rx)}" fill="none" ${S(2.2)}/>`;
     const hang = nail ? `<path d="M${x + w / 2 - 16},${y + 3} L${x + w / 2},${y - 16} L${x + w / 2 + 16},${y + 3}" fill="none" stroke="${C.soft}" stroke-width="2"/><circle cx="${x + w / 2}" cy="${y - 16}" r="3" fill="${C.gold}" ${S(1.6)}/>` : "";
     if (id === "snap") {   // a white snapshot with a wide bottom and a strip of washi tape
-      return `<g transform="rotate(-4 ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h + 12}" rx="3" fill="#fffdf8" ${S(2.6)}/>${inner(x + 7, y + 7, w - 14, h - 14)}` +
-        `<rect x="${x + 7}" y="${y + 7}" width="${w - 14}" height="${h - 14}" fill="none" ${S(1.8)}/><rect x="${x + w / 2 - 18}" y="${y - 8}" width="36" height="14" rx="2" fill="#ffc2cf" opacity=".9" transform="rotate(6 ${x + w / 2} ${y})"/></g>`;
+      const b = q(7);
+      return `<g transform="rotate(-4 ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h + q(12)}" rx="3" fill="#fffdf8" ${S(2.6)}/>${inner(x + b, y + b, w - 2 * b, h - 2 * b)}` +
+        `<rect x="${x + b}" y="${y + b}" width="${w - 2 * b}" height="${h - 2 * b}" fill="none" ${S(1.8)}/><rect x="${x + w / 2 - q(18)}" y="${y - q(8)}" width="${q(36)}" height="${q(14)}" rx="2" fill="#ffc2cf" opacity=".9" transform="rotate(6 ${x + w / 2} ${y})"/></g>`;
     }
     const pic = inner(x + m, y + m, w - 2 * m, h - 2 * m);
     if (id === "gold") {
-      let s = hang + box("#f2c75a", 4) + `<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="2" fill="none" stroke="#c9962e" stroke-width="2"/>` + pic + win(2);
-      [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([cx, cy]) => { s += `<circle cx="${cx}" cy="${cy}" r="7" fill="#f2c75a" ${S(2.2)}/><circle cx="${cx}" cy="${cy}" r="2.4" fill="#c9962e"/>`; });
+      let s = hang + box("#f2c75a", 4) + `<rect x="${x + q(4)}" y="${y + q(4)}" width="${w - q(8)}" height="${h - q(8)}" rx="2" fill="none" stroke="#c9962e" stroke-width="2"/>` + pic + win(2);
+      [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([cx, cy]) => { s += `<circle cx="${cx}" cy="${cy}" r="${q(7)}" fill="#f2c75a" ${S(2.2)}/><circle cx="${cx}" cy="${cy}" r="${q(2.4)}" fill="#c9962e"/>`; });
       return s;
     }
     if (id === "hearts") {
       let s = hang + box("#ff9fb3", 10) + pic + win(6);
-      [[x + 3, y + 4], [x + w - 3, y + 4], [x + 3, y + h - 2], [x + w - 3, y + h - 2]].forEach(([cx, cy]) => { s += `<path d="M${cx},${cy + 7} C${cx - 11},${cy - 1} ${cx - 7},${cy - 11} ${cx},${cy - 5} C${cx + 7},${cy - 11} ${cx + 11},${cy - 1} ${cx},${cy + 7}Z" fill="#ff7f9c" ${S(2.2)}/>`; });
+      [[x + q(3), y + q(4)], [x + w - q(3), y + q(4)], [x + q(3), y + h - q(2)], [x + w - q(3), y + h - q(2)]].forEach(([cx, cy]) => { s += `<path d="M${cx},${cy + q(7)} C${cx - q(11)},${cy - q(1)} ${cx - q(7)},${cy - q(11)} ${cx},${cy - q(5)} C${cx + q(7)},${cy - q(11)} ${cx + q(11)},${cy - q(1)} ${cx},${cy + q(7)}Z" fill="#ff7f9c" ${S(2.2)}/>`; });
       return s;
     }
     if (id === "flowers") {
       let s = hang + box("#fff1d6", 8) + pic + win(4);
       [[x + 2, y + 2], [x + w - 2, y + 2], [x + 2, y + h - 2], [x + w - 2, y + h - 2], [x + w / 2, y + h + 1]].forEach(([cx, cy], i) => {
-        for (let j = 0; j < 5; j++) { const a = j * 72 * Math.PI / 180; s += `<circle cx="${(cx + 5.5 * Math.sin(a)).toFixed(1)}" cy="${(cy - 5.5 * Math.cos(a)).toFixed(1)}" r="4" fill="${i % 2 ? "#ffc2cf" : "#fffdf8"}" ${S(1.6)}/>`; }
-        s += `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#f5bf4f" ${S(1.4)}/>`;
+        for (let j = 0; j < 5; j++) { const a = j * 72 * Math.PI / 180; s += `<circle cx="${(cx + q(5.5) * Math.sin(a)).toFixed(1)}" cy="${(cy - q(5.5) * Math.cos(a)).toFixed(1)}" r="${q(4)}" fill="${i % 2 ? "#ffc2cf" : "#fffdf8"}" ${S(1.6)}/>`; }
+        s += `<circle cx="${cx}" cy="${cy}" r="${q(3.2)}" fill="#f5bf4f" ${S(1.4)}/>`;
       });
       return s;
     }
-    if (id === "mint") return hang + box("#a8dcbc", 12) + `<rect x="${x + 3.5}" y="${y + 3.5}" width="${w - 7}" height="${h - 7}" rx="9" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-dasharray="3 4"/>` + pic + win(7);
-    return hang + box(C.wood, 4) + `<path d="M${x + 4},${y + 4} L${x + m},${y + m} M${x + w - 4},${y + 4} L${x + w - m},${y + m} M${x + 4},${y + h - 4} L${x + m},${y + h - m} M${x + w - 4},${y + h - 4} L${x + w - m},${y + h - m}" stroke="${C.woodDark}" stroke-width="1.8"/>` + pic + win(2);
+    if (id === "mint") return hang + box("#a8dcbc", 12) + `<rect x="${x + q(3.5)}" y="${y + q(3.5)}" width="${w - q(7)}" height="${h - q(7)}" rx="${q(9)}" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-dasharray="3 4"/>` + pic + win(7);
+    return hang + box(C.wood, 4) + `<path d="M${x + q(4)},${y + q(4)} L${x + m},${y + m} M${x + w - q(4)},${y + q(4)} L${x + w - m},${y + m} M${x + q(4)},${y + h - q(4)} L${x + m},${y + h - m} M${x + w - q(4)},${y + h - q(4)} L${x + w - m},${y + h - m}" stroke="${C.woodDark}" stroke-width="1.8"/>` + pic + win(2);
   }
   // a friend's photo: their own character art, head and shoulders, on a soft colour (the plushie stands in until the
   // character art has loaded)
   function photo(p, api, x, y, w, h) {
-    const id = api.uid("ph"), art = api.cast(p.id);
-    const inner = art ? `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="4 -30 192 192" preserveAspectRatio="xMidYMin slice">${art.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`
-      : `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="-6 -34 212 212" preserveAspectRatio="xMidYMin slice">${api.plush(p.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
+    const id = api.uid("ph"), art = api.cast(p.id), top = (TOPS[p.id] == null ? 30 : TOPS[p.id]) - 12;
+    const inner = `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="10 ${top} 180 180" preserveAspectRatio="xMidYMin slice">${(art || api.plush(p.id)).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
     return `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/></clipPath></defs><g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.bg}"/>` +
       `<circle cx="${x + w * .82}" cy="${y + h * .2}" r="${w * .1}" fill="#fffdf8" opacity=".7"/>${inner}</g>`;
   }
+  // the top of each friend's head (ears, mane) in their art's own units, measured, so every photo frames the face alike
+  const TOPS = { baba: 42, jingles: 40, cheese: 44, capy: 45, skunky: 22, tumble: 29, lion: 15, snowpig: 23 };
   // the little standing picture's inside
   function picture(o, api, x, y, w, h) {
     if (o.px) {
@@ -315,7 +318,7 @@
   function draw(api) {
     const P = (id) => api.pick(id);
     const sh = P("sheets"), st = P("stuffy"), cu = P("curtains"), sn = P("snack"), ph = P("photo"), fr = P("frame");
-    const wl = P("wall"), fl = P("floor"), ga = P("garland"), rg = P("rug"), sk = P("sock"), hm = P("hamster"), co = P("corner"), ht = P("hat"), pc = P("picture");
+    const wl = P("wall"), fl = P("floor"), ga = P("garland"), rg = P("rug"), sk = P("sock"), hm = P("hamster"), co = P("corner"), ht = P("hat"), pc = P("picture"), sf = P("shelfframe");
     const pS = api.uid("sheet"), pC = api.uid("curt"), pW = api.uid("wall"), cw = api.uid("win"), live = !api.reduced;
     let s = `<defs>${pattern(pS, sh)}${pattern(pC, cu)}${pattern(pW, wl, 2.1)}<clipPath id="${cw}"><rect x="50" y="78" width="122" height="128" rx="4"/></clipPath>` +
       `<style>.rm-anim .rm-sunrays{animation:rm-spin 24s linear infinite}.rm-anim.rm-sway{animation:rm-sway 5s ease-in-out infinite;transform-box:fill-box}` +
@@ -347,11 +350,12 @@
     // curtains: a rod, two panels tied back
     const panel = (side) => {
       const l = side === "l", x0 = l ? 26 : 196, x1 = l ? 72 : 150, tie = 170;
-      const d = l ? `M${x0},58 H${x1} C${x1 - 6},110 ${x1 - 24},150 ${x0 + 20},${tie} C${x0 + 24},190 ${x0 + 28},214 ${x0 + 30},236 L${x0},238Z`
-        : `M${x0},58 H${x1} L${x1},58 C${x1 + 6},110 ${x1 + 24},150 ${x0 - 20},${tie} C${x0 - 24},190 ${x0 - 28},214 ${x0 - 30},236 L${x0},238Z`;
-      const tieX = l ? x0 + 20 : x0 - 20;
+      // gathered and tied back close to the window's outer edge (Jaime: the ties sat too far in)
+      const d = l ? `M${x0},58 H${x1} C${x1 - 8},110 ${x1 - 30},150 ${x0 + 12},${tie} C${x0 + 18},190 ${x0 + 24},214 ${x0 + 28},236 L${x0},238Z`
+        : `M${x0},58 H${x1} L${x1},58 C${x1 + 8},110 ${x1 + 30},150 ${x0 - 12},${tie} C${x0 - 18},190 ${x0 - 24},214 ${x0 - 28},236 L${x0},238Z`;
+      const tieX = l ? x0 + 7 : x0 - 7;
       return `<g class="${live ? "rm-anim " : ""}rm-sway ${l ? "l" : "r"}"><path d="${d}" fill="url(#${pC})" ${S(2.6)}/>` +
-        `<path d="${l ? `M${x0 + 12},62 C${x0 + 14},110 ${x0 + 16},150 ${x0 + 14},168` : `M${x0 - 12},62 C${x0 - 14},110 ${x0 - 16},150 ${x0 - 14},168`}" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width="2"/>` +
+        `<path d="${l ? `M${x0 + 12},62 C${x0 + 12},110 ${x0 + 10},150 ${x0 + 8},168` : `M${x0 - 12},62 C${x0 - 12},110 ${x0 - 10},150 ${x0 - 8},168`}" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width="2"/>` +
         `<path d="M${tieX - 14},${tie - 5} C${tieX - 4},${tie - 2} ${tieX + 4},${tie - 2} ${tieX + 14},${tie - 5} L${tieX + 14},${tie + 3} C${tieX + 4},${tie + 6} ${tieX - 4},${tie + 6} ${tieX - 14},${tie + 3}Z" fill="#ffe08a" ${S(2.2)}/>` +
         `<path d="M${tieX + (l ? 10 : -10)},${tie + 2} l${l ? 4 : -4},14 l${l ? 5 : -5},-3Z" fill="#ffe08a" ${S(1.8)}/></g>`;
     };
@@ -363,7 +367,7 @@
       `<path d="M343,118 H357 M353,40 H367" stroke="${INK}" stroke-width="2.2"/>`;
     s += `<path d="M238,192 V204 C238,210 246,210 250,206 M360,192 V204 C360,210 352,210 348,206" fill="none" ${S(3)}/><rect x="226" y="182" width="146" height="10" rx="3" fill="${C.wood}" ${S(2.4)}/>`;
     // the little standing picture (a slot): leaning on a back stand, resting on the shelf
-    s += `<g data-slot="picture" data-hop="picture"><path d="M248,182 L262,150" ${S(3)}/>${frame("wood", 234, 138, 42, 44, (x, y, w, h) => picture(pc, api, x, y, w, h), false).replace(/rx="4"/, 'rx="3"')}</g>`;
+    s += `<g data-slot="picture" data-hop="picture"><path d="M248,182 L262,150" ${S(3)}/>${frame(sf.id, 234, sf.id === "snap" ? 134 : 138, 42, 44, (x, y, w, h) => picture(pc, api, x, y, w, h), false, .55)}</g>`;
     // Hamster Tubes' house and the picked hamster beside it, bobbing now and then
     s += hamHouse(345, 182, 2) + `<g data-slot="hamster" data-hop="hamster"><g class="${live ? "rm-anim " : ""}rm-bob">${hamster(hm, 300, 182, 42)}</g></g>`;
 
@@ -383,13 +387,15 @@
     const pillow = `<path d="M58,436 C52,414 62,402 84,404 H112 C128,404 132,420 128,438Z" fill="#fffdf8" ${S(2.6)}/><path d="M68,414 C84,410 106,410 120,416" fill="none" stroke="${INK}" stroke-opacity=".3" stroke-width="2"/>`;
     s += `<g data-slot="sheets">${headboard}${rail}${mattress}${pillow}</g>`;
     // the duvet lies ON the mattress: over its top, down its side to the rail; folded back at the head end
-    const duvet = `M126,430 C160,424 226,424 256,428 L257,478 C246,484 236,476 224,482 C212,488 200,476 188,482 C176,488 164,476 152,482 C142,486 134,480 126,482Z`;
+    const duvet = `M126,430 C140,427 150,426 160,427 C172,428 176,432 186,432 C196,432 200,428 212,427 C228,426 246,426 256,428 L257,478 C246,484 236,476 224,482 C212,488 200,476 188,482 C176,488 164,476 152,482 C142,486 134,480 126,482Z`;
     const fold = `M126,430 C134,427 142,426 150,426 C152,446 152,466 150,484 C142,486 134,484 126,482Z`;
     s += `<g data-slot="sheets" data-hop="sheets"><path d="${duvet}" fill="url(#${pS})" ${S(2.8)}/>` +
       `<path d="${fold}" fill="${sh.fold}" ${S(2.4)}/><path d="M150,426 C156,428 158,432 157,436" fill="none" ${S(2)}/>` +
-      `<path d="M168,432 C200,429 232,429 252,432" fill="none" stroke="${INK}" stroke-width="1.8" opacity=".3"/></g>`;
-    // the plushie, sitting on the duvet just past the fold
-    s += `<g data-slot="stuffy"><g data-hop="stuffy"><svg x="132" y="304" width="108" height="124" viewBox="-34 -50 268 306" overflow="visible">${api.plush(st.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g></g>`;
+      `<path d="M214,433 C230,431 242,431 252,433" fill="none" stroke="${INK}" stroke-width="1.8" opacity=".3"/></g>`;
+    // the plushie, sitting ON the duvet just past the fold: its feet (y 242 in the plushie's own units, every one) rest
+    // in the little dip it makes; two creases either side show the squash
+    s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="132" y="311.5" width="108" height="124" viewBox="-34 -50 268 306" overflow="visible">${api.plush(st.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g></g>` +
+      `<path d="M160,431 C154,433 148,433 143,432 M212,431 C218,433 224,433 229,432" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" opacity=".45" pointer-events="none"/>`;
     s += `<g data-slot="sheets">${footboard}</g>`;
     // the hat on the headboard's knob (a slot), swinging a little
     s += `<g data-slot="hat" data-hop="hat"><g class="${live ? "rm-anim " : ""}rm-swing" style="transform-origin:34px 296px"><g transform="translate(34 302) rotate(-10)">${hat(ht.id)}</g></g></g>`;
@@ -414,7 +420,8 @@
   const plushTile = (o, api) => `<svg x="-2" y="0" width="84" height="80" viewBox="-34 -50 268 306">${api.plush(o.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
   const photoTile = (o, api) => `<rect x="8" y="6" width="64" height="68" rx="6" fill="${C.wood}" ${S(2.4)}/>${photo(o, api, 15, 13, 50, 54)}<rect x="15" y="13" width="50" height="54" rx="2" fill="none" ${S(2)}/>`;
   const frameTile = (o) => frame(o.id, 16, 16, 48, 50, (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#bfe6f5"/><path d="M${x},${y + h} L${x + w * .35},${y + h * .55} L${x + w * .6},${y + h * .8} L${x + w * .75},${y + h * .65} L${x + w},${y + h}Z" fill="#9fd68f"/>`, false);
-  const pictureTile = (o, api) => frame("wood", 14, 10, 52, 58, (x, y, w, h) => picture(o, api, x, y, w, h), false);
+  const pictureTile = (o, api) => frame(api.pick("shelfframe").id, 16, 12, 48, 54, (x, y, w, h) => picture(o, api, x, y, w, h), false, .7);
+  const shelfFrameTile = (o, api) => frame(o.id, 16, 12, 48, 54, (x, y, w, h) => picture(api.pick("picture"), api, x, y, w, h), false, .7);
   const hatTile = (o) => `<g transform="translate(40 46) scale(1.35)">${hat(o.id)}</g>`;
   const garlandTile = (o) => `<rect x="4" y="6" width="72" height="68" rx="14" fill="#fff4e3" ${S(2.4)}/>${garland(o.id, 6, 74, 26, 9, .62)}`;
   // the floor's tile: a little corner of the room, wall above and boards below
@@ -440,6 +447,7 @@
       { id: "photo", label: "Photo", options: PHOTOS, tile: photoTile, pickTitle: "Whose photo is on the wall?" },
       { id: "frame", label: "Frame", options: FRAMES, tile: frameTile, pickTitle: "Pick a photo frame" },
       { id: "picture", label: "Shelf Picture", options: PICTURES, tile: pictureTile, pickTitle: "Pick the shelf picture" },
+      { id: "shelfframe", label: "Shelf Frame", options: FRAMES, tile: shelfFrameTile, pickTitle: "Pick the shelf picture's frame" },
       { id: "floor", label: "Floor", options: FLOORS, tile: floorTile },
       { id: "rug", label: "Rug", options: RUGS, tile: rugTile },
       { id: "corner", label: "Corner", options: CORNERS, tile: cornerTile, pickTitle: "What sits in the corner?" },
@@ -449,9 +457,18 @@
     ],
     groups: [
       { id: "bed", label: "Bed", slots: ["sheets", "stuffy", "hat"] },
-      { id: "walls", label: "Walls", slots: ["wall", "curtains", "garland", "photo", "frame", "picture"] },
+      { id: "walls", label: "Walls", slots: ["wall", "curtains", "garland", "photo", "frame", "picture", "shelfframe"] },
       { id: "things", label: "Floor and Things", slots: ["floor", "rug", "corner", "snack", "sock", "hamster"] },
     ],
+    // a little something extra (Jaime: like Rosie's jokes): tap the plushie and it says something
+    talk: {
+      stuffy: (api) => {
+        const n = api.pick("stuffy").name, out = ["Mmm... five more minutes.", "This is my favourite spot.", "Did somebody say bedtime story?",
+          "I'm keeping the pillow warm for you.", `${n} is all comfy. Thank you!`, "Hugs are free here."];
+        if (api.pick("stuffy").id === "lion") out.push("Years and years of hugs, and still fluffy!");
+        return out;
+      },
+    },
     draw,
   });
 })();
