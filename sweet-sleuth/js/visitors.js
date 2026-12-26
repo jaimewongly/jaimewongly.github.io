@@ -18,9 +18,13 @@
    VISITORS.face(F, size)     an <img> for a size x size round frame, showing the friend's head as the closet does
    VISITORS.cast()            resolves with the closet's whole cast, [{ cid, name }] (null if it can't be had)
    VISITORS.whole(cid)        null, or the whole friend standing (ears to feet), once cast() has resolved
+   VISITORS.pic(id)           the friend's own picture in img/friends (with its version)
    VISITORS.regulars(el, FR)  fills el (data-size, data-label) with the regulars' string, or leaves it hidden;
                               FR: the shop's friends ({ id, name }), for pictures if the drawings can't be had */
 window.VISITORS = (() => {
+  // the friends' pictures, asked for by their version so a return visit opens them straight from the device
+  // (bump PIC_V whenever a picture in img/friends changes, and PICS_V in sw.js with it)
+  const PIC_V = "20261227", pic = (id) => `img/friends/${id}.png?v=${PIC_V}`;
   // each picture's frame in closet drawing units: [x, y, width, height] (fitted to the pictures in img/friends)
   const FRAME = {
     "sock-drawer": [18.7, 21.3, 181.3, 224.0],
@@ -123,8 +127,8 @@ window.VISITORS = (() => {
   // the picture (or outfit drawing) placed so a size x size box shows the square [bx, by, bs] of closet units
   function placed(F, box, size, alt) {
     const fr = FRAME[F.id];
-    if (!fr) return `<img src="img/friends/${F.id}.png" alt="${alt || ""}" style="width:100%">`;
-    let [x, y, w, h] = fr, src = `img/friends/${F.id}.png`;
+    if (!fr) return `<img src="${pic(F.id)}" alt="${alt || ""}" style="width:100%">`;
+    let [x, y, w, h] = fr, src = pic(F.id);
     const L = look(F.id, F.name);
     if (L) { const W = w / L.fw, H = h / L.fh; x -= L.fx * W; y -= L.fy * H; w = W; h = H; src = L.src; }
     const k = size / box[2];
@@ -229,5 +233,5 @@ window.VISITORS = (() => {
       } catch (e) { el.hidden = true; }
     });
   }
-  return { ready, look, fit, face, regulars, cast, whole, cidOf };
+  return { ready, look, fit, face, regulars, cast, whole, cidOf, pic };
 })();
