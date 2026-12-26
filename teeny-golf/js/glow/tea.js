@@ -99,15 +99,21 @@
       ctx.restore();
       ctx.beginPath(); ctx.roundRect(3, 3, 354, 594, 16); ink(ctx, px(2.5));
       const cols = [C.blue, C.pink, C.mint, C.lemon];
-      const big = [[52, 38, (x, y) => sandwiches(ctx, x, y, lw)], [48, 34, (x, y) => scones(ctx, x, y, lw)], [32, 46, (x, y) => vase(ctx, x, y, lw, r)], [36, 32, (x, y) => cakeSlice(ctx, x, y, lw)]];
+      // each piece drawn a touch bigger (k) where there is room, then smaller pieces fill what is left, so the table looks set
+      const Z = (w, hh, k, f) => L.place(Math.ceil(w * k), Math.ceil(hh * k), (x, y) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); f(0, 0); ctx.restore(); }, 6);
+      const big = [[52, 38, (x, y) => sandwiches(ctx, x, y, lw)], [48, 34, (x, y) => scones(ctx, x, y, lw)], [32, 46, (x, y) => vase(ctx, x, y, lw, r)], [36, 32, (x, y) => cakeSlice(ctx, x, y, lw)],
+        [28, 32, (x, y) => jug(ctx, x, y, lw)], [32, 28, (x, y) => sugarBowl(ctx, x, y, lw)], [24, 30, (x, y) => jamJar(ctx, x, y, lw)]];
       for (let i = big.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [big[i], big[j]] = [big[j], big[i]]; }
-      for (const [w, hh, f] of big) L.place(w, hh, f, 9);
-      for (let i = 0; i < 4; i++) L.place(38, 32, (x, y) => cupSaucer(ctx, x + 19, y + 16, lw, cols[i % 4]), 8);
-      L.place(28, 32, (x, y) => jug(ctx, x, y, lw), 8);
-      L.place(32, 28, (x, y) => sugarBowl(ctx, x, y, lw), 8);
-      L.place(24, 30, (x, y) => jamJar(ctx, x, y, lw), 8);
-      for (let i = 0; i < 3; i++) L.place(28, 26, (x, y) => napkin(ctx, x, y, lw, cols[(i + 1) % 4]), 7);
-      for (let i = 0; i < 4; i++) L.place(32, 14, (x, y) => spoon(ctx, x + 16, y + 7, lw, (r() - 0.5) * 0.8), 6);
+      for (const [w, hh, f] of big) Z(w, hh, 1.3, f) || Z(w, hh, 1.05, f);
+      for (let i = 0; i < 6; i++) Z(38, 32, 1.25, (x, y) => cupSaucer(ctx, x + 19, y + 16, lw, cols[i % 4])) || Z(38, 32, 1, (x, y) => cupSaucer(ctx, x + 19, y + 16, lw, cols[i % 4]));
+      for (const [w, hh, f] of big) Z(w, hh, 1.05, f);   // a second round of the smaller pieces where gaps remain
+      for (let i = 0; i < 4; i++) Z(28, 26, 1.15, (x, y) => napkin(ctx, x, y, lw, cols[(i + 1) % 4]));
+      for (let i = 0; i < 6; i++) Z(32, 14, 1.1, (x, y) => spoon(ctx, x + 16, y + 7, lw, (r() - 0.5) * 0.8));
+      for (let i = 0; i < 8; i++) Z(38, 32, 0.85, (x, y) => cupSaucer(ctx, x + 19, y + 16, lw, cols[(i + 2) % 4]));
+      // the narrowest edges: little cups, sugar bowls and spoons tucked in close
+      const Zs = (w, hh, k, f) => L.place(Math.ceil(w * k), Math.ceil(hh * k), (x, y) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); f(0, 0); ctx.restore(); }, 3);
+      for (let i = 0; i < 10; i++) Zs(38, 32, 0.68, (x, y) => (i % 3 === 2 ? sugarBowl(ctx, x + 3, y + 3, lw) : cupSaucer(ctx, x + 19, y + 16, lw, cols[i % 4])));
+      for (let i = 0; i < 6; i++) Zs(24, 30, 0.8, (x, y) => (i % 2 ? jamJar(ctx, x, y, lw) : jug(ctx, x, y, lw)));
       ctx.restore();
     },
   };
