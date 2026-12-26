@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Spot of Tea: bake the karts and the cookies</title></head>
+<body>
+<p>Bakes two other games' own drawings for Spot of Tea, so the game never loads their files:
+the parked karts in the kart track (Toot Toot Rally's karts, racer/js/art.js, seen from behind with nobody in the seat)
+into js/karts.js, and the cookies in the cookie shop (Cookie Box's cookies, cookie-box/js/cookies.js) into js/cookies.js.
+The racer draws its karts on a canvas, so this page hands it a stand-in canvas that writes down every shape as SVG
+instead. Open this page through a local web server, wait for <code>window.__baked</code>, and write
+<code>__baked.karts</code> and <code>__baked.cookies</code> into those two files (see the top of each). Run it again
+whenever the karts or the cookies are redrawn.</p>
+<pre id="out">working...</pre>
+<script>
+// ---- a stand-in 2D canvas that records every fill and stroke as an SVG path (any transform; arcs become curves) ----
+(function () {
+  const r1 = (n) => Math.round(n * 10) / 10;
+  function Rec(cv) {
+    this.canvas = cv; this.out = []; this.m = [1, 0, 0, 1, 0, 0]; this.stack = []; this.d = ""; this.cur = null; this.start = null;
+    this.fillStyle = "#000"; this.strokeStyle = "#000"; this.lineWidth = 1; this.lineCap = "butt"; this.lineJoin = "miter"; this.globalAlpha = 1; this.dash = [];
+    this.imageSmoothingQuality = "high";
+  }
+  const P = Rec.prototype;
+  P.tp = function (x, y) { const m = this.m; return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; };
+  P.k = function () { const m = this.m; return Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])); };
+  P.save = function () { this.stack.push({ m: this.m.slice(), fillStyle: this.fillStyle, strokeStyle: this.strokeStyle, lineWidth: this.lineWidth, lineCap: this.lineCap, lineJoin: this.lineJoin, globalAlpha: this.globalAlpha, dash: this.dash.slice() }); };
+  P.restore = function () { const s = this.stack.pop(); if (s) Object.assign(this, s); };
+  P.mul = function (a, b, c, d, e, f) { const m = this.m; this.m = [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5]]; };
+  P.translate = function (x, y) { this.mul(1, 0, 0, 1, x, y); };
+  P.scale = function (x, y) { this.mul(x, 0, 0, y, 0, 0); };
+  P.rotate = function (a) { const c = Math.cos(a), s = Math.sin(a); this.mul(c, s, -s, c, 0, 0); };
+  P.setTransform = function (a, b, c, d, e, f) { this.m = [a, b, c, d, e, f]; };
+  P.resetTransform = function () { this.m = [1, 0, 0, 1, 0, 0]; };
+  P.setLineDash = function (a) { this.dash = (a || []).slice(); };
+  P.beginPath = function () { this.d = ""; this.cur = null; this.start = null; };
+  P.moveTo = function (x, y) { const p = this.tp(x, y); this.d += `M${r1(p[0])} ${r1(p[1])}`; this.cur = [x, y]; this.start = [x, y]; };
+  P.lineTo = function (x, y) { if (!this.cur) return this.moveTo(x, y); const p = this.tp(x, y); this.d += `L${r1(p[0])} ${r1(p[1])}`; this.cur = [x, y]; };
+  P.quadraticCurveTo = function (cx, cy, x, y) { if (!this.cur) this.moveTo(cx, cy); const a = this.tp(cx, cy), p = this.tp(x, y); this.d += `Q${r1(a[0])} ${r1(a[1])} ${r1(p[0])} ${r1(p[1])}`; this.cur = [x, y]; };
+  P.bezierCurveTo = function (c1x, c1y, c2x, c2y, x, y) { if (!this.cur) this.moveTo(c1x, c1y); const a = this.tp(c1x, c1y), b = this.tp(c2x, c2y), p = this.tp(x, y); this.d += `C${r1(a[0])} ${r1(a[1])} ${r1(b[0])} ${r1(b[1])} ${r1(p[0])} ${r1(p[1])}`; this.cur = [x, y]; };
+  P.closePath = function () { this.d += "Z"; if (this.start) this.cur = this.start.slice(); };
+  // an elliptical arc, as cubic curves of at most a quarter turn each, in the drawing's own space then transformed
+  P.ellipse = function (cx, cy, rx, ry, rot, a0, a1, ccw) {
+    let sweep = a1 - a0;
+    if (!ccw && sweep < 0) sweep = (sweep % (2 * Math.PI)) + 2 * Math.PI;
+    if (ccw && sweep > 0) sweep = (sweep % (2 * Math.PI)) - 2 * Math.PI;
+    if (Math.abs(a1 - a0) >= 2 * Math.PI) sweep = ccw ? -2 * Math.PI : 2 * Math.PI;
+    const cr = Math.cos(rot || 0), sr = Math.sin(rot || 0);
+    const pt = (t) => { const x = rx * Math.cos(t), y = ry * Math.sin(t); return [cx + x * cr - y * sr, cy + x * sr + y * cr]; };
+    const dv = (t) => { const x = -rx * Math.sin(t), y = ry * Math.cos(t); return [x * cr - y * sr, x * sr + y * cr]; };
+    const n = Math.max(1, Math.ceil(Math.abs(sweep) / (Math.PI / 2) - 1e-9)), h = sweep / n, kk = (4 / 3) * Math.tan(h / 4);
+    const p0 = pt(a0);
+    if (this.cur) this.lineTo(p0[0], p0[1]); else this.moveTo(p0[0], p0[1]);
+    for (let i = 0; i < n; i++) {
+      const t0 = a0 + i * h, t1 = t0 + h, s = pt(t0), e = pt(t1), d0 = dv(t0), d1 = dv(t1);
+      this.bezierCurveTo(s[0] + kk * d0[0], s[1] + kk * d0[1], e[0] - kk * d1[0], e[1] - kk * d1[1], e[0], e[1]);
+    }
+  };
+  P.arc = function (cx, cy, r, a0, a1, ccw) { this.ellipse(cx, cy, r, r, 0, a0, a1, ccw); };
+  P.rect = function (x, y, w, h) { this.moveTo(x, y); this.lineTo(x + w, y); this.lineTo(x + w, y + h); this.lineTo(x, y + h); this.closePath(); };
+  P.roundRect = function (x, y, w, h, r) {
+    let [a, b, c, d] = Array.isArray(r) ? (r.length === 4 ? r : [r[0], r[0], r[0], r[0]]) : [r, r, r, r];
+    const lim = (q) => Math.max(0, Math.min(q || 0, w / 2, h / 2)); a = lim(a); b = lim(b); c = lim(c); d = lim(d);
+    this.moveTo(x + a, y); this.lineTo(x + w - b, y); if (b) this.arc(x + w - b, y + b, b, -Math.PI / 2, 0);
+    this.lineTo(x + w, y + h - c); if (c) this.arc(x + w - c, y + h - c, c, 0, Math.PI / 2);
+    this.lineTo(x + d, y + h); if (d) this.arc(x + d, y + h - d, d, Math.PI / 2, Math.PI);
+    this.lineTo(x, y + a); if (a) this.arc(x + a, y + a, a, Math.PI, Math.PI * 1.5);
+    this.closePath();
+  };
+  const col = (c) => (typeof c === "string" ? c : "#000");
+  const alpha = (g) => (g.globalAlpha < 1 ? ` opacity="${g.globalAlpha}"` : "");
+  P.fill = function () { if (this.d) this.out.push(`<path d="${this.d}" fill="${col(this.fillStyle)}"${alpha(this)}/>`); };
+  P.stroke = function () {
+    if (!this.d) return; const k = this.k(), w = r1(this.lineWidth * k);
+    const dash = this.dash.length ? ` stroke-dasharray="${this.dash.map((v) => r1(v * k)).join(" ")}"` : "";
+    this.out.push(`<path d="${this.d}" fill="none" stroke="${col(this.strokeStyle)}" stroke-width="${w}" stroke-linecap="${this.lineCap}" stroke-linejoin="${this.lineJoin}"${dash}${alpha(this)}/>`);
+  };
+  P.fillRect = function (x, y, w, h) { const d = this.d, c = this.cur, s = this.start; this.beginPath(); this.rect(x, y, w, h); this.fill(); this.d = d; this.cur = c; this.start = s; };
+  P.strokeRect = function (x, y, w, h) { const d = this.d, c = this.cur, s = this.start; this.beginPath(); this.rect(x, y, w, h); this.stroke(); this.d = d; this.cur = c; this.start = s; };
+  P.clearRect = function () {};
+  P.drawImage = function () {};   // nobody sits in a parked kart
+  P.createLinearGradient = P.createRadialGradient = function () { return { addColorStop() {} }; };
+  window.__RecCanvas = function (w, h) { const cv = { width: w, height: h, rec: null }; cv.getContext = () => (cv.rec = cv.rec || new Rec(cv)); return cv; };
+})();
+</script>
+<script src="../../racer/js/art.js"></script>
+<script src="../../cookie-box/js/cookies.js"></script>
+<script>
+(() => {
+  const out = document.getElementById("out");
+  try {
+    // ---- the karts ----
+    const realCreate = document.createElement.bind(document);
+    document.createElement = (t, o) => (String(t).toLowerCase() === "canvas" ? window.__RecCanvas(0, 0) : realCreate(t, o));
+    const karts = {};
+    for (const f of window.ART.CAST) {
+      const cv = window.ART.kart(null, f, true, 0, 1);
+      karts[f.id] = { name: f.name, kart: f.kart, body: f.body, svg: cv.rec.out.join("") };
+    }
+    document.createElement = realCreate;
+    // ---- the cookies (every id made the cookie's own, so two cookies never share a clip) ----
+    const A = Art, cookies = {};   // cookies.js keeps its drawings in a top-level const (not on window)
+    const keys = Object.keys(A.DESIGNS).filter((k) => !/-/.test(k) || /^(sprinkle|chocDip|chocStripe|pinkLace)-/.test(k));
+    for (const k of keys) {
+      const D = A.DESIGNS[k]; let s = A.design(k, 60).replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+      const ids = new Set(); s.replace(/\sid="([^"]+)"/g, (m, id) => ids.add(id));
+      const p = "ck" + k.replace(/\W/g, "") + "-";
+      s = s.replace(/(\sid="|url\(#|href="#)([^")]+)/g, (m, a, id) => (ids.has(id) ? a + p + id : m));
+      s = s.replace(/(\d+\.\d{2})\d+/g, "$1");
+      cookies[k] = { name: D.name, shape: D.shape, svg: s };
+    }
+    window.__baked = { karts, cookies };
+    out.textContent = "karts: " + Object.keys(karts).map((k) => k + " " + karts[k].svg.length).join(", ") + "\ncookies: " + Object.keys(cookies).map((k) => k + " " + cookies[k].svg.length).join(", ");
+  } catch (e) { out.textContent = "failed: " + e.stack; window.__baked = { error: String(e.stack) }; }
+})();
+</script></body></html>
