@@ -171,6 +171,68 @@
     return s + `<rect x="${x}" y="${y}" width="${w}" height="16" fill="#3a2a1a" opacity=".12"/>`;
   }
   // a kilim rug in perspective: a border, a field and a stepped medallion; c = { border, field, mid, edge }
+  // ---------- refined woven rugs (Jaime: "the rugs are still an eyesore") ----------
+  // rugW(o, cx, cy, wFar, wNear, h): a rug lying flat on the floor in the room's perspective (far edge narrower), drawn
+  // in its own flat coordinates u, v (-1..1) so every border and motif is foreshortened with it.
+  // o: { style: kilim | persian | runner, depth (plan depth in px, default 0.62 x width), motif (persian medallion:
+  // lobed | crescent | sun | star), pal: { b border, g guard, f field, m motif, a accent, e light, fr fringe } }
+  function rugW(o, cx, cy, wf, wn, h) {
+    const c = o.pal, W2 = (wf + wn) / 4, D2 = (o.depth || (wf + wn) / 2 * .62) / 2;
+    const P = (u, v) => { const t = (v + 1) / 2, hw = (wf + (wn - wf) * t) / 2; return f1(cx + u * hw) + "," + f1(cy - h / 2 + t * h); };
+    const poly = (pts) => "M" + pts.map(([u, v]) => P(u, v)).join(" L") + "Z";
+    const quad = (u0, v0, u1, v1) => poly([[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+    const U = (px) => px / W2, V = (px) => px / D2;      // plan px to rug units
+    const dia = (u, v, r, fill, extra = "") => `<path d="${poly([[u, v - V(r)], [u + U(r), v], [u, v + V(r)], [u - U(r), v]])}" fill="${fill}"${extra}/>`;
+    // a stepped (hooked) diamond, the kilim's lozenge
+    const step = (u, v, r, fill) => { const q = r / 3, pts = [[0, -3], [1, -3], [1, -2], [2, -2], [2, -1], [3, -1], [3, 1], [2, 1], [2, 2], [1, 2], [1, 3], [-1, 3], [-1, 2], [-2, 2], [-2, 1], [-3, 1], [-3, -1], [-2, -1], [-2, -2], [-1, -2], [-1, -3]];
+      return `<path d="${poly(pts.map(([a, b]) => [u + U(a * q), v + V(b * q)]))}" fill="${fill}"/>`; };
+    let s = shadowE(cx, cy + h / 2 + 1, (wn / 2) * .96, 3.4, .16);
+    // fringe on the two short ends (near and far), knotted tassels
+    const fr = (v, dir) => { let g = ""; for (let i = 0; i <= 18; i++) { const u = -.92 + i * 1.84 / 18, p = P(u, v).split(",").map(Number);
+      g += `<path d="M${f1(p[0])},${f1(p[1])} l${f1((i % 2 ? .6 : -.6))},${f1(dir * (dir > 0 ? 6 : 3.2))}" stroke="${c.fr}" stroke-width="1.5" stroke-linecap="round"/>`; } return g; };
+    s += fr(-1, -1) + fr(1, 1);
+    const bU = U(o.bw || 12), bV = V(o.bw || 12), gU = U(3), gV = V(3);
+    s += `<path d="${quad(-1, -1, 1, 1)}" fill="${c.b}"/>`;
+    // the border motif, round the band
+    const bm = (u, v) => o.style === "persian" ? dia(u, v, 3.6, c.m) + dia(u, v, 1.6, c.e) : step(u, v, 4.2, c.a);
+    for (let i = 0; i < 13; i++) { const u = -1 + bU / 2 + (2 - bU) * (i + .5) / 13; s += bm(u, -1 + bV / 2) + bm(u, 1 - bV / 2); }
+    for (let i = 0; i < 5; i++) { const v = -1 + bV + (2 - 2 * bV) * (i + .5) / 5; s += bm(-1 + bU / 2, v) + bm(1 - bU / 2, v); }
+    s += `<path d="${quad(-1 + bU, -1 + bV, 1 - bU, 1 - bV)}" fill="${c.g}"/><path d="${quad(-1 + bU + gU, -1 + bV + gV, 1 - bU - gU, 1 - bV - gV)}" fill="${c.f}"/>`;
+    const fu = 1 - bU - gU, fv = 1 - bV - gV;
+    if (o.style === "persian") {
+      // corner spandrels, a lobed central medallion with its pendants, little flowers in the field
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { s += `<path d="${poly([[a * fu, b * fv], [a * (fu - U(30)), b * fv], [a * (fu - U(18)), b * (fv - V(8))], [a * (fu - U(8)), b * (fv - V(18))], [a * fu, b * (fv - V(30))]])}" fill="${c.m}"/>`; });
+      const R = 34, lob = (r, fill) => { const pts = []; for (let k = 0; k < 32; k++) { const ang = k / 32 * Math.PI * 2, rr = r * (1 + .1 * Math.cos(ang * 8)); pts.push([U(rr * Math.cos(ang)), V(rr * Math.sin(ang))]); } return `<path d="${poly(pts)}" fill="${fill}"/>`; };
+      s += dia(0, -V(R + 10), 8, c.m) + dia(0, V(R + 10), 8, c.m) + lob(R, c.m) + lob(R * .72, c.e) + lob(R * .52, c.a);
+      if (o.motif === "crescent") { const pts = []; for (let k = 0; k <= 20; k++) { const ang = -Math.PI / 2 + k / 20 * Math.PI; pts.push([U(-15 * Math.cos(ang) + 2), V(15 * Math.sin(ang))]); } for (let k = 20; k >= 0; k--) { const ang = -Math.PI / 2 + k / 20 * Math.PI; pts.push([U(-8 * Math.cos(ang) + 2), V(13 * Math.sin(ang))]); } s += `<path d="${poly(pts)}" fill="${c.e}"/>`; }
+      else if (o.motif === "sun" || o.motif === "star") { const n = o.motif === "sun" ? 12 : 5, pts = []; for (let k = 0; k < n * 2; k++) { const ang = -Math.PI / 2 + k * Math.PI / n, rr = k % 2 ? (o.motif === "sun" ? 11 : 7) : (o.motif === "sun" ? 16 : 17); pts.push([U(rr * Math.cos(ang)), V(rr * Math.sin(ang))]); } s += `<path d="${poly(pts)}" fill="${c.e}"/>`; }
+      else s += dia(0, 0, 10, c.e) + dia(0, 0, 5, c.m);
+      [[-.55, -.45], [.55, -.45], [-.55, .45], [.55, .45], [-.75, 0], [.75, 0]].forEach(([u, v]) => { s += dia(u * fu, v * fv, 5, c.a) + dia(u * fu, v * fv, 2, c.e); });
+    } else if (o.style === "runner") {
+      // a flatweave: three bands of small diamonds across, wavy lines between
+      [-.5, 0, .5].forEach((v, j) => { for (let i = 0; i < 9; i++) { const u = -fu + (2 * fu) * (i + .5) / 9; s += dia(u, v * fv, j === 1 ? 7 : 5, j === 1 ? c.m : c.a) + (j === 1 ? dia(u, v * fv, 3, c.e) : ""); } });
+      [-.25, .25].forEach((v) => { let pts = ""; for (let i = 0; i <= 24; i++) { const u = -fu + 2 * fu * i / 24; pts += (i ? " L" : "M") + P(u, v * fv + V(i % 2 ? 2 : -2)); } s += `<path d="${pts}" fill="none" stroke="${c.e}" stroke-width="1.4" stroke-linejoin="round"/>`; });
+    } else {
+      // kilim: three big stepped lozenges in a row, rows of small hooks above and below
+      const n = o.n || 3; for (let i = 0; i < n; i++) { const u = -fu + 2 * fu * (i + .5) / n, r = Math.min(26, W2 * fu / n * .8);
+        s += step(u, 0, r, c.m) + step(u, 0, r * .62, c.a) + step(u, 0, r * .3, c.e); }
+      [-.72, .72].forEach((v) => { for (let i = 0; i < 2 * n + 2; i++) { const u = -fu + 2 * fu * (i + .5) / (2 * n + 2); s += dia(u, v * fv, 4, c.m); } });
+    }
+    // the weave: faint weft lines across, and a soft shade on the far half
+    for (let k = 1; k < 14; k++) { const v = -1 + k * 2 / 14; s += `<path d="M${P(-1, v)} L${P(1, v)}" stroke="#3a2a1a" stroke-width=".9" opacity=".07"/>`; }
+    s += `<path d="${quad(-1, -1, 1, -.2)}" fill="#3a2a1a" opacity=".05"/><path d="${quad(-1, -1, 1, 1)}" fill="none" ${S(1.6)}/>`;
+    return s;
+  }
+  // a round braided rag rug lying on the floor: rounds of plait wound out from the middle, cols = [c, darker] pairs
+  function braidRug(cx, cy, rx, ry, cols, n = 9) {
+    let s = shadowE(cx, cy + ry * .25, rx * .98, ry * .9, .14);
+    const seq = [0, 0, 1, 2, 2, 1, 0, 2, 1, 0, 1];
+    for (let i = 0; i < n; i++) { const k = 1 - i / n, [c, d] = cols[seq[i % seq.length]], a = rx * k, b = ry * k, w = rx / n;
+      s += `<ellipse cx="${cx}" cy="${cy}" rx="${f1(a)}" ry="${f1(b)}" fill="${c}"${i === 0 ? ` ${S(1.6)}` : ""}/>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${f1(a - w / 2)}" ry="${f1(Math.max(.8, b - w / 2 * ry / rx))}" fill="none" stroke="${d}" stroke-width="${f1(w * .55)}" stroke-dasharray="${f1(w * .3)} ${f1(w * .36)}" opacity=".8"/>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${f1(a - w)}" ry="${f1(Math.max(.6, b - w * ry / rx))}" fill="none" stroke="#3a2a1a" stroke-width=".8" opacity=".18"/>`; }
+    return s + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" ${S(1.6)}/>`;
+  }
   function kilim(cx, y0, y1, wTop, wBot, c) {
     const lerp = (t, side) => [cx + side * (wTop + (wBot - wTop) * t) / 2, y0 + (y1 - y0) * t];
     const quad = (t0, t1, inset, fill, extra = "") => {
@@ -237,6 +299,9 @@
     { id: "dado", name: "Tiles and Limewash", kind: "dado", b: "#d8bd92", s: "#c4a77a", l: "#e6d0a8", t: "#ece0c4", tl: "#f5ecd6", ts: "#dccfae", tg: "#b8a782", r: "#a8743f" },
     { id: "ochre", name: "Ochre Plaster", kind: "plaster", b: "#d4ad68", s: "#bf9655", l: "#e2c286" },
     { id: "olive", name: "Sage Panelling", kind: "panel", b: "#c9c4a0", s: "#b3ae8b", l: "#dbd6b6", p: "#8f9a63", pl: "#a4ae78", ps: "#7b8653" },
+    { id: "creampanel", name: "Cream Panelling", kind: "panel", b: "#d2b282", s: "#bd9b6b", l: "#e0c69a", p: "#ddd0b0", pl: "#ece2c8", ps: "#bfae88" },
+    { id: "oakpanel", name: "Honey Oak Panelling", kind: "panel", b: "#d2b282", s: "#bd9b6b", l: "#e0c69a", p: "#b07c4c", pl: "#c4925e", ps: "#8f6038" },
+    { id: "walnutpanel", name: "Walnut Panelling", kind: "panel", b: "#d2b282", s: "#bd9b6b", l: "#e0c69a", p: "#7a4e34", pl: "#8c5e40", ps: "#5c3a26" },
     { id: "brick", name: "Old Brick", kind: "brick", b: "#b8643e", s: "#9e5434", l: "#c98a6a", m: "#c9b994" },
   ];
   const FLOORS = [
@@ -677,7 +742,7 @@
     // the floor, the skirting
     s += `<g data-slot="floor">${floorR(fl, 0, FLOOR, W, H - FLOOR)}</g>`;
     s += `<rect x="-2" y="${FLOOR - 9}" width="${W + 4}" height="10" fill="${WOOD.c}" ${S(1.6)}/><path d="M0,${FLOOR - 7} H${W}" stroke="${WOOD.l}" stroke-width="1.6"/>`;
-    s += kilim(108, 474, 588, 168, 222, { border: "#b8643e", field: "#4f6688", mid: "#d4a843", edge: "#efe4cc" });
+    s += rugW({ style: "kilim", n: 2, bw: 11, depth: 150, pal: { b: "#7e4a38", g: "#e0d2b0", f: "#5f6e82", m: "#c4a066", a: "#a65e48", e: "#e6d8b8", fr: "#e0d2b0" } }, 108, 531, 168, 222, 114);
 
     // the oven (tap to change it), and Sunny Slice's pizza peel leaning on it
     s += shadowE(80, 424, 72, 6) + `<g data-slot="oven" data-hop="oven">${oven(ov, api, anim)}</g>`;
@@ -802,12 +867,12 @@
           `<path d="M24,${wy + 50} C40,${wy + 40} 60,${wy + 42} 94,${wy + 46} V${wy + 74} H24Z" fill="#9fbf98"/><path d="M24,${wy + 62} C44,${wy + 56} 70,${wy + 58} 94,${wy + 62} V${wy + 74} H24Z" fill="${GR.mid}"/>` +
           `<path d="M59,${wy + 8} V${wy + 74} M24,${wy + 41} H94" stroke="${INK}" stroke-width="4.4"/><path d="M59,${wy + 9} V${wy + 73} M25,${wy + 41} H93" stroke="${FRAME.c}" stroke-width="2.2"/>` +
           `<path d="M30,${wy + 36} L40,${wy + 16}" stroke="#e8f2ee" stroke-width="2" stroke-linecap="round" opacity=".7"/>` +
-          `<path d="M12,${wy + 82} H106 L110,${wy + 89} H8Z" fill="${FRAME.l}" ${S(1.5)}/>` + potPlant(30, wy + 84, .7, "#b87048", "herb");
+          `<path d="M12,${wy + 82} H106 L110,${wy + 89} H8Z" fill="${FRAME.l}" ${S(1.5)}/>` + awning(host.pick("awning") || AWNINGS[0], 14, 90, wy - 12) + potPlant(30, wy + 84, .7, "#b87048", "herb");
         // a little framed print, and a copper pan on a hook
         s += frameR(124, wy + 6, 34, 42, HONEY.c, "#e6d8b8", `<ellipse cx="141" cy="${wy + 30}" rx="8" ry="10" fill="#c98478" ${S(1.2)}/><path d="M141,${wy + 20} l2,-5" stroke="${INK}" stroke-width="1.2"/>`) +
           `<path d="M178,${wy - 20} V${wy}" stroke="#4a4a48" stroke-width="1.5"/><rect x="175" y="${wy - 2}" width="6" height="16" rx="2" fill="${WOOD.c}" ${S(1.3)}/><circle cx="178" cy="${wy + 28}" r="15" fill="#b87048" ${S(1.7)}/><circle cx="178" cy="${wy + 28}" r="10" fill="#9e5c38"/>`;
         const sy = wy + 56;
-        s += shelfPlank(SHELVES[0], 194, sy, 100) + jar(214, sy - 5, "rainbow", "#c98478") + jar(244, sy - 5, "hearts", "#7d8f55") + jar(274, sy - 5, "stars", "#4f6688") + vine(288, sy + 4, 80, 5, 1, 8);
+        s += shelfPlank(host.pick("shelves") || SHELVES[0], 194, sy, 100) + jar(214, sy - 5, "rainbow", "#c98478") + jar(244, sy - 5, "hearts", "#7d8f55") + jar(274, sy - 5, "stars", "#4f6688") + vine(288, sy + 4, 80, 5, 1, 8);
         if (by - (wy + 92) > 110) {
           // a rail of utensils on hooks under the window: a sieve, a whisk, a wooden spoon
           const ry = wy + 118;
