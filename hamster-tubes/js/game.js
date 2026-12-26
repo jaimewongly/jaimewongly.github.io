@@ -1,11 +1,11 @@
-// Hamster Tubes: a "Net" puzzle. Board, turning and pinning tiles, hints, saving and the win.
+// Hamster Tubes: a "Net" puzzle. Board, turning and pinning tiles, hints, saving and the win. Endless only (Jaime,
+// 2026-12-27): every puzzle is a fresh one at the chosen difficulty, like Little Constellations.
 (() => {
   "use strict";
   const TB = window.Tubes, ART = window.ART, HI = window.HOUSE_ICONS;
   const DIFFS = ["easy", "medium", "hard"];
   const SIZE = { easy: 5, medium: 7, hard: 9 };
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
-  const LEVELS = 50;                       // numbered levels for each difficulty
   const KEY = "hamstertubes:v1";
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = id => document.getElementById(id);
@@ -15,23 +15,31 @@
   document.documentElement.style.setProperty("--wallpaper", ART.wallpaper());
 
   // ---------- saved state ----------
-  const blank = () => ({ diff: "easy", mode: "levels", games: {}, solved: {}, endless: {}, daily: {}, opts: { sound: true, left: false }, seenHelp: false });
+  const blank = () => ({ diff: "easy", games: {}, endless: {}, opts: { sound: true, left: false }, seenHelp: false });
   let S;
-  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { S = blank(); }
-  if (!["levels", "daily", "endless"].includes(S.mode)) S.mode = "levels";
+  const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  try { const raw = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), isObj(raw) ? raw : {}); } catch { S = blank(); }
   if (!DIFFS.includes(S.diff)) S.diff = "easy";
-  S.opts = Object.assign({ sound: true, left: false }, S.opts);
-  for (const k of ["games", "solved", "endless", "daily"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};   // a damaged save never stops the game
+  S.opts = Object.assign({ sound: true, left: false }, isObj(S.opts) ? S.opts : {});
+  for (const k of ["games", "endless"]) if (!isObj(S[k])) S[k] = {};   // a damaged save never stops the game
+  // An old save (with Levels and a Daily) lets them go quietly: its endless boards and counts stay, and everything
+  // it ever solved is kept as one wins count for the arcade card.
+  if (!Number.isFinite(S.wins) || S.wins < 0) {
+    let w = 0;
+    try {
+      if (isObj(S.solved)) Object.values(S.solved).forEach(v => { if (Array.isArray(v)) w += v.length; });
+      Object.values(S.endless).forEach(v => { if (Number.isFinite(v) && v > 0) w += v; });
+      if (isObj(S.daily)) w += Object.values(S.daily).filter(Boolean).length;
+    } catch { /* a damaged old save: start the count afresh */ }
+    S.wins = w;
+  }
+  delete S.mode; delete S.solved; delete S.daily;
+  Object.keys(S.games).forEach(k => { if (!k.startsWith("endless-")) delete S.games[k]; });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode: play on without saving */ } };
   SND.set(S.opts.sound);
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
-  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-  // the day the Daily on screen belongs to. It is fixed when a game is loaded, so a Daily started before
-  // midnight and finished after it is still saved under the day it was dealt for.
-  let day = today();
-  const gk = () => S.mode === "daily" ? `daily-${day}-${diff}` : S.mode === "endless" ? `endless-${diff}` : diff;
+  const gk = () => `endless-${diff}`;
 
   // ---------- making puzzles (in a worker when the browser has one) ----------
   let worker = null, jobId = 0;
@@ -55,25 +63,16 @@
 
   async function loadGame(dd, fresh) {
     diff = dd; n = SIZE[diff]; S.diff = diff;
-    day = today();
     const ticket = ++loadTicket;
-    let saved = S.games[gk()];
-    // a Daily filed under the wrong day (one finished after midnight used to land on the next day) is set
-    // aside, so today's can be played
-    if (S.mode === "daily" && saved && Number.isInteger(saved.seed) && saved.seed !== hash(`daily-${day}-${n}`)) {
-      saved = null; delete S.games[gk()];
-      if (!Object.keys(S.games).some(k => k.startsWith(`daily-${day}-`) && S.games[k] && S.games[k].done)) delete S.daily[day];
-    }
+    const saved = S.games[gk()];
     hideRibbon();
     endShow();
     clearRunners();
     const whole = g => g && g.puz && g.puz.n === n && [g.cur, g.pins, g.puz.sol, g.puz.start, g.puz.houses].every(Array.isArray);
-    if (!fresh && whole(saved) && (!saved.done || S.mode === "daily")) {
-      ({ idx, seed, puz } = saved); cur = saved.cur.slice(); pins = saved.pins.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = !!saved.done;
+    if (!fresh && whole(saved) && !saved.done) {
+      ({ idx, seed, puz } = saved); cur = saved.cur.slice(); pins = saved.pins.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = false;
     } else {
-      if (S.mode === "levels") { idx = typeof fresh === "number" ? fresh : nextUnsolved(saved && saved.done ? saved.idx : -1); seed = hash(`hamster-${n}-${idx}`); }
-      else if (S.mode === "daily") { idx = 0; seed = hash(`daily-${day}-${n}`); }
-      else { idx = 0; seed = (Math.random() * 4294967296) >>> 0; }
+      idx = 0; seed = (Math.random() * 4294967296) >>> 0;
       $("board-wrap").classList.add("busy"); loading = true;
       const p = await make(n, seed);
       if (ticket !== loadTicket) return;           // they picked something else meanwhile
@@ -88,23 +87,12 @@
     buildBoard();
     renderAll(true);
     renderChrome();
-    if (done) {
-      $("board").classList.add("won", "munching");
-      settleHamsters();
-      setHint("Today's hamsters have had their snack. Come back tomorrow, or try Levels or Endless.", true);
-    } else setHint(TIPS[0]);
-  }
-
-  function nextUnsolved(after) {
-    const solved = new Set(S.solved[diff] || []);
-    for (let s = 1; s <= LEVELS; s++) { const i = (after + s + LEVELS) % LEVELS; if (!solved.has(i)) return i; }
-    return (after + 1 + LEVELS) % LEVELS;
+    setHint(TIPS[0]);
   }
 
   function persist() {
     if (!puz) return;
     S.games[gk()] = { idx, seed, puz, cur, pins, hist: hist.slice(-150), hints, done };
-    for (const k of Object.keys(S.games)) if (k.startsWith("daily-") && !k.startsWith(`daily-${day}`)) delete S.games[k];
     save();
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
@@ -318,9 +306,8 @@
   function checkWin() {
     if (!cur.every((m, i) => m === puz.sol[i])) return;
     done = true;
-    if (S.mode === "endless") S.endless[diff] = (S.endless[diff] || 0) + 1;
-    else if (S.mode === "levels") S.solved[diff] = [...new Set([...(S.solved[diff] || []), idx])];
-    else S.daily[day] = true;
+    S.endless[diff] = (S.endless[diff] || 0) + 1;
+    S.wins = (S.wins || 0) + 1;
     focusI = -1;
     persist();
     celebrate();
@@ -579,12 +566,10 @@
     disarmSkip();
     SND.buzz("success");   // the very end of the win: the card comes up
     $("r-art").innerHTML = ART.hamster(72, true, ART.HERO, true);
-    const what = S.mode === "daily" ? "Today's puzzle" : S.mode === "endless" ? `Endless ${S.endless[diff]}` : `Level ${idx + 1}`;
     const H = puz.houses.length;
-    $("r-sub").innerHTML = `${what} · ${DIFF_NAME[diff]}<br>All ${H} hamsters made it to the bowl${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
+    $("r-sub").innerHTML = `${DIFF_NAME[diff]} ${n}×${n} · ${S.endless[diff]} solved<br>All ${H} hamsters made it to the bowl${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
     renderChrome();
-    $("next-btn").textContent = S.mode === "daily" ? "Try Endless" : "Next puzzle";
-    $("back-btn").textContent = $("next-btn").textContent;
+
     $("ribbon").classList.add("show");
     $("back-btn").classList.remove("show");
     setHint("Every hamster is munching happily. Lovely work!");
@@ -593,30 +578,21 @@
   function hideRibbon() { $("ribbon").classList.remove("show"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
   function next() {
     hideRibbon();
-    if (S.mode === "daily") { S.mode = "endless"; renderChrome(); }
-    loadGame(diff, S.mode === "levels" ? nextUnsolved(idx) : true);
+    loadGame(diff, true);
   }
 
   // ---------- chrome ----------
   function renderChrome() {
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}<small>${SIZE[d]}×${SIZE[d]}</small></button>`).join("");
-    const solved = (S.solved[diff] || []).length;
-    $("modes").innerHTML = [
-      ["levels", HI.svg("levels") + "Levels", `${solved} of ${LEVELS} done`],
-      ["daily", HI.svg("daily") + "Daily", S.daily[today()] ? "Today's is done" : "One a day"],
-      ["endless", HI.svg("endless") + "Endless", "New each time"],
-    ].map(([m, t, ds]) => `<button class="pm-card${m === S.mode ? " on" : ""}" role="radio" data-m="${m}" aria-checked="${m === S.mode}"><span class="nm">${t}</span><span class="ds">${ds}</span></button>`).join("");
-    $("num").innerHTML = S.mode === "daily" ? `${HI.svg("daily")} ${new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" })}`
-      : S.mode === "endless" ? `${HI.svg("endless")} ${(S.endless[diff] || 0) + (done ? 0 : 1)}` : `Level ${idx + 1}`;
-    $("new-btn").hidden = S.mode === "daily";
+    $("num").innerHTML = `${HI.svg("endless")} ${(S.endless[diff] || 0) + (done ? 0 : 1)}`;
   }
 
   $("diffs").addEventListener("click", e => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== diff) { persist(); loadGame(t.dataset.d); } });
-  $("modes").addEventListener("click", e => { const t = e.target.closest("[data-m]"); if (t && t.dataset.m !== S.mode) { persist(); S.mode = t.dataset.m; loadGame(diff); } });
+
   $("undo-btn").addEventListener("click", undo);
   $("hint-btn").addEventListener("click", hint);
   $("restart-btn").addEventListener("click", restart);
-  $("new-btn").addEventListener("click", () => { persist(); loadGame(diff, S.mode === "levels" ? nextUnsolved(idx) : true); });
+  $("new-btn").addEventListener("click", () => { persist(); loadGame(diff, true); });
   $("next-btn").addEventListener("click", next);
   $("back-btn").addEventListener("click", next);
   $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });

@@ -7,7 +7,7 @@ hamsters scurry through the tubes to the bowl and munch.
 
 Play it: https://jaimewongly.github.io/hamster-tubes/
 
-- **Levels, Daily and Endless**, each at Easy (5×5), Medium (7×7) or Hard (9×9). No timer.
+- **Endless only** (2026-12-27, like Little Constellations): a fresh puzzle every time at Easy (5×5), Medium (7×7) or Hard (9×9); the top holds just the difficulty. No timer.
 - **Every puzzle has exactly one answer.** `js/engine.js` grows a random tree from the bowl (no tile
   joined on all four sides), then a solver checks it. If a second answer turns up, the generator
   swaps one tube from that answer into the tree and checks again.
