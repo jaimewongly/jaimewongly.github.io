@@ -542,11 +542,11 @@ window.ART = (() => {
   // The sky behind the canvas: the sun, two layers of drifting clouds, gliding birds and far bird specks, as plain
   // SVG moved only by CSS transforms, so the browser animates them smoothly on its own (no stepping when the game is busy).
   // The game sets --s (pixels per world unit), --oy (where world y = 0 is, in px) and --w (the stage width).
-  // Flat colour bands that warm toward the horizon, one step at a time: no gradients. Each chapter has its own
-  // sky (setChapter): a fresh blue morning for the first, a golden afternoon for the tall towers.
+  // A soft sky that deepens upwards and warms toward the horizon. Each chapter has its own (setChapter): a fresh
+  // blue morning for the first, a golden afternoon for the tall towers.
   const SKIES = {
-    1: [[-2000, "#cfe8f1"], [90, "#d7ecf2"], [230, "#dff1f3"], [340, "#e5f3ef"], [415, "#ecf4e5"], [470, "#f4f1db"], [520, "#f9ebd0"], [560, "#fde4c1"]],
-    2: [[-2000, "#f6e3bd"], [90, "#f8e6c2"], [230, "#fae8c6"], [340, "#fce6c0"], [415, "#fde0b4"], [470, "#fcd8a6"], [520, "#fbcf98"], [560, "#f9c78e"]],
+    1: ["#a8d4e8", "#a8d4e8 0%, #bfe1ef 30%, #d6edf3 55%, #e6f4ee 74%, #f5f0d8 90%, #fde4c1 100%"],
+    2: ["#efc893", "#efc893 0%, #f4d6a6 30%, #f8e1ba 55%, #fbe2b8 74%, #fbd5a2 90%, #f9c78e 100%"],
   };
   let CH = 1;
   function setChapter(n, skyEl) { CH = SKIES[n] ? n : 1; if (skyEl) skyEl.dataset.ch = CH; }
@@ -559,10 +559,24 @@ window.ART = (() => {
     const bank = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 20 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="bank">${bankSVG}</div></div>`;
     const bird = (y, k, dur, delay, flap, p) => `<div class="it drift" style="--y:${y - 6 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="bob" style="animation-delay:${delay / 7}s"><div class="bird" style="animation-duration:${flap}s;animation-delay:${delay / 3}s">${birdSVG}</div></div></div>`;
     const speck = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 6 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="bob" style="animation-delay:${delay / 5}s"><div class="speck">${speckSVG}</div></div></div>`;
-    const bands = n => SKIES[n].map(([y, c], i, a) => `<div class="band c${n}" style="--y:${y};--bh:${i < a.length - 1 ? a[i + 1][0] - y : 600};background:${c}"></div>`).join("");
+    const bands = n => `<div class="band c${n}" style="--y:-2600;--bh:1900;background:${SKIES[n][0]}"></div><div class="band c${n}" style="--y:-700;--bh:1320;background:linear-gradient(${SKIES[n][1]})"></div>`;
+    // big soft high clouds: a shaded back lobe, the cloud, and lit tops; a softer outline so they sit far back
+    const bigSVG = `<svg viewBox="-82 -52 164 56"><path d="M-62 0Q-70 -16 -50 -20Q-46 -38 -24 -34Q-14 -50 8 -42Q24 -52 40 -36Q62 -38 62 -18Q78 -12 70 0Z" fill="var(--cb)"/><path d="M-74 0Q-78 -14 -60 -15Q-58 -32 -36 -28Q-26 -46 -4 -38Q12 -48 28 -32Q50 -34 50 -14Q66 -12 64 0Z" fill="var(--cn)" stroke="var(--cs)" stroke-width="2" stroke-linejoin="round"/><path d="M-56 -18Q-50 -27 -38 -25M-24 -33Q-12 -43 2 -36M18 -35Q32 -38 40 -30" fill="none" stroke="var(--cl)" stroke-width="3.2" stroke-linecap="round"/><path d="M-66 -3H56" stroke="var(--cu)" stroke-width="4" stroke-linecap="round"/></svg>`;
+    const big = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 52 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="big">${bigSVG}</div></div>`;
+    // a hot-air balloon from the town, drifting far off
+    const balloonSVG = `<svg viewBox="-22 -30 44 64"><path d="M-6 17L-4.5 24M6 17L4.5 24" stroke="#b48a74" stroke-width="1.2"/><rect x="-5" y="23" width="10" height="7" rx="1.5" fill="#d2a477" stroke="#b48a74" stroke-width="1.4"/><path d="M0 -28C-24 -28 -24 2 -7 16H7C24 2 24 -28 0 -28Z" fill="#f3b8a2" stroke="#b48a74" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 -28C-9 -22 -9 4 -3.5 16H3.5C9 4 9 -22 0 -28Z" fill="#f8dcae"/><path d="M-12 -21Q-16 -10 -10 -1" fill="none" stroke="#fbe2d6" stroke-width="2.4" stroke-linecap="round"/><path d="M-7 16H7" stroke="#b48a74" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    const balloon = (y, k, dur, delay, p) => `<div class="it drift" style="--y:${y - 30 * k};--k:${k};--p:${p};animation-duration:${dur}s;animation-delay:${delay}s"><div class="bob slow"><div class="balloon">${balloonSVG}</div></div></div>`;
+    const moonSVG = `<svg viewBox="-20 -20 40 40"><circle r="17" fill="#f3f7f7" stroke="var(--cs)" stroke-width="1.6"/><path d="M4 -16.5A17 17 0 0 1 4 16.5A13 17 0 0 0 4 -16.5Z" fill="#e2ecee"/><circle cx="-6" cy="-4" r="3" fill="#e4edef"/><circle cx="-2" cy="7" r="2" fill="#e4edef"/><circle cx="-9" cy="6" r="1.4" fill="#e4edef"/></svg>`;
     return `<style>
-#sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --cn: #ffffff; --cu: #e6f2f4; --cf: #f7fbfb; --cs: #b9d3d6; --sp: #8fa7ad; }
-#sky[data-ch="2"] { --cn: #fffaf0; --cu: #fbe9cf; --cf: #fff5e4; --cs: #e3bf98; --sp: #b08b70; }
+#sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --cn: #ffffff; --cu: #e6f2f4; --cf: #f7fbfb; --cs: #b9d3d6; --sp: #8fa7ad; --cb: #dcecf2; --cl: #ffffff; background: #a8d4e8; }
+#sky[data-ch="2"] { --cn: #fffaf0; --cu: #fbe9cf; --cf: #fff5e4; --cs: #e3bf98; --sp: #b08b70; --cb: #f6dcb8; --cl: #fffdf6; background: #efc893; }
+#sky .big svg { display: block; width: calc(164px * var(--s, 1) * var(--k)); overflow: visible; }
+#sky .big { opacity: 0.92; }
+#sky .balloon svg { display: block; width: calc(44px * var(--s, 1) * var(--k)); overflow: visible; }
+#sky .balloon { opacity: 0.88; }
+#sky .bob.slow { animation-duration: 11s; }
+#sky .moon { width: calc(40px * var(--s, 1)); opacity: 0.75; }
+#sky .moon svg { display: block; width: 100%; }
 #sky .it { position: absolute; left: 0; top: calc(var(--oy, 0px) + var(--y) * var(--s, 1) * 1px); will-change: transform; }
 #sky .band { position: absolute; left: 0; right: 0; height: calc(var(--bh) * 1px * var(--s, 1) + 1px); top: calc(var(--oy, 0px) + var(--y) * var(--s, 1) * 1px); }
 #sky .c2, #sky[data-ch="2"] .c1 { display: none; }
@@ -588,7 +602,11 @@ ${bands(1)}${bands(2)}
 <div class="it sun"><svg viewBox="-65 -65 130 130">${sunSVG()}</svg></div>
 ${bank(512, 1.1, 900, -300, "4%")}${bank(498, 0.8, 1100, -760, "40%")}${bank(526, 1.3, 800, -520, "66%")}${bank(470, 0.7, 1300, -100, "82%")}
 ${speck(452, 0.42, 150, -40, "60%")}${speck(440, 0.36, 170, -46, "64%")}${speck(470, 0.4, 160, -110, "30%")}
-${cloud(300, 1.1, 240, -70, "8%")}${cloud(236, 0.9, 320, -230, "52%")}${cloud(96, 1.25, 280, -150, "30%")}${cloud(-20, 1, 360, -40, "70%")}
+<div class="it moon c1" style="--y:22;left:40%">${moonSVG}</div>
+${big(-40, 1.4, 760, -500, "48%")}${big(78, 1.25, 640, -120, "-6%")}${big(170, 1.0, 560, -380, "62%")}
+${balloon(80, 1.15, 900, -560, "70%")}
+${cloud(300, 1.1, 240, -70, "8%")}${cloud(236, 0.9, 320, -230, "52%")}
+${bird(214, 1.25, 110, -60, 10, "30%")}${bird(226, 1.1, 110, -58.6, 11, "36%")}
 ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340, 0.8, 70, -31, 8.2, "45%")}`;
   }
   // two stubby stone feet under a head (only seen when a head leaps out of the water to celebrate)
@@ -678,6 +696,23 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
     }
     ctx.globalAlpha = 1;
   }
+  // far things drawn scaled up keep thin, hazy outlines: lineWidth is scaled back down on the way in
+  const thin = (ctx, f) => new Proxy(ctx, {
+    get: (o, n) => { const v = o[n]; return typeof v === "function" ? v.bind(o) : v; },
+    set: (o, n, v) => { o[n] = n === "lineWidth" ? v * f : v; return true; } });
+  // a second, more distant island on the left with a sea stack, behind the palm island
+  function farIsle(ctx, F, x0) {
+    const hz = HORIZON, a = x0 - 30, fill = shade(F.isle, 0.25);
+    ctx.fillStyle = fill; ctx.strokeStyle = F.line; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(a, hz + 1); ctx.quadraticCurveTo(a + 30, hz - 50, a + 75, hz - 58); ctx.quadraticCurveTo(a + 105, hz - 60, a + 125, hz - 40);
+    ctx.quadraticCurveTo(a + 150, hz - 52, a + 180, hz - 44); ctx.quadraticCurveTo(a + 215, hz - 30, a + 250, hz + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = shade(fill, -0.1); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(a + 70, hz - 54); ctx.quadraticCurveTo(a + 62, hz - 34, a + 48, hz - 18); ctx.moveTo(a + 165, hz - 44); ctx.quadraticCurveTo(a + 160, hz - 28, a + 150, hz - 14); ctx.stroke();
+    const sx = a + 268;   // the sea stack
+    ctx.fillStyle = shade(F.rock, 0.12); ctx.strokeStyle = F.line; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(sx - 12, hz + 1); ctx.lineTo(sx - 9, hz - 30); ctx.quadraticCurveTo(sx - 6, hz - 40, sx + 2, hz - 41); ctx.quadraticCurveTo(sx + 9, hz - 40, sx + 9, hz - 28); ctx.lineTo(sx + 13, hz + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = shade(F.isle2, 0.1); ctx.beginPath(); ctx.ellipse(sx, hz - 40, 8, 3, 0, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = shade(F.rock, -0.08); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(sx - 4, hz - 32); ctx.lineTo(sx - 6, hz - 14); ctx.moveTo(sx + 4, hz - 22); ctx.lineTo(sx + 6, hz - 6); ctx.stroke();
+  }
   function lighthouse(ctx, F, lx, hz, t) {
     ctx.fillStyle = F.rock; ctx.strokeStyle = F.line; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(lx - 28, hz + 1); ctx.quadraticCurveTo(lx - 24, hz - 11, lx - 12, hz - 14); ctx.lineTo(lx + 10, hz - 16);
@@ -743,7 +778,9 @@ ${bird(360, 1, 62, -12, 7.5, "22%")}${bird(392, 1, 78, -50, 9, "70%")}${bird(340
     if (!front) {
       const F = FAR[CH];
       ctx.fillStyle = F.sea; ctx.fillRect(x0 - 10, HORIZON, x1 - x0 + 20, water - HORIZON + 20);
-      volcano(ctx, F, 562, HORIZON, t); lighthouse(ctx, F, 454, HORIZON, t);
+      farIsle(ctx, F, x0);
+      const big = (fn, x, k) => { ctx.save(); ctx.translate(x, HORIZON); ctx.scale(k, k); fn(thin(ctx, 1.2 / k), F, 0, 0, t); ctx.restore(); };
+      big(volcano, 532, 1.6); big(lighthouse, 456, 1.6);
       const ix = x0 + 85;   // the island, at the left edge
       ctx.fillStyle = C.isle; ctx.strokeStyle = O; ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.moveTo(ix - 75, HORIZON + 1); ctx.quadraticCurveTo(ix - 45, HORIZON - 26, ix, HORIZON - 26); ctx.quadraticCurveTo(ix + 45, HORIZON - 26, ix + 75, HORIZON + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
