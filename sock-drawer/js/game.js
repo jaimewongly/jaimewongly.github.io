@@ -247,7 +247,10 @@
     // above the board and above the toolbar instead of leaving two big gaps
     if (getComputedStyle(play).display !== "grid" && h - s > 24) { play.classList.add("snug"); wrap.style.height = s + 4 + "px"; }
     // the laundry corner (glow-up 2026-12-25) fills the spare height under Tumble's tip, and stays away when it would be tiny
-    const corner = $("corner"); corner.style.visibility = play.classList.contains("snug") && corner.clientHeight >= 56 ? "" : "hidden";
+    const corner = $("corner"), pr = play.getBoundingClientRect(), mb = $("msg").getBoundingClientRect().bottom, tt = play.querySelector(".tools").getBoundingClientRect().top;
+    const ch = Math.min(132, tt - mb - 10);
+    corner.style.visibility = play.classList.contains("snug") && ch >= 56 ? "" : "hidden";
+    corner.style.height = Math.max(0, ch) + "px"; corner.style.top = (tt - pr.top - 4 - Math.max(0, ch)) + "px";
   }
   window.addEventListener("resize", () => { sizeBoard(); if (cur && !$("play").hidden) drawLine(cur.prev || analyse()); });
 

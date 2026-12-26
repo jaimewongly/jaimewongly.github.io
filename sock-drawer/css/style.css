@@ -118,9 +118,10 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 #play.snug #boardWrap { flex: none; margin-top: auto; }
 #play.snug .msg { margin-bottom: auto; }
 /* the laundry corner under Tumble's tip (glow-up 2026-12-25): only in the upright phone column, in its spare height */
+/* it lies over the spare space without taking any, so the board, the tip and the buttons stay exactly where they were */
+#play { position: relative; }
 .corner { display: none; }
-#play.snug .corner { display: block; flex: 1 1 0; min-height: 0; max-height: 132px; width: 100%; margin: 0 0 4px; }
-#play.snug .msg { margin-bottom: 0; }
+#play.snug .corner { display: block; position: absolute; left: max(14px, env(safe-area-inset-left)); width: calc(100% - max(14px, env(safe-area-inset-left)) - max(14px, env(safe-area-inset-right))); pointer-events: none; }
 #play.snug.won .corner { visibility: hidden; }
 body:has(.win.admiring:not([hidden])) #play.snug.won .corner { visibility: visible; }
 /* socks on the clothesline sway a little from their pegs */
