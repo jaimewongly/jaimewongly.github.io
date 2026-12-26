@@ -599,12 +599,12 @@
   }
   // a tree: a tapering trunk that forks into two limbs, an uneven crown of three leafy lobes (dark at the back, lighter to
   // the upper left), fringed with clusters of pointed leaves so its edge is leaves, not a circle; a soft shadow on the ground
-  const tree = (x, y, k = 1, c, seed = x * .13) => `<ellipse cx="${x}" cy="${y + 1}" rx="${14 * k}" ry="${2.4 * k}" fill="#3a2a1a" opacity=".16"/>` +
+  const tree = (x, y, k = 1, c, seed = x * .13, m = Math.max(1, k / 1.1), n = (v) => Math.round(v * m * m), z = (v) => v * k / m) => `<ellipse cx="${x}" cy="${y + 1}" rx="${14 * k}" ry="${2.4 * k}" fill="#3a2a1a" opacity=".16"/>` +
     `<path d="M${x - 2.2 * k},${y} C${x - 1.6 * k},${y - 8 * k} ${x - 1.4 * k},${y - 14 * k} ${x - 5 * k},${y - 20 * k} M${x + 2.2 * k},${y} C${x + 1.6 * k},${y - 8 * k} ${x + 1.6 * k},${y - 14 * k} ${x + 5 * k},${y - 22 * k}" fill="none" stroke="${INK}" stroke-width="${1.4}"/>` +
     `<path d="M${x - 2.2 * k},${y} C${x - 1.6 * k},${y - 8 * k} ${x - 1.4 * k},${y - 14 * k} ${x - 5 * k},${y - 20 * k} L${x},${y - 16 * k} L${x + 5 * k},${y - 22 * k} C${x + 1.6 * k},${y - 14 * k} ${x + 1.6 * k},${y - 8 * k} ${x + 2.2 * k},${y}Z" fill="#74482d"/>` + +
     leafy(x + 4 * k, y - 25 * k, 11 * k, 9 * k, G[0], seed, null, 1.2) + leafy(x - 7 * k, y - 24 * k, 9 * k, 7.5 * k, c || G[1], seed + 1, null, 1.2) + leafy(x - 1 * k, y - 33 * k, 10 * k, 8 * k, c || G[1], seed + 2, null, 1.2) +
-    cluster(x + 8 * k, y - 23 * k, 7 * k, 9, 6.4 * k, seed, [G[0], G[1], G[2], G[1]]) + cluster(x - 10 * k, y - 22 * k, 6 * k, 8, 6 * k, seed + 1, [G[1], G[2], G[3], G[2]]) +
-    leafy(x - 3 * k, y - 29 * k, 8 * k, 6.5 * k, G[2], seed + 3, G[1]) + cluster(x - 2 * k, y - 36 * k, 7 * k, 10, 6.4 * k, seed + 2, [G[2], G[4], G[3], G[3]]) +
+    cluster(x + 8 * k, y - 23 * k, 7 * k, n(9), z(6.4), seed, [G[0], G[1], G[2], G[1]]) + cluster(x - 10 * k, y - 22 * k, 6 * k, n(8), z(6), seed + 1, [G[1], G[2], G[3], G[2]]) +
+    leafy(x - 3 * k, y - 29 * k, 8 * k, 6.5 * k, G[2], seed + 3, G[1]) + cluster(x - 2 * k, y - 36 * k, 7 * k, n(10), z(6.4), seed + 2, [G[2], G[4], G[3], G[3]]) +
     leafy(x - 5 * k, y - 34 * k, 4.6 * k, 3.6 * k, G[4], seed + 4);
   // pines in three tiers, a little snow on each tier's tips when it's cold
   const pine = (x, y, k = 1, snow) => `<path d="M${x},${y} V${y - 6 * k}" stroke="#74482d" stroke-width="${2.4 * k}"/>` + [[0, 14, 14], [10, 11, 12], [19, 8, 11]].map(([dy, hw, h]) =>
@@ -896,6 +896,19 @@
   }
   // the station's woven runner (the shared rug kit, REFINED.md "Rugs"): the waiting room and the carriage aisle use the same one
   const stRunner = (cx, cy, wFar, wNear, h, depth) => R.refined.rug({ style: "runner", cx, cy, wFar, wNear, h, depth: depth || (wFar + wNear) / 2 * .4, bw: 9, pal: R.refined.P.rugs.navy });
+  // where the stop's view begins (its x = 0 slides in from the right) a stand of trees and a hedge stand by the line, tall
+  // enough to cover the start of the stop's far bands, so its view grows out from behind them instead of starting at a
+  // hard vertical cut; pines with snow at Snowy Peaks, the town's last tall houses and a dark tree at Lantern Town
+  function edge(id) {
+    const hedge = (c1, c2, c3) => `<path d="M-90,160 C-86,134 -64,126 -44,132 C-30,118 -6,118 6,130 C18,122 34,128 38,160Z" fill="${c1}" ${S(1.6)}/>` +
+      Array.from({ length: 16 }, (_, q) => { const x = -82 + q * 7.6, y = 140 + ((q * 5) % 4) * 4; return `<path d="M${x},${y} q3.4,-4.6 6.8,0 q-3.4,3.4 -6.8,0Z" fill="${q % 2 ? c2 : c3}"/>`; }).join("");
+    if (id === "hills") return pine(-62, 160, 2.6, true) + pine(-30, 160, 3.4, true) + pine(2, 160, 2.4, true) + pine(22, 160, 1.6, true) +
+      `<path d="M-90,160 C-70,148 -20,146 40,152 V160Z" fill="#efe4cc" ${S(1.4)}/>`;
+    if (id === "lanterns") { const dk = (t) => t.replace(/#3e6238/g, "#24342e").replace(/#4f7a45/g, "#2e4436").replace(/#5d8a50/g, "#34503e").replace(/#6e9a52/g, "#3c5a44").replace(/#86ad66/g, "#46664c");
+      return dk(tree(-56, 150, 2.4, null, 3) + hedge("#2e4436", "#34503e", "#3c5a44")) + `<rect x="-36" y="56" width="40" height="96" fill="#5a4a4a" ${S(1.6)}/><path d="M-40,56 L-16,36 L8,56Z" fill="#3a2a30" ${S(1.6)}/>` +
+        [[-30, 66], [-14, 66], [-30, 92], [-14, 92], [-30, 118]].map(([x, y], q) => `<rect x="${x}" y="${y}" width="10" height="14" fill="${q % 3 ? "#ecd59a" : "#4a5674"}" ${S(1)}/>`).join(""); }
+    return tree(-64, 150, 2.2, null, 1) + tree(-30, 154, 2.9, null, 2) + tree(4, 152, 1.9, null, 4) + hedge(G[1], G[2], G[3]);
+  }
   function piece(i, trip) {
     const x0 = i * SEG, g = (s) => `<g transform="translate(${x0} 0)">${s}</g>`;
     const ground = (c = "#9fd68f") => `<path d="M0,128 C80,120 200,124 300,126 V160 H0Z" fill="${c}"/><path d="M0,140 C80,136 200,138 300,140 V160 H0Z" fill="#3a2a1a" opacity=".06"/>` +
@@ -952,7 +965,7 @@
     else if (trip.id === "fair") d = fairground();
     else if (trip.id === "castle") d = castleHill();
     else d = lanternTown();
-    return g(d + platform(150, trip.place, trip.band));
+    return g(d + edge(trip.id) + platform(150, trip.place, trip.band));
   }
   const ROUTE = 5;   // pieces before the destination
   const RIDE_CSS = `<style>.st-ride{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.st-stage{position:relative;flex:1;min-height:140px;border:3px solid #7a4e32;border-radius:22px;background:#fff1d6;overflow:hidden}` +
