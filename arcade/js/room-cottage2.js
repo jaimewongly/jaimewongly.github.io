@@ -343,7 +343,7 @@
   }
 
   // ---------- the rug, flat on the floor in perspective: a trapezoid from (x0..x1 at y0) to (X0..X1 at y1) ----------
-  function rug(o, api, x0 = 52, x1 = 330, y0 = 520, X0 = 14, X1 = 372, y1 = 612) {
+  function rug(o, api, x0 = 50, x1 = 334, y0 = 532, X0 = 10, X1 = 376, y1 = 614) {
     const id = api.uid("rug"), cl = api.uid("rc"), shape = `M${x0},${y0} H${x1} L${X1},${y1} H${X0}Z`;
     const lerp = (a, b, t) => a + (b - a) * t, at = (u, v) => [lerp(lerp(x0, x1, u), lerp(X0, X1, u), v), lerp(y0, y1, v)];
     const quad = (u0, v0, u1, v1) => { const p = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]; return "M" + p.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" L") + "Z"; };
@@ -391,9 +391,9 @@
     const P = (id) => api.pick(id);
     const sh = P("sheets"), st = P("stuffy"), cu = P("curtains"), sn = P("snack"), ph = P("photo"), fr = P("frame");
     const wl = P("wall"), fl = P("floor"), ga = P("garland"), rgo = P("rug"), sk = P("sock"), hm = P("hamster"), co = P("corner"), ht = P("hat"), pc = P("picture"), sf = P("shelfframe");
-    const pS = api.uid("sheet"), pC = api.uid("curt"), pW = api.uid("wall"), cw = api.uid("win"), live = !api.reduced, A = live ? "rm-anim " : "";
+    const pS = api.uid("sheet"), pT = api.uid("sheett"), pC = api.uid("curt"), pW = api.uid("wall"), cw = api.uid("win"), live = !api.reduced, A = live ? "rm-anim " : "";
     const [o0, o1, o2] = WOOD.oak, [w0, w1, w2] = WOOD.walnut;
-    let s = `<defs>${pattern(pS, sh, .9)}${pattern(pC, cu, .8)}${pattern(pW, wl, 1.1)}<clipPath id="${cw}"><rect x="58" y="76" width="92" height="156"/></clipPath>` +
+    let s = `<defs>${pattern(pS, sh, .9)}${pattern(pT, sh, .9).replace('patternUnits="userSpaceOnUse"', 'patternUnits="userSpaceOnUse" patternTransform="translate(0 438) scale(1 .6)"')}${pattern(pC, cu, .8)}${pattern(pW, wl, 1.1)}<clipPath id="${cw}"><rect x="58" y="76" width="92" height="156"/></clipPath>` +
       `<style>.rm-anim.c2-sway{animation:c2-sway 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}.rm-anim.c2-sway.r{animation-delay:-3.5s}` +
       `.rm-anim.c2-bob{animation:c2-bob 3.2s ease-in-out infinite}.rm-anim.rm-rustle{animation:c2-rustle 5s ease-in-out infinite}.rm-steam{animation:c2-steam 3s ease-in-out infinite}` +
       `.rm-anim.c2-swing{animation:c2-swing 7s ease-in-out infinite}.rm-anim.c2-light{animation:c2-light 11s ease-in-out infinite}.rm-anim.c2-leaf{animation:c2-rustle 6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}` +
@@ -486,10 +486,16 @@
     s += `<g class="${A}c2-leaf"><path d="M244,212 C240,228 246,244 240,262 C238,270 242,276 246,282" fill="none" stroke="#5d8a50" stroke-width="1.6"/>` +
       [[242, 224, 30], [245, 240, -30], [240, 256, 40], [244, 272, -20], [246, 282, 10]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0,0 C-5,-2 -6,-8 -1,-11 C3,-8 5,-3 0,0Z" fill="#6e9a52" ${S(1.1)}/></g>`).join("") + `</g>`;
 
+    // a little wall clock under the shelf
+    s += `<circle cx="296" cy="262" r="14" fill="${DIM}" opacity=".12" transform="translate(2 3)"/><circle cx="296" cy="262" r="14" fill="${w0}" ${S(1.6)}/><circle cx="296" cy="262" r="10.5" fill="${PAPER}"/>` +
+      `<path d="M296,253 V255 M296,269 V271 M287,262 H289 M303,262 H305" stroke="#8a7a68" stroke-width="1.4"/><path d="M296,262 V256 M296,262 L301,265" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
     // a peg rail on the right wall: a cardigan and a cloth bag hanging
     s += `<rect x="336" y="262" width="54" height="7" fill="${w0}" ${S(1.6)}/><circle cx="350" cy="266" r="2.4" fill="#c9a050"/><circle cx="376" cy="266" r="2.4" fill="#c9a050"/>` +
       `<path d="M342,268 C338,290 340,312 336,330 H364 C360,312 362,290 358,268 Z" fill="#8f9a63" ${S(1.6)}/><path d="M350,268 V330" stroke="#7b8653" stroke-width="1.6"/><path d="M344,276 C340,296 340,316 338,328" fill="none" stroke="#a4ae78" stroke-width="1.6"/>` +
       `<path d="M370,268 L366,300 H390 V276 C386,270 380,268 376,268" fill="#d9c7a2" ${S(1.6)}/><path d="M371,269 C368,256 384,256 382,269" fill="none" ${S(1.4)}/>${g(378, 288, .5, `<circle r="7" fill="#c98478"/><circle cx="9" cy="3" r="5" fill="#d4a843"/>`)}`;
+
+    // ---------- the rug on the floor, partly under the bed and the nightstand ----------
+    s += `<g data-slot="rug" data-hop="rug">${rug(rgo, api)}</g>`;
 
     // ---------- the bed: headboard against the wall, the foot toward you ----------
     // the posts and the headboard panel (walnut), finials on top
@@ -504,14 +510,14 @@
     s += `<g data-slot="sheets"><path d="M172,424 C168,400 176,392 196,394 H238 C250,394 252,410 248,426Z" fill="${LINEN}" ${S(1.8)}/><path d="M174,418 C200,424 228,424 248,418 L248,426 H172Z" fill="${LINEN2}"/>` +
       `<path d="M244,426 C240,402 248,392 268,394 H306 C320,394 322,410 318,426Z" fill="#e6dcc4" ${S(1.8)}/><path d="M246,418 C270,424 296,424 318,418 L318,426 H246Z" fill="${LINEN2}"/>` +
       `<path d="M186,404 C200,400 220,400 232,404 M258,404 C272,400 292,400 304,404" fill="none" stroke="${LINEN2}" stroke-width="1.6"/></g>`;
-    const top = "M164,438 H328 L358,504 H132Z", front = "M132,504 H358 L362,552 C336,558 312,550 286,556 C258,562 232,552 204,558 C176,563 150,556 128,552Z";
+    const top = "M164,438 H328 L358,486 H132Z", front = "M132,486 H358 L362,534 C336,540 312,532 286,538 C258,544 232,534 204,540 C176,545 150,538 128,534Z";
     s += `<g data-slot="sheets" data-hop="sheets"><path d="M160,426 H332 L336,440 H156Z" fill="${LINEN}" ${S(1.6)}/>` +
-      `<path d="${top}" fill="url(#${pS})" ${S(2)}/><path d="${front}" fill="url(#${pS})" ${S(2)}/><path d="${front}" fill="${DIM}" opacity=".16"/>` +
-      `<path d="M150,506 C148,524 146,540 144,554 M240,506 V556 M318,506 C322,524 326,540 330,553" fill="none" stroke="${DIM}" stroke-opacity=".18" stroke-width="2.4"/>` +
-      `<path d="M132,504 H358" ${S(1.6)}/><path d="M164,438 L132,504" stroke="#fff3d6" stroke-opacity=".35" stroke-width="3"/></g>`;
+      `<path d="${top}" fill="url(#${pT})" ${S(2)}/><path d="${front}" fill="url(#${pS})" ${S(2)}/><path d="${front}" fill="${DIM}" opacity=".16"/>` +
+      `<path d="M150,488 C148,506 146,522 144,536 M240,488 V538 M318,488 C322,506 326,522 330,535" fill="none" stroke="${DIM}" stroke-opacity=".18" stroke-width="2.4"/>` +
+      `<path d="M132,486 H358" ${S(1.6)}/><path d="M164,438 L132,486" stroke="#fff3d6" stroke-opacity=".35" stroke-width="3"/></g>`;
     // the bed frame under the quilt's hem, its legs on the floor
-    s += `<path d="M126,566 H366 L372,592 H120Z" fill="${DIM}" opacity=".1"/>` + contact(246, 590, 128, 7) + `<rect x="126" y="552" width="240" height="13" fill="${w0}" ${S(1.8)}/><path d="M128,555 H364" stroke="${w2}" stroke-width="1.4"/>` +
-      `<rect x="130" y="565" width="11" height="22" fill="${w1}" ${S(1.6)}/><rect x="351" y="565" width="11" height="22" fill="${w1}" ${S(1.6)}/>`;
+    s += `<path d="M126,548 H366 L372,574 H120Z" fill="${DIM}" opacity=".1"/>` + contact(246, 572, 128, 7) + `<rect x="126" y="534" width="240" height="13" fill="${w0}" ${S(1.8)}/><path d="M128,537 H364" stroke="${w2}" stroke-width="1.4"/>` +
+      `<rect x="130" y="547" width="11" height="22" fill="${w1}" ${S(1.6)}/><rect x="351" y="547" width="11" height="22" fill="${w1}" ${S(1.6)}/>`;
     // the plushie on the quilt, by the pillows (Stuffy Sort)
     s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="196" y="363" width="94" height="108" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>` +
       `<path d="M220,466 C214,469 208,469 204,467 M266,466 C272,469 278,469 282,467" fill="none" stroke="${DIM}" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round" pointer-events="none"/>`;
@@ -530,10 +536,7 @@
     s += `<g data-slot="sock" data-hop="sock">${mute(sock(sk, 92, 482))}</g><path d="M52,484 H114" fill="none" ${S(1.4)}/>`;
     s += `<g data-slot="snack" data-hop="snack">${mute(snack(sn.id, 100, 441, .82))}</g>`;
 
-    // ---------- the rug on the floor in front of the bed, the slippers, the corner, a tall plant ----------
-    s += `<g data-slot="rug" data-hop="rug">${rug(rgo, api)}</g>`;
-    // redraw the bed's legs over the rug edge (they stand on it)
-    s += `<rect x="130" y="565" width="11" height="22" fill="${w1}" ${S(1.6)}/><rect x="351" y="565" width="11" height="22" fill="${w1}" ${S(1.6)}/>`;
+    // ---------- the slippers, the corner, a tall plant ----------
     // slippers on the rug, one a little turned
     s += `<g transform="translate(300 592) rotate(-6)"><ellipse cx="0" cy="0" rx="13" ry="6" fill="#c98478" ${S(1.4)}/><path d="M-4,-5 C2,-8 10,-5 12,-1 C6,1 0,0 -4,-5Z" fill="#a86a5c"/></g>` +
       `<g transform="translate(326 594) rotate(12)"><ellipse cx="0" cy="0" rx="13" ry="6" fill="#c98478" ${S(1.4)}/><path d="M-4,-5 C2,-8 10,-5 12,-1 C6,1 0,0 -4,-5Z" fill="#a86a5c"/></g>`;
