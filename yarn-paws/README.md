@@ -14,13 +14,11 @@ Luigi the tuxedo cat is your guide and gives friendly hints.
 - Dragging through another yarn snips it; back off and it comes back.
 - Keyboard: arrows move, Space picks up and puts down a yarn end, Delete rolls a yarn up, Ctrl+Z undoes.
 
-## Modes
+## Play
 
-- **Levels:** 60 hand-checked puzzles, 5×5 up to 10×10, Easy to Hard.
-- **Endless:** fresh puzzles made in your browser, 5×5 to 10×10, three difficulties.
-- **Daily:** one 8×8 Medium puzzle a day, the same for everyone.
-
-Each mode has undo, restart, hints, a timer, best times and saved progress.
+Endless only (house rule, 2026-12-27: games that make their own puzzles have no levels or daily): pick a size,
+5×5 to 10×10, and a difficulty, Easy to Hard, and fresh puzzles are made in your browser, a new one every time.
+Undo, restart, hints, a timer, best times per size and difficulty, and saved progress.
 The settings can turn off the bare-square marks, add colour-help shapes, and
 turn the sound off.
 
@@ -34,8 +32,7 @@ A solver then checks each board:
 - boards with long boring straight corridors are thrown away;
 - the difficulty comes from how many real choices the solver had to make.
 
-Endless runs this in a Web Worker (`js/worker.js`), so the page never freezes.
-`tools/build.html` made the 60 levels in `js/levels.js`.
+It runs in a Web Worker (`js/worker.js`), so the page never freezes.
 
 ## Files
 
