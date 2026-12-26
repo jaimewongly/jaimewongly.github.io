@@ -185,6 +185,22 @@
       `<path d="M159,206 L160.4,212 H165.6 L167,206Z" fill="#c98478" stroke="#8a5a3a" stroke-width=".9"/><path d="M158.6,206 C158,201 161,199.6 163,200.4 C165,199.6 168,201 167.4,206Z" fill="#efe4cc" stroke="#8a5a3a" stroke-width=".9"/><circle cx="163" cy="199.2" r="1.2" fill="#d9574a"/>` +
       `<path d="M170,201 q2,-1.6 4,0 t4,0 M170,206 q2,-1.6 4,0 t3,0 M158,216.5 q2.5,-1.6 5,0 t5,0 t5,0 t4,0" fill="none" stroke="#8a7a62" stroke-width="1" stroke-linecap="round"/></g>` +
       `<circle cx="157.6" cy="187.6" r="2.2" fill="#d9574a" ${S(.9)}/>` + `</g>`;
+  // a fern in a clay pot, its foot on y: seven arching fronds, each a curved rib with paired leaflets that taper to the tip
+  function fernR(x, y, k = 1, pot = "#b87048") {
+    const b = y - 18 * k; let s = shadowE(x, y + 1, 18 * k, 3.6 * k, .18);
+    const frond = (deg, len, c, i) => { const a = deg * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux, droop = Math.abs(ux) * .55;
+      const at = (t) => [x + ux * len * t, b + uy * len * t + droop * len * t * t];
+      const [ex, ey] = at(1), [mx, my] = at(.5);
+      let g = `<path d="M${f1(x)},${f1(b)} Q${f1(mx + ux * 2)},${f1(my - 4 * k)} ${f1(ex)},${f1(ey)}" fill="none" stroke="#3f6338" stroke-width="${f1(1.3 * k)}" stroke-linecap="round"/>`;
+      for (let j = 1; j <= 7; j++) { const t = j / 8, [px, py] = at(t), L = (1 - t * .7) * 11 * k, sw = (1 - t) * .3 + .2;
+        [-1, 1].forEach((sd) => { const qx = px + (nx * sd + ux * .6) * L, qy = py + (ny * sd + uy * .6) * L + droop * L * .3, dx = qx - px, dy = qy - py, dl = Math.hypot(dx, dy) || 1, ox = -dy / dl * L * .3, oy = dx / dl * L * .3, cx = (px + qx) / 2, cy = (py + qy) / 2;
+          g += `<path d="M${f1(px)},${f1(py)} Q${f1(cx + ox)},${f1(cy + oy)} ${f1(qx)},${f1(qy)} Q${f1(cx - ox)},${f1(cy - oy)} ${f1(px)},${f1(py)}Z" fill="${c}" stroke="${INK}" stroke-width="${f1(.5 * k)}" stroke-linejoin="round"/>`; }); }
+      return g; };
+    [[-158, 30, "#4f7a45"], [-22, 30, "#4f7a45"], [-136, 34, "#5d8a50"], [-44, 34, "#5d8a50"], [-112, 36, "#6e9a52"], [-68, 36, "#6e9a52"], [-90, 32, "#7d9a5a"]].forEach(([d, l, c], i) => { s += frond(d, l * 1.15 * k, c, i); });
+    s += `<path d="M${f1(x - 11 * k)},${f1(b)} H${f1(x + 11 * k)} L${f1(x + 8 * k)},${y} H${f1(x - 8 * k)}Z" fill="${pot}" ${S(1.6)}/><path d="M${f1(x + 3 * k)},${f1(b + 1)} H${f1(x + 10 * k)} L${f1(x + 7.4 * k)},${f1(y - .6)} H${f1(x + 2.4 * k)}Z" fill="#3a2a1a" opacity=".14"/>` +
+      `<rect x="${f1(x - 12.5 * k)}" y="${f1(b - 3 * k)}" width="${f1(25 * k)}" height="${f1(5 * k)}" rx="1.5" fill="${pot}" ${S(1.5)}/><path d="M${f1(x - 10.5 * k)},${f1(b - 1.6 * k)} H${f1(x + 2 * k)}" stroke="#d8a874" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`;
+    return s;
+  }
   // ---------- window views (REFINED.md "Window views"): layered hills, real trees with trunks, grounded houses ----------
   // a foliage mass with a scalloped edge (never a plain circle)
   function lobe(cx, cy, rx, ry, fill, seed = 1, n = 11, extra = "") {
@@ -594,7 +610,7 @@
     s += `<g data-slot="friend"><g data-hop="friend"><svg x="${cx - 52}" y="${cy - 156}" width="104" height="120" viewBox="-34 -50 268 306" overflow="visible">${api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g></g>`;
     s += `<g data-slot="chair">${armed ? sunCushion(cx - 43, cy - 70) : sunCushion(cx - 43, cy - 62)}<g class="${R0}ob-sway">${armed ? moonCushion(cx + 52, cy - 70) : moonCushion(cx + 52, cy - 62)}</g></g>`;
     // a fern in the front corner, in front of the chair (never under its legs)
-    s += R.refined.fern({ x: 12, y: 616, k: 1.15 });
+    s += fernR(12, 616, 1.15);
     s += `<g data-slot="scope" data-hop="scope" data-say="scope">${telescope(sc, 326, 574, .86)}</g>`;
     return s;
   }
