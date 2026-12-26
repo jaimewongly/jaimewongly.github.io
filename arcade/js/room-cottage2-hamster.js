@@ -65,10 +65,11 @@
   const colourOf = (id) => (COLOURS.find((x) => x.id === id) || COLOURS[0]).c;
   // the head bow sits on the top of the head behind the eye; the hamster who already wears a bow there (Bow, k 3)
   // gets it further forward, by its ear
-  function bowArt(style, col, sf = 1.6, k) {
+  // bk scales the bow up for a small hamster (the bedroom shelf), so what was put on in the visit still reads there
+  function bowArt(style, col, sf = 1.6, k, bk = 1) {
     let at = BOWAT[style]; if (!at) return "";
     if (style === "bow" && k === 3) at = [41.5, 10.4, 14];
-    return `<g transform="translate(${at[0]} ${at[1]}) rotate(${at[2]})">${bowShape(style, colourOf(col), sf)}</g>`;
+    return `<g transform="translate(${at[0]} ${at[1]}) rotate(${at[2]}) scale(${bk})">${bowShape(style, colourOf(col), +(sf / bk).toFixed(2))}</g>`;
   }
   // the whole hamster as an SVG string, its feet at (x, y), w wide. o: its HAMSTERS option. st: { munch, happy, fluffy, bow, col }
   function hamsterArt(o, x, y, w, st = {}) {
@@ -77,7 +78,7 @@
     const h = w * 46 / 62, sf = +Math.max(.9, (w >= 60 ? 2.5 : 1.75) * 62 / w).toFixed(2);
     let svg = A.hamster(w, !!st.munch, o.k);
     if (st.happy) svg = svg.replace(/<g class="ey">[\s\S]*?<\/g>/, `<g class="ey"><path d="M43.8,21.4 Q46,18.2 48.2,21.4" fill="none" stroke="${INK}" stroke-width="${sf}" stroke-linecap="round"/></g>`);
-    let add = bowArt(st.bow, st.col, sf, o.k);
+    let add = bowArt(st.bow, st.col, sf, o.k, w < 50 ? 1.7 : 1);
     // fresh from the bath: soft tufts of fur stand up on its back and head
     if (st.fluffy) add = [[12, 15.5, -48], [19.5, 11.4, -26], [28, 9.6, -4], [36.5, 10.2, 14], [7.6, 22, -70]].map(([tx, ty, r]) =>
       `<path d="M${tx - 2.8},${ty + 1.2} C${tx - 2.6},${ty - 2.8} ${tx - .7},${ty - 3.6} ${tx},${ty - 1.2} C${tx + .7},${ty - 3.6} ${tx + 2.6},${ty - 2.8} ${tx + 2.8},${ty + 1.2}" transform="rotate(${r} ${tx} ${ty})" fill="none" stroke="${INK}" stroke-width="${(sf * .8).toFixed(2)}" stroke-linecap="round" opacity=".6"/>`).join("") + add;
@@ -97,7 +98,9 @@
   // a trailing stem from (x, y) down: leaves either side, getting smaller
   const trail = (pts, c1 = P.deep, c2 = P.mid) => `<path d="M${pts.map((p) => p.join(",")).join(" L")}" fill="none" stroke="${P.fern}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` +
     pts.slice(1).map(([x, y], i) => leaf(x, y, i % 2 ? 20 + i * 6 : 150 - i * 6, 1 - i * .05, i % 2 ? c1 : c2)).join("");
-  function stage() {
+  // wall: the room's own wallpaper pick (Jaime: an activity shows what was picked in the room); the room shares its
+  // pattern drawer as window.COTTAGE2_ROOM. Without it, the sage damask below.
+  function stage(wall) {
     const A = window.ART || {};
     let s = "";
     // the wall: sage damask above, oak panelling below a chair rail
@@ -106,7 +109,9 @@
       `<path d="M32,8 C40,18 46,24 46,34 C46,44 38,48 32,58 C26,48 18,44 18,34 C18,24 24,18 32,8Z M32,22 C36,28 38,31 38,35 C38,40 35,42 32,46 C29,42 26,40 26,35 C26,31 28,28 32,22Z" fill="${P.sageM}" fill-rule="evenodd"/>` +
       `<path d="M32,58 C30,66 26,70 20,72 M32,58 C34,66 38,70 44,72 M0,76 C6,72 10,72 14,76 C10,80 6,80 0,76Z M64,76 C58,72 54,72 50,76 C54,80 58,80 64,76Z" fill="${P.sageM}" stroke="${P.sageM}" stroke-width="2"/>` +
       [0, 64].map((x) => `<path d="M${x},28 C${x + 4},32 ${x + 4},36 ${x},40 C${x - 4},36 ${x - 4},32 ${x},28Z" fill="${P.sageM}"/>`).join("") + `</pattern></defs>`;
-    s += `<rect x="0" y="-260" width="390" height="460" fill="url(#${NS}dm)"/>`;
+    const RM = window.COTTAGE2_ROOM;
+    if (RM && wall && wall.kind) { const pid = `${NS}wl${RM.uid()}`; s += `<defs>${RM.pattern(pid, wall, 1.5)}</defs><rect x="0" y="-260" width="390" height="460" fill="url(#${pid})"/>`; }
+    else s += `<rect x="0" y="-260" width="390" height="460" fill="url(#${NS}dm)"/>`;
     // the panelling: four raised panels, light on their window (right) side, shade on the other
     s += `<rect x="0" y="200" width="390" height="120" fill="${P.oak}"/>`;
     [[8, 92], [104, 92], [200, 92], [296, 90]].forEach(([x, w]) => {
@@ -307,7 +312,7 @@
   function open(host, o) {
     const el = host.el, reduced = host.reduced, snd = host.sound, name = o.name;
     if (!document.getElementById(`${NS}-css`)) { const st = document.createElement("style"); st.id = `${NS}-css`; st.textContent = CSS; document.head.appendChild(st); }
-    el.innerHTML = `<div class="${NS}-stage"><svg viewBox="0 0 390 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${name} in the hamster corner">${stage()}</svg></div>` +
+    el.innerHTML = `<div class="${NS}-stage"><svg viewBox="0 0 390 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${name} in the hamster corner">${stage(host.pick("wall"))}</svg></div>` +
       `<div class="${NS}-side"><div class="${NS}-tray" hidden></div><div class="${NS}-bar" role="group" aria-label="Things to do with ${name}">` +
       [["pet", "Pet"], ["snack", "Snack"], ["bow", "Bow"], ["bath", "Bath"], ["dance", "Dance"]].map(([id, t]) => `<button type="button" data-do="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>${t}</button>`).join("") + `</div></div>`;
     const $ = (id) => el.querySelector("#" + NS + id), tray = el.querySelector(`.${NS}-tray`);
