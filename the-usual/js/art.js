@@ -302,15 +302,17 @@ window.ART = (() => {
   // The friend's order, as a little photo: the tea tin (or two, for a blend), and their cup with its toppings and the
   // chocolate on the saucer. done: { tea, cup, tops, treat } adds a tick by each part that is done.
   function photo(o) {
-    const cx = 134, cy = 104, k = 1.36, P = (x, y) => [cx + x * k, cy + y * k], d = o.done || {};
+    // a blend (two tins): the tins stand side by side on the left nearly as big as a single tin (.7 against .8, so their
+    // details can be made out on a phone: Jaime 2026-12-25), and the cup moves right and draws a little smaller to make room
+    const two = o.tins.length === 2, cx = two ? 151 : 134, cy = 104, k = two ? 1.14 : 1.36, P = (x, y) => [cx + x * k, cy + y * k], d = o.done || {};
     const [tx, ty] = P(-31, -12), [hx, hy] = P(40, -34), [ox, oy] = P(-24, -52);
-    const tins = o.tins.length === 2
-      ? `<g class="ph-tin" transform="translate(24 104) scale(.5)">${A.tinParts(o.tins[0])}</g><g class="ph-tin" transform="translate(54 104) scale(.5)">${A.tinParts(o.tins[1])}</g>`
+    const tins = two
+      ? `<g class="ph-tin" transform="translate(23.5 104) scale(.7)">${A.tinParts(o.tins[0])}</g><g class="ph-tin" transform="translate(67.5 104) scale(.7)">${A.tinParts(o.tins[1])}</g>`
       : `<g class="ph-tin" transform="translate(38 104) scale(.8)">${A.tinParts(o.tins[0])}</g>`;
     return `<svg class="photo-art" viewBox="0 0 213 116" aria-hidden="true"><rect x="0" y="0" width="213" height="116" rx="8" fill="#f8ecd0"/>` +
       `<path d="M0,94 H213 V108 C213,112.4 209.4,116 205,116 H8 C3.6,116 0,112.4 0,108 Z" fill="#e3c89a"/><path d="M0,94 H213" stroke="${O}" stroke-width="1.4" opacity=".5"/>` +
       `<g class="ph-tins">${tins}</g><g class="ph-china" transform="translate(${cx} ${cy}) scale(${k})">${china(o.cup, { ry: 9, tea: o.tea, tops: o.tops, treat: o.treat, big: 1, count: 1 })}</g>` +
-      (d.tea ? tick(o.tins.length === 2 ? 70 : 60, 36, 7.5) : "") + (d.tops ? tick(ox, oy, 7.5) : "") + (d.cup ? tick(hx + 6, hy - 6, 7.5) : "") +
+      (d.tea ? (two ? tick(45.5, 38, 7.5) : tick(60, 36, 7.5)) : "") + (d.tops ? tick(ox, oy, 7.5) : "") + (d.cup ? tick(hx + 6, hy - 6, 7.5) : "") +
       (d.treat ? tick(tx - 10, ty - 18, 7.5) : (d.cup && d.tops ? `<circle class="ph-ring" cx="${tx}" cy="${ty}" r="20" fill="none" stroke="#d9a521" stroke-width="2.4" stroke-dasharray="4 3"/>` : "")) + `</svg>`;
   }
 
