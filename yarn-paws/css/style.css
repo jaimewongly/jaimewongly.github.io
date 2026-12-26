@@ -41,9 +41,6 @@ button { font-family: inherit; }
 h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.05; white-space: nowrap; color: var(--pink); }
 .sub { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
 .hbtns { display: flex; gap: 6px; }
-button.icon { width: 40px; height: 40px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 18px; font-weight: 700; }
-button.icon svg { width: 22px; height: 22px; }
-button.icon.small { width: 34px; height: 34px; font-size: 22px; line-height: 1; }
 
 button {
   background: var(--btn); color: var(--outline); border: 2px solid var(--outline);
@@ -58,32 +55,12 @@ button.primary { background: var(--pink-soft); }
 button.pink { background: #ffe0ea; }
 button:disabled { opacity: .45; cursor: default; }
 
+/* the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27); two even pill
+   rows, the size above the difficulty, each button the same width */
 .pickers { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
-/* mode cards: three equal choices side by side; the picked one is filled pink with a tick */
-.modecards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-button.modecard {
-  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
-  border-radius: 14px; padding: 7px 10px 8px; text-align: left; background: var(--card);
-}
-.mc-name { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
-.mc-icon { font-size: 14px; line-height: 1; }
-.mc-desc { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-button.modecard[aria-checked="true"] { background: var(--pink); color: #fff; }
-button.modecard[aria-checked="true"] .mc-desc { color: #ffe6ef; }
-button.modecard[aria-checked="true"]::after {
-  content: var(--hi-check); position: absolute; top: 6px; right: 7px; width: 19px; height: 19px; border-radius: 50%;
-  background: #fff; color: var(--pink); font-size: 12px; font-weight: 700; display: grid; place-items: center;
-}
-/* option rows, each with a small label at the start */
-.optrow { display: flex; align-items: center; gap: 10px; }
-.optrow[hidden] { display: none; }
-.optlabel { width: 74px; flex: none; font-size: 13px; font-weight: 600; color: var(--muted); }
 .seg { display: flex; gap: 3px; padding: 3px; background: #fbeedb; border: 2px solid var(--btn-lip); border-radius: 999px; }
-.seg button { border: 0; box-shadow: none; background: transparent; padding: 6px 11px; font-size: 14.5px; }
+.seg button { flex: 1 1 0; border: 0; box-shadow: none; background: transparent; padding: 6px 4px; font-size: 14.5px; white-space: nowrap; }
 .seg button[aria-pressed="true"] { background: var(--butter); box-shadow: inset 0 0 0 2px var(--outline); }
-.levelbar { gap: 6px; }
-.levelbar .optlabel { margin-right: 4px; }
-.levelname { min-width: 150px; }
 
 .making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 17px; z-index: 1; }
 .making[hidden] { display: none; }
@@ -142,13 +119,6 @@ button.modecard[aria-checked="true"]::after {
 .howdots i { width: 9px; height: 9px; border-radius: 50%; background: #ead7c2; }
 .howdots i.on { background: var(--pink); }
 
-.levels { width: min(480px, 100%); }
-.levgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
-.levgrid button { padding: 8px 0; font-size: 15px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.levgrid button small { font-size: 11px; color: var(--muted); font-weight: 500; }
-.levgrid button.done { background: #e4f4d8; }
-.levgrid button.here { background: var(--butter); }
-.levgroup { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 6px 0 -2px; font-weight: 600; }
 
 /* the win surprise, Luigi the yarn burrito (made in js/burrito.js): along the bottom of the screen, never catching taps */
 .yarnwin { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 11; pointer-events: none; overflow: hidden; }
@@ -163,22 +133,11 @@ button.modecard[aria-checked="true"]::after {
   h1 { font-size: 23px; }
   .sub { font-size: 12px; }
   .logo { width: 40px; height: 40px; }
-  button.icon { width: 36px; height: 36px; }
-  .seg button { padding: 5px 8px; font-size: 13.5px; }
-  .optlabel { width: 60px; font-size: 12px; }
-  button.modecard { padding: 6px 8px 7px; border-radius: 12px; }
-  .mc-name { font-size: 14px; }
-  .mc-desc { font-size: 11px; }
-  button.modecard[aria-checked="true"]::after { width: 16px; height: 16px; font-size: 10px; top: 5px; right: 5px; }
+  .seg button { padding: 5px 2px; font-size: 13.5px; }
   .tools button { padding: 7px 12px; font-size: 14px; }
   .frame { padding: 7px; border-radius: 14px; }
   .boardwrap { width: calc(var(--bw, 340px) + 14px); height: calc(var(--bw, 340px) + 20px); }
   .status { max-width: calc(var(--bw, 340px) + 14px); }
-}
-
-/* the smallest phones: the cards are too narrow for the tick beside "Levels", so it sits on the card's corner */
-@media (max-width: 345px) {
-  button.modecard[aria-checked="true"]::after { top: -6px; right: -6px; box-shadow: 0 0 0 2px var(--outline); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -205,13 +164,7 @@ button.modecard[aria-checked="true"]::after {
   .pickers { max-width: 580px; gap: 9px; }
   button { font-size: 18px; padding: 10px 20px; }
   .tools button { min-height: 50px; }
-  button.icon.small { width: 42px; height: 42px; font-size: 26px; }
-  button.modecard { padding: 9px 12px 10px; }
-  .mc-name { font-size: 18.5px; }
-  .mc-desc { font-size: 14px; }
-  .optlabel { width: 90px; font-size: 15.5px; }
-  .seg button { padding: 8px 14px; font-size: 17px; }
-  .levelname { min-width: 190px; }
+  .seg button { padding: 8px 6px; font-size: 17px; }
   .status { font-size: 16.5px; }
   .timer { font-size: 21px; }
   .hint { font-size: 15.5px; }
@@ -237,6 +190,6 @@ html body {
 
 /* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
    edge, so each is about 40px to tap */
-.seg button, .levelbar button, .tools button { position: relative; }
+.seg button, .tools button { position: relative; }
 .seg button::after { content: ""; position: absolute; inset: -7px -1px; }
-.levelbar button::after, .tools button::after { content: ""; position: absolute; inset: -3px; }
+.tools button::after { content: ""; position: absolute; inset: -3px; }

@@ -4,7 +4,6 @@
   const E = YarnEngine;
   const SIZES = [5, 6, 7, 8, 9, 10], DIFFS = ['easy', 'medium', 'hard'];
   const DIFF_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
-  const DAILY = { n: 8, diff: 'medium' };
   const KEY = 'yarn-paws.v1';
   const V = '20261220';
 
@@ -13,12 +12,20 @@
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
   const obj = (o) => o && typeof o === 'object' && !Array.isArray(o);   // a damaged save never stops the game
   if (!obj(S)) S = {};
-  S.settings = Object.assign({ mode: 'levels', size: 7, diff: 'easy', level: 0, marks: true, shapes: false, sound: true, seenHow: false }, obj(S.settings) ? S.settings : {});
-  if (!['levels', 'endless', 'daily'].includes(S.settings.mode)) S.settings.mode = 'levels';
+  S.settings = Object.assign({ size: 7, diff: 'easy', marks: true, shapes: false, sound: true, seenHow: false }, obj(S.settings) ? S.settings : {});
   if (!SIZES.includes(S.settings.size)) S.settings.size = 7;
   if (!DIFFS.includes(S.settings.diff)) S.settings.diff = 'easy';
-  for (const k of ['best', 'games', 'levels', 'endless']) if (!obj(S[k])) S[k] = {};
-  if (S.daily != null && !obj(S.daily)) S.daily = {};
+  for (const k of ['best', 'games', 'endless']) if (!obj(S[k])) S[k] = {};
+  // endless only now (Jaime, 2026-12-27: no levels or daily in games that make their own puzzles): an old save's
+  // level and daily progress is let go quietly; its endless boards, best times and counts stay
+  {
+    let old = false;
+    for (const k of ['mode', 'level']) if (k in S.settings) { delete S.settings[k]; old = true; }
+    for (const k of ['levels', 'daily']) if (k in S) { delete S[k]; old = true; }
+    for (const o of [S.games, S.best]) for (const k of Object.keys(o)) if (k[0] !== 'E') { delete o[k]; old = true; }
+    if (S.owed && !(obj(S.owed) && typeof S.owed.key === 'string' && S.owed.key[0] === 'E')) { S.owed = null; old = true; }
+    if (old) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } }
+  }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.settings.sound);
 
@@ -55,13 +62,9 @@
   const cv = $('board');
   board = new YarnBoard(cv, { shapes: S.settings.shapes });
 
-  const mode = () => S.settings.mode;
-  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  // no days-in-a-row count any more (Jaime): an old save's count is dropped quietly
-  if (S.daily && typeof S.daily === 'object' && ('streak' in S.daily || 'last' in S.daily)) { delete S.daily.streak; delete S.daily.last; save(); }
   const base = () => S.settings.size + '-' + S.settings.diff;
 
-  /* ---------- Endless and Daily: fresh puzzles from a Web Worker, one made ahead for each board ---------- */
+  /* ---------- fresh puzzles from a Web Worker, one made ahead for each board ---------- */
   const ready = {}, asked = {};
   let worker = null, wid = 0, waiting = null;
   const wanted = {};
@@ -72,7 +75,7 @@
     }
     return worker;
   }
-  // b names the board ("7-easy", or "daily-2026-12-20"); n, diff and seed say what to make
+  // b names the board ("7-easy"); n, diff and seed say what to make
   function ask(b, n, diff, seed) {
     if (ready[b] || asked[b]) return;
     if (n == null) { const [a, d] = b.split('-'); n = +a; diff = d; }
@@ -87,47 +90,22 @@
     ready[b] = { p: d.puzzle, s: d.solution };
     if (waiting === b) { waiting = null; start(true); }
   }
-  function take(b) { const q = ready[b]; ready[b] = null; if (!b.startsWith('daily')) ask(b); return q; }
+  function take(b) { const q = ready[b]; ready[b] = null; ask(b); return q; }
 
   function start(fresh) {
     closeWin(); SND.stopWin();
     // each start decides for itself whether it waits for a puzzle: one asked for by an earlier pick (a mode or
     // size left while it was being made) mustn't restart the game when it arrives, or stop it being saved
     waiting = null;
-    let g, n;
-    if (mode() === 'levels') {
-      waiting = null; loading(false);
-      const idx = Math.max(0, Math.min(LEVELS.length - 1, S.settings.level | 0));
-      S.settings.level = idx;
-      const L = LEVELS[idx];
-      key = 'L' + idx; n = L.n;
-      g = S.games[key];
-      if (fresh || !g || (g.solved && !owedHere()) || g.p !== L.p) g = S.games[key] = { p: L.p, s: L.s, n, paths: null, ms: 0, solved: false, hints: 0 };
-    } else if (mode() === 'daily') {
-      const day = today();
-      key = 'D' + day; n = DAILY.n;
-      g = S.games[key];
-      if (!g) {
-        const b = 'daily-' + day;
-        const q = ready[b];
-        // the same seed for everyone on the same day, so it's the same puzzle
-        if (!q) { waiting = b; ask(b, DAILY.n, DAILY.diff, hashStr('yarn-paws ' + day)); loading(true); return; }
-        ready[b] = null;
-        g = S.games[key] = { p: q.p, s: q.s, n, paths: null, ms: 0, solved: false, hints: 0 };
-      }
-      // tidy away older days
-      for (const k of Object.keys(S.games)) if (k[0] === 'D' && k !== key) delete S.games[k];
-    } else {
-      const b = base();
-      key = 'E' + b; n = S.settings.size;
-      g = S.games[key];
-      const okSaved = g && (!g.solved || owedHere()) && typeof g.p === 'string' && g.p.length === n * n;
-      if (fresh || !okSaved) {
-        const q = ready[b] ? take(b) : null;
-        if (!q) { waiting = b; ask(b); loading(true); return; }
-        g = S.games[key] = { p: q.p, s: q.s, n, paths: null, ms: 0, solved: false, hints: 0 };
-      } else ask(b);   // have the next one ready
-    }
+    const b = base(), n = S.settings.size;
+    key = 'E' + b;
+    let g = S.games[key];
+    const okSaved = g && (!g.solved || owedHere()) && typeof g.p === 'string' && g.p.length === n * n;
+    if (fresh || !okSaved) {
+      const q = ready[b] ? take(b) : null;
+      if (!q) { waiting = b; ask(b); loading(true); return; }
+      g = S.games[key] = { p: q.p, s: q.s, n, paths: null, ms: 0, solved: false, hints: 0 };
+    } else ask(b);   // have the next one ready
     loading(false);
     game = g;
     p = makePuzzle(n, g.p, g.s);
@@ -197,75 +175,20 @@
   let rsz;
   window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(layout, 120); });
 
-  /* ---------- top bar ---------- */
-  const MODES = [
-    ['levels', HOUSE_ICONS.svg('levels'), 'Levels', LEVELS.length + ' puzzles'],
-    ['endless', HOUSE_ICONS.svg('endless'), 'Endless', 'New every time'],
-    ['daily', HOUSE_ICONS.svg('daily'), 'Daily', "Today's puzzle"],
-  ];
+  /* ---------- top bar: just the size and the difficulty (endless only, like Little Constellations) ---------- */
   function renderPickers() {
-    const m = mode();
-    // mode cards: three equal choices; the board below switches to that mode's puzzle
-    $('modes').innerHTML = MODES.map(([k, icon, t, d]) => `<button class="modecard" role="radio" data-mode="${k}" aria-checked="${k === m}" tabindex="${k === m ? 0 : -1}"><span class="mc-name"><span class="mc-icon" aria-hidden="true">${icon}</span>${t}</span><span class="mc-desc">${d}</span></button>`).join('');
-    $('sizeRow').hidden = $('diffRow').hidden = m !== 'endless';
-    $('levelbar').hidden = m !== 'levels';
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
     $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
-    if (m === 'levels') {
-      const i = S.settings.level, L = LEVELS[i];
-      $('levelName').innerHTML = `Level ${i + 1} · ${L.n}×${L.n} ${DIFF_NAME[L.d]}${S.levels[i] ? ' ' + HOUSE_ICONS.svg('check') : ''}`;
-      $('prevLevel').disabled = i === 0; $('nextLevel').disabled = i === LEVELS.length - 1;
-    }
-    // before a level is solved, the button only skips it, so say so
-    $('newBtn').textContent = m === 'levels' ? (S.levels[S.settings.level] || (game && game.solved) ? 'Next level' : 'Skip ›') : 'New puzzle';
-    $('newBtn').hidden = m === 'daily';
   }
-  function pickMode(k) { if (k === mode()) return; persist(); S.settings.mode = k; start(false); }
-  $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickMode(b.dataset.mode); });
-  // arrow keys move between the cards, like any radio group
-  $('modes').addEventListener('keydown', (e) => {
-    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
-    e.preventDefault();
-    const i = MODES.findIndex(([k]) => k === mode()), k = MODES[(i + d + MODES.length) % MODES.length][0];
-    pickMode(k); const b = $('modes').querySelector(`[data-mode="${k}"]`); if (b) b.focus();
-  });
   $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.size = +b.dataset.size; start(false); });
   $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; persist(); S.settings.diff = b.dataset.diff; start(false); });
-  $('prevLevel').addEventListener('click', () => goLevel(S.settings.level - 1));
-  $('nextLevel').addEventListener('click', () => goLevel(S.settings.level + 1));
-  function goLevel(i) { if (i < 0 || i >= LEVELS.length) return; persist(); S.settings.level = i; start(false); }
-
-  // the levels list
-  $('levelName').addEventListener('click', openLevels);
-  function openLevels() {
-    let html = '', last = '';
-    LEVELS.forEach((L, i) => {
-      const grp = L.n + '×' + L.n;
-      if (grp !== last) { html += `<div class="levgroup">${grp}</div>`; last = grp; }
-      const done = S.levels[i];
-      html += `<button data-l="${i}" class="${done ? 'done' : ''}${i === S.settings.level ? ' here' : ''}">${done ? HOUSE_ICONS.svg('check') + ' ' : ''}${i + 1}<small>${DIFF_NAME[L.d]}</small></button>`;
-    });
-    $('levGrid').innerHTML = html;
-    $('levels').hidden = false;
-    const here = $('levGrid').querySelector('.here'); if (here) here.focus();
-  }
-  $('levGrid').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('levels').hidden = true; goLevel(+b.dataset.l); });
-  $('levClose').addEventListener('click', () => { $('levels').hidden = true; });
-  $('levels').addEventListener('click', (e) => { if (e.target.id === 'levels') $('levels').hidden = true; });
 
   const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function refresh() {
     if (!p || waiting) return;
     $('timer').textContent = fmt(elapsed);
-    if (mode() === 'daily') {
-      // "Daily 20 Dec · best 1:12"
-      const d = S.daily || {}, [y, mo, da] = today().split('-').map(Number);
-      const date = da + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[mo - 1];
-      $('best').textContent = 'Daily ' + date + (d.best ? ' · best ' + fmt(d.best) : '');
-    } else {
-      const extra = mode() === 'endless' ? (S.best[key] ? ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1)) : '';
-      $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + extra;
-    }
+    const extra = (S.best[key] ? ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1));
+    $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + extra;
     let happy = 0; for (let c = 0; c < p.K; c++) if (board.connected(c)) happy++;
     const bare = bareSquares().length;
     $('left').textContent = game.solved ? 'Every kitten is happy!' : `${happy} of ${p.K} kittens happy` + (happy === p.K && bare ? ` · ${bare} bare` : '');
@@ -298,7 +221,7 @@
   function tip(happy, bare) {
     let t;
     const drawn = board.paths.some((P) => P.length > 1);
-    if (game.solved) t = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Lovely! Every kitten is happy. Next level is ready when you are.' : 'Lovely! You finished every level. Endless never runs out.') : mode() === 'daily' ? 'Lovely! Come back tomorrow for a new Daily puzzle.' : 'Lovely! Every kitten is happy. New puzzle spins another.';
+    if (game.solved) t = 'Lovely! Every kitten is happy. New puzzle spins another.';
     else if (!drawn) t = 'Drag from a kitten to its yarn ball · drag back to rewind · tap a yarn to roll it up';
     else if (happy === p.K && bare) t = `Every kitten has their yarn! Now reroute one through the ${bare === 1 ? 'bare square' : bare + ' bare squares'}.`;
     else if (board.marks && board.marks.size) t = 'The glowing squares are boxed in: no yarn can reach them that way. Try another route.';
@@ -329,7 +252,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) hinted = false; });
 
   /* ---------- timer ---------- */
-  const running = () => !locked && !waiting && game && !game.solved && !document.hidden && $('how').hidden && $('settings').hidden && $('levels').hidden;
+  const running = () => !locked && !waiting && game && !game.solved && !document.hidden && $('how').hidden && $('settings').hidden;
   setInterval(() => {
     const now = performance.now();
     if (running() && lastTick) elapsed += now - lastTick;
@@ -537,7 +460,7 @@
   });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && $('how').hidden) { e.preventDefault(); $('undoBtn').click(); }
-    if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('levels').hidden) $('levels').hidden = true; else if (!$('win').hidden) closeWin(); }
+    if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
   });
 
   /* ---------- buttons ---------- */
@@ -557,8 +480,7 @@
   });
   $('newBtn').addEventListener('click', () => {
     persist();
-    if (mode() === 'levels') { if (S.settings.level < LEVELS.length - 1) goLevel(S.settings.level + 1); else start(true); }
-    else start(true);
+    start(true);
   });
 
   // Luigi's hint: one whole yarn put in the right place
@@ -603,12 +525,7 @@
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     S.owed = { key, ms, isBest, prevBest };   // the card is owed until it shows (a reload mid-cheer brings it back)
-    if (mode() === 'endless') S.endless[base()] = (S.endless[base()] || 0) + 1;
-    if (mode() === 'levels') S.levels[S.settings.level] = Math.min(S.levels[S.settings.level] || 1e12, ms);
-    if (mode() === 'daily') {
-      const d = S.daily = S.daily || {};
-      d.best = Math.min(d.best || 1e12, ms);
-    }
+    S.endless[base()] = (S.endless[base()] || 0) + 1;
     board.marks = null;
     persist(); refresh(); renderPickers();
     // every kitten cheers in turn along the board and hearts float up, to the win sound
@@ -636,13 +553,11 @@
     later(cardAt, card);
   }
   function showWin(ms, isBest, prevBest) {
-    // How to play, Settings or the levels list opened during the cheer: the card waits for it to close
-    if (!$('how').hidden || !$('settings').hidden || !$('levels').hidden) { later(300, () => showWin(ms, isBest, prevBest)); return; }
+    // How to play or Settings opened during the cheer: the card waits for it to close
+    if (!$('how').hidden || !$('settings').hidden) { later(300, () => showWin(ms, isBest, prevBest)); return; }
     $('winLuigi').innerHTML = MASCOTS.build(MASCOTS.A.luigi, 'tada', { mood: 'happy', vb: '-12 -4 224 256' });
-    const where = mode() === 'levels' ? `Level ${S.settings.level + 1} · ` : mode() === 'daily' ? 'Daily puzzle · ' : '';
-    $('winInfo').textContent = `${where}${p.n}×${p.n}${mode() === 'endless' ? ' · ' + DIFF_NAME[S.settings.diff] + ' · Endless ' + S.endless[base()] : ''} · ${fmt(ms)}${hints ? ' · ' + hints + (hints === 1 ? ' hint' : ' hints') : ''}`;
+    $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · Endless ${S.endless[base()]} · ${fmt(ms)}${hints ? ' · ' + hints + (hints === 1 ? ' hint' : ' hints') : ''}`;
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time on this one!') : 'Best ' + fmt(prevBest);
-    $('winNext').textContent = mode() === 'levels' ? (S.settings.level < LEVELS.length - 1 ? 'Next level' : 'Play again') : mode() === 'daily' ? 'Try Endless' : 'Next puzzle';
     $('win').hidden = false;
     if (S.owed) { S.owed = null; save(); }
     SND.buzz('success');   // the end of the win: the card settles
@@ -652,8 +567,7 @@
   $('winAdmire').addEventListener('click', closeWin);
   $('winNext').addEventListener('click', () => {
     closeWin();
-    if (mode() === 'daily') { S.settings.mode = 'endless'; start(false); }
-    else $('newBtn').click();
+    $('newBtn').click();
   });
   $('win').addEventListener('click', (e) => { if (e.target.id === 'win') closeWin(); });
 

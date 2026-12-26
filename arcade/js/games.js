@@ -466,10 +466,9 @@ window.ARCADE_GAMES = [
     read(s) {
       const d = s.json("yarn-paws.v1") || {};
       const n = +d.wins || 0;
-      const lv = s.size(d.levels);
-      const times = s.vals(d.best).filter((t) => t > 0);
+      const times = s.vals(d.best).filter((t) => t > 0);   // endless only since 2026-12-27 (no Levels count)
       return {
-        stats: [n && `🧶 ${n} board${n === 1 ? "" : "s"} filled`, lv && `Levels ${lv}/60`, !lv && times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        stats: [n && `🧶 ${n} board${n === 1 ? "" : "s"} filled`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
         // in progress = an unsolved board with at least one yarn drawn
         cont: s.vals(d.games).some((g) => g && g.solved === false && Array.isArray(g.paths) && g.paths.some((a) => Array.isArray(a) && a.length > 1)),
       };
