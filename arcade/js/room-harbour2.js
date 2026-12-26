@@ -834,7 +834,8 @@
       `<rect x="272" y="246" width="116" height="10" rx="1" fill="${WOODR.l}" ${S(1.6)}/><rect x="274" y="256" width="112" height="64" fill="${WOODR.c}" ${S(1.8)}/>` +
       `<rect x="280" y="262" width="48" height="52" fill="${WOODR.d}" ${S(1.3)}/><rect x="332" y="262" width="48" height="52" fill="${WOODR.d}" ${S(1.3)}/><circle cx="324" cy="288" r="2.6" fill="#c9a050"/><circle cx="336" cy="288" r="2.6" fill="#c9a050"/>` +
       `<rect x="356" y="257" width="28" height="62" fill="#3a2a1a" opacity=".14"/>`;
-    s += fernR(262, 420, 1);
+    // the fern by the tank: the house prop (house/js/props.js) when it has loaded, else the room's own
+    s += window.HOUSE_PROPS ? shadowE(262, 421, 18, 3.6, .18) + window.HOUSE_PROPS.svg("fern-pot", { x: 262, y: 420, size: 44 }) : fernR(262, 420, 1);
 
     // the rug in front of the seat
     s += `<g data-slot="rug" data-hop="rug">${rug(rg, 178, 470)}</g>`;
