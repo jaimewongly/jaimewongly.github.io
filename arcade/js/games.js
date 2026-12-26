@@ -659,7 +659,9 @@ window.ARCADE_GAMES = [
   { id: "masyu", name: "Breezy Blimp", url: "/masyu/", img: "img/masyu.jpg", blurb: "Fly one loop through every cloud.", color: "#b9daf3", tags: ["puzzle"],
     read: (s) => (s.json("masyu-v1"), { stats: [] }) },
   { id: "slitherlink", name: "Choo-Choo Circuit", url: "/slitherlink/", img: "img/slitherlink.jpg", blurb: "Lay one loop of track around the numbers.", color: "#b5e3d3", tags: ["puzzle"],
-    read: (s) => { const d = s.json("slitherlink:v1"), n = d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0; return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
+    // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
+    read: (s) => { const d = s.json("slitherlink:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
+      return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
   { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#b8e3a0", tags: ["action"],
     read: (s) => { const d = s.json("crossroads:v1"), b = d && d.bests ? Math.max(0, ...s.vals(d.bests).filter((x) => typeof x === "number")) : 0; return { stats: [b && `Best ${b}`] }; } },
   { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into one-eyed monsters that match when spun round.", color: "#d9cdf0", tags: ["puzzle"],
