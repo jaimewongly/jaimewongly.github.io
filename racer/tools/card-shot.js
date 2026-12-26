@@ -1,6 +1,6 @@
 // Toot Toot Rally card pictures (racer/tools/card_shots.py drives this): puts the camera at one spot of one track with
 // nobody else on the road and the player's own kart hidden, ready for a screenshot. CARD_SHOT(id, frac, x, opts)
-// frac: how far round the lap (0..1 of the track's pieces), x: across the road (-1..1), opts.raise: camera a bit higher.
+// frac: how far round the lap (0..1 of the track's pieces), x: across the road (-1..1), o.raise: the camera this many times higher than the driver's.
 window.CARD_SHOT = (id, frac, x, o) => {
   o = o || {};
   const R = window.__racer;
@@ -21,6 +21,7 @@ window.CARD_SHOT = (id, frac, x, o) => {
     R.steps(1);
   }
   p.z = z; p.d = d; p.x = x; p.boostT = 0; p.drift.on = false; p.hit = null; p.word = null;
-  R.steps(0);
+  const camH = R.K.camH; if (o.raise) R.K.camH = camH * o.raise;   // a higher camera for this one picture (the road a little below)
+  try { R.steps(0); } finally { R.K.camH = camH; }
   return { id, N: T.N, seg: Math.floor(z / SEG), state: R.state };
 };
