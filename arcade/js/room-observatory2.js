@@ -89,7 +89,10 @@
 
   // a shelf: its top surface (lit), its front edge, iron brackets and the dim under it
   function shelfPlank(o, x, y, w) {
-    return `<path d="M${x + 14},${y + 8} V${y + 24} H${x + 30} M${x + w - 14},${y + 8} V${y + 24} H${x + w - 30}" fill="none" stroke="#4a4a48" stroke-width="2.6" stroke-linejoin="round"/>` +
+    const br = (bx, d) => `<path d="M${bx},${y + 8} V${y + 28} M${bx},${y + 8.6} H${bx + d * 18}" fill="none" stroke="#4a4a48" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M${bx},${y + 25} C${bx + d * 4},${y + 17} ${bx + d * 10},${y + 11} ${bx + d * 16},${y + 9.5}" fill="none" stroke="#4a4a48" stroke-width="2" stroke-linecap="round"/><path d="M${bx + d * 7},${y + 15.5} c${d * -3},-1 ${d * -3},-5 0,-5" fill="none" stroke="#4a4a48" stroke-width="1.4" stroke-linecap="round"/>` +
+      `<circle cx="${bx}" cy="${y + 14}" r="1.1" fill="#8d98a2"/><circle cx="${bx}" cy="${y + 23}" r="1.1" fill="#8d98a2"/>`;
+    return br(x + 14, 1) + br(x + w - 14, -1) +
       dimP(`M${x},${y + 8} H${x + w} L${x + w - 4},${y + 16} H${x + 4}Z`, .14) +
       `<path d="M${x + 3},${y - 5} H${x + w - 3} L${x + w},${y} H${x}Z" fill="${o.l}" ${S(1.5)}/><rect x="${x}" y="${y}" width="${w}" height="8" rx="1" fill="${o.c}" ${S(1.7)}/><path d="M${x + 2},${y + 6} H${x + w - 2}" stroke="${o.d}" stroke-width="1.6"/>`;
   }
@@ -175,6 +178,61 @@
     return s + `<rect x="${x}" y="${y}" width="${w}" height="16" fill="#3a2a1a" opacity=".12"/>`;
   }
   // a kilim rug in perspective: a border, a field and a stepped medallion; c = { border, field, mid, edge }
+  // a recipe card pinned up by its corner: a red header with a little whisk, a drawn cupcake, two lines of handwriting;
+  // (x, y) its top-left, k its size (1 = 27 wide)
+  const recipeCard = (x, y, k = 1) => `<g transform="translate(${f1(x - 155 * k)} ${f1(y - 186 * k)}) scale(${k})">` + `<g transform="rotate(-4 168 204)"><path d="M155,186 H182 V222 L178,225 H155Z" fill="#f5ecd6" ${S(1.4)}/><path d="M182,222 L178,225 V222Z" fill="#d6c8a6" ${S(.9)}/>` +
+      `<rect x="155" y="186" width="27" height="8" fill="#b85a4a" ${S(1.1)}/><path d="M164,188 V192.5 M162.2,188.6 C162.2,187 165.8,187 165.8,188.6 C165.8,191 164,191.6 164,191.6 C164,191.6 162.2,191 162.2,188.6Z" fill="none" stroke="#f5ecd6" stroke-width=".9"/><path d="M168,190 H178" stroke="#f5ecd6" stroke-width="1.3" stroke-linecap="round"/>` +
+      `<path d="M159,206 L160.4,212 H165.6 L167,206Z" fill="#c98478" stroke="#8a5a3a" stroke-width=".9"/><path d="M158.6,206 C158,201 161,199.6 163,200.4 C165,199.6 168,201 167.4,206Z" fill="#efe4cc" stroke="#8a5a3a" stroke-width=".9"/><circle cx="163" cy="199.2" r="1.2" fill="#d9574a"/>` +
+      `<path d="M170,201 q2,-1.6 4,0 t4,0 M170,206 q2,-1.6 4,0 t3,0 M158,216.5 q2.5,-1.6 5,0 t5,0 t5,0 t4,0" fill="none" stroke="#8a7a62" stroke-width="1" stroke-linecap="round"/></g>` +
+      `<circle cx="157.6" cy="187.6" r="2.2" fill="#d9574a" ${S(.9)}/>` + `</g>`;
+  // ---------- window views (REFINED.md "Window views"): layered hills, real trees with trunks, grounded houses ----------
+  // a foliage mass with a scalloped edge (never a plain circle)
+  function lobe(cx, cy, rx, ry, fill, seed = 1, n = 11, extra = "") {
+    const pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 - Math.PI / 2, w = 1 + .1 * Math.sin(i * 2.7 + seed * 1.9) + .05 * Math.cos(i * 5.1 + seed); pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w * (Math.sin(a) > .5 ? .84 : 1)]); }
+    let d = `M${f1(pts[0][0])},${f1(pts[0][1])}`;
+    for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; d += ` Q${f1(mx + (mx - cx) * .2)},${f1(my + (my - cy) * .2)} ${f1(q[0])},${f1(q[1])}`; }
+    return `<path d="${d}Z" fill="${fill}"${extra}/>`;
+  }
+  // a tree standing on the ground at (x, y), h tall: a tapered, forked trunk and a crown of layered masses in four tones
+  // (dark at the back and underneath, light where the sun catches the top), a few leaf strokes, its shadow on the grass
+  const TREE_T = ["#3f6338", "#4f7a45", "#6e9a52", "#97b872"];
+  function viewTree(x, y, h, seed = 1, T = TREE_T, trunk = "#6a4630", lw = 1) {
+    const cw = h * .36, cy = y - h * .64;
+    let s = `<ellipse cx="${f1(x + h * .06)}" cy="${f1(y)}" rx="${f1(cw * .8)}" ry="${f1(Math.max(1, h * .045))}" fill="#3a2a1a" opacity=".16"/>`;
+    s += `<path d="M${f1(x - h * .055)},${f1(y)} C${f1(x - h * .03)},${f1(y - h * .2)} ${f1(x - h * .03)},${f1(y - h * .34)} ${f1(x - h * .02)},${f1(y - h * .5)} H${f1(x + h * .025)} C${f1(x + h * .03)},${f1(y - h * .34)} ${f1(x + h * .035)},${f1(y - h * .2)} ${f1(x + h * .06)},${f1(y)}Z" fill="${trunk}" stroke="${INK}" stroke-width="${lw}"/>` +
+      `<path d="M${f1(x)},${f1(y - h * .38)} L${f1(x - h * .13)},${f1(y - h * .56)} M${f1(x + h * .01)},${f1(y - h * .42)} L${f1(x + h * .12)},${f1(y - h * .6)}" stroke="${trunk}" stroke-width="${f1(Math.max(1, h * .03))}" stroke-linecap="round"/>`;
+    s += lobe(x + cw * .08, cy + h * .02, cw * 1.02, h * .3, T[0], seed, 13, ` stroke="${INK}" stroke-width="${lw}"`) +
+      lobe(x - cw * .32, cy + h * .02, cw * .62, h * .2, T[1], seed + 1, 10) + lobe(x + cw * .36, cy - h * .04, cw * .58, h * .2, T[1], seed + 2, 10) +
+      lobe(x - cw * .08, cy - h * .12, cw * .62, h * .17, T[2], seed + 3, 10) + lobe(x - cw * .3, cy - h * .17, cw * .3, h * .09, T[3], seed + 4, 8);
+    for (let i = 0; i < 4; i++) { const a = i * 2.4 + seed, lx = x + Math.cos(a) * cw * .55, ly = cy + h * .06 + Math.sin(a) * h * .1;
+      s += `<path d="M${f1(lx)},${f1(ly)} q${f1(cw * .12)},${f1(-h * .04)} ${f1(cw * .24)},${f1(-h * .01)}" fill="none" stroke="${T[0]}" stroke-width="${f1(Math.max(.8, h * .022))}" stroke-linecap="round"/>`; }
+    return s;
+  }
+  // a little house on the ground at (x, y): walls with a shade side, a pitched roof with its eave, a door and a window
+  function viewHouse(x, y, w, wall, roof, k = 1) {
+    const h = w * .72, rh = w * .5, l = x - w / 2, r = x + w / 2;
+    return `<path d="M${f1(l)},${f1(y)} V${f1(y - h)} L${f1(x)},${f1(y - h - rh)} L${f1(r)},${f1(y - h)} V${f1(y)}Z" fill="${wall}" stroke="${INK}" stroke-width="${k}"/>` +
+      `<path d="M${f1(x + w * .18)},${f1(y)} V${f1(y - h)} L${f1(r)},${f1(y - h)} V${f1(y)}Z" fill="#3a2a1a" opacity=".12"/>` +
+      `<path d="M${f1(l - w * .12)},${f1(y - h + 1)} L${f1(x)},${f1(y - h - rh - 1)} L${f1(r + w * .12)},${f1(y - h + 1)}" fill="none" stroke="${INK}" stroke-width="${f1(w * .2)}" stroke-linecap="round" stroke-linejoin="round"/><path d="M${f1(l - w * .12)},${f1(y - h + 1)} L${f1(x)},${f1(y - h - rh - 1)} L${f1(r + w * .12)},${f1(y - h + 1)}" fill="none" stroke="${roof}" stroke-width="${f1(w * .14)}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<rect x="${f1(x - w * .32)}" y="${f1(y - h * .62)}" width="${f1(w * .22)}" height="${f1(w * .2)}" fill="#e8d9a8" stroke="${INK}" stroke-width="${f1(k * .8)}"/><path d="M${f1(x - w * .21)},${f1(y - h * .62)} V${f1(y - h * .62 + w * .2)}" stroke="${INK}" stroke-width="${f1(k * .6)}"/>` +
+      `<path d="M${f1(x + w * .04)},${f1(y)} V${f1(y - h * .5)} H${f1(x + w * .26)} V${f1(y)}" fill="#8a5a3a" stroke="${INK}" stroke-width="${f1(k * .8)}"/>` +
+      `<path d="M${f1(l - 1)},${f1(y)} H${f1(r + 1)}" stroke="#4f7a45" stroke-width="${f1(k * 1.6)}" stroke-linecap="round"/>`;
+  }
+  // the town seen from a window, filling the box x, y, w, h (the sky drawn first by the caller): far hills with a row of
+  // little trees, a field hill with furrows and a hedgerow, the near hill with two cottages and a tree on it
+  function townView(x, y, w, h, seed = 1) {
+    const X = (u) => f1(x + u * w), Y = (v) => f1(y + v * h), k = Math.max(.7, w / 110);
+    let s = `<path d="M${X(0)},${Y(.56)} C${X(.18)},${Y(.46)} ${X(.36)},${Y(.48)} ${X(.52)},${Y(.53)} C${X(.68)},${Y(.45)} ${X(.86)},${Y(.45)} ${X(1)},${Y(.5)} V${Y(1)} H${X(0)}Z" fill="#b9cdb0"/>`;
+    [[.16, .5], [.24, .49], [.74, .48], [.84, .475], [.92, .485]].forEach(([u, v], i) => { s += viewTree(x + u * w, y + v * h, h * .12, seed + i, ["#86a57c", "#93b088", "#a3bd96", "#b5cba6"], "#8a7a62", .6 * k); });
+    s += `<path d="M${X(0)},${Y(.66)} C${X(.2)},${Y(.58)} ${X(.42)},${Y(.6)} ${X(.6)},${Y(.65)} C${X(.74)},${Y(.6)} ${X(.88)},${Y(.6)} ${X(1)},${Y(.62)} V${Y(1)} H${X(0)}Z" fill="#a3c08f"/>`;
+    for (let i = 1; i <= 4; i++) s += `<path d="M${X(0)},${Y(.66 + i * .04)} C${X(.25)},${Y(.6 + i * .045)} ${X(.5)},${Y(.63 + i * .04)} ${X(1)},${Y(.62 + i * .042)}" fill="none" stroke="#c0d6a6" stroke-width="${f1(k)}" opacity=".7"/>`;
+    for (let i = 0; i < 9; i++) { const u = .02 + i * .12, v = .655 - .04 * Math.sin(u * 3.2); s += lobe(x + u * w, y + v * h, w * .045, h * .022, i % 2 ? "#6e9a52" : "#5d8a50", seed + i, 8); }
+    s += `<path d="M${X(0)},${Y(.82)} C${X(.2)},${Y(.76)} ${X(.42)},${Y(.77)} ${X(.6)},${Y(.8)} C${X(.76)},${Y(.75)} ${X(.9)},${Y(.76)} ${X(1)},${Y(.78)} V${Y(1)} H${X(0)}Z" fill="#7fa865"/>` +
+      `<path d="M${X(.08)},${Y(1)} C${X(.2)},${Y(.92)} ${X(.36)},${Y(.86)} ${X(.5)},${Y(.8)}" fill="none" stroke="#d8c8a0" stroke-width="${f1(3 * k)}" stroke-linecap="round"/>`;
+    s += viewHouse(x + w * .22, y + h * .9, w * .2, "#e6d8b8", "#7c8791", k) + viewHouse(x + w * .76, y + h * .88, w * .24, "#efe4cc", "#b87048", k);
+    s += viewTree(x + w * .41, y + h * .86, h * .3, seed + 7, TREE_T, "#6a4630", k);
+    return s;
+  }
   // ---------- refined woven rugs: the shared COZY_ROOMS.refined.rug (rooms-base rooms11) ----------
   // rugW(o, cx, cy, wFar, wNear, h): o = { style: kilim | persian | runner, depth, bw, n, motif, pal }
   const rugW = (o, cx, cy, wf, wn, h) => RF.rug(Object.assign({}, o, { cx, cy, wFar: wf, wNear: wn, h }));
@@ -243,7 +301,8 @@
     const ln = f.ln.map(([a, b]) => `<path d="M${f.st[a][0]},${f.st[a][1]} L${f.st[b][0]},${f.st[b][1]}" stroke="${st.line}" stroke-width="${(1.3 / k).toFixed(2)}" stroke-linecap="round" opacity=".8"/>`).join("");
     const stars = f.st.map(([x, y], i) => {
       const size = i === 0 ? 2 : hash(i, f.st.length) > .62 ? 2 : hash(i + 9, f.st.length) > .45 ? 1 : 0, r = [3.6, 5, 7][size] / Math.sqrt(k), q = Math.sqrt(k);
-      const halo = `<circle cx="${x}" cy="${y}" r="${f1(r * 1.8)}" fill="${st.star}" opacity=".16"/>`;
+      // a faint four-point twinkle behind each star (long thin rays, never a round halo)
+      const R2 = r * 2.4, w2 = r * .16, halo = `<path d="M${x},${f1(y - R2)} L${f1(x + w2)},${f1(y - w2)} L${f1(x + R2)},${y} L${f1(x + w2)},${f1(y + w2)} L${x},${f1(y + R2)} L${f1(x - w2)},${f1(y + w2)} L${f1(x - R2)},${y} L${f1(x - w2)},${f1(y - w2)}Z" fill="${st.star}" opacity=".3"/>`;
       const shape = size === 0
         ? `<path d="M${x},${f1(y - r * 1.3)} Q${x},${y} ${f1(x + r * 1.3)},${y} Q${x},${y} ${x},${f1(y + r * 1.3)} Q${x},${y} ${f1(x - r * 1.3)},${y} Q${x},${y} ${x},${f1(y - r * 1.3)}Z" fill="${st.star}" stroke="${INK}" stroke-width="${f1(1 / q)}" stroke-linejoin="round"/>`
         : `<path d="${star(x, y, r, r * .46)}" fill="${st.star}" stroke="${INK}" stroke-width="${f1(1.2 / q)}" stroke-linejoin="round"/>`;
@@ -256,7 +315,9 @@
     let s = `<path d="M0,180 C120,166 270,166 390,180 V300 H0Z" fill="${dm.far}" opacity=".08"/><path d="M0,228 C120,218 270,218 390,228 V300 H0Z" fill="${dm.far}" opacity=".08"/>`;
     s += `<path d="M-20,250 C60,180 150,120 250,70 C300,46 350,30 410,22 L410,74 C350,84 300,102 252,124 C162,170 72,230 -20,304Z" fill="#f5ecd6" opacity=".06"/>` +
       `<path d="M4,256 C80,198 160,146 250,98 C300,74 350,58 404,50 L404,64 C350,74 300,88 254,110 C166,154 86,208 10,268Z" fill="#f5ecd6" opacity=".07"/>`;
-    s += `<ellipse cx="92" cy="112" rx="62" ry="30" transform="rotate(-24 92 112)" fill="#c98478" opacity=".09"/><ellipse cx="312" cy="196" rx="56" ry="26" transform="rotate(-18 312 196)" fill="#7fa3a0" opacity=".1"/>`;
+    // two faint nebulae: drifts of layered wisps, each a few soft-edged bands (no round blobs)
+    { const wisp = (cx, cy, rx, ry, rot, c, op) => [0, 1, 2].map((i) => `<path d="M${f1(cx - rx * (1 - i * .2))},${f1(cy + i * ry * .2)} C${f1(cx - rx * .4)},${f1(cy - ry * (1 - i * .3))} ${f1(cx + rx * .3)},${f1(cy - ry * (.8 - i * .2))} ${f1(cx + rx * (1 - i * .25))},${f1(cy - ry * .1 + i * ry * .15)} C${f1(cx + rx * .4)},${f1(cy + ry * (.5 - i * .1))} ${f1(cx - rx * .3)},${f1(cy + ry * (.6 - i * .1))} ${f1(cx - rx * (1 - i * .2))},${f1(cy + i * ry * .2)}Z" transform="rotate(${rot} ${cx} ${cy})" fill="${c}" opacity="${op}"/>`).join("");
+      s += wisp(300, 196, 60, 24, -18, "#7fa3a0", .07) + wisp(64, 96, 44, 16, -22, "#a8879c", .06); }
     for (let k = 0; k < 30; k++) { const x = f1(10 + hash(k, 1) * 370), y = f1(20 + hash(k, 2) * 250), r = 1.8 + hash(k, 3) * 1.4;
       s += `<path d="M${x},${f1(y - r)} Q${x},${y} ${f1(+x + r)},${y} Q${x},${y} ${x},${f1(+y + r)} Q${x},${y} ${f1(x - r)},${y} Q${x},${y} ${x},${f1(y - r)}Z" fill="#f5ecd6" opacity="${(.3 + hash(k, 4) * .3).toFixed(2)}"/>`; }
     return s;
@@ -498,10 +559,10 @@
     const sy = 356;
     s += `<path d="M24,${sy + 8} L32,${sy + 20} M122,${sy + 8} L114,${sy + 20}" fill="none" ${S(1.8)}/><rect x="14" y="${sy}" width="120" height="10" rx="3" fill="${C.wood}" ${S(1.8)}/>`;
     s += `<g data-say="lamp"><path d="M36,${sy} L40,${sy - 8} H52 L56,${sy}Z" fill="${C.woodDark}" ${S(1.6)}/><circle cx="46" cy="${sy - 24}" r="16" fill="#f5ecd6" ${S(1.8)}/>` +
-      `<circle cx="40" cy="${sy - 28}" r="4" fill="#e0cc94"/><circle cx="52" cy="${sy - 20}" r="3" fill="#e0cc94"/><circle cx="50" cy="${sy - 32}" r="2.6" fill="#e0cc94"/></g>`;
+      `<path d="M52,${sy - 38} C62,${sy - 32} 64,${sy - 16} 54,${sy - 10} C58,${sy - 18} 58,${sy - 30} 52,${sy - 38}Z" fill="#3a2a1a" opacity=".1"/>` + [[40, sy - 28, 4.2, 3.2], [52, sy - 19, 3.2, 2.4], [49.6, sy - 32.6, 2.6, 2]].map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#e0cc94"/><path d="M${cx - rx},${cy} A${rx},${ry} 0 0 0 ${cx + rx},${cy}" fill="none" stroke="#fbf3e0" stroke-width="1.1"/><path d="M${cx - rx * .7},${cy - ry * .5} A${rx},${ry} 0 0 1 ${cx + rx * .7},${cy - ry * .5}" fill="none" stroke="#c9b27a" stroke-width="1"/>`).join("") + `<path d="M38,${sy - 8} H54" stroke="#c9a050" stroke-width="2" stroke-linecap="round"/></g>`;
     s += `<g data-say="globe"><rect x="70" y="${sy - 8}" width="24" height="8" rx="2.5" fill="${C.woodDark}" ${S(1.6)}/><circle cx="82" cy="${sy - 20}" r="13" fill="#dff1fb" ${S(1.7)}/>` +
       `<path d="M71,${sy - 14} C76,${sy - 11} 88,${sy - 11} 93,${sy - 14} L92,${sy - 9} H72Z" fill="#f5ecd6"/><path d="${star(82, sy - 23, 6, 3)}" fill="#9fb7cc" ${S(1.4)}/></g>`;
-    s += `<path d="M106,${sy} L104,${sy - 16} H128 L126,${sy}Z" fill="#c98a62" ${S(1.7)}/>` +
+    s += `<path d="M106,${sy} L104,${sy - 14} H128 L126,${sy}Z" fill="#c98a62" ${S(1.7)}/><path d="M118,${sy - 13} H127 L125.6,${sy - 1} H119Z" fill="#3a2a1a" opacity=".14"/><path d="M104.6,${sy - 15.6} H127.4" stroke="#5a3e2a" stroke-width="2.4"/><rect x="102.6" y="${sy - 19}" width="26.8" height="5" rx="1.5" fill="#d8a06e" ${S(1.4)}/>` +
       `<path d="M110,${sy - 16} C104,${sy - 4} 108,${sy + 18} 102,${sy + 34} M122,${sy - 16} C130,${sy - 2} 124,${sy + 14} 130,${sy + 26}" fill="none" stroke="#5d8a50" stroke-width="1.6" stroke-linecap="round"/>` +
       [[103, sy + 6, -30], [106, sy + 22, 20], [101, sy + 34, -20], [128, sy + 4, 30], [126, sy + 18, -20], [131, sy + 27, 20], [112, sy - 24, -20], [122, sy - 25, 25]].map(([x, y, r], i) => { const c = ["#7d8f55", "#5d8a50", "#8a9a5a"][i % 3]; return x < 116 ? leafR(x + 5.5, y, 180 - r, .85, c) : leafR(x - 5.5, y, r, .85, c); }).join("");
 
