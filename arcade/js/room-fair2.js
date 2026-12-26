@@ -174,7 +174,7 @@
     s += `<path d="M11.2 -20.6C12.4 -24 17.6 -24.4 19 -20.6 17.8 -21.6 15.8 -21.4 15.2 -20 16.2 -19 15.8 -17.2 14.2 -16.8 14.6 -18 13.8 -19.2 12.2 -19Z" fill="${c.hair}" ${st}/>`;
     s += `<path d="M16.2 -21.6C14.2 -25.6 8.8 -26.2 5.6 -22.6 4.2 -21 3.8 -19 4.4 -17.2 5.6 -19.6 7.6 -20.8 9.8 -20.4 9 -19.2 8.8 -17.6 9.6 -16.4 10.8 -19 13.2 -20.6 16.2 -21.6Z" fill="${c.hair}" ${st}/><path d="M14.4 -22.6C12 -23.8 8.8 -23.4 6.8 -21.4" fill="none" stroke="${c.deep}" stroke-width="${w * .6}" stroke-linecap="round"/>` +
       `<rect x="12.6" y="-22.4" width="4.2" height="2.6" rx="1" fill="${GOLD}" ${st} transform="rotate(-18 14.7 -21.1)"/>`;
-    s += `<circle cx="15.2" cy="-14" r="1.7" fill="${INK}"/><circle cx="15.7" cy="-14.6" r=".55" fill="#fff"/><ellipse cx="18.2" cy="-9.8" rx="2.3" ry="1.4" fill="#dd9aa7" opacity=".85"/>` +
+    s += `<path d="M13.1,-15.6 Q15.2,-17.2 17.3,-15.4" fill="none" stroke="${INK}" stroke-width=".8" stroke-linecap="round"/><circle cx="15.2" cy="-14" r="1.7" fill="${INK}"/><circle cx="15.7" cy="-14.6" r=".55" fill="#fff"/><ellipse cx="18.2" cy="-9.8" rx="2.3" ry="1.4" fill="#dd9aa7" opacity=".85"/>` +
       `<clipPath id="${id}"><path d="${BODY}"/></clipPath><g clip-path="url(#${id})"><path d="M22 -15.6L16.4 -5" fill="none" stroke="${c.deep}" stroke-width="2.4"/>` +
       `<path d="M23.2 -15L17.6 -4.4M20.8 -16.2L15.2 -5.6" fill="none" stroke="${INK}" stroke-width="${w * .8}"/><path d="M23.6 -13.2L26.2 -5" fill="none" stroke="${c.deep}" stroke-width="2"/></g><path d="M26.4 -8.6C27 -8.2 27.4 -7.6 27.4 -7" fill="none" stroke="${INK}" stroke-width="${w * .7}" stroke-linecap="round"/><path d="M27.6 -5.6C26.6 -5.3 25.4 -5.4 24.6 -5.9" fill="none" stroke="${c.deep}" stroke-width="${w * .6}" stroke-linecap="round"/>` +
       `<circle cx="17.4" cy="-6.6" r="2.2" fill="${GOLD}" stroke="${INK}" stroke-width="${w * .7}"/><circle cx="17.4" cy="-6.6" r=".9" fill="${c.deep}"/>` +
@@ -230,9 +230,7 @@
       `<rect x="${x}" y="${y0 + (y1 - y0) * .42}" width="${w}" height="${y1 - y0}" fill="#b9a3b0"/>` +
       `<rect x="${x}" y="${y0 + (y1 - y0) * .62}" width="${w}" height="${y1 - y0}" fill="#d9a88a"/>` +
       `<rect x="${x}" y="${y0 + (y1 - y0) * .76}" width="${w}" height="${y1 - y0}" fill="#e6cc96"/>` +
-      `<path d="M${x},${y1 - 22} C${x + w * .3},${y1 - 40} ${x + w * .55},${y1 - 30} ${x + w},${y1 - 44} V${y1} H${x}Z" fill="#8a9a7a"/>` +
-      `<path d="M${x},${y1 - 10} C${x + w * .4},${y1 - 22} ${x + w * .7},${y1 - 14} ${x + w},${y1 - 20} V${y1} H${x}Z" fill="#6f7f5a"/>` +
-      `<path d="M${x + w * .7},${y1 - 36} l3,-10 l3,10Z M${x + w * .78},${y1 - 38} l2.6,-8 l2.6,8Z" fill="#5d6e4c"/>` +
+      winView(x, w, y1) +
       `<path d="M${x + w * .3},${y0 + r * .9} l1.6,4 4,1.6 -4,1.6 -1.6,4 -1.6,-4 -4,-1.6 4,-1.6Z" fill="#f5ecd6"/></g>`;
     // the glazing bars and the inner frame edge (lit on the window's left)
     s += `<path d="${shape}" fill="none" stroke="#74482d" stroke-width="5"/><path d="M${x + w / 2},${y0} V${y1} M${x},${y0 + r + 30} H${x + w} M${x},${y0 + r + 90} H${x + w} M${x},${y0 + r + 150} H${x + w}" stroke="#74482d" stroke-width="3.4"/>` +
@@ -241,8 +239,32 @@
     s += `<rect x="${x - 12}" y="${y1}" width="${w + 24}" height="7" rx="2" fill="#9e6c48" ${S(2)}/><rect x="${x - 10}" y="${y1 + 7}" width="${w + 20}" height="6" fill="#74482d" ${S(1.6)}/>`;
     return s;
   }
+  // the view out of a window whose sill is at y1 (w wide from x): three hills going back into the dusk, the near one
+  // with tufts of grass, two round-crowned trees standing on the middle hill (trunk, a crown in three greens), a hedge line
+  function winView(x, w, y1) {
+    const hy = (t, a, b, c) => (1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c;
+    const hill = (a, b, c, fill) => `<path d="M${x - 2},${y1 - a} Q${x + w * .5},${y1 - b} ${x + w + 2},${y1 - c} V${y1 + 2} H${x - 2}Z" fill="${fill}"/>`;
+    let s = hill(50, 72, 46, "#a7a98a") + hill(34, 52, 40, "#8a9a7a");
+    // two trees on the middle hill: their trunks stand on the hill line
+    for (const [t, k] of [[.66, 1], [.82, .78]]) {
+      const tx = x + w * t, ty = y1 - hy(t, 34, 52, 40) + 1.5, h = 15 * k, r = 7 * k;
+      s += `<path d="M${tx - .9 * k},${ty} L${tx - .6 * k},${ty - h * .55} H${tx + .6 * k} L${tx + .9 * k},${ty}Z" fill="#6b4e36"/>` +
+        `<ellipse cx="${tx}" cy="${ty - h * .62}" rx="${r}" ry="${r * .9}" fill="#5d6e4c"/>` +
+        `<ellipse cx="${tx + r * .25}" cy="${ty - h * .55}" rx="${r * .7}" ry="${r * .55}" fill="#4f5f40"/>` +
+        `<ellipse cx="${tx - r * .3}" cy="${ty - h * .74}" rx="${r * .5}" ry="${r * .4}" fill="#73845a"/>` +
+        `<ellipse cx="${tx}" cy="${ty + .3}" rx="${r * .6}" ry="1" fill="#4f5f40" opacity=".5"/>`;
+    }
+    s += hill(16, 30, 22, "#6f7f5a");
+    // a hedge line along the near hill and grass tufts on it
+    s += `<path d="M${x - 2},${y1 - 15} Q${x + w * .12},${y1 - 21} ${x + w * .24},${y1 - 18} Q${x + w * .34},${y1 - 24} ${x + w * .46},${y1 - 21} V${y1 - 16} Q${x + w * .2},${y1 - 12} ${x - 2},${y1 - 11}Z" fill="#5d6e4c"/>`;
+    for (let i = 0; i < 6; i++) { const gx = x + w * (.1 + i * .16), gy = y1 - 6 - (i % 2) * 3;
+      s += `<path d="M${gx - 2},${gy} l1,-3 M${gx},${gy} l0,-3.6 M${gx + 2},${gy} l-1,-3" stroke="#55663f" stroke-width="1" stroke-linecap="round"/>`; }
+    return s;
+  }
+  // a little brass ceiling rose with a ring, where a chain or cord hangs from the ceiling
+  const ceilRose = (x) => `<path d="M${x - 7},0 H${x + 7} L${x + 5},4 H${x - 5}Z" fill="#c9a050" ${S(1.4)}/><circle cx="${x}" cy="6.2" r="2.3" fill="none" stroke="#7a5a2e" stroke-width="1.4"/>`;
   // a hanging brass lantern, its top at y, with a flat pool of lamplight under it
-  const lantern = (x, y, len) => `<path d="M${x},0 V${y + len}" stroke="#4a4a48" stroke-width="1.6"/>` +
+  const lantern = (x, y, len) => `<path d="M${x},8 V${y + len - 3}" stroke="#4a4a48" stroke-width="1.6"/>${ceilRose(x)}<circle cx="${x}" cy="${y + len - 1.6}" r="2" fill="none" stroke="#a8823a" stroke-width="1.4"/>` +
     `<path d="M${x - 7},${y + len} H${x + 7} L${x + 9},${y + len + 6} H${x - 9}Z" fill="#c9a050" ${S(1.6)}/><rect x="${x - 8}" y="${y + len + 6}" width="16" height="18" rx="2" fill="#e8a33a" ${S(1.6)}/><rect x="${x - 5}" y="${y + len + 9}" width="10" height="12" rx="1.5" fill="#f5d58a"/>` +
     `<path d="M${x - 3},${y + len + 6} V${y + len + 24} M${x + 3},${y + len + 6} V${y + len + 24}" stroke="#a8823a" stroke-width="1.4"/><path d="M${x - 10},${y + len + 24} H${x + 10} L${x + 6},${y + len + 30} H${x - 6}Z" fill="#c9a050" ${S(1.6)}/>`;
   // trailing ivy: a stem from (x, y) hanging down by len, its leaves in three greens
@@ -266,11 +288,11 @@
     s += `<path d="M86,120 L86,330 L250,${FLOOR + 90} L330,${FLOOR + 90} L176,330 L176,250Z" fill="#fff3d6" opacity=".22"/>` +
       `<path d="M150,${FLOOR + 52} L228,${FLOOR + 52} L264,${FLOOR + 96} L186,${FLOOR + 96}Z M238,${FLOOR + 52} L316,${FLOOR + 52} L352,${FLOOR + 96} L274,${FLOOR + 96}Z" fill="#fff3d6" opacity=".32"/>`;
     // a brass clock over the prize stall
-    s += `<path d="M354,0 V58" stroke="#4a4a48" stroke-width="1.4"/><circle cx="354" cy="84" r="25" fill="#c9a050" ${S(2)}/><circle cx="354" cy="84" r="19" fill="#f5ecd6" ${S(1.6)}/>` +
+    s += `<path d="M354,8 V58" stroke="#555553" stroke-width="1.4"/>${ceilRose(354)}<circle cx="354" cy="84" r="25" fill="#c9a050" ${S(2)}/><circle cx="354" cy="84" r="19" fill="#f5ecd6" ${S(1.6)}/>` +
       [0, 1, 2, 3].map((i) => { const a = i * Math.PI / 2; return `<path d="M${(354 + Math.cos(a) * 14).toFixed(1)},${(84 + Math.sin(a) * 14).toFixed(1)} L${(354 + Math.cos(a) * 17).toFixed(1)},${(84 + Math.sin(a) * 17).toFixed(1)}" stroke="#8a5a3a" stroke-width="2"/>`; }).join("") +
       `<path d="M354,84 L354,71 M354,84 L363,88" stroke="#4a4a48" stroke-width="2" stroke-linecap="round"/>`;
     // a hanging basket spilling ivy, in front of the left window
-    const basket = (x, y, len) => `<path d="M${x},0 V${y - 14} M${x - 14},${y} L${x},${y - 16} L${x + 14},${y}" stroke="#4a4a48" stroke-width="1.3" fill="none"/>` +
+    const basket = (x, y, len) => `${ceilRose(x)}<path d="M${x},8 V${y - 14} M${x - 14},${y} L${x},${y - 16} L${x + 14},${y}" stroke="#4a4a48" stroke-width="1.3" fill="none"/>` +
       ivy(x - 10, y + 6, len * .8) + ivy(x + 9, y + 6, len, -.9) + ivy(x, y + 8, len * .55) +
       `<path d="M${x - 16},${y} H${x + 16} Q${x + 14},${y + 14} ${x},${y + 15} Q${x - 14},${y + 14} ${x - 16},${y}Z" fill="#b87048" ${S(1.8)}/><path d="M${x - 14},${y + 5} H${x + 14}" stroke="#8f5434" stroke-width="1.4"/>` +
       `<path d="M${x - 15},${y} q6,-12 15,-6 q9,-7 15,6Z" fill="#4f7a45" ${S(1.4)}/>`;
@@ -286,7 +308,7 @@
       `<rect x="180" y="499" width="52" height="31" rx="2" fill="#c48e58" ${S(1.8)}/><path d="M180,509 H232 M180,520 H232" stroke="#a8743f" stroke-width="1.4"/>` +
       `<rect x="180" y="499" width="7" height="31" fill="#a8743f" ${S(1.4)}/><rect x="225" y="499" width="7" height="31" fill="#a8743f" ${S(1.4)}/><rect x="180" y="499" width="52" height="4" fill="#d8a874" ${S(1.2)}/>` +
       `<text x="206" y="519" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-weight="700" letter-spacing="1" fill="#74482d">RINGS</text>` +
-      `<g transform="rotate(-12 240 520)"><ellipse cx="240" cy="520" rx="5.5" ry="10" fill="none" stroke="${INK}" stroke-width="5"/><ellipse cx="240" cy="520" rx="5.5" ry="10" fill="none" stroke="#c9a050" stroke-width="2.6"/></g></g>`;
+      `<ellipse cx="242" cy="530" rx="8" ry="2" fill="#5a3e2a" opacity=".24"/><g transform="rotate(-12 240 520)"><ellipse cx="240" cy="520" rx="5.5" ry="10" fill="none" stroke="${INK}" stroke-width="5"/><ellipse cx="240" cy="520" rx="5.5" ry="10" fill="none" stroke="#c9a050" stroke-width="2.6"/></g></g>`;
     return s;
   }
 
@@ -300,7 +322,12 @@
     if (o.kind === "stars") m = `<path d="${starPath(16 * k, 18 * k, 10 * k)}" fill="${o.a}" stroke="${o.a}" stroke-width="${t(2)}" stroke-linejoin="round"/><path d="${starPath(48 * k, 50 * k, 8 * k)}" fill="${o.a}" stroke="${o.a}" stroke-width="${t(2)}" stroke-linejoin="round"/>`;
     else if (o.kind === "diamonds") m = `<path d="M${t(16)},${t(4)} L${t(28)},${t(18)} L${t(16)},${t(32)} L${t(4)},${t(18)}Z M${t(48)},${t(36)} L${t(60)},${t(50)} L${t(48)},${t(64)} L${t(36)},${t(50)}Z" fill="${o.a}"/>`;
     else if (o.kind === "clouds") m = `<path d="M${t(6)},${t(24)} c0,${t(-8)} ${t(10)},${t(-10)} ${t(14)},${t(-5)} c${t(3)},${t(-8)} ${t(16)},${t(-6)} ${t(16)},${t(2)} c${t(6)},0 ${t(7)},${t(8)} ${t(1)},${t(8)} h${t(-28)} c${t(-6)},0 ${t(-7)},${t(-5)} ${t(-3)},${t(-5)}z M${t(36)},${t(54)} c0,${t(-6)} ${t(8)},${t(-8)} ${t(11)},${t(-4)} c${t(2)},${t(-6)} ${t(12)},${t(-5)} ${t(12)},${t(2)} c${t(5)},0 ${t(5)},${t(6)} 0,${t(6)} h${t(-21)} c${t(-5)},0 ${t(-5)},${t(-4)} ${t(-2)},${t(-4)}z" fill="${o.a}"/>`;
-    else if (o.kind === "rosettes") { for (const [x, y] of [[16, 16], [48, 48]]) { for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; m += `<circle cx="${t(x + 6 * Math.cos(a))}" cy="${t(y + 6 * Math.sin(a))}" r="${t(4.4)}" fill="${o.a}"/>`; } m += `<circle cx="${t(x)}" cy="${t(y)}" r="${t(3.4)}" fill="${o.base}"/>`; } }
+    else if (o.kind === "rosettes") { for (const [x, y] of [[16, 16], [48, 48]]) {
+      const P = (dx, dy) => `${t(x + dx)},${t(y + dy)}`;
+      m += `<path d="M${P(0, -11)} C${P(6.5, -5)} ${P(6.5, 4)} ${P(0, 11)} C${P(-6.5, 4)} ${P(-6.5, -5)} ${P(0, -11)}Z" fill="${o.a}"/>` +
+        `<path d="M${P(0, -6)} C${P(2.6, -2)} ${P(2.6, 3)} ${P(0, 6)} C${P(-2.6, 3)} ${P(-2.6, -2)} ${P(0, -6)}Z" fill="${o.base}"/><circle cx="${t(x)}" cy="${t(y)}" r="${t(1.4)}" fill="${o.a}"/>` +
+        `<path d="M${P(-3, 7)} C${P(-11, 10)} ${P(-14, 1)} ${P(-9.5, -2)} C${P(-6.6, -3.6)} ${P(-5, -.6)} ${P(-7.2, .6)} M${P(3, 7)} C${P(11, 10)} ${P(14, 1)} ${P(9.5, -2)} C${P(6.6, -3.6)} ${P(5, -.6)} ${P(7.2, .6)}" fill="none" stroke="${o.a}" stroke-width="${t(1.9)}" stroke-linecap="round"/>` +
+        `<path d="M${P(0, -12.5)} C${P(-2.2, -14.5)} ${P(-1.2, -17)} ${P(0, -17.6)} C${P(1.2, -17)} ${P(2.2, -14.5)} ${P(0, -12.5)}Z M${P(-1.3, 11)} L${P(0, 15.5)} L${P(1.3, 11)}Z" fill="${o.a}"/>`; } }
     else if (o.kind === "confetti") m = `<rect x="${t(8)}" y="${t(10)}" width="${t(12)}" height="${t(6)}" rx="${t(3)}" fill="${o.a}" transform="rotate(30 ${t(14)} ${t(13)})"/><circle cx="${t(44)}" cy="${t(16)}" r="${t(5)}" fill="${o.b}"/>` +
       `<rect x="${t(36)}" y="${t(44)}" width="${t(12)}" height="${t(6)}" rx="${t(3)}" fill="${o.c}" transform="rotate(-40 ${t(42)} ${t(47)})"/><path d="${starPath(14 * k, 46 * k, 6 * k)}" fill="${o.a}"/>`;
     else m = `<path d="${heartPath(16 * k, 16 * k, 1.1 * k)}" fill="${o.a}"/><path d="${heartPath(48 * k, 48 * k, 1.1 * k)}" fill="${o.a}"/>`;
@@ -488,7 +515,7 @@
     // big and bright in front, smaller and in the shade behind the centre column. Each horse is drawn twice, once behind
     // the column (facing the other way) and once in front; the two fade across at the sides. Slow and calm; still under
     // reduced motion, where the horses simply stand at their places round the ring.
-    const NH = 6, OR = 104, TURN = 44, ang = (i) => 90 - 60 * i, dep = (a) => Math.sin(a * Math.PI / 180);
+    const NH = 6, OR = 112, TURN = 44, ang = (i) => 90 - 60 * i, dep = (a) => Math.sin(a * Math.PI / 180);
     const front = (d) => Math.max(0, Math.min(1, (d + .045) / .09));
     const at = (a) => { const d = dep(a); return { x: (OR * Math.cos(a * Math.PI / 180)).toFixed(1), dy: (15 * d).toFixed(1), y: (288 + 8 * d).toFixed(1), k: (1.45 + .3 * d).toFixed(3), f: front(d).toFixed(2), b: (1 - front(d)).toFixed(2) }; };
     if (!api.reduced) {
@@ -504,7 +531,8 @@
     s += `<g data-slot="riders"><g transform="translate(${CX} 0)">` + Array.from({ length: NH }, (_, i) => rider(i, true)).join("") + `</g>` +
       `<rect x="${CX - HALF + 8}" y="${RIM + 22}" width="${2 * HALF - 16}" height="${DECK - RIM - 22}" fill="${INK}" opacity=".09"/></g>`;
     s += `<rect x="${CX - 15}" y="${RIM + 14}" width="30" height="${DECK - RIM - 14}" fill="${cp.b}" ${S(2.4)}/>` +
-      [0, 1, 2].map((i) => `<rect x="${CX - 9}" y="${RIM + 36 + i * 62}" width="18" height="40" rx="9" fill="#b9d6d3" ${S(2)}/><path d="M${CX - 4},${RIM + 44 + i * 62} l4,-3" stroke="#e9ddbe" stroke-width="2.4" stroke-linecap="round"/>`).join("");
+      [0, 1, 2].map((i) => { const my = RIM + 36 + i * 62; return `<rect x="${CX - 9}" y="${my}" width="18" height="40" rx="9" fill="#b9d6d3" ${S(2)}/><rect x="${CX - 6}" y="${my + 3}" width="12" height="34" rx="6" fill="#cfe3e2" stroke="#9fc0bf" stroke-width="1"/>` +
+        `<path d="M${CX - 3.4},${my + 12} V${my + 26}" stroke="#e9ddbe" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M${CX + 2.6},${my + 6.5} l.9,2.4 2.4,.9 -2.4,.9 -.9,2.4 -.9,-2.4 -2.4,-.9 2.4,-.9Z" fill="#e9ddbe"/>`; }).join("");
     // the brass ring from the ride (the activity), hung on a hook on the centre column once you have caught it
     if (api.pick("ring").id === "got") s += `<path d="M${CX},${RIM + 16} V${RIM + 26}" ${S(2.4)}/>` + brass(CX, RIM + 37, 9);
     // the deck, on a low wooden plinth that sits on the floor
@@ -536,15 +564,18 @@
     // ---- Little Pinball's machine (right front, a little smaller, on a low wooden stand so the Ride pill has room);
     // its backglass shows Big Top Meadow's tent and tree ----
     const PX = 238;
-    s += `<g transform="translate(70 107.5) scale(.82)"><rect x="${PX - 2}" y="584" width="136" height="9" rx="3" fill="${C.wood}" ${S(2.4)}/>` + `<rect x="${PX + 8}" y="540" width="9" height="46" rx="3" fill="${C.woodDark}" ${S(2.2)}/><rect x="${PX + 112}" y="528" width="9" height="58" rx="3" fill="${C.woodDark}" ${S(2.2)}/>` +
+    s += `<g transform="translate(75 107.5) scale(.82)"><rect x="${PX - 2}" y="584" width="136" height="9" rx="3" fill="${C.wood}" ${S(2.4)}/>` + `<rect x="${PX + 8}" y="540" width="9" height="46" rx="3" fill="${C.woodDark}" ${S(2.2)}/><rect x="${PX + 112}" y="528" width="9" height="58" rx="3" fill="${C.woodDark}" ${S(2.2)}/>` +
       `<path d="M${PX},548 L${PX + 128},522 V546 L${PX},566Z" fill="#8a5a3a" ${S(2.6)}/><path d="M${PX},548 L${PX + 128},522 L${PX + 116},512 L${PX + 4},538Z" fill="#b9d6d3" ${S(2.4)}/>` +
       `<circle cx="${PX + 40}" cy="${532}" r="6" fill="#b85a4a" ${S(1.8)}/><circle cx="${PX + 70}" cy="${526}" r="6" fill="#c9a050" ${S(1.8)}/><circle cx="${PX + 58}" cy="${537}" r="4.4" fill="#e9ddbe" ${S(1.8)}/>` +
       `<path d="M${PX - 8},553 H${PX + 2}" ${S(3)}/><circle cx="${PX - 10}" cy="553" r="4.5" fill="#b85a4a" ${S(1.8)}/><rect x="${PX + 22}" y="548" width="7" height="6" rx="2" fill="${GOLD}" ${S(1.6)}/>` +
       `<rect x="${PX + 102}" y="470" width="28" height="56" rx="5" fill="#8a5a3a" ${S(2.6)}/>` +
       `<rect x="${PX + 82}" y="448" width="66" height="54" rx="7" fill="#74482d" ${S(2.6)}/><rect x="${PX + 88}" y="454" width="54" height="42" rx="4" fill="#cfe3e6" ${S(2)}/>` +
       `<g transform="translate(0 30)"><path d="M${PX + 88},458 C${PX + 104},452 ${PX + 126},452 ${PX + 142},458 V466 H${PX + 88}Z" fill="#9fbf98"/>` +
-      `<path d="M${PX + 96},458 L${PX + 106},436 L${PX + 116},458Z" fill="#b85a4a" ${S(1.8)}/><path d="M${PX + 106},436 V458" ${S(1.4)}/><path d="M${PX + 106},436 V430 l5,2 -5,2" fill="#d4a843" ${S(1.4)}/>` +
-      `<path d="M${PX + 130},458 V448" ${S(2)}/><circle cx="${PX + 130}" cy="444" r="7" fill="#6e9a52" ${S(1.8)}/></g>` +
+      `<path d="M${PX + 94},458 L${PX + 96},447 Q${PX + 106},440 ${PX + 106},434 Q${PX + 106},440 ${PX + 116},447 L${PX + 118},458Z" fill="#f0e4c8" ${S(1.6)}/>` +
+      `<path d="M${PX + 100},458 L${PX + 101},444 Q${PX + 105},440 ${PX + 106},434 L${PX + 104},458Z M${PX + 108},458 L${PX + 106},434 Q${PX + 107},440 ${PX + 111},444 L${PX + 112},458Z" fill="#b85a4a"/>` +
+      `<path d="M${PX + 103},458 V452 Q${PX + 106},449 ${PX + 109},452 V458Z" fill="#74482d"/><path d="M${PX + 106},434 V429 l5,2 -5,2" fill="#d4a843" ${S(1.2)}/>` +
+      `<path d="M${PX + 129},458 L${PX + 129.6},447 H${PX + 131.4} L${PX + 132},458Z" fill="#6b4e36"/><ellipse cx="${PX + 130.5}" cy="444" rx="7.5" ry="6.6" fill="#5d8a50" ${S(1.4)}/>` +
+      `<ellipse cx="${PX + 132.5}" cy="446" rx="4.8" ry="3.6" fill="#4f7a45"/><ellipse cx="${PX + 128.4}" cy="441.6" rx="3.4" ry="2.6" fill="#7fa862"/><path d="M${PX + 88},458 H${PX + 142}" stroke="#7f9f78" stroke-width="1.2"/></g>` +
       `<rect x="${PX + 88}" y="454" width="54" height="42" rx="4" fill="none" ${S(2)}/></g>`;
     return s;
   }
@@ -642,7 +673,10 @@
         grabbing = false; holding = true; got.setAttribute("opacity", "1");
         host.setPick("ring", "got");
         // a happy little burst: flat stars that pop out round the ring, then go
-        pop.innerHTML = [0, 1, 2, 3, 4, 5].map((i) => { const a = i * Math.PI / 3, x = HX + 46 * Math.cos(a), y = 150 + 40 * Math.sin(a); return `<path d="${starPath(x, y, 9)}" fill="${i % 2 ? GOLD : "#e1d8a6"}" ${S(2)}/>`; }).join("");
+        pop.innerHTML = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 - Math.PI / 2, x = HX + 52 * Math.cos(a), y = 150 + 46 * Math.sin(a); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="${GOLD}" stroke="${INK}" stroke-width="1"/>`; }).join("") +
+          [0, 1, 2, 3, 4, 5].map((i) => { const a = i * Math.PI / 3, x = HX + 46 * Math.cos(a), y = 150 + 40 * Math.sin(a), b = a + Math.PI / 6, sx = HX + 34 * Math.cos(b), sy = 150 + 30 * Math.sin(b);
+            return `<path d="${starPath(x, y, 10, .48)}" fill="${i % 2 ? GOLD : "#e8c46a"}" ${S(2)}/><path d="${starPath(x, y, 5, .5)}" fill="#e1d8a6"/>` +
+              `<path d="M${sx.toFixed(1)},${(sy - 6).toFixed(1)} l1.6,4.4 4.4,1.6 -4.4,1.6 -1.6,4.4 -1.6,-4.4 -4.4,-1.6 4.4,-1.6Z" fill="#e1d8a6" stroke="${INK}" stroke-width="1"/>`; }).join("");
         setTimeout(() => { pop.innerHTML = ""; }, live ? 1200 : 2600);
         host.say(got, ["You got the brass ring!", "Got it! It's going on your pole.", "Ding! A brass ring for you.", "Nice reach!", "One more turn for luck?"]);
       };
@@ -688,7 +722,7 @@
       { id: "floor", label: "Floor", options: FLOORS, tile: floorTile },
       { id: "ring", label: "Brass Ring", hidden: true, options: [{ id: "none", name: "Not yet" }, { id: "got", name: "Brass Ring" }], tile: () => "" },
     ],
-    activities: [{ id: "ride", label: "Ride", title: "Ride the Carousel", sub: "in Carousel Hall", icon: RING_ICON, pin: { x: 41, y: 91.5 }, open: ride }],
+    activities: [{ id: "ride", label: "Ride", title: "Ride the Carousel", sub: "in Carousel Hall", icon: RING_ICON, pin: { x: 38.5, y: 91.5 }, open: ride }],
     talk: { clown: ["Honk honk! I'm the prize!", "You won me fair and square.", "Have you tried the brass ring?", "Best seat in the hall, up here.", "I can see the whole carousel from here!"] },
     groups: [
       { id: "carousel", label: "Carousel", slots: ["riders", "canopy"] },
