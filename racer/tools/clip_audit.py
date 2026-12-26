@@ -36,6 +36,7 @@ KNOWN = {
     "BLOSSOM": {"bwall*": "the temple wall runs on past the frame, 5%"},
     "PIRATE": {"pxrib*": "cave rib tiles", "pxbulk*": "ship bulwark tiles", "pxfalls": "the cliff runs on", "pxsails": "the yards run past the sails",
                "pxlight": "the islet edge, 3-6%", "pxgang": "gangway rope rails run on", "pxwreck": "the wreck's bowsprit, 6%"},
+    "SEA": {"sky#6": "the surface shimmer runs off the top of the sea", "sky#7": "a sunbeam falls from the surface", "wreck": "its sand mound spreads to the edges, 0.5%"},
 }
 def known(world, k):
     for pat, why in KNOWN.get(world, {}).items():
