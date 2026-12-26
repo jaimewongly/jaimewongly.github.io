@@ -181,10 +181,11 @@
     const r = T.taps(layout, pick, counts());
     // the museum is not a place with games; its tap opens museum.html
     const m = T.museumTap ? T.museumTap(layout) : null, sp = T.speedwayTap ? T.speedwayTap(layout) : null;
+    const gr = T.garageTap ? T.garageTap(layout) : null;   // the Garage beside the Speedway: its room, in one tap
     return `<g class="taps">${T.ORDER.map((id) => {
       const p = T.PLACES[id], [x, y, w, h] = r[id], n = id === "clock" ? "" : `, ${places[id].length} games`;
       return `<rect class="tap" data-place="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="16" role="button" tabindex="0" aria-label="${esc(p.name)}: ${esc(p.sub)}${n}"/>`;
-    }).join("")}${m ? `<rect class="tap" data-museum x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.MUSEUM.name)}: ${esc(T.MUSEUM.sub)}"/>` : ""}${sp ? `<rect class="tap" data-speedway x="${sp[0]}" y="${sp[1]}" width="${sp[2]}" height="${sp[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.SPEEDWAY.name)}: play ${esc(T.SPEEDWAY.game)}, the kart racing game${played(SPEED) ? "" : ", new"}"/>` : ""}</g>`;
+    }).join("")}${m ? `<rect class="tap" data-museum x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.MUSEUM.name)}: ${esc(T.MUSEUM.sub)}"/>` : ""}${sp ? `<rect class="tap" data-speedway x="${sp[0]}" y="${sp[1]}" width="${sp[2]}" height="${sp[3]}" rx="16" role="button" tabindex="0" aria-label="${esc(T.SPEEDWAY.name)}: play ${esc(T.SPEEDWAY.game)}, the kart racing game${played(SPEED) ? "" : ", new"}"/>` : ""}${gr ? `<rect class="tap" data-garage x="${gr[0]}" y="${gr[1]}" width="${gr[2]}" height="${gr[3]}" rx="12" role="button" tabindex="0" aria-label="The Garage: go inside"/>` : ""}</g>`;
   }
   // the phone town's scale: full width if the Harbour's sign (y 612) fits above the bar, else smaller down to SMIN.
   // Uses the height at load (and at each width change), not every Safari toolbar wobble while scrolling.
@@ -273,22 +274,18 @@
   // house-style rooms stay in the repo, unlinked: deleting an entry here points a building back at its old room.
   const ROOM_ID = { cottage: "cottage2", castle: "castle2", booknook: "booknook2", station: "station2", bakery: "bakery2", harbour: "harbour2",
     fair: "fair2", observatory: "observatory2", windmill: "conservatory", speedway: "speedway2" };
-  const DOOR = `<svg viewBox="0 0 28 30" width="26" height="28" aria-hidden="true"><path d="M4,29 V12 C4,4 24,4 24,12 V29Z" fill="#f9dfb0" stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round"/>` +
-    `<path d="M8,29 V13 C8,8 20,8 20,13 V29Z" fill="#c48e58" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="20" r="1.6" fill="#7a4e32"/><path d="M2,29 H26" stroke="#7a4e32" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-  const goIn = (id) => (ROOMS[id] ? `<a class="goin" href="room.html?b=${ROOM_ID[id] || id}" aria-label="Go inside: ${esc(ROOMS[id])}">${DOOR}<span><b>Go inside</b><small>${esc(ROOMS[id])}</small></span>` +
-    `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : "");
-  // (rooms launch) the Speedway opens a small sheet: race in Toot Toot Rally, or go inside the Garage
-  const CHEV = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  function speedwayBody() {
-    return `<div class="sh">${T.icon("speedway", pick.speedway, 52, 52)}<div><h2 id="sheet-h">Speedway</h2><p>${esc(SPEED.name)} · the Garage</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
-      <a class="goin" href="${SPEED.url}" data-speedgo aria-label="Play ${esc(SPEED.name)}">${T.icon("speedway", pick.speedway, 26, 28)}<span><b>Play</b><small>${esc(SPEED.name)}</small></span>${CHEV}</a>${goIn("speedway")}`;
-  }
+  // (Jaime 2026-12-27: most people come to play, so going inside must not get in the way) a place's room is one card
+  // at the END of its game grid, the size of a game tile but clearly not a game: an arched doorway looking into the
+  // room (a picture of it, img/rooms/<room>.jpg), on a soft accent, "Go inside" and the room's name
+  const roomCard = (id) => (ROOMS[id] ? `<li class="t room"><a href="room.html?b=${ROOM_ID[id] || id}" data-room="${ROOM_ID[id] || id}" aria-label="Go inside: ${esc(ROOMS[id])}">` +
+    `<span class="door"><img src="img/rooms/${ROOM_ID[id] || id}.jpg?v=1" alt="" loading="lazy" decoding="async" width="240" height="240"></span>` +
+    `<b>Go inside</b><i>${esc(ROOMS[id])}</i></a></li>` : "");
   function placeBody(id) {
     if (id === "clock") return favBody();
     const p = T.PLACES[id], list = places[id];
     const hop = nextStop(id);
     return `<div class="sh">${T.icon(id, pick[id], 52, 52)}<div><h2 id="sheet-h">${esc(p.name)}</h2><p>${list.length} games · ${esc(p.sub)}</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
-      ${goIn(id)}<ul class="grid">${list.map(tile).join("")}${wide() && hop ? `<li class="t hop"><button type="button" data-place="${hop}">${T.icon(hop, pick[hop], 44, 40)}<b>Next stop: ${esc(T.PLACES[hop].name)}</b><small>or ${verb()} any place on the map</small></button></li>` : ""}</ul>`;
+      <ul class="grid">${list.map(tile).join("")}${roomCard(id)}${wide() && hop ? `<li class="t hop"><button type="button" data-place="${hop}">${T.icon(hop, pick[hop], 44, 40)}<b>Next stop: ${esc(T.PLACES[hop].name)}</b><small>or ${verb()} any place on the map</small></button></li>` : ""}</ul>`;
   }
   function favBody() {
     const list = favGames();
@@ -326,7 +323,7 @@
     lastFocus = document.activeElement;
     const s = $("sheet");
     s.className = "sheet " + kind + (kind === "edit" && arg ? " only" : "");
-    s.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="sheet-in">${kind === "place" ? placeBody(arg) : kind === "speedway" ? speedwayBody() : kind === "favs" ? favBody() : editBody(arg)}</div>`;
+    s.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="sheet-in">${kind === "place" ? placeBody(arg) : kind === "favs" ? favBody() : editBody(arg)}</div>`;
     s.hidden = false; $("dim").hidden = false;
     document.body.classList.add("sheet-open");
     spotPlace = kind === "edit" && arg ? arg : null;
@@ -345,7 +342,7 @@
   function refreshSheet() {
     if (!$("sheet").hidden && sheetKind) {
       const st = $("sheet").querySelector(".sheet-in").scrollTop;
-      $("sheet").querySelector(".sheet-in").innerHTML = sheetKind === "place" ? placeBody(sheetArg) : sheetKind === "speedway" ? speedwayBody() : sheetKind === "favs" ? favBody() : editBody(sheetArg);
+      $("sheet").querySelector(".sheet-in").innerHTML = sheetKind === "place" ? placeBody(sheetArg) : sheetKind === "favs" ? favBody() : editBody(sheetArg);
       $("sheet").querySelector(".sheet-in").scrollTop = st;
       if (sheetKind === "edit" && !sheetArg) followTabs();
     }
@@ -465,8 +462,8 @@
       header(); if (sheetKind === "favs" || (wide() && open === "clock")) refreshSheet();
       return;
     }
-    if (el.closest("[data-speedway]")) { e.preventDefault(); buzz("select"); snd("open"); openSheet("speedway", null); return; }
-    if (el.closest("[data-speedgo]")) { e.preventDefault(); buzz("select"); snd("game"); tapped.racer = Date.now(); put("arcade.played", tapped); location.href = SPEED.url; return; }
+    if (el.closest("[data-speedway]")) { e.preventDefault(); buzz("select"); snd("game"); tapped.racer = Date.now(); put("arcade.played", tapped); location.href = SPEED.url; return; }
+    if (el.closest("[data-garage]")) { e.preventDefault(); buzz("select"); snd("open"); location.href = "room.html?b=" + ROOM_ID.speedway; return; }
     if (el.closest("[data-museum]")) { e.preventDefault(); if (!T.museumOn()) return; buzz("select"); snd("museum"); location.href = "museum.html" + T.museumQ(); return; }
     const tap = el.closest(".tap, [data-place]");
     if (tap) { e.preventDefault(); buzz("select"); const id = tap.dataset.place; snd(T.PLACES[id] ? id : "open"); openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
@@ -712,7 +709,7 @@
   if (boardUp) put("arcade.towntip", raw("arcade.towntip") || String(Date.now()));   // the board stands in for the first tip
   put("arcade.townseen", raw("arcade.townseen") || String(Date.now()));
   setupTip(); header(); bar(); render(); showPanel(); dressFavourites();
-  if (q.get("open")) { const id = q.get("open"); if (id === "speedway" && T.speedwayOn && T.speedwayOn()) openSheet("speedway", null); else if (id === "edit") openSheet("edit", null); else if (id === "favs") openSheet(wide() ? "place" : "favs", "clock"); else if (T.PLACES[id]) openSheet("place", id); }
+  if (q.get("open")) { const id = q.get("open"); if (id === "edit") openSheet("edit", null); else if (id === "favs") openSheet(wide() ? "place" : "favs", "clock"); else if (T.PLACES[id]) openSheet("place", id); }
   if (q.get("swap") && T.PLACES[q.get("swap")]) openSheet("edit", q.get("swap"));
 
   // ---------- the offline copy ----------
