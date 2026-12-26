@@ -69,6 +69,7 @@
     { id: "crown", name: "Royal Crown", cloth: "#b85a4a", em: "#d9b45a" }, { id: "star", name: "Night Star", cloth: "#4f6688", em: "#d4a843" },
     { id: "moon", name: "Moon", cloth: "#8a5a7a", em: "#efe4cc" }, { id: "knight", name: "Chess Knight", cloth: "#7d8f55", em: "#efe4cc" },
     { id: "heart", name: "Big Heart", cloth: "#c98478", em: "#f5ecd6" }, { id: "flower", name: "Daisy", cloth: "#6f9692", em: "#f5ecd6" },
+    { id: "dragon", name: "Dragon Crest", cloth: "#b8643e", em: "#d4a843" },
   ];
   const LIGHTS = [
     { id: "torches", name: "Torches" }, { id: "meadow", name: "Sunny Windows" }, { id: "night", name: "Starry Windows" },
@@ -501,7 +502,7 @@
     if (x > 338) return 576 + (P - 576) * e((384 - x) / 46);
     return P;
   }
-  function mound(P, cs) {
+  function mound(P, cs, style) {
     let d = "M8,580";
     for (let x = 8; x <= 384; x += 4) d += ` L${x},${f1(top(x, P) + 2 - 3.2 * Math.abs(Math.sin((x + 3) / 8.5)))}`;
     let s = `<path d="${d} L384,580Z" fill="${cs.base}" ${S(2.6)}/>`;
@@ -529,14 +530,22 @@
         c += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="4.4" ry="${n % 2 ? 1.2 : 2.6}" transform="rotate(${ang} ${f1(x)} ${f1(y)})" fill="none" stroke="${INK}" stroke-width="3.4"/>` +
           `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="4.4" ry="${n % 2 ? 1.2 : 2.6}" transform="rotate(${ang} ${f1(x)} ${f1(y)})" fill="none" stroke="${GOLD}" stroke-width="1.6"/>`;
       }
-      return c + gem(x1 + 3, y1 + 6, .62, "#b85a4a", 1);
+      return c + sgem(x1 + 3, y1 + 7, 15, "red");
     };
     const scroll = (x, y, a) => `<g transform="rotate(${a} ${x} ${y})"><rect x="${x - 17}" y="${y - 6}" width="34" height="12" fill="#efe4cc" ${thin(1.6)}/>` +
       `<path d="M${x - 12},${y - 2} H${x + 12} M${x - 12},${y + 2} H${x + 6}" stroke="#b9a37a" stroke-width="1.2"/>` +
       `<ellipse cx="${x - 17}" cy="${y}" rx="3.4" ry="7" fill="#e2d3ae" ${thin(1.6)}/><ellipse cx="${x + 17}" cy="${y}" rx="3.4" ry="7" fill="#e2d3ae" ${thin(1.6)}/>` +
       `<path d="M${x - 1.5},${y - 6.5} V${y + 6.5}" stroke="#b85a4a" stroke-width="3.2"/><path d="M${x - 1},${y + 6} l-4,7 M${x - 1},${y + 6} l3,7" stroke="#b85a4a" stroke-width="2.2" stroke-linecap="round"/></g>`;
     s += chain(62, P + 64, 96, P + 84, 132, P + 70) + scroll(156, P + 100, -8) +
-      gem(74, P + 70, .7, "#7d97b5", 0) + gem(322, P + 74, .66, "#97b872", 2) + gem(200, P + 118, .7, "#b08aa2", 0) + gem(292, P + 112, .62, "#e8a33a", 1);
+      sgem(74, P + 70, 18, "blue", -8) + sgem(322, P + 74, 17, "green", 6) + sgem(200, P + 118, 18, "purple", -4) + sgem(292, P + 112, 16, "yellow", 10);
+    // (Jaime: show the Sparkle Swap gems off) a Sparkle Gems hoard is strewn with them, all over the heap
+    if (style === "gems") {
+      for (let j = 0; j < 16; j++) {
+        const gx = 24 + rn(900 + j) * 344, gy = Math.max(top(gx, P) + 12, P + 14 + rn(950 + j) * (560 - P - 20));
+        if (gy > 568 || (gx > 50 && gx < 182 && gy > P + 52 && gy < P + 116)) continue;   // clear of the chain and the scroll
+        s += sgem(gx, gy, 13 + rn(980 + j) * 6, SGK[j % SGK.length], Math.round(rn(990 + j) * 30 - 15));
+      }
+    }
     return s;
   }
   const coinAt = (cs) => (x, y, i) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="4.4" fill="${cs.fills[i % 3]}" ${S(1.8)}/><ellipse cx="${x}" cy="${y - .6}" rx="5.6" ry="2.2" fill="none" stroke="${cs.line}" stroke-width="1.6"/>`;
@@ -549,7 +558,7 @@
       return `<circle cx="${x}" cy="${y - 12}" r="12" fill="${cs.fills[2]}" ${S(2.2)}/><circle cx="${x}" cy="${y - 12}" r="7.6" fill="none" stroke="${cs.line}" stroke-width="1.8"/>` +
         `<path d="M${x},${y - 16} l1.4,2.8 3,.4 -2.2,2.1 .5,3 -2.7,-1.4 -2.7,1.4 .5,-3 -2.2,-2.1 3,-.4Z" fill="${cs.line}"/>`;
     },
-    gem(x, y, cs, i) { return gem(x, y - 9, 1.15, GEMS[i % GEMS.length], i % 3); },
+    gem(x, y, cs, i) { return sgem(x, y - 12, 25, SGK[i % SGK.length]); },
     crown(x, y) {
       return `<path d="M${x - 15},${y} L${x - 17},${y - 20} L${x - 8},${y - 11} L${x},${y - 25} L${x + 8},${y - 11} L${x + 17},${y - 20} L${x + 15},${y}Z" fill="${GOLD}" ${S(2.2)}/>` +
         `<path d="M${x - 15},${y - 5} H${x + 15}" stroke="${GOLD2}" stroke-width="2"/><circle cx="${x}" cy="${y - 11}" r="3.2" fill="#b85a4a" ${S(1.6)}/><circle cx="${x}" cy="${y - 26}" r="2.6" fill="${GOLD}" ${S(1.6)}/>`;
@@ -631,7 +640,7 @@
       `<path d="M${l + 5},${t - 10} C${x - 16},${t - 16} ${x + 16},${t - 16} ${r - 5},${t - 10} M${l + 4},${t - 20} C${x - 16},${t - 30} ${x + 16},${t - 30} ${r - 4},${t - 20}" fill="none" stroke="${grain}" stroke-width="1.4" opacity=".7"/>` +
       `<path d="M${l + 14},${t - 26} C${l + 13},${t - 18} ${l + 14},${t - 8} ${l + 16},${t}" fill="none" stroke="${IRON}" stroke-width="7"/><path d="M${r - 14},${t - 26} C${r - 13},${t - 18} ${r - 14},${t - 8} ${r - 16},${t}" fill="none" stroke="${IRON}" stroke-width="7"/>` +
       `<path d="M${l + 6},${t + 2} C${x - 14},${t - 6} ${x + 14},${t - 6} ${r - 6},${t + 2}Z" fill="${INK}"/>` +
-      gem(l + 16, t + 2, 1, "#b85a4a", 0) + gem(x - 6, t - 2, 1.1, "#7d97b5", 1) + gem(x + 12, t, 1, "#97b872", 2) + gem(r - 10, t + 3, .9, "#e0b552", 0) +
+      sgem(l + 15, t - 3, 21, "red", -12) + sgem(r - 12, t - 2, 19, "yellow", 14) + sgem(x + 12, t - 7, 23, "green", 8) + sgem(x - 8, t - 10, 25, "blue") + sgem(x + 2, t - 2, 17, "pink", -6) +
       `<rect x="${l}" y="${t + 4}" width="80" height="42" rx="4" fill="#b9804d" ${S(2.4)}/>` +
       `<path d="M${l + 2},${t + 18} H${r - 2} M${l + 2},${t + 32} H${r - 2}" stroke="${grain}" stroke-width="1.6"/>` +
       `<path d="M${l + 24},${t + 10} c6,1 10,-1 16,0 M${l + 50},${t + 25} c5,1 9,-1 14,0 M${l + 6},${t + 39} c6,1 10,-1 16,0" fill="none" stroke="${grain}" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>` +
@@ -647,20 +656,73 @@
     if (id === "heart") return `<path d="M0,15 C-26,-2 -16,-24 0,-10 C16,-24 26,-2 0,15Z" fill="${em}" ${sw}/>`;
     if (id === "star") { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 8 : 18; d += (i ? "L" : "M") + f1(q * Math.cos(a)) + "," + f1(q * Math.sin(a)); } return `<path d="${d}Z" fill="${em}" ${sw}/>`; }
     if (id === "moon") return `<path d="M6,-18 C-14,-16 -18,14 4,18 C-4,8 -4,-8 6,-18Z" fill="${em}" ${sw}/><path d="M12,-6 l1.6,3.6 3.8,.4 -2.9,2.5 .9,3.8 -3.4,-2 -3.4,2 .9,-3.8 -2.9,-2.5 3.8,-.4Z" fill="${em}"/>`;
+    if (id === "dragon") {   // a coiled dragon: its head and horn up on the right, a bat wing, the tail curling in
+      const body = "M8,-9 C-6,-7 -17,0 -15,9 C-13,18 3,19 8,11 C11,5 5,0 0,4";
+      return `<path d="M-6,-4 C-14,-16 -8,-24 2,-22 C-2,-18 0,-15 2,-12 C-2,-13 -4,-9 -6,-4Z" fill="${em}" ${sw}/>` +
+        `<path d="${body}" fill="none" stroke="${INK}" stroke-width="${f1(7 + 4.4 / k)}" stroke-linecap="round"/><path d="${body}" fill="none" stroke="${em}" stroke-width="7" stroke-linecap="round"/>` +
+        `<path d="M1,3 L-4,1 L-1,7Z" fill="${em}" ${sw}/>` +
+        `<path d="M3,-12 C4,-18 12,-19 16,-15 L22,-13 C22,-10 18,-8 14,-8 C9,-7 4,-8 3,-12Z" fill="${em}" ${sw}/><path d="M7,-16 L4,-22 L10,-17.5" fill="${em}" ${sw}/><circle cx="12" cy="-13.4" r="1.4" fill="${INK}"/>`;
+    }
     if (id === "knight") return `<path d="M-12,16 H14 C14,4 8,0 10,-8 C12,-16 2,-22 -6,-18 L-8,-22 L-12,-14 C-18,-8 -16,0 -10,-2 C-6,-4 -2,-6 0,-4 C-4,2 -12,8 -12,16Z" fill="${em}" ${sw}/><circle cx="-2" cy="-12" r="1.8" fill="${INK}"/>`;
     let e = ""; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; e += `<ellipse cx="${f1(10 * Math.sin(a))}" cy="${f1(-10 * Math.cos(a))}" rx="6" ry="6" fill="${em}" ${sw}/>`; }
     return e + `<circle cx="0" cy="0" r="6.5" fill="#d4a843" ${sw}/>`;
   }
+  // (Jaime 2026-12-27: the tapestries were "way too plain... Mr. Picky missed them") a woven wall hanging: a border band
+  // with a woven lozenge motif and a brass stitch line, a diamond-lattice field, a medallion with a laurel wreath round
+  // the emblem, little woven sprigs in the corners, a swallowtail hem with a tassel on every point, cloth tabs looped
+  // over a turned wooden rod with brass finials, the rod hung from the beam on two iron hangers.
+  const tint = (hex, to, k) => { const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16), ch = (sh) => Math.round(((a >> sh) & 255) * (1 - k) + ((b >> sh) & 255) * k); return "#" + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1); };
+  function tassel(px, py) {
+    return `<path d="M${px},${py - 1} V${py + 4}" stroke="${GOLD2}" stroke-width="1.6"/><path d="M${px - 3.6},${py + 7} C${px - 3.6},${py + 2.4} ${px + 3.6},${py + 2.4} ${px + 3.6},${py + 7}Z" fill="${GOLD}" ${thin(1.3)}/>` +
+      `<path d="M${px - 3.4},${py + 7} L${px - 5.6},${py + 18} H${px + 5.6} L${px + 3.4},${py + 7}Z" fill="${GOLD}" ${thin(1.3)}/>` +
+      `<path d="M${px - 2.2},${py + 9} L${px - 3.4},${py + 17} M${px},${py + 9} V${py + 17} M${px + 2.2},${py + 9} L${px + 3.4},${py + 17}" stroke="${GOLD2}" stroke-width="1"/>` +
+      `<rect x="${px - 4}" y="${py + 6.2}" width="8" height="2.6" rx="1.2" fill="${GOLD2}"/>`;
+  }
   function tapestry(t, x, y, w, h, live) {
-    const cx = x + w / 2, b = y + h;
-    const cloth = `M${x},${y} H${x + w} V${b - 16} L${x + w * .83},${b} L${x + w * .67},${b - 16} L${cx},${b} L${x + w * .33},${b - 16} L${x + w * .17},${b} L${x},${b - 16}Z`;
-    return `<g${anim(live, "rm-sway")} style="transform-origin:${cx}px ${y}px"><path d="${cloth}" fill="${t.cloth}" ${S(2.6)}/>` +
-      `<path d="M${x + 8},${b - 26} V${y + 10} H${x + w - 8} V${b - 26}" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
-      [.17, .5, .83].map((f) => `<circle cx="${x + w * f}" cy="${b - 1}" r="4" fill="${GOLD}" ${S(1.8)}/>`).join("") +
-      `<g transform="translate(${cx} ${y + h * .44}) scale(2.1)">${emblem(t.id, t.em, 2.1)}</g></g>` +
-      // two iron hangers from the ceiling beam hold the rod
+    const cx = x + w / 2, b = y + h, pY = b - 15, dk = tint(t.cloth, "#3a2a1a", .3), band = tint(t.em, t.cloth, .55), lat = tint(t.cloth, "#3a2a1a", .16);
+    const shape = (i) => `M${x + i},${y + (i ? i + 2 : 0)} H${x + w - i} V${pY - i * .6} L${x + w * 5 / 6},${b - i * 1.5} L${x + w * 2 / 3},${pY - i * 1.2} L${cx},${b - i * 1.5} L${x + w / 3},${pY - i * 1.2} L${x + w / 6},${b - i * 1.5} L${x + i},${pY - i * .6}Z`;
+    const fid = `tpf-${t.id}-${Math.round(x)}-${Math.round(w)}`, B = 9;
+    // the field's diamond lattice (a darker tone of the cloth, no outline)
+    let lattice = "";
+    for (let d = -h; d < w + h; d += 15) lattice += `M${x + d},${y} l${h},${h} M${x + d},${y} l${-h},${h} `;
+    // the border's woven lozenges: along the top and down both sides
+    let loz = "";
+    const lz = (lx, ly) => `<path d="M${f1(lx)},${f1(ly - 3.4)} L${f1(lx + 2.6)},${f1(ly)} L${f1(lx)},${f1(ly + 3.4)} L${f1(lx - 2.6)},${f1(ly)}Z" fill="${dk}"/>`;
+    for (let lx = x + 12; lx < x + w - 8; lx += 11) loz += lz(lx, y + 6.5);
+    for (let ly = y + 20; ly < pY - 10; ly += 13) loz += lz(x + 4.5, ly) + lz(x + w - 4.5, ly);
+    // a laurel wreath round the medallion: pairs of leaves up each side
+    const my = y + h * .43, mr = Math.min(w * .32, 40);
+    let wreath = "";
+    const R2 = mr + 5.5, arc = (a0, a1) => `M${f1(cx + R2 * Math.cos(a0))},${f1(my + R2 * Math.sin(a0))} A${R2},${R2} 0 0 ${a1 > a0 ? 1 : 0} ${f1(cx + R2 * Math.cos(a1))},${f1(my + R2 * Math.sin(a1))}`;
+    // two laurel branches, from the bottom up each side, leaves alternating out and in along the stem
+    [[Math.PI * .62, Math.PI * 1.36], [Math.PI * .38, -Math.PI * .36]].forEach(([a0, a1]) => {
+      wreath += `<path d="${arc(a0, a1)}" fill="none" stroke="${GOLD2}" stroke-width="1.4" stroke-linecap="round"/>`;
+      for (let i = 0; i < 7; i++) {
+        const a = a0 + (a1 - a0) * (i + .5) / 7, out = i % 2 ? -1 : 1, rr = R2 + out * 3.2, lx = cx + rr * Math.cos(a), ly = my + rr * Math.sin(a);
+        const tang = a * 180 / Math.PI + 90 + (a1 > a0 ? 0 : 180) + out * 28;
+        wreath += `<ellipse cx="${f1(lx)}" cy="${f1(ly)}" rx="4.8" ry="2.2" transform="rotate(${f1(tang)} ${f1(lx)} ${f1(ly)})" fill="${GOLD}"/>`;
+      }
+    });
+    const sprig = (sx, sy) => `<path d="M${sx},${sy + 6} V${sy - 1}" stroke="${t.em}" stroke-width="1.4"/><ellipse cx="${sx}" cy="${sy - 4}" rx="2.4" ry="3.6" fill="${t.em}"/>` +
+      `<ellipse cx="${sx - 3.6}" cy="${sy + 1}" rx="3.2" ry="1.8" transform="rotate(-30 ${sx - 3.6} ${sy + 1})" fill="${t.em}"/><ellipse cx="${sx + 3.6}" cy="${sy + 1}" rx="3.2" ry="1.8" transform="rotate(30 ${sx + 3.6} ${sy + 1})" fill="${t.em}"/>`;
+    // the tabs over the rod: each a loop of cloth, its top above the rod
+    let tabs = "";
+    for (let i = 0; i < 5; i++) { const tx = x + 8 + i * (w - 16) / 4; tabs += `<rect x="${f1(tx - 5)}" y="${y - 10}" width="10" height="14" rx="4" fill="${dk}" ${thin(1.6)}/>`; }
+    const sc = Math.min(1.5, mr / 24);
+    return `<g${anim(live, "rm-sway")} style="transform-origin:${cx}px ${y}px">${tabs}` +
+      `<path d="${shape(0)}" fill="${band}" ${S(2.4)}/>${loz}` +
+      `<defs><clipPath id="${fid}"><path d="${shape(B)}"/></clipPath></defs>` +
+      `<path d="${shape(B)}" fill="${t.cloth}"/><g clip-path="url(#${fid})"><path d="${lattice}" stroke="${lat}" stroke-width="1.3" fill="none"/></g>` +
+      `<path d="${shape(B)}" fill="none" stroke="${GOLD}" stroke-width="1.8" stroke-linejoin="round"/>` +
+      sprig(x + B + 9, y + B + 13) + sprig(x + w - B - 9, y + B + 13) +
+      `<path d="M${cx - 10},${pY - 14} L${cx},${pY - 20} L${cx + 10},${pY - 14} L${cx},${pY - 8}Z" fill="${t.em}"/><path d="M${cx - 22},${pY - 14} h6 M${cx + 16},${pY - 14} h6" stroke="${t.em}" stroke-width="1.8" stroke-linecap="round"/>` +
+      wreath + `<circle cx="${cx}" cy="${f1(my)}" r="${f1(mr)}" fill="${dk}" ${thin(1.6)}/><circle cx="${cx}" cy="${f1(my)}" r="${f1(mr - 3.5)}" fill="none" stroke="${GOLD}" stroke-width="2"/>` +
+      `<g transform="translate(${cx} ${f1(my + 1)}) scale(${f1(sc)})">${emblem(t.id, t.em, sc)}</g>` +
+      [x + w / 6, cx, x + w * 5 / 6].map((px) => tassel(px, b)).join("") + `</g>` +
+      // two iron hangers from the ceiling beam hold the rod; the rod is turned wood with brass finials
       `<path d="M${x - 4},17 V${y - 4} M${x + w + 4},17 V${y - 4}" stroke="#4a4a48" stroke-width="2.4" stroke-linecap="round"/>` +
-      `<rect x="${x - 10}" y="${y - 7}" width="${w + 20}" height="9" rx="4.5" fill="${C.woodDark}" ${S(2.2)}/><circle cx="${x - 10}" cy="${y - 2.5}" r="5.4" fill="${GOLD}" ${S(2)}/><circle cx="${x + w + 10}" cy="${y - 2.5}" r="5.4" fill="${GOLD}" ${S(2)}/>`;
+      `<rect x="${x - 10}" y="${y - 7}" width="${w + 20}" height="9" rx="4.5" fill="${C.woodDark}" ${S(2.2)}/><path d="M${x - 6},${y - 4.5} H${x + w + 6}" stroke="${C.wood}" stroke-width="1.6" stroke-linecap="round"/>` +
+      [[-1, x - 10], [1, x + w + 10]].map(([sd, fx]) => `<circle cx="${fx}" cy="${y - 2.5}" r="5.4" fill="${GOLD}" ${S(2)}/><path d="M${fx + sd * 4.6},${y - 5.4} L${fx + sd * 11},${y - 2.5} L${fx + sd * 4.6},${y + .4}Z" fill="${GOLD}" ${thin(1.6)}/>`).join("");
   }
   function flame(x, y, k, live) {
     const d = (q) => `M${x},${y - 34 * q} C${x + 12 * q},${y - 20 * q} ${x + 14 * q},${y - 6 * q} ${x + 9 * q},${y} C${x + 4 * q},${y + 3 * q} ${x - 4 * q},${y + 3 * q} ${x - 9 * q},${y} C${x - 14 * q},${y - 6 * q} ${x - 12 * q},${y - 20 * q} ${x},${y - 34 * q}Z`;
@@ -727,6 +789,18 @@
     if (shape === 2) return `<circle cx="${x}" cy="${y}" r="${9 * k}" fill="${f}" ${S(2)}/><path d="M${x - 5 * k},${y} L${x},${y - 5 * k} L${x + 5 * k},${y} L${x},${y + 5 * k}Z" fill="#f5ecd6" opacity=".55"/>`;
     return `<path d="M${x - 10 * k},${y - 3 * k} L${x - 5 * k},${y - 9 * k} H${x + 5 * k} L${x + 10 * k},${y - 3 * k} L${x},${y + 10 * k}Z" fill="${f}" ${S(2)}/><path d="M${x - 10 * k},${y - 3 * k} H${x + 10 * k}" ${S(1.6)}/>`;
   };
+  // (Jaime 2026-12-27: "when we say sparkle gems, we should totally use the gems" from Sparkle Swap, "but maybe just take
+  // the faces off") our own Sparkle Swap gems (sparkle-swap/js/gems.js: its Brilliant cuts, the Gem buddies without
+  // their faces), flat facets, centred on x, y and `size` across, the outline kept at the house weight. Until that file
+  // is loaded (or if it can't be), the old little gems stand in.
+  const SGK = ["blue", "red", "green", "yellow", "purple", "orange", "pink"];
+  const SG_OLD = { blue: ["#7d97b5", 0], red: ["#b85a4a", 1], green: ["#97b872", 2], yellow: ["#e8a33a", 1], purple: ["#b08aa2", 0], orange: ["#c98478", 2], pink: ["#efe4cc", 0] };
+  function sgem(x, y, size, kind, rot = 0) {
+    const G = window.GEMS;
+    if (!G || !G.SETS || !G.SETS.v21) return gem(x, y, size / 22, SG_OLD[kind][0], SG_OLD[kind][1]);
+    const k = size / 40, art = G.SETS.v21.draw(kind).replace(/stroke-width="2\.2"/g, `stroke-width="${f1(1.7 / k)}"`);
+    return `<g transform="translate(${f1(x)} ${f1(y)})${rot ? ` rotate(${rot})` : ""} scale(${k.toFixed(3)}) translate(-20 -20)">${art}</g>`;
+  }
   // the castle for the top bar
   const MARK = `<svg viewBox="0 0 60 46" width="56" height="43" aria-hidden="true"><path d="M8,42 V14 H18 V42 M42,42 V14 H52 V42" fill="#d8d2c4" ${S(2.2)}/><path d="M6,15 L13,4 L20,15Z M40,15 L47,4 L54,15Z" fill="#8a5a7a" ${S(2.2)}/>` +
     `<path d="M18,42 V22 H22 V18 H27 V22 H33 V18 H38 V22 H42 V42Z" fill="#d8d2c4" ${S(2.2)}/><path d="M25,42 V34 C25,29 35,29 35,34 V42" fill="#b9804d" ${S(2)}/><path d="M13,4 V-2 L18,0 L13,2" fill="#b85a4a" stroke="${INK}" stroke-width="1.4"/></svg>`;
@@ -909,7 +983,7 @@
     const front = kind === "long" ? longFront(col, live, coinAt(cs)) : kind === "baby" ? babyFront(col, live) : kind === "wyvern" ? wyvernFront(col, live, coinAt(cs)) : kind === "feathered" ? featheredFront(col, live, coinAt(cs)) : classicFront(col, live, coinAt(cs));
     s += `<g transform="translate(${ox} ${oy}) scale(${k})"><g${anim(live, "rm-breathe")} style="transform-origin:0px 0px"><g data-slot="colour" data-hop="colour">${back}</g>` +
       `<g data-slot="blanket" data-hop="blanket">${blanket(bl, kind, api)}</g></g></g>`;
-    s += `<g data-slot="hoard" data-hop="hoard">${mound(P, cs)}${hoardPieces(hs, P, cs, kind)}</g>`;
+    s += `<g data-slot="hoard" data-hop="hoard">${mound(P, cs, hs)}${hoardPieces(hs, P, cs, kind)}</g>`;
     if (live) s += twinkle(150, P + 34, 0) + twinkle(316, P + 52, 1.8);
     s += `<g data-slot="colour" data-hop="colour"><g transform="translate(${ox} ${oy}) scale(${k})">${front}</g></g>`;
     // the plushie keeping it company, tucked against its side
@@ -937,22 +1011,26 @@
     const cs = COINS[o.id === "silver" ? "silver" : "gold"], kind = PIECES[o.id] || PIECES.gold;
     let s = `<path d="M8,72 C12,52 26,40 40,40 C54,40 68,52 72,72Z" fill="${cs.base}" ${S(2.4)}/>`;
     [[24, 64], [40, 58], [56, 66], [32, 50], [48, 49]].forEach(([x, y], i) => { s += `<ellipse cx="${x}" cy="${y}" rx="6" ry="2.7" fill="${cs.fills[i % 3]}" stroke="${cs.line}" stroke-width="1.4"/>`; });
+    if (o.id === "gems") s += sgem(16, 68, 11, "purple", -10) + sgem(64, 69, 11, "yellow", 10);
     return s + P_[kind[0]](24, 60, cs, 0) + P_[kind[1]](40, 50, cs, 1) + P_[kind[3]](57, 62, cs, 3);
   }
   function pileTile(o, api) {
     const cs = COINS[api.pick("hoard").id === "silver" ? "silver" : "gold"], t = { little: 54, cozy: 40, grand: 22 }[o.id];
     let s = `<path d="M6,72 C10,${t + 10} 24,${t} 40,${t} C56,${t} 70,${t + 10} 74,72Z" fill="${cs.base}" ${S(2.4)}/>`;
     for (let y = t + 9; y < 70; y += 9) for (let x = 18 + (y % 2) * 6; x < 64; x += 14) if (Math.abs(x - 40) < (y - t) * 1.4 + 6) s += `<ellipse cx="${x}" cy="${y}" rx="5.4" ry="2.4" fill="${cs.fills[(x + y) % 3]}" stroke="${cs.line}" stroke-width="1.3"/>`;
+    if (api.pick("hoard").id === "gems") s += sgem(28, 64, 12, "red", -10) + sgem(52, 62, 12, "green", 8) + sgem(40, t + 10, 13, "blue");
     return s;
   }
   const treasureTile = (o, api) => inBox("292 488 108 108", treasure(o.id, api.pick("colour"), 346, 590, false));
-  const tapestryTile = (o) => inBox("100 18 190 190", tapestry(o, 125, 34, 140, 170, false));
+  const tapestryTile = (o) => inBox("110 20 180 206", tapestry(o, 125, 34, 140, 170, false));
   function lightTile(o, api) {
     if (o.id === "torches") return inBox("26 150 60 60", torch(56, 196, false));
     if (o.id === "lanterns") return inBox("4 60 104 104", lantern(56, 120, false));
     return inBox("-6 58 122 122", tallWindow(o.id, 24, 70, 62, 104, api, false));
   }
-  function wallTile(slot) { const t = slot.tile; slot.tile = (o, api) => (o.kind === "hall" ? `<svg x="2" y="2" width="76" height="76" viewBox="0 10 170 170"><rect y="10" width="170" height="170" rx="10" fill="${o.base}"/>${hallWall(o, 190, 170)}</svg>` : t(o.kind === "loose" ? { ...o, kind: "stone" } : o, api)); return slot; }
+  function wallTile(slot) { const t = slot.tile; slot.tile = (o, api) => (o.kind === "hall" ? `<svg x="2" y="2" width="76" height="76" viewBox="0 10 170 170"><rect y="10" width="170" height="170" rx="10" fill="${o.base}"/>${hallWall(o, 190, 170)}</svg>`
+    // (Jaime: Old Grey Stone's swatch "doesn't match its neighbours, nor what it actually does") its own loose stones
+    : o.kind === "loose" ? `<svg x="2" y="2" width="76" height="76" viewBox="0 10 170 170"><rect y="10" width="170" height="170" rx="10" fill="${o.base}"/>${looseWall(o)}</svg>` : t(o, api)); return slot; }
 
   // ---------- the activity: Sweet Dreams (stroke the sleeping dragon, or hum it a lullaby; it smiles in its sleep) ----------
   // Jaime 2026-12-26. Nothing to win or lose: every stroke gives hearts and a happy wiggle, every lullaby gives a dream.
@@ -968,7 +1046,7 @@
   function dreamArt(id, api) {
     const cs = COINS.gold;
     if (id === "coins") return `<g transform="translate(0 14) scale(1.6)">${P_.stack(-14, 6, cs)}${P_.stack(12, 8, cs)}${P_.coin(0, -2, cs)}</g>`;
-    if (id === "gem") return gem(0, 0, 2.6, "#7d97b5", 0);
+    if (id === "gem") return sgem(0, 0, 58, "blue");
     if (id === "crown") return `<g transform="translate(0 16) scale(2.2)">${P_.crown(0, 0)}</g>`;
     if (id === "buddy") return `<svg x="-34" y="-38" width="68" height="78" viewBox="-34 -50 268 306" overflow="visible">${plushSvg(api, api.pick("plush").id)}</svg>`;
     if (id === "stars") return `<path d="M8,-26 C-18,-22 -22,16 6,22 C-6,10 -6,-12 8,-26Z" fill="#efe4cc" ${S(2.2)}/>` + emblemStar(22, -8, 9) + emblemStar(-20, 14, 7);
@@ -1052,7 +1130,7 @@
         s += `<g transform="rotate(${a} ${X} ${yy})"><ellipse cx="${X}" cy="${yy}" rx="${f1(r)}" ry="${f1(r * .42)}" fill="${cg.fills[Math.floor(rn(i++) * 3)]}" stroke="${cg.line}" stroke-width="1.8"/>` +
           `<ellipse cx="${X}" cy="${yy}" rx="${f1(r * .6)}" ry="${f1(r * .24)}" fill="none" stroke="${cg.line}" stroke-width="1.3" opacity=".7"/></g>`;
       }
-      s += gem(120, 404, 1, "#7d97b5", 0) + gem(300, 418, .9, "#b85a4a", 1);
+      s += sgem(120, 402, 22, "blue", -6) + sgem(300, 416, 20, "red", 8) + (hs === "gems" ? sgem(196, 412, 20, "green", 4) + sgem(250, 398, 17, "purple", -10) : "");
       // a couple of neat coin stacks and one big star coin, sitting on the pile
       const stack = (x, y, n) => { let t = ""; for (let i = n - 1; i >= 0; i--) t += `<ellipse cx="${x}" cy="${y - i * 7}" rx="16" ry="6" fill="${CS.fills[i % 3]}" stroke="${CS.line}" stroke-width="2"/>`; return `<path d="M${x - 16},${y} V${y - (n - 1) * 7} M${x + 16},${y} V${y - (n - 1) * 7}" stroke="${CS.line}" stroke-width="2"/>` + t; };
       s += stack(40, 392, 4) + stack(356, 404, 3) +
@@ -1597,7 +1675,7 @@
   };
   R.add({
     music: MUSIC,
-    id: "castle2", title: "Treasure Hall", sub: "in the Castle", building: "castle", view: [W, H], mark: MARK, needs: ["plush"],
+    id: "castle2", title: "Treasure Hall", sub: "in the Castle", building: "castle", view: [W, H], mark: MARK, needs: ["plush"], scripts: ["../sparkle-swap/js/gems.js?v=20261227castle5"],
     slots: [
       { id: "kind", label: "Dragon", options: KINDS, tile: kindTile, pickTitle: "Which dragon sleeps here?" },
       { id: "colour", label: "Colour", options: COLOURS, tile: colourTile, pickTitle: "Pick your dragon's colour" },
