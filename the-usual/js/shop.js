@@ -47,13 +47,13 @@ window.SHOP = (() => {
   for (const id of Object.keys(REG)) { const u = USUAL[id] || ["wr", { sugar: 1 }]; REG[id].china = u[0]; REG[id].tops = Object.assign({ lemon: 0, honey: 0, mint: 0, milk: 0, sugar: 0 }, u[1]); }
   const CUP_KEYS = ["wr", "wb", "ws", "pg", "ph", "br", "bd", "sh", "sr", "yb"];
   const base = (k) => k.replace("+", "");
-  const twinCup = (k) => (k.endsWith("+") ? base(k) : k + "+");
-  // the six cups on the dresser: the wanted one, and five others. Cups that share its body colour or its print come
-  // first, so there is something to look at; on the trickier days (level 4 up) its near-twin, with one more gold band, is there too.
+  // the six cups on the dresser: the wanted one, and five others. Every cup has its own big print, so they can always be
+  // told apart at a glance; the one that shares its body colour comes first, so there is still something to look at.
+  // (The old near-twin with one more gold band is gone: on a phone it was too small to see. Jaime 2026-12-25.)
   function rack(cup, level, seed) {
-    const r = rng(seed + ":rack"), CH = window.ART && ART.CHINA_CUPS, out = [cup];
-    const like = (k) => CH && CH[k] && CH[base(cup)] && (CH[k][0] === CH[base(cup)][0] || CH[k][1] === CH[base(cup)][1]);
-    if (level >= 4) out.push(twinCup(cup));
+    const r = rng(seed + ":rack"), CH = window.ART && ART.CHINA_CUPS, out = [base(cup)];
+    cup = base(cup);
+    const like = (k) => CH && CH[k] && CH[cup] && CH[k][0] === CH[cup][0];
     const rest = shuffle(r, CUP_KEYS.filter((k) => k !== base(cup)));
     for (const k of rest.filter(like).concat(rest.filter((k) => !like(k)))) { if (out.length >= 6) break; if (!out.includes(k)) out.push(k); }
     const cups = shuffle(r, out);
