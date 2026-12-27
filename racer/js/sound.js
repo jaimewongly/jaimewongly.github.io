@@ -162,13 +162,13 @@ window.SND = (() => {
       tone(1568, 0.12, { vol: 0.1, type: "sine", at: 0.08 }); tone(2093, 0.16, { vol: 0.08, type: "sine", at: 0.14 });
     },
     // the Toot Toot Whistle: a cheerful two-toot train-whistle chord (soft sines with a breathy puff), then a steamy whoosh
-    whistle() {
+    whistle(q) { q = q == null ? 1 : q;
       [0, 0.24].forEach((at, n) => {
         const d = n ? 0.34 : 0.18;
-        [587, 740, 880].forEach((f, i) => tone(f, d, { type: i ? "sine" : "triangle", vol: [0.12, 0.09, 0.07][i], att: 0.03, at }));
-        noise(d, { f: 1500, q: 2.2, vol: 0.05, att: 0.03, at });
+        [587, 740, 880].forEach((f, i) => tone(f, d, { type: i ? "sine" : "triangle", vol: [0.12, 0.09, 0.07][i] * q, att: 0.03, at }));
+        noise(d, { f: 1500, q: 2.2, vol: 0.05 * q, att: 0.03, at });
       });
-      noise(0.5, { f: 700, fto: 2600, q: 0.9, vol: 0.1, at: 0.5, ft: "bandpass" });
+      noise(0.5, { f: 700, fto: 2600, q: 0.9, vol: 0.1 * q, at: 0.5, ft: "bandpass" });
     },
     // treasures popping out of your kart after a hit: soft little falling "plinks", one per treasure
     plink(n, p) { p = p || 1; for (let i = 0; i < n; i++) tone((1568 - i * 180) * p, 0.12, { type: "sine", vol: 0.11, at: i * 0.08 }); },
@@ -210,6 +210,63 @@ window.SND = (() => {
     lap() { [784, 988, 1175].forEach((f, i) => tone(f, 0.18, { vol: 0.22, at: i * 0.09 })); },
     fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? 0.6 : 0.2, { vol: 0.24, at: i * 0.13 })); },
     tick() { tone(1200, 0.04, { vol: 0.12, type: "sine" }); },
+
+    // ---------- items (2026-12-26): every item has its own launch, every hit its own impact ----------
+    // q: how near it is to you (1 = yours or right beside you; a friend's far down the road is quieter, or silent)
+    // the roulette: a soft wooden tick per turn (quiet, a touch higher every other one), then a gentle ding when it lands
+    rollTick(n) { tone(n % 2 ? 1180 : 1040, 0.035, { vol: 0.07, type: "sine", att: 0.004 }); noise(0.025, { f: 3200, q: 2, vol: 0.025, att: 0.003 }); },
+    itemGet() { tone(1319, 0.24, { vol: 0.15, type: "sine" }); tone(1976, 0.32, { vol: 0.09, type: "sine", at: 0.07 }); tone(2637, 0.2, { vol: 0.04, type: "sine", at: 0.12 }); },
+    // a boost's whoosh: air rushing past (a low swell, then a bright rush); s: how big, 0..1
+    whoosh(s) { s = s == null ? 0.7 : s;
+      noise(0.5 + s * 0.2, { ft: "lowpass", f: 380, fto: 1600, q: 0.6, vol: 0.12 + s * 0.08, att: 0.06 });
+      noise(0.32, { f: 2600, fto: 800, q: 0.9, vol: 0.05 + s * 0.04, att: 0.03, at: 0.05 }); },
+    launch(kind, q) { q = q == null ? 1 : q; const v = (x) => x * q;
+      if (kind === "pie") {   // a wind-up and a soft "fwump" as it's lobbed
+        tone(260, 0.16, { to: 520, type: "triangle", vol: v(0.16), att: 0.02 });
+        noise(0.26, { ft: "lowpass", f: 500, fto: 1500, q: 0.8, vol: v(0.22), att: 0.03 });
+        tone(780, 0.1, { to: 1180, type: "sine", vol: v(0.07), at: 0.12 });
+      } else if (kind === "fizz") {   // the cork pops, then it fizzes off like a little rocket
+        tone(950, 0.05, { vol: v(0.22), type: "square" }); noise(0.06, { f: 3000, q: 1.2, vol: v(0.2) });
+        noise(0.55, { f: 1500, fto: 5200, q: 1.4, vol: v(0.26), at: 0.04 });
+        tone(600, 0.45, { to: 1500, type: "sine", vol: v(0.06), at: 0.05 });
+      } else if (kind === "jelly") {   // a wobbly "blorp" as it plops out the back
+        tone(300, 0.2, { to: 150, type: "sine", vol: v(0.3) }); tone(420, 0.14, { to: 640, type: "sine", vol: v(0.12), at: 0.13 });
+        noise(0.12, { ft: "lowpass", f: 600, vol: v(0.12), at: 0.1 });
+      } else if (kind === "sleepy") {   // a soft, dreamy rising chime as the cloud drifts off
+        [784, 988, 1319].forEach((f, i) => tone(f, 0.34, { vol: v(0.09), type: "sine", att: 0.04, at: i * 0.09 }));
+        noise(0.5, { f: 900, fto: 1800, q: 0.7, vol: v(0.05), att: 0.1 });
+      } else if (kind === "popper") {   // a bang, a crackle of paper and a little party toot
+        noise(0.12, { f: 1600, q: 0.6, vol: v(0.42), att: 0.003 }); tone(190, 0.14, { to: 80, vol: v(0.26) });
+        for (let i = 0; i < 7; i++) noise(0.03, { f: 3000 + Math.random() * 2500, q: 2, vol: v(0.07), att: 0.003, at: 0.08 + Math.random() * 0.4 });
+        tone(660, 0.12, { vol: v(0.1), type: "square", at: 0.12 }); tone(880, 0.18, { vol: v(0.08), type: "square", at: 0.22 });
+      } else if (kind === "duck") {   // a squeak and a soft plop as it hops on the bonnet
+        tone(1400, 0.07, { to: 1900, vol: v(0.14), type: "square" }); tone(1700, 0.08, { to: 1200, vol: v(0.12), type: "square", at: 0.08 });
+        tone(520, 0.12, { to: 260, type: "sine", vol: v(0.14), at: 0.18 });
+      } else if (kind === "whistle") { api.whistle(q); api.whoosh(0.9 * q); }
+      else if (kind === "tailwind") {   // a gust: a long rising and falling rush of air, with leaves rustling in it
+        noise(1.1, { f: 420, fto: 1500, q: 0.8, vol: v(0.15), att: 0.25 });
+        noise(0.7, { ft: "lowpass", f: 300, fto: 900, q: 0.5, vol: v(0.12), att: 0.15, at: 0.2 });
+        for (let i = 0; i < 6; i++) noise(0.05, { f: 4200 + Math.random() * 1500, q: 1.5, vol: v(0.035), att: 0.01, at: 0.15 + Math.random() * 0.7 });
+      }
+    },
+    hit(kind, q) { q = q == null ? 1 : q; const v = (x) => x * q;
+      if (kind === "pie") {   // SPLAT: a wet slap, a squelch, and cream flecks pattering down
+        noise(0.08, { f: 1200, q: 0.5, vol: v(0.4), att: 0.003 });
+        noise(0.32, { ft: "lowpass", f: 700, fto: 160, q: 0.7, vol: v(0.5), at: 0.02 }); tone(230, 0.24, { to: 95, vol: v(0.25), at: 0.01 });
+        for (let i = 0; i < 4; i++) tone(1500 + Math.random() * 900, 0.05, { vol: v(0.05), type: "sine", at: 0.16 + i * 0.06 });
+      } else if (kind === "fizz") {   // POP: a bright pop and a fizzy spray
+        tone(700, 0.08, { vol: v(0.4), type: "square" }); noise(0.08, { f: 2000, q: 0.6, vol: v(0.35), att: 0.003 });
+        noise(0.4, { f: 3000, fto: 6000, q: 1, vol: v(0.16), at: 0.05 }); tone(500, 0.4, { to: 1200, vol: v(0.18), at: 0.05 });
+      } else if (kind === "jelly" || kind === "weed") {   // BOING: a springy wobble
+        tone(200, 0.45, { to: 520, vol: v(0.32), type: "sine" }); tone(260, 0.35, { to: 600, vol: v(0.2), type: "sine", at: 0.18 });
+        tone(330, 0.18, { to: 260, vol: v(0.1), type: "triangle", at: 0.42 });
+      }
+    },
+    gotcha() { [1175, 1568].forEach((f, i) => tone(f, 0.14, { vol: 0.12, type: "triangle", at: 0.05 + i * 0.08 })); },   // yours landed on a friend
+    duckBlock(q) { q = q == null ? 1 : q;   // the duck takes the hit: a big squeak and a rubbery bounce
+      tone(1300, 0.09, { to: 2100, vol: 0.18 * q, type: "square" }); tone(1900, 0.1, { to: 1100, vol: 0.15 * q, type: "square", at: 0.09 });
+      tone(300, 0.3, { to: 700, vol: 0.18 * q, type: "sine", at: 0.05 }); },
+    confettiHit() { noise(0.6, { f: 3800, fto: 2000, q: 0.8, vol: 0.09, att: 0.02 }); for (let i = 0; i < 8; i++) noise(0.03, { f: 3500 + Math.random() * 2500, q: 2, vol: 0.05, att: 0.003, at: Math.random() * 0.6 }); },
   };
   return api;
 })();

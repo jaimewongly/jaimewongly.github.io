@@ -237,3 +237,27 @@ body.turn-ask #rotate { display: grid; }
 .tips li b { display: block; font-weight: 600; }
 .sheet { overflow-y: auto; overscroll-behavior: contain; }
 .sheet form { text-align: center; }
+
+/* ---------- items (2026-12-26): the roulette, the item's name for a moment, the Item Guide ---------- */
+.item.rolling .ring { opacity: 1; border-style: solid; background: #fffaf3; }
+#itemPic.tick img { animation: itemTick .12s ease-out; }
+@keyframes itemTick { 0% { transform: translateY(-9px) scale(.86); } 100% { transform: none; } }
+.item-name { position: absolute; left: var(--l); bottom: calc(var(--b) + 124px); background: var(--cream); border: 2.5px solid var(--o); border-radius: 16px; box-shadow: 0 3px 0 var(--o);
+  padding: 4px 12px; font-weight: 600; font-size: 17px; white-space: nowrap; opacity: 0; transform-origin: 30px 100%; pointer-events: none; }
+.item-name.on { animation: itemName 1.8s ease-out forwards; }
+@keyframes itemName { 0% { opacity: 0; transform: translateY(8px) scale(.7); } 10% { opacity: 1; transform: scale(1.08); } 18% { transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
+.guide-card { width: min(760px, 100%); }
+.ig-list { list-style: none; margin: 10px 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 10px; }
+.ig-list li { display: flex; align-items: center; gap: 10px; background: #fff3e4; border: 2.5px solid var(--o); border-radius: 14px; padding: 6px 10px 6px 6px; }
+.ig-pic { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--cream); border: 2.5px solid var(--o); display: grid; place-items: center; }
+.ig-pic img { max-width: 42px; max-height: 42px; display: block; }
+.ig-tx { display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+.ig-tx b { font-weight: 600; font-size: 16.5px; }
+.ig-tx span { font-size: 14px; font-weight: 500; }
+@media (max-height: 430px) {
+  .item-name { bottom: calc(var(--b) + 110px); font-size: 16px; }
+  .ig-list { margin: 6px 0 8px; gap: 6px 8px; }
+  .ig-list li { padding: 4px 8px 4px 4px; }
+  .ig-pic { width: 46px; height: 46px; } .ig-pic img { max-width: 34px; max-height: 34px; }
+  .ig-tx b { font-size: 15px; } .ig-tx span { font-size: 13px; }
+}
