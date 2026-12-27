@@ -41,6 +41,12 @@
     kartW: 380, laps: 3,
     rubberAhead: 0.03, rubberBehind: 0.05,
     pad: { t: 1.0, m: 1.3 },
+    // a bump is a friendly shove (see bumps()): the kart behind loses `lose` of the speed difference, the one in front
+    // gains `give` of it (at most giveMax of top speed); sideways nudges glance (the one behind) and side (the one in
+    // front, and both when side by side), road half-widths a second. Under `same` x top speed apart counts as side by
+    // side: both lose a little (rub). A boost is cut by boostCut s, never cancelled. cool: a pair's breather (s), easing
+    // apart at `ease` meanwhile.
+    shove: { lose: 0.1, give: 0.3, giveMax: 0.05, glance: 1.9, side: 1.5, same: 0.04, rub: 0.985, boostCut: 0.12, cool: 0.45, ease: 0.9 },
     tailwind: { t: 3.4, m: 1.2 },   // the Tailwind: a long, steady push, and a gentle pull onto the leader's line
     // the Sleepy Cloud: whoever it lands on dozes for a moment, the same for you and every friend (no spin, nothing
     // dropped). Top speed eases down to m over ease s, holds, then eases back over wake s; dur in all. While dozing the
@@ -812,17 +818,52 @@
     }
     k.lastSeg = cur;
   }
-  function bumps() {   // friends nudge each other gently sideways, never a crash
+  // Bumps: a friendly shove, the same rule for you and every friend (Jaime, 2026-12-26: a bump felt "like hitting a
+  // wall"; the kart behind used to drop to the front kart's speed). Now a faster kart that runs into a slower one keeps
+  // most of its speed and glances off to one side; the slower one gets a little push forward and a clear nudge the other
+  // way. Side by side at about the same speed, both just ease apart. No spins, nothing dropped, a boost keeps going (a
+  // touch shorter), and a shove never pushes anyone off the road. Each pair shoves once, then has a short breather
+  // (K.shove.cool) in which they only ease apart, so karts slide past each other instead of sticking.
+  const shoveAt = new Map();
+  function bumps() {
+    const S = K.shove;
     for (let a = 0; a < karts.length; a++) for (let b = a + 1; b < karts.length; b++) {
       const p = karts[a], q = karts[b], dd = q.d - p.d, dx = q.x - p.x;
       if (J && (p.air || q.air) && J.apart(p, q)) continue;   // one is flying over the other
-      if (Math.abs(dd) < 300 && Math.abs(dx) < KART_HALF * 1.8) {
-        const s = dx >= 0 ? 1 : -1; p.bx = -s * 1.1; q.bx = s * 1.1;
-        const back = dd > 0 ? p : q, front = dd > 0 ? q : p;
-        if (back.speed > front.speed) back.speed = front.speed * 0.97;
-        if ((p.isPlayer || q.isPlayer) && performance.now() - (bumps.last || 0) > 400) { bumps.last = performance.now(); SND.bump(); if (player.duck) { player.duck.sq = raceT; SND.squeak(); } }
+      if (Math.abs(dd) >= 300 || Math.abs(dx) >= KART_HALF * 1.8) continue;
+      const s = dx > 0 ? 1 : dx < 0 ? -1 : p.x >= 0 ? 1 : -1;   // p goes -s, q goes +s (dead level: p towards the middle)
+      const back = dd > 0 ? p : q, front = dd > 0 ? q : p, key = a * 16 + b, last = shoveAt.get(key);
+      if (last != null && raceT >= last && raceT - last < S.cool) { apart(p, -s, S.ease, q); apart(q, s, S.ease, p); continue; }
+      shoveAt.set(key, raceT);
+      const v0 = back.speed, dv = back.speed - front.speed;
+      if (dv > S.same * K.max) {   // a shove from behind: the faster kart glances off, the slower one is pushed along
+        back.speed -= S.lose * dv;
+        front.speed += Math.min(S.give * dv, S.giveMax * K.max, back.speed - front.speed);
+        if (back.boostT > 0) back.boostT = Math.max(0, back.boostT - S.boostCut);
+        apart(back, back === p ? -s : s, S.glance, front); apart(front, front === p ? -s : s, S.side, back);
+      } else {   // side by side: both ease apart, hardly slower
+        p.speed *= S.rub; q.speed *= S.rub;
+        apart(p, -s, S.side, q); apart(q, s, S.side, p);
       }
+      bumpStat(back, v0, key);
+      if ((p.isPlayer || q.isPlayer) && performance.now() - (bumps.last || 0) > 400) { bumps.last = performance.now(); SND.bump(); if (player.duck) { player.duck.sq = raceT; SND.squeak(); } }
     }
+  }
+  // a sideways nudge (bx, road half-widths a second, fading at 5/s so it carries about v/5): never off the road's edge
+  // (or, if already off it, never into the hedge); what one kart can't take, the other takes instead
+  const roomFor = (k, dir) => Math.max(0, (Math.abs(k.x) <= 1 ? 0.97 : (T.at(k.z).wall || K.wall) - 0.1) - dir * k.x) * 5;
+  function apart(k, dir, v, other) {
+    const got = Math.min(v, roomFor(k, dir));
+    if (k.bx * dir < got) k.bx = dir * got;
+    if (got < v && other) { const w = Math.min(2 * v - got, roomFor(other, -dir)); if (other.bx * -dir < w) other.bx = -dir * w; }
+  }
+  // test hooks: what bumps cost the kart behind (api.stats: bumpN contacts, bumpLoss their speed lost as a share of top speed)
+  const bumpSeen = new Map();
+  function bumpStat(k, v0, key) {
+    const st = api.stats, lost = Math.max(0, v0 - k.speed) / K.max, gap = raceT - (bumpSeen.get(key) ?? -9), fresh = !(gap >= 0 && gap < 0.05);
+    bumpSeen.set(key, raceT);
+    if (fresh) st.bumpAllN = (st.bumpAllN || 0) + 1; st.bumpAllLoss = (st.bumpAllLoss || 0) + lost;
+    if (k.isPlayer) { if (fresh) st.bumpN = (st.bumpN || 0) + 1; st.bumpLoss = (st.bumpLoss || 0) + lost; }
   }
   function rank(k) {
     const list = karts.slice().sort((a, b) => (b.finished - a.finished) || (a.finished && b.finished ? a.finishT - b.finishT : b.d - a.d));
@@ -885,6 +926,7 @@
     if (lap !== step.lap) { if (step.lap != null && lap > 0 && lap < K.laps) { SND.lap(); banner(lap === K.laps - 1 ? "Last lap!" : `Lap ${lap + 1}`, 1.4); } step.lap = lap; }
     if (state === "finish" && stateT > 5) showResults();
     fxUpdate(DT);
+    if (api.probe) api.probe();   // test hook: the robot's per-step measurements
   }
 
   // ---------- the rescue blimp and the wrong-way sign ----------
