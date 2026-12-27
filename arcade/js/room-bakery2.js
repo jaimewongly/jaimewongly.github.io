@@ -299,7 +299,7 @@
     { id: "butter", name: "Mustard Diamonds", kind: "diamonds", base: "#d4a843", a: "#b8643e", tie: "#b8643e" },
     { id: "sky", name: "Indigo Diamonds", kind: "diamonds", base: "#4f6688", a: "#efe4cc", tie: "#efe4cc" },
     { id: "cherry", name: "Cherries", kind: "cherries", base: "#efe4cc", tie: "#b85a4a" },
-    { id: "cocoa", name: "Walnut", kind: "plain", base: "#8a5a3a", tie: "#d4a843" },
+    { id: "cocoa", name: "Walnut", kind: "wheat", base: "#8a5a3a", a: "#e6cc96", c: "#d4a843", tie: "#efe4cc", trim: "#efe4cc" },
   ];
   const BOWLS = [
     { id: "butter", name: "Mustard Glaze", c: "#d4a843", d: "#b8902f", l: "#e0bc63", batter: "#f2e6c8" },
@@ -353,13 +353,14 @@
     { id: "rose", name: "Cream Enamel", kind: "box", c: "#ece0c4", d: "#d0c19c", l: "#f5ecd6" },
   ];
   // Rosie's own designs (the Dress-Up Closet's teapot looks for Rosie: dress-up/js/closet.js), on a plain shelf teapot
+  // each pot: pt body, sh its shade, ld lid, kn knob, tr the trim lines, band the hem's glaze, m the motif (mc its colour)
   const TEAPOTS = [
-    { id: "berries", name: "Strawberry Patch", pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", band: "#9fd8a8", m: "berry" },
-    { id: "pink", name: "Rosebud Pink", pt: "#fff6ea", ld: "#f7b2cc", kn: "#fff6ea", band: "#f7b2cc", m: "rose", mc: "#f7b2cc" },
-    { id: "butter", name: "Rosebud Butter", pt: "#fff6ea", ld: "#fbe6a2", kn: "#f7b2cc", band: "#fbe6a2", m: "rose", mc: "#f7b2cc" },
-    { id: "blue", name: "Butter and Blue", pt: "#fff6ea", ld: "#c4dcf2", kn: "#fbe6a2", band: "#c4dcf2", m: "rose", mc: "#fbe6a2" },
-    { id: "peach", name: "Peach and Sage", pt: "#fff6ea", ld: "#cfe2c4", kn: "#ffd5b6", band: "#cfe2c4", m: "rose", mc: "#ffd5b6" },
-    { id: "hearts", name: "Mint Hearts", pt: "#c6e8c8", ld: "#fff0b8", kn: "#f7b2cc", band: "#fff0b8", m: "heart", mc: "#fff6ea" },
+    { id: "berries", name: "Strawberry Patch", pt: "#f5ecd6", sh: "#e2d3b4", ld: "#b85a4a", kn: "#7d8f55", tr: "#c9a050", band: "#a3b58e", m: "berry" },
+    { id: "pink", name: "Rosebud Pink", pt: "#f5ecd6", sh: "#e2d3b4", ld: "#d9a0a0", kn: "#c9a050", tr: "#c9a050", band: "#dfaaa6", m: "garland", mc: "#d9928c" },
+    { id: "butter", name: "Rosebud Butter", pt: "#ecd9a0", sh: "#d6be7c", ld: "#f5ecd6", kn: "#c98478", tr: "#c9a050", band: "#f5ecd6", m: "buds", mc: "#d9928c" },
+    { id: "blue", name: "Butter and Blue", pt: "#f5ecd6", sh: "#e2d3b4", ld: "#7d97b5", kn: "#e0c26a", tr: "#4f6688", band: "#7d97b5", m: "willow", mc: "#e0c26a" },
+    { id: "peach", name: "Peach and Sage", pt: "#eec3a6", sh: "#d9a888", ld: "#a3b58e", kn: "#eec3a6", tr: "#7d8f55", band: "#a3b58e", m: "vine", mc: "#f5ecd6" },
+    { id: "hearts", name: "Mint Hearts", pt: "#d4e6cc", sh: "#b8d0ae", ld: "#e0c26a", kn: "#c98478", tr: "#c9a050", band: "#f5ecd6", m: "heart", mc: "#d9928c" },
   ];
   // The Usual's tea tins (the-usual/js/art.js), three to a set
   const TINSETS = [
@@ -416,22 +417,55 @@
   const RSPOUT = "M40,178 C22,172 14,152 8,128 C6,120 14,115 19,121 C27,138 34,146 46,148 Z";
   const RLID = "M60,100 C60,76 80,64 100,64 C120,64 140,76 140,100 Z", RRIM = "M52,96 C52,90 58,88 64,88 H136 C142,88 148,90 148,96 C148,102 142,104 136,104 H64 C58,104 52,102 52,96 Z";
   const RHANDLE = "M166,132 C196,124 206,180 172,196";
-  const rberry = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0,-6 C7,-8 11,-3 10,3 C9,8 4,12 0,14 C-4,12 -9,8 -10,3 C-11,-3 -7,-8 0,-6 Z" fill="#ee6a6a"/>` +
-    `<g fill="#ffe7a3"><circle cx="-4" cy="1" r="1.3"/><circle cx="3" cy="-1" r="1.3"/><circle cx="0" cy="6" r="1.3"/></g><path d="M-7,-6 L-2,-4 L0,-9 L2,-4 L7,-6 L4,-2 Q0,0 -4,-2 Z" fill="#7cc46a"/></g>`;
-  const rrose = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-12,4 C-16,-2 -12,-6 -7,-4 M12,4 C16,-2 12,-6 7,-4" fill="#9fd8a8"/><ellipse cx="-11" cy="2" rx="6" ry="3.4" fill="#9fd8a8" transform="rotate(-30 -11 2)"/><ellipse cx="11" cy="2" rx="6" ry="3.4" fill="#9fd8a8" transform="rotate(30 11 2)"/>` +
-    `<circle r="8" fill="${c}"/><path d="M-3,-1 C-3,-5 4,-5 4,0 C4,4 -2,5 -4,2" fill="none" stroke="#fff6ea" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  const rberry = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0,-6 C7,-8 11,-3 10,3 C9,8 4,12 0,14 C-4,12 -9,8 -10,3 C-11,-3 -7,-8 0,-6 Z" fill="#c4554a"/>` +
+    `<g fill="#f2d890"><circle cx="-4" cy="1" r="1.3"/><circle cx="3" cy="-1" r="1.3"/><circle cx="0" cy="6" r="1.3"/></g><path d="M-7,-6 L-2,-4 L0,-9 L2,-4 L7,-6 L4,-2 Q0,0 -4,-2 Z" fill="#6e9a52"/></g>`;
+  // a rosebud: two leaves and a round bud with a pale swirl
+  const rrose = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="-11" cy="2" rx="6" ry="3.4" fill="#7d9a5e" transform="rotate(-30 -11 2)"/><ellipse cx="11" cy="2" rx="6" ry="3.4" fill="#7d9a5e" transform="rotate(30 11 2)"/>` +
+    `<circle r="8" fill="${c}"/><path d="M-3,-1 C-3,-5 4,-5 4,0 C4,4 -2,5 -4,2" fill="none" stroke="#f5ecd6" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  // a cabbage rose (the house teapot's): a scalloped bloom with a darker swirl
+  const rcab = (x, y, r, c) => { let d = ""; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 - Math.PI / 2, a2 = (i + 1) / 6 * Math.PI * 2 - Math.PI / 2, am = (a + a2) / 2;
+      if (!i) d += `M${f1(x + Math.cos(a) * r * .86)},${f1(y + Math.sin(a) * r * .86)}`; d += ` Q${f1(x + Math.cos(am) * r * 1.22)},${f1(y + Math.sin(am) * r * 1.22)} ${f1(x + Math.cos(a2) * r * .86)},${f1(y + Math.sin(a2) * r * .86)}`; }
+    return `<path d="${d}Z" fill="${c}" stroke="${INK}" stroke-width="3"/><path d="M${f1(x - r * .1)},${f1(y + r * .05)} C${f1(x - r * .55)},${f1(y - r * .45)} ${f1(x + r * .5)},${f1(y - r * .6)} ${f1(x + r * .45)},${f1(y + r * .05)} C${f1(x + r * .4)},${f1(y + r * .55)} ${f1(x - r * .55)},${f1(y + r * .6)} ${f1(x - r * .62)},${f1(y - r * .05)}" fill="none" stroke="#9a5a50" stroke-width="${f1(r * .2)}" stroke-linecap="round"/>`; };
+  const rleaf = (x, y, rot, k = 1, c = "#7d9a5e") => `<path d="M0,0 C6,-7 16,-7 22,0 C16,6 6,6 0,0Z" fill="${c}" stroke="${INK}" stroke-width="2.6" transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"/>`;
   const rheart = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0,9 C-14,0 -9,-12 0,-5 C9,-12 14,0 0,9Z" fill="${c}"/></g>`;
+  // the motif across the body (drawn inside the body's clip)
+  function potMotif(o) {
+    const MOT = [[56, 136], [144, 136], [100, 122], [40, 178], [160, 178], [100, 168], [70, 204], [130, 204]];
+    if (o.m === "berry") return MOT.map(([mx, my]) => rberry(mx, my, 1.25)).join("");
+    if (o.m === "heart") return MOT.map(([mx, my]) => rheart(mx, my, 1.15, o.mc)).join("");
+    if (o.m === "rose") return MOT.map(([mx, my]) => rrose(mx, my, 1, o.mc)).join("");
+    // buds: a garland of rosebuds on a looping stem round the shoulder, the body plain below
+    if (o.m === "buds") return `<path d="M20,132 C40,150 60,150 80,138 C90,132 110,132 120,138 C140,150 160,150 180,132" fill="none" stroke="#7d9a5e" stroke-width="3.4" stroke-linecap="round"/>` +
+      [[34, 140, .7], [62, 146, .85], [100, 134, 1.05], [138, 146, .85], [166, 140, .7]].map(([mx, my, k]) => rrose(mx, my, k, o.mc)).join("");
+    // a garland: three big cabbage roses with leaves across the belly, a gold line above and below
+    if (o.m === "garland") return `<path d="M20,146 Q100,128 180,146 M20,196 Q100,214 180,196" fill="none" stroke="${o.tr}" stroke-width="4"/>` +
+      rleaf(70, 172, 160) + rleaf(130, 172, 20) + rleaf(36, 168, 190, .8) + rleaf(164, 168, -10, .8) + rcab(100, 170, 19, o.mc) + rcab(52, 170, 13, o.mc) + rcab(148, 170, 13, o.mc);
+    // willow: a dusty blue belt with a pale lattice, butter buds above it
+    if (o.m === "willow") { let z = "M20,170"; for (let i = 0; i < 8; i++) z += ` Q${25 + i * 20},158 ${30 + i * 20},170 T${40 + i * 20},170`;
+      return `<path d="M20,152 Q100,140 180,152 V190 Q100,202 20,190Z" fill="#7d97b5"/><path d="${z}" fill="none" stroke="#c8d4e0" stroke-width="3"/>` +
+        `<path d="M20,152 Q100,140 180,152 M20,190 Q100,202 180,190" fill="none" stroke="${o.tr}" stroke-width="4"/>` + [[60, 126], [100, 118], [140, 126]].map(([mx, my]) => rrose(mx, my, .9, o.mc)).join(""); }
+    // vine: a sage vine winding round the belly, leaves on it and cream blossoms
+    if (o.m === "vine") return `<path d="M14,170 C40,140 60,200 100,170 C140,140 160,200 190,168" fill="none" stroke="#7d8f55" stroke-width="4" stroke-linecap="round"/>` +
+      rleaf(36, 160, -60, .8, "#a3b58e") + rleaf(62, 178, 40, .8, "#a3b58e") + rleaf(118, 160, -60, .8, "#a3b58e") + rleaf(146, 178, 40, .8, "#a3b58e") +
+      [[48, 150], [100, 170], [156, 150], [76, 210], [128, 128]].map(([mx, my]) => [0, 72, 144, 216, 288].map((ang) => `<ellipse cx="${mx}" cy="${my - 6}" rx="4.4" ry="6" fill="${o.mc}" transform="rotate(${ang} ${mx} ${my})"/>`).join("") + `<circle cx="${mx}" cy="${my}" r="3.6" fill="#d4a843"/>`).join("");
+    return "";
+  }
   function teapot(o, pid, x, y, k = .27, steam = "") {
-    const MOT = [[56, 136], [144, 136], [100, 122], [40, 178], [160, 178], [100, 168], [70, 208], [130, 208]];
-    const m = MOT.map(([mx, my]) => o.m === "berry" ? rberry(mx, my, 1.25) : o.m === "heart" ? rheart(mx, my, 1.15, o.mc) : rrose(mx, my, 1, o.mc)).join("");
     const band = `<path d="M0,214 Q10,206 20,214 Q30,206 40,214 Q50,206 60,214 Q70,206 80,214 Q90,206 100,214 Q110,206 120,214 Q130,206 140,214 Q150,206 160,214 Q170,206 180,214 Q190,206 200,214 V240 H0 Z" fill="${o.band}"/>`;
     const sw = 1.8 / k;
-    return `<g transform="translate(${x - 100 * k} ${y - 232 * k}) scale(${k})">` + steam +
+    return `<g transform="translate(${x - 100 * k} ${y - 246 * k}) scale(${k})">` + steam +
       `<path d="${RHANDLE}" fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="${RHANDLE}" fill="none" stroke="${o.pt}" stroke-width="12" stroke-linecap="round"/>` +
-      `<path d="${RSPOUT}" fill="${o.pt}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>` +
-      `<defs><clipPath id="${pid}"><path d="${RB}"/></clipPath></defs><path d="${RB}" fill="${o.pt}"/><g clip-path="url(#${pid})">${m}${band}</g><path d="${RB}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>` +
-      `<path d="${RLID}" fill="${o.ld}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/><circle cx="100" cy="58" r="11" fill="${o.kn}" stroke="${INK}" stroke-width="${sw * .9}"/>` +
-      `<path d="${RRIM}" fill="${o.ld}" stroke="${INK}" stroke-width="${sw * .9}" stroke-linejoin="round"/></g>`;
+      `<path d="${RSPOUT}" fill="${o.pt}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M30,166 C22,158 18,146 14,128" fill="none" stroke="${o.sh}" stroke-width="5" stroke-linecap="round"/>` +
+      // the foot ring under the body
+      `<path d="M64,224 L58,246 H142 L136,224Z" fill="${o.sh}" stroke="${INK}" stroke-width="${sw * .9}" stroke-linejoin="round"/><path d="M62,238 H138" stroke="${o.tr}" stroke-width="4"/>` +
+      `<defs><clipPath id="${pid}"><path d="${RB}"/></clipPath></defs><path d="${RB}" fill="${o.pt}"/><g clip-path="url(#${pid})">` +
+      // the shade on the far side, then the motif, the hem glaze and its gold line, and a shine
+      `<path d="M150,100 C196,130 196,214 120,240 H200 V90Z" fill="${o.sh}"/>${potMotif(o)}${band}<path d="M0,210 Q100,226 200,210" fill="none" stroke="${o.tr}" stroke-width="4"/>` +
+      `<path d="M40,150 C34,170 38,190 50,206" fill="none" stroke="#fffaf0" stroke-width="9" stroke-linecap="round" opacity=".7"/></g>` +
+      `<path d="${RB}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+      `<path d="${RLID}" fill="${o.ld}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M76,88 C78,78 86,72 96,70" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" opacity=".55"/>` +
+      `<circle cx="100" cy="58" r="11" fill="${o.kn}" stroke="${INK}" stroke-width="${sw * .9}"/>` +
+      `<path d="${RRIM}" fill="${o.ld}" stroke="${INK}" stroke-width="${sw * .9}" stroke-linejoin="round"/><path d="M60,96 H140" stroke="${o.tr}" stroke-width="3.4" stroke-linecap="round"/></g>`;
   }
 
   // ---------- drawing bits ----------
@@ -446,6 +480,11 @@
     if (p.kind === "sprig") return open(22) + sprig(6, 8) + sprig(17, 19) + `</pattern>`;
     if (p.kind === "diamonds") return open(16) + dia(4, 4) + dia(12, 12) + `</pattern>`;
     if (p.kind === "cherries") return open(26) + ch(7, 9) + ch(20, 22) + `</pattern>`;
+    // a wheat ear: a stalk with plump grains either side, in cream with a mustard tip, and a little dot between
+    const wheat = (x, y) => `<path d="M${t(x)},${t(y + 6)} V${t(y - 6)}" stroke="${p.a}" stroke-width="${t(1.1)}" stroke-linecap="round"/>` +
+      [-4, -1, 2].map((dy) => `<ellipse cx="${t(x - 1.7)}" cy="${t(y + dy)}" rx="${t(1.4)}" ry="${t(2.3)}" transform="rotate(-30 ${t(x - 1.7)} ${t(y + dy)})" fill="${p.a}"/><ellipse cx="${t(x + 1.7)}" cy="${t(y + dy)}" rx="${t(1.4)}" ry="${t(2.3)}" transform="rotate(30 ${t(x + 1.7)} ${t(y + dy)})" fill="${p.a}"/>`).join("") +
+      `<ellipse cx="${t(x)}" cy="${t(y - 6.6)}" rx="${t(1.3)}" ry="${t(2.2)}" fill="${p.c}"/>`;
+    if (p.kind === "wheat") return open(32) + wheat(8, 10) + wheat(24, 26) + `<circle cx="${t(24)}" cy="${t(8)}" r="${t(1.2)}" fill="${p.c}"/><circle cx="${t(8)}" cy="${t(26)}" r="${t(1.2)}" fill="${p.c}"/></pattern>`;
     return open(20) + `</pattern>`;
   }
 
@@ -529,10 +568,14 @@
         `<ellipse cx="${dx}" cy="${dy - 3}" rx="4.2" ry="2.6" fill="#a8743f" ${S(1.3)}/><path d="M${dx - 9},${dy - 5} Q${dx - 6},${dy - 8} ${dx - 2},${dy - 8}" stroke="#f5ecd6" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>`;
       return g(plate + dn(-13, -12, "#c98478") + dn(13, -12, "#8a5a3a") + dn(0, -24, "#d4a843"));
     }
+    // croissants: three crescents heaped on a cream plate (like the buns), each a run of rolled segments, fat in the middle
+    // and tapering to tips that curl down, in a baked gold with a deeper crust and a glaze shine
     if (id === "croissants") {
-      const cr = (cx, cy, r) => `<g transform="translate(${cx} ${cy}) rotate(${r})"><path d="M-18,4 C-16,-8 -6,-12 0,-12 C6,-12 16,-8 18,4 C12,2 10,-1 8,0 C4,-4 -4,-4 -8,0 C-10,-1 -12,2 -18,4Z" fill="#d4a04e" ${S(1.6)}/>` +
-        `<path d="M-6,-11 C-8,-6 -8,-3 -8,0 M6,-11 C8,-6 8,-3 8,0 M0,-12 V-4" fill="none" stroke="#a8743f" stroke-width="1.7" stroke-linecap="round"/></g>`;
-      return g(`<path d="M-30,-4 C-30,2 30,2 30,-4 L26,-14 H-26Z" fill="#a8743f" ${S(1.7)}/><path d="M-27,-9 H27 M-18,-14 L-16,-2 M-6,-14 V-1 M6,-14 V-1 M18,-14 L16,-2" stroke="#8a5a3a" stroke-width="1.4"/>` + cr(-11, -18, -8) + cr(11, -18, 8) + cr(0, -28, 0));
+      const cr = (cx, cy, r, sc = 1) => `<g transform="translate(${cx} ${cy}) rotate(${r}) scale(${sc})">` +
+        `<path d="M-18,8 C-23,2 -19,-6 -11,-8.6 C-7,-14 7,-14 11,-8.6 C19,-6 23,2 18,8 C15,3.6 11,1.4 6,.6 C2,1.6 -2,1.6 -6,.6 C-11,1.4 -15,3.6 -18,8Z" fill="#d9a04e" ${S(1.6)}/>` +
+        `<path d="M-6,.6 C-7,-4 -6.6,-9 -4.4,-13 M6,.6 C7,-4 6.6,-9 4.4,-13 M-11,-8.6 C-14,-5 -14.4,-1 -13.4,2.4 M11,-8.6 C14,-5 14.4,-1 13.4,2.4" fill="none" stroke="#b8752f" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<path d="M-3,-11.6 C-1,-12.8 1.6,-12.8 3,-11.8 M-16.6,-2.4 C-15.6,-4.6 -14,-6 -12.4,-6.6" fill="none" stroke="#f2d08a" stroke-width="1.8" stroke-linecap="round"/></g>`;
+      return g(plate + cr(-13, -11, -10, .82) + cr(13, -11, 10, .82) + cr(0, -6, 0, .92));
     }
     if (id === "jar") return g(`<rect x="-20" y="-50" width="40" height="48" rx="8" fill="#b9d6d3" ${S(1.7)}/><rect x="-15" y="-58" width="30" height="9" rx="2" fill="#c49a6c" ${S(1.6)}/>` +
       [[-8, -14], [7, -12], [0, -26], [-9, -36], [8, -38]].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="8" fill="#c98a52" ${S(1.4)}/><path d="M${cx - 3},${cy - 2} l1.5,1 M${cx + 2},${cy + 1} l1.5,1 M${cx},${cy - 5} l1.5,.5" stroke="#5a3e2a" stroke-width="2" stroke-linecap="round"/>`).join("") +
@@ -545,9 +588,12 @@
   function apron(o, pid, x, y, k = 1) {
     const B = "M-14,6 H14 L15,26 C26,28 30,32 30,40 L26,92 C14,98 -14,98 -26,92 L-30,40 C-30,32 -26,28 -15,26Z";
     return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9,4 C-9,-6 9,-6 9,4" fill="none" stroke="${o.tie}" stroke-width="3" stroke-linecap="round"/>` +
-      `<path d="${B}" fill="url(#${pid})" ${S(1.8 / k)}/><path d="M12,30 C20,40 18,70 22,94 C24,94 25,93 26,92 L30,40 C30,32 26,28 15,26Z" fill="#3a2a1a" opacity=".14"/>` +
+      `<path d="${B}" fill="url(#${pid})" ${S(1.8 / k)}/>` +
+      // a piped edge (the Walnut apron): a cream band just inside the outline, so it never melts into a brown wall
+      (o.trim ? `<defs><clipPath id="${pid}t"><path d="${B}"/></clipPath></defs><path d="${B}" fill="none" stroke="${o.trim}" stroke-width="5.4" clip-path="url(#${pid}t)"/><path d="${B}" fill="none" ${S(1.8 / k)}/>` : "") +
+      `<path d="M12,30 C20,40 18,70 22,94 C24,94 25,93 26,92 L30,40 C30,32 26,28 15,26Z" fill="#3a2a1a" opacity=".14"/>` +
       `<path d="M-8,34 C-10,54 -6,74 -10,94 M6,36 C8,56 4,76 8,95" fill="none" stroke="#3a2a1a" stroke-width="1.6" opacity=".14"/>` +
-      `<rect x="-14" y="52" width="28" height="22" rx="3" fill="url(#${pid})" ${S(1.5 / k)}/><path d="M-14,57 H14" stroke="${o.tie}" stroke-width="2"/>` +
+      `<rect x="-14" y="52" width="28" height="22" rx="3" fill="${o.trim ? o.a : `url(#${pid})`}" ${S(1.5 / k)}/><path d="M-14,57 H14" stroke="${o.trim ? o.c : o.tie}" stroke-width="2"/>` +
       `<circle cx="0" cy="0" r="3.4" fill="#74482d" ${S(1.4 / k)}/></g>`;
   }
 
@@ -1090,7 +1136,8 @@
   const potTile = (o, api) => teapot(o, api.uid("pt"), 41, 72, .34);
   const tinsTile = (o) => tinSet(o, 40, 66, .5, 24);
   const tcakeTile = (o) => tableCake(o, 40, 76, 78);
-  const rugTile = (o) => bakeRug(o, 40, 42, 52, 74, 52, 60);
+  // drawn at room size and scaled down (as the book nook's tiles), so a medallion keeps to its rug
+  const rugTile = (o) => `<g transform="translate(40 42) scale(.25)">${bakeRug(Object.assign({}, o, { bw: 14 }), 0, 0, 266, 266, 176, 176)}</g>`;
 
   // three stands; options are read when asked, so they follow the cupcakes found (a getter)
   const standSlot = (n) => ({ id: `stand${n}`, label: ["Left Stand", "Middle Stand", "Right Stand"][n - 1], tile: cakeTile, pickTitle: "Pick a cupcake for this stand",

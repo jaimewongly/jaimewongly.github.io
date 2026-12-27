@@ -65,8 +65,15 @@
   function shade(id, x, y, k = 1) {
     const g = (s) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
     const bulb = `<ellipse cx="0" cy="2" rx="11" ry="6" fill="#fff3c4" ${S(2)}/>`;
-    if (id === "tulip") return g(bulb + `<path d="M-34,-2 C-38,-26 -30,-44 -18,-50 C-14,-38 -8,-34 0,-48 C8,-34 14,-38 18,-50 C30,-44 38,-26 34,-2 C20,4 -20,4 -34,-2Z" fill="#ff9fb3" ${S(2.6)}/>` +
-      `<path d="M-18,-46 C-20,-30 -16,-12 -12,0 M18,-46 C20,-30 16,-12 12,0" fill="none" stroke="#e57d96" stroke-width="2.2"/>`);
+    // tulip: a glass tulip of three petals (two deeper side petals behind a front one), each with a centre vein, a
+    // shine on the front petal and a brass collar at the hem
+    if (id === "tulip") return g(bulb +
+      `<path d="M-34,-2 C-39,-22 -36,-42 -25,-54 C-14,-44 -4,-30 4,-2Z" fill="#c47e76" ${S(2.4)}/><path d="M34,-2 C39,-22 36,-42 25,-54 C14,-44 4,-30 -4,-2Z" fill="#c47e76" ${S(2.4)}/>` +
+      `<path d="M-26,-48 C-30,-34 -30,-18 -26,-4 M26,-48 C30,-34 30,-18 26,-4" fill="none" stroke="#9a5a54" stroke-width="1.8" stroke-linecap="round"/>` +
+      `<path d="M-22,-2 C-25,-22 -14,-40 0,-52 C14,-40 25,-22 22,-2Z" fill="#d98f86" ${S(2.4)}/>` +
+      `<path d="M0,-46 C-2,-32 -2,-16 0,-4" fill="none" stroke="#b8706a" stroke-width="1.8" stroke-linecap="round"/>` +
+      `<path d="M-10,-36 C-15,-28 -17,-18 -16,-9" fill="none" stroke="#efc2b6" stroke-width="3.2" stroke-linecap="round"/>` +
+      `<rect x="-36" y="-5" width="72" height="7" rx="3.5" fill="#c9a050" ${S(2.2)}/><path d="M-31,-2.6 H-12" stroke="#ecd49a" stroke-width="1.6" stroke-linecap="round"/>`);
     if (id === "pleat") {
       let p = ""; for (let i = -3; i <= 3; i++) p += `<path d="M${i * 6.5},-44 L${i * 11},0" stroke="#e8d3b4" stroke-width="2"/>`;
       let hem = ""; for (let i = 0; i < 8; i++) hem += `<path d="M${-38 + i * 9.5},0 a4.75,4.75 0 0 0 9.5,0" fill="#ffc2cf" ${S(1.8)}/>`;
@@ -698,9 +705,50 @@
     persian: { style: "persian", motif: "lobed", pal: P.navy },
     mossrug: { style: "runner", pal: P.sage },
     scallop: { style: "kilim", n: 3, pal: P.wheat },
-    night: { style: "persian", motif: "star", pal: { b: "#3f4c6a", g: "#d8c79c", f: "#2f3d5c", m: "#b8924e", a: "#8f4a3e", e: "#e8dcb8", fr: "#e0d2b0" } },
   });
+  // Starry Night: its own rug, not a medallion. A deep night field strewn with gold and cream stars, a little dotted
+  // constellation, a crescent moon in the middle, a border of twinkles; the kit's fringe, weave and shadow. wf/wn/h as the
+  // kit (far width, near width, height on screen), depth the plan depth, bw the border in plan px.
+  function starRug(cx, cy, wf, wn, h, depth, bw) {
+    const c = { b: "#3f4c6a", g: "#b8924e", f: "#2b3756", m: "#d8b45a", e: "#e8dcb8", fr: "#e0d2b0" };
+    const n = (v) => (+v).toFixed(1), W2 = (wf + wn) / 4, D2 = depth / 2;
+    const P = (u, v) => { const t = (v + 1) / 2, hw = (wf + (wn - wf) * t) / 2; return n(cx + u * hw) + "," + n(cy - h / 2 + t * h); };
+    const poly = (pts) => "M" + pts.map(([u, v]) => P(u, v)).join(" L") + "Z";
+    const quad = (u0, v0, u1, v1) => poly([[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+    const U = (px) => px / W2, V = (px) => px / D2;
+    // a star of p points (plan radius r) at plan-unit (u, v)
+    const st = (u, v, r, fill, p = 5, inner = .45) => { const pts = []; for (let i = 0; i < p * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / p, q = i % 2 ? r * inner : r; pts.push([u + U(q * Math.cos(a)), v + V(q * Math.sin(a))]); } return `<path d="${poly(pts)}" fill="${fill}"/>`; };
+    const dot = (u, v, r, fill) => { const pts = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; pts.push([u + U(r * Math.cos(a)), v + V(r * Math.sin(a))]); } return `<path d="${poly(pts)}" fill="${fill}"/>`; };
+    let s = R.refined.contactShadow({ cx, cy: cy + h / 2 + 1, rx: wn / 2 * .96, ry: 3.4, opacity: .16 });
+    const fr = (v, dir) => { let g = ""; for (let i = 0; i <= 18; i++) { const p = P(-.92 + i * 1.84 / 18, v).split(",").map(Number);
+      g += `<path d="M${n(p[0])},${n(p[1])} l${i % 2 ? .6 : -.6},${dir > 0 ? 6 : -3.2}" stroke="${c.fr}" stroke-width="1.5" stroke-linecap="round"/>`; } return g; };
+    s += fr(-1, -1) + fr(1, 1) + `<path d="${quad(-1, -1, 1, 1)}" fill="${c.b}"/>`;
+    const bU = U(bw), bV = V(bw), gU = U(3), gV = V(3);
+    // the border: four-point twinkles with cream dots between
+    for (let i = 0; i < 15; i++) { const u = -1 + bU / 2 + (2 - bU) * (i + .5) / 15; [-1 + bV / 2, 1 - bV / 2].forEach((v) => { s += i % 2 ? dot(u, v, 1.8, c.e) : st(u, v, 4.6, c.m, 4, .32); }); }
+    for (let i = 0; i < 5; i++) { const v = -1 + bV + (2 - 2 * bV) * (i + .5) / 5; [-1 + bU / 2, 1 - bU / 2].forEach((u) => { s += i % 2 ? dot(u, v, 1.8, c.e) : st(u, v, 4.6, c.m, 4, .32); }); }
+    s += `<path d="${quad(-1 + bU, -1 + bV, 1 - bU, 1 - bV)}" fill="${c.g}"/><path d="${quad(-1 + bU + gU, -1 + bV + gV, 1 - bU - gU, 1 - bV - gV)}" fill="${c.f}"/>`;
+    const fu = 1 - bU - gU, fv = 1 - bV - gV;
+    // the star field: gold and cream stars of three sizes and tiny dots, kept off the moon in the middle
+    [[-.86, -.62, 7, 1], [-.62, .5, 5, 0], [-.7, -.05, 3.4, 0], [-.42, -.7, 4, 0], [-.3, .66, 6.5, 1], [-.2, -.35, 3, 0], [.22, .62, 4, 0], [.3, -.66, 6.5, 1],
+      [.56, .3, 3.4, 0], [.62, -.4, 4.4, 0], [.74, .62, 7, 1], [.88, -.06, 3.6, 0], [-.9, .74, 3, 0], [.92, -.74, 3.4, 0]]
+      .forEach(([u, v, r, gold]) => { s += st(u * fu, v * fv, r, gold ? c.m : c.e); });
+    [[-.76, .26], [-.5, -.22], [-.12, .78], [.06, -.8], [.06, -.5], [.56, .74], [.8, .3], [-.36, .1], [-.94, -.3], [.66, -.84]]
+      .forEach(([u, v]) => { s += dot(u * fu, v * fv, 1.3, c.e); });
+    // a little constellation: four stars joined by a dotted line
+    const con = [[.44, -.42], [.58, -.66], [.76, -.5], [.66, -.22]].map(([u, v]) => [u * fu, v * fv]);
+    s += `<path d="M${con.map(([u, v]) => P(u, v)).join(" L")}" fill="none" stroke="${c.e}" stroke-width="1" stroke-dasharray="2 2.4" opacity=".7"/>` + con.map(([u, v]) => st(u, v, 3.2, c.e, 4, .35)).join("");
+    // the crescent moon, gold with a cream inner edge, and a small star tucked in its curve
+    // (a little right of the middle, clear of the yarn basket that stands on the rug in the room)
+    const mu = .24 * fu, mv = .2 * fv;
+    const moon = (rO, rI, off, fill) => { const pts = []; for (let k = 0; k <= 24; k++) { const a = Math.PI / 2 + k / 24 * Math.PI; pts.push([mu + U(rO * Math.cos(a)), mv + V(rO * Math.sin(a))]); }
+      for (let k = 24; k >= 0; k--) { const a = Math.PI / 2 + k / 24 * Math.PI; pts.push([mu + U(off + rI * .55 * Math.cos(a)), mv + V(rI * Math.sin(a))]); } return `<path d="${poly(pts)}" fill="${fill}"/>`; };
+    s += moon(31, 30, 3, c.e) + moon(28, 27.5, 4.6, c.m) + st(mu + U(14), mv, 7, c.e) + st(mu + U(14), mv, 3.4, c.m);
+    for (let k = 1; k < 14; k++) { const v = -1 + k * 2 / 14; s += `<path d="M${P(-1, v)} L${P(1, v)}" stroke="#3a2a1a" stroke-width=".9" opacity=".07"/>`; }
+    return s + `<path d="${quad(-1, -1, 1, -.2)}" fill="#3a2a1a" opacity=".05"/><path d="${quad(-1, -1, 1, 1)}" fill="none" ${S(1.6)}/>`;
+  }
   function rug2(id, cx, cy, rx, ry, tile) {
+    if (id === "night") return tile ? starRug(cx, cy, rx * 1.9, rx * 1.9, rx * 1.26, rx * 1.26, 14) : starRug(cx, cy, rx * 2, rx * 2 + 28, ry * 2, rx, 14);
     const K = R.refined, k = RUGK(K.P.rugs)[id];
     if (!k) return K.rug({ style: "braided", cx, cy, rx: tile ? rx * .62 : rx * .86, ry: tile ? rx * .5 : ry * 1.05, n: tile ? 7 : 9 });
     if (tile) return K.rug(Object.assign({ cx, cy, wNear: rx * 1.9, wFar: rx * 1.9, h: rx * 1.26, depth: rx * 1.26, bw: 14 }, k));
