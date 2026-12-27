@@ -49,6 +49,24 @@ window.SND = (() => {
   }
   // a hidden page goes quiet; it comes back when shown (if sound is on)
   document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else if (on) ctx.resume().catch(() => {}); });
+  // Phones can leave audio asleep after the page was away (or "running" but silent), and a resume may never
+  // bring it back. The house pattern (as in Teeny Golf): once the page has been hidden or reshown, or the house
+  // kit saw the sound clock stuck, the next real tap builds a fresh context, and the sea starts again on it.
+  // A context made in the last second is only resumed, so touchend + click don't build two. (2026-12-27)
+  let audioStale = false;
+  document.addEventListener("visibilitychange", () => { audioStale = true; });
+  window.addEventListener("pageshow", () => { audioStale = true; });
+  const stuckAudio = (c) => !!c && (audioStale || c.__houseStuck || c.state !== "running") && performance.now() - (c.__born || 0) > 1000;
+  function revive() {
+    if (!on) return;
+    if (ctx && !stuckAudio(ctx)) { audioStale = false; return; }
+    if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
+    ctx = null; master = null; sea = null;
+    const c = ensure(); if (!c) return;
+    c.__born = performance.now(); audioStale = false;
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0);
+  }
+  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
 
   // one soft note: a sine with a quick rise and a gentle fall
   function note(freq, at = 0, len = 0.22, vol = 1, type = "sine") {
