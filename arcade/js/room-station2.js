@@ -379,8 +379,9 @@
       `<path d="M208,220 V214 C208,208 222,208 222,214 V220" fill="none" stroke="#4a4a48" stroke-width="1.8"/><rect x="204" y="220" width="22" height="6" fill="#4a4a48" ${S(1.2)}/>` +
       `<rect x="206" y="226" width="18" height="20" fill="#e8d098" stroke="#4a4a48" stroke-width="2"/><path d="M215,226 V246" stroke="#4a4a48" stroke-width="1.4"/><rect x="203" y="246" width="24" height="6" fill="#4a4a48"/>`;
 
-    // ---- the light shaft from the window across the floor (it drifts a little) ----
-    p += R.refined.lightShaft({ win: { x: 30, y: 92, w: 196, h: 48 }, patch: { x: 150, y: 536, w: 170, h: 48, skew: 30 }, reduced: api.reduced, shaft: .18, glow: .22 });
+    // ---- the light shaft from the window across the floor (it drifts a little); it starts under the sill, never a
+    // pale band with a hard top edge over the glass (it stepped across the blimp) ----
+    p += R.refined.lightShaft({ win: { x: 30, y: 266, w: 196, h: 2 }, patch: { x: 150, y: 536, w: 170, h: 48, skew: 30 }, reduced: api.reduced, shaft: .18, glow: .22 });
 
     // ---- the station clock under the beam, a hanging fern ----
     const kx = 323, ky = 54;   // centred over the ticket booth, between its sign cords
