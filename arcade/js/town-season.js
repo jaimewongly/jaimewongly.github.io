@@ -94,9 +94,10 @@
     autumn: { "#dff0fb": "#e6eef0", "#4fa86a": "#cf6f36", "#62c07c": "#e8904a", "#93dca0": "#f4bd7a", "#4a9f62": "#c0632d",
       "#5aa95a": "#b24e3a", "#78c46a": "#cc6648", "#a8dd8a": "#e8987a", "#55a252": "#a34433",
       "#469c78": "#c99a2e", "#5cb88e": "#e2b646", "#93d9b4": "#f2d68a", "#43936c": "#b88b26", "#f2826f": "#c9503a" },
-    winter: { "#dff0fb": "#e2eaf0", "#a8dcf0": "#a9cde0", "#8fcfe8": "#98c1d6", "#f6e3b4": "#ece6d8" },
+    // winter's sky: a crisp clear blue, well apart from the snow (Jaime 2026-12-27: the old pale grey-blue #e2eaf0 ran into it)
+    winter: { "#dff0fb": "#b3d5f2", "#a8dcf0": "#a9cde0", "#8fcfe8": "#98c1d6", "#f6e3b4": "#ece6d8" },
   };
-  const SKY = new Set(["#dff0fb", "#e6f3f6", "#d4ecfb", "#e6eef0", "#e2eaf0"]);
+  const SKY = new Set(["#dff0fb", "#e6f3f6", "#d4ecfb", "#e6eef0", "#e2eaf0", "#b3d5f2"]);
   // the sky itself at each time of day (flat bands from the top down to the hills)
   const SKIES = {
     night: { top: S.rain ? "#3a4566" : "#2e3a64", bands: [] },
