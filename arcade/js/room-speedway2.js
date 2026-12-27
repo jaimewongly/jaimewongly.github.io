@@ -689,7 +689,7 @@
   // an easygoing ukulele shuffle with someone whistling the tune, a soft bass and a shaker.
   // G major, 4/4 at 92, swung; about 2 minutes
   const MUSIC = {
-    bpm: 92, meter: 4, swing: 0.63, level: 0.47, echo: [1.2, 0.16], accLo: 48, pattern: "shuffle4",
+    bpm: 92, meter: 4, swing: 0.63, level: 8.17, echo: [1.2, 0.16], accLo: 48, pattern: "shuffle4",
     inst: { lead: "whistle", alt: "uke", acc: "uke", bass: "bass" }, mix: { acc: 0.5, bass: 0.75 },
     sections: {
       A: { chords: "G G C G A7 D7 G,E7 A7,D7",

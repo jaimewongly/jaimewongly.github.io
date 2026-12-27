@@ -1029,7 +1029,7 @@
   // a band-organ waltz, soft and slow (the carousel's own tune, turned right down), with the
   // glockenspiel taking the tune now and then. C major, 3/4 at 80; about 2 minutes
   const MUSIC = {
-    bpm: 80, meter: 3, level: 0.48, echo: [1.5, 0.2], accLo: 48, pattern: "waltz3",
+    bpm: 80, meter: 3, level: 5.32, echo: [1.5, 0.2], accLo: 48, pattern: "waltz3",
     inst: { lead: "organ", alt: "glock", acc: "organ", bass: "organ" }, mix: { acc: 0.32, bass: 0.55 },
     sections: {
       A: { chords: "C Am Dm G7 C A7 Dm G7",

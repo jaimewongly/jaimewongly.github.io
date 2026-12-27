@@ -42,7 +42,8 @@
 window.ROOM_MUSIC = (function () {
   "use strict";
   const KEY = "cozy.rooms.music", SOUND = "cozy.town.sound", POS = "cozy.rooms.music.pos";
-  const LEVEL = 0.05;   // the house level for a tune at level 1 (measured against Four's Company's jazz: see the report)
+  const LEVEL = 0.05;   // the house level for a tune at level 1; each room's own level brings its tune to the museum music's
+                        // loudness (Jaime, 2026-12-27: the museum is the reference; ear-weighted 100 ms, about -47 on average)
 
   // ---------- reading a tune ----------
   const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -294,7 +295,7 @@ window.ROOM_MUSIC = (function () {
     if (band) { const b = band; band = null; gain = null; setTimeout(() => b.close(), 600); }
   }
   // ---------- rain: a soft bed of filtered noise, drops on the glass, now and then a fatter drip ----------
-  const RAIN_LEVEL = 0.014;   // measured against the tunes (rainRender): about 7-10 dB under the tunes (RMS), so it sits underneath
+  const RAIN_LEVEL = 0.012;   // measured against the tunes (rainRender, ear-weighted 100 ms): about 8 dB under the tunes on average, so it sits underneath
   let rainWant = false, rain = null;
   const rainOk = () => rainWant && !!window.COZY_RAIN && isOn() && soundOn() && !document.hidden;
   // the rain itself lives in rain-sound.js, shared with the town's spring rain

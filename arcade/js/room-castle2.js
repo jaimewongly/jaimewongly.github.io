@@ -1679,7 +1679,7 @@
   // a lute with the tune over a harp's rolling chords: slow and regal, but cosy.
   // D minor with a turn to F major for the B, 3/4 at 70; about 2 minutes
   const MUSIC = {
-    bpm: 70, meter: 3, level: 0.59, echo: [2.2, 0.3], accLo: 50, pattern: "harp3",
+    bpm: 70, meter: 3, level: 3.28, echo: [2.2, 0.3], accLo: 50, pattern: "harp3",
     inst: { lead: "lute", alt: "harp", acc: "harp", bass: "harp" }, mix: { acc: 0.45, bass: 0.6 },
     sections: {
       A: { chords: "Dm F C Dm Bb F Gm A",

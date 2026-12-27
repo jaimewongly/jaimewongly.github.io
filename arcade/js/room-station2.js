@@ -1422,7 +1422,7 @@
   // a gentle ragtime piano at an easy stroll, like an old upright in a station waiting room.
   // C major with an F major B, 4/4 at 82; about 2 minutes
   const MUSIC = {
-    bpm: 82, meter: 4, level: 0.95, echo: [1.3, 0.18], accLo: 48, pattern: "stride4",
+    bpm: 82, meter: 4, level: 14.55, echo: [1.3, 0.18], accLo: 48, pattern: "stride4",
     inst: { lead: "piano", alt: "piano", acc: "piano", bass: "piano" }, mix: { acc: 0.4, bass: 0.6 },
     sections: {
       A: { chords: "C C G7 C F C D7,G7 C",

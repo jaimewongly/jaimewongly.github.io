@@ -793,7 +793,7 @@
   // a soft lullaby on a felt piano, with quiet strings joining the second half.
   // F major, 3/4 at 58; A, its second tune, B; about 2.5 minutes
   const MUSIC = {
-    bpm: 58, meter: 3, level: 0.62, echo: [1.5, 0.2], accLo: 48, pattern: "lull3",
+    bpm: 58, meter: 3, level: 8.96, echo: [1.5, 0.2], accLo: 48, pattern: "lull3",
     inst: { lead: "felt", acc: "felt", bass: "felt", pad: "strings" }, mix: { acc: 0.42, bass: 0.6, pad: 0.8 },
     sections: {
       A: { chords: "F Am Bb F Dm Gm C7 F",

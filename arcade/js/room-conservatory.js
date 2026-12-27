@@ -872,7 +872,7 @@
   // light acoustic guitar picking, a flute with the tune and now and then a bird or two
   // (gently: two tiny chirps in a gap). G major, 4/4 at 76; A, its second ending, B; about 2.5 minutes
   const MUSIC = {
-    bpm: 76, meter: 4, level: 0.45, echo: [1.7, 0.22], accLo: 43, pattern: "pick4",
+    bpm: 76, meter: 4, level: 4.15, echo: [1.7, 0.22], accLo: 43, pattern: "pick4",
     inst: { lead: "flute", alt: "guitar", acc: "guitar", bass: "guitar" }, mix: { acc: 0.5, bass: 0.6 },
     sections: {
       A: { chords: "G Em C D G Em Am7 D7",

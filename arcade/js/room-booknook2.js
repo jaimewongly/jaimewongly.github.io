@@ -944,7 +944,7 @@
   // a rainy-afternoon piano with soft strings coming and going.
   // E minor and G major, 4/4 at 64; about 3 minutes
   const MUSIC = {
-    bpm: 64, meter: 4, level: 0.81, echo: [1.9, 0.24], accLo: 45, pattern: "arp4",
+    bpm: 64, meter: 4, level: 9.63, echo: [1.9, 0.24], accLo: 45, pattern: "arp4",
     inst: { lead: "piano", alt: "strings", acc: "piano", bass: "piano", pad: "strings" }, mix: { acc: 0.4, bass: 0.55, pad: 0.75 },
     sections: {
       A: { chords: "Em Cmaj7 G D Em Am7 Cmaj7 B7",
