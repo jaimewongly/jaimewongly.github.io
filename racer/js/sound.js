@@ -199,6 +199,8 @@ window.SND = (() => {
     fizzLaunch() { noise(0.5, { f: 1500, fto: 5000, q: 1.4, vol: 0.32 }); },
     pop() { tone(700, 0.08, { vol: 0.4, type: "square" }); noise(0.2, { f: 2500, vol: 0.3 }); tone(500, 0.4, { to: 1200, vol: 0.18, at: 0.05 }); },
     squeak() { tone(1400, 0.07, { to: 1900, vol: 0.14, type: "square", at: 0 }); tone(1700, 0.08, { to: 1200, vol: 0.12, type: "square", at: 0.08 }); },   // the rubber duck
+    yawn() { tone(560, 0.55, { to: 330, vol: 0.2, type: "sine" }); tone(840, 0.4, { to: 500, vol: 0.06, type: "sine", at: 0.05 }); },   // the Sleepy Cloud, when the music is off
+    wake() { [659, 880, 1175].forEach((f, i) => tone(f, 0.14, { vol: 0.18, type: "triangle", at: i * 0.07 })); },   // "Wake up!"
     giggle() { [0, 0.09, 0.18].forEach((a, i) => tone(820 - i * 60, 0.08, { vol: 0.16, type: "sine", at: a })); },
     bump() { tone(160, 0.18, { to: 90, vol: 0.4 }); noise(0.12, { f: 400, vol: 0.2 }); },
     beep() { tone(1000, 0.08, { vol: 0.18, type: "square" }); tone(1000, 0.08, { vol: 0.18, type: "square", at: 0.16 }); },

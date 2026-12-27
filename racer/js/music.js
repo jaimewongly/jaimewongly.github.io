@@ -376,11 +376,16 @@ window.MUSIC = (function () {
 
   // ---------- the deck: keeps time and plays the current tune (live, or into an offline render) ----------
   function Deck(ctx, out) {
-    let song = null, band = null, n = 0, next = 0, lift = false, sting = 0, crash = false;
-    const bpm = () => (song.race && lift ? song.liftBpm : song.bpm);
+    let song = null, band = null, n = 0, next = 0, lift = false, sting = 0, crash = false, rate = 1, rateTo = 1;
+    const bpm = () => (song.race && lift ? song.liftBpm : song.bpm) * rate;
+    // the Sleepy Cloud: the band slows to a drowsy tempo (and back), with a little music-box lullaby over the top
+    function slow(on, t) {
+      rateTo = on ? 0.8 : 1;
+      if (on && band && song) { const r = (song.root || 60) + 12; [[12, 0], [7, 0.22], [4, 0.44], [0, 0.66], [7, 1.0], [0, 1.25]].forEach(([d, at]) => band.glock(r + d, t + at, 0.05)); band.whistle(r + 7, t + 0.05, 0.6, 0.03); }
+    }
     function set(id, t) {
       if (band) band.close(t);
-      song = SONGS[id] || null; band = song ? Band(ctx, out, t) : null; n = 0; next = t; lift = false; sting = 0; crash = false;
+      song = SONGS[id] || null; band = song ? Band(ctx, out, t) : null; n = 0; next = t; lift = false; sting = 0; crash = false; rate = rateTo = 1;
     }
     function finalLap(t) {
       if (!song || !song.race || lift) return;
@@ -388,6 +393,7 @@ window.MUSIC = (function () {
     }
     function play(until) {
       while (song && next < until) {
+        rate += (rateTo - rate) * 0.22;   // eases over about a beat
         const sx = 60 / bpm() / 4, s = n % 16, bar = Math.floor(n / 16);
         const t = next + (s % 4 === 2 ? (song.swing - 0.5) * sx * 4 : 0);
         if (sting) { playSting(band, 16 - sting, t, sx, song.root); sting--; next += sx; if (!sting) n = 0; continue; }
@@ -402,7 +408,7 @@ window.MUSIC = (function () {
     // after a rest, carry on from the top of the bar the tune stopped in
     function rewind(t) { if (!sting) n -= n % 16; next = t; if (band) { band.close(t); band = Band(ctx, out, t); } }
     function close(t) { if (band) band.close(t); band = null; song = null; }
-    return { set, finalLap, play, rewind, close, get song() { return song; }, get id() { for (const k in SONGS) if (SONGS[k] === song) return k; return null; } };
+    return { set, finalLap, play, rewind, close, slow, get song() { return song; }, get id() { for (const k in SONGS) if (SONGS[k] === song) return k; return null; } };
   }
 
   // the house output chain: a gentle compressor, then a safety limiter (the style guide's outChain)
@@ -501,6 +507,8 @@ window.MUSIC = (function () {
     add(id, song) { SONGS[id] = song; },
     util: { tune, chords, triad, low },
     // inside a tunnel: the band sounds muffled and a little echoey (eased in and out)
+    // the Sleepy Cloud on you: true slows the music and plays the lullaby (returns false if no music is playing)
+    doze(on) { if (!timer || !deck || !ac) return false; deck.slow(!!on, ac.currentTime + 0.05); return true; },
     muffle(on) { on = !!on; if (on === muffled) return; muffled = on; if (gain && ac) gain.muffle(on, ac.currentTime); },
     get tune() { return timer && deck ? deck.id : null; },
     // for the sample: plays a list of [tune, seconds] into an OfflineAudioContext through the same house chain;
