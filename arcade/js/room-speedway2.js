@@ -269,6 +269,7 @@
   // the poster for a cup: a printed paper poster pinned to the wall with two brass thumbtacks (Jaime 2026-12-27: "simply
   // pinned up" instead of the coloured tape), a soft shadow behind it and its bottom corner curling off the wall
   function poster(p, x, y, w, h) {
+    const fit = p.name.length > 9 || w < 60;   // a long title, or the small picker tile: held inside the border
     const tack = (tx, ty) => `<ellipse cx="${tx + 1.4}" cy="${ty + 2.4}" rx="4.2" ry="2.6" fill="#3a2a1a" opacity=".22"/><circle cx="${tx}" cy="${ty}" r="4.4" fill="#d9574a" ${S(1.4)}/><circle cx="${tx}" cy="${ty}" r="1.8" fill="#b84a3e"/><path d="M${tx - 2.4},${ty - 1.6} a2.8,2.8 0 0 1 2.2,-1.8" fill="none" stroke="#f0b0a0" stroke-width="1.1" stroke-linecap="round"/>`;
     return `<path d="M${x + 4},${y + 5} H${x + w + 4} V${y + h + 2} L${x + w - 12},${y + h + 5} H${x + 4}Z" fill="#3a2a1a" opacity=".16"/>` +
       `<path d="M${x},${y} H${x + w} V${y + h - 14} L${x + w - 14},${y + h} H${x}Z" fill="${p.bg}" ${S(2)}/>` +
@@ -278,7 +279,9 @@
       `<path d="M${x + 8},${y + h - 30} C${x + w * .3},${y + h - 50} ${x + w * .7},${y + h - 18} ${x + w - 8},${y + h - 34}" fill="none" stroke="#887f85" stroke-width="7" stroke-linecap="round"/>` +
       `<path d="M${x + 8},${y + h - 30} C${x + w * .3},${y + h - 50} ${x + w * .7},${y + h - 18} ${x + w - 8},${y + h - 34}" fill="none" stroke="${WHITE}" stroke-width="1.6" stroke-dasharray="5 5"/>` +
       emblem(p.id, x + w / 2, y + h * .34, w * .24) +
-      `<text x="${x + w / 2}" y="${y + h - 10}" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-weight="700" font-size="${w * .13}" fill="${INK}">${p.name.toUpperCase()}</text>` +
+      // (picky run1: MAGIC NIGHTS ran over the border and into the curled corner) a long title is set a little smaller and
+      // held to the width inside the border, whatever font the phone has
+      `<text x="${x + w / 2}" y="${y + h - 10}" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-weight="700" font-size="${(w * (fit ? .112 : .13)).toFixed(1)}"${fit ? ` textLength="${w - 20}" lengthAdjust="spacingAndGlyphs"` : ""} fill="${INK}">${p.name.toUpperCase()}</text>` +
       tack(x + 9, y + 8) + tack(x + w - 9, y + 8);
   }
   // an empty trophy spot: a soft dashed cup shape (so the shelf reads as the place for the race cups)
@@ -383,9 +386,12 @@
       `<path d="M136,${FLOOR - 30} H158 L164,${FLOOR - 4} H128Z" fill="#d4a843" ${S(1.8)}/><path d="M138,${FLOOR - 22} L134,${FLOOR - 4} M146,${FLOOR - 22} L145,${FLOOR - 4} M154,${FLOOR - 22} L157,${FLOOR - 4}" stroke="#a8823a" stroke-width="1.4"/>` +
       `<rect x="135" y="${FLOOR - 33}" width="24" height="6" rx="2" fill="#b85a4a" ${S(1.5)}/></g>`;
     // a green garden hose coiled on a hook between the door and the poster
-    s += `<path d="M153,196 V206" stroke="#4a4a48" stroke-width="2.4" stroke-linecap="round"/>` +
-      [0, 1, 2].map((i) => `<ellipse cx="153" cy="${226 + i * 3}" rx="${11 - i}" ry="${18 - i}" fill="none" stroke="${INK}" stroke-width="5.4"/><ellipse cx="153" cy="${226 + i * 3}" rx="${11 - i}" ry="${18 - i}" fill="none" stroke="#5d8a50" stroke-width="3.2"/>`).join("") +
-      `<path d="M150,244 C150,262 158,268 160,282" fill="none" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M150,244 C150,262 158,268 160,282" fill="none" stroke="#5d8a50" stroke-width="3.2" stroke-linecap="round"/><rect x="157" y="280" width="7" height="9" rx="1.5" fill="#c9a050" ${S(1.3)}/>`;
+    // (picky run1: its hanging end ran down onto the buddy's head) hung a little higher, its end looped back up beside
+    // the coil with the brass nozzle pointing up, so nothing reaches down to the kart
+    const hose = "M149,232 C148.5,243 142,245 141.4,236 C141,231 141.4,227 142,223";
+    s += `<path d="M153,184 V194" stroke="#4a4a48" stroke-width="2.4" stroke-linecap="round"/>` +
+      [0, 1, 2].map((i) => `<ellipse cx="153" cy="${214 + i * 3}" rx="${11 - i}" ry="${18 - i}" fill="none" stroke="${INK}" stroke-width="5.4"/><ellipse cx="153" cy="${214 + i * 3}" rx="${11 - i}" ry="${18 - i}" fill="none" stroke="#5d8a50" stroke-width="3.2"/>`).join("") +
+      `<path d="${hose}" fill="none" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="${hose}" fill="none" stroke="#5d8a50" stroke-width="3.2" stroke-linecap="round"/><rect x="138.5" y="215" width="7" height="9" rx="1.5" fill="#c9a050" ${S(1.3)}/>`;
     // a round wall clock above the poster
     s += `<circle cx="212" cy="34" r="17" fill="#8a5a3a" ${S(1.8)}/><circle cx="212" cy="34" r="12.5" fill="#f5ecd6" ${S(1.4)}/><path d="M212,34 V25 M212,34 L218,37" stroke="#4a4a48" stroke-width="1.8" stroke-linecap="round"/>`;
     // a hanging basket of ivy in the dim right corner
