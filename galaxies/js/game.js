@@ -202,7 +202,7 @@
     assignFaces();
     for (let d = 0; d < D; d++) {
       const [x, y] = eyeXY(d);
-      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="fin">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g><g class="hmm"><path class="brow" d="M-2.7-3.5-.8-4.25M2.7-3.5.8-4.25"/><path class="wob" d="M-2.2 4q.55-.85 1.1 0t1.1 0t1.1 0t1.1 0"/></g></g>`;
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="fin">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g><g class="hmm"><path class="brow" d="M-2.7-3.5-.8-4.25M2.7-3.5.8-4.25"/><path class="wob" d="M-2.2 4q.55-.85 1.1 0t1.1 0t1.1 0t1.1 0"/><path class="drop" d="M3.75-3.3q-.95 1.35-.95 1.95a.95.95 0 0 0 1.9 0q0-.6-.95-1.95Z"/></g></g>`;
       // every eye blinks on its own little timer
       const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
       eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyes[eyeOf[d]].svg(TH.colours[col[d]])}</g></g>`;
