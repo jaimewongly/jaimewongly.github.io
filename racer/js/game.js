@@ -101,7 +101,7 @@
     const [w, h] = measure(), d = Math.min(window.devicePixelRatio || 1, dprCap);
     if (!force && w === W && h === H && d === DPR) { turnCheck(); return; }
     W = w; H = h; DPR = d;
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); pauseDrawn = false;
     horizon = Math.round(H * 0.42);
     turnCheck();
   }
@@ -1792,14 +1792,24 @@
     const d = Math.min(2, window.devicePixelRatio || 1);
     if (mapCv.width !== Math.round(w * d)) { mapCv.width = Math.round(w * d); mapCv.height = Math.round(h * d); drawMap.base = null; }
     const pad = 7, bw = w - pad * 2, bh = h - pad * 2, s = Math.min(bw / T.mapAspect, bh), ox = pad + (bw - s * T.mapAspect) / 2, oy = pad + (bh - s) / 2;
-    const P = (i) => { const m = T.map[i % T.N]; return [ox + m[0] * s * T.mapAspect, oy + m[1] * s]; };
-    mg.setTransform(d, 0, 0, d, 0, 0); mg.clearRect(0, 0, w, h);
-    mg.lineJoin = "round"; mg.beginPath(); for (let i = 0; i < T.N; i += 6) { const p = P(i); i ? mg.lineTo(p[0], p[1]) : mg.moveTo(p[0], p[1]); } mg.closePath();
-    mg.strokeStyle = A.O; mg.lineWidth = 6; mg.stroke(); mg.strokeStyle = "#fff3e4"; mg.lineWidth = 3; mg.stroke();
-    const by = karts.slice().sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0));
-    for (const k of by) { const p = P(Math.floor(k.z / SEG));
-      if (k.word && !k.word.kind && k.word.t < 1.4 && !k.isPlayer) { const q = (k.word.t * 2.5) % 1; mg.beginPath(); mg.arc(p[0], p[1], 4 + q * 7, 0, Math.PI * 2); mg.lineWidth = 2.2; mg.strokeStyle = `rgba(233,85,107,${1 - q})`; mg.stroke(); }
-      mg.beginPath(); mg.arc(p[0], p[1], k.isPlayer ? 4.6 : 3.2, 0, Math.PI * 2); mg.fillStyle = k.isPlayer ? "#ff7a6b" : (k.f.body); mg.fill(); mg.lineWidth = 1.6; mg.strokeStyle = A.O; mg.stroke(); }
+    const ma = s * T.mapAspect, N = T.N, map = T.map;
+    // the track's outline never changes in a race: drawn once into its own canvas (same size and scale), then copied
+    // each frame under the karts' dots (the heat pass, 2026-12-27)
+    let base = drawMap.base;
+    if (!base || drawMap.T !== T || base.width !== mapCv.width || base.height !== mapCv.height || drawMap.d !== d || drawMap.w !== w || drawMap.h !== h) {
+      base = drawMap.base = drawMap.base || document.createElement("canvas"); base.width = mapCv.width; base.height = mapCv.height;
+      drawMap.T = T; drawMap.d = d; drawMap.w = w; drawMap.h = h;
+      const bg = base.getContext("2d"); bg.setTransform(d, 0, 0, d, 0, 0);
+      bg.lineJoin = "round"; bg.beginPath(); for (let i = 0; i < N; i += 6) { const m = map[i % N], px = ox + m[0] * ma, py = oy + m[1] * s; i ? bg.lineTo(px, py) : bg.moveTo(px, py); } bg.closePath();
+      bg.strokeStyle = A.O; bg.lineWidth = 6; bg.stroke(); bg.strokeStyle = "#fff3e4"; bg.lineWidth = 3; bg.stroke();
+    }
+    mg.setTransform(1, 0, 0, 1, 0, 0); mg.clearRect(0, 0, mapCv.width, mapCv.height); mg.drawImage(base, 0, 0);
+    mg.setTransform(d, 0, 0, d, 0, 0);
+    for (let pass = 0; pass < 2; pass++) for (const k of karts) {   // the friends first, then you on top
+      if (!!k.isPlayer !== (pass === 1)) continue;
+      const m = map[Math.floor(k.z / SEG) % N], px = ox + m[0] * ma, py = oy + m[1] * s;
+      if (k.word && !k.word.kind && k.word.t < 1.4 && !k.isPlayer) { const q = (k.word.t * 2.5) % 1; mg.beginPath(); mg.arc(px, py, 4 + q * 7, 0, Math.PI * 2); mg.lineWidth = 2.2; mg.strokeStyle = `rgba(233,85,107,${1 - q})`; mg.stroke(); }
+      mg.beginPath(); mg.arc(px, py, k.isPlayer ? 4.6 : 3.2, 0, Math.PI * 2); mg.fillStyle = k.isPlayer ? "#ff7a6b" : (k.f.body); mg.fill(); mg.lineWidth = 1.6; mg.strokeStyle = A.O; mg.stroke(); }
   }
   let bannerT = 0;
   function banner(text, sec, kind) {
@@ -1979,7 +1989,8 @@
   };
 
   // ---------- the loop: fixed 1/60 s steps, drawn every frame ----------
-  let last = 0, acc = 0, perfN = 0, perfSum = 0;
+  let last = 0, acc = 0, perfN = 0, perfSum = 0, due = 0, pauseDrawn = false;
+  const FRAME_MS = 1000 / 60;
   const realNow = performance.now.bind(performance), sceneClock = { held: 0, at: 0 };
   const sceneNow = () => realNow() - sceneClock.held - (sceneClock.at ? realNow() - sceneClock.at : 0);
   frame.n = 0;
@@ -1987,6 +1998,10 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (api.manual) return;
+    // (the heat pass, 2026-12-27) no more than 60 drawn frames a second, also on a 90 or 120 Hz screen: the race runs
+    // in fixed 1/60 s steps anyway, so the extra frames only warmed the phone. A frame that comes early waits for the next.
+    if (now < due - 3) return;
+    due = Math.max(due, now - FRAME_MS) + FRAME_MS;
     const t0 = performance.now();
     if (!last) last = now; let dt = (now - last) / 1000; last = now; dt = Math.min(dt, 0.1);
     if ((++frame.n & 31) === 0) fit();   // cheap: re-measure now and then, also on the menus and the results
@@ -1995,8 +2010,13 @@
     // paused: the whole view holds still. The scenery files animate from performance.now() (clouds, sails, water,
     // critters), so while the road is drawn they read a clock that stops whenever the race is paused (Jaime, 2026-12-25)
     if (paused && !sceneClock.at) sceneClock.at = realNow(); else if (!paused && sceneClock.at) { sceneClock.held += realNow() - sceneClock.at; sceneClock.at = 0; }
-    performance.now = sceneNow;
-    try { render(); } finally { performance.now = realNow; }
+    // a paused race holds still: it's drawn once (and again if the screen changes size), not 60 times a second
+    if (!paused) pauseDrawn = false;
+    if (!paused || !pauseDrawn) {
+      performance.now = sceneNow;
+      try { render(); } finally { performance.now = realNow; }
+      if (paused) pauseDrawn = true;
+    }
     engineSound();
     // quiet fallback for a slow phone: less sharpness if frames keep running long
     perfSum += performance.now() - t0; perfN++;
