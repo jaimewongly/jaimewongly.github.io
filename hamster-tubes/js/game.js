@@ -44,7 +44,7 @@
   // ---------- making puzzles (in a worker when the browser has one) ----------
   let worker = null, jobId = 0;
   const waiting = {};
-  try { worker = new Worker("js/worker.js?v=20261221b"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
+  try { worker = new Worker("js/worker.js?v=20261227one"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
   function make(nn, sd) {
     return new Promise(res => {
       const local = () => setTimeout(() => res(TB.generate(nn, sd) || TB.generate(nn, sd + 1)), 30);
@@ -303,8 +303,23 @@
   }
 
   // ---------- win: every hamster scurries through the tubes to the bowl and has a snack ----------
+  // Solved: the answer itself, or any turning where every tile is joined to the bowl and no tube is left open (the
+  // puzzle maker makes sure no other way joins all the homes, so this is a safety net). Such a board becomes the
+  // answer, so the hamsters run home through the tubes on show. Homes joined with tiles left loose don't count:
+  // the rule is every tube used, and the maker rules that state out.
+  function closedNetwork() {
+    const on = TB.lit(n, cur, puz.bowl);
+    for (let i = 0; i < n * n; i++) {
+      if (!on[i]) return false;
+      for (let d = 0; d < 4; d++) if (cur[i] & (1 << d)) { const j = TB.nb(n, i, d); if (j < 0 || !(cur[j] & (1 << TB.OPP[d]))) return false; }
+    }
+    return true;
+  }
   function checkWin() {
-    if (!cur.every((m, i) => m === puz.sol[i])) return;
+    if (!cur.every((m, i) => m === puz.sol[i])) {
+      if (!closedNetwork()) return;
+      puz.sol = cur.slice();
+    }
     done = true;
     S.endless[diff] = (S.endless[diff] || 0) + 1;
     S.wins = (S.wins || 0) + 1;

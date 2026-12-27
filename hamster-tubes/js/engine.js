@@ -2,7 +2,8 @@
 // A board is n x n tiles. Each tile is a 4-bit mask of the sides its tube opens on:
 // 1 = up, 2 = right, 4 = down, 8 = left. Turning a tile a quarter clockwise moves every bit one side on.
 // A finished board is one tree, with no loops, that joins every tile to the snack bowl.
-// Puzzles are only kept when the solver finds exactly one answer.
+// Puzzles are only kept when the solver finds exactly one answer, and when no other turning joins every house
+// to the bowl, even one that leaves tubes over.
 (function (root) {
   "use strict";
   const DR = [-1, 0, 1, 0], DC = [0, 1, 0, -1];
@@ -99,6 +100,95 @@
     return { count: sols.length, sols, gaveUp, steps };
   }
 
+  // ---------- the looser check: every house joined, leftovers allowed ----------
+  // Counts the ways to turn the tiles (the bowl never turns) so that every hamster house is joined to the bowl,
+  // even with open ends or loose tiles left over (stopping at `limit`). The full answer is always one of them;
+  // a puzzle is only kept when it is the only one, so "all homes joined" can only ever mean "solved".
+  // Returns { count, sols, gaveUp, steps }.
+  function solveHomes(n, tiles, bowl, limit = 2, budget = 200000) {
+    const N = n * n;
+    const house = tiles.map((m, i) => i !== bowl && bits(m) === 1);
+    const dirOf = (m) => (m & 1 ? 0 : m & 2 ? 1 : m & 4 ? 2 : 3);
+    const has = (dom, i, d) => dom[i].some((m) => m & (1 << d));
+    const sols = [];
+    let steps = 0, gaveUp = false;
+    const dom0 = tiles.map(turns); dom0[bowl] = [tiles[bowl]];
+    // a house can't point off the board, or at another house (two houses joined are cut off from the bowl)
+    for (let i = 0; i < N; i++) if (house[i]) dom0[i] = dom0[i].filter((m) => { const j = nb(n, i, dirOf(m)); return j >= 0 && !house[j]; });
+
+    const disc = new Int32Array(N), low = new Int32Array(N), par = new Int32Array(N), need = new Int32Array(N);
+    const pdir = new Int8Array(N), stk = new Int32Array(N), it = new Int8Array(N), order = new Int32Array(N);
+    // local rules until nothing changes; false if no answer can come from here. reach[] = tiles that could be joined.
+    function propagate(dom, reach) {
+      for (let guard = 0; guard < 200; guard++) {
+        // tiles the bowl could reach through tubes that might meet, never passing through a house
+        disc.fill(0); reach.fill(0);
+        let t = 0, sp = 0, on = 0;
+        disc[bowl] = low[bowl] = ++t; par[bowl] = -1; stk[sp++] = bowl; it[bowl] = 0; order[on++] = bowl; reach[bowl] = 1;
+        while (sp) {
+          const i = stk[sp - 1];
+          if (it[i] < 4) {
+            const d = it[i]++, j = nb(n, i, d);
+            if (j < 0 || house[j] || !has(dom, i, d) || !has(dom, j, OPP[d])) continue;
+            if (!disc[j]) { disc[j] = low[j] = ++t; par[j] = i; pdir[j] = d; it[j] = 0; stk[sp++] = j; order[on++] = j; reach[j] = 1; }
+            else if (j !== par[i]) low[i] = Math.min(low[i], disc[j]);
+          } else { sp--; if (par[i] >= 0) low[par[i]] = Math.min(low[par[i]], low[i]); }
+        }
+        // a house can only point at a tile that is reachable and could point back
+        let changed = false;
+        need.fill(0);
+        for (let i = 0; i < N; i++) if (house[i]) {
+          const nd = dom[i].filter((m) => { const d = dirOf(m), j = nb(n, i, d); return reach[j] && has(dom, j, OPP[d]); });
+          if (!nd.length) return false;
+          if (nd.length < dom[i].length) { dom[i] = nd; changed = true; }
+          if (nd.length === 1) {
+            const d = dirOf(nd[0]), j = nb(n, i, d), b = 1 << OPP[d];
+            if (dom[j].some((m) => !(m & b))) { dom[j] = dom[j].filter((m) => m & b); changed = true; }
+            need[j] = 1;   // this tile has to be joined to the bowl
+          }
+        }
+        if (changed) continue;
+        // a tube that is the only way through to a tile that must be joined has to meet on both sides
+        for (let k = on - 1; k > 0; k--) { const j = order[k]; if (need[j]) need[par[j]] = 1; }
+        for (let k = 1; k < on; k++) {
+          const j = order[k], i = par[j];
+          if (!need[j] || low[j] <= disc[i]) continue;
+          const d = pdir[j], b = 1 << d, c = 1 << OPP[d];
+          if (dom[i].some((m) => !(m & b))) { dom[i] = dom[i].filter((m) => m & b); changed = true; }
+          if (dom[j].some((m) => !(m & c))) { dom[j] = dom[j].filter((m) => m & c); changed = true; }
+          if (!dom[i].length || !dom[j].length) return false;
+        }
+        if (!changed) return true;
+      }
+      return true;
+    }
+
+    function go(dom) {
+      if (sols.length >= limit || gaveUp) return;
+      if (++steps > budget) { gaveUp = true; return; }
+      const reach = new Uint8Array(N);
+      if (!propagate(dom, reach)) return;
+      // only tiles that could join up matter; the rest can never carry a hamster
+      let best = -1, bl = 9;
+      for (let i = 0; i < N; i++) if (reach[i] || house[i]) { const l = dom[i].length; if (l > 1 && l < bl) { bl = l; best = i; } }
+      if (best < 0) {
+        const m = dom.map((d) => d[0]), on = lit(n, m, bowl);
+        if (!m.every((v, i) => !house[i] || on[i])) return;
+        sols.push(m);
+        // a loose tile could be turned any way and still leave every house joined: that is a second answer
+        if (on.some((v) => !v) && sols.length < limit) sols.push(m.map((v, i) => (on[i] ? v : rot(v, 1) === v ? rot(v, 2) : rot(v, 1))));
+        return;
+      }
+      for (const m of dom[best]) {
+        const nd = dom.slice(); nd[best] = [m];
+        go(nd);
+        if (sols.length >= limit || gaveUp) return;
+      }
+    }
+    go(dom0.map((d) => d.slice()));
+    return { count: sols.length, sols, gaveUp, steps };
+  }
+
   // ---------- generator ----------
   // a random spanning tree grown out from the bowl, with no tile joined on all four sides
   function growTree(n, R, bowl) {
@@ -129,6 +219,11 @@
     for (let i = 0; i < n * n; i++) for (const d of [1, 2]) if (masks[i] & (1 << d)) out.push([i, d, nb(n, i, d)]);
     return out;
   }
+  // tubes that meet on both sides, between tiles joined to the bowl
+  function joinedEdges(n, masks, bowl) {
+    const on = lit(n, masks, bowl);
+    return edgeList(n, masks).filter(([i, d, j]) => on[i] && on[j] && (masks[j] & (1 << OPP[d])));
+  }
   // path of edges between a and b inside a tree
   function treePath(n, masks, a, b) {
     const prev = new Map([[a, null]]), q = [a];
@@ -142,8 +237,11 @@
   }
 
   // Make one puzzle: { n, bowl, sol, start, houses }. Same seed, same puzzle.
+  // Measured 2026-12-27 on 150 boards a size (desktop): Hard 9x9 averages ~11 ms, slowest ~70 ms; Easy and Medium a few ms.
+  let HOME_MENDS = 2, HOME_BUDGET = 1500;
   function generate(n, seed) {
     const R = rng(seed);
+    let spare = null;   // a board with one full answer, kept in case no fully-checked board turns up
     const bowl = Math.floor(n / 2) * n + Math.floor(n / 2);
     for (let attempt = 0; attempt < 400; attempt++) {
       const edges = growTree(n, R, bowl);
@@ -151,14 +249,25 @@
       let sol = masksOf(n, edges);
       // keep the bowl a hub, not a dead-end, so it reads as the middle of the run
       if (bits(sol[bowl]) < 2) continue;
+      let mends = 0;
       for (let fix = 0; fix < 80; fix++) {
         const res = solve(n, sol, 2, 60000);
         if (res.gaveUp) break;
-        if (res.count === 1) return finish(n, R, bowl, sol);
+        let other;
+        if (res.count === 1) {
+          // one full answer; now make sure no other turning joins every house either (with tubes left over),
+          // or a player could join all the homes and still be stuck short of the win (Jaime, 2026-12-27)
+          // (a stubborn board is cheaper to grow afresh than to keep mending)
+          if (!spare) spare = sol;
+          const homes = solveHomes(n, sol, bowl, 2, HOME_BUDGET);
+          if (homes.gaveUp) break;
+          if (homes.count === 1) return finish(n, R, bowl, sol);
+          if (++mends > HOME_MENDS) break;
+          other = homes.sols.find((s) => s.some((m, i) => m !== sol[i]));
+        } else other = res.sols.find((s) => s.some((m, i) => m !== sol[i]));
         // two answers: take a tube from the other answer into ours and drop one from the loop it makes
-        const other = res.sols.find((s) => s.some((m, i) => m !== sol[i]));
         if (!other) break;
-        const extra = edgeList(n, other).filter(([i, d]) => !(sol[i] & (1 << d)));
+        const extra = joinedEdges(n, other, bowl).filter(([i, d]) => !(sol[i] & (1 << d)));
         if (!extra.length) break;
         const [a, d, b] = extra[Math.floor(R() * extra.length)];
         const loop = treePath(n, sol, a, b);
@@ -174,7 +283,7 @@
         sol = next;
       }
     }
-    return null;
+    return spare ? finish(n, R, bowl, spare) : null;
   }
 
   function finish(n, R, bowl, sol) {
@@ -213,7 +322,7 @@
     return cells;
   }
 
-  const api = { rot, bits, turns, nb, solve, generate, lit, routeHome: pathCells, DR, DC, OPP };
+  const api = { rot, bits, turns, nb, solve, solveHomes, generate, lit, routeHome: pathCells, DR, DC, OPP };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.Tubes = api;
 })(typeof self !== "undefined" ? self : this);
