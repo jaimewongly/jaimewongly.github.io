@@ -567,6 +567,17 @@ window.KIT_ART = (() => {
     }
     for (const tl of h.tiles) if (tl.glow) { ctx.beginPath(); ctx.roundRect(tl.x, tl.y, tl.w, tl.h, 5); ctx.fillStyle = 'rgba(255,250,220,' + (0.55 * tl.glow) + ')'; ctx.fill(); tl.glow = Math.max(0, tl.glow - 0.025); }
     for (const m of h.movers) if (m.type === 'platform') platform(ctx, m, P().platAt(m, t), T, px);
+    // signals: green while the train is in front of them, so you know when to putt
+    for (const sg of (h.decor && h.decor.signals) || []) {
+      const m = h.movers[sg.m], p = m && P().platAt(m, t), go = p && Math.abs(p.x - sg.at) < m.w / 2 - 14;
+      if (!sp(ctx, T, go ? 'signal-go' : 'signal-stop', sg.x, sg.y, 0.8)) { circ(ctx, sg.x, sg.y - 30, 6); ctx.fillStyle = go ? '#9bd583' : '#e8694f'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }
+    }
+    if (T.id === 'space') for (const w of h.wells) if (!w.crater && w.g > 0) {   // gravity rings turn slowly round each planet
+      ctx.save(); ctx.globalAlpha = 0.8; sp(ctx, T, 'gravity-ring', w.x, w.y, w.r / 78, reduced ? 0 : t * 0.12); ctx.restore();
+    }
+    if (T.look && T.look.live) T.look.live(ctx, S, px, reduced, T, LOOK);
+    for (const c of h.bumpers) if (!c.hide) bumper(ctx, c, t, T, px, reduced);   // hide: a prop's own solid body (the teapot), drawn as the prop
+    // the caddie is drawn after the bumpers, so a pine or lantern beside the cup never stands in front of them
     const near = Math.hypot(S.ball.x - h.cup[0], S.ball.y - h.cup[1]) < 70 && S.phase === 'roll';
     const hop = S.flagHop ? Math.abs(Math.sin((1 - S.flagHop) * Math.PI * 6)) * 7 * S.flagHop : 0;
     ctx.globalAlpha = near ? 0.35 : 1;
@@ -587,16 +598,6 @@ window.KIT_ART = (() => {
       sp(ctx, T, cheer ? 'cad-cheer' : 'cad-flag', h.cup[0] + sd * 30, h.cup[1] + 13 - bob - hop, 0.22 * (sd === side ? 1 : -1), 0, 0.22);
     }
     ctx.globalAlpha = 1;
-    // signals: green while the train is in front of them, so you know when to putt
-    for (const sg of (h.decor && h.decor.signals) || []) {
-      const m = h.movers[sg.m], p = m && P().platAt(m, t), go = p && Math.abs(p.x - sg.at) < m.w / 2 - 14;
-      if (!sp(ctx, T, go ? 'signal-go' : 'signal-stop', sg.x, sg.y, 0.8)) { circ(ctx, sg.x, sg.y - 30, 6); ctx.fillStyle = go ? '#9bd583' : '#e8694f'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }
-    }
-    if (T.id === 'space') for (const w of h.wells) if (!w.crater && w.g > 0) {   // gravity rings turn slowly round each planet
-      ctx.save(); ctx.globalAlpha = 0.8; sp(ctx, T, 'gravity-ring', w.x, w.y, w.r / 78, reduced ? 0 : t * 0.12); ctx.restore();
-    }
-    if (T.look && T.look.live) T.look.live(ctx, S, px, reduced, T, LOOK);
-    for (const c of h.bumpers) if (!c.hide) bumper(ctx, c, t, T, px, reduced);   // hide: a prop's own solid body (the teapot), drawn as the prop
     for (const m of h.movers) if (m.type !== 'platform') mover(ctx, m, t, T, px, reduced);
     if (T.look && T.look.over) T.look.over(ctx, S, px, reduced, T, LOOK);
     if (h.decor && h.decor.beam) beam(ctx, h.decor.beam, t, reduced);
@@ -764,12 +765,15 @@ window.KIT_ART = (() => {
       if (m.kind === 'cloud' || m.kind === 'banner') { ctx.beginPath(); ctx.moveTo(m.ax, m.ay); ctx.lineTo(m.bx, m.by); ctx.setLineDash([2, 9]); ctx.strokeStyle = T.plank; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); }
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
       if (m.kind === 'train') train(ctx, L, r, T, px);
-      else if (m.kind === 'caterpillar' && has(T, 'caterpillar')) {
+      else if (m.kind === 'caterpillar') {
+        // a caterpillar laid out right-to-left would be turned over by the rotate: turn it back so its feet stay down
+        const up = Math.cos(p.a) < -0.01 ? -1 : 1; if (up < 0) ctx.rotate(Math.PI);
         const dir = Math.sign(p.vx * Math.cos(p.a) + p.vy * Math.sin(p.a)) || m.dir || 1; m.dir = dir;
-        const bunch = (m.hitT != null && t - m.hitT < 0.4) || (!reduced && Math.hypot(p.vx, p.vy) > 0.5 && Math.floor(t * 1.6) % 2 === 1);
-        ctx.scale(dir, 1); sp(ctx, T, bunch ? 'caterpillar-bunch' : 'caterpillar', 0, 0, (L + 2 * r) / 66);
+        if (has(T, 'caterpillar')) {
+          const bunch = (m.hitT != null && t - m.hitT < 0.4) || (!reduced && Math.hypot(p.vx, p.vy) > 0.5 && Math.floor(t * 1.6) % 2 === 1);
+          ctx.scale(dir * up, 1); sp(ctx, T, bunch ? 'caterpillar-bunch' : 'caterpillar', 0, 0, (L + 2 * r) / 66);
+        } else caterpillar(ctx, L, r, px, t, reduced, dir * up);
       }
-      else if (m.kind === 'caterpillar') caterpillar(ctx, L, r, px, t, reduced, Math.sign(p.vx * Math.cos(p.a) + p.vy * Math.sin(p.a)) || 1);
       else if (m.kind === 'pin') {   // a rolling pin rolling to and fro: swap two frames as it travels
         const fr = Math.floor(Math.hypot(p.x - m.ax, p.y - m.ay) / 7) % 2 ? 'rolling-pin-roll' : 'rolling-pin';
         if (!sp(ctx, T, has(T, fr) ? fr : 'rolling-pin', 0, 0, (L + 2 * r + 10) / 132)) {
