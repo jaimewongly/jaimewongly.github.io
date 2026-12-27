@@ -538,7 +538,10 @@
       `<path d="M128,276 C136,268 146,268 152,272 C158,268 168,268 176,276 L174,279 C166,274 158,274 152,278 C146,274 138,274 130,279Z" fill="#f5ecd6" ${LS(1.3)}/>`;
 
     // ---- the light shaft from the window to a sunlit patch on the floor (it drifts a little) ----
-    s += R.refined.lightShaft({ win: { x: 40, y: 120, w: 106, h: 50 }, patch: { x: 150, y: 500, w: 150, h: 46, skew: 26 }, reduced: api.reduced, shaft: .2, glow: .26 });
+    // it starts under the sill, never over the glass (a pale box over the night sky read as a frosted pane); on a
+    // Starry Night it is only a faint moonbeam
+    { const nt = vw.id === "night";
+      s += R.refined.lightShaft({ win: { x: 40, y: 290, w: 106, h: 2 }, patch: { x: 150, y: 500, w: 150, h: 46, skew: 26 }, reduced: api.reduced, shaft: nt ? .08 : .2, glow: nt ? .12 : .26 }); }
 
     // ---- the bookshelf: a deep case with a lit side, Four's Company's books, things on its shelves ----
     const SX = 266, SW = 118, TOP = 34;
@@ -887,6 +890,7 @@
     }
     function pour() {
       pouring = true; stage(0); tiles();
+      host.hush();   // the last tea's bubble goes as a new pour starts (it used to stay up over the tilting pot)
       const pot = $("bn-pot"), st = $("bn-stream"), lv = host.el.querySelector(".bn-level");
       host.sound.hush(.45, 1.4, { freq: 700, vol: .18 });
       requestAnimationFrame(() => requestAnimationFrame(() => {
