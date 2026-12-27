@@ -48,6 +48,14 @@
 
     <h2>I can't hear anything</h2>
     <p>Check that your phone is not on silent and the volume is up, then look for the sound button in the game (in some games it is inside Settings). After switching apps, one tap on the screen brings the sound back.</p>
+    <p id="soundcheck">Still quiet after a tap? Turn on the <a href="?sounddebug=1#soundcheck">sound check label</a>. A small label then shows in the corner of every game, saying what the phone's sound is doing. A screenshot of it with your email helps us a lot. (<a href="?sounddebug=0#soundcheck">Turn it off</a>)</p>
+    <script>(function () {   // the label itself is drawn by the games' house kit; this page only flips the switch
+      try {
+        var q = new URLSearchParams(location.search).get("sounddebug");
+        if (q === "1") localStorage.setItem("house.sounddebug", "1"); else if (q === "0") localStorage.removeItem("house.sounddebug");
+        if (localStorage.getItem("house.sounddebug") === "1") document.getElementById("soundcheck").insertAdjacentHTML("beforeend", " <b>The label is on.</b>");
+      } catch (e) { /* private mode */ }
+    })();</script>
 
     <h2>I'm stuck on a puzzle</h2>
     <p>Every puzzle can be solved. Try the Hint button, or Undo as far back as you like. The "?" button at the top of each game explains the rules.</p>

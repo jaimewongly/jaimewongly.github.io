@@ -49,7 +49,7 @@
     { id: "boombox", name: "Cherry Boombox", kind: "boombox", a: "#bc696f", b: "#e4d1ad" },
     { id: "walnut", name: "Walnut Arch", kind: "arch", a: "#a8876a", b: "#e4d1ad" },
     { id: "teal", name: "Teal Transistor", kind: "transistor", a: "#5fa09c", b: "#e4d1ad" },
-    { id: "sunny", name: "Sunny Retro", kind: "retro", a: "#cfb670", b: "#5fa09c" },
+    { id: "sunny", name: "Sunny Retro", kind: "sunny", a: "#cfb670", b: "#5fa09c" },
   ];
   // the corner piece, front left (in place of the toolbox)
   const CORNERS = [
@@ -224,15 +224,25 @@
     if (id === "sunny") {
       let s = "";
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s += `<path d="M${(x + r * .7 * Math.cos(a - .2)).toFixed(1)},${(y + r * .7 * Math.sin(a - .2)).toFixed(1)} L${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)} L${(x + r * .7 * Math.cos(a + .2)).toFixed(1)},${(y + r * .7 * Math.sin(a + .2)).toFixed(1)}Z" fill="#c79d57" ${S(1.6)}/>`; }
-      return s + `<circle cx="${x}" cy="${y}" r="${r * .6}" fill="#cfb670" ${S(2)}/>`;
+      return s + `<circle cx="${x}" cy="${y}" r="${r * .6}" fill="#cfb670" ${S(2)}/><circle cx="${x}" cy="${y}" r="${r * .4}" fill="#dcc788"/><path d="M${x - r * .38},${y - r * .1} A${r * .4},${r * .4} 0 0 1 ${x - r * .05},${y - r * .4}" fill="none" stroke="#efe0b4" stroke-width="${(r * .1).toFixed(1)}" stroke-linecap="round"/>`;
     }
     if (id === "jolly") return `<rect x="${x - r * .75}" y="${y - r * .45}" width="${r * 1.5}" height="${r * 1.2}" rx="${r * .15}" fill="#d58194" ${S(2)}/><path d="M${x},${y - r * .45} V${y + r * .75} M${x - r * .75},${y + r * .05} H${x + r * .75}" stroke="#d7c186" stroke-width="${r * .22}"/>` +
       `<path d="M${x},${y - r * .45} C${x - r * .6},${y - r * 1.1} ${x - r * .8},${y - r * .5} ${x},${y - r * .45} C${x + r * .8},${y - r * .5} ${x + r * .6},${y - r * 1.1} ${x},${y - r * .45}Z" fill="#d7c186" ${S(1.6)}/>`;
-    if (id === "yummy") return `<path d="M${x - r * .6},${y} L${x - r * .45},${y + r * .8} H${x + r * .45} L${x + r * .6},${y}Z" fill="#83a4c3" ${S(1.8)}/>` +
-      `<path d="M${x - r * .78},${y} C${x - r * .95},${y - r * .55} ${x - r * .4},${y - r * .75} ${x - r * .2},${y - r * .6} C${x - r * .1},${y - r},${x + r * .5},${y - r} ${x + r * .45},${y - r * .55} C${x + r * .9},${y - r * .55} ${x + r * .95},${y} ${x + r * .78},${y}Z" fill="#e0a3b0" ${S(1.8)}/><circle cx="${x + r * .1}" cy="${y - r * .95}" r="${r * .2}" fill="#ba6b67" ${S(1.4)}/>`;
-    if (id === "tides") return `<path d="M${x - r},${y + r * .1} C${x - r * .6},${y - r * .7} ${x + r * .1},${y - r * .8} ${x + r * .3},${y - r * .2} C${x + r * .05},${y - r * .35} ${x - r * .2},${y - r * .1} ${x - r * .05},${y + r * .1} C${x + r * .3},${y - r * .05} ${x + r * .7},${y + r * .05} ${x + r},${y + r * .1} V${y + r * .6} H${x - r}Z" fill="#72aab4" ${S(1.8)}/>`;
-    // magic nights: a moon and a star
-    return `<path d="M${x + r * .1},${y - r * .8} A${r * .8},${r * .8} 0 1 0 ${x + r * .7},${y + r * .45} A${r * .62},${r * .62} 0 0 1 ${x + r * .1},${y - r * .8}Z" fill="#d7c186" ${S(1.8)}/>` + star(x + r * .55, y - r * .45, r * .32, "#e9ddbe", 1.4);
+    // refined (2026-12-27): a cupcake like the house one: a pleated wrapper, two-tone swirled frosting, sprinkles, a cherry
+    if (id === "yummy") { const q = (n) => (n * r).toFixed(1);
+      return `<path d="M${x - r * .6},${y} L${x - r * .45},${y + r * .8} H${x + r * .45} L${x + r * .6},${y}Z" fill="#83a4c3" ${S(1.8)}/><path d="M${x - r * .3},${y + r * .1} L${x - r * .24},${y + r * .74} M${x},${y + r * .1} V${y + r * .74} M${x + r * .3},${y + r * .1} L${x + r * .24},${y + r * .74}" stroke="#6a8aaa" stroke-width="${q(.09)}" stroke-linecap="round"/>` +
+        `<path d="M${x - r * .78},${y} C${x - r * .95},${y - r * .55} ${x - r * .4},${y - r * .75} ${x - r * .2},${y - r * .6} C${x - r * .1},${y - r},${x + r * .5},${y - r} ${x + r * .45},${y - r * .55} C${x + r * .9},${y - r * .55} ${x + r * .95},${y} ${x + r * .78},${y}Z" fill="#e0a3b0" ${S(1.8)}/>` +
+        `<path d="M${x - r * .6},${y - r * .2} C${x - r * .3},${y - r * .05} ${x + r * .2},${y - r * .1} ${x + r * .62},${y - r * .22} M${x - r * .3},${y - r * .55} C${x - r * .05},${y - r * .42} ${x + r * .2},${y - r * .45} ${x + r * .38},${y - r * .58}" fill="none" stroke="#c97f90" stroke-width="${q(.09)}" stroke-linecap="round"/>` +
+        [[-.45, -.32, "#f5ecd6"], [.1, -.3, "#83a4c3"], [.45, -.38, "#e0bc63"], [-.1, -.62, "#e0bc63"], [.28, -.68, "#f5ecd6"]].map(([a, b2, c]) => `<path d="M${q(a) * 1 + x - r * .05},${y + r * b2} l${q(.1)},${q(-.06)}" stroke="${c}" stroke-width="${q(.1)}" stroke-linecap="round"/>`).join("") +
+        `<circle cx="${x + r * .1}" cy="${y - r * .95}" r="${r * .2}" fill="#ba6b67" ${S(1.4)}/><circle cx="${x + r * .04}" cy="${y - r}" r="${r * .06}" fill="#f0c4bc"/>`; }
+    // refined: a breaking wave: the curl rolling over with a cream foam crest and a hollow, a band of sea under it
+    if (id === "tides") return `<path d="M${x - r},${y + r * .65} V${y + r * .2} C${x - r * .7},${y - r * .55} ${x - r * .05},${y - r * .95} ${x + r * .45},${y - r * .6} C${x + r * .75},${y - r * .38} ${x + r * .7},${y - r * .02} ${x + r * .42},${y - r * .05} C${x + r * .22},${y - r * .08} ${x + r * .2},${y - r * .32} ${x + r * .36},${y - r * .36} C${x + r * .05},${y - r * .42} ${x - r * .15},${y - r * .05} ${x + r * .15},${y + r * .2} C${x + r * .45},${y + r * .32} ${x + r * .75},${y + r * .2} ${x + r},${y + r * .22} V${y + r * .65}Z" fill="#72aab4" ${S(1.8)}/>` +
+      `<path d="M${x - r * .78},${y - r * .02} C${x - r * .5},${y - r * .52} ${x},${y - r * .78} ${x + r * .42},${y - r * .5}" fill="none" stroke="#f5ecd6" stroke-width="${(r * .13).toFixed(1)}" stroke-linecap="round"/>` +
+      `<path d="M${x - r * .9},${y + r * .45} C${x - r * .55},${y + r * .34} ${x - r * .25},${y + r * .52} ${x + r * .1},${y + r * .42} C${x + r * .45},${y + r * .32} ${x + r * .7},${y + r * .5} ${x + r * .92},${y + r * .42}" fill="none" stroke="#a9d0d4" stroke-width="${(r * .09).toFixed(1)}" stroke-linecap="round"/>`;
+    // magic nights: a moon with its craters, a star and a twinkle
+    return `<path d="M${x + r * .1},${y - r * .8} A${r * .8},${r * .8} 0 1 0 ${x + r * .7},${y + r * .45} A${r * .62},${r * .62} 0 0 1 ${x + r * .1},${y - r * .8}Z" fill="#d7c186" ${S(1.8)}/>` +
+      `<circle cx="${x - r * .42}" cy="${y + r * .1}" r="${r * .12}" fill="#c4ab6a"/><circle cx="${x - r * .12}" cy="${y + r * .48}" r="${r * .09}" fill="#c4ab6a"/><circle cx="${x - r * .5}" cy="${y - r * .3}" r="${r * .07}" fill="#c4ab6a"/>` +
+      star(x + r * .55, y - r * .45, r * .32, "#e9ddbe", 1.4) + `<path d="M${x + r * .75},${y + r * .1} l${r * .06},${r * .14} l${r * .14},${r * .06} l${-r * .14},${r * .06} l${-r * .06},${r * .14} l${-r * .06},${-r * .14} l${-r * .14},${-r * .06} l${r * .14},${-r * .06}Z" fill="#f5ecd6"/>`;
   }
   // a small trophy standing with its base on y
   function trophy(m, cup, x, y, k = 1) {
@@ -275,10 +285,13 @@
       `<path d="M${x},${y} H${x + w} V${y + h - 14} L${x + w - 14},${y + h} H${x}Z" fill="${p.bg}" ${S(2)}/>` +
       `<path d="M${x + w},${y + h - 14} L${x + w - 14},${y + h} C${x + w - 12},${y + h - 7} ${x + w - 9},${y + h - 11} ${x + w},${y + h - 14}Z" fill="#efe4cc" ${S(1.5)}/>` +
       `<rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" rx="2" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".35"/>` +
-      `<path d="M${x + 8},${y + h - 30} C${x + w * .3},${y + h - 50} ${x + w * .7},${y + h - 18} ${x + w - 8},${y + h - 34}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>` +
-      `<path d="M${x + 8},${y + h - 30} C${x + w * .3},${y + h - 50} ${x + w * .7},${y + h - 18} ${x + w - 8},${y + h - 34}" fill="none" stroke="#887f85" stroke-width="7" stroke-linecap="round"/>` +
-      `<path d="M${x + 8},${y + h - 30} C${x + w * .3},${y + h - 50} ${x + w * .7},${y + h - 18} ${x + w - 8},${y + h - 34}" fill="none" stroke="${WHITE}" stroke-width="1.6" stroke-dasharray="5 5"/>` +
-      emblem(p.id, x + w / 2, y + h * .34, w * .24) +
+      // refined (2026-12-27): rolling hills along the foot, the road winding over them (below the emblem, never across
+      // it), and the emblem on a cream sun disc with a fine ring
+      `<path d="M${x + 5},${y + h * .62} C${x + w * .3},${y + h * .54} ${x + w * .55},${y + h * .64} ${x + w - 5},${y + h * .56} V${y + h - 15} L${x + w - 15},${y + h - 5} H${x + 5}Z" fill="#3a2a1a" opacity=".1"/>` +
+      [[11, 6.6], [7, 4.2]].map(([k, k2], i) => `<path d="M${x + 7},${y + h * .7} C${x + w * .3},${y + h * .62} ${x + w * .65},${y + h * .76} ${x + w - 7},${y + h * .64}" fill="none" stroke="${i ? "#887f85" : INK}" stroke-width="${(w * (i ? .072 : .118)).toFixed(1)}" stroke-linecap="round"/>`).join("") +
+      `<path d="M${x + 7},${y + h * .7} C${x + w * .3},${y + h * .62} ${x + w * .65},${y + h * .76} ${x + w - 7},${y + h * .64}" fill="none" stroke="${WHITE}" stroke-width="${(w * .016).toFixed(1)}" stroke-dasharray="${(w * .05).toFixed(1)} ${(w * .05).toFixed(1)}"/>` +
+      `<circle cx="${x + w / 2}" cy="${y + h * .32}" r="${(w * .29).toFixed(1)}" fill="#f5ecd6" opacity=".7"/><circle cx="${x + w / 2}" cy="${y + h * .32}" r="${(w * .29).toFixed(1)}" fill="none" stroke="${INK}" stroke-width="1" opacity=".3"/>` +
+      emblem(p.id, x + w / 2, y + h * .32, w * .21) +
       // (picky run1: MAGIC NIGHTS ran over the border and into the curled corner) a long title is set a little smaller and
       // held to the width inside the border, whatever font the phone has
       `<text x="${x + w / 2}" y="${y + h - 10}" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-weight="700" font-size="${(w * (fit ? .112 : .13)).toFixed(1)}"${fit ? ` textLength="${w - 20}" lengthAdjust="spacingAndGlyphs"` : ""} fill="${INK}">${p.name.toUpperCase()}</text>` +
@@ -296,12 +309,28 @@
     if (r.kind === "boombox") return g(`<path d="M-20,-36 V-44 H20 V-36" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-20,-36 V-44 H20 V-36" fill="none" stroke="#b7c1ce" stroke-width="2.6" stroke-linejoin="round"/>` +
       `<rect x="-30" y="-37" width="60" height="35" rx="7" fill="${r.a}" ${S(2.4)}/>` + grille(-16, -19, 10) + grille(16, -19, 10) +
       `<rect x="-6" y="-32" width="12" height="8" rx="2" fill="#e1d8a6" ${S(1.6)}/><rect x="-5" y="-20" width="10" height="5" rx="2" fill="${r.b}" ${S(1.4)}/><rect x="-24" y="-3" width="8" height="4" rx="1.5" fill="${INK}"/><rect x="16" y="-3" width="8" height="4" rx="1.5" fill="${INK}"/>`);
-    if (r.kind === "arch") return g(`<path d="M-24,0 V-24 C-24,-46 24,-46 24,-24 V0Z" fill="${r.a}" ${S(2.4)}/><path d="M-16,-12 V-24 C-16,-38 16,-38 16,-24 V-12Z" fill="#cfbda0" ${S(2)}/>` +
-      `<path d="M-8,-13 V-30 M0,-13 V-35 M8,-13 V-30" stroke="${C.woodDark}" stroke-width="3" stroke-linecap="round"/>` + dial(-11, -6) + dial(11, -6) +
-      `<rect x="-26" y="-2" width="52" height="5" rx="2" fill="${C.woodDark}" ${S(1.8)}/>`);
-    if (r.kind === "transistor") return g(`<path d="M14,-34 L26,-60" ${S(2.4)}/><circle cx="26" cy="-61" r="2.6" fill="#b7c1ce" ${S(1.6)}/>` +
+    // refined (2026-12-27): the walnut cathedral radio with a cream inlay round its arch so it stands off the walnut
+    // bench, grain in the wood, a cloth grille behind carved fretwork, a dial window and a sheen on the lit side
+    if (r.kind === "arch") return g(`<path d="M-24,0 V-24 C-24,-46 24,-46 24,-24 V0Z" fill="${r.a}" ${S(2.4)}/><path d="M-20.5,-2 V-24 C-20.5,-42 20.5,-42 20.5,-24 V-2" fill="none" stroke="#e4d1ad" stroke-width="2"/>` +
+      `<path d="M-14,-24 C-14,-28 -12,-32 -9,-34 M10,-28 C12,-24 13,-20 13,-14" fill="none" stroke="#8a6a50" stroke-width="1.1" stroke-linecap="round"/><path d="M14,-36 C20,-32 22,-28 22,-24 V-2 H16 C17,-14 17,-28 14,-36Z" fill="#3a2a1a" opacity=".14"/>` +
+      `<path d="M-14,-13 V-24 C-14,-36 14,-36 14,-24 V-13Z" fill="#d9c9a6" ${S(1.8)}/><path d="M-10,-14 V-27 M-5,-14 V-31 M0,-14 V-32.4 M5,-14 V-31 M10,-14 V-27" stroke="#c4b08a" stroke-width="1.1"/>` +
+      `<path d="M-7,-13 V-28 C-7,-31 -4,-33 0,-33 C4,-33 7,-31 7,-28 V-13" fill="none" stroke="${C.woodDark}" stroke-width="2.6" stroke-linecap="round"/><path d="M0,-13 V-33" stroke="${C.woodDark}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<rect x="-7" y="-11" width="14" height="5" rx="1.6" fill="#e1d8a6" ${S(1.2)}/><path d="M1,-10.4 V-6.6" stroke="#c8453c" stroke-width="1"/>` + dial(-15, -6) + dial(15, -6) +
+      `<path d="M-19,-26 C-19,-34 -14,-38 -8,-40" fill="none" stroke="#c8a888" stroke-width="2" stroke-linecap="round"/><rect x="-26" y="-2" width="52" height="5" rx="2" fill="#e4d1ad" ${S(1.8)}/>`);
+    if (r.kind === "transistor") return g(`<path d="M14,-34 L32,-48" ${S(2.4)}/><circle cx="33" cy="-49" r="2.6" fill="#b7c1ce" ${S(1.6)}/>` +
       `<rect x="-22" y="-36" width="44" height="34" rx="9" fill="${r.a}" ${S(2.4)}/>` + grille(-7, -19, 11) +
       `<rect x="7" y="-30" width="10" height="20" rx="3" fill="${r.b}" ${S(1.8)}/><path d="M9,-25 H15 M9,-20 H15 M9,-15 H15" stroke="${INK}" stroke-width="1.6" opacity=".55"/><rect x="-16" y="-4" width="6" height="4" rx="1.5" fill="${INK}"/><rect x="10" y="-4" width="6" height="4" rx="1.5" fill="${INK}"/>`);
+    // refined (2026-12-27): the Sunny Retro, its own radio: a mustard tabletop set with a teal top band and a chrome
+    // carry bar, a sunburst speaker grille (rays fanning from a teal hub), a dial window with its scale and needle, two
+    // teal knobs, a chrome strip at the foot, a sheen and the shade side
+    if (r.kind === "sunny") { let rays = ""; for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6; rays += `<path d="M${(-12 + 4 * Math.cos(an)).toFixed(1)},${(-18 + 4 * Math.sin(an)).toFixed(1)} L${(-12 + 10.6 * Math.cos(an)).toFixed(1)},${(-18 + 10.6 * Math.sin(an)).toFixed(1)}" stroke="#b89a48" stroke-width="2" stroke-linecap="round"/>`; }
+      return g(`<g transform="scale(.87)"><path d="M-18,-40 V-47 H18 V-40" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-18,-40 V-47 H18 V-40" fill="none" stroke="#b7c1ce" stroke-width="2.6" stroke-linejoin="round"/>` +
+        `<rect x="-30" y="-41" width="60" height="40" rx="9" fill="${r.a}" ${S(2.4)}/><path d="M-29,-31 V-33 C-29,-37 -26,-40 -21,-40 H21 C26,-40 29,-37 29,-33 V-31Z" fill="${r.b}" ${S(1.4)}/>` +
+        `<path d="M19,-30 H29 V-9 C29,-5 26,-2 22,-2 H19Z" fill="#3a2a1a" opacity=".12"/><path d="M-26,-27 V-12" stroke="#ead79a" stroke-width="2" stroke-linecap="round"/>` +
+        `<circle cx="-12" cy="-18" r="12" fill="#efe0b4" ${S(1.8)}/>${rays}<circle cx="-12" cy="-18" r="3.6" fill="${r.b}" ${S(1.2)}/>` +
+        `<rect x="4" y="-28" width="21" height="10" rx="2.6" fill="#e1d8a6" ${S(1.5)}/><path d="M7,-21 V-23 M10,-21 V-24 M13,-21 V-23 M16,-21 V-24 M19,-21 V-23 M22,-21 V-24" stroke="${INK}" stroke-width=".9" opacity=".6"/><path d="M15,-27 V-19.5" stroke="#c8453c" stroke-width="1.4"/>` +
+        [8.5, 20.5].map((kx) => `<circle cx="${kx}" cy="-11" r="4.2" fill="${r.b}" ${S(1.5)}/><circle cx="${kx - 1.2}" cy="-12.2" r="1.1" fill="#a9d0cc"/>`).join("") +
+        `<path d="M-29,-6 H29" stroke="#b7c1ce" stroke-width="2.4"/><rect x="-22" y="-2" width="8" height="4" rx="1.5" fill="${INK}"/><rect x="14" y="-2" width="8" height="4" rx="1.5" fill="${INK}"/></g>`); }
     // retro: a rounded box with a big speaker and a dial window, a handle on top
     return g(`<path d="M-14,-38 C-14,-50 14,-50 14,-38" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M-14,-38 C-14,-50 14,-50 14,-38" fill="none" stroke="${r.b}" stroke-width="3" stroke-linecap="round"/>` +
       `<rect x="-26" y="-38" width="52" height="36" rx="12" fill="${r.a}" ${S(2.4)}/>` + grille(-10, -20, 11) +
@@ -311,20 +340,36 @@
   // the corner piece, its bottom on y, its middle at x; paint gives the kart's colours for the pump
   function corner(id, x, y, p, api) {
     const g = (s) => `<g transform="translate(${x} ${y})">${s}</g>`;
-    if (id === "crate") return g(`<rect x="-42" y="-50" width="84" height="50" rx="3" fill="${C.woodLight}" ${S(2.6)}/><path d="M-42,-25 H42 M-36,-44 L36,-6" fill="none" stroke="${C.wood}" stroke-width="5" stroke-linecap="round"/>` +
-      `<path d="M-42,-50 H42 M-42,-25 H42" fill="none" ${S(2.2)}/>` +
-      // the oil can: a round can with a long spout, and a folded rag hanging over the crate's edge
-      `<path d="M-30,-50 V-80 C-30,-86 -6,-86 -6,-80 V-50Z" fill="#bc696f" ${S(2.4)}/><path d="M-26,-72 H-10" stroke="#e4d1ad" stroke-width="5"/><path d="M-6,-74 L14,-90" ${S(3.4)}/><path d="M-6,-74 L14,-90" stroke="#b7c1ce" stroke-width="1.6"/>` +
-      `<path d="M-30,-84 C-30,-92 -6,-92 -6,-84" fill="none" ${S(2.4)}/>` +
-      `<path d="M8,-51 H34 V-28 C30,-24 26,-30 22,-26 C18,-22 14,-28 8,-24Z" fill="#98b9d3" ${S(2.2)}/><path d="M8,-51 H34 V-46 H8Z" fill="#8bafcb" ${S(1.8)}/>`);
+    // refined (2026-12-27): a slatted wooden crate (corner posts with nails, gaps between the slats, grain, an outlined
+    // cross brace, the shade side), a red oil can with a chrome cap, a long spout and a thumb
+    // pump, a cream label, a sheen and a shade side, and a blue rag with a frayed hem folded over the crate's edge
+    if (id === "crate") { const sl = (y0, h) => `<rect x="-33" y="${y0}" width="66" height="${h}" fill="${C.woodLight}" ${S(1.6)}/><path d="M-30,${y0 + h * .4} C-16,${y0 + h * .3} -4,${y0 + h * .55} 10,${y0 + h * .4} C18,${y0 + h * .32} 24,${y0 + h * .5} 30,${y0 + h * .45}" fill="none" stroke="${C.wood}" stroke-width="1.2" stroke-linecap="round"/>`;
+      return g(`<rect x="-42" y="-50" width="84" height="50" rx="3" fill="${C.woodDark}" ${S(2.2)}/>` + sl(-48, 14) + sl(-32, 14) + sl(-16, 14) +
+        `<path d="M-30,-42 L30,-8" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M-30,-42 L30,-8" stroke="${C.wood}" stroke-width="6" stroke-linecap="round"/><path d="M-28,-44 L28,-12" stroke="#e4c08e" stroke-width="1.2" stroke-linecap="round"/>` +
+        [-42, 33].map((px) => `<rect x="${px}" y="-50" width="9" height="50" rx="2" fill="${C.wood}" ${S(1.6)}/><circle cx="${px + 4.5}" cy="-44" r="1.2" fill="${INK}"/><circle cx="${px + 4.5}" cy="-6" r="1.2" fill="${INK}"/>`).join("") +
+        `<path d="M33.6,-49 H41 V-1 H33.6Z M22,-47 H33 V-2 H22Z" fill="#3a2a1a" opacity=".12"/>` +
+        `<path d="M-38,-50 V-74 C-38,-79 -10,-79 -10,-74 V-50Z" fill="#bc696f" ${S(2.2)}/><path d="M-36,-70 H-12 V-58 H-36Z" fill="#e4d1ad" ${S(1.3)}/><path d="M-24,-67 C-26,-64 -27,-62 -27,-61 C-27,-59 -21,-59 -21,-61 C-21,-62 -22,-64 -24,-67Z" fill="#bc696f"/>` +
+        `<path d="M-34,-56 V-73" stroke="#d99a9c" stroke-width="2" stroke-linecap="round"/><path d="M-17,-76.4 C-13,-76 -11,-75 -11,-74 V-51 H-17Z" fill="#3a2a1a" opacity=".14"/>` +
+        `<path d="M-37,-75 L-30,-84 H-18 L-11,-75Z" fill="#b7c1ce" ${S(1.8)}/><path d="M-27,-84 V-88 H-21 V-84" fill="#8791a0" ${S(1.4)}/>` +
+        `<path d="M-15,-80 L6,-100" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="M-15,-80 L6,-100" stroke="#b7c1ce" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<path d="M-36,-66 C-44,-66 -46,-56 -38,-54" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M-36,-66 C-44,-66 -46,-56 -38,-54" fill="none" stroke="#8791a0" stroke-width="2" stroke-linecap="round"/>` +
+        `<path d="M8,-52 H34 V-30 C31,-26 29,-31 26,-27 C23,-23 20,-30 17,-26 C14,-22 11,-29 8,-26Z" fill="#98b9d3" ${S(1.8)}/><path d="M12,-46 V-30 M28,-46 V-31" stroke="#7d9fbd" stroke-width="2"/><path d="M7,-53 H35 V-46 C26,-44 16,-44 7,-46Z" fill="#8bafcb" ${S(1.6)}/>` +
+        `<path d="M10,-28 l-1,3 M15,-27 l0,3.4 M22,-28 l1,3 M30,-29 l1,3" stroke="#98b9d3" stroke-width="1.2" stroke-linecap="round"/>`); }
     if (id === "pump") return g(`<rect x="-30" y="-8" width="60" height="8" rx="3" fill="#8791a0" ${S(2.2)}/><rect x="-24" y="-104" width="48" height="98" rx="8" fill="${p.body}" ${S(2.6)}/>` +
       `<circle cx="0" cy="-118" r="18" fill="${WHITE}" ${S(2.6)}/><circle cx="0" cy="-118" r="11" fill="${p.trim}" ${S(1.8)}/>` + star(0, -118, 7, WHITE, 1.4) +
       `<rect x="-16" y="-90" width="32" height="24" rx="4" fill="#e1d8a6" ${S(2)}/><path d="M0,-86 V-78 L6,-74" fill="none" ${S(2)}/>` +
       `<rect x="-14" y="-56" width="28" height="8" rx="3" fill="${WHITE}" ${S(1.8)}/>` +
       `<path d="M24,-70 C40,-70 40,-30 36,-14" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M24,-70 C40,-70 40,-30 36,-14" fill="none" stroke="#554c54" stroke-width="3" stroke-linecap="round"/>` +
       `<path d="M30,-62 L38,-74 L44,-70 L38,-58Z" fill="#b7c1ce" ${S(2)}/>`);
-    if (id === "rack") return g(`<path d="M-36,0 L-30,-92 M36,0 L30,-92 M-34,-46 H34" fill="none" stroke="${INK}" stroke-width="7.4" stroke-linecap="round"/><path d="M-36,0 L-30,-92 M36,0 L30,-92 M-34,-46 H34" fill="none" stroke="#8791a0" stroke-width="4" stroke-linecap="round"/>` +
-      wheel(0, -70, 22, p.trim, false, api) + wheel(0, -24, 22, p.trim, false, api));
+    // refined (2026-12-27): a steel wheel rack: a base plate on two feet, two uprights with bolts and a top bar, two
+    // cradle bars the wheels sit in, and the wheels with tread blocks round their tyres
+    if (id === "rack") { const ST = "#8791a0", SL = "#a9b2bf", bar = (d, w = 4) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 3.4}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${ST}" stroke-width="${w}" stroke-linecap="round"/>`;
+      const tread = (cy) => Array.from({ length: 16 }, (_, i) => { const an = i * Math.PI / 8; return `<path d="M${(21 * Math.cos(an)).toFixed(1)},${(cy + 21 * Math.sin(an)).toFixed(1)} L${(17.6 * Math.cos(an)).toFixed(1)},${(cy + 17.6 * Math.sin(an)).toFixed(1)}" stroke="#463f46" stroke-width="2.2" stroke-linecap="round"/>`; }).join("");
+      return g(`<rect x="-42" y="-8" width="84" height="7" rx="2.4" fill="${ST}" ${S(1.8)}/><rect x="-38" y="-2" width="10" height="3" fill="#5f6874"/><rect x="28" y="-2" width="10" height="3" fill="#5f6874"/>` +
+        bar("M-34,-8 V-94 M34,-8 V-94 M-34,-94 H34") + `<path d="M-35.4,-90 V-12 M32.6,-90 V-12" stroke="${SL}" stroke-width="1.2" stroke-linecap="round"/>` +
+        wheel(0, -70, 22, p.trim, false, api) + tread(-70) + wheel(0, -24, 22, p.trim, false, api) + tread(-24) +
+        bar("M-34,-48 H-14 M14,-48 H34 M-34,-4 H-16 M16,-4 H34", 3.4) +
+        [-94, -48, -8].map((by) => `<circle cx="-34" cy="${by}" r="2.2" fill="${SL}" ${S(1)}/><circle cx="34" cy="${by}" r="2.2" fill="${SL}" ${S(1)}/>`).join("")); }
     // the oak cabinet: two doors, a drawer, a little potted plant and the kart manual on top
     return g(`<rect x="-46" y="-6" width="92" height="6" rx="1.5" fill="#8a5a3a" ${S(1.8)}/><rect x="-42" y="-2" width="8" height="4" fill="#74482d"/><rect x="34" y="-2" width="8" height="4" fill="#74482d"/>` +
       `<rect x="-44" y="-88" width="88" height="82" rx="4" fill="${C.wood}" ${S(2.2)}/><rect x="-46" y="-92" width="92" height="7" rx="2" fill="#d8a874" ${S(1.8)}/>` +
