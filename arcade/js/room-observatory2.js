@@ -310,7 +310,27 @@
       `<circle cx="-60" cy="-18" r="20"/><ellipse cx="-76" cy="-8" rx="11" ry="8"/><path d="M-50,-38 C-52,-46 -40,-46 -42,-36"/>` +
       `<path d="M90,10 C104,0 104,-16 96,-26" fill="none"/><path d="M96,-26 C90,-30 92,-40 98,-41 C104,-38 104,-30 96,-26Z"/>` +
       `<path d="M-68,-23 q3,-2 6,0 M-86,-11 l4,2 M-82,-3 q4,3 8,0 M-22,56 h12 M-2,56 h11 M52,56 h11 M72,56 h11 M-19,53 v3 M-14,53 v3 M0,53 v3 M5,53 v3 M55,53 v3 M60,53 v3 M75,53 v3 M80,53 v3" fill="none"/>` +
-      `<path d="M-26,-4 l6,4 M-24,-12 l7,3 M-28,5 l5,4 M-30,-30 l7,1 M-70,6 l5,5 M-84,-30 l6,3 M12,34 l4,3 M22,34 l4,3 M32,34 l4,3 M42,34 l4,3 M60,-4 l5,3 M70,-2 l5,3" fill="none" opacity=".6"/>`; })() };
+      `<path d="M-26,-4 l6,4 M-24,-12 l7,3 M-28,5 l5,4 M-30,-30 l7,1 M-70,6 l5,5 M-84,-30 l6,3 M12,34 l4,3 M22,34 l4,3 M32,34 l4,3 M42,34 l4,3 M60,-4 l5,3 M70,-2 l5,3" fill="none" opacity=".6"/>`; })(),
+    // refined (2026-12-27): the other four engraved too, each with its details and a little hatching on the shade side
+    teapot: `<ellipse cx="0" cy="14" rx="62" ry="50"/><path d="M-36,-30 C-36,-54 36,-54 36,-30Z"/><path d="M-42,-30 H42" fill="none"/><circle cx="0" cy="-60" r="8"/>` +
+      `<path d="M-56,22 C-80,14 -92,-8 -102,-30 C-94,-36 -88,-30 -84,-22 C-76,-8 -66,-2 -54,0Z"/><path d="M60,-14 C96,-18 100,36 56,40 L57,30 C86,28 84,-4 61,-4Z"/>` +
+      `<path d="M-40,58 L-34,64 H34 L40,58 M-58,-6 C-20,2 20,2 58,-6 M-60,34 C-20,42 20,42 60,34" fill="none"/>` +
+      `<path d="M0,14 m-4,0 a4,4 0 1,1 8,0 a7,7 0 1,1 -12,2 a10,10 0 1,1 16,4" fill="none"/><path d="M-12,20 c-8,-3 -13,2 -17,5 c6,3 12,1 17,-5Z M12,20 c8,-3 13,2 17,5 c-6,3 -12,1 -17,-5Z"/>` +
+      `<path d="M40,-20 l8,6 M47,-9 l8,6 M51,3 l8,6 M51,17 l8,6 M47,30 l7,5 M-14,-44 l4,6 M-4,-46 l4,6" fill="none" opacity=".6"/>`,
+    whale: `<path d="M-104,12 C-104,-38 -44,-58 18,-50 C58,-44 78,-20 84,0 L108,-30 C116,-10 112,8 98,14 L110,40 C92,42 80,32 76,22 C50,52 -62,60 -104,12Z"/>` +
+      `<path d="M-46,-56 C-52,-66 -62,-72 -72,-70 M-46,-56 C-42,-68 -36,-74 -26,-76 M-104,12 C-80,14 -60,18 -40,15 M-92,24 C-70,32 -40,36 -10,34 M-80,32 C-60,38 -36,42 -12,40 M-66,38 C-48,44 -30,46 -14,45 M84,0 L97,14" fill="none"/>` +
+      `<circle cx="-72" cy="-6" r="4"/><path d="M-34,26 C-30,36 -22,42 -12,44 C-16,36 -20,30 -26,26Z"/><circle cx="-76" cy="-78" r="2.4"/><circle cx="-22" cy="-82" r="2.4"/>` +
+      `<path d="M-20,-48 l4,8 M-4,-50 l4,8 M12,-50 l4,8 M28,-46 l4,8 M44,-40 l4,8 M60,-30 l4,7" fill="none" opacity=".6"/>`,
+    rabbit: `<ellipse cx="-4" cy="-62" rx="9" ry="24" transform="rotate(-14 -4 -62)"/><ellipse cx="20" cy="-60" rx="9" ry="24" transform="rotate(16 20 -60)"/>` +
+      `<ellipse cx="-4" cy="-62" rx="4" ry="16" transform="rotate(-14 -4 -62)" fill="none"/><ellipse cx="20" cy="-60" rx="4" ry="16" transform="rotate(16 20 -60)" fill="none"/>` +
+      `<ellipse cx="-10" cy="28" rx="52" ry="34"/><circle cx="10" cy="-26" r="26"/><circle cx="-64" cy="30" r="12"/><ellipse cx="20" cy="58" rx="20" ry="8"/>` +
+      `<circle cx="20" cy="-30" r="3.4"/><path d="M33,-20 l3,2 l-3,2 M36,-18 l12,-3 M36,-17 l12,2 M-26,36 C-30,20 -18,6 0,10 M4,40 C10,46 10,54 6,58 M-70,24 l-4,-3 M-70,34 l-5,2" fill="none"/>` +
+      `<path d="M-40,52 l5,6 M-28,56 l5,6 M-16,58 l5,6 M-56,44 l5,6 M30,2 l6,4 M34,14 l6,4" fill="none" opacity=".6"/>`,
+    boot: `<path d="M-44,-78 H22 C18,-50 18,-26 26,-10 C40,10 70,22 96,34 C106,40 104,50 92,50 H-46 C-48,20 -50,0 -44,-78Z"/>` +
+      `<path d="M2,52 H92 C100,52 100,62 90,62 H4Z"/><path d="M-46,50 H-12 L-10,62 H-46Z"/>` +
+      `<path d="M-44,-68 H20 M-6,-78 V-90 H6 V-78 M-30,-58 C-20,-48 -6,-48 4,-58 C6,-44 -4,-34 -14,-28 C-24,-34 -32,-44 -30,-58 M30,2 C46,16 66,24 86,34" fill="none"/>` +
+      `<path d="M-46,40 H-66"/><circle cx="-72" cy="40" r="6" fill="none"/><path d="M-72,32 V48 M-80,40 H-64 M-77,35 l10,10 M-77,45 l10,-10" fill="none"/>` +
+      `<path d="M8,-70 l6,6 M10,-56 l6,6 M10,-42 l6,6 M12,-28 l6,6 M40,18 l5,6 M56,26 l5,6 M72,32 l5,6" fill="none" opacity=".6"/>` };
   function figure(f, st, dm, anim, k = 1, tw = true) {
     const sketch = ENGRAVE[f.id] || f.art.replace(/stroke-width="\d+(\.\d+)?"/g, `stroke-width="${(1.3 / k).toFixed(2)}"`);
     const art = `<g fill="${dm.far}" fill-opacity=".14" stroke="${dm.far}" stroke-opacity=".75" stroke-width="${(1.4 / k).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${sketch}</g>`;
@@ -470,7 +490,11 @@
       `<path d="M${x - 36},${y - 126} V${y - 58} M${x - 12},${y - 132} V${y - 58} M${x + 12},${y - 132} V${y - 58} M${x + 36},${y - 126} V${y - 58}" stroke="${o.b}" stroke-width="3"/>` +
       `<path d="M${x - 42},${y - 134} C${x - 20},${y - 141} ${x + 20},${y - 141} ${x + 42},${y - 134}" fill="none" stroke="#e0b07c" stroke-width="2" stroke-linecap="round"/>` +
       `<rect x="${x - 68}" y="${y - 54}" width="136" height="16" rx="4" fill="${o.a}" ${S(1.8)}/><path d="M${x - 64},${y - 44} H${x + 64}" stroke="${o.b}" stroke-width="2"/>` +
-      `<rect x="${x - 58}" y="${y - 64}" width="116" height="13" rx="6" fill="#efe4cc" ${S(1.8)}/><path d="M${x - 52},${y - 58} H${x + 52}" stroke="#d9c9a6" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+      `<rect x="${x - 58}" y="${y - 64}" width="116" height="13" rx="6" fill="#efe4cc" ${S(1.8)}/><path d="M${x - 52},${y - 58} H${x + 52}" stroke="#d9c9a6" stroke-width="1.4" stroke-dasharray="3 3"/>` +
+      // refined (2026-12-27): finials on the back posts, grain on the back and the seat board, the shade side on the right
+      `<path d="M${x + 30},${y - 138} C${x + 42},${y - 136} ${x + 50},${y - 132} ${x + 50},${y - 128} V${y - 64} H${x + 38}Z" fill="#3a2a1a" opacity=".14"/>` +
+      `<path d="M${x - 44},${y - 120} C${x - 42},${y - 104} ${x - 46},${y - 90} ${x - 44},${y - 72} M${x + 24},${y - 124} C${x + 26},${y - 108} ${x + 22},${y - 92} ${x + 24},${y - 76} M${x - 60},${y - 49} C${x - 30},${y - 51} ${x + 10},${y - 47} ${x + 60},${y - 49}" fill="none" stroke="#a8743f" stroke-width="1.1" stroke-linecap="round"/>` +
+      [x - 50, x + 50].map((fx) => `<circle cx="${fx}" cy="${y - 132}" r="5" fill="${o.a}" ${S(1.5)}/><circle cx="${fx - 1.4}" cy="${y - 133.4}" r="1.4" fill="#e0b07c"/>`).join("");
     return chairUph(o, x, y);
   }
   // the upholstered chairs, at the Reading Corner's level: a wing chair whose fabric has its own pattern, piped
@@ -687,7 +711,7 @@
     s += `<g data-slot="friend"><g data-hop="friend"><svg x="${cx - 52}" y="${cy - 156}" width="104" height="120" viewBox="-34 -50 268 306" overflow="visible">${api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g></g>`;
     s += `<g data-slot="chair">${sunCushion(cx - 43, cy - cuy)}<g class="${R0}ob-sway">${moonCushion(cx + 52, cy - cuy)}</g></g>`;
     // a fern in the front corner, in front of the chair (never under its legs)
-    s += fernR(12, 616, 1.15);
+    s += fernR(28, 606, 1.15);   // (picky run2: at 12, 616 the rounded corner cut the pot)
     s += `<g data-slot="scope" data-hop="scope" data-say="scope">${telescope(sc, 326, 574, .86)}</g>`;
     return s;
   }
