@@ -184,10 +184,12 @@
     const ex = order.find(e => e.needs.every(([dx, dy]) => inside(d, x + dx, y + dy)));
     return ex ? `<g class="extra">${ex.svg(TH.colours[col[d]])}</g>` : "";
   }
+  // the unsure face: worried brows, a wide wobbly mouth and a sweat drop (shown by .face.unsure in style.css)
+  const HMM = `<g class="hmm"><path class="brow" d="M-2.7-3.5-.8-4.25M2.7-3.5.8-4.25"/><path class="wob" d="M-2.2 4q.55-.85 1.1 0t1.1 0t1.1 0t1.1 0"/><path class="drop" d="M3.75-3.3q-.95 1.35-.95 1.95a.95.95 0 0 0 1.9 0q0-.6-.95-1.95Z"/></g>`;
   function buildBoard() {
     const W = n * U + 2 * M, svg = $("svg"), D = P.dots.length;
     svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
-    let defs = "", cells = "", grid = "", faces = "", eyes = "", flashes = "";
+    let defs = "", cells = "", grid = "", faces = "", eyes = "", flashes = "", bads = "";
     const made = new Set();
     for (let d = 0; d < D; d++) {
       const id = `tx-${col[d]}-${tex[d]}`;
@@ -197,19 +199,20 @@
       const r = Math.floor(k / n), c = k % n;
       cells += `<rect class="cell" data-k="${k}" x="${c * U}" y="${r * U}" width="${U + .05}" height="${U + .05}"/>`;
       flashes += `<rect class="flash" data-k="${k}" x="${c * U + .8}" y="${r * U + .8}" width="${U - 1.6}" height="${U - 1.6}" rx="2"/>`;
+      bads += `<circle class="bad" data-k="${k}" cx="${c * U + U / 2}" cy="${r * U + U / 2}" r="1" opacity="0"/>`;
     }
     for (let i = 1; i < n; i++) grid += `M${i * U} 0V${n * U}M0 ${i * U}H${n * U}`;
     assignFaces();
     for (let d = 0; d < D; d++) {
       const [x, y] = eyeXY(d);
-      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="fin">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g><g class="hmm"><path class="brow" d="M-2.7-3.5-.8-4.25M2.7-3.5.8-4.25"/><path class="wob" d="M-2.2 4q.55-.85 1.1 0t1.1 0t1.1 0t1.1 0"/><path class="drop" d="M3.75-3.3q-.95 1.35-.95 1.95a.95.95 0 0 0 1.9 0q0-.6-.95-1.95Z"/></g></g>`;
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="fin">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g>${HMM}</g>`;
       // every eye blinks on its own little timer
       const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
       eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyes[eyeOf[d]].svg(TH.colours[col[d]])}</g></g>`;
     }
-    svg.innerHTML = `<defs>${defs}</defs><rect class="frame" x="${-M}" y="${-M}" width="${W}" height="${W}"/><g>${cells}</g><path class="grid" d="${grid}"/><g class="blobs"><path class="nick" id="nicks"/><g id="hems"></g></g><g>${flashes}</g><path class="walls" id="walls"/><rect class="edge" x="0" y="0" width="${n * U}" height="${n * U}"/><g class="twins" id="twins"></g><g>${faces}</g><g>${eyes}</g>`;
+    svg.innerHTML = `<defs>${defs}</defs><rect class="frame" x="${-M}" y="${-M}" width="${W}" height="${W}"/><g>${cells}</g><path class="grid" d="${grid}"/><g class="blobs"><path class="nick" id="nicks"/><g id="hems"></g></g><g>${flashes}</g><g>${bads}</g><path class="walls" id="walls"/><rect class="edge" x="0" y="0" width="${n * U}" height="${n * U}"/><g>${faces}</g><g>${eyes}</g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
-    el = { cell: pick(".cell", "k", n * n), flash: pick(".flash", "k", n * n), twins: $("twins"),
+    el = { cell: pick(".cell", "k", n * n), flash: pick(".flash", "k", n * n), bad: pick(".bad", "k", n * n),
       face: pick(".face", "d", D), eye: pick(".eye", "d", D), walls: $("walls"), nicks: $("nicks"), hems: $("hems") };
     el.look = el.eye.map(e => e.querySelector(".look"));
     el.skin = el.eye.map(e => e.querySelector(".skin"));
@@ -294,27 +297,20 @@
     const unsure = res.ok.map((ok, d) => ok && closed[d] && grown[d] && !exact[d]);
     return { fin, unsure, ready, solved: res.solved };
   }
-  // a painted square whose twin across its eye is off the board or already another monster's
+  // Missing twins: a painted square whose twin straight across its eye is off the board or already another
+  // monster's gets a small pink dot (Show missing twins, on by default). Jaime, 2026-12-26: the dashed ghost twins
+  // tried in between read as confusing (ghosts squashed against the board edge), so the old dots are back, and the
+  // words now say what a dot really means: "no twin across the eye", not "wrong square".
   const broken = k => { const d = own[k]; if (d < 0) return false; const m = X.mirror(P, k, d); return m < 0 || (own[m] >= 0 && own[m] !== d); };
 
-  function renderAll() {
-    const { fin, unsure, ready } = finished();
-    const fillOf = new Array(n * n);
-    for (let k = 0; k < n * n; k++) {
-      const d = own[k];
-      el.cell[k].style.fill = fillOf[k] = d < 0 ? "" : done ? `url(#tx-${col[d]}-${tex[d]})` : fin[d] ? TH.colours[col[d]].fill : TH.colours[col[d]].light;
-    }
-    // Walls round every monster's squares (wherever the neighbour is another monster or still empty), drawn as a
-    // blob: outer corners are rounded, a monster that hasn't been grown yet has a domed head, and a bottom edge
-    // over an empty square gets a wobbly hem. Shape only, and only from the squares painted so far: nothing here
-    // looks at the answer. Corners show the quilt underneath (.nick); hems are painted in the monster's colour.
-    const R = ROUND[tier], grown = new Array(P.dots.length).fill(false);
-    for (let i = 0; i < n * n; i++) if (own[i] >= 0 && coreOf[i] < 0) grown[own[i]] = true;
-    const at = (c, r) => c < 0 || r < 0 || c >= n || r >= n ? -2 : own[r * n + c];
+  // The blob walls round every monster's squares, as one path (w), the quilt-coloured corner nicks and the wobbly
+  // hems: `at(c, r)` is a square's monster (-1 empty, -2 off the board). Used by the board and the How to play
+  // pictures; `allSides` also walls the board's own edge (for a picture that spins).
+  function blobWalls(n, at, grown, R, fillOf, allSides) {
     const f = v => +v.toFixed(2);
     let w = "", nick = "", hems = "";
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const k = r * n + c, d = own[k];
+      const k = r * n + c, d = at(c, r);
       if (d < 0) continue;
       const x = c * U, y = r * U, T = at(c, r - 1) !== d, B = at(c, r + 1) !== d, L = at(c - 1, r) !== d, Rt = at(c + 1, r) !== d;
       const rt = grown[d] ? R.r : R.top, rb = R.r;
@@ -323,21 +319,38 @@
       if (tr) { nick += `M${x + U} ${y}v${tr}a${tr} ${tr} 0 0 0 ${-tr} ${-tr}Z`; w += `M${f(x + U - tr)} ${y}a${tr} ${tr} 0 0 1 ${tr} ${tr}`; }
       if (br) { nick += `M${x + U} ${y + U}h${-br}a${br} ${br} 0 0 0 ${br} ${-br}Z`; w += `M${x + U} ${f(y + U - br)}a${br} ${br} 0 0 1 ${-br} ${br}`; }
       if (bl) { nick += `M${x} ${y + U}v${-bl}a${bl} ${bl} 0 0 0 ${bl} ${bl}Z`; w += `M${f(x + bl)} ${y + U}a${bl} ${bl} 0 0 1 ${-bl} ${-bl}`; }
-      if (T && r > 0) w += `M${f(x + tl)} ${y}H${f(x + U - tr)}`;
-      if (L && c > 0) w += `M${x} ${f(y + tl)}V${f(y + U - bl)}`;
-      if (Rt && c < n - 1) w += `M${x + U} ${f(y + tr)}V${f(y + U - br)}`;
-      if (B && r < n - 1) {
-        if (R.hem && own[k + n] < 0) {
+      if (T && (allSides || r > 0)) w += `M${f(x + tl)} ${y}H${f(x + U - tr)}`;
+      if (L && (allSides || c > 0)) w += `M${x} ${f(y + tl)}V${f(y + U - bl)}`;
+      if (Rt && (allSides || c < n - 1)) w += `M${x + U} ${f(y + tr)}V${f(y + U - br)}`;
+      if (B && (allSides || r < n - 1)) {
+        if (R.hem && r < n - 1 && at(c, r + 1) === -1) {
           const q = f((U - bl - br) / 4), wave = `M${f(x + bl)} ${y + U}q${q} ${R.hem * 2} ${q * 2} 0q${q} ${R.hem * 2} ${q * 2} 0`;
           w += wave; hems += `<path d="${wave}Z" fill="${fillOf[k]}"/>`;
         } else w += `M${f(x + bl)} ${y + U}H${f(x + U - br)}`;
       }
     }
+    return { w, nick, hems };
+  }
+
+  function renderAll() {
+    const { fin, unsure, ready } = finished();
+    const fillOf = new Array(n * n);
+    for (let k = 0; k < n * n; k++) {
+      const d = own[k];
+      el.cell[k].style.fill = fillOf[k] = d < 0 ? "" : done ? `url(#tx-${col[d]}-${tex[d]})` : fin[d] ? TH.colours[col[d]].fill : TH.colours[col[d]].light;
+      el.bad[k].setAttribute("opacity", S.opts.mistakes && !done && broken(k) ? "1" : "0");
+    }
+    // Walls round every monster's squares (wherever the neighbour is another monster or still empty), drawn as a
+    // blob: outer corners are rounded, a monster that hasn't been grown yet has a domed head, and a bottom edge
+    // over an empty square gets a wobbly hem. Shape only, and only from the squares painted so far: nothing here
+    // looks at the answer. Corners show the quilt underneath (.nick); hems are painted in the monster's colour.
+    const grown = new Array(P.dots.length).fill(false);
+    for (let i = 0; i < n * n; i++) if (own[i] >= 0 && coreOf[i] < 0) grown[own[i]] = true;
+    const { w, nick, hems } = blobWalls(n, (c, r) => c < 0 || r < 0 || c >= n || r >= n ? -2 : own[r * n + c], grown, ROUND[tier], fillOf);
     el.walls.setAttribute("d", w);
     el.nicks.setAttribute("d", nick);
     el.hems.innerHTML = hems;
     el.face.forEach((f, d) => { f.classList.toggle("on", done || fin[d]); f.classList.toggle("unsure", !done && !fin[d] && unsure[d]); });
-    drawTwins();
     el.skin.forEach((k, d) => { if (k) k.style.fill = done || fin[d] ? TH.colours[col[d]].fill : TH.colours[col[d]].light; });
     const left = own.reduce((a, v) => a + (v < 0 ? 1 : 0), 0);
     $("svg").setAttribute("aria-label", `Puzzle board, ${n} by ${n}, with ${P.dots.length} monsters. ${left} squares still to fill.`);
@@ -346,28 +359,6 @@
     $("hint-btn").disabled = done;
     if (!own.every(v => v >= 0)) fullNoted = false;
     updateTip(fin, unsure, ready);
-  }
-
-  // Missing twins (replaces the old pink dots, 2026-12-26): every square has a twin across its monster's eye. When
-  // that twin's spot is another monster's, or off the board, the square gets a dashed outline, a dashed line runs
-  // through the eye to where its twin belongs, and a dashed ghost square in the monster's colour sits there (half
-  // peeking over the edge when it would fall off the board). It reads "this square needs its twin", not "wrong".
-  function drawTwins() {
-    let s = "";
-    if (S.opts.mistakes && !done) for (let k = 0; k < n * n; k++) {
-      if (!broken(k)) continue;
-      const d = own[k], c = k % n, r = (k - c) / n, dot = P.dots[d];
-      const x1 = c * U + U / 2, y1 = r * U + U / 2;
-      let x2 = (dot.x - 1 - c) * U + U / 2, y2 = (dot.y - 1 - r) * U + U / 2;
-      // off the board: stop the line where it leaves the board, and the ghost peeks over the edge there
-      const t = Math.min(1, ...[[x1, x2], [y1, y2]].map(([a, b]) => b < 0 ? a / (a - b) : b > n * U ? (n * U - a) / (b - a) : 1));
-      x2 = x1 + (x2 - x1) * t; y2 = y1 + (y2 - y1) * t;
-      const C = TH.colours[col[d]], g = U - 2.4;
-      s += `<path class="tw-line" d="M${x1} ${y1}L${+x2.toFixed(2)} ${+y2.toFixed(2)}"/>`
-        + `<rect class="tw-lone" x="${c * U + .9}" y="${r * U + .9}" width="${U - 1.8}" height="${U - 1.8}" rx="2"/>`
-        + `<rect class="tw-ghost" x="${+(x2 - g / 2).toFixed(2)}" y="${+(y2 - g / 2).toFixed(2)}" width="${g}" height="${g}" rx="2.2" fill="${C.light}"/>`;
-    }
-    el.twins.innerHTML = s;
   }
 
   // the friendly tip under the board
@@ -394,7 +385,7 @@
     else if (isTeach(G) && !fin[0]) t = "Tip: the top-left eye is in the middle of a square, so grow that monster the same amount on every side.";
     else if (isTeach(G)) t = "Lovely! Every eye is the exact centre of its monster, even when it sits on a line.";
     else if (!anyPainted) t = ready.some(Boolean) ? "Some little monsters are happy already. Tap another eye to start." : TH.words.startTip;
-    else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "A dashed ghost shows where a square's twin belongs.";
+    else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "Pink dot: that square's twin across the eye is blocked or off the board.";
     else if (own.every(v => v >= 0)) t = "So close! The monsters without a smile need another look.";
     else if (unsure.some(Boolean)) t = "Wobbly mouth: balanced, but not the right shape yet.";
     else t = TIPS[Math.floor(hist.length / 6) % TIPS.length];
@@ -834,39 +825,166 @@
   });
 
   // ---------- help and settings ----------
-  function demoSVG() {
-    // a tiny 4x4 example: six monsters fill in one after another
-    const regions = [
-      [[[0, 0]], [1, 1]],
-      [[[1, 0], [2, 0], [0, 1], [1, 1]], [3, 2]],
-      [[[3, 0], [2, 1], [3, 1], [2, 2]], [6, 3]],
-      [[[0, 2], [1, 2]], [2, 5]],
-      [[[3, 2]], [7, 5]],
-      [[[0, 3], [1, 3], [2, 3], [3, 3]], [4, 7]],
-    ];
-    const cs = [0, 1, 3, 2, 4, 5], O = TH.outline;
-    let s = `<svg viewBox="-2 -2 44 44"><rect x="-2" y="-2" width="44" height="44" rx="4" fill="${TH.room.quilt}"/><rect width="40" height="40" fill="#fdf6e6"/>`;
-    regions.forEach(([cells, [ex, ey]], i) => {
-      const c = TH.colours[cs[i]];
-      s += `<g class="dr" style="animation-delay:${i * 0.7}s">` + cells.map(([x, y]) => `<rect x="${x * 10}" y="${y * 10}" width="10.05" height="10.05" fill="${c.fill}"/>`).join("") + `</g>`;
+  // ---------- How to play: six short pages, each with a little board drawn the game's own way ----------
+  // (2026-12-26, Jaime: this game's help was briefer than the others'.) The house pattern from Snowfall Stars and
+  // Circuit Trace: a picture that plays the rule out, a line or two of words, page dots, Back and Next. The boards
+  // use the real board's parts (blob walls, eyes, faces, pink dots) at a small size.
+  // A little board: n squares a side; mons: { eye: [x, y] in half squares like P.dots, cells: extra [c, r] squares,
+  // col, look (eye style), fin (filled in), lift (raise the mouth clear of the edge), face ("on" smiles, "unsure" wobbles), mouth, sel (chosen) };
+  // dots: [c, r] squares with a pink dot; over: extra drawing (rings, lines); spin: { angle, x, y } turns the monster.
+  const HR = { r: 1.8, top: 4.2, hem: .55 };
+  const cen = (c, r) => [c * U + U / 2, r * U + U / 2];
+  function miniBoard(b) {
+    const N = b.n, W = N * U, own = new Array(N * N).fill(-1), fillOf = new Array(N * N).fill(""), grown = [];
+    b.mons.forEach((m, d) => {
+      const [ex, ey] = m.eye, core = new Set();
+      for (const c of new Set([Math.floor((ex - 1) / 2), Math.ceil((ex - 1) / 2)]))
+        for (const r of new Set([Math.floor((ey - 1) / 2), Math.ceil((ey - 1) / 2)])) core.add(r * N + c);
+      const tint = TH.colours[m.col][m.fin ? "fill" : "light"];
+      [...core, ...(m.cells || []).map(([c, r]) => r * N + c)].forEach(k => { own[k] = d; fillOf[k] = tint; });
+      grown[d] = (m.cells || []).some(([c, r]) => !core.has(r * N + c));
     });
-    // walls of the finished picture
-    const owner = {}; regions.forEach(([cells], i) => cells.forEach(([x, y]) => { owner[x + "," + y] = i; }));
-    let w = "";
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-      if (x < 3 && owner[x + "," + y] !== owner[(x + 1) + "," + y]) w += `M${(x + 1) * 10} ${y * 10}v10`;
-      if (y < 3 && owner[x + "," + y] !== owner[x + "," + (y + 1)]) w += `M${x * 10} ${(y + 1) * 10}h10`;
-    }
-    s += `<path d="${w}" stroke="${O}" stroke-width="1" fill="none" stroke-linecap="round" class="dr" style="animation-delay:${regions.length * 0.7}s"/>`;
-    s += `<rect width="40" height="40" fill="none" stroke="${O}" stroke-width="1.3"/>`;
-    regions.forEach(([, [ex, ey]]) => { s += `<circle cx="${ex * 5}" cy="${ey * 5}" r="2.4" fill="#fffdf8" stroke="${O}" stroke-width=".7"/><circle cx="${ex * 5}" cy="${ey * 5}" r="1.1" fill="${O}"/>`; });
-    return s + `</svg>`;
+    const at = (c, r) => c < 0 || r < 0 || c >= N || r >= N ? -2 : own[r * N + c];
+    const { w, nick, hems } = blobWalls(N, at, grown, b.spin ? Object.assign({}, HR, { hem: 0 }) : HR, fillOf, !!b.spin);
+    let cells = "", grid = "", faces = "", eyes = "", dots = "";
+    own.forEach((d, k) => { if (d >= 0) cells += `<rect x="${(k % N) * U}" y="${Math.floor(k / N) * U}" width="${U + .05}" height="${U + .05}" fill="${fillOf[k]}"/>`; });
+    for (let i = 1; i < N; i++) grid += `M${i * U} 0V${W}M0 ${i * U}H${W}`;
+    (b.dots || []).forEach(([c, r]) => { const [x, y] = cen(c, r); dots += `<circle class="bad" cx="${x}" cy="${y}" r="1"/>`; });
+    b.mons.forEach((m, d) => {
+      const x = m.eye[0] * U / 2, y = m.eye[1] * U / 2, C = TH.colours[m.col];
+      if (m.face) {
+        const mo = TH.mouths[m.mouth || 0];
+        faces += `<g class="face ${m.face}" transform="translate(${x} ${y})"><g class="fin"><ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/><g transform="translate(0 ${m.lift ? -mo.lift : 0})"><g class="shut">${mo.svg}</g></g></g>${HMM}</g>`;
+      }
+      eyes += `<g class="eye${m.sel ? " sel" : ""}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-delay:${-d * 1.7}s">${TH.eyes[m.look || 0].svg({ fill: m.fin ? C.fill : C.light })}</g></g>`;
+    });
+    const rot = b.spin ? ` transform="rotate(${b.spin.angle} ${b.spin.x} ${b.spin.y})"` : "";
+    return `<svg class="hb-svg" viewBox="${-M} ${-M} ${W + 2 * M} ${W + 2 * M}"><rect class="frame" x="${-M}" y="${-M}" width="${W + 2 * M}" height="${W + 2 * M}"/>`
+      + `<rect width="${W}" height="${W}" style="fill:var(--ground)"/><g class="spin"${rot}>${cells}</g><path class="grid" d="${grid}"/>`
+      + `<g class="spin"${rot}><path class="nick" d="${nick}"/>${hems}${dots}<path class="walls" d="${w}"/></g>`
+      + `<rect class="edge" width="${W}" height="${W}"/>${b.over || ""}${faces}<g class="spin"${rot}>${eyes}</g></svg>`;
   }
-  $("demo").innerHTML = demoSVG();
-  $("help-btn").addEventListener("click", () => { SND.tap(); $("help").showModal(); $("help").scrollTop = 0; });
-  // How to play closes on a tap anywhere: on the card or around it (house rule, 2026-12-23)
-  $("help").addEventListener("click", () => $("help").close());
-  $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
+  // a ring round a square, and a line from one square's middle to another point (through the eye)
+  const ring = (c, r) => `<rect class="how-ring" x="${c * U + 1.5}" y="${r * U + 1.5}" width="${U - 3}" height="${U - 3}" rx="2"/>`;
+  const link = (a, b) => `<path class="how-link" d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}"/>`;
+  const HAND = `<g transform="rotate(-28)"><rect x="-1.9" y="-.4" width="3.8" height="11" rx="1.9" fill="#fffdf8" stroke="${TH.outline}" stroke-width=".55"/><path d="M-.9 1.1h1.8" stroke="${TH.outline}" stroke-width=".35" stroke-linecap="round" opacity=".5"/></g>`;
+
+  // page 1: the little 4x4 from the old help, its monsters growing in turn (the two one-square ones smile from the start)
+  const GOAL = [   // eye, squares beyond the eye's own, colour, eye style, mouth, when it is grown (0: ready-made)
+    [[1, 1], [], 0, 0, 3, 0], [[3, 2], [[1, 0], [2, 0], [0, 1], [1, 1]], 1, 1, 0, 1], [[6, 3], [[3, 0], [2, 1], [3, 1], [2, 2]], 3, 2, 1, 2],
+    [[2, 5], [[0, 2], [1, 2]], 2, 3, 4, 1], [[7, 5], [], 4, 4, 4, 0], [[4, 7], [[0, 3], [1, 3], [2, 3], [3, 3]], 5, 0, 4, 3]];
+  const goalBoard = f => ({ n: 4, mons: GOAL.map(([eye, cells, col, look, mouth, when]) => {
+    const on = when <= f;
+    return { eye, cells: on ? cells : [], col, look, mouth, lift: eye[1] === 7, fin: on, face: on ? "on" : "" };
+  }) });
+  // page 2: a staircase monster spins halfway round its eye and looks the same; then its twin squares, pair by pair
+  const STAIR = { eye: [4, 3], cells: [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2]], col: 1, look: 0, mouth: 1, fin: true };
+  const PAIRS = [[[0, 0], [3, 2]], [[1, 0], [2, 2]], [[1, 1], [2, 1]]];
+  let spinAngle = 0, spinRaf = 0;
+  const stairBoard = (pair, face) => ({ n: 4, spin: { angle: spinAngle, x: 20, y: 15 }, mons: [Object.assign({}, STAIR, { face: face ? "on" : "" })],
+    over: pair < 0 ? "" : PAIRS[pair].map(([c, r]) => ring(c, r)).join("") + link(cen(...PAIRS[pair][0]), cen(...PAIRS[pair][1])) });
+  // page 4: a monster takes a square whose twin is another monster's, then grows down to one whose twin would be off the board
+  const DOTS = [{ cells: [], dots: [] }, { cells: [[1, 1]], dots: [[1, 1]], over: ring(3, 1) + link(cen(1, 1), cen(3, 1)) },
+    { cells: [[1, 1], [2, 2], [2, 3]], dots: [[1, 1], [2, 3]], over: ring(3, 1) + link(cen(1, 1), cen(3, 1)) + link(cen(2, 3), [25, -M + .9]) }];
+  const dotsBoard = f => ({ n: 4, dots: DOTS[f].dots, over: DOTS[f].over,
+    mons: [{ eye: [5, 3], cells: DOTS[f].cells, col: 0, look: 0 }, { eye: [7, 2], cells: [], col: 3, look: 2 }] });
+  // page 6: a pointer taps an eye, drags out two squares, taps one more, then taps one to clear it
+  const CTRL = [
+    { at: [8, 34], cells: [], cap: "" },
+    { at: [15, 15], cells: [], sel: true, cap: "Tap an eye" },
+    { at: [25, 15], cells: [[2, 1]], sel: true, cap: "Drag over squares" },
+    { at: [25, 5], cells: [[2, 1], [2, 0]], sel: true, cap: "Drag over squares" },
+    { at: [5, 15], cells: [[2, 1], [2, 0], [0, 1]], sel: true, cap: "Or tap them" },
+    { at: [25, 5], cells: [[2, 1], [0, 1]], sel: true, cap: "Tap again to clear" },
+  ];
+  const ctrlBoard = f => ({ n: 4, mons: [{ eye: [3, 3], cells: CTRL[f].cells, col: 1, look: 4, sel: CTRL[f].sel }, { eye: [7, 6], cells: [], col: 4, look: 1 }] });
+
+  const PAGES = [
+    { text: "Share out <b>every square</b> between the monsters. Each monster has <b>exactly one eye</b>. Every puzzle has exactly one answer.",
+      frames: 4, figs: f => [{ b: goalBoard(f) }] },
+    { text: "Spin a monster <b>halfway round its eye</b> and it looks <b>just the same</b>. So every square has a <b>twin</b> straight across the eye.",
+      frames: 5, still: 4, figs: f => [{ b: stairBoard(f - 2, f !== 1) }], after: (f, stage) => { if (f === 1) spinOnce(stage); } },
+    { text: "An eye sits in the middle of a <b>square</b>, on a <b>line</b> or on a <b>corner</b>. Every square it touches belongs to its monster.",
+      frames: 4, still: 0, figs: f => [
+        { b: { n: 3, mons: [{ eye: [3, 3], cells: [[1, 0], [0, 1], [2, 1], [1, 2]], col: 2, look: 1, mouth: 0, fin: true, face: "on" }], over: f === 1 ? ring(1, 1) : "" }, cap: "in a square" },
+        { b: { n: 3, mons: [{ eye: [3, 2], cells: [[0, 0], [2, 1]], col: 0, look: 4, mouth: 3, fin: true, face: "on" }], over: f === 2 ? ring(1, 0) + ring(1, 1) : "" }, cap: "on a line" },
+        { b: { n: 3, mons: [{ eye: [4, 4], cells: [], col: 1, look: 2, mouth: 4, fin: true, face: "on" }], over: f === 3 ? ring(1, 1) + ring(2, 1) + ring(1, 2) + ring(2, 2) : "" }, cap: "on a corner" }] },
+    { text: "<i class=\"pdot\"></i>A <b>pink dot</b> means a square has <b>no twin</b> straight across its monster's eye: another monster is in the way, or the twin would be <b>off the board</b>.",
+      frames: 3, figs: f => [{ b: dotsBoard(f), cap: ["", "its twin's square is taken", "and this twin would be off the board"][f] }] },
+    { text: "A <b>smile</b> means a monster is <b>exactly right</b>. A <b>wobbly mouth</b> and a sweat drop mean it's balanced, but not the right shape yet. Some little ones smile <b>from the start</b>.",
+      frames: 2, still: 0, figs: f => [
+        { b: { n: 3, mons: [{ eye: [3, 3], cells: [[1, 0], [0, 1], [2, 1], [1, 2]], col: 3, look: 0, mouth: 1, fin: true, face: "on" }] }, cap: "the answer" },
+        { b: { n: 3, mons: [{ eye: [3, 3], cells: [[0, 1], [2, 1]], col: 3, look: 0, face: f === 1 ? "unsure wobble" : "unsure" }] }, cap: "balanced, not the answer" },
+        { b: { n: 3, mons: [{ eye: [3, 2], cells: [], col: 2, look: 0, mouth: 1, fin: true, face: "on" }] }, cap: "happy from the start" }] },
+    { text: "<b>Tap an eye</b> to choose its monster, then <b>tap or drag</b> over empty squares to give them to it. Tap one of its squares again to clear it.",
+      frames: CTRL.length, still: 4, hand: f => CTRL[f].at, figs: f => [{ b: ctrlBoard(f), cap: CTRL[f].cap }] },
+  ];
+
+  let page = 0, frame = 0, howTimer = 0;
+  const stageEl = $("how-stage");
+  function spinOnce(stage) {
+    cancelAnimationFrame(spinRaf);
+    const gs = stage.querySelectorAll(".spin"), from = spinAngle, to = spinAngle + 180, t0 = performance.now(), ms = 1100;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / ms), e = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2, a = from + (to - from) * e;
+      gs.forEach(g => g.setAttribute("transform", `rotate(${a.toFixed(1)} 20 15)`));
+      if (p < 1) spinRaf = requestAnimationFrame(step);
+      else { spinAngle = to % 360; const fc = stage.querySelector(".face"); if (fc) fc.classList.add("on"); }
+    };
+    spinRaf = requestAnimationFrame(step);
+  }
+  function drawPage(fresh) {
+    const pg = PAGES[page], figs = pg.figs(frame);
+    if (fresh) {
+      stageEl.innerHTML = `<div class="how-figs n${figs.length}">` + figs.map(f => `<figure class="hb-fig"><div class="hb">${miniBoard(f.b)}`
+        + (pg.hand ? `<svg class="hb-hand" viewBox="${-M} ${-M} ${f.b.n * U + 2 * M} ${f.b.n * U + 2 * M}"><g class="hand">${HAND}</g></svg>` : "")
+        + `</div><figcaption></figcaption></figure>`).join("") + `</div>`;
+    }
+    stageEl.querySelectorAll(".hb-fig").forEach((fig, i) => {
+      const f = figs[i];
+      if (!fresh) fig.querySelector(".hb-svg").outerHTML = miniBoard(f.b);
+      fig.querySelector("figcaption").textContent = f.cap || "";
+      const h = fig.querySelector(".hand");
+      if (h) { const [x, y] = pg.hand(frame); h.style.transform = `translate(${x}px, ${y}px)`; if (fresh) { h.style.transition = "none"; void h.getBoundingClientRect(); h.style.transition = ""; } }
+    });
+    if (pg.after && !reduced()) pg.after(frame, stageEl);
+  }
+  function showPage(i) {
+    page = i; cancelAnimationFrame(spinRaf);
+    const pg = PAGES[i], still = reduced();
+    frame = still ? (pg.still != null ? pg.still : pg.frames - 1) : 0;
+    $("how-text").innerHTML = pg.text;
+    $("how-dots").innerHTML = PAGES.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
+    $("how-back").disabled = i === 0;
+    $("how-next").textContent = i === PAGES.length - 1 ? "Let's play!" : "Next";
+    drawPage(true);
+    clearInterval(howTimer);
+    if (still) return;
+    let beat = 0;
+    howTimer = setInterval(() => {
+      if (++beat > pg.frames) { beat = 0; }   // one extra beat on the last picture, then round again
+      if (beat >= pg.frames) return;
+      frame = beat; drawPage(false);
+    }, 1500);
+  }
+  function openHelp() {
+    $("help").showModal(); $("help").scrollTop = 0;
+    showPage(0);
+    $("how-next").focus();
+  }
+  $("help-btn").addEventListener("click", () => { SND.tap(); openHelp(); });
+  $("how-next").addEventListener("click", () => { SND.tap(); if (page === PAGES.length - 1) $("help").close(); else showPage(page + 1); });
+  $("how-back").addEventListener("click", () => { if (page > 0) { SND.tap(); showPage(page - 1); } });
+  // How to play closes on a tap anywhere, the card included (house rule, 2026-12-23); only Back and Next turn pages
+  $("help").addEventListener("click", ev => { if (!ev.target.closest("#how-back, #how-next")) $("help").close(); });
+  $("help").addEventListener("keydown", ev => {
+    if (ev.key === "ArrowRight") { ev.preventDefault(); $("how-next").click(); }
+    else if (ev.key === "ArrowLeft") { ev.preventDefault(); $("how-back").click(); }
+  });
+  $("help").addEventListener("close", () => {
+    clearInterval(howTimer); cancelAnimationFrame(spinRaf);
+    if (!S.seenHelp) { S.seenHelp = true; save(); }
+  });
   $("settings-btn").addEventListener("click", () => {
     SND.tap();
     $("opt-sound").checked = S.opts.sound; $("opt-mistakes").checked = S.opts.mistakes; $("opt-mirror").checked = S.opts.mirror;
@@ -933,5 +1051,5 @@
   // for testing on a local server only
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__monsters = { get dots() { return G && G.dots; }, get done() { return done; }, get n() { return n; }, get sol() { return Array.from(sol); }, get own() { return Array.from(own); }, solveIt() { for (let i = 0; i < n * n; i++) own[i] = sol[i]; renderAll(); checkWin(); } };
   loadGame(S.cur.n, S.cur.diff);
-  if (!S.seenHelp) { $("help").showModal(); $("help").scrollTop = 0; }
+  if (!S.seenHelp) openHelp();
 })();

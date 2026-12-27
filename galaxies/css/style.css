@@ -122,12 +122,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nick { fill: var(--ground); }
 .walls { stroke: var(--outline); stroke-width: .85; fill: none; stroke-linecap: round; pointer-events: none; }
 .edge { fill: none; stroke: var(--outline); stroke-width: 1.3; pointer-events: none; }
-/* missing twins: a dashed outline on the lonely square, a dashed line through the eye, and a dashed ghost where its
-   twin belongs. Outline brown and the monster's own tint, never the "oops" pink, so it reads "needs its twin". */
-.twins { pointer-events: none; }
-.tw-line { fill: none; stroke: var(--outline); stroke-width: .55; stroke-dasharray: 1.1 1.1; stroke-linecap: round; opacity: .7; }
-.tw-lone { fill: none; stroke: var(--outline); stroke-width: .55; stroke-dasharray: 1.4 1; opacity: .8; }
-.tw-ghost { stroke: var(--outline); stroke-width: .6; stroke-dasharray: 1.4 1; fill-opacity: .8; }
+/* missing twins: a small pink dot on a square with no twin straight across its eye (blocked, or off the board) */
+.bad { fill: var(--oops); pointer-events: none; }
 .won .grid { opacity: 0; transition: opacity .6s; }
 .face { opacity: 0; transition: opacity .3s; pointer-events: none; }
 .face.on, .face.unsure { opacity: 1; }
@@ -220,14 +216,31 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet h2 { margin: 0 0 6px; color: var(--accent); font-weight: 600; }
 .sheet p { margin: 8px 0; line-height: 1.4; }
 .sheet form { text-align: center; margin-top: 12px; }
-.demo { display: flex; justify-content: center; margin: 4px 0 6px; }
-.demo svg { width: 116px; height: 116px; }
-.demo .dr { animation: demo 7s infinite both; }
-@keyframes demo { 0% { opacity: 0; } 8%, 88% { opacity: 1; } 100% { opacity: 0; } }
-.rules { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 8px; }
-.rules li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.35; }
-.dotnum { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #c5e8a6; border: 2px solid var(--outline); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
-.small-print { font-size: 14px; color: var(--ink-soft); }
+/* How to play: six short pages, each a little board drawn the game's way, a line or two, page dots, Back and Next */
+.sheet.how { width: min(420px, calc(100% - 24px)); text-align: center; }
+.how-stage { height: 232px; display: grid; place-items: center; }
+.how-figs { display: flex; gap: 8px; justify-content: center; align-items: flex-start; }
+.hb-fig { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.hb { position: relative; border: 2.5px solid var(--outline); border-radius: 12px; overflow: hidden; background: var(--frame); box-shadow: 0 3px 0 #d3c2ad; }
+.hb svg { display: block; }
+.n1 .hb svg { width: min(196px, 52vw); height: min(196px, 52vw); }
+.n3 .hb svg { width: min(100px, 25.5vw); height: min(100px, 25.5vw); }
+.hb-hand { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.hb-hand .hand { transition: transform .5s ease-in-out; }
+.hb-fig figcaption { min-height: 1.3em; margin-top: 8px; font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.2; }
+.n3 .hb-fig { width: min(104px, 26.5vw); }
+.n3 .hb-fig figcaption { font-size: 13px; min-height: 2.4em; }
+.how-ring { fill: none; stroke: var(--accent); stroke-width: 1; }
+.how-link { fill: none; stroke: var(--accent); stroke-width: .6; stroke-linecap: round; }
+.how-text { min-height: 5.5em; margin: 8px 0 0 !important; font-size: 16px; line-height: 1.35 !important; }
+.how-text b { color: var(--accent-deep); font-weight: 600; }
+.pdot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--oops); margin-right: 6px; vertical-align: 0; }
+.how-dots { display: flex; gap: 6px; justify-content: center; margin: 6px 0 4px; }
+.how-dots i { width: 9px; height: 9px; border-radius: 50%; background: #e6d6bc; }
+.how-dots i.on { background: var(--accent); }
+.how-btns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+.how-btns .btn { min-width: 110px; }
+@media (max-height: 700px) { .how-stage { height: 214px; } .n1 .hb svg { width: 176px; height: 176px; } .how-text { font-size: 15px; } }
 .toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
 .toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
@@ -247,7 +260,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .ribbon, .ribbon.show { transition: opacity .3s !important; transform: translate(-50%, -50%); }
-  .demo .dr { opacity: 1; }
 }
 
 /* The shared house icon set draws Endless in lilac; on the sandy theme it goes terracotta like the buttons. */
