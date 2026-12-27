@@ -513,13 +513,16 @@ window.ART = (() => {
     S.trail.forEach(([x, y], i) => { ctx.globalAlpha = 0.08 + i * 0.03; ctx.fillStyle = T.ball; ctx.beginPath(); ctx.arc(x, y, R * (0.4 + i * 0.05), 0, TAU); ctx.fill(); });
     ctx.globalAlpha = 1;
     if (b.s <= 0) return;
-    ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.ellipse(b.x + 2, b.y + 3, R * b.s, R * 0.8 * b.s, 0, 0, TAU); ctx.fill();
-    if (spr(ctx, 'ball', b.x, b.y, (R / 8) * b.s)) return;
-    ctx.beginPath(); ctx.arc(b.x, b.y, R * b.s, 0, TAU); ctx.fillStyle = T.ball; ctx.fill();
+    // up in the air off a jump ramp: the ball rises and grows a touch, its shadow stays on the floor
+    const air = b.air > 0 && b.airT ? Math.sin(Math.PI * (1 - b.air / b.airT)) : 0, lift = air * 12, s = b.s * (1 + 0.3 * air);
+    ctx.fillStyle = `rgba(0,0,0,${0.08 + 0.06 * air})`; ctx.beginPath(); ctx.ellipse(b.x + 2, b.y + 3, R * b.s * (1 - 0.2 * air), R * 0.8 * b.s * (1 - 0.2 * air), 0, 0, TAU); ctx.fill();
+    const by = b.y - lift;
+    if (spr(ctx, 'ball', b.x, by, (R / 8) * s)) return;
+    ctx.beginPath(); ctx.arc(b.x, by, R * s, 0, TAU); ctx.fillStyle = T.ball; ctx.fill();
     ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
     // golf-ball dimples, three little dots
     ctx.fillStyle = '#e6d9c4';
-    [[-2.4, -2], [2.2, -1.2], [-0.2, 2.6]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(b.x + dx * b.s, b.y + dy * b.s, 1 * b.s, 0, TAU); ctx.fill(); });
+    [[-2.4, -2], [2.2, -1.2], [-0.2, 2.6]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(b.x + dx * s, by + dy * s, 1 * s, 0, TAU); ctx.fill(); });
   }
 
   function drawFx(ctx, fx, px) {

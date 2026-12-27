@@ -8,6 +8,7 @@ window.TG_PHYS = (() => {
     WALL_E: 0.72, WALL_T: 0.96,
     BUMP_E: 0.95, BUMP_KICK: 70, CONE_E: 0.8,
     MOVER_E: 0.6, HAND_FLICK: 90,
+    NUDGE_V: 120, NUDGE_MAX: 2,   // a resting ball a moving part sweeps into gets a gentle push, at most twice a turn
     SINK_V: 330, LIP_PULL: 1400, MAGNET_V: 120, MAGNET: 520,
     SLOW_FRIC: 520, SLOW_DRAG: 2.4,
     DT: 1 / 240, MAX_ROLL: 12,
@@ -107,6 +108,15 @@ window.TG_PHYS = (() => {
     const dx = b.x - qx, dy = b.y - qy, d = Math.hypot(dx, dy);
     if (!(d < m && d > 1e-6)) return;
     const nx = dx / d, ny = dy / d;
+    if (b.vx === 0 && b.vy === 0) {   // resting: only a part moving into the ball nudges it, softly
+      const push = -(ux * nx + uy * ny);
+      if (push >= -4) {
+        const v = clamp(Math.abs(push) + 20, 30, PH.NUDGE_V), ax = push > 4 ? nx : ux || nx, ay = push > 4 ? ny : uy || ny, L = Math.hypot(ax, ay) || 1;
+        b.x = qx + nx * m; b.y = qy + ny * m; b.vx = (ax / L) * v; b.vy = (ay / L) * v; b.nudges = (b.nudges || 0) + 1;
+        ev.push([kind, 45, null, 'nudge']);
+      }
+      return;
+    }
     b.x = qx + nx * m; b.y = qy + ny * m;
     let rx = b.vx - ux, ry = b.vy - uy;
     const vn = rx * nx + ry * ny;
@@ -118,57 +128,8 @@ window.TG_PHYS = (() => {
     }
   }
 
-  // One step. Returns 'sink' when the ball drops; pushes [kind, impact, obj] events into ev.
-  function step(b, h, t, dt, ev) {
-    let fric = PH.FRIC, drag = PH.DRAG;
-    for (const s of h.slopes) if (inRect(s, b.x, b.y)) { b.vx += s.ax * dt; b.vy += s.ay * dt; }
-    for (const s of h.slow) if (s.r ? Math.hypot(b.x - s.x, b.y - s.y) < s.r : inRect(s, b.x, b.y)) { fric = s.fric || PH.SLOW_FRIC; drag = s.drag || PH.SLOW_DRAG; }
-    // bridges (a leaf over a gap): safe to cross, and a little slow
-    let bridged = false;
-    for (const s of h.bridges) if (inRect(s, b.x, b.y) && (!s.period || bridgeDown(s, t))) { bridged = true; if (!s.period) fric = Math.max(fric, PH.FRIC * 1.6); }
-    // wells pull toward their middle (planets, saucers, craters); a negative pull is a little hill
-    for (const w of h.wells) {
-      const dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy);
-      if (d < w.r && d > 0.5) { const f = (w.g * (1 - d / w.r) + (w.g0 || 0)) * dt / d; b.vx += dx * f; b.vy += dy * f; }
-    }
-    // a helter-skelter: the slide winds out from the middle, pushing the ball round and outward
-    for (const w of h.swirls) {
-      const dx = b.x - w.x, dy = b.y - w.y, d = Math.hypot(dx, dy);
-      if (d < w.r && d > 0.5 && (b.vx || b.vy)) { const k = (w.k || 260) * dt / d, o = (w.out || 90) * dt / d; b.vx += -dy * k * (w.dir || 1) + dx * o; b.vy += dx * k * (w.dir || 1) + dy * o; }
-    }
-    // puffs: a timed push over a strip (steam vents, wind fans, sprinklers, bubbles). Only a rolling ball feels it.
-    if (b.vx || b.vy) for (const f of h.puffs) {
-      if (!puffOn(f, t)) continue;
-      if (f.radial) { const dx = b.x - f.x, dy = b.y - f.y, d = Math.hypot(dx, dy); if (d < f.r && d > 0.5) { const k = f.f * (1 - d / f.r * 0.5) * dt / d; b.vx += dx * k; b.vy += dy * k; } continue; }
-      const a = puffAng(f, t), ux = Math.cos(a), uy = Math.sin(a), dx = b.x - f.x, dy = b.y - f.y, al = dx * ux + dy * uy, ac = -dx * uy + dy * ux;
-      if (al > 0 && al < f.len && Math.abs(ac) < f.w) { const k = f.f * (1 - (al / f.len) * 0.6) * dt; b.vx += ux * k; b.vy += uy * k; }
-    }
-    // boost pads (xylophone bars): roll on and get a push along the arrow, once per visit
-    for (const q of h.boosts) {
-      const on = inRect(q, b.x, b.y);
-      if (on && !q.on && (b.vx || b.vy)) { b.vx += Math.cos(q.ang) * q.v; b.vy += Math.sin(q.ang) * q.v; ev.push(['boost', q.v, q]); q.hitT = t; }
-      q.on = on;
-    }
-    // platforms carry the ball, rolling or resting (turning discs, boats)
-    b.ride = null;
-    for (const m of h.movers) {
-      if (m.type !== 'platform') continue;
-      const p = platAt(m, t);
-      if (!onPlat(m, p, b.x, b.y)) continue;
-      b.ride = m;
-      // a boat's soft middle stops a ball that rolls aboard, so it can ride; a putt from on board rolls off freely
-      if (b.board !== m) { b.caught = b.board === undefined; b.board = m; }
-      if (m.catch && !b.caught) { fric = Math.max(fric, PH.FRIC * 6); drag = Math.max(drag, 9); }
-      if (m.r) { const da = m.spin * dt, c = Math.cos(da), sn = Math.sin(da), rx = b.x - p.x, ry = b.y - p.y; b.x = p.x + rx * c - ry * sn; b.y = p.y + rx * sn + ry * c; }
-      else { b.x += p.vx * dt; b.y += p.vy * dt; }
-      break;
-    }
-
-    if (!b.ride) b.board = null;
-    let sp = Math.hypot(b.vx, b.vy);
-    if (sp > 0) { const ns = Math.max(0, sp * Math.exp(-drag * dt) - fric * dt); b.vx *= ns / sp; b.vy *= ns / sp; }
-    b.x += b.vx * dt; b.y += b.vy * dt;
-
+  // rails, blocks and bumpers
+  function collide(b, h, t, ev) {
     for (const e of h.edges) {
       if (e.open) continue;
       const [qx, qy] = segClosest(b.x, b.y, e[0], e[1], e[2], e[3]);
@@ -204,9 +165,96 @@ window.TG_PHYS = (() => {
       }
     }
 
-    // Moving parts only meet a rolling ball. A resting ball is safe: the part glides over it, so you can
-    // always take your turn.
-    if (b.vx !== 0 || b.vy !== 0) {
+  }
+
+  // One step. Returns 'sink' when the ball drops; pushes [kind, impact, obj] events into ev.
+  function step(b, h, t, dt, ev) {
+    let fric = PH.FRIC, drag = PH.DRAG;
+    // a hop off a jump ramp: up in the air for a moment, over water, gaps, soft patches and moving parts. Walls and
+    // bumpers still stop it. It lands where it lands and rolls on (the landing is part of your shot).
+    if (b.air > 0) {
+      b.air -= dt;
+      const sp0 = Math.hypot(b.vx, b.vy);
+      if (sp0 > 0) { const ns = sp0 * Math.exp(-0.25 * dt); b.vx *= ns / sp0; b.vy *= ns / sp0; }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      collide(b, h, t, ev);
+      if (b.air <= 0) { b.air = 0; ev.push(['land', sp0]); }
+      if (h.course && !inPoly(h.course, b.x, b.y)) return 'out';
+      return null;
+    }
+    for (const r of h.ramps) {
+      const on = inRect(r, b.x, b.y), sp0 = Math.hypot(b.vx, b.vy);
+      if (on && !r.on && sp0 > 0) {
+        const along = b.vx * Math.cos(r.ang) + b.vy * Math.sin(r.ang);
+        if (along > (r.minV || 150)) { b.air = b.airT = clamp(along / (r.lift || 900), 0.2, 0.6); r.hitT = t; ev.push(['hop', along, r]); r.on = on; return null; }
+      }
+      r.on = on;
+    }
+    for (const s of h.slopes) {
+      const on = inRect(s, b.x, b.y);
+      if (on) { b.vx += s.ax * dt; b.vy += s.ay * dt; }
+      if (s.swish && on && !s.on && (b.vx || b.vy)) { ev.push(['swish', Math.hypot(b.vx, b.vy), s]); s.hitT = t; }   // a ribbon catches the ball
+      if (s.swish) s.on = on;
+    }
+    for (const s of h.slow) if (s.r ? Math.hypot(b.x - s.x, b.y - s.y) < s.r : inRect(s, b.x, b.y)) { fric = s.fric || PH.SLOW_FRIC; drag = s.drag || PH.SLOW_DRAG; }
+    // bridges (a leaf over a gap): safe to cross, and a little slow
+    let bridged = false;
+    for (const s of h.bridges) if (inRect(s, b.x, b.y) && (!s.period || bridgeDown(s, t))) { bridged = true; if (!s.period) fric = Math.max(fric, PH.FRIC * 1.6); }
+    // wells pull toward their middle (planets, saucers, craters); a negative pull is a little hill
+    for (const w of h.wells) {
+      const dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy);
+      if (d < w.r && d > 0.5) { const f = (w.g * (1 - d / w.r) + (w.g0 || 0)) * dt / d; b.vx += dx * f; b.vy += dy * f; }
+    }
+    // a helter-skelter: the slide winds out from the middle, pushing the ball round and outward
+    for (const w of h.swirls) {
+      const dx = b.x - w.x, dy = b.y - w.y, d = Math.hypot(dx, dy);
+      if (d < w.r && d > 0.5 && (b.vx || b.vy)) { const k = (w.k || 260) * dt / d, o = (w.out || 90) * dt / d; b.vx += -dy * k * (w.dir || 1) + dx * o; b.vy += dx * k * (w.dir || 1) + dy * o; }
+    }
+    // puffs: a timed push over a strip (steam vents, wind fans, sprinklers, bubbles). Only a rolling ball feels it.
+    if (b.vx || b.vy) for (const f of h.puffs) {
+      if (!puffOn(f, t)) continue;
+      if (f.radial) { const dx = b.x - f.x, dy = b.y - f.y, d = Math.hypot(dx, dy); if (d < f.r && d > 0.5) { const k = f.f * (1 - d / f.r * 0.5) * dt / d; b.vx += dx * k; b.vy += dy * k; } continue; }
+      const a = puffAng(f, t), ux = Math.cos(a), uy = Math.sin(a), dx = b.x - f.x, dy = b.y - f.y, al = dx * ux + dy * uy, ac = -dx * uy + dy * ux;
+      if (al > 0 && al < f.len && Math.abs(ac) < f.w) { const k = f.f * (1 - (al / f.len) * 0.6) * dt; b.vx += ux * k; b.vy += uy * k; }
+    }
+    // boost pads (xylophone bars, bounce pads): roll on and get a push along the arrow, once per visit.
+    // A turn pad (turn: true) sends the ball off the way its arrow points, keeping its speed (plus v).
+    for (const q of h.boosts) {
+      const on = inRect(q, b.x, b.y);
+      if (on && !q.on && (b.vx || b.vy)) {
+        if (q.turn) { const sp1 = Math.hypot(b.vx, b.vy) + q.v; const cx = q.x + q.w / 2, cy = q.y + q.h / 2; b.x = cx + (b.x - cx) * 0.45; b.y = cy + (b.y - cy) * 0.45; b.vx = Math.cos(q.ang) * sp1; b.vy = Math.sin(q.ang) * sp1; }   // a turn pad draws the ball in toward its middle and sends it off the way it points
+        else { b.vx += Math.cos(q.ang) * q.v; b.vy += Math.sin(q.ang) * q.v; }
+        ev.push(['boost', q.v, q]); q.hitT = t;
+      }
+      q.on = on;
+    }
+    // platforms carry the ball, rolling or resting (turning discs, boats)
+    b.ride = null;
+    for (const m of h.movers) {
+      if (m.type !== 'platform') continue;
+      const p = platAt(m, t);
+      if (!onPlat(m, p, b.x, b.y)) continue;
+      b.ride = m;
+      // a boat's soft middle stops a ball that rolls aboard, so it can ride; a putt from on board rolls off freely
+      if (b.board !== m) { b.caught = b.board === undefined; b.board = m; }
+      if (m.catch && !b.caught) { fric = Math.max(fric, PH.FRIC * 6); drag = Math.max(drag, 9); }
+      if (m.r) { const da = m.spin * dt, c = Math.cos(da), sn = Math.sin(da), rx = b.x - p.x, ry = b.y - p.y; b.x = p.x + rx * c - ry * sn; b.y = p.y + rx * sn + ry * c; }
+      else { b.x += p.vx * dt; b.y += p.vy * dt; }
+      break;
+    }
+
+    if (!b.ride) b.board = null;
+    let sp = Math.hypot(b.vx, b.vy);
+    if (sp > 0) { const ns = Math.max(0, sp * Math.exp(-drag * dt) - fric * dt); b.vx *= ns / sp; b.vy *= ns / sp; }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+
+    collide(b, h, t, ev);
+
+    // Moving parts bounce a rolling ball. A resting ball they sweep into gets a gentle nudge along (the music room's
+    // record rule: the world may keep moving your ball after your shot), at most NUDGE_MAX times a turn, so it
+    // always comes to rest and you can always take your turn. Once the nudges are used, the part glides over it.
+    const resting = b.vx === 0 && b.vy === 0;
+    if (!resting || (b.nudges || 0) < PH.NUDGE_MAX) {
       for (const m of h.movers) {
         if (m.type === 'hand') {
           const p = handAt(m, t), sx = m.back ? m.x - Math.cos(p.a) * m.back : m.x, sy = m.back ? m.y - Math.sin(p.a) * m.back : m.y;
@@ -272,7 +320,7 @@ window.TG_PHYS = (() => {
   // prepare a hole's derived data once
   function prep(h) {
     h.blocks = h.blocks || []; h.bumpers = h.bumpers || []; h.bumpers.forEach((c) => { if (c.pulse) c.r0 = c.r; }); h.slopes = h.slopes || []; h.slow = h.slow || []; h.movers = h.movers || [];
-    h.swirls = h.swirls || []; h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || []; h.puffs = h.puffs || []; h.boosts = h.boosts || [];
+    h.swirls = h.swirls || []; h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || []; h.puffs = h.puffs || []; h.boosts = h.boosts || []; h.ramps = h.ramps || [];
     h.edges = edgesOf(h.course);
     (h.open || []).forEach((i) => { if (h.edges[i]) h.edges[i].open = true; });   // course sides with no rail (branches, docks)
     (h.sugar || []).forEach((q) => h.blocks.push([[q.x - q.w / 2, q.y - q.h / 2], [q.x + q.w / 2, q.y - q.h / 2], [q.x + q.w / 2, q.y + q.h / 2], [q.x - q.w / 2, q.y + q.h / 2]]));   // sugar cubes are solid
@@ -285,6 +333,7 @@ window.TG_PHYS = (() => {
   // simulate one whole putt (no drawing): for the shot finder and the par bot
   function simulate(h, x, y, vx, vy, t0, maxT = PH.MAX_ROLL) {
     const b = { x, y, vx, vy }, ev = [];
+    h.ramps.forEach((r) => (r.on = false));
     let t = t0, walls = 0, bumps = 0, moved = false;
     for (let i = 0, n = maxT / PH.DT; i < n; i++) {
       ev.length = 0;
@@ -294,7 +343,7 @@ window.TG_PHYS = (() => {
       if (r === 'sink') return { sink: true, t: t - t0, walls, bumps, b };
       if (r === 'out') return { sink: false, out: true, t: t - t0, walls, bumps, b: { x, y } };
       // a ball resting on a raft (a train, a boat) rides it to the far end of its trip before you putt again
-      if (b.vx === 0 && b.vy === 0) {
+      if (b.vx === 0 && b.vy === 0 && !b.air) {
         const rm = b.ride && !b.ride.r ? Math.abs(glide(b.ride, t).vx) + Math.abs(glide(b.ride, t).vy) > 0.5 : false;
         if (rm) moved = true;
         if (!(b.ride && !b.ride.r && (rm || !moved))) return { sink: false, t: t - t0, walls, bumps, b };
