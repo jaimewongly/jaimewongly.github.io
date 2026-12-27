@@ -287,6 +287,11 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .town-map .mv-wheel { animation: tw-spin 12s linear infinite; }
 .town-map .mv-puff { animation: tw-puff 6s ease-in-out infinite; }
 .town-map .mv-float { animation: tw-float 7s ease-in-out infinite; }
+/* the harbour boat (Jaime, 2026-12-27): a slow drift to and fro along the water, and a gentle bob on the waves */
+.town-map .mv-ferry { animation: tw-ferry 16s ease-in-out infinite alternate; }
+.town-map .mv-bob { animation: tw-bob 3.8s ease-in-out infinite alternate; }
+@keyframes tw-ferry { from { transform: translate(-7px, 0); } to { transform: translate(7px, 0); } }
+@keyframes tw-bob { from { transform: translate(0, 0) rotate(-1.2deg); } to { transform: translate(0, -1.6px) rotate(1.2deg); } }
 /* parts the drawings mark themselves (town-art.js mv()): plants sway, lanterns swing, drips fall, the Ferris wheel turns */
 .town-map .mv-sway { animation: tw-sway 5s ease-in-out infinite alternate; }
 .town-map .mv-swing { animation: tw-swing 3.6s ease-in-out infinite alternate; }
@@ -304,7 +309,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 }
 @keyframes tw-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(6px, -4px); } }
 .still .town-map .mv-spin, .still .town-map .mv-wheel, .still .town-map .mv-puff, .still .town-map .mv-float, .still .town-map .mv-train,
-.still .town-map .mv-sway, .still .town-map .mv-swing, .still .town-map .mv-drip, .still .town-map .mv-ferris, .still .town-map .mv-kart { animation-play-state: paused !important; }
+.still .town-map .mv-sway, .still .town-map .mv-swing, .still .town-map .mv-drip, .still .town-map .mv-ferris, .still .town-map .mv-kart, .still .town-map .mv-ferry, .still .town-map .mv-bob { animation-play-state: paused !important; }
 /* the seasons (js/town-season.js): falling petals, leaves, snow and rain, drifting fluff, blinking fireflies, the sea's
    sparkles and the lighthouse beam. Transforms and opacity only; paused while hidden or while a sheet is open */
 .town-map .sn-fly { animation-name: sn-blink, sn-hover; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
@@ -318,7 +323,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .sheet-open .town-map .sn-p, .sheet-open .town-map .sn-tw, .sheet-open .town-map .sn-beam { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .town-map .mv-spin, .town-map .mv-wheel, .town-map .mv-puff, .town-map .mv-float, .town-map .mv-train,
-  .town-map .mv-sway, .town-map .mv-swing, .town-map .mv-drip, .town-map .mv-ferris, .town-map .mv-kart { animation: none !important; }
+  .town-map .mv-sway, .town-map .mv-swing, .town-map .mv-drip, .town-map .mv-ferris, .town-map .mv-kart, .town-map .mv-ferry, .town-map .mv-bob { animation: none !important; }
   .town-map .sn-p, .town-map .sn-tw, .town-map .sn-beam { animation: none !important; }
 }
 
