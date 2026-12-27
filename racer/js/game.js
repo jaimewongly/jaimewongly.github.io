@@ -1440,17 +1440,17 @@
     g.globalAlpha = 1;
   }
   // a boost's flames: two flat little flames out of the back of the kart, flickering (kart-local, y down)
+  function flameTip(ln, wd) { g.beginPath(); g.moveTo(-wd, 0); g.quadraticCurveTo(-wd * 1.2, ln * 0.45, -wd * 0.35, ln * 0.7); g.lineTo(-wd * 0.15, ln * 0.55); g.lineTo(0, ln);
+    g.lineTo(wd * 0.2, ln * 0.6); g.lineTo(wd * 0.45, ln * 0.72); g.quadraticCurveTo(wd * 1.2, ln * 0.45, wd, 0); g.arc(0, 0, wd, 0, Math.PI, true); g.closePath(); }
   function flames(k, w, h) {
     const str = clamp((k.boostM - 1) / 0.36, 0.5, 1), fade = clamp(k.boostT / 0.25, 0, 1);
-    for (const sd of [-1, 1]) {
+    for (let sd = -1; sd <= 1; sd += 2) {
       const f = 1 + 0.2 * Math.sin(raceT * 47 + sd * 2) + 0.1 * Math.sin(raceT * 83 + sd);
       const len = w * (0.17 + 0.1 * str) * f * fade, wid = w * 0.07 * (0.8 + 0.3 * str) * Math.max(0.4, fade);
       if (len < 1) continue;
       g.save(); g.translate(sd * w * 0.36, -h * 0.2); g.rotate(-sd * 1.15);   // out of the back corners, flaring out to the sides
-      const tip = (ln, wd) => { g.beginPath(); g.moveTo(-wd, 0); g.quadraticCurveTo(-wd * 1.2, ln * 0.45, -wd * 0.35, ln * 0.7); g.lineTo(-wd * 0.15, ln * 0.55); g.lineTo(0, ln);
-        g.lineTo(wd * 0.2, ln * 0.6); g.lineTo(wd * 0.45, ln * 0.72); g.quadraticCurveTo(wd * 1.2, ln * 0.45, wd, 0); g.arc(0, 0, wd, 0, Math.PI, true); g.closePath(); };
-      tip(len, wid); g.fillStyle = "#ff9a3c"; g.fill(); g.strokeStyle = A.O; g.lineWidth = Math.max(1.4, w * 0.013); g.stroke();
-      tip(len * 0.6, wid * 0.55); g.fillStyle = "#ffd45e"; g.fill();
+      flameTip(len, wid); g.fillStyle = "#ff9a3c"; g.fill(); g.strokeStyle = A.O; g.lineWidth = Math.max(1.4, w * 0.013); g.stroke();
+      flameTip(len * 0.6, wid * 0.55); g.fillStyle = "#ffd45e"; g.fill();
       g.restore();
     }
   }
@@ -1535,6 +1535,7 @@
   }
   const playerScreenDX = () => (player.x * K.roadW - camX) / K.camH * W / 2;
   let frameNo = 0;
+  const GUIDE_DASH = Array.from({ length: 7 }, (_, i) => ({ wfx: "guide", d: 0, x: 0, h: 0, t: 0, life: 1, a: 1, n: i + 1, size: 220 }));   // the Tailwind's dashes, made once
   function render() {
     frameNo++;
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1562,7 +1563,7 @@
     for (const o of wfx) { o.z = mod(T.START * SEG + o.d, T.LEN); T.at(o.z).cars.push(o); }
     if (player.windT > 0 && player.windX != null && !blimp) {   // the Tailwind's line: a row of breeze dashes on the road, showing where it carries you
       const a = clamp(Math.min((raceT - (player.windAt || 0)) / 0.3, player.windT / 0.6), 0, 1);
-      for (let n = 1; n <= 7; n++) { const o = { wfx: "guide", d: player.d + 300 + n * 480, x: lerp(player.x, player.windX, Math.min(1, n / 4)), h: 0, t: 0, life: 1, a, n, size: 220 };
+      for (let n = 1; n <= 7; n++) { const o = GUIDE_DASH[n - 1]; o.d = player.d + 300 + n * 480; o.x = lerp(player.x, player.windX, Math.min(1, n / 4)); o.a = a;
         o.z = mod(T.START * SEG + o.d, T.LEN); T.at(o.z).cars.push(o); }
     }
     let x = 0, dx = -(base.curve * basePct), maxy = H;
@@ -1662,7 +1663,8 @@
     if (pdz > 0 && !blimp) {
       const r1 = Math.min(W, H) * 0.06, r2 = Math.min(W, H) * 0.13;
       g.fillStyle = "#2e3352";
-      for (const [ins, al] of [[r1, 0.32], [r2, 0.16]]) {
+      for (let rn = 0; rn < 2; rn++) {
+        const ins = rn ? r2 : r1, al = rn ? 0.16 : 0.32;
         g.globalAlpha = al * pdz; g.beginPath(); g.rect(0, 0, W, H);
         if (g.roundRect) g.roundRect(ins, ins, W - ins * 2, H - ins * 2, ins * 1.6); else g.rect(ins, ins, W - ins * 2, H - ins * 2);
         g.fill("evenodd");
@@ -1707,9 +1709,11 @@
     const cx = d.sx, cy = d.y - h * 0.72 - ph / 2;   // just over the driver's head (the kart picture has headroom)
     const max = n >= 3, pulse = max ? 0.5 + 0.5 * Math.sin(raceT * 14) : 0;
     g.save();
-    if (max) { g.shadowColor = "#ff5f9e"; g.shadowBlur = 12 + pulse * 10; }
+    // (no shadowBlur: a blur every frame is slow on a phone. At MAX a flat pink halo rings the pill instead, pulsing)
+    const pill = (grow) => { g.beginPath(); g.roundRect ? g.roundRect(cx - pw / 2 - grow, cy - ph / 2 - grow, pw + grow * 2, ph + grow * 2, ph / 2 + grow) : g.rect(cx - pw / 2 - grow, cy - ph / 2 - grow, pw + grow * 2, ph + grow * 2); };
+    if (max) { const hg = 4 + pulse * 4; g.fillStyle = "#ff5f9e"; g.globalAlpha = 0.22; pill(hg); g.fill(); g.globalAlpha = 0.4; pill(hg * 0.5); g.fill(); g.globalAlpha = 1; }
     g.fillStyle = max ? "#ffe3ee" : "rgba(255,250,243,.92)"; g.strokeStyle = A.O; g.lineWidth = 2.5;
-    g.beginPath(); g.roundRect ? g.roundRect(cx - pw / 2, cy - ph / 2, pw, ph, ph / 2) : g.rect(cx - pw / 2, cy - ph / 2, pw, ph); g.fill(); g.shadowBlur = 0; g.stroke();
+    pill(0); g.fill(); g.stroke();
     for (let i = 0; i < 3; i++) {
       const px = cx + (i - 1) * (r * 2 + gap), on = i < n;
       const fresh = on && i === n - 1 && since < 0.3, sc = fresh ? 1 + Math.sin(since / 0.3 * Math.PI) * 0.6 : 1;
@@ -1722,13 +1726,15 @@
       const s0 = since < 0.25 ? 0.6 + since / 0.25 * 0.9 : since < 0.4 ? 1.5 - (since - 0.25) / 0.15 * 0.5 : 1 + pulse * 0.08;
       const fz = 22 * s0, y = cy - ph / 2 - 4 - fz * 0.45;
       g.font = `600 ${fz}px Fredoka, Nunito, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-      g.lineJoin = "round"; g.lineWidth = fz * 0.24; g.strokeStyle = A.O; g.shadowColor = "#ff5f9e"; g.shadowBlur = 10 + pulse * 8;
-      g.strokeText("MAX!", cx, y); g.shadowBlur = 0; g.fillStyle = "#fffaf3"; g.fillText("MAX!", cx, y);
+      g.lineJoin = "round";
+      g.globalAlpha = 0.35 + pulse * 0.2; g.lineWidth = fz * 0.24 + 6 + pulse * 4; g.strokeStyle = "#ff5f9e"; g.strokeText("MAX!", cx, y); g.globalAlpha = 1;   // a flat pink halo (was a blur)
+      g.lineWidth = fz * 0.24; g.strokeStyle = A.O; g.strokeText("MAX!", cx, y); g.fillStyle = "#fffaf3"; g.fillText("MAX!", cx, y);
       if (since < 0.35) {   // a quick bright flash round the kart the moment it lands
         const a = 1 - since / 0.35, rr = d.w * (0.6 + since * 2);
-        const gr = g.createRadialGradient(cx, d.y - h * 0.5, 0, cx, d.y - h * 0.5, rr);
-        gr.addColorStop(0, `rgba(255,255,255,${0.55 * a})`); gr.addColorStop(0.6, `rgba(255,140,190,${0.35 * a})`); gr.addColorStop(1, "rgba(255,140,190,0)");
-        g.fillStyle = gr; g.beginPath(); g.arc(cx, d.y - h * 0.5, rr, 0, Math.PI * 2); g.fill();
+        // flat soft rings, pink outside and white in the middle (no gradient)
+        g.fillStyle = "#ff8cbe"; g.globalAlpha = 0.2 * a; g.beginPath(); g.arc(cx, d.y - h * 0.5, rr, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 0.25 * a; g.beginPath(); g.arc(cx, d.y - h * 0.5, rr * 0.7, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ffffff"; g.globalAlpha = 0.4 * a; g.beginPath(); g.arc(cx, d.y - h * 0.5, rr * 0.35, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
       }
     }
     g.restore();
@@ -1772,7 +1778,8 @@
     },
     // the roulette: the slot spins through the items (a little bump each tick) until yours lands
     rolling(on) { $("itemBtn").classList.toggle("rolling", !!on); if (on) $("itemBtn").setAttribute("aria-label", "Your item is coming"); },
-    spin(it) { const p = $("itemPic"); p.innerHTML = `<img alt="" src="${itemIcons[it]}">`; p.classList.remove("tick"); void p.offsetWidth; p.classList.add("tick"); },
+    spin(it) { const p = $("itemPic"); let im = p.firstElementChild; if (!im || im.tagName !== "IMG") { p.innerHTML = '<img alt="">'; im = p.firstElementChild; } im.alt = ""; im.src = itemIcons[it];   // (the same img: no new HTML every tick)
+      p.classList.remove("tick"); void p.offsetWidth; p.classList.add("tick"); },
     // its name, for a moment, just above the slot (no pop-up, nothing over the road)
     name(text) { const n = $("itemName"); if (!n) return; if (text) { n.textContent = text; n.classList.remove("on"); void n.offsetWidth; n.classList.add("on"); nameT = 1.8; } else { n.classList.remove("on"); nameT = 0; } },
     sweets(n, drop) { $("sweets").textContent = n; const j = $("jarPill"); j.classList.remove("pop", "shake"); void j.offsetWidth; j.classList.add(drop ? "shake" : "pop"); },   // a drop shakes the counter

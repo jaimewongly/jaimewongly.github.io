@@ -368,15 +368,23 @@ window.SCENE = (() => {
     const w = lerp(w1, w2, pc), rx = r * w, ry = Math.min(rx * (sq || 0.6), r * (y1 - y2) / 0.154), x = lerp(x1, x2, pc) + u * w, y = lerp(y1, y2, pc);
     g.moveTo(x + rx, y); g.ellipse(x, y, rx, Math.max(0.4, ry), 0, 0, Math.PI * 2);
   }
-  function meadow(g, s, x1, y1, w1, x2, y2, w2, W) {
-    const dy = y1 - y2, i = s.i; if (dy < 0.35 || w1 < 6) return;
-    const lo = s.path ? 1.6 : 1.25;
+  // each road piece's patches are the same every frame (they come from its own hash), so they're worked out once per
+  // piece and kept on it (s.mdw): no new arrays every frame (Jaime's phone stuttered, 2026-12-27)
+  function meadowPlan(s) {
+    const i = s.i, lo = s.path ? 1.6 : 1.25;
     const pick = (n, k0, span, r0, r1, chance) => { const out = []; for (let k = 0; k < n; k++) { if (hsh(i, k0 + k) > chance) continue; const sd = hsh(i, k0 + k + 40) < 0.5 ? -1 : 1; out.push([sd * (lo + Math.pow(hsh(i, k0 + k + 80), 1.3) * span), hsh(i, k0 + k + 120), r0 + hsh(i, k0 + k + 160) * (r1 - r0)]); } return out; };
-    const blob = (L, du, dpc, kr, col) => { if (!L.length) return; g.beginPath(); for (const [u, pc, r] of L) flat(g, x1, y1, w1, x2, y2, w2, u + du * r, pc + dpc, r * kr); g.fillStyle = col; g.fill(); };
-    const P = pick(3, 0, 5, 0.25, 0.6, 0.55); blob(P, 0, 0, 1, "#86c65a"); blob(P, -0.12, 0.08, 0.62, "#b4e486");
-    const Q = pick(2, 10, 5, 0.2, 0.45, 0.4); blob(Q, 0, 0, 1, "#c4e98e"); blob(Q, 0.1, 0.1, 0.5, "#d9f2a4");
-    if (w1 > 26) { const C = pick(4, 20, 4.5, 0.05, 0.08, 0.6); blob(C, 0, 0, 1, "#6fb54f"); blob(C, -0.6, 0.05, 0.7, "#6fb54f"); blob(C, 0.6, 0.05, 0.7, "#79bf58"); }
-    if (w1 > 40) { const F = pick(6, 30, 4.5, 0.02, 0.032, 0.75); blob(F.filter((_, k) => k % 3 === 0), 0, 0, 1, CREAM); blob(F.filter((_, k) => k % 3 === 1), 0, 0, 1, "#ffd45e"); blob(F.filter((_, k) => k % 3 === 2), 0, 0, 1, "#ff9fb2"); }
+    const F = pick(6, 30, 4.5, 0.02, 0.032, 0.75);
+    return { path: s.path, P: pick(3, 0, 5, 0.25, 0.6, 0.55), Q: pick(2, 10, 5, 0.2, 0.45, 0.4), C: pick(4, 20, 4.5, 0.05, 0.08, 0.6),
+      F0: F.filter((_, k) => k % 3 === 0), F1: F.filter((_, k) => k % 3 === 1), F2: F.filter((_, k) => k % 3 === 2) };
+  }
+  function meadow(g, s, x1, y1, w1, x2, y2, w2, W) {
+    const dy = y1 - y2; if (dy < 0.35 || w1 < 6) return;
+    let m = s.mdw; if (!m || m.path !== s.path) m = s.mdw = meadowPlan(s);
+    const blob = (L, du, dpc, kr, col) => { if (!L.length) return; g.beginPath(); for (let n = 0; n < L.length; n++) { const b = L[n], r = b[2]; flat(g, x1, y1, w1, x2, y2, w2, b[0] + du * r, b[1] + dpc, r * kr); } g.fillStyle = col; g.fill(); };
+    const P = m.P; blob(P, 0, 0, 1, "#86c65a"); blob(P, -0.12, 0.08, 0.62, "#b4e486");
+    const Q = m.Q; blob(Q, 0, 0, 1, "#c4e98e"); blob(Q, 0.1, 0.1, 0.5, "#d9f2a4");
+    if (w1 > 26) { const C = m.C; blob(C, 0, 0, 1, "#6fb54f"); blob(C, -0.6, 0.05, 0.7, "#6fb54f"); blob(C, 0.6, 0.05, 0.7, "#79bf58"); }
+    if (w1 > 40) { blob(m.F0, 0, 0, 1, CREAM); blob(m.F1, 0, 0, 1, "#ffd45e"); blob(m.F2, 0, 0, 1, "#ff9fb2"); }
   }
   function streamBand(g, s, x1, y1, x2, y2, W) {   // the stream across the meadow: rolling ripples and a glint
     const wv = Math.floor(s.i / 2 + performance.now() / 1000 * 2.4) % 2;
@@ -1147,6 +1155,10 @@ window.SCENE = (() => {
   // ---------- moving things by the road (garden): the grand mill's sails, the clock and bell, smoke, swaying flowers ----------
   // the garden's big pieces are baked only while the garden is raced (one world at a time, so a phone keeps its
   // memory): on first use, and let go again a few seconds after the garden stops being drawn
+  // (ghUsed is on the REAL clock: while the road is drawn, game.js swaps in a scene clock that stops while the race is
+  // paused, so after a pause of more than 4 s the release timer, which reads the real clock, dropped the pictures every
+  // 2 s and the next frame baked them all again: a long freeze every 2 s, all race long. Jaime, 2026-12-27)
+  const ghNow = performance.now.bind(performance);
   let GH = null, ghUsed = 0;
   // made in steps, so raceReady (game.js) can take a breath between them while "Warming up the karts..." shows
   const GH_STEPS = [
@@ -1165,24 +1177,24 @@ window.SCENE = (() => {
   function ghDone(G) {
     G.pen = [G.pen0, G.pen1, G.pen2];
     GH = G;
-    const iv = setInterval(() => { if (performance.now() - ghUsed > 4000) { GH = null; clearInterval(iv); } }, 2000);
+    const iv = setInterval(() => { if (ghNow() - ghUsed > 4000) { GH = null; clearInterval(iv); } }, 2000);
     return GH;
   }
   function heroes() {
-    ghUsed = performance.now();
+    ghUsed = ghNow();
     if (GH) return GH;
     const G = {}; GH_STEPS.forEach((f) => f(G));
     if (!ghSoft()) vividAll(G);
     return ghDone(G);
   }
   async function warmGarden(breathe) {
-    ghUsed = performance.now();
+    ghUsed = ghNow();
     if (GH) return;
     const G = {};
     for (const f of GH_STEPS) { f(G); await breathe(); }
     if (!ghSoft()) for (const k of Object.keys(G)) { vividAll({ [k]: G[k] }); await breathe(); }
     if (!GH) ghDone(G);
-    ghUsed = performance.now();
+    ghUsed = ghNow();
   }
   const SWAY = { sunflowers: 0.06, tulips: 0.08, flowers0: 0.035, flowers1: 0.035, flowers2: 0.035, topi0: 0.015, topi1: 0.015 };
   const GSWAY = { gt0: 0.014, gt1: 0.016, gt2: 0.014, gt3: 0.01, gbush: 0.02 };
