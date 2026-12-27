@@ -54,7 +54,15 @@
   const prepped = {};
   function hole(wid, i) {
     const key = wid + i;
-    if (!prepped[key]) prepped[key] = PHY.prep(JSON.parse(JSON.stringify(window.TG_WORLDS[wid].holes[i])));
+    if (!prepped[key]) {
+      const h = JSON.parse(JSON.stringify(window.TG_WORLDS[wid].holes[i]));
+      // space: the rocket standing beside the cup is solid, on the side away from the caddie (as kit-art places it)
+      if (wid === 'space') {
+        const xs = h.course.map((p) => p[0]), sd = Math.max(...xs) - h.cup[0] < 52 ? -1 : 1;
+        h.bumpers = (h.bumpers || []).concat([{ x: h.cup[0] - sd * 34, y: h.cup[1] - 2, r: 11, kind: 'rocket', feel: 'firm', hide: true }]);
+      }
+      prepped[key] = PHY.prep(h);
+    }
     return prepped[key];
   }
 

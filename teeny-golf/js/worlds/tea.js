@@ -85,8 +85,8 @@
         movers: [susan(220, 300, -0.75, 58)],
         boosts: [pad(84, 188, -0.45, 220)],
         sugar: [cube(130, 220), cube(155, 220), cube(180, 220), cube(205, 220), cube(230, 220), cube(255, 220), cube(280, 220), cube(305, 220), stack(280, 450)],
-        bumpers: [cup(200, 150), mac(150, 330, 'berry'), stand(80, 130), potBody(196, 110)],
-        decor: { props: [pot(196, 110)] } },
+        bumpers: [cup(200, 150), mac(150, 330, 'berry'), stand(80, 130), potBody(168, 96)],
+        decor: { props: [pot(168, 96)] } },
     ],
   };
 })();

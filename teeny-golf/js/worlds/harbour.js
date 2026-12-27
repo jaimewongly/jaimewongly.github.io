@@ -61,7 +61,7 @@
       { name: 'Lighthouse Point', par: 3, tee: [180, 545], cup: [180, 96],
         tip: 'A boat sails along the channel. Roll onto it to get across!',
         course: rect(56, 46, 304, 578),
-        drops: [sea(56, 304, 282, 318)], decor: { lanes: [[56, 300, 304, 300]], beam: { x: 280, y: 70, a0: 2.4, speed: 0.5, len: 140 } },
+        drops: [sea(56, 304, 282, 318)], decor: { lanes: [[56, 300, 304, 300]], beam: { x: 334, y: 36, a0: 2.4, speed: 0.5, len: 150 } },
         movers: [boat(110, 250, 300, { period: 7 })],
         bumpers: [buoy(110, 190), bol(250, 210), ring(180, 430)] },
 
@@ -90,7 +90,7 @@
         ramps: [ramp(196, 318, -PI / 2, { lift: 600 })],
         slopes: [shallows(44, 320, 272, 70, 70)],
         bumpers: [bol(210, 380), buoy(90, 370, 'yellow'), crate(200, 520), ring(120, 110)],
-        decor: { beam: { x: 300, y: 60, a0: 2.4, speed: 0.45, len: 150 } } },
+        decor: { beam: { x: 339, y: 30, a0: 2.4, speed: 0.45, len: 160 } } },
     ],
   };
 })();
