@@ -22,7 +22,7 @@ window.FOSSIL_ART = (() => {
   const tube = (k, d, w, c) => `<path d="${d}" fill="none" stroke="${k.O}" stroke-width="${f(w + LW * 2)}" stroke-linecap="round" stroke-linejoin="round"/>` +
     `<path d="${d}" fill="none" stroke="${c || k.bone}" stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   // a long bone with two knobbly ends, drawn as one outline then one fill so the knobs join the shaft
-  function bone(k, x1, y1, x2, y2, w, c) {
+  function bone(k, x1, y1, x2, y2, w, c, plainEnds) {
     const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, r = w * 0.42, off = w * 0.36;
     const ends = [[x1, y1], [x2, y2]].flatMap(([x, y]) => [[x + nx * off, y + ny * off], [x - nx * off, y - ny * off]]);
     const d = `M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`, sx = nx * w * 0.16, sy = ny * w * 0.16;
@@ -34,7 +34,7 @@ window.FOSSIL_ART = (() => {
       ends.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c || k.bone}"/>`).join("") +
       `<path d="${d}" stroke="${c || k.bone}" stroke-width="${f(w * 0.72)}" stroke-linecap="round" fill="none"/>` +
       `<path d="${shade}" stroke="${k.bone2}" stroke-width="${f(w * 0.24)}" stroke-linecap="round" fill="none"/>` +
-      `<path d="${ring(0.13)}${ring(0.87)}" stroke="${k.bone2}" stroke-width="${f(Math.max(0.8, w * 0.1))}" stroke-linecap="round" fill="none"/>`;
+      (plainEnds ? "" : `<path d="${ring(0.13)}${ring(0.87)}" stroke="${k.bone2}" stroke-width="${f(Math.max(0.8, w * 0.1))}" stroke-linecap="round" fill="none"/>`);
   }
   // a point along a polyline, t from 0 to 1, with its direction
   function along(pts, t) {
@@ -69,7 +69,7 @@ window.FOSSIL_ART = (() => {
   // a short, thick column leg (thigh and shin) with a round foot pad: for the low, sturdy armoured dinosaur
   function column(k, x, top, w, far) {
     const c = far ? k.far : k.bone;
-    return bone(k, x, top, x + 1.5, top + 14, w, c) + bone(k, x + 1.5, top + 14, x, top + 26, w * 0.9, c) +
+    return bone(k, x, top, x + 1.5, top + 14, w, c, true) + bone(k, x + 1.5, top + 14, x, top + 26, w * 0.9, c, true) +
       shape(k, `M${x - w * 0.62} ${top + 30}C${x - w * 0.6} ${top + 26} ${x + w * 0.6} ${top + 26} ${x + w * 0.7} ${top + 30}Z`, c);
   }
   // a long neck's cervical ribs: thin rods running along under each vertebra, so it reads as bone, not beads
@@ -82,12 +82,22 @@ window.FOSSIL_ART = (() => {
     }
     return out;
   }
-  // ribs hang from the spine and curve back a little
+  // ribs hang from the spine and curve back a little; each rib's shade runs along its own curve, on its back edge,
+  // kept well inside the rib's outline
   function ribs(k, pts, xs, lens, w = 3) {
     return xs.map((x, i) => {
       const p = along(pts, (x - pts[0][0]) / (pts[pts.length - 1][0] - pts[0][0])), L = lens[i];
-      const d = `M${f(p.x)} ${f(p.y + 3)}Q${f(p.x + L * 0.32)} ${f(p.y + L * 0.5)} ${f(p.x - L * 0.12)} ${f(p.y + L)}`;
-      return tube(k, d, w) + `<path d="M${f(p.x + 0.8)} ${f(p.y + 3 + L * 0.15)}Q${f(p.x + L * 0.32 + 0.8)} ${f(p.y + L * 0.5)} ${f(p.x - L * 0.12 + 0.8)} ${f(p.y + L * 0.85)}" fill="none" stroke="${k.bone2}" stroke-width="${f(w * 0.3)}" stroke-linecap="round"/>`;
+      const P0 = [p.x, p.y + 3], P1 = [p.x + L * 0.32, p.y + L * 0.5], P2 = [p.x - L * 0.12, p.y + L];
+      const d = `M${f(P0[0])} ${f(P0[1])}Q${f(P1[0])} ${f(P1[1])} ${f(P2[0])} ${f(P2[1])}`;
+      let sh = "";
+      for (let j = 0; j <= 10; j++) {
+        const t = 0.14 + (0.72 * j) / 10, u = 1 - t;
+        const x0 = u * u * P0[0] + 2 * u * t * P1[0] + t * t * P2[0], y0 = u * u * P0[1] + 2 * u * t * P1[1] + t * t * P2[1];
+        const dx = 2 * u * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]), dy = 2 * u * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]), l = Math.hypot(dx, dy) || 1;
+        let nx = -dy / l, ny = dx / l; if (nx > 0) { nx = -nx; ny = -ny; }   // the rib's back (left) edge
+        sh += (j ? "L" : "M") + f(x0 + nx * w * 0.2) + " " + f(y0 + ny * w * 0.2);
+      }
+      return tube(k, d, w) + `<path d="${sh}" fill="none" stroke="${k.bone2}" stroke-width="${f(w * 0.28)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     }).join("");
   }
   // a leg: thigh, shin and foot, with a little toe bump
@@ -121,10 +131,11 @@ window.FOSSIL_ART = (() => {
   // ---------- the five dinosaurs, facing right, in a 240 x 130 space (ground at about y 126) ----------
   // parts: drawn in this order. pieces: which parts each find holds, and its own box.
   const ANKY_SKULL = skullOf((k) => teeth(k, 182, 71.4, 200, 70.8, 2, -1) + shape(k, "M176 71L204 70C206 74 202 79 196 80C186 81 178 78 176 71Z") + shadeLine(k, "M182 76Q192 78.4 200 75.4", 2),
-          (k) => shape(k, "M170 56C176 50 194 50 202 56C208 60 210 66 206 70L176 71C168 68 166 60 170 56Z") +
+          (k) => shape(k, "M171 52L161.4 46.4Q164.4 52 166 58Z") + shape(k, "M171 63L158.6 73.4Q166 72.4 174 70Z") + shadeLine(k, "M164 49L169 53", 1) +
+            shape(k, "M170 56C176 50 194 50 202 56C208 60 210 66 206 70L176 71C168 68 166 60 170 56Z") +
             [[176, 55], [186, 53], [196, 55]].map(([x, y]) => `<path d="M${x} ${y - 2.6}L${x + 3} ${y}L${x} ${y + 2.6}L${x - 3} ${y}Z" fill="${k.plate}" stroke="${k.O}" stroke-width="1.1" stroke-linejoin="round"/>`).join("") +
-            shadeLine(k, "M173 66Q188 69.4 204 67.6") + shape(k, "M172 56L166 50L176 52Z") + shape(k, "M200 56L206 50L203 59Z") + socket(k, 186, 62.6, 3.8, 4.6) + hole(k, 203, 64.6, 1.8, 1.4), 177, 71);
-  const ORDER = ["legFar", "foreFar", "tailPlates", "spikes", "tail", "club", "plates", "spine", "ribs", "armour", "pelvis", "arm", "legNear", "foreNear", "neck", "frill", "skull"];
+            shadeLine(k, "M173 66Q188 69.4 204 67.6") + socket(k, 186, 62.6, 3.8, 4.6) + hole(k, 203, 64.6, 1.8, 1.4), 177, 71);
+  const ORDER = ["legFar", "foreFar", "tailPlates", "spikes", "tail", "club", "plates", "spine", "ribs", "armour", "flank", "pelvis", "arm", "legNear", "foreNear", "neck", "frill", "skull"];
   const DINO = {
     trex: {
       parts: {
@@ -227,22 +238,40 @@ window.FOSSIL_ART = (() => {
       // low and wide: short sturdy legs, the armour hugging a flat back, the club tail held low
       parts: {
         tail: (k) => chain(k, [[22, 102], [46, 99], [70, 94], [92, 88]], 9, 3.4, 8, 0.3),
-        club: (k) => shape(k, "M22 100C20 94 14 92 10 95C5 93 1 97 2 101C1 105 5 109 10 107C14 110 20 108 22 102Z") + shadeLine(k, "M5 105Q10 108 15 106", 2.2) + suture(k, "M10.4 95.6Q12.4 101 10.4 106.6"),
+        // the tail club: two big bony lobes either side of the tail's end, knobbly, held low
+        club: (k) => shape(k, "M25 103C25 96.6 18.6 94.6 12 95.4C5.6 95.6 1.6 98 1.8 101.4L4.6 103L1.8 104.6C1.6 108.2 5.6 110.4 12 110.6C18.6 111.4 25 109.4 25 103Z") +
+          shadeLine(k, "M5.4 108.2Q12 110.4 20 108.8", 2.2) + suture(k, "M21.6 99Q18 103 21.6 107") +
+          [[10, 99.4, 1.4], [10, 106.6, 1.4], [17, 98.6, 1.2], [17, 107.4, 1.2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${k.bone2}"/>`).join("") +
+          `<circle cx="25.6" cy="103" r="2.4" fill="${k.bone}" stroke="${k.O}" stroke-width="${LW}"/>`,
         spine: (k) => chain(k, [[92, 88], [126, 82], [162, 88]], 7, 9, 9, 0.3),
         ribs: (k) => ribs(k, [[92, 88], [126, 82], [162, 88]], [102, 112, 122, 132, 142, 152], [7, 9, 10, 10, 9, 7], 3),
-        armour: (k) => shape(k, "M80 97C81 77 101 66 126 66C151 66 169 76 172 95C152 91 100 91 80 97Z", k.plate) +
-          shadeLine(k, "M86 92Q126 85 166 91", 2.6) + shape(k, "M84 94L75 100L85 99Z", k.plate) + shape(k, "M168 92L177 97L167 97Z", k.plate) +
-          [[96, 82], [111, 74.4], [126, 71.6], [141, 74.4], [156, 82], [103, 88], [118, 82], [134, 82], [149, 88]].map(([x, y]) =>
-            `<path d="M${x} ${y - 3.6}L${x + 4.2} ${y}L${x} ${y + 3.2}L${x - 4.2} ${y}Z" fill="${k.bone}" stroke="${k.O}" stroke-width="1.2" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r=".9" fill="${k.bone2}"/>`).join(""),
+        // the armour: a low shell of bony plates (osteoderms): bands of keeled ovals across the back, big ones on the
+        // crest and smaller ones down the flanks, a row of flank spikes along the lower edge and big shoulder spikes
+        armour: (k) => {
+          const oval = (x, y, rx, ry, rot) => { const d = `M${f(x - rx)} ${y}Q${f(x - rx * 0.5)} ${f(y - ry * 1.3)} ${x} ${f(y - ry * 1.1)}Q${f(x + rx * 0.5)} ${f(y - ry * 1.3)} ${f(x + rx)} ${y}Q${f(x + rx * 0.5)} ${f(y + ry * 1.25)} ${x} ${f(y + ry * 1.05)}Q${f(x - rx * 0.5)} ${f(y + ry * 1.25)} ${f(x - rx)} ${y}Z`;
+            return `<g transform="rotate(${rot} ${x} ${y})">${shape(k, d, k.ghost ? k.bone : "#f4e4c3")}${shadeLine(k, `M${f(x - rx * 0.62)} ${y}L${f(x + rx * 0.62)} ${y}`, 1.2)}</g>`; };
+          const shell = shape(k, "M80 97C81 77 101 66 126 66C151 66 169 76 172 95C152 91 100 91 80 97Z", k.plate) + shadeLine(k, "M84 93.6Q126 86.4 168 92.4", 2.6);
+          const crest = [[96, 80.6, 4.8, 3.4, -32], [108, 74, 5.4, 3.8, -18], [121, 70.6, 5.6, 3.9, -6], [134, 70.4, 5.6, 3.9, 5], [147, 72.8, 5.4, 3.8, 16], [158, 78.4, 4.8, 3.4, 30]];
+          const mid = [[90, 89.4, 3.6, 2.7, -30], [101, 84, 4.2, 3, -20], [113, 80.4, 4.4, 3.1, -8], [126, 79.2, 4.6, 3.1, 0], [139, 79.8, 4.4, 3.1, 8], [151, 82.4, 4.2, 3, 18], [162, 87.4, 3.6, 2.7, 28]];
+          const low = [[106, 88.2, 3, 2.1, -6], [117, 86.6, 3.2, 2.2, -3], [128, 86.2, 3.2, 2.2, 0], [139, 86.6, 3.2, 2.2, 3], [150, 88, 3, 2.1, 7]];
+          return shell + [...low, ...mid, ...crest].map((o) => oval(...o)).join("");
+        },
+        // flank spikes: a row of triangles sticking out sideways and back from the shell's lower edge, smaller toward
+        // the tail (drawn over the legs' tops, the way the real spikes overhang them); the roots tuck under the shell edge
+        // flank spikes: a row of cream triangles along the shell's lower edge, pointing back and down, smaller toward
+        // the tail; the legs stand in front of them
+        flank: (k) => [[170, 93.6, 7.4], [157, 92, 7], [143, 91.3, 6.6], [130, 91.2, 6.2], [117, 91.5, 5.8], [104, 92.3, 5.4]].map(([x, y, h]) =>
+          shape(k, `M${f(x + h * 0.8)} ${f(y - 0.4)}L${f(x - h * 1.25)} ${f(y + h * 0.95)}L${f(x - h * 0.8)} ${f(y - 0.4)}Z`, k.plate)).join("") +
+          shape(k, "M84 93L72 95.4L83.6 97.4Z", k.plate) + shape(k, "M168 90.6L180 87L171 95Z", k.plate),
         pelvis: (k) => "",
-        legFar: (k) => column(k, 112, 94, 12, true),
-        legNear: (k) => column(k, 100, 95, 12),
-        foreFar: (k) => column(k, 160, 94, 11, true),
-        foreNear: (k) => column(k, 148, 95, 11),
+        legFar: (k) => column(k, 112, 94, 10.2, true),
+        legNear: (k) => column(k, 100, 95, 10.2),
+        foreFar: (k) => column(k, 160, 94, 9.4, true),
+        foreNear: (k) => column(k, 148, 95, 9.4),
         neck: (k) => chain(k, [[164, 90], [174, 93]], 2, 8, 8, 0.3),
         skull: (k) => `<g transform="translate(2 24)">${ANKY_SKULL(k)}</g>`,
       },
-      pieces: { skull: { parts: ["neck", "skull"], box: [162, 64, 54, 46] }, body: { parts: ["legFar", "foreFar", "spine", "ribs", "armour", "legNear", "foreNear"], box: [76, 58, 102, 68] },
+      pieces: { skull: { parts: ["neck", "skull"], box: [162, 64, 54, 46] }, body: { parts: ["legFar", "foreFar", "spine", "ribs", "armour", "legNear", "foreNear", "flank"], box: [76, 58, 102, 68] },
         tail: { parts: ["tail", "club"], box: [0, 82, 100, 38] } },
     },
     brachio: {
@@ -271,7 +300,7 @@ window.FOSSIL_ART = (() => {
   const splitId = (id) => { const i = id.indexOf("-"); return [id.slice(0, i), id.slice(i + 1)]; };
   // Bone texture. The drawing is copied into a mask (bone white; outlines, holes and soft-outline parts black), and a
   // repeating tile of flat pits, worn nicks and grain dashes is laid through it, so the texture sits only on real bone.
-  const DARK = new Set([O, "#b88a64", "#94664a", "#5a3e2a", GHOST.O, GHOST.bone, GHOST.bone2, GHOST.far, "#f2e9d8", "#d2b582"]);
+  const DARK = new Set(["#f4e4c3", O, "#b88a64", "#94664a", "#5a3e2a", GHOST.O, GHOST.bone, GHOST.bone2, GHOST.far, "#f2e9d8", "#d2b582"]);
   function textured(svg, box) {
     if (!/fill="#f5e7c8"|stroke="#f5e7c8"|fill="#e9d6ae"|stroke="#e9d6ae"/.test(svg)) return svg;   // nothing solid to texture
     const n = ++uid, m = "fdm" + n, p = "fdp" + n;
@@ -368,8 +397,12 @@ window.FOSSIL_ART = (() => {
   }
 
   // ---------- every other find ----------
-  const BOOT_SHAFT = "M9.6 5.4Q12.6 3.6 15.2 6.2Q17.4 9 19.6 6.2Q22.4 3.4 25.6 5L24.4 13.6Q23.8 18.6 25.2 22.4H10.6Q11.8 17.6 10.8 12.6Z";
-  const BOOT_FOOT = "M10.6 21.6H25.2C28.4 22.6 32.2 24.4 35.6 26.2C38.2 27.4 39.8 28 39.6 29.6C37.4 31.2 33.6 32.2 29.4 32.6H10.2Z";
+  // the cowboy boot, side on, toe to the right, standing on a level floor at y 39: a tall shaft with a scalloped top,
+  // the foot (vamp) curving down to a snip toe that rests on the floor, an arched shank, and an underslung riding heel
+  const BOOT_SHAFT = "M8 3.2Q11.6 3 14.4 6.2Q17.2 3 21 2.8L20.6 12Q20.4 17 21.2 20.6L8 27Q8.8 20 8 12Z";
+  const BOOT_FOOT = "M8 25.6Q14.6 24.6 21.2 20.2Q21.4 25.6 26.4 27.6C29.8 29 33 30.8 35.4 32.6L36.4 33L36.4 35.2C34.8 36.4 33.2 36.8 31.4 36.8H23.6C21.4 36.8 19.6 35.8 17.2 34.8H8C7 32 7 29 8 25.6Z";
+  const BOOT_SOLE = "M17 34.4C19.4 35.6 21.4 36.8 23.6 36.8H31.4C33.2 36.8 35 36.4 36 35.2C36.8 36.8 35.2 38.4 32.4 38.4H23.4C21 38.4 19 37.2 17 36Z";
+  const BOOT_HEEL = "M7.8 34.4H17.8L15 38.4H10.2Z";
   const NUGGET = "M2.6 12.4C2 9.6 3 7.6 4.8 6.6C5.6 4.2 8 3 10.2 3.6C12.4 2.4 15.6 3.4 16.6 5.8C18.4 7.4 18.4 10.4 17.2 12C17.4 14.8 15 17 12.4 16.6C10 17.8 6.6 17.4 5.4 15.6C3.8 15.2 2.8 14 2.6 12.4Z";
   const PAWN = { base: "M1.4 32.4C1.4 30.6 2.6 29.8 4.2 29.8H15.8C17.4 29.8 18.6 30.6 18.6 32.4V37.2H1.4Z", plinth: "M3.4 29.8C3.4 28 4.8 26.8 6.6 26.8H13.4C15.2 26.8 16.6 28 16.6 29.8Z",
     body: "M6.8 16H13.2C13.2 20.8 14.2 24 16 26.8H4C5.8 24 6.8 20.8 6.8 16Z", collar: "M3.6 15.6C3.6 13.8 4.8 12.8 6.6 12.8H13.4C15.2 12.8 16.4 13.8 16.4 15.6C16.4 16.8 15.6 17.4 14.4 17.4H5.6C4.4 17.4 3.6 16.8 3.6 15.6Z", head: circ(10, 8.2, 5.4) };
@@ -469,17 +502,28 @@ window.FOSSIL_ART = (() => {
         [[9.6, 15], [9.2, 21.6], [11.6, 27], [30.4, 15], [30.8, 21.6], [28.4, 27]].map(([x, y]) => `<rect x="${x - 0.9}" y="${y - 1.3}" width="1.8" height="2.6" rx=".5" fill="${O}"/>`).join("") +
         `<path d="M9.2 7.2H12.8M27.2 7.2H30.8" ${ink(O, 2.4)}/><circle cx="25.4" cy="31" r="1.2" fill="#b0714a"/><circle cx="13" cy="25" r=".8" fill="#b0714a"/><circle cx="31" cy="12" r=".9" fill="#b0714a"/>`;
     } },
-    // a little cowboy boot: tan tooled shaft with a scalloped top, brown foot with a pointed toe, underslung heel
+    // the cowboy boot: tan shaft with flame-and-scroll stitch rows and a contrast inlay along the scalloped top, pull
+    // straps, a chocolate foot with a stitched toe cap and heel counter, a welt line, a stacked riding heel, a bit of dust
     boot: { box: [0, 0, 40, 40], draw: () => {
-      const tab = (d) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#b9773f" stroke-width="1.3" stroke-linecap="round"/>`;
-      return tab("M11 6C10 1.6 13.6 1 14 5") + tab("M22 5.6C22.6 1.4 26 1.8 25 5.6") +
-        solid(BOOT_SHAFT, "#dc9c5e", `<path d="M21.8 3H27V24H23.6Q22.6 18 23 13Z" fill="#c7864c"/>` +
-          `<path d="M13 11.2Q16.6 9 18 12.2Q19.4 15.6 22.4 13.8" ${ink("#f7dcb2", 1.3)}/><path d="M13.4 17Q17 14.8 21.8 17.8" ${ink("#f7dcb2", 1.3)}/>` +
-          `<path d="M17 19.2Q18 17.8 19.4 19.2Q18 20.6 17 19.2Z" fill="#f7dcb2"/><path d="M11.4 8Q13 6.6 14.4 7.6" ${ink("#efc48e", 1)}/>`) +
-        solid(BOOT_FOOT, "#9c5a32", `<path d="M10 28.4H41V34H10Z" fill="#844826"/><path d="M25 23.6Q31 25.6 36.4 27.6" ${ink("#c98654", 1.1)}/>` +
-          `<path d="M26.6 24.6Q29.6 27 28.6 30M30.6 25.8Q33.4 28 32.4 30.6" ${ink("#c98654", 0.9)}/><path d="M12.6 23.6H22.6" ${ink("#b96e40", 1)}/>`) +
-        solid("M10.2 32.6H29.4C33.6 32.2 37.4 31.2 39.6 29.6C39.8 31.2 38 32.8 33.4 33.8L19 34.6Z", "#5f3519", "", 1.2) +
-        solid("M10.2 32.6H18.8L17.4 38.4H13.4Z", "#5f3519", `<path d="M12 34.4H17.4" ${ink("#7f4a28", 0.9)}/>`, 1.3);
+      const strap = (d) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#7a4424" stroke-width="1.4" stroke-linecap="round"/>`;
+      const stitch = (d, c, w = 0.75) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="1.2 .9"/>`;
+      const scroll = (m) => { const X = (x) => f(m ? 28.8 - (x - 1.4) : x - 1.4);   // mirrored about x 14.4   // one half of the stitch pattern, mirrored about x 16
+        return stitch(`M${X(10.4)} 21.4C${X(9.8)} 16 ${X(10.8)} 11.6 ${X(13.2)} 10.4C${X(14.8)} 9.6 ${X(15.6)} 11 ${X(14.6)} 11.8C${X(13.8)} 12.4 ${X(13)} 11.6 ${X(13.6)} 11`, "#fff1d6") +
+          stitch(`M${X(12.4)} 21.4C${X(12.2)} 17.6 ${X(12.8)} 15 ${X(14.4)} 13.8`, "#2f8a8a");
+      };
+      return strap("M9 5.2C8.8 2.6 11 2.4 11 5") + strap("M17.6 5C17.6 2.4 19.8 2.6 19.6 5.2") +
+        solid(BOOT_SHAFT, "#d99a5b", `<path d="M18.8 0H26V28H19.6Q19.6 20 19.4 12Z" fill="#c4844a"/>` +
+          `<path d="M8 3.2Q11.6 3 14.4 6.2Q17.2 3 21 2.8" fill="none" stroke="#9c5a32" stroke-width="3.2"/>` + stitch("M8.4 5.2Q11.8 5 14.4 8.8Q17 5 20.6 4.8", "#fff1d6", 0.6) +
+          stitch("M10.4 10.6Q14.4 13.2 18.4 10.6", "#2f8a8a", 0.7) + scroll(false) + scroll(true) +
+          `<path d="M14.4 21Q13 18.4 14.4 16.2Q15.8 18.4 14.4 21Z" fill="#2f8a8a"/><path d="M9.2 9Q10.2 7.8 11.4 8.2" ${ink("#efbf86", 1)}/>`) +
+        solid(BOOT_FOOT, "#8a4a26", `<path d="M5 33H41V38H5Z" fill="#743c1e"/>` +
+          `<path d="M28.6 27.4Q26.8 32 27.6 37H40V27.4Z" fill="#7a3f1f"/>` + stitch("M27.6 28.4Q26 32.2 26.6 36.2", "#e8b783", 0.65) +
+          `<path d="M4 25Q11.4 26.2 13 35H4Z" fill="#7a3f1f"/>` + stitch("M8 26.8Q11.2 28 11.8 34.2", "#e8b783", 0.65) +
+          `<path d="M22.4 25.4Q26.4 28.4 31 30" ${ink("#ad6a3e", 1.2)}/>` + stitch("M15 29Q18.6 27.4 22.4 28.8", "#e8b783", 0.6)) +
+        `<path d="M8 25.6Q14.6 24.6 21.2 20.2" ${ink(O, 1.1)}/>` +
+        solid(BOOT_SOLE, "#4f2c16", `<path d="M17 35.2C19.4 36.4 21.6 37.4 23.6 37.4H31.6C33.6 37.4 35.2 37 36.2 36.2" ${ink("#d9a46c", 0.55)}/>`, 1.2) +
+        solid(BOOT_HEEL, "#5c3319", `<path d="M7 37H18V40H7Z" fill="#3e220f"/><path d="M8.6 35.6H17M9.2 36.4H16.4" ${ink("#7a4a28", 0.55)}/>`, 1.3) +
+        `<ellipse cx="29.4" cy="34.2" rx="2" ry=".75" fill="#c79a6c"/><circle cx="11" cy="31" r=".6" fill="#c79a6c"/><circle cx="24.6" cy="34.6" r=".5" fill="#c79a6c"/>`;
     } },
     golfball: { box: [0, 0, 20, 20], draw: () => {
       const ball = circ(10, 10.4, 7.4);
@@ -581,6 +625,16 @@ window.FOSSIL_ART = (() => {
       s += `<svg x="${q.x * 20 + 1}" y="${q.y * 20 + 1}" width="${q.w * 20 - 2}" height="${q.h * 20 - 2}" viewBox="${b.join(" ")}" overflow="visible" class="wf" data-f="${i}">${inner(q.id)}</svg>`;
     });
     s += `</g>`;
+    // a little glint on each dug-down square that sits over a find not yet fully out, so a partly uncovered find reads
+    // as "something's here, keep digging" (only squares already dug show one; nothing is given away under the rock)
+    w.finds.forEach((q, i) => {
+      if (o.hideFinds && o.hideFinds.includes(i)) return;
+      const cells = [];
+      for (let j = 0; j < q.h; j++) for (let k = 0; k < q.w; k++) cells.push([q.x + k, q.y + j]);
+      const open = cells.filter(([x, y]) => w.hp[y * w.cols + x] <= 0);
+      if (!open.length || open.length === cells.length) return;
+      open.forEach(([x, y]) => { s += star4(x * 20 + 14.6, y * 20 + 5.6, 3.9, "#fff6dc"); });
+    });
     for (let y = 0; y < w.rows; y++) for (let x = 0; x < w.cols; x++) {
       const c = y * w.cols + x, hp = w.hp[c];
       if (hp > 0) s += cellRock(pal, Math.min(3, hp), w.hard[c], c, x, y);
