@@ -1178,16 +1178,16 @@ window.SNOWY = (() => {
   }
   // the snow by the road: soft drifts (a sunny crest, a blue shadow on the lee side) rolling along both sides, a sled's
   // twin runner tracks curving through, a trail of footprints wandering beside the road, glints twinkling in the snow
-  const DRIFTS = [[2.3, 0.5, 0.045, 0, 0.5], [4.6, 1.1, 0.028, 2, 0.9], [8, 1.8, 0.02, 4, 1.4]], DRIFTC = ["rgba(160,168,232,.42)", "rgba(132,140,214,.4)", "#ffffff"];
+  const DRIFTS = [[2.3, 0.5, 0.045, 0, 0.5], [4.6, 1.1, 0.028, 2, 0.9], [8, 1.8, 0.02, 4, 1.4]], DRIFTC = ["rgba(160,168,232,.42)", "rgba(132,140,214,.4)", "#ffffff"], DRIFTO = [0.4, 0.12, -0.1], DRIFTH = [0.4, 0.12, 0.12];
   function snowBits(g, s, x1, y1, w1, x2, y2, w2, W) {
     const i = s.i, dy = y1 - y2; if (dy < 0.45) return;
     // (each colour is one path for all the drifts both sides: three fills a piece)
     const D = DRIFTS, n = w1 > W * 0.03 ? 3 : dy > 0.8 ? 2 : 1;
     for (let c = 0; c < 3; c++) {
       g.beginPath();
-      for (const sd of [-1, 1]) for (let d = 0; d < n; d++) {
-        const [b0, amp, f, ph, wid] = D[d], ua = b0 + amp * Math.sin(i * f + ph + sd * 1.7), ub = b0 + amp * Math.sin((i + 1) * f + ph + sd * 1.7);
-        const o = wid * [0.4, 0.12, -0.1][c], hw = wid * [0.4, 0.12, 0.12][c];
+      for (let si = 0; si < 2; si++) for (let d = 0; d < n; d++) {   // (no little arrays each frame: the heat pass, 2026-12-27)
+        const sd = si ? 1 : -1, Dd = D[d], b0 = Dd[0], amp = Dd[1], f = Dd[2], ph = Dd[3], wid = Dd[4], ua = b0 + amp * Math.sin(i * f + ph + sd * 1.7), ub = b0 + amp * Math.sin((i + 1) * f + ph + sd * 1.7);
+        const o = wid * DRIFTO[c], hw = wid * DRIFTH[c];
         g.moveTo(x1 + sd * w1 * (ua + o - hw), y1); g.lineTo(x1 + sd * w1 * (ua + o + hw), y1); g.lineTo(x2 + sd * w2 * (ub + o + hw), y2); g.lineTo(x2 + sd * w2 * (ub + o - hw), y2); g.closePath();
       }
       g.fillStyle = DRIFTC[c]; g.fill();   // the lee side's soft blue shadow, its deeper edge, the sunny crest

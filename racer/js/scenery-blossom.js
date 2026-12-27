@@ -1381,6 +1381,12 @@ window.BLOSSOM = (() => {
   const wetAt = (s, u) => { const w = u > 0 ? s.watR : s.watL; return w && Math.abs(u) > w[0] - 0.2; };
   // the grass: clover and moss patches (two-tone), petal drifts with a deeper pink under-edge, little white and gold
   // flowers, tufts; a stepping-stone path wandering along one side; on the gravel: raked lines and moss-edged stones
+  function groundPlan(s, i, grass) {
+    const nP = grass ? 3 : 1, P = [], D = [];
+    for (let k = 0; k < nP; k++) { if (hsh(i, k) < (grass ? 0.55 : 0.75)) continue; const sd = hsh(i, k + 7) < 0.5 ? -1 : 1, u = sd * (1.3 + hsh(i, k + 3) * 5.5); if (!wetAt(s, u)) P.push([u, hsh(i, k + 11), 0.16 + hsh(i, k + 5) * 0.3]); }
+    for (let k = 0; k < 2; k++) { if (hsh(i, k + 20) < 0.62) continue; const sd = hsh(i, k + 21) < 0.5 ? -1 : 1, u = sd * (1.24 + Math.pow(hsh(i, k + 22), 2) * 4.2); if (!wetAt(s, u)) D.push([u, hsh(i, k + 23), 0.12 + hsh(i, k + 24) * 0.22]); }
+    return { grass, P, D };
+  }
   function groundBits(g, s, x1, y1, w1, x2, y2, w2, W, z) {
     const dy = y1 - y2, i = s.i;
     if (dy < 0.35 || w1 < 6) return;
@@ -1390,15 +1396,15 @@ window.BLOSSOM = (() => {
       for (const a of [1.46, 1.76, 2.06, 2.36, 2.66]) pair(g, x1, y1, w1, x2, y2, w2, a, a + 0.02, "rgba(160,130,95,.16)");
     }
     // moss and clover patches: a darker under-colour, a lighter top
-    const nP = grass ? 3 : 1, P = [];
-    for (let k = 0; k < nP; k++) { if (hsh(i, k) < (grass ? 0.55 : 0.75)) continue; const sd = hsh(i, k + 7) < 0.5 ? -1 : 1, u = sd * (1.3 + hsh(i, k + 3) * 5.5); if (!wetAt(s, u)) P.push([u, hsh(i, k + 11), 0.16 + hsh(i, k + 5) * 0.3]); }
+    // (the patches' and drifts' places, once per road piece and ground: the heat pass, 2026-12-27)
+    let pl = s._bg; if (!pl || pl.grass !== grass) pl = s._bg = groundPlan(s, i, grass);
+    const P = pl.P;
     if (P.length) {
       g.beginPath(); for (const [u, pc, r] of P) flat(g, x1, y1, w1, x2, y2, w2, u, pc, r); g.fillStyle = grass ? "#acd889" : "#cfd8a8"; g.fill();
       g.beginPath(); for (const [u, pc, r] of P) flat(g, x1, y1, w1, x2, y2, w2, u - r * 0.15, pc + 0.1, r * 0.62); g.fillStyle = grass ? "#d4efb0" : "#b6d38f"; g.fill();
     }
     // petal drifts: a heap of pink with its shaded under-edge (the depth), mostly near the verge and round the trees
-    const D = [];
-    for (let k = 0; k < 2; k++) { if (hsh(i, k + 20) < 0.62) continue; const sd = hsh(i, k + 21) < 0.5 ? -1 : 1, u = sd * (1.24 + Math.pow(hsh(i, k + 22), 2) * 4.2); if (!wetAt(s, u)) D.push([u, hsh(i, k + 23), 0.12 + hsh(i, k + 24) * 0.22]); }
+    const D = pl.D;
     if (D.length) {
       g.beginPath(); for (const [u, pc, r] of D) flat(g, x1, y1, w1, x2, y2, w2, u, pc - 0.12, r * 1.05); g.fillStyle = "#e898b2"; g.fill();
       g.beginPath(); for (const [u, pc, r] of D) flat(g, x1, y1, w1, x2, y2, w2, u, pc, r); g.fillStyle = "#ffc3d5"; g.fill();

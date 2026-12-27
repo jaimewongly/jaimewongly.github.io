@@ -26,6 +26,24 @@ window.SCENE = (() => {
     for (let p = 0; p < 5; p++) { const a = p * Math.PI * 0.4 - Math.PI / 2; circ(g, x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9, r * 0.75); fs(g, col, Math.max(1.5, r * 0.32)); }
     circ(g, x, y, r * 0.5); fs(g, YEL, Math.max(1.2, r * 0.25));
   }
+  // the same blossom as a little ready-made picture, for the ones drawn on the road's hedges every frame (12 path fills
+  // and strokes each, made once instead: the heat pass, 2026-12-27). One picture per colour and size step (finer steps
+  // for the small ones, whose outline is a fixed width), drawn at twice the size and scaled to fit; at most 160 kept.
+  const BLOS = new Map(), BLOS_S = 2;
+  function blossomPic(g, x, y, r, col) {
+    const rb = r < 6 ? Math.max(0.5, Math.round(r * 4) / 4) : 6 * Math.pow(1.05, Math.round(Math.log(r / 6) / Math.log(1.05)));
+    let m = BLOS.get(col); if (!m) BLOS.set(col, m = new Map());
+    let c = m.get(rb);
+    if (!c) {
+      let n = 0; for (const v of BLOS.values()) n += v.size; if (n > 160) { BLOS.clear(); BLOS.set(col, m = new Map()); }
+      const h = Math.ceil(rb * 1.65 + Math.max(1.5, rb * 0.32) / 2 + 2), sz = h * 2 * BLOS_S;
+      c = document.createElement("canvas"); c.width = c.height = sz; c.h = h;
+      const cg = c.getContext("2d"); cg.scale(BLOS_S, BLOS_S); blossom(cg, h, h, rb, col);
+      m.set(rb, c);
+    }
+    const k = r / rb, hk = c.h * k;
+    g.drawImage(c, x - hk, y - hk, hk * 2, hk * 2);
+  }
 
   // ---------- roadside art ----------
   function blossomHedge(kind) {   // the hedge, now dotted with blossoms
@@ -377,14 +395,15 @@ window.SCENE = (() => {
     return { path: s.path, P: pick(3, 0, 5, 0.25, 0.6, 0.55), Q: pick(2, 10, 5, 0.2, 0.45, 0.4), C: pick(4, 20, 4.5, 0.05, 0.08, 0.6),
       F0: F.filter((_, k) => k % 3 === 0), F1: F.filter((_, k) => k % 3 === 1), F2: F.filter((_, k) => k % 3 === 2) };
   }
+  // (one patch list in one colour: a plain function, not a closure made every call: the heat pass, 2026-12-27)
+  function blob(g, L, du, dpc, kr, col, x1, y1, w1, x2, y2, w2) { if (!L.length) return; g.beginPath(); for (let n = 0; n < L.length; n++) { const b = L[n], r = b[2]; flat(g, x1, y1, w1, x2, y2, w2, b[0] + du * r, b[1] + dpc, r * kr); } g.fillStyle = col; g.fill(); }
   function meadow(g, s, x1, y1, w1, x2, y2, w2, W) {
     const dy = y1 - y2; if (dy < 0.35 || w1 < 6) return;
     let m = s.mdw; if (!m || m.path !== s.path) m = s.mdw = meadowPlan(s);
-    const blob = (L, du, dpc, kr, col) => { if (!L.length) return; g.beginPath(); for (let n = 0; n < L.length; n++) { const b = L[n], r = b[2]; flat(g, x1, y1, w1, x2, y2, w2, b[0] + du * r, b[1] + dpc, r * kr); } g.fillStyle = col; g.fill(); };
-    const P = m.P; blob(P, 0, 0, 1, "#86c65a"); blob(P, -0.12, 0.08, 0.62, "#b4e486");
-    const Q = m.Q; blob(Q, 0, 0, 1, "#c4e98e"); blob(Q, 0.1, 0.1, 0.5, "#d9f2a4");
-    if (w1 > 26) { const C = m.C; blob(C, 0, 0, 1, "#6fb54f"); blob(C, -0.6, 0.05, 0.7, "#6fb54f"); blob(C, 0.6, 0.05, 0.7, "#79bf58"); }
-    if (w1 > 40) { blob(m.F0, 0, 0, 1, CREAM); blob(m.F1, 0, 0, 1, "#ffd45e"); blob(m.F2, 0, 0, 1, "#ff9fb2"); }
+    const P = m.P; blob(g, P, 0, 0, 1, "#86c65a", x1, y1, w1, x2, y2, w2); blob(g, P, -0.12, 0.08, 0.62, "#b4e486", x1, y1, w1, x2, y2, w2);
+    const Q = m.Q; blob(g, Q, 0, 0, 1, "#c4e98e", x1, y1, w1, x2, y2, w2); blob(g, Q, 0.1, 0.1, 0.5, "#d9f2a4", x1, y1, w1, x2, y2, w2);
+    if (w1 > 26) { const C = m.C; blob(g, C, 0, 0, 1, "#6fb54f", x1, y1, w1, x2, y2, w2); blob(g, C, -0.6, 0.05, 0.7, "#6fb54f", x1, y1, w1, x2, y2, w2); blob(g, C, 0.6, 0.05, 0.7, "#79bf58", x1, y1, w1, x2, y2, w2); }
+    if (w1 > 40) { blob(g, m.F0, 0, 0, 1, CREAM, x1, y1, w1, x2, y2, w2); blob(g, m.F1, 0, 0, 1, "#ffd45e", x1, y1, w1, x2, y2, w2); blob(g, m.F2, 0, 0, 1, "#ff9fb2", x1, y1, w1, x2, y2, w2); }
   }
   function streamBand(g, s, x1, y1, x2, y2, W) {   // the stream across the meadow: rolling ripples and a glint
     const wv = Math.floor(s.i / 2 + performance.now() / 1000 * 2.4) % 2;
@@ -501,6 +520,8 @@ window.SCENE = (() => {
   // clock: a gold-rimmed face drawn live, showing the real time, the second hand ticking round.
   // pennant: three baked frames of a little flag on a pole, so it flaps. birds: tiny far-off birds as flapping specks.
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const wcol = (c, vi) => (Array.isArray(c) ? c[vi % c.length] : c);
+  const WS = { x1: 0, y1: 0, u1: 0, x2: 0, y2: 0, u2: 0 };
   const KIT = {
     fade(sp) {
       const R = window.__racer, me = R && R.player && R.player(); if (!me || sp.seg == null) return 1;
@@ -576,7 +597,6 @@ window.SCENE = (() => {
       if (sp._seg == null) return true;
       const s = T.segs[sp._seg], P = s.p1.screen, sc = P.scale; if (!sc || s.p1.camera.z <= 0) return true;
       const u = ww / st.W, rw = R.K.roadW, x1 = P.x + u * sp.x * rw, y1 = P.y, O = st.O || "#7a4e32";
-      const hi = (c, f) => st.h - (c && c[3] ? c[3] * Math.sin(Math.PI * f) : 0);
       const cl = clip != null && clip < y1 + 2;
       if (cl) { g.save(); g.beginPath(); g.rect(-4000, -4000, 12000, 4000 + clip); g.clip(); }
       const q = sp._nx;
@@ -625,11 +645,17 @@ window.SCENE = (() => {
       const s = T.segs[sp._seg], P = s.p1.screen, sc = P.scale; if (!sc || s.p1.camera.z <= 0) return true;
       const side = sp.x < 0 ? -1 : 1, off = -side * (st.inset || 0), u1 = ww / st.W, rw = R.K.roadW, x1 = P.x + u1 * (sp.x * rw + off), y1 = P.y, O = st.O || INK;
       const cl = clip != null && clip < y1 + 2;
-      if (cl) { g.save(); g.beginPath(); g.rect(-4000, -4000, 12000, 4000 + clip); g.clip(); }
       const H = st.h, hi1 = H * u1, vi = sp._v || 0;
-      const col = (c) => (Array.isArray(c) ? c[vi % c.length] : c);
-      const face = col(st.face), top = col(st.top), dark = col(st.dark) || (face ? A.shade(face, -0.25) : null);
       const q = sp._nx;
+      if (cl) {   // all of it behind a hill (everything it draws, crests, piers and all, stands under 3 heights): nothing to draw
+        const hm = st.pic ? 1e9 : 3 * Math.max(H, st.pier ? st.pier.h : 0);
+        let up = y1 - hm * u1;
+        if (q) { const Q = T.segs[q._seg].p1.screen; if (Q.scale) up = Math.min(up, Q.y - hm * u1 * Q.scale / sc); }
+        const pq = sp._pp && T.segs[sp._pp._seg]; if (pq && pq.p1.screen.scale) up = Math.min(up, pq.p1.screen.y - hm * u1 * pq.p1.screen.scale / sc);
+        if (up >= clip + 1) return true;
+        g.save(); g.beginPath(); g.rect(-4000, -4000, 12000, 4000 + clip); g.clip();
+      }
+      const face = wcol(st.face, vi), top = wcol(st.top, vi), dark = wcol(st.dark, vi) || (face ? A.shade(face, -0.25) : null);
       if (q) {
         const n = T.segs[q._seg], Q = n.p1.screen, dz = n.p1.camera.z - s.p1.camera.z;
         if (Q.scale && dz > 0 && dz < 200 * 1.6 * (q._seg - sp._seg + (q._seg < sp._seg ? T.N : 0))) {
@@ -659,7 +685,9 @@ window.SCENE = (() => {
       return true;
     },
     // one stretch of wall from (x1, y1) (near, px per unit u1) to (x2, y2) (far, u2)
+    // (WS: the stretch's ends, for a world's tex or crown that works its points out itself, with no little arrays)
     wallStrip(g, st, sp, x1, y1, u1, x2, y2, u2, side, face, top, dark, O) {
+      WS.x1 = x1; WS.y1 = y1; WS.u1 = u1; WS.x2 = x2; WS.y2 = y2; WS.u2 = u2;
       const H = st.h, q = sp._nx || sp, h1 = H * u1 * (st.hf ? st.hf(sp) : 1), h2 = H * u2 * (st.hf ? st.hf(q) : 1), lw = Math.max(0.8, 5 * u1), d1 = st.d * u1 * side, d2 = st.d * u2 * side;
       const P = (t, hw) => [lerp(x1, x2, t), lerp(y1, y2, t) - hw * lerp(u1, u2, t)];
       // the top, seen from above: set back from the road's edge
@@ -706,7 +734,7 @@ window.SCENE = (() => {
         const hw = W * m[0].height / m[0].width, hpx = hw * us; if (hpx < 0.5) continue;
         const im = A.pick(m, W * Math.max(u1, u2) * (st.DPR || 2)), iw = im.width, ih = im.height;
         let fa = mod(wa / W, 1), fw = (tb - ta) * L / W; if (st.flip && sp.x > 0) fa = 1 - fa - fw;
-        if (st.crop) { const [c0, c1] = st.crop; fa = c0 + fa * (c1 - c0); fw *= c1 - c0; }   // (leave out the picture's own side outlines, so no card edges repeat along the wall)
+        if (st.crop) { const c0 = st.crop[0], c1 = st.crop[1]; fa = c0 + fa * (c1 - c0); fw *= c1 - c0; }   // (leave out the picture's own side outlines, so no card edges repeat along the wall)
         const sx0 = Math.max(0, Math.min(iw - 1, fa * iw)), sw = Math.max(0.5, Math.min(iw - sx0, fw * iw));
         const dx = Math.min(xa, xb), dw = Math.abs(xb - xa) + 0.7;
         g.drawImage(im, sx0, 0, sw, ih, dx, ya - hpx * (st.anchor || 1), dw, hpx);
@@ -1177,7 +1205,12 @@ window.SCENE = (() => {
   function ghDone(G) {
     G.pen = [G.pen0, G.pen1, G.pen2];
     GH = G;
-    const iv = setInterval(() => { if (ghNow() - ghUsed > 4000) { GH = null; clearInterval(iv); } }, 2000);
+    // (not while a garden race is still on, paused or with the app in the background: coming back to it, the first
+    // frame baked them all again, one long freeze. Let go once you're off the garden: the menus, or another world.)
+    const iv = setInterval(() => {
+      const R = window.__racer, st = R && R.state, on = R && R.T && R.T.theme === "garden" && (st === "race" || st === "count" || st === "finish" || st === "results");
+      if (ghNow() - ghUsed > 4000 && !on) { GH = null; clearInterval(iv); }
+    }, 2000);
     return GH;
   }
   function heroes() {
@@ -1207,43 +1240,71 @@ window.SCENE = (() => {
   // (r3-d2) the garden's hedges and stone walls as continuous runs along the road (KIT.wall), not pictures side by side
   const wh = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const HEDGEC = ["#73bd6c", "#81c574"], HEDGEF = [[PINK, CORAL], [YEL, CREAM]];
+  const STONEC = ["#efe3cf", "#e2d2b8", "#f5ead8", "#dccab0"];
+  // a wall stretch's stones: [ta, tb (along it), ha, hb (their bottom and top, in world units), colour], made once per piece
+  function stonePlan(seg, H) {
+    const out = [], gh = 0.035, gt = 0.03;
+    for (let r = 0; r < 3; r++) {
+      const h0 = H * (0.04 + r * 0.26), hA = h0 + H * 0.26, n = 3, off = (r % 2) * 0.5;
+      for (let k = -1; k < n; k++) {
+        let ta = (k + off + (wh(seg * 11 + r * 3 + k) - 0.5) * 0.3) / n, tb = (k + 1 + off + (wh(seg * 11 + r * 3 + k + 1) - 0.5) * 0.3) / n;
+        ta = Math.max(0, ta) + gt; tb = Math.min(1, tb) - gt; if (tb <= ta) continue;
+        out.push(ta, tb, h0 + H * gh, hA - H * gh, Math.floor(wh(seg * 7 + r * 5 + k) * 4));
+      }
+    }
+    return Float64Array.from(out);
+  }
   const GWALLS = {
     hedge: { kinds: ["ghedge0", "ghedge1"], W: 1180, h: 380, d: 200, style: "hedge", gap: 7, every: 0,
       face: HEDGEC.map((c) => shd(c, -0.06)), top: HEDGEC.map((c) => shd(c, 0.04)),
+      // (the heat pass, 2026-12-27: the same drawing, worked out with no little arrays or Path2Ds each frame, and the
+      // leafy arcs and the two highlights each go down as one path. WS holds the stretch's ends; px/py are P(t, hw).)
       crown(g, st, sp, P, x1, y1, u1, x2, y2, u2, side, h1, h2, d1, d2, O, lw) {   // the clipped scallops along the top
-        const c = HEDGEC[sp._v || 0], nb = 2, path = new Path2D(), rim = new Path2D();   // (outlined over the top only, so they merge into one edge)
-        for (let k = 0; k < nb; k++) { const t = (k + 0.25 + 0.5 * wh(sp._seg * 3 + k)) / nb, [x, y] = P(t, st.h), u = lerp(u1, u2, t), r = st.h * 0.3 * u * (0.9 + 0.2 * wh(sp._seg + k * 7));
-          path.moveTo(x + side * st.d * 0.4 * u + r, y); path.arc(x + side * st.d * 0.4 * u, y, r, 0, Math.PI * 2);
-          rim.moveTo(x + side * st.d * 0.4 * u - r, y); rim.arc(x + side * st.d * 0.4 * u, y, r, Math.PI, Math.PI * 2); }
-        g.strokeStyle = O; g.lineWidth = lw * 2; g.stroke(rim); g.fillStyle = c; g.fill(path);
-        if (h1 > 10) { for (let k = 0; k < nb; k++) { const t = (k + 0.25 + 0.5 * wh(sp._seg * 3 + k)) / nb, [x, y] = P(t, st.h), u = lerp(u1, u2, t), r = st.h * 0.3 * u; g.beginPath(); g.ellipse(x + side * st.d * 0.4 * u - r * 0.25, y - r * 0.4, r * 0.4, r * 0.22, -0.4, 0, Math.PI * 2); g.fillStyle = shd(c, 0.2); g.fill(); } }
+        const c = HEDGEC[sp._v || 0], nb = 2, H = st.h;   // (outlined over the top only, so they merge into one edge)
+        g.beginPath();
+        for (let k = 0; k < nb; k++) { const t = (k + 0.25 + 0.5 * wh(sp._seg * 3 + k)) / nb, u = lerp(u1, u2, t), x = lerp(x1, x2, t), y = lerp(y1, y2, t) - H * u, r = st.h * 0.3 * u * (0.9 + 0.2 * wh(sp._seg + k * 7));
+          g.moveTo(x + side * st.d * 0.4 * u - r, y); g.arc(x + side * st.d * 0.4 * u, y, r, Math.PI, Math.PI * 2); }
+        g.strokeStyle = O; g.lineWidth = lw * 2; g.stroke();
+        g.beginPath();
+        for (let k = 0; k < nb; k++) { const t = (k + 0.25 + 0.5 * wh(sp._seg * 3 + k)) / nb, u = lerp(u1, u2, t), x = lerp(x1, x2, t), y = lerp(y1, y2, t) - H * u, r = st.h * 0.3 * u * (0.9 + 0.2 * wh(sp._seg + k * 7));
+          g.moveTo(x + side * st.d * 0.4 * u + r, y); g.arc(x + side * st.d * 0.4 * u, y, r, 0, Math.PI * 2); }
+        g.fillStyle = c; g.fill();
+        if (h1 > 10) { g.beginPath(); for (let k = 0; k < nb; k++) { const t = (k + 0.25 + 0.5 * wh(sp._seg * 3 + k)) / nb, u = lerp(u1, u2, t), x = lerp(x1, x2, t), y = lerp(y1, y2, t) - H * u, r = st.h * 0.3 * u, ex = x + side * st.d * 0.4 * u - r * 0.25, ey = y - r * 0.4;
+          g.moveTo(ex + Math.cos(-0.4) * r * 0.4, ey + Math.sin(-0.4) * r * 0.4); g.ellipse(ex, ey, r * 0.4, r * 0.22, -0.4, 0, Math.PI * 2); } g.fillStyle = shd(c, 0.2); g.fill(); }
       },
       tex(g, st, sp, P, u1, u2, h1, face, dark) {   // leafy arcs in rows, a few roses
         if (h1 < 12) return;
-        g.strokeStyle = shd(HEDGEC[sp._v || 0], -0.24); g.lineWidth = Math.max(0.8, 3 * u1);
-        for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { const t = (k + (r % 2) * 0.5 + 0.25) / 3; if (t > 1) continue; const [x, y] = P(t, st.h * (0.16 + r * 0.2)), rr0 = st.h * 0.09 * lerp(u1, u2, t);
-          g.beginPath(); g.arc(x, y, rr0, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); }
-        if (h1 > 14) for (let k = 0; k < 3; k++) { const hv = wh(sp._seg * 5 + k); if (hv > 0.75) continue; const t = (k + hv) / 3, br = st.h * 0.05 * lerp(u1, u2, t); if (br < 2.4) continue; const [x, y] = P(t, st.h * (0.25 + 0.55 * wh(sp._seg + k * 3))); blossom(g, x, y, br, HEDGEF[sp._v || 0][k % 2]); }
+        const x1 = WS.x1, y1 = WS.y1, x2 = WS.x2, y2 = WS.y2, a0 = 0.15 * Math.PI, ca = Math.cos(a0), sa = Math.sin(a0);
+        g.strokeStyle = shd(HEDGEC[sp._v || 0], -0.24); g.lineWidth = Math.max(0.8, 3 * u1); g.beginPath();
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { const t = (k + (r % 2) * 0.5 + 0.25) / 3; if (t > 1) continue; const x = lerp(x1, x2, t), y = lerp(y1, y2, t) - st.h * (0.16 + r * 0.2) * lerp(u1, u2, t), rr0 = st.h * 0.09 * lerp(u1, u2, t);
+          g.moveTo(x + rr0 * ca, y + rr0 * sa); g.arc(x, y, rr0, a0, 0.85 * Math.PI); }
+        g.stroke();
+        if (h1 > 14) for (let k = 0; k < 3; k++) { const hv = wh(sp._seg * 5 + k); if (hv > 0.75) continue; const t = (k + hv) / 3, br = st.h * 0.05 * lerp(u1, u2, t); if (br < 2.4) continue; blossomPic(g, lerp(x1, x2, t), lerp(y1, y2, t) - st.h * (0.25 + 0.55 * wh(sp._seg + k * 3)) * lerp(u1, u2, t), br, HEDGEF[sp._v || 0][k % 2]); }
       } },
     wall: { kinds: ["gwall"], W: 1180, h: 360, d: 170, style: "stone", gap: 7, every: 18, pier: { w: 120, h: 470, col: "#efe3cf", cap: "#f7eedf" },
       face: "#cdb998", top: "#f7eedf",
+      // (the heat pass, 2026-12-27: each stretch's stones never change, so where they fall is worked out once and kept
+      // on the piece (sp._stones); each frame they go down one path per stone colour, 4 fills instead of 12. The
+      // stones never touch, so it looks just the same.)
       tex(g, st, sp, P, u1, u2, h1) {   // colour-blocked stones in three courses, a capstone, ivy now and then
-        const SC = ["#efe3cf", "#e2d2b8", "#f5ead8", "#dccab0"], gh = 0.035, gt = 0.03;
-        for (let r = 0; r < 3; r++) {
-          const h0 = st.h * (0.04 + r * 0.26), hA = h0 + st.h * 0.26, n = 3, off = (r % 2) * 0.5;
-          for (let k = -1; k < n; k++) {
-            let ta = (k + off + (wh(sp._seg * 11 + r * 3 + k) - 0.5) * 0.3) / n, tb = (k + 1 + off + (wh(sp._seg * 11 + r * 3 + k + 1) - 0.5) * 0.3) / n;
-            ta = Math.max(0, ta) + gt; tb = Math.min(1, tb) - gt; if (tb <= ta) continue;
-            const a = P(ta, h0 + st.h * gh), b = P(tb, h0 + st.h * gh), c = P(tb, hA - st.h * gh), d = P(ta, hA - st.h * gh);
-            g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fillStyle = SC[Math.floor(wh(sp._seg * 7 + r * 5 + k) * 4)]; g.fill();
+        const SC = STONEC, x1 = WS.x1, y1 = WS.y1, x2 = WS.x2, y2 = WS.y2;
+        let S = sp._stones; if (!S || sp._stH !== st.h) { S = sp._stones = stonePlan(sp._seg, st.h); sp._stH = st.h; }
+        for (let c = 0; c < 4; c++) {
+          let any = false;
+          for (let i = 0; i < S.length; i += 5) {
+            if (S[i + 4] !== c) continue;
+            if (!any) { g.beginPath(); any = true; }
+            const ta = S[i], tb = S[i + 1], ha = S[i + 2], hb = S[i + 3], xa = lerp(x1, x2, ta), xb = lerp(x1, x2, tb), ya = lerp(y1, y2, ta), yb = lerp(y1, y2, tb), ua = lerp(u1, u2, ta), ub = lerp(u1, u2, tb);
+            g.moveTo(xa, ya - ha * ua); g.lineTo(xb, yb - ha * ub); g.lineTo(xb, yb - hb * ub); g.lineTo(xa, ya - hb * ua); g.closePath();
           }
+          if (any) { g.fillStyle = SC[c]; g.fill(); }
         }
-        const a = P(0, st.h * 0.84), b = P(1, st.h * 0.84), c = P(1, st.h), d = P(0, st.h);   // the capstone
-        g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fillStyle = "#f7eedf"; g.fill();
-        g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = Math.max(0.8, 3 * u1); g.stroke();
+        const ha = st.h * 0.84, hb = st.h, ya = y1 - ha * u1, yb = y2 - ha * u2;   // the capstone
+        g.beginPath(); g.moveTo(x1, ya); g.lineTo(x2, yb); g.lineTo(x2, y2 - hb * u2); g.lineTo(x1, y1 - hb * u1); g.closePath(); g.fillStyle = "#f7eedf"; g.fill();
+        g.beginPath(); g.moveTo(x1, ya); g.lineTo(x2, yb); g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = Math.max(0.8, 3 * u1); g.stroke();
         if (h1 > 12 && wh(sp._seg * 13) < 0.3) {   // ivy trailing down from the top
           const t0 = 0.2 + 0.6 * wh(sp._seg * 17); g.fillStyle = "#86c97e"; g.strokeStyle = "#5fa85a"; g.lineWidth = Math.max(0.8, 3 * u1);
-          for (let k = 0; k < 5; k++) { const [x, y] = P(t0 + (k % 2) * 0.05, st.h * (0.9 - k * 0.15)), r = st.h * 0.05 * lerp(u1, u2, t0); g.beginPath(); g.ellipse(x, y, r * 1.5, r, 0.5, 0, Math.PI * 2); g.fill(); g.stroke(); }
+          for (let k = 0; k < 5; k++) { const t = t0 + (k % 2) * 0.05, x = lerp(x1, x2, t), y = lerp(y1, y2, t) - st.h * (0.9 - k * 0.15) * lerp(u1, u2, t), r = st.h * 0.05 * lerp(u1, u2, t0); g.beginPath(); g.ellipse(x, y, r * 1.5, r, 0.5, 0, Math.PI * 2); g.fill(); g.stroke(); }
         }
       } },
   };

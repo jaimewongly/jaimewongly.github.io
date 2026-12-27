@@ -31,10 +31,18 @@ window.ART = (() => {
   }
   function circ(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); }
   function ell(g, x, y, rx, ry, rot) { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); }
-  const shade = (hex, k) => {   // k < 0 darker, k > 0 lighter
+  const shadeNew = (hex, k) => {   // k < 0 darker, k > 0 lighter
     const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = (n >> 8) & 255, b = n & 255;
     const f = (v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k);
     return "#" + ((1 << 24) | (f(r) << 16) | (f(gg) << 8) | f(b)).toString(16).slice(1);
+  };
+  // the road's walls ask for the same few shades hundreds of times a frame: each answer is kept (by colour, then by k),
+  // so a frame makes no new strings (2026-12-27, the garden's heat pass)
+  const SHADES = new Map();
+  const shade = (hex, k) => {
+    let m = SHADES.get(hex); if (!m) { if (SHADES.size > 2000) SHADES.clear(); SHADES.set(hex, m = new Map()); }
+    let v = m.get(k); if (v === undefined) { v = shadeNew(hex, k); if (m.size < 64) m.set(k, v); }
+    return v;
   };
 
   // ---------- scenery ----------
