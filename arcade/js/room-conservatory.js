@@ -305,9 +305,9 @@
         `<ellipse cx="${x}" cy="${y + 14}" rx="13" ry="14" fill="${lit ? "#f0b860" : f}" ${S(1.6)}/><path d="M${x - 12},${y + 9} Q${x},${y + 5} ${x + 12},${y + 9} M${x - 12},${y + 19} Q${x},${y + 23} ${x + 12},${y + 19}" fill="none" stroke="${DIM}" stroke-opacity=".22" stroke-width="1.2"/>` +
         `<rect x="${x - 6}" y="${y + 27}" width="12" height="4" fill="#4a4a48"/><path d="M${x},${y + 31} V${y + 40}" stroke="#d4a843" stroke-width="2"/>`;
     }
-    if (id === "brass") return glow + `<path d="M${x},${top} V${y}" stroke="#6a6a66" stroke-width="1.2"/><path d="M${x - 8},${y + 4} L${x},${y - 2} L${x + 8},${y + 4}Z" fill="#c9a050" ${S(1.4)}/>` +
-      `<rect x="${x - 8}" y="${y + 4}" width="16" height="20" fill="${lit ? "#f6d890" : "#e8f2ee"}" ${S(1.4)}/><path d="M${x},${y + 4} V${y + 24}" stroke="#a8823a" stroke-width="1.4"/><rect x="${x - 10}" y="${y + 24}" width="20" height="4" fill="#c9a050" ${S(1.4)}/>` +
-      `<rect x="${x - 2}" y="${y + 12}" width="4" height="8" fill="${lit ? "#e8a33a" : "#efe4cc"}"/>`;
+    // (picky run2: "pale empty boxes, a cream bar for a candle, no flame") the house brass candle lantern (props:lantern
+    // v2): ring, pyramid roof, glazed panes with a lit candle, base tray and drop; hung by its ring at y
+    if (id === "brass") return glow + `<path d="M${x},${top} V${y + 1}" stroke="#6a6a66" stroke-width="1.2"/>` + window.HOUSE_PROPS.svg("lantern", { x, y: y + 31, size: 31, variant: 2 });
     if (id === "globes") {
       // a hanging glass terrarium: a brass cap and ring, a round glass bowl with a pebble and soil layer, a tiny
       // succulent and a fern sprig growing inside, the glass's reflection over them
@@ -481,11 +481,10 @@
     const sb = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0,7 C-6,4 -6.4,-3 -4.4,-5 C-2,-7 2,-7 4.4,-5 C6.4,-3 6,4 0,7 Z" fill="#d75a4a" ${S(1.3)}/><path d="M-5.2,.6 C-5,4 -3,5.6 0,7 C3,5.6 5,4 5.2,.6 C2,2.4 -2,2.4 -5.2,.6 Z" fill="${DARKC}" ${S(1.1)}/><path d="M-3.6,-5.4 L-1,-8 L0,-5.6 L1.6,-8 L3.6,-5.4 Z" fill="${G2}" ${S(.9)}/><path d="M-2.2,-2.4 l.5,.9 M1.6,-1.4 l.5,.9" stroke="#efe4cc" stroke-width=".9" stroke-linecap="round"/></g>`;
     return `<ellipse cx="0" cy="-2" rx="15" ry="3.4" fill="${CHINA}" ${S(1.5)}/><path d="M-11,-1 C-4,.6 4,.6 11,-1" fill="none" stroke="${GILT}" stroke-width="1.1"/>` + sb(-7, -10, -16) + sb(0, -12, 0) + sb(7, -10, 16);
   };
-  // an orange: a dimpled skin, a navel, a stalk and a leaf; and a half, cut, showing its segments
-  const orange = (x, y, r, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><circle r="${r}" fill="#e8a33a" ${S(1.3)}/><path d="M${r * .35},${-r * .2} C${r * .5},${r * .3} ${r * .2},${r * .75} ${-r * .35},${r * .8}" fill="none" stroke="#c4802a" stroke-width="1.6" stroke-opacity=".7"/>` +
-    `<path d="M${-r * .55},${-r * .25} a${r * .5},${r * .5} 0 0 1 ${r * .45},${-r * .4}" fill="none" stroke="#fff3d6" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/><path d="M0,${-r} v-2" stroke="#6a4a34" stroke-width="1.4" stroke-linecap="round"/></g>`;
-  const halfOrange = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-8,0 C-8,-3 8,-3 8,0 C8,2.6 -8,2.6 -8,0Z" fill="#e8a33a" ${S(1.2)}/><ellipse cx="0" cy="-1.4" rx="7.6" ry="3.4" fill="#f3c26a" ${S(1.2)}/><ellipse cx="0" cy="-1.4" rx="6" ry="2.4" fill="#eaa848"/>` +
-    [0, 45, 90, 135].map((a) => `<path d="M${(-6 * Math.cos(a * Math.PI / 180)).toFixed(1)},${(-1.4 - 2.4 * Math.sin(a * Math.PI / 180)).toFixed(1)} L${(6 * Math.cos(a * Math.PI / 180)).toFixed(1)},${(-1.4 + 2.4 * Math.sin(a * Math.PI / 180)).toFixed(1)}" stroke="#f6d690" stroke-width=".9"/>`).join("") + `</g>`;
+  // (picky run2: "thinner than props:orange v1") the house orange (props:orange: a dimpled peel, a stem and a leaf),
+  // centred at x, y with radius r; and the house half orange showing its segments, standing at x, y
+  const orange = (x, y, r, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})">${window.HOUSE_PROPS.svg("orange", { y: 14.8 * r / 15.1, size: 40 * r / 15.1 })}</g>`;
+  const halfOrange = (x, y) => window.HOUSE_PROPS.svg("orange", { x, y: y + 1.6, size: 19, variant: 1 });
   // a book lying flat, spine out (cover colour, two gilt bands, a title label) or page edge out (a deep cream page
   // block between the cover boards, with the page lines); w wide, t thick, its bottom left at x, y
   const book = (x, y, w, t, col, out, ribbon) => {
@@ -518,20 +517,15 @@
       // a footed bowl the right way up: the far rim, the oranges in it, then the bowl's front over their lower half
       return `<path d="M-8,0 H8 L6,-5 H-6Z" fill="#647e9c" ${S(1.3)}/><ellipse cx="0" cy="-19" rx="25" ry="5" fill="#647e9c" ${S(1.4)}/>` +
         orange(-12, -21, 7.4, -10) + orange(10, -22, 7.4, 20) + orange(-1, -27, 7.6, 0) + orange(-17, -15, 6.6, 0) + orange(16, -15, 6.6, 30) +
-        leaf(4, -34, 40, 12, 4, G2) + leaf(-4, -34, -30, 10, 3.6, G3) +
         `<path d="M-25,-19 C-24,-8 -14,-4 0,-4 C14,-4 24,-8 25,-19 C20,-15 -20,-15 -25,-19Z" fill="#7d97b5" ${S(1.5)}/><path d="M-19,-13 C-12,-9 12,-9 19,-13" fill="none" stroke="#efe4cc" stroke-width="1.4" stroke-opacity=".8"/>` +
         `<path d="M-14,-11 l2,2.6 l2,-2.6 l2,2.6 l2,-2.6 l2,2.6 l2,-2.6 l2,2.6 l2,-2.6 l2,2.6 l2,-2.6 l2,2.6 l2,-2.6 l2,2.6" fill="none" stroke="#efe4cc" stroke-width="1" stroke-opacity=".7"/><path d="M-21,-16 C-19,-11 -15,-8 -10,-7" fill="none" stroke="#fff3d6" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>` +
-        halfOrange(36, -2) + mug(-38, "#c98478", "#a86a5c");
+        halfOrange(32, -2) + mug(-38, "#c98478", "#a86a5c");
     }
     if (id === "books") return book(-38, 0, 42, 8, "#4f6688", "spine") + book(-35, -8, 38, 9, "#b85a4a", "pages", "#d4a843") + book(-36, -17, 34, 7, "#7d8f55", "spine", "#b85a4a") +
       specs(-18, -27) + mug(30, "#7d8f55", "#65763f");
-    // a little posy in a stoneware jug tied with a ribbon: two kinds of flowers, buds, leafy sprigs
-    return `<g>` + [[-3, -14, -14, -38], [0, -14, 2, -44], [3, -14, 14, -36], [-2, -14, -8, -30], [2, -14, 9, -28], [0, -14, -2, -34]].map(([x0, y0, x1, y1]) => `<path d="M${x0},${y0} Q${(x0 + x1) / 2},${(y0 + y1) / 2 + 3} ${x1},${y1}" fill="none" stroke="${G1}" stroke-width="1.3"/>`).join("") +
-      leaf(-6, -24, -50, 10, 3.6, G3) + leaf(6, -22, 55, 10, 3.6, G2) + leaf(-10, -30, -70, 8, 3, G2) + leaf(10, -30, 65, 8, 3, G3) +
-      bloom(-14, -39, "#c98478", "#d4a843", 5.4, 10) + bloom(2, -45, "#efe4cc", "#e8a33a", 5.8, -8) + bloom(14, -37, "#a99ab8", "#efe4cc", 5, 20) + bloom(-8, -31, "#efe4cc", "#e8a33a", 4.2, 30) +
-      bud(9, -29, "#c98478", 30) + bud(-2, -34, "#a99ab8", -10) + `</g>` +
-      `<path d="M-6,-14 C-9,-10 -10,-4 -7,0 H7 C10,-4 9,-10 6,-14Z" fill="#a3b58e" ${S(1.4)}/><ellipse cx="0" cy="-14" rx="6.4" ry="1.8" fill="#8a9a6a" ${S(1.1)}/><path d="M-5,-12 C-7,-8 -7,-4 -5,-2" fill="none" stroke="#fff3d6" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>` +
-      `<path d="M-7.6,-9 C-3,-7.4 3,-7.4 7.6,-9" fill="none" stroke="#c98478" stroke-width="2.2"/><path d="M1,-8 C4,-6 5,-2 3,0 M1,-8 C-1,-5 0,-2 -2,0" fill="none" stroke="#c98478" stroke-width="1.4" stroke-linecap="round"/><path d="M1,-8.4 l-3,-2 v3.6Z M1,-8.4 l3,-2 v3.6Z" fill="#c98478" ${S(.7)}/>` +
+    // (picky run2: "thinner than props:posy") the house posy: five-petal flowers, a daisy, a bud and leaves on real
+    // stems in a glass jar tied with a ribbon bow (props:posy v0), beside a china cup
+    return window.HOUSE_PROPS.svg("posy", { size: 56 }) +
       chinaCup(32, "#c98478", -1);
   }
 
