@@ -2,11 +2,11 @@
  * other seasons?", and for winter: "how about gentle bells... like jingle bells"). Made live by the browser's
  * synthesizer like the rain (rain-sound.js), no files. Occasional accents, not loops: about the town rain's level or a
  * little over, clearly heard at normal phone volume but well under any music (Jaime: the first take was too quiet).
- *   winter  far-off sleigh bells, a short jingle as if a sleigh passes in the distance (every 8-15 s), and a faint
- *           crisp wind
+ *   winter  far-off sleigh bells, a short jingle as if a sleigh passes in the distance (every 8-15 s), and nothing
+ *           else: no wind (Jaime, 2026-12-27: the windy, sea-like wash drowned the bells; music plus bells is enough)
  *   autumn  leaves rustling in gusts (every 5-11 s), and now and then a soft wooden wind-chime clonk
- *   summer  day: soft sea waves lapping and a warm low breeze; night: a soft frog croak now and then (no insects:
- *           no crickets, cicadas or bees, ever)
+ *   summer  day: soft sea waves lapping and a warm low breeze; night: a frog croak now and then, clearly heard
+ *           (Jaime: "even louder"), sometimes answered (no insects: no crickets, cicadas or bees, ever)
  *   spring  the town bed's birds and the rain stay as they are; by day (not in the rain) a brighter birdsong trill
  *           every 16-30 s
  *
@@ -16,6 +16,10 @@
  * OfflineAudioContext (plans everything at once). COZY_SEASON_SOUND.LEVEL: the level into the destination. */
 window.COZY_SEASON_SOUND = (function () {
   "use strict";
+  // Winter's optional soft bed under the bells (the town has no music, so the bells otherwise ring out of quiet).
+  // "" = none (the default), "fire" = a cozy fireplace crackle, "musicbox" = a slow music-box lullaby; both sit well
+  // under the bells. Not switched on yet: samples first (2026-12-27). o.winterBed overrides it, for the samples.
+  const WINTER_BED = "";
   function voice(c, out, o, offline) {
     const season = o.season, night = !!o.night;
     if (season === "spring" && (night || o.rain)) return null;
@@ -55,8 +59,36 @@ window.COZY_SEASON_SOUND = (function () {
     const every = (first, gap, fn) => ev.push({ next: c.currentTime + first, gap, fn });
 
     if (season === "winter") {
-      // the faint crisp wind: high, airy, gusting slowly
-      wash({ hp: 1600, lp: 4200, vol: 0.028, swell: 0.7, lf: 0.045, sweep: 900 });
+      // the optional bed, on its own dice so the bells ring exactly the same with or without it
+      let s2 = offline ? 3141 : (Date.now() % 77773) + 1;
+      const r2 = () => { s2 = (s2 * 16807) % 2147483647; return s2 / 2147483647; };
+      const bed = o.winterBed !== undefined ? o.winterBed : WINTER_BED;
+      if (bed === "fire") {
+        // a fire in the hearth: a low, soft roar, little crackles and now and then a bigger pop
+        wash({ hp: 60, lp: 380, vol: 0.022, swell: 0.35, lf: 0.08, sweep: 60 });
+        const hearth = F("lowpass", 4200, 0.5); hearth.connect(out);
+        ev.push({ next: c.currentTime + 0.3, gap: null, fn: (t) => {
+          const big = r2() < 0.07, into = pan((r2() - 0.5) * 0.5, hearth), v = big ? 0.05 + r2() * 0.03 : 0.012 + r2() * 0.022;
+          const src = c.createBufferSource(); src.buffer = nb; const bq = F("bandpass", big ? 1400 + r2() * 900 : 2200 + r2() * 3000, big ? 1.2 : 1.8), g = G(0);
+          const d = big ? 0.03 + r2() * 0.03 : 0.006 + r2() * 0.012;
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+          src.connect(bq).connect(g).connect(into); src.start(t, r2() * 2.5); src.stop(t + d + 0.02);
+          return r2() < 0.25 ? 0.02 + r2() * 0.05 : 0.08 + r2() * 0.45;   // crackles come in little clusters
+        } });
+      } else if (bed === "musicbox") {
+        // a slow music-box lullaby, soft and far, round and round (a 16-step tune in G, a low note under each bar)
+        const box = F("lowpass", 3000, 0.5), bg = G(0.55); box.connect(bg).connect(out);
+        const TUNE = [784, 659, 587, 659, 784, 880, 784, 659, 587, 659, 784, 659, 587, 494, 587, 0];
+        const LOW = [196, 262, 196, 147];
+        let k = 0;
+        ev.push({ next: c.currentTime + 0.5, gap: null, fn: (t) => {
+          const f = TUNE[k % 16];
+          if (f) { ping(t, f, 0.014, 1.5, box); ping(t, f * 3.98, 0.0016, 0.3, box); ping(t, f * 2, 0.002, 0.5, box); }
+          if (k % 4 === 0) ping(t, LOW[(k / 4) % 4] * 2, 0.008, 2.2, box);
+          k++;
+          return 0.72;
+        } });
+      }
       // sleigh bells far away: a run of little jingles in a trotting rhythm, swelling as it passes, then fading,
       // drifting across from one side to the other; soft and a little dulled by the distance
       const far = F("lowpass", 5200, 0.5); far.connect(out);
@@ -115,8 +147,8 @@ window.COZY_SEASON_SOUND = (function () {
         os.connect(bp).connect(lp).connect(g).connect(into);
         g.gain.setValueAtTime(0, t);
         let at = t;
-        [0.09, 0.13].forEach((len, j) => {   // rib-bit: two pulsed syllables
-          for (let x = 0; x < len; x += 0.024) { g.gain.setValueAtTime(0, at + x); g.gain.linearRampToValueAtTime(0.4 * (j ? 0.85 : 1), at + x + 0.006); g.gain.linearRampToValueAtTime(0, at + x + 0.02); }
+        [0.09, 0.13].forEach((len, j) => {   // rib-bit: two pulsed syllables (0.71: 5 dB over the first take, Jaime: "even louder")
+          for (let x = 0; x < len; x += 0.024) { g.gain.setValueAtTime(0, at + x); g.gain.linearRampToValueAtTime(0.71 * (j ? 0.85 : 1), at + x + 0.006); g.gain.linearRampToValueAtTime(0, at + x + 0.02); }
           at += len + 0.07;
         });
         os.start(t); os.stop(at + 0.05);
