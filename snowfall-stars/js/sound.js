@@ -22,7 +22,9 @@ window.SND = (() => {
   function build() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    if (ctx && ctx.state !== 'closed') try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ }
+    // one context per page: the old one is closed first (its close can't be awaited inside a tap, which
+    // the new one needs to be allowed to start)
+    if (ctx && ctx.state !== 'closed') try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (e) { /* ignore */ }
     ctx = new AC(); ctx.__born = performance.now();
     out = ctx.createGain(); out.gain.value = VOLUME; outChain(ctx, out);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
@@ -33,17 +35,37 @@ window.SND = (() => {
   }
   /* Double Bubble's wakeAudio: a real tap may rebuild a sleeping context; anything else only nudges it.
      A context made in the last second is only resumed: one tap fires touchend, pointerup and click, and
-     rebuilding on each closed the new context before an iPhone had finished waking it (2026-12-27). */
+     rebuilding on each closed the new context before an iPhone had finished waking it (2026-12-27).
+     Second pass (2026-12-27, home-screen app still silent at times): every way of leaving now marks the sound
+     stale (hidden, pagehide, a frozen page via the house kit's __houseStuck), a rebuild is checked 400 ms later
+     and, if its clock isn't moving, the next tap tries again; after 6 rebuilds it stops making new contexts and
+     the house kit's suspend-then-resume kick takes over. The star sound is safe in the first tap: this unlock
+     runs on the document in the capture phase, before the board's own pointerup places the star. */
+  let rebuilds = 0, verifyT = 0;
   const stuck = (c) => (stale || c.__houseStuck || c.state !== 'running') && performance.now() - (c.__born || 0) > 1000;
   // older iPhones also want a sound begun inside the tap itself: a silent one
   function blip(c) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) { /* no matter */ } }
+  function verify(c) {
+    const t0 = c.currentTime, w0 = performance.now();
+    clearTimeout(verifyT);
+    verifyT = setTimeout(() => {
+      if (c !== ctx || !on || document.hidden || c.__houseHeld) return;
+      const wall = (performance.now() - w0) / 1000;
+      if (c.state !== 'running' || c.currentTime - t0 < wall * 0.25) { stale = true; c.__houseStuck = true; }
+    }, 400);
+  }
   function wake(fromGesture) {
-    if (!ctx || ctx.state === 'closed' || (fromGesture && stuck(ctx))) { if (!build()) return null; if (fromGesture) blip(ctx); }
+    if (!ctx || ctx.state === 'closed') { if (!build()) return null; if (fromGesture) { blip(ctx); verify(ctx); } }
+    else if (fromGesture && stuck(ctx)) {
+      if (rebuilds < 6) { rebuilds++; if (!build()) return null; blip(ctx); verify(ctx); }
+      else { stale = false; ctx.__houseStuck = true; }   // the house kit kicks it at the end of this tap
+    }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
     return ctx;
   }
   document.addEventListener('visibilitychange', () => { stale = true; });
   window.addEventListener('pageshow', () => { stale = true; });
+  window.addEventListener('pagehide', () => { stale = true; });
   const unlock = () => { if (on) { try { wake(true); } catch (e) { /* ignore */ } } };
   // these count as a real "tap" for the browser; pointerdown and long-presses don't
   ['touchend', 'pointerup', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));

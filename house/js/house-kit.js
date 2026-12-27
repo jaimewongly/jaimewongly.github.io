@@ -25,6 +25,9 @@
 //     hold.clear() when the game itself ends the drag, and hold.cancel() from pointercancel. The helper
 //     then lets go by itself: a lift with no fingers left, a fresh first finger, leaving the page
 //     (hidden, pagehide, blur) and touchcancel. end(true) means put the piece back quietly.
+//  6. Sound care (iPhone): sound is "ambient", the first tap after coming back plays a tiny silent <audio>,
+//     a stuck context gets a suspend-then-resume kick, and ?sounddebug=1 shows a small sound label.
+//     The town loads this kit too (data-wake-hint="off" data-insets="off" data-kick="off") for the same sound care.
 // Load it first, before the game's own scripts, so it sees every audio context the game makes.
 (function () {
   "use strict";
@@ -34,12 +37,14 @@
 
   // ---------- 2. tap to wake sound ----------
   const ctxs = [];
+  const care = { made: 0, kicks: 0, pokes: 0, backAt: 0 };   // counts for the ?sounddebug=1 label (section 6)
   const AC = window.AudioContext || window.webkitAudioContext;
   if (AC) {
     const House = class extends AC {
-      constructor(...a) { super(...a); this.__houseHeld = false; this.__houseStuck = false; this.__houseBorn = performance.now(); ctxs.push(this); }
+      constructor(...a) { super(...a); this.__houseHeld = false; this.__houseStuck = false; this.__houseBorn = performance.now(); ctxs.push(this); care.made++; }
       suspend() { this.__houseHeld = true; return super.suspend(); }   // the game switched sound off
       resume() { this.__houseHeld = false; return super.resume(); }
+      close() { this.__houseClosing = true; return super.close(); }   // a game rebuilding: the kick below leaves it be
     };
     try { if (window.AudioContext) window.AudioContext = House; else window.webkitAudioContext = House; } catch (e) { /* leave it */ }
   }
@@ -84,7 +89,7 @@
   }
   function onGesture(e) {
     wake();
-    if (e.type === "touchend" || e.type === "pointerup" || e.type === "click" || e.type === "keydown") watchClock();
+    if (e.type === "touchend" || e.type === "pointerup" || e.type === "click" || e.type === "keydown") { watchClock(); if (away) { away = false; poke(); } }
     if (e.type === "touchend" || e.type === "pointerup" || e.type === "keydown") {
       clearTimeout(check);
       check = setTimeout(() => { if (asleep()) showHint(); else hideHint(); }, 450);
@@ -95,6 +100,92 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { hinted = false; wake(); } });
   window.addEventListener("pageshow", () => { hinted = false; wake(); });
   window.addEventListener("focus", () => wake());   // back from the app switcher, which on some phones only gives focus
+
+  // ---------- 6. sound care for iPhones (2026-12-27, second pass) ----------
+  // Jaime still lost sound in the home-screen app after switching apps. WebKit has open bugs where a page's
+  // Web Audio comes back "running" but silent (bugs 291892, 276016, 263627, 276687); the workarounds people
+  // report are a suspend-then-resume "kick", a fresh context, and playing an HTML <audio> element.
+  // a) Say out loud that our sound is "ambient": it mixes with her music and follows the silent switch.
+  //    (Safari 16.4+; Web Audio was already ambient, this also keeps the poke below from taking over.)
+  try { if (navigator.audioSession && navigator.audioSession.type !== "ambient") navigator.audioSession.type = "ambient"; } catch (e) { /* older phone */ }
+  // b) Coming back: hidden, pagehide, or a timer gap (a phone freezes a page with no event at all). A gap
+  //    also marks every context stuck, so each game's own tap-to-wake rebuilds on the next tap.
+  let away = false, beat = performance.now();
+  const leave = () => { away = true; };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) leave(); else care.backAt = performance.now(); });
+  window.addEventListener("pagehide", leave);
+  window.addEventListener("pageshow", (e) => { if (e.persisted) { leave(); care.backAt = performance.now(); } });
+  setInterval(() => {
+    const now = performance.now();
+    if (now - beat > 2500 && !document.hidden) { leave(); care.backAt = now; live().forEach((c) => { if (!c.__houseHeld) c.__houseStuck = true; }); }
+    beat = now;
+  }, 500);
+  // c) The first real tap after coming back also plays a tiny silent <audio>: the reported workaround that
+  //    gets an iPhone's audio going again when Web Audio alone stays silent. It is a 50 ms clip, too short
+  //    for the lock-screen player, and ambient (a) keeps it from stopping her music.
+  let pokeEl = null;
+  function silentWav() {
+    const n = 400, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+    b.fill(128, 44);
+    let s = ""; b.forEach((x) => { s += String.fromCharCode(x); });
+    return "data:audio/wav;base64," + btoa(s);
+  }
+  function poke() {
+    if (!window.Audio || !live().length) return;   // only pages that make sound
+    try {
+      if (!pokeEl) { pokeEl = new Audio(silentWav()); pokeEl.setAttribute("x-webkit-airplay", "deny"); pokeEl.disableRemotePlayback = true; pokeEl.volume = 0; }
+      pokeEl.currentTime = 0; const p = pokeEl.play(); if (p && p.catch) p.catch(() => {});
+      care.pokes++;
+    } catch (e) { /* no matter */ }
+  }
+  // d) The kick: a context the watch marked stuck (and its game didn't rebuild in this same tap) gets a
+  //    suspend-then-resume, which restarts an iPhone's audio output. It runs last in the tap, on window.
+  const suspendOf = AC && AC.prototype.suspend, resumeOf = AC && AC.prototype.resume;
+  function kick() {
+    if (opt("kick") === "off") return;   // the town rebuilds its own contexts and restarts music on statechange
+    live().forEach((c) => {
+      if (!c.__houseStuck || c.__houseHeld || c.__houseClosing || performance.now() - c.__houseBorn < 1000) return;
+      c.__houseStuck = false; care.kicks++;
+      try {
+        const back = () => { if (!c.__houseHeld && c.state !== "closed") resumeOf.call(c).catch(() => {}); };
+        suspendOf.call(c).then(back, back);
+        setTimeout(back, 600);   // a suspend that never answers (WebKit bug 281566) still gets its resume
+      } catch (e) { /* ignore */ }
+    });
+  }
+  ["touchend", "pointerup", "click", "keydown"].forEach((ev) => window.addEventListener(ev, kick, { passive: true }));
+  // e) ?sounddebug=1 on any game or town address (or the switch on the arcade's Help page) shows a small label
+  //    with what the phone's sound is doing; it stays on (this phone only) until ?sounddebug=0.
+  function soundInfo() {
+    const l = live(), c = l[l.length - 1], as = navigator.audioSession;
+    return { state: c ? c.state : "none", time: c ? c.currentTime : 0, live: l.length, made: care.made, kicks: care.kicks,
+      pokes: care.pokes, session: as ? as.type : "n/a", backAt: care.backAt, stuck: !!(c && c.__houseStuck) };
+  }
+  function soundDebug() {
+    let on = false;
+    try {
+      const q = new URLSearchParams(location.search).get("sounddebug");
+      if (q === "1") localStorage.setItem("house.sounddebug", "1"); else if (q === "0") localStorage.removeItem("house.sounddebug");
+      on = localStorage.getItem("house.sounddebug") === "1";
+    } catch (e) { /* private mode */ }
+    if (!on || document.getElementById("house-sounddebug")) return;
+    const el = document.createElement("div"); el.id = "house-sounddebug"; el.setAttribute("aria-hidden", "true");
+    el.style.cssText = "position:fixed;z-index:99999;left:max(6px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));" +
+      "padding:4px 7px;border-radius:6px;background:rgba(255,255,255,.88);color:#3a2a20;border:1px solid #7a4e32;" +
+      "font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre;pointer-events:none";
+    document.body.appendChild(el);
+    let lastT = -1, lastW = performance.now(), lastC = null;
+    setInterval(() => {
+      const i = soundInfo(), w = performance.now(), wall = (w - lastW) / 1000, l = live(), c = l[l.length - 1] || null;
+      const tick = i.state === "none" ? "-" : (lastT < 0 || c !== lastC) ? "new" : (i.time - lastT > wall * 0.5 ? "ticking" : "STOPPED");
+      lastT = i.time; lastW = w; lastC = c;
+      const back = i.backAt ? Math.round((w - i.backAt) / 1000) + "s ago" : "-";
+      el.textContent = `sound ${i.state}  clock ${i.time.toFixed(1)} ${tick}\nmade ${i.made}  live ${i.live}  kicks ${i.kicks}  pokes ${i.pokes}${i.stuck ? "  STUCK" : ""}\n` +
+        `session ${i.session}  ${navigator.standalone ? "home-screen app" : "browser"}  back ${back}`;
+    }, 500);
+  }
 
   // ---------- 3. a soft tap on menu buttons that make no sound of their own ----------
   // The game hands over its own softest UI sound (so it follows the game's sound on/off and volume):
@@ -208,12 +299,12 @@ a[data-arcade] { text-decoration: none; display: inline-grid; place-items: cente
     if (!document.getElementById("house-kit-css")) {
       const s = document.createElement("style"); s.id = "house-kit-css"; s.textContent = CSS; document.head.appendChild(s);
     }
-    corner(); arcadeLinks();
+    corner(); arcadeLinks(); soundDebug();
     new MutationObserver(() => arcadeLinks()).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   // canvas games call this as their screens change: the corner button shows on the title screen only
   function showCorner(on) { const a = document.querySelector(".house-arcade-corner"); if (a) a.hidden = !on; else if (!on) cornerOff = true; }
   let cornerOff = false;
-  window.HOUSE_KIT = { asleep, wake, showHint, showCorner, tapSound, hasTap, insets, hold, ARCADE };
+  window.HOUSE_KIT = { asleep, wake, showHint, soundInfo, showCorner, tapSound, hasTap, insets, hold, ARCADE };
 })();
