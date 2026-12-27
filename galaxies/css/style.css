@@ -132,7 +132,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .face { opacity: 0; transition: opacity .3s; pointer-events: none; }
 .face.on, .face.unsure { opacity: 1; }
 /* balanced and closed in, but not the right shape yet: no smile, just a small wobbly mouth */
-.face .hmm { display: none; fill: none; stroke: var(--outline); stroke-width: .55; stroke-linecap: round; stroke-linejoin: round; }
+/* (2026-12-26, Jaime: the first wobbly mouth was too small to tell apart) a wide wavy mouth and worried brows */
+.face .hmm { display: none; fill: none; stroke: var(--outline); stroke-width: .7; stroke-linecap: round; stroke-linejoin: round; }
+.face .hmm .brow { stroke-width: .6; }
+.face.wobble .hmm .wob { animation: wobble .6s ease-in-out; transform-box: fill-box; transform-origin: center; }
+@keyframes wobble { 20% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 80% { transform: rotate(-3deg); } }
 .face.unsure:not(.on) .fin { display: none; }
 .face.unsure:not(.on) .hmm { display: inline; }
 .face .mouth { fill: none; stroke: var(--outline); stroke-width: .6; stroke-linecap: round; stroke-linejoin: round; }

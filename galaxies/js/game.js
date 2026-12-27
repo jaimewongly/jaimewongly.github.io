@@ -202,7 +202,7 @@
     assignFaces();
     for (let d = 0; d < D; d++) {
       const [x, y] = eyeXY(d);
-      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="fin">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g><path class="hmm" d="M-1.8 3.95q.45-.55.9 0t.9 0t.9 0t.9 0"/></g>`;
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="fin">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g><g class="hmm"><path class="brow" d="M-2.7-3.5-.8-4.25M2.7-3.5.8-4.25"/><path class="wob" d="M-2.2 4q.55-.85 1.1 0t1.1 0t1.1 0t1.1 0"/></g></g>`;
       // every eye blinks on its own little timer
       const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
       eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyes[eyeOf[d]].svg(TH.colours[col[d]])}</g></g>`;
@@ -264,6 +264,7 @@
         const g = TH.room.bedGeom(bwid, bedH, true), left = b.left + g.mx + 37 * g.k + 13, right = b.right - g.leg - 5;
         const bottom = bd.bottom - (padBottom >= 20 ? 19 : 8), topB = Math.min(bd.top + g.gy + 3, bottom - 52);
         $("hint").style.cssText = `left:${(left - a.left).toFixed(1)}px;width:${(right - left).toFixed(1)}px;top:${(topB - a.top).toFixed(1)}px;height:${(bottom - topB).toFixed(1)}px`;
+        fitTip();
       }
     }
     document.documentElement.style.setProperty("--floor-y", Math.round(floor) + "px");
@@ -378,7 +379,13 @@
     "Stuck? Hint fills in a square you can be sure of.",
   ];
   let tipOverride = "", tipTimer = 0, fullNoted = false;
-  function say(msg, ms = 3200) { tipOverride = msg; clearTimeout(tipTimer); tipTimer = setTimeout(() => { tipOverride = ""; if (G) renderAll(); }, ms); $("hint").textContent = msg; }
+  function say(msg, ms = 3200) { tipOverride = msg; clearTimeout(tipTimer); tipTimer = setTimeout(() => { tipOverride = ""; if (G) renderAll(); }, ms); $("hint").textContent = msg; fitTip(); }
+  // the speech bubble has a fixed size: a longer tip steps its letters down a little rather than spilling out of it
+  function fitTip() {
+    const h = $("hint"); h.style.fontSize = "";
+    if (!document.body.classList.contains("bubble")) return;
+    for (let f = 12; h.scrollHeight > h.clientHeight + 1 && f >= 9.5; f -= .5) h.style.fontSize = f + "px";
+  }
   function updateTip(fin, unsure, ready) {
     if (tipOverride) return;
     let t;
@@ -386,12 +393,12 @@
     if (done) t = "Solved! Tap Next puzzle for another.";
     else if (isTeach(G) && !fin[0]) t = "Tip: the top-left eye is in the middle of a square, so grow that monster the same amount on every side.";
     else if (isTeach(G)) t = "Lovely! Every eye is the exact centre of its monster, even when it sits on a line.";
-    else if (!anyPainted) t = ready.some(Boolean) ? "Some little monsters are happy already: they need no more squares. Tap another monster's eye to start." : TH.words.startTip;
-    else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "A dashed ghost shows where a square's twin belongs, straight across the eye. Something is in its way.";
-    else if (own.every(v => v >= 0)) t = "So close! Every square is filled, but the monsters without a smile aren't the right shape yet.";
-    else if (unsure.some(Boolean)) t = "A wobbly mouth means that monster is balanced, but it isn't the right shape yet.";
+    else if (!anyPainted) t = ready.some(Boolean) ? "Some little monsters are happy already. Tap another eye to start." : TH.words.startTip;
+    else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "A dashed ghost shows where a square's twin belongs.";
+    else if (own.every(v => v >= 0)) t = "So close! The monsters without a smile need another look.";
+    else if (unsure.some(Boolean)) t = "Wobbly mouth: balanced, but not the right shape yet.";
     else t = TIPS[Math.floor(hist.length / 6) % TIPS.length];
-    $("hint").textContent = t;
+    if ($("hint").textContent !== t) { $("hint").textContent = t; fitTip(); }
   }
 
   // ---------- making moves ----------
@@ -405,12 +412,16 @@
   function commit(move) {
     if (!move.length) return;
     hist.push(move);
-    const was = el.face.map(g => g.classList.contains("on"));
+    const was = el.face.map(g => g.classList.contains("on")), wasUnsure = el.face.map(g => g.classList.contains("unsure"));
     renderAll();
     persist();
     checkWin();
     soClose();
     if (!done && !reduced()) el.face.forEach((g, d) => { if (!was[d] && g.classList.contains("on")) hop(d); });
+    // a monster that has just closed in balanced but wrong: a little unsure wobble, and (once ever) a word on what it means
+    const nowUnsure = el.face.filter((g, d) => !done && !wasUnsure[d] && g.classList.contains("unsure") && !g.classList.contains("on"));
+    if (nowUnsure.length && !reduced()) nowUnsure.forEach(g => { g.classList.remove("wobble"); void g.getBBox(); g.classList.add("wobble"); setTimeout(() => g.classList.remove("wobble"), 700); });
+    if (nowUnsure.length && !S.seenWobble && !own.every(v => v >= 0)) { S.seenWobble = true; save(); say("Wobbly mouth: balanced, but not the right shape yet.", 4200); }
   }
   // set one square (and, with the mirror helper, its twin); `rec` remembers each square's value before the stroke
   function paint(k, d, rec) {
@@ -603,7 +614,7 @@
     const { fin } = finished();
     for (let k = 0; k < n * n; k++) if (!fin[own[k]]) flash(k);
     SND.tap();
-    say("So close! Every square is filled, but the monsters without a smile aren't the right shape yet.", 4200);
+    say("So close! The monsters without a smile need another look.", 4200);
   }
 
   // ---------- the win ----------
