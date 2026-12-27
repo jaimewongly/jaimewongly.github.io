@@ -91,5 +91,14 @@ window.EVENTS = {
     ['star', 'other', () => SND.play('star', 1)], ['grade 3', 'big', () => SND.play('grade', 3)],
     ['music', 'music', music(() => SND.setMusic(true), 7), 2],
   ]},
+  // Hoodoo Digs (2026-12-27): the hammer and the pick are the taps you hear most; the dinosaur win tune (the Brachiosaurus
+  // show plays it with the chime on its sign) is the big one
+  'hoodoo-digs': { setup: () => SND.set(true), events: [
+    ['hammer', 'main', () => SND.hammer(true)], ['hammer (no clear)', 'main', () => SND.hammer(false)], ['pick', 'main', () => SND.chip(true)], ['pick (no clear)', 'main', () => SND.chip(false)],
+    ['tap', 'other', () => SND.tap()], ['choose', 'other', () => SND.pick()], ['clunk', 'other', () => SND.clunk()], ['clack', 'other', () => SND.clack(true)], ['dud', 'other', () => SND.dud()],
+    ['wobble', 'other', () => SND.wobble()], ['brush', 'other', () => SND.brush()], ['already', 'other', () => SND.already()], ['drop', 'other', () => SND.drop()],
+    ['found', 'big', () => SND.found()], ['clean', 'big', () => SND.clean()], ['crack', 'big', () => SND.crack()], ['done', 'big', () => SND.done()], ['chime', 'big', () => SND.chime(0)],
+    ['tumble', 'big', () => SND.tumble()], ['win tune', 'big', () => SND.tune(0), 3],
+  ]},
 };
 EVENTS['sunny-stacks-before'] = EVENTS['sunny-stacks'];

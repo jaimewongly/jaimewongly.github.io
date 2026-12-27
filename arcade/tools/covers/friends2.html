@@ -58,6 +58,27 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     `<path d="M175.6 229.4 L160.8 140.8" stroke="#8a5636" stroke-width="8" stroke-linecap="round"/><path d="M169.1 190.5 L167.6 181.8" stroke="#a44e45" stroke-width="8"/>` +
     `<path d="M160.8 140.8 L142.8 32.8" stroke="#f1dcb2" stroke-width="6.4" stroke-linecap="round"/><path d="M142.8 32.8 L141.4 24" stroke="#6f9fd1" stroke-width="7" stroke-linecap="round"/></g>`;
 
+  // Hoodoo Digs: Pickle the fossil hunter (Jaime, 2026-12-27; this game only): the house round glasses on his eyes, a
+  // wide-brimmed khaki field hat resting on his eye bumps with the game's own dusting brush tucked in its band, and a
+  // little bone held up in his right paw, drawn over the arm (the house way, no extra paw on top).
+  const dustBrush = `<g transform="translate(130 20) rotate(-30) scale(1.25) translate(4 0)">
+    <rect x="-24" y="-3.5" width="28" height="7" rx="3.5" ${S("#c99560", 3)}/>
+    <rect x="4" y="-7" width="10" height="14" rx="3" ${S("#f2b562", 3)}/><path d="M14 -7L26 -9L26 9L14 7Z" ${S("#f8e6c2", 3)}/>
+    <path d="M17 -4.5V4.5M21 -5V5" stroke="#e2c597" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  const fieldHat = `<g transform="rotate(-6 100 40)">
+    <ellipse cx="100" cy="41" rx="72" ry="14" ${S("#e6c98f", 5)}/>
+    <path d="M44 41 Q100 56 156 41" fill="none" stroke="#d2ad6c" stroke-width="5" stroke-linecap="round"/>
+    <path d="M62 40 C60 22 66 6 80 2 Q100 -4 120 2 C134 6 140 22 138 40 Q100 50 62 40 Z" ${S("#efd6a0", 5)}/>
+    <path d="M100 0 V8" fill="none" stroke="#d2ad6c" stroke-width="3.6" stroke-linecap="round"/>
+    ${dustBrush}
+    <path d="M62.5 30 Q100 40 137.5 30 L138 40 Q100 50 62 40 Z" ${S("#a0623a", 4)}/>
+    <path d="M70 12 Q74 6 80 5" fill="none" stroke="#fbebc8" stroke-width="4" stroke-linecap="round"/></g>`;
+  const littleBone = `<g transform="translate(176 178) rotate(-56) scale(2.4)">
+    <path d="M-7 -2.4h14a3.6 3.6 0 1 1 2.8 3.6 3.6 3.6 0 1 1 -2.8 3.6h-14a3.6 3.6 0 1 1 -2.8 -3.6 3.6 3.6 0 1 1 2.8 -3.6Z" fill="#f8ead0" stroke="${O}" stroke-width="1.9" stroke-linejoin="round"/>
+    <path d="M-5.5 -0.6H5" stroke="#e8d3ad" stroke-width="1.2" stroke-linecap="round"/></g>`;
+  const fossilHunter = `<g ${S("none", 4)}><circle cx="64" cy="73" r="16"/><circle cx="136" cy="73" r="16"/></g>` +
+    `<path d="M80 70 Q100 62 120 70" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>` + fieldHat + littleBone;
+
   // Little Constellations: a flat star on Capy's head, where his yuzu sits
   const star = `<g transform="rotate(10 110 46)"><path d="M110.0,27.0 L115.6,38.3 L128.1,40.1 L119.0,48.9 L121.2,61.4 L110.0,55.5 L98.8,61.4 L101.0,48.9 L91.9,40.1 L104.4,38.3 Z" fill="#ffd166" stroke="#7a4e32" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></g>`;
   const R = {
@@ -82,6 +103,7 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "the-usual": { who: "rosie", ward: { pot: "berries" } },   // The Usual, Please (launched 2026-12-25): Rosie in her Strawberry patch pattern, as she keeps the counter in both tea games
     "mole-pop": { who: "hazel", ward: { head: "own", hand: "none" }, after: wateringCan },   // Mole Pop (launched 2026-12-25): Hazel the gardener in her own sun hat, with a little watering can (no visiting friend in the game)
     "billiards": { who: "pepper", ward: { head: "none", neck: "none", hand: "none" }, after: cue },   // Pocket Parlour (not launched yet): Pepper, the parlour's host, with a cue held upright
+    "hoodoo-digs": { who: "gator", ward: { hand: "none" }, after: fossilHunter },   // Hoodoo Digs (2026-12-27): Pickle the fossil hunter, his dig outfit for this game only
   };
   const r = R[C];
   // The bow-tie Lenteja (fours-company) was drawn before she joined the closet, from her own house-kit spec (lenteja-kit.js: the kit plus A.lenteja),

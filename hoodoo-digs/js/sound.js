@@ -148,8 +148,9 @@ window.SND = (() => {
 
 
   // loudness of each sound. The one heard most is the hammer tap; levels start from Beetle Match's measured ones for
-  // similar recipes (its flip is the house -32). Not yet measured with the volume check: do that in the sound pass.
-  const LAB_LEVEL = { tap: 1.8, pick: 3.0, hammer: 5.0, chip: 4.6, clunk: 3.6, dud: 3.0, found: 1.2, wobble: 3.4, tumble: 2.6, brush: 4.0, clean: 1.6, crack: 2.4, already: 3.2, done: 1.6, win: 1.99, chime: 1.9, drop: 2.6, clack: 3.4 };
+  // similar recipes (its flip is the house -32). Measured with sound-lab's volume check (2026-12-27, launch kit): hammer
+  // -33/-30, pick -32, the win tune (the dinosaur and Brachiosaurus shows) -22.3 (+9.7), every other sound under it.
+  const LAB_LEVEL = { tap: 1.8, pick: 3.0, hammer: 2.7, chip: 3.6, clunk: 2.7, dud: 3.0, found: 1.2, wobble: 3.4, tumble: 2.6, brush: 4.0, clean: 1.6, crack: 2.4, already: 3.2, done: 1.6, win: 1.99, chime: 1.9, drop: 2.6, clack: 3.4 };
 
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens). Every sound below calls
   // its buzz before any sound check, so a muted game still buzzes. Plain menu buttons (the house tap) make no buzz.
