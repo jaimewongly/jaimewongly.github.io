@@ -17,10 +17,11 @@
  *  - Spring rain (Jaime, 2026-12-27: "is a rain sound in the main map view on the way soon?"): while the town shows
  *    rain (TOWN_SEASON.state.rain), the rooms' soft rain (rain-sound.js) plays with the ambience, 3 dB over the rooms'
  *    rain level and a little softer at night; it fades in over 1.8 s and out over 1.2 s, and rests with the ambience.
- *  - Each season's own accents (season-sound.js, Jaime 2026-12-27): far-off sleigh bells and a crisp wind in winter,
+ *  - Each season's own accents (season-sound.js, Jaime 2026-12-27): far-off sleigh bells in winter,
  *    rustling leaves and a wooden wind chime in autumn, waves by day and a frog by night in summer, a brighter
  *    songbird on a dry spring day. About the rain's level or a little over (well under any music), a little softer at
- *    night, with the rain's fades and rests. The bed's birds sing only by day, and never in winter.
+ *    night, with the rain's fades and rests. The bed's birds sing only by day, and never in winter; and in winter the
+ *    bed has no breeze either, day or night (Jaime: the windy, sea-like wash drowned the sleigh bells).
  *
  * A tapped game link opens at once: its sound starts on the tap and the page simply goes.
  * The switch: the drawn speaker in the town's header, saved as localStorage "cozy.town.sound" ("0" = off; on by
@@ -238,17 +239,17 @@
   // Made up as it goes, so nothing ever loops or seams: the breeze is filtered noise that swells and settles on two
   // slow, unrelated waves; a songbird sings a short phrase every few seconds, never the same twice in a row.
   const AMB = 0.355;   // lifted 3 dB (Jaime, 2026-12-27: the town ambience was hard to hear)   // the ambience's level into the master
-  function Ambience(c, dest, rnd) {
+  function Ambience(c, dest, rnd, still) {   // still: no breeze (winter), just the bus for the birds
     const K = kit(c), bus = c.createGain(); bus.gain.value = 0; bus.connect(dest || K.master);
     // the breeze
     const src = c.createBufferSource(); src.buffer = K.noise; src.loop = true;
     const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 420; bp.Q.value = 0.6;
     const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1100;
-    const air = c.createGain(); air.gain.value = 0.028;
-    const w1 = c.createOscillator(), w1g = c.createGain(); w1.frequency.value = 0.071; w1g.gain.value = 0.014;
+    const air = c.createGain(); air.gain.value = still ? 0 : 0.028;
+    const w1 = c.createOscillator(), w1g = c.createGain(); w1.frequency.value = 0.071; w1g.gain.value = still ? 0 : 0.014;
     const w2 = c.createOscillator(), w2g = c.createGain(); w2.frequency.value = 0.043; w2g.gain.value = 160;
     w1.connect(w1g).connect(air.gain); w2.connect(w2g).connect(bp.frequency);
-    src.connect(bp).connect(lp).connect(air).connect(bus);
+    if (!still) src.connect(bp).connect(lp).connect(air).connect(bus);
     const t = c.currentTime; src.start(t); w1.start(t); w2.start(t);
     // a songbird, somewhere to one side
     const pan = (v) => { if (!c.createStereoPanner) return bus; const p = c.createStereoPanner(); p.pan.value = v; p.connect(bus); return p; };
@@ -324,7 +325,7 @@
   function startAmbience(force) {
     if (!on || document.hidden || !ctx) return;
     if (ctx.state !== "running" && !(force && ctx.state === "suspended")) return;
-    if (!amb) { let s = (Date.now() % 9973) + 1; amb = Ambience(ctx, null, () => { s = (s * 16807) % 2147483647; return (s % 10000) / 10000; }); amb.on = false; }
+    if (!amb) { let s = (Date.now() % 9973) + 1; amb = Ambience(ctx, null, () => { s = (s * 16807) % 2147483647; return (s % 10000) / 10000; }, breezeless()); amb.on = false; }
     if (!amb.on) { amb.on = true; amb.fade(AMB, FADE); }
     rainStart(); seasonStart();
     if (!ambTimer) {
@@ -334,6 +335,8 @@
     }
   }
   // no birdsong from dusk to dawn, nor in winter (Jaime, 2026-12-27)
+  // and no breeze in winter, day or night: the sleigh bells (and any music) are enough (Jaime, 2026-12-27)
+  const breezeless = () => { try { const S = window.TOWN_SEASON && window.TOWN_SEASON.state; return !!S && S.season === "winter"; } catch (e) { return false; } };
   const birdsSing = () => { try { const S = window.TOWN_SEASON && window.TOWN_SEASON.state; return !S || (S.time === "day" && S.season !== "winter"); } catch (e) { return true; } };
   function restAmbience() {
     clearTimeout(ambTimer); ambTimer = 0;
@@ -451,13 +454,14 @@
   window.TOWN_SOUND = {
     KEY, play, isOn: () => on, setOn, played: () => played, raining: () => !!rain, seasonal: () => !!sea,
     // for the sample and the volume check: renders sounds into an OfflineAudioContext through the same chain.
-    // list: [[kind, seconds], ...]; amb: seconds of ambience to add from 0 (birds every few seconds), or 0
-    render(offline, list, ambSecs, birds = true) {
+    // list: [[kind, seconds], ...]; amb: seconds of ambience to add from 0 (birds every few seconds), or 0;
+    // o.season "winter": the bed without its breeze, as live
+    render(offline, list, ambSecs, birds = true, o = {}) {
       kit(offline);
       list.forEach(([kind, at]) => lab(offline, at, LEVEL[kind] || 1, SOUNDS[kind]));
       if (ambSecs) {
         let s = 4242; const rnd = () => { s = (s * 16807) % 2147483647; return (s % 10000) / 10000; };
-        const a = Ambience(offline, null, rnd); a.bus.gain.setValueAtTime(0, 0); a.bus.gain.linearRampToValueAtTime(AMB, FADE);
+        const a = Ambience(offline, null, rnd, o.season === "winter"); a.bus.gain.setValueAtTime(0, 0); a.bus.gain.linearRampToValueAtTime(AMB, FADE);
         for (let t = 1.6; t < ambSecs - 1; t += 3.5 + rnd() * 6.5) if (birds) a.bird(t);
       }
       return offline.startRendering();
