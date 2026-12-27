@@ -65,7 +65,7 @@
         tip: 'Bank off the turrets round the courtyard.',
         course: rect(50, 60, 310, 580),
         blocks: [rect(50, 300, 200, 320)],
-        bumpers: [turret(250, 460), turret(110, 230), helmet(200, 400), shield(280, 220, 'red'), shield(190, 160)],
+        bumpers: [turret(250, 460), turret(110, 230), helmet(200, 400), shield(225, 220, 'red'), shield(190, 160)],
         decor: { back } },
 
       { name: 'Cathedral Glass', par: 2, tee: [180, 548], cup: [180, 112],
@@ -88,7 +88,7 @@
         course: rect(56, 60, 304, 582),
         tiles: [panel(180, 330, 2)],
         movers: [banner(110, 250, 440, { period: 8, color: 'blue' }), banner(250, 110, 220, { period: 9, phase: 0.5 })],
-        bumpers: [shield(96, 300), shield(264, 300, 'red'), helmet(120, 150), helmet(240, 150), turret(180, 236)],
+        bumpers: [shield(96, 300), shield(264, 300, 'red'), helmet(120, 150), helmet(240, 150), turret(236, 270)],
         decor: { back, carpet: [140, 70, 80, 500] } },
 
       { name: 'The Keep', par: 4, tee: [96, 550], cup: [252, 106],
@@ -96,7 +96,7 @@
         course: rect(44, 60, 316, 584),
         drops: [moat(44, 316, 440, 500)], bridges: [draw(96, 440, 500, { period: 6 })],
         blocks: [rect(44, 250, 188, 268)],
-        boosts: [pad(150, 300, -Math.PI / 2 + 0.5, 200)],
+        boosts: [pad(212, 300, Math.atan2(106 - 300, 252 - 212), 200)],   // its arrow points at the keep's cup, clear of the wall (fair aces)
         movers: [banner(110, 260, 360, { period: 8 })],
         tiles: [...panes(232, 300, 2, 4), panel(160, 170, 6)],
         bumpers: [turret(270, 410), shield(90, 330), helmet(290, 210), shield(110, 120, 'red')],

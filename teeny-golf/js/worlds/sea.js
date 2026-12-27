@@ -188,7 +188,7 @@
         course: rect(66, 52, 294, 578),
         slow: [weed(76, 300, 140, 90), weed(150, 160, 134, 70)],
         slopes: [bubbles(232, 210, 46, 260)],
-        bumpers: [coral(140, 460), rock(120, 230)],
+        bumpers: [coral(165, 485), rock(120, 230)],
         decor: { props: [{ k: 'treasure', x: 330, y: 470, s: 0.8 }] } },
 
       { name: 'Two Currents', par: 2, tee: [252, 540], cup: [104, 100],

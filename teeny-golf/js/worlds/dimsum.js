@@ -198,7 +198,7 @@
       { name: 'Steamer Stack', par: 3, tee: [100, 540], cup: [262, 98],
         tip: 'A crowd of steamers! Find a way through.',
         course: rect(60, 52, 300, 578),
-        bumpers: [steamer(150, 440), steamer(250, 420), steamer(110, 320), steamer(200, 300), steamer(270, 230), steamer(150, 190), dumpling(220, 160), bun(90, 220)],
+        bumpers: [steamer(150, 440), steamer(250, 420), steamer(110, 320), steamer(200, 300), steamer(270, 230), steamer(150, 190), dumpling(195, 135), bun(90, 220)],
         decor: { props: [{ k: 'teapot', x: 330, y: 470, s: 0.8, flip: true }] } },
 
       { name: 'Vent Row', par: 2, tee: [180, 540], cup: [180, 96],

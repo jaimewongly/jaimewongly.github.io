@@ -42,17 +42,19 @@
         movers: [{ type: 'platform', r: 56, x: 177, y: 259, spin: -0.9 }],
         bumpers: [{ x: 243, y: 205, r: 12, kind: 'barrel' }] },
 
-      { name: 'Tunnel Line', par: 3, tee: [110, 525], cup: [254, 104],
-        tip: 'The wall goes all the way across. Take the tunnel!',
-        course: rect(50, 50, 310, 572),
+      // the tunnel shoots the ball straight up its line to the cup (nothing in the way): aim into the mouth, judge the speed.
+      // The cut corner past the cup sends a too-hard putt off sideways instead of bouncing it back in (fair aces, 2026-12-27)
+      { name: 'Tunnel Line', par: 3, tee: [262, 530], cup: [254, 104],
+        tip: 'The wall goes all the way across. Take the tunnel! It pops you out straight up.',
+        course: [[50, 50], [226, 50], [310, 134], [310, 572], [50, 572]],
         blocks: [rect(50, 292, 310, 314)],
-        tunnels: [{ ax: 96, ay: 352, bx: 254, by: 262, r: 15, fa: PI / 2, out: -PI / 2 }],
-        bumpers: [{ x: 237, y: 182, r: 14, kind: 'barrel' }, { x: 130, y: 150, r: 13, kind: 'suitcase' }, { x: 230, y: 440, r: 13, kind: 'suitcase' }] },
+        tunnels: [{ ax: 150, ay: 352, bx: 254, by: 262, r: 13, fa: PI / 2, out: -PI / 2 }],
+        bumpers: [{ x: 186, y: 200, r: 14, kind: 'barrel' }, { x: 120, y: 150, r: 13, kind: 'suitcase' }, { x: 238, y: 430, r: 13, kind: 'suitcase' }] },
 
       { name: 'Goods Yard', par: 3, tee: [96, 528], cup: [266, 96],
         tip: 'Bank off the rails through the yard. The luggage is soft!',
         course: lane([[96, 572], [96, 388], [266, 268], [266, 50]], 104),
-        bumpers: [{ x: 96, y: 452, r: 13, kind: 'suitcase' }, { x: 182, y: 330, r: 14, kind: 'barrel' }, { x: 248, y: 176, r: 13, kind: 'suitcase' }, { x: 290, y: 236, r: 12, kind: 'barrel' }],
+        bumpers: [{ x: 72, y: 462, r: 13, kind: 'suitcase' }, { x: 182, y: 330, r: 14, kind: 'barrel' }, { x: 292, y: 170, r: 13, kind: 'suitcase' }, { x: 290, y: 236, r: 12, kind: 'barrel' }],
         slopes: [{ x: 214, y: 110, w: 104, h: 90, ax: -50, ay: 0 }] },
 
       { name: 'Two Lines', par: 3, tee: [180, 545], cup: [180, 92],
@@ -78,7 +80,7 @@
         blocks: [rect(44, 228, 316, 248)],
         movers: [train(120, 240, 410, { period: 8, phase: 0.2 })],
         tunnels: [{ ax: 92, ay: 290, bx: 262, by: 208, r: 15, fa: PI / 2, out: -PI / 2 }],
-        bumpers: [{ x: 190, y: 320, r: 14, kind: 'barrel' }, { x: 290, y: 300, r: 13, kind: 'suitcase' }, { x: 248, y: 156, r: 12, kind: 'barrel' }],
+        bumpers: [{ x: 190, y: 320, r: 14, kind: 'barrel' }, { x: 290, y: 300, r: 13, kind: 'suitcase' }, { x: 204, y: 150, r: 12, kind: 'barrel' }],
         decor: { tracks: [trk(24, 336, 410)], signals: [{ x: 70, y: 500, m: 0, at: 110 }] } },
 
       { name: 'Grand Central', par: 4, tee: [92, 548], cup: [268, 90],

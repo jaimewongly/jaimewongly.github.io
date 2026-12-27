@@ -192,11 +192,11 @@
         bumpers: [lantern(130, 160), lantern(230, 160), lantern(180, 440)],
         decor: { strings: [[64, 44, 232]] } },
 
-      { name: 'Stall Row', par: 3, tee: [100, 540], cup: [262, 98],
+      { name: 'Stall Row', par: 3, tee: [250, 540], cup: [100, 98],
         tip: 'Weave between the stalls, lighting lanterns as you go.',
         course: rect(60, 52, 300, 578),
         blocks: [stall(118, 400, 116), stall(242, 270, 116)],
-        bumpers: [lantern(250, 470), lantern(250, 370), lantern(110, 300), lantern(110, 180), lantern(200, 150)],
+        bumpers: [lantern(250, 470), lantern(250, 370), lantern(110, 300), lantern(250, 180), lantern(200, 150)],
         decor: { stalls: [[118, 400, 116, 30], [242, 270, 116, 30]], props: [{ k: 'fan', x: 330, y: 470, s: 0.9 }] } },
 
       { name: 'Night Pond', par: 3, tee: [180, 540], cup: [180, 96],
@@ -219,7 +219,7 @@
         tip: 'So many lanterns! Can you light them all?',
         course: rect(60, 52, 300, 578),
         blocks: [stall(196, 440, 120)],
-        bumpers: [lantern(100, 400), lantern(160, 340), lantern(230, 340), lantern(280, 400), lantern(120, 250), lantern(200, 230), lantern(270, 240), lantern(170, 150), lantern(220, 110)],
+        bumpers: [lantern(100, 400), lantern(146, 326), lantern(230, 340), lantern(280, 400), lantern(120, 250), lantern(200, 230), lantern(270, 240), lantern(170, 150), lantern(220, 110)],
         decor: { stalls: [[196, 440, 120, 30]], props: [{ k: 'sign', x: 330, y: 300, s: 0.9 }] } },
 
       { name: 'The Grand Market', par: 4, tee: [180, 542], cup: [180, 90],
@@ -228,7 +228,7 @@
         blocks: [stall(104, 450, 84), stall(256, 450, 84)],
         drops: [pond(58, 280, 302, 350)],
         bridges: [...stones(110, 280, 350, { period: 5, phase: 0, down: 0.65 }), ...stones(180, 280, 350, { period: 5, phase: 0.25, down: 0.6 }), ...stones(250, 280, 350, { period: 5, phase: 0.5, down: 0.65 })],
-        bumpers: [lantern(110, 390), lantern(250, 390), lantern(120, 210), lantern(240, 210), lantern(180, 190), lantern(130, 120)],
+        bumpers: [lantern(110, 390), lantern(250, 390), lantern(120, 210), lantern(240, 210), lantern(155, 165), lantern(130, 120)],
         decor: { stalls: [[104, 450, 84, 30], [256, 450, 84, 30]], strings: [[58, 42, 244]] } },
     ],
   };

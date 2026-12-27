@@ -56,7 +56,7 @@
         tip: 'Crates and life rings everywhere! Bank your way through.',
         course: rect(50, 46, 310, 578),
         blocks: [rect(50, 300, 196, 318)],
-        bumpers: [crate(160, 440), crate(250, 380), ring(100, 230), crate(200, 220), bol(270, 170), crate(150, 120)] },
+        bumpers: [crate(125, 440), crate(250, 380), ring(100, 230), crate(200, 220), bol(270, 170), crate(150, 120)] },
 
       { name: 'Lighthouse Point', par: 3, tee: [180, 545], cup: [180, 96],
         tip: 'A boat sails along the channel. Roll onto it to get across!',

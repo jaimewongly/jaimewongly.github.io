@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect, pad } = window.TG_SHAPES;
+  const { rect, pad, turn } = window.TG_SHAPES;
   const saucer = (x, y, r = 46) => ({ x, y, r, g: 150 });
   const susan = (x, y, spin = 0.8, r = 56) => ({ type: 'platform', r, x, y, spin });
   const mac = (x, y, flavor = 'mint') => ({ x, y, r: 14, kind: 'macaron', flavor });
@@ -47,7 +47,7 @@
       { name: 'Sugar Cubes', par: 3, tee: [100, 545], cup: [260, 104],
         tip: 'Weave between the sugar cubes.',
         course: rect(54, 56, 306, 580),
-        sugar: [cube(100, 430), cube(150, 430), cube(200, 430), cube(160, 300), cube(210, 300), cube(260, 300), cube(100, 190), cube(150, 190), cube(200, 190)],
+        sugar: [cube(100, 430), cube(170, 430), cube(222, 430), cube(160, 300), cube(222, 300), cube(272, 300), cube(100, 190), cube(150, 190), cube(200, 190)],
         bumpers: [mac(280, 440, 'lemon'), mac(80, 300, 'mint')] },
 
       { name: 'Teacup Row', par: 3, tee: [180, 548], cup: [180, 104],
@@ -61,7 +61,8 @@
         course: rect(50, 56, 310, 582),
         wells: [saucer(110, 330, 50), saucer(250, 330, 50)],
         sugar: [cube(62, 200), cube(87, 200), cube(112, 200), cube(137, 200), cube(162, 200), cube(187, 200), cube(212, 200), cube(237, 200)],
-        bumpers: [stand(180, 330), mac(270, 150, 'mint')],
+        boosts: [turn(282, 172, Math.atan2(104 - 172, 96 - 282), 20, { mix: 1.3 })],   // past the sugar, a turn wheel points at the cup (fair aces)
+        bumpers: [stand(180, 330), mac(250, 106, 'mint')],
         decor: { props: [doily(180, 330, 1.1)] } },
 
       { name: 'Spin the Susans', par: 2, tee: [96, 548], cup: [264, 100],
@@ -83,9 +84,9 @@
         course: rect(44, 56, 316, 584),
         wells: [saucer(110, 420, 44)],
         movers: [susan(220, 300, -0.75, 58)],
-        boosts: [pad(84, 188, -0.45, 220)],
+        boosts: [turn(84, 188, Math.atan2(104 - 188, 264 - 84), 0, { mix: 1.3 })],   // a turn wheel that points at the teacup (fair aces)
         sugar: [cube(130, 220), cube(155, 220), cube(180, 220), cube(205, 220), cube(230, 220), cube(255, 220), cube(280, 220), cube(305, 220), stack(280, 450)],
-        bumpers: [cup(200, 150), mac(150, 330, 'berry'), stand(80, 130), potBody(168, 96)],
+        bumpers: [cup(214, 178), mac(150, 330, 'berry'), stand(80, 130), potBody(168, 96)],
         decor: { props: [pot(168, 96)] } },
     ],
   };

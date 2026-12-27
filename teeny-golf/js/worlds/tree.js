@@ -50,7 +50,7 @@
       { name: 'Acorn Grove', par: 3, tee: [180, 545], cup: [180, 96],
         tip: 'Lots of acorns! Find a path through the grove.',
         course: rect(60, 46, 300, 580), open: open2,
-        bumpers: [ac(110, 420, true), ac(250, 420, true), ac(120, 250), ac(240, 250), ac(180, 170, true)] },
+        bumpers: [ac(110, 420, true), ac(250, 420, true), ac(120, 250), ac(240, 250), ac(215, 170, true)] },
 
       { name: 'Two Bridges', par: 3, tee: [140, 545], cup: [220, 96],
         tip: 'Two gaps, two leaves, on opposite sides!',

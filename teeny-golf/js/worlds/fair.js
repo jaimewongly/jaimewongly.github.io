@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, turn } = window.TG_SHAPES;
   // a carousel: deck radius 94 (scaled by s), hub bumper 30, horses riding round at 64
   function carousel(x, y, spin = 0.55, o = {}) {
     const s = o.s || 1;
@@ -52,8 +52,8 @@
       { name: 'Ring Toss', par: 3, tee: [100, 545], cup: [262, 104],
         tip: 'A field of ring posts. Bank your way across!',
         course: rect(54, 60, 306, 580),
-        blocks: [rect(54, 300, 196, 318), rect(150, 440, 306, 456)],
-        bumpers: [post(240, 400), post(150, 400), post(270, 340), post(110, 220), post(200, 240), post(260, 180)],
+        blocks: [rect(54, 300, 176, 318), rect(150, 440, 306, 456)],
+        bumpers: [post(240, 400), post(96, 392), post(270, 340), post(110, 220), post(200, 240), post(260, 180)],
         decor: { bunting: top(54, 306) } },
 
       { name: 'Two Slides', par: 3, tee: [180, 548], cup: [180, 100],
@@ -79,10 +79,11 @@
         decor: { bunting: top(46, 314) } },
 
       { name: 'Big Top Alley', par: 3, tee: [96, 550], cup: [264, 100],
-        tip: 'Round the bend, past the drums and the ring posts.',
+        tip: 'Round the bend! The turn wheel points you past the drums and the ring posts.',
         course: [[50, 584], [150, 584], [150, 320], [310, 320], [310, 60], [50, 60]],
         blocks: [rect(150, 180, 220, 196)],
-        bumpers: [drum(100, 440), drum(110, 300), post(190, 260), post(260, 240), drum(240, 140)],
+        boosts: [turn(90, 190, Math.atan2(100 - 190, 264 - 90), 20)],   // at the bend, a turn wheel points at the cup (fair aces)
+        bumpers: [drum(128, 470), drum(110, 300), post(190, 260), post(260, 240), drum(240, 140)],
         decor: { bunting: top(50, 310), props: balloons(250, 420) } },
 
       { name: 'The Grand Fair', par: 4, tee: [180, 556], cup: [268, 100],

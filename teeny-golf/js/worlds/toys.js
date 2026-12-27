@@ -230,7 +230,7 @@
         tip: 'Three jacks, taking turns. Watch them, then roll over a sleepy one.',
         course: rect(66, 52, 294, 578),
         sugar: [plank(108, 320, 84), plank(252, 320, 84)],
-        bumpers: [jack(180, 320, 3.4, 0, 0.6), jack(130, 200, 3.4, 0.33), jack(230, 200, 3.4, 0.66), plush(180, 450, 'c')],
+        bumpers: [jack(180, 320, 3.4, 0, 0.6), jack(130, 200, 3.4, 0.33), jack(230, 200, 3.4, 0.66), plush(215, 450, 'c')],
         decor: { props: [{ k: 'boxed-train', x: 34, y: 400, s: 0.8, rot: PI / 2 }] } },
 
       { name: 'Duck Parade', par: 2, tee: [180, 540], cup: [180, 96],
@@ -245,7 +245,7 @@
         course: rect(60, 52, 300, 578),
         sugar: [block(150, 450), block(230, 400), block(110, 330), block(190, 300), block(270, 250), block(150, 200), plank(214, 160, 120)],
         boosts: [pad(100, 140, 0, 230)],
-        bumpers: [plush(90, 230, 'c'), plush(268, 440, 'a')],
+        bumpers: [plush(115, 255, 'c'), plush(268, 440, 'a')],
         decor: { props: [{ k: 'rocking-horse', x: 30, y: 470, s: 0.8 }] } },
 
       { name: 'The Toy Shop', par: 3, tee: [180, 542], cup: [180, 90],
@@ -254,7 +254,7 @@
         movers: [windup(88, 272, 460, { period: 5 })],
         slow: [pit(150, 260, 152, 90)],
         sugar: [plank(120, 300, 124)],
-        bumpers: [jack(110, 210, 3.4, 0.2), plush(250, 180, 'a'), plush(180, 140, 'b'), plush(120, 380, 'c')],
+        bumpers: [jack(110, 210, 3.4, 0.2), plush(270, 180, 'a'), plush(180, 140, 'b'), plush(120, 380, 'c')],
         decor: { props: [{ k: 'boxed-train', x: 330, y: 500, s: 0.8, rot: PI / 2 }] } },
     ],
   };

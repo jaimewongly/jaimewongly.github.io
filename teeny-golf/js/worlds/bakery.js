@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, turn } = window.TG_SHAPES;
   const PI = Math.PI;
   // a rolling pin lying up and down the lane, rolling side to side between ax and bx
   const pin = (ax, bx, y, o = {}) => ({ type: 'shuttle', kind: 'pin', ax, ay: y, bx, by: y, ang: PI / 2, r: 11, len: o.len || 60, period: o.period || 5, hold: 0.2, phase: o.phase || 0, e: 0.35 });
@@ -75,7 +75,7 @@
         tip: 'Two belts, going opposite ways. Find the line between them!',
         course: rect(50, 60, 310, 582),
         slopes: [belt(50, 400, 260, 56, 160, 0), belt(50, 230, 260, 56, -160, 0)],
-        sugar: [butter(90, 330), butter(150, 330), butter(210, 330), baguette(214, 160, 190)],
+        sugar: [butter(90, 330), butter(144, 330), butter(216, 330), baguette(224, 160, 170)],
         bumpers: [cake(140, 470, 'lemon'), crois(270, 330)] },
 
       { name: 'Pin Alley', par: 3, tee: [96, 550], cup: [264, 100],
@@ -83,7 +83,7 @@
         course: rect(46, 60, 314, 584),
         movers: [pin(70, 290, 420, { period: 5.5 }), pin(290, 70, 230, { period: 6, phase: 0.4 })],
         slow: [flour(230, 300, 80, 70)],
-        sugar: [baguette(138, 330, 184)],
+        sugar: [baguette(121, 330, 150)],
         bumpers: [crois(270, 470), cake(150, 150, 'choc')],
         decor: { props: [{ k: 'bread-basket', x: 24, y: 160, s: 0.7 }] } },
 
@@ -95,7 +95,8 @@
         sugar: [baguette(180, 340, 280)],
         tunnels: [oven(280, 372, 90, 300)],
         swirls: [mixer(200, 210, -1, 46)],
-        bumpers: [dough(270, 280, 4), cake(80, 140, 'mint')] },
+        boosts: [turn(90, 190, Math.atan2(100 - 190, 262 - 90), 0)],   // out of the oven, a turn wheel points at the cup (fair aces)
+        bumpers: [dough(270, 280, 4), cake(64, 96, 'mint')] },
     ],
   };
 })();

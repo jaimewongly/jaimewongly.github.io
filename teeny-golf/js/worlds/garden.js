@@ -252,7 +252,7 @@
         slow: [bed(58, 186, 90, 64)],
         puffs: [sprinkler(200, 232, { len: 84, spin: 0.9 })],
         sugar: [planter(200, 306, 204), planter(140, 160, 164)],
-        boosts: [turn(82, 250, Math.atan2(-100, 180), 90)],
+        boosts: [turn(82, 250, Math.atan2(168 - 250, 262 - 82), 90), turn(262, 168, -Math.PI / 2, 20)],   // two wheels: across, then up to the cup (fair aces)
         bumpers: [head(200, 232), pot(276, 236), pot(110, 100)],
         decor: { props: [{ k: 'leaf', x: 30, y: 300, s: 0.9 }, { k: 'trowel', x: 330, y: 520, s: 1, rot: -0.5 }] } },
     ],

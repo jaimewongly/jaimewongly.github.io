@@ -176,10 +176,10 @@
         bumpers: [ball(110, 160), ball(250, 160)],
         decor: { props: [{ k: 'cocoa', x: 322, y: 300, s: 0.9 }] } },
 
-      { name: 'Snowbanks', par: 3, tee: [100, 536], cup: [260, 104],
+      { name: 'Snowbanks', par: 3, tee: [100, 536], cup: [220, 104],
         tip: 'Soft snowbanks soak up the bounce. Zig and zag!',
         course: rect(64, 60, 296, 574),
-        movers: [bank(140, 420, 84), bank(220, 270, 84)],
+        movers: [bank(110, 420, 84), bank(200, 270, 84)],
         bumpers: [pine(260, 470), pine(100, 190)],
         decor: { props: [{ k: 'snowman', x: 330, y: 330, s: 0.9 }] } },
 
@@ -209,8 +209,8 @@
         tip: 'Ice in the middle, a snowbank to stop you. Aim for the bank!',
         course: rect(62, 60, 298, 578),
         slow: [ice(72, 250, 216, 200)],
-        movers: [bank(250, 190, 90), bank(150, 380, 120)],
-        bumpers: [pine(250, 470), pine(110, 180), pine(212, 128), ball(270, 300)],
+        movers: [bank(250, 190, 90), bank(185, 380, 120)],
+        bumpers: [pine(250, 470), pine(110, 180), pine(150, 110), ball(270, 300)],
         decor: { props: [{ k: 'snowman', x: 30, y: 420, s: 0.9 }] } },
 
       { name: 'Over the Stream', par: 4, tee: [100, 540], cup: [262, 164],

@@ -52,7 +52,7 @@ window.KIT_ART = (() => {
       const im = new Image(), done = () => { busy--; landed(w); pump(); };
       im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; done(); };
       im.onerror = done;
-      im.src = 'img/' + src + '?v=tg67';
+      im.src = 'img/' + src + '?v=tg68';
     }
   }
   function loadSet(w, first) {
@@ -394,6 +394,7 @@ window.KIT_ART = (() => {
         sp(ctx, T, tk, tn.ax - Math.cos(fa) * tn.r * 1.0, tn.ay - Math.sin(fa) * tn.r * 1.0, ts, fa - Math.PI / 2);
         sp(ctx, T, tk, tn.bx - Math.cos(fo) * tn.r * 1.0, tn.by - Math.sin(fo) * tn.r * 1.0, tk === 'oven' ? (tn.r * 2.6) / 80 : s, fo - Math.PI / 2);
       } else { arch(ctx, tn.ax, tn.ay, tn.r, T, px, false); arch(ctx, tn.bx, tn.by, tn.r, T, px, true); }
+      exitArrow(ctx, tn, px);
     }
     for (const br of h.bridges || []) {   // a leaf laid across a gap
       if (br.period) continue;   // drawbridges move: drawn live
@@ -477,6 +478,14 @@ window.KIT_ART = (() => {
       tr.forEach(([x, y], i) => { const [ax, ay] = tr[Math.max(0, i - 1)], [bx, by] = tr[Math.min(tr.length - 1, i + 1)], L = Math.hypot(bx - ax, by - ay) || 1; const X = x - ((by - ay) / L) * off, Y = y + ((bx - ax) / L) * off; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
       ctx.strokeStyle = T.track; ctx.lineWidth = 3; ctx.stroke();
     }
+  }
+  // a little flat arrow on the floor just past a tunnel's way out, pointing the way the ball comes out (fair aces, 2026-12-27)
+  function exitArrow(ctx, tn, px) {
+    const a = tn.out != null ? tn.out : -Math.PI / 2, d = tn.r + 13;
+    ctx.save(); ctx.translate(tn.bx + Math.cos(a) * d, tn.by + Math.sin(a) * d); ctx.rotate(a); ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.moveTo(-6, -2.6); ctx.lineTo(1, -2.6); ctx.lineTo(1, -6.5); ctx.lineTo(8, 0); ctx.lineTo(1, 6.5); ctx.lineTo(1, 2.6); ctx.lineTo(-6, 2.6); ctx.closePath();
+    ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = px(1.6); ctx.strokeStyle = OUT; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.restore();
   }
   function arch(ctx, x, y, r, T, px, exit) {
     circ(ctx, x, y, r + 6); ctx.fillStyle = T.block; ctx.fill(); ctx.lineWidth = px(2.2); ctx.strokeStyle = OUT; ctx.stroke();
