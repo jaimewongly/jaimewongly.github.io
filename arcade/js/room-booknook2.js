@@ -114,17 +114,20 @@
   function cup(id, x, y, k, api) {
     const g = (s) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
     const steam = (dx = 0, top = -36) => `<g class="${anim(api, "bn-steam")}"><path d="M${dx - 5},${top} C${dx - 10},${top - 7} ${dx},${top - 11} ${dx - 5},${top - 18} M${dx + 6},${top} C${dx + 1},${top - 7} ${dx + 11},${top - 11} ${dx + 6},${top - 18}" fill="none" stroke="#d8c6b8" stroke-width="2.8" stroke-linecap="round"/></g>`;
-    if (id === "teacup") return g(`<ellipse cx="0" cy="-3" rx="24" ry="5.5" fill="#fffdf8" ${S(2.4)}/>` +
-      `<path d="M14,-22 C24,-22 24,-10 13,-10" fill="none" ${S(3)}/><path d="M-16,-26 H16 C16,-12 10,-5 0,-5 C-10,-5 -16,-12 -16,-26Z" fill="#ffc2cf" ${S(2.4)}/>` +
-      `<ellipse cx="0" cy="-26" rx="16" ry="3.5" fill="#d58a52" ${S(2)}/>` + heart(0, -16, .9, "#fffdf8") +
-      // the tea-bag tag over the rim (Teacup Cryptics)
-      `<path d="M-10,-27 C-14,-24 -18,-20 -19,-14" fill="none" stroke="${INK}" stroke-width="1.6"/><rect x="-25" y="-15" width="12" height="11" rx="2" fill="#ffe08a" ${S(1.8)} transform="rotate(-8 -19 -10)"/>` + steam());
+    // (picky run2: "flat single-tone bodies") the house rose-sprig china teacup of tea on its saucer (props:teacup v0),
+    // with the tea-bag tag over its rim (Teacup Cryptics)
+    if (id === "teacup") return g(window.HOUSE_PROPS.svg("teacup", { size: 46 }) +
+      `<path d="M-12,-30 C-16,-27 -19,-23 -20,-17" fill="none" stroke="${INK}" stroke-width="1.6"/><rect x="-26" y="-18" width="12" height="11" rx="2" fill="#ffe08a" ${S(1.8)} transform="rotate(-8 -20 -12.5)"/>` + steam(-2, -38));
     // the cup you made yourself (the Make Tea activity), from the hidden tea picks
     // (as big as the other cups: Jaime). Before any tea is made it stands empty, with no steam.
     if (id === "mine") return g(`<g transform="scale(.36)">${bigCup(teaOf(api.pick), api.uid, madeTea() ? 1 : 0)}</g>` + (madeTea() ? steam(0, -28) : ""));
-    if (id === "cocoa") return g(`<path d="M-15,-34 H15 V-6 C15,0 10,1 0,1 C-10,1 -15,0 -15,-6Z" fill="#a9d4f5" ${S(2.4)}/><path d="M15,-27 C25,-27 25,-12 15,-13" fill="none" ${S(3)}/>` +
-      `<ellipse cx="0" cy="-34" rx="15" ry="3.5" fill="#9a6040" ${S(2.2)}/><rect x="-8" y="-41" width="8" height="8" rx="2.5" fill="#fffdf8" ${S(1.8)}/><rect x="1" y="-40" width="8" height="8" rx="2.5" fill="#ffd3dd" ${S(1.8)}/>` +
-      star(0, -18, 6.5, "#fffdf8") + steam(0, -44));
+    // (picky run2: "flat single-tone bodies") the house dusty-blue stoneware mug (props:mug v2, its dipped rim glazed
+    // cream so the cocoa reads as cocoa), full of cocoa with two
+    // marshmallows bobbing on it (drawn in the mug's own 40-box units, so they sit right in its rim)
+    if (id === "cocoa") return g(`<g transform="scale(1.1)">${window.HOUSE_PROPS.svg("mug", { variant: 2 }).replace(/#3e5272/g, "#e6d6b8").replace(/#2f405c/g, "#cdbb98").replace(/#566c8e/g, "#f3e8d0")}` +
+      `<ellipse cx="-2" cy="-31" rx="11.2" ry="2.9" fill="#a8683e"/><path d="M-10,-31.4 C-6,-32.8 0,-33 4,-32.4" fill="none" stroke="#c4875a" stroke-width="1.2" stroke-linecap="round"/>` +
+      `<rect x="-8.6" y="-36" width="6.4" height="6" rx="2" fill="#f5ecd6" ${S(1.4)} transform="rotate(-10 -5.4 -33)"/><rect x="-.6" y="-35.4" width="6.4" height="6" rx="2" fill="#e8c4c0" ${S(1.4)} transform="rotate(12 2.6 -32.4)"/></g>` +
+      steam(-2, -44));
     if (id === "milk") return g(`<path d="M-12,-40 H12 L9,-2 C9,0 -9,0 -9,-2Z" fill="#fffdf8"/><path d="M-11,-30 H11 L9,-3 C9,-1 -9,-1 -9,-3Z" fill="#ffb3c4"/><path d="M5,-40 H12 L9,-2 C9,-.6 7,-.2 4,0 C6,-12 6,-28 5,-40Z" fill="#3a2a1a" opacity=".1"/><path d="M-8.4,-36 L-6.6,-8" stroke="#fffaf0" stroke-width="2.2" stroke-linecap="round" opacity=".8"/><path d="M-12,-40 H12 L9,-2 C9,0 -9,0 -9,-2Z" fill="none" ${S(2.4)}/>` +
       `<path d="M3,-30 L12,-56 L17,-56" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3,-30 L12,-56 L17,-56" fill="none" stroke="#7fb6e8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<path d="M-16,-42 C-22,-46 -20,-56 -12,-54 C-8,-52 -8,-46 -12,-40Z" fill="#ef5b6a" ${S(2)}/><path d="M-15,-54 L-12,-58 L-9,-54" fill="#6fbf6a" ${S(1.6)}/>`);
@@ -241,7 +244,7 @@
       const leaves = (dy) => Array.from({ length: 6 }, (_, i) => `<path d="M${10 + i * 18},${(i * 31) % 90 + dy} q5,-6 10,-1 q-5,6 -10,1Z" fill="${["#f2994a", "#e5534b", "#ffd24d"][i % 3]}" ${S(1.2)}/>`).join("");
       return `<rect width="110" height="138" fill="#ffe3b8"/>${cloud(54, 26, 1)}<path d="M0,104 C30,96 72,100 110,102 V138 H0Z" fill="#d9b45c" ${S(2)}/>` +
         au(treeT(30, 106, 1.25, null, 3)) + au(treeT(86, 106, .9, null, 6), 1) +
-        `<circle cx="62" cy="114" r="9" fill="#f2994a" ${S(2)}/><path d="M62,105 v-5" ${S(2.4)}/><path d="M57,107 C57,114 57,118 59,122 M67,107 C67,114 67,118 65,122" fill="none" stroke="#d97a2e" stroke-width="1.6"/>` +
+        window.HOUSE_PROPS.svg("pumpkin", { x: 68, y: 123.4, size: 24 }) +
         falling(api, "bn-leaves", leaves);
     }
     if (id === "blossom") {

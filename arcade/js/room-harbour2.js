@@ -777,12 +777,13 @@
     return g(at.map(([cx, , s]) => one(cx, s)).join(""));
   }
   // the lantern hanging from y0 to its bottom near y0 + 66, middle x
+  // (picky run2: "one template with a leaf flame in five colours") the house hanging candle lantern (props:lantern v2:
+  // ring, pyramid roof, glazed panes with a lit candle, base tray and drop), its brass painted in the pick's colour
+  const mixHex = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
   function lantern(o, x, y0, k = 1) {
-    return `<g transform="translate(${x} ${y0}) scale(${k})"><path d="M0,0 V12" ${S(1.8)}/><circle cx="0" cy="14" r="4" fill="none" ${S(1.7)}/>` +
-      `<path d="M-14,26 L-8,18 H8 L14,26Z" fill="${o.c}" ${S(1.7)}/><rect x="-12" y="26" width="24" height="30" rx="3" fill="#efe4cc" ${S(1.7)}/>` +
-      `<path d="M0,48 C-5,44 -4,38 0,33 C4,38 5,44 0,48Z" fill="#d4a843" ${S(1.8)}/><path d="M-12,36 H12 M-4,26 V56 M4,26 V56" stroke="${o.d}" stroke-width="0"/>` +
-      `<path d="M-6,26 V56 M6,26 V56" stroke="${o.c}" stroke-width="2.6"/><path d="M-6,26 V56 M6,26 V56" ${S(1)} stroke-opacity=".6"/>` +
-      `<rect x="-15" y="55" width="30" height="7" rx="3" fill="${o.c}" ${S(1.7)}/></g>`;
+    let l = window.HOUSE_PROPS.svg("lantern", { y: 62, size: 56, variant: 2 });
+    if (o.id !== "brass") l = l.replace(/#c9a050/g, o.c).replace(/#a8823a/g, o.d).replace(/#e0bd72/g, mixHex(o.c, "#fff3d6", .35));
+    return `<g transform="translate(${x} ${y0}) scale(${k})"><path d="M0,0 V7" ${S(1.8)}/>${l}</g>`;
   }
 
   // the little boathouse for the top bar

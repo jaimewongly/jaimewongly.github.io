@@ -482,12 +482,8 @@
       return g(boot(-12, "#a8743f", "#74482d", "#efd6a6", true) + boot(9, "#c48e58", "#8a5a3a", "#f5ecd6", false));
     }
     // (Jaime: "this fern is totally different from our other fern") the Conservatory's Boston fern, in its clay pot
-    if (id === "fern") {
-      const fr = [-170, -150, -125, -100, -80, -55, -30, -10].map((a, i) => fernFrond(i % 2 ? 42 : 48, a)).join("");
-      return g(`<g class="rm-anim rm-rustle" style="transform-origin:0px -26px"><g transform="translate(0 -26)">${fr}</g></g>` +
-        `<path d="M-14,-26 L-10,0 H10 L14,-26Z" fill="#b87048" ${S(1.8)}/><path d="M10,-26 L7,-1 H2 L5,-26Z" fill="${DIM}" opacity=".14"/><path d="M-10,-24 L-8,-3" stroke="#fff3d6" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>` +
-        `<rect x="-17" y="-32" width="34" height="8" rx="2" fill="#c98a5a" ${S(1.6)}/><path d="M-15.5,-30 H15.5" stroke="#fff3d6" stroke-opacity=".35" stroke-width="1.4"/>`);
-    }
+    // (picky run2: "sparse unoutlined fronds") now the house Boston fern itself (props:fern-pot v0), rustling from its foot
+    if (id === "fern") return g(`<g class="rm-anim rm-rustle" style="transform-origin:0px 0px">${window.HOUSE_PROPS.svg("fern-pot", { size: 78 })}</g>`);
     // story books: three lying in a stack, each with real thickness: the cover, the cream page block with its page
     // lines, a rounded spine with gold bands and a title plate; a ribbon bookmark; a little one standing open on top
     if (id === "books") {
@@ -612,12 +608,14 @@
         s += gg(`<path d="M0,0 C${sg * 1.4},4 ${sg * 2.6},8 ${sg * 2},12" fill="none" stroke="#6e7a55" stroke-width="1.1" stroke-linecap="round"/>` +
           lf(sg * -3.4, 4.6, 3.6, c0, sg * 20) + lf(sg * 5.4, 7.6, 3.4, c1, sg * -24) + lf(sg * 1.6, 14.4, 2.8, c0, 0)); }
       // (Jaime: dried flowers were "the abominable plain circles") real dried bunches hung head-down, tied with twine:
-      // lavender spikes, strawflowers, wheat ears and eucalyptus in turn
+      // lavender, strawflowers, wheat ears and eucalyptus in turn. (picky run2: "the lavender reads as grapes") the lavender
+      // bunch is now the house dried-flower bunch hung to dry (props:dried-flowers v2: lavender spikes, wheat, bunny
+      // tails and rosebuds tied with twine), hung from the same peg as the others
       else if (id === "dried") {
         const v = i % 4, tw = `<path d="M0,0 V5" stroke="#6a4a34" stroke-width="1"/><path d="M-2.4,5 H2.4 V9 H-2.4Z" fill="#c4a263" ${S(.9)}/><path d="M0,7 c-4,-3 -6,0 -3,1.6 M0,7 c4,-3 6,0 3,1.6" fill="none" stroke="#c4a263" stroke-width="1.1"/>`;
         const stems = (ends) => ends.map(([a, b]) => `<path d="M0,8 Q${a * .4},${(8 + b) / 2} ${a},${b}" fill="none" stroke="#8a8a52" stroke-width="1.1"/>`).join("");
         let hd = "";
-        if (v === 0) [[-5, 18], [0, 20], [5, 18]].forEach(([a, b]) => { for (let q = 0; q < 5; q++) hd += `<ellipse cx="${a + (q % 2 ? .9 : -.9)}" cy="${b + q * 2.6}" rx="1.5" ry="2.1" fill="${q % 2 ? "#8a7aa8" : "#a99ab8"}" stroke="#6a5a80" stroke-width=".5"/>`; });
+        if (v === 0) { s += gg(tw + window.HOUSE_PROPS.svg("dried-flowers", { y: 33, size: 26, variant: 2 })); continue; }
         else if (v === 1) [[-5, 20, "#c98478"], [4, 22, "#d4a843"], [0, 27, "#c4675a"]].forEach(([a, b, c]) => { for (let q = 0; q < 8; q++) hd += `<path d="M${a},${b} l-1.4,-4.4 l1.4,-1 l1.4,1Z" fill="${c}" stroke="${INK}" stroke-width=".5" transform="rotate(${q * 45} ${a} ${b})"/>`; hd += `<circle cx="${a}" cy="${b}" r="1.6" fill="#8a5a3a"/>`; });
         else if (v === 2) [[-4, 18, -12], [0, 20, 0], [4, 18, 12]].forEach(([a, b, r]) => { hd += `<g transform="rotate(${r} ${a} ${b})">`; for (let q = 0; q < 4; q++) hd += `<ellipse cx="${a - 1.3}" cy="${b + q * 2.4}" rx="1.2" ry="2" transform="rotate(20 ${a - 1.3} ${b + q * 2.4})" fill="#d4a843" stroke="#a8823a" stroke-width=".5"/><ellipse cx="${a + 1.3}" cy="${b + q * 2.4}" rx="1.2" ry="2" transform="rotate(-20 ${a + 1.3} ${b + q * 2.4})" fill="#d4a843" stroke="#a8823a" stroke-width=".5"/>`; hd += `<path d="M${a},${b + 9} l-1,4 M${a},${b + 9} l1,4" stroke="#c4a263" stroke-width=".6"/></g>`; });
         else { [[-4, 1], [4, -1]].forEach(([a, sgn]) => { hd += `<path d="M${a * .3},9 Q${a},18 ${a},30" fill="none" stroke="#8a8a52" stroke-width="1"/>`; for (let q = 0; q < 4; q++) hd += `<g transform="translate(${a + sgn * .6 * (q % 2 ? 1 : -1)} ${13 + q * 4.4}) rotate(${(q % 2 ? 60 : -60) + 180})"><path d="${leafP(5.6, 2.4)}" fill="${q % 2 ? "#9aa88a" : "#8fa3a0"}" stroke="${INK}" stroke-width=".6"/></g>`; }); }
