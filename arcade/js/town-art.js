@@ -331,7 +331,7 @@ function booknook2() { return booknook().replace(/<g transform="translate\(34 -4
 
 function windmill2() {
   const blade = (a) => `<g transform="rotate(${a})"><path d="M0,0 V-38" ${S}/><rect x="1" y="-38" width="11" height="25" fill="${CREAM}" ${S15}/><path d="M1,-30 h11 M1,-22 h11 M6.5,-38 v25" stroke="${INK}" stroke-width="1"/></g>`;
-  const carrot = (x) => `<g transform="translate(${x} -3)"><path d="M0,-2 q-2,-7 -5,-8 M0,-2 q2,-8 5,-9 M0,-2 v-10" fill="none" stroke="#5aa86a" stroke-width="2" stroke-linecap="round"/><path d="M-3.5,0 a3.5,3.5 0 0 1 7,0Z" fill="#f6a05c" ${S15}/></g>`;
+  const carrot = (x) => `<g class="tw-carrot" transform="translate(${x} -3)"><path d="M0,-2 q-2,-7 -5,-8 M0,-2 q2,-8 5,-9 M0,-2 v-10" fill="none" stroke="#5aa86a" stroke-width="2" stroke-linecap="round"/><path d="M-3.5,0 a3.5,3.5 0 0 1 7,0Z" fill="#f6a05c" ${S15}/></g>`;
   return `
   <path d="M19,4 Q19,-4 27,-4 H47 Q55,-4 55,4Z" fill="#b98a66" ${S}/>
   ${carrot(27)}${carrot(37)}${carrot(47)}
@@ -498,6 +498,7 @@ function lawn(X0, X1, Y0, Y1, step = 30, seed = 5, keep = .7, clear = []) {
   return `<path d="${dark}" fill="#97c97b"/><path d="${lite}" fill="#b9e3a0"/>`;
 }
 // a curved flower bed edged with stones, for the open lawn between places: leafy plants with five-petal flowers
+// (.tw-bloom: the plants; .tw-snow: empty, for town-season.js to snow the bed over in winter)
 // the boxes kept clear of tufts: each place (its anchor is the bottom middle) with its sign, plus any extra boxes
 function clearOf(pos, sign, K, extra = []) {
   const out = Object.values(pos).map(([x, y]) => [x - 66 * K, y - 84 * K, 132 * K, 140 * K]);
@@ -512,9 +513,9 @@ function bloom(x, y, c, r = 1.7) {
 function bed(x, y, s = 1) {
   const leaves = [[-14, -4], [-5, -6], [5, -6], [14, -4], [-9, -1], [9, -1], [0, -2]];
   const fl = [[-14, -9, PINK], [-5, -12, CREAM], [5, -12, "#c9b6ff"], [14, -9, PINK], [0, -6, YEL], [-9, -5, CREAM], [9, -5, PINK]];
-  return g(x, y, s, `<path d="M-22,2 Q-23,-7 0,-8 Q23,-7 22,2 Q0,6.5 -22,2Z" fill="#b98a5e" ${S15}/>
+  return g(x, y, s, `<path d="M-22,2 Q-23,-7 0,-8 Q23,-7 22,2 Q0,6.5 -22,2Z" fill="#b98a5e" ${S15}/><g class="tw-bloom">
     ${leaves.map(([lx, ly]) => `<path d="M${lx - 5},${ly + 3} Q${lx - 5},${ly - 4} ${lx},${ly - 5} Q${lx + 5},${ly - 4} ${lx + 5},${ly + 3}Z" fill="#7cc06a" ${S15}/>`).join("")}
-    ${fl.map(([fx, fy, c]) => bloom(fx, fy, c)).join("")}
+    ${fl.map(([fx, fy, c]) => bloom(fx, fy, c)).join("")}</g><g class="tw-snow"></g>
     <path d="M-22,2.4 Q0,7 22,2.4" fill="none" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="M-22,2.4 Q0,7 22,2.4" fill="none" stroke="${STONE}" stroke-width="2.8" stroke-linecap="round"/>`);
 }
 function chocolateShop() {
@@ -713,7 +714,7 @@ const SWAPS_A = (() => {
   const moat = (isle = GRASS2, sea = SEA, rip = CREAM) => e(0, 5, 64, 16, sea) + ln(`M-40,12 q4,-3 8,0 M30,13 q4,-3 8,0 M-52,4 q3,-2 6,0`, rip, 1.6) + e(0, 0, 50, 9, isle);
   const bridge = (w = 10, f = WOOD, df = DK) => p(`M${-w},0 V-17 A${w},${w} 0 0 1 ${w},-17 V0Z`, df) + p(`M${-w},0 H${w} L${w + 3},17 H${-w - 3}Z`, f) + ln(`M${-w - .8},5.5 H${w + .8} M${-w - 1.8},11 H${w + 1.8}`, INK, 1.3);
   const cookie = (x, y, rad) => c(x, y, rad, COOKIE) + dot(x - rad * .35, y - rad * .25, rad * .17, DK) + dot(x + rad * .3, y - rad * .1, rad * .17, DK) + dot(x - rad * .05, y + rad * .4, rad * .17, DK);
-  const carrot = (x) => `<g transform="translate(${x} -3)"><path d="M0,-2 q-2,-7 -5,-8 M0,-2 q2,-8 5,-9 M0,-2 v-10" fill="none" stroke="${LEAF}" stroke-width="2" stroke-linecap="round"/><path d="M-3.5,0 a3.5,3.5 0 0 1 7,0Z" fill="${ORG}" ${S15}/></g>`;
+  const carrot = (x) => `<g class="tw-carrot" transform="translate(${x} -3)"><path d="M0,-2 q-2,-7 -5,-8 M0,-2 q2,-8 5,-9 M0,-2 v-10" fill="none" stroke="${LEAF}" stroke-width="2" stroke-linecap="round"/><path d="M-3.5,0 a3.5,3.5 0 0 1 7,0Z" fill="${ORG}" ${S15}/></g>`;
   const blades = (y, fill = CREAM, hub = YEL, rot = 24) => { const b = (a) => `<g transform="rotate(${a})"><path d="M0,0 V-38" ${S}/><rect x="1" y="-38" width="11" height="25" fill="${fill}" ${S15}/><path d="M1,-30 h11 M1,-22 h11 M6.5,-38 v25" stroke="${INK}" stroke-width="1"/></g>`;
     return `<g transform="translate(0 ${y}) rotate(${rot})">${b(0)}${b(90)}${b(180)}${b(270)}<circle r="4.5" fill="${hub}" ${S}/></g>`; };
   const planter = (x0 = 19) => p(`M${x0},4 Q${x0},-4 ${x0 + 8},-4 H${x0 + 28} Q${x0 + 36},-4 ${x0 + 36},4Z`, "#b98a66");

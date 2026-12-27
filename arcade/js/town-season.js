@@ -8,7 +8,8 @@
  *           night each roll their own rain (about 1 in 3): grey cloud bank over the sun or moon, rain and puddles
  *   summer  deeper green, sunflowers and wildflowers; by day dandelion fluff drifts and the sea sparkles; fireflies from
  *           dusk through the night (a small dark beetle with a lit tail; no bees, butterflies or flying bugs)
- *   autumn  orange, rust and gold trees (pines stay green), pumpkins and leaf piles, falling leaves
+ *   autumn  orange, rust and gold trees (pines stay green), pumpkins and leaf piles, falling leaves, the house
+ *           scarecrow by the Windmill Garden's patch (its carrots little pumpkins; in winter they're under snow)
  *   winter  snow on the ground, bare snowy trees and snowy pines, a crisp drawn snow cap on every building (every swap
  *           version too), Christmas lights on the buildings, a dressed Christmas tree, the house snowman and snowfall
  *   night   a flat dusk-blue tint, a navy sky with a moon and stars, every building's windows lit flat warm yellow, a
@@ -146,6 +147,15 @@
   const prop = (name, x, y, size, variant) => (window.HOUSE_PROPS && window.HOUSE_PROPS.info(name) ? window.HOUSE_PROPS.svg(name, { x, y, size, variant }) : "");
   // the snowman is the house snowman (props.js, added on the rain-snowman branch); without it, no snowman
   const snowman = (x, y, size) => prop("snowman", x, y, size, 0);
+  // the planter's carrots (town-art.js, .tw-carrot, base 3 below its middle): a little pumpkin, or a mound of snow;
+  // the wide town's flower beds under snow (.tw-snow, in the bed's own units)
+  const INKC = "#7a4e32";
+  const CARROT_PUMPKIN = `<path d="M0,3.2 C-3,3.5 -5,2.4 -5,-.1 C-5,-2.7 -3,-3.6 0,-3.1 C3,-3.6 5,-2.7 5,-.1 C5,2.4 3,3.5 0,3.2Z" fill="#e8893a" stroke="${INKC}" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<path d="M-2,-2.9 C-3,-1 -3,1.4 -2,3 M2,-2.9 C3,-1 3,1.4 2,3" fill="none" stroke="#c96a26" stroke-width="1"/>` +
+    `<path d="M0,-3 Q.1,-4.8 1.7,-5.6" fill="none" stroke="${INKC}" stroke-width="3" stroke-linecap="round"/><path d="M0,-3 Q.1,-4.8 1.7,-5.6" fill="none" stroke="#7d8f55" stroke-width="1.4" stroke-linecap="round"/>`;
+  const CARROT_SNOW = `<path d="M-5.4,3.4 Q-5.2,-1.8 0,-2.4 Q5.2,-1.8 5.4,3.4Z" fill="#fbf9f4" stroke="${INKC}" stroke-width="1.5" stroke-linejoin="round"/><path d="M1.6,-1.6 Q4.4,-.8 4.6,2.6" fill="none" stroke="#d6e2ee" stroke-width="1.3" stroke-linecap="round"/>`;
+  const BED_SNOW = `<path d="M-21.4,1.6 Q-21,-7.4 -11,-9.6 Q-5,-12.4 0,-10.6 Q6,-12.6 11.5,-9.4 Q21,-7.4 21.4,1.6Z" fill="#fbf9f4" stroke="${INKC}" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<path d="M8,-8.2 Q16,-6.4 17.6,0" fill="none" stroke="#d6e2ee" stroke-width="1.6" stroke-linecap="round"/>`;
   // where each layout's decorations stand (open lawn, clear of signs and tap spots)
   const SPOTS = {
     phone: (L) => {
@@ -153,7 +163,7 @@
       return {
         spring: [["tulips", 294, 347, 22, 0], ["tulips", 313, 343, 18, 1], ["tulips", 30, 473, 19, 1], ["tulips", 372, 476, 19, 0], ...(band ? [["tulips", 250, 587, 20, 2]] : [])],
         summer: [["sunflower", 293, 348, 24], ["sunflower", 304, 350, 20], ["sunflower", 314, 346, 22], ["wildflowers", 30, 472, 16, 0], ["wildflowers", 372, 475, 16, 1], ["wildflowers", 262, 405, 14, 2], ...(band ? [["wildflowers", 250, 586, 16, 0]] : [])],
-        autumn: [["pumpkin", 132, 453, 21, 0], ["pumpkin", 146, 456, 15, 1], ["pumpkin", 295, 346, 21, 0], ["pumpkin", 310, 349, 15, 1], ["pumpkin", 380, 471, 17, 0], ["leaf-pile", 30, 475, 26],
+        autumn: [["scarecrow", 390, 113, 31, 0], ["pumpkin", 132, 453, 21, 0], ["pumpkin", 146, 456, 15, 1], ["pumpkin", 295, 346, 21, 0], ["pumpkin", 310, 349, 15, 1], ["pumpkin", 380, 471, 17, 0], ["leaf-pile", 30, 475, 26],
           ...(band ? [["pumpkin", 252, 586, 18, 0], ["leaf-pile", 272, 589, 22]] : [])],
         winter: [["snowman", 302, 359, 46]],
         xtree: [134, 236, .9 * .7],
@@ -162,7 +172,7 @@
     wide: () => ({
       spring: [["tulips", 206, 232, 24, 0], ["tulips", 223, 236, 19, 1], ["tulips", 330, 338, 22, 0], ["tulips", 845, 335, 22, 1], ["tulips", 960, 380, 22, 2]],
       summer: [["sunflower", 204, 234, 26], ["sunflower", 217, 237, 22], ["sunflower", 230, 233, 24], ["wildflowers", 330, 338, 18, 0], ["wildflowers", 845, 335, 18, 1], ["wildflowers", 960, 380, 18, 2]],
-      autumn: [["pumpkin", 206, 232, 24, 0], ["pumpkin", 223, 236, 17, 1], ["pumpkin", 330, 338, 22, 0], ["leaf-pile", 352, 342, 28], ["pumpkin", 845, 335, 22, 0], ["leaf-pile", 960, 380, 28]],
+      autumn: [["scarecrow", 879, 112, 34, 0], ["pumpkin", 206, 232, 24, 0], ["pumpkin", 223, 236, 17, 1], ["pumpkin", 330, 338, 22, 0], ["leaf-pile", 352, 342, 28], ["pumpkin", 845, 335, 22, 0], ["leaf-pile", 960, 380, 28]],
       winter: [["snowman", 920, 362, 52]],
       xtree: [450, 250, .85 * 1.18 * .7],
     }),
@@ -251,7 +261,7 @@
     const parts = [...b.querySelectorAll(SHAPES)];
     const keep = new Set();
     parts.forEach((el) => {
-      if (el.closest('[class*="mv-"]') || el.closest(".sn-keep")) return;
+      if (el.closest('[class*="mv-"]') || el.closest(".sn-keep") || el.classList.contains("sn-nocap")) return;
       const f = el.getAttribute("fill") || (el.closest("[fill]") ? el.closest("[fill]").getAttribute("fill") : "");
       if (!f || f === "none" || f === "transparent") return;
       const bb = box(el); if (!bb || bb.width < 12 || bb.height < 2.5) return;
@@ -316,7 +326,7 @@
   function lightDoor(b) {
     let best = null, bestA = 0;
     b.querySelectorAll("path,rect").forEach((el) => {
-      if (el.closest('[class*="mv-"]') || el.closest(".sn-keep")) return;
+      if (el.closest('[class*="mv-"]') || el.closest(".sn-keep") || el.classList.contains("sn-nocap")) return;
       const f = norm(el.getAttribute("fill") || ""); if (!DOOR.has(f)) return;
       const bb = box(el); if (!bb || bb.width < 5 || bb.width > 22 || bb.height < 6 || bb.height > 30 || bb.height < bb.width * .8) return;
       if (bb.y + bb.height < -24) return;   // a doorway stands at the foot of the building
@@ -336,7 +346,7 @@
     let best = null, bw = 0;
     const gb = box(b); if (!gb) return null;
     b.querySelectorAll("rect,path,polygon").forEach((el) => {
-      if (el.closest('[class*="mv-"]') || el.closest(".sn-keep")) return;
+      if (el.closest('[class*="mv-"]') || el.closest(".sn-keep") || el.classList.contains("sn-nocap")) return;
       const f = el.getAttribute("fill"); if (!f || f === "none") return;
       const tr = el.getAttribute("transform") || ""; if (/rotate|scale/.test(tr)) return;
       if (el.closest("g[transform]") !== b.closest("g[transform]") && el.closest("g[transform]") && b.contains(el.closest("g[transform]"))) return;   // only the building's own top-level pieces
@@ -349,7 +359,7 @@
     // no wall (an open carousel, a pavilion): the lights hang along the bottom edge of the widest roof
     let roof = null, rw = 0;
     b.querySelectorAll("rect,path,polygon").forEach((el) => {
-      if (el.closest('[class*="mv-"]') || el.closest(".sn-keep")) return;
+      if (el.closest('[class*="mv-"]') || el.closest(".sn-keep") || el.classList.contains("sn-nocap")) return;
       const f = el.getAttribute("fill"); if (!f || f === "none") return;
       const bb = box(el); if (!bb || bb.width < 30 || bb.height < 6 || bb.y + bb.height > -12) return;
       if (bb.width > rw) { roof = bb; rw = bb.width; }
@@ -446,9 +456,17 @@
 
     // 1. ground decorations, before the first building (so they are tinted with everything else)
     const spots = (SPOTS[layout] || SPOTS.phone)(L);
-    let ground = (spots[season] || []).map(([n, x, y, size, v]) => (n === "snowman" ? snowman(x, y, size) : prop(n, x, y, size, v || 0))).join("");
+    // (the scarecrow keeps its own colours, only a little dimmed at night like the friends, so its smile still shows)
+    const keepFace = (html) => (dark || time === "dusk" ? `<g class="sn-keep" style="filter:brightness(${dark ? .8 : .95}) saturate(${dark ? .85 : 1})">${html}</g>` : `<g class="sn-keep">${html}</g>`);
+    let ground = (spots[season] || []).map(([n, x, y, size, v]) => (n === "snowman" ? snowman(x, y, size) : n === "scarecrow" ? keepFace(prop(n, x, y, size, v || 0)) : prop(n, x, y, size, v || 0))).join("");
     if (S.rain) ground += puddles(layout);
     if (ground && firstB) add(ground, firstB);
+    // the Windmill Garden's carrots: little pumpkins in autumn, snowed under in winter; and the lawn's flower beds
+    // (the wide town's) snowed over in winter
+    if (season === "autumn" || S.winter) svg.querySelectorAll(".tw-carrot").forEach((c) => { c.innerHTML = S.winter ? CARROT_SNOW : CARROT_PUMPKIN; });
+    // (the planter box itself gets no snow cap of its own: the mounds are its snow)
+    if (S.winter) svg.querySelectorAll(".tw-carrot").forEach((c) => [...c.parentNode.children].forEach((el) => { if (el.tagName === "path" && norm(el.getAttribute("fill") || "") === "#b98a66") el.classList.add("sn-nocap"); }));
+    if (S.winter) svg.querySelectorAll(".tw-bloom").forEach((g) => { g.setAttribute("display", "none"); const sn = g.parentNode.querySelector(".tw-snow"); if (sn) sn.innerHTML = BED_SNOW; });
 
     // 2. lit windows (night and dusk), then every colour for the season and the time of day
     let lit = 0;
@@ -476,6 +494,9 @@
     // 3. the sky: bands, sun, moon, stars or the rain's cloud bank, just over the sky rect
     const skyHtml = sky(svg, L, layout), sr = svg.querySelector("rect");
     if (skyHtml && sr) add(skyHtml, sr.nextSibling);
+    // night: now and then a shooting star, just over the sky (behind the hills and buildings)
+    clearTimeout(shootTimer); shootLayer = null;
+    if (dark && !S.rain && sr) { shootLayer = add("", sr.nextSibling && sr.nextSibling.nextSibling ? sr.nextSibling.nextSibling : null); shootLayout = layout; shootTimer = setTimeout(shootLater, 3000 + Math.random() * 6000); }
 
     // 4. winter: snow caps on every building, lights on every building, the Christmas tree; night: the lighthouse beam
     if (S.winter) {
@@ -501,7 +522,34 @@
     if (q.get("seasondebug")) console.log("town season", S, "lit", lit);
   }
 
+  // ---------- shooting stars (Jaime, 2026-12-27: "at nighttime, probably we should see some shooting stars") ----------
+  // Every 10-25 s at random a little flat streak with a star head slips down across the open sky, quick and gentle
+  // (about a second), fading in and out. Not for reduced motion, nor while the page is hidden or a sheet is open.
+  let shootTimer = 0, shootLayer = null, shootLayout = "phone";
+  function shootLater() { shoot(); shootTimer = setTimeout(shootLater, 10000 + Math.random() * 15000); }
+  function shoot(at) {
+    const g = shootLayer;
+    if (!g || !g.isConnected || !g.animate) return null;
+    if (!at && (still() || document.hidden || document.body.classList.contains("sheet-open") || document.body.classList.contains("still"))) return null;
+    const wide = shootLayout === "wide", r = Math.random;
+    // the open sky: phone 0-390 wide, the stars' band y 8-70; wide 0-1100, y 0-70; kept off the moon
+    const ang = 150 + r() * 16, len = wide ? 54 : 40, run = wide ? 120 : 84, rad = ang * Math.PI / 180;
+    const [mx, my] = wide ? [690, 40] : [268, 30], near = (px, py) => Math.hypot(px - mx, py - my) < (wide ? 80 : 62);
+    let x, y, n = 0;
+    do { x = at ? at[0] : wide ? 120 + r() * 860 : 40 + r() * 330; y = at ? at[1] : wide ? 6 + r() * 40 : 10 + r() * 34; }
+    while (!at && ++n < 12 && [0, .25, .5, .75, 1].some((k) => near(x + Math.cos(rad) * run * k + Math.cos(rad) * -len * .5, y + Math.sin(rad) * run * k)));
+    const t = document.createElementNS(NS, "g");
+    t.setAttribute("transform", `translate(${f1(x)} ${f1(y)}) rotate(${f1(ang)})`);
+    t.innerHTML = `<g class="sn-shoot"><path d="M0,-1.3 L${-len},0 L0,1.3Z" fill="#fff3c4" opacity=".85"/><path d="M0,-.7 L${-len * .55},0 L0,.7Z" fill="#fffaf0"/>` +
+      `<path transform="scale(.75)" d="M0,-4 Q.6,-.6 4,0 Q.6,.6 0,4 Q-.6,.6 -4,0 Q-.6,-.6 0,-4Z" fill="#ffe9a8"/></g>`;
+    g.appendChild(t);
+    const a = t.firstChild.animate([{ transform: "translate(0px,0px)", opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.65 }, { transform: `translate(${run}px,0px)`, opacity: 0 }],
+      { duration: 1100, easing: "cubic-bezier(.3,.6,.5,1)", fill: "forwards" });
+    a.onfinish = () => t.remove();
+    return a;
+  }
+
   // test: one building group's winter-night dressing on its own (the variants contact sheet uses it)
   function dress(b) { const n = lightWindows(b) || lightDoor(b); if (S.winter) { snowCap(b, 4.2); xmasLights(b); } else if (!n) xmasLights(b, true); return n; }
-  window.TOWN_SEASON = { state: S, hooks: { tree }, apply, dress };
+  window.TOWN_SEASON = { state: S, hooks: { tree }, apply, dress, shoot };
 })();

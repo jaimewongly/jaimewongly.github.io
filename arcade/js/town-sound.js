@@ -15,8 +15,12 @@
  *    seams), with a quick fade in (0.3 s), resting while the page is hidden. It starts as the town opens wherever
  *    sound may play by itself (the App Store app), and otherwise on the first touch, click or key anywhere.
  *  - Spring rain (Jaime, 2026-12-27: "is a rain sound in the main map view on the way soon?"): while the town shows
- *    rain (TOWN_SEASON.state.rain), the rooms' soft rain (rain-sound.js) plays with the ambience, at the rooms' rain
- *    level and a little softer at night; it fades in over 1.8 s and out over 1.2 s, and rests with the ambience.
+ *    rain (TOWN_SEASON.state.rain), the rooms' soft rain (rain-sound.js) plays with the ambience, 3 dB over the rooms'
+ *    rain level and a little softer at night; it fades in over 1.8 s and out over 1.2 s, and rests with the ambience.
+ *  - Each season's own accents (season-sound.js, Jaime 2026-12-27): far-off sleigh bells and a crisp wind in winter,
+ *    rustling leaves and a wooden wind chime in autumn, waves by day and a frog by night in summer, a brighter
+ *    songbird on a dry spring day. About the rain's level or a little over (well under any music), a little softer at
+ *    night, with the rain's fades and rests. The bed's birds sing only by day, and never in winter.
  *
  * A tapped game link opens at once: its sound starts on the tap and the page simply goes.
  * The switch: the drawn speaker in the town's header, saved as localStorage "cozy.town.sound" ("0" = off; on by
@@ -233,7 +237,7 @@
   // ---------- the ambience: a soft breeze and the odd songbird ----------
   // Made up as it goes, so nothing ever loops or seams: the breeze is filtered noise that swells and settles on two
   // slow, unrelated waves; a songbird sings a short phrase every few seconds, never the same twice in a row.
-  const AMB = 0.251;   // the ambience's level into the master
+  const AMB = 0.355;   // lifted 3 dB (Jaime, 2026-12-27: the town ambience was hard to hear)   // the ambience's level into the master
   function Ambience(c, dest, rnd) {
     const K = kit(c), bus = c.createGain(); bus.gain.value = 0; bus.connect(dest || K.master);
     // the breeze
@@ -297,7 +301,7 @@
   let stale = false;
   document.addEventListener("visibilitychange", () => { if (document.hidden) { stale = true; restAmbience(); } else startAmbience(); });
   addEventListener("pageshow", (e) => { if (e.persisted) stale = true; });
-  addEventListener("pagehide", () => rainStop());
+  addEventListener("pagehide", () => { rainStop(); seasonStop(); });
   function wake() {
     if (!on) return;
     if (ctx && stale && performance.now() - (ctx.__born || 0) > 1000) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } ctx = null; amb = null; clearTimeout(ambTimer); ambTimer = 0; }
@@ -322,17 +326,19 @@
     if (ctx.state !== "running" && !(force && ctx.state === "suspended")) return;
     if (!amb) { let s = (Date.now() % 9973) + 1; amb = Ambience(ctx, null, () => { s = (s * 16807) % 2147483647; return (s % 10000) / 10000; }); amb.on = false; }
     if (!amb.on) { amb.on = true; amb.fade(AMB, FADE); }
-    rainStart();
+    rainStart(); seasonStart();
     if (!ambTimer) {
-      const sing = () => { if (amb && ctx && ctx.state === "running" && !document.hidden) amb.bird(ctx.currentTime + 0.05); };
+      const sing = () => { if (amb && ctx && ctx.state === "running" && !document.hidden && birdsSing()) amb.bird(ctx.currentTime + 0.05); };
       const next = () => { ambTimer = setTimeout(() => { sing(); next(); }, 3500 + Math.random() * 6500); };
       ambTimer = setTimeout(() => { sing(); next(); }, 1400);
     }
   }
+  // no birdsong from dusk to dawn, nor in winter (Jaime, 2026-12-27)
+  const birdsSing = () => { try { const S = window.TOWN_SEASON && window.TOWN_SEASON.state; return !S || (S.time === "day" && S.season !== "winter"); } catch (e) { return true; } };
   function restAmbience() {
     clearTimeout(ambTimer); ambTimer = 0;
     if (amb && ctx) { amb.on = false; amb.fade(0, 0.3); }
-    rainStop();
+    rainStop(); seasonStop();
   }
 
   // ---------- spring rain: the rooms' soft rain (rain-sound.js), while the town shows it ----------
@@ -345,7 +351,7 @@
     const c = ctx, t = c.currentTime, out = c.createGain();
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.15;
     const night = !!window.TOWN_SEASON.state.night;   // the night rain a little softer
-    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(window.COZY_RAIN.LEVEL * (night ? 0.7 : 1), t + 1.8);
+    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(window.COZY_RAIN.LEVEL * 1.4 * (night ? 0.7 : 1), t + 1.8);   // the town's rain 3 dB over the rooms'
     out.connect(lim).connect(c.destination);
     try {
       const v = window.COZY_RAIN.voice(c, out);
@@ -356,6 +362,33 @@
   function rainStop() {
     const r = rain; if (!r) return;
     rain = null; clearInterval(r.timer);
+    try {
+      const t = r.c.currentTime; r.out.gain.cancelScheduledValues(t); r.out.gain.setValueAtTime(Math.max(0.0001, r.out.gain.value), t); r.out.gain.linearRampToValueAtTime(0.0001, t + 1.2);
+      r.v.stop(t + 1.3);
+    } catch (e) { /* the context is gone */ }
+    setTimeout(() => { try { r.out.disconnect(); r.lim.disconnect(); } catch (e) { /* gone */ } }, 1600);
+  }
+  // ---------- the season's own accents (season-sound.js), the same way as the rain ----------
+  let sea = null;
+  function seasonStart() {
+    const S = window.TOWN_SEASON && window.TOWN_SEASON.state;
+    if (!S || !window.COZY_SEASON_SOUND || !ctx) return;
+    if (sea && sea.c === ctx) return;
+    seasonStop();
+    const c = ctx, t = c.currentTime, out = c.createGain();
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.15;
+    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(window.COZY_SEASON_SOUND.LEVEL * (S.night ? 0.7 : 1), t + 1.8);
+    out.connect(lim).connect(c.destination);
+    try {
+      const v = window.COZY_SEASON_SOUND.voice(c, out, { season: S.season, night: S.night, rain: S.rain });
+      if (!v) { out.disconnect(); lim.disconnect(); return; }
+      sea = { c, out, lim, v, timer: setInterval(() => { if (c.state === "running") v.plan(c.currentTime + 0.6); }, 200) };
+      v.plan(t + 0.6);
+    } catch (e) { try { out.disconnect(); lim.disconnect(); } catch (x) { /* gone */ } sea = null; }
+  }
+  function seasonStop() {
+    const r = sea; if (!r) return;
+    sea = null; clearInterval(r.timer);
     try {
       const t = r.c.currentTime; r.out.gain.cancelScheduledValues(t); r.out.gain.setValueAtTime(Math.max(0.0001, r.out.gain.value), t); r.out.gain.linearRampToValueAtTime(0.0001, t + 1.2);
       r.v.stop(t + 1.3);
@@ -416,16 +449,16 @@
   addEventListener("storage", (e) => { if (e.key === KEY) { on = isOn(); if (!on) restAmbience(); drawSwitch(); } });
 
   window.TOWN_SOUND = {
-    KEY, play, isOn: () => on, setOn, played: () => played, raining: () => !!rain,
+    KEY, play, isOn: () => on, setOn, played: () => played, raining: () => !!rain, seasonal: () => !!sea,
     // for the sample and the volume check: renders sounds into an OfflineAudioContext through the same chain.
     // list: [[kind, seconds], ...]; amb: seconds of ambience to add from 0 (birds every few seconds), or 0
-    render(offline, list, ambSecs) {
+    render(offline, list, ambSecs, birds = true) {
       kit(offline);
       list.forEach(([kind, at]) => lab(offline, at, LEVEL[kind] || 1, SOUNDS[kind]));
       if (ambSecs) {
         let s = 4242; const rnd = () => { s = (s * 16807) % 2147483647; return (s % 10000) / 10000; };
         const a = Ambience(offline, null, rnd); a.bus.gain.setValueAtTime(0, 0); a.bus.gain.linearRampToValueAtTime(AMB, FADE);
-        for (let t = 1.6; t < ambSecs - 1; t += 3.5 + rnd() * 6.5) a.bird(t);
+        for (let t = 1.6; t < ambSecs - 1; t += 3.5 + rnd() * 6.5) if (birds) a.bird(t);
       }
       return offline.startRendering();
     },
