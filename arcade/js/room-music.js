@@ -37,6 +37,7 @@
  *      chords: one per bar, two with a comma ("Gm,C": the first takes the first half, 2 beats of 4 or 2 of 3);
  *      tune: bars split by "|", each note NAME+OCTAVE:BEATS ("r" is a rest); the beats in a bar add up to the meter.
  *   form: [{ s: "A", lead: "alt" | false, oct, pad, bass: false, birds, shaker }, ...]
+ *   warm (optional): the band's top, in Hz (6200 when not given)
  * } */
 window.ROOM_MUSIC = (function () {
   "use strict";
@@ -81,6 +82,7 @@ window.ROOM_MUSIC = (function () {
     stride4: [[0, "b0", 0.9], [1, "c", 0.8], [2, "b1", 0.9], [3, "c", 0.8]],
     shuffle4: [[0, "b0", 0.9], [1, "c", 0.35], [2, "b1", 0.9], [3, "c", 0.35], [3.5, "c", 0.25]],
     pizz4: [[0, "b0", 0.5], [0.5, "c", 0.3], [1, "b1", 0.5], [1.5, "c", 0.3], [2, "b0", 0.5], [2.5, "c", 0.3], [3, "b1", 0.5], [3.5, "c", 0.3]],
+    lull4: [[0, "b0", 4], [1, 2, 3], [2, 3, 2.2], [3, 4, 1.2]],   // the town's winter night: four soft notes a bar
   };
 
   // a small steady dice, so the made-up touches (a little velocity, the birds) are the same every time round
@@ -150,7 +152,7 @@ window.ROOM_MUSIC = (function () {
     const O = (type, f, t, end, to) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(t); o.stop(end + 0.05); return o; };
     // the room: a soft echo made from a little burst of fading noise (the same every time), dark at the top
     const [eSec, eWet] = T.echo || [1.6, 0.22];
-    const mix = G(1), warm = F("lowpass", 6200, 0.5); mix.connect(warm).connect(out);
+    const mix = G(1), warm = F("lowpass", T.warm || 6200, 0.5);   // warm: a darker top, if a tune asks (the town's winter, under the sleigh bells) mix.connect(warm).connect(out);
     if (c.createConvolver && eWet > 0) {
       const n = Math.floor(c.sampleRate * eSec), ir = c.createBuffer(2, n, c.sampleRate);
       for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let s = 7 + ch * 101; for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = (s / 1073741823.5 - 1) * Math.pow(1 - i / n, 3) * Math.exp(-3 * i / n); } }
@@ -391,6 +393,9 @@ window.ROOM_MUSIC = (function () {
   }
 
   return {
+    // the band itself, shared with the town's music (town-music.js): chain(c) the house output with its fader,
+    // Band(c, out, tune) the players, score(tune) the worked-out loop, LEVEL the house music level
+    engine: { chain, Band, score, check, LEVEL },
     boot, check, duck, isOn, rain: setRain, playing: () => !!timer, raining: () => !!rain, score: (tune) => score(tune),
     // for the samples: `secs` seconds of the rain alone into an OfflineAudioContext, at its live level
     rainRender(offline, secs, act) {
