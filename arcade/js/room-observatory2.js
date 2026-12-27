@@ -428,12 +428,39 @@
   }
   // a cozy chair; its seat top is at y - 52 (the friend sits there), x is its middle on the floor
   function chair(o, x, y) {
-    if (o.id === "bean") return `<path d="M${x - 62},${y} C${x - 70},${y - 60} ${x - 30},${y - 96} ${x + 6},${y - 92} C${x + 50},${y - 88} ${x + 72},${y - 50} ${x + 62},${y} C${x + 30},${y + 8} ${x - 30},${y + 8} ${x - 62},${y}Z" fill="${o.a}" ${S(1.7)}/>` +
-      `<path d="M${x - 40},${y - 30} C${x - 20},${y - 40} ${x + 20},${y - 40} ${x + 44},${y - 28}" fill="none" stroke="${o.b}" stroke-width="3" stroke-linecap="round"/>`;
-    if (o.id === "lounge") return `<path d="M${x - 58},${y} L${x - 52},${y - 22} M${x + 52},${y} L${x + 46},${y - 22}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M${x - 58},${y} L${x - 52},${y - 22} M${x + 52},${y} L${x + 46},${y - 22}" stroke="#a8743f" stroke-width="3" stroke-linecap="round"/>` +
-      `<path d="M${x - 62},${y - 64} L${x - 76},${y - 142} C${x - 80},${y - 160} ${x + 18},${y - 168} ${x + 22},${y - 150} L${x + 30},${y - 64}Z" fill="${o.a}" ${S(1.7)}/>` +
-      `<rect x="${x - 68}" y="${y - 64}" width="132" height="44" rx="14" fill="${o.a}" ${S(1.7)}/><rect x="${x - 60}" y="${y - 62}" width="118" height="16" rx="8" fill="${o.b}" ${S(1.7)}/>` +
-      `<path d="M${x - 72},${y - 140} C${x - 74},${y - 156} ${x + 16},${y - 162} ${x + 20},${y - 146} L${x + 21},${y - 132} C${x - 10},${y - 140} ${x - 46},${y - 136} ${x - 70},${y - 126}Z" fill="${o.b}" ${S(1.7)}/>`;
+    // refined (2026-12-27): a beanbag sewn from panels: curved seams down from the crown, a
+    // stitch line beside each seam, the dip where the friend sits, a sheen on the lit side, the shade side on the right,
+    // a few soft creases at the foot and a stitched cloth label
+    if (o.id === "bean") { const body = `M${x - 62},${y} C${x - 70},${y - 60} ${x - 30},${y - 96} ${x + 6},${y - 92} C${x + 50},${y - 88} ${x + 72},${y - 50} ${x + 62},${y} C${x + 30},${y + 8} ${x - 30},${y + 8} ${x - 62},${y}Z`;
+      const bid = R.uid("obbn");
+      return `<clipPath id="${bid}"><path d="${body}"/></clipPath><path d="${body}" fill="${o.a}"/><g clip-path="url(#${bid})">` +
+        `<path d="M${x + 40},${y - 84} C${x + 62},${y - 70} ${x + 72},${y - 40} ${x + 62},${y} C${x + 52},${y + 4} ${x + 44},${y + 5} ${x + 36},${y + 6} C${x + 48},${y - 30} ${x + 50},${y - 60} ${x + 40},${y - 84}Z" fill="#1e1a2a" opacity=".14"/>` +
+        `<path d="M${x + 2},${y - 91} C${x - 30},${y - 74} ${x - 46},${y - 36} ${x - 38},${y + 4} M${x + 10},${y - 91} C${x + 32},${y - 70} ${x + 42},${y - 34} ${x + 34},${y + 5}" fill="none" stroke="${o.b}" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<path d="M${x - 2},${y - 88} C${x - 32},${y - 70} ${x - 46},${y - 34} ${x - 42},${y + 2} M${x + 14},${y - 88} C${x + 36},${y - 66} ${x + 45},${y - 32} ${x + 38},${y + 4}" fill="none" stroke="#a3b072" stroke-width="1" stroke-dasharray="2.4 2" stroke-linecap="round"/>` +
+        `<path d="M${x - 52},${y - 50} C${x - 46},${y - 66} ${x - 32},${y - 80} ${x - 16},${y - 86}" fill="none" stroke="#a3b072" stroke-width="3.4" stroke-linecap="round" opacity=".75"/>` +
+        `<path d="M${x - 40},${y - 30} C${x - 20},${y - 40} ${x + 20},${y - 40} ${x + 44},${y - 28}" fill="none" stroke="${o.b}" stroke-width="3" stroke-linecap="round"/>` +
+        `<path d="M${x - 50},${y - 4} q6,-6 12,-3 M${x + 44},${y - 3} q-5,-6 -11,-3" fill="none" stroke="${o.b}" stroke-width="1.6" stroke-linecap="round"/></g><path d="${body}" fill="none" ${S(1.7)}/>` +
+        `<rect x="${x - 58}" y="${y - 22}" width="12" height="9" rx="1.4" fill="#efe4cc" ${S(1.2)} transform="rotate(-8 ${x - 52} ${y - 17})"/><path d="M${x - 55},${y - 18} h6" stroke="${o.b}" stroke-width="1.2" stroke-linecap="round" transform="rotate(-8 ${x - 52} ${y - 17})"/>`; }
+    // refined (2026-12-27): a reclining chaise in plum velvet: a channel-tufted back (each channel with a soft sheen),
+    // a bolster headrest embroidered with little gold stars, a piped box cushion, an apron with brass nailheads, the
+    // shade side on the right, a walnut rail and tapered walnut legs in brass cups
+    if (o.id === "lounge") { const L = "#5a3c28", B = "#d4a843", BD = "#8a6a2e", PI = "#efe4cc", SH = `fill="#1e1a2a" opacity=".14"`;
+      const leg = (lx, top, foot) => `<path d="M${lx - 4.6},${top} H${lx + 4.6} L${lx + 2.6},${foot - 3} H${lx - 2.6}Z" fill="${L}" ${S(1.4)}/><rect x="${lx - 3.2}" y="${foot - 3.4}" width="6.4" height="3.6" rx="1" fill="${B}" ${S(1)}/>`;
+      let c = leg(x - 56, y - 22, y) + leg(x + 54, y - 22, y);
+      c += `<path d="M${x - 62},${y - 64} L${x - 76},${y - 142} C${x - 80},${y - 160} ${x + 18},${y - 168} ${x + 22},${y - 150} L${x + 30},${y - 64}Z" fill="${o.a}" ${S(1.7)}/>`;
+      for (const f of [.2, .4, .6, .8]) { const tx = x - 73.5 + 97.5 * f, bx = x - 62 + 92 * f;
+        c += `<path d="M${(tx - 5).toFixed(1)},${y - 126} L${(bx - 5).toFixed(1)},${y - 68}" stroke="#fff3d6" stroke-width="2.6" stroke-linecap="round" opacity=".16"/><path d="M${tx.toFixed(1)},${y - 128} L${bx.toFixed(1)},${y - 66}" stroke="${o.b}" stroke-width="2.2" stroke-linecap="round"/>`; }
+      c += `<path d="M${x + 12},${y - 154} C${x + 18},${y - 154} ${x + 21},${y - 152} ${x + 22},${y - 150} L${x + 30},${y - 64} H${x + 14}Z" ${SH}/>`;
+      c += `<path d="M${x - 72},${y - 140} C${x - 74},${y - 156} ${x + 16},${y - 162} ${x + 20},${y - 146} L${x + 21},${y - 132} C${x - 10},${y - 140} ${x - 46},${y - 136} ${x - 70},${y - 126}Z" fill="${o.b}" ${S(1.7)}/>` +
+        `<path d="M${x - 70},${y - 133} C${x - 46},${y - 145} ${x - 10},${y - 149} ${x + 19},${y - 140}" fill="none" stroke="${PI}" stroke-width="1.3" stroke-dasharray="3 2.4" opacity=".8"/>` +
+        `<ellipse cx="${x + 20}" cy="${y - 139}" rx="4.4" ry="7.4" fill="${o.b}" ${S(1.4)}/><circle cx="${x + 20}" cy="${y - 139}" r="1.6" fill="${B}" stroke="${BD}" stroke-width=".7"/>` +
+        [[x - 50, y - 143, 4.6], [x - 22, y - 148, 5.2], [x + 4, y - 148, 4.2]].map(([sx, sy, r]) => `<path d="${star(sx, sy, r, r * .42)}" fill="${B}" stroke="${BD}" stroke-width=".8"/>`).join("");
+      c += `<rect x="${x - 68}" y="${y - 48}" width="132" height="26" rx="5" fill="${o.a}" ${S(1.7)}/><path d="M${x + 36},${y - 47} H${x + 60} C${x + 62},${y - 47} ${x + 63},${y - 46} ${x + 63},${y - 44} V${y - 23} H${x + 36}Z" ${SH}/>` +
+        Array.from({ length: 17 }, (_, i) => `<circle cx="${x - 62 + i * 7.5}" cy="${y - 27}" r="1.5" fill="${B}" stroke="${BD}" stroke-width=".7"/>`).join("");
+      c += `<rect x="${x - 70}" y="${y - 66}" width="134" height="20" rx="8" fill="${o.a}" ${S(1.7)}/><path d="M${x - 67},${y - 61} H${x + 61} M${x - 67},${y - 51} H${x + 61}" stroke="${PI}" stroke-width="1.3" opacity=".75"/>` +
+        `<path d="M${x - 58},${y - 63.4} C${x - 30},${y - 65} ${x},${y - 65} ${x + 20},${y - 63.4}" fill="none" stroke="#fff3d6" stroke-width="1.8" stroke-linecap="round" opacity=".3"/><path d="M${x + 40},${y - 65} H${x + 56} C${x + 60},${y - 65} ${x + 63},${y - 62} ${x + 63},${y - 58} V${y - 47} H${x + 40}Z" ${SH}/>`;
+      c += `<rect x="${x - 70}" y="${y - 24}" width="136" height="5" rx="2" fill="${L}" ${S(1.4)}/>`;
+      return c; }
     // the rocking chair: a spindle back, a real seat (a thick board with a front apron and a cushion on it, wider than
     // the plush cushions beside it), legs down from under the seat to the rockers, a stretcher between them. It used to
     // have no seat, so the sun and moon cushions sat on bare sticks like lollipops.
@@ -515,9 +542,53 @@
     sun: { style: "persian", motif: "sun", pal: { b: "#4f5f7c", g: "#e6d8b8", f: "#b88a52", m: "#8a4e3a", a: "#d8b878", e: "#efe4cc", fr: "#e0d2b0" } },
   };
   const ROUNDC = [["#7d8aa0", "#5f6e8a"], ["#d8c8a0", "#b8a67e"], ["#9a6a58", "#7e5444"]];
+  // refined (2026-12-27): the Round Planet is its own round rug (no longer the shared braided rag rug): a slate border
+  // with cream stitching, a cream guard, a slate-blue field with a ringed rust planet woven in its middle (its bands,
+  // the ring passing behind and in front), a little moon and cream twinkles. Drawn in plan, laid flat by a squash.
+  function planetRug(cx, cy, rx, ry) {
+    const k = ry / rx, NS = ` vector-effect="non-scaling-stroke"`, id = R.uid("obpl"), r = rx;
+    const tw = (tx, ty, q) => `<path d="M${tx},${ty - q} Q${tx + q * .2},${ty - q * .2} ${tx + q},${ty} Q${tx + q * .2},${ty + q * .2} ${tx},${ty + q} Q${tx - q * .2},${ty + q * .2} ${tx - q},${ty} Q${tx - q * .2},${ty - q * .2} ${tx},${ty - q}Z" fill="#e6d8b8"/>`;
+    const pr = r * .26, PX = r * .2, ring = (front) => `<path d="M${-pr * 1.75},0 A${pr * 1.75},${pr * .5} 0 0 ${front ? 0 : 1} ${pr * 1.75},0" fill="none" stroke="#3a2a1a" stroke-opacity=".55" stroke-width="${r * .11}" transform="translate(${PX} 0) rotate(-14)"/><path d="M${-pr * 1.75},0 A${pr * 1.75},${pr * .5} 0 0 ${front ? 0 : 1} ${pr * 1.75},0" fill="none" stroke="#e6d8b8" stroke-width="${r * .075}" transform="translate(${PX} 0) rotate(-14)"/>`;
+    let p = `<circle r="${r}" fill="#5f6e8a"/><circle r="${r * .925}" fill="none" stroke="#d8c8a0" stroke-width="1.3" stroke-dasharray="3 2.6"${NS}/><circle r="${r * .86}" fill="#d8c8a0"/><circle r="${r * .81}" fill="#7d8aa0"/>`;
+    [[-.62, -.3, .07], [.6, -.42, .06], [-.4, .5, .055], [.5, .45, .07], [-.05, -.66, .05], [.1, .66, .05], [-.72, .12, .045], [.74, .08, .05]].forEach(([u, v, q]) => { p += tw(u * r, v * r, q * r); });
+    p += `<circle cx="${-r * .3}" cy="${r * .3}" r="${r * .085}" fill="#e6d8b8"/><circle cx="${-r * .26}" cy="${r * .27}" r="${r * .07}" fill="#7d8aa0"/>`;
+    p += ring(false) + `<g transform="translate(${PX} 0)"><clipPath id="${id}"><circle r="${pr}"/></clipPath><circle r="${pr}" fill="#9a6a58"/><g clip-path="url(#${id})"><path d="M${-pr},${-pr * .45} H${pr} V${-pr * .22} H${-pr}Z M${-pr},${pr * .18} H${pr} V${pr * .42} H${-pr}Z" fill="#7e5444"/><path d="M${-pr},${-pr * .08} H${pr} V${pr * .04} H${-pr}Z" fill="#c4a27e"/><circle cx="${pr * .35}" cy="0" r="${pr}" fill="#3a2a1a" opacity=".14"/></g></g>` + ring(true);
+    p += `<circle r="${r}" fill="none" stroke="${INK}" stroke-width="1.6"${NS}/>`;
+    return `<ellipse cx="${cx}" cy="${(cy + ry * .25).toFixed(1)}" rx="${(rx * .98).toFixed(1)}" ry="${(ry * .9).toFixed(1)}" fill="#3a2a1a" opacity=".14"/><g transform="translate(${cx} ${cy}) scale(1 ${k.toFixed(3)})">${p}</g>`;
+  }
+  // the Big Star and the Comet: the house woven rug (its border, fringe and guard), its field woven over with a big
+  // motif in plan, set in the same perspective: a layered five-point star with twinkles round it, or a comet with a
+  // ringed head and a long tapering tail across a field of little stars
+  function motifRug(id, o, cx, cy, wf, wn, h, depth, bw) {
+    const c = o.pal, W2 = (wf + wn) / 4, D2 = depth / 2, U = (px) => px / W2, V = (px) => px / D2;
+    const P = (u, v) => { const t = (v + 1) / 2, hw = (wf + (wn - wf) * t) / 2; return f1(cx + u * hw) + "," + f1(cy - h / 2 + t * h); };
+    const poly = (pts) => "M" + pts.map(([X, Y]) => P(U(X), V(Y))).join(" L") + "Z";
+    const fu = 1 - U(bw + 3), fv = 1 - V(bw + 3), FX = fu * W2, FY = fv * D2;
+    let s = rugW(Object.assign({ depth, bw }, o, { style: "kilim" }), cx, cy, wf, wn, h);   // the same border as the runner; the runner's field diamonds reach into the border
+    const GX = (1 - U(bw)) * W2, GY = (1 - V(bw)) * D2;
+    s += `<path d="${poly([[-GX, -GY], [GX, -GY], [GX, GY], [-GX, GY]])}" fill="${c.g}"/><path d="${poly([[-FX, -FY], [FX, -FY], [FX, FY], [-FX, FY]])}" fill="${c.f}"/>`;
+    const st = (X, Y, R0, ri, fill) => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? ri : R0; pts.push([X + rr * Math.cos(a), Y + rr * Math.sin(a)]); } return `<path d="${poly(pts)}" fill="${fill}"/>`; };
+    const tw = (X, Y, q, fill) => { const pts = []; for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4, rr = i % 2 ? q * .28 : q; pts.push([X + rr * Math.cos(a), Y + rr * Math.sin(a)]); } return `<path d="${poly(pts)}" fill="${fill}"/>`; };
+    const m = Math.min(FX, FY);
+    if (id === "star") {
+      const SX = FX * .2; s += st(SX, m * .06, m * .92, m * .4, c.m) + st(SX, m * .06, m * .66, m * .29, c.a) + st(SX, m * .06, m * .36, m * .16, c.e);
+      [[-.7, -.6], [.7, -.6], [-.72, .6], [.72, .6], [-.86, 0], [.86, 0]].forEach(([a, b2], i) => { s += tw(a * FX, b2 * FY, m * (i > 3 ? .13 : .18), i > 3 ? c.a : c.m); });
+    } else {
+      const hx = FX * .5, hy = -FY * .2, L = FX * 1.3, n = 16, tail = (w0, fill, line) => { const top = [], bot = [];
+        for (let i = 0; i <= n; i++) { const t = i / n, X = hx - t * L, Y = hy + FY * .5 * t * t, w = w0 * (1 - t) + w0 * .05; top.push([X, Y - w]); bot.unshift([X, Y + w]); }
+        return `<path d="${poly(top.concat(bot))}" fill="${fill}"${line ? ` ${S(1.2)}` : ""}/>`; };
+      s += tail(m * .3, c.g, 1) + tail(m * .17, c.m) + tail(m * .06, c.e);
+      s += `<path d="${poly(Array.from({ length: 24 }, (_, i) => [hx + m * .34 * Math.cos(i * Math.PI / 12), hy + m * .34 * Math.sin(i * Math.PI / 12)]))}" fill="${c.g}" ${S(1.2)}/>` +
+        `<path d="${poly(Array.from({ length: 24 }, (_, i) => [hx + m * .22 * Math.cos(i * Math.PI / 12), hy + m * .22 * Math.sin(i * Math.PI / 12)]))}" fill="${c.e}"/>`;
+      [[-.75, -.62, .16], [-.2, -.7, .12], [.82, -.66, .14], [.84, .5, .16], [.3, .62, .13], [-.35, .66, .12], [-.86, .3, .1]].forEach(([a, b2, q]) => { s += tw(a * FX, b2 * FY, m * q, c.e); });
+    }
+    for (let k = 1; k < 14; k++) { const v = -1 + k * 2 / 14; s += `<path d="M${P(-fu, v * fv)} L${P(fu, v * fv)}" stroke="#3a2a1a" stroke-width=".9" opacity=".07"/>`; }
+    return s;
+  }
   function rug(id, x, y, flat) {
-    if (id === "round") return flat ? braidRug(x, y, 32, 30, ROUNDC, 7) : braidRug(x, y + 2, 126, 30, ROUNDC);
+    if (id === "round") return flat ? planetRug(x, y, 32, 30) : planetRug(x, y + 2, 126, 30);
     const o = RUGC[id] || RUGC.moon;
+    if (id === "star" || id === "comet") return flat ? motifRug(id, o, x, y, 66, 66, 54, 54, 8) : motifRug(id, o, x, y, 230, 262, 60, 150, 12);
     return flat ? rugW(Object.assign({ bw: 8, depth: 54 }, o), x, y, 66, 66, 54) : rugW(Object.assign({ depth: 150 }, o), x, y, 230, 262, 60);
   }
   // Noon & Moon's sun and Little Constellations' moon, as two soft stitched plushies (each about 40 across)

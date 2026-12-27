@@ -49,7 +49,7 @@
     { id: "boombox", name: "Cherry Boombox", kind: "boombox", a: "#bc696f", b: "#e4d1ad" },
     { id: "walnut", name: "Walnut Arch", kind: "arch", a: "#a8876a", b: "#e4d1ad" },
     { id: "teal", name: "Teal Transistor", kind: "transistor", a: "#5fa09c", b: "#e4d1ad" },
-    { id: "sunny", name: "Sunny Retro", kind: "retro", a: "#cfb670", b: "#5fa09c" },
+    { id: "sunny", name: "Sunny Retro", kind: "sunny", a: "#cfb670", b: "#5fa09c" },
   ];
   // the corner piece, front left (in place of the toolbox)
   const CORNERS = [
@@ -302,6 +302,17 @@
     if (r.kind === "transistor") return g(`<path d="M14,-34 L26,-60" ${S(2.4)}/><circle cx="26" cy="-61" r="2.6" fill="#b7c1ce" ${S(1.6)}/>` +
       `<rect x="-22" y="-36" width="44" height="34" rx="9" fill="${r.a}" ${S(2.4)}/>` + grille(-7, -19, 11) +
       `<rect x="7" y="-30" width="10" height="20" rx="3" fill="${r.b}" ${S(1.8)}/><path d="M9,-25 H15 M9,-20 H15 M9,-15 H15" stroke="${INK}" stroke-width="1.6" opacity=".55"/><rect x="-16" y="-4" width="6" height="4" rx="1.5" fill="${INK}"/><rect x="10" y="-4" width="6" height="4" rx="1.5" fill="${INK}"/>`);
+    // refined (2026-12-27): the Sunny Retro, its own radio: a mustard tabletop set with a teal top band and a chrome
+    // carry bar, a sunburst speaker grille (rays fanning from a teal hub), a dial window with its scale and needle, two
+    // teal knobs, a chrome strip at the foot, a sheen and the shade side
+    if (r.kind === "sunny") { let rays = ""; for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6; rays += `<path d="M${(-12 + 4 * Math.cos(an)).toFixed(1)},${(-18 + 4 * Math.sin(an)).toFixed(1)} L${(-12 + 10.6 * Math.cos(an)).toFixed(1)},${(-18 + 10.6 * Math.sin(an)).toFixed(1)}" stroke="#b89a48" stroke-width="2" stroke-linecap="round"/>`; }
+      return g(`<g transform="scale(.87)"><path d="M-18,-40 V-47 H18 V-40" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-18,-40 V-47 H18 V-40" fill="none" stroke="#b7c1ce" stroke-width="2.6" stroke-linejoin="round"/>` +
+        `<rect x="-30" y="-41" width="60" height="40" rx="9" fill="${r.a}" ${S(2.4)}/><path d="M-29,-31 V-33 C-29,-37 -26,-40 -21,-40 H21 C26,-40 29,-37 29,-33 V-31Z" fill="${r.b}" ${S(1.4)}/>` +
+        `<path d="M19,-30 H29 V-9 C29,-5 26,-2 22,-2 H19Z" fill="#3a2a1a" opacity=".12"/><path d="M-26,-27 V-12" stroke="#ead79a" stroke-width="2" stroke-linecap="round"/>` +
+        `<circle cx="-12" cy="-18" r="12" fill="#efe0b4" ${S(1.8)}/>${rays}<circle cx="-12" cy="-18" r="3.6" fill="${r.b}" ${S(1.2)}/>` +
+        `<rect x="4" y="-28" width="21" height="10" rx="2.6" fill="#e1d8a6" ${S(1.5)}/><path d="M7,-21 V-23 M10,-21 V-24 M13,-21 V-23 M16,-21 V-24 M19,-21 V-23 M22,-21 V-24" stroke="${INK}" stroke-width=".9" opacity=".6"/><path d="M15,-27 V-19.5" stroke="#c8453c" stroke-width="1.4"/>` +
+        [8.5, 20.5].map((kx) => `<circle cx="${kx}" cy="-11" r="4.2" fill="${r.b}" ${S(1.5)}/><circle cx="${kx - 1.2}" cy="-12.2" r="1.1" fill="#a9d0cc"/>`).join("") +
+        `<path d="M-29,-6 H29" stroke="#b7c1ce" stroke-width="2.4"/><rect x="-22" y="-2" width="8" height="4" rx="1.5" fill="${INK}"/><rect x="14" y="-2" width="8" height="4" rx="1.5" fill="${INK}"/></g>`); }
     // retro: a rounded box with a big speaker and a dial window, a handle on top
     return g(`<path d="M-14,-38 C-14,-50 14,-50 14,-38" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M-14,-38 C-14,-50 14,-50 14,-38" fill="none" stroke="${r.b}" stroke-width="3" stroke-linecap="round"/>` +
       `<rect x="-26" y="-38" width="52" height="36" rx="12" fill="${r.a}" ${S(2.4)}/>` + grille(-10, -20, 11) +
@@ -311,12 +322,21 @@
   // the corner piece, its bottom on y, its middle at x; paint gives the kart's colours for the pump
   function corner(id, x, y, p, api) {
     const g = (s) => `<g transform="translate(${x} ${y})">${s}</g>`;
-    if (id === "crate") return g(`<rect x="-42" y="-50" width="84" height="50" rx="3" fill="${C.woodLight}" ${S(2.6)}/><path d="M-42,-25 H42 M-36,-44 L36,-6" fill="none" stroke="${C.wood}" stroke-width="5" stroke-linecap="round"/>` +
-      `<path d="M-42,-50 H42 M-42,-25 H42" fill="none" ${S(2.2)}/>` +
-      // the oil can: a round can with a long spout, and a folded rag hanging over the crate's edge
-      `<path d="M-30,-50 V-80 C-30,-86 -6,-86 -6,-80 V-50Z" fill="#bc696f" ${S(2.4)}/><path d="M-26,-72 H-10" stroke="#e4d1ad" stroke-width="5"/><path d="M-6,-74 L14,-90" ${S(3.4)}/><path d="M-6,-74 L14,-90" stroke="#b7c1ce" stroke-width="1.6"/>` +
-      `<path d="M-30,-84 C-30,-92 -6,-92 -6,-84" fill="none" ${S(2.4)}/>` +
-      `<path d="M8,-51 H34 V-28 C30,-24 26,-30 22,-26 C18,-22 14,-28 8,-24Z" fill="#98b9d3" ${S(2.2)}/><path d="M8,-51 H34 V-46 H8Z" fill="#8bafcb" ${S(1.8)}/>`);
+    // refined (2026-12-27): a slatted wooden crate (corner posts with nails, gaps between the slats, grain, an outlined
+    // cross brace, the shade side), a red oil can with a chrome cap, a long spout and a thumb
+    // pump, a cream label, a sheen and a shade side, and a blue rag with a frayed hem folded over the crate's edge
+    if (id === "crate") { const sl = (y0, h) => `<rect x="-33" y="${y0}" width="66" height="${h}" fill="${C.woodLight}" ${S(1.6)}/><path d="M-30,${y0 + h * .4} C-16,${y0 + h * .3} -4,${y0 + h * .55} 10,${y0 + h * .4} C18,${y0 + h * .32} 24,${y0 + h * .5} 30,${y0 + h * .45}" fill="none" stroke="${C.wood}" stroke-width="1.2" stroke-linecap="round"/>`;
+      return g(`<rect x="-42" y="-50" width="84" height="50" rx="3" fill="${C.woodDark}" ${S(2.2)}/>` + sl(-48, 14) + sl(-32, 14) + sl(-16, 14) +
+        `<path d="M-30,-42 L30,-8" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M-30,-42 L30,-8" stroke="${C.wood}" stroke-width="6" stroke-linecap="round"/><path d="M-28,-44 L28,-12" stroke="#e4c08e" stroke-width="1.2" stroke-linecap="round"/>` +
+        [-42, 33].map((px) => `<rect x="${px}" y="-50" width="9" height="50" rx="2" fill="${C.wood}" ${S(1.6)}/><circle cx="${px + 4.5}" cy="-44" r="1.2" fill="${INK}"/><circle cx="${px + 4.5}" cy="-6" r="1.2" fill="${INK}"/>`).join("") +
+        `<path d="M33.6,-49 H41 V-1 H33.6Z M22,-47 H33 V-2 H22Z" fill="#3a2a1a" opacity=".12"/>` +
+        `<path d="M-38,-50 V-74 C-38,-79 -10,-79 -10,-74 V-50Z" fill="#bc696f" ${S(2.2)}/><path d="M-36,-70 H-12 V-58 H-36Z" fill="#e4d1ad" ${S(1.3)}/><path d="M-24,-67 C-26,-64 -27,-62 -27,-61 C-27,-59 -21,-59 -21,-61 C-21,-62 -22,-64 -24,-67Z" fill="#bc696f"/>` +
+        `<path d="M-34,-56 V-73" stroke="#d99a9c" stroke-width="2" stroke-linecap="round"/><path d="M-17,-76.4 C-13,-76 -11,-75 -11,-74 V-51 H-17Z" fill="#3a2a1a" opacity=".14"/>` +
+        `<path d="M-37,-75 L-30,-84 H-18 L-11,-75Z" fill="#b7c1ce" ${S(1.8)}/><path d="M-27,-84 V-88 H-21 V-84" fill="#8791a0" ${S(1.4)}/>` +
+        `<path d="M-15,-80 L6,-100" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="M-15,-80 L6,-100" stroke="#b7c1ce" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<path d="M-36,-66 C-44,-66 -46,-56 -38,-54" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M-36,-66 C-44,-66 -46,-56 -38,-54" fill="none" stroke="#8791a0" stroke-width="2" stroke-linecap="round"/>` +
+        `<path d="M8,-52 H34 V-30 C31,-26 29,-31 26,-27 C23,-23 20,-30 17,-26 C14,-22 11,-29 8,-26Z" fill="#98b9d3" ${S(1.8)}/><path d="M12,-46 V-30 M28,-46 V-31" stroke="#7d9fbd" stroke-width="2"/><path d="M7,-53 H35 V-46 C26,-44 16,-44 7,-46Z" fill="#8bafcb" ${S(1.6)}/>` +
+        `<path d="M10,-28 l-1,3 M15,-27 l0,3.4 M22,-28 l1,3 M30,-29 l1,3" stroke="#98b9d3" stroke-width="1.2" stroke-linecap="round"/>`); }
     if (id === "pump") return g(`<rect x="-30" y="-8" width="60" height="8" rx="3" fill="#8791a0" ${S(2.2)}/><rect x="-24" y="-104" width="48" height="98" rx="8" fill="${p.body}" ${S(2.6)}/>` +
       `<circle cx="0" cy="-118" r="18" fill="${WHITE}" ${S(2.6)}/><circle cx="0" cy="-118" r="11" fill="${p.trim}" ${S(1.8)}/>` + star(0, -118, 7, WHITE, 1.4) +
       `<rect x="-16" y="-90" width="32" height="24" rx="4" fill="#e1d8a6" ${S(2)}/><path d="M0,-86 V-78 L6,-74" fill="none" ${S(2)}/>` +
