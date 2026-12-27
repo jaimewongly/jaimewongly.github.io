@@ -113,8 +113,11 @@
       draw(ctx, Wd, H, t, st) {
         c0 = ctx;
         const s = Math.min(Wd / 360, 1.5), L = window.KIT_ART.LOOK, px = (v) => v;
-        // the lodge behind, its windows lighting up warm at the end
-        const lit = t > LIT, ly = H * 0.5;
+        // the lodge behind, its windows lighting up warm at the end; its snow mound sits on the snowfield in front
+        const lit = t > LIT, ly = H * 0.5, g0 = ly - 14 * s;
+        ctx.beginPath(); ctx.moveTo(-4, g0 + 10 * s);
+        for (let k = 0; k < 4; k++) { const x0 = (Wd + 8) * (k / 4) - 4, x1 = (Wd + 8) * ((k + 1) / 4) - 4; ctx.quadraticCurveTo((x0 + x1) / 2, g0 + (k % 2 ? 18 : -8) * s, x1, g0 + 10 * s); }
+        ctx.lineTo(Wd + 4, H + 4); ctx.lineTo(-4, H + 4); ctx.closePath(); ctx.fillStyle = '#f7fafc'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
         if (!spr(lit ? 'lodge-lit' : 'lodge', Wd / 2, ly, 1.25 * s)) {
           const w = 240 * 1.25 * s, h = 180 * 1.25 * s;
           L.rrect(ctx, Wd / 2 - w / 2, ly - h * 0.62, w, h * 0.62, 6, '#a07450', px);
@@ -122,8 +125,12 @@
           for (const x of [-0.28, 0, 0.28]) L.rrect(ctx, Wd / 2 + x * w - 16 * s, ly - h * 0.45, 32 * s, 30 * s, 4, lit ? '#ffd77a' : '#5b6b84', px);
         }
         st.sign(Wd / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, Wd * 0.28));
-        // three snowmen built from nine rolled snowballs, bottom to top
+        // three snowmen built from nine rolled snowballs, bottom to top, on a field of snow in front of the lodge
         const gy = H * 0.76, bs = Math.min(1.25, Wd / 300) * s;
+        ctx.strokeStyle = '#d6e2ee'; ctx.lineWidth = 3 * s;
+        for (const [fx, fy, w] of [[0.16, 0.86, 30], [0.62, 0.9, 40], [0.42, 0.95, 26], [0.86, 0.84, 24]]) { ctx.beginPath(); ctx.moveTo(fx * Wd - w * s, fy * H); ctx.quadraticCurveTo(fx * Wd, fy * H - 7 * s, fx * Wd + w * s, fy * H); ctx.stroke(); }
+        ctx.fillStyle = '#d6e2ee';
+        for (let col = 0; col < 3; col++) if (t > B0 + col * 3 * GAP + 0.45) { ctx.beginPath(); ctx.ellipse(Wd / 2 + (col - 1) * Wd * 0.3, gy - 2 * s, 30 * bs, 6 * bs, 0, 0, TAU); ctx.fill(); }
         for (let i = 0; i < 9; i++) {
           const p = (t - (B0 + i * GAP)) / 0.45; if (p <= 0) continue;
           const col = Math.floor(i / 3), row = i % 3, cx = Wd / 2 + (col - 1) * Wd * 0.3, k = SZ[row] * bs;

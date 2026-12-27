@@ -110,6 +110,25 @@
       draw(ctx, Wd, H, t, st) {
         c0 = ctx;
         const s = Math.min(Wd / 360, 1.5), L = K().LOOK, px = (v) => v;
+        // the shop floor: honey planks under a cream skirting board, so the jack-in-the-box stands on something
+        const fl = H * 0.76;
+        ctx.fillStyle = '#d9a46a'; ctx.fillRect(0, fl, Wd, H - fl);
+        ctx.strokeStyle = '#c08a52'; ctx.lineWidth = 2;
+        for (let r = 0, y = fl + 22 * s; y < H; r++, y += 26 * s) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(Wd, y); ctx.stroke();
+          for (let x = (r % 2 ? 40 : 100) * s; x < Wd; x += 140 * s) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 26 * s); ctx.stroke(); }
+        }
+        ctx.fillStyle = '#fbeed6'; ctx.fillRect(0, fl, Wd, 12 * s);
+        ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; for (const y of [fl, fl + 12 * s]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(Wd, y); ctx.stroke(); }
+        // a brass wind-up key in each plushie's back, peeking out over its shoulder
+        const windKey = (x, y, k, a) => {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.fillStyle = '#efc15a';
+          ctx.beginPath(); ctx.roundRect(0, -2.2 * k, 21 * k, 4.4 * k, 2 * k); ctx.fill(); ctx.stroke();
+          for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(26 * k, sd * 5.6 * k, 4.4 * k, 5.8 * k, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
+          ctx.beginPath(); ctx.arc(23 * k, 0, 3 * k, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(14 * k, -3.6 * k, 4 * k, 7.2 * k, 1.5 * k); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        };
         st.sign(Wd / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, Wd * 0.28));
         // two shelves slide in from the sides
         const sw = Math.min(Wd * 0.94, 330 * s), rows = [{ y: H * 0.36, n: 5, i0: 0, from: -1 }, { y: H * 0.6, n: 4, i0: 5, from: 1 }];
@@ -121,10 +140,11 @@
             if (p <= 0) continue;
             const v = PL[i % 3], hop = p < 1 ? Math.sin(p * PI) * 60 * s : 0, y = rw.y - hop + (1 - ease(Math.min(1, p * 1.6))) * 0;
             const ps = Math.min(1.25, sw / 290) * s;
+            if (p > 0.8) windKey(x + 4 * ps, y - 40 * ps, ps, -1.15);
             ctx.save(); if (p < 1) ctx.globalAlpha = Math.min(1, p * 3);
             if (!spr('plush-big-' + v, x, y, ps)) { ctx.translate(x, y - 26 * ps); plushStand(ctx, 22 * ps, v, px, L); }
             ctx.restore();
-            if (p > 0.8) { if (!spr('bow', x, y - 58 * ps, 0.8 * ps)) { ctx.fillStyle = '#e8694f'; circ(ctx, x, y - 58 * ps, 5 * ps); ctx.fill(); } st.token(x, y + 26 * s, i, 11 * s, Math.min(1, (p - 0.8) * 3)); }
+            if (p > 0.8) st.token(x, y + 26 * s, i, 11 * s, Math.min(1, (p - 0.8) * 3));
           }
         }
         // the big jack-in-the-box: the shut box hops in, then the lid flips back and the head SPRINGS out on its coil,

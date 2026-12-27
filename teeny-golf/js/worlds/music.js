@@ -59,10 +59,17 @@
     },
     movers: {
       // the metronome's art stands up from its pivot: turn it to lie along the arm
-      metronome: { k: 'metronome', d: 100, rot: PI / 2, draw(ctx, m, p, T, px) {
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(m.len, 0); ctx.lineWidth = px(2) + 6; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 6; ctx.strokeStyle = '#d9b26a'; ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(m.len * 0.6 - 7, -8, 14, 16, 3); ctx.fillStyle = '#efc15a'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
-        circ(ctx, 0, 0, 7); ctx.fillStyle = '#8a5638'; ctx.fill(); ctx.stroke(); } },
+      // a short arm (the Grand Finale's) is drawn at full thickness instead of shrinking the whole picture with it:
+      // the gold rod as wide as it knocks, the red weight on its tip where the ball meets it, the brass pivot
+      metronome: { k: (m) => (m.len >= 80 ? 'metronome' : null), d: 100, rot: PI / 2, draw(ctx, m, p, T, px) {
+        const L = m.len;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L, 0); ctx.lineWidth = 9 + px(1); ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = '#f5c84c'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(L + 7, -10); ctx.lineTo(L + 7, 10); ctx.lineTo(L - 11, 7); ctx.lineTo(L - 11, -7); ctx.closePath();
+        ctx.fillStyle = '#d9534f'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(L + 2, -6); ctx.lineTo(L + 2, 6); ctx.lineWidth = px(1.6); ctx.strokeStyle = '#eb7c74'; ctx.stroke();
+        circ(ctx, L - 4, 0, 2.2); ctx.fillStyle = '#ffe9a3'; ctx.fill();
+        circ(ctx, 0, 0, 9); ctx.fillStyle = '#c98a5c'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+        circ(ctx, 0, 0, 3.4); ctx.fillStyle = '#f5c84c'; ctx.fill(); ctx.lineWidth = px(1.4); ctx.stroke(); } },
     },
     platforms: {
       record: { k: 'record', d: 94, draw(ctx, m, p, T, px, L) {
