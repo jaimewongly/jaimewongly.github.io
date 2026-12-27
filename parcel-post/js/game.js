@@ -405,13 +405,11 @@
     const k = puz.clues[st[0]][2];
     return `That's <b>${a} square${a === 1 ? "" : "s"}</b>, but its stamp says <b>${k}</b>. ${a < k ? "Make it bigger!" : "Make it smaller!"}`;
   }
-  const CHEERS = ["Neatly wrapped!", "Perfect fit!", "Snug as a parcel!", "Ready to post!", "Lovely!"];
-  let cheerI = 0;
+  // a plain count: no cheer in front of it (Jaime, 2026-12-28: grown-up, not kiddish)
   function progressLine() {
     const right = parcels.filter(p => check(p).ok).length, total = puz.clues.length;
-    if (right * 2 === total || (right * 2 === total + 1 && total % 2)) return `Halfway there! <b>${right}</b> of ${total} parcels wrapped.`;
-    if (right === total - 1) return `Just <b>one</b> parcel to go!`;
-    return `${CHEERS[cheerI++ % CHEERS.length]} <b>${right}</b> of ${total} parcels wrapped.`;
+    if (right === total - 1) return `Just <b>one</b> parcel to go.`;
+    return `<b>${right}</b> of ${total} parcels wrapped.`;
   }
   // say something about the parcel just placed (p), or about the last action
   function react(what, p) {

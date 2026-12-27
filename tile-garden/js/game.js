@@ -229,11 +229,10 @@
     progressLine(open);
   }
   function progressLine(open) {
-    const left = pairsLeft(), total = pos.length / 2;
-    if (left === Math.floor(total / 2)) { say("<b>Halfway there!</b> The garden's opening up.", "yay"); pose("wave", 1400); }
-    else if (left <= 3) say(left === 1 ? "<b>Just one pair</b> to go!" : `<b>Just ${left} pairs</b> to go!`, "yay");
+    const left = pairsLeft();
+    // (no "halfway" or "in a row" cheers from Hazel: Jaime, 2026-12-28, grown-up not kiddish)
+    if (left <= 3) say(left === 1 ? "<b>Just one pair</b> to go!" : `<b>Just ${left} pairs</b> to go!`, "yay");
     else if (open === 1) say("Only <b>one match</b> is open right now. Look carefully!", "tip");
-    else if (streak >= 5 && streak % 5 === 0) { say(`<b>${streak} in a row!</b> You've got green thumbs.`, "yay"); pose("wave", 1200); }
     else say(`<b>${open} matches</b> open right now.`);
   }
   function petals(i) {

@@ -317,10 +317,7 @@
     if (quiet) { /* keep Tumble's hint message */ } else if (newMix) {
       if (save.hl) AU.play("oops");
       say(mistakeLine(info, was), "worried");
-    } else if (goodNew.length) {
-      const cheers = ["That drawer is sorted!", "Neat and tidy!", "Another drawer done!", "Perfect pair!"];
-      say(cheers[Math.floor(Math.random() * cheers.length)], "happy");
-    }
+    }   // a sorted drawer gets its happy sound, not a cheer from Tumble (Jaime, 2026-12-28: grown-up, not kiddish)
     render(); persist();
     if (info.won) win();
   }
@@ -443,7 +440,7 @@
     // every sock smiles
     const info = analyse();
     $("board").innerHTML = A.board(regionsGrid(), cellsFor(info, cur.st, true), { cell: 56, colorOf: (r) => cur.colors[r] }).svg;
-    say("All paired up! You're a laundry legend.", "happy");
+    say("All paired up.", "happy");
     AU.play("win");
     // haptics: medium on the solve (40 ms after the last sock's tick) and on the win tune's happy chord
     AU.buzz("medium", 0.035); AU.buzz("medium", 0.4);
