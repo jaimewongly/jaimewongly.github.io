@@ -5,7 +5,7 @@
 //     manual: no clock (the GIF tool calls seek(t) itself)
 //
 // The story: the beetles you found march in along a meadow to a little chiptune parade, turn and hop in a wave,
-// then one by one their wings pop open and they fly up into a ring in the sky. The friend pops up to say well done.
+// then one by one their wings pop open and they fly up into a ring in the sky. (No friend pops up any more.)
 // House rules: flat fills, the one brown outline, only gentle transforms. Under reduced motion it is one calm still
 // picture for about 2.5 seconds.
 window.WINS = (() => {
@@ -55,14 +55,17 @@ window.WINS = (() => {
       root.appendChild(el);
       return { el, wing: el.firstChild, x, y, i, a: (i / N) * Math.PI * 2 - Math.PI / 2 };
     });
-    const pal = document.createElement("div"); pal.className = "ws-pal";
-    pal.innerHTML = `<div class="ws-pal-art">${o.friend || ""}</div><div class="ws-say">${String(o.line || "").replace(/[<>&]/g, "")}</div>`;
-    root.appendChild(pal);
-    const palH = Math.min(H * 0.3, 240); pal.style.setProperty("--ph", palH + "px");
+    // a friend pops up with a speech bubble only when one is passed in (the game no longer does: Jaime, 2026-12-28)
+    const pal = o.friend ? document.createElement("div") : null, palH = Math.min(H * 0.3, 240);
+    if (pal) {
+      pal.className = "ws-pal";
+      pal.innerHTML = `<div class="ws-pal-art">${o.friend}</div><div class="ws-say">${String(o.line || "").replace(/[<>&]/g, "")}</div>`;
+      root.appendChild(pal); pal.style.setProperty("--ph", palH + "px");
+    }
 
     let flapped = new Set();
     // haptics on the show's own moments (the tune's beats buzz in SND.march): the first beetle lifts off, the friend is up
-    const cues = o.reduced || o.manual ? [] : [[FLY0, "light"], [PAL + PAL_UP, "medium"]];
+    const cues = o.reduced || o.manual ? [] : [[FLY0, "light"], [PAL + PAL_UP, "medium"]];   // (the second buzz stays on the show's beat)
     function frame(t) {
       while (cues.length && t >= cues[0][0]) SND.buzz(cues.shift()[1]);
       root.style.opacity = String(o.reduced ? 1 : clamp(t / 0.5));
@@ -98,9 +101,11 @@ window.WINS = (() => {
         wing.style.opacity = wingS > 0.02 ? "1" : "0";
       }
       // the friend pops up from the bottom with a speech bubble
-      const pp = o.reduced ? 1 : outBack(prog(t, PAL, 0.6));
-      pal.style.transform = `translate(-50%, ${((1 - pp) * (palH + 60)).toFixed(1)}px)`;
-      pal.classList.toggle("talk", o.reduced || t > PAL + 0.4);
+      if (pal) {
+        const pp = o.reduced ? 1 : outBack(prog(t, PAL, 0.6));
+        pal.style.transform = `translate(-50%, ${((1 - pp) * (palH + 60)).toFixed(1)}px)`;
+        pal.classList.toggle("talk", o.reduced || t > PAL + 0.4);
+      }
       sparks.forEach((s, k) => {
         const a = (k / sparks.length) * Math.PI * 2 + t * 0.4, r = ringR * (1.25 + 0.12 * Math.sin(t * 2 + k));
         const on = o.reduced ? 1 : clamp((t - FLY1 + 0.5) / 0.6);

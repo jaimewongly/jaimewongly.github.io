@@ -35,7 +35,12 @@
 
   <!-- ===== the menu: who you're playing with, how, and which patch ===== -->
   <main id="menu" class="screen">
-    <section class="panel" aria-labelledby="forHead">
+    <button class="btn primary big carry" id="contBtn" hidden>Carry on</button>
+    <section class="opts">
+      <div class="opt-row"><div class="chips" id="playChips" role="radiogroup" aria-label="Who plays"></div><p class="note" id="playNote"></p></div>
+      <div class="opt-row"><div class="chips" id="modeChips" role="radiogroup" aria-label="Scuttle or Classic"></div><p class="note" id="modeNote"></p></div>
+    </section>
+    <section class="panel" id="panel" aria-labelledby="forHead">
       <div class="panel-body">
         <div class="panel-pal" id="panelPal"></div>
         <div class="panel-side">
@@ -47,11 +52,6 @@
           </div>
         </div>
       </div>
-    </section>
-    <button class="btn primary big carry" id="contBtn" hidden>Carry on</button>
-    <section class="opts">
-      <div class="opt-row"><div class="chips" id="playChips" role="radiogroup" aria-label="Who plays"></div><p class="note" id="playNote"></p></div>
-      <div class="opt-row"><div class="chips" id="modeChips" role="radiogroup" aria-label="Scuttle or Classic"></div><p class="note" id="modeNote"></p></div>
     </section>
     <div class="pick-label">Pick a patch to search</div>
     <div class="sizes" id="sizes"></div>
@@ -135,8 +135,8 @@
   <script src="js/sound.js?v=20261227wake"></script>
   <script src="js/art.js?v=20261224pack"></script>
   <script src="js/friends.js?v=20261224leaf"></script>
-  <script src="js/wins.js?v=20261224d"></script>
-  <script src="js/game.js?v=20261225quick"></script>
+  <script src="js/wins.js?v=20261228calm"></script>
+  <script src="js/game.js?v=20261228calm"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

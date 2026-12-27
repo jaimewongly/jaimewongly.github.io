@@ -59,7 +59,7 @@
     drawFriend();
     if (phase === 'menu') {
       if (SAVE.game) $('contBtn').textContent = SAVE.game.duo ? `Carry on with ${nameOf(SAVE.game.friend)}` : 'Carry on';
-      say(`${nameOf(SAVE.friend)}: "Ooh, bowling! Shall I just cheer, or take turns with you?"`);
+      say(MENU_LINE());
     }
   };
   (function closet() {
@@ -141,9 +141,12 @@
   if (!validGame(SAVE.game)) SAVE.game = null;
 
   function say(text) { $('say').textContent = text; }
+  // friends don't watch and cheer any more (Jaime, 2026-12-28: grown-up, not kiddish): on your own the bubble is the
+  // lane's plain scoreboard voice; with a friend, they speak for themselves on their own turn
+  const MENU_LINE = () => `${nameOf(SAVE.friend)}: "Fancy a game? Take turns with me, or bowl on your own."`;
   function drawFriend() {
     const id = G ? G.friend : SAVE.friend;
-    $('friendFace').innerHTML = faceSvg(id); $('palFace').innerHTML = faceSvg(SAVE.friend);
+    $('friendFace').innerHTML = faceSvg(id); $('friendFace').style.display = G && !G.duo ? 'none' : ''; $('palFace').innerHTML = faceSvg(SAVE.friend);
     $('palLine').textContent = `${nameOf(SAVE.friend)} is here today.`;
     if ($('pals').open) drawPals();
     drawBoard();
@@ -155,7 +158,7 @@
     const b = e.target.closest('.pal-card'); if (!b) return;
     SAVE.friend = b.dataset.k; SAVE.names = { [SAVE.friend]: nameOf(SAVE.friend) }; if (SAVE.game) SAVE.names[SAVE.game.friend] = nameOf(SAVE.game.friend);
     persist(); $('pals').close(); drawFriend();
-    if (phase === 'menu') say(`${nameOf(SAVE.friend)}: "Ooh, bowling! Shall I just cheer, or take turns with you?"`);
+    if (phase === 'menu') say(MENU_LINE());
   });
   const openPals = () => { drawPals(); $('pals').showModal(); };
   $('palBtn').addEventListener('click', openPals); $('palFace').addEventListener('click', openPals);
@@ -177,7 +180,7 @@
     $('contBtn').hidden = !SAVE.game;
     if (SAVE.game) $('contBtn').textContent = SAVE.game.duo ? `Carry on with ${nameOf(SAVE.game.friend)}` : 'Carry on';
     drawFriend();
-    say(`${nameOf(SAVE.friend)}: "Ooh, bowling! Shall I just cheer, or take turns with you?"`);
+    say(MENU_LINE());
   }
   function newGame(duo) {
     G = { duo, friend: SAVE.friend, style: pick(Object.keys(STYLES)), rolls: [[], []], turn: 0, mask: L.ALL, seed: (Math.random() * 1e9) | 0 };
@@ -187,8 +190,8 @@
     unAdmire(); $('startCard').hidden = true; $('endCard').hidden = true; show = null; sweep = null; timers = []; hurry = false;
     SAVE.game = G; persist(); drawFriend();
     const n = nameOf(G.friend);
-    if (fresh) say(G.duo ? `${n}: "You go first! Pull back, then swing forward to roll."` : `${n}: "I'll cheer you on! Pull back, then swing forward to roll."`);
-    else say(`${n}: "Back to our game! ${G.turn === 0 ? 'Your roll.' : 'My roll, I think.'}"`);
+    if (fresh) say(G.duo ? `${n}: "You go first! Pull back, then swing forward to roll."` : 'Pull back, then swing forward to roll.');
+    else say(G.duo ? `${n}: "Back to our game! ${G.turn === 0 ? 'Your roll.' : 'My roll, I think.'}"` : 'Back to your game. Your roll.');
     setTurn();
   }
   // whose roll is it? Finish your frame, then the friend bowls theirs.
@@ -247,18 +250,18 @@
     const nm = nameOf(G.friend), me = p === 0;
     phase = 'react';
     if (strike) {
-      say(me ? `${nm}: "${strikesRun[p] >= 3 ? pick(['Another one! You are on a roll!', 'Strike after strike! Roly poly magic!']) : pick(['A strike! All ten!', 'Wow, every single pin!', 'STRIKE! Did you see them fly?'])}"` : `${nm}: "${pick(['A strike! I did it!', 'All ten! Yippee!'])}"`);
+      say(me ? 'Strike! All ten.' : `${nm}: "${pick(['A strike! I did it!', 'All ten! Yippee!'])}"`);
       startShow('strike');
     } else if (spare) {
-      say(me ? `${nm}: "${pick(['A spare! Nicely tidied up.', 'Got them all! A spare!'])}"` : `${nm}: "A spare! Phew!"`);
+      say(me ? 'A spare.' : `${nm}: "A spare! Phew!"`);
       startShow('spare');
     } else {
       let line;
-      if (S.gutter) line = me ? pick(['The gutter wanted a turn! Next one.', 'Whoops, off for a wander. It happens to everyone!', 'Into the gutter it goes. No bother at all!']) : pick(['Whoops! Mine went for a wander.', 'Oh! Into the gutter. Hee hee.']);
-      else if (n === 0) line = me ? pick(['Ooh, so close! Just past them.', 'A whisker away!']) : 'So close! Just past them.';
-      else if (n >= 8) line = me ? pick([`${n} down! Lovely roll.`, `${n}! So nearly all of them.`]) : `${n} for me!`;
-      else line = me ? pick([`${n} down!`, `That's ${n}. Nice!`, n === 1 ? '1 pin!' : `${n} pins!`]) : pick([`${n} for me!`, `I got ${n}.`]);
-      say(`${nm}: "${line}"`);
+      if (me) line = S.gutter ? 'Into the gutter.' : n === 0 ? 'Just past them.' : n === 1 ? '1 pin down.' : `${n} pins down.`;
+      else if (S.gutter) line = pick(['Whoops! Mine went for a wander.', 'Oh! Into the gutter. Hee hee.']);
+      else if (n === 0) line = 'So close! Just past them.';
+      else line = n >= 8 ? `${n} for me!` : pick([`${n} for me!`, `I got ${n}.`]);
+      say(me ? line : `${nm}: "${line}"`);
       after(S.gutter ? 0.7 : 0.9, tidy);
     }
   }
@@ -303,7 +306,7 @@
     if (typeof SAVE.best !== 'number' || mine > SAVE.best) SAVE.best = mine;
     SAVE.games = (SAVE.games | 0) + 1; persist(); drawBoard();
     const nm = nameOf(G.friend);
-    say(`${nm}: "${G.duo ? 'What a game! That was so much fun.' : 'Ten frames, all done! That was lovely to watch.'}"`);
+    say(G.duo ? `${nm}: "Good game! That was fun."` : 'Ten frames, all done.');
     camTo = CAM_STOP; startShow('end');
   }
   function endCard() {
@@ -369,7 +372,7 @@
     if (phase !== 'aim' || cancelled) return;
     const shot = shotFrom(d, true);
     if (shot) roll(shot);
-    else if (d.back > SWIPE.dead || d.go) say(`${nameOf(G.friend)}: "${d.go ? 'A bigger push forward, and off it goes!' : 'Now swing forward!'}"`);
+    else if (d.back > SWIPE.dead || d.go) say(d.go ? 'A bigger push forward, and off it goes!' : 'Now swing forward!');
   }
   const lift = (e) => {
     if (!drag || e.pointerId !== drag.id) return;

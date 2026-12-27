@@ -187,6 +187,7 @@
     $("panelSay").textContent = sur ? "A different friend comes along each game. Who will it be?" :
       pick(["Let's go beetle spotting! I'll look under the leaves.", "I love beetles! Can we play together?", "I wonder who's hiding under that rock..."]);
     $("surpriseBtn").setAttribute("aria-pressed", String(sur));
+    $("panel").hidden = S.play !== "duo";   // a friend only comes along to play: Just me is just you and the beetles
   }
   function chips(el, list, cur) { el.innerHTML = list.map(([v, label]) => `<button class="chip" role="radio" data-v="${v}" aria-checked="${cur === v}">${label}</button>`).join(""); }
   function drawMenu() {
@@ -197,7 +198,7 @@
     chips($("playChips"), [["solo", "Just me"], ["duo", "With a friend"]], S.play);
     chips($("modeChips"), [["scuttle", "Scuttle"], ["classic", "Classic"]], S.mode);
     $("modeNote").textContent = S.mode === "scuttle" ? "Every few misses, two hiding spots wiggle and scuttle to swap places. Watch closely!" : "The hiding spots stay put. Remember where each beetle is.";
-    $("playNote").textContent = S.play === "duo" ? "Take turns with your friend. Find a pair and you go again." : "Your friend keeps you company and cheers you on.";
+    $("playNote").textContent = S.play === "duo" ? "Take turns with your friend. Find a pair and you go again." : "Just you and the beetles. Find every pair in as few moves as you can.";
     $("sizes").innerHTML = Object.entries(SIZES).map(([k, z]) => {
       const one = coverFor(Object.keys(SIZES).indexOf(k))(), cells = Array.from({ length: z.a * z.b }, () => `<i>${ART.cover(one)}</i>`).join("");
       return `<button class="size" data-z="${k}"><span class="sz-grid" style="--c:${z.b};--r:${z.a}">${cells}</span><span class="sz-name">${z.name}</span><span class="sz-n">${z.pairs} pairs</span></button>`;
@@ -294,11 +295,12 @@
   $("againBtn").addEventListener("click", () => { if (G) { flipDownAll(true); S.size = G.size; S.mode = G.mode; S.play = G.play; save(); } startGame(); });
 
   function drawStrip(pop) {
+    // the friend's strip is only for a game together: on your own there's no one watching and cheering (Jaime, 2026-12-28)
+    document.querySelector("#game .strip").hidden = G.play !== "duo";
     $("who").innerHTML = headSvg(G.friend);
     $("who").setAttribute("aria-label", `Playing with ${nameOf(G.friend)}. Tap to choose someone else`);
     const n = nameOf(G.friend);
-    say(G.play === "duo" ? pick([`${n}: "You go first! Lift up two hiding spots."`, `${n}: "Ooh, a beetle hunt! You start."`])
-      : pick([`${n}: "Who's hiding under there? Let's find every pair!"`, `${n}: "I'll cheer you on! Find the matching beetles."`]), pop);
+    if (G.play === "duo") say(pick([`${n}: "You go first! Lift up two hiding spots."`, `${n}: "A beetle hunt! You start."`]), pop);
     drawScore();
   }
   function say(text, pop) {
@@ -431,7 +433,7 @@
       [a, b].forEach((k) => { const el = cardEl(k); if (el) { el.classList.add("done", me ? "by1" : "by2"); el.classList.remove("up"); el.setAttribute("aria-label", cardLabel(k, G.slots.indexOf(k))); } });
       setTimeout(() => render(), reduced() ? 0 : 520);
       SND.match(last); SND.buzz(last ? "medium" : "light", 0.05);
-      if (me) say(G.play === "duo" ? `${n}: "${pick(["Nice find! Go again!", "A pair! Your turn again.", "Wow, you remembered!"])}"` : `${n}: "${pick(["Two " + inf.name.toLowerCase() + "s!", "A pair! " + inf.line, "You found the " + inf.name.toLowerCase() + "s!"])}"`, true);
+      if (me) { if (G.play === "duo") say(`${n}: "${pick(["A pair! Your turn again.", "You found the " + inf.name.toLowerCase() + "s. Go again."])}"`, true); }
       else say(`${n}: "${pick(["I found the " + inf.name.toLowerCase() + "s! I'll go again.", "Yay, a pair! One more go for me.", "Hee hee, I remembered that one!"])}"`, true);
       persist();
       if (last) { win(); return; }
@@ -444,7 +446,7 @@
     G.misses++;
     SND.miss(); drawScore();
     if (me) hintLine(G.play === "duo" ? "Not a pair. They'll tuck back in." : "Not a pair. They'll tuck back in, or tap another spot.");
-    if (me) say(`${nameOf(G.friend)}: "${pick(["Not those two. Remember where they are!", "So close! They're hiding somewhere.", "Hmm, different beetles!", "Ooh, now we know two more."])}"`);
+    if (me && G.play === "duo") say(`${nameOf(G.friend)}: "${pick(["Not those two.", "Different beetles.", "Now we know two more."])}"`);
     persist();
     // a scuttle coming: taps lock from this moment, through the flip back and the walk
     if (me && scuttleDue()) { busy = true; missT = setTimeout(() => { flipDownAll(); afterMiss(); }, 900); return; }
@@ -478,7 +480,7 @@
     if (!second) return;
     const t = token; busy = true;
     const [ka, sa] = first, [kb, sb] = second, ea = cardEl(ka), eb = cardEl(kb);
-    say(`${nameOf(G.friend)}: "${pick(["Did you see that? Something's moving!", "Ooh, the beetles are scuttling!", "Watch out, they're on the move!"])}"`, true);
+    if (G.play === "duo") say(`${nameOf(G.friend)}: "${pick(["Something's moving!", "The beetles are scuttling!", "They're on the move!"])}"`, true);
     hintLine("Two hiding spots are scuttling. Watch where they go!");
     const slow = !reduced();
     if (slow && ea && eb) {
@@ -574,9 +576,8 @@
     const g = G, n = nameOf(G.friend), mine = G.cards.filter((c) => c.by === 1).length / 2, theirs = G.cards.filter((c) => c.by === 2).length / 2;
     const fresh = G.fresh.length;   // only the beetles first found in this game
     S.game = null; save(); drawScore(); hintLine("");
-    const line = G.play === "duo" ? (mine > theirs ? pick(["You're a beetle-finding star!", "Wow, you remembered so many!"]) : mine === theirs ? "A tie! Best beetle buddies." : pick(["That was so much fun! Again?", "We found them all together!"]))
-      : pick(["Every beetle found! Look at them go!", "You found them all! They want to say thank you."]);
-    say(`${n}: "${line}"`, true);
+    // the opponent's word on how it went (with a friend only); no friend pops up over the beetles' show (Jaime, 2026-12-28)
+    if (G.play === "duo") say(`${n}: "${mine > theirs ? "You found the most. Good game!" : mine === theirs ? "A tie! Good game." : "I found the most this time. Good game!"}"`, true);
     await wait(reduced() ? 150 : 900);
     if (G !== g) return;
     // the long, showy win: skippable with a tap after a short grace, so the last tap can't skip it
@@ -590,7 +591,7 @@
     host.addEventListener("pointerdown", onTap); document.addEventListener("keydown", onTap);
     const ids = []; G.slots.forEach((k) => { const b = G.cards[k].b; if (!ids.includes(b)) ids.push(b); });
     try {
-      show = WINS.play(host, { beetles: ids, friend: fullSvg(G.friend), name: n, line, reduced: reduced() });
+      show = WINS.play(host, { beetles: ids, reduced: reduced() });
       await show.done;
     } catch (e) { /* a show that can't play is skipped */ }
     show = null; SND.hush();
@@ -602,9 +603,9 @@
   }
   function openEnd(n, mine, theirs, fresh) {
     const c = $("endCard"), z = SIZES[G.size];
-    $("endArt").innerHTML = headSvg(G.friend);
+    $("endArt").innerHTML = G.play === "duo" ? headSvg(G.friend) : ART.beetle("golden");
     $("endTitle").textContent = "Every beetle found!";
-    $("endSub").textContent = (G.play === "duo" ? `You found ${mine}, ${n} found ${theirs}. ${mine === theirs ? "A perfect tie!" : "What a team!"}` : `All ${z.pairs} pairs, in ${G.moves} moves.`) +
+    $("endSub").textContent = (G.play === "duo" ? `You found ${mine}, ${n} found ${theirs}.${mine === theirs ? " A tie!" : ""}` : `All ${z.pairs} pairs, in ${G.moves} moves.`) +
       (fresh ? ` ${fresh === 1 ? "A new beetle is" : fresh + " new beetles are"} in your beetle case.` : "");
     c.hidden = false;
     const r = $("board").getBoundingClientRect(); c.style.top = Math.max(110, r.top + r.height / 2 + window.scrollY) + "px";

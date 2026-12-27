@@ -82,14 +82,16 @@
   function say(text, force) { if (!force && clock - lastSay < 2.2) return; lastSay = clock; $('say').textContent = text; }
   function drawFriend() {
     const id = G ? G.friend : SAVE.friend;
-    $('friendFace').innerHTML = faceSvg(id); $('palFace').innerHTML = faceSvg(SAVE.friend);
+    $('friendFace').innerHTML = faceSvg(id); $('friendFace').style.display = G && !G.duo ? 'none' : ''; $('palFace').innerHTML = faceSvg(SAVE.friend);
     $('palLine').textContent = `${nameOf(SAVE.friend)} is here today.`;
     if ($('pals').open) drawPals();
   }
   function drawPals() {
     $('palList').innerHTML = CAST.map((f) => `<button class="pal-card" role="radio" data-k="${f.id}" aria-checked="${f.id === SAVE.friend}"><span class="head">${faceSvg(f.id)}</span><span class="nm">${esc(f.name)}</span></button>`).join('');
   }
-  const menuLine = () => `${nameOf(SAVE.friend)}: "Ooh, the clown booth! Shall I just cheer, or take turns with you?"`;
+  // friends don't watch and cheer any more (Jaime, 2026-12-28: grown-up, not kiddish): on your own the bubble is the
+  // booth's plain voice; with a friend, they speak for themselves on their own turn
+  const menuLine = () => `${nameOf(SAVE.friend)}: "Fancy a go at the clown booth? Take turns with me, or throw on your own."`;
   $('palList').addEventListener('click', (e) => {
     const b = e.target.closest('.pal-card'); if (!b) return;
     SAVE.friend = b.dataset.k; persist(); $('pals').close(); drawFriend();
@@ -114,8 +116,8 @@
     $('startCard').hidden = true; $('endCard').hidden = true; show = null; timers = []; hurry = false; pops = []; SND.music.rest(false);
     SAVE.game = G; persist(); drawFriend();
     const n = nameOf(G.friend);
-    if (fresh) say(G.duo ? `${n}: "You go first! Pull back, then swing forward to throw."` : `${n}: "I'll cheer you on! Pull back, then swing forward to throw."`, true);
-    else say(`${n}: "Back to our game! ${G.turn === 0 ? 'Your throw.' : 'My go, I think.'}"`, true);
+    if (fresh) say(G.duo ? `${n}: "You go first! Pull back, then swing forward to throw."` : 'Pull back, then swing forward to throw.', true);
+    else say(G.duo ? `${n}: "Back to our game! ${G.turn === 0 ? 'Your throw.' : 'My go, I think.'}"` : 'Back to your game. Your throw.', true);
     round();
   }
   // one go at the booth, yours or the friend's
@@ -134,7 +136,7 @@
     if (G.duo && G.turn === 0) {
       G.turn = 1; G.left = K.duo; G.score = 0; G.tray = K.trayMax; SAVE.game = G; persist();
       phase = 'swap';
-      say(`${nameOf(G.friend)}: "${S.score} for you! ${pick(['Lovely throwing.', 'So many clowns!', 'What a go!'])}"`, true);
+      say(`${nameOf(G.friend)}: "${S.score} for you. My turn!"`, true);
       after(1.5, round);
     } else endGame();
   }
@@ -160,7 +162,7 @@
     SND.music.rest(true);
     if (kind === 'best') SND.show(); else if (kind === 'duo') SND.fanfare(0.1); else SND.close(0.1);
     const nm = nameOf(G.friend);
-    say(`${nm}: "${kind === 'best' ? 'A new high score! Look at them all cheering!' : kind === 'duo' ? 'What a game! That was so much fun.' : 'So close! That was lovely throwing.'}"`, true);
+    say(kind === 'duo' ? `${nm}: "Good game! That was fun."` : kind === 'best' ? 'A new high score!' : 'All done. So close!', true);
   }
   function burst(W, H) {
     const inks = ['coral', 'butter', 'sky', 'teal'], cols = ['#f4705a', '#ffd166', '#5cb9ea', '#4ecdc4'];
@@ -245,7 +247,7 @@
     if (cancelled || !canThrow()) return;
     const shot = shotFrom(d);
     if (shot) throwBall(shot);
-    else if (d.back > SWING.dead) say(`${nameOf(G.friend)}: "Now swing forward!"`, true);
+    else if (d.back > SWING.dead) say('Now swing forward!', true);
   }
   const lift = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -296,17 +298,16 @@
         SND.squeak(ev.id, ev.lit);
         pops.push({ x: ev.x, y: ev.y, text: '+' + ev.pts, t: 0, life: POP.life, big: ev.lit, ink: ev.lit ? 'butter' : 'coral' });
         pops.push({ star: true, row: ev.row, x: ev.bx, y: ev.by, t: 0, life: 0.26 });
-        if (ev.lit) say(you ? `${nm}: "${pick(['A lit-up one! Triple points!', 'Ooh, the shiny one!', 'Right on the lights!'])}"` : `${nm}: "A lit-up one! Lucky me!"`);
-        else if (S.hits === 1 && you) say(`${nm}: "Bonk! Over it goes."`, true);
+        if (ev.lit) say(you ? 'A lit-up clown: triple points.' : `${nm}: "A lit-up one! Lucky me!"`);
       } else if (ev.t === 'clear') {
         SND.clear(); pops.push({ x: ev.x, y: ev.y, text: 'Whole shelf! +' + ev.pts, t: 0, life: 1.5, big: true, ink: 'teal' });
-        say(`${nm}: "${you ? 'A whole shelf at once! Bonus!' : 'The whole shelf! Did you see?'}"`, true);
+        if (!you) say(`${nm}: "The whole shelf! Did you see?"`, true);
       } else if (ev.t === 'miss') SND.bonk(ev.kind);
       else if (ev.t === 'serve') { SND.serve(); if (S.tray === 1) hand.x = 284; }
       else if (ev.t === 'pop') SND.pop(ev.id);
-      else if (ev.t === 'lit') { SND.lit(); if (you && !SAVE.sawLit) { SAVE.sawLit = true; say(`${nm}: "See the lights? That clown is worth triple for a moment!"`, true); } }
+      else if (ev.t === 'lit') { SND.lit(); if (you && !SAVE.sawLit) { SAVE.sawLit = true; say('See the lights? That clown is worth triple for a moment.', true); } }
       else if (ev.t === 'sec') { if (ev.left <= 5) SND.tick(); keep(); }
-      else if (ev.t === 'time') { SND.bell(); keep(); say(`${nm}: "${ev.tray > 0 ? (you ? 'Time! Throw your last balls.' : 'Time! Just my last ones.') : 'Time!'}"`, true); }
+      else if (ev.t === 'time') { SND.bell(); keep(); say(you ? (ev.tray > 0 ? 'Time! Throw your last balls.' : 'Time!') : `${nm}: "${ev.tray > 0 ? 'Time! Just my last ones.' : 'Time!'}"`, true); }
       else if (ev.t === 'over') roundDone();
     }
     S.ev.length = 0;
