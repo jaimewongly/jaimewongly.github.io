@@ -637,7 +637,8 @@
   addEventListener("resize", winOverBoard);
 
   function showWin(ms, isBest, prevBest) {
-    $('winArt').innerHTML = Art.pom('tada');
+    // the card shows the game's own piece, a glowing star (friends stay off the win cards: Jaime, 2026-12-27)
+    $('winArt').innerHTML = `<svg viewBox="-0.62 -0.72 1.24 1.46" aria-hidden="true">${Art.star('joy', { r: 0.56, sw: 0.045 })}</svg>`;
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · Endless ${S.endlessDone[sizeDiff()] || 0} · ${fmt(ms)}`;
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time at this size!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false; winOverBoard();

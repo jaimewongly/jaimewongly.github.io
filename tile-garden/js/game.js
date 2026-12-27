@@ -343,7 +343,9 @@
   }
   function winCard(isBest, prev) {
     if (G.owed) { delete G.owed; save(); }
-    $("win-hazel").innerHTML = A.hazel("cheer", { happy: true });
+    // the game's own piece, a matched pair of tiles from this board's set (friends stay off the win cards: Jaime, 2026-12-27)
+    const pair = A.tile(S.set, S.look, 0);
+    $("win-hazel").innerHTML = `<svg viewBox="-10 -8 110 80" aria-hidden="true"><g transform="translate(4 8) rotate(-9 23 29)">${pair}</g><g transform="translate(46 4) rotate(8 23 29)">${pair}</g></svg>`;
     $("win-title").textContent = "The garden bloomed!";
     $("win-what").textContent = D.LAYOUTS[G.layout].name;
     $("win-time").textContent = fmt(G.elapsed);

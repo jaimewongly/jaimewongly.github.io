@@ -70,6 +70,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .ovc p { margin: 6px 0 10px; font-size: 16px; color: var(--soft); line-height: 1.35; }
 .ovMascot { width: 86px; height: 98px; margin: 0 auto; }
 .ovMascot.up { width: 110px; height: 124px; margin: -78px auto 0; animation: hop 1s ease .2s both; }
+.ovMascot.pair { width: 118px; height: 64px; margin: 0 auto 4px; animation: hop 1s ease .2s both; }
 @keyframes hop { 0% { transform: translateY(40px) scale(.6); opacity: 0; } 50% { transform: translateY(-14px) scale(1.04); opacity: 1; } 75% { transform: translateY(3px); } 100% { transform: none; } }
 .ovMascot.spin svg { animation: wob 1s ease-in-out infinite; }
 @keyframes wob { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
@@ -105,7 +106,7 @@ body:has(.win.admiring:not([hidden])) #play.snug.won .corner { visibility: visib
 @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 .hang { animation: hang .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes hang { 0% { transform: translateY(160px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ovMascot.up, .hang, .sway { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ovMascot.up, .ovMascot.pair, .hang, .sway { animation: none; } }
 /* the win surprise, the big wash (made in js/wash.js): over the win screen, never catching taps; it steps aside for Admire it */
 .wash { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; overflow: hidden; }
 .win.admiring .wash { display: none; }

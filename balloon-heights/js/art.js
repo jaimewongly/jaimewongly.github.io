@@ -137,8 +137,11 @@ window.ART = (() => {
   // The little balloon on the title plate (it bobs), in the host's colour (Jaime, 2026-12-22: tidier when they match).
   function mascot() { return `<svg viewBox="6 0 28 38" aria-hidden="true"><g class="m-bal">${balloonShape(1, HOST.h, "", 2.2)}</g></svg>`; }
 
-  // the win card: Snowball in his balloon
-  function win() { return host(); }
+  // the win card: three balloons of the puzzle's own colours, the yellow one flying highest (friends stay off the win cards: Jaime, 2026-12-27)
+  function win() {
+    return `<svg viewBox="4 0 64 52" aria-hidden="true"><g transform="translate(0 11)">${balloonShape(2, 5, "")}</g>` +
+      `<g transform="translate(32 13)">${balloonShape(2, 4, "")}</g><g transform="translate(16 0)">${balloonShape(2, HOST.h, "")}</g></svg>`;
+  }
 
   // a flat cloud for the sky behind
   function cloud(w) {

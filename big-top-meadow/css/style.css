@@ -202,7 +202,7 @@ button { font: inherit; color: inherit; }
   mask: radial-gradient(circle 12px at 0 62%, #0000 98%, #000) left/51% 100% no-repeat, radial-gradient(circle 12px at 100% 62%, #0000 98%, #000) right/51% 100% no-repeat;
   animation: card-in .35s ease-out; }
 @keyframes card-in { from { transform: translateY(16px) scale(.94); opacity: 0; } }
-.win-bear { width: 86px; height: 110px; margin: -6px auto 0; }
+.win-bear { width: 92px; height: 92px; margin: -2px auto 2px; }
 .win-bear svg { width: 100%; height: 100%; }
 .wincard .big { font-size: 36px; font-weight: 700; color: var(--title); line-height: 1.05; }
 .wincard .sub { font-size: 15px; color: var(--soft); }
@@ -250,7 +250,7 @@ button { font: inherit; color: inherit; }
   .hint { font-size: 17px; }
   .pip { width: 66px; height: 76px; }
   .wincard { width: 350px; padding: 18px 20px; }
-  .win-bear { width: 104px; height: 132px; }
+  .win-bear { width: 110px; height: 110px; }
   .wincard .big { font-size: 43px; }
   .wincard .sub { font-size: 17px; }
   .wtime { font-size: 29px; }

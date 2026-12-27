@@ -383,7 +383,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 
 /* win */
 .win { text-align: center; }
-.win-owl { width: 140px; height: 140px; margin: -4px auto 0; }
+.win-owl { width: 104px; height: 104px; margin: 0 auto 4px; }
 .win-owl .owl { animation: hop 0.9s ease-in-out 2; }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
 .win-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }

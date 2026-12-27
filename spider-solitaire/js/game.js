@@ -549,7 +549,9 @@
   addEventListener("resize", winOverBoard);
 
   function showWin(score, t, isBest) {
-    $('winArt').innerHTML = Art.lacey('tada');
+    // the game's own piece: a little fan of cards, king to ace (friends stay off the win cards: Jaime, 2026-12-27)
+    const fanCard = (c, a) => `<g transform="rotate(${a} 60 150)">${Art.card(c, deck).replace('<svg ', '<svg x="34" y="22" width="52" height="73" ')}</g>`;
+    $('winArt').innerHTML = `<svg viewBox="0 12 120 92" aria-hidden="true">${fanCard({ suit: 'spades', rank: 13 }, -16)}${fanCard({ suit: 'hearts', rank: 12 }, 0)}${fanCard({ suit: 'spades', rank: 1 }, 16)}</svg>`;
     $('winTitle').textContent = isDaily() ? 'Today’s deal is done!' : 'All eight runs home!';
     $('winInfo').textContent = `${isDaily() ? 'Daily' : DIFF[S.settings.suits][0] + ' · ' + DIFF[S.settings.suits][1]} · score ${score} · ${g.moves} moves${S.settings.timer ? ' · ' + fmt(t) : ''}`;
     const st = stat();

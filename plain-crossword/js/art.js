@@ -177,5 +177,12 @@
     return `<svg class="shelf" viewBox="0 0 ${width} ${SHELF_H}" width="${width}" height="${SHELF_H}" overflow="visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${out.join("")}${extra.join("")}${plank}</svg>`;
   }
 
-  window.ART = { NAME, TAG, host, pageHost, ribbon, wall, badge, tile, ornament, shelf };
+  // the win card: a little filled-in crossword, COZY across and YES down (friends stay off the win cards: Jaime, 2026-12-27)
+  const winArt = () => {
+    const sq = (c, r, ch) => `<g transform="translate(${c * 34} ${r * 34})"><rect x="2" y="2" width="32" height="32" rx="6" fill="#fffaf0" stroke="${OL}" stroke-width="2.5"/>` +
+      `<text x="18" y="26.5" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="20" fill="${OL}">${ch}</text></g>`;
+    return `<svg viewBox="-2 -2 142 108" aria-hidden="true"><g transform="rotate(-4 70 52)">` +
+      [..."COZY"].map((ch, i) => sq(i, 0, ch)).join("") + sq(3, 1, "E") + sq(3, 2, "S") + `</g></svg>`;
+  };
+  window.ART = { NAME, TAG, host, pageHost, ribbon, wall, badge, tile, ornament, shelf, winArt };
 })();

@@ -123,8 +123,8 @@ button:disabled { opacity: .45; cursor: default; }
 /* the win surprise, Luigi the yarn burrito (made in js/burrito.js): along the bottom of the screen, never catching taps */
 .yarnwin { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 11; pointer-events: none; overflow: hidden; }
 .wincard { text-align: center; }
-.winluigi { width: 120px; height: 120px; margin: -6px auto 0; display: block; }
-.winluigi svg { display: block; width: 100%; height: 100%; }
+.winluigi { width: 104px; height: 104px; margin: 0 auto 2px; display: block; }
+.winluigi svg, .winluigi canvas { display: block; width: 100%; height: 100%; }
 .wincard p { margin: 4px 0; font-size: 16px; }
 .winbest { font-weight: 600; color: var(--pink); }
 
@@ -170,7 +170,7 @@ button:disabled { opacity: .45; cursor: default; }
   .hint { font-size: 15.5px; }
   .dialog h2 { font-size: 28px; }
   .wincard { width: min(470px, 100%); }
-  .winluigi { width: 140px; height: 140px; }
+  .winluigi { width: 124px; height: 124px; }
   .wincard p { font-size: 18.5px; }
   .tools { gap: 10px; }
 }
