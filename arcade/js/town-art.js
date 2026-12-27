@@ -13,6 +13,9 @@ const INK = "#7a4e32", SOFT = "#9a6e50", CREAM = "#fffdf8", WALL = "#fff1dc", CO
 const S = `stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
 const S15 = `stroke="${INK}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"`;
 const g = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+// the town's seasons (js/town-season.js, 2026-12-27): while draw() runs, o.season can swap the scenery trees for the
+// season's own (tree) and mark each building's group (data-b) so the season layer can find it; null otherwise
+let SEASON_HOOK = null;
 
 function star(x, y, r, fill = YEL) {
   const k = r * 0.38;
@@ -363,6 +366,10 @@ function fair2() {
 }
 
 function island2() {
+  if (SEASON_HOOK) return `<g data-b="island" data-v="palm">${island2Art()}</g>`;
+  return island2Art();
+}
+function island2Art() {
   const leaf = (a) => `<path transform="rotate(${a})" d="M0,0 Q10,-10 22,-2 Q10,-2 0,0Z" fill="#7fc79a" ${S15}/>`;
   return `
   <ellipse cx="0" cy="0" rx="34" ry="9" fill="#f6e3b4" ${S}/>
@@ -463,12 +470,16 @@ function sTree(x, y, s = 1, fill) {
   const T = window.HOUSE_TREES;
   if (!T) return tree(x, y, s, fill);
   const r = lookAt(x, y), kind = r < .46 ? "oak" : r < .6 ? "apple" : r < .74 ? "blossom" : r < .87 ? "birch" : "poplar";
-  return `<ellipse cx="${x}" cy="${y}" rx="${(11 * s).toFixed(1)}" ry="${(3 * s).toFixed(1)}" fill="${GRASS2}"/>${T.svg(kind, x, y, +(s * .72).toFixed(3), lookAt(y, x), { simple: true, line: +(2 / (s * .72)).toFixed(2) })}`;
+  const k = +(s * .72).toFixed(3), opts = { simple: true, line: +(2 / (s * .72)).toFixed(2) };
+  const own = SEASON_HOOK && SEASON_HOOK.tree ? SEASON_HOOK.tree(kind, x, y, k, lookAt(y, x), opts) : "";
+  return `<ellipse cx="${x}" cy="${y}" rx="${(11 * s).toFixed(1)}" ry="${(3 * s).toFixed(1)}" fill="${GRASS2}"/>${own || T.svg(kind, x, y, k, lookAt(y, x), opts)}`;
 }
 function sPine(x, y, s = 1) {
   const T = window.HOUSE_TREES;
   if (!T) return pine(x, y, s);
-  return `<ellipse cx="${x}" cy="${y}" rx="${(8 * s).toFixed(1)}" ry="${(2.4 * s).toFixed(1)}" fill="${GRASS2}"/>${T.svg("pine", x, y, +(s * .7).toFixed(3), lookAt(y, x), { simple: true, line: +(2 / (s * .7)).toFixed(2) })}`;
+  const k = +(s * .7).toFixed(3), opts = { simple: true, line: +(2 / (s * .7)).toFixed(2) };
+  const own = SEASON_HOOK && SEASON_HOOK.tree ? SEASON_HOOK.tree("pine", x, y, k, lookAt(y, x), opts) : "";
+  return `<ellipse cx="${x}" cy="${y}" rx="${(8 * s).toFixed(1)}" ry="${(2.4 * s).toFixed(1)}" fill="${GRASS2}"/>${own || T.svg("pine", x, y, k, lookAt(y, x), opts)}`;
 }
 // grass tufts (soft blade shapes, never dots) scattered from a seed over the lawn, with a lighter blade on the
 // sunny side; drawn right after the grass so roads, the beach and every building sit on top of them
@@ -2807,10 +2818,14 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     const L = layoutOf(layout), pick = o.pick || {}, counts = o.counts || {}, fr = o.friends || [], K = L.K;
     // o.museum: true / false to force it (tests); left out, museumOn() decides (the app, or the localhost test switch)
     const mus = (o.museum != null ? o.museum : museumOn()) && L.museum ? L.museum : null;
-    const M = mus ? { ...mus, art: g(mus.pos[0], mus.pos[1], mus.pos[2] * K, museumSand(mus.shore) + version("museum", pick.museum).draw()) } : null;
+    SEASON_HOOK = o.season || null;
+    try {
+    const mark = (id, vid, inner) => (SEASON_HOOK ? `<g data-b="${id}" data-v="${esc(vid)}">${inner}</g>` : inner);
+    const mv0 = version("museum", pick.museum);
+    const M = mus ? { ...mus, art: g(mus.pos[0], mus.pos[1], mus.pos[2] * K, museumSand(mus.shore) + mark("museum", mv0.id, mv0.draw())) } : null;
     // the Speedway (website only for now): o.speedway true / false forces it (tests); o.speedNew: its sign wears "New!"
     const sp = (o.speedway != null ? o.speedway : speedwayOn()) && L.speedway ? L.speedway : null;
-    const SP = sp ? g(sp.pos[0], sp.pos[1], sp.pos[2] * K, speedDraw(pick, { move: !o.still })) : "";
+    const SP = sp ? g(sp.pos[0], sp.pos[1], sp.pos[2] * K, mark("speedway", version("speedway", pick.speedway).id, speedDraw(pick, { move: !o.still }))) : "";
     const feet = [L.friends.clock, mus && mus.friend ? mus.friend : L.friends.island, perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
     const friend = (i) => {
       const f = fr[i]; if (!f) return "";
@@ -2819,7 +2834,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       const inner = f.svg ? f.svg.replace(/^\s*<svg/, `<svg ${box} preserveAspectRatio="xMidYMax meet"`) : `<image href="${esc(f.img)}" ${box} preserveAspectRatio="xMidYMax meet"/>`;
       return `<g class="friend" data-friend="${esc(f.id)}" filter="url(#twInk)">${inner}</g>`;
     };
-    const B = (id) => { if (o.hide === id) return ""; const b = placed(L, id, pick[id]); return g(b.x, b.y, b.k, b.v.draw({ perched: id === "castle" && !!fr[2] })); };
+    const B = (id) => { if (o.hide === id) return ""; const b = placed(L, id, pick[id]); return g(b.x, b.y, b.k, mark(id, b.v.id, b.v.draw({ perched: id === "castle" && !!fr[2] }))); };
     const signs = ORDER.map((id) => o.hide === id ? "" : signAt(L, id, id === "clock" ? null : (counts[id] || 0), o.on === id)).join("");
     let vb = L.viewBox;
     return `<svg class="town-map" viewBox="${vb}" preserveAspectRatio="${L.aspect || "xMinYMin slice"}" font-family='${FONT}' role="img" aria-label="The arcade town">
@@ -2835,6 +2850,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${sp ? `<g class="lb" transform="translate(${sp.sign[0]} ${sp.sign[1]}) scale(${K})">${sign(SPEEDWAY, null, false)}${o.speedNew ? newTag(signSize(SPEEDWAY, null).w / 2 + 6, -5) : ""}</g>` : ""}
   ${trainOn(L, o)}
   </svg>`;
+    } finally { SEASON_HOOK = null; }
   }
   // tap areas for a layout, in the same coordinates as draw()
   const taps = (layout, pick = {}, counts = {}) => { const L = layoutOf(layout); const out = {}; ORDER.forEach((id) => { out[id] = tapOf(L, id, pick[id], counts[id]); }); return out; };

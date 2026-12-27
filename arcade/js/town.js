@@ -236,7 +236,9 @@
     if (isWide) { const sx = Math.min(VW() / 1100, ($("map").clientHeight || VH() - 76) / 622), vw = VW() / sx; trainRange = [550 - vw / 2 - 40, 550 + vw / 2 + 110]; }
     else if (mid || shrink) { const m = $("map"), vw = mid ? Math.min(1150, PH * (m.clientWidth || VW()) / (m.clientHeight || PH)) : VW() / s; trainRange = [195 - vw / 2 - 40, 195 + vw / 2 + 110]; }
     else trainRange = [-40, 500];
-    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), ink: INK_TEST, on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange, speedNew: !played(SPEED) });
+    // the seasons and the time of day, from this device's own date and clock (js/town-season.js)
+    const SEASON = window.TOWN_SEASON || null;
+    let svg = T.draw(layout, { pick, counts: counts(), friends: friends(), ink: INK_TEST, on: isWide ? open : null, hide: lit, spread: mid || shrink, trainRange, speedNew: !played(SPEED), season: SEASON ? SEASON.hooks : null });
     let vb = L.viewBox, aspect = L.aspect || "xMinYMin slice";
     if (shrink) {
       const vw = VW() / s;
@@ -251,6 +253,7 @@
     view = { layout, vb, aspect };
     $("map").innerHTML = svg.replace(/<\/svg>\s*$/, tapLayer(layout) + "</svg>");
     motion($("map").querySelector("svg"));
+    if (SEASON) try { SEASON.apply($("map").querySelector("svg"), layout); } catch (e) { console.warn("town: the season's look failed", e); }
     drawSpot();
   }
 

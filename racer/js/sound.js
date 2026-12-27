@@ -4,6 +4,11 @@
 window.SND = (() => {
   "use strict";
   let ctx = null, master = null, on = true, noiseBuf = null;
+  // voices: one-shot sounds playing now. A friend's item sound is left out while many are already playing (a busy
+  // pile-up down the road), so a phone never has to build and mix dozens of little sounds at once
+  let voices = 0;
+  const FRIEND_VOICES = 20;
+  const ended = () => { voices = Math.max(0, voices - 1); };
   const VOLUME = 0.0988;
   function outChain(c, input) {
     const comp = c.createDynamicsCompressor();
@@ -16,7 +21,7 @@ window.SND = (() => {
     if (!on) return null;
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-      ctx = new AC();
+      ctx = new AC(); voices = 0;
       const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5200;
       master = ctx.createGain(); master.gain.value = VOLUME; master.connect(lp); outChain(ctx, lp);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -48,7 +53,7 @@ window.SND = (() => {
     if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
     const v = o.vol == null ? 0.5 : o.vol;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.att || 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g).connect(master); osc.start(t); osc.stop(t + dur + 0.05);
+    osc.connect(g).connect(master); osc.start(t); osc.stop(t + dur + 0.05); voices++; osc.onended = ended;
   }
   function noise(dur, o) {
     o = o || {}; const c = ensure(); if (!c) return;
@@ -57,7 +62,7 @@ window.SND = (() => {
     if (o.fto) f.frequency.exponentialRampToValueAtTime(o.fto, t + dur);
     const v = o.vol == null ? 0.4 : o.vol;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.att || 0.02)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+    s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05); voices++; s.onended = ended;
   }
 
   // the engine: a soft putt-putt whose pitch follows the speed, kept quiet so it never drones
@@ -268,5 +273,10 @@ window.SND = (() => {
       tone(300, 0.3, { to: 700, vol: 0.18 * q, type: "sine", at: 0.05 }); },
     confettiHit() { noise(0.6, { f: 3800, fto: 2000, q: 0.8, vol: 0.09, att: 0.02 }); for (let i = 0; i < 8; i++) noise(0.03, { f: 3500 + Math.random() * 2500, q: 2, vol: 0.05, att: 0.003, at: Math.random() * 0.6 }); },
   };
+  // a friend's (q under 1) launch, hit or duck sound: whole or not at all, and not at all while many are playing
+  for (const k of ["launch", "hit", "duckBlock"]) {
+    const f = api[k];
+    api[k] = function () { const q = k === "duckBlock" ? arguments[0] : arguments[1]; if (q != null && q < 1 && voices > FRIEND_VOICES) return; return f.apply(api, arguments); };
+  }
   return api;
 })();
