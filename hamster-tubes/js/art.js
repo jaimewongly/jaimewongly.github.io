@@ -1,6 +1,7 @@
 // Hamster Tubes art: every picture in the game is drawn here, so a new look drops in by replacing
 // this one file (and the colour variables at the top of css/style.css).
-// House style: flat fills, one warm-brown outline (#7a4e32), dot eyes, pink cheeks, no gloss.
+// House style: flat fills, one warm-brown outline (#7a4e32), pink cheeks, no gloss. The big hamster has the house
+// tall-oval eye on a cream ring with a small highlight; the tiny ones in the houses keep dot eyes.
 // Outlines are given in screen pixels: `px` is how wide the 40-unit picture shows on screen,
 // so pieces stay 2 px and characters 2.5 px at every board size.
 window.ART = (() => {
@@ -183,7 +184,7 @@ window.ART = (() => {
         (coat.belly ? `<path d="M18 44C20 33 30 27 41 26.5C48 26 53 25 58 22V44Z" fill="${coat.belly}"/>` : "") + (x.band || "") + `</g>` +
       `<path d="${b}" fill="none" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>` +
       (x.mid || "") + ear(39.4, 10.9, 3) +
-      `<g class="ey"><circle cx="46" cy="20.5" r="1.75" fill="${O}"/></g>` + cheek +
+      `<g class="ey"><ellipse cx="46" cy="20.2" rx="2.26" ry="3.67" fill="#fffaf2"/><ellipse cx="46" cy="20.2" rx="1.5" ry="2.93" fill="${O}"/><circle cx="46.55" cy="19.15" r=".5" fill="#fffaf2"/></g>` + cheek +
       `<ellipse cx="53.7" cy="23.6" rx="1.3" ry="1.05" fill="${C.nose}"/>` +
       `<path d="M53.3 26.2q-.8 1.2-1.9.5" fill="none" stroke="${O}" stroke-width="${sf}" stroke-linecap="round"/>` +
       `<ellipse cx="45" cy="38.3" rx="2.6" ry="1.4" fill="#ffc7d2" stroke="${O}" stroke-width="${sf}"/><ellipse cx="15" cy="38.3" rx="2.6" ry="1.4" fill="#ffc7d2" stroke="${O}" stroke-width="${sf}"/>` +

@@ -64,7 +64,8 @@
 
   // ---------- the hamster's bow, in Hamster Tubes' art units (viewBox -1 -2 62 46; it faces right) ----------
   // tie: a bow tie on its front, under the chin; bow: a little bow on its head, just before the ears
-  const BOWAT = { tie: [46.5, 33, -8], bow: [29.5, 9.2, -6] };
+  // (picky run1: the tie sat low on the belly with a wing past the outline) now just under the cheek, a little smaller
+  const BOWAT = { tie: [46.4, 31, -8, .8], bow: [29.5, 9.2, -6] };
   function bowShape(style, c, sf) {
     const s = `stroke="${INK}" stroke-width="${sf}" stroke-linejoin="round" stroke-linecap="round"`;
     if (style === "tie") return `<path d="M0,0 L-6,-3.6 C-7.4,-1.4 -7.4,1.4 -6,3.6 Z M0,0 L6,-3.6 C7.4,-1.4 7.4,1.4 6,3.6 Z" fill="${c}" ${s}/><rect x="-1.8" y="-2" width="3.6" height="4" rx="1.4" fill="${c}" ${s}/>`;
@@ -78,7 +79,8 @@
   function bowArt(style, col, sf = 1.6, k, bk = 1) {
     let at = BOWAT[style]; if (!at) return "";
     if (style === "bow" && k === 3) at = [41.5, 10.4, 14];
-    return `<g transform="translate(${at[0]} ${at[1]}) rotate(${at[2]}) scale(${bk})">${bowShape(style, colourOf(col), +(sf / bk).toFixed(2))}</g>`;
+    const sc = bk * (at[3] || 1);
+    return `<g transform="translate(${at[0]} ${at[1]}) rotate(${at[2]}) scale(${sc})">${bowShape(style, colourOf(col), +(sf / sc).toFixed(2))}</g>`;
   }
   // the whole hamster as an SVG string, its feet at (x, y), w wide. o: its HAMSTERS option. st: { munch, happy, fluffy, bow, col }
   function hamsterArt(o, x, y, w, st = {}) {
