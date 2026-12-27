@@ -597,7 +597,6 @@ window.SCENE = (() => {
       if (sp._seg == null) return true;
       const s = T.segs[sp._seg], P = s.p1.screen, sc = P.scale; if (!sc || s.p1.camera.z <= 0) return true;
       const u = ww / st.W, rw = R.K.roadW, x1 = P.x + u * sp.x * rw, y1 = P.y, O = st.O || "#7a4e32";
-      const hi = (c, f) => st.h - (c && c[3] ? c[3] * Math.sin(Math.PI * f) : 0);
       const cl = clip != null && clip < y1 + 2;
       if (cl) { g.save(); g.beginPath(); g.rect(-4000, -4000, 12000, 4000 + clip); g.clip(); }
       const q = sp._nx;
@@ -735,7 +734,7 @@ window.SCENE = (() => {
         const hw = W * m[0].height / m[0].width, hpx = hw * us; if (hpx < 0.5) continue;
         const im = A.pick(m, W * Math.max(u1, u2) * (st.DPR || 2)), iw = im.width, ih = im.height;
         let fa = mod(wa / W, 1), fw = (tb - ta) * L / W; if (st.flip && sp.x > 0) fa = 1 - fa - fw;
-        if (st.crop) { const [c0, c1] = st.crop; fa = c0 + fa * (c1 - c0); fw *= c1 - c0; }   // (leave out the picture's own side outlines, so no card edges repeat along the wall)
+        if (st.crop) { const c0 = st.crop[0], c1 = st.crop[1]; fa = c0 + fa * (c1 - c0); fw *= c1 - c0; }   // (leave out the picture's own side outlines, so no card edges repeat along the wall)
         const sx0 = Math.max(0, Math.min(iw - 1, fa * iw)), sw = Math.max(0.5, Math.min(iw - sx0, fw * iw));
         const dx = Math.min(xa, xb), dw = Math.abs(xb - xa) + 0.7;
         g.drawImage(im, sx0, 0, sw, ih, dx, ya - hpx * (st.anchor || 1), dw, hpx);

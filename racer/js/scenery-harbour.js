@@ -759,7 +759,9 @@ window.SEASIDE = (() => {
   }
   function cobbles(g, s, x1, y1, w1, x2, y2, w2) {
     const dy = y1 - y2, i = s.i; if (dy < 0.35 || w1 < 6) return;
-    const L = []; if (w1 < 12) return; for (let k = 0; k < 16; k++) { if (hsh(i, k) > 0.85) continue; const sd = hsh(i, k + 40) < 0.5 ? -1 : 1, u = sd * (1.25 + Math.pow(hsh(i, k + 80), 1.2) * 4); if ((sd < 0 ? s.seaL : s.seaR) < 30) continue; L.push([u, hsh(i, k + 120), 0.035 + hsh(i, k + 160) * 0.035]); }
+    if (w1 < 12) return;
+    let L = s._cob;   // (the stones' places never change: worked out once per road piece, not every frame. The heat pass, 2026-12-27)
+    if (!L || s._cobL !== s.seaL || s._cobR !== s.seaR) { L = s._cob = []; s._cobL = s.seaL; s._cobR = s.seaR; for (let k = 0; k < 16; k++) { if (hsh(i, k) > 0.85) continue; const sd = hsh(i, k + 40) < 0.5 ? -1 : 1, u = sd * (1.25 + Math.pow(hsh(i, k + 80), 1.2) * 4); if ((sd < 0 ? s.seaL : s.seaR) < 30) continue; L.push([u, hsh(i, k + 120), 0.035 + hsh(i, k + 160) * 0.035]); } }
     if (!L.length) return;
     g.beginPath(); for (const [u, pc, r] of L) flatH(g, x1, y1, w1, x2, y2, w2, u, pc - 0.08, r * 1.1); g.fillStyle = "rgba(150,100,60,.24)"; g.fill();
     g.beginPath(); for (const [u, pc, r] of L) flatH(g, x1, y1, w1, x2, y2, w2, u, pc, r); g.fillStyle = "#f1e6d2"; g.fill(); if (w1 > 50) { g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = Math.max(0.6, w1 * 0.004); g.stroke(); }

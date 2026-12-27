@@ -1033,8 +1033,8 @@ window.WEST = (() => {
     }
     // drifts of sand in two tones (colour-blocked, so the flats aren't one flat colour)
     if (z !== "town") {
-      const D = [];
-      for (let k = 0; k < 2; k++) { if (hsh(i, k + 60) < 0.5) continue; const sd = hsh(i, k + 61) < 0.5 ? -1 : 1; D.push([sd * (1.6 + hsh(i, k + 62) * 6), hsh(i, k + 63), 0.35 + hsh(i, k + 64) * 0.7]); }
+      let D = s._wD;   // (the drifts' places, once per road piece: the heat pass, 2026-12-27)
+      if (!D) { D = s._wD = []; for (let k = 0; k < 2; k++) { if (hsh(i, k + 60) < 0.5) continue; const sd = hsh(i, k + 61) < 0.5 ? -1 : 1; D.push([sd * (1.6 + hsh(i, k + 62) * 6), hsh(i, k + 63), 0.35 + hsh(i, k + 64) * 0.7]); } }
       if (D.length) {
         g.beginPath(); for (const [u, pc, r] of D) flat(g, x1, y1, w1, x2, y2, w2, u, pc, r, 0.35); g.fillStyle = z === "canyon" ? "#e49e6a" : "#efbd76"; g.fill();
         g.beginPath(); for (const [u, pc, r] of D) flat(g, x1, y1, w1, x2, y2, w2, u - r * 0.2, pc + 0.2, r * 0.6, 0.3); g.fillStyle = z === "canyon" ? "#f2b884" : "#fbdca2"; g.fill();

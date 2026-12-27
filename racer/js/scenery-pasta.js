@@ -823,8 +823,9 @@ window.PASTA = (() => {
   // inside their own piece (as js/scenery-volcano.js), stop short of the sauce river, and are skipped far off.
   // (the patches are gathered by colour and filled once per colour per piece: far cheaper than a fill each)
   const BATCH = new Map();
-  function qpoly(x1, y1, x2, y2, x3, y3, x4, y4, col) { let L = BATCH.get(col); if (!L) BATCH.set(col, (L = [])); L.push(x1, y1, x2, y2, x3, y3, x4, y4); }
-  function flush(g) { for (const [col, L] of BATCH) { if (!L.length) continue; g.fillStyle = col; g.beginPath(); for (let k = 0; k < L.length; k += 8) { g.moveTo(L[k], L[k + 1]); g.lineTo(L[k + 2], L[k + 3]); g.lineTo(L[k + 4], L[k + 5]); g.lineTo(L[k + 6], L[k + 7]); g.closePath(); } g.fill(); L.length = 0; } }
+  const BKEYS = [], BLISTS = [];   // (the same batches in the same order, walked without making entry pairs each frame: the heat pass)
+  function qpoly(x1, y1, x2, y2, x3, y3, x4, y4, col) { let L = BATCH.get(col); if (!L) { BATCH.set(col, (L = [])); BKEYS.push(col); BLISTS.push(L); } L.push(x1, y1, x2, y2, x3, y3, x4, y4); }
+  function flush(g) { for (let b = 0; b < BKEYS.length; b++) { const col = BKEYS[b], L = BLISTS[b]; if (!L.length) continue; g.fillStyle = col; g.beginPath(); for (let k = 0; k < L.length; k += 8) { g.moveTo(L[k], L[k + 1]); g.lineTo(L[k + 2], L[k + 3]); g.lineTo(L[k + 4], L[k + 5]); g.lineTo(L[k + 6], L[k + 7]); g.closePath(); } g.fill(); L.length = 0; } }
   function quad(g, x1, y1, w1, x2, y2, w2, pa, pb, ua, ub, col) {
     const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
     qpoly(xa + ua * wa, ya, xa + ub * wa, ya, xb + ub * wb, yb, xb + ua * wb, yb, col);

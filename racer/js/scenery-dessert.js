@@ -932,13 +932,15 @@ window.DESSERT = (() => {
   // own piece (as js/scenery-volcano.js), stop short of the chocolate river, and are skipped far off.
   // (the patches are gathered by colour and filled once per colour per piece: far cheaper than a fill each)
   const BATCH = new Map();
-  function qpoly(x1, y1, x2, y2, x3, y3, x4, y4, col) { let L = BATCH.get(col); if (!L) BATCH.set(col, (L = [])); L.push(x1, y1, x2, y2, x3, y3, x4, y4); }
-  function flush(g) { for (const [col, L] of BATCH) { if (!L.length) continue; g.fillStyle = col; g.beginPath(); for (let k = 0; k < L.length; k += 8) { g.moveTo(L[k], L[k + 1]); g.lineTo(L[k + 2], L[k + 3]); g.lineTo(L[k + 4], L[k + 5]); g.lineTo(L[k + 6], L[k + 7]); g.closePath(); } g.fill(); L.length = 0; } }
+  const BKEYS = [], BLISTS = [];   // (the same batches in the same order, walked without making entry pairs each frame: the heat pass)
+  function qpoly(x1, y1, x2, y2, x3, y3, x4, y4, col) { let L = BATCH.get(col); if (!L) { BATCH.set(col, (L = [])); BKEYS.push(col); BLISTS.push(L); } L.push(x1, y1, x2, y2, x3, y3, x4, y4); }
+  function flush(g) { for (let b = 0; b < BKEYS.length; b++) { const col = BKEYS[b], L = BLISTS[b]; if (!L.length) continue; g.fillStyle = col; g.beginPath(); for (let k = 0; k < L.length; k += 8) { g.moveTo(L[k], L[k + 1]); g.lineTo(L[k + 2], L[k + 3]); g.lineTo(L[k + 4], L[k + 5]); g.lineTo(L[k + 6], L[k + 7]); g.closePath(); } g.fill(); L.length = 0; } }
   function quad(g, x1, y1, w1, x2, y2, w2, pa, pb, ua, ub, col) {
     const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
     qpoly(xa + ua * wa, ya, xa + ub * wa, ya, xb + ub * wb, yb, xb + ua * wb, yb, col);
   }
   const hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  const sh = (q) => 0.25 + 0.75 * Math.sin(Math.PI * q);
   const FT = {
     pink: { tones: ["#ffd6e4", "#ff9fbf", "#ffe6ee", "#f78fb2", "#ffc0d6", "#fff2f6"], rose: "#ffeef4", roseD: "#f27aa8" },
     custard: { tones: ["#fff0bc", "#f5c766", "#fff7d8", "#efbd58", "#ffe39a"], rose: "#fffaf0", roseD: "#e8b04a" },
@@ -958,7 +960,7 @@ window.DESSERT = (() => {
         const h = hsh(row * 13.1 + k * 7.7 + sd * 3.3), wid = (0.5 + h * 1.1) * (1 + u * 0.16), a = u, b = Math.min(u + wid, uMax);
         u += wid; k++;
         if (hsh(row * 5.3 + k * 2.1 + sd) < 0.36) continue;
-        const ua = sd < 0 ? -b : a, ub = sd < 0 ? -a : b, sh = (q) => 0.25 + 0.75 * Math.sin(Math.PI * q);
+        const ua = sd < 0 ? -b : a, ub = sd < 0 ? -a : b;
         const qa = ri / 3, qb = (ri + 1) / 3, inA = (b - a) * (1 - sh(qa)) * 0.5, inB = (b - a) * (1 - sh(qb)) * 0.5;
         qpoly(x1 + (ua + inA) * w1, y1, x1 + (ub - inA) * w1, y1, x2 + (ub - inB) * w2, y2, x2 + (ua + inB) * w2, y2, P.tones[(h * 97 | 0) % P.tones.length]);
         if (dy < 1.3) continue;
