@@ -52,7 +52,7 @@ window.KIT_ART = (() => {
       const im = new Image(), done = () => { busy--; landed(w); pump(); };
       im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; done(); };
       im.onerror = done;
-      im.src = 'img/' + src + '?v=tg63';
+      im.src = 'img/' + src + '?v=tg65';
     }
   }
   function loadSet(w, first) {
@@ -158,6 +158,28 @@ window.KIT_ART = (() => {
       if (G(T).slope && G(T).slope(ctx, s, px, T, API)) continue;
       if (T.id === 'choc' && has(T, 'ribbon')) { ribbon(ctx, s, T); continue; }
       ctx.fillStyle = T.slope; ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 10); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // the brave-line crossings: a pair of chopsticks, a narrow cobbled path, a snowy log (flat, one brown outline)
+  function plainBridge(ctx, br, px) {
+    const long = br.h > br.w, L = long ? br.h : br.w, Wd = long ? br.w : br.h;
+    ctx.save(); ctx.translate(br.x + br.w / 2, br.y + br.h / 2); if (long) ctx.rotate(Math.PI / 2);
+    ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (br.sticks) {
+      for (const y of [-Wd * 0.22, Wd * 0.22]) {
+        ctx.beginPath(); ctx.moveTo(-L / 2 - 4, y - 3.5); ctx.lineTo(L / 2 + 4, y - 2); ctx.lineTo(L / 2 + 4, y + 2); ctx.lineTo(-L / 2 - 4, y + 3.5); ctx.closePath();
+        ctx.fillStyle = '#e2b77c'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.rect(-L / 2 - 4, y - 3.5, 14, 7); ctx.fillStyle = '#c9573f'; ctx.fill(); ctx.stroke();
+      }
+    } else if (br.cobble) {
+      ctx.beginPath(); ctx.roundRect(-L / 2, -Wd / 2, L, Wd, 6); ctx.fillStyle = 'rgba(122,78,50,.18)'; ctx.fill();
+      const n = Math.max(2, Math.round(L / 18));
+      for (let i = 0; i < n; i++) { const x = -L / 2 + (i + 0.5) * (L / n); ctx.beginPath(); ctx.ellipse(x, (i % 2 ? 1 : -1) * Wd * 0.1, L / n * 0.48, Wd * 0.42, 0, 0, Math.PI * 2); ctx.fillStyle = i % 2 ? '#cfc6b8' : '#bdb3a4'; ctx.fill(); ctx.stroke(); }
+    } else {
+      ctx.beginPath(); ctx.roundRect(-L / 2, -Wd / 2, L, Wd, Wd / 2); ctx.fillStyle = '#9a6a45'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-L / 2 + 4, -Wd / 2 + 2, L - 8, Wd * 0.38, Wd * 0.19); ctx.fillStyle = '#fbfdff'; ctx.fill();
+      for (const x of [-L / 2 + Wd / 2, L / 2 - Wd / 2]) { ctx.beginPath(); ctx.ellipse(x, 0, Wd * 0.3, Wd * 0.46, 0, 0, Math.PI * 2); ctx.fillStyle = '#d9a874'; ctx.fill(); ctx.stroke(); }
     }
     ctx.restore();
   }
@@ -375,6 +397,7 @@ window.KIT_ART = (() => {
     }
     for (const br of h.bridges || []) {   // a leaf laid across a gap
       if (br.period) continue;   // drawbridges move: drawn live
+      if (br.sticks || br.cobble || br.log) { plainBridge(ctx, br, px); continue; }   // chopsticks, a stone path, a frozen log (golf rework)
       if (!sp(ctx, T, T.bridge || 'leaf-bridge', br.x + br.w / 2, br.y + br.h / 2, Math.max(br.w, br.h) / 112, br.h > br.w ? Math.PI / 2 : 0, Math.min(br.w, br.h) / 52)) {
         ctx.beginPath(); ctx.roundRect(br.x, br.y, br.w, br.h, 12); ctx.fillStyle = '#7cc46a'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
       }
@@ -491,7 +514,15 @@ window.KIT_ART = (() => {
     const h = S.h, t = S.t; S0 = S; S0T = T;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const s of h.slopes) {
-      if (T.id === 'choc' && has(T, 'ribbon')) continue;   // the ribbon's own arrows show the push
+      if (T.id === 'choc' && has(T, 'ribbon')) {   // the ribbon's arrows: cream chevrons sliding the way it pushes, brighter as it catches the ball
+        const ang = Math.atan2(s.ay, s.ax), o = reduced ? 0 : (t * 42) % 30, k = s.hitT != null ? Math.max(0, 1 - (t - s.hitT) / 0.8) : 0;
+        ctx.save(); ctx.beginPath(); ctx.rect(s.x, s.y, s.w, s.h); ctx.clip();
+        ctx.strokeStyle = `rgba(255,246,228,${0.55 + 0.4 * k})`; ctx.lineWidth = px(3 + 1.5 * k);
+        const cx = s.x + s.w / 2, cy = s.y + s.h / 2, R = Math.hypot(s.w, s.h) / 2 + 30;
+        ctx.translate(cx, cy); ctx.rotate(ang);
+        for (let gx = -R + o; gx < R; gx += 30) { ctx.beginPath(); ctx.moveTo(gx - 5, -8); ctx.lineTo(gx + 3, 0); ctx.lineTo(gx - 5, 8); ctx.stroke(); }
+        ctx.restore(); continue;
+      }
       if (has(T, 'wave')) {   // the harbour's wave chevrons drift the way the water pushes
         const ang = Math.atan2(s.ay, s.ax), o = reduced ? 0 : (t * 16) % 48;
         ctx.save(); ctx.beginPath(); ctx.rect(s.x, s.y, s.w, s.h); ctx.clip();   // square ends, so the shallows meet the rails
@@ -536,6 +567,17 @@ window.KIT_ART = (() => {
     }
     for (const tl of h.tiles) if (tl.glow) { ctx.beginPath(); ctx.roundRect(tl.x, tl.y, tl.w, tl.h, 5); ctx.fillStyle = 'rgba(255,250,220,' + (0.55 * tl.glow) + ')'; ctx.fill(); tl.glow = Math.max(0, tl.glow - 0.025); }
     for (const m of h.movers) if (m.type === 'platform') platform(ctx, m, P().platAt(m, t), T, px);
+    // signals: green while the train is in front of them, so you know when to putt
+    for (const sg of (h.decor && h.decor.signals) || []) {
+      const m = h.movers[sg.m], p = m && P().platAt(m, t), go = p && Math.abs(p.x - sg.at) < m.w / 2 - 14;
+      if (!sp(ctx, T, go ? 'signal-go' : 'signal-stop', sg.x, sg.y, 0.8)) { circ(ctx, sg.x, sg.y - 30, 6); ctx.fillStyle = go ? '#9bd583' : '#e8694f'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }
+    }
+    if (T.id === 'space') for (const w of h.wells) if (!w.crater && w.g > 0) {   // gravity rings turn slowly round each planet
+      ctx.save(); ctx.globalAlpha = 0.8; sp(ctx, T, 'gravity-ring', w.x, w.y, w.r / 78, reduced ? 0 : t * 0.12); ctx.restore();
+    }
+    if (T.look && T.look.live) T.look.live(ctx, S, px, reduced, T, LOOK);
+    for (const c of h.bumpers) if (!c.hide) bumper(ctx, c, t, T, px, reduced);   // hide: a prop's own solid body (the teapot), drawn as the prop
+    // the caddie is drawn after the bumpers, so a pine or lantern beside the cup never stands in front of them
     const near = Math.hypot(S.ball.x - h.cup[0], S.ball.y - h.cup[1]) < 70 && S.phase === 'roll';
     const hop = S.flagHop ? Math.abs(Math.sin((1 - S.flagHop) * Math.PI * 6)) * 7 * S.flagHop : 0;
     ctx.globalAlpha = near ? 0.35 : 1;
@@ -556,16 +598,6 @@ window.KIT_ART = (() => {
       sp(ctx, T, cheer ? 'cad-cheer' : 'cad-flag', h.cup[0] + sd * 30, h.cup[1] + 13 - bob - hop, 0.22 * (sd === side ? 1 : -1), 0, 0.22);
     }
     ctx.globalAlpha = 1;
-    // signals: green while the train is in front of them, so you know when to putt
-    for (const sg of (h.decor && h.decor.signals) || []) {
-      const m = h.movers[sg.m], p = m && P().platAt(m, t), go = p && Math.abs(p.x - sg.at) < m.w / 2 - 14;
-      if (!sp(ctx, T, go ? 'signal-go' : 'signal-stop', sg.x, sg.y, 0.8)) { circ(ctx, sg.x, sg.y - 30, 6); ctx.fillStyle = go ? '#9bd583' : '#e8694f'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke(); }
-    }
-    if (T.id === 'space') for (const w of h.wells) if (!w.crater && w.g > 0) {   // gravity rings turn slowly round each planet
-      ctx.save(); ctx.globalAlpha = 0.8; sp(ctx, T, 'gravity-ring', w.x, w.y, w.r / 78, reduced ? 0 : t * 0.12); ctx.restore();
-    }
-    if (T.look && T.look.live) T.look.live(ctx, S, px, reduced, T, LOOK);
-    for (const c of h.bumpers) bumper(ctx, c, t, T, px, reduced);
     for (const m of h.movers) if (m.type !== 'platform') mover(ctx, m, t, T, px, reduced);
     if (T.look && T.look.over) T.look.over(ctx, S, px, reduced, T, LOOK);
     if (h.decor && h.decor.beam) beam(ctx, h.decor.beam, t, reduced);
@@ -733,12 +765,15 @@ window.KIT_ART = (() => {
       if (m.kind === 'cloud' || m.kind === 'banner') { ctx.beginPath(); ctx.moveTo(m.ax, m.ay); ctx.lineTo(m.bx, m.by); ctx.setLineDash([2, 9]); ctx.strokeStyle = T.plank; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); }
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
       if (m.kind === 'train') train(ctx, L, r, T, px);
-      else if (m.kind === 'caterpillar' && has(T, 'caterpillar')) {
+      else if (m.kind === 'caterpillar') {
+        // a caterpillar laid out right-to-left would be turned over by the rotate: turn it back so its feet stay down
+        const up = Math.cos(p.a) < -0.01 ? -1 : 1; if (up < 0) ctx.rotate(Math.PI);
         const dir = Math.sign(p.vx * Math.cos(p.a) + p.vy * Math.sin(p.a)) || m.dir || 1; m.dir = dir;
-        const bunch = (m.hitT != null && t - m.hitT < 0.4) || (!reduced && Math.hypot(p.vx, p.vy) > 0.5 && Math.floor(t * 1.6) % 2 === 1);
-        ctx.scale(dir, 1); sp(ctx, T, bunch ? 'caterpillar-bunch' : 'caterpillar', 0, 0, (L + 2 * r) / 66);
+        if (has(T, 'caterpillar')) {
+          const bunch = (m.hitT != null && t - m.hitT < 0.4) || (!reduced && Math.hypot(p.vx, p.vy) > 0.5 && Math.floor(t * 1.6) % 2 === 1);
+          ctx.scale(dir * up, 1); sp(ctx, T, bunch ? 'caterpillar-bunch' : 'caterpillar', 0, 0, (L + 2 * r) / 66);
+        } else caterpillar(ctx, L, r, px, t, reduced, dir * up);
       }
-      else if (m.kind === 'caterpillar') caterpillar(ctx, L, r, px, t, reduced, Math.sign(p.vx * Math.cos(p.a) + p.vy * Math.sin(p.a)) || 1);
       else if (m.kind === 'pin') {   // a rolling pin rolling to and fro: swap two frames as it travels
         const fr = Math.floor(Math.hypot(p.x - m.ax, p.y - m.ay) / 7) % 2 ? 'rolling-pin-roll' : 'rolling-pin';
         if (!sp(ctx, T, has(T, fr) ? fr : 'rolling-pin', 0, 0, (L + 2 * r + 10) / 132)) {

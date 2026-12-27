@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, pad } = window.TG_SHAPES;
   const saucer = (x, y, r = 46) => ({ x, y, r, g: 150 });
   const susan = (x, y, spin = 0.8, r = 56) => ({ type: 'platform', r, x, y, spin });
   const mac = (x, y, flavor = 'mint') => ({ x, y, r: 14, kind: 'macaron', flavor });
@@ -14,6 +14,9 @@
   const doily = (x, y, s = 1) => ({ k: 'doily', x, y, s });
   // the teapot points its spout at the cup (from the left, or flipped from the right)
   const pot = (x, y, flip) => ({ k: 'teapot', x, y, s: 0.8, flip });
+  // the teapot is solid: a firm body where the glow-up draws it (set back from the cup, a little smaller), so the
+  // ball clinks off it instead of rolling through (Jaime, 2026-12-27)
+  const potBody = (x, y, flip) => ({ x: x + (flip ? 22 : -24) + (flip ? -1 : 1) * 24, y: y + 9, r: 19, kind: 'teapot', feel: 'firm', hide: true });
 
   W.tea = {
     id: 'tea', name: 'Tea party', tag: 'round the saucers', caddie: 'jingles', sign: 'tea', header: 'img/tea/tea-header.svg',
@@ -21,12 +24,12 @@
     ace: 'A hole in one! Tea for two!', finish: 'Finish the tea party', sinkVoice: 'clink', rail: 'cushion',
     cheers: ['Hooray!', 'Splendid putt!', 'Into the teacup!', 'Clink! Lovely putt.', 'What a treat!'],
     confetti: ['dot', 'star', 'dot', 'leaf'],
-    sounds: { macaron: 'squish', teacup: 'clink', cakeStand: 'bonk' }, amb: 'tea',
+    sounds: { macaron: 'squish', teacup: 'clink', cakeStand: 'bonk', teapot: 'clink' }, amb: 'tea',
     holes: [
       { name: 'Tablecloth', par: 2, tee: [180, 530], cup: [180, 108],
         tip: 'Macarons are soft. Putt between them!',
         course: rect(74, 56, 286, 574),
-        bumpers: [mac(206, 320, 'lemon'), mac(120, 230, 'berry'), mac(240, 196)],
+        bumpers: [mac(206, 320, 'lemon'), mac(120, 230, 'berry'), mac(240, 196), potBody(110, 112)],
         decor: { props: [pot(110, 112), doily(206, 320, 0.7)] } },
 
       { name: 'The Saucer', par: 2, tee: [180, 532], cup: [180, 104],
@@ -72,7 +75,7 @@
         tip: 'Cake stands and sugar stacks! Bank your way up the table.',
         course: rect(50, 56, 310, 582),
         sugar: [stack(120, 430), stack(240, 330), stack(120, 220)],
-        bumpers: [stand(250, 470), stand(100, 320), cup(250, 190), mac(180, 260, 'lemon')],
+        bumpers: [stand(250, 470), stand(100, 320), cup(250, 190), mac(180, 260, 'lemon'), potBody(270, 108, true)],
         decor: { props: [pot(270, 108, true)] } },
 
       { name: 'The Tea Party', par: 4, tee: [96, 550], cup: [264, 104],
@@ -80,9 +83,10 @@
         course: rect(44, 56, 316, 584),
         wells: [saucer(110, 420, 44)],
         movers: [susan(220, 300, -0.75, 58)],
+        boosts: [pad(84, 188, -0.45, 220)],
         sugar: [cube(130, 220), cube(155, 220), cube(180, 220), cube(205, 220), cube(230, 220), cube(255, 220), cube(280, 220), cube(305, 220), stack(280, 450)],
-        bumpers: [cup(200, 150), mac(150, 330, 'berry'), stand(80, 130)],
-        decor: { props: [pot(196, 110)] } },
+        bumpers: [cup(200, 150), mac(150, 330, 'berry'), stand(80, 130), potBody(168, 96)],
+        decor: { props: [pot(168, 96)] } },
     ],
   };
 })();

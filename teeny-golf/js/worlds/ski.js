@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, ramp, turn } = window.TG_SHAPES;
   const PI = Math.PI, TAU = PI * 2, OUT = '#7a4e32';
 
   // ---- pieces ----
@@ -113,8 +113,11 @@
       draw(ctx, Wd, H, t, st) {
         c0 = ctx;
         const s = Math.min(Wd / 360, 1.5), L = window.KIT_ART.LOOK, px = (v) => v;
-        // the lodge behind, its windows lighting up warm at the end
-        const lit = t > LIT, ly = H * 0.5;
+        // the lodge behind, its windows lighting up warm at the end; its snow mound sits on the snowfield in front
+        const lit = t > LIT, ly = H * 0.5, g0 = ly - 14 * s;
+        ctx.beginPath(); ctx.moveTo(-4, g0 + 10 * s);
+        for (let k = 0; k < 4; k++) { const x0 = (Wd + 8) * (k / 4) - 4, x1 = (Wd + 8) * ((k + 1) / 4) - 4; ctx.quadraticCurveTo((x0 + x1) / 2, g0 + (k % 2 ? 18 : -8) * s, x1, g0 + 10 * s); }
+        ctx.lineTo(Wd + 4, H + 4); ctx.lineTo(-4, H + 4); ctx.closePath(); ctx.fillStyle = '#f7fafc'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
         if (!spr(lit ? 'lodge-lit' : 'lodge', Wd / 2, ly, 1.25 * s)) {
           const w = 240 * 1.25 * s, h = 180 * 1.25 * s;
           L.rrect(ctx, Wd / 2 - w / 2, ly - h * 0.62, w, h * 0.62, 6, '#a07450', px);
@@ -122,8 +125,12 @@
           for (const x of [-0.28, 0, 0.28]) L.rrect(ctx, Wd / 2 + x * w - 16 * s, ly - h * 0.45, 32 * s, 30 * s, 4, lit ? '#ffd77a' : '#5b6b84', px);
         }
         st.sign(Wd / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, Wd * 0.28));
-        // three snowmen built from nine rolled snowballs, bottom to top
+        // three snowmen built from nine rolled snowballs, bottom to top, on a field of snow in front of the lodge
         const gy = H * 0.76, bs = Math.min(1.25, Wd / 300) * s;
+        ctx.strokeStyle = '#d6e2ee'; ctx.lineWidth = 3 * s;
+        for (const [fx, fy, w] of [[0.16, 0.86, 30], [0.62, 0.9, 40], [0.42, 0.95, 26], [0.86, 0.84, 24]]) { ctx.beginPath(); ctx.moveTo(fx * Wd - w * s, fy * H); ctx.quadraticCurveTo(fx * Wd, fy * H - 7 * s, fx * Wd + w * s, fy * H); ctx.stroke(); }
+        ctx.fillStyle = '#d6e2ee';
+        for (let col = 0; col < 3; col++) if (t > B0 + col * 3 * GAP + 0.45) { ctx.beginPath(); ctx.ellipse(Wd / 2 + (col - 1) * Wd * 0.3, gy - 2 * s, 30 * bs, 6 * bs, 0, 0, TAU); ctx.fill(); }
         for (let i = 0; i < 9; i++) {
           const p = (t - (B0 + i * GAP)) / 0.45; if (p <= 0) continue;
           const col = Math.floor(i / 3), row = i % 3, cx = Wd / 2 + (col - 1) * Wd * 0.3, k = SZ[row] * bs;
@@ -177,10 +184,11 @@
         decor: { props: [{ k: 'snowman', x: 330, y: 330, s: 0.9 }] } },
 
       { name: 'Ski Lift', par: 4, tee: [180, 536], cup: [180, 96],
-        tip: 'Roll onto the chair and ride the lift over the icy stream!',
+        tip: 'Ride the lift over the icy stream, or fly it off the ski jump!',
         course: rect(64, 52, 296, 578),
         drops: [stream(64, 236, 296, 364)],
         movers: [chair(180, 356, 180, 244, { period: 8 })],
+        ramps: [ramp(180, 440, -PI / 2, { fill: '#dfeef8', hi: '#ffffff' })],
         bumpers: [pine(112, 460), pine(248, 460), ball(124, 160)],
         decor: { cables: [[180, 224, 180, 376]] } },
 
@@ -205,12 +213,14 @@
         bumpers: [pine(250, 470), pine(110, 180), pine(212, 128), ball(270, 300)],
         decor: { props: [{ k: 'snowman', x: 30, y: 420, s: 0.9 }] } },
 
-      { name: 'Over the Stream', par: 4, tee: [100, 540], cup: [262, 100],
-        tip: 'The lift runs over the stream. Ride it across!',
+      { name: 'Over the Stream', par: 4, tee: [100, 540], cup: [262, 164],
+        tip: 'Ride the lift across, or roll over the frozen log if you are brave!',
         course: rect(60, 52, 300, 578),
         drops: [stream(150, 52, 210, 578)],
         movers: [chair(114, 300, 246, 300, { period: 8 })],
-        bumpers: [ball(100, 420), ball(258, 220), pine(262, 420)],
+        bridges: [{ x: 146, y: 150, w: 68, h: 28, log: true }],
+        boosts: [turn(100, 164, 0, 20)],
+        bumpers: [ball(74, 430), ball(258, 240), pine(262, 420)],
         decor: { cables: [[138, 300, 222, 300]] } },
 
       { name: 'Mountain Top', par: 4, tee: [180, 542], cup: [180, 90],
@@ -219,6 +229,7 @@
         slow: [ice(68, 400, 224, 100)],
         drops: [stream(58, 300, 302, 380)],
         movers: [chair(250, 372, 250, 308, { period: 7 }), sled(100, 260, 200, { period: 4.2 })],
+        ramps: [ramp(180, 430, -PI / 2, { fill: '#dfeef8', hi: '#ffffff' })],
         bumpers: [pine(100, 260), ball(260, 140), pine(110, 120)],
         decor: { cables: [[250, 290, 250, 390]], props: [{ k: 'skis', x: 332, y: 500, s: 0.75 }] } },
     ],

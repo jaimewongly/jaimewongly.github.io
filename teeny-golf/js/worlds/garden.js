@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, pad, turn } = window.TG_SHAPES;
   const PI = Math.PI, TAU = PI * 2, OUT = '#7a4e32';
 
   // ---- pieces ----
@@ -152,12 +152,12 @@
               for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; circ(ctx, Math.cos(a) * 9, -54 + Math.sin(a) * 9, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke(); }
               circ(ctx, 0, -54, 6); ctx.fillStyle = '#c98a3f'; ctx.fill(); ctx.stroke();
             }
+            // a beetle climbs the stem to sit on the flower's middle, swaying with it (drawn in the flower's own frame)
+            const q = (t - (B0 + i * GAP + 0.32)) / 0.5;
+            if (q > 0) { const u = ease(q), by2 = -6 - u * 38, k = (0.7 * s) / fs; ctx.save(); ctx.translate(0, by2); ctx.scale(k, k / Math.max(0.05, g)); if (!spr('beetle-front-' + BT[i], 0, 0, 1)) { ctx.translate(0, -9); beetleStand(ctx, 9, BT[i], false, px); } ctx.restore(); }
             ctx.restore();
             // the score on a leaf at the stem
             if (p > 0.5) { const lx = x + 15 * s, ly = by - 40 * s - up; if (!spr('leaf', lx, ly, 0.75 * s)) { ctx.beginPath(); ctx.ellipse(lx, ly, 13 * s, 9 * s, -0.4, 0, TAU); ctx.fillStyle = '#9bd583'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke(); } st.token(lx, ly, i, 9 * s); }
-            // a beetle climbs up onto the flower
-            const q = (t - (B0 + i * GAP + 0.32)) / 0.5;
-            if (q > 0) { const u = ease(q), bx = x - 10 * s, byy = by - 6 * s - up - u * 44 * s * fs; if (!spr('beetle-front-' + BT[i], bx, byy, 0.7 * s)) { ctx.save(); ctx.translate(bx, byy - 9 * s); beetleStand(ctx, 9 * s, BT[i], false, px); ctx.restore(); } }
           }
           // the can for this row
           const rp = row ? (canP - 5 / 9) / (4 / 9) : canP / (5 / 9);
@@ -228,10 +228,10 @@
         decor: { props: [{ k: 'mushroom', x: 32, y: 330, s: 1 }] } },
 
       { name: 'Planter Maze', par: 3, tee: [100, 542], cup: [100, 96],
-        tip: 'Wind your way round the long planters.',
+        tip: 'Wind round the long planters, or thread the gaps between the pots!',
         course: rect(60, 52, 300, 578),
-        sugar: [planter(146, 430, 172), planter(214, 300, 172), planter(146, 170, 172)],
-        bumpers: [pot(262, 500), pot(98, 360), pot(262, 236)],
+        sugar: [planter(73, 430, 26), planter(173, 430, 118), planter(214, 300, 172), planter(73, 170, 26), planter(173, 170, 118)],
+        bumpers: [pot(262, 500), pot(176, 372), pot(262, 236)],
         decor: { props: [{ k: 'seedlings', x: 330, y: 360, s: 0.8 }] } },
 
       // (2026-12-24) Snowball's windmill, in the place of "Two Sprinklers": the planter shuts the right side, so the way
@@ -252,6 +252,7 @@
         slow: [bed(58, 186, 90, 64)],
         puffs: [sprinkler(200, 232, { len: 84, spin: 0.9 })],
         sugar: [planter(200, 306, 204), planter(140, 160, 164)],
+        boosts: [turn(82, 250, Math.atan2(-100, 180), 90)],
         bumpers: [head(200, 232), pot(276, 236), pot(110, 100)],
         decor: { props: [{ k: 'leaf', x: 30, y: 300, s: 0.9 }, { k: 'trowel', x: 330, y: 520, s: 1, rot: -0.5 }] } },
     ],

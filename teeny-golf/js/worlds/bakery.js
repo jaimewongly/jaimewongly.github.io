@@ -89,7 +89,7 @@
 
       { name: 'The Big Bake', par: 3, tee: [96, 556], cup: [262, 100],
         tip: 'The whole bakery! Past the pin, along the belt, through the oven, round the mixer.',
-        course: rect(40, 60, 320, 588),
+        course: rect(40, 60, 320, 582),
         movers: [pin(60, 300, 480, { period: 6, len: 50 })],
         slopes: [belt(40, 400, 280, 48, 150, 0)],
         sugar: [baguette(180, 340, 280)],

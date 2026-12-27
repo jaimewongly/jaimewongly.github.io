@@ -40,5 +40,15 @@ window.TG_SHAPES = (() => {
     for (let i = n; i < 2 * n - 1; i++) out.push(i);            // right side
     return out;
   }
-  return { rect, circle, bowlLane, lane, laneSides };
+  // a bounce pad: roll onto it and it springs the ball along its arrow (ang), adding v of speed, once per visit
+  const pad = (cx, cy, ang, v = 230, o = {}) => ({ x: cx - (o.s || 34) / 2, y: cy - (o.s || 34) / 2, w: o.s || 34, h: o.s || 34, ang, v, ...o });
+  // a jump ramp: roll up it fast enough (along ang) and the ball hops into the air, over gaps, water and soft patches.
+  // The hop is longer the faster it goes (about speed squared / 900 course units, at most 0.6 s in the air).
+  const ramp = (cx, cy, ang, o = {}) => {
+    const along = Math.abs(Math.cos(ang)) > 0.7, L = o.len || 40, W = o.w || 36;
+    return { x: cx - (along ? L : W) / 2, y: cy - (along ? W : L) / 2, w: along ? L : W, h: along ? W : L, ang, ...o };
+  };
+  // a turn pad: a round pad whose arrow sends the ball off its way, keeping the ball's speed (plus a little kick, v)
+  const turn = (cx, cy, ang, v = 30, o = {}) => ({ x: cx - (o.s || 28) / 2, y: cy - (o.s || 28) / 2, w: o.s || 28, h: o.s || 28, ang, v, turn: true, ...o });
+  return { rect, circle, bowlLane, lane, laneSides, pad, ramp, turn };
 })();

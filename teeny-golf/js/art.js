@@ -53,7 +53,7 @@ window.ART = (() => {
     const im = new Image();
     im.onload = () => { SPR[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; res(); };
     im.onerror = () => res();
-    im.src = 'img/' + src + '?v=tg63';
+    im.src = 'img/' + src + '?v=tg65';
   }))).then(() => { if (onReady) onReady(); });
   // draw a piece with its anchor at (x, y), scaled by s (and sy), turned by rot
   function spr(ctx, k, x, y, s, rot, sy) {
@@ -318,13 +318,20 @@ window.ART = (() => {
       }
     }
     // a clock bowl: the cream face fills the bowl, so the rail is its rim
-    if (face && face.bowl && SPR.face) spr(ctx, 'face', face.x, face.y, face.bowl / 126);
+    // (only inside the bowl's circle: in the lane below, the sprite's wooden bezel would read as a rail the ball rolls over)
+    if (face && face.bowl && SPR.face) { ctx.beginPath(); ctx.arc(face.x, face.y, face.bowl, 0, TAU); ctx.clip(); spr(ctx, 'face', face.x, face.y, face.bowl / 126); }
     ctx.restore(); floorPlan(ctx, h, px); ctx.save(); poly(ctx, h.course); ctx.clip();
     for (const s of h.slopes) { ctx.fillStyle = T.slope; ctx.fillRect(s.x, s.y, s.w, s.h); }
     ctx.restore();
     poly(ctx, h.course); ctx.strokeStyle = OUT; ctx.lineWidth = px(2); ctx.stroke();
 
-    if (face && !face.bowl && face.r > 0 && SPR.face) spr(ctx, 'face', face.x, face.y, face.r / 150);
+    // a flat face painted on the floor: no wooden bezel (that reads as a rail, but the ball rolls over it), just the face
+    // and its thin brass ring, with the house outline
+    if (face && !face.bowl && face.r > 0 && SPR.face) {
+      const fr = (face.r * 140) / 150;
+      ctx.save(); ctx.beginPath(); ctx.arc(face.x, face.y, fr, 0, TAU); ctx.clip(); spr(ctx, 'face', face.x, face.y, face.r / 150); ctx.restore();
+      ctx.beginPath(); ctx.arc(face.x, face.y, fr, 0, TAU); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+    }
     else if (face && face.r > 0 && !(face.bowl && SPR.face)) {
       ctx.beginPath(); ctx.arc(face.x, face.y, face.r, 0, TAU); ctx.fillStyle = T.face; ctx.fill();
       ctx.lineWidth = px(2.5); ctx.strokeStyle = OUT; ctx.stroke();
@@ -513,13 +520,16 @@ window.ART = (() => {
     S.trail.forEach(([x, y], i) => { ctx.globalAlpha = 0.08 + i * 0.03; ctx.fillStyle = T.ball; ctx.beginPath(); ctx.arc(x, y, R * (0.4 + i * 0.05), 0, TAU); ctx.fill(); });
     ctx.globalAlpha = 1;
     if (b.s <= 0) return;
-    ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.ellipse(b.x + 2, b.y + 3, R * b.s, R * 0.8 * b.s, 0, 0, TAU); ctx.fill();
-    if (spr(ctx, 'ball', b.x, b.y, (R / 8) * b.s)) return;
-    ctx.beginPath(); ctx.arc(b.x, b.y, R * b.s, 0, TAU); ctx.fillStyle = T.ball; ctx.fill();
+    // up in the air off a jump ramp: the ball rises and grows a touch, its shadow stays on the floor
+    const air = b.air > 0 && b.airT ? Math.sin(Math.PI * (1 - b.air / b.airT)) : 0, lift = air * 12, s = b.s * (1 + 0.3 * air);
+    ctx.fillStyle = `rgba(0,0,0,${0.08 + 0.06 * air})`; ctx.beginPath(); ctx.ellipse(b.x + 2, b.y + 3, R * b.s * (1 - 0.2 * air), R * 0.8 * b.s * (1 - 0.2 * air), 0, 0, TAU); ctx.fill();
+    const by = b.y - lift;
+    if (spr(ctx, 'ball', b.x, by, (R / 8) * s)) return;
+    ctx.beginPath(); ctx.arc(b.x, by, R * s, 0, TAU); ctx.fillStyle = T.ball; ctx.fill();
     ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
     // golf-ball dimples, three little dots
     ctx.fillStyle = '#e6d9c4';
-    [[-2.4, -2], [2.2, -1.2], [-0.2, 2.6]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(b.x + dx * b.s, b.y + dy * b.s, 1 * b.s, 0, TAU); ctx.fill(); });
+    [[-2.4, -2], [2.2, -1.2], [-0.2, 2.6]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(b.x + dx * s, by + dy * s, 1 * s, 0, TAU); ctx.fill(); });
   }
 
   function drawFx(ctx, fx, px) {

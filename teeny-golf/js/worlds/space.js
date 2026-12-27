@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, pad, turn } = window.TG_SHAPES;
   // a planet: a bumper in the middle of its gravity well
   const planet = (x, y, color = 'teal', pull = 80) => ({
     well: { x, y, r: pull, g: 300 },
@@ -74,6 +74,7 @@
         tip: 'The ringed planet has two moons. Wait for a gap!',
         course: rect(50, 60, 310, 582),
         ...P7, movers: [moons(180, 330, 70, 2, 0.6)],
+        boosts: [pad(262, 150, Math.PI, 210)],
         blocks: [rect(50, 190, 210, 206)],
         decor: { props: twk([[30, 250], [330, 380]]) } },
 
@@ -86,11 +87,12 @@
         decor: { props: twk([[24, 400], [334, 300]]) } },
 
       { name: 'Launch Pad', par: 4, tee: [96, 556], cup: [262, 100],
-        tip: 'The big one! Past both planets and their moons to the rocket.',
+        tip: 'The big one! Past both planets and their moons to the rocket. The star wheels can swing you round.',
         course: rect(40, 60, 320, 588),
         ...P9, movers: [moons(110, 420, 58, 1, 0.8), moons(250, 260, 64, 2, -0.6)],
         wells: [...P9.wells, crater(90, 160, 34)],
         blocks: [rect(160, 170, 320, 186), rect(40, 340, 190, 356)],
+        boosts: [turn(250, 300, Math.atan2(-50, -130), 40, { mix: 0.3 }), turn(100, 112, Math.atan2(-12, 162), 40, { mix: 0.3 })],
         decor: { props: [...twk([[24, 300], [336, 460]]), { k: 'telescope', x: 26, y: 580, s: 0.5 }] } },
     ],
   };

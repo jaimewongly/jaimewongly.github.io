@@ -55,9 +55,10 @@
         decor: { face: { x: 180, y: 205, r: 116, bowl: 140 } } },
 
       { name: 'Gear Train', par: 4, tee: [105, 520], cup: [255, 515],
-        tip: 'The big cog is turning. It will carry you round the top!',
+        tip: 'Round the top past the big cog. The brass turn wheels swing a bold putt round!',
         course: rect(40, 50, 320, 570),
         blocks: [rect(168, 196, 192, 570)],
+        boosts: [window.TG_SHAPES.turn(105, 164, 0, 40), window.TG_SHAPES.turn(255, 164, Math.PI / 2, 40)],
         bumpers: [{ x: 180, y: 112, r: 25, kind: 'cog', teeth: 9, spin: 1.2 }, { x: 72, y: 300, r: 13, kind: 'cog', teeth: 6 }, { x: 288, y: 300, r: 13, kind: 'cog', teeth: 6 }] },
 
       { name: 'Cuckoo Door', par: 3, tee: [180, 530], cup: [180, 110],

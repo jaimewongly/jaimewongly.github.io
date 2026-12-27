@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect, lane, laneSides } = window.TG_SHAPES;
+  const { rect, lane, laneSides, pad, turn } = window.TG_SHAPES;
   const ac = (x, y, big) => ({ x, y, r: big ? 17 : 13, kind: big ? 'acornBig' : 'acorn' });
   // a caterpillar inching between two points (slow and soft)
   const cat = (ax, ay, bx, by, period = 11, phase = 0) => ({ type: 'shuttle', kind: 'caterpillar', ax, ay, bx, by, r: 12, len: 40, period, hold: 0.12, phase, e: 0.25 });
@@ -42,9 +42,10 @@
         bumpers: [ac(220, 170)] },
 
       { name: 'Bendy Bough', par: 3, tee: [104, 530], cup: [256, 96],
-        tip: 'The bough bends. Two gentle putts are safer than one big one.',
+        tip: 'The bough bends. Two gentle putts are safe, or let the leaf whirls swing you round!',
         course: lane(P4, 112), open: laneSides(P4),
-        bumpers: [ac(118, 420), ac(230, 270, true), ac(236, 150)] },
+        boosts: [turn(104, 360, Math.atan2(-126, 148), 20, { mix: 0.9 }), turn(252, 234, -Math.PI / 2, 20, { mix: 0.9 })],
+        bumpers: [ac(138, 450), ac(200, 330, true), ac(292, 168)] },
 
       { name: 'Acorn Grove', par: 3, tee: [180, 545], cup: [180, 96],
         tip: 'Lots of acorns! Find a path through the grove.',
@@ -72,10 +73,11 @@
         bumpers: [ac(130, 140)] },
 
       { name: 'Top of the Tree', par: 4, tee: [92, 540], cup: [120, 88],
-        tip: 'All the way up! Zig, zag, over the leaf, and into the knothole.',
+        tip: 'All the way up! Zig, zag, over the leaf. The leaf whirls swing a bold putt round.',
         course: lane(P9, 124), open: laneSides(P9),
+        boosts: [turn(92, 430, Math.atan2(-100, 176), 20, { mix: 0.9 }), turn(268, 330, -Math.PI / 2, 20, { mix: 0.9 }), turn(268, 210, Math.atan2(-80, -148), 20, { mix: 0.9 }), turn(120, 130, -Math.PI / 2, 0, { mix: 0.9 })],
         drops: [gap(206, 330, 254, 296)], bridges: [leaf(268, 254, 296, 92)],
-        bumpers: [ac(190, 380, true), ac(250, 180), ac(110, 470)] },
+        bumpers: [ac(180, 422, true), ac(296, 190), ac(130, 500)] },
     ],
   };
 })();

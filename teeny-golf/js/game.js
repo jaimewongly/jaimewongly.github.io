@@ -54,7 +54,15 @@
   const prepped = {};
   function hole(wid, i) {
     const key = wid + i;
-    if (!prepped[key]) prepped[key] = PHY.prep(JSON.parse(JSON.stringify(window.TG_WORLDS[wid].holes[i])));
+    if (!prepped[key]) {
+      const h = JSON.parse(JSON.stringify(window.TG_WORLDS[wid].holes[i]));
+      // space: the rocket standing beside the cup is solid, on the side away from the caddie (as kit-art places it)
+      if (wid === 'space') {
+        const xs = h.course.map((p) => p[0]), sd = Math.max(...xs) - h.cup[0] < 52 ? -1 : 1;
+        h.bumpers = (h.bumpers || []).concat([{ x: h.cup[0] - sd * 34, y: h.cup[1] - 2, r: 11, kind: 'rocket', feel: 'firm', hide: true }]);
+      }
+      prepped[key] = PHY.prep(h);
+    }
     return prepped[key];
   }
 
@@ -95,14 +103,13 @@
     if (vb) svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`);
     el.innerHTML = svg;
   }
-  const CAD_ART = {};   // world id -> a caddie's own standing picture (see caddieArt)
   const soloCapy = () => !!S.world && (S.world.caddie || 'mabel') === 'capy';
   // the artists' baked faces show at once (and stay if the Closet can't load), so a face circle is never empty
   function bakedFaces() {
     const solo = soloCapy(), cad = S.world.caddie || 'mabel', P = (window.KIT_PIECES || {})[S.wid];
     const capySrc = solo ? 'img/space/capy-space-face.svg' : 'img/cast/capy-face.svg';
     const cadSrc = P && P['cad-face'] ? 'img/' + P['cad-face'][0] : 'img/cast/' + cad + '-face.svg';
-    const img = (src) => `<img src="${src}?v=tg63" alt="" style="width:100%;height:100%;display:block">`;
+    const img = (src) => `<img src="${src}?v=tg65" alt="" style="width:100%;height:100%;display:block">`;
     if (!$('capyFace').firstChild) $('capyFace').innerHTML = img(capySrc);
     if (!solo && !$('caddieFace').firstChild) $('caddieFace').innerHTML = img(cadSrc);
   }
@@ -112,25 +119,20 @@
     // own face drawing: the Closet's live drawing would show her without it
     if (!soloCapy() && !S.world.caddieLook) face($('caddieFace'), S.world.caddie || 'mabel', S.world.caddieHat || false);
   }
-  function fullFriend(el, id, golf) {
-    if (!VISIT) return;
-    const svg = VISIT.drawFriend(id, { viewBox: '-20 -40 240 290' });
-    if (svg) el.innerHTML = golf ? withHat(svg, golf === true ? 'golf' : golf) : svg;
-  }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg63" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg65" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg63" alt="">` : ORN_HOME;
-    const home = 'img/clock/header-cuckoo-house.svg?v=tg63', card = document.querySelector('.card-house');
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg65" alt="">` : ORN_HOME;
+    const home = 'img/clock/header-cuckoo-house.svg?v=tg65', card = document.querySelector('.card-house');
     const im = $('orn').querySelector('img');   // a world whose ornament isn't drawn yet keeps the cuckoo house
     if (im) im.onerror = () => { im.onerror = null; im.src = home; };
     card.onerror = () => { card.onerror = null; card.src = home; };
-    card.src = src ? src + '?v=tg63' : home;
+    card.src = src ? src + '?v=tg65' : home;
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -178,10 +180,13 @@
     if (S.wid !== 'clock' && window.KIT_ART && KIT_ART.waiting(S.wid)) return;   // art still arriving: a moment of plain wall
     ctx.drawImage(layer, 0, 0);
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, -VIEW[0] * scale * dpr, -VIEW[1] * scale * dpr);
+    if (window.TG_TOUCH) TG_TOUCH.floor(ctx, S, px, REDUCED);
     ART.drawLive(ctx, S, px, REDUCED);
+    if (window.TG_TOUCH) TG_TOUCH.draw(ctx, S, px, REDUCED);
     ART.drawAim(ctx, S, px);
     ART.drawBall(ctx, S, px);
     ART.drawFx(ctx, S.fx, px);
+    drawAce(ctx);
   }
 
   // ---------- the caddie ----------
@@ -280,7 +285,7 @@
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
       const fresh = ready && OLD_HAND && NEW_WORLDS.includes(m.id) && !went(m.id);
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg63" alt="">${fresh ? '<b class="w-new">New!</b>' : ''}<span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg65" alt="">${fresh ? '<b class="w-new">New!</b>' : ''}<span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}${fresh ? ', new' : ''}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
@@ -320,14 +325,12 @@
 
   function startWorld(id) {
     S.wid = id; S.world = window.TG_WORLDS[id]; ART.use(id); setOrn(S.world);
-    // a caddie the Closet doesn't have yet (Lenteja) brings her own standing picture for the ta-da: fetched now, ready by the win
-    if (S.world.caddieArt && !CAD_ART[id]) fetch(S.world.caddieArt + '?v=tg63').then((r) => (r.ok ? r.text() : '')).then((t) => { if (/^\s*<svg/.test(t)) CAD_ART[id] = t; }).catch(() => {});
     SAVE.last = id; SAVE.recent = [id, ...(Array.isArray(SAVE.recent) ? SAVE.recent : []).filter((x) => x !== id && typeof x === 'string')].slice(0, 18); persist();
     document.body.className = 'w-' + id;
     // worlds 11 onward carry their own wall: { color, deep, img }
     const wl = S.world.wall, bs = document.body.style;
     bs.removeProperty('--wall'); bs.removeProperty('--wall-deep'); bs.backgroundImage = '';
-    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg63")`; }
+    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg65")`; }
     $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
     $('caddieFace').hidden = soloCapy();
     bakedFaces();
@@ -351,10 +354,14 @@
   function loadHole(i, cur) {
     S.hi = i; S.h = hole(S.wid, i); S.h.bumpers.forEach((c) => { c.lit = false; });
     S.ball = { x: S.h.tee[0], y: S.h.tee[1], vx: 0, vy: 0, s: 1 };
-    S.strokes = 0; S.phase = 'ready'; S.aim = null; S.trail = []; S.fx = []; S.flagHop = 0; S.t = 0; S.from = null;
+    S.strokes = 0; S.phase = 'ready'; S.aim = null; S.trail = []; S.fx = []; S.flagHop = 0; S.t = 0; S.from = null; S.ace = null;
+    if (window.TG_TOUCH) TG_TOUCH.place(S.h, S.wid, i).forEach((o) => { o.hitT = -99; o.gone = false; o.on = false; });
     if (cur) { S.ball.x = cur.x; S.ball.y = cur.y; S.strokes = cur.strokes; }
     $('holeCard').hidden = true;
+    $('caddie').style.minHeight = '';
     say(S.h.tip, true, 'caddie'); capy(null);
+    // the caddie row keeps the tip's height while you play the hole, so a shorter line never makes the board jump
+    requestAnimationFrame(() => { const c = $('caddie'); if (c && S.h) { c.style.minHeight = ''; c.style.minHeight = c.offsetHeight + 'px'; } });
     $('caddieFace').setAttribute('aria-label', `${S.h.tip} (tap to hear it again)`);
     chips(); resize();
   }
@@ -384,6 +391,7 @@
   const busy = () => $('play').hidden || $('help').open || $('settings').open || !$('holeCard').hidden || !$('winHost').hidden;
   function onDown(e) {
     if (busy() || e.target.closest('button, a, .card, .caddie, dialog')) return;
+    if (skipAce()) return;
     // an aim we think is still held, but this is the same pointer again or the only finger on the glass: the phone
     // never told us the last finger lifted, so quietly let the old aim go and start fresh
     if (S.aim && (e.pointerId === S.aim.id || (e.pointerType !== 'mouse' && e.isPrimary))) S.aim = null;
@@ -412,7 +420,7 @@
   function putt(dx, dy, power) {
     const v = PHY.launch(power);
     S.from = [S.ball.x, S.ball.y];
-    S.ball.vx = dx * v; S.ball.vy = dy * v;
+    S.ball.vx = dx * v; S.ball.vy = dy * v; S.ball.nudges = 0;
     S.strokes++; S.phase = 'roll'; S.rollT = 0; chips(); capy('watch');
     saveCur();   // a reload mid-roll keeps the stroke and puts the ball back where it was putted from
     SND.putt(power);
@@ -446,8 +454,12 @@
     if (kind === 'wall') { if (!quiet) SND.wall(imp, S.world.rail); if (imp > 140) hap('light'); }
     else if (kind === 'tunnel') { SND.hit('whoosh', imp); hap('light'); }
     else if (kind === 'tile') { SND.note(obj && obj.note); hap('select'); if (obj) obj.glow = 1; }
-    else if (kind === 'boost') { SND.note(obj && obj.note); hap('light'); if (obj) obj.glow = 1; }
+    else if (kind === 'boost') { if (obj && obj.note != null) SND.note(obj.note); else if (obj && obj.turn) SND.hit('whoosh', 240); else SND.hit('boing', 420); hap(obj && obj.turn ? 'select' : 'light'); if (obj) obj.glow = 1; }
     else if (kind === 'board') { SND.hit(S.world.boardSound || 'toot', 380); hap('light'); }
+    else if (kind === 'hop') { SND.hit('whoosh', 300); hap('light'); }   // off a jump ramp
+    else if (kind === 'land') { SND.hit('thup', 260); hap('medium'); }
+    else if (kind === 'swish') { SND.hit('whoosh', 180); hap('select'); }   // a chocolate ribbon catches the ball
+    else if (kind === 'touch') { const v = window.TG_TOUCH.soundOf(obj); if (v === 'note') SND.note((obj.x / 40) | 0); else SND.hit(v, 260); hap('select'); }   // a delight touch: just for fun
     else if (kind === 'drop') { SND.hit(S.world.drop || 'whoosh', 400); hap('medium'); }
     else {
       const v = (S.world.sounds && S.world.sounds[kind]) || VOICE[kind] || 'thup';
@@ -460,8 +472,45 @@
   function sink() {
     S.phase = 'sinking'; S.sinkT = 0; S.aim = null;
     SND.sink(0, S.world.sinkVoice || 'cuckoo'); ornPop(); capy(S.strokes === 1 ? 'tada' : 'cheer');
-    say(S.strokes === 1 ? (S.world.ace || 'A hole in one!') : pick(S.world.cheers || ['Hooray!', 'Plunk! Lovely putt.', 'Into the cup!', 'What a putt!']), true);
+    // a hole in one gets its own show (golden rays, a banner, fireworks and a sparkle tune); tap to skip
+    S.ace = S.strokes === 1 ? { line: (S.world.ace || '').replace(/^A hole in one!\s*/i, ''), boom: 0 } : null;
+    if (S.ace) SND.ace(0.35);
   }
+  const ACE_END = () => (REDUCED ? 1.6 : 4.4);
+  function aceBoom() {   // a firework of the world's confetti over the course
+    const T = ART.T, kinds = S.world.confetti || ['star', 'cog', 'leaf', 'dot'];
+    const x = VIEW[0] + VIEW[2] * (0.22 + Math.random() * 0.56), y = VIEW[1] + VIEW[3] * (0.18 + Math.random() * 0.3);
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * TAU, sp = 90 + Math.random() * 60;
+      S.fx.push({ kind: i % 2 ? 'star' : kinds[i % 4], x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, r: 2.6 + Math.random() * 2, c: T.confetti[i % T.confetti.length], life: 1.4 + Math.random() * 0.5, rot: Math.random() * 6 });
+    }
+  }
+  function drawAce(ctx) {
+    const a = S.ace; if (!a || S.phase !== 'sinking') return;
+    const t = S.sinkT, [cx, cy] = S.h.cup, fade = Math.min(1, t / 0.3) * Math.min(1, (ACE_END() - t) / 0.4);
+    ctx.save(); ctx.globalAlpha = 0.55 * fade;   // golden rays turning slowly behind the cup, on the course only
+    ctx.beginPath(); S.h.course.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.clip();
+    const rot = REDUCED ? 0 : t * 0.5, R = 260;
+    for (let i = 0; i < 12; i++) { const a0 = rot + (i / 12) * TAU; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a0 + TAU / 24); ctx.closePath(); ctx.fillStyle = i % 2 ? '#ffe9a6' : '#fff4cf'; ctx.fill(); }
+    ctx.restore();
+    // the banner pops in (a little overshoot), holds, then fades
+    const u = Math.min(1, Math.max(0, (t - 0.35) / 0.45)), pop = u < 1 ? 1 + Math.sin(u * Math.PI) * 0.18 - (1 - u) * 0.6 : 1;
+    if (u <= 0) return;
+    const bx = VIEW[0] + VIEW[2] / 2, by = VIEW[1] + VIEW[3] * 0.42, w = Math.min(280, VIEW[2] - 30), hgt = a.line ? 74 : 58;
+    ctx.save(); ctx.globalAlpha = fade; ctx.translate(bx, by); ctx.scale(pop, pop);
+    ctx.lineJoin = 'round'; ctx.lineWidth = px(3); ctx.strokeStyle = O;
+    [-1, 1].forEach((d) => { ctx.beginPath(); ctx.moveTo(d * (w / 2 - 6), -hgt / 2 + 12); ctx.lineTo(d * (w / 2 + 22), -hgt / 2 + 12); ctx.lineTo(d * (w / 2 + 10), 6); ctx.lineTo(d * (w / 2 + 22), hgt / 2 + 2); ctx.lineTo(d * (w / 2 - 6), hgt / 2 + 2); ctx.closePath(); ctx.fillStyle = '#d9824f'; ctx.fill(); ctx.stroke(); });
+    ctx.beginPath(); ctx.roundRect(-w / 2, -hgt / 2, w, hgt, 14); ctx.fillStyle = '#f1a35f'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-w / 2 + 6, -hgt / 2 + 6, w - 12, hgt - 12, 10); ctx.strokeStyle = 'rgba(255,244,214,.8)'; ctx.lineWidth = px(1.6); ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = O; ctx.lineWidth = px(4); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '600 30px Fredoka, sans-serif'; const ty = a.line ? -10 : 0;
+    ctx.strokeText('Hole in one!', 0, ty); ctx.fillText('Hole in one!', 0, ty);
+    if (a.line) { ctx.font = '500 15px Fredoka, sans-serif'; ctx.lineWidth = px(3); ctx.strokeText(a.line, 0, 20); ctx.fillText(a.line, 0, 20); }
+    // two little stars twinkling on the banner's corners
+    if (!REDUCED) [[-w / 2 + 4, -hgt / 2 - 2, 0], [w / 2 - 4, -hgt / 2 - 2, 1.3]].forEach(([x, y, ph]) => { const k = 0.75 + 0.35 * Math.sin(t * 6 + ph); ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.beginPath(); for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 4.4 : 10; ctx.lineTo(Math.cos(q) * r, Math.sin(q) * r); } ctx.closePath(); ctx.fillStyle = '#ffe28a'; ctx.fill(); ctx.lineWidth = px(2); ctx.stroke(); ctx.restore(); });
+    ctx.restore();
+  }
+  function skipAce() { if (S.ace && S.phase === 'sinking' && S.sinkT > 0.8) { S.sinkT = Math.max(S.sinkT, ACE_END()); return true; } return false; }
   function burst() {
     const [cx, cy] = S.h.cup, T = ART.T, n = REDUCED ? 0 : (S.strokes === 1 ? 44 : 28);
     const kinds = S.world.confetti || ['star', 'cog', 'leaf', 'dot'];
@@ -532,14 +581,8 @@
     const nextW = MAP[MAP.findIndex((m) => m.id === S.wid) + 1];
     $('mapBtn2').textContent = nextW && window.TG_WORLDS[nextW.id] ? 'Next world' : 'World map';
     $('worldCard').hidden = true;
-    $('winFriend').classList.remove('on');
-    const solo = soloCapy();   // in Space, Capy is the caddie too: just one Capy, in his planet hat
-    fullFriend($('winFriend'), 'capy', solo ? (S.world.caddieHat || 'planet') : true);
-    $('winFriend').classList.toggle('duo', S.wid !== 'clock' && !solo);
-    if (S.wid !== 'clock' && !solo) {   // the world's caddie joins Capy for the ta-da
-      const c = (VISIT && VISIT.drawFriend(S.world.caddie, { viewBox: '-20 -40 240 290' })) || CAD_ART[S.wid];
-      if (c) $('winFriend').innerHTML += withHat(c, S.world.caddieHat || false);
-    }
+    // the show is the world's own drawing: no cheering friends over it (Jaime, 2026-12-27: grown-up, not kiddish)
+    $('winFriend').classList.remove('on', 'duo'); $('winFriend').innerHTML = ''; $('winFriend').hidden = true;
     $('winHost').hidden = false;
     const show = S.wid === 'clock' ? window.WINS.world : (window.WINS_KIT && window.WINS_KIT[S.wid]) || (S.world.win && window.WINS_KIT && ((o) => window.WINS_KIT.stage(o, S.world.win()))) || window.WINS.generic;
     show2 = show({ world: S.world, wid: S.wid, host: $('winHost'), cv: $('winCv'), friend: $('winFriend'), skip: $('winSkip'), card: $('worldCard'),
@@ -583,6 +626,7 @@
         const r = PHY.step(S.ball, S.h, S.t, PH.DT, ev);
         if (S.ball.ride && S.ball.ride !== rodeWas && S.ball.ride.kind && S.phase === 'roll') feel('board', 0, S.ball.ride);
         for (const [k, imp, obj] of ev) feel(k, imp, obj);
+        if (window.TG_TOUCH) for (const o of TG_TOUCH.check(S.h, S.ball, S.t)) feel('touch', 0, o);
         if (S.phase === 'roll' && (S.rollT += PH.DT) > PH.MAX_ROLL) { S.ball.vx = 0; S.ball.vy = 0; }
         if (r === 'sink') { sink(); acc = 0; break; }
         if (r === 'out' && S.from) {
@@ -592,9 +636,6 @@
         const moving = S.ball.vx !== 0 || S.ball.vy !== 0;
         if (!moving && S.phase === 'roll') {
           S.phase = 'ready'; chips(); saveCur(); capy(null);
-          const d = Math.hypot(S.ball.x - S.h.cup[0], S.ball.y - S.h.cup[1]);
-          if (d < 45) say(pick(['Ooh, so close!', 'Almost! Just a little tap now.', 'Nearly there!']));
-          else if (S.strokes === S.h.par + 2) say('Take your time. No rush at all.');
         }
       }
     }
@@ -613,7 +654,8 @@
       S.ball.x += (S.h.cup[0] - S.ball.x) * 0.35; S.ball.y += (S.h.cup[1] - S.ball.y) * 0.35;
       if (S.ball.s > 0) S.ball.s = 1 - 0.55 * k;
       if (S.sinkT >= 0.28 && S.ball.s > 0) { S.ball.s = 0; burst(); }
-      if (S.sinkT >= 0.95) holeDone(S.strokes, verdict(S.strokes, S.h.par), `${S.strokes} stroke${S.strokes > 1 ? 's' : ''}, par ${S.h.par}`, true);
+      if (S.ace && !REDUCED && S.ace.boom < 4 && S.sinkT >= 0.9 + S.ace.boom * 0.55) { S.ace.boom++; aceBoom(); }
+      if (S.sinkT >= (S.ace ? ACE_END() : 0.95)) holeDone(S.strokes, verdict(S.strokes, S.h.par), `${S.strokes} stroke${S.strokes > 1 ? 's' : ''}, par ${S.h.par}`, true);
     }
     for (const f of S.fx) { f.vy += 140 * dt; f.vx *= 0.985; f.x += f.vx * dt; f.y += f.vy * dt; f.life -= dt; f.rot += dt * 3; }
     S.fx = S.fx.filter((f) => f.life > 0);

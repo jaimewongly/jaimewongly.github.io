@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, pad, turn } = window.TG_SHAPES;
   const PI = Math.PI, TAU = PI * 2, OUT = '#7a4e32';
 
   // ---- pieces ----
@@ -105,9 +105,19 @@
       draw(ctx, Wd, H, t, st) {
         c0 = ctx;
         const s = Math.min(Wd / 360, 1.5), L = window.KIT_ART.LOOK, px = (v) => v;
+        const bw = Math.min(104 * s, Wd * 0.28), bh = bw * 0.46, base = H * 0.8;
+        // the table: a cream cloth with a red border, the stacks standing on its top, its front hanging to the floor
+        const tt = base - 22 * s, tf = base + 24 * s;
+        ctx.fillStyle = '#f6ead2'; ctx.fillRect(0, tt, Wd, tf - tt);
+        ctx.fillStyle = '#ead6b0'; ctx.fillRect(0, tf, Wd, H - tf);
+        ctx.fillStyle = '#d9574a'; ctx.fillRect(0, tf + 34 * s, Wd, 10 * s);
+        ctx.lineWidth = 2.5; ctx.strokeStyle = OUT;
+        for (const y of [tt, tf]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(Wd, y); ctx.stroke(); }
+        ctx.lineWidth = 2; for (const y of [tf + 34 * s, tf + 44 * s]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(Wd, y); ctx.stroke(); }
+        // two red lanterns hanging at the top corners
+        for (const fx of [0.11, 0.89]) { const lx = Wd * fx, ly = H * 0.1; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, ly + 2); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke(); spr('lantern', lx, ly, 1.25 * s); }
         st.sign(Wd / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, Wd * 0.28));
         // three stacks of three baskets; the order goes bottom to top, left stack first
-        const bw = Math.min(104 * s, Wd * 0.28), bh = bw * 0.46, base = H * 0.8;
         for (let i = 8; i >= 0; i--) {
           const col = Math.floor(i / 3), row = i % 3, x = Wd / 2 + (col - 1) * bw * 1.12, y = base - row * bh * 1.02;
           const p = (t - (B0 + i * GAP)) / 0.5, open = p > 0;
@@ -137,9 +147,9 @@
         }
         // the toast: two teacups meet in the middle with a clink
         if (t > CL - 0.5) {
-          const u = ease((t - CL + 0.5) / 0.5), y = H * 0.34;
-          [-1, 1].forEach((sd) => { const x = Wd / 2 + sd * (90 * s * (1 - u) + 16 * s); ctx.save(); ctx.translate(x, y); ctx.rotate(sd * -0.2 * u);
-            if (!spr('tea-cup', 0, 14 * s, 1.1 * s)) { ctx.beginPath(); ctx.roundRect(-16 * s, -12 * s, 32 * s, 24 * s, [4, 4, 12 * s, 12 * s]); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = OUT; ctx.stroke(); ctx.beginPath(); ctx.roundRect(-12 * s, -6 * s, 24 * s, 5 * s, 2); ctx.fillStyle = '#8fb36a'; ctx.fill(); }
+          const u = ease((t - CL + 0.5) / 0.5), y = H * 0.42;
+          [-1, 1].forEach((sd) => { const x = Wd / 2 + sd * (90 * s * (1 - u) + 30 * s); ctx.save(); ctx.translate(x, y); ctx.rotate(sd * -0.2 * u);
+            if (!spr('tea-cup', 0, 26 * s, 2 * s)) { ctx.beginPath(); ctx.roundRect(-16 * s, -12 * s, 32 * s, 24 * s, [4, 4, 12 * s, 12 * s]); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = OUT; ctx.stroke(); ctx.beginPath(); ctx.roundRect(-12 * s, -6 * s, 24 * s, 5 * s, 2); ctx.fillStyle = '#8fb36a'; ctx.fill(); }
             ctx.restore(); });
         }
       },
@@ -176,13 +186,14 @@
         bumpers: [dumpling(108, 190), dumpling(252, 190)],
         decor: { props: [{ k: 'lantern', x: 36, y: 240, s: 0.9 }] } },
 
-      { name: 'Tea Cart', par: 3, tee: [180, 536], cup: [180, 96],
-        tip: 'Roll onto the tea cart and ride it over the gap!',
+      { name: 'Tea Cart', par: 3, tee: [236, 536], cup: [236, 96],
+        tip: 'Ride the tea cart over the gap, or roll along the chopsticks!',
         course: rect(64, 52, 296, 578),
         drops: [gap(64, 236, 296, 364)],
-        movers: [cart(180, 352, 180, 248, { period: 8 })],
-        bumpers: [steamer(112, 460), steamer(248, 460), bun(124, 160)],
-        decor: { cartTracks: [[180, 236, 180, 364]] } },
+        movers: [cart(160, 352, 160, 248, { period: 8 })],
+        bridges: [{ x: 221, y: 230, w: 30, h: 140, sticks: true }],
+        bumpers: [steamer(104, 460), steamer(272, 440), bun(110, 160)],
+        decor: { cartTracks: [[160, 236, 160, 364]] } },
 
       { name: 'Steamer Stack', par: 3, tee: [100, 540], cup: [262, 98],
         tip: 'A crowd of steamers! Find a way through.',
@@ -204,11 +215,13 @@
         bumpers: [steamer(250, 450), steamer(110, 180)],
         decor: { props: [{ k: 'lantern', x: 326, y: 300, s: 0.9 }] } },
 
-      { name: 'Counter Hop', par: 4, tee: [100, 540], cup: [262, 100],
-        tip: 'The cart rolls between the counters. Ride it across!',
+      { name: 'Counter Hop', par: 4, tee: [100, 540], cup: [262, 165],
+        tip: 'Ride the cart between the counters, or roll over the chopsticks!',
         course: rect(60, 52, 300, 578),
         drops: [gap(150, 52, 210, 578)],
         movers: [{ ...cart(116, 300, 244, 300, { period: 8, w: 56, h: 56 }) }],
+        bridges: [{ x: 140, y: 150, w: 80, h: 30, sticks: true }],
+        boosts: [turn(104, 165, 0, 20, { mix: 0.3 })],
         bumpers: [dumpling(100, 420), bun(258, 220), steamer(262, 420)],
         decor: { cartTracks: [[150, 300, 210, 300]] } },
 
@@ -218,6 +231,8 @@
         puffs: [vent(130, 450, { period: 3.2 })],
         drops: [gap(58, 300, 302, 380)],
         movers: [cart(250, 368, 250, 312, { period: 7 }), sticks(180, 200, 84, 1.1)],
+        bridges: [{ x: 108, y: 290, w: 30, h: 100, sticks: true }],
+        boosts: [pad(123, 440, -PI / 2, 200)],
         bumpers: [steamer(100, 250), bun(260, 150), dumpling(100, 130)],
         decor: { cartTracks: [[250, 300, 250, 380]], props: [{ k: 'teapot', x: 330, y: 500, s: 0.75, flip: true }] } },
     ],

@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, turn } = window.TG_SHAPES;
   const PI = Math.PI, TAU = PI * 2, OUT = '#7a4e32';
 
   // ---- pieces ----
@@ -59,10 +59,17 @@
     },
     movers: {
       // the metronome's art stands up from its pivot: turn it to lie along the arm
-      metronome: { k: 'metronome', d: 100, rot: PI / 2, draw(ctx, m, p, T, px) {
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(m.len, 0); ctx.lineWidth = px(2) + 6; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 6; ctx.strokeStyle = '#d9b26a'; ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(m.len * 0.6 - 7, -8, 14, 16, 3); ctx.fillStyle = '#efc15a'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
-        circ(ctx, 0, 0, 7); ctx.fillStyle = '#8a5638'; ctx.fill(); ctx.stroke(); } },
+      // a short arm (the Grand Finale's) is drawn at full thickness instead of shrinking the whole picture with it:
+      // the gold rod as wide as it knocks, the red weight on its tip where the ball meets it, the brass pivot
+      metronome: { k: (m) => (m.len >= 80 ? 'metronome' : null), d: 100, rot: PI / 2, draw(ctx, m, p, T, px) {
+        const L = m.len;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L, 0); ctx.lineWidth = 9 + px(1); ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = '#f5c84c'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(L + 7, -10); ctx.lineTo(L + 7, 10); ctx.lineTo(L - 11, 7); ctx.lineTo(L - 11, -7); ctx.closePath();
+        ctx.fillStyle = '#d9534f'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(L + 2, -6); ctx.lineTo(L + 2, 6); ctx.lineWidth = px(1.6); ctx.strokeStyle = '#eb7c74'; ctx.stroke();
+        circ(ctx, L - 4, 0, 2.2); ctx.fillStyle = '#ffe9a3'; ctx.fill();
+        circ(ctx, 0, 0, 9); ctx.fillStyle = '#c98a5c'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+        circ(ctx, 0, 0, 3.4); ctx.fillStyle = '#f5c84c'; ctx.fill(); ctx.lineWidth = px(1.4); ctx.stroke(); } },
     },
     platforms: {
       record: { k: 'record', d: 94, draw(ctx, m, p, T, px, L) {
@@ -76,7 +83,7 @@
     static(ctx, h, px, T, L) {
       for (const r of (h.decor && h.decor.rugs) || []) if (!L.sp(ctx, T, 'rug', r.x, r.y, r.s || 1)) { circ(ctx, r.x, r.y, 34 * (r.s || 1)); ctx.fillStyle = '#f6ead0'; ctx.fill(); }
       for (const run of runsOf(h)) keyRun(ctx, run.x0, run.y, run.n, T, px, L, false);
-      for (const q of h.boosts) xylo(ctx, q, T, px, L);
+      for (const q of h.boosts) if (!q.turn) xylo(ctx, q, T, px, L);   // turn wheels are drawn by the shared floor pieces
       for (const a of (h.decor && h.decor.arms) || []) L.sp(ctx, T, 'arm', a.x, a.y, a.s || 1, a.rot || 0);
     },
     // a pressed key turns warm (the lit tile clipped to that key), a rung bar gives a little bounce
@@ -86,7 +93,7 @@
         keyRun(ctx, tl.run, tl.y, Math.round((tl.x - tl.run) / 20) + 1, T, px, L, true);
         ctx.restore();
       }
-      for (const q of S.h.boosts) if (q.glow > 0) {
+      for (const q of S.h.boosts) if (q.glow > 0 && !q.turn) {
         const cx = q.x + q.w / 2, cy = q.y + q.h / 2, k = q.glow;
         ctx.save(); ctx.globalAlpha = 0.5 * k; ctx.translate(cx, cy); ctx.rotate(q.ang + PI / 2);
         ctx.beginPath(); ctx.roundRect(-42, -13, 84, 26, 9); ctx.fillStyle = '#fffaf3'; ctx.fill(); ctx.restore();
@@ -219,13 +226,13 @@
         decor: { props: [{ k: 'notes', x: 330, y: 330, s: 1 }] } },
 
       { name: 'Spin and Ring', par: 3, tee: [96, 542], cup: [262, 98],
-        tip: 'Ring the bar, ride the record, then roll to the cup.',
+        tip: 'Ring the bar, ride the record, then roll to the cup. Or let the two note wheels swing a bold putt round!',
         course: rect(58, 52, 302, 578),
         blocks: [rect(58, 400, 236, 416), rect(124, 176, 302, 192)],
-        boosts: [bar(100, 470, 0, { c: 0, note: 3 })],
+        boosts: [bar(100, 470, 0, { c: 0, note: 3 }), { ...turn(268, 440, Math.atan2(-290, -176), 20, { mix: 0.15 }), note: 5 }, { ...turn(92, 150, Math.atan2(-52, 170), 20, { mix: 0.15 }), note: 7 }],
         movers: [record(190, 296, 70, -0.85)],
-        tiles: keys(70, 110, 5, 4),
-        bumpers: [drum(270, 470), drum(90, 250)],
+        tiles: keys(124, 110, 5, 4),
+        bumpers: [drum(270, 520), drum(90, 250)],
         decor: { arms: [{ x: 282, y: 216, s: 0.8, rot: 0.3 }] } },
 
       // The metronome guards only the right of the gap, slowly, and knocks softly: there's always a clear lane by the
