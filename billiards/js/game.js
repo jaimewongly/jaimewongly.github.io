@@ -455,7 +455,7 @@
     SND.music.rest(true);
     if (G.won) {
       // your win: the lights dim, the rack hops out of the pockets into a crown (the 8 on its top jewel), the cue ball
-      // takes a lap of honour, your friend pops up for a sporting bow, and a trophy rises with your names on it
+      // takes a lap of honour and a trophy rises with your names on it
       cheerImg(F.id);
       for (const b of G.balls) b.on = false;
       const parade = crownSpots().map((sp, i) => ({ n: sp[2], x0: PHY.POCKETS[i % 6].x, y0: PHY.POCKETS[i % 6].y, x: sp[0], y: sp[1], at: (rm ? 0.3 + i * 0.04 : 1.0 + i * 0.2) }));
@@ -661,6 +661,7 @@
       beats: rm ? [[0, "medium"]] : [[0, "light"], [1.0, "medium"], [6.0, "medium"], [7.4, "light"], [8.4, "light"]], len: rm ? 5.0 : 11.6 };
   }
   const CHEER = {};
+  const SHOW_FRIEND = false;   // the cheering friend over the win shows: off (Jaime, 2026-12-28)
   function cheerImg(id) { if (!CHEER[id]) { const im = new Image(); im.src = `img/${id}-cheer.svg?v=bl5`; CHEER[id] = im; } return CHEER[id]; }
   cheerImg("pepper");
   // where things stand on the screen for the shows: the lamp's pool over the felt, the friend bottom left, the trophy right
@@ -920,8 +921,9 @@
         c.restore();
       }
     }
-    // the friend pops up in a ta-da, hops for joy (or, after 8-ball, takes a sporting bow)
-    if (s.fr) {
+    // the friend no longer pops up over the show (Jaime, 2026-12-28: no cheering friends on win screens, grown-up
+    // not kiddish). Their moments' sounds and confetti still play on the same beats (above); only the drawing is gone.
+    if (s.fr && SHOW_FRIEND) {
       const k = fin ? 1 : (t - s.fr.at) / (rm ? 0.5 : 0.7);
       if (k > 0) {
         let hop = 0, dip = 0;

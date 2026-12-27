@@ -208,7 +208,7 @@
     'Tip: the 8 squares around a star can never hold another star, so dot them.',
     'Tip: if a patch fits inside one row, that row’s star has to be in that patch.',
     'Tip: two patches squeezed into the same two rows use up both of those rows.',
-    'Tip: stuck? Tap Hint and Pudding will point the way.',
+    'Tip: stuck? Tap Hint for a sure next step.',
     'Tip: Undo (or Ctrl+Z) takes back any move, even a whole dotted drag.',
   ];
   const CONTROLS = 'Tap for a star · long-press or right-click for a “no star” dot';
@@ -257,7 +257,7 @@
 
   /* ---------- the Hint button ----------
      First it points at anything that can't be right (a clash, then a star or dot that doesn't fit the answer),
-     and only when the board is all good does Pudding place one star: the one in the tightest row, column or patch. */
+     and only when the board is all good does the hint place one star: the one in the tightest row, column or patch. */
   function solution() {
     if (!sol) { const st = StarEngine.solve(p).st; sol = Array.from(st, (v) => v === StarEngine.STAR); }
     return sol;
@@ -295,7 +295,7 @@
     }
     if (pick < 0) return;
     commit([[pick, stateOf(pick), 1]], { sound: () => { SND.press(); SND.buzz('select'); } });
-    if (!game.solved) { board.flash([pick]); say(`Pudding placed a star: its ${unitName(bestU)} had the fewest open squares left.`); }
+    if (!game.solved) { board.flash([pick]); say(`Hint: a star goes here. Its ${unitName(bestU)} had the fewest open squares left.`); }
   }
   $('hintBtn').addEventListener('click', hint);
 
@@ -458,8 +458,8 @@
 
   /* ---------- the win ----------
      The stars hop while the first snowball rolls in; on the waltz's three beats the snowballs stack into a snowman
-     (js/snowman.js: Jaime's pick, 2026-12-23) as the window warms patch by patch with a few gentle sparkles and
-     Pudding pops up. A scarf, a carrot nose, and one of the window's stars as his hat; then the snow starts to
+     (js/snowman.js: Jaime's pick, 2026-12-23) as the window warms patch by patch with a few gentle sparkles.
+     A scarf, a carrot nose, and one of the window's stars as his hat; then the snow starts to
      fall and the card comes, about 3.4 seconds in all. The snow keeps falling, over the card too.
      A tap (or key) anywhere skips straight to the end. */
   let winTimers = [], winRunning = false, winSkip = null, snowing = 0;
@@ -493,7 +493,8 @@
       clearInterval(snowing);
       snowing = setInterval(() => { if (document.visibilityState === 'visible') snowfall(10); }, 1700);
     };
-    const pom = () => { if (pomOn) return; pomOn = true; showPom(); SND.cheer(); };
+    // Pudding no longer pops up to cheer (Jaime, 2026-12-28: no cheering friends on win screens); his chirp stays on the beat
+    const pom = () => { if (pomOn) return; pomOn = true; SND.cheer(); };
     // the waltz starts as the first snowball lands, so the three snowballs land on its three beats
     let sung = false;
     const here = game, sing = () => { if (!sung && game === here) { sung = true; [['medium', 0.01], ['light', 0.61], ['medium', 1.21]].forEach(([k, at]) => SND.buzz(k, at)); SND.win(); } };
@@ -510,7 +511,7 @@
       const g = joyStar(i);
       g.classList.remove('hop'); g.getBoundingClientRect(); g.classList.add('hop');
     }));
-    // then the window lights up warm, patch by patch, snow starts to fall and Pudding pops up to cheer
+    // then the window lights up warm, patch by patch, and snow starts to fall
     // (Jaime, 2026-12-23: slower and stretched) the warm light travels calmly from patch to patch for as long as the
     // snowman is being built: each patch takes over a second to warm, and the last one is lit as his hat lands
     const t1 = Math.max(80 + stars.length * STEP + 150, B0), GDUR = 1100;
@@ -543,7 +544,7 @@
       $('snow').querySelectorAll('.big').forEach((d) => d.remove());
       stars.forEach(joyStar);
       if (glowOn) board.setGlow(true, { instant: true, force: true }); else glow(true);
-      if (!pomOn) { pomOn = true; showPom(); }
+      pomOn = true;
       sing(); Snowman.finish(); snow(false);
       card();
     };
