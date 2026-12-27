@@ -9,7 +9,7 @@
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  const DINO_NAME = /^(T\. rex|Albertosaurus|Triceratops|Edmontosaurus|Ankylosaurus)/;
+  const DINO_NAME = /^(T\. rex|Stegosaurus|Triceratops|Parasaurolophus|Ankylosaurus)/;
   const the = (name) => "the " + (DINO_NAME.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const nameOf = (id) => (F.SPOT[id] || F.FIND[id] || { name: "find" }).name;
@@ -98,13 +98,18 @@
   const PEB = ["#f4c17c", "#f2b562", "#eea86a", "#eda07a", "#e3906a", "#d97f5f"];
   function drawMeter() {
     if (!G) return;
-    const n = maxP(), have = G.crack;
-    $("pebbles").style.setProperty("--row", Math.ceil(n / 2));
+    const n = D.pebblesOf(G), per = D.CRACK.grain, have = G.crack, full = Math.floor(have / per), part = (have % per) / per;
+    $("pebbles").style.setProperty("--row", n);
     let s = "";
-    for (let i = 0; i < n; i++) s += i < have ? `<i class="pb on">${A.pebble(PEB[Math.min(PEB.length - 1, Math.floor((i / n) * PEB.length))])}</i>` : `<i class="pb"></i>`;
+    for (let i = 0; i < n; i++) {
+      const c = PEB[Math.min(PEB.length - 1, Math.floor((i / n) * PEB.length))];
+      if (i < full) s += `<i class="pb on">${A.pebble(c)}</i>`;
+      else if (i === full && part > 0) s += `<i class="pb on part" style="--p:${part.toFixed(2)}">${A.pebble(c)}</i>`;   // a pebble on its way
+      else s += `<i class="pb"></i>`;
+    }
     $("pebbles").innerHTML = s;
-    $("meter").classList.toggle("wobbly", have >= n * 0.75);
-    $("meter").setAttribute("aria-label", `Wobble: ${have} of ${n} pebbles. When it's full the wall tumbles.`);
+    $("meter").classList.toggle("wobbly", have >= maxP() * 0.75);
+    $("meter").setAttribute("aria-label", `Wobble: ${full} of ${n} pebbles. When it's full the wall tumbles.`);
   }
   function drawTray() {
     if (!G) return;

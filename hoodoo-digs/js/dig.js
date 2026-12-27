@@ -7,7 +7,8 @@
  *
  * Every square has a depth (hp): soft sand takes 1 hit, stone 2 or 3. Hard rock (hard: 1) only gives to the pick.
  * The light hammer takes one layer off a 3 x 3 patch (never hard rock); the fine pick takes two layers off one square.
- * Each hit adds pebbles to the Wobble meter: the hammer 2, the pick 1 (CRACK below, easy to change). When the meter is
+ * Each hit adds to the Wobble meter: the hammer 2 steps, the pick 1, three steps to a pebble (CRACK below, easy to change).
+ * Depth (FOSSIL_FINDS.DEPTH): lost and Western finds are under one layer; fossils and gems two or more; bones three. When the meter is
  * full the wall tumbles and the dig ends with whatever was fully uncovered. */
 window.FOSSIL_DIG = (() => {
   "use strict";
@@ -18,8 +19,12 @@ window.FOSSIL_DIG = (() => {
   // the Wobble meter, in pebbles: how many fill it on each wall, and how many each tool adds (Jaime's defaults until she
   // says otherwise: hammer 2, pick 1). The pebble counts were tuned with tools/sim.html so a careful dig usually gets
   // everything and a hasty one doesn't.
-  const CRACK = { pebbles: { little: 34, big: 50 }, hammer: 2, pick: 1 };
-  const maxOf = (w) => CRACK.pebbles[w.size] || CRACK.pebbles.little;
+  // The meter shows a few big pebbles; each pebble is GRAIN steps, so the hammer can still cost twice the pick and the
+  // digs stay about as long as before (13 and 18 pebbles were tuned with tools/sim.html after the depth change: a
+  // careful bot clears the whole wall about 3 times in 4).
+  const CRACK = { pebbles: { little: 13, big: 18 }, grain: 3, hammer: 2, pick: 1 };
+  const pebblesOf = (w) => CRACK.pebbles[w.size] || CRACK.pebbles.little;
+  const maxOf = (w) => pebblesOf(w) * CRACK.grain;
   const PICK_DEPTH = 2, HARD_HP = 3;
 
   function rngFrom(seed) {   // a small steady random (mulberry32), for tests
@@ -96,7 +101,9 @@ window.FOSSIL_DIG = (() => {
         for (let j = 0; j < f.h && ok; j++) for (let i = 0; i < f.w; i++) if (taken[(y + j) * cols + x + i] >= 0) { ok = false; break; }
         if (!ok) continue;
         const k = finds.length;
-        for (let j = 0; j < f.h; j++) for (let i = 0; i < f.w; i++) { const c = (y + j) * cols + x + i; taken[c] = k; hp[c] = Math.max(hp[c], 2); }
+        // depth: lost and Western finds sit just under the surface (one layer); fossils and gems deeper; bones deepest
+        const deep = F().DEPTH[f.group] || 2;
+        for (let j = 0; j < f.h; j++) for (let i = 0; i < f.w; i++) { const c = (y + j) * cols + x + i; taken[c] = k; hp[c] = deep === 1 ? 1 : Math.max(hp[c], deep); }
         finds.push({ id: f.id, x, y, w: f.w, h: f.h });
         break;
       }
@@ -163,5 +170,5 @@ window.FOSSIL_DIG = (() => {
     return { v: 1, site: w.site, size: w.size, cols: Z.cols, rows: Z.rows, hp: w.hp.slice(), hard: w.hard.slice(), band: w.band.slice(),
       finds: w.finds.map((f) => ({ id: f.id, x: f.x, y: f.y, w: f.w, h: f.h })), crack: w.crack, hits: Number.isInteger(w.hits) ? w.hits : 0 };
   }
-  return { SIZES, CRACK, maxOf, make, hit, isOpen, check, rngFrom, isNew };
+  return { SIZES, CRACK, maxOf, pebblesOf, make, hit, isOpen, check, rngFrom, isNew };
 })();

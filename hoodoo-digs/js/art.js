@@ -99,9 +99,12 @@ window.FOSSIL_ART = (() => {
   // a skull: the jaw (in its own group, so it can chatter round its hinge) then the head over it
   const skullOf = (jaw, head, hx, hy) => (k) => `<g class="fd-jaw" data-hx="${hx}" data-hy="${hy}">${jaw(k)}</g>${head(k)}`;
 
+  // Stegosaurus back plates: rounded kites standing up from (x, y), size h, in the plate tone with a centre ridge
+  const stegoPlates = (k, list) => list.map(([x, y, h]) => shape(k, `M${f(x - h * 0.45)} ${y + 2}Q${f(x - h * 0.62)} ${f(y - h * 0.6)} ${x} ${f(y - h * 1.15)}Q${f(x + h * 0.62)} ${f(y - h * 0.6)} ${f(x + h * 0.45)} ${y + 2}Z`, k.plate) +
+    shadeLine(k, `M${x} ${y}L${x} ${f(y - h * 0.8)}`, 1.2)).join("");
   // ---------- the five dinosaurs, facing right, in a 240 x 130 space (ground at about y 126) ----------
   // parts: drawn in this order. pieces: which parts each find holds, and its own box.
-  const ORDER = ["legFar", "foreFar", "tail", "club", "spine", "ribs", "armour", "pelvis", "arm", "legNear", "foreNear", "neck", "frill", "skull"];
+  const ORDER = ["legFar", "foreFar", "tailPlates", "spikes", "tail", "club", "plates", "spine", "ribs", "armour", "pelvis", "arm", "legNear", "foreNear", "neck", "frill", "skull"];
   const DINO = {
     trex: {
       parts: {
@@ -122,23 +125,29 @@ window.FOSSIL_ART = (() => {
       pieces: { skull: { parts: ["neck", "skull"], box: [152, 14, 90, 54] }, torso: { parts: ["spine", "ribs", "arm"], box: [98, 34, 80, 70] },
         tail: { parts: ["tail"], box: [0, 46, 110, 56] }, legs: { parts: ["legFar", "pelvis", "legNear"], box: [90, 46, 52, 84] } },
     },
-    albert: {
+    stego: {
       parts: {
-        tail: (k) => chain(k, [[4, 84], [36, 78], [72, 68], [106, 62]], 13, 3, 9),
-        spine: (k) => chain(k, [[106, 62], [132, 58], [156, 56]], 6, 9.5, 9, 1.2),
-        ribs: (k) => ribs(k, [[106, 62], [132, 58], [156, 56]], [116, 124, 132, 140, 148], [20, 26, 28, 25, 18], 2.8),
-        arm: (k) => bone(k, 152, 70, 158, 82, 3.6) + tube(k, "M158 82l6 -2", 2.6),
-        pelvis: (k) => shape(k, "M98 63C101 55 119 53 125 60C124 70 117 77 110 77C103 76 97 70 98 63Z"),
-        legFar: (k) => leg(k, [117, 69], [128, 96], [121, 117], [136, 123], 8.6, true),
-        legNear: (k) => leg(k, [109, 69], [119, 97], [110, 118], [126, 124], 8.6),
-        neck: (k) => chain(k, [[156, 56], [168, 49], [180, 45]], 3, 8, 7.5, 0.8),
-        skull: skullOf((k) => teeth(k, 189, 52.2, 214, 50.6, 3, -1) + shape(k, "M184 52L214 50C220 51 222 54 220 56C210 61 196 61 187 58C183 56 183 54 184 52Z") + shadeLine(k, "M190 57Q204 59 216 55", 2.2),
-          (k) => teeth(k, 189, 50.4, 223, 46.6, 3.1, 1) + shape(k, "M178 38C181 29 191 26 200 27C213 28 222 33 226 39L226 45C222 48 213 49 204 49L186 51C179 48 176 44 178 38Z") +
-            shadeLine(k, "M183 46Q195 49 206 48L223 45") + suture(k, "M186 32Q191 28 198 28.6M200 28.6Q201 35 198.6 42") +
-            socket(k, 192, 36, 4.6, 6) + hole(k, 205, 40, 5.6, 3.6, -6) + hole(k, 220.5, 38.5, 1.9, 1.4) + `<path d="M196 28.4l2.6 -3.4l2.2 3.6" fill="${k.bone}" stroke="${k.O}" stroke-width="1.3" stroke-linejoin="round"/>`, 184, 52),
+        tail: (k) => chain(k, [[8, 90], [36, 84], [66, 70], [96, 52]], 11, 3, 9, 0.4),
+        // the tail spikes, pointing up and back
+        spikes: (k) => [[12, 89, -12, -13], [20, 87, -7, -18], [28, 86, 3, -18], [35, 84, 9, -15]].map(([x, y, dx, dy]) =>
+          shape(k, `M${x - 3} ${y}L${x + dx} ${y + dy}L${x + 3} ${y - 1}Z`) + shadeLine(k, `M${x} ${y - 1}L${f(x + dx * 0.6)} ${f(y + dy * 0.6)}`, 1.4)).join(""),
+        tailPlates: (k) => stegoPlates(k, [[48, 72, 10], [64, 62, 13], [80, 51, 16]]),
+        plates: (k) => stegoPlates(k, [[98, 42, 19], [116, 36, 20], [134, 38, 18], [150, 47, 14], [161, 57, 10]]),
+        spine: (k) => chain(k, [[96, 52], [124, 46], [152, 60]], 7, 10, 9, 0.5),
+        ribs: (k) => ribs(k, [[96, 52], [124, 46], [152, 60]], [106, 116, 126, 136, 146], [26, 32, 33, 30, 24], 3),
+        pelvis: (k) => shape(k, "M84 56C88 44 106 42 112 50C111 62 104 68 96 68C88 67 83 63 84 56Z"),
+        legFar: (k) => leg(k, [104, 60], [110, 92], [104, 116], [116, 122], 10, true),
+        legNear: (k) => leg(k, [96, 60], [100, 92], [94, 117], [106, 123], 10),
+        foreFar: (k) => leg(k, [150, 68], [152, 94], [148, 116], [158, 121], 7, true),
+        foreNear: (k) => leg(k, [143, 68], [145, 95], [140, 117], [150, 122], 7),
+        neck: (k) => chain(k, [[152, 60], [162, 68], [172, 73]], 3, 7, 6, 0.3),
+        skull: skullOf((k) => teeth(k, 183, 77.4, 199, 76.6, 1.8, -1) + shape(k, "M178 77L202 76C205 78 203 81 199 82L186 83C180 83 177 80 178 77Z") + shadeLine(k, "M183 80.6Q192 81.6 200 79.6", 1.6),
+          (k) => teeth(k, 184, 76.4, 202, 75.4, 1.8, 1) + shape(k, "M170 70C172 63 182 61 190 63L204 67C209 69 209 74 205 76L190 77C180 78 171 77 170 70Z") +
+            shadeLine(k, "M174 74Q188 76.4 204 73.6", 2) + suture(k, "M178 64.6Q182 62.6 187 63.4M189 63.6Q190 67 188.6 71") +
+            socket(k, 180, 68.6, 3.2, 3.8) + hole(k, 202, 70.4, 1.7, 1.3), 179, 77),
       },
-      pieces: { skull: { parts: ["neck", "skull"], box: [150, 22, 80, 44] }, body: { parts: ["legFar", "spine", "ribs", "pelvis", "arm", "legNear"], box: [94, 40, 72, 88] },
-        tail: { parts: ["tail"], box: [0, 50, 112, 46] } },
+      pieces: { skull: { parts: ["neck", "skull"], box: [150, 52, 62, 36] }, body: { parts: ["legFar", "foreFar", "plates", "spine", "ribs", "pelvis", "legNear", "foreNear"], box: [80, 6, 92, 120] },
+        tail: { parts: ["tailPlates", "spikes", "tail"], box: [0, 28, 100, 70] } },
     },
     trike: {
       parts: {
@@ -156,13 +165,13 @@ window.FOSSIL_ART = (() => {
         skull: skullOf((k) => teeth(k, 203, 64.6, 216, 64.2, 2.2, -1) + shape(k, "M196 64L230 63C233 65 232 68 228 69L204 72C198 72 194 68 196 64Z") + shadeLine(k, "M202 69.4Q214 70 226 67.4", 2),
           (k) => shape(k, "M178 46C182 36 196 34 208 38C222 42 232 50 236 58C237 61 234 63 230 63L200 64C186 64 176 58 178 46Z") +
             shadeLine(k, "M184 58Q198 62 214 61.6L230 60.4") + suture(k, "M186 44Q192 40 200 41M212 44Q216 52 214 58") +
-            shape(k, "M196 40C200 30 210 20 226 12C222 22 214 32 204 44Z") + shape(k, "M188 42C190 32 196 24 208 17C206 26 200 34 194 44Z") +
+            shape(k, "M192 43C200 33 218 25 244 21C224 30 210 38 200 47Z", k.bone2) + shape(k, "M197 46C206 37 222 31 248 30C228 37 214 43 205 50Z") + shadeLine(k, "M204 44Q220 35 240 31.4", 1.4) +
             shape(k, "M224 48C226 42 229 38 233 34C233 40 232 45 230 50Z") + socket(k, 200, 50, 4.6, 5.6) + hole(k, 227, 55, 2, 1.6), 197, 65),
       },
-      pieces: { skull: { parts: ["neck", "frill", "skull"], box: [150, 6, 90, 70] }, body: { parts: ["foreFar", "spine", "ribs", "foreNear"], box: [92, 34, 82, 92] },
+      pieces: { skull: { parts: ["neck", "frill", "skull"], box: [150, 6, 100, 70] }, body: { parts: ["foreFar", "spine", "ribs", "foreNear"], box: [92, 34, 82, 92] },
         tail: { parts: ["legFar", "tail", "pelvis", "legNear"], box: [0, 44, 124, 84] } },
     },
-    edmonto: {
+    para: {
       parts: {
         tail: (k) => chain(k, [[6, 84], [40, 75], [76, 64], [104, 57]], 12, 3, 9.5),
         spine: (k) => chain(k, [[104, 57], [134, 52], [162, 58]], 7, 10, 9, 1.1),
@@ -174,11 +183,12 @@ window.FOSSIL_ART = (() => {
         foreNear: (k) => leg(k, [156, 68], [159, 91], [154, 114], [163, 119], 5.4),
         neck: (k) => chain(k, [[162, 58], [174, 49], [186, 42]], 4, 8, 7, 0.6),
         skull: skullOf((k) => teeth(k, 196, 51, 214, 50.6, 2, -1) + shape(k, "M192 50L224 50C228 52 228 55 224 56L200 57C194 57 190 54 192 50Z"),
-          (k) => teeth(k, 197, 49.6, 214, 49.4, 2, 1) + shape(k, "M184 40C186 32 196 29 206 31L226 34C234 34 240 38 240 43C240 48 234 50 228 49L212 50C200 52 188 50 184 40Z") +
+          (k) => tube(k, "M200 34Q184 20 158 12", 7.4) + shadeLine(k, "M196 31Q182 21 162 14.6", 2) + shape(k, "M155 8C151 10 151 15 156 16Z") +
+            teeth(k, 197, 49.6, 214, 49.4, 2, 1) + shape(k, "M184 40C186 32 196 29 206 31L226 34C234 34 240 38 240 43C240 48 234 50 228 49L212 50C200 52 188 50 184 40Z") +
             shadeLine(k, "M189 46Q200 49.6 214 48.4L236 46") + suture(k, "M190 35Q196 31 203 32M206 32Q208 38 205 44M222 35.4Q224 39 222 42") +
             socket(k, 197, 38, 3.8, 4.8) + hole(k, 214, 39, 4.8, 2.8, -4) + hole(k, 233, 41, 2, 1.5), 193, 51),
       },
-      pieces: { skull: { parts: ["neck", "skull"], box: [158, 24, 84, 44] }, body: { parts: ["legFar", "foreFar", "spine", "ribs", "pelvis", "legNear", "foreNear"], box: [94, 38, 82, 90] },
+      pieces: { skull: { parts: ["neck", "skull"], box: [148, 4, 94, 64] }, body: { parts: ["legFar", "foreFar", "spine", "ribs", "pelvis", "legNear", "foreNear"], box: [94, 38, 82, 90] },
         tail: { parts: ["tail"], box: [0, 46, 110, 50] } },
     },
     ankylo: {
@@ -229,10 +239,16 @@ window.FOSSIL_ART = (() => {
     for (let i = 0; i <= turns * 40; i++) { const t = i / (turns * 40), a = t * turns * Math.PI * 2, r = r0 + (r1 - r0) * t; d += (i ? "L" : "M") + f(cx + Math.cos(a) * r) + " " + f(cy + Math.sin(a) * r); }
     return d;
   }
-  const GEO = { sky: ["#d8ecfb", "#8fc6f0", "#5f9fd4"], rose: ["#ffdbe2", "#ffb0c0", "#e98aa0"], gold: ["#fff0b5", "#ffd45e", "#e3ab36"], mint: ["#dcf3cd", "#9bd583", "#6fb85a"] };
+  // real geode colours: [light, middle, deep]
+  const GEO = { amethyst: ["#d9c2ec", "#a47cc9", "#6c4693"], quartz: ["#fbfcfc", "#dde5e8", "#aebdc4"], citrine: ["#fbe3a0", "#e9b04c", "#b67a24"], agate: ["#efe2c8", "#b5553a", "#8fa1ad"] };
   const ROCK_LUMP = "M8 23C5 11 16 6 21 6C30 6 35 12 35 20C36 30 28 35 20 35C13 35 9 30 8 23Z";
   function geodeOpen(c) {
-    const [l, m, d] = GEO[c] || GEO.sky;
+    if (c === "agate") {   // banded agate: rings instead of crystals
+      const [cream, rust, grey] = GEO.agate, rings = [[11.6, 10.8, rust], [9.6, 8.8, cream], [8, 7.2, grey], [6.2, 5.6, cream], [4.6, 4, rust], [3, 2.6, grey]];
+      return `<path d="${ROCK_LUMP}" fill="#c3ad94" ${ol()}/>` + rings.map(([rx, ry, c2], i) => `<ellipse cx="${f(21 + i * 0.3)}" cy="${f(20.5 - i * 0.2)}" rx="${rx}" ry="${ry}" fill="${c2}"${i ? "" : " " + ol(1.3)}/>`).join("") +
+        `<path d="M12 30Q16 33 22 33" ${ink("#d8c6ae", 1.4)}/>`;
+    }
+    const [l, m, d] = GEO[c] || GEO.amethyst;
     let pts = "";
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, x = 21 + Math.cos(a) * 10, y = 20.5 + Math.sin(a) * 9.2, a1 = a - 0.26, a2 = a + 0.26;
       pts += `<path d="M${f(21 + Math.cos(a1) * 11.4)} ${f(20.5 + Math.sin(a1) * 10.6)}L${f(21 + Math.cos(a) * 6.6)} ${f(20.5 + Math.sin(a) * 6)}L${f(21 + Math.cos(a2) * 11.4)} ${f(20.5 + Math.sin(a2) * 10.6)}Z" fill="${i % 2 ? l : m}"/>`; void x; void y; }
@@ -246,6 +262,10 @@ window.FOSSIL_ART = (() => {
       `<path d="M16.4 15H23.6L22.6 33C21.6 34.6 18.4 34.6 17.4 33Z" fill="#b8a385"/>` +
       [18, 20.6, 23.2, 25.8, 28.4].map((y) => `<path d="M${f(8.4 + (y - 16) * 0.2)} ${y}H${f(31.6 - (y - 16) * 0.2)}" ${ink("#a88f72", 1.1)}/>`).join("") +
       `<path d="M7.4 15.4Q20 12.4 32.6 15.4" ${ink("#a88f72", 1.3)}/><path d="M11 9.6Q15 7.4 18 8" ${ink("#e2d3bb", 1.5)}/>` },
+    fish: { box: [0, 0, 60, 20], draw: () => `<path d="M3 10C3 7 6 5 9 5H52C56 5 58 7 58 10C58 13 56 15 52 15H9C6 15 3 13 3 10Z" fill="#d9c7a6" ${ol()}/>` +
+      `<path d="M9 10C14 5 28 5.4 38 8.6L46 6.4L44.6 10L46 13.6L38 11.4C28 14.6 14 15 9 10Z" fill="#c4ab84" ${ol(1.2)}/>` +
+      `<path d="M14 10H40" ${ink("#8f7556", 1.1)}/>` + [18, 22, 26, 30, 34].map((x) => `<path d="M${x} 7.6Q${x + 1} 10 ${x} 12.4" ${ink("#8f7556", 0.8)}/>`).join("") +
+      `<circle cx="13" cy="9.2" r="1.3" fill="#8f7556"/><path d="M22 6.6L25 4.6L28 6.8" ${ink("#8f7556", 0.9)}/>` },
     wood: { box: [0, 0, 60, 20], draw: () => `<path d="M7 4H50C55 4 57 7 57 10C57 13 55 16 50 16H7C4 16 2 13 2 10C2 7 4 4 7 4Z" fill="#c69a74" ${ol()}/>` +
       `<path d="M8 8H30M14 12H42M34 7H46" ${ink("#ad7f5c", 1.3)}/><ellipse cx="50.5" cy="10" rx="5.6" ry="5.8" fill="#e7b48c" ${ol(1.3)}/>` +
       `<ellipse cx="50.5" cy="10" rx="3.6" ry="3.8" fill="#d98e7c"/><ellipse cx="50.5" cy="10" rx="1.7" ry="1.9" fill="#f0cfa2"/>` },
@@ -260,10 +280,10 @@ window.FOSSIL_ART = (() => {
       `<ellipse cx="10.5" cy="13.4" rx="2.3" ry="3" fill="#7a4a24"/><circle cx="10.5" cy="9.8" r="1.25" fill="#7a4a24"/><path d="M10.5 10.8V16.2" ${ink("#a5672e", 0.5)}/>` },
     geode: { box: [0, 0, 40, 40], draw: () => `<path d="${ROCK_LUMP}" fill="#bba68e" ${ol()}/><path d="M12 14Q15 9 20 9" ${ink("#d3c2ab", 1.8)}/>` +
       [[15, 24], [24, 15], [27, 26], [20, 29], [29, 20], [13, 18]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#a18c74"/>`).join("") },
-    "geode-sky": { box: [0, 0, 40, 40], draw: () => geodeOpen("sky") },
-    "geode-rose": { box: [0, 0, 40, 40], draw: () => geodeOpen("rose") },
-    "geode-gold": { box: [0, 0, 40, 40], draw: () => geodeOpen("gold") },
-    "geode-mint": { box: [0, 0, 40, 40], draw: () => geodeOpen("mint") },
+    "geode-amethyst": { box: [0, 0, 40, 40], draw: () => geodeOpen("amethyst") },
+    "geode-quartz": { box: [0, 0, 40, 40], draw: () => geodeOpen("quartz") },
+    "geode-citrine": { box: [0, 0, 40, 40], draw: () => geodeOpen("citrine") },
+    "geode-agate": { box: [0, 0, 40, 40], draw: () => geodeOpen("agate") },
     gold: { box: [0, 0, 20, 20], draw: () => `<path d="M3.6 12C3 7 7 5 9.6 4.6C12.4 3.6 15.6 5 16.6 8.2C17.8 11.6 16 15.4 12 16C9 16.8 4.4 15.8 3.6 12Z" fill="#f5c542" ${ol(1.3)}/>` +
       `<path d="M10 8L13.6 9.4L12 13L8.4 12Z" fill="#dfa92e"/><path d="M6 9Q7 7 9 6.6" ${ink("#fbe39a", 1.3)}/>` },
     spur: { box: [0, 0, 40, 40], draw: () => tube(SOLID, "M7 9C6 22 11 28 20 26", 3.4, "#b9b3a6") + tube(SOLID, "M20 26L28 23.4", 2.6, "#b9b3a6") +
@@ -280,12 +300,14 @@ window.FOSSIL_ART = (() => {
     hubcap: { box: [0, 0, 40, 40], draw: () => `<circle cx="20" cy="20.5" r="16" fill="#cdd4d9" ${ol()}/><circle cx="20" cy="20.5" r="11.6" fill="#e5e9ec" stroke="#a9b2b9" stroke-width="1.2"/>` +
       Array.from({ length: 5 }, (_, i) => { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; return `<path d="M${f(20 + Math.cos(a) * 4.6)} ${f(20.5 + Math.sin(a) * 4.6)}L${f(20 + Math.cos(a) * 11)} ${f(20.5 + Math.sin(a) * 11)}" ${ink("#a9b2b9", 2)}/>`; }).join("") +
       `<circle cx="20" cy="20.5" r="4.4" fill="#f2b84b" ${ol(1.3)}/>` },
-    teacup: { box: [-20, -40, 40, 40], draw: () => (window.HOUSE_PROPS ? HOUSE_PROPS.svg("teacup", { x: 0, y: -4, size: 38, variant: 0 }) :
+    // the shared china teacup, emptied (no tea: it was lost a while ago)
+    teacup: { box: [-20, -40, 40, 40], draw: () => (window.HOUSE_PROPS ? HOUSE_PROPS.svg("teacup", { x: 0, y: -4, size: 38, variant: 0 })
+      .replace(/<ellipse[^>]*fill="#a8642e"[^>]*\/>/, "").replace(/<path[^>]*stroke="#c98a52"[^>]*\/>/, "") :
       `<path d="M-14 -30H12C12 -18 6 -10 -1 -10C-8 -10 -14 -18 -14 -30Z" fill="#fff4ea" ${ol()}/><ellipse cx="0" cy="-8" rx="17" ry="3.4" fill="#fff4ea" ${ol()}/>`) },
     pin: { box: [0, 0, 20, 40], draw: () => `<path d="M10 3C13.6 3 14.4 6 14 9.6C13.8 12 12.6 13.4 12.2 15C16 20 17 26 16 31C15.2 35.6 13 37.4 10 37.4C7 37.4 4.8 35.6 4 31C3 26 4 20 7.8 15C7.4 13.4 6.2 12 6 9.6C5.6 6 6.4 3 10 3Z" fill="#fbf3e4" ${ol(1.3)}/>` +
       `<path d="M6.5 11.2Q10 12.4 13.5 11.2" ${ink("#e0574b", 1.6)}/><path d="M6.9 13.6Q10 14.8 13.1 13.6" ${ink("#e0574b", 1.6)}/><path d="M7 20Q6 26 7.4 31" ${ink("#ffffff", 1.4)}/>` },
-    yarn: { box: [0, 0, 20, 20], draw: () => `<path d="M16 15.6Q18.6 17.4 18 19" ${ink(O, 2.6)}/><path d="M16 15.6Q18.6 17.4 18 19" ${ink("#ff9fb2", 1.1)}/>` +
-      `<circle cx="10" cy="10.2" r="7.2" fill="#ff9fb2" ${ol(1.3)}/><path d="M4.4 7.4Q10 9 13.4 4.2M3.4 11.4Q10 12 15.6 6.4M5.4 15.4Q11 14 16.8 10" ${ink("#e9788f", 1)}/>` },
+    pinball: { box: [0, 0, 20, 20], draw: () => `<circle cx="10" cy="10.4" r="7.4" fill="#c3cbd1" ${ol(1.3)}/>` +
+      `<path d="M4.4 13.4A7 7 0 0 0 15.6 15" ${ink("#9aa5ae", 2)}/><ellipse cx="7.6" cy="7.6" rx="2.4" ry="1.6" transform="rotate(-35 7.6 7.6)" fill="#f1f4f6"/><circle cx="12.6" cy="6.6" r=".8" fill="#f1f4f6"/>` },
     pawn: { box: [0, 0, 20, 40], draw: () => `<path d="M10 4.6C12.6 4.6 14.6 6.6 14.6 9.2C14.6 10.8 13.8 12 12.8 12.8H14.4C15.2 12.8 15.6 13.4 15.6 14C15.6 14.6 15.2 15 14.4 15H12.8C13 21 14.4 26 16.4 30H17.2C18 30 18.6 30.8 18.6 31.6V35.6H1.4V31.6C1.4 30.8 2 30 2.8 30H3.6C5.6 26 7 21 7.2 15H5.6C4.8 15 4.4 14.6 4.4 14C4.4 13.4 4.8 12.8 5.6 12.8H7.2C6.2 12 5.4 10.8 5.4 9.2C5.4 6.6 7.4 4.6 10 4.6Z" fill="#e8c08a" ${ol(1.3)}/>` +
       `<path d="M7.6 8.6Q8.2 6.8 10 6.4" ${ink("#f6dcb2", 1.3)}/><path d="M3 32.4H17" ${ink("#c9995e", 1.2)}/>` },
   };
