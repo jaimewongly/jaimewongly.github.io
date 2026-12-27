@@ -663,7 +663,7 @@
   function lighthouse(x, y) {
     const W0 = 13, W1 = 8, H = 56, xa = (t, d) => (x + d * (W0 + (W1 - W0) * t)).toFixed(1), ya = (t) => (y - H * t).toFixed(1);
     // the rock reaches right under the keeper's cottage and down into the water (the cottage used to hang off its edge)
-    let b = `<path d="M${x - 24},${y + 2} C${x - 22},${y - 6} ${x - 12},${y - 8} ${x - 6},${y - 4} C${x},${y - 9} ${x + 14},${y - 8} ${x + 18},${y - 3} C${x + 28},${y - 5} ${x + 40},${y - 4} ${x + 43},${y + 2} C${x + 45},${y + 8} ${x + 42},${y + 16} ${x + 34},${y + 16} H${x - 16} C${x - 22},${y + 14} ${x - 25},${y + 8} ${x - 24},${y + 2}Z" fill="#8f8270" ${S(1.6)}/>` +
+    let b = `<path d="M${x - 24},${y + 2} C${x - 22},${y - 6} ${x - 12},${y - 8} ${x - 6},${y - 4} C${x},${y - 9} ${x + 14},${y - 8} ${x + 18},${y - 3} C${x + 28},${y - 5} ${x + 38},${y - 4} ${x + 41},${y + 1} C${x + 43},${y + 5} ${x + 40},${y + 10} ${x + 33},${y + 10} H${x - 16} C${x - 22},${y + 9} ${x - 25},${y + 6} ${x - 24},${y + 2}Z" fill="#8f8270" ${S(1.6)}/>` +
       `<path d="M${x - 16},${y - 2} l5,-3 M${x + 8},${y - 3} l6,1 M${x + 22},${y} l4,-1" stroke="#3a2a1a" stroke-opacity=".25" stroke-width="1"/>` +
       house(x + 16, y - 2, 22, 14, "#efe4cc", "#4f6688") +
       `<path d="M${xa(0, -1)},${y - 2} L${xa(1, -1)},${ya(1)} H${xa(1, 1)} L${xa(0, 1)},${y - 2}Z" fill="#efe4cc" ${S(1.8)}/>`;
