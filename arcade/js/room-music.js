@@ -244,7 +244,7 @@ window.ROOM_MUSIC = (function () {
     if (!ac || ac.state === "closed") {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
       try { ac = new A(); } catch (e) { return null; }
-      gain = null; band = null;
+      ac.__born = performance.now(); gain = null; band = null; if (timer) { clearInterval(timer); timer = null; } if (rain) { clearInterval(rain.timer); rain = null; }   // a closed context's band (and its timer) went with it
       ac.onstatechange = () => { if (ac && ac.state === "running") { if (!timer) start(); else rainSync(false); } };
     }
     return ac;
@@ -330,10 +330,38 @@ window.ROOM_MUSIC = (function () {
     rainSync(false);
   }
 
+  // a context "running" with its clock stopped is silent: between two taps half a second or more apart, its clock
+  // should have moved on with the wall clock (the games' house kit marks this as __houseStuck; the arcade has no kit)
+  function frozen(c) {
+    const now = performance.now(), s = c.__seen; c.__seen = [now, c.currentTime, c.state];
+    return !!s && s[2] === "running" && c.state === "running" && now - s[0] > 500 && c.currentTime - s[1] < (now - s[0]) / 4000;
+  }
+  // Phones can leave audio asleep after the page was away, or "running" but silent, and a resume may never bring it
+  // back: then a real tap (not a press) swaps in a fresh context and the music starts again on it. A context made in
+  // the last second is only resumed, so one tap's touchend + click don't build two. (2026-12-27)
+  let stale = false;
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) stale = true; });
+  addEventListener("pageshow", (e) => { if (e.persisted) stale = true; });   // back from the browser's page cache
+  function renew(e) {
+    if (!ac || ac.state === "closed" || (e && e.type === "pointerdown")) return false;
+    // (not running after a tap has already tried to wake it; the first tap only resumes one made as the page opened)
+    const stuck = frozen(ac) || stale || ac.__houseStuck || (ac.state !== "running" && ac.__tapped);
+    if (e && e.isTrusted) ac.__tapped = true;
+    if (!stuck || performance.now() - (ac.__born || 0) < 1000) return false;
+    const old = ac;
+    remember();   // the fresh context picks the tune up at the bar it was on
+    if (timer) { clearInterval(timer); timer = null; }
+    if (rain) { clearInterval(rain.timer); rain = null; }
+    ac = null; gain = null; band = null; woken = false;
+    stale = false;
+    try { old.onstatechange = null; old.close().catch(() => {}); } catch (x) { /* ignore */ }
+    return true;
+  }
   // every tap or key wakes the audio where the browser needs one; older iPhones also want a silent sound inside the tap
   const wake = (e) => {
     if (btn && e && e.target && btn.contains(e.target)) return;   // the music button does its own thing
     if (!allowed()) return;
+    renew(e);
     run(true);
     if (!woken && ac) { try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); woken = ac.state === "running"; } catch (x) { /* no matter */ } }
   };
@@ -390,6 +418,12 @@ window.ROOM_MUSIC = (function () {
     ["pointerup", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, wake, true));
     document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else run(false); });
     addEventListener("pagehide", remember);
+    // back from a game by the Back button (the browser's page cache): a fresh context at once, and the tune with it
+    addEventListener("pageshow", (e) => { if (e.persisted) { stale = true; renew(e); run(false); } });
+    // and straight away, as the room opens (also coming back from a game): wherever the browser lets sound start by
+    // itself (the app, or a browser that lets this site play after a tap on an earlier page) the tune starts at once
+    // (onstatechange); anywhere else the context waits and the first tap starts it (2026-12-27)
+    run(false);
     addEventListener("storage", (e) => { if (e.key === KEY || e.key === SOUND) { if (allowed()) run(false); else stop(); paint(); } });
   }
 

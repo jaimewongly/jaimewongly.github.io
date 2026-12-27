@@ -294,7 +294,7 @@
       ctx.__born = performance.now(); amb = null; clearTimeout(ambTimer); ambTimer = 0;
       const c = ctx; c.onstatechange = () => { if (c === ctx && c.state === "running") startAmbience(); };
     }
-    if (ctx.state === "suspended") { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the next tap tries again */ } }
+    if (ctx.state !== "running") { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the next tap tries again */ } }
     return ctx;
   }
   // Phones pause audio when you leave the page, and iPhones sometimes leave it "running" but silent. Audio may only
@@ -303,13 +303,29 @@
   // so a silent one is, once per context.
   let stale = false;
   document.addEventListener("visibilitychange", () => { if (document.hidden) { stale = true; restAmbience(); } else startAmbience(); });
-  addEventListener("pageshow", (e) => { if (e.persisted) stale = true; });
+  // back from a game by the Back button (the browser's page cache): a fresh context at once, and the ambience with it
+  // wherever the browser lets sound start by itself; otherwise the first tap starts it (2026-12-27)
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    if (ctx) { try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (x) { /* ignore */ } ctx = null; amb = null; clearTimeout(ambTimer); ambTimer = 0; }
+    stale = false;
+    if (on) { ensure(); startAmbience(); }
+  });
   addEventListener("pagehide", () => { rainStop(); seasonStop(); });
-  function wake() {
+  // a context "running" with its clock stopped is silent: between two taps half a second or more apart, its clock
+  // should have moved on with the wall clock (the games' house kit marks this as __houseStuck; the arcade has no kit)
+  function frozen(c) {
+    const now = performance.now(), s = c.__seen; c.__seen = [now, c.currentTime, c.state];
+    return !!s && s[2] === "running" && c.state === "running" && now - s[0] > 500 && c.currentTime - s[1] < (now - s[0]) / 4000;
+  }
+  // (2026-12-27: not only after the page was away; a context still not running, or running with its clock stopped,
+  // a second or more after it was made is swapped too, on a real tap, not a press)
+  function wake(e) {
     if (!on) return;
-    if (ctx && stale && performance.now() - (ctx.__born || 0) > 1000) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } ctx = null; amb = null; clearTimeout(ambTimer); ambTimer = 0; }
+    if (ctx && !(e && e.type === "pointerdown") && (frozen(ctx) || stale || (ctx.state !== "running" && ctx.__tapped)) && performance.now() - (ctx.__born || 0) > 1000) { try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (x) { /* ignore */ } ctx = null; amb = null; clearTimeout(ambTimer); ambTimer = 0; }
     stale = false;
     const c = ensure(); if (!c) return;
+    if (e && e.isTrusted && e.type !== "pointerdown") c.__tapped = true;   // a later tap may swap it if it still isn't running
     if (blipped !== c) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); blipped = c; } catch (e) { /* no matter */ } }
     startAmbience(true);
   }
@@ -401,15 +417,12 @@
     } catch (e) { /* the context is gone */ }
     setTimeout(() => { try { r.out.disconnect(); r.lim.disconnect(); } catch (e) { /* gone */ } }, 1600);
   }
-  // straight away, as the town opens, wherever sound may play by itself: the App Store app (its build marks <html>
-  // with "app" before the page runs), or a browser that says so. Other browsers would only hold the audio (and grumble
-  // in the console), so there it waits for the first tap.
-  const mayPlay = () => {
-    if (document.documentElement.classList.contains("app")) return true;
-    try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return true; } catch (e) { /* the website */ }
-    try { return !!(navigator.getAutoplayPolicy && navigator.getAutoplayPolicy("audiocontext") === "allowed"); } catch (e) { return false; }
-  };
-  if (on && mayPlay()) { ensure(); startAmbience(); }
+  // straight away, as the town opens (also coming back from a game): the context is made and asked to run at once.
+  // Where sound may play by itself (the App Store app, or a browser that lets this site play after a tap on an
+  // earlier page) the ambience starts then (onstatechange); anywhere else the context waits and the first tap starts
+  // it. (2026-12-27: this used to wait for the first tap everywhere but the app; a browser that holds the audio may
+  // note it in the console, which is harmless)
+  if (on) { ensure(); startAmbience(); }
 
   // The first tap anywhere sounds: if it set off nothing with a sound of its own, the hello plays. After that, any
   // button or link that made no sound gets the Soft Tick (the house kit's rule), and a tap on the open town is quiet.

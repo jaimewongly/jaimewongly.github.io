@@ -175,7 +175,7 @@ window.TOWN_MUSIC = (function () {
       ctx.__born = performance.now(); cur = null;
       const c = ctx; c.onstatechange = () => { if (c === ctx && c.state === "running") play(); };
     }
-    if (ctx.state === "suspended") { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the next tap tries again */ } }
+    if (ctx.state !== "running") { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the next tap tries again */ } }
     return ctx;
   }
   // force: inside a real tap, so a context still "suspended" is about to run (the fade waits with the audio clock)
@@ -187,17 +187,33 @@ window.TOWN_MUSIC = (function () {
     cur = Player(ctx, want); cur.start(secs || 2.5);
   }
   function rest(secs) { if (cur) { cur.stop(secs || 0.6); cur = null; } }
-  function wake() {
+  // a context "running" with its clock stopped is silent: between two taps half a second or more apart, its clock
+  // should have moved on with the wall clock (the games' house kit marks this as __houseStuck; the arcade has no kit)
+  function frozen(c) {
+    const now = performance.now(), s = c.__seen; c.__seen = [now, c.currentTime, c.state];
+    return !!s && s[2] === "running" && c.state === "running" && now - s[0] > 500 && c.currentTime - s[1] < (now - s[0]) / 4000;
+  }
+  // (2026-12-27: not only after the page was away; a context still not running, or running with its clock stopped,
+  // a second or more after it was made is swapped too, on a real tap, not a press)
+  function wake(e) {
     if (!allowed()) return;
-    if (ctx && stale && performance.now() - (ctx.__born || 0) > 1000) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } ctx = null; cur = null; }
+    if (ctx && !(e && e.type === "pointerdown") && (frozen(ctx) || stale || (ctx.state !== "running" && ctx.__tapped)) && performance.now() - (ctx.__born || 0) > 1000) { try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (x) { /* ignore */ } ctx = null; cur = null; }
     stale = false;
     const c = ensure(); if (!c) return;
+    if (e && e.isTrusted && e.type !== "pointerdown") c.__tapped = true;   // a later tap may swap it if it still isn't running
     if (blipped !== c) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); blipped = c; } catch (e) { /* no matter */ } }
     play(true);
   }
   ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, wake, { capture: true, passive: true }));
   document.addEventListener("visibilitychange", () => { if (document.hidden) { stale = true; rest(0.6); } else play(); });
-  addEventListener("pageshow", (e) => { if (e.persisted) stale = true; });
+  // back from a game by the Back button (the browser's page cache): a fresh context at once, and the tune with it
+  // wherever the browser lets sound start by itself; otherwise the first tap starts it (2026-12-27)
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    if (ctx) { try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (x) { /* ignore */ } ctx = null; cur = null; }
+    stale = false;
+    if (allowed()) { ensure(); play(); }
+  });
   addEventListener("pagehide", () => rest(0.3));   // off to a room, the museum or a game: their own music takes over
   // the town's sound switch (town-sound.js handles the tap first; this looks just after)
   document.addEventListener("click", (e) => {
@@ -211,13 +227,11 @@ window.TOWN_MUSIC = (function () {
     want = n; play(false, 4);
   }
   addEventListener("town-time", (e) => { const d = e.detail || {}; scene(d.season || S0.season, d.time || "day"); });
-  // where sound may play by itself (the App Store app), straight away, like the town's ambience
-  const mayPlay = () => {
-    if (document.documentElement.classList.contains("app")) return true;
-    try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return true; } catch (e) { /* the website */ }
-    try { return !!(navigator.getAutoplayPolicy && navigator.getAutoplayPolicy("audiocontext") === "allowed"); } catch (e) { return false; }
-  };
-  if (allowed() && mayPlay()) { ensure(); play(); }
+  // straight away, as the town opens (also coming back from a game): the context is made and asked to run at once.
+  // Where sound may play by itself (the App Store app, or a browser that lets this site play after a tap on an
+  // earlier page) the tune starts then (onstatechange); anywhere else the context waits and the first tap starts it.
+  // (2026-12-27: this used to wait for the first tap everywhere but the app)
+  if (allowed()) { ensure(); play(); }
 
   return {
     TUNES, scene, playing: () => (cur ? cur.name : ""), level: levelOf,
