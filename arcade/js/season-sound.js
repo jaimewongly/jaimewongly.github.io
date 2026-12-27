@@ -27,7 +27,7 @@ window.COZY_SEASON_SOUND = (function () {
   //   "c" handbells: a warm, round little peal of Christmas handbells that settles on a chord
   //   "d" sleigh bells going by, then a tiny celesta twinkle as they fade
   // o.winterBell overrides it, for the samples.
-  const WINTER_BELL = "";
+  const WINTER_BELL = "a";
   // With the town's music in (Jaime, 2026-12-27: "the waves and wind and the birds are way too loud, and the music is
   // too quiet"): the soft beds (summer's waves and warm air at WAVES of their first level, autumn's rustling leaves at BED and
   // spring's songbird at BIRD, so they sit under the music; the wood chime stays an accent a little over the music's
