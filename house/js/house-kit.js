@@ -37,7 +37,7 @@
   const AC = window.AudioContext || window.webkitAudioContext;
   if (AC) {
     const House = class extends AC {
-      constructor(...a) { super(...a); this.__houseHeld = false; ctxs.push(this); }
+      constructor(...a) { super(...a); this.__houseHeld = false; this.__houseStuck = false; this.__houseBorn = performance.now(); ctxs.push(this); }
       suspend() { this.__houseHeld = true; return super.suspend(); }   // the game switched sound off
       resume() { this.__houseHeld = false; return super.resume(); }
     };
@@ -64,8 +64,27 @@
     clearTimeout(hint._t); hint._t = setTimeout(hideHint, 3200);
   }
   function hideHint() { if (hint) hint.classList.remove("on"); }
+  // A watch on the sound clock (2026-12-27): an iPhone can hand a page back with its audio "running" but its
+  // clock stopped (silent), and no hide/show event to tell the game. 400 ms after a real tap, a context more
+  // than a second old that is still not running, or whose clock barely moved, is marked c.__houseStuck; the
+  // game's own tap-to-wake (stuckAudio in its sound.js) then builds a fresh one on the next tap.
+  let watch = 0;
+  function watchClock() {
+    const now = performance.now();
+    const seen = live().filter((c) => !c.__houseHeld).map((c) => [c, c.currentTime, c.state]);
+    clearTimeout(watch);
+    watch = setTimeout(() => {
+      if (document.hidden) return;
+      const wall = (performance.now() - now) / 1000;
+      seen.forEach(([c, t0, s0]) => {
+        if (c.__houseHeld || c.state === "closed" || performance.now() - c.__houseBorn < 1000) return;
+        if (c.state !== "running" || (s0 === "running" && c.currentTime - t0 < wall * 0.25)) c.__houseStuck = true;
+      });
+    }, 400);
+  }
   function onGesture(e) {
     wake();
+    if (e.type === "touchend" || e.type === "pointerup" || e.type === "click" || e.type === "keydown") watchClock();
     if (e.type === "touchend" || e.type === "pointerup" || e.type === "keydown") {
       clearTimeout(check);
       check = setTimeout(() => { if (asleep()) showHint(); else hideHint(); }, 450);
@@ -75,6 +94,7 @@
     document.addEventListener(ev, onGesture, { capture: true, passive: true }));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { hinted = false; wake(); } });
   window.addEventListener("pageshow", () => { hinted = false; wake(); });
+  window.addEventListener("focus", () => wake());   // back from the app switcher, which on some phones only gives focus
 
   // ---------- 3. a soft tap on menu buttons that make no sound of their own ----------
   // The game hands over its own softest UI sound (so it follows the game's sound on/off and volume):

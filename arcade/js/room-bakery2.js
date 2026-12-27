@@ -1105,7 +1105,7 @@
   // a bouncy pizzicato with a glockenspiel tune, like a kitchen clock ticking along.
   // F major, 4/4 at 100; about 2 minutes
   const MUSIC = {
-    bpm: 100, meter: 4, level: 0.64, echo: [1.2, 0.16], accLo: 48, pattern: "pizz4",
+    bpm: 100, meter: 4, level: 13.22, echo: [1.2, 0.16], accLo: 48, pattern: "pizz4",
     inst: { lead: "glock", alt: "pizz", acc: "pizz", bass: "pizz" }, mix: { acc: 0.45, bass: 0.7 },
     sections: {
       A: { chords: "F Dm Bb C7 F Dm Gm7,C7 F",

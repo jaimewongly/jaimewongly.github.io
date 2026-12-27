@@ -1137,7 +1137,7 @@
   // a slow, swaying sea-shanty on the accordion, with a tin whistle taking the tune at times.
   // D minor with an F major B, 3/4 at 72; about 2 minutes
   const MUSIC = {
-    bpm: 72, meter: 3, level: 0.63, echo: [1.4, 0.18], accLo: 48, pattern: "sway3",
+    bpm: 72, meter: 3, level: 6.75, echo: [1.4, 0.18], accLo: 48, pattern: "sway3",
     inst: { lead: "accordion", alt: "whistle", acc: "accordion", bass: "bass" }, mix: { acc: 0.4, bass: 0.75 },
     sections: {
       A: { chords: "Dm C Dm A Dm F C,A Dm",

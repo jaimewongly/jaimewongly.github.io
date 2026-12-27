@@ -839,10 +839,10 @@
     s += `<g data-slot="setting" data-hop="setting">${g(112, 452, .96, table(fr) + setting(se.id, live))}</g>`;
     // the chair (right front), its cushion, and the plushie on it
     s += contact(298, 582, 50, 6) + `<g data-slot="chair" data-hop="chair">${g(298, 528, .7, chair(ch.id, cu))}</g>`;
+    // (picky run1) the picked cushion was all under the plushie, so the chair also holds the tile's square tufted
+    // cushion; (Jaime) it sits BEHIND the plushie, leaning on the chair back at its side, so the plushie shows whole
+    s += `<g data-slot="cushion" data-hop="cushion">${g(315, 490, 1, `<g transform="rotate(12) scale(.78) translate(-40 -41)">${cushionTile(cu)}</g>`)}</g>`;
     s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="253" y="440" width="86" height="99" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>`;
-    // (picky run1) the picked cushion was all under the plushie: now it also holds the tile's square tufted cushion in its
-    // lap, so a cushion pick always shows
-    s += `<g data-slot="cushion" data-hop="cushion">${g(304, 517, 1, `<g transform="rotate(7) scale(.6) translate(-40 -41)">${cushionTile(cu)}</g>`)}</g>`;
     // a fern in a pot at the front left, cropped by the edge, for depth
     const ff = fernCrown(-40, 20, 64, A);
     s += `<g pointer-events="none">${g(-6, 612, 1.1, ff.back + pot(50, 34) + ff.front)}</g>`;
@@ -872,7 +872,7 @@
   // light acoustic guitar picking, a flute with the tune and now and then a bird or two
   // (gently: two tiny chirps in a gap). G major, 4/4 at 76; A, its second ending, B; about 2.5 minutes
   const MUSIC = {
-    bpm: 76, meter: 4, level: 0.45, echo: [1.7, 0.22], accLo: 43, pattern: "pick4",
+    bpm: 76, meter: 4, level: 4.15, echo: [1.7, 0.22], accLo: 43, pattern: "pick4",
     inst: { lead: "flute", alt: "guitar", acc: "guitar", bass: "guitar" }, mix: { acc: 0.5, bass: 0.6 },
     sections: {
       A: { chords: "G Em C D G Em Am7 D7",

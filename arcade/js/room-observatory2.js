@@ -862,7 +862,7 @@
   // a music box, slow and twinkly, with a celesta answering (Jaime: "a gentle music box for the Star Dome").
   // D major, 3/4 at 66; A, its second ending, B and a sparse C (the music box's tines just ringing); about 2.5 minutes
   const MUSIC = {
-    bpm: 66, meter: 3, level: 0.72, echo: [2.6, 0.34], accLo: 50, pattern: "box3",
+    bpm: 66, meter: 3, level: 3.74, echo: [2.6, 0.34], accLo: 50, pattern: "box3",
     inst: { lead: "musicbox", alt: "celesta", acc: "musicbox", bass: "musicbox" }, mix: { acc: 0.5, bass: 0.55 },
     sections: {
       A: { chords: "D F#m G D Bm G Em7 A7",

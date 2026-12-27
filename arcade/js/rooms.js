@@ -289,15 +289,29 @@
       try {
         if (!ac) {
           const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
-          ac = new A(); master = ac.createGain(); master.gain.value = 0.3;
+          ac = new A(); ac.__born = performance.now(); master = ac.createGain(); master.gain.value = 0.3;
           const comp = ac.createDynamicsCompressor(); comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
           const lim = ac.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
           master.connect(comp).connect(lim).connect(ac.destination);
         }
-        if (ac.state === "suspended") ac.resume();
+        if (ac.state !== "running") ac.resume().catch(() => {});
         return ac;
       } catch (e) { return null; }
     }
+    // Phones can leave audio asleep after the page was away, or "running" but silent, and a resume may never bring it
+    // back. On a real tap, a context a second or more old that is stuck is let go; the tap's own sound builds a fresh
+    // one (inside the tap, so it may play). (2026-12-27, the games' house pattern)
+    let stale = false;
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) stale = true; });
+    addEventListener("pageshow", (e) => { if (e.persisted) stale = true; });   // back from the browser's page cache
+    function frozen(c) {   // running, but its clock stopped between two taps
+      const now = performance.now(), s = c.__seen; c.__seen = [now, c.currentTime, c.state];
+      return !!s && s[2] === "running" && c.state === "running" && now - s[0] > 500 && c.currentTime - s[1] < (now - s[0]) / 4000;
+    }
+    ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, () => {
+      if (!ac || performance.now() - (ac.__born || 0) < 1000) return;
+      if (frozen(ac) || stale || ac.state !== "running") { try { ac.close().catch(() => {}); } catch (e) { /* ignore */ } ac = null; master = null; stale = false; }
+    }, { capture: true, passive: true }));
     // tone(freq, when (s from now), dur, { type, vol, slide }): one soft note with a quick rise and a gentle fall
     function tone(f, at = 0, dur = 0.18, o = {}) {
       const c = ctx(); if (!c) return;

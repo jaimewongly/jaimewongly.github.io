@@ -18,7 +18,7 @@ window.SD_AUDIO = (function () {
   // silent. Browsers only let audio (re)start inside a real tap or key press (not a drag), so after
   // the page comes back, the next tap builds a fresh audio context and plays a silent blip.
   function makeAudio() {
-    if (actx) { try { actx.close(); } catch (e) { /* ignore */ } }
+    if (actx && actx.state !== "closed") { try { actx.close().catch(() => {}); } catch (e) { /* ignore */ } }
     actx = new (window.AudioContext || window.webkitAudioContext)();
     actx.__out = actx.createGain(); actx.__out.gain.value = VOLUME; outChain(actx, actx.__out);
     const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource();
@@ -27,7 +27,7 @@ window.SD_AUDIO = (function () {
   }
   function wakeAudio(fromGesture) {
     const fresh = actx && Date.now() - madeAt < 1000; // one tap fires several events: build once
-    if (!actx || (fromGesture && !fresh && (audioStale || actx.state !== "running"))) makeAudio();
+    if (!actx || actx.state === "closed" || (fromGesture && !fresh && (audioStale || actx.__houseStuck || actx.state !== "running"))) makeAudio();
     if (actx.state !== "running") actx.resume().catch(() => {});
   }
   document.addEventListener("visibilitychange", () => { audioStale = true; });

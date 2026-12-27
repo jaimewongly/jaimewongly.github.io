@@ -34,7 +34,7 @@ window.SND = (() => {
   let audioStale = false;
   document.addEventListener('visibilitychange', () => { audioStale = true; });
   window.addEventListener('pageshow', () => { audioStale = true; });
-  const stuckAudio = (c) => !!c && (audioStale || c.state !== 'running') && performance.now() - (c.__born || 0) > 1000;
+  const stuckAudio = (c) => !!c && (audioStale || c.__houseStuck || c.state !== 'running') && performance.now() - (c.__born || 0) > 1000;
   function revive() {
     if (!on) return;
     if (ctx && !stuckAudio(ctx)) { audioStale = false; return; }

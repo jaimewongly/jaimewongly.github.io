@@ -2601,8 +2601,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ].map((L) => ({ ...L, draw: (o = {}) => speedwayArt(L, o), box: SPEED_BOX }));
   const speedDraw = (pick, o = {}) => speedwayArt(version("speedway", pick.speedway), o);
   // the phone band's own scenery, right of the road down to the dock (the Speedway stands on the left)
-  const speedBand = () => `${patch(292, 562, 1.3)}${patch(70, 600, 1.1)}${sTree(232, 556, .95)}${sPine(262, 540, .85)}${sTree(318, 548, 1)}${sPine(352, 576, .9)}${sTree(282, 590, .85, "#a5d99a")}${sTree(374, 540, .8)}
-    ${flowers(248, 590)}${flowers(336, 592)}${bush(212, 596, .9)}${pennants(318, 532, 374, 524, ["#f0745c", YEL, BLUE], "tri", 7)}${planter(178, 596)}${bush(214, 552, .8)}${bush(222, 553, .7, "#8fcf8a")}`;
+  const speedBand = () => `${patch(70, 600, 1.1)}${sTree(232, 540, .9)}${sTree(372, 546, .85)}${sPine(366, 586, .75)}${bush(344, 590, .8, "#8fcf8a")}${planter(178, 596)}${bush(214, 552, .8)}${bush(222, 553, .7, "#8fcf8a")}${flowers(240, 604)}${flowers(358, 604)}`;
   // the "New!" sticker on the Speedway's sign until the racer has been opened (town.js says when): a little tilted coral tag
   const newTag = (x, y) => `<g transform="translate(${x} ${y}) rotate(9)"><rect x="-15" y="-8" width="30" height="16" rx="8" fill="#f0745c" ${S}/><text x="0" y="3.6" text-anchor="middle" font-size="9.5" font-weight="900" fill="${CREAM}">New!</text></g>`;
 
@@ -2647,9 +2646,12 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
       taps: { observatory: [4, 38, 112, 122], castle: [130, 4, 126, 176], windmill: [250, 22, 136, 140], booknook: [12, 176, 104, 122], bakery: [276, 176, 104, 122],
         clock: [146, 192, 98, 158], cottage: [10, 312, 136, 150], fair: [150, 348, 116, 124], station: [286, 346, 96, 116], harbour: [10, 498 + D, 256, 132] },
       friends: { clock: [154, 308], island: [344, 582 + D], windmill: [286, 124], cottage: [26, 354] },   // cottage friend: up between the Book Nook and the Cozy Cottage (round 3)
-      // the museum takes the palm island's corner of the sea, right of the dock; the island and
-      // its friend move into the harbour bay, between the lighthouse and the dock, and the boat sails a little out
-      museum: { pos: [320, 566 + D, .86], shore: -35, sign: [320, 574 + D], tap: [264, 498 + D, 122, 114], island: [122, 568 + D], friend: [140, 572 + D], boat: [88, 632 + D] },
+      // the museum (Jaime 2026-12-27: its sand island looked cut off from the beach): with the Speedway's band it stands on
+      // dry land in that band, right of the road, its sign in line with the Speedway's and a short path to the road; the
+      // palm island keeps its own corner of the sea. With no band (the app) there is no room above the beach: it stands
+      // on a sand headland that flows out of the beach (shore -47 meets the beach's edge), the island in the harbour bay.
+      museum: !D ? { pos: [320, 566, .86], shore: -47, sign: [320, 574], tap: [264, 498, 122, 114], island: [122, 568], friend: [140, 572], boat: [88, 632] } : { pos: [296, 484 + D, .86], shore: null, sign: [296, 490 + D], tap: [242, 408 + D, 108, 118], island: [332, 584 + D], friend: [350, 588 + D], boat: [108, 626 + D],
+        under: `<path d="M203,${482 + D} H262" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M190,${482 + D} H262" fill="none" stroke="#f6e7c6" stroke-width="8" stroke-linecap="round"/>` },
       // the Speedway: in its band on the left, above the lighthouse; the grass and trees to its right fill the band
       speedway: D ? { pos: [104, 591, 1], sign: [104, 594] } : null,
       back(o) {
@@ -2823,7 +2825,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     try {
     const mark = (id, vid, inner) => (SEASON_HOOK ? `<g data-b="${id}" data-v="${esc(vid)}">${inner}</g>` : inner);
     const mv0 = version("museum", pick.museum);
-    const M = mus ? { ...mus, art: g(mus.pos[0], mus.pos[1], mus.pos[2] * K, museumSand(mus.shore) + mark("museum", mv0.id, mv0.draw())) } : null;
+    const M = mus ? { ...mus, art: (mus.under || "") + g(mus.pos[0], mus.pos[1], mus.pos[2] * K, (mus.shore != null ? museumSand(mus.shore) : "") + mark("museum", mv0.id, mv0.draw())) } : null;
     // the Speedway (website only for now): o.speedway true / false forces it (tests); o.speedNew: its sign wears "New!"
     const sp = (o.speedway != null ? o.speedway : speedwayOn()) && L.speedway ? L.speedway : null;
     const SP = sp ? g(sp.pos[0], sp.pos[1], sp.pos[2] * K, mark("speedway", version("speedway", pick.speedway).id, speedDraw(pick, { move: !o.still }))) : "";

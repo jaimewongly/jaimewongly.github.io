@@ -52,6 +52,7 @@
     }
     keepTime();
     placePins();
+    if (open) keepInSight();   // a new pick may be bigger or smaller
     rainNow();
   }
   // a rainy pick (room.rain(api), e.g. the Book Nook's Rainy Day window) plays a soft rain under the music
@@ -98,16 +99,68 @@
   // the tabs and buttons under the scene).
   function placePins() {
     const sv = $("rm-scene").querySelector("svg"); if (!sv) return;
-    const r = sv.getBoundingClientRect(), b = $("rm-scene").getBoundingClientRect();
+    // measured in the scene's own pixels, so a scene lifted and shrunk for an open picker (lift) places them the same
+    const b0 = $("rm-scene").getBoundingClientRect(), r0 = sv.getBoundingClientRect(), k = b0.width / ($("rm-scene").offsetWidth || b0.width) || 1;
+    const r = { left: (r0.left - b0.left) / k, top: (r0.top - b0.top) / k, width: r0.width / k, height: r0.height / k };
+    r.right = r.left + r.width; r.bottom = r.top + r.height;
     $("rm-scene").querySelectorAll(".rm-actpin").forEach((el) => {
       const w = el.offsetWidth || 0, h = el.offsetHeight || 44;
       const x = Math.max(r.left + 10, Math.min(r.right - 10 - w, r.left + r.width * el.dataset.x / 100));
       const y = Math.max(r.top + h + 12, Math.min(r.bottom - 15, r.top + r.height * el.dataset.y / 100));
-      el.style.left = (x - b.left) + "px";
-      el.style.top = (y - b.top) + "px";
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.style.visibility = open ? "hidden" : "";   // the activities' pills step aside while a picker is open (they sat on the picks)
     });
   }
-  addEventListener("resize", () => { placePins(); fitChips(); });
+
+  // ---------- the picker keeps its pick in sight ----------
+  // The sheet covers the bottom of the screen, and on a short phone that is where the rug, the floor, the bag... are
+  // drawn (Mr. Picky: the sheet hid the very thing being picked). While a picker is open the whole scene shrinks (to
+  // 70% at the least) into the strip between the top bar and the sheet, still framed; where even that is too little,
+  // it slides up under the top bar until the thing shows (and shrinks a little if the thing is taller than the
+  // strip). A thing that is only a sliver under the sheet, a big thing that mostly shows already (a wall) and a thing
+  // beside the sheet (the sideways panel) leave the scene where it is. It goes back when the sheet closes.
+  let lift = { dy: 0, k: 1 };
+  function keepInSight() {
+    const sc = $("rm-scene"), sv = sc.querySelector("svg");
+    const set = (dy, k) => {
+      if (Math.abs(dy - lift.dy) < 3 && Math.abs(k - lift.k) < 0.01) return;
+      lift = { dy, k };
+      sc.style.transformOrigin = "50% 0";
+      sc.style.transition = reduced ? "none" : "transform .3s ease-out";
+      sc.style.transform = dy || k !== 1 ? `translateY(${dy.toFixed(1)}px) scale(${k.toFixed(3)})` : "";
+      placePins();
+    };
+    if (!open || !sv) { set(0, 1); return; }
+    const card = $("rm-sheet").querySelector(".rm-card");
+    // the card's resting place (offsets, so not its slide-in animation); the sheet fills the screen from 0, 0
+    const cL = card.offsetLeft, cR = cL + card.offsetWidth, cT = card.offsetTop;
+    // measure the scene where it rests: undo the lift for a moment (no transition, so nothing moves on screen)
+    const was = sc.style.transform; sc.style.transition = "none"; sc.style.transform = "";
+    const sr = sc.getBoundingClientRect(), vr = sv.getBoundingClientRect();
+    let t0 = Infinity, t1 = -Infinity, x0 = Infinity, x1 = -Infinity;
+    sc.querySelectorAll(`[data-slot="${open}"]`).forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const a = Math.max(r.top, vr.top), b = Math.min(r.bottom, vr.bottom), l = Math.max(r.left, vr.left), g = Math.min(r.right, vr.right);
+      if (b - a < 1 || g - l < 1) return;
+      t0 = Math.min(t0, a); t1 = Math.max(t1, b); x0 = Math.min(x0, l); x1 = Math.max(x1, g);
+    });
+    sc.style.transform = was; void sc.offsetWidth;
+    if (!(t1 > t0)) { set(0, 1); return; }
+    const top = Math.max(0, document.querySelector(".rm-top").getBoundingClientRect().bottom) + 6, bot = cT - 10;
+    const th = t1 - t0, band = bot - top;
+    if (band < 60 || x1 <= cL || x0 >= cR || t1 <= bot + 12) { set(0, 1); return; }   // a sliver under the sheet: leave it be
+    if (th > band && (bot - t0) / th >= 0.75) { set(0, 1); return; }
+    // best: the whole room, a little smaller, framed in the strip (nothing cut off under the top bar)
+    const kAll = band / vr.height;
+    if (kAll >= 0.7) { const k = Math.min(1, kAll); set(Math.min(0, top - (sr.top + (vr.top - sr.top) * k)), k); return; }
+    const k = th > band ? Math.max(0.7, band / th) : 1;
+    const at = (y) => sr.top + (y - sr.top) * k;
+    let dy = bot - at(t1);
+    if (at(t0) + dy < top) dy = top - at(t0);   // too tall even shrunk: its top part shows
+    set(Math.min(0, dy), k);
+  }
+  addEventListener("resize", () => { placePins(); fitChips(); keepInSight(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitChips(); placePins(); });
   function sceneTap(e) {
     if (e.target.closest && e.target.closest(".rm-say,.rm-actpin")) return;
@@ -143,7 +196,7 @@
   }
   function hush() {
     if (!talking) return;
-    const t = talking; talking = null; clearTimeout(t.timer);
+    const t = talking; talking = null; clearTimeout(t.timer); t.stop();
     t.el.classList.add("bye"); setTimeout(() => t.el.remove(), reduced ? 0 : 260);
   }
   function say(anchor, lines, o = {}, box) {
@@ -156,17 +209,48 @@
     el.innerHTML = `<span class="rm-say-t"></span>` + (o.slot ? `<button type="button" class="rm-say-pill">Change</button>` : "");
     el.querySelector(".rm-say-t").textContent = line;
     sc.appendChild(el);
-    // above the thing, its tail pointing down at it; below it when there is no room above; kept inside the scene
-    const a = anchor.getBoundingClientRect(), s = sc.getBoundingClientRect(), bw = el.offsetWidth, bh = el.offsetHeight;
-    const cx = a.left + a.width / 2 - s.left, above = a.top - s.top - bh - 12 > 4;
-    const left = Math.max(6, Math.min(s.width - bw - 6, cx - bw / 2));
-    el.style.left = left + "px";
-    el.style.top = (above ? a.top - s.top - bh - 10 : a.bottom - s.top + 10) + "px";
-    el.style.setProperty("--tail", Math.max(14, Math.min(bw - 14, cx - left)) + "px");
-    el.classList.add(above ? "up" : "down");
+    // above the thing, its tail pointing down at it; below it when there is no room above; kept inside the picture the
+    // thing is drawn in (an activity's box also holds its buttons: a bubble there hid their names, Mr. Picky). A
+    // backdrop as wide as most of the picture with no room above it (a train window's sky on a short phone) gets the
+    // bubble inside its top: under it, the bubble landed on the travellers. It is placed again when the picture changes
+    // (an activity's next step moved its buttons up under a bubble that stayed put); a thing redrawn with the same id
+    // is found again.
+    const place = () => {
+      if (!document.contains(anchor)) { const twin = anchor.id && sc.querySelector("#" + CSS.escape(anchor.id)); if (!twin) return; anchor = twin; }
+      const s = sc.getBoundingClientRect(), bw = el.offsetWidth, bh = el.offsetHeight;
+      let a = anchor.getBoundingClientRect();
+      let pic = anchor.closest ? anchor.closest("svg") : null;
+      while (pic && pic.parentElement && pic.parentElement.closest("svg")) pic = pic.parentElement.closest("svg");   // the outermost picture
+      if (pic && !sc.contains(pic)) pic = null;
+      const pr = pic ? pic.getBoundingClientRect() : s;
+      // never up under the top bar (a ride's picture can reach behind it)
+      const bar = document.querySelector(".rm-top"), barB = bar ? bar.getBoundingClientRect().bottom : -Infinity;
+      const fT = Math.max(s.top, pr.top, barB) - s.top, fB = Math.min(s.bottom, pr.bottom) - s.top;
+      // the thing's part that shows (a clipped sky reaches far past its window)
+      if (pic) { const t = Math.max(a.top, pr.top, barB), b = Math.min(a.bottom, pr.bottom); if (b > t) a = { left: a.left, width: a.width, top: t, bottom: b, height: b - t }; }
+      const cx = a.left + a.width / 2 - s.left, aT = a.top - s.top, aB = a.bottom - s.top;
+      const above = aT - bh - 12 > fT + 4, inside = !above && a.width >= Math.max(bw + 12, pr.width * 0.7) && a.height >= bh * 2, below = !above && !inside && aB + 10 + bh < fB - 4;
+      let top = above || inside ? aT - bh - 10 : aB + 10;
+      if (inside) top = aT + 10;
+      else if (!above && !below) top = Math.max(fT + 4, Math.min(fB - bh - 4, top));
+      top = Math.max(fT + 4, top);
+      const up = above || inside || (!below && top + bh <= aT + a.height / 2);
+      const left = Math.max(6, Math.min(s.width - bw - 6, cx - bw / 2));
+      el.style.left = left + "px";
+      el.style.top = top + "px";
+      el.style.setProperty("--tail", Math.max(14, Math.min(bw - 14, cx - left)) + "px");
+      el.classList.toggle("up", up); el.classList.toggle("down", !up);
+    };
+    place();
+    let queued = 0;
+    const again = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; if (talking && talking.el === el) place(); }); };
+    const mo = window.MutationObserver ? new MutationObserver(again) : null;
+    if (mo) mo.observe(sc, { childList: true, subtree: true });
+    addEventListener("resize", again);
+    const stop = () => { if (mo) mo.disconnect(); removeEventListener("resize", again); };
     if (o.slot) el.querySelector(".rm-say-pill").addEventListener("click", (e) => { e.stopPropagation(); hush(); openPicker(o.slot); });
     el.addEventListener("click", (e) => { if (e.target === el || e.target.classList.contains("rm-say-t")) hush(); });
-    talking = { el, anchor, timer: setTimeout(hush, o.stay || 2600 + line.length * 70) };
+    talking = { el, anchor, stop, timer: setTimeout(hush, o.stay === true ? 8000 + line.length * 70 : (o.stay || 2600 + line.length * 70)) };
   }
   R.say = (anchor, lines, o) => say(anchor, lines, o);
 
@@ -199,10 +283,12 @@
     if (cu) { const tr = $("rm-tiles").getBoundingClientRect(), cr = cu.getBoundingClientRect(); if (cr.right > tr.right) $("rm-tiles").scrollLeft = cr.right - tr.right + 8; }
     const on = $("rm-tiles").querySelector(".on") || $("rm-tiles").querySelector("button");
     if (on) on.focus({ preventScroll: true });
+    keepInSight(); placePins();
   }
   function closePicker() {
     if (!open) return;
     open = null; $("rm-sheet").hidden = true; document.body.classList.remove("rm-sheet-open");
+    keepInSight(); placePins();
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 

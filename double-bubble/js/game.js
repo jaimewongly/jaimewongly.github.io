@@ -403,8 +403,8 @@
   // plays a silent blip to unlock it.
   let audioStale = false;
   function makeAudio() {
-    if (actx) { try { actx.close(); } catch (e) { /* ignore */ } }
-    actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx && actx.state !== "closed") { try { actx.close().catch(() => {}); } catch (e) { /* ignore */ } }
+    actx = new (window.AudioContext || window.webkitAudioContext)(); actx.__born = performance.now();
     // the master volume, compressor and limiter that every sound plays through
     actx.__out = actx.createGain(); actx.__out.gain.value = VOLUME; outChain(actx, actx.__out);
     const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource();
@@ -412,7 +412,10 @@
     audioStale = false;
   }
   function wakeAudio(fromGesture) {
-    if (!actx || (fromGesture && (audioStale || actx.state !== "running"))) makeAudio();
+    // a context made in the last second is only resumed: one tap fires touchend, pointerup and click, and rebuilding on
+    // each closed the new context before an iPhone had finished waking it (2026-12-27)
+    const stuck = (c) => (audioStale || c.__houseStuck || c.state !== "running") && performance.now() - (c.__born || 0) > 1000;
+    if (!actx || actx.state === "closed" || (fromGesture && stuck(actx))) makeAudio();
     if (actx.state !== "running") actx.resume().catch(() => {});
   }
   document.addEventListener("visibilitychange", () => { audioStale = true; });

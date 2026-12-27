@@ -37,11 +37,13 @@
  *      chords: one per bar, two with a comma ("Gm,C": the first takes the first half, 2 beats of 4 or 2 of 3);
  *      tune: bars split by "|", each note NAME+OCTAVE:BEATS ("r" is a rest); the beats in a bar add up to the meter.
  *   form: [{ s: "A", lead: "alt" | false, oct, pad, bass: false, birds, shaker }, ...]
+ *   warm (optional): the band's top, in Hz (6200 when not given)
  * } */
 window.ROOM_MUSIC = (function () {
   "use strict";
   const KEY = "cozy.rooms.music", SOUND = "cozy.town.sound", POS = "cozy.rooms.music.pos";
-  const LEVEL = 0.05;   // the house level for a tune at level 1 (measured against Four's Company's jazz: see the report)
+  const LEVEL = 0.05;   // the house level for a tune at level 1; each room's own level brings its tune to the museum music's
+                        // loudness (Jaime, 2026-12-27: the museum is the reference; ear-weighted 100 ms, about -47 on average)
 
   // ---------- reading a tune ----------
   const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -81,6 +83,7 @@ window.ROOM_MUSIC = (function () {
     stride4: [[0, "b0", 0.9], [1, "c", 0.8], [2, "b1", 0.9], [3, "c", 0.8]],
     shuffle4: [[0, "b0", 0.9], [1, "c", 0.35], [2, "b1", 0.9], [3, "c", 0.35], [3.5, "c", 0.25]],
     pizz4: [[0, "b0", 0.5], [0.5, "c", 0.3], [1, "b1", 0.5], [1.5, "c", 0.3], [2, "b0", 0.5], [2.5, "c", 0.3], [3, "b1", 0.5], [3.5, "c", 0.3]],
+    lull4: [[0, "b0", 4], [1, 2, 3], [2, 3, 2.2], [3, 4, 1.2]],   // the town's winter night: four soft notes a bar
   };
 
   // a small steady dice, so the made-up touches (a little velocity, the birds) are the same every time round
@@ -150,7 +153,7 @@ window.ROOM_MUSIC = (function () {
     const O = (type, f, t, end, to) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(t); o.stop(end + 0.05); return o; };
     // the room: a soft echo made from a little burst of fading noise (the same every time), dark at the top
     const [eSec, eWet] = T.echo || [1.6, 0.22];
-    const mix = G(1), warm = F("lowpass", 6200, 0.5); mix.connect(warm).connect(out);
+    const mix = G(1), warm = F("lowpass", T.warm || 6200, 0.5);   // warm: a darker top, if a tune asks (the town's winter, under the sleigh bells) mix.connect(warm).connect(out);
     if (c.createConvolver && eWet > 0) {
       const n = Math.floor(c.sampleRate * eSec), ir = c.createBuffer(2, n, c.sampleRate);
       for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let s = 7 + ch * 101; for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = (s / 1073741823.5 - 1) * Math.pow(1 - i / n, 3) * Math.exp(-3 * i / n); } }
@@ -241,7 +244,7 @@ window.ROOM_MUSIC = (function () {
     if (!ac || ac.state === "closed") {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
       try { ac = new A(); } catch (e) { return null; }
-      gain = null; band = null;
+      ac.__born = performance.now(); gain = null; band = null; if (timer) { clearInterval(timer); timer = null; } if (rain) { clearInterval(rain.timer); rain = null; }   // a closed context's band (and its timer) went with it
       ac.onstatechange = () => { if (ac && ac.state === "running") { if (!timer) start(); else rainSync(false); } };
     }
     return ac;
@@ -292,7 +295,7 @@ window.ROOM_MUSIC = (function () {
     if (band) { const b = band; band = null; gain = null; setTimeout(() => b.close(), 600); }
   }
   // ---------- rain: a soft bed of filtered noise, drops on the glass, now and then a fatter drip ----------
-  const RAIN_LEVEL = 0.014;   // measured against the tunes (rainRender): about 7-10 dB under the tunes (RMS), so it sits underneath
+  const RAIN_LEVEL = 0.012;   // measured against the tunes (rainRender, ear-weighted 100 ms): about 8 dB under the tunes on average, so it sits underneath
   let rainWant = false, rain = null;
   const rainOk = () => rainWant && !!window.COZY_RAIN && isOn() && soundOn() && !document.hidden;
   // the rain itself lives in rain-sound.js, shared with the town's spring rain
@@ -327,10 +330,38 @@ window.ROOM_MUSIC = (function () {
     rainSync(false);
   }
 
+  // a context "running" with its clock stopped is silent: between two taps half a second or more apart, its clock
+  // should have moved on with the wall clock (the games' house kit marks this as __houseStuck; the arcade has no kit)
+  function frozen(c) {
+    const now = performance.now(), s = c.__seen; c.__seen = [now, c.currentTime, c.state];
+    return !!s && s[2] === "running" && c.state === "running" && now - s[0] > 500 && c.currentTime - s[1] < (now - s[0]) / 4000;
+  }
+  // Phones can leave audio asleep after the page was away, or "running" but silent, and a resume may never bring it
+  // back: then a real tap (not a press) swaps in a fresh context and the music starts again on it. A context made in
+  // the last second is only resumed, so one tap's touchend + click don't build two. (2026-12-27)
+  let stale = false;
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) stale = true; });
+  addEventListener("pageshow", (e) => { if (e.persisted) stale = true; });   // back from the browser's page cache
+  function renew(e) {
+    if (!ac || ac.state === "closed" || (e && e.type === "pointerdown")) return false;
+    // (not running after a tap has already tried to wake it; the first tap only resumes one made as the page opened)
+    const stuck = frozen(ac) || stale || ac.__houseStuck || (ac.state !== "running" && ac.__tapped);
+    if (e && e.isTrusted) ac.__tapped = true;
+    if (!stuck || performance.now() - (ac.__born || 0) < 1000) return false;
+    const old = ac;
+    remember();   // the fresh context picks the tune up at the bar it was on
+    if (timer) { clearInterval(timer); timer = null; }
+    if (rain) { clearInterval(rain.timer); rain = null; }
+    ac = null; gain = null; band = null; woken = false;
+    stale = false;
+    try { old.onstatechange = null; old.close().catch(() => {}); } catch (x) { /* ignore */ }
+    return true;
+  }
   // every tap or key wakes the audio where the browser needs one; older iPhones also want a silent sound inside the tap
   const wake = (e) => {
     if (btn && e && e.target && btn.contains(e.target)) return;   // the music button does its own thing
     if (!allowed()) return;
+    renew(e);
     run(true);
     if (!woken && ac) { try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); woken = ac.state === "running"; } catch (x) { /* no matter */ } }
   };
@@ -387,10 +418,19 @@ window.ROOM_MUSIC = (function () {
     ["pointerup", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, wake, true));
     document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else run(false); });
     addEventListener("pagehide", remember);
+    // back from a game by the Back button (the browser's page cache): a fresh context at once, and the tune with it
+    addEventListener("pageshow", (e) => { if (e.persisted) { stale = true; renew(e); run(false); } });
+    // and straight away, as the room opens (also coming back from a game): wherever the browser lets sound start by
+    // itself (the app, or a browser that lets this site play after a tap on an earlier page) the tune starts at once
+    // (onstatechange); anywhere else the context waits and the first tap starts it (2026-12-27)
+    run(false);
     addEventListener("storage", (e) => { if (e.key === KEY || e.key === SOUND) { if (allowed()) run(false); else stop(); paint(); } });
   }
 
   return {
+    // the band itself, shared with the town's music (town-music.js): chain(c) the house output with its fader,
+    // Band(c, out, tune) the players, score(tune) the worked-out loop, LEVEL the house music level
+    engine: { chain, Band, score, check, LEVEL },
     boot, check, duck, isOn, rain: setRain, playing: () => !!timer, raining: () => !!rain, score: (tune) => score(tune),
     // for the samples: `secs` seconds of the rain alone into an OfflineAudioContext, at its live level
     rainRender(offline, secs, act) {
