@@ -1107,3 +1107,94 @@
     },
   });
 })();
+
+/* ---------- group E: winter (snowman) ----------
+ * The snowman (Jaime, 2026-12-27: "snowmen are another one of those items we need to add to our house drawings").
+ * Three packed snowballs, never pure white, each shaded on its lower right; twig arms with a little forked hand, a real
+ * arm's length (about one and a half times the middle ball's radius), raised a little, the left one higher, as if he
+ * waves; a knitted scarf with a hanging tail; a carrot nose; coal eyes and buttons and rosy house cheeks.
+ * The arms are shared too, for games that build their snowman up ball by ball in a win show:
+ *   HOUSE_PROPS.snowmanArms(cx, cy, r, { line, side, edge, lift, reach, root })  -> SVG of the twig arms for a middle
+ *   ball of radius r at (cx, cy), in that drawing's own units. line: its outline width; side: "left" | "right" (default
+ *   both); edge: true when they are drawn ON TOP of the ball (they start at its outline instead of tucked behind it);
+ *   lift: [left, right] degrees above level (default [32, 16]); reach: arm length in middle-ball radii (default 1.45,
+ *   or [left, right]);
+ *   root: where on the ball they come out, degrees above its middle (default 14, or [left, right]). Where snowmen stand
+ *   close together with score tokens at their right (Teeny Golf's ski lodge), one arm waves up and the other rests down. */
+(function () {
+  "use strict";
+  const H = window.HOUSE_PROPS, O = H.P.O;
+  const f2 = (n) => Math.round(n * 100) / 100;
+  const SNOW = "#fbf9f4", SNOWS = "#d6e2ee", COAL = "#4a4038", CHEEK = "#f2aaa4", CARROT = ["#ec8a3c", "#c96a28"];
+  const WOOD = "#8a5a3a";
+  const LOOKS = [   // 0: a red scarf and a black top hat; 1: a blue knitted scarf and bobble hat
+    { scarf: ["#d9574a", "#b4443a"], hat: "top" },
+    { scarf: ["#7d9cc4", "#5f7ea6"], hat: "bobble" },
+  ];
+
+  // one arm: a twig from the ball's side, out and up (lift: degrees above level), bowed a little, with a forked hand
+  function arm(cx, cy, r, s, lift, edge, reach, root) {
+    const a0 = root * Math.PI / 180, start = edge ? r * 0.98 : r * 0.75;
+    const x0 = cx + s * Math.cos(a0) * start, y0 = cy - Math.sin(a0) * start;
+    const a = lift * Math.PI / 180, L = r * reach, dx = s * Math.cos(a), dy = -Math.sin(a), bow = r * 0.07;
+    const at = (k) => [x0 + dx * L * k, y0 + dy * L * k - Math.sin(k * Math.PI) * bow];
+    const [x1, y1] = at(1), mx = x0 + dx * L * 0.5, my = y0 + dy * L * 0.5 - bow * 2;
+    const twig = (p, ang, len) => { const b = (lift + ang) * Math.PI / 180; return ` M${f2(p[0])},${f2(p[1])} L${f2(p[0] + s * Math.cos(b) * len)},${f2(p[1] - Math.sin(b) * len)}`; };
+    return `M${f2(x0)},${f2(y0)} Q${f2(mx)},${f2(my)} ${f2(x1)},${f2(y1)}` + twig(at(0.74), 48, r * 0.36) + twig(at(0.8), -38, r * 0.3);
+  }
+  function snowmanArms(cx, cy, r, o = {}) {
+    const line = o.line || 1.3, t = Math.max(r * 0.1, line * 0.55);
+    const [ll, lr] = o.lift || [32, 16], rc = o.reach || 1.45, [rl, rr] = Array.isArray(rc) ? rc : [rc, rc];
+    const rt = o.root == null ? 14 : o.root, [ql, qr] = Array.isArray(rt) ? rt : [rt, rt];
+    const d = [o.side !== "right" ? arm(cx, cy, r, -1, ll, o.edge, rl, ql) : "", o.side !== "left" ? arm(cx, cy, r, 1, lr, o.edge, rr, qr) : ""].join(" ");
+    return `<path d="${d}" fill="none" stroke="${O}" stroke-width="${f2(t + line * 0.9)}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="none" stroke="${WOOD}" stroke-width="${f2(t)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  H.snowmanArms = snowmanArms;
+
+  // a packed snowball: a slightly wide ellipse with a flat pale-blue shade on its lower right
+  function ball(cx, cy, rx, ry, k) {
+    const p = (deg) => { const t = deg * Math.PI / 180; return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]; };
+    const [ax, ay] = p(-38), [bx, by] = p(150);
+    const shade = `M${f2(ax)},${f2(ay)} A${f2(rx)},${f2(ry)} 0 0 1 ${f2(bx)},${f2(by)} A${f2(rx * 1.18)},${f2(ry * 1.3)} 0 0 0 ${f2(ax)},${f2(ay)}Z`;
+    return `<ellipse cx="${f2(cx)}" cy="${f2(cy)}" rx="${f2(rx)}" ry="${f2(ry)}" fill="${SNOW}"/><path d="${shade}" fill="${SNOWS}"/>` +
+      `<ellipse cx="${f2(cx)}" cy="${f2(cy)}" rx="${f2(rx)}" ry="${f2(ry)}" fill="none" ${k.ol()}/>`;
+  }
+  function snowman(v, k) {
+    const L = LOOKS[v], [sc, sd] = L.scarf, w = k.line;
+    const B = [0, -8.6, 9.3, 8.6], M = [0, -19.7, 7, 6.6], Hd = [0, -29.9, 6.1, 5.9];
+    let s = `<ellipse cx="0.8" cy="-0.4" rx="11.8" ry="1.6" fill="${SNOWS}"/>`;   // a little drift of snow under him
+    s += snowmanArms(M[0], M[1], M[2], { line: w });
+    s += ball(...B, k) + ball(...M, k);
+    s += [[-0.3, -19.4, .8], [-0.2, -16.2, .8], [-0.1, -10.4, .9]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${COAL}"/>`).join("");
+    s += ball(...Hd, k);
+    // the face: coal eyes, rosy cheeks, a long carrot nose (pointing a little to his left, our right)
+    s += `<ellipse cx="-2.3" cy="-31.3" rx="0.78" ry="1" fill="${COAL}"/><ellipse cx="2.1" cy="-31.3" rx="0.78" ry="1" fill="${COAL}"/>` +
+      `<ellipse cx="-4.2" cy="-27.5" rx="1.1" ry="0.68" fill="${CHEEK}"/><ellipse cx="4.2" cy="-27.5" rx="1.1" ry="0.68" fill="${CHEEK}"/>` +
+      `<path d="M-0.4,-30.4 C1.6,-30.2 4.2,-29.9 6.6,-29.5 C4.2,-29.1 1.6,-28.8 -0.4,-28.6 C-0.9,-29.2 -0.9,-29.8 -0.4,-30.4Z" fill="${CARROT[0]}" ${k.ol(w * 0.5)}/>` +
+      `<path d="M1.7,-30.1 l.15,.75 M3.5,-29.8 l.12,.5" ${k.ink(CARROT[1], .35)}/>`;
+    // the scarf round his neck, its tail hanging down his front with a little fringe
+    s += `<path d="M2,-24.8 L5.4,-17.8 L2.9,-16.9 L0.3,-24Z" fill="${sc}" ${k.ol(w * 0.7)}/>` +
+      `<path d="M1.4,-21.5 l1.6,-.6" ${k.ink(sd, .45)}/><path d="M3.1,-17 l-.2,1.1 M4.2,-17.4 l0,1.1 M5.2,-17.8 l.15,1" ${k.ink(sd, .5)}/>` +
+      `<path d="M-5.6,-25.8 Q0,-23 5.6,-25.8 L5.5,-23.5 Q0,-20.7 -5.5,-23.5Z" fill="${sc}" ${k.ol(w * 0.7)}/>` +
+      `<path d="M-2.8,-24.3 l.1,1.2 M0,-23.9 v1.2 M2.8,-24.3 l-.1,1.2" ${k.ink(sd, .45)}/>`;
+    // the hat, tipped a little
+    if (L.hat === "top") {
+      s += `<g transform="rotate(-7 0 -35.4)"><rect x="-4" y="-40.6" width="8" height="5.6" rx=".6" fill="#4a4a48" ${k.ol(w * 0.7)}/>` +
+        `<rect x="-3.6" y="-38.3" width="7.2" height="1.9" fill="${sc}"/>` +
+        `<ellipse cx="0" cy="-35.3" rx="6.8" ry="1.3" fill="#4a4a48" ${k.ol(w * 0.7)}/><path d="M-2.6,-39.7 v2.2" ${k.ink("#66665f", .6)}/></g>`;
+    } else {
+      s += `<g transform="rotate(-6 0 -35)"><path d="M-5.6,-34.6 C-5.8,-40.6 5.8,-40.6 5.6,-34.6Z" fill="${sc}" ${k.ol(w * 0.7)}/>` +
+        `<path d="M-2.6,-38.6 v3.2 M0,-39.2 v3.8 M2.6,-38.6 v3.2" ${k.ink(sd, .45)}/>` +
+        `<rect x="-6.3" y="-36" width="12.6" height="2.4" rx="1.2" fill="#f4e6cf" ${k.ol(w * 0.6)}/>` +
+        `<circle cx="0" cy="-40.3" r="1.7" fill="#f4e6cf" ${k.ol(w * 0.6)}/></g>`;
+    }
+    return s;
+  }
+  H.add("snowman", {
+    variants: 2, line: 1.3,
+    about: "a snowman: three packed snowballs, twig arms with forked hands, a knitted scarf, a carrot nose, coal eyes and buttons, rosy cheeks (2: red scarf and top hat, blue scarf and bobble hat)",
+    source: "new (2026-12-27), after the Book Nook's snowy-window snowman (arcade/js/room-booknook2.js)",
+    draw(v, k) { return snowman(v, k); },
+  });
+})();
