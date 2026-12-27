@@ -161,6 +161,28 @@ window.KIT_ART = (() => {
     }
     ctx.restore();
   }
+  // the brave-line crossings: a pair of chopsticks, a narrow cobbled path, a snowy log (flat, one brown outline)
+  function plainBridge(ctx, br, px) {
+    const long = br.h > br.w, L = long ? br.h : br.w, Wd = long ? br.w : br.h;
+    ctx.save(); ctx.translate(br.x + br.w / 2, br.y + br.h / 2); if (long) ctx.rotate(Math.PI / 2);
+    ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (br.sticks) {
+      for (const y of [-Wd * 0.22, Wd * 0.22]) {
+        ctx.beginPath(); ctx.moveTo(-L / 2 - 4, y - 3.5); ctx.lineTo(L / 2 + 4, y - 2); ctx.lineTo(L / 2 + 4, y + 2); ctx.lineTo(-L / 2 - 4, y + 3.5); ctx.closePath();
+        ctx.fillStyle = '#e2b77c'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.rect(-L / 2 - 4, y - 3.5, 14, 7); ctx.fillStyle = '#c9573f'; ctx.fill(); ctx.stroke();
+      }
+    } else if (br.cobble) {
+      ctx.beginPath(); ctx.roundRect(-L / 2, -Wd / 2, L, Wd, 6); ctx.fillStyle = 'rgba(122,78,50,.18)'; ctx.fill();
+      const n = Math.max(2, Math.round(L / 18));
+      for (let i = 0; i < n; i++) { const x = -L / 2 + (i + 0.5) * (L / n); ctx.beginPath(); ctx.ellipse(x, (i % 2 ? 1 : -1) * Wd * 0.1, L / n * 0.48, Wd * 0.42, 0, 0, Math.PI * 2); ctx.fillStyle = i % 2 ? '#cfc6b8' : '#bdb3a4'; ctx.fill(); ctx.stroke(); }
+    } else {
+      ctx.beginPath(); ctx.roundRect(-L / 2, -Wd / 2, L, Wd, Wd / 2); ctx.fillStyle = '#9a6a45'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-L / 2 + 4, -Wd / 2 + 2, L - 8, Wd * 0.38, Wd * 0.19); ctx.fillStyle = '#fbfdff'; ctx.fill();
+      for (const x of [-L / 2 + Wd / 2, L / 2 - Wd / 2]) { ctx.beginPath(); ctx.ellipse(x, 0, Wd * 0.3, Wd * 0.46, 0, 0, Math.PI * 2); ctx.fillStyle = '#d9a874'; ctx.fill(); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
   // a ribbon slope: the artist's ribbon tiled along the push, its arrows showing the way
   function ribbon(ctx, s, T) {
     const ang = Math.atan2(s.ay, s.ax), along = Math.abs(Math.cos(ang)) > 0.7, L = along ? s.w : s.h, Wd = along ? s.h : s.w;
@@ -375,6 +397,7 @@ window.KIT_ART = (() => {
     }
     for (const br of h.bridges || []) {   // a leaf laid across a gap
       if (br.period) continue;   // drawbridges move: drawn live
+      if (br.sticks || br.cobble || br.log) { plainBridge(ctx, br, px); continue; }   // chopsticks, a stone path, a frozen log (golf rework)
       if (!sp(ctx, T, T.bridge || 'leaf-bridge', br.x + br.w / 2, br.y + br.h / 2, Math.max(br.w, br.h) / 112, br.h > br.w ? Math.PI / 2 : 0, Math.min(br.w, br.h) / 52)) {
         ctx.beginPath(); ctx.roundRect(br.x, br.y, br.w, br.h, 12); ctx.fillStyle = '#7cc46a'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
       }
@@ -491,7 +514,15 @@ window.KIT_ART = (() => {
     const h = S.h, t = S.t; S0 = S; S0T = T;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const s of h.slopes) {
-      if (T.id === 'choc' && has(T, 'ribbon')) continue;   // the ribbon's own arrows show the push
+      if (T.id === 'choc' && has(T, 'ribbon')) {   // the ribbon's arrows: cream chevrons sliding the way it pushes, brighter as it catches the ball
+        const ang = Math.atan2(s.ay, s.ax), o = reduced ? 0 : (t * 42) % 30, k = s.hitT != null ? Math.max(0, 1 - (t - s.hitT) / 0.8) : 0;
+        ctx.save(); ctx.beginPath(); ctx.rect(s.x, s.y, s.w, s.h); ctx.clip();
+        ctx.strokeStyle = `rgba(255,246,228,${0.55 + 0.4 * k})`; ctx.lineWidth = px(3 + 1.5 * k);
+        const cx = s.x + s.w / 2, cy = s.y + s.h / 2, R = Math.hypot(s.w, s.h) / 2 + 30;
+        ctx.translate(cx, cy); ctx.rotate(ang);
+        for (let gx = -R + o; gx < R; gx += 30) { ctx.beginPath(); ctx.moveTo(gx - 5, -8); ctx.lineTo(gx + 3, 0); ctx.lineTo(gx - 5, 8); ctx.stroke(); }
+        ctx.restore(); continue;
+      }
       if (has(T, 'wave')) {   // the harbour's wave chevrons drift the way the water pushes
         const ang = Math.atan2(s.ay, s.ax), o = reduced ? 0 : (t * 16) % 48;
         ctx.save(); ctx.beginPath(); ctx.rect(s.x, s.y, s.w, s.h); ctx.clip();   // square ends, so the shallows meet the rails
@@ -565,7 +596,7 @@ window.KIT_ART = (() => {
       ctx.save(); ctx.globalAlpha = 0.8; sp(ctx, T, 'gravity-ring', w.x, w.y, w.r / 78, reduced ? 0 : t * 0.12); ctx.restore();
     }
     if (T.look && T.look.live) T.look.live(ctx, S, px, reduced, T, LOOK);
-    for (const c of h.bumpers) bumper(ctx, c, t, T, px, reduced);
+    for (const c of h.bumpers) if (!c.hide) bumper(ctx, c, t, T, px, reduced);   // hide: a prop's own solid body (the teapot), drawn as the prop
     for (const m of h.movers) if (m.type !== 'platform') mover(ctx, m, t, T, px, reduced);
     if (T.look && T.look.over) T.look.over(ctx, S, px, reduced, T, LOOK);
     if (h.decor && h.decor.beam) beam(ctx, h.decor.beam, t, reduced);

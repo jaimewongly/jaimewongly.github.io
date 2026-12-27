@@ -231,6 +231,8 @@ window.SND = (() => {
           case 'toot': v.tone({ f: LN.G4, dur: 0.16, vol: 0.06 * k, type: 'triangle', lp: 1600, attack: 0.02 }); v.tone({ at: 0.02, f: LN.B4, dur: 0.14, vol: 0.04 * k, type: 'triangle', lp: 1600, attack: 0.02 }); break;
           case 'whoosh': v.noise({ filter: 'bandpass', f: 700, to: 2400, glide: 0.25, dur: 0.28, vol: 0.06 * k, q: 1.2, attack: 0.05 }); break;
           case 'splash': v.noise({ filter: 'lowpass', f: 2400, to: 500, glide: 0.3, dur: 0.34, vol: 0.08, attack: 0.01 }); v.tone({ f: 500, to: 900, glide: 0.08, dur: 0.1, vol: 0.04, type: 'sine', lp: 2000 }); break;
+          case 'pop': v.tone({ f: 620, to: 1500, glide: 0.05, dur: 0.06, vol: 0.06 * k, type: 'sine', lp: 4000, attack: 0.002 }); v.noise({ filter: 'highpass', f: 3000, dur: 0.03, vol: 0.025 * k }); break;
+          case 'poof': v.noise({ filter: 'lowpass', f: 900, to: 300, glide: 0.2, dur: 0.22, vol: 0.06 * k, attack: 0.02 }); break;
           case 'paper': v.noise({ filter: 'highpass', f: 2600, dur: 0.06, vol: 0.05 * k }); v.tone({ f: 600, to: 420, dur: 0.05, vol: 0.04 * k, type: 'triangle', lp: 2400 }); break;
           default: v.tone({ f: 260, to: 170, glide: 0.06, dur: 0.08, vol: 0.09 * k, type: 'triangle', lp: 1100 });
         }
@@ -355,6 +357,15 @@ window.SND = (() => {
         const last = T.notes[T.notes.length - 1];
         [last[0], last[0] * 1.5].forEach((f) => v.bell({ at: last[1], f, vol: 0.05, parts: LINST.chime, len: 1.6, wet: 0.4 }));
         T.extra(v);
+      }, at);
+    },
+    // a hole in one: a bright climbing sparkle and three bell rings, with a buzz on each
+    ace(at = 0) {
+      [['success', 0], ['light', 0.5], ['medium', 0.9], ['light', 1.3], ['medium', 1.7]].forEach(([k, t]) => buzz(k, at + t));
+      lab(LAB_LEVEL.win, (v) => {
+        [LN.C5, LN.E5, LN.G5, LN.C6, LN.E6, LN.G6, LN.C7].forEach((f, i) => v.bell({ at: i * 0.07, f, vol: 0.05, parts: LINST.celesta, len: 0.7, wet: 0.35 }));
+        [[0.9, LN.C6], [1.3, LN.E6], [1.7, LN.G6]].forEach(([t, f]) => { v.bell({ at: t, f, vol: 0.07, parts: LINST.chime, len: 1.4, wet: 0.45 }); v.bell({ at: t, f: f / 2, vol: 0.04, parts: LINST.chime, len: 1.4, wet: 0.45 }); });
+        [0.5, 1.1, 1.5].forEach((t) => v.noise({ at: t, filter: 'bandpass', f: 2600, to: 5200, glide: 0.2, dur: 0.22, vol: 0.02, q: 1.4 }));
       }, at);
     },
     // the world fanfare: a music-box tune over warm chords
