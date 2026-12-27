@@ -361,7 +361,7 @@
   ];
   const RUGS = [
     { id: "rag", name: "Rag Rug", kind: "rings", c: [["#8fa0b0", "#6f8296"], ["#e0d4b8", "#c4b48e"], ["#b07e70", "#946256"]] },
-    { id: "sunny", name: "Sunny Rag Rug", kind: "rings", c: [["#c4a066", "#a8844c"], ["#e0d4b8", "#c4b48e"], ["#a8664e", "#8c523e"]] },
+    { id: "sunny", name: "Sunny Rag Rug", kind: "rings", sun: 1, c: [["#c4a066", "#a8844c"], ["#e0d4b8", "#c4b48e"], ["#a8664e", "#8c523e"]] },
     { id: "rope", name: "Rope Coil", kind: "rope" },
     { id: "waves", name: "Wave Runner", kind: "woven", rug: { style: "runner", pal: { b: "#4f6080", g: "#d8c8a0", f: "#7d90a8", m: "#e0d4b8", a: "#4f6080", e: "#e8ddc4", fr: "#e0d4b8" } } },
     { id: "sea", name: "Seafoam Kilim", kind: "woven", rug: { style: "kilim", pal: { b: "#5d7055", g: "#e0d4b8", f: "#9aab8a", m: "#e8ddc4", a: "#b07e70", e: "#5d7055", fr: "#e0d4b8" } } },
@@ -412,8 +412,15 @@
       `<path d="M-14,0 V-7 C-14,-12 -5,-12 -5,-7 V0Z" fill="#8a5a3a" ${S(1.5)}/><path d="M-9.5,-10.4 V0" stroke="#5a3e2a" stroke-width=".8"/><circle cx="-7.4" cy="-5" r=".9" fill="#c9a050"/>` +
       `<rect x="6" y="-11" width="7" height="6" rx="1.4" fill="#9fb7cc" ${S(1.3)}/><path d="M9.5,-11 V-5 M6,-8 H13" stroke="${INK}" stroke-width=".9"/>` +
       `<path d="M10,-31 L11,-38 H15 L14.4,-30" fill="#8a5a3a" ${S(1.2)}/><rect x="10" y="-40" width="5.6" height="2.4" rx=".8" fill="#74482d" ${S(1)}/>`;
-    if (id === "pot") return `<path d="M-8,0 C-19,-4 -19,-24 -8,-29 V-35 H8 V-29 C19,-24 19,-4 8,0Z" fill="#c98a62" ${S(1.7)}/><ellipse cx="0" cy="-35" rx="9" ry="3" fill="#74482d" ${S(1.8)}/>` +
-      `<path d="M-8,-29 C-15,-31 -16,-24 -12,-21 M8,-29 C15,-31 16,-24 12,-21" fill="none" ${S(1.7)}/><path d="M-15,-14 H15" stroke="#efe4cc" stroke-width="3.4"/>`;
+    // refined (2026-12-27): a sunken amphora: a rolled rim with a chip out of it, two handles, a painted cream wave band
+    // with a rust line under it, a shade side and a sheen, barnacles and a tuft of weed at its foot
+    if (id === "pot") return `<path d="M-8,0 C-19,-4 -19,-24 -8,-29 V-34 H8 V-29 C19,-24 19,-4 8,0Z" fill="#c98a62" ${S(1.7)}/>` +
+      `<path d="M7,-28 C17,-23 17,-5 8,-.6 H3 C11,-6 12,-21 7,-28Z" fill="#3a2a1a" opacity=".14"/><path d="M-12,-22 C-14,-17 -14,-10 -11,-5" fill="none" stroke="#e0aa86" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M-15.6,-15 q2.6,-3 5.2,0 q2.6,-3 5.2,0 q2.6,-3 5.2,0 q2.6,-3 5.2,0 q2.6,-3 5.2,0 q2.6,-3 5.2,0" fill="none" stroke="#efe4cc" stroke-width="2.2" stroke-linecap="round"/><path d="M-15.4,-10.6 C-6,-9.6 6,-9.6 15.4,-10.6" fill="none" stroke="#9e5a3e" stroke-width="1.4"/>` +
+      `<path d="M-8,-29 C-15,-31 -16,-24 -12,-21 M8,-29 C15,-31 16,-24 12,-21" fill="none" ${S(1.7)}/>` +
+      `<path d="M-9.4,-35 C-9.4,-37.6 9.4,-37.6 9.4,-35 C9.4,-32.4 -9.4,-32.4 -9.4,-35Z" fill="#b87650" ${S(1.6)}/><ellipse cx="0" cy="-35" rx="6.4" ry="1.6" fill="#5a3e2a"/><path d="M3,-36.6 L5,-34 L7.6,-36" fill="#d9c9a6" ${S(.9)}/>` +
+      `<circle cx="-11" cy="-2.6" r="1.8" fill="#d9cfbf" ${S(.9)}/><circle cx="-8" cy="-1.4" r="1.3" fill="#d9cfbf" ${S(.9)}/><circle cx="10.4" cy="-3.6" r="1.4" fill="#d9cfbf" ${S(.9)}/>` +
+      `<path d="M14,0 C14,-4 15,-7 17,-9 M16.6,0 C17,-3 18.6,-5 20,-6" fill="none" stroke="#5d8a50" stroke-width="1.5" stroke-linecap="round"/>`;
     // refined: a brass diving helmet: a domed bonnet with a seam, a round front port with its grille and bolted rim,
     // little side ports, an air valve on top, and the bolted breastplate collar it sits on
     if (id === "helmet") return `<path d="M-17,0 L-14,-8 H14 L17,0Z" fill="#a8823a" ${S(1.6)}/>` + [-11, -4, 4, 11].map((x) => `<circle cx="${x}" cy="-3.4" r="1.2" fill="#e0bd72" stroke="${INK}" stroke-width=".7"/>`).join("") +
@@ -426,11 +433,15 @@
       [0, 60, 120, 180, 240, 300].map((a) => { const r = a * Math.PI / 180; return `<circle cx="${f1(Math.sin(r) * 8.3)}" cy="${f1(-22 - Math.cos(r) * 8.3)}" r=".9" fill="#e0bd72" stroke="${INK}" stroke-width=".5"/>`; }).join("");
     // refined: a ruined stone arch: wedge-shaped stones round the opening with a keystone, joints in the piers,
     // moss draped over the top and a tuft of weed at its foot
-    if (id === "arch") return `<path d="M-21,0 C-22,-34 22,-34 21,0 H11 C11,-17 -11,-17 -11,0Z" fill="#a89a84" ${S(1.7)}/><path d="M10,-25 C17,-21 21,-12 21,0 H11 C11,-8 10,-13 7,-17Z" fill="#3a2a1a" opacity=".14"/>` +
-      [-70, -40, 40, 70].map((a) => { const r = a * Math.PI / 180, c = Math.sin(r), d = -Math.cos(r); return `<path d="M${f1(c * 12)},${f1(-2 + d * 14)} L${f1(c * 17.4)},${f1(-2 + d * 20.6)}" stroke="#7d7060" stroke-width="1.1"/>`; }).join("") +
-      `<path d="M-2.4,-16.6 L-3.4,-24 H3.4 L2.4,-16.6Z" fill="#bcae96" ${S(1.1)}/><path d="M-21,-8 H-11 M11,-8 H21" stroke="#7d7060" stroke-width="1.1"/>` +
-      `<path d="M-14,-25 C-8,-30 8,-30 14,-25 C12,-22 10,-23 9,-20 C7,-23 4,-22 3,-25 C0,-23 -3,-23 -5,-25 C-7,-21 -10,-22 -11,-21 C-12,-23 -13,-23 -14,-25Z" fill="#7d8f55" stroke="#5d7a45" stroke-width=".8"/>` +
-      `<path d="M14,0 C14,-4 15,-7 16,-8 M17,0 C17,-3 18,-6 20,-7" fill="none" stroke="#5d8a50" stroke-width="1.6" stroke-linecap="round"/>`;
+    // refined (2026-12-27): a ruined stone arch built of blocks in two stone tones: wedge stones round the opening with a
+    // keystone, speckles of weathering, the shade side, moss draped over the top and weed at its foot
+    if (id === "arch") { const T = ["#b3a690", "#9d907a", "#a89a84"]; let st = "";
+      for (let i = 0; i < 7; i++) { const a0 = Math.PI * (1 - i / 7), a1 = Math.PI * (1 - (i + 1) / 7), P = (a, r) => `${f1(Math.cos(a) * r)},${f1(-Math.sin(a) * r * 1.1)}`;
+        st += `<path d="M${P(a0, 11)} L${P(a0, 21)} A21,23 0 0 1 ${P(a1, 21)} L${P(a1, 11)} A11,12 0 0 0 ${P(a0, 11)}Z" fill="${i === 3 ? "#c4b69e" : T[i % 2]}" ${S(1.1)}/>`; }
+      return st + `<path d="M10,-25 C17,-21 21,-12 21,0 H15 C15,-9 13,-17 9,-22Z" fill="#3a2a1a" opacity=".14"/>` +
+        [[-16, -5], [-14, -18], [-6, -24], [6, -26], [15, -14], [17, -4], [-18, -11]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".8" fill="#6e6252" opacity=".6"/>`).join("") +
+        `<path d="M-14,-25 C-8,-30 8,-30 14,-25 C12,-22 10,-23 9,-20 C7,-23 4,-22 3,-25 C0,-23 -3,-23 -5,-25 C-7,-21 -10,-22 -11,-21 C-12,-23 -13,-23 -14,-25Z" fill="#7d8f55" stroke="#5d7a45" stroke-width=".8"/>` +
+        `<path d="M14,0 C14,-4 15,-7 16,-8 M17,0 C17,-3 18,-6 20,-7 M-17,0 C-17,-3 -18,-5 -19,-6" fill="none" stroke="#5d8a50" stroke-width="1.6" stroke-linecap="round"/>`; }
     // the little castle: warm stone with block joints, arched windows, a plank door, moss at its foot
     const tw = (a) => `<path d="M${a},0 V-34 H${a + 4} V-30 H${a + 8} V-34 H${a + 12} V0Z" fill="#c9b994" ${S(1.6)}/><path d="M${a + 8.4},-29.4 H${a + 11.4} V-.8 H${a + 8.4}Z" fill="#3a2a1a" opacity=".12"/>` +
       `<path d="M${a + 1},-21 H${a + 11} M${a + 1},-12 H${a + 11} M${a + 6},-21 V-12 M${a + 3},-12 V-3 M${a + 9},-12 V-3" stroke="#a8977a" stroke-width=".9"/><path d="M${a + 4.4},-23.5 V-26.5 C${a + 4.4},-29 ${a + 7.8},-29 ${a + 7.8},-26.5 V-23.5Z" fill="#4a3424"/>`;
@@ -450,7 +461,12 @@
     let s = `<path d="${ROPE}" fill="none" stroke="#c4a26e" stroke-width="4" stroke-linecap="round"/><path d="${ROPE}" fill="none" ${S(1)} stroke-opacity=".5"/>`;
     const at = (xs, f) => xs.forEach((x, i) => { s += f(x, f1(ropeY(x)), GC[i % GC.length], i); });
     const six = [64, 102, 140, 180, 220, 256];
-    if (id === "flags") at([62, 88, 114, 140, 166, 192, 218, 244, 270], (x, y, c) => `<path d="M${x - 11},${y} L${x + 11},${+y + 1} L${x},${+y + 20}Z" fill="${c}" ${S(1.6)}/>`);
+    // refined (2026-12-27): cloth bunting: each pennant folded over the rope (a casing in a deeper tone), a stitched hem
+    // down its sides, and a little sewn motif (a dot, a star or a cross-stitch) in cream
+    if (id === "flags") at([62, 88, 114, 140, 166, 192, 218, 244, 270], (x, y, c, i) => { const yy = +y, m = i % 3;
+      return `<path d="M${x - 11},${yy} L${x + 11},${yy + 1} L${x},${yy + 20}Z" fill="${c}" ${S(1.6)}/><path d="M${x - 10.4},${yy + .4} L${x + 10.4},${yy + 1.2} L${x + 9.4},${yy + 3.4} L${x - 9.6},${yy + 2.6}Z" fill="#3a2a1a" opacity=".16"/>` +
+        `<path d="M${x - 7.6},${yy + 4.6} L${x - .4},${yy + 16} M${x + 7.6},${yy + 5} L${x + .4},${yy + 16}" stroke="#f5ecd6" stroke-width=".9" stroke-dasharray="1.6 1.6" opacity=".8"/>` +
+        (m === 0 ? `<circle cx="${x}" cy="${yy + 8}" r="2.2" fill="#f5ecd6"/>` : m === 1 ? star(x, yy + 8.4, 3, "#f5ecd6") : `<path d="M${x - 2},${yy + 6} l4,4 M${x + 2},${yy + 6} l-4,4" stroke="#f5ecd6" stroke-width="1.3" stroke-linecap="round"/>`); });
     // refined (2026-12-27): scallop shells hung by the hinge, each outlined: the hinge's two ears, a fan with a scalloped
     // rim, ribs in a deeper tone, a light edge on the left and a shade wedge on the right; the string reaches the hinge
     else if (id === "shells") at(six, (x, y, c, i) => { const j = i % 3, f = ["#e8b49c", "#f1e3c8", "#e6aeb0"][j], rb = ["#c98a6a", "#c9a882", "#c48a86"][j];
@@ -459,7 +475,11 @@
         `<path d="M0,5 L-9,21 M0,5 L-4.5,22 M0,5 V23 M0,5 L4.5,22 M0,5 L9,21" fill="none" stroke="${rb}" stroke-width="1.2" stroke-linecap="round"/>` +
         `<path d="M3.5,5 L13,16 C14,19 12,22 9,22 L4.5,10Z" fill="#3a2a1a" opacity=".1"/><path d="M-4,7 L-11,16" stroke="#fff6e6" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>` +
         `<path d="M-6,0.5 H6 L5,5 H-5Z" fill="${f}" ${S(1.3)}/><circle cx="0" cy="1.6" r=".9" fill="${INK}"/></g>`; });
-    else if (id === "stars") at(six, (x, y, c) => `<path d="M${x},${y} V${+y + 5}" ${S(1.6)}/>` + star(x, +y + 15, 10, ["#d98a6a", "#e0bc63", "#d89a8f"][six.indexOf(x) % 3], 2));
+    // refined (2026-12-27): dried starfish like the Big Starfish on the wall: a groove down each arm lined with nubs in a
+    // lighter tone, and a little five-petalled middle
+    else if (id === "stars") at(six, (x, y, c, i) => { const cy = +y + 15, f = ["#d98a6a", "#e0bc63", "#d89a8f"][i % 3], dk = ["#b86a50", "#b8913f", "#b8766c"][i % 3], lt = ["#f0c4a8", "#f2dc9c", "#f0cfc6"][i % 3];
+      return `<path d="M${x},${y} V${+y + 5}" ${S(1.6)}/>` + star(x, cy, 10, f, 2) + [0, 72, 144, 216, 288].map((an) => { const r = an * Math.PI / 180, cc = Math.sin(r), d = -Math.cos(r);
+        return `<path d="M${f1(x + cc * 2)},${f1(cy + d * 2)} L${f1(x + cc * 7.4)},${f1(cy + d * 7.4)}" stroke="${dk}" stroke-width="1" stroke-linecap="round"/><circle cx="${f1(x + cc * 4.6 - d * 1.3)}" cy="${f1(cy + d * 4.6 + cc * 1.3)}" r=".7" fill="${lt}"/><circle cx="${f1(x + cc * 4.6 + d * 1.3)}" cy="${f1(cy + d * 4.6 - cc * 1.3)}" r=".7" fill="${lt}"/>`; }).join("") + `<circle cx="${x}" cy="${cy}" r="1.6" fill="${dk}"/>`; });
     // refined: little paper fish: a forked tail, a back fin, a gill line and rows of scale scallops in a lighter tone
     else if (id === "fish") at(six, (x, y, c, i) => { const lt = ["#e0907a", "#f0d690", "#a9bdd2", "#a3b58e", "#e2b0a6", "#fffaf0"][i % 6], fy = +y + 14;
       return `<path d="M${x},${y} V${fy - 6}" ${S(1.4)}/><g transform="translate(${x} ${fy}) rotate(${i % 2 ? 6 : -6})">` +
@@ -534,8 +554,17 @@
         for (let i = 0; i < 4; i++) { const t = 8 + i * 4.6, w = 2.6 - i * .4; n += [-1, 1].map((sd) => `<circle cx="${f1(c * t + px * w * sd)}" cy="${f1(2 + d * t + py * w * sd)}" r="1.1" fill="#f0c4a8"/>`).join(""); }
         return n; }).join("") +
       [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-1.4" rx="1.6" ry="3" fill="#b86a50" transform="rotate(${a} 0 2)"/>`).join("") + nail;
-    if (id === "fish") return str(-14) + `<g transform="rotate(-6)"><path d="M22,0 L40,-16 V16Z" fill="${C.woodDark}" ${S(1.8)}/><path d="M-36,0 C-30,-18 -6,-24 10,-18 C20,-14 26,-6 26,0 C26,6 20,14 10,18 C-6,24 -30,18 -36,0Z" fill="${C.wood}" ${S(1.6)}/>` +
-      `<path d="M-6,-14 C-2,-6 -2,6 -6,14 M4,-14 C8,-6 8,6 4,14 M14,-12 C17,-4 17,4 14,12" fill="none" stroke="${C.woodDark}" stroke-width="2.2" stroke-linecap="round"/><circle cx="-22" cy="-4" r="4.6" fill="#f5ecd6" ${S(1.8)}/><circle cx="-22" cy="-4" r="2.2" fill="${INK}"/><path d="M-32,6 C-28,8 -24,8 -21,6" fill="none" ${S(1.8)}/></g>` + nail;
+    // refined (2026-12-27): a carved driftwood fish in two woods: a darker tail and fins, rows of carved scales (little
+    // arcs in a lighter tone), a gill curve, a painted teal stripe along its side, an eye ring, the shade along its belly
+    if (id === "fish") { let sc = ""; for (let c = 0; c < 4; c++) for (let r2 = 0; r2 < 3; r2++) { const sx = -4 + c * 7, sy = -9 + r2 * 7 + (c % 2) * 3.5; if (sy > 11) continue; sc += `M${sx - 3},${sy} a3,3 0 0 0 6,0 `; }
+      return str(-14) + `<g transform="rotate(-6)"><path d="M22,0 L40,-16 C37,-6 37,6 40,16Z" fill="${C.woodDark}" ${S(1.8)}/><path d="M27,-4 L36,-11 M27,4 L36,11 M28,0 H37" stroke="#5a3826" stroke-width="1.2" stroke-linecap="round"/>` +
+        `<path d="M-4,-20 C2,-30 12,-28 16,-16Z" fill="${C.woodDark}" ${S(1.5)}/><path d="M-2,18 C4,26 10,24 12,16Z" fill="${C.woodDark}" ${S(1.5)}/>` +
+        `<path d="M-36,0 C-30,-18 -6,-24 10,-18 C20,-14 26,-6 26,0 C26,6 20,14 10,18 C-6,24 -30,18 -36,0Z" fill="${C.wood}" ${S(1.6)}/>` +
+        `<path d="M-30,8 C-16,18 8,20 22,8 C20,14 12,18 2,19 C-12,20 -26,16 -30,8Z" fill="#3a2a1a" opacity=".14"/>` +
+        `<path d="M-14,1 C-4,4 10,3 24,-1" fill="none" stroke="#5f8f86" stroke-width="3" stroke-linecap="round"/>` +
+        `<path d="${sc}" fill="none" stroke="${C.woodLight}" stroke-width="1.3" stroke-linecap="round"/>` +
+        `<path d="M-13,-14 C-8,-6 -8,6 -13,14" fill="none" stroke="${C.woodDark}" stroke-width="2" stroke-linecap="round"/><path d="M-28,-8 C-22,-14 -14,-16 -6,-16" fill="none" stroke="${C.woodLight}" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<circle cx="-22" cy="-4" r="5.4" fill="${C.woodDark}" ${S(1.3)}/><circle cx="-22" cy="-4" r="3.6" fill="#f5ecd6"/><circle cx="-22" cy="-4" r="1.8" fill="${INK}"/><path d="M-32,6 C-28,8 -24,8 -21,6" fill="none" ${S(1.8)}/></g>` + nail; }
     // refined (2026-12-27): an iron anchor with a light side and a shade side, a stock with ball ends, a crown and
     // broad flukes; a twisted rope (outlined, its lay drawn in) runs from the ring, wraps the shank and hangs free
     if (id === "anchor") { const IR = "#8d98a2", IL = "#b4bec6", ID = "#6c7680", body = "M0,-21 V27 M-26,10 C-24,30 24,30 26,10";
@@ -549,23 +578,31 @@
         `<rect x="-17" y="-13" width="34" height="6" rx="3" fill="${IR}" ${S(1.6)}/><path d="M-14,-11.4 H14" stroke="${IL}" stroke-width="1.1" stroke-linecap="round"/><circle cx="-18" cy="-10" r="3.6" fill="${IR}" ${S(1.5)}/><circle cx="18" cy="-10" r="3.6" fill="${IR}" ${S(1.5)}/>` +
         rope("M5,-25 C17,-21 15,-5 5,-1") + rope("M-6,-1 L6,3 M-6,5 L6,9 M-6,11 L6,15", 2.7) + rope("M-5,15 C-15,17 -18,24 -14,29 C-12,31 -12,33 -14,35") +
         `<path d="M-14,35 l-2,3 M-14,35 l0.6,3.4 M-14,35 l2.2,2.4" stroke="#c9a874" stroke-width="1.3" stroke-linecap="round"/></g>` + nail; }
-    return tiki("#8a5a3a", `<path d="M-14,-24 L-8,-34 L-2,-26 L4,-36 L10,-26 L16,-32 L14,-20" fill="#7d8f55" ${S(1.6)}/>`);
+    // refined (2026-12-27): the leafy crest fans up well above the slab: five broad leaves with midribs, two tones
+    const leaf = (an, L, c) => `<g transform="translate(0 -22) rotate(${an})"><path d="M0,0 C-6,-${L * .35} -5,-${L * .8} 0,-${L} C5,-${L * .8} 6,-${L * .35} 0,0Z" fill="${c}" ${S(1.5)}/><path d="M0,-2 V-${L * .85}" stroke="#4f6a3a" stroke-width="1.1" stroke-linecap="round"/></g>`;
+    return tiki("#8a5a3a", leaf(-58, 20, "#6e8a4a") + leaf(58, 20, "#6e8a4a") + leaf(-28, 24, "#7d8f55") + leaf(28, 24, "#7d8f55") + leaf(0, 27, "#8fa062"));
   }
   // the rug on the floor, its middle at x, y
   function rug(o, x, y, flat) {
-    if (o.kind === "rings") return flat ? braidRug(x, y, 32, 30, o.c, 7) : braidRug(x, y, 124, 30, o.c);
+    // refined (2026-12-27): the Sunny Rag Rug has a braided sun in its middle (a gold disc and its rays), so it is more
+    // than the Rag Rug recoloured
+    if (o.kind === "rings") { const rx = flat ? 32 : 124, ry = 30, base = braidRug(x, y, rx, ry, o.c, flat ? 7 : 9);
+      if (!o.sun) return base;
+      const r = rx * .3; let rays = ""; for (let i = 0; i < 12; i++) { const an = i * Math.PI / 6, c = Math.cos(an), sn = Math.sin(an);
+        rays += `<path d="M${f1(c * r * .8 - sn * r * .18)},${f1(sn * r * .8 + c * r * .18)} L${f1(c * r * 1.45)},${f1(sn * r * 1.45)} L${f1(c * r * .8 + sn * r * .18)},${f1(sn * r * .8 - c * r * .18)}Z" fill="#e0b85a" stroke="#8c523e" stroke-width="${flat ? .8 : 1.2}" stroke-linejoin="round"/>`; }
+      return base + `<g transform="translate(${x} ${y}) scale(1 ${(ry / rx).toFixed(3)})">${rays}<circle r="${f1(r)}" fill="#e0b85a" stroke="#8c523e" stroke-width="${flat ? .8 : 1.2}"/><circle r="${f1(r * .62)}" fill="none" stroke="#c4a066" stroke-width="${f1(r * .12)}"/></g>`; }
     // refined: a coiled rope mat: one rope wound round and round in a flat spiral, its twist drawn as little slanted
     // ticks along the strand (a darker tone), a lighter top edge to each round, the loose end tucked in
     if (o.kind === "rope") { const RX = flat ? 32 : 122, RY = 30, rounds = flat ? 4 : 6;
-      let s = shadowE(x, y + 6, flat ? 32 : 120, 26, .14) + `<ellipse cx="${x}" cy="${y}" rx="${RX}" ry="${RY}" fill="#c4a26e" ${S(1.6)}/>`;
+      let s = shadowE(x, y + 6, flat ? 32 : 120, 26, .14) + `<ellipse cx="${x}" cy="${y}" rx="${RX}" ry="${RY}" fill="#b48d58" ${S(1.6)}/><ellipse cx="${x}" cy="${y}" rx="${RX - (flat ? 2 : 3)}" ry="${RY - (flat ? 2 : 2.4)}" fill="none" stroke="#7a5632" stroke-width="${flat ? 1.6 : 2.4}"/>`;
       let d = "", ticks = "";
       const N = rounds * 48; for (let i = 0; i <= N; i++) { const t = i / N, a = t * rounds * Math.PI * 2, k = 1 - t * .94, px = x + Math.cos(a) * RX * k * .97, py = y + Math.sin(a) * RY * k * .97;
         d += (i ? " L" : "M") + f1(px) + "," + f1(py);
         if (i % 2 === 0 && i < N - 2) { const tx = -Math.sin(a) * RX, ty = Math.cos(a) * RY, tl = Math.hypot(tx, ty) || 1, nx = Math.cos(a), ny = Math.sin(a), L = flat ? 1.8 : 3.4;
           ticks += `M${f1(px - nx * L + tx / tl * L * .7)},${f1(py - ny * L * .5 + ty / tl * L * .7)} L${f1(px + nx * L - tx / tl * L * .7)},${f1(py + ny * L * .5 - ty / tl * L * .7)} `; } }
-      s += `<path d="${d}" fill="none" stroke="#a8834f" stroke-width="${flat ? 1.4 : 2}"/><path d="${ticks}" fill="none" stroke="#a8834f" stroke-width="${flat ? .8 : 1.1}" stroke-linecap="round" opacity=".7"/>` +
+      s += `<path d="${d}" fill="none" stroke="#7a5632" stroke-width="${flat ? 1.4 : 2.2}"/><path d="${ticks}" fill="none" stroke="#94703f" stroke-width="${flat ? .8 : 1.1}" stroke-linecap="round" opacity=".7"/>` +
         `<path d="M${f1(x - RX * .55)},${f1(y - RY * .55)} C${f1(x - RX * .2)},${f1(y - RY * .82)} ${f1(x + RX * .3)},${f1(y - RY * .8)} ${f1(x + RX * .55)},${f1(y - RY * .55)}" fill="none" stroke="#e0c690" stroke-width="${flat ? 1.4 : 2.4}" stroke-linecap="round" opacity=".7"/>` +
-        `<path d="M${f1(x + RX * .05)},${f1(y)} c${flat ? 2 : 5},-1 ${flat ? 3 : 8},1 ${flat ? 3 : 8},3" fill="none" stroke="#a8834f" stroke-width="${flat ? 1.6 : 2.6}" stroke-linecap="round"/>`;
+        `<path d="M${f1(x + RX * .05)},${f1(y)} c${flat ? 2 : 5},-1 ${flat ? 3 : 8},1 ${flat ? 3 : 8},3" fill="none" stroke="#6a4a2a" stroke-width="${flat ? 1.6 : 2.6}" stroke-linecap="round"/>`;
       return s; }
     return flat ? rugW(Object.assign({ bw: 8, depth: 54 }, o.rug), x, y, 66, 66, 54) : rugW(Object.assign({ depth: 150 }, o.rug), x, y, 230, 262, 60);
   }
@@ -581,7 +618,9 @@
       // between them, a channel of piping round each), with no hard outline of their own
       const bc = (x0, x1) => `<path d="M${x0 + 4},366 V322 C${x0 + 4},312 ${x0 + 10},306 ${x0 + 20},305 C${(x0 + x1) / 2 - 8},302 ${(x0 + x1) / 2 + 8},302 ${x1 - 20},305 C${x1 - 10},306 ${x1 - 4},312 ${x1 - 4},322 V366" fill="none" stroke="${pipe}" stroke-width="1.6" stroke-linecap="round"/>` +
         `<path d="M${x0 + 12},320 C${x0 + 20},314 ${x0 + 30},312 ${x0 + 42},313" fill="none" stroke="${sheen}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>` +
-        `<path d="M${(x0 + x1) / 2 - 6},334 Q${(x0 + x1) / 2},338 ${(x0 + x1) / 2 + 6},334" fill="none" stroke="${pipe}" stroke-width="1.3" stroke-linecap="round"/>`;
+        // refined (2026-12-27): deep buttoning: two rows of covered buttons, each with its little pleats
+        (() => { const m = (x0 + x1) / 2, B = [[m - 22, 324], [m + 22, 324], [m, 340], [m - 22, 356], [m + 22, 356]];
+          return B.map(([bx, by]) => `<path d="M${bx - 4},${by - 3} L${bx},${by} L${bx + 4},${by - 3} M${bx - 4},${by + 3} L${bx},${by} L${bx + 4},${by + 3}" fill="none" stroke="${pipe}" stroke-width="1" stroke-linecap="round" opacity=".7"/><circle cx="${bx}" cy="${by}" r="2.4" fill="${pipe}" ${S(.9)}/><circle cx="${bx - .7}" cy="${by - .7}" r=".8" fill="${sheen}"/>`).join(""); })();
       const sc = (x0, x1) => `<path d="M${x0},372 C${x0},366 ${x0 + 4},362 ${x0 + 10},362 H${x1 - 10} C${x1 - 4},362 ${x1},366 ${x1},372 V394 C${x1},398 ${x1 - 3},400 ${x1 - 7},400 H${x0 + 7} C${x0 + 3},400 ${x0},398 ${x0},394Z" fill="${o.c}" ${S(1.8)}/>` +
         `<path d="M${x0 + 1},374 H${x1 - 1}" stroke="${pipe}" stroke-width="2.2"/><path d="M${x0 + 10},367 C${x0 + 24},365 ${x0 + 44},365 ${x0 + 58},367" fill="none" stroke="${sheen}" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`;
       const arm = (x, dir) => { const a = x, b = x + 30 * dir; const lo = Math.min(a, b), hi = Math.max(a, b);
@@ -594,14 +633,18 @@
         sc(196, 278) + sc(278, 360) + arm(170, 1) + arm(386, -1);
     }
     if (o.kind === "carved") {
-      let back = `<rect x="178" y="292" width="200" height="14" rx="6" fill="${o.c}" ${S(1.6)}/>`;
-      back += `<rect x="190" y="306" width="176" height="58" fill="${o.e}" ${S(1.8)}/>`;
-      for (let i = 0; i < 4; i++) { const cx = 212 + i * 44; back += `<path d="M${cx - 14},344 C${cx - 14},322 ${cx + 14},322 ${cx + 14},344 M${cx - 7},344 C${cx - 7},332 ${cx + 7},332 ${cx + 7},344" fill="none" stroke="${o.d}" stroke-width="2.6" stroke-linecap="round"/>`; }
+      // refined (2026-12-27): grain in the boards, the arches carved right through the back (dark recesses with a lit lower
+      // edge and a carved shell fan in each), a sheen along the top rail and seat, the shade side on the right
+      let back = `<rect x="178" y="292" width="200" height="14" rx="6" fill="${o.c}" ${S(1.6)}/><path d="M186,296 H368" stroke="${o.e}" stroke-width="2" stroke-linecap="round"/>`;
+      back += `<rect x="190" y="306" width="176" height="58" fill="${o.e}" ${S(1.8)}/><path d="M194,312 C230,309 270,315 300,311 C330,308 350,312 362,310 M194,356 C222,358 262,353 300,357 C330,360 352,355 362,357" fill="none" stroke="${o.c}" stroke-width="1.1" stroke-linecap="round"/>`;
+      for (let i = 0; i < 4; i++) { const cx = 212 + i * 44; back += `<path d="M${cx - 14},346 C${cx - 14},322 ${cx + 14},322 ${cx + 14},346Z" fill="${o.d}" ${S(1.4)}/><path d="M${cx - 12},345 H${cx + 12}" stroke="${o.c}" stroke-width="1.6"/>` +
+        `<path d="M${cx},343 L${cx - 8},335 C${cx - 8},330 ${cx + 8},330 ${cx + 8},335Z" fill="${o.c}" ${S(1)}/><path d="M${cx},342 L${cx - 4},333 M${cx},342 V331.4 M${cx},342 L${cx + 4},333" stroke="${o.d}" stroke-width=".9" stroke-linecap="round"/>`; }
+      back += `<path d="M350,307 H365 V363 H350Z" fill="#3a2a1a" opacity=".12"/>`;
       const leg = (lx) => `<path d="M${lx - 6},300 H${lx + 6} V440 C${lx + 6},446 ${lx - 6},446 ${lx - 6},440Z" fill="${o.c}" ${S(1.8)}/><circle cx="${lx}" cy="298" r="8" fill="${o.c}" ${S(1.8)}/>`;
       let apron = `<path d="M184,378 H372 V398 C356,410 340,398 324,408 C308,416 292,400 278,410 C264,400 248,416 232,408 C216,398 200,410 184,398Z" fill="${o.e}" ${S(1.8)}/>`;
       apron += `<path d="M206,388 c6,-6 12,6 18,0 M262,388 c6,-6 12,6 18,0 M318,388 c6,-6 12,6 18,0" fill="none" stroke="${o.d}" stroke-width="2.4" stroke-linecap="round"/>`;
       const turned = (lx) => `<path d="M${lx - 5},398 C${lx - 9},410 ${lx - 3},414 ${lx - 6},424 C${lx - 8},432 ${lx - 4},440 ${lx - 5},446 H${lx + 5} C${lx + 4},440 ${lx + 8},432 ${lx + 6},424 C${lx + 3},414 ${lx + 9},410 ${lx + 5},398Z" fill="${o.c}" ${S(1.7)}/>`;
-      return leg(184) + leg(372) + back + turned(204) + turned(352) + apron + `<rect x="170" y="364" width="216" height="15" rx="5" fill="${o.c}" ${S(1.6)}/><path d="M176,374 H380" stroke="${o.d}" stroke-width="2" opacity=".6"/>`;
+      return leg(184) + leg(372) + back + turned(204) + turned(352) + apron + `<rect x="170" y="364" width="216" height="15" rx="5" fill="${o.c}" ${S(1.6)}/><path d="M176,374 H380" stroke="${o.d}" stroke-width="2" opacity=".6"/><path d="M178,367.6 C230,366.4 300,368.4 378,367" fill="none" stroke="${o.e}" stroke-width="1.6" stroke-linecap="round"/>`;
     }
     // the wicker settee, woven like the Conservatory's rattan chairs: a cane weave fill (its own pattern), cane-wrapped
     // rims round the arched back and the rolled arms, a box seat cushion piped in its colour, cane-wrapped legs
@@ -673,10 +716,13 @@
       `<path d="M-14,-18 C-8,-24 2,-22 6,-16 C0,-12 -8,-12 -14,-18Z" fill="#d4a843" ${S(1.6)}/><path d="M-12,-30 C-14,-36 -10,-40 -6,-38" fill="none" ${S(1.7)}/>`);
     // refined: the rowboat: clinker planks, a gunwale, a seat (thwart) inside, and its two oars resting out to the sides
     // in their rowlocks, blades in the water (no crossed X)
-    if (id === "row") return g(`<path d="M-18,-15 L-38,4 M18,-15 L38,4" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M-18,-15 L-38,4 M18,-15 L38,4" stroke="#d8a874" stroke-width="2" stroke-linecap="round"/>` +
-      `<path d="M-30,-14 H30 C28,-2 20,2 10,2 H-12 C-22,2 -28,-4 -30,-14Z" fill="#b87048" ${S(1.8)}/><path d="M-28.4,-9 C-14,-6 12,-6 28.6,-9 M-24,-3 C-10,-1 8,-1 22,-3" fill="none" stroke="#8a5a38" stroke-width="1.4"/><path d="M14,1.6 C22,0 27,-5 29,-13 H23 C21,-6 18,-2 12,1.6Z" fill="#3a2a1a" opacity=".14"/>` +
-      `<path d="M-31,-16 H31 V-13 H-31Z" fill="#8a5a3a" ${S(1.4)}/><path d="M-6,-19 H6 V-16 H-6Z" fill="#d8a874" ${S(1.2)}/>` +
-      `<path d="M-18,-18 V-14 M18,-18 V-14" stroke="#5a5a56" stroke-width="2" stroke-linecap="round"/><path d="M-41,2 C-44,6 -40,9 -36,6Z M41,2 C44,6 40,9 36,6Z" fill="#d8a874" ${S(1.2)}/>`);
+    // refined (2026-12-27): oars drawn over the gunwale from their rowlocks (not from under the hull), the blades in the
+    // water inside the picture; a cream band under the gunwale
+    if (id === "row") { const oar = (d) => `<path d="${d}" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="${d}" stroke="#d8a874" stroke-width="1.9" stroke-linecap="round"/>`;
+      return g(`<path d="M-30,-14 H30 C28,-2 20,2 10,2 H-12 C-22,2 -28,-4 -30,-14Z" fill="#b87048" ${S(1.8)}/><path d="M-29,-10.6 C-14,-8.6 12,-8.6 29.4,-10.6" fill="none" stroke="#efe4cc" stroke-width="2.6"/><path d="M-24,-3 C-10,-1 8,-1 22,-3" fill="none" stroke="#8a5a38" stroke-width="1.4"/><path d="M14,1.6 C22,0 27,-5 29,-13 H23 C21,-6 18,-2 12,1.6Z" fill="#3a2a1a" opacity=".14"/>` +
+        `<path d="M-31,-16 H31 V-13 H-31Z" fill="#8a5a3a" ${S(1.4)}/><path d="M-6,-19 H6 V-16 H-6Z" fill="#d8a874" ${S(1.2)}/>` +
+        oar("M-16,-18 L-31,1") + oar("M16,-18 L31,1") + `<path d="M-33.4,-1 C-37,3 -34,7 -30,4.6 L-29.4,2.4Z M33.4,-1 C37,3 34,7 30,4.6 L29.4,2.4Z" fill="#d8a874" ${S(1.2)}/>` +
+        `<path d="M-18,-19 V-15 M18,-19 V-15" stroke="#5a5a56" stroke-width="2" stroke-linecap="round"/>`); }
     // refined: the little ferry: a cabin with a row of square windows and a roof deck rail, a funnel with a band,
     // a lifebuoy on the cabin side, a rail round the deck, a waterline under the hull
     if (id === "ferry") return g(`<path d="M-1,-44 V-38 H8 V-44 C8,-46 -1,-46 -1,-44Z" fill="#e0bc63" ${S(1.5)}/><path d="M-1,-41.6 H8" stroke="#c8453c" stroke-width="2"/>` +
@@ -703,9 +749,21 @@
     const g = (s) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
     const at = [[-34, 0, .9], [0, 0, 1.15], [34, 0, .85]];
     const one = (cx, s) => {
-      if (id === "conch") return `<g transform="translate(${cx} 0) scale(${s})"><path d="M-14,0 C-16,-10 -8,-20 4,-20 C12,-20 16,-12 14,-6 L18,-2 L12,0Z" fill="#e8c0ae" ${S(1.7)}/><path d="M4,-20 C6,-14 2,-8 -4,-6 M8,-18 C10,-12 8,-6 2,-4" fill="none" stroke="#c98a7a" stroke-width="2"/><path d="M-12,-1 C-6,-6 4,-6 10,-1" fill="#c98478" ${S(1.8)}/></g>`;
-      if (id === "dollar") return `<g transform="translate(${cx} 0) scale(${s})"><ellipse cx="0" cy="-5" rx="15" ry="6" fill="#e6d8b8" ${S(1.7)}/>` + [0, 72, 144, 216, 288].map((a) => { const r = a * Math.PI / 180; return `<ellipse cx="${f1(Math.sin(r) * 6)}" cy="${f1(-5 - Math.cos(r) * 2.4)}" rx="2.6" ry="1.2" fill="#c4ae84"/>`; }).join("") + `</g>`;
-      if (id === "glass") return `<g transform="translate(${cx} 0) scale(${s})"><path d="M-12,0 C-14,-8 -6,-14 2,-13 C10,-12 14,-6 12,0Z" fill="${["#a3b58e", "#9fb7cc", "#b9c9a6"][(cx > 0) + (cx > 20)]}" ${S(1.7)}/><path d="M-6,-9 C-3,-11 1,-11 3,-10" stroke="#f5ecd6" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>`;
+      // refined (2026-12-27): a conch with a knobbed spire, growth bands, the shade side and its flared pink lip
+      if (id === "conch") return `<g transform="translate(${cx} 0) scale(${s})"><path d="M-17,0 C-19,-10 -12,-18 -3,-19.6 C3,-21 9,-19.6 12,-17 L19,-21 L17.6,-12.6 C19,-8.4 18,-2.8 15,0Z" fill="#e8c0ae" ${S(1.6)}/>` +
+        `<path d="M12.6,-16.4 L17.6,-18.6 L16.8,-13.2Z" fill="#e8c0ae" ${S(1.1)}/><path d="M13,-14.6 L16.6,-16 M11,-8.4 C13,-7 15,-5.6 18,-5.6" fill="none" stroke="#c98a7a" stroke-width="1.1" stroke-linecap="round"/>` +
+        [[-7.4, -18.6], [-.4, -20.2], [6.4, -19.8]].map(([kx, ky]) => `<path d="M${kx - 1.5},${ky + .6} L${kx},${ky - 1.8} L${kx + 1.5},${ky + .6}Z" fill="#e8c0ae" ${S(1)}/>`).join("") +
+        `<path d="M-4,-14 C2,-15.4 8,-14 12,-11.2 M-6,-7 C1,-8.4 8,-7 14,-4.2" fill="none" stroke="#d4a494" stroke-width="1.1" stroke-linecap="round"/><path d="M6,-1.4 C11,-2.8 14,-5.6 15,-9.8 L18,-5.6 C18,-2.8 17,0 15,0Z" fill="#3a2a1a" opacity=".12"/>` +
+        `<path d="M-17,0 C-19,-5 -16,-10 -10,-11 C-4,-7 0,-3 2,0Z" fill="#dc9a92" ${S(1.4)}/><path d="M-14,-2.4 C-14,-5 -12,-7.4 -9.6,-8" fill="none" stroke="#f2cfc6" stroke-width="1.3" stroke-linecap="round"/></g>`;
+      // refined: sand dollars stood up on the shelf: a round test with a raised rim, the five-petal flower, a tiny
+      // pore ring and speckles
+      if (id === "dollar") return `<g transform="translate(${cx} 0) scale(${s})"><circle cx="0" cy="-11" r="11" fill="#e6d8b8" ${S(1.6)}/><circle cx="0" cy="-11" r="8.6" fill="none" stroke="#d2c29c" stroke-width="1.4"/>` +
+        [0, 72, 144, 216, 288].map((an) => `<ellipse cx="0" cy="-15.4" rx="1.5" ry="3.4" fill="#c4ae84" transform="rotate(${an} 0 -11)"/>`).join("") + `<circle cx="0" cy="-11" r="1.2" fill="#b39c70"/>` +
+        [[-6, -5], [6, -6], [-7.6, -13], [7, -15], [0, -3.6]].map(([dx, dy]) => `<circle cx="${dx}" cy="${dy}" r=".7" fill="#c4ae84"/>`).join("") + `<path d="M5,-18.4 A9,9 0 0 1 9,-12" fill="none" stroke="#3a2a1a" stroke-width="2" opacity=".1" stroke-linecap="round"/></g>`;
+      // refined: sea glass: frosted chips with worn flat facets, a lighter top facet and a glint, each its own shape
+      if (id === "glass") { const j = cx < 0 ? 0 : cx > 0 ? 2 : 1, g = ["#a3b58e", "#9fb7cc", "#b9c9a6"][j], lt = ["#c3d1b2", "#c3d4e2", "#d6e0c8"][j];
+        const sh = [["M-12,0 L-13,-6 L-6,-12 L5,-11 L12,-5 L11,0Z", "M-13,-6 L-6,-12 L5,-11 L1,-7 L-7,-6Z"], ["M-13,0 L-11,-8 L-2,-13 L9,-10 L13,-3 L10,0Z", "M-11,-8 L-2,-13 L9,-10 L3,-7 L-6,-6Z"], ["M-11,0 L-12,-5 L-4,-11 L8,-9 L12,-2 L9,0Z", "M-12,-5 L-4,-11 L8,-9 L2,-6Z"]][j];
+        return `<g transform="translate(${cx} 0) scale(${s})"><path d="${sh[0]}" fill="${g}" ${S(1.5)}/><path d="${sh[1]}" fill="${lt}"/><path d="M6,-1 L11,-4 L12,-1Z" fill="#3a2a1a" opacity=".12"/><path d="M-5,-9 L-2,-10.4" stroke="#f5f8f2" stroke-width="1.6" stroke-linecap="round"/></g>`; }
       // refined: moon-snail shells: a whorl winding in to its tip, growth lines, a shade side and the shell's lip
       if (id === "snail") return `<g transform="translate(${cx} 0) scale(${s})"><path d="M-14,0 C-16,-12 -6,-20 2,-18 C12,-16 16,-6 12,0Z" fill="#c4ccd0" ${S(1.7)}/><path d="M6,-17 C13,-14 16,-6 12,0 H6 C10,-6 10,-12 6,-17Z" fill="#3a2a1a" opacity=".12"/>` +
         `<path d="M2,-6 C-2,-6 -4,-10 -1,-12 C3,-14 7,-10 5,-6 C3,-2 -6,-2 -8,-8 C-10,-14 -4,-18 2,-17" fill="none" stroke="#7c8791" stroke-width="1.8" stroke-linecap="round"/>` +
@@ -1167,7 +1225,7 @@
   // ---------- picker tiles (viewBox 0 0 80 80) ----------
   const sea = `<rect x="4" y="4" width="72" height="72" rx="14" fill="#cfe3e6" ${S(1.8)}/><path d="M4,52 H76 V62 C76,70 70,76 62,76 H18 C10,76 4,70 4,62Z" fill="#6f9fb0" ${S(1.7)}/>`;
   const boatTile = (o) => sea + boat(o.id, 40, 56, .95);
-  const shellTile = (o) => `<rect x="6" y="52" width="68" height="8" rx="3" fill="${C.wood}" ${S(1.7)}/>` + shells(o.id, 40, 53, .95);
+  const shellTile = (o) => `<rect x="6" y="52" width="68" height="8" rx="3" fill="${C.wood}" ${S(1.7)}/>` + shells(o.id, 40, 53, .7);
   const blanketTile = (o, api) => { const id = api.uid("bl"); return `<defs>${pattern(id, o, 1.2)}</defs><rect x="6" y="10" width="68" height="62" rx="12" fill="url(#${id})" ${S(1.6)}/><path d="M6,24 V22 C6,15 11,10 18,10 H62 C69,10 74,15 74,22 V24Z" fill="${o.fold}" ${S(1.8)}/>`; };
   const friendTile = (o, api) => `<svg x="-2" y="0" width="84" height="80" viewBox="-34 -50 268 306">${api.plush(o.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
   const lanternTile = (o) => lantern(o, 40, 6, 1.06);
