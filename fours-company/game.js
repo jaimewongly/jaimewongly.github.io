@@ -119,7 +119,7 @@
   let audioStale = false;
   document.addEventListener("visibilitychange", () => { audioStale = true; });
   window.addEventListener("pageshow", () => { audioStale = true; });
-  const stuckAudio = (c) => !!c && (audioStale || c.state !== "running") && performance.now() - (c.__born || 0) > 1000;
+  const stuckAudio = (c) => !!c && (audioStale || c.__houseStuck || c.state !== "running") && performance.now() - (c.__born || 0) > 1000;
   function unlockBlip(c) {
     c.__born = performance.now(); audioStale = false;
     const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();

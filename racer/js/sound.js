@@ -36,7 +36,7 @@ window.SND = (() => {
   document.addEventListener("visibilitychange", () => { stale = true; if (document.hidden) engineOff(); });
   window.addEventListener("pageshow", () => { stale = true; });
   function revive() {
-    if (ctx && !(stale || ctx.state !== "running") ) return;
+    if (ctx && !(stale || ctx.__houseStuck || ctx.state !== "running")) return;
     if (ctx && performance.now() - (ctx.__born || 0) < 1000) return;
     if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
     ctx = null; master = null; stale = false;

@@ -259,7 +259,7 @@ window.FOURS_MUSIC = (function () {
     if (!ac || ac.state === "closed") {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
       try { ac = new AC(); } catch (e) { return null; }
-      gain = null; band = null;
+      ac.__born = performance.now(); gain = null; band = null; if (timer) { clearInterval(timer); timer = null; }   // a closed context's band (and its timer) went with it
       ac.onstatechange = () => { if (ac && ac.state === "running") { if (timer) sync(ac.currentTime); else start(); } };
     }
     return ac;
@@ -290,8 +290,35 @@ window.FOURS_MUSIC = (function () {
     sync();
   }
   // every tap or key wakes the audio where the browser needs one; older iPhones also want a silent sound inside the tap
-  const wake = () => {
+  // a context "running" with its clock stopped is silent: between two taps half a second or more apart, its clock
+  // should have moved on with the wall clock (the games' house kit marks this as __houseStuck; the arcade has no kit)
+  function frozen(c) {
+    const now = performance.now(), s = c.__seen; c.__seen = [now, c.currentTime, c.state];
+    return !!s && s[2] === "running" && c.state === "running" && now - s[0] > 500 && c.currentTime - s[1] < (now - s[0]) / 4000;
+  }
+  // Phones can leave audio asleep after the page was away, or "running" but silent, and a resume may never bring it
+  // back: then a real tap (not a press) swaps in a fresh context and the music starts again on it. A context made in
+  // the last second is only resumed, so one tap's touchend + click don't build two. (2026-12-27)
+  let stale = false;
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) stale = true; });
+  addEventListener("pageshow", (e) => { if (e.persisted) stale = true; });   // back from the browser's page cache
+  function renew(e) {
+    if (!ac || ac.state === "closed" || (e && e.type === "pointerdown")) return false;
+    // (not running after a tap has already tried to wake it; the first tap only resumes one made as the page opened)
+    const stuck = frozen(ac) || stale || ac.__houseStuck || (ac.state !== "running" && ac.__tapped);
+    if (e && e.isTrusted) ac.__tapped = true;
+    if (!stuck || performance.now() - (ac.__born || 0) < 1000) return false;
+    const old = ac;
+    if (timer) { clearInterval(timer); timer = null; }
+    singTimers.splice(0).forEach(clearTimeout);
+    ac = null; gain = null; band = null; woken = false;
+    stale = false;
+    try { old.onstatechange = null; old.close().catch(() => {}); } catch (x) { /* ignore */ }
+    return true;
+  }
+  const wake = (e) => {
     if (!allowed()) return;
+    renew(e);
     run(true);
     if (!woken && ac) { try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); woken = ac.state === "running"; } catch (e) { /* no matter */ } }
   };
