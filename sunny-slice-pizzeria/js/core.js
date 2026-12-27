@@ -473,15 +473,33 @@ const Sfx = {
     src.connect(filt).connect(gain).connect(this.bus());
     src.start(t);
   },
+  // No pile-ups (2026-12-27): in a busy kitchen many things happen in one moment (three toppings land, two cups
+  // fill), so the same sound never starts twice within GATE_GAP s, and no more than three sounds start within
+  // 0.12 s; anything past that is simply skipped. The big shows (yay, win) always play.
+  _last: {}, _recent: [],
+  gate(name, gap = 0.07) {
+    if (name === 'yay' || name === 'win') return true;
+    const now = performance.now() / 1000;
+    if (this._last[name] != null && now - this._last[name] < gap) return false;
+    this._recent = this._recent.filter((t) => now - t < 0.12);
+    if (this._recent.length >= 3) return false;
+    this._last[name] = now; this._recent.push(now);
+    return true;
+  },
   // plays a Sound Lab recipe (sound-lab js/games/sunny-slice-pizzeria.js) through the master volume;
   // level matches it to the loudness of the sound it replaced (Sfx.LAB)
   lab(name, fn) {
-    if (this.muted) return;
+    if (this.muted || !this.gate(name)) return;
     this.wake();
     if (!this.ctx) return;
     fn(labVoice(this.ctx, this.bus(), this.ctx.currentTime + 0.01, this.LAB[name]));
   },
-  LAB: { click: 0.75, nope: 0.527, squish: 2.66, sprinkle: 0.7, sizzle: 0.61, ding: 0.67, beep: 0.58, bell: 0.52, coin: 0.51, yay: 0.59, meh: 0.83, win: 0.363 },
+  // (2026-12-27, Jaime: "the only sound effect is the background music": the kitchen's sounds were all there, but
+  // most sat well under the music, and the low sine plops can't be heard at all on a phone's little speaker. So
+  // every piece of equipment now has its own sound, pitched where a phone can play it, about twice the music's
+  // loudness; the oven's ding, the coins and the shows stay on top.)
+  LAB: { click: 0.75, nope: 0.9, squish: 4.2, sprinkle: 3.2, sizzle: 0.61, ding: 0.67, beep: 1.6, bell: 0.52, coin: 0.75, yay: 0.59, meh: 0.83, win: 0.363,
+         plop: 3, ovenIn: 1.7, ovenOut: 0.62, trayIn: 2.4, plate: 0.85, clink: 1.4, pour: 1.1, ready: 0.9, swish: 1.1, tink: 1 },
   // a bright little cash-register coin (used by Coins in the Jar and Kitchen Party)
   _ching(v, at, f, vol) { v.bell({ at, f, vol: vol || 0.05, parts: [[1, 1, 0.3], [2.4, 0.5, 0.15], [4.1, 0.25, 0.08]] }); },
   // Soft Tick (a house sound): a tiny wooden tick
@@ -493,10 +511,24 @@ const Sfx = {
     const k = (180 + Math.random() * 60) / 210;
     this.lab('squish', (v) => [0, 0.1].forEach((at) => v.noise({ at, f: 900 * k, to: 2200 * k, dur: 0.08, vol: 0.1, q: 3, attack: 0.01 })));
   },
-  swish() { this.noise(0.09, 0.05, 0, 900 + Math.random() * 500); },
+  // Into the Bin: the lid's soft thunk and a little whoosh
+  swish() { this.lab('swish', (v) => { v.noise({ f: 2600, to: 1100, dur: 0.14, vol: 0.1, q: 1.2, attack: 0.01 }); v.tone({ at: 0.07, f: 560, to: 400, dur: 0.09, vol: 0.09, type: 'triangle', lp: 1800 }); }); },
   // Shake Shake: a little shaker, three soft grains
   sprinkle() { this.lab('sprinkle', (v) => [0, 0.04, 0.08].forEach((at, i) => v.noise({ at, f: 4500 - i * 400, dur: 0.035, vol: 0.08, q: 2, attack: 0.002 }))); },
-  plop(i = 0) { this.tone(420 + (i % 6) * 50, 0.07, { type: 'sine', vol: 0.08, slideTo: 300 }); },
+  // Little Pop: something picked up or set down (dough, a pizza, the warming rack); i nudges the pitch
+  plop(i = 0) { this.lab('plop', (v) => { v.tone({ f: 760 + (i % 6) * 45, to: 500, glide: 0.07, dur: 0.1, vol: 0.12, type: 'triangle', lp: 3600, attack: 0.003 }); v.noise({ f: 2600, dur: 0.02, vol: 0.04, q: 2 }); }); },
+  // Oven Door In: the door's soft clunk, then the warm whoosh as the pizza slides in
+  ovenIn() { this.lab('ovenIn', (v) => { v.noise({ f: 1500, dur: 0.035, vol: 0.09, q: 1.5 }); v.tone({ f: 380, to: 280, dur: 0.08, vol: 0.09, type: 'triangle', lp: 1600 }); v.noise({ at: 0.05, f: 800, to: 2600, glide: 0.2, dur: 0.25, vol: 0.09, q: 1, attack: 0.04 }); }); },
+  // Oven Door Out: the clunk, and the pizza pops out onto the peel
+  ovenOut() { this.lab('ovenOut', (v) => { v.noise({ f: 1500, dur: 0.035, vol: 0.09, q: 1.5 }); v.tone({ f: 380, to: 280, dur: 0.08, vol: 0.08, type: 'triangle', lp: 1600 }); v.tone({ at: 0.07, f: 880, to: 600, glide: 0.07, dur: 0.1, vol: 0.11, type: 'triangle', lp: 3600 }); }); },
+  // Tray In: a breadstick tray clinks into the little oven, with a small whoosh
+  trayIn() { this.lab('trayIn', (v) => { v.bell({ f: labVoice.N.A6, vol: 0.05, parts: [[1, 1, 0.14], [2.7, 0.4, 0.06]] }); v.noise({ at: 0.03, f: 900, to: 2200, glide: 0.16, dur: 0.18, vol: 0.07, q: 1, attack: 0.03 }); }); },
+  // Plate Slide: a plate of breadsticks slides over the counter to a customer
+  plate() { this.lab('plate', (v) => { v.noise({ f: 1300, to: 2800, glide: 0.12, dur: 0.13, vol: 0.08, q: 1.2, attack: 0.02 }); v.tone({ at: 0.1, f: 700, to: 560, dur: 0.08, vol: 0.09, type: 'triangle', lp: 3000 }); }); },
+  // Cup Clink: a full cup is handed over
+  clink() { const N = labVoice.N; this.lab('clink', (v) => { v.bell({ f: N.C7, vol: 0.05, parts: [[1, 1, 0.18], [2.4, 0.3, 0.08]] }); v.bell({ at: 0.05, f: N.E7, vol: 0.035, parts: [[1, 1, 0.14]] }); }); },
+  // Tip Tink: a tip coin drops into the jar
+  tink() { const N = labVoice.N; this.lab('tink', (v) => { this._ching(v, 0, N.D7, 0.04); this._ching(v, 0.06, N.Gb7, 0.025); }); },
   // the new record landing on the menu board (record show): a soft chalky tok and a tiny ding on top
   land() { this.noise(0.04, 0.04, 0, 1500); this.tone(480, 0.08, { type: 'triangle', vol: 0.07, slideTo: 340 }); this.tone(1319, 0.16, { type: 'sine', vol: 0.03, delay: 0.03 }); },
   chop() { this.noise(0.12, 0.08, 0, 2200); this.tone(140, 0.08, { type: 'triangle', vol: 0.06 }); },
@@ -520,9 +552,9 @@ const Sfx = {
   // Worried Bell: a little hurry-up bell, higher when it's getting worse
   beep(hi) { this.lab('beep', (v) => v.bell({ f: hi ? labVoice.N.F6 : labVoice.N.D6, vol: 0.06, parts: labVoice.INST.glock, len: 0.15 })); },
   // the drink machine: a soft glug-glug as a cup starts to fill
-  pour() { [0, 0.11, 0.22].forEach((d, i) => this.tone(330 - i * 30, 0.09, { type: 'sine', vol: 0.06, delay: d, slideTo: 440 - i * 30 })); this.noise(0.3, 0.025, 0, 900); },
+  pour() { this.lab('pour', (v) => { [0, 0.1, 0.2].forEach((at, i) => v.tone({ at, f: 560 - i * 40, to: 760 - i * 40, glide: 0.07, dur: 0.08, vol: 0.09, type: 'triangle', lp: 2600 })); v.noise({ f: 1500, dur: 0.32, vol: 0.035, q: 0.8, attack: 0.03 }); }); },
   // a cup is full, or the breadsticks are on their plates: two little pops going up
-  ready() { this.tone(660, 0.06, { type: 'triangle', vol: 0.06 }); this.tone(880, 0.08, { type: 'triangle', vol: 0.06, delay: 0.07 }); },
+  ready() { this.lab('ready', (v) => { v.tone({ f: 660, dur: 0.06, vol: 0.08, type: 'triangle', lp: 3600 }); v.tone({ at: 0.07, f: 880, dur: 0.08, vol: 0.08, type: 'triangle', lp: 3600 }); }); },
   step() { this.tone(240 + Math.random() * 40, 0.04, { type: 'sine', vol: 0.025 }); },
   huff() { this.tone(300, 0.2, { type: 'sawtooth', vol: 0.03, slideTo: 150 }); },
   // Kitchen Party: a ching, a run, and a big bell chord
