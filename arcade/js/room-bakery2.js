@@ -511,9 +511,19 @@
     const bun = (bx, by) => `<circle cx="${bx}" cy="${by}" r="11" fill="#c98a52" ${S(1.6)}/><path d="M${bx - 5},${by - 2} C${bx - 5},${by - 7} ${bx + 4},${by - 7} ${bx + 4},${by - 1} C${bx + 4},${by + 3} ${bx - 2},${by + 3} ${bx - 2},${by - 1}" fill="none" stroke="#74482d" stroke-width="1.8" stroke-linecap="round"/>` +
       `<path d="M${bx - 8},${by - 5} C${bx - 3},${by - 9} ${bx + 4},${by - 9} ${bx + 8},${by - 5}" fill="none" stroke="#f5ecd6" stroke-width="2.4" stroke-linecap="round"/>`;
     if (id === "buns") return g(plate + bun(-13, -14) + bun(13, -14) + bun(0, -26));
-    if (id === "pie") return g(plate + `<path d="M-26,-8 C-26,-22 26,-22 26,-8 C26,-4 -26,-4 -26,-8Z" fill="#b85a4a" ${S(1.7)}/>` +
-      `<path d="M-18,-18 L18,-8 M-6,-21 L22,-13 M-22,-12 L4,-6 M18,-19 L-14,-7 M6,-21 L-22,-10" stroke="#d8a874" stroke-width="3.2" stroke-linecap="round"/>` +
-      `<path d="M-28,-8 C-28,-2 28,-2 28,-8 L27,-4 C18,0 -18,0 -27,-4Z" fill="#c98a52" ${S(1.6)}/>`);
+    // the cherry pie: a dish, the crust's crimped rim, the cherry filling, and a lattice woven INSIDE the rim (each
+    // strip outlined and stopping at the filling's edge; they used to be loose bands running out over the crust)
+    if (id === "pie") {
+      const CY = -11.5, RX = 21.5, RY = 5.8, half = (dy) => RX * Math.sqrt(Math.max(0, 1 - (dy / RY) ** 2)), tall = (dx) => RY * Math.sqrt(Math.max(0, 1 - (dx / RX) ** 2));
+      const strip = (d) => `<path d="${d}" stroke="${INK}" stroke-width="3.3" stroke-linecap="butt"/><path d="${d}" stroke="#e0b47c" stroke-width="1.9" stroke-linecap="butt"/>`;
+      let lat = "";
+      [-2.4, 2.4].forEach((dy) => { const h = half(dy) - .6; lat += strip(`M${f1(-h)},${f1(CY + dy)} H${f1(h)}`); });
+      [-12, 0, 12].forEach((dx) => { const t = tall(dx) - .4; lat += strip(`M${f1(dx - 1.4)},${f1(CY - t)} L${f1(dx + 1.4)},${f1(CY + t)}`); });
+      return g(plate + `<path d="M-27,-11 V-7 C-27,-1 27,-1 27,-7 V-11Z" fill="#c98a52" ${S(1.6)}/><path d="M-26,-6 C-16,-2.4 16,-2.4 26,-6" fill="none" stroke="#a8743f" stroke-width="1.4"/>` +
+        `<ellipse cx="0" cy="-11" rx="27" ry="8" fill="#d8a874" ${S(1.7)}/><ellipse cx="0" cy="${CY}" rx="${RX}" ry="${RY}" fill="#b85a4a" ${S(1.2)}/>` +
+        `<path d="M-14,-14 C-8,-16 -2,-16.4 3,-16" stroke="#d47a6a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` + lat +
+        Array.from({ length: 14 }, (_, i) => { const t = i / 14 * Math.PI * 2; return `<circle cx="${f1(24.2 * Math.cos(t))}" cy="${f1(-11 + 7.1 * Math.sin(t))}" r=".9" fill="#b98256"/>`; }).join(""));
+    }
     if (id === "donuts") {
       const dn = (dx, dy, ice) => `<ellipse cx="${dx}" cy="${dy}" rx="14" ry="10" fill="#c98a52" ${S(1.6)}/><path d="M${dx - 12},${dy - 2} C${dx - 12},${dy - 10} ${dx + 12},${dy - 10} ${dx + 12},${dy - 2} C${dx + 8},${dy + 3} ${dx + 4},${dy - 1} ${dx},${dy + 2} C${dx - 4},${dy - 1} ${dx - 8},${dy + 3} ${dx - 12},${dy - 2}Z" fill="${ice}"/>` +
         `<ellipse cx="${dx}" cy="${dy - 3}" rx="4.2" ry="2.6" fill="#a8743f" ${S(1.3)}/><path d="M${dx - 9},${dy - 5} Q${dx - 6},${dy - 8} ${dx - 2},${dy - 8}" stroke="#f5ecd6" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>`;
@@ -568,7 +578,7 @@
   ];
   const LX = { linen: { c: "#efe4cc", d: "#d0c19c", pat: "dot", pc: "#c98478" }, kraft: { c: "#c49a6c", d: "#a67c50", pat: "stitch", pc: "#8a5a3a" }, indigo: { c: "#4f6688", d: "#3e5374", pat: "star", pc: "#ecd28a" } };
   const FROSTS = [
-    { id: "vanilla", name: "Vanilla", c: "#f2e6c8", d: "#d8c8a0" }, { id: "strawberry", name: "Strawberry", c: "#e2a69a", d: "#c98478" }, { id: "chocolate", name: "Chocolate", c: "#8a5a3a", d: "#6e4630" },
+    { id: "vanilla", name: "Vanilla", c: "#f2e6c8", d: "#d8c8a0" }, { id: "strawberry", name: "Strawberry", c: "#e2a69a", d: "#c98478" }, { id: "chocolate", name: "Chocolate", c: "#94603c", d: "#74482d", ridge: "#b98256" },
     { id: "mint", name: "Mint", c: "#b9cfa6", d: "#97b080" }, { id: "lemon", name: "Lemon", c: "#ecd28a", d: "#d4b45e" }, { id: "blueberry", name: "Blueberry", c: "#a6b5d2", d: "#8396b8" },
   ];
   const FX = { midnight: { c: "#4f6688", d: "#3e5374" }, lilac: { c: "#c2adc4", d: "#a58ca8" } };
@@ -597,12 +607,16 @@
   function FROST_TIERS(f) {
     const hi = `stroke="#fff8e8" stroke-width="${f1(1.5 / CUPK * 1.6)}" fill="none" stroke-linecap="round" opacity=".6"`;
     const sh = (d) => `<path d="${d}" fill="${f.d}" opacity=".75"/>`;
+    // a frosting with ridge (Chocolate) is piped with a star tip: ridges up each tier and a soft round top, never the
+    // curl tip (a brown swirl with a curl read as something gross, Mr. Picky)
+    const rg = (xs, y0, y1) => f.ridge ? xs.map((x) => `<path d="M${x},${y0} C${x + 1.6},${f1((y0 + y1) / 2)} ${x + 1.6},${f1((y0 + y1) / 2)} ${f1(x + .6)},${y1}" fill="none" stroke="${f.ridge}" stroke-width="${f1(1.3 / CUPK * 1.6)}" stroke-linecap="round" opacity=".9"/>`).join("") : "";
+    const tip = f.ridge ? "" : `<path d="M2,-56 C4,-60 1,-63 -1,-62" fill="none" ${SK(1.6)}/>`;
     return [`<path d="M-26,-24 C-30,-34 -20,-38 -14,-36 C-12,-42 12,-42 14,-36 C20,-38 30,-34 26,-24Z" fill="${f.c}"/>` + sh("M-26,-24 C-27,-28 -25,-30 -22,-30 C-10,-27 10,-27 22,-30 C25,-30 27,-28 26,-24Z") +
-        `<path d="M-21,-33 C-18,-36 -15,-36 -13,-35" ${hi}/><path d="M-26,-24 C-30,-34 -20,-38 -14,-36 C-12,-42 12,-42 14,-36 C20,-38 30,-34 26,-24Z" fill="none" ${SK(1.8)}/>`,
+        rg([-18, -9, 0, 9, 18], -26, -35) + `<path d="M-21,-33 C-18,-36 -15,-36 -13,-35" ${hi}/><path d="M-26,-24 C-30,-34 -20,-38 -14,-36 C-12,-42 12,-42 14,-36 C20,-38 30,-34 26,-24Z" fill="none" ${SK(1.8)}/>`,
       `<path d="M-19,-36 C-22,-45 -12,-49 -6,-46 C-2,-51 8,-50 10,-45 C18,-47 22,-40 18,-35 C8,-37 -8,-37 -19,-36Z" fill="${f.c}"/>` + sh("M-19,-36 C-20,-39 -18,-41 -15,-40 C-5,-38 7,-38 16,-40 C19,-40 19,-37 18,-35 C8,-37 -8,-37 -19,-36Z") +
-        `<path d="M-15,-43 C-12,-46 -9,-46 -7,-45" ${hi}/><path d="M-19,-36 C-22,-45 -12,-49 -6,-46 C-2,-51 8,-50 10,-45 C18,-47 22,-40 18,-35" fill="none" ${SK(1.8)}/>`,
+        rg([-12, -3, 6, 14], -38, -45) + `<path d="M-15,-43 C-12,-46 -9,-46 -7,-45" ${hi}/><path d="M-19,-36 C-22,-45 -12,-49 -6,-46 C-2,-51 8,-50 10,-45 C18,-47 22,-40 18,-35" fill="none" ${SK(1.8)}/>`,
       `<path d="M-10,-46 C-12,-55 -2,-60 2,-56 C8,-58 12,-52 9,-46 C3,-47 -4,-47 -10,-46Z" fill="${f.c}"/>` + sh("M-10,-46 C-10,-48 -8,-50 -6,-49 C-1,-48 4,-48 7,-49 C9,-49 9,-47 9,-46 C3,-47 -4,-47 -10,-46Z") +
-        `<path d="M-6,-53 C-4,-55 -2,-55 -1,-54" ${hi}/><path d="M2,-56 C4,-60 1,-63 -1,-62" fill="none" ${SK(1.6)}/><path d="M-10,-46 C-12,-55 -2,-60 2,-56 C8,-58 12,-52 9,-46" fill="none" ${SK(1.8)}/>`];
+        rg([-5, 3], -48, -54) + `<path d="M-6,-53 C-4,-55 -2,-55 -1,-54" ${hi}/>${tip}<path d="M-10,-46 C-12,-55 -2,-60 2,-56 C8,-58 12,-52 9,-46" fill="none" ${SK(1.8)}/>`];
   }
   // a liner's little print, one motif in the middle of each pleat, two rows (offset), never stripes
   function linerPrint(l) {
@@ -924,8 +938,8 @@
       .bk-steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
       .bk-steps button,.bk-done{font:inherit;font-weight:900;font-size:14px;color:#7a4e32;background:#f5ecd6;border:2.5px solid #7a4e32;border-radius:18px;padding:7px 12px;min-height:44px;box-shadow:0 3px 0 #7a4e32;cursor:pointer}
       .bk-steps button[aria-pressed="true"]{background:#e6cc96}
-      .bk-opts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-      .bk-opts button{width:54px;height:54px;flex:0 0 auto;padding:0;border-radius:16px;background:#f5ecd6;border:2.5px solid #7a4e32;box-shadow:0 3px 0 #7a4e32;cursor:pointer}
+      .bk-opts{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;min-height:57px;align-items:flex-start}
+      .bk-opts button{width:54px;height:auto;aspect-ratio:1/1;flex:0 1 54px;min-width:0;padding:0;border-radius:16px;background:#f5ecd6;border:2.5px solid #7a4e32;box-shadow:0 3px 0 #7a4e32;cursor:pointer}
       .bk-opts button[aria-pressed="true"]{background:#e6cc96;outline:3px solid #b8643e;outline-offset:1px}
       .bk-opts svg{width:100%;height:100%;display:block}
       .bk-done{align-self:center;background:#b8643e;color:#f5ecd6;font-size:16px;padding:9px 20px}
@@ -997,9 +1011,12 @@
       CUPK = K / 1.35;
       const ft = frostTiers(m.f);
       const frost = ft.map((t, i) => `<g class="${a("frost") ? "bk-pop" : ""}" style="animation-delay:${(i * .38).toFixed(2)}s">${t}</g>`).join("");
-      const spr = a("sprinkles") ? cupParts.sprinkles(m.p).split("/>").filter(Boolean).map((p, i) => `<g class="bk-fall" style="animation-delay:${(.25 + i * .09).toFixed(2)}s">${p}/></g>`).join("") : cupParts.sprinkles(m.p);
+      // while new frosting is piped, the sprinkles and topper already on wait and settle on once it is done (they used
+      // to hang in mid-air above the small, growing frosting)
+      const after = a("frost") ? ` class="bk-fall" style="animation-delay:${(ft.length * .38 + .1).toFixed(2)}s"` : "";
+      const spr = a("sprinkles") ? cupParts.sprinkles(m.p).split("/>").filter(Boolean).map((p, i) => `<g class="bk-fall" style="animation-delay:${(.25 + i * .09).toFixed(2)}s">${p}/></g>`).join("") : `<g${after}>${cupParts.sprinkles(m.p)}</g>`;
       s += `<g id="bk-cup" transform="translate(150 ${CT + 6}) scale(${K.toFixed(2)})"><g class="${a("topper") ? "bk-squish" : ""}">` +
-        `<g class="${a("liner") ? "bk-pop" : ""}">${cupParts.liner(m.l)}</g>${frost}${spr}<g class="${a("topper") ? "bk-drop" : ""}">${cupParts.topper(m.t)}</g></g>` +
+        `<g class="${a("liner") ? "bk-pop" : ""}">${cupParts.liner(m.l)}</g>${frost}${spr}<g${a("topper") ? ` class="bk-drop"` : after}>${cupParts.topper(m.t)}</g></g>` +
         (a("frost") ? `<g class="bk-pipe">${pipingBag(m.f.c)}</g>` : "") + (a("sprinkles") ? `<g class="bk-shake">${shaker}</g>` : "") + `</g>`;
       CUPK = 1;
       if (pop === "done") s += [[60, CT - 150], [240, CT - 160], [96, CT - 220], [204, CT - 226]].map(([x, y], i) => `<g class="${red ? "" : "bk-heart"}" style="animation-delay:${i * .15}s"><path d="M${x},${y + 8} C${x - 14},${y - 2} ${x - 8},${y - 14} ${x},${y - 6} C${x + 8},${y - 14} ${x + 14},${y - 2} ${x},${y + 8}Z" fill="#d9574a" ${S(1.8)}/></g>`).join("");
@@ -1030,7 +1047,9 @@
       else if (st.id === "dSprinkle") [0, .12, .24, .36, .48, .6].forEach((t, i) => snd.tone(1200 + i * 120, .25 + t, .05, { vol: .22 }));
       else if (st.id === "dTopper") { snd.tone(520, .4, .12, { type: "triangle", slide: 380 }); }
       else snd.tone(660, 0, .14, { type: "triangle" });
-      later(() => host.say(el.querySelector("#bk-cup") || $("bk-stage"), [st.say[Math.floor(Math.random() * st.say.length)]]), red ? 0 : 500);
+      // the bubble waits until the new part has landed (the topper's drop and squish, the frosting's tiers), so it is placed
+      // over the finished cupcake and never on the topper as it is revealed
+      later(() => host.say(el.querySelector("#bk-cup") || $("bk-stage"), [st.say[Math.floor(Math.random() * st.say.length)]]), red ? 0 : st.id === "dTopper" ? 1000 : st.id === "dFrost" ? 1300 : 500);
       const here = step;
       if (step < steps.length - 1 && o.id !== "none" || (st.id === "dSprinkle" && step === here)) later(() => { if (step === here && step < steps.length - 1) { step++; pop = ""; paint(); } }, red ? 500 : 1500);
     }
