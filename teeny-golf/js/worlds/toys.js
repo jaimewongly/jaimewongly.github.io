@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, pad, turn } = window.TG_SHAPES;
   const PI = Math.PI, TAU = PI * 2, OUT = '#7a4e32';
 
   // ---- pieces ----
@@ -192,10 +192,11 @@
         decor: { props: [{ k: 'rocking-horse', x: 36, y: 280, s: 0.8 }] } },
 
       { name: 'Block Walls', par: 3, tee: [100, 540], cup: [262, 98],
-        tip: 'Wiggle round the toy planks.',
+        tip: 'Wiggle round the toy planks. The wind-up turn wheels swing a bold putt round!',
         course: rect(60, 52, 300, 578),
-        sugar: [plank(146, 420, 172), plank(214, 270, 172)],
-        bumpers: [plush(266, 470, 'c'), plush(96, 330, 'a'), plush(268, 180, 'b')],
+        sugar: [plank(146, 420, 172), plank(240, 270, 120)],
+        boosts: [turn(262, 520, -PI / 2, 20, { mix: 0.9 }), turn(262, 345, PI, 20, { mix: 0.9 }), turn(96, 345, Math.atan2(-247, 166), 20, { mix: 0.9 })],
+        bumpers: [plush(214, 470, 'c'), plush(180, 400, 'a'), plush(268, 180, 'b')],
         decor: { props: [{ k: 'block-stack', x: 330, y: 500, s: 0.8 }] } },
 
       { name: 'Ball Pit', par: 2, tee: [180, 540], cup: [180, 96],
@@ -223,6 +224,7 @@
         tip: 'A town of toy blocks. Bank off the plushies!',
         course: rect(60, 52, 300, 578),
         sugar: [block(150, 450), block(230, 400), block(110, 330), block(190, 300), block(270, 250), block(150, 200), plank(214, 160, 120)],
+        boosts: [pad(100, 140, 0, 230)],
         bumpers: [plush(90, 230, 'c'), plush(268, 440, 'a')],
         decor: { props: [{ k: 'rocking-horse', x: 30, y: 470, s: 0.8 }] } },
 

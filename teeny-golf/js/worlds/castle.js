@@ -4,10 +4,11 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, pad } = window.TG_SHAPES;
   const moat = (x0, x1, y0, y1) => rect(x0, y0, x1, y1);
   // a drawbridge over the moat (y0..y1), hinged on the castle side (north), down for the first `down` share of its period
   const draw = (cx, y0, y1, o = {}) => ({ x: cx - 26, y: y0 - 4, w: 52, h: y1 - y0 + 8, period: o.period || 6, down: o.down || 0.5, phase: o.phase || 0 });
+  const path = (cx, y0, y1, w = 34) => ({ x: cx - w / 2, y: y0 - 4, w, h: y1 - y0 + 8, cobble: true });   // a narrow fixed stone path
   const shield = (x, y, color = 'blue') => ({ x, y, r: 15, kind: 'shield', color });
   const turret = (x, y) => ({ x, y, r: 20, kind: 'turret' }), helmet = (x, y) => ({ x, y, r: 13, kind: 'helmet' });
   // a soft banner drifting slowly across the hall
@@ -75,11 +76,11 @@
         decor: { back: [{ k: 'battlement', x: 180, y: 44, s: 1 }, { k: 'window', x: 27, y: 318, s: 0.4 }, { k: 'window', x: 333, y: 318, s: 0.4 }], glass: [G6.shape] } },
 
       { name: 'Moat Walk', par: 4, tee: [96, 545], cup: [262, 104],
-        tip: 'Two drawbridges! Cross one, then the other.',
+        tip: 'Two drawbridges, or the narrow stone path straight across. Steady now!',
         course: rect(50, 60, 310, 580),
         drops: [moat(50, 310, 410, 470), moat(50, 310, 200, 260)],
-        bridges: [draw(96, 410, 470, { period: 5.5, down: 0.62 }), draw(262, 200, 260, { period: 6.5, phase: 0.45, down: 0.62 })],
-        bumpers: [shield(180, 340), turret(90, 140)],
+        bridges: [draw(96, 410, 470, { period: 5.5, down: 0.62 }), draw(262, 200, 260, { period: 6.5, phase: 0.45, down: 0.62 }), path(135, 410, 470), path(214, 200, 260)],
+        bumpers: [shield(118, 330), turret(90, 140)],
         decor: { back } },
 
       { name: 'Great Hall', par: 3, tee: [180, 548], cup: [180, 104],
@@ -94,7 +95,8 @@
         tip: 'The big one! Over the drawbridge, through the banners, across the glass, up to the keep.',
         course: rect(44, 60, 316, 584),
         drops: [moat(44, 316, 440, 500)], bridges: [draw(96, 440, 500, { period: 6 })],
-        blocks: [rect(44, 250, 210, 268)],
+        blocks: [rect(44, 250, 188, 268)],
+        boosts: [pad(150, 300, -Math.PI / 2 + 0.5, 200)],
         movers: [banner(110, 260, 360, { period: 8 })],
         tiles: [...panes(232, 300, 2, 4), panel(160, 170, 6)],
         bumpers: [turret(270, 410), shield(90, 330), helmet(290, 210), shield(110, 120, 'red')],

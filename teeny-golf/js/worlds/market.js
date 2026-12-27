@@ -205,12 +205,12 @@
         bumpers: [lantern(120, 160), lantern(240, 150), lantern(130, 460)],
         decor: { props: [{ k: 'noodles', x: 34, y: 470, s: 0.9 }] } },
 
-      { name: 'Two Ponds', par: 4, tee: [180, 540], cup: [180, 96],
+      { name: 'Two Ponds', par: 4, tee: [232, 540], cup: [236, 96],
         tip: 'Two ponds! The first stones stay put, the second ones sink.',
         course: rect(62, 52, 298, 578),
         drops: [pond(62, 390, 298, 450), pond(62, 200, 298, 270)],
         bridges: [...stones(130, 390, 450, { fixed: true }), ...stones(230, 390, 450, { fixed: true }), ...stones(120, 200, 270, { period: 5, down: 0.65 }), ...stones(240, 200, 270, { period: 5, down: 0.65, phase: 0.5 })],
-        bumpers: [lantern(200, 330), lantern(140, 300), lantern(250, 130)],
+        bumpers: [lantern(186, 330), lantern(140, 300), lantern(120, 140)],
         decor: { strings: [[62, 44, 236]] } },
 
       { name: 'Lantern Maze', par: 3, tee: [100, 540], cup: [262, 100],

@@ -4,7 +4,8 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, ramp, pad, turn } = window.TG_SHAPES;
+  const PI = Math.PI;
   const sea = (x0, x1, y0, y1) => rect(x0, y0, x1, y1);
   // a ferry crossing the water up and down the screen at x, from the dock at y = a to the dock at y = b
   const ferry = (x, a, b, o = {}) => ({ type: 'platform', kind: 'boat', catch: true, w: 48, h: 80, ax: x, ay: a, bx: x, by: b,
@@ -38,11 +39,12 @@
         bumpers: [bol(120, 180), ring(240, 420)] },
 
       { name: 'The Ferry', par: 3, tee: [180, 535], cup: [180, 96],
-        tip: 'Wait for the ferry at the dock, roll onto it, and ride across!',
+        tip: 'Wait for the ferry at the dock and ride across. Or try the pier ramp!',
         course: rect(60, 46, 300, 578),
         drops: [sea(60, 300, 236, 364)],
         movers: [ferry(180, 350, 250, { period: 9 })],
-        bumpers: [bol(110, 450), bol(250, 450), buoy(120, 160)] },
+        ramps: [ramp(250, 410, -PI / 2)],
+        bumpers: [bol(110, 450), bol(272, 470), buoy(120, 160)] },
 
       { name: 'Shallows', par: 3, tee: [110, 540], cup: [250, 96],
         tip: 'The shallow water pushes the ball. Lean into it!',
@@ -63,28 +65,31 @@
         movers: [boat(110, 250, 300, { period: 7 })],
         bumpers: [buoy(110, 190), bol(250, 210), ring(180, 430)] },
 
-      { name: 'Two Ferries', par: 4, tee: [110, 548], cup: [250, 92],
-        tip: 'Two ferries, one after the other. Ride the red one, then the blue one.',
+      { name: 'Pier Jump', par: 4, tee: [110, 548], cup: [250, 92],
+        tip: 'Ride the red ferry, or hop the water off the pier ramps. A strong putt flies!',
         course: rect(50, 40, 310, 582),
         drops: [sea(50, 310, 382, 470), sea(50, 310, 150, 238)],
-        movers: [ferry(110, 456, 396, { period: 8 }), ferry(250, 224, 164, { period: 7, color: 'blue', phase: 0.4 })],
-        bumpers: [bol(250, 320), buoy(110, 290, 'yellow')] },
+        movers: [ferry(270, 456, 396, { period: 8 })],
+        ramps: [ramp(127, 494, -PI / 2), ramp(197, 266, -PI / 2)],
+        bumpers: [bol(250, 330), buoy(96, 300, 'yellow')] },
 
       { name: 'Harbour Loop', par: 4, tee: [96, 545], cup: [264, 545],
-        tip: 'Up the left dock, over the bridge, and down the right.',
+        tip: 'Up the left dock, over the bridge, and down the right. The rope wheels swing you round!',
         course: [[50, 578], [142, 578], [142, 200], [218, 200], [218, 578], [310, 578], [310, 50], [50, 50]],
         drops: [sea(142, 218, 50, 200)], bridges: [{ x: 136, y: 102, w: 88, h: 46 }],
         slopes: [shallows(218, 240, 92, 120, 0, 60)],
-        bumpers: [bol(96, 300), buoy(264, 400), ring(264, 140)] },
+        boosts: [turn(96, 125, 0, 80), turn(264, 125, PI / 2, 80)],
+        bumpers: [bol(70, 300), buoy(238, 420), ring(290, 190)] },
 
       { name: 'Lighthouse Harbour', par: 4, tee: [96, 548], cup: [264, 96],
-        tip: 'The big one! Bridge, boat, then the ferry home.',
+        tip: 'The big one! Bridge or ramp, then the ferry home.',
         course: rect(44, 40, 316, 582),
         drops: [sea(44, 316, 440, 476), sea(44, 316, 170, 290)],
-        bridges: [bridge(96, 440, 476, 50)],
+        bridges: [bridge(140, 440, 476, 50)],
         movers: [ferry(264, 276, 184, { period: 9 })],
+        ramps: [ramp(196, 318, -PI / 2, { lift: 600 })],
         slopes: [shallows(44, 320, 272, 70, 70)],
-        bumpers: [bol(180, 380), buoy(110, 370, 'yellow'), crate(200, 520), ring(120, 110)],
+        bumpers: [bol(210, 380), buoy(90, 370, 'yellow'), crate(200, 520), ring(120, 110)],
         decor: { beam: { x: 300, y: 60, a0: 2.4, speed: 0.45, len: 150 } } },
     ],
   };

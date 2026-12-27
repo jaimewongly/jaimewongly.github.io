@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, ramp, pad } = window.TG_SHAPES;
   const PI = Math.PI, TAU = PI * 2, OUT = '#7a4e32';
 
   // ---- pieces ----
@@ -188,10 +188,11 @@
         decor: { props: [{ k: 'luggage', x: 36, y: 460, s: 0.9 }] } },
 
       { name: 'The Ferry', par: 4, tee: [180, 536], cup: [180, 96],
-        tip: 'Wait at the deck, roll onto the blimp and float across!',
+        tip: 'Roll gently onto the blimp and float across, or hit the ramp hard and fly!',
         course: rect(64, 52, 296, 578),
         drops: [sky(64, 236, 296, 364)],
         movers: [blimp(180, 340, 180, 260, { period: 8 })],
+        ramps: [ramp(180, 432, -PI / 2)],
         bumpers: [sock(112, 460), sock(248, 460), balloon(124, 160)] },
 
       { name: 'Cloud Cushions', par: 2, tee: [100, 540], cup: [262, 98],
@@ -208,18 +209,19 @@
         bumpers: [sock(250, 480), balloon(120, 170), balloon(240, 160)],
         decor: { props: [{ k: 'signal', x: 34, y: 330, s: 0.9 }] } },
 
-      { name: 'Blimp and Bridge', par: 5, tee: [180, 546], cup: [180, 82],
-        tip: 'Ride the blimp over the first stretch of sky, then cross the bridge!',
+      { name: 'Take-off Ramp', par: 4, tee: [180, 546], cup: [180, 82],
+        tip: 'Hit the ramp hard and hop the sky! Or take the slow plank bridges round.',
         course: rect(62, 44, 298, 584),
-        drops: [sky(62, 380, 298, 460), sky(62, 170, 298, 250)], bridges: [plank(250, 170, 250, 40)],
-        movers: [blimp(110, 444, 110, 396, { period: 6.5, hold: 0.34 })],
-        bumpers: [sock(240, 520), balloon(180, 310), sock(110, 120)] },
+        drops: [sky(62, 380, 298, 460), sky(62, 170, 298, 250)], bridges: [plank(96, 380, 460, 56), plank(264, 170, 250, 56)],
+        ramps: [ramp(180, 484, -PI / 2, { lift: 600 }), ramp(180, 276, -PI / 2, { lift: 600 })],
+        bumpers: [sock(270, 520), balloon(110, 310), sock(96, 120)] },
 
       { name: 'Gusty Gap', par: 3, tee: [100, 540], cup: [262, 100],
-        tip: 'Float across the gap on the blimp, then mind the fan!',
+        tip: 'Float across on the blimp, or take the ramp over the gap. Mind the fan!',
         course: rect(60, 52, 300, 578),
         drops: [sky(150, 52, 210, 578)],
         movers: [blimp(116, 300, 244, 300, { period: 8 })],
+        ramps: [ramp(128, 460, 0, { lift: 420, minV: 120 })],
         puffs: [fan(290, 190, PI, 90, { period: 3, w: 26 })],
         bumpers: [sock(100, 420), balloon(262, 420)] },
 
@@ -229,6 +231,7 @@
         puffs: [fan(68, 470, 0, 120, { period: 3.2 })],
         drops: [sky(58, 300, 302, 380)],
         movers: [blimp(250, 364, 250, 316, { period: 7 })],
+        ramps: [ramp(180, 424, -PI / 2)],
         slow: [cloud(80, 170, 120, 54)],
         bumpers: [sock(100, 250), balloon(260, 150), balloon(140, 120)],
         decor: { props: [{ k: 'luggage', x: 330, y: 500, s: 0.85 }] } },

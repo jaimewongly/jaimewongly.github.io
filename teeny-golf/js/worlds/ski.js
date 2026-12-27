@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect } = window.TG_SHAPES;
+  const { rect, ramp, turn } = window.TG_SHAPES;
   const PI = Math.PI, TAU = PI * 2, OUT = '#7a4e32';
 
   // ---- pieces ----
@@ -177,10 +177,11 @@
         decor: { props: [{ k: 'snowman', x: 330, y: 330, s: 0.9 }] } },
 
       { name: 'Ski Lift', par: 4, tee: [180, 536], cup: [180, 96],
-        tip: 'Roll onto the chair and ride the lift over the icy stream!',
+        tip: 'Ride the lift over the icy stream, or fly it off the ski jump!',
         course: rect(64, 52, 296, 578),
         drops: [stream(64, 236, 296, 364)],
         movers: [chair(180, 356, 180, 244, { period: 8 })],
+        ramps: [ramp(180, 440, -PI / 2, { fill: '#dfeef8', hi: '#ffffff' })],
         bumpers: [pine(112, 460), pine(248, 460), ball(124, 160)],
         decor: { cables: [[180, 224, 180, 376]] } },
 
@@ -205,12 +206,14 @@
         bumpers: [pine(250, 470), pine(110, 180), pine(212, 128), ball(270, 300)],
         decor: { props: [{ k: 'snowman', x: 30, y: 420, s: 0.9 }] } },
 
-      { name: 'Over the Stream', par: 4, tee: [100, 540], cup: [262, 100],
-        tip: 'The lift runs over the stream. Ride it across!',
+      { name: 'Over the Stream', par: 4, tee: [100, 540], cup: [262, 164],
+        tip: 'Ride the lift across, or roll over the frozen log if you are brave!',
         course: rect(60, 52, 300, 578),
         drops: [stream(150, 52, 210, 578)],
         movers: [chair(114, 300, 246, 300, { period: 8 })],
-        bumpers: [ball(100, 420), ball(258, 220), pine(262, 420)],
+        bridges: [{ x: 146, y: 150, w: 68, h: 28, log: true }],
+        boosts: [turn(100, 164, 0, 20)],
+        bumpers: [ball(74, 430), ball(258, 240), pine(262, 420)],
         decor: { cables: [[138, 300, 222, 300]] } },
 
       { name: 'Mountain Top', par: 4, tee: [180, 542], cup: [180, 90],
@@ -219,6 +222,7 @@
         slow: [ice(68, 400, 224, 100)],
         drops: [stream(58, 300, 302, 380)],
         movers: [chair(250, 372, 250, 308, { period: 7 }), sled(100, 260, 200, { period: 4.2 })],
+        ramps: [ramp(180, 430, -PI / 2, { fill: '#dfeef8', hi: '#ffffff' })],
         bumpers: [pine(100, 260), ball(260, 140), pine(110, 120)],
         decor: { cables: [[250, 290, 250, 390]], props: [{ k: 'skis', x: 332, y: 500, s: 0.75 }] } },
     ],

@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const W = (window.TG_WORLDS = window.TG_WORLDS || {});
-  const { rect, circle, lane } = window.TG_SHAPES;
+  const { rect, circle, lane, turn } = window.TG_SHAPES;
   const PI = Math.PI;
   // a track bed across the course at height y (from x0 to x1), and its decor track
   const bed = (x0, x1, y) => rect(x0, y - 17, x1, y + 17);
@@ -47,7 +47,7 @@
         course: rect(50, 50, 310, 572),
         blocks: [rect(50, 292, 310, 314)],
         tunnels: [{ ax: 96, ay: 352, bx: 254, by: 262, r: 15, fa: PI / 2, out: -PI / 2 }],
-        bumpers: [{ x: 254, y: 182, r: 14, kind: 'barrel' }, { x: 150, y: 150, r: 13, kind: 'suitcase' }, { x: 230, y: 440, r: 13, kind: 'suitcase' }] },
+        bumpers: [{ x: 237, y: 182, r: 14, kind: 'barrel' }, { x: 130, y: 150, r: 13, kind: 'suitcase' }, { x: 230, y: 440, r: 13, kind: 'suitcase' }] },
 
       { name: 'Goods Yard', par: 3, tee: [96, 528], cup: [266, 96],
         tip: 'Bank off the rails through the yard. The luggage is soft!',
@@ -82,13 +82,14 @@
         decor: { tracks: [trk(24, 336, 410)], signals: [{ x: 70, y: 500, m: 0, at: 110 }] } },
 
       { name: 'Grand Central', par: 4, tee: [92, 548], cup: [268, 90],
-        tip: 'The big one! Catch the train, take a spin, then the tunnel home.',
+        tip: 'The big one! Catch the train and take a spin, or cross the little footpath by the turn wheel.',
         course: [[40, 580], [320, 580], [320, 40], [40, 40]],
         drops: [bed(40, 320, 470)],
         blocks: [rect(40, 236, 220, 254), rect(220, 160, 236, 400)],
         movers: [train(116, 244, 470, { period: 7.2 }), { type: 'platform', r: 52, x: 128, y: 344, spin: 0.85 }],
-        tunnels: [{ ax: 72, ay: 200, bx: 278, by: 214, r: 15, fa: PI / 2, out: -PI / 2 }],
-        bumpers: [{ x: 280, y: 330, r: 14, kind: 'barrel' }, { x: 120, y: 110, r: 13, kind: 'suitcase' }, { x: 300, y: 120, r: 12, kind: 'barrel' }],
+        bridges: [{ x: 273, y: 449, w: 34, h: 42, cobble: true }],
+        boosts: [turn(290, 512, Math.atan2(-422, -22), 20)],
+        bumpers: [{ x: 306, y: 300, r: 14, kind: 'barrel' }, { x: 120, y: 110, r: 13, kind: 'suitcase' }, { x: 300, y: 120, r: 12, kind: 'barrel' }],
         decor: { tracks: [trk(20, 340, 470)], signals: [{ x: 300, y: 560, m: 0, at: 92 }] } },
     ],
   };
