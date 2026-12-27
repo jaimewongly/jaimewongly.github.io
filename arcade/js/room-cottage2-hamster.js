@@ -90,12 +90,6 @@
     const A = window.ART && typeof window.ART.hamster === "function" ? window.ART : null;
     if (!A || !o) return "";
     const h = w * 46 / 62, sf = +Math.max(.9, (w >= 60 ? 2.5 : 1.75) * 62 / w).toFixed(2);
-    // the visit's big hamster has its own richer close-up drawing (hamster-closeup.js); the small ones stay the game's
-    const HC = window.HAMSTER_CLOSEUP;
-    if (HC && w >= 120) {
-      const svg = HC.draw(o.k, st, w).replace(/<\/svg>$/, bowArt(st.bow, st.col, +(2.5 * 62 / w * .75).toFixed(2), o.k, 1) + "</svg>");
-      return svg.replace(/<svg class="ham" viewBox="-1 -2 62 46"/, `<svg x="${x - w / 2}" y="${y - h * .9}" width="${w}" height="${h}" viewBox="-1 -2 62 46" overflow="visible"`);
-    }
     let svg = A.hamster(w, !!st.munch, o.k);
     if (st.happy) svg = svg.replace(/<g class="ey">[\s\S]*?<\/g>/, `<g class="ey"><path d="M43.8,21.4 Q46,18.2 48.2,21.4" fill="none" stroke="${INK}" stroke-width="${sf}" stroke-linecap="round"/></g>`);
     let add = bowArt(st.bow, st.col, sf, o.k, w < 50 ? 1.7 : 1);
@@ -286,13 +280,6 @@
 #${NS}pose { transform-origin: 50% 100%; }
 .${NS}-lean { animation: ${NS}-lean 1.6s ease-in-out both; }
 @keyframes ${NS}-lean { 0% { transform: none; } 25%, 70% { transform: rotate(-5deg) translate(-4px, 2px) scale(1.02, .98); } 100% { transform: none; } }
-/* petting: it leans into your hand with a contented little wiggle */
-.${NS}-petwig { animation: ${NS}-petwig 2.2s ease-in-out both; }
-@keyframes ${NS}-petwig { 0% { transform: none; } 10% { transform: rotate(-7deg) translate(-7px, 3px) scale(1.06, .94); }
-  20% { transform: rotate(-9deg) translate(-9px, 4px) scale(1.07, .93); } 30% { transform: rotate(-4deg) translate(-6px, 0) scale(1.02, .99); }
-  40% { transform: rotate(-9deg) translate(-9px, 4px) scale(1.07, .93); } 50% { transform: rotate(-4deg) translate(-6px, 0) scale(1.02, .99); }
-  60% { transform: rotate(-9deg) translate(-9px, 4px) scale(1.07, .93); } 72% { transform: rotate(-5deg) translate(-5px, 2px) scale(1.04, .96); }
-  84% { transform: translate(0, -12px) scale(.97, 1.04); } 92% { transform: translate(0, 1px) scale(1.04, .96); } 100% { transform: none; } }
 .${NS}-float { animation: ${NS}-float 1.8s ease-out both; }
 @keyframes ${NS}-float { 0% { opacity: 0; transform: translate(0, 10px) scale(.6); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0), -70px); } }
 .${NS}-drop { animation: ${NS}-drop .7s cubic-bezier(.3,.1,.5,1.3) both; }
@@ -356,8 +343,7 @@
       `<div class="${NS}-side"><div class="${NS}-tray" hidden></div><div class="${NS}-bar" role="group" aria-label="Things to do with ${name}">` +
       [["pet", "Pet"], ["snack", "Snack"], ["bow", "Bow"], ["bath", "Bath"], ["dance", "Dance"]].map(([id, t]) => `<button type="button" data-do="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>${t}</button>`).join("") + `</div></div>`;
     const $ = (id) => el.querySelector("#" + NS + id), tray = el.querySelector(`.${NS}-tray`);
-    // pet, eat and settle are the close-up hamster's (hamster-closeup.js); still: reduced motion, nothing inside it moves
-    const st = { munch: false, happy: false, fluffy: false, pet: false, eat: null, settle: false, still: !!reduced };
+    const st = { munch: false, happy: false, fluffy: false };
     const bowOf = () => ({ bow: host.pick("hambow").id, col: host.pick("hambowc").id });
     let timers = [], busy = null, dances = 0, discoSeen = false;
     const later = (ms, fn) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
@@ -374,7 +360,7 @@
       timers.forEach(clearTimeout); timers = []; busy = null;
       ["back", "front", "think", "disco", "lights"].forEach((k) => { $(k).innerHTML = ""; });
       setCls($("ham"), ""); setCls($("pose"), ""); setCls($("wheel"), "");
-      st.munch = st.happy = st.fluffy = st.pet = st.settle = false; st.eat = null; drawHam();
+      st.munch = st.happy = st.fluffy = false; drawHam();
     }
     const heart = (x, y, k = 1, c = "#c98478") => `<path d="M${x},${y + 9 * k} C${x - 14 * k},${y - 1 * k} ${x - 9 * k},${y - 14 * k} ${x},${y - 6 * k} C${x + 9 * k},${y - 14 * k} ${x + 14 * k},${y - 1 * k} ${x},${y + 9 * k}Z" fill="${c}" ${S(2.4)}/>`;
     const note = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M5,8 V-14 L15,-17 V4" fill="none" ${S(2.6)}/><ellipse cx="0" cy="8" rx="6" ry="4.6" fill="${c}" ${S(2.4)}/><ellipse cx="10" cy="4" rx="6" ry="4.6" fill="${c}" ${S(2.4)}/></g>`;
@@ -392,63 +378,33 @@
     }
     const talk = (lines, stay = 2200) => host.say($("pose"), lines, { stay });
 
-    // a four-point sparkle, for the petting
-    const sparkle = (x, y, r) => `<path d="M${x},${y - r} C${x + r * .14},${y - r * .2} ${x + r * .2},${y - r * .14} ${x + r},${y} C${x + r * .2},${y + r * .14} ${x + r * .14},${y + r * .2} ${x},${y + r} C${x - r * .14},${y + r * .2} ${x - r * .2},${y + r * .14} ${x - r},${y} C${x - r * .2},${y - r * .14} ${x - r * .14},${y - r * .2} ${x},${y - r}Z" fill="#fff3c4" ${S(2.2)}/>`;
-    // 1. pet (Jaime 2026-12-27: "hardly animated"): its eyes squeeze shut happily, its ears fold back, its head tilts
-    // into your hand, it leans in with a contented little wiggle, and hearts and a sparkle float up
+    // 1. pet: it leans into your hand with happy closed eyes, and hearts float up
     function pet() {
-      settle(); busy = "pet"; st.pet = true; st.happy = true; drawHam();
-      replay($("pose"), `${NS}-petwig`);
-      floaters([heart(258, 214, 1.4, "#e0909a"), sparkle(300, 240, 12), heart(170, 200, 1.1, "#d98490"), heart(224, 160, 1.25, "#e0909a")], 240);
+      settle(); busy = "pet"; st.happy = true; drawHam();
+      replay($("pose"), `${NS}-lean`);
+      floaters([heart(258, 214, 1.4), heart(170, 200, 1.1, "#c98478"), heart(224, 160, 1.25)]);
       if (snd) { snd.tone(1320, 0, .09, { vol: .2 }); snd.tone(1760, .11, .12, { vol: .18 }); snd.tone(990, .5, .3, { type: "sine", vol: .14, slide: 1180 }); }
-      later(2200, () => { st.pet = false; st.happy = false; drawHam(); think(heart(0, 0, 1.15), 1800); busy = null; });
+      later(1800, () => { st.happy = false; drawHam(); think(heart(0, 0, 1.15), 1800); busy = null; });
     }
-    // 2. a snack (Jaime 2026-12-27: upgraded): it drops in front of its nose; the hamster takes it in both front paws
-    // and nibbles it, bite by bite: quick nibbles (jaw going, crumbs falling), then a pause to chew with its cheek pouch
-    // filling up, the snack smaller each time; when it is gone, a last chew, then it thinks of it happily.
-    // Without the close-up art (hamster-closeup.js), the old simple munch.
+    // 2. a snack: it drops in front of its nose, it munches with puffed cheeks, then thinks of it happily
     function feed(id) {
       settle(); busy = "snack"; const sn = SNACKS.find((x) => x.id === id) || SNACKS[0];
       const g = mk(`<g transform="translate(316 346)"><g class="${m("drop")}"><g id="${NS}bite">${snack(sn.id, 1.25)}</g></g></g>`);
       $("front").appendChild(g);
       if (snd) snd.tone(880, 0, .1, { vol: .14, slide: 660 });
-      const done = () => {
-        st.eat = null; st.munch = false; st.happy = true; drawHam();
-        think(`<g transform="translate(-15 0)">${heart(0, 0, .8)}</g><g transform="translate(17 0)">${snack(sn.id, .75)}</g>`, 2600);
-        talk([sn.line], 2400);
-        if (snd) { snd.tone(1046, 0, .14, { vol: .16 }); snd.tone(1318, .12, .2, { vol: .14 }); }
-        later(2600, () => { st.happy = false; drawHam(); busy = null; });
-      };
-      if (!window.HAMSTER_CLOSEUP) {
-        later(reduced ? 250 : 750, () => {
-          st.munch = true; drawHam();
-          [0, 1, 2].forEach((i) => later(i * 520, () => {
-            const b = $("bite"); if (b) b.setAttribute("transform", `scale(${(1 - (i + 1) * .3).toFixed(2)})`);
-            if (snd) snd.hush(0, .09, { freq: 3200, vol: .16 });
-          }));
-          later(1650, () => { g.remove(); done(); });
-        });
-        return;
-      }
-      const food = snack(sn.id, 1), NIB = 640, BITE = 1000;
-      const crumbC = { seed: "#ece4bd", sunflower: "#efe5d6", strawberry: "#ff5f73", carrot: "#ffb86e", cheese: "#ffd86a", pea: "#c4ec9a" }[sn.id];
       later(reduced ? 250 : 750, () => {
-        // it picks the snack up in both paws
-        g.remove(); st.eat = { food, crumbC, bite: 0, pouch: 0, nib: false, crumbs: 0, floor: 0 }; drawHam();
-        if (snd) snd.tone(1200, 0, .06, { vol: .1 });
-        [0, 1, 2, 3].forEach((i) => {
-          const t = 260 + i * BITE;
-          // quick nibbles, crumbs falling
-          later(t, () => {
-            st.munch = false; st.eat = Object.assign({}, st.eat, { nib: true, crumbs: i === 3 ? 2 : 3 }); drawHam();
-            if (snd) [0, .16, .32, .48].forEach((d) => snd.hush(d, .05, { freq: 3400, vol: .12 }));
-          });
-          // a pause to chew: the snack a bite smaller, the cheek pouch fuller, the crumbs landed
-          later(t + NIB, () => {
-            st.munch = true; st.eat = Object.assign({}, st.eat, { nib: false, crumbs: 0, bite: i + 1, pouch: Math.min(3, i + 1), floor: Math.min(5, st.eat.floor + 2), food: i === 3 ? "" : food }); drawHam();
-          });
+        st.munch = true; drawHam();
+        [0, 1, 2].forEach((i) => later(i * 520, () => {
+          const b = $("bite"); if (b) b.setAttribute("transform", `scale(${(1 - (i + 1) * .3).toFixed(2)})`);
+          if (snd) snd.hush(0, .09, { freq: 3200, vol: .16 });
+        }));
+        later(1650, () => {
+          g.remove(); st.munch = false; st.happy = true; drawHam();
+          think(`<g transform="translate(-15 0)">${heart(0, 0, .8)}</g><g transform="translate(17 0)">${snack(sn.id, .75)}</g>`, 2600);
+          talk([sn.line], 2400);
+          if (snd) { snd.tone(1046, 0, .14, { vol: .16 }); snd.tone(1318, .12, .2, { vol: .14 }); }
+          later(2600, () => { st.happy = false; drawHam(); busy = null; });
         });
-        later(260 + 4 * BITE + 300, done);
       });
     }
     // 3. the bow: a style and a colour, saved as the room's hidden picks (it shows in the room too)
@@ -504,8 +460,7 @@
                   replay($("pose"), `${NS}-puff`);
                   talk(["So fluffy!", "Squeaky clean!", "Fresh as a daisy!"], 2400);
                   if (snd) snd.notes([[1046, 0, .5], [1318, .5, .5], [1568, 1, 1]], 180, { vol: .14 });
-                  // then the fluff settles back down
-                  later(2800, () => { st.fluffy = false; st.happy = false; st.settle = !reduced; drawHam(); busy = null; if (st.settle) later(950, () => { st.settle = false; drawHam(); }); });
+                  later(2800, () => { st.fluffy = false; st.happy = false; drawHam(); busy = null; });
                 });
               });
             });
@@ -601,5 +556,5 @@
     const h = Object.assign({}, host, { pick: (id) => safe(id) || (id === "hamster" ? fallback : id === "hambow" ? { id: "none" } : id === "hambowc" ? { id: "rose" } : null) });
     return open(h, h.pick("hamster") || fallback);
   };
-  Object.assign(window.COTTAGE2_HAMSTER, { hamsterArt, bowArt, snack, COLOURS, STYLES, SNACKS });
+  Object.assign(window.COTTAGE2_HAMSTER, { hamsterArt, bowArt, COLOURS, STYLES, SNACKS });
 })();
