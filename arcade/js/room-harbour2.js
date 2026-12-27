@@ -795,13 +795,14 @@
     s += `<path d="M${BX0 + 14},242 H${BX1 - 14} L${BX1 - 8},250 H${BX0 + 8}Z" fill="${WOODR.l}" ${S(1.6)}/><rect x="${BX0 + 8}" y="250" width="${BX1 - BX0 - 16}" height="7" fill="${WOODR.c}" ${S(1.6)}/>` + dimP(`M${BX0 + 10},257 H${BX1 - 10} L${BX1 - 14},263 H${BX0 + 14}Z`, .14);
     s += `<g data-slot="shells" data-hop="shells">${shells(sh.id, 170, 243, .9)}</g>`;
     // the window seat in the bay (tap to change it), the friend on it and the blanket
+    // the light from the porthole: from its sill down to the floor (never across the view outside), drawn behind the
+    // seat so it never washes over the plush on it
+    s += lightShaft({ x: 124, y: 258, w: 92, h: 4 }, { x: 196, y: 444, w: 120, h: 70, skew: -40 }, api.reduced);
     s += shadowE(170, 404, 104, 6);
     s += `<g transform="translate(-79 2.6) scale(.9)">` +
       `<g data-slot="seat" data-hop="seat">${seat(st, api)}</g>` +
       `<g data-slot="friend" data-hop="friend"><svg x="178" y="238" width="122" height="140" viewBox="-34 -50 268 306" overflow="visible">${api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g>` +
       `${BLANKET}</g>`;
-    // the light from the porthole: from its sill down over the seat to the floor (never across the view outside)
-    s += lightShaft({ x: 124, y: 258, w: 92, h: 4 }, { x: 196, y: 444, w: 120, h: 70, skew: -40 }, api.reduced);
 
     // the beam: nets and glass floats hanging from it, and the garland's rope across the room
     s += `<rect x="-4" y="-2" width="${W + 8}" height="20" fill="${WOODR.c}" ${S(2)}/><rect x="-2" y="12" width="${W + 4}" height="5" fill="${WOODR.d}"/><path d="M30,6 H120 M200,8 H300" stroke="${WOODR.d}" stroke-width="1.4" stroke-linecap="round"/>`;
@@ -837,8 +838,8 @@
     // the fern by the tank: the house prop (house/js/props.js) when it has loaded, else the room's own
     s += window.HOUSE_PROPS ? shadowE(262, 421, 18, 3.6, .18) + window.HOUSE_PROPS.svg("fern-pot", { x: 262, y: 420, size: 44 }) : fernR(262, 420, 1);
 
-    // the rug in front of the seat
-    s += `<g data-slot="rug" data-hop="rug">${rug(rg, 178, 470)}</g>`;
+    // the rug in front of the seat, its middle (the Starfish Rug's starfish, the medallions) out past the desk's end
+    s += `<g data-slot="rug" data-hop="rug">${rug(rg, 234, 470)}</g>`;
     // Ducks Ahoy!: the enamel washtub, the rubber duck bobbing in it
     s += shadowE(330, 506, 46, 6) + TUB;
     // a coil of rope, and Little Lagoons' bucket and spade
@@ -988,7 +989,7 @@
       snd.tone(1400, 0, .05, { vol: .2 }); snd.tone(1700, .06, .05, { vol: .2 });
       for (let i = 0; i < n; i++) {
         if (bits.length > 30) break;
-        const g = document.createElementNS(NS, "g"), b = { kind: k.id, g, x0: x + rnd(-14, 14), y: TOP + 8 + rnd(0, 4), to: clamp(y + rnd(-10, 30), TOP + 30, SAND - 6), ph: rnd(0, 6.3), spin: rnd(-60, 60), born: performance.now(), bites: k.id === "shrimp" ? 1 : 1, claimed: null, rest: 0 };
+        const g = document.createElementNS(NS, "g"), b = { kind: k.id, g, x0: x + rnd(-14, 14), y: TOP + 8 + rnd(0, 4), to: clamp(y + rnd(-10, 30), TOP + 58, SAND - 6), ph: rnd(0, 6.3), spin: rnd(-60, 60), born: performance.now(), bites: k.id === "shrimp" ? 1 : 1, claimed: null, rest: 0 };
         if (k.id === "pellets") b.to = SAND - 5 - rnd(0, 4);
         g.innerHTML = k.bit(i);
         if (red) b.y = b.to;
@@ -1014,6 +1015,10 @@
       fx.appendChild(h); later(() => h.remove(), red ? 900 : 1700);
     }
     function wiggle(f) { if (red) return; f.w.setAttribute("class", ""); void f.w.getBoundingClientRect(); f.w.setAttribute("class", "hf-w hf-wig"); }
+    // one bubble at a time: while one is up (and fading), a second fish's line waits for the next bite, so two
+    // bubbles never stack text over text when several fish eat at once
+    let quietTill = 0;
+    function talk(f, line, now) { if (now < quietTill) return; quietTill = now + 3800; host.say(f.face, [line]); }
     function nibble(f, b, now) {
       f.eatAt = now + 650; b.bites--;
       const m = mouth(f); blub(m.x, m.y - 2, b.kind === f.fav ? 2 : 1);
@@ -1023,8 +1028,8 @@
       if (b.kind === f.fav) {
         wiggle(f); love(f.x, f.y - f.size * .42); snd.notes([[660, 0, .4], [880, .4, .6]], 300);
         const nm = f === fishes[0] ? fi.name : f.p.name, FN = FOODS.find((q) => q.id === f.fav).name.toLowerCase();
-        if (!f.loved) { f.loved = true; hint(`${nm} loves ${FN}!`); if (Math.random() < .6) host.say(f.face, [`${nm} loves ${FN}!`]); }
-        else if (Math.random() < .25) host.say(f.face, [f === fishes[0] ? LINES[Math.floor(Math.random() * LINES.length)] : `${nm} says yum!`]);
+        if (!f.loved) { f.loved = true; hint(`${nm} loves ${FN}!`); if (Math.random() < .6) talk(f, `${nm} loves ${FN}!`, now); }
+        else if (Math.random() < .25) talk(f, f === fishes[0] ? LINES[Math.floor(Math.random() * LINES.length)] : `${nm} says yum!`, now);
       }
     }
     const LINES = [`${fi.name} says thank you!`, "Mmm, crunchy flakes.", "Yum yum!", "A happy fish!", "Glub glub (that means yum)."];
@@ -1079,7 +1084,8 @@
         if (now - b.born > 26000) { b.g.remove(); bits.splice(bits.indexOf(b), 1); continue; }
         drawBit(b, t);
       }
-      fishes.forEach((f) => { think(f, now, dt); f.x = clamp(f.x, 30, TW - 30); f.y = clamp(f.y, TOP + 24, SAND - 18); place(f); });
+      // each fish stays below the rim by its own size (its fin never swims up into the lid); food rests deep enough to reach
+      fishes.forEach((f) => { think(f, now, dt); f.x = clamp(f.x, 30, TW - 30); f.y = clamp(f.y, TOP + 10 + f.size * .46, SAND - 18); place(f); });
       shyStep(now, dt);
       raf = requestAnimationFrame(frame);
     }

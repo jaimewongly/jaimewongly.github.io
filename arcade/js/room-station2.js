@@ -379,8 +379,9 @@
       `<path d="M208,220 V214 C208,208 222,208 222,214 V220" fill="none" stroke="#4a4a48" stroke-width="1.8"/><rect x="204" y="220" width="22" height="6" fill="#4a4a48" ${S(1.2)}/>` +
       `<rect x="206" y="226" width="18" height="20" fill="#e8d098" stroke="#4a4a48" stroke-width="2"/><path d="M215,226 V246" stroke="#4a4a48" stroke-width="1.4"/><rect x="203" y="246" width="24" height="6" fill="#4a4a48"/>`;
 
-    // ---- the light shaft from the window across the floor (it drifts a little) ----
-    p += R.refined.lightShaft({ win: { x: 30, y: 92, w: 196, h: 48 }, patch: { x: 150, y: 536, w: 170, h: 48, skew: 30 }, reduced: api.reduced, shaft: .18, glow: .22 });
+    // ---- the light shaft from the window across the floor (it drifts a little); it starts under the sill, never a
+    // pale band with a hard top edge over the glass (it stepped across the blimp) ----
+    p += R.refined.lightShaft({ win: { x: 30, y: 266, w: 196, h: 2 }, patch: { x: 150, y: 536, w: 170, h: 48, skew: 30 }, reduced: api.reduced, shaft: .18, glow: .22 });
 
     // ---- the station clock under the beam, a hanging fern ----
     const kx = 323, ky = 54;   // centred over the ticket booth, between its sign cords
@@ -629,6 +630,11 @@
   // stone blocks drawn into a wall (a few staggered courses, no outlines: inner detail)
   const stones = (x, y, w, h, c = "#3a2a1a") => { let b = ""; for (let r = 0; r * 6 < h - 2; r++) { b += `<path d="M${x + 1},${y + r * 6 + 6} H${x + w - 1}" stroke="${c}" stroke-opacity=".14" stroke-width=".8"/>`;
     for (let q = (r % 2) * 5; q < w - 2; q += 10) b += `<path d="M${x + q + 1},${y + r * 6} v6" stroke="${c}" stroke-opacity=".12" stroke-width=".8"/>`; } return b; };
+  // a stone bridge's body: one solid shape from under the deck down to the arch's feet, the arch opening cut out of its
+  // bottom, its coursed stones kept inside it (the deck used to float over the arch with a gap, the stones spilling out)
+  let BRN = 0;
+  const bridgeBody = (d, fill, box, sc) => { const id = "st-br" + (++BRN);
+    return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="${fill}"/><g clip-path="url(#${id})">${stones(box[0], box[1], box[2], box[3], sc)}</g><path d="${d}" fill="none" ${S(1.4)}/>`; };
   // a castle: a curtain wall with crenellations and a gatehouse (an arched gate with a portcullis), two round towers with
   // arrow slits and conical tiled roofs with pennants, a taller keep behind with a window
   function castle(x, y, k = 1) {
@@ -656,7 +662,8 @@
   // room's glass panes with a warm light, a domed cap with a vane, a keeper's cottage beside it
   function lighthouse(x, y) {
     const W0 = 13, W1 = 8, H = 56, xa = (t, d) => (x + d * (W0 + (W1 - W0) * t)).toFixed(1), ya = (t) => (y - H * t).toFixed(1);
-    let b = `<path d="M${x - 24},${y + 2} C${x - 22},${y - 6} ${x - 12},${y - 8} ${x - 6},${y - 4} C${x},${y - 9} ${x + 14},${y - 8} ${x + 18},${y - 2} C${x + 24},${y - 4} ${x + 30},${y} ${x + 30},${y + 4} H${x - 24}Z" fill="#8f8270" ${S(1.6)}/>` +
+    // the rock reaches right under the keeper's cottage and down into the water (the cottage used to hang off its edge)
+    let b = `<path d="M${x - 24},${y + 2} C${x - 22},${y - 6} ${x - 12},${y - 8} ${x - 6},${y - 4} C${x},${y - 9} ${x + 14},${y - 8} ${x + 18},${y - 3} C${x + 28},${y - 5} ${x + 38},${y - 4} ${x + 41},${y + 1} C${x + 43},${y + 5} ${x + 40},${y + 10} ${x + 33},${y + 10} H${x - 16} C${x - 22},${y + 9} ${x - 25},${y + 6} ${x - 24},${y + 2}Z" fill="#8f8270" ${S(1.6)}/>` +
       `<path d="M${x - 16},${y - 2} l5,-3 M${x + 8},${y - 3} l6,1 M${x + 22},${y} l4,-1" stroke="#3a2a1a" stroke-opacity=".25" stroke-width="1"/>` +
       house(x + 16, y - 2, 22, 14, "#efe4cc", "#4f6688") +
       `<path d="M${xa(0, -1)},${y - 2} L${xa(1, -1)},${ya(1)} H${xa(1, 1)} L${xa(0, 1)},${y - 2}Z" fill="#efe4cc" ${S(1.8)}/>`;
@@ -682,10 +689,11 @@
     return b;
   }
   // round hay bales: a rolled side with its spiral, a few loose straws
-  const bale = (x, y) => `<path d="M${x - 12},${y} V${y - 15} C${x - 12},${y - 20} ${x + 8},${y - 20} ${x + 8},${y - 15} V${y}Z" fill="#c9a050" ${S(1.4)}/>` +
+  const bale = (x, y) => `<ellipse cx="${x - 1}" cy="${y + .4}" rx="15" ry="2.2" fill="#3a2a1a" opacity=".16"/><path d="M${x - 12},${y} V${y - 15} C${x - 12},${y - 20} ${x + 8},${y - 20} ${x + 8},${y - 15} V${y}Z" fill="#c9a050" ${S(1.4)}/>` +
     [-8, -3, 2].map((q) => `<path d="M${x + q},${y - 17} V${y - 1}" stroke="#a8823a" stroke-width=".9" opacity=".7"/>`).join("") +
     `<ellipse cx="${x + 8}" cy="${y - 8}" rx="6" ry="8.4" fill="#d9b878" ${S(1.4)}/><path d="M${x + 8},${y - 8} m-1.6,0 a1.6,2 0 1 1 1.6,2 a3.4,4.2 0 1 0 -3.4,-4.2 a5,6.4 0 1 1 5,6.4" fill="none" stroke="#a8823a" stroke-width="1"/>` +
-    `<path d="M${x - 14},${y} l-4,-3 M${x - 10},${y} l2,-4" stroke="#c9a050" stroke-width="1"/>`;
+    // a few loose straws lying in the grass at its foot (they used to stick up into the air)
+    `<path d="M${x - 19},${y + 1.2} l5,-.8 M${x - 15},${y + 2.4} l4,.6 M${x + 10},${y + 1.6} l5,-.6" stroke="#c9a050" stroke-width="1.1" stroke-linecap="round"/>`;
   // the platform: its paving with the yellow edge line, a sloped ramp at its open end (the right end at the station you
   // leave from, the left end at the stop you arrive at), the name board on two posts
   const platform = (x, name, band, side = "start") => { const a = side === "start" ? 0 : 40, b = side === "start" ? 262 : 300;
@@ -707,13 +715,16 @@
     let d = `<!--sky-->` + `<circle cx="196" cy="20" r="15" fill="#f3d894" ${S(1.2)}/>` +
       `<path d="M120,26 H170 M214,30 H262 M150,36 H190" stroke="#efe4cc" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>` +
       bigCloud(60, -6, 1.2) + bigCloud(230, -24, .9) + gull(90, 30) + gull(104, 22, .8) + gull(240, 44, .7) + `<!--/sky-->`;
-    // the sea in bands, deeper at the horizon, and the sun's path on it
-    d += `<rect x="0" y="58" width="300" height="74" fill="#7d97b5"/><rect x="0" y="58" width="300" height="7" fill="#9fb3c4"/><rect x="0" y="65" width="300" height="16" fill="#8aa2bc"/>` +
-      [[60, 34], [66, 26], [72, 30], [79, 22], [86, 26], [94, 18], [102, 20], [110, 14], [118, 16]].map(([y, w], q) => `<path d="M${196 - w / 2 + (q % 2 ? 3 : -3)},${y} h${w}" stroke="#f3d894" stroke-width="${2.4 - q * .14}" stroke-linecap="round" opacity="${.9 - q * .05}"/>`).join("") +
+    // the sea: its horizon and tones the same as the travel sea behind (THEMES.sea.far), so there is no hard-edged block
+    // where the arrival starts; at the left the shore curves in (sand, the travel dunes' colour) under the pier; the
+    // sun's path on the water
+    d += `<rect x="0" y="66" width="300" height="66" fill="#8aa2bc"/><rect x="0" y="66" width="300" height="5" fill="#9fb3c4"/><path d="M120,96 H300 V132 H150 C140,120 130,106 120,96Z" fill="#7d97b5" opacity=".55"/>` +
+      `<path d="M-2,102 C14,108 30,120 46,132 H-2Z" fill="#dcc596"/><path d="M-2,102 C14,108 30,120 46,132" fill="none" stroke="#efe4cc" stroke-width="1.8" stroke-linecap="round"/>` +
+      [[66, 26], [72, 30], [79, 22], [86, 26], [94, 18], [102, 20], [110, 14], [118, 16]].map(([y, w], q) => `<path d="M${196 - w / 2 + (q % 2 ? 3 : -3)},${y} h${w}" stroke="#f3d894" stroke-width="${2.4 - q * .14}" stroke-linecap="round" opacity="${.9 - q * .05}"/>`).join("") +
       [[30, 92, 18], [70, 100, 22], [140, 88, 14], [250, 96, 20], [120, 112, 26], [230, 116, 18]].map(([x, y, w]) => `<path d="M${x},${y} q${w / 4},-2 ${w / 2},0 t${w / 2},0" fill="none" stroke="#c9d6dc" stroke-width="1.1"/>`).join("");
     // the far headland with a cottage and trees
-    d += `<path d="M-10,60 C10,46 40,40 70,44 C90,46 104,52 116,60Z" fill="#8f9f86" ${S(1.2)}/><path d="M70,44 C90,46 104,52 116,60 H86 C82,54 76,48 70,44Z" fill="#3a2a1a" opacity=".1"/>` +
-      `<rect x="48" y="40" width="9" height="7" fill="#efe4cc"/><path d="M47,40 L52.5,36 L58,40Z" fill="#b85a4a"/>` + tree(26, 48, .22, G[1], 2) + tree(34, 47, .28, G[2], 3) + tree(41, 48, .2, G[1], 5) + tree(70, 48, .24, G[2], 4) + tree(79, 49, .2, G[1], 6) + tree(89, 51, .18, G[2], 7) +
+    d += `<g transform="translate(0 6)"><path d="M-10,60 C10,46 40,40 70,44 C90,46 104,52 116,60Z" fill="#8f9f86" ${S(1.2)}/><path d="M70,44 C90,46 104,52 116,60 H86 C82,54 76,48 70,44Z" fill="#3a2a1a" opacity=".1"/>` +
+      `<rect x="48" y="40" width="9" height="7" fill="#efe4cc"/><path d="M47,40 L52.5,36 L58,40Z" fill="#b85a4a"/>` + tree(26, 48, .22, G[1], 2) + tree(34, 47, .28, G[2], 3) + tree(41, 48, .2, G[1], 5) + tree(70, 48, .24, G[2], 4) + tree(79, 49, .2, G[1], 6) + tree(89, 51, .18, G[2], 7) + `</g>` +
       sail(118, 74, .9, "#d4a843") + sail(238, 82, .7, "#b85a4a");
     // the pier: a planked deck on posts going out to sea, their reflections, a lamp post at the end
     d += [28, 44, 60, 76, 92].map((x) => `<rect x="${x - 1.6}" y="104" width="3.2" height="18" fill="#5a3a26"/><path d="M${x},123 v6" stroke="#5a3a26" stroke-opacity=".3" stroke-width="2.4"/>`).join("") +
@@ -851,7 +862,8 @@
     // the river in front: deeper in the middle, the bridge's reflection, ripples, reeds on its banks
     d += `<path d="M-10,126 C60,124 200,128 310,124 V146 H-10Z" fill="#7d97b5"/><path d="M-10,126 C60,124 200,128 310,124" fill="none" stroke="#a9bfc4" stroke-width="2"/>` +
       `<path d="M150,128 C164,138 196,138 210,128" fill="none" stroke="#a89a84" stroke-opacity=".5" stroke-width="3"/>` +
-      `<path d="M140,128 C152,112 208,112 220,128 H210 C202,118 158,118 150,128Z" fill="#d9c8ae" ${S(1.4)}/>` + stones(146, 114, 68, 12) + `<path d="M136,114 C156,106 204,106 224,114 V117 C204,109 156,109 136,117Z" fill="#cdb89a" ${S(1.2)}/>` +
+      bridgeBody("M136,116 C156,108 204,108 224,116 L220,128 H210 C202,118 158,118 150,128 H140Z", "#d9c8ae", [136, 108, 88, 20]) +
+      `<path d="M140,128 C152,112 208,112 220,128 H210 C202,118 158,118 150,128Z" fill="#cdb89a" ${S(1.4)}/>` + `<path d="M136,114 C156,106 204,106 224,114 V117 C204,109 156,109 136,117Z" fill="#cdb89a" ${S(1.2)}/>` +
       [[30, 134, 20], [90, 138, 26], [240, 136, 22], [280, 140, 16]].map(([x, y, w]) => `<path d="M${x},${y} h${w}" stroke="#c9d6dc" stroke-width="1.2" stroke-linecap="round"/>`).join("") +
       `<path d="M-10,144 C60,140 200,142 310,140 V160 H-10Z" fill="#8fa86e"/>` + [[24, 146], [130, 146], [232, 144], [286, 146]].map(([x, y]) => tuft(x, y, 1, "#6e8a52")).join("");
     return d;
@@ -883,7 +895,8 @@
     d += `<path d="M-10,96 H310 V146 H-10Z" fill="#3e4f72"/>` + [[28, 98], [76, 98], [238, 98], [120, 112], [180, 112]].map(([x, y]) => [0, 1, 2, 3].map((q) => `<path d="M${x - 3 + (q % 2) * 2},${y + q * 5} h${6 - q}" stroke="${W}" stroke-width="1.4" stroke-linecap="round" opacity="${.7 - q * .14}"/>`).join("")).join("") +
       [[40, 120, 18], [220, 126, 22], [140, 138, 26]].map(([x, y, w]) => `<path d="M${x},${y} h${w}" stroke="#6a7896" stroke-width="1.1" stroke-linecap="round"/>`).join("");
     // the humped bridge with two lanterns on posts
-    d += `<path d="M96,118 C110,92 190,92 204,118 H190 C180,104 120,104 110,118Z" fill="#a89a84" ${S(1.4)}/>` + stones(104, 100, 92, 14, "#1e2438") +
+    d += bridgeBody("M92,104 C114,91 186,91 208,104 L204,118 H190 C180,104 120,104 110,118 H96Z", "#a89a84", [92, 90, 116, 28], "#1e2438") +
+      `<path d="M96,118 C110,92 190,92 204,118 H190 C180,104 120,104 110,118Z" fill="#9a8c78" ${S(1.4)}/>` +
       `<path d="M92,102 C114,88 186,88 208,102 V105 C186,92 114,92 92,105Z" fill="#8f8270" ${S(1.2)}/>` +
       `<path d="M110,118 C124,128 176,128 190,118" fill="none" stroke="#6a7896" stroke-width="2"/>` +
       `<path d="M118,96 V82 M182,96 V82" stroke="#3a2a20" stroke-width="1.6"/>` + lan(118, 82, "#d4a843", .8) + lan(182, 82, "#d4a843", .8);
@@ -1028,7 +1041,7 @@
     return d + pine(300, 150, 1.1, true) + pine(10, 150, 1, true);
   }
   // FAIR: the fields and the town windmill, round hay bales
-  const fieldsPiece = (T) => gnd(T.gnd, [[20, 138], [180, 150], [272, 146]]) + `<path d="M0,136 C100,132 200,132 300,136" fill="none" stroke="#a3c977" stroke-width="3"/>` +
+  const fieldsPiece = (T) => gnd(T.gnd, [[20, 138], [180, 150], [272, 146]]) +   // (no green lane bar across the field: it floated)
     [[40, 142], [80, 148], [218, 144]].map(([x, y]) => bale(x, y)).join("") + windmill(154, 130) +
     `<path d="M118,136 L122,124 M118,136 L128,125 M190,134 L194,123 M190,134 L200,124" stroke="#6e9a52" stroke-width="1.2"/>` + daisy(110, 142, .8, "#fffdf8", "#ffd24d") + daisy(256, 148, .8, "#ffc2cf", "#ffd24d");
   // FAIR: the way to the fair: bunting strung between two tall poles (tied at both ends), a little ticket kiosk, a
@@ -1063,7 +1076,8 @@
     let r = gnd(T.gnd) + `<path d="M96,160 C104,144 106,134 112,128 H188 C194,134 196,144 204,160Z" fill="#7d97b5"/>` +
       `<path d="M112,128 H188 C190,130 191,132 192,134 H108 C109,132 110,130 112,128Z" fill="#a9bfc4"/>` +
       [[118, 142, 20], [150, 150, 26], [170, 138, 14], [130, 156, 18]].map(([x, y, w]) => `<path d="M${x},${y} h${w}" stroke="#c9d6dc" stroke-width="1.4" stroke-linecap="round"/>`).join("") +
-      `<path d="M104,130 C120,106 180,106 196,130 H186 C176,116 124,116 114,130Z" fill="#d9c8ae" ${S(1.6)}/>` + stones(110, 112, 80, 16) +
+      bridgeBody("M100,113 C120,103 180,103 200,113 L196,130 H186 C176,116 124,116 114,130 H104Z", "#d9c8ae", [100, 102, 100, 28]) +
+      `<path d="M104,130 C120,106 180,106 196,130 H186 C176,116 124,116 114,130Z" fill="#cdb89a" ${S(1.6)}/>` +
       `<path d="M100,110 C120,100 180,100 200,110 V114 C180,104 120,104 100,114Z" fill="#cdb89a" ${S(1.4)}/>` +
       `<path d="M118,134 C130,142 170,142 182,134" fill="none" stroke="#a89a84" stroke-opacity=".6" stroke-width="2"/>` +
       [[100, 132], [196, 134]].map(([x, y]) => reed(x, y, 1, "#6e8a52")).join("");
@@ -1322,8 +1336,11 @@
         `<ellipse cx="251" cy="-134" rx="22" ry="2" fill="#3a2a1a" opacity=".22"/><g transform="translate(232 -134) scale(.46)">${suitcase(bag, 0, 0, Object.assign({}, api, { reduced: true }))}</g>` +
         `<rect x="20" y="-136" width="320" height="6" rx="3" fill="#c9a050" ${S(1.8)}/>` + [60, 120, 180, 240, 300].map((x) => `<path d="M${x},-136 v6" stroke="#a8823a" stroke-width="1.4"/>`).join("") +
 `<g clip-path="url(#${win})"><rect x="14" y="-110" width="332" height="336" fill="${TH.sky[0]}" id="st-sky"/>` +
-        `${(trip.id === "fair" ? warm : trip.id === "lanterns" ? dusky : (x) => x)(bigCloud(40, -50, 1.3) + bigCloud(220, -80, 1))}<g transform="translate(-45 -44) scale(1.5)"><g id="st-l0">${clouds}</g><g id="st-l1">${hills}</g>` +
-        `<rect x="-200" y="-200" width="1600" height="400" fill="#4a4870" opacity="0" id="st-dusk"/><g id="st-dsky">${destSky}</g><g class="st-fade" id="st-fade"><g id="st-l2">${mid}</g>` +
+        `${(trip.id === "fair" ? warm : trip.id === "lanterns" ? dusky : (x) => x)(bigCloud(40, -50, 1.3) + bigCloud(220, -80, 1))}<g transform="translate(-45 -44) scale(1.5)">` +
+        // the arrival's sky (its sun and clouds) is far away: behind the far layer, so the Big Top's balloon drifts in
+        // front of the sun, never behind it. Lantern Town's dusk sky (stars, moon, lanterns) stays over the dusk tint.
+        `${TH.dusk ? "" : `<g id="st-dsky">${destSky}</g>`}<g id="st-l0">${clouds}</g><g id="st-l1">${hills}</g>` +
+        `<rect x="-200" y="-200" width="1600" height="400" fill="#4a4870" opacity="0" id="st-dusk"/>${TH.dusk ? `<g id="st-dsky">${destSky}</g>` : ""}<g class="st-fade" id="st-fade"><g id="st-l2">${mid}</g>` +
         `<rect x="0" y="158" width="300" height="22" fill="#8f8270"/><g id="st-poles">${poles}</g><g id="st-l3">${near}</g><rect x="-200" y="140" width="1600" height="60" fill="#3e4f72" opacity="0" id="st-dusk2"/></g>${TH.snow ? snowfall(api) : ""}</g></g>` +
         `<rect x="14" y="-110" width="332" height="336" rx="24" fill="none" stroke="#8a5a3a" stroke-width="12"/><rect x="8" y="-116" width="344" height="348" rx="29" fill="none" ${S(2.6)}/><rect x="20" y="-104" width="320" height="324" rx="18" fill="none" ${S(2.2)}/>` +
         `<rect x="6" y="226" width="348" height="10" rx="4" fill="${C.woodLight}" ${S(2.2)}/>` +
