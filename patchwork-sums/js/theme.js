@@ -113,8 +113,15 @@
     // the tab icon: a little teacup
     favicon: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g stroke='${O}' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'><path d='M23 12 C30 11 30 20 22 21' fill='none' stroke-width='5'/><path d='M23 12 C30 11 30 20 22 21' fill='none' stroke='#e0b040' stroke-width='2'/><path d='M5 9 H24 C24 19 21 25 14.5 25 C8 25 5 19 5 9Z' fill='#fffdf8'/><path d='M7.6 12.6 H21.4' fill='none' stroke='#e0b040' stroke-width='2'/><circle cx='14.5' cy='18.4' r='2.8' fill='#ae4650' stroke='none'/><path d='M4 28.5 H25' fill='none'/></g></svg>`,
 
-    // the helper and the win card: Jingles in her square glasses. mascot(k) draws one copy.
+    // the helper: Jingles in her square glasses. mascot(k) draws one copy.
     mascot: jingles,
+    // the win card: the blend's own tin beside a steaming china cup (friends stay off the win cards: Jaime, 2026-12-27)
+    winArt: (key) => {
+      const t = TINS[key] || TINS.easy, L = window.THEME.levels.find((x) => x.key === key) || window.THEME.levels[0];
+      return `<svg viewBox="-6 -50 148 54" aria-hidden="true"><g transform="translate(22 0) scale(1.3)">${tin(t[0], L.em, t[1])}</g>` +
+        `<g transform="translate(96 0)">${chinaCup()}</g>` +
+        `<path d="M96,-44 C89,-38 103,-33 96,-26" fill="none" stroke="#d9c7a3" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+    },
     // the title plate's corner ornament: a teacup with one curl of steam
     ornament: `<svg viewBox="0 0 44 40"><path d="M21,12 C17,9 25,6 21,2" fill="none" stroke="#d2bf9f" stroke-width="2.6" stroke-linecap="round"/><g ${G}>
       <path d="M33,19 C42,18 42,29 31,30" fill="none" stroke-width="6.5"/><path d="M33,19 C42,18 42,29 31,30" fill="none" stroke="#e0b040" stroke-width="2.6"/>

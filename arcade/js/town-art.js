@@ -13,6 +13,8 @@ const INK = "#7a4e32", SOFT = "#9a6e50", CREAM = "#fffdf8", WALL = "#fff1dc", CO
 const S = `stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
 const S15 = `stroke="${INK}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"`;
 const g = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+// a boat afloat: placed at (x, y), then a slow drift to and fro and a gentle bob (town.css .mv-ferry / .mv-bob)
+const afloat = (x, y, k, inner, delay = 0) => `<g transform="translate(${x} ${y})"><g class="mv-ferry"${delay ? ` style="animation-delay:${delay}s"` : ""}><g class="mv-bob"${delay ? ` style="animation-delay:${delay / 3}s"` : ""}>${g(0, 0, k, inner)}</g></g></g>`;
 // the town's seasons (js/town-season.js, 2026-12-27): while draw() runs, o.season can swap the scenery trees for the
 // season's own (tree) and mark each building's group (data-b) so the season layer can find it; null otherwise
 let SEASON_HOOK = null;
@@ -174,7 +176,8 @@ function train() { // engine faces right; origin at the rail under the engine's 
   <rect x="-17" y="-33" width="22" height="4" rx="2" fill="${INK}"/>
   <rect x="2" y="-21" width="22" height="16" rx="3" fill="${TEAL}" ${S}/>
   <rect x="13" y="-30" width="6" height="9" fill="${INK}"/><rect x="11" y="-33" width="10" height="4" rx="1.500" fill="${INK}"/>
-  <path d="M16,-37 q-5,-3 -2,-7 q-1,-5 5,-5 q6,0 5,5 q4,3 0,7Z" fill="${CREAM}" ${S15}/>
+  <g transform="translate(16 -37)"><g class="mv-puff"><path d="M0,0 q-5,-3 -2,-7 q-1,-5 5,-5 q6,0 5,5 q4,3 0,7Z" fill="${CREAM}" ${S15}/></g></g>
+  <g transform="translate(20 -50) scale(.62)"><g class="mv-puff" style="animation-delay:-3s"><path d="M0,0 q-5,-3 -2,-7 q-1,-5 5,-5 q6,0 5,5 q4,3 0,7Z" fill="${CREAM}" ${S15}/></g></g>
   <circle cx="8" cy="-25" r="3" fill="${YEL}" ${S15}/>
   <path d="M24,-5 l5,0 l-5,-6Z" fill="${YEL}" ${S15}/>
   ${wheel(-7, 5)}${wheel(8)}${wheel(18)}`;
@@ -2661,7 +2664,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
           ${sPine(-150, 190)}${sPine(-128, 200, .8)}${sTree(-60, 240)}${sTree(-100, 330, 1.1)}${sPine(-40, 400)}${sTree(-150, 420)}${sTree(-30, 150, .8, "#a5d99a")}
           ${sPine(450, 180)}${sTree(480, 250, 1.1)}${sPine(430, 330)}${sTree(520, 380)}${sTree(440, 440, .9)}${sPine(560, 200, .9)}${sTree(420, 160, .8, "#a5d99a")}
           ${sPine(-250, 300)}${sTree(-300, 220)}${sTree(620, 300)}${sPine(660, 420)}${sTree(-260, 440, .9)}
-          ${g(-110, 606 + D, .9, boat(YEL))}${g(480, 600 + D, .8, boat())}${waves([[-160, 570 + D], [-60, 630 + D], [420, 560 + D], [530, 630 + D]])}` : "";
+          ${afloat(-110, 606 + D, .9, boat(YEL), -7)}${afloat(480, 600 + D, .8, boat(), -11)}${waves([[-160, 570 + D], [-60, 630 + D], [420, 560 + D], [530, 630 + D]])}` : "";
         const track = sp ? `M${X0},497 Q-100,499 -6,493 Q195,481 396,493 Q700,503 ${X1},497` : "M-6,493 Q195,481 396,493";
         return `<rect x="${X0}" width="${X1 - X0}" height="140" fill="#dff0fb"/>
   <g>${cloud(292, 34, .8)}${cloud(22, 26, .6)}${cloud(248, 12, .5)}</g><g class="mv-float">${g(112, 28, .7, blimp())}</g>
@@ -2724,7 +2727,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${rails(track)}
   ${trees.filter((t) => !(speedwayOn() && t[0] === 280 && t[1] === 414)).map((t) => t[3] ? sPine(t[0], t[1], t[2] * K) : sTree(t[0], t[1], t[2] * K)).join("")}`,
       track: () => track, train: [330, 487, .68 * K],
-      front: (B, Boat, Train, M) => `${Train()}${M ? M.art : ""}${dock(880, 500)}${B("harbour")}${Boat(798, 608, .95 * K)}${g(island[0], island[1], K, island2())}${M ? g(410, 604, .8, boat(YEL)) : g(560, 600, .8, boat(YEL))}`,
+      front: (B, Boat, Train, M) => `${Train()}${M ? M.art : ""}${dock(880, 500)}${B("harbour")}${Boat(798, 608, .95 * K)}${g(island[0], island[1], K, island2())}${M ? afloat(410, 604, .8, boat(YEL), -9) : afloat(560, 600, .8, boat(YEL), -9)}`,
     };
   })();
 
@@ -2847,7 +2850,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   ${B("booknook")}${B("bakery")}${B("clock")}
   ${B("cottage")}${B("fair")}${B("station")}
   ${SP}
-  ${L.front(B, (x, y, k) => g(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => "", M)}
+  ${L.front(B, (x, y, k) => afloat(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => "", M)}
   ${[0, 1, 3, 4].map(friend).join("")}
   ${signs}${M ? `<g class="lb" transform="translate(${M.sign[0]} ${M.sign[1]}) scale(${K})">${sign(MUSEUM, null, false)}</g>` : ""}
   ${sp ? `<g class="lb" transform="translate(${sp.sign[0]} ${sp.sign[1]}) scale(${K})">${sign(SPEEDWAY, null, false)}${o.speedNew ? newTag(signSize(SPEEDWAY, null).w / 2 + 6, -5) : ""}</g>` : ""}

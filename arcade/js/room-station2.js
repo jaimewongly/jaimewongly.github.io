@@ -34,11 +34,22 @@
     if (p.kind === "quilt") {
       const sz = 20, order = [[0, 1, 2, 3], [2, 3, 0, 1], [1, 0, 3, 2], [3, 2, 1, 0]];
       let s = `<pattern id="${id}" width="${t(sz * 4)}" height="${t(sz * 4)}" patternUnits="userSpaceOnUse">`;
-      order.forEach((row, r) => row.forEach((c, i) => { s += `<rect x="${t(i * sz)}" y="${t(r * sz)}" width="${t(sz)}" height="${t(sz)}" fill="${p.q[c]}"/><rect x="${t(i * sz + 3)}" y="${t(r * sz + 3)}" width="${t(sz - 6)}" height="${t(sz - 6)}" rx="${t(2)}" fill="none" stroke="#fffdf8" stroke-width="${t(1.3)}" stroke-dasharray="${t(3)} ${t(3)}"/>`; }));
+      // (picky run2: "simpler patchwork than cottage2") each square its own print (dots, a little flower, a cross
+      // stitch, a diamond) in cream, with a running stitch round it and a darker seam
+      const motif = (cx, cy, m) => m === 0 ? [[-4, -4], [4, -4], [0, 0], [-4, 4], [4, 4]].map(([a, b]) => `<circle cx="${t(cx + a)}" cy="${t(cy + b)}" r="${t(1.1)}" fill="#efe4cc"/>`).join("")
+        : m === 1 ? [0, 1, 2, 3, 4].map((j) => { const a = j * 72 * Math.PI / 180; return `<circle cx="${t(cx + 2.6 * Math.sin(a))}" cy="${t(cy - 2.6 * Math.cos(a))}" r="${t(1.7)}" fill="#efe4cc"/>`; }).join("") + `<circle cx="${t(cx)}" cy="${t(cy)}" r="${t(1.2)}" fill="#d4a843"/>`
+        : m === 2 ? `<path d="M${t(cx - 3)},${t(cy - 3)} L${t(cx + 3)},${t(cy + 3)} M${t(cx + 3)},${t(cy - 3)} L${t(cx - 3)},${t(cy + 3)}" stroke="#efe4cc" stroke-width="${t(1.3)}" stroke-linecap="round"/>`
+        : `<path d="M${t(cx)},${t(cy - 4)} L${t(cx + 4)},${t(cy)} L${t(cx)},${t(cy + 4)} L${t(cx - 4)},${t(cy)}Z" fill="none" stroke="#efe4cc" stroke-width="${t(1.2)}"/>`;
+      order.forEach((row, r) => row.forEach((c, i) => { s += `<rect x="${t(i * sz)}" y="${t(r * sz)}" width="${t(sz)}" height="${t(sz)}" fill="${p.q[c]}"/>` + motif(i * sz + sz / 2, r * sz + sz / 2, (r + i * 3) % 4) +
+        `<rect x="${t(i * sz + 3)}" y="${t(r * sz + 3)}" width="${t(sz - 6)}" height="${t(sz - 6)}" rx="${t(2)}" fill="none" stroke="#fffdf8" stroke-width="${t(1)}" stroke-dasharray="${t(2)} ${t(2)}" opacity=".8"/>` +
+        `<path d="M${t(i * sz)},${t(r * sz)} H${t(i * sz + sz)} M${t(i * sz)},${t(r * sz)} V${t(r * sz + sz)}" stroke="#3a2a1a" stroke-width="${t(1)}" opacity=".25"/>`; }));
       return s + `</pattern>`;
     }
-    if (p.kind === "tufted") return open(26) + `<path d="M0,0 L${t(13)},${t(13)} L${t(26)},0 M0,${t(26)} L${t(13)},${t(13)} L${t(26)},${t(26)}" stroke="${p.a}" stroke-width="${t(1.5)}" fill="none"/>` +
-      [[13, 13], [0, 0], [26, 0], [0, 26], [26, 26]].map(([x, y]) => `<circle cx="${t(x)}" cy="${t(y)}" r="${t(2.8)}" fill="${p.a}"/>`).join("") + `</pattern>`;
+    // (picky run2: "plain tufting") deep-buttoned velvet: each diamond with a lit upper half and pleats running into the
+    // buttons, the buttons covered in the same velvet with a little shine
+    if (p.kind === "tufted") return open(26) + `<path d="M${t(13)},0 L${t(26)},${t(13)} L${t(13)},${t(13)} L0,${t(13)}Z" fill="#fff3d6" opacity=".1"/>` +
+      `<path d="M0,0 L${t(13)},${t(13)} L${t(26)},0 M0,${t(26)} L${t(13)},${t(13)} L${t(26)},${t(26)}" stroke="${p.a}" stroke-width="${t(1.8)}" fill="none"/>` +
+      [[13, 13], [0, 0], [26, 0], [0, 26], [26, 26]].map(([x, y]) => `<path d="M${t(x - 5)},${t(y)} H${t(x + 5)} M${t(x)},${t(y - 5)} V${t(y + 5)}" stroke="${p.a}" stroke-width="${t(1)}" opacity=".7"/><circle cx="${t(x)}" cy="${t(y)}" r="${t(2.8)}" fill="${p.a}"/><circle cx="${t(x - .9)}" cy="${t(y - .9)}" r="${t(.9)}" fill="#fff3d6" opacity=".45"/>`).join("") + `</pattern>`;
     return open(20) + `</pattern>`;
   }
   const CUSHIONS = [
@@ -55,46 +66,63 @@
     { id: "steam", name: "Steam Engine" }, { id: "express", name: "Blue Express" }, { id: "toy", name: "Toy Choo-Choo" },
     { id: "mail", name: "Mail Train" }, { id: "tram", name: "Yellow Tram" }, { id: "sleeper", name: "Night Sleeper" },
   ];
-  const wheel = (x, y, r, hub = "#ffe08a") => `<circle cx="${x}" cy="${y}" r="${r}" fill="#5a4a46" ${S(2)}/><circle cx="${x}" cy="${y}" r="${r * .38}" fill="${hub}"/>`;
+  // (picky run2: "flat one-tone bodies, disc wheels, no doors, panels or buffers") spoked wheels with a rim and a crank pin
+  const wheel = (x, y, r, hub = "#ffe08a") => `<circle cx="${x}" cy="${y}" r="${r}" fill="#5a4a46" ${S(2)}/><circle cx="${x}" cy="${y}" r="${r * .72}" fill="none" stroke="#8f8270" stroke-width="1.2"/>` +
+    `<path d="M${x - r * .7},${y} H${x + r * .7} M${x},${y - r * .7} V${y + r * .7}" stroke="#8f8270" stroke-width="1.1"/><circle cx="${x}" cy="${y}" r="${r * .34}" fill="${hub}" ${S(1)}/>`;
+  const buffer = (x, dir) => `<path d="M${x},-21 h${dir * 4} M${x},-15 h${dir * 4}" stroke="${INK}" stroke-width="1.6"/><rect x="${dir > 0 ? x + 3 : x - 5}" y="-23.4" width="2" height="4.8" rx=".8" fill="#5a4a46"/><rect x="${dir > 0 ? x + 3 : x - 5}" y="-17.4" width="2" height="4.8" rx=".8" fill="#5a4a46"/>`;
   // a coach: x its left end, len its length, body colour, roof colour, window colour
   const coach = (x, len, body, roof, win, extra = "") => {
     let w = ""; for (let i = 0; i < Math.floor((len - 14) / 22); i++) w += `<rect x="${x + 10 + i * 22}" y="-40" width="15" height="14" rx="4" fill="${win}" ${S(1.8)}/>`;
-    return `<rect x="${x}" y="-48" width="${len}" height="38" rx="8" fill="${body}" ${S(2.4)}/><path d="M${x + 2},-48 C${x + 2},-56 ${x + len - 2},-56 ${x + len - 2},-48Z" fill="${roof}" ${S(2.2)}/>${w}${extra}` +
-      wheel(x + 14, -6, 7) + wheel(x + len - 14, -6, 7) + `<rect x="${x + len}" y="-20" width="8" height="5" fill="#5a4a46"/>`;
+    return `<rect x="${x}" y="-48" width="${len}" height="38" rx="8" fill="${body}" ${S(2.4)}/><path d="M${x + 2},-48 C${x + 2},-56 ${x + len - 2},-56 ${x + len - 2},-48Z" fill="${roof}" ${S(2.2)}/>` +
+      `<path d="M${x + 1.4},-21 H${x + len - 1.4}" stroke="#3a2a1a" stroke-width="1.4" opacity=".35"/><path d="M${x + 4},-46 H${x + len - 4}" stroke="#fffaf0" stroke-width="1.6" opacity=".35" stroke-linecap="round"/>` +
+      `<rect x="${x + 3}" y="-19" width="${len - 6}" height="7" rx="2" fill="#3a2a1a" opacity=".14"/>${w}${extra}` +
+      buffer(x, -1) + wheel(x + 14, -6, 7) + wheel(x + len - 14, -6, 7) + `<rect x="${x + len}" y="-20" width="8" height="5" fill="#5a4a46"/>`;
   };
   function train(id, api) {
     if (id === "express") return coach(0, 64, "#7fb6e8", "#5f97cf", "#fffdf8") + coach(72, 64, "#7fb6e8", "#5f97cf", "#fffdf8") +
       `<path d="M144,-10 V-48 H176 C196,-48 208,-30 208,-10Z" fill="#5f97cf" ${S(2.4)}/><path d="M178,-44 C192,-42 200,-34 202,-26 H180Z" fill="#fffdf8" ${S(1.8)}/>` +
-      `<path d="M144,-26 H206" stroke="#ffe08a" stroke-width="4"/><circle cx="204" cy="-16" r="3.5" fill="#ffe08a" ${S(1.6)}/>` + wheel(158, -6, 7) + wheel(190, -6, 7);
+      `<path d="M144,-26 H206" stroke="#ffe08a" stroke-width="4"/><circle cx="204" cy="-16" r="3.5" fill="#ffe08a" ${S(1.6)}/>` +
+      `<rect x="150" y="-44" width="12" height="16" rx="2" fill="none" stroke="#3e4f72" stroke-width="1.4"/><path d="M146,-14 H206" stroke="#3e4f72" stroke-width="1.4"/>` +
+      [20, 92].map((d) => `<rect x="${d + 30}" y="-44" width="7" height="30" rx="1.6" fill="none" stroke="#5f97cf" stroke-width="1.4"/>`).join("") + wheel(158, -6, 7) + wheel(190, -6, 7);
     if (id === "toy") return [0, 1].map((i) => `<rect x="${i * 50}" y="-40" width="42" height="28" rx="5" fill="${["#ffd24d", "#7cc58f"][i]}" ${S(2.4)}/><rect x="${i * 50 + 6}" y="-56" width="30" height="16" rx="4" fill="${["#ff7f9c", "#7fb6e8"][i]}" ${S(2.2)}/>` +
       wheel(i * 50 + 11, -8, 8, "#fffdf8") + wheel(i * 50 + 31, -8, 8, "#fffdf8") + `<rect x="${i * 50 + 42}" y="-22" width="8" height="5" fill="#5a4a46"/>`).join("") +
       `<rect x="100" y="-40" width="64" height="28" rx="6" fill="#e5534b" ${S(2.4)}/><rect x="100" y="-66" width="30" height="28" rx="4" fill="#7fb6e8" ${S(2.4)}/><rect x="106" y="-60" width="18" height="12" rx="3" fill="#fffdf8" ${S(1.6)}/>` +
       `<path d="M146,-40 V-60 H158 V-40" fill="#ffd24d" ${S(2.2)}/><rect x="143" y="-66" width="18" height="7" rx="3" fill="#ffd24d" ${S(2)}/>` + wheel(114, -9, 9, "#fffdf8") + wheel(146, -9, 9, "#fffdf8") +
       `<circle cx="168" cy="-24" r="4" fill="#ffe08a" ${S(1.6)}/>`;
     if (id === "mail") return coach(0, 74, "#5fa877", "#3f8a5c", "#fffdf8", `<rect x="22" y="-40" width="30" height="20" rx="2" fill="#fffdf8" ${S(1.8)}/><path d="M22,-40 L37,-29 L52,-40" fill="none" ${S(1.8)}/>`.replace(/<rect x="10"[^>]*\/>|<rect x="32"[^>]*\/>|<rect x="54"[^>]*\/>/g, "")) +
-      `<rect x="82" y="-48" width="70" height="38" rx="8" fill="#e5534b" ${S(2.4)}/>${heart(117, -30, 1.4, "#fffdf8")}` + wheel(96, -6, 7) + wheel(138, -6, 7) + `<rect x="152" y="-20" width="8" height="5" fill="#5a4a46"/>` +
-      `<path d="M160,-10 V-50 H184 C198,-50 204,-36 204,-10Z" fill="#3f8a5c" ${S(2.4)}/><rect x="166" y="-44" width="16" height="14" rx="3" fill="#fffdf8" ${S(1.8)}/>` + wheel(172, -6, 7) + wheel(194, -6, 7);
+      `<rect x="82" y="-48" width="70" height="38" rx="8" fill="#e5534b" ${S(2.4)}/><path d="M84,-44 H150" stroke="#fffaf0" stroke-width="1.6" opacity=".35" stroke-linecap="round"/>` +
+      `<path d="M83,-18 H151" stroke="#d4a843" stroke-width="3"/><rect x="88" y="-42" width="12" height="24" rx="2" fill="none" stroke="#8a3e32" stroke-width="1.4"/><rect x="134" y="-42" width="12" height="24" rx="2" fill="none" stroke="#8a3e32" stroke-width="1.4"/>` +
+      `<rect x="104" y="-42" width="26" height="22" rx="3" fill="#efe4cc" ${S(1.4)}/>${heart(117, -31, 1.2, "#e5534b")}` + buffer(82, -1) + wheel(96, -6, 7) + wheel(138, -6, 7) + `<rect x="152" y="-20" width="8" height="5" fill="#5a4a46"/>` +
+      `<path d="M160,-10 V-50 H184 C198,-50 204,-36 204,-10Z" fill="#3f8a5c" ${S(2.4)}/><rect x="166" y="-44" width="16" height="14" rx="3" fill="#fffdf8" ${S(1.8)}/>` +
+      `<path d="M161,-24 H203" stroke="#d4a843" stroke-width="3"/><path d="M204,-18 h4 M204,-13 h4" stroke="${INK}" stroke-width="1.6"/>` + wheel(172, -6, 7) + wheel(194, -6, 7);
     if (id === "tram") return `<path d="M60,-62 L80,-84 M100,-62 L80,-84" fill="none" ${S(2.4)}/><path d="M20,-84 H190" stroke="${INK}" stroke-width="2"/>` +
       `<rect x="10" y="-62" width="180" height="52" rx="12" fill="#ffd24d" ${S(2.6)}/><path d="M14,-34 H186" stroke="#e5534b" stroke-width="5"/>` +
       [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${22 + i * 27}" y="-56" width="20" height="18" rx="4" fill="#fffdf8" ${S(1.8)}/>`).join("") +
-      `<rect x="92" y="-30" width="18" height="20" rx="2" fill="#fff1d6" ${S(1.8)}/>` + wheel(40, -6, 7) + wheel(160, -6, 7) + `<circle cx="186" cy="-20" r="3.5" fill="#fffdf8" ${S(1.4)}/>`;
+      `<path d="M18,-59 H182" stroke="#fffaf0" stroke-width="1.8" opacity=".35" stroke-linecap="round"/><rect x="14" y="-26" width="172" height="12" rx="3" fill="#3a2a1a" opacity=".12"/><path d="M12,-16 H188" stroke="#3a2a1a" stroke-width="1.4" opacity=".35"/>` +
+      `<rect x="92" y="-30" width="18" height="20" rx="2" fill="#fff1d6" ${S(1.8)}/><rect x="95" y="-28" width="12" height="7" rx="1.4" fill="#a9c4cc" ${S(1)}/><circle cx="106" cy="-18" r="1" fill="#b88f35"/>` +
+      buffer(10, -1) + buffer(190, 1) + wheel(40, -6, 7) + wheel(160, -6, 7) + `<circle cx="186" cy="-20" r="3.5" fill="#fffdf8" ${S(1.4)}/><circle cx="186" cy="-20" r="5" fill="none" stroke="#b88f35" stroke-width="1.2"/>`;
     if (id === "sleeper") {
       const winS = (x) => `<rect x="${x}" y="-40" width="15" height="14" rx="4" fill="#ffe08a" ${S(1.8)}/>`;
-      return coach(0, 66, "#4e5a9c", "#3a4580", "#ffe08a") + coach(74, 66, "#4e5a9c", "#3a4580", "#ffe08a") +
+      const blinds = (x0) => [0, 1].map((i) => `<path d="M${x0 + 10 + i * 22},-38 H${x0 + 25 + i * 22}" stroke="#8a5a7a" stroke-width="4"/><path d="M${x0 + 10 + i * 22},-35.4 H${x0 + 25 + i * 22}" stroke="${INK}" stroke-width=".8"/>`).join("") +
+        `<path d="M${x0 + 2},-23 H${x0 + 64}" stroke="#d4a843" stroke-width="2"/>`;
+      return coach(0, 66, "#4e5a9c", "#3a4580", "#ffe08a", blinds(0)) + coach(74, 66, "#4e5a9c", "#3a4580", "#ffe08a", blinds(74)) +
         star(33, -54, 4.5, "#ffe08a") + moon(107, -54, 5, "#ffe08a") +
-        `<path d="M148,-10 V-50 H174 C194,-50 206,-32 206,-10Z" fill="#3a4580" ${S(2.4)}/><rect x="156" y="-44" width="16" height="14" rx="3" fill="#ffe08a" ${S(1.8)}/>` + wheel(160, -6, 7) + wheel(192, -6, 7) + winS(-100).slice(0, 0);
+        `<path d="M148,-10 V-50 H174 C194,-50 206,-32 206,-10Z" fill="#3a4580" ${S(2.4)}/><rect x="156" y="-44" width="16" height="14" rx="3" fill="#ffe08a" ${S(1.8)}/>` +
+        `<path d="M149,-24 H205" stroke="#d4a843" stroke-width="2"/><circle cx="201" cy="-17" r="3" fill="#ffe08a" ${S(1.4)}/>` + wheel(160, -6, 7) + wheel(192, -6, 7) + winS(-100).slice(0, 0);
     }
     // steam: a rosy engine with a tall chimney and puffs, pulling a butter coach and a mint coach
     return coach(0, 60, "#a8dcbc", "#7cc58f", "#fffdf8") + coach(68, 60, "#ffe08a", "#f2c75a", "#fffdf8") +
       `<rect x="136" y="-44" width="44" height="34" rx="6" fill="#ff7f9c" ${S(2.4)}/><rect x="136" y="-64" width="30" height="24" rx="4" fill="#e5534b" ${S(2.4)}/><rect x="142" y="-58" width="16" height="12" rx="3" fill="#fffdf8" ${S(1.6)}/>` +
       `<path d="M168,-44 V-62 H178 V-44" fill="#5a4a46" ${S(2.2)}/><rect x="165" y="-68" width="16" height="7" rx="3" fill="#5a4a46" ${S(2)}/><path d="M180,-14 L196,-6 H180Z" fill="#ffd24d" ${S(2)}/>` +
       wheel(150, -8, 9) + wheel(172, -7, 7) +
-      `<g class="${anim(api, "st-puff")}">${cloud(166, -76, .55)}${cloud(150, -90, .7)}</g>`;
+      [[173, -73, 3.4], [174.5, -80, 4.2], [176.5, -88.5, 5]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#e6e2da" stroke="#b8b0a4" stroke-width=".8"/>`).join("") +   // steam rising off the funnel, seen even with motion turned off
+      // (picky run2 review: the old drifting puffs were cream clouds and read as sky clouds) they are steam now, matching the stack
+      `<g class="${anim(api, "st-puff")}">${[[172, -98, 5.4], [165, -107, 6.4]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#e6e2da" stroke="#b8b0a4" stroke-width=".8"/>`).join("")}</g>`;
   }
 
   // ---------- the travel poster on the booth (drawn in a 74 x 100 box at 0,0) ----------
   const POSTERS = [
-    { id: "sea", name: "By the Sea", band: "#7fb6e8" }, { id: "hills", name: "Snowy Peaks", band: "#5fa877" }, { id: "fair", name: "The Big Top", band: "#ff7f9c" },
+    { id: "sea", name: "By the Sea", band: "#7fb6e8" }, { id: "hills", name: "Snowy Peaks", band: "#5fa877" }, { id: "fair", name: "The Big Top", band: "#9e3a48" },
     { id: "blimp", name: "Blimp Day", band: "#ffd24d" }, { id: "castle", name: "Castle Trip", band: "#cdb8ef" }, { id: "lanterns", name: "Lantern Night", band: "#e5534b" },
   ];
   function poster(id) {
@@ -232,7 +260,16 @@
 
   // the framed route map on the booth (Jaime: "a framed route map or timetable board with real detail"): the line runs
   // from the Station to the five stops; the poster pick's stop gets a pin flag in its colour
-  const STOPS = { sea: [64, 30], hills: [20, 22], fair: [30, 54], castle: [58, 60], lanterns: [16, 74], blimp: [70, 72] };
+  const STOPS = { sea: [64, 30], hills: [20, 30], fair: [30, 54], castle: [58, 60], lanterns: [16, 74], blimp: [70, 72] };
+  const LM_AT = { sea: [75, 44], hills: [15, 44], fair: [13, 57], castle: [45, 64], lanterns: [16, 90], blimp: [73, 60] };   // where each landmark sits
+  const LANDMARK = {
+    sea: (x, y) => `<path d="M${x - 2},${y + 3} L${x - 1.4},${y - 6} H${x + 1.4} L${x + 2},${y + 3}Z" fill="#efe4cc" stroke="${INK}" stroke-width=".8"/><path d="M${x - 1.7},${y - 1} H${x + 1.7} M${x - 1.9},${y + 1.4} H${x + 1.9}" stroke="#b85a4a" stroke-width="1.1"/><rect x="${x - 1.6}" y="${y - 8.4}" width="3.2" height="2.4" fill="#e0b860" stroke="${INK}" stroke-width=".7"/>`,
+    hills: (x, y) => `<path d="M${x - 5},${y + 3} L${x},${y - 5} L${x + 5},${y + 3}Z" fill="#8f98a2" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/><path d="M${x - 2},${y - 1.8} L${x},${y - 5} L${x + 2},${y - 1.8} L${x + 1},${y - 1} L${x},${y - 2} L${x - 1},${y - 1}Z" fill="#f5ecd6"/>`,
+    fair: (x, y) => `<path d="M${x - 4.4},${y + 3} V${y - 1} L${x},${y - 5} L${x + 4.4},${y - 1} V${y + 3}Z" fill="#efe4cc" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/><path d="M${x - 1.4},${y + 3} V${y - 3.4} M${x + 1.4},${y + 3} V${y - 3.4}" stroke="#c96a5a" stroke-width="1.1"/><path d="M${x},${y - 5} V${y - 7.4} l2,.8 -2,.8" fill="#c96a5a" stroke="#c96a5a" stroke-width=".5"/>`,
+    castle: (x, y) => `<path d="M${x - 3},${y + 3} V${y - 4} H${x - 1.8} V${y - 5.4} H${x - .6} V${y - 4} H${x + .6} V${y - 5.4} H${x + 1.8} V${y - 4} H${x + 3} V${y + 3}Z" fill="#d9c8ae" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/><path d="M${x - .8},${y + 3} V${y + .6} a.8,.8 0 0 1 1.6,0 V${y + 3}Z" fill="#74482d"/>`,
+    lanterns: (x, y) => `<path d="M${x},${y - 6.4} V${y - 4.4}" stroke="${INK}" stroke-width=".7"/><ellipse cx="${x}" cy="${y - 1}" rx="3" ry="3.6" fill="#c96a5a" stroke="${INK}" stroke-width=".8"/><path d="M${x},${y - 4.4} V${y + 2.4}" stroke="#e0b860" stroke-width=".7"/><rect x="${x - 1.6}" y="${y + 2.4}" width="3.2" height="1.2" fill="#74482d"/>`,
+    blimp: (x, y) => `<ellipse cx="${x}" cy="${y - 2}" rx="5.4" ry="2.8" fill="#d98a6a" stroke="${INK}" stroke-width=".8"/><path d="M${x + 4.6},${y - 2} l2,-2 v4Z" fill="#7fa3a0" stroke="${INK}" stroke-width=".6"/><rect x="${x - 1.6}" y="${y + .8}" width="3.2" height="1.6" fill="#74482d"/>`,
+  };
   function routeMap(o, x, y) {
     const st = [40, 86], pin = STOPS[o.id] || STOPS.sea;
     let m = `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="84" height="100" fill="#8a5a3a" ${S(1.8)}/><rect x="4" y="4" width="76" height="92" fill="#efe4cc" ${S(1)}/>` +
@@ -248,7 +285,9 @@
     // your route drawn over the others in its own colour, so each map shows where you're going at a glance
     m += `<path d="${path(pin)}" fill="none" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="${path(pin)}" fill="none" stroke="${o.band}" stroke-width="3" stroke-linecap="round"/>` +
       `<path d="${path(pin)}" fill="none" stroke="#fffdf8" stroke-width=".9" stroke-dasharray="1.5 2"/>`;
-    Object.keys(STOPS).forEach((k) => { const [a, b] = STOPS[k]; m += `<circle cx="${a}" cy="${b}" r="2.6" fill="#f5ecd6" ${S(1)}/>`; });
+    // (picky run2: "the stops are bare circles") every stop has its landmark: a lighthouse by the sea, a snowy peak, the
+    // big top, a castle tower, a paper lantern, a little blimp; each set beside its stop clear of the rings, nodes and flags
+    Object.keys(STOPS).forEach((k) => { const [a, b] = STOPS[k]; m += `<circle cx="${a}" cy="${b}" r="2.6" fill="#f5ecd6" ${S(1)}/>` + LANDMARK[k](...LM_AT[k]); });
     m += `<rect x="${st[0] - 5}" y="${st[1] - 4}" width="10" height="7" fill="#b85a4a" ${S(1)}/>` +
       `<circle cx="${pin[0]}" cy="${pin[1]}" r="5.6" fill="none" stroke="${o.band}" stroke-width="2.4"/>` + `<path d="M${pin[0]},${pin[1]} V${pin[1] - 11}" stroke="#4a4a48" stroke-width="1.2"/><path d="M${pin[0]},${pin[1] - 11} L${pin[0] + 8},${pin[1] - 8.5} L${pin[0]},${pin[1] - 6}Z" fill="${o.band}" ${S(.9)}/>` +
       // a little compass rose and brass corner pins
@@ -333,6 +372,16 @@
     (flowers ? [[-6, -30], [4, -34], [9, -24]].map(([dx, dy]) => `<circle cx="${x + dx * k}" cy="${y + dy * k}" r="${3.2 * k}" fill="${flowers}" ${S(1.2)}/>`).join("") : "");
   const FL = 420;
 
+  // (picky run2: "a flat fill with a thin grid") the shared tile floor (rooms.js: rows 34 apart, joints at x 30 + 40n)
+  // gets every other tile a shade deeper and a small inlaid diamond where the tiles meet
+  function tileInlay(o, x, y, w, h) {
+    if (o.kind !== "tiles") return "";
+    const ink = { terra: ["#b8643e", "#e6b080"], moss: ["#6e8a52", "#d9dcbf"] }[o.id] || [o.b, "#efe4cc"];
+    let s = "";
+    for (let r = 0, yy = y; yy < y + h; r++, yy += 34) for (let c = 0, xx = x - 10; xx < x + w; c++, xx += 40) if ((r + c) % 2) s += `<rect x="${xx + 1.5}" y="${yy + 1.5}" width="37" height="31" fill="#3a2a1a" opacity=".07"/>`;
+    for (let yy = y + 34; yy < y + h; yy += 34) for (let xx = x + 30; xx < x + w; xx += 40) s += `<path d="M${xx},${yy - 5} L${xx + 5},${yy} L${xx},${yy + 5} L${xx - 5},${yy}Z" fill="${ink[1]}" stroke="${ink[0]}" stroke-width="1.2"/>`;
+    return s;
+  }
   function draw(api) {
     const tr = api.pick("train"), po = api.pick("poster"), cu = api.pick("cushion"), bg = api.pick("bag"), tv = api.pick("traveller");
     const bl = api.pick("blimp"), bo = api.pick("booth"), wl = api.pick("wall");
@@ -347,7 +396,7 @@
       Array.from({ length: 20 }, (_, i) => `<path d="M${10 + i * 20},306 V${FL - 8}" stroke="#3a2a1a" stroke-opacity=".16" stroke-width="1.6"/>`).join("") +
       `<rect y="294" width="${W}" height="10" fill="#8a5a3a" ${S(2)}/><path d="M0,302 H390" stroke="#74482d" stroke-width="2"/></g>`;
     p += `<path d="M240,0 H390 V${FL} H226Z" ${SH(.1)}/><rect y="0" width="${W}" height="16" fill="#8a5a3a" ${S(2.2)}/><path d="M0,12 H390" stroke="#74482d" stroke-width="2"/>`;
-    p += `<g data-slot="floor" data-hop="floor">${api.floor(api.pick("floor"), 0, FL, W, H - FL)}</g><path d="M0,${FL} H390 V${H} H0Z" ${SH(.05)}/>` +
+    p += `<g data-slot="floor" data-hop="floor">${api.floor(api.pick("floor"), 0, FL, W, H - FL)}${tileInlay(api.pick("floor"), 0, FL, W, H - FL)}</g><path d="M0,${FL} H390 V${H} H0Z" ${SH(.05)}/>` +
       `<rect y="${FL - 8}" width="${W}" height="8" fill="#74482d" ${S(1.8)}/>`;
 
     // ---- the big window onto the platform: a deep walnut frame, a sill with a geranium and a lantern ----
@@ -364,7 +413,7 @@
         `<path d="M${x + w},${y} L${x + w + 2},${y + 14}" stroke="#4f7a45" stroke-width="1.8" stroke-linecap="round"/>`).join("") +
       `<path d="M30,184 C70,172 120,176 160,182 C190,176 210,176 226,180 V242 H30Z" fill="#7d9f6a"/>` +
       `<path d="M30,186 C80,180 150,182 226,184" fill="none" stroke="#4f7a45" stroke-width="2.4"/>` +
-      house(100, 184, 15, 10, "#efe4cc", "#b85a4a") + tree(60, 188, .42, null, 2) + tree(150, 186, .5, null, 3) + tree(170, 188, .36, G[2], 5) + tree(212, 188, .44, null, 7) +
+      house(194, 168, 11, 8, "#efe4cc", "#b85a4a") + tree(60, 188, .42, null, 2) + tree(150, 186, .5, null, 3) + tree(170, 188, .36, G[2], 5) + tree(213, 188, .4, null, 7) +
       `<path d="M30,194 H226 V200 H30Z" fill="#8f8270"/><path d="M30,200 H226" stroke="#4a4a48" stroke-width="1.8"/>` +
       `<g class="${anim(api, "st-train")}"><g transform="translate(40 199) scale(.72)">@@TRAIN@@</g></g>` +
       `<rect x="30" y="206" width="196" height="36" fill="#bdb09a"/><path d="M30,206 H226" stroke="#7a4e32" stroke-width="2"/><path d="M30,211 H226" stroke="#e8d870" stroke-width="2.4" stroke-dasharray="12 8" opacity=".8"/>` +
@@ -537,7 +586,7 @@
   // ---------- picker tiles (viewBox 0 0 80 80) ----------
   const still = (api) => Object.assign({}, api, { reduced: true });
   const trainTile = (o, api) => { const id = api.uid("tt"); return `<defs><clipPath id="${id}"><rect x="4" y="10" width="72" height="60" rx="10"/></clipPath></defs><rect x="4" y="10" width="72" height="60" rx="10" fill="#bfe6f5"/>` +
-    `<g clip-path="url(#${id})"><rect x="4" y="56" width="72" height="14" fill="#f3e6cf"/><g transform="translate(-2 58) scale(.4)">${train(o.id, still(api))}</g></g><rect x="4" y="10" width="72" height="60" rx="10" fill="none" ${S(2.6)}/>`; };
+    `<g clip-path="url(#${id})"><rect x="4" y="56" width="72" height="14" fill="#f3e6cf"/><g transform="translate(5 58) scale(.335)">${train(o.id, still(api))}</g></g><rect x="4" y="10" width="72" height="60" rx="10" fill="none" ${S(2.6)}/>`; };
   const posterTile = (o) => `<g transform="translate(14 6) scale(.62)">${routeMap(o, 0, 0)}</g>`;
   const cushionTile = (o, api) => { const id = api.uid("sw"); return `<defs>${pattern(id, o, 1.2)}</defs><path d="M8,58 C6,36 16,28 30,28 H50 C64,28 74,36 72,58Z" fill="url(#${id})" ${S(2.6)}/><rect x="4" y="56" width="72" height="12" rx="4" fill="${C.woodLight}" ${S(2.4)}/>`; };
   const bagTile = (o, api) => suitcase(o, 8, 76, still(api), .82);
@@ -557,7 +606,7 @@
   const TRIPS = [
     { id: "sea", place: "Seaside", band: "#7fb6e8", sky: "#cfe3e6", hello: "Smell that sea air! Mind the seagulls." },
     { id: "hills", place: "Snowy Peaks", band: "#5fa877", sky: "#d6e4e6", hello: "Brr! Snowy Peaks. Wrap up warm." },
-    { id: "fair", place: "The Big Top", band: "#ff7f9c", sky: "#d8e6dc", hello: "The Big Top! I can hear the music already." },
+    { id: "fair", place: "The Big Top", band: "#9e3a48", sky: "#d8e6dc", hello: "The Big Top! I can hear the music already." },
     { id: "castle", place: "Castle Hill", band: "#cdb8ef", sky: "#dfe9e6", hello: "Castle Hill. Wave to the dragon for me!" },
     { id: "lanterns", place: "Lantern Town", band: "#e5534b", sky: "#3e4f72", hello: "Lantern Town, just in time for the lanterns." },
   ];

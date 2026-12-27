@@ -450,13 +450,22 @@
     wyvern: { top: [[-62, -100], [-14, -126], [50, -128], [104, -108], [130, -70]], x0: -64, x1: 132, yb: -46 },
     feathered: { top: [[-94, -70], [-50, -112], [16, -124], [84, -104], [128, -60]], x0: -96, x1: 130, yb: -34 },
   };
+  // (picky run2) the blankets at the house quilts' level: the Patchwork in the cottage's muted patches with calico
+  // dots and running stitches; the Knitted in bold rows of V stitches; the Royal Velvet with a couched
+  // gold-thread lattice and little fleurs
   function blanketPattern(b, pid) {
     let pat;
-    if (b.id === "quilt") pat = `<pattern id="${pid}" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#d9a49a"/><rect x="18" width="18" height="18" fill="#efe4cc"/><rect y="18" width="18" height="18" fill="#b9c4a0"/><rect x="18" y="18" width="18" height="18" fill="#b9d6d3"/>` +
-      `<path d="M18,0 V36 M0,18 H36" stroke="#f5ecd6" stroke-width="2" stroke-dasharray="3 3"/><circle cx="9" cy="9" r="3" fill="#c98478"/><circle cx="27" cy="27" r="3" fill="#7d97b5"/></pattern>`;
-    else if (b.id === "knit") pat = `<pattern id="${pid}" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="16" height="14" fill="${b.base}"/><path d="M1,2 L8,9 L15,2" fill="none" stroke="#b9d6d3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></pattern>`;
+    if (b.id === "quilt") pat = `<pattern id="${pid}" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#d6a698"/><rect x="18" width="18" height="18" fill="#efe4cc"/><rect y="18" width="18" height="18" fill="#b7bf9f"/><rect x="18" y="18" width="18" height="18" fill="#a9b7c4"/>` +
+      `<circle cx="5" cy="5" r="1.2" fill="#efe4cc"/><circle cx="13" cy="11" r="1.2" fill="#efe4cc"/><path d="M22,5 l2,2 M29,11 l2,2" stroke="#d6a698" stroke-width="1.1" stroke-linecap="round"/>` +
+      `<circle cx="27" cy="27" r="3" fill="#efe4cc" stroke="#7d8fa0" stroke-width=".8"/>` +
+      `<path d="M18,0 V36 M0,18 H36" stroke="#5a3e2a" stroke-width="1" opacity=".35"/><path d="M18,1 V35 M1,18 H35" stroke="#f5ecd6" stroke-width="1" stroke-dasharray="2.4 2.4" transform="translate(1.6 1.6)"/></pattern>`;
+    else if (b.id === "knit") pat = `<pattern id="${pid}" width="20" height="12" patternUnits="userSpaceOnUse"><rect width="20" height="12" fill="${b.base}"/>` +
+      `<path d="M1,2 L5,9 L9,2 M11,2 L15,9 L19,2" fill="none" stroke="#5f7a9c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(.6 .8)"/>` +
+      `<path d="M1,2 L5,9 L9,2 M11,2 L15,9 L19,2" fill="none" stroke="#c4d4e2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></pattern>`;
     else if (b.id === "starry") pat = `<pattern id="${pid}" width="44" height="40" patternUnits="userSpaceOnUse"><rect width="44" height="40" fill="${b.base}"/><path d="M11,5 l2,5 5,.6 -3.8,3.4 1.1,5 -4.3,-2.6 -4.3,2.6 1.1,-5 -3.8,-3.4 5,-.6Z M33,24 l1.6,4 4,.5 -3,2.7 .9,4 -3.5,-2 -3.5,2 .9,-4 -3,-2.7 4,-.5Z" fill="#d4a843"/><path d="M33,8 a4,4 0 1 0 4,5 a3,3 0 1 1 -4,-5Z" fill="#efe4cc"/></pattern>`;
-    else pat = `<pattern id="${pid}" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="${b.base}"/><path d="M15,6 L19,15 L15,24 L11,15Z" fill="#8a5a7a"/></pattern>`;
+    else pat = `<pattern id="${pid}" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="${b.base}"/><path d="M15,6 L19,15 L15,24 L11,15Z" fill="#7e5272"/>` +
+      `<path d="M0,0 L30,30 M30,0 L0,30" stroke="#c9a050" stroke-width="1.1" opacity=".75"/><path d="M0,0 L30,30 M30,0 L0,30" stroke="#a8823a" stroke-width=".5" stroke-dasharray="1 2" opacity=".9"/>` +
+      `<path d="M15,12.6 l1.4,2.4 -1.4,2.4 -1.4,-2.4Z M0,0 m-2,0 l2,-2 2,2 -2,2Z M30,30 m-2,0 l2,-2 2,2 -2,2Z M30,0 m-2,0 l2,-2 2,2 -2,2Z M0,30 m-2,0 l2,-2 2,2 -2,2Z" fill="#d9b45a"/></pattern>`;
     return pat;
   }
   function blanket(b, kind, api) {
@@ -470,7 +479,8 @@
     const pid = api.uid("bp"), cid = api.uid("bk");
     const pat = blanketPattern(b, pid);
     let s = `<defs>${pat}<clipPath id="${cid}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="url(#${pid})"/>`;
-    s += `<g clip-path="url(#${cid})"><path d="M${D.x0 - 10},${D.yb + 4} H${D.x1 + 10}" stroke="${b.trim}" stroke-width="10"/></g><path d="${d}" fill="none" ${S(2.6)}/>`;
+    s += `<g clip-path="url(#${cid})">` +
+      `<path d="M${D.x0 - 10},${D.yb + 4} H${D.x1 + 10}" stroke="${b.trim}" stroke-width="10"/>` + (b.id === "knit" ? `<path d="M${D.x0 - 10},${D.yb + 1} H${D.x1 + 10} M${D.x0 - 10},${D.yb + 7} H${D.x1 + 10}" stroke="#7d97b5" stroke-width="1.2" stroke-dasharray="2 2"/>` : "") + `</g><path d="${d}" fill="none" ${S(2.6)}/>`;
     if (b.id === "velvet") s += tips.map(([x, y]) => `<path d="M${f1(x)},${y + 6} l-4,13 h8z" fill="${GOLD}" ${S(1.8)}/><circle cx="${f1(x)}" cy="${y + 6}" r="3.4" fill="${GOLD}" ${S(1.6)}/>`).join("");
 
     return s;
@@ -537,7 +547,7 @@
       `<ellipse cx="${x - 17}" cy="${y}" rx="3.4" ry="7" fill="#e2d3ae" ${thin(1.6)}/><ellipse cx="${x + 17}" cy="${y}" rx="3.4" ry="7" fill="#e2d3ae" ${thin(1.6)}/>` +
       `<path d="M${x - 1.5},${y - 6.5} V${y + 6.5}" stroke="#b85a4a" stroke-width="3.2"/><path d="M${x - 1},${y + 6} l-4,7 M${x - 1},${y + 6} l3,7" stroke="#b85a4a" stroke-width="2.2" stroke-linecap="round"/></g>`;
     s += chain(62, P + 64, 96, P + 84, 132, P + 70) + scroll(156, P + 100, -8) +
-      sgem(74, P + 70, 18, "blue", -8) + sgem(322, P + 74, 17, "green", 6) + sgem(200, P + 118, 18, "purple", -4) + sgem(292, P + 112, 16, "yellow", 10);
+      sgem(74, P + 70, 18, "blue", -8) + sgem(322, P + 74, 17, "green", 6) + sgem(200, Math.min(P + 118, 578), 18, "purple", -4) + sgem(292, Math.min(P + 112, 580), 16, "yellow", 10);
     // (Jaime: show the Sparkle Swap gems off) a Sparkle Gems hoard is strewn with them, all over the heap
     if (style === "gems") {
       for (let j = 0; j < 16; j++) {
@@ -568,42 +578,64 @@
         `<path d="M${x - 2.5},${y - 13} H${x + 2.5} V${y - 4} H${x - 2.5}Z" fill="${GOLD}" ${S(2)}/>` +
         `<ellipse cx="${x}" cy="${y - 2}" rx="9" ry="3.4" fill="${GOLD}" ${S(2)}/><circle cx="${x}" cy="${y - 22}" r="3" fill="#7d97b5" ${S(1.6)}/>`;
     },
-    pawn(x, y, cs, i, f = GOLD) {
-      return `<path d="M${x - 7},${y} C${x - 6},${y - 9} ${x - 3.5},${y - 12} ${x - 3.5},${y - 14} H${x + 3.5} C${x + 3.5},${y - 12} ${x + 6},${y - 9} ${x + 7},${y}Z" fill="${f}" ${S(2)}/><circle cx="${x}" cy="${y - 18}" r="5.6" fill="${f}" ${S(2)}/><ellipse cx="${x}" cy="${y}" rx="9" ry="3.2" fill="${f}" ${S(2)}/>`;
+    // (picky run2: "one-tone gold silhouettes on gold coins") the chess pieces come in the two sets, ivory and walnut,
+    // each with a lit edge, so they stand off the gold
+    pawn(x, y, cs, i, f = CHESS(i)) {
+      return `<path d="M${x - 7},${y} C${x - 6},${y - 9} ${x - 3.5},${y - 12} ${x - 3.5},${y - 14} H${x + 3.5} C${x + 3.5},${y - 12} ${x + 6},${y - 9} ${x + 7},${y}Z" fill="${f}" ${S(2)}/><circle cx="${x}" cy="${y - 18}" r="5.6" fill="${f}" ${S(2)}/>` +
+        `<path d="M${x - 2.6},${y - 20.6} a3.4,3.4 0 0 1 2.6,-1.4 M${x - 4.6},${y - 2} C${x - 4},${y - 7} ${x - 2.4},${y - 10} ${x - 2},${y - 12}" fill="none" stroke="${LIT(f)}" stroke-width="1.3" stroke-linecap="round"/>` +
+        `<ellipse cx="${x}" cy="${y}" rx="9" ry="3.2" fill="${f}" ${S(2)}/><path d="M${x - 5},${y - 14} H${x + 5}" ${S(2.4)}/><path d="M${x - 5},${y - 14} H${x + 5}" stroke="${f}" stroke-width="1"/>`;
     },
-    king(x, y, cs, i, f = GOLD) {
+    king(x, y, cs, i, f = CHESS(i)) {
       return `<path d="M${x - 7},${y} C${x - 6},${y - 12} ${x - 4.5},${y - 18} ${x - 7},${y - 25} H${x + 7} C${x + 4.5},${y - 18} ${x + 6},${y - 12} ${x + 7},${y}Z" fill="${f}" ${S(2)}/>` +
-        `<path d="M${x - 7},${y - 25} L${x - 8},${y - 33} L${x - 3.5},${y - 28.5} L${x},${y - 35} L${x + 3.5},${y - 28.5} L${x + 8},${y - 33} L${x + 7},${y - 25}Z" fill="${f}" ${S(2)}/><ellipse cx="${x}" cy="${y}" rx="9.5" ry="3.4" fill="${f}" ${S(2)}/>`;
+        `<path d="M${x - 7},${y - 25} L${x - 8},${y - 33} L${x - 3.5},${y - 28.5} L${x},${y - 35} L${x + 3.5},${y - 28.5} L${x + 8},${y - 33} L${x + 7},${y - 25}Z" fill="${f}" ${S(2)}/>` +
+        `<path d="M${x - 4.4},${y - 3} C${x - 3.6},${y - 12} ${x - 2.6},${y - 17} ${x - 4.4},${y - 23}" fill="none" stroke="${LIT(f)}" stroke-width="1.3" stroke-linecap="round"/><path d="M${x - 6},${y - 22} H${x + 6}" stroke="${GOLD2}" stroke-width="1.6"/>` +
+        `<ellipse cx="${x}" cy="${y}" rx="9.5" ry="3.4" fill="${f}" ${S(2)}/>`;
     },
     knight(x, y, cs, i, f = "#f5ecd6") {   // the Chess Pals horse head, on a round base
       return `<g transform="translate(${x} ${y - 15}) scale(.78)"><path d="M-12,16 H14 C14,4 8,0 10,-8 C12,-16 2,-22 -6,-18 L-8,-22 L-12,-14 C-18,-8 -16,0 -10,-2 C-6,-4 -2,-6 0,-4 C-4,2 -12,8 -12,16Z" fill="${f}" ${S(2.4)}/>` +
         `<circle cx="-2" cy="-12" r="2" fill="${INK}"/><path d="M4,-14 C8,-8 9,0 8,8" fill="none" stroke="${GOLD2}" stroke-width="2.2" stroke-linecap="round"/></g><ellipse cx="${x}" cy="${y}" rx="10" ry="3.6" fill="${f}" ${S(2)}/>`;
     },
+    // (picky run2: "one pip per card") a real card: a thin inner border, small suit pips in two corners and a big
+    // one in the middle
     card(x, y, cs, i) {
-      const a = [-14, 8, -4, 16][i % 4], red = "#d9574a", hx = x, hy = y - 15;
-      const suit = i % 2 ? `<path d="M${hx},${hy + 6} C${hx - 8},${hy} ${hx - 5},${hy - 7} ${hx},${hy - 3} C${hx + 5},${hy - 7} ${hx + 8},${hy} ${hx},${hy + 6}Z" fill="${red}"/>`
-        : `<path d="M${hx},${hy - 7} L${hx + 5.5},${hy} L${hx},${hy + 7} L${hx - 5.5},${hy}Z" fill="${red}"/>`;
-      return `<g transform="rotate(${a} ${x} ${y})"><rect x="${x - 10}" y="${y - 28}" width="20" height="27" rx="3.4" fill="#f5ecd6" ${S(2)}/>${suit}</g>`;
+      const a = [-14, 8, -4, 16][i % 4], red = "#b85a4a";
+      const heart = (hx, hy, k) => `<path d="M${hx},${hy + 6 * k} C${hx - 8 * k},${hy} ${hx - 5 * k},${hy - 7 * k} ${hx},${hy - 3 * k} C${hx + 5 * k},${hy - 7 * k} ${hx + 8 * k},${hy} ${hx},${hy + 6 * k}Z" fill="${red}"/>`;
+      const diam = (hx, hy, k) => `<path d="M${hx},${hy - 7 * k} L${hx + 5.5 * k},${hy} L${hx},${hy + 7 * k} L${hx - 5.5 * k},${hy}Z" fill="${red}"/>`;
+      const pip = i % 2 ? heart : diam;
+      return `<g transform="rotate(${a} ${x} ${y})"><rect x="${x - 10}" y="${y - 28}" width="20" height="27" rx="3.4" fill="#f5ecd6" ${S(2)}/><rect x="${x - 7.6}" y="${y - 25.6}" width="15.2" height="22.2" rx="1.6" fill="none" stroke="#c9a46a" stroke-width=".9"/>` +
+        pip(x, y - 15, .9) + pip(x - 5, y - 22, .36) + pip(x + 5, y - 7, .36) + `</g>`;
     },
     pearls(x, y) {
-      return [[-7, -5], [6, -6], [0, -14]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="6.4" fill="#f5ecd6" ${S(2)}/><path d="M${x + dx - 3},${y + dy - 2.4} a3.4,3.4 0 0 1 3.4,-2" fill="none" stroke="#f5ecd6" stroke-width="2" stroke-linecap="round"/>`).join("");
+      // (picky run2: the sheen was the same cream as the pearl) pearls with a shaded side and a bright glint
+      return [[-7, -5], [6, -6], [0, -14]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="6.4" fill="#efe8dc" ${S(2)}/><path d="M${x + dx + 5.2},${y + dy - 1.6} a5.4,5.4 0 0 1 -7.6,6.4 a6,6 0 0 0 7.6,-6.4Z" fill="#cfc4b0"/>` +
+        `<circle cx="${x + dx - 2.2}" cy="${y + dy - 2.4}" r="1.8" fill="#fffdf8"/>`).join("");
     },
   };
+  const CHESS = (i) => (i === 0 || i === 4 ? "#6a4a34" : "#f5ecd6"), LIT = (f) => (f === "#6a4a34" ? "#a07a5a" : f === "#f5ecd6" ? "#fffdf8" : "#f0d68a");
   const PIECES = {
-    gold: ["stack", "crown", "goblet", "coin", "stack", "coin", "stack", "coin"],
-    gems: ["gem", "gem", "stack", "gem", "gem", "gem", "coin", "gem"],
-    royal: ["crown", "goblet", "coin", "crown", "goblet", "stack", "goblet", "crown"],
-    chess: ["king", "pawn", "knight", "stack", "pawn", "king", "knight", "pawn"],
-    cards: ["card", "card", "coin", "card", "card", "stack", "card", "card"],
-    silver: ["pearls", "stack", "pearls", "coin", "pearls", "stack", "pearls", "coin"],
+    gold: ["stack", "crown", "goblet", "coin", "stack", "coin"],
+    gems: ["gem", "gem", "stack", "gem", "gem", "coin"],
+    royal: ["crown", "goblet", "coin", "crown", "goblet", "stack"],
+    chess: ["king", "pawn", "king", "knight", "pawn", "stack"],
+    cards: ["card", "card", "coin", "card", "card", "stack"],
+    silver: ["pearls", "stack", "pearls", "coin", "pearls", "stack"],
   };
-  // where the pieces sit: x, and how far down the front of the hoard (0 at its top, 1 at the floor)
-  const SPOTS = [[46, .8], [112, .52], [168, .16], [236, .2], [300, .14], [206, .94], [286, .9], [354, .84]];
+  // where the pieces sit: x, and how far down the front of the hoard (0 at its top, 1 at the floor).
+  // (picky run2) every spot is where it shows: clear of the Sweet Dreams pin along the bottom middle, the plush, the
+  // paws and the tail; the last, small one peeks out between the plush and the right paw
+  const SPOTS = [[50, .7], [86, .44], [128, .5], [168, .16], [186, .56], [286, .36]];
+  // the serpents (Long, Feathered) lay their tail tuft or feather fan across the middle, so theirs go round it: two
+  // low on the left, two to the right of the plush
+  const SERPENT_SPOTS = [[46, .7], [80, .4], [104, .76], [282, .24], [318, .32], [300, .5]];
   function hoardPieces(style, P, cs, dk) {
     const kind = PIECES[style] || PIECES.gold;
-    // (Picky) the serpents' tail tuft lies where the third piece sits, so for them it moves down to the front left
-    const spots = dk === "long" || dk === "feathered" ? SPOTS.map((p, i) => i === 2 ? [176, .9] : p) : SPOTS;
-    return spots.map(([x, v], i) => { const y = Math.round(P + 22 + v * (560 - P - 22)); return `<g transform="translate(${x} ${y}) scale(1.25) translate(${-x} ${-y})">${P_[kind[i]](x, y, cs, i)}</g>`; }).join("");
+    // the Little Pile leaves only a thin strip between the paws and the pin: its pieces sit a little smaller, and the
+    // second one drops below the claws
+    const k = P > 460 ? 1 : 1.25;
+    // the Wyvern's plush sits further left, over the third and fourth spots: those two go either side of it
+    const spots = dk === "long" || dk === "feathered" ? SERPENT_SPOTS : dk === "wyvern" ? SPOTS.map((p, i) => i === 2 ? [104, .7] : i === 3 ? [232, .3] : p)
+      : k === 1 ? SPOTS.map((p, i) => i === 1 ? [96, .86] : p) : SPOTS;
+    return spots.map(([x, v], i) => { const y = Math.round(P + 22 + v * (560 - P - 22)); return `<g transform="translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})">${P_[kind[i]](x, y, cs, i)}</g>`; }).join("");
   }
   const twinkle = (x, y, delay) => `<path class="rm-anim rm-twinkle" style="transform-origin:${x}px ${y}px;animation-delay:${delay}s" d="M${x},${y - 10} L${x + 2.5},${y - 2.5} L${x + 10},${y} L${x + 2.5},${y + 2.5} L${x},${y + 10} L${x - 2.5},${y + 2.5} L${x - 10},${y} L${x - 2.5},${y - 2.5}Z" fill="#f5ecd6" ${S(1.8)}/>`;
 
@@ -612,9 +644,14 @@
     if (id === "egg") {
       return `<g${anim(live, "rm-rock")} style="transform-origin:${x}px ${y - 16}px"><path d="M${x},${y - 82} C${x + 22},${y - 82} ${x + 30},${y - 46} ${x + 26},${y - 30} C${x + 22},${y - 14} ${x - 22},${y - 14} ${x - 26},${y - 30} C${x - 30},${y - 46} ${x - 22},${y - 82} ${x},${y - 82}Z" fill="${col.mem}" ${S(2.6)}/>` +
         `<path d="M${x - 14},${y - 60} a7,7 0 0 1 14,0 a7,7 0 0 1 14,0 M${x - 21},${y - 44} a7,7 0 0 1 14,0 a7,7 0 0 1 14,0 a7,7 0 0 1 14,0 M${x - 14},${y - 28} a7,7 0 0 1 14,0 a7,7 0 0 1 14,0" fill="none" stroke="${col.body}" stroke-width="2.6" stroke-linecap="round"/>` +
-        `<path d="M${x - 8},${y - 72} C${x - 4},${y - 76} ${x + 2},${y - 76} ${x + 5},${y - 74}" fill="none" stroke="#f5ecd6" stroke-width="3.2" stroke-linecap="round"/></g>` +
+        // (picky run2: "plain peach egg") speckles in the dragon's dark tone, a few gold flecks, a shaded side
+        `<path d="M${x + 22},${y - 58} C${x + 28},${y - 44} ${x + 26},${y - 30} ${x + 18},${y - 22} C${x + 24},${y - 34} ${x + 24},${y - 48} ${x + 22},${y - 58}Z" fill="${col.dark}" opacity=".3"/>` +
+        [[-12, -68, 1.6], [6, -66, 1.2], [16, -56, 1.4], [-18, -52, 1.2], [-4, -36, 1.6], [12, -36, 1.2], [20, -42, 1], [-14, -34, 1]].map(([dx, dy, r]) => `<circle cx="${x + dx}" cy="${y + dy}" r="${r}" fill="${col.dark}" opacity=".75"/>`).join("") +
+        [[10, -50]].map(([dx, dy]) => `<path d="M${x + dx},${y + dy - 2.4} l.8,1.6 1.6,.8 -1.6,.8 -.8,1.6 -.8,-1.6 -1.6,-.8 1.6,-.8Z" fill="#f0d68a"/>`).join("") +
+        `<path d="M${x - 8},${y - 72} C${x - 4},${y - 76} ${x + 2},${y - 76} ${x + 5},${y - 74}" fill="none" stroke="#f5ecd6" stroke-width="3.2" stroke-linecap="round"/><path d="M${x - 15},${y - 62} C${x - 16},${y - 58} ${x - 17},${y - 54} ${x - 17},${y - 50}" fill="none" stroke="#f5ecd6" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>` +
         `<path d="M${x - 36},${y - 22} C${x - 30},${y + 2} ${x + 30},${y + 2} ${x + 36},${y - 22}Z" fill="${GOLD}" ${S(2.6)}/>` +
-        `<path d="M${x - 24},${y - 12} H${x + 24}" stroke="${GOLD2}" stroke-width="2.2"/><ellipse cx="${x}" cy="${y - 1}" rx="18" ry="4" fill="${GOLD2}" ${S(2)}/>`;
+        `<path d="M${x - 24},${y - 12} H${x + 24}" stroke="${GOLD2}" stroke-width="2.2"/><path d="M${x - 30},${y - 18} C${x - 20},${y - 13} ${x + 20},${y - 13} ${x + 30},${y - 18}" fill="none" stroke="#f0d68a" stroke-width="1.6" stroke-linecap="round"/>` +
+        [-20, -8, 4, 16].map((dx) => `<circle cx="${x + dx + 2}" cy="${y - 7}" r="1.4" fill="#b85a4a" ${S(.8)}/>`).join("") + `<ellipse cx="${x}" cy="${y - 1}" rx="18" ry="4" fill="${GOLD2}" ${S(2)}/>`;
     }
     if (id === "crown") return cushion({ c: "#b85a4a", t: GOLD }, x, y - 4, 76) + `<g transform="translate(${x} ${y - 30}) scale(1.5)">${P_.crown(0, 0)}</g>`;
     if (id === "harp") {
@@ -626,15 +663,39 @@
       let st = ""; for (let i = 0; i < 6; i++) { const dx = -11 + i * 6.4, top = neck(dx) + 4.4;
         st += `<path d="M${f1(x + dx)},${y - 11} V${f1(y + top)}" stroke="#f5ecd6" stroke-width="1.8"/><circle cx="${f1(x + dx)}" cy="${f1(y + top - .6)}" r="1.6" fill="#a8823a"/>`; }
       const fr = `M${x - 20},${y - 6} C${x - 26},${y - 40} ${x - 24},${y - 70} ${x - 16},${y - 84} C${x - 6},${y - 70} ${x + 10},${y - 62} ${x + 26},${y - 30} L${x + 22},${y - 6}Z`;
-      return `<path d="${fr}" fill="none" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/><path d="${fr}" fill="none" stroke="${GOLD}" stroke-width="5.4" stroke-linejoin="round"/><path d="${fr}" fill="none" stroke="#a8823a" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="5 4"/>${st}` +
-        `<rect x="${x - 26}" y="${y - 10}" width="52" height="10" rx="4" fill="${GOLD}" ${S(2.2)}/><circle cx="${x - 16}" cy="${y - 86}" r="4.4" fill="#b85a4a" ${S(1.8)}/>`;
+      // (picky run2: "thin one-tone frame, gold on gold") a heavier frame in two gilts (a deep gilt body, a lit edge),
+      // a walnut soundbox base with gilt banding, a carved scroll at the crown with its ruby, and a dark backing
+      // behind the strings so they read against the coins
+      const back = `M${x - 18},${y - 10} C${x - 22},${y - 40} ${x - 20},${y - 66} ${x - 15},${y - 78} C${x - 6},${y - 66} ${x + 8},${y - 58} ${x + 22},${y - 30} L${x + 20},${y - 10}Z`;
+      return `<path d="${back}" fill="#6a4a34" opacity=".55"/>${st}<path d="${fr}" fill="none" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/><path d="${fr}" fill="none" stroke="#b08a3e" stroke-width="7.4" stroke-linejoin="round"/>` +
+        `<path d="${fr}" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linejoin="round" transform="translate(-1.2 -1.2)"/><path d="${fr}" fill="none" stroke="#f0d68a" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 6" transform="translate(-1.6 -1.6)"/>` +
+        `<path d="M${x - 16},${y - 84} C${x - 26},${y - 88} ${x - 28},${y - 98} ${x - 20},${y - 100} C${x - 14},${y - 100} ${x - 14},${y - 94} ${x - 18},${y - 94}" fill="none" ${S(6.4)}/><path d="M${x - 16},${y - 84} C${x - 26},${y - 88} ${x - 28},${y - 98} ${x - 20},${y - 100} C${x - 14},${y - 100} ${x - 14},${y - 94} ${x - 18},${y - 94}" fill="none" stroke="#b08a3e" stroke-width="3"/>` +
+        `<rect x="${x - 28}" y="${y - 12}" width="56" height="12" rx="4" fill="#8a5a3a" ${S(2.2)}/><path d="M${x - 26},${y - 8} H${x + 26}" stroke="${GOLD}" stroke-width="2"/><path d="M${x - 22},${y - 3.4} c5,1 9,-1 14,0 M${x + 4},${y - 3.4} c5,1 9,-1 14,0" fill="none" stroke="#6a4430" stroke-width="1"/>` +
+        `<circle cx="${x - 16}" cy="${y - 86}" r="4.4" fill="#b85a4a" ${S(1.8)}/><circle cx="${x - 17.4}" cy="${y - 87.4}" r="1.2" fill="#f2c4bc"/>`;
     }
     if (id === "lamp") {
-      const hd = `M${x - 26},${y - 24} C${x - 40},${y - 30} ${x - 40},${y - 14} ${x - 28},${y - 16}`;
-      return `<path d="${hd}" fill="none" ${S(6)}/><path d="${hd}" fill="none" stroke="${GOLD}" stroke-width="2.6"/>` +
-        `<path d="M${x - 26},${y - 22} C${x - 26},${y - 40} ${x + 20},${y - 40} ${x + 24},${y - 26} L${x + 46},${y - 38} C${x + 44},${y - 30} ${x + 36},${y - 20} ${x + 20},${y - 14} C${x + 4},${y - 8} ${x - 18},${y - 10} ${x - 26},${y - 22}Z" fill="${GOLD}" ${S(2.4)}/>` +
-        `<path d="M${x - 10},${y - 36} C${x - 10},${y - 46} ${x + 6},${y - 46} ${x + 6},${y - 36}Z" fill="${GOLD}" ${S(2.2)}/><circle cx="${x - 2}" cy="${y - 48}" r="3.4" fill="#7d97b5" ${S(1.6)}/>` +
-        `<path d="M${x - 5},${y - 12} H${x + 5} V${y - 6} H${x - 5}Z" fill="${GOLD2}" ${S(2)}/><ellipse cx="${x}" cy="${y - 4}" rx="16" ry="5" fill="${GOLD2}" ${S(2.2)}/>`;
+      // (picky run2: "one flat gold tone, gold on gold... the spout runs into the frame") a brass genie lamp on its own
+      // little walnut stand, so it stands off the gold: a shaded belly, an engraved band with a ruby, a domed lid with a
+      // sapphire finial, a curled handle, a spout that stops short of the frame, and a lilac wisp of magic curling up
+      const BR = "#c99a48", BRD = "#9a7232", BRL = "#ecd28a", X = (d) => x - 16 + d, Yv = (d) => y + d;
+      const hd = `M${X(-24)},${Yv(-42)} C${X(-40)},${Yv(-50)} ${X(-40)},${Yv(-26)} ${X(-24)},${Yv(-31)}`;
+      const body = `M${X(-26)},${Yv(-39)} C${X(-26)},${Yv(-28)} ${X(-14)},${Yv(-25)} ${X(0)},${Yv(-25)} C${X(12)},${Yv(-25)} ${X(20)},${Yv(-30)} ${X(26)},${Yv(-36)} L${X(38)},${Yv(-49)} L${X(41)},${Yv(-54)} L${X(36)},${Yv(-54)} L${X(22)},${Yv(-43)} C${X(12)},${Yv(-47)} ${X(-20)},${Yv(-49)} ${X(-26)},${Yv(-39)}Z`;
+      const wisp = `M${X(39)},${Yv(-56)} C${X(43)},${Yv(-62)} ${X(36)},${Yv(-66)} ${X(31)},${Yv(-64)} C${X(26)},${Yv(-62)} ${X(28)},${Yv(-56)} ${X(32)},${Yv(-58)}`;
+      return `<g transform="translate(-12 0)"><path d="M${x - 30},${y - 15} L${x - 26},${y - 2} H${x + 26} L${x + 30},${y - 15}Z" fill="#7a4e34" ${S(2.2)}/><path d="M${x - 27},${y - 8} H${x + 27}" stroke="${BRASS}" stroke-width="2.2"/>` +
+        `<path d="M${x - 24},${y - 2} V${y + 1} M${x + 24},${y - 2} V${y + 1}" ${S(4)}/><ellipse cx="${x}" cy="${y - 15}" rx="31" ry="5.4" fill="#8a5a3a" ${S(2.2)}/><path d="M${x - 22},${y - 16.4} C${x - 10},${y - 18.6} ${x + 8},${y - 18.6} ${x + 20},${y - 16.6}" fill="none" stroke="#a8754e" stroke-width="1.4"/></g>` +
+        `<ellipse cx="${X(0)}" cy="${Yv(-18.4)}" rx="13" ry="3.6" fill="${BRD}" ${S(2)}/><path d="M${X(-6)},${Yv(-26)} L${X(-8)},${Yv(-19)} H${X(8)} L${X(6)},${Yv(-26)}Z" fill="${BR}" ${S(1.8)}/>` +
+        `<path d="${hd}" fill="none" ${S(6.4)}/><path d="${hd}" fill="none" stroke="${BR}" stroke-width="3"/>` +
+        `<path d="${body}" fill="${BR}" ${S(2.4)}/>` +
+        `<path d="M${X(-25)},${Yv(-34)} C${X(-21)},${Yv(-27)} ${X(-12)},${Yv(-25.6)} ${X(0)},${Yv(-25.6)} C${X(12)},${Yv(-25.6)} ${X(19)},${Yv(-30)} ${X(25)},${Yv(-35.4)} C${X(10)},${Yv(-31)} ${X(-12)},${Yv(-31)} ${X(-25)},${Yv(-34)}Z" fill="${BRD}" opacity=".75"/>` +
+        `<path d="M${X(-25)},${Yv(-38)} C${X(-10)},${Yv(-35)} ${X(10)},${Yv(-35)} ${X(23)},${Yv(-40)}" fill="none" stroke="${BRD}" stroke-width="1.4"/>` +
+        [-18, -11, 4, 11, 17].map((d) => `<circle cx="${X(d)}" cy="${f1(Yv(-36.6) + Math.abs(d) * .02)}" r=".9" fill="${BRD}"/>`).join("") +
+        `<path d="M${X(-4)},${Yv(-40)} l3,-3 3,3 -3,3Z" fill="#b85a4a" ${S(1.2)}/>` +
+        `<path d="M${X(-20)},${Yv(-41)} C${X(-14)},${Yv(-44.6)} ${X(-6)},${Yv(-45.4)} ${X(2)},${Yv(-45.2)}" fill="none" stroke="${BRL}" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<ellipse cx="${X(-3)}" cy="${Yv(-45)}" rx="13" ry="2.6" fill="${BRD}" ${S(1.6)}/><path d="M${X(-14)},${Yv(-46)} C${X(-14)},${Yv(-56)} ${X(8)},${Yv(-56)} ${X(8)},${Yv(-46)}Z" fill="${BR}" ${S(2)}/>` +
+        `<path d="M${X(-9)},${Yv(-50)} C${X(-7)},${Yv(-53)} ${X(-3)},${Yv(-54)} ${X(0)},${Yv(-53.6)}" fill="none" stroke="${BRL}" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<path d="M${X(-5)},${Yv(-54)} H${X(-1)} V${Yv(-57)} H${X(-5)}Z" fill="${BRD}" ${S(1.2)}/><circle cx="${X(-3)}" cy="${Yv(-60)}" r="3.4" fill="#7d97b5" ${S(1.5)}/><circle cx="${X(-4.1)}" cy="${Yv(-61.2)}" r="1" fill="#e8eef4"/>` +
+        `<path d="${wisp}" fill="none" ${S(4.2)}/><path d="${wisp}" fill="none" stroke="#c4b2e0" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<path d="M${X(22)},${Yv(-70)} l1.2,3 3,1.2 -3,1.2 -1.2,3 -1.2,-3 -3,-1.2 3,-1.2Z" fill="#f5ecd6" ${S(.9)}/>`;
     }
     // the chest of Sparkle Swap gems
     const l = x - 40, r = x + 40, t = y - 46;
@@ -662,12 +723,13 @@
     if (id === "heart") return `<path d="M0,15 C-26,-2 -16,-24 0,-10 C16,-24 26,-2 0,15Z" fill="${em}" ${sw}/>`;
     if (id === "star") { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 8 : 18; d += (i ? "L" : "M") + f1(q * Math.cos(a)) + "," + f1(q * Math.sin(a)); } return `<path d="${d}Z" fill="${em}" ${sw}/>`; }
     if (id === "moon") return `<path d="M6,-18 C-14,-16 -18,14 4,18 C-4,8 -4,-8 6,-18Z" fill="${em}" ${sw}/><path d="M12,-6 l1.6,3.6 3.8,.4 -2.9,2.5 .9,3.8 -3.4,-2 -3.4,2 .9,-3.8 -2.9,-2.5 3.8,-.4Z" fill="${em}"/>`;
-    if (id === "dragon") {   // a coiled dragon: its head and horn up on the right, a bat wing, the tail curling in
-      const body = "M8,-9 C-6,-7 -17,0 -15,9 C-13,18 3,19 8,11 C11,5 5,0 0,4";
-      return `<path d="M-6,-4 C-14,-16 -8,-24 2,-22 C-2,-18 0,-15 2,-12 C-2,-13 -4,-9 -6,-4Z" fill="${em}" ${sw}/>` +
-        `<path d="${body}" fill="none" stroke="${INK}" stroke-width="${f1(7 + 4.4 / k)}" stroke-linecap="round"/><path d="${body}" fill="none" stroke="${em}" stroke-width="7" stroke-linecap="round"/>` +
-        `<path d="M1,3 L-4,1 L-1,7Z" fill="${em}" ${sw}/>` +
-        `<path d="M3,-12 C4,-18 12,-19 16,-15 L22,-13 C22,-10 18,-8 14,-8 C9,-7 4,-8 3,-12Z" fill="${em}" ${sw}/><path d="M7,-16 L4,-22 L10,-17.5" fill="${em}" ${sw}/><circle cx="12" cy="-13.4" r="1.4" fill="${INK}"/>`;
+    if (id === "dragon") {
+      // (picky run2: the coiled crest read as a snake or a seahorse) a heraldic dragon passant: a bat wing raised
+      // behind with its finger bones, a horned head on an arched neck, four legs planted, a long tail with a spade tip
+      return `<path d="M-1,-4 C2,-14 8,-22 17,-24 Q14,-19 19,-15 Q15,-12 20,-8 Q14,-6 15,-1 C10,-3 4,-3 -1,-4Z" fill="${em}" ${sw}/>` +
+        `<path d="M1,-5 L16,-23 M4,-4 L18,-15 M7,-3 L19,-8" stroke="${INK}" stroke-width="${f1(.8 / k + .5)}" opacity=".55" stroke-linecap="round"/>` +
+        `<path d="M-10,6 C-14,0 -15,-6 -13,-11 L-19,-11 L-20,-14.4 L-13,-16 L-9,-22 L-10,-15 C-8,-12 -8,-6 -4,-3 C2,-2 8,-1 12,2 C16,4 19,5 21,2 L25,-1 L25.6,5 L21.6,5 C19,9 14,10 10,9 L9,14 H6 L6,9.6 C2,10 -2,10 -4,9.6 L-5,14 H-8 L-8,8.6Z" fill="${em}" ${sw}/>` +
+        `<circle cx="-15" cy="-13.4" r="1.1" fill="${INK}"/><path d="M-6,2 C-2,4 4,4 8,3" fill="none" stroke="${INK}" stroke-width="${f1(.8 / k + .5)}" opacity=".5" stroke-linecap="round"/>`;
     }
     if (id === "knight") return `<path d="M-12,16 H14 C14,4 8,0 10,-8 C12,-16 2,-22 -6,-18 L-8,-22 L-12,-14 C-18,-8 -16,0 -10,-2 C-6,-4 -2,-6 0,-4 C-4,2 -12,8 -12,16Z" fill="${em}" ${sw}/><circle cx="-2" cy="-12" r="1.8" fill="${INK}"/>`;
     let e = ""; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; e += `<ellipse cx="${f1(10 * Math.sin(a))}" cy="${f1(-10 * Math.cos(a))}" rx="6" ry="6" fill="${em}" ${sw}/>`; }
@@ -929,8 +991,8 @@
   function shaft(lt, live) {
     if (lt === "torches" || lt === "lanterns" || lt === "night") return "";
     const tone = lt === "sunset" ? "#f3c9a0" : lt === "snow" ? "#eef4f2" : "#fff3d6";
-    return `<g pointer-events="none"${anim(live, "rm-shaft")}><path d="M28,110 L86,100 L236,486 L136,498Z" fill="${tone}" opacity=".22"/>` +
-      `<path d="M46,150 L78,146 L196,480 L160,484Z" fill="${tone}" opacity=".14"/><ellipse cx="186" cy="494" rx="64" ry="12" fill="${tone}" opacity=".3"/></g>`;
+    return `<g pointer-events="none"${anim(live, "rm-shaft")}><path d="M28,110 L86,100 L236,486 L136,498Z" fill="${tone}" opacity=".3"/>` +
+      `<path d="M46,150 L78,146 L196,480 L160,484Z" fill="${tone}" opacity=".2"/><ellipse cx="186" cy="494" rx="64" ry="12" fill="${tone}" opacity=".3"/></g>`;
   }
   // the foreground corner: old books with a candle, cropped by the frame (the layered depth)
   function bookStack(live) {
@@ -986,6 +1048,8 @@
       `<rect y="${FLOOR - 12}" width="${W}" height="12" fill="#b9b0a0" ${S(2.4)}/>`;
     s += beams(live) + `<g data-slot="light" data-hop="light">${lights(lt, api, live)}</g>` + wallDecor(api, live, lt);
     s += `<g data-slot="tapestry" data-hop="tapestry">${tapestry(tp, 140, 34, 110, 160, live)}</g>`;
+    // (picky run2: the shaft washed over the dragon's head) the window light falls behind the dragon and its hoard
+    s += shaft(lt, live);
     // the dragon's back half (with its blanket), the hoard in front of it, then its front half
     const back = kind === "long" ? longBack(col, live) : kind === "baby" ? babyBack(col, api) : kind === "wyvern" ? wyvernBack(col, api) : kind === "feathered" ? featheredBack(col, live) : classicBack(col, api);
     const front = kind === "long" ? longFront(col, live, coinAt(cs)) : kind === "baby" ? babyFront(col, live) : kind === "wyvern" ? wyvernFront(col, live, coinAt(cs)) : kind === "feathered" ? featheredFront(col, live, coinAt(cs)) : classicFront(col, live, coinAt(cs));
@@ -998,7 +1062,7 @@
     const [px, pdy] = PLUSH_AT[kind] || PLUSH_AT.classic;
     s += `<g data-slot="plush" data-hop="plush"><ellipse cx="${px}" cy="${P + 57 + pdy}" rx="26" ry="4.6" fill="${SHADOW}" opacity=".22"/><svg x="${px - 34}" y="${P - 34 + pdy}" width="68" height="78" viewBox="-34 -50 268 306" overflow="visible">${plushSvg(api, pl.id)}</svg></g>`;
     const ca = coinAt(cs);
-    s += shaft(lt, live) + ca(300, 594, 2) + bookStack(live);
+    s += ca(300, 594, 2) + bookStack(live);
     s += `<g data-slot="treasure" data-hop="treasure">${treasure(tr, col, 346, 590, live)}</g>`;
     return s;
   }
@@ -1525,6 +1589,8 @@
       for (let r = 0, y = 70; y < h - 90; r++, y += 58) for (let x = (r % 2) * 34 + 10; x < w; x += 68) s += fleur(x, y, "#c9a050");
       s += `<rect y="18" width="${w}" height="22" fill="#6f342c"/><rect y="40" width="${w}" height="3" fill="${BRASS}"/>`;
       for (let x = 10; x < w; x += 24) s += `<path d="M${x},23 l6,6 -6,6 -6,-6Z" fill="${BRASS}"/>`;
+      // (picky run2: the red tapestry was lost on the red wall) it hangs in a shadowed recess cut into the wall
+      if (w >= 300) s += `<path d="M128,214 V64 Q128,50 142,50 H248 Q262,50 262,64 V214Z" fill="#5a2620" stroke="#4a1e1a" stroke-width="1.4"/><path d="M134,214 V66 Q134,56 144,56 H246 Q256,56 256,66" fill="none" stroke="#3a1612" stroke-width="5" opacity=".5"/>`;
       return s + `<rect y="${h - 80}" width="${w}" height="10" fill="${BRASS}" ${thin(1.4)}/>` + `<rect y="${h - 70}" width="${w}" height="70" fill="#a89f90"/>` + ashlar(w, h - 66, h + 30, "#c2b9a8", "#b9b0a0", "#8f877a");
     }
     if (wl.style === "blue") {
@@ -1634,9 +1700,10 @@
     });
     // the gathered drape on the left: its inner edge sweeps in to a cord, then flares out to the floor
     const tx = 18, ty = Math.round(b * .66);
-    const dp = `M-6,30 H100 C100,${ty - 60} 72,${ty - 14} ${tx + 14},${ty} C${tx + 34},${ty + 30} 70,${b - 40} 84,${b} H-6Z`;
+    // (picky run2: the left torch sat over the drape) it is gathered further to the wall, so the torch hangs on stone
+    const dp = `M-6,30 H38 C36,${ty - 90} 24,${ty - 30} ${tx + 4},${ty} C${tx + 34},${ty + 30} 70,${b - 40} 84,${b} H-6Z`;
     s += `<path d="${dp}" fill="${B}" ${thin(1.6)}/>`;
-    [[12, LT], [30, DK], [48, LT], [66, DK]].forEach(([fx, c]) => { s += `<path d="M${fx},32 C${fx + 4},${ty - 40} ${tx + 6},${ty - 10} ${tx + 6},${ty} C${tx + 6},${ty + 30} ${fx + 4},${b - 30} ${fx + 6},${b - 2}" fill="none" stroke="${c}" stroke-width="6" opacity=".85"/>`; });
+    [[4, LT], [13, DK], [22, LT], [31, DK]].forEach(([fx, c]) => { s += `<path d="M${fx},32 C${fx},${ty - 50} ${tx + 2},${ty - 10} ${tx + 6},${ty} C${tx + 6},${ty + 30} ${fx + 4},${b - 30} ${fx + 6},${b - 2}" fill="none" stroke="${c}" stroke-width="6" opacity=".85"/>`; });
     s += border(-6, 84, b) + fringe(-6, 84, b);
     s += `<path d="M${tx - 12},${ty - 4} C${tx},${ty + 8} ${tx + 24},${ty + 8} ${tx + 34},${ty - 6}" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/>` +
       `<circle cx="${tx + 10}" cy="${ty + 5}" r="4.4" fill="${G}" ${thin(1.2)}/><path d="M${tx + 10},${ty + 9} l-5,16 h10Z" fill="${G}" ${thin(1.2)}/><path d="M${tx + 7},${ty + 18} h6" stroke="#8f6e2c" stroke-width="1.2"/>`;
@@ -1655,19 +1722,25 @@
       while (x < w) {
         const bw = [60, 52, 66, 56, 62][(r * 3 + i) % 5], k = r * 31 + i * 7;
         s += `<rect x="${x}" y="${y}" width="${bw - 4}" height="30" rx="3" fill="${(r * 7 + i * 3) % 3 ? "#c2bbaa" : "#b9b1a0"}" stroke="#8f887a" stroke-width="1.3"/>`;
-        if (rn(k) < .38 + (y / h) * .3) {   // a cushion of moss along the block's top edge (more of it low down, where it's damp):
+        if (rn(k) < .5 + (y / h) * .3) {   // a cushion of moss along the block's top edge (more of it low down, where it's damp):
           // a row of soft bumps on top, a darker lip underneath where it hangs over the face, and a strand or two trailing down
-          const mx = x + 4 + rn(k + 1) * (bw - 36), mw = 22 + rn(k + 2) * 24, nb = Math.max(3, Math.round(mw / 9));
+          // (picky run2: "the same tuft stamped on every row") each cushion its own width, bump count and green
+          const mx = x + 4 + rn(k + 1) * (bw - 36), mw = 18 + rn(k + 2) * 40, nb = Math.max(2, Math.round(mw / (6 + rn(k + 6) * 7))), mf = ["#7f9658", "#8fa462", "#728b50"][Math.floor(rn(k + 8) * 3)];
           let top = `M${f1(mx)},${y + 3}`;
-          for (let j = 0; j < nb; j++) { const x0 = mx + mw * j / nb, x1 = mx + mw * (j + 1) / nb, up = 5 + rn(k + 9 + j) * 3; top += ` C${f1(x0)},${f1(y - up)} ${f1(x1)},${f1(y - up)} ${f1(x1)},${y + 1}`; }
+          for (let j = 0; j < nb; j++) { const x0 = mx + mw * j / nb, x1 = mx + mw * (j + 1) / nb, up = 2 + rn(k + 9 + j) * 7; top += ` C${f1(x0)},${f1(y - up)} ${f1(x1)},${f1(y - up)} ${f1(x1)},${y + 1}`; }
           const lip = ` C${f1(mx + mw * .8)},${y + 9} ${f1(mx + mw * .55)},${y + 6} ${f1(mx + mw * .4)},${y + 9} C${f1(mx + mw * .25)},${y + 11} ${f1(mx + mw * .1)},${y + 7} ${f1(mx)},${y + 3}Z`;
-          moss += `<path d="${top}${lip}" fill="#7f9658" stroke="#5f7742" stroke-width="1.1"/>` +
+          moss += `<path d="${top}${lip}" fill="${mf}" stroke="#5f7742" stroke-width="1.1"/>` +
             `<path d="M${f1(mx + 3)},${y + 4} C${f1(mx + mw * .4)},${y + 7} ${f1(mx + mw * .7)},${y + 6} ${f1(mx + mw - 3)},${y + 3}" fill="none" stroke="#627a44" stroke-width="2.4" stroke-linecap="round"/>`;
           for (let j = 1; j < nb; j += 2) { const bx = mx + mw * (j + .5) / nb; moss += `<path d="M${f1(bx - 3)},${y - 2} C${f1(bx - 1)},${y - 4} ${f1(bx + 1)},${y - 4} ${f1(bx + 3)},${y - 2}" fill="none" stroke="#a3b673" stroke-width="1.8" stroke-linecap="round"/>`; }
-          if (rn(k + 3) < .5) { const sx = mx + mw * (.3 + rn(k + 4) * .4); moss += `<path d="M${f1(sx)},${y + 8} C${f1(sx + 2)},${y + 13} ${f1(sx - 1)},${y + 17} ${f1(sx + 1)},${y + 21}" fill="none" stroke="#6f8a4c" stroke-width="2.2" stroke-linecap="round"/>`; }
+          // trailing strands under about half the cushions, of different lengths, some ending in a leaf or a curl
+          if (rn(k + 3) < .45) for (let q = 0; q < 1 + Math.floor(rn(k + 11) * 2); q++) {
+            const sx = mx + mw * (.15 + rn(k + 4 + q * 5) * .7), L = 8 + rn(k + 12 + q) * 16, ey = y + 6 + L, tip = rn(k + 13 + q);
+            moss += `<path d="M${f1(sx)},${y + 6} C${f1(sx + 2)},${f1(y + 6 + L * .35)} ${f1(sx - 2)},${f1(y + 6 + L * .7)} ${f1(sx + (tip < .66 && tip >= .33 ? 0 : 1))},${f1(ey)}" fill="none" stroke="#6f8a4c" stroke-width="2" stroke-linecap="round"/>` +
+              (tip < .33 ? `<path d="M${f1(sx + 1)},${f1(ey)} c3,1 5,-1 5,-4 c-3,-1 -5,1 -5,4Z" fill="#8fa462" stroke="#5f7742" stroke-width=".8"/>` : tip < .66 ? `<path d="M${f1(sx)},${f1(ey)} c0,3 4,3 4,0 c0,-2 -2,-2 -2,-.6" fill="none" stroke="#6f8a4c" stroke-width="1.6" stroke-linecap="round"/>` : "");
+          }
         }
         // moss creeping along a joint: a soft green strip in the mortar under a block
-        if (rn(k + 7) < .22 + (y / h) * .2) moss += `<path d="M${x + 6},${y + 31} C${x + bw * .3},${y + 34} ${x + bw * .6},${y + 33} ${x + bw - 10},${y + 31}" fill="none" stroke="#6f8a4c" stroke-width="3.2" stroke-linecap="round"/>`;
+        if (rn(k + 7) < .4 + (y / h) * .25) moss += `<path d="M${x + 6},${y + 31} C${x + bw * .3},${y + 34} ${x + bw * .6},${y + 33} ${x + bw - 10},${y + 31}" fill="none" stroke="#6f8a4c" stroke-width="4.6" stroke-linecap="round"/>`;
         if (rn(k + 5) < .3) moss += `<path d="M${x - 3},${y + 6} C${x - 1},${y + 14} ${x - 4},${y + 20} ${x - 2},${y + 28}" fill="none" stroke="#6f8a4c" stroke-width="3" stroke-linecap="round"/>`;
         x += bw; i++;
       }

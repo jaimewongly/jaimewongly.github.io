@@ -181,7 +181,7 @@ button { font: inherit; color: inherit; }
   background: radial-gradient(circle 3px at 50% 0, #fdf3e6 96%, transparent) 0 0 / 12px 6px repeat-x;
 }
 @keyframes card-in { from { transform: translateY(16px) scale(.94); opacity: 0; } }
-.win-mabel { width: 84px; height: 105px; margin: -4px auto 0; }
+.win-mabel { width: 88px; height: 88px; margin: 0 auto 4px; }
 .win-mabel svg { width: 100%; height: 100%; }
 .wincard .big { font-size: 30px; font-weight: 600; color: var(--title); line-height: 1.05; margin-top: 2px; }
 .wincard .sub { font-size: 15px; color: var(--soft); margin-top: 2px; }
@@ -263,7 +263,7 @@ body > .hf { padding-top: calc(14px + min(3px, env(safe-area-inset-top) * 100));
 /* any tablet: the win card a size up */
 @media (min-width: 700px) and (min-height: 700px) {
   .wincard { width: 330px; padding: 16px 20px 18px; }
-  .win-mabel { width: 100px; height: 125px; }
+  .win-mabel { width: 104px; height: 104px; }
   .wincard .big { font-size: 36px; }
   .wincard .sub { font-size: 17px; }
   .wtime { font-size: 28px; }

@@ -153,8 +153,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* the bubble's tail: an outlined corner pointing at Capy */
 .host .status::before { content: ""; position: absolute; left: -6.9px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--cream);
   border-left: 3px solid var(--line); border-bottom: 3px solid var(--line); transform: rotate(45deg); }
-.win-capy { width: 110px; height: 125px; margin: -96px auto 0; }
-.win-capy svg { display: block; width: 100%; height: 100%; overflow: visible; animation: bob 2.6s ease-in-out infinite; }
+.win-capy { width: 132px; height: 88px; margin: 0 auto 4px; }
+.win-capy svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @media (prefers-reduced-motion: reduce) { .host-capy svg, .win-capy svg { animation: none; } }
 .status.bad { color: var(--bad); }
 .status.good { color: var(--good); }

@@ -191,7 +191,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: 0 5px 0 #e3c4a8, 0 16px 36px rgba(90,70,54,.25); }
 .ribbon.show { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
 .r-art { display: flex; flex: none; }
-.r-art svg { width: 70px; height: 121px; }
+.r-art svg { width: 84px; height: 68px; }
 .r-text { flex: 1; min-width: 150px; }
 .r-title { font-size: 23px; font-weight: 600; color: var(--accent-deep); line-height: 1.1; }
 .r-sub { font-size: 15px; color: var(--ink-soft); }
@@ -293,7 +293,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   .ribbon { width: min(520px, calc(100% - 24px)); padding: 14px 16px; }
   .r-title { font-size: 28px; }
   .r-sub { font-size: 17px; }
-  .r-art svg { width: 84px; height: 145px; }
+  .r-art svg { width: 100px; height: 81px; }
   .sheet { font-size: 17px; }
 }
 /* iPad upright (2026-12-23, Jaime: the sky should fill most of the width): Size and Difficulty share one row,
