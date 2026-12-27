@@ -20,6 +20,10 @@ window.COZY_SEASON_SOUND = (function () {
   // "" = none (the default), "fire" = a cozy fireplace crackle, "musicbox" = a slow music-box lullaby; both sit well
   // under the bells. Not switched on yet: samples first (2026-12-27). o.winterBed overrides it, for the samples.
   const WINTER_BED = "";
+  // With the town's music in (Jaime, 2026-12-27: "the waves and wind and the birds are way too loud, and the music is
+  // too quiet"): the soft beds (summer's waves and warm air at WAVES of their first level, autumn's rustling leaves at BED and
+  // spring's songbird at BIRD, so they sit under the music; the bells (+3 dB) and frogs (+1 dB) and the wood chime stay the accents, a little over the music's peaks.
+  const BED = 0.35, WAVES = 0.25, BIRD = 0.5;
   function voice(c, out, o, offline) {
     const season = o.season, night = !!o.night;
     if (season === "spring" && (night || o.rain)) return null;
@@ -99,7 +103,7 @@ window.COZY_SEASON_SOUND = (function () {
           const x = i / (n - 1), a = Math.pow(Math.sin(Math.PI * (0.08 + x * 0.84)), 1.6), into = pan(p0 * (1 - 2 * x), far);
           for (let b = 0; b < 3; b++) {   // three little bells in the shake, a touch apart
             const tb = at + rnd() * 0.018, f = base * span(0.9, 1.25);
-            [[1, 1, 0.16], [1.48, 0.55, 0.11], [2.12, 0.3, 0.07]].forEach(([r, v, d]) => ping(tb, f * r, 0.03 * a * v, d * span(0.85, 1.3), into));
+            [[1, 1, 0.16], [1.48, 0.55, 0.11], [2.12, 0.3, 0.07]].forEach(([r, v, d]) => ping(tb, f * r, 0.042 * a * v, d * span(0.85, 1.3), into));
           }
           puff(at, 0.025, "highpass", 6500, 0.7, [[0.1, 0.03 * a], [1, 0.0001]], into);
           at += (i % 2 ? 0.105 : 0.2) * span(0.92, 1.08);
@@ -109,11 +113,11 @@ window.COZY_SEASON_SOUND = (function () {
       // leaves rustling in a gust: lots of tiny dry crackles under a soft swell of air
       const gust = (t) => {
         const d = span(1.6, 3.2), into = pan(span(-0.6, 0.6));
-        puff(t, d, "bandpass", 1300, 0.6, [[0.4, 0.04], [1, 0.0001]], into, [[0.45, 1900], [1, 1200]]);
+        puff(t, d, "bandpass", 1300, 0.6, [[0.4, 0.04 * BED], [1, 0.0001]], into, [[0.45, 1900], [1, 1200]]);
         const n = Math.floor(d * 34);
         for (let i = 0; i < n; i++) {
           const x = rnd(), a = Math.pow(Math.sin(Math.PI * x), 1.4) * span(0.4, 1);
-          puff(t + x * d, span(0.012, 0.035), "bandpass", span(2600, 6000), 1.4, [[0.15, 0.085 * a], [1, 0.0001]], into);
+          puff(t + x * d, span(0.012, 0.035), "bandpass", span(2600, 6000), 1.4, [[0.15, 0.085 * a * BED], [1, 0.0001]], into);
         }
       };
       every(span(1, 3), [5, 11], gust);
@@ -131,16 +135,16 @@ window.COZY_SEASON_SOUND = (function () {
       });
     } else if (season === "summer" && !night) {
       // a warm, low breeze, and soft waves lapping in, one after another
-      wash({ hp: 120, lp: 520, vol: 0.06, swell: 0.6, lf: 0.05, sweep: 120 });
+      wash({ hp: 120, lp: 520, vol: 0.06 * WAVES, swell: 0.6, lf: 0.05, sweep: 120 });
       ev.push({ next: c.currentTime + 0.4, gap: null, fn: (t) => {
         const d = span(5.5, 8.5), p = span(-0.3, 0.3), into = pan(p);
-        puff(t, d, "lowpass", 260, 0.7, [[0.38, 0.135], [0.6, 0.095], [1, 0.0001]], into, [[0.38, 1100], [1, 300]]);
-        puff(t + d * 0.3, d * 0.55, "highpass", 2600, 0.5, [[0.18, 0.025], [1, 0.0001]], into);   // the hiss of it on the sand
+        puff(t, d, "lowpass", 260, 0.7, [[0.38, 0.135 * WAVES], [0.6, 0.095 * WAVES], [1, 0.0001]], into, [[0.38, 1100], [1, 300]]);
+        puff(t + d * 0.3, d * 0.55, "highpass", 2600, 0.5, [[0.18, 0.025 * WAVES], [1, 0.0001]], into);   // the hiss of it on the sand
         return d * span(0.72, 0.85);
       } });
     } else if (season === "summer") {
       // a summer night: the faintest warm air, and a frog now and then (sometimes another answers)
-      wash({ hp: 120, lp: 420, vol: 0.025, swell: 0.5, lf: 0.04, sweep: 60 });
+      wash({ hp: 120, lp: 420, vol: 0.025 * BED, swell: 0.5, lf: 0.04, sweep: 60 });
       const croak = (t, f, p) => {
         const into = pan(p), bp = F("bandpass", f * 4.5, 2.2), lp = F("lowpass", 1600, 0.5), g = G(0), os = c.createOscillator();
         os.type = "sawtooth"; os.frequency.setValueAtTime(f, t); os.frequency.linearRampToValueAtTime(f * 0.86, t + 0.36);
@@ -148,7 +152,7 @@ window.COZY_SEASON_SOUND = (function () {
         g.gain.setValueAtTime(0, t);
         let at = t;
         [0.09, 0.13].forEach((len, j) => {   // rib-bit: two pulsed syllables (0.71: 5 dB over the first take, Jaime: "even louder")
-          for (let x = 0; x < len; x += 0.024) { g.gain.setValueAtTime(0, at + x); g.gain.linearRampToValueAtTime(0.71 * (j ? 0.85 : 1), at + x + 0.006); g.gain.linearRampToValueAtTime(0, at + x + 0.02); }
+          for (let x = 0; x < len; x += 0.024) { g.gain.setValueAtTime(0, at + x); g.gain.linearRampToValueAtTime(0.8 * (j ? 0.85 : 1), at + x + 0.006); g.gain.linearRampToValueAtTime(0, at + x + 0.02); }
           at += len + 0.07;
         });
         os.start(t); os.stop(at + 0.05);
@@ -164,12 +168,12 @@ window.COZY_SEASON_SOUND = (function () {
         for (let i = 0; i < n; i++) {
           const os = c.createOscillator(), g = c.createGain(), at = t + i * 0.068, f = f0 * (1 + ((i % 3) - 1) * 0.09) * (1 + i * 0.012);
           os.frequency.setValueAtTime(f, at); os.frequency.exponentialRampToValueAtTime(f * (i % 2 ? 0.88 : 1.16), at + 0.05);
-          g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.08, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.06);
+          g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.08 * BIRD, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.06);
           os.connect(g).connect(into); os.start(at); os.stop(at + 0.08);
         }
         const at = t + n * 0.068 + 0.05, os = c.createOscillator(), g = c.createGain();
         os.frequency.setValueAtTime(f0 * 0.9, at); os.frequency.exponentialRampToValueAtTime(f0 * 1.45, at + 0.2);
-        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.07, at + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
+        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.07 * BIRD, at + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
         os.connect(g).connect(into); os.start(at); os.stop(at + 0.28);
       });
     } else return null;

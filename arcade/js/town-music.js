@@ -9,16 +9,20 @@
  * soft string pad), every song opens on the same little town call (the 3rd, 5th, 6th and 5th of its key: "mi sol la
  * sol"; slow and held in the night tunes), and every song comes home once through the same warm borrowed minor chord
  * (IV, then iv, then home). Each is its own melody, key, metre and band:
- *   spring  D major, 3/4: day a flute over rippling harp (birds now and then); night a harp lullaby over felt piano
- *   summer  G major, 4/4, lightly swung: day a flute over a picked ukulele and a shaker; night a felt piano over guitar
+ *   spring  D major, 3/4: day a piano over running harp, the flute taking a verse (birds now and then); night a harp
+ *           over rolling felt piano
+ *   summer  G major, 4/4, swung: day a guitar over a picked ukulele and a shaker; night a felt piano over guitar
  *   autumn  A minor and C, 3/4: day a piano over guitar, the flute taking a verse; night a soft piano over harp
- *   winter  F major, 4/4: day a celesta over pizzicato; night a felt piano, four notes a bar. The winter band plays
+ *   winter  F major, 4/4: day a celesta over pizzicato; night a felt piano over a soft arpeggio. The winter band plays
  *           with its top rolled off and plenty of rests, below the sleigh bells' ring, so the bells always come through.
- * Each loop runs about 1.5-2 minutes and loops with no seam.
+ * Autumn's energy is the model (Jaime, 2026-12-27: autumn "the strongest by far... how lively it is"; the others were
+ * too slow): the days run at 104-116 beats a minute, the nights 74-82, gentler and with fewer notes but never sleepy.
+ * Each loop runs about 1.5 minutes and loops with no seam.
  *
- * Levels: the house music level (ROOM_MUSIC.engine.LEVEL, the rooms' tunes, measured against Snug Lunch's), a touch
- * under the rooms', and the night tunes softer again, so the season accents (season-sound.js), the bed's birds and the
- * spring rain sit clearly on top. It starts with the rest of the town's sound (at once where sound may play by itself,
+ * Levels (Jaime, 2026-12-27: the museum's music is the reference): the music is the main layer, at the museum music's
+ * loudness by day (measured ear-weighted, 100 ms windows: about -47 on average, like the museum hall) and 2 dB under
+ * at night; the sleigh bells and frogs peak 2-5 dB over the music's peaks, and the beds (breeze, birds, waves, leaves,
+ * the spring rain) sit 7-15 dB under it. It starts with the rest of the town's sound (at once where sound may play by itself,
  * otherwise on the first touch, click or key), fades in over 2.5 s, follows the town's sound switch (cozy.town.sound),
  * fades out while the page is hidden and as the page goes (a room, the museum, a game: no doubling with their music),
  * and crossfades over 4 s when the time of day changes (TOWN_MUSIC.scene(season, time), or a "town-time" event with
@@ -31,20 +35,20 @@ window.TOWN_MUSIC = (function () {
   // ---------- the tunes ----------
   const TUNES = {
     "spring-day": {
-      bpm: 96, meter: 3, level: 1.5, echo: [1.6, 0.22], accLo: 50, pattern: "harp3",
-      inst: { lead: "flute", alt: "harp", acc: "harp", bass: "bass", pad: "strings" }, mix: { acc: 0.42, bass: 0.55, pad: 0.75 },
+      bpm: 112, meter: 3, level: 6.05, echo: [1.4, 0.2], accLo: 50, pattern: "box3",
+      inst: { lead: "piano", alt: "flute", acc: "harp", bass: "bass", pad: "strings" }, mix: { acc: 0.45, bass: 0.6, pad: 0.7 },
       sections: {
         A: { chords: "D Bm G A D F#m G,A D",
-          tune: "F#5:1 A5:0.5 B5:0.5 A5:1 | F#5:2 D5:1 | E5:1 G5:1 B5:1 | A5:2 r:1 | F#5:1 A5:0.5 B5:0.5 D6:1 | C#6:1.5 B5:0.5 A5:1 | B5:1 A5:0.5 G5:0.5 E5:1 | D5:3" },
+          tune: "F#5:1 A5:0.5 B5:0.5 A5:1 | F#5:1 E5:0.5 F#5:0.5 D5:1 | E5:1 G5:1 B5:1 | A5:1 r:0.5 A5:0.5 B5:0.5 C#6:0.5 | F#5:1 A5:0.5 B5:0.5 D6:1 | C#6:1.5 B5:0.5 A5:1 | B5:1 A5:0.5 G5:0.5 E5:1 | D5:1 r:0.5 A4:0.5 D5:0.5 E5:0.5" },
         A2: { chords: "D Bm G A Bm F#m G,Gm D",
-          tune: "F#5:1 A5:0.5 B5:0.5 A5:1 | F#5:2 D5:1 | E5:1 G5:1 B5:1 | A5:2 r:1 | D6:1.5 C#6:0.5 B5:1 | A5:1 F#5:1 C#6:1 | B5:1 D6:1 Bb5:1 | A5:3" },
+          tune: "F#5:1 A5:0.5 B5:0.5 A5:1 | F#5:1 E5:0.5 F#5:0.5 D5:1 | E5:1 G5:1 B5:1 | A5:1 r:0.5 A5:0.5 B5:0.5 C#6:0.5 | D6:1.5 C#6:0.5 B5:1 | A5:1 F#5:1 C#6:1 | B5:1 D6:1 Bb5:1 | A5:3" },
         B: { chords: "G A F#m Bm Em7 A7 D A7",
-          tune: "G5:1.5 B5:0.5 D6:1 | C#6:2 A5:1 | A5:1 C#6:0.5 A5:0.5 F#5:1 | B5:2 r:1 | G5:1 B5:0.5 A5:0.5 G5:1 | E5:1 G5:1 C#6:1 | D6:1.5 A5:0.5 F#5:1 | E5:2 r:1" },
+          tune: "G5:1.5 B5:0.5 D6:1 | C#6:1 B5:0.5 C#6:0.5 A5:1 | A5:1 C#6:0.5 A5:0.5 F#5:1 | B5:1 F#5:0.5 D5:0.5 B4:1 | G5:1 B5:0.5 A5:0.5 G5:1 | E5:1 G5:1 C#6:1 | D6:1.5 A5:0.5 F#5:1 | E5:1 C#5:0.5 E5:0.5 A5:1" },
       },
       form: [{ s: "A" }, { s: "A2", birds: true }, { s: "B", pad: true, birds: true }, { s: "A", lead: "alt" }, { s: "B", birds: true, bass: false }, { s: "A2", pad: true }],
     },
     "spring-night": {
-      bpm: 66, meter: 3, level: 1.5, echo: [1.9, 0.26], accLo: 50, pattern: "lull3",
+      bpm: 82, meter: 3, level: 3.68, echo: [1.8, 0.24], accLo: 50, pattern: "harp3",
       inst: { lead: "harp", alt: "felt", acc: "felt", bass: "felt", pad: "strings" }, mix: { acc: 0.36, bass: 0.5, pad: 0.7 },
       sections: {
         A: { chords: "D G Bm A D G G,Gm D",
@@ -55,20 +59,20 @@ window.TOWN_MUSIC = (function () {
       form: [{ s: "A" }, { s: "B", pad: true }, { s: "A", pad: true, lead: "alt", oct: -1 }, { s: "B", bass: false }],
     },
     "summer-day": {
-      bpm: 100, meter: 4, swing: 0.58, level: 2.28, echo: [1.4, 0.18], accLo: 43, pattern: "pick4",
-      inst: { lead: "flute", alt: "felt", acc: "uke", bass: "bass", pad: "strings" }, mix: { acc: 0.4, bass: 0.5, pad: 0.7, perc: 0.7 },
+      bpm: 116, meter: 4, swing: 0.6, level: 9.84, echo: [1.3, 0.16], accLo: 43, pattern: "pick4",
+      inst: { lead: "guitar", alt: "flute", acc: "uke", bass: "bass", pad: "strings" }, mix: { acc: 0.4, bass: 0.5, pad: 0.7, perc: 0.7 },
       sections: {
         A: { chords: "G Em C D G Bm C,Cm G",
-          tune: "B4:1 D5:0.5 E5:0.5 D5:2 | r:0.5 E5:0.5 G5:1 B4:2 | C5:1 E5:1 G5:1.5 E5:0.5 | F#5:3 r:1 | B4:1 D5:0.5 E5:0.5 G5:2 | F#5:1.5 D5:0.5 B4:2 | E5:1 C5:1 Eb5:1 D5:1 | B4:3 r:1" },
+          tune: "B4:1 D5:0.5 E5:0.5 D5:1 B4:0.5 D5:0.5 | r:0.5 E5:0.5 G5:1 B4:2 | C5:1 E5:1 G5:1.5 E5:0.5 | F#5:1.5 E5:0.5 D5:1 A4:1 | B4:1 D5:0.5 E5:0.5 G5:2 | F#5:1.5 D5:0.5 B4:2 | E5:1 C5:1 Eb5:1 D5:1 | B4:1 G4:0.5 A4:0.5 B4:0.5 D5:0.5 r:1" },
         A2: { chords: "G Em C D Em Am7 D7 G",
-          tune: "B4:1 D5:0.5 E5:0.5 D5:2 | r:0.5 E5:0.5 G5:1 B4:2 | C5:1 E5:1 G5:1.5 E5:0.5 | F#5:3 r:1 | G5:1 B5:0.5 A5:0.5 G5:2 | E5:1 C5:1 E5:1 G5:1 | F#5:1.5 E5:0.5 D5:1 C5:1 | B4:2 G4:2" },
+          tune: "B4:1 D5:0.5 E5:0.5 D5:1 B4:0.5 D5:0.5 | r:0.5 E5:0.5 G5:1 B4:2 | C5:1 E5:1 G5:1.5 E5:0.5 | F#5:1.5 E5:0.5 D5:1 A4:1 | G5:1 B5:0.5 A5:0.5 G5:2 | E5:1 C5:1 E5:1 G5:1 | F#5:1.5 E5:0.5 D5:1 C5:1 | B4:1 D5:0.5 B4:0.5 G4:2" },
         B: { chords: "C D Bm Em Am7 D G D7",
-          tune: "E5:0.5 G5:0.5 C6:1 B5:1 G5:1 | A5:2 F#5:1 D5:1 | D5:0.5 F#5:0.5 B5:1 A5:1 F#5:1 | G5:3 r:1 | E5:1 G5:1 A5:1 C6:1 | B5:1.5 A5:0.5 F#5:2 | G5:1 D5:1 B4:1 D5:1 | C5:2 A4:1 r:1" },
+          tune: "E5:0.5 G5:0.5 C6:1 B5:1 G5:1 | A5:2 F#5:1 D5:1 | D5:0.5 F#5:0.5 B5:1 A5:1 F#5:1 | G5:1.5 F#5:0.5 E5:1 B4:1 | E5:1 G5:1 A5:1 C6:1 | B5:1.5 A5:0.5 F#5:2 | G5:1 D5:1 B4:1 D5:1 | C5:1 A4:0.5 F#4:0.5 A4:1 r:1" },
       },
-      form: [{ s: "A" }, { s: "A2", shaker: true }, { s: "B", shaker: true }, { s: "A", lead: "alt" }, { s: "B", pad: true }, { s: "A2", shaker: true }],
+      form: [{ s: "A", shaker: true }, { s: "A2", shaker: true }, { s: "B", shaker: true }, { s: "A", lead: "alt" }, { s: "B", pad: true, shaker: true }, { s: "A2", shaker: true }],
     },
     "summer-night": {
-      bpm: 64, meter: 4, level: 2.64, echo: [1.9, 0.26], accLo: 43, pattern: "arp4",
+      bpm: 80, meter: 4, level: 6.05, echo: [1.8, 0.24], accLo: 43, pattern: "arp4",
       inst: { lead: "felt", alt: "harp", acc: "guitar", bass: "bass", pad: "strings" }, mix: { acc: 0.34, bass: 0.5, pad: 0.7 },
       sections: {
         A: { chords: "G Cmaj7 Em D G C C,Cm G",
@@ -79,7 +83,7 @@ window.TOWN_MUSIC = (function () {
       form: [{ s: "A" }, { s: "B", pad: true }, { s: "A", pad: true, lead: "alt" }, { s: "B", bass: false }],
     },
     "autumn-day": {
-      bpm: 84, meter: 3, level: 3.41, echo: [1.6, 0.22], accLo: 45, pattern: "harp3",
+      bpm: 84, meter: 3, level: 8.28, echo: [1.6, 0.22], accLo: 45, pattern: "harp3",
       inst: { lead: "piano", alt: "flute", acc: "guitar", bass: "bass", pad: "strings" }, mix: { acc: 0.45, bass: 0.55, pad: 0.75 },
       sections: {
         A: { chords: "Am F C G Am Dm7 F,Fm C",
@@ -92,7 +96,7 @@ window.TOWN_MUSIC = (function () {
       form: [{ s: "A" }, { s: "A2" }, { s: "B", pad: true }, { s: "A", lead: "alt" }, { s: "B", pad: true, bass: false }, { s: "A2" }],
     },
     "autumn-night": {
-      bpm: 60, meter: 3, level: 2.12, echo: [1.9, 0.26], accLo: 45, pattern: "lull3",
+      bpm: 60, meter: 3, level: 5.2, echo: [1.9, 0.26], accLo: 45, pattern: "lull3",
       inst: { lead: "piano", alt: "harp", acc: "harp", bass: "bass", pad: "strings" }, mix: { acc: 0.36, bass: 0.5, pad: 0.7 },
       sections: {
         A: { chords: "Am Fmaj7 C G Am F F,Fm C",
@@ -103,20 +107,20 @@ window.TOWN_MUSIC = (function () {
       form: [{ s: "A" }, { s: "B", pad: true }, { s: "A", pad: true, lead: "alt" }, { s: "B", bass: false }],
     },
     "winter-day": {
-      bpm: 84, meter: 4, level: 2.55, warm: 3000, echo: [1.6, 0.2], accLo: 41, pattern: "pizz4",
-      inst: { lead: "celesta", alt: "felt", acc: "pizz", bass: "bass", pad: "strings" }, mix: { acc: 0.42, bass: 0.5, pad: 0.65 },
+      bpm: 104, meter: 4, level: 6.7, warm: 3000, echo: [1.5, 0.2], accLo: 41, pattern: "pizz4",
+      inst: { lead: "celesta", alt: "piano", acc: "pizz", bass: "bass", pad: "strings" }, mix: { acc: 0.42, bass: 0.5, pad: 0.65 },
       sections: {
         A: { chords: "F Dm Bb C F Am Bb,Bbm F",
-          tune: "A4:1 C5:0.5 D5:0.5 C5:2 | A4:1.5 F4:0.5 D4:2 | D5:1 F5:1 Bb4:2 | C5:2 G4:1 r:1 | A4:1 C5:0.5 D5:0.5 F5:2 | E5:1.5 C5:0.5 A4:2 | D5:1 Bb4:1 Db5:2 | C5:3 r:1" },
+          tune: "A4:1 C5:0.5 D5:0.5 C5:2 | A4:1.5 F4:0.5 D4:1 F4:1 | D5:1 F5:1 Bb4:2 | C5:1 E5:0.5 C5:0.5 G4:1 r:1 | A4:1 C5:0.5 D5:0.5 F5:2 | E5:1.5 C5:0.5 A4:2 | D5:1 Bb4:1 Db5:2 | C5:1 A4:0.5 C5:0.5 F5:1 r:1" },
         A2: { chords: "F Dm Bb C Dm Gm7 C7 F",
-          tune: "A4:1 C5:0.5 D5:0.5 C5:2 | A4:1.5 F4:0.5 D4:2 | D5:1 F5:1 Bb4:2 | C5:2 G4:1 r:1 | F5:1 A5:1 D5:2 | Bb4:1.5 D5:0.5 F5:2 | E5:1 G5:1 Bb4:1 C5:1 | A4:3 r:1" },
+          tune: "A4:1 C5:0.5 D5:0.5 C5:2 | A4:1.5 F4:0.5 D4:1 F4:1 | D5:1 F5:1 Bb4:2 | C5:1 E5:0.5 C5:0.5 G4:1 r:1 | F5:1 A5:1 D5:2 | Bb4:1.5 D5:0.5 F5:2 | E5:1 G5:1 Bb4:1 C5:1 | A4:1 C5:0.5 A4:0.5 F4:1 r:1" },
         B: { chords: "Bb C Am Dm Gm7 C F C7",
-          tune: "F5:1 D5:1 Bb4:1 D5:1 | E5:2 C5:1 r:1 | C5:1 E5:1 A5:2 | F5:3 r:1 | Bb4:1 D5:1 F5:1 G5:1 | E5:2 C5:2 | A4:1 C5:1 F5:2 | G5:2 E5:1 r:1" },
+          tune: "F5:1 D5:1 Bb4:1 D5:1 | E5:2 C5:1 r:1 | C5:1 E5:1 A5:2 | F5:1.5 E5:0.5 D5:1 A4:1 | Bb4:1 D5:1 F5:1 G5:1 | E5:2 C5:2 | A4:1 C5:1 F5:2 | G5:2 E5:1 r:1" },
       },
       form: [{ s: "A" }, { s: "A2", pad: true }, { s: "B" }, { s: "A", lead: "alt" }, { s: "B", pad: true }],
     },
     "winter-night": {
-      bpm: 56, meter: 4, level: 1.7, warm: 2600, echo: [2, 0.26], accLo: 41, pattern: "lull4",
+      bpm: 74, meter: 4, level: 5.13, warm: 2600, echo: [1.9, 0.24], accLo: 41, pattern: "arp4",
       inst: { lead: "felt", alt: "celesta", acc: "felt", bass: "bass", pad: "strings" }, mix: { acc: 0.4, bass: 0.5, pad: 0.65 },
       sections: {
         A: { chords: "F Bb Dm C F Bb Bb,Bbm F",
