@@ -250,7 +250,7 @@
     const stop = () => { if (mo) mo.disconnect(); removeEventListener("resize", again); };
     if (o.slot) el.querySelector(".rm-say-pill").addEventListener("click", (e) => { e.stopPropagation(); hush(); openPicker(o.slot); });
     el.addEventListener("click", (e) => { if (e.target === el || e.target.classList.contains("rm-say-t")) hush(); });
-    talking = { el, anchor, stop, timer: setTimeout(hush, o.stay || 2600 + line.length * 70) };
+    talking = { el, anchor, stop, timer: setTimeout(hush, o.stay === true ? 8000 + line.length * 70 : (o.stay || 2600 + line.length * 70)) };
   }
   R.say = (anchor, lines, o) => say(anchor, lines, o);
 
