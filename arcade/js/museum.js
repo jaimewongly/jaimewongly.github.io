@@ -149,14 +149,16 @@
   const M = window.MUSEUM_MUSIC;
   const soundOn = () => !M || M.isOn();
   let ac = null;
-  function blip(kind, quiet) {
+  // going: a sound in a show a tap already started (the Dinosaur Hall's bones), so it may play once that tap's moment
+  // has passed, as long as the sound is already awake
+  function blip(kind, quiet, going) {
     if (!quiet) buzz("light");
     if (!soundOn()) return;
     try {
-      if (navigator.userActivation && !navigator.userActivation.isActive) return;   // sound only ever follows a real tap
+      if (navigator.userActivation && !navigator.userActivation.isActive && !(going && ac && ac.state === "running")) return;   // sound only ever follows a real tap
       ac = (M && M.ctx()) || ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
       const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "sine";
-      const [f0, f1, vol, len] = { ding: [1760, 1740, .06, .7], swish: [760, 240, .035, .3], scurry: [320, 560, .03, .14], gull: [1250, 820, .03, .22], creak: [150, 240, .05, .4], pop: [520, 980, .05, .09], tap: [420, 330, .05, .07], sip: [520, 700, .035, .2], drop: [640, 300, .07, .24], nib: [900, 1350, .04, .11], tick: [300, 260, .035, .05], gig: [820, 1180, .045, .1], munch: [260, 170, .045, .1], puff: [230, 140, .06, .45], shake: [320, 190, .05, .26], rain: [1500, 1000, .028, .6] }[kind] || [640, 300, .05, .2];
+      const [f0, f1, vol, len] = { ding: [1760, 1740, .06, .7], swish: [760, 240, .035, .3], scurry: [320, 560, .03, .14], gull: [1250, 820, .03, .22], creak: [150, 240, .05, .4], pop: [520, 980, .05, .09], tap: [420, 330, .05, .07], clack: [700, 300, .05, .06], chime: [1320, 1316, .1, .9], chime2: [1760, 1756, .08, 1], sip: [520, 700, .035, .2], drop: [640, 300, .07, .24], nib: [900, 1350, .04, .11], tick: [300, 260, .035, .05], gig: [820, 1180, .045, .1], munch: [260, 170, .045, .1], puff: [230, 140, .06, .45], shake: [320, 190, .05, .26], rain: [1500, 1000, .028, .6] }[kind] || [640, 300, .05, .2];
       o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * .7); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len);
       o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .7);
     } catch (e) { /* no sound, no matter */ }
@@ -277,10 +279,91 @@
   // With nothing dug up yet, a welcome in the T. rex's sky points to Hoodoo Digs.
   const MD = window.MUSEUM_DINO;
   let dino = null;   // { sections, onScroll }
-  function stopDino() { if (dino) { removeEventListener("scroll", dino.onScroll); removeEventListener("resize", dino.onScroll); dino = null; } const m = $("mu-more"); if (m) m.hidden = true; }
+  function stopDino() { stopDrop(); if (dino) { removeEventListener("scroll", dino.onScroll); removeEventListener("resize", dino.onScroll); dino = null; } const m = $("mu-more"); if (m) m.hidden = true; }
+
+  // ---------- new bones drop into place (2026-12-27) ----------
+  // Pieces dug up since the last visit wait as ghosts, then drop onto their skeleton one by one: a clack, a light buzz
+  // and a little sparkle each. When one finishes a dinosaur, it settles with a burst of sparkles, its plate gets the
+  // star, and a short chime plays. The hall scrolls to each dinosaur in turn. A tap anywhere skips to the end; with
+  // reduced motion the bones fade in. Which pieces the hall has shown lives in cozy.museum.dino { shown: [ids] }, so
+  // each drops only once. No Hoodoo Digs save: no show.
+  let drop = null;   // { t: [timeouts], skip }
+  function stopDrop() { if (!drop) return; drop.t.forEach(clearTimeout); removeEventListener("pointerdown", drop.skip, true); removeEventListener("keydown", drop.skip, true); const k = $("mu-skip"); if (k) k.remove(); drop = null; }
+  const shownSave = () => { const v = store("cozy.museum.dino"); return v && Array.isArray(v.shown) ? v : { shown: [] }; };
+  function newBones() {
+    try { if (!window.FOSSIL_FINDS || localStorage.getItem("hoodoodigs.v1") == null) return []; } catch (e) { return []; }
+    const seen = new Set(shownSave().shown), out = [];
+    D.dinos().forEach((st) => st.pieces.forEach((p) => { if (p.found && !seen.has(p.id)) out.push(p.id); }));
+    return out;
+  }
+  function markShown(ids) { const v = shownSave(); ids.forEach((id) => { if (v.shown.indexOf(id) < 0) v.shown.push(id); }); store("cozy.museum.dino", v); }
+  function startDrop(sc, c, queue) {
+    const sets = D.dinos(), order = sets.filter((st) => st.pieces.some((p) => queue.indexOf(p.id) >= 0));
+    const still = calm(), T = (fn, ms) => { drop.t.push(setTimeout(fn, ms)); };
+    drop = { t: [], skip: null };
+    const finish = () => { const left = queue.slice(); stopDrop(); markShown(left); redraw(sc, c, []); };
+    drop.skip = (e) => { if (e.type === "keydown" && e.key !== "Escape" && e.key !== " " && e.key !== "Enter") return; e.preventDefault(); e.stopPropagation(); finish(); };
+    addEventListener("pointerdown", drop.skip, true); addEventListener("keydown", drop.skip, true);
+    const k = document.createElement("div"); k.id = "mu-skip"; k.className = "mu-skip"; k.textContent = "New bones! Tap to skip"; document.body.appendChild(k);
+    k.style.top = ($("mu-chips").getBoundingClientRect().bottom + 10) + "px";   // under the floor guide, clear of the hall's own buttons
+    let i = 0;
+    const nextSet = () => {
+      if (i >= order.length) { stopDrop(); return; }
+      const st = order[i++], mine = st.pieces.filter((p) => queue.indexOf(p.id) >= 0).map((p) => p.id);
+      const btn = sc.querySelector(`[data-dino="${st.id}"]`);
+      if (btn) { const b = btn.getBoundingClientRect(), bar = $("mu-chips").getBoundingClientRect().bottom, room = innerHeight - bar;
+        window.scrollTo({ top: Math.max(0, scrollY + b.top - bar - Math.max(8, (room - b.height) / 2)), behavior: still ? "auto" : "smooth" }); }
+      let at = still ? 300 : 750, got = st.got - mine.length;
+      mine.forEach((pid) => {
+        T(() => { const g = sc.querySelector(`.md-drop[data-p="${pid}"]`); if (!g) return; g.classList.add("go");
+          T(() => { blip("clack", true, true); buzz("light"); twinkle(g, 1); plateCount(sc, st, ++got); }, still ? 120 : 430); }, at);
+        at += still ? 420 : 640;
+      });
+      T(() => {   // this dinosaur's new bones are all down: draw it for real (its plate counts them), then on to the next
+        queue = queue.filter((id) => mine.indexOf(id) < 0); markShown(mine); redraw(sc, c, queue);
+        if (st.complete) {
+          const sk = sc.querySelector(`.md-sk[data-set="${st.id}"]`); if (sk && !still) sk.classList.add("settle");
+          burst(sc, st.id); blip("chime", true, true); T(() => blip("chime2", true, true), 220); buzz("success");
+          T(nextSet, still ? 900 : 1800);
+        } else T(nextSet, still ? 400 : 700);
+      }, at + (still ? 200 : 420));
+    };
+    T(nextSet, still ? 200 : 500);
+  }
+  // the plate under a dinosaur counts each bone as it lands
+  function plateCount(sc, st, n) {
+    sc.querySelectorAll("svg.mu-bg text").forEach((t) => { if (t.textContent.indexOf(st.name + " · ") === 0) t.textContent = `${st.name} · ${n} of ${st.of}`; });
+  }
+  function redraw(sc, c, hold) {
+    const r = MD.room({ sets: D.dinos(), list, hold }), keep = scrollY;
+    const svg = sc.querySelector("svg.mu-bg"); if (!svg) return;
+    const tmp = document.createElement("div"); tmp.innerHTML = r.svg + r.over;
+    sc.querySelectorAll(".mu-dino, .mu-fd, .mu-dome, .mu-cousins").forEach((el) => el.remove());
+    svg.replaceWith(tmp.firstElementChild); while (tmp.firstChild) sc.appendChild(tmp.firstChild);
+    if (scrollY !== keep) window.scrollTo(0, keep);
+  }
+  // a flat four-point sparkle popping over a fresh bone (in its own drawing's space)
+  const SPARK = "M0,-5 Q.6,-.6 5,0 Q.6,.6 0,5 Q-.6,.6 -5,0 Q-.6,-.6 0,-5 Z";
+  function twinkle(g, n) {
+    try { const b = g.getBBox(), host = g.ownerSVGElement, ns = "http://www.w3.org/2000/svg";
+      for (let j = 0; j < n; j++) { const p = document.createElementNS(ns, "path"); p.setAttribute("d", SPARK); p.setAttribute("class", "md-tw");
+        p.setAttribute("transform", `translate(${(b.x + b.width * (.7 - j * .4)).toFixed(1)} ${(b.y + 2).toFixed(1)}) scale(2.4)`); p.setAttribute("fill", "#ffffff"); p.setAttribute("stroke", "#9a7430"); p.setAttribute("stroke-width", ".5");
+        host.appendChild(p); setTimeout(() => p.remove(), 900); } } catch (e) { /* no sparkle, no matter */ }
+  }
+  // a finished dinosaur: sparkles all round it, and one by its plate's new star
+  function burst(sc, id) {
+    const svg = sc.querySelector("svg.mu-bg"), sp = MD.SPOT[id]; if (!svg || !sp) return;
+    const [x, w, feet, p0, p1] = sp, top = feet - 126 * w / 240, ns = "http://www.w3.org/2000/svg", g = document.createElementNS(ns, "g");
+    const pts = [[.12, .55], [.3, .15], [.55, .05], [.8, .2], [.92, .6], [.45, .45]].map(([fx, fy]) => [x + w * fx, top + (feet - top) * fy]);
+    pts.push([(p0 + p1) / 2 + 62, feet + 4]);
+    g.innerHTML = pts.map(([px, py], j) => `<path class="md-tw md-tw-big" style="animation-delay:${j * 90}ms" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${j === pts.length - 1 ? 1.8 : 2.2})" d="${SPARK}" fill="#fffdf6" stroke="#b08a3c" stroke-width=".5"/>`).join("");
+    svg.appendChild(g); setTimeout(() => g.remove(), 2000);
+  }
+
   function drawDinoHall(sc, c) {
     stopDino(); tried("dinohall", "visit");
-    const r = MD.room({ sets: D.dinos(), list });
+    const queue = c.got ? newBones() : [];
+    const r = MD.room({ sets: D.dinos(), list, hold: queue });
     sc.style.removeProperty("--ar");
     const wl = MD.WELCOME, pc = (v, of) => (100 * v / of).toFixed(2) + "%";
     sc.innerHTML = r.svg + r.over + (c.got ? "" : `<div class="mu-welcome" style="left:${pc(wl.x, r.W)};top:${pc(wl.y, r.H)};width:${pc(wl.w, r.W)}">
@@ -290,13 +373,15 @@
     $("mu-chips").innerHTML = r.sections.map((q, i) => `<button type="button" class="mu-chip${i ? "" : " on"}" data-sec="${i}">${esc(q.name)}</button>`).join("");
     dino = { sections: r.sections, onScroll: () => dinoScroll() };
     addEventListener("scroll", dino.onScroll, { passive: true }); addEventListener("resize", dino.onScroll);
-    const more = $("mu-more"); more.hidden = isTried("dinohall", "scroll");
+    const more = $("mu-more"); more.hidden = isTried("dinohall", "scroll") || queue.length > 0;
     dinoScroll();
+    if (queue.length) startDrop(sc, c, queue);
   }
   function dinoScroll() {
     if (!dino) return;
     const chips = $("mu-chips"); chips.style.top = document.querySelector(".mu-top").offsetHeight + "px";
     if (window.scrollY > 30 && !isTried("dinohall", "scroll")) { tried("dinohall", "scroll"); $("mu-more").hidden = true; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 120) $("mu-more").hidden = true;   // nothing more below: no pill
     const b = $("mu-scene").getBoundingClientRect(), k = b.width / MD.W, line = chips.getBoundingClientRect().bottom + 40;
     let on = 0; dino.sections.forEach((q, i) => { if (b.top + q.y * k <= line) on = i; });
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) on = dino.sections.length - 1;   // the very end: the last chip

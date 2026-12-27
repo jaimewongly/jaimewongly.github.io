@@ -36,12 +36,15 @@
   const pct = (v, of) => (100 * v / of).toFixed(3) + "%";
 
   // a skeleton as a nested picture: x, y its box's top left, w its width (the drawing is 240 x 130)
-  function skel(setId, ids, x, y, w) {
-    const A = window.FOSSIL_ART; let s = "";
-    try { s = A ? A.skeleton(setId, ids) : ""; } catch (e) { s = ""; }
-    return s.replace(/^<svg /, `<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(w * 130 / 240).toFixed(1)}" `);
+  // drops: pieces held back for the arrival animation (drawn as ghosts in the skeleton, plus a hidden solid copy each,
+  // class md-drop, that js/museum.js drops into place one by one)
+  function skel(setId, ids, x, y, w, drops) {
+    const A = window.FOSSIL_ART; let s = "", d = "";
+    try { s = A ? A.skeleton(setId, ids) : ""; d = (drops || []).map((pid) => `<g class="md-drop" data-p="${pid}">${A.piece(pid)}</g>`).join(""); } catch (e) { s = ""; d = ""; }
+    const box = `x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(w * 130 / 240).toFixed(1)}"`;
+    return `<g class="md-sk" data-set="${setId}">${s.replace(/^<svg /, `<svg ${box} `)}${d ? `<svg ${box} viewBox="0 0 240 130" overflow="visible">${d}</svg>` : ""}</g>`;
   }
-  const feetTop = (set) => { const [, w, feet] = SPOT[set]; return feet - 126 * w / 240; };
+  const feetTop = (set) => { const [, w, feet] = SPOT[set]; return feet - 129 * w / 240; };   // the toes stand on the plinth, clear of its plate
   // a linen alcove with a faded badlands view behind a dinosaur
   function alcove(x0, x1, y0, y1, hoods) {
     const GL = window.MUSEUM_GLOW, id = GL.uid("al"), d = `M${x0},${y1} V${y0 + 8} Q${x0},${y0} ${x0 + 8},${y0} H${x1 - 8} Q${x1},${y0} ${x1},${y0 + 8} V${y1} Z`;
@@ -80,9 +83,11 @@
     const GL = window.MUSEUM_GLOW; if (!GL) return { svg: `<svg class="mu-bg" viewBox="0 0 ${W} 200"></svg>`, over: "", H: 200, W, sections: SEC };
     const { S, T, INK, SOFT, CREAM, WOOD, BRASS, STONE, r1 } = GL;
     const sets = {}; (o.sets || []).forEach((s) => { sets[s.id] = s; });
-    const ids = (id) => (sets[id] ? sets[id].pieces.filter((p) => p.found).map((p) => p.id) : []);
-    const plinth = (id) => { const s = sets[id] || { name: id, got: 0, of: 0 }, p = SPOT[id]; return GL.plinthL(p[3], p[4], p[2], s.name, s.got, s.of); };
-    const done = (o.sets || []).filter((s) => s.complete).length;
+    const hold = new Set(o.hold || []);   // found, but not shown yet: they drop in when the hall opens
+    const ids = (id) => (sets[id] ? sets[id].pieces.filter((p) => p.found && !hold.has(p.id)).map((p) => p.id) : []);
+    const drops = (id) => (sets[id] ? sets[id].pieces.filter((p) => p.found && hold.has(p.id)).map((p) => p.id) : []);
+    const plinth = (id) => { const s = sets[id] || { name: id, got: 0, of: 0 }, p = SPOT[id]; return GL.plinthL(p[3], p[4], p[2], s.name, ids(id).length, s.of); };
+    const done = (o.sets || []).filter((s) => s.complete && !drops(s.id).length).length;
     let s = GL.tealWall(0, 0, W, H);
     s += `<rect x="0" y="0" width="${W}" height="9" fill="${WOOD}"/><path d="M0,4.5 H${W}" stroke="${BRASS}" stroke-width="1.8"/><path d="M0,9 H${W}" ${S(2)}/>`;
 
@@ -90,13 +95,13 @@
     s += `<path d="${GL.archD(9, 381, 14, 296)}" fill="${STONE}" ${S(2.5)}/><path d="M189,8 L201,8 L199,20 L191,20 Z" fill="#fbf6ee" ${S(1.8)}/>`;
     s += `<clipPath id="mdArch"><path d="${GL.archD(18, 372, 23, 296)}"/></clipPath><g clip-path="url(#mdArch)">${trexView()}</g><path d="${GL.archD(18, 372, 23, 296)}" fill="none" ${S(2.8)}/>`;
     s += GL.banner(10, 20, 20, 84) + GL.banner(360, 20, 20, 84);
-    s += GL.parquet(0, 296, W, 30) + plinth("trex") + skel("trex", ids("trex"), SPOT.trex[0], feetTop("trex"), SPOT.trex[1]);
+    s += GL.parquet(0, 296, W, 30) + plinth("trex") + skel("trex", ids("trex"), SPOT.trex[0], feetTop("trex"), SPOT.trex[1], drops("trex"));
     s += GL.ropeLine([[16, 321], [60, 321], [104, 321], [148, 321]], .6);
 
     // ---- 2. two dinosaurs ----
     s += GL.wainscot(326, 342) + GL.plate(195, 327, 180, `DINOSAURS · ${done} of 6 done`, 10);
     s += alcove(10, 190, 346, 446, [[.08, 34, 6]]) + alcove(200, 380, 346, 446, [[.08, 34, 6]]) + GL.parquet(0, 444, W, 30);
-    s += plinth("trike") + skel("trike", ids("trike"), SPOT.trike[0], feetTop("trike"), SPOT.trike[1]) + plinth("ankylo") + skel("ankylo", ids("ankylo"), SPOT.ankylo[0], feetTop("ankylo"), SPOT.ankylo[1]);
+    s += plinth("trike") + skel("trike", ids("trike"), SPOT.trike[0], feetTop("trike"), SPOT.trike[1], drops("trike")) + plinth("ankylo") + skel("ankylo", ids("ankylo"), SPOT.ankylo[0], feetTop("ankylo"), SPOT.ankylo[1], drops("ankylo"));
     s += GL.wainscot(474, 488);
 
     // ---- 3. the Brachiosaurus: two levels tall; its neck rises through the arched window into the level above ----
@@ -109,7 +114,7 @@
     // the floor of the level above stops at the window: a walnut rail either side
     s += `<rect x="-2" y="${B - 5}" width="${wx0 + 4}" height="10" rx="2" fill="${WOOD}" ${S(2.2)}/><rect x="${wx1 - 4}" y="${B - 5}" width="${W - wx1 + 6}" height="10" rx="2" fill="${WOOD}" ${S(2.2)}/>`;
     s += GL.parquet(0, 766, W, 30) + plinth("brachio");
-    s += `<g clip-path="url(#mdBr)">${skel("brachio", ids("brachio"), SPOT.brachio[0], feetTop("brachio"), SPOT.brachio[1])}</g>`;
+    s += `<g clip-path="url(#mdBr)">${skel("brachio", ids("brachio"), SPOT.brachio[0], feetTop("brachio"), SPOT.brachio[1], drops("brachio"))}</g>`;
     // the wall card beside the window
     s += `<rect x="44" y="504" width="150" height="80" rx="10" fill="${INK}"/><rect x="44" y="500" width="150" height="80" rx="10" fill="${CREAM}" ${S(2)}/>
       ${T(119, 520, "The Brachiosaurus", 11)}${T(119, 537, "so tall, its neck pokes", 9.5, { w: 800, fill: SOFT })}${T(119, 550, "up into this room;", 9.5, { w: 800, fill: SOFT })}
@@ -118,7 +123,7 @@
 
     // ---- 4. two more dinosaurs ----
     s += alcove(10, 190, 812, 906, [[.08, 34, 6]]) + alcove(200, 380, 812, 906, [[.9, 30, 5]]) + GL.parquet(0, 904, W, 30);
-    s += plinth("stego") + skel("stego", ids("stego"), SPOT.stego[0], feetTop("stego"), SPOT.stego[1]) + plinth("para") + skel("para", ids("para"), SPOT.para[0], feetTop("para"), SPOT.para[1]);
+    s += plinth("stego") + skel("stego", ids("stego"), SPOT.stego[0], feetTop("stego"), SPOT.stego[1], drops("stego")) + plinth("para") + skel("para", ids("para"), SPOT.para[0], feetTop("para"), SPOT.para[1], drops("para"));
     s += GL.wainscot(934, 948);
 
     // ---- 5. the amber beetle's showcase: flat pale sun rays, a marble column, a velvet cushion, a glass dome ----

@@ -521,7 +521,7 @@ body:not(.mu-cards-big) .mu-cards .mu-dino-card .pic, body:not(.mu-cards-big) .m
 .mu-welcome a { margin-top: 4px; display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 8px 0 13px; border-radius: 15px; background: var(--yel); border: 2.5px solid var(--ink); font-size: 13px; font-weight: 900; }
 .mu-welcome a svg { width: 13px; height: 13px; }
 @media (min-width: 560px) { .mu-welcome b { font-size: 19px; } .mu-welcome span { font-size: 15px; } .mu-welcome a { font-size: 16px; height: 36px; } }
-.mu-room-dinohall .mu-hint { margin-bottom: 30px; line-height: 1.6; }
+.mu-room-dinohall .mu-hint { margin-bottom: 88px; line-height: 1.6; }   /* clear of the scroll pill */
 .mu-dig { display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; height: 32px; padding: 0 9px 0 14px; border-radius: 16px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); color: var(--ink); font-size: 13.5px; font-weight: 900; }
 .mu-dig svg { width: 13px; height: 13px; }
 /* "Scroll down for more": a big yellow pill at the bottom left (clear of the Brachiosaurus's window), bobbing gently */
@@ -544,3 +544,18 @@ body:not(.mu-cards-big) .mu-cards .mu-dino-card .pic, body:not(.mu-cards-big) .m
   .mu-more { font-size: 13px; gap: 6px; padding: 0 10px; height: 42px; left: 10px; } .mu-more i { width: 13px; height: 15px; } }
 @media (max-width: 360px) { .mu-title h1.mu-h-dino { font-size: 16px; } .mu-chip { font-size: 10.5px; padding: 0 4px; } .mu-chips { gap: 3px; padding-left: 6px; padding-right: 6px; } }
 .mu-cell.locked .art > svg.mu-ghost, .mu-card .art.locked > svg.mu-ghost { filter: none; opacity: 1; }
+/* the gold statues' sparkles: flat four-point stars twinkling in and out, each at its own time (opacity and scale only) */
+.mu-spark { transform-box: fill-box; transform-origin: center; animation: mu-spark 2.7s ease-in-out infinite; }
+@keyframes mu-spark { 0%, 55%, 100% { opacity: 0; scale: .2; } 70% { opacity: 1; scale: 1; } 85% { opacity: .9; scale: .8; } }
+@media (prefers-reduced-motion: reduce) { .mu-spark { animation: none; opacity: 1; } }
+/* the Dinosaur Hall's new bones: each drops onto its skeleton with a little bounce, then a sparkle pops */
+.md-drop { opacity: 0; }
+.md-drop.go { transform-box: fill-box; animation: md-drop .56s cubic-bezier(.35, 0, .7, 1) forwards; }
+@keyframes md-drop { 0% { opacity: 0; transform: translateY(-48px); } 20% { opacity: 1; } 72% { transform: translateY(0); } 84% { transform: translateY(-4px); } 100% { opacity: 1; transform: translateY(0); } }
+.md-tw { transform-box: fill-box; transform-origin: center; animation: md-tw .8s ease-out forwards; }
+.md-tw-big { opacity: 0; animation-duration: 1.4s; }
+@keyframes md-tw { 0% { opacity: 0; scale: .2; } 35% { opacity: 1; scale: 1.15; } 100% { opacity: 0; scale: .5; } }
+.md-sk.settle { transform-box: fill-box; transform-origin: 50% 100%; animation: md-settle .7s ease-out; }
+@keyframes md-settle { 0% { transform: scale(1, 1); } 30% { transform: scale(1.03, .97); } 60% { transform: scale(.99, 1.02); } 100% { transform: scale(1, 1); } }
+.mu-skip { position: fixed; z-index: 7; left: 50%; top: 150px; transform: translateX(-50%); padding: 9px 16px; border-radius: 20px; background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 14px; font-weight: 900; white-space: nowrap; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .md-drop.go { animation: md-fade .4s forwards; } @keyframes md-fade { to { opacity: 1; } } .md-tw { animation: md-fade-tw .8s forwards; } @keyframes md-fade-tw { 0%, 100% { opacity: 0; } 40% { opacity: 1; } } }

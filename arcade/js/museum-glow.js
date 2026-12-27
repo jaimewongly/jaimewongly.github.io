@@ -103,6 +103,16 @@ function badlands2(x, y, w, h, o = {}) {
 // ---------- statues: a marble pedestal with walnut cap and foot, a brass progress plate; the figure is the real drawing
 // turned to carved WOOD (set not finished) or GOLD (set complete) ----------
 // per-figure carving: grain that follows the form, plus hard chisel facets (light left, shade right)
+// the gold statues' white shine (a stroke and a dot, in the figure's own space) and where their sparkles twinkle
+const SHINE = { fish: ["M-12.5,-25 C-11,-28.4 -8,-30.4 -4.6,-31", [-13.8, -21]], cupcake: ["M-12,-21 C-11,-23 -9,-24 -7,-24.4", [-5.6, -35]],
+  beetle: ["M-5,-20 C-5,-23 -3.6,-25 -1.6,-25.6", [-5.8, -15.6]], skull: ["M-11,-21 C-8,-24.4 -4,-25.6 0,-25.6", [-14.6, -17]] };
+const SPARK = { fish: [[-15, -33, 1], [16, -10, .8], [24, -32, .7]], cupcake: [[-17, -32, .9], [13, -40, .75], [15, -8, .8]],
+  beetle: [[-16, -34, .85], [15, -22, .9], [-14, -6, .7]], skull: [[-24, -28, .85], [20, -30, .8], [4, -2, .7]] };
+// the gold beetle's and fish's faces, drawn again over the brass (the filter washes the fine lines out); the same
+// faces as their wood carvings, in a dark brass
+const GOLD_FACE = { fish: `<circle cx="-9" cy="-22.5" r="1.7" fill="#6e4a24"/><path d="M-12.4,-17.4 Q-10.6,-15.6 -8.8,-17.2" fill="none" stroke="#6e4a24" stroke-width="1.3" stroke-linecap="round"/>`,
+  beetle: `<circle cx="-2.6" cy="-26.4" r="1.1" fill="#6e4a24"/><circle cx="2.6" cy="-26.4" r="1.1" fill="#6e4a24"/><path d="M-1.5,-24.2 Q0,-23 1.5,-24.2" fill="none" stroke="#6e4a24" stroke-width="1" stroke-linecap="round"/>` };
+const SPARK_D = "M0,-4 Q.5,-.5 4,0 Q.5,.5 0,4 Q-.5,.5 -4,0 Q-.5,-.5 0,-4 Z";
 const CARVE = {
   fish: { grain: ["M-18,-18 C-10,-28 6,-28 12,-18", "M-20,-12 C-10,-22 6,-22 14,-12", "M-20,-6 C-10,-14 6,-14 14,-6", "M14,-20 C20,-24 24,-26 26,-30", "M14,-10 C20,-8 24,-4 26,0"],
     lit: "M-22,-14 C-20,-24 -10,-30 -2,-30 L-8,-20 Z", dark: "M8,-6 C12,-12 14,-18 12,-24 L18,-12 L10,-2 Z" },
@@ -116,8 +126,8 @@ const CARVE = {
 // the wood cupcake is its own carving (the sticker's small details tangled with the grain, Jaime 2026-12-27): a fluted
 // wrapper with carved ridges, a three-tier swirl of frosting with a carved groove on each tier, a cherry, and a face
 // carved into the wrapper. Feet at 0,0, about 42 tall; flat walnut tones, the house outline, light from the left.
-function woodCupcake() {
-  const L1 = "#e2b27a", M = "#c48e58", D = "#a06a3c", DK = "#6e4428";
+function woodCupcake(gold) {   // gold: the same carving in paler tones, for the brass filter
+  const [L1, M, D, DK] = gold ? ["#fff4d8", "#efd49e", "#d6b072", "#6e4428"] : ["#e2b27a", "#c48e58", "#a06a3c", "#6e4428"];
   const tier = (x0, x1, y0, y1, col) => `<path d="M${x0},${y1} C${x0 - 2},${y1 - (y1 - y0) * .9} ${x0 + 3},${y0} ${(x0 + x1) / 2},${y0} C${x1 - 3},${y0} ${x1 + 2},${y1 - (y1 - y0) * .9} ${x1},${y1} C${x1 - 6},${y1 + 2.4} ${x0 + 6},${y1 + 2.4} ${x0},${y1} Z" fill="${col}" ${S(1.8)}/>`;
   const groove = (x0, x1, y) => `<path d="M${x0},${y} C${x0 + (x1 - x0) * .3},${y + 2.6} ${x0 + (x1 - x0) * .7},${y + 2.6} ${x1},${y - .6}" fill="none" stroke="${D}" stroke-width="1.4" stroke-linecap="round"/>`;
   const wrap = "M-13,-17 L13,-17 L10,0 L-10,0 Z";
@@ -150,14 +160,18 @@ function woodFish(gold) {   // gold: paler tones, so the brass filter reads as b
   </g>`;
 }
 function statue(x, y, figKey, fig, done, name, got, of, k = 1) {
-  const id = uid("mk"), own = (figKey === "cupcake" || figKey === "fish") && !done;
-  if (figKey === "fish" && done) fig = woodFish(true);   // the gold fish is the same carving, cast in brass   // own: a carving drawn as wood already
-  if (own) fig = figKey === "fish" ? woodFish() : woodCupcake();
+  // the fish and the cupcake are carvings of their own (drawn in wood tones; gold: the same drawing, paler, cast in brass)
+  const id = uid("mk"), mine = figKey === "cupcake" || figKey === "fish", own = mine && !done;
+  if (mine) fig = (figKey === "fish" ? woodFish : woodCupcake)(done);
   const cv = CARVE[figKey];
   // the carving's own little base, so it sits ON the plinth
   const base = done ? `<path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="#c9a050" ${S(1.8)}/><path d="M-13,-3 C-8,-5 0,-5 4,-5" stroke="#f3dc9e" stroke-width="1.4" fill="none" stroke-linecap="round"/>`
     : `<path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="#c48e58" ${S(1.8)}/><path d="M-17,0 C-10,2 10,2 17,0 V3 H-17 Z" fill="#a8743f"/><path d="M-12,-3 C-6,-5 2,-5 6,-5" stroke="#d8a874" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="none" ${S(1.8)}/>`;
-  const carve = own ? "" : done ? `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="80" height="70"><g filter="url(#muLight)">${fig}</g></mask><g mask="url(#${id})"><path d="${cv.lit}" fill="#f6e3a0"/><path d="${cv.dark}" fill="#a8823a" opacity=".5"/></g>` : `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="80" height="70"><g filter="url(#muLight)">${fig}</g></mask>
+  // gold: the same carved lines as the wood (in a darker brass), the brass facets, and crisp white shine
+  const lines = (col, op) => mine ? "" : cv.grain.map((d) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="1" stroke-linecap="round" opacity="${op}"/>`).join("");
+  const carve = own ? "" : done ? `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="80" height="70"><g filter="url(#muLight)">${fig}</g></mask><g mask="url(#${id})"><path d="${cv.lit}" fill="#f6e3a0" opacity="${mine ? .55 : 1}"/><path d="${cv.dark}" fill="#a8823a" opacity=".5"/>${lines("#8a6a2a", .75)}</g>
+      <path d="${SHINE[figKey][0]}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/><circle cx="${SHINE[figKey][1][0]}" cy="${SHINE[figKey][1][1]}" r="1.6" fill="#ffffff"/>
+      ${SPARK[figKey].map(([sx, sy, r], i) => `<path class="mu-spark" style="animation-delay:${(-i * .9 - figKey.length * .37).toFixed(2)}s" transform="translate(${sx} ${sy}) scale(${(r * 1.7).toFixed(2)})" d="${SPARK_D}" fill="#ffffff" stroke="#9a7430" stroke-width=".45" stroke-linejoin="round"/>`).join("")}` : `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="80" height="70"><g filter="url(#muLight)">${fig}</g></mask>
     <g mask="url(#${id})"><path d="${cv.lit}" fill="#e6bf86" opacity=".75"/><path d="${cv.dark}" fill="#74482d" opacity=".35"/>
       ${cv.grain.map((d) => `<path d="${d}" fill="none" stroke="#74482d" stroke-width="1" stroke-linecap="round" opacity=".6"/>`).join("")}</g>`;
   const star = `<path transform="translate(21 -44) scale(.8)" d="M0,-7 L2,-2.3 L7,-2 L3.2,1.3 L4.4,6.3 L0,3.7 L-4.4,6.3 L-3.2,1.3 L-7,-2 L-2,-2.3 Z" fill="${GOLD}" ${S(1.6)}/>`;
@@ -170,7 +184,7 @@ function statue(x, y, figKey, fig, done, name, got, of, k = 1) {
     <rect x="-21" y="-43" width="42" height="27" rx="3.5" fill="${INK}"/><rect x="-21" y="-44.5" width="42" height="27" rx="3.5" fill="${BRASS}" ${S(1.6)}/>
     <rect x="-18.6" y="-42" width="37.2" height="22" rx="2" fill="none" stroke="${BRASS2}" stroke-width="1"/>
     ${T(0, -33.4, name, name.length > 7 ? 8.4 : 9)}${T(0, -22, `${got} / ${of}`, 10)}
-    <g transform="translate(0 -56)">${base}<ellipse cx="0" cy="-4.4" rx="14" ry="2.2" fill="#5a3e2a" opacity=".2"/><g transform="translate(0 ${({ fish: -4, cupcake: -4, beetle: 0, skull: 1 })[figKey]})">${own ? fig : `<g filter="url(#${done ? "muGold" : "muWoodKeep"})">${fig}</g>`}${carve}</g></g>${done ? star : ""}`);
+    <g transform="translate(0 -56)">${base}<ellipse cx="0" cy="-4.4" rx="14" ry="2.2" fill="#5a3e2a" opacity=".2"/><g transform="translate(0 ${({ fish: -4, cupcake: -4, beetle: 0, skull: 1 })[figKey]})">${own ? fig : `<g filter="url(#${done ? "muGold" : "muWoodKeep"})">${fig}</g>`}${carve}${done && GOLD_FACE[figKey] ? GOLD_FACE[figKey] : ""}</g></g>${done ? star : ""}`);
 }
 const FIG = {
   fish: () => `<svg x="-24" y="-34" width="48" height="36" viewBox="-4 -3 128 96">${MF().inner("goldfish")}</svg>`,

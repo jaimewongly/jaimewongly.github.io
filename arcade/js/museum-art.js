@@ -186,6 +186,16 @@
       statues: [["fish", 41], ["cupcake", 118], ["beetle", 272], ["skull", 349]], ropes: [[6, 79.5, 156], [234, 310.5, 384]] },
   };
   const STATUE = { fish: ["fish", "Fish"], cupcake: ["cupcake", "Cupcakes"], beetle: ["beetle", "Beetles"], skull: ["fossil", "Fossils"] };
+  // a flat brass filigree either side of "VERY SPECIAL THANKS": a fine rule, two leaves and a scroll curl (Jaime, 2026-12-27)
+  function filigree(c) {
+    const B = window.MUSEUM_GLOW.BRASS, D = "#a8823a";
+    const half = `<circle cx="12" cy="${c}" r="1.8" fill="${B}"/><path d="M16,${c} H58" stroke="${B}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M58,${c} C54,${c - 5.6} 47,${c - 6.4} 42,${c - 5} C47,${c - 2.4} 53,${c - 1} 58,${c} Z" fill="${B}" stroke="${D}" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M58,${c} C54,${c + 5.6} 47,${c + 6.4} 42,${c + 5} C47,${c + 2.4} 53,${c + 1} 58,${c} Z" fill="${B}" stroke="${D}" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M58,${c} H70 C76,${c} 80,${c - 6.4} 86,${c - 6.4} C91,${c - 6.4} 94,${c - 3} 93,${c} C92,${c + 3} 88,${c + 3.4} 86.4,${c + 1} C85.4,${c - .6} 86.6,${c - 2.4} 88.4,${c - 2}" fill="none" stroke="${B}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M99,${c - 2.6} L101.6,${c} L99,${c + 2.6} L96.4,${c} Z" fill="${B}"/>`;
+    return `<g>${half}</g><g transform="translate(390 0) scale(-1 1)">${half}</g>`;
+  }
   function hall(o) {
     const GL = window.MUSEUM_GLOW, L = LAYOUTS[o.layout] || LAYOUTS[1], done = o.done || {}, counts = o.counts || {};
     const end = Math.round(Math.max(END_MIN, Math.min(END, o.end || END))), D = end - FLOOR, deep = D / (END - FLOOR);
@@ -195,7 +205,7 @@
     [131.5, 258.5].forEach((x) => { const cand = (cx) => `<rect x="${cx - 2.6}" y="156" width="5.2" height="11" rx="1" fill="${CREAM}" ${S(1.4)}/><path d="M${cx},148 C${cx + 3},152 ${cx + 2.4},155 ${cx},155.6 C${cx - 2.4},155 ${cx - 3},152 ${cx},148 Z" fill="#ffe08a" ${S(1.2)}/><path d="M${cx - 5},167 H${cx + 5} L${cx + 3},171 H${cx - 3} Z" fill="${BRASS}" ${S(1.4)}/>`;
       wall += `<path d="M${x - 11},171 C${x - 11},180 ${x - 2},182 ${x},178 C${x + 2},182 ${x + 11},180 ${x + 11},171" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M${x - 11},171 C${x - 11},180 ${x - 2},182 ${x},178 C${x + 2},182 ${x + 11},180 ${x + 11},171" fill="none" stroke="${BRASS}" stroke-width="2" stroke-linecap="round"/>
         <ellipse cx="${x}" cy="176" rx="4" ry="8" fill="${BRASS}" ${S(1.6)}/><circle cx="${x}" cy="186" r="2.4" fill="${GOLD}" ${S(1.2)}/>${cand(x - 11)}${cand(x + 11)}`; });
-    wall += `<rect x="0" y="${TOP}" width="390" height="20" fill="${WOOD}"/><path d="M0,${TOP + 20} H390" ${S(2.5)}/><path d="M0,${TOP + 10} H104 M286,${TOP + 10} H390" stroke="${BRASS}" stroke-width="2.4"/>${txt(195, TOP + 14.2, "VERY SPECIAL THANKS", 9.5, { fill: "#f6dfae", ls: "1.6" })}
+    wall += `<rect x="0" y="${TOP}" width="390" height="20" fill="${WOOD}"/><path d="M0,${TOP + 20} H390" ${S(2.5)}/>${filigree(TOP + 10)}${txt(195, TOP + 14.2, "VERY SPECIAL THANKS", 9.5, { fill: "#f6dfae", ls: "1.6" })}
       <path d="M0,${ATOP - 14} H390" stroke="#e2cba3" stroke-width="2"/>`;
     const person = (cx, name) => `<g class="mu-tap" data-person="${name}" role="button" tabindex="0" aria-label="${name}: very special thanks">
       ${frame(cx - 31, 126, 62, 72, `<svg x="${cx - 31}" y="126" width="62" height="72" viewBox="0 2 100 116"><rect x="0" y="2" width="100" height="116" fill="${PEOPLE[name].mat}"/>${PEOPLE[name].draw()}</svg>`)}
