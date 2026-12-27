@@ -383,7 +383,7 @@ function plinthL(x0, x1, y, name, got, of) {
   const cx = (x0 + x1) / 2, done = got === of, t = `${name} · ${got} of ${of}`, pw = t.length * 5.9 + 18;
   return `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="20" rx="3" fill="${WOOD}" ${S(2.5)}/><rect x="${x0 + 6}" y="${y + 20}" width="${x1 - x0 - 12}" height="8" fill="${WOOD2}" ${S(2.2)}/>
     <rect x="${r1(cx - pw / 2)}" y="${y + 2.5}" width="${r1(pw)}" height="15" rx="3.5" fill="${BRASS}" ${S(1.5)}/>${T(cx, y + 14.2, t, 10.5)}
-    ${done ? `<path transform="translate(${r1(cx + pw / 2 + 10)} ${y + 10}) scale(.9)" d="M0,-7 L2,-2.3 L7,-2 L3.2,1.3 L4.4,6.3 L0,3.7 L-4.4,6.3 L-3.2,1.3 L-7,-2 L-2,-2.3 Z" fill="${GOLD}" ${S(1.6)}/>` : ""}`;
+    ${done ? `<path transform="translate(${r1(cx + pw / 2 + 12)} ${y + 10}) scale(1.2)" d="M0,-7 L2,-2.3 L7,-2 L3.2,1.3 L4.4,6.3 L0,3.7 L-4.4,6.3 L-3.2,1.3 L-7,-2 L-2,-2.3 Z" fill="#ffd24a" ${S(1.4)}/>` : ""}`;
 }
 function banner(x, y, w, h) {
   const amm = `<circle cx="${x + w / 2}" cy="${y + h * .42}" r="${w * .3}" fill="#f5ecd6" ${S(1.6)}/><path d="${(() => { let d = ""; for (let i = 0; i <= 60; i++) { const t = i / 60, a = t * 2.4 * Math.PI * 2, r = 1 + (w * .25) * t; d += (i ? "L" : "M") + r1(x + w / 2 + Math.cos(a) * r) + " " + r1(y + h * .42 + Math.sin(a) * r); } return d; })()}" fill="none" stroke="#c48e58" stroke-width="1.3"/>`;

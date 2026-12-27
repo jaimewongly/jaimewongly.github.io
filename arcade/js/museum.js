@@ -305,7 +305,6 @@
     drop.skip = (e) => { if (e.type === "keydown" && e.key !== "Escape" && e.key !== " " && e.key !== "Enter") return; e.preventDefault(); e.stopPropagation(); finish(); };
     addEventListener("pointerdown", drop.skip, true); addEventListener("keydown", drop.skip, true);
     const k = document.createElement("div"); k.id = "mu-skip"; k.className = "mu-skip"; k.textContent = "New bones! Tap to skip"; document.body.appendChild(k);
-    k.style.top = ($("mu-chips").getBoundingClientRect().bottom + 10) + "px";   // under the floor guide, clear of the hall's own buttons
     let i = 0;
     const nextSet = () => {
       if (i >= order.length) { stopDrop(); return; }

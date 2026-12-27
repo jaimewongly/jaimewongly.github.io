@@ -44,7 +44,7 @@
     const box = `x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(w * 130 / 240).toFixed(1)}"`;
     return `<g class="md-sk" data-set="${setId}">${s.replace(/^<svg /, `<svg ${box} `)}${d ? `<svg ${box} viewBox="0 0 240 130" overflow="visible">${d}</svg>` : ""}</g>`;
   }
-  const feetTop = (set) => { const [, w, feet] = SPOT[set]; return feet - 129 * w / 240; };   // the toes stand on the plinth, clear of its plate
+  const feetTop = (set) => { const [, w, feet] = SPOT[set]; return feet - 133 * w / 240; };   // the toes stand on the plinth, clear of its plate
   // a linen alcove with a faded badlands view behind a dinosaur
   function alcove(x0, x1, y0, y1, hoods) {
     const GL = window.MUSEUM_GLOW, id = GL.uid("al"), d = `M${x0},${y1} V${y0 + 8} Q${x0},${y0} ${x0 + 8},${y0} H${x1 - 8} Q${x1},${y0} ${x1},${y0 + 8} V${y1} Z`;
