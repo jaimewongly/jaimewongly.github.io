@@ -389,8 +389,15 @@ const Sfx = {
   // Haptics (iPhone app only; on the website window.cozyHaptic is missing and nothing happens).
   // A buzz fires when its note starts (the Sound Lab notes start 0.01 s after they're asked for).
   // Buzzes follow their own switch, not the mute button, so the game calls Sfx.buzz beside its sounds.
+  // (2026-12-27: buzzes are throttled like the sounds, so a busy moment never piles them up: none starts within
+  // 0.06 s of the last one, and at most three a half second.)
+  _buzzT: [],
   buzz(kind, at = 0) {
     if (!window.cozyHaptic) return;
+    const now = performance.now() / 1000 + at;
+    this._buzzT = this._buzzT.filter((t) => Math.abs(now - t) < 0.5);
+    if (this._buzzT.some((t) => Math.abs(now - t) < 0.06) || this._buzzT.length >= 3) return;
+    this._buzzT.push(now);
     const ms = Math.round((0.01 + at) * 1000);
     if (ms <= 0) window.cozyHaptic(kind); else setTimeout(() => window.cozyHaptic(kind), ms);
   },
