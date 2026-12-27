@@ -1,7 +1,7 @@
 /* Cozy Arcade town: each season's own soft sound accents (Jaime, 2026-12-27: "should we add special sounds for the
  * other seasons?", and for winter: "how about gentle bells... like jingle bells"). Made live by the browser's
- * synthesizer like the rain (rain-sound.js), no files. They sit UNDER the town's breeze-and-birds bed and never louder
- * than the spring rain: occasional accents, not loops.
+ * synthesizer like the rain (rain-sound.js), no files. Occasional accents, not loops: about the town rain's level or a
+ * little over, clearly heard at normal phone volume but well under any music (Jaime: the first take was too quiet).
  *   winter  far-off sleigh bells, a short jingle as if a sleigh passes in the distance (every 8-15 s), and a faint
  *           crisp wind
  *   autumn  leaves rustling in gusts (every 5-11 s), and now and then a soft wooden wind-chime clonk
@@ -40,7 +40,7 @@ window.COZY_SEASON_SOUND = (function () {
     }
     // a noise burst through a filter, with its own envelope [[time, level], ...]
     function puff(t, dur, type, f, q, env, into, f2) {
-      const src = c.createBufferSource(); src.buffer = nb; const bq = F(type, f, q), g = G(0);
+      const src = c.createBufferSource(); src.buffer = nb; src.loop = true; const bq = F(type, f, q), g = G(0);   // looped: a long wave never runs out of noise
       if (f2) { bq.frequency.setValueAtTime(f, t); f2.forEach(([k, v]) => bq.frequency.linearRampToValueAtTime(v, t + k * dur)); }
       g.gain.setValueAtTime(0.0001, t); env.forEach(([k, v]) => g.gain.linearRampToValueAtTime(v, t + k * dur));
       src.connect(bq).connect(g).connect(into || out); src.start(t, rnd() * 2.5); src.stop(t + dur + 0.05);
@@ -116,7 +116,7 @@ window.COZY_SEASON_SOUND = (function () {
         g.gain.setValueAtTime(0, t);
         let at = t;
         [0.09, 0.13].forEach((len, j) => {   // rib-bit: two pulsed syllables
-          for (let x = 0; x < len; x += 0.024) { g.gain.setValueAtTime(0, at + x); g.gain.linearRampToValueAtTime(0.22 * (j ? 0.85 : 1), at + x + 0.006); g.gain.linearRampToValueAtTime(0, at + x + 0.02); }
+          for (let x = 0; x < len; x += 0.024) { g.gain.setValueAtTime(0, at + x); g.gain.linearRampToValueAtTime(0.4 * (j ? 0.85 : 1), at + x + 0.006); g.gain.linearRampToValueAtTime(0, at + x + 0.02); }
           at += len + 0.07;
         });
         os.start(t); os.stop(at + 0.05);
@@ -150,5 +150,5 @@ window.COZY_SEASON_SOUND = (function () {
     if (offline) plan(offline);
     return { plan, stop(t) { nodes.forEach((x) => { try { x.stop(t); } catch (e) { /* already */ } }); } };
   }
-  return { voice, LEVEL: 0.12 };
+  return { voice, LEVEL: 0.38 };
 })();

@@ -494,6 +494,9 @@
     // 3. the sky: bands, sun, moon, stars or the rain's cloud bank, just over the sky rect
     const skyHtml = sky(svg, L, layout), sr = svg.querySelector("rect");
     if (skyHtml && sr) add(skyHtml, sr.nextSibling);
+    // night: now and then a shooting star, just over the sky (behind the hills and buildings)
+    clearTimeout(shootTimer); shootLayer = null;
+    if (dark && !S.rain && sr) { shootLayer = add("", sr.nextSibling && sr.nextSibling.nextSibling ? sr.nextSibling.nextSibling : null); shootLayout = layout; shootTimer = setTimeout(shootLater, 3000 + Math.random() * 6000); }
 
     // 4. winter: snow caps on every building, lights on every building, the Christmas tree; night: the lighthouse beam
     if (S.winter) {
@@ -519,7 +522,34 @@
     if (q.get("seasondebug")) console.log("town season", S, "lit", lit);
   }
 
+  // ---------- shooting stars (Jaime, 2026-12-27: "at nighttime, probably we should see some shooting stars") ----------
+  // Every 10-25 s at random a little flat streak with a star head slips down across the open sky, quick and gentle
+  // (about a second), fading in and out. Not for reduced motion, nor while the page is hidden or a sheet is open.
+  let shootTimer = 0, shootLayer = null, shootLayout = "phone";
+  function shootLater() { shoot(); shootTimer = setTimeout(shootLater, 10000 + Math.random() * 15000); }
+  function shoot(at) {
+    const g = shootLayer;
+    if (!g || !g.isConnected || !g.animate) return null;
+    if (!at && (still() || document.hidden || document.body.classList.contains("sheet-open") || document.body.classList.contains("still"))) return null;
+    const wide = shootLayout === "wide", r = Math.random;
+    // the open sky: phone 0-390 wide, the stars' band y 8-70; wide 0-1100, y 0-70; kept off the moon
+    const ang = 150 + r() * 16, len = wide ? 54 : 40, run = wide ? 120 : 84, rad = ang * Math.PI / 180;
+    const [mx, my] = wide ? [690, 40] : [268, 30], near = (px, py) => Math.hypot(px - mx, py - my) < (wide ? 80 : 62);
+    let x, y, n = 0;
+    do { x = at ? at[0] : wide ? 120 + r() * 860 : 40 + r() * 330; y = at ? at[1] : wide ? 6 + r() * 40 : 10 + r() * 34; }
+    while (!at && ++n < 12 && [0, .25, .5, .75, 1].some((k) => near(x + Math.cos(rad) * run * k + Math.cos(rad) * -len * .5, y + Math.sin(rad) * run * k)));
+    const t = document.createElementNS(NS, "g");
+    t.setAttribute("transform", `translate(${f1(x)} ${f1(y)}) rotate(${f1(ang)})`);
+    t.innerHTML = `<g class="sn-shoot"><path d="M0,-1.3 L${-len},0 L0,1.3Z" fill="#fff3c4" opacity=".85"/><path d="M0,-.7 L${-len * .55},0 L0,.7Z" fill="#fffaf0"/>` +
+      `<path transform="scale(.75)" d="M0,-4 Q.6,-.6 4,0 Q.6,.6 0,4 Q-.6,.6 -4,0 Q-.6,-.6 0,-4Z" fill="#ffe9a8"/></g>`;
+    g.appendChild(t);
+    const a = t.firstChild.animate([{ transform: "translate(0px,0px)", opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.65 }, { transform: `translate(${run}px,0px)`, opacity: 0 }],
+      { duration: 1100, easing: "cubic-bezier(.3,.6,.5,1)", fill: "forwards" });
+    a.onfinish = () => t.remove();
+    return a;
+  }
+
   // test: one building group's winter-night dressing on its own (the variants contact sheet uses it)
   function dress(b) { const n = lightWindows(b) || lightDoor(b); if (S.winter) { snowCap(b, 4.2); xmasLights(b); } else if (!n) xmasLights(b, true); return n; }
-  window.TOWN_SEASON = { state: S, hooks: { tree }, apply, dress };
+  window.TOWN_SEASON = { state: S, hooks: { tree }, apply, dress, shoot };
 })();
