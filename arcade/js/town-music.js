@@ -21,7 +21,8 @@
  *
  * Levels (Jaime, 2026-12-27: the museum's music is the reference): the music is the main layer, at the museum music's
  * loudness by day (measured ear-weighted, 100 ms windows: about -47 on average, like the museum hall) and 2 dB under
- * at night; the sleigh bells and frogs peak 2-5 dB over the music's peaks, and the beds (breeze, birds, waves, leaves,
+ * at night; the sleigh bells and frogs peak at about the music's peaks or just under (6 dB down after Jaime heard it all
+ * together: "TOO loud"), and the beds (breeze, birds, waves, leaves,
  * the spring rain) sit 7-15 dB under it. It starts with the rest of the town's sound (at once where sound may play by itself,
  * otherwise on the first touch, click or key), fades in over 2.5 s, follows the town's sound switch (cozy.town.sound),
  * fades out while the page is hidden and as the page goes (a room, the museum, a game: no doubling with their music),
