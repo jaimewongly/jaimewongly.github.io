@@ -33,9 +33,11 @@
     koala: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 156\" width=\"120\" height=\"156\"><g stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M41 109L26 126\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"18.8\" stroke-linecap=\"round\"/><path d=\"M41 109L26 126\" fill=\"none\" stroke=\"#f4705a\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"128\" r=\"7\" fill=\"#b9bfcc\" stroke=\"#7a4e32\" stroke-width=\"4.4\"/><path d=\"M79 109L94 126\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"18.8\" stroke-linecap=\"round\"/><path d=\"M79 109L94 126\" fill=\"none\" stroke=\"#f4705a\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"128\" r=\"7\" fill=\"#b9bfcc\" stroke=\"#7a4e32\" stroke-width=\"4.4\"/><clipPath id=\"koala-stand-b\"><path d=\"M38 99 C27 115 25 135 32 143 Q60 150 88 143 C95 135 93 115 82 99Z\"/></clipPath><path d=\"M38 99 C27 115 25 135 32 143 Q60 150 88 143 C95 135 93 115 82 99Z\" fill=\"#f4705a\" /><g clip-path=\"url(#koala-stand-b)\"><path d=\"M24 138Q60 147 96 138\" fill=\"none\" stroke=\"#ffd166\" stroke-width=\"9\" stroke-linecap=\"butt\"/></g><path d=\"M38 99 C27 115 25 135 32 143 Q60 150 88 143 C95 135 93 115 82 99Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4.4\" /><circle cx=\"60\" cy=\"118\" r=\"4.6\" fill=\"#ffd166\" stroke=\"#7a4e32\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"131.5\" r=\"4.6\" fill=\"#ffd166\" stroke=\"#7a4e32\" stroke-width=\"3\"/><ellipse cx=\"46\" cy=\"144.5\" rx=\"12.5\" ry=\"6.2\" fill=\"#8fd9a8\" stroke=\"#7a4e32\" stroke-width=\"4.4\"/><ellipse cx=\"74\" cy=\"144.5\" rx=\"12.5\" ry=\"6.2\" fill=\"#8fd9a8\" stroke=\"#7a4e32\" stroke-width=\"4.4\"/><path d=\"M84.6 103.4Q90.7 107.6 76.9 107.5Q75.3 112.2 63.8 109.6Q55 113.2 49.5 108.9Q36.3 110.4 38.5 105.7Q25.2 104.5 34.4 101Q25 97.6 38.4 96.3Q36 91.7 49.2 93.1Q54.6 88.8 63.5 92.4Q74.9 89.8 76.7 94.4Q90.5 94.3 84.5 98.5Q96.4 100.9 84.6 103.4Z\" fill=\"#fffaf3\" stroke=\"#7a4e32\" stroke-width=\"4.4\" /><ellipse cx=\"60\" cy=\"100\" rx=\"15.5\" ry=\"4.7\" fill=\"#f3e2c4\" /><path d=\"M40.6 58.5Q40.4 65.9 33.1 67.5Q27.7 72.6 21.5 68.6Q14.1 68.4 12.5 61.1Q7.4 55.7 11.4 49.5Q11.6 42.1 18.9 40.5Q24.3 35.4 30.5 39.4Q37.9 39.6 39.5 46.9Q44.6 52.3 40.6 58.5Z\" fill=\"#b9bfcc\" stroke=\"#7a4e32\" stroke-width=\"4.4\" /><circle cx=\"26\" cy=\"55\" r=\"8\" fill=\"#f3e6ea\" /><path d=\"M108.6 58.5Q108.4 65.9 101.1 67.5Q95.7 72.6 89.5 68.6Q82.1 68.4 80.5 61.1Q75.4 55.7 79.4 49.5Q79.6 42.1 86.9 40.5Q92.3 35.4 98.5 39.4Q105.9 39.6 107.5 46.9Q112.6 52.3 108.6 58.5Z\" fill=\"#b9bfcc\" stroke=\"#7a4e32\" stroke-width=\"4.4\" /><circle cx=\"94\" cy=\"55\" r=\"8\" fill=\"#f3e6ea\" /><ellipse cx=\"60\" cy=\"68\" rx=\"34\" ry=\"29.5\" fill=\"#b9bfcc\" stroke=\"#7a4e32\" stroke-width=\"4.4\"/><clipPath id=\"koala-stand-f\"><ellipse cx=\"60\" cy=\"68\" rx=\"34\" ry=\"29.5\"/></clipPath><g clip-path=\"url(#koala-stand-f)\"><ellipse cx=\"60\" cy=\"85\" rx=\"14\" ry=\"10\" fill=\"#e4e6ee\" /></g><ellipse cx=\"60\" cy=\"68\" rx=\"34\" ry=\"29.5\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4.4\"/><ellipse cx=\"46\" cy=\"68\" rx=\"4.9\" ry=\"7.4\" fill=\"#fffaf2\" /><ellipse cx=\"46\" cy=\"68\" rx=\"3.2\" ry=\"5.9\" fill=\"#7a4e32\" /><circle cx=\"47.1\" cy=\"65.4\" r=\"1.1\" fill=\"#fff\" /><ellipse cx=\"35\" cy=\"80\" rx=\"6.2\" ry=\"3.9\" fill=\"#ffb0c0\" /><ellipse cx=\"74\" cy=\"68\" rx=\"4.9\" ry=\"7.4\" fill=\"#fffaf2\" /><ellipse cx=\"74\" cy=\"68\" rx=\"3.2\" ry=\"5.9\" fill=\"#7a4e32\" /><circle cx=\"75.1\" cy=\"65.4\" r=\"1.1\" fill=\"#fff\" /><ellipse cx=\"85\" cy=\"80\" rx=\"6.2\" ry=\"3.9\" fill=\"#ffb0c0\" /><path d=\"M54.5 88.5Q57.2 92.1 60 88.5Q62.8 92.1 65.5 88.5\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"2.8\" /><circle cx=\"60\" cy=\"78\" r=\"6.6\" fill=\"#ff6b6b\" stroke=\"#7a4e32\" stroke-width=\"3\"/><circle cx=\"57.8\" cy=\"75.8\" r=\"1.5\" fill=\"#ffd0cc\" /><g transform=\"rotate(-6 60 44)\"><path d=\"M46 41 L44.5 17 Q44.5 13 48.5 13 H71.5 Q75.5 13 75.5 17 L74 41Z\" fill=\"#8fd9a8\" stroke=\"#7a4e32\" stroke-width=\"4.4\" /><path d=\"M45.8 33.5H74.200\" fill=\"none\" stroke=\"#ffd166\" stroke-width=\"5\" stroke-linecap=\"butt\"/><path d=\"M36 42 Q36 38.5 40 38.5 Q60 36 80 38.5 Q84 38.5 84 42 Q84 45.5 80 45 Q60 42.5 40 45 Q36 45.500 36 42Z\" fill=\"#8fd9a8\" stroke=\"#7a4e32\" stroke-width=\"3\" /><circle cx=\"60\" cy=\"12.5\" r=\"4.6\" fill=\"#ffd166\" stroke=\"#7a4e32\" stroke-width=\"3\"/></g></g></svg>"
   };
   let CN = 0;
+  // the clowns keep their own drawings and colours (picky run2 review: muting them to the room's palette lost them on the shelf)
   const clownSvg = (id, x, y, w, h) => {
     const n = ++CN, src = CLOWN_ART[id] || "";
-    return src.replace(/id="([^"]+)"/g, `id="$1-fc${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-fc${n})`).replace(/href="#([^"]+)"/g, `href="#$1-fc${n}"`)
+    return src
+      .replace(/id="([^"]+)"/g, `id="$1-fc${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-fc${n})`).replace(/href="#([^"]+)"/g, `href="#$1-fc${n}"`)
       .replace(/^<svg[^>]*>/, `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 120 156" aria-hidden="true" focusable="false">`);
   };
   // the prize plushie: the clown standing with its feet on baseY
@@ -126,7 +128,7 @@
     { id: "berry", name: "Madder Cart", body: "#b85a4a", panel: "#ecd7c8", trim: "#efe4cc", motif: "hearts" },
     { id: "sky", name: "Indigo Cart", body: "#4f6688", panel: "#d8dfe0", trim: "#efe4cc", motif: "clouds" },
     { id: "lemon", name: "Mustard Cart", body: "#d4a843", panel: "#efe0b8", trim: "#efe4cc", motif: "flowers" },
-    { id: "wood", name: "Walnut Wagon", body: "#8a5a3a", panel: "#c48e58", trim: "#e6cc96", motif: "carved" },
+    { id: "wood", name: "Walnut Wagon", body: "#6a4430", panel: "#efe0b8", trim: "#e6cc96", motif: "carved" },
     { id: "lilac", name: "Plum Cart", body: "#8a5a7a", panel: "#e0d2d6", trim: "#efe4cc", motif: "stars" },
   ];
   const BALLOONS = [
@@ -306,7 +308,7 @@
   // a little brass ceiling rose with a ring, where a chain or cord hangs from the ceiling
   const ceilRose = (x) => `<path d="M${x - 7},0 H${x + 7} L${x + 5},4 H${x - 5}Z" fill="#c9a050" ${S(1.4)}/><circle cx="${x}" cy="6.2" r="2.3" fill="none" stroke="#7a5a2e" stroke-width="1.4"/>`;
   // a hanging brass lantern, its top at y, with a flat pool of lamplight under it
-  const lantern = (x, y, len) => `<path d="M${x},8 V${y + len - 3}" stroke="#4a4a48" stroke-width="1.6"/>${ceilRose(x)}<circle cx="${x}" cy="${y + len - 1.6}" r="2" fill="none" stroke="#a8823a" stroke-width="1.4"/>` +
+  const lantern = (x, y, len) => `<path d="M${x},8 V${y + len - 3}" stroke="#6a4a34" stroke-width="1.6"/>${ceilRose(x)}<circle cx="${x}" cy="${y + len - 1.6}" r="2" fill="none" stroke="#a8823a" stroke-width="1.4"/>` +
     `<path d="M${x - 7},${y + len} H${x + 7} L${x + 9},${y + len + 6} H${x - 9}Z" fill="#c9a050" ${S(1.6)}/><rect x="${x - 8}" y="${y + len + 6}" width="16" height="18" rx="2" fill="#e8a33a" ${S(1.6)}/><rect x="${x - 5}" y="${y + len + 9}" width="10" height="12" rx="1.5" fill="#f5d58a"/>` +
     `<path d="M${x - 3},${y + len + 6} V${y + len + 24} M${x + 3},${y + len + 6} V${y + len + 24}" stroke="#a8823a" stroke-width="1.4"/><path d="M${x - 10},${y + len + 24} H${x + 10} L${x + 6},${y + len + 30} H${x - 6}Z" fill="#c9a050" ${S(1.6)}/>`;
   // trailing ivy: a stem from (x, y) hanging down by len, its leaves in three greens
@@ -330,11 +332,11 @@
     s += `<path d="M86,120 L86,330 L250,${FLOOR + 90} L330,${FLOOR + 90} L176,330 L176,250Z" fill="#fff3d6" opacity=".22"/>` +
       `<path d="M150,${FLOOR + 52} L228,${FLOOR + 52} L264,${FLOOR + 96} L186,${FLOOR + 96}Z M238,${FLOOR + 52} L316,${FLOOR + 52} L352,${FLOOR + 96} L274,${FLOOR + 96}Z" fill="#fff3d6" opacity=".32"/>`;
     // a brass clock over the prize stall
-    s += `<path d="M354,8 V58" stroke="#555553" stroke-width="1.4"/>${ceilRose(354)}<circle cx="354" cy="84" r="25" fill="#c9a050" ${S(2)}/><circle cx="354" cy="84" r="19" fill="#f5ecd6" ${S(1.6)}/>` +
+    s += `<path d="M354,8 V58" stroke="#6a4a34" stroke-width="1.4"/>${ceilRose(354)}<circle cx="354" cy="84" r="25" fill="#c9a050" ${S(2)}/><circle cx="354" cy="84" r="19" fill="#f5ecd6" ${S(1.6)}/>` +
       [0, 1, 2, 3].map((i) => { const a = i * Math.PI / 2; return `<path d="M${(354 + Math.cos(a) * 14).toFixed(1)},${(84 + Math.sin(a) * 14).toFixed(1)} L${(354 + Math.cos(a) * 17).toFixed(1)},${(84 + Math.sin(a) * 17).toFixed(1)}" stroke="#8a5a3a" stroke-width="2"/>`; }).join("") +
       `<path d="M354,84 L354,71 M354,84 L363,88" stroke="#4a4a48" stroke-width="2" stroke-linecap="round"/>`;
     // a hanging basket spilling ivy, in front of the left window
-    const basket = (x, y, len) => `${ceilRose(x)}<path d="M${x},8 V${y - 14} M${x - 14},${y} L${x},${y - 16} L${x + 14},${y}" stroke="#4a4a48" stroke-width="1.3" fill="none"/>` +
+    const basket = (x, y, len) => `${ceilRose(x)}<path d="M${x},8 V${y - 14} M${x - 14},${y} L${x},${y - 16} L${x + 14},${y}" stroke="#6a4a34" stroke-width="1.3" fill="none"/>` +
       ivy(x - 10, y + 6, len * .8) + ivy(x + 9, y + 6, len, -.9) + ivy(x, y + 8, len * .55) +
       `<path d="M${x - 16},${y} H${x + 16} Q${x + 14},${y + 14} ${x},${y + 15} Q${x - 14},${y + 14} ${x - 16},${y}Z" fill="#b87048" ${S(1.8)}/><path d="M${x - 14},${y + 5} H${x + 14}" stroke="#8f5434" stroke-width="1.4"/>` +
       cluster(x, y - 4, 13, 18, 8, 2);
@@ -381,11 +383,14 @@
     if (o.kind === "boards") for (let y = y0 + 28, i = 0; y < y1 + 30; y += 30, i++) s += `<path d="M${x0},${Math.min(y, y1)} H${x1}" stroke="${o.b}" stroke-width="2.4"/><path d="M${x0 + (i * 97 + 60) % (x1 - x0)},${y - 30} V${Math.min(y, y1)} M${x0 + (i * 97 + 250) % (x1 - x0)},${y - 30} V${Math.min(y, y1)}" stroke="${o.b}" stroke-width="2.4"/>`;
     else if (o.kind === "terrazzo") { let r = 7; for (let y = y0 + 12, j = 0; y < y1; y += 26, j++) for (let x = x0 + (j % 2) * 20 + 8; x < x1; x += 40) { r = (r * 7 + 3) % 11; const f = [o.b, o.c, o.d][r % 3]; s += `<path d="M${x},${y} l${5 + r % 4},-3 l3,6 l-6,3Z" fill="${f}"/>`; } }
     else { for (let y = y0 + 40; y < y1; y += 40) s += `<path d="M${x0},${y} H${x1}" stroke="${o.b}" stroke-width="2.4"/>`; for (let x = x0 + 40; x < x1; x += 40) s += `<path d="M${x},${y0} V${y1}" stroke="${o.b}" stroke-width="2.4"/>`;
-      for (let y = y0 + 20, j = 0; y < y1; y += 80, j++) for (let x = x0 + 20 + (j % 2) * 80; x < x1; x += 160) s += `<path d="${starPath(x, y, 8)}" fill="${o.c}" stroke="${o.b}" stroke-width="1.6" stroke-linejoin="round"/>`; }
+      // (picky run2: "lone brass stars read as stray decals") a small mustard diamond inlaid where every four tiles
+      // meet, and a fine lighter line round each tile's face
+      for (let y = y0; y < y1; y += 40) for (let x = x0; x < x1; x += 40) s += `<path d="M${x + 4},${y + 4} H${x + 36} V${y + 36}" fill="none" stroke="#e8a888" stroke-width="1.2" opacity=".55"/>`;
+      for (let y = y0 + 40; y < y1; y += 40) for (let x = x0 + 40; x < x1; x += 40) s += `<path d="M${x},${y - 5} L${x + 5},${y} L${x},${y + 5} L${x - 5},${y}Z" fill="${o.c}" opacity=".45" stroke="${o.b}" stroke-width="1" stroke-linejoin="round"/>`; }
     return s;
   }
   // the bunting across the top, sagging to the middle; cp gives the canopy colours for "match"
-  function buntingArt(b, cp, x0, x1, y0, sag, n, api, k = 1) {
+  function buntingArt(b, cp, x0, x1, y0, sag, n, api, k = 1, gap = null) {
     const mid = (x0 + x1) / 2, half = (x1 - x0) / 2, at = (x) => y0 + sag * (1 - Math.pow((x - mid) / half, 2));
     const mix = ["#b8643e", "#d4a843", "#7d97b5", "#c98478", "#7d8f55"], cols = b.kind === "match" ? [cp.a, cp.b, cp.trim] : mix;
     const sw = !api || api.reduced ? "" : "rm-anim ";
@@ -393,8 +398,16 @@
     const step = (x1 - x0) / n;
     for (let i = 0; i <= n; i++) {
       if (api !== undefined && api !== null && b.kind !== "swags" && (i === 0 || i === n)) continue;
-      const x = x0 + i * step, y = at(x), c = cols[i % cols.length], g = (inner) => `<g class="${sw}fr-flut${i % 2 ? " d1" : ""}" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px">${inner}</g>`;
-      if (b.kind === "pennants" || b.kind === "match") s += g(`<path d="M${(x - 11 * k).toFixed(1)},${at(x - 11 * k).toFixed(1)} L${(x + 11 * k).toFixed(1)},${at(x + 11 * k).toFixed(1)} L${x.toFixed(1)},${(y + 19 * k).toFixed(1)}Z" fill="${c}" ${S(2 * k)}/>`);
+      const x = x0 + i * step + (gap && b.kind !== "swags" ? gap.off : 0);
+      if (gap && b.kind !== "swags" && gap.skip.some(([gx, gw]) => Math.abs(x - gx) < gw)) continue;
+      const y = at(x), c = cols[i % cols.length], g = (inner) => `<g class="${sw}fr-flut${i % 2 ? " d1" : ""}" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px">${inner}</g>`;
+      // (picky run2: "bare flat triangles and stars") cloth pennants folded over the cord with a hem band, a stitched
+      // edge and a little dot or diamond; the paper stars stay plain (picky run2 review: the folded ones read smaller and paler)
+      if (b.kind === "pennants" || b.kind === "match") { const xl = x - 11 * k, xr = x + 11 * k, yl = at(xl), yr = at(xr), ty = y + 19 * k, hb = 3.6 * k;
+        s += g(`<path d="M${f1(xl)},${f1(yl)} L${f1(xr)},${f1(yr)} L${f1(x)},${f1(ty)}Z" fill="${c}" ${S(2 * k)}/>` +
+          `<path d="M${f1(xl + 1.4 * k)},${f1(yl + hb)} L${f1(xr - 1.4 * k)},${f1(yr + hb)}" stroke="#3a2a1a" stroke-width="${f1(1 * k)}" opacity=".3"/>` +
+          `<path d="M${f1(xl + 4.4 * k)},${f1(yl + hb + 2 * k)} L${f1(x)},${f1(ty - 4.6 * k)} L${f1(xr - 4.4 * k)},${f1(yr + hb + 2 * k)}" fill="none" stroke="#f5ecd6" stroke-width="${f1(.9 * k)}" stroke-dasharray="${f1(1.6 * k)} ${f1(1.4 * k)}" opacity=".75"/>` +
+          (i % 2 ? `<circle cx="${f1(x)}" cy="${f1(y + 8 * k)}" r="${f1(2.2 * k)}" fill="#f5ecd6" opacity=".85"/>` : `<path d="M${f1(x)},${f1(y + 5.4 * k)} l${f1(2.2 * k)},${f1(2.8 * k)} l${f1(-2.2 * k)},${f1(2.8 * k)} l${f1(-2.2 * k)},${f1(-2.8 * k)}Z" fill="#f5ecd6" opacity=".85"/>`)); }
       else if (b.kind === "stars") s += g(`<path d="M${x},${y} V${y + 5 * k}" ${S(1.4 * k)}/><path d="${starPath(x, y + 13 * k, 9 * k)}" fill="${i % 2 ? "#cfb670" : "#e4d1ad"}" ${S(1.8 * k)}/>`);
       else if (b.kind === "hearts") s += g(`<path d="M${x},${y} V${y + 5 * k}" ${S(1.4 * k)}/><path d="${heartPath(x, y + 11 * k, 1.1 * k)}" fill="${i % 2 ? "#d8899c" : "#e0a3b0"}" ${S(1.8 * k)}/>`);
       else if (b.kind === "lanterns") s += g(`<path d="M${x},${y} V${y + 5 * k}" ${S(1.6 * k)}/><rect x="${x - 6 * k}" y="${y + 4 * k}" width="${12 * k}" height="${3 * k}" rx="1" fill="${C.woodDark}" ${S(1.4 * k)}/>` +
@@ -427,7 +440,15 @@
     `<path d="M12.2 23.2c2.2-2 6.4-1.6 7.8 1-.9 3.2-5 4.4-7.4 2.8.8-1.2.6-2.6-.4-3.8Z" fill="#d4a843"/><path d="M28.3 13.4l6 2.9-5.8 2.9Z" fill="#c47a52" ${S(1.4)}/><path d="M29.4 16.3h3.6" fill="none" ${S(1.1)}/>` +
     `<ellipse cx="24.3" cy="14.2" rx="1.35" ry="1.95" fill="${INK}"/><ellipse cx="22.3" cy="18.9" rx="2.3" ry="1.5" fill="#d9a0a0"/></g>`;
   function prize2(id, x, y, live) {
-    if (id === "duckies") return `<ellipse cx="${x}" cy="${y}" rx="22" ry="2" fill="#5a3e2a" opacity=".2"/>` + DUCK(x + 12, y, .62, true) + DUCK(x - 6, y, .95, false);
+    // (picky run2: "half the height of the other prizes") a little zinc tub of water with the big duck afloat in it and
+    // the small one perched on the rim
+    if (id === "duckies") return `<ellipse cx="${x}" cy="${y}" rx="24" ry="2" fill="#5a3e2a" opacity=".2"/>` +
+      `<ellipse cx="${x}" cy="${y - 20}" rx="22" ry="4.4" fill="#c4d2d3" ${S(1.8)}/><ellipse cx="${x - 1}" cy="${y - 19.6}" rx="19" ry="3.2" fill="#94b6b2"/>` +
+      DUCK(x - 4, y - 15, 1.05, false) +
+      `<path d="M${x - 22},${y - 20} L${x - 19},${y} H${x + 19} L${x + 22},${y - 20} C${x + 12},${y - 16.4} ${x - 12},${y - 16.4} ${x - 22},${y - 20}Z" fill="#a9b4b4" ${S(2)}/><path d="M${x - 20.6},${y - 11} H${x + 20.6}" stroke="#8a9696" stroke-width="1.6"/>` +
+      `<path d="M${x + 13},${y - 16} L${x + 11},${y - 3}" stroke="#c8d0cc" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<path d="M${x - 15},${y - 18.6} q2,1 4,0 M${x + 6},${y - 18.4} q2,1 4,0" fill="none" stroke="#e6eeec" stroke-width="1.1" stroke-linecap="round"/>` +
+      DUCK(x + 15, y - 22, .6, true);
     if (id === "candy") {   // a glass sweet jar: a knob lid, peppermints, wrapped toffees and a lollipop inside, a tied tag
       const mint = (a, b, r, f) => `<circle cx="${x + a}" cy="${y + b}" r="${r}" fill="#f5ecd6" ${S(1.3)}/><path d="M${x + a},${y + b} L${x + a},${y + b - r} A${r},${r} 0 0 1 ${f1(x + a + r * .87)},${f1(y + b - r * .5)}Z M${x + a},${y + b} L${f1(x + a - r * .87)},${f1(y + b + r * .5)} A${r},${r} 0 0 1 ${x + a},${y + b + r}Z" fill="${f}"/>`;
       const wrap = (a, b, f, rot) => `<g transform="rotate(${rot} ${x + a} ${y + b})"><path d="M${x + a - 9},${y + b - 3.4} L${x + a - 4},${y + b} L${x + a - 9},${y + b + 3.4}Z M${x + a + 9},${y + b - 3.4} L${x + a + 4},${y + b} L${x + a + 9},${y + b + 3.4}Z" fill="${f}" ${S(1.1)}/><ellipse cx="${x + a}" cy="${y + b}" rx="5.2" ry="4" fill="${f}" ${S(1.3)}/></g>`;
@@ -454,6 +475,10 @@
         `<path d="M${x - 12},${y - 18} C${x - 14},${y - 26} ${x - 10},${y - 30} ${x - 5},${y - 30} C${x - 3},${y - 25} ${x - 3},${y - 21} ${x - 4},${y - 18}Z" fill="#7d97b5" ${S(1.6)}/>` +
         `<path d="M${x + 2},${y - 18} L${x + 6},${y - 26}" ${S(1.8)}/><ellipse cx="${x + 6.5}" cy="${y - 27}" rx="4.6" ry="1.8" transform="rotate(-25 ${x + 6.5} ${y - 27})" fill="none" ${S(1.8)}/>` +
         `<circle cx="${x - 13}" cy="${y - 11}" r="4" fill="#f5ecd6" ${S(1.2)}/><path d="M${x - 13.6},${y - 13} l1,-.6 v4" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>` +
+        `<path d="M${x - 21},${y - 12} C${x - 10},${y - 13} ${x + 8},${y - 12} ${x + 23},${y - 10}" fill="none" stroke="#efe4cc" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<path d="M${x - 20},${y - 15} C${x - 18},${y - 17} ${x - 15},${y - 17.4} ${x - 12},${y - 17.4}" fill="none" stroke="#e0a090" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<path d="M${x - 22},${y - 7} H${x + 22}" stroke="#8a3e32" stroke-width="1.4" opacity=".7"/>` +
+        `<rect x="${x - 29}" y="${y - 12}" width="6" height="3.6" rx="1.4" fill="#8f8270" ${S(1.2)}/>` +
         wh(x - 14, y - 6, 6.6) + wh(x + 16, y - 5, 5.2);
     }
     if (id === "globe") {   // a snow globe: a cottage and a fir tree on a snowy mound, flakes as little stars, a turned wooden base
@@ -483,8 +508,14 @@
     if (id === "goldfish") return `<path d="M${x - 15},${y - 32} C${x - 24},${y - 18} ${x - 20},${y} ${x},${y} C${x + 20},${y} ${x + 24},${y - 18} ${x + 15},${y - 32}Z" fill="#b9d2e8" ${S(2.2)}/><path d="M${x - 19},${y - 22} C${x - 8},${y - 25} ${x + 8},${y - 19} ${x + 19},${y - 22} C${x + 20},${y - 10} ${x + 12},${y - 2} ${x},${y - 2} C${x - 12},${y - 2} ${x - 20},${y - 10} ${x - 19},${y - 22}Z" fill="#98b9d3"/>` +
       `<g class="${live}fr-swim"><path d="M${x - 8},${y - 12} C${x - 6},${y - 19} ${x + 6},${y - 19} ${x + 8},${y - 12} C${x + 6},${y - 6} ${x - 6},${y - 6} ${x - 8},${y - 12}Z M${x + 7},${y - 12} L${x + 14},${y - 17} L${x + 13},${y - 7}Z" fill="#ca935f" ${S(1.8)}/><circle cx="${x - 3.6}" cy="${y - 13.4}" r="1.4" fill="${INK}"/></g>` +
       `<path d="M${x - 15},${y - 32} L${x - 6},${y - 38} H${x + 6} L${x + 15},${y - 32}" fill="none" ${S(2.2)}/><path d="M${x - 6},${y - 38} C${x - 12},${y - 44} ${x - 6},${y - 48} ${x},${y - 40} C${x + 6},${y - 48} ${x + 12},${y - 44} ${x + 6},${y - 38}Z" fill="#d78a86" ${S(1.8)}/>`;
-    if (id === "pinwheels") { const pw = (cx, cy, a, b, d) => `<path d="M${cx},${cy} V${y - 10}" ${S(2.6)}/><g class="${live}fr-spin" style="transform-origin:${cx}px ${cy}px;animation-delay:${d}s">` + [0, 1, 2, 3].map((i) => `<path d="M${cx},${cy} L${cx},${cy - 12} Q${cx + 9},${cy - 11} ${cx + 8},${cy - 4}Z" fill="${i % 2 ? a : b}" ${S(1.6)} transform="rotate(${i * 90} ${cx} ${cy})"/>`).join("") + `</g><circle cx="${cx}" cy="${cy}" r="2.6" fill="${GOLD}" ${S(1.4)}/>`;
-      return pw(x - 9, y - 46, "#d78a86", "#e4d1ad", 0) + pw(x + 9, y - 38, "#8bafcb", "#d7c186", -1) + `<path d="M${x - 14},${y - 14} L${x - 11},${y} H${x + 11} L${x + 14},${y - 14}Z" fill="#e3abb8" ${S(2.2)}/>`; }
+    // (picky run2: "two flat pinwheels in a plain pink pot; reads as flowers") three folded paper pinwheels, each blade
+    // a lit face and a shaded fold, a brass pin, on striped wooden sticks standing in a turned wooden stand
+    if (id === "pinwheels") { const pw = (cx, cy, r, a, b, d) => `<path d="M${cx},${cy} V${y - 11}" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M${cx},${cy} V${y - 11}" stroke="${C.woodLight}" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<g class="${live}fr-spin" style="transform-origin:${cx}px ${cy}px;animation-delay:${d}s">` + [0, 1, 2, 3].map((i) => `<g transform="rotate(${i * 90} ${cx} ${cy})"><path d="M${cx},${cy} L${cx},${f1(cy - r)} Q${f1(cx + r * .8)},${f1(cy - r * .9)} ${f1(cx + r * .72)},${f1(cy - r * .3)}Z" fill="${i % 2 ? a : b}" ${S(1.6)}/>` +
+        `<path d="M${cx},${cy} L${f1(cx + r * .72)},${f1(cy - r * .3)} L${f1(cx + r * .3)},${f1(cy - r * .55)}Z" fill="#3a2a1a" opacity=".16"/></g>`).join("") + `</g><circle cx="${cx}" cy="${cy}" r="2.6" fill="${GOLD}" ${S(1.4)}/>`;
+      return pw(x - 12, y - 44, 12, "#c98478", "#efe4cc", 0) + pw(x + 11, y - 38, 11, "#7d97b5", "#d4a843", -1) + pw(x, y - 26, 9, "#7d8f55", "#efe4cc", -.5) +
+        `<rect x="${x - 19}" y="${y - 10}" width="38" height="10" rx="2" fill="${C.wood}" ${S(2)}/><path d="M${x - 17},${y - 6.4} H${x + 17}" stroke="${C.woodDark}" stroke-width="1.2"/><rect x="${x - 19}" y="${y - 12}" width="38" height="3.4" rx="1.4" fill="${C.woodLight}" ${S(1.4)}/>` +
+        `<path d="M${x - 24},${y - 3} h5 M${x + 19},${y - 3} h5" stroke="none"/>`; }
     if (id === "duckies") { const dk = (cx, k) => `<path d="M${cx - 11 * k},${y} C${cx - 14 * k},${y - 10 * k} ${cx - 8 * k},${y - 14 * k} ${cx - 2 * k},${y - 12 * k} C${cx - 6 * k},${y - 26 * k} ${cx + 10 * k},${y - 26 * k} ${cx + 6 * k},${y - 12 * k} C${cx + 14 * k},${y - 12 * k} ${cx + 14 * k},${y} ${cx + 6 * k},${y}Z" fill="#cfb670" ${S(2)}/>` +
       `<path d="M${cx + 7 * k},${y - 19 * k} l${7 * k},${1.6 * k} l${-6 * k},${3 * k}Z" fill="#ca935f" ${S(1.4)}/><circle cx="${cx + 3.6 * k}" cy="${y - 19.6 * k}" r="${1.5 * k}" fill="${INK}"/>`;
       return dk(x + 14, .7) + dk(x - 6, 1.15); }
@@ -496,14 +527,24 @@
       `<circle cx="${x + 5}" cy="${y - 14}" r="4" fill="#e9ddbe" ${S(1.4)}/>`;
     // the bottom shelf
     if (id === "balls") return ball(x - 13, y - 11, 11, "#c67b6e") + ball(x + 13, y - 11, 11, "#d1b574") + ball(x, y - 30, 11, "#68aaa5");
-    if (id === "rings") return `<rect x="${x - 14}" y="${y - 5}" width="28" height="5" rx="2" fill="${C.woodDark}" ${S(1.6)}/><rect x="${x - 3}" y="${y - 46}" width="6" height="42" rx="3" fill="${C.wood}" ${S(2)}/>` +
-      [["#d78a86", 9], ["#cfb670", 17], ["#8bafcb", 25]].map(([f, d]) => `<ellipse cx="${x}" cy="${y - d}" rx="${15 - d * .2}" ry="4.4" fill="none" stroke="${INK}" stroke-width="7"/><ellipse cx="${x}" cy="${y - d}" rx="${15 - d * .2}" ry="4.4" fill="none" stroke="${f}" stroke-width="3.8"/>`).join("");
+    // (picky run2: "flat silhouettes") a turned peg with a knob on a round base, rings stacked on it, each with a lit edge
+    if (id === "rings") return `<ellipse cx="${x}" cy="${y}" rx="18" ry="2" fill="#5a3e2a" opacity=".2"/><path d="M${x - 15},${y} L${x - 13},${y - 6} H${x + 13} L${x + 15},${y}Z" fill="${C.woodDark}" ${S(1.6)}/><rect x="${x - 15}" y="${y - 8}" width="30" height="3.4" rx="1.6" fill="${C.wood}" ${S(1.3)}/>` +
+      `<rect x="${x - 3}" y="${y - 46}" width="6" height="40" rx="3" fill="${C.wood}" ${S(2)}/><circle cx="${x}" cy="${y - 48}" r="4.4" fill="${C.woodDark}" ${S(1.6)}/><path d="M${x - 1.6},${y - 50} a2,2 0 0 1 2.4,-1" fill="none" stroke="#d8a874" stroke-width="1.2" stroke-linecap="round"/>` +
+      [["#c98478", 12], ["#d4a843", 20], ["#7d97b5", 28]].map(([f, d]) => `<ellipse cx="${x}" cy="${y - d}" rx="${15 - d * .2}" ry="4.4" fill="none" stroke="${INK}" stroke-width="7"/><ellipse cx="${x}" cy="${y - d}" rx="${15 - d * .2}" ry="4.4" fill="none" stroke="${f}" stroke-width="3.8"/>` +
+        `<path d="M${f1(x - (15 - d * .2) * .8)},${f1(y - d - 2.4)} Q${x},${f1(y - d - 5.2)} ${f1(x + (15 - d * .2) * .5)},${f1(y - d - 3.8)}" fill="none" stroke="#f5ecd6" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>`).join("");
     if (id === "globe") return `<circle cx="${x}" cy="${y - 27}" r="18" fill="#b0cde5" ${S(2.4)}/>` +
       `<path d="M${x - 13},${y - 15} A14,5 0 0 0 ${x + 13},${y - 15} A18,18 0 0 1 ${x - 13},${y - 15}Z" fill="#e9ddbe"/><path d="M${x},${y - 36} L${x - 10},${y - 28} H${x + 10}Z" fill="#d78a86" ${S(1.6)}/><rect x="${x - 7}" y="${y - 28}" width="14" height="12" fill="#e4d1ad" ${S(1.6)}/>` +
       `<circle cx="${x - 9}" cy="${y - 37}" r="1.8" fill="#e9ddbe"/><circle cx="${x + 10}" cy="${y - 32}" r="1.8" fill="#e9ddbe"/><circle cx="${x + 5}" cy="${y - 41}" r="1.8" fill="#e9ddbe"/>` +
       `<path d="M${x - 17},${y} L${x - 13},${y - 11} H${x + 13} L${x + 17},${y}Z" fill="#bf7871" ${S(2.2)}/>`;
-    if (id === "tops") { const tp = (cx, a, b, d) => `<g class="${live}fr-top" style="transform-origin:${cx}px ${y}px;animation-delay:${d}s"><path d="M${cx},${y} L${cx - 13},${y - 15} C${cx - 13},${y - 25} ${cx + 13},${y - 25} ${cx + 13},${y - 15}Z" fill="${a}" ${S(2.2)}/><path d="M${cx - 11},${y - 17} C${cx - 4},${y - 14} ${cx + 4},${y - 14} ${cx + 11},${y - 17}" fill="none" stroke="${b}" stroke-width="3.4"/><rect x="${cx - 2.4}" y="${y - 31}" width="4.8" height="9" rx="2" fill="${C.wood}" ${S(1.6)}/></g>`;
-      return tp(x - 13, "#8bafcb", "#d7c186", 0) + tp(x + 13, "#da91a0", "#e9ddbe", -.8); }
+    // (picky run2: "two plain cones") two turned wooden spinning tops: a round shoulder, painted bands, the underside in
+    // shade, a steel tip, a knob handle, a shine
+    if (id === "tops") { const tp = (cx, a, b, d) => `<g class="${live}fr-top" style="transform-origin:${cx}px ${y}px;animation-delay:${d}s">` +
+        `<path d="M${cx},${y} L${cx - 14},${y - 15} C${cx - 16},${y - 25} ${cx + 16},${y - 25} ${cx + 14},${y - 15}Z" fill="${a}" ${S(2.2)}/>` +
+        `<path d="M${cx},${y} L${cx - 14},${y - 15} C${cx - 6},${y - 12} ${cx + 6},${y - 12} ${cx + 14},${y - 15}Z" fill="#3a2a1a" opacity=".18"/>` +
+        `<path d="M${cx - 14.6},${y - 18} C${cx - 5},${y - 15} ${cx + 5},${y - 15} ${cx + 14.6},${y - 18}" fill="none" stroke="${b}" stroke-width="3.4"/><path d="M${cx - 9},${y - 10} C${cx - 3},${y - 8.4} ${cx + 3},${y - 8.4} ${cx + 9},${y - 10}" fill="none" stroke="${b}" stroke-width="2"/>` +
+        `<path d="M${cx - 10},${y - 21} C${cx - 7},${y - 23.4} ${cx - 3},${y - 24} ${cx},${y - 24}" fill="none" stroke="#fffaf0" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>` +
+        `<rect x="${cx - 2.4}" y="${y - 32}" width="4.8" height="10" rx="2" fill="${C.wood}" ${S(1.6)}/><circle cx="${cx}" cy="${y - 33}" r="3.4" fill="${C.woodDark}" ${S(1.4)}/><path d="M${cx - 1.4},${y - 1.6} L${cx},${y + 1} L${cx + 1.4},${y - 1.6}" fill="#8f8270" ${S(.9)}/></g>`;
+      return tp(x - 13, "#7d97b5", "#d4a843", 0) + tp(x + 13, "#c98478", "#efe4cc", -.8); }
     // a hobby horse: a little carousel-horse head on a stick, leaning on the stall
     return `<path d="M${x + 14},${y - 2} L${x - 2},${y - 38}" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M${x + 14},${y - 2} L${x - 2},${y - 38}" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>` +
       `<g transform="translate(${x - 4} ${y - 34})"><path d="M-6,8 C-10,-2 -6,-14 4,-16 L15,-8 C17,-5 15,-2 12,-2 L7,-2 C7,5 5,10 1,12Z" fill="#e9ddbe" ${S(2)}/><path d="M-6,8 C-14,2 -14,-10 -6,-16 C-4,-18 0,-18 4,-16 C-2,-12 -4,-4 -2,4Z" fill="#d79586" ${S(2)}/><circle cx="6" cy="-9" r="1.5" fill="${INK}"/><path d="M1,-16 L2,-22 L5.6,-16Z" fill="#e9ddbe" ${S(1.6)}/><path d="M7,-2 L12,-2" stroke="#bf7871" stroke-width="2.4"/></g>`;
@@ -516,7 +557,8 @@
       c.motif === "carved" ? `<path d="M${x - 14},${y + 2} C${x - 8},${y - 9} ${x - 2},${y + 8} ${x + 4},${y - 3} C${x + 8},${y - 10} ${x + 14},${y - 2} ${x + 12},${y + 5}" fill="none" stroke="${C.woodDark}" stroke-width="3" stroke-linecap="round"/><circle cx="${x - 14}" cy="${y + 2}" r="2.8" fill="${C.woodDark}"/>` :
       `<path d="${starPath(x, y, 10)}" fill="#d7c186" ${S(1.8)}/>`;
     return `<path d="M146,500 L170,478" fill="none" stroke="${INK}" stroke-width="7.4" stroke-linecap="round"/><path d="M146,500 L170,478" fill="none" stroke="${C.wood}" stroke-width="3.6" stroke-linecap="round"/><rect x="163" y="470" width="16" height="9" rx="4" fill="#b8643e" ${S(2)} transform="rotate(-42 171 474)"/>` +
-      `<rect x="26" y="490" width="120" height="66" rx="8" fill="${c.body}" ${S(2.4)}/><path d="M30,494 V552" stroke="#fffaf0" stroke-width="2" opacity=".3"/><rect x="34" y="500" width="104" height="44" rx="6" fill="${c.panel}" ${S(2)}/>` +
+      `<rect x="26" y="490" width="120" height="66" rx="8" fill="${c.body}" ${S(2.4)}/><path d="M30,494 V552" stroke="#fffaf0" stroke-width="2" opacity=".3"/>` +
+      (c.motif === "carved" ? `<path d="M28,497 C50,495 60,499 84,496 C108,493 124,498 144,496 M28,549 C52,547 70,551 92,548 C112,546 128,550 144,548" fill="none" stroke="#8a5a3a" stroke-width="1.4"/>` : "") + `<rect x="34" y="500" width="104" height="44" rx="6" fill="${c.panel}" ${S(2)}/>` +
       `<rect x="39" y="505" width="94" height="34" rx="4" fill="none" stroke="#c9a050" stroke-width="2"/><rect x="42" y="508" width="88" height="28" rx="3" fill="none" stroke="#c9a050" stroke-width="1" opacity=".7"/>` +
       `<text x="86" y="527" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="700" letter-spacing="1.5" fill="${c.body}">TREATS</text>` +
       `<g transform="translate(49 512) scale(.45)">${motif(0, 0)}</g><g transform="translate(123 512) scale(.45)">${motif(0, 0)}</g><g transform="translate(49 532) scale(.45)">${motif(0, 0)}</g><g transform="translate(123 532) scale(.45)">${motif(0, 0)}</g>` +
@@ -560,11 +602,19 @@
         `<rect x="-16.5" y="-32" width="33" height="5" rx="2.4" fill="#efe4cc" ${S(1.6)}/>` +
         [[-14, -30], [13, -30]].map(([a, b], i) => k1(a, b, i ? "#efd9a6" : "#f5ecd6", .8)).join("") + k1(-20, -2, "#f5ecd6", .7));
     }
-    // a soft pretzel on a square of parchment: a glossy brown twist, its lighter sheen, coarse salt
-    if (id === "pretzel") { const P = "M-4,-8 C-26,-6 -26,-36 -10,-36 C0,-36 4,-24 0,-18 C-4,-24 0,-36 10,-36 C26,-36 26,-6 4,-8 M-10,-12 L10,-26 M10,-12 L-10,-26";
-      return g(`<path d="M-24,0 L-20,-6 H22 L26,0Z" fill="#efe4cc" ${S(1.4)}/><path d="${P}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>` +
-        `<path d="${P}" fill="none" stroke="#a8743f" stroke-width="6.8" stroke-linecap="round"/><path d="M-18,-26 C-18,-32 -14,-34 -10,-34 M14,-34 C18,-33 20,-30 19,-25" fill="none" stroke="#c48e58" stroke-width="2" stroke-linecap="round"/>` +
-        [[-15, -29, 20], [-19, -18, -30], [13, -31, 60], [17, -18, 10], [-6, -14, -50], [6, -14, 40], [0, -21, 0]].map(([a, b, r]) => `<rect x="${a - 1.6}" y="${b - .9}" width="3.2" height="1.8" rx=".6" fill="#f5ecd6" transform="rotate(${r} ${a} ${b})"/>`).join("")); }
+    // a soft pretzel on a square of parchment (picky run2: "the loops are filled in... a lumpy bun"): a fat glossy rope
+    // with two open loops you can see through, the twist in the middle and its ends pressed onto the belly, a lighter
+    // baked sheen along the top of the rope, a darker underside, coarse salt
+    if (id === "pretzel") {
+      const P = "M0,-21 C-5,-30 -10,-40 -17,-40 C-26,-40 -29,-29 -24,-21 C-19,-12 -9,-8 0,-8 C9,-8 19,-12 24,-21 C29,-29 26,-40 17,-40 C10,-40 5,-30 0,-21";
+      const T = "M-4,-17 C-7,-14 -10,-12 -13,-10.6 M4,-17 C7,-14 10,-12 13,-10.6";
+      return g(`<path d="M-27,0 L-23,-6 H25 L29,0Z" fill="#efe4cc" ${S(1.4)}/><path d="M-21,-3 H21" stroke="#d8c7a4" stroke-width="1"/>` +
+        `<path d="${P} ${T}" fill="none" stroke="${INK}" stroke-width="10.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<path d="${P} ${T}" fill="none" stroke="#a0662f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<path d="M-22,-19 C-17,-11 -8,-9.4 0,-9.4 C8,-9.4 17,-11 22,-19" fill="none" stroke="#7e4c26" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<path d="M-25,-28 C-25,-35 -21,-38.4 -17,-38.4 M15,-38.4 C20,-38.4 24,-35 25,-29 M-11,-35 C-8,-31 -5,-27 -2,-23" fill="none" stroke="#c98e4e" stroke-width="2" stroke-linecap="round"/>` +
+        [[-20, -34, 20], [-24, -24, -30], [17, -36, 60], [23, -25, 10], [-9, -12, -50], [9, -12, 40], [-6, -27, 15], [6, -28, -20], [0, -10, 0]].map(([a, b, r]) => `<rect x="${a - 1.5}" y="${b - .9}" width="3" height="1.8" rx=".6" fill="#f5ecd6" transform="rotate(${r} ${a} ${b})"/>`).join(""));
+    }
     // a snow cone: a paper cone with its fold, a domed scoop of shaved ice in two syrups that drip over the rim, a spoon straw
     if (id === "snowcone") return g(`<path d="M-13,-24 L0,0 L13,-24Z" fill="#efe4cc" ${S(2.2)}/><path d="M-4,-24 L0,0" stroke="#d8c7a4" stroke-width="1.6"/><path d="M-6,-24 C-5,-17 -3,-9 -1,-3" fill="none" stroke="#d8c7a4" stroke-width="1"/>` +
       `<path d="M2,-40 L9,-62" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M2,-40 L9,-62" stroke="#c98478" stroke-width="2.2" stroke-linecap="round"/><path d="M7.4,-58 l4,-1.4" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>` +
@@ -574,9 +624,14 @@
       `<path d="M-8,-38 l2,-1 M-3,-33 l2,1 M5,-40 l2,-.6 M9,-31 l1.6,1 M-11,-29 l1.6,.8" stroke="#f5ecd6" stroke-width="1.3" stroke-linecap="round"/>` +
       `<path d="M-15,-24 C-18,-30 -15,-35 -11,-36 C-12,-42 -5,-47 0,-44 C5,-47 12,-42 11,-36 C15,-35 18,-30 15,-24Z" fill="none" ${S(2)}/><path d="M-15,-24 H15" ${S(1.6)}/>`);
     // churros: three ridged churros dusted with cinnamon sugar, in a paper cup with a scalloped rim and a heart label
-    const ch = (d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c4925a" stroke-width="5.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a8743f" stroke-width="1.2" stroke-linecap="round"/>`;
-    return g(ch("M-9,-46 C-10,-36 -8,-24 -6,-12") + ch("M1,-52 C0,-40 1,-26 2,-12") + ch("M10,-44 C11,-34 9,-24 8,-12") +
-      [[-10, -40], [-8, -30], [0, -46], [2, -36], [11, -38], [9, -28]].map(([a, b], i) => `<path d="M${a - 1},${b} l2,${i % 2 ? -1 : 1}" stroke="#efe4cc" stroke-width="1.2" stroke-linecap="round"/>`).join("") +
+    // (picky run2: "three plain sticks") fat fried churros: a golden rope with three deep ridges, a plain end cut at an angle,
+    // a crisp darker side, a dusting of cinnamon sugar
+    const ch = (d, ex, ey) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c98e4e" stroke-width="7.4" stroke-linecap="round"/>` +
+      `<g transform="translate(1.6 0)"><path d="${d}" fill="none" stroke="#a0662f" stroke-width="2.4" stroke-linecap="round"/></g><g transform="translate(-1.8 0)"><path d="${d}" fill="none" stroke="#a8743f" stroke-width="1" stroke-linecap="round"/></g>` +
+      `<path d="${d}" fill="none" stroke="#e2b77a" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 3"/>` +
+      `<ellipse cx="${ex}" cy="${ey + 1}" rx="4.4" ry="2.4" transform="rotate(-18 ${ex} ${ey + 1})" fill="#dcae6e" ${S(1.2)}/><path d="M${ex - 2.4},${ey + 1.6} l1.2,-1.4 M${ex},${ey + 1.2} l1.2,-1.4 M${ex + 2.2},${ey + .5} l1,-1.2" stroke="#a0662f" stroke-width=".9" stroke-linecap="round"/>`;
+    return g(ch("M-9,-46 C-10,-36 -8,-24 -6,-12", -9, -46) + ch("M1,-52 C0,-40 1,-26 2,-12", 1, -52) + ch("M10,-44 C11,-34 9,-24 8,-12", 10, -44) +
+      [[-12, -38], [-8, -30], [-2, -44], [3, -36], [12, -36], [7, -27], [-11, -24], [0, -28]].map(([a, b], i) => `<path d="M${a - 1},${b} l2,${i % 2 ? -1 : 1}" stroke="#f5ecd6" stroke-width="1.3" stroke-linecap="round"/>`).join("") +
       `<path d="M-14,-20 L-10,0 H10 L14,-20Z" fill="#efe4cc" ${S(2)}/><path d="M-14,-20 q2.3,3 4.6,0 q2.3,3 4.6,0 q2.3,3 4.6,0 q2.3,3 4.6,0 q2.3,3 4.6,0 q2.3,3 4.6,0" fill="#efe4cc" ${S(1.4)}/>` +
       `<path d="${heartPath(0, -10, .55)}" fill="#b85a4a"/>`);
   }
@@ -646,8 +701,8 @@
     s += `<defs>${wallPattern(pW, wl)}</defs><rect data-slot="wall" width="${W}" height="${FLOOR}" fill="url(#${pW})"/>`;
     s += `<g data-slot="floor" data-hop="floor">${floorArt(fl, 0, FLOOR, W, H)}</g><rect y="${FLOOR - 12}" width="${W}" height="12" fill="${C.woodLight}" ${S(2.4)}/>`;
     s += hallDecor(api);
-    // the bunting across the top
-    s += `<g data-slot="bunting" data-hop="bunting">${buntingArt(bn, cp, 10, 380, 14, 14, 10, api)}<circle cx="10" cy="14" r="3.4" fill="#c9a050" ${S(1.4)}/><circle cx="380" cy="14" r="3.4" fill="#c9a050" ${S(1.4)}/></g>`;
+    // the bunting across the top (picky run2: spaced so no flag sits behind the carousel flag or on a lamp cord)
+    s += `<g data-slot="bunting" data-hop="bunting">${buntingArt(bn, cp, 10, 380, 14, 14, 9, api, 1, { off: -20, skip: [[196, 20], [40, 14]] })}<circle cx="10" cy="14" r="3.4" fill="#c9a050" ${S(1.4)}/><circle cx="380" cy="14" r="3.4" fill="#c9a050" ${S(1.4)}/></g>`;
 
     // ---- the carousel (tap it to change the riders; tap its roof for the canopy) ----
     const CX = 166, TOP = 62, RIM = 126, HALF = 128, DECK = 392, DR = 138;
