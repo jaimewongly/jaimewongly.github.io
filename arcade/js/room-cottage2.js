@@ -772,7 +772,14 @@
   const floorTile = (o, api) => { const id = api.uid("fc"); return `<defs><clipPath id="${id}"><rect x="6" y="6" width="68" height="68" rx="12"/></clipPath></defs><g clip-path="url(#${id})"><rect x="6" y="6" width="68" height="68" fill="#b9c4a0"/>` +
     `<rect x="6" y="30" width="68" height="44" fill="${o.a}"/><path d="M26,30 L18,74 M46,30 L48,74 M66,30 L78,74" stroke="${o.b}" stroke-width="2"/><path d="M26,30 L18,74 L48,74 L46,30Z" fill="${o.c}" opacity=".45"/><path d="M30,50 H46 M50,62 H70" stroke="${o.b}" stroke-width="1.6"/><rect x="2" y="25" width="76" height="6" fill="${WOOD.walnut[0]}" ${S(1.6)}/></g>` +
     `<rect x="6" y="6" width="68" height="68" rx="12" fill="none" ${S(2.2)}/>`; };
-  const rugTile = (o, api) => rug(o, api, 12, 68, 20, 6, 74, 62, 48);
+  // the tile: the rug woven at room scale (the kit's motifs and border are sized in room px, so a tiny rug turns into
+  // all border and medallion), seen less steeply, then shrunk into the tile with an outline at tile scale
+  const rugTile = (o, api) => {
+    const k = .21, wF = 280, wN = 340, h = 210, top = 42 - h * k / 2, bot = 42 + h * k / 2;
+    const edge = o.style === "braided" ? `<ellipse cx="40" cy="42" rx="${((wN + wF) / 4 * k).toFixed(1)}" ry="${(h / 2 * k).toFixed(1)}" fill="none" ${S(1.6)}/>`
+      : `<path d="M${40 - wF * k / 2},${top} H${40 + wF * k / 2} L${40 + wN * k / 2},${bot} H${40 - wN * k / 2}Z" fill="none" ${S(1.6)}/>`;
+    return `<g transform="translate(40 42) scale(${k}) translate(-200 -200)">${rug(o, api, 200 - wF / 2, 200 + wF / 2, 200 - h / 2, 200 - wN / 2, 200 + wN / 2, 200 + h / 2, 200)}</g>${edge}`;
+  };
   const bedSnackTile = (o) => o.id === "none"
     ? `<path d="M7,45 C9,62 24,68 40,68 C56,68 71,62 73,45 Z" fill="none" stroke="#c9b99a" stroke-width="2.6" stroke-dasharray="5 4" stroke-linejoin="round"/><ellipse cx="40" cy="45" rx="33" ry="8.6" fill="none" stroke="#c9b99a" stroke-width="2.6" stroke-dasharray="5 4"/>` +
       `<path d="M33,25 L47,37 M47,25 L33,37" fill="none" stroke="#bdb09a" stroke-width="3" stroke-linecap="round"/>`
@@ -801,7 +808,7 @@
   R.add({
     music: MUSIC,
     id: "cottage2", title: "My Room", sub: "in the Cottage", building: "cottage", view: [W, H], mark: MARK,
-    needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261224r2", "js/room-hamster.js?v=20261226ham1", "js/room-cottage2-hamster.js?v=20261227snack1", "../dress-up/js/visit.js"],
+    needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261227eye1", "js/room-hamster.js?v=20261226ham1", "js/room-cottage2-hamster.js?v=20261227tie1", "../dress-up/js/visit.js"],
     slots: [
       { id: "sheets", label: "Quilt", options: SHEETS, tile: sheetTile, pickTitle: "Pick your quilt" },
       { id: "stuffy", label: "Stuffy", options: STUFFIES, tile: plushTile, pickTitle: "Who sleeps on your bed?" },

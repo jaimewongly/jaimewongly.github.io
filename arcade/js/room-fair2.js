@@ -648,8 +648,13 @@
     const at = (a) => { const d = dep(a); return { x: (OR * Math.cos(a * Math.PI / 180)).toFixed(1), dy: (15 * d).toFixed(1), y: (288 + 8 * d).toFixed(1), k: (1.45 + .3 * d).toFixed(3), f: front(d).toFixed(2), b: (1 - front(d)).toFixed(2) }; };
     if (!api.reduced) {
       let kF = "", kB = "", kK = "";
-      for (let j = 0; j <= 72; j++) { const p = (j / 72 * 100).toFixed(2), q = at(90 - j * 5);
-        kF += `${p}%{transform:translate(${q.x}px,${q.dy}px);opacity:${q.f}}`; kB += `${p}%{transform:translate(${q.x}px,${q.dy}px);opacity:${q.b}}`; kK += `${p}%{transform:translate(0,${q.y}px) scale(${q.k})}`; }
+      // (picky run1: at the sides both copies showed half see-through at once, ghost horses) the copies now hand over one
+      // after the other: the one going out fades in 2 degrees of turn, then the other fades in, so only one shows
+      const fOf = (j) => (j <= 17.6 ? 1 : j < 18 ? (18 - j) / .4 : j <= 54 ? 0 : j < 54.4 ? (j - 54) / .4 : 1);
+      const bOf = (j) => (j <= 18 ? 0 : j < 18.4 ? (j - 18) / .4 : j <= 53.6 ? 1 : j < 54 ? (54 - j) / .4 : 0);
+      const js = Array.from({ length: 73 }, (_, j) => j).concat([17.6, 18.4, 53.6, 54.4]).sort((x, y) => x - y);
+      for (const j of js) { const p = (j / 72 * 100).toFixed(3), q = at(90 - j * 5);
+        kF += `${p}%{transform:translate(${q.x}px,${q.dy}px);opacity:${fOf(j).toFixed(2)}}`; kB += `${p}%{transform:translate(${q.x}px,${q.dy}px);opacity:${bOf(j).toFixed(2)}}`; kK += `${p}%{transform:translate(0,${q.y}px) scale(${q.k})}`; }
       s += `<defs><style>.rm-anim.fr-orF{animation:fr-orF ${TURN}s linear infinite}.rm-anim.fr-orB{animation:fr-orB ${TURN}s linear infinite}.rm-anim.fr-orK{animation:fr-orK ${TURN}s linear infinite}` +
         `@keyframes fr-orF{${kF}}@keyframes fr-orB{${kB}}@keyframes fr-orK{${kK}}</style></defs>`;
     }
@@ -1053,7 +1058,7 @@
       { id: "floor", label: "Floor", options: FLOORS, tile: floorTile },
       { id: "ring", label: "Brass Ring", hidden: true, options: [{ id: "none", name: "Not yet" }, { id: "got", name: "Brass Ring" }], tile: () => "" },
     ],
-    activities: [{ id: "toss", label: "Ring Toss", title: "Ring Toss", sub: "at Carousel Hall", icon: TOSS_ICON, pin: { x: 38.5, y: 91.5 }, open: ringToss }],
+    activities: [{ id: "toss", label: "Ring Toss", title: "Ring Toss", sub: "at Carousel Hall", icon: TOSS_ICON, pin: { x: 38.5, y: 72 }, open: ringToss }],
     talk: { clown: ["Honk honk! I'm the prize!", "You won me fair and square.", "Have you tried the ring toss?", "Best seat in the hall, up here.", "I can see the whole carousel from here!"] },
     groups: [
       { id: "carousel", label: "Carousel", slots: ["riders", "canopy"] },

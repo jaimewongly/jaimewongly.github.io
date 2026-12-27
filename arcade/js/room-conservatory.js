@@ -36,7 +36,7 @@
     { id: "white", name: "Painted White", a: "#ece6d8", b: "#c9c1ae", c: "#faf6ec" },
     { id: "sage", name: "Sage Green", a: "#9aa886", b: "#7b8a68", c: "#b9c4a6" },
     { id: "iron", name: "Black Iron", a: "#4a4a48", b: "#33332f", c: "#6a6a66" },
-    { id: "cream", name: "Cream and Brass", a: "#e6d5b0", b: "#c4ad80", c: "#f4e8cc" },
+    { id: "cream", name: "Cream and Brass", a: "#e6d5b0", b: "#c9a050", c: "#f4e8cc" },   // b: brass trim (picky run1)
   ];
   const PLANTS = [
     { id: "classic", name: "Palm and Citrus" },
@@ -230,9 +230,22 @@
       `<path d="M-22,-28 H22" stroke="#a8823a" stroke-width="1.6"/>` + c.front;
   };
   const monstera = (A) => {
-    const mleaf = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M0,0 C-26,-6 -34,-34 -18,-52 C-8,-62 10,-62 20,-50 C34,-32 26,-6 0,0Z" fill="${G4}" ${S(1.6)}/>` +
-      `<path d="M0,-2 C-2,-20 0,-40 2,-56" fill="none" stroke="${GD}" stroke-width="1.4"/><path d="M-22,-24 l10,4 M-26,-38 l12,6 M22,-24 l-10,4 M24,-38 l-12,6 M-16,-50 l8,8 M16,-50 l-8,8" stroke="#e8f2ee" stroke-opacity=".0" stroke-width="3"/>` +
-      `<path d="M-21,-20 l9,3 M-25,-36 l11,5 M21,-20 l-9,3 M24,-36 l-11,5" stroke="${GD}" stroke-width="3.4" stroke-linecap="round"/></g>`;
+    // (picky run1: the leaves were circle blobs) a real monstera leaf: a heart-shaped blade with its base notch, deep
+    // wedge splits cut in from the edge toward the midrib on both sides, and the midrib and side veins
+    const MPATH = (() => {
+      const P = (phi, f = 1) => [30 * f * Math.cos(phi * Math.PI / 180), -30 + 31 * f * Math.sin(phi * Math.PI / 180)];
+      const slits = [52, 20, -12, -44], right = [];
+      for (let phi = 84; phi >= -90; phi -= 4) {
+        const sl = slits.find((q) => Math.abs(phi - q) < 6);
+        if (sl !== undefined) { if (phi - sl >= 2) right.push(P(sl + 6), P(sl + 1.5, .38), P(sl - 1.5, .38), P(sl - 6)); continue; }
+        right.push(P(phi));
+      }
+      const left = right.slice(0, -1).reverse().map(([x, y]) => [-x, y]);
+      return "M0,-5 " + right.concat(left).map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ") + "Z";
+    })();
+    const mleaf = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="${MPATH}" fill="${G4}" ${S(1.6)}/>` +
+      `<path d="M0,-3 C-1,-22 0,-42 0,-58" fill="none" stroke="${GD}" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<path d="M0,-14 L-18,-8 M0,-14 L18,-8 M0,-26 L-22,-24 M0,-26 L22,-24 M0,-38 L-20,-42 M0,-38 L20,-42 M0,-48 L-12,-55 M0,-48 L12,-55" stroke="${GD}" stroke-width="1" stroke-opacity=".55" stroke-linecap="round"/></g>`;
     return contact(0, 2, 34, 5) + [[-10, -50, -30, 1], [8, -60, 20, 1.1], [-2, -90, -5, 1.15], [20, -96, 40, .9], [-26, -84, -55, .9]].map(([x, y, r, k]) => `<path d="M0,-40 Q${x / 2},${(y - 40) / 2} ${x},${y}" fill="none" stroke="${G1}" stroke-width="2.4"/>`).join("") +
       `<g class="${A}cv-sway">` + [[-10, -50, -30, 1], [8, -60, 20, 1.1], [-2, -90, -5, 1.15], [20, -96, 40, .9], [-26, -84, -55, .9]].map(([x, y, r, k]) => mleaf(x, y, r, k)).join("") + `</g>` + g(0, 0, 1, pot(54, 44, "#4f6688", "#6a7fa0", true));
   };
@@ -391,13 +404,29 @@
   const standPlate = (w, y) => `<path d="M${-w / 2},${y} C${-w / 2 + 3},${y + 4.6} ${w / 2 - 3},${y + 4.6} ${w / 2},${y} Z" fill="${CHINA}" ${S(1.6)}/><ellipse cx="0" cy="${y}" rx="${w / 2}" ry="2.2" fill="${CHINA}" ${S(1.4)}/><path d="M${-w / 2 + 3},${y + 2} C${-w / 4},${y + 3.6} ${w / 4},${y + 3.6} ${w / 2 - 3},${y + 2}" fill="none" stroke="${GILT}" stroke-width="1.2"/>`;
   // the tea shop's chocolate fountain: three gold tiers with milk chocolate pouring down, a strawberry on top
   const MILK = "#b97c4b", DARKC = "#5e3624";
+  // (picky run1: read as dry stacked pots) the chocolate fountain: gold tiers with chocolate pouring over every lip in
+  // a sheet with flow lines and a drippy hem, drips down each bowl, a bubbling crown at the top and a pool in the basin
   const fountain = () => {
-    const c = MILK;
-    const bowl = (y, w) => `<path d="M${-w},${y} H${w} C${w - 2},${y + 7} ${-w + 2},${y + 7} ${-w},${y} Z" fill="${GILT}" ${S(1.7)}/><path d="M${-w + 2},${y} C${-w / 2},${y - 2.6} ${w / 2},${y - 2.6} ${w - 2},${y}" fill="${c}" ${S(1.3)}/>`;
-    const curtain = (y0, y1, w) => `<path d="M${-w},${y0} C${-w - 1},${(y0 + y1) / 2} ${-w + 2},${y1 - 4} ${-w + 1},${y1} H${w - 1} C${w - 2},${y1 - 4} ${w + 1},${(y0 + y1) / 2} ${w},${y0} Z" fill="${c}" ${S(1.5)}/><path d="M${-w + 4},${y0 + 3} V${y1 - 3}" stroke="#efe4cc" stroke-width="1.3" stroke-linecap="round" opacity=".4"/>`;
-    return `<rect x="-14" y="-6" width="28" height="6" rx="2.4" fill="${GILT}" ${S(1.6)}/>` + tube("M0,-6 V-66", "#a8823a", 2.4, 5.4) +
-      curtain(-22, -8, 23) + bowl(-24, 25) + curtain(-44, -27, 15) + bowl(-45, 17) + curtain(-62, -48, 9) + bowl(-62, 10.6) +
-      `<path d="M-5,-64 C-6,-70 0,-71 1,-67 C2,-71 7,-69 5,-64 Z" fill="${c}" ${S(1.4)}/><path d="M-1.6,-71.5 C-3.4,-73 -2.6,-76 0,-76 C2.6,-76 3.4,-73 1.6,-71.5 C.8,-70.4 -.8,-70.4 -1.6,-71.5Z" fill="#d75a4a" ${S(1)}/>`;
+    const c = "#7e4a2c", fall = "#9a5e36", hi = "#c99060";
+    const drips = (y, w) => [-.7, -.25, .2, .62].map((u, i) => { const x = u * w, l = 3 + (i % 2) * 2.4;
+      return `<path d="M${(x - 2).toFixed(1)},${y} V${(y + l).toFixed(1)} C${(x - 2).toFixed(1)},${(y + l + 2.4).toFixed(1)} ${(x + 2).toFixed(1)},${(y + l + 2.4).toFixed(1)} ${(x + 2).toFixed(1)},${(y + l).toFixed(1)} V${y}Z" fill="${c}" ${S(1.1)}/>`; }).join("");
+    const bowl = (y, w) => `<path d="M${-w},${y} H${w} C${w - 2},${y + 8} ${-w + 2},${y + 8} ${-w},${y} Z" fill="${GILT}" ${S(1.7)}/><path d="M${-w + 3},${y + 3.4} C${-w / 2},${y + 5} ${w / 2},${y + 5} ${w - 3},${y + 3.4}" fill="none" stroke="#f0d68a" stroke-width="1.3" stroke-linecap="round"/>` + drips(y + .4, w * .8) +
+      `<path d="M${-w - 1},${y + .6} C${-w / 2},${y - 3.2} ${w / 2},${y - 3.2} ${w + 1},${y + .6} C${w / 2},${y + 2} ${-w / 2},${y + 2} ${-w - 1},${y + .6}Z" fill="${c}" ${S(1.3)}/>` +
+      `<path d="M${-w / 2},${y - 1.2} C${-w / 4},${y - 2} ${w / 6},${y - 2} ${w / 3},${y - 1.4}" fill="none" stroke="${hi}" stroke-width="1.2" stroke-linecap="round"/>`;
+    // a falling sheet from y0 to y1, a touch narrower as it falls, with a wavy hem where it lands
+    const curtain = (y0, y1, w) => { let hem = ""; const n = Math.max(3, Math.round(w / 4.5)), wb = w - 1.5, m = (y0 + y1) / 2;
+      for (let i = 0; i < n; i++) { const x0 = -wb + 2 * wb * i / n, x1 = -wb + 2 * wb * (i + 1) / n; hem += ` C${x0.toFixed(1)},${y1 + 2.8} ${x1.toFixed(1)},${y1 + 2.8} ${x1.toFixed(1)},${y1}`; }
+      return `<path d="M${-w},${y0} C${-w + .5},${m} ${-wb},${y1 - 3} ${-wb},${y1}${hem} C${wb},${y1 - 3} ${w - .5},${m} ${w},${y0}Z" fill="${fall}" ${S(1.4)}/>` +
+        [-.55, -.1, .35, .7].map((u, i) => `<path d="M${(u * w).toFixed(1)},${y0 + 2} V${(y1 - 1).toFixed(1)}" stroke="${i % 2 ? DARKC : hi}" stroke-width="${i % 2 ? .9 : 1.3}" stroke-linecap="round" opacity="${i % 2 ? .45 : .8}"/>`).join(""); };
+    return `<path d="M-28,-5 H28 C26,2 -26,2 -28,-5Z" fill="${GILT}" ${S(1.6)}/><ellipse cx="0" cy="-5" rx="28" ry="3.4" fill="${c}" ${S(1.4)}/><path d="M-18,-5.6 C-10,-7.4 6,-7.4 14,-6" fill="none" stroke="${hi}" stroke-width="1.2" stroke-linecap="round"/>` +
+      tube("M0,-6 V-66", "#a8823a", 2.4, 5.4) +
+      curtain(-23, -6, 23) + bowl(-24, 25) + curtain(-44, -27, 15) + bowl(-45, 17) + curtain(-62, -48, 9) + bowl(-62, 10.6) +
+      // the bubbling crown where the chocolate wells up out of the top
+      `<path d="M-6.4,-63 C-7,-68 -3.4,-71.6 0,-71.6 C3.4,-71.6 7,-68 6.4,-63Z" fill="${c}" ${S(1.4)}/><path d="M-3,-68.4 C-1.6,-69.8 1.2,-70 2.6,-68.8" fill="none" stroke="${hi}" stroke-width="1.2" stroke-linecap="round"/>` +
+      `<circle cx="4.4" cy="-73.4" r="1.3" fill="${c}" ${S(.9)}/>` +
+      // a strawberry on a skewer, dipped in the falling chocolate
+      `<path d="M44,-58 L22,-38" stroke="#d8b888" stroke-width="1.6" stroke-linecap="round"/><g transform="translate(19 -35) rotate(-48)"><path d="M0,7 C-5.4,4 -5.8,-2.6 -4,-4.6 C-1.8,-6.4 1.8,-6.4 4,-4.6 C5.8,-2.6 5.4,4 0,7Z" fill="#d75a4a" ${S(1.1)}/>` +
+      `<path d="M-4.8,.6 C-4.6,3.8 -2.8,5.4 0,7 C2.8,5.4 4.6,3.8 4.8,.6 C2,2.2 -2,2.2 -4.8,.6Z" fill="${DARKC}" ${S(1)}/><path d="M-3.2,-5 L-1,-7.4 L0,-5.2 L1.4,-7.4 L3.2,-5Z" fill="${G2}" ${S(.8)}/></g>`;
   };
   // the tea shop's plate of strawberries dipped in chocolate
   const dipped = () => {
@@ -544,7 +573,8 @@
     let s = contact(195, 422, 80, 4) + `<rect x="118" y="352" width="154" height="9" fill="#a8743f" ${S(1.8)}/><path d="M120,354 H270" stroke="#c48e58" stroke-width="1.6"/>` +
       `<path d="M126,361 V420 M264,361 V420 M126,396 H264" stroke="#8a5a3a" stroke-width="5"/>`;
     // the plant you potted at the bench (the activity), standing at the right end
-    if (pt && pt.id !== "none") s += contact(290, KNEE + 1, 17, 2.6) + `<g class="${A}cv-sway">${g(290, KNEE, .85, potted(pp.id, pt.id))}</g>`;
+    // (picky run1: the right tree hid it) a little further left, and the right tree stands further right
+    if (pt && pt.id !== "none") s += contact(282, KNEE + 1, 17, 2.6) + `<g class="${A}cv-sway">${g(282, KNEE, .85, potted(pp.id, pt.id))}</g>`;
     // a seed tray of carrot tops
     s += `<path d="M194,352 V336 H264 V352Z" fill="#a8743f" ${S(1.6)}/><path d="M194,344 H264" stroke="#8a5a3a" stroke-width="1.4"/><path d="M212,336 V352 M246,336 V352" stroke="#c48e58" stroke-width="1.6"/>` +
       `<path d="M196,338 C214,334 244,334 262,338" fill="#5a3e2a" ${S(1.2)}/>` +
@@ -583,7 +613,7 @@
     { id: "terracotta", name: "Terracotta", f: "#b87048", rim: "#c98a5a" },
     { id: "blue", name: "Blue Glaze", f: "#4f6688", rim: "#6a7fa0" },
     { id: "cream", name: "Cream", f: "#e6dcc4", rim: "#efe4cc" },
-    { id: "copper", name: "Copper", f: "#b87048", rim: "#c9a050", band: "#c9a050" },
+    { id: "copper", name: "Copper", f: "#c97a4c", rim: "#e0a272", band: "#c9a050" },
     { id: "moss", name: "Mossy Stone", f: "#a8a08a", rim: "#bdb59c", moss: true },
   ];
   const POTPLANTS = [
@@ -592,7 +622,7 @@
   ];
   // a pot of soil, foot at 0,0, about 40 wide and 34 tall; soil 0 to 3 (how full)
   function potArt(p, soil = 3) {
-    const glaze = p.id === "blue" || p.id === "cream";
+    const glaze = p.id === "blue" || p.id === "cream" || p.id === "copper";
     let s = `<path d="M-20,-32 L-16,0 H16 L20,-32Z" fill="${p.f}" ${S(1.8)}/>`;
     if (p.id === "cream") s += `<path d="M-12,-30 L-10,-2 M-4,-30 V-2 M4,-30 V-2 M12,-30 L10,-2" stroke="#cfc3a6" stroke-width="1.6"/>`;
     if (p.band) s += `<path d="M-18.5,-16 H18.5" stroke="${p.band}" stroke-width="3"/><path d="M-18.2,-14.6 H18.2" stroke="#a8823a" stroke-width=".8"/>`;
@@ -697,12 +727,13 @@
         [0, 10, 20].map((d) => g(-90, BENCH - d, .9, `<path d="M-20,-14 L-16,0 H16 L20,-14Z" fill="#b87048" ${S(1.6)}/>`)).join("");
       s += `<ellipse id="pb-trs" cx="132" cy="${BENCH + 1}" rx="30" ry="2.6" fill="#3a2a1a" opacity=".18"/>`;
       s += `<g class="pb-tool" id="pb-tr" style="transform:${trHome}"><path d="M0,0 L18,-26" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M18,-26 L30,-46 C38,-44 40,-34 30,-28Z" fill="#a8a8a2" ${S(1.4)}/><g id="pb-scoop" opacity="0"><ellipse cx="31" cy="-37" rx="7" ry="4" fill="#5a3e2a"/></g></g>`;
-      // the pot, then the watering can (it faces the pot, so its spout points left; the plushie stands in front of it
-      // while it waits on the bench), then the plushie
+      // the pot, then the watering can (it faces the pot, so its spout points left), then the plushie on the shelf
       s += contact(PX, BENCH + 2, 56, 5) + `<g transform="translate(${PX} ${BENCH}) scale(${PK})"><g id="pb-pot"></g><g id="pb-plant"></g></g>`;
       s += contact(356, BENCH + 1, 32, 3) + `<g class="pb-tool" id="pb-can" style="transform:${canHome}"><g transform="scale(-1.3 1.3)">${can}</g><g class="pb-drops" id="pb-drops" transform="translate(-64 -65.4) rotate(40)">` +
         [[0, 2], [-5, 10], [5, 13], [-1, 21]].map(([x, y], k) => `<g class="pb-d" style="animation-delay:${-k * .12}s"><ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.6" fill="#8fb8d8" ${S(1.2)}/></g>`).join("") + `</g></g>`;
-      s += contact(290, BENCH + 1, 34, 3) + `<g id="pb-pl"><svg x="246" y="${BENCH - 96}" width="90" height="104" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g>`;
+      // (picky run1: on the bench it stood over the can's spout while the hint asks for the can) the plushie watches from
+      // the glass shelf above, beside the seedling tray, so the can is always in full view
+      s += contact(316, 233, 32, 3) + `<g id="pb-pl"><svg x="272" y="${232 - 100}" width="90" height="104" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g>`;
       // light from the upper left, in two layers; the right side in shade
       s += `<g pointer-events="none"><path d="M-300,-300 L40,-300 L300,${BENCH} L120,${BENCH}Z" fill="${SUN}" opacity=".14"/><path d="M-200,-300 L-60,-300 L230,${BENCH} L160,${BENCH}Z" fill="${SUN}" opacity=".12"/>` +
         `<path d="M360,-300 H690 V${BENCH + 430} H420Z" fill="${DIM}" opacity=".1"/></g>`;
@@ -798,9 +829,9 @@
     // the shade side and the floor under the far plants
     s += `<path d="M300,${FLOOR} H${W} V${H} H360Z" fill="${DIM}" opacity=".1" pointer-events="none"/><path d="M0,${FLOOR} H${W} V${FLOOR + 10} H0Z" fill="${DIM}" opacity=".12" pointer-events="none"/>`;
     // the big plants left and right
-    s += `<g data-slot="plants" data-hop="plants">${g(46, 470, .95, set.L)}${g(350, 452, .92, set.Rt)}</g>`;
+    s += `<g data-slot="plants" data-hop="plants">${g(46, 470, .95, set.L)}${g(368, 452, .92, set.Rt)}</g>`;
     // visiting beetles you have found (read only), on the palm's pot rim and the bench
-    const got = api.found.beetles().slice(-3), spots = [[70, 418, -20], [244, 346, 10], [336, 404, 15]];
+    const got = api.found.beetles().slice(-3), spots = [[70, 418, -20], [244, 346, 10], [354, 404, 15]];
     got.forEach((b, i) => { const [x, y, r] = spots[i]; s += `<g pointer-events="none" transform="rotate(${r} ${x} ${y})"><image href="${b.img}" x="${x - 13}" y="${y - 22}" width="26" height="26"/></g>`; });
     // the watering can by the bench
     s += contact(200, 540, 30, 5) + g(196, 540, 1.05, can);
@@ -809,6 +840,9 @@
     // the chair (right front), its cushion, and the plushie on it
     s += contact(298, 582, 50, 6) + `<g data-slot="chair" data-hop="chair">${g(298, 528, .7, chair(ch.id, cu))}</g>`;
     s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="253" y="440" width="86" height="99" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>`;
+    // (picky run1) the picked cushion was all under the plushie: now it also holds the tile's square tufted cushion in its
+    // lap, so a cushion pick always shows
+    s += `<g data-slot="cushion" data-hop="cushion">${g(304, 517, 1, `<g transform="rotate(7) scale(.6) translate(-40 -41)">${cushionTile(cu)}</g>`)}</g>`;
     // a fern in a pot at the front left, cropped by the edge, for depth
     const ff = fernCrown(-40, 20, 64, A);
     s += `<g pointer-events="none">${g(-6, 612, 1.1, ff.back + pot(50, 34) + ff.front)}</g>`;
