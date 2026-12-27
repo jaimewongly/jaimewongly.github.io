@@ -590,20 +590,29 @@
     },
   };
   const PIECES = {
-    gold: ["stack", "crown", "goblet", "coin", "stack", "coin", "stack", "coin"],
-    gems: ["gem", "gem", "stack", "gem", "gem", "gem", "coin", "gem"],
-    royal: ["crown", "goblet", "coin", "crown", "goblet", "stack", "goblet", "crown"],
-    chess: ["king", "pawn", "knight", "stack", "pawn", "king", "knight", "pawn"],
-    cards: ["card", "card", "coin", "card", "card", "stack", "card", "card"],
-    silver: ["pearls", "stack", "pearls", "coin", "pearls", "stack", "pearls", "coin"],
+    gold: ["stack", "crown", "goblet", "coin", "stack", "coin"],
+    gems: ["gem", "gem", "stack", "gem", "gem", "coin"],
+    royal: ["crown", "goblet", "coin", "crown", "goblet", "stack"],
+    chess: ["king", "pawn", "king", "knight", "pawn", "stack"],
+    cards: ["card", "card", "coin", "card", "card", "stack"],
+    silver: ["pearls", "stack", "pearls", "coin", "pearls", "stack"],
   };
-  // where the pieces sit: x, and how far down the front of the hoard (0 at its top, 1 at the floor)
-  const SPOTS = [[46, .8], [112, .52], [168, .16], [236, .2], [300, .14], [206, .94], [286, .9], [354, .84]];
+  // where the pieces sit: x, and how far down the front of the hoard (0 at its top, 1 at the floor).
+  // (picky run2) every spot is where it shows: clear of the Sweet Dreams pin along the bottom middle, the plush, the
+  // paws and the tail; the last, small one peeks out between the plush and the right paw
+  const SPOTS = [[50, .7], [86, .44], [128, .5], [168, .16], [186, .56], [286, .36]];
+  // the serpents (Long, Feathered) lay their tail tuft or feather fan across the middle, so theirs go round it: two
+  // low on the left, two to the right of the plush
+  const SERPENT_SPOTS = [[46, .7], [80, .4], [104, .76], [282, .24], [318, .32], [300, .5]];
   function hoardPieces(style, P, cs, dk) {
     const kind = PIECES[style] || PIECES.gold;
-    // (Picky) the serpents' tail tuft lies where the third piece sits, so for them it moves down to the front left
-    const spots = dk === "long" || dk === "feathered" ? SPOTS.map((p, i) => i === 2 ? [176, .9] : p) : SPOTS;
-    return spots.map(([x, v], i) => { const y = Math.round(P + 22 + v * (560 - P - 22)); return `<g transform="translate(${x} ${y}) scale(1.25) translate(${-x} ${-y})">${P_[kind[i]](x, y, cs, i)}</g>`; }).join("");
+    // the Little Pile leaves only a thin strip between the paws and the pin: its pieces sit a little smaller, and the
+    // second one drops below the claws
+    const k = P > 460 ? 1 : 1.25;
+    // the Wyvern's plush sits further left, over the third and fourth spots: those two go either side of it
+    const spots = dk === "long" || dk === "feathered" ? SERPENT_SPOTS : dk === "wyvern" ? SPOTS.map((p, i) => i === 2 ? [104, .7] : i === 3 ? [232, .3] : p)
+      : k === 1 ? SPOTS.map((p, i) => i === 1 ? [96, .86] : p) : SPOTS;
+    return spots.map(([x, v], i) => { const y = Math.round(P + 22 + v * (560 - P - 22)); return `<g transform="translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})">${P_[kind[i]](x, y, cs, i)}</g>`; }).join("");
   }
   const twinkle = (x, y, delay) => `<path class="rm-anim rm-twinkle" style="transform-origin:${x}px ${y}px;animation-delay:${delay}s" d="M${x},${y - 10} L${x + 2.5},${y - 2.5} L${x + 10},${y} L${x + 2.5},${y + 2.5} L${x},${y + 10} L${x - 2.5},${y + 2.5} L${x - 10},${y} L${x - 2.5},${y - 2.5}Z" fill="#f5ecd6" ${S(1.8)}/>`;
 
@@ -630,11 +639,28 @@
         `<rect x="${x - 26}" y="${y - 10}" width="52" height="10" rx="4" fill="${GOLD}" ${S(2.2)}/><circle cx="${x - 16}" cy="${y - 86}" r="4.4" fill="#b85a4a" ${S(1.8)}/>`;
     }
     if (id === "lamp") {
-      const hd = `M${x - 26},${y - 24} C${x - 40},${y - 30} ${x - 40},${y - 14} ${x - 28},${y - 16}`;
-      return `<path d="${hd}" fill="none" ${S(6)}/><path d="${hd}" fill="none" stroke="${GOLD}" stroke-width="2.6"/>` +
-        `<path d="M${x - 26},${y - 22} C${x - 26},${y - 40} ${x + 20},${y - 40} ${x + 24},${y - 26} L${x + 46},${y - 38} C${x + 44},${y - 30} ${x + 36},${y - 20} ${x + 20},${y - 14} C${x + 4},${y - 8} ${x - 18},${y - 10} ${x - 26},${y - 22}Z" fill="${GOLD}" ${S(2.4)}/>` +
-        `<path d="M${x - 10},${y - 36} C${x - 10},${y - 46} ${x + 6},${y - 46} ${x + 6},${y - 36}Z" fill="${GOLD}" ${S(2.2)}/><circle cx="${x - 2}" cy="${y - 48}" r="3.4" fill="#7d97b5" ${S(1.6)}/>` +
-        `<path d="M${x - 5},${y - 12} H${x + 5} V${y - 6} H${x - 5}Z" fill="${GOLD2}" ${S(2)}/><ellipse cx="${x}" cy="${y - 4}" rx="16" ry="5" fill="${GOLD2}" ${S(2.2)}/>`;
+      // (picky run2: "one flat gold tone, gold on gold... the spout runs into the frame") a brass genie lamp on its own
+      // little walnut stand, so it stands off the gold: a shaded belly, an engraved band with a ruby, a domed lid with a
+      // sapphire finial, a curled handle, a spout that stops short of the frame, and a lilac wisp of magic curling up
+      const BR = "#c99a48", BRD = "#9a7232", BRL = "#ecd28a", X = (d) => x - 16 + d, Yv = (d) => y + d;
+      const hd = `M${X(-24)},${Yv(-42)} C${X(-40)},${Yv(-50)} ${X(-40)},${Yv(-26)} ${X(-24)},${Yv(-31)}`;
+      const body = `M${X(-26)},${Yv(-39)} C${X(-26)},${Yv(-28)} ${X(-14)},${Yv(-25)} ${X(0)},${Yv(-25)} C${X(12)},${Yv(-25)} ${X(20)},${Yv(-30)} ${X(26)},${Yv(-36)} L${X(38)},${Yv(-49)} L${X(41)},${Yv(-54)} L${X(36)},${Yv(-54)} L${X(22)},${Yv(-43)} C${X(12)},${Yv(-47)} ${X(-20)},${Yv(-49)} ${X(-26)},${Yv(-39)}Z`;
+      const wisp = `M${X(39)},${Yv(-56)} C${X(43)},${Yv(-62)} ${X(36)},${Yv(-66)} ${X(31)},${Yv(-64)} C${X(26)},${Yv(-62)} ${X(28)},${Yv(-56)} ${X(32)},${Yv(-58)}`;
+      return `<g transform="translate(-12 0)"><path d="M${x - 30},${y - 15} L${x - 26},${y - 2} H${x + 26} L${x + 30},${y - 15}Z" fill="#7a4e34" ${S(2.2)}/><path d="M${x - 27},${y - 8} H${x + 27}" stroke="${BRASS}" stroke-width="2.2"/>` +
+        `<path d="M${x - 24},${y - 2} V${y + 1} M${x + 24},${y - 2} V${y + 1}" ${S(4)}/><ellipse cx="${x}" cy="${y - 15}" rx="31" ry="5.4" fill="#8a5a3a" ${S(2.2)}/><path d="M${x - 22},${y - 16.4} C${x - 10},${y - 18.6} ${x + 8},${y - 18.6} ${x + 20},${y - 16.6}" fill="none" stroke="#a8754e" stroke-width="1.4"/></g>` +
+        `<ellipse cx="${X(0)}" cy="${Yv(-18.4)}" rx="13" ry="3.6" fill="${BRD}" ${S(2)}/><path d="M${X(-6)},${Yv(-26)} L${X(-8)},${Yv(-19)} H${X(8)} L${X(6)},${Yv(-26)}Z" fill="${BR}" ${S(1.8)}/>` +
+        `<path d="${hd}" fill="none" ${S(6.4)}/><path d="${hd}" fill="none" stroke="${BR}" stroke-width="3"/>` +
+        `<path d="${body}" fill="${BR}" ${S(2.4)}/>` +
+        `<path d="M${X(-25)},${Yv(-34)} C${X(-21)},${Yv(-27)} ${X(-12)},${Yv(-25.6)} ${X(0)},${Yv(-25.6)} C${X(12)},${Yv(-25.6)} ${X(19)},${Yv(-30)} ${X(25)},${Yv(-35.4)} C${X(10)},${Yv(-31)} ${X(-12)},${Yv(-31)} ${X(-25)},${Yv(-34)}Z" fill="${BRD}" opacity=".75"/>` +
+        `<path d="M${X(-25)},${Yv(-38)} C${X(-10)},${Yv(-35)} ${X(10)},${Yv(-35)} ${X(23)},${Yv(-40)}" fill="none" stroke="${BRD}" stroke-width="1.4"/>` +
+        [-18, -11, 4, 11, 17].map((d) => `<circle cx="${X(d)}" cy="${f1(Yv(-36.6) + Math.abs(d) * .02)}" r=".9" fill="${BRD}"/>`).join("") +
+        `<path d="M${X(-4)},${Yv(-40)} l3,-3 3,3 -3,3Z" fill="#b85a4a" ${S(1.2)}/>` +
+        `<path d="M${X(-20)},${Yv(-41)} C${X(-14)},${Yv(-44.6)} ${X(-6)},${Yv(-45.4)} ${X(2)},${Yv(-45.2)}" fill="none" stroke="${BRL}" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<ellipse cx="${X(-3)}" cy="${Yv(-45)}" rx="13" ry="2.6" fill="${BRD}" ${S(1.6)}/><path d="M${X(-14)},${Yv(-46)} C${X(-14)},${Yv(-56)} ${X(8)},${Yv(-56)} ${X(8)},${Yv(-46)}Z" fill="${BR}" ${S(2)}/>` +
+        `<path d="M${X(-9)},${Yv(-50)} C${X(-7)},${Yv(-53)} ${X(-3)},${Yv(-54)} ${X(0)},${Yv(-53.6)}" fill="none" stroke="${BRL}" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<path d="M${X(-5)},${Yv(-54)} H${X(-1)} V${Yv(-57)} H${X(-5)}Z" fill="${BRD}" ${S(1.2)}/><circle cx="${X(-3)}" cy="${Yv(-60)}" r="3.4" fill="#7d97b5" ${S(1.5)}/><circle cx="${X(-4.1)}" cy="${Yv(-61.2)}" r="1" fill="#e8eef4"/>` +
+        `<path d="${wisp}" fill="none" ${S(4.2)}/><path d="${wisp}" fill="none" stroke="#c4b2e0" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<path d="M${X(22)},${Yv(-70)} l1.2,3 3,1.2 -3,1.2 -1.2,3 -1.2,-3 -3,-1.2 3,-1.2Z" fill="#f5ecd6" ${S(.9)}/>`;
     }
     // the chest of Sparkle Swap gems
     const l = x - 40, r = x + 40, t = y - 46;

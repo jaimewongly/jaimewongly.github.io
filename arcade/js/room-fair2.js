@@ -591,7 +591,22 @@
     const knot = `<path d="M${x - 3},${y + r + 4} L${x},${y + r - 1} L${x + 3},${y + r + 4}Z" fill="${col}" ${S(1.8)}/>`;
     if (b.shape === "heart") return `<path d="M${x},${y + r} C${x - r * 1.5},${y + r * .1} ${x - r * 1.05},${y - r * 1.15} ${x},${y - r * .45} C${x + r * 1.05},${y - r * 1.15} ${x + r * 1.5},${y + r * .1} ${x},${y + r}Z" fill="${col}" ${S(2.4)}/>` + knot +
       `<path d="M${x - r * .55},${y - r * .35} q${r * .15},-${r * .25} ${r * .4},-${r * .3}" fill="none" stroke="#e9ddbe" stroke-width="3" stroke-linecap="round"/>`;
-    if (b.shape === "star") { let d = ""; for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + j * Math.PI / 5, q = j % 2 ? r * .55 : r * 1.12; d += (j ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${col}" ${S(2.4)}/>` + knot; }
+    // Brass Stars (picky run2: "flat stars, no gloss or side shade"): puffy foil star balloons, each arm folded into a
+    // lit and a shaded facet, a crimped seam just inside the edge, a gloss streak and glint, a little neck and knot
+    if (b.shape === "star") {
+      const P = Array.from({ length: 10 }, (_, j) => { const a = -Math.PI / 2 + j * Math.PI / 5, q = j % 2 ? r * .56 : r * 1.04; return [x + q * Math.cos(a), y + q * Math.sin(a)]; });
+      const d = (k) => P.map(([px, py], j) => (j ? "L" : "M") + (x + (px - x) * k).toFixed(1) + "," + (y + (py - y) * k).toFixed(1)).join("") + "Z";
+      let fac = "";
+      for (let j = 0; j < 10; j += 2) { const [tx, ty] = P[j], [nx, ny] = P[j + 1]; fac += `M${x},${y} L${tx.toFixed(1)},${ty.toFixed(1)} L${nx.toFixed(1)},${ny.toFixed(1)}Z`; }
+      const by = y + r * .56;
+      return `<path d="M${x},${by} V${(y + r + 3).toFixed(1)}" stroke="${C.soft}" stroke-width="1.8"/>` +
+        `<path d="${d(1)}" fill="${col}" ${S(2.4)}/><path d="${fac}" fill="#3a2a1a" opacity=".16"/>` +
+        `<path d="${d(.8)}" fill="none" stroke="#f6e7bf" stroke-width="1" stroke-linejoin="round" stroke-dasharray="1.6 1.4" opacity=".7"/>` +
+        P.filter((_, j) => j % 2 === 0).map(([tx, ty]) => `<path d="M${x},${y} L${((x + tx) / 2 + (tx - x) * .25).toFixed(1)},${((y + ty) / 2 + (ty - y) * .25).toFixed(1)}" stroke="#3a2a1a" stroke-width=".9" opacity=".22" stroke-linecap="round"/>`).join("") +
+        `<path d="M${(x - r * .42).toFixed(1)},${(y - r * .2).toFixed(1)} Q${(x - r * .26).toFixed(1)},${(y - r * .36).toFixed(1)} ${(x - r * .14).toFixed(1)},${(y - r * .6).toFixed(1)}" fill="none" stroke="#f6ead0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>` +
+        `<circle cx="${(x - r * .5).toFixed(1)}" cy="${(y - r * .06).toFixed(1)}" r="${(r * .07).toFixed(1)}" fill="#f6ead0" opacity=".9"/>` +
+        `<path d="M${x - 2.6},${by + 4} L${x},${by - 1} L${x + 2.6},${by + 4}Z" fill="${col}" ${S(1.6)}/>`;
+    }
     return `<path d="M${x},${(y + r).toFixed(1)} C${(x - r * 1.18).toFixed(1)},${(y + r * .3).toFixed(1)} ${(x - r * .98).toFixed(1)},${(y - r).toFixed(1)} ${x},${(y - r).toFixed(1)} C${(x + r * .98).toFixed(1)},${(y - r).toFixed(1)} ${(x + r * 1.18).toFixed(1)},${(y + r * .3).toFixed(1)} ${x},${(y + r).toFixed(1)}Z" fill="${col}" ${S(2)}/>` +
       `<path d="M${(x + r * .3).toFixed(1)},${(y + r * .7).toFixed(1)} C${(x + r * .75).toFixed(1)},${(y + r * .3).toFixed(1)} ${(x + r * .82).toFixed(1)},${(y - r * .2).toFixed(1)} ${(x + r * .7).toFixed(1)},${(y - r * .5).toFixed(1)}" fill="none" stroke="#3a2a1a" stroke-width="${(r * .22).toFixed(1)}" stroke-linecap="round" opacity=".14"/>` + knot +
       `<path d="M${(x - r * .5).toFixed(1)},${(y - r * .3).toFixed(1)} q${(r * .1).toFixed(1)},${(-r * .34).toFixed(1)} ${(r * .42).toFixed(1)},${(-r * .46).toFixed(1)}" fill="none" stroke="#fffaf0" stroke-width="2.6" stroke-linecap="round" opacity=".85"/><ellipse cx="${(x - r * .48).toFixed(1)}" cy="${(y + r * .05).toFixed(1)}" rx="${(r * .08).toFixed(1)}" ry="${(r * .13).toFixed(1)}" fill="#fffaf0" opacity=".7"/>`;
