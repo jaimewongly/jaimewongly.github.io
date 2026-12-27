@@ -11,6 +11,8 @@ for (const n of [5, 7, 9]) {
     const r = T.solve(n, p.start, 3, 1e6);
     if (r.count !== 1 || r.sols[0].some((m, i) => m !== p.sol[i])) out.push("NOT UNIQUE " + n + " " + s + " " + r.count);
     if (p.sol.some(m => T.bits(m) > 3 || T.bits(m) < 1)) out.push("bad deg");
+    const h = T.solveHomes(n, p.sol, p.bowl, 3, 1e6);
+    if (h.count !== 1) out.push("HOMES NOT UNIQUE " + n + " " + s + " " + h.count);
     houses += p.houses.length;
   }
   out.push(n + " avg ms " + (tot / 12).toFixed(0) + " worst " + worst.toFixed(0) + " fails " + fails + " houses avg " + (houses / 12).toFixed(1));
