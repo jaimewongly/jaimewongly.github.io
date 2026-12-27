@@ -72,7 +72,10 @@
   };
   const tintCache = new Map();
   const tk = time === "day" && S.rain ? "rainday" : time;
-  const tint = (c) => { if (!TINT[tk]) return c; let v = tintCache.get(c); if (!v) { v = TINT[tk](c); tintCache.set(c, v); } return v; };
+  // the sea catches the sky: lilac at sunset, a soft pearly blue at dawn
+  const SEA_AT = { dusk: { "#a8dcf0": "#b4b6dc", "#8fcfe8": "#9fa2cf", "#a9cde0": "#b2b4d8", "#98c1d6": "#9c9fcb" },
+    dawn: { "#a8dcf0": "#b6d0ea", "#8fcfe8": "#a3bfe0", "#a9cde0": "#bccfe6", "#98c1d6": "#a6bcdc" } };
+  const tint = (c) => { if (!TINT[tk]) return c; let v = tintCache.get(c); if (!v) { v = (SEA_AT[tk] && SEA_AT[tk][c]) || TINT[tk](c); tintCache.set(c, v); } return v; };
   const C = (c) => tint(norm(c));   // a drawing's colour at this time of day
 
   // the ground's colours for each season (everywhere, buildings' own patches of grass too)
@@ -152,7 +155,7 @@
         summer: [["sunflower", 293, 348, 24], ["sunflower", 304, 350, 20], ["sunflower", 314, 346, 22], ["wildflowers", 30, 472, 16, 0], ["wildflowers", 372, 475, 16, 1], ["wildflowers", 262, 405, 14, 2], ...(band ? [["wildflowers", 250, 586, 16, 0]] : [])],
         autumn: [["pumpkin", 132, 453, 21, 0], ["pumpkin", 146, 456, 15, 1], ["pumpkin", 295, 346, 21, 0], ["pumpkin", 310, 349, 15, 1], ["pumpkin", 380, 471, 17, 0], ["leaf-pile", 30, 475, 26],
           ...(band ? [["pumpkin", 252, 586, 18, 0], ["leaf-pile", 272, 589, 22]] : [])],
-        winter: [["snowman", 302, 349, 46]],
+        winter: [["snowman", 302, 359, 46]],
         xtree: [134, 236, .9 * .7],
       };
     },
@@ -227,11 +230,11 @@
       return out.join("");
     }
     if (dark) {
-      const mx = wide ? 880 : 338, my = wide ? 44 : 36;
+      const mx = wide ? 690 : 268, my = wide ? 40 : 30;
       for (let i = 0; i < (wide ? 34 : 12); i++) { const x = xs(left, right), y = xs(wide ? -10 : 8, 96); if (Math.hypot(x - mx, y - my) > 28) out.push(star4(x, y, i % 2 ? .7 : 1)); }
       out.push(moon(mx, my));
-    } else if (time === "dusk") out.push(sun(wide ? 940 : 352, 104, 15, "#ffc070"));
-    else if (time === "dawn") out.push(sun(wide ? 140 : 40, 106, 13, "#ffe09a"));
+    } else if (time === "dusk") out.push(sun(wide ? 640 : 262, 96, 15, "#ffc070"));
+    else if (time === "dawn") out.push(sun(wide ? 320 : 128, 98, 13, "#ffe09a"));
     return out.join("");
   }
 
@@ -367,7 +370,7 @@
     if (!lamp) return;
     const x = +lamp.getAttribute("x") + +lamp.getAttribute("width") / 2, y = +lamp.getAttribute("y") + +lamp.getAttribute("height") / 2;
     const g = document.createElementNS(NS, "g");
-    g.innerHTML = `<g class="sn-keep" transform="translate(${f1(x)} ${f1(y)}) rotate(32)"><g class="sn-beam"><path d="M0,-2 L120,-24 Q125,0 120,22 L0,2Z" fill="#fff0b8" opacity=".14"/><path d="M0,-1.2 L120,-11 Q122,0 120,10 L0,1.2Z" fill="#fff4c8" opacity=".2"/></g></g>`;
+    g.innerHTML = `<g class="sn-keep" transform="translate(${f1(x)} ${f1(y)}) rotate(62)"><g class="sn-beam"><path d="M0,-2 L95,-19 Q99,0 95,17 L0,2Z" fill="#fff0b8" opacity=".14"/><path d="M0,-1.2 L95,-9 Q97,0 95,8 L0,1.2Z" fill="#fff4c8" opacity=".2"/></g></g>`;
     b.insertBefore(g.firstChild, b.firstChild);
   }
 
@@ -376,7 +379,9 @@
   const phoneish = () => { try { return matchMedia("(max-width: 700px)").matches; } catch (e) { return true; } };
   const petal = (k) => `<path transform="scale(${k})" d="M0,-3.4 C2.6,-2.4 2.4,1.6 0,3 C-2.4,1.6 -2.6,-2.4 0,-3.4Z" fill="${C("#ffd3de")}" stroke="${C(INK)}" stroke-width=".8" stroke-linejoin="round"/>`;
   const leaf = (k, c) => `<g transform="scale(${k})"><path d="M0,-5 L1.4,-2.2 L4.4,-3 L3.2,0 L5,1.6 L1.4,2 L0,4.6 L-1.4,2 L-5,1.6 L-3.2,0 L-4.4,-3 L-1.4,-2.2Z" fill="${C(c)}" stroke="${C(INK)}" stroke-width=".8" stroke-linejoin="round"/><path d="M0,4.6 V7" stroke="${C("#8a5a3a")}" stroke-width=".9"/></g>`;
-  const flake = (k) => `<path transform="scale(${k})" d="M0,-4.4 L1,-1.7 L3.8,-2.2 L2,0 L3.8,2.2 L1,1.7 L0,4.4 L-1,1.7 L-3.8,2.2 L-2,0 L-3.8,-2.2 L-1,-1.7Z" fill="${dark ? "#e4eaf6" : "#fbfaf4"}" stroke="${dark ? "#6f7fa6" : "#8aa3b8"}" stroke-width=".8" stroke-linejoin="round"/>`;
+  // a six-armed snowflake: three crossing bars with little forks, pale with a soft blue-grey edge (not a star)
+  const FLAKE = "M0,-4.6 V4.6 M-4,-2.3 L4,2.3 M-4,2.3 L4,-2.3 M-1.2,-3.6 L0,-2.4 L1.2,-3.6 M-1.2,3.6 L0,2.4 L1.2,3.6";
+  const flake = (k) => `<g transform="scale(${k})"><path d="${FLAKE}" fill="none" stroke="${dark ? "#6f7fa6" : "#9db4c8"}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="${FLAKE}" fill="none" stroke="${dark ? "#e4eaf6" : "#fbfaf4"}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   const drop = () => `<path d="M0,0 l-2.6,7.5" stroke="${dark ? "#a9bcde" : "#6f8fb0"}" stroke-width="1.8" stroke-linecap="round"/>`;
   // a dandelion seed: a short stalk and a fluffy head of fine cream spokes, outlined lightly
   const fluff = (k) => `<g transform="scale(${k})"><path d="M0,0 V6" stroke="${C("#b89a72")}" stroke-width=".9" stroke-linecap="round"/>${[...Array(7)].map((_, i) => { const a = (-90 + (i - 3) * 26) * Math.PI / 180; return `<path d="M0,0 L${f1(Math.cos(a) * 5.4)},${f1(Math.sin(a) * 5.4)}" stroke="${C(INK)}" stroke-width="1.7" stroke-linecap="round"/><path d="M0,0 L${f1(Math.cos(a) * 5.4)},${f1(Math.sin(a) * 5.4)}" stroke="${C("#fffaf0")}" stroke-width=".9" stroke-linecap="round"/>`; }).join("")}<circle r="1.2" fill="${C("#c9a67a")}"/></g>`;
@@ -474,7 +479,7 @@
 
     // 4. winter: snow caps on every building, lights on every building, the Christmas tree; night: the lighthouse beam
     if (S.winter) {
-      blds.forEach((b) => { snowCap(b, b.getAttribute("data-b") === "island" ? 2.2 : 3); xmasLights(b); });
+      blds.forEach((b) => { snowCap(b, b.getAttribute("data-b") === "island" ? 2.6 : 4.2); xmasLights(b); });
       const xt = spots.xtree; if (xt && firstB) add(xmasTree(xt[0], xt[1], xt[2]), firstB);
       // the snowy tops of the far-off balloon, blimp and boats stay as they are
     }
@@ -497,6 +502,6 @@
   }
 
   // test: one building group's winter-night dressing on its own (the variants contact sheet uses it)
-  function dress(b) { const n = lightWindows(b) || lightDoor(b); if (S.winter) { snowCap(b, 3); xmasLights(b); } else if (!n) xmasLights(b, true); return n; }
+  function dress(b) { const n = lightWindows(b) || lightDoor(b); if (S.winter) { snowCap(b, 4.2); xmasLights(b); } else if (!n) xmasLights(b, true); return n; }
   window.TOWN_SEASON = { state: S, hooks: { tree }, apply, dress };
 })();
