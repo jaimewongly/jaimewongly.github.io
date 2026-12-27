@@ -97,6 +97,7 @@
     col = X.colourise({ w: n, h: n, dots: P.dots, solution: sol }, NCOL);
     tex = col.map((c, d) => (d * 2 + c + (g.idx >= 0 ? g.idx : 0)) % NTEX);
     hist = g.hist || []; done = !!g.done; hintsUsed = g.hints || 0;
+    fullNoted = own.every(v => v >= 0);   // a saved full board says "so close" only after a new move
     elapsed = g.time || 0;
     sel = -1;
     stopWinShow();
@@ -186,7 +187,7 @@
   function buildBoard() {
     const W = n * U + 2 * M, svg = $("svg"), D = P.dots.length;
     svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
-    let defs = "", cells = "", grid = "", faces = "", eyes = "", flashes = "", bads = "";
+    let defs = "", cells = "", grid = "", faces = "", eyes = "", flashes = "";
     const made = new Set();
     for (let d = 0; d < D; d++) {
       const id = `tx-${col[d]}-${tex[d]}`;
@@ -196,20 +197,19 @@
       const r = Math.floor(k / n), c = k % n;
       cells += `<rect class="cell" data-k="${k}" x="${c * U}" y="${r * U}" width="${U + .05}" height="${U + .05}"/>`;
       flashes += `<rect class="flash" data-k="${k}" x="${c * U + .8}" y="${r * U + .8}" width="${U - 1.6}" height="${U - 1.6}" rx="2"/>`;
-      bads += `<circle class="bad" data-k="${k}" cx="${c * U + U / 2}" cy="${r * U + U / 2}" r="1" opacity="0"/>`;
     }
     for (let i = 1; i < n; i++) grid += `M${i * U} 0V${n * U}M0 ${i * U}H${n * U}`;
     assignFaces();
     for (let d = 0; d < D; d++) {
       const [x, y] = eyeXY(d);
-      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="fin">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g></g>`;
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="fin">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g><path class="hmm" d="M-1.8 3.95q.45-.55.9 0t.9 0t.9 0t.9 0"/></g>`;
       // every eye blinks on its own little timer
       const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
       eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyes[eyeOf[d]].svg(TH.colours[col[d]])}</g></g>`;
     }
-    svg.innerHTML = `<defs>${defs}</defs><rect class="frame" x="${-M}" y="${-M}" width="${W}" height="${W}"/><g>${cells}</g><path class="grid" d="${grid}"/><g class="blobs"><path class="nick" id="nicks"/><g id="hems"></g></g><g>${flashes}</g><g>${bads}</g><path class="walls" id="walls"/><rect class="edge" x="0" y="0" width="${n * U}" height="${n * U}"/><g>${faces}</g><g>${eyes}</g>`;
+    svg.innerHTML = `<defs>${defs}</defs><rect class="frame" x="${-M}" y="${-M}" width="${W}" height="${W}"/><g>${cells}</g><path class="grid" d="${grid}"/><g class="blobs"><path class="nick" id="nicks"/><g id="hems"></g></g><g>${flashes}</g><path class="walls" id="walls"/><rect class="edge" x="0" y="0" width="${n * U}" height="${n * U}"/><g class="twins" id="twins"></g><g>${faces}</g><g>${eyes}</g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
-    el = { cell: pick(".cell", "k", n * n), flash: pick(".flash", "k", n * n), bad: pick(".bad", "k", n * n),
+    el = { cell: pick(".cell", "k", n * n), flash: pick(".flash", "k", n * n), twins: $("twins"),
       face: pick(".face", "d", D), eye: pick(".eye", "d", D), walls: $("walls"), nicks: $("nicks"), hems: $("hems") };
     el.look = el.eye.map(e => e.querySelector(".look"));
     el.skin = el.eye.map(e => e.querySelector(".skin"));
@@ -273,31 +273,35 @@
   window.addEventListener("load", fitBoard);
   if (document.fonts) document.fonts.ready.then(fitBoard);
 
-  // which monsters are finished: whole, spin-symmetric, joined up, and with no empty squares beside them (or exactly right)
+  // Which monsters smile (2026-12-26, Jaime: a smile used to come for any closed, balanced shape, even a wrong one).
+  // A smile now always means "this monster is exactly right":
+  //  - fin: its squares are exactly its answer shape, and you've grown it (so an empty board gives nothing away),
+  //    or it is a ready-made little one whose eye already covers its whole answer (happy from the start);
+  //  - unsure: closed in (no empty square beside it) and balanced, but not the right shape: a wobbly mouth, no smile.
+  // Every puzzle has one answer, so a full board of smiles is exactly the win.
   function finished() {
-    const res = X.check(P, Array.from(own)), D = P.dots.length, fin = res.ok.slice();
-    for (let i = 0; i < n * n && fin.some(Boolean); i++) {
-      if (own[i] >= 0) continue;
-      for (const j of X.neighbours(P, i)) if (own[j] >= 0) fin[own[j]] = false;
+    const res = X.check(P, Array.from(own)), D = P.dots.length;
+    const exact = new Array(D).fill(true), grown = new Array(D).fill(false), closed = new Array(D).fill(true), ready = new Array(D).fill(true);
+    for (let i = 0; i < n * n; i++) {
+      if (own[i] >= 0 && own[i] !== sol[i]) exact[own[i]] = false;
+      if (own[i] !== sol[i]) exact[sol[i]] = false;
+      if (own[i] >= 0 && coreOf[i] < 0) grown[own[i]] = true;
+      if (coreOf[i] !== sol[i]) ready[sol[i]] = false;   // its answer is more than the squares its eye touches
+      if (own[i] < 0) for (const j of X.neighbours(P, i)) if (own[j] >= 0) closed[own[j]] = false;
     }
-    for (let d = 0; d < D; d++) if (!own.includes(d)) fin[d] = false;
-    // a monster whose shape is already exactly right smiles straight away, even before its neighbours are done
-    const exact = new Array(D).fill(true);
-    for (let i = 0; i < n * n; i++) { if (own[i] >= 0 && own[i] !== sol[i]) exact[own[i]] = false; if (own[i] !== sol[i]) exact[sol[i]] = false; }
-    const grown = new Array(D).fill(false);   // only once you've grown it, so the board never gives answers away
-    for (let i = 0; i < n * n; i++) if (own[i] >= 0 && coreOf[i] < 0) grown[own[i]] = true;
-    for (let d = 0; d < D; d++) if (exact[d] && grown[d] && res.ok[d]) fin[d] = true;
-    return { fin, solved: res.solved };
+    const fin = res.ok.map((ok, d) => ok && exact[d] && (grown[d] || ready[d]));
+    const unsure = res.ok.map((ok, d) => ok && closed[d] && grown[d] && !exact[d]);
+    return { fin, unsure, ready, solved: res.solved };
   }
+  // a painted square whose twin across its eye is off the board or already another monster's
   const broken = k => { const d = own[k]; if (d < 0) return false; const m = X.mirror(P, k, d); return m < 0 || (own[m] >= 0 && own[m] !== d); };
 
   function renderAll() {
-    const { fin } = finished();
+    const { fin, unsure, ready } = finished();
     const fillOf = new Array(n * n);
     for (let k = 0; k < n * n; k++) {
       const d = own[k];
       el.cell[k].style.fill = fillOf[k] = d < 0 ? "" : done ? `url(#tx-${col[d]}-${tex[d]})` : fin[d] ? TH.colours[col[d]].fill : TH.colours[col[d]].light;
-      el.bad[k].setAttribute("opacity", S.opts.mistakes && !done && broken(k) ? "1" : "0");
     }
     // Walls round every monster's squares (wherever the neighbour is another monster or still empty), drawn as a
     // blob: outer corners are rounded, a monster that hasn't been grown yet has a domed head, and a bottom edge
@@ -331,14 +335,38 @@
     el.walls.setAttribute("d", w);
     el.nicks.setAttribute("d", nick);
     el.hems.innerHTML = hems;
-    el.face.forEach((f, d) => f.classList.toggle("on", done || fin[d]));
+    el.face.forEach((f, d) => { f.classList.toggle("on", done || fin[d]); f.classList.toggle("unsure", !done && !fin[d] && unsure[d]); });
+    drawTwins();
     el.skin.forEach((k, d) => { if (k) k.style.fill = done || fin[d] ? TH.colours[col[d]].fill : TH.colours[col[d]].light; });
     const left = own.reduce((a, v) => a + (v < 0 ? 1 : 0), 0);
     $("svg").setAttribute("aria-label", `Puzzle board, ${n} by ${n}, with ${P.dots.length} monsters. ${left} squares still to fill.`);
     $("undo-btn").disabled = !hist.length || done;
     $("restart-btn").disabled = done || !own.some((v, k) => v >= 0 && coreOf[k] < 0);
     $("hint-btn").disabled = done;
-    updateTip(fin);
+    if (!own.every(v => v >= 0)) fullNoted = false;
+    updateTip(fin, unsure, ready);
+  }
+
+  // Missing twins (replaces the old pink dots, 2026-12-26): every square has a twin across its monster's eye. When
+  // that twin's spot is another monster's, or off the board, the square gets a dashed outline, a dashed line runs
+  // through the eye to where its twin belongs, and a dashed ghost square in the monster's colour sits there (half
+  // peeking over the edge when it would fall off the board). It reads "this square needs its twin", not "wrong".
+  function drawTwins() {
+    let s = "";
+    if (S.opts.mistakes && !done) for (let k = 0; k < n * n; k++) {
+      if (!broken(k)) continue;
+      const d = own[k], c = k % n, r = (k - c) / n, dot = P.dots[d];
+      const x1 = c * U + U / 2, y1 = r * U + U / 2;
+      let x2 = (dot.x - 1 - c) * U + U / 2, y2 = (dot.y - 1 - r) * U + U / 2;
+      // off the board: stop the line where it leaves the board, and the ghost peeks over the edge there
+      const t = Math.min(1, ...[[x1, x2], [y1, y2]].map(([a, b]) => b < 0 ? a / (a - b) : b > n * U ? (n * U - a) / (b - a) : 1));
+      x2 = x1 + (x2 - x1) * t; y2 = y1 + (y2 - y1) * t;
+      const C = TH.colours[col[d]], g = U - 2.4;
+      s += `<path class="tw-line" d="M${x1} ${y1}L${+x2.toFixed(2)} ${+y2.toFixed(2)}"/>`
+        + `<rect class="tw-lone" x="${c * U + .9}" y="${r * U + .9}" width="${U - 1.8}" height="${U - 1.8}" rx="2"/>`
+        + `<rect class="tw-ghost" x="${+(x2 - g / 2).toFixed(2)}" y="${+(y2 - g / 2).toFixed(2)}" width="${g}" height="${g}" rx="2.2" fill="${C.light}"/>`;
+    }
+    el.twins.innerHTML = s;
   }
 
   // the friendly tip under the board
@@ -349,18 +377,19 @@
     "Edges and corners are handy: a monster can't spill off the board.",
     "Stuck? Hint fills in a square you can be sure of.",
   ];
-  let tipOverride = "", tipTimer = 0;
+  let tipOverride = "", tipTimer = 0, fullNoted = false;
   function say(msg, ms = 3200) { tipOverride = msg; clearTimeout(tipTimer); tipTimer = setTimeout(() => { tipOverride = ""; if (G) renderAll(); }, ms); $("hint").textContent = msg; }
-  function updateTip(fin) {
+  function updateTip(fin, unsure, ready) {
     if (tipOverride) return;
     let t;
     const anyPainted = own.some((v, k) => v >= 0 && coreOf[k] < 0);
     if (done) t = "Solved! Tap Next puzzle for another.";
     else if (isTeach(G) && !fin[0]) t = "Tip: the top-left eye is in the middle of a square, so grow that monster the same amount on every side.";
     else if (isTeach(G)) t = "Lovely! Every eye is the exact centre of its monster, even when it sits on a line.";
-    else if (!anyPainted) t = TH.words.startTip;
-    else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "A pink mark means that square has no twin on the other side of its eye.";
-    else if (own.every(v => v >= 0)) t = "Every square is filled, but a monster isn't quite right yet. The ones without a smile need another look.";
+    else if (!anyPainted) t = ready.some(Boolean) ? "Some little monsters are happy already: they need no more squares. Tap another monster's eye to start." : TH.words.startTip;
+    else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "A dashed ghost shows where a square's twin belongs, straight across the eye. Something is in its way.";
+    else if (own.every(v => v >= 0)) t = "So close! Every square is filled, but the monsters without a smile aren't the right shape yet.";
+    else if (unsure.some(Boolean)) t = "A wobbly mouth means that monster is balanced, but it isn't the right shape yet.";
     else t = TIPS[Math.floor(hist.length / 6) % TIPS.length];
     $("hint").textContent = t;
   }
@@ -380,6 +409,7 @@
     renderAll();
     persist();
     checkWin();
+    soClose();
     if (!done && !reduced()) el.face.forEach((g, d) => { if (!was[d] && g.classList.contains("on")) hop(d); });
   }
   // set one square (and, with the mirror helper, its twin); `rec` remembers each square's value before the stroke
@@ -564,6 +594,16 @@
     pickEye(sol[k]);
     commit(toMove(rec));
     if (!done) say("Here's a square you can be sure of.");
+  }
+
+  // the board has just filled up but isn't the answer: say so gently (never a buzz) and light the monsters that don't fit
+  function soClose() {
+    if (done || fullNoted || !own.every(v => v >= 0)) return;
+    fullNoted = true;
+    const { fin } = finished();
+    for (let k = 0; k < n * n; k++) if (!fin[own[k]]) flash(k);
+    SND.tap();
+    say("So close! Every square is filled, but the monsters without a smile aren't the right shape yet.", 4200);
   }
 
   // ---------- the win ----------

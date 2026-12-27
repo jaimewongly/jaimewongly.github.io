@@ -25,7 +25,7 @@
     .hf .hf-orn { left: -24px; top: -26px; width: 40px; height: 34px; }
     .hf .hf-orn svg { width: 40px; height: 34px; display: block; overflow: visible; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261227endless">
+  <link rel="stylesheet" href="css/style.css?v=20261227twins">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -83,11 +83,12 @@
     <div class="demo" id="demo" aria-hidden="true"></div>
     <ul class="rules">
       <li><span class="dotnum">1</span><span>Share out <b>every square</b>. Each monster has <b>exactly one eye</b>.</span></li>
-      <li><span class="dotnum">2</span><span>Spin a monster <b>halfway round its eye</b> and it looks <b>just the same</b>.</span></li>
+      <li><span class="dotnum">2</span><span>Spin a monster <b>halfway round its eye</b> and it looks <b>just the same</b>: every square has a <b>twin</b> straight across the eye.</span></li>
       <li><span class="dotnum">3</span><span>An eye sits in a <b>square</b>, on a <b>line</b> or on a <b>corner</b>. The squares it touches are part of its monster.</span></li>
-      <li><span class="dotnum">4</span><span>Every monster is <b>one joined-up piece</b>. Finished ones fill in and smile.</span></li>
+      <li><span class="dotnum">4</span><span>Every monster is <b>one joined-up piece</b>.</span></li>
+      <li><span class="dotnum">5</span><span>A monster <b>smiles</b> only when its shape is <b>exactly right</b>. Some little ones are happy from the start.</span></li>
     </ul>
-    <p class="small-print"><b>Tap an eye</b> to choose its monster, then <b>tap or drag</b> over empty squares. Tap a square again to clear it. Every puzzle has exactly one answer.</p>
+    <p class="small-print"><b>Tap an eye</b> to choose its monster, then <b>tap or drag</b> over empty squares. Tap a square again to clear it. A <b>dashed ghost</b> shows where a square's twin belongs when something is in its way. A <b>wobbly mouth</b> means balanced, but not the right shape yet. Every puzzle has exactly one answer.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
   </dialog>
 
@@ -95,7 +96,7 @@
     <h2>Settings</h2>
     <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
     <label class="toggle"><input type="checkbox" id="opt-mirror"> <span>Mirror helper<small>Filling a square also fills its match on the other side of the eye.</small></span></label>
-    <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show rule breaks<small>Squares with no possible match round their eye get a pink mark.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show missing twins<small>When a square's twin across the eye is taken or off the board, a dashed ghost shows where the twin belongs.</small></span></label>
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
@@ -106,7 +107,7 @@
   <script src="js/winsound.js?v=20261224win"></script>
   <script src="js/sound.js?v=20261224level"></script>
   <script src="js/engine.js?v=20261221h"></script>
-  <script src="js/game.js?v=20261227endless"></script>
+  <script src="js/game.js?v=20261227twins"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
