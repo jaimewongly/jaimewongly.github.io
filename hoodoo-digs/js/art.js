@@ -650,22 +650,63 @@ window.FOSSIL_ART = (() => {
     return `<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="60" fill="${p.sky}"/>` +
       `<path d="M0 30C25 26 50 34 100 28V60H0Z" fill="${p.rock[0]}"/><path d="M0 40C30 36 60 44 100 38V60H0Z" fill="${p.rock[1]}"/><path d="M0 50C30 47 60 53 100 48V60H0Z" fill="${p.rock[2]}"/>${towers}</svg>`;
   }
-  // a real Alberta hoodoo: a slender sandstone pillar, wider at the foot, tapering up with eroded bulges and pinches,
-  // banded in flat tones, under a small flat capstone of darker rock (only a little wider than the neck it sits on).
-  // x, base: the foot's centre; h: height; w: half the foot's width. cols: [body, band dark, band light, cap].
-  function hoodooOne(x, base, h, w, cols, lw = 2) {
-    const id = "fdh" + (++uid), prof = [[0, 1], [0.14, 0.74], [0.3, 0.66], [0.44, 0.5], [0.56, 0.54], [0.7, 0.38], [0.84, 0.33], [0.93, 0.24], [1, 0.27]];
-    const L = prof.map(([t, r]) => [x - w * r, base - h * t]), R = prof.map(([t, r]) => [x + w * r * 0.94, base - h * t]).reverse();
+  // a real Alberta hoodoo (Drumheller): a tall, slender sandstone pillar, 3 to 5 times taller than it is wide, standing
+  // on a soft scree mound that runs out into the ground. It tapers as it climbs, with uneven knobbly waists and bulges
+  // (each side its own, never a regular zigzag), is banded across in cream, tan and rust that bow with the bulges, and
+  // wears a small flat slab of hard darker caprock, ragged and angular, only a little wider than the column's top.
+  // A worn one (cap: false) has lost its caprock and ends in a rounded, crumbly nub.
+  // x, base: the foot's centre; h: height to the top of the column; w: half the scree foot's width.
+  // cols: [body, band tan, band cream, cap, band rust?]; o: { v: shape 0-2, cap: true }
+  const HOODOO_SHAPES = [
+    // [t up the pillar, half-width as a share of w] for the left and right sides, from the scree mound's toe to the top.
+    // The mound is convex rubble with a rounded toe (never a flared point), no wider than about 1.6x the column's foot.
+    { L: [[0, 1.08], [0.04, 1.04], [0.09, 0.94], [0.14, 0.8], [0.2, 0.74], [0.28, 0.76], [0.36, 0.62], [0.45, 0.66], [0.55, 0.54], [0.64, 0.55], [0.72, 0.47], [0.8, 0.5], [0.9, 0.44], [1, 0.42]],
+      R: [[0, 1.04], [0.05, 0.99], [0.1, 0.9], [0.15, 0.78], [0.22, 0.72], [0.31, 0.64], [0.4, 0.7], [0.5, 0.57], [0.6, 0.6], [0.69, 0.5], [0.78, 0.47], [0.86, 0.5], [0.94, 0.43], [1, 0.42]] },
+    { L: [[0, 1.1], [0.05, 1.04], [0.1, 0.94], [0.16, 0.8], [0.25, 0.76], [0.34, 0.65], [0.44, 0.7], [0.55, 0.57], [0.66, 0.6], [0.77, 0.5], [0.88, 0.48], [1, 0.45]],
+      R: [[0, 1.06], [0.04, 1.02], [0.1, 0.92], [0.17, 0.78], [0.24, 0.8], [0.33, 0.68], [0.42, 0.63], [0.52, 0.68], [0.63, 0.56], [0.74, 0.54], [0.85, 0.5], [1, 0.45]] },
+    { L: [[0, 1.12], [0.06, 1.05], [0.14, 0.9], [0.24, 0.82], [0.36, 0.7], [0.48, 0.72], [0.6, 0.6], [0.72, 0.56], [0.84, 0.48], [0.92, 0.45]],
+      R: [[0, 1.08], [0.07, 1.0], [0.16, 0.88], [0.28, 0.78], [0.4, 0.78], [0.52, 0.64], [0.64, 0.62], [0.76, 0.52], [0.86, 0.47], [0.93, 0.44]] },
+    // the Wobble meter's: a plain tapered column on a tiny bump, so it never reads as a trophy at icon size
+    { L: [[0, 0.86], [0.06, 0.8], [0.12, 0.66], [0.4, 0.6], [0.7, 0.5], [1, 0.44]], R: [[0, 0.84], [0.06, 0.78], [0.12, 0.64], [0.45, 0.56], [0.75, 0.48], [1, 0.44]] },
+  ];
+  function hoodooOne(x, base, h, w, cols, lw = 2, o = {}) {
+    const id = "fdh" + (++uid), sh = HOODOO_SHAPES[(o.v || 0) % 4], capped = o.cap !== false, rust = cols[4] || "#e08f62";
+    const L = sh.L.map(([t, r]) => [x - w * r, base - h * t]), R = sh.R.map(([t, r]) => [x + w * r, base - h * t]).reverse();
     const sm = (pts) => pts.map((p, i) => (i ? `Q${f(pts[i - 1][0])} ${f(pts[i - 1][1])} ${f((pts[i - 1][0] + p[0]) / 2)} ${f((pts[i - 1][1] + p[1]) / 2)}` : "")).join("");
-    const d = `M${f(L[0][0])} ${f(L[0][1])}${sm(L)}L${f(L[L.length - 1][0])} ${f(L[L.length - 1][1])}L${f(R[0][0])} ${f(R[0][1])}${sm(R)}L${f(R[R.length - 1][0])} ${f(R[R.length - 1][1])}Z`;
+    const lt = L[L.length - 1], rt = R[0], topY = Math.min(lt[1], rt[1]);
+    // the top: a flat cut under the caprock, or a worn rounded nub
+    // a worn top: broken and jagged, an off-centre notched peak (never a smooth dome)
+    const tw = (rt[0] - lt[0]) / 2, nub = [[x - tw * 0.55, topY - h * 0.05], [x - tw * 0.12, topY - h * 0.025], [x + tw * 0.22, topY - h * 0.085], [x + tw * 0.62, topY - h * 0.035]];
+    const top = capped ? `L${f(rt[0])} ${f(rt[1])}` : nub.map(([a, b]) => `L${f(a)} ${f(b)}`).join("") + `L${f(rt[0])} ${f(rt[1])}`;
+    const d = `M${f(L[0][0])} ${f(L[0][1])}${sm(L)}L${f(lt[0])} ${f(lt[1])}${top}${sm(R)}L${f(R[R.length - 1][0])} ${f(R[R.length - 1][1])}Z`;
+    // bands: uneven strips that bow a little, as the layers wrap round the bulges; the scree mound below stays plain
+    const seq = [[0.24, 0.055, cols[1]], [0.33, 0.03, cols[2]], [0.41, 0.06, rust], [0.52, 0.035, cols[2]], [0.6, 0.05, cols[1]], [0.7, 0.03, cols[2]], [0.78, 0.05, rust], [0.88, 0.035, cols[1]]];
+    seq[(o.v || 0) % 2 ? 6 : 2][2] = "#c9704f";   // one deeper rust band, the badlands' darker seam
+    const sag = (o.v || 0) % 2 ? -1 : 1;
     let bands = "";
-    for (let i = 0; i < 7; i++) bands += `<rect x="${f(x - w)}" y="${f(base - h * (0.08 + i * 0.13))}" width="${f(w * 2)}" height="${f(h * (i % 2 ? 0.035 : 0.05))}" fill="${i % 2 ? cols[2] : cols[1]}"/>`;
-    const top = base - h, cw = w * 0.42;
-    return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${cols[0]}"/><g clip-path="url(#${id})">${bands}</g><path d="${d}" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linejoin="round"/>` +
-      `<path d="M${f(x - cw)} ${f(top + 1)}L${f(x - cw * 0.9)} ${f(top - h * 0.055)}L${f(x + cw * 0.5)} ${f(top - h * 0.07)}L${f(x + cw)} ${f(top - h * 0.03)}L${f(x + cw * 0.9)} ${f(top + 1.5)}Z" fill="${cols[3]}" stroke="${O}" stroke-width="${lw}" stroke-linejoin="round"/>`;
+    for (const [t, th, c] of seq) {
+      const y = base - h * t, y2 = y + h * th, b = Math.min(h * 0.02, w * 0.12) * sag;
+      bands += `<path d="M${f(x - w)} ${f(y)}Q${f(x)} ${f(y + b)} ${f(x + w)} ${f(y - b * 0.4)}V${f(y2 - b * 0.4)}Q${f(x)} ${f(y2 + b)} ${f(x - w)} ${f(y2)}Z" fill="${c}"/>`;
+    }
+    // the scree mound: lighter crumbled rock round the foot, with a couple of rills running down it
+    const sy = base - h * 0.15;
+    const scree = `<path d="M${f(x - w * 1.1)} ${f(sy + h * 0.06)}Q${f(x - w * 0.6)} ${f(sy - h * 0.015)} ${f(x - w * 0.2)} ${f(sy + h * 0.01)}T${f(x + w * 1.1)} ${f(sy + h * 0.03)}V${f(base + 2)}H${f(x - w * 1.1)}Z" fill="${cols[2]}"/>` +
+      (lw >= 1.8 ? `<path d="M${f(x - w * 0.42)} ${f(base - h * 0.1)}l${f(-w * 0.14)} ${f(h * 0.07)}M${f(x + w * 0.3)} ${f(base - h * 0.11)}l${f(w * 0.12)} ${f(h * 0.08)}" ${ink(cols[1], lw * 0.8)}/>` : "");
+    // under the caprock, a thin shadowed band where the soft rock is tucked in
+    const shade = capped ? `<rect x="${f(x - w)}" y="${f(topY)}" width="${f(w * 2)}" height="${f(Math.max(h * 0.03, lw))}" fill="${cols[1]}"/>` : "";
+    let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${cols[0]}"/><g clip-path="url(#${id})">${bands}${shade}${scree}</g><path d="${d}" fill="none" stroke="${O}" stroke-width="${lw}" stroke-linejoin="round"/>`;
+    if (capped) {
+      // the caprock: a flat, ragged slab, angular corners, only a little wider than the column's top
+      const cw = Math.max((rt[0] - lt[0]) / 2 * 1.25, (rt[0] - lt[0]) / 2 + lw * 1.4), ch = Math.max(h * 0.06, lw * 2.2), cy = topY + lw * 0.3;
+      const pts = [[-1, 0.15], [-1.06, -0.45], [-0.72, -0.8], [-0.3, -0.72], [0.12, -1.05], [0.62, -0.9], [1.04, -0.55], [0.98, 0.1], [0.4, 0.28], [-0.35, 0.22]];
+      s += `<path d="M${pts.map(([a, b]) => f(x + (o.v === 1 ? -a : a) * cw) + " " + f(cy + b * ch)).join("L")}Z" fill="${cols[3]}" stroke="${O}" stroke-width="${lw}" stroke-linejoin="round"/>`;
+      if (lw >= 1.8) s += `<path d="M${f(x - cw * 0.55)} ${f(cy - ch * 0.42)}L${f(x + cw * 0.05)} ${f(cy - ch * 0.38)}" ${ink("#a8876d", lw * 0.7)}/>`;
+    }
+    return s;
   }
-  // a cluster: one tall, one middling, one short, overlapping
-  const hoodooCluster = (x, base, h, w, cols, lw, flip) => [[-0.9, 0.62, 0.8], [0.85, 0.78, 0.9], [0, 1, 1]].map(([dx, hs, ws]) => hoodooOne(x + dx * w * (flip ? -1 : 1), base, h * hs, w * ws, cols, lw)).join("");
+  // a group: a stubby worn one (no cap), a middling one and the tall one in front, their scree mounds run together
+  const hoodooCluster = (x, base, h, w, cols, lw, flip) => [[-1.15, 0.44, 0.85, 2, false], [1.05, 0.7, 0.88, 1, true], [0, 1, 1, 0, true]]
+    .map(([dx, hs, ws, v, cap]) => hoodooOne(x + dx * w * (flip ? -1 : 1), base, h * hs, w * ws, cols, lw, { v, cap })).join("");
   const HOODOO_COLS = ["#efc28d", "#e3a473", "#f7dcb6", "#8f6a52"];
   // the win show's backdrop: a sunny badlands evening, flat bands, hoodoos and a sun
   function badlands(W, H) {
@@ -709,7 +750,7 @@ window.FOSSIL_ART = (() => {
   const brush = () => `<svg viewBox="-28 -12 58 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="-24" y="-3.5" width="28" height="7" rx="3.5" fill="#c99560" ${ol(2)}/>` +
     `<rect x="4" y="-7" width="10" height="14" rx="3" fill="#f2b562" ${ol(2)}/><path d="M14 -7L26 -9L26 9L14 7Z" fill="#f8e6c2" ${ol(2)}/></svg>`;
   // the Wobble meter's little hoodoo (it tips over when the wall tumbles)
-  const meterHoodoo = () => `<svg viewBox="-12 -32 24 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${hoodooOne(0, 0, 30, 9, HOODOO_COLS, 1.5)}</svg>`;
+  const meterHoodoo = () => `<svg viewBox="-12 -32 24 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${hoodooOne(0, 0, 30, 9, HOODOO_COLS, 1.5, { v: 3 })}</svg>`;
   const boneIcon = () => `<svg viewBox="-16 -16 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(-34)"><path d="M-7 -2.4h14a3.6 3.6 0 1 1 2.8 3.6 3.6 3.6 0 1 1 -2.8 3.6h-14a3.6 3.6 0 1 1 -2.8 -3.6 3.6 3.6 0 1 1 2.8 -3.6Z" fill="#f8ead0" ${ol(1.8)}/></g></svg>`;
   // a dinosaur's skull alone, for chattering: its jaw is the .fd-jaw group (rotate it round data-hx, data-hy)
   function chatter(setId) {
@@ -722,5 +763,5 @@ window.FOSSIL_ART = (() => {
   const favicon = () => "data:image/svg+xml," + encodeURIComponent(find("ammonite").replace("<svg ", '<svg width="64" height="64" '));
   // a little dust puff for hits
   const dust = (c) => `<svg viewBox="-12 -12 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M-9 3C-11 -2 -6 -6 -2 -4C0 -9 8 -8 8 -2C12 -1 11 6 6 6H-6C-8 6 -9 5 -9 3Z" fill="${c || "#f3e3c4"}" ${ol(1.4)}/></svg>`;
-  return { find, piece: pieceInner, skeleton, box, wall, tool, site, badlands, backdrop, brush, meterHoodoo, pebble, boneIcon, chatter, hoodooOne, ornament, favicon, dust, SITE, DINO, GEO, ITEMS };
+  return { find, piece: pieceInner, skeleton, box, wall, tool, site, badlands, backdrop, brush, meterHoodoo, pebble, boneIcon, chatter, hoodooOne, hoodooCluster, ornament, favicon, dust, SITE, DINO, GEO, ITEMS };
 })();

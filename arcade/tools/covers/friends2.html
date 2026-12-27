@@ -61,16 +61,16 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
   // Hoodoo Digs: Pickle the fossil hunter (Jaime, 2026-12-27; this game only): the house round glasses on his eyes, a
   // wide-brimmed khaki field hat resting on his eye bumps with the game's own dusting brush tucked in its band, and a
   // little bone held up in his right paw, drawn over the arm (the house way, no extra paw on top).
-  const dustBrush = `<g transform="translate(130 20) rotate(-30) scale(1.25) translate(4 0)">
+  const dustBrush = `<g transform="translate(122 41) rotate(-36) scale(1.25) translate(24 0)">
     <rect x="-24" y="-3.5" width="28" height="7" rx="3.5" ${S("#c99560", 3)}/>
     <rect x="4" y="-7" width="10" height="14" rx="3" ${S("#f2b562", 3)}/><path d="M14 -7L26 -9L26 9L14 7Z" ${S("#f8e6c2", 3)}/>
     <path d="M17 -4.5V4.5M21 -5V5" stroke="#e2c597" stroke-width="1.6" stroke-linecap="round"/></g>`;
   const fieldHat = `<g transform="rotate(-6 100 40)">
     <ellipse cx="100" cy="41" rx="72" ry="14" ${S("#e6c98f", 5)}/>
     <path d="M44 41 Q100 56 156 41" fill="none" stroke="#d2ad6c" stroke-width="5" stroke-linecap="round"/>
+    ${dustBrush}
     <path d="M62 40 C60 22 66 6 80 2 Q100 -4 120 2 C134 6 140 22 138 40 Q100 50 62 40 Z" ${S("#efd6a0", 5)}/>
     <path d="M100 0 V8" fill="none" stroke="#d2ad6c" stroke-width="3.6" stroke-linecap="round"/>
-    ${dustBrush}
     <path d="M62.5 30 Q100 40 137.5 30 L138 40 Q100 50 62 40 Z" ${S("#a0623a", 4)}/>
     <path d="M70 12 Q74 6 80 5" fill="none" stroke="#fbebc8" stroke-width="4" stroke-linecap="round"/></g>`;
   const littleBone = `<g transform="translate(176 178) rotate(-56) scale(2.4)">
