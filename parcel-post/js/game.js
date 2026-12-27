@@ -714,7 +714,8 @@
   };
   const bowPiece = () => `<svg viewBox="-28 -21 56 44" xmlns="http://www.w3.org/2000/svg">${ART.bow(0, 0, 1)}</svg>`;
   function showCard(t, beat, first) {
-    $("win-mabel").innerHTML = ART.camel("cheer", { happy: true });
+    // the game's own piece, a wrapped parcel with its bow (friends stay off the win cards: Jaime, 2026-12-27)
+    $("win-mabel").innerHTML = `<svg viewBox="-4 -4 128 128" aria-hidden="true">${ART.paperDefs("wcp", 40)}${ART.parcel(0, 0, 3, 3, 40, 0, { bow: true, pat: "wcp", bowScale: 1.75 })}</svg>`;
     $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]}`;
     $("win-time").textContent = fmt(t);
     $("win-best").innerHTML = beat ? HOUSE_ICONS.svg("star") + " New best time!" : first ? HOUSE_ICONS.svg("star") + " Your first one!" : "best " + fmt(S.best[bestKey()]);

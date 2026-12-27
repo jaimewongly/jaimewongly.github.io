@@ -342,9 +342,9 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
 @media (hover: none) and (pointer: coarse) { .how .keys { display: none; } }
 .btn-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
 
-/* Jingles' happy little hop on the win card */
-.win-emoji { height: 112px; display: flex; justify-content: center; }
-.win-emoji svg { height: 100%; width: auto; animation: happy 1.1s ease-in-out infinite; transform-origin: 50% 92%; }
+/* the win card's tea things: the blend's tin and a steaming cup */
+.win-emoji { height: 70px; display: flex; justify-content: center; margin-bottom: 6px; }
+.win-emoji svg { height: 100%; width: auto; }
 @keyframes happy {
   0%, 100% { transform: translateY(0) rotate(0); }
   20% { transform: translateY(-9px) rotate(-5deg); }
@@ -433,6 +433,6 @@ body .hf { --hf-ink: var(--ink); --hf-title: var(--lacquer); --hf-tag: var(--ink
 @media (min-width: 700px) and (min-height: 700px) {
   .card { max-width: 520px; font-size: 1.1rem; }
   .card.win .primary { font-size: 1.25rem; }
-  .win-emoji { height: 136px; }
+  .win-emoji { height: 84px; }
 }
 

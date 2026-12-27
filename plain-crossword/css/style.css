@@ -491,7 +491,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 
 /* win */
 .win { text-align: center; }
-.win-host { width: 137px; height: 150px; margin: -4px auto 0; }
+.win-host { width: 136px; height: 104px; margin: 0 auto 6px; }
 .win-host .host { animation: hop 0.9s ease-in-out 2; }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
 .win-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }

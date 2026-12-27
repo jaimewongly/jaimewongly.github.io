@@ -555,7 +555,11 @@
   function showWin(ms, isBest, prevBest) {
     // How to play or Settings opened during the cheer: the card waits for it to close
     if (!$('how').hidden || !$('settings').hidden) { later(300, () => showWin(ms, isBest, prevBest)); return; }
-    $('winLuigi').innerHTML = MASCOTS.build(MASCOTS.A.luigi, 'tada', { mood: 'happy', vb: '-12 -4 224 256' });
+    // the game's own piece, a little pile of yarn balls (friends stay off the win cards: Jaime, 2026-12-27)
+    $('winLuigi').innerHTML = '<canvas aria-hidden="true"></canvas>';
+    $('win').hidden = false;   // shown first so the slot has its size (the card itself is filled in below, in the same frame)
+    const yb = (g, x, y, c, tail) => { g.save(); g.translate(x, y); g.scale(0.6, 0.6); Art.ball(g, Art.YARN[c][1], -1, 1.15, tail); g.restore(); };
+    Art.paintCanvas($('winLuigi').firstChild, $('winLuigi').clientWidth || 120, 54, (g) => { yb(g, 15, 7, 4, false); yb(g, 3, 24, 0, false); yb(g, 26, 24, 1, true); });
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · Endless ${S.endless[base()]} · ${fmt(ms)}${hints ? ' · ' + hints + (hints === 1 ? ' hint' : ' hints') : ''}`;
     $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time on this one!') : 'Best ' + fmt(prevBest);
     $('win').hidden = false;

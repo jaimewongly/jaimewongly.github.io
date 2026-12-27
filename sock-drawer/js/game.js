@@ -460,7 +460,8 @@
       if (prevBest && t >= prevBest) bits.push("best " + fmt(prevBest)); else if (prevBest) bits.push("new best!");
       if (cur.hints) bits.push(cur.hints + (cur.hints === 1 ? " hint" : " hints"));
       $("winText").textContent = bits.join(" · ");
-      $("winTumble").innerHTML = tumbleSvg("happy", { sockHat: true });
+      // the game's own piece, a happy matched pair (friends stay off the win cards: Jaime, 2026-12-27)
+      $("winTumble").innerHTML = `<svg viewBox="0 0 92 50" aria-hidden="true">${ART.sock(24, 25, 46, { pair: ART.PAIRS[1], mood: "happy", tilt: -8 })}${ART.sock(66, 25, 46, { pair: ART.PAIRS[1], mood: "happy", flip: true, tilt: 8 })}</svg>`;
       $("winOv").classList.remove("admiring"); $("winOv").hidden = false; $("playLine").style.visibility = "hidden"; $("play").classList.add("won"); winOverBoard();
       // the surprise: a washing machine springs up under the card and bursts open in suds and socks (js/wash.js)
       // haptics follow the wash's sound: a light tap on each hop's thud, heavy as the door bursts open, and

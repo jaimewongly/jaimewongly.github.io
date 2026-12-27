@@ -321,7 +321,8 @@
     sel = saved && saved.s != null ? saved.s : 40;
     const L = LEVELS.find((x) => x.key === lv);
     $("playTitle").innerHTML = `${T.icon(L.em)} ${L.name} ${HOUSE_ICONS.svg("endless")} ${(E(lv).n || 0) + 1}`;
-    // the win card shows the theme mascot (set in applyTheme)
+    // the win card shows this blend's own tea things: its tin beside a steaming china cup (friends stay off the win cards)
+    $("winEmoji").innerHTML = T.winArt(lv);
     $("menu").classList.add("hidden");
     $("play").classList.remove("hidden");
     buildBoard();
@@ -943,7 +944,6 @@
     $("gameName").textContent = T.title;
     document.querySelector(".mascot").innerHTML = T.ornament;   // the little teacup on the title plate's corner
     document.querySelector("#winOverlay h2").textContent = T.winHeading;
-    $("winEmoji").innerHTML = T.mascot("w");
     $("buddy").innerHTML = T.mascot("h");                        // the helper: Jingles, beside her speech bubble
     document.querySelectorAll(".scene").forEach((el) => { el.innerHTML = T.scene(level); });
     $("howClose").textContent = T.howClose;

@@ -797,7 +797,7 @@
     const idx = MODELS.indexOf(M);
     const m = Math.floor(S.t / 60), s = S.t % 60;
     const rv = S.rv.length;
-    $("winOwl").innerHTML = window.ART.owl("tada");
+    $("winOwl").innerHTML = `<svg viewBox="-30 -36 60 60" aria-hidden="true">${window.ART.cupInner(true)}</svg>`;   // a steaming teacup: friends stay off the win cards
     $("winTitle").textContent = "Pot finished!";
     $("winText").textContent = `You solved “${M.raw.title}” in ${m ? `${m} min ` : ""}${s} sec` + (rv ? `, with ${rv} revealed letter${rv === 1 ? "" : "s"}.` : ", all by yourself!");
     $("winNext").textContent = "Next puzzle";

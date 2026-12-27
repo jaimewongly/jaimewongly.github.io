@@ -232,8 +232,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 @keyframes rise { from { transform: translateY(20px) scale(0.96); opacity: 0; } }
 .card h2 { margin: 4px 0 8px; color: var(--accent-dark); text-align: center; }
 .card.win { text-align: center; }
-.winart { height: 150px; display: flex; justify-content: center; }
-.winart svg { height: 100%; animation: hop 1.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.winart { height: 78px; display: flex; justify-content: center; margin-bottom: 4px; }
+.winart svg { height: 100%; }
 .howhost { height: 96px; display: flex; justify-content: center; margin-top: -4px; }
 .howhost svg { height: 100%; }
 .winart .wa-t1, .winart .wa-t2, .winart .wa-t3 { animation: hop 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }

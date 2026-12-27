@@ -179,6 +179,7 @@ button { font: inherit; color: inherit; }
 .toggle input:checked + .knob::after { left: 19px; }
 .toggle input:focus-visible + .knob { box-shadow: 0 0 0 3px #4f9a5b; }
 .card-mascot { width: 84px; height: 105px; margin: -4px auto 0; }
+#win-hazel { width: 116px; height: 84px; margin: 0 auto 4px; }
 .card-mascot svg { width: 100%; height: 100%; }
 
 .win { background: rgba(70, 60, 40, .16); display: block; }
@@ -232,6 +233,7 @@ button { font: inherit; color: inherit; }
   .wtime { font-size: 28px; }
   .wbest { font-size: 16px; }
   .card-mascot { width: 100px; height: 125px; }
+  #win-hazel { width: 136px; height: 99px; }
 }
 /* iPad lying down: a roomier picker beside the garden */
 @media (min-width: 1100px) and (min-height: 700px) and (orientation: landscape) {
