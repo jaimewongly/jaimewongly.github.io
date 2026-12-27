@@ -404,7 +404,7 @@ const Sfx = {
   muted: localStorage.getItem('sunnyslice.muted') === '1',
   wake(fromGesture) {
     const c0 = this.ctx;
-    if (c0 && (fromGesture ? (Sfx._stale || c0.state !== 'running') && performance.now() - (c0.__born || 0) > 1000 : c0.state === 'closed')) {
+    if (c0 && (fromGesture ? (Sfx._stale || c0.__houseStuck || c0.state !== 'running') && performance.now() - (c0.__born || 0) > 1000 : c0.state === 'closed')) {
       var replay = !!Music.timer;
       if (replay) { clearInterval(Music.timer); Music.timer = null; }
       Music.out = null;
