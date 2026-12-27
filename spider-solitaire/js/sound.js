@@ -24,8 +24,8 @@ window.SND = (() => {
   function build() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    if (ctx) try { ctx.close(); } catch (e) { /* ignore */ }
-    ctx = new AC();
+    if (ctx && ctx.state !== 'closed') try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ }
+    ctx = new AC(); ctx.__born = performance.now();
     out = ctx.createGain(); out.gain.value = VOLUME; outChain(ctx, out);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -33,9 +33,14 @@ window.SND = (() => {
     stale = false; lastPlace = -1;   // a fresh context's clock starts again at 0: forget the old clock's time
     return ctx;
   }
-  /* Double Bubble's wakeAudio: a real tap may rebuild a sleeping context; anything else only nudges it */
+  /* Double Bubble's wakeAudio: a real tap may rebuild a sleeping context; anything else only nudges it.
+     A context made in the last second is only resumed: one tap fires touchend, pointerup and click, and
+     rebuilding on each closed the new context before an iPhone had finished waking it (2026-12-27). */
+  const stuck = (c) => (stale || c.__houseStuck || c.state !== 'running') && performance.now() - (c.__born || 0) > 1000;
+  // older iPhones also want a sound begun inside the tap itself: a silent one
+  function blip(c) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) { /* no matter */ } }
   function wake(fromGesture) {
-    if (!ctx || ctx.state === 'closed' || (fromGesture && (stale || ctx.state !== 'running'))) { if (!build()) return null; }
+    if (!ctx || ctx.state === 'closed' || (fromGesture && stuck(ctx))) { if (!build()) return null; if (fromGesture) blip(ctx); }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
     return ctx;
   }
