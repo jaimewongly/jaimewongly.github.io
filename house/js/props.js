@@ -1255,3 +1255,49 @@
     draw(v, k) { return snowman(v, k); },
   });
 })();
+
+/* ---------- group A: autumn (scarecrow) ----------
+ * The scarecrow (Jaime, 2026-12-27: "can we also have a scarecrow for fall"). Friendly, never creepy: a round smiley
+ * face with the house eyes (tall ovals, each with a sparkle), rosy cheeks and a simple smile (no stitched mouth, no
+ * hollow eyes, no crows); a straw hat with a red band, straw peeking out under it; a blue shirt with a marigold patch,
+ * arms out on its crossbar with straw tufts at the cuffs and the hem; a red kerchief; standing on a wooden post. */
+(function () {
+  "use strict";
+  const H = window.HOUSE_PROPS;
+  const STRAW = ["#e8c46a", "#c99a3e"], FACE = "#f6dfb4", EYE = "#4a3a30", CHEEK = "#f2aaa4";
+  const LOOKS = [{ shirt: ["#8fb8d8", "#76a0c4"], patch: "#e8a33a", band: "#d9574a" }, { shirt: ["#9cc08a", "#82a872"], patch: "#d9574a", band: "#8a5a7a" }];
+  H.add("scarecrow", {
+    variants: 2, line: 1.3,
+    about: "a friendly scarecrow on a wooden post: round smiley face with sparkly eyes and rosy cheeks, a straw hat, a patched shirt with straw at the cuffs (2: blue shirt, green shirt)",
+    source: "new (2026-12-27), for the town's autumn Windmill Garden",
+    draw(v, k) {
+      const L = LOOKS[v], w = k.line, ol = k.ol, ink = k.ink, [sh, sd] = L.shirt;
+      const tuft = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s} 1)" d="M0,-2 L-3.4,-2.8 L-2.5,-1.1 L-4,-0.2 L-2.4,0.4 L-3.2,2 L0,1.6Z" fill="${STRAW[0]}" ${ol(w * 0.7)}/>`;
+      let s = `<ellipse cx="0" cy="0" rx="7.5" ry="1.3" fill="#9a8a50" opacity=".4"/>`;
+      s += `<rect x="-1.6" y="-15" width="3.2" height="15" rx=".6" fill="#8a5a3a" ${ol()}/><path d="M-.2,-13 v11" ${ink("#74482d", .6)}/>`;
+      // straw at the hem, under the shirt
+      s += `<path d="M-6.2,-13.4 L-5.6,-9.8 L-4,-11.8 L-2.6,-9.4 L-1,-11.6 L.6,-9.3 L2.2,-11.6 L3.8,-9.6 L5.2,-11.8 L6.3,-9.9 L6.4,-13.4Z" fill="${STRAW[0]}" ${ol(w * 0.7)}/>`;
+      // straw at the cuffs, then the sleeves and the shirt
+      s += tuft(-15.4, -20.6, 1) + tuft(15.4, -20.6, -1);
+      s += `<path d="M-5.8,-24.2 L-15.6,-22.6 L-15.6,-18.6 L-6.4,-18.8Z M5.8,-24.2 L15.6,-22.6 L15.6,-18.6 L6.4,-18.8Z" fill="${sh}" ${ol()}/>`;
+      s += `<path d="M-12.6,-22.9 v3.9 M12.6,-22.9 v3.9" ${ink(sd, .7)}/>`;
+      s += `<path d="M-6.6,-24.4 L6.6,-24.4 L7.4,-13.2 Q0,-11.8 -7.4,-13.2Z" fill="${sh}" ${ol()}/>`;
+      s += `<path d="M4.6,-23.6 L6.6,-23.6 L7.2,-13.6 Q5.6,-13.1 4.4,-13Z" fill="${sd}"/><path d="M0,-21.6 V-13.6" ${ink(sd, .6)}/>`;
+      s += `<g transform="rotate(8 -3.2 -17)"><rect x="-5" y="-18.8" width="3.6" height="3.6" rx=".4" fill="${L.patch}" ${ol(w * 0.6)}/></g>`;
+      s += `<path d="M-4.4,-18.2 l.6,.5 M-4.6,-15.8 l.6,-.5 M-1.6,-18 l-.6,.5" ${ink("#5a3e2a", .4)}/>`;
+      // the kerchief and the head
+      s += `<path d="M-3.8,-24.8 L3.8,-24.8 L0,-21.2Z" fill="${L.band}" ${ol(w * 0.7)}/>`;
+      s += tuft(-5.8, -32.4, .8) + tuft(5.8, -32.4, -.8);
+      s += `<circle cx="0" cy="-30.4" r="6.4" fill="${FACE}" ${ol()}/>`;
+      s += [-2.3, 2.3].map((x) => `<ellipse cx="${x}" cy="-30.4" rx=".9" ry="1.3" fill="${EYE}"/><circle cx="${x + .3}" cy="-30.9" r=".38" fill="#fffaf0"/>`).join("");
+      s += `<ellipse cx="-4.1" cy="-28.4" rx="1.1" ry=".7" fill="${CHEEK}"/><ellipse cx="4.1" cy="-28.4" rx="1.1" ry=".7" fill="${CHEEK}"/>`;
+      s += `<path d="M-1.3,-28.1 Q0,-26.8 1.3,-28.1" ${ink(EYE, .55)}/>`;
+      // the straw hat, tipped a little, with its band
+      s += `<g transform="rotate(-6 0 -35)"><ellipse cx="0" cy="-35.2" rx="10" ry="2" fill="${STRAW[0]}" ${ol()}/>` +
+        `<path d="M-4.8,-35.6 Q-4.6,-40.8 0,-40.9 Q4.6,-40.8 4.8,-35.6Z" fill="${STRAW[0]}" ${ol()}/>` +
+        `<path d="M-4.85,-37.4 Q0,-38.2 4.85,-37.4 L4.85,-35.7 Q0,-36.4 -4.85,-35.7Z" fill="${L.band}"/>` +
+        `<path d="M-8,-34.6 l1,.4 M-6,-34 l.8,.4 M6.6,-34.4 l.9,-.3 M8.4,-35 l.8,-.3 M2.2,-40 l.5,.9" ${ink(STRAW[1], .5)}/></g>`;
+      return s;
+    },
+  });
+})();
