@@ -324,9 +324,18 @@
     if (o.photo) return photo(o.photo, api, x, y, w, h);
     if (o.id === "pressed") return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff6ea"/><path d="M${x + w / 2},${y + h - 3} C${x + w / 2 - 2},${y + h * .6} ${x + w / 2 + 2},${y + h * .4} ${x + w / 2},${y + h * .34}" fill="none" stroke="#7cc58f" stroke-width="1.8"/>` +
       `<path d="M${x + w / 2},${y + h * .7} c-6,-2 -8,-6 -7,-8 c4,0 7,3 7,8z" fill="#9fd68f"/>` + `<g transform="translate(${x + w / 2} ${y + h * .32}) scale(${w / 32})">${daisy(0, 0, 1, "#ffc2cf", "#f5bf4f")}</g>`;
-    // a little painting of the sunset sea
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffc9a8"/><circle cx="${x + w / 2}" cy="${y + h * .62}" r="${w * .22}" fill="#ffe08a"/><rect x="${x}" y="${y + h * .62}" width="${w}" height="${h * .38}" fill="#7fb6e8"/>` +
-      `<path d="M${x + w * .3},${y + h * .76} h${w * .4}" stroke="#ffe08a" stroke-width="1.8" stroke-linecap="round"/>`;
+    // a little painting of the sunset sea (picky run2: "three flat bands"): a banded evening sky with a cloud wisp, the
+    // sun half down behind the horizon, a far headland, a muted sea with wave strokes and the sun's broken reflection,
+    // a tiny sailboat
+    const X = (f) => (x + w * f).toFixed(1), Y = (f) => (y + h * f).toFixed(1);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e8b89a"/><rect x="${x}" y="${Y(.34)}" width="${w}" height="${h * .28}" fill="#f2cfae"/>` +
+      `<path d="M${X(.12)},${Y(.22)} q${w * .12},-${h * .05} ${w * .26},0 q${w * .06},-${h * .03} ${w * .12},.5" fill="none" stroke="#f6dcc2" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<path d="M${X(.3)},${Y(.62)} a${w * .2},${w * .2} 0 0 1 ${w * .4},0Z" fill="#f2c46a" stroke="#d99a4a" stroke-width=".9"/>` +
+      `<path d="M${x},${Y(.62)} V${Y(.53)} Q${X(.12)},${Y(.49)} ${X(.24)},${Y(.56)} L${X(.3)},${Y(.62)}Z" fill="#a8907e"/>` +
+      `<rect x="${x}" y="${Y(.62)}" width="${w}" height="${h * .38}" fill="#7f9fae"/><path d="M${x},${Y(.62)} H${x + w}" stroke="${INK}" stroke-width=".8" opacity=".55"/>` +
+      `<path d="M${X(.38)},${Y(.69)} h${w * .24} M${X(.42)},${Y(.77)} h${w * .16} M${X(.46)},${Y(.85)} h${w * .08}" stroke="#f2d38a" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<path d="M${X(.08)},${Y(.74)} q${w * .05},-${h * .03} ${w * .1},0 M${X(.7)},${Y(.82)} q${w * .05},-${h * .03} ${w * .1},0 M${X(.14)},${Y(.9)} q${w * .05},-${h * .03} ${w * .1},0" fill="none" stroke="#5f8092" stroke-width="1" stroke-linecap="round"/>` +
+      `<path d="M${X(.76)},${Y(.6)} h${w * .14} l-${w * .02},${h * .03} h-${w * .1}Z" fill="#6a4a34"/><path d="M${X(.83)},${Y(.6)} V${Y(.44)} L${X(.92)},${Y(.58)}Z" fill="#fff6ea" stroke="#6a4a34" stroke-width=".7" stroke-linejoin="round"/>`;
   }
   // a hat, its crown's middle at (0, 0) before the transform the caller gives it
   function hat(id) {
@@ -381,9 +390,6 @@
         `<path d="M-14,-26 L-10,0 H10 L14,-26Z" fill="#b87048" ${S(1.8)}/><path d="M10,-26 L7,-1 H2 L5,-26Z" fill="${DIM}" opacity=".14"/><path d="M-10,-24 L-8,-3" stroke="#fff3d6" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>` +
         `<rect x="-17" y="-32" width="34" height="8" rx="2" fill="#c98a5a" ${S(1.6)}/><path d="M-15.5,-30 H15.5" stroke="#fff3d6" stroke-opacity=".35" stroke-width="1.4"/>`);
     }
-    if (id === "knit") return g(`<circle cx="16" cy="-12" r="12" fill="#cdb8ef" ${S(2.2)}/><path d="M8,-18 C14,-12 18,-8 26,-6 M8,-6 C14,-14 20,-18 28,-16" fill="none" stroke="#a088d6" stroke-width="1.8"/>` +
-      `<path d="M-34,-2 C-30,-12 -6,-14 4,-8 L2,0 C-8,-2 -26,-2 -34,-2Z" fill="#ff9fb3" ${S(2.2)}/><path d="M-28,-4 v-6 M-20,-4 v-8 M-12,-4 v-8 M-4,-4 v-6" stroke="#fffdf8" stroke-width="1.8" stroke-linecap="round"/>` +
-      `<path d="M-6,-10 L22,-40 M0,-8 L30,-34" ${S(2.6)}/><circle cx="22" cy="-40" r="3" fill="#ffe08a" ${S(1.6)}/><circle cx="30" cy="-34" r="3" fill="#ffe08a" ${S(1.6)}/><path d="M4,-8 C8,-10 6,-14 10,-16" fill="none" stroke="#cdb8ef" stroke-width="2"/>`);
     // story books: three lying in a stack, each with real thickness: the cover, the cream page block with its page
     // lines, a rounded spine with gold bands and a title plate; a ribbon bookmark; a little one standing open on top
     if (id === "books") {
@@ -405,6 +411,32 @@
         `<path d="M${(bx + ax * r * 1.2 + o * r * .6).toFixed(1)},${(by + ay * r * 1.2).toFixed(1)} Q${(bx + k * r + o * r * .6).toFixed(1)},${by} ${(bx - ax * r * 1.2 + o * r * .6).toFixed(1)},${(by - ay * r * 1.2).toFixed(1)}" stroke="${i === 1 ? l : d}" stroke-width="1.4"/>`).join("")).join("") +
       `<path d="M${bx - r * .55},${by - r * .5} C${bx - r * .3},${by - r * .8} ${bx + r * .1},${by - r * .85} ${bx + r * .4},${by - r * .7}" stroke="#fff3d6" stroke-opacity=".5" stroke-width="2"/></g>`; };
     const weave = Array.from({ length: 3 }, (_, r) => Array.from({ length: 7 }, (_, k) => { const x = -21 + k * 7 + (r % 2) * 3.5, y = -10 + r * 4.6; return `<path d="M${x},${y} c1.6,-1.4 3.6,-1.4 5,0" fill="none" stroke="#a8743f" stroke-width="1.6" stroke-linecap="round"/>`; }).join("")).join("");
+    // Knitting (picky run2: "a pink slice, not knitting"): a scarf in progress, its rows of V stitches in dusty pink, a
+    // ribbed cast-on edge, a fold where it drapes onto the floor, still on its needle with a second needle crossing; a
+    // lilac ball wound in strands (the yarn basket's ball) feeding the last row, and a loose end on the floor
+    if (id === "knit") {
+      const pk = "#dc9aa4", pd = "#b8707e", pl = "#efc0c4";
+      let st = "";
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
+        const f = r / 3, x0 = -31 + c * 4.9 - f * 1.4 + (c > 3 ? f * .8 : 0), y0 = -19.4 + r * 4.3 + c * -.34;
+        st += `M${x0.toFixed(1)},${(y0 - 1.5).toFixed(1)} L${(x0 + 1.8).toFixed(1)},${(y0 + 1.3).toFixed(1)} L${(x0 + 3.6).toFixed(1)},${(y0 - 1.5).toFixed(1)}`;
+      }
+      return g(
+        // the floor fold: the cast-on end lying flat under the swatch
+        `<path d="M-36,-3 C-30,-6 -24,-5 -18,-6.4 C-10,-7.6 -2,-5.6 8,-6 C10,-4 9,-1 7,0 C-4,1.4 -16,.4 -24,1.2 C-30,1.6 -35,1 -36,-3Z" fill="${pk}" ${S(1.8)}/>` +
+        `<path d="M-31,-1.4 l1.6,-2.4 1.6,2.4 M-24,-1 l1.6,-2.6 1.6,2.6 M-17,-1.4 l1.6,-2.6 1.6,2.6 M-10,-1.6 l1.6,-2.6 1.6,2.6 M-3,-1.4 l1.6,-2.6 1.6,2.6" fill="none" stroke="${pd}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>` +
+        `<path d="M-33,-22 C-22,-23.6 -8,-25.6 3,-26.4 L5,-4.6 C-8,-5.8 -22,-5 -35,-3.4Z" fill="${pk}" ${S(2)}/>` +
+        `<path d="${st}" fill="none" stroke="${pd}" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/>` +
+        `<path d="M-30,-20.6 C-22,-21.6 -14,-22.6 -6,-23.4" fill="none" stroke="${pl}" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>` +
+        `<path d="M5,-4.6 L3,-26.4 L0.4,-26.2 L2,-4.8Z" fill="${DIM}" opacity=".14"/>` +
+        // the needles: one through the live stitches, one crossing; wood with brass knobs
+        `<path d="M-39,-20.6 L13,-28.4 M-4,-25 L17,-47" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M-39,-20.6 L13,-28.4 M-4,-25 L17,-47" stroke="#d8a874" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<circle cx="14.4" cy="-28.6" r="2.8" fill="#c9a050" ${S(1.3)}/><circle cx="18" cy="-48" r="2.8" fill="#c9a050" ${S(1.3)}/>` +
+        // the strand from the ball up to the needle, and the loose end
+        `<path d="M14,-16 C10,-22 8,-26 3,-26.6" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M14,-16 C10,-22 8,-26 3,-26.6" fill="none" stroke="#b9a6dc" stroke-width="1.3" stroke-linecap="round"/>` +
+        ball(22, -11, 11, "#b9a6dc", "#9a86c4", "#d8cdef") +
+        `<path d="M31,-4 C36,0 40,1 46,-.4" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M31,-4 C36,0 40,1 46,-.4" fill="none" stroke="#b9a6dc" stroke-width="1.3" stroke-linecap="round"/>`);
+    }
     return g(`<ellipse cx="0" cy="-15" rx="25" ry="5" fill="#8a5a3a"/>` +
       `<path d="M-6,-36 L8,-56 M0,-34 L18,-50" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M-6,-36 L8,-56 M0,-34 L18,-50" stroke="#d8a874" stroke-width="2.2" stroke-linecap="round"/>` +
       `<path d="M7,-55 a3,3 0 1 1 2,-1.6" fill="#c9a050" ${S(1.2)}/><path d="M17,-49 a3,3 0 1 1 2,-1.6" fill="#c9a050" ${S(1.2)}/>` +
