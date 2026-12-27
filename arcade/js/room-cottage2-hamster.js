@@ -65,7 +65,7 @@
   // ---------- the hamster's bow, in Hamster Tubes' art units (viewBox -1 -2 62 46; it faces right) ----------
   // tie: a bow tie on its front, under the chin; bow: a little bow on its head, just before the ears
   // (picky run1: the tie sat low on the belly with a wing past the outline) now just under the cheek, a little smaller
-  const BOWAT = { tie: [46.4, 31, -8, .8], bow: [29.5, 9.2, -6] };
+  const BOWAT = { tie: [42.6, 33.6, -8, .74], bow: [29.5, 9.2, -6] };
   function bowShape(style, c, sf) {
     const s = `stroke="${INK}" stroke-width="${sf}" stroke-linejoin="round" stroke-linecap="round"`;
     if (style === "tie") return `<path d="M0,0 L-6,-3.6 C-7.4,-1.4 -7.4,1.4 -6,3.6 Z M0,0 L6,-3.6 C7.4,-1.4 7.4,1.4 6,3.6 Z" fill="${c}" ${s}/><rect x="-1.8" y="-2" width="3.6" height="4" rx="1.4" fill="${c}" ${s}/>`;

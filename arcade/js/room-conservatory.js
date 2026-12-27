@@ -407,7 +407,7 @@
   // (picky run1: read as dry stacked pots) the chocolate fountain: gold tiers with chocolate pouring over every lip in
   // a sheet with flow lines and a drippy hem, drips down each bowl, a bubbling crown at the top and a pool in the basin
   const fountain = () => {
-    const c = MILK, fall = "#c99058", hi = "#e2b282";
+    const c = "#7e4a2c", fall = "#9a5e36", hi = "#c99060";
     const drips = (y, w) => [-.7, -.25, .2, .62].map((u, i) => { const x = u * w, l = 3 + (i % 2) * 2.4;
       return `<path d="M${(x - 2).toFixed(1)},${y} V${(y + l).toFixed(1)} C${(x - 2).toFixed(1)},${(y + l + 2.4).toFixed(1)} ${(x + 2).toFixed(1)},${(y + l + 2.4).toFixed(1)} ${(x + 2).toFixed(1)},${(y + l).toFixed(1)} V${y}Z" fill="${c}" ${S(1.1)}/>`; }).join("");
     const bowl = (y, w) => `<path d="M${-w},${y} H${w} C${w - 2},${y + 8} ${-w + 2},${y + 8} ${-w},${y} Z" fill="${GILT}" ${S(1.7)}/><path d="M${-w + 3},${y + 3.4} C${-w / 2},${y + 5} ${w / 2},${y + 5} ${w - 3},${y + 3.4}" fill="none" stroke="#f0d68a" stroke-width="1.3" stroke-linecap="round"/>` + drips(y + .4, w * .8) +

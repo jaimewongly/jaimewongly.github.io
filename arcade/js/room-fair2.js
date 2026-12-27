@@ -1058,7 +1058,7 @@
       { id: "floor", label: "Floor", options: FLOORS, tile: floorTile },
       { id: "ring", label: "Brass Ring", hidden: true, options: [{ id: "none", name: "Not yet" }, { id: "got", name: "Brass Ring" }], tile: () => "" },
     ],
-    activities: [{ id: "toss", label: "Ring Toss", title: "Ring Toss", sub: "at Carousel Hall", icon: TOSS_ICON, pin: { x: 38.5, y: 78.5 }, open: ringToss }],
+    activities: [{ id: "toss", label: "Ring Toss", title: "Ring Toss", sub: "at Carousel Hall", icon: TOSS_ICON, pin: { x: 38.5, y: 72 }, open: ringToss }],
     talk: { clown: ["Honk honk! I'm the prize!", "You won me fair and square.", "Have you tried the ring toss?", "Best seat in the hall, up here.", "I can see the whole carousel from here!"] },
     groups: [
       { id: "carousel", label: "Carousel", slots: ["riders", "canopy"] },

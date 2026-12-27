@@ -1356,7 +1356,7 @@
     classic: { q: 1, horns: "curved", fin: 1 },
     wyvern: { q: 1.08, horns: "swept", fin: 1.15, nose: true, spikes: true },
     long: { q: 1.1, horns: "antlers", fin: 0, whiskers: true, mane: true, beard: true },
-    baby: { q: .44, horns: "nubs", fin: .8, eye: 1.4, dome: 1.32 },
+    baby: { q: .3, horns: "nubs", fin: .7, eye: 1.45, dome: 1.42 },
     feathered: { q: 1.02, horns: "feathers", fin: 0, brows: true },
   };
   // Head-local: (0, 0) the middle of the skull; the nose tip near (-76, 0); the back of the skull near (44, -8).
