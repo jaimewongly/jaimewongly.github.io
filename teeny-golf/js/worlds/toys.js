@@ -120,7 +120,7 @@
         }
         ctx.fillStyle = '#fbeed6'; ctx.fillRect(0, fl, Wd, 12 * s);
         ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; for (const y of [fl, fl + 12 * s]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(Wd, y); ctx.stroke(); }
-        // a brass wind-up key in each plushie's back, peeking out over its shoulder
+        // a brass wind-up key in each plushie's head, standing straight up out of the top with its bow level (Jaime, 2026-12-27)
         const windKey = (x, y, k, a) => {
           ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.fillStyle = '#efc15a';
           ctx.beginPath(); ctx.roundRect(0, -2.2 * k, 21 * k, 4.4 * k, 2 * k); ctx.fill(); ctx.stroke();
@@ -140,7 +140,7 @@
             if (p <= 0) continue;
             const v = PL[i % 3], hop = p < 1 ? Math.sin(p * PI) * 60 * s : 0, y = rw.y - hop + (1 - ease(Math.min(1, p * 1.6))) * 0;
             const ps = Math.min(1.25, sw / 290) * s;
-            if (p > 0.8) windKey(x + 4 * ps, y - 40 * ps, ps, -1.15);
+            if (p > 0.8) windKey(x, y - 44 * ps, ps, -PI / 2);   // the head top is 50 art units above the feet; the shaft's base hides behind it
             ctx.save(); if (p < 1) ctx.globalAlpha = Math.min(1, p * 3);
             if (!spr('plush-big-' + v, x, y, ps)) { ctx.translate(x, y - 26 * ps); plushStand(ctx, 22 * ps, v, px, L); }
             ctx.restore();
