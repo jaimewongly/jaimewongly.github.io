@@ -1382,7 +1382,9 @@ function B_clock(x, y, r, o = {}) { // a plain clock face: four ticks and two ha
 const B_moon = (x, y, r, f = YEL) => `<path transform="rotate(-25 ${x} ${y})" d="M${x},${y - r} A${r},${r} 0 1 0 ${x},${y + r} A${r * 1.7},${r * 1.7} 0 0 1 ${x},${y - r}Z" fill="${f}" ${S15}/>`;
 const B_ring = (x, y, r = 4.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${CREAM}" ${S15}/><circle cx="${x}" cy="${y}" r="${r * .42}" fill="${SEA}" stroke="${INK}" stroke-width="1"/><path d="M${x},${y - r} v${r * .58} M${x},${y + r} v${-r * .58} M${x - r},${y} h${r * .58} M${x + r},${y} h${-r * .58}" stroke="${CORAL}" stroke-width="2"/>`;
 const B_lantern = (x, y) => `<path d="M${x},${y} v4" ${S15}/><ellipse cx="${x}" cy="${y + 10}" rx="4.5" ry="6" fill="${CORAL}" ${S15}/><path d="M${x - 2.5},${y + 4} h5 M${x - 2.5},${y + 16} h5" stroke="${YEL}" stroke-width="2" stroke-linecap="round"/>`;
-const B_snowman = () => `<circle cx="0" cy="-7" r="7.5" fill="${CREAM}" ${S15}/><circle cx="0" cy="-18" r="5.5" fill="${CREAM}" ${S15}/><path d="M-5,-13.5 h10" stroke="${CORAL}" stroke-width="2.6" stroke-linecap="round"/>
+// the snowman's twig arms are the house snowman's (house/js/props.js; Jaime 2026-12-27: he had none); none if it isn't loaded
+const B_snowArms = () => (window.HOUSE_PROPS && window.HOUSE_PROPS.snowmanArms ? window.HOUSE_PROPS.snowmanArms(0, -7.6, 7.5, { line: 1.5, lift: [38, 26], reach: [1.15, 0.9], root: 12 }) : "");
+const B_snowman = () => `${B_snowArms()}<circle cx="0" cy="-7" r="7.5" fill="${CREAM}" ${S15}/><circle cx="0" cy="-18" r="5.5" fill="${CREAM}" ${S15}/><path d="M-5,-13.5 h10" stroke="${CORAL}" stroke-width="2.6" stroke-linecap="round"/>
   <path d="M-4.5,-23 h9 M-3,-23 v-5 h6 v5" fill="${TEAL}" ${S15}/><circle cx="-1.8" cy="-19" r=".8" fill="${INK}"/><circle cx="2" cy="-19" r=".8" fill="${INK}"/><path d="M0,-17.5 l4.5,1 l-4.5,1Z" fill="${B_ORANGE}" stroke="${INK}" stroke-width=".8"/>`;
 const B_scarecrow = () => `<path d="M0,0 V-20" ${S}/>${B_tube("M-11,-17 H11", 2, WOOD)}
   <path d="M-10,-19.5 l-4.5,2.5 l4.5,2.5Z M10,-19.5 l4.5,2.5 l-4.5,2.5Z" fill="${YEL}" ${S15}/>

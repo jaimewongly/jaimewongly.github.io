@@ -36,6 +36,8 @@
  *             it is saved and read like any pick.
  *   draw(api) -> the scene's inner SVG (everything inside <svg viewBox>). Give a tappable part data-slot="<slot id>"
  *             and tapping it opens that slot's picker. data-hop on a part makes it do a little hop when its slot changes.
+ *   rain      (optional) rain(api) -> true while the picks show rain outside (a Rainy Day window): a soft rain sound
+ *             plays under the room's music (room-music.js), in the room and its activity, on the same music switch.
  *   groups    (optional) tabs over the buttons for a room with many slots: [{ id, label, slots: [slot ids] }]
  *   scripts   (optional) the room's own extra files loaded before it is drawn, e.g. ["../hamster-tubes/js/art.js?v=..."].
  *             Many games' art files set the same global (window.ART): load at most one such file per room.

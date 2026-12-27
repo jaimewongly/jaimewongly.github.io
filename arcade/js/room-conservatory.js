@@ -852,6 +852,7 @@
   };
   R.add({
     music: MUSIC,
+    rain: (api) => (api.pick("weather") || {}).id === "rain",   // a soft rain sound under the music (room-music.js)
     id: "conservatory", title: "Conservatory", sub: "by the Windmill", building: "windmill", view: [W, H], mark: MARK, needs: ["plush", "beetles"],
     slots: [
       { id: "plants", label: "Plants", options: PLANTS, tile: plantTile, pickTitle: "Pick the plants" },

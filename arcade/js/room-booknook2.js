@@ -954,6 +954,7 @@
   };
   R.add({
     music: MUSIC,
+    rain: (api) => (api.pick("view") || {}).id === "rain",   // a soft rain sound under the music (room-music.js)
     id: "booknook2", title: "Reading Corner", sub: "in the Book Nook", building: "booknook", view: [W, H], mark: MARK, needs: ["plush"],
     groups: [
       { id: "chair", label: "Armchair", slots: ["chair", "plush", "lamp", "cup", "puzzle"] },
