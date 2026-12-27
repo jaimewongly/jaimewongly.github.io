@@ -116,10 +116,16 @@ function shineLens(k) {
 // where the sparkles twinkle: always in the open air around a figure, never on its outline or face
 const SPARK = { fish: [[-19, -36, .8], [26, -38, .7], [-25, -12, .7]], cupcake: [[-24, -40, .8], [16, -40, .7], [24, -10, .7]],
   beetle: [[-20, -36, .7], [21, -37, .7], [24, -8, .6]], skull: [[-22, -32, .7], [24, -34, .75], [31, -14, .6]] };
-// the gold beetle's and fish's faces, drawn again over the brass (the filter washes the fine lines out); the same
-// faces as their wood carvings, in a dark brass
-const GOLD_FACE = { fish: `<circle cx="-9" cy="-22.5" r="1.7" fill="#6e4a24"/><path d="M-12.4,-17.4 Q-10.6,-15.6 -8.8,-17.2" fill="none" stroke="#6e4a24" stroke-width="1.3" stroke-linecap="round"/>`,
-  beetle: `<circle cx="-2.6" cy="-26.4" r="1.1" fill="#6e4a24"/><circle cx="2.6" cy="-26.4" r="1.1" fill="#6e4a24"/><path d="M-1.5,-24.2 Q0,-23 1.5,-24.2" fill="none" stroke="#6e4a24" stroke-width="1" stroke-linecap="round"/>` };
+// every statue's face, drawn once over the finished figure in ONE ink per material (Jaime: the faces were all different
+// shades, and the gold beetle had a second face): the gold fish's dark brass on gold, one dark walnut on wood. The
+// beetle's sits exactly over his sticker's own small face; the fish's and cupcake's carvings have no face of their own;
+// the skull has none (a socket, no eyeball).
+const FACE_INK = { gold: "#6e4a24", wood: "#56331d" };
+const FACE = {
+  fish: (c) => `<circle cx="-9" cy="-22.5" r="1.7" fill="${c}"/><path d="M-12.4,-17.4 Q-10.6,-15.7 -8.8,-17.2" fill="none" stroke="${c}" stroke-width="1.25" stroke-linecap="round"/>`,
+  cupcake: (c) => `<circle cx="-3.6" cy="-10.6" r="1.3" fill="${c}"/><circle cx="3.6" cy="-10.6" r="1.3" fill="${c}"/><path d="M-1.6,-8.2 Q0,-6.8 1.6,-8.2" fill="none" stroke="${c}" stroke-width="1.15" stroke-linecap="round"/>`,
+  beetle: (c) => `<ellipse cx="-1.39" cy="-24.97" rx=".72" ry="1" fill="${c}"/><ellipse cx="1.39" cy="-24.97" rx=".72" ry="1" fill="${c}"/><path d="M-.62,-24.12 Q0,-23.35 .62,-24.12" fill="none" stroke="${c}" stroke-width=".55" stroke-linecap="round"/>`,
+};
 const SPARK_D = "M0,-4 Q.5,-.5 4,0 Q.5,.5 0,4 Q-.5,.5 -4,0 Q-.5,-.5 0,-4 Z";
 const CARVE = {
   fish: { grain: ["M-18,-18 C-10,-28 6,-28 12,-18", "M-20,-12 C-10,-22 6,-22 14,-12", "M-20,-6 C-10,-14 6,-14 14,-6", "M14,-20 C20,-24 24,-26 26,-30", "M14,-10 C20,-8 24,-4 26,0"],
@@ -147,7 +153,6 @@ function woodCupcake(gold) {   // gold: the same carving in paler tones, for the
     ${tier(-6.5, 6.5, -37, -30.5, M)}<path d="M-4.6,-32 C-4,-34.4 -2.4,-35.6 -.6,-35.8" fill="none" stroke="${L1}" stroke-width="1.3" stroke-linecap="round"/>
     <path d="M1.5,-40.5 C2,-44 4,-46 6.5,-46.5" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M1.5,-40.5 C2,-44 4,-46 6.5,-46.5" fill="none" stroke="${D}" stroke-width="1.4" stroke-linecap="round"/>
     <circle cx="1" cy="-38.6" r="3.8" fill="${D}" ${S(1.7)}/><path d="M-.8,-40 a1.6,1.6 0 0 1 1.6,-1" fill="none" stroke="${L1}" stroke-width="1.1" stroke-linecap="round"/>
-    <circle cx="-3.6" cy="-9.6" r="1.25" fill="${DK}"/><circle cx="3.6" cy="-9.6" r="1.25" fill="${DK}"/><path d="M-1.6,-7.2 Q0,-5.8 1.6,-7.2" fill="none" stroke="${DK}" stroke-width="1.1" stroke-linecap="round"/>
   </g>`;
 }
 // the wood fish, carved clean (Picky: the sticker's frilly fins went jagged in the grain): a round body leaping off a
@@ -163,7 +168,6 @@ function woodFish(gold) {   // gold: paler tones, so the brass filter reads as b
     <path d="M-1,-30 C-9,-29 -14,-25 -15,-20" fill="none" stroke="${L1}" stroke-width="1.8" stroke-linecap="round"/>
     <path d="M2,-27 Q6,-23.5 2,-20 M6,-26 Q10,-22.5 6,-19 M2,-19 Q6,-15.5 2,-12 M6,-18 Q10,-14.5 6,-11" fill="none" stroke="${D}" stroke-width="1.3" stroke-linecap="round"/>
     <path d="M-4,-14 C-2,-10 2,-9 4,-11 C1,-12 -1,-13 -2,-15 Z" fill="${D}" ${S(1.4)}/>
-    <circle cx="-9" cy="-22.5" r="1.6" fill="${DK}"/><path d="M-12.4,-17.4 Q-10.6,-15.8 -8.8,-17.2" fill="none" stroke="${DK}" stroke-width="1.2" stroke-linecap="round"/>
     <path d="M-1,-10 C-1,-9 0,-8.4 0,-8" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
   </g>`;
 }
@@ -190,13 +194,14 @@ function statue(x, y, figKey, fig, done, name, got, of, k = 1) {
     <rect x="-21" y="-43" width="42" height="27" rx="3.5" fill="${INK}"/><rect x="-21" y="-44.5" width="42" height="27" rx="3.5" fill="${BRASS}" ${S(1.6)}/>
     <rect x="-18.6" y="-42" width="37.2" height="22" rx="2" fill="none" stroke="${BRASS2}" stroke-width="1"/>
     ${T(0, -33.4, name, name.length > 7 ? 8.4 : 9)}${T(0, -22, `${got} / ${of}`, 10)}
-    <g transform="translate(0 -56)">${base}<ellipse cx="0" cy="-4.4" rx="14" ry="2.2" fill="#5a3e2a" opacity=".2"/><g transform="translate(0 ${({ fish: -4, cupcake: -4, beetle: 0, skull: 1 })[figKey]})">${own ? fig : `<g filter="url(#${done ? "muGold" : "muWoodKeep"})">${fig}</g>`}${carve}${done && GOLD_FACE[figKey] ? GOLD_FACE[figKey] : ""}</g></g>${done ? star : ""}`);
+    <g transform="translate(0 -56)">${base}<ellipse cx="0" cy="-4.4" rx="14" ry="2.2" fill="#5a3e2a" opacity=".2"/><g transform="translate(0 ${({ fish: -4, cupcake: -4, beetle: 0, skull: 1 })[figKey]})">${own ? fig : `<g filter="url(#${done ? "muGold" : "muWoodKeep"})">${fig}</g>`}${carve}${FACE[figKey] ? FACE[figKey](FACE_INK[done ? "gold" : "wood"]) : ""}</g></g>${done ? star : ""}`);
 }
 const FIG = {
   fish: () => `<svg x="-24" y="-34" width="48" height="36" viewBox="-4 -3 128 96">${MF().inner("goldfish")}</svg>`,
   beetle: () => `<image href="${BEETLE}golden.svg" x="-19" y="-38" width="38" height="38"/>`,
   cupcake: () => { let u = ""; try { u = window.FF_STICKERS.cupcake[4](); } catch (e) {} return `<image href="${u}" x="-21" y="-42" width="42" height="42"/>`; },
-  skull: () => FA().find("trex-skull").replace("<svg ", `<svg x="-26" y="-31" width="52" height="30" `),
+  // (the eye socket only: a skull has no eyeball, so the socket's darker inner oval goes)
+  skull: () => FA().find("trex-skull").replace(/<ellipse[^>]*fill="#94664a"\/>/g, "").replace("<svg ", `<svg x="-26" y="-31" width="52" height="30" `),
 };
 
 // ---------- the five arch windows, each in its own units: 0..w across, 0..h down (h = the floor) ----------
