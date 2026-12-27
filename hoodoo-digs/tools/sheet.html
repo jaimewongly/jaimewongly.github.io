@@ -1,0 +1,27 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Hoodoo Digs: every drawing</title>
+<!-- A contact sheet of every drawing in the game (for the art review): each skeleton whole and with pieces missing,
+     each piece on its own (with its box) and as a soft outline, every other find, the tools and the three sites. -->
+<style>body{font:13px Fredoka,system-ui,sans-serif;background:#fffaf3;color:#5a4636;margin:12px}h2{margin:14px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.c{background:#fff;border:1px solid #e3cdb4;border-radius:8px;padding:6px;text-align:center}
+.c svg{display:block}.sk svg{width:360px;height:195px}.pc svg{width:150px;height:110px;outline:1px dashed #e3cdb4}.it svg{width:90px;height:90px}
+.wall svg{width:400px;height:auto}.dark{background:#a8785a}</style>
+<body>
+<h2>Skeletons</h2><div class="row" id="sk"></div>
+<h2>Pieces (solid, on the clay, and soft outline)</h2><div class="row" id="pc"></div>
+<h2>Other finds</h2><div class="row" id="it"></div>
+<h2>Tools, sites, walls</h2><div class="row" id="misc"></div>
+<script src="../../house/js/props.js"></script>
+<script src="../js/finds.js"></script><script src="../js/dig.js"></script><script src="../js/art.js"></script>
+<script>
+const A = FOSSIL_ART, F = FOSSIL_FINDS;
+const add = (id, cls, html, label) => document.getElementById(id).insertAdjacentHTML("beforeend", `<div class="c ${cls}">${html}<div>${label}</div></div>`);
+F.SETS.forEach((s) => { const ps = F.piecesOf(s.id).map((p) => p.id); add("sk", "sk", A.skeleton(s.id, ps), s.name); add("sk", "sk", A.skeleton(s.id, ps.slice(0, 1)), s.name + " (1 piece)"); });
+F.FINDS.filter((f) => f.set).forEach((f) => { add("pc", "pc", A.find(f.id), f.name + " " + f.w + "x" + f.h); add("pc", "pc dark", A.find(f.id), "on clay"); add("pc", "pc", A.find(f.id, { ghost: true }), "missing"); });
+F.SPOTS.filter((f) => f.group !== "dino").concat([F.FIND.geode]).forEach((f) => { add("it", "it", A.find(f.id), f.name); add("it", "it", A.find(f.id, { ghost: true }), "missing"); });
+add("misc", "it", A.tool("hammer"), "hammer"); add("misc", "it", A.tool("pick"), "pick");
+F.SITES.forEach((s) => add("misc", "it", A.site(s.id), s.name));
+const r = FOSSIL_DIG.rngFrom(3);
+F.SITES.forEach((s, i) => { const w = FOSSIL_DIG.make(s.id, i ? "big" : "little", {}, r); for (let t = 0; t < 10; t++) FOSSIL_DIG.hit(w, "hammer", Math.floor(r() * w.cols), Math.floor(r() * w.rows));
+  w.finds.forEach((q) => { for (let j = 0; j < q.h; j++) for (let k = 0; k < q.w; k++) if (r() < 0.7) w.hp[(q.y + j) * w.cols + q.x + k] = 0; });
+  add("misc", "wall", A.wall(w), s.name + " wall, crack " + w.crack); });
+</script>

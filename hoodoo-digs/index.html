@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d4ecf1">
+  <title>Hoodoo Digs · a badlands fossil dig</title>
+  <meta name="description" content="Hoodoo Digs: a badlands fossil dig. Tap away the rock with a light hammer and a fine pick, uncover dinosaur bones, ammonites, gems and lost treasures, brush them clean and fill your collection. Mind the wobble!">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hoodoo Digs · a badlands fossil dig">
+  <meta property="og:description" content="Dig dinosaur bones, ammonites and lost treasures out of the badlands, brush them clean and fill your collection.">
+  <meta property="og:url" content="https://jaimewongly.github.io/hoodoo-digs/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hoodoo Digs · a badlands fossil dig">
+  <meta name="twitter:description" content="Dig dinosaur bones, ammonites and lost treasures out of the badlands, brush them clean and fill your collection.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/style.css?v=20261227a">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body data-site="hoodoo">
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+    <h1 class="hf-plate"><span class="hf-name">Hoodoo Digs</span><span class="hf-tag">a badlands fossil dig</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+  </header>
+
+  <!-- ===== the menu: pick a wall size and a dig site ===== -->
+  <main id="menu" class="screen">
+    <button class="btn primary big carry" id="contBtn" hidden>Carry on</button>
+    <section class="opts">
+      <div class="chips" id="sizeChips" role="radiogroup" aria-label="Wall size"></div>
+      <p class="note" id="sizeNote"></p>
+    </section>
+    <div class="pick-label">Pick a dig site</div>
+    <div class="sites" id="sites"></div>
+    <button class="case-btn" id="caseBtn"></button>
+  </main>
+
+  <!-- ===== digging ===== -->
+  <main id="game" class="screen" hidden>
+    <div class="meter" id="meter" role="img"><span class="m-label">Wobble</span><span class="pebbles" id="pebbles"></span><span class="m-end" id="meterEnd"></span></div>
+    <div class="cliff">
+      <div class="board" id="board" tabindex="0" role="application">
+        <div class="wall-art" id="wallArt"></div>
+        <div class="fx" id="fx" aria-hidden="true"></div>
+        <i class="cursor" id="cursor" hidden></i>
+      </div>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="tools" role="radiogroup" aria-label="Tool">
+      <button class="tool" id="toolHammer" role="radio" aria-checked="true"><span class="tc-ic"></span><span class="tc-txt"><b>Hammer</b><span>one layer, 3x3</span><span class="tc-grid g3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span><span class="tc-ok" aria-hidden="true"></span></button>
+      <button class="tool" id="toolPick" role="radio" aria-checked="false"><span class="tc-ic"></span><span class="tc-txt"><b>Pick</b><span>digs deeper</span><span class="tc-grid g1"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span><span class="tc-ok" aria-hidden="true"></span></button>
+    </div>
+    <div class="tray">
+      <div class="tray-txt"><b>Hidden here</b><span id="trayN"></span></div>
+      <div class="slots" id="slots"></div>
+      <button class="finds-btn" id="findsBtn"><span class="fb-ic"></span>Finds</button>
+    </div>
+    <div class="controls">
+      <button class="btn" id="doneBtn">Finish this dig</button>
+      <button class="btn" id="menuBtn">Menu</button>
+    </div>
+  </main>
+
+  <!-- ===== the collection ===== -->
+  <main id="case" class="screen" hidden>
+    <section class="case">
+      <div class="case-top"><button class="btn small" id="caseBack">Back</button><h2>Your finds</h2></div>
+      <p class="case-count" id="caseCount"></p>
+      <div id="caseBody"></div>
+    </section>
+    <button class="btn primary big carry" id="caseBack2">Back to the menu</button>
+  </main>
+
+  <!-- the cleaning step: a close-up tray -->
+  <div class="clean" id="clean" hidden>
+    <div class="clean-card" role="dialog" aria-labelledby="cleanTitle">
+      <div class="clean-top"><h2 id="cleanTitle">Clean your find</h2><span id="cleanCount"></span></div>
+      <div class="clean-stage" id="cleanStage">
+        <div class="clean-art" id="cleanArt"></div>
+        <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+        <span class="brush-ic" id="brushIc" hidden></span>
+      </div>
+      <p class="clean-tip" id="cleanTip"></p>
+      <p class="clean-name"><span id="cleanName"></span> <b class="new-dot" id="cleanNew" hidden>New!</b></p>
+      <p class="clean-line" id="cleanLine"></p>
+      <button class="btn primary" id="cleanNext" hidden>Next find</button>
+    </div>
+  </div>
+
+  <!-- the end card (no friends on it) -->
+  <div class="endcard" id="endCard" role="dialog" aria-labelledby="endTitle" hidden>
+    <div class="end-art" id="endArt" aria-hidden="true"></div>
+    <div class="end-title" id="endTitle"></div>
+    <div class="end-sub" id="endSub"></div>
+    <div class="end-btns">
+      <button class="btn" id="admireBtn">Admire it</button>
+      <button class="btn primary" id="nextBtn">Dig again</button>
+    </div>
+    <button class="linkish" id="endCaseBtn">See your finds</button>
+  </div>
+  <button class="btn primary mini-next" id="miniNext" hidden>Dig again</button>
+  <div class="win-host" id="winHost" hidden></div>
+
+  <dialog id="help" class="sheet" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+    <div class="how" aria-hidden="true"><span id="howHammer"></span><span id="howPick"></span><span id="howBrush"></span></div>
+    <ol class="rules">
+      <li><b>Tap the rock</b> to dig. The <b>hammer</b> clears one layer of a 3x3 patch. The <b>pick</b> digs one square two layers deeper, and it's the only thing that breaks the grey stones.</li>
+      <li>Uncover a find <b>all the way</b> to keep it. The tray shows how many are hiding.</li>
+      <li>Every hit adds to the <b>Wobble</b> meter: the hammer two pebbles, the pick one. When it's full, the wall tumbles and you keep what you've uncovered.</li>
+      <li>Then <b>brush</b> your new finds clean, and they go into your collection.</li>
+    </ol>
+    <p class="small-print">Find every piece of a dinosaur to put it back together. There's no timer. Finish a dig whenever you like.</p>
+    <form method="dialog"><button class="btn primary">Let's dig</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <label class="opt"><input type="checkbox" id="optSound"> Sound</label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="../house/js/house-kit.js?v=20261227care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/props.js?v=20261227a"></script>
+  <script src="js/sound.js?v=20261227a"></script>
+  <script src="js/finds.js?v=20261227a"></script>
+  <script src="js/dig.js?v=20261227a"></script>
+  <script src="js/art.js?v=20261227a"></script>
+  <script src="js/wins.js?v=20261227a"></script>
+  <script src="js/game.js?v=20261227a"></script>
+  <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
