@@ -46,15 +46,16 @@ window.ART = (() => {
  </g>
 </svg>`;
 
-  // A little wooden "shh" sign = the flag.
+  // A wooden "shh" sign = the flag: a big cream board with carrot-orange letters (bigger and bolder 2026-12-27,
+  // so it pops against the grass; its square turns mustard in css).
   const sign = `
 <svg viewBox="0 0 40 40" aria-hidden="true">
  <g stroke="${O}" stroke-width="2.2" stroke-linejoin="round">
-  <path d="M13 36 C15 33 25 33 27 36 Z" fill="${SOIL}"/>
-  <rect x="18" y="18" width="4" height="16" rx="1" fill="#c99560"/>
-  <rect x="5.5" y="6.5" width="29" height="15" rx="4" fill="#f9dfb0"/>
+  <path d="M11 37 C14 33.5 26 33.5 29 37 Z" fill="${SOIL}"/>
+  <rect x="17.5" y="21" width="5" height="14" rx="1" fill="#a8743f"/>
+  <rect x="3" y="3" width="34" height="19" rx="4.5" fill="#fffaf3"/>
  </g>
- <text x="20" y="17.6" text-anchor="middle" font-family="Fredoka, Trebuchet MS, sans-serif" font-size="10" font-weight="600" fill="${O}">shh</text>
+ <text x="20" y="17.2" text-anchor="middle" font-family="Fredoka, Trebuchet MS, sans-serif" font-size="13" font-weight="700" fill="#e9782f">shh</text>
 </svg>`;
 
   // A round chibi mole peeking out of its hole: big head, star nose, tiny pink paws.
