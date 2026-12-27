@@ -800,12 +800,12 @@
     return `<rect x="${x - 9}" y="${y + 14}" width="18" height="26" rx="5" fill="${C.woodDark}" ${S(2.2)}/><path d="M${x - 4},${y + 4} L${x - 3},${y + 34} H${x + 3} L${x + 4},${y + 4}Z" fill="${C.wood}" ${S(2.2)}/>` +
       `<path d="M${x - 12},${y - 2} C${x - 12},${y + 10} ${x + 12},${y + 10} ${x + 12},${y - 2}Z" fill="${GOLD}" ${S(2.2)}/>` + flame(x, y - 2, 1, live);
   }
+  // (picky run2: "flat cream panels") the house brass candle lantern (props:lantern v2: ring, pyramid roof, glazed panes,
+  // a candle, the base tray and drop) on its chain, the hall's own flickering flame over its candle
   function lantern(x, y, live) {
     let ch = ""; for (let yy = 4; yy < y - 30; yy += 11) ch += `<ellipse cx="${x}" cy="${yy}" rx="3" ry="5" fill="none" ${S(2)}/>`;
-    return `<g${anim(live, "rm-sway")} style="transform-origin:${x}px 0px">${ch}<path d="M${x - 16},${y - 22} L${x},${y - 34} L${x + 16},${y - 22}Z" fill="${GOLD}" ${S(2.2)}/>` +
-      `<rect x="${x - 16}" y="${y - 22}" width="32" height="40" rx="4" fill="#efe4cc" ${S(2.4)}/>` + flame(x, y + 8, .55, live) +
-      `<path d="M${x - 6},${y - 22} V${y + 18} M${x + 6},${y - 22} V${y + 18}" stroke="${GOLD2}" stroke-width="2.6"/><rect x="${x - 16}" y="${y - 22}" width="32" height="40" rx="4" fill="none" ${S(2.4)}/>` +
-      `<rect x="${x - 19}" y="${y + 16}" width="38" height="7" rx="3" fill="${GOLD}" ${S(2)}/><circle cx="${x}" cy="${y + 28}" r="4" fill="${GOLD}" ${S(1.8)}/></g>`;
+    return `<g${anim(live, "rm-sway")} style="transform-origin:${x}px 0px">${ch}${window.HOUSE_PROPS.svg("lantern", { x, y: y + 32, size: 66, variant: 2 })}` +
+      `<g transform="translate(${x} ${y + 5.2}) scale(.27)">${flame(0, 0, 1, live)}</g></g>`;
   }
   // side 1: the right-hand window shows the view beyond, mirrored and with no sun or moon (picky run1: two windows
   // showed one view, so the hall had two suns)

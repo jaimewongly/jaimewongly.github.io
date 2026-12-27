@@ -390,6 +390,11 @@
     return s;
   }
   // the bunting across the top, sagging to the middle; cp gives the canopy colours for "match"
+  // the house paper lantern (props:lantern v0) re-dyed: its red paper's lit, mid and shade tones and rib lines all
+  // mixed from one colour c
+  const mixHex = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+  const paperLantern = (c, x, y, size) => window.HOUSE_PROPS.svg("lantern", { x, y, size, variant: 0 }).replace(/#c9574a/g, c).replace(/#a8463c/g, mixHex(c, "#3a2a1a", .22))
+    .replace(/#dc7a62/g, mixHex(c, "#fff3d6", .28)).replace(/#8e3c32/g, mixHex(c, "#3a2a1a", .4)).replace(/#e8a090/g, mixHex(c, "#fff3d6", .5));
   function buntingArt(b, cp, x0, x1, y0, sag, n, api, k = 1, gap = null) {
     const mid = (x0 + x1) / 2, half = (x1 - x0) / 2, at = (x) => y0 + sag * (1 - Math.pow((x - mid) / half, 2));
     const mix = ["#b8643e", "#d4a843", "#7d97b5", "#c98478", "#7d8f55"], cols = b.kind === "match" ? [cp.a, cp.b, cp.trim] : mix;
@@ -410,8 +415,9 @@
           (i % 2 ? `<circle cx="${f1(x)}" cy="${f1(y + 8 * k)}" r="${f1(2.2 * k)}" fill="#f5ecd6" opacity=".85"/>` : `<path d="M${f1(x)},${f1(y + 5.4 * k)} l${f1(2.2 * k)},${f1(2.8 * k)} l${f1(-2.2 * k)},${f1(2.8 * k)} l${f1(-2.2 * k)},${f1(-2.8 * k)}Z" fill="#f5ecd6" opacity=".85"/>`)); }
       else if (b.kind === "stars") s += g(`<path d="M${x},${y} V${y + 5 * k}" ${S(1.4 * k)}/><path d="${starPath(x, y + 13 * k, 9 * k)}" fill="${i % 2 ? "#cfb670" : "#e4d1ad"}" ${S(1.8 * k)}/>`);
       else if (b.kind === "hearts") s += g(`<path d="M${x},${y} V${y + 5 * k}" ${S(1.4 * k)}/><path d="${heartPath(x, y + 11 * k, 1.1 * k)}" fill="${i % 2 ? "#d8899c" : "#e0a3b0"}" ${S(1.8 * k)}/>`);
-      else if (b.kind === "lanterns") s += g(`<path d="M${x},${y} V${y + 5 * k}" ${S(1.6 * k)}/><rect x="${x - 6 * k}" y="${y + 4 * k}" width="${12 * k}" height="${3 * k}" rx="1" fill="${C.woodDark}" ${S(1.4 * k)}/>` +
-        `<ellipse cx="${x}" cy="${y + 15 * k}" rx="${10 * k}" ry="${9 * k}" fill="${c}" ${S(2 * k)}/><path d="M${x},${y + 6 * k} V${y + 24 * k}" stroke="${INK}" stroke-width="${1.4 * k}" opacity=".45"/><rect x="${x - 6 * k}" y="${y + 23 * k}" width="${12 * k}" height="${3 * k}" rx="1" fill="${C.woodDark}" ${S(1.4 * k)}/>`);
+      // (picky run2: "plainest paper-lantern string in the house") the house paper lantern (props:lantern v0: loop, brass
+      // caps, a ribbed paper body, a tassel), its red paper re-dyed in this string's colour
+      else if (b.kind === "lanterns") s += g(paperLantern(c, x, y + 27 * k, 28 * k));
       else if (b.kind === "swags" && i < n) { const xb = x + step, yb = at(xb), xm = (x + xb) / 2, ym = (y + yb) / 2;
         s += `<path d="M${x},${y} Q${xm},${ym + 24 * k} ${xb},${yb} Q${xm},${ym + 12 * k} ${x},${y}Z" fill="${mix[i % 5]}" ${S(2 * k)}/>`; }
     }
