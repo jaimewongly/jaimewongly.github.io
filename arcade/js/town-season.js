@@ -292,6 +292,12 @@
       on(el);
     });
     if (OWN_WINDOWS[key]) OWN_WINDOWS[key](b).forEach((el) => on(el));
+    // castle-style window slits: small rounded brown rects
+    b.querySelectorAll("rect").forEach((el) => {
+      if (el.classList.contains("sn-lit") || el.closest('[class*="mv-"]')) return;
+      const f = norm(el.getAttribute("fill") || ""), w = +el.getAttribute("width"), h = +el.getAttribute("height"), rx = +el.getAttribute("rx") || 0;
+      if (["#9a6e50", "#8a5c40", "#b07a52"].includes(f) && w >= 3 && w <= 8 && h >= 6 && h <= 14 && rx >= w * .35) on(el);
+    });
     // the yellow lamp room and arched windows that are already window-yellow stay bright
     b.querySelectorAll("rect,path").forEach((el) => {
       if (el.classList.contains("sn-lit") || el.closest('[class*="mv-"]')) return;
@@ -302,18 +308,25 @@
     });
     return lit;
   }
-  // a building with no window glass at all still glows: its doorway lights up instead
+  // a building with no window glass at all still glows: its doorway lights up, or else its clock face
+  const DOOR = new Set(["#c99560", "#8a5c40", "#b07a52", "#a9683e", "#9a6a44", "#a8754a", "#c48e58", "#6b4a3a", "#5f6f9e"]);
   function lightDoor(b) {
     let best = null, bestA = 0;
-    b.querySelectorAll("path").forEach((el) => {
-      if (el.closest('[class*="mv-"]')) return;
-      const d = el.getAttribute("d") || ""; if (!/A/.test(d)) return;
-      const bb = box(el); if (!bb || bb.width < 5 || bb.width > 22 || bb.height < 6 || bb.height > 30) return;
-      if (bb.y + bb.height < -14) return;   // a doorway stands on the ground
+    b.querySelectorAll("path,rect").forEach((el) => {
+      if (el.closest('[class*="mv-"]') || el.closest(".sn-keep")) return;
+      const f = norm(el.getAttribute("fill") || ""); if (!DOOR.has(f)) return;
+      const bb = box(el); if (!bb || bb.width < 5 || bb.width > 22 || bb.height < 6 || bb.height > 30 || bb.height < bb.width * .8) return;
+      if (bb.y + bb.height < -24) return;   // a doorway stands at the foot of the building
       const a = bb.width * bb.height; if (a > bestA) { best = el; bestA = a; }
     });
     if (best) { best.setAttribute("fill", LIT); best.classList.add("sn-lit"); return 1; }
-    return 0;
+    let n = 0;
+    b.querySelectorAll("circle").forEach((el) => {
+      if (el.closest('[class*="mv-"]')) return;
+      const f = norm(el.getAttribute("fill") || ""), r = +el.getAttribute("r");
+      if ((f === "#fffdf8" || f === "#fffaf3") && r >= 5 && r <= 16) { el.setAttribute("fill", "#fff1c0"); el.classList.add("sn-lit"); n++; }
+    });
+    return n;
   }
   // Christmas lights pinned at both top corners of the building's main wall (the widest piece standing on the ground)
   function eaves(b) {
@@ -483,5 +496,7 @@
     if (q.get("seasondebug")) console.log("town season", S, "lit", lit);
   }
 
-  window.TOWN_SEASON = { state: S, hooks: { tree }, apply };
+  // test: one building group's winter-night dressing on its own (the variants contact sheet uses it)
+  function dress(b) { const n = lightWindows(b) || lightDoor(b); if (S.winter) { snowCap(b, 3); xmasLights(b); } else if (!n) xmasLights(b, true); return n; }
+  window.TOWN_SEASON = { state: S, hooks: { tree }, apply, dress };
 })();
