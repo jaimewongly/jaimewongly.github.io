@@ -197,11 +197,19 @@ window.WINS_KIT = (() => {
       tick(dt, st, W, H) { for (const s of sprinkles) { s.y += s.vy * dt; s.a += dt * 2; } },
       draw(ctx, W, H, t, st) {
         const T = st.T, bw = Math.min(W - 30, 400), bh = bw * 0.86, bx = W / 2 - bw / 2, by = H * 0.36;
-        st.sign(W / 2, H * 0.02 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, W * 0.28));
+        // the table the box sits on: a pink cloth over the top, its hem hanging in scallops
+        const ty = by + bh * 0.8, s = Math.min(W / 360, 1.5), hem = Math.max(ty + bh * 0.36, H * 0.86);
+        ctx.fillStyle = '#b7836a'; ctx.fillRect(0, ty, W, H - ty);
+        ctx.beginPath(); ctx.moveTo(-4, ty); ctx.lineTo(W + 4, ty); ctx.lineTo(W + 4, hem);
+        for (let x = W + 4, n = Math.ceil((W + 8) / (36 * s)), sw = (W + 8) / n; x > -4 - 1; x -= sw) ctx.quadraticCurveTo(x - sw / 2, hem + 14 * s, x - sw, hem);
+        ctx.closePath(); ctx.fillStyle = '#f3c3c8'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, ty + bh * 0.24); ctx.lineTo(W, ty + bh * 0.24); ctx.lineWidth = 2; ctx.strokeStyle = '#e4a9b0'; ctx.stroke();
         if (t >= LIDBACK) {   // propped open behind the box
           const q = ease((t - LIDBACK) / 0.6);
           lidDraw(ctx, W / 2 + (1 - q) * W * 0.62, by - bh * 0.26 - (1 - q) * bh * 0.3, (1 - q) * 0.5, 1, bw * 0.92, bh * 0.6);
         }
+        // the sign in front of the propped lid, so the lid never hides it
+        st.sign(W / 2, H * 0.02 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, W * 0.28));
         // the box
         ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 18); ctx.fillStyle = '#dba330'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
         ctx.beginPath(); ctx.roundRect(bx + 12, by + 12, bw - 24, bh - 24, 12); ctx.fillStyle = '#fbeed6'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
@@ -309,14 +317,25 @@ window.WINS_KIT = (() => {
       tick(dt, st) { for (const g of gulls) { g.x += g.vx * dt; g.ph += dt * 5; } },
       draw(ctx, W, H, t, st) {
         const s = Math.min(W / 360, 1.5);
-        st.sign(W * 0.32, H * 0.05 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(130, W * 0.32));
-        // the lighthouse on the right, its soft beam sweeping
+        // the sea: a horizon behind the lighthouse rock, the water deepening towards you, little wave crests on it
+        const hz = H * 0.38, jy = H * 0.56, jh = H * 0.24;
+        ctx.fillStyle = '#4f9fc6'; ctx.fillRect(0, hz, W, H - hz);
+        ctx.beginPath(); ctx.moveTo(0, hz); ctx.lineTo(W, hz); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.strokeStyle = '#a9dcef'; ctx.lineWidth = 2.4;
+        const crest = (x, y, w) => { ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x - w / 2, y - w * 0.5, x, y); ctx.quadraticCurveTo(x + w / 2, y - w * 0.5, x + w, y); ctx.stroke(); };
+        [[0.1, 0.42], [0.36, 0.45], [0.58, 0.41], [0.22, 0.5], [0.5, 0.52], [0.08, 0.61], [0.86, 0.6], [0.14, 0.88], [0.44, 0.91], [0.74, 0.87], [0.9, 0.95], [0.3, 0.97]]
+          .forEach(([fx, fy], j) => crest(fx * W + (st.reduced ? 0 : Math.sin(t * 0.8 + j) * 4 * s), fy * H, (7 + (j % 3) * 2) * s));
+        // the lighthouse on the right, its soft beam sweeping (behind the sign, so the sign stays clear)
         const lx = W * 0.82, ly = H * 0.42;
         const a = -Math.PI + 0.5 * Math.sin(t * 0.9);
         if (t > BEAM && !st.reduced) { ctx.save(); ctx.globalAlpha = 0.6 * Math.min(1, (t - BEAM) / 0.5); K() && K().sp(ctx, 'harbour', 'beam', lx, ly - 86 * s * 1.4, 1.8 * s, a); ctx.restore(); }
+        st.sign(W * 0.32, H * 0.05 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(130, W * 0.32));
         K() && K().sp(ctx, 'harbour', 'lighthouse', lx, ly, 1.4 * s);
-        // the jetty along the bottom: two rows of moorings
-        const jy = H * 0.56, jh = H * 0.24;
+        // the jetty along the bottom: two rows of moorings, its planks on wooden piles standing in the water
+        for (let x = 30 * s; x < W; x += 92 * s) {
+          ctx.beginPath(); ctx.roundRect(x - 6 * s, jy + jh * 0.5 - 4 * s, 12 * s, 36 * s, 3 * s); ctx.fillStyle = '#a8794e'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x - 12 * s, jy + jh * 0.5 + 30 * s); ctx.quadraticCurveTo(x, jy + jh * 0.5 + 25 * s, x + 12 * s, jy + jh * 0.5 + 30 * s); ctx.lineWidth = 2.2; ctx.strokeStyle = '#a9dcef'; ctx.stroke();
+        }
         ctx.beginPath(); ctx.roundRect(-10, jy + jh * 0.5 - 14 * s, W + 20, 28 * s, 6); ctx.fillStyle = '#d9b98c'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
         for (let x = 20; x < W; x += 60 * s) { ctx.beginPath(); ctx.moveTo(x, jy + jh * 0.5 - 14 * s); ctx.lineTo(x, jy + jh * 0.5 + 14 * s); ctx.lineWidth = 1.5; ctx.stroke(); }
         const gap = Math.min(76 * s, (W - 20) / 5);
@@ -348,19 +367,40 @@ window.WINS_KIT = (() => {
         ...[0, 1, 2].map((i) => ['bell' + i, BELL + i * 0.25, () => { SND().bong(0, i === 2); }]),
       ],
       draw(ctx, W, H, t, st) {
-        const s = Math.min(W / 360, 1.5);
+        const s = Math.min(W / 360, 1.5), by = H * 0.2;
+        // the tower wall below the battlement: courses of stone, so the window, the bells and the banners all hang on it
+        const w0 = by + 40 * s, sh = 30 * s, sl = 58 * s;
+        ctx.fillStyle = '#9ba5ae'; ctx.fillRect(0, w0, W, H - w0);
+        ctx.strokeStyle = '#86919b'; ctx.lineWidth = 2;
+        for (let r = 0, yy = w0; yy < H; r++, yy += sh) {
+          ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke();
+          for (let xx = (r % 2 ? sl / 2 : 0) - sl + ((W / 2) % sl); xx < W; xx += sl) { ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx, yy + sh); ctx.stroke(); }
+        }
         st.sign(W / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, W * 0.28));
         // the great window, lighting up
         const wy = H * 0.86, lit = t > LIT;
         K() && K().sp(ctx, 'castle', 'window', W / 2, wy, 1.7 * s);
         if (lit) { ctx.save(); ctx.globalAlpha = Math.min(1, (t - LIT) / 0.5); K() && K().sp(ctx, 'castle', 'window-lit', W / 2, wy, 1.7 * s); ctx.restore(); }
-        // three bells swinging above it
+        // the bell beam: an oak beam set into the wall on two stone corbels, an iron strap down to each bell
+        const gp = (W - 30) / 9, tokB = by + 44 * s + 52 * Math.min(gp / 34, 1.3 * s) + Math.min(gp * 0.4, 15 * s);   // the banners' score tokens end here
+        const yb = Math.min(H * 0.43 - 22 * s, Math.max(H * 0.43 - 40 * s, tokB + 12 * s)), bx0 = W / 2 - 112 * s, bx1 = W / 2 + 112 * s;
+        for (const cx of [bx0 + 4 * s, bx1 - 4 * s]) {
+          const d = cx < W / 2 ? 1 : -1;
+          ctx.beginPath(); ctx.moveTo(cx - d * 4 * s, yb + 6 * s); ctx.lineTo(cx + d * 18 * s, yb + 6 * s); ctx.lineTo(cx - d * 4 * s, yb + 30 * s); ctx.closePath();
+          ctx.fillStyle = '#c3c9cf'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+        }
+        [-1, 0, 1].forEach((k) => {
+          const x = W / 2 + k * 70 * s, y = H * 0.43 - (k ? 0 : 14) * s;
+          ctx.beginPath(); ctx.moveTo(x, yb + 4 * s); ctx.lineTo(x, y + 2 * s); ctx.lineWidth = 6 * s; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 3 * s; ctx.strokeStyle = '#6f6a66'; ctx.stroke();
+        });
+        ctx.beginPath(); ctx.roundRect(bx0 - 8 * s, yb - 7 * s, bx1 - bx0 + 16 * s, 14 * s, 3 * s); ctx.fillStyle = '#a8794e'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx0, yb - 1 * s); ctx.lineTo(bx1 - 30 * s, yb - 1 * s); ctx.moveTo(bx0 + 40 * s, yb + 3 * s); ctx.lineTo(bx1, yb + 3 * s); ctx.lineWidth = 1.6; ctx.strokeStyle = '#8a5f3a'; ctx.stroke();
+        // three bells swinging from it
         [-1, 0, 1].forEach((k, i) => {
           const sw = t > BELL + i * 0.25 ? Math.sin((t - BELL - i * 0.25) * 6) * 0.45 * Math.exp(-(t - BELL - i * 0.25) * 0.4) : 0;
           K() && K().sp(ctx, 'castle', 'bell', W / 2 + k * 70 * s, H * 0.43 - (k ? 0 : 14) * s, 1.3 * s, sw);
         });
         // the battlement and the banners hanging from it
-        const by = H * 0.2;
         K() && K().sp(ctx, 'castle', 'battlement', W / 2, by + 40 * s, Math.max(W / 360, 1), 0);
         ctx.beginPath(); ctx.moveTo(10, by + 44 * s); ctx.lineTo(W - 10, by + 44 * s); ctx.lineWidth = 5; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#f5c84c'; ctx.stroke();
         const gap = (W - 30) / 9;
@@ -553,6 +593,16 @@ window.WINS_KIT = (() => {
           ctx.beginPath(); ctx.roundRect(ox - dw / 2, dy, dw, dh, [dw / 2, dw / 2, 6, 6]); ctx.fillStyle = open ? '#f6d36b' : '#5e3b26'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
           if (open) { ctx.beginPath(); ctx.roundRect(ox - dw / 2, dy + dh, dw, dh * 0.3, 6); ctx.fillStyle = '#8a5638'; ctx.fill(); ctx.stroke(); }
         }
+        // the cooling rack on the wall: two wooden shelves on iron brackets, where the trays come to rest
+        const tw0 = Math.min(W * 0.92, 300 * s);
+        for (const fy of [0.33, 0.55]) {
+          const y = H * fy + 6 * s, x0 = W / 2 - tw0 / 2 - 8 * s, x1 = W / 2 + tw0 / 2 + 8 * s;
+          for (const bx of [x0 + 18 * s, x1 - 18 * s]) {
+            ctx.beginPath(); ctx.moveTo(bx, y + 6 * s); ctx.lineTo(bx, y + 34 * s); ctx.moveTo(bx, y + 30 * s); ctx.quadraticCurveTo(bx + (bx < W / 2 ? 16 : -16) * s, y + 26 * s, bx + (bx < W / 2 ? 22 : -22) * s, y + 6 * s);
+            ctx.lineWidth = 6 * s; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 2.6 * s; ctx.strokeStyle = '#6f6a66'; ctx.stroke();
+          }
+          ctx.beginPath(); ctx.roundRect(x0, y, x1 - x0, 8 * s, 3 * s); ctx.fillStyle = '#a8744c'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+        }
         // two trays slide up out of the oven, five buns and four
         const tu = ease((t - TRAY) / 0.7);
         if (t > TRAY) [[0.33, 5], [0.55, 4]].forEach(([fy, n], row) => {
@@ -570,10 +620,10 @@ window.WINS_KIT = (() => {
             if (p > 0.6) st.token(x, ty + 22 * s, i, 11 * s);
           }
         });
-        // the big loaf, and flour puffs
+        // the big loaf, baked on the oven's own rack inside its mouth, and flour puffs
         if (t > LOAF) {
-          const u = ease((t - LOAF) / 0.5), lx = W / 2, ly = H * 0.78 - u * 10 * s;
-          if (!spr('loaf', lx, ly, 1.5 * s * u)) {
+          const u = ease((t - LOAF) / 0.5), lx = W / 2, ly = oy - 63 * 1.25 * s + (1 - u) * 10 * s;
+          if (!spr('loaf', lx, ly, 1.05 * s * u)) {
             const w = 135 * s * u, h = 70 * s * u; ctx.beginPath(); ctx.ellipse(lx, ly - h * 0.5, w / 2, h / 2, 0, 0, TAU); ctx.fillStyle = '#d99a52'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
             for (const k of [-0.25, 0, 0.25]) { ctx.beginPath(); ctx.moveTo(lx + k * w - 8 * s, ly - h * 0.75); ctx.lineTo(lx + k * w + 8 * s, ly - h * 0.3); ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 3; ctx.stroke(); }
           }

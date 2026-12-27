@@ -148,7 +148,8 @@
           const p = (t - (B0 + i * GAP)) / 0.9; if (p <= 0) continue;
           const row = i < 5 ? 0 : 1, n = row ? 4 : 5, j = row ? i - 5 : i, x = Wd * ((j + 1) / (n + 1)), y1 = H * (row ? 0.66 : 0.48);
           const y = H * 1.08 + (y1 - H * 1.08) * ease(Math.min(1, p)) + (st.reduced ? 0 : Math.sin(t * 1.7 + i) * 4 * s), ls = 1.55 * s * Math.min(1, Wd / 300);
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 6 * s, y + 30 * s, x, y + 56 * s); ctx.strokeStyle = OUT; ctx.lineWidth = 1.6; ctx.stroke();
+          // the string hangs from the basket's bottom down to the score tag tied on its end
+          ctx.beginPath(); ctx.moveTo(x, y - 7 * ls); ctx.quadraticCurveTo(x + 4 * s, y + 6 * s, x + 2 * s, y + 18 * s); ctx.strokeStyle = OUT; ctx.lineWidth = 1.6; ctx.stroke();
           if (!spr('balloon-' + 'abc'[i % 3], x, y, ls)) { ctx.beginPath(); ctx.ellipse(x, y - 30 * ls, 14 * ls, 18 * ls, 0, 0, TAU); ctx.fillStyle = ['#e8694f', '#f6d36b', '#5fb7b0'][i % 3]; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = OUT; ctx.stroke(); }
           if (p > 0.5) st.token(x + 2 * s, y + 18 * s, i, 11 * s);   // tied on the string, under the balloon
         }

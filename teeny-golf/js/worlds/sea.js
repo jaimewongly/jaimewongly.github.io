@@ -100,6 +100,16 @@
         c0 = ctx;
         const s = Math.min(Wd / 360, 1.5), px = (v) => v;
         st.sign(Wd / 2, H * 0.03 + (1 - ease(t / 0.9)) * -H * 0.4, Math.min(110, Wd * 0.28));
+        // the seabed: soft sand with a wavy edge, seaweed swaying at the sides, a rock, coral and a starfish on it
+        const sb = H * 0.85;
+        ctx.beginPath(); ctx.moveTo(-4, sb + 8 * s);
+        for (let k = 0; k < 5; k++) { const x0 = (Wd + 8) * (k / 5) - 4, x1 = (Wd + 8) * ((k + 1) / 5) - 4; ctx.quadraticCurveTo((x0 + x1) / 2, sb + (k % 2 ? 16 : -6) * s, x1, sb + 8 * s); }
+        ctx.lineTo(Wd + 4, H + 4); ctx.lineTo(-4, H + 4); ctx.closePath(); ctx.fillStyle = '#ecd8a8'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.fillStyle = '#dcc28a';
+        for (const [fx, fy, r] of [[0.06, 0.93, 2.4], [0.18, 0.97, 2], [0.31, 0.9, 1.8], [0.7, 0.91, 2.2], [0.8, 0.97, 2], [0.93, 0.9, 1.8]]) { ctx.beginPath(); ctx.ellipse(fx * Wd, fy * H, r * 2 * s, r * s, 0, 0, TAU); ctx.fill(); }
+        const sway = st.reduced ? 0 : Math.sin(t * 1.3) * 0.06;
+        for (const [fx, k, a] of [[0.05, 1.5, 0], [0.15, 1.1, 1], [0.86, 1.25, 2], [0.96, 1.6, 3]]) spr('seaweed', fx * Wd, sb + 14 * s, k * s, sway * (a % 2 ? -1 : 1));
+        spr('rock', Wd * 0.19, H * 0.93, 1.3 * s); spr('coral', Wd * 0.8, H * 0.9, 1.1 * s); spr('starfish', Wd * 0.1, H * 0.95, 0.9 * s, 0.3);
         // the big clam at the bottom, opening on its pearl
         const open = t > OPEN, cy = H * 0.95;
         if (!spr(open ? 'clam-big-open' : 'clam-big', Wd / 2, cy, 1.4 * s)) {

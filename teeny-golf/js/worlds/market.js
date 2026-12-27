@@ -108,7 +108,9 @@
     const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
     const B0 = 1.3, GAP = 0.42, SKY = B0 + 9 * GAP + 0.3, FAN = SKY + 0.5, END = FAN + 3.6;
     let c0 = null; const spr = (k, x, y, s, rot) => !!(K() && K().sp(c0, 'market', k, x, y, s, rot));
-    const sky = Array.from({ length: 14 }, (_, i) => ({ x: ((i * 0.618) % 1), d: (i % 5) * 0.12, s: 0.7 + ((i * 7) % 5) * 0.1, sw: (i % 3) - 1 }));
+    // each sky lantern has its own spot to rise to, spread over the open sky below the strings (never over the top text)
+    const sky = Array.from({ length: 14 }, (_, i) => ({ x: 0.1 + 0.8 * ((Math.floor(i / 3) + [0, 0.5, 0.25][i % 3]) / 4.5), d: (i % 5) * 0.12, s: 0.7 + ((i * 7) % 5) * 0.1, sw: (i % 3) - 1,
+      top: [0.73, 0.84, 0.95][i % 3] }));
     return {
       END, FAN,
       cues: [
@@ -142,7 +144,7 @@
         // sky lanterns float up together, gently swaying
         if (t > SKY) for (const q of sky) {
           const k = (t - SKY - q.d) / 4.2; if (k <= 0) continue;
-          const x = q.x * Wd + Math.sin(t * 0.9 + q.sw * 2) * 10 * s, y = H * 1.05 - ease(Math.min(1, k)) * H * 0.95 - Math.max(0, k - 1) * 40;
+          const x = q.x * Wd + Math.sin(t * 0.9 + q.sw * 2) * 10 * s, y = H * 1.12 - ease(Math.min(1, k)) * H * (1.12 - q.top) - Math.max(0, k - 1) * 40;
           ctx.save(); ctx.globalAlpha = Math.min(1, k * 4) * (1 - Math.max(0, k - 0.85) / 0.4);
           if (!spr('sky-lantern', x, y, q.s * s)) { ctx.beginPath(); ctx.roundRect(x - 12 * q.s * s, y - 40 * q.s * s, 24 * q.s * s, 36 * q.s * s, 8); ctx.fillStyle = '#ffc76b'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke(); }
           ctx.restore();
