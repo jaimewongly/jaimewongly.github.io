@@ -9,7 +9,7 @@
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  const DINO_NAME = /^(T\. rex|Stegosaurus|Triceratops|Parasaurolophus|Ankylosaurus)/;
+  const DINO_NAME = /^(T\. rex|Stegosaurus|Triceratops|Parasaurolophus|Brachiosaurus|Ankylosaurus)/;
   const the = (name) => "the " + (DINO_NAME.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const nameOf = (id) => (F.SPOT[id] || F.FIND[id] || { name: "find" }).name;

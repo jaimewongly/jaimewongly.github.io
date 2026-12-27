@@ -29,7 +29,7 @@ function play(site, size, rand, style) {
   }
   return { got: w.finds.filter((_, i) => D.isOpen(w, i)).length, n: w.finds.length, fell: w.crack >= D.maxOf(w) };
 }
-for (const [size, pb] of [["little", 11], ["little", 12], ["little", 13], ["little", 14], ["big", 15], ["big", 16], ["big", 17], ["big", 18]]) {
+for (const [size, pb] of [["little", 13], ["little", 14], ["little", 15], ["big", 18], ["big", 19], ["big", 20], ["big", 21]]) {
   D.CRACK.pebbles[size] = pb;
   const rand = D.rngFrom(7); let got = 0, n = 0, fell = 0, all = 0; const T = 3000;
   for (let t = 0; t < T; t++) { const r = play(["hoodoo", "river", "canyon"][t % 3], size, rand); got += r.got; n += r.n; fell += r.fell; all += r.got === r.n; }

@@ -15,7 +15,7 @@ window.FOSSIL_ART = (() => {
   let uid = 0;
   // the colours of a drawing; the "ghost" set draws the same shapes as a soft outline for a missing piece
   const SOLID = { O, bone: "#f5e7c8", bone2: "#e6cfa3", far: "#e9d6ae", hole: "#b88a64", plate: "#e8c991", ghost: false };
-  const GHOST = { O: "#d4bd98", bone: "#f6eedd", bone2: "#efe3cb", far: "#f6eedd", hole: "#efe3cb", plate: "#efe3cb", ghost: true };
+  const GHOST = { O: "#e0cfb2", bone: "#f8f2e6", bone2: "#f2e9d8", far: "#f8f2e6", hole: "#f2e9d8", plate: "#f2e9d8", ghost: true };
 
   // ---------- bones ----------
   // a tube: a brown stroke with a bone-coloured core, round ends (vertebrae, ribs, little bones)
@@ -66,6 +66,22 @@ window.FOSSIL_ART = (() => {
     }
     return spikes + bodies;
   }
+  // a short, thick column leg (thigh and shin) with a round foot pad: for the low, sturdy armoured dinosaur
+  function column(k, x, top, w, far) {
+    const c = far ? k.far : k.bone;
+    return bone(k, x, top, x + 1.5, top + 14, w, c) + bone(k, x + 1.5, top + 14, x, top + 26, w * 0.9, c) +
+      shape(k, `M${x - w * 0.62} ${top + 30}C${x - w * 0.6} ${top + 26} ${x + w * 0.6} ${top + 26} ${x + w * 0.7} ${top + 30}Z`, c);
+  }
+  // a long neck's cervical ribs: thin rods running along under each vertebra, so it reads as bone, not beads
+  function neckRibs(k, pts, n, w0, w1) {
+    let out = "";
+    for (let i = 0; i < n; i++) {
+      const w = w0 + (w1 - w0) * (n > 1 ? i / (n - 1) : 0), a = along(pts, (i + 0.05) / n), b = along(pts, Math.min(1, (i + 1.25) / n));
+      let nx = -a.dy, ny = a.dx; if (ny < 0) { nx = -nx; ny = -ny; }
+      out += tube(k, `M${f(a.x + nx * w * 0.55)} ${f(a.y + ny * w * 0.55)}L${f(b.x + nx * w * 0.5)} ${f(b.y + ny * w * 0.5)}`, 1.6);
+    }
+    return out;
+  }
   // ribs hang from the spine and curve back a little
   function ribs(k, pts, xs, lens, w = 3) {
     return xs.map((x, i) => {
@@ -104,6 +120,10 @@ window.FOSSIL_ART = (() => {
     shadeLine(k, `M${x} ${y}L${x} ${f(y - h * 0.8)}`, 1.2)).join("");
   // ---------- the five dinosaurs, facing right, in a 240 x 130 space (ground at about y 126) ----------
   // parts: drawn in this order. pieces: which parts each find holds, and its own box.
+  const ANKY_SKULL = skullOf((k) => teeth(k, 182, 71.4, 200, 70.8, 2, -1) + shape(k, "M176 71L204 70C206 74 202 79 196 80C186 81 178 78 176 71Z") + shadeLine(k, "M182 76Q192 78.4 200 75.4", 2),
+          (k) => shape(k, "M170 56C176 50 194 50 202 56C208 60 210 66 206 70L176 71C168 68 166 60 170 56Z") +
+            [[176, 55], [186, 53], [196, 55]].map(([x, y]) => `<path d="M${x} ${y - 2.6}L${x + 3} ${y}L${x} ${y + 2.6}L${x - 3} ${y}Z" fill="${k.plate}" stroke="${k.O}" stroke-width="1.1" stroke-linejoin="round"/>`).join("") +
+            shadeLine(k, "M173 66Q188 69.4 204 67.6") + shape(k, "M172 56L166 50L176 52Z") + shape(k, "M200 56L206 50L203 59Z") + socket(k, 186, 62.6, 3.8, 4.6) + hole(k, 203, 64.6, 1.8, 1.4), 177, 71);
   const ORDER = ["legFar", "foreFar", "tailPlates", "spikes", "tail", "club", "plates", "spine", "ribs", "armour", "pelvis", "arm", "legNear", "foreNear", "neck", "frill", "skull"];
   const DINO = {
     trex: {
@@ -112,7 +132,7 @@ window.FOSSIL_ART = (() => {
         spine: (k) => chain(k, [[104, 60], [130, 55], [158, 52]], 6, 11, 10, 1.4),
         ribs: (k) => ribs(k, [[104, 60], [130, 55], [158, 52]], [114, 122, 130, 138, 146, 153], [22, 30, 33, 31, 26, 18]),
         arm: (k) => bone(k, 156, 72, 163, 84, 4) + tube(k, "M163 84l7-1", 3) + tube(k, "M170 83l3 -1", 2.2),
-        pelvis: (k) => shape(k, "M95 61C99 52 120 50 127 58C126 70 118 79 110 79C101 78 94 70 95 61Z"),
+        pelvis: (k) => bone(k, 110, 64, 104, 84, 5) + shape(k, "M98 85C101 82 108 82 110 85C108 88 100 88 98 85Z") + shape(k, "M91 60C95 53 113 50 129 55C128 63 117 67 104 67C96 67 91 65 91 60Z") + shadeLine(k, "M95 63Q110 66 125 59", 2),
         legFar: (k) => leg(k, [116, 68], [128, 98], [119, 118], [135, 124], 10, true),
         legNear: (k) => leg(k, [108, 68], [119, 99], [108, 119], [126, 125], 10),
         neck: (k) => chain(k, [[158, 52], [170, 46], [181, 43]], 3, 9.5, 8.5, 0.8),
@@ -141,12 +161,12 @@ window.FOSSIL_ART = (() => {
         foreFar: (k) => leg(k, [150, 68], [152, 94], [148, 116], [158, 121], 7, true),
         foreNear: (k) => leg(k, [143, 68], [145, 95], [140, 117], [150, 122], 7),
         neck: (k) => chain(k, [[152, 60], [162, 68], [172, 73]], 3, 7, 6, 0.3),
-        skull: skullOf((k) => teeth(k, 183, 77.4, 199, 76.6, 1.8, -1) + shape(k, "M178 77L202 76C205 78 203 81 199 82L186 83C180 83 177 80 178 77Z") + shadeLine(k, "M183 80.6Q192 81.6 200 79.6", 1.6),
-          (k) => teeth(k, 184, 76.4, 202, 75.4, 1.8, 1) + shape(k, "M170 70C172 63 182 61 190 63L204 67C209 69 209 74 205 76L190 77C180 78 171 77 170 70Z") +
-            shadeLine(k, "M174 74Q188 76.4 204 73.6", 2) + suture(k, "M178 64.6Q182 62.6 187 63.4M189 63.6Q190 67 188.6 71") +
-            socket(k, 180, 68.6, 3.2, 3.8) + hole(k, 202, 70.4, 1.7, 1.3), 179, 77),
+        skull: skullOf((k) => teeth(k, 180, 77.2, 190, 76.8, 1.5, -1) + shape(k, "M175 77L194 76C195 78 193 80.4 189 81L180 81.4C176 81.4 174 79.4 175 77Z") + shadeLine(k, "M179 79.8Q186 80.6 192 78.8", 1.4),
+          (k) => teeth(k, 180, 76.6, 191, 76.2, 1.5, 1) + shape(k, "M168 72C169 67 176 65 183 66C190 67 195 70 199 74C195 76 189 77 181 77C174 77 168 76 168 72Z") +
+            shape(k, "M193.6 70.8C196.6 72 199 74 199 74C197 75.6 194.6 76.2 192.4 76.2Z", k.bone2) + shadeLine(k, "M171 74.6Q182 76.4 192 75.2", 1.6) +
+            suture(k, "M175 67.6Q179 66.2 183 66.8") + socket(k, 176.4, 70.6, 2.4, 2.8) + hole(k, 193, 72, 1, 0.8), 176, 77),
       },
-      pieces: { skull: { parts: ["neck", "skull"], box: [150, 52, 62, 36] }, body: { parts: ["legFar", "foreFar", "plates", "spine", "ribs", "pelvis", "legNear", "foreNear"], box: [80, 6, 92, 120] },
+      pieces: { skull: { parts: ["neck", "skull"], box: [150, 54, 54, 32] }, body: { parts: ["legFar", "foreFar", "plates", "spine", "ribs", "pelvis", "legNear", "foreNear"], box: [80, 6, 92, 120] },
         tail: { parts: ["tailPlates", "spikes", "tail"], box: [0, 28, 100, 70] } },
     },
     trike: {
@@ -160,8 +180,20 @@ window.FOSSIL_ART = (() => {
         foreFar: (k) => leg(k, [158, 66], [163, 91], [157, 113], [168, 119], 7.6, true),
         foreNear: (k) => leg(k, [150, 66], [154, 92], [148, 115], [160, 121], 7.6),
         neck: (k) => chain(k, [[160, 55], [171, 56]], 2, 9, 9, 0.5),
-        frill: (k) => shape(k, "M176 64C160 60 152 42 160 26C168 12 186 8 198 16C206 22 206 36 198 46C192 56 186 64 176 64Z", k.bone2) +
-          [[163, 30], [170, 18], [184, 13], [196, 19]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${k.bone}"/>`).join(""),
+        // the frill: one shape, its rim set with little triangular epoccipital spikes, a shaded band inside the rim
+        // the frill: one shape whose rim rises into ten rounded epoccipital bumps, a flat shaded band inside the rim
+        frill: (k) => {
+          const cx = 180, cy = 38, rx = 25, ry = 27, A0 = 82, A1 = 334, n = 10;
+          let d = "";
+          for (let i = 0; i <= n * 4; i++) {
+            const a = A0 + ((A1 - A0) * i) / (n * 4), t = (a * Math.PI) / 180, ph = (i % 4) / 4, bump = 1 + 0.1 * Math.sin(ph * Math.PI);
+            d += (i ? "L" : "M") + f(cx + Math.cos(t) * rx * bump) + " " + f(cy + Math.sin(t) * ry * bump);
+          }
+          d += `L${cx + 6} ${cy + 8}Z`;
+          let band = "";
+          for (let a = 96; a <= 326; a += 4) { const t = (a * Math.PI) / 180; band += (band ? "L" : "M") + f(cx + Math.cos(t) * rx * 0.8) + " " + f(cy + Math.sin(t) * ry * 0.8); }
+          return shape(k, d, k.bone2) + `<path d="${band}" fill="none" stroke="${k.ghost ? k.bone : "#d8bb8a"}" stroke-width="3.4" stroke-linecap="round"/>`;
+        },
         skull: skullOf((k) => teeth(k, 203, 64.6, 216, 64.2, 2.2, -1) + shape(k, "M196 64L230 63C233 65 232 68 228 69L204 72C198 72 194 68 196 64Z") + shadeLine(k, "M202 69.4Q214 70 226 67.4", 2),
           (k) => shape(k, "M178 46C182 36 196 34 208 38C222 42 232 50 236 58C237 61 234 63 230 63L200 64C186 64 176 58 178 46Z") +
             shadeLine(k, "M184 58Q198 62 214 61.6L230 60.4") + suture(k, "M186 44Q192 40 200 41M212 44Q216 52 214 58") +
@@ -192,35 +224,72 @@ window.FOSSIL_ART = (() => {
         tail: { parts: ["tail"], box: [0, 46, 110, 50] } },
     },
     ankylo: {
+      // low and wide: short sturdy legs, the armour hugging a flat back, the club tail held low
       parts: {
-        tail: (k) => chain(k, [[20, 78], [46, 74], [72, 68], [94, 64]], 9, 3.4, 8, 0.4),
-        club: (k) => shape(k, "M4 78C4 70 12 67 20 70C26 72 28 78 26 82C22 88 10 88 6 84C4 82 4 80 4 78Z") + shape(k, "M14 73C16 76 16 80 14 83", "none", 1.2),
-        spine: (k) => chain(k, [[94, 64], [126, 57], [160, 63]], 7, 9, 9, 0.5),
-        ribs: (k) => ribs(k, [[94, 64], [126, 57], [160, 63]], [104, 114, 124, 134, 144, 152], [18, 22, 24, 24, 22, 18], 3),
-        armour: (k) => shape(k, "M88 66C92 44 110 34 128 34C146 34 162 46 166 64C152 58 104 58 88 66Z", k.plate) +
-          [[100, 54], [113, 46], [128, 43], [143, 46], [156, 54], [106, 60], [120, 54], [136, 54], [150, 60]].map(([x, y], i) => `<path d="M${x} ${y - 4}L${x + 4} ${y}L${x} ${y + 4}L${x - 4} ${y}Z" fill="${k.bone}" stroke="${k.O}" stroke-width="1.2" stroke-linejoin="round"/>`).join(""),
+        tail: (k) => chain(k, [[22, 102], [46, 99], [70, 94], [92, 88]], 9, 3.4, 8, 0.3),
+        club: (k) => shape(k, "M22 100C20 94 14 92 10 95C5 93 1 97 2 101C1 105 5 109 10 107C14 110 20 108 22 102Z") + shadeLine(k, "M5 105Q10 108 15 106", 2.2) + suture(k, "M10.4 95.6Q12.4 101 10.4 106.6"),
+        spine: (k) => chain(k, [[92, 88], [126, 82], [162, 88]], 7, 9, 9, 0.3),
+        ribs: (k) => ribs(k, [[92, 88], [126, 82], [162, 88]], [102, 112, 122, 132, 142, 152], [7, 9, 10, 10, 9, 7], 3),
+        armour: (k) => shape(k, "M80 97C81 77 101 66 126 66C151 66 169 76 172 95C152 91 100 91 80 97Z", k.plate) +
+          shadeLine(k, "M86 92Q126 85 166 91", 2.6) + shape(k, "M84 94L75 100L85 99Z", k.plate) + shape(k, "M168 92L177 97L167 97Z", k.plate) +
+          [[96, 82], [111, 74.4], [126, 71.6], [141, 74.4], [156, 82], [103, 88], [118, 82], [134, 82], [149, 88]].map(([x, y]) =>
+            `<path d="M${x} ${y - 3.6}L${x + 4.2} ${y}L${x} ${y + 3.2}L${x - 4.2} ${y}Z" fill="${k.bone}" stroke="${k.O}" stroke-width="1.2" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r=".9" fill="${k.bone2}"/>`).join(""),
         pelvis: (k) => "",
-        legFar: (k) => leg(k, [108, 70], [111, 92], [107, 110], [118, 115], 8, true),
-        legNear: (k) => leg(k, [100, 70], [103, 93], [99, 112], [110, 117], 8),
-        foreFar: (k) => leg(k, [156, 70], [158, 92], [154, 110], [164, 115], 7, true),
-        foreNear: (k) => leg(k, [148, 70], [150, 93], [146, 112], [156, 117], 7),
-        neck: (k) => chain(k, [[160, 63], [170, 64]], 2, 8, 8, 0.3),
-        skull: skullOf((k) => teeth(k, 182, 71.4, 200, 70.8, 2, -1) + shape(k, "M176 71L204 70C206 74 202 79 196 80C186 81 178 78 176 71Z") + shadeLine(k, "M182 76Q192 78.4 200 75.4", 2),
-          (k) => shape(k, "M170 56C176 50 194 50 202 56C208 60 210 66 206 70L176 71C168 68 166 60 170 56Z") +
-            [[176, 55], [186, 53], [196, 55]].map(([x, y]) => `<path d="M${x} ${y - 2.6}L${x + 3} ${y}L${x} ${y + 2.6}L${x - 3} ${y}Z" fill="${k.plate}" stroke="${k.O}" stroke-width="1.1" stroke-linejoin="round"/>`).join("") +
-            shadeLine(k, "M173 66Q188 69.4 204 67.6") + shape(k, "M172 56L166 50L176 52Z") + shape(k, "M200 56L206 50L203 59Z") + socket(k, 186, 62.6, 3.8, 4.6) + hole(k, 203, 64.6, 1.8, 1.4), 177, 71),
+        legFar: (k) => column(k, 112, 94, 12, true),
+        legNear: (k) => column(k, 100, 95, 12),
+        foreFar: (k) => column(k, 160, 94, 11, true),
+        foreNear: (k) => column(k, 148, 95, 11),
+        neck: (k) => chain(k, [[164, 90], [174, 93]], 2, 8, 8, 0.3),
+        skull: (k) => `<g transform="translate(2 24)">${ANKY_SKULL(k)}</g>`,
       },
-      pieces: { skull: { parts: ["neck", "skull"], box: [160, 40, 54, 46] }, body: { parts: ["legFar", "foreFar", "spine", "ribs", "armour", "legNear", "foreNear"], box: [84, 28, 86, 94] },
-        tail: { parts: ["tail", "club"], box: [0, 56, 100, 38] } },
+      pieces: { skull: { parts: ["neck", "skull"], box: [162, 64, 54, 46] }, body: { parts: ["legFar", "foreFar", "spine", "ribs", "armour", "legNear", "foreNear"], box: [76, 58, 102, 68] },
+        tail: { parts: ["tail", "club"], box: [0, 82, 100, 38] } },
+    },
+    brachio: {
+      parts: {
+        tail: (k) => chain(k, [[4, 104], [30, 96], [56, 86], [80, 76]], 11, 3, 9, 0.3),
+        spine: (k) => chain(k, [[80, 76], [110, 62], [140, 46]], 7, 10, 11, 0.6),
+        ribs: (k) => ribs(k, [[80, 76], [110, 62], [140, 46]], [90, 100, 110, 120, 130], [24, 30, 34, 34, 30], 3.2),
+        pelvis: (k) => shape(k, "M68 78C72 68 88 66 94 74C93 84 86 89 79 89C71 88 67 84 68 78Z") + shadeLine(k, "M72 82Q80 87 89 83", 2.2),
+        legFar: (k) => leg(k, [86, 84], [90, 104], [86, 119], [96, 123], 10, true),
+        legNear: (k) => leg(k, [78, 84], [82, 105], [77, 120], [88, 124], 10),
+        foreFar: (k) => leg(k, [140, 54], [143, 90], [140, 118], [150, 123], 10.5, true),
+        foreNear: (k) => leg(k, [132, 54], [134, 91], [131, 119], [141, 124], 10.5),
+        neck: (k) => neckRibs(k, [[140, 46], [150, 33], [160, 22], [172, 14]], 7, 13, 6.5) + chain(k, [[140, 46], [150, 33], [160, 22], [172, 14]], 7, 13, 6.5, 0.5),
+        skull: skullOf((k) => teeth(k, 182, 19.4, 202, 17.8, 2, -1) + shape(k, "M176 19L206 17.4C209 19.4 207 23 202 24L184 25C178 25 175 22 176 19Z") + shadeLine(k, "M181 22.6Q194 23.4 204 20.6", 1.8),
+          (k) => teeth(k, 182, 18.4, 206, 16.2, 2, 1) + shape(k, "M176 4C177 -6 190 -7 193 2C193 5 190 6 187 5Z") +
+            shape(k, "M168 14C168 6 176 2 184 3L204 7C211 9 212 15 207 17L186 20C176 21 168 20 168 14Z") +
+            shadeLine(k, "M172 16.6Q188 18.6 206 15", 2) + suture(k, "M174 7Q178 4.6 183 5M186 5Q187 10 185 15") +
+            socket(k, 179, 10, 3.4, 4) + hole(k, 185.4, -1.4, 2.6, 1.8, -10) + hole(k, 206.6, 11, 1.3, 1), 177, 19),
+      },
+      pieces: { skull: { parts: ["skull"], box: [164, -10, 50, 38] }, neck: { parts: ["neck"], box: [132, 6, 46, 50] },
+        body: { parts: ["spine", "ribs", "pelvis"], box: [64, 32, 86, 64] }, tail: { parts: ["tail"], box: [0, 62, 88, 48] },
+        legs: { parts: ["legFar", "foreFar", "legNear", "foreNear"], box: [66, 50, 90, 78] } },
     },
   };
   const SKEL_BOX = [0, 0, 240, 130];
   const splitId = (id) => { const i = id.indexOf("-"); return [id.slice(0, i), id.slice(i + 1)]; };
+  // Bone texture. The drawing is copied into a mask (bone white; outlines, holes and soft-outline parts black), and a
+  // repeating tile of flat pits, worn nicks and grain dashes is laid through it, so the texture sits only on real bone.
+  const DARK = new Set([O, "#b88a64", "#94664a", "#5a3e2a", GHOST.O, GHOST.bone, GHOST.bone2, GHOST.far, "#f2e9d8", "#d2b582"]);
+  function textured(svg, box) {
+    if (!/fill="#f5e7c8"|stroke="#f5e7c8"|fill="#e9d6ae"|stroke="#e9d6ae"/.test(svg)) return svg;   // nothing solid to texture
+    const n = ++uid, m = "fdm" + n, p = "fdp" + n;
+    const mask = svg.replace(/(fill|stroke)="([^"]+)"/g, (all, a, c) => (c === "none" ? all : `${a}="${DARK.has(c) ? "#000" : "#fff"}"`))
+      .replace(/ class="fd-jaw"/g, "");
+    const [x, y, w, h] = box;
+    return svg + `<defs><mask id="${m}" maskUnits="userSpaceOnUse" x="${x - 10}" y="${y - 10}" width="${w + 20}" height="${h + 20}">${mask}</mask>` +
+      `<pattern id="${p}" patternUnits="userSpaceOnUse" width="13" height="11" patternTransform="rotate(-18)">` +
+      `<ellipse cx="2.4" cy="2.6" rx=".85" ry=".65" fill="#ddc597"/><ellipse cx="8.6" cy="7.4" rx=".55" ry=".45" fill="#ddc597"/>` +
+      `<path d="M5.2 1.8H8.4M1.4 7.6H3.8M9.6 3.8H11.6" stroke="#e5cfa4" stroke-width=".7" stroke-linecap="round"/><circle cx="11.4" cy="9.6" r=".4" fill="#d3b886"/></pattern></defs>` +
+      `<rect x="${x - 10}" y="${y - 10}" width="${w + 20}" height="${h + 20}" fill="url(#${p})" mask="url(#${m})"/>`;
+  }
   function pieceInner(id, ghost) {
     const [set, part] = splitId(id), D = DINO[set], p = D && D.pieces[part];
     if (!p) return "";
     const k = ghost ? GHOST : SOLID;
-    return ORDER.filter((n) => p.parts.includes(n) && D.parts[n]).map((n) => D.parts[n](k)).join("");
+    const raw = ORDER.filter((n) => p.parts.includes(n) && D.parts[n]).map((n) => D.parts[n](k)).join("");
+    return ghost ? raw : textured(raw, p.box);
   }
   function skeleton(setId, foundIds, opts = {}) {
     const D = DINO[setId]; if (!D) return "";
@@ -228,88 +297,226 @@ window.FOSSIL_ART = (() => {
     const pieceOf = {}; Object.entries(D.pieces).forEach(([pn, p]) => p.parts.forEach((n) => { pieceOf[n] = setId + "-" + pn; }));
     const body = ORDER.filter((n) => D.parts[n] && pieceOf[n]).map((n) => D.parts[n](have.has(pieceOf[n]) ? SOLID : GHOST)).join("");
     const shadow = opts.ground === false ? "" : `<ellipse cx="128" cy="126" rx="${setId === "ankylo" ? 84 : 96}" ry="4" fill="#5a3e2a" opacity=".09"/>`;
-    return `<svg viewBox="${SKEL_BOX.join(" ")}" xmlns="http://www.w3.org/2000/svg" overflow="visible" aria-hidden="true">${shadow}${body}</svg>`;
+    return `<svg viewBox="${SKEL_BOX.join(" ")}" xmlns="http://www.w3.org/2000/svg" overflow="visible" aria-hidden="true">${shadow}${textured(body, [0, -10, 240, 140])}</svg>`;
   }
 
   // ---------- the other finds: each in its own box ----------
   const ol = (w = LW) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const ink = (c, w) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+  // ---------- drawing kit for the other finds ----------
+  // A find is drawn the house way: a flat base, a flat shade (kept inside the shape by a clip), flat highlights, then
+  // the one brown outline on top. Sparkles are little four-point stars.
+  const plain = (d, c) => `<path d="${d}" fill="${c}"/>`;
+  function inside(d, body) { const id = "fdi" + (++uid); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${body}</g>`; }
+  const solid = (d, c, extras, w = LW) => plain(d, c) + (extras ? inside(d, extras) : "") + `<path d="${d}" fill="none" ${ol(w)}/>`;
+  // the shade: the shape filled in its darker tone, then the base again shifted up-left, leaving a crescent low right
+  const crescent = (d, base, shade, dx = -2.2, dy = -2.4) => plain(d, shade) + `<path d="${d}" fill="${base}" transform="translate(${dx} ${dy})"/>`;
+  const star4 = (x, y, r, c = "#fffaf0") => { const q = r * 0.2;
+    return `<path d="M${f(x)} ${f(y - r)}Q${f(x + q)} ${f(y - q)} ${f(x + r)} ${f(y)}Q${f(x + q)} ${f(y + q)} ${f(x)} ${f(y + r)}Q${f(x - q)} ${f(y + q)} ${f(x - r)} ${f(y)}Q${f(x - q)} ${f(y - q)} ${f(x)} ${f(y - r)}Z" fill="${c}" stroke="${O}" stroke-width="${f(Math.max(0.55, r * 0.26))}" stroke-linejoin="round"/>`; };
+  const circ = (cx, cy, r) => `M${f(cx - r)} ${f(cy)}A${r} ${r} 0 1 0 ${f(cx + r)} ${f(cy)}A${r} ${r} 0 1 0 ${f(cx - r)} ${f(cy)}Z`;
+  const ell = (cx, cy, rx, ry) => `M${f(cx - rx)} ${f(cy)}A${rx} ${ry} 0 1 0 ${f(cx + rx)} ${f(cy)}A${rx} ${ry} 0 1 0 ${f(cx - rx)} ${f(cy)}Z`;
   function spiral(cx, cy, r0, r1, turns) {
     let d = "";
     for (let i = 0; i <= turns * 40; i++) { const t = i / (turns * 40), a = t * turns * Math.PI * 2, r = r0 + (r1 - r0) * t; d += (i ? "L" : "M") + f(cx + Math.cos(a) * r) + " " + f(cy + Math.sin(a) * r); }
     return d;
   }
+
+  // ---------- geodes: a knobbly grey rock, and the four kinds it can open to ----------
   // real geode colours: [light, middle, deep]
-  const GEO = { amethyst: ["#d9c2ec", "#a47cc9", "#6c4693"], quartz: ["#fbfcfc", "#dde5e8", "#aebdc4"], citrine: ["#fbe3a0", "#e9b04c", "#b67a24"], agate: ["#efe2c8", "#b5553a", "#8fa1ad"] };
-  const ROCK_LUMP = "M8 23C5 11 16 6 21 6C30 6 35 12 35 20C36 30 28 35 20 35C13 35 9 30 8 23Z";
+  const GEO = { amethyst: ["#e4d2f2", "#ad84d2", "#6c4693"], quartz: ["#ffffff", "#e3eaee", "#a9bac3"], citrine: ["#fde9b0", "#eeb54e", "#b67a24"], agate: ["#efe2c8", "#b5553a", "#8fa1ad"] };
+  const GEODE_ROCK = "M5.6 21.4L6.8 14.6L10.6 9.2L15.4 6.4L21.6 5.6L27.4 7.4L32 11.4L34.6 17L35 23.4L32.6 29.4L27.6 33.6L20.6 35.2L13.8 34L8.6 30Z";
+  const rockSkin = () => crescent(GEODE_ROCK, "#bba890", "#9d8a71", -2.4, -2.6) +
+    `<path d="M10.6 15Q14 8.8 21 8.4" ${ink("#d4c6b1", 2)}/>` +
+    [[13, 24, 1.1], [26, 13, 0.9], [29, 25, 1.2], [19, 30, 0.8], [11, 18, 0.7], [23, 21, 0.9], [31, 18, 0.7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#8e7b63"/>`).join("") +
+    [[16, 13, 1.8], [24, 27, 2], [30, 21, 1.5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c7b69e"/><path d="M${x - r * 0.6} ${y + r * 0.5}Q${x} ${y + r} ${x + r * 0.7} ${y + r * 0.3}" ${ink("#a3907a", 0.7)}/>`).join("");
+  const geodeShut = () => solid(GEODE_ROCK, "#bba890", rockSkin() + `<path d="M15.4 11L18.2 15.2L16.6 19.4L19 22" ${ink("#857159", 1)}/>`);
   function geodeOpen(c) {
-    if (c === "agate") {   // banded agate: rings instead of crystals
-      const [cream, rust, grey] = GEO.agate, rings = [[11.6, 10.8, rust], [9.6, 8.8, cream], [8, 7.2, grey], [6.2, 5.6, cream], [4.6, 4, rust], [3, 2.6, grey]];
-      return `<path d="${ROCK_LUMP}" fill="#c3ad94" ${ol()}/>` + rings.map(([rx, ry, c2], i) => `<ellipse cx="${f(21 + i * 0.3)}" cy="${f(20.5 - i * 0.2)}" rx="${rx}" ry="${ry}" fill="${c2}"${i ? "" : " " + ol(1.3)}/>`).join("") +
-        `<path d="M12 30Q16 33 22 33" ${ink("#d8c6ae", 1.4)}/>`;
+    const cx = 20.6, cy = 19.2, cav = ell(cx, cy, 10.6, 10);
+    let core;
+    if (c === "agate") {   // banded agate: wobbly rings of rust, cream and blue-grey round a little sparkly crystal heart
+      const [cream, rust, grey] = GEO.agate, cols = [rust, cream, grey, "#d9a27c", cream];
+      core = "";
+      cols.forEach((col, i) => {
+        const k = 1 - i * 0.17; let d = "";
+        for (let a = 0; a <= 360; a += 10) { const t = (a * Math.PI) / 180, wob = 1 + 0.1 * Math.sin(3 * t + i * 0.7) + 0.05 * Math.sin(5 * t + i);
+          d += (a ? "L" : "M") + f(cx + 0.6 * i * 0.3 + Math.cos(t) * 10.6 * k * wob) + " " + f(cy - 0.3 * i * 0.3 + Math.sin(t) * 10 * k * wob); }
+        core += `<path d="${d}Z" fill="${col}"/>`;
+      });
+      core += [[0, 0], [1.4, -0.6], [-1, 0.8], [0.6, 1.2]].map(([dx, dy]) => `<path d="M${f(cx + 1 + dx - 0.9)} ${f(cy - 0.4 + dy + 0.8)}L${f(cx + 1 + dx)} ${f(cy - 0.4 + dy - 1)}L${f(cx + 1 + dx + 0.9)} ${f(cy - 0.4 + dy + 0.8)}Z" fill="#fbfcfc" stroke="#a9bac3" stroke-width=".4"/>`).join("") +
+        `<path d="${cav}" fill="none" stroke="#7d5a48" stroke-width=".6"/>`;
+    } else {
+      const [l, m, dp] = GEO[c] || GEO.amethyst, line = c === "quartz" ? "#9fb1ba" : dp;
+      const tri = (a, w, r0, r1) => {   // one crystal point: two flat facets, light and middle
+        const p1 = [cx + Math.cos(a - w) * 10.8 * r0, cy + Math.sin(a - w) * 10.2 * r0], p2 = [cx + Math.cos(a + w) * 10.8 * r0, cy + Math.sin(a + w) * 10.2 * r0],
+          tip = [cx + Math.cos(a) * 10.8 * r1, cy + Math.sin(a) * 10.2 * r1], mid = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
+        const P = (p) => `${f(p[0])} ${f(p[1])}`;
+        return `<path d="M${P(p1)}L${P(tip)}L${P(mid)}Z" fill="${l}"/><path d="M${P(mid)}L${P(tip)}L${P(p2)}Z" fill="${m}"/>` +
+          `<path d="M${P(p1)}L${P(tip)}L${P(p2)}" fill="none" stroke="${line}" stroke-width=".55" stroke-linejoin="round"/>`;
+      };
+      core = `<path d="${cav}" fill="${dp}"/>`;
+      for (let i = 0; i < 14; i++) core += tri((i / 14) * Math.PI * 2 + 0.1, 0.24, 1.02, i % 2 ? 0.5 : 0.42);
+      for (let i = 0; i < 9; i++) core += tri((i / 9) * Math.PI * 2 + 0.35, 0.36, 0.52, 0.2);
+      core += star4(cx - 4.4, cy - 3.8, 1.9) + star4(cx + 4.6, cy + 3, 1.2);
     }
-    const [l, m, d] = GEO[c] || GEO.amethyst;
-    let pts = "";
-    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, x = 21 + Math.cos(a) * 10, y = 20.5 + Math.sin(a) * 9.2, a1 = a - 0.26, a2 = a + 0.26;
-      pts += `<path d="M${f(21 + Math.cos(a1) * 11.4)} ${f(20.5 + Math.sin(a1) * 10.6)}L${f(21 + Math.cos(a) * 6.6)} ${f(20.5 + Math.sin(a) * 6)}L${f(21 + Math.cos(a2) * 11.4)} ${f(20.5 + Math.sin(a2) * 10.6)}Z" fill="${i % 2 ? l : m}"/>`; void x; void y; }
-    return `<path d="${ROCK_LUMP}" fill="#c3ad94" ${ol()}/><ellipse cx="21" cy="20.5" rx="11.6" ry="10.8" fill="${d}" ${ol(1.3)}/>${pts}<ellipse cx="21" cy="20.5" rx="5" ry="4.4" fill="${d}"/><path d="M12 30Q16 33 22 33" ${ink("#d8c6ae", 1.4)}/>`;
+    // the rind: the rock skin, a thin milky band of chalcedony, then the hollow full of crystals
+    // the rough outside shows low down; the flat cut face is lighter, with a milky chalcedony band round the hollow
+    const face = "M7.4 19.4L8.8 13.6L12.4 9L17 6.8L22.6 6.4L28 8.2L32 12L33.8 17L33.6 22.6L31 27.6L26 30.8L19.6 31.6L13.4 30.4L9 26.6Z";
+    return solid(GEODE_ROCK, "#9d8a71", rockSkin() + `<path d="${face}" fill="#cbbaa2"/><path d="${face}" fill="none" stroke="#a8957c" stroke-width=".9" stroke-linejoin="round"/>` +
+      `<path d="M10 22L12 25.6M30.6 13.6L32 17M13.6 9.6L16 8.6" ${ink("#b3a088", 0.8)}/>` +
+      `<path d="${ell(cx, cy, 12, 11.4)}" fill="#efe9df"/><path d="${ell(cx, cy, 12, 11.4)}" fill="none" stroke="#d6cdc0" stroke-width=".8"/><path d="${ell(cx, cy, 11.2, 10.6)}" fill="#e2dacd"/>` + core +
+      `<path d="${cav}" fill="none" ${ol(0.9)}/>`);
   }
+
+  // ---------- every other find ----------
+  const BOOT_SHAFT = "M9.6 5.4Q12.6 3.6 15.2 6.2Q17.4 9 19.6 6.2Q22.4 3.4 25.6 5L24.4 13.6Q23.8 18.6 25.2 22.4H10.6Q11.8 17.6 10.8 12.6Z";
+  const BOOT_FOOT = "M10.6 21.6H25.2C28.4 22.6 32.2 24.4 35.6 26.2C38.2 27.4 39.8 28 39.6 29.6C37.4 31.2 33.6 32.2 29.4 32.6H10.2Z";
+  const NUGGET = "M2.6 12.4C2 9.6 3 7.6 4.8 6.6C5.6 4.2 8 3 10.2 3.6C12.4 2.4 15.6 3.4 16.6 5.8C18.4 7.4 18.4 10.4 17.2 12C17.4 14.8 15 17 12.4 16.6C10 17.8 6.6 17.4 5.4 15.6C3.8 15.2 2.8 14 2.6 12.4Z";
+  const PAWN = { base: "M1.4 32.4C1.4 30.6 2.6 29.8 4.2 29.8H15.8C17.4 29.8 18.6 30.6 18.6 32.4V37.2H1.4Z", plinth: "M3.4 29.8C3.4 28 4.8 26.8 6.6 26.8H13.4C15.2 26.8 16.6 28 16.6 29.8Z",
+    body: "M6.8 16H13.2C13.2 20.8 14.2 24 16 26.8H4C5.8 24 6.8 20.8 6.8 16Z", collar: "M3.6 15.6C3.6 13.8 4.8 12.8 6.6 12.8H13.4C15.2 12.8 16.4 13.8 16.4 15.6C16.4 16.8 15.6 17.4 14.4 17.4H5.6C4.4 17.4 3.6 16.8 3.6 15.6Z", head: circ(10, 8.2, 5.4) };
+  const PIN = "M10 3C13.6 3 14.4 6 14 9.6C13.8 12 12.6 13.4 12.2 15C16 20 17 26 16 31C15.2 35.6 13 37.4 10 37.4C7 37.4 4.8 35.6 4 31C3 26 4 20 7.8 15C7.4 13.4 6.2 12 6 9.6C5.6 6 6.4 3 10 3Z";
   const ITEMS = {
-    ammonite: { box: [0, 0, 40, 40], draw: () => `<circle cx="20" cy="20.5" r="16" fill="#ecd3a4" ${ol()}/>` +
-      Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return `<path d="M${f(20 + Math.cos(a) * 10.8)} ${f(20.5 + Math.sin(a) * 10.8)}L${f(20 + Math.cos(a) * 15)} ${f(20.5 + Math.sin(a) * 15)}" ${ink("#d6b27c", 1.3)}/>`; }).join("") +
-      `<path d="${spiral(20, 20.5, 1.2, 11, 2.6)}" ${ink("#b88a58", 1.7)}/>` },
-    trilobite: { box: [0, 0, 40, 40], draw: () => `<path d="M20 4C30 4 34 10 34 16L31 29C29 35 24 37 20 37C16 37 11 35 9 29L6 16C6 10 10 4 20 4Z" fill="#ccb99c" ${ol()}/>` +
-      `<path d="M16.4 15H23.6L22.6 33C21.6 34.6 18.4 34.6 17.4 33Z" fill="#b8a385"/>` +
-      [18, 20.6, 23.2, 25.8, 28.4].map((y) => `<path d="M${f(8.4 + (y - 16) * 0.2)} ${y}H${f(31.6 - (y - 16) * 0.2)}" ${ink("#a88f72", 1.1)}/>`).join("") +
-      `<path d="M7.4 15.4Q20 12.4 32.6 15.4" ${ink("#a88f72", 1.3)}/><path d="M11 9.6Q15 7.4 18 8" ${ink("#e2d3bb", 1.5)}/>` },
-    fish: { box: [0, 0, 60, 20], draw: () => `<path d="M3 10C3 7 6 5 9 5H52C56 5 58 7 58 10C58 13 56 15 52 15H9C6 15 3 13 3 10Z" fill="#d9c7a6" ${ol()}/>` +
-      `<path d="M9 10C14 5 28 5.4 38 8.6L46 6.4L44.6 10L46 13.6L38 11.4C28 14.6 14 15 9 10Z" fill="#c4ab84" ${ol(1.2)}/>` +
-      `<path d="M14 10H40" ${ink("#8f7556", 1.1)}/>` + [18, 22, 26, 30, 34].map((x) => `<path d="M${x} 7.6Q${x + 1} 10 ${x} 12.4" ${ink("#8f7556", 0.8)}/>`).join("") +
-      `<circle cx="13" cy="9.2" r="1.3" fill="#8f7556"/><path d="M22 6.6L25 4.6L28 6.8" ${ink("#8f7556", 0.9)}/>` },
-    wood: { box: [0, 0, 60, 20], draw: () => `<path d="M7 4H50C55 4 57 7 57 10C57 13 55 16 50 16H7C4 16 2 13 2 10C2 7 4 4 7 4Z" fill="#c69a74" ${ol()}/>` +
-      `<path d="M8 8H30M14 12H42M34 7H46" ${ink("#ad7f5c", 1.3)}/><ellipse cx="50.5" cy="10" rx="5.6" ry="5.8" fill="#e7b48c" ${ol(1.3)}/>` +
-      `<ellipse cx="50.5" cy="10" rx="3.6" ry="3.8" fill="#d98e7c"/><ellipse cx="50.5" cy="10" rx="1.7" ry="1.9" fill="#f0cfa2"/>` },
-    ammolite: { box: [0, 0, 40, 20], draw: () => { const id = "fdam" + (++uid);
-      return `<clipPath id="${id}"><ellipse cx="20" cy="10" rx="17" ry="8.4"/></clipPath><ellipse cx="20" cy="10" rx="17" ry="8.4" fill="#6fa8dc"/>` +
-        `<g clip-path="url(#${id})"><path d="M0 0H13C10 6 12 12 9 20H0Z" fill="#e8665a"/><path d="M13 0H21C18 7 20 13 17 20H9C12 12 10 6 13 0Z" fill="#f2a14a"/>` +
-        `<path d="M21 0H28C26 7 28 13 26 20H17C20 13 18 7 21 0Z" fill="#8fd06a"/><path d="M8 6Q12 4 15 5" ${ink("#ffd08a", 1.5)}/><path d="M27 15Q31 14 34 11" ${ink("#a9d0f2", 1.5)}/></g>` +
-        `<ellipse cx="20" cy="10" rx="17" ry="8.4" fill="none" ${ol()}/>`; } },
-    amber: { box: [0, 0, 20, 20], draw: () => `<path d="M10 2C15 6 17.5 9.5 17.5 12.6C17.5 16.6 14.4 18.6 10 18.6C5.6 18.6 2.5 16.6 2.5 12.6C2.5 9.5 5 6 10 2Z" fill="#f0a53a" ${ol(1.3)}/>` +
-      `<path d="M5.4 12.4C5.4 10.4 6.4 8.6 8 7.2" ${ink("#f8cb72", 1.4)}/>` +
-      `<path d="M8.6 11.6L7 10.6M8.6 13.2L6.8 13.6M8.6 14.8L7.2 16M12.4 11.6L14 10.6M12.4 13.2L14.2 13.6M12.4 14.8L13.8 16" ${ink("#7a4a24", 0.7)}/>` +
-      `<ellipse cx="10.5" cy="13.4" rx="2.3" ry="3" fill="#7a4a24"/><circle cx="10.5" cy="9.8" r="1.25" fill="#7a4a24"/><path d="M10.5 10.8V16.2" ${ink("#a5672e", 0.5)}/>` },
-    geode: { box: [0, 0, 40, 40], draw: () => `<path d="${ROCK_LUMP}" fill="#bba68e" ${ol()}/><path d="M12 14Q15 9 20 9" ${ink("#d3c2ab", 1.8)}/>` +
-      [[15, 24], [24, 15], [27, 26], [20, 29], [29, 20], [13, 18]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#a18c74"/>`).join("") },
+    ammonite: { box: [0, 0, 40, 40], draw: () => {
+      const shell = circ(20, 20.5, 16);
+      let ribs = "";
+      for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, b = a + 0.2, r0 = 10.6, r1 = 15.4;
+        ribs += `<path d="M${f(20 + Math.cos(a) * r0)} ${f(20.5 + Math.sin(a) * r0)}Q${f(20 + Math.cos(b) * 13.4)} ${f(20.5 + Math.sin(b) * 13.4)} ${f(20 + Math.cos(a + 0.08) * r1)} ${f(20.5 + Math.sin(a + 0.08) * r1)}" ${ink("#c99d63", 1.15)}/>`; }
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + 0.2;
+        ribs += `<path d="M${f(20 + Math.cos(a) * 4.6)} ${f(20.5 + Math.sin(a) * 4.6)}L${f(20 + Math.cos(a + 0.18) * 9.6)} ${f(20.5 + Math.sin(a + 0.18) * 9.6)}" ${ink("#cfa76f", 0.95)}/>`; }
+      return solid(shell, "#efd6a6", crescent(shell, "#efd6a6", "#ddb983") + ribs + `<path d="${spiral(20, 20.5, 1.4, 10.6, 2.2)}" ${ink("#a47546", 1.8)}/>` +
+        `<circle cx="20" cy="20.5" r="2" fill="#c49660"/><path d="M8.6 13Q12 7.4 18.6 6" ${ink("#fbecd0", 2)}/>`);
+    } },
+    trilobite: { box: [0, 0, 40, 40], draw: () => {
+      const slab = "M5 8.4C9 3.4 30.6 2.6 35 7.4C39 13 38.4 30 34.4 35C29.4 39 11 39 6 34.4C2 29.6 2 13.4 5 8.4Z";
+      const head = "M9 13.4C10 7.4 15 5.2 20 5.2C25 5.2 30 7.4 31 13.4C31 15.4 29.4 16.4 27.4 16.4H12.6C10.6 16.4 9 15.4 9 13.4Z";
+      let segs = "";
+      for (let i = 0; i < 7; i++) { const y = 16.8 + i * 1.84, hw = 11 - i * 0.62;
+        const d = `M${f(20 - hw)} ${f(y)}H${f(20 + hw)}Q${f(20 + hw + 1)} ${f(y + 0.92)} ${f(20 + hw)} ${f(y + 1.84)}H${f(20 - hw)}Q${f(20 - hw - 1)} ${f(y + 0.92)} ${f(20 - hw)} ${f(y)}Z`;
+        segs += `<path d="${d}" fill="${i % 2 ? "#a3815a" : "#ab8962"}" ${ol(0.8)}/><rect x="17" y="${f(y + 0.3)}" width="6" height="1.3" rx=".6" fill="#c2a077"/>`; }
+      return solid(slab, "#d3c4a9", crescent(slab, "#d3c4a9", "#bcab8d", -2.6, -2.6) + `<circle cx="9" cy="30" r=".9" fill="#b3a283"/><circle cx="33" cy="10" r=".7" fill="#b3a283"/>`) +
+        `<path d="M10 15L6.4 23L11.8 16.2Z" fill="#a3815a" ${ol(1)}/><path d="M30 15L33.6 23L28.2 16.2Z" fill="#a3815a" ${ol(1)}/>` + segs +
+        `<path d="M14.4 29.8H25.6C25.6 33.2 23 35.6 20 35.6C17 35.6 14.4 33.2 14.4 29.8Z" fill="#ab8962" ${ol(1)}/><path d="M18 30.4H22L21.4 33.6H18.6Z" fill="#c2a077"/>` +
+        solid(head, "#ab8962", `<path d="M17.4 7.6C17.4 6.4 22.6 6.4 22.6 7.6L22 15H18Z" fill="#c2a077"/><path d="M11.6 11Q14.6 7.4 17.4 7" ${ink("#d1b28a", 1.2)}/>`, 1.2) +
+        `<path d="M12 11.4Q13.8 9.2 15.4 11.4Z" fill="#7d5f40"/><path d="M28 11.4Q26.2 9.2 24.6 11.4Z" fill="#7d5f40"/>`;
+    } },
+    fish: { box: [2.4, 2.4, 56, 15.4], draw: () => {
+      const slab = "M3 7C4 3.6 9 2.6 14 3H50C55 3 58 5.4 58 9.4C58 14.4 55 17.2 50 17.2H10C5 17.2 2.6 14 3 10Z";
+      const body = "M9.4 10C13.6 4.4 26 4 36 7.2L44.6 4.4L43 10L44.6 15.6L36 12.8C26 16 13.6 15.6 9.4 10Z";
+      let ribs = "";
+      for (let x = 19; x <= 34; x += 2.2) ribs += `<path d="M${f(x)} 6.8Q${f(x + 1.3)} 10 ${f(x)} 13.2" ${ink("#7f6344", 0.75)}/>`;
+      return solid(slab, "#dacbae", crescent(slab, "#dacbae", "#c3b190", -2.2, -2) + `<circle cx="52" cy="6" r=".8" fill="#b8a585"/><circle cx="6" cy="13" r=".7" fill="#b8a585"/>`) +
+        `<path d="M24 6.4L27.4 3.4L31.4 6.8Z" fill="#b19370" ${ol(0.9)}/><path d="M28.4 13.4L31.4 16.4L34.4 13Z" fill="#b19370" ${ol(0.9)}/>` +
+        solid(body, "#b8996f", `<path d="M9 10.6C14 14.6 26 15 36 11.6L44 14.4V20H9Z" fill="#a8885f"/>`, 1.1) +
+        `<path d="M16 6.4Q18.8 10 16 13.6" ${ink("#7f6344", 1)}/><path d="M17 10H38.6" ${ink("#7f6344", 1)}/>${ribs}` +
+        `<path d="M38.4 8L43 6M38.4 10H43M38.4 12L43 14" ${ink("#7f6344", 0.7)}/><circle cx="12.8" cy="9" r="1.3" fill="#6e5236"/><path d="M12 7.4Q15 5.6 19 5.8" ${ink("#cfb48d", 0.9)}/>`;
+    } },
+    wood: { box: [1.4, 3, 56.6, 14], draw: () => {
+      const log = "M7 3.6H50C55 3.6 57.4 6.6 57.4 10C57.4 13.4 55 16.4 50 16.4H7C4 16.4 2 13.4 2 10C2 6.6 4 3.6 7 3.6Z";
+      return solid(log, "#c59a72", `<rect x="0" y="11.6" width="60" height="6" fill="#ac7f59"/><path d="M6 6.6Q14 5.4 22 6.8T38 6.4T48 6.8" ${ink("#9a6d4b", 1.1)}/>` +
+        `<path d="M8 10.2Q18 9 28 10.4T46 10" ${ink("#a67652", 1)}/><path d="M10 14Q20 13 30 14.2T47 13.6" ${ink("#8e6344", 1)}/>` +
+        `<ellipse cx="25" cy="8.6" rx="2.6" ry="1.5" fill="#9a6d4b"/><ellipse cx="25" cy="8.6" rx="1.2" ry=".6" fill="#d8ae84"/><path d="M8 5.4H20" ${ink("#dcb48c", 1.2)}/>` +
+        `<path d="M34 12.6L37 13.4L40 12.4" ${ink("#d88f72", 1.3)}/><path d="M14 12.4L16 13.2" ${ink("#8fa1ad", 1.2)}/>`) +
+        solid(ell(50.6, 10, 5.6, 6), "#e8bd90", `<path d="${ell(50.6, 10, 4.2, 4.6)}" fill="#d9946e"/><path d="${ell(50.6, 10, 3, 3.3)}" fill="#efcca0"/>` +
+          `<path d="${ell(50.6, 10, 1.8, 2)}" fill="#c87a5e"/><path d="${ell(50.6, 10, 0.7, 0.8)}" fill="#8fa1ad"/>`, 1.3) +
+        `<path d="M50.6 4.4L49.8 8.2L51.4 9.6" ${ink(O, 0.8)}/>`;
+    } },
+    // ammolite: a face-on ammonite of opal-like shell, each whorl band in long flat patches of soft red, green, gold
+    // and teal, the whorl outlines and the spiral kept clear; it sits in the middle of its 2 x 1 tile
+    ammolite: { box: [0, 0, 40, 20], draw: () => {
+      const cx = 20, cy = 10, arc = (r0, r1, a0, a1) => { const P = (r, a) => `${f(cx + Math.cos(a) * r)} ${f(cy + Math.sin(a) * r)}`;
+        return `M${P(r0, a0)}L${P(r1, a0)}A${r1} ${r1} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${P(r1, a1)}L${P(r0, a1)}A${r0} ${r0} 0 ${a1 - a0 > Math.PI ? 1 : 0} 0 ${P(r0, a0)}Z`; };
+      const bands = [[5.8, 9, ["#d8695c", "#7fbf6a", "#e3b84c"], 0.4], [3, 5.8, ["#5fb0b4", "#d8695c", "#7fbf6a"], 1.7], [0.8, 3, ["#e3b84c", "#5fb0b4"], 0.9]];
+      let g = "";
+      bands.forEach(([r0, r1, cols, off]) => cols.forEach((c, i) => { const a0 = off + (i / cols.length) * Math.PI * 2, a1 = off + ((i + 1) / cols.length) * Math.PI * 2;
+        g += `<path d="${arc(r0, r1, a0, a1)}" fill="${c}"/>`; }));
+      let ribs = "";
+      for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; ribs += `M${f(cx + Math.cos(a) * 6.2)} ${f(cy + Math.sin(a) * 6.2)}L${f(cx + Math.cos(a + 0.1) * 8.6)} ${f(cy + Math.sin(a + 0.1) * 8.6)}`; }
+      return `<ellipse cx="20" cy="10.2" rx="10.8" ry="9.8" fill="#4b3a33" ${ol(1.2)}/>` + g +
+        `<path d="${ribs}" fill="none" stroke="#3a2c27" stroke-width=".5" opacity=".55"/>` +
+        `<circle cx="${cx}" cy="${cy}" r="5.8" fill="none" stroke="#3a2c27" stroke-width=".9"/><circle cx="${cx}" cy="${cy}" r="3" fill="none" stroke="#3a2c27" stroke-width=".8"/>` +
+        `<path d="${spiral(cx, cy, 0.8, 9, 2.2)}" fill="none" stroke="#3a2c27" stroke-width="1"/><path d="M13.4 6Q15.6 2.6 20 2.2" ${ink("#fbe8c4", 1.2)}/>` +
+        `<circle cx="${cx}" cy="${cy}" r="9" fill="none" ${ol(1.4)}/>` + star4(31.4, 3.6, 2.2);
+    } },
+    amber: { box: [0, 0, 20, 20], draw: () => {
+      const drop = "M10 2C15 6 17.5 9.5 17.5 12.6C17.5 16.6 14.4 18.6 10 18.6C5.6 18.6 2.5 16.6 2.5 12.6C2.5 9.5 5 6 10 2Z";
+      return solid(drop, "#f2a83c", crescent(drop, "#f2a83c", "#d98428", -1.4, -1.6) +
+        `<path d="M8.6 11.6L7 10.6M8.6 13.2L6.8 13.6M8.6 14.8L7.2 16M12.4 11.6L14 10.6M12.4 13.2L14.2 13.6M12.4 14.8L13.8 16" ${ink("#7a4a24", 0.7)}/>` +
+        `<ellipse cx="10.5" cy="13.4" rx="2.3" ry="3" fill="#7a4a24"/><circle cx="10.5" cy="9.8" r="1.25" fill="#7a4a24"/><path d="M10.5 10.8V16.2" ${ink("#a5672e", 0.5)}/>` +
+        `<path d="M5 12.6C5 10.2 6.2 8.2 8 6.6" ${ink("#ffd88a", 1.5)}/><circle cx="14" cy="15.6" r=".6" fill="#ffd88a"/>`, 1.3) + star4(16.4, 4.4, 2.2);
+    } },
+    geode: { box: [0, 0, 40, 40], draw: geodeShut },
     "geode-amethyst": { box: [0, 0, 40, 40], draw: () => geodeOpen("amethyst") },
     "geode-quartz": { box: [0, 0, 40, 40], draw: () => geodeOpen("quartz") },
     "geode-citrine": { box: [0, 0, 40, 40], draw: () => geodeOpen("citrine") },
     "geode-agate": { box: [0, 0, 40, 40], draw: () => geodeOpen("agate") },
-    gold: { box: [0, 0, 20, 20], draw: () => `<path d="M3.6 12C3 7 7 5 9.6 4.6C12.4 3.6 15.6 5 16.6 8.2C17.8 11.6 16 15.4 12 16C9 16.8 4.4 15.8 3.6 12Z" fill="#f5c542" ${ol(1.3)}/>` +
-      `<path d="M10 8L13.6 9.4L12 13L8.4 12Z" fill="#dfa92e"/><path d="M6 9Q7 7 9 6.6" ${ink("#fbe39a", 1.3)}/>` },
-    spur: { box: [0, 0, 40, 40], draw: () => tube(SOLID, "M7 9C6 22 11 28 20 26", 3.4, "#b9b3a6") + tube(SOLID, "M20 26L28 23.4", 2.6, "#b9b3a6") +
-      `<rect x="3.4" y="6.6" width="7" height="5" rx="1.4" fill="#b87048" ${ol(1.3)}/>` +
-      (() => { let d = ""; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = i % 2 ? 2.6 : 7; d += (i ? "L" : "M") + f(32 + Math.cos(a) * r) + " " + f(22 + Math.sin(a) * r); } return `<path d="${d}Z" fill="#d9b25e" ${ol(1.3)}/>`; })() +
-      `<circle cx="32" cy="22" r="1.4" fill="${O}"/>` },
-    horseshoe: { box: [0, 0, 40, 40], draw: () => tube(SOLID, "M11 7C5 20 9 33 20 33C31 33 35 20 29 7", 6, "#a7a399") +
-      [[9.2, 14], [8.6, 22], [12, 28.6], [30.8, 14], [31.4, 22], [28, 28.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#6f6b62"/>`).join("") + `<path d="M10.4 9.4L12.6 9.4M27.4 9.4L29.6 9.4" ${ink(O, 1.6)}/>` },
-    boot: { box: [0, 0, 40, 40], draw: () => `<path d="M11 4H25L25.6 21C31 21.6 35.6 24.2 36.4 28.4C37 31.4 35.6 33 33 33H17.6L16.6 36H10.6L10.4 30Z" fill="#c07a4c" ${ol()}/>` +
-      `<path d="M11 4H25L25.1 8H11.1Z" fill="#8e5a36"/><path d="M10.6 33H17.6L16.6 36H10.6Z" fill="#8e5a36"/>` +
-      `<path d="M14 12C17 11 21 13 19 16C17 18.6 21 20.6 23 19" ${ink("#e8b07a", 1.4)}/><path d="M17.6 33H33" ${ink("#8e5a36", 1.4)}/>` },
-    golfball: { box: [0, 0, 20, 20], draw: () => `<circle cx="10" cy="10.4" r="7.4" fill="#f6f1e6" ${ol(1.3)}/>` +
-      [[7, 8], [10, 6.6], [13, 8], [6.4, 11.4], [9.6, 10.4], [13, 11.6], [8.4, 14], [11.8, 14.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#ddd5c4"/>`).join("") },
-    hubcap: { box: [0, 0, 40, 40], draw: () => `<circle cx="20" cy="20.5" r="16" fill="#cdd4d9" ${ol()}/><circle cx="20" cy="20.5" r="11.6" fill="#e5e9ec" stroke="#a9b2b9" stroke-width="1.2"/>` +
-      Array.from({ length: 5 }, (_, i) => { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; return `<path d="M${f(20 + Math.cos(a) * 4.6)} ${f(20.5 + Math.sin(a) * 4.6)}L${f(20 + Math.cos(a) * 11)} ${f(20.5 + Math.sin(a) * 11)}" ${ink("#a9b2b9", 2)}/>`; }).join("") +
-      `<circle cx="20" cy="20.5" r="4.4" fill="#f2b84b" ${ol(1.3)}/>` },
+    // a chunky nugget: warm faceted gold, a deep shadow underneath, and sparkles
+    gold: { box: [0, 0, 20, 20], draw: () =>
+      solid(NUGGET, "#f4bf3e", `<path d="M2.6 12.4L7 9.4L11.4 7.8L13.4 10.6L17.8 10.2L16.2 14.8L11 17L5.6 16.2Z" fill="#e8a52c"/>` +
+        `<path d="M3.8 7.4L7.8 3.8L12.6 3L11.4 7.8L7 9.4Z" fill="#ffe27c"/><path d="M12.6 3L16.4 5.4L17.8 10.2L13.4 10.6L11.4 7.8Z" fill="#f8cd52"/>` +
+        `<path d="M5.6 16.2L11 17L16.2 14.8L14.6 13.4L10.4 15L6.6 14.6Z" fill="#c9861c"/>` +
+        `<path d="M7 9.4L11.4 7.8L13.4 10.6M11.4 7.8L12.6 3" ${ink("#d9962a", 0.6)}/><path d="M5.2 6.8L7.4 5" ${ink("#fff6cc", 1.2)}/><circle cx="9.6" cy="12.4" r=".7" fill="#ffe27c"/>`, 1.3) +
+      star4(17, 3.2, 2.6) + star4(3, 3.4, 1.4) + star4(18.2, 15.6, 1.1, "#ffe9a0") },
+    spur: { box: [0, 0, 40, 40], draw: () =>
+      tube(SOLID, "M7 10C6 22 11 28 20 26.4", 3.8, "#c3bdae") + `<path d="M8 12C7.6 20 11 25 18 24.6" ${ink("#e2ddd2", 1)}/>` + tube(SOLID, "M20 26.4L28 23.8", 2.8, "#c3bdae") +
+      solid("M2.6 6.4C2.6 5.4 3.4 4.6 4.4 4.6H11C12 4.6 12.8 5.4 12.8 6.4V11.6C12.8 12.6 12 13.4 11 13.4H4.4C3.4 13.4 2.6 12.6 2.6 11.6Z", "#a9663c",
+        `<rect x="0" y="10.6" width="16" height="4" fill="#8e5230"/><path d="M4.4 6.6H11" ${ink("#c9875a", 1)}/>`, 1.3) +
+      `<rect x="5.4" y="6.6" width="4.4" height="4.8" rx="1" fill="none" stroke="${O}" stroke-width="2.6"/><rect x="5.4" y="6.6" width="4.4" height="4.8" rx="1" fill="none" stroke="#e8bb5a" stroke-width="1.2"/>` +
+      (() => { let d = ""; for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2, r = i % 2 ? 3 : 7.6; d += (i ? "L" : "M") + f(32 + Math.cos(a) * r) + " " + f(22 + Math.sin(a) * r); } return solid(d + "Z", "#e4bd5e", `<path d="M26 22L32 16L38 22H32Z" fill="#f3d686"/><path d="M28 26L32 22L36 26Z" fill="#c99a3c"/>`, 1.3); })() +
+      `<circle cx="32" cy="22" r="2" fill="#c99a3c" ${ol(1)}/><circle cx="31.4" cy="21.4" r=".6" fill="#f3d686"/>` + star4(36.6, 13.4, 1.6) },
+    horseshoe: { box: [0, 0, 40, 40], draw: () => {
+      const d = "M11 7C5 20 9 33 20 33C31 33 35 20 29 7";
+      return tube(SOLID, d, 7.4, "#a8a49a") + `<path d="M8.6 12C6.4 20 9 29 16 31.4" ${ink("#cdcac2", 1.4)}/>` +
+        `<path d="M11.4 9.4C7.6 20 10.6 30.4 20 30.4C29.4 30.4 32.4 20 28.6 9.4" ${ink("#827e75", 1.5)}/>` +
+        [[9.6, 15], [9.2, 21.6], [11.6, 27], [30.4, 15], [30.8, 21.6], [28.4, 27]].map(([x, y]) => `<rect x="${x - 0.9}" y="${y - 1.3}" width="1.8" height="2.6" rx=".5" fill="${O}"/>`).join("") +
+        `<path d="M9.2 7.2H12.8M27.2 7.2H30.8" ${ink(O, 2.4)}/><circle cx="25.4" cy="31" r="1.2" fill="#b0714a"/><circle cx="13" cy="25" r=".8" fill="#b0714a"/><circle cx="31" cy="12" r=".9" fill="#b0714a"/>`;
+    } },
+    // a little cowboy boot: tan tooled shaft with a scalloped top, brown foot with a pointed toe, underslung heel
+    boot: { box: [0, 0, 40, 40], draw: () => {
+      const tab = (d) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#b9773f" stroke-width="1.3" stroke-linecap="round"/>`;
+      return tab("M11 6C10 1.6 13.6 1 14 5") + tab("M22 5.6C22.6 1.4 26 1.8 25 5.6") +
+        solid(BOOT_SHAFT, "#dc9c5e", `<path d="M21.8 3H27V24H23.6Q22.6 18 23 13Z" fill="#c7864c"/>` +
+          `<path d="M13 11.2Q16.6 9 18 12.2Q19.4 15.6 22.4 13.8" ${ink("#f7dcb2", 1.3)}/><path d="M13.4 17Q17 14.8 21.8 17.8" ${ink("#f7dcb2", 1.3)}/>` +
+          `<path d="M17 19.2Q18 17.8 19.4 19.2Q18 20.6 17 19.2Z" fill="#f7dcb2"/><path d="M11.4 8Q13 6.6 14.4 7.6" ${ink("#efc48e", 1)}/>`) +
+        solid(BOOT_FOOT, "#9c5a32", `<path d="M10 28.4H41V34H10Z" fill="#844826"/><path d="M25 23.6Q31 25.6 36.4 27.6" ${ink("#c98654", 1.1)}/>` +
+          `<path d="M26.6 24.6Q29.6 27 28.6 30M30.6 25.8Q33.4 28 32.4 30.6" ${ink("#c98654", 0.9)}/><path d="M12.6 23.6H22.6" ${ink("#b96e40", 1)}/>`) +
+        solid("M10.2 32.6H29.4C33.6 32.2 37.4 31.2 39.6 29.6C39.8 31.2 38 32.8 33.4 33.8L19 34.6Z", "#5f3519", "", 1.2) +
+        solid("M10.2 32.6H18.8L17.4 38.4H13.4Z", "#5f3519", `<path d="M12 34.4H17.4" ${ink("#7f4a28", 0.9)}/>`, 1.3);
+    } },
+    golfball: { box: [0, 0, 20, 20], draw: () => {
+      const ball = circ(10, 10.4, 7.4);
+      return solid(ball, "#f7f3ea", crescent(ball, "#f7f3ea", "#e0d9c9", -1.3, -1.4) +
+        [[7, 7.6], [10.2, 6.4], [13.4, 7.8], [5.8, 10.8], [9, 10], [12.4, 10.6], [15, 11.4], [7.4, 13.6], [10.8, 13.8], [13.6, 14.6], [5.4, 14.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".95" fill="#e3dccd"/><path d="M${x - 0.7} ${y - 0.3}Q${x} ${y - 1.1} ${x + 0.7} ${y - 0.3}" ${ink("#c9c0ad", 0.4)}/>`).join("") +
+        `<path d="M5 7.6Q6.6 5 9 4.2" ${ink("#ffffff", 1.4)}/><path d="M13 16.6Q14.6 16.6 15.6 15.4" ${ink("#b9d993", 1.2)}/>`, 1.3);
+    } },
+    hubcap: { box: [0, 0, 40, 40], draw: () => {
+      const cap = circ(20, 20.5, 16);
+      return solid(cap, "#cfd6db", crescent(cap, "#cfd6db", "#aab4bc", -2, -2.2) + `<path d="${circ(20, 20.5, 11.8)}" fill="#e7ebee"/><path d="${circ(20, 20.5, 11.8)}" fill="none" stroke="#a3adb5" stroke-width="1.2"/>` +
+        Array.from({ length: 5 }, (_, i) => { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; return `<path d="M${f(20 + Math.cos(a) * 4.8)} ${f(20.5 + Math.sin(a) * 4.8)}L${f(20 + Math.cos(a) * 11)} ${f(20.5 + Math.sin(a) * 11)}" ${ink("#a3adb5", 2.2)}/>` +
+          `<circle cx="${f(20 + Math.cos(a + 0.63) * 7.6)}" cy="${f(20.5 + Math.sin(a + 0.63) * 7.6)}" r="1" fill="#8f99a2"/>`; }).join("") +
+        `<path d="M8.4 14Q11 8 17.4 6" ${ink("#ffffff", 1.8)}/>`) + `<circle cx="20" cy="20.5" r="4.6" fill="#f2b84b" ${ol(1.3)}/><path d="M18 19Q19 17.6 20.6 17.6" ${ink("#fbe1a0", 1)}/>` + star4(31, 9.4, 2);
+    } },
     // the shared china teacup, emptied (no tea: it was lost a while ago)
     teacup: { box: [-20, -40, 40, 40], draw: () => (window.HOUSE_PROPS ? HOUSE_PROPS.svg("teacup", { x: 0, y: -4, size: 38, variant: 0 })
       .replace(/<ellipse[^>]*fill="#a8642e"[^>]*\/>/, "").replace(/<path[^>]*stroke="#c98a52"[^>]*\/>/, "") :
       `<path d="M-14 -30H12C12 -18 6 -10 -1 -10C-8 -10 -14 -18 -14 -30Z" fill="#fff4ea" ${ol()}/><ellipse cx="0" cy="-8" rx="17" ry="3.4" fill="#fff4ea" ${ol()}/>`) },
-    pin: { box: [0, 0, 20, 40], draw: () => `<path d="M10 3C13.6 3 14.4 6 14 9.6C13.8 12 12.6 13.4 12.2 15C16 20 17 26 16 31C15.2 35.6 13 37.4 10 37.4C7 37.4 4.8 35.6 4 31C3 26 4 20 7.8 15C7.4 13.4 6.2 12 6 9.6C5.6 6 6.4 3 10 3Z" fill="#fbf3e4" ${ol(1.3)}/>` +
-      `<path d="M6.5 11.2Q10 12.4 13.5 11.2" ${ink("#e0574b", 1.6)}/><path d="M6.9 13.6Q10 14.8 13.1 13.6" ${ink("#e0574b", 1.6)}/><path d="M7 20Q6 26 7.4 31" ${ink("#ffffff", 1.4)}/>` },
-    pinball: { box: [0, 0, 20, 20], draw: () => `<circle cx="10" cy="10.4" r="7.4" fill="#c3cbd1" ${ol(1.3)}/>` +
-      `<path d="M4.4 13.4A7 7 0 0 0 15.6 15" ${ink("#9aa5ae", 2)}/><ellipse cx="7.6" cy="7.6" rx="2.4" ry="1.6" transform="rotate(-35 7.6 7.6)" fill="#f1f4f6"/><circle cx="12.6" cy="6.6" r=".8" fill="#f1f4f6"/>` },
-    pawn: { box: [0, 0, 20, 40], draw: () => `<path d="M10 4.6C12.6 4.6 14.6 6.6 14.6 9.2C14.6 10.8 13.8 12 12.8 12.8H14.4C15.2 12.8 15.6 13.4 15.6 14C15.6 14.6 15.2 15 14.4 15H12.8C13 21 14.4 26 16.4 30H17.2C18 30 18.6 30.8 18.6 31.6V35.6H1.4V31.6C1.4 30.8 2 30 2.8 30H3.6C5.6 26 7 21 7.2 15H5.6C4.8 15 4.4 14.6 4.4 14C4.4 13.4 4.8 12.8 5.6 12.8H7.2C6.2 12 5.4 10.8 5.4 9.2C5.4 6.6 7.4 4.6 10 4.6Z" fill="#e8c08a" ${ol(1.3)}/>` +
-      `<path d="M7.6 8.6Q8.2 6.8 10 6.4" ${ink("#f6dcb2", 1.3)}/><path d="M3 32.4H17" ${ink("#c9995e", 1.2)}/>` },
+    pin: { box: [0, 0, 20, 40], draw: () =>
+      solid(PIN, "#fbf5e8", `<path d="M11.6 0H20V40H12.6C14.8 34 15.6 26 13 18.4C13.4 16 15 13 13.6 8Z" fill="#e8dfcc"/>` +
+        `<path d="M5.8 11.2Q10 12.6 14.2 11.2" ${ink("#e0574b", 1.7)}/><path d="M6.4 13.7Q10 15 13.6 13.7" ${ink("#e0574b", 1.7)}/>` +
+        `<path d="M6.8 20Q5.6 26 7 31" ${ink("#ffffff", 1.6)}/><path d="M7.6 4.6Q8.6 3.6 10 3.8" ${ink("#ffffff", 1.2)}/><path d="M12.4 27.4L13.6 28.4" ${ink("#cfc4ae", 0.8)}/>`, 1.3) },
+    // a Little Pinball steel ball: cool grey, a dark lower half, a bright window reflection
+    pinball: { box: [0, 0, 20, 20], draw: () => {
+      const ball = circ(10, 10.4, 7.6);
+      return `<ellipse cx="10.6" cy="18.4" rx="6" ry="1.2" fill="#5a3e2a" opacity=".12"/>` +
+        solid(ball, "#b3bdc6", `<rect x="0" y="10.6" width="20" height="10" fill="#7f8b96"/><path d="M2 10.6Q10 8.6 18 10.6V11.6Q10 9.6 2 11.6Z" fill="#eef1f3"/>` +
+          `<path d="${ell(13.6, 15, 3.4, 1.6)}" fill="#7f8b96"/><path d="M5.2 7.6Q6.4 4.6 9.2 3.8" ${ink("#ffffff", 1.6)}/><rect x="11.4" y="5" width="2.4" height="2" rx=".5" fill="#ffffff"/>`, 1.3) + star4(16.4, 3.6, 1.8);
+    } },
+    // a chess pawn: an ivory-wood piece, turned, with a shaded right side
+    pawn: { box: [0, 0, 20, 40], draw: () => {
+      const sh = (d, c1, c2) => solid(d, c1, `<rect x="12.4" y="0" width="10" height="40" fill="${c2}"/>`, 1.3);
+      const W1 = "#dba46a", W2 = "#b97e48";
+      return sh(PAWN.base, "#a86b3c", "#8c5630") + `<path d="M2.6 33.6H17.4" ${ink("#c88a54", 1)}/>` + sh(PAWN.plinth, W1, W2) + sh(PAWN.body, W1, W2) +
+        `<path d="M8.4 18.4Q8.2 23 6.4 26" ${ink("#f2c995", 1.3)}/>` + sh(PAWN.collar, W1, W2) + sh(PAWN.head, W1, W2) +
+        `<path d="M6.4 7Q7.2 4.4 9.8 3.8" ${ink("#f2c995", 1.4)}/><path d="M6 21H6.8M13.4 22.6H14" ${ink("#a56d3c", 0.8)}/>`;
+    } },
   };
   function box(id) { if (ITEMS[id]) return ITEMS[id].box; const [set, part] = splitId(id), D = DINO[set]; return D && D.pieces[part] ? D.pieces[part].box : [0, 0, 40, 40]; }
   // the inside of any find, in its own box
@@ -362,11 +569,18 @@ window.FOSSIL_ART = (() => {
     const pal = SITE[w.site] || SITE.hoodoo, W = w.cols * 20, H = w.rows * 20;
     let s = `<rect width="${W}" height="${H}" fill="${pal.floor}"/>`;
     for (let i = 0; i < w.cols * w.rows * 1.1; i++) s += `<ellipse cx="${f(hash(i * 3 + 1) * W)}" cy="${f(hash(i * 5 + 2) * H)}" rx=".95" ry=".7" fill="${pal.speck}"/>`;
+    // the finds show ONLY through squares dug all the way down: everything else is clipped away, so nothing of a find
+    // (not a pixel of it, its outline or a tint) shows between or under the rock tiles until you dig down to it
+    const cid = "fdc" + (++uid);
+    let open = "";
+    for (let c = 0; c < w.cols * w.rows; c++) if (w.hp[c] <= 0) open += `<rect x="${(c % w.cols) * 20}" y="${Math.floor(c / w.cols) * 20}" width="20" height="20"/>`;
+    s += `<clipPath id="${cid}">${open || '<rect width="0" height="0"/>'}</clipPath><g clip-path="url(#${cid})">`;
     w.finds.forEach((q, i) => {
       if (o.hideFinds && o.hideFinds.includes(i)) return;
       const b = box(q.id);
       s += `<svg x="${q.x * 20 + 1}" y="${q.y * 20 + 1}" width="${q.w * 20 - 2}" height="${q.h * 20 - 2}" viewBox="${b.join(" ")}" overflow="visible" class="wf" data-f="${i}">${inner(q.id)}</svg>`;
     });
+    s += `</g>`;
     for (let y = 0; y < w.rows; y++) for (let x = 0; x < w.cols; x++) {
       const c = y * w.cols + x, hp = w.hp[c];
       if (hp > 0) s += cellRock(pal, Math.min(3, hp), w.hard[c], c, x, y);
@@ -412,12 +626,19 @@ window.FOSSIL_ART = (() => {
   }
   // tools (the mock-up's coral hammer and steel pick)
   function tool(name) {
-    if (name === "hammer") return `<svg viewBox="-24 -26 48 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(-31.5)">` +
-      `<rect x="-3.5" y="-6" width="7" height="30" rx="3.5" fill="#c99560" ${ol(2.5)}/><rect x="-15" y="-20" width="30" height="16" rx="6" fill="#ff8a72" ${ol(2.5)}/>` +
-      `<rect x="-15" y="-20" width="6" height="16" rx="3" fill="#ffad5c" ${ol(2)}/><rect x="9" y="-20" width="6" height="16" rx="3" fill="#ffad5c" ${ol(2)}/></g></svg>`;
+    // the hammer: a geologist's rock hammer: steel head with a flat striking face and a chisel end, wood handle, coral grip
+    if (name === "hammer") { const head = "M-13 -19H3C8 -18.4 13 -15.8 18 -13C13 -10.2 8 -7.6 3 -7H-13Z", hdl = "M-3.5 -8H3.5V20.5C3.5 22.4 2 24 0 24C-2 24 -3.5 22.4 -3.5 20.5Z";
+      return `<svg viewBox="-24 -26 48 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(-31.5)">` +
+        solid(hdl, "#c99560", `<rect x="0.8" y="-10" width="4" height="36" fill="#a97a48"/>`, 2.5) +
+        solid("M-4.2 11H4.2V20.5C4.2 22.8 2.4 24.6 0 24.6C-2.4 24.6 -4.2 22.8 -4.2 20.5Z", "#ff8a72", `<rect x="1" y="9" width="4" height="17" fill="#e8705a"/>`, 2.2) +
+        solid(head, "#c6cfd8", `<rect x="-16" y="-12.4" width="36" height="7" fill="#9aa7b3"/><path d="M-8 -16.6H2" ${ink("#eef2f5", 1.6)}/>`, 2.5) +
+        solid("M-18 -20.4C-18 -21 -17.4 -21.4 -16.8 -21.4H-13V-4.6H-16.8C-17.4 -4.6 -18 -5 -18 -5.6Z", "#aab6c1", `<rect x="-19" y="-12.4" width="7" height="9" fill="#8794a1"/>`, 2.5) +
+        `</g></svg>`; }
+    const pk = "M-4 -14C4 -18 12 -18 22 -12C12 -13 6 -11 4 -8L-4 -8Z";
     return `<svg viewBox="-24 -26 48 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(28.6)">` +
-      `<rect x="-3" y="-8" width="6" height="32" rx="3" fill="#c99560" ${ol(2.5)}/><path d="M-4 -14C4 -18 12 -18 22 -12C12 -13 6 -11 4 -8L-4 -8Z" fill="#cfd8e3" ${ol(2.5)}/>` +
-      `<path d="M-4 -14L-12 -13L-12 -9L-4 -8Z" fill="#cfd8e3" ${ol(2.5)}/></g></svg>`;
+      solid("M-3 -8H3V21C3 22.6 1.6 24 0 24C-1.6 24 -3 22.6 -3 21Z", "#c99560", `<rect x="0.6" y="-10" width="4" height="36" fill="#a97a48"/>`, 2.5) +
+      solid(pk, "#cfd8e3", `<path d="M-6 -11.6C4 -14.2 12 -14 23 -11V-6H-6Z" fill="#9fabb8"/><path d="M0 -14.6Q8 -16.4 14 -15" ${ink("#eef2f5", 1.4)}/>`, 2.5) +
+      solid("M-4 -14L-12 -13L-12 -9L-4 -8Z", "#cfd8e3", `<rect x="-13" y="-10.6" width="10" height="4" fill="#9fabb8"/>`, 2.5) + `</g></svg>`;
   }
   // the page's sky and badlands ridge (the mock-up's): flat bands, two hoodoos, a cloud. 390 x 200, sits at the top.
   function backdrop(siteId) {

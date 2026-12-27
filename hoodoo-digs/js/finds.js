@@ -29,6 +29,7 @@ window.FOSSIL_FINDS = (() => {
     { id: "stego", name: "Stegosaurus", line: "Big plates down its back and a spiky tail, with a teeny head.", sites: { hoodoo: 3, river: 1, canyon: 1 } },
     { id: "trike", name: "Triceratops", line: "Three horns and a great frill, munching ferns all day.", sites: { hoodoo: 1, river: 1, canyon: 3 } },
     { id: "para", name: "Parasaurolophus", line: "A duck-billed plant-eater with a long hollow crest it could hoot through.", sites: { hoodoo: 1, river: 3, canyon: 1 } },
+    { id: "brachio", name: "Brachiosaurus", line: "The tallest of them all: a neck like a crane, and front legs longer than its back ones.", grand: true, sites: { hoodoo: 1, river: 1, canyon: 3 } },
     { id: "ankylo", name: "Ankylosaurus", line: "Covered in armour, with a club on the end of its tail.", sites: { hoodoo: 1, river: 1, canyon: 3 } },
   ];
 
@@ -39,6 +40,8 @@ window.FOSSIL_FINDS = (() => {
     P("stego", "skull", "Stegosaurus skull", 2, 2), P("stego", "body", "Stegosaurus back plates", 3, 3), P("stego", "tail", "Stegosaurus spiked tail", 4, 2),
     P("trike", "skull", "Triceratops skull", 3, 3), P("trike", "body", "Triceratops ribs and front legs", 3, 3), P("trike", "tail", "Triceratops hips and tail", 4, 3),
     P("para", "skull", "Parasaurolophus crested skull", 3, 2), P("para", "body", "Parasaurolophus body", 3, 3), P("para", "tail", "Parasaurolophus tail", 4, 2),
+    P("brachio", "skull", "Brachiosaurus skull", 2, 2), P("brachio", "neck", "Brachiosaurus long neck", 2, 4), P("brachio", "body", "Brachiosaurus body", 4, 3),
+    P("brachio", "tail", "Brachiosaurus tail", 4, 2), P("brachio", "legs", "Brachiosaurus legs", 3, 3),
     P("ankylo", "skull", "Ankylosaurus skull", 2, 2), P("ankylo", "body", "Ankylosaurus armour", 3, 3), P("ankylo", "tail", "Ankylosaurus club tail", 4, 2),
 
     { id: "ammonite", name: "Ammonite", group: "fossil", w: 2, h: 2, sites: { hoodoo: 2, river: 3, canyon: 1 }, line: "A curled-up sea shell from when the prairie was an ocean." },

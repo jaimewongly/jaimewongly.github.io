@@ -20,9 +20,9 @@ window.FOSSIL_DIG = (() => {
   // says otherwise: hammer 2, pick 1). The pebble counts were tuned with tools/sim.html so a careful dig usually gets
   // everything and a hasty one doesn't.
   // The meter shows a few big pebbles; each pebble is GRAIN steps, so the hammer can still cost twice the pick and the
-  // digs stay about as long as before (13 and 18 pebbles were tuned with tools/sim.html after the depth change: a
+  // digs stay about as long as before (13 and 19 pebbles were tuned with tools/sim.html after the depth change: a
   // careful bot clears the whole wall about 3 times in 4).
-  const CRACK = { pebbles: { little: 13, big: 18 }, grain: 3, hammer: 2, pick: 1 };
+  const CRACK = { pebbles: { little: 13, big: 19 }, grain: 3, hammer: 2, pick: 1 };
   const pebblesOf = (w) => CRACK.pebbles[w.size] || CRACK.pebbles.little;
   const maxOf = (w) => pebblesOf(w) * CRACK.grain;
   const PICK_DEPTH = 2, HARD_HP = 3;
@@ -107,6 +107,22 @@ window.FOSSIL_DIG = (() => {
         finds.push({ id: f.id, x, y, w: f.w, h: f.h });
         break;
       }
+    }
+    // camouflage: the rock's layers must not trace a find's outline. Blur the edges of each find's patch (some squares
+    // around it get the same depth) and add a few look-alike patches elsewhere, so a deep patch might be nothing at all.
+    finds.forEach((q) => {
+      const deep = F().DEPTH[(F().FIND[q.id] || {}).group] || 2;
+      for (let j = -1; j <= q.h; j++) for (let i = -1; i <= q.w; i++) {
+        const a = q.x + i, b = q.y + j; if (a < 0 || b < 0 || a >= cols || b >= rows) continue;
+        const c = b * cols + a; if (taken[c] >= 0 || rand() < 0.45) continue;
+        hp[c] = deep === 1 ? 1 : Math.max(hp[c], deep);
+      }
+    });
+    const decoys = size === "big" ? 3 : 2;
+    for (let d = 0; d < decoys; d++) {
+      const dw = 2 + Math.floor(rand() * 2), dh = 1 + Math.floor(rand() * 2), x0 = Math.floor(rand() * (cols - dw + 1)), y0 = Math.floor(rand() * (rows - dh + 1));
+      const v = rand() < 0.65 ? 3 : 1;
+      for (let j = 0; j < dh; j++) for (let i = 0; i < dw; i++) { const c = (y0 + j) * cols + x0 + i; if (taken[c] < 0) hp[c] = v; }
     }
     // a few lumps of hard rock (never over a find, so every find can be reached with either tool)
     const lumps = size === "big" ? 3 : 2;

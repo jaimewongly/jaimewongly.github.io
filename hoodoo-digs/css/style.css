@@ -226,6 +226,8 @@ body[data-site="canyon"] .cliff { background: #eda775; } body[data-site="canyon"
   border: 3px solid var(--outline); border-radius: 12px; box-shadow: 0 4px 0 #a8743f; color: #4e3220; white-space: nowrap; }
 .ws-sign b { font-size: 26px; font-weight: 700; line-height: 1.1; }
 .ws-sign span { font-size: 16px; font-weight: 500; }
+.ws-sign.grand { padding: 8px 28px 10px; background: #e8b860; box-shadow: 0 5px 0 #b77f2c; }
+.ws-sign.grand b { font-size: 30px; }
 .ws-chat { position: absolute; will-change: transform; }
 .ws-chat svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
