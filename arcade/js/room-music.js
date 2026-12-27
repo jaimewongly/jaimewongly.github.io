@@ -20,6 +20,13 @@
  * through the note when it is off), saved as localStorage "cozy.rooms.music" ("off" = off). The town's sound switch
  * ("cozy.town.sound", "0" = off) silences it too; turning the music on from a room turns that sound back on as well.
  *
+ * Rain (Jaime, 2026-12-27: "if somebody chose one of the windows that has rain, we should have a rain sound effect to
+ * go with it"): a room that can show rain says so with rain(api) -> true on COZY_ROOMS.add (the Book Nook's Rainy Day
+ * window, the Conservatory's Soft Rain), and while that pick is showing a soft rain plays under the tune: a dark, gently
+ * swelling bed of filtered noise with little drops pattering on the glass and now and then a fatter drip. Made live too
+ * (no files). It fades in and out over a second or two when the pick changes, and follows the same switch, the page
+ * being hidden and the room closing, exactly like the music. In an activity it plays on, a little lighter.
+ *
  * A tune: {
  *   bpm, meter (beats in a bar: 3 or 4), swing (optional: the off-beat eighth's place, e.g. .63),
  *   level (optional, 1 = the house music level), echo: [seconds, wet] (optional),
@@ -235,7 +242,7 @@ window.ROOM_MUSIC = (function () {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
       try { ac = new A(); } catch (e) { return null; }
       gain = null; band = null;
-      ac.onstatechange = () => { if (ac && ac.state === "running" && !timer) start(); };
+      ac.onstatechange = () => { if (ac && ac.state === "running") { if (!timer) start(); else rainSync(false); } };
     }
     return ac;
   }
@@ -264,6 +271,7 @@ window.ROOM_MUSIC = (function () {
   }
   function remember() { if (!timer || !S) return; try { sessionStorage.setItem(POS, JSON.stringify({ id: roomId, beat: now(), at: Date.now() })); } catch (e) { /* no matter */ } }
   function start(force) {
+    rainSync(force);
     if (timer || !ac || !allowed() || (ac.state !== "running" && !(force && ac.state === "suspended"))) return;
     if (!gain) { gain = chain(ac); band = Band(ac, gain, T); }
     const t = ac.currentTime + 0.05, from = resumeAt();
@@ -278,11 +286,85 @@ window.ROOM_MUSIC = (function () {
     start(force);
   }
   function stop() {
-    remember();
+    remember(); rainStop();
     if (timer) { clearInterval(timer); timer = null; }
     if (ac && gain) { const t = ac.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + 0.3); }
     if (band) { const b = band; band = null; gain = null; setTimeout(() => b.close(), 600); }
   }
+  // ---------- rain: a soft bed of filtered noise, drops on the glass, now and then a fatter drip ----------
+  const RAIN_LEVEL = 0.014;   // measured against the tunes (rainRender): about 7-10 dB under the tunes (RMS), so it sits underneath
+  let rainWant = false, rain = null;
+  const rainOk = () => rainWant && isOn() && soundOn() && !document.hidden;
+  function rainVoice(c, out, offline) {
+    // a few seconds of stereo pink-ish noise (the same every time), its ends blended so the loop has no seam
+    const n = Math.floor(c.sampleRate * 5), fade = Math.floor(c.sampleRate * 0.25), buf = c.createBuffer(2, n, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch); let s = 29 + ch * 7919, b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; const w = s / 1073741823.5 - 1; b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0526; d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2; }
+      for (let i = 0; i < fade; i++) { const k = i / fade; d[n - fade + i] = d[n - fade + i] * (1 - k) + d[i] * k; }
+      const head = d.slice(fade); d.set(head, 0); // start where the blend ends, so the seam lands inside the blend
+    }
+    const F = (type, f, q) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q !== undefined) b.Q.value = q; return b; };
+    const G = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
+    const nodes = [];
+    // the bed: low and soft, like rain heard from indoors, swelling slowly
+    const src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.loopEnd = (n - fade) / c.sampleRate;
+    const bed = G(1), hp = F("highpass", 180, 0.5), lp = F("lowpass", 1250, 0.4);
+    src.connect(hp).connect(lp).connect(bed).connect(out);
+    // a lighter patter on top: the same noise, higher up, much quieter
+    const top = G(0.22), bp = F("bandpass", 2900, 0.6); src.connect(bp).connect(top).connect(out);
+    const lfo = c.createOscillator(), dep = G(0.18); lfo.frequency.value = 0.06; lfo.connect(dep).connect(bed.gain);
+    const lfo2 = c.createOscillator(), dep2 = G(260); lfo2.frequency.value = 0.037; lfo2.connect(dep2).connect(lp.frequency);
+    src.start(); lfo.start(); lfo2.start(); nodes.push(src, lfo, lfo2);
+    // the drops: a tiny falling ping each, panned about; a steady dice so it never sounds like a pattern
+    let seed = 4242;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const pan = (v) => { if (!c.createStereoPanner) return out; const p = c.createStereoPanner(); p.pan.value = v; p.connect(out); return p; };
+    function drop(t, big) {
+      const f = big ? 620 + rnd() * 380 : 1500 + rnd() * 1400, peak = big ? 0.05 + rnd() * 0.03 : 0.012 + rnd() * 0.022, len = big ? 0.16 : 0.05 + rnd() * 0.03;
+      const o = c.createOscillator(), g = c.createGain(), bq = F("bandpass", f, 2.5);
+      o.type = "sine"; o.frequency.setValueAtTime(f * (big ? 1.5 : 1.25), t); o.frequency.exponentialRampToValueAtTime(f * (big ? 0.7 : 0.6), t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(bq).connect(g).connect(pan((rnd() * 2 - 1) * 0.7)); o.start(t); o.stop(t + len + 0.05);
+    }
+    let next = c.currentTime + 0.3, nextBig = c.currentTime + 1.5 + rnd() * 2;
+    function plan(until) {
+      while (next < until) { drop(next, false); next += 0.06 + -Math.log(1 - rnd() * 0.98) * 0.2; }   // about four a second
+      while (nextBig < until) { drop(nextBig, true); nextBig += 1.6 + rnd() * 3.2; }
+    }
+    if (offline) plan(offline);
+    return { plan, stop(t) { nodes.forEach((x) => { try { x.stop(t); } catch (e) { /* already */ } }); } };
+  }
+  function rainStart() {
+    if (rain || !ac) return;
+    const c = ac, t = c.currentTime, out = c.createGain();
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.15;
+    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(RAIN_LEVEL * (light ? 0.75 : 1), t + 1.8);
+    out.connect(lim).connect(c.destination);
+    const v = rainVoice(c, out);
+    const r = rain = { out, lim, v, timer: setInterval(() => v.plan(c.currentTime + 0.6), 200) };
+    v.plan(t + 0.6);
+    return r;
+  }
+  function rainStop() {
+    const r = rain; if (!r) return;
+    rain = null; clearInterval(r.timer);
+    const t = ac.currentTime; r.out.gain.cancelScheduledValues(t); r.out.gain.setValueAtTime(Math.max(0.0001, r.out.gain.value), t); r.out.gain.linearRampToValueAtTime(0.0001, t + 1.2);
+    r.v.stop(t + 1.3);
+    setTimeout(() => { try { r.out.disconnect(); r.lim.disconnect(); } catch (e) { /* gone */ } }, 1600);
+  }
+  // keep the rain in step with the pick, the switch and the page (force: inside a tap, the audio may still be waking)
+  function rainSync(force) {
+    if (rainOk() && ac && (ac.state === "running" || (force && ac.state === "suspended"))) rainStart();
+    else if (!rainOk()) rainStop();
+  }
+  // the page tells us whether the room's picks show rain right now
+  function setRain(on) {
+    rainWant = !!on;
+    if (rainWant && !ac) return;   // the first tap wakes the audio, and the rain with it
+    rainSync(false);
+  }
+
   // every tap or key wakes the audio where the browser needs one; older iPhones also want a silent sound inside the tap
   const wake = (e) => {
     if (btn && e && e.target && btn.contains(e.target)) return;   // the music button does its own thing
@@ -347,7 +429,12 @@ window.ROOM_MUSIC = (function () {
   }
 
   return {
-    boot, check, duck, isOn, playing: () => !!timer, score: (tune) => score(tune),
+    boot, check, duck, isOn, rain: setRain, playing: () => !!timer, raining: () => !!rain, score: (tune) => score(tune),
+    // for the samples: `secs` seconds of the rain alone into an OfflineAudioContext, at its live level
+    rainRender(offline, secs, act) {
+      const out = offline.createGain(); out.gain.setValueAtTime(0.0001, 0); out.gain.linearRampToValueAtTime(RAIN_LEVEL * (act ? 0.75 : 1), 0.8); out.connect(offline.destination);
+      rainVoice(offline, out, secs); return offline.startRendering();
+    },
     // for the samples: `secs` seconds of a tune from its start into an OfflineAudioContext, through the same chain
     render(tune, offline, secs, act) {
       const g = chain(offline), b = Band(offline, g, tune), sc = score(tune), bt = 60 / tune.bpm, lv = LEVEL * (tune.level || 1) * (act ? 0.72 : 1);

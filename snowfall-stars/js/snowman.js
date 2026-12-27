@@ -1,6 +1,7 @@
 /* Snowfall Stars win surprise: "one, two, three, snowman" (Jaime's pick from the win mock-ups, 2026-12-23).
  * Three snowballs roll in from the right, one landing on each beat of the Snowflake Waltz, and stack up with a
- * squash: big, middle, small. Then a scarf wraps on, a carrot nose pokes out, and one of the window's stars hops
+ * squash: big, middle, small. Then a scarf wraps on (and his twig arms pop out, the house snowman's from house/js/props.js;
+ * Jaime 2026-12-27: he had none), a carrot nose pokes out, and one of the window's stars hops
  * over and lands on top as a hat. He stands in the bottom left corner, clear of the win card, swaying a little.
  * Times are in seconds from Snowman.start(); the game starts the waltz at BEAT[0].
  *   Snowman.start({ left, star: () => ({ x, y, size }), onHat() })   left: the page column's left edge (px)
@@ -72,6 +73,11 @@ window.Snowman = (() => {
       const hy = REST[2], nk = seg(t, T_NOSE, T_NOSE + 0.22), sk = seg(t, T_SCARF, T_SCARF + 0.2);
       stack += face(CX, hy, 1, nk > 0 ? back(nk, 3) : 0);
       if (sk > 0) stack += scarf(CX, hy + R[2] - 1, back(sk, 2));
+      // his twig arms (the house snowman's, house/js/props.js) pop out from behind the middle ball with the scarf
+      if (sk > 0 && window.HOUSE_PROPS && HOUSE_PROPS.snowmanArms) {
+        const k = back(sk, 2).toFixed(3);
+        stack = `<g transform="translate(${CX} ${REST[1]}) scale(${k}) translate(${-CX} ${-REST[1]})">${HOUSE_PROPS.snowmanArms(CX, REST[1], R[1], { line: 2.5 })}</g>` + stack;
+      }
     }
     // the hat: a star hops off the window and lands on top
     if (t >= T_HAT) {

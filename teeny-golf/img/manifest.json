@@ -7975,10 +7975,10 @@
    "name": "Snowman face, scarf and twig arms (the win)",
    "svg": "ski/ski-snowman-face.svg",
    "viewBox": [
-    -12,
+    -42,
     0,
-    84,
-    70
+    150,
+    130
    ],
    "anchor": [
     30,

@@ -52,6 +52,13 @@
     }
     keepTime();
     placePins();
+    rainNow();
+  }
+  // a rainy pick (room.rain(api), e.g. the Book Nook's Rainy Day window) plays a soft rain under the music
+  function rainNow() {
+    if (!window.ROOM_MUSIC || !window.ROOM_MUSIC.rain) return;
+    let on = false; try { on = typeof room.rain === "function" && !!room.rain(api()); } catch (e) { /* no rain */ }
+    window.ROOM_MUSIC.rain(on);
   }
   function drawChips() {
     // the group tabs (when the room has groups), then the customise buttons of the open group, one per slot, each
@@ -231,6 +238,7 @@
         return go;
       },
     };
+    rainNow();   // the room's rain carries on in its activity, a little lighter
     let done = null;
     try { done = act.open(host); } catch (e) { console.error(e); }
     addEventListener("pagehide", () => { if (typeof done === "function") try { done(); } catch (e) { /* leaving anyway */ } });
