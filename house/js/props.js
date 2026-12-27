@@ -80,6 +80,63 @@
 
 /* ================================ the props ================================ */
 
+/* ---------- group S: the seasons outdoors (pumpkin, tulips, sunflower, wildflowers, leaf-pile) ----------
+ * Drawn for the town's seasons (arcade/js/town-season.js, 2026-12-27) from the approved season mock-ups: autumn's
+ * pumpkins and leaf piles, spring's tulip clumps, summer's sunflowers and wildflower tufts. Each stands on its base
+ * point like every prop; they are small lawn things, so the outline is a touch finer than the indoor props'. */
+(function () {
+  "use strict";
+  const H = window.HOUSE_PROPS, O = H.P.O;
+  const S1 = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const at = (k, inner) => `<g transform="scale(${k})">${inner}</g>`;
+  const mapleLeaf = (x, y, r, c, k = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M0,-5 L1.4,-2.2 L4.4,-3 L3.2,0 L5,1.6 L1.4,2 L0,4.6 L-1.4,2 L-5,1.6 L-3.2,0 L-4.4,-3 L-1.4,-2.2Z" fill="${c}" ${S1(.8)}/><path d="M0,4.6 V7" stroke="#8a5a3a" stroke-width=".9"/></g>`;
+  H.add("pumpkin", {
+    variants: 2, about: "a round pumpkin with deep ribs, a curly stem and a leaf (orange, or a paler butter pumpkin)", source: "the town seasons mock-up",
+    draw(v) {
+      const c = v ? ["#f2b45a", "#d99436", "#f8cf88"] : ["#e8893a", "#c96a26", "#f6b06a"];
+      return at(1.9, `<ellipse cx="0" cy=".6" rx="9" ry="1.6" fill="#9a8a50" opacity=".45"/>
+    <path d="M0,-11 C-5,-12 -10,-9 -10,-4.5 C-10,0 -5,1.4 0,1 C5,1.4 10,0 10,-4.5 C10,-9 5,-12 0,-11Z" fill="${c[0]}" ${S1(1.3)}/>
+    <path d="M-4.5,-10.6 C-6.5,-7 -6.5,-2 -4.5,1 M4.5,-10.6 C6.5,-7 6.5,-2 4.5,1" fill="none" stroke="${c[1]}" stroke-width="1.2"/>
+    <path d="M-8,-7.5 C-8.6,-6 -8.6,-4 -8,-2.6" fill="none" stroke="${c[2]}" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M-1,-11 C-1,-14 0,-15.5 2,-16 L2.6,-14.6 C1.4,-14 1.1,-13 1.2,-11Z" fill="#7d8f55" ${S1(1)}/>
+    <path d="M1.6,-13.4 C4,-15 6.5,-14 7,-12 C5,-11.4 3,-12 1.6,-13.4Z" fill="#7d8f55" ${S1(.8)}/>`);
+    },
+  });
+  H.add("tulips", {
+    variants: 3, about: "a clump of three tulips with two long leaves (red, rose, or golden), the middle one cream", source: "the town seasons mock-up",
+    draw(v) {
+      const c = ["#d9574a", "#c98478", "#e8a33a"][v];
+      return at(2.1, `<ellipse cx="0" cy=".4" rx="8.5" ry="1.6" fill="#97c97b"/>
+    ${[[-5, -11, -8], [0, -15, 0], [5, -12, 8]].map(([a, b, r], i) => `<path d="M${a * .4},0 Q${a * .7},${b / 2} ${a},${b}" fill="none" stroke="#5d8a50" stroke-width="1.3"/>
+      <path transform="translate(${a} ${b}) rotate(${r})" d="M-3,-1 C-3.4,-4 -3,-6.4 -2.6,-7.4 L-1.2,-5 L0,-7.8 L1.2,-5 L2.6,-7.4 C3,-6.4 3.4,-4 3,-1 C2,.8 -2,.8 -3,-1Z" fill="${i === 1 ? "#f2d0a8" : c}" ${S1(.8)}/>`).join("")}
+    <path d="M-1,0 C-6,-2 -8,-6 -7,-9 C-4,-7 -2,-4 -1,0Z M1,0 C6,-2 8,-6 7,-9 C4,-7 2,-4 1,0Z" fill="#6e9a52" ${S1(.8)}/>`);
+    },
+  });
+  H.add("sunflower", {
+    variants: 1, about: "a tall sunflower: ten golden petals round a brown seed head, two leaves on its stem", source: "the town seasons mock-up",
+    draw() {
+      return at(1.8, `<path d="M0,0 V-16" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/><path d="M0,0 V-16" stroke="#5d8a50" stroke-width="1.8"/>
+    <path d="M0,-6 C-4,-9 -7,-7 -7,-5 C-4,-4 -2,-5 0,-6Z M0,-10 C4,-13 7,-11 7,-9 C4,-8 2,-9 0,-10Z" fill="#6e9a52" ${S1(.8)}/>
+    ${Array.from({ length: 10 }, (_, i) => `<ellipse cx="0" cy="-4.4" rx="1.6" ry="2.8" transform="translate(0 -18) rotate(${i * 36})" fill="#e8b33a" ${S1(.6)}/>`).join("")}
+    <circle cx="0" cy="-18" r="2.9" fill="#8a5a3a" ${S1(.7)}/><path d="M-1,-18.8 h.1 M1,-17.4 h.1 M.6,-19.6 h.1" stroke="#6a4430" stroke-width=".9" stroke-linecap="round"/>`);
+    },
+  });
+  H.add("wildflowers", {
+    variants: 3, about: "a low leafy tuft with three five-petal flowers, one of them cream (poppy red, marigold, or rose)", source: "the town seasons mock-up",
+    draw(v) {
+      const c = ["#d9574a", "#e8a33a", "#c98478"][v];
+      return at(3, `<path d="M-6,0 C-6,-4 -3,-6 0,-5 C3,-6 6,-4 6,0 Z" fill="#6e9a52" ${S1(.7)}/>
+    ${[[-3, -6], [2.6, -7], [0, -3.6]].map(([a, b], i) => `<g transform="translate(${a} ${b})">${[0, 72, 144, 216, 288].map((r) => `<ellipse cx="0" cy="-1.6" rx="1.2" ry="1.6" transform="rotate(${r})" fill="${i === 1 ? "#fff3d6" : c}" ${S1(.45)}/>`).join("")}<circle r=".9" fill="#e8a33a"/></g>`).join("")}`);
+    },
+  });
+  H.add("leaf-pile", {
+    variants: 1, about: "a raked heap of autumn leaves with a few maple leaves lying on top", source: "the town seasons mock-up",
+    draw() {
+      return at(1.4, `<path d="M-14,1 C-13,-5 -6,-8 0,-8 C6,-8 13,-5 14,1 Z" fill="#d9823e" ${S1(1.2)}/>${mapleLeaf(-7, -4, -20, "#cc6648")}${mapleLeaf(1, -7, 15, "#e2b646")}${mapleLeaf(8, -3, 40, "#e8904a")}${mapleLeaf(-1, -2, 80, "#cc6648", .9)}`);
+    },
+  });
+})();
+
 /* ---------- group A: fruit and sweets (strawberry, cherry, orange, cupcake, cookie, chocolate, cake-slice) ---------- */
 (function () {
   "use strict";

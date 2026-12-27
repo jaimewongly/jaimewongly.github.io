@@ -305,9 +305,21 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 @keyframes tw-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(6px, -4px); } }
 .still .town-map .mv-spin, .still .town-map .mv-wheel, .still .town-map .mv-puff, .still .town-map .mv-float, .still .town-map .mv-train,
 .still .town-map .mv-sway, .still .town-map .mv-swing, .still .town-map .mv-drip, .still .town-map .mv-ferris, .still .town-map .mv-kart { animation-play-state: paused !important; }
+/* the seasons (js/town-season.js): falling petals, leaves, snow and rain, drifting fluff, blinking fireflies, the sea's
+   sparkles and the lighthouse beam. Transforms and opacity only; paused while hidden or while a sheet is open */
+.town-map .sn-fly { animation-name: sn-blink, sn-hover; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+@keyframes sn-blink { 0%, 35% { opacity: .2; } 65%, 100% { opacity: 1; } }
+@keyframes sn-hover { from { transform: translate(-4px, 2px); } to { transform: translate(4px, -3px); } }
+.town-map .sn-tw { animation: sn-tw 2.8s ease-in-out infinite alternate; }
+@keyframes sn-tw { from { transform: scale(.55); opacity: .55; } to { transform: scale(1.1); opacity: 1; } }
+.town-map .sn-beam { animation: sn-beam 9s ease-in-out infinite alternate; }
+@keyframes sn-beam { from { transform: rotate(-7deg); } to { transform: rotate(6deg); } }
+.still .town-map .sn-p, .still .town-map .sn-tw, .still .town-map .sn-beam,
+.sheet-open .town-map .sn-p, .sheet-open .town-map .sn-tw, .sheet-open .town-map .sn-beam { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .town-map .mv-spin, .town-map .mv-wheel, .town-map .mv-puff, .town-map .mv-float, .town-map .mv-train,
   .town-map .mv-sway, .town-map .mv-swing, .town-map .mv-drip, .town-map .mv-ferris, .town-map .mv-kart { animation: none !important; }
+  .town-map .sn-p, .town-map .sn-tw, .town-map .sn-beam { animation: none !important; }
 }
 
 /* ---------- the "New games!" notice board (Jaime, 2026-12-24): a town-hall cork board over the dimmed town ----------
