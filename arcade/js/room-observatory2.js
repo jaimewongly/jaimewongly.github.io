@@ -434,11 +434,16 @@
       `<path d="M${x - 62},${y - 64} L${x - 76},${y - 142} C${x - 80},${y - 160} ${x + 18},${y - 168} ${x + 22},${y - 150} L${x + 30},${y - 64}Z" fill="${o.a}" ${S(1.7)}/>` +
       `<rect x="${x - 68}" y="${y - 64}" width="132" height="44" rx="14" fill="${o.a}" ${S(1.7)}/><rect x="${x - 60}" y="${y - 62}" width="118" height="16" rx="8" fill="${o.b}" ${S(1.7)}/>` +
       `<path d="M${x - 72},${y - 140} C${x - 74},${y - 156} ${x + 16},${y - 162} ${x + 20},${y - 146} L${x + 21},${y - 132} C${x - 10},${y - 140} ${x - 46},${y - 136} ${x - 70},${y - 126}Z" fill="${o.b}" ${S(1.7)}/>`;
+    // the rocking chair: a spindle back, a real seat (a thick board with a front apron and a cushion on it, wider than
+    // the plush cushions beside it), legs down from under the seat to the rockers, a stretcher between them. It used to
+    // have no seat, so the sun and moon cushions sat on bare sticks like lollipops.
     if (o.id === "rocker") return `<path d="M${x - 70},${y - 6} Q${x},${y + 14} ${x + 70},${y - 6}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${x - 70},${y - 6} Q${x},${y + 14} ${x + 70},${y - 6}" fill="none" stroke="${o.a}" stroke-width="5" stroke-linecap="round"/>` +
-      `<path d="M${x - 44},${y + 2} V${y - 46} M${x + 44},${y + 2} V${y - 46}" ${S(7)} stroke="${INK}"/><path d="M${x - 44},${y + 2} V${y - 46} M${x + 44},${y + 2} V${y - 46}" stroke="${o.a}" stroke-width="3.4"/>` +
-      `<path d="M${x - 50},${y - 128} C${x - 50},${y - 146} ${x + 50},${y - 146} ${x + 50},${y - 128} V${y - 50} H${x - 50}Z" fill="${o.a}" ${S(1.6)}/>` +
-      `<path d="M${x - 36},${y - 126} V${y - 56} M${x - 12},${y - 132} V${y - 56} M${x + 12},${y - 132} V${y - 56} M${x + 36},${y - 126} V${y - 56}" stroke="${o.b}" stroke-width="3"/>` +
-      `<rect x="${x - 58}" y="${y - 58}" width="116" height="16" rx="6" fill="#efe4cc" ${S(1.8)}/>`;
+      `<path d="M${x - 46},${y + 2} L${x - 50},${y - 40} M${x + 46},${y + 2} L${x + 50},${y - 40} M${x - 48},${y - 20} H${x + 48}" ${S(7)} stroke="${INK}"/><path d="M${x - 46},${y + 2} L${x - 50},${y - 40} M${x + 46},${y + 2} L${x + 50},${y - 40} M${x - 48},${y - 20} H${x + 48}" stroke="${o.a}" stroke-width="3.4"/>` +
+      `<path d="M${x - 50},${y - 128} C${x - 50},${y - 146} ${x + 50},${y - 146} ${x + 50},${y - 128} V${y - 54} H${x - 50}Z" fill="${o.a}" ${S(1.6)}/>` +
+      `<path d="M${x - 36},${y - 126} V${y - 58} M${x - 12},${y - 132} V${y - 58} M${x + 12},${y - 132} V${y - 58} M${x + 36},${y - 126} V${y - 58}" stroke="${o.b}" stroke-width="3"/>` +
+      `<path d="M${x - 42},${y - 134} C${x - 20},${y - 141} ${x + 20},${y - 141} ${x + 42},${y - 134}" fill="none" stroke="#e0b07c" stroke-width="2" stroke-linecap="round"/>` +
+      `<rect x="${x - 68}" y="${y - 54}" width="136" height="16" rx="4" fill="${o.a}" ${S(1.8)}/><path d="M${x - 64},${y - 44} H${x + 64}" stroke="${o.b}" stroke-width="2"/>` +
+      `<rect x="${x - 58}" y="${y - 64}" width="116" height="13" rx="6" fill="#efe4cc" ${S(1.8)}/><path d="M${x - 52},${y - 58} H${x + 52}" stroke="#d9c9a6" stroke-width="1.4" stroke-dasharray="3 3"/>`;
     return chairUph(o, x, y);
   }
   // the upholstered chairs, at the Reading Corner's level: a wing chair whose fabric has its own pattern, piped
@@ -599,16 +604,17 @@
       `<path d="${star(tx + 8, ty - 70, 3.6, 1.8)}" fill="#e8c46a" stroke="${INK}" stroke-width="1"/><path d="${star(tx + 16, ty - 64, 3.6, 1.8)}" fill="#e8c46a" stroke="${INK}" stroke-width="1"/><path d="M${tx + 8},${ty - 70} L${tx + 16},${ty - 64}" stroke="#a8823a" stroke-width="1.6"/></g>`;
     s += `<g data-say="orrery">${orrery(dx + 84, dt, !api.reduced)}</g>`;
 
-    // refined: moonlight through the glass, falling to the floor; a stack of books and a mug left by the rug; a fern
-    s += lightShaft({ x: 170, y: 262, w: 120, h: 8 }, { x: 96, y: 504, w: 124, h: 62, skew: 30 }, api.reduced);
+    // refined: moonlight through the glass, falling to the floor (from under the rail band: never a pale box in the open sky); a stack of books and a mug left by the rug; a fern
+    s += lightShaft({ x: 170, y: FOOT + 12, w: 120, h: 2 }, { x: 96, y: 504, w: 124, h: 62, skew: 30 }, api.reduced);
     // the mug left on the desk, by the star book
     s += shadowE(219, 430, 9, 2) + `<path d="M212,430 V415 H226 V430Z" fill="#efe4cc" ${S(1.5)}/><path d="M212,420 H226" stroke="#4f6688" stroke-width="2.2"/><path d="M226,418 C232,418 232,426 226,426" fill="none" ${S(1.5)}/>`;
-    s += `<g data-slot="rug" data-hop="rug">${rug(rg.id, 190, 556)}</g>`;
-    const cx = 82, cy = 552, armed = !!ch.uph;
+    // the rug lies back by the desk, so the Stargazing pin (its approved place) never sits on the rug's medallion
+    s += `<g data-slot="rug" data-hop="rug">${rug(rg.id, 190, 510)}</g>`;
+    const cx = 82, cy = 552, cuy = ch.uph ? 70 : ch.id === "rocker" ? 74 : 62;   // the cushions sit on the seat
     s += shadowE(cx, cy + 1, 62, 4.6, .2) + shadowE(286, 575, 7, 2.2, .22) + shadowE(367, 575, 7, 2.2, .22) + shadowE(331, 581, 7, 2.2, .22);
     s += `<g data-slot="chair" data-hop="chair">${chair(ch, cx, cy)}</g>`;
     s += `<g data-slot="friend"><g data-hop="friend"><svg x="${cx - 52}" y="${cy - 156}" width="104" height="120" viewBox="-34 -50 268 306" overflow="visible">${api.plush(fr.id).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g></g>`;
-    s += `<g data-slot="chair">${armed ? sunCushion(cx - 43, cy - 70) : sunCushion(cx - 43, cy - 62)}<g class="${R0}ob-sway">${armed ? moonCushion(cx + 52, cy - 70) : moonCushion(cx + 52, cy - 62)}</g></g>`;
+    s += `<g data-slot="chair">${sunCushion(cx - 43, cy - cuy)}<g class="${R0}ob-sway">${moonCushion(cx + 52, cy - cuy)}</g></g>`;
     // a fern in the front corner, in front of the chair (never under its legs)
     s += fernR(12, 616, 1.15);
     s += `<g data-slot="scope" data-hop="scope" data-say="scope">${telescope(sc, 326, 574, .86)}</g>`;
@@ -833,7 +839,12 @@
   // ---------- picker tiles (viewBox 0 0 80 80) ----------
   const domeTile = (o) => `<path d="M6,70 V40 C6,6 74,6 74,40 V70Z" fill="${o.sky}" ${S(1.6)}/><path d="M34,10 C20,20 16,44 18,70 M46,10 C60,20 64,44 62,70" fill="none" stroke="${C.wood}" stroke-width="3.4"/>` +
     `<path d="M6,70 V40 C6,6 74,6 74,40 V70Z" fill="none" ${S(1.6)}/><path d="M24,30 A9,9 0 1 0 34,44 A7,7 0 0 1 24,30Z" fill="#f5e6b8" ${S(1.4)}/><path d="M52,40 Q52,46 58,46 Q52,46 52,52 Q52,46 46,46 Q52,46 52,40Z" fill="${o.far}"/>`;
-  const starTile = (o) => `<rect x="6" y="6" width="68" height="68" rx="16" fill="#2f3d5c" ${S(1.6)}/><g transform="translate(40 42) scale(.27)">${figure(FIGS[0], o, DOMES[0], "", 3.6, false)}</g>`;
+  // a little constellation in the picked starlight: big outlined stars joined by a thick thread, so Gold, Cream, Pink,
+  // Mint and Sky read apart at tile size (it used to be the lion figure, tiny, with the colour only in dots)
+  const starTile = (o) => `<rect x="6" y="6" width="68" height="68" rx="16" fill="#2f3d5c" ${S(1.6)}/>` +
+    `<path d="M19,52 L33,30 L52,40 L60,20" fill="none" stroke="${o.line}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>` +
+    [[19, 52, 6.4], [33, 30, 8.6], [52, 40, 6.4], [60, 20, 5.4]].map(([x, y, r]) => `<path d="${star(x, y, r, r * .46)}" fill="${o.star}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`).join("") +
+    [[24, 18], [62, 60], [42, 62]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${o.star}"/>`).join("");
   const figTile = (o) => `<rect x="4" y="4" width="72" height="72" rx="16" fill="#2f3d5c" ${S(1.6)}/><g transform="translate(40 41) scale(.29)">${figure(o, STARS[0], DOMES[0], "", 3.4, false)}</g>`;
   const scopeTile = (o) => telescope(o, 50, 78, .36);
   const chairTile = (o) => g(42, 74, .44, chair(o, 0, 0));
