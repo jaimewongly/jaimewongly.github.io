@@ -338,7 +338,7 @@
     s += `<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})"><g${anim(live, "rm-tailtip")}><path d="M-3,0 C2,-10 12,-12 20,0 C12,12 2,10 -3,0Z" fill="${col.dark}" ${S(2.2)}/></g></g>`;
     const tail = `<g${anim(live, "rm-tailcurl")} style="transform-origin:118px -30px">${s}</g>`;
     const foot = paw(100, 2, col, 22, 12);
-    const head = `<g data-say="dragon"><g${anim(live, "rm-nod")} style="transform-origin:-102px 20px"><g transform="translate(-102 -40) rotate(-6)">${babyHead(col, live, MOOD)}</g></g></g>`;
+    const head = `<g data-say="dragon"><g${anim(live, "rm-nod")} style="transform-origin:-102px 20px"><g transform="translate(-98 -34) rotate(-6) scale(1.26)">${babyHead(col, live, MOOD)}</g></g></g>`;
     return tail + foot + paw(-138, 14, col, 18, 11) + paw(-70, 16, col, 18, 11) + head;
   }
 
@@ -618,9 +618,15 @@
     }
     if (id === "crown") return cushion({ c: "#b85a4a", t: GOLD }, x, y - 4, 76) + `<g transform="translate(${x} ${y - 30}) scale(1.5)">${P_.crown(0, 0)}</g>`;
     if (id === "harp") {
-      let st = ""; for (let i = 0; i < 5; i++) st += `<path d="M${x - 12 + i * 7},${y - 12} V${y - 66 + i * 9}" stroke="#f5ecd6" stroke-width="2.2"/>`;
+      // (picky run1: the strings stopped in mid-air) each string runs from the base up to the neck: its top is found on
+      // the neck curve, with a little tuning peg there; a darker gilt line inside the frame for a carved look
+      const neck = (dx) => { let best = [0, 1e9]; for (let k = 0; k <= 60; k++) { const t = k / 60, u = 1 - t;
+        const cx = u * u * u * -16 + 3 * u * u * t * -6 + 3 * u * t * t * 10 + t * t * t * 26, cy = u * u * u * -84 + 3 * u * u * t * -70 + 3 * u * t * t * -62 + t * t * t * -30;
+        if (Math.abs(cx - dx) < Math.abs(best[0] - dx) || best[1] === 1e9) best = [cx, cy]; } return best[1]; };
+      let st = ""; for (let i = 0; i < 6; i++) { const dx = -11 + i * 6.4, top = neck(dx) + 4.4;
+        st += `<path d="M${f1(x + dx)},${y - 11} V${f1(y + top)}" stroke="#f5ecd6" stroke-width="1.8"/><circle cx="${f1(x + dx)}" cy="${f1(y + top - .6)}" r="1.6" fill="#a8823a"/>`; }
       const fr = `M${x - 20},${y - 6} C${x - 26},${y - 40} ${x - 24},${y - 70} ${x - 16},${y - 84} C${x - 6},${y - 70} ${x + 10},${y - 62} ${x + 26},${y - 30} L${x + 22},${y - 6}Z`;
-      return `<path d="${fr}" fill="none" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/><path d="${fr}" fill="none" stroke="${GOLD}" stroke-width="5.4" stroke-linejoin="round"/>${st}` +
+      return `<path d="${fr}" fill="none" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/><path d="${fr}" fill="none" stroke="${GOLD}" stroke-width="5.4" stroke-linejoin="round"/><path d="${fr}" fill="none" stroke="#a8823a" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="5 4"/>${st}` +
         `<rect x="${x - 26}" y="${y - 10}" width="52" height="10" rx="4" fill="${GOLD}" ${S(2.2)}/><circle cx="${x - 16}" cy="${y - 86}" r="4.4" fill="#b85a4a" ${S(1.8)}/>`;
     }
     if (id === "lamp") {
@@ -739,42 +745,44 @@
       `<path d="M${x - 6},${y - 22} V${y + 18} M${x + 6},${y - 22} V${y + 18}" stroke="${GOLD2}" stroke-width="2.6"/><rect x="${x - 16}" y="${y - 22}" width="32" height="40" rx="4" fill="none" ${S(2.4)}/>` +
       `<rect x="${x - 19}" y="${y + 16}" width="38" height="7" rx="3" fill="${GOLD}" ${S(2)}/><circle cx="${x}" cy="${y + 28}" r="4" fill="${GOLD}" ${S(1.8)}/></g>`;
   }
-  function tallWindow(viewId, x, y, w, h, api, live) {
+  // side 1: the right-hand window shows the view beyond, mirrored and with no sun or moon (picky run1: two windows
+  // showed one view, so the hall had two suns)
+  function tallWindow(viewId, x, y, w, h, api, live, side = 0) {
     const id = api.uid("tw"), p = `M${x},${y + h} V${y + w / 2} C${x},${y + w * .1} ${x + w * .2},${y} ${x + w / 2},${y} C${x + w * .8},${y} ${x + w},${y + w * .1} ${x + w},${y + w / 2} V${y + h}Z`;
     return `<path d="M${x - 8},${y + h + 6} V${y + w / 2} C${x - 8},${y - 6} ${x + w + 8},${y - 6} ${x + w + 8},${y + w / 2} V${y + h + 6}Z" fill="#b9b0a0" ${S(2.6)}/>` +
-      `<defs><clipPath id="${id}"><path d="${p}"/></clipPath></defs><g clip-path="url(#${id})">${view(viewId, x, y, w, h, live)}</g><path d="${p}" fill="none" ${S(2.4)}/>` +
+      `<defs><clipPath id="${id}"><path d="${p}"/></clipPath></defs><g clip-path="url(#${id})">${side ? `<g transform="translate(${2 * x + w} 0) scale(-1 1)">${view(viewId, x, y, w, h, live, 1)}</g>` : view(viewId, x, y, w, h, live)}</g><path d="${p}" fill="none" ${S(2.4)}/>` +
       `<path d="M${x + w / 2},${y} V${y + h} M${x},${y + h * .5} H${x + w}" stroke="${INK}" stroke-width="5"/><path d="M${x + w / 2},${y + 1} V${y + h - 1} M${x + 1},${y + h * .5} H${x + w - 1}" stroke="#b9b0a0" stroke-width="2.4"/>` +
       `<rect x="${x - 12}" y="${y + h}" width="${w + 24}" height="11" rx="4" fill="#b9b0a0" ${S(2.4)}/>`;
   }
   function lights(id, api, live) {
     if (id === "torches") return torch(56, 210, live) + torch(334, 210, live);
     if (id === "lanterns") return lantern(56, 150, live) + lantern(334, 150, live);
-    return tallWindow(id, 24, 70, 62, 176, api, live) + tallWindow(id, 304, 70, 62, 176, api, live);
+    return tallWindow(id, 24, 70, 62, 176, api, live) + tallWindow(id, 304, 70, 62, 176, api, live, 1);
   }
 
   // the view out of the arched window, into a box (x, y, w, h)
-  function view(id, x, y, w, h, live) {
+  function view(id, x, y, w, h, live, side = 0) {
     const cl = (cx, cy, k) => `<g transform="translate(${cx} ${cy}) scale(${k})"><path d="M-16,6 c0,-9 10,-12 15,-6 c3,-9 18,-8 18,1 c7,0 8,9 1,9 h-30 c-7,0 -8,-4 -4,-4z" fill="#f5ecd6" ${S(2 / k)}/></g>`;
     const drift = (s) => (live ? `<g class="rm-anim rm-drift">${s}</g>` : s);
     const hill = (c1, c2) => `<path d="M${x},${y + h * .72} C${x + w * .3},${y + h * .58} ${x + w * .6},${y + h * .62} ${x + w},${y + h * .7} V${y + h} H${x}Z" fill="${c1}" ${S(2.2)}/><path d="M${x},${y + h * .86} C${x + w * .4},${y + h * .76} ${x + w * .7},${y + h * .8} ${x + w},${y + h * .84} V${y + h} H${x}Z" fill="${c2}" ${S(2.2)}/>`;
     if (id === "night") {
       let st = ""; [[.2, .2], [.75, .14], [.55, .34], [.3, .48], [.85, .42], [.12, .62]].forEach(([a, b], i) => { st += `<circle cx="${x + w * a}" cy="${y + h * b}" r="${i % 2 ? 2.6 : 3.4}" fill="#d4a843"/>`; });
-      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#3e4f6c"/>${st}<path d="M${x + w * .7},${y + h * .2} c-14,2 -18,24 -2,30 c-10,-8 -8,-24 2,-30z" fill="#efe4cc" ${S(2)}/>${hill("#55688a", "#4a5c7a")}`;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#3e4f6c"/>${st}${side ? "" : `<path d="M${x + w * .7},${y + h * .2} c-14,2 -18,24 -2,30 c-10,-8 -8,-24 2,-30z" fill="#efe4cc" ${S(2)}/>`}${hill("#55688a", "#4a5c7a")}`;
     }
     if (id === "snow") return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dde9ea"/>${drift(cl(x + w * .3, y + h * .2, .9))}` +
       `<path d="M${x - 10},${y + h * .8} L${x + w * .3},${y + h * .36} L${x + w * .55},${y + h * .62} L${x + w * .75},${y + h * .42} L${x + w + 10},${y + h * .8}Z" fill="#9aa7b4" ${S(2.2)}/>` +
       `<path d="M${x + w * .22},${y + h * .45} L${x + w * .3},${y + h * .36} L${x + w * .38},${y + h * .45} L${x + w * .33},${y + h * .43} L${x + w * .3},${y + h * .47}Z M${x + w * .68},${y + h * .5} L${x + w * .75},${y + h * .42} L${x + w * .82},${y + h * .5}Z" fill="#f5ecd6" ${S(1.8)}/>` +
       `<path d="M${x},${y + h * .8} C${x + w * .4},${y + h * .72} ${x + w * .7},${y + h * .76} ${x + w},${y + h * .8} V${y + h} H${x}Z" fill="#f5ecd6" ${S(2.2)}/>`;
     if (id === "sunset") return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e8b890"/><rect x="${x}" y="${y}" width="${w}" height="${h * .3}" fill="#d9a090"/>` +
-      `<circle cx="${x + w / 2}" cy="${y + h * .66}" r="${w * .2}" fill="#d4a843" ${S(2.2)}/><rect x="${x}" y="${y + h * .66}" width="${w}" height="${h * .34}" fill="#7d97b5" ${S(2.2)}/>` +
-      `<path d="M${x + w * .3},${y + h * .76} h${w * .4} M${x + w * .38},${y + h * .84} h${w * .24}" stroke="#d4a843" stroke-width="3" stroke-linecap="round"/>${drift(cl(x + w * .25, y + h * .24, .8))}`;
+      (side ? "" : `<circle cx="${x + w / 2}" cy="${y + h * .66}" r="${w * .2}" fill="#d4a843" ${S(2.2)}/>`) + `<rect x="${x}" y="${y + h * .66}" width="${w}" height="${h * .34}" fill="#7d97b5" ${S(2.2)}/>` +
+      (side ? `<path d="M${x + w * .2},${y + h * .74} h${w * .3} M${x + w * .5},${y + h * .86} h${w * .2}" stroke="#a9bccf" stroke-width="2.4" stroke-linecap="round"/>` : `<path d="M${x + w * .3},${y + h * .76} h${w * .4} M${x + w * .38},${y + h * .84} h${w * .24}" stroke="#d4a843" stroke-width="3" stroke-linecap="round"/>`) + drift(cl(x + w * .25, y + h * (side ? .4 : .24), .8));
     if (id === "rainbow") {
       const cx = x + w / 2, cy = y + h * .82;
       return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#cfe3e6"/>` + ["#c98478", "#e0b552", "#97b872", "#9fb4c9"].map((c, i) => `<path d="M${cx - 50 + i * 9},${cy} A${50 - i * 9},${50 - i * 9} 0 0 1 ${cx + 50 - i * 9},${cy}" fill="none" stroke="${c}" stroke-width="9"/>`).join("") +
         `<path d="M${cx - 54},${cy} A54,54 0 0 1 ${cx + 54},${cy} M${cx - 18},${cy} A18,18 0 0 1 ${cx + 18},${cy}" fill="none" stroke="${INK}" stroke-width="2"/>` + cl(cx - 44, cy - 6, .9) + cl(cx + 46, cy - 4, .9) + hill("#9fbf98", "#6e9a52");
     }
-    // sunny hills
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#cfe3e6"/><circle cx="${x + w * .74}" cy="${y + h * .26}" r="13" fill="#d4a843" ${S(2.2)}/>${drift(cl(x + w * .3, y + h * .28, 1))}${hill("#9fbf98", "#6e9a52")}` +
+    // sunny hills; (picky run1) the drifting cloud is small enough to stay in its own pane, never sliding behind the bar
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#cfe3e6"/>${side ? "" : `<circle cx="${x + w * .74}" cy="${y + h * .26}" r="13" fill="#d4a843" ${S(2.2)}/>`}${drift(cl(x + w * .2, y + h * (side ? .42 : .3), .8))}${hill("#9fbf98", "#6e9a52")}` +
       `<path d="M${x + w * .2},${y + h * .7} v-16 h8 v-6 h-3 v-4 h10 v4 h-3 v6 h8 v16" fill="#d8d2c4" ${S(2)}/>`;
   }
   // a cushion on a seat, its middle at x, its bottom at y
@@ -950,7 +958,8 @@
   }
 
   const plushSvg = (api, id) => api.plush(id).replace(/^<svg[^>]*>|<\/svg>$/g, "");
-  const KSCALE = { classic: 1.12, long: 1.08, baby: 1.06, wyvern: 1.1, feathered: 1.06 }, OX = { classic: 226, long: 208, baby: 200, wyvern: 214, feathered: 204 };
+  // (picky run1: the Baby read as an adult) the Baby is drawn smaller than the rest, with a bigger head (babyFront)
+  const KSCALE = { classic: 1.12, long: 1.08, baby: .82, wyvern: 1.1, feathered: 1.06 }, OX = { classic: 226, long: 208, baby: 200, wyvern: 214, feathered: 204 };
   const PLUSH_AT = { classic: [262, 0], long: [226, 4], baby: [246, 4], wyvern: [148, 4], feathered: [228, 4] };
 
   function draw(api) {
@@ -1064,6 +1073,9 @@
   function sweetDreams(host) {
     const el = host.el, api = host.api, reduced = host.reduced, snd = host.sound;
     const kind = host.pick("kind").id, col = host.pick("colour"), bl = host.pick("blanket"), wl = host.pick("wall");
+    // (picky run1) the close-up follows the room's picks: the pile's height, the treasure, the plushie buddy; a Baby
+    // gets a smaller back, wing, paws and tail under the same big head
+    const pileId = host.pick("pile").id, PD = pileId === "grand" ? -14 : pileId === "little" ? 10 : 0, baby = kind === "baby";
     let mood = host.pick("mood").id === "happy" ? 1 : 0, strokes = 0, dreamAt = Math.floor(Math.random() * DREAMS.length), humming = false;
     const timers = [], later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
     const headFn = kind === "long" ? longHead : kind === "baby" ? babyHead : kind === "wyvern" ? wyvernHead : kind === "feathered" ? featheredHead : classicHead;
@@ -1098,6 +1110,7 @@
     function hump() {
       const d = "M120,330 C110,210 200,140 300,140 C380,140 430,220 420,330Z";
       let s = `<defs>${scalePattern(pat, col, 30, 18)}<clipPath id="${pat}c"><path d="${d}"/></clipPath></defs>`;
+      const end = (t) => (baby ? `<g transform="translate(296 330) scale(.78) translate(-296 -330)">${t}</g>` : t);
       if (kind === "long" || kind === "feathered") for (let i = 0; i < 7; i++) { const a = Math.PI * (1.1 + i * .13), nx = Math.cos(a), ny = Math.sin(a); s += plate(300 + nx * 118, 300 + ny * 158, nx, ny, 26, 24, col.mane, 2.2); }
       else for (let i = 0; i < 6; i++) { const a = Math.PI * (1.12 + i * .14), nx = Math.cos(a), ny = Math.sin(a); s += plate(300 + nx * 118, 300 + ny * 158, nx, ny, 26, 20, col.dark, 2.2); }
       // refined: a flat shade on the lower side, the belly in its own tone with plate lines, a wing folded close
@@ -1115,17 +1128,17 @@
       }
       if (kind === "classic" || kind === "wyvern") s += `<g transform="translate(262 262) scale(1.05)">${batWing(col, [-40, -40], [6, -90], [[6, -90], [62, -74], [90, -50], [100, -24], [94, -4]])}</g>`;
       if (kind === "baby") s += `<g transform="translate(270 256) scale(1)">${batWing(col, [-30, -30], [0, -64], [[0, -64], [40, -50], [58, -28], [54, -8]])}</g>`;
-      return s;
+      return end(s);
     }
     function coins() {
       // (Jaime: the room's picks show the same way here) the room's hoard: its coins, and three of its own pieces
       const hs = host.pick("hoard").id, CS = COINS[hs === "silver" ? "silver" : "gold"];
-      let d = "M0,430 V318";
-      for (let x = 0; x <= 390; x += 6) d += ` L${x},${f1(312 - 4 * Math.abs(Math.sin((x + 3) / 10)))}`;
+      let d = `M0,430 V${318 + PD}`;
+      for (let x = 0; x <= 390; x += 6) d += ` L${x},${f1(312 + PD - 4 * Math.abs(Math.sin((x + 3) / 10)))}`;
       let s = `<path d="${d} V430Z" fill="${CS.base}" ${S(2.6)}/>`;
       // the same real heap as the room: overlapping coins of mixed sizes at angles, each with a rim
       const cg = CS, rn = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-      for (let i = 0, y = 322; y < 436; y += 10) for (let x = 2 + rn(i++) * 14; x < 392; x += 18 + rn(i++) * 10) {
+      for (let i = 0, y = 322 + PD; y < 436; y += 10) for (let x = 2 + rn(i++) * 14; x < 392; x += 18 + rn(i++) * 10) {
         const yy = f1(y + rn(i++) * 6 - 3), r = 8 + rn(i++) * 6, a = f1(rn(i++) * 40 - 20), X = f1(x);
         s += `<g transform="rotate(${a} ${X} ${yy})"><ellipse cx="${X}" cy="${yy}" rx="${f1(r)}" ry="${f1(r * .42)}" fill="${cg.fills[Math.floor(rn(i++) * 3)]}" stroke="${cg.line}" stroke-width="1.8"/>` +
           `<ellipse cx="${X}" cy="${yy}" rx="${f1(r * .6)}" ry="${f1(r * .24)}" fill="none" stroke="${cg.line}" stroke-width="1.3" opacity=".7"/></g>`;
@@ -1133,8 +1146,9 @@
       s += sgem(120, 402, 22, "blue", -6) + sgem(300, 416, 20, "red", 8) + (hs === "gems" ? sgem(196, 412, 20, "green", 4) + sgem(250, 398, 17, "purple", -10) : "");
       // a couple of neat coin stacks and one big star coin, sitting on the pile
       const stack = (x, y, n) => { let t = ""; for (let i = n - 1; i >= 0; i--) t += `<ellipse cx="${x}" cy="${y - i * 7}" rx="16" ry="6" fill="${CS.fills[i % 3]}" stroke="${CS.line}" stroke-width="2"/>`; return `<path d="M${x - 16},${y} V${y - (n - 1) * 7} M${x + 16},${y} V${y - (n - 1) * 7}" stroke="${CS.line}" stroke-width="2"/>` + t; };
-      s += stack(40, 392, 4) + stack(356, 404, 3) +
-        `<circle cx="70" cy="414" r="15" fill="${CS.fills[1]}" stroke="${CS.line}" stroke-width="2.2"/><path d="M70,405 l2.6,5.4 6,.8 -4.4,4.2 1,6 -5.2,-2.8 -5.2,2.8 1,-6 -4.4,-4.2 6,-.8Z" fill="${CS.line}" opacity=".7"/>`;
+      // the room's treasure sits on the heap at the left (where a coin stack and the star coin were)
+      s += stack(356, 404, 3) + (pileId === "grand" ? stack(300, 398, 5) : "") +
+        `<g transform="translate(52 ${420 + PD * .4}) scale(.82) translate(-346 -590)">${treasure(host.pick("treasure").id, col, 346, 590, !reduced)}</g>`;
       const kinds = PIECES[hs] || PIECES.gold;
       s += [[158, 408, 2], [262, 392, 1], [214, 424, 4]].map(([x, y, i]) => `<g transform="translate(${x} ${y}) scale(1.5) translate(${-x} ${-y})">${P_[kinds[i]](x, y, CS, i)}</g>`).join("");
       return s;
@@ -1145,16 +1159,24 @@
       const tip = kind === "long" ? `<path d="M-4,-4 C8,-26 26,-24 36,-10 C28,-14 22,-10 24,-4 C34,-4 42,4 40,14 C32,6 22,6 18,10 C22,18 18,26 10,28 C10,18 2,10 -4,6Z" fill="${col.mane}" ${S(2.2)}/>`
         : kind === "feathered" ? [-46, -24, -2, 20, 42].map((a, i) => feather(0, 0, a, i % 2 ? 46 : 56, i % 2 ? col.mane : col.mem, col.dark)).join("")
         : `<path d="M-3,0 C5,-3 9,-10 7,-17 C17,-12 25,-6 31,0 C25,6 17,12 7,17 C9,10 5,3 -3,0Z" fill="${col.dark}" ${S(2.2)}/><path d="M4,0 H22" stroke="${col.mem}" stroke-width="1.6" stroke-linecap="round"/>`;
+      if (baby) return `<g transform="translate(330 384) scale(.74) translate(-330 -384)">${tailArt(t, e, ang, tip)}</g>`;
+      return tailArt(t, e, ang, tip);
+    }
+    function tailArt(t, e, ang, tip) {
       return `<g id="ca-tail" style="transform-origin:352px 318px"><path d="${t.d}" fill="${col.body}" ${S(2.6)}/>${tubeBelly(t, col, .1, .95)}<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})">${tip}</g></g>`;
     }
-    function paws() { if (kind === "feathered") return ""; return `<g transform="translate(110 318) scale(1.6)">${paw(0, 0, col)}</g><g transform="translate(226 320) scale(1.6)">${paw(0, 0, col)}</g>`; }
+    function paws() { if (kind === "feathered") return ""; const k = baby ? 1.2 : 1.6; return `<g transform="translate(${baby ? 118 : 110} 318) scale(${k})">${paw(0, 0, col)}</g><g transform="translate(${baby ? 218 : 226} 320) scale(${k})">${paw(0, 0, col)}</g>`; }
+    // the room's plushie buddy, snuggled against the dragon's side
+    function buddy() { return `<ellipse cx="300" cy="${330 + PD * .4}" rx="34" ry="5" fill="${SHADOW}" opacity=".22"/><svg x="254" y="${222 + PD * .4}" width="92" height="106" viewBox="-34 -50 268 306" overflow="visible">${plushSvg(api, host.pick("plush").id)}</svg>`; }
+    // where its murmurs are said from: its snout, to the left, so a bubble never runs into the dream cloud
+    const sayAt = `<rect id="ca-sayat" x="40" y="208" width="70" height="8" fill="none" pointer-events="none"/>`;
     function head() { return `<g id="ca-head" style="transform-origin:165px 300px;cursor:pointer"><g class="${reduced ? "" : "ca-breathe"}" style="transform-origin:165px 300px"><g transform="translate(165 232) scale(1.7)">${headFn(col, false, mood)}</g></g></g>`; }
     function draw() {
       // the wall reaches up to y = -200, for tall phones (host.fit grows the picture upward)
       const wallArt = wl.kind === "loose" ? `<g transform="translate(0 -400)">${looseWall(wl)}</g>` + looseWall(wl) : wl.kind === "hall" ? `<g transform="translate(0 -200)">${hallWall(wl, FLOOR + 200)}</g>` : api.wall(wl, 0, -200, W, FLOOR + 200);
       // (hub pick) the hall frames the close-up: the ceiling beam, the chosen lights and the tapestry fill the wall above it
       const tp = host.pick("tapestry"), lt = host.pick("light").id, hall = `<g transform="translate(0 -200)">${beams(!reduced)}${tapestry(tp, 140, 34, 110, 160, !reduced)}</g><g transform="translate(0 -170)">${lights(lt, api, !reduced)}</g>`;
-      svg.innerHTML = wallArt + hall + actDecor() + hump() + coins() + tail() + paws() + head() + `<g id="ca-fx"></g><g id="ca-dream"></g>`;
+      svg.innerHTML = wallArt + hall + actDecor() + hump() + coins() + tail() + buddy() + paws() + head() + sayAt + `<g id="ca-fx"></g><g id="ca-dream"></g>`;
       $("ca-head") && $("ca-head").addEventListener("click", stroke);
     }
     const fx = () => $("ca-fx");
@@ -1183,7 +1205,7 @@
       if (snd) { snd.hush(0, .5, { freq: 260, q: .6, vol: .12 }); snd.tone(523, .05, .3, { type: "sine", vol: .12 }); snd.tone(659, .18, .4, { type: "sine", vol: .1 }); }
       if (mood >= 2) curl();
       $("ca-cap").textContent = mood >= 2 ? "It's smiling in its sleep. So cozy!" : "Mmm... it likes that.";
-      if (strokes % 3 === 0) host.say($("ca-head"), ["Mmm... purrr...", "Zzz... that's nice...", "Mmm... more please...", "Zzz... so cozy..."]);
+      if (strokes % 3 === 0) host.say($("ca-sayat"), ["Mmm... purrr...", "Zzz... that's nice...", "Mmm... more please...", "Zzz... so cozy..."]);
     }
     function hum() {
       if (humming) return;
@@ -1191,7 +1213,8 @@
       $("ca-cap").textContent = "La la la... a soft lullaby...";
       // a little tune of our own: soft sine notes, slow (it follows the town's sound switch)
       if (snd) snd.notes([[392, 0, 1], [330, 1, 1], [392, 2, 2], [440, 4, 1], [392, 5, 1], [330, 6, 2], [294, 8, 1], [330, 9, 1], [262, 10, 3]], 96, { type: "sine", vol: .22 });
-      for (let i = 0; i < 6; i++) later(() => float(notePath(40 + (i % 3) * 22, 420), 40, 420, 40 + i * 10, 0), i * 700);
+      // (picky run1: the notes rose faint from the coins, far from the dragon) they rise from beside its head, over the wall
+      for (let i = 0; i < 6; i++) later(() => float(notePath(34 + (i % 3) * 22, 196), 34, 196, 16 + i * 8, 0), i * 700);
       later(() => {
         humming = false; $("ca-hum").disabled = false;
         setMood(2); happy(); curl();
@@ -1333,7 +1356,7 @@
     classic: { q: 1, horns: "curved", fin: 1 },
     wyvern: { q: 1.08, horns: "swept", fin: 1.15, nose: true, spikes: true },
     long: { q: 1.1, horns: "antlers", fin: 0, whiskers: true, mane: true, beard: true },
-    baby: { q: .72, horns: "nubs", fin: .85, eye: 1.15, dome: 1.12 },
+    baby: { q: .44, horns: "nubs", fin: .8, eye: 1.4, dome: 1.32 },
     feathered: { q: 1.02, horns: "feathers", fin: 0, brows: true },
   };
   // Head-local: (0, 0) the middle of the skull; the nose tip near (-76, 0); the back of the skull near (44, -8).
