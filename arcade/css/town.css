@@ -145,6 +145,9 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   box-shadow: 0 3px 0 var(--ink); padding: 0 0 8px; text-align: left; width: 100%;
 }
 .t img { display: block; width: 100%; height: 84px; object-fit: cover; object-position: 50% 62%; border-bottom: 2.5px solid var(--ink); }
+/* the Speedway's racer tile: its drawn grandstand on a soft sky, in the same box as a game's cover (town.js speedTile) */
+.t .sp-art { display: flex; align-items: flex-end; justify-content: center; height: 84px; background: #dff1fb; border-bottom: 2.5px solid var(--ink); box-sizing: border-box; padding-top: 4px; }
+.t .sp-art svg { display: block; height: 100%; width: auto; }
 .grid.big .t img { height: 92px; }
 .t b { display: block; font-size: 13.5px; font-weight: 900; padding: 6px 9px 0; line-height: 1.12; }
 .t i { display: block; font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--soft); padding: 2px 9px 0; }
@@ -244,7 +247,7 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
   }
   .panel .grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .panel .chip.keep { margin: 4px 0 14px; }
-  .panel .t img { height: 92px; }
+  .panel .t img, .panel .t .sp-art { height: 92px; }
   .panel .t .h { top: 62px; }
   .results { border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 24px 24px; }
   /* one short line, hung to the right over open sky: the castle friend stands right under List */
