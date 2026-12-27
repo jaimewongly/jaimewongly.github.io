@@ -318,13 +318,20 @@ window.ART = (() => {
       }
     }
     // a clock bowl: the cream face fills the bowl, so the rail is its rim
-    if (face && face.bowl && SPR.face) spr(ctx, 'face', face.x, face.y, face.bowl / 126);
+    // (only inside the bowl's circle: in the lane below, the sprite's wooden bezel would read as a rail the ball rolls over)
+    if (face && face.bowl && SPR.face) { ctx.beginPath(); ctx.arc(face.x, face.y, face.bowl, 0, TAU); ctx.clip(); spr(ctx, 'face', face.x, face.y, face.bowl / 126); }
     ctx.restore(); floorPlan(ctx, h, px); ctx.save(); poly(ctx, h.course); ctx.clip();
     for (const s of h.slopes) { ctx.fillStyle = T.slope; ctx.fillRect(s.x, s.y, s.w, s.h); }
     ctx.restore();
     poly(ctx, h.course); ctx.strokeStyle = OUT; ctx.lineWidth = px(2); ctx.stroke();
 
-    if (face && !face.bowl && face.r > 0 && SPR.face) spr(ctx, 'face', face.x, face.y, face.r / 150);
+    // a flat face painted on the floor: no wooden bezel (that reads as a rail, but the ball rolls over it), just the face
+    // and its thin brass ring, with the house outline
+    if (face && !face.bowl && face.r > 0 && SPR.face) {
+      const fr = (face.r * 140) / 150;
+      ctx.save(); ctx.beginPath(); ctx.arc(face.x, face.y, fr, 0, TAU); ctx.clip(); spr(ctx, 'face', face.x, face.y, face.r / 150); ctx.restore();
+      ctx.beginPath(); ctx.arc(face.x, face.y, fr, 0, TAU); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
+    }
     else if (face && face.r > 0 && !(face.bowl && SPR.face)) {
       ctx.beginPath(); ctx.arc(face.x, face.y, face.r, 0, TAU); ctx.fillStyle = T.face; ctx.fill();
       ctx.lineWidth = px(2.5); ctx.strokeStyle = OUT; ctx.stroke();
