@@ -1106,7 +1106,7 @@ class RushScene extends Phaser.Scene {
           H.splice(H.indexOf(raw), 1);
           raw.inOven = true; raw.popT = this.clock;
           o.pizzas.push(raw);
-          Sfx.sizzle(); Sfx.buzz('light');   // into the oven
+          Sfx.ovenIn(); Sfx.buzz('light');   // into the oven: the door, and a warm whoosh
           return 'done';
         }
         // otherwise whichever is most done comes out
@@ -1147,26 +1147,33 @@ class RushScene extends Phaser.Scene {
         return 'done';
       }
       case 'drink': {
-        // The drink machine. A tap fills the next empty cup by itself (nothing ever spills); once every cup is
-        // full, a tap hands one to whoever has waited longest for a drink.
-        const free = this.cups.find(q => !q.state);
-        if (free) { free.state = 'pour'; free.t = 0; Sfx.pour(); Sfx.buzz('light'); return 'done'; }
+        // The drink machine. A tap fills the next empty cup by itself (nothing ever spills).
+        // A tap anywhere on it hands a full cup first, to whoever has waited longest for a drink (2026-12-27, the
+        // breadsticks' rule: it used to serve only once EVERY cup was full, so a full cup could sit there while a
+        // tap poured another). With no full cup, or no one waiting for a drink, a tap pours.
         if (this.cups.some(q => q.state === 'ready')) {
           const c = this.needer('drinks');
           if (c) { this.deliver(c, { drinks: true }); return 'done'; }
-          return '~Every cup is full!';
         }
-        return '~Still pouring!';
+        const free = this.cups.find(q => !q.state);
+        if (free) { free.state = 'pour'; free.t = 0; Sfx.pour(); Sfx.buzz('light'); return 'done'; }
+        return this.cups.some(q => q.state === 'pour') ? '~Still pouring!' : '~Every cup is full!';
       }
       case 'sticks': {
         // The breadstick oven. A tap bakes a tray: when it's done the breadsticks go onto plates by themselves (as
-        // many plates as the tray fills) and wait there; they never burn. With every plate full, a tap hands one
-        // to whoever has waited longest for breadsticks.
+        // many plates as the tray fills) and wait there; they never burn.
+        // A tap anywhere on the cart (the oven, its timer or any plate) hands over a ready plate first, to whoever
+        // has waited longest for breadsticks, so exactly where it lands doesn't matter (2026-12-27, Jaime: only the
+        // leftmost plate seemed to work. It was this rule, not the aim: a tap used to serve only while EVERY plate
+        // was full, so after the first plate went, the next tap baked a new tray instead and the plates still
+        // sitting there "didn't work"). With nothing ready, or no one waiting for breadsticks, a tap bakes.
         const S = this.stick;
+        if (S.ready > 0) {
+          const c = this.needer('sticks');
+          if (c) { this.deliver(c, { sticks: true }); return 'done'; }
+        }
         if (S.baking) return '~Still baking!';
-        if (S.ready < this.nPlates) { S.baking = { t: 0, total: this.stickTime }; Sfx.sizzle(); Sfx.buzz('light'); return 'done'; }
-        const c = this.needer('sticks');
-        if (c) { this.deliver(c, { sticks: true }); return 'done'; }
+        if (S.ready < this.nPlates) { S.baking = { t: 0, total: this.stickTime }; Sfx.trayIn(); Sfx.buzz('light'); return 'done'; }
         return '~Every plate is full!';
       }
       case 'serve': {
@@ -1212,7 +1219,7 @@ class RushScene extends Phaser.Scene {
     p.inOven = false;
     this.hands.push(p);
     p.popT = this.clock;
-    Sfx.plop(3); Sfx.buzz('light');   // a pizza comes out of the oven
+    Sfx.ovenOut(); Sfx.buzz('light');   // a pizza comes out of the oven: the door, and a pop
   }
 
   matches(p, c) {
@@ -1238,23 +1245,23 @@ class RushScene extends Phaser.Scene {
   // up a little (their wait winds back a touch). Returns how many things went over.
   deliver(c, what) {
     const S = SPOTS[c.spot], tx = S.x + 44, ty = S.y - 62;
-    let n = 0;
+    let n = 0, gave = null;   // (gave: the last kind handed over, for its sound)
     if (what.pizza && c.pizza && !c.got.pizza) {
       const f = this.findPizza(c);
       if (f) {
         if (f.from === 'hands') this.hands.splice(this.hands.indexOf(f.p), 1); else this.pass[f.k] = null;
         this.flyOff(f.p, tx, ty, 22);
-        c.got.pizza = true; n++;
+        c.got.pizza = true; n++; gave = 'pizza';
       }
     }
     if (what.drinks) while (c.got.drinks < c.drinks) {
       const cup = this.cups.find(q => q.state === 'ready');
       if (!cup) break;
-      cup.state = null; c.got.drinks++; n++;
+      cup.state = null; c.got.drinks++; n++; gave = 'drink';
       this.hop('cup-' + this.cupLook.id, cup.x, CUP_BOT - CUP_H / 2, CUP_W, CUP_H, tx, ty, n);
     }
     if (what.sticks) while (c.got.sticks < c.sticks && this.stick.ready > 0) {
-      this.stick.ready--; c.got.sticks++; n++;
+      this.stick.ready--; c.got.sticks++; n++; gave = 'sticks';
       const pl = this.plates[this.stick.ready];
       this.hop('sticks-' + this.cupLook.id, pl.x, pl.y, pl.w, pl.h, tx, ty, n);
     }
@@ -1263,7 +1270,9 @@ class RushScene extends Phaser.Scene {
     if (c.got.pizza === !!c.pizza && c.got.drinks >= c.drinks && c.got.sticks >= c.sticks) this.servePizza(c);
     else {
       c.waited = Math.max(0, c.waited - c.patience * 0.08);
-      Sfx.plop(2); Sfx.buzz('light');
+      // one sound for what went over (a whole order gets the coins instead)
+      if (gave === 'sticks') Sfx.plate(); else if (gave === 'drink') Sfx.clink(); else Sfx.plop(2);
+      Sfx.buzz('light');
     }
     return n;
   }
@@ -1310,7 +1319,7 @@ class RushScene extends Phaser.Scene {
     const level = this.tips >= 40 ? 3 : this.tips >= 16 ? 2 : 1;
     const land = () => {
       this.jar.setTexture('jar-' + level);
-      Sfx.buzz('select');   // the tip coin drops into the jar
+      Sfx.tink(); Sfx.buzz('select');   // the tip coin drops into the jar
       if (!CALM) this.tweens.add({ targets: this.jar, scaleY: this.jar.scaleY * 0.9, duration: 80, yoyo: true });
     };
     if (CALM) return land();
@@ -1768,13 +1777,13 @@ class RushScene extends Phaser.Scene {
         if (c.making.t >= c.making.total) {
           c.ready = { id: this.nextId++, size: c.size, tops: [], cooked: 0 };
           c.making = null;
-          Sfx.plop(5);
+          Sfx.plop(5); Sfx.buzz('light');   // dough is rolled
         }
       }
     }
 
     // the drink machine fills its cups, and the breadstick oven bakes (neither ever spills or burns)
-    for (const q of this.cups) if (q.state === 'pour' && (q.t += dt) >= this.pourTime) { q.state = 'ready'; Sfx.ready(); }
+    for (const q of this.cups) if (q.state === 'pour' && (q.t += dt) >= this.pourTime) { q.state = 'ready'; Sfx.ready(); Sfx.buzz('light'); }
     const SB = this.stick.baking;
     if (SB && (SB.t += dt) >= SB.total) { this.stick.baking = null; this.stick.ready = this.nPlates; Sfx.ready(); Sfx.buzz('light'); }
 
@@ -1808,7 +1817,7 @@ class RushScene extends Phaser.Scene {
       }
       if (worst >= 0) {
         o.beepT -= dt;
-        if (o.beepT <= 0) { Sfx.beep(worst > 0.5); o.beepT = 0.55 - worst * 0.35; }
+        if (o.beepT <= 0) { Sfx.beep(worst > 0.5); if (worst > 0.5) Sfx.buzz('light'); o.beepT = 0.55 - worst * 0.35; }
       }
     }
 
