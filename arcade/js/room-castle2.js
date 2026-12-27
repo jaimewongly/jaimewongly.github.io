@@ -338,7 +338,7 @@
     s += `<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})"><g${anim(live, "rm-tailtip")}><path d="M-3,0 C2,-10 12,-12 20,0 C12,12 2,10 -3,0Z" fill="${col.dark}" ${S(2.2)}/></g></g>`;
     const tail = `<g${anim(live, "rm-tailcurl")} style="transform-origin:118px -30px">${s}</g>`;
     const foot = paw(100, 2, col, 22, 12);
-    const head = `<g data-say="dragon"><g${anim(live, "rm-nod")} style="transform-origin:-102px 20px"><g transform="translate(-98 -34) rotate(-6) scale(1.26)">${babyHead(col, live, MOOD)}</g></g></g>`;
+    const head = `<g data-say="dragon"><g${anim(live, "rm-nod")} style="transform-origin:-102px 20px"><g transform="translate(-102 -40) rotate(-6)">${babyHead(col, live, MOOD)}</g></g></g>`;
     return tail + foot + paw(-138, 14, col, 18, 11) + paw(-70, 16, col, 18, 11) + head;
   }
 
@@ -958,8 +958,7 @@
   }
 
   const plushSvg = (api, id) => api.plush(id).replace(/^<svg[^>]*>|<\/svg>$/g, "");
-  // (picky run1: the Baby read as an adult) the Baby is drawn smaller than the rest, with a bigger head (babyFront)
-  const KSCALE = { classic: 1.12, long: 1.08, baby: .82, wyvern: 1.1, feathered: 1.06 }, OX = { classic: 226, long: 208, baby: 200, wyvern: 214, feathered: 204 };
+  const KSCALE = { classic: 1.12, long: 1.08, baby: 1.06, wyvern: 1.1, feathered: 1.06 }, OX = { classic: 226, long: 208, baby: 200, wyvern: 214, feathered: 204 };
   const PLUSH_AT = { classic: [262, 0], long: [226, 4], baby: [246, 4], wyvern: [148, 4], feathered: [228, 4] };
 
   function draw(api) {
@@ -1073,9 +1072,8 @@
   function sweetDreams(host) {
     const el = host.el, api = host.api, reduced = host.reduced, snd = host.sound;
     const kind = host.pick("kind").id, col = host.pick("colour"), bl = host.pick("blanket"), wl = host.pick("wall");
-    // (picky run1) the close-up follows the room's picks: the pile's height, the treasure, the plushie buddy; a Baby
-    // gets a smaller back, wing, paws and tail under the same big head
-    const pileId = host.pick("pile").id, PD = pileId === "grand" ? -14 : pileId === "little" ? 10 : 0, baby = kind === "baby";
+    // (picky run1) the close-up follows the room's picks: the pile's height, the treasure, the plushie buddy
+    const pileId = host.pick("pile").id, PD = pileId === "grand" ? -14 : pileId === "little" ? 10 : 0;
     let mood = host.pick("mood").id === "happy" ? 1 : 0, strokes = 0, dreamAt = Math.floor(Math.random() * DREAMS.length), humming = false;
     const timers = [], later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
     const headFn = kind === "long" ? longHead : kind === "baby" ? babyHead : kind === "wyvern" ? wyvernHead : kind === "feathered" ? featheredHead : classicHead;
@@ -1110,7 +1108,6 @@
     function hump() {
       const d = "M120,330 C110,210 200,140 300,140 C380,140 430,220 420,330Z";
       let s = `<defs>${scalePattern(pat, col, 30, 18)}<clipPath id="${pat}c"><path d="${d}"/></clipPath></defs>`;
-      const end = (t) => (baby ? `<g transform="translate(296 330) scale(.78) translate(-296 -330)">${t}</g>` : t);
       if (kind === "long" || kind === "feathered") for (let i = 0; i < 7; i++) { const a = Math.PI * (1.1 + i * .13), nx = Math.cos(a), ny = Math.sin(a); s += plate(300 + nx * 118, 300 + ny * 158, nx, ny, 26, 24, col.mane, 2.2); }
       else for (let i = 0; i < 6; i++) { const a = Math.PI * (1.12 + i * .14), nx = Math.cos(a), ny = Math.sin(a); s += plate(300 + nx * 118, 300 + ny * 158, nx, ny, 26, 20, col.dark, 2.2); }
       // refined: a flat shade on the lower side, the belly in its own tone with plate lines, a wing folded close
@@ -1128,7 +1125,7 @@
       }
       if (kind === "classic" || kind === "wyvern") s += `<g transform="translate(262 262) scale(1.05)">${batWing(col, [-40, -40], [6, -90], [[6, -90], [62, -74], [90, -50], [100, -24], [94, -4]])}</g>`;
       if (kind === "baby") s += `<g transform="translate(270 256) scale(1)">${batWing(col, [-30, -30], [0, -64], [[0, -64], [40, -50], [58, -28], [54, -8]])}</g>`;
-      return end(s);
+      return s;
     }
     function coins() {
       // (Jaime: the room's picks show the same way here) the room's hoard: its coins, and three of its own pieces
@@ -1159,13 +1156,9 @@
       const tip = kind === "long" ? `<path d="M-4,-4 C8,-26 26,-24 36,-10 C28,-14 22,-10 24,-4 C34,-4 42,4 40,14 C32,6 22,6 18,10 C22,18 18,26 10,28 C10,18 2,10 -4,6Z" fill="${col.mane}" ${S(2.2)}/>`
         : kind === "feathered" ? [-46, -24, -2, 20, 42].map((a, i) => feather(0, 0, a, i % 2 ? 46 : 56, i % 2 ? col.mane : col.mem, col.dark)).join("")
         : `<path d="M-3,0 C5,-3 9,-10 7,-17 C17,-12 25,-6 31,0 C25,6 17,12 7,17 C9,10 5,3 -3,0Z" fill="${col.dark}" ${S(2.2)}/><path d="M4,0 H22" stroke="${col.mem}" stroke-width="1.6" stroke-linecap="round"/>`;
-      if (baby) return `<g transform="translate(330 384) scale(.74) translate(-330 -384)">${tailArt(t, e, ang, tip)}</g>`;
-      return tailArt(t, e, ang, tip);
-    }
-    function tailArt(t, e, ang, tip) {
       return `<g id="ca-tail" style="transform-origin:352px 318px"><path d="${t.d}" fill="${col.body}" ${S(2.6)}/>${tubeBelly(t, col, .1, .95)}<g transform="translate(${f1(e[0])} ${f1(e[1])}) rotate(${f1(ang)})">${tip}</g></g>`;
     }
-    function paws() { if (kind === "feathered") return ""; const k = baby ? 1.2 : 1.6; return `<g transform="translate(${baby ? 118 : 110} 318) scale(${k})">${paw(0, 0, col)}</g><g transform="translate(${baby ? 218 : 226} 320) scale(${k})">${paw(0, 0, col)}</g>`; }
+    function paws() { if (kind === "feathered") return ""; return `<g transform="translate(110 318) scale(1.6)">${paw(0, 0, col)}</g><g transform="translate(226 320) scale(1.6)">${paw(0, 0, col)}</g>`; }
     // the room's plushie buddy, snuggled against the dragon's side
     function buddy() { return `<ellipse cx="300" cy="${330 + PD * .4}" rx="34" ry="5" fill="${SHADOW}" opacity=".22"/><svg x="254" y="${222 + PD * .4}" width="92" height="106" viewBox="-34 -50 268 306" overflow="visible">${plushSvg(api, host.pick("plush").id)}</svg>`; }
     // where its murmurs are said from: its snout, to the left, so a bubble never runs into the dream cloud
@@ -1356,7 +1349,7 @@
     classic: { q: 1, horns: "curved", fin: 1 },
     wyvern: { q: 1.08, horns: "swept", fin: 1.15, nose: true, spikes: true },
     long: { q: 1.1, horns: "antlers", fin: 0, whiskers: true, mane: true, beard: true },
-    baby: { q: .3, horns: "nubs", fin: .7, eye: 1.45, dome: 1.42 },
+    baby: { q: .72, horns: "nubs", fin: .85, eye: 1.15, dome: 1.12 },
     feathered: { q: 1.02, horns: "feathers", fin: 0, brows: true },
   };
   // Head-local: (0, 0) the middle of the skull; the nose tip near (-76, 0); the back of the skull near (44, -8).
