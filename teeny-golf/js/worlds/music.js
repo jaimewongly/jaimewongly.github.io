@@ -21,7 +21,7 @@
   // the record: a turning deck that carries the ball round
   const record = (x, y, r = 80, spin = 0.8) => ({ type: 'platform', kind: 'record', x, y, r, spin });
   // a metronome arm swinging from its pivot (pointing up the screen at rest)
-  const metro = (x, y, len = 96, o = {}) => ({ type: 'pendulum', kind: 'metronome', x, y, len, rod: 5, bob: 9, amp: o.amp || 0.75, base: o.base != null ? o.base : -PI / 2, period: o.period || 2.6, phase: o.phase || 0 });
+  const metro = (x, y, len = 96, o = {}) => ({ type: 'pendulum', kind: 'metronome', x, y, len, rod: 5, bob: 9, amp: o.amp || 0.75, base: o.base != null ? o.base : -PI / 2, period: o.period || 2.6, phase: o.phase || 0, e: o.e, bobE: o.bobE });
   const drum = (x, y) => ({ x, y, r: 17, kind: 'drum', feel: 'bouncy' });
   const rug = (x, y, s = 1) => ({ k: 'rug', x, y, s });
 
@@ -228,13 +228,15 @@
         bumpers: [drum(270, 470), drum(90, 250)],
         decor: { arms: [{ x: 282, y: 216, s: 0.8, rot: 0.3 }] } },
 
-      { name: 'Grand Finale', par: 5, tee: [110, 544], cup: [180, 90],
+      // The metronome guards only the right of the gap, slowly, and knocks softly: there's always a clear lane by the
+      // wall's end (Jaime took 21 strokes when its long arm swept the whole gap and bounced the ball far back, 2026-12-26)
+      { name: 'Grand Finale', par: 4, tee: [110, 544], cup: [180, 90],
         tip: 'The whole band! Keys, a bar, the metronome and the record.',
         course: rect(56, 50, 304, 580),
         tiles: keys(66, 440, 12),
-        blocks: [rect(56, 330, 226, 346)],
+        blocks: [rect(56, 330, 204, 346)],
         boosts: [bar(270, 410, -PI / 2, { c: 2, note: 6 })],
-        movers: [metro(302, 338, 66, { base: PI, amp: 0.42, period: 3 }), record(150, 220, 64, 0.9)],
+        movers: [metro(302, 338, 40, { base: PI, amp: 0.42, period: 4, e: 0.25, bobE: 0.35 }), record(150, 220, 64, 0.9)],
         bumpers: [drum(260, 250), drum(270, 130), drum(90, 120)],
         decor: { rugs: [rug(236, 546, 0.85)], props: [{ k: 'stand', x: 332, y: 470, s: 0.85 }] } },   // the rug sits clear of the keys (golf audit: it hid under them)
     ],

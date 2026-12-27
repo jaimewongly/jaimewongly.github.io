@@ -216,8 +216,9 @@ window.TG_PHYS = (() => {
         } else if (m.type === 'pendulum') {
           const p = pendAt(m, t);
           const [qx, qy] = segClosest(b.x, b.y, m.x, m.y, p.bx, p.by);
-          hitMoving(b, qx, qy, PH.R + m.rod, -p.w * (qy - m.y), p.w * (qx - m.x), PH.MOVER_E, ev, 'hand');
-          hitMoving(b, p.bx, p.by, PH.R + m.bob, -p.w * (p.by - m.y), p.w * (p.bx - m.x), PH.BUMP_E, ev, 'bob');
+          // a pendulum may be gentler than the default (e: the arm's bounce, bobE: the weight's), e.g. the music room's metronome
+          hitMoving(b, qx, qy, PH.R + m.rod, -p.w * (qy - m.y), p.w * (qx - m.x), m.e != null ? m.e : PH.MOVER_E, ev, 'hand');
+          hitMoving(b, p.bx, p.by, PH.R + m.bob, -p.w * (p.by - m.y), p.w * (p.bx - m.x), m.bobE != null ? m.bobE : PH.BUMP_E, ev, 'bob');
         } else if (m.type === 'shuttle') {
           const p = shuttleAt(m, t), [qx, qy] = segClosest(b.x, b.y, p.x0, p.y0, p.x1, p.y1);
           hitMoving(b, qx, qy, PH.R + m.r, p.vx, p.vy, m.e != null ? m.e : PH.MOVER_E, ev, m.kind || 'shuttle');
