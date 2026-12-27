@@ -22,29 +22,44 @@
  * Sets window.MUSEUM_DINO. */
 (function () {
   "use strict";
-  const W = 390, H = 1640;
-  const SEC = [{ id: "dinos", name: "Dinosaurs", y: 0 }, { id: "brachio", name: "Brachiosaurus", y: 476 }, { id: "amber", name: "Amber", y: 936 }, { id: "gems", name: "Fossils & Gems", y: 1210 }];
-  // where each skeleton stands: [x, width, feet y (its plinth's top), plinth x0, x1]
+  // The Brachiosaurus (2026-12-27, Jaime: "his neck should be a dramatic scroll"): his neck rises up through a tall arched
+  // window for about two phone screens, from his body at the bottom of his section to his head at the top. NECK is how
+  // much longer than the game's old short neck it is (FOSSIL_ART.skeleton's opts.neck); the head sits 40 units under
+  // the window's arch top, and everything after his section moves down by SH.
+  const NECK = 1000, BK = 372 / 240;
+  // where each skeleton's toes reach in its drawing (so its feet stand right on the plinth: Jaime, "their feet float")
+  const TOE = { trex: 127, trike: 124, ankylo: 126.9, brachio: 126, stego: 125, para: 125 };
+  const WIN = [200, 384, 504];   // the tall window: inner x0, x1, arch top
+  const FB = Math.round(WIN[2] + 40 + (TOE.brachio + 4.2 + NECK) * BK);   // his plinth's top
+  const SH = FB - 760, BL = FB - 150;   // how far the rest moves down; where his own room (the full-width view) starts
+  const W = 390, H = 1640 + SH;
+  // the floor guide: where each section starts (y); the Brachiosaurus's chip goes to his feet (foot: the view's bottom)
+  const SEC = [{ id: "dinos", name: "Dinosaurs", y: 0 }, { id: "brachio", name: "Brachiosaurus", y: 476, foot: FB + 56 }, { id: "amber", name: "Amber", y: 936 + SH }, { id: "gems", name: "Fossils & Gems", y: 1210 + SH }];
+  // where each skeleton stands: [x, width, feet y (its plinth's top), plinth x0, x1]; the two after the Brachiosaurus are
+  // drawn inside a group moved down by SH (SPOTS has their real places)
   const SPOT = { trex: [50, 318, 288, 176, 366], trike: [18, 150, 436, 14, 186], ankylo: [215, 150, 436, 204, 376],
-    stego: [18, 150, 896, 14, 186], para: [208, 150, 896, 204, 376], brachio: [0, 372, 760, 40, 350] };
+    stego: [18, 150, 896, 14, 186], para: [208, 150, 896, 204, 376], brachio: [0, 372, FB, 40, 350] };
+  const SPOTS = {}; Object.keys(SPOT).forEach((k) => { SPOTS[k] = SPOT[k].slice(); if (k === "stego" || k === "para") SPOTS[k][2] += SH; });
+  const opt = (setId) => (setId === "brachio" ? { neck: NECK } : {});
+  const vbOf = (setId) => { const A = window.FOSSIL_ART; return A && A.skelBox ? A.skelBox(setId, opt(setId)) : [0, 0, 240, 130]; };
   const CASES = [["Fossils", ["ammonite", "trilobite", "fish", "wood"], 14, 376, 1252], ["Geodes", ["geode-amethyst", "geode-quartz", "geode-citrine", "geode-agate"], 14, 376, 1366],
     ["Gems", ["ammolite", "gold"], 96, 294, 1480]];
   const CASE_H = 100;
-  // the Brachiosaurus's window: inner arch x0, x1 and top; the floor of the level above
-  const BW = [222, 380, 494], B = 626;
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const pct = (v, of) => (100 * v / of).toFixed(3) + "%";
 
   // a skeleton as a nested picture: x, y its box's top left, w its width (the drawing is 240 x 130)
   // drops: pieces held back for the arrival animation (drawn as ghosts in the skeleton, plus a hidden solid copy each,
   // class md-drop, that js/museum.js drops into place one by one)
+  // y: the top of its box (feetTop); each stands on a flat contact shadow
   function skel(setId, ids, x, y, w, drops) {
-    const A = window.FOSSIL_ART; let s = "", d = "";
-    try { s = A ? A.skeleton(setId, ids) : ""; d = (drops || []).map((pid) => `<g class="md-drop" data-p="${pid}">${A.piece(pid)}</g>`).join(""); } catch (e) { s = ""; d = ""; }
-    const box = `x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(w * 130 / 240).toFixed(1)}"`;
-    return `<g class="md-sk" data-set="${setId}">${s.replace(/^<svg /, `<svg ${box} `)}${d ? `<svg ${box} viewBox="0 0 240 130" overflow="visible">${d}</svg>` : ""}</g>`;
+    const A = window.FOSSIL_ART, vb = vbOf(setId); let s = "", d = "";
+    try { s = A ? A.skeleton(setId, ids, Object.assign({ ground: false }, opt(setId))) : ""; d = (drops || []).map((pid) => `<g class="md-drop" data-p="${pid}">${A.piece(pid, false, opt(setId))}</g>`).join(""); } catch (e) { s = ""; d = ""; }
+    const k = w / 240, box = `x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(vb[3] * k).toFixed(1)}"`, feet = y + (TOE[setId] - vb[1]) * k;
+    const shadow = `<ellipse cx="${(x + (setId === "ankylo" ? 104 : 116) * k).toFixed(1)}" cy="${(feet - .6).toFixed(1)}" rx="${((setId === "ankylo" ? 70 : 74) * k).toFixed(1)}" ry="${(2.6 * Math.max(1, k * .8)).toFixed(1)}" fill="#3a2a1a" opacity=".3"/>`;
+    return `${shadow}<g class="md-sk" data-set="${setId}">${s.replace(/^<svg /, `<svg ${box} `)}${d ? `<svg ${box} viewBox="${vb.join(" ")}" overflow="visible">${d}</svg>` : ""}</g>`;
   }
-  const feetTop = (set) => { const [, w, feet] = SPOT[set]; return feet - 133 * w / 240; };   // the toes stand on the plinth, clear of its plate
+  const feetTop = (set) => { const [, w, feet] = SPOT[set]; return feet + .6 - (TOE[set] - vbOf(set)[1]) * w / 240; };   // the toes touch the plinth's top
   // a linen alcove with a faded badlands view behind a dinosaur
   function alcove(x0, x1, y0, y1, hoods) {
     const GL = window.MUSEUM_GLOW, id = GL.uid("al"), d = `M${x0},${y1} V${y0 + 8} Q${x0},${y0} ${x0 + 8},${y0} H${x1 - 8} Q${x1},${y0} ${x1},${y0 + 8} V${y1} Z`;
@@ -71,11 +86,14 @@
       far: [[14, 188], [60, 188], [68, 174], [150, 174], [158, 184], [222, 186], [232, 170], [318, 170], [326, 180], [376, 180]], mound: false,
       hoodoos: [[.035, 62, 8], [.94, 22, 6]], cracks: [[.12, .6], [.42, .78], [.72, .5]], pebbles: [], sage: [[.3, .55, 1.1], [.62, .4, .9], [.06, .88, .9]] });
   }
-  // the Brachiosaurus's view: badlands through the window and across its own level
+  // the Brachiosaurus's view: open sky up the tall window (a few clouds, the sun near the top), the badlands across
+  // the bottom behind his body
   function brachioView() {
-    const GL = window.MUSEUM_GLOW;
-    return GL.badlands2(0, BW[2], W, 766 - BW[2], { ground: 712, sunX: .86, sunY: .08, clouds: [[.62, .1, .7, 1], [.08, .55, .7, 2]],
-      far: [[-4, 676], [60, 676], [70, 664], [170, 664], [180, 672], [262, 672], [272, 650], [340, 650], [348, 662], [394, 662]], bh: 9, mound: false,
+    const GL = window.MUSEUM_GLOW, top = WIN[2], g0 = FB - 300;
+    let v = `<rect x="0" y="${top}" width="${W}" height="${g0 - top + 20}" fill="#cfe3e6"/><circle cx="352" cy="${top + 190}" r="20" fill="#ffe08a"/>`;
+    for (let y = top + 140, i = 0; y < g0 - 60; y += 190, i++) v += GL.cloud(i % 2 ? 330 : 250, y, i % 3 ? .9 : 1.15, i % 3);
+    return v + GL.badlands2(0, g0, W, FB + 6 - g0, { ground: FB - 48, sun: false, clouds: [[.62, .12, .7, 1]],
+      far: [[-4, FB - 84], [60, FB - 84], [70, FB - 96], [170, FB - 96], [180, FB - 88], [262, FB - 88], [272, FB - 110], [340, FB - 110], [348, FB - 98], [394, FB - 98]], bh: 9, mound: false,
       hoodoos: [[.04, 50, 7], [.95, 46, 7]], cracks: [[.3, .5], [.7, .6]], pebbles: [], sage: [[.18, .5, .9], [.8, .55, .8]] });
   }
 
@@ -104,23 +122,26 @@
     s += plinth("trike") + skel("trike", ids("trike"), SPOT.trike[0], feetTop("trike"), SPOT.trike[1], drops("trike")) + plinth("ankylo") + skel("ankylo", ids("ankylo"), SPOT.ankylo[0], feetTop("ankylo"), SPOT.ankylo[1], drops("ankylo"));
     s += GL.wainscot(474, 488);
 
-    // ---- 3. the Brachiosaurus: two levels tall; its neck rises through the arched window into the level above ----
-    const [wx0, wx1, wy] = BW, wr = (wx1 - wx0) / 2;
-    s += GL.banner(12, 498, 22, 104);
-    s += `<path d="${GL.archD(wx0 - 8, wx1 + 8, wy - 8, B)}" fill="${STONE}" ${S(2.5)}/>`;
-    s += `<clipPath id="mdBr"><path d="${GL.archD(wx0, wx1, wy, B + 2)}"/><rect x="0" y="${B}" width="${W}" height="${766 - B}"/></clipPath>
-      <g clip-path="url(#mdBr)">${brachioView()}<rect x="0" y="${B}" width="${W}" height="${766 - B}" fill="#fffaf0" opacity=".12"/></g>`;
-    s += `<path d="M${wx0},${B} V${wy + wr} A${wr},${wr} 0 0 1 ${wx1},${wy + wr} V${B}" fill="none" ${S(2.6)}/>`;
-    // the floor of the level above stops at the window: a walnut rail either side
-    s += `<rect x="-2" y="${B - 5}" width="${wx0 + 4}" height="10" rx="2" fill="${WOOD}" ${S(2.2)}/><rect x="${wx1 - 4}" y="${B - 5}" width="${W - wx1 + 6}" height="10" rx="2" fill="${WOOD}" ${S(2.2)}/>`;
-    s += GL.parquet(0, 766, W, 30) + plinth("brachio");
+    // ---- 3. the Brachiosaurus: his own tall section; the neck rises up through a tall arched window ----
+    // Draw order: the wall, the window's stone frame, the view through it and his room, then his plinth and him, all
+    // clipped to the window and his room, so no wall woodwork ever crosses his bones (Jaime).
+    const [wx0, wx1, wy] = WIN;
+    [498, 880, 1260, 1640].forEach((by) => { if (by + 110 < BL - 20) s += GL.banner(14, by, 22, 104); });
+    s += `<path d="${GL.archD(wx0 - 8, wx1 + 8, wy - 8, BL)}" fill="${STONE}" ${S(2.5)}/>`;
+    s += `<clipPath id="mdBr"><path d="${GL.archD(wx0, wx1, wy, BL + 2)}"/><rect x="0" y="${BL}" width="${W}" height="${FB + 6 - BL}"/></clipPath>
+      <g clip-path="url(#mdBr)">${brachioView()}<rect x="0" y="${BL}" width="${W}" height="${FB + 6 - BL}" fill="#fffaf0" opacity=".12"/></g>`;
+    s += `<path d="${GL.archD(wx0, wx1, wy, BL)}" fill="none" ${S(2.6)}/><path d="M-2,${BL} H${wx0 - 8} M${wx1 + 8},${BL} H${W + 2}" ${S(2.6)}/>`;
+    s += GL.parquet(0, FB + 6, W, 30) + plinth("brachio");
     s += `<g clip-path="url(#mdBr)">${skel("brachio", ids("brachio"), SPOT.brachio[0], feetTop("brachio"), SPOT.brachio[1], drops("brachio"))}</g>`;
-    // the wall card beside the window
-    s += `<rect x="44" y="504" width="150" height="80" rx="10" fill="${INK}"/><rect x="44" y="500" width="150" height="80" rx="10" fill="${CREAM}" ${S(2)}/>
-      ${T(119, 520, "The Brachiosaurus", 11)}${T(119, 537, "so tall, its neck pokes", 9.5, { w: 800, fill: SOFT })}${T(119, 550, "up into this room;", 9.5, { w: 800, fill: SOFT })}
-      ${T(119, 563, "then two more, the amber", 9.5, { w: 800, fill: SOFT })}${T(119, 576, "beetle and the gems", 9.5, { w: 800, fill: SOFT })}`;
-    s += GL.wainscot(796, 810);
+    // his wall card, up by his head
+    const cy0 = wy + 40;
+    s += `<rect x="30" y="${cy0 + 4}" width="152" height="80" rx="10" fill="${INK}"/><rect x="30" y="${cy0}" width="152" height="80" rx="10" fill="${CREAM}" ${S(2)}/>
+      ${T(106, cy0 + 20, "The Brachiosaurus", 11)}${T(106, cy0 + 37, "the tallest in the hall:", 9.5, { w: 800, fill: SOFT })}${T(106, cy0 + 50, "his neck alone is nearly", 9.5, { w: 800, fill: SOFT })}
+      ${T(106, cy0 + 63, "as long as a school bus", 9.5, { w: 800, fill: SOFT })}`;
+    s += GL.wainscot(FB + 36, FB + 50);
 
+    // the rest of the hall, moved down by SH
+    s += `<g transform="translate(0 ${SH})">`;
     // ---- 4. two more dinosaurs ----
     s += alcove(10, 190, 812, 906, [[.08, 34, 6]]) + alcove(200, 380, 812, 906, [[.9, 30, 5]]) + GL.parquet(0, 904, W, 30);
     s += plinth("stego") + skel("stego", ids("stego"), SPOT.stego[0], feetTop("stego"), SPOT.stego[1], drops("stego")) + plinth("para") + skel("para", ids("para"), SPOT.para[0], feetTop("para"), SPOT.para[1], drops("para"));
@@ -146,30 +167,32 @@
     const wallItems = (o.list || []).filter((it) => it.group === "fossil" && it.id !== "amber");
     s += GL.plate(195, 1226, 230, `FOSSILS &amp; GEMS · ${wallItems.filter((x) => x.found).length} of ${wallItems.length}`, 10);
     CASES.forEach(([name, , x0, x1, y]) => { s += glassCase(name, x0, x1, y); });
-    s += GL.dado(1590, H);
+    s += GL.dado(1590, 1640) + `</g>`;
 
     // ---- the buttons over it ----
     const index = {}; (o.list || []).forEach((it, i) => { index[it.id] = i; });
     let over = "";
     // a skeleton: its plinth and the skeleton above it
-    Object.keys(SPOT).forEach((id) => { const st = sets[id]; if (!st) return; const [x, w, feet, p0, p1] = SPOT[id], top = feetTop(id) + (id === "brachio" ? 30 : 0);
-      const x0 = Math.max(p0 - 4, x), x1 = Math.min(W, Math.max(p1 + 4, x + w));
-      over += `<button type="button" class="mu-dino" data-dino="${id}" aria-label="${esc(`${st.name}: ${st.got} of ${st.of} pieces found${st.complete ? ", complete" : ""}`)}" style="left:${pct(x0, W)};top:${pct(top, H)};width:${pct(x1 - x0, W)};height:${pct(feet + 24 - top, H)}"></button>`; });
+    // (the Brachiosaurus: his body and plinth, plus one over his head, up at the top of his window)
+    Object.keys(SPOT).forEach((id) => { const st = sets[id]; if (!st) return; const [x, w, feet, p0, p1] = SPOTS[id], d = feet - SPOT[id][2], top = id === "brachio" ? BL + 10 : feetTop(id) + d;
+      const x0 = Math.max(p0 - 4, x), x1 = Math.min(W, Math.max(p1 + 4, x + w)), label = esc(`${st.name}: ${st.got} of ${st.of} pieces found${st.complete ? ", complete" : ""}`);
+      over += `<button type="button" class="mu-dino" data-dino="${id}" aria-label="${label}" style="left:${pct(x0, W)};top:${pct(top, H)};width:${pct(x1 - x0, W)};height:${pct(feet + 24 - top, H)}"></button>`;
+      if (id === "brachio") over += `<button type="button" class="mu-dino" data-dino="brachio" tabindex="-1" aria-hidden="true" style="left:${pct(250, W)};top:${pct(wy + 20, H)};width:${pct(110, W)};height:${pct(90, H)}"></button>`; });
     // a find: its drawing over the scene; not found yet, a flat silhouette with a "?"
     const A = window.FOSSIL_ART;
     const find = (it, cx, bottom, maxW, maxH, cls) => { if (!it || !A) return ""; const b = A.box(it.id), k = Math.min(maxW / b[2], maxH / b[3]), w = b[2] * k, h = b[3] * k;
       let art = ""; try { art = A.find(it.id, { ghost: !it.found }); } catch (e) { art = ""; }
       return `<button type="button" class="mu-fd${it.found ? "" : " locked"}${cls ? " " + cls : ""}" data-i="${index[it.id]}" aria-label="${esc(it.found ? it.name : "Not found yet")}" style="left:${pct(cx - w / 2, W)};top:${pct(bottom - h, H)};width:${pct(w, W)};height:${pct(h, H)}">
         <span class="art">${art}</span>${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</button>`; };
-    over += find(amb, ax, 1058, 46, 46, "mu-amber");
+    over += find(amb, ax, 1058 + SH, 46, 46, "mu-amber");
     // the glass dome over the amber (a drawing of its own, so the amber under it stays a button)
-    over += `<svg class="mu-fg mu-dome" viewBox="${ax - 42} 980 84 100" aria-hidden="true" style="left:${pct(ax - 42, W)};top:${pct(980, H)};width:${pct(84, W)}">${dome}</svg>`;
-    over += `<button type="button" class="mu-cousins" data-room="bugzoo" style="left:${pct(222, W)};top:${pct(1046, H)};width:${pct(154, W)}"><span>Its cousins live in the Bug Zoo</span><b aria-hidden="true">›</b></button>`;
+    over += `<svg class="mu-fg mu-dome" viewBox="${ax - 42} 980 84 100" aria-hidden="true" style="left:${pct(ax - 42, W)};top:${pct(980 + SH, H)};width:${pct(84, W)}">${dome}</svg>`;
+    over += `<button type="button" class="mu-cousins" data-room="bugzoo" style="left:${pct(222, W)};top:${pct(1046 + SH, H)};width:${pct(154, W)}"><span>Its cousins live in the Bug Zoo</span><b aria-hidden="true">›</b></button>`;
     CASES.forEach(([, list, x0, x1, y]) => { const n = list.length, inner = x1 - x0 - 14, slot = inner / n;
-      list.forEach((id, j) => { over += find((o.list || []).find((it) => it.id === id), x0 + 7 + slot * (j + .5), y + CASE_H - 18, Math.min(58, slot - 18), 48); }); });
+      list.forEach((id, j) => { over += find((o.list || []).find((it) => it.id === id), x0 + 7 + slot * (j + .5), y + SH + CASE_H - 18, Math.min(58, slot - 18), 48); }); });
     return { svg: `<svg class="mu-bg" viewBox="0 0 ${W} ${H}" font-family='${GL.FONT}' aria-hidden="true">${s}</svg>`.replace(/(\d\.\d)00/g, "$1"), over, H, W, sections: SEC };
   }
   // the T. rex arch's empty sky, where the welcome sits when nothing is dug up yet (scene units)
   const WELCOME = { x: 64, y: 28, w: 262, h: 86 };
-  window.MUSEUM_DINO = { room, trexView, brachioView, SEC, SPOT, W, H, WELCOME };
+  window.MUSEUM_DINO = { room, trexView, brachioView, SEC, SPOT: SPOTS, W, H, WELCOME, NECK };
 })();

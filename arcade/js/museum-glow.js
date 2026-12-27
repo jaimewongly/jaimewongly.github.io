@@ -114,8 +114,8 @@ function shineLens(k) {
   return `<path d="M${x0},${y0} Q${r1(cx - nx)},${r1(cy - ny)} ${x1},${y1} Q${r1(cx + nx)},${r1(cy + ny)} ${x0},${y0} Z" fill="#ffffff"/>${dot ? `<circle cx="${dot[0]}" cy="${dot[1]}" r="${dot[2]}" fill="#ffffff"/>` : ""}`;
 }
 // where the sparkles twinkle: always in the open air around a figure, never on its outline or face
-const SPARK = { fish: [[-19, -36, .8], [26, -38, .7], [22, -4, .7]], cupcake: [[-20, -36, .8], [16, -40, .7], [24, -10, .7]],
-  beetle: [[-20, -36, .7], [21, -37, .7], [-19, -4, .6]], skull: [[-22, -32, .7], [24, -34, .75], [31, -14, .6]] };
+const SPARK = { fish: [[-19, -36, .8], [26, -38, .7], [-25, -12, .7]], cupcake: [[-24, -40, .8], [16, -40, .7], [24, -10, .7]],
+  beetle: [[-20, -36, .7], [21, -37, .7], [24, -8, .6]], skull: [[-22, -32, .7], [24, -34, .75], [31, -14, .6]] };
 // the gold beetle's and fish's faces, drawn again over the brass (the filter washes the fine lines out); the same
 // faces as their wood carvings, in a dark brass
 const GOLD_FACE = { fish: `<circle cx="-9" cy="-22.5" r="1.7" fill="#6e4a24"/><path d="M-12.4,-17.4 Q-10.6,-15.6 -8.8,-17.2" fill="none" stroke="#6e4a24" stroke-width="1.3" stroke-linecap="round"/>`,
@@ -135,7 +135,7 @@ const CARVE = {
 // wrapper with carved ridges, a three-tier swirl of frosting with a carved groove on each tier, a cherry, and a face
 // carved into the wrapper. Feet at 0,0, about 42 tall; flat walnut tones, the house outline, light from the left.
 function woodCupcake(gold) {   // gold: the same carving in paler tones, for the brass filter
-  const [L1, M, D, DK] = gold ? ["#fff4d8", "#efd49e", "#d6b072", "#6e4428"] : ["#e2b27a", "#c48e58", "#a06a3c", "#6e4428"];
+  const [L1, M, D, DK] = gold ? ["#fff4d8", "#efd49e", "#a8743c", "#6e4428"] : ["#e2b27a", "#c48e58", "#a06a3c", "#6e4428"];
   const tier = (x0, x1, y0, y1, col) => `<path d="M${x0},${y1} C${x0 - 2},${y1 - (y1 - y0) * .9} ${x0 + 3},${y0} ${(x0 + x1) / 2},${y0} C${x1 - 3},${y0} ${x1 + 2},${y1 - (y1 - y0) * .9} ${x1},${y1} C${x1 - 6},${y1 + 2.4} ${x0 + 6},${y1 + 2.4} ${x0},${y1} Z" fill="${col}" ${S(1.8)}/>`;
   const groove = (x0, x1, y) => `<path d="M${x0},${y} C${x0 + (x1 - x0) * .3},${y + 2.6} ${x0 + (x1 - x0) * .7},${y + 2.6} ${x1},${y - .6}" fill="none" stroke="${D}" stroke-width="1.4" stroke-linecap="round"/>`;
   const wrap = "M-13,-17 L13,-17 L10,0 L-10,0 Z";
@@ -153,7 +153,7 @@ function woodCupcake(gold) {   // gold: the same carving in paler tones, for the
 // the wood fish, carved clean (Picky: the sticker's frilly fins went jagged in the grain): a round body leaping off a
 // carved wave, a three-lobed tail, one dorsal fin, scale grooves, and a carved eye and smile. Feet at 0,0.
 function woodFish(gold) {   // gold: paler tones, so the brass filter reads as bright as the other gold statues
-  const [L1, M, D, DK] = gold ? ["#fff4d8", "#efd49e", "#d6b072", "#6e4428"] : ["#e2b27a", "#c48e58", "#a06a3c", "#6e4428"];
+  const [L1, M, D, DK] = gold ? ["#fff4d8", "#efd49e", "#a8743c", "#6e4428"] : ["#e2b27a", "#c48e58", "#a06a3c", "#6e4428"];
   return `<g>
     <path d="M-9,0 C-9,-5 -4,-8 0,-8 C4,-8 9,-5 9,0 Z" fill="${D}" ${S(1.8)}/><path d="M-5,-3 C-3,-5 1,-5.4 3,-4.4" fill="none" stroke="${L1}" stroke-width="1.3" stroke-linecap="round"/>
     <path d="M10,-22 C16,-30 22,-32 25,-30 C22,-26 21,-24 22,-22 C21,-20 22,-17 25,-13 C22,-11 16,-13 10,-19 Z" fill="${D}" ${S(1.8)}/>
@@ -173,8 +173,8 @@ function statue(x, y, figKey, fig, done, name, got, of, k = 1) {
   if (mine) fig = (figKey === "fish" ? woodFish : woodCupcake)(done);
   const cv = CARVE[figKey];
   // the carving's own little base, so it sits ON the plinth
-  const base = done ? `<path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="#c9a050" ${S(1.8)}/><path d="M-13,-3 C-8,-5 0,-5 4,-5" stroke="#f3dc9e" stroke-width="1.4" fill="none" stroke-linecap="round"/>`
-    : `<path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="#c48e58" ${S(1.8)}/><path d="M-17,0 C-10,2 10,2 17,0 V3 H-17 Z" fill="#a8743f"/><path d="M-12,-3 C-6,-5 2,-5 6,-5" stroke="#d8a874" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="none" ${S(1.8)}/>`;
+  const base = done ? `<path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="#c9a050" ${S(1.8)}/>`
+    : `<path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="#c48e58" ${S(1.8)}/><path d="M-17,0 C-10,2 10,2 17,0 V3 H-17 Z" fill="#a8743f"/><path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="none" ${S(1.8)}/>`;
   // gold: the same carved lines as the wood (in a darker brass), the brass facets, and crisp white shine
   const carve = own ? "" : done ? `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="80" height="70"><g filter="url(#muLight)">${fig}</g></mask><g mask="url(#${id})"><path d="${cv.lit}" fill="#f6e3a0" opacity="${mine ? .55 : 1}"/><path d="${cv.dark}" fill="#a8823a" opacity=".5"/></g>${shineLens(figKey)}
       ${SPARK[figKey].map(([sx, sy, r], i) => `<path class="mu-spark" style="animation-delay:${(-i * .9 - figKey.length * .37).toFixed(2)}s" transform="translate(${sx} ${sy}) scale(${(r * 1.7).toFixed(2)})" d="${SPARK_D}" fill="#ffffff" stroke="#9a7430" stroke-width=".45" stroke-linejoin="round"/>`).join("")}` : `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="80" height="70"><g filter="url(#muLight)">${fig}</g></mask>
@@ -408,7 +408,7 @@ const plate = (cx, y, w, t, fs = 8) => `<rect x="${cx - w / 2}" y="${y + 1.5}" w
 // the statues' filters (wood: small details such as faces closed over; gold: bright brass in four flat tones) and the
 // carving masks' white-out. Put once in any picture that draws a statue.
 const FILTERS = `<filter id="muLight" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="discrete" tableValues="0 0 1 1"/><feFuncG type="discrete" tableValues="0 0 1 1"/><feFuncB type="discrete" tableValues="0 0 1 1"/></feComponentTransfer></filter>
-<filter id="muGold" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix in="SourceGraphic" type="saturate" values="0" result="g0"/><feComponentTransfer in="g0" result="gold"><feFuncR type="discrete" tableValues=".659 .788 .91 .965"/><feFuncG type="discrete" tableValues=".51 .627 .753 .89"/><feFuncB type="discrete" tableValues=".227 .314 .376 .627"/></feComponentTransfer><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="fat"/><feFlood flood-color="#7a4e32"/><feComposite in2="fat" operator="in" result="edge"/><feMerge><feMergeNode in="edge"/><feMergeNode in="gold"/></feMerge></filter>
+<filter id="muGold" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix in="SourceGraphic" type="saturate" values="0" result="g0"/><feComponentTransfer in="g0" result="gold"><feFuncR type="discrete" tableValues=".5 .659 .788 .91 .965"/><feFuncG type="discrete" tableValues=".34 .51 .627 .753 .89"/><feFuncB type="discrete" tableValues=".15 .227 .314 .376 .627"/></feComponentTransfer><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="fat"/><feFlood flood-color="#7a4e32"/><feComposite in2="fat" operator="in" result="edge"/><feMerge><feMergeNode in="edge"/><feMergeNode in="gold"/></feMerge></filter>
 <filter id="muWood" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceGraphic" operator="dilate" radius="1.6" result="d1"/><feMorphology in="d1" operator="erode" radius="1.6" result="c1"/><feComposite in="c1" in2="SourceAlpha" operator="in" result="c2"/><feColorMatrix in="c2" type="saturate" values="0" result="g0"/><feComponentTransfer in="g0" result="wood"><feFuncR type="discrete" tableValues=".455 .541 .769 .847"/><feFuncG type="discrete" tableValues=".282 .353 .557 .659"/><feFuncB type="discrete" tableValues=".176 .227 .345 .455"/></feComponentTransfer><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="fat"/><feFlood flood-color="#7a4e32"/><feComposite in2="fat" operator="in" result="edge"/><feMerge><feMergeNode in="edge"/><feMergeNode in="wood"/></feMerge></filter><filter id="muWoodKeep" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix in="SourceGraphic" type="saturate" values="0" result="g0"/><feComponentTransfer in="g0" result="wood"><feFuncR type="discrete" tableValues=".455 .541 .769 .847"/><feFuncG type="discrete" tableValues=".282 .353 .557 .659"/><feFuncB type="discrete" tableValues=".176 .227 .345 .455"/></feComponentTransfer><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="fat"/><feFlood flood-color="#7a4e32"/><feComposite in2="fat" operator="in" result="edge"/><feMerge><feMergeNode in="edge"/><feMergeNode in="wood"/></feMerge></filter>`;
 
 window.MUSEUM_GLOW = { INK, SOFT, CREAM, PAPER, YEL, WOOD, WOOD2, BRASS, BRASS2, GOLD, MARBLE, WALL, STONE, FONT, S, T, G, L2, r1, uid, archD, smooth,

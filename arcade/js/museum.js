@@ -309,12 +309,16 @@
     const nextSet = () => {
       if (i >= order.length) { stopDrop(); return; }
       const st = order[i++], mine = st.pieces.filter((p) => queue.indexOf(p.id) >= 0).map((p) => p.id);
-      const btn = sc.querySelector(`[data-dino="${st.id}"]`);
-      if (btn) { const b = btn.getBoundingClientRect(), bar = $("mu-chips").getBoundingClientRect().bottom, room = innerHeight - bar;
-        window.scrollTo({ top: Math.max(0, scrollY + b.top - bar - Math.max(8, (room - b.height) / 2)), behavior: still ? "auto" : "smooth" }); }
+      // bring each new bone into view before it drops (the Brachiosaurus's neck and head are far above his body)
+      const look = (el, smooth) => { if (!el) return 0; const b = el.getBoundingClientRect(), bar = $("mu-chips").getBoundingClientRect().bottom, room = innerHeight - bar;
+        if (b.top >= bar && b.bottom <= innerHeight && b.height < room) return 0;
+        window.scrollTo({ top: Math.max(0, scrollY + b.top - bar - Math.max(40, (room - Math.min(b.height, room - 40)) / 2)), behavior: smooth ? "smooth" : "auto" }); return 1; };
+      look(sc.querySelector(`[data-dino="${st.id}"]`), !still);
       let at = still ? 300 : 750, got = st.got - mine.length;
       mine.forEach((pid) => {
-        T(() => { const g = sc.querySelector(`.md-drop[data-p="${pid}"]`); if (!g) return; g.classList.add("go");
+        const g0 = () => sc.querySelector(`.md-drop[data-p="${pid}"]`);
+        if (st.id === "brachio") { T(() => look(g0(), !still), at - (still ? 100 : 500)); at += still ? 0 : 300; }
+        T(() => { const g = g0(); if (!g) return; g.classList.add("go");
           T(() => { blip("clack", true, true); buzz("light"); twinkle(g, 1); plateCount(sc, st, ++got); }, still ? 120 : 430); }, at);
         at += still ? 420 : 640;
       });
@@ -389,7 +393,7 @@
   function dinoJump(i) {
     if (!dino || !dino.sections[i]) return;
     const b = $("mu-scene").getBoundingClientRect(), k = b.width / MD.W, bar = $("mu-chips").getBoundingClientRect().bottom;
-    const y = i ? b.top + window.scrollY + dino.sections[i].y * k - bar + 2 : 0;
+    const q = dino.sections[i], y = !i ? 0 : q.foot ? b.top + window.scrollY + q.foot * k - innerHeight : b.top + window.scrollY + q.y * k - bar + 2;   // foot: the Brachiosaurus's chip lands at his feet
     window.scrollTo({ top: Math.max(0, y), behavior: calm() ? "auto" : "smooth" });
   }
 

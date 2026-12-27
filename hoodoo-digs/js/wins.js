@@ -29,14 +29,16 @@ window.WINS = (() => {
     host.innerHTML = "";
     const root = document.createElement("div"); root.className = "ws"; host.appendChild(root);
     root.innerHTML = A.badlands(W, H);
-    const sw = Math.min(W * 0.92, 620), sh = sw * 130 / 240, sx = (W - sw) / 2, sy = H * 0.62 - sh * 0.93;
+    // the skeleton's own box (the long-necked Brachiosaurus is taller than it is long): scaled to fit the screen
+    const VB = A.skelBox ? A.skelBox(set.id) : [0, 0, 240, 130];
+    const sw = Math.min(W * 0.92, 620, H * 0.56 * VB[2] / VB[3]), sh = sw * VB[3] / VB[2], sx = (W - sw) / 2, sy = H * 0.62 - sh * (121 - VB[1]) / VB[3];
     const stage = document.createElement("div"); stage.className = "ws-skel";
     stage.style.cssText = `left:${sx}px;top:${sy}px;width:${sw}px;height:${sh}px`;
-    stage.innerHTML = `<svg class="ws-ghost" viewBox="0 0 240 130" overflow="visible">${pieces.map((id) => A.piece(id, true)).join("")}</svg>`;
+    stage.innerHTML = `<svg class="ws-ghost" viewBox="${VB.join(" ")}" overflow="visible">${pieces.map((id) => A.piece(id, true)).join("")}</svg>`;
     root.appendChild(stage);
     const layers = pieces.map((id) => {
       const el = document.createElement("div"); el.className = "ws-piece";
-      el.innerHTML = `<svg viewBox="0 0 240 130" overflow="visible">${A.piece(id)}</svg>`;
+      el.innerHTML = `<svg viewBox="${VB.join(" ")}" overflow="visible">${A.piece(id)}</svg>`;
       stage.appendChild(el); return el;
     });
     const puffs = [];

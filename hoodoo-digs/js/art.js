@@ -284,19 +284,30 @@ window.FOSSIL_ART = (() => {
         legNear: (k) => leg(k, [78, 84], [82, 105], [77, 120], [88, 124], 10),
         foreFar: (k) => leg(k, [140, 54], [143, 90], [140, 118], [150, 123], 10.5, true),
         foreNear: (k) => leg(k, [132, 54], [134, 91], [131, 119], [141, 124], 10.5),
-        neck: (k) => neckRibs(k, [[140, 46], [150, 33], [160, 22], [172, 14]], 7, 13, 6.5) + chain(k, [[140, 46], [150, 33], [160, 22], [172, 14]], 7, 13, 6.5, 0.5),
-        skull: skullOf((k) => teeth(k, 182, 19.4, 202, 17.8, 2, -1) + shape(k, "M176 19L206 17.4C209 19.4 207 23 202 24L184 25C178 25 175 22 176 19Z") + shadeLine(k, "M181 22.6Q194 23.4 204 20.6", 1.8),
-          (k) => teeth(k, 182, 18.4, 206, 16.2, 2, 1) + shape(k, "M176 4C177 -6 190 -7 193 2C193 5 190 6 187 5Z") +
-            shape(k, "M168 14C168 6 176 2 184 3L204 7C211 9 212 15 207 17L186 20C176 21 168 20 168 14Z") +
-            shadeLine(k, "M172 16.6Q188 18.6 206 15", 2) + suture(k, "M174 7Q178 4.6 183 5M186 5Q187 10 185 15") +
-            socket(k, 179, 10, 3.4, 4) + hole(k, 185.4, -1.4, 2.6, 1.8, -10) + hole(k, 206.6, 11, 1.3, 1), 177, 19),
+        // the long neck (2026-12-27, Jaime: "aren't their necks super long?"): it rises steeply from the shoulders, NECK
+        // units higher than the old short one, with more vertebrae the longer it is; the skull rides on top
+        neck: (k) => { const X = NECK, pts = [[140, 46], [150, 30], [157, f(14 - X * 0.3)], [163, f(14 - X * 0.62)], [168, f(14 - X * 0.88)], [172, 14 - X]], n = 7 + Math.round(X / 15);
+          return neckRibs(k, pts, n, 13, 6.5) + chain(k, pts, n, 13, 6.5, 0.5); },
+        skull: (k) => `<g transform="translate(0 ${-NECK})">${BRACHIO_SKULL(k)}</g>`,
       },
-      pieces: { skull: { parts: ["skull"], box: [164, -10, 50, 38] }, neck: { parts: ["neck"], box: [132, 6, 46, 50] },
+      pieces: { skull: { parts: ["skull"], get box() { return [164, -10 - NECK, 50, 38]; } }, neck: { parts: ["neck"], get box() { return [132, 6 - NECK, 46, 50 + NECK]; } },
         body: { parts: ["spine", "ribs", "pelvis"], box: [64, 32, 86, 64] }, tail: { parts: ["tail"], box: [0, 62, 88, 48] },
         legs: { parts: ["legFar", "foreFar", "legNear", "foreNear"], box: [66, 50, 90, 78] } },
     },
   };
+  const BRACHIO_SKULL = skullOf((k) => teeth(k, 182, 19.4, 202, 17.8, 2, -1) + shape(k, "M176 19L206 17.4C209 19.4 207 23 202 24L184 25C178 25 175 22 176 19Z") + shadeLine(k, "M181 22.6Q194 23.4 204 20.6", 1.8),
+          (k) => teeth(k, 182, 18.4, 206, 16.2, 2, 1) + shape(k, "M176 4C177 -6 190 -7 193 2C193 5 190 6 187 5Z") +
+            shape(k, "M168 14C168 6 176 2 184 3L204 7C211 9 212 15 207 17L186 20C176 21 168 20 168 14Z") +
+            shadeLine(k, "M172 16.6Q188 18.6 206 15", 2) + suture(k, "M174 7Q178 4.6 183 5M186 5Q187 10 185 15") +
+            socket(k, 179, 10, 3.4, 4) + hole(k, 185.4, -1.4, 2.6, 1.8, -10) + hole(k, 206.6, 11, 1.3, 1), 177, 19);
   const SKEL_BOX = [0, 0, 240, 130];
+  // how much longer the Brachiosaurus's neck is than the old short one: the game's own size; the museum's Dinosaur Hall
+  // passes a much taller one (opts.neck) for its scroll-up-the-neck gallery
+  const NECK_GAME = 90;
+  let NECK = NECK_GAME;
+  const withNeck = (opts, fn) => { const was = NECK; NECK = opts && opts.neck != null ? opts.neck : NECK_GAME; try { return fn(); } finally { NECK = was; } };
+  // a skeleton's own box: the usual 240 x 130, taller for the long-necked Brachiosaurus (its head rises above the top)
+  const skelBox = (setId, opts) => withNeck(opts, () => setId === "brachio" ? [0, -16 - NECK, 240, 146 + NECK] : SKEL_BOX.slice());
   const splitId = (id) => { const i = id.indexOf("-"); return [id.slice(0, i), id.slice(i + 1)]; };
   // Bone texture. The drawing is copied into a mask (bone white; outlines, holes and soft-outline parts black), and a
   // repeating tile of flat pits, worn nicks and grain dashes is laid through it, so the texture sits only on real bone.
@@ -313,21 +324,23 @@ window.FOSSIL_ART = (() => {
       `<path d="M5.2 1.8H8.4M1.4 7.6H3.8M9.6 3.8H11.6" stroke="#e5cfa4" stroke-width=".7" stroke-linecap="round"/><circle cx="11.4" cy="9.6" r=".4" fill="#d3b886"/></pattern></defs>` +
       `<rect x="${x - 10}" y="${y - 10}" width="${w + 20}" height="${h + 20}" fill="url(#${p})" mask="url(#${m})"/>`;
   }
-  function pieceInner(id, ghost) {
+  function pieceInner(id, ghost, opts) { return withNeck(opts, () => {
     const [set, part] = splitId(id), D = DINO[set], p = D && D.pieces[part];
     if (!p) return "";
     const k = ghost ? GHOST : SOLID;
     const raw = ORDER.filter((n) => p.parts.includes(n) && D.parts[n]).map((n) => D.parts[n](k)).join("");
     return ghost ? raw : textured(raw, p.box);
-  }
-  function skeleton(setId, foundIds, opts = {}) {
+  }); }
+  // opts.neck: the Brachiosaurus's neck length (the museum's is far taller); its viewBox is then skelBox(setId, opts)
+  function skeleton(setId, foundIds, opts = {}) { return withNeck(opts, () => {
     const D = DINO[setId]; if (!D) return "";
+    const vb = skelBox(setId, opts);
     const have = new Set(foundIds || []);
     const pieceOf = {}; Object.entries(D.pieces).forEach(([pn, p]) => p.parts.forEach((n) => { pieceOf[n] = setId + "-" + pn; }));
     const body = ORDER.filter((n) => D.parts[n] && pieceOf[n]).map((n) => D.parts[n](have.has(pieceOf[n]) ? SOLID : GHOST)).join("");
     const shadow = opts.ground === false ? "" : `<ellipse cx="128" cy="126" rx="${setId === "ankylo" ? 84 : 96}" ry="4" fill="#5a3e2a" opacity=".09"/>`;
-    return `<svg viewBox="${SKEL_BOX.join(" ")}" xmlns="http://www.w3.org/2000/svg" overflow="visible" aria-hidden="true">${shadow}${textured(body, [0, -10, 240, 140])}</svg>`;
-  }
+    return `<svg viewBox="${vb.join(" ")}" xmlns="http://www.w3.org/2000/svg" overflow="visible" aria-hidden="true">${shadow}${textured(body, [0, Math.min(-10, vb[1]), 240, Math.max(140, vb[3])])}</svg>`;
+  }); }
 
   // ---------- the other finds: each in its own box ----------
   const ol = (w = LW) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -763,5 +776,5 @@ window.FOSSIL_ART = (() => {
   const favicon = () => "data:image/svg+xml," + encodeURIComponent(find("ammonite").replace("<svg ", '<svg width="64" height="64" '));
   // a little dust puff for hits
   const dust = (c) => `<svg viewBox="-12 -12 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M-9 3C-11 -2 -6 -6 -2 -4C0 -9 8 -8 8 -2C12 -1 11 6 6 6H-6C-8 6 -9 5 -9 3Z" fill="${c || "#f3e3c4"}" ${ol(1.4)}/></svg>`;
-  return { find, piece: pieceInner, skeleton, box, wall, tool, site, badlands, backdrop, brush, meterHoodoo, pebble, boneIcon, chatter, hoodooOne, hoodooCluster, ornament, favicon, dust, SITE, DINO, GEO, ITEMS };
+  return { find, piece: pieceInner, skeleton, skelBox, box, wall, tool, site, badlands, backdrop, brush, meterHoodoo, pebble, boneIcon, chatter, hoodooOne, hoodooCluster, ornament, favicon, dust, SITE, DINO, GEO, ITEMS };
 })();
