@@ -839,10 +839,10 @@
     s += `<g data-slot="setting" data-hop="setting">${g(112, 452, .96, table(fr) + setting(se.id, live))}</g>`;
     // the chair (right front), its cushion, and the plushie on it
     s += contact(298, 582, 50, 6) + `<g data-slot="chair" data-hop="chair">${g(298, 528, .7, chair(ch.id, cu))}</g>`;
+    // (picky run1) the picked cushion was all under the plushie, so the chair also holds the tile's square tufted
+    // cushion; (Jaime) it sits BEHIND the plushie, leaning on the chair back at its side, so the plushie shows whole
+    s += `<g data-slot="cushion" data-hop="cushion">${g(315, 490, 1, `<g transform="rotate(12) scale(.78) translate(-40 -41)">${cushionTile(cu)}</g>`)}</g>`;
     s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="253" y="440" width="86" height="99" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>`;
-    // (picky run1) the picked cushion was all under the plushie: now it also holds the tile's square tufted cushion in its
-    // lap, so a cushion pick always shows
-    s += `<g data-slot="cushion" data-hop="cushion">${g(304, 517, 1, `<g transform="rotate(7) scale(.6) translate(-40 -41)">${cushionTile(cu)}</g>`)}</g>`;
     // a fern in a pot at the front left, cropped by the edge, for depth
     const ff = fernCrown(-40, 20, 64, A);
     s += `<g pointer-events="none">${g(-6, 612, 1.1, ff.back + pot(50, 34) + ff.front)}</g>`;
