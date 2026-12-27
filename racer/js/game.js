@@ -42,7 +42,10 @@
     rubberAhead: 0.03, rubberBehind: 0.05,
     pad: { t: 1.0, m: 1.3 },
     tailwind: { t: 3.4, m: 1.2 },   // the Tailwind: a long, steady push, and a gentle pull onto the leader's line
-    sleepy: { dur: 1.9, m: 0.78 },  // the Sleepy Cloud: the leader dozes for a moment (no spin, nothing dropped)
+    // the Sleepy Cloud: whoever it lands on dozes for a moment, the same for you and every friend (no spin, nothing
+    // dropped). Top speed eases down to m over ease s, holds, then eases back over wake s; dur in all. While dozing the
+    // wheel is drowsy: steering follows at steer per second instead of at once. (Was 1.9 s at 78%: Jaime couldn't feel it.)
+    sleepy: { dur: 2.2, m: 0.6, ease: 0.3, wake: 0.6, steer: 3.5 },
     // fair play for you: after a hit, a short grace where nothing else can hit you; and at most two hits from friends in
     // any 15 s. The friends hold an item a little while before they use it, and leave you be just after the start.
     hitGrace: 3.5, hitCap: 2, hitWin: 15, botHold: [1.4, 4.6], startCalm: 9,
@@ -445,7 +448,8 @@
     const seg = T.at(k.z), base = K.max;
     let top = base * k.top * (1 + K.sweet * k.sweets) * k.rubber;
     if (k.hit) { const p = k.hit.t / k.hit.dur; top *= 0.35 + 0.65 * p * p; }
-    if (k.doze) { k.doze.t += dt; top *= K.sleepy.m; if (k.doze.t >= k.doze.dur) k.doze = null; }
+    const dz = dozeF(k);
+    if (k.doze) { k.doze.t += dt; top *= 1 - (1 - K.sleepy.m) * dz; if (k.doze.t >= k.doze.dur) wake(k); }
     if (k.windT > 0) {   // the Tailwind carries you gently towards the leader's line
       k.windT -= dt; let lead = null; for (const o of karts) if (o !== k && o.d > k.d && (!lead || o.d > lead.d)) lead = o;
       if (lead) k.x += clamp(lead.x - k.x, -0.5 * dt, 0.5 * dt);
@@ -496,6 +500,9 @@
     else if (k.speed < top) k.speed = Math.min(top, k.speed + K.accel * dt * (k.speed < 0 ? 3 : k.boostT > 0 ? 2.2 : 1) * (k.speed < 0.5 * base ? 1.25 : 1));
     else k.speed = top + (k.speed - top) * Math.exp(-dt * 1.6);
     const pct = k.speed / base, auth = Math.min(1, Math.abs(pct) * 1.6) * (J ? J.grip(k) : 1);   // in the air: a little air control
+    // a drowsy wheel: while dozing, the steering catches up slowly (always tracked, so it never jumps)
+    k.dzSteer = k.dzSteer == null ? eff : k.dzSteer + (eff - k.dzSteer) * Math.min(1, dt * K.sleepy.steer);
+    if (dz > 0) eff = lerp(eff, k.dzSteer, dz);
     k.x += eff * dt * K.steer * auth;
     if (pct > 0) k.x -= dt * K.steer * pct * pct * seg.curve * K.centr * (J ? J.grip(k) : 1);
     k.x += k.bx * dt; k.bx *= Math.exp(-dt * 5);
@@ -544,7 +551,7 @@
       for (let n = 3; n < 18 && tx == null; n++) { const ss = segSweets.get((cur + n) % T.N); if (ss) for (const w of ss) if (!w.taken && Math.abs(w.x - target) < 0.6) { tx = w.x; break; } }
       if (tx == null) ai.sweetGo = null; else { if (ai.sweetGo == null) ai.sweetGo = Math.random() < 0.15 + 0.22 * ai.skill; if (ai.sweetGo) target = lerp(target, tx, 0.8); }
     }
-    if (T.obstacles) target = T.obstacles.dodge(k, target);   // steer round tumbleweeds and hay bales (most of the time)
+    if (T.obstacles) target = dodgeFair(k, target);   // steer round hay bales, puddles, the eraser... (most of the time)
     target = clamp(target + Math.sin(raceT * 0.6 + ai.phase) * (ai.padGo && T.pads.length ? 0.04 : 0.12), -0.85, 0.85);
     const want = Math.max(0, pct) * seg.curve * K.centr * pct + (target - k.x) * 2.4;
     let drift = false;
@@ -682,7 +689,7 @@
     k.word = { text: ITEMS[kind].word, t: 0 };
     ({ pie: SND.splat, fizz: SND.pop, jelly: SND.boing, weed: SND.boing })[kind]();
     if (by && by.isPlayer && !k.isPlayer) api.stats.got++;
-    if (k.isPlayer) api.stats.ow++;
+    if (k.isPlayer) { api.stats.ow++; if (kind === "weed") api.stats.owCourse = (api.stats.owCourse || 0) + 1; }   // owCourse: hits from the course itself
     // no banners for hits either way (they cover the road): the word over the kart, the kart's own wobble and the sounds say it
     if (k.isPlayer) { shake = 0.12; buzz(40);
       // a Cream Pie is the one hit made to block your view (Jaime: "that's great"): cream on the screen that slides off
@@ -692,7 +699,19 @@
   // the Sleepy Cloud lands: a gentle doze (slower for a moment, a "Zzz"), no spin, nothing dropped
   function doze(k) {
     k.doze = { t: 0, dur: K.sleepy.dur }; k.boostT = 0; k.word = { text: ITEMS.sleepy.word, t: 0, kind: "sleepy" };
-    if (k.isPlayer) { SND.boing(); shake = 0.05; } else setTimeout(() => SND.giggle(), 300);
+    api.stats.dozeAny = (api.stats.dozeAny || 0) + 1;
+    if (k.isPlayer) { api.stats.dozeMe = (api.stats.dozeMe || 0) + 1; shake = 0.05; buzz(30); if (!MUSIC.doze(true)) SND.yawn(); }   // a lullaby in the music (or a yawn), and the music slows
+    else setTimeout(() => SND.giggle(), 300);
+  }
+  // how deep the doze is, 0..1: eases in, holds, eases back out as they wake
+  function dozeF(k) {
+    const d = k.doze; if (!d) return 0;
+    const e = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+    return Math.min(e(d.t / K.sleepy.ease), e((d.dur - d.t) / K.sleepy.wake));
+  }
+  function wake(k) {
+    k.doze = null; k.word = { text: "Wake up!", t: 0, kind: "wake" };
+    if (k.isPlayer) { MUSIC.doze(false); SND.wake(); buzz(20); }
   }
   const HAT_Y = 0.63;   // where a party hat sits: on the driver's head
   const HAT_COLS = ["#ff8296", "#8fc6f0", "#ffd45e", "#8fd18a", "#c7a6f2"];
@@ -856,7 +875,7 @@
     inp.itemPress = false;
     camX += (player.x * K.roadW - camX) * Math.min(1, DT * 6);   // the camera follows you sideways, a little behind
     bumps(); updateShots(DT); updateLoose(DT);
-    if (T.obstacles) T.obstacles.step(DT, OBST);   // rolling tumbleweeds and the hay bales (js/track-west.js)
+    if (T.obstacles) { T.obstacles.step(DT, OBST); verge(T.obstacles.list); }   // the course's own obstacles (js/track-*.js), then the verge rule
     T.parcels.forEach((p) => { if (p.gone > 0) p.gone -= DT; if (p.pop > 0) p.pop -= DT; });
     for (const w of T.sweets) { if (w.popT > 0) w.popT -= DT; if (w.taken && w.back && raceT > w.back) { w.taken = false; w.back = 0; } }
     rescueCheck(DT);
@@ -999,6 +1018,48 @@
       g.drawImage(img, 0, 0, img.width, img.height * vis / h, dx, dy, w, vis);
     } else g.drawImage(img, dx, dy, w, h);
   }
+  // ---------- the verge rule (Jaime 2026-12-27: "as soon as you see it, it's already hit you") ----------
+  // Things that roll, fall or cross onto the road (tumbleweeds, pumpkins, snowballs, meatballs, barrels, water balls,
+  // gumballs, temari, coconuts, pencils, the mine's crossing carts and falling crystals) were timed to reach the road
+  // just as YOU got there, often aimed at your line, and the friends steered round them knowing their paths. Now none
+  // of them ever comes onto the road: whatever rolls in from the side bumps the verge and rolls back out; whatever
+  // falls lands on the verge and rolls away from the road. They're harmless scenery for everyone, you and the friends
+  // alike, and the friends no longer look at them. What stays on the road is what you can see well ahead and is the
+  // same for everyone: hay bales, puddles and petal drifts, the dominoes, the eraser, the swinging baskets, the
+  // drifting moon rocks, the beetles, the bubble vents and lava mounds, the level crossing (two seconds of lights).
+  const MOVERS = new Set(["temari", "gumball", "pumpkin", "snowball", "meatball", "barrel", "wball", "pencil", "coconut", "weed", "xcart", "drop"]);
+  const FALLERS = new Set(["meatball", "wball", "drop"]);
+  const VERGE = 1.45;   // road half-widths from the middle: the road is 1, a kart sits about 0.15 either side of its x
+  const NOHIT = { has: () => true, add() { return this; }, delete() { return false; }, clear() {}, get() { return 0; }, set() { return this; } };
+  const velSign = (o) => (o.dir != null ? Math.sign(o.dir) : Math.sign(o.v || 0));
+  const goOut = (o, side) => { if (o.dir != null) o.dir = side * Math.abs(o.dir || 1); else if (o.v != null) o.v = side * Math.abs(o.v); };
+  function verge(list) {
+    for (const o of list) {
+      if (!MOVERS.has(o.kind)) continue;
+      if (!o.vg) {   // first sight: pick its side of the road
+        o.hits = NOHIT; o.dodge = new Map();
+        if (FALLERS.has(o.kind)) {
+          o.vg = Math.sign(o.x) || (Math.random() < 0.5 ? -1 : 1);
+          if (Math.abs(o.x) < VERGE + 0.1) o.x = o.vg * (VERGE + 0.1 + Math.random() * 0.35);
+        } else {
+          o.vg = -velSign(o) || Math.sign(o.x) || 1;   // the side it rolls in from
+          if (o.vg * o.x < VERGE + 0.3) o.x = o.vg * (VERGE + 0.5);
+        }
+        if (FALLERS.has(o.kind)) goOut(o, o.vg);
+      }
+      if (o.vg * o.x < VERGE) {   // at the verge: a little bump, and back the way it came
+        o.x = o.vg * VERGE; goOut(o, o.vg);
+        if (o.squash != null) o.squash = 1;
+      }
+    }
+  }
+  // the friends steer round the obstacles that stay on the road, by the same rules as you see them (movers are scenery)
+  function dodgeFair(k, target) {
+    const L = T.obstacles.list;
+    if (!L.some((o) => o.vg)) return T.obstacles.dodge(k, target);
+    const all = L.slice(); L.length = 0; for (const o of all) if (!o.vg) L.push(o);
+    try { return T.obstacles.dodge(k, target); } finally { L.length = 0; for (const o of all) L.push(o); }
+  }
   // what the obstacles may do to a kart: a goofy tumbleweed spin, or a soft bounce off a hay bale
   const OBST = {
     get karts() { return karts; }, get player() { return player; }, rescued: () => !!blimp,
@@ -1048,7 +1109,8 @@
       g.save(); g.beginPath(); g.rect(-W, -H, W * 3, clipY + H); g.clip();
     }
     if (k.hat && raceT - k.hat.at < 0.5) pose.lift += Math.sin((raceT - k.hat.at) / 0.5 * Math.PI) * h * 0.18;   // a happy little hop
-    if (k.doze) rot += Math.sin(k.doze.t * 3) * 0.04;   // a sleepy sway
+    const dzf = dozeF(k);
+    if (k.doze) { rot += Math.sin(k.doze.t * 3) * 0.06 * dzf; pose.lift -= h * 0.03 * dzf; }   // a sleepy sway, and a slump
     g.save(); g.translate(sx + slide, sy - pose.lift - h * 0.45); g.rotate(rot); g.scale(pose.sx, pose.sy); g.translate(0, h * 0.45);
     g.drawImage(img, -w / 2, -h, w, h);
     if (k.hat && w > 10) { const hw = w * 0.2, m = SP.hats[HAT_COLS.indexOf(k.hat.col)] || SP.hats[0], hh = hw * m[0].height / m[0].width;
@@ -1075,6 +1137,7 @@
         g.globalAlpha = 1 - q; g.drawImage(SP.puff, sx - pw / 2 + Math.sin(i * 2.4 + q * 3) * w * 0.12, sy - pose.lift - h * (0.95 + q * 0.7) - pw / 2, pw, pw * SP.puff.height / SP.puff.width); }
       g.globalAlpha = 1;
     }
+    if (k.doze && w > 8) drawDoze(k, sx, sy - pose.lift, w, h, dzf);
     if (k.word) {   // "Splat!" over their head
       const t = k.word.t, sc = t < 0.15 ? t / 0.15 * 1.2 : t < 0.25 ? 1.2 - (t - 0.15) * 2 : 1, a = t > 1.1 ? 1 - (t - 1.1) / 0.3 : 1;
       const fz = Math.max(17, w * 0.2) * sc;   // a floor, so a friend's "Boing!" reads even far down the road
@@ -1084,7 +1147,24 @@
     }
     if (cut) g.restore();
   }
-  const WORD_COL = { jelly: "#ffc2d1", pie: "#fffaf3", fizz: "#d9f1ff", whistle: "#ffe08a", tailwind: "#ffd2a6", sleepy: "#dfe6fb", popper: "#ffe08a", duck: "#fff2b8" };
+  const WORD_COL = { jelly: "#ffc2d1", pie: "#fffaf3", fizz: "#d9f1ff", whistle: "#ffe08a", tailwind: "#ffd2a6", sleepy: "#dfe6fb", wake: "#ffe08a", popper: "#ffe08a", duck: "#fff2b8" };
+  // a doze, on anyone (you or a friend, so a cloud thrown at the leader is plain to see): the Sleepy Cloud settles low
+  // over the driver's head, and Z's drift up off it, small to big, fading as they go
+  function drawDoze(k, sx, top, w, h, f) {
+    const t = k.doze.t, a = clamp(f * 1.4, 0, 1), cw = w * 0.8, m = SP.sleepy, ch = cw * m[0].height / m[0].width;
+    const settle = (1 - clamp(t / K.sleepy.ease, 0, 1)) * h * 0.5, bob = Math.sin(t * 2.6) * h * 0.025;
+    const cy = top - h * (HAT_Y - 0.02) - settle + bob;   // its base just on the driver's head
+    g.globalAlpha = a; g.drawImage(A.pick(m, cw * DPR), sx - cw / 2, cy - ch, cw, ch);
+    const fz0 = Math.max(11, w * 0.15);
+    g.font = `600 ${fz0}px Fredoka, Nunito, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.strokeStyle = A.O; g.fillStyle = "#dfe6fb";
+    for (let i = 0; i < 3; i++) {
+      const q = (t * 0.7 + i / 3) % 1, fz = fz0 * (0.8 + q * 0.9), zx = sx + cw * 0.32 + q * w * 0.22 + Math.sin(q * 6 + i) * w * 0.03, zy = cy - ch * 0.75 - q * h * 0.55;
+      g.globalAlpha = a * (q < 0.15 ? q / 0.15 : 1 - (q - 0.15) / 0.85);
+      g.font = `600 ${fz}px Fredoka, Nunito, system-ui, sans-serif`; g.lineWidth = fz * 0.24;
+      g.strokeText("z", zx, zy); g.fillText("z", zx, zy);
+    }
+    g.globalAlpha = 1;
+  }
   function drawLoose(o, sx, sy, sc, clip, t) {   // a dropped treasure: the world's own sprite, arcing out, then bobbing and blinking away
     const ww = 200 * sc, lift = o.h * sc * (H - horizon) / (W / 2), left = LOOSE_LIFE - o.t;
     let a = left < 1.2 ? (Math.sin(o.t * 22) > -0.2 ? 1 : 0.35) * Math.min(1, left / 0.4) : 1;
@@ -1240,6 +1320,18 @@
     if (api.drawn) SCENE.fx(g, { W, H, x: api.drawn.sx, y: api.drawn.y, w: api.drawn.w, drift: player.drift, boost: player.boostT > 0, speed: Math.max(0, player.speed / K.max), curve: base.curve, live: !paused && state !== "results", petals: T.theme === "garden" });   // petals, drift dust, boost twinkles
     if (api.drawn && th !== SCENE && th.fx) th.fx(g, { W, H, horizon, speed: Math.max(0, player.speed / K.max), curve: base.curve, live: !paused && state !== "results", seaL: pSeg.seaL, seaR: pSeg.seaR });   // the track's own atmosphere
     if (api.drawn && player.drift.on && !blimp && state === "race") drawCharge(api.drawn);
+    // dozing: the screen's edges dim, a flat soft rim in two steps (no glow), eased in and out with the doze
+    const pdz = dozeF(player);
+    if (pdz > 0 && !blimp) {
+      const r1 = Math.min(W, H) * 0.06, r2 = Math.min(W, H) * 0.13;
+      g.fillStyle = "#2e3352";
+      for (const [ins, al] of [[r1, 0.32], [r2, 0.16]]) {
+        g.globalAlpha = al * pdz; g.beginPath(); g.rect(0, 0, W, H);
+        if (g.roundRect) g.roundRect(ins, ins, W - ins * 2, H - ins * 2, ins * 1.6); else g.rect(ins, ins, W - ins * 2, H - ins * 2);
+        g.fill("evenodd");
+      }
+      g.globalAlpha = 1;
+    }
     // cream on the screen after a pie: big blobs that slide down and fade
     if (creamT > 0) {
       const a = Math.min(1, creamT / 0.8), slide = (2.4 - creamT) * H * 0.06;
@@ -1555,6 +1647,8 @@
     tilt, inp, calibrate: () => calibrate(),
     hitMe(kind) { if (player) hitKart(player, kind || "pie", karts.find((k) => !k.isPlayer)); },
     hitKart(i, kind) { const k = karts[i]; if (k) hitKart(k, kind || "pie", player); },
+    dozeMe() { if (player) doze(player); },
+    dozeKart(i) { const k = karts[i]; if (k) doze(k); },
     jellyAhead(dd) { if (player) shots.push({ kind: "jelly", owner: karts[1], d: player.d + (dd || 2600), x: player.x, t: 2, h: 0 }); },
     give(it) { if (player) { player.item = it; hud.item(it); } },
     shots: () => shots, loose: () => loose,
