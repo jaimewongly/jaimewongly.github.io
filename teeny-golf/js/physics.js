@@ -222,7 +222,13 @@ window.TG_PHYS = (() => {
     for (const q of h.boosts) {
       const on = inRect(q, b.x, b.y);
       if (on && !q.on && (b.vx || b.vy)) {
-        if (q.turn) { const sp1 = Math.hypot(b.vx, b.vy) + q.v; const cx = q.x + q.w / 2, cy = q.y + q.h / 2; b.x = cx + (b.x - cx) * 0.45; b.y = cy + (b.y - cy) * 0.45; b.vx = Math.cos(q.ang) * sp1; b.vy = Math.sin(q.ang) * sp1; }   // a turn pad draws the ball in toward its middle and sends it off the way it points
+        if (q.turn) {   // a turn wheel: off the way its arrow points, but an off-line arrival stays a little off-line (mix)
+          const sp1 = Math.hypot(b.vx, b.vy) + q.v;
+          let dv = Math.atan2(b.vy, b.vx) - (q.from != null ? q.from : q.ang); dv = Math.atan2(Math.sin(dv), Math.cos(dv));
+          const out = q.ang + (q.mix != null ? q.mix : 0.6) * Math.max(-0.7, Math.min(0.7, dv));
+          const cx = q.x + q.w / 2, cy = q.y + q.h / 2, kp = q.keep != null ? q.keep : 0.45; b.x = cx + (b.x - cx) * kp; b.y = cy + (b.y - cy) * kp;
+          b.vx = Math.cos(out) * sp1; b.vy = Math.sin(out) * sp1;
+        }
         else { b.vx += Math.cos(q.ang) * q.v; b.vy += Math.sin(q.ang) * q.v; }
         ev.push(['boost', q.v, q]); q.hitT = t;
       }
@@ -321,6 +327,9 @@ window.TG_PHYS = (() => {
   function prep(h) {
     h.blocks = h.blocks || []; h.bumpers = h.bumpers || []; h.bumpers.forEach((c) => { if (c.pulse) c.r0 = c.r; }); h.slopes = h.slopes || []; h.slow = h.slow || []; h.movers = h.movers || [];
     h.swirls = h.swirls || []; h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || []; h.puffs = h.puffs || []; h.boosts = h.boosts || []; h.ramps = h.ramps || [];
+    // turn wheels expect the ball from the previous wheel (or the tee); arriving off that line bends the way out a little
+    let prev = h.tee;
+    for (const q of h.boosts) if (q.turn) { const cx = q.x + q.w / 2, cy = q.y + q.h / 2; if (q.from == null) q.from = Math.atan2(cy - prev[1], cx - prev[0]); prev = [cx, cy]; }
     h.edges = edgesOf(h.course);
     (h.open || []).forEach((i) => { if (h.edges[i]) h.edges[i].open = true; });   // course sides with no rail (branches, docks)
     (h.sugar || []).forEach((q) => h.blocks.push([[q.x - q.w / 2, q.y - q.h / 2], [q.x + q.w / 2, q.y - q.h / 2], [q.x + q.w / 2, q.y + q.h / 2], [q.x - q.w / 2, q.y + q.h / 2]]));   // sugar cubes are solid
