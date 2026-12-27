@@ -17,7 +17,7 @@
 // HIDDEN: games taken off the arcade (Jaime's pick, 2026-12-20). They keep their entries, tiles and card-kit
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
-window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen", "hoodoo-digs"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
+window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
 
 
 // ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
@@ -43,6 +43,7 @@ window.ARCADE_ADDED = {
   // The town's notice board announces it from this date (town.js SPEED).
   "racer": "2026-12-25",
   "billiards": "2026-12-26",
+  "hoodoo-digs": "2026-12-27",
 };
 
 // UPDATED: a big update to a game players already know (Jaime, 2026-12-25: "almost as big as a new game").
@@ -623,7 +624,7 @@ window.ARCADE_GAMES = [
   { id: "beetle-match", name: "Beetle Match", url: "/beetle-match/", img: "img/beetle-match.jpg", blurb: "Peek under the leaves and rocks to find matching beetles, on your own or with a friend.", color: "#cfe8b8", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("beetlematch.v1"), n = d && Array.isArray(d.found) ? d.found.length : 0;
       return { stats: [n && `${n} beetle${n === 1 ? "" : "s"} found`], cont: !!(d && d.game && Array.isArray(d.game.cards)) }; } },
-  // Hoodoo Digs (built 2026-12-27; HIDDEN via ARCADE_HIDDEN until the hub launches it: needs img/hoodoo-digs.jpg, og and a portfolio card).
+  // Hoodoo Digs (built 2026-12-27; launched by the hub with its cover, share picture and portfolio card).
   // Saves in hoodoodigs.v1: found = { id: { at, site } }, dig = the wall in progress.
   { id: "hoodoo-digs", name: "Hoodoo Digs", url: "/hoodoo-digs/", img: "img/hoodoo-digs.jpg", blurb: "Dig dinosaur bones, fossils and lost treasures out of the badlands rock, then brush them clean for your collection. Mind the wobble!", color: "#f3d9ae", tags: ["puzzle"],
     read: (s) => { const d = s.json("hoodoodigs.v1"), n = d && d.found && typeof d.found === "object" ? s.vals(d.found).length : 0;
