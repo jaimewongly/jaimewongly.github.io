@@ -286,7 +286,7 @@
   }
   function showCard() {
     if (!G || !G.won) return;
-    $("endArt").innerHTML = HOST.card(G.scene);
+    $("endArt").innerHTML = `<svg viewBox="-30 -38 60 60" aria-hidden="true">${window.TEA_ROSIE.cupInner({ steam: true, tea: true })}</svg>`;   // a cup of tea: friends stay off the win cards
     $("endTitle").textContent = "All tidy!";
     const best = slot(G.scene).best[G.diff];
     $("endSub").textContent = "Tidied in " + fmt(G.ms) + (G.newBest || !best ? "." : ". Your best is " + fmt(best) + ".");

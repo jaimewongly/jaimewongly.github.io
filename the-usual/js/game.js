@@ -66,9 +66,11 @@
   function drawRosie() {
     const svg = PALS.rosie();
     $("rosie").innerHTML = svg; $("menuRosie").innerHTML = PALS.rosie();
-    $("endArt").innerHTML = PALS.rosie().replace(/(<svg\b[^>]*?\sviewBox=")[^"]*"/, '$1-2 48 204 204"');   // her face, in the closet's own head circle
   }
   drawRosie();
+  // the closing card shows the shop's own piece, a cup of tea with its leaf (friends stay off the win cards: Jaime, 2026-12-27)
+  $("endArt").innerHTML = ART.cup("full").replace('class="cup"', 'class="cup leafy"').replace('viewBox="-30 -40 60 46"', 'viewBox="-31 -45 62 56"')
+    .replace('fill="#fffdf8" stroke="none"', 'fill="#e0a868" stroke="none"');
   PALS.ready.then(() => { drawRosie(); drawFrames(); if (!$("menu").hidden) renderMenu(); });
 
   // ---------------- the antique photo frames on top of the tin cabinet, right of the dragon kettle ----------------
