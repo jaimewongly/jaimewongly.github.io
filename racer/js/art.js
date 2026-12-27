@@ -336,24 +336,25 @@ window.ART = (() => {
       g.restore();
     });
   }
-  function sleepy() {   // the Sleepy Cloud: a soft little cloud with closed eyes, a nightcap and a "z"
+  function sleepy() {   // the Sleepy Cloud: a soft little cloud in a nightcap, with a tiny moon, twinkles and "z"s (no face: it's a thing)
     return bake(170, 140, (g) => {
-      g.beginPath(); g.arc(52, 84, 30, Math.PI * 0.5, Math.PI * 1.5); g.arc(80, 52, 32, Math.PI, Math.PI * 1.85); g.arc(118, 70, 28, Math.PI * 1.3, Math.PI * 0.5); g.closePath();
-      fs(g, "#eef1fb", 6);
+      // the cloud, with a flat lilac underside and a light puff on top
+      const body = () => { g.beginPath(); g.arc(52, 84, 30, Math.PI * 0.5, Math.PI * 1.5); g.arc(80, 52, 32, Math.PI, Math.PI * 1.85); g.arc(118, 70, 28, Math.PI * 1.3, Math.PI * 0.5); g.closePath(); };
+      body(); g.fillStyle = "#eef1fb"; g.fill();
+      g.save(); body(); g.clip(); g.beginPath(); g.moveTo(10, 98); g.quadraticCurveTo(84, 90, 160, 96); g.lineTo(160, 130); g.lineTo(10, 130); g.closePath(); g.fillStyle = "#d6dcf4"; g.fill(); g.restore();
+      body(); fs(g, null, 6);
       ell(g, 70, 52, 12, 6, -0.4); g.fillStyle = "#fff"; g.fill();
-      // closed, sleepy eyes and a calm smile, pink cheeks
-      g.strokeStyle = O; g.lineWidth = 4.5; g.lineCap = "round";
-      g.beginPath(); g.arc(70, 82, 8, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-      g.beginPath(); g.arc(104, 82, 8, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-      g.beginPath(); g.arc(87, 96, 6, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
-      ell(g, 60, 96, 7, 4.5); g.fillStyle = "#ffb0c0"; g.fill(); ell(g, 114, 96, 7, 4.5); g.fill();
+      // a little crescent moon tucked in the cloud, and two twinkles
+      g.beginPath(); g.arc(84, 84, 15, Math.PI * 0.35, Math.PI * 1.65); g.arc(92, 80, 12, Math.PI * 1.55, Math.PI * 0.45, true); g.closePath(); fs(g, "#ffd45e", 4);
+      star(g, 52, 76, 7, 3); fs(g, "#ffd45e", 2.5); star(g, 116, 88, 5.5, 2.4); fs(g, "#ffd45e", 2.2);
       // the nightcap, flopped over, with its bobble
       g.beginPath(); g.moveTo(64, 34); g.quadraticCurveTo(84, 0, 120, 12); g.quadraticCurveTo(132, 22, 126, 34); g.quadraticCurveTo(110, 22, 102, 40); g.closePath(); fs(g, "#7d97b5", 5);
       rr(g, 58, 30, 50, 12, 6); fs(g, "#fffaf3", 4.5);
       circ(g, 128, 36, 8); fs(g, "#fffaf3", 4.5);
-      // a "z"
-      g.beginPath(); g.moveTo(140, 66); g.lineTo(156, 66); g.lineTo(140, 84); g.lineTo(156, 84);
-      g.strokeStyle = O; g.lineWidth = 9; g.lineJoin = "round"; g.stroke(); g.strokeStyle = "#cfd9f4"; g.lineWidth = 4; g.stroke();
+      // two "z"s, small and big
+      const z = (x, y, k) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 16 * k, y); g.lineTo(x, y + 18 * k); g.lineTo(x + 16 * k, y + 18 * k);
+        g.strokeStyle = O; g.lineWidth = 9 * Math.max(0.75, k); g.lineJoin = "round"; g.stroke(); g.strokeStyle = "#cfd9f4"; g.lineWidth = 4 * Math.max(0.75, k); g.stroke(); };
+      z(140, 70, 1); z(146, 46, 0.6);
     });
   }
   function popper() {   // the Party Popper: a striped paper cone, a burst of streamers and confetti out of the top
@@ -401,12 +402,13 @@ window.ART = (() => {
       ell(g, 30, 73, 23, 5); fs(g, "#ffd45e", 3.5);
     });
   }
-  function splat() {   // cream on a friend's head after a pie
+  function splat(plain) {   // cream on a friend's head after a pie (plain: the drips on your screen, no cherry)
     return bake(200, 130, (g) => {
       g.beginPath(); g.moveTo(14, 70);
       g.bezierCurveTo(0, 30, 50, 10, 70, 24); g.bezierCurveTo(90, -4, 130, 4, 136, 26); g.bezierCurveTo(170, 12, 200, 46, 186, 70);
       g.lineTo(178, 104); g.quadraticCurveTo(170, 116, 164, 104); g.lineTo(158, 78); g.lineTo(120, 82); g.lineTo(116, 118); g.quadraticCurveTo(106, 130, 98, 116);
       g.lineTo(92, 82); g.lineTo(52, 80); g.lineTo(46, 100); g.quadraticCurveTo(38, 110, 32, 98); g.lineTo(28, 78); g.closePath(); fs(g, "#fffaf3", 6);
+      if (plain) { ell(g, 70, 40, 22, 9, -0.2); g.fillStyle = "#fff"; g.fill(); return; }   // a flat shine instead of the cherry
       circ(g, 104, 22, 15); fs(g, "#ff6b7a", 5); ell(g, 98, 16, 4, 3); g.fillStyle = "#fff"; g.fill();
     });
   }
