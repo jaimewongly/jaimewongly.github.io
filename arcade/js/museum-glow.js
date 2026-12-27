@@ -104,10 +104,18 @@ function badlands2(x, y, w, h, o = {}) {
 // turned to carved WOOD (set not finished) or GOLD (set complete) ----------
 // per-figure carving: grain that follows the form, plus hard chisel facets (light left, shade right)
 // the gold statues' white shine (a stroke and a dot, in the figure's own space) and where their sparkles twinkle
-const SHINE = { fish: ["M-12.5,-25 C-11,-28.4 -8,-30.4 -4.6,-31", [-13.8, -21]], cupcake: ["M-12,-21 C-11,-23 -9,-24 -7,-24.4", [-5.6, -35]],
-  beetle: ["M-5,-20 C-5,-23 -3.6,-25 -1.6,-25.6", [-5.8, -15.6]], skull: ["M-11,-21 C-8,-24.4 -4,-25.6 0,-25.6", [-14.6, -17]] };
-const SPARK = { fish: [[-15, -33, 1], [16, -10, .8], [24, -32, .7]], cupcake: [[-17, -32, .9], [13, -40, .75], [15, -8, .8]],
-  beetle: [[-16, -34, .85], [15, -22, .9], [-14, -6, .7]], skull: [[-24, -28, .85], [20, -30, .8], [4, -2, .7]] };
+// the gold statues' shine: one smooth white lens on the open, lit (upper-left) part of each figure (the fish's body,
+// the cupcake's middle swirl, the beetle's left wing case, the skull's crown), kept 2 units inside the outline and clear
+// of every carved line; the cupcake adds one dot of light on its cherry. [start, bend, end, thickness] in figure units.
+const SHINE = { fish: [[-12.8, -24.6], [-10.6, -28.2], [-4.4, -28.1], 1.8], cupcake: [[-13.6, -19.8], [-13, -22.4], [-10.6, -22.6], 1.3, [-.4, -40, .9]],
+  beetle: [[-5.8, -10], [-6.2, -15.4], [-4.6, -17.2], 1.2], skull: [[6, -22.6], [10.5, -25], [15.2, -22.8], 1.5] };
+function shineLens(k) {
+  const [[x0, y0], [cx, cy], [x1, y1], t, dot] = SHINE[k], L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L * t, ny = (x1 - x0) / L * t;
+  return `<path d="M${x0},${y0} Q${r1(cx - nx)},${r1(cy - ny)} ${x1},${y1} Q${r1(cx + nx)},${r1(cy + ny)} ${x0},${y0} Z" fill="#ffffff"/>${dot ? `<circle cx="${dot[0]}" cy="${dot[1]}" r="${dot[2]}" fill="#ffffff"/>` : ""}`;
+}
+// where the sparkles twinkle: always in the open air around a figure, never on its outline or face
+const SPARK = { fish: [[-19, -36, .8], [26, -38, .7], [22, -4, .7]], cupcake: [[-20, -36, .8], [16, -40, .7], [24, -10, .7]],
+  beetle: [[-20, -36, .7], [21, -37, .7], [-19, -4, .6]], skull: [[-22, -32, .7], [24, -34, .75], [31, -14, .6]] };
 // the gold beetle's and fish's faces, drawn again over the brass (the filter washes the fine lines out); the same
 // faces as their wood carvings, in a dark brass
 const GOLD_FACE = { fish: `<circle cx="-9" cy="-22.5" r="1.7" fill="#6e4a24"/><path d="M-12.4,-17.4 Q-10.6,-15.6 -8.8,-17.2" fill="none" stroke="#6e4a24" stroke-width="1.3" stroke-linecap="round"/>`,
@@ -168,12 +176,10 @@ function statue(x, y, figKey, fig, done, name, got, of, k = 1) {
   const base = done ? `<path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="#c9a050" ${S(1.8)}/><path d="M-13,-3 C-8,-5 0,-5 4,-5" stroke="#f3dc9e" stroke-width="1.4" fill="none" stroke-linecap="round"/>`
     : `<path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="#c48e58" ${S(1.8)}/><path d="M-17,0 C-10,2 10,2 17,0 V3 H-17 Z" fill="#a8743f"/><path d="M-12,-3 C-6,-5 2,-5 6,-5" stroke="#d8a874" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="none" ${S(1.8)}/>`;
   // gold: the same carved lines as the wood (in a darker brass), the brass facets, and crisp white shine
-  const lines = (col, op) => mine ? "" : cv.grain.map((d) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="1" stroke-linecap="round" opacity="${op}"/>`).join("");
-  const carve = own ? "" : done ? `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="80" height="70"><g filter="url(#muLight)">${fig}</g></mask><g mask="url(#${id})"><path d="${cv.lit}" fill="#f6e3a0" opacity="${mine ? .55 : 1}"/><path d="${cv.dark}" fill="#a8823a" opacity=".5"/>${lines("#8a6a2a", .75)}</g>
-      <path d="${SHINE[figKey][0]}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/><circle cx="${SHINE[figKey][1][0]}" cy="${SHINE[figKey][1][1]}" r="1.6" fill="#ffffff"/>
+  const carve = own ? "" : done ? `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="80" height="70"><g filter="url(#muLight)">${fig}</g></mask><g mask="url(#${id})"><path d="${cv.lit}" fill="#f6e3a0" opacity="${mine ? .55 : 1}"/><path d="${cv.dark}" fill="#a8823a" opacity=".5"/></g>${shineLens(figKey)}
       ${SPARK[figKey].map(([sx, sy, r], i) => `<path class="mu-spark" style="animation-delay:${(-i * .9 - figKey.length * .37).toFixed(2)}s" transform="translate(${sx} ${sy}) scale(${(r * 1.7).toFixed(2)})" d="${SPARK_D}" fill="#ffffff" stroke="#9a7430" stroke-width=".45" stroke-linejoin="round"/>`).join("")}` : `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="80" height="70"><g filter="url(#muLight)">${fig}</g></mask>
     <g mask="url(#${id})"><path d="${cv.lit}" fill="#e6bf86" opacity=".75"/><path d="${cv.dark}" fill="#74482d" opacity=".35"/>
-      ${cv.grain.map((d) => `<path d="${d}" fill="none" stroke="#74482d" stroke-width="1" stroke-linecap="round" opacity=".6"/>`).join("")}</g>`;
+</g>`;   // no grain lines: they crossed the carved details, so wood and gold now carry the same lines (Jaime)
   const star = `<path transform="translate(21 -44) scale(.8)" d="M0,-7 L2,-2.3 L7,-2 L3.2,1.3 L4.4,6.3 L0,3.7 L-4.4,6.3 L-3.2,1.3 L-7,-2 L-2,-2.3 Z" fill="${GOLD}" ${S(1.6)}/>`;
   return G(`translate(${x} ${y}) scale(${k})`, `
     <ellipse cx="0" cy="1.5" rx="31" ry="4" fill="#5a3e2a" opacity=".12"/>
