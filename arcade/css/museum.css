@@ -479,3 +479,68 @@ body:not(.mu-cards-big) .mu-door-card b { font-size: 15px; }
   .mu-bg .jz-fan { animation: none !important; } .mu-bg .jz-cup { transition: opacity .25s ease; transform: none; }
   .mu-bg .jz-p, .mu-bg .jz-cone, .mu-bg .jz-lead, .mu-bg .jz-tassel, .mu-scene[data-solo] .jz-p, .mu-scene[data-solo] .jz-solo .jz-notes > g, .mu-scene[data-solo] .jz-solo .jz-tag { animation: none !important; }
 }
+
+/* ---------- the Dinosaur Hall (2026-12-27): a tall gallery that scrolls, with a floor guide and a scroll pill ---------- */
+/* the Dinosaur Hall's wide card, first in the hall's row of room cards */
+.mu-cards .mu-dino-card { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 7px 12px 7px 8px; min-height: 60px; background: #f8e7c6; text-align: left; }
+body:not(.mu-cards-big) .mu-cards .mu-dino-card .pic, body:not(.mu-cards-big) .mu-cards .mu-dino-card .go { display: flex; }
+.mu-dino-card .pic { flex: none; width: 66px !important; height: 42px; aspect-ratio: auto !important; background: #cfe3e6; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.mu-dino-card .pic > svg { width: 52px !important; height: 34px !important; }
+.mu-dino-card .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mu-dino-card .tx b { margin: 0 !important; font-size: 17px !important; }
+.mu-dino-card .tx small { font-size: 11.5px !important; }
+.mu-dino-card .go { margin: 0 !important; flex: none; height: 28px !important; font-size: 13px !important; padding: 0 8px 0 12px !important; border-radius: 14px !important; align-items: center; }
+@media (max-width: 340px) { .mu-dino-card .pic { width: 54px !important; } .mu-dino-card .tx b { font-size: 15px !important; } .mu-dino-card .tx small { font-size: 10.5px !important; } }
+/* the floor-guide chips: they stick under the top bar (its height is set from js/museum.js) */
+.mu-chips { position: sticky; top: 64px; z-index: 4; display: flex; gap: 6px; padding: 4px 12px 9px; background: var(--paper); overflow-x: auto; scrollbar-width: none; }
+.mu-chips::-webkit-scrollbar { display: none; }
+.mu-chip { flex: 1 1 auto; white-space: nowrap; height: 34px; padding: 0 11px; border-radius: 17px; background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 13.5px; font-weight: 900; cursor: pointer; }
+.mu-chip.on { background: var(--yel); }
+.mu-chip:active { transform: translateY(3px); box-shadow: none; }
+@media (max-width: 370px) { .mu-chip { font-size: 12px; padding: 0 8px; } .mu-chips { gap: 4px; padding-left: 8px; padding-right: 8px; } }
+@media (min-width: 560px) { .mu-chip { height: 40px; font-size: 16px; } }
+.mu-room-dinohall .mu-scene .mu-bg { display: block; width: 100%; height: auto; }
+/* a skeleton's tap area (its plinth and the skeleton over it) */
+.mu-dino { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+/* a find on show: its drawing; not found yet, a flat silhouette with a "?" */
+.mu-fd { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; }
+.mu-fd::after { content: ""; position: absolute; inset: -6px; border-radius: 12px; }
+.mu-fd .art, .mu-fd .art > svg { display: block; width: 100%; height: 100%; }
+.mu-fd.locked .art > svg { opacity: 1; }
+.mu-fd .mu-q { min-width: 20px; height: 20px; line-height: 16px; border-radius: 10px; font-size: 13px; border-width: 2px; }
+.mu-fg.mu-dome { position: absolute; height: auto; pointer-events: none; z-index: 2; }
+/* the amber's link to the Bug Zoo */
+.mu-cousins { position: absolute; z-index: 2; display: flex; align-items: center; gap: 4px; padding: 6px 8px 7px 11px; border-radius: 14px; background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 12.5px; font-weight: 900; line-height: 1.2; text-align: left; cursor: pointer; transform: translateY(-50%); }
+.mu-cousins b { font-size: 20px; line-height: 1; }
+.mu-cousins:active { transform: translateY(calc(-50% + 3px)); box-shadow: none; }
+@media (min-width: 560px) { .mu-cousins { font-size: 16px; } }
+/* nothing dug up yet: a welcome in the T. rex's sky */
+.mu-welcome { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 10px 10px; border-radius: 14px; background: var(--cream); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); text-align: center; }
+.mu-welcome b { font-size: 15px; font-weight: 900; }
+.mu-welcome span { font-size: 12px; font-weight: 800; color: var(--soft); line-height: 1.25; }
+.mu-welcome a { margin-top: 4px; display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 8px 0 13px; border-radius: 15px; background: var(--yel); border: 2.5px solid var(--ink); font-size: 13px; font-weight: 900; }
+.mu-welcome a svg { width: 13px; height: 13px; }
+@media (min-width: 560px) { .mu-welcome b { font-size: 19px; } .mu-welcome span { font-size: 15px; } .mu-welcome a { font-size: 16px; height: 36px; } }
+.mu-room-dinohall .mu-hint { margin-bottom: 30px; line-height: 1.6; }
+.mu-dig { display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; height: 32px; padding: 0 9px 0 14px; border-radius: 16px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); color: var(--ink); font-size: 13.5px; font-weight: 900; }
+.mu-dig svg { width: 13px; height: 13px; }
+/* "Scroll down for more": a big yellow pill at the bottom left (clear of the Brachiosaurus's window), bobbing gently */
+.mu-more { position: fixed; z-index: 6; left: max(12px, calc(50% - min(50vw, 310px) + 12px)); bottom: calc(env(safe-area-inset-bottom) + 18px);
+  display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 14px; border-radius: 23px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+  font: inherit; font-size: 15.5px; font-weight: 900; color: var(--ink); cursor: pointer; animation: mu-bob 1.6s ease-in-out infinite; }
+.mu-more i { width: 16px; height: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath d='M2 2l6 5 6-5M2 9l6 5 6-5' fill='none' stroke='%237a4e32' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+@keyframes mu-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.mu-still .mu-more { animation-play-state: paused; }
+/* a whole dinosaur's card: which pieces are found */
+.mu-pieces { list-style: none; margin: 8px 0 0; padding: 0; width: 100%; display: grid; gap: 4px; }
+.mu-pieces li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 10px; border-radius: 9px; background: var(--cream); border: 2px solid var(--ink); font-size: 13.5px; font-weight: 900; text-align: left; }
+.mu-pieces li i { font-style: normal; font-weight: 800; font-size: 12px; color: var(--soft); white-space: nowrap; }
+.mu-pieces li.got i { color: #4f7a45; }
+.mu-pieces li:not(.got) span { color: var(--soft); }
+.mu-card .fact.mu-small { font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .mu-more { animation: none !important; } }
+.mu-title h1.mu-h-dino { white-space: nowrap; }
+@media (max-width: 430px) { .mu-title h1.mu-h-dino { font-size: 19px; } .mu-chip { font-size: 11.5px; padding: 0 6px; height: 32px; } .mu-chips { gap: 4px; padding-left: 10px; padding-right: 10px; }
+  .mu-more { font-size: 13px; gap: 6px; padding: 0 10px; height: 42px; left: 10px; } .mu-more i { width: 13px; height: 15px; } }
+@media (max-width: 360px) { .mu-title h1.mu-h-dino { font-size: 16px; } .mu-chip { font-size: 10.5px; padding: 0 4px; } .mu-chips { gap: 3px; padding-left: 6px; padding-right: 6px; } }
+.mu-cell.locked .art > svg.mu-ghost, .mu-card .art.locked > svg.mu-ghost { filter: none; opacity: 1; }
