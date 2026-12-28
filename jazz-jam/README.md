@@ -62,7 +62,7 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   take and the end of the card success, the curtain call's last chord heavy then medium.
 - **Saves:** `jazz-jam-v1` in localStorage (diff, best, perfect, played, help, offset, sound). A damaged save is ignored.
 - **Keys:** D F J K (or 1 to 4, or the arrow keys) for the strings; Space or Escape pauses.
-- **Cover:** `tools/tile.html` (serve the repo, open at 480 x 480) with `tools/tile-board.png`; Lion in his band clothes.
+- **Cover:** made by `arcade/tools/covers/covers.html` like every game's (see `arcade/tools/covers/README.md`), board `arcade/tools/covers/boards/jazz-jam.png`; Lion in his band clothes.
 - **Test hooks:** `JAZZ.demoWin(id, stars, perfect)` jumps to a song's curtain call; `JAZZ.autoplay(id, skill, jitter, diff)`
   plays a song with a robot finger (jitter in seconds either side: the timing test runs every song at 0.06 and expects
   no misses); `JAZZ.seek(seconds)`.

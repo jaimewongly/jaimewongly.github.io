@@ -257,7 +257,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "chess-pals", name: "Chess Pals", url: "/chess-pals/", img: "img/chess-pals.jpg",
-    blurb: "Take on a bunny, a lion or Baba the bear at chess.", color: "#c9e0b8", tags: ["puzzle", "cozy"],
+    blurb: "Take on a bunny, a lion or Baba the bear at chess.", color: "#e7d0b6", tags: ["puzzle", "cozy"],
     read(s) {
       const st = (s.json("chesspals.v1") || {}).stats || {};
       const wins = s.vals(st).reduce((n, r) => n + ((r && r.w) || 0), 0);
@@ -308,7 +308,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "sunny-slice", name: "Sunny Slice Pizzeria", url: "/sunny-slice-pizzeria/", img: "img/sunny-slice.jpg",
-    blurb: "Help Chef Lion bake every order in time.", color: "#f0c5bc", tags: ["action"],
+    blurb: "Help Chef Lion bake every order in time.", color: "#f3c1b4", tags: ["action"],
     read(s) {
       const d = s.json("sunnyslice.rush");
       if (!d) return;
@@ -318,7 +318,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "spider-solitaire", name: "Spider Solitaire", url: "/spider-solitaire/", img: "img/spider-solitaire.jpg",
-    blurb: "Build pretty card runs from King to Ace.", color: "#d4c9e9", tags: ["puzzle", "cozy"],
+    blurb: "Build pretty card runs from King to Ace.", color: "#c0dcbc", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("spider-solitaire.v1") || {};
       const n = +d.wins || 0;
@@ -376,7 +376,7 @@ window.ARCADE_GAMES = [
   {
     id: "fours-company", name: "Four's Company", url: "/fours-company/", img: "img/fours-company.jpg",
     fresh: "2026-12-27T23:45-06:00",   // new puzzles (word-levels)
-    blurb: "Find four groups of four.", color: "#d5c8ea", tags: ["puzzle"],
+    blurb: "Find four groups of four.", color: "#f4d1af", tags: ["puzzle"],
     read(s) {
       const all = s.vals(s.json("fours-company-progress-v1"));
       const won = all.filter((g) => g && g.result === "won").length;
@@ -386,13 +386,13 @@ window.ARCADE_GAMES = [
   },
   // MARBLE RUN (2026-12-28): build-then-watch contraption puzzles, 24 levels in 3 rooms. Saves in marblerun.v1:
   // done = { levelId: { bonus } } (bonus = the few-pieces star), builds = the pieces left on each board.
-  { id: "marble-run", name: "Marble Run", url: "/marble-run/", img: "img/marble-run.jpg", blurb: "Set ramps, springs, fans and seesaws, press Go, and watch one marble ring every bell.", color: "#b7e1d3", tags: ["puzzle"],
+  { id: "marble-run", name: "Marble Run", url: "/marble-run/", img: "img/marble-run.jpg", blurb: "Set ramps, springs, fans and seesaws, press Go, and watch one marble ring every bell.", color: "#e0cae7", tags: ["puzzle"],
     read: (s) => { const d = s.json("marblerun.v1"), done = d && d.done && typeof d.done === "object" ? Object.values(d.done) : [];
       const n = done.length, b = done.filter((x) => x && x.bonus).length;
       return { stats: [n && `${n} of 24 levels`, b && `${b} bonus star${b === 1 ? "" : "s"}`], cont: false }; } },
   // STAINED GLASS (2026-12-28): turn mirrors to send sunlight through coloured panes and light every lantern. Endless.
   // Saves in stained-glass-v1: gallery = finished windows, games = the board in play for each size and difficulty.
-  { id: "stained-glass", name: "Stained Glass", url: "/stained-glass/", img: "img/stained-glass.jpg", blurb: "Turn the mirrors, mix the light, and light every lantern in a garden window.", color: "#f1c5cb", tags: ["puzzle"],
+  { id: "stained-glass", name: "Stained Glass", url: "/stained-glass/", img: "img/stained-glass.jpg", blurb: "Turn the mirrors, mix the light, and light every lantern in a garden window.", color: "#c8cfea", tags: ["puzzle"],
     read: (s) => { const d = s.json("stained-glass-v1") || {}, n = Array.isArray(d.gallery) ? d.gallery.length : 0, times = s.vals(d.best).filter((t) => t > 0);
       return { stats: [n && `${n} window${n === 1 ? "" : "s"}`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
         cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.undo) && g.undo.length > 0) }; } },
@@ -404,14 +404,14 @@ window.ARCADE_GAMES = [
       return { stats: [r && `${r} trail${r === 1 ? "" : "s"}`, g && `${g} gold star${g === 1 ? "" : "s"}`], cont: !!(t && typeof t === "object" && !t.won && Array.isArray(t.words) && t.words.length > 1) }; } },
   // JAZZ JAM (2026-12-28, hidden until the hub launches it): a calm rhythm game in the museum's Jazz Lounge; Lion plays the
   // double bass. 12 songs. Saves in jazz-jam-v1: best = { songId: { easy, hard } } stars, perfect = { songId: { easy, hard } }.
-  { id: "jazz-jam", name: "Jazz Jam", url: "/jazz-jam/", img: "img/jazz-jam.jpg", blurb: "Play Lion's double bass with the house band: tap the notes as they slide down the strings, from slow walks to swing, bossa and a waltz.", color: "#e6c7e2", tags: ["action", "cozy"],
+  { id: "jazz-jam", name: "Jazz Jam", url: "/jazz-jam/", img: "img/jazz-jam.jpg", blurb: "Play Lion's double bass with the house band: tap the notes as they slide down the strings, from slow walks to swing, bossa and a waltz.", color: "#c7cde6", tags: ["action", "cozy"],
     read: (s) => { const d = s.json("jazz-jam-v1"), b = d && d.best && typeof d.best === "object" ? Object.values(d.best) : [], p = d && d.perfect && typeof d.perfect === "object" ? Object.values(d.perfect) : [];
       const n = b.filter((x) => x && typeof x === "object" && (x.easy || x.hard)).length, g = p.filter((x) => x && typeof x === "object" && (x.easy || x.hard)).length;
       return { stats: [n && `${n} of 12 songs`, g && `${g} Perfect take${g === 1 ? "" : "s"}`], cont: false }; } },
   // Teatime Sums: was Patchwork Sums (renamed with the Teatime reskin, Jaime 2026-12-23); id and address unchanged
   {
     id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg",
-    blurb: "Killer Sudoku at a cozy tea table.", color: "#efd9af", tags: ["puzzle"],
+    blurb: "Killer Sudoku at a cozy tea table.", color: "#cddfbe", tags: ["puzzle"],
     read(s) {
       // endless only since 2026-12-27 (no ready-made puzzles): counts and best times live in bento.endless per blend
       const ends = s.vals(s.json("bento.endless")).filter((e) => e && typeof e === "object");
@@ -494,7 +494,7 @@ window.ARCADE_GAMES = [
 
   {
     id: "lantern-festival", name: "Lantern Festival", url: "/lantern-festival/", img: "img/lantern-festival.jpg",
-    blurb: "Hang sleepy lanterns until every square glows.", color: "#f0cbc1", tags: ["puzzle", "cozy"],
+    blurb: "Hang sleepy lanterns until every square glows.", color: "#f3cfb4", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("lantern-festival.v1") || {};
       const n = +d.wins || 0;
@@ -509,7 +509,7 @@ window.ARCADE_GAMES = [
 
   {
     id: "parcel-post", name: "Parcel Post", url: "/parcel-post/", img: "img/parcel-post.jpg",
-    blurb: "Wrap the sheet into parcels, one stamp each.", color: "#ead1b8", tags: ["puzzle", "cozy"],
+    blurb: "Wrap the sheet into parcels, one stamp each.", color: "#e9caaf", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("parcel-post.v1") || {};
       // endless only since 2026-12-27: wins counts every sheet ever wrapped (an older save: its sheets, Endless and Daily)
@@ -632,7 +632,7 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
 
   // ---------- launched by the hub (2026-12-22) ----------
-  { id: "carousel", name: "Merry Rounds", url: "/carousel/", img: "img/carousel.jpg", blurb: "Slide the bands and rays of a rainbow carousel until every band is one colour.", color: "#c0d6e8", tags: ["puzzle", "cozy"],
+  { id: "carousel", name: "Merry Rounds", url: "/carousel/", img: "img/carousel.jpg", blurb: "Slide the bands and rays of a rainbow carousel until every band is one colour.", color: "#c6d1ec", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("merry-rounds:v2"), n = d && d.endless ? s.vals(d.endless).reduce((a, e) => a + ((e && +e.solved) || 0), 0) : 0;   // endless only since 2026-12-27
       const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.hist && g.hist.length));
@@ -652,12 +652,12 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} solved`], cont: going };
     } },
   // the Dress-Up Closet (Jaime, 2026-12-23: cream card, Tumble beside his own hat tiles); progress: friends with a saved outfit
-  { id: "dress-up", name: "Dress-Up Closet", url: "/dress-up/", img: "img/dress-up.jpg", blurb: "Dress the whole cast in hats, scarves and little extras.", color: "#eed7b4", tags: ["cozy"],
+  { id: "dress-up", name: "Dress-Up Closet", url: "/dress-up/", img: "img/dress-up.jpg", blurb: "Dress the whole cast in hats, scarves and little extras.", color: "#cec8ea", tags: ["cozy"],
     read(s) {
       const w = s.json("cozy.wardrobe"), n = w ? Object.keys(w).filter((k) => k !== "v" && w[k] && Object.keys(w[k]).length).length : 0;
       return { stats: [n && `${n} dressed`] };
     } },
-  { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#ecd8b1", tags: ["puzzle", "cozy"],
+  { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#bfdecf", tags: ["puzzle", "cozy"],
     read(s) {
       // endless only since 2026-12-27: wins counts every puzzle ever solved (an older save: its levels and Endless)
       const w = s.json("kakuro.wins");
@@ -672,14 +672,14 @@ window.ARCADE_GAMES = [
       return { stats: [f && `${f} word${f === 1 ? "" : "s"} found`], cont: !!(d && d.game && !d.game.done && Array.isArray(d.game.guesses) && d.game.guesses.length) }; } },
   // HIVE-FIVE-END
   { id: "plain-crossword", name: "Comfy Clues", url: "/plain-crossword/", img: "img/plain-crossword.jpg", fresh: "2026-12-27T23:45-06:00",   /* new crosswords (word-levels) */
-    blurb: "Cozy crosswords with everyday words. No trivia, ever.", color: "#eecdbf", tags: ["puzzle", "cozy"],
+    blurb: "Cozy crosswords with everyday words. No trivia, ever.", color: "#e8cfb5", tags: ["puzzle", "cozy"],
     read(s) {
       const all = s.vals(s.json("plain-crossword-progress-v1"));
       const done = all.filter((p) => p && p.done).length;
       const going = all.some((p) => p && !p.done && p.L && Object.keys(p.L).length);
       return { stats: [done && `${done} solved`], cont: going };
     } },
-  { id: "balloon-heights", name: "Lofty", url: "/balloon-heights/", img: "img/balloon-heights.jpg", blurb: "Fly every balloon at its own height, so each wind gust blows toward the higher one.", color: "#bbe2cc", tags: ["puzzle", "cozy"],
+  { id: "balloon-heights", name: "Lofty", url: "/balloon-heights/", img: "img/balloon-heights.jpg", blurb: "Fly every balloon at its own height, so each wind gust blows toward the higher one.", color: "#c1e0eb", tags: ["puzzle", "cozy"],
     read(s) {
       // endless only since 2026-12-27: skies flown are counted in wins (an older save not yet opened: its levels and endless skies)
       const d = s.json("balloonheights:v1") || {};
@@ -717,7 +717,7 @@ window.ARCADE_GAMES = [
       const n = ws.filter((w) => typeof w.best === "number").length;
       return { stats: [n && `${n} world${n === 1 ? "" : "s"} done`], cont: ws.some((w) => (w.at > 0 && w.at < 9) || !!w.cur) }; } },
   // Little Pinball (launched 2026-12-24). Cover buddy: Luigi with a pinball and a star (the cover only; there's no host in the game). Saves in little-pinball.v1: best = top score.
-  { id: "little-pinball", name: "Little Pinball", url: "/little-pinball/", img: "img/little-pinball.jpg", blurb: "A cozy classic pinball table: flip the ball round the lanes, light every goal and win the big show.", color: "#c0d8e8", tags: ["cozy", "action"],
+  { id: "little-pinball", name: "Little Pinball", url: "/little-pinball/", img: "img/little-pinball.jpg", blurb: "A cozy classic pinball table: flip the ball round the lanes, light every goal and win the big show.", color: "#f0c8c2", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("little-pinball.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
       return { stats: [b && `Best ${b.toLocaleString("en")}`] }; } },
   // Bonk-a-Clown (launched 2026-12-24). Snowball the white pig's booth (he took over from Lenteja, Jaime, 2026-12-24; his home is still Lofty): he is on the cover and on the game's cards in a party hat, holding a booth ball. Saves in bonk-a-clown.v1: best = top score, game = the one in progress.
@@ -741,7 +741,7 @@ window.ARCADE_GAMES = [
   // Pocket Parlour (billiards; built 2026-12-26, launched 2026-12-27 on Jaime's yes). A cozy billiards table
   // in Pepper's parlour: Clear the table (a little rack of 6 or the full 15) and twelve trick shots. Pepper hosts and is the cover
   // buddy, with a cue held upright. Saves in billiards.v1: best = { r6, r15: fewest shots }, stars[shot id] = 1..3, cur = the table in progress.
-  { id: "billiards", name: "Pocket Parlour", url: "/billiards/", img: "img/billiards.jpg", blurb: "Pull back, let go and clear the table at your own pace in Pepper's cozy parlour, or try a dozen gentle trick shots.", color: "#ecc6cf", tags: ["cozy", "action"],
+  { id: "billiards", name: "Pocket Parlour", url: "/billiards/", img: "img/billiards.jpg", blurb: "Pull back, let go and clear the table at your own pace in Pepper's cozy parlour, or try a dozen gentle trick shots.", color: "#b8e0dc", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("billiards.v1"), st = d && d.stars && typeof d.stars === "object" ? s.vals(d.stars).filter((v) => v === 1 || v === 2 || v === 3).length : 0;
       const b = d && d.best && typeof d.best === "object" ? d.best.r15 : 0;
       return { stats: [typeof b === "number" && b > 0 && `Best ${b} shots`, st && `${st} trick shot${st === 1 ? "" : "s"}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
@@ -754,7 +754,7 @@ window.ARCADE_GAMES = [
       const n = b && typeof b === "object" ? s.vals(b).filter((v) => typeof v === "number" && v > 0).length : 0, gold = new Set();
       if (c && typeof c === "object") s.vals(c).forEach((r) => { if (r && typeof r === "object") Object.keys(r).forEach((k) => { if (r[k] && typeof r[k] === "object" && +r[k].gold > 0) gold.add(k); }); });
       return { stats: [n && `${n} track${n === 1 ? "" : "s"} raced`, gold.size && `${gold.size} gold cup${gold.size === 1 ? "" : "s"}`] }; } },
-  { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#f1c6d0", tags: ["puzzle"],
+  { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#f4e9a9", tags: ["puzzle"],
     read(s) {   // endless only since 2026-12-27: puzzles served are counted in wins (an older save not yet opened: its orders and endless ones)
       const d = s.json("cakestacks:v1") || {};
       const n = d.wins != null ? +d.wins || 0 : s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) + s.vals(d.endless).reduce((a, v) => a + (+v || 0), 0);
@@ -766,13 +766,13 @@ window.ARCADE_GAMES = [
     // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
     read: (s) => { const d = s.json("slitherlink:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
       return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
-  { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#f5eaa3", tags: ["action"],
+  { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#dfe7b1", tags: ["action"],
     read: (s) => { const d = s.json("crossroads:v1"), b = d && d.bests ? Math.max(0, ...s.vals(d.bests).filter((x) => typeof x === "number")) : 0; return { stats: [b && `Best ${b}`] }; } },
-  { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into grinning imps that match when spun round.", color: "#efc7c3", tags: ["puzzle"],
+  { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into grinning imps that match when spun round.", color: "#efc3c6", tags: ["puzzle"],
     // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
     read: (s) => { const d = s.json("galaxies:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
       return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
-  { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", fresh: "2026-12-28T01:30-06:00",   /* Tricky stones chapter (wobble-hard) */ blurb: "Stack the stones on the stone heads in the sea and hold steady.", color: "#edd8b6", tags: ["action"],
+  { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", fresh: "2026-12-28T01:30-06:00",   /* Tricky stones chapter (wobble-hard) */ blurb: "Stack the stones on the stone heads in the sea and hold steady.", color: "#bfe3da", tags: ["action"],
     read: (s) => (s.json("balance:v1"), { stats: [] }) },
   { id: "toy-box", name: "Tiki Getaway", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the carved blocks so the fierce little tiki mask can make its getaway.", color: "#c4dcbc", tags: ["puzzle"],
     read: (s) => (s.json("toy-box-v1"), { stats: [] }) },

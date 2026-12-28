@@ -12,6 +12,6 @@ and every answer has a short explanation.
 - `js/art.js`: the art (Leelee, the open-book ornament, the wall, the ribbon, the bookshelf) and the display name, in one place.
 - `js/plates.js`: the bookplates, one small picture for each puzzle's theme (a pale outline on the menu until the
   puzzle is solved, then in colour; also at the top of the book page in play). Every new puzzle ships with its own picture.
-- `tools/tile.html` + `tools/make_share.py`: the square arcade tile (`img/tile.jpg`) and the share picture (`og-image.jpg`).
+- `tools/tile.html` + `tools/make_share.py`: the game's old square tile (`img/tile.jpg`). Not the arcade cover or the share picture any more: those come from `arcade/tools/covers/covers.html` and `arcade/tools/og/make_og.py` like every game's (see `arcade/tools/covers/README.md`).
 
 Original grids, clues, name and art.
