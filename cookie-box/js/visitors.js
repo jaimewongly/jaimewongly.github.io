@@ -4,7 +4,7 @@
      in img/friends, so they stand in exactly the same spot; a hat or anything else that reaches past that frame gets
      room added above or to the side.
    - Faces in round frames (Cookie Box's friend picker) are framed the way the closet frames its own picker circles.
-   - "Our regulars": the favourites pinned on the closet's Photo wall (cozy.favourites, up to 5) hang on a little
+   - "Our regulars": the favourites pinned on the closet's Photo wall (cozy.favourites, up to 10; five at a time, a fresh five each visit) hang on a little
      string of Polaroids, in their outfits.
    Nothing saved in the closet (no outfits, no favourites): visit.js isn't loaded at all, every customer is their
    picture and there's no string. A customer with nothing saved, or any trouble (visit.js missing, slow, or can't
@@ -47,7 +47,7 @@ window.VISITORS = (() => {
   const w = read("cozy.wardrobe");
   if (w && typeof w === "object") for (const k of Object.keys(w)) if (k !== "v" && w[k] && typeof w[k] === "object" && Object.keys(w[k]).length) saved[k] = true;
   let favs = read("cozy.favourites");
-  favs = Array.isArray(favs) ? [...new Set(favs.filter((x) => typeof x === "string"))].slice(0, 5) : [];
+  favs = Array.isArray(favs) ? [...new Set(favs.filter((x) => typeof x === "string"))].slice(0, 10) : [];
 
   let V = null, loading = null;
   // the closet's drawings, fetched once, the first time anything needs them
@@ -202,7 +202,7 @@ window.VISITORS = (() => {
     ready.then(() => {
       try {
         const size = +el.dataset.size || 44, label = el.dataset.label || "", names = size >= 44;
-        const ids = V ? (V.favourites() || []).slice(0, 5) : favs;
+        const ids = V ? (V.someFavourites ? V.someFavourites(5) : (V.favourites() || []).slice(0, 5)) : favs.slice(0, 5);   // five spots: a random five of up to ten
         const people = V ? V.friends() : [];
         const shots = [];
         for (const cid of ids) {

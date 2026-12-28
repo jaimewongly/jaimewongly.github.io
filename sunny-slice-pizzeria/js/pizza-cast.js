@@ -38,7 +38,7 @@ const PIZZA_CAST = (() => {
   api.ready = (async () => {
     try {
       if (/\.github\.io$/.test(location.hostname)) await script('../dress-up/js/visit.js', 4000);
-      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=ac6a5240', 8000); }
+      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=229861a5', 8000); }
       if (good()) {
         V = window.COZY_VISIT;
         stage = document.createElement('div');
@@ -255,7 +255,7 @@ const PIZZA_CAST = (() => {
     return (cache[key] = finish(M, mood, CHEF, { under: PIZZA_ART.apronStyled(M.bodyCx, apron), over: PIZZA_ART.hat(hat, M.bodyCx, M.headTop), noMark: true }));
   };
   api.chefFur = '#ffcf7a';
-  // The favourite friends pinned on the closet's Photo wall (up to five), as square photos for a string of
+  // The favourite friends pinned on the closet's Photo wall (five at most: with more pinned, a random five each visit), as square photos for a string of
   // Polaroids: [{ id, svg }], framed on the face the way the closet's own Photo wall frames them.
   const FACE = { hazel: [100, 101, 180], skunky: [100, 101, 180],   // (2026-12-23) Hazel and Skunky are drawn centred now
     lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
@@ -263,7 +263,7 @@ const PIZZA_CAST = (() => {
     const out = [];
     try {
       if (!V) return out;
-      for (const id of (V.favourites() || []).slice(0, 5)) {
+      for (const id of (V.someFavourites ? V.someFavourites(5) : V.favourites() || []).slice(0, 5)) {
         const [cx, cy] = FACE[id] || [100, 104, 176], dy = cy - 104;
         const svg = V.drawFriend(id, { viewBox: [cx - 112, -30 + (Math.abs(dy) > 10 ? dy : 0), 224, 224].join(' '), px });
         if (typeof svg === 'string' && /^\s*<svg[\s>]/.test(svg)) out.push({ id, svg });

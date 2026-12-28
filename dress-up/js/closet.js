@@ -825,8 +825,9 @@
   const saveWardrobe = () => { try { ls.setItem(KEY, JSON.stringify(wardrobe)); } catch (e) { /* private mode: just this visit */ } };
   // only the closet page writes the upgraded save back (js/visit.js reads it as it is)
   if (wasOld && !window.__CLOSET_HEADLESS) saveWardrobe();
-  // favourite friends (Jaime, round 3): up to five closet ids, in pinned order, shared with the arcade and the shops
-  const FAV = "cozy.favourites", FAV_MAX = 5;
+  // favourite friends (Jaime, round 3): up to ten closet ids (five until 2026-12-28), in pinned order, shared with the
+  // arcade and the shops. Places with five spots show five of them (COZY_VISIT.someFavourites, in js/visit.js).
+  const FAV = "cozy.favourites", FAV_MAX = 10;
   const readFavs = () => { const a = readJSON(FAV); return Array.isArray(a) ? [...new Set(a.filter((id) => typeof id === "string" && BY[id]))].slice(0, FAV_MAX) : []; };
   let favs = readFavs();
   const saveFavs = () => { try { if (favs.length) ls.setItem(FAV, JSON.stringify(favs)); else ls.removeItem(FAV); } catch (e) { /* just this visit */ } };
@@ -1038,11 +1039,12 @@
   const WALL_LINKS = ["friends", "favourites", "favorites", "wall", "photos", "besties"];
   const NAIL = `<svg class="nail" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="6.2" fill="none" stroke="#7a4e32" stroke-width="2.4"/><circle r="4.2" fill="#c9c1b6" stroke="#7a4e32" stroke-width="1.7"/><circle cx="-1.2" cy="-1.2" r="1.1" fill="#f4efe8"/></svg>`;
   const PIN = `<svg class="pin" viewBox="-7 -11 14 22" aria-hidden="true"><path d="M-3.5 -9 H3.5 C5 -9 5.5 -8 5.5 -7 V7 C5.5 8 5 9 3.5 9 H-3.5 C-5 9 -5.5 8 -5.5 7 V-7 C-5.5 -8 -5 -9 -3.5 -9 Z" fill="#e7b57e" stroke="#7a4e32" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 -8 V8" stroke="#7a4e32" stroke-width="1.3"/><path d="M-5.5 -1 H5.5" stroke="#f9dfb0" stroke-width="2"/></svg>`;
-  const TILT = [-4, 3, -2, 4, -3];
+  const TILT = [-4, 3, -2, 4, -3, 3, -3, 2, -4, 4];
+  const ROW = 5;   // photos on each clothesline: ten spots hang on two lines of five, so each photo stays its old size
   // a friend's photo: head, shoulders and some of the outfit
   // (follows where the face sits: Rosie's is lower down her teapot, so her photo frames lower too)
   const photo = (f) => drawFriend(f, selOf(f), `${f.dx - 12} ${-30 + (Math.abs(f.dy) > 10 ? f.dy : 0)} 224 224`, 64).replace("<svg", '<svg preserveAspectRatio="xMidYMin slice"');
-  // Where each favourite hangs: five spots, a friend's id or null, kept with the closet's own settings. cozy.favourites
+  // Where each favourite hangs: ten spots (two lines of five), a friend's id or null, kept with the closet's own settings. cozy.favourites
   // (what the games read) is the same friends in spot order. Another page may change the favourites: friends no longer
   // in it come down, and new ones take the first free spots.
   function spots() {
@@ -1058,15 +1060,17 @@
   function drawWall() {
     const L = spots();
     // the rope sags in the middle, tied to a nail at each end (Jaime: anchored, not ending in mid-air); each pin sits on it
-    let h = `<svg class="rope" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q50 24 100 4" fill="none" stroke="#7a4e32" stroke-width="2.6" vector-effect="non-scaling-stroke"/></svg>` +
+    const rope = `<svg class="rope" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q50 24 100 4" fill="none" stroke="#7a4e32" stroke-width="2.6" vector-effect="non-scaling-stroke"/></svg>` +
       NAIL.replace('class="nail"', 'class="nail l"') + NAIL.replace('class="nail"', 'class="nail r"');
+    let h = "";
     for (let i = 0; i < FAV_MAX; i++) {
-      const t = (i + 0.5) / FAV_MAX, sag = 4 + 40 * t * (1 - t), f = L[i] && BY[L[i]];
+      if (i % ROW === 0) h += (i ? "</div>" : "") + `<div class="row">${rope}`;
+      const t = (i % ROW + 0.5) / ROW, sag = 4 + 40 * t * (1 - t), f = L[i] && BY[L[i]];
       const style = `left:${t * 100}%;top:calc(${sag / 20} * var(--rope));transform:translateX(-50%) rotate(${TILT[i]}deg)`;
       h += f ? `<button class="pol" data-spot="${i}" data-id="${f.id}" style="${style}" aria-label="${f.name}. Tap to take down">${PIN}<span class="fr"><span class="ph">${photo(f)}</span><span class="nm">${f.name}</span></span></button>`
         : `<button class="pol blank" data-spot="${i}" style="${style}" aria-label="Empty spot">${PIN}<span class="fr"><span class="ph">+</span><span class="nm"></span></span></button>`;
     }
-    $("line").innerHTML = h;
+    $("line").innerHTML = h + "</div>";
     // a long name in a small photo: a touch smaller type rather than cut off
     $("line").querySelectorAll(".pol .nm").forEach((n) => { for (let fs = parseFloat(getComputedStyle(n).fontSize) || 12; n.scrollWidth > n.clientWidth && fs > 9; ) n.style.fontSize = (fs -= 0.5) + "px"; });
     // the whole cast, to pin from

@@ -97,6 +97,9 @@
   const swappable = () => T.ORDER.filter((id) => (T.BUILDINGS[id] || []).length > 1);
 
   // ---------- friends: up to 5 favourites from the closet, then today's fill-ins ----------
+  // The closet takes up to ten favourites (2026-12-28). The party keeps its five spots: with more than five pinned, a
+  // random five come each visit (the same draw as COZY_VISIT.someFavourites: picked once per page load, kept in pinned
+  // order). All ten at once was tried on a phone side by side and looked crowded (favourites-10 sheet).
   // Party pictures are 220 tall, all at the same scale, each body centred with any tail off to the side (dress-up
   // aac015b, ec01154); width here.
   // The whole cast can turn up (Jaime, 2026-12-24: everyone is an option to be there; still five at a time). The seven
@@ -108,7 +111,18 @@
   const sizeOf = (id) => { const p = PARTY[id]; return Array.isArray(p) ? p : [p, 220]; };
   const partyOf = (id) => { if (!PARTY[id]) return null; const [w, h] = sizeOf(id); return { id, img: `img/friends/party-${id}.png`, ar: w / h, k: h / 220 }; };
   let closetFavs = [];
-  try { const f = json("cozy.favourites"); if (Array.isArray(f)) closetFavs = f.filter((x) => typeof x === "string").slice(0, 5); } catch (e) { /* none */ }
+  try {
+    const f = json("cozy.favourites");
+    if (Array.isArray(f)) {
+      const all = [...new Set(f.filter((x) => typeof x === "string"))].slice(0, 10);
+      if (all.length <= 5) closetFavs = all;
+      else {
+        const o = all.slice();
+        for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+        closetFavs = all.filter((id) => o.slice(0, 5).includes(id));
+      }
+    }
+  } catch (e) { /* none */ }
   function rng(seed) {   // a small seeded PRNG: the same fill-ins all day, a new draw tomorrow
     let h = 2166136261; for (const c of seed) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
     return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

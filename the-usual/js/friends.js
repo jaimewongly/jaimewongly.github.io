@@ -7,7 +7,8 @@
 //   PALS.name(id)         the friend's name
 //   PALS.draw(id)         an SVG string of the friend, with fresh ids every call (or "" if they can't be drawn)
 //   PALS.rosie()          Rosie in her strawberries
-//   PALS.favs()           the player's favourite friends (the arcade's shared cozy.favourites, pinned order) that can be drawn
+//   PALS.favs()           the player's favourite friends (the arcade's shared cozy.favourites, pinned order) that can be drawn;
+//                         five at most: with more pinned (up to ten), a random five each visit
 //   PALS.portrait(id, svg) a Promise of the closet's head-and-shoulders frame for that drawing (a viewBox string), or null
 window.PALS = (() => {
   "use strict";
@@ -61,7 +62,7 @@ window.PALS = (() => {
     };
     document.head.appendChild(s);
   });
-  const favs = () => { try { return ((V && V.favourites && V.favourites()) || []).filter((id) => typeof id === "string" && /^[\w-]{1,40}$/.test(id)).slice(0, 5); } catch (e) { return []; } };
+  const favs = () => { try { return ((V && (V.someFavourites ? V.someFavourites(5) : V.favourites && V.favourites())) || []).filter((id) => typeof id === "string" && /^[\w-]{1,40}$/.test(id)).slice(0, 5); } catch (e) { return []; } };
   function portrait(id, svg) {
     try {
       if (V && typeof V.portrait === "function") return V.portrait(id, svg).then((vb) => (typeof vb === "string" && /^[\d.\s-]+$/.test(vb) ? vb : null)).catch(() => null);

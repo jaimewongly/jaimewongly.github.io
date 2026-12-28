@@ -1,8 +1,10 @@
 /* Visiting friends wear their Dress-Up Closet outfits (Jaime, 2026-12-22: "home outfit at home, closet outfit when
    visiting"; the arcade is the pilot). The covers' friends stay as they are (baked pictures with game props).
    - Nothing chosen in the closet's favourites (cozy.favourites): nothing here runs, the arcade is exactly as before.
-   - Favourites chosen (up to 5): the hill shows just those friends, dressed; the side peekers take turns among them,
-     and with fewer than 3, now and then one of today's other peekers drops by too (also in their saved outfit).
+   - Favourites chosen (up to 10; 5 until 2026-12-28): the hill shows just those friends, dressed, five at a time: with
+     more than five, each visit shows the next five in turn, so everyone gets their time on the hill. The side peekers
+     take turns among all of them, and with fewer than 3, now and then one of today's other peekers drops by too (also
+     in their saved outfit).
    The drawings come from the closet's own module (../dress-up/js/visit.js). If it doesn't load, or can't draw someone,
    that friend keeps today's picture; if nobody can be drawn, the hill and peekers stay exactly as they were. */
 (() => {
@@ -151,6 +153,20 @@
     SIDE_PEEK.setCast(list);
   }
 
+  // Who stands on the hill this visit: five or fewer favourites, all of them, as always. More than five: five at a time,
+  // the next five on each visit (wrapping round), so all of them get a turn. The peekers take every favourite, starting
+  // with the ones not on the hill, so the others turn up first. The turn is kept under arcade.hillTurn, only written
+  // once there are more than five.
+  function onTheHill(ids) {
+    const HILL = 5;
+    if (ids.length <= HILL) return { hill: ids, peek: ids };
+    let n = 0;
+    try { n = parseInt(localStorage.getItem("arcade.hillTurn"), 10) || 0; localStorage.setItem("arcade.hillTurn", String((n + 1) % 1000)); } catch (e) { n = Math.floor(Math.random() * ids.length); }
+    const at = (n * HILL) % ids.length, round = ids.slice(at).concat(ids.slice(0, at));
+    const pick = round.slice(0, HILL);
+    return { hill: ids.filter((id) => pick.includes(id)), peek: round.slice(HILL).concat(pick) };
+  }
+
   // fixed-pixel outlines at the same thickness, in drawing units, as the rest of the friend
   function fitFixed() {
     document.querySelectorAll("svg[data-vbw]").forEach((s) => {
@@ -169,10 +185,11 @@
       if (!V || typeof V.drawFriend !== "function") return;
       let ids = favs;
       try { if (typeof V.favourites === "function") ids = V.favourites(); } catch (e) { /* keep ours */ }
-      ids = (Array.isArray(ids) ? ids : []).filter((x) => typeof x === "string").slice(0, 5);
+      ids = (Array.isArray(ids) ? ids : []).filter((x) => typeof x === "string").slice(0, 10);
       if (!ids.length) return;
-      try { hill(V, ids); } catch (e) { /* today's hill stays */ }
-      try { peekers(V, ids); } catch (e) { /* today's peekers stay */ }
+      const turn = onTheHill(ids);
+      try { hill(V, turn.hill); } catch (e) { /* today's hill stays */ }
+      try { peekers(V, turn.peek); } catch (e) { /* today's peekers stay */ }
       try { fitFixed(); addEventListener("resize", fitSoon, { passive: true }); } catch (e) { /* outlines stay as drawn */ }
     })
     .catch(() => { /* the closet module isn't there: today's friends stay */ });
