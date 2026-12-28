@@ -39,6 +39,8 @@ Board sizes count the clue row and column (a 6 × 6 board has 5 × 5 squares to 
    choosing the digit that leaves the fewest number sets. Repeat until it's unique and needs exactly the wanted techniques.
 
 This runs in a Web Worker (`js/worker.js`), and one puzzle is kept ready for each size and difficulty you use.
+`tools/check.html?n=200` (served over http) makes `n` puzzles per size and difficulty and proves each one has exactly
+one answer.
 
 ## Files
 
