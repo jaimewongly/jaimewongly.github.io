@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#26305c">
+  <title>Jazz Jam</title>
+  <meta name="description" content="Play Lion's double bass with the house band in the Jazz Lounge: tap the notes as they slide down the strings, from slow walking basslines to swing, bossa, a ballad and a waltz. A game by Jaime.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Jazz Jam">
+  <meta property="og:description" content="Play Lion's double bass with the house band: tap the notes as they slide down the strings, from slow walks to swing, bossa and a waltz.">
+  <meta property="og:url" content="https://jaimewongly.github.io/jazz-jam/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%2326305c' stroke='%237a4e32' stroke-width='2'/%3E%3Cpath d='M16,27 C22,27 25,24 25,20 C25,16 22,15 22,13 C22,11 23,10 23,8 C23,5 20,4 16,4 C12,4 9,5 9,8 C9,10 10,11 10,13 C10,15 7,16 7,20 C7,24 10,27 16,27 Z' fill='%23c98548' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M15,13 V1 M17,13 V1' stroke='%23fff1dc' stroke-width='1.2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/style.css?v=20261228a">
+</head>
+<body data-view="menu">
+  <header class="hf">
+    <div class="hf-side hf-l">
+      <a class="hf-btn" id="arcadeBtn" data-arcade></a>
+      <button class="hf-btn" id="helpBtn" aria-label="How to play">?</button>
+    </div>
+    <h1 class="hf-plate"><span class="hf-name">Jazz Jam</span><span class="hf-tag">play bass with the house band</span><span class="hf-orn" id="plateOrn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r">
+      <button class="hf-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.6h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8Z" fill="#cfd8e3" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6"/></svg></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- the Jazz Lounge stage, over both views -->
+    <div class="stage-wrap"><div class="stage" id="stage" aria-hidden="true"></div></div>
+
+    <!-- the set list -->
+    <main id="menu" class="screen">
+      <div class="diff" role="group" aria-label="How much to play">
+        <button class="chip" id="diffEasy" aria-pressed="true">Easy</button>
+        <button class="chip" id="diffHard" aria-pressed="false">Hard</button>
+      </div>
+      <p class="diff-note" id="diffNote"></p>
+      <div class="songs" id="songs"></div>
+      <p class="menu-note" id="menuNote"></p>
+    </main>
+
+    <!-- a song -->
+    <main id="play" class="screen" hidden>
+      <div class="hud">
+        <div class="prog"><span class="prog-name" id="songName"></span><span class="prog-bar"><span class="prog-fill" id="progFill"></span></span></div>
+        <span class="groove" id="groove" data-n="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <button class="round" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.4" height="14" rx="1.8" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.8" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6"/></svg></button>
+      </div>
+      <div class="neck-wrap">
+        <canvas id="neck" aria-label="Lion's double bass. Tap a string as its note reaches the ring. Keys D, F, J and K."></canvas>
+        <p class="tuning" id="tuning" hidden>The band is tuning up...</p>
+        <p class="skip-note" id="skipNote" hidden>Tap to skip</p>
+      </div>
+      <p class="hint-line" id="hintLine"></p>
+      <div class="card" id="card" hidden>
+        <button class="card-x" id="cardX" aria-label="Close and look at the stage"><i data-hi="close"></i></button>
+        <h2 id="cardTitle"></h2>
+        <div class="card-stars" id="cardStars"></div>
+        <p class="card-line" id="cardLine"></p>
+        <div class="card-gold" id="cardGold" hidden><span id="cardGoldArt"></span><span id="cardGoldText"></span></div>
+        <p class="card-new" id="cardNew" hidden></p>
+        <div class="card-btns">
+          <button class="btn btn-main" id="nextBtn">Next song</button>
+          <button class="btn" id="againBtn">Play again</button>
+          <button class="btn" id="listBtn">Set list</button>
+        </div>
+      </div>
+      <button class="admire-back" id="admireBack" hidden>Show the card</button>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- how to play -->
+  <div class="sheet-back" id="helpBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <h2 id="helpTitle">How to play</h2>
+      <div class="demo" id="demo" aria-hidden="true"></div>
+      <ul class="help-list">
+        <li>Lion plays the <b>double bass</b> with the house band. The notes slide down his four strings.</li>
+        <li><b>Tap the string</b> as its note reaches the ring. A note with a ribbon is a long one: <b>hold</b> until the ribbon ends.</li>
+        <li>A missed note still plays, just softer. Nothing ever stops the song.</li>
+        <li>Each song gives <b>one to three stars</b> for timing. Play every note and hold every hold for a <b>Perfect take</b>: a gold record on the song.</li>
+        <li><b>Easy</b> plays the strong beats, and any string counts. <b>Hard</b> plays every note on its own string.</li>
+        <li>On a keyboard: D, F, J and K are the four strings. Space pauses.</li>
+        <li>Taps feel early or late? Settings has a <b>Timing</b> check.</li>
+      </ul>
+      <button class="btn btn-main" id="helpOk">Let's play</button>
+    </div>
+  </div>
+
+  <!-- paused -->
+  <div class="sheet-back" id="pauseBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <h2 id="pauseTitle">Paused</h2>
+      <p class="sheet-text">The band waits for you. Carry on picks up two beats back.</p>
+      <button class="btn btn-main" id="goOn">Carry on</button>
+      <button class="btn" id="restart">Start the song again</button>
+      <button class="btn" id="toList">Set list</button>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="sheet-back" id="setBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <button class="sheet-x" id="setX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="setTitle">Settings</h2>
+      <div class="set-list">
+        <button class="set-row" id="soundRow" role="switch" aria-checked="true"><span class="ico-slot"><i data-hi="sound"></i></span><span class="set-label">Sound</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="timingRow"><span class="ico-slot"><i data-hi="timer"></i></span><span class="set-label">Timing<small id="timingVal"></small></span></button>
+        <button class="set-row" id="setHelp"><span class="ico-slot">?</span><span class="set-label">How to play</span></button>
+      </div>
+      <button class="btn btn-main" id="setOk">Done</button>
+    </div>
+  </div>
+
+  <!-- the timing check -->
+  <div class="sheet-back" id="calBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="calTitle">
+      <button class="sheet-x" id="calX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="calTitle">Timing</h2>
+      <p class="sheet-text" id="calMsg"></p>
+      <button class="cal-pad" id="calPad" aria-label="Tap along">Tap</button>
+      <button class="btn btn-main" id="calStart">Start</button>
+      <div class="cal-fine"><button class="round" id="calMinus" aria-label="Ten milliseconds earlier">&minus;</button><b id="calVal"></b><button class="round" id="calPlus" aria-label="Ten milliseconds later">+</button></div>
+      <button class="btn" id="calReset">Reset to 0</button>
+      <button class="btn" id="calOk">Done</button>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261227care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="js/songs.js?v=20261228a"></script>
+  <script src="js/music.js?v=20261228a"></script>
+  <script src="js/game.js?v=20261228a"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

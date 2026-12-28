@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<!-- Jazz Jam: bakes the Jazz Lounge stage (the museum's own drawing, the band in their band clothes) into img/stage.svg.
+     Run tools/bake_stage.py; it opens this page in headless Edge and saves what it prints. -->
+<pre id="out"></pre>
+<script src="../../double-bubble/js/stickers.js"></script>
+<script src="../../hoodoo-digs/js/finds.js"></script>
+<script src="../../hoodoo-digs/js/art.js"></script>
+<script src="../../arcade/js/museum-data.js"></script>
+<script src="../../arcade/js/museum-fish.js"></script>
+<script src="../../arcade/js/museum-jokes.js"></script>
+<script src="../../arcade/js/museum-glow.js"></script>
+<script src="../../arcade/js/museum-art.js"></script>
+<script src="../../arcade/js/museum-backs.js"></script>
+<script src="../../arcade/js/museum-lounge.js"></script>
+<script src="../../dress-up/js/visit.js"></script>
+<script>
+Promise.resolve(window.COZY_VISIT && COZY_VISIT.ready).then(() => {
+  let s = MUSEUM_LOUNGE.room({ cast: true, tune: "Walking Home" });
+  // the museum's tap areas and solo tags are not needed in the game
+  s = s.replace(/<rect class="mu-tap[^>]*\/>/g, "");
+  document.getElementById("out").textContent = s;
+});
+</script></body></html>

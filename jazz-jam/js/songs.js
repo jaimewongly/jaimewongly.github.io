@@ -1,0 +1,423 @@
+/* Jazz Jam: the set list, composed in code.
+ *
+ * Each song is a chord chart in sections. From it this file writes every part the band plays: Lion's double bass
+ * (a walking line, a two-feel, a bossa or a waltz), Leelee's piano comping, Pepper's brushes or ride, and a lead line
+ * for Luigi's sax or Snowball's trumpet (a head built from the song's own two motifs, and later choruses of
+ * improvised-sounding lines). Every song is the same on every play: each has its own seeded dice.
+ *
+ * JJ_SONGS.build(song) returns { beat (s), bpb, total (s), bass: [...], events: [...], sections: [...] }:
+ *   bass:   { t, d (beats), m (midi), lane (0 E, 1 A, 2 D, 3 G string), hold, easy } in beats from the start
+ *   events: { t (beats), k (kind), ... } everything else the band plays, sorted by t
+ * The bass notes ARE the chart: Hard plays all of them, Easy only the ones marked easy (the rest play by themselves).
+ * JJ_SONGS.curtain(song) builds the curtain call: every friend takes a one-bar spotlight, then the big last chord. */
+(function () {
+  "use strict";
+
+  // ---------- chords ----------
+  const PC = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
+  const QUAL = {   // chord tones (for the bass and the lead) and the piano's rootless voicing
+    maj7: { tones: [0, 4, 7, 11], voice: [4, 7, 11, 14], scale: [0, 2, 4, 5, 7, 9, 11] },
+    6: { tones: [0, 4, 7, 9], voice: [4, 7, 9, 14], scale: [0, 2, 4, 5, 7, 9, 11] },
+    7: { tones: [0, 4, 7, 10], voice: [4, 9, 10, 14], scale: [0, 2, 4, 5, 7, 9, 10] },
+    "7b9": { tones: [0, 4, 7, 10], voice: [4, 9, 10, 13], scale: [0, 1, 4, 5, 7, 8, 10] },
+    m7: { tones: [0, 3, 7, 10], voice: [3, 7, 10, 14], scale: [0, 2, 3, 5, 7, 9, 10] },
+    m6: { tones: [0, 3, 7, 9], voice: [3, 7, 9, 14], scale: [0, 2, 3, 5, 7, 9, 11] },
+    m7b5: { tones: [0, 3, 6, 10], voice: [3, 6, 10, 12], scale: [0, 1, 3, 5, 6, 8, 10] },
+    dim7: { tones: [0, 3, 6, 9], voice: [3, 6, 9, 12], scale: [0, 2, 3, 5, 6, 8, 9, 11] },
+  };
+  function chord(name) {
+    const m = /^([A-G](?:#|b)?)(.*)$/.exec(name);
+    const root = PC[m[1]], q = QUAL[m[2] || "maj7"] || QUAL[m[2] === "" ? "maj7" : "7"];
+    return { name, root, q };
+  }
+
+  // ---------- seeded dice ----------
+  function dice(seed) {
+    let a = seed >>> 0;
+    const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    r.pick = (arr) => arr[Math.floor(r() * arr.length)];
+    return r;
+  }
+  const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+
+  // ---------- the bass's range: low E (40) to the G string's G (55) ----------
+  const LO = 40, HI = 55;
+  const fit = (m, lo = LO, hi = HI) => { while (m < lo) m += 12; while (m > hi) m -= 12; return m; };
+  const near = (pc, from, lo = LO, hi = HI) => {   // the pitch of class pc nearest to `from`, in range
+    let best = null;
+    for (let m = lo; m <= hi; m++) if (((m % 12) + 12) % 12 === pc && (best === null || Math.abs(m - from) < Math.abs(best - from))) best = m;
+    return best === null ? fit(pc + 48) : best;
+  };
+  const laneOf = (m) => (m < 45 ? 0 : m < 50 ? 1 : m < 55 ? 2 : 3);
+
+  /* ---------- THE SET LIST ----------
+   * feel: walk (swung, brushes), swing (ride), bossa (straight eighths), ballad, waltz (3/4).
+   * band: who plays. lead: who takes the melody. motifs: [rhythm [start, beats, degree]] x2, the song's own call and
+   * answer; degrees count up the chord's notes (0 the lowest near F4, 1 the next...). sections: [chords, style, part]
+   * with style the bass's way of playing (two, walk, bossa, waltz, waltz2, ballad) and part the lead's job
+   * (head, solo or nothing). */
+  const SONGS = [
+    { id: "walking-home", name: "Walking Home", feel: "walk", bpm: 84, key: "F", blurb: "a slow walk, just bass and brushes",
+      band: ["lion", "pepper"], seed: 11,
+      sections: [
+        [["F7", "Bb7"], "two"],
+        [["F7", "Bb7", "F7", "F7", "Bb7", "Bb7", "F7", "D7", "Gm7", "C7", "F7", "C7"], "two"],
+        [["F7", "Bb7", "F7", "F7", "Bb7", "Bb7", "F7", "D7", "Gm7", "C7", "F7", "C7"], "walk"],
+      ], end: "F6" },
+    { id: "lamplight-stroll", name: "Lamplight Stroll", feel: "walk", bpm: 92, key: "Bb", blurb: "Leelee's piano joins in",
+      band: ["lion", "pepper", "leelee"], seed: 23,
+      sections: [
+        [["Cm7", "F7"], "two"],
+        [["Cm7", "F7", "Bbmaj7", "Gm7", "Cm7", "F7", "Bb6", "F7"], "two"],
+        [["Cm7", "F7", "Bbmaj7", "Gm7", "Cm7", "F7", "Bb6", "F7"], "walk"],
+        [["Cm7", "F7", "Bbmaj7", "Gm7", "Cm7", "F7", "Bb6", "F7"], "walk"],
+      ], end: "Bb6" },
+    { id: "honey-toast", name: "Honey Toast", feel: "swing", bpm: 112, key: "F", blurb: "a sunny blues, swinging",
+      band: ["lion", "pepper", "leelee"], seed: 37,
+      sections: [
+        [["Gm7 C7", "F6"], "walk"],
+        [["F7", "Bb7", "F7", "Cm7 F7", "Bb7", "Bdim7", "F7", "Am7 D7", "Gm7", "C7", "F7 D7", "Gm7 C7"], "walk"],
+        [["F7", "Bb7", "F7", "Cm7 F7", "Bb7", "Bdim7", "F7", "Am7 D7", "Gm7", "C7", "F7 D7", "Gm7 C7"], "walk"],
+        [["F7", "Bb7", "F7", "Cm7 F7", "Bb7", "Bdim7", "F7", "Am7 D7", "Gm7", "C7", "F7 D7", "Gm7 C7"], "walk"],
+      ], end: "F6" },
+    { id: "velvet-chairs", name: "Velvet Chairs", feel: "ballad", bpm: 66, key: "Eb", blurb: "a ballad, long held notes",
+      band: ["lion", "pepper", "leelee", "luigi"], lead: "sax", seed: 41,
+      motifs: [[[0, 1.5, 3], [1.5, 0.5, 2], [2, 2, 1]], [[0.5, 0.5, 0], [1, 0.5, 1], [1.5, 0.5, 2], [2, 2, 4]]],
+      sections: [
+        [["Ebmaj7", "Bb7"], "ballad"],
+        [["Ebmaj7", "Cm7", "Fm7", "Bb7", "Gm7", "C7", "Fm7 Bb7", "Ebmaj7"], "ballad", "head"],
+        [["Ebmaj7", "Cm7", "Fm7", "Bb7", "Gm7", "C7", "Fm7 Bb7", "Ebmaj7"], "ballad", "head"],
+      ], end: "Ebmaj7" },
+    { id: "marble-floor-shuffle", name: "Marble Floor Shuffle", feel: "swing", bpm: 126, key: "Bb", blurb: "Snowball's trumpet comes in",
+      band: ["lion", "pepper", "leelee", "snowpig"], lead: "trumpet", seed: 53,
+      motifs: [[[0, 0.5, 2], [0.5, 0.5, 3], [1, 1, 4], [2.5, 0.5, 3], [3, 1, 2]], [[0.5, 0.5, 1], [1, 0.5, 2], [1.5, 1.5, 0], [3.5, 0.5, 1]]],
+      sections: [
+        [["Cm7 F7", "Cm7 F7"], "walk"],
+        [["Bb6 G7", "Cm7 F7", "Bb6 G7", "Cm7 F7", "Fm7 Bb7", "Ebmaj7 Ab7", "Dm7 G7", "Cm7 F7"], "walk"],
+        [["Bb6 G7", "Cm7 F7", "Bb6 G7", "Cm7 F7", "Fm7 Bb7", "Ebmaj7 Ab7", "Dm7 G7", "Cm7 F7"], "walk"],
+        [["Bb6 G7", "Cm7 F7", "Bb6 G7", "Cm7 F7", "Fm7 Bb7", "Ebmaj7 Ab7", "Dm7 G7", "Cm7 F7"], "walk", "head"],
+        [["Bb6 G7", "Cm7 F7", "Bb6 G7", "Cm7 F7", "Fm7 Bb7", "Ebmaj7 Ab7", "Dm7 G7", "Cm7 F7"], "walk", "head"],
+      ], end: "Bb6" },
+    { id: "little-bossa", name: "Little Bossa", feel: "bossa", bpm: 132, key: "C", blurb: "a gentle bossa nova",
+      band: ["lion", "pepper", "leelee", "luigi"], lead: "sax", seed: 67,
+      motifs: [[[0, 1.5, 2], [1.5, 1, 1], [2.5, 1.5, 0]], [[0.5, 0.5, 1], [1, 0.5, 2], [1.5, 0.5, 3], [2, 2, 2]]],
+      sections: [
+        [["Cmaj7", "Cmaj7", "Dm7", "G7"], "bossa"],
+        [["Cmaj7", "Cmaj7", "Dm7", "G7", "Em7", "A7", "Dm7", "G7", "Fmaj7", "Fm6", "Em7", "A7", "Dm7", "G7", "Cmaj7", "Cmaj7"], "bossa", "head"],
+        [["Cmaj7", "Cmaj7", "Dm7", "G7", "Em7", "A7", "Dm7", "G7", "Fmaj7", "Fm6", "Em7", "A7", "Dm7", "G7", "Cmaj7", "Cmaj7"], "bossa", "head"],
+      ], end: "Cmaj7" },
+    { id: "teacup-waltz", name: "Teacup Waltz", feel: "waltz", bpm: 138, bpb: 3, key: "Bb", blurb: "a jazz waltz, one two three",
+      band: ["lion", "pepper", "leelee", "luigi"], lead: "sax", seed: 97,
+      motifs: [[[0, 1, 2], [1, 1, 3], [2, 1, 1]], [[0, 2, 2], [2, 1, 0]]],
+      sections: [
+        [["Cm7", "F7", "Cm7", "F7"], "waltz2"],
+        [["Bbmaj7", "Bbmaj7", "Cm7", "F7", "Dm7", "G7", "Cm7", "F7", "Ebmaj7", "Ebm6", "Dm7", "G7", "Cm7", "F7", "Bbmaj7", "F7"], "waltz", "head"],
+        [["Bbmaj7", "Bbmaj7", "Cm7", "F7", "Dm7", "G7", "Cm7", "F7", "Ebmaj7", "Ebm6", "Dm7", "G7", "Cm7", "F7", "Bbmaj7", "F7"], "waltz", "solo"],
+        [["Bbmaj7", "Bbmaj7", "Cm7", "F7", "Dm7", "G7", "Cm7", "F7", "Ebmaj7", "Ebm6", "Dm7", "G7", "Cm7", "F7", "Bbmaj7", "F7"], "waltz", "head"],
+      ], end: "Bbmaj7" },
+    { id: "brass-rail-blues", name: "Brass Rail Blues", feel: "swing", bpm: 138, key: "Cm", blurb: "a minor blues with a trumpet",
+      band: ["lion", "pepper", "leelee", "snowpig"], lead: "trumpet", seed: 79,
+      motifs: [[[0, 1, 2], [1, 0.5, 3], [1.5, 0.5, 2], [2, 2, 1]], [[0.5, 0.5, 0], [1, 0.5, 1], [1.5, 0.5, 2], [2, 0.5, 1], [2.5, 1.5, 0]]],
+      sections: [
+        [["Ab7", "G7"], "walk"],
+        [["Cm7", "Cm7", "Cm7", "Cm7", "Fm7", "Fm7", "Cm7", "Cm7", "Ab7", "G7", "Cm7", "G7"], "walk", "head"],
+        [["Cm7", "Cm7", "Cm7", "Cm7", "Fm7", "Fm7", "Cm7", "Cm7", "Ab7", "G7", "Cm7", "G7"], "walk", "solo"],
+        [["Cm7", "Cm7", "Cm7", "Cm7", "Fm7", "Fm7", "Cm7", "Cm7", "Ab7", "G7", "Cm7", "G7"], "walk", "head"],
+      ], end: "Cm6" },
+    { id: "midnight-navy", name: "Midnight Navy", feel: "ballad", bpm: 76, key: "F", blurb: "a soft trumpet ballad",
+      band: ["lion", "pepper", "leelee", "snowpig"], lead: "trumpet", seed: 83,
+      motifs: [[[0, 2, 2], [2, 1, 3], [3, 1, 1]], [[0, 1, 0], [1, 1, 1], [2, 2, 3]]],
+      sections: [
+        [["Gm7", "C7"], "ballad"],
+        [["Fmaj7", "D7", "Gm7", "C7", "Am7", "D7", "Gm7 C7", "Fmaj7", "Bbmaj7", "Bbm6", "Am7", "D7", "Gm7", "C7", "Fmaj7", "C7"], "ballad", "head"],
+        [["Fmaj7", "D7", "Gm7", "C7", "Am7", "D7", "Gm7 C7", "Fmaj7"], "ballad", "head"],
+      ], end: "Fmaj7" },
+    { id: "spotlight-swing", name: "Spotlight Swing", feel: "swing", bpm: 160, key: "G", blurb: "the whole band, swinging hard",
+      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", lead2: "trumpet", seed: 101,
+      motifs: [[[0, 0.5, 0], [0.5, 0.5, 1], [1, 0.5, 2], [1.5, 0.5, 3], [2, 1.5, 4], [3.5, 0.5, 3]], [[0, 1, 2], [1.5, 0.5, 1], [2, 2, 0]]],
+      sections: [
+        [["Am7 D7", "Am7 D7", "Bm7 E7", "Am7 D7"], "walk"],
+        [["Gmaj7 Em7", "Am7 D7", "Bm7 E7", "Am7 D7", "Gmaj7 G7", "Cmaj7 Cm6", "Bm7 E7", "Am7 D7"], "walk", "head"],
+        [["Gmaj7 Em7", "Am7 D7", "Bm7 E7", "Am7 D7", "Gmaj7 G7", "Cmaj7 Cm6", "Bm7 E7", "Am7 D7"], "walk", "head"],
+        [["Gmaj7 Em7", "Am7 D7", "Bm7 E7", "Am7 D7", "Gmaj7 G7", "Cmaj7 Cm6", "Bm7 E7", "Am7 D7"], "walk", "solo2"],
+        [["Gmaj7 Em7", "Am7 D7", "Bm7 E7", "Am7 D7", "Gmaj7 G7", "Cmaj7 Cm6", "Bm7 E7", "Am7 D7"], "walk", "solo2"],
+        [["Gmaj7 Em7", "Am7 D7", "Bm7 E7", "Am7 D7", "Gmaj7 G7", "Cmaj7 Cm6", "Bm7 E7", "Am7 D7"], "walk", "head"],
+      ], end: "G6" },
+    { id: "rainy-window", name: "Rainy Window", feel: "bossa", bpm: 136, key: "Am", blurb: "a minor bossa for a grey day",
+      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "trumpet", lead2: "sax", seed: 113,
+      motifs: [[[0, 2, 3], [2, 0.5, 2], [2.5, 1.5, 1]], [[1, 0.5, 0], [1.5, 0.5, 1], [2, 2, 2]]],
+      sections: [
+        [["Am7", "Am7", "Bm7b5", "E7b9"], "bossa"],
+        [["Am7", "Am7", "Dm7", "Dm7", "Bm7b5", "E7b9", "Am7", "E7b9"], "bossa", "head"],
+        [["Am7", "Am7", "Dm7", "Dm7", "Bm7b5", "E7b9", "Am7", "E7b9"], "bossa", "head"],
+        [["Am7", "Am7", "Dm7", "Dm7", "Bm7b5", "E7b9", "Am7", "E7b9"], "bossa", "solo2"],
+        [["Am7", "Am7", "Dm7", "Dm7", "Bm7b5", "E7b9", "Am7", "E7b9"], "bossa", "solo2"],
+        [["Am7", "Am7", "Dm7", "Dm7", "Bm7b5", "E7b9", "Am7", "E7b9"], "bossa", "head"],
+      ], end: "Am6" },
+    { id: "last-call", name: "Last Call", feel: "swing", bpm: 176, key: "F", blurb: "the big closer, everyone in",
+      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "trumpet", lead2: "sax", seed: 127, finale: true,
+      motifs: [[[0, 0.5, 2], [0.5, 0.5, 3], [1, 0.5, 4], [1.5, 0.5, 3], [2, 0.5, 2], [2.5, 1.5, 1]], [[0, 1, 4], [1, 1, 3], [2, 0.5, 2], [2.5, 0.5, 1], [3, 1, 0]]],
+      sections: [
+        [["Gm7 C7", "Gm7 C7", "Am7 D7", "Gm7 C7"], "walk"],
+        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "head"],
+        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "head"],
+        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "solo2"],
+        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "solo2"],
+        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "solo"],
+        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "head"],
+        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "head"],
+      ], end: "F6" },
+  ];
+
+  const SWING = (bpm) => (bpm >= 170 ? 0.6 : bpm >= 140 ? 0.63 : 0.66);
+  const straight = (feel) => feel === "bossa";
+
+  // the chord on each beat of a bar: "Cm7 F7" splits the bar in two (in 3/4: two beats, then one)
+  function barChords(s, bpb) {
+    const parts = s.split(/\s+/).map(chord);
+    if (parts.length === 1) return Array(bpb).fill(parts[0]);
+    const half = bpb === 3 ? 2 : bpb / 2;
+    return Array.from({ length: bpb }, (_, i) => (i < half ? parts[0] : parts[1]));
+  }
+
+  // ---------- the bass ----------
+  function bassBar(style, ch, next, prev, r, bpb, barIdx) {
+    const out = [], first = ch[0], two = ch.some((c) => c.root !== first.root), half = bpb === 3 ? 2 : bpb / 2;
+    const root = near(first.root, prev == null ? 45 : prev, 40, 52);
+    const nextRoot = near(next.root, root);
+    const tone = (c, iv, from) => near((c.root + iv) % 12, from);
+    const approach = (target, from) => { const dir = from <= target ? -1 : 1; const roll = r(); if (roll < 0.62) return fit(target + dir); if (roll < 0.82) return near((target + 7) % 12, from); return fit(target - dir); };
+    if (style === "two" || style === "ballad") {
+      if (two) { const r2 = near(ch[half].root, root); out.push([0, 2, root], [2, 2, r2]); }
+      else if (style === "ballad" && barIdx % 4 === 3) out.push([0, 4, root]);
+      else out.push([0, 2, root], [2, 2, r() < 0.7 ? tone(first, first.q.tones[2], root) : approach(nextRoot, root)]);
+    } else if (style === "bossa") {
+      const c2 = two ? ch[2] : first, r2 = two ? near(c2.root, root) : root;
+      const fifth = (c, from) => near((c.root + c.q.tones[2]) % 12, from - 5);
+      out.push([0, 1.5, root], [1.5, 0.5, fifth(first, root)]);
+      out.push([2, 1.5, two ? r2 : fifth(first, root)], [3.5, 0.5, two ? fifth(c2, r2) : root]);
+    } else if (style === "waltz2") {
+      out.push([0, 3, root]);
+    } else if (style === "waltz") {
+      if (barIdx % 4 === 3) out.push([0, 3, root]);
+      else if (barIdx % 8 === 5 && r() < 0.6) out.push([0, 2, root], [2, 1, approach(nextRoot, root)]);
+      else out.push([0, 1, root], [1, 1, tone(first, first.q.tones[r() < 0.5 ? 1 : 2], root)], [2, 1, approach(nextRoot, root)]);
+    } else {   // walk
+      if (two) {
+        const r2 = near(ch[half].root, root);
+        out.push([0, 1, root], [1, 1, r() < 0.5 ? approach(r2, root) : tone(first, first.q.tones[r() < 0.5 ? 1 : 2], root)]);
+        out.push([2, 1, r2], [3, 1, approach(near(next.root, r2), r2)]);
+      } else {
+        const pat = r.pick(["up", "up", "down", "step", "oct"]);
+        const t = first.q.tones;
+        let b1, b2;
+        if (pat === "up") { b1 = fit(root + t[1], root, root + 12); b2 = fit(root + t[2], root, root + 12); }
+        else if (pat === "down") { b1 = fit(root + t[3] - 12, root - 12, root); b2 = fit(root + t[2] - 12, root - 12, root); }
+        else if (pat === "step") { b1 = root + first.q.scale[1]; b2 = root + t[1]; }
+        else { b1 = root + 12 <= HI ? root + 12 : root + t[2]; b2 = fit(root + t[3], root, root + 12); }
+        b1 = fit(b1); b2 = fit(b2);
+        out.push([0, 1, root], [1, 1, b1], [2, 1, b2], [3, 1, approach(near(next.root, b2), b2)]);
+      }
+    }
+    return out;
+  }
+
+  // ---------- the lead: the head (the song's two motifs, call and answer) and solos ----------
+  function leadTones(c, lo, hi) {   // chord tones plus the ninth, every octave between lo and hi
+    const pcs = [...c.q.tones, 14].map((iv) => (c.root + iv) % 12), out = [];
+    for (let m = lo; m <= hi; m++) if (pcs.includes(m % 12)) out.push(m);
+    return out;
+  }
+  function headBar(song, ch, barInSec, r, bpb) {
+    const phrase = barInSec % 4, mot = song.motifs || [[[0, 2, 2], [2, 2, 1]], [[0, 1, 0], [1, 1, 1], [2, 2, 2]]];
+    let rh;
+    if (phrase === 3) rh = bpb === 3 ? [[0, 2.5, 2]] : [[0, 3, 2]];     // the phrase ends on a long note, then a breath
+    else rh = mot[phrase === 1 ? 1 : 0].map(([a, d, g]) => [a, d, g + (phrase === 2 ? 1 : 0)]);
+    const out = [];
+    rh.forEach(([a, d, g]) => {
+      if (a >= bpb) return;
+      const c = ch[Math.min(bpb - 1, Math.floor(a))], pool = leadTones(c, 60, 82), base = pool.findIndex((m) => m >= 65);
+      const m = pool[Math.max(0, Math.min(pool.length - 1, base + g))];
+      out.push([a, Math.min(d, bpb - a), m]);
+    });
+    return out;
+  }
+  function soloBar(ch, r, bpb, state) {
+    // eighth-note lines that wander up and down the chord, with breaths; a long note now and then
+    const out = []; let b = r() < 0.3 ? 0.5 : 0;
+    const pool = (c) => { const s = c.q.scale.map((iv) => (c.root + iv) % 12), o = []; for (let m = 62; m <= 81; m++) if (s.includes(m % 12)) o.push(m); return o; };
+    if (r() < 0.18) { const c = ch[0], p = leadTones(c, 64, 79); out.push([0, bpb - 0.5, r.pick(p)]); return out; }
+    while (b < bpb - 0.01) {
+      const c = ch[Math.min(bpb - 1, Math.floor(b))], p = pool(c);
+      let i = p.indexOf(state.m); if (i < 0) i = p.findIndex((m) => m >= state.m); if (i < 0) i = p.length - 1;
+      if (state.m > 77) state.dir = -1; else if (state.m < 65) state.dir = 1; else if (r() < 0.22) state.dir = -state.dir;
+      i = Math.max(0, Math.min(p.length - 1, i + state.dir * (r() < 0.75 ? 1 : 2)));
+      state.m = p[i];
+      // land chord tones on the beats
+      if (Math.abs(b - Math.round(b)) < 0.01) { const ct = leadTones(c, 60, 82); state.m = ct.reduce((a, m) => (Math.abs(m - state.m) < Math.abs(a - state.m) ? m : a), ct[0]); }
+      const long = r() < 0.16;
+      out.push([b, long ? 1 : 0.5, state.m]);
+      b += long ? 1.5 : 0.5;
+    }
+    return out;
+  }
+
+  // ---------- the piano ----------
+  function voicing(c) { return c.q.voice.map((iv) => { let m = 48 + ((c.root + iv) % 12); while (m < 55) m += 12; while (m > 69) m -= 12; return m; }).sort((a, b) => a - b); }
+  function compBar(feel, ch, r, bpb, slow) {
+    let pat;
+    if (feel === "bossa") pat = r.pick([[[0, 0.5], [1.5, 0.5], [3, 0.5]], [[0.5, 0.5], [2, 0.5], [3.5, 0.5]], [[0, 0.5], [1.5, 1], [3.5, 0.5]]]);
+    else if (feel === "ballad") pat = r() < 0.6 ? [[0, 3.6, "roll"]] : [[0, 1.8, "roll"], [2, 1.8, "roll"]];
+    else if (feel === "waltz") pat = r.pick([[[1, 0.6], [2, 0.6]], [[0, 0.8], [1.5, 0.4]], [[1, 0.5], [2.5, 0.4]]]);
+    else if (slow) pat = r.pick([[[0, 1.6], [2, 1.6]], [[0, 3.5]], [[1.5, 1], [3.5, 0.4]]]);
+    else pat = r.pick([[[0, 0.6], [1.5, 0.4]], [[1.5, 0.4], [3.5, 0.4]], [[0, 0.4], [2, 0.4]], [[0.5, 0.4], [2.5, 0.6]], [[0, 0.6], [1.5, 0.4], [3, 0.4]]]);
+    return pat.filter(([a]) => a < bpb).map(([a, d, roll]) => ({ a, d, notes: voicing(ch[Math.min(bpb - 1, Math.floor(a))]), roll: !!roll }));
+  }
+
+  // ---------- the drums ----------
+  function drumBar(feel, bpb, r, ride, add) {
+    if (feel === "bossa") {
+      [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].forEach((b, i) => add(b, "shaker", i % 2 ? 0.55 : 0.8));
+      r() < 0.5 ? [0, 1.5, 3].forEach((b) => add(b, "rim", 0.9)) : [1, 2.5].forEach((b) => add(b, "rim", 0.9));
+      add(0, "kick", 0.55); add(1.5, "kick", 0.35); add(2, "kick", 0.5); add(3.5, "kick", 0.35);
+      return;
+    }
+    if (feel === "ballad") {
+      add(0, "swish", 0.9, 2); add(2, "swish", 0.9, 2); add(1, "tap", 0.45); add(3, "tap", 0.5);
+      if (ride) { add(1, "ride", 0.45); add(3, "ride", 0.45); }
+      add(0, "kick", 0.3);
+      return;
+    }
+    if (feel === "waltz") {   // brushes in three: one long swirl a bar, light taps on two and three
+      add(0, "swish", 0.85, 3); add(0, "kick", 0.4); add(1, "tap", 0.6); add(2, "tap", 0.5);
+      if (r() < 0.35) add(2.5, "tap", 0.35);
+      if (ride) add(0, "ride", 0.4);
+      return;
+    }
+    for (let b = 0; b < bpb; b++) {
+      if (!ride) add(b, "swish", 0.85, 1);
+      if (b % 2) add(b, "tap", 0.9);
+      if (b % 2 === 0) add(b, "kick", 0.42);
+      if (ride) { add(b, "ride", b % 2 ? 0.95 : 0.75); if (b % 2) add(b + 0.5, "ride", 0.5); }
+    }
+  }
+
+  // ---------- the whole song ----------
+  function build(song) {
+    const bpb = song.bpb || 4, beat = 60 / song.bpm, sw = straight(song.feel) ? 0.5 : SWING(song.bpm);
+    const r = dice(song.seed || hash(song.id));
+    const swing = (b) => { const w = Math.floor(b + 1e-6), f = b - w; return w + (Math.abs(f - 0.5) < 1e-6 ? sw : f); };
+    const COUNT = bpb;                                   // one bar of count-in clicks first
+    const bars = [];
+    song.sections.forEach(([chs, style, part], si) => chs.forEach((s, i) => bars.push({ ch: barChords(s, bpb), style, part: part || null, si, i })));
+    const endCh = chord(song.end);
+    bars.push({ ch: Array(bpb).fill(endCh), style: "end", part: null, si: song.sections.length, i: 0 });
+    const bass = [], events = [], add = (t, k, o) => events.push(Object.assign({ t, k }, o));
+    for (let b = 0; b < COUNT; b++) add(b, "click", { v: b === 0 ? 1 : 0.7 });
+    let prev = null, last = 45;
+    const solo = { m: 70, dir: 1 };
+    const slow = song.bpm < 100;
+    const barSec = bpb * beat;
+    bars.forEach((bar, bi) => {
+      const t0 = COUNT + bi * bpb, ch = bar.ch, next = (bars[bi + 1] || bar).ch[0];
+      const ride = song.feel === "swing" || (song.feel === "ballad" && bar.part === "head");
+      // the bass
+      if (bar.style === "end") {
+        const m = near(ch[0].root, last, 40, 50);
+        bass.push({ t: t0, d: bpb * 2, m, lane: laneOf(m), hold: true, easy: true, last: true });
+      } else {
+        bassBar(bar.style, ch, next, prev, r, bpb, bar.i).forEach(([a, d, m]) => {
+          const hold = d >= 2;
+          const easy = a === 0 || (bpb === 4 && a === 2 && barSec > 2.6 && bar.style !== "bossa");
+          bass.push({ t: t0 + a, d, m, lane: laneOf(m), hold, easy, light: bpb === 3 && a > 0 });
+          last = m;
+        });
+        prev = last;
+      }
+      // the drums
+      if (song.band.includes("pepper")) {
+        if (bar.style === "end") { add(t0, "ride", { v: 1.3 }); add(t0, "kick", { v: 0.7 }); add(t0, "swish", { v: 1, d: bpb * 1.6 }); }
+        else drumBar(song.feel, bpb, r, ride, (b, k, v, d) => add(t0 + (k === "ride" || k === "tap" ? swing(b) : b), k, { v, d: d || 1 }));
+      }
+      // the piano
+      if (song.band.includes("leelee") && !(bar.si === 0 && song.id === "lamplight-stroll")) {
+        if (bar.style === "end") voicing(ch[0]).concat([voicing(ch[0])[0] + 12, voicing(ch[0])[2] + 12]).forEach((m, j) => add(t0 + j * 0.06, "piano", { m, d: bpb * 1.8, v: 0.8 }));
+        else compBar(song.feel, ch, r, bpb, slow).forEach((c) => c.notes.forEach((m, j) => add(t0 + swing(c.a) + (c.roll ? j * 0.09 : j * 0.012), "piano", { m, d: c.d, v: c.a === 0 ? 0.85 : 0.72 })));
+      }
+      // the lead
+      const who = (part) => (part === "solo2" ? (bar.i % 8 < 4 ? song.lead : song.lead2 || song.lead) : song.lead);
+      if (bar.part && song.lead && bar.style !== "end") {
+        const inst = who(bar.part);
+        const line = bar.part === "head" ? headBar(song, ch, bar.i, r, bpb) : soloBar(ch, r, bpb, solo);
+        line.forEach(([a, d, m]) => add(t0 + swing(a), "lead", { m, d: d * 0.94, inst, v: 1 }));
+        // in the last head with two horns, the second one plays a harmony a third or so under
+        if (bar.part === "head" && song.lead2 && bar.si >= song.sections.length - 1) line.forEach(([a, d, m]) => {
+          const c = ch[Math.min(bpb - 1, Math.floor(a))], p = leadTones(c, 55, 80), under = p.filter((x) => x < m - 2).pop();
+          if (under) add(t0 + swing(a), "lead", { m: under, d: d * 0.94, inst: song.lead2, v: 0.7 });
+        });
+      }
+      if (bar.style === "end" && song.lead) add(t0, "lead", { m: leadTones(ch[0], 64, 78).filter((m) => m % 12 === (ch[0].root + 7) % 12)[0] || 72, d: bpb * 1.7, inst: song.lead, v: 1 });
+    });
+    events.sort((a, b) => a.t - b.t);
+    // who plays when, for the stage lights: the lead's spotlight lights while their line plays
+    const sections = bars.map((bar, bi) => ({ t: COUNT + bi * bpb, part: bar.part, lead: bar.part ? (bar.part === "solo2" ? (bar.i % 8 < 4 ? song.lead : song.lead2 || song.lead) : song.lead) : null }));
+    const total = (COUNT + bars.length * bpb + bpb) * beat;
+    return { song, beat, bpb, count: COUNT, total, bass, events, sections, swing };
+  }
+
+  // ---------- the curtain call: one bar each in the spotlight, then the last chord ----------
+  // The order: Pepper's fill, Leelee's run, Luigi's sax, Snowball's trumpet, Lion's bass, then everyone.
+  // Last Call goes round twice and holds its last chord longer.
+  function curtain(song) {
+    const bpm = Math.max(120, Math.min(176, Math.round(song.bpm * 1.15))), beat = 60 / bpm, sw = SWING(bpm);
+    const swing = (b) => { const w = Math.floor(b + 1e-6), f = b - w; return w + (Math.abs(f - 0.5) < 1e-6 ? sw : f); };
+    const key = chord(song.end).root, tonic = song.end.includes("m") && !song.end.includes("maj") ? "m6" : "6";
+    const nm = (iv, q) => { const n = Object.keys(PC).find((k) => PC[k] === ((key + iv) % 12) && k.length <= 2 && !k.includes("#")); return n + q; };
+    const turn = [nm(0, tonic), nm(9, "7"), nm(2, "m7"), nm(7, "7")];
+    const order = ["pepper", "leelee", "luigi", "snowpig", "lion"];
+    const rounds = song.finale ? 2 : 1;
+    const r = dice((song.seed || 1) * 7 + 3), events = [], add = (t, k, o) => events.push(Object.assign({ t, k }, o));
+    const spots = [];
+    let t = 0, last = 45;
+    const solo = { m: 72, dir: 1 };
+    for (let round = 0; round < rounds; round++) order.forEach((who, i) => {
+      const ch = barChords(turn[i % 4], 4), next = barChords(turn[(i + 1) % 4], 4)[0];
+      spots.push({ t, who });
+      // everyone keeps time under the soloist: walking bass, ride and soft comping
+      const walk = bassBar(who === "lion" ? "walk" : "walk", ch, next, last, r, 4, i);
+      if (who === "lion") {   // Lion's bar: walking eighths up the neck
+        const root = near(ch[0].root, last, 40, 50);
+        [0, 2, 4, 5, 7, 9, 10, 12].forEach((iv, j) => add(t + swing(j * 0.5), "bass", { m: fit(root + iv, 40, 58), d: 0.5, v: 1 }));
+        last = root;
+      } else walk.forEach(([a, d, m]) => { add(t + a, "bass", { m, d, v: 0.85 }); last = m; });
+      for (let b = 0; b < 4; b++) { add(t + b, "ride", { v: b % 2 ? 0.9 : 0.7 }); if (b % 2) { add(t + swing(b + 0.5), "ride", { v: 0.5 }); add(t + b, "tap", { v: 0.8 }); } }
+      if (who === "pepper") {   // a fill round the kit
+        [0, 0.5, 1, 1.5, 2, 2.333, 2.667, 3, 3.333, 3.667].forEach((b, j) => add(t + b, j % 3 === 2 ? "kick" : "tap", { v: 0.7 + j * 0.03 }));
+      } else if (who === "leelee") {   // a run up the keys
+        const v = voicing(ch[0]);
+        for (let j = 0; j < 10; j++) add(t + j * 0.333, "piano", { m: v[j % 4] + 12 * Math.floor(j / 4), d: 0.4, v: 0.8 });
+      } else if (who === "luigi" || who === "snowpig") {
+        soloBar(ch, r, 4, solo).forEach(([a, d, m]) => add(t + swing(a), "lead", { m, d: d * 0.92, inst: who === "luigi" ? "sax" : "trumpet", v: 1 }));
+      }
+      if (who !== "leelee") compBar("swing", ch, r, 4, false).forEach((c) => c.notes.forEach((m, j) => add(t + swing(c.a) + j * 0.012, "piano", { m, d: c.d, v: 0.6 })));
+      t += 4;
+    });
+    // everyone: a big pickup into the last chord, the drums roll, the horns hold
+    const fin = chord(nm(0, tonic === "m6" ? "m6" : "6")), hold = song.finale ? 8 : 6;
+    [[0, 7], [0.667, 9], [1, 11], [1.667, 12]].forEach(([b, iv]) => { add(t + b, "lead", { m: 60 + ((key + iv) % 12) + 12, d: 0.3, inst: "trumpet", v: 0.9 }); add(t + b, "lead", { m: 60 + ((key + iv - 3 + 12) % 12) + 12, d: 0.3, inst: "sax", v: 0.8 }); });
+    for (let j = 0; j < 16; j++) add(t + j * 0.125, "tap", { v: 0.35 + j * 0.04 });
+    t += 2;
+    spots.push({ t, who: "all" });
+    add(t, "bass", { m: near(key, 43, 40, 50), d: hold, v: 1.1 });
+    add(t, "kick", { v: 0.9 }); add(t, "ride", { v: 1.6 }); add(t + 0.02, "ride", { v: 1.2 });
+    add(t, "swish", { v: 1.2, d: hold * 0.8 });
+    const fv = voicing(fin); fv.concat([fv[1] + 12, fv[3] + 12]).forEach((m, j) => add(t + j * 0.05, "piano", { m, d: hold, v: 0.85 }));
+    add(t, "lead", { m: 60 + ((key + 4 - (tonic === "m6" ? 1 : 0)) % 12) + 12, d: hold * 0.9, inst: "trumpet", v: 1 });
+    add(t, "lead", { m: 60 + ((key + 9) % 12), d: hold * 0.9, inst: "sax", v: 0.85 });
+    events.sort((a, b) => a.t - b.t);
+    return { beat, bpb: 4, events, spots, end: t + hold, chordAt: t, swing };
+  }
+
+  const SPEED = { easy: 1, hard: 1 };
+  window.JJ_SONGS = { SONGS, build, curtain, chord, laneOf, SPEED };
+})();
