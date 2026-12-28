@@ -234,9 +234,9 @@
   // ---- the clock tower's chime (Jaime, 2026-12-27: "an hourly clock toll sound in the town") ----
   // The four notes are the first phrase of the Westminster quarters (traditional, public domain), up an octave for a
   // phone's speaker: G#, F#, E, then the low B. On the hour the phrase is followed by one soft bong per hour on a
-  // 12-hour clock, 0.66 s apart, on a lower E bell. A tap on the clock tower plays the phrase alone.
+  // 12-hour clock, 1.6 s apart (Jaime: spaced out like a real town clock), on a lower E bell. A tap on the clock tower plays the phrase alone.
   // plan(bongs): the strike times in seconds from the start, and how long it rings, for the bell's swing and the buzzes
-  const CHIME = { notes: [830.61, 739.99, N.E5, 493.88], gap: 0.48, rest: 1.25, every: 0.66, bong: 329.63, tail: 2.4 };
+  const CHIME = { notes: [830.61, 739.99, N.E5, 493.88], gap: 0.48, rest: 1.6, every: 1.6, bong: 329.63, tail: 2.8 };
   function chimePlan(bongs) {
     const tune = CHIME.notes.map((_, i) => i * CHIME.gap), b0 = tune[tune.length - 1] + CHIME.rest, hits = [];
     for (let i = 0; i < (bongs || 0); i++) hits.push(+(b0 + i * CHIME.every).toFixed(3));
@@ -246,7 +246,7 @@
   const chimeSound = (bongs) => (v) => {
     const P = chimePlan(bongs);
     CHIME.notes.forEach((f, i) => v.bell({ at: P.tune[i], f, vol: i === 3 ? 0.062 : 0.056, parts: INST.tower, len: i === 3 ? 0.9 : 0.7, wet: 0.4, lp: 3400 }));
-    P.bongs.forEach((at) => v.bell({ at, f: CHIME.bong, vol: 0.07, parts: INST.tower, len: 1.0, wet: 0.45, lp: 2600 }));
+    P.bongs.forEach((at) => v.bell({ at, f: CHIME.bong, vol: 0.07, parts: INST.tower, len: 1.7, wet: 0.45, lp: 2600 }));
   };
   // how loud each sound plays into the master (set by measuring, see VOLUME)
   const LEVEL = {

@@ -748,7 +748,7 @@
       let a = 0;
       if (t < tuneEnd + 0.24) a = 9 * Math.cos(Math.PI * t / 0.48);   // a smaller swing, one side per note
       else if (P.bongs.length && t < P.bongs[0] - 0.33) a = 9 * Math.cos(Math.PI * (tuneEnd + 0.24) / 0.48) * Math.max(0, 1 - (t - tuneEnd - 0.24) / 0.5);
-      else if (P.bongs.length) a = 15 * Math.cos(Math.PI * (t - P.bongs[0]) / 0.66);   // a full swing, one side per bong
+      else if (P.bongs.length) a = 15 * Math.cos(Math.PI * (t - P.bongs[0]) / ((P.bongs[1] - P.bongs[0]) || 1.6));   // a full swing, one side per bong
       const last = P.bongs.length ? P.bongs[P.bongs.length - 1] : tuneEnd;
       if (t > last) a *= Math.exp(-(t - last) / 0.7);
       document.querySelectorAll("#map .mv-bell > g, #spot .mv-bell > g").forEach((g) => {
