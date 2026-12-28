@@ -259,9 +259,10 @@
 
   // ---------- tiles and sheets ----------
   const updOf = (g) => (window.arcadeUpdate ? window.arcadeUpdate(g.id, S) : null);   // a big update's ribbon (games.js ARCADE_UPDATED)
+  const freshOf = (g) => !!(window.arcadeFresh && window.arcadeFresh(g, true));   // new levels since it was last opened (games.js FRESH)
   const heart = (g) => `<button type="button" class="h" data-fav="${g.id}" aria-pressed="${isFav(g)}" aria-label="Favourite ${esc(g.name)}">${isFav(g) ? IC.heartOn || "" : IC.heartOff || ""}</button>`;
   const tile = (g) => `<li class="t"><a href="${g.url}${g.q || ""}" data-id="${g.id}" aria-label="Play ${esc(g.name)}${g.theme ? `, ${esc(g.theme)}` : ""}"><img src="${g.img}" alt="" loading="lazy" decoding="async" width="480" height="480">
-    ${!played(g) ? `<span class="new">New!</span>` : updOf(g) ? `<span class="new upd">${esc(updOf(g).label)}</span>` : ""}<b>${esc(g.name)}</b><i>${esc(KIND[g.id] || "")}</i></a>${heart(g)}</li>`;
+    ${!played(g) ? `<span class="new">New!</span>` : updOf(g) ? `<span class="new upd">${esc(updOf(g).label)}</span>` : freshOf(g) ? window.arcadeFreshSticker(g, window.arcadeFreshPop(g)) : ""}<b>${esc(g.name)}</b><i>${esc(KIND[g.id] || "")}</i></a>${heart(g)}</li>`;
   const X = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6,6 L18,18 M18,6 L6,18" stroke="#7a4e32" stroke-width="3" stroke-linecap="round"/></svg>`;
   const CHECK = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5,12 L10,17 L19,7" fill="none" stroke="#7a4e32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const BRUSH = (px) => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><path d="M14,4 L20,10 L11,19 L5,13Z" fill="#bfe7e4" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><path d="M5,13 L3,21 L11,19" fill="#ffe08a" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>`;

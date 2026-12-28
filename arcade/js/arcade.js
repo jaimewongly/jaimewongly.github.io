@@ -126,7 +126,8 @@
       : `<div class="art">${ART[g.art] || ""}</div>`;
     const sticker = g.soon ? `<span class="sticker soon">Coming soon</span>`
       : isNew ? `<span class="sticker new">${IC.sparkle}New!</span>`
-      : (upd = window.arcadeUpdate && window.arcadeUpdate(g.id, s)) ? `<span class="sticker new upd">${IC.sparkle}${esc(upd.label)}</span>` : "";   // a big update (games.js ARCADE_UPDATED)
+      : (upd = window.arcadeUpdate && window.arcadeUpdate(g.id, s)) ? `<span class="sticker new upd">${IC.sparkle}${esc(upd.label)}</span>`   // a big update (games.js ARCADE_UPDATED)
+      : window.arcadeFresh && window.arcadeFresh(g, true) ? window.arcadeFreshSticker(g, window.arcadeFreshPop(g)) : "";   // new levels since they last opened it (games.js FRESH)
     const stats = p.stats.length
       ? p.stats.map((t) => `<span class="stat">${ICSTAT(esc(t))}</span>`).join("")
       : isNew ? `<span class="stat new">Not played yet</span>` : "";

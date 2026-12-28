@@ -157,6 +157,13 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .t .h svg { width: 19px; height: 19px; }
 .t .new { position: absolute; left: 6px; top: 6px; background: var(--mint); border: 2px solid var(--ink); border-radius: 999px; font-size: 10px; font-weight: 900; padding: 0 7px; }
 .t .new.upd { background: var(--yel); white-space: nowrap; }   /* a big update to a played game (games.js ARCADE_UPDATED) */
+/* new levels since the player last opened it (games.js FRESH): a round seal on the cover's top-right, above the heart */
+.t .fresh { top: 1px; right: 2px; width: 39px; height: 39px; position: absolute; z-index: 1; display: grid; place-items: center; transform: rotate(12deg); pointer-events: none; }
+.t .fresh svg { grid-area: 1 / 1; display: block; width: 100%; height: 100%; overflow: visible; }
+.t .fresh b { font-size: 10px; grid-area: 1 / 1; font-weight: 900; color: #7a4e32; letter-spacing: -.2px; line-height: 1; margin: 2% 0 0 0; }
+.t .fresh.pop { animation: fresh-pop .55s cubic-bezier(.3,1.6,.5,1) .25s both; }
+@keyframes fresh-pop { 0% { transform: rotate(-20deg) scale(0); } 70% { transform: rotate(16deg) scale(1.12); } 100% { transform: rotate(12deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .t .fresh.pop { animation: none; } }
 
 /* "Go inside" a place's room (Jaime 2026-12-27, rounds 2-3): a drawn door, not a game tile: no frame, no fill, no
    shadow, but the same box (a transparent border), a door as big as a tile's picture and the same text band, so
