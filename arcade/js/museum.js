@@ -29,6 +29,8 @@
   // the Dinosaur Hall (2026-12-27): Hoodoo Digs' dinosaurs, fossils and gems, in a tall gallery (js/museum-dino.js)
   ROOMS.dinohall = { kind: "fossil", name: "Dinosaur Hall", things: "finds", plaque: "The fossil book", game: "Hoodoo Digs", hint: "Tap a skeleton or a find for its plaque." };
   const ORDER = ["aquarium", "cafe", "bugzoo"];   // the collections (the Jazz Lounge's card comes after them)
+  // the Bug Zoo's giant tree (update 2): js/museum-bugzoo.js runs the room (the old zoo below stays as its fallback)
+  const BZ = window.MUSEUM_BUGZOO;
   const L = window.MUSEUM_LOUNGE;
 
   // Two by Two's own cupcake drawings (its stickers.js). If that file is missing, the cupcakes simply have no picture.
@@ -240,7 +242,7 @@
   function drawRoom() {
     const id = route.room, R = ROOMS[id], sc = $("mu-scene");
     $("mu-room").className = "mu-view mu-room-" + id; $("mu-all").hidden = id === "lounge"; $("mu-jz").hidden = id !== "lounge";
-    $("mu-chips").hidden = id !== "dinohall"; $("mu-more").hidden = true;
+    $("mu-chips").hidden = id !== "dinohall" && !(id === "bugzoo" && BZ); $("mu-more").hidden = true;
     if (id === "lounge") { list = []; $("mu-hint").textContent = R.hint; sc.setAttribute("role", "group"); drawLounge(sc); return; }
     list = D.shown(R.kind);
     const c = D.count(R.kind), full = c.of > 0 && c.got >= c.of;
@@ -249,6 +251,7 @@
     $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : R.hint;
     sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
     if (id === "dinohall") { drawDinoHall(sc, c); return; }
+    if (id === "bugzoo" && BZ) { BZ.draw(sc, { list, failed: beetlesFailed, api: { isTried, tried, ICON: A.ICON, openCard: (i) => openCard({ type: "item", i }) } }); return; }
     if (id === "aquarium") {
       const T = A.TANK; sc.style.setProperty("--ar", T.w / T.h);
       sc.innerHTML = A.tankRoom({ raft: list.some((it) => it.id === "betta" && it.found) }) + list.map((it, i) => { const d = T.fish[it.id]; if (!d) return "";
@@ -831,13 +834,14 @@
   }
 
   function show() {
-    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal(); stopJoke(); stopSolo(); stopDino();
+    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal(); stopJoke(); stopSolo(); stopDino(); if (BZ) BZ.stop();
     route = parse();
     if (M) M.room(route.room || "hall");   // each room colours the music a little
     header();
     $("mu-hall").hidden = !!route.room; $("mu-room").hidden = !route.room || route.all; $("mu-list").hidden = !route.room || !route.all;
     if (!route.room) drawHall(); else if (route.all) drawList(); else drawRoom();
     window.scrollTo(0, 0);
+    if (BZ && BZ.on) BZ.home();   // the Bug Zoo opens at its roots
   }
 
   // ---------- the plaque card and the credits card ----------
@@ -928,7 +932,7 @@
   }
   document.addEventListener("pointerdown", (e) => {
     pressEnd();
-    if (card || route.all || (route.room !== "aquarium" && route.room !== "bugzoo") || !e.target.closest || !e.target.closest("#mu-scene")) return;
+    if (card || route.all || (route.room !== "aquarium" && route.room !== "bugzoo") || (route.room === "bugzoo" && BZ) || !e.target.closest || !e.target.closest("#mu-scene")) return;
     if (route.room === "bugzoo" && e.target.closest(".mu-it")) return;   // a beetle is for its plaque
     press = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, t: setTimeout(() => { if (!press) return; if (pressGo()) press.on = true; else press = null; }, HOLD_MS) };
   });
@@ -950,6 +954,7 @@
     if (el.closest("#mu-snd") && M) { buzz("select"); const on = !M.isOn(); M.setOn(on); soundButton(); if (on) blip("tap", true); return; }
     const person = el.closest("[data-person]"); if (person) { buzz("select"); openCard({ type: "person", name: person.dataset.person }); return; }
     const room = el.closest("[data-room]"); if (room) { buzz("select"); go(room.dataset.room); return; }
+    if (route.room === "bugzoo" && !route.all && BZ && BZ.on && BZ.click(e, el)) return;   // the giant tree's beetles, chips and playthings
     const sec = el.closest("[data-sec]"); if (sec) { buzz("select"); dinoJump(+sec.dataset.sec); return; }
     if (el.closest("#mu-more")) { buzz("select"); dinoJump(1); return; }
     const dn = el.closest("[data-dino]"); if (dn) { buzz("select"); openCard({ type: "dino", set: dn.dataset.dino }); return; }

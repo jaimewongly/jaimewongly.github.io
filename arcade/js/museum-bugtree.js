@@ -1,0 +1,439 @@
+/* Cozy Arcade Museum: the Bug Zoo's giant tree (museum.html#bugzoo), the art and the layout (update 2, 2026-12-27).
+ *
+ * Jaime's approved mock-up (the "bug zoo giant tree"), done for real. A cutaway of one huge tree, bottom to top:
+ *   the Roots   the soil in layers, the tree's roots running down from the trunk's own feet, burrows, a buried acorn,
+ *               a worm, an ammonite, and an underground spring in a clean rock basin at the very bottom;
+ *   the Forest floor   moss, ferns, mushrooms, fallen leaves and a mossy log with a snail, round the trunk's foot,
+ *               where the trunk flares out into its root buttresses (Jaime: no "wacky" join);
+ *   the Trunk   bark, a big hollow, knotholes, shelf fungus and two side branches;
+ *   the Treetop the crown, blossoms, vines and, above it, the night sky, the moon and fireflies (light dots).
+ * The room OPENS AT THE BOTTOM and you climb up (Jaime, 2026-12-27): the treetop is saved for last.
+ * Every beetle is Beetle Match's own drawing (../beetle-match/img/beetles/<id>.svg), placed over the scene as a button
+ * by js/museum-bugzoo.js. Nothing in this file moves: the scene is one still picture, and the few things that move
+ * (fireflies, the playthings) are small pictures of their own laid over it (TOYS), so a frame stays cheap.
+ * House style: flat colours, one ink outline (#7a4e32), no gradients or blur; light is flat see-through rings.
+ * No other bugs here: beetles and fireflies (which are beetles), plus a snail and a worm.
+ *
+ * MUSEUM_BUGTREE = { W, H, ZONES, SPOTS, spot(id), scene(o), TOYS, WELCOME, shadeAt(id) }
+ *   scene(o)  the still picture, an <svg> string; o.counts { roots: [got, of], ... } for the zone signs
+ *   SPOTS     id -> [zone, x, y, size, turn (deg, 0 = head up), walk-in heading (deg) or null, ground]
+ *   TOYS      the playthings' own small pictures: [{ id, x, y, w, h, svg, label }] in scene units */
+(function () {
+  "use strict";
+  const INK = "#7a4e32", W = 390, H = 2960;
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const S = (w = 2.5) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  let UID = 0; const uid = (p) => "bt" + p + (++UID);
+  const circ = (x, y, r, fill, w) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${fill}"${w ? " " + S(w) : ""}/>`;
+  const ell = (x, y, rx, ry, fill, w, rot) => `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="${fill}"${w ? " " + S(w) : ""}${rot ? ` transform="rotate(${r1(rot)} ${r1(x)} ${r1(y)})"` : ""}/>`;
+  const path = (d, fill, w) => `<path d="${d}" fill="${fill}"${w ? " " + S(w) : ""}/>`;
+  const line = (d, col = INK, w = 2, op) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op ? ` opacity="${op}"` : ""}/>`;
+  const poly = (pts, close = true) => "M" + pts.map((p) => r1(p[0]) + "," + r1(p[1])).join(" L") + (close ? " Z" : "");
+  function rnd(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const bez = (p, t) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]); };
+  const along = (p, t) => { const a = bez(p, Math.max(0, t - .01)), b = bez(p, Math.min(1, t + .01)); return Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI; };
+
+  // ---------------- colours ----------------
+  const BARK = "#a06d4b", BARK2 = "#87583a", BARK3 = "#bb8a62", GROOVE = "#86573a", GROOVE2 = "#6f4630";
+  const LEAF = "#67b46f", LEAF2 = "#519d5d", LEAF3 = "#86c97f", BACK = "#4f9463", BACK2 = "#437f55";
+  const SKY = "#33416e", SKY2 = "#3b4a7b", SKY3 = "#44548a";
+  const MOSS = "#a8d07c", MOSS2 = "#93c069", LIP = "#8fbf66";
+  const SOIL = ["#bf855a", "#cc9668", "#d8aa7c", "#c9b8a4"], DEN = "#8f5d3e", DEN2 = "#a36d49";
+  const WATER = "#8fcfe3", WATER2 = "#7cbfd6", FOAM = "#d6f1f8";
+
+  // ---------------- the zones (y: where each starts; foot: where its view ends, climbing up) ----------------
+  const ZONES = [
+    { id: "roots", name: "Roots", sign: "THE ROOTS", y: 2062, foot: H },
+    { id: "floor", name: "Forest floor", sign: "FOREST FLOOR", y: 1772, foot: 2140 },
+    { id: "trunk", name: "Trunk", sign: "THE TRUNK", y: 1000, foot: 1790 },
+    { id: "top", name: "Treetop", sign: "TREETOP", y: 0, foot: 1010 },
+  ];
+
+  // ---------------- the tree's shape ----------------
+  const xl = (y) => 150 - (y - 930) * .012, xr = (y) => 240 + (y - 930) * .014;
+  const GROUND = 2062;   // the front edge of the forest floor: the trunk's feet stand on it and the cutaway starts there
+  const LIMB = {
+    C: [[196, 998], [200, 800], [184, 600], [196, 330]],
+    L: [[176, 998], [142, 860], [110, 780], [62, 700]],
+    R: [[216, 998], [252, 860], [288, 780], [330, 700]],
+    UL: [[192, 610], [152, 548], [122, 505], [80, 468]],
+    UR: [[196, 600], [240, 540], [270, 496], [304, 458]],
+    TW: [[200, 290], [202, 250], [206, 215], [207, 192]],
+    SL: [[162, 1172], [110, 1150], [60, 1120], [18, 1090]],
+    SR: [[238, 1522], [290, 1500], [330, 1480], [374, 1452]],
+    // the roots go on from the trunk's three feet (same middles and widths), down and outwards
+    RL: [[63, GROUND - 2], [52, 2140], [24, 2220], [-8, 2290]],
+    RC: [[195, GROUND - 2], [201, 2280], [174, 2520], [190, 2790]],
+    RR: [[327, GROUND - 2], [340, 2150], [372, 2230], [402, 2280]],
+    R4: [[188, 2290], [150, 2320], [104, 2350], [52, 2368]],
+    R5: [[202, 2200], [246, 2252], [300, 2300], [352, 2330]],
+  };
+  // the trunk's outline: down the left side, flaring into three root buttresses at the ground, up the right side.
+  // FEET: where each buttress meets the ground (the roots carry on from there); the gaps between are little arches.
+  const FEET = [[30, 96], [158, 232], [294, 360]];
+  function trunkD() {
+    let d = `M${r1(xl(900))},900`;
+    for (let y = 906; y <= 1900; y += 6) d += ` L${r1(xl(y))},${y}`;
+    d += ` C${r1(xl(1900) - 2)},1985 80,${GROUND - 10} ${FEET[0][0]},${GROUND}`;
+    d += ` L${FEET[0][1]},${GROUND} C102,${GROUND - 30} 116,${GROUND - 44} 127,${GROUND - 44} C138,${GROUND - 44} 152,${GROUND - 30} ${FEET[1][0]},${GROUND}`;
+    d += ` L${FEET[1][1]},${GROUND} C238,${GROUND - 30} 252,${GROUND - 44} 263,${GROUND - 44} C274,${GROUND - 44} 288,${GROUND - 30} ${FEET[2][0]},${GROUND}`;
+    d += ` L${FEET[2][1]},${GROUND} C310,${GROUND - 10} ${r1(xr(1900) + 2)},1985 ${r1(xr(1900))},1900`;
+    for (let y = 1894; y >= 900; y -= 6) d += ` L${r1(xr(y))},${y}`;
+    return d + " Z";
+  }
+  // the same outline without the feet's bottom edges (those run on into the roots, so no line is drawn there)
+  function trunkEdge() {
+    let d = `M${r1(xl(1004))},1004`;
+    for (let y = 1010; y <= 1900; y += 6) d += ` L${r1(xl(y))},${y}`;
+    d += ` C${r1(xl(1900) - 2)},1985 80,${GROUND - 10} ${FEET[0][0]},${GROUND}`;
+    d += ` M${FEET[0][1]},${GROUND} C102,${GROUND - 30} 116,${GROUND - 44} 127,${GROUND - 44} C138,${GROUND - 44} 152,${GROUND - 30} ${FEET[1][0]},${GROUND}`;
+    d += ` M${FEET[1][1]},${GROUND} C238,${GROUND - 30} 252,${GROUND - 44} 263,${GROUND - 44} C274,${GROUND - 44} 288,${GROUND - 30} ${FEET[2][0]},${GROUND}`;
+    d += ` M${FEET[2][1]},${GROUND} C310,${GROUND - 10} ${r1(xr(1900) + 2)},1985 ${r1(xr(1900))},1900`;
+    for (let y = 1894; y >= 1004; y -= 6) d += ` L${r1(xr(y))},${y}`;
+    return d;
+  }
+  // the trunk's left and right edge at a height (the flare included), for the bark lines
+  function edgeAt(y) {
+    if (y <= 1900) return [xl(y), xr(y)];
+    const t = ss(1900, GROUND, y);
+    return [xl(1900) + (FEET[0][0] + 20 - xl(1900)) * Math.pow(t, 2.2), xr(1900) + (FEET[2][1] - 20 - xr(1900)) * Math.pow(t, 2.2)];
+  }
+
+  // ---------------- the beetles: where each lives ----------------
+  // [zone, x, y, size, turn, walk-in heading (null: the way it faces), on]  on: what it stands on, for its unfound shade
+  // (leaf, bark, sky, moss, soil, den, water). A spot on a limb: [zone, limb, t, size, extra turn, heading, on].
+  const SPOTS = {
+    // ---- the treetop (16)
+    firefly: ["top", 207, 176, 40, 0, null, "sky"],
+    golden: ["top", 168, 322, 44, -8, 60, "leaf"], glorious: ["top", 224, 346, 42, 12, null, "leaf"],
+    ladybird: ["top", 56, 452, 32, -15, null, "leaf"], "ladybird-pink": ["top", 98, 434, 32, 20, null, "leaf"], "ladybird-lemon": ["top", 82, 490, 32, 5, null, "leaf"],
+    "ladybird-twin": ["top", 288, 438, 32, -10, null, "leaf"], "ladybird-cream": ["top", 332, 458, 32, 18, null, "leaf"], "ladybird-eyed": ["top", 302, 494, 32, 0, null, "leaf"],
+    christmas: ["top", 50, 694, 42, -10, null, "leaf"], "silver-chafer": ["top", 94, 724, 40, 15, null, "leaf"],
+    japanese: ["top", 334, 690, 40, 10, null, "leaf"], "ladybird-steel": ["top", 298, 728, 32, -12, null, "leaf"],
+    elephant: ["top", "C", .42, 52, 0, null, "bark"], "net-winged": ["top", "L", .5, 40, 0, null, "bark"], "five-horned": ["top", "R", .64, 40, 0, null, "bark"],
+    // ---- the trunk (16)
+    click: ["trunk", 222, 1072, 38, 8, null, "bark"], "rainbow-stag": ["trunk", 168, 1138, 44, -8, null, "bark"],
+    stag: ["trunk", 198, 1240, 44, 0, null, "den"], "mirror-stag": ["trunk", 236, 1318, 42, 10, null, "bark"], rosalia: ["trunk", 162, 1322, 44, -10, null, "bark"],
+    "giraffe-stag": ["trunk", "SL", .42, 48, 0, null, "bark"], cardinal: ["trunk", "SL", .8, 36, 0, null, "bark"],
+    violin: ["trunk", 168, 1424, 42, -5, null, "bark"], hercules: ["trunk", 280, 1374, 50, 0, 90, "bark"],
+    harlequin: ["trunk", 214, 1464, 48, 6, null, "bark"], jewel: ["trunk", 166, 1530, 38, -6, null, "bark"],
+    rhino: ["trunk", "SR", .55, 46, 0, null, "bark"], "jewel-spotted": ["trunk", 234, 1578, 38, 8, null, "bark"],
+    "starry-sky": ["trunk", 188, 1620, 44, -4, null, "bark"], atlas: ["trunk", 116, 1626, 48, 0, -90, "bark"], goliath: ["trunk", 222, 1700, 52, 0, null, "bark"],
+    // ---- the forest floor (14)
+    fungus: ["floor", 110, 1808, 32, 20, 90, "moss"], "giraffe-weevil": ["floor", 28, 1868, 40, -10, null, "moss"],
+    tortoise: ["floor", 100, 1866, 38, 6, null, "moss"], colorado: ["floor", 62, 1924, 36, 10, null, "moss"], tiger: ["floor", 24, 1990, 40, 28, null, "moss"],
+    weevil: ["floor", 96, 1972, 34, -8, null, "moss"], picasso: ["floor", 296, 1812, 40, 8, null, "moss"], fiddler: ["floor", 352, 1858, 38, -6, null, "moss"],
+    "pie-dish": ["floor", 290, 1880, 38, 0, null, "moss"], "tortoise-target": ["floor", 368, 1994, 38, 0, null, "moss"],
+    "frog-legged": ["floor", 340, 1808, 44, 12, null, "moss"], milkweed: ["floor", 318, 2000, 36, 0, null, "moss"], sun: ["floor", 127, 2036, 30, 0, null, "moss"],
+    "tortoise-teddy": ["floor", 306, 1926, 36, 84, 90, "bark"],
+    // ---- the roots (14)
+    dung: ["roots", 88, 2182, 42, 84, 90, "den"], scarab: ["roots", 154, 2192, 40, -20, null, "den"],
+    rove: ["roots", "RR", .4, 38, 0, null, "bark"], "violet-ground": ["roots", 262, 2150, 40, 70, null, "soil"], "rainbow-scarab": ["roots", 28, 2362, 42, 0, null, "soil"],
+    cockchafer: ["roots", 150, 2420, 44, -6, null, "soil"], bombardier: ["roots", 356, 2416, 38, -10, null, "soil"],
+    burying: ["roots", 78, 2470, 40, 70, 90, "den"], "acorn-weevil": ["roots", 252, 2470, 38, -70, null, "den"],
+    ironclad: ["roots", 272, 2600, 44, 0, null, "soil"], "desert-blue": ["roots", 106, 2600, 42, -8, null, "soil"],
+    trilobite: ["roots", 44, 2716, 42, 8, null, "soil"], diving: ["roots", 252, 2880, 44, 74, 90, "water"], whirligig: ["roots", 128, 2836, 32, 0, null, "water"],
+  };
+  // where a beetle actually is: [x, y, size, turn]
+  function spot(id) {
+    const s = SPOTS[id]; if (!s) return null;
+    if (typeof s[1] === "string") { const p = LIMB[s[1]], q = bez(p, s[2]); return [q[0], q[1], s[3], along(p, s[2]) + s[4]]; }
+    return [s[1], s[2], s[3], s[4]];
+  }
+
+  // ---------------- drawing helpers (each returns svg text) ----------------
+  // a clump of leaves: circles under one outline, each with a darker lower-right half-moon, a light fleck and a vein arc
+  function clump(cs, base, dark, light, lw = 3) {
+    const id = uid("c");
+    let s = cs.map(([x, y, r]) => circ(x, y, r + lw, INK)).join("");
+    s += `<clipPath id="${id}">${cs.map(([x, y, r]) => circ(x, y, r, "#000")).join("")}</clipPath><g clip-path="url(#${id})">`;
+    cs.forEach(([x, y, r]) => { s += circ(x, y, r, dark) + circ(x - r * .12, y - r * .2, r * .92, base); });
+    if (light) cs.forEach(([x, y, r]) => { s += ell(x - r * .38, y - r * .42, r * .26, r * .15, light, 0, -34); });
+    cs.forEach(([x, y, r]) => { const cx = x - r * .1, cy = y - r * .25, R = r * .62, a0 = .5, a1 = 2.0;
+      s += line(`M${r1(cx + R * Math.cos(a0))},${r1(cy + R * Math.sin(a0))} A${r1(R)},${r1(R)} 0 0 1 ${r1(cx + R * Math.cos(a1))},${r1(cy + R * Math.sin(a1))}`, dark, 2.4); });
+    return s + "</g>";
+  }
+  // a single leaf: x, y its stalk end, len, ang the way the tip points (radians, 0 = up); the right half a shade darker
+  function leaf(x, y, len, ang, fill, dark, w = .42, lw = 2.2) {
+    const b = len * w, d = `M0,0 C${r1(b)},${r1(-len * .25)} ${r1(b * .8)},${r1(-len * .75)} 0,${r1(-len)} C${r1(-b * .8)},${r1(-len * .75)} ${r1(-b)},${r1(-len * .25)} 0,0Z`;
+    const half = `M0,0 C${r1(b)},${r1(-len * .25)} ${r1(b * .8)},${r1(-len * .75)} 0,${r1(-len)} Z`;
+    return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(ang * 180 / Math.PI)})">${path(d, fill)}${path(half, dark)}${path(d, "none", lw)}${line(`M0,${r1(-len * .08)} L0,${r1(-len * .8)}`, INK, 1.5)}</g>`;
+  }
+  // a branch or a root that thins as it goes: bark, a darker right-hand side, a light streak, one outline (none across its start)
+  function limb(p, w0, w1, o = {}) {
+    const N = 26, L = [], R = [], M = [];
+    for (let i = 0; i <= N; i++) { const t = i / N, q = bez(p, t), a = bez(p, Math.max(0, t - .02)), b = bez(p, Math.min(1, t + .02));
+      let dx = b[0] - a[0], dy = b[1] - a[1]; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m; const w = (w0 + (w1 - w0) * Math.pow(t, o.k || 1)) / 2;
+      L.push([q[0] - dy * w, q[1] + dx * w]); R.push([q[0] + dy * w, q[1] - dx * w]); M.push(q); }
+    const cap = `A${r1(w1 / 2)},${r1(w1 / 2)} 0 0 0 ${r1(R[N][0])},${r1(R[N][1])}`;
+    const fwd = "M" + L.map((q) => r1(q[0]) + "," + r1(q[1])).join(" L"), back = R.slice().reverse().map((q) => r1(q[0]) + "," + r1(q[1])).join(" L");
+    let s = path(`${fwd} ${cap} L${back} Z`, o.fill || BARK);
+    s += path(poly(M.map((q, i) => [q[0] * .45 + R[i][0] * .55, q[1] * .45 + R[i][1] * .55]).concat(R.slice().reverse()), true), o.dark || BARK2);
+    if (o.light !== false) s += line(poly(M.slice(2, N - 3).map((q, i) => [q[0] * .6 + L[i + 2][0] * .4, q[1] * .6 + L[i + 2][1] * .4]), false), o.light || BARK3, Math.max(1.5, w1 * .35));
+    s += line(`${fwd} ${cap} L${back}`, INK, o.lw || 2.6);
+    return s;
+  }
+  function blossom(x, y, r = 5, petal = "#ffc6d3", dark = "#f59ab2") {
+    let s = ""; for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; s += circ(x + Math.cos(a) * r, y + Math.sin(a) * r, r * .82, i % 2 ? dark : petal, 1.6); }
+    return s + circ(x, y, r * .55, "#ffe08a", 1.4);
+  }
+  function pebble(x, y, rx, ry, base = "#d9cfc2", dark = "#bfb3a4") {
+    const id = uid("p");
+    return `<clipPath id="${id}"><ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(rx)}" ry="${r1(ry)}"/></clipPath>${ell(x, y, rx, ry, base)}<g clip-path="url(#${id})">${ell(x + rx * .35, y + ry * .45, rx, ry, dark)}</g>${ell(x, y, rx, ry, "none", 2)}`;
+  }
+  // a toadstool: x, y the foot of its stem
+  function mushroom(x, y, s, cap = "#e8604c", capD = "#c94c3b", spots = true) {
+    const st = `M${r1(x - s * .22)},${r1(y)} C${r1(x - s * .26)},${r1(y - s * .5)} ${r1(x - s * .18)},${r1(y - s * .7)} ${r1(x - s * .16)},${r1(y - s * .78)} L${r1(x + s * .16)},${r1(y - s * .78)} C${r1(x + s * .18)},${r1(y - s * .7)} ${r1(x + s * .26)},${r1(y - s * .5)} ${r1(x + s * .22)},${r1(y)}Z`;
+    const stD = `M${r1(x + s * .04)},${r1(y)} L${r1(x + s * .04)},${r1(y - s * .78)} L${r1(x + s * .16)},${r1(y - s * .78)} C${r1(x + s * .18)},${r1(y - s * .7)} ${r1(x + s * .26)},${r1(y - s * .5)} ${r1(x + s * .22)},${r1(y)}Z`;
+    const capP = `M${r1(x - s * .62)},${r1(y - s * .7)} C${r1(x - s * .6)},${r1(y - s * 1.25)} ${r1(x + s * .6)},${r1(y - s * 1.25)} ${r1(x + s * .62)},${r1(y - s * .7)} C${r1(x + s * .3)},${r1(y - s * .62)} ${r1(x - s * .3)},${r1(y - s * .62)} ${r1(x - s * .62)},${r1(y - s * .7)}Z`;
+    const id = uid("m");
+    let sp = ""; if (spots) [[-.3, -.95, .1], [.1, -1.06, .09], [.35, -.86, .08], [-.05, -.82, .07]].forEach(([a, b, r]) => { sp += circ(x + a * s, y + b * s, r * s, "#fffdf8"); });
+    return path(st, "#fbf1dd") + path(stD, "#ead9bb") + path(st, "none", 2.2)
+      + `<clipPath id="${id}"><path d="${capP}"/></clipPath>` + path(capP, cap) + `<g clip-path="url(#${id})">${ell(x + s * .35, y - s * .7, s * .5, s * .3, capD)}${sp}</g>` + path(capP, "none", 2.4);
+  }
+  const grassTuft = (x, y, s, col = "#7fb85a") => path(`M${r1(x - s)},${r1(y)} L${r1(x - s * .6)},${r1(y - s * 1.4)} L${r1(x - s * .2)},${r1(y - s * .4)} L${r1(x + s * .1)},${r1(y - s * 1.8)} L${r1(x + s * .4)},${r1(y - s * .4)} L${r1(x + s * .8)},${r1(y - s * 1.2)} L${r1(x + s)},${r1(y)}Z`, col, 1.8);
+  function fern(x, y, len, ang, col = "#6fb46a", dark = "#5a9c58") {
+    let s = line(`M0,0 Q${r1(len * .12)},${r1(-len * .5)} 0,${r1(-len)}`, INK, 2.2);
+    for (let i = 1; i < 9; i++) { const t = i / 9, yy = -len * t, l = len * .26 * (1 - t * .7), xx = len * .04 * Math.sin(t * 3); s += leaf(xx, yy, l, -1.15, col, dark, .32, 1.8) + leaf(xx, yy, l, 1.15, col, dark, .32, 1.8); }
+    return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(ang * 180 / Math.PI)})">${s}${leaf(0, -len * .95, len * .14, 0, col, dark, .34, 1.8)}</g>`;
+  }
+  // a little wooden sign with a brass plate: the zone's name and count
+  function sign(x, y, text) {
+    const h = 26, w = text.length * 7.2 + 30, x0 = x - w / 2, y0 = y - h / 2;
+    const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif';
+    return `<rect x="${r1(x0)}" y="${r1(y0 + 2.5)}" width="${r1(w)}" height="${h}" rx="6" fill="${INK}"/><rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(w)}" height="${h}" rx="6" fill="#8a5c40" ${S(2.6)}/>
+      <rect x="${r1(x0 + 5)}" y="${r1(y0 + 4)}" width="${r1(w - 10)}" height="${h - 8}" rx="3" fill="#e8c069" ${S(2)}/><rect x="${r1(x0 + 8.5)}" y="${r1(y0 + 7)}" width="${r1(w - 17)}" height="${h - 14}" rx="2" fill="none" stroke="#cf9f45" stroke-width="1.2"/>
+      <text x="${r1(x)}" y="${r1(y + 4)}" font-family='${FONT}' font-size="10.5" font-weight="900" fill="${INK}" text-anchor="middle" letter-spacing=".8">${text}</text>`;
+  }
+  const nail = (x, y) => circ(x, y, 2.4, "#cf9f45", 1.4);
+  // flat light: a bright dot with two see-through rings (no blur)
+  const glow = (x, y, s = 1) => circ(x, y, 12 * s, "#ffe878") .replace("/>", ' opacity=".16"/>') + circ(x, y, 7 * s, "#ffe878").replace("/>", ' opacity=".3"/>') + circ(x, y, 2.8 * s, "#fff4a8");
+  const sparkle = (x, y, k, col) => path(`M${r1(x)},${r1(y - k * 1.6)} Q${r1(x + k * .25)},${r1(y - k * .25)} ${r1(x + k * 1.6)},${r1(y)} Q${r1(x + k * .25)},${r1(y + k * .25)} ${r1(x)},${r1(y + k * 1.6)} Q${r1(x - k * .25)},${r1(y + k * .25)} ${r1(x - k * 1.6)},${r1(y)} Q${r1(x - k * .25)},${r1(y - k * .25)} ${r1(x)},${r1(y - k * 1.6)}Z`, col);
+  // is a point clear of every beetle (and of the welcome card)?
+  const clear = (x, y, pad) => Object.keys(SPOTS).every((id) => { const q = spot(id); return Math.hypot(q[0] - x, q[1] - y) > q[2] * .5 + pad; });
+
+  // ---------------- the playthings' own pictures (laid over the scene; js/museum-bugzoo.js runs them) ----------------
+  // the pool: water (a basin of its own) at the bottom. Its rings are drawn by the zoo when tapped.
+  const POOL = { x0: 44, x1: 346, top: 2770, line: 2826, bot: 2912 };
+  const TOYS = [];
+  const toy = (id, x, y, w, h, svg, label) => TOYS.push({ id, x, y, w, h, label, svg: `<svg viewBox="${r1(x)} ${r1(y)} ${r1(w)} ${r1(h)}" aria-hidden="true">${svg}</svg>` });
+  // the snail on the log (it tucks into its shell)
+  const SN = [328, 1915];
+  function snail() {
+    const [sx, sy] = SN;
+    const body = `<g class="bt-snail-body">${path(`M${sx - 16},${sy + 5} C${sx - 16},${sy - 1} ${sx + 4},${sy - 1} ${sx + 13},${sy - 3} C${sx + 18},${sy - 5} ${sx + 19},${sy + 4} ${sx + 12},${sy + 5}Z`, "#fbe3c4", 2.2)}
+      ${line(`M${sx + 13},${sy - 3} L${sx + 16},${sy - 12} M${sx + 9},${sy - 3} L${sx + 8},${sy - 11}`, INK, 1.8)}${circ(sx + 16, sy - 13, 2, INK)}${circ(sx + 8, sy - 12, 2, INK)}
+      ${circ(sx + 12.4, sy + .6, .9, INK)}${line(`M${sx + 14},${sy + 2} q1.4,1 2.6,0`, INK, 1.1)}</g>`;
+    const shell = `<g class="bt-snail-shell">${circ(sx - 4, sy - 6, 10.5, "#e9a86a", 2.4)}${path(`M${sx - 4},${sy + 4.5} A10.5,10.5 0 0 0 ${sx + 6.5},${sy - 6} L${sx - 4},${sy - 6} Z`, "#d98f52")}${circ(sx - 4, sy - 6, 10.5, "none", 2.4)}
+      ${line(`M${sx - 4},${sy - 6} m0,-3 a3,3 0 1 1 -3,3 a6,6 0 0 1 6,-6 a8.5,8.5 0 0 1 7.5,8.5`, INK, 1.8)}</g>`;
+    toy("snail", sx - 20, sy - 22, 44, 32, body + shell, "The snail");
+  }
+  // the toadstools by the trunk's foot (they puff spores)
+  function shrooms() {
+    toy("shrooms", 6, 1764, 86, 50, `<g class="bt-shroom bt-s1">${mushroom(24, 1808, 22)}</g><g class="bt-shroom bt-s2">${mushroom(54, 1804, 28)}</g><g class="bt-shroom bt-s3">${mushroom(76, 1810, 14)}</g>`, "The toadstools");
+  }
+  // the buried acorn (it wobbles)
+  const AC = [300, 2471];
+  function acorn() {
+    const [x, y] = AC, id = uid("a");
+    toy("acorn", x - 22, y - 30, 44, 52, `<g class="bt-acorn">${`<clipPath id="${id}"><ellipse cx="${x}" cy="${y + 6}" rx="15" ry="18"/></clipPath>`}${ell(x, y + 6, 15, 18, "#c98a4e")}<g clip-path="url(#${id})">${ell(x + 8, y + 14, 14, 16, "#ad7040")}</g>${ell(x, y + 6, 15, 18, "none", 2.6)}
+      ${path(`M${x - 18},${y - 3} C${x - 17},${y - 19} ${x + 17},${y - 19} ${x + 18},${y - 3} C${x + 8},${y + 3} ${x - 8},${y + 3} ${x - 18},${y - 3}Z`, "#8a6a46", 2.6)}
+      ${line(`M${x - 11},${y - 7} l4,-4 M${x - 3},${y - 9} l4,-4 M${x + 5},${y - 9} l4,-4 M${x + 11},${y - 6} l3,-3`, "#6e5236", 1.6)}${line(`M${x},${y - 14} q2,-8 7,-9`, INK, 3)}</g>`, "The acorn");
+  }
+  // the earthworm (it wriggles): a round body with soft rings, a pinker band, one end its little face
+  const WM = [248, 2112];
+  function worm() {
+    const [x, y] = WM, d = `M${x - 26},${y + 4} C${x - 14},${y - 10} ${x + 2},${y + 12} ${x + 14},${y - 2} C${x + 22},${y - 12} ${x + 32},${y - 4} ${x + 34},${y + 4}`;
+    toy("worm", x - 34, y - 18, 76, 34, `<g class="bt-worm">${line(d, INK, 10)}${line(d, "#f4a7a3", 6.4)}${line(`M${x + 4},${y + 5} l2,-6`, "#e98a86", 6)}
+      ${line(`M${x - 18},${y - 4} l1,6 M${x - 8},${y + 1} l-1,6 M${x + 18},${y - 7} l2,5 M${x + 26},${y - 6} l-1,6`, "#d9857f", 1.4)}${circ(x + 32, y + 1.6, 1.3, INK)}</g>`, "The worm");
+  }
+  // the moon (a tap sends a shooting star)
+  function moon() {
+    const id = uid("mo");
+    toy("moon", 286, 36, 74, 74, `${circ(322, 72, 31.3, INK)}${circ(322, 72, 28.7, "#ffe08a")}<clipPath id="${id}"><circle cx="322" cy="72" r="28.7"/></clipPath><g clip-path="url(#${id})">${circ(312, 88, 20, "#f2c862")}</g>
+      <clipPath id="${id}b"><circle cx="322" cy="72" r="31.3"/></clipPath><g clip-path="url(#${id}b)">${circ(338, 60, 27.3, INK)}${circ(338, 60, 24.7, SKY)}</g>`, "The moon");
+  }
+  // the ammonite in the soil (a cousin of the Dinosaur Hall's fossils): it gleams
+  const AM = [350, 2540];
+  function ammonite() {
+    const [x, y] = AM, id = uid("am");
+    let ribs = ""; for (let i = 0; i < 9; i++) { const a = i * .7; ribs += line(`M${r1(x + Math.cos(a) * 12)},${r1(y + Math.sin(a) * 12)} L${r1(x + Math.cos(a) * 19.5)},${r1(y + Math.sin(a) * 19.5)}`, "#c9ad84", 1.6); }
+    toy("ammonite", x - 26, y - 26, 52, 52, `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="21"/></clipPath>${circ(x, y, 21, "#efe0c4")}<g clip-path="url(#${id})">${circ(x + 8, y + 9, 20, "#e0cba6")}</g>${ribs}${circ(x, y, 21, "none", 2.6)}
+      ${line(`M${x},${y} m0,-4 a4,4 0 1 1 -4,4 a8,8 0 0 1 8,-8 a12,12 0 0 1 12,12 a16,16 0 0 1 -16,16`, INK, 2)}<g class="bt-gleam">${sparkle(x - 9, y - 11, 3.2, "#fffdf6")}</g>`, "The ammonite");
+  }
+  snail(); shrooms(); acorn(); worm(); moon(); ammonite();
+
+  // ---------------- the scene ----------------
+  function scene(o = {}) {
+    UID = 1000; const counts = o.counts || {};
+    const cnt = (z) => { const c = counts[z] || [0, 0]; return `${c[0]} of ${c[1]}`; };
+    let s = "";
+    // ---- the night sky
+    s += `<rect x="0" y="0" width="${W}" height="720" fill="${SKY}"/>`;
+    s += path("M-10,150 C40,110 90,150 120,130 C160,100 220,140 250,120 C300,90 350,130 400,110 V720 H-10Z", SKY2);
+    s += path("M-10,250 C50,220 100,250 150,236 C210,220 260,250 320,232 C350,224 380,236 400,230 V720 H-10Z", SKY3);
+    { const r = rnd(7); for (let i = 0; i < 46; i++) { const x = r() * 390, y = r() * 300; if (Math.hypot(x - 322, y - 72) < 46) continue; const k = r();
+      if (k > .8) s += sparkle(x, y, 2.6 + r() * 2, "#fff4c8"); else s += circ(x, y, .9 + r() * 1.1, "#d8def5"); } }
+    // the moon's place (the moon itself is a plaything, TOYS)
+    // the far fireflies: light dots over the night
+    { const r = rnd(53), seen = []; for (let i = 0; i < 34; i++) { const x = 10 + r() * 370, y = 14 + r() * 290, k = .6 + r() * .55; if (Math.hypot(x - 322, y - 72) < 44 || seen.some(([a, b]) => Math.hypot(a - x, b - y) < 24) || !clear(x, y, 10)) continue; seen.push([x, y]); s += glow(x, y, k); } }
+
+    // ---- under the crown: a soft, shady wood with pale far trees
+    s += `<rect x="0" y="720" width="${W}" height="1080" fill="#c6dfba"/>`;
+    s += path("M14,800 C20,1100 6,1400 2,1800 H58 C50,1400 44,1100 44,800Z", "#b5d3a6") + path("M40,1180 C70,1150 90,1120 104,1080 L112,1086 C100,1130 80,1166 44,1200Z", "#b5d3a6");
+    s += path("M344,800 C348,1100 356,1400 352,1800 H384 C380,1400 372,1100 368,800Z", "#b5d3a6") + path("M350,1300 C320,1280 300,1250 290,1214 L282,1220 C290,1262 314,1296 350,1320Z", "#b5d3a6");
+    s += ell(104, 1076, 22, 14, "#bdd9ae") + ell(286, 1212, 20, 13, "#bdd9ae");
+    s += path("M-10,1800 V1730 C20,1700 50,1712 70,1730 C90,1700 130,1706 140,1740 L260,1740 C270,1706 310,1700 330,1726 C350,1704 380,1708 400,1730 V1800Z", "#a9cb98");
+
+    // ---- the forest floor (seen from a little above), down to the cut
+    const groundTop = "M-10,1772 C40,1762 80,1770 120,1766 C200,1758 280,1770 330,1764 C360,1760 380,1766 400,1764";
+    s += path(`${groundTop} V${GROUND + 4} H-10Z`, MOSS, 3);
+    { const id = uid("g"); s += `<clipPath id="${id}"><path d="${groundTop} V${GROUND + 4} H-10Z"/></clipPath><g clip-path="url(#${id})">`;
+      [[40, 1900, 60, 22], [330, 1850, 70, 20], [60, 2030, 70, 18], [340, 2030, 60, 16], [190, 1800, 60, 14]].forEach(([x, y, a, b]) => { s += ell(x, y, a, b, MOSS2); }); s += "</g>"; }
+    // a soft flat shade round the trunk's foot
+    s += ell(195, 2050, 190, 22, "#86b260", 0).replace("/>", ' opacity=".55"/>');
+    // bushes along the back of the floor
+    s += clump([[20, 1768, 22], [52, 1760, 18], [348, 1762, 20], [378, 1770, 22]], "#8cc072", "#78ad62", null, 2.6);
+    // fallen leaves, pebbles, grass and little flowers (under everything standing on the floor)
+    [[50, 1960, .8, "#f2b35c", "#de9444"], [340, 1950, -1.2, "#e7795e", "#cf6250"], [270, 1846, 2.2, "#f2c86a", "#ddb04e"], [12, 1840, -.4, "#e7795e", "#cf6250"],
+      [128, 1924, 1.9, "#f2c86a", "#ddb04e"], [380, 1902, .5, "#f2b35c", "#de9444"], [70, 2010, -.7, "#e7795e", "#cf6250"], [262, 1990, .2, "#f2c86a", "#ddb04e"], [118, 1830, 2.6, "#f2b35c", "#de9444"]]
+      .forEach(([x, y, a, f, d]) => { if (clear(x, y - 8, 4)) s += leaf(x, y, 20, a, f, d, .5); });
+    [[132, 1898, 5, 4], [262, 1950, 6, 4], [384, 1950, 5, 3.5], [8, 1930, 5, 4], [40, 2040, 4, 3], [348, 2044, 4, 3]].forEach(([x, y, a, b]) => { s += pebble(x, y, a, b); });
+    [[124, 1790], [276, 1790], [50, 1840], [386, 1820], [142, 1950], [258, 1920], [12, 2050]].forEach(([x, y]) => { s += grassTuft(x, y, 5); });
+    [[40, 1990], [380, 2032], [128, 1860], [268, 2036]].forEach(([x, y]) => { s += blossom(x, y, 3.4, "#fffdf8", "#f3e6cc"); });
+    // ferns at the edges
+    s += fern(6, 1830, 66, .35) + fern(388, 1846, 58, -.5) + fern(376, 1770, 40, -.2, "#7fbf72", "#67a85e");
+
+    // ---- the soil (the cutaway), layer by layer
+    const top = `M-10,${GROUND} C40,${GROUND - 4} 90,${GROUND + 4} 140,${GROUND} C200,${GROUND - 4} 260,${GROUND + 4} 320,${GROUND} C350,${GROUND - 2} 380,${GROUND + 2} 400,${GROUND}`;
+    s += path(`${top} V${H + 10} H-10Z`, SOIL[0], 3);
+    s += path("M-10,2258 C50,2248 100,2268 160,2258 C230,2246 290,2266 400,2252 V2970 H-10Z", SOIL[1], 2.6);
+    s += path("M-10,2508 C60,2498 120,2518 200,2504 C270,2492 330,2514 400,2502 V2970 H-10Z", SOIL[2], 2.6);
+    s += path("M-10,2690 C50,2678 90,2696 140,2686 C200,2676 250,2694 300,2686 C340,2680 370,2690 400,2684 V2970 H-10Z", SOIL[3], 2.6);
+    { const r = rnd(31); for (let i = 0; i < 90; i++) { const x = r() * 390, y = GROUND + 14 + r() * 620, col = y < 2258 ? "#a8714a" : y < 2508 ? "#b8835a" : "#c4976b"; const a = 2 + r() * 3, b = 1.2 + r() * 1.4; if (clear(x, y, 6)) s += ell(x, y, a, b, col); } }
+    [[22, 2110, 9, 6], [372, 2120, 10, 7], [228, 2350, 8, 6], [18, 2450, 11, 8], [364, 2360, 9, 6], [160, 2650, 12, 8], [372, 2640, 8, 6], [200, 2470, 7, 5], [330, 2512, 6, 4], [24, 2600, 8, 6]]
+      .forEach(([x, y, a, b]) => { if (clear(x, y, 6)) s += pebble(x, y, a, b); });
+    // the bedrock: big rounded stones round the spring (never over its water)
+    [[6, 2764, 30, 20], [384, 2764, 30, 20], [4, 2882, 22, 24], [386, 2884, 22, 24], [110, 2722, 24, 12], [292, 2724, 26, 13]].forEach(([x, y, a, b]) => { s += pebble(x, y, a, b, "#d7cbbd", "#b9ab99"); });
+
+    // ---- burrows (dug-out dens)
+    const den = (x, y, a, b) => { const id = uid("d"); return `<clipPath id="${id}"><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/></clipPath>${ell(x, y, a, b, DEN)}<g clip-path="url(#${id})">${ell(x, y + b * .75, a * 1.1, b * .55, DEN2)}</g>${ell(x, y, a, b, "none", 3)}`; };
+    s += den(112, 2190, 62, 30);   // the dung beetles' den
+    s += den(84, 2470, 52, 28);    // the burying beetle's
+    s += den(272, 2470, 58, 30);   // the acorn weevil's, with its acorn (TOYS)
+    // the spring: a cave in the bedrock, half full of clear water, with a clean waterline (no rocks over the water)
+    { const P = POOL, cave = `M${P.x0},${P.bot - 30} C${P.x0},${P.top + 10} ${P.x0 + 60},${P.top} 195,${P.top} C${P.x1 - 60},${P.top} ${P.x1},${P.top + 10} ${P.x1},${P.bot - 30} C${P.x1},${P.bot - 6} ${P.x1 - 40},${P.bot} 195,${P.bot} C${P.x0 + 40},${P.bot} ${P.x0},${P.bot - 6} ${P.x0},${P.bot - 30}Z`, id = uid("cv");
+      s += path(cave, "#5e3b28") + `<clipPath id="${id}"><path d="${cave}"/></clipPath><g clip-path="url(#${id})">`;
+      s += path(`M${P.x0 - 4},${P.top + 4} H${P.x1 + 4} V${P.top + 22} C300,${P.top + 30} 90,${P.top + 30} ${P.x0 - 4},${P.top + 22}Z`, "#4d3021");
+      s += `<rect x="${P.x0 - 4}" y="${P.line}" width="${P.x1 - P.x0 + 8}" height="${P.bot - P.line + 4}" fill="${WATER}"/>`;
+      s += ell(195, P.bot + 6, 150, 34, WATER2);
+      s += line(`M${P.x0 - 4},${P.line} H${P.x1 + 4}`, INK, 2.6);
+      s += line(`M${P.x0 + 6},${P.line + 3.5} H${P.x1 - 6}`, FOAM, 2);
+      [[90, 2856, 18], [300, 2862, 14], [196, 2894, 22]].forEach(([x, y, w]) => { s += line(`M${x - w},${y} q${w / 2},-4 ${w},0 q${w / 2},4 ${w},0`, FOAM, 1.8); });
+      // little stones on the pool's floor, under water
+      [[100, 2890, 9, 5], [300, 2889, 10, 5], [150, 2897, 8, 4]].forEach(([x, y, a, b]) => { s += ell(x, y, a, b, "#b5e2ee", 1.6) + ell(x - a * .25, y - b * .3, a * .45, b * .3, "#e2f5fa"); });
+      s += "</g>" + path(cave, "none", 3); }
+
+    // ---- the roots (over the soil, under the dens' beetles)
+    s += limb(LIMB.R4, 18, 5) + limb(LIMB.R5, 20, 5);
+    s += limb(LIMB.RL, 66, 8, { k: .7 }) + limb(LIMB.RR, 66, 8, { k: .7 }) + limb(LIMB.RC, 74, 7, { k: .6 });
+    // rootlets
+    [[[170, 2380], [146, 2400], [134, 2420], [128, 2440]], [[184, 2560], [212, 2590], [222, 2620], [214, 2650]], [[40, 2200], [18, 2230], [8, 2260], [4, 2290]],
+      [[250, 2250], [270, 2280], [264, 2310], [252, 2330]], [[356, 2190], [340, 2220], [344, 2250], [334, 2280]], [[182, 2660], [162, 2690], [152, 2720], [154, 2744]],
+      [[188, 2740], [204, 2760], [210, 2784], [208, 2816]], [[180, 2760], [168, 2778], [166, 2796], [170, 2808]]]
+      .forEach((p) => { s += limb(p, 7, 2.6, { lw: 2, light: false }); });
+    // the dung beetle's ball, in its den
+    s += circ(118, 2204, 11, "#9a6a44", 2.4) + ell(121, 2209, 7, 5, "#86583a") + line("M110,2198 l3,2 M118,2194 l2,3 M124,2200 l-2,2", "#7a5034", 1.4);
+    // pale toadstools sprouting in the lower left den
+    s += mushroom(54, 2494, 15, "#f3dcb0", "#e2c18f", false) + mushroom(118, 2496, 11, "#f3dcb0", "#e2c18f", false);
+
+    // ---- the cut edge: a mossy lip with grass, the roots going down through it
+    s += path(`${top} L400,${GROUND + 10} C360,${GROUND + 16} 320,${GROUND + 8} 280,${GROUND + 14} C230,${GROUND + 20} 180,${GROUND + 8} 130,${GROUND + 14} C80,${GROUND + 20} 40,${GROUND + 10} -10,${GROUND + 14}Z`, LIP, 2.6);
+    { const rg = rnd(13); for (let x = 4; x < 390; x += 12 + rg() * 18) { if (FEET.some(([a, b]) => x > a - 6 && x < b + 6)) continue; s += grassTuft(x, GROUND + 4 + Math.sin(x) * 2, 3.5 + rg() * 3.5, rg() > .5 ? LIP : "#9ccb72"); } }
+
+    // ---- the two side branches (drawn first, so they grow out from behind the trunk's edge), each ending in a leafy tuft
+    s += leaf(18, 1092, 30, -1.1, LEAF, LEAF2) + leaf(22, 1094, 26, -.3, LEAF3, LEAF) + limb(LIMB.SL, 24, 7) + clump([[16, 1078, 16], [34, 1068, 12]], LEAF, LEAF2, LEAF3, 2.6);
+    s += leaf(372, 1452, 30, 1.2, LEAF, LEAF2) + leaf(370, 1450, 26, .4, LEAF3, LEAF) + limb(LIMB.SR, 22, 7) + clump([[378, 1440, 16], [360, 1432, 11]], LEAF, LEAF2, LEAF3, 2.6);
+    // ---- the trunk: bark, a shady side, a sunny edge, long grooves; it flares into its three root buttresses
+    const TD = trunkD(), tid = uid("t");
+    s += `<clipPath id="${tid}"><path d="${TD}"/></clipPath>` + path(TD, BARK) + `<g clip-path="url(#${tid})">`;
+    { let sh = "", hi = "";
+      const ys = []; for (let y = 900; y <= GROUND + 6; y += 6) ys.push(y);
+      sh = poly(ys.map((y) => { const [a, b] = edgeAt(y); return [a + (b - a) * (.64 + .04 * Math.sin(y / 60)), y]; }).concat([[420, GROUND + 6], [420, 900]]));
+      hi = poly(ys.filter((y) => y < 2040).map((y) => [edgeAt(y)[0] + 8 + 3 * Math.sin(y / 40), y]).concat(ys.filter((y) => y < 2040).reverse().map((y) => [edgeAt(y)[0] + 16 + 3 * Math.sin(y / 40), y])));
+      s += path(sh, BARK2) + path(hi, BARK3); }
+    { const rr = rnd(5); [.22, .36, .5, .63, .78, .9].forEach((f, k) => { let y = 900 + rr() * 60;
+      while (y < GROUND - 20) { const len = 70 + rr() * 110; const pts = []; for (let yy = y; yy < Math.min(GROUND - 4, y + len); yy += 5) { const [a, b] = edgeAt(yy); pts.push([a + (b - a) * f + 3 * Math.sin(yy / 18 + k), yy]); }
+        if (pts.length > 1) s += line(poly(pts, false), f > .62 ? GROOVE2 : GROOVE, 2.2); y += len + 16 + rr() * 30; } }); }
+    // moss at the buttresses' feet
+    s += "</g>" + line(trunkEdge(), INK, 3);
+    [[48, GROUND], [84, GROUND], [176, GROUND], [214, GROUND], [312, GROUND], [346, GROUND]].forEach(([x, y]) => { s += grassTuft(x, y + 2, 4.5, "#8fbf66"); });
+    // knotholes and the big hollow (the stag beetle's home)
+    [[176, 1088, 9, 12], [238, 1656, 8, 10], [150, 1474, 6, 8], [244, 1980, 7, 9]].forEach(([x, y, a, b]) => { s += ell(x, y, a + 4, b + 4, BARK3, 2.4) + ell(x, y, a, b, "#5b3826", 2.2); });
+    { const x = 198, y = 1240, id = uid("h"); s += ell(x, y, 34, 42, BARK3, 2.8) + `<clipPath id="${id}"><ellipse cx="${x}" cy="${y + 2}" rx="26" ry="34"/></clipPath>` + ell(x, y + 2, 26, 34, "#4e2f20") + `<g clip-path="url(#${id})">${ell(x - 8, y - 8, 22, 30, "#3f2619")}</g>` + ell(x, y + 2, 26, 34, "none", 2.6);
+      s += line(`M${x - 30},${y - 18} q-6,10 -4,22 M${x + 31},${y - 12} q5,10 2,24`, GROOVE, 2); }
+    // shelf fungus: right (the Hercules beetle's ledge) and left (the Atlas beetle's)
+    const shelf = (x, y, w, dir) => { const d = `M${x},${y - 8} C${x + dir * w * .5},${y - 16} ${x + dir * w},${y - 10} ${x + dir * w},${y - 2} C${x + dir * w},${y + 8} ${x + dir * w * .4},${y + 10} ${x},${y + 8}Z`, id = uid("f");
+      return path(d, "#f3dcb0") + `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${path(`M${x},${y + 1} C${x + dir * w * .5},${y - 2} ${x + dir * w},${y} ${x + dir * w + dir * 2},${y + 1} V${y + 14} H${x}Z`, "#e9a86a")}</g>` + path(d, "none", 2.4) + line(`M${x + dir * w * .25},${y - 9} q${dir * w * .3},-3 ${dir * w * .55},2`, "#d99a5c", 1.6); };
+    s += shelf(r1(xr(1394) - 4), 1394, 52, 1) + shelf(r1(xr(1416) - 4), 1416, 40, 1) + shelf(r1(xl(1648) + 4), 1648, 52, -1) + shelf(r1(xl(1668) + 4), 1668, 38, -1);
+
+    // ---- the crown: leaves poking into the night, the dark back crown, vines, the big limbs, the bright front clumps
+    [[30, 300, -.5], [70, 262, -.2], [120, 236, .1], [160, 214, -.3], [252, 214, .3], [294, 238, -.1], [338, 262, .25], [376, 300, .5], [110, 250, -.8], [282, 228, .8], [8, 340, -1]]
+      .forEach(([x, y, a], i) => { s += leaf(x, y + 30, 34, a, i % 2 ? BACK : "#5fa86c", BACK2); });
+    const BC = [[20, 420, 100], [110, 330, 88], [200, 300, 92], [290, 330, 88], [380, 420, 100], [0, 610, 110], [390, 620, 110], [110, 560, 110], [280, 560, 110], [195, 470, 110],
+      [50, 800, 110], [340, 800, 110], [195, 760, 120], [120, 900, 80], [270, 900, 80], [195, 930, 60], [30, 930, 60], [360, 930, 60], [100, 690, 80], [290, 690, 80]];
+    s += clump(BC, BACK, BACK2, null, 3);
+    // little sprigs all over the back crown, so it reads as leaves, not a lawn
+    { const r3 = rnd(77); let n = 0; for (let i = 0; i < 800 && n < 30; i++) { const x = r3() * 390, y = 280 + r3() * 640, a = r3() * 6.28;
+      if (!BC.slice(0, 13).some(([cx, cy, cr]) => Math.hypot(x - cx, y - cy) < cr - 22) || !clear(x, y, 22)) continue; n++;
+      s += leaf(x, y, 21, a, "#6cb877", "#57a265", .44) + leaf(x, y, 18, a + .8, "#62ad6e", BACK, .44); } }
+    // vines hanging under the crown, each from a branch's underside
+    [[34, 930, 1050], [362, 940, 1180], [128, 940, 1020], [270, 940, 1010]].forEach(([x, y0, y1], k) => { const d = `M${x},${y0} C${x + 14},${y0 + 80} ${x - 14},${y0 + 160} ${x + 6},${y1}`;
+      s += line(d, INK, 5.6) + line(d, "#6aa85c", 2.6);
+      for (let i = 1; i < 6; i++) { const t = i / 6, u = 1 - t, xx = u * u * u * x + 3 * u * u * t * (x + 14) + 3 * u * t * t * (x - 14) + t * t * t * (x + 6), yy = u * u * u * y0 + 3 * u * u * t * (y0 + 80) + 3 * u * t * t * (y0 + 160) + t * t * t * y1;
+        s += leaf(xx, yy, 15, (i % 2 ? 1 : -1) * 1.9, LEAF3, LEAF); } });
+    s += limb(LIMB.UL, 22, 10) + limb(LIMB.UR, 22, 10) + limb(LIMB.L, 44, 18) + limb(LIMB.R, 44, 18) + limb(LIMB.C, 56, 16);
+    // the top twig climbs out of the crown into the night, for the firefly
+    s += leaf(205, 214, 24, -.9, LEAF, LEAF2) + leaf(206, 232, 22, .9, LEAF3, LEAF) + limb(LIMB.TW, 10, 5, { lw: 2.4 });
+    const FC = [
+      [[60, 455, 46], [100, 440, 40], [80, 496, 40], [36, 492, 30]],
+      [[300, 450, 46], [336, 462, 40], [292, 494, 36], [352, 498, 28]],
+      [[176, 324, 44], [222, 344, 42], [198, 296, 34], [146, 346, 28], [252, 360, 26]],
+      [[54, 700, 46], [92, 722, 40], [26, 732, 34]],
+      [[334, 698, 44], [300, 726, 36], [364, 728, 34]],
+      [[112, 898, 44], [72, 918, 36], [146, 924, 28]],
+      [[282, 902, 44], [322, 920, 36], [248, 926, 28]],
+    ];
+    FC.forEach((cs) => { s += clump(cs, LEAF, LEAF2, LEAF3, 3); });
+    // blossoms in little sprays (none under a beetle)
+    [[40, 420], [120, 452], [26, 470], [318, 418], [362, 478], [268, 476], [150, 312], [250, 322], [196, 268], [20, 680], [120, 700], [362, 676], [272, 712],
+      [96, 870], [140, 900], [300, 878], [250, 914], [190, 400], [140, 610], [250, 606], [60, 600], [330, 590], [110, 380], [280, 386]].forEach(([x, y], i) => {
+      if (!clear(x, y, 6)) return; s += blossom(x, y, 5); if (i % 2 && clear(x + 11, y + 6, 6)) s += blossom(x + 11, y + 6, 4, "#fff1d6", "#f3d7a8"); });
+
+    // the firefly beetle's own light, behind its tail (flat see-through rings)
+    { const q = spot("firefly"); s += glow(q[0], q[1] + q[2] * .3, 1.5); }
+    // ---- the floor's log (the snail and the tortoise-teddy's), lying along the right
+    { const lg = "M262,1934 C262,1922 274,1920 282,1920 H368 C378,1920 384,1926 384,1934 C384,1942 378,1948 368,1948 H282 C272,1948 262,1946 262,1934Z", id = uid("lg");
+      s += `<clipPath id="${id}"><path d="${lg}"/></clipPath>` + path(lg, BARK) + `<g clip-path="url(#${id})"><rect x="258" y="1937" width="130" height="16" fill="${BARK2}"/>${line("M290,1928 H340 M300,1942 H360", GROOVE, 1.8)}</g>` + path(lg, "none", 2.6);
+      s += ell(370, 1934, 10, 13, "#e8c69a", 2.4) + line("M370,1934 m0,-6 a6,6 0 1 1 -5,5", "#c9a070", 1.6);
+    }
+
+    // ---- the zone signs
+    s += line("M150,946 L156,980 M240,946 L234,980", INK, 2.2) + sign(195, 990, `TREETOP · ${cnt("top")}`);
+    s += sign(195, 1756, `THE TRUNK · ${cnt("trunk")}`);
+    { const w = sign(195, 2002, `FOREST FLOOR · ${cnt("floor")}`); s += w; }
+    s += sign(195, H - 24, `THE ROOTS · ${cnt("roots")}`);
+    return `<svg class="mu-bg bt-bg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
+  }
+
+  // the background under each beetle, for its not-found shade
+  const SHADE = { leaf: "#3f8558", bark: "#6e4630", sky: "#55639a", moss: "#6f9a4e", soil: "#8e5a3a", den: "#5e3b28", water: "#5aa3bb" };
+  const shadeAt = (id) => SHADE[(SPOTS[id] || [])[6]] || SHADE.bark;
+  // where the welcome sits when no beetle is found yet (on the first screen, the soil above the spring, clear of beetles)
+  const WELCOME = { x: 70, y: 2640, w: 250, h: 92 };
+  // the front fireflies (light dots that slowly glow), in the crown and the night: [x, y, size]
+  const FLIES = []; { const r = rnd(91); for (let i = 0; i < 60 && FLIES.length < 12; i++) { const x = 14 + r() * 362, y = 200 + r() * 1000; if (!clear(x, y, 14) || FLIES.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; FLIES.push([r1(x), r1(y), r1(.8 + r() * .3)]); } }
+
+  window.MUSEUM_BUGTREE = { W, H, ZONES, SPOTS, spot, scene, TOYS, POOL, WELCOME, FLIES, shadeAt, LIMB };
+})();
