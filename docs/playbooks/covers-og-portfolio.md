@@ -1,0 +1,62 @@
+# Covers, share pictures, portfolio cards and notice papers
+
+Every game gets all four at launch, and all four are redone when its look changes (reskin, rename, new buddy,
+big art pass). Baked pictures go stale; Jaime has called keeping them fresh important.
+
+## 1. Arcade cover (480 x 480): always `arcade/tools/covers/covers.html`
+
+**The rule: every cover is a recipe in `arcade/tools/covers/covers.html`. Never a game's own `tools/tile.html`,
+never a hand-made picture.** Four games once made their own and they were left off the contact sheet and drifted
+from the style. The cover tool, its recipe format, the contact sheet and the checker are documented in
+**`arcade/tools/covers/README.md`**; read it first. Run `check_covers.py` (in the same folder) before handing off.
+
+What every cover has (the cover system, Jaime's pick 2026-12-29; the README has the exact numbers):
+
+- **The real board**, mid-solve or solved and at its prettiest, never an empty start and no spoilers. Same height
+  on every cover, a little right of centre, tilted **+2 degrees**, with the #7a4e32 border and a flat shadow.
+- **A cast buddy** lower left, feet on the shelf, at **true size** (never scaled up), may overlap the board's
+  corner but not hide a piece. Same cast, new props: Jaime picks or OKs the buddy and the prop.
+- **The wall and card colour come from the game itself** (its own colours, a full edge-to-edge wallpaper pattern,
+  not shapes only around the box). Colours for one game should feel related to its cover.
+- No gradients, stripes or gingham. Friend pictures come from `newfriends.html`, measured to house size
+  ([cast-and-props.md](cast-and-props.md)).
+- Reviewed by Mr. Picky plus an independent second reviewer, then all covers on one contact sheet
+  ([art-review.md](art-review.md)).
+
+Output: `arcade/img/<id>.jpg`. Then bump the arcade cache.
+
+## 2. Share picture (og-image, 1200 x 630): always `make_og.py`
+
+    python arcade/tools/og/make_og.py <out_dir> <id> [id ...]
+
+It builds the standard card (cream name plate with the name and arcade blurb on the left, the arcade cover on the
+right, the tile colour behind) from `arcade/js/games.js` and `arcade/img/<id>.jpg`. Copy the result to
+`<game>/og-image.jpg`, check the `og:image` meta tag points there (absolute URL, with a `?v=`), and bump the game's
+cache. **Re-run it after every cover change.** Never hand-make one, and don't use a game's own `tools/og.html`
+(those are old; see [DRIFT.md](DRIFT.md)).
+
+## 3. Portfolio card (separate repo: `portfolio`)
+
+- Cards live in `_includes/projects/group-<kind>.html` (action, apps, classics, logic, word). **A new card goes
+  first in its group** ("newest first, rows of four").
+- **Bump the counts** in `_includes/projects/projects.html`: the group's chip, the "All" chip and the group label
+  ("Logic puzzles <small>28 projects</small>").
+- The picture: a **tall mid-game phone screenshot** (600 x 1000, `images/<name>.jpg`), a puzzle in progress, not
+  solved, spoiling nothing. **No mascot, no cover** on portfolio cards.
+- Card text: `<h5>` name, a `game-kind` subtitle, one plain line of description, then "Play it here!" and
+  "GitHub" links (GitHub points into this repo's folder: `.../tree/main/<folder>`). Emojis are allowed on the
+  portfolio only.
+- Copy the markup of the card above it exactly; check the peeking easter egg on the page still works.
+- Commit message names the card and the new counts ("Marble Run card first in Logic (28; All 57)").
+
+## 4. Notice-board paper (town)
+
+Every new game, every new friend and every big update gets a proper paper, not only the automatic tile:
+a `NEW_NEWS` entry in `arcade/js/town.js` (picture, headline, two or three short lines, a play button, shown about
+5 weeks). Field list in [launch-a-game.md](launch-a-game.md). Check with `town.html?board=demo&news=1`.
+New friends use the friends' papers (`NEW_PALS`) with a dress-up button.
+
+## When the look changes
+
+Redo, in this order: the cover recipe, the share picture, the portfolio photo, any arcade peeker or party picture
+of a changed friend, and after an arcade-wide change, the arcade's own share picture and its portfolio card.
