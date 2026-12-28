@@ -239,7 +239,7 @@
   const legs = [{ name: "The Veggie Patch", seg: START }, { name: "The Beanstalk", seg: at.stalk }, { name: "Blossom Top", seg: at.top }];
   // cup: 7, the Daydream Cup (js/cup.js, once it has 4 tracks); preview: shown in Single Race only with ?track=beanstalk
   // until the hub opens the cup
-  const T = { id: "beanstalk", theme: "beanstalk", song: "beanstalk", cup: 7, preview: true, name: "Up the Beanstalk", blurb: "One climb, three legs, all the way up",
+  const T = { id: "beanstalk", theme: "beanstalk", song: "beanstalk", cup: 7, name: "Up the Beanstalk", blurb: "One climb, three legs, all the way up",
     SEG, segs, N, LEN, START, FINISH, legs, parcels, sweets, pads: [], jumps, map, mapAspect, stretch: Object.assign({ lip: LIP }, at), LIP, rollAt,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);

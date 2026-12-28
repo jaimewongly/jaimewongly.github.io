@@ -328,12 +328,16 @@ window.TRACK_CHECK = (() => {
       const r = begin(id, true), st = r.stats, s0 = { ow: st.ow || 0, course: st.owCourse || 0, bumps: st.bumpN || 0 };
       const ks = r.karts(), p = r.player(); let guard = 0, stuck = 0;
       const last = ks.map((x) => ({ d: x.d, t: 0 }));
+      const lapLen = r.T.laps ? r.T.LEN : Infinity;   // lapped: a whole lap behind (laps only)
+      let byRef = null, byWin = null;
       while (guard++ < 2000) {
         r.steps(30);
         const t = r.info().raceT;
         ks.forEach((x, i) => {   // stuck: a kart still racing that hasn't moved 3 road pieces in 6 s
           if (x.finished || x.d - last[i].d > 600) { last[i].d = x.d; last[i].t = t; } else if (t - last[i].t > 6) { stuck++; last[i].t = t; }
         });
+        if (byRef == null && p.finished) byRef = ks.filter((x) => x !== p && p.d - x.d >= lapLen).length;
+        const w0 = ks.find((x) => x.finished); if (byWin == null && w0) byWin = ks.filter((x) => w0.d - x.d >= lapLen).length;
         if (ks.every((x) => x.finished) || r.state === "results" || r.state === "menu") break;
         if (p.finished && t > p.finishT + 45) break;
         if (t > 400) break;
@@ -344,7 +348,7 @@ window.TRACK_CHECK = (() => {
       res.push({ finished: fin.length, stuck, place: place || 9, refT: p.finished ? +p.finishT.toFixed(2) : null, winT: win ? +win.finishT.toFixed(2) : null,
         gap: p.finished && win ? (win === p ? (second ? +(p.finishT - second.finishT).toFixed(2) : null) : +(p.finishT - win.finishT).toFixed(2)) : null,
         botFast: bots.length ? +Math.min(...bots).toFixed(2) : null, botSlow: bots.length ? +Math.max(...bots).toFixed(2) : null,
-        hits: (st.ow || 0) - s0.ow, course: (st.owCourse || 0) - s0.course, bumps: (st.bumpN || 0) - s0.bumps });
+        hits: (st.ow || 0) - s0.ow, course: (st.owCourse || 0) - s0.course, bumps: (st.bumpN || 0) - s0.bumps, lappedByRef: byRef || 0, lappedByWinner: byWin || 0 });
     }
     return { id, races: res };
   }

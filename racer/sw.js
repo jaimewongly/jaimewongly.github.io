@@ -2,10 +2,10 @@
  * It only looks after this game's own folder, the shared house files and its font. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "tootle-rally-v";
-const CACHE = PREFIX + "148";
+const CACHE = PREFIX + "149";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "css/style.css", "css/cup.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js", "js/music.js", "js/music-fair.js", "js/music-mountain.js", "js/music-sky.js", "js/music-tree.js", "js/music-pasta.js", "js/music-farm.js", "js/music-dessert.js", "js/music-volcano.js", "js/art.js", "js/treasures.js", "js/scenery.js", "js/scenery-harbour.js", "js/scenery-west.js", "js/scenery-fair.js", "js/scenery-mountain.js", "js/scenery-sky.js", "js/scenery-tree.js", "js/scenery-pasta.js", "js/scenery-farm.js", "js/scenery-dessert.js", "js/scenery-volcano.js", "js/track.js", "js/track-harbour.js", "js/track-west.js", "js/track-fair.js", "js/track-mountain.js", "js/track-sky.js", "js/track-tree.js", "js/track-pasta.js", "js/track-farm.js", "js/track-dessert.js", "js/track-volcano.js", "js/track-pirate.js", "js/track-blossom.js", "js/scenery-pirate.js", "js/scenery-blossom.js", "js/music-pirate.js", "js/track-mine.js", "js/scenery-mine.js", "js/music-mine.js", "js/music-blossom.js", "js/music-jungle.js", "js/jumps.js", "js/scenery-jungle.js", "js/track-jungle.js", "js/music-city.js", "js/scenery-city.js", "js/track-city.js", "js/track-library.js", "js/scenery-library.js", "js/music-library.js", "js/tieins.js", "js/game.js", "js/cup.js", "../dress-up/js/visit.js", "js/track-sea.js", "js/scenery-sea.js", "js/music-sea.js", "js/track-snow.js", "js/scenery-snow.js", "js/music-snow.js", "js/track-moon.js", "js/scenery-moon.js", "js/music-moon.js",
   "js/track-pancake.js", "js/scenery-pancake.js", "js/music-pancake.js", "img/cards/pancake.webp",   // cup 7: Pancake Peaks
-  "js/track-clock.js", "js/track-beanstalk.js",   // cup 7 road-only layouts (preview)
+  "js/track-clock.js", "js/track-beanstalk.js",   // cup 7, the Daydream Cup
   "js/track-splash.js", "js/scenery-splash.js", "js/music-splash.js", "img/cards/splash.webp",   // SPLASH: Splash Slide Park (cup 7)
   "js/scenery-clock.js", "js/music-clock.js", "img/cards/clock.webp",   // CLOCK: Tick Tock Speedway
   "js/scenery-beanstalk.js", "js/music-beanstalk.js", "img/cards/beanstalk.webp",   // BEANSTALK: Up the Beanstalk

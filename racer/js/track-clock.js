@@ -107,8 +107,9 @@
   const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
-  // cup: 7, the Daydream Cup (js/cup.js, once it has 4 tracks)
-  const T = { id: "clock", theme: "clock", song: "clock", cup: 7, preview: true, laps: 7, name: "Tick Tock Speedway", blurb: "Seven flat-out laps round a giant pocket watch",
+  // cup: 7, the Daydream Cup (js/cup.js): Pancake Peaks, Tick Tock Speedway, Splash Slide Park, Up the Beanstalk (the finale)
+  // botSpread: the friends' pace fans out down the grid (js/game.js setupRace), so on 7 laps the back markers get lapped
+  const T = { id: "clock", theme: "clock", song: "clock", cup: 7, laps: 7, botSpread: 0.22, name: "Tick Tock Speedway", blurb: "Seven flat-out laps round a giant pocket watch",
     SEG, segs, N, LEN, START, parcels, sweets, pads: [], map, mapAspect, stretch: at, dial, lid: T_LID,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);

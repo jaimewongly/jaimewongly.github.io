@@ -204,8 +204,8 @@
   const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
-  // cup: 7, the Daydream Cup (js/cup.js, once it has 4 tracks); preview: shown in Single Race only with ?track=splash
-  const T = { id: "splash", theme: "splash", song: "splash", cup: 7, preview: true, name: "Splash Slide Park", blurb: "Up the slide tower, down the big drop",
+  // cup: 7, the Daydream Cup (js/cup.js): Pancake Peaks, Tick Tock Speedway, Splash Slide Park, Up the Beanstalk (the finale)
+  const T = { id: "splash", theme: "splash", song: "splash", cup: 7, name: "Splash Slide Park", blurb: "Up the slide tower, down the big drop",
     SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: Object.assign({ lip: LIP }, at), jumps, TOP,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);

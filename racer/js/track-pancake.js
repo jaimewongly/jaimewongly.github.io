@@ -203,7 +203,7 @@
   const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
-  // cup: 7, the Daydream Cup (js/cup.js, once it has 4 tracks)
+  // cup: 7, the Daydream Cup (js/cup.js): Pancake Peaks (its first race), Tick Tock Speedway, Splash Slide Park, Up the Beanstalk
   const T = { id: "pancake", theme: "pancake", song: "pancake", cup: 7, name: "Pancake Peaks", blurb: "Jump the butter, drive behind the syrup falls",
     SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: Object.assign({ lip: LIP }, at), jumps, gaps: true, TOP,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };

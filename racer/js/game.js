@@ -357,6 +357,7 @@
     karts.forEach((k, i) => {
       if (k.isPlayer) return;
       k.top = 0.955 + (i < 3 ? 0.022 : 0.014) + Math.random() * 0.012;   // the front of the grid is a little quicker
+      if (T.botSpread) k.top -= T.botSpread * ((i < 3 ? i : i - 1) / 6) ** 1.5;   // T.botSpread (Tick Tock's 7-lap oval): the field fans out down the grid, so the back markers get lapped
       k.ai.skill = 0.55 + Math.random() * 0.4 + (i < 3 ? 0.1 : 0);
       k.ai.release = k.ai.skill > 0.8 ? 2.7 : 1.7;
       k.ai.sweetEvery = 9 + Math.random() * 4; k.ai.sweetNext = k.ai.sweetEvery;   // (only a catch-up top-up: they collect real treasures)
