@@ -204,11 +204,70 @@ window.JJ_MUSIC = (() => {
     const end = t + hold + 0.15;
     osc.start(t); lfo.start(t); br.start(t, Math.random()); osc.stop(end); lfo.stop(end); br.stop(t + 0.3);
   }
+  // ---------- full metal's guitars: oscillators through hard clipping and a speaker-cab filter ----------
+  const clipCurves = {};
+  function clipCurve(drive) {   // asymmetric tanh: a little more bite on one side, like a real amp
+    if (clipCurves[drive]) return clipCurves[drive];
+    const n = 2048, cv = new Float32Array(n), k = Math.tanh(drive * 0.25);
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; cv[i] = (Math.tanh(drive * x + 0.25) - k) / (1 + Math.abs(k)); }
+    return (clipCurves[drive] = cv);
+  }
+  // the amp: drive in, clip, the cab's mid bump and top roll-off, out to a voice
+  function amp(c, out, drive, mid, top) {
+    const pre = c.createGain(), sh = c.createWaveShaper(), hp = c.createBiquadFilter(), pk = c.createBiquadFilter(), lp = c.createBiquadFilter();
+    pre.gain.value = 1; sh.curve = clipCurve(drive); sh.oversample = "2x";
+    hp.type = "highpass"; hp.frequency.value = 110; pk.type = "peaking"; pk.frequency.value = mid; pk.gain.value = 6; pk.Q.value = 0.9;
+    lp.type = "lowpass"; lp.frequency.value = top; lp.Q.value = 0.8;
+    pre.connect(sh).connect(hp).connect(pk).connect(lp).connect(out);
+    return pre;
+  }
+  // the lead guitar: a sawtooth and a square, bends, wide vibrato, pinch squeals and dive bombs
+  function shredLead(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.08, e.d * beatLen), g = voiceOut(c, bus, e.side ? -0.35 : 0.15, 0.35), inp = amp(c, g, 9, 1800, 6200);
+    const v = 0.075 * V, end = t + dur + 0.12;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.setValueAtTime(v, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.1);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 6.2;
+    lg.gain.setValueAtTime(0, t); if (dur > 0.3) lg.gain.linearRampToValueAtTime(f * 0.022, t + Math.min(dur, 0.5));
+    lfo.connect(lg);
+    [["sawtooth", 1], ["square", 1.004]].forEach(([type, k]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.type = type; og.gain.value = type === "square" ? 0.5 : 0.7;
+      const ff = f * k;
+      if (e.bend) { o.frequency.setValueAtTime(ff * 0.891, t); o.frequency.exponentialRampToValueAtTime(ff, t + 0.12); } else o.frequency.setValueAtTime(ff, t);
+      if (e.dive) { o.frequency.setValueAtTime(ff, t + dur * 0.35); o.frequency.exponentialRampToValueAtTime(ff * 0.25, t + dur); }
+      lg.connect(o.frequency); o.connect(og).connect(inp); o.start(t); o.stop(end);
+    });
+    if (e.pinch) {   // the squeal: a high harmonic that leaps out and bends up
+      const o = c.createOscillator(), og = c.createGain(); o.type = "sawtooth";
+      o.frequency.setValueAtTime(f * 3, t); o.frequency.exponentialRampToValueAtTime(f * 3.2, t + 0.18);
+      og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.6, t + 0.01); og.gain.setTargetAtTime(0.0001, t + 0.05, 0.08);
+      o.connect(og).connect(inp); o.start(t); o.stop(t + 0.5);
+    }
+    lfo.start(t); lfo.stop(end);
+  }
+  // the rhythm guitars: a power chord (root, fifth, octave), palm-muted, double-tracked left and right
+  function rhythmGtr(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.06, e.d * beatLen * 0.9);
+    [[-0.6, 0, 1], [0.6, 0.009, 1.003]].forEach(([pan, dt, k]) => {
+      const g = voiceOut(c, bus, pan, 0.12), inp = amp(c, g, 7, 1300, 4600), t1 = t + dt, v = 0.05 * V;
+      g.gain.setValueAtTime(0.0001, t1); g.gain.linearRampToValueAtTime(v, t1 + 0.004);
+      if (dur < 0.5) g.gain.setTargetAtTime(v * 0.45, t1 + 0.03, 0.05);
+      g.gain.setValueAtTime(dur < 0.5 ? v * 0.4 : v, t1 + dur); g.gain.linearRampToValueAtTime(0.0001, t1 + dur + 0.05);
+      [1, 1.5, 2].forEach((h) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f * h * k; o.connect(inp); o.start(t1); o.stop(t1 + dur + 0.08); });
+    });
+  }
+  // the last chord's feedback: a high note swelling and howling
+  function squeal(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = e.d * beatLen, g = voiceOut(c, bus, 0.2, 0.4), inp = amp(c, g, 10, 2400, 6500), o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.06, t + dur);
+    lfo.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.03, t + dur); lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.04 * V, t + dur * 0.4); g.gain.setValueAtTime(0.04 * V, t + dur * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(inp); o.start(t); lfo.start(t); o.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
+  }
   // the metal song's bass: warm overdrive (a soft clip, then a lowpass so it never fizzes), on its own little bus
-  function heavyBus(c, bus) {
+  function heavyBus(c, bus, hard) {
     const pre = c.createGain(), sh = c.createWaveShaper(), lp = c.createBiquadFilter(), out = c.createGain(), n = 1024, curve = new Float32Array(n);
     for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(2.4 * x) / Math.tanh(2.4); }
-    sh.curve = curve; pre.gain.value = 1.8; lp.type = "lowpass"; lp.frequency.value = 1500; lp.Q.value = 0.7; out.gain.value = 0.55;
+    sh.curve = curve; pre.gain.value = hard ? 3.6 : 1.8; lp.type = "lowpass"; lp.frequency.value = hard ? 2600 : 1500; lp.Q.value = 0.7; out.gain.value = 0.55;
     pre.connect(sh).connect(lp).connect(out).connect(bus); pre.wet = bus.wet;
     return pre;
   }
@@ -218,9 +277,12 @@ window.JJ_MUSIC = (() => {
   // and the room opens up: the whole band heard through a lowpass that lifts with each level
   // (it stops below 8 kHz even at the top: the band gets brighter and warmer, never fizzy), the low end warms and the
   // room's reverb opens
+  // (Thunder Paws, the full-metal song, is allowed its bite: its band opens brighter)
+  let bright = false;
+  const OPEN_B = [4500, 6500, 9000, 11000, 13000];
   const OPEN = [2600, 3800, 5200, 6600, 7800], WARM = [0, 0.8, 1.6, 2.6, 3.6], ROOM = [0.17, 0.2, 0.23, 0.27, 0.31];
   function toneAt(n, t, jump) {
-    [[tone_ && tone_.frequency, OPEN[n]], [warm_ && warm_.gain, WARM[n]], [room && room.gain, ROOM[n]]].forEach(([p, v]) => {
+    [[tone_ && tone_.frequency, (bright ? OPEN_B : OPEN)[n]], [warm_ && warm_.gain, bright ? -1.5 : WARM[n]], [room && room.gain, ROOM[n]]].forEach(([p, v]) => {
       if (!p) return; p.cancelScheduledValues(t); if (jump) p.setValueAtTime(v, t); else p.setTargetAtTime(v, t, 0.25); });
   }
   function openTo(n, at) { if (!tone_ || !ctx) return; try { toneAt(n, ctx.currentTime, at === 0); } catch (e) { /* fine */ } }
@@ -236,7 +298,7 @@ window.JJ_MUSIC = (() => {
     const k = e.k, lift = e.g ? null : liftOf(k), V = (e.v == null ? 1 : e.v) * (lift ? lift[level] : 1);
     if (k === "bass") return playBuf(c, bus, bank.bass[e.m], t, e.d * beatLen * 0.92 + 0.05, 0.5 * V * AUTO, pans.bass, 0.12);
     if (k === "piano") return playBuf(c, bus, bank.piano[e.m], t, e.d * beatLen + 0.05, 0.2 * V, pans.piano, 0.35, 0.25);
-    if (k === "lead") return horn(c, bus, t, e.m, e.d * beatLen, e.inst, V);
+    if (k === "lead") return e.inst === "shred" ? shredLead(c, bus, t, e, V) : horn(c, bus, t, e.m, e.d * beatLen, e.inst, V);
     if (k === "swish") return noiseHit(c, bus, t, { f: 5200, q: 0.5, vol: 0.05 * V, attack: (e.d || 1) * beatLen * 0.4, dur: (e.d || 1) * beatLen, swell: true });
     if (k === "tap") { noiseHit(c, bus, t, { f: 3200, q: 0.7, vol: 0.2 * V, dur: 0.12 }); tone(c, bus, t, { f: 190, vol: 0.05 * V, dur: 0.06, pan: pans.drums }); return; }
     if (k === "shaker") return noiseHit(c, bus, t, { f: 7000, q: 1.2, vol: 0.06 * V, attack: 0.012, dur: 0.07, wet: 0.1 });
@@ -253,6 +315,10 @@ window.JJ_MUSIC = (() => {
     // the songs outside jazz: a dark snare, toms down the kit, Lion's slap
     if (k === "snare") { noiseHit(c, bus, t, { f: 1700, q: 0.7, vol: 0.15 * V, dur: 0.14, attack: 0.002, wet: 0.3 }); tone(c, bus, t, { f: 185, from: 240, bend: 0.02, vol: 0.06 * V, dur: 0.07, pan: pans.drums }); return; }
     if (k === "tom") { const f = [196, 175, 156, 139, 123, 110, 98, 87][e.p || 0]; tone(c, bus, t, { f, from: f * 1.45, bend: 0.06, vol: 0.2 * V, dur: 0.28, pan: 0.3 - (e.p || 0) * 0.08, wet: 0.3 }); noiseHit(c, bus, t, { f: 900, q: 1, vol: 0.04 * V, dur: 0.05 }); return; }
+    if (k === "rgtr") return rhythmGtr(c, bus, t, e, V);
+    if (k === "squeal") return squeal(c, bus, t, e, V);
+    if (k === "chh") return noiseHit(c, bus, t, { type: "highpass", f: 7000, q: 0.7, vol: 0.05 * V, dur: 0.03, attack: 0.001, wet: 0.05, pan: 0.25 });
+    if (k === "crash2") { const s = c.createBufferSource(), g = voiceOut(c, bus, -0.3, 0.35); s.buffer = bank.ride; s.playbackRate.value = 1.05; s.connect(g); g.gain.setValueAtTime(0.14 * V, t); g.gain.setTargetAtTime(0.0001, t + 0.05, 0.6); s.start(t); s.stop(t + 1.8); noiseHit(c, bus, t, { type: "highpass", f: 4500, q: 0.5, vol: 0.09 * V, dur: 1.3, pan: -0.3, wet: 0.35 }); return; }
     if (k === "slap") { noiseHit(c, bus, t, { f: 2400, q: 1.6, vol: 0.09 * V, dur: 0.022, attack: 0.001, pan: 0, wet: 0.08 }); tone(c, bus, t, { f: 130, vol: 0.05 * V, dur: 0.035, pan: 0 }); return; }
   }
 
@@ -288,11 +354,12 @@ window.JJ_MUSIC = (() => {
     const c = ensure(); if (!c || !bank || !bank.ready || bank.ctx !== c) return false;
     beatLen = plan.beat;
     const from = opts.from || 0, lead = opts.lead == null ? 0.6 : opts.lead;
+    bright = !!plan.bright;
     const evs = plan.events.map((e) => Object.assign({}, e, { s: e.t * plan.beat }));
     (opts.chart || []).forEach((n) => evs.push({ k: "note", n, s: n.t * plan.beat }));
     evs.sort((a, b) => a.s - b.s);
     song = { plan, evs, i: evs.findIndex((e) => e.s >= from - 0.001), t0: c.currentTime + lead - from, bus: newBus(c), running: true };
-    if (plan.heavy) song.heavy = heavyBus(c, song.bus);
+    if (plan.heavy) song.heavy = heavyBus(c, song.bus, plan.heavy === 2);
     openTo(level, 0);
     // a context that can't run yet (no tap so far, or a test browser): the song keeps time on the page clock instead
     if (c.state !== "running") song.perf0 = performance.now() / 1000 + lead - from;
@@ -338,7 +405,7 @@ window.JJ_MUSIC = (() => {
   function stop() {
     timers.forEach(clearTimeout); timers = [];
     if (!song) return;
-    clearInterval(song.timer); song.running = false; closeBus(song.bus); song = null;
+    clearInterval(song.timer); song.running = false; closeBus(song.bus); song = null; bright = false;
     if (tone_ && ctx) { try { const t = ctx.currentTime; [[tone_.frequency, 9000], [warm_ && warm_.gain, 0], [room && room.gain, 0.22]].forEach(([p, v]) => { if (p) { p.cancelScheduledValues(t); p.setValueAtTime(v, t); } }); } catch (e) { /* fine */ } }
   }
   // the song time being heard now (seconds from the song's start), or null with no song
@@ -365,15 +432,15 @@ window.JJ_MUSIC = (() => {
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 44100;
     const from = (o.from || 0) * plan.beat, to = from + (o.beats || 64) * plan.beat;
     const oc = new OAC(2, Math.ceil(sr * (to - from + 2.5)), sr);
-    const keep = { ctx, master, room, tone_, warm_, bank, beatLen, level };
+    const keep = { ctx, master, room, tone_, warm_, bank, beatLen, level, bright };
     // o.steps: [[beats from the start of the stretch, level], ...] to climb the groove along the way
     const steps = (o.steps || [[0, o.level || 0]]).map(([b, l]) => [b * plan.beat, l]);
     const lvAt = (sec) => { let l = steps[0][1]; steps.forEach(([b, x]) => { if (sec >= b - 0.001) l = x; }); return l; };
     try {
       ctx = build(oc); bank = bankBase(oc); bankTodo().forEach(([k, m]) => { bank[k][m] = k === "bass" ? bassBuf(oc, m) : pianoBuf(oc, m); });
-      master.gain.value = VOLUME; beatLen = plan.beat;
+      master.gain.value = VOLUME; beatLen = plan.beat; bright = !!plan.bright;
       steps.forEach(([b, l], i) => toneAt(l, b + 0.1, i === 0));
-      const bus = newBus(oc), heavy = plan.heavy ? heavyBus(oc, bus) : null;
+      const bus = newBus(oc), heavy = plan.heavy ? heavyBus(oc, bus, plan.heavy === 2) : null;
       const evs = plan.events.map((e) => Object.assign({}, e, { s: e.t * plan.beat }));
       plan.bass.forEach((n) => evs.push({ k: "note", n, s: n.t * plan.beat }));
       evs.forEach((e) => {
@@ -383,7 +450,7 @@ window.JJ_MUSIC = (() => {
         if (e.k === "note") playBuf(oc, heavy || bus, bank.bass[n.m], t, n.d * beatLen * (n.hold ? 1 : 0.92) + 0.05, 0.5 * (n.light ? 0.82 : 1), pans.bass, 0.12);
         else play(oc, bus, e, t);
       });
-    } finally { ({ ctx, master, room, tone_, warm_, bank, beatLen, level } = keep); }
+    } finally { ({ ctx, master, room, tone_, warm_, bank, beatLen, level, bright } = keep); }
     return oc.startRendering();
   }
 
