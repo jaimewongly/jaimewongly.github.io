@@ -49,6 +49,7 @@ window.ARCADE_ADDED = {
   "marble-run": "2026-12-28",
   "stained-glass": "2026-12-29",
   "jazz-jam": "2026-12-29",
+  "trail-ride": "2026-12-28",
 };
 
 // UPDATED: a big update to a game players already know (Jaime, 2026-12-25: "almost as big as a new game").
@@ -128,6 +129,7 @@ window.ARCADE_KIND = {
   "spot-of-tea": "Spot the difference", "the-usual": "Find the twin", "mole-pop": "Pop-up tapping", "billiards": "Billiards",
   "hoodoo-digs": "Fossil dig", "racer": "Kart racing",
   "hive-five": "Guess the word",   // HIVE-FIVE
+  "jazz-jam": "Rhythm game",   // JAZZ JAM
   "trail-ride": "Word ladder",   // TRAIL RIDE
   "marble-run": "Contraption puzzle",   // MARBLE RUN
   "stained-glass": "Light and colour",   // STAINED GLASS

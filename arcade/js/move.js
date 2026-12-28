@@ -24,7 +24,7 @@
     "spider-solitaire.", "stuffy-sort-", "sunmoon:", "sunnyslice.", "sunnystacks.", "sweet-sleuth.", "teacup-cryptics-",
     "teeny-golf.", "tile-garden-", "toy-box-", "wordgrid.", "yarn-paws.", "bonk-a-clown.", "sound-lab-", "spotoftea.", "theusual.", "molepop.", "billiards.", "hoodoodigs.", "hivefive.",
     "teeny-golf.", "tile-garden-", "toy-box-", "wordgrid.", "yarn-paws.", "bonk-a-clown.", "sound-lab-", "spotoftea.", "theusual.", "molepop.", "billiards.", "hoodoodigs.",
-    "trailride.",   // TRAIL RIDE (trail-ride branch)
+    "trailride.", "jazz-jam-",   // TRAIL RIDE (trail-ride branch)
     "marblerun.",   // MARBLE RUN (marble-run branch)
     "stained-glass-",   // STAINED GLASS (stained-glass branch)
     // retired games whose pages are still on the website (not in the app): their saves come along between browsers
