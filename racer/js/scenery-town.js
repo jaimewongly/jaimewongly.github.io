@@ -54,7 +54,8 @@ window.TOWNRUN = (() => {
     const arch = archD(GW, GH), W2 = 104;
     return `<path d="M${-W2 / 2},0 V-52 H${W2 / 2} V0 Z ${arch} Z" fill="${STONE}" fill-rule="evenodd"/><path d="M${-W2 / 2},0 V-52 H${W2 / 2} V0 M${-W2 / 2},0 H${-GW / 2} M${GW / 2},0 H${W2 / 2}" fill="none" ${S2}/>${cren(-W2 / 2 - 2, -52, W2 + 4, STONE)}
       <path d="${arch}" fill="none" stroke="${BRICK}" stroke-width="5"/><path d="${arch}" fill="none" ${S2}/>
-      <path d="M-44,-40 h8 M36,-44 h8 M-46,-20 h6 M40,-24 h6" stroke="${BRICK}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-44,-40 h8 M36,-44 h8 M-46,-20 h6 M40,-24 h6 M-34,-10 h6 M30,-14 h6 M-40,-30 h5 M34,-32 h5" stroke="${BRICK}" stroke-width="2" stroke-linecap="round"/>
+      ${[-1, 1].map((sd) => `<path d="M${sd * 31 - 6},-48 h12 v22 l-6,-4 l-6,4Z" fill="${CORAL}" ${S15}/><path d="M${sd * 31 - 6},-42 h12" stroke="#ffe08a" stroke-width="2.4"/><rect x="${sd * 42 - 2}" y="-40" width="4" height="10" rx="2" fill="${SOFT}" ${S15}/>`).join("")}
       ${[-1, 1].map((sd) => { const x = sd * 46; return `<rect x="${x - 9}" y="-66" width="18" height="66" fill="${TOWER}" ${S2}/><path d="M${x - 12},-66 L${x},-90 L${x + 12},-66Z" fill="${TEAL}" ${S2}/>${flagSvg(x, -90, CORAL, 10)}<rect x="${x - 3}" y="-50" width="6" height="10" rx="3" fill="${SOFT}" ${S15}/>`; }).join("")}`;
   }
   // the railway bridge over the road by the station: a stone span with the town's rails on top (the train runs live)
@@ -79,6 +80,86 @@ window.TOWNRUN = (() => {
   // the promenade's railing post and the pier's posts are drawn in code (fence kit); a bench by the sea
   const benchSvg = () => `<rect x="-11" y="-8" width="22" height="2.6" rx="1" fill="${WOOD}" ${S15}/><rect x="-11" y="-14" width="22" height="2.6" rx="1" fill="${WOOD}" ${S15}/><path d="M-8.5,-5.4 V0 M8.5,-5.4 V0 M-8.5,-11.4 V-8 M8.5,-11.4 V-8" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
 
+  // a mailbox on its post (the town's blue, a little red flag up)
+  const mailSvg = () => `<rect x="-1" y="-16" width="2" height="16" fill="${WOOD}" ${S15}/><path d="M-5,-15 V-21 A5,5 0 0 1 5,-21 V-15Z" fill="#8fc8ec" ${S15}/><path d="M5,-21 v-4 h3 v2 h-3" fill="#e8574a" ${S15}/><path d="M-3,-18.5 h4" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round"/>`;
+  // a market stall: a wooden counter, crates of fruit, an awning with a scalloped edge (one flat colour each, no stripes)
+  const stallSvg = (v) => { const aw = [CORAL, TEAL, "#f2c14e"][v], fr = [["#e8574a", "#62c07c"], ["#f2a14a", "#ffe08a"], ["#e8574a", "#f2a14a"]][v];
+    const fruit = (x, c) => [0, 1, 2].map((k) => `<circle cx="${x - 3 + k * 3}" cy="${-13.6 - (k % 2) * 1.2}" r="1.9" fill="${c}" ${S15}/>`).join("");
+    return `<path d="M-15,0 V-28 M15,0 V-28" ${S2}/><rect x="-14" y="-12" width="28" height="12" rx="1" fill="${WOOD}" ${S15}/><path d="M-14,-6 h28" stroke="#a9784e" stroke-width="1.2"/>` +
+      `${fruit(-7, fr[0])}${fruit(7, fr[1])}<path d="M-18,-26 L-14,-36 H14 L18,-26Z" fill="${aw}" ${S15}/>` +
+      `<path d="M-18,-26 ${[0, 1, 2, 3, 4, 5].map(() => "a3,3 0 0 0 6,0").join(" ")}" fill="${aw}" ${S15}/>`; };
+  // a picnic blanket on the sand (a plain colour with a cream border, seen low across), a basket on it
+  const blanketSvg = (v) => { const c = [TEAL, CORAL, "#f2c14e"][v];
+    return `<path d="M-20,0 L-15,-6 H15 L20,0Z" fill="#fffdf8" ${S15}/><path d="M-16.5,-1 L-13.5,-5 H13.5 L16.5,-1Z" fill="${c}"/>` +
+      `<path d="M3,-4 h10 l-1,-6 h-8Z" fill="${WOOD}" ${S15}/><path d="M5,-10 A3,3.4 0 0 1 11,-10" fill="none" ${S15}/>`; };
+  // the courtyard well: a round stone wall, two posts, a little roof, a bucket on its rope
+  const wellSvg = () => `<path d="M-11,-8 V0 A11,3 0 0 0 11,0 V-8" fill="${STONE}" ${S15}/><ellipse cx="0" cy="-8" rx="11" ry="3" fill="${TOWER}" ${S15}/><ellipse cx="0" cy="-8" rx="7.5" ry="1.8" fill="#4f6688"/>` +
+    `<path d="M-6,-6 h3 M3,-3 h3 M-2,-2 h3" stroke="${BRICK}" stroke-width="1.4" stroke-linecap="round"/>` +
+    `<path d="M-9,-9 V-26 M9,-9 V-26" ${S2}/><path d="M-13,-25 L0,-33 L13,-25Z" fill="${CORAL}" ${S15}/><path d="M0,-25 V-15" stroke="${INK}" stroke-width="1"/><path d="M-2,-15 h4 l-.6,4 h-2.8Z" fill="${WOOD}" ${S15}/>`;
+
+  // ---------- the track's own trees (Jaime, 2026-12-27: the town's trees, with a bit more detail): leaf clumps with a
+  // darker inner leaf shape and light tops, bark, branches, apples or blossom by season, bare snowy boughs in winter ----------
+  const TRUNK = "#a9784e", BARK = "#8a5a3a", SNOW = "#fbfaf4";
+  const TREEC = { spring: [["#7fd08a", "#62c07c", "#b5e8b0"], ["#ffc4d6", "#f2a0bc", "#ffe4ec"]], summer: [["#62c07c", "#4fa86a", "#93dca0"], ["#4fb873", "#3f9a5f", "#86d39a"]],
+    autumn: [["#f2a14a", "#e0804a", "#ffd08a"], ["#e2b646", "#c99a30", "#f6dc8a"]], winter: [["#62c07c", "#4fa86a", "#93dca0"], ["#62c07c", "#4fa86a", "#93dca0"]] };
+  const blob = (cs, col) => cs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 1}" fill="${INK}"/>`).join("") + cs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`).join("");
+  const trunkD = (h, w) => `<path d="M${-w * 1.5},0 C${-w},-4 ${-w},${-h * 0.6} ${-w * 0.8},${-h} H${w * 0.8} C${w},${-h * 0.6} ${w},-4 ${w * 1.5},0Z" fill="${TRUNK}" ${S15}/><path d="M${w * 0.2},-3 v-5 M${-w * 0.35},${-h * 0.5} v-4" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/><circle cx="${-w * 0.2}" cy="${-h * 0.3}" r="0.8" fill="${INK}"/>`;
+  const boughs = (h, snow) => `<path d="M0,${-h} L-7,${-h - 9} M-4,${-h - 5} L-9,${-h - 6} M0,${-h} L6,${-h - 11} M3.5,${-h - 6} L9,${-h - 8} M0,${-h} V${-h - 13}" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>` +
+    `<path d="M0,${-h} L-7,${-h - 9} M-4,${-h - 5} L-9,${-h - 6} M0,${-h} L6,${-h - 11} M3.5,${-h - 6} L9,${-h - 8} M0,${-h} V${-h - 13}" stroke="${TRUNK}" stroke-width="1.8" stroke-linecap="round"/>` +
+    (snow ? `<path d="M-7.5,${-h - 9.6} l3,3 M5.5,${-h - 11.6} l3,2.6 M-1.2,${-h - 13.4} h2.4 M-9.6,${-h - 6.4} l2.4,.4" stroke="${SNOW}" stroke-width="1.6" stroke-linecap="round"/>` : "");
+  function leafy(cs, c, inner, lights, ticks) {   // a crown: one outline round the clumps, the darker inner leaf shape, light tops, leaf ticks
+    return blob(cs, c[0]) + inner.map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c[1]}"/>`).join("") +
+      lights.map(([x, y, rx, ry, a]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})" fill="${c[2]}"/>`).join("") +
+      `<path d="${ticks.map(([x, y]) => `M${x},${y} q1.6,-1.4 3,0`).join(" ")}" fill="none" stroke="${c[1]}" stroke-width="1.1" stroke-linecap="round"/>`;
+  }
+  function treeOf(kind, S) {
+    const win = S === "winter", c = TREEC[S][0], c2 = TREEC[S][1];
+    if (kind === "oak0" || kind === "oak1") {
+      const alt = kind === "oak1", cc = alt && S !== "summer" ? c2 : c;
+      if (win) return trunkD(22, 2.6) + boughs(22, true) + `<path d="M-3,-14 l-5,-4 M3,-16 l5,-3" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M-3,-14 l-5,-4 M3,-16 l5,-3" stroke="${TRUNK}" stroke-width="1.2" stroke-linecap="round"/>`;
+      const cs = alt ? [[0, -33, 12], [-10, -26, 9], [10, -27, 9.5], [-4, -42, 8], [7, -41, 7.5], [1, -22, 9]] : [[0, -30, 11], [-10, -24, 9], [10, -24, 9], [-5, -36, 8.5], [6, -37, 8], [0, -21, 9]];
+      return trunkD(20, 2.6) + `<path d="M0,-16 l-5,-6 M0,-18 l5,-5" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>` +
+        leafy(cs, cc, [[3, -22, 10, 5], [-8, -21, 5, 3.4], [9, -24, 4, 3]], [[-6, -38, 4, 2.2, -20], [4, -40, 3.4, 1.8, -20], [-12, -27, 3, 1.6, -30], [8, -30, 3, 1.6, -20]], [[-3, -28], [5, -33], [-8, -31], [10, -20], [-1, -36]]);
+    }
+    if (kind === "apple") {
+      if (win) return trunkD(17, 2.4) + boughs(17, true);
+      const cs = [[0, -27, 12], [-9, -22, 9], [9, -22, 9], [-4, -33, 9], [6, -33, 8.5]];
+      const fruit = S === "spring" ? [[-6, -29], [4, -34], [9, -25], [-1, -23], [-10, -23], [2, -29]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(Math.cos(a * Math.PI / 180) * 1.4).toFixed(2)}" cy="${(Math.sin(a * Math.PI / 180) * 1.4).toFixed(2)}" r="1.2" fill="#fffdf8"/>`).join("")}<circle r="0.8" fill="#f2c14e"/></g>`).join("")
+        : [[-6, -27], [5, -32], [9, -23], [-2, -21], [-9, -20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="${S === "autumn" ? "#e8574a" : "#e8574a"}" ${S15}/><path d="M${x + 0.6},${y - 2.2} q.8,-1 1.8,-.6" fill="none" stroke="${INK}" stroke-width=".9"/>`).join("");
+      const ac = S === "autumn" ? ["#c9cf6a", "#a8b350", "#e4e49a"] : c;
+      return trunkD(17, 2.4) + leafy(cs, ac, [[2, -20, 9, 4.6], [-8, -19, 4.4, 3]], [[-5, -36, 3.6, 2, -20], [5, -37, 3.2, 1.7, -20], [-12, -24, 2.6, 1.4, -30]], [[-1, -30], [7, -27], [-7, -32]]) + fruit;
+    }
+    if (kind === "birch") {
+      const bt = `<path d="M-2.2,0 C-1.8,-8 -1.8,-18 -1.5,-26 H1.5 C1.8,-18 1.8,-8 2.2,0Z" fill="#fffdf8" ${S15}/><path d="M-1.6,-5 h1.6 M0.2,-11 h1.4 M-1.5,-17 h1.4 M0,-22 h1.2" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`;
+      if (win) return bt + boughs(26, true);
+      const bc = S === "autumn" ? ["#f2d34a", "#e2b646", "#fff0a0"] : S === "spring" ? ["#a6dc8f", "#7fd08a", "#d0f0c0"] : ["#86cf7c", "#62c07c", "#b8e8a8"];
+      return bt + leafy([[0, -35, 9], [-6, -30, 7], [6, -30, 7], [0, -43, 7], [-3, -26, 6], [4, -25, 6]], bc, [[2, -27, 6, 3.4]], [[-3, -42, 3, 1.6, -20], [-7, -32, 2.4, 1.3, -30], [4, -36, 2.4, 1.3, -20]], [[-2, -33], [3, -40]]);
+    }
+    if (kind === "pine" || kind === "pine1") {
+      const tall = kind === "pine1", h = tall ? 52 : 46, pc = ["#4fa86a", "#3f8f58", "#7cc98e"];
+      const tier = (y, w, th) => {
+        const sc = Array.from({ length: 4 }, (_, k) => `a${w / 4},${w / 8} 0 0 0 ${-w / 2},0`).join(" ");
+        return `<path d="M0,${y - th} L${w},${y} ${sc} Z" fill="${pc[0]}" ${S15}/><path d="M${w * 0.55},${y - 1.4} L${w * 0.15},${y - th * 0.55} L${w * 0.2},${y - 1.4}Z" fill="${pc[1]}"/>` +
+          `<path d="M${-w * 0.25},${y - th * 0.55} L${-w * 0.05},${y - th * 0.85}" stroke="${pc[2]}" stroke-width="1.6" stroke-linecap="round"/>` +
+          (win ? `<path d="M0,${y - th} L${w * 0.38},${y - th * 0.55} q${-w * 0.2},${th * 0.12} ${-w * 0.38},${th * 0.02} q${-w * 0.2},${th * 0.1} ${-w * 0.38},${-th * 0.02}Z" fill="${SNOW}" ${S15}/>` : "");
+      };
+      return `<rect x="-2.2" y="-8" width="4.4" height="8" fill="${TRUNK}" ${S15}/>` + tier(-7, 15, 18) + tier(-19, 12, 17) + tier(-31, 9, 16) + (tall ? tier(-42, 6, 11) : "");
+    }
+    if (kind === "poplar") {
+      if (win) return treeOf("pine1", S);   // (in winter the tall evergreens stand in for the bare poplars)
+      const pc = S === "autumn" ? ["#f2c14e", "#e2a030", "#fff0a0"] : c;
+      if (!pc) return `<path d="M-1.6,0 V-40 M1.6,0 V-40" stroke="${INK}" stroke-width="3"/>` + `<rect x="-1.6" y="-40" width="3.2" height="40" fill="${TRUNK}"/>` + `<path d="M0,-12 l-4,-8 M0,-20 l4,-9 M0,-28 l-3,-8 M0,-34 l2,-8" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M0,-12 l-4,-8 M0,-20 l4,-9 M0,-28 l-3,-8 M0,-34 l2,-8" stroke="${TRUNK}" stroke-width="1" stroke-linecap="round"/><path d="M-4.4,-20.6 l1.6,1 M4.4,-29.6 l-1.6,1" stroke="${SNOW}" stroke-width="1.4" stroke-linecap="round"/>`;
+      return `<rect x="-1.6" y="-9" width="3.2" height="9" fill="${TRUNK}" ${S15}/><path d="M0,-52 C8,-44 9,-20 5,-10 Q0,-6 -5,-10 C-9,-20 -8,-44 0,-52Z" fill="${pc[0]}" ${S15}/>` +
+        `<path d="M2,-44 C6,-34 6,-20 3,-12 Q1,-11 0,-13 C2,-22 2,-34 2,-44Z" fill="${pc[1]}"/><path d="M-3,-40 C-4.6,-34 -4.6,-28 -3.8,-24" fill="none" stroke="${pc[2]}" stroke-width="1.8" stroke-linecap="round"/>`;
+    }
+    if (kind === "shrub") {
+      const sc = win ? ["#62c07c", "#4fa86a", "#93dca0"] : c;
+      return leafy([[0, -9, 8], [-9, -6, 6.5], [9, -6, 6.5], [-4, -13, 5.5], [5, -13, 5]], sc, [[3, -5, 7, 3.4]], [[-4, -14, 2.6, 1.4, -20], [-10, -8, 2.2, 1.2, -30]], [[0, -9]]) +
+        (win ? `<path d="M-14.5,-6 Q-15,-12 -9.5,-12.5 Q-8,-18 -2,-17.5 Q2,-21 6.5,-17 Q12,-16.5 14.5,-7 Q11,-9.5 7.5,-10 Q4,-13 0,-11.5 Q-4.5,-12.5 -7.5,-9.5 Q-11.5,-9 -14.5,-6Z" fill="${SNOW}" ${S15}/>` : S === "autumn" ? "" : [[-7, -7], [2, -12], [8, -5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${S === "spring" ? "#ffd3de" : "#e8574a"}" ${S15}/>`).join(""));
+    }
+    return "";
+  }
+
   // every piece this track uses: key -> what goes in the probe. b/v: the town's building marks (data-b, data-v) so its
   // season code dresses it as a building (snow caps, lit windows, Christmas lights). cut: where the ground is.
   function pieces(T) {
@@ -96,7 +177,9 @@ window.TOWNRUN = (() => {
       twclock: { svg: v("clock").draw({}), b: "clock", v: v("clock").id, face: true },
       twcottage: { svg: v("cottage").draw({}), b: "cottage", v: v("cottage").id },
       twfair: { svg: v("fair").draw({}), b: "fair", v: v("fair").id },
-      twstation: { svg: v("station").draw({}), b: "station", v: v("station").id },
+      // the station with its name board on the roof (the town's station has none; its sign by the door says Town)
+      twstation: { svg: v("station").draw({}).replace(/<path d="M-3\.500,-22 h7"[^>]*\/>/, `<text x="0" y="-20.4" font-size="4.3" font-weight="700" text-anchor="middle" fill="${INK}">Town</text>`) +
+        `<rect x="-19" y="-45.5" width="38" height="10" rx="2.5" fill="#fffdf8" ${S15}/><text x="0" y="-38.2" font-size="7.2" font-weight="700" text-anchor="middle" fill="${INK}">Station</text>`, b: "station", v: v("station").id },
       twmuseum: { svg: v("museum").draw({}), b: "museum", v: v("museum").id },
       twspeed: { svg: v("speedway").draw({ move: false }), b: "speedway", v: v("speedway").id, full: true },
       twlight: { svg: v("harbour").draw({}), b: "harbour", v: v("harbour").id, full: true },
@@ -104,10 +187,19 @@ window.TOWNRUN = (() => {
       twxsig: { svg: xsigSvg() },
       twbench: { svg: benchSvg() },
       // the town's own trees (house/js/trees.js, the map's plain style), each season's look from the town's season code
-      twoak0: { svg: treeSvg("oak", 0.1) }, twoak1: { svg: treeSvg("oak", 0.55) }, twapple: { svg: treeSvg("apple", 0.3) },
-      twbirch: { svg: treeSvg("birch", 0.8) }, twpine: { svg: treeSvg("pine", 0.4) }, twpine1: { svg: treeSvg("pine", 0.9) },
-      twpoplar: { svg: treeSvg("poplar", 0.2) }, twshrub: Object.assign({ svg: treeSvg("shrub", 0.6) || treeSvg("oak", 0.6) }, TW.state.winter ? { b: "shrub", v: "shrub" } : {}),
+      twoak0: { svg: treeOf("oak0", TW.state.season) }, twoak1: { svg: treeOf("oak1", TW.state.season) }, twapple: { svg: treeOf("apple", TW.state.season) },
+      twbirch: { svg: treeOf("birch", TW.state.season) }, twpine: { svg: treeOf("pine", TW.state.season) }, twpine1: { svg: treeOf("pine1", TW.state.season) },
+      twpoplar: { svg: treeOf("poplar", TW.state.season) }, twshrub: { svg: treeOf("shrub", TW.state.season) },
     };
+    // the town's streets: every cottage and shop version the town has (its own drawings), twh0... (the landmarks' own looks left out)
+    // (picked for a street: houses and shops that stand on the ground; the snowy cottage only in winter)
+    const PICKS = [["cottage", "mushroom-house"], ["bakery", "cupcake-shop"], ["cottage", "teapot-cottage"], ["bakery", "donut"], ["cottage", "cuckoo-chalet"], ["booknook", "library"],
+      ["cottage", "flowerpot-house"], ["bakery", "tea"], ["cottage", TW.state.winter ? "snowy-cottage" : "cottage-white"], ["bakery", "chocolate-shop"], ["cottage", "log-cabin"],
+      ["bakery", "icecream"], ["cottage", "cottage-stone"], ["cottage", "cottage-fairytale"]];
+    const got = PICKS.map(([p, id]) => [p, (T.BUILDINGS[p] || []).find((e) => e.id === id)]).filter(([, e]) => e);
+    got.slice(0, 12).forEach(([p, e], k) => { L["twh" + k] = { svg: e.draw({}), b: p, v: e.id }; });
+    L.twmail = { svg: mailSvg() }; L.twwell = { svg: wellSvg() };
+    for (let k = 0; k < 3; k++) { L["twstall" + k] = { svg: stallSvg(k) }; L["twblanket" + k] = { svg: blanketSvg(k) }; }
     // the season's own little things by the road (the town's props: house/js/props.js), as on the town map
     const S = TW.state.season;
     const flowers = S === "spring" ? [["tulips", 22, 0], ["tulips", 19, 1], ["tulips", 20, 2]]
@@ -244,7 +336,7 @@ window.TOWNRUN = (() => {
   // ---------- the pictures: each piece baked from its image (vector, so sharp at any size), with its words ----------
   // px per town unit for each (the biggest side kept under 1800 px, see the checklist); WW: their width in the world
   const PPU = { twgate: 12, twback: 11, twrail: 10, twspeed: 11, twfair: 10, twcottage: 10, twmill: 10, twobs: 10, twsails: 12, twclock: 10, twlight: 11 };
-  const SCALE = { twlamp: 0.8, twxsig: 1.0, twbench: 1.0, twshrub: 1.1, twblimp: 1 };
+  const SCALE = { twlamp: 0.8, twxsig: 1.0, twbench: 0.55, twshrub: 1.1, twblimp: 1, twmail: 0.3, twwell: 0.75, twstall0: 0.66, twstall1: 0.66, twstall2: 0.66, twblanket0: 0.6, twblanket1: 0.6, twblanket2: 0.6 };
   const FL = [];   // the season's roadside props that baked (twfl0, twfl1...)
   let pending = [];
   function drawPiece(k, c) {
@@ -261,7 +353,7 @@ window.TOWNRUN = (() => {
   function refreshMips(m) { for (let i = 1; i < m.length; i++) { const g = m[i].getContext("2d"); g.clearRect(0, 0, m[i].width, m[i].height); g.imageSmoothingQuality = "high"; g.drawImage(m[i - 1], 0, 0, m[i].width, m[i].height); } }
   function bakePiece(k) {
     const it = TW.items[k]; if (!it) return null;
-    let ppu = PPU[k] || 9; const big = Math.max(it.box[2], it.box[3]) * ppu; if (big > 1800) ppu *= 1800 / big;
+    let ppu = PPU[k] || (/^twh\d/.test(k) ? 7 : 9); const big = Math.max(it.box[2], it.box[3]) * ppu; if (big > 1800) ppu *= 1800 / big;
     const c = A.mk(Math.max(2, Math.round(it.box[2] * ppu)), Math.max(2, Math.round(it.box[3] * ppu)));
     drawPiece(k, c);
     const m = A.mips(c);
@@ -275,17 +367,17 @@ window.TOWNRUN = (() => {
     for (const k of Object.keys(TW.items)) {
       if (k === "twsails" || k === "twblimp") { SP[k] = bakePiece(k); continue; }
       const m = bakePiece(k); if (!m) continue;
-      SP[k] = m; WORLD_W[k] = TW.items[k].box[2] * K * (SCALE[k] || (/^twfl/.test(k) ? 0.45 : 1));
+      SP[k] = m; WORLD_W[k] = TW.items[k].box[2] * K * (SCALE[k] || (/^twfl/.test(k) ? 0.36 : 1));
       if (/^twfl\d/.test(k)) FL.push(k);
     }
     // stand-ins while the town's files are still on their way (or couldn't be read: offline before they were kept)
     if (!TW.items.twgate) { SP.twgate = A.mips(A.mk(4, 4)); WORLD_W.twgate = 10360; }
-    WORLD_W.twcwall = 1400; WORLD_W.twrailing = 1150; WORLD_W.twchain = 400; WORLD_W.twbpost = 400; WORLD_W.twfl = 1400;
+    WORLD_W.twcwall = 1400; WORLD_W.twrailing = 1150; WORLD_W.twpicket = 1400; WORLD_W.twhedge = 1400; WORLD_W.twchain = 400; WORLD_W.twbpost = 400; WORLD_W.twfl = 1400;
     sky = null;
   }
   async function warm(breathe) {
     await READY;
-    if (TW.ok && SPW && !SPW.twback) { bakeAll(SPW, WWREF); kits(); return; }   // opened straight onto this track, before the town's files were read: bake it now
+    if (TW.ok && SPW && !SPW.twback) { bakeAll(SPW, WWREF); kits(); streets(TT); return; }   // opened straight onto this track, before the town's files were read: bake it now
     if (!pending.length) return;
     for (const [k, m] of pending) { if (!TW.imgs[k]) continue; drawPiece(k, m[0]); refreshMips(m); if (breathe) await breathe(); }
     pending = [];
@@ -505,6 +597,10 @@ window.TOWNRUN = (() => {
           for (let k = 0; k < 2; k++) { const x = x1 - w1 * (sw + 0.8 + hash(i, k) * 4), y = (y1 + y2) / 2, r = w1 * 0.08; g.moveTo(x - r, y); g.quadraticCurveTo(x - r / 2, y - r * 0.4, x, y); g.quadraticCurveTo(x + r / 2, y + r * 0.4, x + r, y); }
           g.stroke();
         }
+        if (w1 > 24 && i % 3 === 0 && !P.winter) {   // shells and pebbles on the sand
+          const y = (y1 + y2) / 2, r = w1 * 0.022; g.lineWidth = Math.max(0.6, r * 0.4); g.strokeStyle = P.ink;
+          for (let k = 0; k < 2; k++) { const off = 1.3 + hash(i, k + 3) * (sw - 1.5), x = x1 - w1 * off; g.beginPath(); g.ellipse(x, y, r * 1.2, r * 0.7, 0, 0, Math.PI * 2); g.fillStyle = k ? C("#ffd3de") : P.cream; g.fill(); g.stroke(); }
+        }
         if (s.pier) {   // the pier: planks out over the water, on posts
           side(g, x1, y1, w1, x2, y2, w2, -1, sw - 0.5, sw + 5.5, P.wood);
           g.strokeStyle = P.ink; g.lineWidth = Math.max(0.7, w1 * 0.006); g.beginPath();
@@ -514,7 +610,11 @@ window.TOWNRUN = (() => {
         }
       }
     }
-    if (s.zone === "square") pair(g, x1, y1, w1, x2, y2, w2, 1.14, 2.3, P.path[Math.floor(i / 3) % 2]);       // the square's paving
+    if (s.zone === "square") {   // the square's paving, with its cobbles
+      pair(g, x1, y1, w1, x2, y2, w2, 1.14, 2.3, P.path[Math.floor(i / 3) % 2]);
+      if (w1 > 30) { g.fillStyle = P.pathLine; const y = (y1 + y2) / 2, r = w1 * 0.025, h2 = Math.max(0.8, (y1 - y2) * 0.3); g.beginPath();
+        for (let k = 0; k < 6; k++) { const sd = k % 2 ? 1 : -1, off = 1.25 + ((k >> 1) + (i % 2) * 0.5) * 0.33; g.rect(x1 + sd * w1 * off - r, y - h2 / 2, r * 2, h2); } g.fill(); }
+    }
     else if (s.zone === "avenue") pair(g, x1, y1, w1, x2, y2, w2, 1.14, 1.75, P.path[Math.floor(i / 4) % 2]); // the avenue's cream paths
     else if (s.zone === "prom") { side(g, x1, y1, w1, x2, y2, w2, -1, 1.14, 1.75, P.path[Math.floor(i / 3) % 2]); side(g, x1, y1, w1, x2, y2, w2, 1, 1.14, 1.45, P.path[Math.floor(i / 3) % 2]); }
     groundBits(g, s, x1, y1, w1, x2, y2, w2);
@@ -538,8 +638,22 @@ window.TOWNRUN = (() => {
   const KITF = () => window.SCENE.kit;
   const BIG = new Set(["twgate", "twback", "twspeed", "twlight", "twcottage", "twbook", "twfair", "twclock", "twbakery", "twstation", "twmuseum", "twobs", "twmill", "twrail"]);
   const DASH = [3, 2], NODASH = [];
-  let RAILING = null, CWALL = null, PUFF = null, WWREF = null;
+  let RAILING = null, PICKET = null, HEDGE = null, CWALL = null, PUFF = null, WWREF = null;
   function kits() {   // the promenade railing and the courtyard walls, in the season's colours
+    PICKET = { kinds: ["twpicket"], W: 1400, h: 360, pw: 80, post: P.cream, cap: "round", capC: P.cream, every: 1, gap: 3, O: P.ink, rails: [[260, 34, P.cream, 0], [110, 30, P.cream, 0]] };
+    HEDGE = { kinds: ["twhedge"], W: 1400, h: 420, d: 260, style: "hedge", face: P.leafD, top: P.leaf, dark: P.leafD, every: 0, gap: 4, O: P.ink,
+      crown(g, st, sp, Pp, x1, y1, u1, x2, y2, u2, side, h1, h2, d1, d2, O, lw) {   // a row of round clipped tops, a light leaf on each
+        g.beginPath();
+        for (let k = 0; k < 2; k++) { const t = (k + 0.5) / 2, u = lerp(u1, u2, t), p = Pp(t, st.h), r = st.h * 0.28 * u; g.moveTo(p[0] + side * st.d * 0.4 * u + r, p[1]); g.arc(p[0] + side * st.d * 0.4 * u, p[1], r, 0, Math.PI * 2); }
+        g.fillStyle = P.leaf; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+        if (h1 > 10) { g.beginPath(); for (let k = 0; k < 2; k++) { const t = (k + 0.5) / 2, u = lerp(u1, u2, t), p = Pp(t, st.h), r = st.h * 0.28 * u; g.moveTo(p[0] + side * st.d * 0.4 * u - r * 0.1, p[1] - r * 0.35); g.ellipse(p[0] + side * st.d * 0.4 * u - r * 0.3, p[1] - r * 0.35, r * 0.3, r * 0.16, -0.4, 0, Math.PI * 2); } g.fillStyle = P.leafL; g.fill(); }
+      },
+      tex(g, st, sp, Pp, u1, u2, h1) {   // leafy arcs on the face (a few flowers in spring and summer)
+        if (h1 < 8) return; g.strokeStyle = P.leaf; g.lineWidth = Math.max(0.8, 30 * u1); g.beginPath();
+        for (let k = 0; k < 4; k++) { const t = 0.12 + k * 0.22, hh = st.h * (0.25 + (k % 2) * 0.35), p = Pp(t, hh), r = 60 * u1; g.moveTo(p[0] - r, p[1]); g.quadraticCurveTo(p[0], p[1] - r, p[0] + r, p[1]); }
+        g.stroke();
+        if (!P.winter && P.season !== "autumn" && sp._seg % 3 === 0) { const p = Pp(0.5, st.h * 0.55), r = Math.max(1, 34 * u1); g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI * 2); g.fillStyle = P.season === "spring" ? C("#ffd3de") : C("#fffaf3"); g.fill(); g.strokeStyle = P.ink; g.lineWidth = Math.max(0.6, r * 0.3); g.stroke(); }
+      } };
     RAILING = { kinds: ["twrailing"], W: 1150, h: 330, pw: 64, post: P.cream, cap: "ball", capC: P.teal, every: 3, gap: 4, O: P.ink, rails: [[300, 30, P.cream, 0], [170, 22, P.cream, 0]] };
     CWALL = { kinds: ["twcwall"], W: 1400, h: 3500, d: 420, style: "stone", face: P.stone, top: P.stoneD, dark: P.stoneD, every: 0, gap: 4, O: P.ink,
       tex(g, st, sp, Pp, u1, u2, h1) {   // the town castle's brick dashes, a few per stretch
@@ -574,6 +688,8 @@ window.TOWNRUN = (() => {
     const k = sp.kind, KIT = KITF();
     if (!RAILING) kits();
     if (k === "twrailing") return KIT.fence(g, sp, sx, sy, ww, clip, RAILING);
+    if (k === "twpicket") return KIT.fence(g, sp, sx, sy, ww, clip, PICKET);
+    if (k === "twhedge") { KIT.wall(g, sp, sx, sy, ww, clip, HEDGE); return true; }
     if (k === "twcwall") { if (KIT.wall(g, sp, sx, sy, ww, clip, CWALL) !== false) return true; return true; }
     if (k === "twchain" || k === "twbpost") return post(g, sp, sx, sy, ww, clip, k === "twchain");
     if (k === "twfl") { if (!FL.length || (P.winter && (sp.v || 0) % 6)) return true;   // (a snowman now and then, not a crowd)
@@ -594,7 +710,10 @@ window.TOWNRUN = (() => {
         const hx = sx + TW.sailsAt[0] * u, hy = sy - (gy - TW.sailsAt[1]) * u, sw = 84 * u, im = A.pick(SP.twsails, sw * DPR);
         g.save(); g.translate(hx, hy); g.rotate(t * 0.6); g.drawImage(im, -sw / 2, -sw / 2, sw, sw); g.restore();
       } else if (k === "twclock" && TW.faceAt) hands(g, sx + TW.faceAt[0] * u, sy - (gy - TW.faceAt[1]) * u, TW.faceAt[2] * u * 0.86);
-      else if (k === "twlamp" && P.lit) halo(g, sx, sy - (gy + 34.5) * u, 7 * u, "#ffd98a", 0.22);
+      else if (k === "twlamp") {
+        if (sp.bun != null && TT) bunting(g, sp, sx, sy - (gy + 40) * u, u, gy);
+        if (P.lit) halo(g, sx, sy - (gy + 34.5) * u, 7 * u, "#ffd98a", 0.22);
+      }
       else if (k === "twxsig" && sp.xing && sp.xing.flash) {   // the crossing's two red lamps take turns
         const lit = mod(Math.floor(t * 2.6), 2), lx = sx + (lit ? 7.5 : -7.5) * u, ly = sy - (gy + 24) * u;
         halo(g, lx, ly, 8 * u, "#ff8a6a", 0.3); g.beginPath(); g.arc(lx, ly, 3.4 * u, 0, Math.PI * 2); g.fillStyle = "#ff5a4a"; g.fill();
@@ -603,6 +722,23 @@ window.TOWNRUN = (() => {
     }
     g.globalAlpha = 1;
     return true;
+  }
+  // bunting from this lamp to the next one along its side: a sagging string, little flags in the town's colours
+  const FLAGC = ["#f08a7a", "#ffe08a", "#7cc9c0", "#fffdf8", "#93dca0"];
+  function bunting(g, sp, x1, y1, u, gy) {
+    const me = TT.segs[sp.seg].p1.screen, n = TT.segs[sp.bun % TT.N], Q = n.p1.screen;
+    if (!Q.scale || n.p1.camera.z <= 0 || !me.scale) return;
+    const u2 = u * Q.scale / me.scale, x2 = Q.x + sp.x * Q.w, y2 = Q.y - (gy + 40) * u2;
+    if (Math.abs(x2 - x1) > 6000) return;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + 9 * (u + u2) / 2;
+    g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(mx, my, x2, y2); g.strokeStyle = P.ink; g.lineWidth = Math.max(0.6, 0.8 * u); g.stroke();
+    const nf = 7;
+    for (let f = 1; f < nf; f++) {
+      const t = f / nf, a = 1 - t, x = a * a * x1 + 2 * a * t * mx + t * t * x2, y = a * a * y1 + 2 * a * t * my + t * t * y2, s = 3.2 * lerp(u, u2, t);
+      if (s < 0.6) continue;
+      g.beginPath(); g.moveTo(x - s, y); g.lineTo(x + s, y); g.lineTo(x, y + s * 1.7); g.closePath();
+      g.fillStyle = C(FLAGC[(sp.seg + f) % FLAGC.length]); g.fill(); g.lineWidth = Math.max(0.5, s * 0.22); g.stroke();
+    }
   }
   // the drawbridge's chain posts at its outer end, the chains running up to the gate over the arch; the back bridge's posts
   function post(g, sp, sx, sy, ww, clip, chain) {
@@ -632,7 +768,13 @@ window.TOWNRUN = (() => {
       g.fillStyle = P.hillN; g.strokeStyle = P.ink; g.lineWidth = lw;
       for (let sd = -1; sd <= 1; sd += 2) { g.beginPath(); g.moveTo(sx + sd * e0, sy); g.lineTo(sx + sd * e0, top + 7 * u); g.lineTo(sx + sd * e1, top + 7 * u); g.lineTo(sx + sd * e1, sy); g.closePath(); g.fill();
         g.beginPath(); g.moveTo(sx + sd * e0, top + 7 * u); g.lineTo(sx + sd * e1, top + 7 * u); g.stroke();
-        g.fillStyle = P.wood; g.fillRect(sd < 0 ? sx - e1 : sx + e0, top, e1 - e0, 7 * u); g.beginPath(); g.moveTo(sx + sd * e0, top); g.lineTo(sx + sd * e1, top); g.stroke(); g.fillStyle = P.hillN; }
+        g.fillStyle = P.wood; g.fillRect(sd < 0 ? sx - e1 : sx + e0, top, e1 - e0, 7 * u); g.beginPath(); g.moveTo(sx + sd * e0, top); g.lineTo(sx + sd * e1, top); g.stroke(); g.fillStyle = P.hillN;
+        // the bank's stone courses and a row of fence posts along the top
+        g.strokeStyle = P.pathLine || P.ink; g.lineWidth = Math.max(0.8, 2.4 * u); g.beginPath();
+        for (let r = 0; r < 4; r++) { const yy = top + 7 * u + (sy - top - 7 * u) * (r + 0.6) / 4.4; for (let c = 0; c < 9; c++) { const xx = sx + sd * (e0 + (c + (r % 2) * 0.5 + 0.3) * (e1 - e0) / 9.5); g.moveTo(xx, yy); g.lineTo(xx + sd * 22 * u, yy); } }
+        g.stroke(); g.fillStyle = P.wood; g.strokeStyle = P.ink; g.lineWidth = lw;
+        for (let c = 0; c < 10; c++) { const xx = sx + sd * (e0 + (c + 0.5) * (e1 - e0) / 10); g.beginPath(); g.rect(xx - 2.2 * u, top - 12 * u, 4.4 * u, 12 * u); g.fill(); g.stroke(); }
+        g.fillStyle = P.hillN; }
     }
     draw(SP.twrail, sx, sy, ww, clip);
     const R = sp.rb;
@@ -722,7 +864,15 @@ window.TOWNRUN = (() => {
       if (SP.twgate && SP.twgate[0].width > 8) { const m = SP.twgate[0], gw = w * 0.5, gh = gw * m.height / m.width; g.drawImage(m, w * 0.25, h * 0.56 - gh, gw, gh); }
     }, 2);
   }
-  function setTrack(T) { TT = T; if (!RAILING) kits(); }
+  function streets(T) {   // each street house stands its own half-width back from the kerb
+    if (!T || !TW.items.twh0) return;
+    for (const s of T.segs) for (const sp of s.sprites) if (/^twh\d/.test(sp.kind) && TW.items[sp.kind]) {
+      if (sp._x0 == null) sp._x0 = sp.x;
+      const half = TW.items[sp.kind].box[2] / 2 * K / 1300;
+      sp.x = Math.sign(sp._x0) * (Math.abs(sp._x0) - 3.35 + 2.3 + half);
+    }
+  }
+  function setTrack(T) { TT = T; if (!RAILING) kits(); streets(T); }
   READY.then(() => { kits(); });
-  return { bake(SP, WW) { WWREF = WW; bakeAll(SP, WW); kits(); }, warm, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card, TW, P };
+  return { bake(SP, WW) { WWREF = WW; bakeAll(SP, WW); kits(); streets(TT); }, warm, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card, TW, P };
 })();

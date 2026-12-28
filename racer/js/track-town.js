@@ -77,14 +77,15 @@
   for (let i = 0; i < N; i += 3) for (const sd of [-1, 1]) {
     const s = segs[i];
     if (sd < 0 && s.sea) continue;                        // the shore side: sand and sea
-    if (rnd() < 0.3) S(i + Math.floor(rnd() * 3), TREES[Math.floor(rnd() * TREES.length)], sd * (2.3 + rnd() * 2.4), { sc: 0.85 + rnd() * 0.35 });
+    if (rnd() < 0.22) S(i + Math.floor(rnd() * 3), TREES[Math.floor(rnd() * TREES.length)], sd * (2.3 + rnd() * 2.4), { sc: 0.85 + rnd() * 0.35 });
     if (rnd() < 0.24) S(i + 1, rnd() < 0.5 ? "twshrub" : TREES[Math.floor(rnd() * TREES.length)], sd * (5.2 + rnd() * 4), { sc: 0.9 + rnd() * 0.3 });
     if (rnd() < 0.16) S(i + 2, "twfl", sd * (1.55 + rnd() * 0.5), { v: Math.floor(rnd() * 8) });
   }
-  const isTree = (k) => /^tw(oak|apple|pine|birch|poplar|shrub|fl)/.test(k);
+  const isTree = (k) => /^tw(oak|apple|pine|birch|poplar|shrub|fl)/.test(k);   // (what gives way to the town)
   const clear = (a, b, side, far) => { for (let i = a; i < b; i++) seg(i).sprites = seg(i).sprites.filter((sp) => !(isTree(sp.kind) && (side === 0 || Math.sign(sp.x) === side) && (far == null || Math.abs(sp.x) < far))); };
   // the landmarks (one of each, all at the town's one scale); a little room cleared round each
-  const L = (i, kind, x, o) => { clear(i - 60, i + 10, Math.sign(x), Math.abs(x) + 6); return S(i, kind, x, o); };   // a clear view of it on the way up
+  const LM = [];
+  const L = (i, kind, x, o) => { LM.push([i, Math.sign(x)]); clear(i - 60, i + 10, Math.sign(x), Math.abs(x) + 6); return S(i, kind, x, o); };   // a clear view of it on the way up
   L(at.start + 52, "twspeed", 5.3);
   L(at.light + 62, "twlight", -3.8);
   L(at.cottage + 62, "twcottage", 5.8);
@@ -94,7 +95,7 @@
   L(at.bakery + 44, "twbakery", 5.2);
   L(at.rail + 24, "twstation", 5.6);
   L(at.prom + 70, "twmuseum", 5.8);
-  L(GATE + 10, "twobs", -10.6);
+  L(GATE + 10, "twobs", -7.4);
   L(at.ridge + 52, "twmill", 6.8);
   // the castle: nothing grows in the moat or the courtyard
   for (let i = CC - 30; i <= CC + 30; i++) seg(i).sprites = seg(i).sprites.filter((sp) => !isTree(sp.kind) || Math.abs(sp.x) > (MOAT.A2 + 2600) / 1300);
@@ -106,15 +107,44 @@
   S(deckF[0], "twchain", -1.1); S(deckF[0], "twchain", 1.1);
   S(deckB[1] - 1, "twbpost", -1.1); S(deckB[1] - 1, "twbpost", 1.1);
   // Castle Avenue's lamp posts (staggered), and lamps round the square
-  for (let i = at.avenue + 10; i < CC - 26; i += 12) { S(i, "twlamp", -1.45); S(i + 6, "twlamp", 1.45); }
-  for (let i = at.square + 20; i < at.avenue - 10; i += 26) S(i, "twlamp", -1.45);
+  for (let i = at.avenue + 10; i < CC - 26; i += 12) { S(i, "twlamp", -1.45, i + 12 < CC - 26 ? { bun: i + 12 } : null); S(i + 6, "twlamp", 1.45, i + 18 < CC - 26 ? { bun: i + 18 } : null); }
+  for (let i = at.square + 20; i < at.avenue - 10; i += 13) { S(i, "twlamp", -1.45, i + 13 < at.avenue - 10 ? { bun: i + 13 } : null); S(i + 6, "twlamp", 1.45, i + 19 < at.avenue - 10 ? { bun: i + 19 } : null); }
   // the promenade: a railing by the sand (fence kit, along the road), lamps and benches, the pier, boats on the water
   for (let i = at.prom + 4; i < at.home + 30; i += 2) S(i, "twrailing", -1.62);
-  for (let i = at.prom + 16; i < at.home; i += 30) S(i, "twlamp", -1.4);
-  for (const i of [at.prom + 40, at.prom + 110, at.prom + 190]) S(i, "twbench", 1.6);
+  for (let i = at.prom + 16; i < at.home; i += 15) S(i, "twlamp", -1.4, i + 15 < at.home ? { bun: i + 15 } : null);
+  for (const i of [at.prom + 40, at.prom + 110, at.prom + 190]) S(i, "twbench", 1.7);
   const PIER = [at.prom + 140, at.prom + 148];
   for (let i = PIER[0]; i < PIER[1]; i++) segs[i].pier = 1;
   for (const [i, x] of [[at.prom + 30, -7.2], [at.prom + 96, -10.5], [at.prom + 176, -6.6], [at.prom + 226, -12], [at.start + 40, -8.4], [at.light + 20, -9.5]]) S(i, "twboat", x, { ph: i * 0.37 });
+
+  // ---------- the town's streets: rows of its cottages and shops, picket fences and gardens, mailboxes ----------
+  // (the town's own drawings, every version it has: js/scenery-town.js twh0...; the trees give way to them here)
+  const HOUSES = 12, near = (i, sd) => LM.some(([j, d]) => d === sd && i > j - 34 && i < j + 14);
+  const STREETS = [[at.light + 10, at.cross - 8, 1], [at.cross + 54, at.book - 6, 1], [at.cross + 54, at.fair - 10, -1], [at.book + 4, at.fair, 1],
+    [at.square - 6, at.avenue - 6, 1, 1], [at.square - 6, at.avenue - 6, -1, 1], [at.down + 10, at.rail - 20, -1], [at.down + 20, at.rail - 10, 1],
+    [at.prom + 4, at.home + 20, 1], [at.fair - 4, at.square - 10, -1], [at.ridge + 70, at.ridge + 146, -1], [at.rail + 34, at.beach - 4, -1], [at.rail + 44, at.beach + 30, 1], [at.avenue + 4, CC - 32, 1], [at.avenue + 4, CC - 32, -1], [at.start + 66, at.light + 8, 1], [at.home + 18, at.home + 40, 1]];
+  let hv = 0;
+  LM.push([at.rail + 56, 1], [at.rail + 56, -1], [at.cross + 44, 1], [at.cross + 44, -1]);   // (the railway bridge and the crossing stay clear too)
+  for (const [a0, b0, sd, square] of STREETS) {
+    clear(a0, b0, sd, 7.5);
+    for (let i = a0 + 4; i < b0 - 4; i += 13 + Math.floor(rnd() * 3)) {
+      if (near(i, sd)) continue;
+      const x = sd * (3.35 + rnd() * 0.3);
+      S(i, "twh" + (hv++ % HOUSES), x);
+      if (!square) S(i - 3, "twmail", sd * 1.72);
+      if (rnd() < 0.7) S(i - 5, "twfl", sd * 2.25, { v: Math.floor(rnd() * 8), sc: 0.9 });
+      if (!square) for (let k = i - 7; k <= i + 5; k += 2) if (k !== i - 3) S(k, "twpicket", sd * 2.02);   // the garden fence, a gap at the gate
+    }
+  }
+  // the square's market: stalls under awnings, crates of fruit (the town's colours)
+  for (let i = at.square + 26, n = 0; i < at.square + 100; i += 9, n++) S(i, "twstall" + (n % 3), (n % 2 ? 1 : -1) * 2.0);
+  // the beach: picnic blankets on the sand, a basket on each
+  for (let i = at.beach + 8, n = 0; i < at.prom - 4; i += 9, n++) S(i, "twblanket" + (n % 3), -(1.9 + (n % 2) * 0.8));
+  for (let i = at.beach + 20; i < at.prom; i += 40) S(i, "twstall" + (i % 3), -2.3);   // a snack stall on the sand
+  // the ridge: hedges along the lane up past the windmill (hedge kit, along the road)
+  for (const sd of [-1, 1]) { clear(at.ridge + 4, at.ridge + 140, sd, 3.2); for (let i = at.ridge + 4; i < at.ridge + 140; i += 2) S(i, "twhedge", sd * 2.15); }
+  // the courtyard's well
+  S(CC - 1, "twwell", -1.75);
 
   // ---------- the level crossing: the town railway's rails across the road, a signal each side ----------
   const XSEG = at.cross + 44;
