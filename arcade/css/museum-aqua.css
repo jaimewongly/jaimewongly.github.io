@@ -1,0 +1,112 @@
+/* Cozy Arcade Museum: the Aquarium, the dive (update 2): js/museum-aqua.js draws it, js/museum-aqua-life.js runs it.
+ * Everything that moves on its own is its own little layer (transform and opacity only), so the tall tank itself is
+ * never painted again; the gentle idle motion only runs for what is on screen (.aq-vis), and stops for reduced motion
+ * and while the page is hidden. */
+@media (min-width: 560px) { .mu-room-aquarium .mu-scene { max-width: none; margin: 0; } }
+.mu-room-aquarium .mu-tip { transform: translate(-50%, 0); } .mu-room-aquarium .mu-tip::after { bottom: auto; top: -8px; transform: rotate(225deg); }
+.mu-room-aquarium .mu-hint { margin-bottom: 88px; line-height: 1.6; }   /* clear of the scroll pill */
+
+/* a sea friend at home: its button covers its drawing (nose first; .aq-r mirrors it to face right) */
+.aq-fish { position: absolute; z-index: 3; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; -webkit-tap-highlight-color: transparent; }
+.aq-fish::after { content: ""; position: absolute; inset: -4px; border-radius: 40%; }
+.aq-fish:focus-visible { outline-offset: 2px; border-radius: 14px; }
+.aq-fish.locked { z-index: 2; }
+.aq-mv, .aq-bob, .aq-art { display: block; width: 100%; height: 100%; }
+.aq-mv { transition: scale .3s ease-out; }
+.aq-art svg, .aq-ghost svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.aq-art.aq-r { transform: scaleX(-1); }
+.aq-fish .mu-q { min-width: 20px; height: 20px; line-height: 16px; border-radius: 10px; font-size: 13px; border-width: 2px; }
+.aq-fish.aq-go { will-change: transform; }
+.aq-fish.puff .aq-mv { scale: 1.25; }
+.aq-fish.aq-nib .aq-art svg { animation: mu-nib .34s ease-in-out; }
+/* waiting to swim in: hidden; its pale outline waits at home */
+.aq-fish.aq-wait { opacity: 0; pointer-events: none; }
+.aq-fish.aq-in { animation: aq-fadein .45s ease-out both; }
+.aq-ghost { position: absolute; z-index: 2; pointer-events: none; transition: opacity .5s ease-out; }
+.aq-ghost.bye { opacity: 0; }
+.aq-ghost .aq-art { display: block; width: 100%; height: 100%; }
+@keyframes aq-fadein { from { opacity: 0; } to { opacity: 1; } }
+/* at home: a little bob and a waving tail (each friend at its own pace) */
+.aq-fish.aq-vis:not(.aq-go) .aq-bob { animation: aq-bob 3.4s ease-in-out infinite alternate; }
+.aq-fish[data-id="goldfish"] .aq-bob, .aq-fish[data-id="koi"] .aq-bob, .aq-fish[data-id="whale"] .aq-bob { animation-duration: 4.2s !important; animation-delay: -1.3s; }
+.aq-fish[data-id="clownfish"] .aq-bob, .aq-fish[data-id="pufferfish"] .aq-bob, .aq-fish[data-id="jellyfish"] .aq-bob { animation-duration: 2.8s !important; animation-delay: -.7s; }
+.aq-fish[data-id="turtle"] .aq-bob, .aq-fish[data-id="whaleshark"] .aq-bob { animation-duration: 5s !important; animation-delay: -2.1s; }
+.aq-fish.aq-vis .mf-tail { animation: mf-wag 1.3s ease-in-out infinite alternate; }
+.aq-fish.aq-go .mf-tail { animation-duration: .42s; }
+@keyframes aq-bob { from { transform: translateY(-3%); } to { transform: translateY(3%); } }
+
+/* the playthings: each its own little picture over the scene */
+.aq-toy { position: absolute; z-index: 2; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; -webkit-tap-highlight-color: transparent; }
+.aq-toy > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.aq-toy:focus-visible { outline-offset: 2px; border-radius: 12px; }
+.aq-toy[data-aq="ship"] { z-index: 1; }
+/* the crab ducks into its shell */
+.aq-crabb { transform-box: fill-box; transform-origin: 100% 70%; transition: transform .28s ease-in-out; }
+.aq-toy.aq-on .aq-crabb { transform: scale(.05); }
+/* the pearl clam opens on its hinge and the pearl glints */
+.aq-lid { transform-box: fill-box; transform-origin: 4% 88%; transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
+.aq-toy.aq-on .aq-lid { transform: rotate(-40deg); }
+.aq-pearl { transform-box: fill-box; transform-origin: center; }
+.aq-toy.aq-on .aq-pearl { animation: aq-glint 1.1s ease-out .25s; }
+@keyframes aq-glint { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.25); } }
+/* a seahorse curls its tail tight and nods */
+.aq-tail1 { opacity: 0; }
+.aq-toy.aq-on .aq-tail0 { opacity: 0; } .aq-toy.aq-on .aq-tail1 { opacity: 1; }
+.aq-toy.aq-on .aq-sh { animation: aq-nod 1.4s ease-in-out; }
+@keyframes aq-nod { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-9deg) translateY(-2px); } 55% { transform: rotate(6deg); } 80% { transform: rotate(-2deg); } }
+/* the helmet gives a little hop as it burps its bubbles; the chest hops as its lid pops */
+.aq-toy[data-aq="helmet"].aq-on > svg, .aq-toy[data-aq="chest"].aq-on > svg { animation: aq-hop .5s ease-out; transform-origin: 50% 100%; }
+@keyframes aq-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(0) scale(1.06, .92); } 60% { transform: translateY(-5%) scale(.97, 1.04); } }
+.aq-hlit { opacity: 0; transition: opacity .3s ease-in-out; } .aq-toy.aq-on .aq-hlit { opacity: .85; }
+.aq-open { opacity: 0; transition: opacity .25s ease-in-out; } .aq-shut { transition: opacity .25s ease-in-out; }
+.aq-toy.aq-on .aq-open { opacity: 1; } .aq-toy.aq-on .aq-shut { opacity: 0; }
+/* the moon jellies pulse along; a tap gives a big pulse and a push upwards */
+.aq-toy[data-aq="jelly"] > svg { transform-origin: 50% 45%; }
+.aq-toy[data-aq="jelly"].aq-vis > svg { animation: aq-pulse 3.4s ease-in-out infinite; }
+.aq-toy[data-aq="jelly"][data-n="1"] > svg { animation-delay: -1.2s; } .aq-toy[data-aq="jelly"][data-n="2"] > svg { animation-delay: -2.3s; } .aq-toy[data-aq="jelly"][data-n="3"] > svg { animation-duration: 2.8s; }
+.aq-toy[data-aq="jelly"].aq-on > svg { animation: aq-push 1.3s ease-out; }
+@keyframes aq-pulse { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.05, .93); } 70% { transform: scale(.97, 1.04) translateY(-2%); } }
+@keyframes aq-push { 0% { transform: scale(1, 1); } 18% { transform: scale(1.14, .8); } 45% { transform: scale(.9, 1.12) translateY(-14%); } 75% { transform: scale(1.02, .98) translateY(-8%); } 100% { transform: scale(1, 1) translateY(0); } }
+/* the lanternfish drifts; a tap: its lights flash bright, in a ripple */
+.aq-toy[data-aq="lantern"].aq-vis > svg { animation: aq-bob 4.4s ease-in-out infinite alternate; }
+.aq-lr { transform-box: fill-box; transform-origin: center; }
+.aq-toy.aq-on .aq-lr { animation: aq-flash .7s ease-in-out 3 alternate; }
+.aq-halo { transform-box: fill-box; transform-origin: center; }
+.aq-toy.aq-on .aq-halo { animation: aq-halo 2.1s ease-in-out; }
+@keyframes aq-flash { from { transform: scale(1); opacity: .3; } to { transform: scale(1.7); opacity: .75; } }
+@keyframes aq-halo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+/* the ship's portholes light up one after another, then go out together */
+.aq-port { opacity: 0; }
+.aq-toy.aq-on .aq-port { animation: aq-port 3s ease-in-out both; }
+.aq-toy.aq-on .aq-port:nth-child(2) { animation-delay: .14s; } .aq-toy.aq-on .aq-port:nth-child(3) { animation-delay: .28s; } .aq-toy.aq-on .aq-port:nth-child(4) { animation-delay: .42s; }
+@keyframes aq-port { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
+/* the hints: an untried plaything gives a tiny jig */
+.mu-scene.hint-crab .aq-toy[data-aq="crab"] > svg, .mu-scene.hint-clam .aq-toy[data-aq="clam"] > svg, .mu-scene.hint-seahorse .aq-toy[data-aq="seahorse"] > svg,
+.mu-scene.hint-helmet .aq-toy[data-aq="helmet"] > svg, .mu-scene.hint-lantern .aq-toy[data-aq="lantern"] > svg, .mu-scene.hint-chest .aq-toy[data-aq="chest"] > svg,
+.mu-scene.hint-ship .aq-toy[data-aq="ship"] > svg { animation: mu-jig .5s ease-in-out 2; }
+
+/* rising bubbles, the effects layer (flakes, bubbles, the food shaker) and the sparkles of an arrival */
+.aq-bub { position: absolute; z-index: 1; pointer-events: none; opacity: 0; }
+.aq-bub svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.aq-bub.aq-vis { animation: aq-rise 7s linear infinite; }
+@keyframes aq-rise { 0% { transform: translateY(35%); opacity: 0; } 15%, 80% { opacity: .9; } 100% { transform: translateY(-55%); opacity: 0; } }
+.aq-fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.aq-fx i { position: absolute; left: 0; top: 0; }
+.aq-spark { position: absolute; z-index: 7; width: 4.4%; pointer-events: none; transform: translate(-50%, -50%) scale(0); animation: aq-spark 1.2s ease-out forwards; }
+.aq-spark.big { width: 6%; }
+.aq-spark svg { display: block; width: 100%; height: auto; }
+@keyframes aq-spark { 0% { transform: translate(-50%, -50%) scale(.2) rotate(0deg); opacity: 0; } 35% { transform: translate(-50%, -50%) scale(1.15) rotate(25deg); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(.5) rotate(50deg); opacity: 0; } }
+.aq-welcome { z-index: 4; }
+.aq-welcome a { white-space: nowrap; }
+@media (max-width: 360px) { .aq-welcome { padding: 6px 8px 8px; } .aq-welcome b { font-size: 13.5px; } .aq-welcome span { font-size: 11px; } .aq-welcome a { font-size: 12px; height: 27px; padding: 0 6px 0 10px; } }
+.aq-skip { bottom: calc(env(safe-area-inset-bottom) + 14px); }
+@media (min-width: 560px) { .aq-fish .mu-q { min-width: 26px; height: 26px; line-height: 22px; border-radius: 13px; font-size: 16px; } }
+
+.mu-still .aq-bob, .mu-still .mf-tail, .mu-still .aq-toy > svg, .mu-still .aq-bub { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .aq-bob, .aq-fish .mf-tail, .aq-toy > svg, .aq-sh, .aq-lr, .aq-halo, .aq-pearl, .aq-spark { animation: none !important; }
+  .aq-lid, .aq-crabb { transition: none !important; }
+  .aq-bub { animation: none !important; opacity: .8; }
+  .aq-spark { opacity: 1; transform: translate(-50%, -50%) scale(.9); }
+  .aq-toy.aq-on .aq-lr { opacity: .7; }
+}
