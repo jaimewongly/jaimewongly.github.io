@@ -2,7 +2,7 @@
  * It looks after this game's own folder, the shared house files it uses and its font. When online it always fetches
  * the newest files first and quietly refreshes the copy. */
 const PREFIX = "hoodoo-digs-v";
-const CACHE = PREFIX + "10";
+const CACHE = PREFIX + "11";
 const SHELL = [ "./", "index.html", "css/style.css", "js/sound.js", "js/finds.js", "js/dig.js", "js/art.js", "js/wins.js", "js/game.js",
   "../house/css/house-base.css", "../house/css/house-frame.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "../house/js/props.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];

@@ -77,7 +77,7 @@
     window.scrollTo(0, 0);
     if (!S.seenHelp) openHelp();
   }
-  function persist() { if (!G) return; const { seen, wobbled, cur, ...wall } = G; void seen; void wobbled; void cur; S.dig = wall; save(); }
+  function persist() { if (!G || G.ended) return; const { seen, wobbled, cur, ended, ...wall } = G; void ended; void seen; void wobbled; void cur; S.dig = wall; save(); }
   function toMenu() {
     if (G && !busy) persist();
     token++; busy = false; G = null;
@@ -240,7 +240,7 @@
     for (let i = 0; i < fresh.length; i++) { await cleanStep(fresh[i], i, fresh.length); if (t !== token) return; }
     // a whole dinosaur: the long showy win
     for (const st of sets) { await winShow(st.id); if (t !== token) return; }
-    busy = false;
+    busy = false; g.ended = true;   // a finished dig is never saved again or returned to
     openEnd({ reason, out, lost, sets });
   }
 
@@ -414,7 +414,7 @@
     return w ? F.SITES.slice().sort((a, b) => (w[b.id] || 0) - (w[a.id] || 0))[0] : null;
   }
   function openCase() {
-    caseFrom = G && !busy ? "game" : "menu";
+    caseFrom = G && !busy ? (G.ended ? "done" : "game") : "menu";
     if (G && !busy) persist();
     const c = F.collection(), fresh = S.fresh.slice();
     $("caseCount").textContent = `${c.count.found} of ${c.count.total} found`;
@@ -440,12 +440,12 @@
     });
     $("caseBody").innerHTML = h;
     S.fresh = []; save();
-    $("caseBack2").textContent = caseFrom === "game" ? "Back to the dig" : "Back to the menu";
+    $("caseBack2").textContent = caseFrom === "game" ? "Back to the dig" : caseFrom === "done" ? "Dig again" : "Back to the menu";
     $("menu").hidden = true; $("game").hidden = true; $("case").hidden = false; window.scrollTo(0, 0);
   }
   $("caseBtn").addEventListener("click", openCase);
   $("findsBtn").addEventListener("click", () => { if (!busy) openCase(); });
-  const closeCase = () => { $("case").hidden = true; if (caseFrom === "game" && G && !busy) { $("game").hidden = false; render(); } else toMenu(); };
+  const closeCase = () => { $("case").hidden = true; if (caseFrom === "done") { G = null; startDig(); } else if (caseFrom === "game" && G && !busy) { $("game").hidden = false; render(); } else toMenu(); };
   $("caseBack").addEventListener("click", closeCase);
   $("caseBack2").addEventListener("click", closeCase);
 
