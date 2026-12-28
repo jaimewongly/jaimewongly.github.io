@@ -23,7 +23,7 @@
   "billiards": [{"name": "table-cleared", "js": "__bl.win('clear')", "shots": [0.5, 3, 6]}, {"name": "eight-ball", "js": "__bl.eight('hazel', 'f')", "shots": [0.5, 3, 6]}, {"name": "eight-won", "js": "__bl.win('eight')", "shots": [0.5, 3, 9]}],
   "hoodoo-digs": [{"name": "trex-complete", "js": "HOODOO.demoWin('trex'), 1", "shots": [0.5, 6, 10]}, {"name": "brachio-complete", "js": "HOODOO.demoWin('brachio'), 1", "shots": [0.5, 7, 12]}],
   "hive-five": [{"name": "win", "js": "__hive.demoWin(), 1", "shots": [0.5, 3, 9]}, {"name": "out-of-tries", "js": "__hive.demoLose(), 1", "shots": [0.5, 4]}],
-  "trail-ride": [{"name": "gold-star", "js": "TRAIL.demoWin(4, 'medium'), 1", "shots": [2, 7, 12]}],
+  "trail-ride": [{"name": "gold-star", "js": "TRAIL.demoWin(4, 'medium'), 1", "shots": [2, 5.5, 7, 12]}],
   "jazz-jam": [{"name": "curtain-call", "query": "?nohelp", "js": "JAZZ.demoWin('teacup-waltz', 3, true), 1", "shots": [2, 8, 16]}],
   "marble-run": [{"name": "win", "js": "MARBLE.demoWin('w8'), 1", "shots": [2, 6, 12]}, {"name": "saloon-win", "js": "MARBLE.demoWin('s8'), 1", "shots": [3, 12]}],
   "stained-glass": [{"name": "win", "js": "__glass.demoWin()", "shots": [1, 3.5, 6.5]}]

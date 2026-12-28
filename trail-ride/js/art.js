@@ -5,7 +5,7 @@
  *  TrailArt.scene(L)           the whole cliff for a layout L (see game.js layout()): sky, rock, ramps, ledges, ranch,
  *                              lookout, plants and birds. Drawn once per layout; the words and the pony go on top.
  *  TrailArt.word(...)          a row of letter tiles
- *  TrailArt.sheriff(cx, cy, r) the six-point sheriff's star with balls on the tips
+ *  TrailArt.sheriff(cx, cy, r) the six-point sheriff's star with balls on the tips (sheriffShape: just its geometry)
  *
  * The pony's name: Blueberry (Jaime's pick, 2026-12-27). The code calls him PONY_NAME (never shown in the game).
  */
@@ -78,12 +78,18 @@ window.TrailArt = (function () {
   }
 
   // ---------------------------------------------------------------- small pieces
-  function sheriff(cx, cy, r, fill = "#ffd45e", dot = "#e2a93c") {
+  // the star's outline path and its six tip balls ([x, y, r] each), shared by the drawing and the win showcase's shine
+  function sheriffShape(cx, cy, r) {
     let d = "";
     for (let i = 0; i < 12; i++) { const a = -Math.PI / 2 + i * Math.PI / 6, q = i % 2 ? r * 0.55 : r; d += (i ? "L" : "M") + f2(cx + q * Math.cos(a)) + " " + f2(cy + q * Math.sin(a)); }
-    let balls = "";
-    for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + i * Math.PI / 3; balls += `<circle cx="${f2(cx + r * Math.cos(a))}" cy="${f2(cy + r * Math.sin(a))}" r="${f2(r * 0.17)}" fill="${fill}" stroke="${O}" stroke-width="${f2(r * 0.11)}"/>`; }
-    return `<path d="${d}Z" fill="${fill}" stroke="${O}" stroke-width="${f2(r * 0.13)}" stroke-linejoin="round"/>${balls}<circle cx="${cx}" cy="${cy}" r="${f2(r * 0.22)}" fill="${dot}"/>`;
+    const balls = [];
+    for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + i * Math.PI / 3; balls.push([f2(cx + r * Math.cos(a)), f2(cy + r * Math.sin(a)), f2(r * 0.17)]); }
+    return { d: d + "Z", balls };
+  }
+  function sheriff(cx, cy, r, fill = "#ffd45e", dot = "#e2a93c") {
+    const { d, balls } = sheriffShape(cx, cy, r);
+    const b = balls.map(([x, y, br]) => `<circle cx="${x}" cy="${y}" r="${br}" fill="${fill}" stroke="${O}" stroke-width="${f2(r * 0.11)}"/>`).join("");
+    return `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${f2(r * 0.13)}" stroke-linejoin="round"/>${b}<circle cx="${cx}" cy="${cy}" r="${f2(r * 0.22)}" fill="${dot}"/>`;
   }
   // tile size for a word length (5-letter words get slightly smaller tiles so the pony fits beside them)
   const tileSize = (n) => (n >= 5 ? { T: 34, G: 4 } : n === 4 ? { T: 38, G: 4 } : { T: 40, G: 5 });
@@ -349,5 +355,5 @@ window.TrailArt = (function () {
     Lx.P = P;
     return Lx;
   }
-  return { PONY_NAME, layout, pony, sheriff, word, wordWidth, tileSize, hintArrow, scene, flag, tag, sparrow };
+  return { PONY_NAME, layout, pony, sheriff, sheriffShape, word, wordWidth, tileSize, hintArrow, scene, flag, tag, sparrow };
 })();
