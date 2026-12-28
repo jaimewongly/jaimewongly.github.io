@@ -14,7 +14,7 @@
 // Quarry S (the Stegosaurus plate slalom: runs of his back and plates hard by the road on the inside of each turn), round
 // under the RAPTOR CLAW, and home along the DINOSAUR TRAIL (a big three-toed dinosaur's footprints pressed into the road,
 // Hoodoo Digs' own skeletons as statues).
-// Not in a cup yet (the hub puts it in the new cup): reach it with racer/index.html?track=hoodoo.
+// In the Hometown Cup (cup 6), its third race.
 // s.seaL: where the river starts on the left, in road half-widths (99: none). s.bone: the road is the Brachio's bones
 // ("neck", "back", "tail"); s.up: how high over the valley floor (world units), for the far valley.
 (() => {
@@ -223,8 +223,8 @@
   const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
-  // test: true and cup -1: not in any cup or the Single Race list yet; ?track=hoodoo opens it (game.js, marked HOODOO)
-  const T = { id: "hoodoo", theme: "hoodoo", song: "hoodoo", cup: -1, test: true, name: "Hoodoo Badlands", blurb: "In through the Brachiosaurus's jaws and right through his skeleton", calmLines: true,
+  // cup: 6, the Hometown Cup (js/cup.js): Around the Town, Hamster Hideaway, Hoodoo Badlands, Tiny in My Room (the finale)
+  const T = { id: "hoodoo", theme: "hoodoo", song: "hoodoo", cup: 6, name: "Hoodoo Badlands", blurb: "Past a giant fossil skull and right through a Brachiosaurus", calmLines: true,
     SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: Object.assign({}, at), brachio: B, jumps,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);

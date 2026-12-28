@@ -1953,7 +1953,7 @@
   // the track picker (Single Race): a card for each track with its little picture, its name and your best time
   function openTracks() {
     show("tracks");
-    $("trackList").innerHTML = TRACKS.filter((tr) => !(tr.test || tr.preview) || Q.get("track") === tr.id).map((tr) =>   // HOODOO: a test track (tr.test) shows only when asked for by ?track=
+    $("trackList").innerHTML = TRACKS.filter((tr) => !(tr.test || tr.preview) || Q.get("track") === tr.id).map((tr) =>   // a test track (tr.test or tr.preview) shows only when asked for by ?track=
       `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === T.id}">` +
       `<span class="pic">${CARD[tr.id] ? `<img alt="" src="${CARD[tr.id]}" width="500" height="280" decoding="async">` : ""}</span><span class="tn">${tr.name}</span>` +
       `<span class="tb">${tr.blurb || ""}</span><span class="tt">${best[tr.id] ? "Best " + fmtTime(best[tr.id]) : "No time yet"}</span></button>`).join("");

@@ -6,6 +6,8 @@ window.ARCADE_WHATSNEW = [
   { date: "2026-12-28", items: [
     "A new game at the Cozy Cottage: Marble Run! Set ramps, springs, fans and seesaws, press Go, and watch one marble ring every bell. Three rooms: the Workshop, the Clock Tower and the Saloon, and a marble jar to fill.",
     "Many Monsters got a glow-up: the monsters are grinning ember imps now, and the monster under the bed finds lost treasures from the other games.",
+    "A new cup in Toot Toot Rally: the Hometown Cup! Four new races: Around the Town, Hamster Hideaway, Hoodoo Badlands, and Tiny in My Room, which races through your own decorated bedroom.",
+    "The older Toot Toot Rally tracks run smoother and sound better.",
     "Toot Toot Rally is on the games list now, as well as at the Speedway.",
     "Pick up to 10 favourite friends in the Dress-Up Closet (it was 5), and they take turns around town.",
     "31 new Pixel Pals puzzles, in three new sets of smaller pictures.",

@@ -9,7 +9,7 @@
 // swaying) to the nightstand top, right round the GLASS OF MILK, the NIGHTSTAND LEAP onto the quilt, a long QUILT S,
 // the POPCORN HAIRPIN round the snack bowl, up the middle at the stuffy and round LION'S LOOKOUT in front of the pillow,
 // down the far side over the quilt rolls and the QUILT SLIDE (it has slipped off the foot of the bed onto the rug), home.
-// Not in a cup yet: reach it with racer/index.html?track=room (test: true, cup: -1).
+// In the Hometown Cup (cup 6), its last race: the finale, in your own room.
 // s.surf: what the road is on ("floor", "house", "tube", "night", "quilt", "slide"); s.edL / s.edR: how far (road
 // half-widths) to the edge of the surface you're on, where it drops away; s.px, s.py, s.hx, s.hy: the piece's place in
 // the room plan (road pieces, the head wall at the top) and its heading, so the room's prints lie still in the room.
@@ -239,8 +239,8 @@
   const map = segs.map((s) => [(s.px - mnx) / (mxx - mnx), (s.py - mny) / (mxy - mny)]);
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
-  // test: true and cup -1: not in any cup or the Single Race list yet; ?track=room opens it (game.js, marked ROOM)
-  const T = { id: "room", theme: "room", song: "room", cup: -1, test: true, name: "Tiny in My Room", blurb: "Your room, your track",
+  // cup: 6, the Hometown Cup (js/cup.js): Around the Town, Hamster Hideaway, Hoodoo Badlands, Tiny in My Room (the finale)
+  const T = { id: "room", theme: "room", song: "room", cup: 6, name: "Tiny in My Room", blurb: "Your room, your track",
     SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: Object.assign({ lip: LIP }, at), jumps, ROOM, HW, BED: BED * SEG, NIGHT: NIGHT * SEG,
     nearest, at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);

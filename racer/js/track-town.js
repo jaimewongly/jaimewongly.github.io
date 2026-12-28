@@ -7,7 +7,7 @@
 // to the round moat, over the plank drawbridge, through the castle gate, across the courtyard, out the back gate and
 // over the back bridge, right along the windmill ridge, down the east hill, the bakery S, under the railway bridge by
 // the station (the train rumbles over the top as you come), right onto the seafront, and the promenade home.
-// Not in a cup yet (update 2's new cup is assembled later): reachable with racer/index.html?track=town only.
+// In the Hometown Cup (cup 6), its first race.
 (() => {
   "use strict";
   const SEG = 200, segs = [];
@@ -244,9 +244,8 @@
   for (const p of pts) { mnx = Math.min(mnx, p[0]); mny = Math.min(mny, p[1]); mxx = Math.max(mxx, p[0]); mxy = Math.max(mxy, p[1]); }
   const map = pts.map((p) => [(p[0] - mnx) / (mxx - mnx), (p[1] - mny) / (mxy - mny)]);
 
-  // cup: -1 = in no cup yet (cup.js puts a track with no cup in the Sunny Cup); preview: left out of the Single Race
-  // list unless the page was opened with ?track=town (js/game.js openTracks)
-  const T = { id: "town", theme: "town", song: "town", cup: -1, preview: true, name: "Around the Town", blurb: "Through the castle gate",
+  // cup: 6, the Hometown Cup (js/cup.js): Around the Town, Hamster Hideaway, Hoodoo Badlands, Tiny in My Room (the finale)
+  const T = { id: "town", theme: "town", song: "town", cup: 6, name: "Around the Town", blurb: "Through the castle gate",
     SEG, segs, N, LEN, START, parcels, sweets, pads: [], map, mapAspect: (mxx - mnx) / (mxy - mny), stretch: at, moat: MOAT, gate: GATE, back: BACK,
     deckF, deckB, pier: PIER, crossing: XING, railBridge: RB,
     obstacles: { list, reset, step, dodge, get passes() { return passes; } },

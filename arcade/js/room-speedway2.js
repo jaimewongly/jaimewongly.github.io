@@ -9,7 +9,7 @@
  *
  * The Speedway's game, and its nods:
  *   Toot Toot Rally   the kart on the lift (the racers' own kart paints), the cup posters (Sunny, Jolly, Yummy, Tides,
- *                     Magic Nights), the trophy shelf, the chequered flag by the door, the helmet on the tyres
+ *                     Magic Nights, Hometown), the trophy shelf, the chequered flag by the door, the helmet on the tyres
  *
  * Lively: the lifted kart's wheels turn slowly, the lamp over the lift sways, the bunting by the door flutters, music
  * notes drift up from the radio. Scene 390 x 600; the wall meets the floor at y 436. */
@@ -36,7 +36,7 @@
   const POSTERS = [
     { id: "sunny", name: "Sunny Cup", bg: "#dac891" }, { id: "jolly", name: "Jolly Cup", bg: "#e0a3b0" },
     { id: "yummy", name: "Yummy Cup", bg: "#dcbd95" }, { id: "tides", name: "Tides Cup", bg: "#a1ccc7" },
-    { id: "magic", name: "Magic Nights", bg: "#b4add7" },
+    { id: "magic", name: "Magic Nights", bg: "#b4add7" }, { id: "home", name: "Hometown Cup", bg: "#b9d3a0" },
   ];
   // the buddy riding in the kart's seat: racers who have a Stuffy Sort plushie (no accessories)
   const BUDDIES = [
@@ -239,6 +239,12 @@
     if (id === "tides") return `<path d="M${x - r},${y + r * .65} V${y + r * .2} C${x - r * .7},${y - r * .55} ${x - r * .05},${y - r * .95} ${x + r * .45},${y - r * .6} C${x + r * .75},${y - r * .38} ${x + r * .7},${y - r * .02} ${x + r * .42},${y - r * .05} C${x + r * .22},${y - r * .08} ${x + r * .2},${y - r * .32} ${x + r * .36},${y - r * .36} C${x + r * .05},${y - r * .42} ${x - r * .15},${y - r * .05} ${x + r * .15},${y + r * .2} C${x + r * .45},${y + r * .32} ${x + r * .75},${y + r * .2} ${x + r},${y + r * .22} V${y + r * .65}Z" fill="#72aab4" ${S(1.8)}/>` +
       `<path d="M${x - r * .78},${y - r * .02} C${x - r * .5},${y - r * .52} ${x},${y - r * .78} ${x + r * .42},${y - r * .5}" fill="none" stroke="#f5ecd6" stroke-width="${(r * .13).toFixed(1)}" stroke-linecap="round"/>` +
       `<path d="M${x - r * .9},${y + r * .45} C${x - r * .55},${y + r * .34} ${x - r * .25},${y + r * .52} ${x + r * .1},${y + r * .42} C${x + r * .45},${y + r * .32} ${x + r * .7},${y + r * .5} ${x + r * .92},${y + r * .42}" fill="none" stroke="#a9d0d4" stroke-width="${(r * .09).toFixed(1)}" stroke-linecap="round"/>`;
+    // the Hometown Cup (2026-12-28): a little cottage, its red roof, a lit window and a chimney
+    if (id === "home") return `<path d="M${x + r * .3},${y - r * .78} V${y - r * 1.02} H${x + r * .56} V${y - r * .52}" fill="#c9675d" ${S(1.6)}/>` +
+      `<rect x="${x - r * .62}" y="${y - r * .2}" width="${r * 1.24}" height="${r * .95}" fill="#f5ecd6" ${S(1.8)}/>` +
+      `<path d="M${x - r * .85},${y - r * .12} L${x},${y - r * .9} L${x + r * .85},${y - r * .12}Z" fill="#ba6b67" ${S(1.8)}/>` +
+      `<path d="M${x - r * .18},${y + r * .75} V${y + r * .28} H${x + r * .18} V${y + r * .75}" fill="#8a5a3a" ${S(1.4)}/>` +
+      `<rect x="${x + r * .28}" y="${y + r * .05}" width="${r * .24}" height="${r * .24}" fill="#e0bc63" ${S(1.2)}/>`;
     // magic nights: a moon with its craters, a star and a twinkle
     return `<path d="M${x + r * .1},${y - r * .8} A${r * .8},${r * .8} 0 1 0 ${x + r * .7},${y + r * .45} A${r * .62},${r * .62} 0 0 1 ${x + r * .1},${y - r * .8}Z" fill="#d7c186" ${S(1.8)}/>` +
       `<circle cx="${x - r * .42}" cy="${y + r * .1}" r="${r * .12}" fill="#c4ab6a"/><circle cx="${x - r * .12}" cy="${y + r * .48}" r="${r * .09}" fill="#c4ab6a"/><circle cx="${x - r * .5}" cy="${y - r * .3}" r="${r * .07}" fill="#c4ab6a"/>` +
@@ -498,7 +504,7 @@
 
     // the trophy shelf: a real trophy for each cup you have won a podium in, soft spots for the rest
     const won = cupTrophies();
-    s += R.shelf({ x: 265, y: 136, w: 121, n: 5, items: POSTERS, draw: (p, cx, y) => (won[p.id] ? trophy(won[p.id], p.id, cx, y, .56) : cupSpot(cx, y)) });
+    s += R.shelf({ x: 265, y: 136, w: 121, n: POSTERS.length, items: POSTERS, draw: (p, cx, y) => (won[p.id] ? trophy(won[p.id], p.id, cx, y, .56) : cupSpot(cx, y)) });
     // a little wooden plaque hung under the shelf with a gold cup on it: this is where the race cups go
     s += `<path d="M318,145 V152 M336,145 V152" ${S(1.8)}/><rect x="309" y="151" width="36" height="22" rx="5" fill="${C.woodLight}" ${S(2.2)}/>` +
       `<path d="M321,156 H333 C333,163 330,166 327,166 C324,166 321,163 321,156Z M327,166 V169 M323,170 H331" fill="${GOLD}" ${S(1.6)}/>` +

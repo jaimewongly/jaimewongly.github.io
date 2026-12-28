@@ -1,4 +1,4 @@
-// Toot Toot Rally: Hamster Hideaway (a test track: reachable only with ?track=hamster, not in any cup yet), the whole lap
+// Toot Toot Rally: Hamster Hideaway (the Hometown Cup's second race), the whole lap
 // inside the play tubes of a giant hamster playset in a bedroom, and you are seed-sized. The tubes are a real playset's
 // mix of colours joined with coupler rings: honey, mint, pink, clear, sky, lilac and lemon.
 // Built like the other tracks (js/track.js, js/track-library.js): a long list of short road pieces with a bend and a
@@ -135,8 +135,8 @@
     return Math.PI * 2 * u * u * u * (u * (u * 6 - 15) + 10);
   }
 
-  // not in a cup yet (cup 99 is no cup): a test track, raced by ?track=hamster
-  const T = { id: "hamster", theme: "hamster", song: "hamster", cup: 99, test: true, name: "Hamster Hideaway", blurb: "Race through the hamster tubes",
+  // cup: 6, the Hometown Cup (js/cup.js): Around the Town, Hamster Hideaway, Hoodoo Badlands, Tiny in My Room (the finale)
+  const T = { id: "hamster", theme: "hamster", song: "hamster", cup: 6, name: "Hamster Hideaway", blurb: "Race through the hamster tubes",
     SEG, segs, N, LEN, START, parcels, sweets, pads, jumps, map, mapAspect, stretch: at, LIP, secCol, rollAt,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);
