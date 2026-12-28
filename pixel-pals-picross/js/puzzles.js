@@ -390,5 +390,548 @@ window.PUZZLES = /*JSON-START*/[
       ".....LLLLL.....",
       "....LWLWLWL...."
     ]
+  },
+  {
+    "id": "teacup",
+    "set": "pocket",
+    "name": "Tiny Teacup",
+    "caption": "Just big enough for one sip of something warm.",
+    "palette": { "s": "#9fb0c4", "P": "#ff8fab", "S": "#a2d2ff" },
+    "rows": [
+      ".s...",
+      "PPPP.",
+      "PPPPP",
+      ".PPP.",
+      "SSSSS"
+    ]
+  },
+  {
+    "id": "cherries",
+    "set": "pocket",
+    "name": "Cherry Pair",
+    "caption": "Two cherries who go everywhere together.",
+    "palette": { "G": "#55a630", "R": "#e63946" },
+    "rows": [
+      "..G..",
+      ".G.G.",
+      "G...G",
+      "RR.RR",
+      "RR.RR"
+    ]
+  },
+  {
+    "id": "cactus",
+    "set": "pocket",
+    "name": "Little Cactus",
+    "caption": "A prickly little friend who never needs a drink.",
+    "palette": { "G": "#52b788" },
+    "rows": [
+      "..G..",
+      "G.G..",
+      "GGG.G",
+      "..GGG",
+      "..G.."
+    ]
+  },
+  {
+    "id": "sheriffstar",
+    "set": "pocket",
+    "name": "Sheriff Star",
+    "caption": "Shiny and brave. Keeps the peace in town.",
+    "palette": { "Y": "#ffc94a" },
+    "rows": [
+      "..Y..",
+      "YYYYY",
+      ".YYY.",
+      "YY.YY",
+      "Y...Y"
+    ]
+  },
+  {
+    "id": "icepop",
+    "set": "pocket",
+    "name": "Ice Pop",
+    "caption": "Strawberry, and melting fast. Better hurry!",
+    "palette": { "P": "#ff8fab", "p": "#ffc2d4", "S": "#d4a373" },
+    "rows": [
+      ".PPP.",
+      ".PpP.",
+      ".PPP.",
+      "..S..",
+      "..S.."
+    ]
+  },
+  {
+    "id": "acorn",
+    "set": "pocket",
+    "name": "Acorn",
+    "caption": "A tiny snack, saved for a rainy day.",
+    "palette": { "B": "#7f4f24", "T": "#d4a373" },
+    "rows": [
+      "..B..",
+      ".BBB.",
+      "BBBBB",
+      ".TTT.",
+      "..T.."
+    ]
+  },
+  {
+    "id": "carrot",
+    "set": "pocket",
+    "name": "Crunchy Carrot",
+    "caption": "Pulled fresh from the carrot patch.",
+    "palette": { "G": "#55a630", "O": "#f4844c" },
+    "rows": [
+      "..G.G.G.",
+      "...GGG..",
+      ".OOOOOO.",
+      ".OOOOOO.",
+      "..OOOO..",
+      "..OOOO..",
+      "...OO...",
+      "...OO..."
+    ]
+  },
+  {
+    "id": "ladybug",
+    "set": "pocket",
+    "name": "Ladybug",
+    "caption": "A little red beetle with lucky spots.",
+    "palette": { "K": "#2b2d42", "R": "#e63946" },
+    "rows": [
+      ".K....K.",
+      "..KKKK..",
+      ".RRKKRR.",
+      "RKRKKRKR",
+      "RRRKKRRR",
+      "RKRKKRKR",
+      ".RRKKRR.",
+      "..RKKR.."
+    ]
+  },
+  {
+    "id": "horseshoe",
+    "set": "pocket",
+    "name": "Lucky Horseshoe",
+    "caption": "Hung the right way up, so the luck stays in.",
+    "palette": { "H": "#9aa5b1", "K": "#5c6670" },
+    "rows": [
+      "HH....HH",
+      "HK....KH",
+      "HH....HH",
+      "HK....KH",
+      "HHH..HHH",
+      ".HHHHHH.",
+      "..HHHH..",
+      "........"
+    ]
+  },
+  {
+    "id": "watermelon",
+    "set": "pocket",
+    "name": "Watermelon",
+    "caption": "The juiciest slice of summer.",
+    "palette": { "R": "#ff5c8a", "K": "#2b2d42", "G": "#55a630" },
+    "rows": [
+      "........",
+      "RRRRRRRR",
+      "RRRRRKRR",
+      "RKRRRRRR",
+      ".RRRKRR.",
+      ".GRRRRG.",
+      "..GGGG..",
+      "........"
+    ]
+  },
+  {
+    "id": "dumpling",
+    "set": "pocket",
+    "name": "Dumpling",
+    "caption": "Folded with love, eaten in one happy bite.",
+    "palette": { "D": "#efd9b4", "w": "#c9a27e", "K": "#2b2d42", "P": "#ff8fab" },
+    "rows": [
+      "........",
+      "..wDwD..",
+      ".DwDwDD.",
+      ".DDDDDD.",
+      "DDKDDKDD",
+      "DDDPPDDD",
+      "DDDDDDDD",
+      ".DDDDDD."
+    ]
+  },
+  {
+    "id": "snail",
+    "set": "pocket",
+    "name": "Garden Snail",
+    "caption": "Takes the scenic route, every single time.",
+    "palette": { "a": "#8d6e63", "S": "#e76f51", "s": "#f4a261", "B": "#e9cfa3", "K": "#2b2d42" },
+    "rows": [
+      "a.......",
+      ".a..SSS.",
+      ".a.SSsSS",
+      "BB.SsSsS",
+      "BKBSsSSS",
+      "BBBSSSSS",
+      ".BBBBBBB",
+      "........"
+    ]
+  },
+  {
+    "id": "friedegg",
+    "set": "pocket",
+    "name": "Sunny Egg",
+    "caption": "Sunny side up, the only way.",
+    "palette": { "W": "#dfe5ee", "Y": "#ffc94a" },
+    "rows": [
+      "..WWW...",
+      ".WWWWWW.",
+      "WWWYYWWW",
+      "WWYYYYWW",
+      "WWYYYYWW",
+      ".WWYYWWW",
+      ".WWWWWW.",
+      "..WWWW.."
+    ]
+  },
+  {
+    "id": "cheese",
+    "set": "pocket",
+    "name": "Cheese Wedge",
+    "caption": "Holes included at no extra charge.",
+    "palette": { "Y": "#ffd166" },
+    "rows": [
+      ".......Y",
+      "......YY",
+      "....YYYY",
+      "..YYYYYY",
+      "YYYYYYYY",
+      "YY.YYYYY",
+      "YYYYY.YY",
+      "YYYYYYYY"
+    ]
+  },
+  {
+    "id": "teapot",
+    "set": "treats",
+    "name": "Teapot",
+    "caption": "Always ready for one more cup.",
+    "palette": { "L": "#ff8fab", "P": "#a2d2ff", "W": "#ffffff", "S": "#a2d2ff", "H": "#a2d2ff" },
+    "rows": [
+      "....LL....",
+      "...LLLL...",
+      "..PPPPPP..",
+      "S.PPPPPPHH",
+      "SSPPWPPP.H",
+      ".SPPPPPP.H",
+      "..PPPPPPHH",
+      "..PPPPPP..",
+      "...PPPP...",
+      ".........."
+    ]
+  },
+  {
+    "id": "donut",
+    "set": "treats",
+    "name": "Sprinkle Donut",
+    "caption": "Pink icing and a rainbow of sprinkles.",
+    "palette": { "P": "#ffafcc", "D": "#d4a373", "Y": "#ffd166", "B": "#4ea8de" },
+    "rows": [
+      "...PPPP...",
+      ".PPYPPBPP.",
+      ".PBPPPPYP.",
+      "PPPP..PPPP",
+      "PYP....PBP",
+      "DDD....DDD",
+      "DDDD..DDDD",
+      ".DDDDDDDD.",
+      ".DDDDDDDD.",
+      "...DDDD..."
+    ]
+  },
+  {
+    "id": "burger",
+    "set": "treats",
+    "name": "Burger",
+    "caption": "Stacked tall, with extra cheese.",
+    "palette": { "B": "#e9a35b", "W": "#fff3c4", "G": "#55a630", "Y": "#ffd166", "M": "#7f4f24" },
+    "rows": [
+      "...BBBB...",
+      ".BBWBBWBB.",
+      "BBBBBBBBBB",
+      "GG.GGGG.GG",
+      "YYYYYYYYYY",
+      "MMMMMMMMMM",
+      "MMMMMMMMMM",
+      "BBBBBBBBBB",
+      ".BBBBBBBB.",
+      ".........."
+    ]
+  },
+  {
+    "id": "ramen",
+    "set": "treats",
+    "name": "Ramen Bowl",
+    "caption": "Slurping is the polite thing to do.",
+    "palette": { "s": "#9fb0c4", "N": "#ffe08a", "E": "#ffffff", "M": "#ff8fab", "B": "#e76f51", "D": "#9c4a32" },
+    "rows": [
+      "..s..s..s.",
+      ".s..s..s..",
+      "..s..s..s.",
+      "NNEENNNNMM",
+      "BBBBBBBBBB",
+      "BBBBBBBBBB",
+      ".BBBBBBBB.",
+      "..BBBBBB..",
+      "...DDDD...",
+      ".........."
+    ]
+  },
+  {
+    "id": "icecream",
+    "set": "treats",
+    "name": "Double Scoop",
+    "caption": "Strawberry on top, mint underneath.",
+    "palette": { "P": "#ffafcc", "M": "#80ed99", "C": "#d4a373" },
+    "rows": [
+      "....PP....",
+      "...PPPP...",
+      "..PPPPPP..",
+      "..PPPPPP..",
+      ".MMMMMMMM.",
+      ".MMMMMMMM.",
+      "..CCCCCC..",
+      "...CCCC...",
+      "...CCCC...",
+      "....CC...."
+    ]
+  },
+  {
+    "id": "pancakes",
+    "set": "treats",
+    "name": "Pancake Stack",
+    "caption": "Butter on top and syrup down the sides.",
+    "palette": { "Y": "#ffd166", "S": "#b5651d", "P": "#f4c27a", "E": "#c98a4b", "W": "#a2d2ff" },
+    "rows": [
+      "....YY....",
+      ".SSSSSSSS.",
+      "PPSPPPPSPP",
+      "EEEEEEEEEE",
+      ".PPPPPPPP.",
+      "EEEEEEEEEE",
+      ".PPPPPPPP.",
+      "EEEEEEEEEE",
+      "WWWWWWWWWW",
+      ".........."
+    ]
+  },
+  {
+    "id": "taco",
+    "set": "treats",
+    "name": "Taco",
+    "caption": "Crunchy shell, lots of good stuff inside.",
+    "palette": { "Y": "#ffc94a", "y": "#e9a35b", "G": "#55a630", "R": "#e63946", "B": "#7f4f24" },
+    "rows": [
+      "..........",
+      "..........",
+      "..G.R.G...",
+      ".GRGBGRG..",
+      "YGBRGBRGYY",
+      "YYyYYYyYYY",
+      ".YYYYyYYY.",
+      "..YyYYYY..",
+      "...YYYY...",
+      ".........."
+    ]
+  },
+  {
+    "id": "pie",
+    "set": "treats",
+    "name": "Cherry Pie",
+    "caption": "Cooling on the windowsill. Do not touch. Yet.",
+    "palette": { "C": "#e0a96d", "R": "#c9184a", "T": "#bfd8bd" },
+    "rows": [
+      "...CCCC...",
+      ".CCRCRCC..",
+      "CRCCCCCRC.",
+      "CCRCRCRCC.",
+      "CRCCCCCRC.",
+      ".CCRCRCC..",
+      "..CCCCC...",
+      "TTTTTTTTTT",
+      ".TTTTTTTT.",
+      ".........."
+    ]
+  },
+  {
+    "id": "caterpillar",
+    "set": "treats",
+    "name": "Caterpillar",
+    "caption": "Munching through the garden, one leaf at a time.",
+    "palette": { "a": "#2b2d42", "H": "#80b918", "K": "#2b2d42", "G": "#52b788", "f": "#2d6a4f", "L": "#a7c957" },
+    "rows": [
+      "........a.",
+      ".......HHH",
+      ".GG.GG.HKH",
+      "GGGGGGGHHH",
+      "GGGGGGGGH.",
+      ".GGGGGGG..",
+      ".f.f.f.f..",
+      "LLLLLLLLLL",
+      ".LLLLLLLL.",
+      "...LLL...."
+    ]
+  },
+  {
+    "id": "fireflyjar",
+    "set": "treats",
+    "name": "Firefly Jar",
+    "caption": "Borrowed for one night, then set free.",
+    "palette": { "L": "#b08968", "G": "#3d5a80", "Y": "#ffe066" },
+    "rows": [
+      ".........Y",
+      "..LLLLLL..",
+      "...GGGG...",
+      ".GGGGGGGG.",
+      "GGYGGGGGGG",
+      "GGGGGGYGGG",
+      "GGGYGGGGGG",
+      "GGGGGGGYGG",
+      "GYGGGGGGGG",
+      ".GGGGGGGG."
+    ]
+  },
+  {
+    "id": "stagbeetle",
+    "set": "treats",
+    "name": "Stag Beetle",
+    "caption": "Big jaws, gentle heart.",
+    "palette": { "J": "#5b3a24", "H": "#3b2a20", "S": "#a86b32", "s": "#6b4423", "L": "#3b2a20" },
+    "rows": [
+      "..J....J..",
+      ".JJ....JJ.",
+      ".J......J.",
+      "..JHHHHJ..",
+      "...HHHH...",
+      "LLSSssSSLL",
+      ".SSSssSSS.",
+      "LSSSssSSSL",
+      ".SSSssSSS.",
+      "L.SSssSS.L"
+    ]
+  },
+  {
+    "id": "cowboyhat",
+    "set": "trail",
+    "name": "Cowboy Hat",
+    "caption": "Tip it to say howdy.",
+    "palette": { "H": "#a0643c", "h": "#7a4a28", "b": "#e63946", "Y": "#ffc94a" },
+    "rows": [
+      "..........",
+      "..........",
+      "...HHHH...",
+      "..HHhhHH..",
+      "..HHHHHH..",
+      "..bbYbbb..",
+      "H.HHHHHH.H",
+      "HHHHHHHHHH",
+      ".HHHHHHHH.",
+      ".........."
+    ]
+  },
+  {
+    "id": "boot",
+    "set": "trail",
+    "name": "Cowboy Boot",
+    "caption": "Fancy stitching, made for walking.",
+    "palette": { "B": "#a0643c", "s": "#f4c27a", "D": "#5b3a24" },
+    "rows": [
+      "BBBBBB....",
+      ".BsBsB....",
+      ".BBsBB....",
+      ".BsBsB....",
+      ".BBBBB....",
+      ".BBBBB....",
+      ".BBBBBB...",
+      ".BBBBBBBB.",
+      ".BBBBBBBBB",
+      ".DD..DDDD."
+    ]
+  },
+  {
+    "id": "wagon",
+    "set": "trail",
+    "name": "Covered Wagon",
+    "caption": "Packed up and rolling west.",
+    "palette": { "O": "#8d6e63", "W": "#f6e3b4", "r": "#c9a27e", "b": "#a0643c", "k": "#3b2a20", "Q": "#c08552" },
+    "rows": [
+      "..OOOOO...",
+      ".OWrWrWO..",
+      "OWWrWrWWO.",
+      "OWWrWrWWO.",
+      "OWWrWrWWO.",
+      "bbbbbbbbbb",
+      ".kk...kk..",
+      "kQQk.kQQk.",
+      "kQQk.kQQk.",
+      ".kk...kk.."
+    ]
+  },
+  {
+    "id": "campfire",
+    "set": "trail",
+    "name": "Campfire",
+    "caption": "Stories, songs and marshmallows.",
+    "palette": { "F": "#e76f51", "Y": "#ffd166", "L": "#8d5524", "S": "#9aa5b1" },
+    "rows": [
+      "....F.....",
+      "...FF..F..",
+      "...FYF.FF.",
+      "..FFYFFFF.",
+      "..FYYYYF..",
+      ".FFYYYYFF.",
+      "..FFFFFF..",
+      "LL.LLLL.LL",
+      "..LLLLLL..",
+      "SS.SSSS.SS"
+    ]
+  },
+  {
+    "id": "ammonite",
+    "set": "trail",
+    "name": "Ammonite",
+    "caption": "A spiral shell, older than the dinosaurs.",
+    "palette": { "A": "#c9a27e" },
+    "rows": [
+      "...AAAA...",
+      ".AAAAAAAA.",
+      ".AA....AA.",
+      "AA.AAAA.AA",
+      "AA.A..A.AA",
+      "AA.A.AA.AA",
+      "AA.A...AAA",
+      ".AA.AAAAA.",
+      ".AAA....A.",
+      "...AAAA..."
+    ]
+  },
+  {
+    "id": "rexskull",
+    "set": "trail",
+    "name": "Dino Skull",
+    "caption": "All those teeth, and not one cavity.",
+    "palette": { "B": "#b08968", "D": "#5b3a24", "T": "#f3e2bd" },
+    "rows": [
+      "..........",
+      "..BBBBB...",
+      ".BBBBBBBB.",
+      "BB..BBBBBB",
+      "BB..BBBB.B",
+      "BBBBBBBBBB",
+      ".TDTDTDTD.",
+      ".DTDTDTDT.",
+      "BBBBBBBBB.",
+      ".BBBBBB..."
+    ]
   }
 ]/*JSON-END*/;
