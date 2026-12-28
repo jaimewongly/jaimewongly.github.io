@@ -118,6 +118,7 @@
     $("stepPill").innerHTML = `Steps <b>${n}</b>`;
     $("stepPill").classList.toggle("over", over);
     $("undoBtn").disabled = !n || t.won || showing;
+    $("restartBtn").disabled = !n || t.won || showing;
     $("hintBtn").disabled = t.won || showing;
     $("kb").classList.toggle("idle", sel < 0);
   }
@@ -313,6 +314,27 @@
     else { relayout(true); renderAll(); walkTo(steps()); }
     glideScroll();
   }
+  // Restart: the same trail from the ranch again. A soft ask first, as in the other house games (Stained Glass,
+  // Sock Drawer), since it throws away every step made. Stats, the recent list and the trail itself are untouched.
+  function restart() {
+    const t = T();
+    if (t.won || showing || steps() < 1) return;
+    SND.pick();
+    $("restartBack").hidden = false;
+    $("restartNo").focus({ preventScroll: true });
+  }
+  function doRestart() {
+    closeSheet($("restartBack"));
+    const t = T();
+    if (t.won || showing || steps() < 1) return;
+    t.words = [t.start]; t.changed = [-1]; t.hints = 0;
+    sel = -1; hintAt = -1; popRow = -1;
+    save();
+    SND.restart();
+    pony.walking = false; pony.target = 0; pony.k = 0; pony.onArrive = null; pony.face = restFace(0);
+    relayout(true); renderAll();
+    userScrolled = 0; glideScroll();
+  }
   function hint() {
     const t = T();
     if (t.won || showing) return;
@@ -460,6 +482,9 @@
   $("nextBtn").addEventListener("click", () => { newTrail(); openPlay(); });
   $("undoBtn").addEventListener("click", undo);
   $("hintBtn").addEventListener("click", hint);
+  $("restartBtn").addEventListener("click", restart);
+  $("restartYes").addEventListener("click", doRestart);
+  $("restartNo").addEventListener("click", () => closeSheet($("restartBack")));
 
   // ---------------------------------------------------------------- the keyboard
   $("kb").innerHTML = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map((r) => `<div class="row">${[...r].map((c) => `<button class="k" data-k="${c.toLowerCase()}" data-no-tap aria-label="${c}">${c}</button>`).join("")}</div>`).join("");

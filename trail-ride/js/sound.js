@@ -117,7 +117,7 @@ window.SND = (() => {
 
   // loudness of each sound (starting from Hoodoo Digs' measured levels for similar recipes; the clip-clop is the one
   // heard most, so it sits lowest)
-  const LEVEL = { tap: 1.8, pick: 3.0, unpick: 3.0, place: 1.5, tok: 3.0, clop: 2.2, hint: 1.9, undo: 3.0, nudge: 3.0, flag: 1.6, stamp: 2.2, tin: 2.0, win: 1.99, sparkle: 1.6 };
+  const LEVEL = { tap: 1.8, pick: 3.0, unpick: 3.0, place: 1.5, tok: 3.0, clop: 2.2, hint: 1.9, undo: 3.0, restart: 3.0, nudge: 3.0, flag: 1.6, stamp: 2.2, tin: 2.0, win: 1.99, sparkle: 1.6 };
 
   function buzz(kind, at = 0) {
     if (!window.cozyHaptic) return;
@@ -178,6 +178,8 @@ window.SND = (() => {
     hint() { buzz("light"); lab(LEVEL.hint, (v) => { v.bell({ f: LN.A5, vol: 0.05, parts: LINST.glock, wet: 0.3 }); v.bell({ at: 0.09, f: LN.D6, vol: 0.05, parts: LINST.glock, wet: 0.3 }); }); },
     // undo: a soft step back down (a falling woodblock pair)
     undo() { buzz("select"); lab(LEVEL.undo, (v) => { tri(v, { f: 640, to: 520, dur: 0.06, vol: 0.09 }); tri(v, { at: 0.08, f: 480, to: 400, dur: 0.07, vol: 0.08 }); }); },
+    // restart: the whole way back down, a quick falling run of woodblock steps
+    restart() { buzz("medium"); lab(LEVEL.restart, (v) => [[0, 720, 600], [0.07, 600, 500], [0.14, 500, 420], [0.21, 420, 340]].forEach(([at, f, to], i) => tri(v, { at, f, to, dur: 0.06, vol: 0.09 - i * 0.008 }))); },
     // a key pressed with no letter picked: a tiny soft tap
     nudge() { buzz("select"); lab(LEVEL.nudge, (v) => tri(v, { f: 520, to: 470, dur: 0.05, vol: 0.06, lp: 1600 })); },
     // the flag runs up the post and unrolls: a cloth swish and a fiddle flourish
