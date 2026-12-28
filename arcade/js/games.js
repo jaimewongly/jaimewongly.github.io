@@ -19,6 +19,8 @@
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
 window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
+// STAINED GLASS (stained-glass branch, 2026-12-28): hidden until the hub launches it (cover buddy, share picture, portfolio card). Delete this line to reveal it.
+window.ARCADE_HIDDEN.push("stained-glass");
 
 
 // ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
@@ -128,6 +130,7 @@ window.ARCADE_KIND = {
   "hive-five": "Guess the word",   // HIVE-FIVE
   "trail-ride": "Word ladder",   // TRAIL RIDE
   "marble-run": "Contraption puzzle",   // MARBLE RUN
+  "stained-glass": "Light and colour",   // STAINED GLASS
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -147,6 +150,7 @@ window.ARCADE_PLACE = {
   "hive-five": "booknook",   // HIVE-FIVE: with Comfy Clues and Four's Company, Han's favourites
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
+  "stained-glass": "windmill",   // STAINED GLASS: a garden-conservatory window, beside Lantern Festival (the hub may move it)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
   "spot-of-tea": "bakery", "the-usual": "bakery",   // Rosie's tea shop sits with the other sweet shops (its chocolates are Sweet Sleuth's)
@@ -204,6 +208,7 @@ window.ARCADE_ORDER = [
   "patchwork-sums",
   "trail-ride",   // TRAIL RIDE
   "marble-run",   // MARBLE RUN
+  "stained-glass",   // STAINED GLASS
   "little-pinball",
   "parcel-post",
   "cake-stacks",
@@ -383,6 +388,12 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("marblerun.v1"), done = d && d.done && typeof d.done === "object" ? Object.values(d.done) : [];
       const n = done.length, b = done.filter((x) => x && x.bonus).length;
       return { stats: [n && `${n} of 24 levels`, b && `${b} bonus star${b === 1 ? "" : "s"}`], cont: false }; } },
+  // STAINED GLASS (2026-12-28): turn mirrors to send sunlight through coloured panes and light every lantern. Endless.
+  // Saves in stained-glass-v1: gallery = finished windows, games = the board in play for each size and difficulty.
+  { id: "stained-glass", name: "Stained Glass", url: "/stained-glass/", img: "img/stained-glass.jpg", blurb: "Turn the mirrors, mix the light, and light every lantern in a garden window.", color: "#cfe9e6", tags: ["puzzle"],
+    read: (s) => { const d = s.json("stained-glass-v1") || {}, n = Array.isArray(d.gallery) ? d.gallery.length : 0, times = s.vals(d.best).filter((t) => t > 0);
+      return { stats: [n && `${n} window${n === 1 ? "" : "s"}`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
+        cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.undo) && g.undo.length > 0) }; } },
   // TRAIL RIDE (2026-12-28): a word ladder up a Western cliff, endless trails. Saves in trailride.v1: stats.rides = trails
   // finished, stats.gold = gold stars (finished at par), trail = the one being ridden (won: true once at the top).
   { id: "trail-ride", name: "Trail Ride", url: "/trail-ride/", img: "img/trail-ride.jpg", blurb: "Change one letter at a time, every step a real word, and ride Blueberry the pony up the cliff to the sunset lookout.", color: "#f8c9a4", tags: ["puzzle"],
