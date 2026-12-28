@@ -27,7 +27,7 @@ img.board.shaped{border:0;border-radius:0;box-shadow:none;background:none;filter
 <div id="scene"></div>
 <script>
 const Q = new URLSearchParams(location.search), C = Q.get("c"), FRIENDS = Q.get("friends") !== "0";
-const FR = "file:///C:/Users/justi/code/arcade/tools/covers/friends/";   // the covers' own poster copies: the arcade's img/friends are the bare visiting looks since 2026-12-23
+const FR = "friends/";   // the covers' own poster copies: the arcade's img/friends are the bare visiting looks since 2026-12-23
 const O = "#7a4e32", S = `stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const scene = document.getElementById("scene");
 if (Q.get("sx")) scene.style.setProperty("--sx", Q.get("sx") + "px");
@@ -36,8 +36,145 @@ const svg = (inner) => add(`<svg class="layer" viewBox="0 0 480 480">${inner}</s
 const friend = (id, x, y, w, extra = "") => FRIENDS && add(`<img class="fr" src="${FR}${id}.png" style="left:${x}px;top:${y}px;width:${w}px;${extra}">`);
 // a friend shown only above a line (cut off where they sit in water or in a cab); h = visible height
 const friendCut = (id, x, y, w, h, extra = "") => FRIENDS && add(`<div class="clip" style="left:${x - 40}px;top:${y - 40}px;width:${w + 80}px;height:${h + 40}px"><img src="${FR}${id}.png" style="left:40px;top:40px;width:${w}px;${extra}"></div>`);
-// the soft wall: the page's colour lightened, with white polka dots (as Cookie Box)
+// COVER SYSTEM (B "bolder", Jaime's pick, 2026-12-28; the hub notes' cover-system.md). Every cover keeps the board blueprint,
+// the +2deg tilt, the outline, the buddy on the shelf line and ONE flat wooden shelf (#e4c39a, no tablecloth stripes).
+// The wall is one flat colour from the game's own world (light walls 78 to 88% lightness; a few true night/party worlds
+// dark, lifted above a dark board, each its own hue, never two side by side on the list) with a sparse one-tone motif
+// from its world, a shade from the wall. The motif is drawn last, and skips anything that would touch the board or the
+// shelf, so no shape ever runs into the board's edge. No gradients, stripes, gingham or full tessellations.
+// CTHEME[id] = { w: wall, i: motif ink, g: second ink (optional), T: tile px, m: [[shape, x, y, rot, scale, "g"?], ...] }.
+// The card colours (games.js color) come from the same table: cvs/themes.py in the hub's notes writes both.
+const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one colour c (w = the wall, for holes)
+  gear: (c, w) => `<g fill="${c}">${Array.from({ length: 8 }, (_, i) => `<rect x="-4" y="-19" width="8" height="9" rx="2" transform="rotate(${i * 45})"/>`).join("")}<circle r="13"/></g><circle r="5" fill="${w}"/>`,
+  marble: (c, w) => `<circle r="8" fill="${c}"/><circle cx="-2.6" cy="-2.6" r="2.4" fill="${w}"/>`,
+  spark: (c) => `<path d="M0 -10 Q1.6 -1.6 10 0 Q1.6 1.6 0 10 Q-1.6 1.6 -10 0 Q-1.6 -1.6 0 -10 Z" fill="${c}"/>`,
+  star: (c) => `<path d="M0 -12 L3.5 -4 L12 -3.5 L5.5 2 L7.5 10.5 L0 6 L-7.5 10.5 L-5.5 2 L-12 -3.5 L-3.5 -4 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`,
+  dot: (c) => `<circle r="3.4" fill="${c}"/>`,
+  clover: (c) => `<g fill="${c}"><circle cx="0" cy="-6" r="5.5"/><circle cx="-6" cy="1" r="5.5"/><circle cx="6" cy="1" r="5.5"/></g><path d="M0 2 Q1 9 5 13" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`,
+  flower: (c, w) => `<g fill="${c}">${Array.from({ length: 5 }, (_, i) => `<circle cx="0" cy="-7" r="4.6" transform="rotate(${i * 72})"/>`).join("")}</g><circle r="3.4" fill="${w}"/>`,
+  sprout: (c) => `<path d="M0 12 V-2" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M0 -1 Q-3 -12 -13 -11 Q-11 -2 0 -1 Z M0 -3 Q3 -14 13 -13 Q11 -4 0 -3 Z" fill="${c}"/>`,
+  gem: (c, w) => `<path d="M-9 -4 L-5 -10 H5 L9 -4 L0 11 Z" fill="${c}"/><path d="M-9 -4 H9 M-3 -10 L-2 -4 L0 11 M3 -10 L2 -4" fill="none" stroke="${w}" stroke-width="1.6" stroke-linejoin="round"/>`,
+  heart: (c) => `<path d="M0 11 C-14 2 -13 -10 -6 -10 C-2.5 -10 -0.5 -7 0 -5 C0.5 -7 2.5 -10 6 -10 C13 -10 14 2 0 11 Z" fill="${c}"/>`,
+  cup: (c) => `<path d="M-12 -6 H9 V1 Q9 11 -1.5 11 Q-12 11 -12 1 Z" fill="${c}"/><path d="M9 -3 Q16 -3 16 2 Q16 7 8 7" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><rect x="-16" y="12" width="28" height="3.6" rx="1.8" fill="${c}"/>`,
+  leaf: (c, w) => `<path d="M-11 10 Q-12 -9 11 -12 Q10 9 -11 10 Z" fill="${c}"/><path d="M-8 7 L7 -8" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
+  tin: (c, w) => `<rect x="-9" y="-7" width="18" height="20" rx="3" fill="${c}"/><rect x="-11" y="-13" width="22" height="6" rx="2" fill="${c}"/><rect x="-5" y="-1" width="10" height="8" rx="2" fill="${w}"/>`,
+  onigiri: (c, w) => `<path d="M0 -12 Q4 -12 12 3 Q15 11 8 11 H-8 Q-15 11 -12 3 Q-4 -12 0 -12 Z" fill="${c}"/><rect x="-5.5" y="3" width="11" height="8" fill="${w}"/>`,
+  cherry: (c) => `<circle cx="-6" cy="7" r="5.6" fill="${c}"/><circle cx="7" cy="5" r="5.6" fill="${c}"/><path d="M-6 2 Q-3 -7 4 -12 M7 0 Q6 -6 4 -12" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+  seed: (c, w) => `<path d="M0 -12 Q8 -3 6.5 5 Q5 11 0 11 Q-5 11 -6.5 5 Q-8 -3 0 -12 Z" fill="${c}"/><path d="M0 -6 V7" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
+  lily: (c, w) => `<circle r="12" fill="${c}"/><path d="M0 0 L13 -5 L10 -11 Z" fill="${w}"/>`,
+  bubble: (c) => `<circle r="7.5" fill="none" stroke="${c}" stroke-width="3"/><circle cx="-2.6" cy="-2.6" r="1.8" fill="${c}"/>`,
+  fish: (c, w) => `<path d="M-12 0 Q-4 -9 5 -4 L13 -9 L11 0 L13 9 L5 4 Q-4 9 -12 0 Z" fill="${c}"/><circle cx="-6" cy="-1.5" r="1.8" fill="${w}"/>`,
+  cookie: (c, w) => `<circle r="12" fill="${c}"/><g fill="${w}"><circle cx="-4" cy="-4" r="2.1"/><circle cx="5" cy="-3" r="2"/><circle cx="-1" cy="5" r="2"/><circle cx="6" cy="6" r="1.5"/></g>`,
+  pad: (c) => `<circle r="7.5" fill="none" stroke="${c}" stroke-width="3.6"/><circle r="2.4" fill="${c}"/><path d="M7.5 0 H15" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+  chip: (c) => `<rect x="-9" y="-7" width="18" height="14" rx="2.5" fill="${c}"/><path d="M-5 -7 V-12 M0 -7 V-12 M5 -7 V-12 M-5 7 V12 M0 7 V12 M5 7 V12" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+  bonbon: (c) => `<circle r="8" fill="${c}"/><path d="M-7 0 L-15 -6 L-15 6 Z M7 0 L15 -6 L15 6 Z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`,
+  yarn: (c, w) => `<circle r="11" fill="${c}"/><path d="M-8 -5 Q0 -2 6 8 M-3 -10 Q5 -4 10 3 M-10 3 Q-4 3 0 10" stroke="${w}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  paw: (c) => `<g fill="${c}"><ellipse cx="0" cy="4" rx="7.5" ry="6.5"/><circle cx="-8.5" cy="-4" r="3.2"/><circle cx="-3" cy="-9.5" r="3.2"/><circle cx="3" cy="-9.5" r="3.2"/><circle cx="8.5" cy="-4" r="3.2"/></g>`,
+  pencil: (c, w) => `<g transform="rotate(35)"><rect x="-4" y="-13" width="8" height="19" rx="1.6" fill="${c}"/><path d="M-4 6 L0 13 L4 6 Z" fill="${c}"/><path d="M-4 -8 H4" stroke="${w}" stroke-width="1.8"/></g>`,
+  tile: (c, w) => `<rect x="-10" y="-10" width="20" height="20" rx="4" fill="${c}"/><rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="${w}"/>`,
+  flake: (c) => `<g stroke="${c}" stroke-width="2.8" stroke-linecap="round">${[0, 60, 120].map((a) => `<path d="M0 -12 V12 M-4 -9 L0 -6 L4 -9 M-4 9 L0 6 L4 9" transform="rotate(${a})"/>`).join("")}</g>`,
+  sun: (c) => `<circle r="7" fill="${c}"/>${Array.from({ length: 8 }, (_, i) => `<rect x="-1.7" y="-14" width="3.4" height="5" rx="1.7" fill="${c}" transform="rotate(${i * 45})"/>`).join("")}`,
+  moon: (c) => `<path d="M3 -11 A11 11 0 1 0 3 11 A8.5 8.5 0 1 1 3 -11 Z" fill="${c}"/>`,
+  flag: (c) => `<path d="M-4 12 V-12" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M-4 -12 L10 -7 L-4 -2 Z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="-3" cy="13" rx="7" ry="2.4" fill="${c}"/>`,
+  golfball: (c, w) => `<circle r="7.5" fill="${c}"/><g fill="${w}"><circle cx="-2.5" cy="-2.5" r="1.1"/><circle cx="2" cy="0.5" r="1.1"/><circle cx="-1.5" cy="3.2" r="1.1"/><circle cx="3" cy="-3.5" r="1.1"/></g>`,
+  trophy: (c) => `<path d="M-8 -11 H8 V-4 Q8 4 0 4 Q-8 4 -8 -4 Z" fill="${c}"/><path d="M-8 -8 Q-13 -8 -12 -3 Q-11 1 -6 1 M8 -8 Q13 -8 12 -3 Q11 1 6 1" fill="none" stroke="${c}" stroke-width="2.4"/><rect x="-2" y="3" width="4" height="6" fill="${c}"/><rect x="-7" y="8.5" width="14" height="4.5" rx="1.5" fill="${c}"/>`,
+  pennant: (c) => `<path d="M-10 -8 H10 L0 10 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`,
+  sock: (c, w) => `<path d="M-5 -12 H6 V3 Q6 10 0 11 L-9 11 Q-13 11 -13 7 Q-13 4 -9 3 L-5 2 Z" fill="${c}"/><path d="M-5 -8 H6" stroke="${w}" stroke-width="2.2"/>`,
+  button: (c, w) => `<circle r="8.5" fill="${c}"/><g fill="${w}"><circle cx="-2.6" cy="-2.6" r="1.5"/><circle cx="2.6" cy="-2.6" r="1.5"/><circle cx="-2.6" cy="2.6" r="1.5"/><circle cx="2.6" cy="2.6" r="1.5"/></g>`,
+  shell: (c, w) => `<path d="M0 10 L-11 -2 Q-8 -11 0 -11 Q8 -11 11 -2 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M0 8 L-5 -9 M0 8 V-10 M0 8 L5 -9" stroke="${w}" stroke-width="1.6" stroke-linecap="round"/>`,
+  swirl: (c) => `<path d="M1 1 A2.5 2.5 0 1 1 3 -2 A6 6 0 1 1 -5 -6 A9.5 9.5 0 1 1 -11 5" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+  stitch: (c) => `<path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`,
+  stamp: (c, w) => `<rect x="-10" y="-12" width="20" height="24" rx="1" fill="${c}"/><g fill="${w}">${[-8, -2.7, 2.7, 8].map((y) => `<circle cx="-10" cy="${y}" r="1.6"/><circle cx="10" cy="${y}" r="1.6"/>`).join("")}</g><rect x="-5.5" y="-7.5" width="11" height="12" fill="none" stroke="${w}" stroke-width="1.6"/>`,
+  bow: (c) => `<path d="M0 0 L-12 -7 Q-14.5 0 -12 7 Z M0 0 L12 -7 Q14.5 0 12 7 Z" fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle r="3.6" fill="${c}"/><path d="M-2 2 L-6 11 M2 2 L6 11" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+  cake: (c, w) => `<rect x="-11" y="-3" width="22" height="13" rx="2" fill="${c}"/><path d="M-11 3 H11" stroke="${w}" stroke-width="1.8"/><circle cy="-8" r="3.6" fill="${c}"/>`,
+  cloud: (c) => `<path d="M-13 6 H13 A6 6 0 0 0 11 -5 A8 8 0 0 0 -4 -7 A6 6 0 0 0 -13 6 Z" fill="${c}"/>`,
+  blimp: (c, w) => `<ellipse cx="-2" cy="-2" rx="12" ry="7" fill="${c}"/><path d="M8 -2 L15 -9 L15 5 Z" fill="${c}"/><rect x="-6" y="5" width="8" height="4" rx="1.5" fill="${c}"/><path d="M-12 -2 H8" stroke="${w}" stroke-width="1.6"/>`,
+  stones: (c) => `<g fill="${c}"><ellipse cy="8" rx="11" ry="4.2"/><ellipse cy="0" rx="8" ry="3.6"/><ellipse cy="-7" rx="5.5" ry="3"/></g>`,
+  beetle: (c, w) => `<path d="M-8 0 L-13 -3 M-8 5 L-13 6 M-7 10 L-11 13 M8 0 L13 -3 M8 5 L13 6 M7 10 L11 13 M-2 -12 L-5 -16 M2 -12 L5 -16" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cy="-9" r="4.5" fill="${c}"/><ellipse cy="3" rx="8" ry="9.5" fill="${c}"/><path d="M0 -5 V12" stroke="${w}" stroke-width="1.6"/>`,
+  spade: (c) => `<path d="M0 -12 C-4 -6 -12 -2 -12 4 C-12 9 -5 10 -2 6 L-4 12 H4 L2 6 C5 10 12 9 12 4 C12 -2 4 -6 0 -12 Z" fill="${c}"/>`,
+  club: (c) => `<g fill="${c}"><circle cy="-6" r="5"/><circle cx="-6" cy="2" r="5"/><circle cx="6" cy="2" r="5"/><path d="M-1.6 0 L-4 12 H4 L1.6 0 Z"/></g>`,
+  pawn: (c) => `<g fill="${c}"><circle cy="-8" r="4.6"/><path d="M-4 -3 H4 L6 7 H-6 Z"/><rect x="-9" y="7" width="18" height="5" rx="2"/></g>`,
+  crown: (c) => `<path d="M-12 8 L-12 -6 L-6 0 L0 -10 L6 0 L12 -6 L12 8 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`,
+  hanger: (c) => `<path d="M0 -5 V-8 A3.6 3.6 0 1 1 3.6 -11.6 M0 -5 L-14 6 H14 Z" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`,
+  pool: (c, w) => `<circle r="10" fill="${c}"/><circle r="4.4" fill="${w}"/>`,
+  lantern: (c, w) => `<rect x="-3.5" y="-14" width="7" height="4" rx="1" fill="${c}"/><ellipse rx="10" ry="10.5" fill="${c}"/><rect x="-3.5" y="10" width="7" height="4" rx="1" fill="${c}"/><path d="M0 -10 V10 M-5 -9 Q-8.5 0 -5 9 M5 -9 Q8.5 0 5 9" stroke="${w}" stroke-width="1.5" fill="none"/>`,
+  tent: (c, w) => `<path d="M-13 10 L0 -11 L13 10 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M0 -11 V-16 L6 -14 Z" fill="${c}"/><path d="M-4 10 L0 2 L4 10 Z" fill="${w}"/>`,
+  tree: (c) => `<circle cy="-4" r="9" fill="${c}"/><rect x="-2" y="3" width="4" height="10" rx="1.5" fill="${c}"/>`,
+  bulb: (c, w) => `<circle cy="-2" r="7.5" fill="${c}"/><rect x="-3.5" y="4.5" width="7" height="5" rx="1.5" fill="${c}"/><circle cx="-2.5" cy="-4.5" r="1.8" fill="${w}"/>`,
+  balloon: (c, w) => `<circle cy="-4" r="10" fill="${c}"/><path d="M0 -14 Q-5 -4 0 6 M0 -14 Q5 -4 0 6" stroke="${w}" stroke-width="1.5" fill="none"/><path d="M-4 5 L-3 9 M4 5 L3 9" stroke="${c}" stroke-width="1.8"/><rect x="-4" y="9" width="8" height="5.5" rx="1.5" fill="${c}"/>`,
+  carrot: (c, w) => `<path d="M-5 -6 Q0 -9 5 -6 L1 13 Q0 14 -1 13 Z" fill="${c}"/><path d="M0 -7 Q-7 -15 -9 -12 Q-5 -9 0 -7 Z M0 -7 Q1 -16 4 -15 Q3 -10 0 -7 Z M0 -7 Q7 -13 8 -10 Q4 -8 0 -7 Z" fill="${c}"/><path d="M-3 -1 H0 M-2 5 H1" stroke="${w}" stroke-width="1.4" stroke-linecap="round"/>`,
+  dumpling: (c, w) => `<path d="M-13 6 Q-13 -9 0 -9 Q13 -9 13 6 Z" fill="${c}"/><path d="M-5 -7 Q-3 -2 -4 3 M0 -9 V2 M5 -7 Q3 -2 4 3" stroke="${w}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+  car: (c, w) => `<path d="M-13 5 V-1 Q-13 -3 -10 -3 L-6 -9 H5 L10 -3 Q13 -3 13 0 V5 Z" fill="${c}"/><circle cx="-7" cy="6" r="3.8" fill="${c}"/><circle cx="7" cy="6" r="3.8" fill="${c}"/><path d="M-4.5 -6.5 H-0.5 V-3.5 H-7 Z M1.5 -6.5 H4.5 L7 -3.5 H1.5 Z" fill="${w}"/>`,
+  pizza: (c, w) => `<path d="M0 13 L-11 -8 Q0 -14 11 -8 Z" fill="${c}"/><g fill="${w}"><circle cx="-3" cy="-5" r="2"/><circle cx="3.5" cy="-3" r="2"/><circle cx="0" cy="4" r="1.8"/></g>`,
+  engine: (c, w) => `<g fill="${c}"><rect x="-13" y="-4" width="17" height="10" rx="3"/><rect x="3" y="-10" width="10" height="16" rx="2"/><rect x="-11" y="-11" width="5" height="8" rx="1.5"/><circle cx="-8" cy="8" r="3.6"/><circle cx="0" cy="8" r="3.6"/><circle cx="8" cy="8" r="3.6"/></g><rect x="5.5" y="-7.5" width="5" height="4.5" rx="1" fill="${w}"/>`,
+  puff: (c) => `<g fill="${c}"><circle cx="-5" cy="2" r="5"/><circle cx="2" cy="-2" r="6"/><circle cx="7" cy="4" r="4"/></g>`,
+  cupcake: (c, w) => `<path d="M-8 2 H8 L6 12 H-6 Z" fill="${c}"/><path d="M-10 2 Q-10 -6 -4 -6 Q-3 -12 3 -11 Q8 -10 7 -6 Q11 -5 10 2 Z" fill="${c}"/><path d="M-8 2.5 H8 M-3 4 L-2 11 M3 4 L2 11" stroke="${w}" stroke-width="1.5"/>`,
+  four: (c) => `<g fill="${c}"><circle cx="-5" cy="-5" r="4"/><circle cx="5" cy="-5" r="4"/><circle cx="-5" cy="5" r="4"/><circle cx="5" cy="5" r="4"/></g>`,
+  imp: (c, w) => `<path d="M-11 -5 L-12 -14 L-5 -9 Z M11 -5 L12 -14 L5 -9 Z" fill="${c}"/><circle cy="1" r="11" fill="${c}"/><circle cx="-4" cy="-1" r="2" fill="${w}"/><circle cx="4" cy="-1" r="2" fill="${w}"/><path d="M-4 5 Q0 8 4 5" fill="none" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
+};
+const atS = (x, y, r, k, s) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${s}</g>`;
+// the usual sparse layout on a 132px tile (T: 132): two shapes from the game's world in turn, and a small accent between
+const lay = (a, b, acc = "dot", k = 1.15) => [[a, 32, 34, -10, k], [b, 99, 31, 10, k * .95], [a, 97, 97, 14, k * .92], [b, 34, 99, -8, k * .92], [acc, 66, 66, 0, acc === "dot" ? 1.1 : .7]];
+// THEME-TABLE-BEGIN (written by themes.py)
+const CTHEME = {
+  "snug-lunch": { w: "#f4d5c2", i: "#f2b897", m: lay("onigiri", "cherry") },   // card #e8cec0
+  "spot-of-tea": { w: "#d8e2c1", i: "#c6d89c", m: lay("cup", "leaf") },   // card #d4e0b8
+  "the-usual": { w: "#f1e0b1", i: "#f0d384", m: lay("tin", "leaf") },   // card #f2dea6
+  "hamster-tubes": { w: "#c2e2f0", i: "#98d2eb", m: lay("seed", "flower") },   // card #c0dce8
+  "little-lagoons": { w: "#bde5e0", i: "#96ded4", m: lay("lily", "bubble") },   // card #b7e1dc
+  "toy-box": { w: "#c6d8c0", i: "#aacd9d", m: lay("leaf", "flower") },   // card #c4dcbc
+  "cookie-box": { w: "#f7cfd9", i: "#f4a4b8", m: lay("cookie", "heart") },   // card #f1c5d0
+  "circuit-trace": { w: "#cce6d4", i: "#a8dcb8", m: lay("chip", "pad") },   // card #bce1c7
+  "fish-tanks": { w: "#bfe1ee", i: "#95d3e9", m: lay("fish", "bubble") },   // card #c0dde8
+  "hive-five": { w: "#f7e3a8", i: "#efd087", T: 150, m: [["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]] },   // card #f7e3a1
+  "teacup-cryptics": { w: "#f5d1de", i: "#f1a7c2", m: lay("cup", "tile") },   // card #f0c7d6
+  "sweet-sleuth": { w: "#edd6c5", i: "#e7bd9d", m: lay("bonbon", "star") },   // card #e8ceba
+  "little-constellations": { w: "#625e9e", i: "#6f6aaa", g: "#8781bd", T: 140, m: [["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]] },   // card #d8c8ea  DARK
+  "sparkle-swap": { w: "#cdd6f3", i: "#a4b5ef", m: lay("gem", "spark") },   // card #c2cbeb
+  "yarn-paws": { w: "#f2cfe3", i: "#eda6cf", m: lay("yarn", "paw") },   // card #ecc6dc
+  "plain-crossword": { w: "#f0dfc2", i: "#ebcd98", m: lay("pencil", "tile") },   // card #edd7b1
+  "snowfall-stars": { w: "#cde0f3", i: "#a4c9ef", m: lay("flake", "star") },   // card #c0d4e8
+  "noon-and-moon": { w: "#f8ebab", i: "#f9e47b", m: lay("sun", "moon") },   // card #f7e9a1
+  "teeny-golf": { w: "#c8e4be", i: "#aadd98", m: lay("flag", "golfball") },   // card #c2e0b8
+  "racer": { w: "#f6d4cb", i: "#f3b0a0", m: lay("trophy", "pennant") },   // card #f0cbc2
+  "bonk-a-clown": { w: "#bee4e1", i: "#98ddd6", m: lay("star", "marble") },   // card #b7e1dd
+  "sock-drawer": { w: "#e6d2ef", i: "#d5abe7", m: lay("sock", "button") },   // card #e0c8ea
+  "double-bubble": { w: "#bbe1ed", i: "#91d4e8", m: lay("shell", "bubble") },   // card #c0dee8
+  "sunny-stacks": { w: "#c7e6d2", i: "#a2ddb7", m: lay("sun", "tile") },   // card #bbe2c9
+  "mole-pop": { w: "#c9e1ab", i: "#b4d391", m: lay("clover", "sprout", "flower") },   // card #cae3b5
+  "fours-company": { w: "#ddd1f0", i: "#c3aae9", m: lay("four", "heart") },   // card #d5c8ea
+  "galaxies": { w: "#f4d1cd", i: "#f0aba3", m: lay("imp", "swirl") },   // card #efc7c3
+  "patchwork-sums": { w: "#f0e1c1", i: "#edd097", m: lay("button", "stitch") },   // card #efd9af
+  "little-pinball": { w: "#c3ddef", i: "#99caea", m: lay("star", "marble") },   // card #c0d8e8
+  "parcel-post": { w: "#edd6bf", i: "#e8bf96", m: lay("stamp", "bow") },   // card #ead1b8
+  "cake-stacks": { w: "#f5d0d9", i: "#f2a6b8", m: lay("cake", "cherry") },   // card #f1c6d0
+  "masyu": { w: "#ced5f3", i: "#a5b4ee", m: lay("cloud", "blimp") },   // card #c5cded
+  "stuffy-sort": { w: "#3e6280", i: "#4d7a9f" },   // card #bbd6e7  DARK
+  "balance": { w: "#c1e6e5", i: "#9cdedc", m: lay("stones", "shell") },   // card #b7e1e0
+  "beetle-match": { w: "#cee6c1", i: "#b2de9c", m: lay("beetle", "leaf") },   // card #c5e0b8
+  "hoodoo-digs": { w: "#d4ecf1", i: "#bde2e9" },   // card #bbdee7
+  "picross": { w: "#f2e4cf", i: "#ebd6b7" },   // card #eed7b5
+  "slitherlink": { w: "#c6e7db", i: "#a1dec7", m: lay("engine", "puff") },   // card #b8e0d1
+  "sunny-slice": { w: "#f6cec6", i: "#f4a99a", m: lay("pizza", "leaf") },   // card #f0c5bc
+  "crossroads": { w: "#cfe6c1", i: "#b4de9c", m: lay("car", "tree") },   // card #c7e0b8
+  "roly-poly-lanes": { w: "#3a4a98", i: "#475ab9", own: {"#2c3d96": "#3a4a98", "#f0745c": "#a87f97", "#f9aebd": "#9c93c4", "#ffd166": "#b3a981", "#8fd0f2": "#7f9bcb", "#9fe0b8": "#7fa7a8"} },   // card #b8cdea  DARK
+  "spider-solitaire": { w: "#ddd2ee", i: "#c2ade6", m: lay("spade", "heart", "club") },   // card #d4c9e9
+  "chess-pals": { w: "#d1e5c2", i: "#b8dd9d", m: lay("pawn", "crown") },   // card #c9e0b8
+  "dress-up": { w: "#f3e0c4", i: "#f0cd99", m: lay("hanger", "bow") },   // card #eed7b4
+  "billiards": { w: "#c5e2d4", i: "#a1d9bd", m: lay("pool", "star") },   // card #badecc
+  "lantern-festival": { w: "#f6d3ca", i: "#f4b09f", m: lay("lantern", "spark") },   // card #f0cbc1
+  "big-top-meadow": { w: "#f7eab6", i: "#f7e187", m: lay("tent", "tree") },   // card #f6e5a2
+  "tile-garden": { w: "#d3e7c6", i: "#b9dea1", m: lay("flower", "leaf") },   // card #c8e0b8
+  "carousel": { w: "#c9e1f2", i: "#a0ccee", m: lay("star", "bulb") },   // card #c0d6e8
+  "balloon-heights": { w: "#c9e8d7", i: "#a4dfbe", m: lay("balloon", "swirl") },   // card #bbe2cc
+  "carrot-patch": { w: "#cae5bd", i: "#aede96", m: lay("carrot", "clover") },   // card #c5e1b7
+  "kakuro": { w: "#dfe5bd", i: "#d2de96", m: lay("dumpling", "leaf") },   // card #dce4b4
+  "double-bubble-frosting": { w: "#f5d0de", i: "#f2a6c2", m: lay("cupcake", "heart") },   // card #f1c6d6
+};
+// THEME-TABLE-END
+// the soft wall (before the cover system): the page's colour lightened, with white polka dots (as Cookie Box)
 function wall(c, dots = "rgba(255,255,255,.55)") {
+  if (CTHEME[C]) { window.WALL = CTHEME[C].w; document.body.style.background = CTHEME[C].w; return; }   // the cover system (above)
   window.WALL = c;
   document.body.style.background = c;
   document.body.style.backgroundImage = `radial-gradient(${dots} 3px, transparent 3.6px)`;
@@ -147,14 +284,16 @@ const art = (svgStr, x, y, w, h, extra = "") => add(`<div class="art" style="lef
 // the shelf every friend stands on (Jaime, 2026-12-21: as Teacup Cryptics, so nobody floats): the wall colour a shade
 // deeper, with soft white stripes like a tablecloth. Drawn before the board, so the board sits in front of it.
 const shade = (hex, k = 0.9) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
-const shelf = (y = 440, fill) => band(y, fill || shade(window.WALL || "#f1e6f8"), `<g stroke="#ffffff" stroke-width="5" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<path d="M${-400 + i * 40} ${y} V490"/>`).join("")}</g>`);
+// The cover system (2026-12-28): one flat wooden shelf for every cover, as the tile.html games (#e4c39a, the outline on top)
+const WOOD = "#e4c39a";
+const shelf = (y = 440) => band(y, WOOD);
 const band = (y, fill, extra = "") => svg(`<rect x="-400" y="${y}" width="1280" height="${480 - y + 10}" fill="${fill}"/><path d="M-400 ${y} H880" ${S}/>${extra}`);
 
 if (C === "teacup-cryptics") {
   await load(CODE + "cryptic-crosswords/js/art.js");
   wall("#ffe3cc");
   board("teacup-cryptics", 156, 22, 304, 2);   // a nearly finished 9x9 (Jaime: never an empty board)
-  band(440, "#ffd3dd", `<g stroke="#ffffff" stroke-width="5" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<path d="M${-400 + i * 40} 440 V490"/>`).join("")}</g>`);
+  shelf();
   // the matching teacups (from the game), and Rosie sitting nicely beside them
   const cups = FRIENDS ? [[236, 381, 64], [312, 381, 64]] : [[176, 381, 64], [252, 381, 64]];   // native size: the same scale as Rosie, so every line weight matches
   for (const [x, y, w] of cups) art(`<svg viewBox="-30 -30 60 60">${ART.cupInner(true)}</svg>`, x, y, w, w);
@@ -182,7 +321,7 @@ if (C === "slitherlink-v1") {   // the first cover, with a train drawn just for 
 if (C === "slitherlink") {   // the game's own wooden toy engine (round 3), big, with Baba in the cab (Jaime, 2026-12-21)
   wall("#c9ecdf");
   board("slitherlink", 150, 8, 316, 2);
-  band(452, "#e9f7ef", `<g>${Array.from({ length: 34 }, (_, i) => `<rect x="${-400 + i * 40}" y="452" width="14" height="22" fill="#b98b62" ${S} stroke-width="2.5"/>`).join("")}</g><path d="M-400 458 H880 M-400 468 H880" stroke="${O}" stroke-width="3"/>`);
+  band(452, WOOD, `<g>${Array.from({ length: 34 }, (_, i) => `<rect x="${-400 + i * 40}" y="452" width="14" height="22" fill="#b98b62" ${S} stroke-width="2.5"/>`).join("")}</g><path d="M-400 458 H880 M-400 468 H880" stroke="${O}" stroke-width="3"/>`);   // the track laid on the wooden shelf
   delete window.MASCOTS; await load(CODE + "slitherlink/js/mascot-kit.js"); await load(CODE + "slitherlink/js/art.js");
   const K = +(Q.get("k") || 8.4);
   // Baba himself grows to the house size (Jaime, 2026-12-23): his drawing scales about the bottom-middle of the cab
@@ -414,7 +553,7 @@ if (C === "hoodoo-digs") {
       <g fill="none" stroke="${P.cliffD}" stroke-width="2.5" stroke-linecap="round"><path d="M40 392 l8 10 l-3 9"/><path d="M196 330 l6 8"/></g></g>
     <path d="${ridge}" fill="none" ${S}/>
     ${cluster(+(Q.get("hx1") || 54), 318, +(Q.get("hh1") || 180), 28, false)}${cluster(+(Q.get("hx2") || 450), 300, +(Q.get("hh2") || 220), 30, true)}`);
-  band(440, "#f5dfb6", `<path d="M-400 462 C-100 456 200 468 880 460 V490 H-400 Z" fill="#e5bd93"/>
+  band(440, WOOD, `<path d="M-400 462 C-100 456 200 468 880 460 V490 H-400 Z" fill="#dbb88d"/>
     <g fill="#e2c597" ${S} stroke-width="2.5"><ellipse cx="214" cy="452" rx="9" ry="5"/><ellipse cx="300" cy="458" rx="6" ry="4"/><ellipse cx="420" cy="450" rx="11" ry="6"/></g>`);
   board("hoodoo-digs", 128, 24, 330, 2);
 }
@@ -425,7 +564,7 @@ if (C === "hive-five") {
   await load(CODE + "hive-five/js/art.js");
   wall("#fde3a7");
   board("hive-five", 150, 24, 300, 2);
-  band(440, "#f6cf7e");
+  shelf();
   if (FRIENDS) art(HIVE_ART.beeSvg({ pose: "stand" }), 4, 238, 165, 214.5);
 }
 // HIVE-FIVE-END
@@ -442,7 +581,10 @@ const FR2 = {   // closet units [width, height] of boards/fr2-<id>.png
 };
 if (C === "stuffy-sort" || C === "snug-lunch") document.querySelectorAll("img.board").forEach((e) => e.classList.add("shaped"));
 if (C === "stuffy-sort") { document.body.style.backgroundImage = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M48.0,32.0 L53.1,43.0 L65.1,44.4 L56.2,52.7 L58.6,64.6 L48.0,58.6 L37.4,64.6 L39.8,52.7 L30.9,44.4 L42.9,43.0Z' stroke='%23f5d98a' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M143.4,127.4 L144.8,136.1 L153.0,139.3 L145.2,143.4 L144.7,152.1 L138.4,146.0 L129.9,148.2 L133.8,140.3 L129.1,132.9 L137.8,134.2Z' stroke='%23f5d98a' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M150.5,32.1 A18,18 0 1 0 150.5,63.9 A15.5,15.5 0 0 1 150.5,32.1Z' stroke='%23fff3d6' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M52.1,134.5 A13,13 0 1 0 52.1,157.5 A11.2,11.2 0 0 1 52.1,134.5Z' stroke='%23fff3d6' stroke-width='2.4' stroke-dasharray='4.5 3.2'/%3E%3Cpath d='M92,16 L100,24 M100,16 L92,24' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M96,96 L104,104 M104,96 L96,104' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M16,94 L24,102 M24,94 L16,102' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M172,94 L180,102 M180,94 L172,102' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M96,172 L104,180 M104,172 L96,180' stroke='%23c6cdea' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E")`; document.body.style.backgroundSize = "190px 190px"; }
-if (C === "roly-poly-lanes") { document.body.style.backgroundImage = 'url("boards/rpl-carpet.svg")'; document.body.style.backgroundSize = "240px 240px"; }
+if (C === "roly-poly-lanes") {   // its own party carpet, lifted and with the confetti softened (THEME own: colour swaps)
+  const sv = Object.entries(CTHEME[C].own || {}).reduce((t, [a, b]) => t.split(a).join(b), await (await fetch("boards/rpl-carpet.svg")).text());
+  document.body.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(sv)}")`; document.body.style.backgroundSize = "240px 240px";
+}
 if (Q.get("bp") !== "0") {
   const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : C === "little-pinball" ? 318 : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
   const b = document.querySelector("img.board");
@@ -512,6 +654,20 @@ if (Q.get("bp") !== "0") {
     d.style.top = (+(Q.get("fb") || 452) - (bb.y + bb.height + 40) * k) + "px";
   }
   scene.querySelectorAll("img.fr, .clip, .art").forEach((e) => { if (!e.style.zIndex) e.style.zIndex = 3; });
+}
+// THE WALL MOTIF (the cover system): tiled over the whole wall, but a shape that would touch the board (with a 10px gap)
+// or reach the shelf is left out, so the motif never runs into the board's edge
+if (CTHEME[C] && CTHEME[C].m) {
+  const t = CTHEME[C], T = t.T || 132, b = document.querySelector("img.board"), r = b && b.getBoundingClientRect(), PAD = 10;
+  const W = Math.max(innerWidth, 480), shelfY = (document.querySelector("svg.layer path[d^='M-400 4']") || { getBoundingClientRect: () => ({ top: 440 }) }).getBoundingClientRect().top;
+  let g = "";
+  for (let ty = 0; ty < 480; ty += T) for (let tx = 0; tx < W; tx += T) for (const [s, x, y, rot = 0, k = 1, cc] of t.m) {
+    const X = tx + x, Y = ty + y, R = 16 * k;
+    if (Y + R > Math.min(440, shelfY) - 6) continue;
+    if (r && X + R > r.left - PAD && X - R < r.right + PAD && Y + R > r.top - PAD && Y - R < r.bottom + PAD) continue;
+    g += atS(X, Y, rot, k, SH[s](cc ? t[cc] : t.i, t.w));
+  }
+  document.body.insertAdjacentHTML("afterbegin", `<svg id="motif" style="position:fixed;left:0;top:0;width:${W}px;height:480px" viewBox="0 0 ${W} 480">${g}</svg>`);
 }
 document.title = "ready";
 })();
