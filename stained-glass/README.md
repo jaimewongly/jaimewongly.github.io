@@ -1,0 +1,29 @@
+# Stained Glass
+
+A light-and-colour puzzle for the Cozy Arcade. Sunlight shines into a garden-conservatory window. Tap the mirrors to
+turn them, send the light through coloured panes, and light every lantern with light of its own colour.
+
+- **Mirrors** turn the light a quarter turn. A tap swaps "/" and "\". They are the only pieces that move.
+- **Prisms** split clear sunlight: red turns left, yellow goes straight on, blue turns right. Coloured light passes through.
+- **Panes** add their colour: red + blue = purple, red + yellow = orange, yellow + blue = green (all three = brown).
+- **Lanterns** stop the light and light only in their own colour. Each colour also has a shape (heart, star, drop,
+  moon, flower, leaf) for colour-blind players.
+
+Endless only (the house rule for generated puzzles): three sizes (5×6, 6×7, 7×8) and three difficulties, no levels and
+no daily. Every puzzle is built backward from its answer and checked by a solver: exactly one mirror setting lights
+every lantern. Every finished window keeps its own design (colours, glass shapes, frame paint, transom motif) in the
+**Window gallery**.
+
+## Files
+
+- `js/glass.js` the engine: light simulation, the solver, the generator and the finished-window design (no drawing)
+- `js/art.js` every drawing, as SVG strings (the sun is Noon & Moon's)
+- `js/app.js` the board, taps, timer, saves (`stained-glass-v1`), hints, the win show and the gallery
+- `js/sound.js`, `js/winsound.js` sounds on Little Constellations' volume chain; the win's chimes follow the show
+- `js/worker.js` makes puzzles off the main thread
+- `tools/check.html` proves puzzles by brute force: open `tools/check.html?n=200` (200 per difficulty)
+
+## Test hooks
+
+`?demo=mid`, `?demo=win`, `?demo=solved`, `?demo=gallery` (add `&size=large&diff=hard&seed=5`) open test pages that
+never save. In the console: `__glass.solveIt()` plays the win, `__glass.solveIt(true)` jumps to the finished window.

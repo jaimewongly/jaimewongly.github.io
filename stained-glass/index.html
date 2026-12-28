@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7e7cf">
+  <title>Stained Glass</title>
+  <meta name="description" content="Stained Glass: turn the mirrors to send sunlight through coloured glass, mix the colours, and light every lantern in a garden-conservatory window.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Stained Glass">
+  <meta property="og:description" content="Turn the mirrors, mix the light, and light every lantern. Every window you finish is yours to keep.">
+  <meta property="og:url" content="https://jaimewongly.github.io/stained-glass/">
+  <meta property="og:image" content="https://jaimewongly.github.io/stained-glass/og-image.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Stained Glass">
+  <meta name="twitter:description" content="Turn the mirrors, mix the light, and light every lantern. Every window you finish is yours to keep.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/stained-glass/og-image.jpg?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <style>
+    /* Stained Glass: a deep teal title on the cream plate; a little lantern swings on the plate's corner */
+    .hf { --hf-title: #2f7f86; --hf-shadow: #e3cdb4; --hf-tag: #8a7463; }
+    .hf .hf-orn { left: -20px; top: -22px; width: 34px; height: 44px; }
+    .hf-plate { overflow: visible; }
+    .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='8' fill='%23fffdf8' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='8' y='8' width='12' height='12' fill='%23e8694f' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='20' y='8' width='12' height='12' fill='%23f6d36b' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='8' y='20' width='12' height='12' fill='%238fc8ee' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='20' y='20' width='12' height='12' fill='%23b9a3e3' stroke='%237a4e32' stroke-width='1.6'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg class="page-wall" id="page-wall" aria-hidden="true"></svg>
+  <div id="app">
+    <section id="play-screen" class="screen">
+      <header class="top">
+        <div class="hf">
+          <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
+          <h1 class="hf-plate"><span class="hf-name">Stained Glass</span><span class="hf-tag">a light and colour puzzle</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
+          <div class="hf-side hf-r"><button class="icon-btn sound-btn hf-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          </button></div>
+        </div>
+        <div class="pickers">
+          <div class="seg" id="size-seg" role="radiogroup" aria-label="Window size">
+            <button data-size="small" role="radio">5×6</button>
+            <button data-size="medium" role="radio">6×7</button>
+            <button data-size="large" role="radio">7×8</button>
+          </div>
+          <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
+            <button data-diff="easy" role="radio">Easy</button>
+            <button data-diff="medium" role="radio">Medium</button>
+            <button data-diff="hard" role="radio">Hard</button>
+          </div>
+        </div>
+        <div class="status">
+          <span id="timer" class="timer" aria-label="Time">0:00</span>
+          <span id="best" class="best"></span>
+          <span id="tally" class="tally"></span>
+        </div>
+      </header>
+
+      <main id="board-wrap">
+        <svg id="board" role="img" aria-label="The window"></svg>
+        <div id="loading" class="loading" hidden>Cutting new glass…</div>
+      </main>
+      <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
+      <div class="key" id="key" aria-label="How colours mix"></div>
+
+      <nav class="tools">
+        <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+        <button class="tool" id="restart-btn">Restart</button>
+        <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+        <button class="tool" id="gallery-btn">Gallery</button>
+        <button class="tool primary" id="new-btn">New window</button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- ============ pop-ups ============ -->
+  <div class="modal" id="win-modal" hidden>
+    <div class="card win-card" role="dialog" aria-labelledby="win-title">
+      <div class="win-thumb" id="win-thumb"></div>
+      <h2 id="win-title">Window finished!</h2>
+      <p id="win-name" class="win-name"></p>
+      <p id="win-time"></p>
+      <p id="win-best" class="muted"></p>
+      <p class="muted small">Added to your Window gallery.</p>
+      <div class="card-btns">
+        <button class="tool" id="admire-btn">Admire it</button>
+        <button class="tool primary" id="win-new-btn">New window</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="card" role="dialog" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <div class="card-btns">
+        <button class="tool" id="confirm-no">Keep playing</button>
+        <button class="tool primary" id="confirm-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="how-modal" hidden>
+    <div class="card how" role="dialog" aria-labelledby="how-title">
+      <h2 id="how-title">How to play</h2>
+      <p class="how-intro">Sunlight shines into a garden window. <b>Light every lantern</b> with light of its own colour. Every window has exactly one answer, and you never need to guess.</p>
+      <div class="how-pic" id="how-pic"></div>
+      <ul>
+        <li><b>Tap a mirror</b> to turn it. Mirrors bounce the light a quarter turn. They are the only pieces that move.</li>
+        <li>Sunlight starts <b>clear</b>. A <b>prism</b> splits clear light: <b>red</b> turns left, <b>yellow</b> goes straight on, <b>blue</b> turns right. Coloured light goes straight through a prism.</li>
+        <li>A coloured <b>pane</b> adds its colour to light passing through.</li>
+        <li>A <b>lantern</b> stops the light, and lights only when its own colour reaches it. Each colour has a shape too.</li>
+        <li>Beams cross each other without mixing.</li>
+      </ul>
+      <h3>How colours mix</h3>
+      <div class="palette" id="palette"></div>
+      <p class="muted small">All three colours together make brown, and no lantern wants brown.</p>
+      <h3>Help</h3>
+      <ul>
+        <li>Tap a lantern, pane or prism to see what it does.</li>
+        <li><b>Hint</b> turns one mirror the right way.</li>
+        <li>Every window you finish keeps its own design in the <b>Gallery</b>.</li>
+      </ul>
+      <div class="card-btns"><button class="tool primary" id="how-close">Got it</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="gallery-modal" hidden>
+    <div class="card gallery" role="dialog" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Window gallery</h2>
+      <p class="muted small" id="gallery-sub"></p>
+      <div class="gallery-view" id="gallery-view" hidden></div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+      <div class="card-btns"><button class="tool primary" id="gallery-close">Close</button></div>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261227care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="js/glass.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="../house/js/winfx.js?v=20261224"></script>
+  <script src="js/winsound.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

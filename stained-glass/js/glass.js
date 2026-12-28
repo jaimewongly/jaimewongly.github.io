@@ -1,0 +1,328 @@
+/* Stained Glass: the puzzle engine (no drawing). Loaded by the page, by the worker and by tools/check.html.
+ *
+ * A window is a grid of glass cells. Sunlight comes in from a sun at the left or right edge, clear.
+ *   mirror  (M)  turns the light a quarter turn; the player taps it to swap "/" and "\" (the only moving piece)
+ *   prism   (P)  splits CLEAR light three ways: red turns left, yellow goes straight on, blue turns right.
+ *                Coloured light passes through a prism unchanged.
+ *   pane    (G)  a fixed coloured pane: light passing through picks up its colour (red, yellow or blue)
+ *   lantern (L)  stops the light; it lights when light of exactly its colour reaches it
+ * Colours are mixed like paint: red + blue = purple, red + yellow = orange, yellow + blue = green, and all three
+ * make a muddy brown that no lantern wants. Light beams cross each other without mixing.
+ *
+ * Every puzzle is built backward from its answer (a random setting of every mirror, with lanterns put where
+ * that light ends) and then checked by the solver: only puzzles with exactly ONE mirror setting that lights
+ * every lantern are kept.
+ */
+(function (root) {
+  "use strict";
+  // colour bits
+  const RED = 1, YEL = 2, BLU = 4, BROWN = 7;
+  const NAMES = { 0: "clear", 1: "red", 2: "yellow", 4: "blue", 5: "purple", 3: "orange", 6: "green", 7: "brown" };
+  const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];   // E S W N (y grows downward)
+
+  function rng(seed) {
+    let s = seed >>> 0;
+    return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const pick = (R, a) => a[Math.floor(R() * a.length)];
+  const between = (R, lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+  function shuffle(R, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  const SIZES = { small: { w: 5, h: 6 }, medium: { w: 6, h: 7 }, large: { w: 7, h: 8 } };
+  // mirrors: how many turning mirrors are kept (after unused ones are cleared away); lanterns; panes; suns
+  const DIFFS = {
+    easy:   { suns: [1, 1], prisms: 1, mirrors: [4, 6], keepMin: 3, lanterns: [2, 3], panes: [2, 3], mixes: 1 },
+    medium: { suns: [1, 1], prisms: 1, mirrors: [8, 11], keepMin: 5, lanterns: [3, 3], panes: [3, 4], mixes: 1 },
+    hard:   { suns: [2, 2], prisms: 2, mirrors: [12, 16], keepMin: 7, lanterns: [4, 5], panes: [4, 6], mixes: 2 },
+  };
+  const SIZE_SCALE = { small: 0.8, medium: 1, large: 1.2 };
+
+  // ---------- cells ----------
+  // A puzzle: { w, h, suns: [{ side: "L"|"R", r }], cells: ["." | "M" | "P" | "G1".."G4" | "L1".."L6"], mirrors: [cell index],
+  //             goal: [0|1 per mirror], start: [0|1 per mirror], seed, size, diff }
+  // Mirror state 0 = "/", 1 = "\".
+  const kind = (c) => c[0];
+  const colourOf = (c) => +c.slice(1) || 0;
+
+  // ---------- light ----------
+  // simulate(p, states): follows every beam. states[i] is mirror i's state (-1 = not decided, for the solver).
+  // Returns { pieces: [{ col, pts: [[x, y]...] }], lit: Set of lantern cell indexes, got: Map lantern -> Set of colours
+  //           that reached it, hit: Set of mirror numbers touched, need: first undecided mirror hit (or -1),
+  //           passed: Map cell index -> colour bits of light that crossed it (for the finished window) }
+  // Points are in cell units: the centre of cell (x, y) is (x + 0.5, y + 0.5).
+  const MNO = new WeakMap();   // puzzle -> (cell index -> mirror number), worked out once per puzzle
+  function simulate(p, states, stopAtUnknown) {
+    const { w, h, cells } = p;
+    let mirrorNo = MNO.get(p);
+    if (!mirrorNo || mirrorNo.size !== p.mirrors.length) { mirrorNo = new Map(); p.mirrors.forEach((ci, i) => mirrorNo.set(ci, i)); MNO.set(p, mirrorNo); }
+    const pieces = [], lit = new Set(), got = new Map(), hit = new Set(), passed = new Map(), split = new Set();
+    const queue = [];
+    for (const s of p.suns) {
+      if (s.side === "L") queue.push({ x: -1, y: s.r, d: 0, col: 0, from: [-0.62, s.r + 0.5] });
+      else queue.push({ x: w, y: s.r, d: 2, col: 0, from: [w + 0.62, s.r + 0.5] });
+    }
+    const seen = new Set();
+    let need = -1, guard = 0;
+    while (queue.length) {
+      const b = queue.shift();
+      let { x, y, d, col } = b;
+      let piece = { col, pts: [b.from] };
+      pieces.push(piece);
+      for (;;) {
+        if (++guard > 20000) break;
+        x += DIRS[d][0]; y += DIRS[d][1];
+        if (x < 0 || y < 0 || x >= w || y >= h) {   // out through the frame
+          piece.pts.push([x + 0.5 - DIRS[d][0] * 0.38, y + 0.5 - DIRS[d][1] * 0.38]);
+          break;
+        }
+        const ci = y * w + x, cell = cells[ci], k = kind(cell), cx = x + 0.5, cy = y + 0.5;
+        const key = ci * 32 + d * 8 + col;
+        if (seen.has(key)) { piece.pts.push([cx, cy]); break; }   // a loop (can't happen from outside, but be safe)
+        seen.add(key);
+        if (!passed.has(ci)) passed.set(ci, col || 8);
+        if (k === "M") {
+          const mi = mirrorNo.get(ci), st = states[mi];
+          if (st < 0 || st === undefined) { if (stopAtUnknown) { need = mi; return { need }; } }
+          hit.add(mi);
+          piece.pts.push([cx, cy]);
+          // "/" : E->N, N->E, W->S, S->W ;  "\" : E->S, S->E, W->N, N->W
+          d = st === 0 ? [3, 2, 1, 0][d] : [1, 0, 3, 2][d];
+        } else if (k === "P" && col === 0) {
+          piece.pts.push([cx, cy]); split.add(ci);
+          queue.push({ x, y, d: (d + 3) % 4, col: RED, from: [cx, cy] });
+          queue.push({ x, y, d, col: YEL, from: [cx, cy] });
+          queue.push({ x, y, d: (d + 1) % 4, col: BLU, from: [cx, cy] });
+          break;
+        } else if (k === "G") {
+          const nc = col | colourOf(cell);
+          if (nc !== col) {
+            piece.pts.push([cx, cy]);
+            col = nc; piece = { col, pts: [[cx, cy]] }; pieces.push(piece);
+          }
+        } else if (k === "L") {
+          piece.pts.push([cx, cy]);
+          if (!got.has(ci)) got.set(ci, new Set());
+          got.get(ci).add(col);
+          if (col === colourOf(cell)) lit.add(ci);
+          break;
+        }
+      }
+    }
+    return { pieces, lit, got, hit, need, passed, split };
+  }
+
+  function lanterns(p) { const out = []; p.cells.forEach((c, i) => { if (kind(c) === "L") out.push(i); }); return out; }
+  function solved(p, states) { const r = simulate(p, states); return lanterns(p).every((i) => r.lit.has(i)); }
+
+  // How many mirror settings light every lantern (stops counting at `limit`). Branches only on mirrors the
+  // light actually reaches, so it is quick; a mirror the light never touches would double the count.
+  function countSolutions(p, limit = 2) {
+    const L = lanterns(p), assign = p.mirrors.map(() => -1);
+    let found = 0, first = null;
+    (function go() {
+      if (found >= limit) return;
+      const r = simulate(p, assign, true);
+      if (r.need >= 0) {
+        for (const v of [0, 1]) { assign[r.need] = v; go(); if (found >= limit) break; }
+        assign[r.need] = -1;
+        return;
+      }
+      if (!L.every((i) => r.lit.has(i))) return;
+      const free = assign.filter((v) => v < 0).length;
+      if (!first) first = assign.slice();
+      found += free ? limit : 1;
+    })();
+    return { count: Math.min(found, limit), first };
+  }
+
+  // ---------- making a puzzle ----------
+  function generate(sizeKey, diff, seed) {
+    const S = SIZES[sizeKey] || SIZES.medium, D = DIFFS[diff] || DIFFS.easy, sc = SIZE_SCALE[sizeKey] || 1;
+    const R = rng(seed);
+    const { w, h } = S;
+    let tries = 0;
+    for (;;) {
+      tries++;
+      const relax = tries > 40000;   // never hang: after many tries, accept a little less
+      const p = attempt(R, w, h, D, sc, relax);
+      if (p) { p.seed = seed; p.size = sizeKey; p.diff = diff; p.tries = tries; return p; }
+      if (tries > 120000) throw new Error("no puzzle");
+    }
+  }
+
+  function attempt(R, w, h, D, sc, relax) {
+    const cells = new Array(w * h).fill(".");
+    const nSuns = between(R, D.suns[0], D.suns[1]);
+    const suns = [];
+    const rows = shuffle(R, [...Array(h).keys()]);
+    const firstSide = R() < 0.5 ? "L" : "R";
+    for (let i = 0; i < nSuns; i++) suns.push({ side: i === 0 ? firstSide : (firstSide === "L" ? "R" : "L"), r: rows[i] });
+    const free = () => { const f = []; cells.forEach((c, i) => { if (c === ".") f.push(i); }); return f; };
+    const put = (t) => { const f = free(); if (!f.length) return -1; const i = pick(R, f); cells[i] = t; return i; };
+
+    // a prism on each sun's row, a little way in, so the clear light usually meets it after a mirror or two
+    for (let i = 0; i < Math.min(D.prisms, nSuns); i++) {
+      const s = suns[i];
+      // the prism sits somewhere the sun's light can reach: on its row, or a turn away (a mirror will be placed)
+      if (R() < 0.55) {
+        const x = s.side === "L" ? between(R, 1, w - 2) : between(R, 1, w - 2);
+        if (cells[s.r * w + x] === ".") cells[s.r * w + x] = "P";
+      } else {
+        const mx = s.side === "L" ? between(R, 0, Math.floor(w / 2)) : between(R, Math.ceil(w / 2) - 1, w - 1);
+        const up = R() < 0.5;
+        const py = up ? between(R, 0, s.r - 1) : between(R, s.r + 1, h - 1);
+        if (py >= 0 && py < h && cells[s.r * w + mx] === "." && cells[py * w + mx] === ".") {
+          cells[s.r * w + mx] = "M"; cells[py * w + mx] = "P";
+        }
+      }
+    }
+    const nM = Math.round(between(R, D.mirrors[0], D.mirrors[1]) * sc);
+    while (cells.filter((c) => c === "M").length < nM) if (put("M") < 0) break;
+    const nG = between(R, D.panes[0], D.panes[1]) + (sc > 1 ? 1 : 0);
+    for (let i = 0; i < nG; i++) put("G" + pick(R, [RED, YEL, BLU]));
+
+    const p = { w, h, suns, cells, mirrors: [], goal: [] };
+    const reindex = () => { p.mirrors = []; cells.forEach((c, i) => { if (c === "M") p.mirrors.push(i); }); MNO.delete(p); };
+    reindex();
+    let goal = p.mirrors.map(() => (R() < 0.5 ? 0 : 1));
+    const goalMap = new Map(p.mirrors.map((ci, i) => [ci, goal[i]]));
+
+    // the light with the answer set, before any lanterns
+    let r = simulate(p, goal);
+    // the prisms must split sunlight (that's where the colours come from)
+    if (r.split.size < Math.min(D.prisms, nSuns) - (relax ? 1 : 0) || r.split.size < 1) return null;
+
+    // lanterns: one at the far end of the beams, in the colour that arrives there
+    const ends = [];
+    r.pieces.forEach((pc) => {
+      const last = pc.pts[pc.pts.length - 1];
+      if (pc.col === 0 || pc.col === BROWN) return;
+      // the cells this piece crosses, in order (skip its first cell)
+      const path = [];
+      for (let i = 1; i < pc.pts.length; i++) {
+        const [ax, ay] = pc.pts[i - 1], [bx, by] = pc.pts[i];
+        const n = Math.round(Math.abs(bx - ax) + Math.abs(by - ay));
+        const sx = Math.sign(bx - ax), sy = Math.sign(by - ay);
+        for (let k = 1; k <= n; k++) {
+          const cx = Math.floor(ax + sx * k), cy = Math.floor(ay + sy * k);
+          if (cx >= 0 && cy >= 0 && cx < w && cy < h) path.push(cy * w + cx);
+        }
+      }
+      const empties = path.filter((ci) => cells[ci] === ".");
+      if (empties.length) ends.push({ col: pc.col, cands: empties });
+    });
+    shuffle(R, ends);
+    const wantL = between(R, D.lanterns[0], D.lanterns[1]);
+    // colour mixes first (they make the puzzle about colour), then the rest
+    ends.sort((a, b) => (popc(b.col) - popc(a.col)));
+    const used = new Set();
+    let placed = 0, mixes = 0;
+    for (const e of ends) {
+      if (placed >= wantL) break;
+      const late = e.cands.slice(Math.floor(e.cands.length / 3)).filter((ci) => !used.has(ci));
+      if (!late.length) continue;
+      const ci = pick(R, late);
+      cells[ci] = "L" + e.col; used.add(ci); placed++;
+      if (popc(e.col) === 2) mixes++;
+    }
+    if (placed < D.lanterns[0] - (relax ? 1 : 0) || placed < 2) return null;
+    if (mixes < D.mixes - (relax ? 1 : 0)) return null;
+
+    // the light again, with lanterns in: all must light. Clear away mirrors the light never touches.
+    r = simulate(p, goal);
+    const L = lanterns(p);
+    if (!L.every((i) => r.lit.has(i))) return null;
+    p.mirrors.forEach((ci, i) => { if (!r.hit.has(i)) cells[ci] = "."; });
+    reindex();
+    goal = p.mirrors.map((ci) => goalMap.get(ci));
+    if (p.mirrors.length < D.keepMin - (relax ? 2 : 0) || p.mirrors.length < 2) return null;
+    if (!solved(p, goal)) return null;
+    // exactly one answer
+    const sol = countSolutions(p, 2);
+    if (sol.count !== 1) return null;
+    p.goal = goal;
+    // a scrambled start: at least half the mirrors turned wrong, and not already solved
+    const M = p.mirrors.length;
+    for (let k = 0; k < 60; k++) {
+      const st = goal.map((g) => (R() < 0.6 ? 1 - g : g));
+      const wrong = st.filter((v, i) => v !== goal[i]).length;
+      if (wrong < Math.max(2, Math.ceil(M / 2))) continue;
+      const rs = simulate(p, st);
+      if (L.every((i) => rs.lit.has(i))) continue;
+      p.start = st;
+      return p;
+    }
+    return null;
+  }
+  function popc(c) { return (c & 1) + ((c >> 1) & 1) + ((c >> 2) & 1); }
+
+  // ---------- the finished window's design ----------
+  // Every solve leaves its own window: the glass the light crossed takes the light's colour, and the rest of the
+  // window gets a pattern, a palette, a frame paint and a transom motif, all picked from the puzzle's seed.
+  const PALETTES = [
+    { name: "Peach", tones: ["#ffd8c4", "#ffe9b8", "#f7c6cf"] },
+    { name: "Mint", tones: ["#cdeed9", "#d8eef7", "#f1f0c4"] },
+    { name: "Lilac", tones: ["#e3d6f5", "#f6d3e2", "#d6e4f7"] },
+    { name: "Honey", tones: ["#fde2a6", "#f8cfa0", "#fff0c8"] },
+    { name: "Meadow", tones: ["#d7ecb8", "#bfe3d0", "#f6e3b4"] },
+    { name: "Berry", tones: ["#f7c6d0", "#e6d1f2", "#ffe0e6"] },
+    { name: "Seaside", tones: ["#cde7f6", "#c9ece4", "#f3ead2"] },
+    { name: "Orchard", tones: ["#ffd9b0", "#e3efc0", "#f9c9b8"] },
+  ];
+  const MOTIFS = [
+    { id: "vine", name: "Vines" }, { id: "tulips", name: "Tulips" }, { id: "waves", name: "Ripples" },
+    { id: "diamonds", name: "Diamonds" }, { id: "berries", name: "Berries" }, { id: "leaves", name: "Leaves" },
+  ];
+  const FRAMES = ["#fffdf8", "#d6ead0", "#cfe9e6", "#f9dfb0", "#f6d2c8", "#e2d6f0"];
+  const PATTERNS = ["rings", "diamond", "mirror", "corners", "cross", "bands"];
+  const LIT = { 1: "#f6a898", 2: "#ffe08a", 4: "#a9d2f2", 5: "#c9aef0", 3: "#ffc184", 6: "#b5e39b", 7: "#d8b98f", 0: "#fff6d6", 8: "#fff6d6" };
+  const PANE = { 1: "#e8694f", 2: "#f6d36b", 4: "#8fc8ee", 5: "#b9a3e3", 3: "#f6a05c", 6: "#9bd583" };
+
+  function design(p, states) {
+    const R = rng((p.seed ^ 0x5bd1e995) >>> 0);
+    const pal = pick(R, PALETTES), motif = pick(R, MOTIFS), frame = pick(R, FRAMES), pattern = pick(R, PATTERNS);
+    const { w, h } = p, r = simulate(p, states || p.goal);
+    const half = [];
+    for (let i = 0; i < Math.ceil(w / 2) * h; i++) half.push(Math.floor(R() * 3));
+    const shift = Math.floor(R() * 3);
+    const colours = [], glyphs = [], gcol = [];
+    // each window has two glass shapes (diamond, circle, corners, flower, leaf) set into its cells in a
+    // left-right mirrored arrangement, so the finished window reads as a designed piece, not a mosaic
+    const g1 = 1 + Math.floor(R() * 5); let g2 = 1 + Math.floor(R() * 5); if (g2 === g1) g2 = (g1 % 5) + 1;
+    const gpat = pick(R, ["rings", "border", "mirror", "centre"]);
+    const ghalf = []; for (let i = 0; i < Math.ceil(w / 2) * h; i++) ghalf.push(R() < 0.45 ? 1 : R() < 0.5 ? 2 : 0);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const ci = y * w + x, c = p.cells[ci], k = kind(c);
+      const mx = Math.min(x, w - 1 - x), cxm = (w - 1) / 2, cym = (h - 1) / 2;
+      let col, gl = 0, gc = 3;
+      if (k === "G") col = PANE[colourOf(c)];
+      else if (k === "L") { col = PANE[colourOf(c)]; gl = 2; gc = LIT[colourOf(c)]; }   // a lantern: a jewel roundel
+      else if (k === "P") col = "#fffdf8";
+      else if (r.passed.has(ci)) {
+        col = LIT[r.passed.get(ci) & 7] || LIT[0];
+      } else {
+        let t;
+        if (pattern === "rings") t = Math.round(Math.max(Math.abs(x - cxm), Math.abs(y - cym)));
+        else if (pattern === "diamond") t = Math.round(Math.abs(x - cxm) + Math.abs(y - cym));
+        else if (pattern === "mirror") t = half[y * Math.ceil(w / 2) + mx];
+        else if (pattern === "corners") t = Math.min(mx, Math.min(y, h - 1 - y));
+        else if (pattern === "cross") t = (Math.abs(x - cxm) < 1 || Math.abs(y - cym) < 1) ? 0 : 1 + ((mx + y) % 2);
+        else t = Math.floor(y / 2);
+        const ti = (t + shift) % 3;
+        col = pal.tones[ti];
+        let which;
+        if (gpat === "rings") which = Math.round(Math.max(Math.abs(x - cxm), Math.abs(y - cym))) % 2 ? 1 : 2;
+        else if (gpat === "border") which = (mx === 0 || y === 0 || y === h - 1) ? 1 : ((mx + y) % 3 === 0 ? 2 : 0);
+        else if (gpat === "centre") which = Math.abs(x - cxm) < 1.1 ? 1 : (y % 2 ? 2 : 0);
+        else which = ghalf[y * Math.ceil(w / 2) + mx];
+        gl = which === 1 ? g1 : which === 2 ? g2 : 0;
+        gc = (ti + 1 + (which === 2 ? 1 : 0)) % 3;
+      }
+      colours.push(col); glyphs.push(gl); gcol.push(gc);
+    }
+    return { w, h, colours, glyphs, gcol, motif: motif.id, frame, tones: pal.tones, name: `${pal.name} ${motif.name}`, suns: p.suns.map((s) => s.side + s.r) };
+  }
+
+  const api = { RED, YEL, BLU, BROWN, NAMES, SIZES, DIFFS, PANE, LIT, simulate, solved, lanterns, countSolutions, generate, design, rng, kind, colourOf, popc };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Glass = api;
+})(typeof self !== "undefined" ? self : this);
