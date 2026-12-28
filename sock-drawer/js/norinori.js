@@ -1,6 +1,8 @@
 // Norinori engine: solver, grader and generator. Runs in the page, in a Web Worker and in Node.
 // Rules: every region has exactly 2 shaded cells; every shaded cell touches exactly one other
 // shaded cell side by side (so they pair into dominoes); pairs never touch side by side.
+// House rule (Jaime, 2026-12-27): both socks of a pair are in the SAME drawer, so a drawer's two socks are always its
+// own pair, and two socks in different drawers never touch side by side.
 (function (root) {
   const U = 0, S = 1, E = 2; // unknown, shaded (sock), empty (dot)
 
@@ -17,7 +19,8 @@
       if (r > 0) a.push(i - n); if (r < n - 1) a.push(i + n); if (c > 0) a.push(i - 1); if (c < n - 1) a.push(i + 1);
       nb.push(a); cellsOf[p.reg[i]].push(i);
     }
-    return { n, N, nb, R, reg: p.reg, cellsOf };
+    const snb = nb.map((a, i) => a.filter((j) => p.reg[j] === p.reg[i]));   // side neighbours in the same drawer
+    return { n, N, nb, snb, R, reg: p.reg, cellsOf };
   }
 
   // ---------- single deductions (used for grading and for hints) ----------
@@ -32,7 +35,9 @@
       let sh = 0, un = 0;
       for (const j of G.nb[i]) { if (st[j] === S) sh++; else if (st[j] === U) un++; }
       if (sh > 1) return { why: "mixed", focus: [i, ...G.nb[i].filter(j => st[j] === S)] };
-      if (sh === 0 && un === 0) return { why: "alone", focus: [i] };
+      const x = G.nb[i].find(j => st[j] === S && G.reg[j] !== G.reg[i]);
+      if (x !== undefined) return { why: "split", focus: [i, x] };
+      if (sh === 0 && !G.snb[i].some(j => st[j] === U)) return { why: "alone", focus: [i] };
     }
     return null;
   }
@@ -47,16 +52,19 @@
     }
     for (let i = 0; i < G.N; i++) if (st[i] === S) {
       const shN = G.nb[i].filter(j => st[j] === S), unN = G.nb[i].filter(j => st[j] === U);
+      const across = unN.filter(j => G.reg[j] !== G.reg[i]);
+      if (across.length) return { sets: across.map(k => [k, E]), why: "other-drawer", focus: [i] };
       if (shN.length === 1) {
         const j = shN[0], around = [...new Set([...unN, ...G.nb[j].filter(k => st[k] === U)])];
         if (around.length) return { sets: around.map(k => [k, E]), why: "pair-done", focus: [i, j] };
       }
-      if (shN.length === 0 && unN.length === 1) return { sets: [[unN[0], S]], why: "only-partner", focus: [i] };
+      const unSame = unN.filter(j => G.reg[j] === G.reg[i]);
+      if (shN.length === 0 && unSame.length === 1) return { sets: [[unSame[0], S]], why: "only-partner", focus: [i] };
     }
     for (let i = 0; i < G.N; i++) if (st[i] === U) {
       const shN = G.nb[i].filter(j => st[j] === S);
       if (shN.length >= 2) return { sets: [[i, E]], why: "between", focus: [i, ...shN] };
-      if (G.nb[i].every(j => st[j] === E)) return { sets: [[i, E]], why: "no-room", focus: [i] };
+      if (G.snb[i].every(j => st[j] === E)) return { sets: [[i, E]], why: "no-room", focus: [i] };
     }
     return null;
   }
@@ -70,7 +78,8 @@
     for (const i of G.cellsOf[r]) if (tmp[i] === S) { touched.add(i); G.nb[i].forEach(j => { if (tmp[j] === S) touched.add(j); }); }
     for (const i of touched) {
       let sh = 0, un = 0;
-      for (const j of G.nb[i]) { if (tmp[j] === S) sh++; else if (tmp[j] === U) un++; }
+      for (const j of G.nb[i]) { if (tmp[j] === S) { sh++; if (G.reg[j] !== G.reg[i]) return false; } }
+      for (const j of G.snb[i]) if (tmp[j] === U) un++;
       if (sh > 1 || (sh === 0 && un === 0)) return false;
       // a cell paired up inside this region must not touch another sock
     }
@@ -140,6 +149,23 @@
     return -1;
   }
 
+  // A finer grade for the same-drawer rule: how many times the solver has to fall back on counting a drawer's ways
+  // (each followed by the basic rules again), and how many "what if" trials on top. -1 = needs real guessing.
+  function grade(p) {
+    const G = prep(p), st = new Int8Array(G.N);
+    let counts = 0, trials = 0;
+    for (let k = 0; k < 2000; k++) {
+      if (!runRules(G, st, 0)) return { counts: -1, trials: -1 };
+      if (solved(st)) return contradiction(G, st) ? { counts: -1, trials: -1 } : { counts, trials };
+      let d = mediumStep(G, st);
+      if (d && d.bad) return { counts: -1, trials: -1 };
+      if (d) { apply(st, d); counts++; continue; }
+      d = trialStep(G, st); if (!d) return { counts: -1, trials: -1 };
+      apply(st, d); trials++;
+    }
+    return { counts: -1, trials: -1 };
+  }
+
   // Count solutions up to `max` (search with easy propagation).
   let LVL = 0;
   function countSolutions(p, max = 2) {
@@ -189,8 +215,11 @@
     return seen.size === cells.length;
   }
 
-  function makeLayout(n, rnd) {
-    const N = n * n, { sh, doms } = pack(n, rnd);
+  // drop: the share of packed pairs left out, so the drawers grow bigger and roomier (more places a pair could go)
+  function makeLayout(n, rnd, drop = 0) {
+    const N = n * n, packed = pack(n, rnd), sh = new Int8Array(N), doms = packed.doms.filter(() => rnd() >= drop);
+    if (doms.length < 2) doms.push(...packed.doms.slice(0, 2 - doms.length));
+    doms.forEach(([a, b]) => { sh[a] = sh[b] = 1; });
     const reg = new Int16Array(N).fill(-1);
     doms.forEach(([a, b], k) => { reg[a] = k; reg[b] = k; });
     const size = doms.map(() => 2);
@@ -202,18 +231,7 @@
       rs.sort((x, y) => size[x] - size[y] + (rnd() - 0.5) * 3);
       reg[i] = rs[0]; size[rs[0]]++; left--;
     }
-    // some pairs straddle two drawers: swap one sock of each of two neighbouring pairs' drawers
-    for (let t = 0; t < doms.length; t++) {
-      if (rnd() < 0.6) continue;
-      const [a1, a2] = doms[Math.floor(rnd() * doms.length)], A = reg[a1];
-      if (reg[a2] !== A) continue;
-      for (const [b1, b2] of shuffle(doms.slice(), rnd)) {
-        const B = reg[b1]; if (B === A || reg[b2] !== B) continue;
-        reg[a2] = B; reg[b1] = A;
-        if (regionConnected(n, reg, A, -1) && regionConnected(n, reg, B, -1)) break;
-        reg[a2] = A; reg[b1] = B;
-      }
-    }
+    // every pair grows its own drawer, so both socks of a pair always share it (no more pairs across two drawers)
     return { n, reg: Array.from(reg), sol: Array.from(sh) };
   }
 
@@ -227,6 +245,13 @@
       const other = res.sols.find(s => s.some((v, i) => (v === S) !== (L.sol[i] === 1)));
       const xs = shuffle([...other.keys()].filter(i => other[i] === S && !L.sol[i]), rnd);
       let moved = false;
+      // the quickest fix: a cell on the drawer's edge hops into the drawer next door (the drawer it leaves stays in one piece)
+      for (const x of xs) {
+        const from = reg[x], to = shuffle(nbrOf(n, x).filter(b => reg[b] !== from), rnd).map(b => reg[b])[0];
+        if (to === undefined || !regionConnected(n, reg, from, x)) continue;
+        reg[x] = to; moved = true; break;
+      }
+      if (moved) continue;
       for (const x of xs) {
         const from = reg[x];
         // shortest path of empty (in our solution) cells from x to the drawer's edge
@@ -246,26 +271,60 @@
         for (let i = 0; i < reg.length; i++) if (reg[i] === from && !keep.has(i)) reg[i] = to;
         moved = true; break;
       }
-      if (!moved) return false;
+      if (!moved) {
+        // still stuck: nudge one empty edge cell (empty in our answer) into a neighbouring drawer and look again
+        const edge = shuffle([...reg.keys()].filter(i => !L.sol[i] && nbrOf(n, i).some(b => reg[b] !== reg[i]) && regionConnected(n, reg, reg[i], i)), rnd);
+        if (!edge.length) return false;
+        const x = edge[0]; reg[x] = reg[shuffle(nbrOf(n, x).filter(b => reg[b] !== reg[x]), rnd)[0]];
+      }
     }
     return countSolutions(L, 2).count === 1;
   }
 
-  // Tiers by board size, from the number of "what if" trials a solver needs (see score()).
-  const TIERS = { 6: [1, 5], 7: [2, 8], 8: [3, 11], 10: [6, 18] };
+  // How hard a puzzle is, for the same-drawer rule: each time the solver must count a drawer's ways is one, each
+  // "what if" trial four. (The old grade, score(), counted trials only: with pairs kept in one drawer nearly every
+  // puzzle needs none, so it could no longer tell Gentle from Tough.)
+  function hardness(p) { const g = grade(p); return g.counts < 0 ? -1 : g.counts + 4 * g.trials; }
+  // Tiers by board size: [most for Gentle, most for Tricky]; more than that is Tough.
+  const TIERS = { 6: [3, 8], 7: [5, 11], 8: [6, 14], 10: [9, 20] };
   function tierFor(n, sc) { const [a, b] = TIERS[n] || TIERS[8]; return sc < 0 ? -1 : sc <= a ? 0 : sc <= b ? 1 : 2; }
 
   // Make a unique puzzle of the wanted tier (0 gentle, 1 tricky, 2 tough). Deterministic for a seed
-  // (it counts attempts, not time), so a daily seed gives everyone the same puzzle.
-  const TRIES = { 6: 400, 7: 300, 8: 160, 10: 40 };
-  function generate(n, want, seed, tries = TRIES[n] || 100) {
+  // (it counts attempts, not time). A fresh layout that comes out too easy is made harder step by step: one empty
+  // square at a time moves to the drawer next door, kept only while the answer stays unique and the puzzle gets no
+  // easier, until it reaches the tier.
+  const TRIES = { 6: 60, 7: 40, 8: 30, 10: 20 }, CLIMB = { 6: 160, 7: 160, 8: 160, 10: 120 };
+  // Tough doesn't stop at the edge of its tier: it keeps going to half again past Tricky's most
+  const goal = (n, want) => want < 2 ? null : Math.ceil((TIERS[n] || TIERS[8])[1] * 1.5);
+  const short = (n, v, want) => goal(n, want) ? v < goal(n, want) : tierFor(n, v) < want;
+  // walks a layout toward the wanted tier: harder when it is too easy, easier when it is too hard
+  const off = (n, v, want) => short(n, v, want) || tierFor(n, v) > want;
+  function climb(L, rnd, want, v) {
+    const n = L.n, reg = L.reg, up = short(n, v, want);
+    for (let t = 0; t < (CLIMB[n] || 120) && off(n, v, want); t++) {
+      const cand = [];
+      for (let i = 0; i < reg.length; i++) if (!L.sol[i]) for (const b of nbrOf(n, i)) if (reg[b] !== reg[i]) cand.push([i, reg[b]]);
+      if (!cand.length) break;
+      const [x, to] = cand[Math.floor(rnd() * cand.length)], from = reg[x];
+      if (!regionConnected(n, reg, from, x)) continue;
+      reg[x] = to;
+      if (countSolutions(L, 2).count !== 1) { reg[x] = from; continue; }
+      const v2 = hardness(L);
+      if (v2 < 0 || (up ? v2 < v || tierFor(n, v2) > want : v2 > v)) { reg[x] = from; continue; }
+      v = v2;
+    }
+    return v;
+  }
+  function generate(n, want, seed, tries = TRIES[n] || 20) {
     const rnd = mulberry(seed);
     let best = null, bestGap = 9;
     for (let k = 0; k < tries || !best; k++) {
       const L = makeLayout(n, rnd);
       if (!makeUnique(L, rnd, n * n)) continue;
-      const sc = score(L), tier = tierFor(n, sc);
-      if (tier < 0) continue;
+      let sc = hardness(L);
+      if (sc < 0) continue;
+      if (off(n, sc, want)) sc = climb(L, rnd, want, sc);
+      const tier = tierFor(n, sc);
       const P = Object.assign(L, { score: sc, tier, seed });
       if (tier === want) return P;
       if (Math.abs(tier - want) < bestGap) { best = P; bestGap = Math.abs(tier - want); }
@@ -291,7 +350,7 @@
     return i < 0 ? null : { sets: [[i, p.sol[i] ? S : E]], why: "peek", focus: [i] };
   }
 
-  const api = { U, S, E, mulberry, prep, score, tierFor, pack36, unpack36, easyStep, countSolutions, makeLayout, makeUnique, generate, hint, contradiction };
+  const api = { U, S, E, mulberry, prep, score, grade, hardness, tierFor, pack36, unpack36, easyStep, countSolutions, makeLayout, makeUnique, generate, hint, contradiction };
   root.NORI = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof self !== "undefined" ? self : this);
