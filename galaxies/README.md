@@ -1,6 +1,8 @@
 # Many Monsters
 
-A cozy Galaxies-style (Tentai Show) logic puzzle with one-eyed blob monsters, for Jaime's Cozy Arcade. Share out every square between the monsters: each monster has exactly one eye, is one joined-up piece, and looks the same when spun halfway round its eye. Eyes can sit in the middle of a square, on an edge or on a corner.
+A Galaxies-style (Tentai Show) logic puzzle with grinning two-eyed imps, for Jaime's Cozy Arcade. Share out every square between the monsters: each monster has exactly one face, is one joined-up piece, and looks the same when spun halfway round its face. Faces can sit in the middle of a square, on an edge or on a corner.
+
+- Look (2026-12-28 glow-up, Jaime's pick "Ember Imps"): volcano colours (brick, ember, plum, slate teal, sulphur, smoke blue, moss) on an oxblood quilt, one burnt-umber outline (#3a1d18). Every face has two eyes under lids that slope toward the nose and is centred on the spin point (the old code still calls it the eye: `eyes` in art.js are the eye pairs). Faces fit one-row pieces: eyes at y -1, mouths y 1.4 to 4 (a square is 10). Horns (three kinds, game.js expects exactly three extras) only where they fit. The imp under the bed is the lost-and-found monster's own drawing, sunk into the gap.
 
 Play: https://jaimewongly.github.io/galaxies/
 
