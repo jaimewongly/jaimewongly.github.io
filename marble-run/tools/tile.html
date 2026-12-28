@@ -3,12 +3,12 @@
 <!-- Marble Run's square arcade tile (arcade/img/marble-run.jpg, 480 x 480): open at 480 x 480 and take a screenshot.
      Follows the cover blueprint (arcade/tools/covers/covers.html): the real board mid-run (tile-board.png: The Clock Tower,
      level 4, part way through the run, from MARBLE.demoMid('c4', 1.6)) fitted 330 high, centred at x 270, tilted +2deg, with
-     the dark outline; the cover buddy Blueberry (look bplus_final) lower left on the shelf at the covers' true scale
+     the dark outline; the cover buddy Blueberry (his cast drawing from dress-up/js/cast.js) lower left on the shelf at the covers' true scale
      (0.825 px a closet unit), holding a marble in his paw. Blueberry is on the cover only, never inside the game.
      ?bb=<url of blueberry.js> and ?mascots=<url of a game's js/mascots.js> if they live somewhere else. -->
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=block" rel="stylesheet">
 <style>
-html,body{margin:0;width:480px;height:480px;overflow:hidden;background:#f3e3cc;
+html,body{margin:0;width:480px;height:480px;overflow:hidden;background:#ecd8b8;
   background-image:radial-gradient(rgba(255,255,255,.55) 3px,transparent 3.6px);background-size:40px 40px}
 .layer{position:absolute;left:0;top:0;width:480px;height:480px;overflow:visible}
 img.board{position:absolute;display:block;border:3px solid #7a4e32;border-radius:14px;box-shadow:0 5px 0 #7a4e32;background:#fff}
@@ -24,13 +24,16 @@ const BB = Q.get("bb") || "file:///C:/Users/justi/AppData/Local/Claude-Data/clau
 const MK = Q.get("mascots") || "../../kakuro/js/mascots.js";
 const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 (async () => {
-  await load(MK); await load("../js/art.js"); await load(BB);
+  // Blueberry's real cast drawing (dress-up/js/cast.js, the closet's bare look); the notes-folder file only as a fallback
+  await load("../js/art.js");
+  try { await load(Q.get("cast") || "../../dress-up/js/cast.js"); } catch (e) { /* fall back below */ }
   // the marble in his right paw (where the house body holds its item), at the game's own marble drawing
   const marble = `<g transform="translate(160 189) scale(1.7)">${MR_ART.marble("sunset", 0, 9)}</g>` +
     // the front of his paw over the marble's lower half, so it sits in his hoof
     `<path d="M145,199 C152,194 168,194 175,199 C177,209 169,216 160,216 C151,216 143,209 145,199 Z" fill="#93b6ea" stroke="#7a4e32" stroke-width="4.5" stroke-linejoin="round"/>` +
     `<path d="M147.5,207 C153,211 167,211 172.5,207 C170,212.5 165,214 160,214 C155,214 150,212.5 147.5,207 Z" fill="#5d4a3a"/>`;
-  let s = BLUEBERRY.svg("bplus_final", "idle", { mood: "happy" });
+  let s = window.CAST && CAST.blueberry && CAST.blueberry.svg;
+  if (!s) { await load(MK); await load(BB); s = BLUEBERRY.svg("bplus_final", "idle", { mood: "happy" }); }
   s = s.replace(/<\/svg>\s*$/, marble + "</svg>");
   document.getElementById("bb").innerHTML = s;
   document.title = "ready";

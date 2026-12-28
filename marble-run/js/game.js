@@ -61,12 +61,24 @@
 
   // two lanterns hang from the top of each board, where no bell or dispenser is
   function lanterns(l) {
-    const busy = (l.bells || []).map((b) => [b.x, b.y]).concat(l.disp ? [[l.disp.x, l.disp.y]] : []);
-    const xs = [52, 104, 160, 216, 268].map((x) => ({ x, d: Math.min(...busy.map(([bx, by]) => Math.hypot(bx - x, by - 26))) }));
-    const ok = xs.filter((c) => c.d > 44).sort((a, b) => b.d - a.d);
+    const busy = (l.bells || []).map((b) => [b.x, b.y, 50]).concat(l.disp ? [[l.disp.x, l.disp.y, 70]] : [])
+      .concat((l.sol || []).map(([k, c, r]) => [P.cx(c), k === "lift" ? P.cy(r) - 136 : P.cy(r), k === "lift" ? 50 : 56]));
+    const xs = [40, 92, 144, 196, 248, 290].map((x) => ({ x, d: Math.min(...busy.map(([bx, by, need]) => Math.hypot(bx - x, by - 30) - need)) }));
+    const ok = xs.filter((c) => c.d > 0).sort((a, b) => b.d - a.d);
     const pick = [];
-    for (const c of ok) { if (pick.every((p) => Math.abs(p.x - c.x) > 90)) pick.push(c); if (pick.length === 2) break; }
+    for (const c of ok) { if (pick.every((p) => Math.abs(p.x - c.x) > 80)) pick.push(c); if (pick.length === 2) break; }
     return pick.sort((a, b) => a.x - b.x).map((c) => ({ x: c.x, y: 28 }));
+  }
+  // each room's wallpaper (body class), and the little ornament capping the board's frame
+  const CAPS = {
+    workshop: `<svg viewBox="-52 -13 104 26"><rect x="-48" y="-10" width="96" height="20" rx="5" fill="#f3d56a" stroke="#7a4e32" stroke-width="2.2"/><path d="M-38 -10v6M-28 -10v4M-18 -10v6M-8 -10v4M2 -10v6M12 -10v4M22 -10v6M32 -10v4" stroke="#7a4e32" stroke-width="1.6"/>${A.screw(-41, 3)}${A.screw(41, 3)}<g transform="translate(0 3) scale(.6)">${A.marble("ruby", 0)}</g></svg>`,
+    clock: `<svg viewBox="-52 -13 104 26"><path d="M-40 6h80" stroke="#7a4e32" stroke-width="6" stroke-linecap="round"/><path d="M-40 6h80" stroke="#e7c870" stroke-width="3" stroke-linecap="round"/><circle r="13" fill="#e7c870" stroke="#7a4e32" stroke-width="2.2"/><circle r="9" fill="#fffaf0" stroke="#7a4e32" stroke-width="1.4"/><path d="M0 0V-6M0 0L4 2" stroke="#5f4a7a" stroke-width="2" stroke-linecap="round"/></svg>`,
+    saloon: `<svg viewBox="-52 -13 104 26"><rect x="-46" y="-9" width="92" height="18" rx="4" fill="#c98e5c" stroke="#7a4e32" stroke-width="2.2"/><path d="M-40 4h80" stroke="#b0703f" stroke-width="2"/><path transform="scale(1.2)" d="M0 -8L2.4 -2.6L8 -2.4L3.6 1.2L5 7L0 3.8L-5 7L-3.6 1.2L-8 -2.4L-2.4 -2.6Z" fill="#f0c55a" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/><circle cx="-38" cy="0" r="2.2" fill="#f0c55a"/><circle cx="38" cy="0" r="2.2" fill="#f0c55a"/></svg>`,
+  };
+  function setRoom(room) {
+    document.body.classList.remove("room-workshop", "room-clock", "room-saloon");
+    document.body.classList.add("room-" + room);
+    $("frameCap").innerHTML = CAPS[room] || "";
   }
   let introT = 0;
   function openLevel(i) {
@@ -81,8 +93,10 @@
     $("menu").hidden = true; $("play").hidden = false; $("arcadeBtn").hidden = true; $("backBtn").hidden = false;
     $("done").hidden = true; $("admireBack").hidden = true; $("dock").hidden = false;
     const ch = CHS.find((c) => c.id === lv.ch), n = LEVELS.filter((l) => l.ch === lv.ch).indexOf(LEVELS[i]) + 1;
-    $("plateTag").textContent = `${ch.name} · Level ${n}`;
+    $("plateTag").textContent = innerWidth < 360 ? `${ch.name.replace(/^The /, "")} · ${n}` : `${ch.name} · Level ${n}`;
     document.documentElement.style.setProperty("--frame", A.ROOMS[ch.room].frame);
+    document.documentElement.style.setProperty("--stud", A.ROOMS[ch.room].stud);
+    setRoom(ch.room);
     $("boardFrame").style.background = A.ROOMS[ch.room].wall;
     if (window.MR_MUSIC) MR_MUSIC.room(ch.room);
     drawStatic(); drawPieces(); drawTrail(); drawBalls(); renderInfo(); renderTray(); renderControls();
@@ -116,7 +130,7 @@
   function drawStatic() {
     $("room").innerHTML = A.room(roomOf(lv.ch));
     let s = (lv.fixed || []).map(A.fixed).join("");
-    s += lv.lanterns.map(A.lantern).join("");
+    s += A.garland(roomOf(lv.ch)) + lv.lanterns.map((l, i) => A.lantern(l, i, roomOf(lv.ch))).join("");
     s += A.dispenser(lv.disp);
     s += lv.bells.map((b, i) => A.bell(b, i)).join("");
     $("fixed").innerHTML = s;
@@ -224,9 +238,9 @@
     if ($("play").hidden) return;
     const wrap = $("boardWrap"), W = wrap.clientWidth, H = wrap.clientHeight;
     if (!W || !H) return;
-    const inner = Math.max(120, Math.min(W - 17, (H - 17) * P.W / P.H, 600));
-    $("boardFrame").style.width = f1(inner + 12) + "px";
-    $("boardFrame").style.height = f1(inner * P.H / P.W + 12) + "px";
+    const inner = Math.max(120, Math.min(W - 23, (H - 30) * P.W / P.H, 600));
+    $("boardFrame").style.width = f1(inner + 18) + "px";
+    $("boardFrame").style.height = f1(inner * P.H / P.W + 18) + "px";
   }
   if (window.ResizeObserver) new ResizeObserver(fitBoard).observe($("boardWrap")); else addEventListener("resize", fitBoard);
 
@@ -477,7 +491,8 @@
       SND.bounce(placed[i].k);
     }));
     // 3. the lanterns light one by one, sparkles all round
-    lv.lanterns.forEach((_, i) => later(4200 + i * 320, () => { lightLantern(i); SND.lantern(); }));
+    later(2500, () => { banner(); marbleHop(); confetti(160, 60, 26); });
+    lv.lanterns.forEach((l, i) => later(4200 + i * 320, () => { lightLantern(i); SND.lantern(); confetti(l.x, l.y + 6, 14); }));
     later(4500, () => { sparkles(); SND.sparkle(); });
     // 4. the stars fly up
     later(5200, () => { flyStar(0); SND.star(); });
@@ -485,6 +500,26 @@
     later(6600, () => finishShow(false));
   }
   function winShow() { /* holds the result of the last win (winShow.res) */ }
+  const CONF = ["#e0574b", "#f0b94a", "#4fb0a5", "#ef6f86", "#6fa8dc", "#9d82cf"];
+  function confetti(x, y, n) {
+    if (calm()) return;
+    let h = "";
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + 0.3, dist = 50 + (k * 37) % 60, dx = f1(Math.cos(a) * dist), dy = f1(Math.sin(a) * dist * 0.6 + 120 + (k * 23) % 60), c = CONF[k % CONF.length];
+      const shape = k % 3 === 0 ? A.star(4.5, c) : k % 3 === 1 ? `<circle r="3.4" fill="${c}" stroke="#7a4e32" stroke-width="1"/>` : `<rect x="-4" y="-2.4" width="8" height="4.8" rx="1" fill="${c}" stroke="#7a4e32" stroke-width="1"/>`;
+      h += `<g transform="translate(${x} ${y})"><g class="confetti" style="--dx:${dx}px;--dy:${dy}px;--rot:${(k % 2 ? 1 : -1) * (180 + k * 40)}deg;animation-delay:${(k % 4) * 0.04}s">${shape}</g></g>`;
+    }
+    $("fx").insertAdjacentHTML("beforeend", h);
+  }
+  // a ribbon banner drops in over the top of the board for the length of the show
+  function banner() {
+    if (calm()) return;
+    const c = A.ROOMS[roomOf(lv.ch)].lantern;
+    $("fx").insertAdjacentHTML("beforeend", `<g transform="translate(160 76)"><g class="win-banner"><path d="M-112 -14h-14l8 14l-8 14h14z M112 -14h14l-8 14l8 14h-14z" fill="${c}" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/>` +
+      `<rect x="-112" y="-17" width="224" height="34" rx="6" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.4"/><text x="0" y="6.5" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="19" font-weight="600" fill="#b8653a">Every bell rang!</text>` +
+      `<g transform="translate(-92 0)">${A.star(8)}</g><g transform="translate(92 0)">${A.star(8)}</g></g></g>`);
+  }
+  function marbleHop() { if (calm()) return; const g = $("balls").firstElementChild; if (g && g.firstElementChild) g.firstElementChild.classList.add("hop"); }
   function sparkles() {
     if (calm()) return;
     const pts = [[60, 120], [250, 90], [150, 250], [70, 330], [270, 300], [170, 60]];
@@ -562,7 +597,8 @@
 
   // ---------------------------------------------------------------- the levels menu
   function roomThumb(room) {
-    return `<svg viewBox="0 60 320 230" preserveAspectRatio="xMidYMid slice">${A.room(room).replace(/class="mr-[a-z-]+"/g, "")}${A.bell({ x: 205, y: 170 }, 0).replace(/class="[^"]*"/g, "")}<g transform="translate(110 200)">${A.marble(room === "clock" ? "blueeye" : room === "saloon" ? "sunset" : "ruby", 0, 22)}</g></svg>`;
+    const vb = { workshop: "150 60 170 120", clock: "66 130 190 136", saloon: "0 280 170 130" }[room];
+    return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice">${A.room(room).replace(/class="mr-[a-z-]+"/g, "").replace(/<g opacity="[.0-9]+">/, "<g>")}</svg>`;
   }
   const tick = `<svg viewBox="-8 -8 16 16"><circle r="6.5" fill="#8fdc9a" stroke="#7a4e32" stroke-width="1.6"/><path d="M-3 0l2 2.4l4 -4.4" fill="none" stroke="#7a4e32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   function nextToPlay() {
@@ -570,23 +606,25 @@
     const first = open.find((i) => !S.done[LEVELS[i].id]);
     return first !== undefined ? first : Math.max(0, LEVELS.findIndex((l) => l.id === S.last));
   }
+  const PADLOCK = `<svg viewBox="-13 -16 26 30"><path d="M-7 -2V-7a7 7 0 0 1 14 0V-2" fill="none" stroke="#7a4e32" stroke-width="3.4"/><path d="M-7 -2V-7a7 7 0 0 1 14 0V-2" fill="none" stroke="#c9b59c" stroke-width="1.4"/><rect x="-11" y="-3" width="22" height="16" rx="4" fill="#e0b450" stroke="#7a4e32" stroke-width="2.2"/><circle cy="4" r="2.4" fill="#7a4e32"/></svg>`;
   function openMenu() {
     const wasShow = showing || mode === "won";
     endShow(); cancelDrag(); clearTimeout(introT); mode = "menu"; world = null;
     if (wasShow && window.MR_MUSIC) MR_MUSIC.back();
     $("play").hidden = true; $("menu").hidden = false; $("arcadeBtn").hidden = false; $("backBtn").hidden = true;
     $("plateTag").textContent = "a build-and-watch puzzle";
+    setRoom("workshop");
     if (window.MR_MUSIC) MR_MUSIC.room("workshop");
     const nx = nextToPlay();
     $("chapters").innerHTML = CHS.map((c) => {
       const ls = LEVELS.filter((l) => l.ch === c.id), open = chOpen(c.id), d = chDone(c.id);
       const prev = CHS.find((x) => x.id === c.id - 1);
-      return `<section class="chapter${open ? "" : " locked"}"><div class="ch-head"><div class="ch-art">${roomThumb(c.room)}</div><div><h2>${c.name}</h2><p>${d} of ${ls.length} done</p></div></div>` +
+      return `<section class="chapter ch-${c.room}${open ? "" : " locked"}"><div class="ch-head"><div class="ch-art">${roomThumb(c.room)}</div><div><h2>${c.name}</h2><p>${d} of ${ls.length} done</p></div></div>` +
         `<div class="lv-grid">${ls.map((l, j) => {
           const i = LEVELS.indexOf(l), dn = S.done[l.id];
           return `<button class="lv${dn ? " lv-done" : ""}${i === nx && open && !dn ? " next" : ""}" data-i="${i}" ${open ? "" : " disabled"} aria-label="Level ${j + 1}, ${l.name}${open ? "" : ", locked"}${dn ? ", done" : ""}${dn && dn.bonus ? ", bonus star" : ""}"><b>${j + 1}</b><span class="lv-marks">${dn ? tick : ""}${dn && dn.bonus ? `<svg viewBox="-12 -12 24 24">${A.star(10)}</svg>` : ""}</span></button>`;
         }).join("")}</div>` +
-        (open ? "" : `<div class="ch-lock">Finish ${c.need} levels in ${prev.name} to open this room. ${chDone(prev.id)} of ${c.need} so far.</div>`) + `</section>`;
+        (open ? "" : `<div class="ch-lock">${PADLOCK}<span>Finish ${c.need} levels in ${prev.name.replace(/^The /, "the ")} to open this room. ${chDone(prev.id)} of ${c.need} so far.</span></div>`) + `</section>`;
     }).join("");
     $("goOnBtn").textContent = doneCount() ? `Play level ${LEVELS.filter((l) => l.ch === LEVELS[nx].ch).indexOf(LEVELS[nx]) + 1} of ${CHS.find((c) => c.id === LEVELS[nx].ch).name.replace(/^The /, "the ")}` : "Play";
     $("goOnBtn").dataset.i = nx;
@@ -606,9 +644,10 @@
     $("jarGrid").innerHTML = A.MARBLES.map((m) => {
       const open = marbleOpen(m);
       return `<button data-m="${m.id}" class="${open ? "" : "locked"}" aria-pressed="${S.marble === m.id}"${open ? "" : " aria-disabled=\"true\""}>` +
-        `<svg viewBox="-12 -12 24 24">${open ? A.marble(m.id, 0, 10) : `<circle r="10" fill="#efe6d8" stroke="#c9b59c" stroke-width="1.6" stroke-dasharray="3 3"/>`}</svg>` +
+        `<svg viewBox="-12 -12 24 24">${open ? A.marble(m.id, 0, 10) : `<g opacity=".28">${A.marble(m.id, 0, 10)}</g><text y="4.5" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" fill="#7a4e32">?</text>`}</svg>` +
         `${open ? m.name : "?"}${open ? "" : `<small>after ${m.at} levels</small>`}</button>`;
     }).join("");
+    $("jarHero").innerHTML = `<svg viewBox="-30 -30 60 60">${A.jar(A.MARBLES.filter(marbleOpen).map((m) => m.id))}</svg>`;
     openSheet("jarBack");
   }
   $("jarBtn").addEventListener("click", openJar);

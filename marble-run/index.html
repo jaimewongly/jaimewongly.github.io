@@ -52,7 +52,7 @@
       <div class="pill pill-bonus" id="bonusPill"></div>
     </div>
     <div class="board-wrap" id="boardWrap">
-      <div class="board-frame" id="boardFrame">
+      <div class="board-frame" id="boardFrame"><div class="frame-cap" id="frameCap"></div>
         <svg id="board" viewBox="0 0 320 440" role="img" aria-label="The board">
           <g id="room"></g><g id="trail"></g><g id="fixed"></g><g id="pieces"></g><g id="snap"></g><g id="balls"></g><g id="fx"></g>
         </svg>
@@ -121,6 +121,7 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="jarTitle">
       <button class="sheet-x" id="jarX" aria-label="Close"><i data-hi="close"></i></button>
       <h2 id="jarTitle">The marble jar</h2>
+      <div class="jar-hero" id="jarHero"></div>
       <p class="jar-lead">Pick the marble that rolls. A new one joins the jar every three levels you finish.</p>
       <div class="jar-grid" id="jarGrid"></div>
       <button class="btn btn-main" id="jarOk">Done</button>

@@ -4,13 +4,18 @@ A build-then-watch contraption puzzle. Drag pieces from the tray onto the board,
 marble roll out of the dispenser. Ring every bell in one run to finish the level. 24 hand-made levels in three rooms,
 each room with its own calm colours and its own music voices. No timers, no lives, no streaks, no animals in the game.
 
+- **Look:** each room is a real drawn scene behind the board at reduced strength (one flat group opacity, no
+  gradients): the Workshop's pegboard of tools, window and shelf of jars; the Clock Tower's big clock, still gears and
+  night windows; the Saloon's sweet-shop jars, wanted poster, lasso and swinging half-doors (no bar, no bottles). Each
+  room also has its own page wallpaper, a studded frame with a little cap, paper lanterns and a garland.
 - **Rooms:** The Workshop (levels w1 to w8: ramp, curved chute, funnel, spring), The Clock Tower (c1 to c8: fan and
   seesaw join), The Saloon (s1 to s8: the boot lift joins). A room opens after 6 levels of the one before; every level
   in an open room can be played in any order.
 - **Building:** pieces snap to an 8 x 10 grid of 40-unit cells and turn in 45 degree steps with the two big turn
   buttons (ramp 4 turns, chute/spring/fan 8, seesaw and lift 2, funnel none). Tap a tray piece to drop it near the
   middle; drag a piece back to the tray to put it away. Cells next to fixed parts, bells and the dispenser are kept
-  clear. Dark wood = fixed parts of the level; cream with a blue working edge and two screws = your pieces.
+  clear. Dark walnut with brass bolts = fixed parts of the level; chunky honey wood or teal metal with a blue working
+  edge and screws = your pieces.
 - **Running:** Go turns into Stop. After a run the marble's dotted trail stays on the board until a piece moves; a run
   that misses keeps every piece where it was and says how many bells rang. The seesaw's green marble rings bells too.
 - **Stars:** every level gives one star; the bonus star is for finishing with the level's few-pieces count or fewer.
@@ -18,8 +23,8 @@ each room with its own calm colours and its own music voices. No timers, no live
 - **The marble jar:** nine marbles (cherry red, cat's-eyes, planet swirls, a ringed one, a galaxy), a new one every
   three levels finished. Pick the one that rolls from the jar on the levels page. Cosmetic only.
 - **The win** (the same length every level, about 6.5 s, tap anywhere to skip): the bells play a little tune and swing,
-  every placed piece bounces in turn with its own sound, the lanterns light one by one with sparkles, the stars fly
-  up. Then the card: Next level, Replay run, Keep building, Levels, and a close button to admire the board.
+  every placed piece bounces in turn with its own sound, a ribbon banner drops in with a burst of paper confetti
+  and the marble hops, the lanterns light one by one with more confetti and sparkles, the stars fly up. Then the card: Next level, Replay run, Keep building, Levels, and a close button to admire the board.
 - **Physics** (`js/physics.js`): one small deterministic engine, a fixed 240 Hz step using only + - * / and sqrt, so a
   build always runs the same way. Capsule walls and pegs with bounce and friction; bells and lanterns are generous
   ring zones (not solid); springs, funnels, fans, the seesaw and the lift are scripted catches and throws. A run ends
@@ -40,5 +45,5 @@ each room with its own calm colours and its own music voices. No timers, no live
   hook); `MARBLE.demoMid(id, secs)` freezes a run part way; `MARBLE.demoBuild(id, n)` places part of a build;
   `MARBLE.fakeDone(n)` marks levels done for pictures of the menu and the jar. `?level=c3` opens a level.
 - **Pictures:** the arcade tile is `tools/tile.html` at 480 x 480 (the board picture is `tools/tile-board.png`; the
-  cover buddy Blueberry is drawn from the cast file, on the cover only); the share picture comes from
+  cover buddy Blueberry is his cast drawing from `dress-up/js/cast.js`, on the cover only); the share picture comes from
   `arcade/tools/og/make_og.py`.

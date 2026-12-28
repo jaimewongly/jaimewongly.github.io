@@ -58,7 +58,7 @@
     L(TL(160), { id: "s1", ch: 3, name: "Giddy Up", fixed: [{ k: "slope", x1: 24, y1: 186, x2: 132, y2: 206 }], bells: [{ x: 290, y: 233 }], tray: { lift: 1 },
       sol: [["lift", 5, 8, 0]], tip: "The boot lift carries the marble up and tips it out." }),
     L(TR(), { id: "s2", ch: 3, name: "Boot and Ramp", fixed: [SR], bells: [{ x: 180, y: 52 }, { x: 118, y: 365 }], tray: { lift: 1, ramp: 1 },
-      sol: [["ramp", 3, 1, 2], ["lift", 4, 4, 0]] }),
+      sol: [["lift", 3, 4, 0], ["ramp", 0, 6, 0]] }),
     L(DROP(60), { id: "s3", ch: 3, name: "Round and Up", fixed: [{ k: "shelf", x1: 160, y1: 200, x2: 320, y2: 200 }], bells: [{ x: 290, y: 183 }, { x: 191, y: 129 }], tray: { chute: 1, lift: 1 },
       sol: [["chute", 1, 5, 0], ["lift", 3, 6, 0]] }),
     L(TL(), { id: "s4", ch: 3, name: "Dusty Wind", fixed: [SL], bells: [{ x: 220, y: 92 }, { x: 76, y: 366 }], tray: { lift: 1, fan: 1 },
@@ -70,7 +70,7 @@
     L(TL(), { id: "s7", ch: 3, name: "Boot Scoot", fixed: [SL, { k: "peg", x: 300, y: 200 }], bells: [{ x: 104, y: 54 }, { x: 118, y: 262 }, { x: 87, y: 324 }], tray: { ramp: 2, chute: 1, lift: 1 }, bonus: 3,
       sol: [["chute", 6, 8, 3], ["ramp", 7, 8, 1], ["lift", 4, 9, 1]] }),
     L(DROP(280), { id: "s8", ch: 3, name: "Grand Saloon", fixed: [{ k: "peg", x: 280, y: 90 }], bells: [{ x: 215, y: 120 }, { x: 100, y: 52 }, { x: 290, y: 216 }], tray: { ramp: 1, fan: 1, seesaw: 1, lift: 1 }, bonus: 3,
-      sol: [["fan", 7, 1, 5], ["ramp", 4, 3, 0], ["lift", 2, 4, 0]] }),
+      sol: [["fan", 3, 4, 0], ["ramp", 6, 1, 3], ["seesaw", 6, 4, 0]] }),
   ];
   const API = { LEVELS, CHAPTERS };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.MR_LEVELS = API;
