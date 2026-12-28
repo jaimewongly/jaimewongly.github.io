@@ -9,7 +9,9 @@
 // down it with you, its yellow lips either side, nothing but the park far below. The whirlpool: a pale funnel wall on
 // your right, the swirling water and the plughole fountain on your left, floats circling. The splash tunnel: a tube
 // slide, orange and yellow rings, dim inside, the daylight growing at its mouth, and the flight over the splash pool.
-// The lazy river: water by the road, floats drifting, mushroom fountains raining, a looping slide on stilts. THE
+// The lazy river: water by the road, floats drifting, friends floating by in rubber rings, water cannons and tipping
+// bucket trees, a looping slide on stilts. Round the park: pools with swimmers, lifeguard chairs, towel racks, snack
+// shacks, bunting, slide tubes over the road and spray arches you drive through (the splash lands on the camera). THE
 // SPLASH FORT (the live setpiece): its giant bucket fills, tips and pours, the water running down the fort's chutes
 // into waterfalls either side of the road (never over it). The wave pool: the boardwalk deck, waves rolling in under
 // it, floats riding them, lifeguard chairs and the wave machine house. Home past the giant floats on the lagoon.
@@ -146,19 +148,35 @@ window.SPLASH = (() => {
       words(g, "up!", 110, 160, 90, 26, CREAM);
     });
   }
-  function shroom(v) {   // a mushroom fountain: a chunky stalk, a big domed cap with spots (the water rains off its rim live)
-    const cap = v ? CORAL : LILAC, capD = v ? CORALD : LILACD;
+  // the splash pad's water toys (glow-up: Jaime asked "are these giant mushrooms?", so they're clear water toys now,
+  // each on its own wet splash pad): v0 a TIPPING BUCKET TREE (a teal post, a yellow crossbar, three buckets hung
+  // under it, drawn live: they fill, one tips and pours onto the pad), v1 a WATER CANNON turret (a round cream turret
+  // with a coral cap and a yellow barrel, its jet arcing out live onto the pad beside it)
+  function shroom(v) {
     return bake(420, 460, (g) => {
-      foot(g, 210, 450, 150, 10);
-      ell(g, 210, 446, 140, 14); fs(g, AQUA, 5);
-      rr(g, 176, 180, 68, 268, 30); fs(g, CREAM, 7);
-      g.beginPath(); g.moveTo(230, 200); g.quadraticCurveTo(240, 320, 232, 440); g.strokeStyle = "rgba(122,78,50,.25)"; g.lineWidth = 8; g.stroke();
-      g.beginPath(); g.moveTo(20, 200); g.quadraticCurveTo(210, -60, 400, 200); g.quadraticCurveTo(210, 236, 20, 200); g.closePath(); fs(g, cap, 8);
-      g.beginPath(); g.moveTo(40, 196); g.quadraticCurveTo(210, 226, 380, 196); g.strokeStyle = capD; g.lineWidth = 10; g.stroke();
-      for (const [x, y, r] of [[130, 120, 26], [250, 90, 30], [320, 150, 20], [90, 170, 16], [200, 160, 18]]) { ell(g, x, y, r, r * 0.8); fs(g, CREAM, 4); }
+      foot(g, 210, 452, 190, 8);
+      ell(g, 210, 444, 196, 15); fs(g, "#bfe6f0", 5); ell(g, 210, 442, 150, 10); g.fillStyle = AQUA; g.fill();
+      if (!v) {
+        rr(g, 190, 70, 40, 376, 14); fs(g, TEAL, 7);
+        rr(g, 196, 90, 10, 340, 5); g.fillStyle = "rgba(255,255,255,.35)"; g.fill();
+        rr(g, 30, 60, 360, 34, 14); fs(g, YEL, 7);
+        for (const x of [70, 210, 350]) { rr(g, x - 6, 88, 12, 34, 4); fs(g, STEEL, 4); }
+        circ(g, 210, 46, 22); fs(g, CORAL, 6);
+        rr(g, 150, 400, 120, 40, 14); fs(g, TEAL, 6);
+      } else {
+        rr(g, 176, 250, 68, 196, 20); fs(g, STEEL, 7);
+        rr(g, 120, 140, 180, 140, 40); fs(g, CREAM, 8);
+        rr(g, 120, 210, 180, 26, 8); g.fillStyle = TEAL; g.fill(); rr(g, 120, 140, 180, 140, 40); fs(g, null, 8);
+        g.beginPath(); g.moveTo(108, 150); g.quadraticCurveTo(210, 40, 312, 150); g.closePath(); fs(g, CORAL, 8);
+        circ(g, 210, 70, 14); fs(g, YEL, 5);
+        // the barrel (aimed up and out; the jet is drawn live from its muzzle)
+        const sd = v === 2 ? -1 : 1; g.save(); g.translate(210 + sd * 40, 186); g.rotate(sd > 0 ? -0.55 : Math.PI + 0.55); rr(g, 0, -26, 150, 52, 22); fs(g, YEL, 7); rr(g, 128, -32, 34, 64, 14); fs(g, ORANGE, 6); g.restore();
+        circ(g, 210 + sd * 40, 186, 30); fs(g, YELD, 6);
+        rr(g, 150, 400, 120, 40, 14); fs(g, TEAL, 6);
+      }
     });
   }
-  const SHR = { w: 420, h: 460, rim: [40, 380], y: 202 };
+  const SHR = { w: 420, h: 460, rim: [40, 380], y: 202, bar: 94, buckets: [70, 210, 350], muzzle: [250 + Math.cos(-0.55) * 160, 186 + Math.sin(-0.55) * 160] };
   function floatArt(v) {   // pool floats: 0 a pink donut with sprinkles, 1 a watermelon slice, 2 a yellow star, 3 a blue ring, 4 a beach ball
     return bake(260, 170, (g) => {
       ell(g, 130, 140, 120, 22); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();   // the ripple it sits in
@@ -326,34 +344,177 @@ window.SPLASH = (() => {
       ell(g, 260, 132, 34, 10); fs(g, YELD, 5);
     });
   }
-  // THE SLIDE TOWER, far off (baked low-res; it is only ever seen far): a tall cream and teal tower, a red cap and flag,
-  // the spiral ramp round it, slide tubes tangling down round it in four colours, splash pools at its foot
+  // THE SLIDE TOWER, far off (baked low-res; it is only ever seen far): a tall cream and teal tower with a red cap and
+  // flag, and OUR ROAD wrapping round it as one chunky spiral ramp (glow-up, Jaime: the old thin tan bands "looked like
+  // a drawing accident"): the road-coloured deck seen a little from above, a coral-and-cream kerb fascia under its
+  // edge and the white railing on posts along it, the back of each turn going behind the tower and the front of it
+  // passing in front, all one continuous ribbon (never slats). At its foot the entrance: a big arched doorway with the
+  // "Slide Tower" board over it, the ramp starting out of it. Three slide tubes loop out of its top and down into the
+  // splash pools either side.
   const TWR = { w: 900, h: 1700 };
   function towerFar() {
     return bake(TWR.w, TWR.h, (g) => {
-      const C = 450;
-      ell(g, C, 1640, 420, 60); fs(g, POOL, 8);
-      ell(g, C, 1630, 340, 40); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 8; g.stroke();
-      rr(g, C - 150, 200, 300, 1440, 30); fs(g, CREAM, 10);
-      g.save(); rr(g, C - 150, 200, 300, 1440, 30); g.clip();
-      for (let y = 300; y < 1640; y += 180) { g.fillStyle = TEAL; g.fillRect(C - 160, y, 320, 70); }
-      g.fillStyle = "rgba(120,80,60,.12)"; g.fillRect(C + 60, 200, 100, 1440);
-      g.restore(); rr(g, C - 150, 200, 300, 1440, 30); fs(g, null, 10);
-      for (let y = 420; y < 1600; y += 180) { circ(g, C - 60, y, 24); fs(g, AQUAL, 6); circ(g, C + 60, y + 90, 24); fs(g, AQUAL, 6); }
-      // the spiral ramp (our road) wrapping round it, with its railing
-      for (let k = 0; k < 6; k++) { const y = 1520 - k * 220; g.beginPath(); g.moveTo(C - 230, y + 70); g.quadraticCurveTo(C, y + 140, C + 230, y - 40); g.strokeStyle = O; g.lineWidth = 40; g.stroke(); g.strokeStyle = "#f7e4c6"; g.lineWidth = 26; g.stroke(); g.strokeStyle = CREAM; g.lineWidth = 6; g.beginPath(); g.moveTo(C - 230, y + 52); g.quadraticCurveTo(C, y + 120, C + 230, y - 58); g.stroke(); }
-      // the tangled slides: four tubes looping down round it
-      const tube = (pts, col) => { for (const [w, c] of [[64, O], [50, col], [10, "rgba(255,255,255,.55)"]]) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 6) g.bezierCurveTo(pts[k], pts[k + 1], pts[k + 2], pts[k + 3], pts[k + 4], pts[k + 5]); g.strokeStyle = c; g.lineWidth = w; g.stroke(); } };
-      tube([C + 140, 300, C + 420, 360, C + 400, 640, C + 200, 700, C - 40, 760, C - 420, 740, C - 400, 1000, C - 380, 1240, C - 60, 1300, C + 240, 1560], YEL);
-      tube([C - 140, 380, C - 440, 440, C - 400, 760, C - 160, 820, C + 160, 880, C + 430, 980, C + 380, 1240, C + 340, 1440, C + 80, 1520, C - 200, 1600], CORAL);
-      tube([C + 140, 560, C + 360, 600, C + 360, 820, C + 160, 860, C + 360, 1020, C + 440, 1300, C + 360, 1580], LILAC);
-      tube([C - 140, 900, C - 380, 940, C - 400, 1180, C - 200, 1220, C - 420, 1380, C - 440, 1560, C - 300, 1610], GREEN);
+      const C = 450, TR0 = 150, RIN = 158, ROUT = 268, RY = 0.2, PITCH = 270, BASE = 1640, TURNS = 4.6, DEPTH = 34;
+      // a point on the ramp: angle a (0 = right side, PI/2 = front), radius r; climbing as a grows
+      const PX = (a, r) => C + Math.cos(a) * r, PY = (a, r) => BASE - (a / (Math.PI * 2)) * PITCH + Math.sin(a) * r * RY;
+      const tube = (pts, col) => { for (const [w, c] of [[66, O], [52, col], [10, "rgba(255,255,255,.55)"]]) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 6) g.bezierCurveTo(pts[k], pts[k + 1], pts[k + 2], pts[k + 3], pts[k + 4], pts[k + 5]); g.strokeStyle = c; g.lineWidth = w; g.stroke(); } };
+      // the splash pools at its foot
+      ell(g, C, 1630, 430, 62); fs(g, POOL, 8);
+      ell(g, C, 1622, 350, 40); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 8; g.stroke();
+      // the slide tubes: out of the top, looping wide, down to the pools (behind the tower body)
+      tube([C + 120, 330, C + 430, 380, C + 430, 700, C + 300, 860, C + 180, 1010, C + 440, 1200, C + 380, 1600], YEL);
+      tube([C - 120, 420, C - 440, 470, C - 430, 820, C - 320, 960, C - 200, 1110, C - 440, 1320, C - 360, 1600], LILAC);
+      const ramp = (a0, a1, back) => {   // one run of the ramp between two angles (one side of the tower), as ONE ribbon
+        const n = Math.max(4, Math.ceil((a1 - a0) / 0.07)), deckT = back ? "#e9d3b4" : "#f1dcc2", fas = back ? "#e9786a" : CORAL;
+        const edge = (r, dy) => { for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; g.lineTo(PX(a, r), PY(a, r) + dy); } };
+        const edgeR = (r, dy) => { for (let k = n; k >= 0; k--) { const a = a0 + (a1 - a0) * k / n; g.lineTo(PX(a, r), PY(a, r) + dy); } };
+        // the fascia under the outer edge: cream, with the coral kerb blocks along it (one path, dashed)
+        g.beginPath(); g.moveTo(PX(a0, ROUT), PY(a0, ROUT)); edge(ROUT, 0); edgeR(ROUT, DEPTH); g.closePath(); g.fillStyle = back ? "#f3e6d2" : CREAM; g.fill(); g.strokeStyle = O; g.lineWidth = 7; g.lineJoin = "round"; g.stroke();
+        g.beginPath(); g.moveTo(PX(a0, ROUT), PY(a0, ROUT) + DEPTH / 2); edge(ROUT, DEPTH / 2); g.setLineDash([30, 30]); g.strokeStyle = fas; g.lineWidth = DEPTH - 12; g.lineCap = "butt"; g.stroke(); g.setLineDash([]); g.lineCap = "round";
+        // the deck: the road itself, its centre line, its inside kerb against the tower
+        g.beginPath(); g.moveTo(PX(a0, RIN), PY(a0, RIN)); edge(RIN, 0); edgeR(ROUT, 0); g.closePath(); g.fillStyle = deckT; g.fill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+        g.beginPath(); g.moveTo(PX(a0, (RIN + ROUT) / 2), PY(a0, (RIN + ROUT) / 2)); edge((RIN + ROUT) / 2, 0); g.setLineDash([18, 22]); g.strokeStyle = CREAM; g.lineWidth = 5; g.stroke(); g.setLineDash([]);
+        // the railing along the outer edge: posts, a top rail and a mid rail
+        const RH = 46;
+        for (let k = 0; k <= n; k += 3) { const a = a0 + (a1 - a0) * k / n, x = PX(a, ROUT), y = PY(a, ROUT); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - RH); g.strokeStyle = O; g.lineWidth = 11; g.stroke(); g.strokeStyle = WHITE; g.lineWidth = 5; g.stroke(); }
+        for (const [h, w] of [[RH, 12], [RH * 0.5, 9]]) { g.beginPath(); g.moveTo(PX(a0, ROUT), PY(a0, ROUT) - h); edge(ROUT, -h); g.strokeStyle = O; g.lineWidth = w; g.stroke(); g.strokeStyle = WHITE; g.lineWidth = w - 6; g.stroke(); }
+      };
+      // the backs of the turns (behind the tower), then the tower, then the fronts of the turns
+      for (let t = 0; t < TURNS; t++) { const a0 = Math.PI + t * Math.PI * 2, a1 = Math.min(a0 + Math.PI, TURNS * Math.PI * 2); if (a1 > a0) ramp(a0, a1, true); }
+      rr(g, C - TR0, 150, TR0 * 2, 1490, 30); fs(g, CREAM, 10);
+      g.save(); rr(g, C - TR0, 150, TR0 * 2, 1490, 30); g.clip();
+      for (let y = 260; y < 1640; y += PITCH) { g.fillStyle = TEAL; g.fillRect(C - 160, y, 320, 64); }
+      g.fillStyle = "rgba(120,80,60,.12)"; g.fillRect(C + 70, 150, 90, 1490);
+      g.restore(); rr(g, C - TR0, 150, TR0 * 2, 1490, 30); fs(g, null, 10);
+      for (let y = 380; y < 1360; y += PITCH) { circ(g, C - 50, y, 24); fs(g, AQUAL, 6); circ(g, C + 50, y + 26, 24); fs(g, AQUAL, 6); }
+      // the entrance at its foot: a big arched doorway (dark inside), a teal frame, the "Slide Tower" board over it
+      g.beginPath(); g.moveTo(C - 110, 1640); g.lineTo(C - 110, 1540); g.quadraticCurveTo(C, 1450, C + 110, 1540); g.lineTo(C + 110, 1640); g.closePath(); fs(g, TEAL, 10);
+      g.beginPath(); g.moveTo(C - 78, 1640); g.lineTo(C - 78, 1550); g.quadraticCurveTo(C, 1486, C + 78, 1550); g.lineTo(C + 78, 1640); g.closePath(); fs(g, "#2f7f93", 7);
+      g.beginPath(); g.moveTo(C - 78, 1640); g.lineTo(C - 40, 1590); g.lineTo(C + 40, 1590); g.lineTo(C + 78, 1640); g.closePath(); g.fillStyle = "#f1dcc2"; g.fill();
+      rr(g, C - 130, 1400, 260, 56, 22); fs(g, CORAL, 8); words(g, "Slide Tower", C, 1429, 220, 38);
+      for (let t = 0; t < TURNS; t++) { const a0 = t * Math.PI * 2 + (t === 0 ? Math.PI * 0.62 : 0), a1 = Math.min(t * Math.PI * 2 + Math.PI, TURNS * Math.PI * 2); if (a1 > a0) ramp(a0, a1, false); }
+      // the coral tube down the front, last, into the pool on the right
+      tube([C + 80, 560, C + 380, 600, C + 400, 900, C + 250, 1060, C + 120, 1200, C + 330, 1420, C + 250, 1610], CORAL);
       // the cap: a red dome with a scalloped hem, a flag on top
-      g.beginPath(); g.moveTo(C - 190, 210); g.quadraticCurveTo(C, 30, C + 190, 210); g.closePath(); fs(g, CORAL, 10);
-      g.beginPath(); g.moveTo(C - 190, 210); for (let k = 0; k < 6; k++) g.arc(C - 158 + k * 63.3, 210, 31.7, Math.PI, 0, true); g.closePath(); fs(g, YEL, 8);
-      g.beginPath(); g.moveTo(C, 100); g.lineTo(C, 10); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
-      g.beginPath(); g.moveTo(C, 14); g.lineTo(C + 90, 36); g.lineTo(C, 60); g.closePath(); fs(g, TEAL, 7);
+      g.beginPath(); g.moveTo(C - 190, 160); g.quadraticCurveTo(C, -10, C + 190, 160); g.closePath(); fs(g, CORAL, 10);
+      g.beginPath(); g.moveTo(C - 190, 160); for (let k = 0; k < 6; k++) g.arc(C - 158 + k * 63.3, 160, 31.7, Math.PI, 0, true); g.closePath(); fs(g, YEL, 8);
+      g.beginPath(); g.moveTo(C, 60); g.lineTo(C, 6); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      g.beginPath(); g.moveTo(C, 8); g.lineTo(C + 80, 26); g.lineTo(C, 46); g.closePath(); fs(g, TEAL, 7);
     }, 1);
+  }
+
+  // the tower's entrance over the foot of the ramp (1600 x 1240, for 4800 world): two chunky pillars in the tower's
+  // cream and teal, a deep arch between them (its inside a darker teal, so it reads as a doorway into the tower), the
+  // coral cap with its yellow scallops and the "Slide Tower" board on top
+  function entry() {
+    return bake(1600, 1240, (g) => {
+      const L = 184, R = 1416, PW = 220, TOP = 560;
+      // the arch's inside (its soffit, seen as you go under), then the face
+      { const r0 = 800 - L - PW / 2, r1 = r0 - 46; g.beginPath(); g.moveTo(L + PW / 2, TOP + 240); g.lineTo(L + PW / 2, TOP); g.ellipse(800, TOP, r0, r0 * 0.6, 0, Math.PI, 0); g.lineTo(R - PW / 2, TOP + 240); g.lineTo(R - PW / 2 - 46, TOP + 200); g.lineTo(R - PW / 2 - 46, TOP); g.ellipse(800, TOP, r1, r1 * 0.6 - 10, 0, 0, Math.PI, true); g.lineTo(L + PW / 2 + 46, TOP + 200); g.closePath();
+        g.fillStyle = "#3f9fb0"; g.fill(); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); }
+      const face = () => { g.beginPath(); g.moveTo(L - PW / 2, 1240); g.lineTo(L - PW / 2, TOP); g.ellipse(800, TOP, 800 - L + PW / 2, 440, 0, Math.PI, 0); g.lineTo(R + PW / 2, 1240); g.lineTo(R - PW / 2, 1240); g.lineTo(R - PW / 2, TOP); g.ellipse(800, TOP, R - PW / 2 - 800, 300, 0, 0, Math.PI, true); g.lineTo(L + PW / 2, 1240); g.closePath(); };
+      face(); g.fillStyle = CREAM; g.fill();
+      g.save(); face(); g.clip();
+      for (const y of [700, 980]) { g.fillStyle = TEAL; g.fillRect(0, y, 1600, 80); }
+      g.beginPath(); g.ellipse(800, TOP, 800 - L + PW / 2, 440, 0, Math.PI, 0); g.ellipse(800, TOP, 800 - L - PW / 2 + 60, 360, 0, 0, Math.PI, true); g.closePath(); g.fillStyle = TEAL; g.fill();
+      g.fillStyle = "rgba(120,80,60,.1)"; g.fillRect(R - 10, 0, PW / 2 + 20, 1240);
+      g.restore(); face(); g.strokeStyle = O; g.lineWidth = 12; g.lineJoin = "round"; g.stroke();
+      // portholes on the pillars, bases
+      for (const x of [L, R]) { circ(g, x, 850, 46); fs(g, AQUAL, 8); ell(g, x - 12, 836, 10, 14); g.fillStyle = WHITE; g.fill(); rr(g, x - PW / 2 - 16, 1170, PW + 32, 70, 16); fs(g, SANDD, 9); }
+      // the cap: a coral roof along the arch's top with yellow scallops
+      g.beginPath(); g.moveTo(L - PW / 2 - 40, TOP + 30); g.ellipse(800, TOP + 30, 800 - L + PW / 2 + 40, 490, 0, Math.PI, 0); g.lineTo(R + PW / 2 + 40, TOP + 30);
+      g.ellipse(800, TOP + 30, 800 - L + PW / 2 - 10, 440, 0, 0, Math.PI, true); g.closePath(); fs(g, CORAL, 10);
+      // the board
+      rr(g, 460, 40, 680, 170, 50); fs(g, CORAL, 12);
+      g.beginPath(); g.moveTo(500, 84); for (let k = 0; k < 6; k++) g.quadraticCurveTo(540 + k * 100, 60 + (k % 2 ? 24 : -8), 600 + k * 100, 80); g.strokeStyle = CREAM; g.lineWidth = 8; g.stroke();
+      words(g, "Slide Tower", 800, 140, 560, 92);
+      for (const x of [520, 1080]) { A.star(g, x, 220, 30, 13); fs(g, YEL, 6); }
+    }, 1);
+  }
+
+  // ---------- the busy park (glow-up: "the scenery is a little plain") ----------
+  // a pool on the lawn (1000 x 380, for 3000 world): a cream tiled rim, the water, lane ropes of floats, a ladder; the
+  // swimmers (friends in rubber rings), a beach ball and the ripples are drawn live in it
+  const POOLA = { w: 1000, h: 380, water: [70, 120, 930, 340] };
+  function poolArt(v) {
+    return bake(POOLA.w, POOLA.h, (g) => {
+      rr(g, 20, 80, 960, 296, 90); fs(g, v ? "#f6e7cf" : CREAM, 9);   // (baked at 1x: it lies flat and small)
+      rr(g, 64, 116, 872, 228, 64); fs(g, v ? "#62d2ee" : POOL, 7);
+      rr(g, 90, 136, 820, 120, 50); g.fillStyle = "rgba(255,255,255,.18)"; g.fill();
+      for (const y of [190, 270]) for (let x = 120; x < 900; x += 40) { circ(g, x, y, 9); g.fillStyle = (x / 40) % 2 < 1 ? CORAL : CREAM; g.fill(); }
+      for (const [x, y] of [[200, 160], [620, 300], [800, 180]]) { g.beginPath(); g.moveTo(x - 40, y); g.quadraticCurveTo(x, y - 10, x + 40, y); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 6; g.stroke(); }
+      for (const x of [880, 910]) { g.beginPath(); g.moveTo(x, 100); g.quadraticCurveTo(x, 40, x - 26, 40); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = STEEL; g.lineWidth = 6; g.stroke(); }
+    }, 1);
+  }
+  function snackHut() {   // the Snack Shack: a wooden hut with a scalloped awning, a counter, a giant ice-lolly on the roof
+    return bake(560, 600, (g) => {
+      foot(g, 280, 592, 230, 9);
+      rr(g, 70, 250, 420, 340, 18); fs(g, WOOD, 8);
+      for (let y = 290; y < 580; y += 46) { g.beginPath(); g.moveTo(74, y); g.lineTo(486, y); g.strokeStyle = WOODD; g.lineWidth = 4; g.stroke(); }
+      rr(g, 120, 300, 320, 150, 14); fs(g, "#5a3a2a", 7);
+      rr(g, 100, 440, 360, 36, 10); fs(g, CREAM, 7);
+      for (const [x, c] of [[170, PINK], [240, YEL], [310, "#7ac8ff"], [380, MINT]]) { g.beginPath(); g.moveTo(x - 16, 436); g.lineTo(x + 16, 436); g.lineTo(x, 470); g.closePath(); g.fillStyle = "#f3d29a"; g.fill(); g.beginPath(); g.arc(x, 430, 18, Math.PI, 0); g.closePath(); fs(g, c, 4); }
+      g.beginPath(); g.moveTo(40, 260); g.lineTo(520, 260); g.lineTo(490, 200); g.lineTo(70, 200); g.closePath(); fs(g, TEAL, 8);
+      g.beginPath(); g.moveTo(40, 260); for (let k = 0; k < 8; k++) g.arc(70 + k * 60, 260, 30, Math.PI, 0, true); g.closePath(); fs(g, CREAM, 6);
+      rr(g, 160, 150, 240, 56, 22); fs(g, CORAL, 7); words(g, "Snack Shack", 280, 179, 210, 34);
+      rr(g, 262, 30, 36, 130, 12); fs(g, "#e9c08a", 5);
+      rr(g, 220, -10 + 20, 120, 100, 46); fs(g, PINK, 7); rr(g, 220, 70, 120, 30, 0); g.fillStyle = "#ffd0dc"; g.fill(); rr(g, 220, 10, 120, 90, 46); fs(g, null, 7);
+    });
+  }
+  function towelRack(v) {   // a wooden towel rack with three bright towels hung over it
+    return bake(320, 260, (g) => {
+      foot(g, 160, 252, 140, 7);
+      for (const x of [40, 280]) { rr(g, x - 9, 60, 18, 196, 6); fs(g, WOOD, 5); }
+      rr(g, 24, 56, 272, 18, 8); fs(g, WOODD, 5);
+      const C = v ? [YEL, TEAL, CORAL] : [PINK, LILAC, MINT];
+      for (let k = 0; k < 3; k++) { const x = 60 + k * 72; rr(g, x, 62, 64, 130 + (k % 2) * 30, 10); fs(g, C[k], 5); rr(g, x, 150 + (k % 2) * 30, 64, 14, 0); g.fillStyle = CREAM; g.fill(); }
+    });
+  }
+  // a spray arch over the road (1600 x 1000, for 4600 world): a teal tube hoop on two splash pads, yellow nozzle
+  // bands along its underside; the water showering down from the nozzles is live (you drive through it)
+  const SPRAY = { w: 1600, h: 1000, cx: 800, cy: 960, r: 690, noz: 9 };
+  function sprayArch(v) {
+    return bake(SPRAY.w, SPRAY.h, (g) => {
+      const { cx, cy, r } = SPRAY, c = v ? LILAC : TEAL, d = v ? LILACD : TEALD;
+      for (const x of [cx - r, cx + r]) { ell(g, x, 968, 84, 24); fs(g, "#bfe6f0", 6); }
+      g.beginPath(); g.arc(cx, cy, r, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 98; g.stroke(); g.strokeStyle = c; g.lineWidth = 82; g.stroke();
+      g.beginPath(); g.arc(cx, cy, r + 18, Math.PI + 0.05, -0.05); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 14; g.stroke();
+      g.beginPath(); g.arc(cx, cy, r - 28, Math.PI, 0); g.strokeStyle = d; g.lineWidth = 16; g.stroke();
+      for (let n = 0; n < SPRAY.noz; n++) { const a = Math.PI + Math.PI * (n + 0.5) / SPRAY.noz; g.save(); g.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.rotate(a + Math.PI / 2); rr(g, -26, -50, 52, 66, 12); fs(g, YEL, 6); g.restore(); }
+      for (const x of [cx - r, cx + r]) { rr(g, x - 60, 900, 120, 70, 18); fs(g, c, 7); }
+    }, 1);
+  }
+  // the swimmers: friends not in this race, bobbing in rubber rings (their own closet faces, Dress-Up Closet)
+  const SWIM = { imgs: {}, ids: [], key: null, list: [], ring: null };
+  function swimmerArt(face, col) {   // 200 x 170: the ring's back, the head, the ring's front over the chin
+    return bake(200, 170, (g) => {
+      ell(g, 100, 136, 96, 24); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+      g.beginPath(); g.ellipse(100, 120, 88, 34, 0, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 40; g.stroke(); g.strokeStyle = col; g.lineWidth = 30; g.stroke();
+      if (face) g.drawImage(face, 30, -6, 140, 140);
+      g.beginPath(); g.ellipse(100, 120, 88, 34, 0, 0, Math.PI); g.strokeStyle = O; g.lineWidth = 40; g.stroke(); g.strokeStyle = col; g.lineWidth = 30; g.stroke();
+      for (const a of [0.5, 1.6, 2.7]) { const x = 100 + Math.cos(a) * 88, y = 120 + Math.sin(a) * 34; rr(g, x - 9, y - 14, 18, 28, 6); g.fillStyle = CREAM; g.fill(); }
+    }, 1);
+  }
+  function loadSwimmers() {
+    const V = window.COZY_VISIT, CAST = A.CAST || []; if (!V || !V.drawFriend) return;
+    const RINGS = [CORAL, YEL, "#7ac8ff", PINK, MINT, LILAC, ORANGE];
+    CAST.forEach((f, n) => {
+      if (SWIM.imgs[f.id]) return;
+      let svg = null; try { svg = V.drawFriend(f.id, { viewBox: (V.faceBox && V.faceBox(f.id)) || "12 16 176 176" }); } catch (e) { svg = null; }
+      if (!svg) return;
+      A.svgImage(svg, 280, 280).then((im) => { if (im) SWIM.imgs[f.id] = A.mips(swimmerArt(im, RINGS[n % RINGS.length])); });
+    });
+  }
+  function swimmersNow() {   // who swims this race: the friends who aren't racing (never a racer twice)
+    const R = window.__racer, ks = R && R.karts && R.karts();
+    if (ks && ks !== SWIM.key) { SWIM.key = ks; SWIM.list.length = 0; for (const f of A.CAST || []) if (!ks.some((k) => k.f && k.f.id === f.id)) SWIM.list.push(f.id); }
+    return SWIM.list;
+  }
+  function swimmer(g, n, x, y, w, t, ph) {   // swimmer n of this race's list at (x, y) (its water line), w wide
+    const L = swimmersNow(); if (!L.length || w < 3) return;
+    const m = SWIM.imgs[L[n % L.length]]; if (!m) return;
+    const h = w * 170 / 200, bob = Math.sin(t * 2.1 + ph) * h * 0.05;
+    g.drawImage(A.pick(m, w * DPRn), x - w / 2, y - h * 0.8 + bob, w, h);
   }
 
   // ---------- the sky ----------
@@ -415,7 +576,7 @@ window.SPLASH = (() => {
     const layers = [crop(far, span(farTop, -1), h), crop(mid, span(midTop, -1) - h * 0.32, h), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
     // the park far below (seen from up the tower): lawns, paths, pools with white rims, umbrellas and loungers, rows
     // getting bigger towards the bottom of the view; it tiles side to side
-    const pw = w, ph = Math.round(H * 0.62);
+    const pw = w, ph = Math.round(H * 0.34);   // (squeezed: from up the tower the near rows, pools and slides big, show between the horizon and the rail)
     const pano = A.bake(pw * DPR, ph * DPR, (c) => {
       c.scale(DPR, DPR); c.lineJoin = "round";
       c.fillStyle = "#94d77a"; c.fillRect(0, 0, pw, ph);
@@ -432,12 +593,19 @@ window.SPLASH = (() => {
             c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(x + pwid * 0.3, py - phh * 0.15, pwid * 0.3, Math.max(1, phh * 0.12));
           } else if (q < 0.75) {   // umbrellas
             for (let u = 0; u < 3; u++) { c.beginPath(); c.arc(x + u * 14 * k, y0 + hgt * (0.7 + (u % 2) * 0.12), 5 * k, 0, Math.PI * 2); c.fillStyle = [CORAL, YEL, TEAL, LILAC][(u + r) % 4]; c.fill(); c.strokeStyle = "rgba(122,78,50,.4)"; c.lineWidth = 1; c.stroke(); }
+          } else if (q > 0.93 && r >= 4) {   // a slide from above: a curly tube running down to a splash pool
+            const L = (90 + rnd() * 80) * k, yy = y0 + hgt * 0.3, col = [YEL, CORAL, LILAC, GREEN][(r + (x | 0)) % 4];
+            c.beginPath(); c.moveTo(x, yy); c.bezierCurveTo(x + L * 0.6, yy - hgt * 0.2, x + L * 0.2, yy + hgt * 0.7, x + L, yy + hgt * 0.5);
+            c.strokeStyle = "rgba(122,78,50,.6)"; c.lineWidth = 9 * k; c.stroke(); c.strokeStyle = col; c.lineWidth = 6 * k; c.stroke();
+            c.beginPath(); c.ellipse(x + L, yy + hgt * 0.55, 16 * k, 6 * k, 0, 0, Math.PI * 2); c.fillStyle = POOL; c.fill();
           } else {   // a palm from above: a star of fronds
             c.beginPath(); for (let a = 0; a < 6; a++) { const aa = a * 1.047; c.moveTo(x, y0 + hgt * 0.75); c.lineTo(x + Math.cos(aa) * 9 * k, y0 + hgt * 0.75 + Math.sin(aa) * 5 * k); }
             c.strokeStyle = LEAFD; c.lineWidth = 3 * k; c.stroke();
           }
         }
       }
+      // further rows paler (the summer haze between you and them), for depth
+      for (let r = 0; r < 9; r++) { const y0 = ph * Math.pow(r / 9, 1.5), y1 = ph * Math.pow((r + 1) / 9, 1.5); c.fillStyle = `rgba(226,246,255,${(0.5 * Math.pow(1 - r / 8, 1.6)).toFixed(3)})`; c.fillRect(0, y0, pw, y1 - y0 + 0.5); }
     }, 1);
     sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, pano, pw, ph,
       sun: SC.sunArt(H * 0.4 * DPR / 200),
@@ -471,16 +639,21 @@ window.SPLASH = (() => {
     if (vq > 0.99) return;
     if (vq > 0.01) g.globalAlpha = 1 - vq;
     if (alt > 0.02) {   // up the tower: the park far below, under the horizon (the ramp's edge and the drop show it)
-      const off = px(mod(-skyX * 0.5, sky.pw), DPR), y0 = horizon + sink * 0.2;
+      const y0 = horizon + sink * 0.2;
       g.fillStyle = "#94d77a"; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
-      for (let k = -1; k <= 1; k++) { const ox = off + k * sky.pw; if (ox > W || ox + sky.pw < 0) continue; g.drawImage(sky.pano, ox, y0, sky.pw, sky.ph); }
+      // three bands of it, the nearer ones sliding by faster as you turn (parallax: the park reads as deep, not flat)
+      for (let b = 0; b < 3; b++) {
+        const ya = PB[b], yb = PB[b + 1], o = px(mod(-skyX * PBS[b], sky.pw), DPR), sy0 = ya * sky.ph, sh = (yb - ya) * sky.ph;
+        for (let k = -1; k <= 1; k++) { const ox = o + k * sky.pw; if (ox > W || ox + sky.pw < 0) continue; g.drawImage(sky.pano, 0, sy0 * DPR, sky.pano.width, Math.max(1, sh * DPR), ox, y0 + sy0, sky.pw, sh + 0.6); }
+      }
       if (y0 + sky.ph < H) { g.fillStyle = "#9edd84"; g.fillRect(-20, y0 + sky.ph - 1, W + 40, H - y0 - sky.ph + 2); }
       // a soft summer haze over it, thicker up high
       g.fillStyle = HAZE[Math.min(9, Math.round(alt * 9))]; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
     } else { g.fillStyle = "#8fd47a"; g.fillRect(-20, horizon, W + 40, H - horizon + 20); }
     g.globalAlpha = 1;
   }
-  const HAZE = []; for (let k = 0; k <= 9; k++) HAZE.push(`rgba(230,248,255,${(0.2 + k / 9 * 0.3).toFixed(3)})`);
+  const PB = [0, Math.pow(3 / 9, 1.5), Math.pow(6 / 9, 1.5), 1], PBS = [0.28, 0.5, 0.85];
+  const HAZE = []; for (let k = 0; k <= 9; k++) HAZE.push(`rgba(230,248,255,${(0.08 + k / 9 * 0.14).toFixed(3)})`);
   // how much of the view under the horizon is the whirlpool: in from the last stretch of the drop, all through the bowl
   function vortexQ() {
     const R = window.__racer, me = R && R.player && R.player(); if (!me || !TR) return 0;
@@ -518,10 +691,10 @@ window.SPLASH = (() => {
     let a, rise = 0;
     if (i >= st.tower && i < st.wave) a = 0;
     else if (i >= st.wave && i < st.wave + 120) a = clamp((i - st.wave - 30) / 70, 0, 1), rise = 1 - a, a = a > 0 ? 1 : 0;
-    else a = clamp(dA / 26, 0, 1);
+    else a = clamp(dA / 4, 0, 1);   // (solid right up to the entrance, which then fills the view)
     if (a <= 0.01) { FT.x = null; return; }
     const farX = mod(W * 0.4 - skyX * 0.05, W * 1.6) - W * 0.3;
-    const th = dA > 240 ? horizon * (0.9 + 0.5 * clamp(1 - (dA - 240) / 900, 0, 1)) : horizon * lerp(2.6, 1.4, Math.pow(dA / 240, 1.4));
+    const th = dA > 240 ? horizon * (0.75 + 0.3 * clamp(1 - (dA - 240) / 900, 0, 1)) : horizon * lerp(2.3, 1.05, Math.pow(dA / 240, 1.2));   // (the whole tower, cap and all, in view from the gates)
     const wid0 = th * TWR.w / TWR.h, w = clamp((460 - dA) / 240, 0, 1);
     let tx = farX, tb = horizon + th * 0.02;
     if (w > 0) {   // close: it stands just right of where the ramp starts
@@ -590,6 +763,18 @@ window.SPLASH = (() => {
     if (q < 1.2 && y1 - y2 > 0.6) { const c = (hsh(Math.floor(i / 5) * 2.3) - 0.5) * 1.2, wd = 0.08 + hsh(i * 0.9) * 0.1; poly(g, x1 + (c - wd) * w1, y1, x1 + (c + wd) * w1, y1, x2 + (c + wd) * w2, y2, x2 + (c - wd) * w2, y2, STREAK); }
     if (mod(i, 4) === 0) pair(g, x1, y1, w1, x2, y2, w2, 0.6, 0.66, "rgba(255,255,255,.4)");
   }
+  // wakes behind the karts on the wet slide: two foam lines fanning out behind each kart over the next few pieces
+  const WAKE = []; for (let d = 0; d < 7; d++) WAKE.push(`rgba(255,255,255,${(0.9 - d * 0.12).toFixed(2)})`);
+  function wakes(g, s, x1, y1, w1, x2, y2, w2) {
+    if (!TR || y1 - y2 < 0.4) return;
+    for (let d = 0; d < 7; d++) {
+      const cars = TR.segs[(s.i + d) % TR.N].cars;
+      for (let c = 0; c < cars.length; c++) { const k = cars[c]; if (!k.f || k.air) continue;
+        const sp = 0.16 + d * 0.06, wd = 0.04;
+        for (const sd of FSIDES) { const cx = k.x + sd * sp; poly(g, x1 + (cx - wd) * w1, y1, x1 + (cx + wd) * w1, y1, x2 + (cx - sd * 0.06 + wd) * w2, y2, x2 + (cx - sd * 0.06 - wd) * w2, y2, WAKE[d]); }
+      }
+    }
+  }
   let padAt = new Map();
   function segment(g, s, p1, p2, W, START) {
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone, k5 = Math.floor(i / 5) % 2;
@@ -619,6 +804,7 @@ window.SPLASH = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, 1, 1.2, LIP[Math.floor(i / 3) % 2]);
       pair(g, x1, y1, w1, x2, y2, w2, 1.2, 1.2 + o, O);
       slideWater(g, s, x1, y1, w1, x2, y2, w2, z === "drop" ? 9 : 6);
+      wakes(g, s, x1, y1, w1, x2, y2, w2);
       return;
     }
     if (s.gap || (z === "pool" && TR && i <= TR.stretch.lip + 12)) {   // the splash pool under the flight: water right across
@@ -794,6 +980,9 @@ window.SPLASH = (() => {
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
     DPRn = DPR;
+    // up the tower: until you reach its entrance, the tower is its far picture; the ramp's own walls, rails, legs and
+    // slide arcs beyond the first few pieces stay hidden (seen from outside they were flat panels with raw ends)
+    if (TR && (sp.tw != null || (sp._mid && (k === "wpcore" || k === "wprail")))) { const n = sp.tw != null ? sp.tw : sp._seg; if (n > TR.stretch.tower + 6 && n < TR.stretch.top + 8 && offTower()) return true; }   // (the kit's in-between points too)
     if (k === "wprail") return KIT().fence(g, sp, sx, sy, ww, clip, RAIL);
     if (k === "wpdrail") return KIT().fence(g, sp, sx, sy, ww, clip, DRAIL);
     if (k === "wpcore") return KIT().wall(g, sp, sx, sy, ww, clip, CORE) !== false || true;
@@ -819,11 +1008,48 @@ window.SPLASH = (() => {
       g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip); g.globalAlpha = 1;
       return true;
     }
-    if (k === "wpgate" || k === "wpstart" || k === "wploop" || k === "wpwavehouse" || k === "wpchair") {
+    if (k === "wpgate" || k === "wpentry" || k === "wpstart" || k === "wploop" || k === "wpwavehouse" || k === "wpchair") {
       const a = KIT().fade(sp); if (a <= 0) return true;
       g.globalAlpha = a;
-      if (k === "wpchair") { const r = ww * 0.6; g.drawImage(RIPPLE, sx - r, sy - r * 0.18, r * 2, r * 0.36); }
+      if (k === "wpchair" && !sp.dry) { const r = ww * 0.6; g.drawImage(RIPPLE, sx - r, sy - r * 0.18, r * 2, r * 0.36); }
       draw(SP[k], sx, sy, ww, clip); g.globalAlpha = 1;
+      return true;
+    }
+    if (k === "wppool0" || k === "wppool1") {   // a pool on the lawn: swimmers bobbing in it, a beach ball
+      draw(SP[k], sx, sy, ww, clip);
+      if (ww < 30) return true;
+      const u = ww / POOLA.w, top = sy - POOLA.h * u, cl = KIT().clipTo(g, clip), ph = sp.ph || 0, n0 = sp.n || 0;
+      for (let k2 = 0; k2 < 3; k2++) { const fx = [0.25, 0.52, 0.76][k2], fy = [0.62, 0.86, 0.66][k2], x = sx + (lerp(POOLA.water[0], POOLA.water[2], fx) - POOLA.w / 2) * u + Math.sin(t * 0.4 + ph + k2) * 30 * u; swimmer(g, n0 + k2, x, top + lerp(POOLA.water[1], POOLA.water[3], fy) * u, 150 * u, t, ph + k2 * 2); }
+      if (cl) g.restore();
+      return true;
+    }
+    if (k === "wpswim") {   // a friend floating down the lazy river in a rubber ring
+      const x = sx + Math.sin(t * 0.35 + (sp.ph || 0)) * ww * 0.12, cl = KIT().clipTo(g, clip);
+      swimmer(g, sp.n || 0, x, sy, ww, t, sp.ph || 0); if (cl) g.restore();
+      return true;
+    }
+    if (k === "wpspray0" || k === "wpspray1") {   // a spray arch over the road, the water showering down off its nozzles
+      const a = KIT().fade(sp); if (a <= 0) return true;
+      g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip);
+      const u = ww / SPRAY.w, top = sy - SPRAY.h * u, cl = KIT().clipTo(g, clip);
+      if (ww > 20 && ww < g.canvas.width / DPRn * 2.2) {   // (right overhead it's the splash on the camera instead)
+        // a curtain of water from every nozzle, fanning a little as it falls; bright streaks running down it
+        g.beginPath();
+        for (let n = 0; n < SPRAY.noz; n++) {
+          const an = Math.PI + Math.PI * (n + 0.5) / SPRAY.noz, nx = sx + (SPRAY.cx + Math.cos(an) * (SPRAY.r - 40) - SPRAY.w / 2) * u, ny = top + (SPRAY.cy + Math.sin(an) * (SPRAY.r - 40)) * u, sp2 = Math.cos(an) * 0.3, hgt = sy - ny, w0 = 9 * u, w1 = 30 * u;
+          g.moveTo(nx - w0, ny); g.lineTo(nx + w0, ny); g.lineTo(nx + sp2 * hgt + w1, sy); g.lineTo(nx + sp2 * hgt - w1, sy); g.closePath();
+        }
+        g.fillStyle = "rgba(214,246,255,.55)"; g.fill(); g.strokeStyle = "rgba(60,150,190,.55)"; g.lineWidth = Math.max(0.6, 3 * u); g.stroke();
+        g.lineCap = "round"; g.strokeStyle = WHITE; g.lineWidth = Math.max(0.8, 8 * u); g.beginPath();
+        for (let n = 0; n < SPRAY.noz; n++) {
+          const an = Math.PI + Math.PI * (n + 0.5) / SPRAY.noz, nx = sx + (SPRAY.cx + Math.cos(an) * (SPRAY.r - 40) - SPRAY.w / 2) * u, ny = top + (SPRAY.cy + Math.sin(an) * (SPRAY.r - 40)) * u, sp2 = Math.cos(an) * 0.3, hgt = sy - ny;
+          for (let j = 0; j < 4; j++) { const q = mod(t * 2.2 + j / 4 + n * 0.17, 1), q2 = Math.min(1, q + 0.08), o = (j % 2 ? 1 : -1) * 12 * u; g.moveTo(nx + sp2 * hgt * q + o * (1 + q), ny + hgt * q); g.lineTo(nx + sp2 * hgt * q2 + o * (1 + q2), ny + hgt * q2); }
+        }
+        g.stroke();
+        g.beginPath(); for (let n = 0; n < SPRAY.noz; n++) { const an = Math.PI + Math.PI * (n + 0.5) / SPRAY.noz, x = sx + (SPRAY.cx + Math.cos(an) * (SPRAY.r - 40) - SPRAY.w / 2) * u + Math.cos(an) * 0.3 * (sy - top - (SPRAY.cy + Math.sin(an) * (SPRAY.r - 40)) * u), q = mod(t * 1.6 + n * 0.3, 1), rx = (24 + q * 40) * u; g.moveTo(x + rx, sy); g.ellipse(x, sy, rx, rx * 0.22, 0, 0, Math.PI * 2); }
+        g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = Math.max(0.6, 4 * u); g.stroke();   // little rings where it lands
+      }
+      if (cl) g.restore(); g.globalAlpha = 1;
       return true;
     }
     if (k === "wpfort") { fortLive(g, sp, sx, sy, ww, clip, t, draw, SP); return true; }
@@ -844,17 +1070,35 @@ window.SPLASH = (() => {
       else draw(m, x, sy + bob, ww, clip);
       return true;
     }
-    if (k === "wpshroom") {   // the mushroom fountain: water raining off the rim of its cap in a ring of drops
-      draw(SP["wpshroom" + (sp.v || 0)], sx, sy, ww, clip);
-      if (ww < 12) return true;
-      const u = ww / SHR.w, top = sy - ww * SHR.h / SHR.w, cl = KIT().clipTo(g, clip);
-      g.fillStyle = "#e6fbff"; g.strokeStyle = "rgba(60,150,190,.6)"; g.lineWidth = Math.max(0.6, u * 3);
-      g.beginPath();
-      for (let n = 0; n < 9; n++) {
-        const xx = sx + (SHR.rim[0] + (SHR.rim[1] - SHR.rim[0]) * (n / 8) - SHR.w / 2) * u, q = mod(t * 1.6 + n * 0.37 + (sp.ph || 0), 1), yy = top + (SHR.y + q * 240) * u, r = Math.max(0.8, 9 * u);
-        g.moveTo(xx + r, yy); g.ellipse(xx, yy, r * 0.7, r, 0, 0, Math.PI * 2);
+    if (k === "wpshroom") {   // the water toys: buckets tipping and pouring, or a cannon's jet arcing onto the pad
+      const v = sp.v || 0; draw(SP["wpshroom" + v], sx, sy, ww, clip);
+      if (ww < 10) return true;
+      const u = ww / SHR.w, top = sy - SHR.h * u, cl = KIT().clipTo(g, clip), ph = sp.ph || 0;
+      g.lineCap = "round"; g.lineJoin = "round";
+      if (!v) {   // three buckets; each in turn tips, pours a sheet of water down onto the pad, and swings back
+        const cyc = mod(t * 0.42 + ph, 3), who = Math.floor(cyc), q = cyc - who, bw = 100 * u, bh = bw * 400 / 440;
+        for (let n = 0; n < 3; n++) {
+          const tip = n === who ? (q < 0.25 ? q / 0.25 : q < 0.6 ? 1 : 1 - (q - 0.6) / 0.4) : 0, ang = (n === 2 ? -1 : 1) * 1.9 * (tip * tip * (3 - 2 * tip));
+          const bx = sx + (SHR.buckets[n] - SHR.w / 2) * u, by = top + (SHR.bar + 34) * u;
+          g.save(); g.translate(bx, by); g.rotate(ang + Math.sin(t * 2 + n) * 0.03); g.drawImage(A.pick(SP["wpbucket" + (tip > 0.3 ? 0 : 3)], bw * DPRn), -bw / 2, 0, bw, bh); g.restore();
+          if (n === who && q > 0.18 && q < 0.7) {   // the pour: a sheet of water from its lip down to the pad, splashing
+            const f = Math.min(1, (q - 0.18) / 0.1) * Math.min(1, (0.7 - q) / 0.12), lx = bx + (n === 2 ? -1 : 1) * 70 * u, gy = sy - 14 * u;
+            g.beginPath(); g.moveTo(lx - 18 * u, by + 20 * u); g.quadraticCurveTo(lx + (n === 2 ? -1 : 1) * 40 * u, by + 120 * u, lx + (n === 2 ? -1 : 1) * 36 * u - 30 * u * f, gy); g.lineTo(lx + (n === 2 ? -1 : 1) * 36 * u + 30 * u * f, gy); g.quadraticCurveTo(lx + (n === 2 ? -1 : 1) * 60 * u, by + 120 * u, lx + 18 * u, by + 20 * u); g.closePath();
+            g.fillStyle = "#e6fbff"; g.fill(); g.strokeStyle = WSTROKE; g.lineWidth = Math.max(0.7, 3.5 * u); g.stroke();
+            splashAt(g, lx + (n === 2 ? -1 : 1) * 36 * u, gy, 90 * u * f, t, ph + n);
+          }
+        }
+        dripRing(g, sx, sy - 12 * u, 150 * u, t, ph);
+      } else {    // the cannon: its jet arcs out away from the road and lands on the pad in a splash
+        const sd = v === 2 ? -1 : 1, on = 0.75 + 0.25 * Math.sin(t * 1.3 + ph), mx = sx + sd * (SHR.muzzle[0] - SHR.w / 2) * u, my = top + SHR.muzzle[1] * u;
+        const lx = sx + sd * (330 + 60 * on) * u, ly = sy - 10 * u, cx = (mx + lx) / 2 + sd * 30 * u, cy = my - 200 * u * on;
+        g.beginPath(); g.moveTo(mx, my); g.quadraticCurveTo(cx, cy, lx, ly); g.strokeStyle = WSTROKE; g.lineWidth = Math.max(1.4, 34 * u); g.stroke(); g.strokeStyle = "#e6fbff"; g.lineWidth = Math.max(0.8, 26 * u); g.stroke();
+        g.beginPath(); g.moveTo(mx, my); g.quadraticCurveTo(cx, cy, lx, ly); g.strokeStyle = WHITE; g.lineWidth = Math.max(0.5, 7 * u); g.stroke();
+        g.fillStyle = "#e6fbff"; g.strokeStyle = WSTROKE; g.lineWidth = Math.max(0.5, 2.5 * u); g.beginPath();
+        for (let n = 0; n < 7; n++) { const q = mod(t * 1.8 + n / 7 + ph, 1), a = 1 - q, x = a * a * mx + 2 * a * q * cx + q * q * lx + Math.sin(n * 3.1) * 16 * u, y = a * a * my + 2 * a * q * cy + q * q * ly + 14 * u, r = Math.max(0.6, 8 * u); g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); }
+        g.fill(); g.stroke();
+        splashAt(g, lx, ly, 110 * u, t, ph);
       }
-      g.fill(); g.stroke();
       if (cl) g.restore();
       return true;
     }
@@ -879,6 +1123,24 @@ window.SPLASH = (() => {
       g.save(); g.translate(sx, 0); g.scale(-1, 1); draw(SP[k], 0, sy, w, clip); g.restore(); return true;
     }
     return false;
+  }
+  function offTower() {   // the player is on the ground, short of the tower's entrance
+    const R = window.__racer, me = R && R.player && R.player(); if (!me) return false;
+    const i = TR.at(me.z).i, st = TR.stretch; return i < st.tower && i > st.tower - 400;
+  }
+  const WSTROKE = "rgba(60,150,190,.7)";
+  // a splash where water hits the ground: a crown of drops jumping up and two rings spreading on the wet ground
+  function splashAt(g, x, y, r, t, ph) {
+    if (r < 1) return;
+    for (let k = 0; k < 2; k++) { const q = mod(t * 1.5 + ph + k * 0.5, 1); g.beginPath(); g.ellipse(x, y, r * (0.3 + q * 0.8), r * (0.08 + q * 0.2), 0, 0, Math.PI * 2); g.strokeStyle = k ? "rgba(255,255,255,.6)" : "rgba(255,255,255,.85)"; g.lineWidth = Math.max(0.6, r * 0.06 * (1 - q)); g.stroke(); }
+    g.fillStyle = "#e6fbff"; g.strokeStyle = WSTROKE; g.lineWidth = Math.max(0.5, r * 0.03); g.beginPath();
+    for (let n = 0; n < 6; n++) { const q = mod(t * 2.1 + n * 0.29 + ph, 1), dx = (n / 5 - 0.5) * r * 1.4 * (0.4 + q), dy = -Math.sin(q * Math.PI) * r * 0.55, rr2 = clamp(r * 0.07 * (1 - q * 0.5), 0.6, 5); g.moveTo(x + dx + rr2, y + dy); g.arc(x + dx, y + dy, rr2, 0, Math.PI * 2); }
+    g.fill(); g.stroke();
+  }
+  // a ring of little ripples on a splash pad (water lying on it)
+  function dripRing(g, x, y, r, t, ph) {
+    if (r < 3) return;
+    for (let k = 0; k < 3; k++) { const q = mod(t * 0.8 + ph + k / 3, 1), a = k * 2.1 + ph; g.beginPath(); g.ellipse(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.06, r * 0.12 * (0.4 + q), r * 0.03 * (0.4 + q), 0, 0, Math.PI * 2); g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = Math.max(0.5, r * 0.015); g.stroke(); }
   }
   // a fountain spout: a column of water rising, a crown of drops falling off its top (in screen units)
   function spout(g, x, y, w, h, t, ph) {
@@ -932,7 +1194,7 @@ window.SPLASH = (() => {
   // ---------- atmosphere over the view: spray, the tunnel's dim, the splash ----------
   let fxSeed = 9; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
   const drops = [];
-  let last = 0, dark = 0, muffled = false, wasAir = false, sprayAcc = 0, VIGN = null, BLOOM = null, DROP = null, RIPPLE = null;
+  let last = 0, dark = 0, muffled = false, wasAir = false, sprayAcc = 0, VIGN = null, BLOOM = null, DROP = null, RIPPLE = null, LENSD = null;
   function setMuffle(on) { if (on === muffled) return; muffled = on; try { if (window.MUSIC && MUSIC.muffle) MUSIC.muffle(on); } catch (e) { /* no matter */ } }
   function tubeDepth(ci) {   // how deep in the splash tunnel the camera is: in over 40 road pieces, out over the last 72 (smoothstepped)
     const st = TR.stretch, end = st.kick + 8, din = ci - st.tube, dout = end - ci;
@@ -941,8 +1203,25 @@ window.SPLASH = (() => {
     const p = clamp(Math.min(din / 40, dout / 72), 0, 1);
     return p * p * (3 - 2 * p);
   }
+  // the splash on the camera (glow-up: "do we actually get splashed?"): flat house drops land on the edges of the view
+  // (never over the road ahead), slide a little and are gone in under half a second
+  const LENS = []; for (let k = 0; k < 28; k++) LENS.push({ on: false, x: 0, y: 0, r: 0, t: 0, life: 0 });
+  let lastCi = -1, wheelAcc = 0;
+  function splashLens(W, H, n) {
+    if (RMO()) n = Math.ceil(n / 3);
+    for (const d of LENS) { if (d.on || n <= 0) continue; n--;
+      const side = rand(), x = side < 0.4 ? rand() * W * 0.26 : side < 0.8 ? W - rand() * W * 0.26 : W * (0.2 + rand() * 0.6), y = side < 0.8 ? H * (0.05 + rand() * 0.8) : H * (0.02 + rand() * 0.16);
+      d.on = true; d.x = x; d.y = y; d.r = H * (0.025 + rand() * 0.05); d.t = 0; d.life = 0.3 + rand() * 0.15; }
+  }
+  const RMO = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function burst(W, H, n, side) {
     for (let k = 0; k < n && drops.length < 70; k++) drops.push({ x: side ? (side < 0 ? -10 : W + 10) : W * (0.1 + rand() * 0.8), y: H * (0.55 + rand() * 0.4), vx: side ? -side * (60 + rand() * 140) : (rand() - 0.5) * 360, vy: -(120 + rand() * 260), t: 0, life: 0.7 + rand() * 0.7, r: H * (0.008 + rand() * 0.012) });
+  }
+  function nearSpray(i) { for (const n of TR.sprays || []) if (mod(i - n, TR.N) < 12) return true; return false; }
+  function wheel(W, H) {   // a drop kicked up off a rear wheel, out to the side and up
+    if (drops.length >= 90) return;
+    const sd = rand() < 0.5 ? -1 : 1;
+    drops.push({ x: W * 0.5 + sd * W * (0.07 + rand() * 0.03), y: H * (0.9 + rand() * 0.05), vx: sd * (60 + rand() * 160), vy: -(140 + rand() * 220), t: 0, life: 0.35 + rand() * 0.3, r: H * (0.006 + rand() * 0.008) });
   }
   function fx(g, o) {
     const tn = performance.now(); let dt = last ? (tn - last) / 1000 : 0; last = tn; dt = Math.min(0.05, Math.max(0, dt));
@@ -956,7 +1235,20 @@ window.SPLASH = (() => {
         dark += (tubeDepth(ci) - dark) * Math.min(1, dt * 10); if (dark < 0.002) dark = 0;
         // the landing in the splash pool's far bank: a big splash of drops
         const air = !!me.air;
-        if (wasAir && !air && ps.zone === "pool") burst(W, H, 34, 0);
+        if (wasAir && !air && ps.zone === "pool") { burst(W, H, 50, 0); splashLens(W, H, 12); }
+        // driving through a spray arch, off the foot of the big drop, under the pouring bucket, out of the tunnel's mouth
+        const cn = Math.floor(ci), st = TR.stretch;
+        if (lastCi >= 0 && cn !== lastCi && mod(cn - lastCi, TR.N) < 8) {
+          const crossed = (n) => mod(n - lastCi, TR.N) > 0 && mod(n - lastCi, TR.N) <= mod(cn - lastCi, TR.N);
+          for (const n of TR.sprays || []) if (crossed(n)) splashLens(W, H, 8);
+          if (crossed(st.bowl + 2)) splashLens(W, H, 10);
+          if (crossed(st.kick + 8)) splashLens(W, H, 6);
+          if (crossed(st.fort + 40) && mod(performance.now() / 1000, BK.period) > BK.tip) splashLens(W, H, 12);
+        }
+        lastCi = cn;
+        // the wheels kick up spray on the wet: down the slides, round the whirlpool, the splash pad, under a spray arch
+        const wet = ps.zone === "drop" || ps.zone === "bowl" || ps.zone === "tube" || ps.zone === "pool" || nearSpray(ps.i);
+        if (wet && !air && o.speed > 0.25) { wheelAcc += dt * 30; while (wheelAcc > 1) { wheelAcc -= 1; wheel(W, H); } } else wheelAcc = 0;
         wasAir = air;
         // down the drop and round the whirlpool: spray off the slide's lips
         if ((ps.zone === "drop" || ps.zone === "bowl") && o.speed > 0.3) { sprayAcc += dt * 14; while (sprayAcc > 1) { sprayAcc -= 1; burst(W, H, 1, rand() < 0.5 ? -1 : 1); } } else sprayAcc = 0;
@@ -969,6 +1261,8 @@ window.SPLASH = (() => {
       g.globalAlpha = dark * 0.75; g.drawImage(VIGN, -2, -2, W + 4, H + 4); g.globalAlpha = 1;
     }
     for (const p of drops) { const q = p.t / p.life; g.globalAlpha = (1 - q) * 0.9; const r = p.r * (1 + q * 0.5); g.drawImage(DROP, p.x - r, p.y - r, r * 2, r * 2); }
+    for (const d of LENS) { if (!d.on) continue; if (o.live) d.t += dt; if (d.t > d.life) { d.on = false; continue; }
+      const q = d.t / d.life; g.globalAlpha = q < 0.6 ? 0.9 : 0.9 * (1 - (q - 0.6) / 0.4); const r = d.r; g.drawImage(LENSD, d.x - r, d.y - r + q * r * 0.8, r * 2, r * 2.3); }
     g.globalAlpha = 1;
   }
 
@@ -985,13 +1279,14 @@ window.SPLASH = (() => {
   }
 
   function setTrack(T) {
-    TR = T; alt = 0; drops.length = 0; dark = 0; wasAir = false; FT.x = null;
+    TR = T; alt = 0; drops.length = 0; dark = 0; wasAir = false; FT.x = null; lastCi = -1; for (const d of LENS) d.on = false;
     padAt = new Map();
     for (const p of T.pads || []) for (let k = 0; k < p.len; k++) { const i = (p.seg + k) % T.N; (padAt.get(i) || padAt.set(i, []).get(i)).push({ p, k }); }
   }
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
-    for (let v = 0; v < 2; v++) { SP["wppalm" + v] = M(palm(v)); SP["wpflower" + v] = M(flowers(v)); SP["wprock" + v] = M(rock(v)); SP["wpshroom" + v] = M(shroom(v)); }
+    for (let v = 0; v < 2; v++) { SP["wppalm" + v] = M(palm(v)); SP["wpflower" + v] = M(flowers(v)); SP["wprock" + v] = M(rock(v)); }
+    for (let v = 0; v < 3; v++) SP["wpshroom" + v] = M(shroom(v));
     for (let v = 0; v < 3; v++) { SP["wpumb" + v] = M(umbrella(v)); SP["wparc" + v] = M(slideArc(v)); SP["wplevel" + v] = M(levelSign(v)); }
     for (let v = 0; v < 5; v++) SP["wpfloat" + v] = M(floatArt(v));
     for (let v = 0; v < 5; v++) SP["wpgiant" + v] = SP["wpfloat" + v];   // the same floats, drawn giant on the lagoon
@@ -999,23 +1294,26 @@ window.SPLASH = (() => {
     SP.wpshroom = SP.wpshroom0;
     SP.wplounge = M(lounger()); SP.wpbooth = M(booth()); SP.wpkiosk = M(kiosk()); SP.wpjet = M(jetBase());
     SP.wpgate = M(parkGate()); SP.wpstart = M(startGate()); SP.wploop = M(loopSlide()); SP.wpfort = M(fort());
-    SP.wpwavehouse = M(waveHouse()); SP.wpchair = M(chair()); SP.wpvortex = M(vortexIsle()); SP.wptowerfar = M(towerFar());
+    SP.wpwavehouse = M(waveHouse()); SP.wpchair = M(chair()); SP.wpvortex = M(vortexIsle()); SP.wptowerfar = M(towerFar()); SP.wpentry = M(entry());
+    for (let v = 0; v < 2; v++) { SP["wppool" + v] = M(poolArt(v)); SP["wpspray" + v] = M(sprayArch(v)); SP["wptowel" + v] = M(towelRack(v)); }
+    SP.wpsnack = M(snackHut()); loadSwimmers();
     SP.wpsign0 = M(signBoard("Splash Slide Park", "come back soon!", CORAL));
     SP.wpsign1 = M(signBoard("Slide Tower", "up you go!", TEAL));
     SP.wpsign2 = M(signBoard("Splash Tunnel", "hold on!", ORANGE));
     SP.wpsign3 = M(signBoard("Splash Fort", "the bucket tips!", LILACD));
     SP.wptplate = M(bake(420, 130, (g) => { rr(g, 10, 10, 400, 110, 40); fs(g, TEAL, 7); words(g, "Splash Tunnel", 210, 66, 340, 54); }));
     SP.wppen = [0, 1, 2].map((f) => M(window.SCENE.kit.pennant(TEAL, f)));
-    Object.assign(WORLD_W, { wppalm0: 1500, wppalm1: 1560, wpflower0: 640, wpflower1: 640, wprock0: 700, wprock1: 700, wpshroom0: 1500, wpshroom1: 1500, wpshroom: 1500,
+    Object.assign(WORLD_W, { wppalm0: 1500, wppalm1: 1560, wpflower0: 640, wpflower1: 640, wprock0: 700, wprock1: 700, wpshroom0: 1300, wpshroom1: 1300, wpshroom2: 1300, wpshroom: 1300,
       wpumb0: 900, wpumb1: 900, wpumb2: 900, wparc0: 5600, wparc1: 5600, wparc2: 5600, wplevel0: 600, wplevel1: 600, wplevel2: 600,
       wpfloat0: 700, wpfloat1: 700, wpfloat2: 700, wpfloat3: 700, wpfloat4: 600, wpgiant0: 2600, wpgiant1: 2600, wpgiant2: 2400, wpgiant3: 2400, wpgiant4: 2000,
       wplounge: 820, wpbooth: 1200, wpkiosk: 1300, wpjet: 380, wpgate: 7400, wpstart: 5400, wploop: 7200, wpfort: 8400, wpwavehouse: 9000, wpchair: 1100,
-      wpvortex: 3600, wptowerfar: 4000, wpsign0: 1400, wpsign1: 1300, wpsign2: 1300, wpsign3: 1300, wpflag: 700,
+      wpvortex: 3600, wptowerfar: 4000, wppool0: 3000, wppool1: 3000, wpspray0: 4600, wpspray1: 4600, wptowel0: 700, wptowel1: 700, wpsnack: 1500, wpswim: 640, wpentry: 4800, wpsign0: 1400, wpsign1: 1300, wpsign2: 1300, wpsign3: 1300, wpflag: 700,
       wpcore: CORE.W, wplip: LIPW.W, wpfunnel: FUN.W, wprail: RAIL.W, wpdrail: DRAIL.W, wptube: 1300, wpmouth: 1300, wpleg: 1300 });
     WW = WORLD_W; SPR = SP;
     const radial = (size, stops) => A.bake(size, size, (g) => { const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); stops.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, size, size); }, 1);
     BLOOM = radial(128, [[0, "rgba(255,252,236,.95)"], [0.45, "rgba(255,248,225,.45)"], [1, "rgba(255,246,220,0)"]]);
     VIGN = A.bake(256, 180, (g) => { const gr = g.createRadialGradient(128, 90, 40, 128, 90, 160); gr.addColorStop(0, "rgba(90,40,10,0)"); gr.addColorStop(0.6, "rgba(90,40,10,.25)"); gr.addColorStop(1, "rgba(70,30,10,.7)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 180); }, 1);
+    LENSD = A.bake(60, 70, (g) => { g.beginPath(); g.moveTo(30, 4); g.quadraticCurveTo(54, 36, 52, 46); g.arc(30, 46, 22, 0, Math.PI); g.quadraticCurveTo(6, 36, 30, 4); g.closePath(); g.fillStyle = "rgba(214,246,255,.8)"; g.fill(); g.strokeStyle = "rgba(60,150,190,.75)"; g.lineWidth = 3; g.stroke(); ell(g, 22, 40, 6, 9, 0.3); g.fillStyle = WHITE; g.fill(); }, 1);
     DROP = A.bake(40, 40, (g) => { circ(g, 20, 20, 15); g.fillStyle = "#e6fbff"; g.fill(); g.strokeStyle = "rgba(60,150,190,.7)"; g.lineWidth = 3; g.stroke(); ell(g, 15, 14, 4, 3); g.fillStyle = WHITE; g.fill(); }, 1);
     RIPPLE = A.bake(200, 40, (g) => { ell(g, 100, 20, 94, 16); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }, 1);
   }
