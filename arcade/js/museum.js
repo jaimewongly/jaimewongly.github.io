@@ -41,7 +41,7 @@
     : kind === "cupcake" ? (cakeUrl(it.tier - 1) ? `<img src="${cakeUrl(it.tier - 1)}" alt="">` : "<svg viewBox=\"0 0 10 10\"></svg>")
     : kind === "fossil" ? fossilArt(it.id, !it.found)
     : `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">`;
-  function fossilArt(id, ghost) { try { return window.FOSSIL_ART ? window.FOSSIL_ART.find(id, { ghost }).replace(/^<svg /, ghost ? '<svg class="mu-ghost" ' : "<svg ") : "<svg viewBox=\"0 0 10 10\"></svg>"; } catch (e) { return "<svg viewBox=\"0 0 10 10\"></svg>"; } }
+  function fossilArt(id, ghost) { try { return window.FOSSIL_ART ? window.FOSSIL_ART.find(id, { ghost }).replace(/^<svg /, ghost ? '<svg class="mu-ghost mu-fos" ' : '<svg class="mu-fos" ') : "<svg viewBox=\"0 0 10 10\"></svg>"; } catch (e) { return "<svg viewBox=\"0 0 10 10\"></svg>"; } }
   const countLine = (room) => { const c = D.count(ROOMS[room].kind); return `${c.got} of ${c.of} ${ROOMS[room].things}`; };
 
   // a thing not found yet, in a scene: its shape in one flat colour (no "?" here; the book and the card keep theirs)
