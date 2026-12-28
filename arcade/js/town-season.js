@@ -322,6 +322,23 @@
     });
     return lit;
   }
+  // the observatory's big moons and suns (.tw-moon in town-art.js: Moon dome, Crescent cabin, Sun and moon house) light
+  // up warm yellow, with a flat halo: two bigger see-through copies of the shape behind it (no blur or gradient)
+  function lightMoons(b) {
+    b.querySelectorAll(".tw-moon").forEach((g) => {
+      if (g.querySelector(".sn-halo")) return;
+      const body = g.firstElementChild; if (!body) return;
+      const cx = +g.getAttribute("data-cx") || 0, cy = +g.getAttribute("data-cy") || 0, own = body.getAttribute("transform") || "";
+      [[1.32, .13], [1.16, .24]].forEach(([k, o]) => {
+        const h = body.cloneNode(false);
+        h.setAttribute("fill", LIT2); h.setAttribute("opacity", o); h.removeAttribute("stroke"); h.removeAttribute("stroke-width");
+        h.setAttribute("transform", `translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy}) ${own}`);
+        h.classList.add("sn-lit", "sn-halo"); g.insertBefore(h, body);
+      });
+      body.setAttribute("fill", LIT); body.classList.add("sn-lit");
+      [...g.children].forEach((el) => { if (el !== body && !el.classList.contains("sn-halo")) { el.setAttribute("fill", "#f0c46c"); el.classList.add("sn-lit"); } });
+    });
+  }
   // a building with no window glass at all still glows: its doorway lights up, or else its clock face
   const DOOR = new Set(["#c99560", "#8a5c40", "#b07a52", "#a9683e", "#9a6a44", "#a8754a", "#c48e58", "#6b4a3a", "#5f6f9e"]);
   function lightDoor(b) {
@@ -472,7 +489,7 @@
     // 2. lit windows (night and dusk), then every colour for the season and the time of day
     let lit = 0;
     const unlit = [];   // no windows and no doorway: these get a string of warm lights instead (and Christmas ones in winter)
-    if (dark || time === "dusk") blds.forEach((b) => { if (b.getAttribute("data-b") === "island") return; const n = lightWindows(b) || lightDoor(b); if (!n) unlit.push(b); lit += n; });
+    if (dark || time === "dusk") blds.forEach((b) => { if (b.getAttribute("data-b") === "island") return; lightMoons(b); const n = lightWindows(b) || lightDoor(b); if (!n) unlit.push(b); lit += n; });
     const G = GROUND[season], O = OUTSIDE[season], skyTop = SKIES[time] || null;
     svg.querySelectorAll("[fill],[stroke],[stop-color]").forEach((el) => {
       if (el.closest(".lb") || el.closest(".friend") || el.closest(".sn-keep") || el.closest("defs") || el.classList.contains("sn-lit")) return;

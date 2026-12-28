@@ -726,6 +726,9 @@ const SWAPS_A = (() => {
     + [0, 45, 90, 135].map(a => `<g transform="rotate(${a} ${x} ${y})">${ln(`M${x - R + 3},${y} H${x + R - 3}`, INK, 4.4)}${ln(`M${x - R + 3},${y} H${x + R - 3}`, WOODL, 1.6)}</g>`).join("")
     + `<circle cx="${x}" cy="${y}" r="${R - 3}" fill="none" stroke="${INK}" stroke-width="7.5"/><circle cx="${x}" cy="${y}" r="${R - 3}" fill="none" stroke="${WOOD}" stroke-width="3.8"/>` + c(x, y, 3.4, YEL);
   const stream = () => e(34, 3, 20, 4.5, SEA, S15) + ln("M22,4 q3,-2 6,0 M40,4.5 q3,-2 6,0", CREAM, 1.5);
+  // a sun or moon that lights up at dusk and night (town-season.js lightMoons): the first shape inside is the body,
+  // anything after it (craters) goes a warmer yellow; cx, cy is where its flat halo rings grow from
+  const moonG = (cx, cy, inner) => `<g class="tw-moon" data-cx="${cx}" data-cy="${cy}">${inner}</g>`;
   const crescent = (x, y, s = 1, f = YEL) => `<path transform="translate(${x} ${y}) scale(${s})" d="M2,-8 A8,8 0 1 0 8,3 A6.5,6.5 0 0 1 2,-8Z" fill="${f}" stroke="${INK}" stroke-width="${1.5 / s}" stroke-linejoin="round"/>`;
 
   // ------------------------------------------------------------------ CASTLE
@@ -892,7 +895,7 @@ const SWAPS_A = (() => {
   }
   function moonDome() {
     return scope(12, -58, -38, TEAL, CORAL, 26)
-      + c(0, -40, 26, "#fff1c4", S) + dot(-10, -48, 5, "#ecd9a0") + dot(9, -36, 4, "#ecd9a0") + dot(5, -55, 3, "#ecd9a0") + dot(-15, -31, 2.5, "#ecd9a0")
+      + moonG(0, -40, c(0, -40, 26, "#fff1c4", S) + dot(-10, -48, 5, "#ecd9a0") + dot(9, -36, 4, "#ecd9a0") + dot(5, -55, 3, "#ecd9a0") + dot(-15, -31, 2.5, "#ecd9a0"))
       + r(-22, -15, 44, 15, WALL) + r(-26, -18, 52, 5, TEAL, 2.5, S15)
       + door(0, 11, 11, WOOD) + c(-13, -6, 2.8, SEA) + c(13, -6, 2.8, SEA)
       + star(-36, -62, 5) + star(40, -28, 4, CREAM) + star(-38, -34, 3.2, CREAM);
@@ -943,8 +946,8 @@ const SWAPS_A = (() => {
   }
   function sunMoonHouse() {
     return ln("M-28,-40 h-6 M-25.5,-52 l-5,-3.5 M-25.5,-28 l-5,3.5 M-17,-61 l-3.5,-5 M-6,-66.5 l-1,-6", CORAL, 2.4)
-      + p("M0,-64 A24,24 0 0 0 0,-16Z", YEL) + p("M0,-64 A24,24 0 0 1 0,-16Z", NAVY)
-      + crescent(10, -47, .8, CREAM) + dot(7, -56, 1.3, CREAM) + dot(19, -38, 1.3, CREAM)
+      + moonG(0, -40, p("M0,-64 A24,24 0 0 0 0,-16Z", YEL)) + p("M0,-64 A24,24 0 0 1 0,-16Z", NAVY)
+      + moonG(9, -48, crescent(10, -47, .8, CREAM)) + dot(7, -56, 1.3, CREAM) + dot(19, -38, 1.3, CREAM)
       + r(-26, -28, 52, 28, WALL) + r(-30, -32, 60, 6, TEAL, 3, S15)
       + door(0, 12, 17, WOOD) + c(-15, -13, 4.2, YEL) + c(15, -13, 4.2, NAVY)
       + star(38, -58, 4.5, CREAM) + star(42, -36, 3.2);
@@ -968,7 +971,7 @@ const SWAPS_A = (() => {
   }
   function crescentCabin() {
     return r(-13, -4, 26, 4, STONE, 2)
-      + p("M-0.4,-70 A34,34 0 1 0 33.1,-28.1 A28,28 0 1 1 -0.4,-70Z", YEL)
+      + moonG(-4, -36, p("M-0.4,-70 A34,34 0 1 0 33.1,-28.1 A28,28 0 1 1 -0.4,-70Z", YEL))
       + scope(15, -40, -42, TEAL, CORAL, 20)
       + r(0, -34, 20, 16.5, WALL) + p("M-4,-33 L10,-46 L24,-33Z", CORAL)
       + r(3.5, -28, 6, 10.5, WOOD, 0, S15) + c(14.5, -26, 2.8, SEA)
