@@ -19,7 +19,9 @@
     // every lunch is endless, at Easy, Medium or Hard. box: boxes packed, by "lunch:band"; band: the band last picked
     // for each lunch (Easy to start); games: the box left half packed in each lunch and band (game is the latest one);
     // turns: how many foods of each shape the lunch has served, so the run takes turns through every drawing
-    const out = { opts: { sound: true, lift: true }, seenHelp: !!s.seenHelp, friend: "surprise", last: null, photos: [], box: {}, band: {}, games: {}, turns: {}, winIdx: 0, game: null };
+    const out = { opts: { sound: true, lift: true }, seenHelp: !!s.seenHelp, friend: "surprise", last: null, photos: [], box: {}, band: {}, games: {}, turns: {}, winIdx: 0, game: null, pick: null };
+    // pick: the kind of lunch picked on the menu (new; older saves start on the lunch they last played)
+    if (PACKS.includes(s.pick)) out.pick = s.pick;
     if (isObj(s.opts)) for (const k of ["sound", "lift"]) if (typeof s.opts[k] === "boolean") out.opts[k] = s.opts[k];
     if (typeof s.friend === "string" && (s.friend === "surprise" || ID.test(s.friend))) out.friend = s.friend;
     if (typeof s.last === "string" && ID.test(s.last)) out.last = s.last;
@@ -210,31 +212,42 @@
     drawPanel();
     $("contBtn").hidden = !begun(S.game);
     if (S.game) $("contBtn").textContent = `Carry on: ${T[S.game.pack].name}, ${BAND_NAME[S.game.band].toLowerCase()} box ${S.game.i + 1}`;
-    // each lunch's card: a little box packed with that lunch's real foods (drawn once the art has loaded; until then
-    // the box waits empty, never with stand-in blocks)
-    const ready = ART.hasArt();
-    $("packs").innerHTML = PACKS.map((p) => {
-      const bd = bandOf(p), key = keyOf(p, bd), n = S.box[key] || 0, lv = PZ.sample(p), foods = ART.foodsFor(lv, {}), going = begun(S.games[key]) && S.games[key];
-      // the card opens the lunch; the chips under it pick Easy, Medium or Hard (each its own endless run)
-      return `<div class="pack" style="--pk:${T[p].card}"><button class="pk-go" data-p="${p}" aria-label="${esc(T[p].name)}, ${BAND_NAME[bd]}: ${going ? `carry on box ${going.i + 1}` : `box ${n + 1}`}">` +
-        `<span class="pk-art">${ART.box(lv, { pieces: ready ? solvedPieces(lv, foods) : [], ledge: false })}</span>` +
-        `<span class="pk-name">${T[p].name}</span><span class="pk-tag">${T[p].tag}</span></button>` +
-        `<span class="pk-bands" role="radiogroup" aria-label="How hard, for ${esc(T[p].name)}">${PZ.BANDS.map((b) => `<button class="chip" role="radio" data-p="${p}" data-b="${b}" aria-checked="${b === bd}">${BAND_NAME[b]}</button>`).join("")}</span>` +
-        `<button class="pk-done" data-p="${p}" tabindex="-1">${going ? `Box ${going.i + 1}, half packed` : n ? `${HOUSE_ICONS.svg("check")} Box ${n + 1} next` : "Start with box 1"}</button></div>`;
-    }).join("");
+    // the choices at the top, as in the other games: a button for each kind of lunch, then Easy / Medium / Hard (each
+    // its own endless run), then the picked lunch's card: a little box packed with its real foods (drawn once the art
+    // has loaded; until then the box waits empty, never with stand-in blocks) and the Pack button
+    const p = pickedPack(), bd = bandOf(p), key = keyOf(p, bd), n = S.box[key] || 0, going = begun(S.games[key]) && S.games[key];
+    $("kinds").innerHTML = PACKS.map((q) => `<button class="kind" role="radio" data-p="${q}" style="--pk:${T[q].card}" aria-checked="${q === p}" tabindex="${q === p ? 0 : -1}">${esc(T[q].name)}</button>`).join("");
+    $("bands").innerHTML = PZ.BANDS.map((b) => `<button class="band" role="radio" data-b="${b}" aria-checked="${b === bd}" tabindex="${b === bd ? 0 : -1}">${BAND_NAME[b]}</button>`).join("");
+    const ready = ART.hasArt(), lv = PZ.sample(p), foods = ART.foodsFor(lv, {});
+    const pk = $("pack"); pk.style.setProperty("--pk", T[p].card);
+    pk.innerHTML = `<span class="pk-art" aria-hidden="true">${ART.box(lv, { pieces: ready ? solvedPieces(lv, foods) : [], ledge: false })}</span>` +
+      `<span class="pk-words"><span class="pk-name">${T[p].name}</span><span class="pk-tag">${T[p].tag}</span>` +
+      `<span class="pk-done">${going ? `Box ${going.i + 1}, half packed` : n ? `${HOUSE_ICONS.svg("check")} ${n} packed` : `${BAND_NAME[bd]}, box 1`}</span>` +
+      `<button class="btn primary pk-go" id="packGo" aria-label="${esc(T[p].name)}, ${BAND_NAME[bd]}: ${going ? `carry on box ${going.i + 1}` : `pack box ${n + 1}`}">${going ? "Carry on" : `Pack box ${n + 1}`}</button></span>`;
   }
+  // the lunch picked on the menu: the last one chosen, else the one last played, else Bento
+  function pickedPack() { return PACKS.includes(S.pick) ? S.pick : S.game && PACKS.includes(S.game.pack) ? S.game.pack : PACKS[0]; }
   // a lunch goes on forever: its next box, or the one you left half packed
   function openPack(p) {
     const bd = bandOf(p), key = keyOf(p, bd);
     if (S.games[key]) { resumeGame(S.games[key]); return; }
     startGame({ pack: p, band: bd, i: S.box[key] || 0 });
   }
-  $("packs").addEventListener("click", (e) => {
-    const c = e.target.closest(".pk-bands .chip");
-    if (c) { S.band[c.dataset.p] = c.dataset.b; save(); drawMenu(); SND.pick(); const n = document.querySelector(`.pk-bands .chip[data-p="${c.dataset.p}"][data-b="${c.dataset.b}"]`); if (n) n.focus({ preventScroll: true }); return; }
-    // the card and the pill under it ("Start with box 1", "Box 3 next") both open the lunch
-    const b = e.target.closest(".pk-go, .pk-done"); if (b) openPack(b.dataset.p);
-  });
+  function choose(sel, set) {
+    set(); save(); drawMenu(); SND.pick();
+    const n = document.querySelector(sel); if (n) n.focus({ preventScroll: true });
+  }
+  $("kinds").addEventListener("click", (e) => { const c = e.target.closest(".kind"); if (c) choose(`.kind[data-p="${c.dataset.p}"]`, () => { S.pick = c.dataset.p; }); });
+  $("bands").addEventListener("click", (e) => { const c = e.target.closest(".band"); if (c) choose(`.band[data-b="${c.dataset.b}"]`, () => { S.band[pickedPack()] = c.dataset.b; }); });
+  // arrow keys move along a row of choices, as radio buttons do
+  for (const [row, cls, attr, list, set] of [["kinds", "kind", "p", PACKS, (v) => { S.pick = v; }], ["bands", "band", "b", PZ.BANDS, (v) => { S.band[pickedPack()] = v; }]]) {
+    $(row).addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; const c = e.target.closest("." + cls); if (!d || !c) return;
+      e.preventDefault(); const v = list[(list.indexOf(c.dataset[attr]) + d + list.length) % list.length];
+      choose(`.${cls}[data-${attr}="${v}"]`, () => set(v));
+    });
+  }
+  $("pack").addEventListener("click", (e) => { if (e.target.closest(".pk-go, .pk-art")) openPack(pickedPack()); });
   $("contBtn").addEventListener("click", () => { if (S.game) resumeGame(S.game); });
   $("chooseBtn").addEventListener("click", openPals);
   // "Surprise me" always means a surprise friend (it used to switch back to the last friend when tapped again, so a
@@ -270,7 +283,7 @@
     const turns = S.turns[g.pack] || (S.turns[g.pack] = {});
     g.foods = ART.hasArt() ? ART.foodsFor(lv, turns) : [];
     if (g.foods.length) lv.tray.forEach((p) => { turns[p.fp] = (turns[p.fp] || 0) + 1; });
-    S.game = S.games[keyOf(g.pack, g.band)] = g; S.band[g.pack] = g.band; save();
+    S.game = S.games[keyOf(g.pack, g.band)] = g; S.band[g.pack] = g.band; S.pick = g.pack; save();
     resumeGame(g);
   }
   function resumeGame(g) {

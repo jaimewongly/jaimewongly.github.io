@@ -2,6 +2,7 @@
 
 A cozy, untimed packing puzzle for the Cozy Arcade. A friend from the cast asks for a lunch, and you fit every food into the box: drag foods in from the tray, tap to turn them, and fill every square with nothing left over. Foods can't cross the little walls between compartments.
 
+- **The lunch picker:** a button for each kind of lunch at the top, Easy / Medium / Hard under it, then the picked lunch with its Pack button, and who you are packing for below.
 - **Eight kinds of lunch, every one endless:** Bento, Comfort food, Fair food, Breakfast, Picnic, Korean BBQ, Dim Sum and Taco night. Each lunch has three chips, **Easy, Medium and Hard**, each its own endless run inside one part of the old twenty-box ramp (Easy: the little boxes, Hard: the big ones), with its own count and its own box in progress. A band's first boxes walk up its steps, then each box picks one of them, so it never gets harder past the band. The foods take turns too, so every food the artist drew keeps turning up.
 - **The menu** (`menu.html`, the book button): every food drawn large, lunch by lunch, with each lunch's own little packed box and how many you've packed.
 - **Who you pack for:** pick a friend from the whole cast, or "Surprise me". They wear their closet outfit, and when the box is full they say thank you in one of two long win shows (tap to skip). Each friend you've packed for gets a polaroid on the string at the top.
