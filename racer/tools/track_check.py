@@ -299,6 +299,8 @@ def run_track(b, a, rep, t, checks):
                    f"balance: the reference driver's mean gap {gp:+.1f} s (keep {LIM['ref_gap']})")
             rep.ok(tid, "race", LIM["ref_place"][0] <= pl <= LIM["ref_place"][1], f"reference driver: mean place {pl:.1f}",
                    f"the reference driver's mean place {pl:.1f} over {len(Rr)} races (keep {LIM['ref_place']}): run --races 10 to be sure", warn=True)
+            if laps > 3 and not legs:   # a many-lap oval: how many friends get lapped (the point of it)
+                rep.add(tid, "race", "INFO", f"lapped a race: by the reference driver {[r.get('lappedByRef', 0) for r in Rr]}, by the winner {[r.get('lappedByWinner', 0) for r in Rr]}; places {[r['place'] for r in Rr]}")
             ch = statistics.mean(r["course"] for r in Rr)
             rep.ok(tid, "race", ch <= 1.0, f"hits from the course {ch:.1f} a race", f"the course itself hits the reference driver {ch:.1f} times a race (verge rule: keep it under 1)", warn=True)
     if "pause" in checks:

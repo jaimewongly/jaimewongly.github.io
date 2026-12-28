@@ -9,7 +9,7 @@
  *
  * The Speedway's game, and its nods:
  *   Toot Toot Rally   the kart on the lift (the racers' own kart paints), the cup posters (Sunny, Jolly, Yummy, Tides,
- *                     Magic Nights, Hometown), the trophy shelf, the chequered flag by the door, the helmet on the tyres
+ *                     Magic Nights, Hometown, Daydream), the trophy shelf, the chequered flag by the door, the helmet on the tyres
  *
  * Lively: the lifted kart's wheels turn slowly, the lamp over the lift sways, the bunting by the door flutters, music
  * notes drift up from the radio. Scene 390 x 600; the wall meets the floor at y 436. */
@@ -37,6 +37,7 @@
     { id: "sunny", name: "Sunny Cup", bg: "#dac891" }, { id: "jolly", name: "Jolly Cup", bg: "#e0a3b0" },
     { id: "yummy", name: "Yummy Cup", bg: "#dcbd95" }, { id: "tides", name: "Tides Cup", bg: "#a1ccc7" },
     { id: "magic", name: "Magic Nights", bg: "#b4add7" }, { id: "home", name: "Hometown Cup", bg: "#b9d3a0" },
+    { id: "daydream", name: "Daydream Cup", bg: "#a9c0dc" },
   ];
   // the buddy riding in the kart's seat: racers who have a Stuffy Sort plushie (no accessories)
   const BUDDIES = [
@@ -245,6 +246,11 @@
       `<path d="M${x - r * .85},${y - r * .12} L${x},${y - r * .9} L${x + r * .85},${y - r * .12}Z" fill="#ba6b67" ${S(1.8)}/>` +
       `<path d="M${x - r * .18},${y + r * .75} V${y + r * .28} H${x + r * .18} V${y + r * .75}" fill="#8a5a3a" ${S(1.4)}/>` +
       `<rect x="${x + r * .28}" y="${y + r * .05}" width="${r * .24}" height="${r * .24}" fill="#e0bc63" ${S(1.2)}/>`;
+    // the Daydream Cup (2026-12-28): a puffy cloud with a gold star peeping over it and a little twinkle
+    if (id === "daydream") return `<path d="M${x - r * .62},${y - r * .52} l${r * .1},${r * .24} l${r * .26},${r * .02} l${-r * .2},${r * .16} l${r * .07},${r * .25} l${-r * .23},${-r * .14} l${-r * .23},${r * .14} l${r * .07},${-r * .25} l${-r * .2},${-r * .16} l${r * .26},${-r * .02}Z" fill="#e0bc63" ${S(1.3)}/>` +
+      `<path d="M${x - r * .7},${y + r * .5} C${x - r * 1.05},${y + r * .5} ${x - r * 1.05},${y - r * .05} ${x - r * .55},${y - r * .02} C${x - r * .5},${y - r * .5} ${x + r * .1},${y - r * .62} ${x + r * .22},${y - r * .18} C${x + r * .55},${y - r * .42} ${x + r * 1.02},${y - r * .1} ${x + r * .78},${y + r * .18} C${x + r * 1.08},${y + r * .26} ${x + r * 1.02},${y + r * .5} ${x + r * .72},${y + r * .5}Z" fill="#f5ecd6" ${S(1.8)}/>` +
+      `<path d="M${x - r * .5},${y + r * .32} C${x - r * .1},${y + r * .4} ${x + r * .3},${y + r * .4} ${x + r * .6},${y + r * .32}" fill="none" stroke="#c8d6e6" stroke-width="${(r * .1).toFixed(1)}" stroke-linecap="round"/>` +
+      `<path d="M${x + r * .62},${y - r * .78} l${r * .05},${r * .12} l${r * .12},${r * .05} l${-r * .12},${r * .05} l${-r * .05},${r * .12} l${-r * .05},${-r * .12} l${-r * .12},${-r * .05} l${r * .12},${-r * .05}Z" fill="#f5ecd6"/>`;
     // magic nights: a moon with its craters, a star and a twinkle
     return `<path d="M${x + r * .1},${y - r * .8} A${r * .8},${r * .8} 0 1 0 ${x + r * .7},${y + r * .45} A${r * .62},${r * .62} 0 0 1 ${x + r * .1},${y - r * .8}Z" fill="#d7c186" ${S(1.8)}/>` +
       `<circle cx="${x - r * .42}" cy="${y + r * .1}" r="${r * .12}" fill="#c4ab6a"/><circle cx="${x - r * .12}" cy="${y + r * .48}" r="${r * .09}" fill="#c4ab6a"/><circle cx="${x - r * .5}" cy="${y - r * .3}" r="${r * .07}" fill="#c4ab6a"/>` +
