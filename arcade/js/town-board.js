@@ -53,7 +53,7 @@
   }
 
   // the "Very special thanks" card: the museum's own card (museum.js cardHtml), with prev / next through all three
-  const NAMES = A ? Object.keys(A.PEOPLE) : [];
+  const NAMES = A ? PHOTOS.map(([n]) => n).filter((n) => A.PEOPLE[n]) : [];   // board order, so "1 of 3" is the first polaroid
   let person = null;
   function thanksHtml() {
     const p = A.PEOPLE[person], n = NAMES.indexOf(person) + 1;
