@@ -13,6 +13,7 @@
  *          { stats: ["short", "chips"], cont: true if a puzzle is in progress }.
  *          `s` is a small safe helper from arcade.js: s.json(key), s.num(key), s.keys(prefix),
  *          s.time(seconds), s.vals(obj), s.size(obj). Every key may be missing; the helpers return null/0/[].
+ *   fresh: "YYYY-MM-DD" of the latest NEW levels/puzzles/courses: bump it when adding levels and returning players see a "New!" sticker (see FRESH below; not for fixes).
  */
 // HIDDEN: games taken off the arcade (Jaime's pick, 2026-12-20). They keep their entries, tiles and card-kit
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
@@ -78,6 +79,31 @@ window.arcadeUpdate = (id, s) => {
 window.arcadeUpdateSeen = (id) => {
   const u = window.ARCADE_UPDATED[id]; if (!u) return;
   try { const seen = JSON.parse(localStorage.getItem("arcade.updSeen") || "{}") || {}; seen[id] = u.date; localStorage.setItem("arcade.updSeen", JSON.stringify(seen)); } catch (e) { /* private mode */ }
+};
+
+// FRESH: a game's entry below can say `fresh: "YYYY-MM-DD"` (or a time, "2026-12-27T23:45-06:00"): the day its
+// latest new levels / puzzles / courses landed (Jaime, 2026-12-27: a happy surprise, never a to-do list). A player
+// who played it before then sees a round "New!" sticker on its cover (List and Town) until they open it again from a
+// cover. Never for someone who never played it (they get the usual New! instead), never for fixes.
+// The last opening is arcade.played[id] (a timestamp, written on every tap); a save but no tap counts as before.
+window.arcadeFresh = (g, wasPlayed) => {
+  if (!g || !g.fresh || !wasPlayed) return false;
+  const at = Date.parse(g.fresh.length === 10 ? g.fresh + "T00:00" : g.fresh); if (!isFinite(at)) return false;
+  let t = 0; try { t = +((JSON.parse(localStorage.getItem("arcade.played") || "{}") || {})[g.id]) || 0; } catch (e) { /* none */ }
+  return t < at;
+};
+// true only the first time this drop's sticker shows on this device (its little pop), then remembered
+window.arcadeFreshPop = (g) => {
+  try { const k = "arcade.freshPop", m = JSON.parse(localStorage.getItem(k) || "{}") || {}; if (m[g.id] === g.fresh) return false;
+    m[g.id] = g.fresh; localStorage.setItem(k, JSON.stringify(m)); return true; } catch (e) { return false; }
+};
+// the sticker: a round scalloped seal in house yellow, outline #7a4e32, flat (no gradient, no glow)
+window.arcadeFreshSticker = (g, pop) => {
+  let d = "";
+  for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2, r = i % 2 ? 21.2 : 23.6; d += (i ? "L" : "M") + (25 + r * Math.cos(a)).toFixed(2) + "," + (25 + r * Math.sin(a)).toFixed(2); }
+  return `<span class="fresh${pop ? " pop" : ""}" role="img" aria-label="New puzzles to play"><svg viewBox="0 0 52 52" aria-hidden="true">` +
+    `<path d="${d}Z" transform="translate(1.6,2.2)" fill="#7a4e32"/><path d="${d}Z" fill="#ffe08a" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/>` +
+    `<circle cx="25" cy="25" r="16.4" fill="none" stroke="#7a4e32" stroke-width="1.3" stroke-dasharray="2.2 2.6" opacity=".55"/></svg><b>New!</b></span>`;
 };
 
 
@@ -311,6 +337,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "teacup-cryptics", name: "Teacup Cryptics", url: "/cryptic-crosswords/", img: "img/teacup-cryptics.jpg",
+    fresh: "2026-12-27T23:45-06:00",   // 10 new cryptics (word-levels)
     blurb: "Cozy cryptic crosswords. Every clue explains itself.", color: "#ffe6c4", tags: ["puzzle", "cozy"],
     read(s) {
       const all = s.vals(s.json("teacup-cryptics-progress-v1"));
@@ -336,6 +363,7 @@ window.ARCADE_GAMES = [
   },
   {
     id: "fours-company", name: "Four's Company", url: "/fours-company/", img: "img/fours-company.jpg",
+    fresh: "2026-12-27T23:45-06:00",   // new puzzles (word-levels)
     blurb: "Find four groups of four.", color: "#d9c4f0", tags: ["puzzle"],
     read(s) {
       const all = s.vals(s.json("fours-company-progress-v1"));
@@ -613,7 +641,8 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("hivefive.v1"), f = d && d.found && typeof d.found === "object" ? s.vals(d.found).reduce((a, b) => a + (+b || 0), 0) : 0;
       return { stats: [f && `${f} word${f === 1 ? "" : "s"} found`], cont: !!(d && d.game && !d.game.done && Array.isArray(d.game.guesses) && d.game.guesses.length) }; } },
   // HIVE-FIVE-END
-  { id: "plain-crossword", name: "Comfy Clues", url: "/plain-crossword/", img: "img/plain-crossword.jpg", blurb: "Cozy crosswords with everyday words. No trivia, ever.", color: "#f6e6d0", tags: ["puzzle", "cozy"],
+  { id: "plain-crossword", name: "Comfy Clues", url: "/plain-crossword/", img: "img/plain-crossword.jpg", fresh: "2026-12-27T23:45-06:00",   /* new crosswords (word-levels) */
+    blurb: "Cozy crosswords with everyday words. No trivia, ever.", color: "#f6e6d0", tags: ["puzzle", "cozy"],
     read(s) {
       const all = s.vals(s.json("plain-crossword-progress-v1"));
       const done = all.filter((p) => p && p.done).length;
