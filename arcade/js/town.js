@@ -581,7 +581,7 @@
   const newest = BASE.reduce((m, g) => (ADDED[g.id] > m ? ADDED[g.id] : m), "");
   const where = (g) => { if (g.speedway) return "at the new Speedway"; const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
   const PAPER = ["#fffaf3", "#fff1c4", "#ffe1e6", "#dff1fb"], PIN = ["#f0745c", "#8fd0f2", "#ffd166", "#9fe0b8", "#f9aebd"], TILT = [-3, 2.5, 2, -2.5, -2, 3];
-  let board = null, bPages = [], bAt = 0, bRe = null, bBack = null;   // bRe: the posting dates when re-reading (the town square board)
+  let board = null, bPages = [], bAt = 0, bRe = null, bBack = null, bWide = false;   // bRe: the posting dates when re-reading (the town square board)
   // "New friend in town!" (Jaime, 2026-12-24): when a friend moves in, the same board carries one more kind of paper, with
   // their face, a hello and where to find them. It is all in this list; a friend is on the board until their last day,
   // on the board's own rules: never on a first visit, and once it has been closed it is seen (arcade.pals: the ids seen).
@@ -611,6 +611,9 @@
   // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
   // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
   const NEW_NEWS = [
+    { id: "stained-glass", game: "stained-glass", date: "2026-12-29", until: "2027-02-05", img: "img/stained-glass.jpg",
+      head: "Stained Glass is here!", note: "Pudding found his glass-maker's spectacles. Turn the mirrors to bounce the sunbeam through jewel-coloured glass, mix the light, and light every lantern. Every window you finish is yours to keep in the gallery.",
+      links: [["Play Stained Glass", "/stained-glass/", "stained-glass"]] },
     { id: "marble-run", game: "marble-run", date: "2026-12-28", until: "2027-02-04", img: "img/marble-run.jpg",
       head: "Marble Run is here!", note: "Three rooms to play in: the Workshop, the Clock Tower and the Saloon. Set ramps, springs, fans and seesaws to ring every bell, and fill your marble jar.",
       links: [["Play Marble Run", "/marble-run/", "marble-run"]] },
@@ -699,11 +702,16 @@
     if (n.upd) return updPaper(n.upd, k);
     if (n.lots) return `<div class="bn bn-more bn-lots" style="${st}"><i class="pin"></i><b>and lots more!</b><small>Search the town to find them all</small></div>`;
     const g = n.g;
+    // one look for announcements (Jaime, 2026-12-29): on a board that also has big papers, a new game gets a big paper too
+    if (bWide && !g.speedway) return newsPaper({ id: `auto-${g.id}`, head: `${g.name} is here!`, note: `${g.blurb || ""} Find it ${where(g)}.`.trim(), img: g.img,
+      links: [[`Play ${g.name}`, `${g.url}${g.q || ""}`, g.id]] }, k);
     return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}"><i class="pin"></i>${g.speedway ? `<span class="bn-art">${T.icon("speedway", pick.speedway, 150, 116)}</span>` : `<img src="${g.img}" alt="" width="480" height="480" decoding="async">`}<b>${esc(g.name)}</b><small>${esc(where(g))}</small></a>`;
   }
   function drawBoard() {
-    const pg = bPages[bAt], big = (bRe ? pg.length <= 4 : bPages.length === 1 && pg.length <= 4) || pg.every((n) => n.pal || n.upd || n.news), many = bPages.length > 1;
-    const pals = pg.filter((n) => n.pal).length, wide = pg.filter((n) => n.pal || n.upd || n.news).length;   // friends, updates and news: the long papers
+    const pg = bPages[bAt], longs = pg.filter((n) => n.pal || n.upd || n.news).length;   // friends, updates and news: the long papers
+    bWide = longs > 0 && pg.every((n) => n.pal || n.upd || n.news || (n.g && !n.g.speedway));   // new games beside them get long papers too
+    const big = (bRe ? pg.length <= 4 : bPages.length === 1 && pg.length <= 4) || bWide || pg.every((n) => n.pal || n.upd || n.news), many = bPages.length > 1;
+    const pals = pg.filter((n) => n.pal).length, wide = bWide ? pg.length : longs;   // friends, updates and news: the long papers
     board.querySelector(".nb-sign").classList.toggle("long", wide === pg.length);
     board.querySelector(".nb-foot").hidden = !many && wide === pg.length;   // the letter is about the games
     board.querySelector(".nb-sign b").textContent = !wide ? "New games!" : pals === pg.length ? (pals > 1 ? "New friends in town!" : "New friend in town!") : "New in town!";

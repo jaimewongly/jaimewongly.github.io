@@ -3,6 +3,10 @@
  * { t: "sentence", app: true } for something only the App Store app has, which the website never shows.
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
+  { date: "2026-12-29", items: [
+    "A new puzzle at the Castle: Stained Glass! Turn the mirrors to bounce a sunbeam through jewel-coloured glass, mix the colours, and light every lantern. Endless windows in three sizes, and a gallery of every window you finish.",
+    "Blueberry has a fuller, shaggier mane, front and back.",
+  ] },
   { date: "2026-12-28", items: [
     "A new game at the Cozy Cottage: Marble Run! Set ramps, springs, fans and seesaws, press Go, and watch one marble ring every bell. Three rooms: the Workshop, the Clock Tower and the Saloon, and a marble jar to fill.",
     "Many Monsters got a glow-up: the monsters are grinning ember imps now, and the monster under the bed finds lost treasures from the other games.",

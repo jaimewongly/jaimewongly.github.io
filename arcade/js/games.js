@@ -19,8 +19,6 @@
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
 window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
-// STAINED GLASS (stained-glass branch, 2026-12-28): hidden until the hub launches it (cover buddy, share picture, portfolio card). Delete this line to reveal it.
-window.ARCADE_HIDDEN.push("stained-glass");
 window.ARCADE_HIDDEN.push("jazz-jam");   // JAZZ JAM: built 2026-12-28, waiting for the hub to launch it
 
 
@@ -50,6 +48,7 @@ window.ARCADE_ADDED = {
   "hoodoo-digs": "2026-12-27",
   "hive-five": "2026-12-27",   // HIVE-FIVE (Book Nook word game for Han); the hub may move this to its launch day
   "marble-run": "2026-12-28",
+  "stained-glass": "2026-12-29",
 };
 
 // UPDATED: a big update to a game players already know (Jaime, 2026-12-25: "almost as big as a new game").
@@ -151,7 +150,8 @@ window.ARCADE_PLACE = {
   "hive-five": "booknook",   // HIVE-FIVE: with Comfy Clues and Four's Company, Han's favourites
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
-  "stained-glass": "windmill",   // STAINED GLASS: a garden-conservatory window, beside Lantern Festival (the hub may move it)
+  "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
+  "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
   "spot-of-tea": "bakery", "the-usual": "bakery",   // Rosie's tea shop sits with the other sweet shops (its chocolates are Sweet Sleuth's)
