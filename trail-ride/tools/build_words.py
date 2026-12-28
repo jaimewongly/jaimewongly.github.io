@@ -5,7 +5,11 @@
             friendly extras, minus the words in UNFRIENDLY below (drink, harm, religion, grown-up, odd or British-only, and Jaime's
             house rules: no barns, no bees, spiders or other creepy-crawlies).
   valid:    any step the player makes is accepted if it is in here: Sunny Stacks' common + rare tiers
-            (sunny-stacks/words, SCOWL, slurs already taken out) plus the friendly words.
+            (sunny-stacks/words, SCOWL, slurs already taken out), the friendly words, and WIDER: the other word
+            games' lists (Hive Five's guesses, Comfy Clues' and Teacup Cryptics' fill lists, Sunny Stacks'
+            custom +words) and tools/extra-valid.txt (hand-picked everyday words like ade, zen, yay, boba, bento
+            from the bigger SCOWL sizes). Those wider words go through the slur list, Hive Five's swear list,
+            Sunny Stacks' not-words and UNFRIENDLY first.
 
 Usage (from the repo root): python -I trail-ride/tools/build_words.py
 """
@@ -51,7 +55,37 @@ for line in open(os.path.join(ROOT, "plain-crossword/tools/words.txt"), encoding
         fill |= set(line.split())
 friendly = {n: sorted(w for w in (fill & common) | set(EXTRA.split()) if len(w) == n and w not in bad and w.isalpha())
             for n in (3, 4, 5)}
-valid = {n: sorted(w for w in common | rare | set(friendly[n]) if len(w) == n and w.isalpha() and w.islower())
+
+def words_in(path, strip_plus=False):
+    """Every word in a plain list file: space- or line-separated, # lines are comments."""
+    out = set()
+    for line in open(os.path.join(ROOT, path), encoding="utf-8"):
+        if line.startswith("#"):
+            continue
+        for w in line.split():
+            if strip_plus:
+                if not w.startswith("+"):
+                    continue
+                w = w[1:]
+            out.add(w)
+    return out
+
+def blocked(path):
+    """A block list: one or more words a line, # lines are comments; -s/-es plurals are blocked too."""
+    out = set()
+    for w in words_in(path):
+        out |= {w, w + "s", w + "es"}
+    return out
+
+WIDER = (words_in("trail-ride/tools/extra-valid.txt")
+         | words_in("hive-five/words/valid-4.txt") | words_in("hive-five/words/valid-5.txt")
+         | words_in("plain-crossword/tools/words.txt") | words_in("plain-crossword/tools/extra-words.txt")
+         | words_in("cryptic-crosswords/tools/words.txt")
+         | words_in("sunny-stacks/custom-words.txt", strip_plus=True))
+NOPE = (blocked("sunny-stacks/tools/blocklist-slurs.txt") | blocked("hive-five/tools/guesses-block.txt")
+        | words_in("sunny-stacks/tools/not-words.txt") | bad)
+wider = {w for w in WIDER if w.isalpha() and w.islower() and w not in NOPE}
+valid = {n: sorted(w for w in common | rare | wider | set(friendly[n]) if len(w) == n and w.isalpha() and w.islower())
          for n in (3, 4, 5)}
 
 def js(d):

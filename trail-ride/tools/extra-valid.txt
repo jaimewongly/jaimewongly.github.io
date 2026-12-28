@@ -1,0 +1,21 @@
+# Extra words Trail Ride accepts as steps (never as starts, goals or par paths).
+# Hand-picked 2026-12-28 from SCOWL sizes 80 and 95 (the same SCOWL 2020.12.07 that Sunny Stacks is built from;
+# those sizes are not in the repo) plus the arcade's own word lists, so everyday words like ADE, ZEN and YAY are
+# allowed. build_words.py still runs these through the slur and swear blocklists and UNFRIENDLY.
+# Add more words here (any line, space-separated) and run the tool again.
+# 3 letters
+ade ahh ahi ahs arf bam cuz feh fiz gif grr heh hup ick ish koi pst sus tsk ufo uke umm vax vid wah yay zag zen zzz
+nan luv sox
+# by hand: SCOWL files rad, bro and fam only as abbreviations and has no aww or eww at all
+rad bro aww eww
+# 4 letters
+aahs ahhs afro argh boba boho brrr camo carb chai chia deke dino dojo dosa eggy fava geez glug haha itsy loch meds
+meta meze nada noir nori oaky oaty pfft repo roti soya toon udon ufos ukes vids woot yays yoyo zags tipi tzar alit
+cagy dopy hewn mown sawn foci fora homy pixy eery diss vlog
+# 5 letters
+aargh abled adobo afros ahems ahold amped asana aunty babka bento biccy bindi birdy boing bundt buzzy caddy camos
+chais chias chile convo creds dashi dinos dojos dolma doula droid ebook enoki figgy fudgy gilet glute gloop goopy
+gouda gyoza hacky hahas halva hissy hoody jiggy kefir kissy kofta kombu kurta laksa lassi mayos melty mezze misos
+mojos momma mondo moola mucho nanna neons nosey plink punky punny queso raita rebar redos reiki rekey relit
+rosti rotis shoyu sippy smush snark snuck sumos thunk tikka tofus toons topsy turvy udons unban updos vroom whump
+woosh wowee yipes zowie blest leant shorn fiord pricy spacy synch kiddy shlep tipis tzars
