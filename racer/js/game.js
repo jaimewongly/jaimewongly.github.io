@@ -27,6 +27,7 @@
   if (window.MYROOM) THEMES.room = window.MYROOM;   // ROOM: Tiny in My Room (js/scenery-room.js), a test track for now
   if (window.TOWNRUN) THEMES.town = window.TOWNRUN;   // [track-town] Around the Town (js/scenery-town.js), update 2
   if (window.HIDEAWAY) THEMES.hamster = window.HIDEAWAY;   // [hamster] Hamster Hideaway, a test track (js/scenery-hamster.js)
+  if (window.TICKTOCK) THEMES.clock = window.TICKTOCK;   // CLOCK: Tick Tock Speedway (js/scenery-clock.js), cup 7
   if (window.BADLANDS) THEMES.hoodoo = window.BADLANDS;   // HOODOO: Hoodoo Badlands (js/scenery-hoodoo.js), a test track for now
   const J = window.JUMPS || null;   // airborne jumps (js/jumps.js): only tracks with T.jumps use them
   const TH = () => THEMES[T.theme] || SCENE;
@@ -220,6 +221,7 @@
   if (window.BADLANDS) WORLD_BAKE.hoodoo = "BADLANDS";   // HOODOO: its world bakes only while it is raced
   if (window.BREAKFAST) { THEMES.pancake = window.BREAKFAST; WORLD_BAKE.pancake = "BREAKFAST"; }   // PANCAKE: Pancake Peaks (js/scenery-pancake.js), cup 7
   if (window.SPLASH) { WORLD_BAKE.splash = "SPLASH"; THEMES.splash = window.SPLASH; }   // SPLASH: Splash Slide Park (js/scenery-splash.js), bakes only while raced
+  if (window.TICKTOCK) WORLD_BAKE.clock = "TICKTOCK";   // CLOCK: Tick Tock Speedway's pictures, only while it is raced
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }

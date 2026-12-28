@@ -7,6 +7,7 @@ const SHELL = [ "./", "index.html", "../house/css/house-base.css", "css/style.cs
   "js/track-pancake.js", "js/scenery-pancake.js", "js/music-pancake.js", "img/cards/pancake.webp",   // cup 7: Pancake Peaks
   "js/track-clock.js", "js/track-beanstalk.js",   // cup 7 road-only layouts (preview)
   "js/track-splash.js", "js/scenery-splash.js", "js/music-splash.js", "img/cards/splash.webp",   // SPLASH: Splash Slide Park (cup 7)
+  "js/scenery-clock.js", "js/music-clock.js", "img/cards/clock.webp",   // CLOCK: Tick Tock Speedway
   "js/track-hoodoo.js", "js/scenery-hoodoo.js", "js/music-hoodoo.js",   // HOODOO: Hoodoo Badlands
   "js/music-town.js", "js/scenery-town.js", "js/track-town.js", "img/cards/town.webp",   // [track-town] Around the Town
   "js/track-hamster.js", "js/scenery-hamster.js", "js/music-hamster.js", "img/cards/hamster.webp", "../arcade/js/hamster-closeup.js",   // [hamster] Hamster Hideaway and the hamster drawings it borrows
