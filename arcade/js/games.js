@@ -479,7 +479,7 @@ window.ARCADE_GAMES = [
 
   {
     id: "little-constellations", name: "Little Constellations", url: "/little-constellations/", img: "img/little-constellations.jpg",
-    blurb: "Join the stars into glowing constellations.", color: "#d8c8ea", tags: ["puzzle", "cozy"],
+    blurb: "Join the stars into glowing constellations.", color: "#d4c8ea", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("hashi-bridges.v1") || {};
       const n = Array.isArray(d.chart) ? d.chart.length : 0;
@@ -620,7 +620,7 @@ window.ARCADE_GAMES = [
   // ---------- new games (2026-12-21): one line each; tile pictures from tools/cards ----------
   { id: "cookie-box", name: "Cookie Box", url: "/cookie-box/", img: "img/cookie-box.jpg", blurb: "Crack the clues, pack each friend's cookie box just right, and watch them munch!", color: "#f1c5d0", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("cookiebox:v1"), n = d && d.served ? s.vals(d.served).reduce((a, v) => a + (typeof v === "number" ? v : 0), 0) + (d.freeServed || 0) : 0; return { stats: [n && `${n} box${n === 1 ? "" : "es"} packed`] }; } },
-  { id: "circuit-trace", name: "Circuit Trace", url: "/circuit-trace/", img: "img/circuit-trace.jpg", blurb: "Draw a copper trace between each pair of matching pads, filling every square.", color: "#bce1c7", tags: ["puzzle"],
+  { id: "circuit-trace", name: "Circuit Trace", url: "/circuit-trace/", img: "img/circuit-trace.jpg", blurb: "Draw a copper trace between each pair of matching pads, filling every square.", color: "#b8e0d8", tags: ["puzzle"],
     read(s) {   // endless only since 2026-12-27 (no Levels count)
       const d = s.json("circuit-trace.v1") || {}, n = +d.wins || 0;
       const times = s.vals(d.best).filter((t) => t > 0);
@@ -639,13 +639,13 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} solved`], cont: going };
     } },
   // Stuffy Sort (2026-12-23): plushies onto a honey oak bookcase by the rules carved in each shelf; progress: puzzles solved
-  { id: "stuffy-sort", name: "Stuffy Sort", url: "/stuffy-sort/", img: "img/stuffy-sort.jpg", blurb: "Tuck every plushie onto the right shelf, following the rules carved into each plank.", color: "#bbd6e7", tags: ["puzzle", "cozy"],
+  { id: "stuffy-sort", name: "Stuffy Sort", url: "/stuffy-sort/", img: "img/stuffy-sort.jpg", blurb: "Tuck every plushie onto the right shelf, following the rules carved into each plank.", color: "#bcdee6", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("stuffy-sort-v1"), n = d && d.count ? s.vals(d.count).reduce((a, v) => a + (+v || 0), 0) : d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;   // endless count since 2026-12-27 (an unopened old save still has its solved lists)
       return { stats: [n && `${n} solved`] };
     } },
   // Sweet Sleuth (2026-12-23): a chocolate code-breaker at Pudding's shop; progress: boxes guessed, a game in progress
-  { id: "sweet-sleuth", name: "Sweet Sleuth", url: "/sweet-sleuth/", img: "img/sweet-sleuth.jpg", blurb: "Work out which chocolates the customer picked, and in what order, from the stars on each box.", color: "#e8ceba", tags: ["puzzle", "cozy"],
+  { id: "sweet-sleuth", name: "Sweet Sleuth", url: "/sweet-sleuth/", img: "img/sweet-sleuth.jpg", blurb: "Work out which chocolates the customer picked, and in what order, from the stars on each box.", color: "#e8cdba", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("sweet-sleuth.v1"), n = d && d.wins ? s.vals(d.wins).reduce((a, v) => a + (+v || 0), 0) : 0;
       const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.guesses && g.guesses.length));
@@ -657,7 +657,7 @@ window.ARCADE_GAMES = [
       const w = s.json("cozy.wardrobe"), n = w ? Object.keys(w).filter((k) => k !== "v" && w[k] && Object.keys(w[k]).length).length : 0;
       return { stats: [n && `${n} dressed`] };
     } },
-  { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#dce4b4", tags: ["puzzle", "cozy"],
+  { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#ecd8b1", tags: ["puzzle", "cozy"],
     read(s) {
       // endless only since 2026-12-27: wins counts every puzzle ever solved (an older save: its levels and Endless)
       const w = s.json("kakuro.wins");
@@ -672,7 +672,7 @@ window.ARCADE_GAMES = [
       return { stats: [f && `${f} word${f === 1 ? "" : "s"} found`], cont: !!(d && d.game && !d.game.done && Array.isArray(d.game.guesses) && d.game.guesses.length) }; } },
   // HIVE-FIVE-END
   { id: "plain-crossword", name: "Comfy Clues", url: "/plain-crossword/", img: "img/plain-crossword.jpg", fresh: "2026-12-27T23:45-06:00",   /* new crosswords (word-levels) */
-    blurb: "Cozy crosswords with everyday words. No trivia, ever.", color: "#edd7b1", tags: ["puzzle", "cozy"],
+    blurb: "Cozy crosswords with everyday words. No trivia, ever.", color: "#eecdbf", tags: ["puzzle", "cozy"],
     read(s) {
       const all = s.vals(s.json("plain-crossword-progress-v1"));
       const done = all.filter((p) => p && p.done).length;
@@ -741,7 +741,7 @@ window.ARCADE_GAMES = [
   // Pocket Parlour (billiards; built 2026-12-26, launched 2026-12-27 on Jaime's yes). A cozy billiards table
   // in Pepper's parlour: Clear the table (a little rack of 6 or the full 15) and twelve trick shots. Pepper hosts and is the cover
   // buddy, with a cue held upright. Saves in billiards.v1: best = { r6, r15: fewest shots }, stars[shot id] = 1..3, cur = the table in progress.
-  { id: "billiards", name: "Pocket Parlour", url: "/billiards/", img: "img/billiards.jpg", blurb: "Pull back, let go and clear the table at your own pace in Pepper's cozy parlour, or try a dozen gentle trick shots.", color: "#badecc", tags: ["cozy", "action"],
+  { id: "billiards", name: "Pocket Parlour", url: "/billiards/", img: "img/billiards.jpg", blurb: "Pull back, let go and clear the table at your own pace in Pepper's cozy parlour, or try a dozen gentle trick shots.", color: "#ecc6cf", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("billiards.v1"), st = d && d.stars && typeof d.stars === "object" ? s.vals(d.stars).filter((v) => v === 1 || v === 2 || v === 3).length : 0;
       const b = d && d.best && typeof d.best === "object" ? d.best.r15 : 0;
       return { stats: [typeof b === "number" && b > 0 && `Best ${b} shots`, st && `${st} trick shot${st === 1 ? "" : "s"}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
@@ -766,13 +766,13 @@ window.ARCADE_GAMES = [
     // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
     read: (s) => { const d = s.json("slitherlink:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
       return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
-  { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#c7e0b8", tags: ["action"],
+  { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#f5eaa3", tags: ["action"],
     read: (s) => { const d = s.json("crossroads:v1"), b = d && d.bests ? Math.max(0, ...s.vals(d.bests).filter((x) => typeof x === "number")) : 0; return { stats: [b && `Best ${b}`] }; } },
   { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", blurb: "Split the board into grinning imps that match when spun round.", color: "#efc7c3", tags: ["puzzle"],
     // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
     read: (s) => { const d = s.json("galaxies:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
       return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
-  { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", fresh: "2026-12-28T01:30-06:00",   /* Tricky stones chapter (wobble-hard) */ blurb: "Stack the stones on the stone heads in the sea and hold steady.", color: "#b7e1e0", tags: ["action"],
+  { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", fresh: "2026-12-28T01:30-06:00",   /* Tricky stones chapter (wobble-hard) */ blurb: "Stack the stones on the stone heads in the sea and hold steady.", color: "#edd8b6", tags: ["action"],
     read: (s) => (s.json("balance:v1"), { stats: [] }) },
   { id: "toy-box", name: "Tiki Getaway", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the carved blocks so the fierce little tiki mask can make its getaway.", color: "#c4dcbc", tags: ["puzzle"],
     read: (s) => (s.json("toy-box-v1"), { stats: [] }) },

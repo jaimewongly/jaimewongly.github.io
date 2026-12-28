@@ -110,6 +110,14 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   puff: (c) => `<g fill="${c}"><circle cx="-5" cy="2" r="5"/><circle cx="2" cy="-2" r="6"/><circle cx="7" cy="4" r="4"/></g>`,
   cupcake: (c, w) => `<path d="M-8 2 H8 L6 12 H-6 Z" fill="${c}"/><path d="M-10 2 Q-10 -6 -4 -6 Q-3 -12 3 -11 Q8 -10 7 -6 Q11 -5 10 2 Z" fill="${c}"/><path d="M-8 2.5 H8 M-3 4 L-2 11 M3 4 L2 11" stroke="${w}" stroke-width="1.5"/>`,
   four: (c) => `<g fill="${c}"><circle cx="-5" cy="-5" r="4"/><circle cx="5" cy="-5" r="4"/><circle cx="-5" cy="5" r="4"/><circle cx="5" cy="5" r="4"/></g>`,
+  // Stuffy Sort's stitched bedtime shapes (its own wallpaper, now one motif set) and Roly Poly's party-carpet confetti, one tone
+  sstar: (c) => `<path d="M0 -12 L3.5 -4 L12 -3.5 L5.5 2 L7.5 10.5 L0 6 L-7.5 10.5 L-5.5 2 L-12 -3.5 L-3.5 -4 Z" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="5 3.5" stroke-linejoin="round"/>`,
+  smoon: (c) => `<path d="M3 -12 A12 12 0 1 0 3 12 A9.5 9.5 0 1 1 3 -12 Z" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="5 3.5" stroke-linejoin="round"/>`,
+  cross: (c) => `<path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+  bolt: (c) => `<path d="M3 -14 L-10 2 H-1 L-4 14 L10 -3 H1 Z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`,
+  ring: (c) => `<circle r="8" fill="none" stroke="${c}" stroke-width="4"/>`,
+  squig: (c) => `<path d="M-14 3 C-8 -12 -3 -12 0 2 C3 15 8 15 14 -2" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`,
+  tri: (c) => `<path d="M0 -12 L12 10 H-12 Z" fill="none" stroke="${c}" stroke-width="3.6" stroke-linejoin="round"/>`,
   imp: (c, w) => `<path d="M-11 -5 L-12 -14 L-5 -9 Z M11 -5 L12 -14 L5 -9 Z" fill="${c}"/><circle cy="1" r="11" fill="${c}"/><circle cx="-4" cy="-1" r="2" fill="${w}"/><circle cx="4" cy="-1" r="2" fill="${w}"/><path d="M-4 5 Q0 8 4 5" fill="none" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
 };
 const atS = (x, y, r, k, s) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${s}</g>`;
@@ -124,15 +132,15 @@ const CTHEME = {
   "little-lagoons": { w: "#bde5e0", i: "#96ded4", m: lay("lily", "bubble") },   // card #b7e1dc
   "toy-box": { w: "#c6d8c0", i: "#aacd9d", m: lay("leaf", "flower") },   // card #c4dcbc
   "cookie-box": { w: "#f7cfd9", i: "#f4a4b8", m: lay("cookie", "heart") },   // card #f1c5d0
-  "circuit-trace": { w: "#cce6d4", i: "#a8dcb8", m: lay("chip", "pad") },   // card #bce1c7
+  "circuit-trace": { w: "#c8e5df", i: "#a3dbd0", m: lay("chip", "pad") },   // card #b8e0d8
   "fish-tanks": { w: "#bfe1ee", i: "#95d3e9", m: lay("fish", "bubble") },   // card #c0dde8
   "hive-five": { w: "#f7e3a8", i: "#efd087", T: 150, m: [["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]] },   // card #f7e3a1
   "teacup-cryptics": { w: "#f5d1de", i: "#f1a7c2", m: lay("cup", "tile") },   // card #f0c7d6
-  "sweet-sleuth": { w: "#edd6c5", i: "#e7bd9d", m: lay("bonbon", "star") },   // card #e8ceba
-  "little-constellations": { w: "#625e9e", i: "#6f6aaa", g: "#8781bd", T: 140, m: [["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]] },   // card #d8c8ea  DARK
+  "sweet-sleuth": { w: "#edd5c5", i: "#e7ba9d", m: lay("bonbon", "star") },   // card #e8cdba
+  "little-constellations": { w: "#7a6caa", i: "#887bb6", g: "#a397cc", T: 140, m: [["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]] },   // card #d4c8ea  DARK
   "sparkle-swap": { w: "#cdd6f3", i: "#a4b5ef", m: lay("gem", "spark") },   // card #c2cbeb
   "yarn-paws": { w: "#f2cfe3", i: "#eda6cf", m: lay("yarn", "paw") },   // card #ecc6dc
-  "plain-crossword": { w: "#f0dfc2", i: "#ebcd98", m: lay("pencil", "tile") },   // card #edd7b1
+  "plain-crossword": { w: "#f3d5c9", i: "#efb79f", m: lay("pencil", "tile") },   // card #eecdbf
   "snowfall-stars": { w: "#cde0f3", i: "#a4c9ef", m: lay("flake", "star") },   // card #c0d4e8
   "noon-and-moon": { w: "#f8ebab", i: "#f9e47b", m: lay("sun", "moon") },   // card #f7e9a1
   "teeny-golf": { w: "#c8e4be", i: "#aadd98", m: lay("flag", "golfball") },   // card #c2e0b8
@@ -149,26 +157,26 @@ const CTHEME = {
   "parcel-post": { w: "#edd6bf", i: "#e8bf96", m: lay("stamp", "bow") },   // card #ead1b8
   "cake-stacks": { w: "#f5d0d9", i: "#f2a6b8", m: lay("cake", "cherry") },   // card #f1c6d0
   "masyu": { w: "#ced5f3", i: "#a5b4ee", m: lay("cloud", "blimp") },   // card #c5cded
-  "stuffy-sort": { w: "#3e6280", i: "#4d7a9f" },   // card #bbd6e7  DARK
-  "balance": { w: "#c1e6e5", i: "#9cdedc", m: lay("stones", "shell") },   // card #b7e1e0
+  "stuffy-sort": { w: "#356a78", i: "#5d8d9a", g: "#cdbf8f", T: 136, m: [["sstar", 36, 40, -8, 1.1, "g"], ["cross", 100, 30, 0, .8], ["smoon", 104, 100, 0, 1.05, "g"], ["cross", 36, 106, 0, .8], ["sstar", 68, 72, 14, .7, "g"]] },   // card #bcdee6  DARK
+  "balance": { w: "#efdfc3", i: "#eacd99", m: lay("stones", "shell") },   // card #edd8b6
   "beetle-match": { w: "#cee6c1", i: "#b2de9c", m: lay("beetle", "leaf") },   // card #c5e0b8
   "hoodoo-digs": { w: "#d4ecf1", i: "#bde2e9" },   // card #bbdee7
   "picross": { w: "#f2e4cf", i: "#ebd6b7" },   // card #eed7b5
   "slitherlink": { w: "#c6e7db", i: "#a1dec7", m: lay("engine", "puff") },   // card #b8e0d1
   "sunny-slice": { w: "#f6cec6", i: "#f4a99a", m: lay("pizza", "leaf") },   // card #f0c5bc
-  "crossroads": { w: "#cfe6c1", i: "#b4de9c", m: lay("car", "tree") },   // card #c7e0b8
-  "roly-poly-lanes": { w: "#3a4a98", i: "#475ab9", own: {"#2c3d96": "#3a4a98", "#f0745c": "#a87f97", "#f9aebd": "#9c93c4", "#ffd166": "#b3a981", "#8fd0f2": "#7f9bcb", "#9fe0b8": "#7fa7a8"} },   // card #b8cdea  DARK
+  "crossroads": { w: "#f7eeb6", i: "#f7e887", m: lay("car", "tree") },   // card #f5eaa3
+  "roly-poly-lanes": { w: "#3a4a98", i: "#5262ae", T: 136, m: [["bolt", 34, 36, -14, 1.05], ["ring", 100, 30, 0, .9], ["squig", 98, 98, 20, 1], ["tri", 34, 104, -10, .9], ["star", 66, 68, 18, .7]] },   // card #b8cdea  DARK
   "spider-solitaire": { w: "#ddd2ee", i: "#c2ade6", m: lay("spade", "heart", "club") },   // card #d4c9e9
-  "chess-pals": { w: "#d1e5c2", i: "#b8dd9d", m: lay("pawn", "crown") },   // card #c9e0b8
-  "dress-up": { w: "#f3e0c4", i: "#f0cd99", m: lay("hanger", "bow") },   // card #eed7b4
-  "billiards": { w: "#c5e2d4", i: "#a1d9bd", m: lay("pool", "star") },   // card #badecc
+  "chess-pals": { w: "#d1e5c2", i: "#b3da95", m: lay("pawn", "crown") },   // card #c9e0b8
+  "dress-up": { w: "#f3e0c4", i: "#eec990", m: lay("hanger", "bow") },   // card #eed7b4
+  "billiards": { w: "#f0d0d8", i: "#eaa9b9", m: lay("pool", "star") },   // card #ecc6cf
   "lantern-festival": { w: "#f6d3ca", i: "#f4b09f", m: lay("lantern", "spark") },   // card #f0cbc1
   "big-top-meadow": { w: "#f7eab6", i: "#f7e187", m: lay("tent", "tree") },   // card #f6e5a2
   "tile-garden": { w: "#d3e7c6", i: "#b9dea1", m: lay("flower", "leaf") },   // card #c8e0b8
   "carousel": { w: "#c9e1f2", i: "#a0ccee", m: lay("star", "bulb") },   // card #c0d6e8
   "balloon-heights": { w: "#c9e8d7", i: "#a4dfbe", m: lay("balloon", "swirl") },   // card #bbe2cc
   "carrot-patch": { w: "#cae5bd", i: "#aede96", m: lay("carrot", "clover") },   // card #c5e1b7
-  "kakuro": { w: "#dfe5bd", i: "#d2de96", m: lay("dumpling", "leaf") },   // card #dce4b4
+  "kakuro": { w: "#eee0c3", i: "#e9cf9b", m: lay("dumpling", "leaf") },   // card #ecd8b1
   "double-bubble-frosting": { w: "#f5d0de", i: "#f2a6c2", m: lay("cupcake", "heart") },   // card #f1c6d6
 };
 // THEME-TABLE-END
@@ -580,11 +588,7 @@ const FR2 = {   // closet units [width, height] of boards/fr2-<id>.png
   "parcel-post": [151.0, 229.8], "double-bubble": [179.2, 216.0], "snug-lunch": [184.0, 243.0, -6.4], "beetle-match": [177.25, 241.75], "roly-poly-lanes": [241.0, 242.25], "teeny-golf": [173.5, 224.0], "little-pinball": [314.5, 226.0], "bonk-a-clown": [179.75, 249.0], "spot-of-tea": [183.5, 218.0], "the-usual": [201.0, 201.25], "mole-pop": [245.0, 245.0], "billiards": [169.67, 233.67], "hoodoo-digs": [187.75, 258.5], "racer": [280.67, 243.33], "masyu": [192.0, 227.0],   // Two by Two: Pickle, bare (Jaime, 2026-12-23), friends2.html   // Camel, the delivery camel, takes over from Mabel (Jaime, 2026-12-23): ART.camel("idle") from parcel-post/js/art.js, postal cap and satchel
 };
 if (C === "stuffy-sort" || C === "snug-lunch") document.querySelectorAll("img.board").forEach((e) => e.classList.add("shaped"));
-if (C === "stuffy-sort") { document.body.style.backgroundImage = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M48.0,32.0 L53.1,43.0 L65.1,44.4 L56.2,52.7 L58.6,64.6 L48.0,58.6 L37.4,64.6 L39.8,52.7 L30.9,44.4 L42.9,43.0Z' stroke='%23f5d98a' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M143.4,127.4 L144.8,136.1 L153.0,139.3 L145.2,143.4 L144.7,152.1 L138.4,146.0 L129.9,148.2 L133.8,140.3 L129.1,132.9 L137.8,134.2Z' stroke='%23f5d98a' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M150.5,32.1 A18,18 0 1 0 150.5,63.9 A15.5,15.5 0 0 1 150.5,32.1Z' stroke='%23fff3d6' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M52.1,134.5 A13,13 0 1 0 52.1,157.5 A11.2,11.2 0 0 1 52.1,134.5Z' stroke='%23fff3d6' stroke-width='2.4' stroke-dasharray='4.5 3.2'/%3E%3Cpath d='M92,16 L100,24 M100,16 L92,24' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M96,96 L104,104 M104,96 L96,104' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M16,94 L24,102 M24,94 L16,102' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M172,94 L180,102 M180,94 L172,102' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M96,172 L104,180 M104,172 L96,180' stroke='%23c6cdea' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E")`; document.body.style.backgroundSize = "190px 190px"; }
-if (C === "roly-poly-lanes") {   // its own party carpet, lifted and with the confetti softened (THEME own: colour swaps)
-  const sv = Object.entries(CTHEME[C].own || {}).reduce((t, [a, b]) => t.split(a).join(b), await (await fetch("boards/rpl-carpet.svg")).text());
-  document.body.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(sv)}")`; document.body.style.backgroundSize = "240px 240px";
-}
+// Stuffy Sort's stitched stars and moons and Roly Poly's confetti are the motif layer now (CTHEME), so they keep clear of the board
 if (Q.get("bp") !== "0") {
   const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : C === "little-pinball" ? 318 : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
   const b = document.querySelector("img.board");
@@ -658,7 +662,7 @@ if (Q.get("bp") !== "0") {
 // THE WALL MOTIF (the cover system): tiled over the whole wall, but a shape that would touch the board (with a 10px gap)
 // or reach the shelf is left out, so the motif never runs into the board's edge
 if (CTHEME[C] && CTHEME[C].m) {
-  const t = CTHEME[C], T = t.T || 132, b = document.querySelector("img.board"), r = b && b.getBoundingClientRect(), PAD = 10;
+  const t = CTHEME[C], T = t.T || 132, b = document.querySelector("img.board"), r = b && b.getBoundingClientRect(), PAD = 14;
   const W = Math.max(innerWidth, 480), shelfY = (document.querySelector("svg.layer path[d^='M-400 4']") || { getBoundingClientRect: () => ({ top: 440 }) }).getBoundingClientRect().top;
   let g = "";
   for (let ty = 0; ty < 480; ty += T) for (let tx = 0; tx < W; tx += T) for (const [s, x, y, rot = 0, k = 1, cc] of t.m) {
