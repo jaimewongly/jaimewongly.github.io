@@ -470,7 +470,8 @@ window.ART = (() => {
   // Blueberry's mane from behind (Jaime, 2026-12-28: drawn properly, with an outline, not a flat stripe): a crest over
   // the crown between his ears and outlined locks falling to his right, into the mane the closet draws behind his head.
   // drop: his front crest (the closet's faceExtra) would peek over the top of the head between the ears, so it goes.
-  // Two looks; "A" is in. To swap to "B" (centre tufts straight down the back of his head) change BLUEBERRY_BACK below.
+  // Looks: "A" swept locks; "A2" (in) A plus two slim locks down the middle; "B" centre tufts straight down the back of
+  // his head. Swap via BLUEBERRY_BACK below.
   const lock = (d, hl = []) => `<path d="${d}" fill="#5b4fa0" stroke="#7a4e32" stroke-width="4.5" stroke-linejoin="round"/>` +
     hl.map((q) => `<path d="${q}" fill="none" stroke="#7d72c4" stroke-width="3" stroke-linecap="round"/>`).join("");
   const tuftB = (cx, y, h, lean) => `M${cx - 26},${y} C${cx - 30},${y + h * .5} ${cx - 12 + lean},${y + h * .8} ${cx + lean},${y + h} C${cx + 12 + lean},${y + h * .8} ${cx + 30},${y + h * .5} ${cx + 26},${y} Z`;
@@ -480,12 +481,17 @@ window.ART = (() => {
       m: lock("M140,64 C160,66 176,80 180,100 C183,114 180,126 174,134 Q170,140 166,134 C160,122 154,110 148,100 C142,90 134,80 124,74 Z", ["M158,80 Q172,98 172,120"]) +
         lock("M112,66 C134,66 150,82 156,104 C160,120 158,138 152,150 Q148,156 144,150 C138,134 132,118 126,106 C120,94 112,86 102,80 Z", ["M130,82 Q144,100 148,132"]) +
         lock("M92,66 C108,68 120,80 124,96 C126,106 126,114 122,120 Q118,124 116,118 C110,106 104,96 98,90 C94,86 88,82 82,80 Z", ["M102,80 Q114,90 118,106"]) },
+    A2: { late: true, drop: ["M66,58 C74,30", "M82,44 Q118,32", "M108,50 Q126,55"],
+      // A, plus two slim locks down the middle of the back of his head (Jaime, 2026-12-28), drawn under A's locks
+      top: "", m: lock("M84,74 C80,86 75,98 75,110 C75,118 78,124 82,128 Q85,130 86,126 C87,116 90,106 93,98 C95,92 95,84 93,76 Q89,70 84,74 Z", ["M81,92 Q79,104 80,116"]) +
+        lock("M90,70 C102,80 108,96 106,112 C105,120 102,127 98,133 Q95,136 94,131 C94,120 92,110 88,100 C86,94 85,86 86,78 Z", ["M94,86 Q100,100 100,118"]) },
     B: { late: true, drop: ["M66,58 C74,30", "M82,44 Q118,32", "M108,50 Q126,55"],
       top: lock("M86,60 C84,46 92,36 102,36 C112,36 120,46 118,60 C110,64 94,64 86,60 Z", ["M96,46 Q102,40 108,44"]),
       m: lock(tuftB(100, 112, 46, -6), ["M94,124 Q96,140 94,150"]) + lock(tuftB(100, 82, 46, 7), ["M102,94 Q108,108 106,120"]) +
         lock(tuftB(100, 52, 46, -7), ["M96,64 Q96,78 92,90"]) },
   };
-  const BLUEBERRY_BACK = BLUEBERRY_MANE.A;
+  BLUEBERRY_MANE.A2.top = BLUEBERRY_MANE.A.top; BLUEBERRY_MANE.A2.m += BLUEBERRY_MANE.A.m;   // A's own crest and locks, unchanged
+  const BLUEBERRY_BACK = BLUEBERRY_MANE.A2;
   const BACKS = {
     tumble: { m: '<path d="M40,96 Q100,70 160,96 L160,40 L40,40 Z" fill="#a8a0b8"/><path d="M60,150 Q100,166 140,150" fill="none" stroke="#e9e4ef" stroke-width="12" stroke-linecap="round"/>' },
     capy: { m: '' },
