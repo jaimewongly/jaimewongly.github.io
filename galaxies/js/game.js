@@ -265,7 +265,7 @@
       DROP.style.cssText = `left:${(b.left - a.left).toFixed(1)}px;width:${b.width.toFixed(1)}px;top:${(top - a.top).toFixed(1)}px;height:${Math.max(0, bd.top - top + 3).toFixed(1)}px`;
       floor = bd.top + Math.min(16, bedH * .2);
       if (bubble) {   // the tip, as the monster's speech bubble: clear of the home bar at the very bottom
-        const g = TH.room.bedGeom(bwid, bedH, true), left = b.left + g.mx + 37 * g.k + 13, right = b.right - g.leg - 5;
+        const g = TH.room.bedGeom(bwid, bedH, true), left = b.left + g.mx + (lfFloor ? (LF.DX + 15) : 37) * g.k + 13, right = b.right - g.leg - 5;
         const bottom = bd.bottom - (padBottom >= 20 ? 19 : 8), topB = Math.min(bd.top + g.gy + 3, bottom - 52);
         $("hint").style.cssText = `left:${(left - a.left).toFixed(1)}px;width:${(right - left).toFixed(1)}px;top:${(topB - a.top).toFixed(1)}px;height:${(bottom - topB).toFixed(1)}px`;
         fitTip();
@@ -802,7 +802,7 @@
   const OUT_KEYS = (() => {
     const up = { aL: 120, aR: 160, lx: 0, ly: -2, fh: 0, eye: "sparkle", mouth: "wide", sx: 1, sy: 1, y: 0 };
     const front = { aL: -30, aR: -30, lx: 0, ly: 2.5, fh: 1, eye: "sparkle", mouth: "open", sx: 1, sy: 1, y: 0 };
-    const down = { aL: 14, aR: 22, lx: 1, ly: 4.5, fh: 2, eye: "open", mouth: "smile", sx: 1, sy: 1, y: 0 };
+    const down = { aL: 14, aR: 62, lx: 5, ly: 4.5, fh: 2, eye: "open", mouth: "smile", sx: 1, sy: 1, y: 0 };
     return [
       Object.assign({}, up, { t: 1.25, y: 55, sx: .94, sy: 1.08 }), Object.assign({}, up, { t: 1.45, y: -9, sx: .97, sy: 1.05 }),
       Object.assign({}, up, { t: 1.62 }), Object.assign({}, up, { t: 2.0 }),
@@ -835,15 +835,15 @@
     const run = lfRun = { ov, raf: 0, find, bed, t0: performance.now() };
     const at = (s, fn) => winShow.timers.push(setTimeout(() => { if (lfRun === run) fn(); }, s * 1000));
     const rustle = () => { SND.rustle(); SND.buzz("light"); }, chime = () => { SND.chime(0); SND.buzz("medium"); }, puff = () => { SND.tick(); SND.buzz("light"); };
-    const back = () => { document.body.classList.remove("lf-on"); };
+    const back = () => { lfSay(run); document.body.classList.remove("lf-on"); };
     const home = () => {   // the find stays on the floor and he is back in his gap, rising from below
       lfDrop(find.id); if (!still) BED.classList.add("duck"); BED.classList.remove("lf-hide");
       BED.querySelectorAll(".ub-lf, .ub-lfp").forEach(g => { g.innerHTML = ""; });
       if (!still) { void BED.offsetWidth; BED.classList.remove("duck"); }
     };
     if (still) { at(0, rustle); at(.3, chime); at(1.8, puff); if (bed) at(2.2, home); at(2.2, back); }
-    else if (bed) { at(.05, rustle); at(.45, rustle); at(.85, chime); at(3.42, puff); at(3.64, () => { home(); back(); }); }
-    else { at(.05, rustle); at(.35, rustle); at(.8, chime); at(2.3, puff); at(2.6, back); }
+    else if (bed) { at(.05, rustle); at(.45, rustle); at(.85, chime); at(3.42, puff); at(3.64, home); at(3.86, back); }
+    else { at(.05, rustle); at(.35, rustle); at(.8, chime); at(2.36, puff); at(2.85, back); }
     const frame = () => {
       if (lfRun !== run) return;
       lfDraw(run, (performance.now() - run.t0) / 1000, still);
@@ -861,7 +861,7 @@
     if (art) {
       const w = +art.getAttribute("width"), h = +art.getAttribute("height"), g = TH.room.bedGeom(w, h, bubble);
       const R = art.getBoundingClientRect(), k = g.k, K = k * 1.18, gx = R.left + g.mx, ground = Math.min(R.bottom, H) - 5;
-      const fx = gx, fy = R.top + h - 6 + 3 * k, fs = 1.1 * k;   // the find's spot on the floor (as the bed draws it)
+      const fx = gx + LF.DX * k, fy = R.top + h - 6 + 3 * k, fs = 1.1 * k;   // the find's spot on the floor, beside him (as the bed draws it)
       const gap = BED.querySelector(".ub-lf"), paws = BED.querySelector(".ub-lfp");
       const inGap = (p, dx = 0, dy = 0) => `<g transform="translate(${dx.toFixed(2)} ${(44 + dy).toFixed(2)})">${LF.monster(p)}</g>`;
       if (still) {
@@ -903,7 +903,7 @@
         // the dive: three flat puff clouds where he went, which then fade
         if (t > 3.4 && t < 4) {
           const u = ease(Math.min(1, (t - 3.4) / .18)), o = t < 3.76 ? 1 : Math.max(0, 1 - (t - 3.76) / .22);
-          s += `<g opacity="${o.toFixed(3)}">${LF.puff(gx - 44 * K, ground - 6 * K, K * (.4 + .75 * u))}${LF.puff(gx + 46 * K, ground - 8 * K, K * (.4 + .85 * u))}${LF.puff(gx + 2 * K, ground - 28 * K, K * (.5 + .9 * u))}</g>`;
+          s += `<g opacity="${o.toFixed(3)}">${LF.puff(gx - 36 * K, ground - 4 * K, K * (.4 + .7 * u))}${LF.puff(gx + 2 * K, ground - 2 * K, K * (.5 + .85 * u))}${LF.puff(gx + 28 * K, ground - 4 * K, K * (.4 + .65 * u))}</g>`;
         }
       }
     } else {
@@ -919,9 +919,9 @@
         if (!still && t > .8 && t < 2.25) { const tw = Math.sin((t - .8) * 9); s += LF.star(64, -84, 7 + 1.4 * tw) + LF.star(58, -108, 5 - tw, "#ffcdbd"); }
         s += `</g>`;
       }
-      if (!still && t > 2.28 && t < 2.95) {
-        const u = ease(Math.min(1, (t - 2.28) / .18)), o = t < 2.7 ? 1 : Math.max(0, 1 - (t - 2.7) / .22);
-        s += `<g opacity="${o.toFixed(3)}">${LF.puff(x - 40 * K, H - 4, K * (.4 + .75 * u))}${LF.puff(x + 42 * K, H - 6, K * (.4 + .85 * u))}${LF.puff(x, H - 14 * K, K * (.5 + .9 * u))}</g>`;
+      if (!still && t > 2.36 && t < 2.98) {
+        const u = ease(Math.min(1, (t - 2.36) / .16)), o = t < 2.74 ? 1 : Math.max(0, 1 - (t - 2.74) / .22);
+        s += `<g opacity="${o.toFixed(3)}">${LF.puff(x - 36 * K, H - 2, K * (.4 + .7 * u))}${LF.puff(x, H - 1, K * (.5 + .85 * u))}${LF.puff(x + 34 * K, H - 2, K * (.4 + .65 * u))}</g>`;
       }
     }
     run.ov.innerHTML = s;
@@ -935,11 +935,11 @@
     document.body.classList.remove("lf-on");
     BED.classList.remove("lf-hide", "duck");
     BED.querySelectorAll(".ub-lf, .ub-lfp").forEach(g => { g.innerHTML = ""; });
-    if (finish) {
-      if (run.bed) lfDrop(run.find.id);
-      const name = run.find.name;
-      say(run.bed ? `Found it: ${name}! It's by the bed for you.` : `Found it: ${name}!`, 9000);
-    }
+    if (finish) { if (run.bed) lfDrop(run.find.id); lfSay(run); }
+  }
+  function lfSay(run) {
+    if (run.said) return; run.said = true;
+    say(run.bed ? `Found it: ${run.find.name}! It's by the bed for you.` : `Found it: ${run.find.name}!`, 9000);
   }
   function stopWinShow() {
     lfStop(false);

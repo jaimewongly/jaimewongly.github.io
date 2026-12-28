@@ -46,6 +46,7 @@ window.THEME = (() => {
     const gy = hem - 3, gh = h - gy - 6, k = Math.min(gh / 40, bubble ? Math.max(1.05, w / 420) : 1.7);
     return { hem, leg, gy, gh, k, mx: Math.round(bubble ? leg + 38 * k + 6 : w * .4), sx: Math.round(w - 2 * leg - 30 * k) };
   }
+  const LF_DX = 54;   // the find's spot on the floor: this far right of his middle (his units), clear of his right paw
   function bed(w, h, bubble, find) {
     const { hem, leg, gy, gh, k, mx, sx } = bedGeom(w, h, bubble);
     const n = Math.max(4, Math.round(w / 26)), sw = w / n;
@@ -66,8 +67,8 @@ window.THEME = (() => {
         `<g transform="translate(${mx - leg} ${gh}) scale(${k.toFixed(3)})"><g class="ub-lf"></g></g>` +
       `</svg>` +
       `<g transform="translate(${mx} ${h - 6}) scale(${k.toFixed(3)})"><g class="ub-paws">${paw(-25)}${paw(25)}</g><g class="ub-lfp"></g></g>` +
-      // what he found on his last win, left on the floor between his paws
-      (find ? `<g class="ub-find" transform="translate(${mx} ${(h - 6 + 3 * k).toFixed(1)}) scale(${(1.1 * k).toFixed(3)})">${findSvg(find)}</g>` : "") +
+      // what he found on his last win, left on the floor beside him (lfSpot)
+      (find ? `<g class="ub-find" transform="translate(${(mx + LF_DX * k).toFixed(1)} ${(h - 6 + 3 * k).toFixed(1)}) scale(${(1.1 * k).toFixed(3)})">${findSvg(find)}</g>` : "") +
       [0, 1].map(i => { const x = i ? w - leg - 2 : 2; return `<rect x="${x}" y="${gy - 4}" width="${leg}" height="${h - gy + 2.6}" rx="4" fill="${WOOD}" stroke="${O}" stroke-width="2.4"/><path d="M${x + leg * .32} ${gy + 6}V${h - 7}" stroke="#a86c42" stroke-width="2" stroke-linecap="round"/>`; }).join("") +
       `<path d="M1.5 -3H${w - 1.5}V${hem - 5}${scal}Z" fill="${QUILT}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
       `<path d="M8 ${hem - 8.5}H${w - 8}" stroke="${STITCH}" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"/>` +
@@ -187,7 +188,7 @@ window.THEME = (() => {
   const lfStar = (x, y, r, c = "#fbe7a0") => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(r / 10).toFixed(3)})" d="M0-10q1.6 8.4 10 10-8.4 1.6-10 10-1.6-8.4-10-10 8.4-1.6 10-10Z" fill="${c}" stroke="${O}" stroke-width="${(16 / r).toFixed(2)}" stroke-linejoin="round"/>`;
   const lfTicks = (x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" stroke="${O}" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M0-9v-6M8-6l4-4M-8-6l-4-4"/></g>`;
   const lfPuff = (x, y, s) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})" d="M-13 4a6 6 0 0 1 3-10 8 8 0 0 1 15-2 6 6 0 0 1 8 7 4 4 0 0 1 0 5Z" fill="#fff3dc" stroke="${O}" stroke-width="${(2.2 / Math.max(s, .3)).toFixed(2)}" stroke-linejoin="round"/>`;
-  const lf = { FINDS, findSvg, monster: lfMonster, arm: lfArm, tip: lfTip, eye: lfEye, paw: lfPaw, upPaw: lfUpPaw, star: lfStar, ticks: lfTicks, puff: lfPuff };
+  const lf = { FINDS, findSvg, DX: LF_DX, monster: lfMonster, arm: lfArm, tip: lfTip, eye: lfEye, paw: lfPaw, upPaw: lfUpPaw, star: lfStar, ticks: lfTicks, puff: lfPuff };
   // the bedroom window: night outside, a crescent moon and three stars (the room itself stays light)
   const windowArt = () => `<svg class="wa-window" viewBox="0 0 60 76" aria-hidden="true">` +
     `<rect x="4" y="3" width="52" height="62" rx="5" fill="#dba673" stroke="${O}" stroke-width="2.4"/><rect x="10" y="9" width="40" height="50" rx="2.5" fill="#455884" stroke="${O}" stroke-width="2"/>` +
