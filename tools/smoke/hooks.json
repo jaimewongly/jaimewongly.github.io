@@ -30,5 +30,6 @@
   "balloon-heights": [{"name": "win", "js": "new Promise((ok) => { const t = setInterval(() => { if (window.__lofty && __lofty.puz) { clearInterval(t); __lofty.solveIt(); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 2, 5]}],
   "bath-time": [{"name": "win", "js": "__da.demoWin()", "shots": [0.5, 3, 7]}],
   "beetle-match": [{"name": "win", "js": "new Promise((ok) => { BEETLE.startGame(); const t = setInterval(() => { if (BEETLE.G && BEETLE.G.cards && !BEETLE.G.won) { clearInterval(t); ok(BEETLE.demoWin()); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [1, 4, 9]}],
-  "bonk-a-clown": [{"name": "end-show", "js": "new Promise((ok) => { document.getElementById(\"soloBtn\").click(); const t = setInterval(() => { if (__clown.finish && __clown.finish(500)) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 3, 6]}]
+  "bonk-a-clown": [{"name": "end-show", "js": "new Promise((ok) => { document.getElementById(\"soloBtn\").click(); const t = setInterval(() => { if (__clown.finish && __clown.finish(500)) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 3, 6]}],
+  "cake-stacks": [{"name": "win", "js": "new Promise((ok) => { const t = setInterval(() => { if (window.__cake && __cake.puz) { clearInterval(t); __cake.solveIt(); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 2, 5]}]
 }

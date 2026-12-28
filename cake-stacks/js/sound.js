@@ -90,6 +90,7 @@ window.SND = (() => {
   return {
     set(v) { on = !!v; if (!on) hush(); if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
+    hush,   // a skipped win stops its tune
     // the win show (js/candle.js): the big cake lands with a squash, a soft, low "pomf"; then a little gust
     // blows its candle out. No buzz of their own (the show sends those).
     pomf() { note(150, 0, 0.16, 0.6); note(98, 0.01, 0.2, 0.3, "triangle"); },
