@@ -22,5 +22,6 @@
   "mole-pop": [{"name": "end-show", "js": "__mp.finish(640)", "shots": [0.5, 2, 5]}],
   "billiards": [{"name": "table-cleared", "js": "__bl.win('clear')", "shots": [0.5, 3, 6]}, {"name": "eight-ball", "js": "__bl.eight('hazel', 'f')", "shots": [0.5, 3, 6]}, {"name": "eight-won", "js": "__bl.win('eight')", "shots": [0.5, 3, 9]}],
   "hoodoo-digs": [{"name": "trex-complete", "js": "HOODOO.demoWin('trex'), 1", "shots": [0.5, 6, 10]}, {"name": "brachio-complete", "js": "HOODOO.demoWin('brachio'), 1", "shots": [0.5, 7, 12]}],
-  "hive-five": [{"name": "win", "js": "__hive.demoWin(), 1", "shots": [0.5, 3, 9]}, {"name": "out-of-tries", "js": "__hive.demoLose(), 1", "shots": [0.5, 4]}]
+  "hive-five": [{"name": "win", "js": "__hive.demoWin(), 1", "shots": [0.5, 3, 9]}, {"name": "out-of-tries", "js": "__hive.demoLose(), 1", "shots": [0.5, 4]}],
+  "trail-ride": [{"name": "gold-star", "js": "TRAIL.demoWin(4, 'medium'), 1", "shots": [2, 7, 12]}]
 }

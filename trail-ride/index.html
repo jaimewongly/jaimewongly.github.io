@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-house-scroll="own">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6e6cc">
+  <title>Trail Ride</title>
+  <meta name="description" content="A word ladder up a Western cliff: change one letter at a time, every step a real word, and ride the pony up to the sunset lookout. A game by Jaime.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Trail Ride">
+  <meta property="og:description" content="A word ladder up a Western cliff: change one letter at a time, every step a real word, and ride the pony up to the sunset lookout.">
+  <meta property="og:url" content="https://jaimewongly.github.io/trail-ride/">
+  <meta property="og:image" content="https://jaimewongly.github.io/trail-ride/og-image.jpg?v=20261228">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23e3a577' stroke='%237a4e32' stroke-width='2'/%3E%3Cpath d='M16 5l2.6 4.6 5.2-.2-2.6 4.6 2.6 4.6-5.2-.2L16 23l-2.6-4.6-5.2.2 2.6-4.6-2.6-4.6 5.2.2z' fill='%23ffd45e' stroke='%237a4e32' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/style.css?v=20261228a">
+</head>
+<body>
+  <header class="hf">
+    <div class="hf-side hf-l">
+      <a class="hf-btn" id="arcadeBtn" data-arcade></a>
+      <button class="hf-btn" id="backBtn" aria-label="Back to the trail picker" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="hf-btn" id="helpBtn" aria-label="How to play">?</button>
+    </div>
+    <h1 class="hf-plate"><span class="hf-name">Trail Ride</span><span class="hf-tag">a word ladder puzzle</span><span class="hf-orn" id="plateOrn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r">
+      <button class="hf-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.6h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8Z" fill="#cfd8e3" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6"/></svg></button>
+    </div>
+  </header>
+
+  <!-- the trail picker -->
+  <main id="menu" class="screen">
+    <div class="menu-art" id="menuArt" aria-hidden="true"></div>
+    <p class="menu-lead">Change one letter at a time. Every step must be a real word.</p>
+    <div class="pick-group">
+      <h2 class="pick-head">Word length</h2>
+      <div class="seg" id="lenSeg" role="radiogroup" aria-label="Word length">
+        <button data-len="3" role="radio">3 letters</button>
+        <button data-len="4" role="radio">4 letters</button>
+        <button data-len="5" role="radio">5 letters</button>
+      </div>
+    </div>
+    <div class="pick-group">
+      <h2 class="pick-head">Trail</h2>
+      <div class="seg seg-tall" id="diffSeg" role="radiogroup" aria-label="Difficulty">
+        <button data-diff="easy" role="radio"><b>Easy</b><small>3 steps</small></button>
+        <button data-diff="medium" role="radio"><b>Medium</b><small>4 to 5 steps</small></button>
+        <button data-diff="hard" role="radio"><b>Hard</b><small>6 to 7 steps</small></button>
+      </div>
+    </div>
+    <div class="menu-go">
+      <button class="btn btn-main" id="goBtn">Ride out</button>
+      <button class="btn" id="resumeBtn" hidden>Keep riding</button>
+    </div>
+    <p class="menu-stats" id="menuStats"></p>
+  </main>
+
+  <!-- the climb -->
+  <main id="play" class="screen" hidden>
+    <div class="info">
+      <button class="pill pill-set" id="trailPill" aria-label="Change the trail"></button>
+      <div class="pill" id="parPill"></div>
+      <div class="pill" id="stepPill"></div>
+    </div>
+    <p class="skip-note" id="skipNote" hidden>Tap to skip</p>
+    <button class="goal-peek" id="goalPeek" hidden aria-label="Show the lookout"></button>
+    <div class="scene-wrap" id="sceneWrap">
+      <svg id="scene" viewBox="0 0 390 470" role="img" aria-label="The trail up the cliff">
+        <g id="bg"></g><g id="ponyG"></g><g id="words"></g><g id="flagG"></g><g id="fx"></g>
+      </svg>
+    </div>
+    <div class="dock" id="dock">
+      <div class="actions">
+        <button class="act" id="undoBtn" data-no-tap><i data-hi="undo"></i>Undo</button>
+        <button class="act" id="hintBtn" data-no-tap><i data-hi="hint"></i>Hint</button>
+      </div>
+      <div class="kb" id="kb" aria-label="Letter keys"></div>
+    </div>
+    <div class="done" id="done" hidden>
+      <div class="done-star" id="doneStar" aria-hidden="true"></div>
+      <div class="done-text">
+        <h2 id="doneTitle"></h2>
+        <p id="doneLine"></p>
+      </div>
+      <div class="done-btns">
+        <button class="btn btn-main" id="nextBtn">Next trail</button>
+        <button class="btn" id="pickBtn">Change trail</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- how to play -->
+  <div class="sheet-back" id="helpBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="sheet-x" id="helpX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="helpTitle">How to play</h2>
+      <div class="demo" id="demo" aria-hidden="true"></div>
+      <ul class="help-list">
+        <li>Ride from the <b>start</b> word at the ranch up to the <b>goal</b> word at the lookout.</li>
+        <li>Each step changes <b>one letter</b>, and every step must be a <b>real word</b>. COLD, CORD, CARD, WARD, WARM.</li>
+        <li><b>Tap a letter</b> on the trail, then tap a key. A real word is taken at once and the pony climbs up to it.</li>
+        <li><b>Par</b> is the fewest steps it can be done in. Meet par for a gold sheriff's star. Taking longer still gets you to the top.</li>
+        <li><b>Hint</b> shows which letter to change next. <b>Undo</b> takes back a step.</li>
+        <li>On a keyboard: the arrow keys or 1 to 5 pick a letter, then type. Backspace takes back a step.</li>
+      </ul>
+      <button class="btn btn-main" id="helpOk">Let's ride!</button>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="sheet-back" id="setBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <button class="sheet-x" id="setX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="setTitle">Settings</h2>
+      <div class="set-list">
+        <button class="set-row" id="soundRow" role="switch" aria-checked="true"><span class="ico-slot"><i data-hi="sound"></i></span><span class="set-label">Sound</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="musicRow" role="switch" aria-checked="true"><span class="ico-slot"><i data-hi="music"></i></span><span class="set-label">Music</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="newRow"><span class="ico-slot"><i data-hi="arrow"></i></span><span class="set-label">New trail</span></button>
+        <button class="set-row" id="setHelp"><span class="ico-slot">?</span><span class="set-label">How to play</span></button>
+      </div>
+      <button class="btn btn-main" id="setOk">Done</button>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261227care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="js/words.js?v=20261228a"></script>
+  <script src="js/ladder.js?v=20261228a"></script>
+  <script src="js/art.js?v=20261228a"></script>
+  <script src="js/sound.js?v=20261228a"></script>
+  <script src="js/music.js?v=20261228a"></script>
+  <script src="js/game.js?v=20261228a"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

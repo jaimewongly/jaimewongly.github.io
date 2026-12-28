@@ -99,6 +99,7 @@ window.ARCADE_KIND = {
   "spot-of-tea": "Spot the difference", "the-usual": "Find the twin", "mole-pop": "Pop-up tapping", "billiards": "Billiards",
   "hoodoo-digs": "Fossil dig",
   "hive-five": "Guess the word",   // HIVE-FIVE
+  "trail-ride": "Word ladder",   // TRAIL RIDE
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -116,6 +117,7 @@ window.ARCADE_PLACE = {
   "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
   "patchwork-sums": "booknook", "kakuro": "booknook",
   "hive-five": "booknook",   // HIVE-FIVE: with Comfy Clues and Four's Company, Han's favourites
+  "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
   "spot-of-tea": "bakery", "the-usual": "bakery",   // Rosie's tea shop sits with the other sweet shops (its chocolates are Sweet Sleuth's)
@@ -170,6 +172,7 @@ window.ARCADE_ORDER = [
   "hive-five",   // HIVE-FIVE: next to Four's Company
   "galaxies",
   "patchwork-sums",
+  "trail-ride",   // TRAIL RIDE
   "little-pinball",
   "parcel-post",
   "cake-stacks",
@@ -341,6 +344,12 @@ window.ARCADE_GAMES = [
       return { stats: [won && `${won} solved`], cont: going };
     },
   },
+  // TRAIL RIDE (2026-12-28): a word ladder up a Western cliff, endless trails. Saves in trailride.v1: stats.rides = trails
+  // finished, stats.gold = gold stars (finished at par), trail = the one being ridden (won: true once at the top).
+  { id: "trail-ride", name: "Trail Ride", url: "/trail-ride/", img: "img/trail-ride.jpg", blurb: "Change one letter at a time, every step a real word, and ride the pony up the cliff to the sunset lookout.", color: "#f8c9a4", tags: ["puzzle"],
+    read: (s) => { const d = s.json("trailride.v1"), st = d && d.stats && typeof d.stats === "object" ? d.stats : {}, t = d && d.trail;
+      const r = st.rides | 0, g = st.gold | 0;
+      return { stats: [r && `${r} trail${r === 1 ? "" : "s"}`, g && `${g} gold star${g === 1 ? "" : "s"}`], cont: !!(t && typeof t === "object" && !t.won && Array.isArray(t.words) && t.words.length > 1) }; } },
   // Teatime Sums: was Patchwork Sums (renamed with the Teatime reskin, Jaime 2026-12-23); id and address unchanged
   {
     id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg",

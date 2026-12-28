@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Trail Ride's square arcade tile (arcade/img/trail-ride.jpg, 480 x 480): open at 480 x 480 and take a screenshot.
+     The cliff mid-climb: COLD at the ranch, CORD and CARD on the ledges, WARD at the lookout, the pony on the ramp, the flag and star up top. -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>html,body{margin:0;width:480px;height:480px;overflow:hidden;background:#f8c9a4}svg{display:block;width:480px;height:480px}</style>
+</head><body>
+<svg id="t" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../js/art.js"></script>
+<script>
+  const L = TrailArt.layout(4, 2, 396); L.menu = true;
+  const A = TrailArt, row = (w, lv, o) => A.word(w, 195, (lv < 0 ? L.FL : L.floors[lv]) - 6 - A.tileSize(4).T / 2, o);
+  // the pony part way up the ramp from CORD to CARD, mid-stride
+  const P = L.P, a = P[4], b = P[5], f = 0.55, x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f, s = 0.74;
+  const face = Math.sign(b.x - a.x) || 1;
+  const pony = face > 0 ? `translate(${x - 50 * s} ${y - 83 * s - 1}) scale(${s})` : `translate(${x + 50 * s} ${y - 83 * s - 1}) scale(${-s} ${s})`;
+  document.fonts.ready.then(() => {
+    const t = document.getElementById("t");
+    t.setAttribute("viewBox", `0 ${L.H - 390} 390 390`);
+    t.innerHTML = A.scene(L) + row("cold", 0, {}) + row("cord", 1, { changed: 2 }) + row("card", 2, { changed: 1 }) + row("ward", -1, { kind: "goal", changed: 0 }) +
+      A.flag(L.flagX, L.FL - 7, 1, true) + `<g transform="${pony}">${A.pony(0.3)}</g>`;
+  });
+</script>
+</body></html>

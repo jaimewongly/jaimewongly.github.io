@@ -1,0 +1,27 @@
+# Trail Ride
+
+A word ladder up a Western cliff. Turn the start word (at the ranch) into the goal word (at the sunset lookout) by
+changing one letter at a time; every step must be a real word. Endless: every trail is made fresh, with no levels,
+no daily and no streaks. In the Book Nook with the other word games.
+
+- **Settings:** word length 3, 4 or 5, and the trail: Easy (par 3), Medium (par 4 to 5), Hard (par 6 to 7).
+- **Par** is the shortest path over the friendly words, found by a breadth-first search (`js/ladder.js`). Meeting par
+  earns the gold sheriff's star; finishing over par still plants the flag, with no star.
+- **Words** (`js/words.js`, made by `tools/build_words.py` from lists already in this repo): starts, goals and par
+  paths use friendly everyday words only (Comfy Clues' fill words in Sunny Stacks' common tier, minus a block list:
+  no barns, no bees or creepy-crawlies, nothing gloomy). Any word in the much bigger valid list (Sunny Stacks' common
+  and rare tiers) is accepted as a step.
+- **Play:** tap a letter on the active ledge, then a key. A real word is taken at once and the pony clip-clops up to
+  it; a wrong one gets a soft shake and a wooden tok. Hint shows which letter to change next; Undo walks back down.
+  Keyboard: arrows or 1 to 5 pick a letter, letters type, Backspace undoes, `?` hints.
+- **The pony** is a placeholder name in the code only (`TrailArt.PONY_NAME`): Jaime is choosing his name.
+  `tools/frames.html` shows every pose big, for checking him.
+- **Sound:** `js/sound.js` (Hoodoo Digs' engine and master volume; every sound has its cozyHaptic). Music:
+  `js/music.js`, an original boom-chick trail tune (twang guitar, then harmonica), its level matched to Four's
+  Company's band (both about -44 dB RMS in a rendered sample).
+- **Saves:** localStorage `trailride.v1` (settings, the trail being ridden, trails ridden and gold stars) and
+  `trailride.music`.
+- **Test handles:** `TRAIL.demoWin(len, diff, over)` plays a whole win (the smoke robot's hook);
+  `TRAIL.demoClimb(len, diff, made)` stops part way up.
+- **Pictures:** the arcade tile is `tools/tile.html` at 480 x 480; the share picture comes from
+  `arcade/tools/og/make_og.py`.
