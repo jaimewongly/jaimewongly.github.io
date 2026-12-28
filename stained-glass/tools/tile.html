@@ -7,8 +7,9 @@
      The cover buddy stands lower left on the shelf at the covers' true scale (0.825 px a closet unit), drawn from the
      closet's cast drawing (dress-up/js/cast.js), with the window's jewel-coloured light cast on the shelf as flat patches.
      ?buddy=<cast id> swaps the friend (default "snowball" = Pudding the polar bear; never the pig, who is "snowpig").
-     Pudding wears his glass-maker's outfit for this cover only: jewel-lens spectacles with a flip-up loupe and a leather
-     apron with a lead knife in the pocket, and he holds up a little four-colour pane. Other friends get the pane only. -->
+     Pudding wears the arcade's usual round glasses (the closet's) and, for this cover only, a glass-maker's leather
+     apron with a lead knife in the pocket, and he holds up a little four-colour pane (Jaime, 2026-12-28: no beret, and
+     not the jewel-lens spectacles). Other friends get the pane only. -->
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=block" rel="stylesheet">
 <style>
 html,body{margin:0;width:480px;height:480px;overflow:hidden;background:#cfe9e6;
@@ -69,18 +70,12 @@ function apron(bodyClip) {
     // the neck strap
     `<path d="M74,170 Q72,158 80,152 M126,170 Q128,158 120,152" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
 }
-// jewel-lens spectacles (ruby and sapphire lenses you can see his eyes through) and a flip-up emerald loupe
+// the arcade's usual round glasses: the closet's "Round glasses" (dress-up/js/closet.js glasses(f, "round")), with
+// Pudding's own fit from there: eyes [100, 112, 24], lifted 3, nudged 3 and measured 4.1 lower; 1.15x lenses
 function specs() {
-  const lens = (cx, fill) => `<circle cx="${cx}" cy="106" r="14.5" fill="${fill}" opacity="0.3"/>` +
-    `<circle cx="${cx}" cy="106" r="14.5" fill="none" stroke="${INK}" stroke-width="6.5"/><circle cx="${cx}" cy="106" r="14.5" fill="none" stroke="#e7bd55" stroke-width="2.6"/>` +
-    `<path d="M${cx - 9},${101} Q${cx - 7},${95} ${cx - 2},${94}" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>`;
-  return `<path d="M61,103 L34,96 M139,103 L166,96" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>` +
-    `<path d="M90,104 Q100,97 110,104" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/><path d="M90,104 Q100,97 110,104" fill="none" stroke="#e7bd55" stroke-width="2.6" stroke-linecap="round"/>` +
-    lens(76, "#ff4a68") + lens(124, "#3f8fff") +
-    // the loupe on its hinge, flipped up over the right lens
-    `<path d="M133,95 L141,82" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/><path d="M133,95 L141,82" stroke="#e7bd55" stroke-width="2" stroke-linecap="round"/>` +
-    `<circle cx="146" cy="74" r="9" fill="#22d47c" stroke="${INK}" stroke-width="4"/><circle cx="146" cy="74" r="9" fill="none" stroke="#e7bd55" stroke-width="1.6"/>` +
-    `<path d="M141,72 Q142,68 146,67" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>`;
+  const x = 100, y = 112 - 3 + 3 + 4.1, dx = 24 * 1.08, L = x - dx, R = x + dx, r = 16 * 1.15;
+  return `<g fill="none" stroke="${INK}" stroke-width="4"><circle cx="${L}" cy="${y}" r="${r}"/><circle cx="${R}" cy="${y}" r="${r}"/>` +
+    `<path d="M${(L + r).toFixed(1)} ${y - 2} Q${x} ${y - 8} ${(R - r).toFixed(1)} ${y - 2}" stroke-linecap="round"/></g>`;
 }
 (async () => {
   await load(Q.get("cast") || "../../dress-up/js/cast.js");
