@@ -69,6 +69,8 @@
 @keyframes aq-push { 0% { transform: scale(1, 1); } 18% { transform: scale(1.14, .8); } 45% { transform: scale(.9, 1.12) translateY(-14%); } 75% { transform: scale(1.02, .98) translateY(-8%); } 100% { transform: scale(1, 1) translateY(0); } }
 /* the lanternfish drifts; a tap: its lights flash bright, in a ripple */
 .aq-toy[data-aq="lantern"].aq-vis > svg { animation: aq-bob 4.4s ease-in-out infinite alternate; }
+.aq-toy[data-aq="lantern"] .mf-tail { transform-box: fill-box; transform-origin: 0% 50% !important; }
+.aq-toy[data-aq="lantern"].aq-vis .mf-tail { animation: mf-wag 1.5s ease-in-out infinite alternate; }
 .aq-lr { transform-box: fill-box; transform-origin: center; }
 .aq-toy.aq-on .aq-lr { animation: aq-flash .7s ease-in-out 3 alternate; }
 .aq-halo { transform-box: fill-box; transform-origin: center; }
@@ -102,9 +104,9 @@
 .aq-skip { bottom: calc(env(safe-area-inset-bottom) + 14px); }
 @media (min-width: 560px) { .aq-fish .mu-q { min-width: 26px; height: 26px; line-height: 22px; border-radius: 13px; font-size: 16px; } }
 
-.mu-still .aq-bob, .mu-still .mf-tail, .mu-still .aq-toy > svg, .mu-still .aq-bub { animation-play-state: paused; }
+.mu-still .aq-bob, .mu-still .mf-tail, .mu-still .aq-toy .mf-tail, .mu-still .aq-toy > svg, .mu-still .aq-bub { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .aq-bob, .aq-fish .mf-tail, .aq-toy > svg, .aq-sh, .aq-lr, .aq-halo, .aq-pearl, .aq-spark { animation: none !important; }
+  .aq-bob, .aq-fish .mf-tail, .aq-toy .mf-tail, .aq-toy > svg, .aq-sh, .aq-lr, .aq-halo, .aq-pearl, .aq-spark { animation: none !important; }
   .aq-lid, .aq-crabb { transition: none !important; }
   .aq-bub { animation: none !important; opacity: .8; }
   .aq-spark { opacity: 1; transform: translate(-50%, -50%) scale(.9); }
