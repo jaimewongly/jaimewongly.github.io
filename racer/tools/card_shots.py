@@ -23,6 +23,7 @@ SPOTS = {
     "treetop": (0.500, 0.0),   # the rope bridge between the tree houses
     "jungle": (0.370, 0.0),    # the Great Tree's root arch, where the spiral climb starts
     "pasta": (0.500, 0.0),     # between the lasagne towers
+    "pancake": (0.370, 0.0),   # on the waffle in the syrup lake: Pancake Peak and the falls ahead
     "dessert": (0.375, 0.0),   # the layer-cake mountain ahead
     "farm": (0.250, 0.0),      # the corn maze gate
     "blossom": (0.125, 0.0),   # the blossom tunnel
