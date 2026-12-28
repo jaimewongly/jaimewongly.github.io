@@ -117,7 +117,7 @@ window.SND = (() => {
 
   // loudness of each sound (starting from Hoodoo Digs' measured levels for similar recipes; the clip-clop is the one
   // heard most, so it sits lowest)
-  const LEVEL = { tap: 1.8, pick: 3.0, unpick: 3.0, place: 1.5, tok: 3.0, clop: 2.2, hint: 1.9, undo: 3.0, restart: 3.0, nudge: 3.0, flag: 1.6, stamp: 2.2, tin: 2.0, win: 1.99, sparkle: 1.6 };
+  const LEVEL = { tap: 1.8, pick: 3.0, unpick: 3.0, place: 1.5, tok: 3.0, clop: 2.2, hint: 1.9, undo: 3.0, restart: 3.0, nudge: 3.0, flag: 1.6, stamp: 2.2, tin: 2.0, win: 1.99, sparkle: 1.6, shine: 1.6 };
 
   function buzz(kind, at = 0) {
     if (!window.cozyHaptic) return;
@@ -187,6 +187,8 @@ window.SND = (() => {
     // the star stamps in: a round wooden thump and a little ring (gold) or a soft tin clink
     stamp(at = 0) { buzz("heavy", at); lab(LEVEL.stamp, (v) => { tri(v, { f: 150, to: 80, glide: 0.09, dur: 0.16, vol: 0.14, lp: 700 }); v.noise({ filter: "lowpass", f: 800, dur: 0.06, vol: 0.05 }); v.bell({ at: 0.06, f: LN.D6, vol: 0.05, parts: LINST.chime, wet: 0.4 }); }, at); },
     sparkle(at = 0) { buzz("light", at); lab(LEVEL.sparkle, (v) => [LN.A6, LN.D7, LN.Gb7].forEach((f, i) => v.bell({ at: i * 0.07, f, vol: 0.035, parts: LINST.glock, wet: 0.4 })), at); },
+    // the gold star grows big in the middle of the screen: a bright glock shimmer up and a long chime ring on top
+    shine(at = 0) { buzz("medium", at); lab(LEVEL.shine, (v) => { [LN.D6, LN.Gb6, LN.A6, LN.D7, LN.Gb7].forEach((f, i) => v.bell({ at: i * 0.055, f, vol: 0.04, parts: LINST.glock, wet: 0.45 })); v.bell({ at: 0.3, f: LN.A6, vol: 0.05, parts: LINST.chime, wet: 0.5 }); }, at); },
     winTune,
   };
   return api;
