@@ -23,6 +23,7 @@ window.SHOP = (() => {
     daisy: { name: "Daisy", tea: "Carrot-cake chai", treat: "truffle", cup: "#e0a060", tin: T("butter", "twin", "square"), says: "Cake in a cup. Need I say more?" },
     snowball: { name: "Pudding", tea: "Peppermint", treat: "mint", cup: "#bfe6c0", tin: T("green", "leaf", "square"), says: "Cool as a snowy morning." },
     snowpig: { name: "Snowball", tea: "Apple and cinnamon", treat: "maple", cup: "#e8b070", tin: T("pink", "heart", "square"), says: "Warm apples, all the way down." },
+    blueberry: { name: "Blueberry", tea: "Wild blueberry", treat: "caramel", cup: "#8a4f7d", tin: T("blue", "star", "square"), says: "Picked on the trail, steeped at home." },
     hazel: { name: "Hazel", tea: "Hazelnut oolong", treat: "hazelnut", cup: "#c9a06a", tin: T("cocoa", "leaf", "square"), says: "Nutty. I approve, of course." },
     lion: { name: "Lion", tea: "Honey chamomile", treat: "caramel", cup: "#f6d870", tin: T("butter", "flower", "round"), says: "A golden cup before a nap." },
     gator: { name: "Pickle", tea: "Lime and mint", treat: "pistachio", cup: "#cfe6a0", tin: T("green", "twin", "round"), says: "Zingy. That's kind of a big deal." },
@@ -41,7 +42,7 @@ window.SHOP = (() => {
     capy: ["ws", { lemon: 1 }], tumble: ["pg", { milk: 1, honey: 1 }], baba: ["wr", { milk: 1, sugar: 2 }],
     skunky: ["ph", { honey: 1 }], leelee: ["sh", { sugar: 1 }], jingles: ["yb", { sugar: 3 }],
     pip: ["bd", { lemon: 1, mint: 1 }], daisy: ["yb", { milk: 1, sugar: 1 }], snowball: ["br", { mint: 1 }],
-    snowpig: ["pg", { honey: 1, sugar: 1 }], hazel: ["sr", { milk: 1 }], lion: ["br", { honey: 1, lemon: 1, sugar: 2 }],
+    snowpig: ["pg", { honey: 1, sugar: 1 }], blueberry: ["sh", { honey: 1 }], hazel: ["sr", { milk: 1 }], lion: ["br", { honey: 1, lemon: 1, sugar: 2 }],
     gator: ["sh", { mint: 1, lemon: 1 }], camel: ["bd", { milk: 1, sugar: 2 }], pepper: ["ws", { honey: 1, lemon: 1 }],
     luigi: ["wb", { milk: 1, sugar: 1 }], lenteja: ["ph", { honey: 1 }], cheese: ["yb", { sugar: 1 }], mabel: ["pg", { lemon: 1, sugar: 1 }],
   };

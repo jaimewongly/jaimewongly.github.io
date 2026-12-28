@@ -68,7 +68,7 @@
   // drawing's units (read off each drawing in the Dress-Up Closet's cast; they all smile on the centre line). A friend
   // not listed falls back to a little under the middle of the closet's head circle.
   const MOUTH = { tumble: [100, 129], capy: [100, 132], baba: [100, 132], skunky: [100, 129], leelee: [100, 135], jingles: [100, 132], daisy: [100, 128], mabel: [100, 128], snowball: [100, 133],
-    hazel: [100, 129], lion: [100, 133], pepper: [100, 130], lenteja: [100, 127], pip: [100, 128], luigi: [100, 128], cheese: [100, 131], gator: [100, 133], camel: [100, 133] };
+    hazel: [100, 129], lion: [100, 133], pepper: [100, 130], lenteja: [100, 127], pip: [100, 128], luigi: [100, 128], cheese: [100, 131], gator: [100, 133], camel: [100, 133], blueberry: [100, 154] };
   function mouthOf(id, box) {
     let m = MOUTH[id];
     if (!m) { const V = window.COZY_VISIT; let h = null; try { h = V && V.faceBox(id); } catch (e) { h = null; }

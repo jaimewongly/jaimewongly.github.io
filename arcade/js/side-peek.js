@@ -19,6 +19,7 @@
     ["party-daisy", 134 / 233], ["party-pepper", 146 / 220], ["party-pip", 126 / 220], ["party-mabel", 149 / 220],
     ["party-snowball", 138 / 220], ["party-hazel", 210 / 220], ["party-lenteja", 165 / 220],
     ["party-snowpig", 157 / 220],   // Snowball, the white pig (Jaime, 2026-12-24)
+    ["party-blueberry", 179 / 235],   // Blueberry, the horse (Jaime, 2026-12-27); his ears stand taller, as Daisy's do
   ];
   for (let i = ROSTER.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ROSTER[i], ROSTER[j]] = [ROSTER[j], ROSTER[i]]; }
   const css = document.createElement("style");

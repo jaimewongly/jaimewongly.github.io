@@ -30,6 +30,7 @@ window.MUSEUM_BACKS = (() => {
     luigi: { m: '' },
     cheese: { m: '<ellipse cx="100" cy="162" rx="54" ry="26" fill="#ffe7c2"/>' },
     snowpig: { m: '' },
+    blueberry: { m: '<path d="M86,30 C94,22 110,22 116,32 C122,70 122,120 114,176 C106,182 94,182 88,176 C80,120 80,70 86,30 Z" fill="#5b4fa0"/><path d="M98,36 Q104,100 100,170" fill="none" stroke="#7d72c4" stroke-width="5" stroke-linecap="round"/>' },   // his mane, down the back of his head
     gator: { m: '<g fill="#5fae6c" stroke="#7a4e32" stroke-width="3"><ellipse cx="100" cy="62" rx="6" ry="8"/><ellipse cx="100" cy="84" rx="7" ry="9"/><ellipse cx="100" cy="108" rx="7.5" ry="10"/><ellipse cx="100" cy="134" rx="8" ry="10.5"/></g>' },
     camel: { m: '' },
   };

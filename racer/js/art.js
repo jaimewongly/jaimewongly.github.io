@@ -457,6 +457,7 @@ window.ART = (() => {
     { id: "lenteja", name: "Lenteja", kart: "Pom-Pom Plush", body: "#e23d9c", trim: "#fff1dc", tail: ["fluff", "#a6aab3", "#c4c8cf"] },
     { id: "pip", name: "Pip", kart: "Beach Bopper", body: "#00b4c8", trim: "#fffaf3", tail: ["flipper", "#a9c6dc"] },
     { id: "snowpig", name: "Snowball", kart: "Ribbon Runner", body: "#2fd09a", trim: "#ff6fae", tail: ["curl", "#ffc9cf"] },
+    { id: "blueberry", name: "Blueberry", kart: "Saddle Wagon", body: "#5d3f9e", trim: "#9fc8f5", tail: ["tuft", "#7d72c4", "#5b4fa0"] },
     { id: "camel", name: "Camel", kart: "Parcel Hauler", body: "#f2a51a", trim: "#e2402c", tail: ["tuft", "#eecb92", "#b98a52"] },
     { id: "rosie", name: "Rosie", kart: "Teacup Twirler", body: "#fffaf3", trim: "#ff5fa0" },
   ];
@@ -484,6 +485,7 @@ window.ART = (() => {
     luigi: { m: '' },
     cheese: { m: '<ellipse cx="100" cy="162" rx="54" ry="26" fill="#ffe7c2"/>' },
     snowpig: { m: '' },
+    blueberry: { m: '<path d="M86,30 C94,22 110,22 116,32 C122,70 122,120 114,176 C106,182 94,182 88,176 C80,120 80,70 86,30 Z" fill="#5b4fa0"/><path d="M98,36 Q104,100 100,170" fill="none" stroke="#7d72c4" stroke-width="5" stroke-linecap="round"/>' },
     gator: { m: '<g fill="#5fae6c" stroke="#7a4e32" stroke-width="3"><ellipse cx="100" cy="62" rx="6" ry="8"/><ellipse cx="100" cy="84" rx="7" ry="9"/><ellipse cx="100" cy="108" rx="7.5" ry="10"/><ellipse cx="100" cy="134" rx="8" ry="10.5"/></g>' },
     camel: { m: '' },
   };
@@ -565,6 +567,8 @@ window.ART = (() => {
     ball: (g, x, y) => { const cols = ["#ff4b3a", "#ffd21a", "#1f8cff", "#fffaf3"]; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(x, y); g.arc(x, y, 13, i * Math.PI / 2, (i + 1) * Math.PI / 2); g.closePath(); g.fillStyle = cols[i]; g.fill(); } circ(g, x, y, 13); fs(g, null, 3.5); circ(g, x, y, 3.5); fs(g, "#fffaf3", 2); },
     ribbon: (g, x, y) => { EMBLEMS.bow(g, x, y); },
     parcel: (g, x, y) => { rr(g, x - 13, y - 10, 26, 20, 3); fs(g, "#e2b072", 3); g.beginPath(); g.moveTo(x, y - 10); g.lineTo(x, y + 10); g.moveTo(x - 13, y); g.lineTo(x + 13, y); g.strokeStyle = "#e2402c"; g.lineWidth = 3; g.stroke(); },
+    horseshoe: (g, x, y) => { g.beginPath(); g.arc(x, y - 4, 10, -0.25, Math.PI + 0.25); g.lineCap = "round"; g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#ffc61a"; g.lineWidth = 4.5; g.stroke();
+      g.fillStyle = O; for (const a of [0.35, 1.2, 1.95, 2.8]) { circ(g, x + Math.cos(a) * 10, y - 4 + Math.sin(a) * 10, 1.3); g.fill(); } },
     rose: (g, x, y) => { circ(g, x, y, 10); fs(g, "#ff6fa8", 3); g.beginPath(); g.arc(x, y, 5, 0, 5); g.strokeStyle = "#c73f7a"; g.lineWidth = 2; g.stroke(); ell(g, x - 12, y + 6, 6, 3, 0.4); fs(g, "#5fbf6a", 2); ell(g, x + 12, y + 6, 6, 3, -0.4); fs(g, "#5fbf6a", 2); },
   };
   // the standard body: a wide rounded back panel
@@ -747,6 +751,14 @@ window.ART = (() => {
         g.beginPath(); g.moveTo(26, 256); for (let i = 0; i < 10; i++) g.arc(36 + i * 20.8, 258, 10.4, Math.PI, 0, true); g.lineTo(234, 262); g.quadraticCurveTo(130, 282, 26, 262); g.closePath(); fs(g, "#fff6ea", 5);
         g.save(); g.translate(130, 228); g.scale(2.1, 2.1); EMBLEMS.bow(g, 0, 0); g.restore();
         g.beginPath(); g.moveTo(124, 234); g.lineTo(112, 256); g.lineTo(122, 252); g.moveTo(136, 234); g.lineTo(148, 256); g.lineTo(138, 252); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = k.trim; g.lineWidth = 5; g.stroke();
+      } },
+    blueberry: {   // the saddle wagon: berry indigo with a teal saddle blanket, brass studs and a lucky horseshoe
+      body(g, k) {
+        stdBody(g, k.body);
+        rr(g, 58, 214, 144, 26, 9); fs(g, "#5fa59b", 5);
+        g.beginPath(); for (let i = 0; i < 6; i++) { const x = 72 + i * 23.2; g.moveTo(x - 7, 227); g.lineTo(x, 220); g.lineTo(x + 7, 227); g.lineTo(x, 234); g.closePath(); } fs(g, "#fff1dc", 2.5);
+        for (const x of [46, 214]) { circ(g, x, 238, 6); fs(g, "#ffc61a", 3); }
+        plate(g, "horseshoe", 130, 252);
       } },
     camel: {   // the parcel hauler: parcels roped on behind, a saddle blanket and red tassels
       back(g, k) { for (const [x, y, w, h] of [[178, 150, 60, 44], [188, 116, 44, 36]]) { rr(g, x, y, w, h, 5); fs(g, "#e2b072", 5); g.beginPath(); g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.strokeStyle = k.trim; g.lineWidth = 3.5; g.stroke(); } },

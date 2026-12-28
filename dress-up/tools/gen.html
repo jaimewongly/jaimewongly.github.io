@@ -374,6 +374,21 @@ async function newFriends() {
     OWN_HEAD.snowpig = K.head;
     OUT.friends.snowpig = { svg, frags: { NECK: { own: K.ribbon("@rb@") }, ITEM: { pinwheel: K.props.pinwheel, windmill: K.props.windmill } } };
   }
+  // Blueberry (Trail Ride), the horse (Jaime, 2026-12-27): Trail Ride's pony standing up. His spec is the house-kit block
+  // in tools/blueberry-spec.js: the house body untouched, his own head, tall leaf ears, a swept-back indigo crest and a
+  // tail. Built in the house kit (Yarn Paws' copy), bare, as Lenteja is: no neck piece or prop of his own.
+  {
+    const src = await (await fetch(CODE + "yarn-paws/js/mascots.js")).text(), block = await (await fetch("blueberry-spec.js")).text();
+    const END = "  window.MASCOTS = { build, A };";
+    need(count(src, END) === 1 && block.includes("A.blueberry = "), "blueberry kit");
+    const keep = window.MASCOTS; delete window.MASCOTS; (0, eval)(src.split(END).join(block + "\n" + END));
+    const M = window.MASCOTS, K = M.A.blueberry; window.MASCOTS = keep;
+    need(K && K.head && K.ears.length === 2 && !K.neck, "blueberry spec");
+    const svg = M.build({ ...K, hat: "@HAT@", neck: "@NECK@", fullChin: true, body: "@OUTFIT@" }, "idle", { vb: VB, noItem: true });
+    need(count(svg, "@OUTFIT@") === 1 && count(svg, "@NECK@") >= 1, "blueberry markers");
+    OWN_HEAD.blueberry = K.head;
+    OUT.friends.blueberry = { svg, frags: {} };
+  }
   // Cheese (Hamster Tubes, Cake Stacks), as the arcade draws Cheese on the house body: golden fur, cream cheeks, a brown
   // patch over one eye, whiskers and cookie crumbs on the cheeks; a sunflower seed from the Hamster Tubes cover
   {
