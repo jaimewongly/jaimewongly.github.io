@@ -91,14 +91,17 @@
         out.push(TrailArt.hintArrow(L.wordL + hintAt * (ts + G) + ts / 2, y - ts / 2 - 12));
       }
     }
-    // the goal on the lookout; on the last step the active row is up there, so the goal floats just above it, smaller
+    // the goal on the lookout, with its tag; on the last step the active row is up there, so the goal floats above it,
+    // smaller, high enough to leave room for the hint arrow (drawn after it)
     if (!t.won) {
-      if (steps() + 1 <= L.M) out.push(`<g class="row">${TrailArt.word(t.goal, W / 2, rowY(L.FL, n), { kind: "goal" })}</g>`);
+      const yL = rowY(L.FL, n);
+      if (steps() + 1 <= L.M) out.unshift(`<g class="row">${TrailArt.word(t.goal, W / 2, yL, { kind: "goal" })}</g>`, TrailArt.tag(Math.max(30, L.wordL - 34), yL, "goal", 50));
       else {
-        const ts = TrailArt.tileSize(n).T, cy = rowY(L.FL, n) - ts / 2 - 8 - ts * 0.34;
-        out.push(`<g class="row" transform="translate(${W / 2} ${f1(cy)}) scale(0.68) translate(${-W / 2} ${f1(-cy)})">${TrailArt.word(t.goal, W / 2, cy, { kind: "goal" })}</g>`);
+        const ts = TrailArt.tileSize(n).T, cy = yL - ts / 2 - 26 - ts * 0.34, k = 0.68;
+        out.unshift(`<g class="row" transform="translate(${W / 2} ${f1(cy)}) scale(${k}) translate(${-W / 2} ${f1(-cy)})">${TrailArt.word(t.goal, W / 2, cy, { kind: "goal" })}</g>`,
+          TrailArt.tag(W / 2 - (W / 2 - L.wordL) * k - 30, cy, "goal", 50));
       }
-    }
+    } else out.push(TrailArt.tag(Math.max(30, L.wordL - 34), rowY(L.FL, n), "goal", 50));
     $("words").innerHTML = out.join("");
     if (popRow >= 0) {
       const tile = $("words").querySelector(`[data-level="${popRow}"] .tile[data-i="${t.changed[popRow]}"]`);
@@ -305,9 +308,9 @@
     sel = -1; hintAt = -1;
     save();
     SND.undo();
-    relayout(true);
-    renderAll();
-    walkTo(steps());
+    // over par a ledge goes away: walk down on the old cliff first, then shrink it (no jump onto the lookout)
+    if (Math.max(t.par - 1, steps()) < L.M) { renderAll(); walkTo(steps(), () => { relayout(true); renderAll(); }); }
+    else { relayout(true); renderAll(); walkTo(steps()); }
     glideScroll();
   }
   function hint() {
@@ -440,7 +443,7 @@
   function drawMenuArt() {
     const ML = makeLayout(4, 2, 360); ML.menu = true;
     const p = ML.P[0], s = PS;
-    $("menuArt").innerHTML = `<svg viewBox="0 30 390 ${f1(ML.H - 30)}">${TrailArt.scene(ML)}` +
+    $("menuArt").innerHTML = `<svg viewBox="0 42 390 ${f1(ML.H - 42)}">${TrailArt.scene(ML)}` +
       `${TrailArt.flag(ML.flagX, ML.FL - 7, 1, true)}<g transform="translate(${f1(p.x - 50 * s)} ${f1(p.y - 83 * s - 1)}) scale(${s})">${TrailArt.pony(null)}</g></svg>`;
   }
   $("lenSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.len = +b.dataset.len; save(); seg("lenSeg", "len", S.len); });

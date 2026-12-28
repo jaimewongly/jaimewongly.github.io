@@ -164,7 +164,7 @@ window.TrailArt = (function () {
     const SKY = FL + 40;
     s.push(`<rect class="sky" width="${W}" height="${SKY}" fill="#f8c9a4"/>`);
     s.push(`<path class="sky-low" d="M0 ${FL - 58} C40 ${FL - 66} 70 ${FL - 52} 110 ${FL - 60} C150 ${FL - 68} 190 ${FL - 54} 230 ${FL - 62} C270 ${FL - 70} 320 ${FL - 56} ${W} ${FL - 64} V${SKY} H0 Z" fill="#fde0a6"/>`);
-    s.push(`<g class="sun"><circle cx="356" cy="${FL - 70}" r="23" fill="#ffc35c" stroke="${O}" stroke-width="2.6"/><path d="M342 ${FL - 74} a15 15 0 0 1 10 -11" fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/></g>`);
+    s.push(`<g class="sun"><circle cx="364" cy="${FL - 78}" r="23" fill="#ffc35c" stroke="${O}" stroke-width="2.6"/><path d="M350 ${FL - 82} a15 15 0 0 1 10 -11" fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/></g>`);
     // long flat clouds, pink and lilac, outlined
     const cloud = (x, y, w, c) => `<path d="M${x} ${y} h${w} a6 6 0 0 0 0 -12 h-${f2(w * 0.25)} a8 8 0 0 0 -15 -4 a7 7 0 0 0 -12 3 h-${f2(w * 0.75 - 27)} a6.5 6.5 0 0 0 0 13 Z" fill="${c}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
     s.push(cloud(222, FL - 74, 70, "#f4b3b0"), cloud(36, FL - 98, 54, "#e9bfd6"), cloud(150, FL - 92, 46, "#f6c2b6"));
@@ -290,7 +290,7 @@ window.TrailArt = (function () {
     // pines and sage at the right end of the lookout, by the flag; the goal tag on the left
     s.push(pine(W - 24, FL - 6, 50), pine(W - 46, FL - 4, 34), sage(20, FL - 7, 0.6));
     s.push(flower(L.wordL - 10, FL - 7, "#ffd45e", 10));
-    if (!L.menu) s.push(tag(Math.max(30, L.wordL - 34), FL - 6 - tileSize(L.len).T / 2, "goal", 50));
+    // (the goal tag is drawn with the words, game.js renderWords, since it moves on the last step)
     return s.join("");
   }
 

@@ -17,7 +17,7 @@
   document.fonts.ready.then(() => {
     const t = document.getElementById("t");
     t.setAttribute("viewBox", `0 ${L.H - 390} 390 390`);
-    t.innerHTML = A.scene(L) + row("cold", 0, {}) + row("cord", 1, { changed: 2 }) + row("card", 2, { changed: 1 }) + row("ward", -1, { kind: "goal" }) +
+    t.innerHTML = A.scene(L) + row("cold", 0, {}) + row("cord", 1, { changed: 2 }) + row("card", 2, { changed: 1 }) + row("ward", -1, { kind: "goal", changed: 0 }) +
       A.flag(L.flagX, L.FL - 7, 1, true) + `<g transform="${pony}">${A.pony(0.3)}</g>`;
   });
 </script>
