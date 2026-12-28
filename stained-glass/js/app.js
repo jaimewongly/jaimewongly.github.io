@@ -132,13 +132,12 @@
     ["frame", "glass", "deco", "leads", "tints", "beams", "panesyms", "prisms", "mirrors", "lanterns", "shine", "suns", "fx"].forEach((n) => { layers[n] = el("g", { class: n }, board); });
     layers.frame.innerHTML = ART.frame(p.w, p.h, null, false);
     // the glass: deep unlit panes with dark leading (so the light's colours pop), then the coloured panes
-    let gl = "", sh = "";
+    let gl = "";
     for (let ci = 0; ci < p.cells.length; ci++) {
       const [x, y] = cellXY(ci), x0 = g.GX + x * U, y0 = g.GY + y * U;
-      gl += `<rect class="glass" data-c="${ci}" x="${x0}" y="${y0}" width="${U}" height="${U}" fill="${ART.clearAt(x, y)}" stroke="${ART.LEAD}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
-      if (ART.sheenAt(x, y) && p.cells[ci][0] !== "G") sh += ART.sheen(x0, y0);
+      gl += `<rect class="glass" data-c="${ci}" x="${x0}" y="${y0}" width="${U}" height="${U}" fill="${ART.clearAt(x, y)}" stroke="${ART.LEAD}" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
     }
-    gl += sh + `<rect x="${g.GX}" y="${g.GY}" width="${g.W}" height="${g.H}" fill="none" ${ART.ST(2.5)}/>`;
+    gl += `<rect x="${g.GX}" y="${g.GY}" width="${g.W}" height="${g.H}" fill="none" ${ART.ST(2.5)}/>`;
     layers.glass.innerHTML = gl;
     let pn = "", pr = "", mi = "", ps = "";
     p.cells.forEach((c, ci) => {
@@ -202,7 +201,9 @@
     const wrap = $("board-wrap"), top = wrap.getBoundingClientRect().top + scrollY;
     const below = ["hint-slot", "key", "tools"].reduce((n, c) => { const e = document.querySelector("." + c) || $(c); return n + (e ? e.getBoundingClientRect().height + 8 : 0); }, 0);
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
-    const h = Math.max(200, innerHeight - top - below - pad - 4);
+    // a phone held sideways puts the board in its own column beside the controls (css), so it can use the full height
+    const side = matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+    const h = side ? Math.max(200, innerHeight - top - pad - 4) : Math.max(200, innerHeight - top - below - pad - 4);
     const w = h * (geo.vw + 28) / (geo.vh + 6);
     wrap.style.setProperty("--fit-w", Math.floor(Math.max(180, w)) + "px");
   }
@@ -484,8 +485,8 @@
     pauseTimer();
     const G = store.gallery, grid = $("gallery-grid");
     $("gallery-view").hidden = true; grid.hidden = false;
-    $("gallery-sub").textContent = G.length ? `${G.length} ${G.length === 1 ? "window" : "windows"}, newest first. Each one keeps its own design.` : "";
-    grid.innerHTML = G.length ? G.map((d, i) => `<button data-g="${i}" aria-label="${d.name}">${ART.thumb(d)}<span class="gname">${d.name}<br>No. ${d.no || G.length - i}</span></button>`).join("")
+    $("gallery-sub").textContent = G.length ? `${G.length} ${G.length === 1 ? "window" : "windows"}, newest first.` : "";
+    grid.innerHTML = G.length ? G.map((d, i) => `<button data-g="${i}" aria-label="${d.name}">${ART.thumb(d)}<span class="gname">${d.name}</span><span class="gno">No. ${d.no || G.length - i}</span></button>`).join("")
       : `<p class="gallery-empty">Finish a window and it will hang here. Each one keeps its own design.</p>`;
     $("gallery-modal").hidden = false;
     $("gallery-modal").querySelector(".card").scrollTop = 0;
@@ -514,14 +515,14 @@
   function howPicture() {
     // the prism sits at (0,1): red goes up to (0,0), blue down to (0,2), yellow on through the blue pane to (3,1)
     const p = { w: 4, h: 3, suns: [{ side: "L", r: 1 }], cells: ["L1", ".", ".", ".", "P", ".", "G4", "L6", "L4", ".", ".", "."], mirrors: [], goal: [], start: [] };
-    const r = Glass.simulate(p, []), GX = 34, GY = 8, W = 4 * U, H = 3 * U;
+    const r = Glass.simulate(p, []), GX = 48, GY = 8, W = 4 * U, H = 3 * U;
     let s = `<rect x="${GX - 10}" y="${GY - 10}" width="${W + 20}" height="${H + 20}" rx="6" fill="#fffdf8" ${ART.ST(2.5)}/>`;
     for (let ci = 0; ci < 12; ci++) { const x = ci % 4, y = Math.floor(ci / 4); s += `<rect x="${GX + x * U}" y="${GY + y * U}" width="${U}" height="${U}" fill="${ART.clearAt(x, y)}" stroke="${ART.LEAD}" stroke-width="2" vector-effect="non-scaling-stroke"/>`; }
     s += ART.pane(GX + 2 * U, GY + U, 4);
     s += r.pieces.map((pc) => ART.beam(pc.pts, pc.col, GX, GY)).join("");
     s += ART.prism(GX + U / 2, GY + U * 1.5 + 2);
     [[0, 1], [7, 6], [8, 4]].forEach(([ci, c]) => { const x = ci % 4, y = Math.floor(ci / 4); s += ART.lantern(GX + x * U + U / 2, GY + y * U + U / 2 + 3, c, true); });
-    s += ART.sun(GX - 16, GY + U * 1.5, true);
+    s += ART.sun(GX - 30, GY + U * 1.5, true);
     return `<svg viewBox="0 0 ${GX + W + 24} ${H + 26}" aria-hidden="true">${s}</svg>`;
   }
   $("how-pic").innerHTML = howPicture();
@@ -573,23 +574,63 @@
   document.querySelectorAll("#size-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.size !== store.size || !game) switchTo({ size: b.dataset.size }); }; });
   document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
 
-  /* ---------- the wall behind the window ---------- */
-  function drawWall() {
-    const w = innerWidth, h = innerHeight, svg = $("page-wall");
-    let s = `<rect width="${w}" height="${h}" fill="#f7e7cf"/><rect y="${h - 26}" width="${w}" height="26" fill="#e9d6b8"/>` +
-      `<rect y="${h - 26}" width="${w}" height="5" fill="#dcc3a0"/>`;
-    if (w >= 700) {
-      // two hanging plants in the margins, out of the way of the board
-      const plant = (x) => {
-        let p = `<path d="M${x},0 V60" stroke="${ART.INK}" stroke-width="2"/><path d="M${x - 22},60 H${x + 22} L${x + 17},84 H${x - 17}Z" fill="#f0a48c" stroke="${ART.INK}" stroke-width="2" stroke-linejoin="round"/>`;
-        for (let k = 0; k < 7; k++) {
-          const vx = x - 16 + (k % 4) * 11, vy = 86 + k * 22;
-          p += `<ellipse cx="${vx}" cy="${vy}" rx="7" ry="12" transform="rotate(${k % 2 ? 30 : -30} ${vx} ${vy})" fill="${k % 3 ? "#8fcf8a" : "#a5d99a"}" stroke="${ART.INK}" stroke-width="1.5"/>`;
-        }
-        return p;
-      };
-      s += plant(Math.max(60, w * 0.08)) + plant(Math.min(w - 60, w * 0.92));
+  /* ---------- the wall behind the window: carved wooden panelling (Jaime, 2026-12-28) ---------- */
+  // Warm wood panels with carved mouldings, corner rosettes and an engraved vine in each panel. All flat: a carving is
+  // a darker groove with a lighter edge beside it. The grain is a single soft curve per panel, never stripes.
+  const WOOD = { wall: "#a36639", panel: "#ad6f41", groove: "#7a4424", deep: "#64361c", edge: "#c98b55", grain: "#a5683b" };
+  function carvedLeaf(x, y, ang, len) {
+    const r = len / 2, d = `M0,0 C${r * 0.5},${-r * 0.55} ${r * 1.5},${-r * 0.55} ${len},0 C${r * 1.5},${r * 0.55} ${r * 0.5},${r * 0.55} 0,0Z`;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang})"><path d="${d}" fill="${WOOD.groove}"/>` +
+      `<path d="M${r * 0.3},${r * 0.28} C${r * 0.8},${r * 0.5} ${r * 1.4},${r * 0.45} ${len * 0.92},${r * 0.08}" fill="none" stroke="${WOOD.edge}" stroke-width="1.3" stroke-linecap="round"/>` +
+      `<path d="M${r * 0.2},0 L${len * 0.8},0" stroke="${WOOD.deep}" stroke-width="1" stroke-linecap="round"/></g>`;
+  }
+  function carvedFlower(x, y, r) {
+    let p = "";
+    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; p += `<circle cx="${(x + r * 0.62 * Math.cos(a)).toFixed(1)}" cy="${(y + r * 0.62 * Math.sin(a)).toFixed(1)}" r="${(r * 0.5).toFixed(1)}" fill="${WOOD.groove}"/>`; }
+    return p + `<circle cx="${x}" cy="${y}" r="${(r * 0.36).toFixed(1)}" fill="${WOOD.edge}"/><circle cx="${x}" cy="${y}" r="${(r * 0.36).toFixed(1)}" fill="none" stroke="${WOOD.deep}" stroke-width="1.2"/>`;
+  }
+  // an engraved vine climbing the middle of a panel, with leaves on both sides and a flower at each end
+  function carvedVine(x, y, w, h) {
+    const cx = x + w / 2, amp = Math.min(w * 0.16, 16), n = Math.max(2, Math.round(h / 70)), step = (h - 36) / n;
+    let d = `M${cx},${y + h - 18}`, leaves = "";
+    for (let i = 0; i < n; i++) {
+      const y0 = y + h - 18 - i * step, y1 = y0 - step, sgn = i % 2 ? 1 : -1;
+      d += ` C${cx + sgn * amp},${(y0 - step * 0.3).toFixed(1)} ${cx + sgn * amp},${(y1 + step * 0.3).toFixed(1)} ${cx},${y1.toFixed(1)}`;
+      const ly = y0 - step / 2;
+      leaves += carvedLeaf(cx + sgn * amp * 0.75, ly, sgn > 0 ? -25 : 205, Math.min(22, w * 0.2));
+      if (w > 120) leaves += carvedLeaf(cx + sgn * amp * 0.75, ly + 8, sgn > 0 ? 30 : 150, Math.min(16, w * 0.14));
     }
+    return `<path d="${d}" fill="none" stroke="${WOOD.groove}" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="${d}" fill="none" stroke="${WOOD.edge}" stroke-width="1.1" stroke-linecap="round" transform="translate(1.6 1.2)"/>` +
+      leaves + carvedFlower(cx, y + h - 16, 8) + carvedFlower(cx, y + 18, 8);
+  }
+  // a rosette where the frame pieces cross
+  function rosette(x, y, r) {
+    let p = `<circle cx="${x}" cy="${y}" r="${r}" fill="${WOOD.edge}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${WOOD.deep}" stroke-width="1.6"/>`;
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; p += `<path d="M${x},${y} L${(x + r * 0.85 * Math.cos(a - 0.22)).toFixed(1)},${(y + r * 0.85 * Math.sin(a - 0.22)).toFixed(1)} L${(x + r * 0.85 * Math.cos(a + 0.22)).toFixed(1)},${(y + r * 0.85 * Math.sin(a + 0.22)).toFixed(1)}Z" fill="${WOOD.groove}"/>`; }
+    return p + `<circle cx="${x}" cy="${y}" r="${(r * 0.3).toFixed(1)}" fill="${WOOD.edge}" stroke="${WOOD.deep}" stroke-width="1.2"/>`;
+  }
+  function drawWall() {
+    const w = innerWidth, h = innerHeight, svg = $("page-wall"), SK = 34, st = 16;
+    const cols = Math.max(2, Math.round(w / 230)), rows = Math.max(2, Math.round((h - SK) / 270));
+    const pw = (w - st * (cols + 1)) / cols, ph = (h - SK - st * (rows + 1)) / rows;
+    let s = `<rect width="${w}" height="${h}" fill="${WOOD.wall}"/>`;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = st + c * (pw + st), y = st + r * (ph + st), R = (n) => n.toFixed(1);
+      // the raised panel: a dark groove round it, a light edge inside, then an inner carved moulding
+      s += `<rect x="${R(x)}" y="${R(y)}" width="${R(pw)}" height="${R(ph)}" rx="10" fill="${WOOD.panel}" stroke="${WOOD.groove}" stroke-width="3"/>` +
+        `<rect x="${R(x + 3)}" y="${R(y + 3)}" width="${R(pw - 6)}" height="${R(ph - 6)}" rx="8" fill="none" stroke="${WOOD.edge}" stroke-width="1.5"/>` +
+        `<path d="M${R(x + 22)},${R(y + ph * 0.3)} C${R(x + pw * 0.4)},${R(y + ph * 0.36)} ${R(x + pw * 0.5)},${R(y + ph * 0.18)} ${R(x + pw - 20)},${R(y + ph * 0.24)}" fill="none" stroke="${WOOD.grain}" stroke-width="2" stroke-linecap="round"/>` +
+        `<rect x="${R(x + 13)}" y="${R(y + 13)}" width="${R(pw - 26)}" height="${R(ph - 26)}" rx="6" fill="none" stroke="${WOOD.groove}" stroke-width="2.2"/>` +
+        `<rect x="${R(x + 15)}" y="${R(y + 15)}" width="${R(pw - 30)}" height="${R(ph - 30)}" rx="5" fill="none" stroke="${WOOD.edge}" stroke-width="1.1"/>` +
+        carvedVine(x + 15, y + 15, pw - 30, ph - 30);
+    }
+    for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) s += rosette(st / 2 + c * (pw + st), st / 2 + r * (ph + st), 6.5);
+    // the skirting board, with the window's jewel light falling on it
+    s += `<rect y="${h - SK}" width="${w}" height="${SK}" fill="${WOOD.deep}"/><rect y="${h - SK}" width="${w}" height="3" fill="${WOOD.edge}"/>` +
+      `<rect y="${h - SK + 7}" width="${w}" height="2" fill="${WOOD.groove}"/>`;
+    const jw = ["#ff4a68", "#ffd43b", "#3f8fff", "#22d47c", "#b462ff"], pc = Math.min(5, Math.max(3, Math.floor(w / 90))), x0 = w / 2 - pc * 21;
+    for (let i = 0; i < pc; i++) { const x = x0 + i * 42; s += `<path d="M${x + 6},${h - SK + 12} h30 l-8,${SK - 14} h-30Z" fill="${jw[i % 5]}" opacity="0.5"/>`; }
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = s;
   }

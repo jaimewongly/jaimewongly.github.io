@@ -40,7 +40,9 @@ button { cursor: pointer; }
 .seg button { flex: 1; min-height: 38px; border: 0; background: transparent; border-radius: 999px; font-size: 0.95rem; font-weight: 500; padding: 0 6px; white-space: nowrap; }
 .seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; box-shadow: inset 0 0 0 2px var(--ink); }
 
-.status { display: flex; align-items: baseline; gap: 14px; min-height: 22px; font-size: 0.95rem; color: var(--muted); padding: 0 4px; }
+/* on the carved wood wall the status line and the colour key sit on paper strips, so they stay easy to read */
+.status { display: flex; align-items: baseline; gap: 14px; min-height: 22px; font-size: 0.95rem; color: var(--muted);
+  padding: 3px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; }
 .timer { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); font-size: 1.1rem; }
 .tally { margin-left: auto; font-weight: 500; color: var(--text); }
 
@@ -83,7 +85,8 @@ button { cursor: pointer; }
 @keyframes toast-in { from { transform: translateY(-4px); } }
 
 /* the colour key under the board */
-.key { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-weight: 600; color: var(--text); }
+.key { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-weight: 600; color: var(--text);
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 14px; }
 .key .mix { display: inline-flex; align-items: center; gap: 2px; font-size: 0.95rem; }
 .key svg, .palette svg { width: 24px; height: 24px; display: block; }
 
@@ -95,7 +98,8 @@ button { cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 }
 .tool:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
-.tool:disabled { opacity: 0.45; cursor: default; }
+/* disabled: solid pale paper (see-through would turn muddy over the wood) */
+.tool:disabled { cursor: default; background: #efe4d6; color: #b39c88; border-color: #b8987c; box-shadow: 0 3px 0 #cdb79f; }
 .tool.primary { background: var(--accent); color: var(--accent-text); box-shadow: 0 3px 0 var(--accent-ledge); font-weight: 600; }
 .tool .hi { width: 20px; height: 20px; }
 
@@ -125,7 +129,9 @@ button { cursor: pointer; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 10px; }
 .gallery-grid button { border: 2px solid var(--ink); background: #fff4e3; border-radius: 14px; padding: 8px 6px 6px; box-shadow: 0 3px 0 var(--ledge); }
 .gallery-grid svg { width: 100%; height: auto; display: block; }
-.gallery-grid .gname { display: block; font-size: 0.78rem; font-weight: 500; line-height: 1.15; margin-top: 4px; }
+.gallery-grid button { display: flex; flex-direction: column; align-items: stretch; }
+.gallery-grid .gname { display: block; font-size: 0.78rem; font-weight: 600; line-height: 1.15; margin-top: auto; padding-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gallery-grid .gno { display: block; font-size: 0.74rem; color: var(--muted); line-height: 1.15; }
 .gallery-empty { grid-column: 1 / -1; padding: 16px 4px; color: var(--muted); }
 .gallery-view svg { width: min(100%, 240px); height: auto; display: block; margin: 6px auto; }
 .gallery-view .gname { font-weight: 600; font-size: 1.05rem; }
@@ -143,7 +149,7 @@ button { cursor: pointer; }
   .seg button { min-height: 36px; }
 }
 @media (max-width: 369px) {
-  .seg button { font-size: 0.76rem; min-height: 34px; } .status { font-size: 0.85rem; } .timer { font-size: 1rem; } }
+  .seg button { font-size: 0.76rem; min-height: 34px; } .status { font-size: 0.85rem; padding: 1px 10px; min-height: 0; } .timer { font-size: 1rem; } }
 /* short screens (small phones, 320x568): the colour key lives in How to play, so the window and New window fit
    (tried a smaller key on 2026-12-28: the board was already at its smallest and New window fell off the screen) */
 @media (max-height: 600px) and (max-width: 520px) { .key { display: none; } }
@@ -159,6 +165,17 @@ button { cursor: pointer; }
   .card { width: min(100%, 440px); }
   .card.how { width: min(100%, 500px); }
   .win-thumb svg { width: 170px; }
+  .key svg { width: 34px; height: 34px; } .key .mix { font-size: 1.15rem; } .key { gap: 22px; padding: 4px 20px; }
+  .status { font-size: 1.12rem; } .timer { font-size: 1.3rem; }
+}
+/* a phone held sideways: the controls in a column on the left, the window filling the height on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  #play-screen { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto 1fr; column-gap: 14px; align-items: start; }
+  #play-screen > .top { grid-column: 1; grid-row: 1; max-width: none; }
+  #play-screen > #board-wrap { grid-column: 2; grid-row: 1 / span 4; width: var(--fit-w, 300px); }
+  #play-screen > .hint-slot { grid-column: 1; grid-row: 2; }
+  #play-screen > .key { grid-column: 1; grid-row: 3; justify-self: center; display: flex; }
+  #play-screen > .tools { grid-column: 1; grid-row: 4; max-width: none; }
 }
 /* a phone held sideways: the page may scroll; a tall card scrolls so its buttons can be reached */
 @media (max-height: 560px) { .card { max-height: calc(100dvh - 32px); overflow-y: auto; } }
