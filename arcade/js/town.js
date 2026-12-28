@@ -41,7 +41,9 @@
   const places = {};
   T.ORDER.forEach((id) => { places[id] = []; });
   const homeless = [];
-  GAMES.forEach((g) => { const p = PLACE[g.id]; if (p && places[p] && p !== "clock") places[p].push(g); else homeless.push(g); });
+  // Toot Toot Rally's home is the Speedway, a building of its own (SPEED below), not one of the places
+  const speedHome = (g) => g.id === "racer" && !!(T.speedwayOn && T.speedwayOn());
+  GAMES.forEach((g) => { const p = PLACE[g.id]; if (speedHome(g)) return; if (p && places[p] && p !== "clock") places[p].push(g); else homeless.push(g); });
   if (homeless.length) console.warn("town: games with no place (shown in the Town Square under New):", homeless.map((g) => g.id).join(", "));
   // inside a place, games keep the shelf order (games.js lists them best first already)
 
@@ -62,11 +64,13 @@
     return found;
   }
   const played = (g) => !!tapped[g.id] || hasSave(g);
-  // Toot Toot Rally, at the Speedway (Jaime, 2026-12-25): not on the games list yet (the website's town only; the app
-  // gets it in its first update), so it is a game of the town's own here: its New!, its notice-board paper (games.js
-  // ARCADE_ADDED.racer) and its save (the racer's best times, or its settings once changed)
+  // Toot Toot Rally, at the Speedway (Jaime, 2026-12-25). Since 2026-12-28 it is on the games list too (games.js), so the
+  // town takes its entry (save, blurb, cover, heart) and keeps the Speedway as its home: its tile there, its New!, its
+  // notice-board paper (games.js ARCADE_ADDED.racer). Before that it was a game of the town's own, as below.
+  const SPEED_LISTED = BY.has("racer");
   const SPEED = { id: "racer", name: "Toot Toot Rally", url: "../racer/", speedway: true,
     read: (t) => { t.json("cozy.racer.best"); t.json("cozy.tootle-rally"); } };
+  if (SPEED_LISTED) Object.assign(SPEED, BY.get("racer"), { url: SPEED.url, speedway: true });
   const isFav = (g) => !!favs[g.id];
   function toggleFav(id) {
     if (favs[id]) delete favs[id]; else favs[id] = Date.now();
@@ -74,8 +78,8 @@
     return !!favs[id];
   }
   const favGames = () => GAMES.filter(isFav).sort((a, b) => favs[b.id] - favs[a.id]);
-  // the racer counts too, on the website (it is not on the games list yet: Jaime, 2026-12-25)
-  const lastPlayed = () => GAMES.concat(T.speedwayOn && T.speedwayOn() ? [SPEED] : []).filter((g) => tapped[g.id]).sort((a, b) => tapped[b.id] - tapped[a.id])[0] || null;
+  // the racer counts too, on the website (when it was not on the games list yet: Jaime, 2026-12-25)
+  const lastPlayed = () => GAMES.concat(!SPEED_LISTED && T.speedwayOn && T.speedwayOn() ? [SPEED] : []).filter((g) => tapped[g.id]).sort((a, b) => tapped[b.id] - tapped[a.id])[0] || null;
 
   // ---------- building versions (cozy.town, shared with the closet's Town tab) ----------
   function loadPick() {
@@ -299,10 +303,10 @@
   const roomCard = (id) => { if (!ROOMS[id]) return ""; const rid = ROOM_ID[id] || id;
     return `<li class="t room"><a href="room.html?b=${rid}" data-room="${rid}" aria-label="Go inside: ${esc(ROOMS[id])}"><span class="door">${doorArt(rid)}</span>` +
       `<b>Go inside</b><i>${esc(ROOMS[id])}</i></a></li>`; };
-  // the Speedway's racer as a game tile: its drawn grandstand for the picture (the racer has no cover photo), no heart
-  // (it is not on the games list yet, so it can't be a favourite)
+  // the Speedway's racer as a game tile: its drawn grandstand for the picture (as before the racer had a cover), and a
+  // heart now that it is on the games list (2026-12-28) and so can be a favourite
   const speedTile = () => `<li class="t"><a href="${SPEED.url}" data-id="${SPEED.id}" aria-label="Play ${esc(SPEED.name)}"><span class="sp-art">${T.icon("speedway", pick.speedway, 150, 84)}</span>
-    ${!played(SPEED) ? `<span class="new">New!</span>` : ""}<b>${esc(SPEED.name)}</b><i>kart racing</i></a></li>`;
+    ${!played(SPEED) ? `<span class="new">New!</span>` : ""}<b>${esc(SPEED.name)}</b><i>kart racing</i></a>${SPEED_LISTED ? heart(SPEED) : ""}</li>`;
   function speedBody() {
     const S = T.SPEEDWAY;
     return `<div class="sh">${T.icon("speedway", pick.speedway, 52, 52)}<div><h2 id="sheet-h">${esc(S.name)}</h2><p>1 game · ${esc(S.sub)}</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
@@ -443,7 +447,7 @@
     dismissTip();
     const hits = GAMES.filter((g) => words.every((w) => HAY.get(g.id).includes(" " + w) || HAY.get(g.id).includes(w)));
     out.hidden = false;
-    out.innerHTML = hits.length ? `<p class="rh">${hits.length} game${hits.length === 1 ? "" : "s"}</p><ul class="grid">${hits.map((g) => tile(g).replace("</a>", `<small class="where">${esc((T.PLACES[PLACE[g.id]] || T.PLACES.clock).name)}</small></a>`)).join("")}</ul>`
+    out.innerHTML = hits.length ? `<p class="rh">${hits.length} game${hits.length === 1 ? "" : "s"}</p><ul class="grid">${hits.map((g) => tile(g).replace("</a>", `<small class="where">${esc(speedHome(g) ? T.SPEEDWAY.name : (T.PLACES[PLACE[g.id]] || T.PLACES.clock).name)}</small></a>`)).join("")}</ul>`
       : `<p class="rh">No games match “${esc($("q").value.trim())}”</p>`;
   }
 
@@ -558,8 +562,8 @@
   const ADDED = window.ARCADE_ADDED || {};
   const BOARD_FROM = "2026-12-21";   // games.js dates every game from before the board to this day
   const dayStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const BASE = (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon && ADDED[g.id]).map((g) => BY.get(g.id) || g)
-    .concat(T.speedwayOn && T.speedwayOn() && ADDED[SPEED.id] ? [SPEED] : []);   // the Speedway's racer, on the website
+  const BASE = (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon && ADDED[g.id]).map((g) => (speedHome(g) ? SPEED : BY.get(g.id) || g))
+    .concat(!SPEED_LISTED && T.speedwayOn && T.speedwayOn() && ADDED[SPEED.id] ? [SPEED] : []);   // the Speedway's racer (before it was on the games list)
   const newest = BASE.reduce((m, g) => (ADDED[g.id] > m ? ADDED[g.id] : m), "");
   const where = (g) => { if (g.speedway) return "at the new Speedway"; const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
   const PAPER = ["#fffaf3", "#fff1c4", "#ffe1e6", "#dff1fb"], PIN = ["#f0745c", "#8fd0f2", "#ffd166", "#9fe0b8", "#f9aebd"], TILT = [-3, 2.5, 2, -2.5, -2, 3];
