@@ -163,7 +163,14 @@ const WARN = [];
 function defs() {
   const barn = `<path d="M-4.2,0 L-2.6,-4.6 L2.6,-4.6 L4.2,0 Z" fill="#efe6d6" ${S(1.2)}/><ellipse cx="0" cy="-4.6" rx="2.4" ry="1" fill="#8c7a68"/><path d="M-1.6,-.8 L-1,-3.6 M1.6,-.8 L1,-3.6" stroke="#cdbfa8" stroke-width=".9" stroke-linecap="round"/>`;
   const polyp = (c, c2) => `${L("M0,-3 L-4.6,-8.4 M0,-3 L-1.6,-9.6 M0,-3 L1.6,-9.6 M0,-3 L4.6,-8.4", INK, 3)}${L("M0,-3 L-4.6,-8.4 M0,-3 L-1.6,-9.6 M0,-3 L1.6,-9.6 M0,-3 L4.6,-8.4", c, 1.5)}${P("M-3.4,0 C-3.6,-3.6 3.6,-3.6 3.4,0 Z", c2, 1.1)}`;
-  return `<g id="aqBarn">${barn}</g><g id="aqPolA">${polyp("#ffb3c4", "#e98aa0")}</g><g id="aqPolB">${polyp("#ffd08a", "#f0a85a")}</g><g id="aqPolC">${polyp("#a6e6cf", "#6fbea4")}</g>`;
+  // the open water's far pieces: a far fish (heads left), a living light in its flat rings (coloured by its use), and
+  // a tile of rippled-light rings for the caustic net under the surface
+  const farFish = `<path d="M0,0 C2,-4.2 9,-4.4 12,-.6 L16.5,-4 L16,0 L16.5,4 L12,.6 C9,4.4 2,4.2 0,0 Z"/>`;
+  const bio = `<circle r="7.5" fill="currentColor" opacity=".12"/><circle r="4.6" fill="currentColor" opacity=".24"/><circle r="2" fill="currentColor"/>`;
+  let ring = ""; [[18, 16, 13, 0], [62, 30, 16, 1.3], [108, 14, 12, 2.1], [34, 58, 15, 3.4], [90, 64, 13, .7], [126, 48, 9, 4.4]].forEach(([cx, cy, r, a0]) => {
+    ring += smooth([0, 1, 2, 3, 4, 5].map((k) => { const a = a0 + k * 1.047, rr = r * (k % 2 ? .78 : 1.05); return [cx + Math.cos(a) * rr * 1.25, cy + Math.sin(a) * rr * .62]; })) + " "; });
+  const caus = `<pattern id="aqCaus" width="140" height="80" patternUnits="userSpaceOnUse"><path d="${ring}" fill="none" stroke="#f6fdff" stroke-width="2.2" stroke-linejoin="round"/></pattern>`;
+  return `<g id="aqFarFish">${farFish}</g><g id="aqBio">${bio}</g>${caus}<g id="aqBarn">${barn}</g><g id="aqPolA">${polyp("#ffb3c4", "#e98aa0")}</g><g id="aqPolB">${polyp("#ffd08a", "#f0a85a")}</g><g id="aqPolC">${polyp("#a6e6cf", "#6fbea4")}</g>`;
 }
 const use = (id, x, y, k = 1, rot = 0) => `<use href="#${id}" transform="translate(${r1(x)} ${r1(y)})${rot ? ` rotate(${rot})` : ""} scale(${k})"/>`;
 // a rock: knobbly, a shade side, a lit rim along the top, flat facets and cracks, pits, barnacles and tiny anemones
@@ -362,11 +369,11 @@ const POLY_L = sample(REEF_L), CRAB_X = 56, CRAB_Y = r1(surfAt(POLY_L, CRAB_X, 4
 // drifting specks, as a pattern tile (cheap: one rectangle paints a whole zone)
 function speck(id, w, h, n, c, r0, r2) { let t = ""; for (let i = 0; i < n; i++) t += Cc(rnd() * w, rnd() * h, r0 + rnd() * (r2 - r0), c); return `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${t}</pattern>`; }
 // the far reef: a flat silhouette, mounds crowned with fans, branching coral and puffs (no outline)
-function farReef(top, base, c, v) {
+function farReef(top, base, c, v, sc = 1) {
   const pts = [[-8, base]]; for (let x = -8, i = 0; x <= 400; x += 34, i++) pts.push([x, top + 24 + ((i * 7 + v * 3) % 5) * 9]); pts.push([400, base]);
   let s = F(smooth(pts), c);
   for (let x = 6 + v * 17, i = 0; x < 392; x += 30 + ((i * 13) % 4) * 6, i++) {
-    const y = top + 30 + ((i * 7 + v * 3) % 5) * 9, k = .55 + ((i * 5 + v) % 4) * .12, t = (i + v) % 4;
+    const y = top + 30 + ((i * 7 + v * 3) % 5) * 9, k = (.55 + ((i * 5 + v) % 4) * .12) * sc, t = (i + v) % 4;
     if (t === 0) s += F(`M${x},${y} C${x - 22 * k},${y - 8 * k} ${x - 26 * k},${y - 42 * k} ${x},${y - 46 * k} C${x + 26 * k},${y - 42 * k} ${x + 22 * k},${y - 8 * k} ${x},${y} Z`, c);
     else if (t === 1) s += L(`M${x},${y} C${x - 2},${y - 14 * k} ${x - 10 * k},${y - 22 * k} ${x - 16 * k},${y - 34 * k} M${x},${y} C${x + 2},${y - 18 * k} ${x + 2},${y - 30 * k} ${x},${y - 44 * k} M${x},${y} C${x + 6 * k},${y - 10 * k} ${x + 14 * k},${y - 16 * k} ${x + 22 * k},${y - 26 * k}`, c, 7 * k);
     else if (t === 2) s += [[-9, -12, 9], [0, -22, 10], [10, -12, 9], [0, -6, 9]].map(([a, b, r]) => Cc(x + a * k, y + b * k, r * k, c)).join("");
@@ -473,25 +480,63 @@ function room(o) {
   bands.forEach(([y, c], i) => { if (!i) { s += `<rect x="0" y="0" width="${W}" height="${H}" fill="${c}"/>`; return; }
     let d = `M0,${y}`; for (let x = 0; x < W; x += 195) d += ` Q${x + 97.5},${y + ((x / 195 + i) % 2 ? 9 : -9)} ${x + 195},${y}`; s += F(`${d} V${H} H0 Z`, c); });
 
-  // ---------- far away (no outlines): the far reef, the far kelp, the deep's far ridges and lights ----------
-  // the far reef in two layers, rising from the reef flat: mounds crowned with fans, branches and puffs
-  s += farReef(600, 800, mix("#9dd5ec", "#3f86b0", .16), 0) + farReef(650, 800, mix("#9dd5ec", "#3f86b0", .3), 1);
+  // ---------- far away (no outlines) ----------
+  // Round 3 (Jaime: "the open water is still quite plain"): the far scenery comes in stepped layers. Each layer is one
+  // flat translucent sheet of the deep-water colour (a group opacity, so its pieces never double up where they touch):
+  // the further a layer is, the fainter it is, so it sits closer to the water colour. The fish stay in front, in their
+  // full colours and the house outline, so the water is always lower in contrast than they are.
+  // (Its own little random number run, so the rocks' and sand's textures further down stay exactly as they were.)
+  let wq = 4242; const wr = () => { wq = (wq * 16807) % 2147483647; return (wq - 1) / 2147483646; };
+  const sheet = (op, c, inner) => `<g opacity="${op}" fill="${c}">${inner}</g>`;
+  const SEA = "#2f74a4", ABYSS = "#10294a";
+  // a far school: little fish silhouettes (one shape, used), all heading left, in a loose shoal
+  const school = (cx, cy, rx, ry, n, k, c, op) => { let t = ""; for (let i = 0, m = 0; i < n * 4 && m < n; i++) { const a = wr() * 6.283, r = Math.sqrt(wr());
+    const x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r; m++; t += `<use href="#aqFarFish" transform="translate(${r1(x)} ${r1(y)}) scale(${r1(k * (.85 + wr() * .3) * 100) / 100})"/>`; }
+    return `<g fill="${c}" opacity="${op}">${t}</g>`; };
+  const JELLIES = [[70, 1620, .95], [352, 1770, .8], [54, 1950, .7], [200, 1676, .55]];
+  // the fish boxes, so nothing small and bright lands right on a friend
+  const clearOf = (x, y, m) => !Object.keys(HOME).some((id) => { const [bx, by, bw, bh] = boxOf(id); return x > bx - m && x < bx + bw + m && y > by - m && y < by + bh + m; });
+
+  // ===== the sunlit reef: four reef skylines stepping down into the blue, then the near outcrops at the sides =====
+  s += sheet(.15, SEA, farReef(206, 800, SEA, 3, 1.3));
+  s += sheet(.2, SEA, farReef(330, 800, SEA, 2, 1.2));
+  s += sheet(.25, SEA, farReef(456, 800, SEA, 4, 1.1));
   // far outcrops in the haze behind the reef's open water, either side
-  s += F(smooth([[-8, 520], [-8, 170], [14, 150], [40, 176], [56, 240], [48, 300], [70, 360], [62, 420], [80, 470], [70, 520]]), mix("#aee0f2", "#3f86b0", .3));
-  s += F(smooth([[398, 180], [370, 150], [350, 170], [356, 210], [340, 250], [398, 260]]), mix("#aee0f2", "#3f86b0", .3));
-  s += farReef(470, 560, mix("#aee0f2", "#3f86b0", .14), 2);
-  // a far school of tiny fish (still silhouettes in the haze, all heading the same way)
-  [[178, 196], [194, 188], [190, 206], [208, 198], [212, 214], [226, 204], [204, 224], [224, 222], [240, 212]].forEach(([x, y], i) => {
-    s += F(`M${x},${y} c3,-3.4 8,-3.4 11,0 l4,-3 v6 l-4,-3 c-3,3.4 -8,3.4 -11,0 Z`, mix("#aee0f2", "#3f86b0", .28), .9); });
-  // far rocky slopes down the kelp forest's sides, in the haze
-  s += F(smooth([[-8, 1480], [-8, 1060], [30, 1090], [48, 1170], [40, 1240], [70, 1320], [64, 1400], [96, 1480]]), mix("#86c3df", "#3f86b0", .2));
-  s += F(smooth([[398, 1480], [398, 1100], [366, 1130], [350, 1200], [360, 1270], [330, 1350], [340, 1420], [300, 1480]]), mix("#86c3df", "#3f86b0", .2));
-  // the far kelp: thin pale stalks far off, then the nearer back stalks
-  [[18, 1040, 2.6], [88, 990, .9], [150, 1060, 3.6], [178, 960, 1.9], [270, 1000, 4.4], [292, 1080, .2], [358, 1000, 2.9]].forEach(([x, yt, ph]) => { s += kelp(x, 1480, yt, { back: 1, c: mix("#86c3df", "#3f86b0", .12), amp: 6, ph, len: 20, wd: 5, step: 38, w: 3 }); });
-  [[104, 1480, 950, 0], [140, 1480, 1120, 5.1], [196, 1480, 980, 1.6], [234, 1480, 1010, 3], [276, 1480, 1100, 2.2], [318, 1480, 960, 4.2]].forEach(([x, yb, yt, ph]) => { s += kelp(x, yb, yt, { back: 1, c: "#5f9fbf", amp: 8, ph, len: 26, wd: 6, step: 44, w: 4 }); });
-  // far blue mounds behind the kelp's floor (no outline)
+  s += sheet(.2, SEA, F(smooth([[-8, 520], [-8, 170], [14, 150], [40, 176], [56, 240], [48, 300], [70, 360], [62, 420], [80, 470], [70, 520]]), SEA)
+    + F(smooth([[398, 180], [370, 150], [350, 170], [356, 210], [340, 250], [398, 260]]), SEA));
+  // the far reef behind the reef flat, two nearer layers
+  s += sheet(.28, SEA, farReef(580, 800, SEA, 0, 1.05)) + sheet(.32, SEA, farReef(650, 800, SEA, 1, 1));
+  // two far schools, still, all heading the same way (left)
+  s += school(170, 192, 40, 18, 13, 1, SEA, .22) + school(236, 494, 30, 16, 9, .85, SEA, .36);
+
+  // ===== the kelp forest: three layers of far kelp with their leaves, far rocks between them =====
+  const farKelp = (list, yb, o) => list.map(([x, yt, ph]) => kelp(x, yb, yt, Object.assign({ back: 1, c: SEA, ph }, o))).join("");
+  s += sheet(.12, SEA, F(smooth([[-8, 1490], [-8, 1396], [40, 1380], [96, 1392], [150, 1374], [210, 1388], [262, 1370], [320, 1386], [370, 1372], [398, 1382], [398, 1490]]), SEA)
+    + farKelp([[14, 1000, 2.6], [70, 960, .9], [124, 1030, 3.6], [168, 940, 1.9], [222, 990, 5.2], [262, 950, 4.4], [306, 1020, .2], [350, 970, 2.9], [384, 1010, 1.4]], 1400, { amp: 6, len: 24, wd: 6, step: 34, w: 3.2 }));
+  s += sheet(.17, SEA, F("M-8,1490 L-8,1430 C20,1404 60,1400 84,1424 C104,1408 132,1412 146,1436 L150,1490 Z M226,1490 C232,1428 262,1404 296,1418 C318,1398 356,1400 372,1424 C384,1414 398,1416 398,1420 L398,1490 Z", SEA)
+    + farKelp([[40, 930, 1.1], [98, 1000, 3.3], [188, 960, .5], [244, 1060, 2.4], [292, 940, 4.8], [330, 1010, 1.7]], 1440, { amp: 7, len: 30, wd: 7, step: 40, w: 4 }));
+  // far rocky slopes down the kelp forest's sides
+  s += sheet(.2, SEA, F(smooth([[-8, 1480], [-8, 1060], [30, 1090], [48, 1170], [40, 1240], [70, 1320], [64, 1400], [96, 1480]]), SEA)
+    + F(smooth([[398, 1480], [398, 1100], [366, 1130], [350, 1200], [360, 1270], [330, 1350], [340, 1420], [300, 1480]]), SEA));
+  // the nearer back stalks
+  [[104, 1480, 950, 0], [140, 1480, 1120, 5.1], [196, 1480, 980, 1.6], [234, 1480, 1010, 3], [276, 1480, 1100, 2.2], [318, 1480, 960, 4.2]].forEach(([x, yb, yt, ph]) => { s += kelp(x, yb, yt, { back: 1, c: "#5f9fbf", amp: 8, ph, len: 32, wd: 7.4, step: 44, w: 4.4 }); });
+  // far blue mounds behind the kelp's floor
   s += F("M0,1440 C30,1390 70,1400 80,1440 C100,1420 140,1430 150,1470 L150,1500 L0,1500 Z", "#62a0c9");
   s += F("M250,1480 C262,1424 300,1414 322,1440 C340,1418 380,1424 390,1450 L390,1500 L250,1500 Z", "#62a0c9");
+  // a far school slipping between the stalks
+  s += school(310, 1112, 28, 14, 8, .85, SEA, .3);
+
+  // ===== the deep: far rock ranges with arches, stepping darker downwards, sea-pens on the ridges =====
+  // a range: a bumpy skyline down to the floor, with arch windows cut through it (even-odd)
+  const range = (sky, holes) => `<path fill-rule="evenodd" d="${smooth(sky)} ${holes.map(([a, c, t, bt]) => `M${a},${bt} C${r1(a + (c - a) * .08)},${t} ${r1(c - (c - a) * .2)},${r1(t - 6)} ${c},${bt} Z`).join(" ")}"/>`;
+  const farPen = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-1.2,0 C-1.6,-6 -1.6,-10 -2.4,-13 L-7,-21 L-3,-21 L-8.6,-29 L-3.6,-29 L-8.4,-37 L-3.4,-37 L-6,-44 L0,-50 L6,-44 L3.4,-37 L8.4,-37 L3.6,-29 L8.6,-29 L3,-21 L7,-21 L2.4,-13 C1.6,-10 1.6,-6 1.2,0 Z"/>`;
+  const PENS1 = [[34, 1676, .8], [150, 1694, .7], [214, 1690, .9], [360, 1668, .75]], PENS2 = [[62, 1846, 1], [120, 1868, .8], [318, 1846, 1.05], [372, 1838, .8]];
+  s += sheet(.2, ABYSS, range([[-8, 2170], [-8, 1660], [24, 1646], [60, 1650], [104, 1634], [140, 1662], [170, 1694], [210, 1682], [244, 1676], [286, 1652], [330, 1660], [370, 1648], [398, 1654], [398, 2170]],
+    [[62, 146, 1694, 1766], [246, 318, 1704, 1770]]) + PENS1.map(([x, y, k]) => farPen(x, y, k)).join(""));
+  s += sheet(.26, ABYSS, range([[-8, 2170], [-8, 1830], [30, 1818], [70, 1840], [104, 1856], [140, 1876], [180, 1866], [220, 1880], [262, 1862], [300, 1840], [340, 1826], [376, 1830], [398, 1822], [398, 2170]],
+    [[6, 74, 1874, 1926], [172, 270, 1920, 1990], [322, 384, 1862, 1906]]) + PENS2.map(([x, y, k]) => farPen(x, y, k)).join(""));
+  // each far sea-pen has a little living light at its tip (flat rings)
+  PENS1.concat(PENS2).forEach(([x, y, k], i) => { s += `<use href="#aqBio" color="${["#9ff3e6", "#ffd6ec", "#c9f0ff"][i % 3]}" transform="translate(${x} ${r1(y - 44 * k)}) scale(.8)"/>`; });
   // the deep's far ridges and spires, two layers
   s += F(smooth([[-8, 2170], [-8, 1990], [20, 1960], [40, 2010], [66, 1990], [96, 2040], [130, 2030], [170, 2070], [220, 2060], [270, 2080], [320, 2050], [350, 1990], [372, 1960], [398, 1980], [398, 2170]]), mix("#30587f", "#4d7aa6", .35));
   s += F(smooth([[-8, 2170], [-8, 2080], [30, 2060], [70, 2090], [110, 2080], [150, 2110], [200, 2100], [250, 2116], [300, 2096], [340, 2070], [370, 2084], [398, 2060], [398, 2170]]), mix("#30587f", "#4d7aa6", .18));
@@ -504,22 +549,37 @@ function room(o) {
   s += F(smooth([[398, 1760], [372, 1790], [368, 1850], [380, 1900], [398, 1910]]), mix("#41729f", "#30587f", .85));
 
   // ---------- light: shafts from the surface (flat, translucent), ripples of light under the surface ----------
-  s += F("M60,40 H112 L40,760 H-40 Z", "#effaff", .3) + F("M188,40 H220 L170,820 H118 Z", "#effaff", .22) + F("M296,40 H350 L330,700 H250 Z", "#effaff", .28);
-  s += F("M128,40 H142 L96,600 H72 Z", "#effaff", .18) + F("M240,40 H262 L246,640 H212 Z", "#effaff", .16) + F("M362,40 H380 L398,520 L398,560 H372 Z", "#effaff", .2);
-  s += F("M150,860 H176 L120,1300 H86 Z", "#e6f6ff", .12) + F("M262,860 H290 L300,1260 H262 Z", "#e6f6ff", .1);
+  s += F("M60,40 H122 L30,760 H-60 Z", "#effaff", .36) + F("M196,40 H216 L178,820 H140 Z", "#effaff", .3) + F("M292,40 H360 L350,700 H238 Z", "#effaff", .34);
+  s += F("M136,40 H146 L118,600 H100 Z", "#effaff", .28) + F("M238,40 H270 L262,640 H206 Z", "#effaff", .22) + F("M362,40 H382 L398,520 L398,560 H370 Z", "#effaff", .3);
+  // in the kelp: softer, broken by the canopy
+  s += F("M150,860 H184 L120,1340 H78 Z", "#e6f6ff", .22) + F("M262,860 H296 L306,1290 H260 Z", "#e6f6ff", .2) + F("M206,860 H222 L214,1160 H190 Z", "#e6f6ff", .16) + F("M330,860 H350 L378,1120 H350 Z", "#e6f6ff", .14);
+  // a faint last shaft reaching into the top of the deep
+  s += F("M176,1520 H200 L214,1700 H178 Z", "#cfe8ff", .08);
   let caus = ""; for (let i = 0; i < 26; i++) { const x = 10 + rnd() * 360, y = 54 + rnd() * 120, w = 8 + rnd() * 14; caus += `M${r1(x)},${r1(y)} q${r1(w / 4)},-3 ${r1(w / 2)},0 t${r1(w / 2)},0 `; }
-  s += L(caus, "#f4fcff", 1.6, .55);
+  s += L(caus, "#f4fcff", 1.8, .6);
+  // the caustic net: rings of rippled light just under the surface, fainter as they go down (a pattern: two rectangles)
+  // (kept clear of the betta's corner, so it never swims on a busy net)
+  s += `<g fill="url(#aqCaus)" opacity=".26"><rect x="0" y="40" width="${W}" height="20"/><rect x="190" y="60" width="200" height="120"/><rect x="0" y="60" width="20" height="120"/><rect x="0" y="180" width="${W}" height="30"/></g><rect x="0" y="210" width="${W}" height="170" fill="url(#aqCaus)" opacity=".12" transform="translate(37 0)"/>`;
+  // drifting bubbles in the open water
+  s += bubbles(160, 236, [[0, 0, 2.6], [5, 12, 1.8], [1, 24, 1.3]]) + bubbles(350, 140, [[0, 0, 2.4], [-4, 14, 1.7]]) + bubbles(44, 230, [[0, 0, 2.2], [4, 11, 1.5]])
+    + bubbles(258, 420, [[0, 0, 2.4], [-3, 12, 1.6], [2, 22, 1.2]]) + bubbles(120, 1000, [[0, 0, 2.4], [4, 12, 1.7]]) + bubbles(206, 1300, [[0, 0, 2.2], [-3, 11, 1.5]]);
 
-  let bits = ""; for (let i = 0; i < 16; i++) { const x = 30 + rnd() * 330, y = 960 + rnd() * 460, a = r1(rnd() * 180); bits += `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="3.4" ry="1.3" transform="rotate(${a} ${r1(x)} ${r1(y)})" fill="#b8a85a" opacity=".55"/>`; }
+  let bits = ""; for (let i = 0; i < 16; i++) { const x = 30 + rnd() * 330, y = 960 + rnd() * 460, a = r1(rnd() * 180); bits += `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="6" ry="2.3" transform="rotate(${a} ${r1(x)} ${r1(y)})" fill="#b8a85a" opacity=".7"/>`; }
+  // more drifting bits of kelp: little torn blades, gold and green
+  for (let i = 0; i < 16; i++) { const x = 30 + wr() * 330, y = 940 + wr() * 480, a = r1(wr() * 180), c = i % 2 ? "#9cc47e" : "#c9b25e"; if (!clearOf(x, y, 4)) continue;
+    bits += `<path d="M-8,0 C-4,-3.4 4,-3.4 8,0 C4,2.1 -4,2.1 -8,0 Z" transform="translate(${r1(x)} ${r1(y)}) rotate(${a})" fill="${c}" opacity=".75"/>`; }
   s += bits;
   // ---------- drifting specks: plankton in the light, marine snow in the deep ----------
-  s += `<rect x="0" y="44" width="${W}" height="1440" fill="url(#aqPk1)" opacity=".55"/><rect x="0" y="44" width="${W}" height="1440" fill="url(#aqPk2)" opacity=".4"/>`;
-  s += `<rect x="0" y="1480" width="${W}" height="700" fill="url(#aqSn1)" opacity=".5"/><rect x="0" y="1480" width="${W}" height="700" fill="url(#aqSn2)" opacity=".35"/>`;
+  s += `<rect x="0" y="44" width="${W}" height="1440" fill="url(#aqPk1)" opacity=".6"/><rect x="0" y="44" width="${W}" height="1440" fill="url(#aqPk2)" opacity=".45"/>`;
+  s += `<rect x="0" y="1480" width="${W}" height="700" fill="url(#aqSn1)" opacity=".7"/><rect x="0" y="1480" width="${W}" height="700" fill="url(#aqSn2)" opacity=".5"/>`;
   let snow = ""; for (let i = 0; i < 70; i++) { const y = 1480 + rnd() * 760, x = 12 + rnd() * 366; snow += Cc(x, y, .9 + rnd() * .9, "#dfeaf6"); }
-  s += `<g opacity=".45">${snow}</g>`;
+  s += `<g opacity=".6">${snow}</g>`;
   // faint lights far off in the dark: little living sparks, each in its flat rings
   [[40, 1600, "#9ff3e6"], [130, 1740, "#ffd6ec"], [356, 1700, "#9fe3ff"], [250, 1790, "#c9f0ff"], [30, 1880, "#ffe9b0"], [370, 1990, "#9ff3e6"], [150, 2040, "#ffd6ec"], [96, 1650, "#c9f0ff"], [318, 1590, "#ffe9b0"], [210, 2070, "#9fe3ff"], [60, 2100, "#9ff3e6"]].forEach(([x, y, c], i) => {
     s += halo(x, y, 2.6 + (i % 3), c, 3, .1) + Cc(x, y, 1.3 + (i % 2) * .5, c); });
+  // and a scatter more, small, kept off the friends
+  for (let i = 0, m = 0; i < 80 && m < 22; i++) { const x = 16 + wr() * 358, y = 1570 + wr() * 540, c = ["#9ff3e6", "#ffd6ec", "#c9f0ff", "#ffe9b0"][i % 4]; if (!clearOf(x, y, 8) || JELLIES.some(([jx, jy, jk]) => Math.hypot(x - jx, y - jy + 10 * jk) < 46 * jk)) continue; m++;
+    s += `<use href="#aqBio" color="${c}" transform="translate(${r1(x)} ${r1(y)}) scale(${r1((.45 + wr() * .45) * 100) / 100})"/>`; }
 
   // ---------- 0. the top of the tank: the wood rail, the air gap, the surface ----------
   s += `<rect x="0" y="0" width="${W}" height="22" fill="#e9f6fb"/>`;
