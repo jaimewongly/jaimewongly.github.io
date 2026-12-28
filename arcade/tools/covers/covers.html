@@ -127,6 +127,11 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   shoe: (c) => `<path d="M-10 10 V-1 A10 10 0 0 1 10 -1 V10" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`,
   cactus: (c) => `<path d="M0 13 V-11" stroke="${c}" stroke-width="7.5" stroke-linecap="round"/><path d="M0 4 H-7 V-4 M0 0 H7 V-7" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
   duck: (c, w) => `<circle cx="5" cy="-6" r="6.5" fill="${c}"/><path d="M-12 1 Q-11 11 0 11 Q11 11 11 1 Q4 3 -1 -1 Q-7 -4 -12 1 Z" fill="${c}"/><path d="M11 -7 L16 -5 L11 -3 Z" fill="${c}"/><circle cx="6.5" cy="-7" r="1.4" fill="${w}"/>`,
+  // Hoodoo Digs and Pixel Pals get real wallpaper like everyone (2026-12-29)
+  hoodoo: (c) => `<g fill="${c}"><path d="M-6 15 L-4 2 L-6.5 -3 L-3.5 -6 L-4.5 -10 H4.5 L3.5 -6 L6.5 -3 L4 2 L6 15 Z"/><rect x="-9.5" y="-15" width="19" height="6" rx="2.5"/></g>`,
+  ammonite: (c, w) => `<circle r="11" fill="${c}"/><path d="M1 0 A2.5 2.5 0 1 0 -1.5 2.5 A5 5 0 1 0 4 -4.5 A7.8 7.8 0 1 0 -8.5 2" fill="none" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
+  bone: (c) => `<g fill="${c}"><rect x="-9" y="-2.6" width="18" height="5.2" rx="2"/><circle cx="-9.5" cy="-3" r="3.4"/><circle cx="-9.5" cy="3" r="3.4"/><circle cx="9.5" cy="-3" r="3.4"/><circle cx="9.5" cy="3" r="3.4"/></g>`,
+  pixheart: (c) => `<g fill="${c}"><rect x="-7.5" y="-9" width="3.1" height="3.1"/><rect x="-4.5" y="-9" width="3.1" height="3.1"/><rect x="1.5" y="-9" width="3.1" height="3.1"/><rect x="4.5" y="-9" width="3.1" height="3.1"/><rect x="-10.5" y="-6" width="3.1" height="3.1"/><rect x="-7.5" y="-6" width="3.1" height="3.1"/><rect x="-4.5" y="-6" width="3.1" height="3.1"/><rect x="-1.5" y="-6" width="3.1" height="3.1"/><rect x="1.5" y="-6" width="3.1" height="3.1"/><rect x="4.5" y="-6" width="3.1" height="3.1"/><rect x="7.5" y="-6" width="3.1" height="3.1"/><rect x="-10.5" y="-3" width="3.1" height="3.1"/><rect x="-7.5" y="-3" width="3.1" height="3.1"/><rect x="-4.5" y="-3" width="3.1" height="3.1"/><rect x="-1.5" y="-3" width="3.1" height="3.1"/><rect x="1.5" y="-3" width="3.1" height="3.1"/><rect x="4.5" y="-3" width="3.1" height="3.1"/><rect x="7.5" y="-3" width="3.1" height="3.1"/><rect x="-7.5" y="0" width="3.1" height="3.1"/><rect x="-4.5" y="0" width="3.1" height="3.1"/><rect x="-1.5" y="0" width="3.1" height="3.1"/><rect x="1.5" y="0" width="3.1" height="3.1"/><rect x="4.5" y="0" width="3.1" height="3.1"/><rect x="-4.5" y="3" width="3.1" height="3.1"/><rect x="-1.5" y="3" width="3.1" height="3.1"/><rect x="1.5" y="3" width="3.1" height="3.1"/><rect x="-1.5" y="6" width="3.1" height="3.1"/></g>`,
 };
 const atS = (x, y, r, k, s) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${s}</g>`;
 // the usual sparse layout on a 132px tile (T: 132): two shapes from the game's world in turn, and a small accent between
@@ -168,8 +173,8 @@ const CTHEME = {
   "stuffy-sort": { w: "#356a78", i: "#5d8d9a", g: "#cdbf8f", T: 136, m: [["sstar", 36, 40, -8, 1.1, "g"], ["cross", 100, 30, 0, .8], ["smoon", 104, 100, 0, 1.05, "g"], ["cross", 36, 106, 0, .8], ["sstar", 68, 72, 14, .7, "g"]] },   // card #bcdee6  DARK
   "balance": { w: "#c9e9e0", i: "#a3e0d0", m: lay("stones", "shell") },   // card #bfe3da
   "beetle-match": { w: "#cee6c1", i: "#b2de9c", m: lay("beetle", "leaf") },   // card #c5e0b8
-  "hoodoo-digs": { w: "#d4ecf1", i: "#bde2e9" },   // card #bbdee7
-  "picross": { w: "#f2e4cf", i: "#ebd6b7" },   // card #eed7b5
+  "hoodoo-digs": { w: "#d4ecf1", i: "#b5dce6", m: lay("hoodoo", "ammonite", "bone") },   // card #bbdee7
+  "picross": { w: "#f2e4cf", i: "#e6d0b0", m: lay("pixheart", "pencil") },   // card #eed7b5
   "slitherlink": { w: "#c6e7db", i: "#a1dec7", m: lay("engine", "puff") },   // card #b8e0d1
   "sunny-slice": { w: "#f8cabf", i: "#f8a591", m: lay("pizza", "leaf") },   // card #f3c1b4
   "crossroads": { w: "#e5ecbb", i: "#dce792", m: lay("car", "tree") },   // card #dfe7b1
@@ -519,11 +524,8 @@ if (C === "carousel") {
   if (FRIENDS) art(Art.pal("lion", "idle"), 6, 247, 161, 233);   // the same size as on Chess Pals
 }
 if (C === "picross") {
-  // graph paper (the game's default background)
-  document.body.style.background = "#f2e4cf";
-  document.body.style.backgroundImage = "linear-gradient(#dcc3a2 1.5px, transparent 1.5px), linear-gradient(90deg, #dcc3a2 1.5px, transparent 1.5px), linear-gradient(#e6d3b9 1px, transparent 1px), linear-gradient(90deg, #e6d3b9 1px, transparent 1px)";
-  document.body.style.backgroundSize = "90px 90px, 90px 90px, 18px 18px, 18px 18px";
-  window.WALL = "#f2e4cf"; shelf();
+  // the game's paper colour with the cover system's wallpaper (pixel hearts and pencils), like every cover (2026-12-29; it was graph paper)
+  wall("#f2e4cf"); shelf();
   add(`<img class="board" src="boards/picross.png" style="left:110px;top:22px;width:330px;transform:rotate(2deg);background:#fffaf3;box-shadow:0 5px 0 #e3cdb4;border-width:2.5px">`);
   // the friend: Luigi again (Jaime, 2026-12-24: Mochi retired), the tuxedo cat with his paw up, at his true size.
   // He faces the board, so the pencil sits in his raised paw (Jaime, 2026-12-23)
@@ -567,23 +569,12 @@ if (C === "sunny-stacks-v1") {
   if (FRIENDS) art(SUNNY.sunny("read"), 0, 278, 180, 180);
 }
 // Hoodoo Digs (2026-12-27): the big Hoodoo Hills wall mid-dig (a Triceratops skull half out of the rock, a gold nugget and
-// an ammolite already free), out in the badlands: the game's own sky, a striped ridge and its sandstone hoodoos (the game's
-// FOSSIL_ART.hoodooOne) standing behind the board, sandy ground for Pickle, the fossil hunter, from friends2.html
+// an ammolite already free); Pickle, the fossil hunter, from friends2.html
 if (C === "hoodoo-digs") {
-  delete window.FOSSIL_ART; await load(CODE + "hoodoo-digs/js/finds.js"); await load(CODE + "hoodoo-digs/js/art.js");
-  const A = FOSSIL_ART, P = A.SITE.hoodoo, HC = [P.cliff, P.cliffD, P.cliffL, "#8f6a52"];
-  window.WALL = P.sky; document.body.style.background = P.sky;
-  const cluster = (x, base, h, w, flip) => A.hoodooCluster(x, base, h, w, HC, 3, flip);   // the game's own group: tall, middling, a stubby worn one
-  const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-25 7h50a7 7 0 0 0 0-14h-8c-3-8-16-9-20-1c-3-3-9-2-10 1h-12a7 7 0 0 0 0 14Z" fill="#fffaf3" ${S}/>`;
-  const ridge = "M-10 318 L30 300 L62 306 L96 288 L140 296 L176 282 L222 292 L262 280 L306 290 L344 278 L386 290 L420 282 L456 294 L490 286 V440 H-10 Z";
-  svg(`${cloud(60, 52, 1.1)}
-    <clipPath id="hdR"><path d="${ridge}"/></clipPath><path d="${ridge}" fill="${P.cliffL}"/>
-    <g clip-path="url(#hdR)">${[[318, P.cliff, 14], [356, P.cliffD, 10], [396, P.cliff, 18]].map(([y, c, h]) => `<path d="M-10 ${y + 3} C110 ${y - 5} 250 ${y + 7} 490 ${y - 2} V${y + h - 2} C300 ${y + h + 6} 140 ${y + h - 6} -10 ${y + h + 3} Z" fill="${c}"/>`).join("")}
-      <g fill="none" stroke="${P.cliffD}" stroke-width="2.5" stroke-linecap="round"><path d="M40 392 l8 10 l-3 9"/><path d="M196 330 l6 8"/></g></g>
-    <path d="${ridge}" fill="none" ${S}/>
-    ${cluster(+(Q.get("hx1") || 54), 318, +(Q.get("hh1") || 180), 28, false)}${cluster(+(Q.get("hx2") || 450), 300, +(Q.get("hh2") || 220), 30, true)}`);
-  band(440, WOOD, `<path d="M-400 462 C-100 456 200 468 880 460 V490 H-400 Z" fill="#dbb88d"/>
-    <g fill="#e2c597" ${S} stroke-width="2.5"><ellipse cx="214" cy="452" rx="9" ry="5"/><ellipse cx="300" cy="458" rx="6" ry="4"/><ellipse cx="420" cy="450" rx="11" ry="6"/></g>`);
+  // the game's badlands sky with the cover system's wallpaper (hoodoos, ammonites and bones), like every cover (2026-12-29;
+  // it was a hoodoo scene with a sandy ground); the board and Pickle as before
+  wall("#d4ecf1");
+  shelf();
   board("hoodoo-digs", 128, 24, 330, 2);
 }
 // HIVE-FIVE-BEGIN (Hive Five, 2026-12-27): the honeycomb board mid-game (boards/hive-five.png, from the game at 390x844,
@@ -715,13 +706,15 @@ if (NEWER[C]) {
 if (C === "stuffy-sort" || C === "snug-lunch") document.querySelectorAll("img.board").forEach((e) => e.classList.add("shaped"));
 // Stuffy Sort's stitched stars and moons and Roly Poly's confetti are the motif layer now (CTHEME), a full wallpaper repeat
 if (Q.get("bp") !== "0") {
-  const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : C === "little-pinball" ? 318 : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
+  // a tall board shown big, like Jazz Jam's (Pocket Parlour's whole upright table, Jaime 2026-12-29): [height, centre x, top]
+  const TALL = { "billiards": [392, 318, 26] };
+  const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : C === "little-pinball" ? 318 : TALL[C] ? TALL[C][1] : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
   const b = document.querySelector("img.board");
   if (b && !Q.get("keepboard") && !b.dataset.keep) {
     await b.decode().catch(() => {});
     // one height for every board (300); a wide board may run to 360 across, a tall one to 330 high
-    const ar = b.naturalWidth / b.naturalHeight, w = ar >= 1 ? Math.min(BOX * ar, +(Q.get("wmax") || 360)) : Math.min(BOX / ar, +(Q.get("hmax") || 330)) * ar, h = w / ar;
-    Object.assign(b.style, { left: CX - w / 2 + "px", top: CY - h / 2 + "px", width: w + "px" });
+    const ar = b.naturalWidth / b.naturalHeight, w = TALL[C] ? TALL[C][0] * ar : ar >= 1 ? Math.min(BOX * ar, +(Q.get("wmax") || 360)) : Math.min(BOX / ar, +(Q.get("hmax") || 330)) * ar, h = w / ar;
+    Object.assign(b.style, { left: CX - w / 2 + "px", top: (TALL[C] ? TALL[C][2] : CY - h / 2) + "px", width: w + "px" });
   }
   if (FR2[C] && FRIENDS && !Q.get("bare")) {
     scene.querySelectorAll("img.fr, .clip, .art").forEach((e) => e.remove());

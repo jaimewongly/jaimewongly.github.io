@@ -3,7 +3,8 @@
   python arcade/tools/covers/render_covers.py all             every shown game in games.js -> arcade/img/<id>.jpg
   python arcade/tools/covers/render_covers.py marble-run ...  just these
   python arcade/tools/covers/render_covers.py --boards        first re-capture the boards drawn live by a game's own
-                                                              tools/cover-board.html (Trail Ride, Ducks Ahoy!)
+                                                              tools/cover-board.html (Trail Ride, Ducks Ahoy!) and the
+                                                              ones taken from a game itself (Pocket Parlour)
   --out DIR   write the covers somewhere else (to look before replacing)     --port N   (default 20610; the browser uses N+1)
 
 Serves the repo on 127.0.0.1, so covers.html reads every game's real code (?code=). Then run
@@ -19,6 +20,18 @@ from check_covers import games
 
 # boards a game draws live with its own code: the page, and the element to capture
 LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "bath-time": ("bath-time/tools/cover-board.html", "#board")}
+# boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
+# the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
+GAME_BOARDS = {
+    # Pocket Parlour (2026-12-29, Jaime: the whole table, pockets and rails, not cut off): the upright phone table mid-game
+    "billiards": ("billiards/", """(() => { __bl.startClear(15); document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      const T = __bl.T, at = {0: [.22, .55], 1: [.55, .28], 3: [.62, .7], 5: [.78, .3], 6: [.86, .52], 8: [.6, .42], 9: [.66, .52], 11: [.47, .8], 12: [.35, .22]};
+      __bl.pose(Object.entries(at).map(([n, [x, y]]) => [+n, T.W * x, T.H * y]), null);
+      const c = __bl.G.balls[0], t = __bl.G.balls.find((b) => b.n === 3);
+      __bl.aimAt(Math.atan2(t.y - c.y, t.x - c.x) * 180 / Math.PI, 0.55); return true; })()""",
+     """(() => { const T = __bl.T, R = 60, cv = document.getElementById('cv').getBoundingClientRect(), a = __bl.map(-R, -R), z = __bl.map(T.W + R, T.H + R);
+      return [Math.min(a[0], z[0]) + cv.left, Math.min(a[1], z[1]) + cv.top, Math.abs(z[0] - a[0]), Math.abs(z[1] - a[1])]; })()"""),
+}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -70,6 +83,14 @@ def main():
                 open(os.path.join(HERE, "boards", id + ".png"), "wb").write(base64.b64decode(shot["data"]))
                 e = errors(b); print("board", id, "ok" if ok and not e else (e or "not ready"), flush=True)
             b.cmd("Emulation.setDefaultBackgroundColorOverride")
+            b.cmd("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=3, mobile=True)
+            for id, (page, setup, rect) in GAME_BOARDS.items():
+                b.take_events(); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}")
+                time.sleep(4); b.js(setup); time.sleep(1.5)
+                r = b.js(rect)
+                shot = b.cmd("Page.captureScreenshot", format="png", clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3], "scale": 1})
+                open(os.path.join(HERE, "boards", id + ".png"), "wb").write(base64.b64decode(shot["data"]))
+                e = errors(b); print("board", id, "ok" if not e else e, flush=True)
         b.cmd("Emulation.setDeviceMetricsOverride", width=480, height=480, deviceScaleFactor=1, mobile=False)
         for id in ids:
             b.take_events()
