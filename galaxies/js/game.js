@@ -275,6 +275,8 @@
   }
   window.addEventListener("resize", fitBoard);
   if (window.ResizeObserver) new ResizeObserver(fitBoard).observe($("board-wrap"));
+  // the bed and the quilt drop follow the board itself too, so they are never drawn to a board that is still settling
+  if (window.ResizeObserver) new ResizeObserver(() => { if (n) placeScene(); }).observe($("board"));
   window.addEventListener("load", fitBoard);
   if (document.fonts) document.fonts.ready.then(fitBoard);
 
@@ -364,8 +366,8 @@
 
   // the friendly tip under the board
   const TIPS = [
-    "The eye is always bang in the middle of its monster.",
-    "Every square on one side of an eye has a twin on the other side.",
+    "The face is always bang in the middle of its monster.",
+    "Every square on one side of a face has a twin on the other side.",
     "A square no other monster can reach must belong to the one that can.",
     "Edges and corners are handy: a monster can't spill off the board.",
     "Stuck? Hint fills in a square you can be sure of.",
@@ -383,10 +385,10 @@
     let t;
     const anyPainted = own.some((v, k) => v >= 0 && coreOf[k] < 0);
     if (done) t = "Solved! Tap Next puzzle for another.";
-    else if (isTeach(G) && !fin[0]) t = "Tip: the top-left eye is in the middle of a square, so grow that monster the same amount on every side.";
-    else if (isTeach(G)) t = "Lovely! Every eye is the exact centre of its monster, even when it sits on a line.";
-    else if (!anyPainted) t = ready.some(Boolean) ? "Some little monsters are happy already. Tap another eye to start." : TH.words.startTip;
-    else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "Pink dot: that square's twin across the eye is blocked or off the board.";
+    else if (isTeach(G) && !fin[0]) t = "Tip: the top-left face is in the middle of a square, so grow that monster the same amount on every side.";
+    else if (isTeach(G)) t = "Lovely! Every face is the exact centre of its monster, even when it sits on a line.";
+    else if (!anyPainted) t = ready.some(Boolean) ? "Some little monsters are happy already. Tap another face to start." : TH.words.startTip;
+    else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "Pink dot: that square's twin across the face is blocked or off the board.";
     else if (own.every(v => v >= 0)) t = "So close! The monsters without a smile need another look.";
     else if (unsure.some(Boolean)) t = "Wobbly mouth: balanced, but not the right shape yet.";
     else t = TIPS[Math.floor(hist.length / 6) % TIPS.length];
@@ -527,7 +529,7 @@
     }
     if (q.k0 < 0) return;
     if (own[q.k0] < 0) {
-      if (sel < 0) { say("Tap a monster's eye first to choose it, then tap squares to give them to it."); return; }
+      if (sel < 0) { say("Tap a monster's face first to choose it, then tap squares to give them to it."); return; }
       paint(q.k0, sel, q.rec); sound("paint"); commit(toMove(q.rec)); return;
     }
     if (own[q.k0] === sel) { erase(q.k0, q.rec); sound("erase"); commit(toMove(q.rec)); return; }
@@ -1067,7 +1069,7 @@
   // page 6: a pointer taps an eye, drags out two squares, taps one more, then taps one to clear it
   const CTRL = [
     { at: [8, 34], cells: [], cap: "" },
-    { at: [15, 15], cells: [], sel: true, cap: "Tap an eye" },
+    { at: [15, 15], cells: [], sel: true, cap: "Tap a face" },
     { at: [25, 15], cells: [[2, 1]], sel: true, cap: "Drag over squares" },
     { at: [25, 5], cells: [[2, 1], [2, 0]], sel: true, cap: "Drag over squares" },
     { at: [5, 15], cells: [[2, 1], [2, 0], [0, 1]], sel: true, cap: "Or tap them" },
@@ -1076,11 +1078,11 @@
   const ctrlBoard = f => ({ n: 4, mons: [{ eye: [3, 3], cells: CTRL[f].cells, col: 1, look: 4, sel: CTRL[f].sel }, { eye: [7, 6], cells: [], col: 4, look: 1 }] });
 
   const PAGES = [
-    { text: "Share out <b>every square</b> between the monsters. Each monster has <b>exactly one eye</b>. Every puzzle has exactly one answer.",
+    { text: "Share out <b>every square</b> between the monsters. Each monster has <b>exactly one face</b>. Every puzzle has exactly one answer.",
       frames: 4, figs: f => [{ b: goalBoard(f) }] },
-    { text: "Spin a monster <b>halfway round its eye</b> and it looks <b>just the same</b>. So every square has a <b>twin</b> straight across the eye.",
+    { text: "Spin a monster <b>halfway round its face</b> and it looks <b>just the same</b>. So every square has a <b>twin</b> straight across the face.",
       frames: 5, still: 4, figs: f => [{ b: stairBoard(f - 2, f !== 1) }], after: (f, stage) => { if (f === 1) spinOnce(stage); } },
-    { text: "An eye sits in the middle of a <b>square</b>, on a <b>line</b> or on a <b>corner</b>. Every square it touches belongs to its monster.",
+    { text: "A face sits in the middle of a <b>square</b>, on a <b>line</b> or on a <b>corner</b>. Every square it touches belongs to its monster.",
       frames: 4, still: 0, figs: f => [
         { b: { n: 3, mons: [{ eye: [3, 3], cells: [[1, 0], [0, 1], [2, 1], [1, 2]], col: 2, look: 1, mouth: 0, fin: true, face: "on" }], over: f === 1 ? ring(1, 1) : "" }, cap: "in a square" },
         { b: { n: 3, mons: [{ eye: [3, 2], cells: [[0, 0], [2, 1]], col: 0, look: 4, mouth: 3, fin: true, face: "on" }], over: f === 2 ? ring(1, 0) + ring(1, 1) : "" }, cap: "on a line" },
@@ -1092,7 +1094,7 @@
         { b: { n: 3, mons: [{ eye: [3, 3], cells: [[1, 0], [0, 1], [2, 1], [1, 2]], col: 3, look: 0, mouth: 1, fin: true, face: "on" }] }, cap: "the answer" },
         { b: { n: 3, mons: [{ eye: [3, 3], cells: [[0, 1], [2, 1]], col: 3, look: 0, face: f === 1 ? "unsure wobble" : "unsure" }] }, cap: "balanced, not the answer" },
         { b: { n: 3, mons: [{ eye: [3, 2], cells: [], col: 2, look: 0, mouth: 1, fin: true, face: "on" }] }, cap: "happy from the start" }] },
-    { text: "<b>Tap an eye</b> to choose its monster, then <b>tap or drag</b> over empty squares to give them to it. Tap one of its squares again to clear it.",
+    { text: "<b>Tap a face</b> to choose its monster, then <b>tap or drag</b> over empty squares to give them to it. Tap one of its squares again to clear it.",
       frames: CTRL.length, still: 4, hand: f => CTRL[f].at, figs: f => [{ b: ctrlBoard(f), cap: CTRL[f].cap }] },
   ];
 
