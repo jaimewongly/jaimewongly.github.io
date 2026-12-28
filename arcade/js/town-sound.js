@@ -77,6 +77,8 @@
     chime: [[1, 1, 1], [2.76, 0.18, 0.35], [5.4, 0.05, 0.12]],
     triangle: [[1, 1, 0.9], [2.92, 0.35, 0.5], [4.71, 0.18, 0.3], [6.8, 0.08, 0.15]],
     celesta: [[1, 1, 0.55], [2, 0.18, 0.2], [4, 0.06, 0.07]],
+    // the clock tower's bell: a warm hum an octave under, the strike, a soft minor-third tierce and the fifth (no bright top)
+    tower: [[0.5, 0.32, 2.6], [1, 1, 2.1], [1.19, 0.16, 1.2], [1.5, 0.1, 0.9], [2, 0.3, 1.0], [3, 0.07, 0.45]],
   };
   const N = { G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, B6: 1975.53, C7: 2093 };
   function env(g, t, attack, dur, vol) {
@@ -229,11 +231,30 @@
     // the sound switched back on: the house Glock Pair
     soundOn: (v) => { v.bell({ f: N.G5, vol: 0.05, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.08, f: N.C6, vol: 0.05, parts: INST.glock, wet: 0.3 }); },
   };
+  // ---- the clock tower's chime (Jaime, 2026-12-27: "an hourly clock toll sound in the town") ----
+  // The four notes are the first phrase of the Westminster quarters (traditional, public domain), up an octave for a
+  // phone's speaker: G#, F#, E, then the low B. On the hour the phrase is followed by one soft bong per hour on a
+  // 12-hour clock, 0.66 s apart, on a lower E bell. A tap on the clock tower plays the phrase alone.
+  // plan(bongs): the strike times in seconds from the start, and how long it rings, for the bell's swing and the buzzes
+  const CHIME = { notes: [830.61, 739.99, N.E5, 493.88], gap: 0.48, rest: 1.25, every: 0.66, bong: 329.63, tail: 2.4 };
+  function chimePlan(bongs) {
+    const tune = CHIME.notes.map((_, i) => i * CHIME.gap), b0 = tune[tune.length - 1] + CHIME.rest, hits = [];
+    for (let i = 0; i < (bongs || 0); i++) hits.push(+(b0 + i * CHIME.every).toFixed(3));
+    const last = hits.length ? hits[hits.length - 1] : tune[tune.length - 1];
+    return { tune, bongs: hits, len: +(last + CHIME.tail).toFixed(3) };
+  }
+  const chimeSound = (bongs) => (v) => {
+    const P = chimePlan(bongs);
+    CHIME.notes.forEach((f, i) => v.bell({ at: P.tune[i], f, vol: i === 3 ? 0.062 : 0.056, parts: INST.tower, len: i === 3 ? 0.9 : 0.7, wet: 0.4, lp: 3400 }));
+    P.bongs.forEach((at) => v.bell({ at, f: CHIME.bong, vol: 0.07, parts: INST.tower, len: 1.0, wet: 0.45, lp: 2600 }));
+  };
   // how loud each sound plays into the master (set by measuring, see VOLUME)
   const LEVEL = {
     castle: 0.66, observatory: 0.574, windmill: 0.969, booknook: 0.702, bakery: 0.669, clock: 0.468, cottage: 0.457, fair: 0.412, station: 0.959, harbour: 0.686, museum: 0.526,
     open: 0.65, close: 1.12, game: 0.775, tick: 1.49, heartOn: 0.362, heartOff: 0.94, swap: 0.579, reset: 0.37, board: 0.675, page: 0.842, boardClose: 1.22, hello: 0.35, soundOn: 0.354,
   };
+  // the chime: the place sounds' loudness or a touch under (its loudest 100 ms level with the Town Square's ding-dong)
+  const CHIME_LEVEL = 0.32;
 
   // ---------- the ambience: a soft breeze and the odd songbird ----------
   // Made up as it goes, so nothing ever loops or seams: the breeze is filtered noise that swells and settles on two
@@ -337,6 +358,24 @@
     const c = ensure(); if (!c) return;
     played++;
     try { lab(c, c.currentTime + 0.005, LEVEL[kind] || 1, SOUNDS[kind]); } catch (e) { /* sound is a nice-to-have */ }
+  }
+
+  // the clock tower's chime: bongs 0 for a tap (the phrase alone), 1-12 on the hour. tap: inside a real tap, so the
+  // context may still be waking; on the hour it plays only if audio is already running (never queued to sound late).
+  // Returns the plan when it sounds, else null. Counts as a sound either way, so the tap gets no extra tick.
+  let ringing = 0;
+  function chime(bongs, tap) {
+    played++;
+    if (!on || !AC) return null;
+    if (performance.now() < ringing) return null;   // already ringing: let it finish
+    let c;
+    if (tap) c = ensure();
+    else { c = ctx; if (!c || c.state !== "running" || stale || frozen(c)) return null; }
+    if (!c) return null;
+    const P = chimePlan(bongs);
+    try { lab(c, c.currentTime + 0.005, CHIME_LEVEL, chimeSound(bongs)); } catch (e) { return null; }
+    ringing = performance.now() + (P.len - CHIME.tail + 0.6) * 1000;
+    return P;
   }
 
   // force: inside a real tap, so a context still "suspended" is about to run
@@ -468,7 +507,10 @@
   addEventListener("storage", (e) => { if (e.key === KEY) { on = isOn(); if (!on) restAmbience(); drawSwitch(); } });
 
   window.TOWN_SOUND = {
-    KEY, RAIN, play, isOn: () => on, setOn, played: () => played, raining: () => !!rain, seasonal: () => !!sea,
+    KEY, RAIN, play, chime, chimePlan, ringing: () => performance.now() < ringing,
+    ready: () => !!ctx && ctx.state === "running" && !stale, isOn: () => on, setOn,
+    // the chime into an OfflineAudioContext through the same chain (bongs 0: the tap's phrase alone)
+    renderChime(offline, bongs, at = 0.05) { kit(offline); lab(offline, at, CHIME_LEVEL, chimeSound(bongs)); return offline.startRendering(); }, played: () => played, raining: () => !!rain, seasonal: () => !!sea,
     // for the sample and the volume check: renders sounds into an OfflineAudioContext through the same chain.
     // list: [[kind, seconds], ...]; amb: seconds of ambience to add from 0 (birds every few seconds), or 0;
     // o.season "winter": the bed without its breeze, as live

@@ -10,6 +10,8 @@
 const INK = "#7a4e32", SOFT = "#9a6e50", CREAM = "#fffdf8", WALL = "#fff1dc", CORAL = "#f08a7a", TEAL = "#7cc9c0",
   MINT = "#bfe7e4", YEL = "#ffe08a", WOOD = "#c99560", WOODL = "#f9dfb0", GRASS = "#c5e6a6", GRASS2 = "#a9d98c",
   SEA = "#a8dcf0", SEA2 = "#8fcfe8", STONE = "#efe6d8", PINK = "#ffb8c8", BLUE = "#9cc7ea";
+// the clock tower's belfry: a deep brown arch under the roof, so the yellow bell inside it shows (town chime, 2026-12-27)
+const B_BELFRY = "#9a6e50";
 const S = `stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
 const S15 = `stroke="${INK}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"`;
 const g = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
@@ -122,6 +124,9 @@ function clocktower() {
   <rect x="-13" y="-72" width="26" height="65" fill="${WALL}" ${S}/>
   <rect x="-16" y="-76" width="32" height="6" rx="2" fill="${TEAL}" ${S15}/>
   <path d="M-17,-76 L0,-104 L17,-76Z" fill="${CORAL}" ${S}/>
+  <path d="M-6.5,-76 V-85.5 A6.5,6.5 0 0 1 6.5,-85.5 V-76Z" fill="${B_BELFRY}" ${S15}/>
+  <g class="mv-bell" data-pivot="0 -89.5"><g><path d="M0,-89.5 V-87.5" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M-3.4,-80.5 Q-3.6,-87.6 0,-87.6 Q3.6,-87.6 3.4,-80.5 L5,-78.6 H-5Z" fill="${YEL}" ${S15}/><circle cx="0" cy="-77.6" r="1.3" fill="${WOOD}" stroke="${INK}" stroke-width="1"/></g></g>
   <circle cx="0" cy="-108" r="3.500" fill="${YEL}" ${S15}/>
   <circle cx="0" cy="-54" r="10.500" fill="${CREAM}" ${S}/>
   <path d="M0,-61.500 v1.500 M0,-48 v1.500 M-7.500,-54 h1.500 M6,-54 h1.500" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>

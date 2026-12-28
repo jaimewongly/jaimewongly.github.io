@@ -492,7 +492,8 @@
     if (el.closest("[data-speedway]")) { e.preventDefault(); buzz("select"); snd("open"); openSheet("place", "speedway"); return; }
     if (el.closest("[data-museum]")) { e.preventDefault(); if (!T.museumOn()) return; buzz("select"); snd("museum"); location.href = "museum.html" + T.museumQ(); return; }
     const tap = el.closest(".tap, [data-place]");
-    if (tap) { e.preventDefault(); buzz("select"); const id = tap.dataset.place; snd(T.PLACES[id] ? id : "open"); openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
+    if (tap) { e.preventDefault(); buzz("select"); const id = tap.dataset.place;
+      if (id === "clock" && hasBell()) tapChime(); else snd(T.PLACES[id] ? id : "open"); openSheet(id === "clock" ? (wide() ? "place" : "favs") : "place", id); return; }
     const jump = el.closest("[data-jump]");
     if (jump) { snd("tick"); const box = $("sheet").querySelector(".sheet-in"), row = $("er-" + jump.dataset.jump), tabs = box && box.querySelector(".etabs");
       if (box && row) { clearTimeout(jumpLock); jumpLock = setTimeout(() => { jumpLock = 0; }, 700); box.scrollTo({ top: row.offsetTop - (tabs ? tabs.offsetHeight + 6 : 0), behavior: "smooth" }); } markTab(jump.dataset.jump); return; }
@@ -726,6 +727,79 @@
     return notes.slice(0, 6);
   }
   window.townReread = () => { buzz("select"); snd("board"); return openBoard(rereadNotes()); };
+
+  // ---------- the clock tower's chime (Jaime approved, 2026-12-27) ----------
+  // On the hour, by this device's own clock, while the town map is showing (not hidden, no sheet or notice board over
+  // it, not scrolled away to the notice board): the four-note chime, then one soft bong per hour on a 12-hour clock.
+  // Only right at the turn of the hour (the first few seconds), never late, and once per hour (arcade.chimed holds
+  // the day and hour last rung, so a page opened again in that minute stays quiet). A tap on the clock tower plays the
+  // four notes alone. The tower's bell (town-art.js .mv-bell) swings while it rings, also with the sound off; the
+  // sound follows the town's switch, and buzzes once as it starts and once per bong. If the square shows another
+  // look with no bell, the hour still chimes. Test: town.html?chime=3 rings three o'clock (after the first tap, where
+  // the browser holds sound until then), or in the console TOWN_CHIME.hour(3) and TOWN_CHIME.tap().
+  const hasBell = () => !!document.querySelector("#map .mv-bell, #spot .mv-bell");
+  let swingT = 0, swingPlan = null;
+  function swing(P) {   // the bell swings out to ring each note and bong, and settles after the last
+    swingPlan = { P, t0: performance.now() };
+    if (swingT) return;
+    const step = () => {
+      const S = swingPlan; if (!S) { swingT = 0; return; }
+      const t = (performance.now() - S.t0) / 1000, P = S.P, tuneEnd = P.tune[P.tune.length - 1];
+      let a = 0;
+      if (t < tuneEnd + 0.24) a = 9 * Math.cos(Math.PI * t / 0.48);   // a smaller swing, one side per note
+      else if (P.bongs.length && t < P.bongs[0] - 0.33) a = 9 * Math.cos(Math.PI * (tuneEnd + 0.24) / 0.48) * Math.max(0, 1 - (t - tuneEnd - 0.24) / 0.5);
+      else if (P.bongs.length) a = 15 * Math.cos(Math.PI * (t - P.bongs[0]) / 0.66);   // a full swing, one side per bong
+      const last = P.bongs.length ? P.bongs[P.bongs.length - 1] : tuneEnd;
+      if (t > last) a *= Math.exp(-(t - last) / 0.7);
+      document.querySelectorAll("#map .mv-bell > g, #spot .mv-bell > g").forEach((g) => {
+        const pv = (g.parentNode.getAttribute("data-pivot") || "0 0");
+        g.setAttribute("transform", `rotate(${a.toFixed(2)} ${pv})`);
+      });
+      if (t > last + 2.2) { swingPlan = null; swingT = 0; document.querySelectorAll(".mv-bell > g").forEach((g) => g.removeAttribute("transform")); return; }
+      swingT = requestAnimationFrame(step);
+    };
+    swingT = requestAnimationFrame(step);
+  }
+  const chimeTimers = [];
+  function ring(bongs, tap) {
+    const S = window.TOWN_SOUND, ringing = !!(S && S.ringing && S.ringing());
+    if (ringing) { if (tap && S) S.chime(0, true); return; }   // already ringing: let it finish (the tap stays quiet)
+    const P = (S && S.chime && S.chime(bongs, tap)) || null;
+    const plan = P || (S && S.chimePlan ? S.chimePlan(bongs) : { tune: [0, 0.48, 0.96, 1.44], bongs: [], len: 3.8 });
+    swing(plan);
+    if (!P) return;   // no sound (switched off, or audio not running yet): the bell swings quietly, no buzz
+    chimeTimers.splice(0).forEach(clearTimeout);
+    if (!tap) buzz("light");   // a tap has had its select buzz already
+    plan.bongs.forEach((at) => chimeTimers.push(setTimeout(() => { if (!document.hidden) buzz("light"); }, at * 1000)));
+  }
+  function tapChime() { ring(0, true); }
+  // the town map showing: the page visible, no sheet, board or other dialog over it, and the map on screen
+  function townShowing() {
+    if (document.hidden) return false;
+    if ([...document.querySelectorAll('[aria-modal="true"], .sheet')].some((d) => !d.hidden && d.offsetParent !== null)) return false;
+    const r = $("results"); if (r && !r.hidden) return false;
+    const m = $("map"); if (!m) return false;
+    const b = m.getBoundingClientRect(); return b.bottom > 120 && b.top < VH() - 120;
+  }
+  const CHIMED = "arcade.chimed";
+  function hourTick() {
+    const d = new Date();
+    if (d.getMinutes() !== 0 || d.getSeconds() > 4) return;   // only at the turn of the hour, never late
+    const key = `${dayStr(d)} ${d.getHours()}`;
+    if (raw(CHIMED) === key || !townShowing()) return;
+    put(CHIMED, key);
+    ring(d.getHours() % 12 || 12, false);
+  }
+  setInterval(hourTick, 1000);
+  window.TOWN_CHIME = { hour: (h) => ring(((Math.round(+h) || 12) - 1) % 12 + 1, false), tap: tapChime, showing: townShowing };
+  if (q.has("chime")) {   // the test hook: ring this hour once audio runs (the first tap, where sound waits for one)
+    const h = ((Math.round(+q.get("chime")) || 12) - 1) % 12 + 1;
+    const S = window.TOWN_SOUND, ready = () => !!(S && S.ready && S.ready());
+    let tries = 0;
+    const go = () => { if (S && S.isOn() && !ready() && tries++ < 12) { setTimeout(go, 200); return; } ring(h, false); };
+    const once = () => { document.removeEventListener("click", once, true); setTimeout(go, 150); };
+    setTimeout(() => { if (ready() || !(S && S.isOn())) go(); else document.addEventListener("click", once, true); }, 1200);
+  }
 
   // ---------- start ----------
   // being here is choosing Town: every "back to the arcade" link (index.html) now brings this visitor back here
