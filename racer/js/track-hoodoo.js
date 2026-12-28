@@ -48,13 +48,15 @@
   mark("tail");    road(0, 56, 0, 0, 12);          // 6 up the tail (eased: steepest 0.34)
   mark("back");    road(0, 26, 0, 0, 3);           // 7 along the back, over the hips to the shoulders
   mark("neck");    climb(52, 14, 0.5);             // 8 up the long neck: 0.5 is about 27 degrees, the steepest climb in the game
-  mark("skull");   for (const gr of [0.51, 0.53, 0.55, 0.56, 0.56]) add(0, lastY() + gr * SEG);              // 9 onto his head: the skull roof, then the domed crest (the kicker)
+  mark("skull");   for (const gr of [0.52, 0.5, 0.5, 0.7, 0.88]) add(0, lastY() + gr * SEG);   // the back of his skull, then his domed crest rising steeply ahead              // 9 onto his head: the skull roof, then the domed crest (the kicker)
   const LIP = segs.length - 1;
   // past the crest: his snout, nose down, his chin resting on the top of the Scree Run's hill; then the hill falls away
   // like a ski jump's landing hill, just under a full-speed flight, so you touch down along the slope (k pieces on)
   const yL = lastY();
-  mark("snout");   for (let k = 1; k <= 7; k++) add(0, yL - 820 * (1 - (1 - k / 8) * (1 - k / 8)));
-  mark("scree");   { const y0 = lastY(), k0 = 7; for (let k = 8; k <= 104; k++) { const u = k - k0; add(0, y0 - 2.5 * u - 0.43 * u * u); } }
+  // his snout runs on ahead past the crest, broad and only gently nose-down (so you see it, and his teeth, as you come
+  // up to the crest), then his chin rests on the top of the Scree Run's hill
+  mark("snout");   for (let k = 1; k <= 10; k++) add(0, yL - 40 * k - 2.5 * k * k);
+  mark("scree");   { const y0 = lastY(), k0 = 10; for (let k = 11; k <= 104; k++) { const u = k - k0; add(0, y0 - 2.5 * u - 0.43 * u * u); } }
   { let g = (lastY() - segs[segs.length - 2].p2.world.y) / SEG; const n = 50; for (let k = 0; k < n; k++) { const q = (k + 1) / n; add(0, lastY() + g * SEG * (1 - q * q * (3 - 2 * q))); } }
   mark("hairpin"); road(40, 60, 40, 4.6, -lastY() / SEG);   // 11 the Sage Hairpin: right round, back beside the Brachio
   road(0, 16, 0, 0, 0);
@@ -78,10 +80,14 @@
   const seg = (i) => segs[((i % N) + N) % N];
   const zone = (a, b, z) => range(a, b, (s) => { s.zone = z; });
   zone(at.hoodoos, at.river, "hoodoos"); zone(at.river, at.coulee, "river"); zone(at.coulee, at.bend, "coulee");
-  zone(at.bend, at.tail, "meadow"); zone(at.tail, at.snout + 7, "brachio"); zone(at.snout + 7, at.hairpin, "scree");
+  zone(at.bend, at.tail, "meadow"); zone(at.tail, at.snout + 10, "brachio"); zone(at.snout + 10, at.hairpin, "scree");
   zone(at.hairpin, at.field, "sage"); zone(at.field, at.ribs, "field"); zone(at.ribs, at.exit, "ribs"); zone(at.exit, at.qpin, "field");
   zone(at.qpin, at.corner, "quarry"); zone(at.corner, N - 80, "trail");
   range(at.tail, at.back, (s) => { s.bone = "tail"; }); range(at.back, at.neck, (s) => { s.bone = "back"; });
+  // the top of his neck bends gently right (as a real neck would), so as you climb you see his head side-on, against
+  // the sky, his snout pointing on round the bend the way you're going; the scree run bends back the same amount
+  { let sum = 0; range(at.neck + 22, at.snout + 10, (s, i) => { const q = Math.min(1, (i - at.neck - 22) / 12), c = 2.4 * q * q * (3 - 2 * q); s.curve = c; sum += c; });
+    const n = 40; range(at.scree + 10, at.scree + 10 + n, (s, i) => { const q = (i - at.scree - 10 + 0.5) / n; s.curve = -sum / n * 1.5 * Math.sin(q * Math.PI) / (2 / Math.PI) / 1.5; }); }
   range(at.neck, at.skull, (s) => { s.bone = "neck"; }); range(at.skull, LIP + 1, (s) => { s.bone = "skull"; });
   range(LIP + 1, at.scree, (s) => { s.bone = "snout"; });
   const yG = segs[at.tail].p1.world.y;   // the valley floor round the Brachio
@@ -123,6 +129,25 @@
     S(i, big ? "hbhooc" + (k % 2) : "hbhoo" + (k % 4), sd * (big ? 3.4 + rnd() * 1.6 : 1.75 + rnd() * 1.4), { seg: i });
   }
   for (let i = at.start + 70; i < N; i += 140 + Math.floor(rnd() * 80)) { const s = seg(i); if (s.bone || s.zone === "ribs" || s.zone === "brachio" || s.zone === "scree") continue; S(i, "hbhooc" + (i % 2), (rnd() < 0.5 ? -1 : 1) * (7 + rnd() * 4), { seg: i }); }
+  // the badlands all round: rounded banded hills (coal seams and all) near and far, hoodoo clusters of every size, and
+  // fossils half-buried by the road everywhere off the bones
+  for (let i = 0, k = 0; i < N; k++, i += 8 + Math.floor(rnd() * 7)) {
+    const s = seg(i), z = s.zone; if (s.bone || z === "brachio" || z === "coulee" || z === "scree") continue;
+    const sd = k % 2 ? -1 : 1;
+    S(i, "hbhill" + (k % 3), sd * (6 + rnd() * 5), { seg: i });
+    if (rnd() < 0.45) S(i + 3, "hbhill" + ((k + 1) % 3), -sd * (8 + rnd() * 6), { seg: i + 3 });
+  }
+  for (let i = 30, k = 0; i < N; k++, i += 16 + Math.floor(rnd() * 14)) {
+    const s = seg(i), z = s.zone; if (s.bone || z === "brachio" || z === "coulee" || z === "ribs" || z === "camp") continue;
+    const sd = rnd() < 0.5 ? -1 : 1; if (sd < 0 && s.seaL < 9) continue;
+    S(i, "hbhooc" + (k % 2), sd * (2.8 + rnd() * 2.6), { seg: i });
+    if (rnd() < 0.6) S(i + 2, "hbhoo" + (k % 4), sd * (2.0 + rnd() * 0.6), { seg: i + 2 });
+  }
+  for (let i = 20, k = 0; i < N; k++, i += 18 + Math.floor(rnd() * 16)) {
+    const s = seg(i), z = s.zone; if (s.bone || z === "brachio" || z === "coulee" || z === "ribs" || z === "scree") continue;
+    const sd = rnd() < 0.5 ? -1 : 1; if (sd < 0 && s.seaL < 6) continue;
+    S(i, "hbbone" + (k % 3), sd * (1.5 + rnd() * 0.5), { seg: i });
+  }
   // 3 THE RIVER FLATS: the river on your left past a strip of grey clay, cottonwoods along its bank, sage on your right
   for (let i = at.river; i < at.coulee; i += 11 + Math.floor(rnd() * 6)) {
     const s = seg(i); if (s.seaL > 8) continue;
@@ -151,14 +176,24 @@
   for (let i = at.neck + 6; i < at.skull - 1; i += 4) for (const sd of [-1, 1]) S(i, "hbcerv", sd * 0.98, { seg: i, sd });   // the neck's thin ribs
   for (const sd of [-1, 1]) {
   }
-  for (const sd of [-1, 1]) S(LIP - 2, "hbbrow", sd * 1.32, { seg: LIP - 2, sd });   // the brows over his eye sockets, high on his head behind the crest, the sockets looking out sideways
-  S(LIP, "hbcrest", 0, { wide: true, seg: LIP });   // his domed crest and nose (drawn at the crest's far edge, gone once you pass)
+  S(LIP, "hbcrest", 0, { wide: true, seg: LIP });   // his head seen from behind: the domed crest rising, the eye sockets in its sides (sinks away once you pass)
+  // his neck's paired neural spines (a sauropod's are forked), one pair on each vertebra, standing up along the deck's edges
+  for (let i = at.neck + 2; i < at.skull - 1; i += 4) for (const sd of [-1, 1]) S(i, "hbspine", sd * 1.2, { seg: i, sd });
+  // banded hills and a dig camp far below on the valley floor either side of him
+  for (let i = at.tail + 20, k = 0; i < at.snout + 10; i += 9, k++) S(i, "hbhill" + (k % 3), (k % 2 ? -1 : 1) * (12 + (k % 3) * 3), { seg: i, floor: yG });
+  for (const [d, kk, x] of [[60, "hbtent0", -6], [64, "hbsieve", -4.6], [96, "hbtent1", 6.5], [100, "hbgrid", 5]]) S(at.tail + d, kk, x, { seg: at.tail + d, floor: yG });
+  // and far below him, the valley floor: hoodoos, cottonwoods and sage, so you feel how high you are
+  for (let i = at.tail + 10, k = 0; i < at.snout + 10; i += 3 + Math.floor(rnd() * 3), k++) {
+    const sd = k % 2 ? -1 : 1, r = rnd(), kind = r < 0.35 ? "hbhooc" + (k % 2) : r < 0.55 ? "hbhoo" + (k % 4) : r < 0.8 ? "hbcot" + (k % 3) : "hbsage" + (k % 3);
+    S(i, kind, sd * (3.2 + rnd() * 9), { seg: i, floor: yG });
+  }
   S(LIP - 26, "hbjsign", -1.3, { v: 1 }); S(LIP - 26, "hbjsign", 1.3, { v: 1 });
   // 10 THE SCREE RUN: banded hill slopes either side, scree, the odd hoodoo; the wash down below
   for (let i = at.scree + 6; i < at.hairpin; i += 5 + Math.floor(rnd() * 4)) { const sd = rnd() < 0.5 ? -1 : 1; S(i, rnd() < 0.45 ? "hbrock" + Math.floor(rnd() * 2) : "hbsage" + Math.floor(rnd() * 3), sd * (1.4 + rnd() * 1.8)); }
   for (const [d, x, v] of [[40, -4.4, 2], [76, 3.9, 0], [122, -3.6, 1], [150, 4.6, 3]]) S(at.scree + d, "hbhoo" + v, x, { seg: at.scree + d });
   // 11 THE SAGE HAIRPIN: chevrons, sage, a cottonwood or two
   // 12 THE FOSSIL FIELD: the Triceratops skull poking out, a row of Stegosaurus plates, half-dug bones, little flags
+  for (const [d, k, x] of [[-30, "hbtent1", -3.6], [-24, "hbsieve", -2.1], [-18, "hbgrid", 2.2], [24, "hbtent0", -3.5], [28, "hbbarrow", -1.9], [36, "hbsieve", 2.05]]) S(at.field + d, k, x, { seg: at.field + d, ph: d });   // the field's dig site
   S(at.field + 8, "hbtrike", 2.6, { seg: at.field + 8 }); S(at.field + 30, "hbplates", -2.5, { seg: at.field + 30 });
   for (const [d, x, k] of [[-12, -1.9, "hbdug0"], [2, -2.2, "hbflag"], [18, 1.85, "hbdug1"], [40, 1.9, "hbflag"], [44, -1.9, "hbdug0"], [N, 0, null]]) if (k) S(at.field + d, k, x, { ph: d });
   // 13 THE T. REX RIBCAGE TUNNEL: in at his hips (the pelvis arch), 10 pairs of ribs arching over the road with his spine
@@ -170,7 +205,7 @@
   for (let k = 0; k < 10; k++) { const i = R0 + 14 + k * 7; S(i, "hbrrib", 0, { wide: true, seg: i, n: k }); }
   for (let i = R0 + 10; i < R0 + 88; i += 7) S(i + 3, "hbrspine", 0, { wide: true, seg: i + 3, n: (i - R0) / 7 });
   for (const sd of [-1, 1]) S(R0 + 80, "hbrarm", sd * 1.56, { seg: R0 + 80, sd });   // his tiny arms, at the front of his ribcage
-  S(at.exit + 4, "hbrneck", 2.4, { seg: at.exit + 4 }); S(at.exit + 9, "hbrskull", 3.5, { seg: at.exit + 9 });
+  S(at.exit + 4, "hbrneck", 2.4, { seg: at.exit + 4 }); S(at.exit + 12, "hbrskull", 3.3, { seg: at.exit + 12 });
   S(at.field - 6, "hbbrachio", -16, { seg: at.field - 6 });   // the Brachio across the valley, side-on (he faces back the way you came)
   // 14 THE QUARRY: plaster jackets on pallets, the little yellow crane lifting one, tool racks, string grids
   for (const [d, x, k] of [[60, 2.1, "hbjacket"], [80, -2.4, "hbgrid"], [100, 2.2, "hbbarrow"], [130, -2.2, "hbjacket"], [150, 3.4, "hbcrane"], [176, -2.0, "hbjacket"], [196, 2.0, "hbsieve"], [220, -3.4, "hbtent1"]])
@@ -188,7 +223,7 @@
   // ---------- the jump (js/jumps.js): off the Brachio's domed crest ----------
   const jumps = [{ seg: LIP, power: 1100, big: true }];
 
-  // item parcels, golden ammonites and boost pads (up the neck)
+  // item parcels, golden ammonites and boost pads (on the meadow)
   const parcels = [];
   for (const i of [at.start + 84, at.river + 70, at.meadow + 20, at.field + 20, at.quarry + 60]) for (const x of [-0.6, -0.2, 0.2, 0.6]) parcels.push({ seg: i, x, gone: 0 });
   const sweets = [];
@@ -200,7 +235,7 @@
   line(at.quarry + 24, 5, -0.5, -0.5);         // the quarry
   line(at.trail + 22, 5, 0.45, 0.45);          // the trail
   const pads = [];
-  for (const [k, x] of [[30, 0], [40, 0]]) pads.push({ seg: at.neck + k, x, len: 4 });
+  for (const [k, x] of [[6, -0.3], [16, 0.3]]) pads.push({ seg: at.meadow + k, x, len: 4 });   // on the meadow, a run-up for his tail (not on the climb: the speed lines would hide his head)
 
   // ---------- the little map: walk the bends, then bend the walk shut (as track.js does) ----------
   let total = 0; for (const s of segs) total += s.curve;
