@@ -445,7 +445,6 @@ window.BADLANDS = (() => {
       const path = () => { g.beginPath(); g.moveTo(14, 26); g.bezierCurveTo(300, 0, 560, 90, 566, 260); g.bezierCurveTo(570, 380, 520, 460, 450, 500); };
       path(); g.lineCap = "round"; g.strokeStyle = O; g.lineWidth = 44; g.stroke(); path(); g.strokeStyle = BONE; g.lineWidth = 31; g.stroke();
       g.beginPath(); g.moveTo(50, 30); g.bezierCurveTo(300, 12, 540, 100, 548, 260); g.strokeStyle = BONE2; g.lineWidth = 8; g.stroke();
-      circ(g, 24, 28, 24); fs(g, BONE, 7);
     }, 1);
   }
   function brBlade(kind) {   // a hip blade (ilium) or a shoulder blade (scapula), standing up beside the spine
@@ -603,7 +602,7 @@ window.BADLANDS = (() => {
       g.strokeStyle = "rgba(122,78,50,.22)"; g.lineWidth = 4;   // little runnels down the slopes
       for (let k = 0; k < 18; k++) { const x = rnd() * W, y = top(x) + 20; if (y > H - 60) continue; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y + 50, x + 4, y + 90 + rnd() * 80); g.stroke(); }
       for (let x = 10; x < W; x += 16 + rnd() * 30) { circ(g, x, H - 12 - rnd() * 14, 9 + rnd() * 9); g.fillStyle = rnd() < 0.5 ? SAGE : SAGED; g.fill(); }
-      g.restore(); edge(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      g.restore(); g.beginPath(); g.moveTo(0, H - 4); for (let x = 0; x <= W; x += 12) g.lineTo(x, top(x)); g.lineTo(W, H - 4); g.strokeStyle = O; g.lineWidth = 7; g.stroke();   // (no line along its foot)
     }, 1);
   }
   // a fossil half-buried by the road: a big vertebra, a leg bone's end with a little brush, a curl of an ammonite
@@ -691,8 +690,10 @@ window.BADLANDS = (() => {
   // a neural spine of his neck: a rounded bony blade standing up off the edge of the vertebra
   function nSpine() {   // a forked neural spine (a sauropod's neck spines are paired): two narrow bony prongs on a base
     return bake(150, 140, (g) => {
-      for (const x of [48, 102]) { g.beginPath(); g.moveTo(x - 14, 110); g.quadraticCurveTo(x - 12, 40, x + (x < 75 ? -6 : 6), 12); g.quadraticCurveTo(x + (x < 75 ? 2 : -2), 6, x + 10, 30); g.quadraticCurveTo(x + 14, 70, x + 14, 110); g.closePath(); fs(g, BONE, 6); }
-      rr(g, 20, 100, 110, 36, 16); fs(g, BONE, 6);
+      // a vertebra's neural spine: a tall thin blade of bone leaning back, notched and ridged, rising from its round centrum
+      g.beginPath(); g.moveTo(52, 112); g.bezierCurveTo(50, 70, 60, 30, 86, 6); g.quadraticCurveTo(100, 0, 98, 16); g.bezierCurveTo(86, 40, 92, 80, 100, 112); g.closePath(); fs(g, BONE, 6);
+      g.beginPath(); g.moveTo(74, 104); g.bezierCurveTo(70, 70, 76, 40, 88, 20); g.strokeStyle = BONE2; g.lineWidth = 6; g.stroke();
+      g.beginPath(); g.ellipse(75, 120, 50, 18, 0, 0, Math.PI * 2); fs(g, BONE2, 6);   // its centrum, the round body of the vertebra
     }, 1);
   }
   // (head option C) the raised bony bar of his nasal arch
@@ -728,6 +729,11 @@ window.BADLANDS = (() => {
   // drifts by slowly, as far ground does), grey clay and sage, the river
   const VBAND = 2600, VCOL = ["#ebdfc6", "#e4d6ba", "#e9dcc1", "#ddd2bd", "#e6d8bc", "#d7d9bd", "#e6d3b0", "#dcd2c4", "#e9d7b8", "#d5d6b4"];
   const VRIVER = (b) => { const m = mod(b, 23); return m === 0 ? RIVER : m === 22 || m === 1 ? "#d6cfc0" : m === 11 ? COALL : null; };   // now and then the river, its grey banks, a coal seam
+  function climbUp() {   // how high the camera is over the valley floor round the Brachio (0 off his bones)
+    const R = window.__racer, me = R && R.player && R.player(); if (!me || !TR) return 0;
+    const pSeg = TR.at(me.z); if (!pSeg.bone) return 0;
+    const pc = (me.z % TR.SEG) / TR.SEG; return Math.max(0, lerp(pSeg.p1.world.y, pSeg.p2.world.y, pc) - TR.brachio.yG);
+  }
   function valley(g, W, H, hz) {
     const R = window.__racer, me = R && R.player && R.player(); if (!me || !TR) return;
     const pSeg = TR.at(me.z), pc = (me.z % TR.SEG) / TR.SEG, y = lerp(pSeg.p1.world.y, pSeg.p2.world.y, pc);
@@ -752,17 +758,28 @@ window.BADLANDS = (() => {
     g.fillStyle = SKY1; g.fillRect(-20, hz * 0.42, W + 40, hz * 0.26);
     g.fillStyle = SKY2; g.fillRect(-20, hz * 0.68, W + 40, hz * 0.2);
     g.fillStyle = SKY3; g.fillRect(-20, hz * 0.88, W + 40, hz * 0.12 + 2);
+    // THE CLIMB, faked the way the hamster wheel fakes its roll (Jaime 2026-12-27): the higher you are on his bones, the
+    // further the badlands' hills sink below you (the near ones fastest), and the clouds come down round you, bigger
+    const up = climbUp(), u = clamp(up / 2800, 0, 1), ue = u * u * (3 - 2 * u);
     for (let i = 0; i < 4; i++) {
-      const cl = sky.clouds[i], cw = cl.w, x = mod(i * W * 0.43 + 60 - skyX * (0.04 + i * 0.01) + t * (2 + i), W + cw * 2) - cw;
-      g.drawImage(cl.img, px(x, DPR), px(hz * (0.08 + i * 0.12), DPR), cl.img.width / DPR, cl.img.height / DPR);
+      const cl = sky.clouds[i], cw = cl.w * (1 + ue * 0.7), ch = cl.img.height / DPR * (1 + ue * 0.7), x = mod(i * W * 0.43 + 60 - skyX * (0.04 + i * 0.01) + t * (2 + i), W + cw * 2) - cw;
+      g.drawImage(cl.img, px(x, DPR), px(hz * (0.08 + i * 0.12 + ue * (0.1 + i * 0.1)), DPR), cw, ch);
     }
     const hy = hz - sky.h + 2;
     for (let li = 0; li < 3; li++) {
-      const L = sky.layers[li], sp = [0.08, 0.16, 0.3][li], off = px(mod(-skyX * sp, sky.w), DPR);
-      for (let kk = -1; kk <= 1; kk++) { const ox = off + kk * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L, ox, hy, sky.w, sky.h); }
+      const L = sky.layers[li], sp = [0.08, 0.16, 0.3][li], off = px(mod(-skyX * sp, sky.w), DPR), dy = px(ue * sky.h * [0.7, 0.95, 1.2][li], DPR);
+      for (let kk = -1; kk <= 1; kk++) { const ox = off + kk * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L, ox, hy + dy, sky.w, sky.h); }
+    }
+    if (ue > 0.25) for (let i = 0; i < 3; i++) {   // up here, wisps of cloud below the skyline, drifting past
+      const cl = sky.clouds[i], cw = cl.w * 1.6, ch = cl.img.height / DPR * 1.6, x = mod(i * W * 0.5 + 200 - skyX * (0.3 + i * 0.1) + t * 6, W + cw * 2) - cw;
+      g.globalAlpha = clamp((ue - 0.25) * 2, 0, 1); g.drawImage(cl.img, px(x, DPR), px(hz * (0.7 + i * 0.08), DPR), cw, ch); g.globalAlpha = 1;
     }
     g.fillStyle = CLAY; g.fillRect(-20, hz, W + 40, H - hz + 20);
     valley(g, W, H, hz);
+    if (ue > 0.3) for (let i = 0; i < 4; i++) {   // and clouds drifting by below you, over the canyon floor
+      const cl = sky.clouds[i % 4], cw = cl.w * 2.2, ch = cl.img.height / DPR * 2.2, x = mod(i * W * 0.37 + 90 - skyX * (0.5 + i * 0.12) + t * 9, W + cw * 2) - cw;
+      g.globalAlpha = clamp((ue - 0.3) * 1.6, 0, 0.85); g.drawImage(cl.img, px(x, DPR), px(hz + (H - hz) * (0.04 + i * 0.07), DPR), cw, ch); g.globalAlpha = 1;
+    }
   }
   function drawHaze() { }
 
@@ -798,7 +815,7 @@ window.BADLANDS = (() => {
     if (b === "skull") return SKW[clamp(i - T.skull, 0, 4)];
     if (b === "snout") { const k = i - T.lip; return k >= 10 ? 0.5 : k >= 9 ? 0.82 : 0.96 - 0.01 * k; }
     const P = PER[b] || 4, ph = mod(i, P) / P;
-    const base = b === "tail" ? 1.02 + 0.12 * clamp((i - T.tail) / (T.back - T.tail), 0, 1) : b === "back" ? 1.16 : 0.98 + 0.035 * clamp(i - (T.skull - 4), 0, 4);
+    const base = b === "tail" ? 1.14 - 0.42 * clamp((i - T.tail) / (T.end - T.tail), 0, 1) : b === "back" ? 0.96 : 0.84 + 0.035 * clamp(i - (T.skull - 4), 0, 4);
     return base - 0.08 + 0.14 * (0.5 + 0.5 * Math.cos(ph * Math.PI * 2));   // pinched mid-bone, swelling at each joint
   }
   function sideWall(s, i) {
@@ -862,7 +879,7 @@ window.BADLANDS = (() => {
       const jy = Math.max(1, (y1 - y2) * 0.35);
       g.beginPath(); g.moveTo(x1 - w1 * f1, y1); g.quadraticCurveTo(x1, y1 - jy * 2.4, x1 + w1 * f1, y1); g.lineTo(x1 + w1 * f1, y1 + 0.5); g.lineTo(x1 - w1 * f1, y1 + 0.5); g.closePath(); g.fillStyle = BONED; g.fill();
       g.beginPath(); g.moveTo(x1 - w1 * f1, y1); g.quadraticCurveTo(x1, y1 - jy * 2.4, x1 + w1 * f1, y1); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
-      {   // the round ends of the vertebrae, showing both sides at each joint
+      if (false) {   // (the round ends of the vertebrae: read as knobs on stalks, so off), showing both sides at each joint (on his back, his ribs curve away instead)
         const kr = w1 * 0.13, ky = y1 - jy * 0.4;
         for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(x1 + sd * w1 * (f1 + 0.02), ky, kr, Math.max(1, kr * 0.55), 0, 0, Math.PI * 2); g.fillStyle = BONE; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(0.8, w1 * 0.014); g.stroke(); }
       }
@@ -896,6 +913,18 @@ window.BADLANDS = (() => {
     pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
     if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
     window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
+    if (s.print) {   // THE FOOTPRINT TRAIL: a big three-toed dinosaur's tracks pressed into the road, left, right (each over 3 pieces)
+      const sd = s.print.sd, part = s.print.part, c1 = x1 + sd * w1 * 0.42, c2 = x2 + sd * w2 * 0.42, u1 = w1 * 0.22, u2 = w2 * 0.22;
+      g.lineCap = "round"; const RIM = "#f1e9d8", PIT = "#a98f68";
+      for (const [col, grow] of [[RIM, 1.35], [PIT, 1]]) {   // a light rim pushed up round each sunken print
+        g.fillStyle = col; g.strokeStyle = col;
+        if (part === 0) { g.beginPath(); g.ellipse((c1 + c2) / 2, (y1 + y2) / 2, (u1 + u2) * 0.5 * grow, Math.max(1, (y1 - y2) * 0.5 * grow), 0, 0, Math.PI * 2); g.fill(); }
+        else for (const t of [-1, 0, 1]) {
+          const a1 = part === 1 ? 0.3 : 1.2, a2 = part === 1 ? 1.2 : 2.1, tw = (part === 1 ? 0.5 : 0.34) * (u1 + u2) * 0.5 * grow;
+          g.beginPath(); g.moveTo(c1 + t * u1 * a1, y1 + 0.5); g.lineTo(c2 + t * u2 * a2, y2 + (part === 2 ? (y1 - y2) * 0.2 : 0)); g.lineWidth = Math.max(1, tw); g.stroke();
+        }
+      }
+    }
   }
 
   // ---------- special: what the plain sprite() can't do ----------
@@ -1028,11 +1057,106 @@ window.BADLANDS = (() => {
 
   // ---------- baking ----------
   const WW = { hbsage0: 520, hbsage1: 640, hbsage2: 440, hbgrass0: 340, hbgrass1: 340, hbrock0: 420, hbrock1: 420, hbcot0: 1800, hbcot1: 2000, hbcot2: 1600,
-    hbtent0: 1700, hbtent1: 1900, hbsieve: 760, hbgrid: 1300, hbbarrow: 640, hbsign: 900, hbjsign: 640, hbgantry: 3600,
+    hbjaws: 5600, hbclaws: 3300, hbplate0: 2200, hbplate1: 2100, hbtent0: 1700, hbtent1: 1900, hbsieve: 760, hbgrid: 1300, hbbarrow: 640, hbsign: 900, hbjsign: 640, hbgantry: 3600,
     hbcliff0: 1500, hbcliff1: 1500, hbammo: 1500, hbinset: 1000, hbhoo0: 560, hbhoo1: 520, hbhoo2: 620, hbhoo3: 500, hbhooc0: 1500, hbhooc1: 1500,
     hbtrike: 1900, hbplates: 1900, hbdug0: 1100, hbdug1: 1100, hbflag: 200, hbjacket: 1200, hbcrane: 2600, hbstatue: 2300, hbbrachio: 24000,
     hbleg: 900, hbrib: 2400, hbchev: 360, hbcerv: 380, hbhip: 900, hbscap: 760, hbjaw: 1500, hbbrow: 600, hbcrest: 2600, hbhill0: 9000, hbhill1: 10000, hbhill2: 8000, hbbone0: 700, hbbone1: 700, hbbone2: 640, hbspine: 300, hbhead: 3900, hbhead1: 3900, hbheadside: 3900, hbnarch: 900,
     hbrpelvis: 5200, hbrrib: 5200, hbrspine: 5200, hbrleg: 2600, hbrarm: 420, hbrneck: 2400, hbrskull: 2100 };
+  // ---------- the playground (Jaime 2026-12-27: "enter through the skull") ----------
+  // THE JAWS: his skull head-on, lying on the ground where he has lowered his head, jaws wide open: you drive in through
+  // his mouth. His domed crest high on top with his two big nostril openings, his eye sockets as two dark hollows at the
+  // sides above the jaw, the peg teeth of his upper jaw hanging round the arch, his lower jaw a low sill across the
+  // ground with its teeth up at the sides (the middle kept clear for the road)
+  function jaws() {
+    const W = 1800, H = 1000, cx = W / 2, MW = 470, MT = 440;   // the mouth: half-width, top
+    return bake(W, H, (g) => {
+      g.lineJoin = "round"; g.lineCap = "round";
+      // one skull, wider than tall (his snout is broad): jaw corners on the ground, cheeks flaring out to the eye sockets,
+      // then up and in to the domed crest over his nose
+      const sil = () => { g.beginPath(); g.moveTo(cx - 760, H - 30);
+        g.bezierCurveTo(cx - 790, H - 260, cx - 880, 520, cx - 820, 400); g.bezierCurveTo(cx - 760, 300, cx - 600, 250, cx - 420, 250);
+        g.bezierCurveTo(cx - 360, 130, cx - 220, 56, cx, 52); g.bezierCurveTo(cx + 220, 56, cx + 360, 130, cx + 420, 250);
+        g.bezierCurveTo(cx + 600, 250, cx + 760, 300, cx + 820, 400); g.bezierCurveTo(cx + 880, 520, cx + 790, H - 260, cx + 760, H - 30); g.closePath(); };
+      const mouth = () => { g.beginPath(); g.moveTo(cx - MW, H + 10); g.lineTo(cx - MW, MT + 200); g.bezierCurveTo(cx - MW, MT + 40, cx - MW * 0.55, MT, cx, MT); g.bezierCurveTo(cx + MW * 0.55, MT, cx + MW, MT + 40, cx + MW, MT + 200); g.lineTo(cx + MW, H + 10); g.closePath(); };
+      sil(); g.fillStyle = BONE; g.fill();
+      g.save(); sil(); g.clip();
+      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + sd * 760, H - 220, 260, 420, 0, 0, Math.PI * 2); g.fillStyle = BONE2; g.fill(); }   // the cheeks, shaded
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(cx + sd * 110, 70); g.quadraticCurveTo(cx + sd * 300, 130, cx + sd * 360, 330); g.lineTo(cx + sd * 520, 330); g.lineTo(cx + sd * 520, 0); g.closePath(); g.fillStyle = BONE2; g.fill(); }   // the dome's flanks
+      g.strokeStyle = BONED; g.lineWidth = 7;
+      g.beginPath(); g.moveTo(cx - 280, 340); g.quadraticCurveTo(cx, 290, cx + 280, 340); g.stroke();   // sutures
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(cx + sd * 560, 300); g.quadraticCurveTo(cx + sd * 610, 380, cx + sd * 600, 470); g.stroke(); }
+      g.restore();
+      // the open mouth, cut right through: you see the road running on up his neck
+      g.save(); g.globalCompositeOperation = "destination-out"; mouth(); g.fill(); g.restore();
+      mouth(); g.strokeStyle = "#6e4a36"; g.lineWidth = 70; g.stroke();   // the dark inside of his mouth, round the opening
+      // the spoon-shaped peg teeth of his upper jaw, hanging all round the top of the mouth, pointing in
+      for (let k = 2; k <= 12; k++) {   // (along the top of the arch only: his upper jaw)
+        const q = k / 14, a = Math.PI * (1 - q), x = cx + Math.cos(a) * MW * 0.96, y = MT + 200 - Math.sin(a) * 196;
+        g.save(); g.translate(x, y); g.rotate(-a + Math.PI / 2); rr(g, -19, -8, 38, 82, 18); g.fillStyle = PAINT; g.fill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.restore();
+      }
+      mouth(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      // his lower jaw lying on the ground: its two sides by the mouth's posts, the teeth standing up along them
+      for (const sd of [-1, 1]) {
+        g.beginPath(); g.moveTo(cx + sd * (MW - 10), H); g.lineTo(cx + sd * (MW - 10), H - 70); g.quadraticCurveTo(cx + sd * (MW + 150), H - 100, cx + sd * 760, H - 70); g.lineTo(cx + sd * 760, H); g.closePath(); g.fillStyle = BONE; g.fill(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+
+      }
+      // his lower jaw, lying on the ground across the foot of the mouth (you drive over his chin): a low curved ledge of
+      // bone, its peg teeth standing up along it, a gap at each corner of his mouth
+      const ujaw = (o) => { g.beginPath(); g.moveTo(cx - MW - 60 + o, H - 170); g.bezierCurveTo(cx - MW - 40 + o, H + 10 - o * 0.4, cx + MW + 40 - o, H + 10 - o * 0.4, cx + MW + 60 - o, H - 170); };
+      g.beginPath(); g.moveTo(cx - MW - 60, H - 170); g.bezierCurveTo(cx - MW - 40, H + 10, cx + MW + 40, H + 10, cx + MW + 60, H - 170);
+      g.lineTo(cx + MW - 30, H - 170); g.bezierCurveTo(cx + MW - 40, H - 60, cx - MW + 40, H - 60, cx - MW + 30, H - 170); g.closePath(); g.fillStyle = BONE; g.fill(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      for (const sd of [-1, 1]) for (let k = 0; k < 4; k++) {   // its peg teeth, standing up along the jawbone at either side
+        const q = 0.08 + k * 0.08, t = sd < 0 ? q : 1 - q, mt = 1 - t;
+        const x = mt * mt * mt * (cx - MW + 30) + 3 * mt * mt * t * (cx - MW + 40) + 3 * mt * t * t * (cx + MW - 40) + t * t * t * (cx + MW - 30);
+        const y = mt * mt * mt * (H - 170) + 3 * mt * mt * t * (H - 60) + 3 * mt * t * t * (H - 60) + t * t * t * (H - 170);
+        rr(g, x - 17, y - 64, 34, 70, 15); g.fillStyle = PAINT; g.fill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      }
+      // his eye sockets: two dark hollows at the sides of his skull, above the jaw, each under a bony brow
+      for (const sd of [-1, 1]) {
+        const ex = cx + sd * 450, ey = 340;
+        g.beginPath(); g.ellipse(ex, ey, 74, 92, sd * 0.35, 0, Math.PI * 2); g.fillStyle = "#4a2e20"; g.fill(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+        g.beginPath(); g.moveTo(ex - sd * 100, ey - 70); g.quadraticCurveTo(ex - sd * 10, ey - 150, ex + sd * 90, ey - 100); g.strokeStyle = O; g.lineWidth = 11; g.stroke();   // the brow
+      }
+      // his nostrils: two big openings high on the front of his domed crest
+      g.beginPath(); g.moveTo(cx - 150, 150); g.quadraticCurveTo(cx, 110, cx + 150, 150); g.strokeStyle = BONED; g.lineWidth = 8; g.stroke();   // the brow of his nasal crest
+      sil(); g.strokeStyle = O; g.lineWidth = 12; g.stroke();
+    }, 1);
+  }
+  // a Stegosaurus back plate standing up out of the clay (the plate slalom)
+  function plate1(v) {   // a run of a Stegosaurus's back: his spine half out of the clay, two staggered rows of rounded plates along it
+    const W = 880, H = 540, PL = "#efdab0", PLD = "#dcbf8a";
+    return bake(W, H, (g) => {
+      g.lineJoin = "round"; foot(g, W / 2, H - 8, 340, 8);
+      g.beginPath(); g.moveTo(10, H - 4); g.quadraticCurveTo(W / 2, H - 60, W - 10, H - 4); g.closePath(); fs(g, CLAY2, 6);
+      const leaf = (x, h, w, far) => { const b = H - 96; g.beginPath(); g.moveTo(x - w, b); g.bezierCurveTo(x - w * 1.3, b - h * 0.5, x - w * 0.4, b - h * 0.8, x, b - h); g.bezierCurveTo(x + w * 0.4, b - h * 0.8, x + w * 1.3, b - h * 0.5, x + w, b); g.closePath(); fs(g, far ? PLD : PL, 7);
+        g.beginPath(); g.moveTo(x, b - 6); g.lineTo(x, b - h * 0.8); g.strokeStyle = far ? "#c9a874" : PLD; g.lineWidth = 7; g.stroke(); };
+      const hs = v ? [200, 300, 340, 280, 190] : [180, 280, 330, 300, 210];
+      for (let k = 0; k < 5; k++) leaf(150 + k * 140 + 60, hs[k] * 0.8, 62, true);   // the far row, offset half a plate
+      for (let k = 0; k < 5; k++) leaf(150 + k * 140, hs[k], 72, false);              // the near row
+      g.beginPath(); g.moveTo(20, H - 70); g.quadraticCurveTo(W / 2, H - 140, W - 20, H - 70); g.lineTo(W - 20, H - 52); g.quadraticCurveTo(W / 2, H - 116, 20, H - 52); g.closePath(); fs(g, BONE, 7);   // his spine
+      for (let x = 60; x < W - 30; x += 64) { const y = H - 70 - Math.sin((x - 20) / (W - 40) * Math.PI) * 60; g.beginPath(); g.ellipse(x, y + 4, 22, 14, 0, 0, Math.PI * 2); fs(g, BONE2, 5); }
+    }, 1.5);
+  }
+  // THE RAPTOR CLAWS: two giant sickle-shaped toe claws rising from their toe bones either side and curving in over the road
+  function clawArch() {   // a raptor's toe: three knuckled toe bones up the right side, and its one big sickle claw curving over the road
+    const W = 1400, H = 900;
+    return bake(W, H, (g) => {
+      g.lineJoin = "round"; g.lineCap = "round";
+      // the toe bones, each joint a knuckle, stacked up the right-hand side
+      for (const [x, y, w, h, r] of [[1220, H - 150, 150, 210, 0.25], [1170, H - 350, 130, 190, -0.15], [1120, H - 500, 112, 150, -0.45]]) {
+        g.save(); g.translate(x, y); g.rotate(r); g.translate(-x, -y); rr(g, x - w / 2, y - h / 2, w, h, w * 0.45); fs(g, BONE, 9);
+        g.beginPath(); g.ellipse(x, y - h / 2, w * 0.56, w * 0.26, 0, 0, Math.PI * 2); fs(g, BONE2, 8);   // the knuckle joint
+        g.restore();
+      }
+      // the sickle claw: deep and flat-sided at its base on the last toe bone, sweeping up and over to the left, hooking
+      // down hard to a sharp point
+      g.beginPath(); g.moveTo(1230, 330); g.bezierCurveTo(1120, 40, 520, -10, 300, 200); g.bezierCurveTo(220, 280, 200, 400, 236, 470);
+      g.quadraticCurveTo(250, 420, 330, 330); g.bezierCurveTo(520, 160, 960, 170, 1080, 360); g.closePath(); fs(g, BONE, 10);
+      g.beginPath(); g.moveTo(1150, 300); g.bezierCurveTo(1040, 110, 560, 80, 360, 240); g.strokeStyle = BONED; g.lineWidth = 12; g.stroke();   // the groove down its side
+      g.beginPath(); g.ellipse(1190, H - 40, 120, 52, 0, 0, Math.PI * 2); fs(g, BONE2, 9);   // the toe pad it stands on
+      foot(g, 1190, H - 6, 120, 7);
+    }, 1);
+  }
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
     for (let v = 0; v < 3; v++) { SP["hbsage" + v] = M(sage(v)); SP["hbcot" + v] = M(cottonwood(v)); }
@@ -1042,12 +1166,12 @@ window.BADLANDS = (() => {
     for (let v = 0; v < 4; v++) SP["hbhoo" + v] = M(hoodoo(v, false));
     for (let v = 0; v < 2; v++) SP["hbhooc" + v] = M(hoodoo(v, true));
     SP.hbammo = M(inset("ammonite", true)); SP.hbinset = M(inset("fish")); SP.hbinset1 = M(inset("trilobite")); SP.hbinset2 = M(inset("wood"));
-    SP.hbtrike = M(trike()); SP.hbplates = M(plates()); SP.hbbrachio = M(brachioFar());
+    SP.hbtrike = M(trike()); SP.hbplates = M(plates()); SP.hbjaws = M(jaws()); SP.hbclaws = M(clawArch()); SP.hbplate0 = M(plate1(0)); SP.hbplate1 = M(plate1(1));
     for (const s of ["trex", "stego", "trike", "para", "ankylo"]) SP["hbstatue_" + s] = M(statue(s));
     SP.hbleg = M(brLeg(false)); SP.hbrib = M(brRib()); SP.hbhip = M(brBlade("hip")); SP.hbscap = M(brBlade("scap"));
-    SP.hbchev = M(brNub("chev")); SP.hbcerv = M(brNub("cerv")); SP.hbjaw = M(brJaw()); SP.hbbrow = M(brBrow()); SP.hbcrest = M(bake(40, 20, (g) => { g.beginPath(); g.ellipse(20, 20, 18, 16, 0, Math.PI, 0); fs(g, BONE, 2); }));
+    SP.hbchev = M(brNub("chev")); SP.hbcerv = M(brNub("cerv"));
     for (let v = 0; v < 3; v++) { SP["hbhill" + v] = M(hill(v)); SP["hbbone" + v] = M(buried(v)); }
-    SP.hbspine = M(nSpine()); SP.hbhead = M(headBack(0)); SP.hbhead1 = M(headBack(1)); SP.hbheadside = M(headSide()); SP.hbnarch = M(nArch());
+    SP.hbspine = M(nSpine());
     SP.hbrpelvis = M(rexPelvis()); for (let v = 0; v < 3; v++) SP["hbrrib" + v] = M(rexRib(v * 3)); SP.hbrspine = M(rexSpine());
     SP.hbrleg = M(rexLeg()); SP.hbrarm = M(rexArm()); SP.hbrneck = M(rexNeck()); SP.hbrskull = M(rexSkull());
     Object.assign(WORLD_W, WW, { hbsign1: 900, hbsign2: 900, hbjsign1: 640, hbinset1: 1000, hbinset2: 1000, hbrrib0: 5200, hbrrib1: 5200, hbrrib2: 5200,
