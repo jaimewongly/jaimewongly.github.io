@@ -79,9 +79,9 @@
   const ROCK = new Set(["golden", "ladybird-pink", "ladybird-cream", "christmas", "japanese", "click", "violin", "jewel-spotted", "tortoise", "picasso", "milkweed", "scarab", "cockchafer", "ironclad", "whirligig"]);
   function beetle(it, i, o) {
     const q = T.spot(it.id); if (!q) return "";
-    const [x, y, w, rot] = q, on = T.SPOTS[it.id][6], held = o.hold && o.hold.has(it.id);
+    const [x, y, w, rot] = q, held = o.hold && o.hold.has(it.id);
     const art = it.found ? `<img src="${esc(it.img)}" alt="" decoding="async">` : sil(it.img, T.shadeAt(it.id));
-    const cls = `mu-it bt-b${it.found ? "" : " locked"}${(on === "bark" || on === "den") && it.found ? " rim" : ""}${ROCK.has(it.id) && it.found ? " sit" : ""}${held ? " bt-held" : ""}`;
+    const cls = `mu-it bt-b${it.found ? "" : " locked"}${ROCK.has(it.id) && it.found ? " sit" : ""}${held ? " bt-held" : ""}`;
     const dur = 5 + (i % 4), mv = ROCK.has(it.id) ? ` style="animation-duration:${dur}s;animation-delay:${(-((i * 37) % 100) / 100 * dur).toFixed(1)}s"` : "";
     return `<button type="button" class="${cls}" data-i="${i}" data-b="${esc(it.id)}" aria-label="${esc(it.found ? it.name : "Not found yet")}" style="left:${pct(x, T.W)};top:${pct(y, T.H)};width:${pct(w, T.W)}">
       <span class="rot" style="transform:rotate(${rot.toFixed(0)}deg)"><span class="mv"${mv}>${art}</span></span>${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</button>`;

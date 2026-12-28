@@ -7,7 +7,7 @@
 .bt-links .mu-dig { margin-top: 0; }
 /* the beetles */
 .bt-b .mu-q { min-width: 15px; height: 15px; line-height: 12px; font-size: 10px; border-radius: 8px; }
-.bt-b.rim .mv img { filter: drop-shadow(1.4px 0 0 #f3dfbd) drop-shadow(-1.4px 0 0 #f3dfbd) drop-shadow(0 1.4px 0 #f3dfbd) drop-shadow(0 -1.4px 0 #f3dfbd); }
+/* no cream "sticker" rim on the beetles (round 2): each one keeps only its own house outline */
 .bt-b.bt-held { visibility: hidden; }
 .bt-b.bt-walk { z-index: 3; }
 .bt-b.bt-walk .mv { animation: bt-waddle .24s ease-in-out infinite alternate !important; }

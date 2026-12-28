@@ -144,11 +144,12 @@
 
   // ---------------- drawing helpers (each returns svg text) ----------------
   // a clump of leaves: circles under one outline, each with a darker lower-right half-moon, a light fleck and a vein arc
-  function clump(cs, base, dark, light, lw = 3) {
+  function clump(cs, base, dark, light, lw = 3, tex) {
     const id = uid("c");
     let s = cs.map(([x, y, r]) => circ(x, y, r + lw, INK)).join("");
     s += `<clipPath id="${id}">${cs.map(([x, y, r]) => circ(x, y, r, "#000")).join("")}</clipPath><g clip-path="url(#${id})">`;
     cs.forEach(([x, y, r]) => { s += circ(x, y, r, dark) + circ(x - r * .12, y - r * .2, r * .92, base); });
+    if (tex) { const xs = cs.map((c) => c[0]), ys = cs.map((c) => c[1]); s += `<rect x="${Math.min(...xs) - 130}" y="${Math.min(...ys) - 130}" width="${Math.max(...xs) - Math.min(...xs) + 260}" height="${Math.max(...ys) - Math.min(...ys) + 260}" fill="url(#${tex})"/>`; }
     if (light) cs.forEach(([x, y, r]) => { s += ell(x - r * .38, y - r * .42, r * .26, r * .15, light, 0, -34); });
     cs.forEach(([x, y, r]) => { const cx = x - r * .1, cy = y - r * .25, R = r * .62, a0 = .5, a1 = 2.0;
       s += line(`M${r1(cx + R * Math.cos(a0))},${r1(cy + R * Math.sin(a0))} A${r1(R)},${r1(R)} 0 0 1 ${r1(cx + R * Math.cos(a1))},${r1(cy + R * Math.sin(a1))}`, dark, 2.4); });
@@ -170,7 +171,19 @@
     const fwd = "M" + L.map((q) => r1(q[0]) + "," + r1(q[1])).join(" L"), back = R.slice().reverse().map((q) => r1(q[0]) + "," + r1(q[1])).join(" L");
     let s = path(`${fwd} ${cap} L${back} Z`, o.fill || BARK);
     s += path(poly(M.map((q, i) => [q[0] * .45 + R[i][0] * .55, q[1] * .45 + R[i][1] * .55]).concat(R.slice().reverse()), true), o.dark || BARK2);
-    if (o.light !== false) s += line(poly(M.slice(2, N - 3).map((q, i) => [q[0] * .6 + L[i + 2][0] * .4, q[1] * .6 + L[i + 2][1] * .4]), false), o.light || BARK3, Math.max(1.5, w1 * .35));
+    if (w0 >= 16 && o.grain !== false) s += path(`${fwd} ${cap} L${back} Z`, "url(#btpBark)");
+    // matte bark (round 2: no light streak, Jaime found it "suspiciously shiny"): broken grain lines along the limb
+    if (o.grain !== false) { const rg = rnd(Math.round(p[0][0] * 31 + p[0][1] * 7 + w0) || 1);
+      (w0 >= 16 ? [.2, .38, .7, .86] : [.34, .74]).forEach((f) => { let i = 1 + Math.floor(rg() * 3);
+        while (i < N - 1) { const n = 2 + Math.floor(rg() * 5), seg = [];
+          for (let j = i; j <= Math.min(N - 1, i + n); j++) { if (Math.hypot(R[j][0] - L[j][0], R[j][1] - L[j][1]) < 7) break; seg.push([L[j][0] + (R[j][0] - L[j][0]) * f, L[j][1] + (R[j][1] - L[j][1]) * f]); }
+          if (seg.length > 1) s += line(poly(seg, false), f > .55 ? GROOVE2 : GROOVE, w0 >= 16 ? 1.7 : 1.3);
+          i += n + 2 + Math.floor(rg() * 3); } }); }
+    // root hairs: fine wisps off both sides
+    if (o.hairs) { const rh = rnd(Math.round(p[0][1] + w0 * 13) || 1);
+      for (let k = 0; k < o.hairs; k++) { const i = 2 + Math.floor(rh() * (N - 4)), side = rh() > .5 ? L : R, sg = side === L ? -1 : 1, q = side[i], a = bez(p, Math.max(0, i / N - .02)), b = bez(p, Math.min(1, i / N + .02));
+        let dx = b[0] - a[0], dy = b[1] - a[1]; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m; const nx = -dy * sg * -1, ny = dx * sg * -1, len = 5 + rh() * 8;
+        s += line(`M${r1(q[0])},${r1(q[1])} q${r1(nx * len * .5 + dx * 3)},${r1(ny * len * .5 + dy * 3)} ${r1(nx * len + dx * 4)},${r1(ny * len + dy * 4)}`, "#8a5c40", 1.2); } }
     s += line(`${fwd} ${cap} L${back}`, INK, o.lw || 2.6);
     return s;
   }
@@ -212,6 +225,102 @@
   const sparkle = (x, y, k, col) => path(`M${r1(x)},${r1(y - k * 1.6)} Q${r1(x + k * .25)},${r1(y - k * .25)} ${r1(x + k * 1.6)},${r1(y)} Q${r1(x + k * .25)},${r1(y + k * .25)} ${r1(x)},${r1(y + k * 1.6)} Q${r1(x - k * .25)},${r1(y + k * .25)} ${r1(x - k * 1.6)},${r1(y)} Q${r1(x - k * .25)},${r1(y - k * .25)} ${r1(x)},${r1(y - k * 1.6)}Z`, col);
   // is a point clear of every beetle (and of the welcome card)?
   const clear = (x, y, pad) => Object.keys(SPOTS).every((id) => { const q = spot(id); return Math.hypot(q[0] - x, q[1] - y) > q[2] * .5 + pad; });
+
+  // ---------------- round 2: texture, all flat (Jaime: "we need more texture", seen big) ----------------
+  // a flat leaf silhouette, no outline (for the far, quiet layers): x, y its stalk end, ang radians (0 = up)
+  const leafSil = (x, y, len, ang, col, w = .42) => { const b = len * w; return `<path transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(ang * 180 / Math.PI)})" d="M0,0 C${r1(b)},${r1(-len * .25)} ${r1(b * .8)},${r1(-len * .75)} 0,${r1(-len)} C${r1(-b * .8)},${r1(-len * .75)} ${r1(-b)},${r1(-len * .25)} 0,0Z" fill="${col}"/>`; };
+  // a far fern, one flat colour
+  function silFern(x, y, len, ang, col) {
+    let s = line(`M0,0 Q${r1(len * .1)},${r1(-len * .5)} 0,${r1(-len)}`, col, 2);
+    for (let i = 1; i < 8; i++) { const t = i / 8, l = len * .28 * (1 - t * .7); s += leafSil(0, -len * t, l, -1.2, col, .3) + leafSil(0, -len * t, l, 1.2, col, .3); }
+    return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(ang * 180 / Math.PI)})">${s}</g>`;
+  }
+  // the repeating flat textures: bark pores and ticks, soil grains, moss tufts, leaf marks in the crown
+  function defs() {
+    const P = (id, w, h, body) => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${body}</pattern>`;
+    let bark = "", soil = "", moss = "", lb = "", lf = "";
+    { const r = rnd(201); for (let i = 0; i < 14; i++) { const x = r() * 72, y = r() * 104, l = 4 + r() * 9; bark += `M${r1(x)},${r1(y)} q${r1(1 + r() * 1.5)},${r1(l / 2)} 0,${r1(l)} `; }
+      for (let i = 0; i < 6; i++) { const x = r() * 72, y = r() * 104; bark += `M${r1(x - 3)},${r1(y)} q3,2 6,0 `; } }
+    { const r = rnd(203); for (let i = 0; i < 34; i++) soil += ell(r() * 170, r() * 130, .8 + r() * 1.8, .6 + r() * 1, INK, 0, r() * 180).replace("/>", ' opacity=".15"/>');
+      for (let i = 0; i < 10; i++) soil += circ(r() * 170, r() * 130, .5 + r() * .6, "#fff3df").replace("/>", ' opacity=".35"/>');
+      for (let i = 0; i < 5; i++) { const x = r() * 170, y = r() * 130; soil += line(`M${r1(x)},${r1(y)} q${r1(3 + r() * 3)},${r1(-1 + r() * 2)} ${r1(6 + r() * 5)},${r1(-1 + r() * 3)}`, INK, .9).replace("/>", ' opacity=".18"/>'); } }
+    { const r = rnd(205); for (let i = 0; i < 5; i++) { const x = 4 + r() * 48, y = 6 + r() * 30; moss += `M${r1(x - 3)},${r1(y)} l1.2,-4 l1.6,3 l1.4,-4.6 l1.4,4 l1.2,-3 l1,4.6 `; }
+      moss = line(moss, "#86b35e", 1.3); for (let i = 0; i < 4; i++) moss += circ(r() * 56, r() * 40, 1 + r(), "#bcdc93"); }
+    { const r = rnd(207); for (let i = 0; i < 7; i++) lb += leafSil(r() * 80, r() * 70, 9 + r() * 5, r() * 6.28, BACK2, .38);
+      for (let i = 0; i < 6; i++) lf += leafSil(r() * 80, r() * 70, 8 + r() * 4, r() * 6.28, "#5eac69", .38); }
+    return `<defs>${P("btpBark", 72, 104, `<path d="${bark}" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round" opacity=".32"/>`)}${P("btpSoil", 170, 130, soil)}${P("btpMoss", 56, 40, moss)}${P("btpLeafB", 80, 70, lb)}${P("btpLeafF", 80, 70, lf)}</defs>`;
+  }
+  // a stone with flat facets: a darker lower-right face, a pale chip of light, an optional crack
+  function rock(x, y, rx, ry, seed, o = {}) {
+    const r = rnd(seed), n = 8, pts = [];
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283 + (r() - .5) * .35, k = .84 + r() * .2; pts.push([x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]); }
+    const c = [x + rx * .12, y + ry * .02];
+    let s = path(poly(pts), o.base || "#d2c6b8");
+    s += path(poly([c, pts[7], pts[0], pts[1], pts[2], pts[3]]), o.dark || "#b9ab9a");
+    s += path(poly([[x - rx * .55, y - ry * .3], [x - rx * .25, y - ry * .72], [x + rx * .1, y - ry * .62], [x - rx * .2, y - ry * .25]]), o.light || "#e4dbd0");
+    if (o.crack) s += line(`M${r1(pts[5][0] + rx * .05)},${r1(pts[5][1] + ry * .1)} l${r1(rx * .22)},${r1(ry * .3)} l${r1(-rx * .08)},${r1(ry * .25)} l${r1(rx * .2)},${r1(ry * .22)}`, o.line || INK, 1.3);
+    return s + `<path d="${poly(pts)}" fill="none" stroke="${o.line || INK}" stroke-width="${o.lw || 2.2}" stroke-linejoin="round"/>`;
+  }
+  // the shady wood behind the tree: far trunks with bark, hanging leaves, a back hedge of ferns and bushes, light dapples.
+  // Everything here is quiet (pale, no outline) so the beetles and the tree stay in front.
+  function backWood() {
+    const FAR = "#bad8ac", FARL = "#accb9d", MID = "#b2d1a3", MIDL = "#9fc28f", HANG = "#a6c995";
+    let s = `<rect x="0" y="720" width="${W}" height="1080" fill="#c6dfba"/>`;
+    // the farthest trunks, thin and pale, each with a few bark lines
+    [[86, 12], [120, 9], [276, 12], [306, 8], [334, 10]].forEach(([x, w], k) => {
+      s += path(`M${x - w / 2},900 C${x - w / 2 - 2},1300 ${x - w / 2 - 4},1600 ${x - w / 2 - 5},1790 H${x + w / 2 + 5} C${x + w / 2 + 4},1600 ${x + w / 2 + 2},1300 ${x + w / 2},900Z`, FAR);
+      const r = rnd(300 + k); for (let y = 960 + r() * 60; y < 1740; y += 50 + r() * 60) s += line(`M${r1(x - w * .2 + r() * w * .3)},${r1(y)} q1.5,${r1(12 + r() * 10)} 0,${r1(24 + r() * 16)}`, FARL, 1.4); });
+    // the far crowns hanging down under the big tree's leaves, and leaf sprays on thin twigs
+    [[0, 952, 34], [44, 968, 26], [92, 960, 30], [300, 962, 30], [346, 970, 28], [390, 954, 34], [70, 990, 20], [324, 996, 20]].forEach(([x, y, rr]) => { s += circ(x, y, rr, "#b9d7aa"); });
+    { const r = rnd(310); [[30, 1000, 1110], [106, 996, 1090], [292, 1000, 1120], [360, 1004, 1080], [66, 1010, 1180], [326, 1016, 1200]].forEach(([x, y0, y1]) => {
+      s += line(`M${x},${y0} q6,${(y1 - y0) / 2} 2,${y1 - y0}`, HANG, 1.6);
+      for (let y = y0 + 14; y < y1; y += 14 + r() * 8) { s += leafSil(x + 2, y, 11 + r() * 5, (r() > .5 ? 1 : -1) * (1.9 + r() * .6), HANG); } }); }
+    { const r = rnd(315); [[86, 1180], [120, 1420], [276, 1300], [306, 1560], [334, 1120], [86, 1600], [334, 1680], [276, 1080]].forEach(([x, y], k) => { const dir = k % 2 ? 1 : -1;
+      s += line(`M${x},${y} q${dir * 10},-6 ${dir * 22},-14`, FARL, 2);
+      for (let i = 0; i < 6; i++) { const t = (i + 1) / 6; s += leafSil(x + dir * 22 * t, y - 14 * t + (i % 2 ? 2 : -2), 9 + r() * 4, dir * (.6 + r() * 1.4) + (i % 2 ? .5 : -.5), i % 2 ? "#b0cfa1" : "#a9ca99"); } }); }
+    // leafy masses at middle distance: soft clumps with leaf edges, on the far trees and rising behind the hedge
+    { const r = rnd(318); [[24, 1290, 1], [110, 1530, .8], [70, 1420, .9], [16, 1520, .8], [100, 1180, .6], [40, 1110, .7], [300, 1380, .9], [370, 1580, 1], [60, 1660, 1.1], [330, 1650, 1.2], [250, 1600, .7], [130, 1240, .7]].forEach(([x, y, k]) => {
+      const cs = []; for (let i = 0; i < 5; i++) cs.push([x + (r() - .5) * 40 * k, y + (r() - .5) * 22 * k, (11 + r() * 8) * k]);
+      cs.forEach(([a, b, rr]) => { s += circ(a, b, rr, "#b5d4a6"); });
+      cs.forEach(([a, b, rr]) => { for (let i = 0; i < 4; i++) { const t = r() * 6.283; s += leafSil(a + Math.cos(t) * rr * .9, b + Math.sin(t) * rr * .9, 8 + r() * 4, t + 1.57, "#b5d4a6"); }
+        s += leafSil(a - rr * .2, b + rr * .2, 8, r() * 6.28, "#a8c998") + leafSil(a + rr * .3, b - rr * .1, 7, r() * 6.28, "#c1dcb3"); }); }); }
+    // the nearer pale trees (one each side, as before), now with bark lines and a leafy tuft at each branch end
+    s += path("M14,800 C20,1100 6,1400 2,1800 H58 C50,1400 44,1100 44,800Z", MID) + path("M40,1180 C70,1150 90,1120 104,1080 L112,1086 C100,1130 80,1166 44,1200Z", MID);
+    s += path("M344,800 C348,1100 356,1400 352,1800 H384 C380,1400 372,1100 368,800Z", MID) + path("M350,1300 C320,1280 300,1250 290,1214 L282,1220 C290,1262 314,1296 350,1320Z", MID);
+    { const r = rnd(320); [[16, 52, 0], [348, 378, 1]].forEach(([a, b]) => { for (let y = 1040; y < 1760; y += 26 + r() * 34) { const x = a + 6 + r() * (b - a - 14); s += line(`M${r1(x)},${r1(y)} q${r1(-1 + r() * 2)},${r1(9 + r() * 8)} ${r1(-.5 + r())},${r1(18 + r() * 14)}`, MIDL, 1.6); }
+      for (let i = 0; i < 3; i++) { const x = a + 6 + r() * (b - a - 12), y = 1100 + r() * 600; s += ell(x, y, 3.2, 4.6, MIDL) + ell(x, y, 1.4, 2.2, MID); } }); }
+    [[104, 1076], [286, 1212]].forEach(([x, y]) => { s += ell(x, y, 22, 14, "#bdd9ae"); for (let i = 0; i < 7; i++) s += leafSil(x + Math.cos(i * .9) * 14, y + Math.sin(i * .9) * 8, 13, i * .9 + 1.57, i % 2 ? MIDL : HANG); });
+    // flat light dapples on the far trees and the air
+    { const r = rnd(330); for (let i = 0, n = 0; i < 60 && n < 12; i++) { const tr = [[30, 18], [366, 12], [86, 4], [276, 4], [334, 3]][i % 5], x = tr[0] + (r() - .5) * tr[1] * 2, y = 1040 + r() * 680; n++;
+      const h = 10 + r() * 14; s += ell(x, y, 1.8 + r() * 1.2, h, "#cfe6c3") + ell(x + 3.6, y + h * .5, 1.3, h * .55, "#cfe6c3") + ell(x - 3, y - h * .4, 1.1, h * .4, "#cfe6c3"); } }
+    // the back hedge, with far ferns and bush tops along it
+    s += path("M-10,1800 V1730 C20,1700 50,1712 70,1730 C90,1700 130,1706 140,1740 L260,1740 C270,1706 310,1700 330,1726 C350,1704 380,1708 400,1730 V1800Z", "#a9cb98");
+    [[8, 1712, 14], [40, 1702, 16], [104, 1708, 15], [130, 1720, 11], [272, 1714, 13], [302, 1702, 16], [342, 1708, 14], [384, 1712, 15]].forEach(([x, y, rr]) => { s += circ(x, y + 12, rr, "#a2c590") + leafSil(x - 4, y + 10, 9, -.6, "#94ba82") + leafSil(x + 5, y + 14, 8, .7, "#94ba82"); });
+    [[24, 1760, 46, -.3], [70, 1756, 40, .25], [46, 1764, 56, .05], [96, 1762, 30, -.35], [118, 1762, 34, -.15], [282, 1760, 38, .2], [326, 1758, 44, -.25], [372, 1762, 40, .3]].forEach(([x, y, l, a]) => { s += silFern(x, y, l, a, "#98bf86"); });
+    return s;
+  }
+  // a knot in the bark: a lens of darker wood with a ring, the grain bending round it
+  const knot = (x, y, k) => path(`M${r1(x)},${r1(y - k * 1.7)} C${r1(x + k * 1.1)},${r1(y - k * .6)} ${r1(x + k * 1.1)},${r1(y + k * .6)} ${r1(x)},${r1(y + k * 1.7)} C${r1(x - k * 1.1)},${r1(y + k * .6)} ${r1(x - k * 1.1)},${r1(y - k * .6)} ${r1(x)},${r1(y - k * 1.7)}Z`, BARK2, 1.6)
+    + ell(x, y + k * .1, k * .42, k * .75, "#6b4330") + line(`M${r1(x - k * 1.5)},${r1(y - k * 2.6)} C${r1(x - k * 1.9)},${r1(y - k)} ${r1(x - k * 1.9)},${r1(y + k)} ${r1(x - k * 1.5)},${r1(y + k * 2.6)} M${r1(x + k * 1.5)},${r1(y - k * 2.6)} C${r1(x + k * 1.9)},${r1(y - k)} ${r1(x + k * 1.9)},${r1(y + k)} ${r1(x + k * 1.5)},${r1(y + k * 2.6)}`, GROOVE, 1.4);
+  // a moss patch: soft bumps in one flat green with a darker rim and a few bright tips
+  function mossPatch(x, y, w, seed) {
+    const r = rnd(seed), n = 9, rx = w / 2, ry = w * .3, pts = [];
+    for (let i = 0; i < n; i++) { const t = i / n * 6.283, k = .8 + r() * .25; pts.push([x + Math.cos(t) * rx * k, y + Math.sin(t) * ry * k]); }
+    let d = `M${r1(pts[0][0])},${r1(pts[0][1])}`;
+    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], o = 1.45 + r() * .2; d += ` Q${r1(x + (m[0] - x) * o)},${r1(y + (m[1] - y) * o)} ${r1(b[0])},${r1(b[1])}`; }
+    let s = `<path d="${d}Z" fill="${MOSS2}" stroke="#7aab55" stroke-width="1.4" stroke-linejoin="round"/>`;
+    s += ell(x - rx * .15, y - ry * .25, rx * .55, ry * .45, MOSS);
+    for (let i = 0; i < 5; i++) s += circ(x + (r() - .5) * rx * 1.3, y + (r() - .5) * ry * 1.1, 1 + r() * .8, i % 2 ? "#c4e29c" : "#7aab55");
+    return s;
+  }
+  // a lichen rosette: pale grey-green lobes round a dot
+  function lichen(x, y, k) {
+    const r = rnd(Math.round(x * 3 + y)), n = 7, pts = [];
+    for (let i = 0; i < n; i++) { const t = i / n * 6.283 + r() * .4, m = .55 + r() * .6; pts.push([x + Math.cos(t) * k * 1.3 * m, y + Math.sin(t) * k * .8 * m]); }
+    let s = `<path d="${poly(pts)}" fill="#c3cd98" stroke="#a5ae78" stroke-width="1" stroke-linejoin="round"/>`;
+    for (let i = 0; i < 4; i++) s += circ(x + (r() - .5) * k * 1.4, y + (r() - .5) * k * .8, .7 + r() * .9, i % 2 ? "#e0e6c4" : "#a5ae78");
+    return s;
+  }
 
   // ---------------- the playthings' own pictures (laid over the scene; js/museum-bugzoo.js runs them) ----------------
   // the pool: water (a basin of its own) at the bottom. Its rings are drawn by the zoo when tapped.
@@ -268,7 +377,7 @@
   function scene(o = {}) {
     UID = 1000; const counts = o.counts || {};
     const cnt = (z) => { const c = counts[z] || [0, 0]; return `${c[0]} of ${c[1]}`; };
-    let s = "";
+    let s = defs();
     // ---- the night sky
     s += `<rect x="0" y="0" width="${W}" height="720" fill="${SKY}"/>`;
     s += path("M-10,150 C40,110 90,150 120,130 C160,100 220,140 250,120 C300,90 350,130 400,110 V720 H-10Z", SKY2);
@@ -280,23 +389,26 @@
     { const r = rnd(53), seen = []; for (let i = 0; i < 34; i++) { const x = 10 + r() * 370, y = 14 + r() * 290, k = .6 + r() * .55; if (Math.hypot(x - 322, y - 72) < 44 || seen.some(([a, b]) => Math.hypot(a - x, b - y) < 24) || !clear(x, y, 10)) continue; seen.push([x, y]); s += glow(x, y, k); } }
 
     // ---- under the crown: a soft, shady wood with pale far trees
-    s += `<rect x="0" y="720" width="${W}" height="1080" fill="#c6dfba"/>`;
-    s += path("M14,800 C20,1100 6,1400 2,1800 H58 C50,1400 44,1100 44,800Z", "#b5d3a6") + path("M40,1180 C70,1150 90,1120 104,1080 L112,1086 C100,1130 80,1166 44,1200Z", "#b5d3a6");
-    s += path("M344,800 C348,1100 356,1400 352,1800 H384 C380,1400 372,1100 368,800Z", "#b5d3a6") + path("M350,1300 C320,1280 300,1250 290,1214 L282,1220 C290,1262 314,1296 350,1320Z", "#b5d3a6");
-    s += ell(104, 1076, 22, 14, "#bdd9ae") + ell(286, 1212, 20, 13, "#bdd9ae");
-    s += path("M-10,1800 V1730 C20,1700 50,1712 70,1730 C90,1700 130,1706 140,1740 L260,1740 C270,1706 310,1700 330,1726 C350,1704 380,1708 400,1730 V1800Z", "#a9cb98");
+    s += backWood();
 
     // ---- the forest floor (seen from a little above), down to the cut
     const groundTop = "M-10,1772 C40,1762 80,1770 120,1766 C200,1758 280,1770 330,1764 C360,1760 380,1766 400,1764";
     s += path(`${groundTop} V${GROUND + 4} H-10Z`, MOSS, 3);
     { const id = uid("g"); s += `<clipPath id="${id}"><path d="${groundTop} V${GROUND + 4} H-10Z"/></clipPath><g clip-path="url(#${id})">`;
-      [[40, 1900, 60, 22], [330, 1850, 70, 20], [60, 2030, 70, 18], [340, 2030, 60, 16], [190, 1800, 60, 14]].forEach(([x, y, a, b]) => { s += ell(x, y, a, b, MOSS2); }); s += "</g>"; }
+      [[40, 1900, 60, 22], [330, 1850, 70, 20], [60, 2030, 70, 18], [340, 2030, 60, 16], [190, 1800, 60, 14]].forEach(([x, y, a, b]) => { s += ell(x, y, a, b, MOSS2); });
+      s += `<rect x="-10" y="1750" width="${W + 20}" height="${GROUND - 1740}" fill="url(#btpMoss)"/>`;
+      // bare earth showing through the moss in little patches
+      [[160, 1790, 16, 5], [236, 1800, 14, 4], [20, 1950, 12, 4], [372, 1874, 12, 4]].forEach(([x, y, a, b]) => { s += ell(x, y, a, b, "#c9a77a") + ell(x + 2, y + 1, a * .7, b * .5, "#b8925f") + pebble(x - a * .35, y - 1, 2.8, 2.1) + pebble(x + a * .4, y + .5, 2, 1.6); });
+      s += "</g>"; }
+    // clover sprigs and a fallen twig or two
+    [[150, 1830], [248, 1858], [30, 2002], [364, 1956], [140, 2040], [282, 1810]].forEach(([x, y]) => { if (!clear(x, y, 6)) return; [0, 2.1, 4.2].forEach((a) => { s += circ(x + Math.cos(a - 1.57) * 3.4, y + Math.sin(a - 1.57) * 3.4, 3.2, "#7fbf68", 1.2); }); s += line(`M${x},${y + 2} l1,6`, "#5f9e4f", 1.3); });
+    [["M136,1880 l26,-6 M150,1877 l6,-7", 149, 1877], ["M232,1962 l-24,8 M220,1966 l-4,7", 220, 1966], ["M330,2042 l26,4", 343, 2044]].forEach(([d, x, y]) => { if (clear(x, y, 8)) s += line(d, INK, 4.6) + line(d, "#a8784f", 2.2); });
     // a soft flat shade round the trunk's foot
     s += ell(195, 2050, 190, 22, "#86b260", 0).replace("/>", ' opacity=".55"/>');
     // bushes along the back of the floor
     s += clump([[20, 1768, 22], [52, 1760, 18], [348, 1762, 20], [378, 1770, 22]], "#8cc072", "#78ad62", null, 2.6);
     // fallen leaves, pebbles, grass and little flowers (under everything standing on the floor)
-    [[50, 1960, .8, "#f2b35c", "#de9444"], [340, 1950, -1.2, "#e7795e", "#cf6250"], [270, 1846, 2.2, "#f2c86a", "#ddb04e"], [12, 1840, -.4, "#e7795e", "#cf6250"],
+    [[50, 1960, .8, "#f2b35c", "#de9444"], [236, 1906, -1.2, "#e7795e", "#cf6250"], [270, 1846, 2.2, "#f2c86a", "#ddb04e"], [12, 1840, -.4, "#e7795e", "#cf6250"],
       [128, 1924, 1.9, "#f2c86a", "#ddb04e"], [380, 1902, .5, "#f2b35c", "#de9444"], [70, 2010, -.7, "#e7795e", "#cf6250"], [262, 1990, .2, "#f2c86a", "#ddb04e"], [118, 1830, 2.6, "#f2b35c", "#de9444"]]
       .forEach(([x, y, a, f, d]) => { if (clear(x, y - 8, 4)) s += leaf(x, y, 20, a, f, d, .5); });
     [[132, 1898, 5, 4], [262, 1950, 6, 4], [384, 1950, 5, 3.5], [8, 1930, 5, 4], [40, 2040, 4, 3], [348, 2044, 4, 3]].forEach(([x, y, a, b]) => { s += pebble(x, y, a, b); });
@@ -311,11 +423,25 @@
     s += path("M-10,2258 C50,2248 100,2268 160,2258 C230,2246 290,2266 400,2252 V2970 H-10Z", SOIL[1], 2.6);
     s += path("M-10,2508 C60,2498 120,2518 200,2504 C270,2492 330,2514 400,2502 V2970 H-10Z", SOIL[2], 2.6);
     s += path("M-10,2690 C50,2678 90,2696 140,2686 C200,2676 250,2694 300,2686 C340,2680 370,2690 400,2684 V2970 H-10Z", SOIL[3], 2.6);
+    s += `<rect x="-10" y="${GROUND}" width="${W + 20}" height="${H - GROUND + 10}" fill="url(#btpSoil)"/>`;
+    // the strata: thin broken bands inside each layer
+    { const r = rnd(37); [[2120, "#b37b51"], [2196, "#b37b51"], [2330, "#bd8a5f"], [2420, "#bd8a5f"], [2580, "#cb9d72"], [2640, "#cb9d72"]].forEach(([y0, col]) => {
+      for (let x = -10 + r() * 30; x < 400; ) { const len = 40 + r() * 80, pts = []; for (let xx = x; xx < Math.min(400, x + len); xx += 8) pts.push([xx, y0 + 4 * Math.sin(xx / 47 + y0) + r() * 1.5]);
+        if (pts.length > 1) s += line(poly(pts, false), col, 1.8); x += len + 14 + r() * 40; } }); }
+    // little pebble clusters
+    [[44, 2300], [330, 2296], [196, 2560], [60, 2648], [318, 2654], [236, 2400]].forEach(([x, y], k) => { const r = rnd(60 + k);
+      for (let i = 0; i < 4; i++) { const px = x + (r() - .5) * 26, py = y + (r() - .5) * 12; if (clear(px, py, 5)) s += pebble(px, py, 2.6 + r() * 2.4, 2 + r() * 1.6, i % 2 ? "#e2d8cb" : "#d3c6b6", "#bcae9c"); } });
+    // the bedrock: a bed of faceted stones (the spring's cave is cut into it, drawn over them)
+    { const r = rnd(41), P0 = POOL; let k = 0;
+      for (let y = 2704; y < H + 14; y += 22) for (let x = -12 + (Math.round(y / 22) % 2) * 17 + r() * 8; x < 402; x += 30 + r() * 10) {
+        if (x > P0.x0 + 12 && x < P0.x1 - 12 && y > P0.top + 12 && y < P0.bot - 8) continue;
+        const sh = ["#cfc3b5", "#c6b9a9", "#d6cbbe"][k % 3]; k++;
+        s += rock(x + (r() - .5) * 6, y + (r() - .5) * 4, 14 + r() * 4, 9.5 + r() * 2.5, 900 + k, { base: sh, dark: "#b8aa98", light: "#e2d9ce", line: "#a39282", lw: 1.5, crack: r() > .8 }); } }
     { const r = rnd(31); for (let i = 0; i < 90; i++) { const x = r() * 390, y = GROUND + 14 + r() * 620, col = y < 2258 ? "#a8714a" : y < 2508 ? "#b8835a" : "#c4976b"; const a = 2 + r() * 3, b = 1.2 + r() * 1.4; if (clear(x, y, 6)) s += ell(x, y, a, b, col); } }
     [[22, 2110, 9, 6], [372, 2120, 10, 7], [228, 2350, 8, 6], [18, 2450, 11, 8], [364, 2360, 9, 6], [160, 2650, 12, 8], [372, 2640, 8, 6], [200, 2470, 7, 5], [330, 2512, 6, 4], [24, 2600, 8, 6]]
       .forEach(([x, y, a, b]) => { if (clear(x, y, 6)) s += pebble(x, y, a, b); });
     // the bedrock: big rounded stones round the spring (never over its water)
-    [[6, 2764, 30, 20], [384, 2764, 30, 20], [4, 2882, 22, 24], [386, 2884, 22, 24], [110, 2722, 24, 12], [292, 2724, 26, 13]].forEach(([x, y, a, b]) => { s += pebble(x, y, a, b, "#d7cbbd", "#b9ab99"); });
+    [[6, 2764, 30, 20], [384, 2764, 30, 20], [4, 2882, 22, 24], [386, 2884, 22, 24], [110, 2722, 24, 12], [292, 2724, 26, 13]].forEach(([x, y, a, b], k) => { s += rock(x, y, a, b, 70 + k, { crack: k % 2 === 0 }); });
 
     // ---- burrows (dug-out dens)
     const den = (x, y, a, b) => { const id = uid("d"); return `<clipPath id="${id}"><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/></clipPath>${ell(x, y, a, b, DEN)}<g clip-path="url(#${id})">${ell(x, y + b * .75, a * 1.1, b * .55, DEN2)}</g>${ell(x, y, a, b, "none", 3)}`; };
@@ -326,25 +452,29 @@
     { const P = POOL, cave = `M${P.x0},${P.bot - 30} C${P.x0},${P.top + 10} ${P.x0 + 60},${P.top} 195,${P.top} C${P.x1 - 60},${P.top} ${P.x1},${P.top + 10} ${P.x1},${P.bot - 30} C${P.x1},${P.bot - 6} ${P.x1 - 40},${P.bot} 195,${P.bot} C${P.x0 + 40},${P.bot} ${P.x0},${P.bot - 6} ${P.x0},${P.bot - 30}Z`, id = uid("cv");
       s += path(cave, "#5e3b28") + `<clipPath id="${id}"><path d="${cave}"/></clipPath><g clip-path="url(#${id})">`;
       s += path(`M${P.x0 - 4},${P.top + 4} H${P.x1 + 4} V${P.top + 22} C300,${P.top + 30} 90,${P.top + 30} ${P.x0 - 4},${P.top + 22}Z`, "#4d3021");
+      [[96, 2786], [150, 2780], [236, 2781], [292, 2788], [124, 2783], [262, 2784]].forEach(([x, y], k) => { const h = 7 + (k % 3) * 3; s += path(`M${x - 5},${y - 6} L${x + 5},${y - 6} L${x + .6},${y + h} L${x - .6},${y + h}Z`, "#6e4a35", 1.4); });
+      s += line(`M${P.x0 + 30},${P.top + 26} l18,-3 l12,4 M${P.x1 - 70},${P.top + 24} l16,3 l14,-4 M${P.x0 + 8},${P.top + 52} l10,8 M${P.x1 - 8},${P.top + 48} l-9,10`, "#7a5440", 1.6);
       s += `<rect x="${P.x0 - 4}" y="${P.line}" width="${P.x1 - P.x0 + 8}" height="${P.bot - P.line + 4}" fill="${WATER}"/>`;
       s += ell(195, P.bot + 6, 150, 34, WATER2);
       s += line(`M${P.x0 - 4},${P.line} H${P.x1 + 4}`, INK, 2.6);
       s += line(`M${P.x0 + 6},${P.line + 3.5} H${P.x1 - 6}`, FOAM, 2);
       [[90, 2856, 18], [300, 2862, 14], [196, 2894, 22]].forEach(([x, y, w]) => { s += line(`M${x - w},${y} q${w / 2},-4 ${w},0 q${w / 2},4 ${w},0`, FOAM, 1.8); });
       // little stones on the pool's floor, under water
-      [[100, 2890, 9, 5], [300, 2889, 10, 5], [150, 2897, 8, 4]].forEach(([x, y, a, b]) => { s += ell(x, y, a, b, "#b5e2ee", 1.6) + ell(x - a * .25, y - b * .3, a * .45, b * .3, "#e2f5fa"); });
+      [[100, 2892, 11, 6], [300, 2891, 12, 6], [150, 2899, 9, 5], [200, 2903, 8, 4]].forEach(([x, y, a, b], k) => { s += rock(x, y, a, b, 80 + k, { base: "#86c3d6", dark: "#74b2c7", light: "#a6d8e6", line: "#5a9db3", lw: 1.4 }); });
       s += "</g>" + path(cave, "none", 3); }
 
     // ---- the roots (over the soil, under the dens' beetles)
-    s += limb(LIMB.R4, 18, 5) + limb(LIMB.R5, 20, 5);
-    s += limb(LIMB.RL, 66, 8, { k: .7 }) + limb(LIMB.RR, 66, 8, { k: .7 }) + limb(LIMB.RC, 74, 7, { k: .6 });
+    s += limb(LIMB.R4, 18, 5, { hairs: 7 }) + limb(LIMB.R5, 20, 5, { hairs: 7 });
+    s += limb(LIMB.RL, 66, 8, { k: .7, hairs: 10 }) + limb(LIMB.RR, 66, 8, { k: .7, hairs: 10 }) + limb(LIMB.RC, 74, 7, { k: .6, hairs: 14 });
     // rootlets
     [[[170, 2380], [146, 2400], [134, 2420], [128, 2440]], [[184, 2560], [212, 2590], [222, 2620], [214, 2650]], [[40, 2200], [18, 2230], [8, 2260], [4, 2290]],
       [[250, 2250], [270, 2280], [264, 2310], [252, 2330]], [[356, 2190], [340, 2220], [344, 2250], [334, 2280]], [[182, 2660], [162, 2690], [152, 2720], [154, 2744]],
       [[188, 2740], [204, 2760], [210, 2784], [208, 2816]], [[180, 2760], [168, 2778], [166, 2796], [170, 2808]]]
-      .forEach((p) => { s += limb(p, 7, 2.6, { lw: 2, light: false }); });
+      .forEach((p) => { s += limb(p, 7, 2.6, { lw: 2, grain: false, hairs: 4 }); });
     // the dung beetle's ball, in its den
-    s += circ(118, 2204, 11, "#9a6a44", 2.4) + ell(121, 2209, 7, 5, "#86583a") + line("M110,2198 l3,2 M118,2194 l2,3 M124,2200 l-2,2", "#7a5034", 1.4);
+    { const id = uid("db"); s += `<clipPath id="${id}"><circle cx="118" cy="2204" r="11"/></clipPath>` + circ(118, 2204, 11, "#9a6a44") + `<g clip-path="url(#${id})">${ell(123, 2210, 10, 7, "#7f5236")}</g>`;
+      [[112, 2199, 1.6], [120, 2197, 1.3], [124, 2204, 1.5], [114, 2208, 1.4], [119, 2210, 1.2]].forEach(([x, y, k]) => { s += circ(x, y, k, "#b5835a"); });
+      s += line("M108,2203 l5,-2 M121,2201 l4,3 M116,2213 l5,-1", "#d9b277", 1.2) + circ(118, 2204, 11, "none", 2.4); }
     // pale toadstools sprouting in the lower left den
     s += mushroom(54, 2494, 15, "#f3dcb0", "#e2c18f", false) + mushroom(118, 2496, 11, "#f3dcb0", "#e2c18f", false);
 
@@ -362,7 +492,19 @@
       const ys = []; for (let y = 900; y <= GROUND + 6; y += 6) ys.push(y);
       sh = poly(ys.map((y) => { const [a, b] = edgeAt(y); return [a + (b - a) * (.64 + .04 * Math.sin(y / 60)), y]; }).concat([[420, GROUND + 6], [420, 900]]));
       hi = poly(ys.filter((y) => y < 2040).map((y) => [edgeAt(y)[0] + 8 + 3 * Math.sin(y / 40), y]).concat(ys.filter((y) => y < 2040).reverse().map((y) => [edgeAt(y)[0] + 16 + 3 * Math.sin(y / 40), y])));
-      s += path(sh, BARK2) + path(hi, BARK3); }
+      s += path(sh, BARK2) + path(hi, "#a97551"); }
+    s += `<rect x="0" y="900" width="${W}" height="${GROUND - 894}" fill="url(#btpBark)"/>`;
+    { const rr = rnd(6); [.14, .29, .43, .57, .7, .84].forEach((f, k) => { let y = 920 + rr() * 90;
+      while (y < GROUND - 20) { const len = 26 + rr() * 60; const pts = []; for (let yy = y; yy < Math.min(GROUND - 4, y + len); yy += 5) { const [a, b] = edgeAt(yy); pts.push([a + (b - a) * f + 2.5 * Math.sin(yy / 15 + k * 2), yy]); }
+        if (pts.length > 1 && clear(pts[0][0], y + len / 2, 2)) s += line(poly(pts, false), f > .62 ? GROOVE2 : GROOVE, 1.6); y += len + 30 + rr() * 50; } }); }
+    // little cross-cracks between the bark plates
+    { const r = rnd(8); for (let i = 0, n = 0; i < 140 && n < 46; i++) { const y = 930 + r() * (GROUND - 990), [a, b] = edgeAt(y), x = a + (b - a) * (.08 + r() * .84); if (!clear(x, y, 4)) continue; n++;
+      s += line(`M${r1(x - 4)},${r1(y)} q4,${r1(1.5 + r() * 2)} 8,${r1(-1 + r() * 2)}`, x > a + (b - a) * .62 ? GROOVE2 : GROOVE, 1.4); } }
+    // knots, moss and lichen (never under a beetle)
+    [[170, 1188, 5], [226, 1132, 4.5], [158, 1590, 5.5], [252, 1450, 4.5], [184, 1716, 5], [266, 1860, 6], [130, 1900, 6], [216, 1390, 4]].forEach(([x, y, k]) => { if (clear(x, y, k * 2.6)) s += knot(x, y, k); });
+    [[edgeAt(1110)[0] + 16, 1110, 22], [edgeAt(1352)[0] + 15, 1352, 20], [edgeAt(1560)[0] + 17, 1560, 24], [edgeAt(1780)[0] + 19, 1780, 26], [edgeAt(1930)[0] + 22, 1930, 30], [edgeAt(1980)[1] - 22, 1980, 26], [edgeAt(1250)[1] - 15, 1250, 18], [70, 2036, 30], [196, 2040, 26], [320, 2034, 28]]
+      .forEach(([x, y, w], k) => { if (clear(x, y, w * .4)) s += mossPatch(x, y, w, 500 + k); });
+    [[180, 1036, 5], [236, 1200, 4.5], [146, 1286, 5], [244, 1520, 5], [196, 1556, 4], [150, 1700, 5], [250, 1752, 4.5], [204, 1880, 5.5], [110, 1990, 5]].forEach(([x, y, k]) => { if (clear(x, y, k + 4)) s += lichen(x, y, k); });
     { const rr = rnd(5); [.22, .36, .5, .63, .78, .9].forEach((f, k) => { let y = 900 + rr() * 60;
       while (y < GROUND - 20) { const len = 70 + rr() * 110; const pts = []; for (let yy = y; yy < Math.min(GROUND - 4, y + len); yy += 5) { const [a, b] = edgeAt(yy); pts.push([a + (b - a) * f + 3 * Math.sin(yy / 18 + k), yy]); }
         if (pts.length > 1) s += line(poly(pts, false), f > .62 ? GROOVE2 : GROOVE, 2.2); y += len + 16 + rr() * 30; } }); }
@@ -383,7 +525,7 @@
       .forEach(([x, y, a], i) => { s += leaf(x, y + 30, 34, a, i % 2 ? BACK : "#5fa86c", BACK2); });
     const BC = [[20, 420, 100], [110, 330, 88], [200, 300, 92], [290, 330, 88], [380, 420, 100], [0, 610, 110], [390, 620, 110], [110, 560, 110], [280, 560, 110], [195, 470, 110],
       [50, 800, 110], [340, 800, 110], [195, 760, 120], [120, 900, 80], [270, 900, 80], [195, 930, 60], [30, 930, 60], [360, 930, 60], [100, 690, 80], [290, 690, 80]];
-    s += clump(BC, BACK, BACK2, null, 3);
+    s += clump(BC, BACK, BACK2, null, 3, "btpLeafB");
     // little sprigs all over the back crown, so it reads as leaves, not a lawn
     { const r3 = rnd(77); let n = 0; for (let i = 0; i < 800 && n < 30; i++) { const x = r3() * 390, y = 280 + r3() * 640, a = r3() * 6.28;
       if (!BC.slice(0, 13).some(([cx, cy, cr]) => Math.hypot(x - cx, y - cy) < cr - 22) || !clear(x, y, 22)) continue; n++;
@@ -405,7 +547,7 @@
       [[112, 898, 44], [72, 918, 36], [146, 924, 28]],
       [[282, 902, 44], [322, 920, 36], [248, 926, 28]],
     ];
-    FC.forEach((cs) => { s += clump(cs, LEAF, LEAF2, LEAF3, 3); });
+    FC.forEach((cs) => { s += clump(cs, LEAF, LEAF2, LEAF3, 3, "btpLeafF"); });
     // blossoms in little sprays (none under a beetle)
     [[40, 420], [120, 452], [26, 470], [318, 418], [362, 478], [268, 476], [150, 312], [250, 322], [196, 268], [20, 680], [120, 700], [362, 676], [272, 712],
       [96, 870], [140, 900], [300, 878], [250, 914], [190, 400], [140, 610], [250, 606], [60, 600], [330, 590], [110, 380], [280, 386]].forEach(([x, y], i) => {
@@ -415,8 +557,8 @@
     { const q = spot("firefly"); s += glow(q[0], q[1] + q[2] * .3, 1.5); }
     // ---- the floor's log (the snail and the tortoise-teddy's), lying along the right
     { const lg = "M262,1934 C262,1922 274,1920 282,1920 H368 C378,1920 384,1926 384,1934 C384,1942 378,1948 368,1948 H282 C272,1948 262,1946 262,1934Z", id = uid("lg");
-      s += `<clipPath id="${id}"><path d="${lg}"/></clipPath>` + path(lg, BARK) + `<g clip-path="url(#${id})"><rect x="258" y="1937" width="130" height="16" fill="${BARK2}"/>${line("M290,1928 H340 M300,1942 H360", GROOVE, 1.8)}</g>` + path(lg, "none", 2.6);
-      s += ell(370, 1934, 10, 13, "#e8c69a", 2.4) + line("M370,1934 m0,-6 a6,6 0 1 1 -5,5", "#c9a070", 1.6);
+      s += `<clipPath id="${id}"><path d="${lg}"/></clipPath>` + path(lg, BARK) + `<g clip-path="url(#${id})"><rect x="258" y="1937" width="130" height="16" fill="${BARK2}"/>${line("M290,1928 H340 M300,1942 H360 M272,1932 H284 M318,1934 H332 M348,1928 H362", GROOVE, 1.8)}${line("M278,1946 H296 M330,1945 H352 M306,1938 H318", GROOVE2, 1.6)}<g transform="rotate(90 342 1933)">${knot(342, 1933, 3)}</g>${mossPatch(296, 1921, 26, 77)}</g>` + path(lg, "none", 2.6);
+      s += ell(370, 1934, 10, 13, "#e8c69a", 2.4) + line("M370,1934 m0,-6 a6,6 0 1 1 -5,5 M370,1934 m0,-9.5 a9,9.5 0 0 1 8,6", "#c9a070", 1.6);
     }
 
     // ---- the zone signs
@@ -433,7 +575,9 @@
   // where the welcome sits when no beetle is found yet (on the first screen, the soil above the spring, clear of beetles)
   const WELCOME = { x: 70, y: 2640, w: 250, h: 92 };
   // the front fireflies (light dots that slowly glow), in the crown and the night: [x, y, size]
-  const FLIES = []; { const r = rnd(91); for (let i = 0; i < 60 && FLIES.length < 12; i++) { const x = 14 + r() * 362, y = 200 + r() * 1000; if (!clear(x, y, 14) || FLIES.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; FLIES.push([r1(x), r1(y), r1(.8 + r() * .3)]); } }
+  // (never on the wood: a light dot on a branch read as a shine, round 2)
+  const offWood = (x, y) => ["C", "L", "R", "UL", "UR", "SL", "SR"].every((k) => { for (let t = 0; t <= 1; t += .05) { const q = bez(LIMB[k], t); if (Math.hypot(q[0] - x, q[1] - y) < 30) return false; } return true; }) && !(y > 900 && x > xl(y) - 16 && x < xr(y) + 16);
+  const FLIES = []; { const r = rnd(91); for (let i = 0; i < 120 && FLIES.length < 12; i++) { const x = 14 + r() * 362, y = 200 + r() * 1000; if (!clear(x, y, 14) || !offWood(x, y) || FLIES.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; FLIES.push([r1(x), r1(y), r1(.8 + r() * .3)]); } }
 
   window.MUSEUM_BUGTREE = { W, H, ZONES, SPOTS, spot, scene, TOYS, POOL, WELCOME, FLIES, shadeAt, LIMB };
 })();
