@@ -280,7 +280,6 @@
     a.mood = b.mood = "dizzy"; a.speed = b.speed = 0;
     crash = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, t: 0 };
     SND.crash(); SND.buzz("light"); SND.hum(0, 0);
-    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60);
     const prev = S.bests[S.layout], isBest = score > prev, first = !S.rounds;
     if (isBest) S.bests[S.layout] = score;
     S.rounds++;
@@ -297,13 +296,20 @@
   function newBestShow(prev) {
     const done = () => { stopShow(); showOver(true, false, prev); };
     if (reduced()) { setTimeout(() => { SND.newBest(); NEWBEST.start(score); done(); }, 300); return; }   // a still banner, no motion
-    show = { timers: [], skip: null };
+    // tap to skip after a 1.2 s grace (a swipe that was already on its way mustn't skip it), with the house chip
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; document.body.appendChild(chip);
+    show = { timers: [], skip: null, chip };
     const at = (ms, f) => show.timers.push(setTimeout(f, ms));
+    at(GRACE, () => { chip.hidden = false; });
     const START = 450;                                       // let the bonk land first
     at(START, () => { SND.newBest(); NEWBEST.start(score); });
     at(START + 1500, done);                                  // the card about 2 s after the bonk, once the banner is in
     // tap or key anywhere: the card at once, and the click that follows can't land on it
-    show.skip = () => {
+    show.skip = (e) => {
+      if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+      if (performance.now() - t0 < GRACE) return;
+      e.preventDefault();
       done();
       const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
       document.addEventListener("click", eat, { capture: true, once: true });
@@ -313,7 +319,7 @@
   }
   function stopShow() {
     if (!show) return;
-    show.timers.forEach(clearTimeout);
+    show.timers.forEach(clearTimeout); show.chip.remove();
     ["pointerdown", "keydown"].forEach((ev) => document.removeEventListener(ev, show.skip, true));
     show = null;
   }
@@ -640,6 +646,8 @@
   setHint("Swipe to rush vehicles through. Tap to stop one.");
   requestAnimationFrame(frame);
   if (!S.seenHelp) { S.seenHelp = true; save(); drawHelp(); $("help").showModal(); $("help").scrollTop = 0; }
+  // for the smoke robot: a round that ends on a new best of 5, so the blimp's new-best show plays
+  window.__cross = { demoBest() { if (show) return 0; newRound(); S.bests[S.layout] = 1; S.rounds = Math.max(1, S.rounds); score = 5; const a = { x: W / 2, y: H / 2 }, b = { x: W / 2, y: H / 2 }; bump(a, b); return 1; } };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
