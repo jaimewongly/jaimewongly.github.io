@@ -169,10 +169,11 @@
   $("favicon").href = ART.favicon();
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
 
-  // ---------------- the photo string: the closet's favourite friends, up to five (as in Sunny Slice) ----------------
+  // ---------------- the photo string: the closet's favourite friends, five at most (as in Sunny Slice) ----------------
+  // Up to ten can be pinned (2026-12-28): with more than five, a random five each visit (COZY_VISIT.someFavourites).
   // No favourites pinned, no string. Everyone you've packed a lunch for is kept in the Lunch photos album.
   function favs() {
-    try { const V = window.COZY_VISIT; return ((V && V.favourites && V.favourites()) || []).filter((id) => typeof id === "string" && ID.test(id) && nameOf(id)).slice(0, 5); } catch (e) { return []; }
+    try { const V = window.COZY_VISIT; return ((V && (V.someFavourites ? V.someFavourites(5) : V.favourites && V.favourites())) || []).filter((id) => typeof id === "string" && ID.test(id) && nameOf(id)).slice(0, 5); } catch (e) { return []; }
   }
   function drawPhotos() {
     const ids = favs(), was = $("photos").hidden;
