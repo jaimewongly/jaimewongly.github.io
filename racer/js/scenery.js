@@ -28,14 +28,17 @@ window.SCENE = (() => {
   }
   // the same blossom as a little ready-made picture, for the ones drawn on the road's hedges every frame (12 path fills
   // and strokes each, made once instead: the heat pass, 2026-12-27). One picture per colour and size step (finer steps
-  // for the small ones, whose outline is a fixed width), drawn at twice the size and scaled to fit; at most 160 kept.
+  // for the small ones, whose outline is a fixed width), drawn at twice the size and scaled to fit; at most 320 kept.
+  // (tune-up: the big ones step 10% (from 6 up a blossom only scales, outline and all, and each is drawn at twice its
+  // size), and the cap went 160 -> 320. With 5% steps the four colours needed more than 160 pictures, so the cache
+  // emptied itself and made about 6 new canvases a frame all lap: the garden's frame time and garbage.)
   const BLOS = new Map(), BLOS_S = 2;
   function blossomPic(g, x, y, r, col) {
-    const rb = r < 6 ? Math.max(0.5, Math.round(r * 4) / 4) : 6 * Math.pow(1.05, Math.round(Math.log(r / 6) / Math.log(1.05)));
+    const rb = r < 6 ? Math.max(0.5, Math.round(r * 4) / 4) : 6 * Math.pow(1.1, Math.round(Math.log(r / 6) / Math.log(1.1)));
     let m = BLOS.get(col); if (!m) BLOS.set(col, m = new Map());
     let c = m.get(rb);
     if (!c) {
-      let n = 0; for (const v of BLOS.values()) n += v.size; if (n > 160) { BLOS.clear(); BLOS.set(col, m = new Map()); }
+      let n = 0; for (const v of BLOS.values()) n += v.size; if (n > 320) { BLOS.clear(); BLOS.set(col, m = new Map()); }
       const h = Math.ceil(rb * 1.65 + Math.max(1.5, rb * 0.32) / 2 + 2), sz = h * 2 * BLOS_S;
       c = document.createElement("canvas"); c.width = c.height = sz; c.h = h;
       const cg = c.getContext("2d"); cg.scale(BLOS_S, BLOS_S); blossom(cg, h, h, rb, col);
@@ -522,6 +525,12 @@ window.SCENE = (() => {
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const wcol = (c, vi) => (Array.isArray(c) ? c[vi % c.length] : c);
   const WS = { x1: 0, y1: 0, u1: 0, x2: 0, y2: 0, u2: 0 };
+  // (tune-up) a wall stretch's point P(t, hw): t along the stretch, hw world units up its face. It answers in one of 64
+  // little arrays used in turn (a world's tex keeps a handful of points at once, never 64), so drawing a cake, ice or
+  // rock face makes no new arrays each frame; before, every point was a new array: the dessert's and snow's garbage
+  const WSP = []; for (let k = 0; k < 64; k++) WSP.push([0, 0]);
+  let wspI = 0;
+  function wsPoint(t, hw) { const a = WSP[wspI = (wspI + 1) & 63]; a[0] = WS.x1 + (WS.x2 - WS.x1) * t; a[1] = WS.y1 + (WS.y2 - WS.y1) * t - hw * (WS.u1 + (WS.u2 - WS.u1) * t); return a; }
   const KIT = {
     fade(sp) {
       const R = window.__racer, me = R && R.player && R.player(); if (!me || sp.seg == null) return 1;
@@ -689,7 +698,7 @@ window.SCENE = (() => {
     wallStrip(g, st, sp, x1, y1, u1, x2, y2, u2, side, face, top, dark, O) {
       WS.x1 = x1; WS.y1 = y1; WS.u1 = u1; WS.x2 = x2; WS.y2 = y2; WS.u2 = u2;
       const H = st.h, q = sp._nx || sp, h1 = H * u1 * (st.hf ? st.hf(sp) : 1), h2 = H * u2 * (st.hf ? st.hf(q) : 1), lw = Math.max(0.8, 5 * u1), d1 = st.d * u1 * side, d2 = st.d * u2 * side;
-      const P = (t, hw) => [lerp(x1, x2, t), lerp(y1, y2, t) - hw * lerp(u1, u2, t)];
+      const P = wsPoint;   // (WS holds this stretch's ends, set just above)
       // the top, seen from above: set back from the road's edge
       g.beginPath(); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.lineTo(x2 + d2, y2 - h2); g.lineTo(x1 + d1, y1 - h1); g.closePath(); g.fillStyle = top; g.fill();
       if (st.crown) st.crown(g, st, sp, P, x1, y1, u1, x2, y2, u2, side, h1, h2, d1, d2, O, lw);

@@ -933,8 +933,14 @@ window.DESSERT = (() => {
   // (the patches are gathered by colour and filled once per colour per piece: far cheaper than a fill each)
   const BATCH = new Map();
   const BKEYS = [], BLISTS = [];   // (the same batches in the same order, walked without making entry pairs each frame: the heat pass)
-  function qpoly(x1, y1, x2, y2, x3, y3, x4, y4, col) { let L = BATCH.get(col); if (!L) { BATCH.set(col, (L = [])); BKEYS.push(col); BLISTS.push(L); } L.push(x1, y1, x2, y2, x3, y3, x4, y4); }
-  function flush(g) { for (let b = 0; b < BKEYS.length; b++) { const col = BKEYS[b], L = BLISTS[b]; if (!L.length) continue; g.fillStyle = col; g.beginPath(); for (let k = 0; k < L.length; k += 8) { g.moveTo(L[k], L[k + 1]); g.lineTo(L[k + 2], L[k + 3]); g.lineTo(L[k + 4], L[k + 5]); g.lineTo(L[k + 6], L[k + 7]); g.closePath(); } g.fill(); L.length = 0; } }
+  // (tune-up) each batch is a growing Float64Array with a count, kept from frame to frame: an emptied plain array lets
+  // its storage go and grows it again (and boxes its numbers), which made the dessert's ground the most garbage per frame
+  function qpoly(x1, y1, x2, y2, x3, y3, x4, y4, col) {
+    let L = BATCH.get(col); if (!L) { BATCH.set(col, (L = { a: new Float64Array(256), n: 0 })); BKEYS.push(col); BLISTS.push(L); }
+    if (L.n + 8 > L.a.length) { const b = new Float64Array(L.a.length * 2); b.set(L.a); L.a = b; }
+    const a = L.a, n = L.n; a[n] = x1; a[n + 1] = y1; a[n + 2] = x2; a[n + 3] = y2; a[n + 4] = x3; a[n + 5] = y3; a[n + 6] = x4; a[n + 7] = y4; L.n = n + 8;
+  }
+  function flush(g) { for (let b = 0; b < BKEYS.length; b++) { const col = BKEYS[b], L = BLISTS[b], a = L.a, n = L.n; if (!n) continue; g.fillStyle = col; g.beginPath(); for (let k = 0; k < n; k += 8) { g.moveTo(a[k], a[k + 1]); g.lineTo(a[k + 2], a[k + 3]); g.lineTo(a[k + 4], a[k + 5]); g.lineTo(a[k + 6], a[k + 7]); g.closePath(); } g.fill(); L.n = 0; } }
   function quad(g, x1, y1, w1, x2, y2, w2, pa, pb, ua, ub, col) {
     const ya = lerp(y1, y2, pa), yb = lerp(y1, y2, pb), xa = lerp(x1, x2, pa), xb = lerp(x1, x2, pb), wa = lerp(w1, w2, pa), wb = lerp(w1, w2, pb);
     qpoly(xa + ua * wa, ya, xa + ub * wa, ya, xb + ub * wb, yb, xb + ua * wb, yb, col);
@@ -953,7 +959,7 @@ window.DESSERT = (() => {
     const dy = y1 - y2; if (dy < 0.9) return;
     const i = s.i, row = Math.floor(i / 3), ri = i % 3;
     const uL = (x1 + 20) / Math.max(1, w1), uR = (W - x1 + 20) / Math.max(1, w1);
-    for (const sd of [-1, 1]) {
+    for (let sd = -1; sd <= 1; sd += 2) {
       const rv = sd > 0 ? s.rivR : s.rivL, uMax = Math.min(sd < 0 ? uL : uR, 8, rv ? rv[0] - 0.2 : 99);
       let u = 1.22 + hsh(row * 3.7 + sd) * 0.4, k = 0;
       while (u < uMax && k < 9) {
