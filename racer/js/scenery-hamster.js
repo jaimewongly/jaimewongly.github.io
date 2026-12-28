@@ -283,20 +283,115 @@ window.HIDEAWAY = (() => {
       return body.slice(0, sh) + `<g transform="translate(0 ${bob})">` + body.slice(sh, body.lastIndexOf("</svg>")) + "</g>" + fr + "</svg>";
     };
     const SW = 620, SH = 460, L = { side: [], gold: [], back: [], homes: [], nap: null, bowl: null };
-    for (const [list, k] of [[L.side, 1], [L.gold, 7]]) for (let f = 0; f < 4; f++) list.push(await svgImg(trot(HA.hamster(200, false, k, true), f), SW, SH));
-    // napping in the bedding: the eyes closed into little curved lines, curled down a touch
-    const nap = HA.hamster(200, false, 4, true).replace(/<g class="ey">.*?<\/g>/, '<path d="M43.6 21.2q2.4 2 4.8 0" fill="none" stroke="#7a4e32" stroke-width="1.2" stroke-linecap="round"/>');
+    // THE DETAILED HAMSTERS (Jaime 2026-12-28): the Hamster Visit's own close-up drawing (../arcade/js/hamster-closeup.js:
+    // tufted coat, two-tone fur, pink inner ears, house eyes with a twinkle, two long whiskers a side, paws with toes,
+    // each one's own extra), read from that file like the game's art; the small game drawing only if it can't load.
+    let HC = null;
+    try {
+      const r = await fetch("../arcade/js/hamster-closeup.js"); if (!r.ok) throw new Error("no close-up");
+      const win = { ART: HA }; new Function("window", await r.text())(win); HC = win.HAMSTER_CLOSEUP;
+    } catch (e) { HC = null; }
+    const pose = (k, st) => (HC ? HC.draw(k, Object.assign({ still: true }, st || {}), 420) : HA.hamster(200, false, k, true));
+    // the close-up's trot: its two paws (back, front) step in turn, lifted and moved, by distance; never both up
+    const STEP2 = [[0, 0, 0, 0], [-1.6, 0, 3.4, -2.4], [0, 0, 0, 0], [3.4, -2.4, -1.6, 0]];
+    const trot2 = (svg, f) => {
+      const [bdx, bdy, fdx, fdy] = STEP2[f];
+      return svg.replace('translate(15 38.3)', `translate(${15 + bdx} ${38.3 + bdy})`).replace('translate(45 38.3)', `translate(${45 + fdx} ${38.3 + fdy})`);
+    };
+    const walk = (k, f) => (HC ? trot2(pose(k), f) : trot(pose(k), f));
+    // the crossover trotter: Blossom (orange-and-white, her flower); the wheel runner: the orange one with his bow
+    for (const [list, k] of [[L.side, 1], [L.gold, 7]]) for (let f = 0; f < 4; f++) list.push(await svgImg(walk(k, f), SW, SH));
+    // the Nest Room sleeper (the grey fluffy one, his sprout): asleep, eyes shut in a soft downward curve
+    const nap = pose(4).replace(/<g class="ey">.*?<\/g>/, '<g class="ey"><path d="M43.4 20.6Q46 23.4 48.6 20.6" fill="none" stroke="#7a4e32" stroke-width="1.05" stroke-linecap="round"/></g>');
     L.nap = await svgImg(nap, SW, SH);
-    for (let k = 0; k < 5; k++) {
-      const vb = HOME_VB.join(" ");
-      L.homes.push(await svgImg(`<svg viewBox="${vb}">${HA.house(HA.HOUSES[k], true, 220, ["#f6b46a", "#fffdf8", "#bfb8c6", "#f4d6a6", "#bfb8c6"][k])}</svg>`, 560, Math.round(560 * HOME_VB[3] / HOME_VB[2])));
+    // the homes: a hamster peeking out of every door, now in the close-up's style (a front view of its face)
+    const HK = [0, 1, 2, 3, 5];
+    for (let n = 0; n < 5; n++) {
+      const vb = HOME_VB.join(" "), coat = HC && HC.COAT ? HC.COAT[(HA.CAST ? HA.CAST[HK[n]] : ["", "golden"])[1]] : null;
+      let hs = HA.house(HA.HOUSES[n], true, 220, ["#f6b46a", "#fffdf8", "#bfb8c6", "#f4d6a6", "#bfb8c6"][n]);
+      if (coat) hs = hs.replace(/<g class="hm">[\s\S]*?<\/g>/, peekFace(coat, HA.CAST[HK[n]], n));
+      L.homes.push(await svgImg(`<svg viewBox="${vb}">${hs}</svg>`, 560, Math.round(560 * HOME_VB[3] / HOME_VB[2])));
     }
     L.bowl = await svgImg(`<svg viewBox="${BOWL_VB.join(" ")}">${HA.bowl(240)}</svg>`, 560, 400);
-    for (let f = 0; f < 4; f++) L.back.push(backView(f));
+    // Side by Side: Sprout, seen from behind, in the close-up's style (a new view)
+    for (let f = 0; f < 4; f++) L.back.push(HC ? await svgImg(backSvg(HC.COAT.golden, f), 300, 367) : backView(f));
     if (!(L.side.every(Boolean) && L.gold.every(Boolean) && L.homes.every(Boolean))) return;
     for (const k of ["side", "gold", "back", "homes"]) IMG[k] = L[k].map((c) => (c ? A.mips(c) : null));
     IMG.nap = L.nap ? A.mips(L.nap) : null; IMG.bowl = L.bowl ? A.mips(L.bowl) : null;
     IMG.ready = IMG.side.every(Boolean) && IMG.homes.every(Boolean);
+  }
+  // ---------- the detailed hamsters' new views, in the Hamster Visit close-up's style ----------
+  const OUT_ = "#7a4e32", PAW_ = "#ffc7d2", PINKD = "#f59ab0", INEAR = "#ffb8c8", BLUSH_ = "#ffb0c0", NOSE_ = "#ff8fa6", RING_ = "#fffaf2", WHISK = "#8a5c3e";
+  const r2 = (x) => +x.toFixed(2);
+  // a round outline with soft fur tufts along it (the close-up's tufted edge), as a path
+  function tuftCircle(cx, cy, rx, ry, n, amp, a0, a1) {
+    let d = "", A0 = a0 == null ? 0 : a0, A1 = a1 == null ? Math.PI * 2 : a1;
+    for (let i = 0; i <= n; i++) {
+      const t = A0 + (A1 - A0) * i / n, tm = A0 + (A1 - A0) * (i - 0.5) / n, x = cx + Math.cos(t) * rx, y = cy + Math.sin(t) * ry;
+      if (!i) { d += `M${r2(x)} ${r2(y)}`; continue; }
+      const k = 1 + amp * (0.7 + 0.3 * Math.sin(i * 2.3));
+      d += `Q${r2(cx + Math.cos(tm) * rx * k)} ${r2(cy + Math.sin(tm) * ry * k)} ${r2(x)} ${r2(y)}`;
+    }
+    return d;
+  }
+  // the peeking face in a home's door (the house's own frame: door x 14.2..25.8, its floor y 32.5): ears with pink
+  // insides and a fur rim, a tufted head, the house eyes with a twinkle, a blush, a pink nose, ONE small mouth, two
+  // long whiskers each side from the muzzle, each hamster's own extra
+  function peekFace(c, cast, n) {
+    const sw = 0.22, cid = "hpd" + n;
+    const base = c.base, sh = c.shade, light = c.light, belly = c.belly || "#fffdf8", earC = c.ear || base, patch = c.patch;
+    const ear = (x) => `<circle cx="${x}" cy="23.7" r="1.95" fill="${earC}" stroke="${OUT_}" stroke-width="${sw}"/><circle cx="${x}" cy="23.85" r="1.1" fill="${INEAR}"/>` +
+      `<path d="M${r2(x - 1.05)} ${23.95}Q${r2(x - 0.9)} 22.8 ${r2(x + 0.2)} 22.75" fill="none" stroke="${RING_}" stroke-width=".18" stroke-linecap="round"/>`;
+    const head = tuftCircle(20, 28.9, 5.0, 4.4, 14, 0.06, Math.PI * 0.92, Math.PI * 2.08) + "L25 32.6L15 32.6Z";
+    const eye = (x) => `<ellipse cx="${x}" cy="27.5" rx=".78" ry="1.12" fill="${RING_}"/><ellipse cx="${x}" cy="27.5" rx=".55" ry=".9" fill="${OUT_}"/>` +
+      `<path d="M${r2(x - .48)} 27.85Q${x} 28.65 ${r2(x + .48)} 27.85Q${x} 28.2 ${r2(x - .48)} 27.85Z" fill="#a8744c"/><circle cx="${r2(x + .2)}" cy="27.05" r=".24" fill="${RING_}"/>`;
+    let x = "";
+    if (cast[2] === "sprout") x = `<path d="M21.4 24.7Q21.6 23.5 21.9 22.8" fill="none" stroke="${OUT_}" stroke-width=".2" stroke-linecap="round"/><path d="M21.9 22.9C20.7 21.9 19.4 22.2 19.2 23.1C20.2 23.7 21.3 23.6 21.9 22.9Z" fill="#9bd583" stroke="${OUT_}" stroke-width=".18"/><path d="M21.9 22.95C22.4 21.8 23.7 21.5 24.3 22.2C23.8 23.1 22.8 23.4 21.9 22.95Z" fill="#7cc46a" stroke="${OUT_}" stroke-width=".18"/>`;
+    else if (cast[2] === "flower") x = [0, 72, 144, 216, 288].map((a) => `<ellipse cx="${r2(23.9 + Math.cos(a * Math.PI / 180) * .62)}" cy="${r2(22.4 + Math.sin(a * Math.PI / 180) * .62)}" rx=".52" ry=".52" fill="#ffc9d4" stroke="${OUT_}" stroke-width=".14"/>`).join("") + `<circle cx="23.9" cy="22.4" r=".38" fill="#ffd23f"/>`;
+    else if (cast[2] === "glasses") x = `<circle cx="18.1" cy="27.5" r="1.45" fill="none" stroke="${OUT_}" stroke-width=".18"/><circle cx="21.9" cy="27.5" r="1.45" fill="none" stroke="${OUT_}" stroke-width=".18"/><path d="M19.55 27.4Q20 27.05 20.45 27.4" fill="none" stroke="${OUT_}" stroke-width=".18"/>`;
+    else if (cast[2] === "bow") x = `<path d="M23.2 23.4L21.9 22.5L22 24.3ZM23.2 23.4L24.6 22.4L24.5 24.3Z" fill="#ff9fb3" stroke="${OUT_}" stroke-width=".16" stroke-linejoin="round"/><circle cx="23.2" cy="23.4" r=".36" fill="#f27f98" stroke="${OUT_}" stroke-width=".14"/>`;
+    let s = `<defs><clipPath id="${cid}"><path d="M14.2 32.5v-6.4a5.8 5.8 0 0 1 11.6 0v6.4z"/></clipPath><clipPath id="${cid}h"><path d="${head}"/></clipPath></defs><g class="hm" clip-path="url(#${cid})">`;
+    s += ear(16.3) + ear(23.7);
+    s += `<path d="${head}" fill="${base}"/><g clip-path="url(#${cid}h)">`;
+    s += `<path d="M15 26.2Q17.5 24.4 20 24.3Q22.5 24.4 25 26.2Q22.5 25.4 20 25.4Q17.5 25.4 15 26.2Z" fill="${light}"/>`;   // light on the top of the head
+    if (patch && cast[1] === "patch") s += `<ellipse cx="21.9" cy="27.3" rx="1.9" ry="1.75" fill="${patch}"/>`;
+    else if (patch) s += `<path d="M14.6 24.2Q20 22.2 25.4 24.2L25.4 28.2Q23.2 26.2 20 26.6Q16.8 26.2 14.6 28.2Z" fill="${patch}"/>`;   // the coloured cap, white muzzle
+    s += `<path d="M16.3 32.6Q16.8 29.4 20 29.1Q23.2 29.4 23.7 32.6Z" fill="${belly}"/>`;   // the pale muzzle and chest
+    s += `<path d="M14.6 31.2Q15.4 32.2 16.6 32.6L14.6 32.6ZM25.4 31.2Q24.6 32.2 23.4 32.6L25.4 32.6Z" fill="${sh}"/>`;
+    s += `</g><path d="${head}" fill="none" stroke="${OUT_}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    s += eye(18.1) + eye(21.9);
+    s += `<ellipse cx="16.7" cy="29.6" rx="1.05" ry=".62" fill="${BLUSH_}"/><ellipse cx="23.3" cy="29.6" rx="1.05" ry=".62" fill="${BLUSH_}"/>`;
+    // two long whiskers each side, from the side of the muzzle sweeping out over the cheek
+    s += `<path d="M18.9 29.75C17.8 29.5 16.6 29.3 15.2 29.35M18.9 30.15C17.8 30.45 16.7 30.85 15.5 31.35M21.1 29.75C22.2 29.5 23.4 29.3 24.8 29.35M21.1 30.15C22.2 30.45 23.3 30.85 24.5 31.35" fill="none" stroke="${WHISK}" stroke-width=".2" stroke-linecap="round"/>`;
+    s += `<path d="M19.35 29.05C19.4 28.6 20.6 28.6 20.65 29.05C20.7 29.5 20.2 29.85 20 29.87C19.8 29.85 19.3 29.5 19.35 29.05Z" fill="${NOSE_}" stroke="${OUT_}" stroke-width=".18"/>`;
+    s += `<path d="M20 29.87V30.2M19.45 30.25Q19.72 30.6 20 30.2Q20.28 30.6 20.55 30.25" fill="none" stroke="${OUT_}" stroke-width=".14" stroke-linecap="round"/>`;   // ONE small mouth
+    // its two front paws on the door sill, toes forward
+    for (const px of [17.6, 22.4]) s += `<ellipse cx="${px}" cy="32.35" rx=".95" ry=".55" fill="${PAW_}" stroke="${OUT_}" stroke-width=".16"/><path d="M${r2(px - .35)} 32.05v.35M${px} 32v.38M${r2(px + .35)} 32.05v.35" stroke="${OUT_}" stroke-width=".16" stroke-linecap="round"/>`;
+    return s + x + `</g>`;
+  }
+  // Sprout from behind (Side by Side), in the close-up's style: a tufted coat in two tones (light along the top of the
+  // back, the shade low on the bum), ears with pink insides seen from the back (fur backs, a pink edge), his sprout,
+  // a pale tail tuft low and centred, two hind paws with pink soles and toes, stepping in turn (frames 1 and 3)
+  function backSvg(c, f) {
+    const sw = 0.44, up = f === 1 ? 0 : f === 3 ? 1 : -1, bob = f === 1 || f === 3 ? -0.5 : 0;
+    const body = tuftCircle(15, 26, 15, 17.2, 26, 0.035, Math.PI * 0.93, Math.PI * 2.07) + "Q30 38.8 25 38.8L5 38.8Q0 38.8 0.1 32Z";
+    let s = `<svg viewBox="-3 -1 36 44"><defs><clipPath id="hbk${f}"><path d="${body}"/></clipPath></defs><ellipse cx="15" cy="40.4" rx="12.5" ry="1.4" fill="rgba(0,0,0,.08)"/><g transform="translate(0 ${bob})">`;
+    for (const ex of [6.2, 23.8]) s += `<circle cx="${ex}" cy="11.2" r="3.1" fill="${c.ear}" stroke="${OUT_}" stroke-width="${sw}"/><path d="M${r2(ex - 2.2)} 10.1Q${ex} 7.6 ${r2(ex + 2.2)} 10.1" fill="none" stroke="${INEAR}" stroke-width=".9" stroke-linecap="round"/>`;
+    s += `<path d="${body}" fill="${c.base}"/><g clip-path="url(#hbk${f})">`;
+    s += `<path d="M3 17Q15 7.5 27 17Q21 13.4 15 13.2Q9 13.4 3 17Z" fill="${c.light}"/>`;
+    s += `<path d="M-1 30Q15 37 31 30V40H-1Z" fill="${c.shade}"/>`;
+    if (c.belly) s += `<path d="M2 36.5Q15 33.4 28 36.5V40H2Z" fill="${c.bellyS || c.belly}"/>`;
+    for (const [x, y, r] of [[8, 18, -30], [11.5, 15, -15], [18.5, 15, 15], [22, 18, 30], [6, 24, -40], [24, 24, 40], [10, 22, -20], [20, 22, 20]])
+      s += `<path d="M${x} ${y}c-.6 .6-.9 1.5-.9 2.5" transform="rotate(${r} ${x} ${y})" fill="none" stroke="${c.shade}" stroke-width=".4" stroke-linecap="round"/>`;
+    s += `</g><path d="${body}" fill="none" stroke="${OUT_}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    s += `<path d="M19 9.2Q19.2 7 19.9 5.2" fill="none" stroke="${OUT_}" stroke-width=".36" stroke-linecap="round"/>` +
+      `<path d="M19.9 5.4C16.9 2.9 13.4 3.7 12.9 6.1C15.4 7.5 18.3 7.3 19.9 5.4Z" fill="#9bd583" stroke="${OUT_}" stroke-width=".32"/><path d="M19.9 5.5C21.1 2.5 24.5 1.7 26.1 3.5C24.7 5.9 22.1 6.7 19.9 5.5Z" fill="#7cc46a" stroke="${OUT_}" stroke-width=".32"/>`;
+    s += `<path d="M13 35.2Q15 33.3 17 35.2Q15 36.9 13 35.2Z" fill="#fffaf2" stroke="${OUT_}" stroke-width=".26"/>`;   // the tail: a small pale tuft
+    s += `</g>`;
+    const foot = (x, lift, a) => `<g transform="translate(${x} ${38.6 - lift}) rotate(${a})"><ellipse cx="0" cy="0" rx="3" ry="1.85" fill="${PAW_}" stroke="${OUT_}" stroke-width=".32"/>` +
+      `<ellipse cx="0" cy=".35" rx="1.3" ry=".8" fill="${PINKD}"/>` + [-1.6, 0, 1.6].map((t) => `<circle cx="${t}" cy="-1" r=".42" fill="${PINKD}"/>`).join("") + `</g>`;
+    s += foot(8.4, up === 0 ? 2.6 : 0, up === 0 ? -14 : 0) + foot(21.6, up === 1 ? 2.6 : 0, up === 1 ? 14 : 0);
+    return s + `</svg>`;
   }
   // the back view: the golden smooth hamster (Hamster Tubes' first cast member: the sprout), running away from you. The
   // same coat, ears with fur backs, the sprout on top, the tiny tail, the two hind paws with pink soles (one kicking up)
@@ -635,7 +730,7 @@ window.HIDEAWAY = (() => {
       const pc = segF - i, s2 = TR.segs[mod(i + 1, N)], u = u1(s) + (u1(s2) - u1(s)) * pc;
       const x = s.p1.screen.x + (s2.p1.screen.x - s.p1.screen.x) * pc + SIDE_X * RW * u, y = s.p1.screen.y + (s2.p1.screen.y - s.p1.screen.y) * pc;
       const fr = Math.floor(sideStepD / 3) % 4;
-      img(g2, IMG.back[fr], x, y + (R - H0) * u * 0.55, 2700 * u, 0.985);
+      img(g2, IMG.back[fr], x, y + (R - H0) * u * 0.55, 2700 * u, 0.94);
     }
   }
   function ringAt(g, x, y, r, T, th) {   // a coupler ring: a band of the tube's ring colour between two circles
