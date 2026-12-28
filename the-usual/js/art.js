@@ -237,12 +237,12 @@ window.ART = (() => {
         [0, 60, 120].map((a) => { const r = a * Math.PI / 180, x = 6.2 * Math.cos(r), y = 4.2 * Math.sin(r); return `<path d="M${(-x).toFixed(2)},${(-y).toFixed(2)} L${x.toFixed(2)},${y.toFixed(2)}" stroke="#ebc452" stroke-width="1.2"/>`; }).join("") + `</g>` +
       // honey, mint and milk are extras for fun (2026-12-27): drawn big, with the house outline, so they read on a phone.
       // Milk: a cream swirl on the tea. Mint: a sprig of two leaves standing up out of the cup. Honey: a wooden dipper
-      // leaning on the rim, dripping down the side.
+      // lying low across the rim (clear of Rosie's face when the cup sits big), dripping down the side.
       `<g class="tp tp-mint"${t.mint ? "" : ' display="none"'} transform="translate(-15 ${rimY - 0.5})"><path d="M0,1 V-12" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="M0,1 V-12" stroke="#5f9a58" stroke-width="2.2" stroke-linecap="round"/>` +
         `<path d="M0,-6 C-4,-15 -15,-15 -18,-10 C-13,-4 -4,-3 0,-6 Z" fill="#6fb26a" ${S(1.6)}/><path d="M-2,-7 L-14,-10.4" stroke="${O}" stroke-width="1" opacity=".55" stroke-linecap="round"/>` +
         `<path d="M0,-11 C4,-20 15,-20 18,-15 C13,-9 4,-8 0,-11 Z" fill="#7cc46a" ${S(1.6)}/><path d="M2,-12 L14,-15.4" stroke="${O}" stroke-width="1" opacity=".55" stroke-linecap="round"/></g>` +
-      `<g class="tp tp-honey"${t.honey ? "" : ' display="none"'}>` + tube(`M15,${rimY - 1} L32,${rimY - 20}`, "#c99468", 2.6, 6) +
-        `<g transform="translate(15 ${rimY - 1}) rotate(-48)"><rect x="-7.5" y="-5" width="15" height="10" rx="4.5" fill="#f2b632" ${S(1.8)}/><path d="M-3,-5 V5 M2,-5 V5" stroke="#d99a1e" stroke-width="1.6"/></g>` +
+      `<g class="tp tp-honey"${t.honey ? "" : ' display="none"'}>` + tube(`M15,${rimY - 1} L35,${rimY - 9}`, "#c99468", 2.6, 6) +
+        `<g transform="translate(15 ${rimY - 1}) rotate(-22)"><rect x="-7.5" y="-5" width="15" height="10" rx="4.5" fill="#f2b632" ${S(1.8)}/><path d="M-3,-5 V5 M2,-5 V5" stroke="#d99a1e" stroke-width="1.6"/></g>` +
         `<path d="M21,${rimY + ry * 0.4} c0.6,5 -2.6,8 0,11 c2.8,-3 0,-6 0,-11 Z" fill="#f2b632" ${S(1.4)}/></g></g>`;
     // the sugar cubes on the saucer (bigger, so they show at phone size); o.count adds a gold badge with how many
     s += [[27, -6.4], [38.4, -6.4], [32.7, -17]].map(([x, y], i) => `<g class="tp tp-sugar sg${i}"${(t.sugar || 0) > i ? "" : ' display="none"'}><rect x="${x - 5.2}" y="${y - 5.2}" width="10.4" height="10.4" rx="1.6" fill="#fffaf3" ${S(1.5)}/><path d="M${x - 3},${y - 2.6} h4.2" stroke="#e2d3b6" stroke-width="1.4" stroke-linecap="round"/></g>`).join("");

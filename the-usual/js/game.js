@@ -1,7 +1,7 @@
 /* The tea counter: screens, saving and the game loop. The rules and the shelf maker are in shop.js, the drawings in
    art.js, the sounds in sound.js, the friends (from the Dress-Up Closet) in friends.js, and the game's name in name.js.
    One order is four choices, read off the friend's photo: TEA (the tin on the shelf) -> TEACUP (their cup on the
-   dresser) -> TOPPINGS (lemon, honey, mint, milk, sugar cubes) -> TREAT (their chocolate on the spinning stand).
+   dresser) -> TOPPINGS (lemon and sugar cubes; honey, mint and milk are extras for fun) -> TREAT (their chocolate on the spinning stand).
    Between the teacup and the toppings Rosie scoops, pours and steeps by herself (a tap on the shop hurries it).
    Nothing is timed and nothing can be lost: a wrong pick just goes back. */
 (() => {
@@ -59,7 +59,7 @@
   $("shopBtn").innerHTML = ART.door();
   $("dragon").innerHTML = ART.dragon(); $("rug").innerHTML = ART.rug(); $("dresserBg").innerHTML = ART.dresser();
   $("turnL").innerHTML = ART.turn(-1); $("turnR").innerHTML = ART.turn(1);
-  $("dishes").innerHTML = ART.TOPS.map((n) => `<button class="dish" data-top="${n}" aria-label="${n === "sugar" ? "A sugar cube" : n === "milk" ? "Milk" : n === "honey" ? "Honey" : n === "mint" ? "A mint leaf" : "A slice of lemon"}">${ART.dish(n)}</button>`).join("") + `<i class="ledge"></i>`;
+  $("dishes").innerHTML = ART.TOPS.map((n) => `<button class="dish" data-top="${n}"${["honey", "mint", "milk"].includes(n) ? ' aria-pressed="false"' : ""} aria-label="${n === "sugar" ? "A sugar cube" : n === "milk" ? "Milk" : n === "honey" ? "Honey" : n === "mint" ? "A mint leaf" : "A slice of lemon"}">${ART.dish(n)}</button>`).join("") + `<i class="ledge"></i>`;
   $("bookIc").innerHTML = ART.book();
   $("dayIc").innerHTML = ART.kettle();
   $("how").innerHTML = `<div class="h-step a1">${ART.tin(REG.lion.tin)}<span>tea</span></div><i class="h-arrow"></i><div class="h-step">${ART.chinaSvg(REG.lion.china, { ry: 6 })}<span>teacup</span></div><i class="h-arrow"></i><div class="h-step">${ART.dish("lemon")}<span>toppings</span></div><i class="h-arrow"></i><div class="h-step">${TRUF.svg(REG.lion.treat, { size: 54, face: true })}<span>treat</span></div>`;
@@ -317,6 +317,7 @@
     tray.classList.toggle("two", !!two);
     $("spot0").innerHTML = ""; $("spot1").innerHTML = ""; $("trayFx").innerHTML = ""; $("fly").innerHTML = "";
     $("cup0").innerHTML = ""; $("cup0").className = "cupslot c0"; sugarShown = 0;
+    document.querySelectorAll(".dish[aria-pressed]").forEach((d) => d.setAttribute("aria-pressed", "false"));
     ring.classList.remove("on", "done"); kettle.classList.remove("tip", "sing"); $("rosie").classList.remove("pour");
     document.querySelectorAll("#floor .served-cup, #floor .pop-ic").forEach((e) => e.remove());
     if (!ord) { renderRack(SHOP_CUPS, -1); st.items.forEach((it) => { it.gone = false; it.g.style.visibility = ""; }); }
@@ -492,8 +493,8 @@
   function extra(name, b) {
     const slot = $("cup0");
     SND.tin(); again(b, "dip");
-    if (made[name]) { made[name] = 0; drawMade(); again(slot, "pop"); return; }
-    made[name] = 1;
+    if (made[name]) { made[name] = 0; b.setAttribute("aria-pressed", "false"); drawMade(); again(slot, "pop"); return; }
+    made[name] = 1; b.setAttribute("aria-pressed", "true");
     const tok = token;
     fly(ART.topBit(name), pt(b, 0.5, 0.45), pt(slot, 0.5, 0.3), { cls: "topf", hop: 40, dur: 360 }).then(() => {
       if (tok !== token || !ord || !made[name]) return;
@@ -534,7 +535,7 @@
     if (!ok) return;
     ord.done.tops = true; renderPhoto();
     // a friend who takes no lemon or sugar has nothing to wait for: straight on to the treat (the extras still work)
-    if (!ord.tops.lemon && !ord.tops.sugar) say("No lemon or sugar for me. A chocolate, please!", 1800);
+    if (!ord.tops.lemon && !ord.tops.sugar) say("No lemon or sugar for me. Honey, mint or milk if you like!", 2200);
     else { say("Mmm, just how I like it!", 1500); again(pal, "yes"); SND.right(0); }
     phase = "treat"; setSteps("treat");
   }

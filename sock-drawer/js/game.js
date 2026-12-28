@@ -126,7 +126,7 @@
     const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), mx = Math.max(...v);
     return "#" + v.map((x) => Math.round(x - (mx - x) * t - 3).toString(16).padStart(2, "0")).join("");
   }
-  const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!", "Tip: both socks of a pair go in the same drawer."][Math.floor(Math.random() * 3)];
+  const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!", "Tip: both socks of a pair go in the same drawer."][Math.floor(Math.random() * 4)];
   function persist() {
     if (!cur) return;
     save.slots[cur.slot] = { r: cur.packed.r, st: cur.st.join(""), ms: cur.ms + (tStart ? Date.now() - tStart : 0), hints: cur.hints, won: cur.won, packed: cur.packed, kind: cur.kind, label: cur.label, n: cur.n, tier: cur.tier };
