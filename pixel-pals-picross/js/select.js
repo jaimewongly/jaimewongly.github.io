@@ -48,6 +48,9 @@ class SelectScene extends Phaser.Scene {
     const SETS = [
       { id: 'cozy', title: 'Cozy Friends', color: THEME.mintDark },
       { id: 'circus', title: 'Circus Day', color: THEME.accent },
+      { id: 'pocket', title: 'Pocket Pictures', color: THEME.mintDark },
+      { id: 'treats', title: 'Garden Picnic', color: THEME.accent },
+      { id: 'trail', title: 'Trail Days', color: THEME.cardEdge },
     ];
     SETS.forEach((set) => {
       const list = PUZZLES.map((p, i) => ({ p, i })).filter(({ p }) => (p.set || 'cozy') === set.id);
