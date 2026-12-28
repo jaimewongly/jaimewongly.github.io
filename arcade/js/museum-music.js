@@ -8,8 +8,9 @@
  * before anything repeats exactly. It loops with no seam.
  *
  * Each room colours it a little: the hall has the vibraphone; the aquarium a glassy vibraphone with a slower
- * shimmer and more echo; the café the electric piano takes the tune; the bug zoo a wooden marimba. The Jazz Lounge
- * has its own house band instead (Lounge, below): four tunes to pick from and a solo for each player.
+ * shimmer and more echo; the café the electric piano takes the tune; the bug zoo a wooden marimba; the Dinosaur Hall
+ * keeps the hall's vibraphone and adds a skull snapping its jaw in time (the Hoodoo Digs win's clack, DINO_LAYER below).
+ * The Jazz Lounge has its own house band instead (Lounge, below): four tunes to pick from and a solo for each player.
  *
  * One switch, the museum's sound (localStorage "cozy.museum.sound", "0" = off), turns the music and the museum's
  * little sounds off together. Buzzes have their own switch in the app and are not touched here.
@@ -92,11 +93,22 @@
   }
 
   // ---------- the room colours ----------
+  // The Dinosaur Hall's layer: a skull snapping its jaw, the very clack of the Hoodoo Digs win (hoodoo-digs/js/sound.js
+  // clack: a hollow wooden tock gliding down, a low one then a high one, with a dusty tick on top).
+  //   "A": clack-clack (low, high) on beat 4 and its off-beat, every bar (about every 3.3 s): Jaime's pick
+  //   "B": a little chatter, four quick clacks on beat 4, at the end of every 8 bars (about every 27 s)
+  const DINO_LAYER = "A";
+  const CLACK = 3.5;   // the clack's loudness in the band: measured, a clack is about -47 at its loudest 100 ms, a little under the vibraphone tune (-44)
+  const CLACKS = {
+    A: () => [[3, 0, 0], [3, SWING, 1]],   // [beat, how far into it, high?]: every bar, "la la la la, clack-clack" (Jaime's pick)
+    B: (bar) => bar % 8 === 7 ? [[3, 0, 0], [3, 0.25, 1], [3, 0.5, 0], [3, 0.75, 1]] : [],
+  };
   const ROOM = {
     hall: { lead: "vibes", echo: 0.16, cut: 5200, trem: 4.6 },
     aquarium: { lead: "glass", echo: 0.24, cut: 4200, trem: 2.8 },
     cafe: { lead: "ep", echo: 0.12, cut: 5600, trem: 4.6 },
     bugzoo: { lead: "marimba", echo: 0.13, cut: 5200, trem: 4.6 },
+    dinohall: { lead: "vibes", echo: 0.16, cut: 5200, trem: 4.6, clack: true },
   };
 
   // ---------- the band: everything it plays goes into `out` ----------
@@ -144,11 +156,22 @@
       env(k, t, 0.02, 0.003, 0.25); k.connect(vib.bus); osc("sine", f * 4, t, t + 0.3, k);
       if (kind === "glass") { const s = ctx.createGain(); env(s, t, 0.014, 0.02, ring * 0.8); s.connect(vib.bus); osc("sine", f * 2, t, t + ring, s); }
     }
-    function brushHit(t, vol, len, tap) {
+    function brushHit(t, vol, len, tap, bp, to) {
       if (!noise) { const n = ctx.sampleRate; noise = ctx.createBuffer(1, n, n); const d = noise.getChannelData(0); let s = 1; for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } }
       const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = noise; src.loopStart = 0; src.loop = true;
-      env(g, t, vol, tap ? 0.003 : 0.07, len); src.connect(g).connect(brush); src.start(t, (t * 0.37) % 0.9); src.stop(t + len + 0.05);
+      if (bp) { bp.type = "bandpass"; bp.frequency.value = 2200; bp.Q.value = 1; bp.connect(to); }
+      env(g, t, vol, tap ? (bp ? 0.004 : 0.003) : 0.07, len); src.connect(g).connect(bp || brush); src.start(t, (t * 0.37) % 0.9); src.stop(t + len + 0.05);
     }
+    // the skull's jaw: the Sound Lab recipe of the dig's clack, played here on the band's own clock
+    function clack(t, hi, layer) {
+      const f = hi ? 980 : 820, to = hi ? 760 : 640, dur = 0.045, v = 0.09 * CLACK, o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + dur * 0.8);
+      lp.type = "lowpass"; lp.frequency.value = 2600; lp.Q.value = 0.5;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(lp).connect(g).connect(layer); o.start(t); o.stop(t + dur + 0.05);
+      brushHit(t, 0.03 * CLACK, 0.025, true, ctx.createBiquadFilter(), layer);   // the dusty tick (band-passed at 2200)
+    }
+    const clackBus = gainNode(1); clackBus.connect(mix);
 
     const at = (barT, e) => barT + Math.floor(e / 2) * BEAT + (e % 2 ? BEAT * SWING : 0);
     // play one beat (beat 0 .. CYCLE-1), starting at time t
@@ -166,6 +189,7 @@
       brushHit(t, 0.03 * hush, BEAT * 0.9, false);
       if (b % 2) brushHit(t, 0.035 * hush, 0.06, true);
       if (b === 3 && !two) brushHit(at(barT, 7), 0.02, 0.05, true);
+      if (room.clack) (CLACKS[DINO_LAYER] || CLACKS.A)(bar).forEach(([q, f, hi]) => { if (q === b) clack(t + f * BEAT, hi, clackBus); });
     }
     function setRoom(id, t) {
       const r = ROOM[id] || ROOM.hall; if (r === room) return; room = r;
@@ -590,9 +614,9 @@
     },
     playing: () => !!timer,
     // for the sample: renders `secs` of the band into an OfflineAudioContext, through the same house chain
-    render(offline, secs, id) {
+    render(offline, secs, id, from = 0) {
       const g = chain(offline); g.gain.value = LEVEL; const b = Band(offline, g, id || "hall");
-      for (let k = 0, t = 0.05; t < secs; k++, t += BEAT) b.beat(k % CYCLE, t);
+      for (let k = from, t = 0.05; t < secs; k++, t += BEAT) b.beat(k % CYCLE, t);
       return offline.startRendering();
     },
     // for the sample: `secs` of the lounge band through the house chain; plan: [[time, "tune", i] or [time, "solo", who]]
