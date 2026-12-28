@@ -14,6 +14,11 @@ no daily. Every puzzle is built backward from its answer and checked by a solver
 every lantern. Every finished window keeps its own design (colours, glass shapes, frame paint, transom motif) in the
 **Window gallery**.
 
+**The look (jewel glass, 2026-12-28):** bold, saturated ruby, amber, sapphire, amethyst, tangerine and emerald glass,
+all flat fills with no gradients or glow. While you play the unlit glass is deep slate with dark lead, so the beams
+and panes pop. A finished window turns jewel-bright, with heavy dark lead wherever two colours meet. Windows saved
+before the rework are upgraded to the matching jewel colours when the game loads (`Glass.upgrade`).
+
 ## Files
 
 - `js/glass.js` the engine: light simulation, the solver, the generator and the finished-window design (no drawing)
@@ -21,6 +26,8 @@ every lantern. Every finished window keeps its own design (colours, glass shapes
 - `js/app.js` the board, taps, timer, saves (`stained-glass-v1`), hints, the win show and the gallery
 - `js/sound.js`, `js/winsound.js` sounds on Little Constellations' volume chain; the win's chimes follow the show
 - `js/worker.js` makes puzzles off the main thread
+- `tools/tile.html` the arcade cover (480 x 480, from `tools/tile-board.png`); `?buddy=<cast id>` swaps the friend.
+  Pudding (`snowball`) wears his glass-maker's spectacles and apron on it
 - `tools/check.html` proves puzzles by brute force: open `tools/check.html?n=200` (200 per difficulty)
 
 ## Test hooks

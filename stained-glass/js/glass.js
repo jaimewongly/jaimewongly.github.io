@@ -259,24 +259,50 @@
   // ---------- the finished window's design ----------
   // Every solve leaves its own window: the glass the light crossed takes the light's colour, and the rest of the
   // window gets a pattern, a palette, a frame paint and a transom motif, all picked from the puzzle's seed.
+  // jewel-tone palettes: deep, saturated glass, so the lit paths, panes and lanterns sing against them
   const PALETTES = [
-    { name: "Peach", tones: ["#ffd8c4", "#ffe9b8", "#f7c6cf"] },
-    { name: "Mint", tones: ["#cdeed9", "#d8eef7", "#f1f0c4"] },
-    { name: "Lilac", tones: ["#e3d6f5", "#f6d3e2", "#d6e4f7"] },
-    { name: "Honey", tones: ["#fde2a6", "#f8cfa0", "#fff0c8"] },
-    { name: "Meadow", tones: ["#d7ecb8", "#bfe3d0", "#f6e3b4"] },
-    { name: "Berry", tones: ["#f7c6d0", "#e6d1f2", "#ffe0e6"] },
-    { name: "Seaside", tones: ["#cde7f6", "#c9ece4", "#f3ead2"] },
-    { name: "Orchard", tones: ["#ffd9b0", "#e3efc0", "#f9c9b8"] },
+    { name: "Ruby", tones: ["#c8102e", "#ff9f0a", "#1a47a8"] },
+    { name: "Sapphire", tones: ["#1a47a8", "#c8102e", "#6a23b8"] },
+    { name: "Emerald", tones: ["#0b8a4a", "#ff9f0a", "#c8102e"] },
+    { name: "Amethyst", tones: ["#6a23b8", "#c8102e", "#1a47a8"] },
+    { name: "Amber", tones: ["#ff9f0a", "#6a23b8", "#c8102e"] },
+    { name: "Tangerine", tones: ["#ff6a13", "#0b8a4a", "#6a23b8"] },
+    { name: "Peacock", tones: ["#0c8f8c", "#1a47a8", "#c8102e"] },
+    { name: "Garnet", tones: ["#9e1240", "#6a23b8", "#ff9f0a"] },
   ];
   const MOTIFS = [
     { id: "vine", name: "Vines" }, { id: "tulips", name: "Tulips" }, { id: "waves", name: "Ripples" },
     { id: "diamonds", name: "Diamonds" }, { id: "berries", name: "Berries" }, { id: "leaves", name: "Leaves" },
   ];
-  const FRAMES = ["#fffdf8", "#d6ead0", "#cfe9e6", "#f9dfb0", "#f6d2c8", "#e2d6f0"];
+  const FRAMES = ["#fffdf8", "#f3c98b", "#9fd6ca", "#f4a9a0", "#bba8ea", "#acd492"];
   const PATTERNS = ["rings", "diamond", "mirror", "corners", "cross", "bands"];
-  const LIT = { 1: "#f6a898", 2: "#ffe08a", 4: "#a9d2f2", 5: "#c9aef0", 3: "#ffc184", 6: "#b5e39b", 7: "#d8b98f", 0: "#fff6d6", 8: "#fff6d6" };
-  const PANE = { 1: "#e8694f", 2: "#f6d36b", 4: "#8fc8ee", 5: "#b9a3e3", 3: "#f6a05c", 6: "#9bd583" };
+  // glass the light crossed: the bright, sunlit version of each colour
+  // (clear sunlight leaves gold glass behind it; the prism's own cell is bright sky glass)
+  const LIT = { 1: "#ff2e4f", 2: "#ffe03a", 4: "#3d8bff", 5: "#b05cff", 3: "#ff8a1f", 6: "#22d47c", 7: "#c08a55", 0: "#ffc21a", 8: "#ffc21a" };
+  const PANE = { 1: "#d81e3c", 2: "#ffb81c", 4: "#1f62e0", 5: "#8a2be2", 3: "#ff6a13", 6: "#10a35a" };
+  const PRISM_GLASS = "#5fb0ff";
+
+  // Windows saved before the jewel-tone rework (2026-12-28) stored the old pastel colours: upgrade them to the
+  // matching bold colour, so the gallery is all jewel glass. Old and new colours never overlap, so it is safe to rerun.
+  const OLD_TONES = [["#ffd8c4", "#ffe9b8", "#f7c6cf"], ["#cdeed9", "#d8eef7", "#f1f0c4"], ["#e3d6f5", "#f6d3e2", "#d6e4f7"],
+    ["#fde2a6", "#f8cfa0", "#fff0c8"], ["#d7ecb8", "#bfe3d0", "#f6e3b4"], ["#f7c6d0", "#e6d1f2", "#ffe0e6"],
+    ["#cde7f6", "#c9ece4", "#f3ead2"], ["#ffd9b0", "#e3efc0", "#f9c9b8"]];
+  const OLD_LIT = { 1: "#f6a898", 2: "#ffe08a", 4: "#a9d2f2", 5: "#c9aef0", 3: "#ffc184", 6: "#b5e39b", 7: "#d8b98f", 0: "#fff6d6" };
+  const OLD_PANE = { 1: "#e8694f", 2: "#f6d36b", 4: "#8fc8ee", 5: "#b9a3e3", 3: "#f6a05c", 6: "#9bd583" };
+  const OLD_FRAMES = ["#fffdf8", "#d6ead0", "#cfe9e6", "#f9dfb0", "#f6d2c8", "#e2d6f0"];
+  const CELL_MAP = { "#fffdf8": PRISM_GLASS };
+  OLD_TONES.forEach((t, i) => t.forEach((c, j) => { CELL_MAP[c] = PALETTES[i].tones[j]; }));
+  Object.keys(OLD_LIT).forEach((k) => { CELL_MAP[OLD_LIT[k]] = LIT[k]; });
+  Object.keys(OLD_PANE).forEach((k) => { CELL_MAP[OLD_PANE[k]] = PANE[k]; });
+  const FRAME_MAP = {}; OLD_FRAMES.forEach((c, i) => { FRAME_MAP[c] = FRAMES[i]; });
+  function upgrade(d) {
+    const m = (c) => (typeof c === "string" && CELL_MAP[c.toLowerCase()]) || c;
+    if (Array.isArray(d.colours)) d.colours = d.colours.map(m);
+    if (Array.isArray(d.tones)) d.tones = d.tones.map(m);
+    if (Array.isArray(d.gcol)) d.gcol = d.gcol.map((g) => (typeof g === "string" ? m(g) : g));
+    if (typeof d.frame === "string" && FRAME_MAP[d.frame.toLowerCase()]) d.frame = FRAME_MAP[d.frame.toLowerCase()];
+    return d;
+  }
 
   function design(p, states) {
     const R = rng((p.seed ^ 0x5bd1e995) >>> 0);
@@ -297,7 +323,7 @@
       let col, gl = 0, gc = 3;
       if (k === "G") col = PANE[colourOf(c)];
       else if (k === "L") { col = PANE[colourOf(c)]; gl = 2; gc = LIT[colourOf(c)]; }   // a lantern: a jewel roundel
-      else if (k === "P") col = "#fffdf8";
+      else if (k === "P") col = PRISM_GLASS;
       else if (r.passed.has(ci)) {
         col = LIT[r.passed.get(ci) & 7] || LIT[0];
       } else {
@@ -323,6 +349,6 @@
     return { w, h, colours, glyphs, gcol, motif: motif.id, frame, tones: pal.tones, name: `${pal.name} ${motif.name}`, suns: p.suns.map((s) => s.side + s.r) };
   }
 
-  const api = { RED, YEL, BLU, BROWN, NAMES, SIZES, DIFFS, PANE, LIT, simulate, solved, lanterns, countSolutions, generate, design, rng, kind, colourOf, popc };
+  const api = { upgrade, RED, YEL, BLU, BROWN, NAMES, SIZES, DIFFS, PANE, LIT, simulate, solved, lanterns, countSolutions, generate, design, rng, kind, colourOf, popc };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Glass = api;
 })(typeof self !== "undefined" ? self : this);

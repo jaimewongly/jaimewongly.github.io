@@ -126,7 +126,7 @@ button { cursor: pointer; }
 .gallery-grid button { border: 2px solid var(--ink); background: #fff4e3; border-radius: 14px; padding: 8px 6px 6px; box-shadow: 0 3px 0 var(--ledge); }
 .gallery-grid svg { width: 100%; height: auto; display: block; }
 .gallery-grid .gname { display: block; font-size: 0.78rem; font-weight: 500; line-height: 1.15; margin-top: 4px; }
-.gallery-empty { padding: 16px 4px; color: var(--muted); }
+.gallery-empty { grid-column: 1 / -1; padding: 16px 4px; color: var(--muted); }
 .gallery-view svg { width: min(100%, 240px); height: auto; display: block; margin: 6px auto; }
 .gallery-view .gname { font-weight: 600; font-size: 1.05rem; }
 
@@ -144,7 +144,8 @@ button { cursor: pointer; }
 }
 @media (max-width: 369px) {
   .seg button { font-size: 0.76rem; min-height: 34px; } .status { font-size: 0.85rem; } .timer { font-size: 1rem; } }
-/* short screens (small phones): the colour key lives in How to play, so the window gets the room */
+/* short screens (small phones, 320x568): the colour key lives in How to play, so the window and New window fit
+   (tried a smaller key on 2026-12-28: the board was already at its smallest and New window fell off the screen) */
 @media (max-height: 600px) and (max-width: 520px) { .key { display: none; } }
 @media (max-width: 359px) { .tool { font-size: 0.85rem; padding: 0 3px; } .key { gap: 8px; } .hint-toast { font-size: 0.8rem; } }
 
