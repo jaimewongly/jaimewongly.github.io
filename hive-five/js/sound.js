@@ -2,7 +2,7 @@
  * one master volume, then a gentle compressor and a safety limiter (the arcade's volume standard).
  * Every sound moment has a matching little buzz in the iPhone app (window.cozyHaptic), sent before any
  * "sound is off" return, so a muted game still buzzes; a word that isn't in the list never buzzes.
- *   SND.key()  SND.del()  SND.reveal(state, i)  SND.bad()  SND.pop(i, n)  SND.honey(i)  SND.win()  SND.lose()
+ *   SND.key()  SND.pick()  SND.del()  SND.reveal(state, i)  SND.bad()  SND.pop(i, n)  SND.honey(i)  SND.win()  SND.lose()
  *   SND.tap()  SND.set(on)  SND.stopWin() */
 window.SND = (function () {
   "use strict";
@@ -100,7 +100,7 @@ window.SND = (function () {
 
   // honey notes: a pentatonic run in F, so any run of pops or cells sounds sweet
   const RUN = [N.F5, N.G5, N.A5, N.C6, N.D6, N.F6, N.G6, N.A6, N.C7];
-  const LEVEL = { key: 3.2, del: 2.6, hit: 1.35, near: 1.7, miss: 2.2, bad: 2.6, pop: 1.05, honey: 1.25, lose: 2.0, tap: 6.5 };
+  const LEVEL = { key: 3.2, pick: 3.0, del: 2.6, hit: 1.35, near: 1.7, miss: 2.2, bad: 2.6, pop: 1.05, honey: 1.25, lose: 2.0, tap: 6.5 };
   const WIN_GAIN = 1.0;
 
   return {
@@ -109,6 +109,8 @@ window.SND = (function () {
     get on() { return enabled; },
     // a letter: a soft wooden tap, a touch higher across the row
     key(i = 0) { buzz("select"); lab(LEVEL.key, (v) => { v.tone({ f: 880 + i * 40, dur: 0.07, vol: 0.12, type: "triangle", lp: 2600, attack: 0.002 }); v.noise({ f: 2400, q: 1.2, dur: 0.025, vol: 0.03, attack: 0.001 }); }); },
+    // a tap on a cell of the row being typed (the typing spot moves there): a tiny high wooden tick
+    pick() { buzz("select"); lab(LEVEL.pick, (v) => v.tone({ f: 1320, dur: 0.04, vol: 0.1, type: "triangle", lp: 3400, attack: 0.002 })); },
     // backspace: the same tap, lower and shorter
     del() { buzz("select"); lab(LEVEL.del, (v) => v.tone({ f: 620, to: 520, glide: 0.05, dur: 0.07, vol: 0.12, type: "triangle", lp: 2000, attack: 0.002 })); },
     // each tile of a guess as it shows its colour: honey marimba (right spot), a soft bell (wrong spot), a muted wood (not in it)

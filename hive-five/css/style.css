@@ -73,6 +73,11 @@ button { font: inherit; color: inherit; }
 .t.cur .hx { fill: var(--cur); }
 .t.filled .hx { fill: var(--paper); }
 .t.caret .hx { stroke: var(--caret); stroke-width: 3.8; }
+/* a cell the player tapped: a soft honey fill and a thicker outline, so it's clear where the next letter goes */
+.t.cur { cursor: pointer; }
+.t.cur:focus { outline: none; }
+.t.cur:focus-visible .hx { stroke: var(--caret); stroke-width: 4.2; }
+.t.sel .hx { fill: #ffe9a8; stroke: var(--caret); stroke-width: 5; }
 .t.hit .hx { fill: var(--hit); }
 .t.near .hx { fill: var(--near); }
 .t.miss .hx { fill: var(--miss); }

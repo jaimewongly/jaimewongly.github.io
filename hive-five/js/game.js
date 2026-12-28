@@ -8,7 +8,8 @@
  *
  * Saves in localStorage "hivefive.v1": { len, mode, sound, music, marks, seenHelp, found: {4,5,6}, played: {4,5,6},
  * recent: {4: [...], ...}, game: { len, mode, answer, guesses: [...], typed, done, won } }. A damaged save never
- * stops the game loading.
+ * stops the game loading. typed is the row being typed, one character a cell, a space for an empty cell (a tap on
+ * a cell moves the typing spot there, so the letters can have gaps).
  * Test hooks (smoke robot, screenshots): window.__hive.demoWin(), .demoLose(), .demoMid(), .state(). */
 (function () {
   "use strict";
@@ -32,7 +33,7 @@
       if (g && LENS.includes(g.len) && typeof g.answer === "string" && g.answer.length === g.len && Array.isArray(g.guesses)
         && g.guesses.every((w) => typeof w === "string" && w.length === g.len) && g.guesses.length <= TRIES) {
         S.game = { len: g.len, mode: g.mode === "hard" ? "hard" : "gentle", answer: g.answer.toLowerCase(), guesses: g.guesses.map((w) => w.toLowerCase()),
-          typed: typeof g.typed === "string" && /^[a-z]*$/.test(g.typed) ? g.typed.slice(0, g.len) : "", done: !!g.done, won: !!g.won };
+          typed: typeof g.typed === "string" && /^[a-z ]*$/.test(g.typed) ? g.typed.slice(0, g.len).replace(/ +$/, "") : "", done: !!g.done, won: !!g.won };
       }
     }
   } catch (e) { /* a damaged save: start fresh */ }
@@ -140,11 +141,24 @@
       for (let c = 0; c < g.len; c++) {
         if (w) setTile(r, c, w[c], g.won && r === g.guesses.length - 1 && winDone ? "gold" : res[c]);
         else if (r === g.guesses.length && !g.done) {
-          const ch = g.typed[c] || "";
-          setTile(r, c, ch, "cur" + (ch ? " filled" : "") + (c === g.typed.length ? " caret" : ""));
+          const ch = cellAt(c);
+          setTile(r, c, ch, "cur" + (ch ? " filled" : "") + (c === cursor ? " caret" : "") + (c === cursor && picked ? " sel" : ""));
         } else setTile(r, c, "", "");
       }
     }
+    labelRow();
+  }
+  // the row being typed: each cell is a button (tap it to type there), with a spoken label
+  function labelRow() {
+    const g = S.game, cr = g && !g.done ? g.guesses.length : -1;
+    board.querySelectorAll(".t").forEach((t) => {
+      const r = +t.dataset.r, c = +t.dataset.c;
+      if (r === cr) {
+        const ch = cellAt(c);
+        t.setAttribute("role", "button"); t.setAttribute("tabindex", "0");
+        t.setAttribute("aria-label", `Letter ${c + 1} of ${g.len}, ${ch ? ch.toUpperCase() : "empty"}${c === cursor ? ", typing here" : ""}`);
+      } else { t.removeAttribute("role"); t.removeAttribute("tabindex"); t.removeAttribute("aria-label"); }
+    });
   }
 
   // ---------- the keyboard ----------
@@ -208,7 +222,7 @@
     loadValid(g.len);
     show("game"); closeEnd();
     $("modePill").textContent = `${g.len} letters \u00b7 ${g.mode === "hard" ? "Hard" : "Gentle"}`;
-    buildBoard(g.len); drawBoard(); drawKeys(); drawTry();
+    resetCursor(); buildBoard(g.len); drawBoard(); drawKeys(); drawTry();
     $("kb").hidden = g.done; $("legend").hidden = g.done; $("after").hidden = !g.done;
     $("homeBee").classList.remove("away");
     tipLine();
@@ -220,19 +234,52 @@
   }
 
   // ---------- typing and guessing ----------
-  let busy = false, winDone = false;
+  // The typing spot (cursor): a cell of the row being typed, or g.len when every cell is full. Untouched, it is
+  // always the first empty cell, so typing fills left to right just as before. A tap on a cell moves it there
+  // (picked: the cell gets a soft highlight); a letter fills that cell and the spot jumps to the next empty
+  // cell to the right, wrapping round to the first empty one. It resets to the first empty cell on each new row.
+  let busy = false, winDone = false, cursor = 0, picked = false;
+  const cellAt = (c) => { const ch = (S.game && S.game.typed[c]) || ""; return ch === " " ? "" : ch; };
+  const firstEmpty = () => { const g = S.game; for (let c = 0; c < g.len; c++) if (!cellAt(c)) return c; return g.len; };
+  function nextEmpty(from) {
+    const g = S.game;
+    for (let i = 1; i <= g.len; i++) { const c = (from + i) % g.len; if (!cellAt(c)) return c; }
+    return g.len;
+  }
+  function setCell(c, ch) {
+    const g = S.game, a = g.typed.padEnd(g.len, " ").split("");
+    a[c] = ch || " "; g.typed = a.join("").replace(/ +$/, "");
+  }
+  function resetCursor() { cursor = S.game ? firstEmpty() : 0; picked = false; }
+  const canType = () => { const g = S.game; return g && !g.done && !busy && !$("game").hidden && !anyCard(); };
   function typeKey(k) {
-    const g = S.game; if (!g || g.done || busy || $("game").hidden || anyCard()) return;
+    const g = S.game; if (!canType()) return;
     const r = g.guesses.length;
+    if (cursor > g.len) cursor = g.len;
     if (k === "back") {
-      if (!g.typed) return;
-      g.typed = g.typed.slice(0, -1); SND.del(); drawBoard(); save(); return;
+      if (cursor < g.len && cellAt(cursor)) setCell(cursor, "");
+      else if (cursor > 0) { cursor--; if (!cellAt(cursor)) { SND.pick(); drawBoard(); return; } setCell(cursor, ""); }
+      else return;
+      SND.del(); drawBoard(); save(); return;
     }
     if (k === "enter") return submit();
-    if (!/^[a-z]$/.test(k) || g.typed.length >= g.len) return;
-    g.typed += k; SND.key(g.typed.length - 1);
-    drawBoard(); const t = tile(r, g.typed.length - 1); if (t && !reduced()) { t.classList.add("typed"); }
+    if (k === "left" || k === "right") {
+      const to = Math.max(0, Math.min(g.len - 1, cursor + (k === "left" ? -1 : 1)));
+      if (to === cursor) return;
+      cursor = to; picked = true; SND.pick(); drawBoard(); return;
+    }
+    if (!/^[a-z]$/.test(k) || cursor >= g.len) return;
+    const c = cursor;
+    setCell(c, k); SND.key(c);
+    cursor = nextEmpty(c);
+    drawBoard(); const t = tile(r, c); if (t && !reduced()) { t.classList.add("typed"); }
     save();
+  }
+  // a tap (or Space on a focused cell) on the row being typed moves the typing spot there
+  function pickCell(c) {
+    const g = S.game; if (!canType() || c < 0 || c >= g.len) return;
+    cursor = c; picked = true; SND.pick(); drawBoard();
+    const t = tile(g.guesses.length, c); if (t && !reduced()) t.classList.add("typed");
   }
   function shake(r, text) {
     SND.bad(); say(text);
@@ -242,11 +289,11 @@
   }
   async function submit() {
     const g = S.game, r = g.guesses.length, w = g.typed;
-    if (w.length < g.len) return shake(r, `${NUM[g.len][0].toUpperCase() + NUM[g.len].slice(1)} letters, please`);
+    if (w.length < g.len || w.includes(" ")) return shake(r, `${NUM[g.len][0].toUpperCase() + NUM[g.len].slice(1)} letters, please`);
     if (valid[g.len] === undefined || (valid[g.len] && valid[g.len].then)) { busy = true; await loadValid(g.len); busy = false; }
     if (!isWord(w)) return shake(r, "Not in the word list");
     if (g.mode === "hard") { const p = hardProblem(w, g); if (p) return shake(r, p); }
-    g.guesses.push(w); g.typed = "";
+    g.guesses.push(w); g.typed = ""; resetCursor();
     const won = w === g.answer, lost = !won && g.guesses.length >= TRIES;
     if (won || lost) { g.done = true; g.won = won; S.played[g.len]++; if (won) S.found[g.len]++; }
     save();
@@ -427,6 +474,10 @@
   $("newBtn").addEventListener("click", () => { if (S.game && S.game.guesses.length && !S.game.done) ask("Start a new word? The one you're on will be put away.", startNew); else startNew(); });
   $("modePill").addEventListener("click", openMenu);
   $("kb").addEventListener("click", (e) => { const b = e.target.closest(".k"); if (b) { typeKey(b.dataset.k); if (e.detail) b.blur(); } });   // a tapped key lets go of focus, so it shows no ring later
+  board.addEventListener("click", (e) => {
+    const t = e.target.closest(".t"); if (!t || !S.game || +t.dataset.r !== S.game.guesses.length) return;
+    pickCell(+t.dataset.c); if (e.detail && t.blur) t.blur();
+  });
   $("helpBtn").addEventListener("click", openHelp);
   $("helpBack").addEventListener("click", () => { $("helpBack").hidden = true; });   // a tap anywhere closes it
   $("setBtn").addEventListener("click", () => { drawSettings(); $("setBack").hidden = false; });
@@ -459,9 +510,13 @@
     if (!$("after").hidden && !$("game").hidden && k === "Enter") { e.preventDefault(); startNew(); return; }
     if (anyCard() || $("game").hidden) return;
     // Space would press the on-screen key last tapped again (it keeps focus): ignore it in the game
+    const onCell = document.activeElement && document.activeElement.closest && document.activeElement.closest("#board .t[role=button]");
+    if (onCell && (k === " " || k === "Enter")) { e.preventDefault(); pickCell(+onCell.dataset.c); return; }
     if (k === " ") { e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); return; }
     if (k === "Enter") { e.preventDefault(); typeKey("enter"); }
     else if (k === "Backspace") { e.preventDefault(); typeKey("back"); }
+    else if (k === "ArrowLeft") { e.preventDefault(); typeKey("left"); }
+    else if (k === "ArrowRight") { e.preventDefault(); typeKey("right"); }
     else if (/^[a-zA-Z]$/.test(k)) typeKey(k.toLowerCase());
   });
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
@@ -481,6 +536,8 @@
     score, hardProblem: (w, guesses, answer) => hardProblem(w, { guesses, answer }),
     state: () => JSON.parse(JSON.stringify(S)),
     demoMid() { demo("bloom", ["house", "cloud", "moody"], "blo"); },
+    // the middle cells typed, then a tap on the first (empty) cell: the typing spot's highlight
+    demoPick() { demo("bloom", ["house", "cloud"], " loo"); pickCell(0); },
     async demoWin() { demo("honey", ["house", "money"], "hone"); typeKey("y"); await submit(); return 1; },
     async demoLose() { demo("plant", ["house", "money", "chair", "brick", "sleep"], "dwarf"); await submit(); return 1; },
   };
