@@ -161,7 +161,7 @@ window.SPLASH = (() => {
         rr(g, 196, 90, 10, 340, 5); g.fillStyle = "rgba(255,255,255,.35)"; g.fill();
         rr(g, 30, 60, 360, 34, 14); fs(g, YEL, 7);
         for (const x of [70, 210, 350]) { rr(g, x - 6, 88, 12, 34, 4); fs(g, STEEL, 4); }
-        circ(g, 210, 46, 22); fs(g, CORAL, 6);
+        circ(g, 210, 46, 18); fs(g, STEEL, 6);   // (the big bucket's pivot: the bucket is drawn live on it)
         rr(g, 150, 400, 120, 40, 14); fs(g, TEAL, 6);
       } else {
         rr(g, 176, 250, 68, 196, 20); fs(g, STEEL, 7);
@@ -241,15 +241,15 @@ window.SPLASH = (() => {
   function slideArc(v) {
     const [c, d] = ARCC[v];
     return bake(1700, 1000, (g) => {
-      const path = () => { g.beginPath(); g.moveTo(1590, 560); g.bezierCurveTo(1270, 40, 400, 20, 160, 600); g.quadraticCurveTo(110, 800, 110, 1000); };
+      const path = () => { g.beginPath(); g.moveTo(1590, 1000); g.quadraticCurveTo(1590, 800, 1540, 600); g.bezierCurveTo(1270, 40, 400, 20, 160, 600); g.quadraticCurveTo(110, 800, 110, 1000); };   // (both ends run down to the ground: no tube end hanging in the air)
       path(); g.strokeStyle = O; g.lineWidth = 130; g.stroke();
       path(); g.strokeStyle = c; g.lineWidth = 112; g.stroke();
       g.beginPath(); g.moveTo(1550, 520); g.bezierCurveTo(1260, 20, 420, 4, 190, 560); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 18; g.stroke();
       g.beginPath(); g.moveTo(1600, 610); g.bezierCurveTo(1290, 110, 420, 80, 140, 650); g.strokeStyle = d; g.lineWidth = 20; g.stroke();
       // the ring bands round the tube
       for (const [x, y, a] of [[1460, 280, -1.0], [1120, 116, -0.35], [700, 110, 0.3], [330, 330, 0.95]]) { g.save(); g.translate(x, y); g.rotate(a); rr(g, -14, -64, 28, 128, 10); fs(g, CREAM, 7); g.restore(); }
-      // a bracket into the tower wall (right) and a steel prop under the far end (left), down to the ground
-      rr(g, 1550, 500, 90, 140, 16); fs(g, CREAM, 8);
+      // its feet: a steel collar where each end meets the ground
+      for (const x of [110, 1590]) { rr(g, x - 72, 930, 144, 56, 16); fs(g, STEEL, 8); }
     }, 1);
   }
   function loopSlide() {   // a looping slide on stilts beside the lazy river: a tall frame, a loop, a run-out into a pool
@@ -441,9 +441,9 @@ window.SPLASH = (() => {
       rr(g, 20, 80, 960, 296, 90); fs(g, v ? "#f6e7cf" : CREAM, 9);   // (baked at 1x: it lies flat and small)
       rr(g, 64, 116, 872, 228, 64); fs(g, v ? "#62d2ee" : POOL, 7);
       rr(g, 90, 136, 820, 120, 50); g.fillStyle = "rgba(255,255,255,.18)"; g.fill();
-      for (const y of [190, 270]) for (let x = 120; x < 900; x += 40) { circ(g, x, y, 9); g.fillStyle = (x / 40) % 2 < 1 ? CORAL : CREAM; g.fill(); }
+      for (const y of [190, 270]) for (let x = 120; x < 900; x += 40) { const h = hsh(x * 0.13 + y); circ(g, x, y, 7 + h * 4); g.fillStyle = [CORAL, CREAM, YEL, CREAM][(h * 4) | 0]; g.fill(); }
       for (const [x, y] of [[200, 160], [620, 300], [800, 180]]) { g.beginPath(); g.moveTo(x - 40, y); g.quadraticCurveTo(x, y - 10, x + 40, y); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 6; g.stroke(); }
-      for (const x of [880, 910]) { g.beginPath(); g.moveTo(x, 100); g.quadraticCurveTo(x, 40, x - 26, 40); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = STEEL; g.lineWidth = 6; g.stroke(); }
+      for (const x of [880, 910]) { g.beginPath(); g.moveTo(x, 128); g.lineTo(x, 70); g.quadraticCurveTo(x, 44, x - 26, 44); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = STEEL; g.lineWidth = 6; g.stroke(); }
     }, 1);
   }
   function snackHut() {   // the Snack Shack: a wooden hut with a scalloped awning, a counter, a giant ice-lolly on the roof
@@ -582,17 +582,20 @@ window.SPLASH = (() => {
       c.fillStyle = "#94d77a"; c.fillRect(0, 0, pw, ph);
       seed = 29;
       for (let r = 0; r < 9; r++) {
-        const y0 = ph * Math.pow(r / 9, 1.5), y1 = ph * Math.pow((r + 1) / 9, 1.5), k = 0.14 + (r / 9) * 0.42, hgt = y1 - y0;
+        const y0 = ph * Math.pow(r / 9, 1.5), y1 = ph * Math.pow((r + 1) / 9, 1.5), k = 0.16 + Math.pow(r / 8, 1.3) * 0.95, hgt = y1 - y0;   // (the near rows big and bold: a real drop below the rail)
         if (r % 3 === 1) { c.fillStyle = "#f3e3c4"; for (let x = 0; x < pw; x += (300 + rnd() * 400) * k) { const L = (120 + rnd() * 200) * k; c.fillRect(x, y0 + hgt * (0.3 + rnd() * 0.4), L, Math.max(1, 3 * k)); } }   // bits of path
         for (let x = rnd() * 60 * k; x < pw; x += (70 + rnd() * 120) * k) {
           const q = rnd();
-          if (q < 0.4) {   // a pool
-            const pwid = (50 + rnd() * 90) * k, phh = pwid * 0.3;
-            const py = y0 + hgt * (0.2 + rnd() * 0.6); c.beginPath(); c.ellipse(x + pwid / 2, py, pwid / 2 + 3 * k, phh / 2 + 2 * k, 0, 0, Math.PI * 2); c.fillStyle = CREAM; c.fill();
-            c.beginPath(); c.ellipse(x + pwid / 2, py, pwid / 2, phh / 2, 0, 0, Math.PI * 2); c.fillStyle = POOL; c.fill(); c.strokeStyle = "rgba(122,78,50,.35)"; c.lineWidth = 1; c.stroke();
-            c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(x + pwid * 0.3, py - phh * 0.15, pwid * 0.3, Math.max(1, phh * 0.12));
-          } else if (q < 0.75) {   // umbrellas
-            for (let u = 0; u < 3; u++) { c.beginPath(); c.arc(x + u * 14 * k, y0 + hgt * (0.7 + (u % 2) * 0.12), 5 * k, 0, Math.PI * 2); c.fillStyle = [CORAL, YEL, TEAL, LILAC][(u + r) % 4]; c.fill(); c.strokeStyle = "rgba(122,78,50,.4)"; c.lineWidth = 1; c.stroke(); }
+          if (q < 0.4) {   // a pool: a cream tiled rim, the water, a lane line, a slide's splash-down now and then
+            const pwid = (50 + rnd() * 90) * k, phh = pwid * 0.32, py = y0 + hgt * (0.2 + rnd() * 0.5), rad = phh * 0.4;
+            c.beginPath(); c.roundRect(x - 3 * k, py - 3 * k, pwid + 6 * k, phh + 6 * k, rad + 3 * k); c.fillStyle = CREAM; c.fill(); c.strokeStyle = "rgba(122,78,50,.45)"; c.lineWidth = Math.max(0.6, 1.4 * k); c.stroke();
+            c.beginPath(); c.roundRect(x, py, pwid, phh, rad); c.fillStyle = rnd() < 0.5 ? POOL : "#6fd8ec"; c.fill();
+            c.fillStyle = "rgba(255,255,255,.6)"; c.fillRect(x + pwid * 0.1, py + phh * 0.45, pwid * 0.8, Math.max(0.6, 1.4 * k));
+            for (let f = 0; f < 3; f++) { c.beginPath(); c.arc(x + pwid * (0.2 + rnd() * 0.6), py + phh * (0.2 + rnd() * 0.6), Math.max(0.8, 3 * k), 0, Math.PI * 2); c.fillStyle = [CORAL, YEL, PINK][f]; c.fill(); }
+          } else if (q < 0.75) {   // umbrellas: little domes on poles, a lounger or two
+            for (let u2 = 0; u2 < 3; u2++) { const ux = x + u2 * 16 * k, uy = y0 + hgt * (0.72 + (u2 % 2) * 0.12);
+              c.fillStyle = "rgba(122,78,50,.55)"; c.fillRect(ux - 0.5 * k, uy - 6 * k, Math.max(0.6, 1.2 * k), 7 * k);
+              c.beginPath(); c.arc(ux, uy - 6 * k, 6 * k, Math.PI, 0); c.closePath(); c.fillStyle = [CORAL, YEL, TEAL, LILAC][(u2 + r) % 4]; c.fill(); c.strokeStyle = "rgba(122,78,50,.45)"; c.lineWidth = Math.max(0.5, k); c.stroke(); }
           } else if (q > 0.93 && r >= 4) {   // a slide from above: a curly tube running down to a splash pool
             const L = (90 + rnd() * 80) * k, yy = y0 + hgt * 0.3, col = [YEL, CORAL, LILAC, GREEN][(r + (x | 0)) % 4];
             c.beginPath(); c.moveTo(x, yy); c.bezierCurveTo(x + L * 0.6, yy - hgt * 0.2, x + L * 0.2, yy + hgt * 0.7, x + L, yy + hgt * 0.5);
@@ -842,7 +845,6 @@ window.SPLASH = (() => {
     const startLine = i === START || i === START + 1;
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, startLine ? PAINT : ROAD[Math.floor(i / 3) % 2]);
     if (startLine) { window.SCENE.checker(g, i - START, x1, y1, w1, x2, y2, w2); return; }
-    if (z === "pool" || z === "fort") { if (y1 - y2 > 1.2 && hsh(i * 0.53) > 0.72) { const c = (hsh(i * 3.3) - 0.5) * 1.2; poly(g, x1 + (c - 0.12) * w1, y1, x1 + (c + 0.12) * w1, y1, x2 + (c + 0.12) * w2, y2, x2 + (c - 0.12) * w2, y2, "#cfe6e8"); } }   // wet patches
     pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, PAINT);
     if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, PAINT);
     window.SCENE.marks(g, i, x1, y1, w1, x2, y2, w2);
@@ -1075,18 +1077,17 @@ window.SPLASH = (() => {
       if (ww < 10) return true;
       const u = ww / SHR.w, top = sy - SHR.h * u, cl = KIT().clipTo(g, clip), ph = sp.ph || 0;
       g.lineCap = "round"; g.lineJoin = "round";
-      if (!v) {   // three buckets; each in turn tips, pours a sheet of water down onto the pad, and swings back
-        const cyc = mod(t * 0.42 + ph, 3), who = Math.floor(cyc), q = cyc - who, bw = 100 * u, bh = bw * 400 / 440;
-        for (let n = 0; n < 3; n++) {
-          const tip = n === who ? (q < 0.25 ? q / 0.25 : q < 0.6 ? 1 : 1 - (q - 0.6) / 0.4) : 0, ang = (n === 2 ? -1 : 1) * 1.9 * (tip * tip * (3 - 2 * tip));
-          const bx = sx + (SHR.buckets[n] - SHR.w / 2) * u, by = top + (SHR.bar + 34) * u;
-          g.save(); g.translate(bx, by); g.rotate(ang + Math.sin(t * 2 + n) * 0.03); g.drawImage(A.pick(SP["wpbucket" + (tip > 0.3 ? 0 : 3)], bw * DPRn), -bw / 2, 0, bw, bh); g.restore();
-          if (n === who && q > 0.18 && q < 0.7) {   // the pour: a sheet of water from its lip down to the pad, splashing
-            const f = Math.min(1, (q - 0.18) / 0.1) * Math.min(1, (0.7 - q) / 0.12), lx = bx + (n === 2 ? -1 : 1) * 70 * u, gy = sy - 14 * u;
-            g.beginPath(); g.moveTo(lx - 18 * u, by + 20 * u); g.quadraticCurveTo(lx + (n === 2 ? -1 : 1) * 40 * u, by + 120 * u, lx + (n === 2 ? -1 : 1) * 36 * u - 30 * u * f, gy); g.lineTo(lx + (n === 2 ? -1 : 1) * 36 * u + 30 * u * f, gy); g.quadraticCurveTo(lx + (n === 2 ? -1 : 1) * 60 * u, by + 120 * u, lx + 18 * u, by + 20 * u); g.closePath();
-            g.fillStyle = "#e6fbff"; g.fill(); g.strokeStyle = WSTROKE; g.lineWidth = Math.max(0.7, 3.5 * u); g.stroke();
-            splashAt(g, lx + (n === 2 ? -1 : 1) * 36 * u, gy, 90 * u * f, t, ph + n);
-          }
+      if (!v) {   // a big bucket on top fills and tips, pouring a thick sheet onto the pad; three cups swing on the arms
+        const bw = 92 * u, bh = bw * 400 / 440;
+        for (let n = 0; n < 3; n++) { const bx = sx + (SHR.buckets[n] - SHR.w / 2) * u, by = top + (SHR.bar + 30) * u; g.save(); g.translate(bx, by); g.rotate(Math.sin(t * 1.8 + n * 1.3 + ph) * 0.12); g.drawImage(A.pick(SP.wpbucket2, bw * DPRn), -bw / 2, 0, bw, bh); g.restore(); }
+        const cyc = mod(t * 0.2 + ph * 0.1, 1), tip = cyc < 0.6 ? 0 : cyc < 0.7 ? (cyc - 0.6) / 0.1 : cyc < 0.85 ? 1 : 1 - (cyc - 0.85) / 0.15, e = tip * tip * (3 - 2 * tip);
+        const BW = 230 * u, BH = BW * 400 / 440, pvx = sx, pvy = top + 46 * u, lvl = cyc < 0.6 ? Math.min(3, Math.floor(cyc / 0.6 * 4)) : 0;
+        g.save(); g.translate(pvx, pvy); g.rotate(-1.9 * e); g.drawImage(A.pick(SP["wpbucket" + lvl], BW * DPRn), -BW / 2, -BH * 0.86, BW, BH); g.restore();
+        if (tip > 0.5) {   // the pour off its lip (it tips to the left), a thick sheet down to the pad
+          const f = Math.min(1, (tip - 0.5) * 4), lx = pvx - 150 * u, ly = pvy - 30 * u, gy = sy - 14 * u;
+          g.beginPath(); g.moveTo(lx, ly - 30 * u); g.quadraticCurveTo(lx - 90 * u, ly + 60 * u, lx - 80 * u - 40 * u * f, gy); g.lineTo(lx + 10 * u + 40 * u * f, gy); g.quadraticCurveTo(lx - 10 * u, ly + 100 * u, lx + 30 * u, ly + 10 * u); g.closePath();
+          g.fillStyle = "#e6fbff"; g.fill(); g.strokeStyle = WSTROKE; g.lineWidth = Math.max(0.7, 4 * u); g.stroke();
+          splashAt(g, lx - 30 * u, gy, 140 * u * f, t, ph);
         }
         dripRing(g, sx, sy - 12 * u, 150 * u, t, ph);
       } else {    // the cannon: its jet arcs out away from the road and lands on the pad in a splash
@@ -1210,8 +1211,8 @@ window.SPLASH = (() => {
   function splashLens(W, H, n) {
     if (RMO()) n = Math.ceil(n / 3);
     for (const d of LENS) { if (d.on || n <= 0) continue; n--;
-      const side = rand(), x = side < 0.4 ? rand() * W * 0.26 : side < 0.8 ? W - rand() * W * 0.26 : W * (0.2 + rand() * 0.6), y = side < 0.8 ? H * (0.05 + rand() * 0.8) : H * (0.02 + rand() * 0.16);
-      d.on = true; d.x = x; d.y = y; d.r = H * (0.025 + rand() * 0.05); d.t = 0; d.life = 0.3 + rand() * 0.15; }
+      const side = rand(), x = side < 0.5 ? rand() * W * 0.22 : W - rand() * W * 0.22, y = H * (0.22 + rand() * 0.6);   // (the side edges only: clear of the HUD and the road ahead)
+      d.on = true; d.x = x; d.y = y; d.r = H * (0.018 + rand() * rand() * 0.07); d.t = 0; d.life = 0.24 + rand() * 0.14; d.k = rand() < 0.5 ? 0 : 1; }
   }
   const RMO = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function burst(W, H, n, side) {
@@ -1262,7 +1263,7 @@ window.SPLASH = (() => {
     }
     for (const p of drops) { const q = p.t / p.life; g.globalAlpha = (1 - q) * 0.9; const r = p.r * (1 + q * 0.5); g.drawImage(DROP, p.x - r, p.y - r, r * 2, r * 2); }
     for (const d of LENS) { if (!d.on) continue; if (o.live) d.t += dt; if (d.t > d.life) { d.on = false; continue; }
-      const q = d.t / d.life; g.globalAlpha = q < 0.6 ? 0.9 : 0.9 * (1 - (q - 0.6) / 0.4); const r = d.r; g.drawImage(LENSD, d.x - r, d.y - r + q * r * 0.8, r * 2, r * 2.3); }
+      const q = d.t / d.life; g.globalAlpha = q < 0.5 ? 0.8 : 0.8 * (1 - (q - 0.5) / 0.5); const r = d.r * (1 + q * 0.25); g.drawImage(LENSD[d.k], d.x - r, d.y - r + q * r * 0.6, r * 2, r * 2); }
     g.globalAlpha = 1;
   }
 
@@ -1313,10 +1314,17 @@ window.SPLASH = (() => {
     const radial = (size, stops) => A.bake(size, size, (g) => { const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); stops.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, size, size); }, 1);
     BLOOM = radial(128, [[0, "rgba(255,252,236,.95)"], [0.45, "rgba(255,248,225,.45)"], [1, "rgba(255,246,220,0)"]]);
     VIGN = A.bake(256, 180, (g) => { const gr = g.createRadialGradient(128, 90, 40, 128, 90, 160); gr.addColorStop(0, "rgba(90,40,10,0)"); gr.addColorStop(0.6, "rgba(90,40,10,.25)"); gr.addColorStop(1, "rgba(70,30,10,.7)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 180); }, 1);
-    LENSD = A.bake(60, 70, (g) => { g.beginPath(); g.moveTo(30, 4); g.quadraticCurveTo(54, 36, 52, 46); g.arc(30, 46, 22, 0, Math.PI); g.quadraticCurveTo(6, 36, 30, 4); g.closePath(); g.fillStyle = "rgba(214,246,255,.8)"; g.fill(); g.strokeStyle = "rgba(60,150,190,.75)"; g.lineWidth = 3; g.stroke(); ell(g, 22, 40, 6, 9, 0.3); g.fillStyle = WHITE; g.fill(); }, 1);
+    // the camera splash: a flat splat of water (a lumpy round blob, two little drops flung off it), two shapes
+    LENSD = [0, 1].map((v) => A.bake(64, 64, (g) => {
+      g.beginPath(); for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2, r = 20 + Math.sin(a * (v ? 5 : 4) + v) * 3.5; g.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } g.closePath();
+      g.fillStyle = "rgba(214,246,255,.62)"; g.fill(); g.strokeStyle = "rgba(90,170,200,.45)"; g.lineWidth = 2; g.stroke();
+      for (const [x, y, r] of v ? [[56, 14, 4], [8, 50, 3]] : [[10, 12, 3.5], [56, 52, 4.5]]) { circ(g, x, y, r); g.fillStyle = "rgba(214,246,255,.7)"; g.fill(); }
+      ell(g, 25, 24, 6, 4, -0.5); g.fillStyle = "rgba(255,255,255,.85)"; g.fill();
+    }, 1));
     DROP = A.bake(40, 40, (g) => { circ(g, 20, 20, 15); g.fillStyle = "#e6fbff"; g.fill(); g.strokeStyle = "rgba(60,150,190,.7)"; g.lineWidth = 3; g.stroke(); ell(g, 15, 14, 4, 3); g.fillStyle = WHITE; g.fill(); }, 1);
     RIPPLE = A.bake(200, 40, (g) => { ell(g, 100, 20, 94, 16); g.fillStyle = "rgba(255,255,255,.6)"; g.fill(); }, 1);
   }
 
-  return { bake: bakeAll, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card };
+  return { bake: bakeAll, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card,
+    splashTest: (W, H, n) => splashLens(W, H, n) };   // (review shots only: put a splash on the camera now)
 })();
