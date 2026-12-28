@@ -188,6 +188,8 @@ window.ARCADE_ORDER = [
   "cookie-box",
   "circuit-trace",
   "fish-tanks",
+  "trail-ride",   // TRAIL RIDE: top of the Book Nook (Jaime, 2026-12-29: "one of our best games ever")
+  "hive-five",   // HIVE-FIVE: second in the Book Nook (Jaime, 2026-12-29)
   "teacup-cryptics",
   "sweet-sleuth",
   "little-constellations",
@@ -204,10 +206,8 @@ window.ARCADE_ORDER = [
   "sunny-stacks",
   "mole-pop",
   "fours-company",
-  "hive-five",   // HIVE-FIVE: next to Four's Company
   "galaxies",
   "patchwork-sums",
-  "trail-ride",   // TRAIL RIDE
   "marble-run",   // MARBLE RUN
   "stained-glass",   // STAINED GLASS
   "little-pinball",
