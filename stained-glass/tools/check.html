@@ -27,7 +27,7 @@ difficulty (spread over the three sizes).</p>
   const sizes = ["small", "medium", "large"];
   let bad = 0;
   for (const diff of ["easy", "medium", "hard"]) {
-    const t0 = performance.now(); let worst = 0, mir = [], lan = [], mixes = [], fails = 0, tries = [];
+    const t0 = performance.now(); let worst = 0, mir = [], lan = [], mixes = [], fails = 0, tries = [], panes = [], decoys = 0, litStart = [], turns = [], fewTurns = 0;
     for (let i = 0; i < N; i++) {
       const size = sizes[i % 3], seed = (i * 2654435761 + diff.length * 977) >>> 0;
       const t1 = performance.now();
@@ -40,13 +40,21 @@ difficulty (spread over the three sizes).</p>
       if (!goalOk || !startOk) { bad++; lines.push(`BAD ${diff} ${size} seed ${seed}: ${b.n} answers, start solved: ${!startOk}`); }
       mir.push(p.mirrors.length); const L = Glass.lanterns(p); lan.push(L.length);
       mixes.push(L.filter((ci) => Glass.popc(Glass.colourOf(p.cells[ci])) === 2).length); tries.push(p.tries);
+      // every pane must matter: without it the answer no longer lights every lantern (no decoys)
+      let np = 0;
+      p.cells.forEach((c, ci) => { if (Glass.kind(c) !== "G") return; np++; const q = Object.assign({}, p, { cells: p.cells.slice() }); q.cells[ci] = "."; if (Glass.solved(q, p.goal)) { decoys++; lines.push(`DECOY ${diff} ${size} seed ${seed}: pane at ${ci}`); } });
+      panes.push(np);
+      // the start: how many lanterns already lit, how many mirrors to turn (Easy 2, Medium 3, Hard 4 at least)
+      const rs = Glass.simulate(p, p.start), ls = L.filter((ci) => rs.lit.has(ci)).length, tn = p.start.filter((v, k) => v !== p.goal[k]).length;
+      litStart.push(ls); turns.push(tn);
+      if (tn < Glass.DIFFS[diff].minTurns || ls > (diff === "hard" ? 1 : 0)) { fewTurns++; bad++; lines.push(`START ${diff} ${size} seed ${seed}: ${ls} lit at start, ${tn} turns`); }
     }
     const avg = (a) => (a.reduce((x, y) => x + y, 0) / Math.max(1, a.length)).toFixed(1);
     const rng = (a) => `${Math.min(...a)}-${Math.max(...a)}`;
-    lines.unshift(`${diff}: ${N} puzzles, ${fails} failed to make, mirrors ${rng(mir)} (avg ${avg(mir)}), lanterns ${rng(lan)}, colour mixes avg ${avg(mixes)}, ` +
+    lines.unshift(`${diff}: ${N} puzzles, ${fails} failed to make, mirrors ${rng(mir)} (avg ${avg(mir)}), lanterns ${rng(lan)} (avg ${avg(lan)}), panes ${rng(panes)} (avg ${avg(panes)}), decoy panes ${decoys}, lit at start ${rng(litStart)} (avg ${avg(litStart)}), turns ${rng(turns)} (avg ${avg(turns)}), bad starts ${fewTurns}, colour mixes avg ${avg(mixes)}, ` +
       `avg ${((performance.now() - t0) / N).toFixed(0)} ms each, slowest ${worst.toFixed(0)} ms, tries avg ${avg(tries)}, relaxed ${tries.filter((n) => n > 40000).length}`);
   }
-  lines.unshift(bad ? `${bad} PUZZLES WITHOUT EXACTLY ONE ANSWER` : "ALL UNIQUE: every puzzle has exactly one answer, and no start is already solved");
+  lines.unshift(bad ? `${bad} BAD PUZZLES (not exactly one answer, or a start with lanterns lit / too few turns)` : "ALL GOOD: every puzzle has exactly one answer, no lantern lit at the start, enough mirrors to turn");
   out.textContent = lines.join("\n");
   document.title = bad ? "check: BAD" : "check: OK";
 })();

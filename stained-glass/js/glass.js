@@ -31,9 +31,11 @@
   const SIZES = { small: { w: 5, h: 6 }, medium: { w: 6, h: 7 }, large: { w: 7, h: 8 } };
   // mirrors: how many turning mirrors are kept (after unused ones are cleared away); lanterns; panes; suns
   const DIFFS = {
-    easy:   { suns: [1, 1], prisms: 1, mirrors: [4, 6], keepMin: 3, lanterns: [2, 3], panes: [2, 3], mixes: 1 },
-    medium: { suns: [1, 1], prisms: 1, mirrors: [8, 11], keepMin: 5, lanterns: [3, 3], panes: [3, 4], mixes: 1 },
-    hard:   { suns: [2, 2], prisms: 2, mirrors: [12, 16], keepMin: 7, lanterns: [4, 5], panes: [4, 6], mixes: 2 },
+    // keepMax caps the mirrors left on the board (Jaime, 2026-12-28: Hard was overwhelming; hard should come from
+    // thinking, not clutter). Hard keeps two suns: a prism only splits clear light, so a second prism needs its own sun.
+    easy:   { suns: [1, 1], prisms: 1, mirrors: [4, 6], keepMin: 3, keepMax: 4, minTurns: 2, lanterns: [2, 3], panes: [2, 3], mixes: 1 },
+    medium: { suns: [1, 1], prisms: 1, mirrors: [7, 10], keepMin: 4, keepMax: 5, minTurns: 3, lanterns: [3, 3], panes: [3, 4], mixes: 1 },
+    hard:   { suns: [2, 2], prisms: 2, mirrors: [9, 12], keepMin: 5, keepMax: 6, minTurns: 4, lanterns: [4, 4], panes: [3, 5], mixes: 2 },
   };
   const SIZE_SCALE = { small: 0.8, medium: 1, large: 1.2 };
 
@@ -228,30 +230,42 @@
     if (placed < D.lanterns[0] - (relax ? 1 : 0) || placed < 2) return null;
     if (mixes < D.mixes - (relax ? 1 : 0)) return null;
 
-    // the light again, with lanterns in: all must light. Clear away mirrors the light never touches.
+    // the light again, with lanterns in: all must light.
     r = simulate(p, goal);
     const L = lanterns(p);
     if (!L.every((i) => r.lit.has(i))) return null;
+    // every coloured pane must matter to the answer (Jaime, 2026-12-28: no decoys). A pane the answer still works
+    // without is taken away, so each pane left is crossed by the answer's light and changes a lantern's colour.
+    for (let ci = 0; ci < cells.length; ci++) {
+      if (kind(cells[ci]) !== "G") continue;
+      const keep = cells[ci]; cells[ci] = ".";
+      if (!solved(p, goal)) cells[ci] = keep;
+    }
+    // Clear away mirrors the light never touches.
+    r = simulate(p, goal);
     p.mirrors.forEach((ci, i) => { if (!r.hit.has(i)) cells[ci] = "."; });
     reindex();
     goal = p.mirrors.map((ci) => goalMap.get(ci));
-    if (p.mirrors.length < D.keepMin - (relax ? 2 : 0) || p.mirrors.length < 2) return null;
+    if (p.mirrors.length < D.keepMin - (relax ? 2 : 0) || p.mirrors.length < 2 || p.mirrors.length > D.keepMax) return null;
     if (!solved(p, goal)) return null;
     // exactly one answer
     const sol = countSolutions(p, 2);
     if (sol.count !== 1) return null;
     p.goal = goal;
-    // a scrambled start: at least half the mirrors turned wrong, and not already solved
-    const M = p.mirrors.length;
-    for (let k = 0; k < 60; k++) {
-      const st = goal.map((g) => (R() < 0.6 ? 1 - g : g));
+    // a scrambled start (Jaime, 2026-12-28: the board must not come half solved): no lantern lit at the start, and
+    // at least minTurns mirrors to turn (at least half of them). Hard may keep one lantern lit if nothing else works.
+    const M = p.mirrors.length, need = Math.max(D.minTurns, Math.ceil(M / 2));
+    if (M < need) return null;
+    let fallback = null;
+    for (let k = 0; k < 200; k++) {
+      const st = goal.map((g) => (R() < 0.7 ? 1 - g : g));
       const wrong = st.filter((v, i) => v !== goal[i]).length;
-      if (wrong < Math.max(2, Math.ceil(M / 2))) continue;
-      const rs = simulate(p, st);
-      if (L.every((i) => rs.lit.has(i))) continue;
-      p.start = st;
-      return p;
+      if (wrong < need) continue;
+      const litNow = L.filter((i) => simulate(p, st).lit.has(i)).length;
+      if (litNow === 0) { p.start = st; return p; }
+      if (litNow === 1 && D.minTurns >= 4 && !fallback) fallback = st;
     }
+    if (fallback && relax) { p.start = fallback; return p; }
     return null;
   }
   function popc(c) { return (c & 1) + ((c >> 1) & 1) + ((c >> 2) & 1); }

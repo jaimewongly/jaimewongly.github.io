@@ -15,6 +15,11 @@
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
   const store = Object.assign({ size: "medium", diff: "easy", sound: true, games: {}, best: {}, gallery: [] }, loadStore());
   const DEMO = new URLSearchParams(location.search).get("demo");   // test pages never save
+  // small phones and phones held sideways get the slim gold frame, so the glass is as big as it ever was
+  if (DEMO && new URLSearchParams(location.search).get("shapes") === "1") store.shapes = true;   // test pages: ?shapes=1
+  ART.setShapes(store.shapes === true);
+  const slimFrame = () => innerWidth < 360 || innerHeight < 700;
+  ART.setSlim(slimFrame());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // a damaged save never stops the game: unknown settings go back to the defaults, broken boards are dropped
   {
@@ -24,6 +29,7 @@
     if (!obj(store.games)) store.games = {};
     if (!obj(store.best)) store.best = {};
     if (!Array.isArray(store.gallery)) store.gallery = [];
+    store.shapes = store.shapes === true;   // colour-blind shapes: off unless the player turned them on
     store.gallery = store.gallery.filter((d) => obj(d) && Number.isInteger(d.w) && Number.isInteger(d.h) && Array.isArray(d.colours) &&
       d.colours.length === d.w * d.h && Array.isArray(d.tones) && d.tones.length === 3 && typeof d.frame === "string");
     store.gallery.forEach((d) => { if (!Array.isArray(d.glyphs) || d.glyphs.length !== d.colours.length || !Array.isArray(d.gcol) || d.gcol.length !== d.colours.length) { delete d.glyphs; delete d.gcol; } });
@@ -70,7 +76,7 @@
 
   /* ---------- making puzzles (in a worker, so the page never freezes) ---------- */
   let worker = null, reqId = 0;
-  try { if (location.protocol.startsWith("http")) worker = new Worker("js/worker.js"); } catch (e) { worker = null; }
+  try { if (location.protocol.startsWith("http")) worker = new Worker("js/worker.js?v=20261228gold"); } catch (e) { worker = null; }
   function makePuzzle(size, diff, seed) {
     return new Promise((resolve) => {
       const local = () => setTimeout(() => { try { resolve(Glass.generate(size, diff, seed)); } catch (e) { resolve(null); } }, 30);
@@ -126,7 +132,8 @@
   let layers = {};
   function buildBoard() {
     const p = game.puzzle, g = (geo = ART.geometry(p.w, p.h));
-    board.setAttribute("viewBox", `-14 -4 ${g.vw + 28} ${g.vh + 6}`);
+    const fp = ART.framePad();
+    board.setAttribute("viewBox", `-14 ${-4 - fp.top} ${g.vw + 28} ${g.vh + 6 + fp.top + fp.bottom}`);
     board.innerHTML = "";
     layers = {};
     ["frame", "glass", "deco", "leads", "tints", "beams", "panesyms", "prisms", "mirrors", "lanterns", "shine", "suns", "fx"].forEach((n) => { layers[n] = el("g", { class: n }, board); });
@@ -174,7 +181,8 @@
     Glass.lanterns(p).forEach((ci) => {
       const [x, y] = cellXY(ci), c = +p.cells[ci][1], lit = sim.lit.has(ci);
       const cx = g.GX + x * U + U / 2, cy = g.GY + y * U + U / 2 + 3;
-      if (lit) tints += `<rect x="${g.GX + x * U + 1}" y="${g.GY + y * U + 1}" width="${U - 2}" height="${U - 2}" fill="${COL[c].glass}"/>`;
+      // a lit lantern's light: a round flat pool of its colour behind it (not a square, which read like a pane)
+      if (lit) tints += `<circle cx="${cx}" cy="${cy}" r="${U * 0.47}" fill="${COL[c].glass}" opacity="0.5"/>`;
       const pop = lit && sounds && !lastLit.has(ci);
       // lit lanterns keep swaying in step across redraws (a negative delay picks up the sway where it was)
       ln += ART.lantern(cx, cy, c, lit).replace('class="lantern', `data-l="${ci}" class="lantern${pop ? " pop" : ""}`)
@@ -204,10 +212,15 @@
     // a phone held sideways puts the board in its own column beside the controls (css), so it can use the full height
     const side = matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
     const h = side ? Math.max(200, innerHeight - top - pad - 4) : Math.max(200, innerHeight - top - below - pad - 4);
-    const w = h * (geo.vw + 28) / (geo.vh + 6);
+    const fp = ART.framePad(), w = h * (geo.vw + 28) / (geo.vh + 6 + fp.top + fp.bottom);
     wrap.style.setProperty("--fit-w", Math.floor(Math.max(180, w)) + "px");
   }
-  addEventListener("resize", () => { fitBoard(); drawWall(); });
+  addEventListener("resize", () => {
+    // turning the phone can switch between the full and the slim frame: redraw the window in place
+    // (mid win show: the next window picks it up instead)
+    if (ART.setSlim(slimFrame()) && game && !show) { buildBoard(); render(false); if (game.solved && design) finishedLook(); }
+    fitBoard(); drawWall();
+  });
 
   /* ---------- tips ---------- */
   let tipTimer = 0;
@@ -508,15 +521,22 @@
 
   /* ---------- how to play, the colour key ---------- */
   function mixRow(a, b, c) { return `<span class="mix">${ART.chip(a)}+${ART.chip(b)}=${ART.chip(c)}</span>`; }
-  $("key").innerHTML = mixRow(1, 4, 5) + mixRow(2, 4, 6) + mixRow(1, 2, 3);
-  $("palette").innerHTML = [[1, 4, 5], [2, 4, 6], [1, 2, 3]].map(([a, b, c]) =>
-    `<div class="row">${ART.chip(a)}<b>+</b>${ART.chip(b)}<b>=</b>${ART.chip(c)}<span>${cname(a)} + ${cname(b)} = ${cname(c)}</span></div>`).join("");
+  function drawKey() {
+    $("key").innerHTML = mixRow(1, 4, 5) + mixRow(2, 4, 6) + mixRow(1, 2, 3);
+    $("palette").innerHTML = [[1, 4, 5], [2, 4, 6], [1, 2, 3]].map(([a, b, c]) =>
+      `<div class="row">${ART.chip(a)}<b>+</b>${ART.chip(b)}<b>=</b>${ART.chip(c)}<span>${cname(a)} + ${cname(b)} = ${cname(c)}</span></div>`).join("");
+  }
+  drawKey();
   // a small example window: the prism splits the sun's light; yellow goes through a blue pane and turns green
   function howPicture() {
     // the prism sits at (0,1): red goes up to (0,0), blue down to (0,2), yellow on through the blue pane to (3,1)
     const p = { w: 4, h: 3, suns: [{ side: "L", r: 1 }], cells: ["L1", ".", ".", ".", "P", ".", "G4", "L6", "L4", ".", ".", "."], mirrors: [], goal: [], start: [] };
     const r = Glass.simulate(p, []), GX = 48, GY = 8, W = 4 * U, H = 3 * U;
-    let s = `<rect x="${GX - 10}" y="${GY - 10}" width="${W + 20}" height="${H + 20}" rx="6" fill="#fffdf8" ${ART.ST(2.5)}/>`;
+    // the window in the game's gold frame: a gold bead and a dark lead line round the glass
+    const G = ART.GOLD;
+    let s = `<rect x="${GX - 10}" y="${GY - 10}" width="${W + 20}" height="${H + 20}" rx="6" fill="${G.base}" ${ART.ST(2.5)}/>` +
+      `<rect x="${GX - 6.5}" y="${GY - 6.5}" width="${W + 13}" height="${H + 13}" rx="4" fill="none" stroke="${G.light}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>` +
+      `<rect x="${GX - 2}" y="${GY - 2}" width="${W + 4}" height="${H + 4}" fill="none" stroke="${G.rule}" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`;
     for (let ci = 0; ci < 12; ci++) { const x = ci % 4, y = Math.floor(ci / 4); s += `<rect x="${GX + x * U}" y="${GY + y * U}" width="${U}" height="${U}" fill="${ART.clearAt(x, y)}" stroke="${ART.LEAD}" stroke-width="2" vector-effect="non-scaling-stroke"/>`; }
     s += ART.pane(GX + 2 * U, GY + U, 4);
     s += r.pieces.map((pc) => ART.beam(pc.pts, pc.col, GX, GY)).join("");
@@ -526,6 +546,18 @@
     return `<svg viewBox="0 0 ${GX + W + 24} ${H + 26}" aria-hidden="true">${s}</svg>`;
   }
   $("how-pic").innerHTML = howPicture();
+  // the colour-blind shapes switch (in How to play): saved, off by default, redraws everything that shows a colour
+  function syncShapes() {
+    $("shapes-btn").setAttribute("aria-pressed", String(store.shapes));
+    $("shapes-state").textContent = store.shapes ? "On" : "Off";
+  }
+  syncShapes();
+  $("shapes-btn").addEventListener("click", (ev) => {
+    ev.stopPropagation();   // a tap anywhere else closes How to play; this one doesn't
+    store.shapes = !store.shapes; saveStore(); ART.setShapes(store.shapes); syncShapes();
+    drawKey(); $("how-pic").innerHTML = howPicture();
+    if (game && !show) { buildBoard(); render(false); if (game.solved && design) finishedLook(); }
+  });
   function openHow() { if (show) show.finish(); pauseTimer(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-close").focus({ preventScroll: true }); }
   function closeHow() { $("how-modal").hidden = true; resumeTimer(); }
   $("how-btn").onclick = openHow;
@@ -574,63 +606,33 @@
   document.querySelectorAll("#size-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.size !== store.size || !game) switchTo({ size: b.dataset.size }); }; });
   document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
 
-  /* ---------- the wall behind the window: carved wooden panelling (Jaime, 2026-12-28) ---------- */
-  // Warm wood panels with carved mouldings, corner rosettes and an engraved vine in each panel. All flat: a carving is
-  // a darker groove with a lighter edge beside it. The grain is a single soft curve per panel, never stripes.
-  const WOOD = { wall: "#a36639", panel: "#ad6f41", groove: "#7a4424", deep: "#64361c", edge: "#c98b55", grain: "#a5683b" };
-  function carvedLeaf(x, y, ang, len) {
-    const r = len / 2, d = `M0,0 C${r * 0.5},${-r * 0.55} ${r * 1.5},${-r * 0.55} ${len},0 C${r * 1.5},${r * 0.55} ${r * 0.5},${r * 0.55} 0,0Z`;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang})"><path d="${d}" fill="${WOOD.groove}"/>` +
-      `<path d="M${r * 0.3},${r * 0.28} C${r * 0.8},${r * 0.5} ${r * 1.4},${r * 0.45} ${len * 0.92},${r * 0.08}" fill="none" stroke="${WOOD.edge}" stroke-width="1.3" stroke-linecap="round"/>` +
-      `<path d="M${r * 0.2},0 L${len * 0.8},0" stroke="${WOOD.deep}" stroke-width="1" stroke-linecap="round"/></g>`;
-  }
-  function carvedFlower(x, y, r) {
-    let p = "";
-    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; p += `<circle cx="${(x + r * 0.62 * Math.cos(a)).toFixed(1)}" cy="${(y + r * 0.62 * Math.sin(a)).toFixed(1)}" r="${(r * 0.5).toFixed(1)}" fill="${WOOD.groove}"/>`; }
-    return p + `<circle cx="${x}" cy="${y}" r="${(r * 0.36).toFixed(1)}" fill="${WOOD.edge}"/><circle cx="${x}" cy="${y}" r="${(r * 0.36).toFixed(1)}" fill="none" stroke="${WOOD.deep}" stroke-width="1.2"/>`;
-  }
-  // an engraved vine climbing the middle of a panel, with leaves on both sides and a flower at each end
-  function carvedVine(x, y, w, h) {
-    const cx = x + w / 2, amp = Math.min(w * 0.16, 16), n = Math.max(2, Math.round(h / 70)), step = (h - 36) / n;
-    let d = `M${cx},${y + h - 18}`, leaves = "";
-    for (let i = 0; i < n; i++) {
-      const y0 = y + h - 18 - i * step, y1 = y0 - step, sgn = i % 2 ? 1 : -1;
-      d += ` C${cx + sgn * amp},${(y0 - step * 0.3).toFixed(1)} ${cx + sgn * amp},${(y1 + step * 0.3).toFixed(1)} ${cx},${y1.toFixed(1)}`;
-      const ly = y0 - step / 2;
-      leaves += carvedLeaf(cx + sgn * amp * 0.75, ly, sgn > 0 ? -25 : 205, Math.min(22, w * 0.2));
-      if (w > 120) leaves += carvedLeaf(cx + sgn * amp * 0.75, ly + 8, sgn > 0 ? 30 : 150, Math.min(16, w * 0.14));
-    }
-    return `<path d="${d}" fill="none" stroke="${WOOD.groove}" stroke-width="3" stroke-linecap="round"/>` +
-      `<path d="${d}" fill="none" stroke="${WOOD.edge}" stroke-width="1.1" stroke-linecap="round" transform="translate(1.6 1.2)"/>` +
-      leaves + carvedFlower(cx, y + h - 16, 8) + carvedFlower(cx, y + 18, 8);
-  }
-  // a rosette where the frame pieces cross
-  function rosette(x, y, r) {
-    let p = `<circle cx="${x}" cy="${y}" r="${r}" fill="${WOOD.edge}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${WOOD.deep}" stroke-width="1.6"/>`;
-    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; p += `<path d="M${x},${y} L${(x + r * 0.85 * Math.cos(a - 0.22)).toFixed(1)},${(y + r * 0.85 * Math.sin(a - 0.22)).toFixed(1)} L${(x + r * 0.85 * Math.cos(a + 0.22)).toFixed(1)},${(y + r * 0.85 * Math.sin(a + 0.22)).toFixed(1)}Z" fill="${WOOD.groove}"/>`; }
-    return p + `<circle cx="${x}" cy="${y}" r="${(r * 0.3).toFixed(1)}" fill="${WOOD.edge}" stroke="${WOOD.deep}" stroke-width="1.2"/>`;
-  }
+  /* ---------- the wall behind the window: mahogany panelling with brass studs (Jaime, 2026-12-28) ---------- */
+  // Quiet raised panels, carved only round their edges, with a brass rosette stud where the frame pieces cross,
+  // so the gilded window is the showpiece. All flat: a carving is a darker groove with a lighter edge beside it.
+  const WOOD = { wall: "#5e3a26", panel: "#68412a", groove: "#3d2414", edge: "#82583a", skirt: "#3d2414", ros: ["#e3ab3c", "#b98222", "#f8dc8a"], studLine: "#7a4e32" };
   function drawWall() {
-    const w = innerWidth, h = innerHeight, svg = $("page-wall"), SK = 34, st = 16;
+    const P = WOOD, w = innerWidth, h = innerHeight, svg = $("page-wall"), SK = 34, st = 16, R = (n) => n.toFixed(1);
     const cols = Math.max(2, Math.round(w / 230)), rows = Math.max(2, Math.round((h - SK) / 270));
     const pw = (w - st * (cols + 1)) / cols, ph = (h - SK - st * (rows + 1)) / rows;
-    let s = `<rect width="${w}" height="${h}" fill="${WOOD.wall}"/>`;
+    let s = `<rect width="${w}" height="${h}" fill="${P.wall}"/>`;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const x = st + c * (pw + st), y = st + r * (ph + st), R = (n) => n.toFixed(1);
-      // the raised panel: a dark groove round it, a light edge inside, then an inner carved moulding
-      s += `<rect x="${R(x)}" y="${R(y)}" width="${R(pw)}" height="${R(ph)}" rx="10" fill="${WOOD.panel}" stroke="${WOOD.groove}" stroke-width="3"/>` +
-        `<rect x="${R(x + 3)}" y="${R(y + 3)}" width="${R(pw - 6)}" height="${R(ph - 6)}" rx="8" fill="none" stroke="${WOOD.edge}" stroke-width="1.5"/>` +
-        `<path d="M${R(x + 22)},${R(y + ph * 0.3)} C${R(x + pw * 0.4)},${R(y + ph * 0.36)} ${R(x + pw * 0.5)},${R(y + ph * 0.18)} ${R(x + pw - 20)},${R(y + ph * 0.24)}" fill="none" stroke="${WOOD.grain}" stroke-width="2" stroke-linecap="round"/>` +
-        `<rect x="${R(x + 13)}" y="${R(y + 13)}" width="${R(pw - 26)}" height="${R(ph - 26)}" rx="6" fill="none" stroke="${WOOD.groove}" stroke-width="2.2"/>` +
-        `<rect x="${R(x + 15)}" y="${R(y + 15)}" width="${R(pw - 30)}" height="${R(ph - 30)}" rx="5" fill="none" stroke="${WOOD.edge}" stroke-width="1.1"/>` +
-        carvedVine(x + 15, y + 15, pw - 30, ph - 30);
+      const x = st + c * (pw + st), y = st + r * (ph + st);
+      s += `<rect x="${R(x)}" y="${R(y)}" width="${R(pw)}" height="${R(ph)}" rx="8" fill="${P.panel}" stroke="${P.groove}" stroke-width="3"/>` +
+        `<rect x="${R(x + 3)}" y="${R(y + 3)}" width="${R(pw - 6)}" height="${R(ph - 6)}" rx="6" fill="none" stroke="${P.edge}" stroke-width="1.5"/>` +
+        `<rect x="${R(x + 14)}" y="${R(y + 14)}" width="${R(pw - 28)}" height="${R(ph - 28)}" rx="5" fill="none" stroke="${P.groove}" stroke-width="2"/>` +
+        `<rect x="${R(x + 16)}" y="${R(y + 16)}" width="${R(pw - 32)}" height="${R(ph - 32)}" rx="4" fill="none" stroke="${P.edge}" stroke-width="1"/>`;
     }
-    for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) s += rosette(st / 2 + c * (pw + st), st / 2 + r * (ph + st), 6.5);
-    // the skirting board, with the window's jewel light falling on it
-    s += `<rect y="${h - SK}" width="${w}" height="${SK}" fill="${WOOD.deep}"/><rect y="${h - SK}" width="${w}" height="3" fill="${WOOD.edge}"/>` +
-      `<rect y="${h - SK + 7}" width="${w}" height="2" fill="${WOOD.groove}"/>`;
+    const [rf, rc, re] = P.ros, line = P.studLine;
+    for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) {
+      const x = st / 2 + c * (pw + st), y = st / 2 + r * (ph + st), rr = 6.5;
+      s += `<circle cx="${R(x)}" cy="${R(y)}" r="${rr}" fill="${rf}" stroke="${line}" stroke-width="1.6"/>`;
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; s += `<path d="M${R(x)},${R(y)} L${R(x + rr * 0.82 * Math.cos(a - 0.24))},${R(y + rr * 0.82 * Math.sin(a - 0.24))} L${R(x + rr * 0.82 * Math.cos(a + 0.24))},${R(y + rr * 0.82 * Math.sin(a + 0.24))}Z" fill="${rc}"/>`; }
+      s += `<circle cx="${R(x)}" cy="${R(y)}" r="2.2" fill="${re}" stroke="${line}" stroke-width="1"/>`;
+    }
+    s += `<rect y="${h - SK}" width="${w}" height="${SK}" fill="${P.skirt}"/><rect y="${h - SK}" width="${w}" height="3" fill="${P.edge}"/>` +
+      `<rect y="${h - SK + 7}" width="${w}" height="2" fill="${P.groove}"/>`;
     const jw = ["#ff4a68", "#ffd43b", "#3f8fff", "#22d47c", "#b462ff"], pc = Math.min(5, Math.max(3, Math.floor(w / 90))), x0 = w / 2 - pc * 21;
-    for (let i = 0; i < pc; i++) { const x = x0 + i * 42; s += `<path d="M${x + 6},${h - SK + 12} h30 l-8,${SK - 14} h-30Z" fill="${jw[i % 5]}" opacity="0.5"/>`; }
+    for (let i = 0; i < pc; i++) { const x = x0 + i * 42; s += `<path d="M${x + 6},${h - SK + 12} h30 l-8,${SK - 14} h-30Z" fill="${jw[i % 5]}" opacity="0.45"/>`; }
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = s;
   }
