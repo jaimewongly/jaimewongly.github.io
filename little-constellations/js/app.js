@@ -501,6 +501,7 @@
   function stopShow() {
     if (!show) return;
     show.timers.forEach(clearTimeout);
+    if (show.chip) show.chip.remove();
     document.removeEventListener('pointerdown', show.skip, true);
     document.removeEventListener('keydown', show.skip, true);
     show = null;
@@ -544,13 +545,20 @@
       return;
     }
     const timers = [];
+    // the house 1.2 s grace first (the line that finished it never skips the show), then the "Tap to skip" chip
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement('div'); chip.className = 'skip-chip'; chip.textContent = 'Tap to skip'; chip.hidden = true;
+    document.body.appendChild(chip);
+    timers.push(setTimeout(() => { chip.hidden = false; }, GRACE));
     const skip = (ev) => {
+      if (ev.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(ev.key)) return;
+      if (performance.now() - t0 < GRACE) return;
       ev.preventDefault(); ev.stopPropagation();
       clearShower(); lightUp(false); Sfx.stopWin();   // the card's chime comes next: no clash
       if (ev.type === 'pointerdown' || ev.key === ' ' || ev.key === 'Enter') swallowNextClick();
       toCard();
     };
-    show = { timers, skip };
+    show = { timers, skip, chip };
     document.addEventListener('pointerdown', skip, true);   // added after sound.js's listeners, so they still run first
     document.addEventListener('keydown', skip, true);
     const start = Math.max(500, dur - 150);   // the shower starts as the last lines light
@@ -796,6 +804,17 @@
 
   // for testing in the console
   window.HashiApp = { get game() { return game; }, get graph() { return g; }, cycle, hint, undo, store };
+  // the smoke robot's forced win (tools/smoke/hooks.json): every line from the answer, then the usual win
+  window.__stars = {
+    solveIt() {
+      if (!game || game.solved || !$('loading').hidden) return 0;
+      const h = Hashi.hint(g, game.counts);
+      if (!h || !h.answer) return 0;
+      h.answer.forEach((c, k) => { game.counts[k] = c; });
+      afterMove();
+      return game.solved ? 1 : 0;
+    },
+  };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sfx.tap());
