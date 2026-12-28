@@ -19,6 +19,8 @@
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
 window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
+// MARBLE RUN (marble-run branch, 2026-12-28): hidden until the hub launches it (cover buddy, share picture, portfolio card). Delete this line to reveal it.
+window.ARCADE_HIDDEN.push("marble-run");
 
 
 // ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
@@ -126,6 +128,7 @@ window.ARCADE_KIND = {
   "hoodoo-digs": "Fossil dig", "racer": "Kart racing",
   "hive-five": "Guess the word",   // HIVE-FIVE
   "trail-ride": "Word ladder",   // TRAIL RIDE
+  "marble-run": "Contraption puzzle",   // MARBLE RUN
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -144,6 +147,7 @@ window.ARCADE_PLACE = {
   "patchwork-sums": "booknook", "kakuro": "booknook",
   "hive-five": "booknook",   // HIVE-FIVE: with Comfy Clues and Four's Company, Han's favourites
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
+  "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
   "spot-of-tea": "bakery", "the-usual": "bakery",   // Rosie's tea shop sits with the other sweet shops (its chocolates are Sweet Sleuth's)
@@ -200,6 +204,7 @@ window.ARCADE_ORDER = [
   "galaxies",
   "patchwork-sums",
   "trail-ride",   // TRAIL RIDE
+  "marble-run",   // MARBLE RUN
   "little-pinball",
   "parcel-post",
   "cake-stacks",
@@ -373,6 +378,12 @@ window.ARCADE_GAMES = [
       return { stats: [won && `${won} solved`], cont: going };
     },
   },
+  // MARBLE RUN (2026-12-28): build-then-watch contraption puzzles, 24 levels in 3 rooms. Saves in marblerun.v1:
+  // done = { levelId: { bonus } } (bonus = the few-pieces star), builds = the pieces left on each board.
+  { id: "marble-run", name: "Marble Run", url: "/marble-run/", img: "img/marble-run.jpg", blurb: "Set ramps, springs, fans and seesaws, press Go, and watch one marble ring every bell.", color: "#f3d9b8", tags: ["puzzle"],
+    read: (s) => { const d = s.json("marblerun.v1"), done = d && d.done && typeof d.done === "object" ? Object.values(d.done) : [];
+      const n = done.length, b = done.filter((x) => x && x.bonus).length;
+      return { stats: [n && `${n} of 24 levels`, b && `${b} bonus star${b === 1 ? "" : "s"}`], cont: false }; } },
   // TRAIL RIDE (2026-12-28): a word ladder up a Western cliff, endless trails. Saves in trailride.v1: stats.rides = trails
   // finished, stats.gold = gold stars (finished at par), trail = the one being ridden (won: true once at the top).
   { id: "trail-ride", name: "Trail Ride", url: "/trail-ride/", img: "img/trail-ride.jpg", blurb: "Change one letter at a time, every step a real word, and ride Blueberry the pony up the cliff to the sunset lookout.", color: "#f8c9a4", tags: ["puzzle"],
