@@ -549,10 +549,36 @@
     $("doneStar").innerHTML = gold ? `<svg viewBox="-26 -26 52 52">${TrailArt.sheriff(0, 0, 21)}</svg>` : `<svg viewBox="-26 -26 52 52"><path d="M-3 22 V-22" stroke="#7a4e32" stroke-width="5" stroke-linecap="round"/><path d="M-1 -20 h20 l-5 7 l5 7 h-20 Z" fill="#e0574b" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
     $("doneTitle").textContent = gold ? "Right on par!" : "Made it to the top!";
     $("doneLine").innerHTML = (gold ? `A gold sheriff's star, in ${n} step${n === 1 ? "" : "s"}.` : `${n} steps. This trail's par was ${t.par}.`) +
-      `<span class="done-path">${t.words.map((w) => w.toUpperCase()).join(" · ")}</span>`;
+      pathLine(t.words) + bestLine(t, n);
     renderPills();
     if (!quiet) setTimeout(() => $("nextBtn").focus({ preventScroll: true }), 50);
   }
+  // your trail as one flowing line, "COLD › CORD › CARD". A long one (over 9 words) shows its first and last three
+  // words round a "+8 more" button; tapping that opens the whole trail in a short box that scrolls inside the card.
+  // each word keeps its "›" with it (nowrap), so a wrapped line never starts with an arrow
+  const flow = (items) => items.map((x, i) => `<b>${x}${i < items.length - 1 ? `<i class="sep">›</i>` : ""}</b>`).join(" ");
+  function pathLine(words) {
+    const up = words.map((w) => w.toUpperCase());
+    if (up.length <= 9) return `<span class="done-path">${flow(up)}</span>`;
+    const more = `<button class="path-more" id="pathMore" aria-label="Show all ${up.length} words">+${up.length - 6} more</button>`;
+    return `<span class="done-path" id="donePath">${flow([...up.slice(0, 3), more, ...up.slice(-3)])}</span>` +
+      `<span class="done-path done-path-all" id="donePathAll" hidden>${flow(up)}</span>`;
+  }
+  // a quiet line under it: the shortest trail (the par path, over everyday words, so every word in it is a move the
+  // game takes and its length is par, as the help says), or a well-done when the player's trail was that short,
+  // whatever words they took. (The big list's true shortest often runs through words like TARN and TAIN and comes
+  // in under par, which would make "Right on par!" and the help's "fewest steps" read wrong.)
+  function bestLine(t, n) {
+    const p = TrailLadder.path(t.start.length, t.start, t.goal);
+    if (!p) return "";
+    const d = p.length - 1;
+    if (n <= d) return `<span class="done-best">You found the shortest trail!</span>`;
+    return `<span class="done-best">Shortest trail: ${flow(p.map((w) => w.toUpperCase()))} (${d} step${d === 1 ? "" : "s"})</span>`;
+  }
+  $("done").addEventListener("click", (e) => {
+    if (!e.target.closest("#pathMore")) return;
+    $("donePath").hidden = true; $("donePathAll").hidden = false;
+  });
   function endWinView() {
     winTimers.forEach(clearTimeout); winTimers = []; cancelAnimationFrame(flagRaf);
     showing = false; SND.hush();
@@ -696,7 +722,11 @@
     demoWin(len = 4, diff = "medium", over = false) {
       S.len = len; S.diff = diff; S.seenHelp = true; newTrail(); const t = S.trail;
       const p = TrailLadder.path(len, t.start, t.goal);
-      if (over) {   // wander off and back first: two steps over par
+      if (typeof over === "number" && over > 0) {   // a long wander first (for checking long trails on the card)
+        const fr = TrailLadder.lists(len).friendly, seen = new Set([t.start, t.goal]); let w = t.start; const q = [w];
+        for (let k = 0; k < over; k++) { const nx = fr.filter((v) => !seen.has(v) && TrailLadder.oneApart(v, w)); if (!nx.length) break; w = nx[Math.floor(Math.random() * nx.length)]; seen.add(w); q.push(w); }
+        const back = TrailLadder.path(len, w, t.goal); if (back) p.splice(0, p.length, ...q, ...back.slice(1));
+      } else if (over) {   // wander off and back first: two steps over par
         const L0 = TrailLadder.lists(len), x = L0.friendly.find((w) => TrailLadder.oneApart(w, p[0]) && w !== p[1]);
         if (x) p.splice(1, 0, x, p[0]);
       }
