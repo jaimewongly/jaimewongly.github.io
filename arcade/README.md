@@ -29,17 +29,12 @@ After changing files, bump `CACHE` in `sw.js` (e.g. `arcade-v2`) so installed co
 - `js/arcade.js`: builds the shelf, filters and progress badges
 - `manifest.webmanifest`, `sw.js`, `icons/`: install-as-an-app bits
 
-## Card pictures
+## Cover pictures
 
-Every game's picture (arcade tile 600x360 and portfolio card 800x480) comes from one kit in `tools/cards/`,
-in the "framed screen" style: the game's own screen with a rounded brown outline and flat shadow,
-on its tile colour with soft polka dots.
+Every game's arcade cover (`img/<id>.jpg`, 480x480) is a recipe in `tools/covers/covers.html`; read
+`tools/covers/README.md` first and run its `check_covers.py` before handing off. Share pictures (og-image) come from
+the cover with `python tools/og/make_og.py`. The whole routine, portfolio cards included, is in
+`docs/playbooks/covers-og-portfolio.md` at the repo root.
 
-To add a game:
-
-1. Take a 1200x720 screenshot of the live game mid-play (no menu, no finished picture) and save it as `tools/cards/raw/<id>.jpg`.
-2. In `tools/cards/make_cards.py`, add the game to `SUBJECT` (the board's box in the screenshot), `COLOR` (its tile colour) and `NAMES` (arcade and portfolio file names).
-3. Run `python make_cards.py build`, then `python make_cards.py install <arcade folder> <portfolio folder>`.
-4. Bump `CACHE` in `sw.js`.
-
-A game whose star character sits outside the board can add a transparent PNG in `tools/cards/art/` and list it in `MASCOT` (Carrot Patch's bunny does this).
+The old card kit in `tools/cards/` (`make_cards.py`, the "framed screen" tiles) is **retired**: don't use it or
+copy it.

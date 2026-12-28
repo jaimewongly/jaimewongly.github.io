@@ -8,7 +8,8 @@ A cozy little pinball table for the Cozy Arcade: one classic table in the Cream 
 - Also on the table: three pop bumpers, two slingshots, a spinner in the left lane, a dish in the right lane and two star buttons.
 - Three balls a game, classic rules: a ball that slips between the flippers is done. No timers, no free comeback.
 - The end is kind: "New high score!" with a party when you beat your best, "So close!" otherwise.
-- A quiet tune, sounds and (in the app) little buzzes, each with its own switch in Settings.
+- A quiet tune and sounds, each with its own switch in Settings. In the iPhone app it also gives little buzzes;
+  the app's one "Little buzzes" switch controls them (the game itself has no buzz switch, and the website never buzzes).
 
 Plain HTML, CSS and JS; no build step. Serve the folder with any static web server and open `index.html`.
 
