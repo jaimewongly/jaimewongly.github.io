@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=block" rel="stylesheet">
+<script src="themes.js"></script>
+<style>
+body{margin:0;background:#fbf5ec;font-family:Fredoka,sans-serif;color:#7a4e32;width:1716px}
+h1{margin:22px 28px 2px;font-size:30px}
+.sub{margin:0 28px 14px;font-size:16px;color:#9a6e50}
+.cols{display:flex;gap:24px;padding:0 24px}
+.col{width:390px}
+.col h2{margin:0 0 4px;font-size:21px}.col p{margin:0 0 8px;font-size:14px;color:#9a6e50;min-height:36px}
+iframe{width:390px;border:3px solid #7a4e32;border-radius:26px;display:block;background:#fff}
+.sw{margin:22px 28px 0;display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.sw div{font-size:12.5px;text-align:center}
+.sw i{display:block;height:26px;border:2px solid #7a4e32;border-radius:8px;margin-top:3px;font-style:normal;font-size:11px;line-height:26px}
+.rules{margin:18px 28px 26px;font-size:14.5px;line-height:1.45;columns:2;column-gap:36px}
+.rules b{color:#5a4030}
+</style></head><body>
+<h1>Covers with their own world: a study</h1>
+<p class="sub">The games list on a phone (the real card CSS, 2 across). Only the wall behind the board, the shelf and the card colour change: boards, tilt, outline and buddies stay as they are. The chips show sample progress.</p>
+<div class="cols">
+  <div class="col"><h2>Now</h2><p>The generic dotted wall on most covers; card colours picked one by one.</p><iframe data-s="cur"></iframe></div>
+  <div class="col"><h2>A: subtle</h2><p>A pale wall in the game's colour, with its own little motif in one shade deeper.</p><iframe data-s="A"></iframe></div>
+  <div class="col"><h2>B: bolder</h2><p>The game's own page colour (as Roly Poly does now), motif a touch stronger; card body washed in its colour.</p><iframe data-s="B"></iframe></div>
+  <div class="col"><h2>Reviewers' pick: B, refined</h2><p>B walls, darks lifted and kept apart, Hive comb calmer, Stained Glass rose; cream card bodies; hues spread.</p><iframe data-s="F"></iframe></div>
+</div>
+<div class="sw" id="sw"></div>
+<div class="rules">
+<b>Same for every cover:</b> the board fitted to one height, tilted +2 degrees, the dark outline; the buddy lower left with feet on the line; one flat wooden shelf (#e4c39a, no tablecloth stripes).<br>
+<b>The wall:</b> one flat colour from the game's own page, plus a sparse motif from the game's world (or its real wallpaper: Roly Poly's carpet, the Jazz Lounge, Hive Five's comb), all in one colour a shade from the wall. No gradients, stripes or gingham; motifs never touch the board's edge colours.<br>
+<b>The card colour:</b> strip and chips from one muted family (lightness 80 to 85%; saturation 35 to 55%, yellows up to 85% so they stay clear), hue from the wall; neighbours at least 20 degrees apart. Card bodies stay cream.<br>
+<b>Strength (the pick):</b> light walls at 78 to 88% lightness with the motif one shade deeper; dark walls only for true night or party worlds, lifted to mid-dusk so they stay lighter than a dark board, each a different hue (carpet navy, lounge plum, dusk indigo), at most about 6 in the list and never two side by side.
+</div>
+<script>
+(async () => {
+  const ids = Object.keys(COVER_THEMES);
+  document.getElementById("sw").innerHTML = ids.map((id) => { const t = COVER_THEMES[id];
+    return `<div>${t.name}<i style="background:${t.A.wall}">A wall</i><i style="background:${t.B.wall};color:${/^#[0-6]/.test(t.B.wall) ? "#fff" : "#7a4e32"}">B wall</i><i style="background:${COVER_CARD(id)}">card A/B</i><i style="background:${t.F.wall};color:${/^#[0-6]/.test(t.F.wall) ? "#fff" : "#7a4e32"}">pick wall</i><i style="background:${COVER_CARD(id, "F")}">pick card</i></div>`; }).join("");
+  const fr = [...document.querySelectorAll("iframe")];
+  await Promise.all(fr.map((f) => new Promise((ok) => { f.onload = ok; f.src = "phone.html?s=" + f.dataset.s; })));
+  await new Promise((ok) => setTimeout(ok, 800));
+  const h = Math.max(...fr.map((f) => f.contentDocument.documentElement.scrollHeight));
+  fr.forEach((f) => (f.style.height = h + "px"));
+  document.title = "ready " + document.body.scrollHeight;
+})();
+</script></body></html>
