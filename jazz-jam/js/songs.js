@@ -307,8 +307,10 @@
   // The scheduler books an event only when the groove is at its level as its moment comes, so a layer joins (or
   // drops out) on the beat. Built without the song's dice, so the songs themselves stay exactly as they were.
   //   groove 2: the hi-hat's foot on the backbeat, a soft ride for the brushes songs, the piano pushing into each chord
-  //   groove 3: the room claps along (snaps in a ballad, claps and a clave in a bossa), the horns hold soft backing notes
-  //   groove 4: a crash at each phrase, the horns' shout hits into every other bar, a run up the keys at each phrase end
+  //   groove 3: the room claps along (snaps in a ballad, claps and a clave in a bossa), the horn section's backing
+  //             chords (two or three voices), the piano's left hand
+  //   groove 4: a brushed swell at each phrase, harmonised horn pushes, a counter-melody answering the tune (or
+  //             piano answers and runs in the songs without horns)
   function grooveLayers(song, bar, t0, ch, next, bpb, ride, add, swing, soloist, leadLine) {
     const horns = [song.band.includes("luigi") && "sax", song.band.includes("snowpig") && "trumpet"].filter(Boolean);
     const drums = song.band.includes("pepper"), keys = song.band.includes("leelee") && !(bar.si === 0 && song.id === "lamplight-stroll");
@@ -324,30 +326,47 @@
     if (ballad) back.forEach((b) => add(t0 + b, "snap", { v: 1, g: 3 }));
     else back.forEach((b) => add(t0 + b, "clap", { v: bossa ? 0.6 : 1, g: 3 }));
     if (bossa) (bar.i % 2 ? [1, 2] : [0, 1.5, 3]).forEach((b) => add(t0 + b, "clave", { v: 0.8, g: 3 }));
-    const c0 = ch[0];
+    const c0 = ch[0], keyTone = (c, iv) => (c.root + iv) % 12;
+    // the voices of a chord's colour: its third, seventh and ninth, close together between lo and hi
+    const colour = (c, lo, hi) => { const out = []; [c.q.tones[1], c.q.tones[3], 14].forEach((iv) => { let m = lo + ((keyTone(c, iv) - lo) % 12 + 12) % 12; if (m > hi) m -= 12; out.push(m); }); return out.sort((a, b) => a - b); };
     if (horns.length) {
-      const padInst = horns.find((h) => h !== soloist) || horns[0];
+      // groove 3: the horn section's backing chords, two or three voices, under everyone but the soloist
+      const free = horns.filter((h) => h !== soloist), pad = free.length ? free : [horns[0]];
       if (bar.part !== "head") {
-        const pool = leadTones(c0, 60, 72), third = pool.find((m) => m % 12 === (c0.root + c0.q.tones[1]) % 12) || pool[1];
-        add(t0, "lead", { m: third, d: bpb * 0.9, inst: padInst, v: 0.5, g: 3 });
+        const v3 = colour(c0, 58, 72), voices = pad.length > 1 ? v3 : v3.slice(0, 2);
+        voices.forEach((m, j) => add(t0 + j * 0.015, "lead", { m, d: bpb * 0.9, inst: pad.length > 1 ? (j === voices.length - 1 ? "trumpet" : "sax") : pad[0], v: 0.36, g: 3 }));
       } else if (horns.length > 1 && leadLine && !(song.lead2 && bar.si >= song.sections.length - 1)) {
         leadLine.forEach(([a, d, m]) => {
           const c = ch[Math.min(bpb - 1, Math.floor(a))], under = leadTones(c, 55, 80).filter((x) => x < m - 2).pop();
-          if (under) add(t0 + swing(a), "lead", { m: under, d: d * 0.94, inst: padInst, v: 0.58, g: 3 });
+          if (under) add(t0 + swing(a), "lead", { m: under, d: d * 0.94, inst: pad[0], v: 0.55, g: 3 });
         });
       }
     } else if (keys && bar.i % 2 === 0) {
-      const v = voicing(c0); add(t0 + 0.02, "piano", { m: v[v.length - 1] + 12, d: bpb * 0.8, v: 0.42, g: 3 });
+      const v = voicing(c0); add(t0 + 0.02, "piano", { m: v[v.length - 1] + 12, d: bpb * 0.8, v: 0.4, g: 3 });
     }
-    // groove 4
-    if (drums && bar.i % 4 === 0) { add(t0, "crash", { v: ballad ? 0.7 : 1, g: 4 }); add(t0, "kick", { v: 0.7, g: 4 }); }
+    // groove 3: Leelee's left hand fills in under her comping, the third and seventh low and warm
+    if (keys && !(bar.i % 2 && ballad)) colour(c0, 52, 64).slice(0, 2).forEach((m, j) => add(t0 + j * 0.02, "piano", { m, d: bpb * 0.85, v: 0.3, g: 3 }));
+    // groove 4: a brushed cymbal swell at each phrase (no hard crash), a soft kick
+    if (drums && bar.i % 4 === 0) { add(t0, "swish", { v: 1, d: 2, g: 4 }); add(t0, "kick", { v: 0.5, g: 4 }); }
+    // groove 4: the horns push into every other bar in harmony, three voices
     if (bar.i % 2 === 1 && !ballad) {
-      const nv = voicing(next), hi = (m) => { while (m < 64) m += 12; while (m > 81) m -= 12; return m; };
-      if (horns.length) horns.forEach((h) => add(push, "lead", { m: hi(h === "trumpet" ? nv[3] + 12 : nv[1] + 12), d: 0.42, inst: h, v: bar.part === "head" ? 0.7 : 1, g: 4 }));
-      else if (keys) nv.forEach((m, j) => add(push + j * 0.008, "piano", { m: m + 12, d: 0.32, v: 0.55, g: 4 }));
-      else if (drums) { add(push, "rim", { v: 1.1, g: 4 }); add(push, "kick", { v: 0.6, g: 4 }); }
+      const nv = colour(next, 62, 77);
+      if (horns.length) nv.forEach((m, j) => add(push + j * 0.006, "lead", { m, d: 0.5, inst: horns.length > 1 ? (j === 2 ? "trumpet" : "sax") : horns[0], v: bar.part === "head" ? 0.42 : 0.6, g: 4 }));
+      else if (keys) voicing(next).forEach((m, j) => add(push + j * 0.008, "piano", { m: m + 12, d: 0.36, v: 0.5, g: 4 }));
+      else if (drums) { add(push, "rim", { v: 0.9, g: 4 }); add(push, "kick", { v: 0.5, g: 4 }); }
     }
-    if (keys && bar.i % 4 === 3) { const v = voicing(c0), step = bpb === 3 ? 1 / 6 : 1 / 3; for (let j = 0; j < 6; j++) add(t0 + bpb - 2 + j * step, "piano", { m: v[j % 4] + 12 * (1 + Math.floor(j / 4)), d: 0.3, v: 0.48, g: 4 }); }
+    // groove 4: a counter-melody that answers the tune at each phrase's end, a third under it on the second horn
+    if (bar.i % 4 === 3) {
+      const ans = leadTones(c0, 62, 77).slice(-4).reverse().slice(0, 3), at = [bpb - 2, bpb - 1.5, bpb - 1].map((b) => t0 + swing(Math.max(0, b)));
+      if (horns.length) {
+        const who = horns.find((h) => h !== soloist) || horns[0], two = horns.find((h) => h !== who);
+        ans.forEach((m, j) => {
+          add(at[j], "lead", { m, d: j === 2 ? 0.9 : 0.45, inst: who, v: 0.62, g: 4 });
+          if (two) { const under = leadTones(c0, 55, 77).filter((x) => x < m - 2).pop(); if (under) add(at[j], "lead", { m: under, d: j === 2 ? 0.9 : 0.45, inst: two, v: 0.42, g: 4 }); }
+        });
+      } else if (keys) ans.forEach((m, j) => add(at[j], "piano", { m: m + 12 <= 84 ? m + 12 : m, d: 0.45, v: 0.42, g: 4 }));
+    }
+    if (keys && !horns.length && bar.i % 8 === 5) { const v = voicing(c0), step = bpb === 3 ? 1 / 6 : 1 / 3; for (let j = 0; j < 6; j++) add(t0 + bpb - 2 + j * step, "piano", { m: v[j % 4] + 12 * (1 + Math.floor(j / 4)), d: 0.3, v: 0.45, g: 4 }); }
   }
 
   // ---------- the whole song ----------
