@@ -19,8 +19,6 @@
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
 window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
-// MARBLE RUN (marble-run branch, 2026-12-28): hidden until the hub launches it (cover buddy, share picture, portfolio card). Delete this line to reveal it.
-window.ARCADE_HIDDEN.push("marble-run");
 
 
 // ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
@@ -48,6 +46,7 @@ window.ARCADE_ADDED = {
   "billiards": "2026-12-26",
   "hoodoo-digs": "2026-12-27",
   "hive-five": "2026-12-27",   // HIVE-FIVE (Book Nook word game for Han); the hub may move this to its launch day
+  "marble-run": "2026-12-28",
 };
 
 // UPDATED: a big update to a game players already know (Jaime, 2026-12-25: "almost as big as a new game").
