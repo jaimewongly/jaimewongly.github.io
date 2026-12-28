@@ -31,7 +31,8 @@ LIM = dict(
     frame_ms=16.7,           # mean script ms per drawn frame (2 steps + 1 draw) with the CPU slowed --cpu (2) times: one 60 fps frame
     frame_p95=25.0,          #   (the 20 courses: about 8 to 15 ms; the garden, the heaviest, about 15)
     garbage_kb=520.0,        # KB of garbage per drawn frame (sampled heap profile, collected objects included; the 20 courses: about 300 to 450)
-    race_s=(80.0, 135.0),    # the reference driver's 3-lap race time
+    race_s=(80.0, 135.0),    # the reference driver's whole race (3 laps, a 7-lap oval or a journey's 3 legs)
+    runout_extra=300,        # a journey's road past the finish: the draw distance (K.draw) plus this (about 5 s at top speed)
     ref_place=(1.2, 3.8),    # the reference driver's mean place (the house sims: about 2.1 over every course)
     ref_gap=(-6.0, 6.0),     # the reference driver's mean gap to the winner (or, when it won, to second): seconds
     pause_long=0,            # frames over 200 ms in the 7 s after a 5.5 s pause
@@ -290,13 +291,16 @@ def run_track(b, a, rep, t, checks):
         rep.ok(tid, "race", stuck == 0 and all(r["refT"] for r in Rr), f"nobody got stuck in {len(Rr)} races ({[r['finished'] for r in Rr]} of 8 home before the results)",
                f"stuck karts: {stuck} times a kart didn't move 3 pieces in 6 s; reference finished: {[bool(r['refT']) for r in Rr]}")
         fin = [r for r in Rr if r["refT"]]
+        sh = J("window.__racer.shape ? window.__racer.shape() : null") or {}; laps, legs = sh.get("laps") or 3, sh.get("legs")
         if fin:
             rt = statistics.mean(r["refT"] for r in fin); pl = statistics.mean(r["place"] for r in Rr); gp = statistics.mean([r["gap"] for r in fin if r["gap"] is not None] or [0])
-            rep.ok(tid, "race", LIM["race_s"][0] <= rt <= LIM["race_s"][1], f"race {rt:.1f} s ({rt / 3:.1f} s a lap)", f"race {rt:.1f} s, outside {LIM['race_s']} s")
+            rep.ok(tid, "race", LIM["race_s"][0] <= rt <= LIM["race_s"][1], f"race {rt:.1f} s ({rt / laps:.1f} s a {'leg' if legs else 'lap'})", f"race {rt:.1f} s, outside {LIM['race_s']} s")
             rep.ok(tid, "race", LIM["ref_gap"][0] <= gp <= LIM["ref_gap"][1], f"reference driver: gap to the winner (or second) {gp:+.1f} s",
                    f"balance: the reference driver's mean gap {gp:+.1f} s (keep {LIM['ref_gap']})")
             rep.ok(tid, "race", LIM["ref_place"][0] <= pl <= LIM["ref_place"][1], f"reference driver: mean place {pl:.1f}",
                    f"the reference driver's mean place {pl:.1f} over {len(Rr)} races (keep {LIM['ref_place']}): run --races 10 to be sure", warn=True)
+            if laps > 3 and not legs:   # a many-lap oval: how many friends get lapped (the point of it)
+                rep.add(tid, "race", "INFO", f"lapped a race: by the reference driver {[r.get('lappedByRef', 0) for r in Rr]}, by the winner {[r.get('lappedByWinner', 0) for r in Rr]}; places {[r['place'] for r in Rr]}")
             ch = statistics.mean(r["course"] for r in Rr)
             rep.ok(tid, "race", ch <= 1.0, f"hits from the course {ch:.1f} a race", f"the course itself hits the reference driver {ch:.1f} times a race (verge rule: keep it under 1)", warn=True)
     if "pause" in checks:
@@ -319,8 +323,13 @@ def layout_verdicts(rep, tid, L):
     good = s["maxCurve"] == 0 and s["maxSlope"] <= 0.02 and s["onRoadProps"] == 0 and s["firstParcel"] >= LIM["first_parcel"] and (s["firstJump"] is None or s["firstJump"] >= LIM["start_ahead"]) and not s["obstaclesNear"]
     rep.ok(tid, "layout", good, f"start grid straight, flat and clear; first parcels {s['firstParcel']} pieces on", f"start: bend {s['maxCurve']}, slope {s['maxSlope']}, props on road {s['onRoadProps']}, first parcels at {s['firstParcel']}, first jump {s['firstJump']}, obstacles {s['obstaclesNear']}")
     g = L["geo"]
-    rep.ok(tid, "layout", g["maxCurve"] <= LIM["max_curve"] and g["heightGap"] < 5, f"bends <= {g['maxCurve']}, the loop closes in height ({g['heightGap']})",
-           f"geometry: tightest bend {g['maxCurve']} (<= {LIM['max_curve']}), height step at the line {g['heightGap']} (< 5)")
+    if L.get("legs"):   # a journey (cup 7): the route is open; its run-out past the finish hides the wrap back to the start
+        need = L["draw"] + LIM["runout_extra"]
+        rep.ok(tid, "layout", g["maxCurve"] <= LIM["max_curve"] and L["runout"] >= need, f"bends <= {g['maxCurve']}; journey of {len(L['legs'])} legs, run-out {L['runout']} pieces past the finish",
+               f"geometry: tightest bend {g['maxCurve']} (<= {LIM['max_curve']}), run-out past the finish {L['runout']} pieces (>= {need}: the draw distance plus about 5 s of driving)")
+    else:
+        rep.ok(tid, "layout", g["maxCurve"] <= LIM["max_curve"] and g["heightGap"] < 5, f"bends <= {g['maxCurve']}, the loop closes in height ({g['heightGap']})",
+               f"geometry: tightest bend {g['maxCurve']} (<= {LIM['max_curve']}), height step at the line {g['heightGap']} (< 5)")
     rep.ok(tid, "layout", g["maxSlope"] <= LIM["max_slope"] and g["maxCrest"] <= LIM["max_crest"], f"slopes <= {g['maxSlope']}, crests <= {g['maxCrest']} (outside jumps)",
            f"steep or sharp outside a jump: slope {g['maxSlope']} at seg {g['slopeAt']} (<= {LIM['max_slope']}), change of slope {g['maxCrest']} at seg {g['crestAt']} (<= {LIM['max_crest']}): the road ahead hides or the camera dips; check by driving it", warn=True)
     for j in L["jumps"]:
@@ -330,8 +339,10 @@ def layout_verdicts(rep, tid, L):
                f"jump at {j['seg']}: at top speed {j['top']}, slowest {j['lo']} (must land on road, {lo_t}-{hi_t} s in the air)")
         if j["hi"]["gap"]: rep.add(tid, "layout", "WARN", f"jump at {j['seg']}: with a full boost it lands on a gap at seg {j['hi']['land']} ({j['hi']['over']} pieces on): it hops again, check it reads well")
     it = L["items"]
-    rep.ok(tid, "layout", it["parcelsOff"] == 0 and it["parcelsOnGap"] == 0 and it["sweetsOnGap"] == 0 and it["parcelRows"] >= 3,
-           f"{it['parcelRows']} parcel rows and {it['sweets']} treasures on the road", f"items: {it}")
+    laps = L.get("laps") or 3   # parcel rows: 3 a lap on a 3-lap course; a journey, 3 in every leg; a many-lap oval, 7 a race (1 a lap)
+    rows_ok = all(n >= 3 for n in it["legRows"]) if it.get("legRows") else it["parcelRows"] * laps >= 7 and it["parcelRows"] >= 1
+    rep.ok(tid, "layout", it["parcelsOff"] == 0 and it["parcelsOnGap"] == 0 and it["sweetsOnGap"] == 0 and rows_ok,
+           f"{it['parcelRows']} parcel rows" + (f" (by leg {it['legRows']})" if it.get("legRows") else f" x {laps} laps") + f" and {it['sweets']} treasures on the road", f"items: {it}")
     mm = L["mem"]
     rep.ok(tid, "layout", (mm["worldMB"] <= LIM["world_mb"]) and mm["maxSide"] <= LIM["max_side"], f"world bake {mm['worldMB']} MB, biggest canvas {mm['maxSide']} px",
            f"world bake {mm['worldMB']} MB (<= {LIM['world_mb']}), biggest canvas {mm['maxSide']} px ({mm['maxName']}, <= {LIM['max_side']}): iPhones close the page")

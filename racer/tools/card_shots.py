@@ -23,6 +23,7 @@ SPOTS = {
     "treetop": (0.500, 0.0),   # the rope bridge between the tree houses
     "jungle": (0.370, 0.0),    # the Great Tree's root arch, where the spiral climb starts
     "pasta": (0.500, 0.0),     # between the lasagne towers
+    "pancake": (0.370, 0.0),   # on the waffle in the syrup lake: Pancake Peak and the falls ahead
     "dessert": (0.375, 0.0),   # the layer-cake mountain ahead
     "farm": (0.250, 0.0),      # the corn maze gate
     "blossom": (0.125, 0.0),   # the blossom tunnel
@@ -38,6 +39,9 @@ SPOTS = {
     "town": (0.512, 0.0),      # [track-town] the castle gate across the moat and its drawbridge (baked in summer daytime: ?season=summer&time=day)
     "hamster": (0.512, 0.0),   # [hamster] down the clear tube to the giant wheel and its runner (a test track)
     "hoodoo": (0.386, 0.0),    # HOODOO: up the Brachiosaurus's neck toward his head (test track)
+    "splash": (0.045, 0.0),    # SPLASH: the slide tower ahead, its tangled tubes, palms and a mushroom fountain (cup 7)
+    "clock": (0.79, 0.3),    # Tick Tock Speedway: round the bend to the open gold lid, the numerals, the bow over the start
+    "beanstalk": (0.07, 0.0),  # [beanstalk] through the pea-pod tunnel, the beanstalk rising behind
 }
 VW, VH = 800, 560           # the game's view while capturing; the card is a 200:112 band of it (CROP_Y down), less bare road
 CROP_Y, CROP_H = 34, 448

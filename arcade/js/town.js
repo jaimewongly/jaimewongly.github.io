@@ -620,6 +620,10 @@
     { id: "marble-run", game: "marble-run", date: "2026-12-28", until: "2027-02-04", img: "img/marble-run.jpg",
       head: "Marble Run is here!", note: "Three rooms to play in: the Workshop, the Clock Tower and the Saloon. Set ramps, springs, fans and seesaws to ring every bell, and fill your marble jar.",
       links: [["Play Marble Run", "/marble-run/", "marble-run"]] },
+    // the racer's seventh cup, one big paper (its own id, so players who read the Hometown one still get it)
+    { id: "rally-daydream", date: "2026-12-29", until: "2027-02-05", img: "img/news-daydream-cup.jpg",
+      head: "The Daydream Cup is here!", note: "Four new races in Toot Toot Rally: climb Pancake Peaks, race seven laps round a giant pocket watch at Tick Tock Speedway, and ride the slides at Splash Slide Park. Then Up the Beanstalk, one long climb from the veggie patch to above the clouds.",
+      links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
     // the racer's new cup (update 2), one big paper; it took over the short "on the games list" one (id rally-list)
     { id: "rally-cup", date: "2026-12-28", until: "2027-02-04", img: "img/news-hometown-cup.jpg",
       head: "A new cup at the Speedway!", note: "The Hometown Cup is four new races: Around the Town, Hamster Hideaway, Hoodoo Badlands and Tiny in My Room, which races through your own decorated bedroom. Toot Toot Rally is on the games list now too.",

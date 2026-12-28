@@ -64,7 +64,8 @@ window.TRACK_CHECK = (() => {
     const T0 = load(id), world = worldOf(T0);
     const ord = order(id);   // also draws 24 spots round the lap: the world's lazy pieces get made, and we learn which kinds the kits draw
     const T = R().T, K = R().K, N = T.N, SEG = T.SEG, rw = K.roadW, kit = new Set(ord.kit), plain = new Set(ord.plain);
-    const out = { id, theme: T.theme, world, N, laps: K.laps, onRoad: {}, floating: {}, overDrop: {}, noPicture: {}, noWidth: {}, kinds: 0, kit: ord.kit, own: ord.own, order: ord };
+    const shape = R().shape ? R().shape() : { laps: K.laps, legs: null };
+    const out = { id, theme: T.theme, world, N, laps: shape.laps, legs: shape.legs, finish: shape.finish, runout: shape.legs ? N - shape.finish : null, draw: K.draw, onRoad: {}, floating: {}, overDrop: {}, noPicture: {}, noWidth: {}, kinds: 0, kit: ord.kit, own: ord.own, order: ord };
     const used = new Set();
     for (let i = 0; i < N; i++) {
       const s = T.segs[i], wall = s.wall || K.wall;
@@ -138,6 +139,8 @@ window.TRACK_CHECK = (() => {
       parcelsOff: T.parcels.filter((p) => Math.abs(p.x) > 0.85).length,
       parcelsOnGap: T.parcels.filter((p) => T.segs[p.seg % N].gap).length,
       parcelRows: [...new Set(T.parcels.map((p) => p.seg))].length,
+      // a journey: parcel rows in each leg (from its gate to the next, the last to the finish)
+      legRows: shape.legs ? shape.legs.map((l, n) => { const b = n + 1 < shape.legs.length ? shape.legs[n + 1].seg : shape.finish; return [...new Set(T.parcels.filter((p) => p.seg >= l.seg && p.seg < b).map((p) => p.seg))].length; }) : null,
       sweetsOff: T.sweets.filter((w) => Math.abs(w.x) > 0.9).length,
       sweetsOnGap: T.sweets.filter((w) => T.segs[w.seg % N].gap).length,
       sweets: T.sweets.length,
@@ -325,12 +328,16 @@ window.TRACK_CHECK = (() => {
       const r = begin(id, true), st = r.stats, s0 = { ow: st.ow || 0, course: st.owCourse || 0, bumps: st.bumpN || 0 };
       const ks = r.karts(), p = r.player(); let guard = 0, stuck = 0;
       const last = ks.map((x) => ({ d: x.d, t: 0 }));
+      const lapLen = r.T.laps ? r.T.LEN : Infinity;   // lapped: a whole lap behind (laps only)
+      let byRef = null, byWin = null;
       while (guard++ < 2000) {
         r.steps(30);
         const t = r.info().raceT;
         ks.forEach((x, i) => {   // stuck: a kart still racing that hasn't moved 3 road pieces in 6 s
           if (x.finished || x.d - last[i].d > 600) { last[i].d = x.d; last[i].t = t; } else if (t - last[i].t > 6) { stuck++; last[i].t = t; }
         });
+        if (byRef == null && p.finished) byRef = ks.filter((x) => x !== p && p.d - x.d >= lapLen).length;
+        const w0 = ks.find((x) => x.finished); if (byWin == null && w0) byWin = ks.filter((x) => w0.d - x.d >= lapLen).length;
         if (ks.every((x) => x.finished) || r.state === "results" || r.state === "menu") break;
         if (p.finished && t > p.finishT + 45) break;
         if (t > 400) break;
@@ -341,7 +348,7 @@ window.TRACK_CHECK = (() => {
       res.push({ finished: fin.length, stuck, place: place || 9, refT: p.finished ? +p.finishT.toFixed(2) : null, winT: win ? +win.finishT.toFixed(2) : null,
         gap: p.finished && win ? (win === p ? (second ? +(p.finishT - second.finishT).toFixed(2) : null) : +(p.finishT - win.finishT).toFixed(2)) : null,
         botFast: bots.length ? +Math.min(...bots).toFixed(2) : null, botSlow: bots.length ? +Math.max(...bots).toFixed(2) : null,
-        hits: (st.ow || 0) - s0.ow, course: (st.owCourse || 0) - s0.course, bumps: (st.bumpN || 0) - s0.bumps });
+        hits: (st.ow || 0) - s0.ow, course: (st.owCourse || 0) - s0.course, bumps: (st.bumpN || 0) - s0.bumps, lappedByRef: byRef || 0, lappedByWinner: byWin || 0 });
     }
     return { id, races: res };
   }

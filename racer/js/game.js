@@ -7,12 +7,27 @@
   // every track (js/track.js, js/track-harbour.js); T is the one being raced, and its theme draws its world
   const TRACKS = window.TRACKS && window.TRACKS.length ? window.TRACKS : [TRACK];
   let T = TRACKS[0];
+  // ---------- how long a race is (cup 7) ----------
+  // A loop is raced T.laps times (default K.laps, 3; the Rally Oval sets 7). A JOURNEY (T.legs) is one run from the start
+  // line to T.FINISH, a different piece of road between each leg gate: T.legs = [{ name, seg }], the first leg's seg being
+  // START. The pieces after FINISH are a run-out (at least K.draw + 300 long, so the wrap back to the start is never in
+  // view before the results). unitLen() is "one classic lap" of this race (a third of it), what the feel numbers scale by
+  // (rubber banding, the leader's lead, hats, the duck), so a 7-lap oval and a journey feel like the other courses.
+  const lapsOf = () => (T.legs ? T.legs.length : (T.laps || K.laps));
+  const raceLen = () => (T.legs ? (T.FINISH - T.START) * T.SEG : lapsOf() * T.LEN);
+  const unitLen = () => raceLen() / K.laps;
+  function stageOf(d) {   // which lap (or leg) a race distance is on, from 0 (a loop's grid, behind the line, is -1)
+    if (!T.legs) return Math.floor(d / T.LEN);
+    let n = 0; for (let i = 1; i < T.legs.length; i++) if (d >= (T.legs[i].seg - T.START) * T.SEG) n = i;
+    return n;
+  }
   const A = ART, SEG = T.SEG;
   const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE, jungle: window.JUNGLE || window.SCENE, treetop: window.TREETOP || window.SCENE, pasta: window.PASTA || window.SCENE, dessert: window.DESSERT || window.SCENE, farm: window.FARM || window.SCENE, volcano: window.VOLCANO || window.SCENE, pirate: window.PIRATE || window.SCENE, blossom: window.BLOSSOM || window.SCENE, sea: window.SEA || window.SCENE, mine: window.MINE || window.SCENE, snow: window.SNOWY || window.SCENE, city: window.TWINKLE || window.SCENE, moon: window.MOON || window.SCENE, library: window.LIBRARY || window.SCENE };
   if (window.FAIRGROUND) THEMES.fair = window.FAIRGROUND;   // the Fairground (js/scenery-fair.js)
   if (window.MYROOM) THEMES.room = window.MYROOM;   // ROOM: Tiny in My Room (js/scenery-room.js), a test track for now
   if (window.TOWNRUN) THEMES.town = window.TOWNRUN;   // [track-town] Around the Town (js/scenery-town.js), update 2
   if (window.HIDEAWAY) THEMES.hamster = window.HIDEAWAY;   // [hamster] Hamster Hideaway, a test track (js/scenery-hamster.js)
+  if (window.TICKTOCK) THEMES.clock = window.TICKTOCK;   // CLOCK: Tick Tock Speedway (js/scenery-clock.js), cup 7
   if (window.BADLANDS) THEMES.hoodoo = window.BADLANDS;   // HOODOO: Hoodoo Badlands (js/scenery-hoodoo.js), a test track for now
   const J = window.JUMPS || null;   // airborne jumps (js/jumps.js): only tracks with T.jumps use them
   const TH = () => THEMES[T.theme] || SCENE;
@@ -204,6 +219,10 @@
   if (window.TOWNRUN) WORLD_BAKE.town = "TOWNRUN";   // [track-town] Around the Town
   WORLD_BAKE.hamster = "HIDEAWAY";   // [hamster] Hamster Hideaway's pictures (js/scenery-hamster.js)
   if (window.BADLANDS) WORLD_BAKE.hoodoo = "BADLANDS";   // HOODOO: its world bakes only while it is raced
+  if (window.BREAKFAST) { THEMES.pancake = window.BREAKFAST; WORLD_BAKE.pancake = "BREAKFAST"; }   // PANCAKE: Pancake Peaks (js/scenery-pancake.js), cup 7
+  if (window.SPLASH) { WORLD_BAKE.splash = "SPLASH"; THEMES.splash = window.SPLASH; }   // SPLASH: Splash Slide Park (js/scenery-splash.js), bakes only while raced
+  if (window.TICKTOCK) WORLD_BAKE.clock = "TICKTOCK";   // CLOCK: Tick Tock Speedway's pictures, only while it is raced
+  if (window.BEANSTALK) { THEMES.beanstalk = window.BEANSTALK; WORLD_BAKE.beanstalk = "BEANSTALK"; }   // [beanstalk] Up the Beanstalk (js/scenery-beanstalk.js): its world bakes only while it is raced
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }
@@ -338,6 +357,7 @@
     karts.forEach((k, i) => {
       if (k.isPlayer) return;
       k.top = 0.955 + (i < 3 ? 0.022 : 0.014) + Math.random() * 0.012;   // the front of the grid is a little quicker
+      if (T.botSpread) k.top -= T.botSpread * ((i < 3 ? i : i - 1) / 6) ** 1.5;   // T.botSpread (Tick Tock's 7-lap oval): the field fans out down the grid, so the back markers get lapped
       k.ai.skill = 0.55 + Math.random() * 0.4 + (i < 3 ? 0.1 : 0);
       k.ai.release = k.ai.skill > 0.8 ? 2.7 : 1.7;
       k.ai.sweetEvery = 9 + Math.random() * 4; k.ai.sweetNext = k.ai.sweetEvery;   // (only a catch-up top-up: they collect real treasures)
@@ -561,10 +581,13 @@
   function aiInput(k, dt) {
     const seg = T.at(k.z), ahead = T.at(k.z + 14 * SEG), pct = k.speed / K.max, ai = k.ai;
     let target = ai.lane + 0.34 * Math.sign(ahead.curve) * Math.min(1, Math.abs(ahead.curve) / 3);
-    for (const o of karts) {   // pass a slower friend instead of shunting them
-      if (o === k) continue; const dd = o.d - k.d;
+    let room = null;
+    for (const o of karts) {   // pass a slower friend instead of shunting them (by the gap on the road: on the oval, a kart a lap down is right there)
+      if (o === k) continue; const dd = lapGap(o.d, k.d);
       if (dd > 0 && dd < 1100 && Math.abs(o.x - target) < 0.34) target = o.x + (k.x <= o.x ? -0.42 : 0.42);
+      if (dd < 0 && dd > -1600 && o.d - k.d > T.LEN * 0.5 && !o.finished) room = o;   // being lapped: someone a lap up is closing from behind
     }
+    if (room && !k.finished) target = lerp(target, room.x > 0 ? -0.62 : 0.62, 0.8);   // lapped traffic: move over and let them by
     for (const s of shots) if (s.kind === "jelly" && s.pop == null) {   // a sharp-eyed friend steers round a jelly
       const dd = lapGap(s.d, k.d); if (dd > 0 && dd < 1500 && Math.abs(s.x - target) < 0.3 && ai.skill > 0.7) target = s.x + (k.x <= s.x ? -0.45 : 0.45);
     }
@@ -641,7 +664,7 @@
   function rollItem(k) {
     // the place you're in sets the odds: the leaders mostly get jellies and pies, a duck to keep them safe or a popper for
     // the friends on their tail; the further back, the better the help (whistles, Tailwinds, the Sleepy Cloud)
-    const r = rank(k), far = leaderGap(k) > T.LEN * 0.12;
+    const r = rank(k), far = leaderGap(k) > unitLen() * 0.12;
     const w = r === 0 ? { pie: 3, jelly: 5, fizz: 0.6, whistle: 0.2, tailwind: 0, sleepy: 0, popper: 0.7, duck: 0.7 }
       : r <= 2 ? { pie: 4, jelly: 3, fizz: 2, whistle: 1.2, tailwind: 0.6, sleepy: 0.5, popper: 0.5, duck: 0.5 }
       : r <= 4 ? { pie: 3, jelly: 1.5, fizz: 3, whistle: 2.5, tailwind: 1.8, sleepy: 1.2, popper: 0.35, duck: 0.35 }
@@ -683,7 +706,7 @@
       return;
     }
     if (it === "popper") {   // a bang of confetti out behind you: everyone close behind can't see for a moment. Party hats all round
-      for (const o of karts) if (Math.abs(o.d - k.d) < 5200) { o.hat = { until: Math.max((Math.floor(o.d / T.LEN) + 1) * T.LEN, o.d + T.LEN * 0.5), col: HAT_COLS[karts.indexOf(o) % HAT_COLS.length], at: raceT }; }
+      for (const o of karts) if (Math.abs(o.d - k.d) < 5200) { o.hat = { until: Math.max(T.legs ? 0 : (Math.floor(o.d / T.LEN) + 1) * T.LEN, o.d + unitLen() * 0.5), col: HAT_COLS[karts.indexOf(o) % HAT_COLS.length], at: raceT }; }
       k.word = { text: ITEMS.popper.word, t: 0, kind: "popper" };
       for (let i = 0; i < 34; i++) {   // the confetti cloud, out of the back of the kart and hanging in the air behind it
         const a = Math.random() * Math.PI * 2;
@@ -700,7 +723,7 @@
       return;
     }
     if (it === "duck") {   // a rubber duck rides on your bonnet for a lap (or DUCK_T s): it takes the next hit for you
-      k.duck = { until: k.d + T.LEN, end: raceT + DUCK_T, at: raceT };
+      k.duck = { until: k.d + unitLen(), end: raceT + DUCK_T, at: raceT };
       return;
     }
     if (it === "whistle") {   // a short, punchy burst: the same boost as a pad or a drift (boostT / boostM), with a kick off the line
@@ -997,7 +1020,7 @@
     const steerIn = readSteer(DT);
     // rubber banding: friends ahead ease off a little, friends behind find a little extra
     for (const k of karts) if (!k.isPlayer) {
-      const diff = k.d - player.d, span = T.LEN * 0.15;
+      const diff = k.d - player.d, span = unitLen() * 0.15;
       k.rubber = diff > 0 ? 1 - K.rubberAhead * clamp(diff / span, 0, 1) : 1 + K.rubberBehind * clamp(-diff / span, 0, 1);
       if (player.finished) k.rubber = 1;
     }
@@ -1005,7 +1028,7 @@
       if (k.hit) { k.hit.t += DT; if (k.hit.t >= k.hit.dur) k.hit = null; }
       if (k.word) { k.word.t += DT; if (k.word.t > 1.4) k.word = null; }
       // the friends collect real treasures off the road now; one far behind you gets a gentle top-up now and then
-      if (!k.isPlayer && raceT > k.ai.sweetNext) { k.ai.sweetNext = raceT + k.ai.sweetEvery; if (k.sweets < 5 && k.d < player.d - T.LEN * 0.2) k.sweets++; }
+      if (!k.isPlayer && raceT > k.ai.sweetNext) { k.ai.sweetNext = raceT + k.ai.sweetEvery; if (k.sweets < 5 && k.d < player.d - unitLen() * 0.2) k.sweets++; }
       if (k.whistleT > 0) k.whistleT -= DT;
       if (k.hat && k.d >= k.hat.until) k.hat = null;
       if (k.duck && (k.d >= k.duck.until || raceT >= k.duck.end)) { k.duck = null; k.duckOff = { t: 0, seed: 1, quiet: true }; }   // its time's up: it hops off
@@ -1022,7 +1045,7 @@
         if (!k.isPlayer || auto) aiItems(k, DT);
       }
       pickups(k);
-      if (!k.finished && k.d >= K.laps * T.LEN) {
+      if (!k.finished && k.d >= raceLen()) {
         k.finished = true; k.finishT = raceT; finishOrder.push(k);
         if (k.isPlayer) finishRace();
       }
@@ -1035,9 +1058,12 @@
     for (const w of T.sweets) { if (w.popT > 0) w.popT -= DT; if (w.taken && w.back && raceT > w.back) { w.taken = false; w.back = 0; } }
     rescueCheck(DT);
     // lap chime
-    const lap = Math.floor(player.d / T.LEN);
-    if (lap !== step.lap && step.lap != null && lap === K.laps - 1) MUSIC.finalLap();   // music: the final-lap lift
-    if (lap !== step.lap) { if (step.lap != null && lap > 0 && lap < K.laps) { SND.lap(); banner(lap === K.laps - 1 ? "Last lap!" : `Lap ${lap + 1}`, 1.4); } step.lap = lap; }
+    const lap = stageOf(player.d), laps = lapsOf();
+    if (lap !== step.lap && step.lap != null && lap === laps - 1) MUSIC.finalLap();   // music: the final-lap (final-leg) lift
+    if (lap !== step.lap) {
+      if (step.lap != null && lap > 0 && lap < laps) { SND.lap(); banner(T.legs ? `${lap === laps - 1 ? "Last leg" : "Leg " + (lap + 1)}: ${T.legs[lap].name}` : lap === laps - 1 ? "Last lap!" : `Lap ${lap + 1}`, T.legs ? 2 : 1.4); }
+      step.lap = lap;
+    }
     if (state === "finish" && stateT > 5) showResults();
     fxUpdate(DT);
     if (api.probe) api.probe();   // test hook: the robot's per-step measurements
@@ -1311,7 +1337,7 @@
     if (k.boostT > 0 && !k.hit && w > 8) flames(k, w, h);   // a boost: flames out of the back
     if (k.hat && w > 10) { const hw = w * 0.2, m = SP.hats[HAT_COLS.indexOf(k.hat.col)] || SP.hats[0], hh = hw * m[0].height / m[0].width;
       g.save(); g.translate(w * 0.03, -h * HAT_Y); g.rotate(-0.18); g.drawImage(A.pick(m, hw * DPR), -hw / 2, -hh, hw, hh); g.restore(); }
-    if (k.duck && w > 10 && !(((k.duck.end - raceT < 2.5) || (k.duck.until - k.d < 0.08 * T.LEN)) && Math.sin(raceT * 22) < -0.3)) { const dw = w * 0.24, m = SP.duck, dh = dw * m[0].height / m[0].width, sq = k.duck.sq && raceT - k.duck.sq < 0.3 ? 1 + Math.sin((raceT - k.duck.sq) / 0.3 * Math.PI) * 0.18 : 1;
+    if (k.duck && w > 10 && !(((k.duck.end - raceT < 2.5) || (k.duck.until - k.d < 0.08 * unitLen())) && Math.sin(raceT * 22) < -0.3)) { const dw = w * 0.24, m = SP.duck, dh = dw * m[0].height / m[0].width, sq = k.duck.sq && raceT - k.duck.sq < 0.3 ? 1 + Math.sin((raceT - k.duck.sq) / 0.3 * Math.PI) * 0.18 : 1;
       g.save(); g.translate(-w * 0.27, -h * 0.4); g.rotate(Math.sin(raceT * 7) * 0.08); g.scale(2 - sq, sq); g.drawImage(A.pick(m, dw * DPR), -dw / 2, -dh, dw, dh); g.restore(); }
     const hit = k.hit;
     if (hit && hit.kind === "pie") {   // cream on top, and little stars going round
@@ -1769,11 +1795,11 @@
     update() {
       const r = rank(player);
       this.set("place", r, (v) => { $("placeNum").textContent = ORD[v].slice(0, -2); $("placeSuf").textContent = ORD[v].slice(-2); });
-      const lap = clamp(Math.floor(Math.max(0, player.d) / T.LEN) + 1, 1, K.laps);
+      const lap = clamp(stageOf(Math.max(0, player.d)) + 1, 1, lapsOf());
       const skip = state === "finish" && stateT > 1.2;
       this.set("skip", skip, (v) => { if (v) $("steerHint").textContent = coarse ? "Tap to skip" : "Press Space to skip"; });
       this.set("hint", !skip && (raceT > 5 || state === "finish"), (v) => { $("steerHint").classList.toggle("fade", v); });
-      this.set("lap", lap, (v) => { $("lap").textContent = `Lap ${v}/${K.laps}`; });
+      this.set("lap", lap, (v) => { $("lap").textContent = `${T.legs ? "Leg" : "Lap"} ${v}/${lapsOf()}`; });
       const tt = player.finished ? player.finishT : raceT;
       this.set("time", Math.floor(tt), (v) => { $("time").textContent = `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`; });
       const st = player.drift.on ? player.drift.stars : 0;
@@ -1811,8 +1837,16 @@
       base = drawMap.base = drawMap.base || document.createElement("canvas"); base.width = mapCv.width; base.height = mapCv.height;
       drawMap.T = T; drawMap.d = d; drawMap.w = w; drawMap.h = h;
       const bg = base.getContext("2d"); bg.setTransform(d, 0, 0, d, 0, 0);
-      bg.lineJoin = "round"; bg.beginPath(); for (let i = 0; i < N; i += 6) { const m = map[i % N], px = ox + m[0] * ma, py = oy + m[1] * s; i ? bg.lineTo(px, py) : bg.moveTo(px, py); } bg.closePath();
+      const open = !!T.legs, i0 = open ? T.START : 0, end = open ? T.FINISH : N;   // a journey's route is open: drawn start to finish, no closing line
+      bg.lineJoin = "round"; bg.lineCap = "round"; bg.beginPath();
+      for (let i = i0; i < end; i += 6) { const m = map[i % N], px = ox + m[0] * ma, py = oy + m[1] * s; i > i0 ? bg.lineTo(px, py) : bg.moveTo(px, py); }
+      if (open) { const m = map[end % N]; bg.lineTo(ox + m[0] * ma, oy + m[1] * s); } else bg.closePath();
       bg.strokeStyle = A.O; bg.lineWidth = 6; bg.stroke(); bg.strokeStyle = "#fff3e4"; bg.lineWidth = 3; bg.stroke();
+      if (open) {   // the leg gates (little gold dots) and the finish (a bigger cream one)
+        const dot = (i, r, col) => { const m = map[i % N]; bg.beginPath(); bg.arc(ox + m[0] * ma, oy + m[1] * s, r, 0, Math.PI * 2); bg.fillStyle = col; bg.fill(); bg.lineWidth = 1.4; bg.strokeStyle = A.O; bg.stroke(); };
+        for (let n = 1; n < T.legs.length; n++) dot(T.legs[n].seg, 2.6, "#ffd45e");
+        dot(T.FINISH, 3.6, "#fffaf3");
+      }
     }
     mg.setTransform(1, 0, 0, 1, 0, 0); mg.clearRect(0, 0, mapCv.width, mapCv.height); mg.drawImage(base, 0, 0);
     mg.setTransform(d, 0, 0, d, 0, 0);
@@ -1890,7 +1924,7 @@
   function showResults() {
     if (state === "results") return;
     state = "results"; SND.engineOff(); SND.driftOff();
-    const est = (k) => k.finished ? k.finishT : raceT + (K.laps * T.LEN - k.d) / Math.max(K.max * 0.8, k.speed);
+    const est = (k) => k.finished ? k.finishT : raceT + (raceLen() - k.d) / Math.max(K.max * 0.8, k.speed);
     const order = karts.slice().sort((a, b) => est(a) - est(b)), me = order.indexOf(player);
     const fmt = fmtTime;
     if (cupRaceDone(order)) return;   // Grand Prix: the cup's standings card instead (js/cup.js)
@@ -2046,7 +2080,7 @@
   Object.assign(api, {
     steps(n) { for (let i = 0; i < n; i++) step(); render(); },
     start() { startRace(true); },
-    info() { return { state, raceT, place: player ? rank(player) + 1 : 0, lap: player ? Math.floor(player.d / T.LEN) + 1 : 0, speed: player ? player.speed / K.max : 0, item: player && player.item, sweets: player && player.sweets, karts: karts.map((k) => ({ id: k.f.id, d: Math.round(k.d), x: +k.x.toFixed(2), hit: k.hit && k.hit.kind })) }; },
+    info() { return { state, raceT, place: player ? rank(player) + 1 : 0, lap: player ? stageOf(player.d) + 1 : 0, laps: lapsOf(), raceLen: raceLen(), speed: player ? player.speed / K.max : 0, item: player && player.item, sweets: player && player.sweets, karts: karts.map((k) => ({ id: k.f.id, d: Math.round(k.d), x: +k.x.toFixed(2), hit: k.hit && k.hit.kind })) }; },
     drift() { return player ? { on: player.drift.on, dir: player.drift.dir, stars: player.drift.stars, hop: player.drift.hop, held: !!player.held, latch: !!player.latch, steer: readSteerPeek(), x: player.x, speed: player.speed / K.max } : null; },
     tilt, inp, calibrate: () => calibrate(),
     hitMe(kind) { if (player) hitKart(player, kind || "pie", karts.find((k) => !k.isPlayer)); },
@@ -2063,6 +2097,7 @@
     openGuide: () => openGuide(),
     shots: () => shots, loose: () => loose,
     use() { if (player) useItem(player); },
+    shape: () => ({ laps: lapsOf(), raceLen: raceLen(), unit: unitLen(), legs: T.legs ? T.legs.map((l) => ({ name: l.name, seg: l.seg })) : null, finish: T.legs ? T.FINISH : null }),   // the race's length (cup 7: laps per track, journeys)
     K, karts: () => karts, player: () => player, parcels: () => T.parcels, SEG, TRACKS, best: () => best,
     track(id) { opts.track = id; setTrack(id); },
     cup: cupApi,

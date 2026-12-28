@@ -23,6 +23,8 @@ KNOWN = {
     "SKYWORLD": {"fall_*": "waterfall stream", "hpar": "parapet tiles", "gate": "walls run on", "citadel": "1-2%", "tower": "bridge tower post tops"},
     "TREETOP": {"sky#*": "trunk and canopy tiles hang from the top", "trunk": "the redwood trunk", "tower": "bridge tower", "nest": "sits on a branch",
                 "branch": "branch tiles", "hall": "1-3%", "liftbasket": "hangs on its rope"},
+    "BREAKFAST": {"pkBowlFar": "the bowl's far wall (a wall kit, tiled by design)", "pkStack*": "pancake stack wall tiles (laid along the road)", "pkRim": "bowl rim wall tile", "pkArch": "the falls arches join arch to arch and meet the ground",
+                  "pkCurt*": "the syrup curtain runs on from the overhang to the lake", "pkFallsFace": "the cliff runs on past the picture's sides and top"},   # PANCAKE
     "PASTA": {"penne": "a tube end", "pour*": "a sauce stream", "churn*": "the sauce river"},
     "DESSERT": {"mfence": "fence tiles", "frail": "rail tiles", "cake*": "cake wall panels tile side by side", "ctower": "clock tower tip, 2.5%"},
     "LIBRARY": {"libshelf*": "bookcase panels tile side by side", "libcol*": "the stair's column panels tile", "libpane*": "window bays tile side by side",
@@ -34,6 +36,7 @@ KNOWN = {
                 "cyrail": "spiral rail tiles", "cyviad": "viaduct arches tile", "cyrib*": "the glass tube's ribs reach the floor", "cybldg*": "the ground band under each building",
                 "cyrailx": "its piers stand on the ground", "cygate": "its piers stand on the ground", "cypergola": "its posts stand on the ground"},
     "MOON": {},
+    "BEANSTALK": {"uproad": "the next turn of the vine road tiles", "podhang": "hangs from the stalk", "stalk*": "stalk panels tile"},   # [beanstalk]
     "BADLANDS": {"hbcliff*": "cliff wall tiles", "hbrneck": "the clay mound runs to the ground", "hbrleg": "the clay mound runs to the ground", "hbhill*": "the hill stands on the ground (its foot is the bottom edge)"},   # HOODOO
     "VOLCANO": {"wave*": "the sea runs on under the breaker", "wfall": "the cliff runs on either side", "lhouse": "the islet's rocks spread to the edges",
                 "vwall*": "the flank's rock panels tile side by side", "vo_pface": "the tunnel face tile (solid on purpose)"},

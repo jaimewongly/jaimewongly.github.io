@@ -7,6 +7,7 @@ window.ARCADE_WHATSNEW = [
     "A new music game at the Fairground: Jazz Jam! Play Lion's double bass with the house band as the notes slide down the strings. Twelve songs, a groove that brings the whole band in, and a gold record for every perfect take.",
     "A new puzzle at the Castle: Stained Glass! Turn the mirrors to bounce a sunbeam through jewel-coloured glass, mix the colours, and light every lantern. Endless windows in three sizes, and a gallery of every window you finish.",
     "Blueberry has a fuller, shaggier mane, front and back.",
+    "A new cup in Toot Toot Rally: the Daydream Cup! Pancake Peaks, Tick Tock Speedway (seven quick laps round a giant pocket watch, where you lap the slowpokes), Splash Slide Park, and Up the Beanstalk, one long climb in three legs from the veggie patch to above the clouds.",
   ] },
   { date: "2026-12-28", items: [
     "A new game at the Cozy Cottage: Marble Run! Set ramps, springs, fans and seesaws, press Go, and watch one marble ring every bell. Three rooms: the Workshop, the Clock Tower and the Saloon, and a marble jar to fill.",

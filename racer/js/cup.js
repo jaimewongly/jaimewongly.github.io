@@ -248,6 +248,39 @@ window.CUP = (() => {
       `<circle cx="85.5" cy="137.7" r="4.6" fill="#e9c27a" stroke="${O}" stroke-width="1.4"/><path d="M85.5 137.7m0 -2.6a2.6 2.6 0 1 1 -2.4 1.6a1.4 1.4 0 1 1 1.4 1" fill="none" stroke="${O}" stroke-width="1.1" stroke-linecap="round"/>`,
   };
 
+  // the Daydream Cup: a puffy cloud with a twinkling star on the lid, a bean sprout under a little cloud in the medallion,
+  // a band of cream clouds round the bowl, a crescent moon and a star swinging from the handles, a pancake stack, a
+  // pocket watch, a water drop and a bean sprout on the plinth, and clouds and stars drifting round the podium behind
+  // (Pancake Peaks, Tick Tock Speedway, Splash Slide Park and Up the Beanstalk)
+  const cloud = (x, y, r, col, cls) => `<path${cls ? ` class="${cls}"` : ""} d="M${(x - r).toFixed(1)} ${y}C${(x - r * 1.45).toFixed(1)} ${y} ${(x - r * 1.4).toFixed(1)} ${(y - r * 0.75).toFixed(1)} ${(x - r * 0.72).toFixed(1)} ${(y - r * 0.68).toFixed(1)}` +
+    `C${(x - r * 0.6).toFixed(1)} ${(y - r * 1.3).toFixed(1)} ${(x + r * 0.15).toFixed(1)} ${(y - r * 1.4).toFixed(1)} ${(x + r * 0.25).toFixed(1)} ${(y - r * 0.82).toFixed(1)}` +
+    `C${(x + r * 0.75).toFixed(1)} ${(y - r * 1.1).toFixed(1)} ${(x + r * 1.25).toFixed(1)} ${(y - r * 0.6).toFixed(1)} ${(x + r * 0.95).toFixed(1)} ${(y - r * 0.2).toFixed(1)}` +
+    `C${(x + r * 1.4).toFixed(1)} ${(y - r * 0.1).toFixed(1)} ${(x + r * 1.3).toFixed(1)} ${y} ${(x + r * 0.9).toFixed(1)} ${y}Z" fill="${col}" stroke="${O}" stroke-width="${Math.max(1, r * 0.16).toFixed(1)}" stroke-linejoin="round"/>`;
+  const moonC = (x, y, r, col) => `<path d="M${(x + r * 0.2).toFixed(1)} ${(y - r).toFixed(1)}A${r} ${r} 0 1 0 ${(x + r * 0.95).toFixed(1)} ${(y + r * 0.45).toFixed(1)}A${(r * 0.78).toFixed(1)} ${(r * 0.78).toFixed(1)} 0 0 1 ${(x + r * 0.2).toFixed(1)} ${(y - r).toFixed(1)}Z" fill="${col}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  const DAYDREAM = {
+    gems: ["#b48ae8", "#8fd0f6", "#ff9fd0"],
+    back: () => `<circle cx="60" cy="60" r="66" fill="#d8ecff" opacity=".55"/><circle cx="60" cy="60" r="57" fill="#fff0f6" opacity=".4"/>` +
+      `<g class="tb-spin">` + Array.from({ length: 10 }, (_, k) => { const a = k * Math.PI / 5 + 0.3, x = +(60 + Math.cos(a) * 62).toFixed(1), y = +(60 + Math.sin(a) * 62).toFixed(1);
+        return k % 2 ? star5(x, y, 3.6, k % 4 === 1 ? "#ffd45e" : "#ffb8dc") : cloud(x, y + 2.4, 5.4, "#fffaf3"); }).join("") + `</g>`,
+    crest: () => cloud(60, 22, 11, "#fffaf3") + `<path d="M50.5 19.2C54 20.4 63 20.6 69.5 19.2" fill="none" stroke="#cfe4f6" stroke-width="1.6" stroke-linecap="round"/>` +
+      star5(64, 2.4, 5.4, "#ffd45e", "tb-twinkle") + `<circle class="tb-twinkle" cx="51" cy="5.4" r="1.4" fill="#fffaf3" stroke="${O}" stroke-width="0.8"/>`,
+    medal: () => `<circle cx="60" cy="61" r="12.6" fill="#cfeaff"/>` + cloud(66.6, 55.4, 3.4, "#fffaf3") +
+      `<path d="M47.6 69.4C52 66.6 56 67.4 60 67.2S68 66.4 72.4 69.4V75H47.6Z" fill="#8fdc6a"/>` +
+      `<path d="M60 67.6C60 63.4 59 60.6 57.6 58.4" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/><path d="M60 67.6C60 63.4 59 60.6 57.6 58.4" fill="none" stroke="#6cc35a" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<path d="M58.8 62C55.8 63.6 52.2 62.6 51.4 59.4C54.6 58.4 57.8 59.4 58.8 62Z" fill="#8fdc6a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>` +
+      `<path d="M58.2 59.2C59.4 55.8 63 54.4 66 55.8C65 59 61.6 60.4 58.2 59.2Z" fill="#a8e68a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`,
+    band: () => `<path d="M20 43H100V56H20Z" fill="#a9d6f6" stroke="${O}" stroke-width="1.5"/>` +
+      `<path d="M20 56V52.4q4-5.4 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0V56Z" fill="#fffaf3" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>` +
+      [30, 46, 62, 78, 94].map((x, k) => star5(x, 47.2, 2.2, k % 2 ? "#ffb8dc" : "#ffd45e")).join(""),
+    handle: (c, u) => `<g class="tb-swing" style="transform-origin:15px 70px"><path d="M15 70V75.6" stroke="${O}" stroke-width="1.4"/>${u.endsWith("l") ? moonC(14.4, 81, 5, "#fff4c4") : star5(15, 81, 5.6, "#ffd45e")}</g>`,
+    plinth: () => [139.4, 136.6, 133.8].map((y) => `<rect x="25.6" y="${y}" width="12.8" height="3.2" rx="1.6" fill="#f2c27a" stroke="${O}" stroke-width="1.2"/>`).join("") +
+      `<path d="M27.4 134.2H36.6V135.8C35.6 135.8 35.6 137.6 34.6 137.6C33.6 137.6 33.6 135.8 32.4 135.8H27.4Z" fill="#c9803a"/><rect x="30.2" y="131.6" width="3.6" height="2.4" rx="0.6" fill="#ffe08a" stroke="${O}" stroke-width="1"/>` +
+      `<rect x="51" y="130.6" width="2.4" height="2" rx="0.6" fill="#ffd45e" stroke="${O}" stroke-width="0.9"/><circle cx="52.2" cy="137.6" r="4.8" fill="#fffaf3" stroke="${O}" stroke-width="1.4"/><path d="M52.2 137.6V134.6M52.2 137.6H54.6" stroke="${O}" stroke-width="1" stroke-linecap="round"/>` +
+      `<path d="M69.6 132C72.6 135.6 73.8 137.6 73.8 139A4.2 4.2 0 0 1 65.4 139C65.4 137.6 66.6 135.6 69.6 132Z" fill="#8fd0f6" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/><path d="M67.6 138.4A2 2 0 0 0 68.6 140.4" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/>` +
+      `<path d="M88 142.6V136.6" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/><path d="M88 142.6V136.6" stroke="#6cc35a" stroke-width="1.1" stroke-linecap="round"/>` +
+      `<path d="M88 137.4C85.6 138.4 83 137.6 82.6 135.2C85 134.6 87.4 135.4 88 137.4Z" fill="#8fdc6a" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/><path d="M88 136.4C89 133.8 91.8 133 93.6 134.2C92.8 136.6 90.2 137.4 88 136.4Z" fill="#a8e68a" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/>`,
+  };
+
   // Every cup: id (saved trophies use it), name, n (a track joins with track.cup = n), bg (its card colour) and trophy.
   // A new cup: give it its own entry here with
   // a trophy object like SUNNY's (only the parts that differ; see "each cup's own trophy" above) and point its tracks at n.
@@ -259,6 +292,7 @@ window.CUP = (() => {
     { id: "tides", name: "Tides Cup", n: 4, bg: "#b4ece6", trophy: TIDES, full: true },
     { id: "magic", name: "Magic Nights", n: 5, bg: "#d4cdf6", trophy: MAGIC, full: true },   // Snowy Holiday Village, Giant Library, Twinkle City Rooftops, Starry Moon Run
     { id: "home", name: "Hometown Cup", n: 6, bg: "#cdeab0", trophy: HOMETOWN, full: true },   // Around the Town, Hamster Hideaway, Hoodoo Badlands, Tiny in My Room (update 2, 2026-12-28)
+    { id: "daydream", name: "Daydream Cup", n: 7, bg: "#c4dcff", trophy: DAYDREAM, full: true },   // Pancake Peaks, Tick Tock Speedway, Splash Slide Park, Up the Beanstalk (the journey finale)
   ];
 
   // ---------- the friends' drawings ----------
@@ -537,7 +571,7 @@ window.CUP = (() => {
       q(".mw").innerHTML = shut ? "<span>The Grand Prix opens with 4 tracks</span>" : got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(def, m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
         : `<span>Win a trophy for ${name}</span>`;
     });
-    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1); document.querySelector(".mode-list").classList.toggle("cups4", live.length > 2); document.querySelector(".mode-list").classList.toggle("cups5", live.length > 3); document.querySelector(".mode-list").classList.toggle("cups6", live.length > 4); document.querySelector(".mode-list").classList.toggle("cups7", live.length > 5);
+    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1); document.querySelector(".mode-list").classList.toggle("cups4", live.length > 2); document.querySelector(".mode-list").classList.toggle("cups5", live.length > 3); document.querySelector(".mode-list").classList.toggle("cups6", live.length > 4); document.querySelector(".mode-list").classList.toggle("cups7", live.length > 5); document.querySelector(".mode-list").classList.toggle("cups8", live.length > 6);
     r.show("modes");
     if (!matchMedia("(pointer: coarse)").matches) $("mdCup").focus();
   }

@@ -43,7 +43,7 @@
       <path d="M-12,-8 A14.5,14.5 0 0 1 -4,-13.8" fill="none" stroke="${gold ? "#fff3c4" : "#8a6c62"}" stroke-width="2" stroke-linecap="round"/>
       <circle r="7" fill="${lab}" stroke="${INK}" stroke-width="1.8"/><circle r="1.6" fill="${INK}"/></svg>`;
   }
-  const SONG_COL = ["#ffd45e", "#ff9fb2", "#ffad5c", "#c7a6f0", "#8fc6f0", "#8fdc9a", "#ffd45e", "#ff7a6b", "#8fc6f0", "#ffad5c", "#7fd3c8", "#ff9fb2", "#8fc6f0", "#ff7a6b", "#ffd45e"];
+  const SONG_COL = ["#ffd45e", "#ff9fb2", "#ffad5c", "#c7a6f0", "#8fc6f0", "#8fdc9a", "#ffd45e", "#ff7a6b", "#8fc6f0", "#ffad5c", "#7fd3c8", "#ff9fb2", "#8fc6f0", "#ff7a6b", "#ffd45e", "#ff5a6e"];
   const LOCK = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${HI ? HI.svg("lock").replace(/^<svg[^>]*>|<\/svg>$/g, "") : ""}</svg>`;
 
   // ---------- the stage (the museum lounge's own drawing, baked) ----------

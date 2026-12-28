@@ -26,6 +26,10 @@ button { font-family: inherit; color: inherit; }
 body[data-view="menu"] .stage { --sh: clamp(150px, 24dvh, 260px); }
 .stage svg { display: block; width: 100%; height: 100%; }
 /* the metal song: the stage lights go red (a flat wash over the stage drawing; the plates sit above it) */
+/* Thunder Paws: red too, with a slow, gentle pulse (no fast flashing, ever) */
+.stage[data-mood="shred"]::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #e0203a; opacity: .2; pointer-events: none; animation: jj-redpulse 2.6s ease-in-out infinite alternate; }
+@keyframes jj-redpulse { from { opacity: .14; } to { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .stage[data-mood="shred"]::after { animation: none; } }
 .stage[data-mood="metal"]::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #d0263c; opacity: .24; pointer-events: none; }
 .stage .jz-solo, .stage .jz-lead, .stage .jz-tag { display: none; }
 .stage .jz-cone { opacity: calc(.12 + var(--groove, .35) * .3); transition: opacity .6s ease; }
