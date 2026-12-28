@@ -232,11 +232,18 @@ window.ART = (() => {
       `<path d="${body}" fill="none" ${S(2)}/><ellipse cx="0" cy="${rimY}" rx="24" ry="${ry}" fill="${GOLD}" ${S(2)}/>` +
       `<ellipse class="c-liq" cx="0" cy="${rimY + 0.4}" rx="21" ry="${ry - 1.7}" fill="${tea}" ${S(1.3)}/>` +
       `<path class="c-leaf" d="M-8,${rimY + 1} C-7,${rimY - 6} 7,${rimY - 6} 8,${rimY + 1} Z" fill="#5f8a4e" ${S(1.4)}/>` +
-      `<g class="tp tp-lemon"${t.lemon ? "" : ' display="none"'} transform="translate(-6 ${rimY - 2.6})"><ellipse rx="8.6" ry="6.4" fill="#ebc452" ${S(1.6)}/><ellipse rx="6.4" ry="4.4" fill="#fff1a6"/>` +
+      `<g class="tp tp-milk"${t.milk ? "" : ' display="none"'} transform="translate(4 ${rimY + 0.3})"><ellipse rx="11" ry="${(ry * 0.55).toFixed(2)}" fill="#fffaf3" ${S(1.5)}/><path d="M-6,0 C-5,${(-ry * 0.32).toFixed(2)} 5,${(-ry * 0.32).toFixed(2)} 5,0 C5,${(ry * 0.26).toFixed(2)} -2,${(ry * 0.26).toFixed(2)} -1.5,0" fill="none" stroke="#e2c9a6" stroke-width="1.5" stroke-linecap="round"/></g>` +
+      `<g class="tp tp-lemon"${t.lemon ? "" : ' display="none"'} transform="translate(-7 ${rimY - 2.6})"><ellipse rx="8.6" ry="6.4" fill="#ebc452" ${S(1.6)}/><ellipse rx="6.4" ry="4.4" fill="#fff1a6"/>` +
         [0, 60, 120].map((a) => { const r = a * Math.PI / 180, x = 6.2 * Math.cos(r), y = 4.2 * Math.sin(r); return `<path d="M${(-x).toFixed(2)},${(-y).toFixed(2)} L${x.toFixed(2)},${y.toFixed(2)}" stroke="#ebc452" stroke-width="1.2"/>`; }).join("") + `</g>` +
-      `<g class="tp tp-mint"${t.mint ? "" : ' display="none"'} transform="translate(-9 ${rimY - 1.2}) rotate(16)"><path d="M-8,1.5 C-7,-5 3,-7 8,-4 C6,2 -1,5 -8,1.5 Z" fill="#6fb26a" ${S(1.4)}/><path d="M-6,1 L6,-3.2" stroke="${O}" stroke-width="1" stroke-linecap="round" opacity=".6"/></g>` +
-      `<g class="tp tp-honey"${t.honey ? "" : ' display="none"'}><path d="M2,${rimY + 0.6 * k} q2.5,${-3.4 * k} 5,0 t5,0 t5,0" fill="none" stroke="${O}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2,${rimY + 0.6 * k} q2.5,${-3.4 * k} 5,0 t5,0 t5,0" fill="none" stroke="#e8a21c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<path d="M14.6,${rimY + ry - 0.4} c0,3 -1.6,4.6 0,6.4 c1.6,-1.8 0,-3.4 0,-6.4 Z" fill="#f2b632" ${S(1.2)}/></g></g>`;
+      // honey, mint and milk are extras for fun (2026-12-27): drawn big, with the house outline, so they read on a phone.
+      // Milk: a cream swirl on the tea. Mint: a sprig of two leaves standing up out of the cup. Honey: a wooden dipper
+      // lying low across the rim (clear of Rosie's face when the cup sits big), dripping down the side.
+      `<g class="tp tp-mint"${t.mint ? "" : ' display="none"'} transform="translate(-15 ${rimY - 0.5})"><path d="M0,1 V-12" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="M0,1 V-12" stroke="#5f9a58" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<path d="M0,-6 C-4,-15 -15,-15 -18,-10 C-13,-4 -4,-3 0,-6 Z" fill="#6fb26a" ${S(1.6)}/><path d="M-2,-7 L-14,-10.4" stroke="${O}" stroke-width="1" opacity=".55" stroke-linecap="round"/>` +
+        `<path d="M0,-11 C4,-20 15,-20 18,-15 C13,-9 4,-8 0,-11 Z" fill="#7cc46a" ${S(1.6)}/><path d="M2,-12 L14,-15.4" stroke="${O}" stroke-width="1" opacity=".55" stroke-linecap="round"/></g>` +
+      `<g class="tp tp-honey"${t.honey ? "" : ' display="none"'}>` + tube(`M15,${rimY - 1} L35,${rimY - 9}`, "#c99468", 2.6, 6) +
+        `<g transform="translate(15 ${rimY - 1}) rotate(-22)"><rect x="-7.5" y="-5" width="15" height="10" rx="4.5" fill="#f2b632" ${S(1.8)}/><path d="M-3,-5 V5 M2,-5 V5" stroke="#d99a1e" stroke-width="1.6"/></g>` +
+        `<path d="M21,${rimY + ry * 0.4} c0.6,5 -2.6,8 0,11 c2.8,-3 0,-6 0,-11 Z" fill="#f2b632" ${S(1.4)}/></g></g>`;
     // the sugar cubes on the saucer (bigger, so they show at phone size); o.count adds a gold badge with how many
     s += [[27, -6.4], [38.4, -6.4], [32.7, -17]].map(([x, y], i) => `<g class="tp tp-sugar sg${i}"${(t.sugar || 0) > i ? "" : ' display="none"'}><rect x="${x - 5.2}" y="${y - 5.2}" width="10.4" height="10.4" rx="1.6" fill="#fffaf3" ${S(1.5)}/><path d="M${x - 3},${y - 2.6} h4.2" stroke="#e2d3b6" stroke-width="1.4" stroke-linecap="round"/></g>`).join("");
     if (o.count && t.sugar) s += `<g class="ph-sugar-n"><circle cx="47" cy="-21" r="7" fill="#ebc452" ${S(1.6)}/><text x="47" y="-17.2" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="11" fill="${O}">${t.sugar | 0}</text></g>`;

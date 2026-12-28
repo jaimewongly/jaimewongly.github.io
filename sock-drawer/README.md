@@ -7,7 +7,8 @@ A cozy Norinori logic puzzle. Help Tumble the raccoon sort the laundry.
 The rules:
 
 - every drawer gets exactly **2 socks**
-- every sock sits right **next to its partner** (a pair)
+- every sock sits right **next to its partner** (a pair), in the **same drawer** (house rule since 2026-12-27:
+  a pair never stretches across two drawers)
 - two pairs never **touch side by side** (corners are fine)
 
 Tap a square for a sock, tap again for a dot, again to clear. Drag to paint several. Right-click

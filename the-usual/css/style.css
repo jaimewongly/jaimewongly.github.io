@@ -426,6 +426,10 @@ body.playing { height: 100dvh; overflow: hidden; }
 .tray.two .spot { width: 28px; height: 32px; } .tray.two .spot.s0 { right: 26px; left: auto; } .tray.two .spot.s1 { right: 2px; left: auto; }
 .cupbtn { left: 2px; bottom: 7px; width: 66px; height: 54px; cursor: default; }
 .cupslot { left: 1px; bottom: 0; width: 64px; height: 48px; }
+/* once the tea is steeped the cup steps up big, so the toppings in it are easy to see */
+.cupslot.big { transform: scale(1.45); transform-origin: 62% 100%; transition: transform .25s ease-out; z-index: 2; }
+.cupslot.big.pop { animation: cup-pop-big .34s ease-out; }
+@keyframes cup-pop-big { 0% { transform: scale(1.45); } 40% { transform: scale(1.62, 1.56); } 100% { transform: scale(1.45); } }
 .ring { width: 64px; height: 64px; margin-left: -32px; bottom: -4px; }
 .china { overflow: visible; }
 .china .c-treat, .photo-art .c-treat { display: inline; }

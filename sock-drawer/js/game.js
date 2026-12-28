@@ -1,5 +1,5 @@
 // Sock Drawer: a cozy Norinori. Put 2 socks in every drawer; every sock sits next to exactly one
-// partner (a pair); pairs never touch side by side.
+// partner (a pair) in its own drawer; pairs never touch side by side.
 (function () {
   const A = ART, N = NORI, AU = SD_AUDIO, { U, S, E } = N;
   if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => AU.play("tap"));
@@ -25,6 +25,17 @@
     if (!isObj(sl) || typeof sl.st !== "string" || (k === "E" && !okPacked(sl.packed))) delete save.slots[k];
   }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
+  // pairs always share a drawer now (Jaime, 2026-12-27). A puzzle saved half-sorted from before, whose answer has a
+  // pair across two drawers, can't be finished under the new rule, so it is let go and a fresh one is made. Counts,
+  // best times and every drawer ever sorted stay.
+  {
+    const sl = save.slots.E;
+    if (sl) {
+      const P = N.unpack36(sl.packed), n = P.n;
+      const split = P.sol.some((v, i) => v && [i + 1, i + n].some((j) => j < n * n && (j !== i + 1 || i % n < n - 1) && P.sol[j] && P.reg[j] !== P.reg[i]));
+      if (split) { delete save.slots.E; store(); }
+    }
+  }
   // endless only now (Jaime, 2026-12-27: no Laundry days or Daily sock in games that make their own puzzles): an
   // old save's level and daily progress and its mode are let go quietly. The endless basket, its counts and best
   // times stay, and "wins" keeps every drawer ever sorted (Laundry days, Daily and Endless) for the arcade card.
@@ -56,7 +67,7 @@
   // ---------- puzzles from the worker ----------
   let worker = null, wid = 0; const waiting = new Map();
   try {
-    worker = new Worker("js/worker.js?v=20261220");
+    worker = new Worker("js/worker.js?v=20261227qol");
     worker.onmessage = (e) => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); if (f) f(e.data.puzzle); };
     worker.onerror = () => { worker = null; };
   } catch (e) { worker = null; }
@@ -94,7 +105,7 @@
     cur.prev = analyse();
     show("play");
     $("label").textContent = o.label;
-    say(resume ? "Welcome back! Your socks are where you left them." : (save.wins < 2 ? "Tip: a pair can stretch across two drawers. Each drawer just needs two socks." : opener()), "idle");
+    say(resume ? "Welcome back! Your socks are where you left them." : (save.wins < 2 ? "Tip: both socks of a pair go in the same drawer." : opener()), "idle");
     render(); sizeBoard(); resumeClock();
     persist();
   }
@@ -115,7 +126,7 @@
     const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), mx = Math.max(...v);
     return "#" + v.map((x) => Math.round(x - (mx - x) * t - 3).toString(16).padStart(2, "0")).join("");
   }
-  const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!", "Tip: a pair can stretch across two drawers. Each drawer just needs two socks."][Math.floor(Math.random() * 3)];
+  const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!", "Tip: both socks of a pair go in the same drawer."][Math.floor(Math.random() * 4)];
   function persist() {
     if (!cur) return;
     save.slots[cur.slot] = { r: cur.packed.r, st: cur.st.join(""), ms: cur.ms + (tStart ? Date.now() - tStart : 0), hints: cur.hints, won: cur.won, packed: cur.packed, kind: cur.kind, label: cur.label, n: cur.n, tier: cur.tier };
@@ -149,16 +160,17 @@
     const regCount = new Array(G.R).fill(0);
     for (let i = 0; i < G.N; i++) if (st[i] === S) regCount[G.reg[i]]++;
     const over = new Set(); regCount.forEach((c, r) => { if (c > 2) over.add(r); });
-    const pairs = groups.filter((g) => g.length === 2);
+    const pairs = groups.filter((g) => g.length === 2 && G.reg[g[0]] === G.reg[g[1]]);
+    const split = groups.filter((g) => g.length === 2 && G.reg[g[0]] !== G.reg[g[1]]);   // a pair across two drawers
     const mixed = groups.filter((g) => g.length > 2);
-    const stuck = groups.filter((g) => g.length === 1 && G.nb[g[0]].every((j) => st[j] === E)); // no room for a partner
+    const stuck = groups.filter((g) => g.length === 1 && G.snb[g[0]].every((j) => st[j] === E)); // no room for a partner in its drawer
     const full = new Set(); // drawers with exactly 2 socks, each in a proper pair
     regCount.forEach((c, r) => {
       if (c !== 2) return;
       if (G.cellsOf[r].filter((i) => st[i] === S).every((i) => groups[comp[i]].length === 2)) full.add(r);
     });
     const won = pairs.length * 2 === groups.reduce((a, g) => a + g.length, 0) && regCount.every((c) => c === 2);
-    return { comp, groups, pairs, mixed, stuck, over, full, won };
+    return { comp, groups, pairs, split, mixed, stuck, over, full, won };
   }
 
   // Each pair the player makes gets a sock design. While there are no more pairs than designs (8),
@@ -190,12 +202,13 @@
     const k = (i) => Math.floor(i / n) + "," + (i % n);
     for (let i = 0; i < G.N; i++) if (st[i] === E) cells[k(i)] = { t: "dot" };
     info.groups.forEach((g) => {
-      if (g.length === 2) {
+      if (g.length === 2 && G.reg[g[0]] !== G.reg[g[1]]) g.forEach((i) => { cells[k(i)] = { t: hl ? "bad" : "sock", pair: A.LONE, mood: "worried", tilt: (i % 2 ? 6 : -6) }; });
+      else if (g.length === 2) {
         const [a, b] = g[0] < g[1] ? g : [g[1], g[0]], pr = lookOf(g);
         if (b === a + 1) { cells[k(a)] = { t: "sock", pair: pr, mood: "happy", peg: "r" }; cells[k(b)] = { t: "sock", pair: pr, mood: "happy", flip: true }; }
         else { cells[k(a)] = { t: "sock", pair: pr, mood: "happy", peg: "d" }; cells[k(b)] = { t: "sock", pair: pr, mood: "happy" }; }
       } else if (g.length === 1) {
-        const stuck = G.nb[g[0]].every((j) => st[j] === E);
+        const stuck = G.snb[g[0]].every((j) => st[j] === E);
         cells[k(g[0])] = { t: stuck && hl ? "bad" : "sock", pair: A.LONE, mood: allHappy ? "happy" : stuck ? "worried" : "idle", tilt: -6 };
       } else g.forEach((i) => { cells[k(i)] = { t: hl ? "bad" : "sock", pair: A.LONE, mood: "worried", tilt: (i % 2 ? 6 : -6) }; });
     });
@@ -279,7 +292,8 @@
     "pair-done": "This pair is complete, so nothing else can touch it side by side.",
     "only-partner": "This lone sock has just one place its partner can go.",
     "between": "A sock here would touch two socks at once and mix them up.",
-    "no-room": "A sock here would have no room for a partner.",
+    "no-room": "A sock here would have no room for a partner in its drawer.",
+    "other-drawer": "A pair stays in one drawer, so this sock's partner can't be across the drawer's edge.",
     "drawer-only-ways": "I counted every way this drawer can hold its 2 socks. These squares come out the same every time.",
     "trial-not-sock": "If this were a sock, things go wrong a few steps later, so it stays empty.",
     "trial-sock": "If this were empty, things go wrong a few steps later, so it must be a sock.",
@@ -304,7 +318,8 @@
       return g.length === 3 ? "Three socks are touching! A pair is just two, side by side."
         : "Two pairs are touching side by side. The socks get all mixed up!";
     }
-    return "That sock has no room left for a partner!";
+    if (info.split.length > was.split.length) return "A pair stays together in one drawer. These two are in different drawers!";
+    return "That sock has no room left for a partner in its drawer!";
   }
   function afterChange(quiet) {
     const was = cur.prev, info = analyse();
@@ -313,7 +328,7 @@
     // a newly filled drawer only cheers when its two socks are the right ones (Jaime got cheered for a wrong drawer)
     const goodNew = [...info.full].filter((r) => !was.full.has(r) && cur.G.cellsOf[r].every((i) => (cur.st[i] === S) === (cur.P.sol[i] === 1)));
     if (goodNew.length) setTimeout(() => AU.play("drawer"), 120);
-    const newMix = info.mixed.length > was.mixed.length || info.over.size > was.over.size || info.stuck.length > was.stuck.length;
+    const newMix = info.mixed.length > was.mixed.length || info.split.length > was.split.length || info.over.size > was.over.size || info.stuck.length > was.stuck.length;
     if (quiet) { /* keep Tumble's hint message */ } else if (newMix) {
       if (save.hl) AU.play("oops");
       say(mistakeLine(info, was), "worried");
@@ -665,9 +680,9 @@
     { text: "Two pairs can't <b>touch side by side</b>. Corners are fine!", steps: [
       [pk({}, 0, 0, "h", 1)], [pk(pk({}, 0, 0, "h", 1, "worried", "bad"), 0, 2, "h", 4, "worried", "bad")],
       [pk(pk({}, 0, 0, "h", 1, "worried", "bad"), 0, 2, "h", 4, "worried", "bad")], [pk(pk({}, 0, 0, "h", 1), 1, 2, "h", 4)]] },
-    { text: "A pair can <b>stretch across two drawers</b>. Each drawer just needs two socks.", steps: [
-      [{ "0,1": { t: "sock", pair: A.LONE, mood: "idle", tilt: -6 } }, ghostAt(0, 2)], [pk({}, 0, 1, "h", 3)],
-      [pk(pk(pk({}, 0, 1, "h", 3), 1, 0, "v", 0), 1, 3, "v", 2)], [pk(pk(pk(pk({}, 0, 1, "h", 3), 1, 0, "v", 0), 1, 3, "v", 2), 3, 1, "h", 4)]] }
+    { text: "Both socks of a pair stay in the <b>same drawer</b>.", steps: [
+      [{ "0,1": { t: "sock", pair: A.LONE, mood: "idle", tilt: -6 } }], [pk({}, 0, 1, "h", 3, "worried", "bad")], [pk({}, 0, 0, "h", 3)],
+      [pk(pk(pk(pk({}, 0, 0, "h", 3), 0, 3, "v", 0), 2, 0, "v", 2), 3, 2, "h", 4)]] }
   ];
   let howI = 0, howStep = 0, howTimer = null;
   function howDraw() {

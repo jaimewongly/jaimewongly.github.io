@@ -1,5 +1,5 @@
 // Makes puzzles off the main thread so the page never freezes.
-importScripts("norinori.js?v=20261225");
+importScripts("norinori.js?v=20261227qol");
 self.onmessage = (e) => {
   const { id, n, tier, seed } = e.data;
   const P = NORI.generate(n, tier, seed);
