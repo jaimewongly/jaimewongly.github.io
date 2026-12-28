@@ -16,7 +16,8 @@
   const BANK = { skunky: "cookie-box", tumble: "sock-drawer", capy: "little-lagoons", leelee: "kakuro", jingles: "big-top-meadow", baba: "slitherlink", rosie: "teacup-cryptics" };
   const PARTY = { luigi: 168 / 220, capy: 132 / 220, skunky: 207 / 220, baba: 139 / 220, jingles: 147 / 220, tumble: 165 / 220, rosie: 175 / 220, lion: 150 / 220, cheese: 134 / 220, leelee: 144 / 220, gator: 167 / 220, camel: 123 / 220,
     daisy: 134 / 233, pepper: 146 / 220, pip: 126 / 220, mabel: 149 / 220, snowball: 138 / 220, hazel: 210 / 220, lenteja: 165 / 220,
-    snowpig: 157 / 220 };   // Snowball, the white pig (2026-12-24); never "snowball", the polar bear's id
+    snowpig: 157 / 220,   // Snowball, the white pig (2026-12-24); never "snowball", the polar bear's id
+    blueberry: 179 / 235 };   // Blueberry, the horse (2026-12-27)
   const HILL_SCALE = 0.115;   // closet drawing units -> % of the hill row (matched by eye to the bank pictures)
 
   function load(src) {

@@ -180,6 +180,10 @@
         { id: "sky", label: "Bell ribbon, sky", c: { rb: "#7fb6e8" } }, { id: "navy", label: "Bell ribbon, navy", c: { rb: "#3f5175" } },
       ] },
     ] },
+    // (2026-12-27) Blueberry, the horse, joins the cast (Jaime: "Blueberry approved... he should join everybody"): Trail
+    // Ride's pony, standing up. The house body with his own head, tall ears and a swept-back indigo crest, so every shared
+    // piece fits him. Nothing of his own to wear or hold: the closet dresses him.
+    { id: "blueberry", name: "Blueberry", game: "Trail Ride", pieces: [] },
     // (2026-12-23) Pickle, the Chess Pals alligator, joins the cast (Jaime named him after her own alligator plush)
     { id: "gator", name: "Pickle", game: "Chess Pals", pieces: [] },
     // (2026-12-23) Camel joins the cast (Jaime picked the "pear head"): Parcel Post's delivery camel, in its postal cap and satchel
@@ -257,6 +261,10 @@
     lenteja: { ear: [166, 84, 30] },
     // Snowball's ears lean forward over his round head: a flower tucks in at the foot of the right one
     snowpig: { ear: [152, 66, 20] },
+    // Blueberry's crest sweeps over his crown: a flower tucks in at the foot of his right ear; ball caps sit 18 higher so
+    // the brim clears his brows (Jaime, 2026-12-27)
+    blueberry: { ear: [136, 66, 20], at: Object.fromEntries(["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"]
+      .map((k) => [k, "translate(0,-18)"])) },
     // Pickle's eyes sit up on two bumps, so his hats sit higher, between them, and a flower tucks on the right bump;
     // (Jaime, 2026-12-23) a full-size ball cap was goofy: it's small, on his middle bump; the leaf hat would hide his eyes
     // the camel (Jaime, 2026-12-23): hats smaller, sitting on his woolly head puff (as Pickle's do on his middle bump);
@@ -385,7 +393,8 @@
     capy: [100, 106, 24], pip: [100, 107, 24],   // Jaime, 2026-12-23: Capy's and Pip's sat too low
     camel: [100, 100, 24],   // Camel: up by about his blush's height (Jaime, 2026-12-23)
     gator: [100, 87, 36],
-    snowpig: [100, 106, 25] };   // Snowball's eyes sit a little higher and wider on his round head   // Pickle's eyes are up on his two bumps, set wide (Jaime, 2026-12-23: lowered by most of an eye's height)
+    snowpig: [100, 106, 25],   // Snowball's eyes sit a little higher and wider on his round head   // Pickle's eyes are up on his two bumps, set wide (Jaime, 2026-12-23: lowered by most of an eye's height)
+    blueberry: [100, 104, 26] };   // Blueberry's eyes, over his big muzzle
   for (const f of FRIENDS) f.pieces.splice(Math.min(1, f.pieces.length), 0, { id: "face", label: "Glasses", marker: "FACE", crop: `${f.dx + 36} 50 128 100`,
     options: [{ id: "none", label: "No glasses", f: "none" }, { id: "round", label: "Round glasses", face: "round" },
       { id: "square", label: "Square glasses", face: "square" }, { id: "heart", label: "Heart glasses", face: "heart" }] });
@@ -402,7 +411,7 @@
     // all "A" (pupils 2 below the heart's middle). Capy, Jingles and Rosie as if their eyes were Tumble's.
     const DY = { tumble: [0, -3.9, 5.1], capy: [0, -4, 5], baba: [1, -3, 6], skunky: [3.2, -0.8, 2.2], leelee: [1.1, -2.9, 6.1], jingles: [0, -4, 5],
       daisy: [1.1, -2.9, 6.1], mabel: [1.1, -2.9, 6.1], snowball: [4.1, 0.1, 9.1], hazel: [7.4, 7.4, 8.4], lion: [2.1, 6.1, 3.1], pepper: [5.1, 5.1, 6.1],
-      pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], lenteja: [2.1, 6.1, 7.1], snowpig: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
+      pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], lenteja: [2.1, 6.1, 7.1], snowpig: [2.1, 6.1, 7.1], blueberry: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
     const [x, y0, dx0] = EYES[f.id] || [100, 112, 24], y = y0 - UP[kind] + ((NUDGE[f.id] || {})[kind] || 0) + (DY[f.id] || [0, 0, 0])[{ round: 0, square: 1, heart: 2 }[kind]] + ((window.__GLASSES_DY || {})[f.id + "/" + kind] || 0);   // (mockups can shift them)
     // (Jaime, 2026-12-23) Pickle's eyes are set wide: his lenses sit right over each eye and are bigger
     const FIT = { gator: [1.2, 1] }, [SZ, ON] = FIT[f.id] || [1, 0];
