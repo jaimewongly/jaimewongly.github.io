@@ -1646,7 +1646,8 @@
     // speed lines while boosting (and soaring off the big jump): flat cream streaks rushing out past the screen's sides,
     // never over the road in the middle
     const sl = player.boostT > 0 && !blimp ? clamp((player.boostM - 1) / 0.36, 0.5, 1) : player.air && player.air.big ? 0.6 : 0;
-    speedLines.a += ((sl > 0 ? 1 : 0) - speedLines.a) * (sl > 0 ? 0.35 : 0.12);
+    const slOn = sl > 0 && !(T.calmLines && player.boostM < 1.3 && !(player.air && player.air.big));   // HOODOO: a track may keep them for the big boosts only
+    speedLines.a += ((slOn ? 1 : 0) - speedLines.a) * (slOn ? 0.35 : 0.12);
     if (speedLines.a > 0.02) drawSpeedLines(Math.max(sl, 0.5), speedLines.a, t);
     // particles (screen space)
     for (const p of parts) {

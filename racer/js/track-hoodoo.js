@@ -5,10 +5,10 @@
 // The lap: out of the DIG CAMP (a gantry of two giant leg bones, canvas tents, sieve tables, string-grid dig squares),
 // an easy right down HOODOO ROW, along the RIVER FLATS (the river on your left, cottonwoods and sage), an S through
 // AMMONITE COULEE between banded cliffs (a giant ammonite and bones set in the cliff face), round BRACHIO BEND, then
-// THE JAWS (Jaime 2026-12-27: "enter through the skull"): the Brachiosaurus has lowered his head to the ground, jaws
-// wide open, and you drive in head-on through his mouth, then up his long neck (the road IS his bones; the climb is
-// faked in the sky as well: the hills sink below you and the clouds come down round you), along his back, the highest
-// road in the game, and down his tail to the ground. Then right round the SAGE HAIRPIN, through the FOSSIL FIELD (a
+// THE JAWS (Jaime 2026-12-27): a fossil Brachiosaurus skull in profile, mouth gaping, and you drive in under his snout,
+// then at ground level INSIDE him (round 4: "lets go inside the skeleton"): through his neck, one great vertebra arch
+// after another, through his deep barrel ribcage, and out under his tail, arched over the road and curled at the tip.
+// Then right round the SAGE HAIRPIN, through the FOSSIL FIELD (a
 // Triceratops skull poking out of the ground, half-dug bones), THE T. REX RIBCAGE TUNNEL (he lies belly-down in the
 // clay, his ribs arching over the road, his skull half-buried by the exit), left round the QUARRY HAIRPIN and the
 // Quarry S (the Stegosaurus plate slalom: runs of his back and plates hard by the road on the inside of each turn), round
@@ -47,10 +47,9 @@
   mark("bend");    road(40, 70, 40, 4.1, -3);      // 5 Brachio Bend: round the meadow, the Brachio standing ahead
   mark("meadow");  road(0, 44, 0, 0, 0);           //   straight at him: he has lowered his head to the ground, jaws wide open
   mark("head");    road(0, 8, 0, 0, 0);            // 6 THE JAWS: in through his open mouth (the gateway), out the back of his skull
-  mark("neck");    climb(66, 16, 0.42);            // 7 up his long neck from his head on the ground to his shoulders, high over the badlands
-  { const g0 = 0.42; for (let k = 0; k < 16; k++) { const q = (k + 1) / 16; add(0, lastY() + g0 * SEG * (1 - q * q * (3 - 2 * q))); } }
-  mark("back");    road(0, 34, 0, 0, 0);           // 8 along his back, over his shoulders and hips, the highest road in the game
-  mark("tail");    road(0, 96, 0, 0, -lastY() / SEG);   // 9 and down his tail to its tip on the ground
+  mark("neck");    road(20, 60, 20, 0.9, 2);       // 7 THROUGH HIS NECK at ground level: one great vertebra arch after another, gently up
+  mark("back");    road(10, 36, 10, 0, -2);        // 8 through his ribcage (deep barrel ribs), gently down
+  mark("tail");    road(10, 40, 10, -0.8, 0);      // 9 out under his tail, curled over the road, into the sage
   mark("tailend"); road(0, 12, 0, 0, 0);
   mark("hairpin"); road(40, 60, 40, 4.6, 0);   // 10 the Sage Hairpin: right round
   road(0, 16, 0, 0, 0);
@@ -77,15 +76,12 @@
   zone(at.bend, at.neck, "meadow"); zone(at.neck, at.tailend, "brachio"); zone(at.tailend, at.hairpin, "sage");
   zone(at.hairpin, at.field, "sage"); zone(at.field, at.ribs, "field"); zone(at.ribs, at.exit, "ribs"); zone(at.exit, at.qpin, "field");
   zone(at.qpin, at.corner, "quarry"); zone(at.corner, N - 80, "trail");
-  range(at.neck, at.back, (s) => { s.bone = "neck"; }); range(at.back, at.tail, (s) => { s.bone = "back"; }); range(at.tail, at.tailend, (s) => { s.bone = "tail"; });
-  const yG = segs[at.neck].p1.world.y;   // the valley floor round the Brachio
-  for (const s of segs) if (s.bone) s.up = Math.max(0, s.p1.world.y - yG);
+  const yG = 1e9;   // (round 4: no bone road, so never a valley far below)
   // the river: on your left along the flats, easing in and out
   const sm = (p) => p * p * (3 - 2 * p);
   range(at.river - 30, at.coulee + 10, (s, i) => { const a = sm(Math.min(1, (i - at.river + 30) / 40)), b = sm(Math.min(1, (at.coulee + 10 - i) / 40)); s.seaL = 2.3 + 30 * (1 - Math.min(a, b)); });
   // how far a kart can drive out: on the bones, just inside the knobbly joint kerbs; through the coulee and the ribs, inside the walls
-  range(at.neck, at.tailend, (s) => { s.wall = s.bone === "neck" ? 0.9 : 1.2; });
-  range(at.head - 2, at.neck, (s) => { s.wall = 1.15; });   // between his jaws
+  range(at.neck, at.tail + 6, (s) => { s.wall = 1.5; });   // inside him: between the vertebrae, then the ribs
   range(at.coulee + 20, at.bend - 10, (s) => { s.wall = 1.62; });
   range(at.ribs, at.exit, (s) => { s.wall = 1.5; });
 
@@ -152,23 +148,16 @@
   S(at.meadow + 10, "hbjsign", -1.7); S(at.meadow + 10, "hbjsign", 1.7);
   // 6 THE JAWS: his skull head-on, lying on the ground, jaws wide open: the gateway (Jaime 2026-12-27)
   S(at.head + 2, "hbjaws", 0, { wide: true, seg: at.head + 2 });
-  // 7-9 THE BRACHIOSAURUS: his neck's thin ribs and forked neural spines, his shoulder blades then hip blades standing up
-  // at the sides, the rib tops curving out and down past the edge, his legs down to the valley floor, the tail's side processes
+  // 7-9 INSIDE THE BRACHIOSAURUS (Jaime 2026-12-27: "lets go inside the skeleton"): his neck's vertebrae as arches over
+  // the road one after another (bigger towards his shoulders), then his deep barrel ribs with his spine overhead, then out
+  // under his tail, curled over the road. Sage, grass and cottonwoods out beyond the bones.
   const B = { tail: at.tail, back: at.back, neck: at.neck, skull: 1e9, lip: -1e9, end: at.tailend, yG };
-  for (const sd of [-1, 1]) {
-    S(at.back + 4, "hbleg", sd * 1.85, { seg: at.back + 4, sd, front: true, floor: yG });   // his legs, standing on the valley floor
-    S(at.back + 28, "hbleg", sd * 1.95, { seg: at.back + 28, sd, front: false, floor: yG });
-  }
-  for (let i = at.back + 2; i < at.back + 34; i += 5) for (const sd of [-1, 1]) S(i, "hbspine", sd * 1.1, { seg: i, sd });   // the spines along his back
-  for (let i = at.tail + 4; i < at.tailend - 4; i += 6) for (const sd of [-1, 1]) S(i, "hbchev", sd * 0.98, { seg: i, sd, n: (i - at.tail) / 6 });   // the tail's little side processes
-  for (let i = at.neck + 6; i < at.back - 2; i += 4) for (const sd of [-1, 1]) S(i, "hbcerv", sd * 0.98, { seg: i, sd });   // the neck's thin ribs
-  for (let i = at.neck + 2; i < at.back - 2; i += 4) for (const sd of [-1, 1]) S(i, "hbspine", sd * 1.08, { seg: i, sd });   // neural spines
-  // far below, the valley floor round him: banded hills, hoodoo clusters, cottonwoods, sage, a dig camp, so you feel how high you are
-  for (let i = at.neck + 34, k = 0; i < at.tail + 60; i += 8, k++) S(i, "hbhill" + (k % 3), (k % 2 ? -1 : 1) * (9 + (k % 3) * 3), { seg: i, floor: yG });
-  for (const [d, kk, x] of [[50, "hbtent0", -5], [54, "hbsieve", -3.8], [110, "hbtent1", 5.5], [114, "hbgrid", 4.2]]) S(at.neck + d, kk, x, { seg: at.neck + d, floor: yG });
-  for (let i = at.neck + 34, k = 0; i < at.tail + 60; i += 2 + Math.floor(rnd() * 3), k++) {   // (only once you are well up: tall ones by his foot would stand over you)
-    const sd = k % 2 ? -1 : 1, r = rnd(), kind = r < 0.4 ? "hbhooc" + (k % 2) : r < 0.62 ? "hbhoo" + (k % 4) : r < 0.85 ? "hbcot" + (k % 3) : "hbsage" + (k % 3);
-    S(i, kind, sd * (2.6 + rnd() * 8), { seg: i, floor: yG });
+  for (let i = at.neck + 4, k = 0; i < at.back - 3; i += 10, k++) S(i, "hbvert" + (k < 5 ? 0 : 1), 0, { wide: true, seg: i });
+  for (let i = at.back + 4, k = 0; i < at.back + 52; i += 6, k++) S(i, "hbbrib0", 0, { wide: true, seg: i });
+  S(at.tail + 12, "hbtailx", 0, { wide: true, seg: at.tail + 26 });
+  for (let i = at.neck, k = 0; i < at.tailend; i += 3 + Math.floor(rnd() * 3), k++) {
+    const sd = k % 2 ? -1 : 1, r = rnd(), inb = i < at.tail + 20, x0 = inb ? 3.1 : 1.5;
+    S(i, r < 0.45 ? "hbsage" + Math.floor(rnd() * 3) : r < 0.72 ? "hbgrass" + Math.floor(rnd() * 2) : r < 0.86 ? "hbcot" + Math.floor(rnd() * 3) : "hbhoo" + Math.floor(rnd() * 4), sd * (x0 + (r < 0.72 ? rnd() * 1.2 : 1.6 + rnd() * 2.5)), { seg: i });
   }
   // 10 down off his tail: hoodoos and sage either side as you come back to the ground
   for (let i = at.tailend; i < at.hairpin; i += 5 + Math.floor(rnd() * 4)) { const sd = rnd() < 0.5 ? -1 : 1; S(i, rnd() < 0.45 ? "hbrock" + Math.floor(rnd() * 2) : "hbsage" + Math.floor(rnd() * 3), sd * (1.4 + rnd() * 1.8)); }
@@ -216,7 +205,7 @@
   const line = (i0, n, x0, x1, step) => { for (let k = 0; k < n; k++) sweets.push({ seg: i0 + k * (step || 5), x: x0 + (x1 - x0) * (k / Math.max(1, n - 1)), col: k % 4, taken: false }); };
   line(at.hoodoos + 50, 5, 0.5, 0.5);          // the inside of Hoodoo Row
   line(at.coulee + 60, 6, 0.55, -0.55);        // across the coulee's S
-  line(at.neck + 18, 6, 0, 0, 5);              // up the middle of his neck
+  line(at.neck + 18, 6, 0, 0, 7);              // down the middle of his neck
   line(at.ribs + 30, 6, -0.45, 0.45, 8);       // through the ribcage
   line(at.quarry + 24, 5, -0.5, -0.5);         // the quarry
   line(at.trail + 22, 5, 0.45, 0.45);          // the trail
@@ -235,7 +224,7 @@
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
   // test: true and cup -1: not in any cup or the Single Race list yet; ?track=hoodoo opens it (game.js, marked HOODOO)
-  const T = { id: "hoodoo", theme: "hoodoo", song: "hoodoo", cup: -1, test: true, name: "Hoodoo Badlands", blurb: "In through the Brachiosaurus's jaws, up his neck and down his tail",
+  const T = { id: "hoodoo", theme: "hoodoo", song: "hoodoo", cup: -1, test: true, name: "Hoodoo Badlands", blurb: "In through the Brachiosaurus's jaws and right through his skeleton", calmLines: true,
     SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: Object.assign({}, at), brachio: B, jumps,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);
