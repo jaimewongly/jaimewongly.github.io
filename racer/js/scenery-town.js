@@ -160,10 +160,37 @@ window.TOWNRUN = (() => {
     return "";
   }
 
+  function myTown() {
+    let o = {};
+    try { o = JSON.parse(localStorage.getItem("cozy.town") || "{}"); if (!o || typeof o !== "object") o = {}; } catch (e) { o = {}; }
+    try {   // a test switch, like ?season= (?town=cottage:mushroom-house,clock:fountain): looks for this visit only
+      const q = new URLSearchParams(location.search).get("town");
+      if (q) { o = Object.assign({}, o); q.split(",").forEach((kv) => { const [k, val] = kv.split(":"); if (k && val) o[k] = val; }); }
+    } catch (e) { /* none */ }
+    return o;
+  }
+  // a landmark look much shorter than the town's own one is drawn a little bigger, so it still looms at its set piece,
+  // never so wide that it comes nearer the road than its spot allows (x: where the track puts it, in road half-widths)
+  const LOOM = { twobs: [-7.4, "observatory"], twmill: [6.8, "windmill"], twbook: [-5.0, "booknook"], twbakery: [5.2, "bakery"], twclock: [3.6, "clock"], twcottage: [5.8, "cottage"],
+    twfair: [7.0, "fair"], twstation: [5.6, "station"], twmuseum: [5.8, "museum"], twspeed: [5.3, "speedway"], twlight: [-3.8, "harbour"] };
+  const BOOST = {};
+  function loom(T) {
+    for (const k in BOOST) delete BOOST[k];
+    for (const k in LOOM) {
+      const it = TW.items[k], d = TW.homeH && TW.homeH[k]; if (!it || !d) continue;
+      const want = Math.min(1.45, d);   // (d: how much shorter than the town's own look this one is)
+      const room = (Math.abs(LOOM[k][0]) * 1300 - 1600) / (it.box[2] / 2 * K);   // stays 1600 world (a kerb and a bit) off the road's middle edge
+      const b = Math.min(want, room); if (b > 1.04) BOOST[k] = b;
+    }
+  }
   // every piece this track uses: key -> what goes in the probe. b/v: the town's building marks (data-b, data-v) so its
   // season code dresses it as a building (snow caps, lit windows, Christmas lights). cut: where the ground is.
   function pieces(T) {
-    const v = (p) => T.version(p), tr = TW.win.HOUSE_TREES, hk = TW.win.TOWN_SEASON && TW.win.TOWN_SEASON.hooks, P = TW.win.HOUSE_PROPS;
+    // YOUR TOWN, YOUR TRACK (Jaime, 2026-12-27): each landmark is the look this player picked for it in the town
+    // (cozy.town, as arcade/js/town.js loadPick reads it); only those picks are baked. The castle stays the castle:
+    // the road goes through its gate, moat and courtyard.
+    const MY = myTown();
+    const v = (p) => (p !== "castle" && typeof MY[p] === "string" ? T.version(p, MY[p]) : T.version(p)), tr = TW.win.HOUSE_TREES, hk = TW.win.TOWN_SEASON && TW.win.TOWN_SEASON.hooks, P = TW.win.HOUSE_PROPS;
     const treeSvg = (kind, look) => (hk && hk.tree ? hk.tree(kind, 0, 0, 1, look, { simple: true }) : "") || (tr ? tr.svg(kind, 0, 0, 1, look, { simple: true }) : "");
     const prop = (name, size, variant) => (P && P.info && P.info(name) ? P.svg(name, { x: 0, y: 0, size, variant }) : "");
     const L = {
@@ -178,7 +205,7 @@ window.TOWNRUN = (() => {
       twcottage: { svg: v("cottage").draw({}), b: "cottage", v: v("cottage").id },
       twfair: { svg: v("fair").draw({}), b: "fair", v: v("fair").id },
       // the station with its name board on the roof (the town's station has none; its sign by the door says Town)
-      twstation: { svg: v("station").draw({}).replace(/<path d="M-3\.500,-22 h7"[^>]*\/>/, `<text x="0" y="-20.4" font-size="4.3" font-weight="700" text-anchor="middle" fill="${INK}">Town</text>`) +
+      twstation: v("station").id !== "station" ? { svg: v("station").draw({}), b: "station", v: v("station").id } : { svg: v("station").draw({}).replace(/<path d="M-3\.500,-22 h7"[^>]*\/>/, `<text x="0" y="-20.4" font-size="4.3" font-weight="700" text-anchor="middle" fill="${INK}">Town</text>`) +
         `<rect x="-19" y="-45.5" width="38" height="10" rx="2.5" fill="#fffdf8" ${S15}/><text x="0" y="-38.2" font-size="7.2" font-weight="700" text-anchor="middle" fill="${INK}">Station</text>`, b: "station", v: v("station").id },
       twmuseum: { svg: v("museum").draw({}), b: "museum", v: v("museum").id },
       twspeed: { svg: v("speedway").draw({ move: false }), b: "speedway", v: v("speedway").id, full: true },
@@ -245,6 +272,11 @@ window.TOWNRUN = (() => {
     // the probe: a little town picture (the phone town's frame and sky), every piece far off to the right where the
     // season's decorations, sky bands and falling things (all inside the phone town's 390 x 652) never reach
     const L = pieces(T), keys = Object.keys(L);
+    TW.homeH = {}; TW.faceAt = null; TW.sailsSvg = null; TW.sailsAt = null;
+    { const hb = document.createElement("div"); hb.style.cssText = "position:absolute;left:-30000px;top:0;visibility:hidden"; document.body.appendChild(hb);
+      const MY = myTown(), hOf = (e) => { hb.innerHTML = `<svg xmlns="${NS}" width="10" height="10"><g>${e.draw({ move: false })}</g></svg>`; try { return -hb.querySelector("g").getBBox().y; } catch (er) { return 0; } };
+      for (const k in LOOM) { const p = LOOM[k][1], d = T.version(p), mine = typeof MY[p] === "string" ? T.version(p, MY[p]) : d; if (mine.id !== d.id) { const a = hOf(d), m = hOf(mine); if (a && m) TW.homeH[k] = a / m; } }
+      hb.remove(); }
     const host = document.createElement("div");
     host.style.cssText = "position:absolute;left:-30000px;top:0;width:10px;height:10px;overflow:hidden;visibility:hidden;pointer-events:none";
     let html = `<svg xmlns="${NS}" viewBox="0 0 390 652" width="390" height="652"><rect x="0" y="0" width="390" height="140" fill="#dff0fb"/>`;
@@ -264,7 +296,7 @@ window.TOWNRUN = (() => {
       if (mill) { const sl = [...mill.querySelectorAll("g[transform]")].find((g) => /rotate\(/.test(g.getAttribute("transform")) && g.querySelectorAll("rect").length >= 4); if (sl) { TW.sailsSvg = sl.outerHTML; TW.sailsAt = (sl.getAttribute("transform").match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/) || [0, 0, -54]).slice(1).map(Number); sl.remove(); } }
       // the clock tower's hands run live: hide the drawn hands (the face stays)
       const clk = svg.querySelector('[data-k="twclock"] [data-b]');
-      if (clk) { const face = [...clk.querySelectorAll("circle")].find((c) => +c.getAttribute("r") > 8); if (face) TW.faceAt = [+face.getAttribute("cx"), +face.getAttribute("cy"), +face.getAttribute("r")];
+      if (clk && clk.getAttribute("data-v") === "clock-tower") { const face = [...clk.querySelectorAll("circle")].find((c) => +c.getAttribute("r") > 8); if (face) TW.faceAt = [+face.getAttribute("cx"), +face.getAttribute("cy"), +face.getAttribute("r")];
         [...clk.querySelectorAll("path")].forEach((p) => { const d = p.getAttribute("d") || ""; if (/^M0,-54 V-60/.test(d)) p.remove(); }); [...clk.querySelectorAll("circle")].forEach((c) => { if (+c.getAttribute("r") < 2 && c.getAttribute("cy") === "-54") c.remove(); }); }
       SE.apply(svg, "phone");
       // no lighthouse beam on the track (it points down into the ground here); no shooting stars from this picture
@@ -362,12 +394,12 @@ window.TOWNRUN = (() => {
   }
   let SPW = null;   // the game's pictures (kept for the live bits)
   function bakeAll(SP, WORLD_W) {
-    SPW = SP; pending = []; FL.length = 0;
+    SPW = SP; pending = []; FL.length = 0; loom();
     palette();
     for (const k of Object.keys(TW.items)) {
       if (k === "twsails" || k === "twblimp") { SP[k] = bakePiece(k); continue; }
       const m = bakePiece(k); if (!m) continue;
-      SP[k] = m; WORLD_W[k] = TW.items[k].box[2] * K * (SCALE[k] || (/^twfl/.test(k) ? 0.36 : 1));
+      SP[k] = m; WORLD_W[k] = TW.items[k].box[2] * K * (SCALE[k] || BOOST[k] || (/^twfl/.test(k) ? 0.36 : 1));
       if (/^twfl\d/.test(k)) FL.push(k);
     }
     // stand-ins while the town's files are still on their way (or couldn't be read: offline before they were kept)
@@ -874,5 +906,5 @@ window.TOWNRUN = (() => {
   }
   function setTrack(T) { TT = T; if (!RAILING) kits(); streets(T); }
   READY.then(() => { kits(); });
-  return { bake(SP, WW) { WWREF = WW; bakeAll(SP, WW); kits(); streets(TT); }, warm, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card, TW, P };
+  return { BOOST, bake(SP, WW) { WWREF = WW; bakeAll(SP, WW); kits(); streets(TT); }, warm, setTrack, sky: drawSky, haze: drawHaze, segment, special, obstacle, fx, card, TW, P };
 })();
