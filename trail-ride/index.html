@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261228a">
+  <link rel="stylesheet" href="css/style.css?v=20261228r">
 </head>
 <body>
   <header class="hf">
@@ -79,6 +79,7 @@
     <div class="dock" id="dock">
       <div class="actions">
         <button class="act" id="undoBtn" data-no-tap><i data-hi="undo"></i>Undo</button>
+        <button class="act" id="restartBtn" data-no-tap aria-label="Restart this trail"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.6 13.2a6.6 6.6 0 1 0 2.3-5.6" fill="none" stroke="#7a4e32" stroke-width="5.6" stroke-linecap="round"/><path d="M5.6 13.2a6.6 6.6 0 1 0 2.3-5.6" fill="none" stroke="#fffaf3" stroke-width="2.4" stroke-linecap="round"/><path d="M3.4 3.8l6.2 3.4-5.6 4.2Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Restart</button>
         <button class="act" id="hintBtn" data-no-tap><i data-hi="hint"></i>Hint</button>
       </div>
       <div class="kb" id="kb" aria-label="Letter keys"></div>
@@ -109,10 +110,22 @@
         <li>Each step changes <b>one letter</b>, and every step must be a <b>real word</b>. COLD, CORD, CARD, WARD, WARM.</li>
         <li><b>Tap a letter</b> on the trail, then tap a key. A real word is taken at once and the pony climbs up to it.</li>
         <li><b>Par</b> is the fewest steps it can be done in. Meet par for a gold sheriff's star. Taking longer still gets you to the top.</li>
-        <li><b>Hint</b> shows which letter to change next. <b>Undo</b> takes back a step.</li>
+        <li><b>Hint</b> shows which letter to change next. <b>Undo</b> takes back a step. <b>Restart</b> rides back down to the start of the same trail.</li>
         <li>On a keyboard: the arrow keys or 1 to 5 pick a letter, then type. Backspace takes back a step.</li>
       </ul>
       <button class="btn btn-main" id="helpOk">Let's ride!</button>
+    </div>
+  </div>
+
+  <!-- start this trail over? -->
+  <div class="sheet-back" id="restartBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="restartTitle">
+      <h2 id="restartTitle">Start this trail over?</h2>
+      <p class="ask-text" id="restartText">The pony rides back down to the ranch. Same start, same goal.</p>
+      <div class="ask-btns">
+        <button class="btn" id="restartNo">Keep riding</button>
+        <button class="btn btn-main" id="restartYes" data-no-tap>Start over</button>
+      </div>
     </div>
   </div>
 
@@ -136,9 +149,9 @@
   <script src="js/words.js?v=20261228a"></script>
   <script src="js/ladder.js?v=20261228a"></script>
   <script src="js/art.js?v=20261228bb"></script>
-  <script src="js/sound.js?v=20261228a"></script>
+  <script src="js/sound.js?v=20261228r"></script>
   <script src="js/music.js?v=20261228a"></script>
-  <script src="js/game.js?v=20261228a"></script>
+  <script src="js/game.js?v=20261228r"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
