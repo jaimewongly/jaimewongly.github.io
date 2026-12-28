@@ -311,7 +311,7 @@ window.JJ_MUSIC = (() => {
     timers.forEach(clearTimeout); timers = [];
     if (!song) return;
     clearInterval(song.timer); song.running = false; closeBus(song.bus); song = null;
-    if (tone_ && ctx) { try { tone_.frequency.cancelScheduledValues(ctx.currentTime); tone_.frequency.setValueAtTime(9000, ctx.currentTime); } catch (e) { /* fine */ } }
+    if (tone_ && ctx) { try { const t = ctx.currentTime; [[tone_.frequency, 9000], [warm_ && warm_.gain, 0], [room && room.gain, 0.22]].forEach(([p, v]) => { if (p) { p.cancelScheduledValues(t); p.setValueAtTime(v, t); } }); } catch (e) { /* fine */ } }
   }
   // the song time being heard now (seconds from the song's start), or null with no song
   const heard = (perf) => (!song ? null : song.perf0 != null ? (perf == null ? performance.now() : perf) / 1000 - song.perf0 : heardCtx(perf) - song.t0);
@@ -376,6 +376,8 @@ window.JJ_MUSIC = (() => {
     star(i, at = 0) { buzz(i === 2 ? "medium" : "light", at); oneShot(at, 2, (c, b, t) => playBuf(c, b, bank.piano[[76, 79, 84][i] || 84], t, 0.9, 0.22, 0, 0.45, 0.4)); },
     // a Perfect take: the gold record lands with a warm chord
     perfect(at = 0) { buzz("success", at); oneShot(at, 3, (c, b, t) => [72, 76, 79, 84].forEach((m, j) => playBuf(c, b, bank.piano[m], t + j * 0.07, 1.6, 0.18, 0, 0.5, 0.5))); },
+    // a missed note: a soft, low, wooden thunk (kind, never a buzzer)
+    miss() { buzz("light"); oneShot(0, 0.5, (c, b, t) => { tone(c, b, t, { f: 150, from: 210, bend: 0.05, vol: 0.06, dur: 0.12, type: "triangle", wet: 0.1 }); noiseHit(c, b, t, { f: 520, q: 1.4, vol: 0.05, dur: 0.06, attack: 0.003 }); }); },
     // the card's last word (once the show is done or skipped)
     done(at = 0) { buzz("success", at); },
   };
