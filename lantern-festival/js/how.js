@@ -83,6 +83,7 @@ window.HowTo = (() => {
     onClose = cb;
     $('how').hidden = false;
     show(0);
+    $('how').querySelector('.dialog').scrollTop = 0;
     $('howNext').focus();
   }
   function close() {
