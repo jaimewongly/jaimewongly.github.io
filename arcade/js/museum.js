@@ -28,7 +28,7 @@
   };
   ROOMS.lounge = { kind: null, name: "Jazz Lounge", sub: "the house band, live", hint: "Tap a friend for a solo." };
   // the Dinosaur Hall (2026-12-27): Hoodoo Digs' dinosaurs, fossils and gems, in a tall gallery (js/museum-dino.js)
-  ROOMS.dinohall = { kind: "fossil", name: "Dinosaur Hall", things: "finds", plaque: "The fossil book", game: "Hoodoo Digs", hint: "Tap a skeleton or a find for its plaque." };
+  ROOMS.dinohall = { kind: "fossil", name: "Dinosaur Hall", things: "finds", plaque: "The fossil book", game: "Hoodoo Digs", hint: "Tap a plate or a find for its plaque, and a finished skeleton to see it dance." };
   const ORDER = ["aquarium", "cafe", "bugzoo"];   // the collections (the Jazz Lounge's card comes after them)
   // the Bug Zoo's giant tree (update 2): js/museum-bugzoo.js runs the room (the old zoo below stays as its fallback)
   const BZ = window.MUSEUM_BUGZOO;
@@ -280,7 +280,7 @@
   // With nothing dug up yet, a welcome in the T. rex's sky points to Hoodoo Digs.
   const MD = window.MUSEUM_DINO;
   let dino = null;   // { sections, onScroll }
-  function stopDino() { stopDrop(); if (dino) { removeEventListener("scroll", dino.onScroll); removeEventListener("resize", dino.onScroll); dino = null; } const m = $("mu-more"); if (m) m.hidden = true; }
+  function stopDino() { stopDrop(); stopDances(); stopCues(); if (dino) { removeEventListener("scroll", dino.onScroll); removeEventListener("resize", dino.onScroll); dino = null; } const m = $("mu-more"); if (m) m.hidden = true; }
 
   // ---------- new bones drop into place (2026-12-27) ----------
   // Pieces dug up since the last visit wait as ghosts, then drop onto their skeleton one by one: a clack, a light buzz
@@ -314,7 +314,7 @@
       const look = (el, smooth) => { if (!el) return 0; const b = el.getBoundingClientRect(), bar = $("mu-chips").getBoundingClientRect().bottom, room = innerHeight - bar;
         if (b.top >= bar && b.bottom <= innerHeight && b.height < room) return 0;
         window.scrollTo({ top: Math.max(0, scrollY + b.top - bar - Math.max(40, (room - Math.min(b.height, room - 40)) / 2)), behavior: smooth ? "smooth" : "auto" }); return 1; };
-      look(sc.querySelector(`[data-dino="${st.id}"]`), !still);
+      look(sc.querySelector(`[data-dance="${st.id}"]`), !still);
       let at = still ? 300 : 750, got = st.got - mine.length;
       mine.forEach((pid) => {
         const g0 = () => sc.querySelector(`.md-drop[data-p="${pid}"]`);
@@ -364,6 +364,107 @@
     svg.appendChild(g); setTimeout(() => g.remove(), 2000);
   }
 
+  // ---------- a finished dinosaur dances (2026-12-27) ----------
+  // A tap on a finished skeleton plays its Hoodoo Digs win dance, the same moves (hoodoo-digs/js/wins.js): two happy
+  // hops (the grand Brachiosaurus a third, bigger one), then its jaw snaps open and shut ten times in two bursts of
+  // five, round its hinge, with the win's little shiver on each clack, and settles back exactly as it was. The whole
+  // skeleton moves as one, so every bone stays on its joint; only the jaw swings, on its own hinge.
+  // With the band playing in the hall, the dance starts on its next beat and the clacks fall on its triplets (the
+  // win's four a second, near enough), and the room's own clack layer rests until the dance is done. Each clack has
+  // its buzz. One dance at a time per skeleton: a tap mid-dance is let be. An unfinished one only gives a tiny wobble.
+  // With reduced motion: one small, slow bob, nothing else.
+  const dances = {};   // setId -> { raf, stop }
+  function stopDances() { Object.keys(dances).forEach((id) => { const q = dances[id]; cancelAnimationFrame(q.raf); q.stop(); delete dances[id]; }); }
+  function dinoDance(sc, id) {
+    if (drop || dances[id]) return;
+    const g = sc.querySelector(`.md-sk[data-set="${id}"]`), st = D.dinos().find((q) => q.id === id); if (!g || !st) return;
+    const still = calm(), b = g.getBBox(), cx = b.x + b.width / 2, foot = b.y + b.height;
+    const sp = MD.SPOT[id], k = sp ? sp[1] / 240 : 1, sh = (id === "brachio" ? 146 : 130) * k;   // the skeleton's height, the Brachiosaurus without his long neck
+    const jaw = g.querySelector("g.fd-jaw"), mjaw = g.querySelector("mask g[data-hx]");   // the jaw, and its copy in the bone texture's mask
+    const hinge = jaw ? `${jaw.dataset.hx} ${jaw.dataset.hy}` : "0 0";
+    const set = (y, r, open) => { g.setAttribute("transform", y || r ? `translate(0 ${(-y).toFixed(2)}) rotate(${r.toFixed(2)} ${cx.toFixed(1)} ${foot.toFixed(1)})` : "");
+      [jaw, mjaw].forEach((j) => { if (j) { if (open > 0) j.setAttribute("transform", `rotate(${(open * 16).toFixed(2)} ${hinge})`); else j.removeAttribute("transform"); } }); };
+    const bump = (t, s0, d) => { const p = (t - s0) / d; return p <= 0 || p >= 1 ? 0 : Math.sin(p * Math.PI); };
+    let plan;
+    if (!st.complete) { if (still) return; buzz("light"); plan = { end: 0.5, at: (t) => [0, Math.sin(t * Math.PI * 8) * 1.4 * (1 - t / 0.5) * (id === "brachio" ? 0.2 : 1), 0] }; }
+    else if (still) { tried("dinohall", "dance"); buzz("light"); plan = { end: 1.4, at: (t) => [bump(t, 0, 1.4) * 3, 0, 0] }; }
+    else {
+      // the win's own timings (hops at 0 and 0.55 s, the first clack 1.8 s in, then every 0.26 s with a 0.55 s breath
+      // after the fifth); on the band's beat, the clacks on its triplets
+      tried("dinohall", "dance");
+      const grand = id === "brachio", bt = M && M.dance && soundOn() ? M.dance.beat() : null;
+      const C0 = bt ? 2 * bt.beat : 1.8, CL = bt ? bt.beat / 3 : 0.26, GAP = bt ? 2 * CL : 0.55, wait = bt ? bt.wait : 0;
+      const clackAt = (i) => C0 + i * CL + (i >= 5 ? GAP : 0), END = clackAt(9) + 0.7, rock = grand ? 0.12 : 0.6;
+      const cues = Array.from({ length: 10 }, (_, i) => clackAt(i));
+      let hush = () => {};
+      if (soundOn() && M && M.dance) { hush = M.dance.clacks(cues.map((c, i) => [wait + c, i % 2 === 1])); M.dance.rest(wait, END); }
+      plan = { end: END, wait, stop: hush, cue: (i) => { if (i < cues.length) return cues[i]; return Infinity; },
+        at: (t) => {
+          const hop = bump(t, 0, 0.45) + bump(t, 0.55, 0.45) + (grand ? bump(t, 1.1, 0.5) * 1.3 : 0);
+          let open = 0; for (let i = 0; i < 10; i++) { const a = t - (clackAt(i) - CL * 0.55); if (a > 0 && a < CL * 0.55) open = Math.max(open, Math.sin((a / (CL * 0.55)) * Math.PI)); }
+          return [hop * sh * 0.08 + open * sh * 0.012, open * Math.sin(t * 40) * rock, open];
+        } };
+    }
+    const q = dances[id] = { raf: 0, stop: plan.stop || (() => {}) };
+    let t0 = 0, n = 0;
+    const done = () => { set(0, 0, 0); delete dances[id]; };
+    const loop = (now) => {
+      if (!document.contains(g) || dances[id] !== q) { q.stop(); if (dances[id] === q) delete dances[id]; return; }
+      if (!t0) t0 = now + (plan.wait || 0) * 1000;
+      const t = Math.max(0, (now - t0) / 1000);
+      while (plan.cue && t >= plan.cue(n)) { n++; buzz("select"); }
+      if (t >= plan.end) { done(); return; }
+      const [y, r, open] = plan.at(t); set(y, r, open);
+      q.raf = requestAnimationFrame(loop);
+    };
+    q.raf = requestAnimationFrame(loop);
+  }
+
+  // ---------- the hint that a finished skeleton dances (2026-12-27, Jaime: "give some kind of a hint") ----------
+  // Now and then ONE finished skeleton on screen gives a silent cue: its jaw makes one small clack-wiggle and a tiny
+  // flat sparkle glints by its skull (with reduced motion, just the sparkle). Until the player has made one dance
+  // (cozy.museum.found dinohall "dance"), a cue comes every 6 to 8 s, taking turns round the skeletons; after that
+  // only every 20 to 30 s, so the hall stays alive without nagging. The very first time a finished one is on screen,
+  // the house tip bubble over it says "Tap a skeleton to see it dance!" (once, ever: cozy.museum.tips "dinohall").
+  // It never sounds, and it waits while a card is open, the page is hidden, new bones drop or that skeleton dances.
+  let cues = null;   // { t: timeout, n: turn }
+  function stopCues() { if (cues) { clearTimeout(cues.t); cues = null; } }
+  function startCues(sc) {
+    stopCues(); cues = { t: 0, n: 0 };
+    const next = (first) => { const done = isTried("dinohall", "dance"), ms = first ? 2200 : done ? 20000 + Math.random() * 10000 : 6000 + Math.random() * 2000;
+      cues.t = setTimeout(() => { if (!cues) return; next(false); try { cue(sc); } catch (e) { /* no cue this time */ } }, ms); };
+    next(true);
+  }
+  function cue(sc) {
+    if (card || document.hidden || drop || route.room !== "dinohall" || route.all || !document.contains(sc)) return;
+    const bar = $("mu-chips").getBoundingClientRect().bottom;
+    const ids = D.dinos().filter((st) => st.complete && !dances[st.id]).map((st) => st.id).filter((id) => {
+      const el = sc.querySelector(`.md-sk[data-set="${id}"] g.fd-jaw`); if (!el) return false; const r = el.getBoundingClientRect(); return r.top > bar + 20 && r.bottom < innerHeight - 10; });
+    if (!ids.length) return;
+    const id = ids[cues.n++ % ids.length], g = sc.querySelector(`.md-sk[data-set="${id}"]`), jaw = g.querySelector("g.fd-jaw"), mjaw = g.querySelector("mask g[data-hx]");
+    const tips = store("cozy.museum.tips"), seen = Array.isArray(tips) ? tips : [];
+    if (seen.indexOf("dinohall") < 0 && !isTried("dinohall", "dance")) {   // the first time: the house tip bubble over this skeleton
+      store("cozy.museum.tips", seen.concat("dinohall"));
+      const bt = sc.querySelector(`[data-dance="${id}"]`), sb = sc.getBoundingClientRect(), r = bt.getBoundingClientRect(), tp = document.createElement("p");
+      tp.className = "mu-tip"; tp.textContent = "Tap a skeleton to see it dance!";
+      tp.style.left = (100 * Math.min(Math.max(r.left + r.width / 2 - sb.left, 120), sb.width - 120) / sb.width).toFixed(2) + "%";
+      tp.style.top = (100 * (Math.max(r.top, bar + 60) - sb.top + 8) / sb.height).toFixed(2) + "%";
+      sc.appendChild(tp); setTimeout(() => tp.classList.add("bye"), HINT.tip); setTimeout(() => tp.remove(), HINT.tip + 500);
+    }
+    // the glint: a tiny flat four-point sparkle just above the front of the skull, in the skull's own drawing space
+    try { const b = jaw.getBBox(), sp = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      sp.setAttribute("d", SPARK); sp.setAttribute("class", "md-tw md-cue"); sp.setAttribute("fill", "#fffaf0"); sp.setAttribute("stroke", "#7a4e32"); sp.setAttribute("stroke-width", ".6"); sp.setAttribute("stroke-linejoin", "round");
+      sp.setAttribute("transform", `translate(${(b.x + b.width - 10).toFixed(1)} ${(b.y - 14).toFixed(1)}) scale(1.6)`);
+      jaw.parentNode.appendChild(sp); setTimeout(() => sp.remove(), 900); } catch (e) { /* no glint, no matter */ }
+    if (calm()) return;
+    const hinge = `${jaw.dataset.hx} ${jaw.dataset.hy}`, D0 = performance.now();   // one small clack-wiggle round its hinge
+    const step = (now) => { const p = (now - D0) / 360;
+      if (dances[id] || !document.contains(jaw)) return;   // a tap made it dance: the dance has the jaw now
+      [jaw, mjaw].forEach((j) => { if (!j) return; if (p >= 1) j.removeAttribute("transform"); else j.setAttribute("transform", `rotate(${(Math.sin(p * Math.PI) * 9).toFixed(2)} ${hinge})`); });
+      if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
   function drawDinoHall(sc, c) {
     stopDino(); tried("dinohall", "visit");
     const queue = c.got ? newBones() : [];
@@ -380,6 +481,7 @@
     const more = $("mu-more"); more.hidden = isTried("dinohall", "scroll") || queue.length > 0;
     dinoScroll();
     if (queue.length) startDrop(sc, c, queue);
+    startCues(sc);
   }
   function dinoScroll() {
     if (!dino) return;
@@ -833,6 +935,7 @@
     if (route.room === "bugzoo" && !route.all && BZ && BZ.on && BZ.click(e, el)) return;   // the giant tree's beetles, chips and playthings
     const sec = el.closest("[data-sec]"); if (sec) { buzz("select"); dinoJump(+sec.dataset.sec); return; }
     if (el.closest("#mu-more")) { buzz("select"); dinoJump(1); return; }
+    const dz = route.room === "dinohall" && !route.all ? el.closest("[data-dance]") : null; if (dz) { dinoDance($("mu-scene"), dz.dataset.dance); return; }
     const dn = el.closest("[data-dino]"); if (dn) { buzz("select"); openCard({ type: "dino", set: dn.dataset.dino }); return; }
     if (el.closest("#mu-all")) { buzz("select"); go(route.room + "/all"); return; }
     const toy = route.room === "cafe" && !route.all ? el.closest("[data-play]") : null; if (toy) { cafePlay($("mu-scene"), toy.getAttribute("data-play")); return; }

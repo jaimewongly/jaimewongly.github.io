@@ -16,7 +16,8 @@
  *
  * room(o) -> { svg, over, H, W, sections }   o: { sets: MUSEUM_DATA.dinos(), list: MUSEUM_DATA.shown("fossil") }
  *   svg      the scene, W x H units (W = 390)
- *   over     the buttons laid over it (a skeleton: data-dino; a find: data-i, its place in o.list), placed in %
+ *   over     the buttons laid over it (a skeleton: data-dance; its plinth and plate: data-dino; a find: data-i, its place in
+ *            o.list), placed in %
  *   sections [{ id, name, y }] where each section starts, in scene units (for the floor-guide chips). The chips say
  *            "Dinosaurs" for the top (the T. rex is one: Jaime), then "Brachiosaurus", "Amber", "Fossils & Gems".
  * Sets window.MUSEUM_DINO. */
@@ -172,12 +173,15 @@
     // ---- the buttons over it ----
     const index = {}; (o.list || []).forEach((it, i) => { index[it.id] = i; });
     let over = "";
-    // a skeleton: its plinth and the skeleton above it
-    // (the Brachiosaurus: his body and plinth, plus one over his head, up at the top of his window)
+    // a skeleton: the skeleton itself (data-dance: a finished one dances, js/museum.js), and its plinth with the brass
+    // plate under it (data-dino: its plaque). The Brachiosaurus: his body, plus one over his head up at the top of his
+    // window, which dances too (his jaw clacks up there).
     Object.keys(SPOT).forEach((id) => { const st = sets[id]; if (!st) return; const [x, w, feet, p0, p1] = SPOTS[id], d = feet - SPOT[id][2], top = id === "brachio" ? BL + 10 : feetTop(id) + d;
-      const x0 = Math.max(p0 - 4, x), x1 = Math.min(W, Math.max(p1 + 4, x + w)), label = esc(`${st.name}: ${st.got} of ${st.of} pieces found${st.complete ? ", complete" : ""}`);
-      over += `<button type="button" class="mu-dino" data-dino="${id}" aria-label="${label}" style="left:${pct(x0, W)};top:${pct(top, H)};width:${pct(x1 - x0, W)};height:${pct(feet + 24 - top, H)}"></button>`;
-      if (id === "brachio") over += `<button type="button" class="mu-dino" data-dino="brachio" tabindex="-1" aria-hidden="true" style="left:${pct(250, W)};top:${pct(wy + 20, H)};width:${pct(110, W)};height:${pct(90, H)}"></button>`; });
+      const sx0 = Math.max(0, x), sx1 = Math.min(W, x + w), px0 = p0 - 4, px1 = Math.min(W, p1 + 4);
+      const label = esc(`${st.name}: ${st.got} of ${st.of} pieces found${st.complete ? ", complete" : ""}`), dl = esc(st.complete ? `${st.name}: make it dance` : `${st.name} skeleton, not finished yet`);
+      over += `<button type="button" class="mu-dino mu-dance" data-dance="${id}" aria-label="${dl}" style="left:${pct(sx0, W)};top:${pct(top, H)};width:${pct(sx1 - sx0, W)};height:${pct(feet - 3 - top, H)}"></button>`;
+      over += `<button type="button" class="mu-dino" data-dino="${id}" aria-label="${label}" style="left:${pct(px0, W)};top:${pct(feet - 3, H)};width:${pct(px1 - px0, W)};height:${pct(34, H)}"></button>`;
+      if (id === "brachio") over += `<button type="button" class="mu-dino mu-dance" data-dance="brachio" tabindex="-1" aria-hidden="true" style="left:${pct(250, W)};top:${pct(wy + 20, H)};width:${pct(110, W)};height:${pct(90, H)}"></button>`; });
     // a find: its drawing over the scene; not found yet, a flat silhouette with a "?"
     const A = window.FOSSIL_ART;
     const find = (it, cx, bottom, maxW, maxH, cls) => { if (!it || !A) return ""; const b = A.box(it.id), k = Math.min(maxW / b[2], maxH / b[3]), w = b[2] * k, h = b[3] * k;

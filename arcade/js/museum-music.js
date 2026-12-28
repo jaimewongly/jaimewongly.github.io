@@ -172,6 +172,9 @@
       brushHit(t, 0.03 * CLACK, 0.025, true, ctx.createBiquadFilter(), layer);   // the dusty tick (band-passed at 2200)
     }
     const clackBus = gainNode(1); clackBus.connect(mix);
+    // a skeleton dancing in the hall clacks its own jaw: the room's clack layer rests from t for len seconds, then
+    // fades back in (so the two never pile up)
+    function duck(t, len) { const g = clackBus.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.04); g.setTargetAtTime(1, t + len, 0.3); }
 
     const at = (barT, e) => barT + Math.floor(e / 2) * BEAT + (e % 2 ? BEAT * SWING : 0);
     // play one beat (beat 0 .. CYCLE-1), starting at time t
@@ -196,7 +199,7 @@
       send.gain.setTargetAtTime(r.echo, t, 0.5); warm.frequency.setTargetAtTime(r.cut, t, 0.5); vib.lfo.frequency.setTargetAtTime(r.trem, t, 0.5);
     }
     function close() { try { ep.lfo.stop(); vib.lfo.stop(); mix.disconnect(); } catch (e) { /* gone */ } }
-    return { beat, setRoom, close };
+    return { beat, setRoom, close, duck };
   }
 
   // ================= the Jazz Lounge's house band (museum.html#lounge) =================
@@ -583,6 +586,33 @@
   // back by the Back button (the browser's page cache): a fresh context at once, and the band with it (2026-12-27)
   addEventListener("pageshow", (e) => { if (e.persisted && isOn()) { stale = true; renew(e); wanted = true; play(); } });
 
+  // ---------- the Dinosaur Hall's dance clacks (2026-12-27) ----------
+  // A finished skeleton's dance (js/museum.js) snaps its jaw with the very clack of the Hoodoo Digs win (its Sound Lab
+  // recipe, as the room's clack layer above: a hollow wooden tock gliding down, low and high in turn, with a dusty
+  // tick), but at the museum's own effect loudness, on top of the music (its tap is about -39). Played straight to
+  // the speakers, not through the band, so it sounds with the music off too.
+  const FX_CLACK = 0.075;
+  let tickBuf = null;
+  function fxClacks(list) {   // list: [[seconds from now, high?]]; returns stop(), which fades out any still to come
+    const c = ctx(); if (!c || c.state !== "running") return () => {};
+    const out = c.createGain(); out.gain.value = 1; out.connect(c.destination);
+    if (!tickBuf) { const n = Math.round(c.sampleRate * 0.05); tickBuf = c.createBuffer(1, n, c.sampleRate); const d = tickBuf.getChannelData(0); let s = 7; for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } }
+    const now = c.currentTime;
+    list.forEach(([at, hi]) => {
+      const t = now + Math.max(0, at), f = hi ? 980 : 820, to = hi ? 760 : 640, dur = 0.045;
+      const o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + dur * 0.8);
+      lp.type = "lowpass"; lp.frequency.value = 2600; lp.Q.value = 0.5;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(FX_CLACK, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(lp).connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05);
+      const src = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain(); src.buffer = tickBuf;
+      bp.type = "bandpass"; bp.frequency.value = 2200; bp.Q.value = 1;
+      ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(FX_CLACK / 3, t + 0.003); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.025);
+      src.connect(bp).connect(ng).connect(out); src.start(t); src.stop(t + 0.05);
+    });
+    return () => { try { const t = c.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 0.05); setTimeout(() => out.disconnect(), 200); } catch (e) { /* gone */ } };
+  }
+
   window.MUSEUM_MUSIC = {
     KEY, isOn, ctx,
     setOn(v) {
@@ -613,6 +643,14 @@
       return { wait: Math.max(0, next - ac.currentTime), dur: beats * B };
     },
     playing: () => !!timer,
+    // the Dinosaur Hall's dance: beat() says when the band's next beat lands (seconds from now) and how long a beat is,
+    // or null when the band is not playing in the hall; rest(from, len) rests the room's clack layer meanwhile;
+    // clacks([[seconds from now, high?]]) plays the dance's clacks and returns stop()
+    dance: {
+      beat() { if (!ac || !band || !timer || roomId !== "dinohall" || ac.state !== "running") return null; const now = ac.currentTime + 0.03; let t = next; while (t - BEAT >= now) t -= BEAT; return { wait: Math.max(0, t - ac.currentTime), beat: BEAT }; },
+      rest(from, len) { if (ac && band && timer) band.duck(ac.currentTime + Math.max(0, from), len); },
+      clacks: fxClacks,
+    },
     // for the sample: renders `secs` of the band into an OfflineAudioContext, through the same house chain
     render(offline, secs, id, from = 0) {
       const g = chain(offline); g.gain.value = LEVEL; const b = Band(offline, g, id || "hall");
