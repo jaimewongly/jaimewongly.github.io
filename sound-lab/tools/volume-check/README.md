@@ -9,7 +9,8 @@ moves by hand, so a game's own, unmodified sound code plays each event in its ow
 silent render. `runner.js` then measures each slot: the sample peak (dBFS) and the loudness of the
 loudest 100 ms (K-weighted, BS.1770 filters).
 
-1. `python build.py` copies each game's sound code from `C:\Users\justi\code\<repo>` into `games/`.
+1. `python build.py` copies each game's sound code from its folder in this repo (`<repo>` in `build.py` is the
+   game's folder; retired games that only live in their old frozen repo are skipped) into `games/`.
    A new game: add it to `build.py` and list its events in `events.js` (tag the sound you hear most
    as `main`, wins as `big`, background music as `music`).
 2. Serve this folder on 127.0.0.1 (for example `python -m http.server 8766 --bind 127.0.0.1`) and open
