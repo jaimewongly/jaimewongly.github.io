@@ -57,14 +57,14 @@
    * with style the bass's way of playing (two, walk, bossa, waltz, waltz2, ballad) and part the lead's job
    * (head, solo or nothing). */
   const SONGS = [
-    { id: "walking-home", name: "Walking Home", feel: "walk", bpm: 84, key: "F", blurb: "a slow walk, just bass and brushes",
+    { id: "walking-home", name: "Walking Home", feel: "walk", bpm: 90, key: "F", blurb: "a slow walk, just bass and brushes",
       band: ["lion", "pepper"], seed: 11,
       sections: [
         [["F7", "Bb7"], "two"],
         [["F7", "Bb7", "F7", "F7", "Bb7", "Bb7", "F7", "D7", "Gm7", "C7", "F7", "C7"], "two"],
         [["F7", "Bb7", "F7", "F7", "Bb7", "Bb7", "F7", "D7", "Gm7", "C7", "F7", "C7"], "walk"],
       ], end: "F6" },
-    { id: "lamplight-stroll", name: "Lamplight Stroll", feel: "walk", bpm: 92, key: "Bb", blurb: "Leelee's piano joins in",
+    { id: "lamplight-stroll", name: "Lamplight Stroll", feel: "walk", bpm: 98, key: "Bb", blurb: "Leelee's piano joins in",
       band: ["lion", "pepper", "leelee"], seed: 23,
       sections: [
         [["Cm7", "F7"], "two"],
@@ -72,7 +72,7 @@
         [["Cm7", "F7", "Bbmaj7", "Gm7", "Cm7", "F7", "Bb6", "F7"], "walk"],
         [["Cm7", "F7", "Bbmaj7", "Gm7", "Cm7", "F7", "Bb6", "F7"], "walk"],
       ], end: "Bb6" },
-    { id: "honey-toast", name: "Honey Toast", feel: "swing", bpm: 112, key: "F", blurb: "a sunny blues, swinging",
+    { id: "honey-toast", name: "Honey Toast", feel: "swing", bpm: 118, key: "F", blurb: "a sunny blues, swinging",
       band: ["lion", "pepper", "leelee"], seed: 37,
       sections: [
         [["Gm7 C7", "F6"], "walk"],
@@ -80,7 +80,7 @@
         [["F7", "Bb7", "F7", "Cm7 F7", "Bb7", "Bdim7", "F7", "Am7 D7", "Gm7", "C7", "F7 D7", "Gm7 C7"], "walk"],
         [["F7", "Bb7", "F7", "Cm7 F7", "Bb7", "Bdim7", "F7", "Am7 D7", "Gm7", "C7", "F7 D7", "Gm7 C7"], "walk"],
       ], end: "F6" },
-    { id: "velvet-chairs", name: "Velvet Chairs", feel: "ballad", bpm: 66, key: "Eb", blurb: "a ballad, long held notes",
+    { id: "velvet-chairs", name: "Velvet Chairs", feel: "ballad", bpm: 70, key: "Eb", blurb: "a ballad, long held notes",
       band: ["lion", "pepper", "leelee", "luigi"], lead: "sax", seed: 41,
       motifs: [[[0, 1.5, 3], [1.5, 0.5, 2], [2, 2, 1]], [[0.5, 0.5, 0], [1, 0.5, 1], [1.5, 0.5, 2], [2, 2, 4]]],
       sections: [
@@ -88,7 +88,7 @@
         [["Ebmaj7", "Cm7", "Fm7", "Bb7", "Gm7", "C7", "Fm7 Bb7", "Ebmaj7"], "ballad", "head"],
         [["Ebmaj7", "Cm7", "Fm7", "Bb7", "Gm7", "C7", "Fm7 Bb7", "Ebmaj7"], "ballad", "head"],
       ], end: "Ebmaj7" },
-    { id: "marble-floor-shuffle", name: "Marble Floor Shuffle", feel: "swing", bpm: 126, key: "Bb", blurb: "Snowball's trumpet comes in",
+    { id: "marble-floor-shuffle", name: "Marble Floor Shuffle", feel: "swing", bpm: 132, key: "Bb", blurb: "Snowball's trumpet comes in",
       band: ["lion", "pepper", "leelee", "snowpig"], lead: "trumpet", seed: 53,
       motifs: [[[0, 0.5, 2], [0.5, 0.5, 3], [1, 1, 4], [2.5, 0.5, 3], [3, 1, 2]], [[0.5, 0.5, 1], [1, 0.5, 2], [1.5, 1.5, 0], [3.5, 0.5, 1]]],
       sections: [
@@ -106,7 +106,7 @@
         [["Cmaj7", "Cmaj7", "Dm7", "G7", "Em7", "A7", "Dm7", "G7", "Fmaj7", "Fm6", "Em7", "A7", "Dm7", "G7", "Cmaj7", "Cmaj7"], "bossa", "head"],
         [["Cmaj7", "Cmaj7", "Dm7", "G7", "Em7", "A7", "Dm7", "G7", "Fmaj7", "Fm6", "Em7", "A7", "Dm7", "G7", "Cmaj7", "Cmaj7"], "bossa", "head"],
       ], end: "Cmaj7" },
-    { id: "teacup-waltz", name: "Teacup Waltz", feel: "waltz", bpm: 138, bpb: 3, key: "Bb", blurb: "a jazz waltz, one two three",
+    { id: "teacup-waltz", name: "Teacup Waltz", feel: "waltz", bpm: 144, bpb: 3, key: "Bb", blurb: "a jazz waltz, one two three",
       band: ["lion", "pepper", "leelee", "luigi"], lead: "sax", seed: 97,
       motifs: [[[0, 1, 2], [1, 1, 3], [2, 1, 1]], [[0, 2, 2], [2, 1, 0]]],
       sections: [
@@ -115,7 +115,7 @@
         [["Bbmaj7", "Bbmaj7", "Cm7", "F7", "Dm7", "G7", "Cm7", "F7", "Ebmaj7", "Ebm6", "Dm7", "G7", "Cm7", "F7", "Bbmaj7", "F7"], "waltz", "solo"],
         [["Bbmaj7", "Bbmaj7", "Cm7", "F7", "Dm7", "G7", "Cm7", "F7", "Ebmaj7", "Ebm6", "Dm7", "G7", "Cm7", "F7", "Bbmaj7", "F7"], "waltz", "head"],
       ], end: "Bbmaj7" },
-    { id: "brass-rail-blues", name: "Brass Rail Blues", feel: "swing", bpm: 138, key: "Cm", blurb: "a minor blues with a trumpet",
+    { id: "brass-rail-blues", name: "Brass Rail Blues", feel: "swing", bpm: 144, key: "Cm", blurb: "a minor blues with a trumpet",
       band: ["lion", "pepper", "leelee", "snowpig"], lead: "trumpet", seed: 79,
       motifs: [[[0, 1, 2], [1, 0.5, 3], [1.5, 0.5, 2], [2, 2, 1]], [[0.5, 0.5, 0], [1, 0.5, 1], [1.5, 0.5, 2], [2, 0.5, 1], [2.5, 1.5, 0]]],
       sections: [
@@ -124,7 +124,7 @@
         [["Cm7", "Cm7", "Cm7", "Cm7", "Fm7", "Fm7", "Cm7", "Cm7", "Ab7", "G7", "Cm7", "G7"], "walk", "solo"],
         [["Cm7", "Cm7", "Cm7", "Cm7", "Fm7", "Fm7", "Cm7", "Cm7", "Ab7", "G7", "Cm7", "G7"], "walk", "head"],
       ], end: "Cm6" },
-    { id: "midnight-navy", name: "Midnight Navy", feel: "ballad", bpm: 76, key: "F", blurb: "a soft trumpet ballad",
+    { id: "midnight-navy", name: "Midnight Navy", feel: "ballad", bpm: 80, key: "F", blurb: "a soft trumpet ballad",
       band: ["lion", "pepper", "leelee", "snowpig"], lead: "trumpet", seed: 83,
       motifs: [[[0, 2, 2], [2, 1, 3], [3, 1, 1]], [[0, 1, 0], [1, 1, 1], [2, 2, 3]]],
       sections: [
@@ -132,7 +132,7 @@
         [["Fmaj7", "D7", "Gm7", "C7", "Am7", "D7", "Gm7 C7", "Fmaj7", "Bbmaj7", "Bbm6", "Am7", "D7", "Gm7", "C7", "Fmaj7", "C7"], "ballad", "head"],
         [["Fmaj7", "D7", "Gm7", "C7", "Am7", "D7", "Gm7 C7", "Fmaj7"], "ballad", "head"],
       ], end: "Fmaj7" },
-    { id: "spotlight-swing", name: "Spotlight Swing", feel: "swing", bpm: 160, key: "G", blurb: "the whole band, swinging hard",
+    { id: "spotlight-swing", name: "Spotlight Swing", feel: "swing", bpm: 164, key: "G", blurb: "the whole band, swinging hard",
       band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", lead2: "trumpet", seed: 101,
       motifs: [[[0, 0.5, 0], [0.5, 0.5, 1], [1, 0.5, 2], [1.5, 0.5, 3], [2, 1.5, 4], [3.5, 0.5, 3]], [[0, 1, 2], [1.5, 0.5, 1], [2, 2, 0]]],
       sections: [
@@ -307,8 +307,10 @@
   // The scheduler books an event only when the groove is at its level as its moment comes, so a layer joins (or
   // drops out) on the beat. Built without the song's dice, so the songs themselves stay exactly as they were.
   //   groove 2: the hi-hat's foot on the backbeat, a soft ride for the brushes songs, the piano pushing into each chord
-  //   groove 3: the room claps along (snaps in a ballad, claps and a clave in a bossa), the horns hold soft backing notes
-  //   groove 4: a crash at each phrase, the horns' shout hits into every other bar, a run up the keys at each phrase end
+  //   groove 3: the room claps along (snaps in a ballad, claps and a clave in a bossa), the horn section's backing
+  //             chords (two or three voices), the piano's left hand
+  //   groove 4: a brushed swell at each phrase, harmonised horn pushes, a counter-melody answering the tune (or
+  //             piano answers and runs in the songs without horns)
   function grooveLayers(song, bar, t0, ch, next, bpb, ride, add, swing, soloist, leadLine) {
     const horns = [song.band.includes("luigi") && "sax", song.band.includes("snowpig") && "trumpet"].filter(Boolean);
     const drums = song.band.includes("pepper"), keys = song.band.includes("leelee") && !(bar.si === 0 && song.id === "lamplight-stroll");
@@ -324,36 +326,53 @@
     if (ballad) back.forEach((b) => add(t0 + b, "snap", { v: 1, g: 3 }));
     else back.forEach((b) => add(t0 + b, "clap", { v: bossa ? 0.6 : 1, g: 3 }));
     if (bossa) (bar.i % 2 ? [1, 2] : [0, 1.5, 3]).forEach((b) => add(t0 + b, "clave", { v: 0.8, g: 3 }));
-    const c0 = ch[0];
+    const c0 = ch[0], keyTone = (c, iv) => (c.root + iv) % 12;
+    // the voices of a chord's colour: its third, seventh and ninth, close together between lo and hi
+    const colour = (c, lo, hi) => { const out = []; [c.q.tones[1], c.q.tones[3], 14].forEach((iv) => { let m = lo + ((keyTone(c, iv) - lo) % 12 + 12) % 12; if (m > hi) m -= 12; out.push(m); }); return out.sort((a, b) => a - b); };
     if (horns.length) {
-      const padInst = horns.find((h) => h !== soloist) || horns[0];
+      // groove 3: the horn section's backing chords, two or three voices, under everyone but the soloist
+      const free = horns.filter((h) => h !== soloist), pad = free.length ? free : [horns[0]];
       if (bar.part !== "head") {
-        const pool = leadTones(c0, 60, 72), third = pool.find((m) => m % 12 === (c0.root + c0.q.tones[1]) % 12) || pool[1];
-        add(t0, "lead", { m: third, d: bpb * 0.9, inst: padInst, v: 0.5, g: 3 });
+        const v3 = colour(c0, 58, 72), voices = pad.length > 1 ? v3 : v3.slice(0, 2);
+        voices.forEach((m, j) => add(t0 + j * 0.015, "lead", { m, d: bpb * 0.9, inst: pad.length > 1 ? (j === voices.length - 1 ? "trumpet" : "sax") : pad[0], v: 0.36, g: 3 }));
       } else if (horns.length > 1 && leadLine && !(song.lead2 && bar.si >= song.sections.length - 1)) {
         leadLine.forEach(([a, d, m]) => {
           const c = ch[Math.min(bpb - 1, Math.floor(a))], under = leadTones(c, 55, 80).filter((x) => x < m - 2).pop();
-          if (under) add(t0 + swing(a), "lead", { m: under, d: d * 0.94, inst: padInst, v: 0.58, g: 3 });
+          if (under) add(t0 + swing(a), "lead", { m: under, d: d * 0.94, inst: pad[0], v: 0.55, g: 3 });
         });
       }
     } else if (keys && bar.i % 2 === 0) {
-      const v = voicing(c0); add(t0 + 0.02, "piano", { m: v[v.length - 1] + 12, d: bpb * 0.8, v: 0.42, g: 3 });
+      const v = voicing(c0); add(t0 + 0.02, "piano", { m: v[v.length - 1] + 12, d: bpb * 0.8, v: 0.4, g: 3 });
     }
-    // groove 4
-    if (drums && bar.i % 4 === 0) { add(t0, "crash", { v: ballad ? 0.7 : 1, g: 4 }); add(t0, "kick", { v: 0.7, g: 4 }); }
+    // groove 3: Leelee's left hand fills in under her comping, the third and seventh low and warm
+    if (keys && !(bar.i % 2 && ballad)) colour(c0, 52, 64).slice(0, 2).forEach((m, j) => add(t0 + j * 0.02, "piano", { m, d: bpb * 0.85, v: 0.3, g: 3 }));
+    // groove 4: a brushed cymbal swell at each phrase (no hard crash), a soft kick
+    if (drums && bar.i % 4 === 0) { add(t0, "swish", { v: 1, d: 2, g: 4 }); add(t0, "kick", { v: 0.5, g: 4 }); }
+    // groove 4: the horns push into every other bar in harmony, three voices
     if (bar.i % 2 === 1 && !ballad) {
-      const nv = voicing(next), hi = (m) => { while (m < 64) m += 12; while (m > 81) m -= 12; return m; };
-      if (horns.length) horns.forEach((h) => add(push, "lead", { m: hi(h === "trumpet" ? nv[3] + 12 : nv[1] + 12), d: 0.42, inst: h, v: bar.part === "head" ? 0.7 : 1, g: 4 }));
-      else if (keys) nv.forEach((m, j) => add(push + j * 0.008, "piano", { m: m + 12, d: 0.32, v: 0.55, g: 4 }));
-      else if (drums) { add(push, "rim", { v: 1.1, g: 4 }); add(push, "kick", { v: 0.6, g: 4 }); }
+      const nv = colour(next, 62, 77);
+      if (horns.length) nv.forEach((m, j) => add(push + j * 0.006, "lead", { m, d: 0.5, inst: horns.length > 1 ? (j === 2 ? "trumpet" : "sax") : horns[0], v: bar.part === "head" ? 0.42 : 0.6, g: 4 }));
+      else if (keys) voicing(next).forEach((m, j) => add(push + j * 0.008, "piano", { m: m + 12, d: 0.36, v: 0.5, g: 4 }));
+      else if (drums) { add(push, "rim", { v: 0.9, g: 4 }); add(push, "kick", { v: 0.5, g: 4 }); }
     }
-    if (keys && bar.i % 4 === 3) { const v = voicing(c0), step = bpb === 3 ? 1 / 6 : 1 / 3; for (let j = 0; j < 6; j++) add(t0 + bpb - 2 + j * step, "piano", { m: v[j % 4] + 12 * (1 + Math.floor(j / 4)), d: 0.3, v: 0.48, g: 4 }); }
+    // groove 4: a counter-melody that answers the tune at each phrase's end, a third under it on the second horn
+    if (bar.i % 4 === 3) {
+      const ans = leadTones(c0, 62, 77).slice(-4).reverse().slice(0, 3), at = [bpb - 2, bpb - 1.5, bpb - 1].map((b) => t0 + swing(Math.max(0, b)));
+      if (horns.length) {
+        const who = horns.find((h) => h !== soloist) || horns[0], two = horns.find((h) => h !== who);
+        ans.forEach((m, j) => {
+          add(at[j], "lead", { m, d: j === 2 ? 0.9 : 0.45, inst: who, v: 0.62, g: 4 });
+          if (two) { const under = leadTones(c0, 55, 77).filter((x) => x < m - 2).pop(); if (under) add(at[j], "lead", { m: under, d: j === 2 ? 0.9 : 0.45, inst: two, v: 0.42, g: 4 }); }
+        });
+      } else if (keys) ans.forEach((m, j) => add(at[j], "piano", { m: m + 12 <= 84 ? m + 12 : m, d: 0.45, v: 0.42, g: 4 }));
+    }
+    if (keys && !horns.length && bar.i % 8 === 5) { const v = voicing(c0), step = bpb === 3 ? 1 / 6 : 1 / 3; for (let j = 0; j < 6; j++) add(t0 + bpb - 2 + j * step, "piano", { m: v[j % 4] + 12 * (1 + Math.floor(j / 4)), d: 0.3, v: 0.45, g: 4 }); }
   }
 
   // ---------- the whole song ----------
   function build(song) {
     const bpb = song.bpb || 4, beat = 60 / song.bpm, sw = straight(song.feel) ? 0.5 : SWING(song.bpm);
-    const r = dice(song.seed || hash(song.id));
+    const r = dice(song.seed || hash(song.id)), rc = dice((song.seed || hash(song.id)) * 13 + 5);
     const swing = (b) => { const w = Math.floor(b + 1e-6), f = b - w; return w + (Math.abs(f - 0.5) < 1e-6 ? sw : f); };
     const COUNT = bpb;                                   // one bar of count-in clicks first
     const bars = [];
@@ -374,10 +393,32 @@
         const m = near(ch[0].root, last, 40, 50);
         bass.push({ t: t0, d: bpb * 2, m, lane: laneOf(m), hold: true, easy: true, last: true });
       } else {
-        bassBar(bar.style, ch, next, prev, r, bpb, bar.i).forEach(([a, d, m]) => {
-          const hold = d >= 2;
-          const easy = a === 0 || (bpb === 4 && a === 2 && barSec > 2.6 && bar.style !== "bossa");
-          bass.push({ t: t0 + a, d, m, lane: laneOf(m), hold, easy, light: bpb === 3 && a > 0 });
+        // the chart is kept lively: a note on (nearly) every beat on Easy, swung eighth pickups, little runs and
+        // string changes on Hard, and fewer, shorter holds (its own dice, so the rest of the song stays the same)
+        const notes = bassBar(bar.style, ch, next, prev, r, bpb, bar.i), nextRoot = near(next.root, notes[notes.length - 1][2]);
+        const walk = bar.style === "walk" && bpb === 4, swingy = !straight(song.feel);
+        if (walk && notes.length === 4 && (bar.i % 2 === 1 || rc() < 0.35)) {
+          // the and-of-four: a skip note into the next bar (the same note, or a half step towards the next root)
+          const [a3, , m3] = notes[3], m4 = rc() < 0.5 ? m3 : fit(m3 + (nextRoot > m3 ? 1 : -1));
+          notes[3] = [a3, 0.5, m3]; notes.push([3.5, 0.5, m4]);
+        } else if (walk && notes.length === 4 && bar.i % 4 === 2 && rc() < 0.5) {
+          // a little run: beat two splits into two eighths stepping to beat three
+          const [, , m1] = notes[1], m2 = notes[2][2], mid = fit(Math.round((m1 + m2) / 2) === m1 ? m1 + (m2 > m1 ? 1 : -1) : Math.round((m1 + m2) / 2));
+          notes[1] = [1, 0.5, m1]; notes.splice(2, 0, [1.5, 0.5, mid]);
+        } else if ((bar.style === "two" || bar.style === "ballad") && notes.length === 2 && bar.i % 2 === 1) {
+          // a two-feel bar now and then walks its second half (beat three, then a pickup on four)
+          const [, , m2] = notes[1]; notes[1] = [2, 1, m2]; notes.push([3, 1, fit(m2 + (nextRoot > m2 ? 2 : -2))]);
+        } else if (bar.style === "ballad" && notes.length === 2) {
+          // a ballad's other bars: a soft pickup on the and-of-four leaning into the next bar
+          const [, , m2] = notes[1]; notes[1] = [2, 1.5, m2]; notes.push([3.5, 0.5, fit(nextRoot + (nextRoot > m2 ? -1 : 1))]);
+        }
+        notes.forEach(([a, d, m]) => {
+          // holds: only the long notes that end a phrase or open a ballad bar (the rest are taps that still ring)
+          const hold = d >= 2 && (bar.style === "ballad" ? bar.i % 2 === 0 : bar.style === "two" ? a === 0 && bar.i % 4 === 0 : bar.i % 4 === 3);
+          const on = Math.abs(a - Math.round(a)) < 1e-6;
+          // Easy: every beat in most bars (the two in a fast song every other bar), eighth pairs at the phrase ends
+          const easy = a === 0 || (on && !(song.bpm >= 150 && bar.i % 2 === 0 && a % 2 === 1) && !(bpb === 3 && a === 1)) || (swingy && song.bpm <= 140 && bar.i % 4 === 3 && a >= 3);
+          bass.push({ t: t0 + (on ? a : swing(a)), d, m, lane: laneOf(m), hold, easy, light: (bpb === 3 && a > 0) || !on });
           last = m;
         });
         prev = last;
@@ -408,6 +449,17 @@
       }
       if (bar.style !== "end") grooveLayers(song, bar, t0, ch, next, bpb, ride, add, swing, bar.part && song.lead ? who(bar.part) : null, leadLine);
       if (bar.style === "end" && song.lead) add(t0, "lead", { m: leadTones(ch[0], 64, 78).filter((m) => m % 12 === (ch[0].root + 7) % 12)[0] || 72, d: bpb * 1.7, inst: song.lead, v: 1 });
+    });
+    // the chart's rules for a phone's narrow strings: nothing overlaps in time. A hold ends (hd, its held beats) a
+    // clear breath before the next note starts, a hold too short for that becomes a tap, and two holds never come
+    // back to back on neighbouring strings. The bass still sounds each note for its full length (d).
+    const breath = Math.max(0.75, 0.4 / beat);
+    bass.forEach((n, i) => {
+      const nx = bass[i + 1], pv = bass[i - 1];
+      n.hd = n.d;
+      if (!n.hold || !nx) return;
+      n.hd = Math.min(n.d, 2.5, nx.t - n.t - breath);
+      if (n.hd < 1 || (pv && pv.hold && Math.abs(pv.lane - n.lane) <= 1)) { n.hold = false; n.hd = n.d; }
     });
     events.sort((a, b) => a.t - b.t);
     // who plays when, for the stage lights: the lead's spotlight lights while their line plays

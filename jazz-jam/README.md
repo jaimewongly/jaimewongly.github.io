@@ -2,8 +2,8 @@
 
 A calm rhythm game in the museum's Jazz Lounge. Lion plays the double bass with the house band (Leelee on piano,
 Pepper on drums, Luigi on sax, Snowball on trumpet). The notes slide down his four strings to the rings by his paw:
-tap the string as its note reaches the ring, hold the long ones until the ribbon ends. There is no fail: a missed note
-still plays, just softer, and the song never stops. No streaks, no combo counter.
+tap the string as its round note reaches the ring; a long bead with a thick ribbon behind it is a hold (keep the
+finger down and it rings out). There is no fail: a missed note still plays, more quietly, and the song never stops. No streaks, no combo counter.
 
 - **Look:** the stage is the museum lounge's own drawing, baked into `img/stage.svg` by `tools/bake_stage.py` (the band
   in their navy and gold band clothes). Under it, a close-up of Lion's double bass: the ebony fingerboard, four cream
@@ -15,24 +15,37 @@ still plays, just softer, and the song never stops. No streaks, no combo counter
   every 1.5 s). The stage: 0 dim and still; 1 the lights come up and the band sways; 2 the spotlights swing, the band
   bounces on the beat and the audience pops up at the front; 3 coloured beams, Pepper's cymbal shines, the audience
   claps, the strings take their colours, halo rings, bulbs down the sides of the bass; 4 everything full, the horns
-  lift, the marquee bulbs chase. Each level-up: a "Groove N!" plate, a crash on the next beat, a medium haptic (heavy
-  at 4). The music: the piano, horns and drums play out more, the band's lowpass opens (2.4 kHz at 0 to 14 kHz at
-  4), and layers join on the beat (songs.js grooveLayers; each event's g is the level it needs): 2 hi-hat and a soft
-  ride and the piano's pushes; 3 claps (snaps in a ballad, a clave in a bossa) and horn backing notes; 4 crashes,
-  horn shout hits and piano runs. Nothing goes over the notes. `JAZZ.groove(n, true)` pins a level for pictures;
-  `JJ_MUSIC.render(plan, { from, beats, level })` draws a stretch offline for listening checks.
+  lift, the marquee bulbs chase. Each level-up: a "Groove N!" plate, a soft dark cymbal swell (the only crash), a
+  medium haptic (heavy at 4). The music gets richer, not fizzier: the piano, horns and drums play out more, the band's
+  lowpass opens (2.6 kHz at 0 to 7.8 kHz at 4, never higher), a low shelf warms the bass (0 to +3.6 dB) and the room
+  reverb opens, and layers join on the beat (songs.js grooveLayers; each event's g is the level it needs): 2 a soft
+  band-passed hi-hat, a dark ride and the piano's pushes; 3 claps (snaps in a ballad, a clave in a bossa), the horn
+  section's backing chords in two or three voices (3rd, 7th, 9th) and the piano's warm left hand; 4 a brushed swell
+  at each phrase, three-voice horn pushes and a counter-melody answering the tune (piano answers and runs in songs
+  with no horns). Nothing goes over the notes. `JAZZ.groove(n, true)` pins a level for pictures;
+  `JJ_MUSIC.render(plan, { from, beats, level, steps })` draws a stretch offline for listening checks (steps:
+  [[beat, level], ...] climbs the groove along the way).
 - **Songs** (`js/songs.js`): twelve, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
   ballad holds, piano comping, brushes or ride, a sax or trumpet head from each song's own two motifs, and solo
-  choruses). Every song is the same each time (seeded). 70 to 92 seconds each. Songs 1 to 3 are open; each one played
+  choruses). Every song is the same each time (seeded). about 67 to 87 seconds each. Songs 1 to 3 are open; each one played
   opens the next.
   1 Walking Home, 2 Lamplight Stroll, 3 Honey Toast, 4 Velvet Chairs, 5 Marble Floor Shuffle, 6 Little Bossa,
   7 Teacup Waltz, 8 Brass Rail Blues, 9 Midnight Navy, 10 Spotlight Swing, 11 Rainy Window, 12 Last Call.
-- **Easy and Hard:** the chart is the bass part. Hard plays every note on its own string; Easy plays the strong beats
-  (beat one, and beat three in slow songs) and any string counts; the notes in between play by themselves.
-- **Scoring:** perfect, nice or good by timing (Easy is a little wider); a hold held to its end earns a bit more. One
-  to three stars per song (72% and 92%). A Perfect take (every note played, every hold held) puts a gold record on the
-  song's sleeve. Best stars and Perfect takes are kept per song and per difficulty.
-- **The curtain call** after every song (about 11 to 17 s, tap to skip after 1.2 s): Pepper, Leelee, Luigi, Snowball
+- **Chart rules** (for a phone's narrow strings): nothing overlaps in time. A hold ends at least 0.75 beat (and 0.4 s)
+  before the next note; a hold too short for that becomes a tap; no two holds back to back on neighbouring strings.
+- **Easy and Hard:** the chart is the bass part, kept lively: swung eighth pickups on the and-of-four, little runs and
+  string changes in the walking bars, two-feel bars that walk their second half now and then, ballad pickups, and few,
+  short holds (at most 2.5 beats held). Hard plays every note on its own string; Easy plays every beat in most bars (in
+  a fast song the two and four every other bar; a waltz plays one and three) plus eighth pairs at swing phrase ends,
+  and any string counts; the notes in between play by themselves. About 32 to 134 notes a minute on Easy and 39 to
+  200 on Hard (ballads gentlest, Last Call busiest).
+- **Scoring:** perfect, nice or good by timing on each note's first tap (windows: Easy 80/150/230 ms, Hard
+  60/115/190 ms either side, and a 120 ms grace before a note is called missed). A hold scores on its tap only:
+  letting go early never costs anything (it just fades the note), lifting off in the last 0.2 to 0.45 s counts as
+  held, and holding through gives a small groove boost. A miss shows at once: the bead greys and drops off the string,
+  the ring wobbles, a soft low thunk and a light haptic. One to three stars per song (72% and 92%). A Perfect take (no
+  notes missed) puts a gold record on the song's sleeve. The card says "Timing N%. Missed N notes." in plain words. Best stars and Perfect takes are kept per song and per difficulty.
+- **The curtain call** after every song (about 11 to 17 s, tap to skip after 1.2 s; it goes on to the card by itself 0.8 s after the last chord): Pepper, Leelee, Luigi, Snowball
   and Lion each take a one-bar spotlight, then a big last chord with everyone; Last Call goes round twice. Then the card:
   Next song, Play again, Set list, and the close button to admire the stage.
 - **Sound** (`js/music.js`): Web Audio only. The bass and piano are additive tones drawn once into buffers, the horns
@@ -44,5 +57,6 @@ still plays, just softer, and the song never stops. No streaks, no combo counter
 - **Saves:** `jazz-jam-v1` in localStorage (diff, best, perfect, played, help, offset, sound). A damaged save is ignored.
 - **Keys:** D F J K (or 1 to 4, or the arrow keys) for the strings; Space or Escape pauses.
 - **Cover:** `tools/tile.html` (serve the repo, open at 480 x 480) with `tools/tile-board.png`; Lion in his band clothes.
-- **Test hooks:** `JAZZ.demoWin(id, stars, perfect)` jumps to a song's curtain call; `JAZZ.autoplay(id, skill)` plays a
-  song with a robot finger; `JAZZ.seek(seconds)`.
+- **Test hooks:** `JAZZ.demoWin(id, stars, perfect)` jumps to a song's curtain call; `JAZZ.autoplay(id, skill, jitter, diff)`
+  plays a song with a robot finger (jitter in seconds either side: the timing test runs every song at 0.06 and expects
+  no misses); `JAZZ.seek(seconds)`.
